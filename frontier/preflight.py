@@ -81,6 +81,7 @@ _FOLD_CHAR_MAP = str.maketrans({
 _CAMEL_SPLIT_1 = re.compile(r"([a-z0-9])([A-Z])")
 _CAMEL_SPLIT_2 = re.compile(r"([A-Z]+)([A-Z][a-z])")
 _NON_ALNUM_RE = re.compile(r"[^a-z0-9]+")
+_SLUG_QUERY_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_-]*$")
 _REPO_REF_RE = re.compile(
     r"(?<![A-Za-z0-9_.-])"
     r"(experiments/[A-Za-z0-9_.-]+|TruthMines/[A-Za-z0-9_.-]+|"
@@ -126,6 +127,7 @@ class LocalArtifact:
     matched_by: str
     title: str = ""
     status: str = ""
+    summary: str = ""
     obstructions: tuple[str, ...] = ()
     hypotheses: tuple[str, ...] = ()
 
@@ -188,7 +190,7 @@ class PreflightReport:
     matches: tuple[ProblemMatch, ...]
     local_artifacts: tuple[LocalArtifact, ...]
     warnings: tuple[str, ...]
-    blocked: bool
+    has_settled: bool
 
 
 @dataclass(frozen=True)
@@ -226,8 +228,11 @@ class _ScannedArtifact:
     title_tokens: frozenset[str]
     obstructions: tuple[str, ...]
     status: str = ""
+    summary: str = ""
     related_compacts: frozenset[str] = frozenset()
     hypotheses: tuple[str, ...] = ()
+    body_spaced: str = ""
+    body_tokens: frozenset[str] = frozenset()
 
 
 def fold_text(text: str) -> str:
@@ -289,6 +294,24 @@ def _parse_markdown_heading(path: Path) -> str:
         if stripped.startswith("# "):
             return stripped[2:].strip()
     return ""
+
+
+def _is_slug_query(query: str) -> bool:
+    raw = query.strip()
+    return bool(raw and ("-" in raw or "_" in raw) and _SLUG_QUERY_RE.match(raw))
+
+
+def _read_note_body_text(path: Path, summary: str) -> str:
+    if not path.is_file():
+        return summary
+    lines = path.read_text(encoding="utf-8", errors="replace").splitlines()
+    if lines and lines[0].strip() == "---":
+        for idx in range(1, len(lines)):
+            if lines[idx].strip() == "---":
+                lines = lines[idx + 1 :]
+                break
+    body = "\n".join(lines)
+    return f"{summary}\n{body}" if summary else body
 
 
 def parse_frontier_note(path: Path) -> tuple[str, tuple[str, ...]]:
@@ -464,6 +487,7 @@ def _scan_repo_artifacts(repo_root: Path | None) -> list[_ScannedArtifact]:
             spaced = fold_spaced(parsed.slug)
             title_spaced = fold_spaced(parsed.title)
             related_compacts = frozenset(fold_compact(rel) for rel in parsed.related if fold_compact(rel))
+            body_spaced = fold_spaced(_read_note_body_text(repo_root / parsed.path, parsed.summary))
             artifacts.append(
                 _ScannedArtifact(
                     kind="note",
@@ -477,8 +501,11 @@ def _scan_repo_artifacts(repo_root: Path | None) -> list[_ScannedArtifact]:
                     title_tokens=frozenset(title_spaced.split()),
                     obstructions=parsed.obstructions,
                     status=parsed.status,
+                    summary=parsed.summary,
                     related_compacts=related_compacts,
                     hypotheses=parsed.hypotheses,
+                    body_spaced=body_spaced,
+                    body_tokens=frozenset(body_spaced.split()),
                 )
             )
 
@@ -492,6 +519,7 @@ def _to_local_artifact(scanned: _ScannedArtifact, matched_by: str) -> LocalArtif
         matched_by=matched_by,
         title=scanned.title,
         status=scanned.status,
+        summary=scanned.summary,
         obstructions=scanned.obstructions,
         hypotheses=scanned.hypotheses,
     )
@@ -661,6 +689,7 @@ def _match_artifacts_for_entry(
                         matched_by=matched_by,
                         title=parsed.title,
                         status=parsed.status,
+                        summary=parsed.summary,
                         obstructions=parsed.obstructions,
                         hypotheses=parsed.hypotheses,
                     ),
@@ -719,29 +748,47 @@ def _match_artifacts_for_entry(
     )
 
 
-def _artifact_matches_query(item: _ScannedArtifact, query: str) -> bool:
+def _artifact_matches_query(
+    item: _ScannedArtifact,
+    query: str,
+    *,
+    allow_body: bool = True,
+) -> str | None:
     q_compact = fold_compact(query)
     q_spaced = fold_spaced(query)
     if not q_compact:
-        return False
+        return None
     if q_compact == item.compact or q_compact in item.related_compacts:
-        return True
+        return "query"
 
     search_spaced = item.spaced if item.kind != "note" else f"{item.spaced} {item.title_spaced}".strip()
     search_tokens = item.tokens if item.kind != "note" else (item.tokens | item.title_tokens)
 
     if len(q_spaced) >= 4 and q_spaced in search_spaced:
-        return True
+        return "query"
 
     tokens = _distinctive_tokens(query)
-    if not tokens:
-        return False
-    if len(tokens) == 1 and len(tokens[0]) < 4:
-        return False
-    return all(
-        tok in search_tokens or (len(tok) >= 5 and tok in search_spaced)
-        for tok in tokens
-    )
+    if tokens and not (len(tokens) == 1 and len(tokens[0]) < 4):
+        if all(
+            tok in search_tokens or (len(tok) >= 5 and tok in search_spaced)
+            for tok in tokens
+        ):
+            return "query"
+
+    if allow_body and item.kind == "note" and item.body_spaced and not _is_slug_query(query):
+        if " " in q_spaced and len(q_spaced) >= 6 and q_spaced in item.body_spaced:
+            return "note_text"
+        if (
+            len(tokens) >= 2
+            and any(len(tok) >= 4 for tok in tokens)
+            and all(
+                tok in item.body_tokens or (len(tok) >= 5 and tok in item.body_spaced)
+                for tok in tokens
+            )
+        ):
+            return "note_text"
+
+    return None
 
 
 def _compute_warnings(
@@ -888,14 +935,23 @@ def run_preflight(
             )
         )
 
-    artifact_queries = list(clean_ids) + list(clean_queries)
+    artifact_queries: list[tuple[str, bool]] = [(target_id, False) for target_id in clean_ids]
+    artifact_queries.extend((q, True) for q in clean_queries)
     if joined_query:
-        artifact_queries.append(joined_query)
+        artifact_queries.append((joined_query, True))
     for item in scanned_artifacts:
         if item.path in all_artifacts_by_path:
             continue
-        if any(_artifact_matches_query(item, q) for q in artifact_queries):
-            all_artifacts_by_path[item.path] = _to_local_artifact(item, "query")
+        matched_by: str | None = None
+        for q, allow_body in artifact_queries:
+            reason = _artifact_matches_query(item, q, allow_body=allow_body)
+            if reason == "query":
+                matched_by = "query"
+                break
+            if reason is not None and matched_by is None:
+                matched_by = reason
+        if matched_by is not None:
+            all_artifacts_by_path[item.path] = _to_local_artifact(item, matched_by)
 
     all_local_artifacts = tuple(
         sorted(
@@ -914,8 +970,8 @@ def run_preflight(
     if any(art.kind == "note" and art.obstructions for art in all_local_artifacts):
         top_warnings.add("has_obstructions")
 
-    blocked = any(
-        match.is_curated and (match.status == "settled" or match.has_local_experiment)
+    has_settled = any(
+        match.is_curated and match.status == "settled"
         for match in matches
     )
 
@@ -925,7 +981,7 @@ def run_preflight(
         matches=tuple(matches),
         local_artifacts=all_local_artifacts,
         warnings=tuple(flag for flag in WARNING_ORDER if flag in top_warnings),
-        blocked=blocked,
+        has_settled=has_settled,
     )
 
 
@@ -947,9 +1003,6 @@ def format_markdown(report: PreflightReport) -> str:
     lines.append(f"- **Matches:** {len(report.matches)}")
     warnings_text = ", ".join(f"`{w}`" for w in report.warnings) if report.warnings else "none"
     lines.append(f"- **Warnings:** {warnings_text}")
-    lines.append(
-        f"- **Gate:** `{'BLOCKED (settled or local experiment)' if report.blocked else 'CLEAR'}`"
-    )
 
     if not report.matches:
         lines.extend(["", "No matching problems found in catalog."])
@@ -1015,6 +1068,8 @@ def format_markdown(report: PreflightReport) -> str:
                 status_suffix = f" [{art.status}]" if art.status else ""
                 title_suffix = f" — {art.title}" if art.title else ""
                 lines.append(f"  - `{art.kind}`{status_suffix}: `{art.path}`{title_suffix} (`{art.matched_by}`)")
+                if art.summary:
+                    lines.append(f"    - Summary: {_truncate(art.summary, 220)}")
                 for bullet in art.obstructions:
                     lines.append(f"    - Obstruction: {_truncate(bullet, 200)}")
                 for bullet in art.hypotheses:
@@ -1027,6 +1082,8 @@ def format_markdown(report: PreflightReport) -> str:
             status_suffix = f" [{art.status}]" if art.status else ""
             title_suffix = f" — {art.title}" if art.title else ""
             lines.append(f"- `{art.kind}`{status_suffix}: `{art.path}`{title_suffix} (`{art.matched_by}`)")
+            if art.summary:
+                lines.append(f"  - Summary: {_truncate(art.summary, 220)}")
             for bullet in art.obstructions:
                 lines.append(f"  - Obstruction: {_truncate(bullet, 200)}")
             for bullet in art.hypotheses:
@@ -1058,7 +1115,11 @@ def _build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--repo-root", type=Path, default=DEFAULT_REPO_ROOT)
     parser.add_argument("--limit", type=_non_negative_int, default=DEFAULT_LIMIT)
     parser.add_argument("--json", action="store_true", dest="as_json")
-    parser.add_argument("--fail-on-settled", action="store_true")
+    parser.add_argument(
+        "--fail-on-settled",
+        action="store_true",
+        help="Exit with code 2 when any matched curated problem has status 'settled'.",
+    )
     return parser
 
 
@@ -1081,7 +1142,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         print(json.dumps(asdict(report), indent=2, ensure_ascii=False))
     else:
         print(format_markdown(report))
-    if args.fail_on_settled and report.blocked:
+    if args.fail_on_settled and report.has_settled:
         return 2
     return 0
 

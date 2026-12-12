@@ -1,8 +1,11 @@
-import Mathlib.LinearAlgebra.Matrix.Permanent
-import Mathlib.Data.Matrix.Block
-import Mathlib.Algebra.Star.Basic
-import Mathlib.Algebra.BigOperators.Fin
-import Mathlib.Data.Fintype.Pi
+module
+
+public import Mathlib.LinearAlgebra.Matrix.Permanent
+public import Mathlib.Data.Matrix.Block
+public import Mathlib.Algebra.Star.Basic
+public import Mathlib.Algebra.BigOperators.Fin
+public import Mathlib.Algebra.Order.BigOperators.Ring.Finset
+public import Mathlib.Data.Fintype.Pi
 
 /-!
 # Shared Matrix Permanent Helpers
@@ -11,6 +14,8 @@ Reusable lemmas for `Matrix.permanent` over arbitrary commutative semirings:
 reindexing and permutation invariance, ring-homomorphism and conjugate-transpose compatibility,
 zero-row vanishing, diagonal scaling, block-diagonal multiplicativity, and `2 × 2` expansion.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,8 @@
 name: Refresh Frontier
 
 on:
+  schedule:
+    - cron: "0 3 * * *"
   workflow_dispatch:
     inputs:
       mode:
@@ -18,9 +20,17 @@ on:
         type: boolean
         default: false
       mentions_limit:
-        description: "Optional cap on search keys refreshed during full or mentions-only runs (leave blank for all)"
+        description: "Cap on search keys refreshed per full/mentions-only run (0 for all; default 60 rotates within 45m)"
         type: string
-        default: ""
+        default: "60"
+      mentions_budget:
+        description: "Wall-clock budget in seconds for mentions refresh (0 for unlimited; default 900s = 15m)"
+        type: string
+        default: "900"
+      drift_limit:
+        description: "Cap on curated entries checked with per-phrase literature queries per full/drift-only run (0 for all; default 120 rotates within 45m while fast feeds cover all entries daily)"
+        type: string
+        default: "120"
 
 concurrency:
   group: refresh-frontier
@@ -32,13 +42,16 @@ permissions:
 jobs:
   refresh:
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     env:
       GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       OPENALEX_API_KEY: ${{ secrets.OPENALEX_API_KEY }}
       MODE: ${{ inputs.mode || 'full' }}
       DRY_RUN: ${{ inputs.dry_run || false }}
-      MENTIONS_LIMIT: ${{ inputs.mentions_limit || '' }}
+      MENTIONS_LIMIT: ${{ inputs.mentions_limit || '60' }}
+      MENTIONS_BUDGET: ${{ inputs.mentions_budget || '900' }}
+      DRIFT_LIMIT: ${{ inputs.drift_limit || '120' }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -64,13 +77,22 @@ jobs:
           if [ "$DRY_RUN" = "true" ]; then
             extra_args+=(--dry-run)
           fi
-          if [ -n "$MENTIONS_LIMIT" ]; then
+          if [ -n "$MENTIONS_LIMIT" ] && [ "$MENTIONS_LIMIT" != "0" ]; then
             extra_args+=(--mentions-limit "$MENTIONS_LIMIT")
           fi
-          python3 -B frontier/refresh.py --mode "$MODE" "${extra_args[@]}"
+          if [ -n "$MENTIONS_BUDGET" ] && [ "$MENTIONS_BUDGET" != "0" ]; then
+            extra_args+=(--mentions-budget "$MENTIONS_BUDGET")
+          fi
+          if [ -n "$DRIFT_LIMIT" ] && [ "$DRIFT_LIMIT" != "0" ]; then
+            extra_args+=(--drift-limit "$DRIFT_LIMIT")
+          fi
+          python3 -u -B frontier/refresh.py --mode "$MODE" "${extra_args[@]}"
 
       - name: Run frontier unit tests
         run: python3 -B -m unittest discover -s frontier -v
+
+      - name: Run strict frontier audit
+        run: python3 -E -B -O frontier/audit_curated.py --strict
 
       - name: Commit and push updated data
         if: env.DRY_RUN != 'true'
@@ -85,4 +107,5 @@ jobs:
           git add frontier/data
           git commit -m "Refresh frontier data (${MODE})"
           git pull --rebase origin main
+          python3 -E -B -O frontier/audit_curated.py --strict
           git push origin HEAD:main

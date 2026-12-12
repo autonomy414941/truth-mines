@@ -8,6 +8,7 @@ import datetime
 import json
 import os
 import re
+import threading
 import time
 import unicodedata
 import urllib.parse
@@ -30,6 +31,7 @@ from venues import (
     fetch_live_miners_drift_feed as _venues_fetch_live_miners_drift_feed,
     fetch_openalex_or_crossref_drift as _venues_fetch_openalex_or_crossref_drift,
     fetch_palomar_drift as _venues_fetch_palomar_drift,
+    fetch_palomar_drift_feed as _venues_fetch_palomar_drift_feed,
     fetch_zenodo_drift as _venues_fetch_zenodo_drift,
     query_matches_text as _venues_query_matches_text,
 )
@@ -1114,6 +1116,34 @@ class _EntryDriftContext:
     any_venue_failed: bool
     phrases: tuple[str, ...]
     checked_at: str = ""
+    partial_refresh: bool = False
+
+
+def select_drift_entries(
+    entries: Sequence[CuratedProblem],
+    previous_problems: Sequence[Mapping[str, str]] = (),
+    limit: int | None = None,
+) -> set[str]:
+    """Select non-settled entries for per-phrase literature queries, prioritizing unchecked then oldest checked."""
+    candidates = [
+        (idx, entry)
+        for idx, entry in enumerate(entries)
+        if entry.status != "settled" and parse_semicolon_tokens(entry.watch_query)
+    ]
+    if limit is None or limit <= 0 or limit >= len(candidates):
+        return {entry.id for _, entry in candidates}
+
+    prior_by_id = {_clean_text(row.get("id")): row for row in previous_problems if _clean_text(row.get("id"))}
+
+    def _priority_key(item: tuple[int, CuratedProblem]) -> tuple[int, str, int]:
+        idx, entry = item
+        prior = _extract_valid_prior(prior_by_id.get(entry.id), entry)
+        checked_at = prior["drift_checked_at"]
+        is_checked = 1 if (prior["drift"] != "unchecked" and checked_at) else 0
+        return (is_checked, checked_at, idx)
+
+    ranked = sorted(candidates, key=_priority_key)
+    return {entry.id for _, entry in ranked[:limit]}
 
 
 def _record_venue_health(
@@ -1147,10 +1177,13 @@ def check_curated_drift(
     hexagon_fetcher: Callable[[str, str], Sequence[DriftHit] | VenueFetchResult] | None = None,
     hexagon_feed_fetcher: Callable[[Sequence[tuple[str, str]]], VenueFetchResult] | None = None,
     palomar_fetcher: Callable[[str, str], Sequence[DriftHit] | VenueFetchResult] | None = None,
+    palomar_feed_fetcher: Callable[[Sequence[tuple[str, str]]], VenueFetchResult] | None = None,
     fc_prs_fetcher: Callable[[], Sequence[Mapping[str, object]] | VenueFetchResult] | None = None,
     github_repo_feed_fetcher: Callable[[Sequence[tuple[str, str]]], VenueFetchResult] | None = None,
     live_miners_feed_fetcher: Callable[[Sequence[tuple[str, str]]], VenueFetchResult] | None = None,
     venue_health_out: dict[str, dict[str, str]] | None = None,
+    drift_limit: int | None = None,
+    progress: Callable[[str], None] | None = None,
     sleep: Callable[[float], None] | None = None,
     arxiv_pause: float = ARXIV_REQUEST_PAUSE,
     max_consecutive_failures: int = VENUE_CONSECUTIVE_FAILURE_LIMIT,
@@ -1163,15 +1196,21 @@ def check_curated_drift(
     now_iso = now_dt.strftime("%Y-%m-%dT%H:%M:%SZ")
     fallback_date = now_dt.date().isoformat()
 
+    def _emit(message: str) -> None:
+        if progress is not None:
+            progress(message)
+
     prior_by_id = {_clean_text(row.get("id")): row for row in previous_problems if _clean_text(row.get("id"))}
     entries_by_id = {entry.id: entry for entry in entries}
     any_custom = any(
         f is not None
         for f in (
             openalex_fetcher, arxiv_fetcher, zenodo_fetcher, hexagon_fetcher, hexagon_feed_fetcher,
-            palomar_fetcher, fc_prs_fetcher, github_repo_feed_fetcher, live_miners_feed_fetcher,
+            palomar_fetcher, palomar_feed_fetcher, fc_prs_fetcher, github_repo_feed_fetcher,
+            live_miners_feed_fetcher,
         )
     )
+    use_parallel = (not any_custom) and (datacite_feed_fetcher is None)
     if any_custom:
         active_venues: list[tuple[str, Callable[[str, str], Sequence[DriftHit] | VenueFetchResult]]] = []
         if openalex_fetcher is not None:
@@ -1188,37 +1227,30 @@ def check_curated_drift(
         active_venues = [
             ("openalex", _venues_fetch_openalex_or_crossref_drift),
             ("arxiv", _venues_fetch_arxiv_drift),
-            ("palomar", _venues_fetch_palomar_drift),
         ]
 
-    fc_open_prs: list[Mapping[str, object]] = []
-    fc_prs_failed = False
-    if run_live and (fc_prs_fetcher is not None or not any_custom):
+    def _load_fc_prs() -> tuple[list[Mapping[str, object]], bool, tuple[str, str, str]]:
+        t_start = time.monotonic()
         pr_loader = fc_prs_fetcher if fc_prs_fetcher is not None else _venues_fetch_fc_open_prs
         try:
             raw_prs = pr_loader()
         except Exception as exc:
-            fc_prs_failed = True
-            _record_venue_health(venue_health_out, "drift_fc_prs", "error", "github_graphql", str(exc))
-        else:
-            if isinstance(raw_prs, VenueFetchResult):
-                _record_venue_health(
-                    venue_health_out,
-                    "drift_fc_prs",
-                    raw_prs.status,
-                    raw_prs.backend,
-                    raw_prs.error,
-                )
-                if raw_prs.status in ("ok", "fallback_ok"):
-                    fc_open_prs = [item for item in raw_prs.items if isinstance(item, Mapping)]
-                else:
-                    fc_prs_failed = True
-            else:
-                _record_venue_health(venue_health_out, "drift_fc_prs", "ok", "github_graphql")
-                fc_open_prs = [item for item in raw_prs if isinstance(item, Mapping)]
+            _emit(f"drift: fc_prs failed in {time.monotonic() - t_start:.1f}s ({exc})")
+            return [], True, ("error", "github_graphql", str(exc))
+        if isinstance(raw_prs, VenueFetchResult):
+            health_ev = (raw_prs.status, raw_prs.backend, raw_prs.error)
+            if raw_prs.status in ("ok", "fallback_ok"):
+                items = [item for item in raw_prs.items if isinstance(item, Mapping)]
+                _emit(f"drift: fc_prs done in {time.monotonic() - t_start:.1f}s ({len(items)} open PRs)")
+                return items, False, health_ev
+            _emit(f"drift: fc_prs {raw_prs.status} in {time.monotonic() - t_start:.1f}s ({raw_prs.error})")
+            return [], True, health_ev
+        items = [item for item in raw_prs if isinstance(item, Mapping)]
+        _emit(f"drift: fc_prs done in {time.monotonic() - t_start:.1f}s ({len(items)} open PRs)")
+        return items, False, ("ok", "github_graphql", "")
 
     wait = sleep if sleep is not None else ((lambda _s: None) if any_custom else time.sleep)
-    effective_arxiv_pause = arxiv_pause if (sleep is not None or arxiv_fetcher is not None) else 0.25
+    effective_arxiv_pause = arxiv_pause if (sleep is not None or arxiv_fetcher is not None) else 0.0
 
     settled_results: dict[str, dict[str, str]] = {}
     pending_by_id: dict[str, _EntryDriftContext] = {}
@@ -1281,64 +1313,131 @@ def check_curated_drift(
             continue
 
         phrases = parse_semicolon_tokens(entry.watch_query)
-        candidate_hits = list(local_raw)
-        if fc_open_prs:
-            candidate_hits.extend(match_formal_conjectures_prs(entry, fc_open_prs))
-        live_meta.append((entry, prior_state, phrases, candidate_hits, valid_prior_hit, prior_was_evicted))
+        live_meta.append((entry, prior_state, phrases, list(local_raw), valid_prior_hit, prior_was_evicted))
+
+    want_fc_prs = run_live and (fc_prs_fetcher is not None or not any_custom)
+    fc_open_prs: list[Mapping[str, object]] = []
+    fc_prs_failed = False
+
+    if want_fc_prs and not live_meta:
+        fc_open_prs, fc_prs_failed, fc_health = _load_fc_prs()
+        _record_venue_health(venue_health_out, "drift_fc_prs", *fc_health)
 
     if run_live and live_meta:
-        live_tasks = [
+        selected_per_phrase_ids = select_drift_entries(entries, previous_problems, limit=drift_limit)
+        all_live_tasks = [
             (entry.id, phrase, entry.evidence_date)
             for entry, _prior, phrases, _cand, _vprior, _ev in live_meta
             for phrase in phrases
         ]
+        per_phrase_tasks = [
+            task for task in all_live_tasks if task[0] in selected_per_phrase_ids
+        ]
+        feed_queries = [(entry_id, phrase) for entry_id, phrase, _ in all_live_tasks]
 
-        feed_result: VenueFetchResult | None = None
-        feed_start_date = ""
-        if not any_custom or datacite_feed_fetcher is not None:
+        _emit(
+            f"drift: starting ({len(live_meta)} active entries, "
+            f"{len(selected_per_phrase_ids)} selected for per-phrase literature, "
+            f"{len(per_phrase_tasks)} per-phrase queries, {len(feed_queries)} feed queries)"
+        )
+
+        want_datacite_feed = (not any_custom) or (datacite_feed_fetcher is not None)
+
+        def _load_datacite_feed() -> tuple[VenueFetchResult, str, str]:
+            t_start = time.monotonic()
             feed_fn = datacite_feed_fetcher or _venues_fetch_datacite_registered_window
             cursor = datacite_covered_until or DATACITE_FEED_BOOTSTRAP_CURSOR
+            start_date = ""
             try:
                 covered_dt = datetime.datetime.fromisoformat(cursor.replace("Z", "+00:00"))
                 start_dt = min(covered_dt - DATACITE_FEED_OVERLAP, now_dt)
                 start = start_dt.strftime("%Y-%m-%dT%H:%M:%SZ")
-                feed_start_date = start[:10]
-                feed_queries = [(entry_id, phrase) for entry_id, phrase, _ in live_tasks]
-                feed_result = feed_fn(feed_queries, start, now_iso)
+                start_date = start[:10]
+                res = feed_fn(feed_queries, start, now_iso)
             except Exception as exc:
-                feed_result = VenueFetchResult("error", "datacite", [], f"DataCite feed error: {exc}", complete=False)
-            if datacite_feed_out is not None:
-                datacite_feed_out["status"] = (
-                    "partial" if feed_result.status == "ok" and not feed_result.complete else feed_result.status
-                )
-                datacite_feed_out["covered_until"] = max(cursor, feed_result.covered_until)
-                datacite_feed_out["checked_at"] = feed_result.fetched_at
-                datacite_feed_out["error"] = feed_result.error
-                seen_dois = {
-                    str(d).lower()
-                    for d in (datacite_feed_out.get("matched_dois") or ())
-                    if str(d).strip()
-                }
-                for item in feed_result.items:
-                    for doi in re.findall(r"10\.5281/zenodo\.\d+", str((item or {}).get("url", "")), re.I):
-                        seen_dois.add(doi.lower())
-                datacite_feed_out["matched_dois"] = sorted(seen_dois)
+                res = VenueFetchResult("error", "datacite", [], f"DataCite feed error: {exc}", complete=False)
+            _emit(
+                f"drift: zenodo_datacite done in {time.monotonic() - t_start:.1f}s "
+                f"(status={res.status}, complete={res.complete}, hits={len(res.items)})"
+            )
+            return res, start_date, cursor
 
         def _run_venue_batch(
             venue_name: str,
             fetcher: Callable[[str, str], Sequence[DriftHit] | VenueFetchResult],
+            tasks: Sequence[tuple[str, str, str]],
         ) -> tuple[dict[str, list[DriftHit]], set[str], list[tuple[str, str, str]], dict[str, list[str]]]:
+            t_batch = time.monotonic()
             venue_hits: dict[str, list[DriftHit]] = {}
             failed_entries: set[str] = set()
             health_events: list[tuple[str, str, str]] = []
             checked_by_entry: dict[str, list[str]] = {}
+
+            if venue_name == "arxiv" and use_parallel and sleep is None and len(tasks) > 1:
+                lock = threading.Lock()
+                next_idx = 0
+                consecutive_failures = 0
+                tripped = False
+
+                def _arxiv_worker() -> None:
+                    nonlocal next_idx, consecutive_failures, tripped
+                    while True:
+                        with lock:
+                            if tripped or next_idx >= len(tasks):
+                                return
+                            if max_consecutive_failures > 0 and consecutive_failures >= max_consecutive_failures:
+                                tripped = True
+                                for rem_entry_id, _rem_phrase, _rem_date in tasks[next_idx:]:
+                                    failed_entries.add(rem_entry_id)
+                                next_idx = len(tasks)
+                                return
+                            idx = next_idx
+                            next_idx += 1
+                        entry_id, phrase, evidence_date = tasks[idx]
+                        try:
+                            raw_res = fetcher(phrase, evidence_date)
+                        except Exception as exc:
+                            with lock:
+                                consecutive_failures += 1
+                                failed_entries.add(entry_id)
+                                health_events.append(("error", venue_name, str(exc)))
+                            continue
+                        with lock:
+                            if isinstance(raw_res, VenueFetchResult):
+                                health_events.append((raw_res.status, raw_res.backend, raw_res.error))
+                                if raw_res.fetched_at:
+                                    checked_by_entry.setdefault(entry_id, []).append(raw_res.fetched_at)
+                                if raw_res.status in ("ok", "fallback_ok"):
+                                    consecutive_failures = 0
+                                    venue_hits.setdefault(entry_id, []).extend(_items_to_drift_hits(raw_res.items))
+                                else:
+                                    consecutive_failures += 1
+                                    failed_entries.add(entry_id)
+                            else:
+                                consecutive_failures = 0
+                                health_events.append(("ok", venue_name, ""))
+                                venue_hits.setdefault(entry_id, []).extend(_items_to_drift_hits(raw_res))
+
+                worker_count = min(6, len(tasks))
+                with concurrent.futures.ThreadPoolExecutor(max_workers=worker_count) as arxiv_pool:
+                    workers = [arxiv_pool.submit(_arxiv_worker) for _ in range(worker_count)]
+                    for worker in workers:
+                        worker.result()
+
+                _emit(
+                    f"drift: {venue_name} done in {time.monotonic() - t_batch:.1f}s "
+                    f"({len(tasks)} queries, {sum(len(v) for v in venue_hits.values())} hits, "
+                    f"{len(failed_entries)} failed entries)"
+                )
+                return venue_hits, failed_entries, health_events, checked_by_entry
+
             consecutive_failures = 0
             venue_calls = 0
             prev_took_network = False
 
-            for idx, (entry_id, phrase, evidence_date) in enumerate(live_tasks):
+            for idx, (entry_id, phrase, evidence_date) in enumerate(tasks):
                 if max_consecutive_failures > 0 and consecutive_failures >= max_consecutive_failures:
-                    for rem_entry_id, _rem_phrase, _rem_date in live_tasks[idx:]:
+                    for rem_entry_id, _rem_phrase, _rem_date in tasks[idx:]:
                         failed_entries.add(rem_entry_id)
                     break
                 if venue_name == "arxiv" and venue_calls > 0 and effective_arxiv_pause > 0:
@@ -1371,22 +1470,133 @@ def check_curated_drift(
                     health_events.append(("ok", venue_name, ""))
                     venue_hits.setdefault(entry_id, []).extend(_items_to_drift_hits(raw_res))
 
+                if progress is not None and venue_calls % 25 == 0 and venue_calls < len(tasks):
+                    _emit(
+                        f"drift: {venue_name} {venue_calls}/{len(tasks)} queries "
+                        f"({time.monotonic() - t_batch:.1f}s)"
+                    )
+
+            _emit(
+                f"drift: {venue_name} done in {time.monotonic() - t_batch:.1f}s "
+                f"({venue_calls}/{len(tasks)} queries, {sum(len(v) for v in venue_hits.values())} hits, "
+                f"{len(failed_entries)} failed entries)"
+            )
             return venue_hits, failed_entries, health_events, checked_by_entry
 
-        batch_outputs: list[tuple[str, dict[str, list[DriftHit]], set[str], list[tuple[str, str, str]], dict[str, list[str]]]] = []
-        if not any_custom and len(active_venues) > 1:
-            with concurrent.futures.ThreadPoolExecutor(max_workers=len(active_venues)) as pool:
-                futures = [
-                    (vname, pool.submit(_run_venue_batch, vname, vfn))
+        def _fetch_feed_venue(
+            venue_key: str,
+            default_backend: str,
+            error_prefix: str,
+            feed_fn: Callable[[Sequence[tuple[str, str]]], VenueFetchResult],
+        ) -> tuple[str, VenueFetchResult]:
+            t_start = time.monotonic()
+            try:
+                res = feed_fn(feed_queries)
+            except Exception as exc:
+                res = VenueFetchResult("error", default_backend, [], f"{error_prefix}: {exc}", complete=False)
+            _emit(
+                f"drift: {venue_key} done in {time.monotonic() - t_start:.1f}s "
+                f"(status={res.status}, complete={res.complete}, hits={len(res.items)})"
+            )
+            return venue_key, res
+
+        feed_specs: list[tuple[str, str, str, Callable[[Sequence[tuple[str, str]]], VenueFetchResult]]] = []
+        if feed_queries:
+            if hexagon_fetcher is None and (not any_custom or hexagon_feed_fetcher is not None):
+                feed_specs.append((
+                    "drift_hexagon",
+                    "hexagon",
+                    "HexagonMath feed error",
+                    hexagon_feed_fetcher or _venues_fetch_hexagon_drift_feed,
+                ))
+            if palomar_fetcher is None and (not any_custom or palomar_feed_fetcher is not None):
+                feed_specs.append((
+                    "drift_palomar",
+                    "palomar",
+                    "Palomar feed error",
+                    palomar_feed_fetcher or _venues_fetch_palomar_drift_feed,
+                ))
+            if not any_custom or github_repo_feed_fetcher is not None:
+                feed_specs.append((
+                    "drift_github_repos",
+                    "github_search",
+                    "GitHub repo drift feed error",
+                    github_repo_feed_fetcher or _venues_fetch_github_repo_drift_feed,
+                ))
+            if not any_custom or live_miners_feed_fetcher is not None:
+                feed_specs.append((
+                    "drift_live_miners",
+                    "live_miners",
+                    "Live miners drift feed error",
+                    live_miners_feed_fetcher or _venues_fetch_live_miners_drift_feed,
+                ))
+
+        feed_result: VenueFetchResult | None = None
+        feed_start_date = ""
+        feed_cursor = ""
+        fc_health_event: tuple[str, str, str] | None = None
+        batch_outputs: list[
+            tuple[str, dict[str, list[DriftHit]], set[str], list[tuple[str, str, str]], dict[str, list[str]]]
+        ] = []
+        feed_outputs: list[tuple[str, VenueFetchResult]] = []
+
+        if use_parallel:
+            stage_count = (
+                int(want_fc_prs)
+                + int(want_datacite_feed)
+                + len(active_venues)
+                + len(feed_specs)
+            )
+            with concurrent.futures.ThreadPoolExecutor(max_workers=max(1, min(8, stage_count))) as pool:
+                fc_fut = pool.submit(_load_fc_prs) if want_fc_prs else None
+                dc_fut = pool.submit(_load_datacite_feed) if want_datacite_feed else None
+                batch_futs = [
+                    (vname, pool.submit(_run_venue_batch, vname, vfn, per_phrase_tasks))
                     for vname, vfn in active_venues
                 ]
-                for vname, fut in futures:
+                feed_futs = [
+                    pool.submit(_fetch_feed_venue, vkey, backend, err_prefix, fn)
+                    for vkey, backend, err_prefix, fn in feed_specs
+                ]
+                if fc_fut is not None:
+                    fc_open_prs, fc_prs_failed, fc_health_event = fc_fut.result()
+                if dc_fut is not None:
+                    feed_result, feed_start_date, feed_cursor = dc_fut.result()
+                for vname, fut in batch_futs:
                     vhits, vfail, vhealth, vchecked = fut.result()
                     batch_outputs.append((vname, vhits, vfail, vhealth, vchecked))
+                for fut in feed_futs:
+                    feed_outputs.append(fut.result())
         else:
+            if want_fc_prs:
+                fc_open_prs, fc_prs_failed, fc_health_event = _load_fc_prs()
+            if want_datacite_feed:
+                feed_result, feed_start_date, feed_cursor = _load_datacite_feed()
             for vname, vfn in active_venues:
-                vhits, vfail, vhealth, vchecked = _run_venue_batch(vname, vfn)
+                vhits, vfail, vhealth, vchecked = _run_venue_batch(vname, vfn, per_phrase_tasks)
                 batch_outputs.append((vname, vhits, vfail, vhealth, vchecked))
+            for vkey, backend, err_prefix, fn in feed_specs:
+                feed_outputs.append(_fetch_feed_venue(vkey, backend, err_prefix, fn))
+
+        if fc_health_event is not None:
+            _record_venue_health(venue_health_out, "drift_fc_prs", *fc_health_event)
+
+        if feed_result is not None and datacite_feed_out is not None:
+            datacite_feed_out["status"] = (
+                "partial" if feed_result.status == "ok" and not feed_result.complete else feed_result.status
+            )
+            datacite_feed_out["covered_until"] = max(feed_cursor, feed_result.covered_until)
+            datacite_feed_out["checked_at"] = feed_result.fetched_at
+            datacite_feed_out["error"] = feed_result.error
+            seen_dois = {
+                str(d).lower()
+                for d in (datacite_feed_out.get("matched_dois") or ())
+                if str(d).strip()
+            }
+            for item in feed_result.items:
+                for doi in re.findall(r"10\.5281/zenodo\.\d+", str((item or {}).get("url", "")), re.I):
+                    seen_dois.add(doi.lower())
+            datacite_feed_out["matched_dois"] = sorted(seen_dois)
 
         merged_hits: dict[str, list[DriftHit]] = {}
         failed_by_entry: set[str] = set()
@@ -1400,17 +1610,8 @@ def check_curated_drift(
             for status, backend, err in vhealth:
                 _record_venue_health(venue_health_out, f"drift_{vname}", status, backend, err)
 
-        def _run_feed_venue(
-            venue_key: str,
-            default_backend: str,
-            error_prefix: str,
-            feed_fn: Callable[[Sequence[tuple[str, str]]], VenueFetchResult],
-            feed_queries: Sequence[tuple[str, str]],
-        ) -> None:
-            try:
-                res = feed_fn(feed_queries)
-            except Exception as exc:
-                res = VenueFetchResult("error", default_backend, [], f"{error_prefix}: {exc}", complete=False)
+        feed_entry_ids = list(dict.fromkeys(entry_id for entry_id, _ in feed_queries))
+        for venue_key, res in feed_outputs:
             status = "error" if res.status in ("ok", "fallback_ok") and not res.complete else res.status
             _record_venue_health(venue_health_out, venue_key, status, res.backend, res.error)
             for item in res.items:
@@ -1419,38 +1620,11 @@ def check_curated_drift(
                 entry_id = _clean_text(item.get("problem_id"))
                 if entry_id:
                     merged_hits.setdefault(entry_id, []).extend(_items_to_drift_hits((item,)))
-            for entry_id in dict.fromkeys(entry_id for entry_id, _ in feed_queries):
+            for entry_id in feed_entry_ids:
                 if res.fetched_at:
                     checked_by_entry.setdefault(entry_id, []).append(res.fetched_at)
                 if not res.complete or res.status not in ("ok", "fallback_ok"):
                     failed_by_entry.add(entry_id)
-
-        if live_tasks:
-            feed_queries = [(entry_id, phrase) for entry_id, phrase, _ in live_tasks]
-            if hexagon_fetcher is None and (not any_custom or hexagon_feed_fetcher is not None):
-                _run_feed_venue(
-                    "drift_hexagon",
-                    "hexagon",
-                    "HexagonMath feed error",
-                    hexagon_feed_fetcher or _venues_fetch_hexagon_drift_feed,
-                    feed_queries,
-                )
-            if not any_custom or github_repo_feed_fetcher is not None:
-                _run_feed_venue(
-                    "drift_github_repos",
-                    "github_search",
-                    "GitHub repo drift feed error",
-                    github_repo_feed_fetcher or _venues_fetch_github_repo_drift_feed,
-                    feed_queries,
-                )
-            if not any_custom or live_miners_feed_fetcher is not None:
-                _run_feed_venue(
-                    "drift_live_miners",
-                    "live_miners",
-                    "Live miners drift feed error",
-                    live_miners_feed_fetcher or _venues_fetch_live_miners_drift_feed,
-                    feed_queries,
-                )
 
         feed_by_id: dict[str, list[DriftHit]] = {}
         concepts_by_doi: dict[str, str] = {}
@@ -1486,6 +1660,8 @@ def check_curated_drift(
                 failed_by_entry.update(entry.id for entry, *_ in live_meta)
 
         for entry, prior_state, phrases, candidate_hits, valid_prior_hit, prior_was_evicted in live_meta:
+            if fc_open_prs:
+                candidate_hits.extend(match_formal_conjectures_prs(entry, fc_open_prs))
             candidate_hits.extend(merged_hits.get(entry.id, ()))
             candidate_hits.extend(feed_by_id.get(entry.id, ()))
             if concepts_by_doi:
@@ -1505,9 +1681,10 @@ def check_curated_drift(
                 if all(_hit_dedupe_key(hit) != prior_key for hit in candidate_hits):
                     candidate_hits.append(valid_prior_hit)
             any_venue_failed = fc_prs_failed or (entry.id in failed_by_entry)
+            partial_refresh = bool(active_venues) and bool(phrases) and (entry.id not in selected_per_phrase_ids)
             unique_hits = _filter_and_dedupe_hits(candidate_hits, entry)
             batch_hits = list(unique_hits)
-            if any_venue_failed and valid_prior_hit is not None:
+            if (any_venue_failed or partial_refresh) and valid_prior_hit is not None:
                 prior_key = _hit_dedupe_key(valid_prior_hit)
                 if all(_hit_dedupe_key(h) != prior_key for h in batch_hits):
                     batch_hits.append(valid_prior_hit)
@@ -1522,6 +1699,7 @@ def check_curated_drift(
                 phrases=phrases,
                 # Store the true minimum over the responses that covered this row.
                 checked_at=min(checked_by_entry.get(entry.id, ()), default=""),
+                partial_refresh=partial_refresh,
             )
 
     filtered_hits_by_id = _suppress_omnibus_fanout(hits_by_id, entries_by_id)
@@ -1547,7 +1725,7 @@ def check_curated_drift(
             h for h in ctx.primary_hits if h.venue == "flips" or _hit_dedupe_key(h) in surviving_keys
         ]
 
-        if not run_live:
+        if not run_live or ctx.partial_refresh:
             if surviving_primary:
                 combined = list(surviving_primary)
                 if prior_survived and valid_prior_hit is not None:

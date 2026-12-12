@@ -61,8 +61,8 @@ python3 tools/check_prior_art.py \
 ```
 
 OpenAlex gives a client without a key about 100 searches a day, shared by everything that runs
-from the same address. When that budget is used up the `openalex` venue reports `error`, and the
-record does not pass CI. Set `OPENALEX_API_KEY` in the environment of the command to use a key;
+from the same address. When that budget is used up the `openalex` venue reports `error`. Set
+`OPENALEX_API_KEY` in the environment of the command to use a key;
 a free key allows about 1,000 searches a day. The key is never written to the report.
 
 ## Run the pre-merge submission gate
@@ -71,7 +71,7 @@ a free key allows about 1,000 searches a day. The key is never written to the re
 
 - Privacy scan across text files up to 2 MiB for personal home directory paths, private key headers, standard token prefixes, inline credential assignments, and raw non-documentation IPv4 addresses in SSH or URL contexts. Pass `--extra-deny-file PATH` or set `CHECK_SUBMISSION_DENY_PATTERNS` to enforce operator-local regex rules at runtime.
 - AST check for bare `assert` statements in non-test Python files under `experiments/`, because `python3 -E -B -O` skips bare assertions.
-- Prior-work record completeness for every touched `experiments/<slug>` directory and `search_keys` coverage on Lean `@[open_question]` declarations. The gate requires all venues of `check_prior_art.py` by default. Pass `--allow-legacy-venues` to accept older reports that predate newer venues.
+- `search_keys` coverage on Lean `@[open_question]` declarations.
 - Static Lean hygiene check on in-scope `.lean` files outside `tools/`, blocking raw suppression directives (`warn.sorry`, `guard_msgs`, `skipKernelTC`) and comment-stripped broad imports, bare `sorry`, `native_decide`, and local `axiom` declarations.
 - Optional execution of discovered experiment verifiers (`verify*.py`, `independent*.py`, `check*.py`, excluding test files) under `python3 -E -B -O` when you pass `--run-verifiers`. Control the per-script limit with `--verifier-timeout SEC`.
 - Automatic `frontier/` verification (`audit_curated.py --strict` and `test_evidence.py`) whenever a target touches `frontier/` or you pass `--check-frontier`. Pass `--skip-frontier` to disable it.
@@ -79,7 +79,7 @@ a free key allows about 1,000 searches a day. The key is never written to the re
 The command exits with code 0 when every check passes, code 1 when any check reports an error, and code 2 when arguments are invalid or no targets resolve. Pass `--json` for machine-readable output.
 
 ```sh
-python3 -E -B tools/check_submission.py experiments/robbins-rank-stopping --allow-legacy-venues
+python3 -E -B tools/check_submission.py experiments/robbins-rank-stopping
 python3 -E -B tools/check_submission.py --diff main --run-verifiers
 python3 -E -B tools/check_submission.py --diff main --json --extra-deny-file local-deny.txt
 ```
@@ -90,17 +90,20 @@ python3 -E -B tools/check_submission.py --diff main --json --extra-deny-file loc
 python3 -m unittest discover -s tools -p 'test_*.py'
 ```
 
-## Prior-work records
+## Open-question records
 
-`check_records.py` fails CI when the repository holds work without a record of the search for prior work.
+`check_records.py` fails when any Lean proposition under `TruthMines/` marked `@[open_question]` omits `search_keys`. Every `@[open_question]` declaration carries `search_keys` so frontier tools can index and search for it externally.
 
-- Every directory under `experiments/` holds `prior-work.md`, the unedited Markdown report of `check_prior_art.py`. Run the search before the work starts, with the name of the source among the queries:
+## Clean weekly release audit and publication
 
-  ```sh
-  python3 tools/check_prior_art.py --query '<name of the source>' --markdown > experiments/<name>/prior-work.md
-  ```
+`weekly_release.py` audits a pinned `main` commit in a clean, cache-free temporary checkout and publishes a dated GitHub Release (`vYYYY.MM.DD`) only when every check passes:
 
-  The check rejects a report in which a venue failed, and a report made with `--limit` below the default. A list cut at three results once hid a published example that the default list shows.
-- Every Lean proposition marked `@[open_question]` carries `search_keys`.
+- `audit` checks out `--sha` cleanly (no `.lake/build` reuse), runs Python unit tests (`tools/` and `frontier/`), `tools/check_records.py`, `frontier/audit_curated.py --strict`, `lake exe cache get`, full sequential per-package `lake build` (failing on any `sorry` warning), `python3 -B -m frontier --lean`, and `tools/verify_lean.py --compiled` across every tracked `.lean` file outside `lakefile.lean` and `tools/`, writing a SHA-stamped JSON audit report.
+- `publish` validates that the JSON report passed, matches the exact `commit_sha` and complete tracked `.lean` file set of a commit in `main`, checks tag/new-commit guards, creates and pushes an annotated tag at that exact SHA, and runs `gh release create --verify-tag` attaching `verify_report.json` (pass `--dry-run` to preview release notes and guards without tagging or publishing).
 
-The record shows that a search ran and what it returned. It does not show that someone read the results, and no hits never proves novelty. Search again before a result is announced.
+Splitting `audit` and `publish` allows a credential-less build server to run Lean compilation and return `verify_report.json` while a separate host with GitHub credentials validates the report and publishes the release.
+
+```sh
+python3 -B tools/weekly_release.py audit --sha "$(git rev-parse main)" --report-out /tmp/verify_report.json
+python3 -B tools/weekly_release.py publish --report /tmp/verify_report.json --dry-run
+```

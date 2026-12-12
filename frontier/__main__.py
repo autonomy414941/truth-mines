@@ -4,10 +4,11 @@ from __future__ import annotations
 import argparse
 import csv
 import json
+import sys
 from dataclasses import asdict
 from pathlib import Path
 
-from frontier.lean_frontier import load_frontier
+from frontier.lean_frontier import LeanFrontier, load_frontier
 from frontier.notes_index import (
     ACTIVE_NOTE_STATUSES,
     VALID_NOTE_STATUSES,
@@ -137,12 +138,21 @@ def _format_notes_report(
     return "\n".join(lines)
 
 
+def _emit_static_notice(snapshot: LeanFrontier) -> None:
+    if snapshot.static:
+        print(
+            "# static scan (compiled .olean build incomplete; pass --checked to require kernel verification)",
+            file=sys.stderr,
+        )
+
+
 def _run_lean_mode(args: argparse.Namespace, parser: argparse.ArgumentParser) -> int:
     try:
-        snapshot = load_frontier()
+        snapshot = load_frontier(allow_static_fallback=not args.checked)
         if args.prior_art is not None:
             if args.prior_art not in snapshot.claims:
                 raise ValueError(f"Unknown Lean question: {args.prior_art}")
+            _emit_static_notice(snapshot)
             report = run_prior_art_check(
                 declarations=[args.prior_art, *args.decl],
                 queries=[*snapshot.search_keys.get(args.prior_art, ()), *args.query],
@@ -159,6 +169,7 @@ def _run_lean_mode(args: argparse.Namespace, parser: argparse.ArgumentParser) ->
     except (OSError, ValueError, RuntimeError) as error:
         parser.error(str(error))
 
+    _emit_static_notice(snapshot)
     proofs = {item.literal.statement: item for item in snapshot.evidence}
     for claim in snapshot.claims:
         proof = proofs.get(claim)
@@ -171,7 +182,7 @@ def _run_lean_mode(args: argparse.Namespace, parser: argparse.ArgumentParser) ->
                 places = ", ".join(sorted({where for where, _ in sources}))
                 label = "mention" if count == 1 else "mentions"
                 print(f"  outside: {count} recorded {label} for {', '.join(matched_keys)} ({places})")
-        else:
+        elif not args.open_only:
             verdict = "proved" if proof.literal.holds else "refuted"
             print(f"{verdict} {claim} by {proof.source}")
     for candidate in frontier.candidates:
@@ -187,9 +198,19 @@ def main() -> int:
         description="Inspect living frontier notes/hypotheses and checked Lean open questions."
     )
     mode = parser.add_mutually_exclusive_group()
-    mode.add_argument("--lean", action="store_true", help="Inspect checked Lean @[open_question] claims.")
+    mode.add_argument("--lean", action="store_true", help="Inspect Lean @[open_question] claims.")
     mode.add_argument("--plan", type=Path, help="JSON file with Lean investigations and attempts.")
     mode.add_argument("--prior-art", metavar="CLAIM", help="Search external sources for a registered Lean claim.")
+    parser.add_argument(
+        "--checked",
+        action="store_true",
+        help="Require kernel-checked Lean build; disable static source fallback (--lean/--plan/--prior-art).",
+    )
+    parser.add_argument(
+        "--open-only",
+        action="store_true",
+        help="Print only open Lean claims and their outside mentions (--lean/--plan).",
+    )
     parser.add_argument("--all", action="store_true", dest="show_all", help="Include obstructed and settled notes.")
     parser.add_argument("--status", choices=VALID_NOTE_STATUSES, help="Filter frontier notes by status.")
     parser.add_argument("--json", action="store_true", dest="as_json", help="Emit frontier notes as JSON.")
@@ -203,6 +224,10 @@ def main() -> int:
         parser.error("Search terms and upstream repository require --prior-art")
 
     lean_mode = args.lean or args.plan is not None or args.prior_art is not None
+    if args.checked and not lean_mode:
+        parser.error("--checked requires --lean, --plan, or --prior-art")
+    if args.open_only and not (args.lean or args.plan is not None):
+        parser.error("--open-only requires --lean or --plan")
     if lean_mode:
         if args.show_all or args.status or args.as_json:
             parser.error("--all, --status, and --json apply to frontier notes mode, not --lean/--plan/--prior-art")

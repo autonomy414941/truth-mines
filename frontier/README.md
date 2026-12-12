@@ -2,7 +2,7 @@
 
 `frontier/` is the single home for everything unsolved in Truth Mines: the external open-problem catalog across all 30 arXiv `math.*` subjects, the structured evidence ledger, living research notes and testable hypotheses (`notes/`), worker pre-flight checks, and checked Lean `@[open_question]` inspection.
 
-The catalog and notes show where to look, what is already ruled out, and what hypotheses are worth testing. They do not prove that a problem is still open externally. Run `python3 -B frontier/preflight.py <slug>` and `python3 -B tools/check_prior_art.py` before committing substantial effort, and run `tools/check_prior_art.py` again before announcing a result.
+The catalog and notes show where to look, what is already ruled out, and what hypotheses are worth testing. They do not prove that a problem is still open externally. Run `python3 -B frontier/preflight.py <slug>` and verify external novelty via web and literature search against primary sources (using `python3 -B tools/check_prior_art.py` optionally for registry lookups) before committing substantial effort, and check again before announcing a result.
 
 ## Inspecting the frontier
 
@@ -41,7 +41,7 @@ summary: Optional one-line summary shown by `python3 -B -m frontier`.
 - **`obstructed`** — An explored frontier whose attempted routes hit verified obstructions or external overlap, kept so future workers do not repeat dead ends.
 - **`settled`** — A resolved frontier.
 
-Use `## Verified obstructions` for closed or refuted mechanisms and `## Open hypotheses` (or `## Surviving leads`) for live avenues; `frontier/preflight.py` extracts both and matches notes by filename, title, and `related` slugs. Companion evidence scripts for an obstruction note live beside it in `frontier/notes/<slug>-evidence/`.
+Use `## Verified obstructions` for closed or refuted mechanisms and `## Open hypotheses` (or `## Surviving leads`) for live avenues; `frontier/preflight.py` extracts both and matches notes by filename, title, related slugs, and note text. Companion evidence scripts for an obstruction note live beside it in `frontier/notes/<slug>-evidence/`.
 
 ## Layout
 
@@ -92,7 +92,7 @@ python3 -E -B -O frontier/audit_curated.py --strict
 python3 -B -m unittest discover -s frontier -p 'test_*.py' -v
 ```
 
-`.github/workflows/refresh-frontier.yml` runs `refresh.py` on `workflow_dispatch`, runs the unit tests, and commits changes only when `frontier/data/` differs.
+`.github/workflows/refresh-frontier.yml` runs `refresh.py` daily on a schedule and on `workflow_dispatch`, runs the unit tests, and commits changes only when `frontier/data/` differs.
 
 ## Cartographer responsibilities
 

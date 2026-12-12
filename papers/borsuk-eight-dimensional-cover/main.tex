@@ -635,7 +635,7 @@ python3 -O -B independent.py
 \end{verbatim}
 The proof of Theorem~\ref{thm:main} is finite and exact.
 Supplementary numerical searches in \texttt{independent.py} lie outside the proof trust base.
-Theorem~\ref{thm:main} is not formalized in Lean or another interactive proof assistant.
+In addition, Theorem~\ref{thm:main} is machine-checked end-to-end in Lean~4 with Mathlib (\texttt{TruthMines/BorsukEightDimensionalCover/} and \texttt{TruthMines/Core/Jung.lean}; 13 modules, zero \texttt{sorry}, zero \texttt{native\_decide}, standard axioms only)\footnote{\url{https://github.com/tomato414941/truth-mines/tree/78dc518848de9c5d49a2870b2d6c38ce0eb4cf79/TruthMines/BorsukEightDimensionalCover}}.
 
 \subsection*{AI assistance disclosure}
 
@@ -643,7 +643,7 @@ In accordance with Hexagon's transparency guidelines, we record how AI systems c
 The human contributor directed the research program, approved the publication scope, and takes responsibility for the submission.
 AI coding and reasoning agents assisted in identifying the lowered cut and eight-part simplex cap decomposition, formulating the rational polytope certificate, implementing \texttt{verify.py} and \texttt{independent.py}, performing automated independent reviews, and drafting this manuscript.
 No independent human peer review has been performed yet.
-Correctness of Theorem~\ref{thm:main} rests solely on the self-contained mathematical proof in Sections~\ref{sec:lens}--\ref{sec:lower} and the deterministic exact-rational checks in \texttt{verify.py}.
+Correctness of Theorem~\ref{thm:main} rests on the self-contained mathematical proof in Sections~\ref{sec:lens}--\ref{sec:lower}, the deterministic exact-rational checks in \texttt{verify.py}, and the independent Lean~4 kernel check referenced above.
 
 {\small
 \bibliographystyle{plain}
