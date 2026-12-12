@@ -234,7 +234,7 @@ theorem isPositiveSidonSet_doublingCompletion {K : Finset ℕ}
 
 /-! ## Pure-Kernel `BitTrie` Verifier Soundness for Explicit Positive Sidon Witnesses -/
 
-private theorem isStrictlyIncreasingFrom_ge_and_pairwise :
+theorem isStrictlyIncreasingFrom_ge_and_pairwise :
     ∀ (xs : List ℕ) (lo : ℕ), isStrictlyIncreasingFrom lo xs = true →
       (∀ x ∈ xs, lo ≤ x) ∧ xs.Pairwise (· < ·)
   | [], _, _ => ⟨fun _ h => (by cases h), List.Pairwise.nil⟩
@@ -528,7 +528,7 @@ theorem isPositiveSidonFinset_of_checkPositiveSidonTrie {fuel : ℕ} {xs : List 
       a (List.mem_toFinset.mp ha) b (List.mem_toFinset.mp hb)
       c (List.mem_toFinset.mp hc) d (List.mem_toFinset.mp hd) hab hcd hsum
 
-private theorem sumFloorRecipScaled_le_real :
+theorem sumFloorRecipScaled_le_real :
     ∀ (xs : List ℕ) (acc : ℕ), xs.Nodup → (∀ x ∈ xs, 1 ≤ x) →
       ((sumFloorRecipScaled xs acc : ℕ) : ℝ) / (lowerScale : ℝ) ≤
         (acc : ℝ) / (lowerScale : ℝ) + finsetReciprocalSum xs.toFinset
