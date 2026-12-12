@@ -9,6 +9,8 @@ For a rational polynomial on $\mathbb Z^2$, either proposed image $\mathbb Z$ or
 
 ## Bijections onto the integers
 
+There is a short argument for the full lattice that also excludes rational pairing in degree at most two. Write $f=Q+L+c$ with $Q$ homogeneous quadratic and $L=ax+by$ rational linear. Clear denominators in $(b,-a)$ to obtain a nonzero integral vector $v$, taking $v=(1,0)$ when $L=0$. Then $f(v)=f(-v)$, a collision already in $\mathbb Z^2$ even without integer-valuedness. On the first quadrant the two points need not both be available. There the [Fueter–Pólya theorem](https://arxiv.org/abs/1512.08261) classifies all quadratic packing polynomials, including the parabolic and axis-degenerate cases.
+
 [Gjaldbæk, Theorem 2](https://arxiv.org/pdf/2102.03392#page=3) rules out injectivity of an integer-valued quadratic of nonzero discriminant even on lattice points in an affine convex cone.
 
 For discriminant zero, a nonzero quadratic part has a primitive integral null vector. Complete it to a unimodular basis, using the null vector as the second column. In these coordinates the polynomial is $g(u)+cv$, where $g$ is integer-valued and $c$ is an integer by differencing. If $c=0$, changing $v$ preserves the value. Otherwise two distinct $u$ give the same residue of $g(u)$ modulo $|c|$, so their vertical lines have identical images. An affine polynomial also has a nonzero integral kernel direction for its linear part.
