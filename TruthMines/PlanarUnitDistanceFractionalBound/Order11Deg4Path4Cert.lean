@@ -1,7 +1,7 @@
 import TruthMines.PlanarUnitDistanceFractionalBound.CertEngine
 
 /-!
-# Order Eleven, Degree Four Certificates: Canonical Tables and Four-Path Neighborhood
+# Order 11, Degree 4 Certificates: Canonical Tables and `P₄` Neighborhood
 -/
 
 set_option autoImplicit false
@@ -9,20 +9,20 @@ set_option maxHeartbeats 2000000
 
 namespace TruthMines.PlanarUnitDistanceFractionalBound
 
-def ordElevenDegFourNhFourPath : List (ℕ × ℕ) := [(351, 672)]
+def ord11Deg4NhPath4 : List (ℕ × ℕ) := [(351, 672)]
 
-def ordElevenDegFourNhThreePath : List (ℕ × ℕ) := [(95, 928)]
+def ord11Deg4NhPath3 : List (ℕ × ℕ) := [(95, 928)]
 
-def ordElevenDegFourNhTwoMatching : List (ℕ × ℕ) := [(591, 432)]
+def ord11Deg4NhMatching2 : List (ℕ × ℕ) := [(591, 432)]
 
-def ordElevenDegFourNhSingleEdge : List (ℕ × ℕ) := [(79, 944)]
+def ord11Deg4NhSingleEdge : List (ℕ × ℕ) := [(79, 944)]
 
-def ordElevenDegFourNhEdgeless : List (ℕ × ℕ) := [(75, 948)]
+def ord11Deg4NhEdgeless : List (ℕ × ℕ) := [(75, 948)]
 
-def ordElevenDegFourNhTable : List (ℕ × ℕ) :=
-  ordElevenDegFourNhFourPath ++ (ordElevenDegFourNhThreePath ++ (ordElevenDegFourNhTwoMatching ++ (ordElevenDegFourNhSingleEdge ++ (ordElevenDegFourNhEdgeless))))
+def ord11Deg4NhTable : List (ℕ × ℕ) :=
+  ord11Deg4NhPath4 ++ (ord11Deg4NhPath3 ++ (ord11Deg4NhMatching2 ++ (ord11Deg4NhSingleEdge ++ (ord11Deg4NhEdgeless))))
 
-private noncomputable def ordElevenDegFourNhStepFourCode : CodeBlock :=
+private noncomputable def ord11Deg4NhStep4Code : CodeBlock :=
   (.cat
     (.seq [
       264, 392, 419955093, 9009891853, 528, 6713018909, 11929535012945926, 536, 11929535009013766, 11929535012945934, 400, 9002027541,
@@ -35,15 +35,15 @@ private noncomputable def ordElevenDegFourNhStepFourCode : CodeBlock :=
       11929534815846414, 11929535004835870, 520, 528, 6721374749, 11929534941429774, 536, 11929534878515214, 11929534942167070, 528, 536, 11929534811668494,
       11929534937989150, 536, 11929534870896670, 11929535012945958]))
 
-private theorem ordElevenDegFourNhStepFour_ok :
-    checkBlock 11 4 false ordElevenDegFourNhTable ordElevenDegFourNhStepFourCode [starInitMasks 11 4] = true := by decide +kernel
+private theorem ord11Deg4NhStep4_ok :
+    checkBlock 11 4 false ord11Deg4NhTable ord11Deg4NhStep4Code [starInitMasks 11 4] = true := by decide +kernel
 
-private def ordElevenDegFourRPrefixEight : List (ℕ × ℕ) := [
+private def ord11Deg4RPrefix8 : List (ℕ × ℕ) := [
   (25972178944, 35287721870336), (8792309760, 35304901739520), (202375168, 35313491674112), (8658092032, 35305035957248),
   (51607764992, 35262086284288), (17248026624, 35296446022656), (68157440, 35313625891840), (34360786944, 35279333262336),
   (1048576, 35313693000704), (0, 35313694049280)]
 
-private noncomputable def ordElevenDegFourRStepEightCode : CodeBlock :=
+private noncomputable def ord11Deg4RStep8Code : CodeBlock :=
   (.cat
     (.seq [
       808, 936, 944, 1064, 1072, 1135772733, 11929535012945926, 1080, 11929277314908166, 11929535012945934, 1072, 1080,
@@ -60,10 +60,10 @@ private noncomputable def ordElevenDegFourRStepEightCode : CodeBlock :=
       1064, 1072, 1080, 11924848129884190, 11924848129884214, 1080, 11920724961280054, 11924896448266310, 1072, 1080, 11916344094638134, 11924622644101190,
       1080, 11920225671331910, 11929535012945998]))
 
-private theorem ordElevenDegFourRStepEight_ok :
-    checkBlock 11 4 true ordElevenDegFourRPrefixEight ordElevenDegFourRStepEightCode [starInitMasks 11 4] = true := by decide +kernel
+private theorem ord11Deg4RStep8_ok :
+    checkBlock 11 4 true ord11Deg4RPrefix8 ord11Deg4RStep8Code [starInitMasks 11 4] = true := by decide +kernel
 
-private def ordElevenDegFourRPrefixNine : List (ℕ × ℕ) := [
+private def ord11Deg4RPrefix9 : List (ℕ × ℕ) := [
   (11021088456704, 57277954425856), (2224995434496, 66074047448064), (8822065201152, 59476977681408), (25972178944, 68273070703616),
   (19800001609728, 48499041272832), (2207815565312, 66091227317248), (21999024865280, 46300018017280), (4406838820864, 63892204061696),
   (17600978354176, 50698064528384), (8792309760, 68290250572800), (17592388419584, 50706654462976), (202375168, 68298840507392),
@@ -72,7 +72,7 @@ private def ordElevenDegFourRPrefixNine : List (ℕ × ℕ) := [
   (17592254201856, 50706788680704), (68157440, 68298974725120), (34360786944, 68264682095616), (1048576, 68299041833984),
   (0, 68299042882560)]
 
-private noncomputable def ordElevenDegFourRStepNineCode : CodeBlock :=
+private noncomputable def ord11Deg4RStep9Code : CodeBlock :=
   (.cat
     (.cat
       (.cat
@@ -113,17 +113,17 @@ private noncomputable def ordElevenDegFourRStepNineCode : CodeBlock :=
           11854480459448494, 1208, 1216, 11718415895511166, 11850357290844334, 1216, 11780263424573614, 11854544883957950, 1200, 1208, 1216, 11648064331202686,
           11845976424202414, 1216, 11775882557931694, 11854271079792830, 1208, 1216, 11705530993623214, 11849874107023550, 1216, 11779506436587710, 11929535012946118]))))
 
-private theorem ordElevenDegFourRStepNine_ok :
-    checkBlock 11 4 true ordElevenDegFourRPrefixNine ordElevenDegFourRStepNineCode ordElevenDegFourRPrefixEight = true := by decide +kernel
+private theorem ord11Deg4RStep9_ok :
+    checkBlock 11 4 true ord11Deg4RPrefix9 ord11Deg4RStep9Code ord11Deg4RPrefix8 = true := by decide +kernel
 
-def ordElevenDegFourRDense : List (ℕ × ℕ) := [(6766420529512448, 28204775625491456), (11270020156882944, 23701175998120960), (2262820902141952, 32708375252861952), (9018220343197696, 25952975811806208), (20268423318601728, 14702772836402176), (2254024809119744, 32717171345884160), (22520223132286976, 12450973022716928), (4505824622804992, 30465371532198912), (18016623504916480, 16954572650087424), (22526820202053632, 12444375952950272), (4512421692571648, 30458774462432256), (27030419829424128, 7940776325579776), (9016021319942144, 25955174835061760), (18023220574683136, 16947975580320768), (18014424481660928, 16956771673342976), (11278799070035968, 23692397084967936), (2271599815294976, 32699596339708928), (11261206883991552, 23709989271012352), (2254007629250560, 32717188525753344), (27023805579788288, 7947390575215616), (9009407070306304, 25961789084697600), (31547196416458752, 3423999738545152), (13532797906976768, 21438398248027136), (4525598652235776, 30445597502768128), (27043596789088256, 7927599365915648), (9029198279606272, 25941997875397632), (4508006466191360, 30463189688812544), (27026004603043840, 7945191551960064), (9011606093561856, 25959590061442048), (27039198742577152, 7931997412426752), (9024800233095168, 25946395921908736), (18031999487836160, 16939196667167744), (18014407301791744, 16956788853212160), (27039190152642560, 7932006002361344)]
+def ord11Deg4RSlice1 : List (ℕ × ℕ) := [(6766420529512448, 28204775625491456), (11270020156882944, 23701175998120960), (2262820902141952, 32708375252861952), (9018220343197696, 25952975811806208), (20268423318601728, 14702772836402176), (2254024809119744, 32717171345884160), (22520223132286976, 12450973022716928), (4505824622804992, 30465371532198912), (18016623504916480, 16954572650087424), (22526820202053632, 12444375952950272), (4512421692571648, 30458774462432256), (27030419829424128, 7940776325579776), (9016021319942144, 25955174835061760), (18023220574683136, 16947975580320768), (18014424481660928, 16956771673342976), (11278799070035968, 23692397084967936), (2271599815294976, 32699596339708928), (11261206883991552, 23709989271012352), (2254007629250560, 32717188525753344), (27023805579788288, 7947390575215616), (9009407070306304, 25961789084697600), (31547196416458752, 3423999738545152), (13532797906976768, 21438398248027136), (4525598652235776, 30445597502768128), (27043596789088256, 7927599365915648), (9029198279606272, 25941997875397632), (4508006466191360, 30463189688812544), (27026004603043840, 7945191551960064), (9011606093561856, 25959590061442048), (27039198742577152, 7931997412426752), (9024800233095168, 25946395921908736), (18031999487836160, 16939196667167744), (18014407301791744, 16956788853212160), (27039190152642560, 7932006002361344)]
 
-def ordElevenDegFourRSparse : List (ℕ × ℕ) := [(9024791643160576, 25946404511843328), (6757607122403328, 28213589032600576), (2254007495032832, 32717188659971072), (11272201866051584, 23698994288952320), (2265002611310592, 32706193543693312), (27034800561848320, 7936395593155584), (9020402052366336, 25950794102637568), (18027601307107328, 16943594847896576), (2256206518288384, 32714989636715520), (22522404841455616, 12448791313548288), (4508006331973632, 30463189823030272), (18018805214085120, 16952390940918784), (18014407167574016, 16956788987429888), (18014450117246976, 16956746037756928), (27030411105271808, 7940785049732096), (9016012595789824, 25955183559214080), (18014415757508608, 16956780397495296), (9024791508942848, 25946404646061056), (18014432870268928, 16956763284734976)]
+def ord11Deg4RSlice2 : List (ℕ × ℕ) := [(9024791643160576, 25946404511843328), (6757607122403328, 28213589032600576), (2254007495032832, 32717188659971072), (11272201866051584, 23698994288952320), (2265002611310592, 32706193543693312), (27034800561848320, 7936395593155584), (9020402052366336, 25950794102637568), (18027601307107328, 16943594847896576), (2256206518288384, 32714989636715520), (22522404841455616, 12448791313548288), (4508006331973632, 30463189823030272), (18018805214085120, 16952390940918784), (18014407167574016, 16956788987429888), (18014450117246976, 16956746037756928), (27030411105271808, 7940785049732096), (9016012595789824, 25955183559214080), (18014415757508608, 16956780397495296), (9024791508942848, 25946404646061056), (18014432870268928, 16956763284734976)]
 
-def ordElevenDegFourRTable : List (ℕ × ℕ) :=
-  ordElevenDegFourRDense ++ ordElevenDegFourRSparse
+def ord11Deg4RTable : List (ℕ × ℕ) :=
+  ord11Deg4RSlice1 ++ ord11Deg4RSlice2
 
-private noncomputable def ordElevenDegFourRStepTenCode : CodeBlock :=
+private noncomputable def ord11Deg4RStep10Code : CodeBlock :=
   (.cat
     (.cat
       (.cat
@@ -236,22 +236,22 @@ private noncomputable def ordElevenDegFourRStepTenCode : CodeBlock :=
             11929535012946342, 250811, 283707, 316603, 1320, 1328, 658, 7425923574415654, 1328, 6300040847442214, 7149155881861494, 185019,
             217915, 250811, 283707, 316603, 658])))))
 
-private theorem ordElevenDegFourRStepTen_ok :
-    checkBlock 11 4 true ordElevenDegFourRTable ordElevenDegFourRStepTenCode ordElevenDegFourRPrefixNine = true := by decide +kernel
+private theorem ord11Deg4RStep10_ok :
+    checkBlock 11 4 true ord11Deg4RTable ord11Deg4RStep10Code ord11Deg4RPrefix9 = true := by decide +kernel
 
-theorem ordElevenDegFour_nh_chain
-    (hnh : ∀ nh ∈ ordElevenDegFourNhTable, MaskCovered 10 4 0 0 nh.1 nh.2) :
-    ∀ p ∈ [starInitMasks 11 4], MaskCovered 10 4 0 0 p.1 p.2 := (fun hnh => maskCovered_step_unfixed ordElevenDegFourNhStepFour_ok (hnh)) hnh
+theorem ord11Deg4_nh_chain
+    (hnh : ∀ nh ∈ ord11Deg4NhTable, MaskCovered 10 4 0 0 nh.1 nh.2) :
+    ∀ p ∈ [starInitMasks 11 4], MaskCovered 10 4 0 0 p.1 p.2 := (fun hnh => maskCovered_step_unfixed ord11Deg4NhStep4_ok (hnh)) hnh
 
-theorem ordElevenDegFour_r_chain {e1 e0 : ℕ}
+theorem ord11Deg4_r_chain {e1 e0 : ℕ}
     (hsupp : maskSupportedLe 11 4 e1 = true ∧ maskSupportedLe 11 4 e0 = true)
-    (hr : ∀ r ∈ ordElevenDegFourRTable, MaskCovered 10 4 e1 e0 r.1 r.2) :
-    ∀ p ∈ [starInitMasks 11 4], MaskCovered 10 4 e1 e0 p.1 p.2 := (fun hsupp hr => maskCovered_step_fixed hsupp ordElevenDegFourRStepEight_ok (maskCovered_step_fixed hsupp ordElevenDegFourRStepNine_ok (maskCovered_step_fixed hsupp ordElevenDegFourRStepTen_ok (hr)))) hsupp hr
+    (hr : ∀ r ∈ ord11Deg4RTable, MaskCovered 10 4 e1 e0 r.1 r.2) :
+    ∀ p ∈ [starInitMasks 11 4], MaskCovered 10 4 e1 e0 p.1 p.2 := (fun hsupp hr => maskCovered_step_fixed hsupp ord11Deg4RStep8_ok (maskCovered_step_fixed hsupp ord11Deg4RStep9_ok (maskCovered_step_fixed hsupp ord11Deg4RStep10_ok (hr)))) hsupp hr
 
-private def ordElevenDegFourFourPathPairs : List (ℕ × ℕ) :=
-  ordElevenDegFourNhFourPath.flatMap fun nh => ordElevenDegFourRTable.map fun r => (nh.1 + r.1, nh.2 + r.2)
+private def ord11Deg4Path4Pairs : List (ℕ × ℕ) :=
+  ord11Deg4NhPath4.flatMap fun nh => ord11Deg4RTable.map fun r => (nh.1 + r.1, nh.2 + r.2)
 
-private noncomputable def ordElevenDegFourFourPathDenseDenseCode : CodeBlock :=
+private noncomputable def ord11Deg4Path4Chunk1Code : CodeBlock :=
   (.cat
     (.cat
       (.cat
@@ -636,10 +636,10 @@ private noncomputable def ordElevenDegFourFourPathDenseDenseCode : CodeBlock :=
                 313755, 313883, 1242601492, 180389017438977, 912, 76067, 82211, 84259, 86307, 244131, 244259, 145479523257089,
                 1040, 76067, 84259, 86307, 278947, 279075, 154000738372353, 145204645350145])))))))
 
-private theorem ordElevenDegFourFourPathDenseDense_ok :
-    checkBlock 11 4 false [] ordElevenDegFourFourPathDenseDenseCode ((ordElevenDegFourFourPathPairs.take 26).take 13) = true := by decide +kernel
+private theorem ord11Deg4Path4Chunk1_ok :
+    checkBlock 11 4 false [] ord11Deg4Path4Chunk1Code ((ord11Deg4Path4Pairs.take 26).take 13) = true := by decide +kernel
 
-private noncomputable def ordElevenDegFourFourPathDenseSparseCode : CodeBlock :=
+private noncomputable def ord11Deg4Path4Chunk2Code : CodeBlock :=
   (.cat
     (.cat
       (.cat
@@ -960,10 +960,10 @@ private noncomputable def ordElevenDegFourFourPathDenseSparseCode : CodeBlock :=
                 92922026373303041, 96856441506561, 656, 80163, 84259, 86307, 174499, 140895987845889, 776, 47267, 51363, 53411,
                 209443, 65056061686434561, 664, 18015227037, 1048, 113059, 119203, 279075, 92904492974623489, 158487343155969, 140878271105793])))))))
 
-private theorem ordElevenDegFourFourPathDenseSparse_ok :
-    checkBlock 11 4 false [] ordElevenDegFourFourPathDenseSparseCode ((ordElevenDegFourFourPathPairs.take 26).drop 13) = true := by decide +kernel
+private theorem ord11Deg4Path4Chunk2_ok :
+    checkBlock 11 4 false [] ord11Deg4Path4Chunk2Code ((ord11Deg4Path4Pairs.take 26).drop 13) = true := by decide +kernel
 
-private noncomputable def ordElevenDegFourFourPathSparseDenseCode : CodeBlock :=
+private noncomputable def ord11Deg4Path4Chunk3Code : CodeBlock :=
   (.cat
     (.cat
       (.cat
@@ -1412,10 +1412,10 @@ private noncomputable def ordElevenDegFourFourPathSparseDenseCode : CodeBlock :=
                 348699, 1376819220, 145273096391425, 1032, 53411, 17450437669, 1040, 86307, 348571, 348699, 1376819220, 65057039865236225,
                 1040, 86307, 17315728413, 279067, 3030252526237, 83598639973157633, 145273096391425])))))))
 
-private theorem ordElevenDegFourFourPathSparseDense_ok :
-    checkBlock 11 4 false [] ordElevenDegFourFourPathSparseDenseCode ((ordElevenDegFourFourPathPairs.drop 26).take 13) = true := by decide +kernel
+private theorem ord11Deg4Path4Chunk3_ok :
+    checkBlock 11 4 false [] ord11Deg4Path4Chunk3Code ((ord11Deg4Path4Pairs.drop 26).take 13) = true := by decide +kernel
 
-private noncomputable def ordElevenDegFourFourPathSparseSparseCode : CodeBlock :=
+private noncomputable def ord11Deg4Path4Chunk4Code : CodeBlock :=
   (.cat
     (.cat
       (.cat
@@ -1640,11 +1640,11 @@ private noncomputable def ordElevenDegFourFourPathSparseSparseCode : CodeBlock :
               80163, 82211, 84259, 86307, 209307, 209435, 839948308, 174491, 174619, 705730580, 656, 78115,
               80163, 82211, 84259, 86307, 244123, 244251, 974166036, 174491, 174619, 705730580]))))))
 
-private theorem ordElevenDegFourFourPathSparseSparse_ok :
-    checkBlock 11 4 false [] ordElevenDegFourFourPathSparseSparseCode ((ordElevenDegFourFourPathPairs.drop 26).drop 13) = true := by decide +kernel
+private theorem ord11Deg4Path4Chunk4_ok :
+    checkBlock 11 4 false [] ord11Deg4Path4Chunk4Code ((ord11Deg4Path4Pairs.drop 26).drop 13) = true := by decide +kernel
 
-theorem ordElevenDegFourFourPath_covered :
-    ∀ nh ∈ ordElevenDegFourNhFourPath, ∀ r ∈ ordElevenDegFourRTable, MaskCovered 10 4 0 0 (nh.1 + r.1) (nh.2 + r.2) :=
-  pairs_covered_of_list_covered (maskCovered_take_drop 26 (maskCovered_take_drop 13 (maskCovered_end_unfixed ordElevenDegFourFourPathDenseDense_ok) (maskCovered_end_unfixed ordElevenDegFourFourPathDenseSparse_ok)) (maskCovered_take_drop 13 (maskCovered_end_unfixed ordElevenDegFourFourPathSparseDense_ok) (maskCovered_end_unfixed ordElevenDegFourFourPathSparseSparse_ok)))
+theorem ord11Deg4Path4_covered :
+    ∀ nh ∈ ord11Deg4NhPath4, ∀ r ∈ ord11Deg4RTable, MaskCovered 10 4 0 0 (nh.1 + r.1) (nh.2 + r.2) :=
+  pairs_covered_of_list_covered (maskCovered_take_drop 26 (maskCovered_take_drop 13 (maskCovered_end_unfixed ord11Deg4Path4Chunk1_ok) (maskCovered_end_unfixed ord11Deg4Path4Chunk2_ok)) (maskCovered_take_drop 13 (maskCovered_end_unfixed ord11Deg4Path4Chunk3_ok) (maskCovered_end_unfixed ord11Deg4Path4Chunk4_ok)))
 
 end TruthMines.PlanarUnitDistanceFractionalBound

@@ -1,7 +1,7 @@
 import TruthMines.PlanarUnitDistanceFractionalBound.CertEngine
 
 /-!
-# Pure-Kernel `(7 : 2)`-Colorability Certificates for Eleven Vertices, Degrees Seven Through Ten
+# Pure-Kernel `(7 : 2)`-Colorability Certificates for Order 11, Degrees 7 Through 10
 -/
 
 set_option autoImplicit false
@@ -9,11 +9,11 @@ set_option maxHeartbeats 2000000
 
 namespace TruthMines.PlanarUnitDistanceFractionalBound
 
-private def ordElevenDegSevenNhPrefixFive : List (ℕ × ℕ) := [
+private def ord11Deg7NhPrefix5 : List (ℕ × ℕ) := [
   (2139487, 23200), (2131295, 31392), (2147423, 15264), (2131039, 31648),
   (2131535, 31152), (2131023, 31664), (2131019, 31668)]
 
-private noncomputable def ordElevenDegSevenNhStepFiveCode : CodeBlock :=
+private noncomputable def ord11Deg7NhStep5Code : CodeBlock :=
   (.cat
     (.cat
       (.cat
@@ -82,15 +82,15 @@ private noncomputable def ordElevenDegSevenNhStepFiveCode : CodeBlock :=
             11929533867704350, 664, 9003600549, 11929533804789790, 672, 11929532735242270, 11929533868687406, 656, 664, 9011989157, 11929533737943070, 672,
             11929532668395550, 11929533864509486, 664, 672, 11929531594915870, 11929533797417006, 672, 11929532723691566, 11929535012945974])))))
 
-private theorem ordElevenDegSevenNhStepFive_ok :
-    checkBlock 11 7 false ordElevenDegSevenNhPrefixFive ordElevenDegSevenNhStepFiveCode [starInitMasks 11 7] = true := by decide +kernel
+private theorem ord11Deg7NhStep5_ok :
+    checkBlock 11 7 false ord11Deg7NhPrefix5 ord11Deg7NhStep5Code [starInitMasks 11 7] = true := by decide +kernel
 
-private def ordElevenDegSevenNhPrefixSix : List (ℕ × ℕ) := [
+private def ord11Deg7NhPrefix6 : List (ℕ × ℕ) := [
   (3712351, 481952), (2663775, 1530528), (2139487, 2054816), (3179871, 1014432),
   (2131295, 2063008), (2671711, 1522592), (2147423, 2046880), (2131039, 2063264),
   (3180111, 1014192), (2131535, 2062768), (2131023, 2063280), (2131019, 2063284)]
 
-private noncomputable def ordElevenDegSevenNhStepSixCode : CodeBlock :=
+private noncomputable def ord11Deg7NhStep6Code : CodeBlock :=
   (.cat
     (.cat
       (.seq [
@@ -115,16 +115,16 @@ private noncomputable def ordElevenDegSevenNhStepSixCode : CodeBlock :=
         11159997229, 11929516558090302, 800, 11294214957, 11929515488542782, 808, 11929498312867902, 11929516684902486, 792, 800, 11302603565, 11929514415063102,
         808, 11929497239388222, 11929516617810006, 800, 808, 11929480059781182, 11929515544084566, 808, 11929498364231766, 11929535012946014])))
 
-private theorem ordElevenDegSevenNhStepSix_ok :
-    checkBlock 11 7 false ordElevenDegSevenNhPrefixSix ordElevenDegSevenNhStepSixCode ordElevenDegSevenNhPrefixFive = true := by decide +kernel
+private theorem ord11Deg7NhStep6_ok :
+    checkBlock 11 7 false ord11Deg7NhPrefix6 ord11Deg7NhStep6Code ord11Deg7NhPrefix5 = true := by decide +kernel
 
-private def ordElevenDegSevenNhTable : List (ℕ × ℕ) := [
+private def ord11Deg7NhTable : List (ℕ × ℕ) := [
   (3712351, 264723104), (2663775, 265771680), (136357215, 132078240), (2139487, 266295968),
   (70288735, 198146720), (3179871, 265255584), (2131295, 266304160), (2671711, 265763744),
   (136365151, 132070304), (2147423, 266288032), (2131039, 266304416), (3180111, 265255344),
   (2131535, 266303920), (2131023, 266304432), (2131019, 266304436)]
 
-private noncomputable def ordElevenDegSevenNhStepSevenCode : CodeBlock :=
+private noncomputable def ord11Deg7NhStep7Code : CodeBlock :=
   (.cat
     (.cat
       (.cat
@@ -181,27 +181,27 @@ private noncomputable def ordElevenDegSevenNhStepSevenCode : CodeBlock :=
           11929241740165230, 928, 936, 13593217973, 11929205181890646, 944, 11928930308178006, 11929240666439790, 936, 944, 11928655430533206, 11929223486586990,
           944, 11928948608696430, 11929535012946038]))))
 
-private theorem ordElevenDegSevenNhStepSeven_ok :
-    checkBlock 11 7 false ordElevenDegSevenNhTable ordElevenDegSevenNhStepSevenCode ordElevenDegSevenNhPrefixSix = true := by decide +kernel
+private theorem ord11Deg7NhStep7_ok :
+    checkBlock 11 7 false ord11Deg7NhTable ord11Deg7NhStep7Code ord11Deg7NhPrefix6 = true := by decide +kernel
 
-private def ordElevenDegSevenRTable : List (ℕ × ℕ) := [
+private def ord11Deg7RTable : List (ℕ × ℕ) := [
   (27039189950267392, 35253360001024), (9024791440785408, 18049651869483008)]
 
-private noncomputable def ordElevenDegSevenRStepTenCode : CodeBlock :=
+private noncomputable def ord11Deg7RStep10Code : CodeBlock :=
   (.seq [
     1216, 1344, 1352, 11929535012945926, 11929535012945934, 349371, 11863564315279374, 283707, 316603, 10742062454947854])
 
-private theorem ordElevenDegSevenRStepTen_ok :
-    checkBlock 11 7 true ordElevenDegSevenRTable ordElevenDegSevenRStepTenCode [starInitMasks 11 7] = true := by decide +kernel
+private theorem ord11Deg7RStep10_ok :
+    checkBlock 11 7 true ord11Deg7RTable ord11Deg7RStep10Code [starInitMasks 11 7] = true := by decide +kernel
 
-private theorem ordElevenDegSevenNhDisj_ok : nhDisjointOk 11 7 ordElevenDegSevenNhTable = true := by decide +kernel
+private theorem ord11Deg7NhDisj_ok : nhDisjointOk 11 7 ord11Deg7NhTable = true := by decide +kernel
 
-private theorem ordElevenDegSevenRDisj_ok : rDisjointOk 7 ordElevenDegSevenRTable = true := by decide +kernel
+private theorem ord11Deg7RDisj_ok : rDisjointOk 7 ord11Deg7RTable = true := by decide +kernel
 
-private def ordElevenDegSevenAllPairs : List (ℕ × ℕ) :=
-  ordElevenDegSevenNhTable.flatMap fun nh => ordElevenDegSevenRTable.map fun r => (nh.1 + r.1, nh.2 + r.2)
+private def ord11Deg7AllPairs : List (ℕ × ℕ) :=
+  ord11Deg7NhTable.flatMap fun nh => ord11Deg7RTable.map fun r => (nh.1 + r.1, nh.2 + r.2)
 
-private noncomputable def ordElevenDegSevenAllDenseCode : CodeBlock :=
+private noncomputable def ord11Deg7AllChunk1Code : CodeBlock :=
   (.cat
     (.cat
       (.cat
@@ -650,10 +650,10 @@ private noncomputable def ordElevenDegSevenAllDenseCode : CodeBlock :=
                 297160807717, 1208, 15850802317, 22686666045, 246683, 63255700, 5731338162948865, 1208, 15850802317, 15875968165, 1080, 1422099773,
                 20404964405, 50160145506388737, 50158496238947073, 47671144027409153, 1208, 1080, 1422099773, 50160154884852481, 5166489808816897, 5168413954165505])))))))
 
-private theorem ordElevenDegSevenAllDense_ok :
-    checkBlock 11 7 false [] ordElevenDegSevenAllDenseCode (ordElevenDegSevenAllPairs.take 15) = true := by decide +kernel
+private theorem ord11Deg7AllChunk1_ok :
+    checkBlock 11 7 false [] ord11Deg7AllChunk1Code (ord11Deg7AllPairs.take 15) = true := by decide +kernel
 
-private noncomputable def ordElevenDegSevenAllSparseCode : CodeBlock :=
+private noncomputable def ord11Deg7AllChunk2Code : CodeBlock :=
   (.cat
     (.cat
       (.cat
@@ -974,26 +974,26 @@ private noncomputable def ordElevenDegSevenAllSparseCode : CodeBlock :=
                 84251, 86299, 22285460, 53403, 1040, 6723472413, 117147, 119195, 30149908, 84251, 86299, 21761300,
                 51355, 53403, 1168, 6723996829, 115099, 119195, 29658388, 82203, 86299, 21269780, 167199257360427777])))))))
 
-private theorem ordElevenDegSevenAllSparse_ok :
-    checkBlock 11 7 false [] ordElevenDegSevenAllSparseCode (ordElevenDegSevenAllPairs.drop 15) = true := by decide +kernel
+private theorem ord11Deg7AllChunk2_ok :
+    checkBlock 11 7 false [] ord11Deg7AllChunk2Code (ord11Deg7AllPairs.drop 15) = true := by decide +kernel
 
-private theorem ordElevenDegSevenAll_covered :
-    ∀ nh ∈ ordElevenDegSevenNhTable, ∀ r ∈ ordElevenDegSevenRTable, MaskCovered 10 7 0 0 (nh.1 + r.1) (nh.2 + r.2) :=
-  pairs_covered_of_list_covered (maskCovered_take_drop 15 (maskCovered_end_unfixed ordElevenDegSevenAllDense_ok) (maskCovered_end_unfixed ordElevenDegSevenAllSparse_ok))
+private theorem ord11Deg7All_covered :
+    ∀ nh ∈ ord11Deg7NhTable, ∀ r ∈ ord11Deg7RTable, MaskCovered 10 7 0 0 (nh.1 + r.1) (nh.2 + r.2) :=
+  pairs_covered_of_list_covered (maskCovered_take_drop 15 (maskCovered_end_unfixed ord11Deg7AllChunk1_ok) (maskCovered_end_unfixed ord11Deg7AllChunk2_ok))
 
-theorem starValidUDG_eleven_deg_seven_colorable
+theorem starValidUDG_ord11_deg7_colorable
     {G : SimpleGraph (Fin 11)} (hG : StarValidUDG 10 7 G) :
     ∃ col : Fin 11 → Finset (Fin 7), HasSevenTwoColoring G col :=
-  starValidUDG_colorable_of_staged_factored_add ordElevenDegSevenNhDisj_ok ordElevenDegSevenRDisj_ok
-    ordElevenDegSevenAll_covered
-    (fun hsupp hr => maskCovered_step_fixed hsupp ordElevenDegSevenRStepTen_ok (hr))
-    (fun hnh => maskCovered_step_unfixed ordElevenDegSevenNhStepFive_ok (maskCovered_step_unfixed ordElevenDegSevenNhStepSix_ok (maskCovered_step_unfixed ordElevenDegSevenNhStepSeven_ok (hnh)))) hG
+  starValidUDG_colorable_of_staged_factored_add ord11Deg7NhDisj_ok ord11Deg7RDisj_ok
+    ord11Deg7All_covered
+    (fun hsupp hr => maskCovered_step_fixed hsupp ord11Deg7RStep10_ok (hr))
+    (fun hnh => maskCovered_step_unfixed ord11Deg7NhStep5_ok (maskCovered_step_unfixed ord11Deg7NhStep6_ok (maskCovered_step_unfixed ord11Deg7NhStep7_ok (hnh)))) hG
 
-private def ordElevenDegEightNhPrefixFive : List (ℕ × ℕ) := [
+private def ord11Deg8NhPrefix5 : List (ℕ × ℕ) := [
   (270574943, 23200), (270566751, 31392), (270582879, 15264), (270566495, 31648),
   (270566991, 31152), (270566479, 31664), (270566475, 31668)]
 
-private noncomputable def ordElevenDegEightNhStepFiveCode : CodeBlock :=
+private noncomputable def ord11Deg8NhStep5Code : CodeBlock :=
   (.cat
     (.cat
       (.cat
@@ -1062,15 +1062,15 @@ private noncomputable def ordElevenDegEightNhStepFiveCode : CodeBlock :=
             11929533867704350, 664, 9003600549, 11929533804789790, 672, 11929532735242270, 11929533868687406, 656, 664, 9011989157, 11929533737943070, 672,
             11929532668395550, 11929533864509486, 664, 672, 11929531594915870, 11929533797417006, 672, 11929532723691566, 11929535012945974])))))
 
-private theorem ordElevenDegEightNhStepFive_ok :
-    checkBlock 11 8 false ordElevenDegEightNhPrefixFive ordElevenDegEightNhStepFiveCode [starInitMasks 11 8] = true := by decide +kernel
+private theorem ord11Deg8NhStep5_ok :
+    checkBlock 11 8 false ord11Deg8NhPrefix5 ord11Deg8NhStep5Code [starInitMasks 11 8] = true := by decide +kernel
 
-private def ordElevenDegEightNhPrefixSix : List (ℕ × ℕ) := [
+private def ord11Deg8NhPrefix6 : List (ℕ × ℕ) := [
   (272147807, 481952), (271099231, 1530528), (270574943, 2054816), (271615327, 1014432),
   (270566751, 2063008), (271107167, 1522592), (270582879, 2046880), (270566495, 2063264),
   (271615567, 1014192), (270566991, 2062768), (270566479, 2063280), (270566475, 2063284)]
 
-private noncomputable def ordElevenDegEightNhStepSixCode : CodeBlock :=
+private noncomputable def ord11Deg8NhStep6Code : CodeBlock :=
   (.cat
     (.cat
       (.seq [
@@ -1095,16 +1095,16 @@ private noncomputable def ordElevenDegEightNhStepSixCode : CodeBlock :=
         11159997229, 11929516558090302, 800, 11294214957, 11929515488542782, 808, 11929498312867902, 11929516684902486, 792, 800, 11302603565, 11929514415063102,
         808, 11929497239388222, 11929516617810006, 800, 808, 11929480059781182, 11929515544084566, 808, 11929498364231766, 11929535012946014])))
 
-private theorem ordElevenDegEightNhStepSix_ok :
-    checkBlock 11 8 false ordElevenDegEightNhPrefixSix ordElevenDegEightNhStepSixCode ordElevenDegEightNhPrefixFive = true := by decide +kernel
+private theorem ord11Deg8NhStep6_ok :
+    checkBlock 11 8 false ord11Deg8NhPrefix6 ord11Deg8NhStep6Code ord11Deg8NhPrefix5 = true := by decide +kernel
 
-private def ordElevenDegEightNhPrefixSeven : List (ℕ × ℕ) := [
+private def ord11Deg8NhPrefix7 : List (ℕ × ℕ) := [
   (272147807, 264723104), (271099231, 265771680), (404792671, 132078240), (270574943, 266295968),
   (338724191, 198146720), (271615327, 265255584), (270566751, 266304160), (271107167, 265763744),
   (404800607, 132070304), (270582879, 266288032), (270566495, 266304416), (271615567, 265255344),
   (270566991, 266303920), (270566479, 266304432), (270566475, 266304436)]
 
-private noncomputable def ordElevenDegEightNhStepSevenCode : CodeBlock :=
+private noncomputable def ord11Deg8NhStep7Code : CodeBlock :=
   (.cat
     (.cat
       (.cat
@@ -1161,10 +1161,10 @@ private noncomputable def ordElevenDegEightNhStepSevenCode : CodeBlock :=
           11929241740165230, 928, 936, 13593217973, 11929205181890646, 944, 11928930308178006, 11929240666439790, 936, 944, 11928655430533206, 11929223486586990,
           944, 11928948608696430, 11929535012946038]))))
 
-private theorem ordElevenDegEightNhStepSeven_ok :
-    checkBlock 11 8 false ordElevenDegEightNhPrefixSeven ordElevenDegEightNhStepSevenCode ordElevenDegEightNhPrefixSix = true := by decide +kernel
+private theorem ord11Deg8NhStep7_ok :
+    checkBlock 11 8 false ord11Deg8NhPrefix7 ord11Deg8NhStep7Code ord11Deg8NhPrefix6 = true := by decide +kernel
 
-private def ordElevenDegEightNhTable : List (ℕ × ℕ) := [
+private def ord11Deg8NhTable : List (ℕ × ℕ) := [
   (34631886175, 34087590560), (272147807, 68447328928), (34630837599, 34088639136), (271099231, 68448377504),
   (17584661855, 51134814880), (404792671, 68314684064), (270574943, 68448901792), (17518593375, 51200883360),
   (338724191, 68380752544), (34631353695, 34088123040), (271615327, 68447861408), (270566751, 68448909984),
@@ -1172,7 +1172,7 @@ private def ordElevenDegEightNhTable : List (ℕ × ℕ) := [
   (270566495, 68448910240), (34631353935, 34088122800), (271615567, 68447861168), (270566991, 68448909744),
   (270566479, 68448910256), (270566475, 68448910260)]
 
-private noncomputable def ordElevenDegEightNhStepEightCode : CodeBlock :=
+private noncomputable def ord11Deg8NhStep8Code : CodeBlock :=
   (.cat
     (.cat
       (.cat
@@ -1269,27 +1269,27 @@ private noncomputable def ordElevenDegEightNhStepEightCode : CodeBlock :=
             1072, 15875443773, 11924532261683334, 1080, 11920134219366534, 11924842620190886, 1064, 1072, 15883832381, 11924257384038534, 1080, 11919859341721734,
             11924825440338086, 1072, 1080, 11915461295472774, 11924550562447526, 1080, 11920152515952806, 11929535012946094])))))
 
-private theorem ordElevenDegEightNhStepEight_ok :
-    checkBlock 11 8 false ordElevenDegEightNhTable ordElevenDegEightNhStepEightCode ordElevenDegEightNhPrefixSeven = true := by decide +kernel
+private theorem ord11Deg8NhStep8_ok :
+    checkBlock 11 8 false ord11Deg8NhTable ord11Deg8NhStep8Code ord11Deg8NhPrefix7 = true := by decide +kernel
 
-private def ordElevenDegEightRTable : List (ℕ × ℕ) := [
+private def ord11Deg8RTable : List (ℕ × ℕ) := [
   (18014398509481984, 35253091565568)]
 
-private noncomputable def ordElevenDegEightRStepTenCode : CodeBlock :=
+private noncomputable def ord11Deg8RStep10Code : CodeBlock :=
   (.seq [
     316603, 11929535012945926])
 
-private theorem ordElevenDegEightRStepTen_ok :
-    checkBlock 11 8 true ordElevenDegEightRTable ordElevenDegEightRStepTenCode [starInitMasks 11 8] = true := by decide +kernel
+private theorem ord11Deg8RStep10_ok :
+    checkBlock 11 8 true ord11Deg8RTable ord11Deg8RStep10Code [starInitMasks 11 8] = true := by decide +kernel
 
-private theorem ordElevenDegEightNhDisj_ok : nhDisjointOk 11 8 ordElevenDegEightNhTable = true := by decide +kernel
+private theorem ord11Deg8NhDisj_ok : nhDisjointOk 11 8 ord11Deg8NhTable = true := by decide +kernel
 
-private theorem ordElevenDegEightRDisj_ok : rDisjointOk 8 ordElevenDegEightRTable = true := by decide +kernel
+private theorem ord11Deg8RDisj_ok : rDisjointOk 8 ord11Deg8RTable = true := by decide +kernel
 
-private def ordElevenDegEightAllPairs : List (ℕ × ℕ) :=
-  ordElevenDegEightNhTable.flatMap fun nh => ordElevenDegEightRTable.map fun r => (nh.1 + r.1, nh.2 + r.2)
+private def ord11Deg8AllPairs : List (ℕ × ℕ) :=
+  ord11Deg8NhTable.flatMap fun nh => ord11Deg8RTable.map fun r => (nh.1 + r.1, nh.2 + r.2)
 
-private noncomputable def ordElevenDegEightAllCode : CodeBlock :=
+private noncomputable def ord11Deg8AllCode : CodeBlock :=
   (.cat
     (.cat
       (.cat
@@ -1386,38 +1386,38 @@ private noncomputable def ordElevenDegEightAllCode : CodeBlock :=
             281627, 283675, 88621964, 182939, 184987, 215835, 217883, 88617612, 117147, 119195, 150043, 152091,
             88613260, 162229464802880257])))))
 
-private theorem ordElevenDegEightAll_ok :
-    checkBlock 11 8 false [] ordElevenDegEightAllCode ordElevenDegEightAllPairs = true := by decide +kernel
+private theorem ord11Deg8All_ok :
+    checkBlock 11 8 false [] ord11Deg8AllCode ord11Deg8AllPairs = true := by decide +kernel
 
-private theorem ordElevenDegEightAll_covered :
-    ∀ nh ∈ ordElevenDegEightNhTable, ∀ r ∈ ordElevenDegEightRTable, MaskCovered 10 8 0 0 (nh.1 + r.1) (nh.2 + r.2) :=
-  pairs_covered_of_list_covered (maskCovered_end_unfixed ordElevenDegEightAll_ok)
+private theorem ord11Deg8All_covered :
+    ∀ nh ∈ ord11Deg8NhTable, ∀ r ∈ ord11Deg8RTable, MaskCovered 10 8 0 0 (nh.1 + r.1) (nh.2 + r.2) :=
+  pairs_covered_of_list_covered (maskCovered_end_unfixed ord11Deg8All_ok)
 
-theorem starValidUDG_eleven_deg_eight_colorable
+theorem starValidUDG_ord11_deg8_colorable
     {G : SimpleGraph (Fin 11)} (hG : StarValidUDG 10 8 G) :
     ∃ col : Fin 11 → Finset (Fin 7), HasSevenTwoColoring G col :=
-  starValidUDG_colorable_of_staged_factored_add ordElevenDegEightNhDisj_ok ordElevenDegEightRDisj_ok
-    ordElevenDegEightAll_covered
-    (fun hsupp hr => maskCovered_step_fixed hsupp ordElevenDegEightRStepTen_ok (hr))
-    (fun hnh => maskCovered_step_unfixed ordElevenDegEightNhStepFive_ok (maskCovered_step_unfixed ordElevenDegEightNhStepSix_ok (maskCovered_step_unfixed ordElevenDegEightNhStepSeven_ok (maskCovered_step_unfixed ordElevenDegEightNhStepEight_ok (hnh))))) hG
+  starValidUDG_colorable_of_staged_factored_add ord11Deg8NhDisj_ok ord11Deg8RDisj_ok
+    ord11Deg8All_covered
+    (fun hsupp hr => maskCovered_step_fixed hsupp ord11Deg8RStep10_ok (hr))
+    (fun hnh => maskCovered_step_unfixed ord11Deg8NhStep5_ok (maskCovered_step_unfixed ord11Deg8NhStep6_ok (maskCovered_step_unfixed ord11Deg8NhStep7_ok (maskCovered_step_unfixed ord11Deg8NhStep8_ok (hnh))))) hG
 
-private noncomputable def ordElevenDegNineCode : CodeBlock :=
+private noncomputable def ord11Deg9Code : CodeBlock :=
   (.seq [
     666])
 
-private theorem ordElevenDegNine_ok :
-    checkBlock 11 9 false [] ordElevenDegNineCode [starInitMasks 11 9] = true := by decide +kernel
+private theorem ord11Deg9_ok :
+    checkBlock 11 9 false [] ord11Deg9Code [starInitMasks 11 9] = true := by decide +kernel
 
-theorem starValidUDG_eleven_deg_nine_colorable
+theorem starValidUDG_ord11_deg9_colorable
     {G : SimpleGraph (Fin 11)} (hG : StarValidUDG 10 9 G) :
     ∃ col : Fin 11 → Finset (Fin 7), HasSevenTwoColoring G col :=
-  starValidUDG_colorable_of_direct ordElevenDegNine_ok hG
+  starValidUDG_colorable_of_direct ord11Deg9_ok hG
 
-private def ordElevenDegTenNhPrefixFour : List (ℕ × ℕ) := [
+private def ord11Deg10NhPrefix4 : List (ℕ × ℕ) := [
   (35253362132319, 672), (35253362132063, 928), (35253362132559, 432), (35253362132047, 944),
   (35253362132043, 948)]
 
-private noncomputable def ordElevenDegTenStepFourCode : CodeBlock :=
+private noncomputable def ord11Deg10Step4Code : CodeBlock :=
   (.cat
     (.seq [
       264, 392, 419955093, 9009891853, 528, 6713018909, 11929535012945926, 536, 11929535009013766, 11929535012945934, 400, 9002027541,
@@ -1430,14 +1430,14 @@ private noncomputable def ordElevenDegTenStepFourCode : CodeBlock :=
       11929534815846414, 11929535004835870, 520, 528, 6721374749, 11929534941429774, 536, 11929534878515214, 11929534942167070, 528, 536, 11929534811668494,
       11929534937989150, 536, 11929534870896670, 11929535012945958]))
 
-private theorem ordElevenDegTenStepFour_ok :
-    checkBlock 11 10 false ordElevenDegTenNhPrefixFour ordElevenDegTenStepFourCode [starInitMasks 11 10] = true := by decide +kernel
+private theorem ord11Deg10Step4_ok :
+    checkBlock 11 10 false ord11Deg10NhPrefix4 ord11Deg10Step4Code [starInitMasks 11 10] = true := by decide +kernel
 
-private def ordElevenDegTenNhPrefixFive : List (ℕ × ℕ) := [
+private def ord11Deg10NhPrefix5 : List (ℕ × ℕ) := [
   (35253362140511, 23200), (35253362132319, 31392), (35253362148447, 15264), (35253362132063, 31648),
   (35253362132559, 31152), (35253362132047, 31664), (35253362132043, 31668)]
 
-private noncomputable def ordElevenDegTenStepFiveCode : CodeBlock :=
+private noncomputable def ord11Deg10Step5Code : CodeBlock :=
   (.cat
     (.seq [
       11157375629, 11283729045, 664, 114370810533, 11929535012945926, 672, 11929534949785606, 11929535012945934, 11157375629, 656, 6713543325, 672,
@@ -1450,15 +1450,15 @@ private noncomputable def ordElevenDegTenStepFiveCode : CodeBlock :=
       11929533867704350, 664, 9003600549, 11929533804789790, 672, 11929532735242270, 11929533868687406, 656, 664, 9011989157, 11929533737943070, 672,
       11929532668395550, 11929533864509486, 664, 672, 11929531594915870, 11929533797417006, 672, 11929532723691566, 11929535012945974]))
 
-private theorem ordElevenDegTenStepFive_ok :
-    checkBlock 11 10 false ordElevenDegTenNhPrefixFive ordElevenDegTenStepFiveCode ordElevenDegTenNhPrefixFour = true := by decide +kernel
+private theorem ord11Deg10Step5_ok :
+    checkBlock 11 10 false ord11Deg10NhPrefix5 ord11Deg10Step5Code ord11Deg10NhPrefix4 = true := by decide +kernel
 
-private def ordElevenDegTenNhPrefixSix : List (ℕ × ℕ) := [
+private def ord11Deg10NhPrefix6 : List (ℕ × ℕ) := [
   (35253363713375, 481952), (35253362664799, 1530528), (35253362140511, 2054816), (35253363180895, 1014432),
   (35253362132319, 2063008), (35253362672735, 1522592), (35253362148447, 2046880), (35253362132063, 2063264),
   (35253363181135, 1014192), (35253362132559, 2062768), (35253362132047, 2063280), (35253362132043, 2063284)]
 
-private noncomputable def ordElevenDegTenStepSixCode : CodeBlock :=
+private noncomputable def ord11Deg10Step6Code : CodeBlock :=
   (.cat
     (.cat
       (.seq [
@@ -1483,16 +1483,16 @@ private noncomputable def ordElevenDegTenStepSixCode : CodeBlock :=
         11159997229, 11929516558090302, 800, 11294214957, 11929515488542782, 808, 11929498312867902, 11929516684902486, 792, 800, 11302603565, 11929514415063102,
         808, 11929497239388222, 11929516617810006, 800, 808, 11929480059781182, 11929515544084566, 808, 11929498364231766, 11929535012946014])))
 
-private theorem ordElevenDegTenStepSix_ok :
-    checkBlock 11 10 false ordElevenDegTenNhPrefixSix ordElevenDegTenStepSixCode ordElevenDegTenNhPrefixFive = true := by decide +kernel
+private theorem ord11Deg10Step6_ok :
+    checkBlock 11 10 false ord11Deg10NhPrefix6 ord11Deg10Step6Code ord11Deg10NhPrefix5 = true := by decide +kernel
 
-private def ordElevenDegTenNhPrefixSeven : List (ℕ × ℕ) := [
+private def ord11Deg10NhPrefix7 : List (ℕ × ℕ) := [
   (35253363713375, 264723104), (35253362664799, 265771680), (35253496358239, 132078240), (35253362140511, 266295968),
   (35253430289759, 198146720), (35253363180895, 265255584), (35253362132319, 266304160), (35253362672735, 265763744),
   (35253496366175, 132070304), (35253362148447, 266288032), (35253362132063, 266304416), (35253363181135, 265255344),
   (35253362132559, 266303920), (35253362132047, 266304432), (35253362132043, 266304436)]
 
-private noncomputable def ordElevenDegTenStepSevenCode : CodeBlock :=
+private noncomputable def ord11Deg10Step7Code : CodeBlock :=
   (.cat
     (.cat
       (.cat
@@ -1549,10 +1549,10 @@ private noncomputable def ordElevenDegTenStepSevenCode : CodeBlock :=
           11929241740165230, 928, 936, 13593217973, 11929205181890646, 944, 11928930308178006, 11929240666439790, 936, 944, 11928655430533206, 11929223486586990,
           944, 11928948608696430, 11929535012946038]))))
 
-private theorem ordElevenDegTenStepSeven_ok :
-    checkBlock 11 10 false ordElevenDegTenNhPrefixSeven ordElevenDegTenStepSevenCode ordElevenDegTenNhPrefixSix = true := by decide +kernel
+private theorem ord11Deg10Step7_ok :
+    checkBlock 11 10 false ord11Deg10NhPrefix7 ord11Deg10Step7Code ord11Deg10NhPrefix6 = true := by decide +kernel
 
-private def ordElevenDegTenNhPrefixEight : List (ℕ × ℕ) := [
+private def ord11Deg10NhPrefix8 : List (ℕ × ℕ) := [
   (35287723451743, 34087590560), (35253363713375, 68447328928), (35287722403167, 34088639136), (35253362664799, 68448377504),
   (35270676227423, 51134814880), (35253496358239, 68314684064), (35253362140511, 68448901792), (35270610158943, 51200883360),
   (35253430289759, 68380752544), (35287722919263, 34088123040), (35253363180895, 68447861408), (35253362132319, 68448909984),
@@ -1560,7 +1560,7 @@ private def ordElevenDegTenNhPrefixEight : List (ℕ × ℕ) := [
   (35253362132063, 68448910240), (35287722919503, 34088122800), (35253363181135, 68447861168), (35253362132559, 68448909744),
   (35253362132047, 68448910256), (35253362132043, 68448910260)]
 
-private noncomputable def ordElevenDegTenStepEightCode : CodeBlock :=
+private noncomputable def ord11Deg10Step8Code : CodeBlock :=
   (.cat
     (.cat
       (.cat
@@ -1657,10 +1657,10 @@ private noncomputable def ordElevenDegTenStepEightCode : CodeBlock :=
             1072, 15875443773, 11924532261683334, 1080, 11920134219366534, 11924842620190886, 1064, 1072, 15883832381, 11924257384038534, 1080, 11919859341721734,
             11924825440338086, 1072, 1080, 11915461295472774, 11924550562447526, 1080, 11920152515952806, 11929535012946094])))))
 
-private theorem ordElevenDegTenStepEight_ok :
-    checkBlock 11 10 false ordElevenDegTenNhPrefixEight ordElevenDegTenStepEightCode ordElevenDegTenNhPrefixSeven = true := by decide +kernel
+private theorem ord11Deg10Step8_ok :
+    checkBlock 11 10 false ord11Deg10NhPrefix8 ord11Deg10Step8Code ord11Deg10NhPrefix7 = true := by decide +kernel
 
-private def ordElevenDegTenNhPrefixNine : List (ℕ × ℕ) := [
+private def ord11Deg10NhPrefix9 : List (ℕ × ℕ) := [
   (44083816473951, 26284927703712), (35287723451743, 35081020725920), (35253363713375, 35115380464288), (44083815425375, 26284928752288),
   (35287722403167, 35081021774496), (35253362664799, 35115381512864), (44066769249631, 26301974928032), (35270676227423, 35098067950240),
   (52845682402655, 17523061775008), (35253496358239, 35115247819424), (35253362140511, 35115382037152), (35270610158943, 35098134018720),
@@ -1670,7 +1670,7 @@ private def ordElevenDegTenNhPrefixNine : List (ℕ × ℕ) := [
   (35287722919503, 35081021258160), (35253363181135, 35115380996528), (35253362132559, 35115382045104), (35253362132047, 35115382045616),
   (35253362132043, 35115382045620)]
 
-private noncomputable def ordElevenDegTenStepNineCode : CodeBlock :=
+private noncomputable def ord11Deg10Step9Code : CodeBlock :=
   (.cat
     (.cat
       (.cat
@@ -1863,12 +1863,12 @@ private noncomputable def ordElevenDegTenStepNineCode : CodeBlock :=
               1216, 11779121857577150, 11854456696422622, 1200, 1208, 18174446789, 11845092551311550, 1216, 11774723811328190, 11854181818532062, 1208, 1216,
               11704355067412670, 11849783772037342, 1216, 11779415027876062, 11929535012946150]))))))
 
-private theorem ordElevenDegTenStepNine_ok :
-    checkBlock 11 10 false ordElevenDegTenNhPrefixNine ordElevenDegTenStepNineCode ordElevenDegTenNhPrefixEight = true := by decide +kernel
+private theorem ord11Deg10Step9_ok :
+    checkBlock 11 10 false ord11Deg10NhPrefix9 ord11Deg10Step9Code ord11Deg10NhPrefix8 = true := by decide +kernel
 
-private def ordElevenDegTenNhPrefixTen : List (ℕ × ℕ) := []
+private def ord11Deg10NhPrefix10 : List (ℕ × ℕ) := []
 
-private noncomputable def ordElevenDegTenStepTenCode : CodeBlock :=
+private noncomputable def ord11Deg10Step10Code : CodeBlock :=
   (.cat
     (.seq [
       21894794509, 22021147925, 22155889949, 22299020581, 22307933485, 22182628661, 22753578301, 1344, 20406570317, 586, 522, 586,
@@ -1881,19 +1881,19 @@ private noncomputable def ordElevenDegTenStepTenCode : CodeBlock :=
       138, 586, 458, 21894794509, 1296, 6716165405, 202, 138, 522, 394, 266, 586,
       458, 330, 202, 74]))
 
-private theorem ordElevenDegTenStepTen_ok :
-    checkBlock 11 10 false ordElevenDegTenNhPrefixTen ordElevenDegTenStepTenCode ordElevenDegTenNhPrefixNine = true := by decide +kernel
+private theorem ord11Deg10Step10_ok :
+    checkBlock 11 10 false ord11Deg10NhPrefix10 ord11Deg10Step10Code ord11Deg10NhPrefix9 = true := by decide +kernel
 
-private noncomputable def ordElevenDegTenEndCode : CodeBlock :=
+private noncomputable def ord11Deg10EndCode : CodeBlock :=
   (.seq [])
 
-private theorem ordElevenDegTenEnd_ok :
-    checkBlock 11 10 false [] ordElevenDegTenEndCode ordElevenDegTenNhPrefixTen = true := by decide +kernel
+private theorem ord11Deg10End_ok :
+    checkBlock 11 10 false [] ord11Deg10EndCode ord11Deg10NhPrefix10 = true := by decide +kernel
 
-theorem starValidUDG_eleven_deg_ten_colorable
+theorem starValidUDG_ord11_deg10_colorable
     {G : SimpleGraph (Fin 11)} (hG : StarValidUDG 10 10 G) :
     ∃ col : Fin 11 → Finset (Fin 7), HasSevenTwoColoring G col :=
   starValidUDG_colorable_of_init_covered
-    (maskCovered_step_unfixed ordElevenDegTenStepFour_ok (maskCovered_step_unfixed ordElevenDegTenStepFive_ok (maskCovered_step_unfixed ordElevenDegTenStepSix_ok (maskCovered_step_unfixed ordElevenDegTenStepSeven_ok (maskCovered_step_unfixed ordElevenDegTenStepEight_ok (maskCovered_step_unfixed ordElevenDegTenStepNine_ok (maskCovered_step_unfixed ordElevenDegTenStepTen_ok (maskCovered_end_unfixed ordElevenDegTenEnd_ok)))))))) hG
+    (maskCovered_step_unfixed ord11Deg10Step4_ok (maskCovered_step_unfixed ord11Deg10Step5_ok (maskCovered_step_unfixed ord11Deg10Step6_ok (maskCovered_step_unfixed ord11Deg10Step7_ok (maskCovered_step_unfixed ord11Deg10Step8_ok (maskCovered_step_unfixed ord11Deg10Step9_ok (maskCovered_step_unfixed ord11Deg10Step10_ok (maskCovered_end_unfixed ord11Deg10End_ok)))))))) hG
 
 end TruthMines.PlanarUnitDistanceFractionalBound

@@ -474,7 +474,7 @@ theorem checkForb_sound {numV : ℕ} {G : SimpleGraph (Fin numV)} {pts : Fin num
       rw [Bool.and_eq_true] at hforb; rcases hforb with ⟨hd, he⟩
       simp only [hasAllPackedEdges, Bool.and_eq_true] at he
       rcases he with ⟨e01, e02, e03, e04, e05, e06, e07, e12, e23, e34, e45, e56, e67, _⟩
-      exact udg_sevenPathWheel_free hUDG
+      exact udg_p7Wheel_free hUDG
         (fin_ne_of_dist hd (by omega) (by omega) (by omega))
         (fin_ne_of_dist hd (by omega) (by omega) (by omega))
         (fin_ne_of_dist hd (by omega) (by omega) (by omega))
@@ -557,7 +557,7 @@ theorem checkForb_sound {numV : ℕ} {G : SimpleGraph (Fin numV)} {pts : Fin num
         intro i j hij
         by_contra hne
         exact fin_ne_of_dist hd i.isLt j.isLt (fun h => hne (Fin.ext h)) hij
-      refine udg_stepOneTwoCirculant_free hUDG v hv ?_ ?_
+      refine udg_circulant11_1_2_free hUDG v hv ?_ ?_
       · intro ⟨i, hi⟩
         have hcases : i = 0 ∨ i = 1 ∨ i = 2 ∨ i = 3 ∨ i = 4 ∨ i = 5 ∨
             i = 6 ∨ i = 7 ∨ i = 8 ∨ i = 9 ∨ i = 10 := by omega

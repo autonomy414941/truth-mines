@@ -1,7 +1,7 @@
 import TruthMines.PlanarUnitDistanceFractionalBound.CertEngine
 
 /-!
-# Pure-Kernel `(7 : 2)`-Colorability Certificates for Order Ten, Degrees Three and Four
+# Pure-Kernel `(7 : 2)`-Colorability Certificates for Order 10, Degrees 3 and 4
 -/
 
 set_option autoImplicit false
@@ -9,23 +9,23 @@ set_option maxHeartbeats 2000000
 
 namespace TruthMines.PlanarUnitDistanceFractionalBound
 
-private def ordTenDegThreeNhTable : List (ℕ × ℕ) := [
+private def ord10Deg3NhTable : List (ℕ × ℕ) := [
   (31, 32), (15, 48), (11, 52)]
 
-private noncomputable def ordTenDegThreeNhStepThreeCode : CodeBlock :=
+private noncomputable def ord10Deg3NhStep3Code : CodeBlock :=
   (.seq [
     264, 392, 419955093, 670535944519686, 400, 670535944273926, 670535944519694, 392, 400, 670535940096006, 670535940587534, 400,
     670535936409614, 670535944519702])
 
-private theorem ordTenDegThreeNhStepThree_ok :
-    checkBlock 10 3 false ordTenDegThreeNhTable ordTenDegThreeNhStepThreeCode [starInitMasks 10 3] = true := by decide +kernel
+private theorem ord10Deg3NhStep3_ok :
+    checkBlock 10 3 false ord10Deg3NhTable ord10Deg3NhStep3Code [starInitMasks 10 3] = true := by decide +kernel
 
-private def ordTenDegThreeRPrefixSeven : List (ℕ × ℕ) := [
+private def ord10Deg3RPrefix7 : List (ℕ × ℕ) := [
   (102252544, 69124260928), (35143680, 69191369792), (1589248, 69224924224), (34095104, 69192418368),
   (201867264, 69024646208), (67649536, 69158863936), (540672, 69225972800), (134234112, 69092279360),
   (16384, 69226497088), (0, 69226513472)]
 
-private noncomputable def ordTenDegThreeRStepSevenCode : CodeBlock :=
+private noncomputable def ord10Deg3RStep7Code : CodeBlock :=
   (.cat
     (.seq [
       672, 800, 808, 928, 936, 992609205, 670535944519686, 944, 670519838392326, 670535944519694, 936, 944,
@@ -42,17 +42,17 @@ private noncomputable def ordTenDegThreeRStepSevenCode : CodeBlock :=
       928, 936, 944, 670243014328350, 670243014328374, 944, 669985316290614, 670246034227270, 936, 944, 669711512125494, 670228921466950,
       944, 669954110668870, 670535944519758]))
 
-private theorem ordTenDegThreeRStepSeven_ok :
-    checkBlock 10 3 true ordTenDegThreeRPrefixSeven ordTenDegThreeRStepSevenCode [starInitMasks 10 3] = true := by decide +kernel
+private theorem ord10Deg3RStep7_ok :
+    checkBlock 10 3 true ord10Deg3RPrefix7 ord10Deg3RStep7Code [starInitMasks 10 3] = true := by decide +kernel
 
-private def ordTenDegThreeRPrefixEight : List (ℕ × ℕ) := [
+private def ord10Deg3RPrefix8 : List (ℕ × ℕ) := [
   (17282121728, 116368901184), (102252544, 133548770368), (42984816640, 90666206272), (8625078272, 125025944640),
   (34394882048, 99256140864), (35143680, 133615879232), (34361327616, 99289695296), (1589248, 133649433664),
   (25803898880, 107847124032), (8624029696, 125026993216), (34095104, 133616927808), (201867264, 133449155648),
   (51607257088, 82043765824), (17247518720, 116403504192), (67649536, 133583373376), (34360279040, 99290743872),
   (540672, 133650482240), (134234112, 133516788800), (16384, 133651006528), (0, 133651022912)]
 
-private noncomputable def ordTenDegThreeRStepEightCode : CodeBlock :=
+private noncomputable def ord10Deg3RStep8Code : CodeBlock :=
   (.cat
     (.cat
       (.seq [
@@ -85,10 +85,10 @@ private noncomputable def ordTenDegThreeRStepEightCode : CodeBlock :=
         1072, 1080, 652944026910806, 665313532723334, 1080, 660932666081414, 665831948697750, 1072, 1080, 656535693312134, 665557137899670, 1080,
         661159158497430, 670535944519838])))
 
-private theorem ordTenDegThreeRStepEight_ok :
-    checkBlock 10 3 true ordTenDegThreeRPrefixEight ordTenDegThreeRStepEightCode ordTenDegThreeRPrefixSeven = true := by decide +kernel
+private theorem ord10Deg3RStep8_ok :
+    checkBlock 10 3 true ord10Deg3RPrefix8 ord10Deg3RStep8Code ord10Deg3RPrefix7 = true := by decide +kernel
 
-private def ordTenDegThreeRTable : List (ℕ × ℕ) := [
+private def ord10Deg3RTable : List (ℕ × ℕ) := [
   (26405561188352, 7812950295616), (8813375143936, 25405136340032), (17609468166144, 16609043317824), (17592288296960, 16626223187008),
   (30829310394368, 3389201089600), (13237124349952, 20981387134016), (4441031327744, 29777480156224), (26431263883264, 7787247600704),
   (8839077838848, 25379433645120), (4406671589376, 29811839894592), (26396904144896, 7821607339072), (8804718100480, 25413793383488),
@@ -99,7 +99,7 @@ private def ordTenDegThreeRTable : List (ℕ × ℕ) := [
   (17592387911680, 16626123572288), (26405526585344, 7812984898624), (8813340540928, 25405170943040), (17592253693952, 16626257790016),
   (8830453301248, 25388058182720), (17592320278528, 16626191205440)]
 
-private noncomputable def ordTenDegThreeRStepNineCode : CodeBlock :=
+private noncomputable def ord10Deg3RStep9Code : CodeBlock :=
   (.cat
     (.cat
       (.cat
@@ -180,17 +180,17 @@ private noncomputable def ordTenDegThreeRStepNineCode : CodeBlock :=
             442129919262926, 521247243387134, 1200, 1208, 371762248827006, 371765268726014, 1208, 371748155965694, 670535944519950, 215867, 248763, 281659,
             1184, 594, 1192, 594, 371762248827102, 150075, 182971, 215867, 248763, 594])))))
 
-private theorem ordTenDegThreeRStepNine_ok :
-    checkBlock 10 3 true ordTenDegThreeRTable ordTenDegThreeRStepNineCode ordTenDegThreeRPrefixEight = true := by decide +kernel
+private theorem ord10Deg3RStep9_ok :
+    checkBlock 10 3 true ord10Deg3RTable ord10Deg3RStep9Code ord10Deg3RPrefix8 = true := by decide +kernel
 
-private theorem ordTenDegThreeNhDisj_ok : nhDisjointOk 10 3 ordTenDegThreeNhTable = true := by decide +kernel
+private theorem ord10Deg3NhDisj_ok : nhDisjointOk 10 3 ord10Deg3NhTable = true := by decide +kernel
 
-private theorem ordTenDegThreeRDisj_ok : rDisjointOk 3 ordTenDegThreeRTable = true := by decide +kernel
+private theorem ord10Deg3RDisj_ok : rDisjointOk 3 ord10Deg3RTable = true := by decide +kernel
 
-private def ordTenDegThreeAllPairs : List (ℕ × ℕ) :=
-  ordTenDegThreeNhTable.flatMap fun nh => ordTenDegThreeRTable.map fun r => (nh.1 + r.1, nh.2 + r.2)
+private def ord10Deg3AllPairs : List (ℕ × ℕ) :=
+  ord10Deg3NhTable.flatMap fun nh => ord10Deg3RTable.map fun r => (nh.1 + r.1, nh.2 + r.2)
 
-private noncomputable def ordTenDegThreeAllCode : CodeBlock :=
+private noncomputable def ord10Deg3AllCode : CodeBlock :=
   (.cat
     (.cat
       (.cat
@@ -415,26 +415,26 @@ private noncomputable def ordTenDegThreeAllCode : CodeBlock :=
               5805426632387329, 5107255962369, 5107255962369, 2582637389376257, 5107255962369, 5071656836754177, 5107255962369, 2582371101403905, 5107255962369, 5071656836754177, 5071656836754177, 5066709034429185,
               5066709034429185, 5066709034429185, 5066709034429185, 5225038708828929, 5071502217931521]))))))
 
-private theorem ordTenDegThreeAll_ok :
-    checkBlock 10 3 false [] ordTenDegThreeAllCode ordTenDegThreeAllPairs = true := by decide +kernel
+private theorem ord10Deg3All_ok :
+    checkBlock 10 3 false [] ord10Deg3AllCode ord10Deg3AllPairs = true := by decide +kernel
 
-private theorem ordTenDegThreeAll_covered :
-    ∀ nh ∈ ordTenDegThreeNhTable, ∀ r ∈ ordTenDegThreeRTable, MaskCovered 9 3 0 0 (nh.1 + r.1) (nh.2 + r.2) :=
-  pairs_covered_of_list_covered (maskCovered_end_unfixed ordTenDegThreeAll_ok)
+private theorem ord10Deg3All_covered :
+    ∀ nh ∈ ord10Deg3NhTable, ∀ r ∈ ord10Deg3RTable, MaskCovered 9 3 0 0 (nh.1 + r.1) (nh.2 + r.2) :=
+  pairs_covered_of_list_covered (maskCovered_end_unfixed ord10Deg3All_ok)
 
-theorem starValidUDG_ten_deg_three_colorable
+theorem starValidUDG_ord10_deg3_colorable
     {G : SimpleGraph (Fin 10)} (hG : StarValidUDG 9 3 G) :
     ∃ col : Fin 10 → Finset (Fin 7), HasSevenTwoColoring G col :=
-  starValidUDG_colorable_of_staged_factored_add ordTenDegThreeNhDisj_ok ordTenDegThreeRDisj_ok
-    ordTenDegThreeAll_covered
-    (fun hsupp hr => maskCovered_step_fixed hsupp ordTenDegThreeRStepSeven_ok (maskCovered_step_fixed hsupp ordTenDegThreeRStepEight_ok (maskCovered_step_fixed hsupp ordTenDegThreeRStepNine_ok (hr))))
-    (fun hnh => maskCovered_step_unfixed ordTenDegThreeNhStepThree_ok (hnh)) hG
+  starValidUDG_colorable_of_staged_factored_add ord10Deg3NhDisj_ok ord10Deg3RDisj_ok
+    ord10Deg3All_covered
+    (fun hsupp hr => maskCovered_step_fixed hsupp ord10Deg3RStep7_ok (maskCovered_step_fixed hsupp ord10Deg3RStep8_ok (maskCovered_step_fixed hsupp ord10Deg3RStep9_ok (hr))))
+    (fun hnh => maskCovered_step_unfixed ord10Deg3NhStep3_ok (hnh)) hG
 
-private def ordTenDegFourNhTable : List (ℕ × ℕ) := [
+private def ord10Deg4NhTable : List (ℕ × ℕ) := [
   (351, 672), (95, 928), (591, 432), (79, 944),
   (75, 948)]
 
-private noncomputable def ordTenDegFourNhStepFourCode : CodeBlock :=
+private noncomputable def ord10Deg4NhStep4Code : CodeBlock :=
   (.cat
     (.seq [
       264, 392, 419955093, 9009891853, 528, 6713018909, 670535944519686, 536, 670535940587526, 670535944519694, 400, 9002027541,
@@ -447,15 +447,15 @@ private noncomputable def ordTenDegFourNhStepFourCode : CodeBlock :=
       670535747420174, 670535936409630, 520, 528, 6721374749, 670535873003534, 536, 670535810088974, 670535873740830, 528, 536, 670535743242254,
       670535869562910, 536, 670535802470430, 670535944519718]))
 
-private theorem ordTenDegFourNhStepFour_ok :
-    checkBlock 10 4 false ordTenDegFourNhTable ordTenDegFourNhStepFourCode [starInitMasks 10 4] = true := by decide +kernel
+private theorem ord10Deg4NhStep4_ok :
+    checkBlock 10 4 false ord10Deg4NhTable ord10Deg4NhStep4Code [starInitMasks 10 4] = true := by decide +kernel
 
-private def ordTenDegFourRPrefixEight : List (ℕ × ℕ) := [
+private def ord10Deg4RPrefix8 : List (ℕ × ℕ) := [
   (25972178944, 103349781504), (8792309760, 120529650688), (202375168, 129119585280), (8658092032, 120663868416),
   (51607764992, 77714195456), (17248026624, 112073933824), (68157440, 129253803008), (34360786944, 94961173504),
   (1048576, 129320911872), (0, 129321960448)]
 
-private noncomputable def ordTenDegFourRStepEightCode : CodeBlock :=
+private noncomputable def ord10Deg4RStep8Code : CodeBlock :=
   (.cat
     (.seq [
       808, 936, 944, 1064, 1072, 1135772733, 670535944519686, 1080, 670278246481926, 670535944519694, 1072, 1080,
@@ -472,16 +472,16 @@ private noncomputable def ordTenDegFourRStepEightCode : CodeBlock :=
       1064, 1072, 1080, 665849061457950, 665849061457974, 1080, 661725892853814, 665897379840070, 1072, 1080, 657345026211894, 665623575674950,
       1080, 661226602905670, 670535944519758]))
 
-private theorem ordTenDegFourRStepEight_ok :
-    checkBlock 10 4 true ordTenDegFourRPrefixEight ordTenDegFourRStepEightCode [starInitMasks 10 4] = true := by decide +kernel
+private theorem ord10Deg4RStep8_ok :
+    checkBlock 10 4 true ord10Deg4RPrefix8 ord10Deg4RStep8Code [starInitMasks 10 4] = true := by decide +kernel
 
-private def ordTenDegFourRTable : List (ℕ × ℕ) := [
+private def ord10Deg4RTable : List (ℕ × ℕ) := [
   (11021088456704, 22093582337024), (2224995434496, 30889675359232), (8822065201152, 24292605592576), (19800001609728, 13314669184000),
   (2207815565312, 30906855228416), (21999024865280, 11115645928448), (4406838820864, 28707831972864), (17600978354176, 15513692439552),
   (17592388419584, 15522282374144), (2207681347584, 30906989446144), (13202797625344, 19911873168384), (4406704603136, 28707966190592),
   (26405527093248, 6709143700480), (8813341048832, 24301329744896), (17592254201856, 15522416591872)]
 
-private noncomputable def ordTenDegFourRStepNineCode : CodeBlock :=
+private noncomputable def ord10Deg4RStep9Code : CodeBlock :=
   (.cat
     (.cat
       (.seq [
@@ -510,17 +510,17 @@ private noncomputable def ordTenDegFourRStepNineCode : CodeBlock :=
         248763, 281659, 1192, 1200, 595481391022118, 459416827084894, 1200, 389065262776414, 446531925196918, 182971, 215867, 248763,
         281659, 595481391022158])))
 
-private theorem ordTenDegFourRStepNine_ok :
-    checkBlock 10 4 true ordTenDegFourRTable ordTenDegFourRStepNineCode ordTenDegFourRPrefixEight = true := by decide +kernel
+private theorem ord10Deg4RStep9_ok :
+    checkBlock 10 4 true ord10Deg4RTable ord10Deg4RStep9Code ord10Deg4RPrefix8 = true := by decide +kernel
 
-private theorem ordTenDegFourNhDisj_ok : nhDisjointOk 10 4 ordTenDegFourNhTable = true := by decide +kernel
+private theorem ord10Deg4NhDisj_ok : nhDisjointOk 10 4 ord10Deg4NhTable = true := by decide +kernel
 
-private theorem ordTenDegFourRDisj_ok : rDisjointOk 4 ordTenDegFourRTable = true := by decide +kernel
+private theorem ord10Deg4RDisj_ok : rDisjointOk 4 ord10Deg4RTable = true := by decide +kernel
 
-private def ordTenDegFourAllPairs : List (ℕ × ℕ) :=
-  ordTenDegFourNhTable.flatMap fun nh => ordTenDegFourRTable.map fun r => (nh.1 + r.1, nh.2 + r.2)
+private def ord10Deg4AllPairs : List (ℕ × ℕ) :=
+  ord10Deg4NhTable.flatMap fun nh => ord10Deg4RTable.map fun r => (nh.1 + r.1, nh.2 + r.2)
 
-private noncomputable def ordTenDegFourAllDenseCode : CodeBlock :=
+private noncomputable def ord10Deg4AllChunk1Code : CodeBlock :=
   (.cat
     (.cat
       (.cat
@@ -905,10 +905,10 @@ private noncomputable def ordTenDegFourAllDenseCode : CodeBlock :=
                 209315, 209443, 656, 80163, 82211, 84259, 174627, 13568117645, 1127088433023745, 99418262273, 800, 209059,
                 209315, 672, 145955, 148003, 150051, 174371, 13584960413, 1408829697706753, 157668756225, 157725641473])))))))
 
-private theorem ordTenDegFourAllDense_ok :
-    checkBlock 10 4 false [] ordTenDegFourAllDenseCode (ordTenDegFourAllPairs.take 37) = true := by decide +kernel
+private theorem ord10Deg4AllChunk1_ok :
+    checkBlock 10 4 false [] ord10Deg4AllChunk1Code (ord10Deg4AllPairs.take 37) = true := by decide +kernel
 
-private noncomputable def ordTenDegFourAllSparseDenseDenseCode : CodeBlock :=
+private noncomputable def ord10Deg4AllChunk2Code : CodeBlock :=
   (.cat
     (.cat
       (.cat
@@ -1357,10 +1357,10 @@ private noncomputable def ordTenDegFourAllSparseDenseDenseCode : CodeBlock :=
                 123497125021, 313883, 616628372, 1732833450019585, 158332781218561, 96761952226049, 174243, 174371, 174499, 174627, 776, 209187,
                 209315, 209443, 15716781197, 4785241406458625, 904, 244003, 244131, 244259, 13568805901, 154759855229697, 2815424769706753])))))))
 
-private theorem ordTenDegFourAllSparseDenseDense_ok :
-    checkBlock 10 4 false [] ordTenDegFourAllSparseDenseDenseCode (((ordTenDegFourAllPairs.drop 37).take 19).take 9) = true := by decide +kernel
+private theorem ord10Deg4AllChunk2_ok :
+    checkBlock 10 4 false [] ord10Deg4AllChunk2Code (((ord10Deg4AllPairs.drop 37).take 19).take 9) = true := by decide +kernel
 
-private noncomputable def ordTenDegFourAllSparseDenseSparseCode : CodeBlock :=
+private noncomputable def ord10Deg4AllChunk3Code : CodeBlock :=
   (.cat
     (.cat
       (.cat
@@ -1532,10 +1532,10 @@ private noncomputable def ordTenDegFourAllSparseDenseSparseCode : CodeBlock :=
               151548629797, 187111347093, 154086350670593, 904, 49315, 1267762069, 119336375197, 153696113573, 186985517845, 154618926615297, 1409081189223169, 5629503422221057,
               3096227852471041]))))))
 
-private theorem ordTenDegFourAllSparseDenseSparse_ok :
-    checkBlock 10 4 false [] ordTenDegFourAllSparseDenseSparseCode (((ordTenDegFourAllPairs.drop 37).take 19).drop 9) = true := by decide +kernel
+private theorem ord10Deg4AllChunk3_ok :
+    checkBlock 10 4 false [] ord10Deg4AllChunk3Code (((ord10Deg4AllPairs.drop 37).take 19).drop 9) = true := by decide +kernel
 
-private noncomputable def ordTenDegFourAllSparseSparseCode : CodeBlock :=
+private noncomputable def ord10Deg4AllChunk4Code : CodeBlock :=
   (.cat
     (.cat
       (.cat
@@ -1616,19 +1616,19 @@ private noncomputable def ordTenDegFourAllSparseSparseCode : CodeBlock :=
             9581532069, 5634726613314305, 800, 992609189, 9455702941, 5634726613314305, 5629667141839617, 792, 992576413, 5634726604925697, 5629667133451009, 174619,
             800, 992609189, 5634726613052161, 5629667141577473, 5229981771590401, 163432190798593, 163432190798593, 2582632649812737, 5102516398849, 5071652097190657])))))
 
-private theorem ordTenDegFourAllSparseSparse_ok :
-    checkBlock 10 4 false [] ordTenDegFourAllSparseSparseCode ((ordTenDegFourAllPairs.drop 37).drop 19) = true := by decide +kernel
+private theorem ord10Deg4AllChunk4_ok :
+    checkBlock 10 4 false [] ord10Deg4AllChunk4Code ((ord10Deg4AllPairs.drop 37).drop 19) = true := by decide +kernel
 
-private theorem ordTenDegFourAll_covered :
-    ∀ nh ∈ ordTenDegFourNhTable, ∀ r ∈ ordTenDegFourRTable, MaskCovered 9 4 0 0 (nh.1 + r.1) (nh.2 + r.2) :=
-  pairs_covered_of_list_covered (maskCovered_take_drop 37 (maskCovered_end_unfixed ordTenDegFourAllDense_ok) (maskCovered_take_drop 19 (maskCovered_take_drop 9 (maskCovered_end_unfixed ordTenDegFourAllSparseDenseDense_ok) (maskCovered_end_unfixed ordTenDegFourAllSparseDenseSparse_ok)) (maskCovered_end_unfixed ordTenDegFourAllSparseSparse_ok)))
+private theorem ord10Deg4All_covered :
+    ∀ nh ∈ ord10Deg4NhTable, ∀ r ∈ ord10Deg4RTable, MaskCovered 9 4 0 0 (nh.1 + r.1) (nh.2 + r.2) :=
+  pairs_covered_of_list_covered (maskCovered_take_drop 37 (maskCovered_end_unfixed ord10Deg4AllChunk1_ok) (maskCovered_take_drop 19 (maskCovered_take_drop 9 (maskCovered_end_unfixed ord10Deg4AllChunk2_ok) (maskCovered_end_unfixed ord10Deg4AllChunk3_ok)) (maskCovered_end_unfixed ord10Deg4AllChunk4_ok)))
 
-theorem starValidUDG_ten_deg_four_colorable
+theorem starValidUDG_ord10_deg4_colorable
     {G : SimpleGraph (Fin 10)} (hG : StarValidUDG 9 4 G) :
     ∃ col : Fin 10 → Finset (Fin 7), HasSevenTwoColoring G col :=
-  starValidUDG_colorable_of_staged_factored_add ordTenDegFourNhDisj_ok ordTenDegFourRDisj_ok
-    ordTenDegFourAll_covered
-    (fun hsupp hr => maskCovered_step_fixed hsupp ordTenDegFourRStepEight_ok (maskCovered_step_fixed hsupp ordTenDegFourRStepNine_ok (hr)))
-    (fun hnh => maskCovered_step_unfixed ordTenDegFourNhStepFour_ok (hnh)) hG
+  starValidUDG_colorable_of_staged_factored_add ord10Deg4NhDisj_ok ord10Deg4RDisj_ok
+    ord10Deg4All_covered
+    (fun hsupp hr => maskCovered_step_fixed hsupp ord10Deg4RStep8_ok (maskCovered_step_fixed hsupp ord10Deg4RStep9_ok (hr)))
+    (fun hnh => maskCovered_step_unfixed ord10Deg4NhStep4_ok (hnh)) hG
 
 end TruthMines.PlanarUnitDistanceFractionalBound

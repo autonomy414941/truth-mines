@@ -1,7 +1,7 @@
-import TruthMines.PlanarUnitDistanceFractionalBound.ElevenDegFiveThreePathEdgeCert
+import TruthMines.PlanarUnitDistanceFractionalBound.Order11Deg5Path3SingleEdgeCert
 
 /-!
-# Order Eleven, Degree Five Certificates: Three-Path-Plus-Edge on Dense Rest Graphs
+# Order 11, Degree 5 Certificates: `P₃ + K₂` Neighborhood on Rest Slice 1
 -/
 
 set_option autoImplicit false
@@ -9,10 +9,10 @@ set_option maxHeartbeats 2000000
 
 namespace TruthMines.PlanarUnitDistanceFractionalBound
 
-private def ordElevenDegFiveThreePathEdgeRDensePairs : List (ℕ × ℕ) :=
-  ordElevenDegFiveNhThreePathEdge.flatMap fun nh => ordElevenDegFiveRDense.map fun r => (nh.1 + r.1, nh.2 + r.2)
+private def ord11Deg5Path3EdgeRSlice1Pairs : List (ℕ × ℕ) :=
+  ord11Deg5NhPath3Edge.flatMap fun nh => ord11Deg5RSlice1.map fun r => (nh.1 + r.1, nh.2 + r.2)
 
-private noncomputable def ordElevenDegFiveThreePathEdgeRDenseDenseDenseCode : CodeBlock :=
+private noncomputable def ord11Deg5Path3EdgeRSlice1Chunk1Code : CodeBlock :=
   (.cat
     (.cat
       (.cat
@@ -141,10 +141,10 @@ private noncomputable def ordElevenDegFiveThreePathEdgeRDenseDenseDenseCode : Co
             1184, 1269433517, 22744796453, 54668694669, 89028433045, 123388171421, 323240563757, 357726655789, 1306404723477, 1856160537373, 1172179350342401, 1453651986631425,
             5045400259329, 5047220587265])))))
 
-private theorem ordElevenDegFiveThreePathEdgeRDenseDenseDense_ok :
-    checkBlock 11 5 false [] ordElevenDegFiveThreePathEdgeRDenseDenseDenseCode ((ordElevenDegFiveThreePathEdgeRDensePairs.take 4).take 2) = true := by decide +kernel
+private theorem ord11Deg5Path3EdgeRSlice1Chunk1_ok :
+    checkBlock 11 5 false [] ord11Deg5Path3EdgeRSlice1Chunk1Code ((ord11Deg5Path3EdgeRSlice1Pairs.take 4).take 2) = true := by decide +kernel
 
-private noncomputable def ordElevenDegFiveThreePathEdgeRDenseDenseSparseCode : CodeBlock :=
+private noncomputable def ord11Deg5Path3EdgeRSlice1Chunk2Code : CodeBlock :=
   (.cat
     (.cat
       (.cat
@@ -657,10 +657,10 @@ private noncomputable def ordElevenDegFiveThreePathEdgeRDenseDenseSparseCode : C
                 1192, 11295788181, 11304176797, 1312, 1420428589, 22753184805, 57084613901, 91444352277, 125804090653, 254781723565, 289141462061, 153125570006895361,
                 90638125730777857, 4788258094074625, 3099407948598017])))))))
 
-private theorem ordElevenDegFiveThreePathEdgeRDenseDenseSparse_ok :
-    checkBlock 11 5 false [] ordElevenDegFiveThreePathEdgeRDenseDenseSparseCode ((ordElevenDegFiveThreePathEdgeRDensePairs.take 4).drop 2) = true := by decide +kernel
+private theorem ord11Deg5Path3EdgeRSlice1Chunk2_ok :
+    checkBlock 11 5 false [] ord11Deg5Path3EdgeRSlice1Chunk2Code ((ord11Deg5Path3EdgeRSlice1Pairs.take 4).drop 2) = true := by decide +kernel
 
-private noncomputable def ordElevenDegFiveThreePathEdgeRDenseSparseDenseCode : CodeBlock :=
+private noncomputable def ord11Deg5Path3EdgeRSlice1Chunk3Code : CodeBlock :=
   (.cat
     (.cat
       (.cat
@@ -981,10 +981,10 @@ private noncomputable def ordElevenDegFiveThreePathEdgeRDenseSparseDenseCode : C
                 1032, 11018439701, 11152657437, 11286875173, 3257581183847169, 3161683959630593, 808, 20314262829, 90638124690590465, 1192, 1184, 11295788181,
                 11304176797, 22318648229, 1312, 1420428589, 57084613901, 91444352277, 125804090653, 162132769790118657, 46728028608940801, 4788256533793537, 3099406128270081])))))))
 
-private theorem ordElevenDegFiveThreePathEdgeRDenseSparseDense_ok :
-    checkBlock 11 5 false [] ordElevenDegFiveThreePathEdgeRDenseSparseDenseCode ((ordElevenDegFiveThreePathEdgeRDensePairs.drop 4).take 2) = true := by decide +kernel
+private theorem ord11Deg5Path3EdgeRSlice1Chunk3_ok :
+    checkBlock 11 5 false [] ord11Deg5Path3EdgeRSlice1Chunk3Code ((ord11Deg5Path3EdgeRSlice1Pairs.drop 4).take 2) = true := by decide +kernel
 
-private noncomputable def ordElevenDegFiveThreePathEdgeRDenseSparseSparseCode : CodeBlock :=
+private noncomputable def ord11Deg5Path3EdgeRSlice1Chunk4Code : CodeBlock :=
   (.cat
     (.cat
       (.cat
@@ -1625,11 +1625,11 @@ private noncomputable def ordElevenDegFiveThreePathEdgeRDenseSparseSparseCode : 
                   91444352277, 348571, 491422228, 99084239022738177, 90640014962739969, 90640015491222273, 244251, 1184, 20312099629, 20463094821, 1312, 1192,
                   1420428589, 11295788181, 11304176797, 57084613901, 91444352277, 348571, 491422228, 90639190068972289, 90639190882667265, 90640015491222273]))))))))
 
-private theorem ordElevenDegFiveThreePathEdgeRDenseSparseSparse_ok :
-    checkBlock 11 5 false [] ordElevenDegFiveThreePathEdgeRDenseSparseSparseCode ((ordElevenDegFiveThreePathEdgeRDensePairs.drop 4).drop 2) = true := by decide +kernel
+private theorem ord11Deg5Path3EdgeRSlice1Chunk4_ok :
+    checkBlock 11 5 false [] ord11Deg5Path3EdgeRSlice1Chunk4Code ((ord11Deg5Path3EdgeRSlice1Pairs.drop 4).drop 2) = true := by decide +kernel
 
-theorem ordElevenDegFiveThreePathEdgeRDense_covered :
-    ∀ nh ∈ ordElevenDegFiveNhThreePathEdge, ∀ r ∈ ordElevenDegFiveRDense, MaskCovered 10 5 0 0 (nh.1 + r.1) (nh.2 + r.2) :=
-  pairs_covered_of_list_covered (maskCovered_take_drop 4 (maskCovered_take_drop 2 (maskCovered_end_unfixed ordElevenDegFiveThreePathEdgeRDenseDenseDense_ok) (maskCovered_end_unfixed ordElevenDegFiveThreePathEdgeRDenseDenseSparse_ok)) (maskCovered_take_drop 2 (maskCovered_end_unfixed ordElevenDegFiveThreePathEdgeRDenseSparseDense_ok) (maskCovered_end_unfixed ordElevenDegFiveThreePathEdgeRDenseSparseSparse_ok)))
+theorem ord11Deg5Path3EdgeRSlice1_covered :
+    ∀ nh ∈ ord11Deg5NhPath3Edge, ∀ r ∈ ord11Deg5RSlice1, MaskCovered 10 5 0 0 (nh.1 + r.1) (nh.2 + r.2) :=
+  pairs_covered_of_list_covered (maskCovered_take_drop 4 (maskCovered_take_drop 2 (maskCovered_end_unfixed ord11Deg5Path3EdgeRSlice1Chunk1_ok) (maskCovered_end_unfixed ord11Deg5Path3EdgeRSlice1Chunk2_ok)) (maskCovered_take_drop 2 (maskCovered_end_unfixed ord11Deg5Path3EdgeRSlice1Chunk3_ok) (maskCovered_end_unfixed ord11Deg5Path3EdgeRSlice1Chunk4_ok)))
 
 end TruthMines.PlanarUnitDistanceFractionalBound

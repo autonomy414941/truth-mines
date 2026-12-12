@@ -1,7 +1,7 @@
-import TruthMines.PlanarUnitDistanceFractionalBound.ElevenDegFiveMatchingDenseCert
+import TruthMines.PlanarUnitDistanceFractionalBound.Order11Deg5MatchingSlice1Cert
 
 /-!
-# Order Eleven, Degree Five Certificates: Sparse Two-Matching and Edgeless Neighborhoods
+# Order 11, Degree 5 Certificates: `2K₂` Neighborhood on Rest Slice 2 and Edgeless Neighborhood
 -/
 
 set_option autoImplicit false
@@ -9,10 +9,10 @@ set_option maxHeartbeats 2000000
 
 namespace TruthMines.PlanarUnitDistanceFractionalBound
 
-private def ordElevenDegFiveTwoMatchingRSparsePairs : List (ℕ × ℕ) :=
-  ordElevenDegFiveNhTwoMatching.flatMap fun nh => ordElevenDegFiveRSparse.map fun r => (nh.1 + r.1, nh.2 + r.2)
+private def ord11Deg5Matching2RSlice2Pairs : List (ℕ × ℕ) :=
+  ord11Deg5NhMatching2.flatMap fun nh => ord11Deg5RSlice2.map fun r => (nh.1 + r.1, nh.2 + r.2)
 
-private noncomputable def ordElevenDegFiveTwoMatchingRSparseDenseCode : CodeBlock :=
+private noncomputable def ord11Deg5Matching2RSlice2Chunk1Code : CodeBlock :=
   (.cat
     (.cat
       (.cat
@@ -551,10 +551,10 @@ private noncomputable def ordElevenDegFiveTwoMatchingRSparseDenseCode : CodeBloc
                   9014611221, 11304701229, 18158390053, 920, 1403093925, 18158291997, 50767958925, 85127697301, 188206912429, 223904338981, 81109697875036929, 1048,
                   1411482661, 52915442701, 87275181077, 190354396205, 223778509733, 81092655444806401, 81110247565839105, 153122486814657281, 99079291277298433]))))))))
 
-private theorem ordElevenDegFiveTwoMatchingRSparseDense_ok :
-    checkBlock 11 5 false [] ordElevenDegFiveTwoMatchingRSparseDenseCode (ordElevenDegFiveTwoMatchingRSparsePairs.take 3) = true := by decide +kernel
+private theorem ord11Deg5Matching2RSlice2Chunk1_ok :
+    checkBlock 11 5 false [] ord11Deg5Matching2RSlice2Chunk1Code (ord11Deg5Matching2RSlice2Pairs.take 3) = true := by decide +kernel
 
-private noncomputable def ordElevenDegFiveTwoMatchingRSparseSparseDenseDenseCode : CodeBlock :=
+private noncomputable def ord11Deg5Matching2RSlice2Chunk2Code : CodeBlock :=
   (.cat
     (.cat
       (.seq [
@@ -587,10 +587,10 @@ private noncomputable def ordElevenDegFiveTwoMatchingRSparseSparseDenseDenseCode
         920, 928, 9013037973, 11303127981, 1304, 1403094309, 56807757069, 91167495445, 348827, 758776212, 90073216474303233, 90072667523533569,
         90072667548175105])))
 
-private theorem ordElevenDegFiveTwoMatchingRSparseSparseDenseDense_ok :
-    checkBlock 11 5 false [] ordElevenDegFiveTwoMatchingRSparseSparseDenseDenseCode (((ordElevenDegFiveTwoMatchingRSparsePairs.drop 3).take 2).take 1) = true := by decide +kernel
+private theorem ord11Deg5Matching2RSlice2Chunk2_ok :
+    checkBlock 11 5 false [] ord11Deg5Matching2RSlice2Chunk2Code (((ord11Deg5Matching2RSlice2Pairs.drop 3).take 2).take 1) = true := by decide +kernel
 
-private noncomputable def ordElevenDegFiveTwoMatchingRSparseSparseDenseSparseCode : CodeBlock :=
+private noncomputable def ord11Deg5Matching2RSlice2Chunk3Code : CodeBlock :=
   (.cat
     (.cat
       (.cat
@@ -1359,10 +1359,10 @@ private noncomputable def ordElevenDegFiveTwoMatchingRSparseSparseDenseSparseCod
                   93185934705707777, 1288, 6724521237, 9006222629, 11153706285, 165225910804302593, 47259, 928, 8870431637, 11286350765, 4092395837868801, 3247189257243393,
                   93185934723009281, 93185934722222849]))))))))
 
-private theorem ordElevenDegFiveTwoMatchingRSparseSparseDenseSparse_ok :
-    checkBlock 11 5 false [] ordElevenDegFiveTwoMatchingRSparseSparseDenseSparseCode (((ordElevenDegFiveTwoMatchingRSparsePairs.drop 3).take 2).drop 1) = true := by decide +kernel
+private theorem ord11Deg5Matching2RSlice2Chunk3_ok :
+    checkBlock 11 5 false [] ord11Deg5Matching2RSlice2Chunk3Code (((ord11Deg5Matching2RSlice2Pairs.drop 3).take 2).drop 1) = true := by decide +kernel
 
-private noncomputable def ordElevenDegFiveTwoMatchingRSparseSparseSparseCode : CodeBlock :=
+private noncomputable def ord11Deg5Matching2RSlice2Chunk4Code : CodeBlock :=
   (.cat
     (.cat
       (.cat
@@ -1555,22 +1555,22 @@ private noncomputable def ordElevenDegFiveTwoMatchingRSparseSparseSparseCode : C
               1176, 6723996821, 9005698213, 11153181869, 5066649055939329, 64457869142674177, 1176, 1184, 9014086805, 11304176813, 1304, 1419871525,
               57076192525, 91435930901, 348827, 759824788, 90635041976765185, 4785174088141569, 3096324218964737]))))))
 
-private theorem ordElevenDegFiveTwoMatchingRSparseSparseSparse_ok :
-    checkBlock 11 5 false [] ordElevenDegFiveTwoMatchingRSparseSparseSparseCode ((ordElevenDegFiveTwoMatchingRSparsePairs.drop 3).drop 2) = true := by decide +kernel
+private theorem ord11Deg5Matching2RSlice2Chunk4_ok :
+    checkBlock 11 5 false [] ord11Deg5Matching2RSlice2Chunk4Code ((ord11Deg5Matching2RSlice2Pairs.drop 3).drop 2) = true := by decide +kernel
 
-theorem ordElevenDegFiveTwoMatchingRSparse_covered :
-    ∀ nh ∈ ordElevenDegFiveNhTwoMatching, ∀ r ∈ ordElevenDegFiveRSparse, MaskCovered 10 5 0 0 (nh.1 + r.1) (nh.2 + r.2) :=
-  pairs_covered_of_list_covered (maskCovered_take_drop 3 (maskCovered_end_unfixed ordElevenDegFiveTwoMatchingRSparseDense_ok) (maskCovered_take_drop 2 (maskCovered_take_drop 1 (maskCovered_end_unfixed ordElevenDegFiveTwoMatchingRSparseSparseDenseDense_ok) (maskCovered_end_unfixed ordElevenDegFiveTwoMatchingRSparseSparseDenseSparse_ok)) (maskCovered_end_unfixed ordElevenDegFiveTwoMatchingRSparseSparseSparse_ok)))
+theorem ord11Deg5Matching2RSlice2_covered :
+    ∀ nh ∈ ord11Deg5NhMatching2, ∀ r ∈ ord11Deg5RSlice2, MaskCovered 10 5 0 0 (nh.1 + r.1) (nh.2 + r.2) :=
+  pairs_covered_of_list_covered (maskCovered_take_drop 3 (maskCovered_end_unfixed ord11Deg5Matching2RSlice2Chunk1_ok) (maskCovered_take_drop 2 (maskCovered_take_drop 1 (maskCovered_end_unfixed ord11Deg5Matching2RSlice2Chunk2_ok) (maskCovered_end_unfixed ord11Deg5Matching2RSlice2Chunk3_ok)) (maskCovered_end_unfixed ord11Deg5Matching2RSlice2Chunk4_ok)))
 
-theorem ordElevenDegFiveTwoMatching_covered :
-    ∀ nh ∈ ordElevenDegFiveNhTwoMatching, ∀ r ∈ ordElevenDegFiveRTable,
+theorem ord11Deg5Matching2_covered :
+    ∀ nh ∈ ord11Deg5NhMatching2, ∀ r ∈ ord11Deg5RTable,
       MaskCovered 10 5 0 0 (nh.1 + r.1) (nh.2 + r.2) :=
-  pairs_covered_append_r_add ordElevenDegFiveTwoMatchingRDense_covered ordElevenDegFiveTwoMatchingRSparse_covered
+  pairs_covered_append_r_add ord11Deg5Matching2RSlice1_covered ord11Deg5Matching2RSlice2_covered
 
-private def ordElevenDegFiveEdgelessPairs : List (ℕ × ℕ) :=
-  ordElevenDegFiveNhEdgeless.flatMap fun nh => ordElevenDegFiveRTable.map fun r => (nh.1 + r.1, nh.2 + r.2)
+private def ord11Deg5EdgelessPairs : List (ℕ × ℕ) :=
+  ord11Deg5NhEdgeless.flatMap fun nh => ord11Deg5RTable.map fun r => (nh.1 + r.1, nh.2 + r.2)
 
-private noncomputable def ordElevenDegFiveEdgelessCode : CodeBlock :=
+private noncomputable def ord11Deg5EdgelessCode : CodeBlock :=
   (.cat
     (.cat
       (.cat
@@ -1683,11 +1683,11 @@ private noncomputable def ordElevenDegFiveEdgelessCode : CodeBlock :=
             1135772717, 11746350117, 180311251626060545, 180149348538870529, 928, 1135739941, 180311251357625089, 180149348270435073, 209563, 936, 1135772717, 180311251617671937,
             180149348530481921, 167359416690895617, 5229830105557761, 5229830105557761, 82644244794010369, 163280524765953, 162292867110103809])))))
 
-private theorem ordElevenDegFiveEdgeless_ok :
-    checkBlock 11 5 false [] ordElevenDegFiveEdgelessCode ordElevenDegFiveEdgelessPairs = true := by decide +kernel
+private theorem ord11Deg5Edgeless_ok :
+    checkBlock 11 5 false [] ord11Deg5EdgelessCode ord11Deg5EdgelessPairs = true := by decide +kernel
 
-theorem ordElevenDegFiveEdgeless_covered :
-    ∀ nh ∈ ordElevenDegFiveNhEdgeless, ∀ r ∈ ordElevenDegFiveRTable, MaskCovered 10 5 0 0 (nh.1 + r.1) (nh.2 + r.2) :=
-  pairs_covered_of_list_covered (maskCovered_end_unfixed ordElevenDegFiveEdgeless_ok)
+theorem ord11Deg5Edgeless_covered :
+    ∀ nh ∈ ord11Deg5NhEdgeless, ∀ r ∈ ord11Deg5RTable, MaskCovered 10 5 0 0 (nh.1 + r.1) (nh.2 + r.2) :=
+  pairs_covered_of_list_covered (maskCovered_end_unfixed ord11Deg5Edgeless_ok)
 
 end TruthMines.PlanarUnitDistanceFractionalBound

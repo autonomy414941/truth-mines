@@ -1,7 +1,7 @@
-import TruthMines.PlanarUnitDistanceFractionalBound.ElevenDegSixDenseCert
+import TruthMines.PlanarUnitDistanceFractionalBound.Order11Deg6Slice1Cert
 
 /-!
-# Order Eleven, Degree Six Certificates: Sparse Neighborhoods and Synthesis
+# Order 11, Degree 6 Certificates: Neighborhood Slice 2 and Synthesis
 -/
 
 set_option autoImplicit false
@@ -9,14 +9,14 @@ set_option maxHeartbeats 2000000
 
 namespace TruthMines.PlanarUnitDistanceFractionalBound
 
-private theorem ordElevenDegSixNhDisj_ok : nhDisjointOk 11 6 ordElevenDegSixNhTable = true := by decide +kernel
+private theorem ord11Deg6NhDisj_ok : nhDisjointOk 11 6 ord11Deg6NhTable = true := by decide +kernel
 
-private theorem ordElevenDegSixRDisj_ok : rDisjointOk 6 ordElevenDegSixRTable = true := by decide +kernel
+private theorem ord11Deg6RDisj_ok : rDisjointOk 6 ord11Deg6RTable = true := by decide +kernel
 
-private def ordElevenDegSixSparsePairs : List (ℕ × ℕ) :=
-  ordElevenDegSixNhSparse.flatMap fun nh => ordElevenDegSixRTable.map fun r => (nh.1 + r.1, nh.2 + r.2)
+private def ord11Deg6Slice2Pairs : List (ℕ × ℕ) :=
+  ord11Deg6NhSlice2.flatMap fun nh => ord11Deg6RTable.map fun r => (nh.1 + r.1, nh.2 + r.2)
 
-private noncomputable def ordElevenDegSixSparseDenseDenseCode : CodeBlock :=
+private noncomputable def ord11Deg6Slice2Chunk1Code : CodeBlock :=
   (.cat
     (.cat
       (.cat
@@ -465,10 +465,10 @@ private noncomputable def ordElevenDegSixSparseDenseDenseCode : CodeBlock :=
                 1412039725, 20448414885, 52923864077, 87283602453, 121643340829, 224722555957, 211739, 215835, 226861683885, 82500339769166593, 1184, 1420428461,
                 55071347853, 89431086229, 123790824605, 226870039733, 211739, 213787, 224714200109, 81954982001789697, 82517929874836225, 153125570820590337, 99082375006931713])))))))
 
-private theorem ordElevenDegSixSparseDenseDense_ok :
-    checkBlock 11 6 false [] ordElevenDegSixSparseDenseDenseCode ((ordElevenDegSixSparsePairs.take 21).take 10) = true := by decide +kernel
+private theorem ord11Deg6Slice2Chunk1_ok :
+    checkBlock 11 6 false [] ord11Deg6Slice2Chunk1Code ((ord11Deg6Slice2Pairs.take 21).take 10) = true := by decide +kernel
 
-private noncomputable def ordElevenDegSixSparseDenseSparseCode : CodeBlock :=
+private noncomputable def ord11Deg6Slice2Chunk2Code : CodeBlock :=
   (.cat
     (.cat
       (.cat
@@ -853,10 +853,10 @@ private noncomputable def ordElevenDegSixSparseDenseSparseCode : CodeBlock :=
                 22602747181, 52529632269, 86889370645, 121249109021, 279067, 607847060, 1192, 1269990581, 22736964909, 54677116045, 89036854421, 123396592797,
                 313883, 616235668, 1320, 1404208437, 56824599821, 91184338197, 125544076573, 348699, 624624276, 46489925267114753, 3123132123905, 3181382617857])))))))
 
-private theorem ordElevenDegSixSparseDenseSparse_ok :
-    checkBlock 11 6 false [] ordElevenDegSixSparseDenseSparseCode ((ordElevenDegSixSparsePairs.take 21).drop 10) = true := by decide +kernel
+private theorem ord11Deg6Slice2Chunk2_ok :
+    checkBlock 11 6 false [] ord11Deg6Slice2Chunk2Code ((ord11Deg6Slice2Pairs.take 21).drop 10) = true := by decide +kernel
 
-private noncomputable def ordElevenDegSixSparseSparseDenseDenseCode : CodeBlock :=
+private noncomputable def ord11Deg6Slice2Chunk3Code : CodeBlock :=
   (.cat
     (.cat
       (.cat
@@ -1305,10 +1305,10 @@ private noncomputable def ordElevenDegSixSparseSparseDenseDenseCode : CodeBlock 
                 13593217957, 18122705973, 14162826421, 217883, 22417673517, 1480927426267905, 1489663121312513, 944, 13576440725, 13593217957, 1072, 1278936245,
                 14036997293, 184987, 22417673525, 1480944069266177, 161512936065793, 161452806523649, 944, 1072, 1278936245, 1489729693305601, 161511057017601, 161450927475457])))))))
 
-private theorem ordElevenDegSixSparseSparseDenseDense_ok :
-    checkBlock 11 6 false [] ordElevenDegSixSparseSparseDenseDenseCode (((ordElevenDegSixSparsePairs.drop 21).take 10).take 5) = true := by decide +kernel
+private theorem ord11Deg6Slice2Chunk3_ok :
+    checkBlock 11 6 false [] ord11Deg6Slice2Chunk3Code (((ord11Deg6Slice2Pairs.drop 21).take 10).take 5) = true := by decide +kernel
 
-private noncomputable def ordElevenDegSixSparseSparseDenseSparseCode : CodeBlock :=
+private noncomputable def ord11Deg6Slice2Chunk4Code : CodeBlock :=
   (.cat
     (.cat
       (.cat
@@ -1437,10 +1437,10 @@ private noncomputable def ordElevenDegSixSparseSparseDenseSparseCode : CodeBlock
             944, 13442222997, 22737554485, 161511057017601, 161450927475457, 936, 22729165869, 944, 13576440725, 22737554485, 161512877345537, 161452747803393,
             944, 22737554485, 161510998297345, 161450868755201])))))
 
-private theorem ordElevenDegSixSparseSparseDenseSparse_ok :
-    checkBlock 11 6 false [] ordElevenDegSixSparseSparseDenseSparseCode (((ordElevenDegSixSparsePairs.drop 21).take 10).drop 5) = true := by decide +kernel
+private theorem ord11Deg6Slice2Chunk4_ok :
+    checkBlock 11 6 false [] ord11Deg6Slice2Chunk4Code (((ord11Deg6Slice2Pairs.drop 21).take 10).drop 5) = true := by decide +kernel
 
-private noncomputable def ordElevenDegSixSparseSparseSparseCode : CodeBlock :=
+private noncomputable def ord11Deg6Slice2Chunk5Code : CodeBlock :=
   (.cat
     (.cat
       (.cat
@@ -1569,19 +1569,19 @@ private noncomputable def ordElevenDegSixSparseSparseSparseCode : CodeBlock :=
             5352528999705345, 171630209624833, 1064, 1278903469, 5352520409770753, 171621619690241, 944, 1072, 1278936245, 5352528731269889, 171629941189377, 5069670775089921,
             167354563377851137, 5224976792513281, 5224976792513281, 162288013797059329])))))
 
-private theorem ordElevenDegSixSparseSparseSparse_ok :
-    checkBlock 11 6 false [] ordElevenDegSixSparseSparseSparseCode ((ordElevenDegSixSparsePairs.drop 21).drop 10) = true := by decide +kernel
+private theorem ord11Deg6Slice2Chunk5_ok :
+    checkBlock 11 6 false [] ord11Deg6Slice2Chunk5Code ((ord11Deg6Slice2Pairs.drop 21).drop 10) = true := by decide +kernel
 
-private theorem ordElevenDegSixSparse_covered :
-    ∀ nh ∈ ordElevenDegSixNhSparse, ∀ r ∈ ordElevenDegSixRTable, MaskCovered 10 6 0 0 (nh.1 + r.1) (nh.2 + r.2) :=
-  pairs_covered_of_list_covered (maskCovered_take_drop 21 (maskCovered_take_drop 10 (maskCovered_end_unfixed ordElevenDegSixSparseDenseDense_ok) (maskCovered_end_unfixed ordElevenDegSixSparseDenseSparse_ok)) (maskCovered_take_drop 10 (maskCovered_take_drop 5 (maskCovered_end_unfixed ordElevenDegSixSparseSparseDenseDense_ok) (maskCovered_end_unfixed ordElevenDegSixSparseSparseDenseSparse_ok)) (maskCovered_end_unfixed ordElevenDegSixSparseSparseSparse_ok)))
+private theorem ord11Deg6Slice2_covered :
+    ∀ nh ∈ ord11Deg6NhSlice2, ∀ r ∈ ord11Deg6RTable, MaskCovered 10 6 0 0 (nh.1 + r.1) (nh.2 + r.2) :=
+  pairs_covered_of_list_covered (maskCovered_take_drop 21 (maskCovered_take_drop 10 (maskCovered_end_unfixed ord11Deg6Slice2Chunk1_ok) (maskCovered_end_unfixed ord11Deg6Slice2Chunk2_ok)) (maskCovered_take_drop 10 (maskCovered_take_drop 5 (maskCovered_end_unfixed ord11Deg6Slice2Chunk3_ok) (maskCovered_end_unfixed ord11Deg6Slice2Chunk4_ok)) (maskCovered_end_unfixed ord11Deg6Slice2Chunk5_ok)))
 
-theorem starValidUDG_eleven_deg_six_colorable
+theorem starValidUDG_ord11_deg6_colorable
     {G : SimpleGraph (Fin 11)} (hG : StarValidUDG 10 6 G) :
     ∃ col : Fin 11 → Finset (Fin 7), HasSevenTwoColoring G col :=
-  starValidUDG_colorable_of_staged_factored_add ordElevenDegSixNhDisj_ok ordElevenDegSixRDisj_ok
-    (pairs_covered_append_nh_add ordElevenDegSixDense_covered ordElevenDegSixSparse_covered)
-    ordElevenDegSix_r_chain
-    ordElevenDegSix_nh_chain hG
+  starValidUDG_colorable_of_staged_factored_add ord11Deg6NhDisj_ok ord11Deg6RDisj_ok
+    (pairs_covered_append_nh_add ord11Deg6Slice1_covered ord11Deg6Slice2_covered)
+    ord11Deg6_r_chain
+    ord11Deg6_nh_chain hG
 
 end TruthMines.PlanarUnitDistanceFractionalBound

@@ -1,10 +1,10 @@
 import TruthMines.PlanarUnitDistanceFractionalBound.SmallOrderLowCert
-import TruthMines.PlanarUnitDistanceFractionalBound.OrderTenLowDegCert
-import TruthMines.PlanarUnitDistanceFractionalBound.OrderTenHighDegCert
-import TruthMines.PlanarUnitDistanceFractionalBound.ElevenDegFourSingleEdgeCert
-import TruthMines.PlanarUnitDistanceFractionalBound.ElevenDegFiveSynthesisCert
-import TruthMines.PlanarUnitDistanceFractionalBound.ElevenDegSixSparseCert
-import TruthMines.PlanarUnitDistanceFractionalBound.ElevenHighDegCert
+import TruthMines.PlanarUnitDistanceFractionalBound.Order10LowDegCert
+import TruthMines.PlanarUnitDistanceFractionalBound.Order10HighDegCert
+import TruthMines.PlanarUnitDistanceFractionalBound.Order11Deg4SingleEdgeCert
+import TruthMines.PlanarUnitDistanceFractionalBound.Order11Deg5SynthesisCert
+import TruthMines.PlanarUnitDistanceFractionalBound.Order11Deg6Slice2Cert
+import TruthMines.PlanarUnitDistanceFractionalBound.Order11HighDegCert
 
 /-!
 # Fractional Chromatic Number Bound `χ_f(G) ≤ 7 / 2` for Planar Unit-Distance Graphs of Order `≤ 11`
@@ -36,7 +36,7 @@ private lemma card_subtype_ne {V : Type*} [Fintype V] [DecidableEq V] (v₀ : V)
     · intro y; rfl
   rw [hEq, Finset.card_erase_of_mem (Finset.mem_univ v₀), Finset.card_univ]
 
-private theorem starValidUDG_colorable_le_eleven {n d : ℕ}
+private theorem starValidUDG_colorable_le_11 {n d : ℕ}
     (hn3 : 3 ≤ n) (hn10 : n ≤ 10) (hd3 : 3 ≤ d) (hdn : d ≤ n)
     (hodd3 : ¬ (d = 3 ∧ (n + 1) % 2 = 1))
     {G : SimpleGraph (Fin (n + 1))} (hG : StarValidUDG n d G) :
@@ -45,58 +45,58 @@ private theorem starValidUDG_colorable_le_eleven {n d : ℕ}
   rcases hn_cases with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
   · -- n = 3 (|V| = 4): d = 3
     have hd : d = 3 := by omega
-    subst hd; exact starValidUDG_four_deg_three_colorable hG
+    subst hd; exact starValidUDG_ord4_deg3_colorable hG
   · -- n = 4 (|V| = 5): d = 4 (d = 3 excluded by odd parity)
     have hd : d = 4 := by omega
-    subst hd; exact starValidUDG_five_deg_four_colorable hG
+    subst hd; exact starValidUDG_ord5_deg4_colorable hG
   · -- n = 5 (|V| = 6): d ∈ {3, 4, 5}
     have hd : d = 3 ∨ d = 4 ∨ d = 5 := by omega
     rcases hd with rfl | rfl | rfl
-    · exact starValidUDG_six_deg_three_colorable hG
-    · exact starValidUDG_six_deg_four_colorable hG
-    · exact starValidUDG_six_deg_five_colorable hG
+    · exact starValidUDG_ord6_deg3_colorable hG
+    · exact starValidUDG_ord6_deg4_colorable hG
+    · exact starValidUDG_ord6_deg5_colorable hG
   · -- n = 6 (|V| = 7): d ∈ {4, 5, 6}
     have hd : d = 4 ∨ d = 5 ∨ d = 6 := by omega
     rcases hd with rfl | rfl | rfl
-    · exact starValidUDG_seven_deg_four_colorable hG
-    · exact starValidUDG_seven_deg_five_colorable hG
-    · exact starValidUDG_seven_deg_six_colorable hG
+    · exact starValidUDG_ord7_deg4_colorable hG
+    · exact starValidUDG_ord7_deg5_colorable hG
+    · exact starValidUDG_ord7_deg6_colorable hG
   · -- n = 7 (|V| = 8): d ∈ {3, 4, 5, 6, 7}
     have hd : d = 3 ∨ d = 4 ∨ d = 5 ∨ d = 6 ∨ d = 7 := by omega
     rcases hd with rfl | rfl | rfl | rfl | rfl
-    · exact starValidUDG_eight_deg_three_colorable hG
-    · exact starValidUDG_eight_deg_four_colorable hG
-    · exact starValidUDG_eight_deg_five_colorable hG
-    · exact starValidUDG_eight_deg_six_colorable hG
-    · exact starValidUDG_eight_deg_seven_colorable hG
+    · exact starValidUDG_ord8_deg3_colorable hG
+    · exact starValidUDG_ord8_deg4_colorable hG
+    · exact starValidUDG_ord8_deg5_colorable hG
+    · exact starValidUDG_ord8_deg6_colorable hG
+    · exact starValidUDG_ord8_deg7_colorable hG
   · -- n = 8 (|V| = 9): d ∈ {4, 5, 6, 7, 8}
     have hd : d = 4 ∨ d = 5 ∨ d = 6 ∨ d = 7 ∨ d = 8 := by omega
     rcases hd with rfl | rfl | rfl | rfl | rfl
-    · exact starValidUDG_nine_deg_four_colorable hG
-    · exact starValidUDG_nine_deg_five_colorable hG
-    · exact starValidUDG_nine_deg_six_colorable hG
-    · exact starValidUDG_nine_deg_seven_colorable hG
-    · exact starValidUDG_nine_deg_eight_colorable hG
+    · exact starValidUDG_ord9_deg4_colorable hG
+    · exact starValidUDG_ord9_deg5_colorable hG
+    · exact starValidUDG_ord9_deg6_colorable hG
+    · exact starValidUDG_ord9_deg7_colorable hG
+    · exact starValidUDG_ord9_deg8_colorable hG
   · -- n = 9 (|V| = 10): d ∈ {3, 4, 5, 6, 7, 8, 9}
     have hd : d = 3 ∨ d = 4 ∨ d = 5 ∨ d = 6 ∨ d = 7 ∨ d = 8 ∨ d = 9 := by omega
     rcases hd with rfl | rfl | rfl | rfl | rfl | rfl | rfl
-    · exact starValidUDG_ten_deg_three_colorable hG
-    · exact starValidUDG_ten_deg_four_colorable hG
-    · exact starValidUDG_ten_deg_five_colorable hG
-    · exact starValidUDG_ten_deg_six_colorable hG
-    · exact starValidUDG_ten_deg_seven_colorable hG
-    · exact starValidUDG_ten_deg_eight_colorable hG
-    · exact starValidUDG_ten_deg_nine_colorable hG
+    · exact starValidUDG_ord10_deg3_colorable hG
+    · exact starValidUDG_ord10_deg4_colorable hG
+    · exact starValidUDG_ord10_deg5_colorable hG
+    · exact starValidUDG_ord10_deg6_colorable hG
+    · exact starValidUDG_ord10_deg7_colorable hG
+    · exact starValidUDG_ord10_deg8_colorable hG
+    · exact starValidUDG_ord10_deg9_colorable hG
   · -- n = 10 (|V| = 11): d ∈ {4, 5, 6, 7, 8, 9, 10}
     have hd : d = 4 ∨ d = 5 ∨ d = 6 ∨ d = 7 ∨ d = 8 ∨ d = 9 ∨ d = 10 := by omega
     rcases hd with rfl | rfl | rfl | rfl | rfl | rfl | rfl
-    · exact starValidUDG_eleven_deg_four_colorable hG
-    · exact starValidUDG_eleven_deg_five_colorable hG
-    · exact starValidUDG_eleven_deg_six_colorable hG
-    · exact starValidUDG_eleven_deg_seven_colorable hG
-    · exact starValidUDG_eleven_deg_eight_colorable hG
-    · exact starValidUDG_eleven_deg_nine_colorable hG
-    · exact starValidUDG_eleven_deg_ten_colorable hG
+    · exact starValidUDG_ord11_deg4_colorable hG
+    · exact starValidUDG_ord11_deg5_colorable hG
+    · exact starValidUDG_ord11_deg6_colorable hG
+    · exact starValidUDG_ord11_deg7_colorable hG
+    · exact starValidUDG_ord11_deg8_colorable hG
+    · exact starValidUDG_ord11_deg9_colorable hG
+    · exact starValidUDG_ord11_deg10_colorable hG
 
 private theorem planar_udg_hasSevenTwoColoring_of_card_eq :
     ∀ (m : ℕ), m ≤ 11 →
@@ -150,7 +150,7 @@ private theorem planar_udg_hasSevenTwoColoring_of_card_eq :
           (fun i => by rw [hdeg_H]; exact hmin (e i))
           (fun i => by rw [hdeg_H]; exact hmax_e i)
           hstar
-      rcases starValidUDG_colorable_le_eleven (by omega) (by omega) hd3 hd_le hodd3 hH_valid with
+      rcases starValidUDG_colorable_le_11 (by omega) (by omega) hd3 hd_le hodd3 hH_valid with
         ⟨colH, hcolH⟩
       exact ⟨fun v => colH (e.symm v),
         hcolH.comap_equiv e.symm (fun {u v} hadj => by
@@ -161,7 +161,7 @@ private theorem planar_udg_hasSevenTwoColoring_of_card_eq :
 /-- **Main `(7 : 2)`-Colorability Theorem (`|V| ≤ 11`)**:
 Every planar unit-distance graph in `ℝ × ℝ` on at most `11` vertices admits a `(7 : 2)`-coloring
 (an assignment of `2`-element subsets of `Fin 7` with disjoint color pairs on adjacent vertices). -/
-theorem planar_udg_hasSevenTwoColoring_of_card_le_eleven
+theorem planar_udg_hasSevenTwoColoring_of_card_le_11
     {V : Type*} [Fintype V] (G : SimpleGraph V) (pts : V → ℝ × ℝ)
     (hUDG : IsUnitDistanceEmbedding G pts) (hcard : Fintype.card V ≤ 11) :
     ∃ col : V → Finset (Fin 7), HasSevenTwoColoring G col :=
@@ -171,19 +171,19 @@ theorem planar_udg_hasSevenTwoColoring_of_card_le_eleven
 Every planar unit-distance graph in `ℝ × ℝ` on at most `11` vertices admits a valid fractional
 coloring of total weight `7 / 2`. Consequently, any planar unit-distance graph with fractional
 chromatic number strictly exceeding `7 / 2` must have at least `12` vertices (`n* ≥ 12`). -/
-theorem planar_udg_chi_f_le_seven_halves_of_card_le_eleven
+theorem planar_udg_chi_f_le_seven_halves_of_card_le_11
     {V : Type*} [Fintype V] [DecidableEq V] (G : SimpleGraph V) (pts : V → ℝ × ℝ)
     (hUDG : IsUnitDistanceEmbedding G pts) (hcard : Fintype.card V ≤ 11) :
     ∃ fc : FractionalColoring G, fc.totalWeight = 7 / 2 := by
-  rcases planar_udg_hasSevenTwoColoring_of_card_le_eleven G pts hUDG hcard with ⟨col, hcol⟩
+  rcases planar_udg_hasSevenTwoColoring_of_card_le_11 G pts hUDG hcard with ⟨col, hcol⟩
   exact exists_fractionalColoring_seven_halves_of_hasSevenTwoColoring col hcol
 
 /-- Induced planar unit-distance graph specialization of
-`planar_udg_chi_f_le_seven_halves_of_card_le_eleven`. -/
-theorem induced_planar_udg_chi_f_le_seven_halves_of_card_le_eleven
+`planar_udg_chi_f_le_seven_halves_of_card_le_11`. -/
+theorem induced_planar_udg_chi_f_le_seven_halves_of_card_le_11
     {V : Type*} [Fintype V] [DecidableEq V] (G : SimpleGraph V) (pts : V → ℝ × ℝ)
     (hUDG : IsInducedUnitDistanceEmbedding G pts) (hcard : Fintype.card V ≤ 11) :
     ∃ fc : FractionalColoring G, fc.totalWeight = 7 / 2 :=
-  planar_udg_chi_f_le_seven_halves_of_card_le_eleven G pts hUDG.toUnitDistanceEmbedding hcard
+  planar_udg_chi_f_le_seven_halves_of_card_le_11 G pts hUDG.toUnitDistanceEmbedding hcard
 
 end TruthMines.PlanarUnitDistanceFractionalBound

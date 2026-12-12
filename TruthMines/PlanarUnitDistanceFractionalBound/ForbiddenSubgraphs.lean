@@ -15,10 +15,10 @@ and zero square roots:
    `x + y = p + q` and `sqDist x y = 3`.
 4. `udg_antipodalPathCap_free` (`A₆`-free) and corollary `udg_w5_free` (`W₅`-free).
 5. `udg_extendedRhombusCap_free` (`C₇`-free: `7 ≤ 4` contradiction).
-6. `udg_sevenPathWheel_free` (`P₇`-wheel-free: `u₆ = u₀` antipodal collapse).
+6. `udg_p7Wheel_free` (`P₇`-wheel-free: `u₆ = u₀` antipodal collapse).
 7. `udg_oppositeRhombusChord_free` (`B₈`-free: `12 = 1` contradiction).
 8. `udg_tripleDiamondTip_free` (`T₁₀`-free: `3 × 3` Gram determinant `1 / 4 ≠ 0`).
-9. `udg_stepOneTwoCirculant_free` (`C₁₁(1, 2)`-free: 11-step diamond-shift telescoping).
+9. `udg_circulant11_1_2_free` (`C₁₁(1, 2)`-free: 11-step diamond-shift telescoping).
 10. `udg_doubleDiamondBridge_free` (`D₁₁`-free: quadratic Vieta elimination over `(e₁, f₂)`).
 -/
 
@@ -355,7 +355,7 @@ theorem udg_extendedRhombusCap_free {V : Type*} {G : SimpleGraph V} {pts : V →
 /-- **Forbidden subgraph 5 (`P₇`-Wheel):** Hub `h` with a 7-vertex path
 `u₀ - u₁ - u₂ - u₃ - u₄ - u₅ - u₆` in `N(h)` (`u₀ ≠ u₂`, `u₁ ≠ u₃`, `u₃ ≠ u₅`, `u₄ ≠ u₆`,
 `u₀ ≠ u₆`) forces `pts u₆ = pts u₀`, contradiction. -/
-theorem udg_sevenPathWheel_free {V : Type*} {G : SimpleGraph V} {pts : V → ℝ × ℝ}
+theorem udg_p7Wheel_free {V : Type*} {G : SimpleGraph V} {pts : V → ℝ × ℝ}
     (hUDG : IsUnitDistanceEmbedding G pts) {h u₀ u₁ u₂ u₃ u₄ u₅ u₆ : V}
     (h02 : u₀ ≠ u₂) (h13 : u₁ ≠ u₃) (h35 : u₃ ≠ u₅) (h46 : u₄ ≠ u₆) (h06 : u₀ ≠ u₆)
     (hh0 : G.Adj h u₀) (hh1 : G.Adj h u₁) (hh2 : G.Adj h u₂) (hh3 : G.Adj h u₃)
@@ -440,7 +440,7 @@ theorem udg_tripleDiamondTip_free {V : Type*} {G : SimpleGraph V} {pts : V → �
 vertices `v : Fin 11 → V` with unit edges `(v i, v (i + 1))` and `(v i, v (i + 2))` for all
 `i : Fin 11` force `pts (v (i + 3)) - pts (v (i + 1)) = pts (v (i + 2)) - pts (v i)`, whose 11-step
 sum telescopes to `11 • (pts (v 2) - pts (v 0)) = 0`, contradicting `v 2 ≠ v 0`. -/
-theorem udg_stepOneTwoCirculant_free {V : Type*} {G : SimpleGraph V} {pts : V → ℝ × ℝ}
+theorem udg_circulant11_1_2_free {V : Type*} {G : SimpleGraph V} {pts : V → ℝ × ℝ}
     (hUDG : IsUnitDistanceEmbedding G pts) (v : Fin 11 → V) (hv : Function.Injective v)
     (hstep1 : ∀ i : Fin 11, G.Adj (v i) (v (i + 1)))
     (hstep2 : ∀ i : Fin 11, G.Adj (v i) (v (i + 2))) : False := by
