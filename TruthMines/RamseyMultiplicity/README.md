@@ -84,10 +84,59 @@ to determine the saving on the three residue classes above.
 [NeighbourhoodGain.lean](NeighbourhoodGain.lean) bounds the remaining
 normalization cost and proves the quantitative comparison.
 
+## How far can uniform quadratic labels go?
+
+Give each vertex an independent uniform label from **all** of a finite
+elementary abelian 2-group $V$. Colour the edge between labels $x,y$ by a
+binary quadratic sign $q(x+y)$, with $q(0)=+1$. The polar form may be
+degenerate. This includes Thomason's products of $K_4$ and $M_4$ as
+described by [Even-Zohar and Linial, Section 4](https://arxiv.org/abs/1312.1205).
+The factor is the monochromatic probability divided by $p_t$, including
+assignments with repeated labels.
+
+Write $n=t-1$ and let $m=5$ for $4\le t\le 7$ and $m=n$ for $t\ge8$.
+[QuadraticOptimum.lean](QuadraticOptimum.lean) proves that the least
+factor over **every** space and form at order $t$ is
+
+$$
+\operatorname{optimum}(n)
+= \frac{\operatorname{red}(n,-2^{-m})+
+         \operatorname{blue}(n,-1,-2^{-m})}{2}.
+$$
+
+Equality holds exactly when the mean sign is $-2^{-m}$. The optimum
+over $t\ge6$ peaks at $t=12$ with the exact factor given by
+[`ratio_peak`](BlueBound.lean), approximately $0.776364629$.
+[QuadraticBlowup.lean](QuadraticBlowup.lean) proves the same minimum for
+limits of balanced blow-ups. For fixed $t$, each label gets equally many
+vertices and the total order tends to infinity. The group, form and
+replication number can all vary along the sequence.
+
+[QuadraticLimit.lean](QuadraticLimit.lean) proves that as $t$ grows the
+minima converge to a number strictly between $0.760438370746$ and
+$0.760438370747$. For $t\ge64$, [QuadraticRigidity.lean](QuadraticRigidity.lean)
+shows that a factor at most $0.823589$ already forces the exact optimum.
+The least number of labels achieving this threshold is $4^{t-1}$.
+
+[QuadraticSeparation.lean](QuadraticSeparation.lean) settles the comparison
+for the punctured positive set in dimension $2t$ at every $t\ge4$.
+Its factor is strictly smaller than the whole-space minimum exactly when
+$t\ge10$ and $t\bmod 8\in\{2,3,4\}$. At these sizes the unrestricted
+constant $c_t$ is more than $p_t 2^{-\lfloor t/2\rfloor}/3$ below the
+best whole-space limiting density. At all other sizes this particular
+punctured construction is strictly worse than the whole-space optimum.
+
+The positive limit rules out obtaining the decay conjectured by Rödl
+through uniform whole-space quadratic signs. The unrestricted ratio
+$c_t/p_t$ could still decay to zero. See the introduction of
+[Even-Zohar and Feinstein](https://arxiv.org/abs/2612.16697).
+
 ## Verification
 
 ```sh
-lake build TruthMines.RamseyMultiplicity.NeighbourhoodGain
+lake build TruthMines.RamseyMultiplicity.QuadraticSeparation \
+  TruthMines.RamseyMultiplicity.QuadraticLimit \
+  TruthMines.RamseyMultiplicity.QuadraticRigidity
 python3 -B tools/verify_lean.py --compiled --timeout 900 \
-  TruthMines/RamseyMultiplicity/{BlueCycle,NeighbourhoodBound,NeighbourhoodGain,Punctured,WeightedSampling}.lean
+  TruthMines/RamseyMultiplicity.lean TruthMines/RamseyMultiplicity/*.lean
 ```

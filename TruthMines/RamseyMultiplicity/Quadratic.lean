@@ -117,17 +117,10 @@ theorem rad_sign (hg : g ≠ 0) {a : V} (ha : w a ≠ 0) (hr : Q.rad w a) :
   rw [hh, H.bias] at he
   exact (mul_left_cancel₀ hg (he.symm.trans (mul_one g).symm))
 
-theorem radical_mass (hg : g ≠ 0) :
-    ∑ a, w a * Q.coeff w a = g*g := by
+/-- The signed mass on the radical also covers the balanced case. -/
+theorem signed_radical_mass :
+    ∑ a, w a * Q.q a * Q.coeff w a = g*g := by
   calc
-    _ = ∑ a, w a * Q.q a * Q.coeff w a := by
-      apply sum_congr rfl
-      intro a _
-      by_cases ha : w a = 0
-      · simp [ha]
-      by_cases hr : Q.rad w a
-      · rw [H.rad_sign hg ha hr, mul_one]
-      · simp [H.coeff_zero hr]
     _ = ∑ x, w x * (∑ a, w a * Q.q a * Q.b x a) := by
       simp only [Quadratic.coeff, mul_sum]
       rw [sum_comm]
@@ -144,6 +137,19 @@ theorem radical_mass (hg : g ≠ 0) :
       · simp [hx]
       · rw [H.transform hx]; ring
     _ = _ := by rw [H.bias]
+
+theorem radical_mass (hg : g ≠ 0) :
+    ∑ a, w a * Q.coeff w a = g*g := by
+  calc
+    _ = ∑ a, w a * Q.q a * Q.coeff w a := by
+      apply sum_congr rfl
+      intro a _
+      by_cases ha : w a = 0
+      · simp [ha]
+      by_cases hr : Q.rad w a
+      · rw [H.rad_sign hg ha hr, mul_one]
+      · simp [H.coeff_zero hr]
+    _ = _ := H.signed_radical_mass
 
 theorem cut_shift (a z : V) (hz : Q.cut w a z ≠ 0) (x : V) :
     Q.cut w a (z+x) = Q.cut w a x := by

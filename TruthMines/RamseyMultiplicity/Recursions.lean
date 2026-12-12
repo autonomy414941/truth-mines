@@ -111,10 +111,12 @@ theorem red_count (n : ℕ) (hg : g ≠ 0) :
           ← mul_sum, H.marked_mass, H.radical_mass hg]
         ring
 
-theorem pair_mass {h : ℚ} (hh : h = 1 ∨ h = -1) (hg : g ≠ 0) :
-    ∑ a, marked Q w h a * (∑ b, link Q (-1) (marked Q w h) a b) = pairs h g := by
+theorem pair_mass_general {h : ℚ} (hh : h = 1 ∨ h = -1) :
+    ∑ a, marked Q w h a * (∑ b, link Q (-1) (marked Q w h) a b) =
+      (1+h*g)*(1+(h-1)*g) - ((∑ a, w a * Q.coeff w a) + h*(g*g)) := by
   calc
-    _ = ∑ a, (marked Q w h a * (1+(h-1)*g) - (1+h) * (w a * Q.coeff w a)) := by
+    _ = ∑ a, (marked Q w h a * (1+(h-1)*g) - (w a * Q.coeff w a +
+        h * (w a * Q.q a * Q.coeff w a))) := by
       apply sum_congr rfl
       intro a _
       by_cases ha : w a = 0
@@ -134,14 +136,16 @@ theorem pair_mass {h : ℚ} (hh : h = 1 ∨ h = -1) (hg : g ≠ 0) :
               H.translate ha Q.q, H.bias]; rfl
       rw [he]
       unfold marked
-      by_cases hr : Q.rad w a
-      · rw [H.rad_sign hg ha hr]
-        -- On the radical the correction comes entirely from positive signs.
-        rcases hh with hh|hh <;> rw [hh] <;> ring
-      rw [H.coeff_zero hr]; ring
+      rcases hh with rfl|rfl <;> rcases Q.sign a with hs|hs <;> rw [hs] <;> ring
     _ = _ := by
-      rw [sum_sub_distrib, ← sum_mul, ← mul_sum, H.marked_mass, H.radical_mass hg]
-      unfold pairs; ring
+      rw [sum_sub_distrib, ← sum_mul, sum_add_distrib, ← mul_sum, H.marked_mass,
+        H.signed_radical_mass]
+
+theorem pair_mass {h : ℚ} (hh : h = 1 ∨ h = -1) (hg : g ≠ 0) :
+    ∑ a, marked Q w h a * (∑ b, link Q (-1) (marked Q w h) a b) = pairs h g := by
+  rw [H.pair_mass_general hh, H.radical_mass hg]
+  unfold pairs
+  ring
 
 theorem shift_pair {a b : V} (ha : w a ≠ 0) (hb : w b ≠ 0)
     (hab : Q.b a b = -1) (he : Q.q a = Q.q b) :
@@ -159,6 +163,32 @@ theorem shift_pair {a b : V} (ha : w a ≠ 0) (hb : w b ≠ 0)
   rcases Q.sign a with h|h <;> rcases Q.sign x with k|k <;>
     rcases Q.bsign a x with u|u <;> rcases Q.bsign b x with v|v <;>
       simp [h,k,u,v]
+
+theorem blue_pivot (n : ℕ) {h : ℚ} (hh : h = 1 ∨ h = -1) {a b : V}
+    (hz : marked Q w h a ≠ 0) (hz' : link Q (-1) (marked Q w h) a b ≠ 0) :
+    w a ≠ 0 ∧ w b ≠ 0 ∧ Q.b a b = -1 ∧
+    Law Q (Q.cut (Q.cut w a) b) (2*h*g) ∧
+    count Q (-1) n (link Q (-1) (link Q (-1) (marked Q w h) a) b) =
+      count Q (-1) n (marked Q (Q.cut (Q.cut w a) b) (-h)) := by
+  unfold link marked at hz'
+  unfold marked at hz
+  obtain ⟨ha, he⟩ := mul_ne_zero_iff.mp hz
+  obtain ⟨hw, hk⟩ := mul_ne_zero_iff.mp hz'
+  obtain ⟨hb, hf⟩ := mul_ne_zero_iff.mp hw
+  have ha' : Q.q a = h := by
+    rcases hh with hh|hh <;> rcases Q.sign a with s|s <;> simp_all only <;>
+      norm_num at *
+  have hb' : Q.q b = h := by
+    rcases hh with hh|hh <;> rcases Q.sign b with s|s <;> simp_all only <;>
+      norm_num at *
+  have heq := ha'.trans hb'.symm
+  rw [Q.polar, ← heq, Q.sq] at hk
+  have hab := (Q.bsign a b).resolve_left (by intro h'; apply hk; rw [h']; norm_num)
+  have hl := H.pair_law ha hb hab heq
+  have hs := H.shift_pair ha hb hab heq
+  rw [ha'] at hl hs
+  refine ⟨ha, hb, hab, hl, ?_⟩
+  rw [← count_translate _ _ _ _ (a+b), hs]
 
 theorem blue_count (n : ℕ) {h : ℚ} (hh : h = 1 ∨ h = -1) (hg : g ≠ 0) :
     count Q (-1) n (marked Q w h) = blue n h g := by
@@ -179,24 +209,8 @@ theorem blue_count (n : ℕ) {h : ℚ} (hh : h = 1 ∨ h = -1) (hg : g ≠ 0) :
     by_cases hz' : link Q (-1) (marked Q w h) a b = 0
     · simp [hz']
     apply congrArg (link Q (-1) (marked Q w h) a b * ·)
-    unfold link marked at hz'
-    unfold marked at hz
-    obtain ⟨ha, he⟩ := mul_ne_zero_iff.mp hz
-    obtain ⟨hw, hk⟩ := mul_ne_zero_iff.mp hz'
-    obtain ⟨hb, hf⟩ := mul_ne_zero_iff.mp hw
-    have ha' : Q.q a = h := by
-      rcases hh with hh|hh <;> rcases Q.sign a with s|s <;> simp_all only <;>
-        norm_num at *
-    have hb' : Q.q b = h := by
-      rcases hh with hh|hh <;> rcases Q.sign b with s|s <;> simp_all only <;>
-        norm_num at *
-    have heq := ha'.trans hb'.symm
-    rw [Q.polar, ← heq, Q.sq] at hk
-    have hab := (Q.bsign a b).resolve_left (by intro h'; apply hk; rw [h']; norm_num)
-    have hl := H.pair_law ha hb hab heq
-    have hs := H.shift_pair ha hb hab heq
-    rw [ha'] at hl hs
-    rw [← count_translate _ _ _ _ (a+b), hs]
+    obtain ⟨_, _, _, hl, he⟩ := H.blue_pivot n hh hz hz'
+    rw [he]
     exact ih hl (by rcases hh with h|h <;> simp [h])
       (by rcases hh with h|h <;> simp [h,hg])
 

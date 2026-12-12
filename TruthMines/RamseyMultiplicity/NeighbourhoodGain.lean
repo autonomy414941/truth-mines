@@ -38,31 +38,34 @@ theorem puncturedRed_le (n : ℕ) (g u : ℚ) (hg : -d n ≤ g) (hs : g ≤ 0)
       (mul_le_mul_of_nonneg_left (sub_le_self _ hu) (by positivity)) hu' hl hp)
       (mul_le_mul_of_nonneg_left hu'' hc)⟩
 
-/-- After normalization by one mass factor, the blue side has exactly
-n - 1 steps. On the red side removing the origin only reduces the count. -/
-theorem neighbourhood_compare (n : ℕ) (hn : 1 ≤ n) :
-    neighbourhoodMass (n+1)^n * neighbourhoodRatio (n+1) (n+1) ≤
-      (red n (-d n) + blue (n-1) (-1) (-d n)) / 2 := by
+/-- The first red pivot and the first blue pair give the same mass.
+The remaining puncture weight on the red side is half the radical mass. -/
+theorem neighbourhood_eq (n : ℕ) (hn : 1 ≤ n) :
+    neighbourhoodMass (n+1)^n * neighbourhoodRatio (n+1) (n+1) =
+      (puncturedRed n (-d n) (d n*d n/2) + blue (n-1) (-1) (-d n)) / 2 := by
   have hp := neighbourhoodMass_pos (n+1) (by omega)
   have he : 2 * -d (n+1) = -d n := by rw [d_succ]; ring
   have hf : 1 + -d (n+1) - 2 * -d (n+1) * -d (n+1) = neighbourhoodMass (n+1) := by
     unfold neighbourhoodMass; ring
-  have hr : puncturedRed (n+1) (-d (n+1)) (d (n+1)*d (n+1)) ≤
-      neighbourhoodMass (n+1) * red n (-d n) := by
-    rw [puncturedRed, hf, he, neg_mul_neg, sub_self, mul_zero, zero_mul, zero_add]
-    apply mul_le_mul_of_nonneg_left _ hp.le
-    have hd := d_pos n
-    exact (puncturedRed_le n _ _ le_rfl (by linarith)
-      (by have := d_pos (n+1); positivity) (by rw [d_succ]; nlinarith)).2
   have hb : blue (n+1) 1 (-d (n+1)) =
       neighbourhoodMass (n+1) * blue (n-1) (-1) (-d n) := by
     conv => lhs; arg 1; rw [show n+1 = n-1+2 by omega]
     rw [blue, mul_one, he, show pairs 1 (-d (n+1)) = neighbourhoodMass (n+1) by
       unfold pairs neighbourhoodMass; ring]
   unfold neighbourhoodRatio
-  rw [hb, pow_succ]
+  rw [hb, pow_succ, puncturedRed, hf, he, neg_mul_neg, sub_self, mul_zero,
+    zero_mul, zero_add, show 2*(d (n+1)*d (n+1)) = d n*d n/2 by rw [d_succ]; ring]
   field_simp
-  rw [← sq] at hr
+
+/-- After normalization by one mass factor, the blue side has exactly
+n - 1 steps. On the red side removing the origin only reduces the count. -/
+theorem neighbourhood_compare (n : ℕ) (hn : 1 ≤ n) :
+    neighbourhoodMass (n+1)^n * neighbourhoodRatio (n+1) (n+1) ≤
+      (red n (-d n) + blue (n-1) (-1) (-d n)) / 2 := by
+  rw [neighbourhood_eq n hn]
+  have hd := d_pos n
+  have hr := (puncturedRed_le n (-d n) (d n*d n/2) le_rfl (by linarith)
+    (by positivity) (by nlinarith)).2
   linarith
 
 private theorem scale_bound (n : ℕ) (hn : 17 ≤ n) :
