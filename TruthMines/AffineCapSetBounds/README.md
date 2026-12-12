@@ -11,6 +11,11 @@ The modules below supply the ingredients and earlier benchmarks. The
 why noncentral affine codimension-$2$ sections of the classical $112$-, $236$-, and $512$-caps
 cannot be lifted by Holden's codimension-$2$ reflection operator $R_2$.
 
+[Simultaneous substitution](SimultaneousSubstitution.md) yields caps in every dimension
+from 21 onward, including 76,666,880 points in dimension 23 and 1,770,782,720
+in dimension 27. The proof compares the construction with all direct products
+from two explicit tables.
+
 ## Module Structure
 
 - `CapSetFoundations.lean`: ternary cap-set equivalences, Mukhopadhyay direct products, general
