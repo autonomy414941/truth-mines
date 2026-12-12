@@ -1,8 +1,82 @@
-# Radó's Covering Problem for Congruent Unit Balls in `ℝ³` (and General `ℝ^d`)
+# Radó's covering problem for Euclidean balls
 
 For a symmetric convex body `K ⊆ ℝ^d`, let `f(K)` denote the supremum of all `c ∈ ℝ` such that
 every finite collection of translates of `K` contains a pairwise-disjoint subcollection whose union
 occupies at least a fraction `c` of the volume of the total union.
+
+## Exponential bound for balls of arbitrary radii
+
+Write $F(K)$ for the analogous constant when the copies may also be scaled.
+For every $d \ge 1$, put $R = \sqrt{27/4} \approx 2.59808$. Then
+
+$$\frac{1}{2R^d} \le F(B^d) \le f(B^d).$$
+
+[ExponentialBound.lean](ExponentialBound.lean) proves this directly for finite indexed families
+of closed balls with arbitrary nonnegative radii (`ballCoveringRatio_reflected`). The selected
+balls are pairwise disjoint, including their boundaries. The theorem
+`reflected_le_radoUnitBallConstant` specializes the result to the existing unit-ball constant.
+For every $b>R$, the fraction $b^{-d}$ works for all sufficiently large $d$
+(`eventually_ballCoveringRatio`).
+
+[Dall'Ara and Dumitrescu, Theorem 1.1](https://arxiv.org/pdf/2609.25288v3)
+give $1/(2^d+\rho_2^d)$ for unit balls, where $\rho_2=\sqrt{5+2\sqrt 3}\approx 2.9093$.
+Their arbitrary-radius bound includes an additional factor $1/((e+o(1))d\log d)$.
+The theorem `two_neighbor_bound_lt_reflected` verifies that the new fraction strictly exceeds
+their unit-ball formula for every $d\ge 5$. This comparison concerns those formulas.
+Separate lattice estimates give stronger bounds in some small dimensions.
+Section 6 of the paper reports work in preparation on three neighbors without stating a bound.
+
+### Proof
+
+1. **Reflect and contract.** For $p=x+u$ in a ball of radius $r$ about $x$, let
+   $T_x(p)=x-u/2$. Suppose a second ball of radius $s$ about $y$ meets the first,
+   and take $q=y+v$ in it. Put $a=x-y$. [ReflectedPairs.lean](ReflectedPairs.lean)
+   uses the identity
+
+   $$\|p-T_y(q)\|^2+\|q-T_x(p)\|^2+\|u-v-a/2\|^2
+     =\frac94(\|a\|^2+\|u\|^2+\|v\|^2).$$
+
+   Since $\|a\|\le r+s$, the right side is at most $R^2(r^2+s^2)$.
+   Thus $q$ is within $Rr$ of $T_x(p)$ or $p$ is within $Rs$ of $T_y(q)$.
+
+2. **Count pairs.** Partition the union measurably into cells $P_i\subseteq B_i$.
+   Write $w_i=|P_i|$ and $v_i=|B_i|$. For each $p\in P_i$, the auxiliary ball
+   centered at $T_{x_i}(p)$ has volume $R^d v_i$. Integrating over $P_i$ and counting
+   both orientations bounds the volume of ordered pairs in cells of intersecting balls.
+   For every remaining index set $S$, including the terms $i=j$, this gives
+
+   $$\sum_{i\in S} w_i\sum_{j\in S,\ B_j\cap B_i\ne\varnothing}w_j
+     \le 2R^d\sum_{i\in S}w_i v_i.$$
+
+3. **Select greedily.** While any positive weight remains, some $i$ with $w_i>0$ has
+   inner sum at most $2R^d v_i$. Keep $B_i$ and delete all balls meeting it.
+   Keeping the original cell weights throughout, each deletion costs at most $2R^d$
+   times the volume retained in that step. [DirectedSelection.lean](DirectedSelection.lean)
+   proves the counting and selection steps for general measurable sets.
+
+### Limit of covering by dilated neighbors
+
+[Section 6(2) of Dall'Ara and Dumitrescu](https://arxiv.org/pdf/2609.25288v3) proposes using
+$m$ neighbors of a central unit ball. Each neighbor meets the central ball, and the neighbors
+have pairwise disjoint interiors. Let $\rho$ be any dilation that always covers the central
+ball by the union of the $m$ neighbors dilated about their own centers.
+
+[NeighborDilation.lean](NeighborDilation.lean) proves that for each $1\le b<(1+\sqrt3)/R$,
+for all sufficiently large $n$, **every** $m\le b^n$ in dimension $n+1$ requires
+$\rho\ge\sqrt7$ (`eventually_neighborDilation_ge_sqrt_seven`). In particular, even up to
+$(26/25)^n$ neighbors the required dilation strictly exceeds $R$
+(`eventually_neighborDilation_gt_reflected`). This obstruction concerns the proposed
+universal covering step. It leaves open refinements using more information about the configuration.
+
+Choose $bR<t<1+\sqrt3$. Unit balls centered on the sphere of radius $\sqrt3$ in
+$\mathbb R^n$ cover the compact annulus $1\le\|x\|\le t$, even with open balls.
+Take a finite subcover and apply the reflected bound to the corresponding closed balls.
+This selects at least $(t^n-1)/(2R^n)$ disjoint balls, enough for $b^n$ neighbors
+eventually. Lift their centers to height one in $\mathbb R^{n+1}$. Each lifted center
+has norm two, and each is at distance $\sqrt7$ from the opposite pole $(-1,0,\ldots,0)$
+of the central unit ball.
+
+## Congruent balls in three dimensions
 
 For congruent Euclidean unit balls `B³ ⊂ ℝ³`, the classical lower bound obtained from Blichfeldt's
 principle on the densest 3D lattice packing (the face-centered cubic lattice `D₃`, scaled to minimal
@@ -15,7 +89,7 @@ combinatorial bound (`arXiv:2608.09744v2`, Theorem 1.4) gives `2/(3³ + 2³) = 2
 Dall'Ara–Dumitrescu's exponential high-dimensional bound (`arXiv:2609.25288v2`, Theorem 1.1) gives
 `(2³ + ρ₂³)⁻¹ ≈ 0.030652` with `ρ₂ = √(5 + 2√3)`.)
 
-## Main Results Formalized Here
+### Three-dimensional bounds
 
 This directory provides a complete, sorry-free, standard-axiom Lean 4 formalization settling the
 open `#frontier` question `TruthMines.RadoDiskCovering.RadoUnitBalls3DBeatsFCC` and establishing:
@@ -37,7 +111,7 @@ Specifically:
   invariance to congruent closed balls of arbitrary positive radius `r > 0` and equivalence to
   congruent open balls in every dimension `d ≥ 1`.
 
-## Proof Architecture (Zero Discretization Error)
+### Proof of the three-dimensional bound
 
 The proof reuses the general-dimension components from `TruthMines/RadoDiskCovering/`
 (`ConflictGraph.lean`, `VoronoiShell.lean`, and `LatticeCounting.lean`) and removes both rotational
@@ -74,6 +148,10 @@ and radial discretization entirely:
 | File | Role |
 | :--- | :--- |
 | `Defs.lean` | General-`d` `UnitBallCoveringRatio`, `radoUnitBallConstant`, 3D/4D ball volumes, `f(B^d) ≤ 2⁻ᵈ`, scaling & open-ball corollaries |
+| `DirectedSelection.lean` | Measure-theoretic counting and weighted disjoint selection |
+| `ReflectedPairs.lean` | Euclidean identity, directed covering and product measure |
+| `ExponentialBound.lean` | Arbitrary-radius and unit-ball lower bounds and comparison with Theorem 1.1 |
+| `NeighborDilation.lean` | Obstruction to covering by dilates of exponentially many neighbors |
 | `QuaternionRotation.lean` | Quaternion algebra on `ℝ⁴`, left/right unit-quaternion isometries, `quatRotMap`, `ℝ⁴ ≃ᵐ ℝ² × ℝ²`, and exact `volume_b4_cap_eq` |
 | `FCCLattice.lean` | Shrunken FCC lattice `fccEquiv`, determinant `s³ / √2`, 12 kissing vectors, and exact 1D Voronoi-shell bound `sum_lintegral_voronoi_capPenalty_le` |
 | `MainBound.lean` | Parametric 3D bound `unitBallCoveringRatio_3_of_spacing`, symbolic bound at `s = 35 / 9`, explicit `9661 / 100000`, and `rado_3d_beats_fcc` |
@@ -86,7 +164,7 @@ and radial discretization entirely:
   `π² / 256 < 413 / 10000 ≤ f(B⁴) ≤ 1 / 16` via the general-dimension shrunken-lattice engine).
 - `RadoUnitBalls3DStrictlyBelowEighth`: Does `f(B³) < 1 / 8` hold?
 
-## Prior-art check
+## Prior-art check for the three-dimensional bound
 
 A prior-art search was conducted on `2026-12-01` (UTC) across all 8 venues of
 `tools/check_prior_art.py` (`upstream_prs_issues`, `github_issues`, `github_repositories`,
@@ -113,6 +191,10 @@ arXiv:2604.17509v3` Section 6 & Section 7.2, `Xie–Ge arXiv:2608.09744v2` Theor
 ## Reproduce
 
 ```sh
+lake build TruthMines.RadoBallCovering.NeighborDilation
+python3 -B tools/verify_lean.py --compiled TruthMines/RadoBallCovering/DirectedSelection.lean \
+  TruthMines/RadoBallCovering/ReflectedPairs.lean TruthMines/RadoBallCovering/ExponentialBound.lean \
+  TruthMines/RadoBallCovering/NeighborDilation.lean
 lake build TruthMines
 python3 tools/verify_lean.py --json TruthMines/RadoBallCovering/Defs.lean
 python3 tools/verify_lean.py --json TruthMines/RadoBallCovering/QuaternionRotation.lean
