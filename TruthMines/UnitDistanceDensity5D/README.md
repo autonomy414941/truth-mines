@@ -28,7 +28,7 @@ Import `TruthMines.UnitDistanceDensity5D.MainBound` for the density and minimax 
   for every Lebesgue-measurable unit-distance-avoiding set $A \subseteq \mathbb{R}^5$.
 - `unitDistanceSupremeDensity_lt_2111724251_div_50000000000` and `unitDistanceSupremeDensity_lt_davies`:
   $$m_1(\mathbb{R}^5) < \frac{2111724251}{50000000000} = 0.04223448502 < \frac{42234949}{10^{9}} = 0.042234949.$$
-- `twentyFour_le_measurableChromaticNumber`, `not_exists_measurableUnitDistanceColoring_of_lt_twentyFour`, and `measurable_unitDistanceAvoiding_cover_twentyFour_le`:
+- `measurableChromaticNumber_ge_24`, `not_exists_measurableUnitDistanceColoring_of_lt_24`, and `measurable_unitDistanceAvoiding_cover_24_le`:
   $$\chi_m(\mathbb{R}^5) \ge 24.$$
 - `isLeast_radialDual_besselDualOpt` and `isLeast_generalCutDual_besselDualOpt`: $B_5^*$ is the exact global minimum of both the radial-derivative spectral dual and any cut-augmented spectral dual whose cuts have nonnegative expectation under `dualCorrKernel`.
 

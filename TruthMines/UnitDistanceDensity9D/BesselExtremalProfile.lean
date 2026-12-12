@@ -1273,7 +1273,7 @@ theorem hasDerivAt_extremalProfile {t : ℝ} (ht : t ≠ 0) :
   unfold extremalQuarticFactor c9Opt c7Opt c3Opt
   ring
 
-private theorem extremalQuarticFactor_antitone_le_fourteen {a b : ℝ}
+private theorem extremalQuarticFactor_antitone_le_14 {a b : ℝ}
     (ha : 0 ≤ a) (hab : a ≤ b) (hb : b ≤ 14) :
     extremalQuarticFactor b ≤ extremalQuarticFactor a := by
   unfold extremalQuarticFactor c7Opt
@@ -1318,7 +1318,7 @@ theorem extremalQuarticFactor_second_neg : extremalQuarticFactor secondBesselRoo
   have h4_hi : secondBesselRoot9D ^ 4 < (11704907155 / 10 ^ 9 : ℝ) ^ 4 := by nlinarith
   nlinarith
 
-theorem extremalProfile_nonneg_le_fourteen {t : ℝ} (ht0 : 0 ≤ t) (ht14 : t ≤ 14) :
+theorem extremalProfile_nonneg_le_14 {t : ℝ} (ht0 : 0 ≤ t) (ht14 : t ≤ 14) :
     0 ≤ extremalProfile t := by
   by_cases h1 : t ≤ firstBesselRoot9D
   · have hanti : AntitoneOn extremalProfile (Set.Icc 0 firstBesselRoot9D) := by
@@ -1329,7 +1329,7 @@ theorem extremalProfile_nonneg_le_fourteen {t : ℝ} (ht0 : 0 ≤ t) (ht14 : t �
       rw [interior_Icc] at hs
       have hq : 0 < extremalQuarticFactor s :=
         lt_of_lt_of_le extremalQuarticFactor_first_pos
-          (extremalQuarticFactor_antitone_le_fourteen hs.1.le hs.2.le
+          (extremalQuarticFactor_antitone_le_14 hs.1.le hs.2.le
             (by linarith [firstBesselRoot9D_lt]))
       have hom : 0 < omega11 s := omega11_pos_of_lt_first hs.1.le hs.2
       have hprod : 0 < s * extremalQuarticFactor s * omega11 s := mul_pos (mul_pos hs.1 hq) hom
@@ -1347,7 +1347,7 @@ theorem extremalProfile_nonneg_le_fourteen {t : ℝ} (ht0 : 0 ≤ t) (ht14 : t �
           intro s hs
           rw [interior_Icc] at hs
           have hqs : 0 ≤ extremalQuarticFactor s :=
-            hqt.trans (extremalQuarticFactor_antitone_le_fourteen
+            hqt.trans (extremalQuarticFactor_antitone_le_14
               (firstBesselRoot9D_pos.le.trans hs.1.le) hs.2.le ht14)
           have hom : omega11 s ≤ 0 := omega11_nonpos_of_Icc_roots hs.1.le (hs.2.le.trans h2)
           have hs_pos : 0 < s := firstBesselRoot9D_pos.trans hs.1
@@ -1363,7 +1363,7 @@ theorem extremalProfile_nonneg_le_fourteen {t : ℝ} (ht0 : 0 ≤ t) (ht14 : t �
           intro s hs
           rw [interior_Icc] at hs
           have hqs : extremalQuarticFactor s ≤ 0 :=
-            (extremalQuarticFactor_antitone_le_fourteen ht0 hs.1.le
+            (extremalQuarticFactor_antitone_le_14 ht0 hs.1.le
               (hs.2.le.trans (by linarith [secondBesselRoot9D_lt]))).trans hqt.le
           have hom : omega11 s ≤ 0 := omega11_nonpos_of_Icc_roots (h1.le.trans hs.1.le) hs.2.le
           have hs_pos : 0 < s := (firstBesselRoot9D_pos.trans h1).trans hs.1
@@ -1379,7 +1379,7 @@ theorem extremalProfile_nonneg_le_fourteen {t : ℝ} (ht0 : 0 ≤ t) (ht14 : t �
         intro s hs
         rw [interior_Icc] at hs
         have hqs : extremalQuarticFactor s < 0 :=
-          lt_of_le_of_lt (extremalQuarticFactor_antitone_le_fourteen
+          lt_of_le_of_lt (extremalQuarticFactor_antitone_le_14
             secondBesselRoot9D_pos.le hs.1.le hs.2.le) extremalQuarticFactor_second_neg
         have h9pi : (14 : ℝ) ≤ 9 * Real.pi / 2 := by
           have := Real.pi_gt_d20; linarith
@@ -1450,7 +1450,7 @@ private theorem cs_tail_poly_neg {B c5 u : ℝ}
     mul_nonpos_of_nonpos_of_nonneg he_sext.le (pow_nonneg hu 6)
   linarith
 
-theorem extremalProfile_pos_of_ge_fourteen {t : ℝ} (ht : 14 ≤ t) :
+theorem extremalProfile_pos_of_ge_14 {t : ℝ} (ht : 14 ≤ t) :
     0 < extremalProfile t := by
   have ht_pos : 0 < t := by linarith
   have ht_ne : t ≠ 0 := ht_pos.ne'
@@ -1555,9 +1555,9 @@ theorem extremalProfile_pos_of_ge_fourteen {t : ℝ} (ht : 14 ≤ t) :
 theorem extremalProfile_nonneg {t : ℝ} (ht : 0 ≤ t) :
     0 ≤ extremalProfile t := by
   by_cases h14 : t ≤ 14
-  · exact extremalProfile_nonneg_le_fourteen ht h14
+  · exact extremalProfile_nonneg_le_14 ht h14
   · push Not at h14
-    exact (extremalProfile_pos_of_ge_fourteen h14.le).le
+    exact (extremalProfile_pos_of_ge_14 h14.le).le
 
 end
 

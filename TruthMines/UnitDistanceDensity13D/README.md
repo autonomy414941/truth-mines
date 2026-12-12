@@ -1,4 +1,4 @@
-# Thirteen-Dimensional Unit-Distance-Avoiding Density, Measurable Chromatic Number, and All-Arity Hypermetric Insensitivity (`TruthMines.UnitDistanceDensityThirteenDim`)
+# Thirteen-Dimensional Unit-Distance-Avoiding Density, Measurable Chromatic Number, and All-Arity Hypermetric Insensitivity (`TruthMines.UnitDistanceDensity13D`)
 
 This directory contains a pure-kernel Lean 4 formalization of:
 
@@ -23,11 +23,11 @@ This directory contains a pure-kernel Lean 4 formalization of:
 
 * `Defs.lean`: Centered cubes `[-R, R]^{13}`, unit-distance-avoiding sets, supreme upper cube density `unitDistanceSupremeDensity`, measurable unit-distance colorings, measurable chromatic number `measurableChromaticNumber` (with explicit $16^{13}$ grid witness), and Lebesgue inner-regularity reductions.
 * `Periodization.lean`: Reduction of compact unit-distance-avoiding subsets of `ℝ^{13}` to periodic sets on the thirteen-torus `𝕋^{13}` via `TruthMines.Core.EuclideanPeriodization`.
-* `SphericalProfiles.lean`: Ultraspherical Bessel profiles `omegaFive` through `omegaFifteen`, Gegenbauer integral identities, alternating quadratic-quartic envelopes, adjacent ladder recurrences, and radial scale-derivative identities.
-* `RotationalAverage.lean`: Householder reflections on `ℝ^{13}`, ball-cap volume geometry for `B^{13}`, Bochner positive semidefiniteness `omegaThirteen_matrix_posSemidef`, and two-dimensional orthogonal-frame averaging over `rotDomain`.
+* `SphericalProfiles.lean`: Ultraspherical Bessel profiles `omega5` through `omega15`, Gegenbauer integral identities, alternating quadratic-quartic envelopes, adjacent ladder recurrences, and radial scale-derivative identities.
+* `RotationalAverage.lean`: Householder reflections on `ℝ^{13}`, ball-cap volume geometry for `B^{13}`, Bochner positive semidefiniteness `omega13_matrix_posSemidef`, and two-dimensional orthogonal-frame averaging over `rotDomain`.
 * `SpectralDual.lean`: Thirteen-torus Plancherel expansion, radial scale-derivative transfer, planar integer hypermetric cuts `PlanarHypermetricCut`, and the master density bound `unitDistanceSupremeDensity_le_of_dualProfile`.
 * `BesselExtremalProfile.lean`: Isolation and $10^{-10}$ certification of the first five positive zeros `firstBesselRoot` through `fifthBesselRoot` of `Ω_{15}`, exact closed-form optimum `besselDualOpt` ($B_{13}^* = 0.0001780847125519510278\dots$), and global nonnegativity `extremalProfile_nonneg` of the six-rung extremal profile $H_{13}^*(t)$ (via radial-derivative factorization $H_{13}^{*\prime}(t) = t A(t^2) \Omega_{15}(t)$, strict positivity at the skipped root $H_{13}^*(z_3) > 0$, and an exact degree-$22$ Cauchy–Schwarz polynomial tail for $t \ge 26$).
-* `MainBound.lean`: Master upper density theorems (`unitDistanceSupremeDensity_le_besselDualOpt`, `unitDistanceSupremeDensity_lt_rational`, `unitDistanceSupremeDensity_lt_davies`) and measurable chromatic number theorem (`measurableChromaticNumber_ge_five_thousand_six_hundred_sixteen`).
+* `MainBound.lean`: Master upper density theorems (`unitDistanceSupremeDensity_le_besselDualOpt`, `unitDistanceSupremeDensity_lt_rational`, `unitDistanceSupremeDensity_lt_davies`) and measurable chromatic number theorem (`measurableChromaticNumber_ge_5616`).
 * `BesselDualBarrierBase.lean`, `BesselDualBarrierMonotonicity.lean`, `BesselDualBarrier.lean`: Construction and global nonnegativity of the five-atom primal kernel `dualNormCorr` ($F_{13}^*$), sixth-order Taylor positivity on $|r - 1| \le 1/10$, `10^{18}`-scaled pure-kernel `decide +kernel` monotonicity and metric triangle grids, unconditional proof of all-arity pure integer hypermetric nonnegativity `allArityHypermetric_dualNormCorr`, minimax `IsLeast` theorems (`isLeast_radialDual_besselDualOpt`, `isLeast_pureHypermetricDual_besselDualOpt`, `isLeast_generalCutDual_besselDualOpt`), and `DNN` SDP / `BQP_3` / centered kissing-shell barriers.
 * `Questions.lean`: `@[open_question]` frontier registration for the settled theorems and open follow-up problems (`m_1(ℝ^{13}) < 1/5616` and `m_1(ℝ^{13}) \le 1/20000`).
 

@@ -1,4 +1,4 @@
-import TruthMines.UnitDistanceDensityThirteenDim.BesselExtremalProfile
+import TruthMines.UnitDistanceDensity13D.BesselExtremalProfile
 
 /-!
 # Closed-Form World-Record Upper Bound on `m₁(ℝ¹³)` and Measurable Chromatic Bound `χ_m(ℝ¹³) ≥ 5616`
@@ -17,18 +17,18 @@ to prove:
 
 set_option autoImplicit false
 
-namespace TruthMines.UnitDistanceDensityThirteenDim
+namespace TruthMines.UnitDistanceDensity13D
 
 open MeasureTheory
 
 /-- **Compact Unit-Distance-Avoiding Volume Bound in `ℝ¹³`**:
 Every compact unit-distance-avoiding subset `K ⊆ [-L/2, L/2]¹³` (`L > 0`) satisfies
 `(volume K).toReal ≤ besselDualOpt * (L + 2)¹³`. -/
-theorem compact_volume_le_besselDualOpt {L : ℝ} (hL : 0 < L) {K : Set SpaceThirteen}
+theorem compact_volume_le_besselDualOpt {L : ℝ} (hL : 0 < L) {K : Set Space13}
     (hK_comp : IsCompact K) (hK_cube : K ⊆ centeredCube L) (hK_avoid : IsUnitDistanceAvoiding K) :
     (volume K).toReal ≤ besselDualOpt * (L + 2) ^ 13 :=
   compact_volume_le_of_dualProfile besselDualOpt_pos.le
-    cThirteenOpt cElevenOpt cNineOpt cSevenOpt cFiveOpt cThreeOpt besselDualOpt []
+    c13Opt c11Opt c9Opt c7Opt c5Opt c3Opt besselDualOpt []
     (by simpa [extremalProfile] using extremalProfile_zero.ge)
     (fun t ht => extremalProfile_nonneg ht.le)
     hL hK_comp hK_cube hK_avoid
@@ -36,11 +36,11 @@ theorem compact_volume_le_besselDualOpt {L : ℝ} (hL : 0 < L) {K : Set SpaceThi
 /-- **Measurable Set Upper Density Bound in `ℝ¹³`**:
 Every Lebesgue-measurable unit-distance-avoiding set `A ⊆ ℝ¹³` satisfies
 `upperCubeDensity A ≤ besselDualOpt`. -/
-theorem upperCubeDensity_le_besselDualOpt {A : Set SpaceThirteen}
+theorem upperCubeDensity_le_besselDualOpt {A : Set Space13}
     (hA_meas : NullMeasurableSet A volume) (hA_avoid : IsUnitDistanceAvoiding A) :
     upperCubeDensity A ≤ besselDualOpt :=
   upperCubeDensity_le_of_dualProfile besselDualOpt_pos.le
-    cThirteenOpt cElevenOpt cNineOpt cSevenOpt cFiveOpt cThreeOpt besselDualOpt []
+    c13Opt c11Opt c9Opt c7Opt c5Opt c3Opt besselDualOpt []
     (by simpa [extremalProfile] using extremalProfile_zero.ge)
     (fun t ht => extremalProfile_nonneg ht.le)
     hA_meas hA_avoid
@@ -50,7 +50,7 @@ theorem upperCubeDensity_le_besselDualOpt {A : Set SpaceThirteen}
 theorem unitDistanceSupremeDensity_le_besselDualOpt :
     unitDistanceSupremeDensity ≤ besselDualOpt :=
   unitDistanceSupremeDensity_le_of_dualProfile besselDualOpt_pos.le
-    cThirteenOpt cElevenOpt cNineOpt cSevenOpt cFiveOpt cThreeOpt besselDualOpt []
+    c13Opt c11Opt c9Opt c7Opt c5Opt c3Opt besselDualOpt []
     (by simpa [extremalProfile] using extremalProfile_zero.ge)
     (fun t ht => extremalProfile_nonneg ht.le)
 
@@ -69,20 +69,20 @@ theorem unitDistanceSupremeDensity_lt_davies :
 
 /-- Every Lebesgue-measurable unit-distance-avoiding set `A ⊆ ℝ¹³` satisfies
 `upperCubeDensity A < 890424 / 5000000000`. -/
-theorem upperCubeDensity_lt_rational {A : Set SpaceThirteen}
+theorem upperCubeDensity_lt_rational {A : Set Space13}
     (hA_meas : NullMeasurableSet A volume) (hA_avoid : IsUnitDistanceAvoiding A) :
     upperCubeDensity A < (890424 : ℝ) / 5000000000 :=
   lt_of_le_of_lt (upperCubeDensity_le_besselDualOpt hA_meas hA_avoid) besselDualOpt_lt
 
 /-- **No Proper Lebesgue-Measurable `5615`-Coloring of `ℝ¹³` Exists**. -/
-theorem not_exists_measurable_coloring_five_thousand_six_hundred_fifteen :
-    ¬ ∃ c : SpaceThirteen → Fin 5615, IsMeasurableUnitDistanceColoring 5615 c :=
+theorem not_exists_measurable_coloring_5615 :
+    ¬ ∃ c : Space13 → Fin 5615, IsMeasurableUnitDistanceColoring 5615 c :=
   not_exists_measurable_coloring_of_lt
     unitDistanceSupremeDensity_lt_rational.le (by norm_num)
 
 /-- Every proper Lebesgue-measurable `k`-coloring of `ℝ¹³` requires at least `5616` colors. -/
-theorem card_ge_five_thousand_six_hundred_sixteen_of_measurable_coloring
-    {k : ℕ} {c : SpaceThirteen → Fin k}
+theorem card_ge_5616_of_measurable_coloring
+    {k : ℕ} {c : Space13 → Fin k}
     (hc : IsMeasurableUnitDistanceColoring k c) :
     5616 ≤ k :=
   card_ge_of_measurable_coloring (m := 5615) hc
@@ -90,9 +90,9 @@ theorem card_ge_five_thousand_six_hundred_sixteen_of_measurable_coloring
 
 /-- **Measurable Chromatic Number Lower Bound for Thirteen-Dimensional Euclidean Space**:
 `5616 ≤ measurableChromaticNumber` (`χ_m(ℝ¹³) ≥ 5616`). -/
-theorem measurableChromaticNumber_ge_five_thousand_six_hundred_sixteen :
+theorem measurableChromaticNumber_ge_5616 :
     5616 ≤ measurableChromaticNumber :=
   measurableChromaticNumber_ge_of_supreme_le (m := 5615)
     unitDistanceSupremeDensity_lt_rational.le (by norm_num) (by norm_num)
 
-end TruthMines.UnitDistanceDensityThirteenDim
+end TruthMines.UnitDistanceDensity13D

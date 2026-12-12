@@ -1,4 +1,4 @@
-import TruthMines.UnitDistanceDensityThirteenDim.MainBound
+import TruthMines.UnitDistanceDensity13D.MainBound
 
 /-!
 # Exact Five-Atom Bessel Dual Barrier, Minimax Optimality, and All-Arity Hypermetric Insensitivity in `ℝ¹³`
@@ -11,7 +11,7 @@ global point-wise nonnegativity `0 ≤ F₁₃*(r)` and sixth-order vanishing at
 1. **Unconditional Resolution of Carson Crocker's October 2026 `d = 13` Hypermetric-Insensitivity
    Problem (`doi:10.5281/zenodo.23452776`, `LIMITATIONS.md` §6)**:
    For **every** arity `m : ℕ`, **every** pure integer hypermetric vector `b : Fin m → ℤ` with
-   `∑ i, b i = 1`, and **every** point configuration `pts : Fin m → SpaceThirteen`, the five-atom
+   `∑ i, b i = 1`, and **every** point configuration `pts : Fin m → Space13`, the five-atom
    kernel `dualNormCorr` satisfies the homogeneous pure hypermetric inequality
    (`allArityHypermetric_dualNormCorr`).
 2. **Exact Minimax Dual Optimality of `besselDualOpt` (`isLeast_radialDual_besselDualOpt`,
@@ -31,7 +31,7 @@ global point-wise nonnegativity `0 ≤ F₁₃*(r)` and sixth-order vanishing at
 
 set_option autoImplicit false
 
-namespace TruthMines.UnitDistanceDensityThirteenDim
+namespace TruthMines.UnitDistanceDensity13D
 
 noncomputable section
 
@@ -308,9 +308,9 @@ theorem wInfAtom_bounds :
 
 /-- Smooth radial component `G₁₃*(r) = w₀ + w₁ Ω₁₃(z₁ r) + w₂ Ω₁₃(z₂ r) + w₅ Ω₁₃(z₅ r)`. -/
 def dualSmoothKernel (r : ℝ) : ℝ :=
-  wZeroAtom + wFirstAtom * omegaThirteen (firstBesselRoot * r) +
-    wSecondAtom * omegaThirteen (secondBesselRoot * r) +
-    wFifthAtom * omegaThirteen (fifthBesselRoot * r)
+  wZeroAtom + wFirstAtom * omega13 (firstBesselRoot * r) +
+    wSecondAtom * omega13 (secondBesselRoot * r) +
+    wFifthAtom * omega13 (fifthBesselRoot * r)
 
 /-- Full five-atom primal radial correlation kernel `F₁₃*(r)` (`= 1` at `r = 0`, `G₁₃*(r)` for `r ≠ 0`). -/
 def dualNormCorr (r : ℝ) : ℝ :=
@@ -320,7 +320,7 @@ def dualNormCorr (r : ℝ) : ℝ :=
 
 theorem dualSmoothKernel_zero : dualSmoothKernel 0 = 1 - wInfAtom := by
   unfold dualSmoothKernel
-  simp only [mul_zero, omegaThirteen_zero, mul_one]
+  simp only [mul_zero, omega13_zero, mul_one]
   linarith [wZero_add_wFirst_add_wSecond_add_wFifth_add_wInf]
 
 theorem dualNormCorr_eq_dualSmoothKernel {r : ℝ} (hr : r ≠ 0) :
@@ -328,21 +328,21 @@ theorem dualNormCorr_eq_dualSmoothKernel {r : ℝ} (hr : r ≠ 0) :
 
 theorem dualSmoothKernel_neg (r : ℝ) : dualSmoothKernel (-r) = dualSmoothKernel r := by
   unfold dualSmoothKernel
-  rw [mul_neg, mul_neg, mul_neg, omegaThirteen_neg, omegaThirteen_neg, omegaThirteen_neg]
+  rw [mul_neg, mul_neg, mul_neg, omega13_neg, omega13_neg, omega13_neg]
 
 theorem continuous_dualSmoothKernel : Continuous dualSmoothKernel := by
   unfold dualSmoothKernel
   exact (((continuous_const.add
-    (continuous_const.mul (continuous_omegaThirteen.comp (continuous_const.mul continuous_id)))).add
-    (continuous_const.mul (continuous_omegaThirteen.comp (continuous_const.mul continuous_id)))).add
-    (continuous_const.mul (continuous_omegaThirteen.comp (continuous_const.mul continuous_id))))
+    (continuous_const.mul (continuous_omega13.comp (continuous_const.mul continuous_id)))).add
+    (continuous_const.mul (continuous_omega13.comp (continuous_const.mul continuous_id)))).add
+    (continuous_const.mul (continuous_omega13.comp (continuous_const.mul continuous_id))))
 
-theorem wFirst_mul_omegaThirteen_first :
-    wFirstAtom * omegaThirteen firstBesselRoot =
+theorem wFirst_mul_omega13_first :
+    wFirstAtom * omega13 firstBesselRoot =
       -besselDualOpt * secondBesselRoot ^ 2 * fifthBesselRoot ^ 2 /
         ((secondBesselRoot ^ 2 - firstBesselRoot ^ 2) *
           (fifthBesselRoot ^ 2 - firstBesselRoot ^ 2)) := by
-  rw [omegaThirteen_firstBesselRoot]
+  rw [omega13_firstBesselRoot]
   unfold wFirstAtom lagrangeCoeffFirst
   have hR : Real.sqrt (besselRadicand firstBesselRoot) ≠ 0 :=
     (Real.sqrt_pos.mpr (besselRadicand_pos _)).ne'
@@ -352,12 +352,12 @@ theorem wFirst_mul_omegaThirteen_first :
     fifthBesselRoot_sq_sub_first_pos.ne'
   field_simp [hR, hd21, hd51]
 
-theorem wSecond_mul_omegaThirteen_second :
-    wSecondAtom * omegaThirteen secondBesselRoot =
+theorem wSecond_mul_omega13_second :
+    wSecondAtom * omega13 secondBesselRoot =
       besselDualOpt * firstBesselRoot ^ 2 * fifthBesselRoot ^ 2 /
         ((secondBesselRoot ^ 2 - firstBesselRoot ^ 2) *
           (fifthBesselRoot ^ 2 - secondBesselRoot ^ 2)) := by
-  rw [omegaThirteen_secondBesselRoot]
+  rw [omega13_secondBesselRoot]
   unfold wSecondAtom lagrangeCoeffSecond
   have hR : Real.sqrt (besselRadicand secondBesselRoot) ≠ 0 :=
     (Real.sqrt_pos.mpr (besselRadicand_pos _)).ne'
@@ -367,12 +367,12 @@ theorem wSecond_mul_omegaThirteen_second :
     fifthBesselRoot_sq_sub_second_pos.ne'
   field_simp [hR, hd21, hd52]
 
-theorem wFifth_mul_omegaThirteen_fifth :
-    wFifthAtom * omegaThirteen fifthBesselRoot =
+theorem wFifth_mul_omega13_fifth :
+    wFifthAtom * omega13 fifthBesselRoot =
       -besselDualOpt * firstBesselRoot ^ 2 * secondBesselRoot ^ 2 /
         ((fifthBesselRoot ^ 2 - firstBesselRoot ^ 2) *
           (fifthBesselRoot ^ 2 - secondBesselRoot ^ 2)) := by
-  rw [omegaThirteen_fifthBesselRoot]
+  rw [omega13_fifthBesselRoot]
   unfold wFifthAtom lagrangeCoeffFifth
   have hR : Real.sqrt (besselRadicand fifthBesselRoot) ≠ 0 :=
     (Real.sqrt_pos.mpr (besselRadicand_pos _)).ne'
@@ -385,8 +385,8 @@ theorem wFifth_mul_omegaThirteen_fifth :
 theorem dualSmoothKernel_one : dualSmoothKernel 1 = 0 := by
   unfold dualSmoothKernel wZeroAtom
   simp only [mul_one]
-  rw [wFirst_mul_omegaThirteen_first, wSecond_mul_omegaThirteen_second,
-    wFifth_mul_omegaThirteen_fifth]
+  rw [wFirst_mul_omega13_first, wSecond_mul_omega13_second,
+    wFifth_mul_omega13_fifth]
   have hd21 : secondBesselRoot ^ 2 - firstBesselRoot ^ 2 ≠ 0 :=
     secondBesselRoot_sq_sub_first_pos.ne'
   have hd51 : fifthBesselRoot ^ 2 - firstBesselRoot ^ 2 ≠ 0 :=
@@ -399,75 +399,75 @@ theorem dualSmoothKernel_one : dualSmoothKernel 1 = 0 := by
 @[simp] theorem dualNormCorr_one : dualNormCorr 1 = 0 := by
   rw [dualNormCorr_eq_dualSmoothKernel one_ne_zero, dualSmoothKernel_one]
 
-theorem wSum_sq_omegaThirteen :
-    wFirstAtom * firstBesselRoot ^ 2 * omegaThirteen firstBesselRoot +
-      wSecondAtom * secondBesselRoot ^ 2 * omegaThirteen secondBesselRoot +
-      wFifthAtom * fifthBesselRoot ^ 2 * omegaThirteen fifthBesselRoot = 0 := by
-  have h1 : wFirstAtom * firstBesselRoot ^ 2 * omegaThirteen firstBesselRoot =
-      firstBesselRoot ^ 2 * (wFirstAtom * omegaThirteen firstBesselRoot) := by ring
-  have h2 : wSecondAtom * secondBesselRoot ^ 2 * omegaThirteen secondBesselRoot =
-      secondBesselRoot ^ 2 * (wSecondAtom * omegaThirteen secondBesselRoot) := by ring
-  have h5 : wFifthAtom * fifthBesselRoot ^ 2 * omegaThirteen fifthBesselRoot =
-      fifthBesselRoot ^ 2 * (wFifthAtom * omegaThirteen fifthBesselRoot) := by ring
-  rw [h1, h2, h5, wFirst_mul_omegaThirteen_first, wSecond_mul_omegaThirteen_second,
-    wFifth_mul_omegaThirteen_fifth]
+theorem wSum_sq_omega13 :
+    wFirstAtom * firstBesselRoot ^ 2 * omega13 firstBesselRoot +
+      wSecondAtom * secondBesselRoot ^ 2 * omega13 secondBesselRoot +
+      wFifthAtom * fifthBesselRoot ^ 2 * omega13 fifthBesselRoot = 0 := by
+  have h1 : wFirstAtom * firstBesselRoot ^ 2 * omega13 firstBesselRoot =
+      firstBesselRoot ^ 2 * (wFirstAtom * omega13 firstBesselRoot) := by ring
+  have h2 : wSecondAtom * secondBesselRoot ^ 2 * omega13 secondBesselRoot =
+      secondBesselRoot ^ 2 * (wSecondAtom * omega13 secondBesselRoot) := by ring
+  have h5 : wFifthAtom * fifthBesselRoot ^ 2 * omega13 fifthBesselRoot =
+      fifthBesselRoot ^ 2 * (wFifthAtom * omega13 fifthBesselRoot) := by ring
+  rw [h1, h2, h5, wFirst_mul_omega13_first, wSecond_mul_omega13_second,
+    wFifth_mul_omega13_fifth]
   have hd21 := secondBesselRoot_sq_sub_first_pos.ne'
   have hd51 := fifthBesselRoot_sq_sub_first_pos.ne'
   have hd52 := fifthBesselRoot_sq_sub_second_pos.ne'
   field_simp [hd21, hd51, hd52]
   ring
 
-theorem wSum_powFour_omegaThirteen :
-    wFirstAtom * firstBesselRoot ^ 4 * omegaThirteen firstBesselRoot +
-      wSecondAtom * secondBesselRoot ^ 4 * omegaThirteen secondBesselRoot +
-      wFifthAtom * fifthBesselRoot ^ 4 * omegaThirteen fifthBesselRoot = 0 := by
-  have h1 : wFirstAtom * firstBesselRoot ^ 4 * omegaThirteen firstBesselRoot =
-      firstBesselRoot ^ 4 * (wFirstAtom * omegaThirteen firstBesselRoot) := by ring
-  have h2 : wSecondAtom * secondBesselRoot ^ 4 * omegaThirteen secondBesselRoot =
-      secondBesselRoot ^ 4 * (wSecondAtom * omegaThirteen secondBesselRoot) := by ring
-  have h5 : wFifthAtom * fifthBesselRoot ^ 4 * omegaThirteen fifthBesselRoot =
-      fifthBesselRoot ^ 4 * (wFifthAtom * omegaThirteen fifthBesselRoot) := by ring
-  rw [h1, h2, h5, wFirst_mul_omegaThirteen_first, wSecond_mul_omegaThirteen_second,
-    wFifth_mul_omegaThirteen_fifth]
+theorem wSum_powFour_omega13 :
+    wFirstAtom * firstBesselRoot ^ 4 * omega13 firstBesselRoot +
+      wSecondAtom * secondBesselRoot ^ 4 * omega13 secondBesselRoot +
+      wFifthAtom * fifthBesselRoot ^ 4 * omega13 fifthBesselRoot = 0 := by
+  have h1 : wFirstAtom * firstBesselRoot ^ 4 * omega13 firstBesselRoot =
+      firstBesselRoot ^ 4 * (wFirstAtom * omega13 firstBesselRoot) := by ring
+  have h2 : wSecondAtom * secondBesselRoot ^ 4 * omega13 secondBesselRoot =
+      secondBesselRoot ^ 4 * (wSecondAtom * omega13 secondBesselRoot) := by ring
+  have h5 : wFifthAtom * fifthBesselRoot ^ 4 * omega13 fifthBesselRoot =
+      fifthBesselRoot ^ 4 * (wFifthAtom * omega13 fifthBesselRoot) := by ring
+  rw [h1, h2, h5, wFirst_mul_omega13_first, wSecond_mul_omega13_second,
+    wFifth_mul_omega13_fifth]
   have hd21 := secondBesselRoot_sq_sub_first_pos.ne'
   have hd51 := fifthBesselRoot_sq_sub_first_pos.ne'
   have hd52 := fifthBesselRoot_sq_sub_second_pos.ne'
   field_simp [hd21, hd51, hd52]
   ring
 
-theorem wSum_powSix_omegaThirteen :
-    wFirstAtom * firstBesselRoot ^ 6 * omegaThirteen firstBesselRoot +
-      wSecondAtom * secondBesselRoot ^ 6 * omegaThirteen secondBesselRoot +
-      wFifthAtom * fifthBesselRoot ^ 6 * omegaThirteen fifthBesselRoot =
+theorem wSum_powSix_omega13 :
+    wFirstAtom * firstBesselRoot ^ 6 * omega13 firstBesselRoot +
+      wSecondAtom * secondBesselRoot ^ 6 * omega13 secondBesselRoot +
+      wFifthAtom * fifthBesselRoot ^ 6 * omega13 fifthBesselRoot =
       -besselDualOpt * firstBesselRoot ^ 2 * secondBesselRoot ^ 2 * fifthBesselRoot ^ 2 := by
-  have h1 : wFirstAtom * firstBesselRoot ^ 6 * omegaThirteen firstBesselRoot =
-      firstBesselRoot ^ 6 * (wFirstAtom * omegaThirteen firstBesselRoot) := by ring
-  have h2 : wSecondAtom * secondBesselRoot ^ 6 * omegaThirteen secondBesselRoot =
-      secondBesselRoot ^ 6 * (wSecondAtom * omegaThirteen secondBesselRoot) := by ring
-  have h5 : wFifthAtom * fifthBesselRoot ^ 6 * omegaThirteen fifthBesselRoot =
-      fifthBesselRoot ^ 6 * (wFifthAtom * omegaThirteen fifthBesselRoot) := by ring
-  rw [h1, h2, h5, wFirst_mul_omegaThirteen_first, wSecond_mul_omegaThirteen_second,
-    wFifth_mul_omegaThirteen_fifth]
+  have h1 : wFirstAtom * firstBesselRoot ^ 6 * omega13 firstBesselRoot =
+      firstBesselRoot ^ 6 * (wFirstAtom * omega13 firstBesselRoot) := by ring
+  have h2 : wSecondAtom * secondBesselRoot ^ 6 * omega13 secondBesselRoot =
+      secondBesselRoot ^ 6 * (wSecondAtom * omega13 secondBesselRoot) := by ring
+  have h5 : wFifthAtom * fifthBesselRoot ^ 6 * omega13 fifthBesselRoot =
+      fifthBesselRoot ^ 6 * (wFifthAtom * omega13 fifthBesselRoot) := by ring
+  rw [h1, h2, h5, wFirst_mul_omega13_first, wSecond_mul_omega13_second,
+    wFifth_mul_omega13_fifth]
   have hd21 := secondBesselRoot_sq_sub_first_pos.ne'
   have hd51 := fifthBesselRoot_sq_sub_first_pos.ne'
   have hd52 := fifthBesselRoot_sq_sub_second_pos.ne'
   field_simp [hd21, hd51, hd52]
   ring
 
-theorem wSum_powEight_omegaThirteen :
-    wFirstAtom * firstBesselRoot ^ 8 * omegaThirteen firstBesselRoot +
-      wSecondAtom * secondBesselRoot ^ 8 * omegaThirteen secondBesselRoot +
-      wFifthAtom * fifthBesselRoot ^ 8 * omegaThirteen fifthBesselRoot =
+theorem wSum_powEight_omega13 :
+    wFirstAtom * firstBesselRoot ^ 8 * omega13 firstBesselRoot +
+      wSecondAtom * secondBesselRoot ^ 8 * omega13 secondBesselRoot +
+      wFifthAtom * fifthBesselRoot ^ 8 * omega13 fifthBesselRoot =
       -besselDualOpt * firstBesselRoot ^ 2 * secondBesselRoot ^ 2 * fifthBesselRoot ^ 2 *
         (firstBesselRoot ^ 2 + secondBesselRoot ^ 2 + fifthBesselRoot ^ 2) := by
-  have h1 : wFirstAtom * firstBesselRoot ^ 8 * omegaThirteen firstBesselRoot =
-      firstBesselRoot ^ 8 * (wFirstAtom * omegaThirteen firstBesselRoot) := by ring
-  have h2 : wSecondAtom * secondBesselRoot ^ 8 * omegaThirteen secondBesselRoot =
-      secondBesselRoot ^ 8 * (wSecondAtom * omegaThirteen secondBesselRoot) := by ring
-  have h5 : wFifthAtom * fifthBesselRoot ^ 8 * omegaThirteen fifthBesselRoot =
-      fifthBesselRoot ^ 8 * (wFifthAtom * omegaThirteen fifthBesselRoot) := by ring
-  rw [h1, h2, h5, wFirst_mul_omegaThirteen_first, wSecond_mul_omegaThirteen_second,
-    wFifth_mul_omegaThirteen_fifth]
+  have h1 : wFirstAtom * firstBesselRoot ^ 8 * omega13 firstBesselRoot =
+      firstBesselRoot ^ 8 * (wFirstAtom * omega13 firstBesselRoot) := by ring
+  have h2 : wSecondAtom * secondBesselRoot ^ 8 * omega13 secondBesselRoot =
+      secondBesselRoot ^ 8 * (wSecondAtom * omega13 secondBesselRoot) := by ring
+  have h5 : wFifthAtom * fifthBesselRoot ^ 8 * omega13 fifthBesselRoot =
+      fifthBesselRoot ^ 8 * (wFifthAtom * omega13 fifthBesselRoot) := by ring
+  rw [h1, h2, h5, wFirst_mul_omega13_first, wSecond_mul_omega13_second,
+    wFifth_mul_omega13_fifth]
   have hd21 := secondBesselRoot_sq_sub_first_pos.ne'
   have hd51 := fifthBesselRoot_sq_sub_first_pos.ne'
   have hd52 := fifthBesselRoot_sq_sub_second_pos.ne'
@@ -476,29 +476,29 @@ theorem wSum_powEight_omegaThirteen :
 
 theorem hasDerivAt_dualSmoothKernel {r : ℝ} (hr : r ≠ 0) :
     HasDerivAt dualSmoothKernel
-      (-(r / 13) * (wFirstAtom * firstBesselRoot ^ 2 * omegaFifteen (firstBesselRoot * r) +
-        wSecondAtom * secondBesselRoot ^ 2 * omegaFifteen (secondBesselRoot * r) +
-        wFifthAtom * fifthBesselRoot ^ 2 * omegaFifteen (fifthBesselRoot * r))) r := by
+      (-(r / 13) * (wFirstAtom * firstBesselRoot ^ 2 * omega15 (firstBesselRoot * r) +
+        wSecondAtom * secondBesselRoot ^ 2 * omega15 (secondBesselRoot * r) +
+        wFifthAtom * fifthBesselRoot ^ 2 * omega15 (fifthBesselRoot * r))) r := by
   unfold dualSmoothKernel
-  have hd1 : HasDerivAt (fun s : ℝ => omegaThirteen (firstBesselRoot * s))
-      (-(r / 13) * firstBesselRoot ^ 2 * omegaFifteen (firstBesselRoot * r)) r := by
-    have h := hasDerivAt_omegaThirteen_scale firstBesselRoot hr
+  have hd1 : HasDerivAt (fun s : ℝ => omega13 (firstBesselRoot * s))
+      (-(r / 13) * firstBesselRoot ^ 2 * omega15 (firstBesselRoot * r)) r := by
+    have h := hasDerivAt_omega13_scale firstBesselRoot hr
     simp only [mul_comm _ firstBesselRoot] at h
-    rw [omegaEleven_sub_omegaThirteen_eq_omegaFifteen (firstBesselRoot * r)] at h
+    rw [omega11_sub_omega13_eq_omega15 (firstBesselRoot * r)] at h
     convert h using 1
     field_simp [hr]; ring
-  have hd2 : HasDerivAt (fun s : ℝ => omegaThirteen (secondBesselRoot * s))
-      (-(r / 13) * secondBesselRoot ^ 2 * omegaFifteen (secondBesselRoot * r)) r := by
-    have h := hasDerivAt_omegaThirteen_scale secondBesselRoot hr
+  have hd2 : HasDerivAt (fun s : ℝ => omega13 (secondBesselRoot * s))
+      (-(r / 13) * secondBesselRoot ^ 2 * omega15 (secondBesselRoot * r)) r := by
+    have h := hasDerivAt_omega13_scale secondBesselRoot hr
     simp only [mul_comm _ secondBesselRoot] at h
-    rw [omegaEleven_sub_omegaThirteen_eq_omegaFifteen (secondBesselRoot * r)] at h
+    rw [omega11_sub_omega13_eq_omega15 (secondBesselRoot * r)] at h
     convert h using 1
     field_simp [hr]; ring
-  have hd5 : HasDerivAt (fun s : ℝ => omegaThirteen (fifthBesselRoot * s))
-      (-(r / 13) * fifthBesselRoot ^ 2 * omegaFifteen (fifthBesselRoot * r)) r := by
-    have h := hasDerivAt_omegaThirteen_scale fifthBesselRoot hr
+  have hd5 : HasDerivAt (fun s : ℝ => omega13 (fifthBesselRoot * s))
+      (-(r / 13) * fifthBesselRoot ^ 2 * omega15 (fifthBesselRoot * r)) r := by
+    have h := hasDerivAt_omega13_scale fifthBesselRoot hr
     simp only [mul_comm _ fifthBesselRoot] at h
-    rw [omegaEleven_sub_omegaThirteen_eq_omegaFifteen (fifthBesselRoot * r)] at h
+    rw [omega11_sub_omega13_eq_omega15 (fifthBesselRoot * r)] at h
     convert h using 1
     field_simp [hr]; ring
   have htot := (((hasDerivAt_const r wZeroAtom).add (hd1.const_mul wFirstAtom)).add
@@ -510,9 +510,9 @@ theorem dualSmoothKernel_antitoneOn_early :
     AntitoneOn dualSmoothKernel (Set.Icc 0 ((43 : ℝ) / 100)) := by
   refine antitoneOn_of_hasDerivWithinAt_nonpos
     (f' := fun r : ℝ => -(r / 13) *
-      (wFirstAtom * firstBesselRoot ^ 2 * omegaFifteen (firstBesselRoot * r) +
-        wSecondAtom * secondBesselRoot ^ 2 * omegaFifteen (secondBesselRoot * r) +
-        wFifthAtom * fifthBesselRoot ^ 2 * omegaFifteen (fifthBesselRoot * r)))
+      (wFirstAtom * firstBesselRoot ^ 2 * omega15 (firstBesselRoot * r) +
+        wSecondAtom * secondBesselRoot ^ 2 * omega15 (secondBesselRoot * r) +
+        wFifthAtom * fifthBesselRoot ^ 2 * omega15 (fifthBesselRoot * r)))
     (convex_Icc _ _) continuous_dualSmoothKernel.continuousOn ?_ ?_
   · intro r hr
     have hr_mem : r ∈ Set.Ioo 0 ((43 : ℝ) / 100) := by simpa [interior_Icc] using hr
@@ -533,15 +533,15 @@ theorem dualSmoothKernel_antitoneOn_early :
       nlinarith [secondBesselRoot_pos]
     have hz5_lt : fifthBesselRoot * r < firstBesselRoot := by
       nlinarith [fifthBesselRoot_pos]
-    have ho1 : 0 ≤ omegaFifteen (firstBesselRoot * r) := (omegaFifteen_pos_of_lt_first hz1_pos hz1_lt).le
-    have ho2 : 0 ≤ omegaFifteen (secondBesselRoot * r) := (omegaFifteen_pos_of_lt_first hz2_pos hz2_lt).le
-    have ho5 : 0 ≤ omegaFifteen (fifthBesselRoot * r) := (omegaFifteen_pos_of_lt_first hz5_pos hz5_lt).le
+    have ho1 : 0 ≤ omega15 (firstBesselRoot * r) := (omega15_pos_of_lt_first hz1_pos hz1_lt).le
+    have ho2 : 0 ≤ omega15 (secondBesselRoot * r) := (omega15_pos_of_lt_first hz2_pos hz2_lt).le
+    have ho5 : 0 ≤ omega15 (fifthBesselRoot * r) := (omega15_pos_of_lt_first hz5_pos hz5_lt).le
     have hw1 := wFirstAtom_pos.le
     have hw2 := wSecondAtom_pos.le
     have hw5 := wFifthAtom_pos.le
-    have hsum : 0 ≤ wFirstAtom * firstBesselRoot ^ 2 * omegaFifteen (firstBesselRoot * r) +
-        wSecondAtom * secondBesselRoot ^ 2 * omegaFifteen (secondBesselRoot * r) +
-        wFifthAtom * fifthBesselRoot ^ 2 * omegaFifteen (fifthBesselRoot * r) := by positivity
+    have hsum : 0 ≤ wFirstAtom * firstBesselRoot ^ 2 * omega15 (firstBesselRoot * r) +
+        wSecondAtom * secondBesselRoot ^ 2 * omega15 (secondBesselRoot * r) +
+        wFifthAtom * fifthBesselRoot ^ 2 * omega15 (fifthBesselRoot * r) := by positivity
     nlinarith only [hr_pos, hsum]
 
 /-! ## Section 2: Alternating Taylor Envelopes and Cauchy–Schwarz Tail of `Ω₁₃` -/
@@ -618,7 +618,7 @@ private lemma integral_one_sub_sq_powFive_mul_even (k : ℕ) :
   field_simp [hk1, hk3, hk5, hk7, hk9, hk11]
   ring
 
-private lemma omegaThirteen_taylor_integral (x : ℝ) (N : ℕ) :
+private lemma omega13_taylor_integral (x : ℝ) (N : ℕ) :
     (693 / 512 : ℝ) * ∫ u in (-1 : ℝ)..1,
       (1 - u ^ 2) ^ 5 * ∑ k ∈ Finset.range N,
         ((-1 : ℝ) ^ k) * ((x * u) ^ (2 * k) / (Nat.factorial (2 * k) : ℝ)) =
@@ -643,11 +643,11 @@ private lemma omegaThirteen_taylor_integral (x : ℝ) (N : ℕ) :
   · intro k _
     exact Continuous.intervalIntegrable (by fun_prop) _ _
 
-theorem omegaThirteen_ge_degFourteen (x : ℝ) :
+theorem omega13_ge_deg14 (x : ℝ) :
     1 - x ^ 2 / 26 + x ^ 4 / 1560 - x ^ 6 / 159120 + x ^ 8 / 24186240 -
       x ^ 10 / 5079110400 + x ^ 12 / 1401834470400 - x ^ 14 / 490642064640000 ≤
-      omegaThirteen x := by
-  rw [omegaThirteen_eq_integral]
+      omega13 x := by
+  rw [omega13_eq_integral]
   have hsum_eq : ∀ u : ℝ,
       (∑ k ∈ Finset.range 8, ((-1 : ℝ) ^ k) * ((x * u) ^ (2 * k) / (Nat.factorial (2 * k) : ℝ))) =
       1 - (x * u) ^ 2 / 2 + (x * u) ^ 4 / 24 - (x * u) ^ 6 / 720 + (x * u) ^ 8 / 40320 -
@@ -665,8 +665,8 @@ theorem omegaThirteen_ge_degFourteen (x : ℝ) :
     intro u hu
     have hu1 : u ^ 2 ≤ 1 := by nlinarith [hu.1, hu.2]
     rw [hsum_eq u]
-    exact mul_le_mul_of_nonneg_left (cos_ge_degFourteen (x * u)) (pow_nonneg (sub_nonneg.mpr hu1) 5)
-  have heval := omegaThirteen_taylor_integral x 8
+    exact mul_le_mul_of_nonneg_left (cos_ge_deg14 (x * u)) (pow_nonneg (sub_nonneg.mpr hu1) 5)
+  have heval := omega13_taylor_integral x 8
   have hrhs :
       (∑ k ∈ Finset.range 8, ((-1 : ℝ) ^ k) * (x ^ (2 * k) / (Nat.factorial (2 * k) : ℝ)) *
         (10395 / ((2 * k + 1 : ℝ) * (2 * k + 3) * (2 * k + 5) *
@@ -678,12 +678,12 @@ theorem omegaThirteen_ge_degFourteen (x : ℝ) :
   rw [hrhs] at heval
   linarith
 
-theorem omegaThirteen_le_degSixteen (x : ℝ) :
-    omegaThirteen x ≤
+theorem omega13_le_deg16 (x : ℝ) :
+    omega13 x ≤
       1 - x ^ 2 / 26 + x ^ 4 / 1560 - x ^ 6 / 159120 + x ^ 8 / 24186240 -
         x ^ 10 / 5079110400 + x ^ 12 / 1401834470400 - x ^ 14 / 490642064640000 +
           x ^ 16 / 211957371924480000 := by
-  rw [omegaThirteen_eq_integral]
+  rw [omega13_eq_integral]
   have hsum_eq : ∀ u : ℝ,
       (∑ k ∈ Finset.range 9, ((-1 : ℝ) ^ k) * ((x * u) ^ (2 * k) / (Nat.factorial (2 * k) : ℝ))) =
       1 - (x * u) ^ 2 / 2 + (x * u) ^ 4 / 24 - (x * u) ^ 6 / 720 + (x * u) ^ 8 / 40320 -
@@ -702,8 +702,8 @@ theorem omegaThirteen_le_degSixteen (x : ℝ) :
     intro u hu
     have hu1 : u ^ 2 ≤ 1 := by nlinarith [hu.1, hu.2]
     rw [hsum_eq u]
-    exact mul_le_mul_of_nonneg_left (cos_le_degSixteen (x * u)) (pow_nonneg (sub_nonneg.mpr hu1) 5)
-  have heval := omegaThirteen_taylor_integral x 9
+    exact mul_le_mul_of_nonneg_left (cos_le_deg16 (x * u)) (pow_nonneg (sub_nonneg.mpr hu1) 5)
+  have heval := omega13_taylor_integral x 9
   have hrhs :
       (∑ k ∈ Finset.range 9, ((-1 : ℝ) ^ k) * (x ^ (2 * k) / (Nat.factorial (2 * k) : ℝ)) *
         (10395 / ((2 * k + 1 : ℝ) * (2 * k + 3) * (2 * k + 5) *
@@ -718,9 +718,9 @@ theorem omegaThirteen_le_degSixteen (x : ℝ) :
 
 /-- Cauchy–Schwarz asymptotic envelope
 `|Ω₁₃(x)| ≤ 10395 * (x⁻⁶ + 15 x⁻⁸ + 315 x⁻¹⁰ + 945 x⁻¹¹)` for `x > 0`. -/
-theorem abs_omegaThirteen_le_cs_tail {x : ℝ} (hx : 0 < x) :
-    |omegaThirteen x| ≤ 10395 * (1 / x ^ 6 + 15 / x ^ 8 + 315 / x ^ 10 + 945 / x ^ 11) := by
-  rw [omegaThirteen_of_ne_zero hx.ne']
+theorem abs_omega13_le_cs_tail {x : ℝ} (hx : 0 < x) :
+    |omega13 x| ≤ 10395 * (1 / x ^ 6 + 15 / x ^ 8 + 315 / x ^ 10 + 945 / x ^ 11) := by
+  rw [omega13_of_ne_zero hx.ne']
   let a : ℝ := 15 * x ^ 4 - 420 * x ^ 2 + 945
   let b : ℝ := -x ^ 5 + 105 * x ^ 3 - 945 * x
   have hnum_eq :
@@ -748,10 +748,10 @@ theorem abs_omegaThirteen_le_cs_tail {x : ℝ} (hx : 0 < x) :
     abs_of_pos (pow_pos hx 11)]
   exact div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left habs (by norm_num)) (pow_pos hx 11).le
 
-lemma omegaThirteen_cs_mono {x c : ℝ} (hc : 0 < c) (hcx : c < x) :
-    |omegaThirteen x| ≤ 10395 * (1 / c ^ 6 + 15 / c ^ 8 + 315 / c ^ 10 + 945 / c ^ 11) := by
+lemma omega13_cs_mono {x c : ℝ} (hc : 0 < c) (hcx : c < x) :
+    |omega13 x| ≤ 10395 * (1 / c ^ 6 + 15 / c ^ 8 + 315 / c ^ 10 + 945 / c ^ 11) := by
   have hx : 0 < x := hc.trans hcx
-  have ht := abs_omegaThirteen_le_cs_tail hx
+  have ht := abs_omega13_le_cs_tail hx
   have h6 : 1 / x ^ 6 ≤ 1 / c ^ 6 :=
     one_div_le_one_div_of_le (pow_pos hc 6) (pow_le_pow_left₀ hc.le hcx.le 6)
   have h8 : 15 / x ^ 8 ≤ 15 / c ^ 8 :=
@@ -771,27 +771,27 @@ theorem dualSmoothKernel_nonneg_tail {r : ℝ} (hr : (135 : ℝ) / 100 ≤ r) :
   have hx1 : (1419 : ℝ) / 100 < firstBesselRoot * r := by nlinarith only [hz1_lo, hr]
   have hx2 : (1917 : ℝ) / 100 < secondBesselRoot * r := by nlinarith only [hz2_lo, hr]
   have hx5 : (3275 : ℝ) / 100 < fifthBesselRoot * r := by nlinarith only [hz5_lo, hr]
-  have ht1 := omegaThirteen_cs_mono (by norm_num) hx1
-  have ht2 := omegaThirteen_cs_mono (by norm_num) hx2
-  have ht5 := omegaThirteen_cs_mono (by norm_num) hx5
+  have ht1 := omega13_cs_mono (by norm_num) hx1
+  have ht2 := omega13_cs_mono (by norm_num) hx2
+  have ht5 := omega13_cs_mono (by norm_num) hx5
   have hw0 := besselDualOpt_gt; change (1780847 : ℝ) / 10 ^ 10 < wZeroAtom at hw0
   have hw1_hi := wFirstAtom_bounds.2; have hw1_pos := wFirstAtom_pos
   have hw2_hi := wSecondAtom_bounds.2; have hw2_pos := wSecondAtom_pos
   have hw5_hi := wFifthAtom_bounds.2; have hw5_pos := wFifthAtom_pos
   have h1 : -(wFirstAtom * (10395 * (1 / ((1419 / 100 : ℝ) ^ 6) + 15 / ((1419 / 100 : ℝ) ^ 8) +
       315 / ((1419 / 100 : ℝ) ^ 10) + 945 / ((1419 / 100 : ℝ) ^ 11)))) ≤
-      wFirstAtom * omegaThirteen (firstBesselRoot * r) := by
-    have ha := neg_abs_le (omegaThirteen (firstBesselRoot * r))
+      wFirstAtom * omega13 (firstBesselRoot * r) := by
+    have ha := neg_abs_le (omega13 (firstBesselRoot * r))
     nlinarith only [hw1_pos, ht1, ha]
   have h2 : -(wSecondAtom * (10395 * (1 / ((1917 / 100 : ℝ) ^ 6) + 15 / ((1917 / 100 : ℝ) ^ 8) +
       315 / ((1917 / 100 : ℝ) ^ 10) + 945 / ((1917 / 100 : ℝ) ^ 11)))) ≤
-      wSecondAtom * omegaThirteen (secondBesselRoot * r) := by
-    have ha := neg_abs_le (omegaThirteen (secondBesselRoot * r))
+      wSecondAtom * omega13 (secondBesselRoot * r) := by
+    have ha := neg_abs_le (omega13 (secondBesselRoot * r))
     nlinarith only [hw2_pos, ht2, ha]
   have h5 : -(wFifthAtom * (10395 * (1 / ((3275 / 100 : ℝ) ^ 6) + 15 / ((3275 / 100 : ℝ) ^ 8) +
       315 / ((3275 / 100 : ℝ) ^ 10) + 945 / ((3275 / 100 : ℝ) ^ 11)))) ≤
-      wFifthAtom * omegaThirteen (fifthBesselRoot * r) := by
-    have ha := neg_abs_le (omegaThirteen (fifthBesselRoot * r))
+      wFifthAtom * omega13 (fifthBesselRoot * r) := by
+    have ha := neg_abs_le (omega13 (fifthBesselRoot * r))
     nlinarith only [hw5_pos, ht5, ha]
   nlinarith only [hw0, hw1_hi, hw2_hi, hw5_hi, h1, h2, h5]
 
@@ -800,8 +800,8 @@ theorem dualSmoothKernel_nonneg_tail {r : ℝ} (hr : (135 : ℝ) / 100 ≤ r) :
 theorem sin_firstBesselRoot :
     Real.sin firstBesselRoot =
       besselQuintic firstBesselRoot / Real.sqrt (besselRadicand firstBesselRoot) := by
-  have h0 : omegaFifteenNum firstBesselRoot = 0 := omegaFifteenNum_firstBesselRoot
-  unfold omegaFifteenNum at h0
+  have h0 : omega15Num firstBesselRoot = 0 := omega15Num_firstBesselRoot
+  unfold omega15Num at h0
   have hp6 : besselSextic firstBesselRoot ≠ 0 :=
     (besselSextic_pos_on_band (by linarith [firstBesselRoot_gt])
       (by linarith [firstBesselRoot_lt])).ne'
@@ -815,8 +815,8 @@ theorem sin_firstBesselRoot :
 theorem sin_secondBesselRoot :
     Real.sin secondBesselRoot =
       -besselQuintic secondBesselRoot / Real.sqrt (besselRadicand secondBesselRoot) := by
-  have h0 : omegaFifteenNum secondBesselRoot = 0 := omegaFifteenNum_secondBesselRoot
-  unfold omegaFifteenNum at h0
+  have h0 : omega15Num secondBesselRoot = 0 := omega15Num_secondBesselRoot
+  unfold omega15Num at h0
   have hp6 : besselSextic secondBesselRoot ≠ 0 :=
     (besselSextic_neg_of_ge (by linarith [secondBesselRoot_gt])).ne
   rw [cos_secondBesselRoot] at h0
@@ -829,8 +829,8 @@ theorem sin_secondBesselRoot :
 theorem sin_fifthBesselRoot :
     Real.sin fifthBesselRoot =
       besselQuintic fifthBesselRoot / Real.sqrt (besselRadicand fifthBesselRoot) := by
-  have h0 : omegaFifteenNum fifthBesselRoot = 0 := omegaFifteenNum_fifthBesselRoot
-  unfold omegaFifteenNum at h0
+  have h0 : omega15Num fifthBesselRoot = 0 := omega15Num_fifthBesselRoot
+  unfold omega15Num at h0
   have hp6 : besselSextic fifthBesselRoot ≠ 0 :=
     (besselSextic_neg_of_ge (by linarith [fifthBesselRoot_gt])).ne
   rw [cos_fifthBesselRoot] at h0
@@ -840,44 +840,44 @@ theorem sin_fifthBesselRoot :
     ring_nf at h0 ⊢; linarith
   exact mul_left_cancel₀ hp6 h1
 
-private def cosDegEight (u : ℝ) : ℝ :=
+private def cosDeg8 (u : ℝ) : ℝ :=
   1 - u ^ 2 / 2 + u ^ 4 / 24 - u ^ 6 / 720 + u ^ 8 / 40320
 
-private def sinDegNine (u : ℝ) : ℝ :=
+private def sinDeg9 (u : ℝ) : ℝ :=
   u - u ^ 3 / 6 + u ^ 5 / 120 - u ^ 7 / 5040 + u ^ 9 / 362880
 
-private lemma abs_cos_sub_degEight_le (u : ℝ) :
-    |Real.cos u - cosDegEight u| ≤ u ^ 10 / 3628800 := by
-  unfold cosDegEight
-  have h1 := cos_ge_degTen u
-  have h2 := cos_le_degEight u
+private lemma abs_cos_sub_deg8_le (u : ℝ) :
+    |Real.cos u - cosDeg8 u| ≤ u ^ 10 / 3628800 := by
+  unfold cosDeg8
+  have h1 := cos_ge_deg10 u
+  have h2 := cos_le_deg8 u
   rw [abs_le]
   constructor <;> linarith
 
-private lemma abs_sin_sub_degNine_le (u : ℝ) :
-    |Real.sin u - sinDegNine u| ≤ |u| ^ 11 / 39916800 := by
+private lemma abs_sin_sub_deg9_le (u : ℝ) :
+    |Real.sin u - sinDeg9 u| ≤ |u| ^ 11 / 39916800 := by
   wlog hu : 0 ≤ u generalizing u
   · have h := this (-u) (by linarith)
     rw [Real.sin_neg, abs_neg] at h
-    have hneg : |Real.sin u - sinDegNine u| = |-Real.sin u - sinDegNine (-u)| := by
-      unfold sinDegNine; rw [← abs_neg]; congr 1; ring
+    have hneg : |Real.sin u - sinDeg9 u| = |-Real.sin u - sinDeg9 (-u)| := by
+      unfold sinDeg9; rw [← abs_neg]; congr 1; ring
     rw [hneg]; exact h
-  unfold sinDegNine
-  have h1 := sin_ge_degEleven hu
-  have h2 := sin_le_degNine hu
+  unfold sinDeg9
+  have h1 := sin_ge_deg11 hu
+  have h2 := sin_le_deg9 hu
   rw [abs_of_nonneg hu, abs_le]
   constructor <;> linarith
 
-private lemma abs_cos_sub_degFourteen_le (u : ℝ) :
+private lemma abs_cos_sub_deg14_le (u : ℝ) :
     |Real.cos u - (1 - u ^ 2 / 2 + u ^ 4 / 24 - u ^ 6 / 720 + u ^ 8 / 40320 -
       u ^ 10 / 3628800 + u ^ 12 / 479001600 - u ^ 14 / 87178291200)| ≤
       u ^ 16 / 20922789888000 := by
-  have h1 := cos_ge_degFourteen u
-  have h2 := cos_le_degSixteen u
+  have h1 := cos_ge_deg14 u
+  have h2 := cos_le_deg16 u
   rw [abs_le]
   constructor <;> linarith
 
-lemma abs_sin_sub_degFifteen_le (u : ℝ) :
+lemma abs_sin_sub_deg15_le (u : ℝ) :
     |Real.sin u - (u - u ^ 3 / 6 + u ^ 5 / 120 - u ^ 7 / 5040 + u ^ 9 / 362880 -
       u ^ 11 / 39916800 + u ^ 13 / 6227020800 - u ^ 15 / 1307674368000)| ≤
       |u| ^ 15 / 1307674368000 := by
@@ -890,8 +890,8 @@ lemma abs_sin_sub_degFifteen_le (u : ℝ) :
         (-u) ^ 11 / 39916800 + (-u) ^ 13 / 6227020800 - (-u) ^ 15 / 1307674368000)| := by
       rw [← abs_neg]; congr 1; ring
     rw [hneg]; exact h
-  have h1 := sin_ge_degFifteen hu
-  have h2 := sin_le_degThirteen hu
+  have h1 := sin_ge_deg15 hu
+  have h2 := sin_le_deg13 hu
   rw [abs_of_nonneg hu, abs_le]
   constructor
   · have : 0 ≤ u ^ 15 / 1307674368000 := by positivity
@@ -1086,8 +1086,8 @@ private lemma nearPoly_rem_le {w wh z zl zh R Rl eps d M : ℝ}
       (nearPolyAMaj zh * (zh ^ 10 * (1 / 10) ^ 4 / 3628800) +
        nearPolyBMaj zh * (zh ^ 11 * (1 / 10) ^ 5 / 39916800)) ≤ M) :
     |w * (10395 / (z ^ 11 * R)) * eps *
-      (nearPolyA z d * (Real.cos (z * d) - cosDegEight (z * d)) +
-       nearPolyB z d * (Real.sin (z * d) - sinDegNine (z * d)))| ≤ M * d ^ 6 := by
+      (nearPolyA z d * (Real.cos (z * d) - cosDeg8 (z * d)) +
+       nearPolyB z d * (Real.sin (z * d) - sinDeg9 (z * d)))| ≤ M * d ^ 6 := by
   have hz0 : 0 < z := hzl0.trans_le hzl
   have hR0 : 0 < R := hRl0.trans_le hRl
   have hd6_nn : 0 ≤ d ^ 6 := by positivity
@@ -1098,9 +1098,9 @@ private lemma nearPoly_rem_le {w wh z zl zh R Rl eps d M : ℝ}
     refine mul_le_mul hwh ?_ (by positivity) (hw0.trans hwh)
     exact div_le_div_of_nonneg_left (by norm_num) (mul_pos (pow_pos hzl0 11) hRl0)
       (mul_le_mul (pow_le_pow_left₀ hzl0.le hzl 11) hRl hRl0.le (pow_nonneg hz0.le 11))
-  have hrc : |Real.cos (z * d) - cosDegEight (z * d)| ≤
+  have hrc : |Real.cos (z * d) - cosDeg8 (z * d)| ≤
       (zh ^ 10 * (1 / 10) ^ 4 / 3628800) * d ^ 6 := by
-    have h1 := abs_cos_sub_degEight_le (z * d)
+    have h1 := abs_cos_sub_deg8_le (z * d)
     have hd4_abs : |d| ^ 4 = d ^ 4 := by
       have : |d| ^ 4 = (|d| ^ 2) ^ 2 := by ring
       rw [this, sq_abs]; ring
@@ -1115,9 +1115,9 @@ private lemma nearPoly_rem_le {w wh z zl zh R Rl eps d M : ℝ}
       have hm6 := mul_le_mul_of_nonneg_right hm hd6_nn
       linarith
     exact h1.trans h3
-  have hrs : |Real.sin (z * d) - sinDegNine (z * d)| ≤
+  have hrs : |Real.sin (z * d) - sinDeg9 (z * d)| ≤
       (zh ^ 11 * (1 / 10) ^ 5 / 39916800) * d ^ 6 := by
-    have h1 := abs_sin_sub_degNine_le (z * d)
+    have h1 := abs_sin_sub_deg9_le (z * d)
     have h2 : |z * d| ^ 11 = z ^ 11 * (|d| ^ 5 * d ^ 6) := by
       rw [abs_mul, abs_of_pos hz0, mul_pow, ← hd6_abs]; ring
     rw [h2] at h1
@@ -1134,8 +1134,8 @@ private lemma nearPoly_rem_le {w wh z zl zh R Rl eps d M : ℝ}
   have hAM_nn : 0 ≤ nearPolyAMaj zh := (abs_nonneg _).trans hA
   have hBM_nn : 0 ≤ nearPolyBMaj zh := (abs_nonneg _).trans hB
   have hinner :
-      |nearPolyA z d * (Real.cos (z * d) - cosDegEight (z * d)) +
-       nearPolyB z d * (Real.sin (z * d) - sinDegNine (z * d))| ≤
+      |nearPolyA z d * (Real.cos (z * d) - cosDeg8 (z * d)) +
+       nearPolyB z d * (Real.sin (z * d) - sinDeg9 (z * d))| ≤
       (nearPolyAMaj zh * (zh ^ 10 * (1 / 10) ^ 4 / 3628800) +
        nearPolyBMaj zh * (zh ^ 11 * (1 / 10) ^ 5 / 39916800)) * d ^ 6 := by
     refine (abs_add_le _ _).trans ?_
@@ -1172,18 +1172,18 @@ private def nearTailPoly (z t : ℝ) : ℝ :=
     (z ^ 8 / 17280 - z ^ 6 / 288 + 11 * z ^ 4 / 384) * t ^ 8
 
 private lemma nearPoly_taylor_identity (z d : ℝ) :
-    nearPolyA z d * cosDegEight (z * d) + nearPolyB z d * sinDegNine (z * d) =
+    nearPolyA z d * cosDeg8 (z * d) + nearPolyB z d * sinDeg9 (z * d) =
       z ^ 11 * (nearCancelPoly z d + d ^ 6 * nearTailPoly z d) := by
-  unfold nearPolyA nearPolyB cosDegEight sinDegNine nearCancelPoly nearTailPoly
+  unfold nearPolyA nearPolyB cosDeg8 sinDeg9 nearCancelPoly nearTailPoly
   ring
 
 private lemma nearPoly_trig_identity {z d R eps : ℝ} (hz : z ≠ 0) (hR : R ≠ 0) (hr : 1 + d ≠ 0)
     (hcos : Real.cos z = eps * besselSextic z / R)
     (hsin : Real.sin z = -eps * besselQuintic z / R) :
-    (1 + d) ^ 11 * omegaThirteen (z * (1 + d)) =
+    (1 + d) ^ 11 * omega13 (z * (1 + d)) =
       (10395 / (z ^ 11 * R)) * eps *
         (nearPolyA z d * Real.cos (z * d) + nearPolyB z d * Real.sin (z * d)) := by
-  rw [omegaThirteen_of_ne_zero (mul_ne_zero hz hr)]
+  rw [omega13_of_ne_zero (mul_ne_zero hz hr)]
   have hsa : Real.sin (z * (1 + d)) =
       Real.sin z * Real.cos (z * d) + Real.cos z * Real.sin (z * d) := by
     rw [show z * (1 + d) = z + z * d by ring, Real.sin_add]
@@ -1228,50 +1228,50 @@ lemma dualSmoothKernel_near_one_small {d : ℝ} (hd : |d| ≤ (10 : ℝ) / 100) 
     (by simpa [z5, R5] using cos_fifthBesselRoot)
     (by simpa [z5, R5] using sin_fifthBesselRoot)
   have hc1_eq : wFirstAtom * (10395 / (z1 ^ 11 * R1)) * (-1) * z1 ^ 11 =
-      wFirstAtom * omegaThirteen z1 := by
-    dsimp [z1, R1]; rw [omegaThirteen_firstBesselRoot]
+      wFirstAtom * omega13 z1 := by
+    dsimp [z1, R1]; rw [omega13_firstBesselRoot]
     have h1 : firstBesselRoot ≠ 0 := firstBesselRoot_pos.ne'
     have h2 : Real.sqrt (besselRadicand firstBesselRoot) ≠ 0 :=
       (Real.sqrt_pos.mpr (besselRadicand_pos _)).ne'
     field_simp [h1, h2]
   have hc2_eq : wSecondAtom * (10395 / (z2 ^ 11 * R2)) * 1 * z2 ^ 11 =
-      wSecondAtom * omegaThirteen z2 := by
-    dsimp [z2, R2]; rw [omegaThirteen_secondBesselRoot]
+      wSecondAtom * omega13 z2 := by
+    dsimp [z2, R2]; rw [omega13_secondBesselRoot]
     have h1 : secondBesselRoot ≠ 0 := secondBesselRoot_pos.ne'
     have h2 : Real.sqrt (besselRadicand secondBesselRoot) ≠ 0 :=
       (Real.sqrt_pos.mpr (besselRadicand_pos _)).ne'
     field_simp [h1, h2]
   have hc5_eq : wFifthAtom * (10395 / (z5 ^ 11 * R5)) * (-1) * z5 ^ 11 =
-      wFifthAtom * omegaThirteen z5 := by
-    dsimp [z5, R5]; rw [omegaThirteen_fifthBesselRoot]
+      wFifthAtom * omega13 z5 := by
+    dsimp [z5, R5]; rw [omega13_fifthBesselRoot]
     have h1 : fifthBesselRoot ≠ 0 := fifthBesselRoot_pos.ne'
     have h2 : Real.sqrt (besselRadicand fifthBesselRoot) ≠ 0 :=
       (Real.sqrt_pos.mpr (besselRadicand_pos _)).ne'
     field_simp [h1, h2]
-  have hsum0 : wZeroAtom + wFirstAtom * omegaThirteen z1 +
-      wSecondAtom * omegaThirteen z2 + wFifthAtom * omegaThirteen z5 = 0 := by
+  have hsum0 : wZeroAtom + wFirstAtom * omega13 z1 +
+      wSecondAtom * omega13 z2 + wFifthAtom * omega13 z5 = 0 := by
     simpa [dualSmoothKernel, mul_one, z1, z2, z5] using dualSmoothKernel_one
-  have hsum2 : wFirstAtom * z1 ^ 2 * omegaThirteen z1 +
-      wSecondAtom * z2 ^ 2 * omegaThirteen z2 +
-      wFifthAtom * z5 ^ 2 * omegaThirteen z5 = 0 := wSum_sq_omegaThirteen
-  have hsum4 : wFirstAtom * z1 ^ 4 * omegaThirteen z1 +
-      wSecondAtom * z2 ^ 4 * omegaThirteen z2 +
-      wFifthAtom * z5 ^ 4 * omegaThirteen z5 = 0 := wSum_powFour_omegaThirteen
+  have hsum2 : wFirstAtom * z1 ^ 2 * omega13 z1 +
+      wSecondAtom * z2 ^ 2 * omega13 z2 +
+      wFifthAtom * z5 ^ 2 * omega13 z5 = 0 := wSum_sq_omega13
+  have hsum4 : wFirstAtom * z1 ^ 4 * omega13 z1 +
+      wSecondAtom * z2 ^ 4 * omega13 z2 +
+      wFifthAtom * z5 ^ 4 * omega13 z5 = 0 := wSum_powFour_omega13
   let K6 : ℝ := besselDualOpt * z1 ^ 2 * z2 ^ 2 * z5 ^ 2
   let K8 : ℝ := K6 * (z1 ^ 2 + z2 ^ 2 + z5 ^ 2)
-  have hsum6 : wFirstAtom * z1 ^ 6 * omegaThirteen z1 +
-      wSecondAtom * z2 ^ 6 * omegaThirteen z2 +
-      wFifthAtom * z5 ^ 6 * omegaThirteen z5 = -K6 := by
-    simpa [K6, z1, z2, z5] using wSum_powSix_omegaThirteen
-  have hsum8 : wFirstAtom * z1 ^ 8 * omegaThirteen z1 +
-      wSecondAtom * z2 ^ 8 * omegaThirteen z2 +
-      wFifthAtom * z5 ^ 8 * omegaThirteen z5 = -K8 := by
-    simpa [K8, K6, z1, z2, z5] using wSum_powEight_omegaThirteen
+  have hsum6 : wFirstAtom * z1 ^ 6 * omega13 z1 +
+      wSecondAtom * z2 ^ 6 * omega13 z2 +
+      wFifthAtom * z5 ^ 6 * omega13 z5 = -K6 := by
+    simpa [K6, z1, z2, z5] using wSum_powSix_omega13
+  have hsum8 : wFirstAtom * z1 ^ 8 * omega13 z1 +
+      wSecondAtom * z2 ^ 8 * omega13 z2 +
+      wFifthAtom * z5 ^ 8 * omega13 z5 = -K8 := by
+    simpa [K8, K6, z1, z2, z5] using wSum_powEight_omega13
   have hcancel :
       wZeroAtom * (1 + 11 * d + 55 * d ^ 2 + 165 * d ^ 3 + 330 * d ^ 4 + 462 * d ^ 5) +
-      wFirstAtom * omegaThirteen z1 * nearCancelPoly z1 d +
-      wSecondAtom * omegaThirteen z2 * nearCancelPoly z2 d +
-      wFifthAtom * omegaThirteen z5 * nearCancelPoly z5 d = 0 := by
+      wFirstAtom * omega13 z1 * nearCancelPoly z1 d +
+      wSecondAtom * omega13 z2 * nearCancelPoly z2 d +
+      wFifthAtom * omega13 z5 * nearCancelPoly z5 d = 0 := by
     unfold nearCancelPoly
     linear_combination
       (1 + 11 * d + 55 * d ^ 2 + 165 * d ^ 3 + 330 * d ^ 4 + 462 * d ^ 5) * hsum0 -
@@ -1279,9 +1279,9 @@ lemma dualSmoothKernel_near_one_small {d : ℝ} (hd : |d| ≤ (10 : ℝ) / 100) 
       (d ^ 4 / 24 + 31 * d ^ 5 / 120) * hsum4
   have htail_comb :
       wZeroAtom * (462 + 330 * d + 165 * d ^ 2 + 55 * d ^ 3 + 11 * d ^ 4 + d ^ 5) +
-      wFirstAtom * omegaThirteen z1 * nearTailPoly z1 d +
-      wSecondAtom * omegaThirteen z2 * nearTailPoly z2 d +
-      wFifthAtom * omegaThirteen z5 * nearTailPoly z5 d =
+      wFirstAtom * omega13 z1 * nearTailPoly z1 d +
+      wSecondAtom * omega13 z2 * nearTailPoly z2 d +
+      wFifthAtom * omega13 z5 * nearTailPoly z5 d =
       (K6 / 720) +
         (41 * K6 / 5040) * d +
         (23 * K6 / 1008 - K8 / 40320) * d ^ 2 +
@@ -1308,33 +1308,33 @@ lemma dualSmoothKernel_near_one_small {d : ℝ} (hd : |d| ≤ (10 : ℝ) / 100) 
   have hmain_eq :
       (1 + d) ^ 11 * dualSmoothKernel (1 + d) =
       d ^ 6 * (wZeroAtom * (462 + 330 * d + 165 * d ^ 2 + 55 * d ^ 3 + 11 * d ^ 4 + d ^ 5) +
-        wFirstAtom * omegaThirteen z1 * nearTailPoly z1 d +
-        wSecondAtom * omegaThirteen z2 * nearTailPoly z2 d +
-        wFifthAtom * omegaThirteen z5 * nearTailPoly z5 d) +
+        wFirstAtom * omega13 z1 * nearTailPoly z1 d +
+        wSecondAtom * omega13 z2 * nearTailPoly z2 d +
+        wFifthAtom * omega13 z5 * nearTailPoly z5 d) +
       wFirstAtom * (10395 / (z1 ^ 11 * R1)) * (-1) *
-        (nearPolyA z1 d * (Real.cos (z1 * d) - cosDegEight (z1 * d)) +
-         nearPolyB z1 d * (Real.sin (z1 * d) - sinDegNine (z1 * d))) +
+        (nearPolyA z1 d * (Real.cos (z1 * d) - cosDeg8 (z1 * d)) +
+         nearPolyB z1 d * (Real.sin (z1 * d) - sinDeg9 (z1 * d))) +
       wSecondAtom * (10395 / (z2 ^ 11 * R2)) * 1 *
-        (nearPolyA z2 d * (Real.cos (z2 * d) - cosDegEight (z2 * d)) +
-         nearPolyB z2 d * (Real.sin (z2 * d) - sinDegNine (z2 * d))) +
+        (nearPolyA z2 d * (Real.cos (z2 * d) - cosDeg8 (z2 * d)) +
+         nearPolyB z2 d * (Real.sin (z2 * d) - sinDeg9 (z2 * d))) +
       wFifthAtom * (10395 / (z5 ^ 11 * R5)) * (-1) *
-        (nearPolyA z5 d * (Real.cos (z5 * d) - cosDegEight (z5 * d)) +
-         nearPolyB z5 d * (Real.sin (z5 * d) - sinDegNine (z5 * d))) := by
+        (nearPolyA z5 d * (Real.cos (z5 * d) - cosDeg8 (z5 * d)) +
+         nearPolyB z5 d * (Real.sin (z5 * d) - sinDeg9 (z5 * d))) := by
     unfold dualSmoothKernel
-    have hm1 : (1 + d) ^ 11 * (wFirstAtom * omegaThirteen (z1 * (1 + d))) =
-        wFirstAtom * ((1 + d) ^ 11 * omegaThirteen (z1 * (1 + d))) := by ring
-    have hm2 : (1 + d) ^ 11 * (wSecondAtom * omegaThirteen (z2 * (1 + d))) =
-        wSecondAtom * ((1 + d) ^ 11 * omegaThirteen (z2 * (1 + d))) := by ring
-    have hm5 : (1 + d) ^ 11 * (wFifthAtom * omegaThirteen (z5 * (1 + d))) =
-        wFifthAtom * ((1 + d) ^ 11 * omegaThirteen (z5 * (1 + d))) := by ring
+    have hm1 : (1 + d) ^ 11 * (wFirstAtom * omega13 (z1 * (1 + d))) =
+        wFirstAtom * ((1 + d) ^ 11 * omega13 (z1 * (1 + d))) := by ring
+    have hm2 : (1 + d) ^ 11 * (wSecondAtom * omega13 (z2 * (1 + d))) =
+        wSecondAtom * ((1 + d) ^ 11 * omega13 (z2 * (1 + d))) := by ring
+    have hm5 : (1 + d) ^ 11 * (wFifthAtom * omega13 (z5 * (1 + d))) =
+        wFifthAtom * ((1 + d) ^ 11 * omega13 (z5 * (1 + d))) := by ring
     rw [mul_add, mul_add, mul_add]
     dsimp [z1, z2, z5] at hm1 hm2 hm5 homega1 homega2 homega5 hc1_eq hc2_eq hc5_eq hcancel ⊢
     rw [hm1, hm2, hm5, homega1, homega2, homega5]
     have hsplit : ∀ z : ℝ,
         nearPolyA z d * Real.cos (z * d) + nearPolyB z d * Real.sin (z * d) =
-        (nearPolyA z d * cosDegEight (z * d) + nearPolyB z d * sinDegNine (z * d)) +
-        (nearPolyA z d * (Real.cos (z * d) - cosDegEight (z * d)) +
-         nearPolyB z d * (Real.sin (z * d) - sinDegNine (z * d))) := fun _ => by ring
+        (nearPolyA z d * cosDeg8 (z * d) + nearPolyB z d * sinDeg9 (z * d)) +
+        (nearPolyA z d * (Real.cos (z * d) - cosDeg8 (z * d)) +
+         nearPolyB z d * (Real.sin (z * d) - sinDeg9 (z * d))) := fun _ => by ring
     rw [hsplit firstBesselRoot, hsplit secondBesselRoot, hsplit fifthBesselRoot,
         nearPoly_taylor_identity firstBesselRoot d,
         nearPoly_taylor_identity secondBesselRoot d,
@@ -1450,14 +1450,14 @@ lemma dualSmoothKernel_near_one_small {d : ℝ} (hd : |d| ≤ (10 : ℝ) / 100) 
     (by norm_num) (by dsimp [R5, z5]; linarith [sqrt_besselRadicand_fifth_bounds.1])
     (by norm_num) hd10 (by unfold nearPolyAMaj nearPolyBMaj; norm_num)
   have ha1 := neg_abs_le (wFirstAtom * (10395 / (z1 ^ 11 * R1)) * (-1) *
-    (nearPolyA z1 d * (Real.cos (z1 * d) - cosDegEight (z1 * d)) +
-     nearPolyB z1 d * (Real.sin (z1 * d) - sinDegNine (z1 * d))))
+    (nearPolyA z1 d * (Real.cos (z1 * d) - cosDeg8 (z1 * d)) +
+     nearPolyB z1 d * (Real.sin (z1 * d) - sinDeg9 (z1 * d))))
   have ha2 := neg_abs_le (wSecondAtom * (10395 / (z2 ^ 11 * R2)) * 1 *
-    (nearPolyA z2 d * (Real.cos (z2 * d) - cosDegEight (z2 * d)) +
-     nearPolyB z2 d * (Real.sin (z2 * d) - sinDegNine (z2 * d))))
+    (nearPolyA z2 d * (Real.cos (z2 * d) - cosDeg8 (z2 * d)) +
+     nearPolyB z2 d * (Real.sin (z2 * d) - sinDeg9 (z2 * d))))
   have ha5 := neg_abs_le (wFifthAtom * (10395 / (z5 ^ 11 * R5)) * (-1) *
-    (nearPolyA z5 d * (Real.cos (z5 * d) - cosDegEight (z5 * d)) +
-     nearPolyB z5 d * (Real.sin (z5 * d) - sinDegNine (z5 * d))))
+    (nearPolyA z5 d * (Real.cos (z5 * d) - cosDeg8 (z5 * d)) +
+     nearPolyB z5 d * (Real.sin (z5 * d) - sinDeg9 (z5 * d))))
   have hd6_nn : 0 ≤ d ^ 6 := by positivity
   linarith only [hpoly_lb, hr1, hr2, hr5, ha1, ha2, ha5, hd6_nn]
 
@@ -1466,4 +1466,4 @@ lemma dualSmoothKernel_near_one_small {d : ℝ} (hd : |d| ≤ (10 : ℝ) / 100) 
 
 end
 
-end TruthMines.UnitDistanceDensityThirteenDim
+end TruthMines.UnitDistanceDensity13D

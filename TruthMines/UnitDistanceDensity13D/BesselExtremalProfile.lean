@@ -1,7 +1,7 @@
 import Mathlib.Analysis.Real.Pi.Bounds
 import Mathlib.Topology.Order.IntermediateValue
-import TruthMines.UnitDistanceDensityThirteenDim.SphericalProfiles
-import TruthMines.UnitDistanceDensityThirteenDim.SpectralDual
+import TruthMines.UnitDistanceDensity13D.SphericalProfiles
+import TruthMines.UnitDistanceDensity13D.SpectralDual
 
 /-!
 # Exact Thirteen-Dimensional Non-Consecutive `(z₁, z₂, z₅)` Bessel Extremal Dual Profile `H₁₃*`
@@ -9,7 +9,7 @@ import TruthMines.UnitDistanceDensityThirteenDim.SpectralDual
 Constructs and certifies the exact closed-form radial-derivative extremal dual profile
 `extremalProfile` (`H₁₃*`) in `ℝ¹³`, governed by the **non-consecutive** Bessel root triple
 `(firstBesselRoot, secondBesselRoot, fifthBesselRoot)` (`(z₁, z₂, z₅)`, skipping `z₃, z₄`) of the
-fifteen-dimensional spherical Fourier profile `omegaFifteen`:
+fifteen-dimensional spherical Fourier profile `omega15`:
 
 * `firstBesselRoot ∈ (105128354080 / 10¹⁰, 105128354081 / 10¹⁰)` (`z₁ ∈ (3π, 7π/2)`),
 * `secondBesselRoot ∈ (142073924588 / 10¹⁰, 142073924589 / 10¹⁰)` (`z₂ ∈ (9π/2, 5π)`),
@@ -20,7 +20,7 @@ fifteen-dimensional spherical Fourier profile `omegaFifteen`:
   `(1780847 / 10¹⁰, 890424 / 5000000000)`, strictly improving James Davies's October 8, 2026
   world-record upper bound `178119 / 1000178119 ≈ 0.00017808727927` (`arXiv:2610.12301v1`, Table 1),
 * exact factored derivative
-  `H₁₃*'(t) = -t * extremalCubicFactor t * omegaFifteen t`,
+  `H₁₃*'(t) = -t * extremalCubicFactor t * omega15 t`,
 * global nonnegativity `0 ≤ extremalProfile t` on `[0, ∞)` proved analytically via the three
   double zeros at `z₁, z₂, z₅`, the strictly positive local minimum at `z₃` (`H₁₃*(z₃) > 0`),
   and Lagrange's two-square Cauchy–Schwarz envelope on `[26, ∞)` (with zero numerical meshes).
@@ -28,7 +28,7 @@ fifteen-dimensional spherical Fourier profile `omegaFifteen`:
 
 set_option autoImplicit false
 
-namespace TruthMines.UnitDistanceDensityThirteenDim
+namespace TruthMines.UnitDistanceDensity13D
 
 noncomputable section
 
@@ -36,7 +36,7 @@ open Set
 
 /-! ## High-Order Alternating Taylor Envelopes for `sin` and `cos` -/
 
-theorem sin_ge_degThree {z : ℝ} (hz : 0 ≤ z) :
+theorem sin_ge_deg3 {z : ℝ} (hz : 0 ≤ z) :
     (z - z ^ 3 / 6) ≤ Real.sin z := by
   have hdiff : ∀ s ∈ Set.Icc (0 : ℝ) z,
       HasDerivAt (fun r => Real.sin r - (r - r ^ 3 / 6)) (Real.cos s - (1 - s ^ 2 / 2)) s := by
@@ -52,7 +52,7 @@ theorem sin_ge_degThree {z : ℝ} (hz : 0 ≤ z) :
       (fun s _ => sub_nonneg.mpr (one_sub_sq_div_two_le_cos s))
   have h0 := hmono ⟨le_rfl, hz⟩ ⟨hz, le_rfl⟩ hz
   simp at h0; linarith
-theorem cos_le_degFour (z : ℝ) :
+theorem cos_le_deg4 (z : ℝ) :
     Real.cos z ≤ ((1 - z ^ 2 / 2) + z ^ 4 / 24) := by
   have key : ∀ w : ℝ, 0 ≤ w → Real.cos w ≤ ((1 - w ^ 2 / 2) + w ^ 4 / 24) := by
     intro w hw
@@ -69,7 +69,7 @@ theorem cos_le_degFour (z : ℝ) :
     have hmono : MonotoneOn (fun r => ((1 - r ^ 2 / 2) + r ^ 4 / 24) - Real.cos r) (Set.Icc 0 w) :=
       monotoneOn_of_hasDerivWithinAt_nonneg (convex_Icc 0 w) (by fun_prop)
         (fun s hs => (hdiff s (interior_subset hs)).hasDerivWithinAt)
-        (fun s hs => sub_nonneg.mpr (sin_ge_degThree (interior_subset hs).1))
+        (fun s hs => sub_nonneg.mpr (sin_ge_deg3 (interior_subset hs).1))
     have h0 := hmono ⟨le_rfl, hw⟩ ⟨hw, le_rfl⟩ hw
     simp at h0; linarith
   have habs := key |z| (abs_nonneg z)
@@ -78,7 +78,7 @@ theorem cos_le_degFour (z : ℝ) :
     _ = (z ^ 2) ^ 2 := by rw [h2]
     _ = z ^ 4 := by ring
   rwa [h2, h4, Real.cos_abs] at habs
-theorem sin_le_degFive {z : ℝ} (hz : 0 ≤ z) :
+theorem sin_le_deg5 {z : ℝ} (hz : 0 ≤ z) :
     Real.sin z ≤ ((z - z ^ 3 / 6) + z ^ 5 / 120) := by
   have hdiff : ∀ s ∈ Set.Icc (0 : ℝ) z,
       HasDerivAt (fun r => ((r - r ^ 3 / 6) + r ^ 5 / 120) - Real.sin r) (((1 - s ^ 2 / 2) + s ^ 4 / 24) - Real.cos s) s := by
@@ -96,7 +96,7 @@ theorem sin_le_degFive {z : ℝ} (hz : 0 ≤ z) :
       (fun s _ => sub_nonneg.mpr (cos_le_one_sub_sq_add_pow_four s))
   have h0 := hmono ⟨le_rfl, hz⟩ ⟨hz, le_rfl⟩ hz
   simp at h0; linarith
-theorem cos_ge_degSix (z : ℝ) :
+theorem cos_ge_deg6 (z : ℝ) :
     (((1 - z ^ 2 / 2) + z ^ 4 / 24) - z ^ 6 / 720) ≤ Real.cos z := by
   have key : ∀ w : ℝ, 0 ≤ w → (((1 - w ^ 2 / 2) + w ^ 4 / 24) - w ^ 6 / 720) ≤ Real.cos w := by
     intro w hw
@@ -115,7 +115,7 @@ theorem cos_ge_degSix (z : ℝ) :
     have hmono : MonotoneOn (fun r => Real.cos r - (((1 - r ^ 2 / 2) + r ^ 4 / 24) - r ^ 6 / 720)) (Set.Icc 0 w) :=
       monotoneOn_of_hasDerivWithinAt_nonneg (convex_Icc 0 w) (by fun_prop)
         (fun s hs => (hdiff s (interior_subset hs)).hasDerivWithinAt)
-        (fun s hs => sub_nonneg.mpr (sin_le_degFive (interior_subset hs).1))
+        (fun s hs => sub_nonneg.mpr (sin_le_deg5 (interior_subset hs).1))
     have h0 := hmono ⟨le_rfl, hw⟩ ⟨hw, le_rfl⟩ hw
     simp at h0; linarith
   have habs := key |z| (abs_nonneg z)
@@ -127,7 +127,7 @@ theorem cos_ge_degSix (z : ℝ) :
     _ = (z ^ 2) ^ 3 := by rw [h2]
     _ = z ^ 6 := by ring
   rwa [h2, h4, h6, Real.cos_abs] at habs
-theorem sin_ge_degSeven {z : ℝ} (hz : 0 ≤ z) :
+theorem sin_ge_deg7 {z : ℝ} (hz : 0 ≤ z) :
     (((z - z ^ 3 / 6) + z ^ 5 / 120) - z ^ 7 / 5040) ≤ Real.sin z := by
   have hdiff : ∀ s ∈ Set.Icc (0 : ℝ) z,
       HasDerivAt (fun r => Real.sin r - (((r - r ^ 3 / 6) + r ^ 5 / 120) - r ^ 7 / 5040)) (Real.cos s - (((1 - s ^ 2 / 2) + s ^ 4 / 24) - s ^ 6 / 720)) s := by
@@ -144,10 +144,10 @@ theorem sin_ge_degSeven {z : ℝ} (hz : 0 ≤ z) :
   have hmono : MonotoneOn (fun r => Real.sin r - (((r - r ^ 3 / 6) + r ^ 5 / 120) - r ^ 7 / 5040)) (Set.Icc 0 z) :=
     monotoneOn_of_hasDerivWithinAt_nonneg (convex_Icc 0 z) (by fun_prop)
       (fun s hs => (hdiff s (interior_subset hs)).hasDerivWithinAt)
-      (fun s _ => sub_nonneg.mpr (cos_ge_degSix s))
+      (fun s _ => sub_nonneg.mpr (cos_ge_deg6 s))
   have h0 := hmono ⟨le_rfl, hz⟩ ⟨hz, le_rfl⟩ hz
   simp at h0; linarith
-theorem cos_le_degEight (z : ℝ) :
+theorem cos_le_deg8 (z : ℝ) :
     Real.cos z ≤ ((((1 - z ^ 2 / 2) + z ^ 4 / 24) - z ^ 6 / 720) + z ^ 8 / 40320) := by
   have key : ∀ w : ℝ, 0 ≤ w → Real.cos w ≤ ((((1 - w ^ 2 / 2) + w ^ 4 / 24) - w ^ 6 / 720) + w ^ 8 / 40320) := by
     intro w hw
@@ -168,7 +168,7 @@ theorem cos_le_degEight (z : ℝ) :
     have hmono : MonotoneOn (fun r => ((((1 - r ^ 2 / 2) + r ^ 4 / 24) - r ^ 6 / 720) + r ^ 8 / 40320) - Real.cos r) (Set.Icc 0 w) :=
       monotoneOn_of_hasDerivWithinAt_nonneg (convex_Icc 0 w) (by fun_prop)
         (fun s hs => (hdiff s (interior_subset hs)).hasDerivWithinAt)
-        (fun s hs => sub_nonneg.mpr (sin_ge_degSeven (interior_subset hs).1))
+        (fun s hs => sub_nonneg.mpr (sin_ge_deg7 (interior_subset hs).1))
     have h0 := hmono ⟨le_rfl, hw⟩ ⟨hw, le_rfl⟩ hw
     simp at h0; linarith
   have habs := key |z| (abs_nonneg z)
@@ -183,7 +183,7 @@ theorem cos_le_degEight (z : ℝ) :
     _ = (z ^ 2) ^ 4 := by rw [h2]
     _ = z ^ 8 := by ring
   rwa [h2, h4, h6, h8, Real.cos_abs] at habs
-theorem sin_le_degNine {z : ℝ} (hz : 0 ≤ z) :
+theorem sin_le_deg9 {z : ℝ} (hz : 0 ≤ z) :
     Real.sin z ≤ ((((z - z ^ 3 / 6) + z ^ 5 / 120) - z ^ 7 / 5040) + z ^ 9 / 362880) := by
   have hdiff : ∀ s ∈ Set.Icc (0 : ℝ) z,
       HasDerivAt (fun r => ((((r - r ^ 3 / 6) + r ^ 5 / 120) - r ^ 7 / 5040) + r ^ 9 / 362880) - Real.sin r) (((((1 - s ^ 2 / 2) + s ^ 4 / 24) - s ^ 6 / 720) + s ^ 8 / 40320) - Real.cos s) s := by
@@ -202,10 +202,10 @@ theorem sin_le_degNine {z : ℝ} (hz : 0 ≤ z) :
   have hmono : MonotoneOn (fun r => ((((r - r ^ 3 / 6) + r ^ 5 / 120) - r ^ 7 / 5040) + r ^ 9 / 362880) - Real.sin r) (Set.Icc 0 z) :=
     monotoneOn_of_hasDerivWithinAt_nonneg (convex_Icc 0 z) (by fun_prop)
       (fun s hs => (hdiff s (interior_subset hs)).hasDerivWithinAt)
-      (fun s _ => sub_nonneg.mpr (cos_le_degEight s))
+      (fun s _ => sub_nonneg.mpr (cos_le_deg8 s))
   have h0 := hmono ⟨le_rfl, hz⟩ ⟨hz, le_rfl⟩ hz
   simp at h0; linarith
-theorem cos_ge_degTen (z : ℝ) :
+theorem cos_ge_deg10 (z : ℝ) :
     (((((1 - z ^ 2 / 2) + z ^ 4 / 24) - z ^ 6 / 720) + z ^ 8 / 40320) - z ^ 10 / 3628800) ≤ Real.cos z := by
   have key : ∀ w : ℝ, 0 ≤ w → (((((1 - w ^ 2 / 2) + w ^ 4 / 24) - w ^ 6 / 720) + w ^ 8 / 40320) - w ^ 10 / 3628800) ≤ Real.cos w := by
     intro w hw
@@ -228,7 +228,7 @@ theorem cos_ge_degTen (z : ℝ) :
     have hmono : MonotoneOn (fun r => Real.cos r - (((((1 - r ^ 2 / 2) + r ^ 4 / 24) - r ^ 6 / 720) + r ^ 8 / 40320) - r ^ 10 / 3628800)) (Set.Icc 0 w) :=
       monotoneOn_of_hasDerivWithinAt_nonneg (convex_Icc 0 w) (by fun_prop)
         (fun s hs => (hdiff s (interior_subset hs)).hasDerivWithinAt)
-        (fun s hs => sub_nonneg.mpr (sin_le_degNine (interior_subset hs).1))
+        (fun s hs => sub_nonneg.mpr (sin_le_deg9 (interior_subset hs).1))
     have h0 := hmono ⟨le_rfl, hw⟩ ⟨hw, le_rfl⟩ hw
     simp at h0; linarith
   have habs := key |z| (abs_nonneg z)
@@ -246,7 +246,7 @@ theorem cos_ge_degTen (z : ℝ) :
     _ = (z ^ 2) ^ 5 := by rw [h2]
     _ = z ^ 10 := by ring
   rwa [h2, h4, h6, h8, h10, Real.cos_abs] at habs
-theorem sin_ge_degEleven {z : ℝ} (hz : 0 ≤ z) :
+theorem sin_ge_deg11 {z : ℝ} (hz : 0 ≤ z) :
     (((((z - z ^ 3 / 6) + z ^ 5 / 120) - z ^ 7 / 5040) + z ^ 9 / 362880) - z ^ 11 / 39916800) ≤ Real.sin z := by
   have hdiff : ∀ s ∈ Set.Icc (0 : ℝ) z,
       HasDerivAt (fun r => Real.sin r - (((((r - r ^ 3 / 6) + r ^ 5 / 120) - r ^ 7 / 5040) + r ^ 9 / 362880) - r ^ 11 / 39916800)) (Real.cos s - (((((1 - s ^ 2 / 2) + s ^ 4 / 24) - s ^ 6 / 720) + s ^ 8 / 40320) - s ^ 10 / 3628800)) s := by
@@ -267,10 +267,10 @@ theorem sin_ge_degEleven {z : ℝ} (hz : 0 ≤ z) :
   have hmono : MonotoneOn (fun r => Real.sin r - (((((r - r ^ 3 / 6) + r ^ 5 / 120) - r ^ 7 / 5040) + r ^ 9 / 362880) - r ^ 11 / 39916800)) (Set.Icc 0 z) :=
     monotoneOn_of_hasDerivWithinAt_nonneg (convex_Icc 0 z) (by fun_prop)
       (fun s hs => (hdiff s (interior_subset hs)).hasDerivWithinAt)
-      (fun s _ => sub_nonneg.mpr (cos_ge_degTen s))
+      (fun s _ => sub_nonneg.mpr (cos_ge_deg10 s))
   have h0 := hmono ⟨le_rfl, hz⟩ ⟨hz, le_rfl⟩ hz
   simp at h0; linarith
-theorem cos_le_degTwelve (z : ℝ) :
+theorem cos_le_deg12 (z : ℝ) :
     Real.cos z ≤ ((((((1 - z ^ 2 / 2) + z ^ 4 / 24) - z ^ 6 / 720) + z ^ 8 / 40320) - z ^ 10 / 3628800) + z ^ 12 / 479001600) := by
   have key : ∀ w : ℝ, 0 ≤ w → Real.cos w ≤ ((((((1 - w ^ 2 / 2) + w ^ 4 / 24) - w ^ 6 / 720) + w ^ 8 / 40320) - w ^ 10 / 3628800) + w ^ 12 / 479001600) := by
     intro w hw
@@ -295,7 +295,7 @@ theorem cos_le_degTwelve (z : ℝ) :
     have hmono : MonotoneOn (fun r => ((((((1 - r ^ 2 / 2) + r ^ 4 / 24) - r ^ 6 / 720) + r ^ 8 / 40320) - r ^ 10 / 3628800) + r ^ 12 / 479001600) - Real.cos r) (Set.Icc 0 w) :=
       monotoneOn_of_hasDerivWithinAt_nonneg (convex_Icc 0 w) (by fun_prop)
         (fun s hs => (hdiff s (interior_subset hs)).hasDerivWithinAt)
-        (fun s hs => sub_nonneg.mpr (sin_ge_degEleven (interior_subset hs).1))
+        (fun s hs => sub_nonneg.mpr (sin_ge_deg11 (interior_subset hs).1))
     have h0 := hmono ⟨le_rfl, hw⟩ ⟨hw, le_rfl⟩ hw
     simp at h0; linarith
   have habs := key |z| (abs_nonneg z)
@@ -316,7 +316,7 @@ theorem cos_le_degTwelve (z : ℝ) :
     _ = (z ^ 2) ^ 6 := by rw [h2]
     _ = z ^ 12 := by ring
   rwa [h2, h4, h6, h8, h10, h12, Real.cos_abs] at habs
-theorem sin_le_degThirteen {z : ℝ} (hz : 0 ≤ z) :
+theorem sin_le_deg13 {z : ℝ} (hz : 0 ≤ z) :
     Real.sin z ≤ ((((((z - z ^ 3 / 6) + z ^ 5 / 120) - z ^ 7 / 5040) + z ^ 9 / 362880) - z ^ 11 / 39916800) + z ^ 13 / 6227020800) := by
   have hdiff : ∀ s ∈ Set.Icc (0 : ℝ) z,
       HasDerivAt (fun r => ((((((r - r ^ 3 / 6) + r ^ 5 / 120) - r ^ 7 / 5040) + r ^ 9 / 362880) - r ^ 11 / 39916800) + r ^ 13 / 6227020800) - Real.sin r) (((((((1 - s ^ 2 / 2) + s ^ 4 / 24) - s ^ 6 / 720) + s ^ 8 / 40320) - s ^ 10 / 3628800) + s ^ 12 / 479001600) - Real.cos s) s := by
@@ -339,10 +339,10 @@ theorem sin_le_degThirteen {z : ℝ} (hz : 0 ≤ z) :
   have hmono : MonotoneOn (fun r => ((((((r - r ^ 3 / 6) + r ^ 5 / 120) - r ^ 7 / 5040) + r ^ 9 / 362880) - r ^ 11 / 39916800) + r ^ 13 / 6227020800) - Real.sin r) (Set.Icc 0 z) :=
     monotoneOn_of_hasDerivWithinAt_nonneg (convex_Icc 0 z) (by fun_prop)
       (fun s hs => (hdiff s (interior_subset hs)).hasDerivWithinAt)
-      (fun s _ => sub_nonneg.mpr (cos_le_degTwelve s))
+      (fun s _ => sub_nonneg.mpr (cos_le_deg12 s))
   have h0 := hmono ⟨le_rfl, hz⟩ ⟨hz, le_rfl⟩ hz
   simp at h0; linarith
-theorem cos_ge_degFourteen (z : ℝ) :
+theorem cos_ge_deg14 (z : ℝ) :
     (((((((1 - z ^ 2 / 2) + z ^ 4 / 24) - z ^ 6 / 720) + z ^ 8 / 40320) - z ^ 10 / 3628800) + z ^ 12 / 479001600) - z ^ 14 / 87178291200) ≤ Real.cos z := by
   have key : ∀ w : ℝ, 0 ≤ w → (((((((1 - w ^ 2 / 2) + w ^ 4 / 24) - w ^ 6 / 720) + w ^ 8 / 40320) - w ^ 10 / 3628800) + w ^ 12 / 479001600) - w ^ 14 / 87178291200) ≤ Real.cos w := by
     intro w hw
@@ -369,7 +369,7 @@ theorem cos_ge_degFourteen (z : ℝ) :
     have hmono : MonotoneOn (fun r => Real.cos r - (((((((1 - r ^ 2 / 2) + r ^ 4 / 24) - r ^ 6 / 720) + r ^ 8 / 40320) - r ^ 10 / 3628800) + r ^ 12 / 479001600) - r ^ 14 / 87178291200)) (Set.Icc 0 w) :=
       monotoneOn_of_hasDerivWithinAt_nonneg (convex_Icc 0 w) (by fun_prop)
         (fun s hs => (hdiff s (interior_subset hs)).hasDerivWithinAt)
-        (fun s hs => sub_nonneg.mpr (sin_le_degThirteen (interior_subset hs).1))
+        (fun s hs => sub_nonneg.mpr (sin_le_deg13 (interior_subset hs).1))
     have h0 := hmono ⟨le_rfl, hw⟩ ⟨hw, le_rfl⟩ hw
     simp at h0; linarith
   have habs := key |z| (abs_nonneg z)
@@ -393,7 +393,7 @@ theorem cos_ge_degFourteen (z : ℝ) :
     _ = (z ^ 2) ^ 7 := by rw [h2]
     _ = z ^ 14 := by ring
   rwa [h2, h4, h6, h8, h10, h12, h14, Real.cos_abs] at habs
-theorem sin_ge_degFifteen {z : ℝ} (hz : 0 ≤ z) :
+theorem sin_ge_deg15 {z : ℝ} (hz : 0 ≤ z) :
     (((((((z - z ^ 3 / 6) + z ^ 5 / 120) - z ^ 7 / 5040) + z ^ 9 / 362880) - z ^ 11 / 39916800) + z ^ 13 / 6227020800) - z ^ 15 / 1307674368000) ≤ Real.sin z := by
   have hdiff : ∀ s ∈ Set.Icc (0 : ℝ) z,
       HasDerivAt (fun r => Real.sin r - (((((((r - r ^ 3 / 6) + r ^ 5 / 120) - r ^ 7 / 5040) + r ^ 9 / 362880) - r ^ 11 / 39916800) + r ^ 13 / 6227020800) - r ^ 15 / 1307674368000)) (Real.cos s - (((((((1 - s ^ 2 / 2) + s ^ 4 / 24) - s ^ 6 / 720) + s ^ 8 / 40320) - s ^ 10 / 3628800) + s ^ 12 / 479001600) - s ^ 14 / 87178291200)) s := by
@@ -418,10 +418,10 @@ theorem sin_ge_degFifteen {z : ℝ} (hz : 0 ≤ z) :
   have hmono : MonotoneOn (fun r => Real.sin r - (((((((r - r ^ 3 / 6) + r ^ 5 / 120) - r ^ 7 / 5040) + r ^ 9 / 362880) - r ^ 11 / 39916800) + r ^ 13 / 6227020800) - r ^ 15 / 1307674368000)) (Set.Icc 0 z) :=
     monotoneOn_of_hasDerivWithinAt_nonneg (convex_Icc 0 z) (by fun_prop)
       (fun s hs => (hdiff s (interior_subset hs)).hasDerivWithinAt)
-      (fun s _ => sub_nonneg.mpr (cos_ge_degFourteen s))
+      (fun s _ => sub_nonneg.mpr (cos_ge_deg14 s))
   have h0 := hmono ⟨le_rfl, hz⟩ ⟨hz, le_rfl⟩ hz
   simp at h0; linarith
-theorem cos_le_degSixteen (z : ℝ) :
+theorem cos_le_deg16 (z : ℝ) :
     Real.cos z ≤ ((((((((1 - z ^ 2 / 2) + z ^ 4 / 24) - z ^ 6 / 720) + z ^ 8 / 40320) - z ^ 10 / 3628800) + z ^ 12 / 479001600) - z ^ 14 / 87178291200) + z ^ 16 / 20922789888000) := by
   have key : ∀ w : ℝ, 0 ≤ w → Real.cos w ≤ ((((((((1 - w ^ 2 / 2) + w ^ 4 / 24) - w ^ 6 / 720) + w ^ 8 / 40320) - w ^ 10 / 3628800) + w ^ 12 / 479001600) - w ^ 14 / 87178291200) + w ^ 16 / 20922789888000) := by
     intro w hw
@@ -450,7 +450,7 @@ theorem cos_le_degSixteen (z : ℝ) :
     have hmono : MonotoneOn (fun r => ((((((((1 - r ^ 2 / 2) + r ^ 4 / 24) - r ^ 6 / 720) + r ^ 8 / 40320) - r ^ 10 / 3628800) + r ^ 12 / 479001600) - r ^ 14 / 87178291200) + r ^ 16 / 20922789888000) - Real.cos r) (Set.Icc 0 w) :=
       monotoneOn_of_hasDerivWithinAt_nonneg (convex_Icc 0 w) (by fun_prop)
         (fun s hs => (hdiff s (interior_subset hs)).hasDerivWithinAt)
-        (fun s hs => sub_nonneg.mpr (sin_ge_degFifteen (interior_subset hs).1))
+        (fun s hs => sub_nonneg.mpr (sin_ge_deg15 (interior_subset hs).1))
     have h0 := hmono ⟨le_rfl, hw⟩ ⟨hw, le_rfl⟩ hw
     simp at h0; linarith
   have habs := key |z| (abs_nonneg z)
@@ -567,31 +567,31 @@ theorem besselQuintic_neg_of_ge {z : ℝ} (hz : 8 ≤ z) :
   nlinarith
 
 /-- Trigonometric numerator `g₁₅(z) = P₆(z) sin z + Q₅(z) cos z` satisfying
-`omegaFifteen z = 135135 * omegaFifteenNum z / z¹³` for `z ≠ 0`. -/
-def omegaFifteenNum (z : ℝ) : ℝ :=
+`omega15 z = 135135 * omega15Num z / z¹³` for `z ≠ 0`. -/
+def omega15Num (z : ℝ) : ℝ :=
   besselSextic z * Real.sin z + besselQuintic z * Real.cos z
 
-theorem continuous_omegaFifteenNum : Continuous omegaFifteenNum := by
-  unfold omegaFifteenNum besselSextic besselQuintic
+theorem continuous_omega15Num : Continuous omega15Num := by
+  unfold omega15Num besselSextic besselQuintic
   fun_prop
 
-theorem omegaFifteen_eq_omegaFifteenNum {z : ℝ} (hz : z ≠ 0) :
-    omegaFifteen z = 135135 * omegaFifteenNum z / z ^ 13 := by
-  rw [omegaFifteen_of_ne_zero hz]
-  unfold omegaFifteenNum besselSextic besselQuintic
+theorem omega15_eq_omega15Num {z : ℝ} (hz : z ≠ 0) :
+    omega15 z = 135135 * omega15Num z / z ^ 13 := by
+  rw [omega15_of_ne_zero hz]
+  unfold omega15Num besselSextic besselQuintic
   ring
 
-theorem omegaFifteen_eq_zero_iff_omegaFifteenNum {z : ℝ} (hz : z ≠ 0) :
-    omegaFifteen z = 0 ↔ omegaFifteenNum z = 0 := by
-  rw [omegaFifteen_eq_omegaFifteenNum hz, div_eq_zero_iff]
+theorem omega15_eq_zero_iff_omega15Num {z : ℝ} (hz : z ≠ 0) :
+    omega15 z = 0 ↔ omega15Num z = 0 := by
+  rw [omega15_eq_omega15Num hz, div_eq_zero_iff]
   have h13 : z ^ 13 ≠ 0 := pow_ne_zero 13 hz
   simp [h13]
 
-theorem hasDerivAt_omegaFifteenNum (z : ℝ) :
-    HasDerivAt omegaFifteenNum
+theorem hasDerivAt_omega15Num (z : ℝ) :
+    HasDerivAt omega15Num
       (15 * z * (z ^ 4 - 28 * z ^ 2 + 63) * Real.sin z -
         z ^ 2 * (z ^ 4 - 105 * z ^ 2 + 945) * Real.cos z) z := by
-  unfold omegaFifteenNum besselSextic besselQuintic
+  unfold omega15Num besselSextic besselQuintic
   have hp : HasDerivAt (fun u : ℝ => -u ^ 6 + 210 * u ^ 4 - 4725 * u ^ 2 + 10395)
       (-6 * z ^ 5 + 840 * z ^ 3 - 9450 * z) z := by
     have h := ((((hasDerivAt_pow 6 z).neg).add ((hasDerivAt_pow 4 z).const_mul 210)).sub
@@ -628,7 +628,7 @@ private theorem derivCosCoeff_pos_of_ge {z : ℝ} (hz : 10 ≤ z) :
 
 /-! ## Global Degree-14 Lower Envelope and Complete Root Isolation of `Ω₁₅` on `(0, 17π/2]` -/
 
-private theorem hasDerivAt_poly_oddTwentySeven
+private theorem hasDerivAt_poly_odd27
     (c0 c1 c2 c3 c4 c5 c6 c7 c8 c9 c10 c11 c12 c13 : ℝ) (u : ℝ) :
     HasDerivAt (fun v : ℝ => c0 * v + c1 * v ^ 3 + c2 * v ^ 5 + c3 * v ^ 7 + c4 * v ^ 9 + c5 * v ^ 11 + c6 * v ^ 13 + c7 * v ^ 15 + c8 * v ^ 17 + c9 * v ^ 19 + c10 * v ^ 21 + c11 * v ^ 23 + c12 * v ^ 25 + c13 * v ^ 27)
       (c0 + 3 * c1 * u ^ 2 + 5 * c2 * u ^ 4 + 7 * c3 * u ^ 6 + 9 * c4 * u ^ 8 + 11 * c5 * u ^ 10 + 13 * c6 * u ^ 12 + 15 * c7 * u ^ 14 + 17 * c8 * u ^ 16 + 19 * c9 * u ^ 18 + 21 * c10 * u ^ 20 + 23 * c11 * u ^ 22 + 25 * c12 * u ^ 24 + 27 * c13 * u ^ 26) u := by
@@ -662,13 +662,13 @@ private theorem hasDerivAt_poly_oddTwentySeven
   convert s13 using 1
   push_cast; ring
 
-/-- Universal degree-14 lower bound on `omegaFifteen x` for all `x ∈ ℝ`, obtained by integrating
-`cos_ge_degFourteen` against the ultraspherical weight `(3003 / 2048) (1 - u²)⁶`. -/
-theorem omegaFifteen_ge_degFourteen (x : ℝ) :
+/-- Universal degree-14 lower bound on `omega15 x` for all `x ∈ ℝ`, obtained by integrating
+`cos_ge_deg14` against the ultraspherical weight `(3003 / 2048) (1 - u²)⁶`. -/
+theorem omega15_ge_deg14 (x : ℝ) :
     1 - x ^ 2 / 30 + x ^ 4 / 2040 - x ^ 6 / 232560 + x ^ 8 / 39070080 -
       x ^ 10 / 8986118400 + x ^ 12 / 2695835520000 - x ^ 14 / 1019025826560000 ≤
-      omegaFifteen x := by
-  rw [omegaFifteen_eq_integral]
+      omega15 x := by
+  rw [omega15_eq_integral]
   let P14 : ℝ → ℝ := fun z =>
     1 - z ^ 2 / 2 + z ^ 4 / 24 - z ^ 6 / 720 + z ^ 8 / 40320 -
       z ^ 10 / 3628800 + z ^ 12 / 479001600 - z ^ 14 / 87178291200
@@ -695,7 +695,7 @@ theorem omegaFifteen_ge_degFourteen (x : ℝ) :
     have hd : ∀ u ∈ Set.uIcc (-1 : ℝ) 1,
         HasDerivAt F ((1 - u ^ 2) ^ 6 * P14 (x * u)) u := by
       intro u _
-      have h := hasDerivAt_poly_oddTwentySeven
+      have h := hasDerivAt_poly_odd27
         ((1 : ℝ))
         ((-2 : ℝ) + (-1 / 6 : ℝ) * x ^ 2)
         ((3 : ℝ) + (1 / 120 : ℝ) * x ^ 4 + (3 / 5 : ℝ) * x ^ 2)
@@ -725,15 +725,15 @@ theorem omegaFifteen_ge_degFourteen (x : ℝ) :
       ((by fun_prop : Continuous fun u : ℝ => (1 - u ^ 2) ^ 6 * P14 (x * u)).intervalIntegrable _ _)
       ((by fun_prop : Continuous fun u : ℝ => (1 - u ^ 2) ^ 6 * Real.cos (x * u)).intervalIntegrable _ _) ?_
     intro u _
-    exact mul_le_mul_of_nonneg_left (cos_ge_degFourteen (x * u)) (by positivity)
+    exact mul_le_mul_of_nonneg_left (cos_ge_deg14 (x * u)) (by positivity)
   linarith
 
-theorem omegaFifteen_pos_of_le_three_pi {x : ℝ} (hx0 : 0 ≤ x) (hx1 : x ≤ 3 * Real.pi) :
-    0 < omegaFifteen x := by
+theorem omega15_pos_of_le_three_pi {x : ℝ} (hx0 : 0 ≤ x) (hx1 : x ≤ 3 * Real.pi) :
+    0 < omega15 x := by
   have hpi : Real.pi < (315 : ℝ) / 100 := by
     have := Real.pi_lt_d20; norm_num at this ⊢; linarith
   have hx_lt : x < (946 : ℝ) / 100 := by linarith
-  have hdec := omegaFifteen_ge_degFourteen x
+  have hdec := omega15_ge_deg14 x
   let s : ℝ := x ^ 2
   have hs0 : 0 ≤ s := sq_nonneg x
   have hs1 : 0 < 90 - s := by dsimp [s]; nlinarith
@@ -764,10 +764,10 @@ theorem omegaFifteen_pos_of_le_three_pi {x : ℝ} (hx0 : 0 ≤ x) (hx1 : x ≤ 3
     linarith
   linarith
 
-theorem omegaFifteenNum_pos_Ioc_three_pi {x : ℝ} (hx0 : 0 < x) (hx1 : x ≤ 3 * Real.pi) :
-    0 < omegaFifteenNum x := by
-  have hom := omegaFifteen_pos_of_le_three_pi hx0.le hx1
-  rw [omegaFifteen_eq_omegaFifteenNum hx0.ne'] at hom
+theorem omega15Num_pos_Ioc_three_pi {x : ℝ} (hx0 : 0 < x) (hx1 : x ≤ 3 * Real.pi) :
+    0 < omega15Num x := by
+  have hom := omega15_pos_of_le_three_pi hx0.le hx1
+  rw [omega15_eq_omega15Num hx0.ne'] at hom
   have hx13 : 0 < x ^ 13 := pow_pos hx0 13
   have hnum := (div_pos_iff_of_pos_right hx13).mp hom
   linarith
@@ -787,11 +787,11 @@ private theorem sin_cos_not_both_zero (u : ℝ) {a b : ℝ} (ha : 0 < a) (hb : 0
     have h2 : 0 ≤ b * Real.cos u := mul_nonneg hb.le hc
     linarith [mul_pos ha hsin_pos]
 
-theorem strictAntiOn_omegaFifteenNum_first :
-    StrictAntiOn omegaFifteenNum (Set.Icc (3 * Real.pi) (7 * Real.pi / 2)) := by
+theorem strictAntiOn_omega15Num_first :
+    StrictAntiOn omega15Num (Set.Icc (3 * Real.pi) (7 * Real.pi / 2)) := by
   refine strictAntiOn_of_hasDerivWithinAt_neg (convex_Icc _ _)
-    continuous_omegaFifteenNum.continuousOn
-    (fun z _ => (hasDerivAt_omegaFifteenNum z).hasDerivWithinAt) ?_
+    continuous_omega15Num.continuousOn
+    (fun z _ => (hasDerivAt_omega15Num z).hasDerivWithinAt) ?_
   intro z hz
   rw [interior_Icc] at hz
   have hpi_lo : (31415 : ℝ) / 10000 < Real.pi := by
@@ -828,7 +828,7 @@ theorem strictAntiOn_omegaFifteenNum_first :
     have hu_gt : (315 : ℝ) / 1000 < u := by dsimp [u]; linarith
     have hu_lt85 : u < (8 : ℝ) / 5 := by linarith
     have hsin_lb : u / 2 ≤ Real.sin u := by
-      have h3 := sin_ge_degThree hu0.le
+      have h3 := sin_ge_deg3 hu0.le
       have hu2 : u ^ 2 ≤ (8 / 5 : ℝ) ^ 2 := by nlinarith
       nlinarith
     have hsc_lb : (800000 : ℝ) < 15 * z * (z ^ 4 - 28 * z ^ 2 + 63) := by
@@ -852,9 +852,9 @@ theorem strictAntiOn_omegaFifteenNum_first :
       nlinarith
     nlinarith
 
-theorem omegaFifteenNum_neg_Icc_second {x : ℝ}
+theorem omega15Num_neg_Icc_second {x : ℝ}
     (hx : x ∈ Set.Icc (7 * Real.pi / 2) (9 * Real.pi / 2)) :
-    omegaFifteenNum x < 0 := by
+    omega15Num x < 0 := by
   have hpi_lo : (31415 : ℝ) / 10000 < Real.pi := by
     have := Real.pi_gt_d20; norm_num at this ⊢; linarith
   have hpi_hi : Real.pi < (31416 : ℝ) / 10000 := by
@@ -875,7 +875,7 @@ theorem omegaFifteenNum_neg_Icc_second {x : ℝ}
     have hp_pos : 0 < besselSextic x := besselSextic_pos_on_band (by linarith [hx.1]) (by linarith)
     have hq_neg : 0 < -besselQuintic x := neg_pos.mpr (besselQuintic_neg_of_ge (by linarith [hx.1]))
     have hpos := sin_cos_not_both_zero u hp_pos hq_neg hs_nn hc_nn
-    unfold omegaFifteenNum
+    unfold omega15Num
     rw [hsin, hcos]; linarith
   · push Not at h4pi
     let u : ℝ := x - 4 * Real.pi
@@ -892,7 +892,7 @@ theorem omegaFifteenNum_neg_Icc_second {x : ℝ}
     · have hp_neg : 0 < -besselSextic x := neg_pos.mpr (besselSextic_neg_of_ge h136)
       have hq_neg : 0 < -besselQuintic x := neg_pos.mpr (besselQuintic_neg_of_ge (by linarith))
       have hpos := sin_cos_not_both_zero u hp_neg hq_neg hs_nn hc_nn
-      unfold omegaFifteenNum
+      unfold omega15Num
       rw [hsin, hcos]; linarith
     · push Not at h136
       have hu_ub : u < (1034 : ℝ) / 1000 := by dsimp [u]; linarith
@@ -926,16 +926,16 @@ theorem omegaFifteenNum_neg_Icc_second {x : ℝ}
         have hrew : -21 * x ^ 5 + 1260 * x ^ 3 - 10395 * x =
             -x * (21 * (s - 30) ^ 2 - 8505) := by dsimp [s]; ring
         rw [hrew]; nlinarith
-      unfold omegaFifteenNum
+      unfold omega15Num
       rw [hsin, hcos]
       nlinarith
 
-private theorem strictMonoOn_omegaFifteenNum_qTwo (k : ℕ) (hk : 2 ≤ k) :
-    StrictMonoOn omegaFifteenNum
+private theorem strictMonoOn_omega15Num_qTwo (k : ℕ) (hk : 2 ≤ k) :
+    StrictMonoOn omega15Num
       (Set.Icc ((4 * (k : ℝ) + 1) * Real.pi / 2) ((2 * (k : ℝ) + 1) * Real.pi)) := by
   refine strictMonoOn_of_hasDerivWithinAt_pos (convex_Icc _ _)
-    continuous_omegaFifteenNum.continuousOn
-    (fun z _ => (hasDerivAt_omegaFifteenNum z).hasDerivWithinAt) ?_
+    continuous_omega15Num.continuousOn
+    (fun z _ => (hasDerivAt_omega15Num z).hasDerivWithinAt) ?_
   intro z hz
   rw [interior_Icc] at hz
   have hk_r : (2 : ℝ) ≤ (k : ℝ) := by exact_mod_cast hk
@@ -955,12 +955,12 @@ private theorem strictMonoOn_omegaFifteenNum_qTwo (k : ℕ) (hk : 2 ≤ k) :
   rw [hsin, hcos]
   nlinarith
 
-private theorem strictAntiOn_omegaFifteenNum_qFour (k : ℕ) (hk : 2 ≤ k) :
-    StrictAntiOn omegaFifteenNum
+private theorem strictAntiOn_omega15Num_qFour (k : ℕ) (hk : 2 ≤ k) :
+    StrictAntiOn omega15Num
       (Set.Icc ((4 * (k : ℝ) + 3) * Real.pi / 2) ((2 * (k : ℝ) + 2) * Real.pi)) := by
   refine strictAntiOn_of_hasDerivWithinAt_neg (convex_Icc _ _)
-    continuous_omegaFifteenNum.continuousOn
-    (fun z _ => (hasDerivAt_omegaFifteenNum z).hasDerivWithinAt) ?_
+    continuous_omega15Num.continuousOn
+    (fun z _ => (hasDerivAt_omega15Num z).hasDerivWithinAt) ?_
   intro z hz
   rw [interior_Icc] at hz
   have hk_r : (2 : ℝ) ≤ (k : ℝ) := by exact_mod_cast hk
@@ -980,9 +980,9 @@ private theorem strictAntiOn_omegaFifteenNum_qFour (k : ℕ) (hk : 2 ≤ k) :
   rw [hsin, hcos]
   nlinarith
 
-private theorem omegaFifteenNum_pos_qThree (k : ℕ) (hk : 2 ≤ k) {x : ℝ}
+private theorem omega15Num_pos_qThree (k : ℕ) (hk : 2 ≤ k) {x : ℝ}
     (hx : x ∈ Set.Icc ((2 * (k : ℝ) + 1) * Real.pi) ((4 * (k : ℝ) + 3) * Real.pi / 2)) :
-    0 < omegaFifteenNum x := by
+    0 < omega15Num x := by
   have hk_r : (2 : ℝ) ≤ (k : ℝ) := by exact_mod_cast hk
   have hpi : (314 : ℝ) / 100 < Real.pi := by have := Real.pi_gt_d20; norm_num at this ⊢; linarith
   let u : ℝ := x - (2 * (k : ℝ) + 1) * Real.pi
@@ -996,12 +996,12 @@ private theorem omegaFifteenNum_pos_qThree (k : ℕ) (hk : 2 ≤ k) {x : ℝ}
   have hp_neg : 0 < -besselSextic x := neg_pos.mpr (besselSextic_neg_of_ge (by nlinarith [hx.1, hk_r, hpi]))
   have hq_neg : 0 < -besselQuintic x := neg_pos.mpr (besselQuintic_neg_of_ge (by nlinarith [hx.1, hk_r, hpi]))
   have hpos := sin_cos_not_both_zero u hp_neg hq_neg hs_nn hc_nn
-  unfold omegaFifteenNum
+  unfold omega15Num
   rw [hsin, hcos]; linarith
 
-private theorem omegaFifteenNum_neg_qOne (k : ℕ) (hk : 3 ≤ k) {x : ℝ}
+private theorem omega15Num_neg_qOne (k : ℕ) (hk : 3 ≤ k) {x : ℝ}
     (hx : x ∈ Set.Icc ((2 * (k : ℝ)) * Real.pi) ((4 * (k : ℝ) + 1) * Real.pi / 2)) :
-    omegaFifteenNum x < 0 := by
+    omega15Num x < 0 := by
   have hk_r : (3 : ℝ) ≤ (k : ℝ) := by exact_mod_cast hk
   have hpi : (314 : ℝ) / 100 < Real.pi := by have := Real.pi_gt_d20; norm_num at this ⊢; linarith
   let u : ℝ := x - (2 * (k : ℝ)) * Real.pi
@@ -1015,77 +1015,77 @@ private theorem omegaFifteenNum_neg_qOne (k : ℕ) (hk : 3 ≤ k) {x : ℝ}
   have hp_neg : 0 < -besselSextic x := neg_pos.mpr (besselSextic_neg_of_ge (by nlinarith [hx.1, hk_r, hpi]))
   have hq_neg : 0 < -besselQuintic x := neg_pos.mpr (besselQuintic_neg_of_ge (by nlinarith [hx.1, hk_r, hpi]))
   have hpos := sin_cos_not_both_zero u hp_neg hq_neg hs_nn hc_nn
-  unfold omegaFifteenNum
+  unfold omega15Num
   rw [hsin, hcos]; linarith
 
-theorem strictMonoOn_omegaFifteenNum_second :
-    StrictMonoOn omegaFifteenNum (Set.Icc (9 * Real.pi / 2) (5 * Real.pi)) := by
+theorem strictMonoOn_omega15Num_second :
+    StrictMonoOn omega15Num (Set.Icc (9 * Real.pi / 2) (5 * Real.pi)) := by
   simpa [ (by norm_num : (4 * (2 : ℝ) + 1) = 9), (by norm_num : (2 * (2 : ℝ) + 1) = 5) ]
-    using strictMonoOn_omegaFifteenNum_qTwo 2 (by decide)
+    using strictMonoOn_omega15Num_qTwo 2 (by decide)
 
-theorem strictAntiOn_omegaFifteenNum_third :
-    StrictAntiOn omegaFifteenNum (Set.Icc (11 * Real.pi / 2) (6 * Real.pi)) := by
+theorem strictAntiOn_omega15Num_third :
+    StrictAntiOn omega15Num (Set.Icc (11 * Real.pi / 2) (6 * Real.pi)) := by
   simpa [ (by norm_num : (4 * (2 : ℝ) + 3) = 11), (by norm_num : (2 * (2 : ℝ) + 2) = 6) ]
-    using strictAntiOn_omegaFifteenNum_qFour 2 (by decide)
+    using strictAntiOn_omega15Num_qFour 2 (by decide)
 
-theorem strictMonoOn_omegaFifteenNum_fourth :
-    StrictMonoOn omegaFifteenNum (Set.Icc (13 * Real.pi / 2) (7 * Real.pi)) := by
+theorem strictMonoOn_omega15Num_fourth :
+    StrictMonoOn omega15Num (Set.Icc (13 * Real.pi / 2) (7 * Real.pi)) := by
   simpa [ (by norm_num : (4 * (3 : ℝ) + 1) = 13), (by norm_num : (2 * (3 : ℝ) + 1) = 7) ]
-    using strictMonoOn_omegaFifteenNum_qTwo 3 (by decide)
+    using strictMonoOn_omega15Num_qTwo 3 (by decide)
 
-theorem strictAntiOn_omegaFifteenNum_fifth :
-    StrictAntiOn omegaFifteenNum (Set.Icc (15 * Real.pi / 2) (8 * Real.pi)) := by
+theorem strictAntiOn_omega15Num_fifth :
+    StrictAntiOn omega15Num (Set.Icc (15 * Real.pi / 2) (8 * Real.pi)) := by
   simpa [ (by norm_num : (4 * (3 : ℝ) + 3) = 15), (by norm_num : (2 * (3 : ℝ) + 2) = 8) ]
-    using strictAntiOn_omegaFifteenNum_qFour 3 (by decide)
+    using strictAntiOn_omega15Num_qFour 3 (by decide)
 
 /-! ## Existence, Uniqueness, and `10⁻¹⁰` Rational Enclosures of `z₁, z₂, z₃, z₄, z₅` -/
 
 private theorem existsUnique_root_of_anti {a b : ℝ} (ha : 0 < a) (hab : a < b)
-    (hfa : 0 < omegaFifteenNum a) (hfb : omegaFifteenNum b < 0)
-    (hanti : StrictAntiOn omegaFifteenNum (Set.Icc a b)) :
-    ∃! z : ℝ, z ∈ Set.Ioo a b ∧ omegaFifteen z = 0 := by
-  have hivt : (0 : ℝ) ∈ omegaFifteenNum '' Set.Icc a b :=
-    intermediate_value_Icc' hab.le continuous_omegaFifteenNum.continuousOn ⟨hfb.le, hfa.le⟩
+    (hfa : 0 < omega15Num a) (hfb : omega15Num b < 0)
+    (hanti : StrictAntiOn omega15Num (Set.Icc a b)) :
+    ∃! z : ℝ, z ∈ Set.Ioo a b ∧ omega15 z = 0 := by
+  have hivt : (0 : ℝ) ∈ omega15Num '' Set.Icc a b :=
+    intermediate_value_Icc' hab.le continuous_omega15Num.continuousOn ⟨hfb.le, hfa.le⟩
   rcases hivt with ⟨z, hz_mem, hz_zero⟩
   have hz_ne_a : z ≠ a := by rintro rfl; linarith
   have hz_ne_b : z ≠ b := by rintro rfl; linarith
   have hz_ioo : z ∈ Set.Ioo a b := ⟨lt_of_le_of_ne hz_mem.1 hz_ne_a.symm, lt_of_le_of_ne hz_mem.2 hz_ne_b⟩
   have hz_pos : 0 < z := ha.trans hz_ioo.1
-  refine ⟨z, ⟨hz_ioo, (omegaFifteen_eq_zero_iff_omegaFifteenNum hz_pos.ne').mpr hz_zero⟩, ?_⟩
+  refine ⟨z, ⟨hz_ioo, (omega15_eq_zero_iff_omega15Num hz_pos.ne').mpr hz_zero⟩, ?_⟩
   rintro w ⟨hw_ioo, hw_om⟩
   have hw_pos : 0 < w := ha.trans hw_ioo.1
-  have hw_zero := (omegaFifteen_eq_zero_iff_omegaFifteenNum hw_pos.ne').mp hw_om
+  have hw_zero := (omega15_eq_zero_iff_omega15Num hw_pos.ne').mp hw_om
   by_contra hne
   rcases lt_or_gt_of_ne hne with hlt | hgt
   · have := hanti (Ioo_subset_Icc_self hw_ioo) (Ioo_subset_Icc_self hz_ioo) hlt; linarith
   · have := hanti (Ioo_subset_Icc_self hz_ioo) (Ioo_subset_Icc_self hw_ioo) hgt; linarith
 
 private theorem existsUnique_root_of_mono {a b : ℝ} (ha : 0 < a) (hab : a < b)
-    (hfa : omegaFifteenNum a < 0) (hfb : 0 < omegaFifteenNum b)
-    (hmono : StrictMonoOn omegaFifteenNum (Set.Icc a b)) :
-    ∃! z : ℝ, z ∈ Set.Ioo a b ∧ omegaFifteen z = 0 := by
-  have hivt : (0 : ℝ) ∈ omegaFifteenNum '' Set.Icc a b :=
-    intermediate_value_Icc hab.le continuous_omegaFifteenNum.continuousOn ⟨hfa.le, hfb.le⟩
+    (hfa : omega15Num a < 0) (hfb : 0 < omega15Num b)
+    (hmono : StrictMonoOn omega15Num (Set.Icc a b)) :
+    ∃! z : ℝ, z ∈ Set.Ioo a b ∧ omega15 z = 0 := by
+  have hivt : (0 : ℝ) ∈ omega15Num '' Set.Icc a b :=
+    intermediate_value_Icc hab.le continuous_omega15Num.continuousOn ⟨hfa.le, hfb.le⟩
   rcases hivt with ⟨z, hz_mem, hz_zero⟩
   have hz_ne_a : z ≠ a := by rintro rfl; linarith
   have hz_ne_b : z ≠ b := by rintro rfl; linarith
   have hz_ioo : z ∈ Set.Ioo a b := ⟨lt_of_le_of_ne hz_mem.1 hz_ne_a.symm, lt_of_le_of_ne hz_mem.2 hz_ne_b⟩
   have hz_pos : 0 < z := ha.trans hz_ioo.1
-  refine ⟨z, ⟨hz_ioo, (omegaFifteen_eq_zero_iff_omegaFifteenNum hz_pos.ne').mpr hz_zero⟩, ?_⟩
+  refine ⟨z, ⟨hz_ioo, (omega15_eq_zero_iff_omega15Num hz_pos.ne').mpr hz_zero⟩, ?_⟩
   rintro w ⟨hw_ioo, hw_om⟩
   have hw_pos : 0 < w := ha.trans hw_ioo.1
-  have hw_zero := (omegaFifteen_eq_zero_iff_omegaFifteenNum hw_pos.ne').mp hw_om
+  have hw_zero := (omega15_eq_zero_iff_omega15Num hw_pos.ne').mp hw_om
   by_contra hne
   rcases lt_or_gt_of_ne hne with hlt | hgt
   · have := hmono (Ioo_subset_Icc_self hw_ioo) (Ioo_subset_Icc_self hz_ioo) hlt; linarith
   · have := hmono (Ioo_subset_Icc_self hz_ioo) (Ioo_subset_Icc_self hw_ioo) hgt; linarith
 
 theorem existsUnique_firstBesselRoot :
-    ∃! z : ℝ, z ∈ Set.Ioo (3 * Real.pi) (7 * Real.pi / 2) ∧ omegaFifteen z = 0 :=
+    ∃! z : ℝ, z ∈ Set.Ioo (3 * Real.pi) (7 * Real.pi / 2) ∧ omega15 z = 0 :=
   existsUnique_root_of_anti (by linarith [Real.pi_pos]) (by linarith [Real.pi_pos])
-    (omegaFifteenNum_pos_Ioc_three_pi (by linarith [Real.pi_pos]) le_rfl)
-    (omegaFifteenNum_neg_Icc_second ⟨le_rfl, by linarith [Real.pi_pos]⟩)
-    strictAntiOn_omegaFifteenNum_first
+    (omega15Num_pos_Ioc_three_pi (by linarith [Real.pi_pos]) le_rfl)
+    (omega15Num_neg_Icc_second ⟨le_rfl, by linarith [Real.pi_pos]⟩)
+    strictAntiOn_omega15Num_first
 
 /-- First positive root `z₁ ≈ 10.5128354081` of `Ω₁₅(z) = 0`. -/
 def firstBesselRoot : ℝ := Classical.choose existsUnique_firstBesselRoot.exists
@@ -1093,23 +1093,23 @@ def firstBesselRoot : ℝ := Classical.choose existsUnique_firstBesselRoot.exist
 theorem firstBesselRoot_mem : firstBesselRoot ∈ Set.Ioo (3 * Real.pi) (7 * Real.pi / 2) :=
   (Classical.choose_spec existsUnique_firstBesselRoot.exists).1
 
-theorem omegaFifteen_firstBesselRoot : omegaFifteen firstBesselRoot = 0 :=
+theorem omega15_firstBesselRoot : omega15 firstBesselRoot = 0 :=
   (Classical.choose_spec existsUnique_firstBesselRoot.exists).2
 
 theorem firstBesselRoot_pos : 0 < firstBesselRoot := by linarith [firstBesselRoot_mem.1, Real.pi_pos]
 
-theorem omegaFifteenNum_firstBesselRoot : omegaFifteenNum firstBesselRoot = 0 :=
-  (omegaFifteen_eq_zero_iff_omegaFifteenNum firstBesselRoot_pos.ne').mp omegaFifteen_firstBesselRoot
+theorem omega15Num_firstBesselRoot : omega15Num firstBesselRoot = 0 :=
+  (omega15_eq_zero_iff_omega15Num firstBesselRoot_pos.ne').mp omega15_firstBesselRoot
 
 theorem existsUnique_secondBesselRoot :
-    ∃! z : ℝ, z ∈ Set.Ioo (9 * Real.pi / 2) (5 * Real.pi) ∧ omegaFifteen z = 0 :=
+    ∃! z : ℝ, z ∈ Set.Ioo (9 * Real.pi / 2) (5 * Real.pi) ∧ omega15 z = 0 :=
   existsUnique_root_of_mono (by linarith [Real.pi_pos]) (by linarith [Real.pi_pos])
-    (omegaFifteenNum_neg_Icc_second ⟨by linarith [Real.pi_pos], le_rfl⟩)
+    (omega15Num_neg_Icc_second ⟨by linarith [Real.pi_pos], le_rfl⟩)
     (by
-      have := omegaFifteenNum_pos_qThree 2 (by decide)
+      have := omega15Num_pos_qThree 2 (by decide)
         (x := 5 * Real.pi) ⟨by norm_num, by linarith [Real.pi_pos]⟩
       simpa [(by norm_num : (2 * (2 : ℝ) + 1) = 5)] using this)
-    strictMonoOn_omegaFifteenNum_second
+    strictMonoOn_omega15Num_second
 
 /-- Second positive root `z₂ ≈ 14.2073924588` of `Ω₁₅(z) = 0`. -/
 def secondBesselRoot : ℝ := Classical.choose existsUnique_secondBesselRoot.exists
@@ -1117,26 +1117,26 @@ def secondBesselRoot : ℝ := Classical.choose existsUnique_secondBesselRoot.exi
 theorem secondBesselRoot_mem : secondBesselRoot ∈ Set.Ioo (9 * Real.pi / 2) (5 * Real.pi) :=
   (Classical.choose_spec existsUnique_secondBesselRoot.exists).1
 
-theorem omegaFifteen_secondBesselRoot : omegaFifteen secondBesselRoot = 0 :=
+theorem omega15_secondBesselRoot : omega15 secondBesselRoot = 0 :=
   (Classical.choose_spec existsUnique_secondBesselRoot.exists).2
 
 theorem secondBesselRoot_pos : 0 < secondBesselRoot := by linarith [secondBesselRoot_mem.1, Real.pi_pos]
 
-theorem omegaFifteenNum_secondBesselRoot : omegaFifteenNum secondBesselRoot = 0 :=
-  (omegaFifteen_eq_zero_iff_omegaFifteenNum secondBesselRoot_pos.ne').mp omegaFifteen_secondBesselRoot
+theorem omega15Num_secondBesselRoot : omega15Num secondBesselRoot = 0 :=
+  (omega15_eq_zero_iff_omega15Num secondBesselRoot_pos.ne').mp omega15_secondBesselRoot
 
 theorem existsUnique_thirdBesselRoot :
-    ∃! z : ℝ, z ∈ Set.Ioo (11 * Real.pi / 2) (6 * Real.pi) ∧ omegaFifteen z = 0 :=
+    ∃! z : ℝ, z ∈ Set.Ioo (11 * Real.pi / 2) (6 * Real.pi) ∧ omega15 z = 0 :=
   existsUnique_root_of_anti (by linarith [Real.pi_pos]) (by linarith [Real.pi_pos])
     (by
-      have := omegaFifteenNum_pos_qThree 2 (by decide)
+      have := omega15Num_pos_qThree 2 (by decide)
         (x := 11 * Real.pi / 2) ⟨by linarith [Real.pi_pos], by norm_num⟩
       simpa [(by norm_num : (4 * (2 : ℝ) + 3) = 11)] using this)
     (by
-      have := omegaFifteenNum_neg_qOne 3 (by decide)
+      have := omega15Num_neg_qOne 3 (by decide)
         (x := 6 * Real.pi) ⟨by norm_num, by linarith [Real.pi_pos]⟩
       simpa [(by norm_num : (2 * (3 : ℝ)) = 6)] using this)
-    strictAntiOn_omegaFifteenNum_third
+    strictAntiOn_omega15Num_third
 
 /-- Third positive root `z₃ ≈ 17.6479748702` of `Ω₁₅(z) = 0`. -/
 def thirdBesselRoot : ℝ := Classical.choose existsUnique_thirdBesselRoot.exists
@@ -1144,26 +1144,26 @@ def thirdBesselRoot : ℝ := Classical.choose existsUnique_thirdBesselRoot.exist
 theorem thirdBesselRoot_mem : thirdBesselRoot ∈ Set.Ioo (11 * Real.pi / 2) (6 * Real.pi) :=
   (Classical.choose_spec existsUnique_thirdBesselRoot.exists).1
 
-theorem omegaFifteen_thirdBesselRoot : omegaFifteen thirdBesselRoot = 0 :=
+theorem omega15_thirdBesselRoot : omega15 thirdBesselRoot = 0 :=
   (Classical.choose_spec existsUnique_thirdBesselRoot.exists).2
 
 theorem thirdBesselRoot_pos : 0 < thirdBesselRoot := by linarith [thirdBesselRoot_mem.1, Real.pi_pos]
 
-theorem omegaFifteenNum_thirdBesselRoot : omegaFifteenNum thirdBesselRoot = 0 :=
-  (omegaFifteen_eq_zero_iff_omegaFifteenNum thirdBesselRoot_pos.ne').mp omegaFifteen_thirdBesselRoot
+theorem omega15Num_thirdBesselRoot : omega15Num thirdBesselRoot = 0 :=
+  (omega15_eq_zero_iff_omega15Num thirdBesselRoot_pos.ne').mp omega15_thirdBesselRoot
 
 theorem existsUnique_fourthBesselRoot :
-    ∃! z : ℝ, z ∈ Set.Ioo (13 * Real.pi / 2) (7 * Real.pi) ∧ omegaFifteen z = 0 :=
+    ∃! z : ℝ, z ∈ Set.Ioo (13 * Real.pi / 2) (7 * Real.pi) ∧ omega15 z = 0 :=
   existsUnique_root_of_mono (by linarith [Real.pi_pos]) (by linarith [Real.pi_pos])
     (by
-      have := omegaFifteenNum_neg_qOne 3 (by decide)
+      have := omega15Num_neg_qOne 3 (by decide)
         (x := 13 * Real.pi / 2) ⟨by linarith [Real.pi_pos], by norm_num⟩
       simpa [(by norm_num : (4 * (3 : ℝ) + 1) = 13)] using this)
     (by
-      have := omegaFifteenNum_pos_qThree 3 (by decide)
+      have := omega15Num_pos_qThree 3 (by decide)
         (x := 7 * Real.pi) ⟨by norm_num, by linarith [Real.pi_pos]⟩
       simpa [(by norm_num : (2 * (3 : ℝ) + 1) = 7)] using this)
-    strictMonoOn_omegaFifteenNum_fourth
+    strictMonoOn_omega15Num_fourth
 
 /-- Fourth positive root `z₄ ≈ 20.9834630689` of `Ω₁₅(z) = 0`. -/
 def fourthBesselRoot : ℝ := Classical.choose existsUnique_fourthBesselRoot.exists
@@ -1171,26 +1171,26 @@ def fourthBesselRoot : ℝ := Classical.choose existsUnique_fourthBesselRoot.exi
 theorem fourthBesselRoot_mem : fourthBesselRoot ∈ Set.Ioo (13 * Real.pi / 2) (7 * Real.pi) :=
   (Classical.choose_spec existsUnique_fourthBesselRoot.exists).1
 
-theorem omegaFifteen_fourthBesselRoot : omegaFifteen fourthBesselRoot = 0 :=
+theorem omega15_fourthBesselRoot : omega15 fourthBesselRoot = 0 :=
   (Classical.choose_spec existsUnique_fourthBesselRoot.exists).2
 
 theorem fourthBesselRoot_pos : 0 < fourthBesselRoot := by linarith [fourthBesselRoot_mem.1, Real.pi_pos]
 
-theorem omegaFifteenNum_fourthBesselRoot : omegaFifteenNum fourthBesselRoot = 0 :=
-  (omegaFifteen_eq_zero_iff_omegaFifteenNum fourthBesselRoot_pos.ne').mp omegaFifteen_fourthBesselRoot
+theorem omega15Num_fourthBesselRoot : omega15Num fourthBesselRoot = 0 :=
+  (omega15_eq_zero_iff_omega15Num fourthBesselRoot_pos.ne').mp omega15_fourthBesselRoot
 
 theorem existsUnique_fifthBesselRoot :
-    ∃! z : ℝ, z ∈ Set.Ioo (15 * Real.pi / 2) (8 * Real.pi) ∧ omegaFifteen z = 0 :=
+    ∃! z : ℝ, z ∈ Set.Ioo (15 * Real.pi / 2) (8 * Real.pi) ∧ omega15 z = 0 :=
   existsUnique_root_of_anti (by linarith [Real.pi_pos]) (by linarith [Real.pi_pos])
     (by
-      have := omegaFifteenNum_pos_qThree 3 (by decide)
+      have := omega15Num_pos_qThree 3 (by decide)
         (x := 15 * Real.pi / 2) ⟨by linarith [Real.pi_pos], by norm_num⟩
       simpa [(by norm_num : (4 * (3 : ℝ) + 3) = 15)] using this)
     (by
-      have := omegaFifteenNum_neg_qOne 4 (by decide)
+      have := omega15Num_neg_qOne 4 (by decide)
         (x := 8 * Real.pi) ⟨by norm_num, by linarith [Real.pi_pos]⟩
       simpa [(by norm_num : (2 * (4 : ℝ)) = 8)] using this)
-    strictAntiOn_omegaFifteenNum_fifth
+    strictAntiOn_omega15Num_fifth
 
 /-- Fifth positive root `z₅ ≈ 24.2627680424` of `Ω₁₅(z) = 0`. -/
 def fifthBesselRoot : ℝ := Classical.choose existsUnique_fifthBesselRoot.exists
@@ -1198,13 +1198,13 @@ def fifthBesselRoot : ℝ := Classical.choose existsUnique_fifthBesselRoot.exist
 theorem fifthBesselRoot_mem : fifthBesselRoot ∈ Set.Ioo (15 * Real.pi / 2) (8 * Real.pi) :=
   (Classical.choose_spec existsUnique_fifthBesselRoot.exists).1
 
-theorem omegaFifteen_fifthBesselRoot : omegaFifteen fifthBesselRoot = 0 :=
+theorem omega15_fifthBesselRoot : omega15 fifthBesselRoot = 0 :=
   (Classical.choose_spec existsUnique_fifthBesselRoot.exists).2
 
 theorem fifthBesselRoot_pos : 0 < fifthBesselRoot := by linarith [fifthBesselRoot_mem.1, Real.pi_pos]
 
-theorem omegaFifteenNum_fifthBesselRoot : omegaFifteenNum fifthBesselRoot = 0 :=
-  (omegaFifteen_eq_zero_iff_omegaFifteenNum fifthBesselRoot_pos.ne').mp omegaFifteen_fifthBesselRoot
+theorem omega15Num_fifthBesselRoot : omega15Num fifthBesselRoot = 0 :=
+  (omega15_eq_zero_iff_omega15Num fifthBesselRoot_pos.ne').mp omega15_fifthBesselRoot
 
 theorem firstBesselRoot_gt : (105128354080 : ℝ) / 10 ^ 10 < firstBesselRoot := by
   let z : ℝ := (105128354080 : ℝ) / 10 ^ 10
@@ -1231,13 +1231,13 @@ theorem firstBesselRoot_gt : (105128354080 : ℝ) / 10 ^ 10 < firstBesselRoot :=
     Real.cos_le_cos_of_nonneg_of_le_pi hua_pos.le (by linarith [Real.pi_pos]) hua_le
   have hp_pos : 0 < besselSextic z := by unfold besselSextic; dsimp [z]; norm_num
   have hq_neg : 0 < -besselQuintic z := by unfold besselQuintic; dsimp [z]; norm_num
-  have hgz : 0 < omegaFifteenNum z := by
-    unfold omegaFifteenNum
+  have hgz : 0 < omega15Num z := by
+    unfold omega15Num
     rw [hsin_eq, hcos_eq]
     have h1 : (-besselQuintic z) * (u_a - u_a ^ 3 / 6 + u_a ^ 5 / 120 - u_a ^ 7 / 5040 + u_a ^ 9 / 362880 - u_a ^ 11 / 39916800 + u_a ^ 13 / 6227020800 - u_a ^ 15 / 1307674368000) ≤ (-besselQuintic z) * Real.sin u :=
-      mul_le_mul_of_nonneg_left ((sin_ge_degFifteen hua_pos.le).trans hsin_mono) hq_neg.le
+      mul_le_mul_of_nonneg_left ((sin_ge_deg15 hua_pos.le).trans hsin_mono) hq_neg.le
     have h2 : besselSextic z * Real.cos u ≤ besselSextic z * (1 - u_a ^ 2 / 2 + u_a ^ 4 / 24 - u_a ^ 6 / 720 + u_a ^ 8 / 40320 - u_a ^ 10 / 3628800 + u_a ^ 12 / 479001600 - u_a ^ 14 / 87178291200 + u_a ^ 16 / 20922789888000) :=
-      mul_le_mul_of_nonneg_left (hcos_anti.trans (cos_le_degSixteen u_a)) hp_pos.le
+      mul_le_mul_of_nonneg_left (hcos_anti.trans (cos_le_deg16 u_a)) hp_pos.le
     have hnum : (0 : ℝ) < (-besselQuintic z) * (u_a - u_a ^ 3 / 6 + u_a ^ 5 / 120 - u_a ^ 7 / 5040 + u_a ^ 9 / 362880 - u_a ^ 11 / 39916800 + u_a ^ 13 / 6227020800 - u_a ^ 15 / 1307674368000) - besselSextic z * (1 - u_a ^ 2 / 2 + u_a ^ 4 / 24 - u_a ^ 6 / 720 + u_a ^ 8 / 40320 - u_a ^ 10 / 3628800 + u_a ^ 12 / 479001600 - u_a ^ 14 / 87178291200 + u_a ^ 16 / 20922789888000) := by
       unfold besselSextic besselQuintic; dsimp [z, u_a]; norm_num
     have hrew : besselSextic z * -Real.cos u + besselQuintic z * -Real.sin u =
@@ -1245,9 +1245,9 @@ theorem firstBesselRoot_gt : (105128354080 : ℝ) / 10 ^ 10 < firstBesselRoot :=
     rw [hrew]; exact lt_of_lt_of_le hnum (sub_le_sub h1 h2)
   by_contra hle; push Not at hle
   rcases eq_or_lt_of_le hle with heq | hlt
-  · change firstBesselRoot = z at heq; rw [← heq] at hgz; linarith [omegaFifteenNum_firstBesselRoot]
-  · have := strictAntiOn_omegaFifteenNum_first (Ioo_subset_Icc_self firstBesselRoot_mem) hz_mem hlt
-    linarith [omegaFifteenNum_firstBesselRoot]
+  · change firstBesselRoot = z at heq; rw [← heq] at hgz; linarith [omega15Num_firstBesselRoot]
+  · have := strictAntiOn_omega15Num_first (Ioo_subset_Icc_self firstBesselRoot_mem) hz_mem hlt
+    linarith [omega15Num_firstBesselRoot]
 theorem firstBesselRoot_lt : firstBesselRoot < (105128354081 : ℝ) / 10 ^ 10 := by
   let z : ℝ := (105128354081 : ℝ) / 10 ^ 10
   have hpi_lo : (314159265358979323846 : ℝ) / 10 ^ 20 < Real.pi := by
@@ -1273,13 +1273,13 @@ theorem firstBesselRoot_lt : firstBesselRoot < (105128354081 : ℝ) / 10 ^ 10 :=
     Real.cos_le_cos_of_nonneg_of_le_pi hu_pos.le (hub_le_half.trans (by linarith [Real.pi_pos])) hu_le
   have hp_pos : 0 < besselSextic z := by unfold besselSextic; dsimp [z]; norm_num
   have hq_neg : 0 < -besselQuintic z := by unfold besselQuintic; dsimp [z]; norm_num
-  have hgz : omegaFifteenNum z < 0 := by
-    unfold omegaFifteenNum
+  have hgz : omega15Num z < 0 := by
+    unfold omega15Num
     rw [hsin_eq, hcos_eq]
     have h1 : (-besselQuintic z) * Real.sin u ≤ (-besselQuintic z) * (u_b - u_b ^ 3 / 6 + u_b ^ 5 / 120 - u_b ^ 7 / 5040 + u_b ^ 9 / 362880 - u_b ^ 11 / 39916800 + u_b ^ 13 / 6227020800) :=
-      mul_le_mul_of_nonneg_left (hsin_mono.trans (sin_le_degThirteen (hu_pos.le.trans hu_le))) hq_neg.le
+      mul_le_mul_of_nonneg_left (hsin_mono.trans (sin_le_deg13 (hu_pos.le.trans hu_le))) hq_neg.le
     have h2 : besselSextic z * (1 - u_b ^ 2 / 2 + u_b ^ 4 / 24 - u_b ^ 6 / 720 + u_b ^ 8 / 40320 - u_b ^ 10 / 3628800 + u_b ^ 12 / 479001600 - u_b ^ 14 / 87178291200) ≤ besselSextic z * Real.cos u :=
-      mul_le_mul_of_nonneg_left ((cos_ge_degFourteen u_b).trans hcos_anti) hp_pos.le
+      mul_le_mul_of_nonneg_left ((cos_ge_deg14 u_b).trans hcos_anti) hp_pos.le
     have hnum : (-besselQuintic z) * (u_b - u_b ^ 3 / 6 + u_b ^ 5 / 120 - u_b ^ 7 / 5040 + u_b ^ 9 / 362880 - u_b ^ 11 / 39916800 + u_b ^ 13 / 6227020800) - besselSextic z * (1 - u_b ^ 2 / 2 + u_b ^ 4 / 24 - u_b ^ 6 / 720 + u_b ^ 8 / 40320 - u_b ^ 10 / 3628800 + u_b ^ 12 / 479001600 - u_b ^ 14 / 87178291200) < (0 : ℝ) := by
       unfold besselSextic besselQuintic; dsimp [z, u_b]; norm_num
     have hrew : besselSextic z * -Real.cos u + besselQuintic z * -Real.sin u =
@@ -1287,9 +1287,9 @@ theorem firstBesselRoot_lt : firstBesselRoot < (105128354081 : ℝ) / 10 ^ 10 :=
     rw [hrew]; exact lt_of_le_of_lt (sub_le_sub h1 h2) hnum
   by_contra hge; push Not at hge
   rcases eq_or_lt_of_le hge with heq | hlt
-  · change z = firstBesselRoot at heq; rw [heq] at hgz; linarith [omegaFifteenNum_firstBesselRoot]
-  · have := strictAntiOn_omegaFifteenNum_first hz_mem (Ioo_subset_Icc_self firstBesselRoot_mem) hlt
-    linarith [omegaFifteenNum_firstBesselRoot]
+  · change z = firstBesselRoot at heq; rw [heq] at hgz; linarith [omega15Num_firstBesselRoot]
+  · have := strictAntiOn_omega15Num_first hz_mem (Ioo_subset_Icc_self firstBesselRoot_mem) hlt
+    linarith [omega15Num_firstBesselRoot]
 theorem secondBesselRoot_gt : (142073924588 : ℝ) / 10 ^ 10 < secondBesselRoot := by
   let z : ℝ := (142073924588 : ℝ) / 10 ^ 10
   have hpi_lo : (314159265358979323846 : ℝ) / 10 ^ 20 < Real.pi := by
@@ -1315,13 +1315,13 @@ theorem secondBesselRoot_gt : (142073924588 : ℝ) / 10 ^ 10 < secondBesselRoot 
     Real.cos_le_cos_of_nonneg_of_le_pi hu_pos.le (hub_le_half.trans (by linarith [Real.pi_pos])) hu_le
   have hp_neg : 0 < -besselSextic z := by unfold besselSextic; dsimp [z]; norm_num
   have hq_neg : 0 < -besselQuintic z := by unfold besselQuintic; dsimp [z]; norm_num
-  have hgz : omegaFifteenNum z < 0 := by
-    unfold omegaFifteenNum
+  have hgz : omega15Num z < 0 := by
+    unfold omega15Num
     rw [hsin_eq, hcos_eq]
     have h1 : (-besselQuintic z) * Real.sin u ≤ (-besselQuintic z) * (u_b - u_b ^ 3 / 6 + u_b ^ 5 / 120 - u_b ^ 7 / 5040 + u_b ^ 9 / 362880 - u_b ^ 11 / 39916800 + u_b ^ 13 / 6227020800) :=
-      mul_le_mul_of_nonneg_left (hsin_mono.trans (sin_le_degThirteen (hu_pos.le.trans hu_le))) hq_neg.le
+      mul_le_mul_of_nonneg_left (hsin_mono.trans (sin_le_deg13 (hu_pos.le.trans hu_le))) hq_neg.le
     have h2 : (-besselSextic z) * (1 - u_b ^ 2 / 2 + u_b ^ 4 / 24 - u_b ^ 6 / 720 + u_b ^ 8 / 40320 - u_b ^ 10 / 3628800 + u_b ^ 12 / 479001600 - u_b ^ 14 / 87178291200) ≤ (-besselSextic z) * Real.cos u :=
-      mul_le_mul_of_nonneg_left ((cos_ge_degFourteen u_b).trans hcos_anti) hp_neg.le
+      mul_le_mul_of_nonneg_left ((cos_ge_deg14 u_b).trans hcos_anti) hp_neg.le
     have hnum : (-besselQuintic z) * (u_b - u_b ^ 3 / 6 + u_b ^ 5 / 120 - u_b ^ 7 / 5040 + u_b ^ 9 / 362880 - u_b ^ 11 / 39916800 + u_b ^ 13 / 6227020800) - (-besselSextic z) * (1 - u_b ^ 2 / 2 + u_b ^ 4 / 24 - u_b ^ 6 / 720 + u_b ^ 8 / 40320 - u_b ^ 10 / 3628800 + u_b ^ 12 / 479001600 - u_b ^ 14 / 87178291200) < (0 : ℝ) := by
       unfold besselSextic besselQuintic; dsimp [z, u_b]; norm_num
     have hrew : besselSextic z * Real.cos u + besselQuintic z * -Real.sin u =
@@ -1329,9 +1329,9 @@ theorem secondBesselRoot_gt : (142073924588 : ℝ) / 10 ^ 10 < secondBesselRoot 
     rw [hrew]; exact lt_of_le_of_lt (sub_le_sub h1 h2) hnum
   by_contra hle; push Not at hle
   rcases eq_or_lt_of_le hle with heq | hlt
-  · change secondBesselRoot = z at heq; rw [← heq] at hgz; linarith [omegaFifteenNum_secondBesselRoot]
-  · have := strictMonoOn_omegaFifteenNum_second (Ioo_subset_Icc_self secondBesselRoot_mem) hz_mem hlt
-    linarith [omegaFifteenNum_secondBesselRoot]
+  · change secondBesselRoot = z at heq; rw [← heq] at hgz; linarith [omega15Num_secondBesselRoot]
+  · have := strictMonoOn_omega15Num_second (Ioo_subset_Icc_self secondBesselRoot_mem) hz_mem hlt
+    linarith [omega15Num_secondBesselRoot]
 theorem secondBesselRoot_lt : secondBesselRoot < (142073924589 : ℝ) / 10 ^ 10 := by
   let z : ℝ := (142073924589 : ℝ) / 10 ^ 10
   have hpi_lo : (314159265358979323846 : ℝ) / 10 ^ 20 < Real.pi := by
@@ -1357,13 +1357,13 @@ theorem secondBesselRoot_lt : secondBesselRoot < (142073924589 : ℝ) / 10 ^ 10 
     Real.cos_le_cos_of_nonneg_of_le_pi hua_pos.le (by linarith [Real.pi_pos]) hua_le
   have hp_neg : 0 < -besselSextic z := by unfold besselSextic; dsimp [z]; norm_num
   have hq_neg : 0 < -besselQuintic z := by unfold besselQuintic; dsimp [z]; norm_num
-  have hgz : 0 < omegaFifteenNum z := by
-    unfold omegaFifteenNum
+  have hgz : 0 < omega15Num z := by
+    unfold omega15Num
     rw [hsin_eq, hcos_eq]
     have h1 : (-besselQuintic z) * (u_a - u_a ^ 3 / 6 + u_a ^ 5 / 120 - u_a ^ 7 / 5040 + u_a ^ 9 / 362880 - u_a ^ 11 / 39916800 + u_a ^ 13 / 6227020800 - u_a ^ 15 / 1307674368000) ≤ (-besselQuintic z) * Real.sin u :=
-      mul_le_mul_of_nonneg_left ((sin_ge_degFifteen hua_pos.le).trans hsin_mono) hq_neg.le
+      mul_le_mul_of_nonneg_left ((sin_ge_deg15 hua_pos.le).trans hsin_mono) hq_neg.le
     have h2 : (-besselSextic z) * Real.cos u ≤ (-besselSextic z) * (1 - u_a ^ 2 / 2 + u_a ^ 4 / 24 - u_a ^ 6 / 720 + u_a ^ 8 / 40320 - u_a ^ 10 / 3628800 + u_a ^ 12 / 479001600 - u_a ^ 14 / 87178291200 + u_a ^ 16 / 20922789888000) :=
-      mul_le_mul_of_nonneg_left (hcos_anti.trans (cos_le_degSixteen u_a)) hp_neg.le
+      mul_le_mul_of_nonneg_left (hcos_anti.trans (cos_le_deg16 u_a)) hp_neg.le
     have hnum : (0 : ℝ) < (-besselQuintic z) * (u_a - u_a ^ 3 / 6 + u_a ^ 5 / 120 - u_a ^ 7 / 5040 + u_a ^ 9 / 362880 - u_a ^ 11 / 39916800 + u_a ^ 13 / 6227020800 - u_a ^ 15 / 1307674368000) - (-besselSextic z) * (1 - u_a ^ 2 / 2 + u_a ^ 4 / 24 - u_a ^ 6 / 720 + u_a ^ 8 / 40320 - u_a ^ 10 / 3628800 + u_a ^ 12 / 479001600 - u_a ^ 14 / 87178291200 + u_a ^ 16 / 20922789888000) := by
       unfold besselSextic besselQuintic; dsimp [z, u_a]; norm_num
     have hrew : besselSextic z * Real.cos u + besselQuintic z * -Real.sin u =
@@ -1371,9 +1371,9 @@ theorem secondBesselRoot_lt : secondBesselRoot < (142073924589 : ℝ) / 10 ^ 10 
     rw [hrew]; exact lt_of_lt_of_le hnum (sub_le_sub h1 h2)
   by_contra hge; push Not at hge
   rcases eq_or_lt_of_le hge with heq | hlt
-  · change z = secondBesselRoot at heq; rw [heq] at hgz; linarith [omegaFifteenNum_secondBesselRoot]
-  · have := strictMonoOn_omegaFifteenNum_second hz_mem (Ioo_subset_Icc_self secondBesselRoot_mem) hlt
-    linarith [omegaFifteenNum_secondBesselRoot]
+  · change z = secondBesselRoot at heq; rw [heq] at hgz; linarith [omega15Num_secondBesselRoot]
+  · have := strictMonoOn_omega15Num_second hz_mem (Ioo_subset_Icc_self secondBesselRoot_mem) hlt
+    linarith [omega15Num_secondBesselRoot]
 theorem thirdBesselRoot_gt : (176479748701 : ℝ) / 10 ^ 10 < thirdBesselRoot := by
   let z : ℝ := (176479748701 : ℝ) / 10 ^ 10
   have hpi_lo : (314159265358979323846 : ℝ) / 10 ^ 20 < Real.pi := by
@@ -1399,13 +1399,13 @@ theorem thirdBesselRoot_gt : (176479748701 : ℝ) / 10 ^ 10 < thirdBesselRoot :=
     Real.cos_le_cos_of_nonneg_of_le_pi hu_pos.le (hub_le_half.trans (by linarith [Real.pi_pos])) hu_le
   have hp_neg : 0 < -besselSextic z := by unfold besselSextic; dsimp [z]; norm_num
   have hq_neg : 0 < -besselQuintic z := by unfold besselQuintic; dsimp [z]; norm_num
-  have hgz : 0 < omegaFifteenNum z := by
-    unfold omegaFifteenNum
+  have hgz : 0 < omega15Num z := by
+    unfold omega15Num
     rw [hsin_eq, hcos_eq]
     have h1 : (-besselSextic z) * (1 - u_b ^ 2 / 2 + u_b ^ 4 / 24 - u_b ^ 6 / 720 + u_b ^ 8 / 40320 - u_b ^ 10 / 3628800 + u_b ^ 12 / 479001600 - u_b ^ 14 / 87178291200) ≤ (-besselSextic z) * Real.cos u :=
-      mul_le_mul_of_nonneg_left ((cos_ge_degFourteen u_b).trans hcos_anti) hp_neg.le
+      mul_le_mul_of_nonneg_left ((cos_ge_deg14 u_b).trans hcos_anti) hp_neg.le
     have h2 : (-besselQuintic z) * Real.sin u ≤ (-besselQuintic z) * (u_b - u_b ^ 3 / 6 + u_b ^ 5 / 120 - u_b ^ 7 / 5040 + u_b ^ 9 / 362880 - u_b ^ 11 / 39916800 + u_b ^ 13 / 6227020800) :=
-      mul_le_mul_of_nonneg_left (hsin_mono.trans (sin_le_degThirteen (hu_pos.le.trans hu_le))) hq_neg.le
+      mul_le_mul_of_nonneg_left (hsin_mono.trans (sin_le_deg13 (hu_pos.le.trans hu_le))) hq_neg.le
     have hnum : (0 : ℝ) < (-besselSextic z) * (1 - u_b ^ 2 / 2 + u_b ^ 4 / 24 - u_b ^ 6 / 720 + u_b ^ 8 / 40320 - u_b ^ 10 / 3628800 + u_b ^ 12 / 479001600 - u_b ^ 14 / 87178291200) - (-besselQuintic z) * (u_b - u_b ^ 3 / 6 + u_b ^ 5 / 120 - u_b ^ 7 / 5040 + u_b ^ 9 / 362880 - u_b ^ 11 / 39916800 + u_b ^ 13 / 6227020800) := by
       unfold besselSextic besselQuintic; dsimp [z, u_b]; norm_num
     have hrew : besselSextic z * -Real.cos u + besselQuintic z * Real.sin u =
@@ -1413,9 +1413,9 @@ theorem thirdBesselRoot_gt : (176479748701 : ℝ) / 10 ^ 10 < thirdBesselRoot :=
     rw [hrew]; exact lt_of_lt_of_le hnum (sub_le_sub h1 h2)
   by_contra hle; push Not at hle
   rcases eq_or_lt_of_le hle with heq | hlt
-  · change thirdBesselRoot = z at heq; rw [← heq] at hgz; linarith [omegaFifteenNum_thirdBesselRoot]
-  · have := strictAntiOn_omegaFifteenNum_third (Ioo_subset_Icc_self thirdBesselRoot_mem) hz_mem hlt
-    linarith [omegaFifteenNum_thirdBesselRoot]
+  · change thirdBesselRoot = z at heq; rw [← heq] at hgz; linarith [omega15Num_thirdBesselRoot]
+  · have := strictAntiOn_omega15Num_third (Ioo_subset_Icc_self thirdBesselRoot_mem) hz_mem hlt
+    linarith [omega15Num_thirdBesselRoot]
 theorem thirdBesselRoot_lt : thirdBesselRoot < (176479748702 : ℝ) / 10 ^ 10 := by
   let z : ℝ := (176479748702 : ℝ) / 10 ^ 10
   have hpi_lo : (314159265358979323846 : ℝ) / 10 ^ 20 < Real.pi := by
@@ -1441,13 +1441,13 @@ theorem thirdBesselRoot_lt : thirdBesselRoot < (176479748702 : ℝ) / 10 ^ 10 :=
     Real.cos_le_cos_of_nonneg_of_le_pi hua_pos.le (by linarith [Real.pi_pos]) hua_le
   have hp_neg : 0 < -besselSextic z := by unfold besselSextic; dsimp [z]; norm_num
   have hq_neg : 0 < -besselQuintic z := by unfold besselQuintic; dsimp [z]; norm_num
-  have hgz : omegaFifteenNum z < 0 := by
-    unfold omegaFifteenNum
+  have hgz : omega15Num z < 0 := by
+    unfold omega15Num
     rw [hsin_eq, hcos_eq]
     have h1 : (-besselSextic z) * Real.cos u ≤ (-besselSextic z) * (1 - u_a ^ 2 / 2 + u_a ^ 4 / 24 - u_a ^ 6 / 720 + u_a ^ 8 / 40320 - u_a ^ 10 / 3628800 + u_a ^ 12 / 479001600 - u_a ^ 14 / 87178291200 + u_a ^ 16 / 20922789888000) :=
-      mul_le_mul_of_nonneg_left (hcos_anti.trans (cos_le_degSixteen u_a)) hp_neg.le
+      mul_le_mul_of_nonneg_left (hcos_anti.trans (cos_le_deg16 u_a)) hp_neg.le
     have h2 : (-besselQuintic z) * (u_a - u_a ^ 3 / 6 + u_a ^ 5 / 120 - u_a ^ 7 / 5040 + u_a ^ 9 / 362880 - u_a ^ 11 / 39916800 + u_a ^ 13 / 6227020800 - u_a ^ 15 / 1307674368000) ≤ (-besselQuintic z) * Real.sin u :=
-      mul_le_mul_of_nonneg_left ((sin_ge_degFifteen hua_pos.le).trans hsin_mono) hq_neg.le
+      mul_le_mul_of_nonneg_left ((sin_ge_deg15 hua_pos.le).trans hsin_mono) hq_neg.le
     have hnum : (-besselSextic z) * (1 - u_a ^ 2 / 2 + u_a ^ 4 / 24 - u_a ^ 6 / 720 + u_a ^ 8 / 40320 - u_a ^ 10 / 3628800 + u_a ^ 12 / 479001600 - u_a ^ 14 / 87178291200 + u_a ^ 16 / 20922789888000) - (-besselQuintic z) * (u_a - u_a ^ 3 / 6 + u_a ^ 5 / 120 - u_a ^ 7 / 5040 + u_a ^ 9 / 362880 - u_a ^ 11 / 39916800 + u_a ^ 13 / 6227020800 - u_a ^ 15 / 1307674368000) < (0 : ℝ) := by
       unfold besselSextic besselQuintic; dsimp [z, u_a]; norm_num
     have hrew : besselSextic z * -Real.cos u + besselQuintic z * Real.sin u =
@@ -1455,9 +1455,9 @@ theorem thirdBesselRoot_lt : thirdBesselRoot < (176479748702 : ℝ) / 10 ^ 10 :=
     rw [hrew]; exact lt_of_le_of_lt (sub_le_sub h1 h2) hnum
   by_contra hge; push Not at hge
   rcases eq_or_lt_of_le hge with heq | hlt
-  · change z = thirdBesselRoot at heq; rw [heq] at hgz; linarith [omegaFifteenNum_thirdBesselRoot]
-  · have := strictAntiOn_omegaFifteenNum_third hz_mem (Ioo_subset_Icc_self thirdBesselRoot_mem) hlt
-    linarith [omegaFifteenNum_thirdBesselRoot]
+  · change z = thirdBesselRoot at heq; rw [heq] at hgz; linarith [omega15Num_thirdBesselRoot]
+  · have := strictAntiOn_omega15Num_third hz_mem (Ioo_subset_Icc_self thirdBesselRoot_mem) hlt
+    linarith [omega15Num_thirdBesselRoot]
 theorem fourthBesselRoot_gt : (209834630689 : ℝ) / 10 ^ 10 < fourthBesselRoot := by
   let z : ℝ := (209834630689 : ℝ) / 10 ^ 10
   have hpi_lo : (314159265358979323846 : ℝ) / 10 ^ 20 < Real.pi := by
@@ -1483,13 +1483,13 @@ theorem fourthBesselRoot_gt : (209834630689 : ℝ) / 10 ^ 10 < fourthBesselRoot 
     Real.cos_le_cos_of_nonneg_of_le_pi hu_pos.le (hub_le_half.trans (by linarith [Real.pi_pos])) hu_le
   have hp_neg : 0 < -besselSextic z := by unfold besselSextic; dsimp [z]; norm_num
   have hq_neg : 0 < -besselQuintic z := by unfold besselQuintic; dsimp [z]; norm_num
-  have hgz : omegaFifteenNum z < 0 := by
-    unfold omegaFifteenNum
+  have hgz : omega15Num z < 0 := by
+    unfold omega15Num
     rw [hsin_eq, hcos_eq]
     have h1 : (-besselQuintic z) * Real.sin u ≤ (-besselQuintic z) * (u_b - u_b ^ 3 / 6 + u_b ^ 5 / 120 - u_b ^ 7 / 5040 + u_b ^ 9 / 362880 - u_b ^ 11 / 39916800 + u_b ^ 13 / 6227020800) :=
-      mul_le_mul_of_nonneg_left (hsin_mono.trans (sin_le_degThirteen (hu_pos.le.trans hu_le))) hq_neg.le
+      mul_le_mul_of_nonneg_left (hsin_mono.trans (sin_le_deg13 (hu_pos.le.trans hu_le))) hq_neg.le
     have h2 : (-besselSextic z) * (1 - u_b ^ 2 / 2 + u_b ^ 4 / 24 - u_b ^ 6 / 720 + u_b ^ 8 / 40320 - u_b ^ 10 / 3628800 + u_b ^ 12 / 479001600 - u_b ^ 14 / 87178291200) ≤ (-besselSextic z) * Real.cos u :=
-      mul_le_mul_of_nonneg_left ((cos_ge_degFourteen u_b).trans hcos_anti) hp_neg.le
+      mul_le_mul_of_nonneg_left ((cos_ge_deg14 u_b).trans hcos_anti) hp_neg.le
     have hnum : (-besselQuintic z) * (u_b - u_b ^ 3 / 6 + u_b ^ 5 / 120 - u_b ^ 7 / 5040 + u_b ^ 9 / 362880 - u_b ^ 11 / 39916800 + u_b ^ 13 / 6227020800) - (-besselSextic z) * (1 - u_b ^ 2 / 2 + u_b ^ 4 / 24 - u_b ^ 6 / 720 + u_b ^ 8 / 40320 - u_b ^ 10 / 3628800 + u_b ^ 12 / 479001600 - u_b ^ 14 / 87178291200) < (0 : ℝ) := by
       unfold besselSextic besselQuintic; dsimp [z, u_b]; norm_num
     have hrew : besselSextic z * Real.cos u + besselQuintic z * -Real.sin u =
@@ -1497,9 +1497,9 @@ theorem fourthBesselRoot_gt : (209834630689 : ℝ) / 10 ^ 10 < fourthBesselRoot 
     rw [hrew]; exact lt_of_le_of_lt (sub_le_sub h1 h2) hnum
   by_contra hle; push Not at hle
   rcases eq_or_lt_of_le hle with heq | hlt
-  · change fourthBesselRoot = z at heq; rw [← heq] at hgz; linarith [omegaFifteenNum_fourthBesselRoot]
-  · have := strictMonoOn_omegaFifteenNum_fourth (Ioo_subset_Icc_self fourthBesselRoot_mem) hz_mem hlt
-    linarith [omegaFifteenNum_fourthBesselRoot]
+  · change fourthBesselRoot = z at heq; rw [← heq] at hgz; linarith [omega15Num_fourthBesselRoot]
+  · have := strictMonoOn_omega15Num_fourth (Ioo_subset_Icc_self fourthBesselRoot_mem) hz_mem hlt
+    linarith [omega15Num_fourthBesselRoot]
 theorem fourthBesselRoot_lt : fourthBesselRoot < (209834630690 : ℝ) / 10 ^ 10 := by
   let z : ℝ := (209834630690 : ℝ) / 10 ^ 10
   have hpi_lo : (314159265358979323846 : ℝ) / 10 ^ 20 < Real.pi := by
@@ -1525,13 +1525,13 @@ theorem fourthBesselRoot_lt : fourthBesselRoot < (209834630690 : ℝ) / 10 ^ 10 
     Real.cos_le_cos_of_nonneg_of_le_pi hua_pos.le (by linarith [Real.pi_pos]) hua_le
   have hp_neg : 0 < -besselSextic z := by unfold besselSextic; dsimp [z]; norm_num
   have hq_neg : 0 < -besselQuintic z := by unfold besselQuintic; dsimp [z]; norm_num
-  have hgz : 0 < omegaFifteenNum z := by
-    unfold omegaFifteenNum
+  have hgz : 0 < omega15Num z := by
+    unfold omega15Num
     rw [hsin_eq, hcos_eq]
     have h1 : (-besselQuintic z) * (u_a - u_a ^ 3 / 6 + u_a ^ 5 / 120 - u_a ^ 7 / 5040 + u_a ^ 9 / 362880 - u_a ^ 11 / 39916800 + u_a ^ 13 / 6227020800 - u_a ^ 15 / 1307674368000) ≤ (-besselQuintic z) * Real.sin u :=
-      mul_le_mul_of_nonneg_left ((sin_ge_degFifteen hua_pos.le).trans hsin_mono) hq_neg.le
+      mul_le_mul_of_nonneg_left ((sin_ge_deg15 hua_pos.le).trans hsin_mono) hq_neg.le
     have h2 : (-besselSextic z) * Real.cos u ≤ (-besselSextic z) * (1 - u_a ^ 2 / 2 + u_a ^ 4 / 24 - u_a ^ 6 / 720 + u_a ^ 8 / 40320 - u_a ^ 10 / 3628800 + u_a ^ 12 / 479001600 - u_a ^ 14 / 87178291200 + u_a ^ 16 / 20922789888000) :=
-      mul_le_mul_of_nonneg_left (hcos_anti.trans (cos_le_degSixteen u_a)) hp_neg.le
+      mul_le_mul_of_nonneg_left (hcos_anti.trans (cos_le_deg16 u_a)) hp_neg.le
     have hnum : (0 : ℝ) < (-besselQuintic z) * (u_a - u_a ^ 3 / 6 + u_a ^ 5 / 120 - u_a ^ 7 / 5040 + u_a ^ 9 / 362880 - u_a ^ 11 / 39916800 + u_a ^ 13 / 6227020800 - u_a ^ 15 / 1307674368000) - (-besselSextic z) * (1 - u_a ^ 2 / 2 + u_a ^ 4 / 24 - u_a ^ 6 / 720 + u_a ^ 8 / 40320 - u_a ^ 10 / 3628800 + u_a ^ 12 / 479001600 - u_a ^ 14 / 87178291200 + u_a ^ 16 / 20922789888000) := by
       unfold besselSextic besselQuintic; dsimp [z, u_a]; norm_num
     have hrew : besselSextic z * Real.cos u + besselQuintic z * -Real.sin u =
@@ -1539,9 +1539,9 @@ theorem fourthBesselRoot_lt : fourthBesselRoot < (209834630690 : ℝ) / 10 ^ 10 
     rw [hrew]; exact lt_of_lt_of_le hnum (sub_le_sub h1 h2)
   by_contra hge; push Not at hge
   rcases eq_or_lt_of_le hge with heq | hlt
-  · change z = fourthBesselRoot at heq; rw [heq] at hgz; linarith [omegaFifteenNum_fourthBesselRoot]
-  · have := strictMonoOn_omegaFifteenNum_fourth hz_mem (Ioo_subset_Icc_self fourthBesselRoot_mem) hlt
-    linarith [omegaFifteenNum_fourthBesselRoot]
+  · change z = fourthBesselRoot at heq; rw [heq] at hgz; linarith [omega15Num_fourthBesselRoot]
+  · have := strictMonoOn_omega15Num_fourth hz_mem (Ioo_subset_Icc_self fourthBesselRoot_mem) hlt
+    linarith [omega15Num_fourthBesselRoot]
 theorem fifthBesselRoot_gt : (242627680423 : ℝ) / 10 ^ 10 < fifthBesselRoot := by
   let z : ℝ := (242627680423 : ℝ) / 10 ^ 10
   have hpi_lo : (314159265358979323846 : ℝ) / 10 ^ 20 < Real.pi := by
@@ -1567,13 +1567,13 @@ theorem fifthBesselRoot_gt : (242627680423 : ℝ) / 10 ^ 10 < fifthBesselRoot :=
     Real.cos_le_cos_of_nonneg_of_le_pi hu_pos.le (hub_le_half.trans (by linarith [Real.pi_pos])) hu_le
   have hp_neg : 0 < -besselSextic z := by unfold besselSextic; dsimp [z]; norm_num
   have hq_neg : 0 < -besselQuintic z := by unfold besselQuintic; dsimp [z]; norm_num
-  have hgz : 0 < omegaFifteenNum z := by
-    unfold omegaFifteenNum
+  have hgz : 0 < omega15Num z := by
+    unfold omega15Num
     rw [hsin_eq, hcos_eq]
     have h1 : (-besselSextic z) * (1 - u_b ^ 2 / 2 + u_b ^ 4 / 24 - u_b ^ 6 / 720 + u_b ^ 8 / 40320 - u_b ^ 10 / 3628800 + u_b ^ 12 / 479001600 - u_b ^ 14 / 87178291200) ≤ (-besselSextic z) * Real.cos u :=
-      mul_le_mul_of_nonneg_left ((cos_ge_degFourteen u_b).trans hcos_anti) hp_neg.le
+      mul_le_mul_of_nonneg_left ((cos_ge_deg14 u_b).trans hcos_anti) hp_neg.le
     have h2 : (-besselQuintic z) * Real.sin u ≤ (-besselQuintic z) * (u_b - u_b ^ 3 / 6 + u_b ^ 5 / 120 - u_b ^ 7 / 5040 + u_b ^ 9 / 362880 - u_b ^ 11 / 39916800 + u_b ^ 13 / 6227020800) :=
-      mul_le_mul_of_nonneg_left (hsin_mono.trans (sin_le_degThirteen (hu_pos.le.trans hu_le))) hq_neg.le
+      mul_le_mul_of_nonneg_left (hsin_mono.trans (sin_le_deg13 (hu_pos.le.trans hu_le))) hq_neg.le
     have hnum : (0 : ℝ) < (-besselSextic z) * (1 - u_b ^ 2 / 2 + u_b ^ 4 / 24 - u_b ^ 6 / 720 + u_b ^ 8 / 40320 - u_b ^ 10 / 3628800 + u_b ^ 12 / 479001600 - u_b ^ 14 / 87178291200) - (-besselQuintic z) * (u_b - u_b ^ 3 / 6 + u_b ^ 5 / 120 - u_b ^ 7 / 5040 + u_b ^ 9 / 362880 - u_b ^ 11 / 39916800 + u_b ^ 13 / 6227020800) := by
       unfold besselSextic besselQuintic; dsimp [z, u_b]; norm_num
     have hrew : besselSextic z * -Real.cos u + besselQuintic z * Real.sin u =
@@ -1581,9 +1581,9 @@ theorem fifthBesselRoot_gt : (242627680423 : ℝ) / 10 ^ 10 < fifthBesselRoot :=
     rw [hrew]; exact lt_of_lt_of_le hnum (sub_le_sub h1 h2)
   by_contra hle; push Not at hle
   rcases eq_or_lt_of_le hle with heq | hlt
-  · change fifthBesselRoot = z at heq; rw [← heq] at hgz; linarith [omegaFifteenNum_fifthBesselRoot]
-  · have := strictAntiOn_omegaFifteenNum_fifth (Ioo_subset_Icc_self fifthBesselRoot_mem) hz_mem hlt
-    linarith [omegaFifteenNum_fifthBesselRoot]
+  · change fifthBesselRoot = z at heq; rw [← heq] at hgz; linarith [omega15Num_fifthBesselRoot]
+  · have := strictAntiOn_omega15Num_fifth (Ioo_subset_Icc_self fifthBesselRoot_mem) hz_mem hlt
+    linarith [omega15Num_fifthBesselRoot]
 theorem fifthBesselRoot_lt : fifthBesselRoot < (242627680424 : ℝ) / 10 ^ 10 := by
   let z : ℝ := (242627680424 : ℝ) / 10 ^ 10
   have hpi_lo : (314159265358979323846 : ℝ) / 10 ^ 20 < Real.pi := by
@@ -1609,13 +1609,13 @@ theorem fifthBesselRoot_lt : fifthBesselRoot < (242627680424 : ℝ) / 10 ^ 10 :=
     Real.cos_le_cos_of_nonneg_of_le_pi hua_pos.le (by linarith [Real.pi_pos]) hua_le
   have hp_neg : 0 < -besselSextic z := by unfold besselSextic; dsimp [z]; norm_num
   have hq_neg : 0 < -besselQuintic z := by unfold besselQuintic; dsimp [z]; norm_num
-  have hgz : omegaFifteenNum z < 0 := by
-    unfold omegaFifteenNum
+  have hgz : omega15Num z < 0 := by
+    unfold omega15Num
     rw [hsin_eq, hcos_eq]
     have h1 : (-besselSextic z) * Real.cos u ≤ (-besselSextic z) * (1 - u_a ^ 2 / 2 + u_a ^ 4 / 24 - u_a ^ 6 / 720 + u_a ^ 8 / 40320 - u_a ^ 10 / 3628800 + u_a ^ 12 / 479001600 - u_a ^ 14 / 87178291200 + u_a ^ 16 / 20922789888000) :=
-      mul_le_mul_of_nonneg_left (hcos_anti.trans (cos_le_degSixteen u_a)) hp_neg.le
+      mul_le_mul_of_nonneg_left (hcos_anti.trans (cos_le_deg16 u_a)) hp_neg.le
     have h2 : (-besselQuintic z) * (u_a - u_a ^ 3 / 6 + u_a ^ 5 / 120 - u_a ^ 7 / 5040 + u_a ^ 9 / 362880 - u_a ^ 11 / 39916800 + u_a ^ 13 / 6227020800 - u_a ^ 15 / 1307674368000) ≤ (-besselQuintic z) * Real.sin u :=
-      mul_le_mul_of_nonneg_left ((sin_ge_degFifteen hua_pos.le).trans hsin_mono) hq_neg.le
+      mul_le_mul_of_nonneg_left ((sin_ge_deg15 hua_pos.le).trans hsin_mono) hq_neg.le
     have hnum : (-besselSextic z) * (1 - u_a ^ 2 / 2 + u_a ^ 4 / 24 - u_a ^ 6 / 720 + u_a ^ 8 / 40320 - u_a ^ 10 / 3628800 + u_a ^ 12 / 479001600 - u_a ^ 14 / 87178291200 + u_a ^ 16 / 20922789888000) - (-besselQuintic z) * (u_a - u_a ^ 3 / 6 + u_a ^ 5 / 120 - u_a ^ 7 / 5040 + u_a ^ 9 / 362880 - u_a ^ 11 / 39916800 + u_a ^ 13 / 6227020800 - u_a ^ 15 / 1307674368000) < (0 : ℝ) := by
       unfold besselSextic besselQuintic; dsimp [z, u_a]; norm_num
     have hrew : besselSextic z * -Real.cos u + besselQuintic z * Real.sin u =
@@ -1623,9 +1623,9 @@ theorem fifthBesselRoot_lt : fifthBesselRoot < (242627680424 : ℝ) / 10 ^ 10 :=
     rw [hrew]; exact lt_of_le_of_lt (sub_le_sub h1 h2) hnum
   by_contra hge; push Not at hge
   rcases eq_or_lt_of_le hge with heq | hlt
-  · change z = fifthBesselRoot at heq; rw [heq] at hgz; linarith [omegaFifteenNum_fifthBesselRoot]
-  · have := strictAntiOn_omegaFifteenNum_fifth hz_mem (Ioo_subset_Icc_self fifthBesselRoot_mem) hlt
-    linarith [omegaFifteenNum_fifthBesselRoot]
+  · change z = fifthBesselRoot at heq; rw [heq] at hgz; linarith [omega15Num_fifthBesselRoot]
+  · have := strictAntiOn_omega15Num_fifth hz_mem (Ioo_subset_Icc_self fifthBesselRoot_mem) hlt
+    linarith [omega15Num_fifthBesselRoot]
 
 
 theorem firstBesselRoot_lt_secondBesselRoot : firstBesselRoot < secondBesselRoot := by
@@ -1650,143 +1650,143 @@ theorem secondBesselRoot_lt_fifthBesselRoot : secondBesselRoot < fifthBesselRoot
 
 /-! ## Complete Sign Table of `Ω₁₅` on `[0, 26]` -/
 
-private theorem omegaFifteen_pos_of_num_pos {x : ℝ} (hx : 0 < x) (h : 0 < omegaFifteenNum x) :
-    0 < omegaFifteen x := by
-  rw [omegaFifteen_eq_omegaFifteenNum hx.ne']
+private theorem omega15_pos_of_num_pos {x : ℝ} (hx : 0 < x) (h : 0 < omega15Num x) :
+    0 < omega15 x := by
+  rw [omega15_eq_omega15Num hx.ne']
   exact div_pos (by linarith) (pow_pos hx 13)
 
-private theorem omegaFifteen_neg_of_num_neg {x : ℝ} (hx : 0 < x) (h : omegaFifteenNum x < 0) :
-    omegaFifteen x < 0 := by
-  rw [omegaFifteen_eq_omegaFifteenNum hx.ne']
+private theorem omega15_neg_of_num_neg {x : ℝ} (hx : 0 < x) (h : omega15Num x < 0) :
+    omega15 x < 0 := by
+  rw [omega15_eq_omega15Num hx.ne']
   exact div_neg_of_neg_of_pos (by linarith) (pow_pos hx 13)
 
-theorem omegaFifteen_pos_of_lt_first {x : ℝ} (hx0 : 0 ≤ x) (hx1 : x < firstBesselRoot) :
-    0 < omegaFifteen x := by
+theorem omega15_pos_of_lt_first {x : ℝ} (hx0 : 0 ≤ x) (hx1 : x < firstBesselRoot) :
+    0 < omega15 x := by
   rcases eq_or_lt_of_le hx0 with rfl | hpos
-  · simp [omegaFifteen]
+  · simp [omega15]
   · by_cases h3pi : x ≤ 3 * Real.pi
-    · exact omegaFifteen_pos_of_le_three_pi hx0 h3pi
+    · exact omega15_pos_of_le_three_pi hx0 h3pi
     · push Not at h3pi
-      refine omegaFifteen_pos_of_num_pos hpos ?_
-      have := strictAntiOn_omegaFifteenNum_first
+      refine omega15_pos_of_num_pos hpos ?_
+      have := strictAntiOn_omega15Num_first
         ⟨h3pi.le, hx1.le.trans firstBesselRoot_mem.2.le⟩
         (Ioo_subset_Icc_self firstBesselRoot_mem) hx1
-      linarith [omegaFifteenNum_firstBesselRoot]
+      linarith [omega15Num_firstBesselRoot]
 
-theorem omegaFifteen_nonpos_Icc_first_second {x : ℝ}
+theorem omega15_nonpos_Icc_first_second {x : ℝ}
     (hx0 : firstBesselRoot ≤ x) (hx1 : x ≤ secondBesselRoot) :
-    omegaFifteen x ≤ 0 := by
+    omega15 x ≤ 0 := by
   rcases eq_or_lt_of_le hx0 with rfl | hgt
-  · exact omegaFifteen_firstBesselRoot.le
+  · exact omega15_firstBesselRoot.le
   · rcases eq_or_lt_of_le hx1 with rfl | hlt
-    · exact omegaFifteen_secondBesselRoot.le
+    · exact omega15_secondBesselRoot.le
     · have hx_pos : 0 < x := firstBesselRoot_pos.trans hgt
-      refine (omegaFifteen_neg_of_num_neg hx_pos ?_).le
+      refine (omega15_neg_of_num_neg hx_pos ?_).le
       by_cases h7pi : x ≤ 7 * Real.pi / 2
-      · have := strictAntiOn_omegaFifteenNum_first
+      · have := strictAntiOn_omega15Num_first
           (Ioo_subset_Icc_self firstBesselRoot_mem) ⟨firstBesselRoot_mem.1.le.trans hgt.le, h7pi⟩ hgt
-        linarith [omegaFifteenNum_firstBesselRoot]
+        linarith [omega15Num_firstBesselRoot]
       · push Not at h7pi
         by_cases h9pi : x ≤ 9 * Real.pi / 2
-        · exact omegaFifteenNum_neg_Icc_second ⟨h7pi.le, h9pi⟩
+        · exact omega15Num_neg_Icc_second ⟨h7pi.le, h9pi⟩
         · push Not at h9pi
-          have := strictMonoOn_omegaFifteenNum_second
+          have := strictMonoOn_omega15Num_second
             ⟨h9pi.le, hlt.le.trans secondBesselRoot_mem.2.le⟩
             (Ioo_subset_Icc_self secondBesselRoot_mem) hlt
-          linarith [omegaFifteenNum_secondBesselRoot]
+          linarith [omega15Num_secondBesselRoot]
 
-theorem omegaFifteen_nonneg_Icc_second_third {x : ℝ}
+theorem omega15_nonneg_Icc_second_third {x : ℝ}
     (hx0 : secondBesselRoot ≤ x) (hx1 : x ≤ thirdBesselRoot) :
-    0 ≤ omegaFifteen x := by
+    0 ≤ omega15 x := by
   rcases eq_or_lt_of_le hx0 with rfl | hgt
-  · exact omegaFifteen_secondBesselRoot.ge
+  · exact omega15_secondBesselRoot.ge
   · rcases eq_or_lt_of_le hx1 with rfl | hlt
-    · exact omegaFifteen_thirdBesselRoot.ge
+    · exact omega15_thirdBesselRoot.ge
     · have hx_pos : 0 < x := secondBesselRoot_pos.trans hgt
-      refine (omegaFifteen_pos_of_num_pos hx_pos ?_).le
+      refine (omega15_pos_of_num_pos hx_pos ?_).le
       by_cases h5pi : x ≤ 5 * Real.pi
-      · have := strictMonoOn_omegaFifteenNum_second
+      · have := strictMonoOn_omega15Num_second
           (Ioo_subset_Icc_self secondBesselRoot_mem) ⟨secondBesselRoot_mem.1.le.trans hgt.le, h5pi⟩ hgt
-        linarith [omegaFifteenNum_secondBesselRoot]
+        linarith [omega15Num_secondBesselRoot]
       · push Not at h5pi
         by_cases h11pi : x ≤ 11 * Real.pi / 2
-        · have := omegaFifteenNum_pos_qThree 2 (by decide) (x := x)
+        · have := omega15Num_pos_qThree 2 (by decide) (x := x)
             ⟨by push_cast; linarith, by push_cast; linarith⟩
           exact this
         · push Not at h11pi
-          have := strictAntiOn_omegaFifteenNum_third
+          have := strictAntiOn_omega15Num_third
             ⟨h11pi.le, hlt.le.trans thirdBesselRoot_mem.2.le⟩
             (Ioo_subset_Icc_self thirdBesselRoot_mem) hlt
-          linarith [omegaFifteenNum_thirdBesselRoot]
+          linarith [omega15Num_thirdBesselRoot]
 
-theorem omegaFifteen_nonpos_Icc_third_fourth {x : ℝ}
+theorem omega15_nonpos_Icc_third_fourth {x : ℝ}
     (hx0 : thirdBesselRoot ≤ x) (hx1 : x ≤ fourthBesselRoot) :
-    omegaFifteen x ≤ 0 := by
+    omega15 x ≤ 0 := by
   rcases eq_or_lt_of_le hx0 with rfl | hgt
-  · exact omegaFifteen_thirdBesselRoot.le
+  · exact omega15_thirdBesselRoot.le
   · rcases eq_or_lt_of_le hx1 with rfl | hlt
-    · exact omegaFifteen_fourthBesselRoot.le
+    · exact omega15_fourthBesselRoot.le
     · have hx_pos : 0 < x := thirdBesselRoot_pos.trans hgt
-      refine (omegaFifteen_neg_of_num_neg hx_pos ?_).le
+      refine (omega15_neg_of_num_neg hx_pos ?_).le
       by_cases h6pi : x ≤ 6 * Real.pi
-      · have := strictAntiOn_omegaFifteenNum_third
+      · have := strictAntiOn_omega15Num_third
           (Ioo_subset_Icc_self thirdBesselRoot_mem) ⟨thirdBesselRoot_mem.1.le.trans hgt.le, h6pi⟩ hgt
-        linarith [omegaFifteenNum_thirdBesselRoot]
+        linarith [omega15Num_thirdBesselRoot]
       · push Not at h6pi
         by_cases h13pi : x ≤ 13 * Real.pi / 2
-        · exact omegaFifteenNum_neg_qOne 3 (by decide) ⟨by push_cast; linarith, by push_cast; linarith⟩
+        · exact omega15Num_neg_qOne 3 (by decide) ⟨by push_cast; linarith, by push_cast; linarith⟩
         · push Not at h13pi
-          have := strictMonoOn_omegaFifteenNum_fourth
+          have := strictMonoOn_omega15Num_fourth
             ⟨h13pi.le, hlt.le.trans fourthBesselRoot_mem.2.le⟩
             (Ioo_subset_Icc_self fourthBesselRoot_mem) hlt
-          linarith [omegaFifteenNum_fourthBesselRoot]
+          linarith [omega15Num_fourthBesselRoot]
 
-theorem omegaFifteen_nonneg_Icc_fourth_fifth {x : ℝ}
+theorem omega15_nonneg_Icc_fourth_fifth {x : ℝ}
     (hx0 : fourthBesselRoot ≤ x) (hx1 : x ≤ fifthBesselRoot) :
-    0 ≤ omegaFifteen x := by
+    0 ≤ omega15 x := by
   rcases eq_or_lt_of_le hx0 with rfl | hgt
-  · exact omegaFifteen_fourthBesselRoot.ge
+  · exact omega15_fourthBesselRoot.ge
   · rcases eq_or_lt_of_le hx1 with rfl | hlt
-    · exact omegaFifteen_fifthBesselRoot.ge
+    · exact omega15_fifthBesselRoot.ge
     · have hx_pos : 0 < x := fourthBesselRoot_pos.trans hgt
-      refine (omegaFifteen_pos_of_num_pos hx_pos ?_).le
+      refine (omega15_pos_of_num_pos hx_pos ?_).le
       by_cases h7pi : x ≤ 7 * Real.pi
-      · have := strictMonoOn_omegaFifteenNum_fourth
+      · have := strictMonoOn_omega15Num_fourth
           (Ioo_subset_Icc_self fourthBesselRoot_mem) ⟨fourthBesselRoot_mem.1.le.trans hgt.le, h7pi⟩ hgt
-        linarith [omegaFifteenNum_fourthBesselRoot]
+        linarith [omega15Num_fourthBesselRoot]
       · push Not at h7pi
         by_cases h15pi : x ≤ 15 * Real.pi / 2
-        · exact omegaFifteenNum_pos_qThree 3 (by decide) ⟨by push_cast; linarith, by push_cast; linarith⟩
+        · exact omega15Num_pos_qThree 3 (by decide) ⟨by push_cast; linarith, by push_cast; linarith⟩
         · push Not at h15pi
-          have := strictAntiOn_omegaFifteenNum_fifth
+          have := strictAntiOn_omega15Num_fifth
             ⟨h15pi.le, hlt.le.trans fifthBesselRoot_mem.2.le⟩
             (Ioo_subset_Icc_self fifthBesselRoot_mem) hlt
-          linarith [omegaFifteenNum_fifthBesselRoot]
+          linarith [omega15Num_fifthBesselRoot]
 
-theorem omegaFifteen_nonpos_Icc_fifth_twenty_six {x : ℝ}
+theorem omega15_nonpos_Icc_fifth_26 {x : ℝ}
     (hx0 : fifthBesselRoot ≤ x) (hx1 : x ≤ 26) :
-    omegaFifteen x ≤ 0 := by
+    omega15 x ≤ 0 := by
   rcases eq_or_lt_of_le hx0 with rfl | hgt
-  · exact omegaFifteen_fifthBesselRoot.le
+  · exact omega15_fifthBesselRoot.le
   · have hx_pos : 0 < x := fifthBesselRoot_pos.trans hgt
-    refine (omegaFifteen_neg_of_num_neg hx_pos ?_).le
+    refine (omega15_neg_of_num_neg hx_pos ?_).le
     by_cases h8pi : x ≤ 8 * Real.pi
-    · have := strictAntiOn_omegaFifteenNum_fifth
+    · have := strictAntiOn_omega15Num_fifth
         (Ioo_subset_Icc_self fifthBesselRoot_mem) ⟨fifthBesselRoot_mem.1.le.trans hgt.le, h8pi⟩ hgt
-      linarith [omegaFifteenNum_fifthBesselRoot]
+      linarith [omega15Num_fifthBesselRoot]
     · push Not at h8pi
       have h17pi : (26 : ℝ) ≤ 17 * Real.pi / 2 := by
         have := Real.pi_gt_d20; norm_num at this ⊢; linarith
-      exact omegaFifteenNum_neg_qOne 4 (by decide) ⟨by push_cast; linarith, by push_cast; linarith⟩
+      exact omega15Num_neg_qOne 4 (by decide) ⟨by push_cast; linarith, by push_cast; linarith⟩
 
 /-! ## Exact Algebraic Reduction of `(Ω₁₃, Ω₁₁, Ω₉, Ω₇, Ω₅, sinc, cos)` at Roots of `Ω₁₅` -/
 
-theorem omegaThirteen_at_omegaFifteenNum_zero {z : ℝ} (hz : z ≠ 0) (hp6 : besselSextic z ≠ 0)
-    (hroot : omegaFifteenNum z = 0) :
-    omegaThirteen z = 10395 * Real.cos z / besselSextic z := by
+theorem omega13_at_omega15Num_zero {z : ℝ} (hz : z ≠ 0) (hp6 : besselSextic z ≠ 0)
+    (hroot : omega15Num z = 0) :
+    omega13 z = 10395 * Real.cos z / besselSextic z := by
   have hsin : besselSextic z * Real.sin z = -besselQuintic z * Real.cos z := by
-    unfold omegaFifteenNum at hroot; linarith
-  rw [omegaThirteen_of_ne_zero hz, div_eq_div_iff (pow_ne_zero 11 hz) hp6]
+    unfold omega15Num at hroot; linarith
+  rw [omega13_of_ne_zero hz, div_eq_div_iff (pow_ne_zero 11 hz) hp6]
   have hkey :
       ((155925 * z ^ 4 - 4365900 * z ^ 2 + 9823275) * (besselSextic z * Real.sin z) +
         besselSextic z * (-10395 * z ^ 5 + 1091475 * z ^ 3 - 9823275 * z) * Real.cos z) =
@@ -1800,10 +1800,10 @@ theorem omegaThirteen_at_omegaFifteenNum_zero {z : ℝ} (hz : z ≠ 0) (hp6 : be
           besselSextic z * (-10395 * z ^ 5 + 1091475 * z ^ 3 - 9823275 * z) * Real.cos z := by ring
     _ = 10395 * Real.cos z * z ^ 11 := hkey
 
-theorem cos_sq_at_omegaFifteenNum_zero {z : ℝ} (hroot : omegaFifteenNum z = 0) :
+theorem cos_sq_at_omega15Num_zero {z : ℝ} (hroot : omega15Num z = 0) :
     Real.cos z ^ 2 = besselSextic z ^ 2 / besselRadicand z := by
   have hsin : besselSextic z * Real.sin z = -besselQuintic z * Real.cos z := by
-    unfold omegaFifteenNum at hroot; linarith
+    unfold omega15Num at hroot; linarith
   have hrad_ne : besselRadicand z ≠ 0 := (besselRadicand_pos z).ne'
   rw [eq_div_iff hrad_ne, ← besselSextic_sq_add_besselQuintic_sq z]
   calc Real.cos z ^ 2 * (besselSextic z ^ 2 + besselQuintic z ^ 2)
@@ -1812,40 +1812,40 @@ theorem cos_sq_at_omegaFifteenNum_zero {z : ℝ} (hroot : omegaFifteenNum z = 0)
     _ = besselSextic z ^ 2 * (Real.sin z ^ 2 + Real.cos z ^ 2) := by ring
     _ = besselSextic z ^ 2 := by rw [Real.sin_sq_add_cos_sq, mul_one]
 
-theorem omegaEleven_at_omegaFifteen_zero {z : ℝ} (hroot : omegaFifteen z = 0) :
-    omegaEleven z = omegaThirteen z := by
-  have h := omegaEleven_sub_omegaThirteen_eq_omegaFifteen z
+theorem omega11_at_omega15_zero {z : ℝ} (hroot : omega15 z = 0) :
+    omega11 z = omega13 z := by
+  have h := omega11_sub_omega13_eq_omega15 z
   rw [hroot, mul_zero] at h; linarith
 
-theorem omegaNine_at_omegaFifteen_zero {z : ℝ} (hroot : omegaFifteen z = 0) :
-    omegaNine z = (1 - z ^ 2 / 99) * omegaThirteen z := by
-  have h1 := omegaNine_sub_omegaEleven_eq_omegaThirteen z
-  rw [omegaEleven_at_omegaFifteen_zero hroot] at h1
+theorem omega9_at_omega15_zero {z : ℝ} (hroot : omega15 z = 0) :
+    omega9 z = (1 - z ^ 2 / 99) * omega13 z := by
+  have h1 := omega9_sub_omega11_eq_omega13 z
+  rw [omega11_at_omega15_zero hroot] at h1
   linarith
 
-theorem omegaSeven_at_omegaFifteen_zero {z : ℝ} (hroot : omegaFifteen z = 0) :
-    omegaSeven z = (1 - 2 * z ^ 2 / 77) * omegaThirteen z := by
-  have h1 := omegaSeven_sub_omegaNine_eq_omegaEleven z
-  rw [omegaEleven_at_omegaFifteen_zero hroot, omegaNine_at_omegaFifteen_zero hroot] at h1
+theorem omega7_at_omega15_zero {z : ℝ} (hroot : omega15 z = 0) :
+    omega7 z = (1 - 2 * z ^ 2 / 77) * omega13 z := by
+  have h1 := omega7_sub_omega9_eq_omega11 z
+  rw [omega11_at_omega15_zero hroot, omega9_at_omega15_zero hroot] at h1
   linarith
 
-theorem omegaFive_at_omegaFifteen_zero {z : ℝ} (hroot : omegaFifteen z = 0) :
-    omegaFive z = (1 - 3 * z ^ 2 / 55 + z ^ 4 / 3465) * omegaThirteen z := by
-  have h1 := omegaFive_sub_omegaSeven_eq_omegaNine z
-  rw [omegaSeven_at_omegaFifteen_zero hroot, omegaNine_at_omegaFifteen_zero hroot] at h1
+theorem omega5_at_omega15_zero {z : ℝ} (hroot : omega15 z = 0) :
+    omega5 z = (1 - 3 * z ^ 2 / 55 + z ^ 4 / 3465) * omega13 z := by
+  have h1 := omega5_sub_omega7_eq_omega9 z
+  rw [omega7_at_omega15_zero hroot, omega9_at_omega15_zero hroot] at h1
   linarith
 
-theorem sinc_at_omegaFifteen_zero {z : ℝ} (hroot : omegaFifteen z = 0) :
-    Real.sinc z = (1 - 4 * z ^ 2 / 33 + z ^ 4 / 495) * omegaThirteen z := by
-  have h1 := sinc_sub_omegaFive_eq_omegaSeven z
-  rw [omegaFive_at_omegaFifteen_zero hroot, omegaSeven_at_omegaFifteen_zero hroot] at h1
+theorem sinc_at_omega15_zero {z : ℝ} (hroot : omega15 z = 0) :
+    Real.sinc z = (1 - 4 * z ^ 2 / 33 + z ^ 4 / 495) * omega13 z := by
+  have h1 := sinc_sub_omega5_eq_omega7 z
+  rw [omega5_at_omega15_zero hroot, omega7_at_omega15_zero hroot] at h1
   linarith
 
 theorem cos_firstBesselRoot :
     Real.cos firstBesselRoot =
       -besselSextic firstBesselRoot / Real.sqrt (besselRadicand firstBesselRoot) := by
   let z := firstBesselRoot
-  have hsq := cos_sq_at_omegaFifteenNum_zero omegaFifteenNum_firstBesselRoot
+  have hsq := cos_sq_at_omega15Num_zero omega15Num_firstBesselRoot
   have hp6_pos : 0 < besselSextic z :=
     besselSextic_pos_on_band (by dsimp [z]; linarith [firstBesselRoot_gt])
       (by dsimp [z]; linarith [firstBesselRoot_lt])
@@ -1867,7 +1867,7 @@ theorem cos_secondBesselRoot :
     Real.cos secondBesselRoot =
       besselSextic secondBesselRoot / Real.sqrt (besselRadicand secondBesselRoot) := by
   let z := secondBesselRoot
-  have hsq := cos_sq_at_omegaFifteenNum_zero omegaFifteenNum_secondBesselRoot
+  have hsq := cos_sq_at_omega15Num_zero omega15Num_secondBesselRoot
   have hp6_neg : besselSextic z < 0 :=
     besselSextic_neg_of_ge (by dsimp [z]; linarith [secondBesselRoot_gt])
   have hrad_pos := besselRadicand_pos z
@@ -1887,7 +1887,7 @@ theorem cos_thirdBesselRoot :
     Real.cos thirdBesselRoot =
       -besselSextic thirdBesselRoot / Real.sqrt (besselRadicand thirdBesselRoot) := by
   let z := thirdBesselRoot
-  have hsq := cos_sq_at_omegaFifteenNum_zero omegaFifteenNum_thirdBesselRoot
+  have hsq := cos_sq_at_omega15Num_zero omega15Num_thirdBesselRoot
   have hp6_neg : besselSextic z < 0 :=
     besselSextic_neg_of_ge (by dsimp [z]; linarith [thirdBesselRoot_gt])
   have hrad_pos := besselRadicand_pos z
@@ -1907,7 +1907,7 @@ theorem cos_fifthBesselRoot :
     Real.cos fifthBesselRoot =
       -besselSextic fifthBesselRoot / Real.sqrt (besselRadicand fifthBesselRoot) := by
   let z := fifthBesselRoot
-  have hsq := cos_sq_at_omegaFifteenNum_zero omegaFifteenNum_fifthBesselRoot
+  have hsq := cos_sq_at_omega15Num_zero omega15Num_fifthBesselRoot
   have hp6_neg : besselSextic z < 0 :=
     besselSextic_neg_of_ge (by dsimp [z]; linarith [fifthBesselRoot_gt])
   have hrad_pos := besselRadicand_pos z
@@ -1923,46 +1923,46 @@ theorem cos_fifthBesselRoot :
   have heq := (sq_eq_sq₀ hcos_pos.le (div_pos (by linarith) (Real.sqrt_pos.mpr hrad_pos)).le).mp hrhs_sq
   exact heq
 
-theorem omegaThirteen_firstBesselRoot :
-    omegaThirteen firstBesselRoot =
+theorem omega13_firstBesselRoot :
+    omega13 firstBesselRoot =
       -10395 / Real.sqrt (besselRadicand firstBesselRoot) := by
   have hp6_pos : 0 < besselSextic firstBesselRoot :=
     besselSextic_pos_on_band (by linarith [firstBesselRoot_gt]) (by linarith [firstBesselRoot_lt])
-  rw [omegaThirteen_at_omegaFifteenNum_zero firstBesselRoot_pos.ne' hp6_pos.ne'
-    omegaFifteenNum_firstBesselRoot, cos_firstBesselRoot]
+  rw [omega13_at_omega15Num_zero firstBesselRoot_pos.ne' hp6_pos.ne'
+    omega15Num_firstBesselRoot, cos_firstBesselRoot]
   have hrad_ne : Real.sqrt (besselRadicand firstBesselRoot) ≠ 0 :=
     (Real.sqrt_pos.mpr (besselRadicand_pos _)).ne'
   field_simp [hp6_pos.ne', hrad_ne]
 
-theorem omegaThirteen_secondBesselRoot :
-    omegaThirteen secondBesselRoot =
+theorem omega13_secondBesselRoot :
+    omega13 secondBesselRoot =
       10395 / Real.sqrt (besselRadicand secondBesselRoot) := by
   have hp6_neg : besselSextic secondBesselRoot < 0 :=
     besselSextic_neg_of_ge (by linarith [secondBesselRoot_gt])
-  rw [omegaThirteen_at_omegaFifteenNum_zero secondBesselRoot_pos.ne' hp6_neg.ne
-    omegaFifteenNum_secondBesselRoot, cos_secondBesselRoot]
+  rw [omega13_at_omega15Num_zero secondBesselRoot_pos.ne' hp6_neg.ne
+    omega15Num_secondBesselRoot, cos_secondBesselRoot]
   have hrad_ne : Real.sqrt (besselRadicand secondBesselRoot) ≠ 0 :=
     (Real.sqrt_pos.mpr (besselRadicand_pos _)).ne'
   field_simp [hp6_neg.ne, hrad_ne]
 
-theorem omegaThirteen_thirdBesselRoot :
-    omegaThirteen thirdBesselRoot =
+theorem omega13_thirdBesselRoot :
+    omega13 thirdBesselRoot =
       -10395 / Real.sqrt (besselRadicand thirdBesselRoot) := by
   have hp6_neg : besselSextic thirdBesselRoot < 0 :=
     besselSextic_neg_of_ge (by linarith [thirdBesselRoot_gt])
-  rw [omegaThirteen_at_omegaFifteenNum_zero thirdBesselRoot_pos.ne' hp6_neg.ne
-    omegaFifteenNum_thirdBesselRoot, cos_thirdBesselRoot]
+  rw [omega13_at_omega15Num_zero thirdBesselRoot_pos.ne' hp6_neg.ne
+    omega15Num_thirdBesselRoot, cos_thirdBesselRoot]
   have hrad_ne : Real.sqrt (besselRadicand thirdBesselRoot) ≠ 0 :=
     (Real.sqrt_pos.mpr (besselRadicand_pos _)).ne'
   field_simp [hp6_neg.ne, hrad_ne]
 
-theorem omegaThirteen_fifthBesselRoot :
-    omegaThirteen fifthBesselRoot =
+theorem omega13_fifthBesselRoot :
+    omega13 fifthBesselRoot =
       -10395 / Real.sqrt (besselRadicand fifthBesselRoot) := by
   have hp6_neg : besselSextic fifthBesselRoot < 0 :=
     besselSextic_neg_of_ge (by linarith [fifthBesselRoot_gt])
-  rw [omegaThirteen_at_omegaFifteenNum_zero fifthBesselRoot_pos.ne' hp6_neg.ne
-    omegaFifteenNum_fifthBesselRoot, cos_fifthBesselRoot]
+  rw [omega13_at_omega15Num_zero fifthBesselRoot_pos.ne' hp6_neg.ne
+    omega15Num_fifthBesselRoot, cos_fifthBesselRoot]
   have hrad_ne : Real.sqrt (besselRadicand fifthBesselRoot) ≠ 0 :=
     (Real.sqrt_pos.mpr (besselRadicand_pos _)).ne'
   field_simp [hp6_neg.ne, hrad_ne]
@@ -2315,22 +2315,22 @@ private def dThreeOpt : ℝ := -117117 * aTwoOpt + 432432 * aThreeOpt
 private def dFourOpt : ℝ := 45045 * aTwoOpt - 5810805 * aThreeOpt
 
 /-- Optimal multiplier `c₁₃*` on `Ω₁₃(t)` in `H₁₃*`. -/
-def cThirteenOpt : ℝ := (1 - besselDualOpt) - dOneOpt
+def c13Opt : ℝ := (1 - besselDualOpt) - dOneOpt
 
 /-- Optimal multiplier `c₁₁*` on `Ω₁₁(t)` in `H₁₃*`. -/
-def cElevenOpt : ℝ := dOneOpt - dTwoOpt
+def c11Opt : ℝ := dOneOpt - dTwoOpt
 
 /-- Optimal multiplier `c₉*` on `Ω₉(t)` in `H₁₃*`. -/
-def cNineOpt : ℝ := dTwoOpt - dThreeOpt
+def c9Opt : ℝ := dTwoOpt - dThreeOpt
 
 /-- Optimal multiplier `c₇*` on `Ω₇(t)` in `H₁₃*`. -/
-def cSevenOpt : ℝ := dThreeOpt - dFourOpt
+def c7Opt : ℝ := dThreeOpt - dFourOpt
 
 /-- Optimal multiplier `c₅*` on `Ω₅(t)` in `H₁₃*`. -/
-def cFiveOpt : ℝ := dFourOpt + 20 * besselDualOpt
+def c5Opt : ℝ := dFourOpt + 20 * besselDualOpt
 
 /-- Optimal multiplier `c₃* = -21 B₁₃*` on `sinc(t)` in `H₁₃*`. -/
-def cThreeOpt : ℝ := -21 * besselDualOpt
+def c3Opt : ℝ := -21 * besselDualOpt
 
 theorem aTwoOpt_bounds :
     (3093983715 : ℝ) / 10 ^ 15 < aTwoOpt ∧ aTwoOpt < (3093983716 : ℝ) / 10 ^ 15 := by
@@ -2484,40 +2484,40 @@ theorem aOneOpt_bounds :
 /-- The exact 13D cut-free extremal dual spectral profile
 `H₁₃*(t) = B₁₃* + c₁₃* Ω₁₃(t) + c₁₁* Ω₁₁(t) + c₉* Ω₉(t) + c₇* Ω₇(t) + c₅* Ω₅(t) + c₃* sinc(t) + B₁₃* cos(t)`. -/
 def extremalProfile (t : ℝ) : ℝ :=
-  dualProfile besselDualOpt cThirteenOpt cElevenOpt cNineOpt cSevenOpt cFiveOpt cThreeOpt besselDualOpt [] t
+  dualProfile besselDualOpt c13Opt c11Opt c9Opt c7Opt c5Opt c3Opt besselDualOpt [] t
 
 theorem extremalProfile_eq (t : ℝ) :
     extremalProfile t =
-      besselDualOpt + cThirteenOpt * omegaThirteen t + cElevenOpt * omegaEleven t +
-        cNineOpt * omegaNine t + cSevenOpt * omegaSeven t + cFiveOpt * omegaFive t +
-        cThreeOpt * Real.sinc t + besselDualOpt * Real.cos t := by
+      besselDualOpt + c13Opt * omega13 t + c11Opt * omega11 t +
+        c9Opt * omega9 t + c7Opt * omega7 t + c5Opt * omega5 t +
+        c3Opt * Real.sinc t + besselDualOpt * Real.cos t := by
   unfold extremalProfile dualProfile
   simp
 
 theorem continuous_extremalProfile : Continuous extremalProfile := by
   have h : extremalProfile = fun t =>
-      besselDualOpt + cThirteenOpt * omegaThirteen t + cElevenOpt * omegaEleven t +
-        cNineOpt * omegaNine t + cSevenOpt * omegaSeven t + cFiveOpt * omegaFive t +
-        cThreeOpt * Real.sinc t + besselDualOpt * Real.cos t := by
+      besselDualOpt + c13Opt * omega13 t + c11Opt * omega11 t +
+        c9Opt * omega9 t + c7Opt * omega7 t + c5Opt * omega5 t +
+        c3Opt * Real.sinc t + besselDualOpt * Real.cos t := by
     ext t; exact extremalProfile_eq t
   rw [h]
-  exact (((((((continuous_const.add (continuous_const.mul continuous_omegaThirteen)).add
-    (continuous_const.mul continuous_omegaEleven)).add
-    (continuous_const.mul continuous_omegaNine)).add
-    (continuous_const.mul continuous_omegaSeven)).add
-    (continuous_const.mul continuous_omegaFive)).add
+  exact (((((((continuous_const.add (continuous_const.mul continuous_omega13)).add
+    (continuous_const.mul continuous_omega11)).add
+    (continuous_const.mul continuous_omega9)).add
+    (continuous_const.mul continuous_omega7)).add
+    (continuous_const.mul continuous_omega5)).add
     (continuous_const.mul Real.continuous_sinc)).add
     (continuous_const.mul Real.continuous_cos))
 
 @[simp] theorem extremalProfile_zero : extremalProfile 0 = 1 := by
   rw [extremalProfile_eq]
-  have ho13 : omegaThirteen 0 = 1 := by simp [omegaThirteen]
-  have ho11 : omegaEleven 0 = 1 := by simp [omegaEleven]
-  have ho9 : omegaNine 0 = 1 := by simp [omegaNine]
-  have ho7 : omegaSeven 0 = 1 := by simp [omegaSeven]
-  have ho5 : omegaFive 0 = 1 := by simp [omegaFive]
+  have ho13 : omega13 0 = 1 := by simp [omega13]
+  have ho11 : omega11 0 = 1 := by simp [omega11]
+  have ho9 : omega9 0 = 1 := by simp [omega9]
+  have ho7 : omega7 0 = 1 := by simp [omega7]
+  have ho5 : omega5 0 = 1 := by simp [omega5]
   rw [ho13, ho11, ho9, ho7, ho5, Real.sinc_zero, Real.cos_zero]
-  unfold cThirteenOpt cElevenOpt cNineOpt cSevenOpt cFiveOpt cThreeOpt
+  unfold c13Opt c11Opt c9Opt c7Opt c5Opt c3Opt
     dOneOpt dTwoOpt dThreeOpt dFourOpt
   ring
 
@@ -2542,29 +2542,29 @@ theorem rootCubicPoly_eq_lagrange (u : ℝ) :
     inv_mul_cancel₀ (inv_pos.mp besselDualOpt_pos).ne'
   linear_combination -hB
 
-theorem extremalProfile_at_omegaFifteen_zero {z : ℝ} (hz : z ≠ 0) (hp6 : besselSextic z ≠ 0)
-    (hroot : omegaFifteen z = 0) :
-    extremalProfile z = besselDualOpt + omegaThirteen z * rootCubicPoly (z ^ 2) := by
-  have hnum := (omegaFifteen_eq_zero_iff_omegaFifteenNum hz).mp hroot
-  have hcos : Real.cos z = omegaThirteen z * besselSextic z / 10395 := by
-    have := omegaThirteen_at_omegaFifteenNum_zero hz hp6 hnum
+theorem extremalProfile_at_omega15_zero {z : ℝ} (hz : z ≠ 0) (hp6 : besselSextic z ≠ 0)
+    (hroot : omega15 z = 0) :
+    extremalProfile z = besselDualOpt + omega13 z * rootCubicPoly (z ^ 2) := by
+  have hnum := (omega15_eq_zero_iff_omega15Num hz).mp hroot
+  have hcos : Real.cos z = omega13 z * besselSextic z / 10395 := by
+    have := omega13_at_omega15Num_zero hz hp6 hnum
     rw [this]; field_simp [hp6]
   rw [extremalProfile_eq,
-      omegaEleven_at_omegaFifteen_zero hroot,
-      omegaNine_at_omegaFifteen_zero hroot,
-      omegaSeven_at_omegaFifteen_zero hroot,
-      omegaFive_at_omegaFifteen_zero hroot,
-      sinc_at_omegaFifteen_zero hroot,
+      omega11_at_omega15_zero hroot,
+      omega9_at_omega15_zero hroot,
+      omega7_at_omega15_zero hroot,
+      omega5_at_omega15_zero hroot,
+      sinc_at_omega15_zero hroot,
       hcos]
-  unfold rootCubicPoly cThirteenOpt cElevenOpt cNineOpt cSevenOpt cFiveOpt cThreeOpt
+  unfold rootCubicPoly c13Opt c11Opt c9Opt c7Opt c5Opt c3Opt
     dOneOpt dTwoOpt dThreeOpt dFourOpt aOneOpt aTwoOpt aThreeOpt besselSextic
   ring
 
 theorem extremalProfile_firstBesselRoot : extremalProfile firstBesselRoot = 0 := by
   have hp6 : besselSextic firstBesselRoot ≠ 0 :=
     (besselSextic_pos_on_band (by linarith [firstBesselRoot_gt]) (by linarith [firstBesselRoot_lt])).ne'
-  rw [extremalProfile_at_omegaFifteen_zero firstBesselRoot_pos.ne' hp6 omegaFifteen_firstBesselRoot,
-      rootCubicPoly_eq_lagrange, omegaThirteen_firstBesselRoot]
+  rw [extremalProfile_at_omega15_zero firstBesselRoot_pos.ne' hp6 omega15_firstBesselRoot,
+      rootCubicPoly_eq_lagrange, omega13_firstBesselRoot]
   unfold lagrangeCoeffFirst
   have hr1 : Real.sqrt (besselRadicand firstBesselRoot) ≠ 0 :=
     (Real.sqrt_pos.mpr (besselRadicand_pos _)).ne'
@@ -2576,8 +2576,8 @@ theorem extremalProfile_firstBesselRoot : extremalProfile firstBesselRoot = 0 :=
 theorem extremalProfile_secondBesselRoot : extremalProfile secondBesselRoot = 0 := by
   have hp6 : besselSextic secondBesselRoot ≠ 0 :=
     (besselSextic_neg_of_ge (by linarith [secondBesselRoot_gt])).ne
-  rw [extremalProfile_at_omegaFifteen_zero secondBesselRoot_pos.ne' hp6 omegaFifteen_secondBesselRoot,
-      rootCubicPoly_eq_lagrange, omegaThirteen_secondBesselRoot]
+  rw [extremalProfile_at_omega15_zero secondBesselRoot_pos.ne' hp6 omega15_secondBesselRoot,
+      rootCubicPoly_eq_lagrange, omega13_secondBesselRoot]
   unfold lagrangeCoeffSecond
   have hr2 : Real.sqrt (besselRadicand secondBesselRoot) ≠ 0 :=
     (Real.sqrt_pos.mpr (besselRadicand_pos _)).ne'
@@ -2589,8 +2589,8 @@ theorem extremalProfile_secondBesselRoot : extremalProfile secondBesselRoot = 0 
 theorem extremalProfile_fifthBesselRoot : extremalProfile fifthBesselRoot = 0 := by
   have hp6 : besselSextic fifthBesselRoot ≠ 0 :=
     (besselSextic_neg_of_ge (by linarith [fifthBesselRoot_gt])).ne
-  rw [extremalProfile_at_omegaFifteen_zero fifthBesselRoot_pos.ne' hp6 omegaFifteen_fifthBesselRoot,
-      rootCubicPoly_eq_lagrange, omegaThirteen_fifthBesselRoot]
+  rw [extremalProfile_at_omega15_zero fifthBesselRoot_pos.ne' hp6 omega15_fifthBesselRoot,
+      rootCubicPoly_eq_lagrange, omega13_fifthBesselRoot]
   unfold lagrangeCoeffFifth
   have hr5 : Real.sqrt (besselRadicand fifthBesselRoot) ≠ 0 :=
     (Real.sqrt_pos.mpr (besselRadicand_pos _)).ne'
@@ -2602,8 +2602,8 @@ theorem extremalProfile_fifthBesselRoot : extremalProfile fifthBesselRoot = 0 :=
 theorem extremalProfile_thirdBesselRoot_pos : 0 < extremalProfile thirdBesselRoot := by
   have hp6 : besselSextic thirdBesselRoot ≠ 0 :=
     (besselSextic_neg_of_ge (by linarith [thirdBesselRoot_gt])).ne
-  rw [extremalProfile_at_omegaFifteen_zero thirdBesselRoot_pos.ne' hp6 omegaFifteen_thirdBesselRoot,
-      rootCubicPoly_eq_lagrange, omegaThirteen_thirdBesselRoot]
+  rw [extremalProfile_at_omega15_zero thirdBesselRoot_pos.ne' hp6 omega15_thirdBesselRoot,
+      rootCubicPoly_eq_lagrange, omega13_thirdBesselRoot]
   let R3 := Real.sqrt (besselRadicand thirdBesselRoot)
   have hR3_pos : 0 < R3 := Real.sqrt_pos.mpr (besselRadicand_pos _)
   have hR3_lo : (31317944 : ℝ) < R3 := by
@@ -2669,48 +2669,48 @@ def extremalCubicFactor (t : ℝ) : ℝ :=
   aZeroOpt + aOneOpt * t ^ 2 + aTwoOpt * t ^ 4 + aThreeOpt * t ^ 6
 
 /-- **Exact Factored Derivative Identity for `H₁₃*`**:
-For every `t ∈ ℝ`, `H₁₃*'(t) = -t * extremalCubicFactor t * omegaFifteen t`. -/
+For every `t ∈ ℝ`, `H₁₃*'(t) = -t * extremalCubicFactor t * omega15 t`. -/
 theorem hasDerivAt_extremalProfile (t : ℝ) :
-    HasDerivAt extremalProfile (-t * extremalCubicFactor t * omegaFifteen t) t := by
+    HasDerivAt extremalProfile (-t * extremalCubicFactor t * omega15 t) t := by
   have heq : extremalProfile = fun s =>
-      besselDualOpt + cThirteenOpt * omegaThirteen s + cElevenOpt * omegaEleven s +
-        cNineOpt * omegaNine s + cSevenOpt * omegaSeven s + cFiveOpt * omegaFive s +
-        cThreeOpt * Real.sinc s + besselDualOpt * Real.cos s := by
+      besselDualOpt + c13Opt * omega13 s + c11Opt * omega11 s +
+        c9Opt * omega9 s + c7Opt * omega7 s + c5Opt * omega5 s +
+        c3Opt * Real.sinc s + besselDualOpt * Real.cos s := by
     ext s; exact extremalProfile_eq s
   rw [heq]
   have hd := (((((((hasDerivAt_const t besselDualOpt).add
-    ((hasDerivAt_omegaThirteen_all t).const_mul cThirteenOpt)).add
-    ((hasDerivAt_omegaEleven_all t).const_mul cElevenOpt)).add
-    ((hasDerivAt_omegaNine_all t).const_mul cNineOpt)).add
-    ((hasDerivAt_omegaSeven_all t).const_mul cSevenOpt)).add
-    ((hasDerivAt_omegaFive_all t).const_mul cFiveOpt)).add
-    ((hasDerivAt_sinc_all t).const_mul cThreeOpt)).add
+    ((hasDerivAt_omega13_all t).const_mul c13Opt)).add
+    ((hasDerivAt_omega11_all t).const_mul c11Opt)).add
+    ((hasDerivAt_omega9_all t).const_mul c9Opt)).add
+    ((hasDerivAt_omega7_all t).const_mul c7Opt)).add
+    ((hasDerivAt_omega5_all t).const_mul c5Opt)).add
+    ((hasDerivAt_sinc_all t).const_mul c3Opt)).add
     ((Real.hasDerivAt_cos t).const_mul besselDualOpt)
   refine hd.congr_deriv ?_
   by_cases ht : t = 0
   · subst ht; simp
   · have hsin : Real.sin t = t * Real.sinc t := by
       rw [Real.sinc_of_ne_zero ht]; exact (mul_div_cancel₀ _ ht).symm
-    have he3 : Real.sinc t = Real.cos t + (t ^ 2 / 3) * omegaFive t := by
-      have := cos_sub_sinc_eq_omegaFive t; linarith
-    have he5 : omegaFive t = Real.sinc t + (t ^ 2 / 15) * omegaSeven t := by
-      have := sinc_sub_omegaFive_eq_omegaSeven t; linarith
-    have he7 : omegaSeven t = omegaFive t + (t ^ 2 / 35) * omegaNine t := by
-      have := omegaFive_sub_omegaSeven_eq_omegaNine t; linarith
-    have he9 : omegaNine t = omegaSeven t + (t ^ 2 / 63) * omegaEleven t := by
-      have := omegaSeven_sub_omegaNine_eq_omegaEleven t; linarith
-    have he11 : omegaEleven t = omegaNine t + (t ^ 2 / 99) * omegaThirteen t := by
-      have := omegaNine_sub_omegaEleven_eq_omegaThirteen t; linarith
-    have he13 : omegaThirteen t = omegaEleven t + (t ^ 2 / 143) * omegaFifteen t := by
-      have := omegaEleven_sub_omegaThirteen_eq_omegaFifteen t; linarith
-    -- Express cos, sinc, omegaFive, omegaSeven, omegaNine, omegaEleven, omegaThirteen differences in terms of omegaFifteen!
-    have d1 : Real.sinc t = omegaFive t - (t ^ 2 / 15) * omegaSeven t := by linarith [he5]
-    have d2 : omegaFive t = omegaSeven t - (t ^ 2 / 35) * omegaNine t := by linarith [he7]
-    have d3 : omegaSeven t = omegaNine t - (t ^ 2 / 63) * omegaEleven t := by linarith [he9]
-    have d4 : omegaNine t = omegaEleven t - (t ^ 2 / 99) * omegaThirteen t := by linarith [he11]
-    have d5 : omegaEleven t = omegaThirteen t - (t ^ 2 / 143) * omegaFifteen t := by linarith [he13]
+    have he3 : Real.sinc t = Real.cos t + (t ^ 2 / 3) * omega5 t := by
+      have := cos_sub_sinc_eq_omega5 t; linarith
+    have he5 : omega5 t = Real.sinc t + (t ^ 2 / 15) * omega7 t := by
+      have := sinc_sub_omega5_eq_omega7 t; linarith
+    have he7 : omega7 t = omega5 t + (t ^ 2 / 35) * omega9 t := by
+      have := omega5_sub_omega7_eq_omega9 t; linarith
+    have he9 : omega9 t = omega7 t + (t ^ 2 / 63) * omega11 t := by
+      have := omega7_sub_omega9_eq_omega11 t; linarith
+    have he11 : omega11 t = omega9 t + (t ^ 2 / 99) * omega13 t := by
+      have := omega9_sub_omega11_eq_omega13 t; linarith
+    have he13 : omega13 t = omega11 t + (t ^ 2 / 143) * omega15 t := by
+      have := omega11_sub_omega13_eq_omega15 t; linarith
+    -- Express cos, sinc, omega5, omega7, omega9, omega11, omega13 differences in terms of omega15!
+    have d1 : Real.sinc t = omega5 t - (t ^ 2 / 15) * omega7 t := by linarith [he5]
+    have d2 : omega5 t = omega7 t - (t ^ 2 / 35) * omega9 t := by linarith [he7]
+    have d3 : omega7 t = omega9 t - (t ^ 2 / 63) * omega11 t := by linarith [he9]
+    have d4 : omega9 t = omega11 t - (t ^ 2 / 99) * omega13 t := by linarith [he11]
+    have d5 : omega11 t = omega13 t - (t ^ 2 / 143) * omega15 t := by linarith [he13]
     rw [hsin, d1, d2, d3, d4, d5]
-    unfold extremalCubicFactor aZeroOpt cThirteenOpt cElevenOpt cNineOpt cSevenOpt cFiveOpt cThreeOpt
+    unfold extremalCubicFactor aZeroOpt c13Opt c11Opt c9Opt c7Opt c5Opt c3Opt
       dOneOpt dTwoOpt dThreeOpt dFourOpt aThreeOpt
     ring
 
@@ -2756,7 +2756,7 @@ private theorem extremalCubicFactor_antitone_le_second {a b : ℝ}
         (-besselDualOpt / 135135) * (a ^ 4 + a ^ 2 * b ^ 2 + b ^ 4)) := by ring
   nlinarith
 
-private theorem extremalCubicFactor_monotone_twenty_nine_halves_to_twenty_six {a b : ℝ}
+private theorem extremalCubicFactor_monotone_29_div_2_to_26 {a b : ℝ}
     (ha : (29 : ℝ) / 2 ≤ a) (hab : a ≤ b) (hb : b ≤ 26) :
     extremalCubicFactor a ≤ extremalCubicFactor b := by
   unfold extremalCubicFactor aThreeOpt
@@ -2823,7 +2823,7 @@ theorem extremalCubicFactor_first_pos : 0 < extremalCubicFactor firstBesselRoot 
     linarith
   linarith
 
-theorem extremalCubicFactor_neg_second_to_twenty_nine_halves {t : ℝ}
+theorem extremalCubicFactor_neg_second_to_29_div_2 {t : ℝ}
     (ht0 : secondBesselRoot ≤ t) (ht1 : t ≤ (29 : ℝ) / 2) :
     extremalCubicFactor t < 0 := by
   unfold extremalCubicFactor aZeroOpt aThreeOpt
@@ -2853,7 +2853,7 @@ theorem extremalCubicFactor_neg_second_to_twenty_nine_halves {t : ℝ}
   nlinarith
 
 theorem extremalCubicFactor_second_neg : extremalCubicFactor secondBesselRoot < 0 :=
-  extremalCubicFactor_neg_second_to_twenty_nine_halves le_rfl
+  extremalCubicFactor_neg_second_to_29_div_2 le_rfl
     (le_of_lt (lt_trans secondBesselRoot_lt (by norm_num)))
 
 theorem extremalCubicFactor_third_pos : 0 < extremalCubicFactor thirdBesselRoot := by
@@ -2882,7 +2882,7 @@ theorem extremalCubicFactor_third_pos : 0 < extremalCubicFactor thirdBesselRoot 
     linarith
   linarith
 
-theorem extremalProfile_nonneg_le_twenty_six {t : ℝ} (ht0 : 0 ≤ t) (ht26 : t ≤ 26) :
+theorem extremalProfile_nonneg_le_26 {t : ℝ} (ht0 : 0 ≤ t) (ht26 : t ≤ 26) :
     0 ≤ extremalProfile t := by
   have hz2_lt29 : secondBesselRoot < (29 : ℝ) / 2 := lt_trans secondBesselRoot_lt (by norm_num)
   have h29_lt3 : (29 : ℝ) / 2 < thirdBesselRoot := lt_trans (by norm_num) thirdBesselRoot_gt
@@ -2898,7 +2898,7 @@ theorem extremalProfile_nonneg_le_twenty_six {t : ℝ} (ht0 : 0 ≤ t) (ht26 : t
         lt_of_lt_of_le extremalCubicFactor_first_pos
           (extremalCubicFactor_antitone_le_second hs.1.le hs.2.le
             firstBesselRoot_lt_secondBesselRoot.le)
-      have hom : 0 < omegaFifteen s := omegaFifteen_pos_of_lt_first hs.1.le hs.2
+      have hom : 0 < omega15 s := omega15_pos_of_lt_first hs.1.le hs.2
       nlinarith [mul_pos (mul_pos hs.1 hq) hom]
     rw [← extremalProfile_firstBesselRoot]
     exact hanti ⟨ht0, h1⟩ ⟨firstBesselRoot_pos.le, le_rfl⟩ h1
@@ -2914,7 +2914,7 @@ theorem extremalProfile_nonneg_le_twenty_six {t : ℝ} (ht0 : 0 ≤ t) (ht26 : t
           have hqs : 0 ≤ extremalCubicFactor s :=
             hqt.trans (extremalCubicFactor_antitone_le_second
               (firstBesselRoot_pos.le.trans hs.1.le) hs.2.le h2)
-          have hom : omegaFifteen s ≤ 0 := omegaFifteen_nonpos_Icc_first_second hs.1.le (hs.2.le.trans h2)
+          have hom : omega15 s ≤ 0 := omega15_nonpos_Icc_first_second hs.1.le (hs.2.le.trans h2)
           have hs_pos : 0 < s := firstBesselRoot_pos.trans hs.1
           exact mul_nonneg_of_nonpos_of_nonpos (by nlinarith) hom
         rw [← extremalProfile_firstBesselRoot]
@@ -2928,7 +2928,7 @@ theorem extremalProfile_nonneg_le_twenty_six {t : ℝ} (ht0 : 0 ≤ t) (ht26 : t
           rw [interior_Icc] at hs
           have hqs : extremalCubicFactor s ≤ 0 :=
             (extremalCubicFactor_antitone_le_second ht0 hs.1.le hs.2.le).trans hqt.le
-          have hom : omegaFifteen s ≤ 0 := omegaFifteen_nonpos_Icc_first_second (h1.le.trans hs.1.le) hs.2.le
+          have hom : omega15 s ≤ 0 := omega15_nonpos_Icc_first_second (h1.le.trans hs.1.le) hs.2.le
           have hs_pos : 0 < s := (firstBesselRoot_pos.trans h1).trans hs.1
           exact mul_nonpos_of_nonneg_of_nonpos (by nlinarith) hom
         rw [← extremalProfile_secondBesselRoot]
@@ -2942,9 +2942,9 @@ theorem extremalProfile_nonneg_le_twenty_six {t : ℝ} (ht0 : 0 ≤ t) (ht26 : t
           intro s hs
           rw [interior_Icc] at hs
           have hqs : extremalCubicFactor s < 0 :=
-            extremalCubicFactor_neg_second_to_twenty_nine_halves hs.1.le hs.2.le
-          have hom : 0 ≤ omegaFifteen s :=
-            omegaFifteen_nonneg_Icc_second_third hs.1.le (hs.2.le.trans h29_lt3.le)
+            extremalCubicFactor_neg_second_to_29_div_2 hs.1.le hs.2.le
+          have hom : 0 ≤ omega15 s :=
+            omega15_nonneg_Icc_second_third hs.1.le (hs.2.le.trans h29_lt3.le)
           have hs_pos : 0 < s := secondBesselRoot_pos.trans hs.1
           exact mul_nonneg (by nlinarith) hom
         rw [← extremalProfile_secondBesselRoot]
@@ -2957,9 +2957,9 @@ theorem extremalProfile_nonneg_le_twenty_six {t : ℝ} (ht0 : 0 ≤ t) (ht26 : t
           intro s hs
           rw [interior_Icc] at hs
           have hqs : extremalCubicFactor s < 0 :=
-            extremalCubicFactor_neg_second_to_twenty_nine_halves hs.1.le (hs.2.le.trans h29)
-          have hom : 0 ≤ omegaFifteen s :=
-            omegaFifteen_nonneg_Icc_second_third hs.1.le ((hs.2.le.trans h29).trans h29_lt3.le)
+            extremalCubicFactor_neg_second_to_29_div_2 hs.1.le (hs.2.le.trans h29)
+          have hom : 0 ≤ omega15 s :=
+            omega15_nonneg_Icc_second_third hs.1.le ((hs.2.le.trans h29).trans h29_lt3.le)
           have hs_pos : 0 < s := secondBesselRoot_pos.trans hs.1
           exact mul_nonneg (by nlinarith) hom
         rw [← extremalProfile_secondBesselRoot]
@@ -2974,10 +2974,10 @@ theorem extremalProfile_nonneg_le_twenty_six {t : ℝ} (ht0 : 0 ≤ t) (ht26 : t
               intro s hs
               rw [interior_Icc] at hs
               have hqs : extremalCubicFactor s ≤ 0 :=
-                (extremalCubicFactor_monotone_twenty_nine_halves_to_twenty_six
+                (extremalCubicFactor_monotone_29_div_2_to_26
                   hs.1.le hs.2.le ht26).trans hqt
-              have hom : 0 ≤ omegaFifteen s :=
-                omegaFifteen_nonneg_Icc_second_third (hz2_lt29.le.trans hs.1.le) (hs.2.le.trans h3)
+              have hom : 0 ≤ omega15 s :=
+                omega15_nonneg_Icc_second_third (hz2_lt29.le.trans hs.1.le) (hs.2.le.trans h3)
               have hs_pos : 0 < s := by linarith [hs.1]
               exact mul_nonneg (by nlinarith) hom
             exact h29_nn.trans (hmono ⟨le_rfl, h29.le⟩ ⟨h29.le, le_rfl⟩ h29.le)
@@ -2990,10 +2990,10 @@ theorem extremalProfile_nonneg_le_twenty_six {t : ℝ} (ht0 : 0 ≤ t) (ht26 : t
               rw [interior_Icc] at hs
               have hqs : 0 < extremalCubicFactor s :=
                 lt_of_lt_of_le hqt
-                  (extremalCubicFactor_monotone_twenty_nine_halves_to_twenty_six
+                  (extremalCubicFactor_monotone_29_div_2_to_26
                     h29.le hs.1.le (hs.2.le.trans (by linarith [thirdBesselRoot_lt])))
-              have hom : 0 ≤ omegaFifteen s :=
-                omegaFifteen_nonneg_Icc_second_third (hz2_lt29.le.trans (h29.le.trans hs.1.le)) hs.2.le
+              have hom : 0 ≤ omega15 s :=
+                omega15_nonneg_Icc_second_third (hz2_lt29.le.trans (h29.le.trans hs.1.le)) hs.2.le
               have hs_pos : 0 < s := by linarith [hs.1]
               exact mul_nonpos_of_nonpos_of_nonneg (by nlinarith) hom
             exact extremalProfile_thirdBesselRoot_pos.le.trans
@@ -3001,7 +3001,7 @@ theorem extremalProfile_nonneg_le_twenty_six {t : ℝ} (ht0 : 0 ≤ t) (ht26 : t
         · push Not at h3
           have hA_pos : ∀ s ∈ Set.Icc thirdBesselRoot 26, 0 < extremalCubicFactor s := fun s hs =>
             lt_of_lt_of_le extremalCubicFactor_third_pos
-              (extremalCubicFactor_monotone_twenty_nine_halves_to_twenty_six
+              (extremalCubicFactor_monotone_29_div_2_to_26
                 h29_lt3.le hs.1 hs.2)
           by_cases h4 : t ≤ fourthBesselRoot
           · have hmono : MonotoneOn extremalProfile (Set.Icc thirdBesselRoot t) := by
@@ -3011,7 +3011,7 @@ theorem extremalProfile_nonneg_le_twenty_six {t : ℝ} (ht0 : 0 ≤ t) (ht26 : t
               intro s hs
               rw [interior_Icc] at hs
               have hqs := hA_pos s ⟨hs.1.le, hs.2.le.trans ht26⟩
-              have hom := omegaFifteen_nonpos_Icc_third_fourth hs.1.le (hs.2.le.trans h4)
+              have hom := omega15_nonpos_Icc_third_fourth hs.1.le (hs.2.le.trans h4)
               have hs_pos : 0 < s := thirdBesselRoot_pos.trans hs.1
               exact mul_nonneg_of_nonpos_of_nonpos (by nlinarith) hom
             exact extremalProfile_thirdBesselRoot_pos.le.trans
@@ -3026,7 +3026,7 @@ theorem extremalProfile_nonneg_le_twenty_six {t : ℝ} (ht0 : 0 ≤ t) (ht26 : t
                 rw [interior_Icc] at hs
                 have hqs := hA_pos s ⟨thirdBesselRoot_lt_fourthBesselRoot.le.trans hs.1.le,
                   hs.2.le.trans hz5_lt26.le⟩
-                have hom := omegaFifteen_nonneg_Icc_fourth_fifth hs.1.le hs.2.le
+                have hom := omega15_nonneg_Icc_fourth_fifth hs.1.le hs.2.le
                 have hs_pos : 0 < s := fourthBesselRoot_pos.trans hs.1
                 exact mul_nonpos_of_nonpos_of_nonneg (by nlinarith) hom
               rw [← extremalProfile_fifthBesselRoot]
@@ -3041,7 +3041,7 @@ theorem extremalProfile_nonneg_le_twenty_six {t : ℝ} (ht0 : 0 ≤ t) (ht26 : t
                 have hqs := hA_pos s
                   ⟨(thirdBesselRoot_lt_fourthBesselRoot.trans fourthBesselRoot_lt_fifthBesselRoot).le.trans hs.1.le,
                    hs.2.le⟩
-                have hom := omegaFifteen_nonpos_Icc_fifth_twenty_six hs.1.le hs.2.le
+                have hom := omega15_nonpos_Icc_fifth_26 hs.1.le hs.2.le
                 have hs_pos : 0 < s := fifthBesselRoot_pos.trans hs.1
                 exact mul_nonneg_of_nonpos_of_nonpos (by nlinarith) hom
               rw [← extremalProfile_fifthBesselRoot]
@@ -3127,7 +3127,7 @@ private theorem cs_tail_poly_neg {B a1 a2 v : ℝ}
   linarith
 
 set_option maxHeartbeats 1200000 in
-theorem extremalProfile_pos_of_ge_twenty_six {t : ℝ} (ht : 26 ≤ t) :
+theorem extremalProfile_pos_of_ge_26 {t : ℝ} (ht : 26 ≤ t) :
     0 < extremalProfile t := by
   have ht_pos : 0 < t := by linarith
   have ht_ne : t ≠ 0 := ht_pos.ne'
@@ -3152,11 +3152,11 @@ theorem extremalProfile_pos_of_ge_twenty_six {t : ℝ} (ht : 26 ≤ t) :
   have ht11_ne : t ^ 11 ≠ 0 := pow_ne_zero 11 ht_ne
   have hdecomp : extremalProfile t = B + (B + α) * Real.cos t + β * Real.sin t := by
     refine mul_left_cancel₀ ht11_ne ?_
-    rw [extremalProfile_eq, omegaThirteen_of_ne_zero ht_ne, omegaEleven_of_ne_zero ht_ne,
-      omegaNine_of_ne_zero ht_ne, omegaSeven_of_ne_zero ht_ne,
-      omegaFive_of_ne_zero ht_ne, Real.sinc_of_ne_zero ht_ne]
+    rw [extremalProfile_eq, omega13_of_ne_zero ht_ne, omega11_of_ne_zero ht_ne,
+      omega9_of_ne_zero ht_ne, omega7_of_ne_zero ht_ne,
+      omega5_of_ne_zero ht_ne, Real.sinc_of_ne_zero ht_ne]
     dsimp only [α, β, α_num, β_num, B, a1, a2]
-    unfold cThirteenOpt cElevenOpt cNineOpt cSevenOpt cFiveOpt cThreeOpt
+    unfold c13Opt c11Opt c9Opt c7Opt c5Opt c3Opt
       dOneOpt dTwoOpt dThreeOpt dFourOpt aThreeOpt
     field_simp [ht_ne]
     ring
@@ -3206,10 +3206,10 @@ theorem extremalProfile_pos_of_ge_twenty_six {t : ℝ} (ht : 26 ≤ t) :
 theorem extremalProfile_nonneg {t : ℝ} (ht : 0 ≤ t) :
     0 ≤ extremalProfile t := by
   by_cases h26 : t ≤ 26
-  · exact extremalProfile_nonneg_le_twenty_six ht h26
+  · exact extremalProfile_nonneg_le_26 ht h26
   · push Not at h26
-    exact (extremalProfile_pos_of_ge_twenty_six h26.le).le
+    exact (extremalProfile_pos_of_ge_26 h26.le).le
 
 end
 
-end TruthMines.UnitDistanceDensityThirteenDim
+end TruthMines.UnitDistanceDensity13D

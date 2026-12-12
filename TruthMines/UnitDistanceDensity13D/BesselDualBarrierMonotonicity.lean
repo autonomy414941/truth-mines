@@ -1,8 +1,8 @@
-import TruthMines.UnitDistanceDensityThirteenDim.BesselDualBarrierBase
+import TruthMines.UnitDistanceDensity13D.BesselDualBarrierBase
 
 set_option autoImplicit false
 
-namespace TruthMines.UnitDistanceDensityThirteenDim
+namespace TruthMines.UnitDistanceDensity13D
 
 noncomputable section
 
@@ -207,7 +207,7 @@ private lemma mem_zDivPos {x y : ℝ} {A B : ZInt} (hx : zIn x A) (hy : zIn y B)
       rw [h3, h4] at h2
       exact le_of_mul_le_mul_right h2 hys_pos
 
-private def zCosFourteen (U : ZInt) : ZInt :=
+private def zCos14 (U : ZInt) : ZInt :=
   let U2 := zMul U U
   let U4 := zMul U2 U2
   let U6 := zMul U4 U2
@@ -223,10 +223,10 @@ private def zCosFourteen (U : ZInt) : ZInt :=
   let err := zDivInt U16 20922789888000
   (p.1, p.2 + zMax 0 err.2)
 
-private lemma mem_zCosFourteen {u : ℝ} {U : ZInt} (hu : zIn u U) :
-    zIn (Real.cos u) (zCosFourteen U) := by
-  have h1 := cos_ge_degFourteen u
-  have h2 := cos_le_degSixteen u
+private lemma mem_zCos14 {u : ℝ} {U : ZInt} (hu : zIn u U) :
+    zIn (Real.cos u) (zCos14 U) := by
+  have h1 := cos_ge_deg14 u
+  have h2 := cos_le_deg16 u
   have h0 : zIn (1 : ℝ) (zScale, zScale) := ⟨by linarith, by linarith⟩
   have hu2 : zIn (u ^ 2) (zMul U U) := by simpa [sq] using mem_zMul hu hu
   have hu4 : zIn (u ^ 4) (zMul (zMul U U) (zMul U U)) := by
@@ -255,10 +255,10 @@ private lemma mem_zCosFourteen {u : ℝ} {U : ZInt} (hu : zIn u U) :
   have he := mem_zDivInt hu16 (by decide : (0 : ℤ) < 20922789888000)
   have hS := zScale_real_pos
   refine ⟨?_, ?_⟩
-  · dsimp [zCosFourteen]
+  · dsimp [zCos14]
     have hle := mul_le_mul_of_nonneg_right h1 hS.le
     linarith [hp.1, hle]
-  · dsimp [zCosFourteen]
+  · dsimp [zCos14]
     rw [Int.cast_add, zMax_cast, Int.cast_zero]
     have hm : ((zDivInt (zMul (zMul (zMul (zMul U U) (zMul U U)) (zMul (zMul U U) (zMul U U)))
         (zMul (zMul (zMul U U) (zMul U U)) (zMul (zMul U U) (zMul U U)))) 20922789888000).2 : ℝ) ≤
@@ -271,7 +271,7 @@ private lemma mem_zCosFourteen {u : ℝ} {U : ZInt} (hu : zIn u U) :
     have he2 : _ ≤ _ := he.2
     linarith only [hp2, he2, hle, hm]
 
-private def zSinFifteen (U : ZInt) : ZInt :=
+private def zSin15 (U : ZInt) : ZInt :=
   let U2 := zMul U U
   let U3 := zMul U2 U
   let U5 := zMul U3 U2
@@ -288,9 +288,9 @@ private def zSinFifteen (U : ZInt) : ZInt :=
     (zDivInt U13 6227020800)) (zDivInt U15 1307674368000)
   (p.1 - err, p.2 + err)
 
-private lemma mem_zSinFifteen {u : ℝ} {U : ZInt} (hu : zIn u U) :
-    zIn (Real.sin u) (zSinFifteen U) := by
-  have herr := abs_sin_sub_degFifteen_le u
+private lemma mem_zSin15 {u : ℝ} {U : ZInt} (hu : zIn u U) :
+    zIn (Real.sin u) (zSin15 U) := by
+  have herr := abs_sin_sub_deg15_le u
   have hS := zScale_real_pos
   have hu2 : zIn (u ^ 2) (zMul U U) := by simpa [sq] using mem_zMul hu hu
   have hu3 : zIn (u ^ 3) (zMul (zMul U U) U) := by
@@ -328,8 +328,8 @@ private lemma mem_zSinFifteen {u : ℝ} {U : ZInt} (hu : zIn u U) :
   have hlo := mul_le_mul_of_nonneg_right herr.1 hS.le
   have hhi := mul_le_mul_of_nonneg_right herr.2 hS.le
   refine ⟨?_, ?_⟩
-  · dsimp [zSinFifteen]; push_cast; nlinarith [hp.1, hlo, herr_in.2, hS]
-  · dsimp [zSinFifteen]; push_cast; nlinarith [hp.2, hhi, herr_in.2, hS]
+  · dsimp [zSin15]; push_cast; nlinarith [hp.1, hlo, herr_in.2, hS]
+  · dsimp [zSin15]; push_cast; nlinarith [hp.2, hhi, herr_in.2, hS]
 
 private def zDoubleSC (SC : ZInt × ZInt) : ZInt × ZInt :=
   let two := zConst 2 1
@@ -348,27 +348,27 @@ private lemma mem_zDoubleSC {v : ℝ} {SC : ZInt × ZInt}
     rw [hsq]
     exact mem_zSub (mem_zMul h2 (mem_zMul hc hc)) h1
 
-private def zSinCosEight (U : ZInt) : ZInt × ZInt :=
+private def zSinCos8 (U : ZInt) : ZInt × ZInt :=
   let U8 := zDivInt U 8
-  let sc0 := (zSinFifteen U8, zCosFourteen U8)
+  let sc0 := (zSin15 U8, zCos14 U8)
   let sc1 := zDoubleSC sc0
   let sc2 := zDoubleSC sc1
   zDoubleSC sc2
 
-private lemma mem_zSinCosEight {u : ℝ} {U : ZInt} (hu : zIn u U) :
-    zIn (Real.sin u) (zSinCosEight U).1 ∧ zIn (Real.cos u) (zSinCosEight U).2 := by
-  unfold zSinCosEight
+private lemma mem_zSinCos8 {u : ℝ} {U : ZInt} (hu : zIn u U) :
+    zIn (Real.sin u) (zSinCos8 U).1 ∧ zIn (Real.cos u) (zSinCos8 U).2 := by
+  unfold zSinCos8
   have hu8 : zIn (u / 8) (zDivInt U 8) := by simpa using mem_zDivInt hu (by decide : (0 : ℤ) < 8)
-  have h0_s := mem_zSinFifteen hu8
-  have h0_c := mem_zCosFourteen hu8
-  have h1 := mem_zDoubleSC (SC := (zSinFifteen (zDivInt U 8), zCosFourteen (zDivInt U 8))) h0_s h0_c
+  have h0_s := mem_zSin15 hu8
+  have h0_c := mem_zCos14 hu8
+  have h1 := mem_zDoubleSC (SC := (zSin15 (zDivInt U 8), zCos14 (zDivInt U 8))) h0_s h0_c
   have h2 := mem_zDoubleSC h1.1 h1.2
   have h3 := mem_zDoubleSC h2.1 h2.2
   have heq : 2 * (2 * (2 * (u / 8))) = u := by ring
   rw [heq] at h3
   exact h3
 
-private def zOmegaThirteen (X : ZInt) : ZInt :=
+private def zOmega13 (X : ZInt) : ZInt :=
   let X2 := zMul X X
   let X4 := zMul X2 X2
   let X6 := zMul X4 X2
@@ -384,10 +384,10 @@ private def zOmegaThirteen (X : ZInt) : ZInt :=
   let hi := zAdd lo (zDivInt X16 211957371924480000)
   (lo.1, hi.2)
 
-private lemma mem_zOmegaThirteen {x : ℝ} {X : ZInt} (hx : zIn x X) :
-    zIn (omegaThirteen x) (zOmegaThirteen X) := by
-  have h1 := omegaThirteen_ge_degFourteen x
-  have h2 := omegaThirteen_le_degSixteen x
+private lemma mem_zOmega13 {x : ℝ} {X : ZInt} (hx : zIn x X) :
+    zIn (omega13 x) (zOmega13 X) := by
+  have h1 := omega13_ge_deg14 x
+  have h2 := omega13_le_deg16 x
   have hS := zScale_real_pos
   have h0 : zIn (1 : ℝ) (zScale, zScale) := ⟨by linarith, by linarith⟩
   have hx2 : zIn (x ^ 2) (zMul X X) := by simpa [sq] using mem_zMul hx hx
@@ -417,14 +417,14 @@ private lemma mem_zOmegaThirteen {x : ℝ} {X : ZInt} (hx : zIn x X) :
   have hhi := mem_zAdd hlo
     (by simpa using mem_zDivInt hx16 (by decide : (0 : ℤ) < 211957371924480000))
   refine ⟨?_, ?_⟩
-  · dsimp [zOmegaThirteen]
+  · dsimp [zOmega13]
     have hle := mul_le_mul_of_nonneg_right h1 hS.le
     linarith [hlo.1, hle]
-  · dsimp [zOmegaThirteen]
+  · dsimp [zOmega13]
     have hle := mul_le_mul_of_nonneg_right h2 hS.le
     linarith [hhi.2, hle]
 
-private def zOmegaFifteenLarge (X : ZInt) : ZInt :=
+private def zOmega15Large (X : ZInt) : ZInt :=
   let X2 := zPow X 2
   let X3 := zPow X 3
   let X4 := zPow X 4
@@ -433,13 +433,13 @@ private def zOmegaFifteenLarge (X : ZInt) : ZInt :=
   let X13 := zPow X 13
   let P6 := zAdd (zSub (zSub (zMul (zConst 210 1) X4) X6) (zMul (zConst 4725 1) X2)) (zConst 10395 1)
   let Q5 := zSub (zSub (zMul (zConst 1260 1) X3) (zMul (zConst 21 1) X5)) (zMul (zConst 10395 1) X)
-  let sc := zSinCosEight X
+  let sc := zSinCos8 X
   let num := zMul (zConst 135135 1) (zAdd (zMul P6 sc.1) (zMul Q5 sc.2))
   zDivPos num X13
 
-private lemma mem_zOmegaFifteenLarge {x : ℝ} {X : ZInt} (hx : zIn x X)
+private lemma mem_zOmega15Large {x : ℝ} {X : ZInt} (hx : zIn x X)
     (hpos : 0 < (zPow X 13).1) :
-    zIn (omegaFifteen x) (zOmegaFifteenLarge X) := by
+    zIn (omega15 x) (zOmega15Large X) := by
   have hx13 : zIn (x ^ 13) (zPow X 13) := mem_zPow hx 13
   have hS := zScale_real_pos
   have hx13_pos : 0 < x ^ 13 := by
@@ -448,19 +448,19 @@ private lemma mem_zOmegaFifteenLarge {x : ℝ} {X : ZInt} (hx : zIn x X)
   have hx_ne : x ≠ 0 := fun h => by subst h; norm_num at hx13_pos
   have hc : ∀ n : ℤ, zIn (n : ℝ) (zConst n 1) := fun n => by
     simpa using mem_zConst n (by decide : (0 : ℤ) < 1)
-  have hsc := mem_zSinCosEight hx
+  have hsc := mem_zSinCos8 hx
   have hP6 := mem_zAdd (mem_zSub (mem_zSub (mem_zMul (hc 210) (mem_zPow hx 4)) (mem_zPow hx 6))
     (mem_zMul (hc 4725) (mem_zPow hx 2))) (hc 10395)
   have hQ5 := mem_zSub (mem_zSub (mem_zMul (hc 1260) (mem_zPow hx 3))
     (mem_zMul (hc 21) (mem_zPow hx 5))) (mem_zMul (hc 10395) hx)
   have hnum := mem_zMul (hc 135135) (mem_zAdd (mem_zMul hP6 hsc.1) (mem_zMul hQ5 hsc.2))
   have hdiv := mem_zDivPos hnum hx13 hpos
-  have heq : omegaFifteen x =
+  have heq : omega15 x =
       ((135135 : ℤ) : ℝ) *
         ((((210 : ℤ) : ℝ) * x ^ 4 - x ^ 6 - ((4725 : ℤ) : ℝ) * x ^ 2 + ((10395 : ℤ) : ℝ)) * Real.sin x +
          (((1260 : ℤ) : ℝ) * x ^ 3 - ((21 : ℤ) : ℝ) * x ^ 5 - ((10395 : ℤ) : ℝ) * x) * Real.cos x) /
         x ^ 13 := by
-    rw [omegaFifteen_of_ne_zero hx_ne]; norm_num; ring
+    rw [omega15_of_ne_zero hx_ne]; norm_num; ring
   rw [heq]
   exact hdiv
 
@@ -502,42 +502,42 @@ private lemma mem_zWFifth : zIn wFifthAtom zWFifth :=
 
 def zDualSmooth (R : ZInt) : ZInt :=
   zAdd (zAdd (zAdd zWZero
-    (zMul zWFirst (zOmegaThirteen (zMul zZFirst R))))
-    (zMul zWSecond (zOmegaThirteen (zMul zZSecond R))))
-    (zMul zWFifth (zOmegaThirteen (zMul zZFifth R)))
+    (zMul zWFirst (zOmega13 (zMul zZFirst R))))
+    (zMul zWSecond (zOmega13 (zMul zZSecond R))))
+    (zMul zWFifth (zOmega13 (zMul zZFifth R)))
 
 lemma mem_zDualSmooth {r : ℝ} {R : ZInt} (hr : zIn r R) :
     zIn (dualSmoothKernel r) (zDualSmooth R) := by
   unfold dualSmoothKernel zDualSmooth
   exact mem_zAdd (mem_zAdd (mem_zAdd mem_zWZero
-    (mem_zMul mem_zWFirst (mem_zOmegaThirteen (mem_zMul mem_zZFirst hr))))
-    (mem_zMul mem_zWSecond (mem_zOmegaThirteen (mem_zMul mem_zZSecond hr))))
-    (mem_zMul mem_zWFifth (mem_zOmegaThirteen (mem_zMul mem_zZFifth hr)))
+    (mem_zMul mem_zWFirst (mem_zOmega13 (mem_zMul mem_zZFirst hr))))
+    (mem_zMul mem_zWSecond (mem_zOmega13 (mem_zMul mem_zZSecond hr))))
+    (mem_zMul mem_zWFifth (mem_zOmega13 (mem_zMul mem_zZFifth hr)))
 
 /-! ### Direct `ZInt` Monotonicity on `[0.43, 0.78]` (`140` Cells) -/
 
 private def zDerivEarly (R : ZInt) : ZInt :=
-  let t1 := zMul (zMul zWFirst (zPow zZFirst 2)) (zOmegaFifteenLarge (zMul zZFirst R))
-  let t2 := zMul (zMul zWSecond (zPow zZSecond 2)) (zOmegaFifteenLarge (zMul zZSecond R))
-  let t5 := zMul (zMul zWFifth (zPow zZFifth 2)) (zOmegaFifteenLarge (zMul zZFifth R))
+  let t1 := zMul (zMul zWFirst (zPow zZFirst 2)) (zOmega15Large (zMul zZFirst R))
+  let t2 := zMul (zMul zWSecond (zPow zZSecond 2)) (zOmega15Large (zMul zZSecond R))
+  let t5 := zMul (zMul zWFifth (zPow zZFifth 2)) (zOmega15Large (zMul zZFifth R))
   zAdd (zAdd t1 t2) t5
 
 private lemma mem_zDerivEarly {r : ℝ} {R : ZInt} (hr : zIn r R)
     (hp1 : 0 < (zPow (zMul zZFirst R) 13).1)
     (hp2 : 0 < (zPow (zMul zZSecond R) 13).1)
     (hp5 : 0 < (zPow (zMul zZFifth R) 13).1) :
-    zIn (wFirstAtom * firstBesselRoot ^ 2 * omegaFifteen (firstBesselRoot * r) +
-      wSecondAtom * secondBesselRoot ^ 2 * omegaFifteen (secondBesselRoot * r) +
-      wFifthAtom * fifthBesselRoot ^ 2 * omegaFifteen (fifthBesselRoot * r))
+    zIn (wFirstAtom * firstBesselRoot ^ 2 * omega15 (firstBesselRoot * r) +
+      wSecondAtom * secondBesselRoot ^ 2 * omega15 (secondBesselRoot * r) +
+      wFifthAtom * fifthBesselRoot ^ 2 * omega15 (fifthBesselRoot * r))
       (zDerivEarly R) := by
   unfold zDerivEarly
   exact mem_zAdd (mem_zAdd
     (mem_zMul (mem_zMul mem_zWFirst (mem_zPow mem_zZFirst 2))
-      (mem_zOmegaFifteenLarge (mem_zMul mem_zZFirst hr) hp1))
+      (mem_zOmega15Large (mem_zMul mem_zZFirst hr) hp1))
     (mem_zMul (mem_zMul mem_zWSecond (mem_zPow mem_zZSecond 2))
-      (mem_zOmegaFifteenLarge (mem_zMul mem_zZSecond hr) hp2)))
+      (mem_zOmega15Large (mem_zMul mem_zZSecond hr) hp2)))
     (mem_zMul (mem_zMul mem_zWFifth (mem_zPow mem_zZFifth 2))
-      (mem_zOmegaFifteenLarge (mem_zMul mem_zZFifth hr) hp5))
+      (mem_zOmega15Large (mem_zMul mem_zZFifth hr) hp5))
 
 private def checkDerivEarlySlot (i : ℕ) : Bool :=
   let k : ℤ := 172 + (i : ℤ)
@@ -548,64 +548,64 @@ private def checkDerivEarlySlot (i : ℕ) : Bool :=
     decide (0 < (zPow (zMul zZFifth R) 13).1) &&
     decide (0 < (zDerivEarly R).1)
 
-private theorem checkDerivEarlyChunkA_true :
+private theorem checkDerivEarlyChunk1_true :
     (List.range 20).all (fun j => checkDerivEarlySlot j) = true := by decide +kernel
 
-private theorem checkDerivEarlyChunkB_true :
+private theorem checkDerivEarlyChunk2_true :
     (List.range 20).all (fun j => checkDerivEarlySlot (20 + j)) = true := by decide +kernel
 
-private theorem checkDerivEarlyChunkC_true :
+private theorem checkDerivEarlyChunk3_true :
     (List.range 20).all (fun j => checkDerivEarlySlot (40 + j)) = true := by decide +kernel
 
-private theorem checkDerivEarlyChunkD_true :
+private theorem checkDerivEarlyChunk4_true :
     (List.range 20).all (fun j => checkDerivEarlySlot (60 + j)) = true := by decide +kernel
 
-private theorem checkDerivEarlyChunkE_true :
+private theorem checkDerivEarlyChunk5_true :
     (List.range 20).all (fun j => checkDerivEarlySlot (80 + j)) = true := by decide +kernel
 
-private theorem checkDerivEarlyChunkF_true :
+private theorem checkDerivEarlyChunk6_true :
     (List.range 20).all (fun j => checkDerivEarlySlot (100 + j)) = true := by decide +kernel
 
-private theorem checkDerivEarlyChunkG_true :
+private theorem checkDerivEarlyChunk7_true :
     (List.range 20).all (fun j => checkDerivEarlySlot (120 + j)) = true := by decide +kernel
 
 private theorem checkDerivEarlySlot_true (i : ℕ) (hi : i < 140) :
     checkDerivEarlySlot i = true := by
   by_cases hA : i < 20
-  · have h := checkDerivEarlyChunkA_true
+  · have h := checkDerivEarlyChunk1_true
     rw [List.all_eq_true] at h
     exact h i (List.mem_range.mpr hA)
   · by_cases hB : i < 40
-    · have h := checkDerivEarlyChunkB_true
+    · have h := checkDerivEarlyChunk2_true
       rw [List.all_eq_true] at h
       have hj : i - 20 < 20 := by omega
       have heq : 20 + (i - 20) = i := by omega
       simpa [heq] using h (i - 20) (List.mem_range.mpr hj)
     · by_cases hC : i < 60
-      · have h := checkDerivEarlyChunkC_true
+      · have h := checkDerivEarlyChunk3_true
         rw [List.all_eq_true] at h
         have hj : i - 40 < 20 := by omega
         have heq : 40 + (i - 40) = i := by omega
         simpa [heq] using h (i - 40) (List.mem_range.mpr hj)
       · by_cases hD : i < 80
-        · have h := checkDerivEarlyChunkD_true
+        · have h := checkDerivEarlyChunk4_true
           rw [List.all_eq_true] at h
           have hj : i - 60 < 20 := by omega
           have heq : 60 + (i - 60) = i := by omega
           simpa [heq] using h (i - 60) (List.mem_range.mpr hj)
         · by_cases hE : i < 100
-          · have h := checkDerivEarlyChunkE_true
+          · have h := checkDerivEarlyChunk5_true
             rw [List.all_eq_true] at h
             have hj : i - 80 < 20 := by omega
             have heq : 80 + (i - 80) = i := by omega
             simpa [heq] using h (i - 80) (List.mem_range.mpr hj)
           · by_cases hF : i < 120
-            · have h := checkDerivEarlyChunkF_true
+            · have h := checkDerivEarlyChunk6_true
               rw [List.all_eq_true] at h
               have hj : i - 100 < 20 := by omega
               have heq : 100 + (i - 100) = i := by omega
               simpa [heq] using h (i - 100) (List.mem_range.mpr hj)
-            · have h := checkDerivEarlyChunkG_true
+            · have h := checkDerivEarlyChunk7_true
               rw [List.all_eq_true] at h
               have hj : i - 120 < 20 := by omega
               have heq : 120 + (i - 120) = i := by omega
@@ -615,9 +615,9 @@ theorem dualSmoothKernel_antitoneOn_middle :
     AntitoneOn dualSmoothKernel (Set.Icc ((43 : ℝ) / 100) ((78 : ℝ) / 100)) := by
   refine antitoneOn_of_hasDerivWithinAt_nonpos
     (f' := fun r : ℝ => -(r / 13) *
-      (wFirstAtom * firstBesselRoot ^ 2 * omegaFifteen (firstBesselRoot * r) +
-        wSecondAtom * secondBesselRoot ^ 2 * omegaFifteen (secondBesselRoot * r) +
-        wFifthAtom * fifthBesselRoot ^ 2 * omegaFifteen (fifthBesselRoot * r)))
+      (wFirstAtom * firstBesselRoot ^ 2 * omega15 (firstBesselRoot * r) +
+        wSecondAtom * secondBesselRoot ^ 2 * omega15 (secondBesselRoot * r) +
+        wFifthAtom * fifthBesselRoot ^ 2 * omega15 (fifthBesselRoot * r)))
     (convex_Icc _ _) continuous_dualSmoothKernel.continuousOn ?_ ?_
   · intro r hr
     have hr_mem : r ∈ Set.Ioo ((43 : ℝ) / 100) ((78 : ℝ) / 100) := by simpa [interior_Icc] using hr
@@ -644,9 +644,9 @@ theorem dualSmoothKernel_antitoneOn_middle :
     simp only [Bool.and_eq_true, decide_eq_true_eq] at hchk
     obtain ⟨⟨⟨hp1, hp2⟩, hp5⟩, hval⟩ := hchk
     have hmem := mem_zDerivEarly hR_in hp1 hp2 hp5
-    have hpos_sum : 0 < wFirstAtom * firstBesselRoot ^ 2 * omegaFifteen (firstBesselRoot * r) +
-        wSecondAtom * secondBesselRoot ^ 2 * omegaFifteen (secondBesselRoot * r) +
-        wFifthAtom * fifthBesselRoot ^ 2 * omegaFifteen (fifthBesselRoot * r) := by
+    have hpos_sum : 0 < wFirstAtom * firstBesselRoot ^ 2 * omega15 (firstBesselRoot * r) +
+        wSecondAtom * secondBesselRoot ^ 2 * omega15 (secondBesselRoot * r) +
+        wFifthAtom * fifthBesselRoot ^ 2 * omega15 (fifthBesselRoot * r) := by
       have h0 : (0 : ℝ) < ((zDerivEarly R).1 : ℝ) := by exact_mod_cast hval
       have hS := zScale_real_pos
       exact pos_of_mul_pos_left (lt_of_lt_of_le h0 hmem.1) hS.le
@@ -695,15 +695,15 @@ private lemma derivPoly_identities (z d : ℝ) :
   unfold derivPolyC derivPolyS besselSextic besselQuintic
   constructor <;> ring
 
-private lemma omegaFifteen_shifted_at_root {z d R eps : ℝ}
+private lemma omega15_shifted_at_root {z d R eps : ℝ}
     (hz : z ≠ 0) (hR : R ≠ 0) (hr : 1 + d ≠ 0)
     (hcos : Real.cos z = eps * besselSextic z / R)
     (hsin : Real.sin z = -eps * besselQuintic z / R) :
-    omegaFifteen (z * (1 + d)) =
+    omega15 (z * (1 + d)) =
       (135135 * 10000000000000 * eps / (z ^ 13 * (1 + d) ^ 13 * R)) *
         (derivPolyC z d * Real.cos (z * d) + derivPolyS z d * Real.sin (z * d)) := by
-  rw [omegaFifteen_eq_omegaFifteenNum (mul_ne_zero hz hr)]
-  unfold omegaFifteenNum
+  rw [omega15_eq_omega15Num (mul_ne_zero hz hr)]
+  unfold omega15Num
   have hsa : Real.sin (z * (1 + d)) =
       Real.sin z * Real.cos (z * d) + Real.cos z * Real.sin (z * d) := by
     rw [show z * (1 + d) = z + z * d by ring, Real.sin_add]
@@ -728,9 +728,9 @@ private lemma omegaFifteen_shifted_at_root {z d R eps : ℝ}
   field_simp [hz, hr, hR]
 
 private lemma dualSmoothKernel_deriv_factor {d : ℝ} (hr : 0 < 1 + d) :
-    wFirstAtom * firstBesselRoot ^ 2 * omegaFifteen (firstBesselRoot * (1 + d)) +
-      wSecondAtom * secondBesselRoot ^ 2 * omegaFifteen (secondBesselRoot * (1 + d)) +
-      wFifthAtom * fifthBesselRoot ^ 2 * omegaFifteen (fifthBesselRoot * (1 + d)) =
+    wFirstAtom * firstBesselRoot ^ 2 * omega15 (firstBesselRoot * (1 + d)) +
+      wSecondAtom * secondBesselRoot ^ 2 * omega15 (secondBesselRoot * (1 + d)) +
+      wFifthAtom * fifthBesselRoot ^ 2 * omega15 (fifthBesselRoot * (1 + d)) =
     (13 * besselDualOpt * 10 ^ 15 * 20 ^ 26 /
       ((secondBesselRoot ^ 2 - firstBesselRoot ^ 2) *
         (fifthBesselRoot ^ 2 - firstBesselRoot ^ 2) *
@@ -754,13 +754,13 @@ private lemma dualSmoothKernel_deriv_factor {d : ℝ} (hr : 0 < 1 + d) :
   have hd52 : fifthBesselRoot ^ 2 - secondBesselRoot ^ 2 ≠ 0 :=
     fifthBesselRoot_sq_sub_second_pos.ne'
   have hp13 : (1 + d) ^ 13 ≠ 0 := pow_ne_zero 13 hr.ne'
-  have ho1 := omegaFifteen_shifted_at_root (z := firstBesselRoot) (d := d)
+  have ho1 := omega15_shifted_at_root (z := firstBesselRoot) (d := d)
     (R := Real.sqrt (besselRadicand firstBesselRoot)) (eps := -1)
     hz1 hR1 hr.ne' (by simpa using cos_firstBesselRoot) (by simpa using sin_firstBesselRoot)
-  have ho2 := omegaFifteen_shifted_at_root (z := secondBesselRoot) (d := d)
+  have ho2 := omega15_shifted_at_root (z := secondBesselRoot) (d := d)
     (R := Real.sqrt (besselRadicand secondBesselRoot)) (eps := 1)
     hz2 hR2 hr.ne' (by simpa using cos_secondBesselRoot) (by simpa using sin_secondBesselRoot)
-  have ho5 := omegaFifteen_shifted_at_root (z := fifthBesselRoot) (d := d)
+  have ho5 := omega15_shifted_at_root (z := fifthBesselRoot) (d := d)
     (R := Real.sqrt (besselRadicand fifthBesselRoot)) (eps := -1)
     hz5 hR5 hr.ne' (by simpa using cos_fifthBesselRoot) (by simpa using sin_fifthBesselRoot)
   rw [ho1, ho2, ho5]
@@ -948,9 +948,9 @@ private def zDerivStep
   let cs1 := zEvalWithCoeffs k1 D
   let cs2 := zEvalWithCoeffs k2 D
   let cs5 := zEvalWithCoeffs k5 D
-  let sc1 := zSinCosEight (zMul zZFirst D)
-  let sc2 := zSinCosEight (zMul zZSecond D)
-  let sc5 := zSinCosEight (zMul zZFifth D)
+  let sc1 := zSinCos8 (zMul zZFirst D)
+  let sc2 := zSinCos8 (zMul zZSecond D)
+  let sc5 := zSinCos8 (zMul zZFifth D)
   let e1 := zAdd (zMul cs1.1 sc1.2) (zMul cs1.2 sc1.1)
   let e2 := zAdd (zMul cs2.1 sc2.2) (zMul cs2.2 sc2.1)
   let e5 := zAdd (zMul cs5.1 sc5.2) (zMul cs5.2 sc5.1)
@@ -993,9 +993,9 @@ private lemma mem_zDerivScaled {d : ℝ} {D : ZInt} (hd : zIn d D) :
   have hcs1 := mem_zEvalCS mem_zZFirst hd
   have hcs2 := mem_zEvalCS mem_zZSecond hd
   have hcs5 := mem_zEvalCS mem_zZFifth hd
-  have hsc1 := mem_zSinCosEight (mem_zMul mem_zZFirst hd)
-  have hsc2 := mem_zSinCosEight (mem_zMul mem_zZSecond hd)
-  have hsc5 := mem_zSinCosEight (mem_zMul mem_zZFifth hd)
+  have hsc1 := mem_zSinCos8 (mem_zMul mem_zZFirst hd)
+  have hsc2 := mem_zSinCos8 (mem_zMul mem_zZSecond hd)
+  have hsc5 := mem_zSinCos8 (mem_zMul mem_zZFifth hd)
   exact mem_zAdd (mem_zAdd
     (mem_zNeg (mem_zMul hd52 (mem_zMul (mem_zMul hu2 hu5)
       (mem_zAdd (mem_zMul hcs1.1 hsc1.2) (mem_zMul hcs1.2 hsc1.1)))))
@@ -1144,9 +1144,9 @@ theorem dualSmoothKernel_antitoneOn_preOne :
     AntitoneOn dualSmoothKernel (Set.Icc ((78 : ℝ) / 100) ((90 : ℝ) / 100)) := by
   refine antitoneOn_of_hasDerivWithinAt_nonpos
     (f' := fun r : ℝ => -(r / 13) *
-      (wFirstAtom * firstBesselRoot ^ 2 * omegaFifteen (firstBesselRoot * r) +
-        wSecondAtom * secondBesselRoot ^ 2 * omegaFifteen (secondBesselRoot * r) +
-        wFifthAtom * fifthBesselRoot ^ 2 * omegaFifteen (fifthBesselRoot * r)))
+      (wFirstAtom * firstBesselRoot ^ 2 * omega15 (firstBesselRoot * r) +
+        wSecondAtom * secondBesselRoot ^ 2 * omega15 (secondBesselRoot * r) +
+        wFifthAtom * fifthBesselRoot ^ 2 * omega15 (fifthBesselRoot * r)))
     (convex_Icc _ _) continuous_dualSmoothKernel.continuousOn ?_ ?_
   · intro r hr
     have hr_mem : r ∈ Set.Ioo ((78 : ℝ) / 100) ((90 : ℝ) / 100) := by simpa [interior_Icc] using hr
@@ -1199,9 +1199,9 @@ theorem dualSmoothKernel_monotoneOn_post :
     MonotoneOn dualSmoothKernel (Set.Icc ((110 : ℝ) / 100) ((135 : ℝ) / 100)) := by
   refine monotoneOn_of_hasDerivWithinAt_nonneg
     (f' := fun r : ℝ => -(r / 13) *
-      (wFirstAtom * firstBesselRoot ^ 2 * omegaFifteen (firstBesselRoot * r) +
-        wSecondAtom * secondBesselRoot ^ 2 * omegaFifteen (secondBesselRoot * r) +
-        wFifthAtom * fifthBesselRoot ^ 2 * omegaFifteen (fifthBesselRoot * r)))
+      (wFirstAtom * firstBesselRoot ^ 2 * omega15 (firstBesselRoot * r) +
+        wSecondAtom * secondBesselRoot ^ 2 * omega15 (secondBesselRoot * r) +
+        wFifthAtom * fifthBesselRoot ^ 2 * omega15 (fifthBesselRoot * r)))
     (convex_Icc _ _) continuous_dualSmoothKernel.continuousOn ?_ ?_
   · intro r hr
     have hr_mem : r ∈ Set.Ioo ((110 : ℝ) / 100) ((135 : ℝ) / 100) := by simpa [interior_Icc] using hr
@@ -1251,7 +1251,7 @@ theorem dualSmoothKernel_monotoneOn_post :
     have hcomb_neg := mul_neg_of_pos_of_neg hpref_pos hneg_ds
     nlinarith only [hr_pos, hcomb_neg]
 
-theorem dualSmoothKernel_antitoneOn_zero_to_ninety :
+theorem dualSmoothKernel_antitoneOn_zero_to_90 :
     AntitoneOn dualSmoothKernel (Set.Icc 0 ((90 : ℝ) / 100)) := by
   have h0_78 : AntitoneOn dualSmoothKernel (Set.Icc 0 ((78 : ℝ) / 100)) := by
     intro a ha b hb hab
@@ -1281,7 +1281,7 @@ theorem dualSmoothKernel_nonneg (r : ℝ) : 0 ≤ dualSmoothKernel r := by
     have := dualSmoothKernel_near_one_small (d := (10 : ℝ) / 100) (by norm_num)
     convert this using 2; norm_num
   rcases le_or_gt r ((90 : ℝ) / 100) with h1 | h1
-  · exact h90.trans (dualSmoothKernel_antitoneOn_zero_to_ninety ⟨hr, h1⟩ ⟨by norm_num, le_rfl⟩ h1)
+  · exact h90.trans (dualSmoothKernel_antitoneOn_zero_to_90 ⟨hr, h1⟩ ⟨by norm_num, le_rfl⟩ h1)
   · rcases le_or_gt r ((110 : ℝ) / 100) with h2 | h2
     · have := dualSmoothKernel_near_one_small (d := r - 1) (abs_le.mpr ⟨by linarith, by linarith⟩)
       convert this using 2; ring
@@ -1299,4 +1299,4 @@ theorem dualNormCorr_nonneg (r : ℝ) : 0 ≤ dualNormCorr r := by
 
 end
 
-end TruthMines.UnitDistanceDensityThirteenDim
+end TruthMines.UnitDistanceDensity13D

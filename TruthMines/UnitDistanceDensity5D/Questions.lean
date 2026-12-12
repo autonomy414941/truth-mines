@@ -47,17 +47,17 @@ theorem unitDistanceDensity5DBelow2111724251Div50000000000_proved :
 Every finite cover of `ℝ⁵` by `k` Lebesgue-measurable unit-distance-avoiding sets satisfies
 `24 ≤ k` (and `24 ≤ measurableChromaticNumber`). -/
 @[open_question, search_keys "measurable chromatic number of R^5" "chi_m(R^5) >= 24" "chromatic number of R^5 at least 24"]
-def MeasurableChromaticNumber5DAtLeastTwentyFour : Prop :=
+def MeasurableChromaticNumber5DAtLeast24 : Prop :=
   ∀ (k : ℕ) (C : Fin k → Set Space5),
     (∀ i : Fin k, MeasureTheory.NullMeasurableSet (C i) MeasureTheory.volume) →
     (∀ i : Fin k, IsUnitDistanceAvoiding (C i)) →
     (⋃ i : Fin k, C i) = Set.univ →
     24 ≤ k
 
-theorem measurableChromaticNumber5DAtLeastTwentyFour_proved :
-    MeasurableChromaticNumber5DAtLeastTwentyFour :=
+theorem measurableChromaticNumber5DAtLeast24_proved :
+    MeasurableChromaticNumber5DAtLeast24 :=
   fun _ C hC_meas hC_avoid hC_cover =>
-    measurable_unitDistanceAvoiding_cover_twentyFour_le C hC_meas hC_avoid hC_cover
+    measurable_unitDistanceAvoiding_cover_24_le C hC_meas hC_avoid hC_cover
 
 /-- **Exact Minimax Bessel Barrier for 5D Radial-Derivative and Cut-Augmented Spectral Duals**:
 `besselDualOpt` (`> 4223448501 / 100000000000 > 1 / 24`) is the exact minimum objective value across
@@ -90,7 +90,7 @@ Does the supreme centered-cube upper density of Lebesgue-measurable unit-distanc
 hypermetric cuts can cross this threshold in the radial-derivative dual. Other
 polyhedral cuts or higher-order constraints remain possible. -/
 @[open_question, search_keys "chromatic number of R^5" "m_1(R^5) < 1/24" "chi(R^5) >= 25"]
-def UnitDistanceDensity5DStrictlyBelowOneTwentyFourth : Prop :=
+def UnitDistanceDensity5DStrictlyBelow1Div24 : Prop :=
   unitDistanceSupremeDensity < 1 / 24
 
 /-- **Closing the Gap Toward Five-Dimensional `D₅`-Lattice Packing Lower Bounds (`m₁(ℝ⁵) ≤ 1 / 32`)**:
@@ -98,7 +98,7 @@ Half-radius open balls centered at the `D₅` checkerboard lattice achieve unit-
 density `π² / (480 √2) ≈ 0.0145393`, and tortoise-shell / periodic modifications slightly exceed
 this value. Does `m₁(ℝ⁵) ≤ 1 / 32` (`= 0.03125`) hold? -/
 @[open_question, search_keys "unit-distance-avoiding density R^5" "m_1(R^5) <= 1/32" "D_5 lattice unit-distance avoiding density"]
-def UnitDistanceDensity5DAtMostOneThirtySecond : Prop :=
+def UnitDistanceDensity5DAtMost1Div32 : Prop :=
   unitDistanceSupremeDensity ≤ 1 / 32
 
 end TruthMines.UnitDistanceDensity5D

@@ -3386,7 +3386,7 @@ theorem bqp3_avoiding_barrier_dualNormCorr (pts : Fin 3 → Space9) (coeff : Fin
 
 /-! ### Barrier Family (D): Centered 9D Regular-Polytope, `D₉`, `E₈`, and Johnson Kissing Shells -/
 
-private lemma dualSmoothKernel_lt_two_hundredths_of_ge_one {r : ℝ} (hr : 1 ≤ r) :
+private lemma dualSmoothKernel_lt_2_div_100_of_ge_one {r : ℝ} (hr : 1 ≤ r) :
     dualSmoothKernel r < (2 : ℝ) / 100 := by
   unfold dualSmoothKernel
   have hz1_lo := firstBesselRoot9D_gt
@@ -3510,10 +3510,10 @@ theorem centered_shell_barrier_dualNormCorr :
     have hr : (1 : ℝ) ≤ Real.sqrt (9 / 8) :=
       (Real.le_sqrt (by norm_num) (by norm_num)).mpr (by norm_num)
     rw [dualNormCorr_eq_dualSmoothKernel (by linarith)]
-    linarith [dualSmoothKernel_lt_two_hundredths_of_ge_one hr]
+    linarith [dualSmoothKernel_lt_2_div_100_of_ge_one hr]
   have h7 : 2 * dualNormCorr (3 / 2) < 1 := by
     rw [dualNormCorr_eq_dualSmoothKernel (by norm_num)]
-    linarith [dualSmoothKernel_lt_two_hundredths_of_ge_one (r := 3 / 2) (by norm_num)]
+    linarith [dualSmoothKernel_lt_2_div_100_of_ge_one (r := 3 / 2) (by norm_num)]
   have h8 : 9 * dualNormCorr (Real.sqrt (4 / 5)) < 1 := by
     have hr0 : (69 / 100 : ℝ) ≤ Real.sqrt (4 / 5) :=
       (Real.le_sqrt (by norm_num) (by norm_num)).mpr (by norm_num)
@@ -3526,7 +3526,7 @@ theorem centered_shell_barrier_dualNormCorr :
     have hr : (1 : ℝ) ≤ Real.sqrt (5 / 4) :=
       (Real.le_sqrt (by norm_num) (by norm_num)).mpr (by norm_num)
     rw [dualNormCorr_eq_dualSmoothKernel (by linarith)]
-    linarith [dualSmoothKernel_lt_two_hundredths_of_ge_one hr]
+    linarith [dualSmoothKernel_lt_2_div_100_of_ge_one hr]
   exact ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9⟩
 
 end TruthMines.UnitDistanceDensity9D

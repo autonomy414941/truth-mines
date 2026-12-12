@@ -176,13 +176,13 @@ theorem unitDistanceSupremeDensity_lt_davies :
   unitDistanceSupremeDensity_lt_2111724251_div_50000000000.trans (by norm_num)
 
 /-- Strict 23-coloring density threshold `m₁(ℝ⁵) < 1 / 23`. -/
-theorem unitDistanceSupremeDensity_lt_one_div_twentyThree :
+theorem unitDistanceSupremeDensity_lt_1_div_23 :
     unitDistanceSupremeDensity < 1 / 23 :=
   unitDistanceSupremeDensity_lt_2111724251_div_50000000000.trans (by norm_num)
 
 /-- **Obstruction to `< 24`-Color Measurable Unit-Distance Colorings of `ℝ⁵`**:
 No proper Lebesgue-measurable `k`-coloring of `ℝ⁵` exists for any `k < 24`. -/
-theorem not_exists_measurableUnitDistanceColoring_of_lt_twentyFour {k : ℕ} (hk : k < 24) :
+theorem not_exists_measurableUnitDistanceColoring_of_lt_24 {k : ℕ} (hk : k < 24) :
     ¬ ∃ c : Space5 → Fin k, IsMeasurableUnitDistanceColoring k c := by
   refine not_exists_measurable_coloring_of_lt
     unitDistanceSupremeDensity_le_2111724251_div_50000000000 ?_
@@ -193,7 +193,7 @@ theorem not_exists_measurableUnitDistanceColoring_of_lt_twentyFour {k : ℕ} (hk
 
 /-- **Unconditional 24-Color Measurable Chromatic Number Bound (`χ_m(ℝ⁵) ≥ 24`)**:
 The measurable chromatic number of five-dimensional Euclidean space is at least `24`. -/
-theorem twentyFour_le_measurableChromaticNumber :
+theorem measurableChromaticNumber_ge_24 :
     24 ≤ measurableChromaticNumber :=
   measurableChromaticNumber_ge_of_supreme_le (m := 23)
     unitDistanceSupremeDensity_le_2111724251_div_50000000000 (by norm_num) (by norm_num)
@@ -201,7 +201,7 @@ theorem twentyFour_le_measurableChromaticNumber :
 /-- **24-Set Lower Bound for Measurable Unit-Distance-Avoiding Covers of `ℝ⁵`**:
 Every finite cover `⋃ i : Fin k, C i = ℝ⁵` of five-dimensional Euclidean space by
 Lebesgue-measurable unit-distance-avoiding sets requires at least `24` sets (`24 ≤ k`). -/
-theorem measurable_unitDistanceAvoiding_cover_twentyFour_le {k : ℕ} (C : Fin k → Set Space5)
+theorem measurable_unitDistanceAvoiding_cover_24_le {k : ℕ} (C : Fin k → Set Space5)
     (hC_meas : ∀ i : Fin k, NullMeasurableSet (C i) volume)
     (hC_avoid : ∀ i : Fin k, IsUnitDistanceAvoiding (C i))
     (hC_cover : (⋃ i : Fin k, C i) = Set.univ) :

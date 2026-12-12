@@ -71,13 +71,13 @@ theorem upperCubeDensity_lt_rational {A : Set Space9}
   lt_of_le_of_lt (upperCubeDensity_le_besselDualOpt hA_meas hA_avoid) besselDualOpt_lt
 
 /-- **No Proper Lebesgue-Measurable `356`-Coloring of `ℝ⁹` Exists**. -/
-theorem not_exists_measurable_coloring_three_five_six :
+theorem not_exists_measurable_coloring_356 :
     ¬ ∃ c : Space9 → Fin 356, IsMeasurableUnitDistanceColoring 356 c :=
   not_exists_measurable_coloring_of_lt
     unitDistanceSupremeDensity_lt_rational.le (by norm_num)
 
 /-- Every proper Lebesgue-measurable `k`-coloring of `ℝ⁹` requires at least `357` colors. -/
-theorem card_ge_three_five_seven_of_measurable_coloring {k : ℕ} {c : Space9 → Fin k}
+theorem card_ge_357_of_measurable_coloring {k : ℕ} {c : Space9 → Fin k}
     (hc : IsMeasurableUnitDistanceColoring k c) :
     357 ≤ k :=
   card_ge_of_measurable_coloring (m := 356) hc
@@ -85,7 +85,7 @@ theorem card_ge_three_five_seven_of_measurable_coloring {k : ℕ} {c : Space9 �
 
 /-- **Measurable Chromatic Number Lower Bound for Nine-Dimensional Euclidean Space**:
 `357 ≤ measurableChromaticNumber` (`χ_m(ℝ⁹) ≥ 357`). -/
-theorem measurableChromaticNumber_ge_three_five_seven :
+theorem measurableChromaticNumber_ge_357 :
     357 ≤ measurableChromaticNumber :=
   measurableChromaticNumber_ge_of_supreme_le (m := 356)
     unitDistanceSupremeDensity_lt_rational.le (by norm_num) (by norm_num)

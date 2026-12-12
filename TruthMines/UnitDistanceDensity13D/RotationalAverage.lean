@@ -1,46 +1,46 @@
 import Mathlib.MeasureTheory.Integral.IntegrableOn
 import Mathlib.MeasureTheory.Integral.Prod
 import Mathlib.MeasureTheory.Measure.Haar.NormedSpace
-import TruthMines.UnitDistanceDensityThirteenDim.Defs
-import TruthMines.UnitDistanceDensityThirteenDim.SphericalProfiles
+import TruthMines.UnitDistanceDensity13D.Defs
+import TruthMines.UnitDistanceDensity13D.SphericalProfiles
 
 /-!
 # Exact Thirteen-Dimensional Rotational Averaging on `B¹³ \ {0}` and `O(13)` Plane Frames
 
 Proves exact isotropic Fourier phase averaging in `ℝ¹³` without manifold Haar-measure boilerplate:
 
-1. Explicit Householder reflections `householderEquiv w hw : SpaceThirteen ≃ₗᵢ[ℝ] SpaceThirteen`
+1. Explicit Householder reflections `householderEquiv w hw : Space13 ≃ₗᵢ[ℝ] Space13`
    act transitively on the unit sphere `S¹² ⊂ ℝ¹³`.
-2. Splitting `ℝ¹³ ≃ ℝ × ℝ¹²` (`volume_preserving_splitOneByTwelve`) and applying 12D ball scaling
+2. Splitting `ℝ¹³ ≃ ℝ × ℝ¹²` (`volume_preserving_splitCoord13`) and applying 12D ball scaling
    (`Measure.addHaar_closedBall`, `Measure.addHaar_ball_of_pos`) yields the exact 13D spherical-cap
-   cone volume inside `bThirteenBall = B¹³ \ {0}` for all `c ∈ (-1, 1]` and unit vectors `a ∈ S¹²`:
-   `volume {y ∈ bThirteenBall | c ≤ ⟨a, y⟩ / ‖y‖} = ENNReal.ofReal (capPolyThirteen c) * volume bThirteenBall`.
+   cone volume inside `b13Ball = B¹³ \ {0}` for all `c ∈ (-1, 1]` and unit vectors `a ∈ S¹²`:
+   `volume {y ∈ b13Ball | c ≤ ⟨a, y⟩ / ‖y‖} = ENNReal.ofReal (capPoly13 c) * volume b13Ball`.
 3. Layer-cake Fubini integration proves that for all `ξ ∈ ℝ¹³`:
-   `∫ y in bThirteenBall, cos ⟨ξ, ‖y‖⁻¹ • y⟩ = omegaThirteen ‖ξ‖ * (volume bThirteenBall).toReal`.
-4. Bochner positive semidefiniteness `omegaThirteen_matrix_posSemidef` on arbitrary finite point
+   `∫ y in b13Ball, cos ⟨ξ, ‖y‖⁻¹ • y⟩ = omega13 ‖ξ‖ * (volume b13Ball).toReal`.
+4. Bochner positive semidefiniteness `omega13_matrix_posSemidef` on arbitrary finite point
    configurations in `ℝ¹³`.
-5. The two-vector orthonormal frame map `rotTwoDim : (SpaceThirteen × SpaceThirteen) → ℝ → ℝ → SpaceThirteen`
+5. The two-vector orthonormal frame map `rotTwoDim : (Space13 × Space13) → ℝ → ℝ → Space13`
    on the positive-measure `O(13)`-invariant domain `rotDomain ⊆ B¹³ × B¹³` preserves all planar
    Euclidean distances and satisfies
-   `∫ p in rotDomain, cos ⟨ξ, rotTwoDim p x₀ x₁⟩ = omegaThirteen (‖ξ‖ * √(x₀² + x₁²)) * (volume rotDomain).toReal`.
+   `∫ p in rotDomain, cos ⟨ξ, rotTwoDim p x₀ x₁⟩ = omega13 (‖ξ‖ * √(x₀² + x₁²)) * (volume rotDomain).toReal`.
 -/
 
 set_option autoImplicit false
 
-namespace TruthMines.UnitDistanceDensityThirteenDim
+namespace TruthMines.UnitDistanceDensity13D
 
 noncomputable section
 
 open MeasureTheory Set Filter Topology
 
 /-- Twelve-dimensional Euclidean space `ℝ¹²` for the orthogonal fiber of `ℝ¹³ ≃ ℝ × ℝ¹²`. -/
-abbrev SpaceTwelve : Type := EuclideanSpace ℝ (Fin 12)
+abbrev Space12 : Type := EuclideanSpace ℝ (Fin 12)
 
 /-- Standard basis vector `e₀ = (1, 0, ..., 0) ∈ ℝ¹³`. -/
-def eZero : SpaceThirteen := EuclideanSpace.single 0 (1 : ℝ)
+def eZero : Space13 := EuclideanSpace.single 0 (1 : ℝ)
 
 /-- Standard basis vector `e₁ = (0, 1, 0, ..., 0) ∈ ℝ¹³`. -/
-def eOne : SpaceThirteen := EuclideanSpace.single 1 (1 : ℝ)
+def eOne : Space13 := EuclideanSpace.single 1 (1 : ℝ)
 
 @[simp] theorem eZero_zero : eZero 0 = 1 := by simp [eZero]
 @[simp] theorem eZero_one : eZero 1 = 0 := by simp [eZero]
@@ -52,13 +52,13 @@ theorem norm_eZero : ‖eZero‖ = 1 := by
 theorem norm_eOne : ‖eOne‖ = 1 := by
   simp [eOne, PiLp.norm_single]
 
-theorem inner_eZero (y : SpaceThirteen) : inner ℝ eZero y = y 0 := by
+theorem inner_eZero (y : Space13) : inner ℝ eZero y = y 0 := by
   simp [eZero, EuclideanSpace.inner_single_left]
 
-theorem inner_eOne (y : SpaceThirteen) : inner ℝ eOne y = y 1 := by
+theorem inner_eOne (y : Space13) : inner ℝ eOne y = y 1 := by
   simp [eOne, EuclideanSpace.inner_single_left]
 
-private theorem abs_coord_le_normThirteen (h : SpaceThirteen) (i : Fin 13) : |h i| ≤ ‖h‖ := by
+private theorem abs_coord_le_norm13 (h : Space13) (i : Fin 13) : |h i| ≤ ‖h‖ := by
   have hle : (h i) ^ 2 ≤ ‖h‖ ^ 2 := by
     rw [EuclideanSpace.norm_sq_eq]
     have h1 : (h i) ^ 2 = ‖h i‖ ^ 2 := by simp [Real.norm_eq_abs, sq_abs]
@@ -69,29 +69,29 @@ private theorem abs_coord_le_normThirteen (h : SpaceThirteen) (i : Fin 13) : |h 
 /-! ## Coordinate Splitting `ℝ¹³ ≃ ℝ × ℝ¹²` -/
 
 /-- Split `y ∈ ℝ¹³` into `(y₀, (y₁, ..., y₁₂)) ∈ ℝ × ℝ¹²`. -/
-def splitOneByTwelve (y : SpaceThirteen) : ℝ × SpaceTwelve :=
+def splitCoord13 (y : Space13) : ℝ × Space12 :=
   (y 0, WithLp.toLp 2 (fun i : Fin 12 => y i.succ))
 
-theorem norm_sq_splitOneByTwelve (y : SpaceThirteen) :
-    ‖y‖ ^ 2 = (y 0) ^ 2 + ‖(splitOneByTwelve y).2‖ ^ 2 := by
+theorem norm_sq_splitCoord13 (y : Space13) :
+    ‖y‖ ^ 2 = (y 0) ^ 2 + ‖(splitCoord13 y).2‖ ^ 2 := by
   rw [EuclideanSpace.norm_sq_eq, EuclideanSpace.norm_sq_eq, Fin.sum_univ_succ]
-  simp [splitOneByTwelve, Real.norm_eq_abs, sq_abs]
+  simp [splitCoord13, Real.norm_eq_abs, sq_abs]
 
-theorem continuous_splitOneByTwelve : Continuous splitOneByTwelve := by
+theorem continuous_splitCoord13 : Continuous splitCoord13 := by
   refine Continuous.prodMk (PiLp.continuous_apply 2 (fun _ : Fin 13 => ℝ) 0) ?_
   refine (PiLp.continuous_toLp 2 (fun _ : Fin 12 => ℝ)).comp (continuous_pi fun i => ?_)
   exact PiLp.continuous_apply 2 (fun _ : Fin 13 => ℝ) i.succ
 
-theorem volume_preserving_splitOneByTwelve :
-    MeasurePreserving splitOneByTwelve (volume : Measure SpaceThirteen)
-      ((volume : Measure ℝ).prod (volume : Measure SpaceTwelve)) := by
+theorem volume_preserving_splitCoord13 :
+    MeasurePreserving splitCoord13 (volume : Measure Space13)
+      ((volume : Measure ℝ).prod (volume : Measure Space12)) := by
   let mp1 := PiLp.volume_preserving_ofLp (Fin 13)
   let mp2 := volume_preserving_piFinSuccAbove (fun _ : Fin 13 => ℝ) 0
   let mp3 := (MeasurePreserving.id (volume : Measure ℝ)).prod
     (PiLp.volume_preserving_toLp (Fin 12))
   have hcomp := mp3.comp (mp2.comp mp1)
   have hfun : (Prod.map id (WithLp.toLp 2) ∘
-      MeasurableEquiv.piFinSuccAbove (fun _ : Fin 13 => ℝ) 0 ∘ WithLp.ofLp) = splitOneByTwelve := by
+      MeasurableEquiv.piFinSuccAbove (fun _ : Fin 13 => ℝ) 0 ∘ WithLp.ofLp) = splitCoord13 := by
     funext y
     ext
     · rfl
@@ -101,7 +101,7 @@ theorem volume_preserving_splitOneByTwelve :
 /-! ## Householder Reflections & Transitivity on `S¹²` -/
 
 /-- Householder reflection linear map across `w⊥` for `w ∈ ℝ¹³`. -/
-def householderLinearMap (w : SpaceThirteen) : SpaceThirteen →ₗ[ℝ] SpaceThirteen where
+def householderLinearMap (w : Space13) : Space13 →ₗ[ℝ] Space13 where
   toFun v := v - ((2 * inner ℝ w v) / ‖w‖ ^ 2) • w
   map_add' u v := by
     rw [inner_add_right, mul_add, add_div, add_smul]
@@ -111,10 +111,10 @@ def householderLinearMap (w : SpaceThirteen) : SpaceThirteen →ₗ[ℝ] SpaceTh
     congr 2
     ring
 
-theorem householderLinearMap_apply (w v : SpaceThirteen) :
+theorem householderLinearMap_apply (w v : Space13) :
     householderLinearMap w v = v - ((2 * inner ℝ w v) / ‖w‖ ^ 2) • w := rfl
 
-theorem householder_norm (w : SpaceThirteen) (hw : w ≠ 0) (v : SpaceThirteen) :
+theorem householder_norm (w : Space13) (hw : w ≠ 0) (v : Space13) :
     ‖householderLinearMap w v‖ = ‖v‖ := by
   have hw2 : ‖w‖ ^ 2 ≠ 0 := pow_ne_zero 2 (norm_ne_zero_iff.mpr hw)
   have hsq : ‖householderLinearMap w v‖ ^ 2 = ‖v‖ ^ 2 := by
@@ -124,7 +124,7 @@ theorem householder_norm (w : SpaceThirteen) (hw : w ≠ 0) (v : SpaceThirteen) 
     ring
   nlinarith [norm_nonneg (householderLinearMap w v), norm_nonneg v]
 
-theorem householder_involutive (w : SpaceThirteen) (hw : w ≠ 0) :
+theorem householder_involutive (w : Space13) (hw : w ≠ 0) :
     Function.Involutive (householderLinearMap w) := by
   intro v
   have hw2 : ‖w‖ ^ 2 ≠ 0 := pow_ne_zero 2 (norm_ne_zero_iff.mpr hw)
@@ -136,16 +136,16 @@ theorem householder_involutive (w : SpaceThirteen) (hw : w ≠ 0) :
     ring
   rw [hcoeff, neg_smul, sub_neg_eq_add, sub_add_cancel]
 
-/-- Householder orthogonal reflection `SpaceThirteen ≃ₗᵢ[ℝ] SpaceThirteen` across `w⊥` (`w ≠ 0`). -/
-def householderEquiv (w : SpaceThirteen) (hw : w ≠ 0) : SpaceThirteen ≃ₗᵢ[ℝ] SpaceThirteen :=
+/-- Householder orthogonal reflection `Space13 ≃ₗᵢ[ℝ] Space13` across `w⊥` (`w ≠ 0`). -/
+def householderEquiv (w : Space13) (hw : w ≠ 0) : Space13 ≃ₗᵢ[ℝ] Space13 :=
   { LinearEquiv.ofInvolutive (householderLinearMap w) (householder_involutive w hw) with
     norm_map' := householder_norm w hw }
 
-theorem exists_linearIsometryEquiv_unit_to_eZero {a : SpaceThirteen} (ha : ‖a‖ = 1) :
-    ∃ U : SpaceThirteen ≃ₗᵢ[ℝ] SpaceThirteen, U a = eZero := by
+theorem exists_linearIsometryEquiv_unit_to_eZero {a : Space13} (ha : ‖a‖ = 1) :
+    ∃ U : Space13 ≃ₗᵢ[ℝ] Space13, U a = eZero := by
   by_cases h : a = eZero
-  · exact ⟨LinearIsometryEquiv.refl ℝ SpaceThirteen, h⟩
-  · let w : SpaceThirteen := a - eZero
+  · exact ⟨LinearIsometryEquiv.refl ℝ Space13, h⟩
+  · let w : Space13 := a - eZero
     have hw : w ≠ 0 := sub_ne_zero.mpr h
     refine ⟨householderEquiv w hw, ?_⟩
     change householderLinearMap w a = eZero
@@ -164,8 +164,8 @@ theorem exists_linearIsometryEquiv_unit_to_eZero {a : SpaceThirteen} (ha : ‖a�
     dsimp only [w]
     abel
 
-theorem exists_linearIsometryEquiv_unit_to_unit {a b : SpaceThirteen} (ha : ‖a‖ = 1) (hb : ‖b‖ = 1) :
-    ∃ U : SpaceThirteen ≃ₗᵢ[ℝ] SpaceThirteen, U a = b := by
+theorem exists_linearIsometryEquiv_unit_to_unit {a b : Space13} (ha : ‖a‖ = 1) (hb : ‖b‖ = 1) :
+    ∃ U : Space13 ≃ₗᵢ[ℝ] Space13, U a = b := by
   rcases exists_linearIsometryEquiv_unit_to_eZero ha with ⟨Ua, hUa⟩
   rcases exists_linearIsometryEquiv_unit_to_eZero hb with ⟨Ub, hUb⟩
   refine ⟨Ua.trans Ub.symm, ?_⟩
@@ -176,35 +176,35 @@ theorem exists_linearIsometryEquiv_unit_to_unit {a b : SpaceThirteen} (ha : ‖a
 /-! ## Exact 13D Spherical-Cap Cone Volume inside `B¹³ \ {0}` -/
 
 /-- Punctured closed unit ball `B¹³ \ {0}` in `ℝ¹³`. -/
-def bThirteenBall : Set SpaceThirteen := Metric.closedBall 0 1 \ {0}
+def b13Ball : Set Space13 := Metric.closedBall 0 1 \ {0}
 
-theorem measurableSet_bThirteenBall : MeasurableSet bThirteenBall :=
+theorem measurableSet_b13Ball : MeasurableSet b13Ball :=
   measurableSet_closedBall.diff (measurableSet_singleton 0)
 
-theorem volume_bThirteenBall_eq :
-    volume bThirteenBall = volume (Metric.closedBall (0 : SpaceThirteen) 1) :=
+theorem volume_b13Ball_eq :
+    volume b13Ball = volume (Metric.closedBall (0 : Space13) 1) :=
   measure_sdiff_null (measure_singleton 0)
 
-theorem volume_bThirteenBall_lt_top : volume bThirteenBall < ⊤ := by
-  rw [volume_bThirteenBall_eq]
+theorem volume_b13Ball_lt_top : volume b13Ball < ⊤ := by
+  rw [volume_b13Ball_eq]
   exact measure_closedBall_lt_top
 
-theorem volume_bThirteenBall_toReal_pos : 0 < (volume bThirteenBall).toReal := by
-  rw [volume_bThirteenBall_eq]
-  have hpos : 0 < volume (Metric.closedBall (0 : SpaceThirteen) 1) :=
-    (Metric.measure_ball_pos volume (0 : SpaceThirteen) zero_lt_one).trans_le
+theorem volume_b13Ball_toReal_pos : 0 < (volume b13Ball).toReal := by
+  rw [volume_b13Ball_eq]
+  have hpos : 0 < volume (Metric.closedBall (0 : Space13) 1) :=
+    (Metric.measure_ball_pos volume (0 : Space13) zero_lt_one).trans_le
       (measure_mono Metric.ball_subset_closedBall)
   exact ENNReal.toReal_pos hpos.ne' measure_closedBall_lt_top.ne
 
 /-- Thirteen-dimensional ultraspherical cumulative cap polynomial
 `P₁₃(c) = 1/2 - 693/512 c + 1155/512 c³ - 693/256 c⁵ + 495/256 c⁷ - 385/512 c⁹ + 63/512 c¹¹`. -/
-def capPolyThirteen (c : ℝ) : ℝ :=
+def capPoly13 (c : ℝ) : ℝ :=
   1 / 2 - 693 / 512 * c + 1155 / 512 * c ^ 3 - 693 / 256 * c ^ 5 +
     495 / 256 * c ^ 7 - 385 / 512 * c ^ 9 + 63 / 512 * c ^ 11
 
-private theorem hasDerivAt_capPolyThirteen (c : ℝ) :
-    HasDerivAt capPolyThirteen (-(693 / 512 : ℝ) * (1 - c ^ 2) ^ 5) c := by
-  unfold capPolyThirteen
+private theorem hasDerivAt_capPoly13 (c : ℝ) :
+    HasDerivAt capPoly13 (-(693 / 512 : ℝ) * (1 - c ^ 2) ^ 5) c := by
+  unfold capPoly13
   have h0 := hasDerivAt_const c (1 / 2 : ℝ)
   have h1 := (hasDerivAt_id' c).const_mul (693 / 512)
   have h3 := (hasDerivAt_pow 3 c).const_mul (1155 / 512)
@@ -216,30 +216,30 @@ private theorem hasDerivAt_capPolyThirteen (c : ℝ) :
   convert h using 1
   push_cast; ring
 
-theorem capPolyThirteen_nonneg {c : ℝ} (hc1 : -1 ≤ c) (hc2 : c ≤ 1) : 0 ≤ capPolyThirteen c := by
-  have hanti : AntitoneOn capPolyThirteen (Set.Icc c 1) := by
+theorem capPoly13_nonneg {c : ℝ} (hc1 : -1 ≤ c) (hc2 : c ≤ 1) : 0 ≤ capPoly13 c := by
+  have hanti : AntitoneOn capPoly13 (Set.Icc c 1) := by
     refine antitoneOn_of_hasDerivWithinAt_nonpos (convex_Icc c 1)
-      (fun u _ => (hasDerivAt_capPolyThirteen u).continuousAt.continuousWithinAt)
-      (fun u _ => (hasDerivAt_capPolyThirteen u).hasDerivWithinAt) ?_
+      (fun u _ => (hasDerivAt_capPoly13 u).continuousAt.continuousWithinAt)
+      (fun u _ => (hasDerivAt_capPoly13 u).hasDerivWithinAt) ?_
     intro u hu
     rw [interior_Icc] at hu
     have h5 : 0 ≤ (1 - u ^ 2) ^ 5 := pow_nonneg (by nlinarith [hc1, hu.1, hu.2]) 5
     linarith
-  have h1 : capPolyThirteen 1 = 0 := by unfold capPolyThirteen; norm_num
+  have h1 : capPoly13 1 = 0 := by unfold capPoly13; norm_num
   rw [← h1]
   exact hanti ⟨le_rfl, hc2⟩ ⟨hc2, le_rfl⟩ hc2
 
-private theorem sqrt_pow_twelve {x : ℝ} (hx : 0 ≤ x) : Real.sqrt x ^ 12 = x ^ 6 := by
+private theorem sqrt_pow_12 {x : ℝ} (hx : 0 ≤ x) : Real.sqrt x ^ 12 = x ^ 6 := by
   have hsq : Real.sqrt x ^ 2 = x := Real.sq_sqrt hx
   calc Real.sqrt x ^ 12 = (Real.sqrt x ^ 2) ^ 6 := by ring
     _ = x ^ 6 := by rw [hsq]
 
-private def sliceAntiderivTwelve (u : ℝ) : ℝ :=
+private def sliceAntideriv12 (u : ℝ) : ℝ :=
   u - 2 * u ^ 3 + 3 * u ^ 5 - 20 * u ^ 7 / 7 + 5 * u ^ 9 / 3 - 6 * u ^ 11 / 11 + u ^ 13 / 13
 
-private theorem hasDerivAt_sliceTwelve (t : ℝ) :
-    HasDerivAt sliceAntiderivTwelve ((1 - t ^ 2) ^ 6) t := by
-  unfold sliceAntiderivTwelve
+private theorem hasDerivAt_slice12 (t : ℝ) :
+    HasDerivAt sliceAntideriv12 ((1 - t ^ 2) ^ 6) t := by
+  unfold sliceAntideriv12
   have h1 := hasDerivAt_id' t
   have h3 := (hasDerivAt_pow 3 t).const_mul 2
   have h5 := (hasDerivAt_pow 5 t).const_mul 3
@@ -270,30 +270,30 @@ private theorem lintegral_Icc_indicator_eq_intervalIntegral {a b : ℝ} (hab : a
   rw [MeasureTheory.integral_indicator measurableSet_Icc, MeasureTheory.integral_Icc_eq_integral_Ioc,
     ← intervalIntegral.integral_of_le hab]
 
-/-- Volume of `Metric.closedBall (0 : SpaceThirteen) 1` in terms of `V₁₂ = volume (Metric.ball (0 : SpaceTwelve) 1)`. -/
-theorem volume_closedBall_thirteen_one :
-    volume (Metric.closedBall (0 : SpaceThirteen) 1) =
-      ENNReal.ofReal (2048 / 3003) * volume (Metric.ball (0 : SpaceTwelve) 1) := by
-  let T : Set (ℝ × SpaceTwelve) := {tz | tz.1 ^ 2 + ‖tz.2‖ ^ 2 ≤ 1}
+/-- Volume of `Metric.closedBall (0 : Space13) 1` in terms of `V₁₂ = volume (Metric.ball (0 : Space12) 1)`. -/
+theorem volume_closedBall_13_one :
+    volume (Metric.closedBall (0 : Space13) 1) =
+      ENNReal.ofReal (2048 / 3003) * volume (Metric.ball (0 : Space12) 1) := by
+  let T : Set (ℝ × Space12) := {tz | tz.1 ^ 2 + ‖tz.2‖ ^ 2 ≤ 1}
   have hT_meas : MeasurableSet T :=
-    (isClosed_le (by fun_prop : Continuous fun tz : ℝ × SpaceTwelve => tz.1 ^ 2 + ‖tz.2‖ ^ 2)
+    (isClosed_le (by fun_prop : Continuous fun tz : ℝ × Space12 => tz.1 ^ 2 + ‖tz.2‖ ^ 2)
       continuous_const).measurableSet
-  have hpre : splitOneByTwelve ⁻¹' T = Metric.closedBall (0 : SpaceThirteen) 1 := by
+  have hpre : splitCoord13 ⁻¹' T = Metric.closedBall (0 : Space13) 1 := by
     ext y
     simp only [mem_preimage, T, mem_ofPred_eq, Metric.mem_closedBall, dist_zero_right]
-    have h1 : (splitOneByTwelve y).1 = y 0 := rfl
-    rw [h1, ← norm_sq_splitOneByTwelve y]
+    have h1 : (splitCoord13 y).1 = y 0 := rfl
+    rw [h1, ← norm_sq_splitCoord13 y]
     exact ⟨fun h => by nlinarith [norm_nonneg y], fun h => by nlinarith [norm_nonneg y]⟩
-  rw [← hpre, volume_preserving_splitOneByTwelve.measure_preimage hT_meas.nullMeasurableSet,
+  rw [← hpre, volume_preserving_splitCoord13.measure_preimage hT_meas.nullMeasurableSet,
     Measure.prod_apply hT_meas]
   let f : ℝ → ℝ := fun t => (1 - t ^ 2) ^ 6
   let g : ℝ → ℝ := (Set.Icc (-1 : ℝ) 1).indicator f
   have hfiber : ∀ t : ℝ,
-      volume (Prod.mk t ⁻¹' T) = ENNReal.ofReal (g t) * volume (Metric.ball (0 : SpaceTwelve) 1) := by
+      volume (Prod.mk t ⁻¹' T) = ENNReal.ofReal (g t) * volume (Metric.ball (0 : Space12) 1) := by
     intro t
     by_cases ht : t ∈ Set.Icc (-1 : ℝ) 1
     · have h1t : 0 ≤ 1 - t ^ 2 := by nlinarith [ht.1, ht.2]
-      have heq : Prod.mk t ⁻¹' T = Metric.closedBall (0 : SpaceTwelve) (Real.sqrt (1 - t ^ 2)) := by
+      have heq : Prod.mk t ⁻¹' T = Metric.closedBall (0 : Space12) (Real.sqrt (1 - t ^ 2)) := by
         ext z
         simp only [mem_preimage, T, mem_ofPred_eq, Metric.mem_closedBall, dist_zero_right]
         constructor
@@ -303,9 +303,9 @@ theorem volume_closedBall_thirteen_one :
             have := sq_le_sq' (by linarith [norm_nonneg z, Real.sqrt_nonneg (1 - t ^ 2)]) h
             rwa [Real.sq_sqrt h1t] at this
           linarith
-      rw [heq, Measure.addHaar_closedBall volume (0 : SpaceTwelve) (Real.sqrt_nonneg _)]
-      have hrank : Module.finrank ℝ SpaceTwelve = 12 := by simp
-      rw [hrank, sqrt_pow_twelve h1t]
+      rw [heq, Measure.addHaar_closedBall volume (0 : Space12) (Real.sqrt_nonneg _)]
+      have hrank : Module.finrank ℝ Space12 = 12 := by simp
+      rw [hrank, sqrt_pow_12 h1t]
       dsimp only [g, f]
       rw [Set.indicator_of_mem ht]
     · have ht2 : 1 < t ^ 2 := by
@@ -327,21 +327,21 @@ theorem volume_closedBall_thirteen_one :
   rw [lintegral_Icc_indicator_eq_intervalIntegral (by norm_num)
     (by fun_prop : Continuous f).continuousOn (fun t ht => pow_nonneg (by nlinarith [ht.1, ht.2]) 6)]
   congr 1
-  have hd : ∀ t ∈ Set.uIcc (-1 : ℝ) 1, HasDerivAt sliceAntiderivTwelve (f t) t :=
-    fun t _ => hasDerivAt_sliceTwelve t
+  have hd : ∀ t ∈ Set.uIcc (-1 : ℝ) 1, HasDerivAt sliceAntideriv12 (f t) t :=
+    fun t _ => hasDerivAt_slice12 t
   rw [intervalIntegral.integral_eq_sub_of_hasDerivAt hd
     ((by fun_prop : Continuous f).intervalIntegrable _ _)]
-  unfold sliceAntiderivTwelve; norm_num
+  unfold sliceAntideriv12; norm_num
 
-/-- North-pole cone-cap volume inside `bThirteenBall` for all `c ∈ (-1, 1]`:
-`volume {y ∈ bThirteenBall | c ≤ y 0 / ‖y‖} = ENNReal.ofReal (capPolyThirteen c) * volume bThirteenBall`. -/
-theorem volume_bThirteen_north_cap_eq {c : ℝ} (hc1 : -1 < c) (hc2 : c ≤ 1) :
-    volume {y : SpaceThirteen | y ∈ bThirteenBall ∧ c ≤ y 0 / ‖y‖} =
-      ENNReal.ofReal (capPolyThirteen c) * volume bThirteenBall := by
-  let C : Set SpaceThirteen := {y : SpaceThirteen | ‖y‖ ≤ 1 ∧ c * ‖y‖ ≤ y 0}
-  have hcap_eq : {y : SpaceThirteen | y ∈ bThirteenBall ∧ c ≤ y 0 / ‖y‖} = C \ {0} := by
+/-- North-pole cone-cap volume inside `b13Ball` for all `c ∈ (-1, 1]`:
+`volume {y ∈ b13Ball | c ≤ y 0 / ‖y‖} = ENNReal.ofReal (capPoly13 c) * volume b13Ball`. -/
+theorem volume_b13_north_cap_eq {c : ℝ} (hc1 : -1 < c) (hc2 : c ≤ 1) :
+    volume {y : Space13 | y ∈ b13Ball ∧ c ≤ y 0 / ‖y‖} =
+      ENNReal.ofReal (capPoly13 c) * volume b13Ball := by
+  let C : Set Space13 := {y : Space13 | ‖y‖ ≤ 1 ∧ c * ‖y‖ ≤ y 0}
+  have hcap_eq : {y : Space13 | y ∈ b13Ball ∧ c ≤ y 0 / ‖y‖} = C \ {0} := by
     ext y
-    simp only [bThirteenBall, C, mem_ofPred_eq, Set.mem_sdiff, mem_singleton_iff, Metric.mem_closedBall,
+    simp only [b13Ball, C, mem_ofPred_eq, Set.mem_sdiff, mem_singleton_iff, Metric.mem_closedBall,
       dist_zero_right]
     constructor
     · rintro ⟨⟨hy1, hy0⟩, hcy⟩
@@ -350,35 +350,35 @@ theorem volume_bThirteen_north_cap_eq {c : ℝ} (hc1 : -1 < c) (hc2 : c ≤ 1) :
     · rintro ⟨⟨hy1, hcy⟩, hy0⟩
       have hpos : 0 < ‖y‖ := norm_pos_iff.mpr hy0
       exact ⟨⟨hy1, hy0⟩, (le_div_iff₀ hpos).mpr hcy⟩
-  rw [hcap_eq, measure_sdiff_null (measure_singleton 0), volume_bThirteenBall_eq,
-    volume_closedBall_thirteen_one, ← mul_assoc]
-  let T : Set (ℝ × SpaceTwelve) :=
+  rw [hcap_eq, measure_sdiff_null (measure_singleton 0), volume_b13Ball_eq,
+    volume_closedBall_13_one, ← mul_assoc]
+  let T : Set (ℝ × Space12) :=
     {tz | tz.1 ^ 2 + ‖tz.2‖ ^ 2 ≤ 1 ∧ c * Real.sqrt (tz.1 ^ 2 + ‖tz.2‖ ^ 2) ≤ tz.1}
   have hT_meas : MeasurableSet T := by
-    have hm1 : IsClosed {tz : ℝ × SpaceTwelve | tz.1 ^ 2 + ‖tz.2‖ ^ 2 ≤ 1} :=
+    have hm1 : IsClosed {tz : ℝ × Space12 | tz.1 ^ 2 + ‖tz.2‖ ^ 2 ≤ 1} :=
       isClosed_le (by fun_prop) continuous_const
-    have hm2 : IsClosed {tz : ℝ × SpaceTwelve | c * Real.sqrt (tz.1 ^ 2 + ‖tz.2‖ ^ 2) ≤ tz.1} :=
+    have hm2 : IsClosed {tz : ℝ × Space12 | c * Real.sqrt (tz.1 ^ 2 + ‖tz.2‖ ^ 2) ≤ tz.1} :=
       isClosed_le (by fun_prop) continuous_fst
     exact (hm1.inter hm2).measurableSet
-  have hpre : splitOneByTwelve ⁻¹' T = C := by
+  have hpre : splitCoord13 ⁻¹' T = C := by
     ext y
-    have hnorm_eq : Real.sqrt ((splitOneByTwelve y).1 ^ 2 + ‖(splitOneByTwelve y).2‖ ^ 2) = ‖y‖ := by
-      have h1 : (splitOneByTwelve y).1 = y 0 := rfl
-      rw [h1, ← norm_sq_splitOneByTwelve y, Real.sqrt_sq (norm_nonneg y)]
-    have hsq_eq : (splitOneByTwelve y).1 ^ 2 + ‖(splitOneByTwelve y).2‖ ^ 2 = ‖y‖ ^ 2 := by
-      have h1 : (splitOneByTwelve y).1 = y 0 := rfl
-      rw [h1, ← norm_sq_splitOneByTwelve y]
-    change ((splitOneByTwelve y).1 ^ 2 + ‖(splitOneByTwelve y).2‖ ^ 2 ≤ 1 ∧
-      c * Real.sqrt ((splitOneByTwelve y).1 ^ 2 + ‖(splitOneByTwelve y).2‖ ^ 2) ≤ (splitOneByTwelve y).1) ↔
+    have hnorm_eq : Real.sqrt ((splitCoord13 y).1 ^ 2 + ‖(splitCoord13 y).2‖ ^ 2) = ‖y‖ := by
+      have h1 : (splitCoord13 y).1 = y 0 := rfl
+      rw [h1, ← norm_sq_splitCoord13 y, Real.sqrt_sq (norm_nonneg y)]
+    have hsq_eq : (splitCoord13 y).1 ^ 2 + ‖(splitCoord13 y).2‖ ^ 2 = ‖y‖ ^ 2 := by
+      have h1 : (splitCoord13 y).1 = y 0 := rfl
+      rw [h1, ← norm_sq_splitCoord13 y]
+    change ((splitCoord13 y).1 ^ 2 + ‖(splitCoord13 y).2‖ ^ 2 ≤ 1 ∧
+      c * Real.sqrt ((splitCoord13 y).1 ^ 2 + ‖(splitCoord13 y).2‖ ^ 2) ≤ (splitCoord13 y).1) ↔
       (‖y‖ ≤ 1 ∧ c * ‖y‖ ≤ y 0)
     rw [hnorm_eq, hsq_eq]
-    have h1 : (splitOneByTwelve y).1 = y 0 := rfl
+    have h1 : (splitCoord13 y).1 = y 0 := rfl
     rw [h1]
     exact and_congr_left fun _ =>
       ⟨fun h => by nlinarith [norm_nonneg y], fun h => by nlinarith [norm_nonneg y]⟩
-  rw [← hpre, volume_preserving_splitOneByTwelve.measure_preimage hT_meas.nullMeasurableSet,
+  rw [← hpre, volume_preserving_splitCoord13.measure_preimage hT_meas.nullMeasurableSet,
     Measure.prod_apply hT_meas]
-  let V12 : ENNReal := volume (Metric.ball (0 : SpaceTwelve) 1)
+  let V12 : ENNReal := volume (Metric.ball (0 : Space12) 1)
   have hV12_ne_top : V12 ≠ ⊤ := measure_ball_lt_top.ne
   let B_bad : Set ℝ := {-1, 0, c, 1}
   have hbad_zero : volume B_bad = 0 := by
@@ -399,7 +399,7 @@ theorem volume_bThirteen_north_cap_eq {c : ℝ} (hc1 : -1 < c) (hc2 : c ≤ 1) :
         · have ht_pos : 0 < t := lt_of_le_of_ne hmem.1 ht_ne0.symm
           have ht_lt1 : t < 1 := lt_of_le_of_ne hmem.2 ht_ne1
           have h1t : 0 ≤ 1 - t ^ 2 := by nlinarith
-          have heq : Prod.mk t ⁻¹' T = Metric.closedBall (0 : SpaceTwelve) (Real.sqrt (1 - t ^ 2)) := by
+          have heq : Prod.mk t ⁻¹' T = Metric.closedBall (0 : Space12) (Real.sqrt (1 - t ^ 2)) := by
             ext z
             simp only [mem_preimage, T, mem_ofPred_eq, zero_mul, Metric.mem_closedBall, dist_zero_right]
             constructor
@@ -409,9 +409,9 @@ theorem volume_bThirteen_north_cap_eq {c : ℝ} (hc1 : -1 < c) (hc2 : c ≤ 1) :
                 have := sq_le_sq' (by linarith [norm_nonneg z, Real.sqrt_nonneg (1 - t ^ 2)]) h
                 rwa [Real.sq_sqrt h1t] at this
               exact ⟨by linarith, ht_pos.le⟩
-          rw [heq, Measure.addHaar_closedBall volume (0 : SpaceTwelve) (Real.sqrt_nonneg _)]
-          have hrank : Module.finrank ℝ SpaceTwelve = 12 := by simp
-          rw [hrank, sqrt_pow_twelve h1t]
+          rw [heq, Measure.addHaar_closedBall volume (0 : Space12) (Real.sqrt_nonneg _)]
+          have hrank : Module.finrank ℝ Space12 = 12 := by simp
+          rw [hrank, sqrt_pow_12 h1t]
           dsimp only [g0, f0, V12]
           rw [Set.indicator_of_mem hmem]
         · have hempty : Prod.mk t ⁻¹' T = ∅ := by
@@ -428,11 +428,11 @@ theorem volume_bThirteen_north_cap_eq {c : ℝ} (hc1 : -1 < c) (hc2 : c ≤ 1) :
       dsimp only [g0]
       rw [lintegral_Icc_indicator_eq_intervalIntegral zero_le_one
         (by fun_prop : Continuous f0).continuousOn (fun t ht => pow_nonneg (by nlinarith [ht.1, ht.2]) 6)]
-      have hd : ∀ t ∈ Set.uIcc (0 : ℝ) 1, HasDerivAt sliceAntiderivTwelve (f0 t) t :=
-        fun t _ => hasDerivAt_sliceTwelve t
+      have hd : ∀ t ∈ Set.uIcc (0 : ℝ) 1, HasDerivAt sliceAntideriv12 (f0 t) t :=
+        fun t _ => hasDerivAt_slice12 t
       rw [intervalIntegral.integral_eq_sub_of_hasDerivAt hd ((by fun_prop : Continuous f0).intervalIntegrable _ _)]
-      rw [← ENNReal.ofReal_mul (capPolyThirteen_nonneg (by norm_num) (by norm_num))]
-      congr 1; unfold capPolyThirteen sliceAntiderivTwelve; norm_num
+      rw [← ENNReal.ofReal_mul (capPoly13_nonneg (by norm_num) (by norm_num))]
+      congr 1; unfold capPoly13 sliceAntideriv12; norm_num
     · let k : ℝ := (1 - c ^ 2) / c ^ 2
       have hk_nn : 0 ≤ k := div_nonneg (by nlinarith) (sq_nonneg c)
       let fp : ℝ → ℝ := fun t => (min (1 - t ^ 2) (k * t ^ 2)) ^ 6
@@ -443,7 +443,7 @@ theorem volume_bThirteen_north_cap_eq {c : ℝ} (hc1 : -1 < c) (hc2 : c ≤ 1) :
         by_cases hmem : t ∈ Set.Icc (0 : ℝ) 1
         · let R2 : ℝ := min (1 - t ^ 2) (k * t ^ 2)
           have hR2_nn : 0 ≤ R2 := le_min (by nlinarith [hmem.1, hmem.2]) (mul_nonneg hk_nn (sq_nonneg t))
-          have heq : Prod.mk t ⁻¹' T = Metric.closedBall (0 : SpaceTwelve) (Real.sqrt R2) := by
+          have heq : Prod.mk t ⁻¹' T = Metric.closedBall (0 : Space12) (Real.sqrt R2) := by
             ext z
             simp only [mem_preimage, T, mem_ofPred_eq, Metric.mem_closedBall, dist_zero_right]
             constructor
@@ -471,9 +471,9 @@ theorem volume_bThirteen_north_cap_eq {c : ℝ} (hc1 : -1 < c) (hc2 : c ≤ 1) :
               have hcnn : 0 ≤ c * Real.sqrt (t ^ 2 + ‖z‖ ^ 2) :=
                 mul_nonneg hc_pos.le (Real.sqrt_nonneg _)
               exact ⟨by linarith, by nlinarith [hmem.1]⟩
-          rw [heq, Measure.addHaar_closedBall volume (0 : SpaceTwelve) (Real.sqrt_nonneg _)]
-          have hrank : Module.finrank ℝ SpaceTwelve = 12 := by simp
-          rw [hrank, sqrt_pow_twelve hR2_nn]
+          rw [heq, Measure.addHaar_closedBall volume (0 : Space12) (Real.sqrt_nonneg _)]
+          have hrank : Module.finrank ℝ Space12 = 12 := by simp
+          rw [hrank, sqrt_pow_12 hR2_nn]
           dsimp only [gp, fp, R2, V12]
           rw [Set.indicator_of_mem hmem]
         · have hempty : Prod.mk t ⁻¹' T = ∅ := by
@@ -521,14 +521,14 @@ theorem volume_bThirteen_north_cap_eq {c : ℝ} (hc1 : -1 < c) (hc2 : c ≤ 1) :
         intro t _
         have h := ((hasDerivAt_pow 13 t).const_mul (k ^ 6)).div_const 13
         convert h using 1; push_cast; ring
-      have hd2 : ∀ t ∈ Set.uIcc c 1, HasDerivAt sliceAntiderivTwelve ((1 - t ^ 2) ^ 6) t :=
-        fun t _ => hasDerivAt_sliceTwelve t
+      have hd2 : ∀ t ∈ Set.uIcc c 1, HasDerivAt sliceAntideriv12 ((1 - t ^ 2) ^ 6) t :=
+        fun t _ => hasDerivAt_slice12 t
       rw [intervalIntegral.integral_eq_sub_of_hasDerivAt hd1 ((by fun_prop : Continuous _).intervalIntegrable _ _),
         intervalIntegral.integral_eq_sub_of_hasDerivAt hd2 ((by fun_prop : Continuous _).intervalIntegrable _ _)]
-      rw [← ENNReal.ofReal_mul (capPolyThirteen_nonneg hc1.le hc2)]
+      rw [← ENNReal.ofReal_mul (capPoly13_nonneg hc1.le hc2)]
       congr 1
       dsimp only [k]
-      unfold capPolyThirteen sliceAntiderivTwelve
+      unfold capPoly13 sliceAntideriv12
       field_simp [hc_pos.ne']
       ring
   · push Not at hc0
@@ -547,7 +547,7 @@ theorem volume_bThirteen_north_cap_eq {c : ℝ} (hc1 : -1 < c) (hc2 : c ≤ 1) :
       by_cases hmem : t ∈ Set.Icc c 1
       · by_cases ht_pos : 0 < t
         · have h1t : 0 ≤ 1 - t ^ 2 := by nlinarith [hmem.2]
-          have heq : Prod.mk t ⁻¹' T = Metric.closedBall (0 : SpaceTwelve) (Real.sqrt (1 - t ^ 2)) := by
+          have heq : Prod.mk t ⁻¹' T = Metric.closedBall (0 : Space12) (Real.sqrt (1 - t ^ 2)) := by
             ext z
             simp only [mem_preimage, T, mem_ofPred_eq, Metric.mem_closedBall, dist_zero_right]
             constructor
@@ -559,9 +559,9 @@ theorem volume_bThirteen_north_cap_eq {c : ℝ} (hc1 : -1 < c) (hc2 : c ≤ 1) :
               have hneg : c * Real.sqrt (t ^ 2 + ‖z‖ ^ 2) ≤ 0 :=
                 mul_nonpos_of_nonpos_of_nonneg hc0.le (Real.sqrt_nonneg _)
               exact ⟨by linarith, hneg.trans ht_pos.le⟩
-          rw [heq, Measure.addHaar_closedBall volume (0 : SpaceTwelve) (Real.sqrt_nonneg _)]
-          have hrank : Module.finrank ℝ SpaceTwelve = 12 := by simp
-          rw [hrank, sqrt_pow_twelve h1t]
+          rw [heq, Measure.addHaar_closedBall volume (0 : Space12) (Real.sqrt_nonneg _)]
+          have hrank : Module.finrank ℝ Space12 = 12 := by simp
+          rw [hrank, sqrt_pow_12 h1t]
           dsimp only [gn, fn, V12]
           rw [Set.indicator_of_mem hmem, min_eq_right ht_pos.le]
           simp only [ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow, mul_zero,
@@ -581,7 +581,7 @@ theorem volume_bThirteen_north_cap_eq {c : ℝ} (hc1 : -1 < c) (hc2 : c ≤ 1) :
           have hrin_pos : 0 < r_in := Real.sqrt_pos.mpr hkt_pos
           have hrin_lt : r_in < r_out := Real.sqrt_lt_sqrt hkt_pos.le hkt_lt
           have heq : Prod.mk t ⁻¹' T =
-              Metric.closedBall (0 : SpaceTwelve) r_out \ Metric.ball (0 : SpaceTwelve) r_in := by
+              Metric.closedBall (0 : Space12) r_out \ Metric.ball (0 : Space12) r_in := by
             ext z
             simp only [mem_preimage, T, mem_ofPred_eq, Set.mem_sdiff, Metric.mem_closedBall,
               Metric.mem_ball, dist_zero_right, not_lt]
@@ -616,15 +616,15 @@ theorem volume_bThirteen_north_cap_eq {c : ℝ} (hc1 : -1 < c) (hc2 : c ≤ 1) :
                   mul_nonneg (by linarith) (Real.sqrt_nonneg _)
                 nlinarith
               exact ⟨by linarith, by linarith⟩
-          have hsub_ball : Metric.ball (0 : SpaceTwelve) r_in ⊆ Metric.closedBall (0 : SpaceTwelve) r_out :=
+          have hsub_ball : Metric.ball (0 : Space12) r_in ⊆ Metric.closedBall (0 : Space12) r_out :=
             (Metric.ball_subset_ball hrin_lt.le).trans Metric.ball_subset_closedBall
           rw [heq, measure_sdiff hsub_ball measurableSet_ball.nullMeasurableSet measure_ball_lt_top.ne,
-            Measure.addHaar_closedBall volume (0 : SpaceTwelve) (Real.sqrt_nonneg _),
-            Measure.addHaar_ball_of_pos volume (0 : SpaceTwelve) hrin_pos]
-          have hrank : Module.finrank ℝ SpaceTwelve = 12 := by simp
+            Measure.addHaar_closedBall volume (0 : Space12) (Real.sqrt_nonneg _),
+            Measure.addHaar_ball_of_pos volume (0 : Space12) hrin_pos]
+          have hrank : Module.finrank ℝ Space12 = 12 := by simp
           rw [hrank]
           dsimp only [r_out, r_in]
-          rw [sqrt_pow_twelve h1t, sqrt_pow_twelve hkt_pos.le]
+          rw [sqrt_pow_12 h1t, sqrt_pow_12 hkt_pos.le]
           change ENNReal.ofReal ((1 - t ^ 2) ^ 6) * V12 - ENNReal.ofReal ((k * t ^ 2) ^ 6) * V12 = _
           rw [← ENNReal.sub_mul (fun _ _ => hV12_ne_top),
             ← ENNReal.ofReal_sub _ (pow_nonneg hkt_pos.le 6)]
@@ -693,70 +693,70 @@ theorem volume_bThirteen_north_cap_eq {c : ℝ} (hc1 : -1 < c) (hc2 : c ≤ 1) :
       ring
     rw [intervalIntegral.integral_congr h1_eq, intervalIntegral.integral_congr h2_eq]
     have hd1 : ∀ t ∈ Set.uIcc c 0,
-        HasDerivAt (fun u : ℝ => sliceAntiderivTwelve u - k ^ 6 * u ^ 13 / 13)
+        HasDerivAt (fun u : ℝ => sliceAntideriv12 u - k ^ 6 * u ^ 13 / 13)
           ((1 - t ^ 2) ^ 6 - k ^ 6 * t ^ 12) t := by
       intro t _
       have hk13 : HasDerivAt (fun u : ℝ => k ^ 6 * u ^ 13 / 13) (k ^ 6 * t ^ 12) t := by
         have h := ((hasDerivAt_pow 13 t).const_mul (k ^ 6)).div_const 13
         convert h using 1; push_cast; ring
-      exact (hasDerivAt_sliceTwelve t).sub hk13
-    have hd2 : ∀ t ∈ Set.uIcc 0 1, HasDerivAt sliceAntiderivTwelve ((1 - t ^ 2) ^ 6) t :=
-      fun t _ => hasDerivAt_sliceTwelve t
+      exact (hasDerivAt_slice12 t).sub hk13
+    have hd2 : ∀ t ∈ Set.uIcc 0 1, HasDerivAt sliceAntideriv12 ((1 - t ^ 2) ^ 6) t :=
+      fun t _ => hasDerivAt_slice12 t
     rw [intervalIntegral.integral_eq_sub_of_hasDerivAt hd1 ((by fun_prop : Continuous _).intervalIntegrable _ _),
       intervalIntegral.integral_eq_sub_of_hasDerivAt hd2 ((by fun_prop : Continuous _).intervalIntegrable _ _)]
-    rw [← ENNReal.ofReal_mul (capPolyThirteen_nonneg hc1.le hc2)]
+    rw [← ENNReal.ofReal_mul (capPoly13_nonneg hc1.le hc2)]
     congr 1
     dsimp only [k]
-    unfold capPolyThirteen sliceAntiderivTwelve
+    unfold capPoly13 sliceAntideriv12
     field_simp [hc0.ne]
     ring
 
-/-- General `S¹²` cone-cap volume inside `bThirteenBall` for any unit vector `a ∈ S¹²` (`‖a‖ = 1`) and
+/-- General `S¹²` cone-cap volume inside `b13Ball` for any unit vector `a ∈ S¹²` (`‖a‖ = 1`) and
 `c ∈ (-1, 1]`. -/
-theorem volume_bThirteen_cap_eq (a : SpaceThirteen) (ha : ‖a‖ = 1) {c : ℝ} (hc1 : -1 < c) (hc2 : c ≤ 1) :
-    volume {y : SpaceThirteen | y ∈ bThirteenBall ∧ c ≤ inner ℝ a y / ‖y‖} =
-      ENNReal.ofReal (capPolyThirteen c) * volume bThirteenBall := by
+theorem volume_b13_cap_eq (a : Space13) (ha : ‖a‖ = 1) {c : ℝ} (hc1 : -1 < c) (hc2 : c ≤ 1) :
+    volume {y : Space13 | y ∈ b13Ball ∧ c ≤ inner ℝ a y / ‖y‖} =
+      ENNReal.ofReal (capPoly13 c) * volume b13Ball := by
   rcases exists_linearIsometryEquiv_unit_to_eZero ha with ⟨U, hUa⟩
-  let S₀ : Set SpaceThirteen := {y : SpaceThirteen | y ∈ bThirteenBall ∧ c ≤ y 0 / ‖y‖}
+  let S₀ : Set Space13 := {y : Space13 | y ∈ b13Ball ∧ c ≤ y 0 / ‖y‖}
   have hS₀_meas : MeasurableSet S₀ := by
-    have hm : Measurable (fun y : SpaceThirteen => y 0 / ‖y‖) :=
+    have hm : Measurable (fun y : Space13 => y 0 / ‖y‖) :=
       ((PiLp.continuous_apply 2 (fun _ : Fin 13 => ℝ) 0).measurable).div continuous_norm.measurable
-    exact measurableSet_bThirteenBall.inter (measurableSet_le measurable_const hm)
-  have hpre : U ⁻¹' S₀ = {y : SpaceThirteen | y ∈ bThirteenBall ∧ c ≤ inner ℝ a y / ‖y‖} := by
+    exact measurableSet_b13Ball.inter (measurableSet_le measurable_const hm)
+  have hpre : U ⁻¹' S₀ = {y : Space13 | y ∈ b13Ball ∧ c ≤ inner ℝ a y / ‖y‖} := by
     ext y
     have hin : (U y) 0 = inner ℝ a y := by
       rw [← inner_eZero (U y), ← hUa, U.inner_map_map]
     have h0 : U y = 0 ↔ y = 0 := by rw [← norm_eq_zero, U.norm_map, norm_eq_zero]
-    simp only [mem_preimage, S₀, bThirteenBall, mem_ofPred_eq, Set.mem_sdiff, mem_singleton_iff,
+    simp only [mem_preimage, S₀, b13Ball, mem_ofPred_eq, Set.mem_sdiff, mem_singleton_iff,
       Metric.mem_closedBall, dist_zero_right, U.norm_map, hin, h0]
   rw [← hpre, U.measurePreserving.measure_preimage hS₀_meas.nullMeasurableSet,
-    volume_bThirteen_north_cap_eq hc1 hc2]
+    volume_b13_north_cap_eq hc1 hc2]
 
 /-- **Single-Ball Isotropic Fourier Phase Average on `B¹³ \ {0}`**:
-For all `ξ ∈ ℝ¹³`, integrating `cos ⟨ξ, ‖y‖⁻¹ • y⟩` over `y ∈ bThirteenBall` equals
-`omegaThirteen ‖ξ‖ * (volume bThirteenBall).toReal`. -/
-theorem setIntegral_bThirteen_cos_unit (ξ : SpaceThirteen) :
-    (∫ y in bThirteenBall, Real.cos (inner ℝ ξ (‖y‖⁻¹ • y))) =
-      omegaThirteen ‖ξ‖ * (volume bThirteenBall).toReal := by
+For all `ξ ∈ ℝ¹³`, integrating `cos ⟨ξ, ‖y‖⁻¹ • y⟩` over `y ∈ b13Ball` equals
+`omega13 ‖ξ‖ * (volume b13Ball).toReal`. -/
+theorem setIntegral_b13_cos_unit (ξ : Space13) :
+    (∫ y in b13Ball, Real.cos (inner ℝ ξ (‖y‖⁻¹ • y))) =
+      omega13 ‖ξ‖ * (volume b13Ball).toReal := by
   by_cases hξ : ξ = 0
   · subst hξ
-    simp [omegaThirteen, Measure.real]
+    simp [omega13, Measure.real]
   · have hξ_pos : 0 < ‖ξ‖ := norm_pos_iff.mpr hξ
     let x : ℝ := ‖ξ‖
-    let a : SpaceThirteen := x⁻¹ • ξ
+    let a : Space13 := x⁻¹ • ξ
     have ha_norm : ‖a‖ = 1 := by
       rw [norm_smul, Real.norm_eq_abs, abs_of_pos (inv_pos.mpr hξ_pos), inv_mul_cancel₀ hξ_pos.ne']
-    let Y : SpaceThirteen → ℝ := fun y => inner ℝ a y / ‖y‖
+    let Y : Space13 → ℝ := fun y => inner ℝ a y / ‖y‖
     have hY_meas : Measurable Y :=
       ((continuous_const.inner continuous_id).measurable).div continuous_norm.measurable
-    have hinner_eq : ∀ y ∈ bThirteenBall, inner ℝ ξ (‖y‖⁻¹ • y) = x * Y y := by
+    have hinner_eq : ∀ y ∈ b13Ball, inner ℝ ξ (‖y‖⁻¹ • y) = x * Y y := by
       intro y _
       have hξ_eq : ξ = x • a := by
         dsimp only [a, x]; rw [smul_smul, mul_inv_cancel₀ hξ_pos.ne', one_smul]
       conv_lhs => rw [hξ_eq]
       rw [real_inner_smul_left, real_inner_smul_right]
       dsimp only [Y]; ring
-    have hY_bounds : ∀ y ∈ bThirteenBall, -1 ≤ Y y ∧ Y y ≤ 1 := by
+    have hY_bounds : ∀ y ∈ b13Ball, -1 ≤ Y y ∧ Y y ≤ 1 := by
       intro y hy
       have hy_pos : 0 < ‖y‖ := norm_pos_iff.mpr hy.2
       have habs : |Y y| ≤ 1 := by
@@ -766,17 +766,17 @@ theorem setIntegral_bThirteen_cos_unit (ξ : SpaceThirteen) :
           _ = ‖y‖ := by rw [ha_norm, one_mul]
       exact abs_le.mp habs
     let I : Set ℝ := Set.Ioc (-1 : ℝ) 1
-    let S_le : Set (SpaceThirteen × ℝ) := {p | p.2 ≤ Y p.1}
+    let S_le : Set (Space13 × ℝ) := {p | p.2 ≤ Y p.1}
     have hS_le_meas : MeasurableSet S_le :=
       measurableSet_le measurable_snd (hY_meas.comp measurable_fst)
-    let F : SpaceThirteen × ℝ → ℝ := S_le.indicator (fun p => -x * Real.sin (x * p.2))
+    let F : Space13 × ℝ → ℝ := S_le.indicator (fun p => -x * Real.sin (x * p.2))
     have hF_meas : Measurable F :=
       (measurable_const.mul (Real.continuous_sin.measurable.comp (measurable_const.mul measurable_snd))).indicator
         hS_le_meas
-    have hprod_lt_top : (volume.prod volume) (bThirteenBall ×ˢ I) < ⊤ := by
+    have hprod_lt_top : (volume.prod volume) (b13Ball ×ˢ I) < ⊤ := by
       rw [Measure.prod_prod]
-      exact ENNReal.mul_lt_top volume_bThirteenBall_lt_top measure_Ioc_lt_top
-    have hF_int : IntegrableOn F (bThirteenBall ×ˢ I) (volume.prod volume) := by
+      exact ENNReal.mul_lt_top volume_b13Ball_lt_top measure_Ioc_lt_top
+    have hF_int : IntegrableOn F (b13Ball ×ˢ I) (volume.prod volume) := by
       refine Measure.integrableOn_of_bounded hprod_lt_top.ne hF_meas.aestronglyMeasurable
         (M := x) (Filter.Eventually.of_forall fun p => ?_)
       dsimp only [F]
@@ -784,7 +784,7 @@ theorem setIntegral_bThirteen_cos_unit (ξ : SpaceThirteen) :
       · rw [Set.indicator_of_mem hp, Real.norm_eq_abs, abs_mul, abs_neg, abs_of_pos hξ_pos]
         exact mul_le_of_le_one_right hξ_pos.le (Real.abs_sin_le_one _)
       · rw [Set.indicator_of_notMem hp, norm_zero]; exact hξ_pos.le
-    have hfiber_y : ∀ y ∈ bThirteenBall, (∫ c in I, F (y, c)) = Real.cos (x * Y y) - Real.cos x := by
+    have hfiber_y : ∀ y ∈ b13Ball, (∫ c in I, F (y, c)) = Real.cos (x * Y y) - Real.cos x := by
       intro y hy
       obtain ⟨hY1, hY2⟩ := hY_bounds y hy
       have hF_y : (fun c : ℝ => F (y, c)) =
@@ -806,30 +806,30 @@ theorem setIntegral_bThirteen_cos_unit (ξ : SpaceThirteen) :
         ((by fun_prop : Continuous fun c : ℝ => -x * Real.sin (x * c)).intervalIntegrable _ _)]
       rw [mul_neg_one, Real.cos_neg]
     have hLHS :
-        (∫ p in bThirteenBall ×ˢ I, F p ∂(volume.prod volume)) =
-          (∫ y in bThirteenBall, Real.cos (inner ℝ ξ (‖y‖⁻¹ • y))) -
-            Real.cos x * (volume bThirteenBall).toReal := by
+        (∫ p in b13Ball ×ˢ I, F p ∂(volume.prod volume)) =
+          (∫ y in b13Ball, Real.cos (inner ℝ ξ (‖y‖⁻¹ • y))) -
+            Real.cos x * (volume b13Ball).toReal := by
       rw [MeasureTheory.setIntegral_prod F hF_int,
-        MeasureTheory.setIntegral_congr_fun measurableSet_bThirteenBall hfiber_y]
-      have hcos_int : IntegrableOn (fun y => Real.cos (x * Y y)) bThirteenBall volume := by
+        MeasureTheory.setIntegral_congr_fun measurableSet_b13Ball hfiber_y]
+      have hcos_int : IntegrableOn (fun y => Real.cos (x * Y y)) b13Ball volume := by
         have hm : Measurable (fun y => Real.cos (x * Y y)) :=
           Real.continuous_cos.measurable.comp (measurable_const.mul hY_meas)
-        refine Measure.integrableOn_of_bounded volume_bThirteenBall_lt_top.ne hm.aestronglyMeasurable
+        refine Measure.integrableOn_of_bounded volume_b13Ball_lt_top.ne hm.aestronglyMeasurable
           (M := 1) (Filter.Eventually.of_forall fun y => ?_)
         rw [Real.norm_eq_abs]; exact Real.abs_cos_le_one _
-      have hconst_int : IntegrableOn (fun _ : SpaceThirteen => Real.cos x) bThirteenBall volume :=
-        integrableOn_const volume_bThirteenBall_lt_top.ne
+      have hconst_int : IntegrableOn (fun _ : Space13 => Real.cos x) b13Ball volume :=
+        integrableOn_const volume_b13Ball_lt_top.ne
       rw [MeasureTheory.integral_sub hcos_int hconst_int, MeasureTheory.setIntegral_const,
-        smul_eq_mul, mul_comm (volume.real bThirteenBall), Measure.real]
+        smul_eq_mul, mul_comm (volume.real b13Ball), Measure.real]
       congr 1
-      refine MeasureTheory.setIntegral_congr_fun measurableSet_bThirteenBall fun y hy => ?_
+      refine MeasureTheory.setIntegral_congr_fun measurableSet_b13Ball fun y hy => ?_
       rw [hinner_eq y hy]
     have hF_swap_int :
-        IntegrableOn (fun pc : ℝ × SpaceThirteen => F pc.swap) (I ×ˢ bThirteenBall) (volume.prod volume) := by
-      have hswap_lt_top : (volume.prod volume) (I ×ˢ bThirteenBall) < ⊤ := by
+        IntegrableOn (fun pc : ℝ × Space13 => F pc.swap) (I ×ˢ b13Ball) (volume.prod volume) := by
+      have hswap_lt_top : (volume.prod volume) (I ×ˢ b13Ball) < ⊤ := by
         rw [Measure.prod_prod]
-        exact ENNReal.mul_lt_top measure_Ioc_lt_top volume_bThirteenBall_lt_top
-      have hswap_meas : Measurable (fun pc : ℝ × SpaceThirteen => F pc.swap) :=
+        exact ENNReal.mul_lt_top measure_Ioc_lt_top volume_b13Ball_lt_top
+      have hswap_meas : Measurable (fun pc : ℝ × Space13 => F pc.swap) :=
         hF_meas.comp measurable_swap
       refine Measure.integrableOn_of_bounded hswap_lt_top.ne hswap_meas.aestronglyMeasurable
         (M := x) (Filter.Eventually.of_forall fun pc => ?_)
@@ -839,115 +839,115 @@ theorem setIntegral_bThirteen_cos_unit (ξ : SpaceThirteen) :
         exact mul_le_of_le_one_right hξ_pos.le (Real.abs_sin_le_one _)
       · rw [Set.indicator_of_notMem hp, norm_zero]; exact hξ_pos.le
     have hfiber_c : ∀ c ∈ I,
-        (∫ y in bThirteenBall, F (y, c)) =
-          (capPolyThirteen c * (-x * Real.sin (x * c))) * (volume bThirteenBall).toReal := by
+        (∫ y in b13Ball, F (y, c)) =
+          (capPoly13 c * (-x * Real.sin (x * c))) * (volume b13Ball).toReal := by
       intro c hc
-      let C_cap : Set SpaceThirteen := {y | c ≤ Y y}
+      let C_cap : Set Space13 := {y | c ≤ Y y}
       have hC_meas : MeasurableSet C_cap := measurableSet_le measurable_const hY_meas
-      have hF_c : (fun y : SpaceThirteen => F (y, c)) =
+      have hF_c : (fun y : Space13 => F (y, c)) =
           C_cap.indicator (fun _ => -x * Real.sin (x * c)) := by
         ext y; simp [F, S_le, C_cap, Set.indicator_apply]
       rw [hF_c, MeasureTheory.setIntegral_indicator hC_meas, MeasureTheory.setIntegral_const,
         smul_eq_mul, Measure.real]
-      have hcap_eq : bThirteenBall ∩ C_cap = {y : SpaceThirteen | y ∈ bThirteenBall ∧ c ≤ inner ℝ a y / ‖y‖} := rfl
-      rw [hcap_eq, volume_bThirteen_cap_eq a ha_norm hc.1 hc.2, ENNReal.toReal_mul,
-        ENNReal.toReal_ofReal (capPolyThirteen_nonneg hc.1.le hc.2)]
+      have hcap_eq : b13Ball ∩ C_cap = {y : Space13 | y ∈ b13Ball ∧ c ≤ inner ℝ a y / ‖y‖} := rfl
+      rw [hcap_eq, volume_b13_cap_eq a ha_norm hc.1 hc.2, ENNReal.toReal_mul,
+        ENNReal.toReal_ofReal (capPoly13_nonneg hc.1.le hc.2)]
       ring
     have hRHS :
-        (∫ p in bThirteenBall ×ˢ I, F p ∂(volume.prod volume)) =
-          (omegaThirteen x - Real.cos x) * (volume bThirteenBall).toReal := by
-      rw [← MeasureTheory.setIntegral_prod_swap bThirteenBall I F,
+        (∫ p in b13Ball ×ˢ I, F p ∂(volume.prod volume)) =
+          (omega13 x - Real.cos x) * (volume b13Ball).toReal := by
+      rw [← MeasureTheory.setIntegral_prod_swap b13Ball I F,
         MeasureTheory.setIntegral_prod _ hF_swap_int]
       have hswap_apply : ∀ c ∈ I,
-          (∫ y in bThirteenBall, F (Prod.swap (c, y))) =
-            (capPolyThirteen c * (-x * Real.sin (x * c))) * (volume bThirteenBall).toReal :=
+          (∫ y in b13Ball, F (Prod.swap (c, y))) =
+            (capPoly13 c * (-x * Real.sin (x * c))) * (volume b13Ball).toReal :=
         fun c hc => hfiber_c c hc
       rw [MeasureTheory.setIntegral_congr_fun measurableSet_Ioc hswap_apply,
         ← intervalIntegral.integral_of_le (by norm_num : (-1 : ℝ) ≤ 1)]
-      have hcont_cap : Continuous capPolyThirteen := by unfold capPolyThirteen; fun_prop
+      have hcont_cap : Continuous capPoly13 := by unfold capPoly13; fun_prop
       have hibp :
           (∫ c in (-1 : ℝ)..1,
-            (capPolyThirteen c * (-x * Real.sin (x * c)) -
+            (capPoly13 c * (-x * Real.sin (x * c)) -
               (693 / 512 : ℝ) * (1 - c ^ 2) ^ 5 * Real.cos (x * c))) =
             -Real.cos x := by
         have hd : ∀ c ∈ Set.uIcc (-1 : ℝ) 1,
-            HasDerivAt (fun u : ℝ => capPolyThirteen u * Real.cos (x * u))
-              (capPolyThirteen c * (-x * Real.sin (x * c)) -
+            HasDerivAt (fun u : ℝ => capPoly13 u * Real.cos (x * u))
+              (capPoly13 c * (-x * Real.sin (x * c)) -
                 (693 / 512 : ℝ) * (1 - c ^ 2) ^ 5 * Real.cos (x * c)) c := by
           intro c _
-          have hp := hasDerivAt_capPolyThirteen c
+          have hp := hasDerivAt_capPoly13 c
           have hlin : HasDerivAt (fun u : ℝ => x * u) x c := by
             simpa using (hasDerivAt_id' c).const_mul x
           have hcos : HasDerivAt (fun u : ℝ => Real.cos (x * u)) (-Real.sin (x * c) * x) c :=
             hlin.cos
           convert hp.mul hcos using 1; ring
         have hc_diff : Continuous (fun c : ℝ =>
-            capPolyThirteen c * (-x * Real.sin (x * c)) -
+            capPoly13 c * (-x * Real.sin (x * c)) -
               (693 / 512 : ℝ) * (1 - c ^ 2) ^ 5 * Real.cos (x * c)) :=
           (hcont_cap.mul (by fun_prop)).sub (by fun_prop)
         rw [intervalIntegral.integral_eq_sub_of_hasDerivAt hd (hc_diff.intervalIntegrable _ _)]
-        unfold capPolyThirteen
+        unfold capPoly13
         simp only [mul_one, mul_neg_one, Real.cos_neg]
         ring
-      have hi1 : IntervalIntegrable (fun c : ℝ => capPolyThirteen c * (-x * Real.sin (x * c))) volume (-1) 1 :=
+      have hi1 : IntervalIntegrable (fun c : ℝ => capPoly13 c * (-x * Real.sin (x * c))) volume (-1) 1 :=
         (hcont_cap.mul (by fun_prop)).intervalIntegrable _ _
       have hi2 : IntervalIntegrable (fun c : ℝ => (693 / 512 : ℝ) * (1 - c ^ 2) ^ 5 * Real.cos (x * c)) volume (-1) 1 :=
         (by fun_prop : Continuous _).intervalIntegrable _ _
       rw [intervalIntegral.integral_sub hi1 hi2] at hibp
-      have hom : (∫ c in (-1 : ℝ)..1, (693 / 512 : ℝ) * (1 - c ^ 2) ^ 5 * Real.cos (x * c)) = omegaThirteen x := by
+      have hom : (∫ c in (-1 : ℝ)..1, (693 / 512 : ℝ) * (1 - c ^ 2) ^ 5 * Real.cos (x * c)) = omega13 x := by
         have hmul : (fun c : ℝ => (693 / 512 : ℝ) * (1 - c ^ 2) ^ 5 * Real.cos (x * c)) =
             (fun c : ℝ => (693 / 512 : ℝ) * ((1 - c ^ 2) ^ 5 * Real.cos (x * c))) := by
           ext c; ring
-        rw [hmul, intervalIntegral.integral_const_mul, ← omegaThirteen_eq_integral x]
+        rw [hmul, intervalIntegral.integral_const_mul, ← omega13_eq_integral x]
       rw [hom] at hibp
       rw [intervalIntegral.integral_mul_const]
-      have hval : (∫ c in (-1 : ℝ)..1, capPolyThirteen c * (-x * Real.sin (x * c))) = omegaThirteen x - Real.cos x := by linarith
+      have hval : (∫ c in (-1 : ℝ)..1, capPoly13 c * (-x * Real.sin (x * c))) = omega13 x - Real.cos x := by linarith
       rw [hval]
     dsimp only [x] at hLHS hRHS
     linarith
 
 /-! ## Bochner Positive Semidefiniteness & Orthonormal Plane Frame `rotTwoDim` -/
 
-/-- **Bochner Positive Semidefiniteness of the 13D Spherical Fourier Kernel `omegaThirteen`**:
-For every `r ≥ 0`, finite point configuration `pts : Fin m → SpaceThirteen`, and real weights
-`z : Fin m → ℝ`, `0 ≤ ∑ i, ∑ j, z i * z j * omegaThirteen (r * dist (pts i) (pts j))`. -/
-theorem omegaThirteen_matrix_posSemidef {m : ℕ} {r : ℝ} (hr : 0 ≤ r)
-    (pts : Fin m → SpaceThirteen) (z : Fin m → ℝ) :
-    0 ≤ ∑ i : Fin m, ∑ j : Fin m, z i * z j * omegaThirteen (r * dist (pts i) (pts j)) := by
-  let V : ℝ := (volume bThirteenBall).toReal
-  have hV_pos : 0 < V := volume_bThirteenBall_toReal_pos
+/-- **Bochner Positive Semidefiniteness of the 13D Spherical Fourier Kernel `omega13`**:
+For every `r ≥ 0`, finite point configuration `pts : Fin m → Space13`, and real weights
+`z : Fin m → ℝ`, `0 ≤ ∑ i, ∑ j, z i * z j * omega13 (r * dist (pts i) (pts j))`. -/
+theorem omega13_matrix_posSemidef {m : ℕ} {r : ℝ} (hr : 0 ≤ r)
+    (pts : Fin m → Space13) (z : Fin m → ℝ) :
+    0 ≤ ∑ i : Fin m, ∑ j : Fin m, z i * z j * omega13 (r * dist (pts i) (pts j)) := by
+  let V : ℝ := (volume b13Ball).toReal
+  have hV_pos : 0 < V := volume_b13Ball_toReal_pos
   have hpair : ∀ i j : Fin m,
-      (∫ y in bThirteenBall,
+      (∫ y in b13Ball,
         z i * z j * Real.cos (inner ℝ (r • (pts i - pts j)) (‖y‖⁻¹ • y))) =
-        (z i * z j * omegaThirteen (r * dist (pts i) (pts j))) * V := by
+        (z i * z j * omega13 (r * dist (pts i) (pts j))) * V := by
     intro i j
-    rw [MeasureTheory.integral_const_mul, setIntegral_bThirteen_cos_unit, norm_smul,
+    rw [MeasureTheory.integral_const_mul, setIntegral_b13_cos_unit, norm_smul,
       Real.norm_eq_abs, abs_of_nonneg hr, ← dist_eq_norm]
     dsimp only [V]; ring
   have hint_pair : ∀ i j : Fin m,
       IntegrableOn
-        (fun y : SpaceThirteen => z i * z j * Real.cos (inner ℝ (r • (pts i - pts j)) (‖y‖⁻¹ • y)))
-        bThirteenBall volume := by
+        (fun y : Space13 => z i * z j * Real.cos (inner ℝ (r • (pts i - pts j)) (‖y‖⁻¹ • y)))
+        b13Ball volume := by
     intro i j
-    have hm : Measurable (fun y : SpaceThirteen =>
+    have hm : Measurable (fun y : Space13 =>
         z i * z j * Real.cos (inner ℝ (r • (pts i - pts j)) (‖y‖⁻¹ • y))) :=
       measurable_const.mul (Real.continuous_cos.measurable.comp
         (continuous_inner.measurable.comp
           (measurable_const.prodMk ((continuous_norm.measurable.inv).smul measurable_id))))
-    refine Measure.integrableOn_of_bounded volume_bThirteenBall_lt_top.ne hm.aestronglyMeasurable
+    refine Measure.integrableOn_of_bounded volume_b13Ball_lt_top.ne hm.aestronglyMeasurable
       (M := |z i * z j|) (Filter.Eventually.of_forall fun y => ?_)
     rw [Real.norm_eq_abs, abs_mul]
     exact mul_le_of_le_one_right (abs_nonneg _) (Real.abs_cos_le_one _)
   have hsum_int :
-      (∫ y in bThirteenBall,
+      (∫ y in b13Ball,
         ∑ i : Fin m, ∑ j : Fin m,
           z i * z j * Real.cos (inner ℝ (r • (pts i - pts j)) (‖y‖⁻¹ • y))) =
-        (∑ i : Fin m, ∑ j : Fin m, z i * z j * omegaThirteen (r * dist (pts i) (pts j))) * V := by
+        (∑ i : Fin m, ∑ j : Fin m, z i * z j * omega13 (r * dist (pts i) (pts j))) * V := by
     rw [MeasureTheory.integral_finsetSum _ fun i _ =>
       integrable_finsetSum _ fun j _ => hint_pair i j]
     simp_rw [MeasureTheory.integral_finsetSum _ fun j _ => hint_pair _ j, hpair,
       ← Finset.sum_mul]
-  have hpoint_nn : ∀ y : SpaceThirteen,
+  have hpoint_nn : ∀ y : Space13,
       0 ≤ ∑ i : Fin m, ∑ j : Fin m,
         z i * z j * Real.cos (inner ℝ (r • (pts i - pts j)) (‖y‖⁻¹ • y)) := by
     intro y
@@ -973,60 +973,60 @@ theorem omegaThirteen_matrix_posSemidef {m : ℕ} {r : ℝ} (hr : 0 ≤ r)
       ring
     rw [hsq]
     positivity
-  have hint_nn : 0 ≤ (∑ i : Fin m, ∑ j : Fin m, z i * z j * omegaThirteen (r * dist (pts i) (pts j))) * V := by
+  have hint_nn : 0 ≤ (∑ i : Fin m, ∑ j : Fin m, z i * z j * omega13 (r * dist (pts i) (pts j))) * V := by
     rw [← hsum_int]
-    exact MeasureTheory.setIntegral_nonneg measurableSet_bThirteenBall fun y _ => hpoint_nn y
+    exact MeasureTheory.setIntegral_nonneg measurableSet_b13Ball fun y _ => hpoint_nn y
   exact nonneg_of_mul_nonneg_left hint_nn hV_pos
 
 /-- Component of `z` orthogonal to `y` in `ℝ¹³`. -/
-def orthoProjPerp (y z : SpaceThirteen) : SpaceThirteen :=
+def orthoProjPerp (y z : Space13) : Space13 :=
   z - (inner ℝ y z / ‖y‖ ^ 2) • y
 
 /-- Positive-measure `O(13)`-invariant domain of non-collinear vector pairs in `B¹³ × B¹³`. -/
-def rotDomain : Set (SpaceThirteen × SpaceThirteen) :=
+def rotDomain : Set (Space13 × Space13) :=
   {p | ‖p.1‖ ≤ 1 ∧ ‖p.2‖ ≤ 1 ∧ p.1 ≠ 0 ∧ orthoProjPerp p.1 p.2 ≠ 0}
 
 /-- First unit frame vector `u₀(y, z) = ‖y‖⁻¹ • y`. -/
-def rotUnitZero (p : SpaceThirteen × SpaceThirteen) : SpaceThirteen :=
+def rotUnitZero (p : Space13 × Space13) : Space13 :=
   ‖p.1‖⁻¹ • p.1
 
 /-- Second unit frame vector `u₁(y, z) = ‖orthoProjPerp y z‖⁻¹ • orthoProjPerp y z`. -/
-def rotUnitOne (p : SpaceThirteen × SpaceThirteen) : SpaceThirteen :=
+def rotUnitOne (p : Space13 × Space13) : Space13 :=
   ‖orthoProjPerp p.1 p.2‖⁻¹ • orthoProjPerp p.1 p.2
 
 /-- Isometric planar embedding `(x₀, x₁) ↦ x₀ u₀(p) + x₁ u₁(p) ∈ ℝ¹³`. -/
-def rotTwoDim (p : SpaceThirteen × SpaceThirteen) (x0 x1 : ℝ) : SpaceThirteen :=
+def rotTwoDim (p : Space13 × Space13) (x0 x1 : ℝ) : Space13 :=
   x0 • rotUnitZero p + x1 • rotUnitOne p
 
-theorem measurable_orthoProjPerp : Measurable (fun p : SpaceThirteen × SpaceThirteen => orthoProjPerp p.1 p.2) := by
+theorem measurable_orthoProjPerp : Measurable (fun p : Space13 × Space13 => orthoProjPerp p.1 p.2) := by
   unfold orthoProjPerp
   refine measurable_snd.sub ?_
   exact (((continuous_fst.inner continuous_snd).measurable.div
     ((continuous_norm.comp continuous_fst).pow 2).measurable).smul measurable_fst)
 
 theorem measurableSet_rotDomain : MeasurableSet rotDomain := by
-  have h1 : MeasurableSet {p : SpaceThirteen × SpaceThirteen | ‖p.1‖ ≤ 1} :=
+  have h1 : MeasurableSet {p : Space13 × Space13 | ‖p.1‖ ≤ 1} :=
     (isClosed_le (continuous_norm.comp continuous_fst) continuous_const).measurableSet
-  have h2 : MeasurableSet {p : SpaceThirteen × SpaceThirteen | ‖p.2‖ ≤ 1} :=
+  have h2 : MeasurableSet {p : Space13 × Space13 | ‖p.2‖ ≤ 1} :=
     (isClosed_le (continuous_norm.comp continuous_snd) continuous_const).measurableSet
-  have h3 : MeasurableSet {p : SpaceThirteen × SpaceThirteen | p.1 ≠ 0} :=
-    ((measurableSet_singleton (0 : SpaceThirteen)).preimage measurable_fst).compl
-  have h4 : MeasurableSet {p : SpaceThirteen × SpaceThirteen | orthoProjPerp p.1 p.2 ≠ 0} :=
-    ((measurableSet_singleton (0 : SpaceThirteen)).preimage measurable_orthoProjPerp).compl
+  have h3 : MeasurableSet {p : Space13 × Space13 | p.1 ≠ 0} :=
+    ((measurableSet_singleton (0 : Space13)).preimage measurable_fst).compl
+  have h4 : MeasurableSet {p : Space13 × Space13 | orthoProjPerp p.1 p.2 ≠ 0} :=
+    ((measurableSet_singleton (0 : Space13)).preimage measurable_orthoProjPerp).compl
   exact h1.inter (h2.inter (h3.inter h4))
 
-theorem measurable_rotTwoDim (x0 x1 : ℝ) : Measurable (fun p : SpaceThirteen × SpaceThirteen => rotTwoDim p x0 x1) := by
+theorem measurable_rotTwoDim (x0 x1 : ℝ) : Measurable (fun p : Space13 × Space13 => rotTwoDim p x0 x1) := by
   unfold rotTwoDim rotUnitZero rotUnitOne
-  have hu0 : Measurable (fun p : SpaceThirteen × SpaceThirteen => ‖p.1‖⁻¹ • p.1) :=
+  have hu0 : Measurable (fun p : Space13 × Space13 => ‖p.1‖⁻¹ • p.1) :=
     ((continuous_norm.comp continuous_fst).measurable.inv).smul measurable_fst
-  have hu1 : Measurable (fun p : SpaceThirteen × SpaceThirteen =>
+  have hu1 : Measurable (fun p : Space13 × Space13 =>
       ‖orthoProjPerp p.1 p.2‖⁻¹ • orthoProjPerp p.1 p.2) :=
     ((continuous_norm.measurable.comp measurable_orthoProjPerp).inv).smul measurable_orthoProjPerp
   exact (hu0.const_smul x0).add (hu1.const_smul x1)
 
 theorem volume_rotDomain_lt_top : volume rotDomain < ⊤ := by
   have hsub : rotDomain ⊆
-      Metric.closedBall (0 : SpaceThirteen) 1 ×ˢ Metric.closedBall (0 : SpaceThirteen) 1 := by
+      Metric.closedBall (0 : Space13) 1 ×ˢ Metric.closedBall (0 : Space13) 1 := by
     rintro ⟨y, z⟩ ⟨hy, hz, _, _⟩
     exact ⟨by simpa using hy, by simpa using hz⟩
   refine (measure_mono hsub).trans_lt ?_
@@ -1034,8 +1034,8 @@ theorem volume_rotDomain_lt_top : volume rotDomain < ⊤ := by
   exact ENNReal.mul_lt_top measure_closedBall_lt_top measure_closedBall_lt_top
 
 theorem volume_rotDomain_toReal_pos : 0 < (volume rotDomain).toReal := by
-  let B0 : Set SpaceThirteen := Metric.ball ((1 / 2 : ℝ) • eZero) (1 / 8)
-  let B1 : Set SpaceThirteen := Metric.ball ((1 / 2 : ℝ) • eOne) (1 / 8)
+  let B0 : Set Space13 := Metric.ball ((1 / 2 : ℝ) • eZero) (1 / 8)
+  let B1 : Set Space13 := Metric.ball ((1 / 2 : ℝ) • eOne) (1 / 8)
   have hsub : B0 ×ˢ B1 ⊆ rotDomain := by
     rintro ⟨y, z⟩ ⟨hy, hz⟩
     dsimp only at hy hz
@@ -1055,23 +1055,23 @@ theorem volume_rotDomain_toReal_pos : 0 < (volume rotDomain).toReal := by
             linarith
         _ = 5 / 8 := by norm_num
     have hy0_gt : 3 / 8 < y 0 := by
-      have hcoord := abs_coord_le_normThirteen (y - (1 / 2 : ℝ) • eZero) 0
+      have hcoord := abs_coord_le_norm13 (y - (1 / 2 : ℝ) • eZero) 0
       have hval : (y - (1 / 2 : ℝ) • eZero) 0 = y 0 - 1 / 2 := by
         simp [PiLp.sub_apply, PiLp.smul_apply]
       rw [hval] at hcoord
       have : |y 0 - 1 / 2| < 1 / 8 := lt_of_le_of_lt hcoord hy
       rw [abs_lt] at this; linarith
     have hy_norm_gt : 3 / 8 < ‖y‖ := by
-      have h := abs_coord_le_normThirteen y 0
+      have h := abs_coord_le_norm13 y 0
       linarith [le_abs_self (y 0)]
     have hy1_abs : |y 1| < 1 / 8 := by
-      have hcoord := abs_coord_le_normThirteen (y - (1 / 2 : ℝ) • eZero) 1
+      have hcoord := abs_coord_le_norm13 (y - (1 / 2 : ℝ) • eZero) 1
       have hval : (y - (1 / 2 : ℝ) • eZero) 1 = y 1 := by
         simp [PiLp.sub_apply, PiLp.smul_apply]
       rw [hval] at hcoord
       exact lt_of_le_of_lt hcoord hy
     have hz1_gt : 3 / 8 < z 1 := by
-      have hcoord := abs_coord_le_normThirteen (z - (1 / 2 : ℝ) • eOne) 1
+      have hcoord := abs_coord_le_norm13 (z - (1 / 2 : ℝ) • eOne) 1
       have hval : (z - (1 / 2 : ℝ) • eOne) 1 = z 1 - 1 / 2 := by
         simp [PiLp.sub_apply, PiLp.smul_apply]
       rw [hval] at hcoord
@@ -1105,7 +1105,7 @@ theorem volume_rotDomain_toReal_pos : 0 < (volume rotDomain).toReal := by
       (Metric.measure_ball_pos volume _ (by norm_num)).ne'
   exact ENNReal.toReal_pos (hpos_prod.trans_le (measure_mono hsub)).ne' volume_rotDomain_lt_top.ne
 
-theorem rotUnit_orthonormal {p : SpaceThirteen × SpaceThirteen} (hp : p ∈ rotDomain) :
+theorem rotUnit_orthonormal {p : Space13 × Space13} (hp : p ∈ rotDomain) :
     ‖rotUnitZero p‖ = 1 ∧ ‖rotUnitOne p‖ = 1 ∧ inner ℝ (rotUnitZero p) (rotUnitOne p) = 0 := by
   rcases hp with ⟨_, _, hy_ne, hw_ne⟩
   have hy_pos : 0 < ‖p.1‖ := norm_pos_iff.mpr hy_ne
@@ -1121,7 +1121,7 @@ theorem rotUnit_orthonormal {p : SpaceThirteen × SpaceThirteen} (hp : p ∈ rot
     have hy2_ne : ‖p.1‖ ^ 2 ≠ 0 := pow_ne_zero 2 hy_pos.ne'
     rw [div_mul_cancel₀ _ hy2_ne, sub_self, mul_zero, mul_zero]
 
-theorem norm_rotTwoDim {p : SpaceThirteen × SpaceThirteen} (hp : p ∈ rotDomain) (x0 x1 : ℝ) :
+theorem norm_rotTwoDim {p : Space13 × Space13} (hp : p ∈ rotDomain) (x0 x1 : ℝ) :
     ‖rotTwoDim p x0 x1‖ = Real.sqrt (x0 ^ 2 + x1 ^ 2) := by
   rcases rotUnit_orthonormal hp with ⟨hu0, hu1, hperp⟩
   have hsq : ‖rotTwoDim p x0 x1‖ ^ 2 = x0 ^ 2 + x1 ^ 2 := by
@@ -1131,7 +1131,7 @@ theorem norm_rotTwoDim {p : SpaceThirteen × SpaceThirteen} (hp : p ∈ rotDomai
     ring
   rw [← hsq, Real.sqrt_sq (norm_nonneg _)]
 
-theorem dist_rotTwoDim {p : SpaceThirteen × SpaceThirteen} (hp : p ∈ rotDomain) (a0 a1 b0 b1 : ℝ) :
+theorem dist_rotTwoDim {p : Space13 × Space13} (hp : p ∈ rotDomain) (a0 a1 b0 b1 : ℝ) :
     dist (rotTwoDim p a0 a1) (rotTwoDim p b0 b1) = Real.sqrt ((a0 - b0) ^ 2 + (a1 - b1) ^ 2) := by
   rw [dist_eq_norm]
   have hsub : rotTwoDim p a0 a1 - rotTwoDim p b0 b1 = rotTwoDim p (a0 - b0) (a1 - b1) := by
@@ -1140,37 +1140,37 @@ theorem dist_rotTwoDim {p : SpaceThirteen × SpaceThirteen} (hp : p ∈ rotDomai
     abel
   rw [hsub, norm_rotTwoDim hp]
 
-theorem orthoProjPerp_map (U : SpaceThirteen ≃ₗᵢ[ℝ] SpaceThirteen) (y z : SpaceThirteen) :
+theorem orthoProjPerp_map (U : Space13 ≃ₗᵢ[ℝ] Space13) (y z : Space13) :
     orthoProjPerp (U y) (U z) = U (orthoProjPerp y z) := by
   unfold orthoProjPerp
   rw [U.inner_map_map, U.norm_map, map_sub, map_smul]
 
-theorem rotTwoDim_map (U : SpaceThirteen ≃ₗᵢ[ℝ] SpaceThirteen) (p : SpaceThirteen × SpaceThirteen) (x0 x1 : ℝ) :
+theorem rotTwoDim_map (U : Space13 ≃ₗᵢ[ℝ] Space13) (p : Space13 × Space13) (x0 x1 : ℝ) :
     rotTwoDim (U p.1, U p.2) x0 x1 = U (rotTwoDim p x0 x1) := by
   unfold rotTwoDim rotUnitZero rotUnitOne
   simp only [U.norm_map, orthoProjPerp_map, map_add, map_smul]
 
-theorem preimage_prod_rotDomain (U : SpaceThirteen ≃ₗᵢ[ℝ] SpaceThirteen) :
+theorem preimage_prod_rotDomain (U : Space13 ≃ₗᵢ[ℝ] Space13) :
     (Prod.map U U) ⁻¹' rotDomain = rotDomain := by
   ext ⟨y, z⟩
-  have h0 : ∀ v : SpaceThirteen, U v = 0 ↔ v = 0 := fun v => by rw [← norm_eq_zero, U.norm_map, norm_eq_zero]
+  have h0 : ∀ v : Space13, U v = 0 ↔ v = 0 := fun v => by rw [← norm_eq_zero, U.norm_map, norm_eq_zero]
   simp only [mem_preimage, Prod.map_apply, rotDomain, mem_ofPred_eq, U.norm_map,
     orthoProjPerp_map, ne_eq, h0]
 
 /-- **Two-Vector Plane Frame Rotational Average Theorem in `ℝ¹³`**:
 For every `ξ ∈ ℝ¹³` and every planar displacement `(x₀, x₁) ∈ ℝ²`,
-`∫ p in rotDomain, cos ⟨ξ, rotTwoDim p x₀ x₁⟩ = omegaThirteen (‖ξ‖ * √(x₀² + x₁²)) * (volume rotDomain).toReal`. -/
-theorem setIntegral_rotDomain_cos_inner (ξ : SpaceThirteen) (x0 x1 : ℝ) :
+`∫ p in rotDomain, cos ⟨ξ, rotTwoDim p x₀ x₁⟩ = omega13 (‖ξ‖ * √(x₀² + x₁²)) * (volume rotDomain).toReal`. -/
+theorem setIntegral_rotDomain_cos_inner (ξ : Space13) (x0 x1 : ℝ) :
     (∫ p in rotDomain, Real.cos (inner ℝ ξ (rotTwoDim p x0 x1))) =
-      omegaThirteen (‖ξ‖ * Real.sqrt (x0 ^ 2 + x1 ^ 2)) * (volume rotDomain).toReal := by
+      omega13 (‖ξ‖ * Real.sqrt (x0 ^ 2 + x1 ^ 2)) * (volume rotDomain).toReal := by
   by_cases hξ : ξ = 0
   · subst hξ
-    simp [omegaThirteen, Measure.real]
+    simp [omega13, Measure.real]
   · have hξ_pos : 0 < ‖ξ‖ := norm_pos_iff.mpr hξ
-    let Φ : SpaceThirteen → ℝ := fun η => ∫ p in rotDomain, Real.cos (inner ℝ η (rotTwoDim p x0 x1))
-    have hΦ_inv : ∀ (U : SpaceThirteen ≃ₗᵢ[ℝ] SpaceThirteen) (η : SpaceThirteen), Φ (U.symm η) = Φ η := by
+    let Φ : Space13 → ℝ := fun η => ∫ p in rotDomain, Real.cos (inner ℝ η (rotTwoDim p x0 x1))
+    have hΦ_inv : ∀ (U : Space13 ≃ₗᵢ[ℝ] Space13) (η : Space13), Φ (U.symm η) = Φ η := by
       intro U η
-      let ψ : SpaceThirteen × SpaceThirteen → SpaceThirteen × SpaceThirteen := Prod.map U U
+      let ψ : Space13 × Space13 → Space13 × Space13 := Prod.map U U
       have hmp : MeasurePreserving ψ volume volume := by
         rw [Measure.volume_eq_prod]
         exact U.measurePreserving.prod U.measurePreserving
@@ -1178,14 +1178,14 @@ theorem setIntegral_rotDomain_cos_inner (ξ : SpaceThirteen) (x0 x1 : ℝ) :
         (U.toHomeomorph.prodCongr U.toHomeomorph).measurableEmbedding
       dsimp only [Φ]
       have hset := hmp.setIntegral_preimage_emb hemb
-        (fun q : SpaceThirteen × SpaceThirteen => Real.cos (inner ℝ η (rotTwoDim q x0 x1))) rotDomain
+        (fun q : Space13 × Space13 => Real.cos (inner ℝ η (rotTwoDim q x0 x1))) rotDomain
       rw [preimage_prod_rotDomain U] at hset
       rw [← hset]
       refine MeasureTheory.setIntegral_congr_fun measurableSet_rotDomain fun p _ => ?_
       change Real.cos (inner ℝ (U.symm η) (rotTwoDim p x0 x1)) =
         Real.cos (inner ℝ η (rotTwoDim (U p.1, U p.2) x0 x1))
       rw [rotTwoDim_map U p x0 x1, ← U.inner_map_map (U.symm η) (rotTwoDim p x0 x1), U.apply_symm_apply]
-    have hΦ_ball : ∀ y ∈ bThirteenBall, Φ ξ = Φ (‖ξ‖ • (‖y‖⁻¹ • y)) := by
+    have hΦ_ball : ∀ y ∈ b13Ball, Φ ξ = Φ (‖ξ‖ • (‖y‖⁻¹ • y)) := by
       intro y hy
       have hy_pos : 0 < ‖y‖ := norm_pos_iff.mpr hy.2
       have ha : ‖‖ξ‖⁻¹ • ξ‖ = 1 := by
@@ -1196,49 +1196,49 @@ theorem setIntegral_rotDomain_cos_inner (ξ : SpaceThirteen) (x0 x1 : ℝ) :
       have hsymm : U.symm (‖ξ‖ • (‖y‖⁻¹ • y)) = ξ := by
         rw [map_smul, ← hU, U.symm_apply_apply, smul_smul, mul_inv_cancel₀ hξ_pos.ne', one_smul]
       rw [← hΦ_inv U (‖ξ‖ • (‖y‖⁻¹ • y)), hsymm]
-    let G : SpaceThirteen × (SpaceThirteen × SpaceThirteen) → ℝ :=
+    let G : Space13 × (Space13 × Space13) → ℝ :=
       fun yp => Real.cos (inner ℝ (‖ξ‖ • (‖yp.1‖⁻¹ • yp.1)) (rotTwoDim yp.2 x0 x1))
     have hG_meas : Measurable G := by
       refine Real.continuous_cos.measurable.comp ?_
-      have hm1 : Measurable (fun yp : SpaceThirteen × (SpaceThirteen × SpaceThirteen) => ‖ξ‖ • (‖yp.1‖⁻¹ • yp.1)) :=
+      have hm1 : Measurable (fun yp : Space13 × (Space13 × Space13) => ‖ξ‖ • (‖yp.1‖⁻¹ • yp.1)) :=
         ((continuous_norm.comp continuous_fst).measurable.inv.smul measurable_fst).const_smul ‖ξ‖
-      have hm2 : Measurable (fun yp : SpaceThirteen × (SpaceThirteen × SpaceThirteen) => rotTwoDim yp.2 x0 x1) :=
+      have hm2 : Measurable (fun yp : Space13 × (Space13 × Space13) => rotTwoDim yp.2 x0 x1) :=
         (measurable_rotTwoDim x0 x1).comp measurable_snd
       exact continuous_inner.measurable.comp (hm1.prodMk hm2)
-    have hprod_lt_top : (volume.prod volume) (bThirteenBall ×ˢ rotDomain) < ⊤ := by
+    have hprod_lt_top : (volume.prod volume) (b13Ball ×ˢ rotDomain) < ⊤ := by
       rw [Measure.prod_prod]
-      exact ENNReal.mul_lt_top volume_bThirteenBall_lt_top volume_rotDomain_lt_top
-    have hG_int : IntegrableOn G (bThirteenBall ×ˢ rotDomain) (volume.prod volume) := by
+      exact ENNReal.mul_lt_top volume_b13Ball_lt_top volume_rotDomain_lt_top
+    have hG_int : IntegrableOn G (b13Ball ×ˢ rotDomain) (volume.prod volume) := by
       refine Measure.integrableOn_of_bounded hprod_lt_top.ne hG_meas.aestronglyMeasurable
         (M := 1) (Filter.Eventually.of_forall fun _ => ?_)
       rw [Real.norm_eq_abs]; exact Real.abs_cos_le_one _
-    have hG_swap_int : IntegrableOn (fun py : (SpaceThirteen × SpaceThirteen) × SpaceThirteen => G py.swap)
-        (rotDomain ×ˢ bThirteenBall) (volume.prod volume) := by
-      have hswap_lt : (volume.prod volume) (rotDomain ×ˢ bThirteenBall) < ⊤ := by
+    have hG_swap_int : IntegrableOn (fun py : (Space13 × Space13) × Space13 => G py.swap)
+        (rotDomain ×ˢ b13Ball) (volume.prod volume) := by
+      have hswap_lt : (volume.prod volume) (rotDomain ×ˢ b13Ball) < ⊤ := by
         rw [Measure.prod_prod]
-        exact ENNReal.mul_lt_top volume_rotDomain_lt_top volume_bThirteenBall_lt_top
+        exact ENNReal.mul_lt_top volume_rotDomain_lt_top volume_b13Ball_lt_top
       refine Measure.integrableOn_of_bounded hswap_lt.ne (hG_meas.comp measurable_swap).aestronglyMeasurable
         (M := 1) (Filter.Eventually.of_forall fun _ => ?_)
       rw [Real.norm_eq_abs]; exact Real.abs_cos_le_one _
     have h_avg1 :
-        (∫ yp in bThirteenBall ×ˢ rotDomain, G yp ∂(volume.prod volume)) =
-          Φ ξ * (volume bThirteenBall).toReal := by
+        (∫ yp in b13Ball ×ˢ rotDomain, G yp ∂(volume.prod volume)) =
+          Φ ξ * (volume b13Ball).toReal := by
       rw [MeasureTheory.setIntegral_prod G hG_int]
-      have hcongr : EqOn (fun y : SpaceThirteen => ∫ p in rotDomain, G (y, p))
-          (fun _ => Φ ξ) bThirteenBall := fun y hy => (hΦ_ball y hy).symm
-      rw [MeasureTheory.setIntegral_congr_fun measurableSet_bThirteenBall hcongr,
+      have hcongr : EqOn (fun y : Space13 => ∫ p in rotDomain, G (y, p))
+          (fun _ => Φ ξ) b13Ball := fun y hy => (hΦ_ball y hy).symm
+      rw [MeasureTheory.setIntegral_congr_fun measurableSet_b13Ball hcongr,
         MeasureTheory.setIntegral_const, smul_eq_mul, mul_comm, Measure.real]
     have h_avg2 :
-        (∫ yp in bThirteenBall ×ˢ rotDomain, G yp ∂(volume.prod volume)) =
-          (omegaThirteen (‖ξ‖ * Real.sqrt (x0 ^ 2 + x1 ^ 2)) * (volume rotDomain).toReal) *
-            (volume bThirteenBall).toReal := by
-      rw [← MeasureTheory.setIntegral_prod_swap bThirteenBall rotDomain G,
+        (∫ yp in b13Ball ×ˢ rotDomain, G yp ∂(volume.prod volume)) =
+          (omega13 (‖ξ‖ * Real.sqrt (x0 ^ 2 + x1 ^ 2)) * (volume rotDomain).toReal) *
+            (volume b13Ball).toReal := by
+      rw [← MeasureTheory.setIntegral_prod_swap b13Ball rotDomain G,
         MeasureTheory.setIntegral_prod _ hG_swap_int]
-      have hcongr : EqOn (fun p : SpaceThirteen × SpaceThirteen => ∫ y in bThirteenBall, G (Prod.swap (p, y)))
-          (fun _ => omegaThirteen (‖ξ‖ * Real.sqrt (x0 ^ 2 + x1 ^ 2)) * (volume bThirteenBall).toReal)
+      have hcongr : EqOn (fun p : Space13 × Space13 => ∫ y in b13Ball, G (Prod.swap (p, y)))
+          (fun _ => omega13 (‖ξ‖ * Real.sqrt (x0 ^ 2 + x1 ^ 2)) * (volume b13Ball).toReal)
           rotDomain := by
         intro p hp
-        have hin : ∀ y : SpaceThirteen, G (y, p) =
+        have hin : ∀ y : Space13, G (y, p) =
             Real.cos (inner ℝ (‖ξ‖ • rotTwoDim p x0 x1) (‖y‖⁻¹ • y)) := by
           intro y
           dsimp only [G]
@@ -1246,14 +1246,14 @@ theorem setIntegral_rotDomain_cos_inner (ξ : SpaceThirteen) (x0 x1 : ℝ) :
           rw [real_inner_smul_left, real_inner_smul_left, real_inner_comm,
             real_inner_smul_left, real_inner_smul_right]
         simp_rw [Prod.swap_prod_mk, hin]
-        rw [setIntegral_bThirteen_cos_unit (‖ξ‖ • rotTwoDim p x0 x1), norm_smul, norm_rotTwoDim hp,
+        rw [setIntegral_b13_cos_unit (‖ξ‖ • rotTwoDim p x0 x1), norm_smul, norm_rotTwoDim hp,
           Real.norm_eq_abs, abs_of_pos hξ_pos]
       rw [MeasureTheory.setIntegral_congr_fun measurableSet_rotDomain hcongr,
         MeasureTheory.setIntegral_const, smul_eq_mul, Measure.real]
       ring
-    have hVb_ne : (volume bThirteenBall).toReal ≠ 0 := volume_bThirteenBall_toReal_pos.ne'
+    have hVb_ne : (volume b13Ball).toReal ≠ 0 := volume_b13Ball_toReal_pos.ne'
     exact mul_right_cancel₀ hVb_ne (h_avg1.symm.trans h_avg2)
 
 end
 
-end TruthMines.UnitDistanceDensityThirteenDim
+end TruthMines.UnitDistanceDensity13D

@@ -24,7 +24,7 @@ Headline results are exported by `TruthMines/UnitDistanceDensity9D/MainBound.lea
   $$\overline{d}(A) = \limsup_{L \to \infty} \frac{\operatorname{vol}(A \cap [-L/2, L/2]^9)}{L^9} \le B_9^* < \frac{14009341}{5000000000}.$$
 - `unitDistanceSupremeDensity_le_besselDualOpt`, `unitDistanceSupremeDensity_lt_rational`, and `unitDistanceSupremeDensity_lt_davies`:
   $$m_1(\mathbb{R}^9) \le B_9^* < \frac{14009341}{5000000000} = 0.0028018682 < \frac{14009487}{5000000000} = 0.0028018974.$$
-- `not_exists_measurable_coloring_three_five_six`, `card_ge_three_five_seven_of_measurable_coloring`, and `measurableChromaticNumber_ge_three_five_seven`: no measurable unit-distance-avoiding $356$-coloring of $\mathbb{R}^9$ exists, and $\chi_m(\mathbb{R}^9) \ge 357$.
+- `not_exists_measurable_coloring_356`, `card_ge_357_of_measurable_coloring`, and `measurableChromaticNumber_ge_357`: no measurable unit-distance-avoiding $356$-coloring of $\mathbb{R}^9$ exists, and $\chi_m(\mathbb{R}^9) \ge 357$.
 - `dualNormCorr_nonneg` and `dualNormCorr_posSemidef`: global nonnegativity and positive semidefiniteness of the 4-atom primal kernel $F_9^*(r)$.
 - `allArityHypermetric_dualNormCorr` and `planarHypermetricCut_dualNormCorr_nonneg`: nonnegativity of $F_9^*$ on every pure integer hypermetric configuration of arbitrary arity $m \in \mathbb{N}$ in $\mathbb{R}^9$, unconditionally settling Crocker's 2026 $d = 9$ hypermetric-insensitivity problem.
 - `isLeast_radialDual_besselDualOpt`, `isLeast_pureHypermetricDual_besselDualOpt`, and `isLeast_generalCutDual_besselDualOpt`: exact minimax optimality `IsLeast ... besselDualOpt`.

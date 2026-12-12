@@ -54,12 +54,12 @@ theorem unitDistanceDensity9DBelowRationalRecord_proved :
 Every proper Lebesgue-measurable unit-distance-avoiding coloring of nine-dimensional Euclidean
 space requires at least `357` colors. -/
 @[open_question, search_keys "measurable chromatic number of R^9" "chi_m(R^9) >= 357" "Hadwiger-Nelson 9D"]
-def MeasurableChromaticNumber9DAtLeastThreeFiveSeven : Prop :=
+def MeasurableChromaticNumber9DAtLeast357 : Prop :=
   357 ≤ measurableChromaticNumber
 
-theorem measurableChromaticNumber9DAtLeastThreeFiveSeven_proved :
-    MeasurableChromaticNumber9DAtLeastThreeFiveSeven :=
-  measurableChromaticNumber_ge_three_five_seven
+theorem measurableChromaticNumber9DAtLeast357_proved :
+    MeasurableChromaticNumber9DAtLeast357 :=
+  measurableChromaticNumber_ge_357
 
 /-- **All-Arity Pure Hypermetric Insensitivity at `d = 9` (Resolution of Crocker 2026)**:
 `besselDualOpt` (`> 28018681 / 10¹⁰ > 1 / 357`) is the exact minimum objective value across all
@@ -89,7 +89,7 @@ Does the supreme centered-cube upper density of Lebesgue-measurable unit-distanc
 polyhedral facets (such as off-origin `k`-gonal or clique-web facets) or higher-order tensor
 constraints violating `dualNormCorr`. -/
 @[open_question, search_keys "measurable chromatic number of R^9" "m_1(R^9) < 1/357" "chi(R^9) >= 358"]
-def UnitDistanceDensity9DStrictlyBelowOneDivThreeFiveSeven : Prop :=
+def UnitDistanceDensity9DStrictlyBelow1Div357 : Prop :=
   unitDistanceSupremeDensity < 1 / 357
 
 /-- **Closing the Gap Toward the `Λ₉` Half-Radius Ball-Packing Lower Bound (`m₁(ℝ⁹) ≤ 1 / 1000`)**:
@@ -97,7 +97,7 @@ Placing open balls of radius `1 / 2` at twice a minimal-distance-`1` copy of the
 laminated lattice `Λ₉` achieves unit-distance-avoiding density `2⁻⁹ Δ₉(Λ₉) = √2 π⁴ / 483840 ≈
 0.00028472`. Does `m₁(ℝ⁹) ≤ 1 / 1000` (`= 0.001`) hold? -/
 @[open_question, search_keys "Lambda_9 laminated lattice ball packing R^9" "m_1(R^9) <= 1/1000" "measurable independence ratio R^9"]
-def UnitDistanceDensity9DAtMostOneDivOneThousand : Prop :=
+def UnitDistanceDensity9DAtMost1Div1000 : Prop :=
   unitDistanceSupremeDensity ≤ 1 / 1000
 
 end TruthMines.UnitDistanceDensity9D

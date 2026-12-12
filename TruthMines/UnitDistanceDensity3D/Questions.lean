@@ -57,7 +57,7 @@ def UnitDistanceDensity3DStrictlyBelowOneSeventh : Prop :=
 Croft's 1967 truncated-sphere ("tortoise") construction on the body-centered cubic lattice achieves
 unit-distance-avoiding density `≈ 0.07257` in `ℝ³`. Does `m₁(ℝ³) ≤ 1 / 10` hold? -/
 @[open_question, search_keys "Croft tortoise R^3 unit-distance density" "m_1(R^3) <= 0.1" "measurable independence ratio R^3"]
-def UnitDistanceDensity3DAtMostOneTenth : Prop :=
+def UnitDistanceDensity3DAtMost1Div10 : Prop :=
   unitDistanceSupremeDensity ≤ 1 / 10
 
 end TruthMines.UnitDistanceDensity3D

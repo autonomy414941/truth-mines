@@ -7,7 +7,7 @@ import TruthMines.Core.TorusSpectralDual
 # Odd-Dimensional Ultraspherical Fourier Profiles `Ω₅` through `Ω₁₅`
 
 Defines the elementary spherical Bessel radial Fourier profiles for odd Euclidean dimensions
-`d ∈ {5, 7, 9, 11, 13, 15}` (`omegaFive` through `omegaFifteen`, together with `Real.sinc` for
+`d ∈ {5, 7, 9, 11, 13, 15}` (`omega5` through `omega15`, together with `Real.sinc` for
 `d = 3` and `Real.cos` for `d = 1`), and establishes:
 
 1. Exact one-dimensional ultraspherical integral representations
@@ -17,89 +17,89 @@ Defines the elementary spherical Bessel radial Fourier profiles for odd Euclidea
    and global continuity `Continuous omega_d`.
 3. Exact pointwise derivatives `d/dx omega_d x = -(x / d) * omega_{d+2} x`, three-term
    spherical Bessel recurrences `omega_{d-2} x - omega_d x = -(x ^ 2 / (d (d - 2))) * omega_{d+2} x`,
-   and the six-rung radial scale-derivative ladder (`ρ ≠ 0`) from `omegaThirteen` down to `Real.cos`.
+   and the six-rung radial scale-derivative ladder (`ρ ≠ 0`) from `omega13` down to `Real.cos`.
 -/
 
 set_option autoImplicit false
 
-namespace TruthMines.UnitDistanceDensityThirteenDim
+namespace TruthMines.UnitDistanceDensity13D
 
 noncomputable section
 
 open MeasureTheory Set
 
 /-- Five-dimensional spherical Fourier profile `Ω₅(x)`. -/
-def omegaFive (x : ℝ) : ℝ :=
+def omega5 (x : ℝ) : ℝ :=
   if x = 0 then 1 else (3 * Real.sin x - 3 * x * Real.cos x) / x ^ 3
 
 /-- Seven-dimensional spherical Fourier profile `Ω₇(x)`. -/
-def omegaSeven (x : ℝ) : ℝ :=
+def omega7 (x : ℝ) : ℝ :=
   if x = 0 then 1 else ((45 - 15 * x ^ 2) * Real.sin x - 45 * x * Real.cos x) / x ^ 5
 
 /-- Nine-dimensional spherical Fourier profile `Ω₉(x)`. -/
-def omegaNine (x : ℝ) : ℝ :=
+def omega9 (x : ℝ) : ℝ :=
   if x = 0 then 1
   else ((1575 - 630 * x ^ 2) * Real.sin x + (105 * x ^ 3 - 1575 * x) * Real.cos x) / x ^ 7
 
 /-- Eleven-dimensional spherical Fourier profile `Ω₁₁(x)`. -/
-def omegaEleven (x : ℝ) : ℝ :=
+def omega11 (x : ℝ) : ℝ :=
   if x = 0 then 1
   else ((945 * x ^ 4 - 42525 * x ^ 2 + 99225) * Real.sin x +
       (9450 * x ^ 3 - 99225 * x) * Real.cos x) / x ^ 9
 
 /-- Thirteen-dimensional spherical Fourier profile `Ω₁₃(x)`. -/
-def omegaThirteen (x : ℝ) : ℝ :=
+def omega13 (x : ℝ) : ℝ :=
   if x = 0 then 1
   else ((155925 * x ^ 4 - 4365900 * x ^ 2 + 9823275) * Real.sin x +
       (-10395 * x ^ 5 + 1091475 * x ^ 3 - 9823275 * x) * Real.cos x) / x ^ 11
 
 /-- Fifteen-dimensional spherical Fourier profile `Ω₁₅(x)`. -/
-def omegaFifteen (x : ℝ) : ℝ :=
+def omega15 (x : ℝ) : ℝ :=
   if x = 0 then 1
   else ((-135135 * x ^ 6 + 28378350 * x ^ 4 - 638512875 * x ^ 2 + 1404728325) * Real.sin x +
       (-2837835 * x ^ 5 + 170270100 * x ^ 3 - 1404728325 * x) * Real.cos x) / x ^ 13
 
-@[simp] theorem omegaFive_zero : omegaFive 0 = 1 := by simp [omegaFive]
-@[simp] theorem omegaSeven_zero : omegaSeven 0 = 1 := by simp [omegaSeven]
-@[simp] theorem omegaNine_zero : omegaNine 0 = 1 := by simp [omegaNine]
-@[simp] theorem omegaEleven_zero : omegaEleven 0 = 1 := by simp [omegaEleven]
-@[simp] theorem omegaThirteen_zero : omegaThirteen 0 = 1 := by simp [omegaThirteen]
-@[simp] theorem omegaFifteen_zero : omegaFifteen 0 = 1 := by simp [omegaFifteen]
+@[simp] theorem omega5_zero : omega5 0 = 1 := by simp [omega5]
+@[simp] theorem omega7_zero : omega7 0 = 1 := by simp [omega7]
+@[simp] theorem omega9_zero : omega9 0 = 1 := by simp [omega9]
+@[simp] theorem omega11_zero : omega11 0 = 1 := by simp [omega11]
+@[simp] theorem omega13_zero : omega13 0 = 1 := by simp [omega13]
+@[simp] theorem omega15_zero : omega15 0 = 1 := by simp [omega15]
 
-theorem omegaFive_of_ne_zero {x : ℝ} (hx : x ≠ 0) :
-    omegaFive x = (3 * Real.sin x - 3 * x * Real.cos x) / x ^ 3 := by simp [omegaFive, hx]
+theorem omega5_of_ne_zero {x : ℝ} (hx : x ≠ 0) :
+    omega5 x = (3 * Real.sin x - 3 * x * Real.cos x) / x ^ 3 := by simp [omega5, hx]
 
-theorem omegaSeven_of_ne_zero {x : ℝ} (hx : x ≠ 0) :
-    omegaSeven x = ((45 - 15 * x ^ 2) * Real.sin x - 45 * x * Real.cos x) / x ^ 5 := by
-  simp [omegaSeven, hx]
+theorem omega7_of_ne_zero {x : ℝ} (hx : x ≠ 0) :
+    omega7 x = ((45 - 15 * x ^ 2) * Real.sin x - 45 * x * Real.cos x) / x ^ 5 := by
+  simp [omega7, hx]
 
-theorem omegaNine_of_ne_zero {x : ℝ} (hx : x ≠ 0) :
-    omegaNine x =
+theorem omega9_of_ne_zero {x : ℝ} (hx : x ≠ 0) :
+    omega9 x =
       ((1575 - 630 * x ^ 2) * Real.sin x + (105 * x ^ 3 - 1575 * x) * Real.cos x) / x ^ 7 := by
-  simp [omegaNine, hx]
+  simp [omega9, hx]
 
-theorem omegaEleven_of_ne_zero {x : ℝ} (hx : x ≠ 0) :
-    omegaEleven x =
+theorem omega11_of_ne_zero {x : ℝ} (hx : x ≠ 0) :
+    omega11 x =
       ((945 * x ^ 4 - 42525 * x ^ 2 + 99225) * Real.sin x +
         (9450 * x ^ 3 - 99225 * x) * Real.cos x) / x ^ 9 := by
-  simp [omegaEleven, hx]
+  simp [omega11, hx]
 
-theorem omegaThirteen_of_ne_zero {x : ℝ} (hx : x ≠ 0) :
-    omegaThirteen x =
+theorem omega13_of_ne_zero {x : ℝ} (hx : x ≠ 0) :
+    omega13 x =
       ((155925 * x ^ 4 - 4365900 * x ^ 2 + 9823275) * Real.sin x +
         (-10395 * x ^ 5 + 1091475 * x ^ 3 - 9823275 * x) * Real.cos x) / x ^ 11 := by
-  simp [omegaThirteen, hx]
+  simp [omega13, hx]
 
-theorem omegaFifteen_of_ne_zero {x : ℝ} (hx : x ≠ 0) :
-    omegaFifteen x =
+theorem omega15_of_ne_zero {x : ℝ} (hx : x ≠ 0) :
+    omega15 x =
       ((-135135 * x ^ 6 + 28378350 * x ^ 4 - 638512875 * x ^ 2 + 1404728325) * Real.sin x +
         (-2837835 * x ^ 5 + 170270100 * x ^ 3 - 1404728325 * x) * Real.cos x) / x ^ 13 := by
-  simp [omegaFifteen, hx]
+  simp [omega15, hx]
 
-theorem omegaThirteen_neg (x : ℝ) : omegaThirteen (-x) = omegaThirteen x := by
+theorem omega13_neg (x : ℝ) : omega13 (-x) = omega13 x := by
   by_cases hx : x = 0
   · simp [hx]
-  · rw [omegaThirteen_of_ne_zero (neg_ne_zero.mpr hx), omegaThirteen_of_ne_zero hx,
+  · rw [omega13_of_ne_zero (neg_ne_zero.mpr hx), omega13_of_ne_zero hx,
       Real.sin_neg, Real.cos_neg]
     field_simp [hx]
     ring
@@ -300,7 +300,7 @@ theorem sinc_eq_integral (x : ℝ) :
     rw [Real.sinc_of_ne_zero hx, mul_one, mul_neg_one, Real.sin_neg]
     field_simp [hx]; ring
 
-private theorem momentZero_Five :
+private theorem moment0_5 :
     (3 / 4 : ℝ) * (∫ u in (-1 : ℝ)..1, (1 - u ^ 2) ^ 1) = 1 := by
   have hd : ∀ u ∈ Set.uIcc (-1 : ℝ) 1,
       HasDerivAt (fun v : ℝ => ((-1 : ℝ) * v ^ 3 + (3 : ℝ) * v ^ 1) / (3 : ℝ)) ((1 - u ^ 2) ^ 1) u := by
@@ -310,7 +310,7 @@ private theorem momentZero_Five :
   rw [poly_integral_helper hd (by fun_prop)]
   norm_num
 
-private theorem momentTwo_Five :
+private theorem moment2_5 :
     (3 / 4 : ℝ) * (∫ u in (-1 : ℝ)..1, u ^ 2 * (1 - u ^ 2) ^ 1) = 1 / 5 := by
   have hd : ∀ u ∈ Set.uIcc (-1 : ℝ) 1,
       HasDerivAt (fun v : ℝ => ((-3 : ℝ) * v ^ 5 + (5 : ℝ) * v ^ 3) / (15 : ℝ)) (u ^ 2 * (1 - u ^ 2) ^ 1) u := by
@@ -320,7 +320,7 @@ private theorem momentTwo_Five :
   rw [poly_integral_helper hd (by fun_prop)]
   norm_num
 
-private theorem momentFour_Five :
+private theorem moment4_5 :
     (3 / 4 : ℝ) * (∫ u in (-1 : ℝ)..1, u ^ 4 * (1 - u ^ 2) ^ 1) = 3 / 35 := by
   have hd : ∀ u ∈ Set.uIcc (-1 : ℝ) 1,
       HasDerivAt (fun v : ℝ => ((-5 : ℝ) * v ^ 7 + (7 : ℝ) * v ^ 5) / (35 : ℝ)) (u ^ 4 * (1 - u ^ 2) ^ 1) u := by
@@ -330,12 +330,12 @@ private theorem momentFour_Five :
   rw [poly_integral_helper hd (by fun_prop)]
   norm_num
 
-theorem omegaFive_eq_integral (x : ℝ) :
-    omegaFive x = (3 / 4 : ℝ) * ∫ u in (-1 : ℝ)..1, (1 - u ^ 2) ^ 1 * Real.cos (x * u) := by
+theorem omega5_eq_integral (x : ℝ) :
+    omega5 x = (3 / 4 : ℝ) * ∫ u in (-1 : ℝ)..1, (1 - u ^ 2) ^ 1 * Real.cos (x * u) := by
   by_cases hx : x = 0
   · subst hx
-    simp only [omegaFive_zero, zero_mul, Real.cos_zero, mul_one]
-    exact momentZero_Five.symm
+    simp only [omega5_zero, zero_mul, Real.cos_zero, mul_one]
+    exact moment0_5.symm
   · let A : ℝ → ℝ := fun v => ((-1 : ℝ) * x ^ 2) * v ^ 2 + ((1 : ℝ) * x ^ 2 + (2 : ℝ))
     let B : ℝ → ℝ := fun v => ((-2 : ℝ) * x) * v
     have hA : ∀ u, HasDerivAt A (((-2 : ℝ) * x ^ 2) * u) u := by
@@ -355,37 +355,37 @@ theorem omegaFive_eq_integral (x : ℝ) :
       convert h using 1
       dsimp only [A, B]
       field_simp [hx]; ring
-    rw [poly_integral_helper hd (by fun_prop), omegaFive_of_ne_zero hx]
+    rw [poly_integral_helper hd (by fun_prop), omega5_of_ne_zero hx]
     dsimp only [A, B]
     rw [mul_one, mul_neg_one, Real.sin_neg, Real.cos_neg]
     field_simp [hx]; ring
 
-theorem abs_omegaFive_le_one (x : ℝ) : |omegaFive x| ≤ 1 :=
+theorem abs_omega5_le_one (x : ℝ) : |omega5 x| ≤ 1 :=
   (ultraspherical_bounds_of_integral (by norm_num : (0 : ℝ) < 3 / 4)
-    1 omegaFive_eq_integral
-    momentZero_Five momentTwo_Five momentFour_Five).1 x
+    1 omega5_eq_integral
+    moment0_5 moment2_5 moment4_5).1 x
 
-theorem omegaFive_quadratic_quartic_bounds (x : ℝ) :
-    1 - x ^ 2 / 10 ≤ omegaFive x ∧
-      omegaFive x ≤ 1 - x ^ 2 / 10 + x ^ 4 / 280 := by
+theorem omega5_quadratic_quartic_bounds (x : ℝ) :
+    1 - x ^ 2 / 10 ≤ omega5 x ∧
+      omega5 x ≤ 1 - x ^ 2 / 10 + x ^ 4 / 280 := by
   have h := (ultraspherical_bounds_of_integral (by norm_num : (0 : ℝ) < 3 / 4)
-    1 omegaFive_eq_integral
-    momentZero_Five momentTwo_Five momentFour_Five).2 x
+    1 omega5_eq_integral
+    moment0_5 moment2_5 moment4_5).2 x
   refine ⟨by linarith, by linarith⟩
 
-theorem continuous_omegaFive : Continuous omegaFive := by
+theorem continuous_omega5 : Continuous omega5 := by
   refine TruthMines.Core.TorusSpectralDual.continuous_of_quadratic_quartic_bounds
     (a := (10 : ℝ)) (b := (280 : ℝ)) (by norm_num) (by norm_num)
-    omegaFive_zero omegaFive_quadratic_quartic_bounds ?_
+    omega5_zero omega5_quadratic_quartic_bounds ?_
   intro x hx
   have hg : ContinuousAt (fun y : ℝ => (3 * Real.sin y - 3 * y * Real.cos y) / y ^ 3) x :=
     ContinuousAt.div (by fun_prop) (by fun_prop) (pow_ne_zero 3 hx)
-  have hcongr : (fun y : ℝ => (3 * Real.sin y - 3 * y * Real.cos y) / y ^ 3) =ᶠ[nhds x] omegaFive := by
+  have hcongr : (fun y : ℝ => (3 * Real.sin y - 3 * y * Real.cos y) / y ^ 3) =ᶠ[nhds x] omega5 := by
     filter_upwards [isOpen_ne.mem_nhds hx] with y hy
-    exact (omegaFive_of_ne_zero hy).symm
+    exact (omega5_of_ne_zero hy).symm
   exact hg.congr hcongr
 
-private theorem momentZero_Seven :
+private theorem moment0_7 :
     (15 / 16 : ℝ) * (∫ u in (-1 : ℝ)..1, (1 - u ^ 2) ^ 2) = 1 := by
   have hd : ∀ u ∈ Set.uIcc (-1 : ℝ) 1,
       HasDerivAt (fun v : ℝ => ((3 : ℝ) * v ^ 5 + (-10 : ℝ) * v ^ 3 + (15 : ℝ) * v ^ 1) / (15 : ℝ)) ((1 - u ^ 2) ^ 2) u := by
@@ -395,7 +395,7 @@ private theorem momentZero_Seven :
   rw [poly_integral_helper hd (by fun_prop)]
   norm_num
 
-private theorem momentTwo_Seven :
+private theorem moment2_7 :
     (15 / 16 : ℝ) * (∫ u in (-1 : ℝ)..1, u ^ 2 * (1 - u ^ 2) ^ 2) = 1 / 7 := by
   have hd : ∀ u ∈ Set.uIcc (-1 : ℝ) 1,
       HasDerivAt (fun v : ℝ => ((15 : ℝ) * v ^ 7 + (-42 : ℝ) * v ^ 5 + (35 : ℝ) * v ^ 3) / (105 : ℝ)) (u ^ 2 * (1 - u ^ 2) ^ 2) u := by
@@ -405,7 +405,7 @@ private theorem momentTwo_Seven :
   rw [poly_integral_helper hd (by fun_prop)]
   norm_num
 
-private theorem momentFour_Seven :
+private theorem moment4_7 :
     (15 / 16 : ℝ) * (∫ u in (-1 : ℝ)..1, u ^ 4 * (1 - u ^ 2) ^ 2) = 1 / 21 := by
   have hd : ∀ u ∈ Set.uIcc (-1 : ℝ) 1,
       HasDerivAt (fun v : ℝ => ((35 : ℝ) * v ^ 9 + (-90 : ℝ) * v ^ 7 + (63 : ℝ) * v ^ 5) / (315 : ℝ)) (u ^ 4 * (1 - u ^ 2) ^ 2) u := by
@@ -415,12 +415,12 @@ private theorem momentFour_Seven :
   rw [poly_integral_helper hd (by fun_prop)]
   norm_num
 
-theorem omegaSeven_eq_integral (x : ℝ) :
-    omegaSeven x = (15 / 16 : ℝ) * ∫ u in (-1 : ℝ)..1, (1 - u ^ 2) ^ 2 * Real.cos (x * u) := by
+theorem omega7_eq_integral (x : ℝ) :
+    omega7 x = (15 / 16 : ℝ) * ∫ u in (-1 : ℝ)..1, (1 - u ^ 2) ^ 2 * Real.cos (x * u) := by
   by_cases hx : x = 0
   · subst hx
-    simp only [omegaSeven_zero, zero_mul, Real.cos_zero, mul_one]
-    exact momentZero_Seven.symm
+    simp only [omega7_zero, zero_mul, Real.cos_zero, mul_one]
+    exact moment0_7.symm
   · let A : ℝ → ℝ := fun v => ((1 : ℝ) * x ^ 4) * v ^ 4 + ((-2 : ℝ) * x ^ 4 + (-12 : ℝ) * x ^ 2) * v ^ 2 + ((1 : ℝ) * x ^ 4 + (4 : ℝ) * x ^ 2 + (24 : ℝ))
     let B : ℝ → ℝ := fun v => ((4 : ℝ) * x ^ 3) * v ^ 3 + ((-4 : ℝ) * x ^ 3 + (-24 : ℝ) * x) * v
     have hA : ∀ u, HasDerivAt A (((4 : ℝ) * x ^ 4) * u ^ 3 + ((-4 : ℝ) * x ^ 4 + (-24 : ℝ) * x ^ 2) * u) u := by
@@ -440,37 +440,37 @@ theorem omegaSeven_eq_integral (x : ℝ) :
       convert h using 1
       dsimp only [A, B]
       field_simp [hx]; ring
-    rw [poly_integral_helper hd (by fun_prop), omegaSeven_of_ne_zero hx]
+    rw [poly_integral_helper hd (by fun_prop), omega7_of_ne_zero hx]
     dsimp only [A, B]
     rw [mul_one, mul_neg_one, Real.sin_neg, Real.cos_neg]
     field_simp [hx]; ring
 
-theorem abs_omegaSeven_le_one (x : ℝ) : |omegaSeven x| ≤ 1 :=
+theorem abs_omega7_le_one (x : ℝ) : |omega7 x| ≤ 1 :=
   (ultraspherical_bounds_of_integral (by norm_num : (0 : ℝ) < 15 / 16)
-    2 omegaSeven_eq_integral
-    momentZero_Seven momentTwo_Seven momentFour_Seven).1 x
+    2 omega7_eq_integral
+    moment0_7 moment2_7 moment4_7).1 x
 
-theorem omegaSeven_quadratic_quartic_bounds (x : ℝ) :
-    1 - x ^ 2 / 14 ≤ omegaSeven x ∧
-      omegaSeven x ≤ 1 - x ^ 2 / 14 + x ^ 4 / 504 := by
+theorem omega7_quadratic_quartic_bounds (x : ℝ) :
+    1 - x ^ 2 / 14 ≤ omega7 x ∧
+      omega7 x ≤ 1 - x ^ 2 / 14 + x ^ 4 / 504 := by
   have h := (ultraspherical_bounds_of_integral (by norm_num : (0 : ℝ) < 15 / 16)
-    2 omegaSeven_eq_integral
-    momentZero_Seven momentTwo_Seven momentFour_Seven).2 x
+    2 omega7_eq_integral
+    moment0_7 moment2_7 moment4_7).2 x
   refine ⟨by linarith, by linarith⟩
 
-theorem continuous_omegaSeven : Continuous omegaSeven := by
+theorem continuous_omega7 : Continuous omega7 := by
   refine TruthMines.Core.TorusSpectralDual.continuous_of_quadratic_quartic_bounds
     (a := (14 : ℝ)) (b := (504 : ℝ)) (by norm_num) (by norm_num)
-    omegaSeven_zero omegaSeven_quadratic_quartic_bounds ?_
+    omega7_zero omega7_quadratic_quartic_bounds ?_
   intro x hx
   have hg : ContinuousAt (fun y : ℝ => ((45 - 15 * y ^ 2) * Real.sin y - 45 * y * Real.cos y) / y ^ 5) x :=
     ContinuousAt.div (by fun_prop) (by fun_prop) (pow_ne_zero 5 hx)
-  have hcongr : (fun y : ℝ => ((45 - 15 * y ^ 2) * Real.sin y - 45 * y * Real.cos y) / y ^ 5) =ᶠ[nhds x] omegaSeven := by
+  have hcongr : (fun y : ℝ => ((45 - 15 * y ^ 2) * Real.sin y - 45 * y * Real.cos y) / y ^ 5) =ᶠ[nhds x] omega7 := by
     filter_upwards [isOpen_ne.mem_nhds hx] with y hy
-    exact (omegaSeven_of_ne_zero hy).symm
+    exact (omega7_of_ne_zero hy).symm
   exact hg.congr hcongr
 
-private theorem momentZero_Nine :
+private theorem moment0_9 :
     (35 / 32 : ℝ) * (∫ u in (-1 : ℝ)..1, (1 - u ^ 2) ^ 3) = 1 := by
   have hd : ∀ u ∈ Set.uIcc (-1 : ℝ) 1,
       HasDerivAt (fun v : ℝ => ((-5 : ℝ) * v ^ 7 + (21 : ℝ) * v ^ 5 + (-35 : ℝ) * v ^ 3 + (35 : ℝ) * v ^ 1) / (35 : ℝ)) ((1 - u ^ 2) ^ 3) u := by
@@ -480,7 +480,7 @@ private theorem momentZero_Nine :
   rw [poly_integral_helper hd (by fun_prop)]
   norm_num
 
-private theorem momentTwo_Nine :
+private theorem moment2_9 :
     (35 / 32 : ℝ) * (∫ u in (-1 : ℝ)..1, u ^ 2 * (1 - u ^ 2) ^ 3) = 1 / 9 := by
   have hd : ∀ u ∈ Set.uIcc (-1 : ℝ) 1,
       HasDerivAt (fun v : ℝ => ((-35 : ℝ) * v ^ 9 + (135 : ℝ) * v ^ 7 + (-189 : ℝ) * v ^ 5 + (105 : ℝ) * v ^ 3) / (315 : ℝ)) (u ^ 2 * (1 - u ^ 2) ^ 3) u := by
@@ -490,7 +490,7 @@ private theorem momentTwo_Nine :
   rw [poly_integral_helper hd (by fun_prop)]
   norm_num
 
-private theorem momentFour_Nine :
+private theorem moment4_9 :
     (35 / 32 : ℝ) * (∫ u in (-1 : ℝ)..1, u ^ 4 * (1 - u ^ 2) ^ 3) = 1 / 33 := by
   have hd : ∀ u ∈ Set.uIcc (-1 : ℝ) 1,
       HasDerivAt (fun v : ℝ => ((-105 : ℝ) * v ^ 11 + (385 : ℝ) * v ^ 9 + (-495 : ℝ) * v ^ 7 + (231 : ℝ) * v ^ 5) / (1155 : ℝ)) (u ^ 4 * (1 - u ^ 2) ^ 3) u := by
@@ -500,12 +500,12 @@ private theorem momentFour_Nine :
   rw [poly_integral_helper hd (by fun_prop)]
   norm_num
 
-theorem omegaNine_eq_integral (x : ℝ) :
-    omegaNine x = (35 / 32 : ℝ) * ∫ u in (-1 : ℝ)..1, (1 - u ^ 2) ^ 3 * Real.cos (x * u) := by
+theorem omega9_eq_integral (x : ℝ) :
+    omega9 x = (35 / 32 : ℝ) * ∫ u in (-1 : ℝ)..1, (1 - u ^ 2) ^ 3 * Real.cos (x * u) := by
   by_cases hx : x = 0
   · subst hx
-    simp only [omegaNine_zero, zero_mul, Real.cos_zero, mul_one]
-    exact momentZero_Nine.symm
+    simp only [omega9_zero, zero_mul, Real.cos_zero, mul_one]
+    exact moment0_9.symm
   · let A : ℝ → ℝ := fun v => ((-1 : ℝ) * x ^ 6) * v ^ 6 + ((3 : ℝ) * x ^ 6 + (30 : ℝ) * x ^ 4) * v ^ 4 + ((-3 : ℝ) * x ^ 6 + (-36 : ℝ) * x ^ 4 + (-360 : ℝ) * x ^ 2) * v ^ 2 + ((1 : ℝ) * x ^ 6 + (6 : ℝ) * x ^ 4 + (72 : ℝ) * x ^ 2 + (720 : ℝ))
     let B : ℝ → ℝ := fun v => ((-6 : ℝ) * x ^ 5) * v ^ 5 + ((12 : ℝ) * x ^ 5 + (120 : ℝ) * x ^ 3) * v ^ 3 + ((-6 : ℝ) * x ^ 5 + (-72 : ℝ) * x ^ 3 + (-720 : ℝ) * x) * v
     have hA : ∀ u, HasDerivAt A (((-6 : ℝ) * x ^ 6) * u ^ 5 + ((12 : ℝ) * x ^ 6 + (120 : ℝ) * x ^ 4) * u ^ 3 + ((-6 : ℝ) * x ^ 6 + (-72 : ℝ) * x ^ 4 + (-720 : ℝ) * x ^ 2) * u) u := by
@@ -525,37 +525,37 @@ theorem omegaNine_eq_integral (x : ℝ) :
       convert h using 1
       dsimp only [A, B]
       field_simp [hx]; ring
-    rw [poly_integral_helper hd (by fun_prop), omegaNine_of_ne_zero hx]
+    rw [poly_integral_helper hd (by fun_prop), omega9_of_ne_zero hx]
     dsimp only [A, B]
     rw [mul_one, mul_neg_one, Real.sin_neg, Real.cos_neg]
     field_simp [hx]; ring
 
-theorem abs_omegaNine_le_one (x : ℝ) : |omegaNine x| ≤ 1 :=
+theorem abs_omega9_le_one (x : ℝ) : |omega9 x| ≤ 1 :=
   (ultraspherical_bounds_of_integral (by norm_num : (0 : ℝ) < 35 / 32)
-    3 omegaNine_eq_integral
-    momentZero_Nine momentTwo_Nine momentFour_Nine).1 x
+    3 omega9_eq_integral
+    moment0_9 moment2_9 moment4_9).1 x
 
-theorem omegaNine_quadratic_quartic_bounds (x : ℝ) :
-    1 - x ^ 2 / 18 ≤ omegaNine x ∧
-      omegaNine x ≤ 1 - x ^ 2 / 18 + x ^ 4 / 792 := by
+theorem omega9_quadratic_quartic_bounds (x : ℝ) :
+    1 - x ^ 2 / 18 ≤ omega9 x ∧
+      omega9 x ≤ 1 - x ^ 2 / 18 + x ^ 4 / 792 := by
   have h := (ultraspherical_bounds_of_integral (by norm_num : (0 : ℝ) < 35 / 32)
-    3 omegaNine_eq_integral
-    momentZero_Nine momentTwo_Nine momentFour_Nine).2 x
+    3 omega9_eq_integral
+    moment0_9 moment2_9 moment4_9).2 x
   refine ⟨by linarith, by linarith⟩
 
-theorem continuous_omegaNine : Continuous omegaNine := by
+theorem continuous_omega9 : Continuous omega9 := by
   refine TruthMines.Core.TorusSpectralDual.continuous_of_quadratic_quartic_bounds
     (a := (18 : ℝ)) (b := (792 : ℝ)) (by norm_num) (by norm_num)
-    omegaNine_zero omegaNine_quadratic_quartic_bounds ?_
+    omega9_zero omega9_quadratic_quartic_bounds ?_
   intro x hx
   have hg : ContinuousAt (fun y : ℝ => ((1575 - 630 * y ^ 2) * Real.sin y + (105 * y ^ 3 - 1575 * y) * Real.cos y) / y ^ 7) x :=
     ContinuousAt.div (by fun_prop) (by fun_prop) (pow_ne_zero 7 hx)
-  have hcongr : (fun y : ℝ => ((1575 - 630 * y ^ 2) * Real.sin y + (105 * y ^ 3 - 1575 * y) * Real.cos y) / y ^ 7) =ᶠ[nhds x] omegaNine := by
+  have hcongr : (fun y : ℝ => ((1575 - 630 * y ^ 2) * Real.sin y + (105 * y ^ 3 - 1575 * y) * Real.cos y) / y ^ 7) =ᶠ[nhds x] omega9 := by
     filter_upwards [isOpen_ne.mem_nhds hx] with y hy
-    exact (omegaNine_of_ne_zero hy).symm
+    exact (omega9_of_ne_zero hy).symm
   exact hg.congr hcongr
 
-private theorem momentZero_Eleven :
+private theorem moment0_11 :
     (315 / 256 : ℝ) * (∫ u in (-1 : ℝ)..1, (1 - u ^ 2) ^ 4) = 1 := by
   have hd : ∀ u ∈ Set.uIcc (-1 : ℝ) 1,
       HasDerivAt (fun v : ℝ => ((35 : ℝ) * v ^ 9 + (-180 : ℝ) * v ^ 7 + (378 : ℝ) * v ^ 5 + (-420 : ℝ) * v ^ 3 + (315 : ℝ) * v ^ 1) / (315 : ℝ)) ((1 - u ^ 2) ^ 4) u := by
@@ -565,7 +565,7 @@ private theorem momentZero_Eleven :
   rw [poly_integral_helper hd (by fun_prop)]
   norm_num
 
-private theorem momentTwo_Eleven :
+private theorem moment2_11 :
     (315 / 256 : ℝ) * (∫ u in (-1 : ℝ)..1, u ^ 2 * (1 - u ^ 2) ^ 4) = 1 / 11 := by
   have hd : ∀ u ∈ Set.uIcc (-1 : ℝ) 1,
       HasDerivAt (fun v : ℝ => ((315 : ℝ) * v ^ 11 + (-1540 : ℝ) * v ^ 9 + (2970 : ℝ) * v ^ 7 + (-2772 : ℝ) * v ^ 5 + (1155 : ℝ) * v ^ 3) / (3465 : ℝ)) (u ^ 2 * (1 - u ^ 2) ^ 4) u := by
@@ -575,7 +575,7 @@ private theorem momentTwo_Eleven :
   rw [poly_integral_helper hd (by fun_prop)]
   norm_num
 
-private theorem momentFour_Eleven :
+private theorem moment4_11 :
     (315 / 256 : ℝ) * (∫ u in (-1 : ℝ)..1, u ^ 4 * (1 - u ^ 2) ^ 4) = 3 / 143 := by
   have hd : ∀ u ∈ Set.uIcc (-1 : ℝ) 1,
       HasDerivAt (fun v : ℝ => ((1155 : ℝ) * v ^ 13 + (-5460 : ℝ) * v ^ 11 + (10010 : ℝ) * v ^ 9 + (-8580 : ℝ) * v ^ 7 + (3003 : ℝ) * v ^ 5) / (15015 : ℝ)) (u ^ 4 * (1 - u ^ 2) ^ 4) u := by
@@ -585,12 +585,12 @@ private theorem momentFour_Eleven :
   rw [poly_integral_helper hd (by fun_prop)]
   norm_num
 
-theorem omegaEleven_eq_integral (x : ℝ) :
-    omegaEleven x = (315 / 256 : ℝ) * ∫ u in (-1 : ℝ)..1, (1 - u ^ 2) ^ 4 * Real.cos (x * u) := by
+theorem omega11_eq_integral (x : ℝ) :
+    omega11 x = (315 / 256 : ℝ) * ∫ u in (-1 : ℝ)..1, (1 - u ^ 2) ^ 4 * Real.cos (x * u) := by
   by_cases hx : x = 0
   · subst hx
-    simp only [omegaEleven_zero, zero_mul, Real.cos_zero, mul_one]
-    exact momentZero_Eleven.symm
+    simp only [omega11_zero, zero_mul, Real.cos_zero, mul_one]
+    exact moment0_11.symm
   · let A : ℝ → ℝ := fun v => ((1 : ℝ) * x ^ 8) * v ^ 8 + ((-4 : ℝ) * x ^ 8 + (-56 : ℝ) * x ^ 6) * v ^ 6 + ((6 : ℝ) * x ^ 8 + (120 : ℝ) * x ^ 6 + (1680 : ℝ) * x ^ 4) * v ^ 4 + ((-4 : ℝ) * x ^ 8 + (-72 : ℝ) * x ^ 6 + (-1440 : ℝ) * x ^ 4 + (-20160 : ℝ) * x ^ 2) * v ^ 2 + ((1 : ℝ) * x ^ 8 + (8 : ℝ) * x ^ 6 + (144 : ℝ) * x ^ 4 + (2880 : ℝ) * x ^ 2 + (40320 : ℝ))
     let B : ℝ → ℝ := fun v => ((8 : ℝ) * x ^ 7) * v ^ 7 + ((-24 : ℝ) * x ^ 7 + (-336 : ℝ) * x ^ 5) * v ^ 5 + ((24 : ℝ) * x ^ 7 + (480 : ℝ) * x ^ 5 + (6720 : ℝ) * x ^ 3) * v ^ 3 + ((-8 : ℝ) * x ^ 7 + (-144 : ℝ) * x ^ 5 + (-2880 : ℝ) * x ^ 3 + (-40320 : ℝ) * x) * v
     have hA : ∀ u, HasDerivAt A (((8 : ℝ) * x ^ 8) * u ^ 7 + ((-24 : ℝ) * x ^ 8 + (-336 : ℝ) * x ^ 6) * u ^ 5 + ((24 : ℝ) * x ^ 8 + (480 : ℝ) * x ^ 6 + (6720 : ℝ) * x ^ 4) * u ^ 3 + ((-8 : ℝ) * x ^ 8 + (-144 : ℝ) * x ^ 6 + (-2880 : ℝ) * x ^ 4 + (-40320 : ℝ) * x ^ 2) * u) u := by
@@ -610,37 +610,37 @@ theorem omegaEleven_eq_integral (x : ℝ) :
       convert h using 1
       dsimp only [A, B]
       field_simp [hx]; ring
-    rw [poly_integral_helper hd (by fun_prop), omegaEleven_of_ne_zero hx]
+    rw [poly_integral_helper hd (by fun_prop), omega11_of_ne_zero hx]
     dsimp only [A, B]
     rw [mul_one, mul_neg_one, Real.sin_neg, Real.cos_neg]
     field_simp [hx]; ring
 
-theorem abs_omegaEleven_le_one (x : ℝ) : |omegaEleven x| ≤ 1 :=
+theorem abs_omega11_le_one (x : ℝ) : |omega11 x| ≤ 1 :=
   (ultraspherical_bounds_of_integral (by norm_num : (0 : ℝ) < 315 / 256)
-    4 omegaEleven_eq_integral
-    momentZero_Eleven momentTwo_Eleven momentFour_Eleven).1 x
+    4 omega11_eq_integral
+    moment0_11 moment2_11 moment4_11).1 x
 
-theorem omegaEleven_quadratic_quartic_bounds (x : ℝ) :
-    1 - x ^ 2 / 22 ≤ omegaEleven x ∧
-      omegaEleven x ≤ 1 - x ^ 2 / 22 + x ^ 4 / 1144 := by
+theorem omega11_quadratic_quartic_bounds (x : ℝ) :
+    1 - x ^ 2 / 22 ≤ omega11 x ∧
+      omega11 x ≤ 1 - x ^ 2 / 22 + x ^ 4 / 1144 := by
   have h := (ultraspherical_bounds_of_integral (by norm_num : (0 : ℝ) < 315 / 256)
-    4 omegaEleven_eq_integral
-    momentZero_Eleven momentTwo_Eleven momentFour_Eleven).2 x
+    4 omega11_eq_integral
+    moment0_11 moment2_11 moment4_11).2 x
   refine ⟨by linarith, by linarith⟩
 
-theorem continuous_omegaEleven : Continuous omegaEleven := by
+theorem continuous_omega11 : Continuous omega11 := by
   refine TruthMines.Core.TorusSpectralDual.continuous_of_quadratic_quartic_bounds
     (a := (22 : ℝ)) (b := (1144 : ℝ)) (by norm_num) (by norm_num)
-    omegaEleven_zero omegaEleven_quadratic_quartic_bounds ?_
+    omega11_zero omega11_quadratic_quartic_bounds ?_
   intro x hx
   have hg : ContinuousAt (fun y : ℝ => ((945 * y ^ 4 - 42525 * y ^ 2 + 99225) * Real.sin y + (9450 * y ^ 3 - 99225 * y) * Real.cos y) / y ^ 9) x :=
     ContinuousAt.div (by fun_prop) (by fun_prop) (pow_ne_zero 9 hx)
-  have hcongr : (fun y : ℝ => ((945 * y ^ 4 - 42525 * y ^ 2 + 99225) * Real.sin y + (9450 * y ^ 3 - 99225 * y) * Real.cos y) / y ^ 9) =ᶠ[nhds x] omegaEleven := by
+  have hcongr : (fun y : ℝ => ((945 * y ^ 4 - 42525 * y ^ 2 + 99225) * Real.sin y + (9450 * y ^ 3 - 99225 * y) * Real.cos y) / y ^ 9) =ᶠ[nhds x] omega11 := by
     filter_upwards [isOpen_ne.mem_nhds hx] with y hy
-    exact (omegaEleven_of_ne_zero hy).symm
+    exact (omega11_of_ne_zero hy).symm
   exact hg.congr hcongr
 
-private theorem momentZero_Thirteen :
+private theorem moment0_13 :
     (693 / 512 : ℝ) * (∫ u in (-1 : ℝ)..1, (1 - u ^ 2) ^ 5) = 1 := by
   have hd : ∀ u ∈ Set.uIcc (-1 : ℝ) 1,
       HasDerivAt (fun v : ℝ => ((-63 : ℝ) * v ^ 11 + (385 : ℝ) * v ^ 9 + (-990 : ℝ) * v ^ 7 + (1386 : ℝ) * v ^ 5 + (-1155 : ℝ) * v ^ 3 + (693 : ℝ) * v ^ 1) / (693 : ℝ)) ((1 - u ^ 2) ^ 5) u := by
@@ -650,7 +650,7 @@ private theorem momentZero_Thirteen :
   rw [poly_integral_helper hd (by fun_prop)]
   norm_num
 
-private theorem momentTwo_Thirteen :
+private theorem moment2_13 :
     (693 / 512 : ℝ) * (∫ u in (-1 : ℝ)..1, u ^ 2 * (1 - u ^ 2) ^ 5) = 1 / 13 := by
   have hd : ∀ u ∈ Set.uIcc (-1 : ℝ) 1,
       HasDerivAt (fun v : ℝ => ((-693 : ℝ) * v ^ 13 + (4095 : ℝ) * v ^ 11 + (-10010 : ℝ) * v ^ 9 + (12870 : ℝ) * v ^ 7 + (-9009 : ℝ) * v ^ 5 + (3003 : ℝ) * v ^ 3) / (9009 : ℝ)) (u ^ 2 * (1 - u ^ 2) ^ 5) u := by
@@ -660,7 +660,7 @@ private theorem momentTwo_Thirteen :
   rw [poly_integral_helper hd (by fun_prop)]
   norm_num
 
-private theorem momentFour_Thirteen :
+private theorem moment4_13 :
     (693 / 512 : ℝ) * (∫ u in (-1 : ℝ)..1, u ^ 4 * (1 - u ^ 2) ^ 5) = 1 / 65 := by
   have hd : ∀ u ∈ Set.uIcc (-1 : ℝ) 1,
       HasDerivAt (fun v : ℝ => ((-3003 : ℝ) * v ^ 15 + (17325 : ℝ) * v ^ 13 + (-40950 : ℝ) * v ^ 11 + (50050 : ℝ) * v ^ 9 + (-32175 : ℝ) * v ^ 7 + (9009 : ℝ) * v ^ 5) / (45045 : ℝ)) (u ^ 4 * (1 - u ^ 2) ^ 5) u := by
@@ -670,12 +670,12 @@ private theorem momentFour_Thirteen :
   rw [poly_integral_helper hd (by fun_prop)]
   norm_num
 
-theorem omegaThirteen_eq_integral (x : ℝ) :
-    omegaThirteen x = (693 / 512 : ℝ) * ∫ u in (-1 : ℝ)..1, (1 - u ^ 2) ^ 5 * Real.cos (x * u) := by
+theorem omega13_eq_integral (x : ℝ) :
+    omega13 x = (693 / 512 : ℝ) * ∫ u in (-1 : ℝ)..1, (1 - u ^ 2) ^ 5 * Real.cos (x * u) := by
   by_cases hx : x = 0
   · subst hx
-    simp only [omegaThirteen_zero, zero_mul, Real.cos_zero, mul_one]
-    exact momentZero_Thirteen.symm
+    simp only [omega13_zero, zero_mul, Real.cos_zero, mul_one]
+    exact moment0_13.symm
   · let A : ℝ → ℝ := fun v => ((-1 : ℝ) * x ^ 10) * v ^ 10 + ((5 : ℝ) * x ^ 10 + (90 : ℝ) * x ^ 8) * v ^ 8 + ((-10 : ℝ) * x ^ 10 + (-280 : ℝ) * x ^ 8 + (-5040 : ℝ) * x ^ 6) * v ^ 6 + ((10 : ℝ) * x ^ 10 + (300 : ℝ) * x ^ 8 + (8400 : ℝ) * x ^ 6 + (151200 : ℝ) * x ^ 4) * v ^ 4 + ((-5 : ℝ) * x ^ 10 + (-120 : ℝ) * x ^ 8 + (-3600 : ℝ) * x ^ 6 + (-100800 : ℝ) * x ^ 4 + (-1814400 : ℝ) * x ^ 2) * v ^ 2 + ((1 : ℝ) * x ^ 10 + (10 : ℝ) * x ^ 8 + (240 : ℝ) * x ^ 6 + (7200 : ℝ) * x ^ 4 + (201600 : ℝ) * x ^ 2 + (3628800 : ℝ))
     let B : ℝ → ℝ := fun v => ((-10 : ℝ) * x ^ 9) * v ^ 9 + ((40 : ℝ) * x ^ 9 + (720 : ℝ) * x ^ 7) * v ^ 7 + ((-60 : ℝ) * x ^ 9 + (-1680 : ℝ) * x ^ 7 + (-30240 : ℝ) * x ^ 5) * v ^ 5 + ((40 : ℝ) * x ^ 9 + (1200 : ℝ) * x ^ 7 + (33600 : ℝ) * x ^ 5 + (604800 : ℝ) * x ^ 3) * v ^ 3 + ((-10 : ℝ) * x ^ 9 + (-240 : ℝ) * x ^ 7 + (-7200 : ℝ) * x ^ 5 + (-201600 : ℝ) * x ^ 3 + (-3628800 : ℝ) * x) * v
     have hA : ∀ u, HasDerivAt A (((-10 : ℝ) * x ^ 10) * u ^ 9 + ((40 : ℝ) * x ^ 10 + (720 : ℝ) * x ^ 8) * u ^ 7 + ((-60 : ℝ) * x ^ 10 + (-1680 : ℝ) * x ^ 8 + (-30240 : ℝ) * x ^ 6) * u ^ 5 + ((40 : ℝ) * x ^ 10 + (1200 : ℝ) * x ^ 8 + (33600 : ℝ) * x ^ 6 + (604800 : ℝ) * x ^ 4) * u ^ 3 + ((-10 : ℝ) * x ^ 10 + (-240 : ℝ) * x ^ 8 + (-7200 : ℝ) * x ^ 6 + (-201600 : ℝ) * x ^ 4 + (-3628800 : ℝ) * x ^ 2) * u) u := by
@@ -695,37 +695,37 @@ theorem omegaThirteen_eq_integral (x : ℝ) :
       convert h using 1
       dsimp only [A, B]
       field_simp [hx]; ring
-    rw [poly_integral_helper hd (by fun_prop), omegaThirteen_of_ne_zero hx]
+    rw [poly_integral_helper hd (by fun_prop), omega13_of_ne_zero hx]
     dsimp only [A, B]
     rw [mul_one, mul_neg_one, Real.sin_neg, Real.cos_neg]
     field_simp [hx]; ring
 
-theorem abs_omegaThirteen_le_one (x : ℝ) : |omegaThirteen x| ≤ 1 :=
+theorem abs_omega13_le_one (x : ℝ) : |omega13 x| ≤ 1 :=
   (ultraspherical_bounds_of_integral (by norm_num : (0 : ℝ) < 693 / 512)
-    5 omegaThirteen_eq_integral
-    momentZero_Thirteen momentTwo_Thirteen momentFour_Thirteen).1 x
+    5 omega13_eq_integral
+    moment0_13 moment2_13 moment4_13).1 x
 
-theorem omegaThirteen_quadratic_quartic_bounds (x : ℝ) :
-    1 - x ^ 2 / 26 ≤ omegaThirteen x ∧
-      omegaThirteen x ≤ 1 - x ^ 2 / 26 + x ^ 4 / 1560 := by
+theorem omega13_quadratic_quartic_bounds (x : ℝ) :
+    1 - x ^ 2 / 26 ≤ omega13 x ∧
+      omega13 x ≤ 1 - x ^ 2 / 26 + x ^ 4 / 1560 := by
   have h := (ultraspherical_bounds_of_integral (by norm_num : (0 : ℝ) < 693 / 512)
-    5 omegaThirteen_eq_integral
-    momentZero_Thirteen momentTwo_Thirteen momentFour_Thirteen).2 x
+    5 omega13_eq_integral
+    moment0_13 moment2_13 moment4_13).2 x
   refine ⟨by linarith, by linarith⟩
 
-theorem continuous_omegaThirteen : Continuous omegaThirteen := by
+theorem continuous_omega13 : Continuous omega13 := by
   refine TruthMines.Core.TorusSpectralDual.continuous_of_quadratic_quartic_bounds
     (a := (26 : ℝ)) (b := (1560 : ℝ)) (by norm_num) (by norm_num)
-    omegaThirteen_zero omegaThirteen_quadratic_quartic_bounds ?_
+    omega13_zero omega13_quadratic_quartic_bounds ?_
   intro x hx
   have hg : ContinuousAt (fun y : ℝ => ((155925 * y ^ 4 - 4365900 * y ^ 2 + 9823275) * Real.sin y + (-10395 * y ^ 5 + 1091475 * y ^ 3 - 9823275 * y) * Real.cos y) / y ^ 11) x :=
     ContinuousAt.div (by fun_prop) (by fun_prop) (pow_ne_zero 11 hx)
-  have hcongr : (fun y : ℝ => ((155925 * y ^ 4 - 4365900 * y ^ 2 + 9823275) * Real.sin y + (-10395 * y ^ 5 + 1091475 * y ^ 3 - 9823275 * y) * Real.cos y) / y ^ 11) =ᶠ[nhds x] omegaThirteen := by
+  have hcongr : (fun y : ℝ => ((155925 * y ^ 4 - 4365900 * y ^ 2 + 9823275) * Real.sin y + (-10395 * y ^ 5 + 1091475 * y ^ 3 - 9823275 * y) * Real.cos y) / y ^ 11) =ᶠ[nhds x] omega13 := by
     filter_upwards [isOpen_ne.mem_nhds hx] with y hy
-    exact (omegaThirteen_of_ne_zero hy).symm
+    exact (omega13_of_ne_zero hy).symm
   exact hg.congr hcongr
 
-private theorem momentZero_Fifteen :
+private theorem moment0_15 :
     (3003 / 2048 : ℝ) * (∫ u in (-1 : ℝ)..1, (1 - u ^ 2) ^ 6) = 1 := by
   have hd : ∀ u ∈ Set.uIcc (-1 : ℝ) 1,
       HasDerivAt (fun v : ℝ => ((231 : ℝ) * v ^ 13 + (-1638 : ℝ) * v ^ 11 + (5005 : ℝ) * v ^ 9 + (-8580 : ℝ) * v ^ 7 + (9009 : ℝ) * v ^ 5 + (-6006 : ℝ) * v ^ 3 + (3003 : ℝ) * v ^ 1) / (3003 : ℝ)) ((1 - u ^ 2) ^ 6) u := by
@@ -735,7 +735,7 @@ private theorem momentZero_Fifteen :
   rw [poly_integral_helper hd (by fun_prop)]
   norm_num
 
-private theorem momentTwo_Fifteen :
+private theorem moment2_15 :
     (3003 / 2048 : ℝ) * (∫ u in (-1 : ℝ)..1, u ^ 2 * (1 - u ^ 2) ^ 6) = 1 / 15 := by
   have hd : ∀ u ∈ Set.uIcc (-1 : ℝ) 1,
       HasDerivAt (fun v : ℝ => ((3003 : ℝ) * v ^ 15 + (-20790 : ℝ) * v ^ 13 + (61425 : ℝ) * v ^ 11 + (-100100 : ℝ) * v ^ 9 + (96525 : ℝ) * v ^ 7 + (-54054 : ℝ) * v ^ 5 + (15015 : ℝ) * v ^ 3) / (45045 : ℝ)) (u ^ 2 * (1 - u ^ 2) ^ 6) u := by
@@ -745,7 +745,7 @@ private theorem momentTwo_Fifteen :
   rw [poly_integral_helper hd (by fun_prop)]
   norm_num
 
-private theorem momentFour_Fifteen :
+private theorem moment4_15 :
     (3003 / 2048 : ℝ) * (∫ u in (-1 : ℝ)..1, u ^ 4 * (1 - u ^ 2) ^ 6) = 1 / 85 := by
   have hd : ∀ u ∈ Set.uIcc (-1 : ℝ) 1,
       HasDerivAt (fun v : ℝ => ((15015 : ℝ) * v ^ 17 + (-102102 : ℝ) * v ^ 15 + (294525 : ℝ) * v ^ 13 + (-464100 : ℝ) * v ^ 11 + (425425 : ℝ) * v ^ 9 + (-218790 : ℝ) * v ^ 7 + (51051 : ℝ) * v ^ 5) / (255255 : ℝ)) (u ^ 4 * (1 - u ^ 2) ^ 6) u := by
@@ -755,12 +755,12 @@ private theorem momentFour_Fifteen :
   rw [poly_integral_helper hd (by fun_prop)]
   norm_num
 
-theorem omegaFifteen_eq_integral (x : ℝ) :
-    omegaFifteen x = (3003 / 2048 : ℝ) * ∫ u in (-1 : ℝ)..1, (1 - u ^ 2) ^ 6 * Real.cos (x * u) := by
+theorem omega15_eq_integral (x : ℝ) :
+    omega15 x = (3003 / 2048 : ℝ) * ∫ u in (-1 : ℝ)..1, (1 - u ^ 2) ^ 6 * Real.cos (x * u) := by
   by_cases hx : x = 0
   · subst hx
-    simp only [omegaFifteen_zero, zero_mul, Real.cos_zero, mul_one]
-    exact momentZero_Fifteen.symm
+    simp only [omega15_zero, zero_mul, Real.cos_zero, mul_one]
+    exact moment0_15.symm
   · let A : ℝ → ℝ := fun v => ((1 : ℝ) * x ^ 12) * v ^ 12 + ((-6 : ℝ) * x ^ 12 + (-132 : ℝ) * x ^ 10) * v ^ 10 + ((15 : ℝ) * x ^ 12 + (540 : ℝ) * x ^ 10 + (11880 : ℝ) * x ^ 8) * v ^ 8 + ((-20 : ℝ) * x ^ 12 + (-840 : ℝ) * x ^ 10 + (-30240 : ℝ) * x ^ 8 + (-665280 : ℝ) * x ^ 6) * v ^ 6 + ((15 : ℝ) * x ^ 12 + (600 : ℝ) * x ^ 10 + (25200 : ℝ) * x ^ 8 + (907200 : ℝ) * x ^ 6 + (19958400 : ℝ) * x ^ 4) * v ^ 4 + ((-6 : ℝ) * x ^ 12 + (-180 : ℝ) * x ^ 10 + (-7200 : ℝ) * x ^ 8 + (-302400 : ℝ) * x ^ 6 + (-10886400 : ℝ) * x ^ 4 + (-239500800 : ℝ) * x ^ 2) * v ^ 2 + ((1 : ℝ) * x ^ 12 + (12 : ℝ) * x ^ 10 + (360 : ℝ) * x ^ 8 + (14400 : ℝ) * x ^ 6 + (604800 : ℝ) * x ^ 4 + (21772800 : ℝ) * x ^ 2 + (479001600 : ℝ))
     let B : ℝ → ℝ := fun v => ((12 : ℝ) * x ^ 11) * v ^ 11 + ((-60 : ℝ) * x ^ 11 + (-1320 : ℝ) * x ^ 9) * v ^ 9 + ((120 : ℝ) * x ^ 11 + (4320 : ℝ) * x ^ 9 + (95040 : ℝ) * x ^ 7) * v ^ 7 + ((-120 : ℝ) * x ^ 11 + (-5040 : ℝ) * x ^ 9 + (-181440 : ℝ) * x ^ 7 + (-3991680 : ℝ) * x ^ 5) * v ^ 5 + ((60 : ℝ) * x ^ 11 + (2400 : ℝ) * x ^ 9 + (100800 : ℝ) * x ^ 7 + (3628800 : ℝ) * x ^ 5 + (79833600 : ℝ) * x ^ 3) * v ^ 3 + ((-12 : ℝ) * x ^ 11 + (-360 : ℝ) * x ^ 9 + (-14400 : ℝ) * x ^ 7 + (-604800 : ℝ) * x ^ 5 + (-21772800 : ℝ) * x ^ 3 + (-479001600 : ℝ) * x) * v
     have hA : ∀ u, HasDerivAt A (((12 : ℝ) * x ^ 12) * u ^ 11 + ((-60 : ℝ) * x ^ 12 + (-1320 : ℝ) * x ^ 10) * u ^ 9 + ((120 : ℝ) * x ^ 12 + (4320 : ℝ) * x ^ 10 + (95040 : ℝ) * x ^ 8) * u ^ 7 + ((-120 : ℝ) * x ^ 12 + (-5040 : ℝ) * x ^ 10 + (-181440 : ℝ) * x ^ 8 + (-3991680 : ℝ) * x ^ 6) * u ^ 5 + ((60 : ℝ) * x ^ 12 + (2400 : ℝ) * x ^ 10 + (100800 : ℝ) * x ^ 8 + (3628800 : ℝ) * x ^ 6 + (79833600 : ℝ) * x ^ 4) * u ^ 3 + ((-12 : ℝ) * x ^ 12 + (-360 : ℝ) * x ^ 10 + (-14400 : ℝ) * x ^ 8 + (-604800 : ℝ) * x ^ 6 + (-21772800 : ℝ) * x ^ 4 + (-479001600 : ℝ) * x ^ 2) * u) u := by
@@ -780,78 +780,78 @@ theorem omegaFifteen_eq_integral (x : ℝ) :
       convert h using 1
       dsimp only [A, B]
       field_simp [hx]; ring
-    rw [poly_integral_helper hd (by fun_prop), omegaFifteen_of_ne_zero hx]
+    rw [poly_integral_helper hd (by fun_prop), omega15_of_ne_zero hx]
     dsimp only [A, B]
     rw [mul_one, mul_neg_one, Real.sin_neg, Real.cos_neg]
     field_simp [hx]; ring
 
-theorem abs_omegaFifteen_le_one (x : ℝ) : |omegaFifteen x| ≤ 1 :=
+theorem abs_omega15_le_one (x : ℝ) : |omega15 x| ≤ 1 :=
   (ultraspherical_bounds_of_integral (by norm_num : (0 : ℝ) < 3003 / 2048)
-    6 omegaFifteen_eq_integral
-    momentZero_Fifteen momentTwo_Fifteen momentFour_Fifteen).1 x
+    6 omega15_eq_integral
+    moment0_15 moment2_15 moment4_15).1 x
 
-theorem omegaFifteen_quadratic_quartic_bounds (x : ℝ) :
-    1 - x ^ 2 / 30 ≤ omegaFifteen x ∧
-      omegaFifteen x ≤ 1 - x ^ 2 / 30 + x ^ 4 / 2040 := by
+theorem omega15_quadratic_quartic_bounds (x : ℝ) :
+    1 - x ^ 2 / 30 ≤ omega15 x ∧
+      omega15 x ≤ 1 - x ^ 2 / 30 + x ^ 4 / 2040 := by
   have h := (ultraspherical_bounds_of_integral (by norm_num : (0 : ℝ) < 3003 / 2048)
-    6 omegaFifteen_eq_integral
-    momentZero_Fifteen momentTwo_Fifteen momentFour_Fifteen).2 x
+    6 omega15_eq_integral
+    moment0_15 moment2_15 moment4_15).2 x
   refine ⟨by linarith, by linarith⟩
 
-theorem continuous_omegaFifteen : Continuous omegaFifteen := by
+theorem continuous_omega15 : Continuous omega15 := by
   refine TruthMines.Core.TorusSpectralDual.continuous_of_quadratic_quartic_bounds
     (a := (30 : ℝ)) (b := (2040 : ℝ)) (by norm_num) (by norm_num)
-    omegaFifteen_zero omegaFifteen_quadratic_quartic_bounds ?_
+    omega15_zero omega15_quadratic_quartic_bounds ?_
   intro x hx
   have hg : ContinuousAt (fun y : ℝ => ((-135135 * y ^ 6 + 28378350 * y ^ 4 - 638512875 * y ^ 2 + 1404728325) * Real.sin y + (-2837835 * y ^ 5 + 170270100 * y ^ 3 - 1404728325 * y) * Real.cos y) / y ^ 13) x :=
     ContinuousAt.div (by fun_prop) (by fun_prop) (pow_ne_zero 13 hx)
-  have hcongr : (fun y : ℝ => ((-135135 * y ^ 6 + 28378350 * y ^ 4 - 638512875 * y ^ 2 + 1404728325) * Real.sin y + (-2837835 * y ^ 5 + 170270100 * y ^ 3 - 1404728325 * y) * Real.cos y) / y ^ 13) =ᶠ[nhds x] omegaFifteen := by
+  have hcongr : (fun y : ℝ => ((-135135 * y ^ 6 + 28378350 * y ^ 4 - 638512875 * y ^ 2 + 1404728325) * Real.sin y + (-2837835 * y ^ 5 + 170270100 * y ^ 3 - 1404728325 * y) * Real.cos y) / y ^ 13) =ᶠ[nhds x] omega15 := by
     filter_upwards [isOpen_ne.mem_nhds hx] with y hy
-    exact (omegaFifteen_of_ne_zero hy).symm
+    exact (omega15_of_ne_zero hy).symm
   exact hg.congr hcongr
 
 /-! ## Three-Term Spherical Bessel Recurrences, Pointwise Derivatives, and Scale Ladder -/
 
-theorem cos_sub_sinc_eq_omegaFive (x : ℝ) :
-    Real.cos x - Real.sinc x = -(x ^ 2 / 3) * omegaFive x := by
+theorem cos_sub_sinc_eq_omega5 (x : ℝ) :
+    Real.cos x - Real.sinc x = -(x ^ 2 / 3) * omega5 x := by
   by_cases hx : x = 0
   · subst hx; simp
-  · rw [Real.sinc_of_ne_zero hx, omegaFive_of_ne_zero hx]
+  · rw [Real.sinc_of_ne_zero hx, omega5_of_ne_zero hx]
     field_simp [hx]; ring
 
-theorem sinc_sub_omegaFive_eq_omegaSeven (x : ℝ) :
-    Real.sinc x - omegaFive x = -(x ^ 2 / 15) * omegaSeven x := by
+theorem sinc_sub_omega5_eq_omega7 (x : ℝ) :
+    Real.sinc x - omega5 x = -(x ^ 2 / 15) * omega7 x := by
   by_cases hx : x = 0
   · subst hx; simp
-  · rw [Real.sinc_of_ne_zero hx, omegaFive_of_ne_zero hx, omegaSeven_of_ne_zero hx]
+  · rw [Real.sinc_of_ne_zero hx, omega5_of_ne_zero hx, omega7_of_ne_zero hx]
     field_simp [hx]; ring
 
-theorem omegaFive_sub_omegaSeven_eq_omegaNine (x : ℝ) :
-    omegaFive x - omegaSeven x = -(x ^ 2 / 35) * omegaNine x := by
+theorem omega5_sub_omega7_eq_omega9 (x : ℝ) :
+    omega5 x - omega7 x = -(x ^ 2 / 35) * omega9 x := by
   by_cases hx : x = 0
   · subst hx; simp
-  · rw [omegaFive_of_ne_zero hx, omegaSeven_of_ne_zero hx, omegaNine_of_ne_zero hx]
+  · rw [omega5_of_ne_zero hx, omega7_of_ne_zero hx, omega9_of_ne_zero hx]
     field_simp [hx]; ring
 
-theorem omegaSeven_sub_omegaNine_eq_omegaEleven (x : ℝ) :
-    omegaSeven x - omegaNine x = -(x ^ 2 / 63) * omegaEleven x := by
+theorem omega7_sub_omega9_eq_omega11 (x : ℝ) :
+    omega7 x - omega9 x = -(x ^ 2 / 63) * omega11 x := by
   by_cases hx : x = 0
   · subst hx; simp
-  · rw [omegaSeven_of_ne_zero hx, omegaNine_of_ne_zero hx, omegaEleven_of_ne_zero hx]
+  · rw [omega7_of_ne_zero hx, omega9_of_ne_zero hx, omega11_of_ne_zero hx]
     field_simp [hx]; ring
 
-theorem omegaNine_sub_omegaEleven_eq_omegaThirteen (x : ℝ) :
-    omegaNine x - omegaEleven x = -(x ^ 2 / 99) * omegaThirteen x := by
+theorem omega9_sub_omega11_eq_omega13 (x : ℝ) :
+    omega9 x - omega11 x = -(x ^ 2 / 99) * omega13 x := by
   by_cases hx : x = 0
   · subst hx; simp
-  · rw [omegaNine_of_ne_zero hx, omegaEleven_of_ne_zero hx, omegaThirteen_of_ne_zero hx]
+  · rw [omega9_of_ne_zero hx, omega11_of_ne_zero hx, omega13_of_ne_zero hx]
     field_simp [hx]; ring
 
-theorem omegaEleven_sub_omegaThirteen_eq_omegaFifteen (x : ℝ) :
-    omegaEleven x - omegaThirteen x = -(x ^ 2 / 143) * omegaFifteen x := by
+theorem omega11_sub_omega13_eq_omega15 (x : ℝ) :
+    omega11 x - omega13 x = -(x ^ 2 / 143) * omega15 x := by
   by_cases hx : x = 0
   · subst hx; simp
-  · rw [omegaEleven_of_ne_zero hx, omegaThirteen_of_ne_zero hx, omegaFifteen_of_ne_zero hx]
+  · rw [omega11_of_ne_zero hx, omega13_of_ne_zero hx, omega15_of_ne_zero hx]
     field_simp [hx]; ring
 
 private theorem hasDerivAt_zero_of_quadratic_quartic {f : ℝ → ℝ} {a b : ℝ}
@@ -891,7 +891,7 @@ private theorem hasDerivAt_zero_of_quadratic_quartic {f : ℝ → ℝ} {a b : �
     exact hlim.mono_left inf_le_left
 
 theorem hasDerivAt_sinc_all (x : ℝ) :
-    HasDerivAt Real.sinc (-(x / 3) * omegaFive x) x := by
+    HasDerivAt Real.sinc (-(x / 3) * omega5 x) x := by
   by_cases hx : x = 0
   · subst hx
     simp only [zero_div, neg_zero, zero_mul]
@@ -932,100 +932,100 @@ theorem hasDerivAt_sinc_all (x : ℝ) :
       filter_upwards [isOpen_ne.mem_nhds hx] with y hy
       exact Real.sinc_of_ne_zero hy
     refine (hg.congr_of_eventuallyEq hcongr).congr_deriv ?_
-    rw [omegaFive_of_ne_zero hx]
+    rw [omega5_of_ne_zero hx]
     field_simp [hx]; ring
 
-theorem hasDerivAt_omegaFive_all (x : ℝ) :
-    HasDerivAt omegaFive (-(x / 5) * omegaSeven x) x := by
+theorem hasDerivAt_omega5_all (x : ℝ) :
+    HasDerivAt omega5 (-(x / 5) * omega7 x) x := by
   by_cases hx : x = 0
   · subst hx
     simp only [zero_div, neg_zero, zero_mul]
     exact hasDerivAt_zero_of_quadratic_quartic (by norm_num) (by norm_num)
-      omegaFive_zero
-      (fun t => (omegaFive_quadratic_quartic_bounds t).1)
-      (fun t => (omegaFive_quadratic_quartic_bounds t).2)
+      omega5_zero
+      (fun t => (omega5_quadratic_quartic_bounds t).1)
+      (fun t => (omega5_quadratic_quartic_bounds t).2)
   · have hg := (((hasDerivAt_const x (3 : ℝ)).mul (Real.hasDerivAt_sin x)).sub (((hasDerivAt_id' x).const_mul (3 : ℝ)).mul (Real.hasDerivAt_cos x))).div (hasDerivAt_pow 3 x) (pow_ne_zero 3 hx)
-    have hcongr : omegaFive =ᶠ[nhds x] fun y : ℝ => (3 * Real.sin y - 3 * y * Real.cos y) / y ^ 3 := by
+    have hcongr : omega5 =ᶠ[nhds x] fun y : ℝ => (3 * Real.sin y - 3 * y * Real.cos y) / y ^ 3 := by
       filter_upwards [isOpen_ne.mem_nhds hx] with y hy
-      exact omegaFive_of_ne_zero hy
+      exact omega5_of_ne_zero hy
     refine (hg.congr_of_eventuallyEq hcongr).congr_deriv ?_
-    rw [omegaSeven_of_ne_zero hx]
+    rw [omega7_of_ne_zero hx]
     simp only [Pi.sub_apply, Pi.mul_apply]
     push_cast
     field_simp [hx]; ring
 
-theorem hasDerivAt_omegaSeven_all (x : ℝ) :
-    HasDerivAt omegaSeven (-(x / 7) * omegaNine x) x := by
+theorem hasDerivAt_omega7_all (x : ℝ) :
+    HasDerivAt omega7 (-(x / 7) * omega9 x) x := by
   by_cases hx : x = 0
   · subst hx
     simp only [zero_div, neg_zero, zero_mul]
     exact hasDerivAt_zero_of_quadratic_quartic (by norm_num) (by norm_num)
-      omegaSeven_zero
-      (fun t => (omegaSeven_quadratic_quartic_bounds t).1)
-      (fun t => (omegaSeven_quadratic_quartic_bounds t).2)
+      omega7_zero
+      (fun t => (omega7_quadratic_quartic_bounds t).1)
+      (fun t => (omega7_quadratic_quartic_bounds t).2)
   · have hg := (((((hasDerivAt_const x (45 : ℝ)).sub ((hasDerivAt_pow 2 x).const_mul (15 : ℝ))).mul (Real.hasDerivAt_sin x)).sub (((hasDerivAt_id' x).const_mul (45 : ℝ)).mul (Real.hasDerivAt_cos x)))).div (hasDerivAt_pow 5 x) (pow_ne_zero 5 hx)
-    have hcongr : omegaSeven =ᶠ[nhds x] fun y : ℝ => ((45 - 15 * y ^ 2) * Real.sin y - 45 * y * Real.cos y) / y ^ 5 := by
+    have hcongr : omega7 =ᶠ[nhds x] fun y : ℝ => ((45 - 15 * y ^ 2) * Real.sin y - 45 * y * Real.cos y) / y ^ 5 := by
       filter_upwards [isOpen_ne.mem_nhds hx] with y hy
-      exact omegaSeven_of_ne_zero hy
+      exact omega7_of_ne_zero hy
     refine (hg.congr_of_eventuallyEq hcongr).congr_deriv ?_
-    rw [omegaNine_of_ne_zero hx]
+    rw [omega9_of_ne_zero hx]
     simp only [Pi.sub_apply, Pi.mul_apply]
     push_cast
     field_simp [hx]; ring
 
-theorem hasDerivAt_omegaNine_all (x : ℝ) :
-    HasDerivAt omegaNine (-(x / 9) * omegaEleven x) x := by
+theorem hasDerivAt_omega9_all (x : ℝ) :
+    HasDerivAt omega9 (-(x / 9) * omega11 x) x := by
   by_cases hx : x = 0
   · subst hx
     simp only [zero_div, neg_zero, zero_mul]
     exact hasDerivAt_zero_of_quadratic_quartic (by norm_num) (by norm_num)
-      omegaNine_zero
-      (fun t => (omegaNine_quadratic_quartic_bounds t).1)
-      (fun t => (omegaNine_quadratic_quartic_bounds t).2)
+      omega9_zero
+      (fun t => (omega9_quadratic_quartic_bounds t).1)
+      (fun t => (omega9_quadratic_quartic_bounds t).2)
   · have hg := (((((hasDerivAt_const x (1575 : ℝ)).sub ((hasDerivAt_pow 2 x).const_mul (630 : ℝ))).mul (Real.hasDerivAt_sin x)).add ((((hasDerivAt_pow 3 x).const_mul (105 : ℝ)).sub ((hasDerivAt_id' x).const_mul (1575 : ℝ))).mul (Real.hasDerivAt_cos x)))).div (hasDerivAt_pow 7 x) (pow_ne_zero 7 hx)
-    have hcongr : omegaNine =ᶠ[nhds x] fun y : ℝ => ((1575 - 630 * y ^ 2) * Real.sin y + (105 * y ^ 3 - 1575 * y) * Real.cos y) / y ^ 7 := by
+    have hcongr : omega9 =ᶠ[nhds x] fun y : ℝ => ((1575 - 630 * y ^ 2) * Real.sin y + (105 * y ^ 3 - 1575 * y) * Real.cos y) / y ^ 7 := by
       filter_upwards [isOpen_ne.mem_nhds hx] with y hy
-      exact omegaNine_of_ne_zero hy
+      exact omega9_of_ne_zero hy
     refine (hg.congr_of_eventuallyEq hcongr).congr_deriv ?_
-    rw [omegaEleven_of_ne_zero hx]
+    rw [omega11_of_ne_zero hx]
     simp only [Pi.add_apply, Pi.sub_apply, Pi.mul_apply]
     push_cast
     field_simp [hx]; ring
 
-theorem hasDerivAt_omegaEleven_all (x : ℝ) :
-    HasDerivAt omegaEleven (-(x / 11) * omegaThirteen x) x := by
+theorem hasDerivAt_omega11_all (x : ℝ) :
+    HasDerivAt omega11 (-(x / 11) * omega13 x) x := by
   by_cases hx : x = 0
   · subst hx
     simp only [zero_div, neg_zero, zero_mul]
     exact hasDerivAt_zero_of_quadratic_quartic (by norm_num) (by norm_num)
-      omegaEleven_zero
-      (fun t => (omegaEleven_quadratic_quartic_bounds t).1)
-      (fun t => (omegaEleven_quadratic_quartic_bounds t).2)
+      omega11_zero
+      (fun t => (omega11_quadratic_quartic_bounds t).1)
+      (fun t => (omega11_quadratic_quartic_bounds t).2)
   · have hg := (((((((hasDerivAt_pow 4 x).const_mul (945 : ℝ)).sub ((hasDerivAt_pow 2 x).const_mul (42525 : ℝ))).add (hasDerivAt_const x (99225 : ℝ))).mul (Real.hasDerivAt_sin x)).add ((((hasDerivAt_pow 3 x).const_mul (9450 : ℝ)).sub ((hasDerivAt_id' x).const_mul (99225 : ℝ))).mul (Real.hasDerivAt_cos x)))).div (hasDerivAt_pow 9 x) (pow_ne_zero 9 hx)
-    have hcongr : omegaEleven =ᶠ[nhds x] fun y : ℝ => ((945 * y ^ 4 - 42525 * y ^ 2 + 99225) * Real.sin y + (9450 * y ^ 3 - 99225 * y) * Real.cos y) / y ^ 9 := by
+    have hcongr : omega11 =ᶠ[nhds x] fun y : ℝ => ((945 * y ^ 4 - 42525 * y ^ 2 + 99225) * Real.sin y + (9450 * y ^ 3 - 99225 * y) * Real.cos y) / y ^ 9 := by
       filter_upwards [isOpen_ne.mem_nhds hx] with y hy
-      exact omegaEleven_of_ne_zero hy
+      exact omega11_of_ne_zero hy
     refine (hg.congr_of_eventuallyEq hcongr).congr_deriv ?_
-    rw [omegaThirteen_of_ne_zero hx]
+    rw [omega13_of_ne_zero hx]
     simp only [Pi.add_apply, Pi.sub_apply, Pi.mul_apply]
     push_cast
     field_simp [hx]; ring
 
-theorem hasDerivAt_omegaThirteen_all (x : ℝ) :
-    HasDerivAt omegaThirteen (-(x / 13) * omegaFifteen x) x := by
+theorem hasDerivAt_omega13_all (x : ℝ) :
+    HasDerivAt omega13 (-(x / 13) * omega15 x) x := by
   by_cases hx : x = 0
   · subst hx
     simp only [zero_div, neg_zero, zero_mul]
     exact hasDerivAt_zero_of_quadratic_quartic (by norm_num) (by norm_num)
-      omegaThirteen_zero
-      (fun t => (omegaThirteen_quadratic_quartic_bounds t).1)
-      (fun t => (omegaThirteen_quadratic_quartic_bounds t).2)
+      omega13_zero
+      (fun t => (omega13_quadratic_quartic_bounds t).1)
+      (fun t => (omega13_quadratic_quartic_bounds t).2)
   · have hg := (((((((hasDerivAt_pow 4 x).const_mul (155925 : ℝ)).sub ((hasDerivAt_pow 2 x).const_mul (4365900 : ℝ))).add (hasDerivAt_const x (9823275 : ℝ))).mul (Real.hasDerivAt_sin x)).add ((((((hasDerivAt_pow 5 x).const_mul (-10395 : ℝ)).add ((hasDerivAt_pow 3 x).const_mul (1091475 : ℝ))).sub ((hasDerivAt_id' x).const_mul (9823275 : ℝ)))).mul (Real.hasDerivAt_cos x)))).div (hasDerivAt_pow 11 x) (pow_ne_zero 11 hx)
-    have hcongr : omegaThirteen =ᶠ[nhds x] fun y : ℝ => ((155925 * y ^ 4 - 4365900 * y ^ 2 + 9823275) * Real.sin y + (-10395 * y ^ 5 + 1091475 * y ^ 3 - 9823275 * y) * Real.cos y) / y ^ 11 := by
+    have hcongr : omega13 =ᶠ[nhds x] fun y : ℝ => ((155925 * y ^ 4 - 4365900 * y ^ 2 + 9823275) * Real.sin y + (-10395 * y ^ 5 + 1091475 * y ^ 3 - 9823275 * y) * Real.cos y) / y ^ 11 := by
       filter_upwards [isOpen_ne.mem_nhds hx] with y hy
-      exact omegaThirteen_of_ne_zero hy
+      exact omega13_of_ne_zero hy
     refine (hg.congr_of_eventuallyEq hcongr).congr_deriv ?_
-    rw [omegaFifteen_of_ne_zero hx]
+    rw [omega15_of_ne_zero hx]
     simp only [Pi.add_apply, Pi.sub_apply, Pi.mul_apply]
     push_cast
     field_simp [hx]; ring
@@ -1037,59 +1037,59 @@ theorem hasDerivAt_sinc_scale (t : ℝ) {ρ : ℝ} (hρ : ρ ≠ 0) :
     simpa using (hasDerivAt_id' ρ).mul_const t
   have hcomp := (hasDerivAt_sinc_all (ρ * t)).comp ρ hlin
   refine hcomp.congr_deriv ?_
-  rw [cos_sub_sinc_eq_omegaFive (ρ * t)]
+  rw [cos_sub_sinc_eq_omega5 (ρ * t)]
   field_simp [hρ]
 
-theorem hasDerivAt_omegaFive_scale (t : ℝ) {ρ : ℝ} (hρ : ρ ≠ 0) :
-    HasDerivAt (fun r : ℝ => omegaFive (r * t))
-      ((3 : ℝ) * (Real.sinc (ρ * t) - omegaFive (ρ * t)) / ρ) ρ := by
+theorem hasDerivAt_omega5_scale (t : ℝ) {ρ : ℝ} (hρ : ρ ≠ 0) :
+    HasDerivAt (fun r : ℝ => omega5 (r * t))
+      ((3 : ℝ) * (Real.sinc (ρ * t) - omega5 (ρ * t)) / ρ) ρ := by
   have hlin : HasDerivAt (fun r : ℝ => r * t) t ρ := by
     simpa using (hasDerivAt_id' ρ).mul_const t
-  have hcomp := (hasDerivAt_omegaFive_all (ρ * t)).comp ρ hlin
+  have hcomp := (hasDerivAt_omega5_all (ρ * t)).comp ρ hlin
   refine hcomp.congr_deriv ?_
-  rw [sinc_sub_omegaFive_eq_omegaSeven (ρ * t)]
+  rw [sinc_sub_omega5_eq_omega7 (ρ * t)]
   field_simp [hρ]; ring
 
-theorem hasDerivAt_omegaSeven_scale (t : ℝ) {ρ : ℝ} (hρ : ρ ≠ 0) :
-    HasDerivAt (fun r : ℝ => omegaSeven (r * t))
-      ((5 : ℝ) * (omegaFive (ρ * t) - omegaSeven (ρ * t)) / ρ) ρ := by
+theorem hasDerivAt_omega7_scale (t : ℝ) {ρ : ℝ} (hρ : ρ ≠ 0) :
+    HasDerivAt (fun r : ℝ => omega7 (r * t))
+      ((5 : ℝ) * (omega5 (ρ * t) - omega7 (ρ * t)) / ρ) ρ := by
   have hlin : HasDerivAt (fun r : ℝ => r * t) t ρ := by
     simpa using (hasDerivAt_id' ρ).mul_const t
-  have hcomp := (hasDerivAt_omegaSeven_all (ρ * t)).comp ρ hlin
+  have hcomp := (hasDerivAt_omega7_all (ρ * t)).comp ρ hlin
   refine hcomp.congr_deriv ?_
-  rw [omegaFive_sub_omegaSeven_eq_omegaNine (ρ * t)]
+  rw [omega5_sub_omega7_eq_omega9 (ρ * t)]
   field_simp [hρ]; ring
 
-theorem hasDerivAt_omegaNine_scale (t : ℝ) {ρ : ℝ} (hρ : ρ ≠ 0) :
-    HasDerivAt (fun r : ℝ => omegaNine (r * t))
-      ((7 : ℝ) * (omegaSeven (ρ * t) - omegaNine (ρ * t)) / ρ) ρ := by
+theorem hasDerivAt_omega9_scale (t : ℝ) {ρ : ℝ} (hρ : ρ ≠ 0) :
+    HasDerivAt (fun r : ℝ => omega9 (r * t))
+      ((7 : ℝ) * (omega7 (ρ * t) - omega9 (ρ * t)) / ρ) ρ := by
   have hlin : HasDerivAt (fun r : ℝ => r * t) t ρ := by
     simpa using (hasDerivAt_id' ρ).mul_const t
-  have hcomp := (hasDerivAt_omegaNine_all (ρ * t)).comp ρ hlin
+  have hcomp := (hasDerivAt_omega9_all (ρ * t)).comp ρ hlin
   refine hcomp.congr_deriv ?_
-  rw [omegaSeven_sub_omegaNine_eq_omegaEleven (ρ * t)]
+  rw [omega7_sub_omega9_eq_omega11 (ρ * t)]
   field_simp [hρ]; ring
 
-theorem hasDerivAt_omegaEleven_scale (t : ℝ) {ρ : ℝ} (hρ : ρ ≠ 0) :
-    HasDerivAt (fun r : ℝ => omegaEleven (r * t))
-      ((9 : ℝ) * (omegaNine (ρ * t) - omegaEleven (ρ * t)) / ρ) ρ := by
+theorem hasDerivAt_omega11_scale (t : ℝ) {ρ : ℝ} (hρ : ρ ≠ 0) :
+    HasDerivAt (fun r : ℝ => omega11 (r * t))
+      ((9 : ℝ) * (omega9 (ρ * t) - omega11 (ρ * t)) / ρ) ρ := by
   have hlin : HasDerivAt (fun r : ℝ => r * t) t ρ := by
     simpa using (hasDerivAt_id' ρ).mul_const t
-  have hcomp := (hasDerivAt_omegaEleven_all (ρ * t)).comp ρ hlin
+  have hcomp := (hasDerivAt_omega11_all (ρ * t)).comp ρ hlin
   refine hcomp.congr_deriv ?_
-  rw [omegaNine_sub_omegaEleven_eq_omegaThirteen (ρ * t)]
+  rw [omega9_sub_omega11_eq_omega13 (ρ * t)]
   field_simp [hρ]; ring
 
-theorem hasDerivAt_omegaThirteen_scale (t : ℝ) {ρ : ℝ} (hρ : ρ ≠ 0) :
-    HasDerivAt (fun r : ℝ => omegaThirteen (r * t))
-      ((11 : ℝ) * (omegaEleven (ρ * t) - omegaThirteen (ρ * t)) / ρ) ρ := by
+theorem hasDerivAt_omega13_scale (t : ℝ) {ρ : ℝ} (hρ : ρ ≠ 0) :
+    HasDerivAt (fun r : ℝ => omega13 (r * t))
+      ((11 : ℝ) * (omega11 (ρ * t) - omega13 (ρ * t)) / ρ) ρ := by
   have hlin : HasDerivAt (fun r : ℝ => r * t) t ρ := by
     simpa using (hasDerivAt_id' ρ).mul_const t
-  have hcomp := (hasDerivAt_omegaThirteen_all (ρ * t)).comp ρ hlin
+  have hcomp := (hasDerivAt_omega13_all (ρ * t)).comp ρ hlin
   refine hcomp.congr_deriv ?_
-  rw [omegaEleven_sub_omegaThirteen_eq_omegaFifteen (ρ * t)]
+  rw [omega11_sub_omega13_eq_omega15 (ρ * t)]
   field_simp [hρ]; ring
 
 end
 
-end TruthMines.UnitDistanceDensityThirteenDim
+end TruthMines.UnitDistanceDensity13D
