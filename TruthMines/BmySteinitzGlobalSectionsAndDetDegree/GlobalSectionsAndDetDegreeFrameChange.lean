@@ -56,11 +56,14 @@ This module formalizes the full `Scheme.{0}` architecture of Levent Alpöge's De
    - Proves the exact `Scheme.{0}` `GL_n(E)` covariance `wedgeNorm C a σ m s' t = ‖σ T.det‖ₑ * wedgeNorm C a σ m s t`
      and measure scaling `wedgeNorm C a σ m s t = a^(n * m / 2) * wedgeNorm C 1 σ m s t`.
    - Cancels the non-principal Steinitz ideal norm `N(I)` and the archimedean determinant factor
-     `∏_σ ‖σ T.det‖` to prove for **any two frames** `IsFrame C f i m ξ s t` and
+     `∏_σ ‖σ T.det‖` (under `0 < m`, `0 < a`, and positive finite source `wedgeNorm` at every
+     embedding) to prove for **any two frames** `IsFrame C f i m ξ s t` and
      `IsFrame C f i m ξ' s' t` sharing coordinate `t`:
      `detDegree C 1 ξ' s' t = detDegree C a ξ s t + finrank ℚ E * (n * m / 2 * Real.log a)`,
-     collapsing the full two-frame, two-coordinate `detDegree` clause of `DegreeIdentities`
-     equivalently (`↔`) to single-frame (`ξ' = ξ`) archimedean coordinate change `(s, t) ↦ (s', t')`.
+     and under `hcoord_repr` (existence of fixed-frame representations `IsFrame C f i m ξ s₀ t'`
+     with positive finite unit-scale wedge norms at every embedding) equates the full two-frame
+     `detDegree` clause to invariance of `∑_σ Real.log (wedgeNorm C 1 σ m · ·).toReal` across
+     fixed-frame representations `IsFrame C f i m ξ s₀ t'`.
 -/
 
 namespace TruthMines.BmySteinitzGlobalSectionsAndDetDegree
@@ -1109,15 +1112,16 @@ theorem bmyDetDegree_same_coord_frame_change
   simp_rw [harch_s', harch_a, Finset.sum_add_distrib, Finset.sum_const, hcard_emb, nsmul_eq_mul]
   linarith
 
-/-- **Exact Equivalence Collapse of `DegreeIdentities` Sub-clause 2e to Single-Frame Archimedean
-Coordinate Change**:
-under `Module.Finite (𝓞 E) (GlobalSections C f i m)` and `0 < wedgeNorm C a σ m s t < ⊤`,
-the full two-frame, two-coordinate `detDegree` clause
-`∀ ξ' s' t', IsFrame C f i m ξ' s' t' → detDegree C 1 ξ' s' t' = detDegree C a ξ s t + [E : ℚ] * (n * m / 2 * log a)`
-holds **if and only if** changing only the coordinate `(s, t) ↦ (s₀, t')` while keeping the
-**same** frame `ξ` (`IsFrame C f i m ξ s₀ t'`) preserves `∑_σ log (wedgeNorm C 1 σ m · ·).toReal`
-(under the mild existence hypothesis that every transcendental `t'` admits `s₀` representing `ξ`,
-which holds automatically whenever `D E C.field t' ≠ 0`). -/
+/-- **Exact Equivalence Collapse of `DegreeIdentities` Sub-clause 2e to Fixed-Frame Log-Sum
+Coordinate Invariance**:
+under `0 < m`, `0 < a`, `Module.Finite (𝓞 E) (GlobalSections C f i m)`, positive finite source
+wedge norms `∀ σ, 0 < wedgeNorm C a σ m s t ∧ wedgeNorm C a σ m s t < ⊤`, and `hcoord_repr`
+(existence for every target frame `(ξ', s', t')` of a representation `s₀` of `ξ` at `t'` satisfying
+`IsFrame C f i m ξ s₀ t'` with positive finite unit-scale wedge norms
+`0 < wedgeNorm C 1 σ m s₀ t' < ⊤` at every embedding `σ`), the full two-frame, two-coordinate
+`detDegree` clause holds **if and only if** every fixed-frame representation
+`IsFrame C f i m ξ s₀ t'` satisfies
+`∑_σ log (wedgeNorm C 1 σ m s₀ t').toReal = ∑_σ log (wedgeNorm C 1 σ m s t).toReal`. -/
 theorem bmyDetDegree_frame_change_iff_pure_coord_change
     {E : Type} [Field E] [NumberField E] (C : SmoothCurve E)
     {𝒳 : Scheme.{0}} (f : 𝒳 ⟶ Spec (.of (𝓞 E))) (i : C.X ⟶ 𝒳)

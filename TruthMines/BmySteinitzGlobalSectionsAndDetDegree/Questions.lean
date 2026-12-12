@@ -25,14 +25,15 @@ Registers the open conjecture and proved pure-kernel theorems for
   `HasValue p (algebraMap E C.field e) (σ e)` holds for every complex point `p` over `σ`,
   `integral C a σ m s t (σ ∘ c) ≤ a * C.mass σ m (∑ j, c j • s j) t` holds unconditionally across
   all `n, m, a, σ, s, t, c`, and exact equality (Sub-clause 2d of `DegreeIdentities`) holds
-  unconditionally for all rank-`1` frames (`n = 1`, `0 < m`) and for arbitrary `n` under countable
-  pole projection.
-* `BmyGlobalSectionsAndDetDegreeFrameChange` (**proved**): under `Module.Finite (𝓞 E) (GlobalSections C f i m)`
-  (Clause 4 of `SectionIdentities`), over every number field `E` (arbitrary class number `h_E ≥ 1`,
-  no `Module.Free (𝓞 E)` hypothesis, directly on Alpöge's `Scheme.{0}` `GlobalSections`, `IsFrame`,
-  `wedgeIndex`, `wedgeNorm`, and `detDegree`), Sub-clauses 2a & 2b of `DegreeIdentities` hold
-  unconditionally and any two frames `IsFrame C f i m ξ s t` and `IsFrame C f i m ξ' s' t` sharing
-  coordinate `t` satisfy
+  unconditionally for all rank-`1` frames (`n = 1`, `0 < m`) and for arbitrary `n` (`0 < m`) under
+  countable pole projection.
+* `BmyGlobalSectionsAndDetDegreeFrameChange` (**proved**): under `0 < m`, `0 < a`,
+  `Module.Finite (𝓞 E) (GlobalSections C f i m)` (Clause 4 of `SectionIdentities`), and positive
+  finite source wedge norms `0 < wedgeNorm C a σ m s t < ⊤` at every embedding `σ`, over every
+  number field `E` (arbitrary class number `h_E ≥ 1`, no `Module.Free (𝓞 E)` hypothesis, directly
+  on Alpöge's `Scheme.{0}` `GlobalSections`, `IsFrame`, `wedgeIndex`, `wedgeNorm`, and
+  `detDegree`), Sub-clauses 2a & 2b of `DegreeIdentities` hold and any two frames
+  `IsFrame C f i m ξ s t` and `IsFrame C f i m ξ' s' t` sharing coordinate `t` satisfy
   `detDegree C 1 ξ' s' t = detDegree C a ξ s t + finrank ℚ E * (n * m / 2 * Real.log a)`.
 -/
 
@@ -119,9 +120,11 @@ theorem bmySchemeHasValueAndIntegralMassIdentities_proved :
 
 /-- **Non-Free Steinitz `GlobalSections` Quotient and Fixed-Coordinate `detDegree` Frame-Change
 Theorem on `Scheme.{0}` (Sub-clauses 2a, 2b, and Fixed-Coordinate 2e of `DegreeIdentities`)**:
-under `Module.Finite (𝓞 E) (GlobalSections C f i m)` (Clause 4 of `SectionIdentities`), over
-**every** number field `E` (of arbitrary class number `h_E ≥ 1`), every `IsFrame C f i m ξ s t`
-satisfies `wedgeIndex (𝓞 E) ξ = Nat.card (GlobalSections C f i m ⧸ span ξ) ≠ 0`, and any two frames
+under `0 < m`, `0 < a`, `Module.Finite (𝓞 E) (GlobalSections C f i m)` (Clause 4 of
+`SectionIdentities`), and positive finite source wedge norms `0 < wedgeNorm C a σ m s t < ⊤` at
+every embedding `σ`, over **every** number field `E` (of arbitrary class number `h_E ≥ 1`), every
+`IsFrame C f i m ξ s t` satisfies
+`wedgeIndex (𝓞 E) ξ = Nat.card (GlobalSections C f i m ⧸ span ξ) ≠ 0`, and any two frames
 `(ξ, s, t)` and `(ξ', s', t)` sharing coordinate `t` satisfy
 `detDegree C 1 ξ' s' t = detDegree C a ξ s t + finrank ℚ E * (n * m / 2 * Real.log a)`. -/
 @[open_question, search_keys "GlobalSections" "detDegree" "IsFrame" "DegreeIdentities" "BogomolovMiyaokaYau"]
