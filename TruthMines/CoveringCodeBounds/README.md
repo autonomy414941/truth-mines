@@ -1,11 +1,68 @@
-# Composite Split-Radix Quotient Bounds and Primary-Projection Obstructions for `q`-ary Covering Codes
+# Covering codes over composite alphabets
 
-Formalizes an elementary-abelian split-radix quotient covering framework and a primary-component
-projection obstruction for composite-alphabet `q`-ary covering codes $K_q(n, R)$ (`covering-code-bounds`)
-in pure-kernel Lean 4 (`0 sorry`, `0 native_decide`, standard axioms `propext`, `Classical.choice`,
-`Quot.sound` only).
+This package constructs covering codes by splitting each letter into two
+components. It also proves a size obstruction by projecting onto either
+component. The Lean 4 proofs use only the standard axioms `propext`,
+`Classical.choice` and `Quot.sound`.
 
-## Mathematical Overview
+## Five candidate improvements at length eight
+
+The minimum size of a code covering all length-$n$ words on $q$ letters within
+Hamming distance $R$ is $K_q(n,R)$. Each theorem below proves the existence
+of a code with **exactly** the displayed size and radius **at most** $R$.
+These are upper bounds. The proofs leave optimality open.
+
+| Parameter | [Kéri's table](https://old.sztaki.hu/~keri/codes/6-21_tables.pdf) | Code size | Syndrome count | Theorem in `Paired` |
+|---|---:|---:|---:|---|
+| $K_{12}(8,2)$ | 323,040 (p. 4) | **248,832** | $3^3 \cdot 2^6$ | `twelvePairs` |
+| $K_{10}(8,3)$ | 11,968 (p. 3) | **10,000** | $2^4 \cdot 5^4$ | `tenTriples` |
+| $K_{12}(8,3)$ | 26,920 (p. 4) | **20,736** | $3^4 \cdot 2^8$ | `twelveTriples` |
+| $K_{18}(8,3)$ | 215,784 (p. 7) | **209,952** | $2^3 \cdot 3^8$ | `eighteenTriples` |
+| $K_{20}(8,3)$ | 380,160 (p. 8) | **320,000** | $2^7 \cdot 5^4$ | `twentyTriples` |
+
+Both 12-letter comparisons come from the size-26,920 bound for $K_{12}(7,2)$,
+by appending every possible letter or a single fixed letter, respectively.
+The other three entries are direct sums of length-four codes of radii one
+and two, with sizes $352 \cdot 34$, $1944 \cdot 111$ and $2816 \cdot 135$.
+The comparison also covers recent results from
+[Marosi, Table 1](https://arxiv.org/abs/2608.19872v3),
+[Quantavane](https://quantavane.com/achievements/covering-codes/),
+[AlexOnGidhup](https://github.com/AlexOnGidhup/improved-code-bounds/blob/687d880785a8b7afec9ada093bcad49578f84ba7/README.md),
+[Patzdorf](https://doi.org/10.5281/zenodo.23214556),
+[Hashimoto](https://doi.org/10.5281/zenodo.24867073) and
+[House of Vibe Research](https://doi.org/10.5281/zenodo.24908141).
+None of these sources reported matching or stronger bounds for the five entries.
+Priority is provisional.
+
+### How to check the constructions
+
+Each letter consists of two vectors. For example, a 20-letter symbol has
+two binary digits and one digit modulo five. The two check matrices then have
+16 binary columns of height seven and eight columns of height four modulo
+five. Both binary columns for a position belong to the same letter, so changing
+both digits and the digit modulo five still costs just one Hamming error.
+
+For each allowed set of at most $R$ positions, enumerate the two syndrome
+images of errors supported there. Form their Cartesian product **before**
+taking the union over position sets. This ensures both components can be
+corrected on the same positions. With $T$ possible second syndromes, bit
+$aT+b$ of the resulting integer records the pair $(a,b)$. Lean checks that
+all bits are set. For the 18-letter alphabet, 31 of the 56 triples suffice.
+
+Every syndrome therefore has a preimage of weight at most $R$. Subtracting
+such a preimage from any word gives a nearby kernel word. Surjectivity also
+gives the exact kernel size by dividing $q^8$ by the syndrome count. For
+example, the 20-letter case needs just 80,000 syndrome bits to certify
+coverage of $20^8$ words.
+
+Simulated annealing varied the columns to reduce the number of missing
+syndrome pairs. In the 20-letter case, the search started from the 10-letter
+code and added a second binary column at each position.
+The small matrices and support lists in [LengthEightCodes.lean](LengthEightCodes.lean)
+are the complete certificates. To replay them, run
+`lake build TruthMines.CoveringCodeBounds.LengthEightCodes` from the repository root.
+
+## Split-radix construction and projection obstruction
 
 When $q = p_L \cdot p_R$ is composite ($q \in \{6, 14, 15\}$), no finite field $\mathbb{F}_q$ exists,
 so classical $\mathbb{F}_q$-linear covering codes and prime-power $\mathbb{F}_p$-subfield constructions
@@ -35,7 +92,7 @@ and `no_senary_seven_two_fiveBinaryRank_splitKernel`):
   the full $6$-ary sphere-covering bound has large positive slack ($2^5 \cdot 3^2 = 288 < 561 = V_6(7, 2)$
   and $6^7 / 288 = 972 > 534$).
 
-## Three Candidate New Upper-Bound Improvements
+## Three candidate improvements from split-radix witnesses
 
 Checked against the dynamic-programming closure of Kéri's international tables, Florath
 (`arXiv:2606.09600`), Marosi (`arXiv:2608.19872v3`, September 2026), Arhan Canli / Quantavane
@@ -63,6 +120,10 @@ covering-code bounds previously reported in public releases:
 
 ## Module Structure
 
+- [PairedSyndromes.lean](PairedSyndromes.lean) proves `sparse_preimage` and
+  `hasExactCoveringCode_of_bitmap` for pairs of check matrices with blocks of columns.
+- [LengthEightCodes.lean](LengthEightCodes.lean) checks the five length-eight
+  codes above by kernel reduction.
 - `CoveringCodeFoundations.lean`: `Word`, `hammingDist`, `IsCoveringCode`, `HasCoveringBound`,
   `HasExactCoveringCode`, exact direct-sum and radius-length propagation, right-invertible additive
   fiber equivalence `kerProdEquivOfRightInverse`, `primaryProjection_card_le_of_jointCover`, and
