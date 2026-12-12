@@ -12,23 +12,22 @@ import Mathlib.Tactic.Ring
 # Reduced Binary Quadratic Forms and Pure-Kernel Imaginary Quadratic Class Numbers
 
 Certifies exact Gauss class numbers `h(D)` of negative fundamental discriminants `D < 0`
-(specifically `D(-m) = -4 m` for squarefree `m ≡ 1 (mod 4)` and `D(-m) = -m` for squarefree
-`m ≡ 3 (mod 4)`) directly from the canonical `Finset` of reduced primitive positive-definite
-binary quadratic forms `(a, b, c) ∈ ℤ × ℤ × ℤ`, with zero `native_decide` and zero unproved
-oracle assumptions:
+(`D(-m) = -m` for squarefree `m ≡ 3 (mod 4)` and `D(-m) = -4 m` for squarefree `m ≡ 1 or 2 (mod 4)`)
+directly from the canonical `Finset` of reduced primitive positive-definite binary quadratic forms
+`(a, b, c) ∈ ℤ × ℤ × ℤ`, with zero `native_decide` and zero unproved oracle assumptions:
 
 1. `IsReducedPosDefForm D a b c` and `reducedPosDefFormsFinset D` (`mem_reducedPosDefFormsFinset_iff`).
 2. Fail-closed modular arithmetic and prime-power root certification (`certifiedModRoots_sound`),
    combining an untrusted Tonelli–Shanks / Hensel / CRT witness generator with a short verified
    checker based on Euler's criterion, squarefree ramification, Euclid's lemma, and coprime
    residue injectivity.
-3. Exact pure-kernel class-number evaluations for the minimal `4`-prime counterexample to
+3. Exact pure-kernel class-number evaluations for the explicit `4`-prime counterexample to
    Das–De–Mondal (`arXiv:2604.23482v1`, Theorem 1.2, p. 3):
    - `P* = 5 * 13 * 101 * 109 = 715585` (`D(-P*) = -2862340`):
      `imagQuadFormClassNumber 715585 = 480` (`480 ≡ 32 (mod 64)`),
    - `n* = P* * 131 = 93741635` (`D(-n*) = -93741635`):
      `imagQuadFormClassNumber 93741635 = 2336` (`2336 ≡ 32 (mod 64)`),
-   as well as `P₀ = 5 * 29 * 37 * 53 = 284345` (`D(-P₀) = -1137380`):
+   as well as the auxiliary product `P₀ = 5 * 29 * 37 * 53 = 284345` (`D(-P₀) = -1137380`):
    `imagQuadFormClassNumber 284345 = 800` (`800 ≡ 32 (mod 64)`).
 -/
 
@@ -68,10 +67,11 @@ def reducedPosDefFormsFinset (D : ℤ) : Finset (ℤ × ℤ × ℤ) :=
   (Finset.Icc 1 (Nat.sqrt ((-D).toNat / 3))).biUnion (reducedFormsForA D)
 
 /-- Fundamental discriminant `D(-m)` of the imaginary quadratic field `ℚ(√(-m))` for positive
-squarefree `m` (`-4 m` when `m ≡ 1 (mod 4)` and `-m` when `m ≡ 3 (mod 4)`, matching
-Das–De–Mondal, `arXiv:2604.23482v1`, §3, p. 9). -/
+squarefree `m`: `-m` when `m ≡ 3 (mod 4)` (so `-m ≡ 1 (mod 4)`), and `-4 m` when
+`m ≡ 1 or 2 (mod 4)` (matching Das–De–Mondal, `arXiv:2604.23482v1`, §3, p. 9 for odd squarefree `m`,
+and returning `-4 m` for even squarefree `m ≡ 2 (mod 4)`). -/
 def imagQuadDiscriminant (m : ℕ) : ℤ :=
-  if m % 4 = 1 then -4 * (m : ℤ) else -(m : ℤ)
+  if m % 4 = 3 then -(m : ℤ) else -4 * (m : ℤ)
 
 /-- Gauss form class number `h(D(-m))`: cardinality of reduced primitive positive-definite binary
 quadratic forms of discriminant `imagQuadDiscriminant m`. Note: this count equals the ideal class
@@ -2193,7 +2193,7 @@ theorem certifiedClassNumber3Mod8_sound
       · exact Nat.le_sqrt.mpr hlo
     have hdisc : imagQuadDiscriminant n = -(n : ℤ) := by
       dsimp [imagQuadDiscriminant]
-      have : n % 4 ≠ 1 := by omega
+      have : n % 4 = 3 := by omega
       simp only [this, ↓reduceIte]
     dsimp [imagQuadFormClassNumber]
     rw [hdisc, card_reducedPosDefFormsFinset_eq_sum]
@@ -2294,7 +2294,9 @@ theorem certifiedClassNumber1Mod4_sound
         omega
       · exact Nat.le_sqrt.mpr hlo
     have hdisc : imagQuadDiscriminant P = -4 * (P : ℤ) := by
-      dsimp [imagQuadDiscriminant]; simp only [hP4, ↓reduceIte]
+      dsimp [imagQuadDiscriminant]
+      have : P % 4 ≠ 3 := by omega
+      simp only [this, ↓reduceIte]
     dsimp [imagQuadFormClassNumber]
     rw [hdisc, card_reducedPosDefFormsFinset_eq_sum]
     have htonat : ((-(-4 * (P : ℤ))).toNat) = 4 * P := by
@@ -2309,7 +2311,7 @@ theorem certifiedClassNumber1Mod4_sound
       hcert
     rw [← hsum, ← Finset.Ico_add_one_right_eq_Icc, Nat.add_comm 1 maxA]
 
-/-! ## Section 6: Machine-Checked Class Numbers for the `4`-Prime Counterexamples -/
+/-! ## Section 6: Machine-Checked Class Numbers for `715585`, `93741635`, and `284345` -/
 
 /-- Squarefree proof helper for products of pairwise distinct primes. -/
 theorem squarefree_4_primes {p₁ p₂ p₃ p₄ : ℕ}
@@ -2335,20 +2337,20 @@ theorem squarefree_4_primes {p₁ p₂ p₃ p₄ : ℕ}
       (hp₃.coprime_iff_not_dvd.mpr (fun h => h34 ((Nat.prime_dvd_prime_iff_eq hp₃ hp₄).mp h)))
   exact (Nat.squarefree_mul hcop123_4).mpr ⟨hsq123, hp₄.squarefree⟩
 
-theorem squarefree_minCounterexampleP : Squarefree 715585 := by
+theorem squarefree_715585 : Squarefree 715585 := by
   have heq : (715585 : ℕ) = 5 * 13 * 101 * 109 := by norm_num
   rw [heq]
   exact squarefree_4_primes (by norm_num) (by norm_num) (by norm_num) (by norm_num)
     (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
 
-theorem squarefree_minCounterexampleN : Squarefree 93741635 := by
+theorem squarefree_93741635 : Squarefree 93741635 := by
   have heq : (93741635 : ℕ) = 715585 * 131 := by norm_num
   rw [heq]
   have hq : Nat.Prime 131 := by norm_num
   have hcop : Nat.Coprime 715585 131 := by decide
-  exact (Nat.squarefree_mul hcop).mpr ⟨squarefree_minCounterexampleP, hq.squarefree⟩
+  exact (Nat.squarefree_mul hcop).mpr ⟨squarefree_715585, hq.squarefree⟩
 
-theorem squarefree_waterhouseCounterexampleP : Squarefree 284345 := by
+theorem squarefree_284345 : Squarefree 284345 := by
   have heq : (284345 : ℕ) = 5 * 29 * 37 * 53 := by norm_num
   rw [heq]
   exact squarefree_4_primes (by norm_num) (by norm_num) (by norm_num) (by norm_num)
@@ -2357,9 +2359,9 @@ theorem squarefree_waterhouseCounterexampleP : Squarefree 284345 := by
 set_option maxHeartbeats 4000000 in
 /-- Exact Gauss form class number `h(-715585) = h(D(-715585)) = 480` (`D = -2862340`,
 `480 ≡ 32 (mod 64)`). -/
-theorem imagQuadFormClassNumber_minCounterexampleP :
+theorem imagQuadFormClassNumber_715585 :
     imagQuadFormClassNumber 715585 = 480 := by
-  apply certifiedClassNumber1Mod4_sound squarefree_minCounterexampleP (by decide)
+  apply certifiedClassNumber1Mod4_sound squarefree_715585 (by decide)
     (nonRes := [3, 19, 23, 29])
     (candPrimes := [5, 7, 11, 13, 17, 31])
     (maxA := 976)
@@ -2368,9 +2370,9 @@ theorem imagQuadFormClassNumber_minCounterexampleP :
 set_option maxHeartbeats 16000000 in
 /-- Exact Gauss form class number `h(-93741635) = h(D(-93741635)) = 2336` (`D = -93741635`,
 `2336 ≡ 32 (mod 64)`). -/
-theorem imagQuadFormClassNumber_minCounterexampleN :
+theorem imagQuadFormClassNumber_93741635 :
     imagQuadFormClassNumber 93741635 = 2336 := by
-  apply certifiedClassNumber3Mod8_sound squarefree_minCounterexampleN (by decide)
+  apply certifiedClassNumber3Mod8_sound squarefree_93741635 (by decide)
     (nonRes := [7, 11, 17, 19, 23, 41, 43, 53, 59, 61, 67])
     (candPrimes := [3, 5, 13, 29, 31, 37, 47, 71, 73])
     (maxA := 5589)
@@ -2379,9 +2381,9 @@ theorem imagQuadFormClassNumber_minCounterexampleN :
 set_option maxHeartbeats 4000000 in
 /-- Exact Gauss form class number `h(-284345) = h(D(-284345)) = 800` (`D = -1137380`,
 `800 ≡ 32 (mod 64)`). -/
-theorem imagQuadFormClassNumber_waterhouseCounterexampleP :
+theorem imagQuadFormClassNumber_284345 :
     imagQuadFormClassNumber 284345 = 800 := by
-  apply certifiedClassNumber1Mod4_sound squarefree_waterhouseCounterexampleP (by decide)
+  apply certifiedClassNumber1Mod4_sound squarefree_284345 (by decide)
     (nonRes := [17])
     (candPrimes := [3, 5, 7, 11, 13, 19, 23])
     (maxA := 615)

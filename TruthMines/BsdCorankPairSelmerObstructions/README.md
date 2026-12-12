@@ -17,9 +17,9 @@ tangent-plane lift obstructions on congruent number elliptic curves $E_n : y^2 =
        together with `Squarefree 715585` and `Squarefree 93741635` (ensuring `imagQuadFormClassNumber`
        equals the ideal class number $h(\mathbb{Q}(\sqrt{-m}))$ of the quadratic field);
      - Hypothesis (a): exact $\mathbb{F}_2$-rank $\operatorname{rank}_{\mathbb{F}_2}(A_{P^*}) = 3 = t - 1$
-       (`dasDeMondalMatrix_minCounterexample_rank`);
+       (`dasDeMondalMatrix_counterexample_rank`);
      - Hypothesis (b): $(p_i / 131) = +1$ for every $i \in \{0, 1, 2, 3\}$
-       (`minCounterexample_legendre_residues_at_131`);
+       (`dasDeMondalCounterexample_legendre_at_131`);
      - Scope note on Hypothesis (c): Theorem 1.2(c) assumes finiteness of the Galois-cohomological
        group $\amalg(E_n/\mathbb{Q})[2]$, which is not formalized as Galois cohomology in Mathlib.
        Externally, $\amalg(E_n/\mathbb{Q})[2]$ is unconditionally finite for every nonzero squarefree
@@ -34,22 +34,19 @@ tangent-plane lift obstructions on congruent number elliptic curves $E_n : y^2 =
        of area $93741635$ and an affine rational point `pt` on $E_{93741635}$ constructed from
        $(13, 684, 13499, 7723)$ on $(P^*, P^*)$ satisfying both `¬ IsTwoTorsionPoint pt` and genuine
        infinite order `∀ m : ℤ, m ≠ 0 → m • pt ≠ 0`
-       (`minCounterexample_congruent_and_infinite_order_point`, `infiniteOrder_of_kummerNonTorsion`);
+       (`congruent_and_infiniteOrder_93741635`, `infiniteOrder_of_kummerNonTorsion`);
      - Certified Gauss reduced positive-definite binary quadratic form class numbers:
-       $h(-93741635) = 2336 \equiv 32 \pmod{64}$ (`imagQuadFormClassNumber_minCounterexampleN`)
-       and $h(-715585) = 480 \equiv 32 \pmod{64}$ (`imagQuadFormClassNumber_minCounterexampleP`),
+       $h(-93741635) = 2336 \equiv 32 \pmod{64}$ (`imagQuadFormClassNumber_93741635`)
+       and $h(-715585) = 480 \equiv 32 \pmod{64}$ (`imagQuadFormClassNumber_715585`),
        refuting Theorem 1.2's predicted congruence $h(-n) \equiv h(-P) + 2^{t+1} \pmod{2^{t+2}}$.
-   - Auxiliary primary Gaussian homomorphism and Waterhouse splitting computations
+   - Auxiliary primary Gaussian homomorphism and `4`-prime biquadratic computations
      (`GaussianBiquadraticDiagonalTorsor.lean`): proves multiplicativity of `primaryQuarticSign U V`
      for primary Gaussian integers (`primaryQuarticSign_gaussianMul`), and proves on the auxiliary
      `4`-prime product $P_0 = 5 \cdot 29 \cdot 37 \cdot 53 = 284345 = 185 \cdot 1537$ that
-     $E_{3790603195}$ ($q_1 = 13331$) has Mordell–Weil rank $\ge 2$ (`freeRankPair_counterexampleN₁`),
-     $h(-284345) = 800 \equiv 32 \pmod{64}$ (`imagQuadFormClassNumber_waterhouseCounterexampleP`),
-     and $E_{414859355}$ ($q_2 = 1459$) has an everywhere locally soluble diagonal `2`-covering
-     $(P_0, P_0)$ (`adelicTwoCoveringSoluble_counterexampleN₂`). *(Informal mathematical commentary:
-     in Eq. (4.11) of `arXiv:2604.23482v1` both sides equal $-1$ on $P_0$, because $(-1 / P_v)_4 = +1$
-     when $|v| = 2$ is even; the sign discrepancy in the proof of Theorem 1.2 on p. 13 arises after
-     Eq. (4.11) when passing to even-weight splittings.)*
+     $E_{3790603195}$ ($q = 13331$) has Mordell–Weil rank $\ge 2$ (`freeRankPair_3790603195`),
+     $h(-284345) = 800 \equiv 32 \pmod{64}$ (`imagQuadFormClassNumber_284345`),
+     and $E_{414859355}$ ($q = 1459$) has an everywhere locally soluble diagonal `2`-covering
+     $(P_0, P_0)$ (`adelicTwoCoveringSoluble_414859355`).
 
 2. **Adelic Diagonal `2`-Covering Solubility and Restricted Tangent-Plane Lift Separation ($E_{2035}$ vs. $E_{25715}$)**:
    - Both $n_1 = 2035 = 5 \cdot 37 \cdot 11$ and $n_2 = 25715 = 5 \cdot 37 \cdot 139$ ($P = 185 = 5 \cdot 37$,

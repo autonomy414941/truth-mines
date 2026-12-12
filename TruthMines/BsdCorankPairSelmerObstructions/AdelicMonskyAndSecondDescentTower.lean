@@ -10,13 +10,13 @@ import Mathlib.NumberTheory.Padics.RingHoms
 import TruthMines.BsdCorankPairSelmerObstructions.WeierstrassTwoDescentAndHeight
 
 /-!
-# True Adelic First-Descent and Cassels Tangent-Plane Second-Descent (`4`-Selmer) Annihilation
+# Adelic Diagonal `2`-Covering Solubility and Restricted Tangent-Plane Lift Obstructions
 
-This module constructs the true adelic `ℝ × ∏_{ℓ prime} ℚ_[ℓ]` first-descent (`2`-Selmer) and
-Cassels tangent-plane second-descent (`4`-Selmer) tower directly on the Heath-Brown–Monsky
+This module constructs adelic `ℝ × ∏_{ℓ prime} ℚ_[ℓ]` diagonal `2`-covering solubility and
+restricted Cassels-style tangent-plane square-lift predicates directly on the Heath-Brown–Monsky
 biquadratic coverings of `congruentCurve n : WeierstrassCurve ℚ`:
 
-1. **True Adelic Two-Covering Solubility (`AdelicTwoCoveringSoluble`)**:
+1. **Adelic Diagonal Two-Covering Solubility (`AdelicTwoCoveringSoluble`)**:
    Defined genuinely over `ℝ` and `∀ (ℓ : ℕ) [Fact ℓ.Prime], ℚ_[ℓ]` (`Padic ℓ`). Using
    `hensels_lemma`, conic reduction to the diagonal Fermat quartic `P x² = 4 q² u⁴ + v⁴`, and
    Mathlib's `jacobiSum_mul_jacobiSum_inv` (`|J(χ, χ²)| = √ℓ`), we prove unconditionally that for
@@ -25,26 +25,29 @@ biquadratic coverings of `congruentCurve n : WeierstrassCurve ℚ`:
    two-covering `(P, P)` is everywhere locally soluble over `ℝ` and `ℚ_[ℓ]` for **all** primes `ℓ`
    (`adelicTwoCoveringSoluble_diagonal_family`).
 
-2. **Cassels Tangent-Plane Second-Descent (`4`-Selmer) Framework**:
-   On the diagonal two-covering `C_{P, P} : P X² + q Y² = Z², P X² - q Y² = W²` with Gaussian sum
-   decomposition `P = U_P² + V_P²` and conic witness `P x₁² + q y₁² = z₁²`, we introduce the
+2. **Restricted Tangent-Plane Lift System and Valuation Theorem**:
+   On the diagonal two-covering `C_{P, P} : P X² + q Y² = Z², P X² - q Y² = W²` with fixed Gaussian
+   sum decomposition `P = U_P² + V_P²` and conic witness `P x₁² + q y₁² = z₁²`, we introduce the
    rational tangent linear forms `tangentFirst`, `tangentGaussian`, `tangentDiag` and their duals,
    prove their universal even-divisor square-product identities over any commutative ring, prove
    strict positivity on `C_{P, P}(ℝ)`, and prove our three-regime valuation theorem
    (`cassels_tangent_even_val_outside_bad_primes`) showing that **no odd prime outside `2 P q`**
-   (even primes dividing `z₁`!) can appear with odd valuation on any primitive integral solution.
+   (even primes dividing `z₁`) can appear with odd valuation on any primitive integral solution.
 
-3. **Adelic Tangent-Plane Lift Separation on `E_{2035}` vs. `E_{25715}`**:
+3. **Restricted Adelic Tangent-Plane Lift Separation on `E_{2035}` vs. `E_{25715}`**:
    Whereas `congruentCurve (185 * 11)` (`n = 2035`, proved in
    `UnconditionalCorankPairShaAndClassRank.lean` to have Mordell–Weil rank `≥ 2`) admits the
-   surviving bad-supported adelic tangent-plane lift `(d₁, d₃) = (10, 22)` witnessed by
+   surviving bad-supported tangent-plane lift `(d₁, d₃) = (10, 22)` witnessed by
    `(1, 4, 19, 3)`, its companion diagonal-soluble curve `congruentCurve (185 * 139)` (`n = 25715`,
-   sharing `AdelicTwoCoveringSoluble 25715 185 185`) admits **zero** bad-supported adelic
-   tangent-plane lifts (`FirstTangentLiftAt` at `(1, 1, 18)` and `GaussianTangentLiftAt` at
-   `(-11, 8)` with `d₁, d₃` supported on `{±1, 2, 5, 37, 139}`) over `{ℝ, ℚ_[2], ℚ_[5], ℚ_[37]}`
+   sharing `AdelicTwoCoveringSoluble 25715 185 185`) admits **zero** bad-supported local solutions
+   to the restricted predicates `FirstTangentLiftAt` at `(1, 1, 18)` and `GaussianTangentLiftAt` at
+   `(-11, 8)` with `d₁, d₃` supported on `{±1, 2, 5, 37, 139}` over `{ℝ, ℚ_[2], ℚ_[5], ℚ_[37]}`
    (`no_adelicFourCoveringLift_corankPair_obstructed`): local square classes at `ℚ_[5]` and
    `ℚ_[37]` translate the biquadratic characters `(139 / 5)₄ = -1` and `(139 / 37)₄ = -1` into
-   contradictory mod-two parity equations `1 ≡ 0 (mod 2)` on `C_{185, 185}`.
+   incompatible mod-two parity equations on `C_{185, 185}`. (Scope note: these theorems apply to the
+   explicit restricted predicates `FirstTangentLiftAt` and `GaussianTangentLiftAt` at fixed
+   conic/Gaussian decompositions; no isomorphism with the full cohomological `4`-Selmer group or
+   exact `2`-Selmer corank `2` on `E_{25715}` is claimed.)
 -/
 
 namespace TruthMines.BsdCorankPairSelmerObstructions
@@ -992,7 +995,7 @@ theorem adelicTwoCoveringSoluble_diagonal_family {P q : ℤ}
             linear_combination hX₁_sq
 
 
-/-! ## Section B: Cassels Tangent-Plane Second-Descent (`4`-Selmer) System and Valuation Theorem -/
+/-! ## Section B: Restricted Tangent-Plane Lift Forms and Valuation Theorem -/
 
 /-- First conic tangent linear form `L₁(X, Y, Z) = z₁ Z + P x₁ X + q y₁ Y` attached to a conic
 point `P x₁² + q y₁² = z₁²`. -/
@@ -1697,14 +1700,15 @@ theorem cassels_tangent_even_val_outside_bad_primes {ℓ : ℕ} [hℓ : Fact ℓ
           exact ⟨fun _ ↦ ⟨m - e, by omega⟩, fun _ ↦ ⟨e, by omega⟩⟩
   exact ⟨hL4_even.1, hL4_even.2, hL3_even.1, hL3_even.2, hL1_even.1, hL1_even.2⟩
 
-/-! ## Section C: True Adelic `4`-Selmer Lift Obstruction on Twin Corank-Two Curves -/
+/-! ## Section C: Restricted Adelic Tangent-Plane Lift Obstructions on `E_{2035}` vs. `E_{25715}` -/
 
 /-- A nonzero squarefree integer `d` whose odd prime factors all divide `P` or `q`. -/
 def IsBadSupportedSquarefree (P q d : ℤ) : Prop :=
   d ≠ 0 ∧ Squarefree d.natAbs ∧
     ∀ p : ℕ, p.Prime → p ∣ d.natAbs → p = 2 ∨ (p : ℤ) ∣ P ∨ (p : ℤ) ∣ q
 
-/-- Cassels first-conic tangent `4`-covering lift condition at a field `K` (`ℝ` or `ℚ_[ℓ]`). -/
+/-- Restricted first-conic tangent-plane square-lift condition at a field `K` (`ℝ` or `ℚ_[ℓ]`)
+with fixed conic witness `(x₁, y₁, z₁)`. -/
 def FirstTangentLiftAt (K : Type*) [Field K] (P q x₁ y₁ z₁ d₁ : ℤ) (x y z w : K) : Prop :=
   let L₁ := tangentFirst P q x₁ y₁ z₁ x y z
   let L₁' := tangentFirstDual P q x₁ y₁ z₁ x y z
@@ -1716,8 +1720,8 @@ def FirstTangentLiftAt (K : Type*) [Field K] (P q x₁ y₁ z₁ d₁ : ℤ) (x 
     2 * (q : K) * L₁ * L₄' = (d₁ : K) * u ^ 2 ∨
     2 * (P : K) * (q : K) ^ 2 * L₁' * L₄' = (d₁ : K) * u ^ 2)
 
-/-- Cassels Gaussian-biquadratic tangent `4`-covering lift condition at a field `K`
-(`ℝ` or `ℚ_[ℓ]`). -/
+/-- Restricted Gaussian-biquadratic tangent-plane square-lift condition at a field `K`
+(`ℝ` or `ℚ_[ℓ]`) with fixed sum-of-two-squares decomposition `(uP, vP)`. -/
 def GaussianTangentLiftAt (K : Type*) [Field K] (P q uP vP d₃ : ℤ) (x _y z w : K) : Prop :=
   let L₃ := tangentGaussian P uP vP x z w
   let L₃' := tangentGaussianDual P uP vP x z w
@@ -1729,8 +1733,10 @@ def GaussianTangentLiftAt (K : Type*) [Field K] (P q uP vP d₃ : ℤ) (x _y z w
     2 * (q : K) * L₃ * L₄' = (d₃ : K) * u ^ 2 ∨
     2 * (q : K) * L₃' * L₄' = (d₃ : K) * u ^ 2)
 
-/-- True adelic `4`-Selmer lift `(d₁, d₃)` on the diagonal `2`-covering `C_{P, P}` over
-`ℝ × ∏_{ℓ prime} ℚ_[ℓ]`. -/
+/-- Restricted bad-supported adelic tangent-plane lift `(d₁, d₃)` on the diagonal `2`-covering
+`C_{P, P}` over `ℝ × ∏_{ℓ prime} ℚ_[ℓ]` (requiring simultaneous local solutions to
+`FirstTangentLiftAt` and `GaussianTangentLiftAt` at fixed decompositions `(x₁, y₁, z₁)` and
+`(uP, vP)`). -/
 def AdelicFourCoveringLift (P q uP vP x₁ y₁ z₁ d₁ d₃ : ℤ) : Prop :=
   IsBadSupportedSquarefree P q d₁ ∧
   IsBadSupportedSquarefree P q d₃ ∧

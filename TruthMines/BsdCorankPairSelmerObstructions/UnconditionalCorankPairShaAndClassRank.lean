@@ -59,13 +59,14 @@ open WeierstrassCurve Matrix
 
 /-! ## Section 1: Unconditional Mordell–Weil Rank `≥ 2` on `E_{2035}` -/
 
-/-- Exact biquadratic two-covering solution `(1, 4, 19, 3)` on `(185, 185)` for `n = 2035`. -/
-theorem biquadratic_witness1_2035 :
+/-- Exact diagonal biquadratic two-covering solution `(1, 4, 19, 3)` on `(185, 185)` for
+`n = 2035`. -/
+theorem biquadratic_diagWitness_2035 :
     BiquadraticTorsorEq 2035 185 185 1 4 19 3 := by
   constructor <;> norm_num
 
-/-- Exact biquadratic two-covering solution `(9, 2, 25, 37)` on `(37, 5)` for `n = 2035`. -/
-theorem biquadratic_witness2_2035 :
+/-- Exact split biquadratic two-covering solution `(9, 2, 25, 37)` on `(37, 5)` for `n = 2035`. -/
+theorem biquadratic_splitWitness_2035 :
     BiquadraticTorsorEq 2035 37 5 9 2 25 37 := by
   constructor <;> norm_num
 
@@ -78,8 +79,8 @@ theorem freeRankPair_twin_2035 :
   have hn_nz : (2035 : ℤ) ≠ 0 := ne_of_gt hn_pos
   have h5p : Nat.Prime 5 := by norm_num
   have h11p : Nat.Prime 11 := by norm_num
-  let P₁ := pointOfTorsorSolution hn_nz (by norm_num) biquadratic_witness1_2035
-  let P₂ := pointOfTorsorSolution hn_nz (by norm_num) biquadratic_witness2_2035
+  let P₁ := pointOfTorsorSolution hn_nz (by norm_num) biquadratic_diagWitness_2035
+  let P₂ := pointOfTorsorSolution hn_nz (by norm_num) biquadratic_splitWitness_2035
   have h185_ne1 : ratSquareClassOf (185 : ℚ) (by norm_num) ≠ 1 :=
     ratSquareClassOf_ne_one_of_prime_exact h5p (by norm_num) (by norm_num) (by decide)
   have h2035_ne1 : ratSquareClassOf (2035 : ℚ) (by norm_num) ≠ 1 :=
@@ -101,7 +102,7 @@ theorem freeRankPair_twin_2035 :
       Additive.ofMul (1, ratSquareClassOf (185 : ℚ) (by norm_num)) := by
     have hk := kummerHom_pointOfTorsorSolution hn_nz
       (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
-      biquadratic_witness1_2035
+      biquadratic_diagWitness_2035
     rw [hk]
     apply congrArg Additive.ofMul
     apply Prod.ext
@@ -114,7 +115,7 @@ theorem freeRankPair_twin_2035 :
         ratSquareClassOf (5 : ℚ) (by norm_num)) := by
     have hk := kummerHom_pointOfTorsorSolution hn_nz
       (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
-      biquadratic_witness2_2035
+      biquadratic_splitWitness_2035
     rw [hk]
     apply congrArg Additive.ofMul
     apply Prod.ext
@@ -228,9 +229,11 @@ def AdelicShaTwoTorsorClasses (n : ℤ) : Set (ℤ × ℤ) :=
     AdelicTwoCoveringSoluble n p.1 p.2 ∧
     ¬ BiquadraticTorsorSoluble n p.1 p.2}
 
-/-- **Unconditional Finiteness of `2`-Covering `Sha[2]` Torsor Classes**:
-for every nonzero integer `n ≠ 0`, `AdelicShaTwoTorsorClasses n` is finite (bounded inside
-`[-|2 n|, |2 n|]²`). -/
+/-- **Finiteness of Restricted Divisor-Pair `2`-Covering Torsors**:
+for every nonzero integer `n ≠ 0`, `AdelicShaTwoTorsorClasses n` is finite because every element is
+a pair of divisors of `2 n` bounded inside the finite box `[-|2 n|, |2 n|]²` (an elementary
+divisor-box finiteness lemma on `AdelicShaTwoTorsorClasses n`, rather than a Galois-cohomological
+theorem on `Sha(E_n/ℚ)[2]`). -/
 theorem adelicShaTwoTorsorClasses_finite {n : ℤ} (hn : n ≠ 0) :
     (AdelicShaTwoTorsorClasses n).Finite := by
   let B : ℤ := ((2 * n).natAbs : ℤ)
@@ -324,29 +327,29 @@ private theorem legendreSym_eq_neg_one_of_int_mod_zero (p : ℕ) [Fact p.Prime] 
     exact False.elim (h2_ne0 h2z)
   · exact hm1
 
-/-- The minimal `4`-prime tuple `(5, 13, 101, 109)` (`P* = 715585`) and `q* = 131`
+/-- Explicit `4`-prime tuple `(5, 13, 101, 109)` (`P* = 715585`) and `q* = 131`
 (`n* = 93741635`) refuting Das–De–Mondal Theorem 1.2. -/
-def minCounterexamplePrimes : Fin 4 → ℕ
+def dasDeMondalCounterexamplePrimes : Fin 4 → ℕ
   | ⟨0, _⟩ => 5
   | ⟨1, _⟩ => 13
   | ⟨2, _⟩ => 101
   | ⟨3, _⟩ => 109
 
-theorem minCounterexamplePrimes_prime_and_mod8 :
-    (∀ i : Fin 4, (minCounterexamplePrimes i).Prime) ∧
-    (∀ i : Fin 4, minCounterexamplePrimes i % 8 = 5) ∧
-    Function.Injective minCounterexamplePrimes ∧
-    (Finset.univ : Finset (Fin 4)).prod minCounterexamplePrimes = 715585 := by
+theorem dasDeMondalCounterexamplePrimes_prime_and_mod8 :
+    (∀ i : Fin 4, (dasDeMondalCounterexamplePrimes i).Prime) ∧
+    (∀ i : Fin 4, dasDeMondalCounterexamplePrimes i % 8 = 5) ∧
+    Function.Injective dasDeMondalCounterexamplePrimes ∧
+    (Finset.univ : Finset (Fin 4)).prod dasDeMondalCounterexamplePrimes = 715585 := by
   refine ⟨?_, ?_, ?_, ?_⟩
-  · intro i; fin_cases i <;> dsimp [minCounterexamplePrimes] <;> norm_num
-  · intro i; fin_cases i <;> dsimp [minCounterexamplePrimes] <;> decide
+  · intro i; fin_cases i <;> dsimp [dasDeMondalCounterexamplePrimes] <;> norm_num
+  · intro i; fin_cases i <;> dsimp [dasDeMondalCounterexamplePrimes] <;> decide
   · intro i j hij
     fin_cases i <;> fin_cases j <;>
-      dsimp [minCounterexamplePrimes] at hij <;> first | rfl | omega
+      dsimp [dasDeMondalCounterexamplePrimes] at hij <;> first | rfl | omega
   · decide
 
-/-- Explicit `4 × 4` matrix over `ZMod 2` equal to `dasDeMondalMatrix minCounterexamplePrimes`. -/
-def minCounterexampleExplicitMatrix : Matrix (Fin 4) (Fin 4) (ZMod 2) :=
+/-- Explicit `4 × 4` matrix over `ZMod 2` equal to `dasDeMondalMatrix dasDeMondalCounterexamplePrimes`. -/
+def dasDeMondalCounterexampleMatrix : Matrix (Fin 4) (Fin 4) (ZMod 2) :=
   fun i j =>
     match i.val, j.val with
     | 0, 0 => 1 | 0, 1 => 1
@@ -355,9 +358,9 @@ def minCounterexampleExplicitMatrix : Matrix (Fin 4) (Fin 4) (ZMod 2) :=
     | 3, 1 => 1 | 3, 2 => 1
     | _, _ => 0
 
-theorem dasDeMondalMatrix_minCounterexample_eq :
-    dasDeMondalMatrix minCounterexamplePrimes minCounterexamplePrimes_prime_and_mod8.1 =
-      minCounterexampleExplicitMatrix := by
+theorem dasDeMondalMatrix_counterexample_eq :
+    dasDeMondalMatrix dasDeMondalCounterexamplePrimes dasDeMondalCounterexamplePrimes_prime_and_mod8.1 =
+      dasDeMondalCounterexampleMatrix := by
   haveI h5p : Fact (Nat.Prime 5) := ⟨by norm_num⟩
   haveI h13p : Fact (Nat.Prime 13) := ⟨by norm_num⟩
   haveI h101p : Fact (Nat.Prime 101) := ⟨by norm_num⟩
@@ -375,14 +378,14 @@ theorem dasDeMondalMatrix_minCounterexample_eq :
   have hl31 : @legendreSym 109 h109p 13 = -1 := legendreSym_eq_neg_one_of_int_mod_zero 109 (by omega) 13 (by norm_num)
   have hl32 : @legendreSym 109 h109p 101 = -1 := legendreSym_eq_neg_one_of_int_mod_zero 109 (by omega) 101 (by norm_num)
   have hker_eval : ∀ i j : Fin 4, i ≠ j →
-      dasDeMondalOffDiag minCounterexamplePrimes
-        minCounterexamplePrimes_prime_and_mod8.1 i j =
-      minCounterexampleExplicitMatrix i j := by
+      dasDeMondalOffDiag dasDeMondalCounterexamplePrimes
+        dasDeMondalCounterexamplePrimes_prime_and_mod8.1 i j =
+      dasDeMondalCounterexampleMatrix i j := by
     intro i j hij
     fin_cases i <;> fin_cases j
     all_goals first
       | exact False.elim (hij rfl)
-      | (dsimp [dasDeMondalOffDiag, minCounterexamplePrimes, minCounterexampleExplicitMatrix]
+      | (dsimp [dasDeMondalOffDiag, dasDeMondalCounterexamplePrimes, dasDeMondalCounterexampleMatrix]
          try rw [hl01]
          try rw [hl02]
          try rw [hl03]
@@ -403,9 +406,9 @@ theorem dasDeMondalMatrix_minCounterexample_eq :
     simp only [↓reduceIte]
     have hsum_eq :
         (Finset.univ.erase i).sum (fun k =>
-          dasDeMondalOffDiag minCounterexamplePrimes
-            minCounterexamplePrimes_prime_and_mod8.1 i k) =
-        (Finset.univ.erase i).sum (fun k => minCounterexampleExplicitMatrix i k) := by
+          dasDeMondalOffDiag dasDeMondalCounterexamplePrimes
+            dasDeMondalCounterexamplePrimes_prime_and_mod8.1 i k) =
+        (Finset.univ.erase i).sum (fun k => dasDeMondalCounterexampleMatrix i k) := by
       refine Finset.sum_congr rfl ?_
       intro k hk
       exact hker_eval i k (Finset.ne_of_mem_erase hk).symm
@@ -415,14 +418,14 @@ theorem dasDeMondalMatrix_minCounterexample_eq :
     simp only [hij, ↓reduceIte]
     exact hker_eval i j hij
 
-private def minCounterexampleOnes : Fin 4 → ZMod 2 := fun _ => 1
+private def allOnesVec4 : Fin 4 → ZMod 2 := fun _ => 1
 
-private theorem minCounterexampleOnes_ne_zero : minCounterexampleOnes ≠ 0 := by
+private theorem allOnesVec4_ne_zero : allOnesVec4 ≠ 0 := by
   decide
 
-private theorem minCounterexampleExplicitMatrix_ker :
+private theorem dasDeMondalCounterexampleMatrix_ker :
     ∀ v : Fin 4 → ZMod 2,
-      minCounterexampleExplicitMatrix.mulVec v = 0 ↔ (v = 0 ∨ v = minCounterexampleOnes) := by
+      dasDeMondalCounterexampleMatrix.mulVec v = 0 ↔ (v = 0 ∨ v = allOnesVec4) := by
   decide
 
 private theorem zmod_two_eq_zero_or_one : ∀ c : ZMod 2, c = 0 ∨ c = 1 := by
@@ -430,15 +433,15 @@ private theorem zmod_two_eq_zero_or_one : ∀ c : ZMod 2, c = 0 ∨ c = 1 := by
 
 /-- **Machine-Checked Hypothesis (a) of Theorem 1.2**:
 `rank_{𝔽₂}(A_{P*}) = 3 = 4 - 1`. -/
-theorem dasDeMondalMatrix_minCounterexample_rank :
-    (dasDeMondalMatrix minCounterexamplePrimes
-      minCounterexamplePrimes_prime_and_mod8.1).rank = 3 := by
-  rw [dasDeMondalMatrix_minCounterexample_eq]
+theorem dasDeMondalMatrix_counterexample_rank :
+    (dasDeMondalMatrix dasDeMondalCounterexamplePrimes
+      dasDeMondalCounterexamplePrimes_prime_and_mod8.1).rank = 3 := by
+  rw [dasDeMondalMatrix_counterexample_eq]
   haveI : Fact (Nat.Prime 2) := ⟨by decide⟩
-  have hker_eq : LinearMap.ker minCounterexampleExplicitMatrix.mulVecLin =
-      Submodule.span (ZMod 2) {minCounterexampleOnes} := by
+  have hker_eq : LinearMap.ker dasDeMondalCounterexampleMatrix.mulVecLin =
+      Submodule.span (ZMod 2) {allOnesVec4} := by
     ext v
-    rw [LinearMap.mem_ker, Matrix.mulVecLin_apply, minCounterexampleExplicitMatrix_ker,
+    rw [LinearMap.mem_ker, Matrix.mulVecLin_apply, dasDeMondalCounterexampleMatrix_ker,
       Submodule.mem_span_singleton]
     constructor
     · rintro (rfl | rfl)
@@ -449,11 +452,11 @@ theorem dasDeMondalMatrix_minCounterexample_rank :
       · left; exact zero_smul _ _
       · right; exact one_smul _ _
   have hker_dim : Module.finrank (ZMod 2)
-      (LinearMap.ker minCounterexampleExplicitMatrix.mulVecLin) = 1 := by
+      (LinearMap.ker dasDeMondalCounterexampleMatrix.mulVecLin) = 1 := by
     rw [hker_eq]
-    exact finrank_span_singleton minCounterexampleOnes_ne_zero
+    exact finrank_span_singleton allOnesVec4_ne_zero
   have hnullity := LinearMap.finrank_range_add_finrank_ker
-    minCounterexampleExplicitMatrix.mulVecLin
+    dasDeMondalCounterexampleMatrix.mulVecLin
   rw [hker_dim, Module.finrank_fintype_fun_eq_card, Fintype.card_fin] at hnullity
   dsimp [Matrix.rank]
   omega
@@ -461,16 +464,16 @@ theorem dasDeMondalMatrix_minCounterexample_rank :
 /-- **Machine-Checked Hypothesis (b) of Theorem 1.2**:
 `(p_i / 131) = +1` for all `p_i ∈ {5, 13, 101, 109}` (matching `arXiv:2604.23482v1` Theorem 1.2(b),
 where `(p_i / q) = (q / p_i) = +1` since `p_i ≡ 5 ≡ 1 (mod 4)`). -/
-theorem minCounterexample_legendre_residues_at_131 :
+theorem dasDeMondalCounterexample_legendre_at_131 :
     Nat.Prime 131 ∧
     131 % 8 = 3 ∧
-    (∀ i : Fin 4, minCounterexamplePrimes i ≠ 131) ∧
-    (∀ i : Fin 4, @legendreSym 131 ⟨by norm_num⟩ (minCounterexamplePrimes i : ℤ) = 1) := by
+    (∀ i : Fin 4, dasDeMondalCounterexamplePrimes i ≠ 131) ∧
+    (∀ i : Fin 4, @legendreSym 131 ⟨by norm_num⟩ (dasDeMondalCounterexamplePrimes i : ℤ) = 1) := by
   haveI h131 : Fact (Nat.Prime 131) := ⟨by norm_num⟩
   refine ⟨h131.out, by decide, ?_, ?_⟩
-  · intro i; fin_cases i <;> dsimp [minCounterexamplePrimes] <;> norm_num
+  · intro i; fin_cases i <;> dsimp [dasDeMondalCounterexamplePrimes] <;> norm_num
   · intro i
-    fin_cases i <;> dsimp [minCounterexamplePrimes]
+    fin_cases i <;> dsimp [dasDeMondalCounterexamplePrimes]
     · exact legendreSym_eq_one_of_int_mod_zero 131 (by omega) 5 (by norm_num)
     · exact legendreSym_eq_one_of_int_mod_zero 131 (by omega) 13 (by norm_num)
     · exact legendreSym_eq_one_of_int_mod_zero 131 (by omega) 101 (by norm_num)
@@ -519,7 +522,7 @@ theorem infiniteOrder_of_kummerNonTorsion {n : ℤ} (hn : 0 < n)
 point `pt` on `congruentCurve 93741635` satisfying `¬ IsTwoTorsionPoint pt` and genuine infinite
 order `∀ m : ℤ, m ≠ 0 → m • pt ≠ 0`, constructed from the biquadratic witness
 `(13, 684, 13499, 7723)` on `(715585, 715585)`). -/
-theorem minCounterexample_congruent_and_infinite_order_point :
+theorem congruent_and_infiniteOrder_93741635 :
     IsCongruentNumber 93741635 ∧
     (∃ pt : (congruentCurve 93741635).toAffine.Point,
       ¬ IsTwoTorsionPoint pt ∧ ∀ m : ℤ, m ≠ 0 → m • pt ≠ 0) := by
@@ -577,8 +580,8 @@ externally for all nonzero squarefree `n` as a quotient of the finite `2`-Selmer
 `Sel₂(E_n/ℚ)` by Silverman, *The Arithmetic of Elliptic Curves*, Ch. X, Theorem 4.2.) -/
 theorem dasDeMondal_theorem1_2_counterexample_verified :
     let t : ℕ := 4
-    let primes := minCounterexamplePrimes
-    let hp := minCounterexamplePrimes_prime_and_mod8.1
+    let primes := dasDeMondalCounterexamplePrimes
+    let hp := dasDeMondalCounterexamplePrimes_prime_and_mod8.1
     let P : ℕ := (Finset.univ : Finset (Fin t)).prod primes
     let q : ℕ := 131
     let n : ℕ := P * q
@@ -589,32 +592,32 @@ theorem dasDeMondal_theorem1_2_counterexample_verified :
     (∀ i : Fin t, primes i ≠ q) ∧
     Squarefree P ∧ Squarefree n ∧
     (dasDeMondalMatrix primes hp).rank = t - 1 ∧
-    (∀ i : Fin t, @legendreSym q ⟨minCounterexample_legendre_residues_at_131.1⟩
+    (∀ i : Fin t, @legendreSym q ⟨dasDeMondalCounterexample_legendre_at_131.1⟩
       (primes i : ℤ) = 1) ∧
     IsCongruentNumber n ∧
     (∃ pt : (congruentCurve (n : ℤ)).toAffine.Point,
       ¬ IsTwoTorsionPoint pt ∧ ∀ m : ℤ, m ≠ 0 → m • pt ≠ 0) ∧
     ¬ (imagQuadFormClassNumber n ≡ imagQuadFormClassNumber P + 2 ^ (t + 1) [MOD 2 ^ (t + 2)]) := by
   dsimp only
-  have hP_eq : (Finset.univ : Finset (Fin 4)).prod minCounterexamplePrimes = 715585 :=
-    minCounterexamplePrimes_prime_and_mod8.2.2.2
-  have hn_eq : (Finset.univ : Finset (Fin 4)).prod minCounterexamplePrimes * 131 = 93741635 := by
+  have hP_eq : (Finset.univ : Finset (Fin 4)).prod dasDeMondalCounterexamplePrimes = 715585 :=
+    dasDeMondalCounterexamplePrimes_prime_and_mod8.2.2.2
+  have hn_eq : (Finset.univ : Finset (Fin 4)).prod dasDeMondalCounterexamplePrimes * 131 = 93741635 := by
     rw [hP_eq]
   refine ⟨⟨2, rfl⟩, by omega,
-    minCounterexamplePrimes_prime_and_mod8.2.2.1,
-    minCounterexamplePrimes_prime_and_mod8.2.1,
-    minCounterexample_legendre_residues_at_131.1,
-    minCounterexample_legendre_residues_at_131.2.1,
-    minCounterexample_legendre_residues_at_131.2.2.1,
-    by rw [hP_eq]; exact squarefree_minCounterexampleP,
-    by rw [hn_eq]; exact squarefree_minCounterexampleN,
-    dasDeMondalMatrix_minCounterexample_rank,
-    minCounterexample_legendre_residues_at_131.2.2.2,
-    by rw [hn_eq]; exact minCounterexample_congruent_and_infinite_order_point.1,
-    by rw [hn_eq]; exact minCounterexample_congruent_and_infinite_order_point.2,
+    dasDeMondalCounterexamplePrimes_prime_and_mod8.2.2.1,
+    dasDeMondalCounterexamplePrimes_prime_and_mod8.2.1,
+    dasDeMondalCounterexample_legendre_at_131.1,
+    dasDeMondalCounterexample_legendre_at_131.2.1,
+    dasDeMondalCounterexample_legendre_at_131.2.2.1,
+    by rw [hP_eq]; exact squarefree_715585,
+    by rw [hn_eq]; exact squarefree_93741635,
+    dasDeMondalMatrix_counterexample_rank,
+    dasDeMondalCounterexample_legendre_at_131.2.2.2,
+    by rw [hn_eq]; exact congruent_and_infiniteOrder_93741635.1,
+    by rw [hn_eq]; exact congruent_and_infiniteOrder_93741635.2,
     ?_⟩
-  rw [hn_eq, hP_eq, imagQuadFormClassNumber_minCounterexampleN,
-    imagQuadFormClassNumber_minCounterexampleP]
+  rw [hn_eq, hP_eq, imagQuadFormClassNumber_93741635,
+    imagQuadFormClassNumber_715585]
   decide
 
 end TruthMines.BsdCorankPairSelmerObstructions

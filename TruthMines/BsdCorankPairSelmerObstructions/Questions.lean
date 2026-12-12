@@ -113,31 +113,31 @@ theorem dasDeMondalTheorem1_2ClassCongruence_false :
   intro h
   rcases dasDeMondal_theorem1_2_counterexample_verified with
     ⟨ht_ev, ht_ge, hinj, hmod5, hq_p, hq_m, hne_q, _, _, hrank, hleg, hcong, _, hnot_cong⟩
-  exact hnot_cong (h 4 minCounterexamplePrimes minCounterexamplePrimes_prime_and_mod8.1
+  exact hnot_cong (h 4 dasDeMondalCounterexamplePrimes dasDeMondalCounterexamplePrimes_prime_and_mod8.1
     131 hq_p ht_ev ht_ge hinj hmod5 hq_m hne_q hrank hleg hcong)
 
-/-- **Open Problem 1 (Unconditional Rank `0` for `E_{25715}`)**:
+/-- **Unconditional Rank `0` Conjecture for `E_{25715}`**:
 Every rational point on `congruentCurve 25715` is `2`-torsion, so the soluble adelic `2`-covering
 `(185, 185)` represents a non-trivial `2`-covering `Sha[2]` torsor class. -/
 @[open_question, search_keys "congruent number 25715" "Birch Swinnerton-Dyer" "Tate-Shafarevich" "4-Selmer"]
 def congruentCurve25715RankZero : Prop :=
   ∀ pt : (congruentCurve 25715).toAffine.Point, IsTwoTorsionPoint pt
 
-/-- **Open Problem 2 (Analytic BSD Non-Vanishing for `E_{25715}`)**:
+/-- **Analytic BSD Non-Vanishing Conjecture for `E_{25715}`**:
 The Hasse–Weil `L`-series of `congruentCurve 25715` does not vanish at `s = 1`, matching its
 bad-supported tangent-plane lift obstruction. -/
 @[open_question, search_keys "WeierstrassCurve.LSeries" "25715" "Birch and Swinnerton-Dyer conjecture"]
 def congruentCurve25715LSeriesNonzero : Prop :=
   (congruentCurve 25715).LSeries 1 ≠ 0
 
-/-- **Open Problem 3 (Unconditional Rank `0` for `E_{414859355}`)**:
+/-- **Unconditional Rank `0` Conjecture for `E_{414859355}`**:
 Every rational point on `congruentCurve 414859355` is `2`-torsion, so its everywhere locally
 soluble diagonal `2`-covering `(284345, 284345)` defines a non-trivial `Sha[2]` torsor class. -/
 @[open_question, search_keys "414859355" "2-class group" "8-rank" "congruent number" "Tate-Shafarevich"]
 def congruentCurve414859355RankZero : Prop :=
   ∀ pt : (congruentCurve 414859355).toAffine.Point, IsTwoTorsionPoint pt
 
-/-- **Open Problem 4 (BSD Order-of-Vanishing Equality for `congruentCurve n`)**:
+/-- **BSD Order-of-Vanishing Equivalence for `congruentCurve n`**:
 For every positive squarefree integer `n`, `WeierstrassCurve.LSeries (congruentCurve n) 1 = 0`
 if and only if `congruentCurve n` has an infinite-order rational point (`¬ IsTwoTorsionPoint pt`),
 and in particular no infinite divisible `2`-primary Tate–Shafarevich group `Sha(E_n)[2^∞]_div` exists. -/

@@ -2,7 +2,7 @@ import Mathlib.Tactic.NormNum.Prime
 import TruthMines.BsdCorankPairSelmerObstructions.AdelicMonskyAndSecondDescentTower
 
 /-!
-# Gaussian–Biquadratic Diagonal-Torsor Theorem and the 4-Prime Waterhouse Counterexample
+# Primary Gaussian Quartic-Sign Homomorphism and Auxiliary `4`-Prime Biquadratic Computations
 
 This module proves:
 
@@ -11,25 +11,25 @@ This module proves:
    quartic sign `(-1)^{(U + V - 1)/4}` (captured by `primaryQuarticSign U V := decide ((U + V) % 8 = 5)`)
    is an exact group homomorphism under Gaussian multiplication `(U₁, V₁) * (U₂, V₂)`.
 
-2. **Even-Weight Waterhouse Splitting Family (`P₀ = 284345`, `n₁ = 3790603195`)**:
-   For `P₀ = 5 * 29 * 37 * 53 = 284345` (`P₀ = 461² + (-268)²`, `primaryQuarticSign 461 (-268) = false`),
-   the Waterhouse splitting `(P_v, P_v') = (185, 1537)` has even prime-factor weight `|v| = 2`, so
-   `(-1 / P_v)_4 = (-1 / 5)_4 * (-1 / 37)_4 = (-1) * (-1) = +1` (in contrast to `t = 2`, `|v| = 1`,
-   where `(-1 / P_v)_4 = -1`). For `q₁ = 13331 ≡ 3 (mod 8)` and `n₁ = 3790603195 = P₀ * q₁`:
-   - Both sides of Eq. (4.11) of Das–De–Mondal (`(q₁ / P₀)_4 = (-1 / P_v)_4 * (x / P₀)`) equal `-1`,
-     while the Case (a) proof of Theorem 1.2 on p. 13 treats `(-1 / P_v)_4` as `-1` across the
-     `{P_v, P_v'} ≡ {1, 9} (mod 16)` subcases.
-   - `congruentCurve 3790603195` unconditionally admits **two `ℤ`-independent infinite-order
-     rational points** (`freeRankPair_counterexampleN₁`, Mordell–Weil rank `≥ 2`), coming from the
-     `(P₀, P₀)` witness `(25, 4, 13339, 13323)` and the `(1537, 185)` witness
+2. **Auxiliary `4`-Prime Biquadratic Computations (`P₀ = 284345`, `E_{3790603195}`, `E_{414859355}`)**:
+   For `P₀ = 5 * 29 * 37 * 53 = 284345` (`P₀ = 461² + (-268)²`, `primaryQuarticSign 461 (-268) = false`)
+   with even-weight factorization `284345 = 1537 * 185`:
+   - At `q = 13331 ≡ 3 (mod 8)` (`n = 3790603195 = 284345 * 13331`), `(13331 / p) = +1` for all
+     `p ∈ {5, 29, 37, 53}` with quartic residue product `(13331 / P₀)_4 = -1`, and
+     `congruentCurve 3790603195` unconditionally admits **two `ℤ`-independent infinite-order
+     rational points** (`freeRankPair_3790603195`, Mordell–Weil rank `≥ 2`) constructed from the
+     `(284345, 284345)` witness `(25, 4, 13339, 13323)` and the `(1537, 185)` witness
      `(2667, 4, 185 * 199, 1537 * 67)`.
-   - Conversely, for `q₂ = 1459 ≡ 3 (mod 8)` and `n₂ = 414859355 = P₀ * q₂`, `(q₂ / P₀)_4 = +1`
-     and the diagonal two-covering `(P₀, P₀)` is everywhere locally soluble
-     (`adelicTwoCoveringSoluble_counterexampleN₂`).
-   (The full machine-checked class-number counterexample refuting Das–De–Mondal Theorem 1.2,
-   including its prime, `𝔽₂`-matrix-rank, Legendre-residue, `2`-covering `Sha[2]`-finiteness, and
-   reduced-form class-number congruence hypotheses/conclusion, is completed in
-   `ReducedFormClassNumbers.lean` and `UnconditionalCorankPairShaAndClassRank.lean`.)
+   - At `q = 1459 ≡ 3 (mod 8)` (`n = 414859355 = 284345 * 1459`), `(1459 / P₀)_4 = +1` and the
+     diagonal two-covering `(284345, 284345)` is everywhere locally soluble over `ℝ` and `ℚ_[ℓ]`
+     for every prime `ℓ` (`adelicTwoCoveringSoluble_414859355`).
+
+Scope note: these `P₀ = 284345` theorems are auxiliary arithmetic and Mordell–Weil rank computations
+(not a refutation by themselves). The machine-checked counterexample refuting Theorem 1.2 of
+Das–De–Mondal (`arXiv:2604.23482v1`) is proved at `t = 4`, `(5, 13, 101, 109)`, `P* = 715585`,
+`q* = 131`, `n* = 93741635` in `ReducedFormClassNumbers.lean` and
+`UnconditionalCorankPairShaAndClassRank.lean` (with external Galois-cohomological finiteness of
+`Sha(E_n/ℚ)[2]` documented in `Questions.lean`).
 -/
 
 namespace TruthMines.BsdCorankPairSelmerObstructions
@@ -141,94 +141,96 @@ theorem primaryGaussian_norm_mod8 {U V : ℤ} (h : IsPrimaryGaussian U V) :
     have hV₂ : V ^ 2 % 8 = 4 := by rw [hVsq]; omega
     omega
 
-/-! ## Section 2: The 4-Prime Counterexample Family (`P₀ = 284345`) -/
+/-! ## Section 2: Auxiliary `4`-Prime Family (`P₀ = 284345`) -/
 
 /-- `P₀ = 5 * 29 * 37 * 53 = 284345`. -/
-def counterexampleP : ℤ := 284345
+def auxProduct284345 : ℤ := 284345
 
-/-- `q₁ = 13331 ≡ 3 (mod 8)`. -/
-def counterexampleQ₁ : ℤ := 13331
+/-- Auxiliary prime `13331 ≡ 3 (mod 8)`. -/
+def auxPrime13331 : ℤ := 13331
 
-/-- `n₁ = 284345 * 13331 = 3790603195`. -/
-def counterexampleN₁ : ℤ := 3790603195
+/-- Auxiliary congruent number `284345 * 13331 = 3790603195`. -/
+def auxCongruent3790603195 : ℤ := 3790603195
 
-/-- `q₂ = 1459 ≡ 3 (mod 8)`. -/
-def counterexampleQ₂ : ℤ := 1459
+/-- Auxiliary prime `1459 ≡ 3 (mod 8)`. -/
+def auxPrime1459 : ℤ := 1459
 
-/-- `n₂ = 284345 * 1459 = 414859355`. -/
-def counterexampleN₂ : ℤ := 414859355
+/-- Auxiliary squarefree product `284345 * 1459 = 414859355`. -/
+def auxCongruent414859355 : ℤ := 414859355
 
-theorem counterexampleP_eq : counterexampleP = 5 * 29 * 37 * 53 := by norm_num [counterexampleP]
+theorem auxProduct284345_eq : auxProduct284345 = 5 * 29 * 37 * 53 := by
+  norm_num [auxProduct284345]
 
-theorem counterexampleN₁_eq : counterexampleN₁ = counterexampleP * counterexampleQ₁ := by
-  norm_num [counterexampleN₁, counterexampleP, counterexampleQ₁]
+theorem auxCongruent3790603195_eq : auxCongruent3790603195 = auxProduct284345 * auxPrime13331 := by
+  norm_num [auxCongruent3790603195, auxProduct284345, auxPrime13331]
 
-theorem counterexampleN₂_eq : counterexampleN₂ = counterexampleP * counterexampleQ₂ := by
-  norm_num [counterexampleN₂, counterexampleP, counterexampleQ₂]
+theorem auxCongruent414859355_eq : auxCongruent414859355 = auxProduct284345 * auxPrime1459 := by
+  norm_num [auxCongruent414859355, auxProduct284345, auxPrime1459]
 
-theorem counterexampleP_primary_gaussian :
+theorem auxProduct284345_primary_gaussian :
     IsPrimaryGaussian 461 (-268) ∧
-      (461 : ℤ) ^ 2 + (-268) ^ 2 = counterexampleP ∧
+      (461 : ℤ) ^ 2 + (-268) ^ 2 = auxProduct284345 ∧
       primaryQuarticSign 461 (-268) = false := by
-  refine ⟨⟨by decide, by decide, by decide⟩, by norm_num [counterexampleP], by decide⟩
+  refine ⟨⟨by decide, by decide, by decide⟩, by norm_num [auxProduct284345], by decide⟩
 
-/-- Waterhouse splitting `(P_v, P_v') = (185, 1537)` of `P₀ = 284345` with witness
-`2 * 107² = 1537 * 3² + 185 * 7²` and Jacobi product `(107 / 284345) = -1`. -/
-theorem waterhouse_witness_counterexampleP :
-    1537 * 185 = counterexampleP ∧
+/-- Even-weight factorization `1537 * 185 = 284345` with ternary quadratic witness
+`2 * 107² = 1537 * 3² + 185 * 7²` and residue checks at `5, 29, 37, 53`. -/
+theorem splitFactor_witness_284345 :
+    1537 * 185 = auxProduct284345 ∧
       2 * (107 : ℤ) ^ 2 = 1537 * 3 ^ 2 + 185 * 7 ^ 2 ∧
       ((107 : ZMod 5) ^ 2 = 4) ∧
       (∃ r : ZMod 29, (107 : ZMod 29) = r ^ 2) ∧
       (∃ r : ZMod 37, (107 : ZMod 37) = r ^ 2) ∧
       (∃ r : ZMod 53, (107 : ZMod 53) = r ^ 2) := by
-  refine ⟨by norm_num [counterexampleP], by norm_num, by decide, ?_, ?_, ?_⟩
+  refine ⟨by norm_num [auxProduct284345], by norm_num, by decide, ?_, ?_, ?_⟩
   · exact ⟨7, by decide⟩
   · exact ⟨12, by decide⟩
   · exact ⟨1, by decide⟩
 
-/-- For `q₁ = 13331 ≡ 3 (mod 8)`, `(q₁ / p) = +1` for all `p ∈ {5, 29, 37, 53}`, while the
-quartic residue product `(q₁ / P₀)_4 = -1` (coming from `q₁^9 ≡ -1 (mod 37)` and `+1` at `5, 29, 53`). -/
-theorem quarticResidue_counterexampleQ₁_neg :
-    counterexampleQ₁ % 8 = 3 ∧
-      (∃ r : ZMod 5, (counterexampleQ₁ : ZMod 5) = r ^ 2) ∧
-      (∃ r : ZMod 29, (counterexampleQ₁ : ZMod 29) = r ^ 2) ∧
-      (∃ r : ZMod 37, (counterexampleQ₁ : ZMod 37) = r ^ 2) ∧
-      (∃ r : ZMod 53, (counterexampleQ₁ : ZMod 53) = r ^ 2) ∧
-      (counterexampleQ₁ : ZMod 5) ^ 1 = 1 ∧
-      (counterexampleQ₁ : ZMod 29) ^ 7 = 1 ∧
-      (counterexampleQ₁ : ZMod 37) ^ 9 = -1 ∧
-      (counterexampleQ₁ : ZMod 53) ^ 13 = 1 := by
+/-- For `13331 ≡ 3 (mod 8)`, `(13331 / p) = +1` for all `p ∈ {5, 29, 37, 53}`, while the
+quartic residue product `(13331 / 284345)_4 = -1` (coming from `13331^9 ≡ -1 (mod 37)` and `+1` at
+`5, 29, 53`). -/
+theorem quarticResidue_13331_neg :
+    auxPrime13331 % 8 = 3 ∧
+      (∃ r : ZMod 5, (auxPrime13331 : ZMod 5) = r ^ 2) ∧
+      (∃ r : ZMod 29, (auxPrime13331 : ZMod 29) = r ^ 2) ∧
+      (∃ r : ZMod 37, (auxPrime13331 : ZMod 37) = r ^ 2) ∧
+      (∃ r : ZMod 53, (auxPrime13331 : ZMod 53) = r ^ 2) ∧
+      (auxPrime13331 : ZMod 5) ^ 1 = 1 ∧
+      (auxPrime13331 : ZMod 29) ^ 7 = 1 ∧
+      (auxPrime13331 : ZMod 37) ^ 9 = -1 ∧
+      (auxPrime13331 : ZMod 53) ^ 13 = 1 := by
   refine ⟨by decide, ⟨1, by decide⟩, ⟨7, by decide⟩, ⟨14, by decide⟩, ⟨9, by decide⟩,
     by decide, by decide, by decide, by decide⟩
 
-/-- For `q₂ = 1459 ≡ 3 (mod 8)`, `(q₂ / p) = +1` for all `p ∈ {5, 29, 37, 53}`, and the
-quartic residue product `(q₂ / P₀)_4 = +1` (since `(-1) * (-1) * (+1) * (+1) = +1`). -/
-theorem quarticResidue_counterexampleQ₂_pos :
-    counterexampleQ₂ % 8 = 3 ∧
-      (∃ r : ZMod 5, (counterexampleQ₂ : ZMod 5) = r ^ 2) ∧
-      (∃ r : ZMod 29, (counterexampleQ₂ : ZMod 29) = r ^ 2) ∧
-      (∃ r : ZMod 37, (counterexampleQ₂ : ZMod 37) = r ^ 2) ∧
-      (∃ r : ZMod 53, (counterexampleQ₂ : ZMod 53) = r ^ 2) ∧
-      (counterexampleQ₂ : ZMod 5) ^ 1 = -1 ∧
-      (counterexampleQ₂ : ZMod 29) ^ 7 = -1 ∧
-      (counterexampleQ₂ : ZMod 37) ^ 9 = 1 ∧
-      (counterexampleQ₂ : ZMod 53) ^ 13 = 1 := by
+/-- For `1459 ≡ 3 (mod 8)`, `(1459 / p) = +1` for all `p ∈ {5, 29, 37, 53}`, and the
+quartic residue product `(1459 / 284345)_4 = +1` (since `(-1) * (-1) * (+1) * (+1) = +1`). -/
+theorem quarticResidue_1459_pos :
+    auxPrime1459 % 8 = 3 ∧
+      (∃ r : ZMod 5, (auxPrime1459 : ZMod 5) = r ^ 2) ∧
+      (∃ r : ZMod 29, (auxPrime1459 : ZMod 29) = r ^ 2) ∧
+      (∃ r : ZMod 37, (auxPrime1459 : ZMod 37) = r ^ 2) ∧
+      (∃ r : ZMod 53, (auxPrime1459 : ZMod 53) = r ^ 2) ∧
+      (auxPrime1459 : ZMod 5) ^ 1 = -1 ∧
+      (auxPrime1459 : ZMod 29) ^ 7 = -1 ∧
+      (auxPrime1459 : ZMod 37) ^ 9 = 1 ∧
+      (auxPrime1459 : ZMod 53) ^ 13 = 1 := by
   refine ⟨by decide, ⟨2, by decide⟩, ⟨3, by decide⟩, ⟨4, by decide⟩, ⟨9, by decide⟩,
     by decide, by decide, by decide, by decide⟩
 
 /-! ## Section 3: Unconditional Rank `≥ 2` on `E_{3790603195}` and Adelic Solubility on `E_{414859355}` -/
 
-/-- Exact biquadratic two-covering solution `(25, 4, 13339, 13323)` on `(P₀, P₀)` for
-`n₁ = 3790603195`. -/
-theorem biquadratic_witness1_counterexampleN₁ :
-    BiquadraticTorsorEq counterexampleN₁ counterexampleP counterexampleP 25 4 13339 13323 := by
-  constructor <;> norm_num [counterexampleN₁, counterexampleP]
+/-- Exact diagonal biquadratic two-covering solution `(25, 4, 13339, 13323)` on `(284345, 284345)`
+for `n = 3790603195`. -/
+theorem biquadratic_diagWitness_3790603195 :
+    BiquadraticTorsorEq auxCongruent3790603195 auxProduct284345 auxProduct284345 25 4 13339 13323 := by
+  constructor <;> norm_num [auxCongruent3790603195, auxProduct284345]
 
-/-- Exact biquadratic two-covering solution `(2667, 4, 185 * 199, 1537 * 67)` on `(1537, 185)` for
-`n₁ = 3790603195`. -/
-theorem biquadratic_witness2_counterexampleN₁ :
-    BiquadraticTorsorEq counterexampleN₁ 1537 185 2667 4 (185 * 199) (1537 * 67) := by
-  constructor <;> norm_num [counterexampleN₁]
+/-- Exact split biquadratic two-covering solution `(2667, 4, 185 * 199, 1537 * 67)` on `(1537, 185)`
+for `n = 3790603195`. -/
+theorem biquadratic_splitWitness_3790603195 :
+    BiquadraticTorsorEq auxCongruent3790603195 1537 185 2667 4 (185 * 199) (1537 * 67) := by
+  constructor <;> norm_num [auxCongruent3790603195]
 
 /-- Helper: if a prime `p` divides `m : ℤ` exactly once (`p ∣ m` and `¬ p² ∣ m`), then
 `ratSquareClassOf (m : ℚ) hm ≠ 1`. -/
@@ -356,96 +358,96 @@ theorem not_inTwoTorsionKummerImage_of_fst_pos {n : ℤ} (hn : 0 < n)
     rw [hval] at hfst
     exact ratSquareClassOf_neg_ne_pos (Int.cast_pos.mpr hn) ha_pos hfst
 
-/-- **Unconditional Rank `≥ 2` on the Even-Weight Waterhouse Curve `E_{3790603195}`**:
+/-- **Unconditional Rank `≥ 2` on `E_{3790603195}`**:
 `congruentCurve 3790603195` unconditionally contains two `ℤ`-independent infinite-order rational
 points. -/
-theorem freeRankPair_counterexampleN₁ :
-    ∃ P₁ P₂ : (congruentCurve counterexampleN₁).toAffine.Point,
+theorem freeRankPair_3790603195 :
+    ∃ P₁ P₂ : (congruentCurve auxCongruent3790603195).toAffine.Point,
       ∀ a b : ℤ, a • P₁ + b • P₂ = 0 → a = 0 ∧ b = 0 := by
-  have hn_pos : 0 < counterexampleN₁ := by norm_num [counterexampleN₁]
-  have hn_nz : counterexampleN₁ ≠ 0 := ne_of_gt hn_pos
+  have hn_pos : 0 < auxCongruent3790603195 := by norm_num [auxCongruent3790603195]
+  have hn_nz : auxCongruent3790603195 ≠ 0 := ne_of_gt hn_pos
   have h5p : Nat.Prime 5 := by norm_num
   have h13331p : Nat.Prime 13331 := by norm_num
-  let P₁ := pointOfTorsorSolution hn_nz (by norm_num) biquadratic_witness1_counterexampleN₁
-  let P₂ := pointOfTorsorSolution hn_nz (by norm_num) biquadratic_witness2_counterexampleN₁
-  have hP_ne1 : ratSquareClassOf (counterexampleP : ℚ) (by norm_num [counterexampleP]) ≠ 1 :=
-    ratSquareClassOf_ne_one_of_prime_exact h5p (by norm_num [counterexampleP])
-      (by norm_num [counterexampleP]) (by decide)
-  have hn_ne1 : ratSquareClassOf (counterexampleN₁ : ℚ) (by norm_num [counterexampleN₁]) ≠ 1 :=
-    ratSquareClassOf_ne_one_of_prime_exact h5p (by norm_num [counterexampleN₁])
-      (by norm_num [counterexampleN₁]) (by decide)
-  have hP_nen : ratSquareClassOf (counterexampleP : ℚ) (by norm_num [counterexampleP]) ≠
-      ratSquareClassOf (counterexampleN₁ : ℚ) (by norm_num [counterexampleN₁]) := by
+  let P₁ := pointOfTorsorSolution hn_nz (by norm_num) biquadratic_diagWitness_3790603195
+  let P₂ := pointOfTorsorSolution hn_nz (by norm_num) biquadratic_splitWitness_3790603195
+  have hP_ne1 : ratSquareClassOf (auxProduct284345 : ℚ) (by norm_num [auxProduct284345]) ≠ 1 :=
+    ratSquareClassOf_ne_one_of_prime_exact h5p (by norm_num [auxProduct284345])
+      (by norm_num [auxProduct284345]) (by decide)
+  have hn_ne1 : ratSquareClassOf (auxCongruent3790603195 : ℚ) (by norm_num [auxCongruent3790603195]) ≠ 1 :=
+    ratSquareClassOf_ne_one_of_prime_exact h5p (by norm_num [auxCongruent3790603195])
+      (by norm_num [auxCongruent3790603195]) (by decide)
+  have hP_nen : ratSquareClassOf (auxProduct284345 : ℚ) (by norm_num [auxProduct284345]) ≠
+      ratSquareClassOf (auxCongruent3790603195 : ℚ) (by norm_num [auxCongruent3790603195]) := by
     intro heq
-    have hq_ne1 : ratSquareClassOf (counterexampleQ₁ : ℚ) (by norm_num [counterexampleQ₁]) ≠ 1 :=
-      ratSquareClassOf_ne_one_of_prime_exact h13331p (by norm_num [counterexampleQ₁])
-        (by norm_num [counterexampleQ₁]) (by decide)
-    have hmul : ratSquareClassOf ((counterexampleP : ℚ) * counterexampleN₁)
-        (by norm_num [counterexampleP, counterexampleN₁]) = 1 := by
-      rw [ratSquareClassOf_mul (by norm_num [counterexampleP]) (by norm_num [counterexampleN₁]),
+    have hq_ne1 : ratSquareClassOf (auxPrime13331 : ℚ) (by norm_num [auxPrime13331]) ≠ 1 :=
+      ratSquareClassOf_ne_one_of_prime_exact h13331p (by norm_num [auxPrime13331])
+        (by norm_num [auxPrime13331]) (by decide)
+    have hmul : ratSquareClassOf ((auxProduct284345 : ℚ) * auxCongruent3790603195)
+        (by norm_num [auxProduct284345, auxCongruent3790603195]) = 1 := by
+      rw [ratSquareClassOf_mul (by norm_num [auxProduct284345]) (by norm_num [auxCongruent3790603195]),
         heq, ratSquareClass_mul_self]
-    have hmul' : ratSquareClassOf ((counterexampleP : ℚ) ^ 2 * counterexampleQ₁)
-        (by norm_num [counterexampleP, counterexampleQ₁]) = 1 := by
-      have hsub : ((counterexampleP : ℚ) ^ 2 * counterexampleQ₁) =
-          (counterexampleP : ℚ) * counterexampleN₁ := by
-        norm_num [counterexampleP, counterexampleN₁, counterexampleQ₁]
+    have hmul' : ratSquareClassOf ((auxProduct284345 : ℚ) ^ 2 * auxPrime13331)
+        (by norm_num [auxProduct284345, auxPrime13331]) = 1 := by
+      have hsub : ((auxProduct284345 : ℚ) ^ 2 * auxPrime13331) =
+          (auxProduct284345 : ℚ) * auxCongruent3790603195 := by
+        norm_num [auxProduct284345, auxCongruent3790603195, auxPrime13331]
       simpa only [hsub] using hmul
-    rw [ratSquareClassOf_mul (by norm_num [counterexampleP]) (by norm_num [counterexampleQ₁]),
-      ratSquareClassOf_sq (by norm_num [counterexampleP]), one_mul] at hmul'
+    rw [ratSquareClassOf_mul (by norm_num [auxProduct284345]) (by norm_num [auxPrime13331]),
+      ratSquareClassOf_sq (by norm_num [auxProduct284345]), one_mul] at hmul'
     exact hq_ne1 hmul'
   have hk₁ : kummerHom hn_nz P₁ =
-      Additive.ofMul (1, ratSquareClassOf (counterexampleP : ℚ) (by norm_num [counterexampleP])) := by
+      Additive.ofMul (1, ratSquareClassOf (auxProduct284345 : ℚ) (by norm_num [auxProduct284345])) := by
     have hk := kummerHom_pointOfTorsorSolution hn_nz
-      (by norm_num [counterexampleP]) (by norm_num [counterexampleP])
-      (by norm_num) (by norm_num) (by norm_num) biquadratic_witness1_counterexampleN₁
+      (by norm_num [auxProduct284345]) (by norm_num [auxProduct284345])
+      (by norm_num) (by norm_num) (by norm_num) biquadratic_diagWitness_3790603195
     rw [hk]
     congr 1; ext1
-    · have : ((counterexampleP * counterexampleP : ℤ) : ℚ) = (counterexampleP : ℚ) ^ 2 := by
+    · have : ((auxProduct284345 * auxProduct284345 : ℤ) : ℚ) = (auxProduct284345 : ℚ) ^ 2 := by
         push_cast; ring
       simp_rw [this]
-      exact ratSquareClassOf_sq (by norm_num [counterexampleP])
+      exact ratSquareClassOf_sq (by norm_num [auxProduct284345])
     · rfl
   have hk₂ : kummerHom hn_nz P₂ =
-      Additive.ofMul (ratSquareClassOf (counterexampleP : ℚ) (by norm_num [counterexampleP]),
+      Additive.ofMul (ratSquareClassOf (auxProduct284345 : ℚ) (by norm_num [auxProduct284345]),
         ratSquareClassOf (185 : ℚ) (by norm_num)) := by
     have hk := kummerHom_pointOfTorsorSolution hn_nz
       (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
-      biquadratic_witness2_counterexampleN₁
+      biquadratic_splitWitness_3790603195
     rw [hk]
     apply congrArg Additive.ofMul
     apply Prod.ext
-    · have : ((1537 * 185 : ℤ) : ℚ) = (counterexampleP : ℚ) := by norm_num [counterexampleP]
+    · have : ((1537 * 185 : ℤ) : ℚ) = (auxProduct284345 : ℚ) := by norm_num [auxProduct284345]
       simp_rw [this]
     · rfl
   have hk₁₂ : kummerHom hn_nz P₁ + kummerHom hn_nz P₂ =
-      Additive.ofMul (ratSquareClassOf (counterexampleP : ℚ) (by norm_num [counterexampleP]),
-        ratSquareClassOf (counterexampleP : ℚ) (by norm_num [counterexampleP]) *
+      Additive.ofMul (ratSquareClassOf (auxProduct284345 : ℚ) (by norm_num [auxProduct284345]),
+        ratSquareClassOf (auxProduct284345 : ℚ) (by norm_num [auxProduct284345]) *
           ratSquareClassOf (185 : ℚ) (by norm_num)) := by
     rw [hk₁, hk₂]
-    change Additive.ofMul (1 * ratSquareClassOf (counterexampleP : ℚ) _,
-      ratSquareClassOf (counterexampleP : ℚ) _ * ratSquareClassOf (185 : ℚ) _) = _
+    change Additive.ofMul (1 * ratSquareClassOf (auxProduct284345 : ℚ) _,
+      ratSquareClassOf (auxProduct284345 : ℚ) _ * ratSquareClassOf (185 : ℚ) _) = _
     rw [one_mul]
   refine ⟨P₁, P₂, fun a b hab ↦ ?_⟩
   refine freeRankPair_of_kummerIndep hn_pos P₁ P₂ ?_ ?_ ?_ a b ?_
   · rw [hk₁]; exact not_inTwoTorsionKummerImage_of_fst_one hn_pos hn_ne1 hP_ne1
   · rw [hk₂]; exact not_inTwoTorsionKummerImage_of_fst_pos hn_pos
-      (by norm_num [counterexampleP]) hP_ne1 hP_nen _
+      (by norm_num [auxProduct284345]) hP_ne1 hP_nen _
   · rw [hk₁₂]; exact not_inTwoTorsionKummerImage_of_fst_pos hn_pos
-      (by norm_num [counterexampleP]) hP_ne1 hP_nen _
+      (by norm_num [auxProduct284345]) hP_ne1 hP_nen _
   · rw [hab]; exact (isTwoTorsionPoint_iff hn_nz 0).mpr (Or.inl rfl)
 
-/-- **True Adelic `2`-Covering Solubility on the Twin Counterexample Curve `E_{414859355}`**:
-the diagonal two-covering `(P₀, P₀)` is everywhere locally soluble over `ℝ` and `ℚ_[ℓ]` for
+/-- **Adelic `2`-Covering Solubility on `E_{414859355}`**:
+the diagonal two-covering `(284345, 284345)` is everywhere locally soluble over `ℝ` and `ℚ_[ℓ]` for
 every prime `ℓ`. -/
-theorem adelicTwoCoveringSoluble_counterexampleN₂ :
-    AdelicTwoCoveringSoluble counterexampleN₂ counterexampleP counterexampleP := by
-  rw [counterexampleN₂_eq]
+theorem adelicTwoCoveringSoluble_414859355 :
+    AdelicTwoCoveringSoluble auxCongruent414859355 auxProduct284345 auxProduct284345 := by
+  rw [auxCongruent414859355_eq]
   refine adelicTwoCoveringSoluble_diagonal_family
-    (by norm_num [counterexampleP]) (by norm_num [counterexampleQ₂])
-    (by norm_num [counterexampleP]) ?_ ?_
+    (by norm_num [auxProduct284345]) (by norm_num [auxPrime1459])
+    (by norm_num [auxProduct284345]) ?_ ?_
   · intro p hp hp_dvd
     have hp_mem : p = 5 ∨ p = 29 ∨ p = 37 ∨ p = 53 := by
-      have hfac : p ∣ 5 * 29 * 37 * 53 := Int.ofNat_dvd.mp (by simpa [counterexampleP] using hp_dvd)
+      have hfac : p ∣ 5 * 29 * 37 * 53 := Int.ofNat_dvd.mp (by simpa [auxProduct284345] using hp_dvd)
       rcases hp.dvd_mul.mp hfac with h1 | h53
       · rcases hp.dvd_mul.mp h1 with h2 | h37
         · rcases hp.dvd_mul.mp h2 with h5 | h29
@@ -461,7 +463,7 @@ theorem adelicTwoCoveringSoluble_counterexampleN₂ :
   · intro r hr hr_dvd
     have hr_eq : r = 1459 := by
       have hq : Nat.Prime 1459 := by norm_num
-      exact (Nat.prime_dvd_prime_iff_eq hr hq).mp (Int.ofNat_dvd.mp (by simpa [counterexampleQ₂] using hr_dvd))
+      exact (Nat.prime_dvd_prime_iff_eq hr hq).mp (Int.ofNat_dvd.mp (by simpa [auxPrime1459] using hr_dvd))
     subst hr_eq
     exact ⟨by decide, by decide, ⟨437, by decide⟩⟩
 
