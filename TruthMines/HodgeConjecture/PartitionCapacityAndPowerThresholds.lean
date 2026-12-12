@@ -31,10 +31,10 @@ Hodge classes on powers `X^m` of projective hyper-Kähler varieties of `K3^[n]`-
 3. **Unbounded Strict Dominance over the Free-Polynomial Level Bound**:
    For `r = q * m + 1` (`m ≥ 2, q ≥ 2`), the partition-capacity threshold
    `n_max^part = triangularNum (q + 1) - 1` strictly exceeds the free-polynomial level threshold by
-   `q - q / m ≥ (q + 1) / 2`, growing arbitrarily large as `q → ∞` and unlocking new unconditional
-   Hodge Conjecture ranges for very general `K3^[n]` powers (`r = 22`: `m = 3` up to `n = 35` vs
-   `30`, `m = 4` up to `n = 20` vs `17`, `m = 5` up to `n = 14` vs `11`, `m = 7` up to `n = 9` vs
-   `6`, `m = 10` up to `n = 5` vs `3`) and real-multiplication powers (`d ∈ {5, 7, 11}`).
+   `q - q / m ≥ (q + 1) / 2`, growing arbitrarily large as `q → ∞` and yielding strict threshold
+   improvements over `FreePolynomialDeterminantFree` at `r = 22` (`m = 3` up to `n = 35` vs `30`,
+   `m = 4` up to `n = 20` vs `17`, `m = 5` up to `n = 14` vs `11`, `m = 7` up to `n = 9` vs `6`,
+   `m = 10` up to `n = 5` vs `3`), `r = 21` (Picard-one K3 Hilbert schemes), and `r = 5`.
 4. **Hard Lefschetz All-Intermediate-Degree Window**:
    In any `O(V, B)`-equivariant Hard Lefschetz graded cohomology algebra `H = ⨁_{p=0}^D Hdeg p`
    whose `det` eigenspace vanishes outside `[onset, D - onset]` and is nontrivial at
@@ -770,7 +770,8 @@ theorem linearIter_equivariant
     rw [linearIter_equivariant B ρ L hLEquiv k g x, hLEquiv g]
 
 /-- **Hard Lefschetz All-Intermediate-Degree Determinant Window Theorem**
-(resolving the intermediate-degree structure question between `r(r + 1)` and middle degree):
+(characterizing the intermediate-degree `det`-window under explicit vanishing, onset, and Lefschetz
+injectivity hypotheses):
 Let `H` carry an `O(V, B)`-representation `ρ`, graded submodules `Hdeg p` (`p ≤ D`), and an
 `O(V, B)`-equivariant degree-raising Lefschetz endomorphism `L` (`Hdeg p → Hdeg (p + 1)`) whose
 `(D - 2 * onset)`-th iterate is injective on `Hdeg onset` (`2 * onset ≤ D`). If

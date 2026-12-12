@@ -25,8 +25,7 @@ partner exists):
    sum `oFixedSubmodule B ρ ⊔ oDetEigenSubmodule B ρ` via reflection averaging
    `w ↦ (1 / 2) • (w ± ρ(s)(w))`. Consequently, any `OrthogonalSubgroup B`-equivariant linear map
    surjective on `SO`-invariants maps `O`-invariants onto `O`-invariants and `det`-semi-invariants
-   onto `det`-semi-invariants (proving unconditional algebraicity of all `γ(O(T))`-invariant Hodge
-   classes across all cohomological degrees and all self-powers).
+   onto `det`-semi-invariants (`equivariant_surjection_maps_parity_components`).
 3. **Block-Symmetrizer Annihilation of Shared Alternating Slots**:
    In any permutation representation of `Equiv.Perm (Fin N)` partitioned into level blocks
    `blockOf : Fin N → L`, any vector alternating on a slot set `I` of cardinality `r` is annihilated
@@ -669,9 +668,8 @@ def gmotFixedSubmodule (B : LinearMap.BilinForm K V)
   add_mem' {x y} hx hy g hg := by rw [map_add, hx g hg, hy g hg]
   smul_mem' c {x} hx g hg := by rw [map_smul, hx g hg]
 
-/-- **Unconditional Algebraicity of All `O(V, B)`-Invariant Classes**:
-For every index `idx`, every `O(V, B)`-invariant vector is fixed by `Gmot` (`O`-fixed `≤`
-algebraic `≤` Hodge). -/
+/-- **Monotonicity of Fixed Subspaces Under the Index-Two Orthogonal Sandwich**:
+Whenever `SO(V, B) ≤ Gmot ≤ O(V, B)`, `oFixedSubmodule ≤ gmotFixedSubmodule ≤ soFixedSubmodule`. -/
 theorem oFixed_le_gmotFixed_and_gmotFixed_le_soFixed
     (B : LinearMap.BilinForm K V)
     (Gmot : Subgroup (V ≃ₗ[K] V))

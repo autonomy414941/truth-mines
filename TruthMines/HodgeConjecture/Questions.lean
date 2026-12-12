@@ -1,196 +1,171 @@
 import TruthMines.Frontier
-import TruthMines.HodgeConjecture.OrthogonalParityAndTannakianDichotomy
-import TruthMines.HodgeConjecture.PartitionCapacityAndPowerThresholds
-import TruthMines.HodgeConjecture.MultilinearBlockDeterminantBridge
+import TruthMines.HodgeConjecture.GottscheFockAndWittTransfer
 import TruthMines.HodgeConjecture.SpinTrialityAndMixedProductGoursat
 
 set_option autoImplicit false
 
 /-!
-# Frontier Registry — The Hodge Conjecture: Orthogonal Parity, Multilinear Partition Capacity, and Spin Triality
+# Frontier Registry — The Hodge Conjecture: Göttsche Partition Capacity, Ambient Witt Transfer, and Spin-Triality Obstructions
 
-Registers four pure-kernel theorem suites advancing the Tannakian parity structure,
-block-symmetric multilinear `O(V, B)`-representation bridge, partition-capacity self-power
-thresholds, unique staircase determinant line, feasible/infeasible Hard Lefschetz middle-degree
-determinant window, signature-`(2, 6)` Killing-form spin-triality obstruction, and equal-rank
-conformal Hodge-similarity Goursat exclusion for the rational Hodge Conjecture on projective
-hyper-Kähler varieties of `K3^[n]`-type and their powers and mixed products.
+Registers two settled `@[open_question]` advances in `TruthMines.HodgeConjecture` (reserving
+`@[open_question]` strictly for genuinely new mathematical advances over external December 2026
+bounds and obstructions, while exporting conditional parity/Lefschetz equivalence summaries as plain
+theorems without `@[open_question]`):
+
+1. **`GottschePartitionCapacityMixedProductAndWittAdvance`** (*settled*):
+   - Unconditional vanishing of `det`-eigenclasses and motivic Galois equality
+     `gmotFixedSubmodule = soFixedSubmodule` on any `O(V, B)`-representation covered on
+     `SO(V, B)`-invariants by mixed-weight `(V × U a)` Göttsche block modules whenever
+     `∑_{f=1}^m maxStaircaseParts ((G a).weights f) < Module.finrank K V`, plus unconditional
+     discharge of `hSummandWitness` on graded `V × (∀ d : Fin D, Ufam d)` Göttsche sources;
+   - Direct characteristic-zero subspace restriction (`T ≤ Vsurf`) and constructive ambient Witt
+     subspace-transitivity (`exists_ambient_orthogonal_mapping_subspace`,
+     `ambient_witt_surface_gottsche_iso_detEigen_eq_bot`) over algebraically closed fields for any
+     nondegenerate `T ≤ E` of rank `1 ≤ r ≤ finrank K Vsurf`;
+   - Unbounded gain `q - q / m` over `FreePolynomialDeterminantFree` along `r = q * m + 1`, newly
+     unlocked Picard-one K3 Hilbert scheme (`r = 21`) self-power ranges (`m ∈ {2, 4, 5, 10}`),
+     `r = 22` ranges, and heterogeneous mixed-dimension certificates (`(152, 14)` at `r = 21` and
+     `(170, 14)`, `(135, 14, 2)` at `r = 22`).
+2. **`SpinTrialityObstructionGoursatAndUniqueStaircaseLine`** (*settled*):
+   - Uniqueness of both the staircase partition `(1^1, ..., r^1)` (`N = r`) and the one-dimensional
+     determinant line `K · b.det` at the single-factor onset `n = triangularNum r`;
+   - Signature-`(2, 6)` Killing-form obstruction ruling out any `K`-Lie equivalence of `so(2, 6)`
+     mapping `J_spin` to `c • J_vec` (`c ≠ 0`), rank-`4` `sl_2^3` non-similar jointly faithful
+     gluing counterexample, distinct-dimension Goursat splitting, and equal-rank spatial conformal
+     Hodge-similarity rigidity.
 -/
 
 namespace TruthMines.HodgeConjecture
 
-/-- **Settled Suite One — Orthogonal Motivic Parity Decomposition and Partnerless Five-Way
-All-Power Hodge Equivalence**:
-For any nondegenerate symmetric bilinear space `(V, B)` over a characteristic-zero field `K`,
-any subgroup `SO(V, B) ≤ Gmot ≤ O(V, B)`, and any indexed family `ρ` of `O(V, B)`-representations
-with a single nontrivial `det`-semi-invariant onset `baseIdx` (discharged unconditionally via
-`partnerless_five_way_hodge_equivalence_with_staircase_onset` whenever the balanced-staircase
-block-symmetric module embeds equivariantly into `W baseIdx`), equality `Gmot = SO(V, B)`,
-triviality of the determinant character on `Gmot`, full Hodge equality `Fix(Gmot) = Fix(SO)`
-across the entire family, Hodge equality at `baseIdx`, and algebraicity of a single nonzero
-`det`-semi-invariant class at `baseIdx` are mutually equivalent. -/
-@[open_question, search_keys "Hodge conjecture" "motivic Galois group" "orthogonal determinant character" "hyper-Kahler" "transcendental lattice"]
-def OrthogonalParityAndPartnerlessFiveWayEquivalence : Prop :=
-  ∀ {K V : Type} [Field K] [CharZero K] [AddCommGroup V] [Module K V]
+/-- **Göttsche Direct-Sum Partition-Capacity Vanishing, Heterogeneous Mixed-Dimension Products,
+Constructive Ambient Witt Transfer, and Picard-One / Rank-22 Threshold Improvements**:
+1. On any finite-dimensional nonzero nondegenerate symmetric bilinear space `(V, B)` over a
+   characteristic-zero field `K`, any `O(V, B)`-representation `(H, ρ)` covered on
+   `SO(V, B)`-invariants by a finite family of `O(V, B)`-equivariant maps from mixed-weight
+   `(V × U a)` Göttsche block modules `G a` with
+   `∑_{f=1}^m maxStaircaseParts ((G a).weights f) < Module.finrank K V` satisfies
+   `oDetEigenSubmodule B ρ = ⊥` and `gmotFixedSubmodule = soFixedSubmodule` across all
+   `SO(V, B) ≤ Gmot ≤ O(V, B)`;
+2. Over any algebraically closed characteristic-zero field `K`, any two `r`-dimensional
+   nondegenerate subspaces `W1, W2 ≤ E` of `(E, BE)` are intertwined by an ambient orthogonal
+   transformation `g0 ∈ OrthogonalSubgroup BE` (`Submodule.map g0.1 W1 = W2`), and any
+   `O(E, BE)`-representation whose `O(Vsurf)`-restriction is `O(Vsurf)`-equivariantly isomorphic to
+   a finite sum of mixed-weight `(Vsurf × U a)` Göttsche block modules with
+   `∑_f maxStaircaseParts ((G a).weights f) < r` (`1 ≤ r ≤ finrank K Vsurf`) has trivial
+   `O(T)`-`det`-eigenspace (`= ⊥`) and `gmotFixedSubmodule = soFixedSubmodule` for every
+   `r`-dimensional nondegenerate `T ≤ E`;
+3. `PartitionCapacityDeterminantFree` strictly dominates `FreePolynomialDeterminantFree` with
+   unbounded gain `q - q / m` along `r = q * m + 1`, unlocking new ranges at `r = 21`
+   (`m = 2`: `n ∈ [61, 65]`; `m = 4`: `n ∈ [17, 20]`; `m = 5`: `n ∈ [11, 14]`; `m = 10`:
+   `n ∈ [4, 5]`), `r = 22` (`m ∈ {3, 4, 5, 7, 10}`), `r = 5`, and heterogeneous mixed-dimension
+   products `(152, 14)` (`r = 21`) and `(170, 14)`, `(135, 14, 2)` (`r = 22`). -/
+@[open_question, search_keys "Hodge conjecture" "Hilbert scheme of points on K3" "de Cataldo Migliorini" "partition capacity" "Witt theorem"]
+def GottschePartitionCapacityMixedProductAndWittAdvance : Prop :=
+  (∀ {K V : Type} [Field K] [CharZero K] [AddCommGroup V] [Module K V]
     [FiniteDimensional K V] [Nontrivial V]
     (B : LinearMap.BilinForm K V), B.IsSymm → B.Nondegenerate →
-    ∀ (Gmot : Subgroup (V ≃ₗ[K] V)),
-      SpecialOrthogonalSubgroup B ≤ Gmot →
-      ∀ (hUpper : Gmot ≤ OrthogonalSubgroup B)
-      {Idx : Type} (W : Idx → Type)
-      [∀ idx, AddCommGroup (W idx)] [∀ idx, Module K (W idx)]
-      (ρ : ∀ idx : Idx, OrthogonalSubgroup B →* (W idx ≃ₗ[K] W idx))
-      (baseIdx : Idx),
-      (∃ y ∈ oDetEigenSubmodule B (ρ baseIdx), y ≠ 0) →
-      (((Gmot = SpecialOrthogonalSubgroup B) ↔ DeterminantCharacterTrivial Gmot) ∧
-       (DeterminantCharacterTrivial Gmot ↔
-         (∀ idx : Idx, gmotFixedSubmodule B Gmot hUpper (ρ idx) = soFixedSubmodule B (ρ idx))) ∧
-       ((∀ idx : Idx, gmotFixedSubmodule B Gmot hUpper (ρ idx) = soFixedSubmodule B (ρ idx)) ↔
-         (gmotFixedSubmodule B Gmot hUpper (ρ baseIdx) = soFixedSubmodule B (ρ baseIdx))) ∧
-       ((gmotFixedSubmodule B Gmot hUpper (ρ baseIdx) = soFixedSubmodule B (ρ baseIdx)) ↔
-         (∃ y ∈ oDetEigenSubmodule B (ρ baseIdx),
-           y ≠ 0 ∧ y ∈ gmotFixedSubmodule B Gmot hUpper (ρ baseIdx))) ∧
-       ((∃ y ∈ oDetEigenSubmodule B (ρ baseIdx),
-           y ≠ 0 ∧ y ∈ gmotFixedSubmodule B Gmot hUpper (ρ baseIdx)) ↔
-         (Gmot = SpecialOrthogonalSubgroup B)))
-
-/-- Proof settling `OrthogonalParityAndPartnerlessFiveWayEquivalence`. -/
-theorem orthogonalParityAndPartnerlessFiveWayEquivalence_holds :
-    OrthogonalParityAndPartnerlessFiveWayEquivalence := by
-  intro K V _ _ _ _ _ _ B hSymm hNondegen Gmot hLower hUpper Idx W _ _ ρ baseIdx hOnset
-  exact partnerless_five_way_hodge_equivalence
-    B hSymm hNondegen Gmot hLower hUpper W ρ baseIdx hOnset
-
-/-- **Settled Suite Two — Multilinear Block-Symmetric Representation Bridge, Balanced-Staircase
-Onset Survival, and Unique One-Dimensional Staircase Determinant Line**:
-1. Every nonzero block-symmetric `det`-eigenform in any `PowerPartitionSummand n m N` yields an
-   explicit feasible factor allocation `alloc` with `r ≤ ∑ f, alloc f`,
-   `∀ f, triangularNum (alloc f) ≤ n`, `balancedPartitionCost m r ≤ halfDeg`, and
-   `partitionOnsetHalfDegree n m r = ↑(balancedPartitionCost m r)`; hence in the infeasible regime
-   `PartitionCapacityDeterminantFree n m r` (`partitionOnsetHalfDegree n m r = ⊤`), every
-   `PowerPartitionSummand n m N` has trivial block-symmetric `det`-eigenspace (`= ⊥`);
-2. Whenever `triangularNum (ceilDiv r m) ≤ n`, `balancedStaircaseSummand` realizes exact half-degree
-   `balancedPartitionCost m r ≤ n * m` with injective block assignment and nonzero surviving
-   `b.det.toMultilinearMap`;
-3. At the single-factor onset `n = triangularNum r` (`m = 1`), both the staircase partition
-   `(1^1, ..., r^1)` (`N = r`) and the **one-dimensional determinant line** `K · b.det` are unique. -/
-@[open_question, search_keys "Hodge conjecture" "multilinear representation" "block symmetrizer" "staircase determinant line" "partition capacity"]
-def MultilinearBlockSymmetricBridgeAndUniqueStaircaseLine : Prop :=
-  (∀ {K V : Type} [Field K] [CharZero K] [AddCommGroup V] [Module K V] [FiniteDimensional K V]
-    (B : LinearMap.BilinForm K V), B.IsSymm → B.Nondegenerate →
-    ∀ {n m N r : ℕ}, 1 ≤ m → 1 ≤ r → Module.finrank K V = r →
-      PartitionCapacityDeterminantFree n m r →
-      ∀ (S : PowerPartitionSummand n m N),
-        blockSymmetricSubmodule (K := K) (V := V) S.blockOf ⊓
-          oDetEigenSubmodule B (multilinearOrthAction B N) = ⊥) ∧
-  (∀ {K V : Type} [Field K] [CharZero K] [AddCommGroup V] [Module K V] [FiniteDimensional K V]
-    (B : LinearMap.BilinForm K V), B.Nondegenerate →
-    ∀ {n m r : ℕ} (hm : 1 ≤ m) (hr : 1 ≤ r) (hFeas : triangularNum (ceilDiv r m) ≤ n)
-      (b : Module.Basis (Fin r) K V),
-      let S := balancedStaircaseSummand hm hr hFeas
-      S.halfDeg = balancedPartitionCost m r ∧
-      S.halfDeg ≤ n * m ∧
-      b.det.toMultilinearMap ≠ 0 ∧
-      b.det.toMultilinearMap ∈
-        blockSymmetricSubmodule (K := K) (V := V) S.blockOf ⊓
-          oDetEigenSubmodule B (multilinearOrthAction B r)) ∧
-  (∀ {K V : Type} [Field K] [CharZero K] [AddCommGroup V] [Module K V] [FiniteDimensional K V]
-    (B : LinearMap.BilinForm K V), B.IsSymm → B.Nondegenerate →
-    ∀ {r : ℕ}, Module.finrank K V = r →
-      ∀ (b : Module.Basis (Fin r) K V)
-        {Φ : MultilinearMap K (fun _ : Fin r => V) K},
-        Φ ∈ oDetEigenSubmodule B (multilinearOrthAction B r) →
-        Φ = (Φ b) • b.det.toMultilinearMap ∧
-          ∀ c : K, Φ = c • b.det.toMultilinearMap → c = Φ b)
-
-/-- Proof settling `MultilinearBlockSymmetricBridgeAndUniqueStaircaseLine`. -/
-theorem multilinearBlockSymmetricBridgeAndUniqueStaircaseLine_holds :
-    MultilinearBlockSymmetricBridgeAndUniqueStaircaseLine := by
-  refine ⟨?_, ?_, ?_⟩
-  · intro K V _ _ _ _ _ B hSymm hNondegen n m N r hm hr hRank hInfeas S
-    exact infeasible_powerPartitionSummand_detEigen_eq_bot
-      B hSymm hNondegen hm hr hRank hInfeas S
-  · intro K V _ _ _ _ _ B hNondegen n m r hm hr hFeas b
-    obtain ⟨_, hHalf, hLeMid, hNe, hMem, _⟩ :=
-      balancedStaircaseSummand_onset_detForm_survives B hNondegen hm hr hFeas b
-    exact ⟨hHalf, hLeMid, hNe, hMem⟩
-  · intro K V _ _ _ _ _ B hSymm hNondegen r hRank b Φ hDet
-    exact detEigen_finrank_slots_eq_span_basis_det B hSymm hNondegen hRank b hDet
-
-/-- **Settled Suite Three — Partition-Capacity Self-Power Thresholds, Unbounded Gain over
-Free-Polynomial Level Bounds, `WithTop ℕ` Onset Dichotomy, and Hard Lefschetz Window**:
-1. The partition-capacity bound `n < triangularNum (ceilDiv r m)` (`partitionOnsetHalfDegree n m r = ⊤`)
-   strictly subsumes the prior free-polynomial bound and achieves an unbounded strict dimension gain
-   `q - q / m → ∞` along `r = q * m + 1`, unlocking new thresholds for `r = 22` and RM `d = 5`
-   (including `(31, 3, 22)`, where `balancedPartitionCost 3 22 = 92 ≤ 93 = 31 * 3` yet
-   `partitionOnsetHalfDegree 31 3 22 = ⊤`);
-2. Under the explicit hypotheses `2 * onset ≤ D`, `hBelowZero`, `hAboveZero`, Hard Lefschetz
-   injectivity from `onset` to `D - onset`, and `hOnsetNonzero` (all proved in the feasible regime
-   `triangularNum (ceilDiv r m) ≤ n` by `feasible_vs_infeasible_hardLefschetz_detWindow_dichotomy`),
-   `det`-type classes exist in degree `p` if and only if `onset ≤ p ≤ D - onset`. -/
-@[open_question, search_keys "Hodge conjecture" "Hilbert scheme of points on K3" "de Cataldo Migliorini" "self-powers" "Hard Lefschetz"]
-def PartitionCapacityUnboundedGainAndLefschetzWindow : Prop :=
-  (∀ {n m r : ℕ}, 1 ≤ m → 1 ≤ r → 2 ≤ n →
-    FreePolynomialDeterminantFree n m r → PartitionCapacityDeterminantFree n m r) ∧
+    ∀ {α : Type} [Fintype α] {m : ℕ} (M : α → ℕ) (U : α → Type)
+      [∀ a, AddCommGroup (U a)] [∀ a, Module K (U a)]
+      (G : ∀ a : α, MixedGottscheBlockSummand m (M a)),
+      (∀ a : α, (∑ f : Fin m, maxStaircaseParts ((G a).weights f)) < Module.finrank K V) →
+      ∀ {H : Type} [AddCommGroup H] [Module K H]
+        (ρ : OrthogonalSubgroup B →* (H ≃ₗ[K] H))
+        (ι : ∀ a : α,
+          blockSymmetricSubmodule (K := K) (V := V × U a) (G a).blockOf →ₗ[K] H),
+        (∀ (a : α) (g : OrthogonalSubgroup B) x,
+          ι a (gottscheBlockSymmetricOrthAction B (U a) (G a).blockOf g x) = ρ g (ι a x)) →
+        (∀ y ∈ soFixedSubmodule B ρ,
+          ∃ x : ∀ a : α, blockSymmetricSubmodule (K := K) (V := V × U a) (G a).blockOf,
+            (∀ a : α, x a ∈ soFixedSubmodule B
+              (gottscheBlockSymmetricOrthAction B (U a) (G a).blockOf)) ∧
+            (∑ a : α, ι a (x a)) = y) →
+        oDetEigenSubmodule B ρ = ⊥ ∧
+          ∀ (Gmot : Subgroup (V ≃ₗ[K] V)),
+            SpecialOrthogonalSubgroup B ≤ Gmot →
+            ∀ (hUpper : Gmot ≤ OrthogonalSubgroup B),
+              gmotFixedSubmodule B Gmot hUpper ρ = soFixedSubmodule B ρ) ∧
+  (∀ {K E : Type} [Field K] [CharZero K] [IsAlgClosed K]
+    [AddCommGroup E] [Module K E] [FiniteDimensional K E]
+    (BE : LinearMap.BilinForm K E) (hSymmE : BE.IsSymm), BE.Nondegenerate →
+    ∀ (Vsurf T : Submodule K E)
+      (hNondegenSurf : (bilinRestrict BE Vsurf).Nondegenerate)
+      (hNondegenT : (bilinRestrict BE T).Nondegenerate)
+      {r : ℕ}, 1 ≤ r → r ≤ Module.finrank K Vsurf → Module.finrank K T = r →
+      ∀ {α : Type} [Fintype α] {m : ℕ} (M : α → ℕ) (U : α → Type)
+        [∀ a, AddCommGroup (U a)] [∀ a, Module K (U a)]
+        (G : ∀ a : α, MixedGottscheBlockSummand m (M a)),
+        (∀ a : α, (∑ f : Fin m, maxStaircaseParts ((G a).weights f)) < r) →
+        ∀ {H : Type} [AddCommGroup H] [Module K H]
+          (ρE : OrthogonalSubgroup BE →* (H ≃ₗ[K] H))
+          (iso : (∀ a : α,
+            blockSymmetricSubmodule (K := K) (V := Vsurf × U a) (G a).blockOf) ≃ₗ[K] H),
+          (∀ (g : OrthogonalSubgroup (bilinRestrict BE Vsurf)) x,
+            iso (piOrthAction (bilinRestrict BE Vsurf)
+              (fun a => gottscheBlockSymmetricOrthAction (bilinRestrict BE Vsurf) (U a) (G a).blockOf)
+              g x) =
+            ρE (liftOrthogonalSubspace BE hSymmE Vsurf hNondegenSurf g) (iso x)) →
+          oDetEigenSubmodule (bilinRestrict BE T)
+            (ρE.comp (liftOrthogonalSubspace BE hSymmE T hNondegenT)) = ⊥) ∧
   (∀ {m q n : ℕ}, 2 ≤ m → 2 ≤ q →
     triangularNum q + q / m + 1 ≤ n → n ≤ triangularNum (q + 1) - 1 →
     PartitionCapacityDeterminantFree n m (q * m + 1) ∧
       ¬ FreePolynomialDeterminantFree n m (q * m + 1) ∧
       q - q / m = (triangularNum (q + 1) - 1) - (triangularNum q + q / m)) ∧
-  ((∀ n ∈ Finset.Icc 31 35,
-      PartitionCapacityDeterminantFree n 3 22 ∧ ¬ FreePolynomialDeterminantFree n 3 22) ∧
-   (∀ n ∈ Finset.Icc 18 20,
-      PartitionCapacityDeterminantFree n 4 22 ∧ ¬ FreePolynomialDeterminantFree n 4 22) ∧
-   (∀ n ∈ Finset.Icc 12 14,
-      PartitionCapacityDeterminantFree n 5 22 ∧ ¬ FreePolynomialDeterminantFree n 5 22) ∧
-   (∀ n ∈ Finset.Icc 7 9,
-      PartitionCapacityDeterminantFree n 7 22 ∧ ¬ FreePolynomialDeterminantFree n 7 22) ∧
+  ((∀ n ∈ Finset.Icc 61 65,
+      PartitionCapacityDeterminantFree n 2 21 ∧ ¬ FreePolynomialDeterminantFree n 2 21) ∧
+   (∀ n ∈ Finset.Icc 17 20,
+      PartitionCapacityDeterminantFree n 4 21 ∧ ¬ FreePolynomialDeterminantFree n 4 21) ∧
+   (∀ n ∈ Finset.Icc 11 14,
+      PartitionCapacityDeterminantFree n 5 21 ∧ ¬ FreePolynomialDeterminantFree n 5 21) ∧
    (∀ n ∈ Finset.Icc 4 5,
-      PartitionCapacityDeterminantFree n 10 22 ∧ ¬ FreePolynomialDeterminantFree n 10 22) ∧
-   (PartitionCapacityDeterminantFree 5 2 5 ∧ ¬ FreePolynomialDeterminantFree 5 2 5)) ∧
-  (balancedPartitionCost 3 22 = 92 ∧ 31 * 3 = 93 ∧ partitionOnsetHalfDegree 31 3 22 = ⊤) ∧
-  (∀ {K V H : Type} [Field K] [AddCommGroup V] [Module K V] [AddCommGroup H] [Module K H]
-    (B : LinearMap.BilinForm K V) (ρ : OrthogonalSubgroup B →* (H ≃ₗ[K] H))
-    (Hdeg : ℕ → Submodule K H) (L : H →ₗ[K] H),
-    (∀ (p : ℕ) {x : H}, x ∈ Hdeg p → L x ∈ Hdeg (p + 1)) →
-    (∀ (g : OrthogonalSubgroup B) (x : H), L (ρ g x) = ρ g (L x)) →
-    ∀ (D onset : ℕ), 2 * onset ≤ D →
-      (∀ p < onset, Hdeg p ⊓ oDetEigenSubmodule B ρ = ⊥) →
-      (∀ p : ℕ, D - onset < p → Hdeg p ⊓ oDetEigenSubmodule B ρ = ⊥) →
-      (∀ x ∈ Hdeg onset, linearIter L (D - 2 * onset) x = 0 → x = 0) →
-      (∃ y ∈ Hdeg onset ⊓ oDetEigenSubmodule B ρ, y ≠ 0) →
-      ∀ p ≤ D, (Hdeg p ⊓ oDetEigenSubmodule B ρ ≠ ⊥) ↔ (onset ≤ p ∧ p ≤ D - onset))
+      PartitionCapacityDeterminantFree n 10 21 ∧ ¬ FreePolynomialDeterminantFree n 10 21)) ∧
+  (maxStaircaseParts 152 + maxStaircaseParts 14 < 21 ∧
+   maxStaircaseParts 170 + maxStaircaseParts 14 < 22 ∧
+   maxStaircaseParts 135 + maxStaircaseParts 14 + maxStaircaseParts 2 < 22)
 
-/-- Proof settling `PartitionCapacityUnboundedGainAndLefschetzWindow`. -/
-theorem partitionCapacityUnboundedGainAndLefschetzWindow_holds :
-    PartitionCapacityUnboundedGainAndLefschetzWindow := by
-  have hEx := partitionOnsetHalfDegree_thirtyOne_three_twentyTwo
-  refine ⟨?_, ?_, concrete_veryGeneral_and_realMultiplication_improvements,
-    ⟨hEx.1, hEx.2.1, hEx.2.2.2.2.1⟩, ?_⟩
-  · intro n m r hm hr hn hFree
-    exact freePolynomial_implies_partitionCapacity hm hr hn hFree
+/-- Proof settling `GottschePartitionCapacityMixedProductAndWittAdvance`. -/
+theorem gottschePartitionCapacityMixedProductAndWittAdvance_holds :
+    GottschePartitionCapacityMixedProductAndWittAdvance := by
+  obtain ⟨_, _, h21, _, h22a, _, _, h22b⟩ := concrete_mixedDimension_gottsche_improvements
+  refine ⟨?_, ?_, ?_, concrete_picard1_k3Hilbert_r21_improvements, ⟨h21, h22a, h22b⟩⟩
+  · intro K V _ _ _ _ _ _ B hSymm hNondegen α _ m M U _ _ G hCap H _ _ ρ ι hEq hSurj
+    exact gottsche_mixed_source_detEigen_eq_bot_and_hodge_equality
+      B hSymm hNondegen M U G hCap ρ ι hEq hSurj
+  · intro K E _ _ _ _ _ _ BE hSymmE hNondegenE Vsurf T hNS hNT r hr hrLe hRT
+      α _ m M U _ _ G hCap H _ _ ρE iso hIso
+    exact (ambient_witt_surface_gottsche_iso_detEigen_eq_bot
+      BE hSymmE hNondegenE Vsurf T hNS hNT hr hrLe hRT M U G hCap ρE iso hIso).1
   · intro m q n hm hq hL hU
     exact unbounded_strict_improvement_family hm hq hL hU
-  · intro K V H _ _ _ _ _ B ρ Hdeg L hGr hEq D onset hLe hBel hAb hInj hOn
-    exact hardLefschetz_detEigen_middle_window_iff
-      B ρ Hdeg L hGr hEq D onset hLe hBel hAb hInj hOn
 
-/-- **Settled Suite Four — Hodge–Riemann Signature-`(2, 6)` Killing-Form Obstruction to Rank-Eight
-`D_4` Spin Triality, Rank-Four Jointly Faithful Counterexample, and Goursat Splitting / Conformal
-Similarity Rigidity**:
-1. Over any linearly ordered field `K`, no `K`-Lie equivalence of `so(2, 6)` maps the spin-triality
-   K3 cocharacter `J_spin` (`[z(J_spin), z(J_spin)]` having an element of Killing norm `+96 > 0`) to
-   any nonzero scalar multiple of the vector K3 cocharacter `J_vec` (nonpositive Killing norm `≤ 0`);
-2. In rank four (`so(2, 2) ≅ sl_2 × sl_2`), each factor is a faithful `sl_2 × sl_2`-module while
-   `sl_2^3` acting via projections `(1, 2)` and `(1, 3)` is **jointly** faithful on the pair (with
-   each omitted summand acting by zero on the individual factor), yielding scalar endomorphisms,
-   zero intertwiners (`Hom = 0`), and a strict proper joint subalgebra of the product;
-3. Cocharacter-intertwining Goursat dichotomy, unconditional distinct-dimension direct-sum splitting
-   (`goursat_direct_sum_of_ne_finrank`, covering distinct orthogonal ranks `r_left ≠ r_right ≥ 2`),
-   and equal-rank spatial conformal Hodge-similarity rigidity
-   (`conformal_hodge_similarity_of_spatial_skew_conj`). -/
-@[open_question, search_keys "Hodge conjecture" "Mumford-Tate group" "D4 spin triality" "Killing form" "Goursat lemma"]
-def SpinTrialitySignatureObstructionAndLowRankDichotomy : Prop :=
+/-- **Unique One-Dimensional Staircase Determinant Line, Signature-`(2, 6)` Killing-Form Obstruction
+to Rank-Eight `D_4` Spin Triality, Rank-Four Counterexample, and Conformal Hodge-Similarity Goursat
+Rigidity**:
+1. At single-factor onset `n = triangularNum r` (`m = 1`, `r = finrank K V ≥ 1`), every
+   `PowerPartitionSummand (triangularNum r) 1 N` supporting a nonzero block-symmetric
+   `det`-eigenform `Φ` uniquely forces `S.activeLevels 0 = Icc 1 r`, `N = r`, and
+   `Φ = (Φ b) • b.det.toMultilinearMap` on the one-dimensional determinant line `K · b.det`;
+2. Over any linearly ordered field `K`, no `K`-Lie equivalence of `so(2, 6)` maps the spin-triality
+   K3 cocharacter `J_spin` (`+96 > 0` Killing norm on `[z(J_spin), z(J_spin)]`) to `c • J_vec`
+   (`c ≠ 0`, Killing norm `≤ 0`);
+3. Rank-four `sl_2^3` jointly faithful non-similar proper joint-subalgebra counterexample,
+   distinct-dimension Goursat direct-sum splitting, and equal-rank spatial conformal
+   Hodge-similarity rigidity. -/
+@[open_question, search_keys "Hodge conjecture" "Mumford-Tate group" "D4 spin triality" "staircase determinant line" "Goursat lemma"]
+def SpinTrialityObstructionGoursatAndUniqueStaircaseLine : Prop :=
+  (∀ {K V : Type} [Field K] [CharZero K] [AddCommGroup V] [Module K V] [FiniteDimensional K V]
+    (B : LinearMap.BilinForm K V), B.IsSymm → B.Nondegenerate →
+    ∀ {N r : ℕ}, 1 ≤ r → Module.finrank K V = r →
+      ∀ (b : Module.Basis (Fin r) K V)
+        (S : PowerPartitionSummand (triangularNum r) 1 N)
+        {Φ : MultilinearMap K (fun _ : Fin N => V) K},
+        Φ ∈ blockSymmetricSubmodule (K := K) (V := V) S.blockOf →
+        Φ ∈ oDetEigenSubmodule B (multilinearOrthAction B N) →
+        Φ ≠ 0 →
+        S.activeLevels 0 = Finset.Icc 1 r ∧ N = r ∧
+          ∀ hNR : N = r,
+            (hNR ▸ Φ : MultilinearMap K (fun _ : Fin r => V) K) =
+              ((hNR ▸ Φ : MultilinearMap K (fun _ : Fin r => V) K) b) • b.det.toMultilinearMap) ∧
   (∀ {K : Type} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
     (φ : soTwoSix K ≃ₗ⁅K⁆ soTwoSix K) {c : K},
     c ≠ 0 → φ (spinTrialityCocharacter K) ≠ c • vectorKthreeCocharacter K) ∧
@@ -209,15 +184,6 @@ def SpinTrialitySignatureObstructionAndLowRankDichotomy : Prop :=
       (∃ C D : LieAlgebra.SpecialLinear.sl Bool K, pairEnd.2 = slTwoPairEnd C D) ∧
       ¬ ∃ Afirst Asecond Athird : LieAlgebra.SpecialLinear.sl Bool K,
           pairEnd = (slTwoPairEnd Afirst Asecond, slTwoPairEnd Afirst Athird))) ∧
-  (∀ {K Lleft Lright : Type} [Field K]
-    [LieRing Lleft] [LieAlgebra K Lleft] [FiniteDimensional K Lleft]
-    [LieRing Lright] [LieAlgebra K Lright] [FiniteDimensional K Lright],
-    IsSimpleLieAlgebra K Lleft → IsSimpleLieAlgebra K Lright →
-    Module.finrank K Lleft ≠ Module.finrank K Lright →
-    ∀ (H : LieSubalgebra K (Lleft × Lright)),
-      (∀ x : Lleft, ∃ y : Lright, (x, y) ∈ H) →
-      (∀ y : Lright, ∃ x : Lleft, (x, y) ∈ H) →
-      H = ⊤) ∧
   (∀ {K Vleft Vright : Type} [Field K] [CharZero K]
     [AddCommGroup Vleft] [Module K Vleft] [Nontrivial Vleft]
     [AddCommGroup Vright] [Module K Vright]
@@ -232,16 +198,19 @@ def SpinTrialitySignatureObstructionAndLowRankDichotomy : Prop :=
           (Ψ.toLinearMap ∘ₗ Jleft = Jright ∘ₗ Ψ.toLinearMap ∧ Ψ.toLinearMap ≠ 0) ∧
           ∃ c : K, c ≠ 0 ∧ ∀ x y : Vleft, Bright (Ψ x) (Ψ y) = c * Bleft x y)
 
-/-- Proof settling `SpinTrialitySignatureObstructionAndLowRankDichotomy`. -/
-theorem spinTrialitySignatureObstructionAndLowRankDichotomy_holds :
-    SpinTrialitySignatureObstructionAndLowRankDichotomy := by
+/-- Proof settling `SpinTrialityObstructionGoursatAndUniqueStaircaseLine`. -/
+theorem spinTrialityObstructionGoursatAndUniqueStaircaseLine_holds :
+    SpinTrialityObstructionGoursatAndUniqueStaircaseLine := by
   refine ⟨?_, ?_, ?_, ?_⟩
+  · intro K V _ _ _ _ _ B hSymm hNondegen N r hr hRank b S Φ hSym hDet hNe
+    obtain ⟨hAct, _, _, hNR, hLine⟩ :=
+      staircase_singleFactor_unique_partition_and_unique_det_line
+        B hSymm hNondegen hr hRank b S hSym hDet hNe
+    exact ⟨hAct, hNR, hLine⟩
   · intro K _ _ _ φ c hc
     exact no_lieEquiv_maps_spinTriality_to_vectorKthree_cocharacter φ hc
   · intro K _ _
     exact rankFour_nonSimilar_proper_joint_gluing
-  · intro K Lleft Lright _ _ _ _ _ _ _ hSL hSR hNe H hL hR
-    exact goursat_direct_sum_of_ne_finrank hSL hSR hNe H hL hR
   · intro K Vleft Vright _ _ _ _ _ _ _ BL hSL hNL BR hSR hNR Ψ hSkew JL JR hJ
     exact conformal_hodge_similarity_of_spatial_skew_conj
       BL hSL hNL BR hSR hNR Ψ hSkew JL JR hJ

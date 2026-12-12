@@ -38,9 +38,11 @@ mixed products to the partition-capacity, Hard Lefschetz, and Goursat theorems:
    determinant line** at the staircase onset `n = triangularNum r`.
 4. **Feasible-vs-Infeasible Partition-Graded Hard Lefschetz Window Dichotomy**:
    Separates the infeasible regime `partitionOnsetHalfDegree n m r = ⊤` (where `det`-eigenclasses
-   vanish in all degrees even when `balancedPartitionCost m r ≤ n * m`, as at `(31, 3, 22)`) from
-   the feasible regime `triangularNum (ceilDiv r m) ≤ n` (proving `hBelowZero`, `hAboveZero` under
-   Poincaré-dual reflection, and `hOnsetNonzero` at `balancedPartitionCost m r`).
+   vanish in all degrees given `hSummandWitness` and `hPoincareVanish`, even when
+   `balancedPartitionCost m r ≤ n * m`, as at `(31, 3, 22)`) from the feasible regime
+   `triangularNum (ceilDiv r m) ≤ n` (deriving `hBelowZero`, `hAboveZero`, and `hOnsetNonzero` at
+   `balancedPartitionCost m r` from `hSummandWitness`, `hPoincareVanish`, an injective equivariant
+   onset embedding `ιOnset`, and Hard Lefschetz iterate injectivity).
 5. **Rank-Four Joint Faithfulness and Conformal-Similarity Goursat Exclusion**:
    Proves joint faithfulness vs. individual omitted-summand kernels for `sl_2^3`, distinct-dimension
    Goursat splitting (`goursat_direct_sum_of_ne_finrank`), and equal-rank conformal Hodge-similarity
