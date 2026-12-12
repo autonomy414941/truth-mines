@@ -4,23 +4,20 @@ import TruthMines.ThirteenBlockTripleCoverings.SupportCompression
 set_option autoImplicit false
 
 /-!
-# Continuous Weight-Pattern Reduction at Density `52 / 27`
+# Continuous weight reduction for thirteen blocks
 
-Starting from a `NormalizedWeighting S w` supported on `S.card ≤ 13` positive types (`∑ w = 26`,
-label capacities `≤ 27 / 2`), this module establishes every continuous reduction step:
+For a positive weighting of mass `M ≥ 2k - 1` with label capacity
+`13 ≤ k ≤ 27/2`, each support has degree at least six. A support of weight
+above one is heavy and has degree at least seven. If two weights sum to
+more than one, the corresponding supports share at least three labels.
 
-1. **Degree floor (`six_le_card_of_mem`)**: Every `s ∈ S` has `6 ≤ s.card`.
-2. **Pairwise three-label threshold (`three_le_inter_of_one_lt_add`)**: Any `s ≠ t` in `S` with
-   `1 < w s + w t` satisfy `3 ≤ (s ∩ t).card`.
-3. **Heavy degree floor & single-heavy cap (`seven_le_card_of_heavy`, `weight_le_of_heavy_card_seven`)**:
-   Every `s ∈ S` with `1 < w s` has `7 ≤ s.card`, and if `s.card = 7` then `w s ≤ 33 / 8`.
-4. **Pair & five-heavy bounds (`pair_weight_le_of_card_seven`, `five_heavy_weight_le`)**:
-   Two distinct degree-seven heavy types have total weight at most `29 / 4` (`33 / 5` if they share
-   at least four labels), and any five distinct degree-seven heavy types have total weight at most
-   `699 / 40`.
-5. **Exact `(7, 6)` profile (`seven_light_six_heavy_reduction`)**: `S` splits into seven degree-six
-   light types `L` and six degree-seven heavy types whose complements `C` satisfy
-   `ValidSevenSixProfile L C`.
+Among degree-seven heavy supports, a single weight is at most `(k + 3) / 4`,
+two sum to at most `(k + 1) / 2` and five sum to at most `(23 * k + 39) / 20`.
+With at most thirteen supports and `13k + 6 < 7M`, these bounds force seven
+degree-six lights and six degree-seven heavies (`force_mass_split`).
+
+At the original normalization `M = 26` and `k = 27/2`, the additional
+intersection constraints give `ValidSevenSixProfile` for the DAG proof.
 -/
 
 namespace TruthMines.ThirteenBlockTripleCoverings
@@ -62,10 +59,12 @@ lemma sum_labels_filter_eq_sum_inter (s : Finset (Fin 13))
         ext i; simp [mem_inter]
       rw [hflt, sum_const, nsmul_eq_mul]
 
+variable {M k : ℝ}
+
 /-- Residual capacity bound on `S.erase s` at any label `i ∈ s`. -/
 lemma sum_erase_filter_le {S : Finset (Finset (Fin 13))} {w : Finset (Fin 13) → ℝ}
-    (hnorm : NormalizedWeighting S w) {s : Finset (Fin 13)} (hs : s ∈ S) {i : Fin 13} (hi : i ∈ s) :
-    (∑ t ∈ (S.erase s).filter (i ∈ ·), w t) ≤ 27 / 2 - w s := by
+    (hnorm : WeightingAt S w M k) {s : Finset (Fin 13)} (hs : s ∈ S) {i : Fin 13} (hi : i ∈ s) :
+    (∑ t ∈ (S.erase s).filter (i ∈ ·), w t) ≤ k - w s := by
   have hload := hnorm.load_le i
   dsimp [labelLoad] at hload
   have hmem : s ∈ S.filter (i ∈ ·) := mem_filter.mpr ⟨hs, hi⟩
@@ -75,26 +74,26 @@ lemma sum_erase_filter_le {S : Finset (Finset (Fin 13))} {w : Finset (Fin 13) �
     rw [← herase, add_comm, sum_erase_add _ _ hmem]
   linarith
 
-/-- Total weight on `S.erase s` is `26 - w s`. -/
+/-- Total weight on `S.erase s` is `M - w s`. -/
 lemma sum_erase_eq {S : Finset (Finset (Fin 13))} {w : Finset (Fin 13) → ℝ}
-    (hnorm : NormalizedWeighting S w) {s : Finset (Fin 13)} (hs : s ∈ S) :
-    (∑ t ∈ S.erase s, w t) = 26 - w s := by
+    (hnorm : WeightingAt S w M k) {s : Finset (Fin 13)} (hs : s ∈ S) :
+    (∑ t ∈ S.erase s, w t) = M - w s := by
   have h := sum_erase_add S w hs
   rw [hnorm.sum_eq] at h
   linarith
 
 lemma full_cover_one_label_impossible {S : Finset (Finset (Fin 13))} {w : Finset (Fin 13) → ℝ}
-    (hnorm : NormalizedWeighting S w) (a : Fin 13) (hcov : ∀ u ∈ S, a ∈ u) : False := by
+    (hnorm : WeightingAt S w M k) (a : Fin 13) (hcov : ∀ u ∈ S, a ∈ u) : False := by
   have hflt : S.filter (a ∈ ·) = S := filter_eq_self.mpr (fun u hu => hcov u hu)
   have hload := hnorm.load_le a
   dsimp [labelLoad] at hload
   rw [hflt, hnorm.sum_eq] at hload
-  linarith
+  linarith [hnorm.mass, hnorm.lower]
 
 lemma full_cover_two_labels_bound {S : Finset (Finset (Fin 13))} {w : Finset (Fin 13) → ℝ}
-    (hnorm : NormalizedWeighting S w) {a b : Fin 13}
+    (hnorm : WeightingAt S w M k) {a b : Fin 13}
     (hcov : ∀ u ∈ S, a ∈ u ∨ b ∈ u) :
-    26 + ∑ u ∈ S.filter (fun u => a ∈ u ∧ b ∈ u), w u ≤ labelLoad S w a + labelLoad S w b := by
+    M + ∑ u ∈ S.filter (fun u => a ∈ u ∧ b ∈ u), w u ≤ labelLoad S w a + labelLoad S w b := by
   have hsum :
       labelLoad S w a + labelLoad S w b =
         ∑ u ∈ S, ((if a ∈ u then (1 : ℝ) else 0) + (if b ∈ u then 1 else 0)) * w u := by
@@ -102,7 +101,7 @@ lemma full_cover_two_labels_bound {S : Finset (Finset (Fin 13))} {w : Finset (Fi
     rw [sum_filter, sum_filter, ← sum_add_distrib]
     congr 1; ext u; split_ifs <;> ring
   have hsplit :
-      26 + ∑ u ∈ S.filter (fun u => a ∈ u ∧ b ∈ u), w u =
+      M + ∑ u ∈ S.filter (fun u => a ∈ u ∧ b ∈ u), w u =
         ∑ u ∈ S, (1 + if a ∈ u ∧ b ∈ u then (1 : ℝ) else 0) * w u := by
     rw [← hnorm.sum_eq, sum_filter, ← sum_add_distrib]
     congr 1; ext u; split_ifs <;> ring
@@ -115,14 +114,17 @@ lemma full_cover_two_labels_bound {S : Finset (Finset (Fin 13))} {w : Finset (Fi
   · by_cases hb' : b ∈ u <;> simp [ha, hb']
   · by_cases ha' : a ∈ u <;> simp [ha', hb]
 
-/-- **Degree Floor**: Every support in a `NormalizedWeighting` has cardinality at least `6`. -/
+/-- **Degree Floor**: Every support in a `WeightingAt` has cardinality at least `6`. -/
 theorem six_le_card_of_mem {S : Finset (Finset (Fin 13))} {w : Finset (Fin 13) → ℝ}
-    (hnorm : NormalizedWeighting S w) {s : Finset (Fin 13)} (hs : s ∈ S) :
+    (hnorm : WeightingAt S w M k) {s : Finset (Fin 13)} (hs : s ∈ S) :
     6 ≤ s.card := by
+  have hk := hnorm.lower
+  have hm := hnorm.mass
+  have hupp := hnorm.upper
   by_contra hlt
   have hd_le : s.card ≤ 5 := by omega
   have hws_pos : 0 < w s := hnorm.pos s hs
-  have hws_le : w s ≤ 27 / 2 := by
+  have hws_le : w s ≤ k := by
     rcases mem_nonempty_of_threeWise hnorm.threeWise hs with ⟨i₀, hi₀⟩
     have hsingle : w s ≤ labelLoad S w i₀ := by
       dsimp [labelLoad]
@@ -138,16 +140,16 @@ theorem six_le_card_of_mem {S : Finset (Finset (Fin 13))} {w : Finset (Fin 13) �
         exact hall ⟨t, ht, by omega⟩
       have hpos : 0 ≤ w t := le_of_lt (hnorm.pos t (mem_erase.mp ht).2)
       exact mul_le_mul_of_nonneg_right (by exact_mod_cast hc3) hpos
-    have hsum_low : 3 * (26 - w s) ≤ ∑ t ∈ S.erase s, ((s ∩ t).card : ℝ) * w t := by
+    have hsum_low : 3 * (M - w s) ≤ ∑ t ∈ S.erase s, ((s ∩ t).card : ℝ) * w t := by
       rw [← sum_erase_eq hnorm hs, mul_sum]
       exact sum_le_sum hge3
-    have hsum_up : ∑ t ∈ S.erase s, ((s ∩ t).card : ℝ) * w t ≤ 5 * (27 / 2 - w s) := by
+    have hsum_up : ∑ t ∈ S.erase s, ((s ∩ t).card : ℝ) * w t ≤ 5 * (k - w s) := by
       rw [← sum_labels_filter_eq_sum_inter]
-      have h1 : (∑ i ∈ s, ∑ t ∈ (S.erase s).filter (i ∈ ·), w t) ≤ ∑ _i ∈ s, (27 / 2 - w s) :=
+      have h1 : (∑ i ∈ s, ∑ t ∈ (S.erase s).filter (i ∈ ·), w t) ≤ ∑ _i ∈ s, (k - w s) :=
         sum_le_sum (fun i hi => sum_erase_filter_le hnorm hs hi)
       rw [sum_const, nsmul_eq_mul] at h1
       have hd_real : (s.card : ℝ) ≤ 5 := by exact_mod_cast hd_le
-      have hrem_nonneg : 0 ≤ 27 / 2 - w s := by linarith
+      have hrem_nonneg : 0 ≤ k - w s := by linarith
       exact h1.trans (mul_le_mul_of_nonneg_right hd_real hrem_nonneg)
     linarith
   rcases hex_t with ⟨t, ht_er, hst_le2⟩
@@ -177,7 +179,7 @@ theorem six_le_card_of_mem {S : Finset (Finset (Fin 13))} {w : Finset (Fin 13) �
     · exact Or.inr hx.2
   let Ua : Finset (Finset (Fin 13)) := S.filter fun u => a ∈ u ∧ b ∉ u
   let Ub : Finset (Finset (Fin 13)) := S.filter fun u => b ∈ u ∧ a ∉ u
-  have hUa_mass : 25 / 2 ≤ ∑ u ∈ Ua, w u := by
+  have hUa_mass : 12 ≤ ∑ u ∈ Ua, w u := by
     have hpart : S = Ua ∪ S.filter (b ∈ ·) := by
       ext u
       simp only [Ua, mem_union, mem_filter]
@@ -191,13 +193,13 @@ theorem six_le_card_of_mem {S : Finset (Finset (Fin 13))} {w : Finset (Fin 13) �
       · rintro (⟨hu, -⟩ | ⟨hu, -⟩) <;> exact hu
     have hdisj : Disjoint Ua (S.filter (b ∈ ·)) :=
       disjoint_filter.mpr (fun _ _ h1 h2 => h1.2 h2)
-    have h26 : (26 : ℝ) = (∑ u ∈ Ua, w u) + labelLoad S w b := by
+    have hpartition : M = (∑ u ∈ Ua, w u) + labelLoad S w b := by
       rw [← hnorm.sum_eq]
       conv_lhs => rw [hpart]
       rw [sum_union hdisj]; rfl
     have hlb := hnorm.load_le b
     linarith
-  have hUb_mass : 25 / 2 ≤ ∑ v ∈ Ub, w v := by
+  have hUb_mass : 12 ≤ ∑ v ∈ Ub, w v := by
     have hpart : S = Ub ∪ S.filter (a ∈ ·) := by
       ext u
       simp only [Ub, mem_union, mem_filter]
@@ -211,7 +213,7 @@ theorem six_le_card_of_mem {S : Finset (Finset (Fin 13))} {w : Finset (Fin 13) �
       · rintro (⟨hu, -⟩ | ⟨hu, -⟩) <;> exact hu
     have hdisj : Disjoint Ub (S.filter (a ∈ ·)) :=
       disjoint_filter.mpr (fun _ _ h1 h2 => h1.2 h2)
-    have h26 : (26 : ℝ) = (∑ v ∈ Ub, w v) + labelLoad S w a := by
+    have hpartition : M = (∑ v ∈ Ub, w v) + labelLoad S w a := by
       rw [← hnorm.sum_eq]
       conv_lhs => rw [hpart]
       rw [sum_union hdisj]; rfl
@@ -286,7 +288,7 @@ theorem six_le_card_of_mem {S : Finset (Finset (Fin 13))} {w : Finset (Fin 13) �
       rcases mem_union.mp hu with h1 | h2
       · exact mem_filter.mpr ⟨(mem_filter.mp (mem_filter.mp h1).1).1, (mem_filter.mp h1).2⟩
       · exact mem_filter.mpr ⟨(mem_filter.mp (mem_filter.mp h2).1).1, (mem_filter.mp h2).2⟩
-    have hXY_le : X + Y ≤ 27 / 2 := by
+    have hXY_le : X + Y ≤ k := by
       have h1 : X + Y = ∑ u ∈ Ua.filter (c ∈ ·) ∪ Ub.filter (c ∈ ·), w u :=
         (sum_union hdisj).symm
       have h2 : (∑ u ∈ Ua.filter (c ∈ ·) ∪ Ub.filter (c ∈ ·), w u) ≤ labelLoad S w c :=
@@ -294,7 +296,8 @@ theorem six_le_card_of_mem {S : Finset (Finset (Fin 13))} {w : Finset (Fin 13) �
       exact (h1.trans_le h2).trans (hnorm.load_le c)
     have hX_nn : 0 ≤ X := sum_nonneg (fun u hu => le_of_lt (hnorm.pos u (mem_filter.mp (mem_filter.mp hu).1).1))
     have hY_nn : 0 ≤ Y := sum_nonneg (fun v hv => le_of_lt (hnorm.pos v (mem_filter.mp (mem_filter.mp hv).1).1))
-    nlinarith [sq_nonneg (X - Y)]
+    have hXY : X + Y ≤ 27 / 2 := hXY_le.trans hupp
+    nlinarith only [hXY, hX_nn, hY_nn, sq_nonneg (X - Y)]
   have hR_sum :
       (∑ c ∈ R, (∑ u ∈ Ua.filter (c ∈ ·), w u) * (∑ v ∈ Ub.filter (c ∈ ·), w v)) ≤
         3 * (27 / 4 : ℝ) ^ 2 := by
@@ -304,13 +307,13 @@ theorem six_le_card_of_mem {S : Finset (Finset (Fin 13))} {w : Finset (Fin 13) �
     rw [sum_const, nsmul_eq_mul] at h1
     have hRc : (R.card : ℝ) ≤ 3 := by exact_mod_cast hR_card
     exact h1.trans (mul_le_mul_of_nonneg_right hRc (by positivity))
-  have hprod_low : (25 / 2 : ℝ) * (25 / 2) ≤ (∑ u ∈ Ua, w u) * (∑ v ∈ Ub, w v) :=
+  have hprod_low : (12 : ℝ) * 12 ≤ (∑ u ∈ Ua, w u) * (∑ v ∈ Ub, w v) :=
     mul_le_mul hUa_mass hUb_mass (by norm_num) (by linarith)
   linarith
 
 /-- Any two distinct supports whose weights sum to strictly more than `1` share at least `3` labels. -/
 theorem three_le_inter_of_one_lt_add {S : Finset (Finset (Fin 13))} {w : Finset (Fin 13) → ℝ}
-    (hnorm : NormalizedWeighting S w) {s t : Finset (Fin 13)}
+    (hnorm : WeightingAt S w M k) {s t : Finset (Fin 13)}
     (hs : s ∈ S) (ht : t ∈ S) (hst : s ≠ t) (hsum : 1 < w s + w t) :
     3 ≤ (s ∩ t).card := by
   by_contra hlt
@@ -352,19 +355,19 @@ theorem three_le_inter_of_one_lt_add {S : Finset (Finset (Fin 13))} {w : Finset 
       (fun u hu _ => le_of_lt (hnorm.pos u (mem_filter.mp hu).1))
   have hla := hnorm.load_le a
   have hlb := hnorm.load_le b
-  linarith
+  linarith [hnorm.mass]
 
-/-- Sum of `((s ∩ t).card - 3) * w t` over `t ∈ S.erase s` is bounded by `s.card * (27 / 2 - w s) - 3 * (26 - w s)`. -/
+/-- Sum of `((s ∩ t).card - 3) * w t` over `t ∈ S.erase s` is bounded by `s.card * (k - w s) - 3 * (M - w s)`. -/
 lemma sum_excess_three_le {S : Finset (Finset (Fin 13))} {w : Finset (Fin 13) → ℝ}
-    (hnorm : NormalizedWeighting S w) {s : Finset (Fin 13)} (hs : s ∈ S) :
+    (hnorm : WeightingAt S w M k) {s : Finset (Fin 13)} (hs : s ∈ S) :
     (∑ t ∈ S.erase s, (((s ∩ t).card : ℝ) - 3) * w t) ≤
-      (s.card : ℝ) * (27 / 2 - w s) - 3 * (26 - w s) := by
+      (s.card : ℝ) * (k - w s) - 3 * (M - w s) := by
   have hsplit :
       (∑ t ∈ S.erase s, (((s ∩ t).card : ℝ) - 3) * w t) =
         (∑ t ∈ S.erase s, ((s ∩ t).card : ℝ) * w t) - 3 * (∑ t ∈ S.erase s, w t) := by
     simp only [sub_mul, sum_sub_distrib, ← mul_sum]
   rw [hsplit, sum_erase_eq hnorm hs, ← sum_labels_filter_eq_sum_inter]
-  have hup : (∑ i ∈ s, ∑ t ∈ (S.erase s).filter (i ∈ ·), w t) ≤ (s.card : ℝ) * (27 / 2 - w s) := by
+  have hup : (∑ i ∈ s, ∑ t ∈ (S.erase s).filter (i ∈ ·), w t) ≤ (s.card : ℝ) * (k - w s) := by
     have h1 := sum_le_sum (fun i (hi : i ∈ s) => sum_erase_filter_le hnorm hs hi)
     rw [sum_const, nsmul_eq_mul] at h1
     exact h1
@@ -372,7 +375,7 @@ lemma sum_excess_three_le {S : Finset (Finset (Fin 13))} {w : Finset (Fin 13) �
 
 /-- **Heavy Degree Floor**: Every heavy type (`1 < w s`) has cardinality at least `7`. -/
 theorem seven_le_card_of_heavy {S : Finset (Finset (Fin 13))} {w : Finset (Fin 13) → ℝ}
-    (hnorm : NormalizedWeighting S w) {s : Finset (Fin 13)} (hs : s ∈ S) (hh : 1 < w s) :
+    (hnorm : WeightingAt S w M k) {s : Finset (Fin 13)} (hs : s ∈ S) (hh : 1 < w s) :
     7 ≤ s.card := by
   by_contra hlt
   have hge6 := six_le_card_of_mem hnorm hs
@@ -389,13 +392,13 @@ theorem seven_le_card_of_heavy {S : Finset (Finset (Fin 13))} {w : Finset (Fin 1
   have hup := sum_excess_three_le hnorm hs
   rw [hcard6] at hup
   norm_num at hup
-  linarith
+  linarith [hnorm.mass]
 
-/-- Every degree-`7` heavy type satisfies `w s ≤ 33 / 8`. -/
+/-- Every degree-`7` heavy type satisfies `w s ≤ (k + 3) / 4`. -/
 theorem weight_le_of_heavy_card_seven {S : Finset (Finset (Fin 13))} {w : Finset (Fin 13) → ℝ}
-    (hnorm : NormalizedWeighting S w) {s : Finset (Fin 13)}
+    (hnorm : WeightingAt S w M k) {s : Finset (Fin 13)}
     (hs : s ∈ S) (hh : 1 < w s) (hc7 : s.card = 7) :
-    w s ≤ 33 / 8 := by
+    w s ≤ (k + 3) / 4 := by
   have hnonneg : 0 ≤ ∑ t ∈ S.erase s, (((s ∩ t).card : ℝ) - 3) * w t := by
     apply sum_nonneg
     intro t ht
@@ -408,17 +411,17 @@ theorem weight_le_of_heavy_card_seven {S : Finset (Finset (Fin 13))} {w : Finset
   have hup := sum_excess_three_le hnorm hs
   rw [hc7] at hup
   norm_num at hup
-  linarith
+  linarith [hnorm.mass]
 
-/-- Two distinct degree-`7` heavy types sharing at least `4` labels satisfy `w a + w b ≤ 33 / 5`. -/
+/-- Two distinct degree-`7` heavy types sharing at least `4` labels satisfy `w a + w b ≤ 2 * (k + 3) / 5`. -/
 lemma pair_weight_le_of_inter_ge_four {S : Finset (Finset (Fin 13))} {w : Finset (Fin 13) → ℝ}
-    (hnorm : NormalizedWeighting S w) {a b : Finset (Fin 13)}
+    (hnorm : WeightingAt S w M k) {a b : Finset (Fin 13)}
     (ha : a ∈ S) (hb : b ∈ S) (hab : a ≠ b)
     (hha : 1 < w a) (hhb : 1 < w b) (hca : a.card = 7) (hcb : b.card = 7)
     (hinter : 4 ≤ (a ∩ b).card) :
-    w a + w b ≤ 33 / 5 := by
+    w a + w b ≤ 2 * (k + 3) / 5 := by
   have h_one : ∀ x y : Finset (Fin 13), x ∈ S → y ∈ S → x ≠ y → 1 < w x → x.card = 7 →
-      4 ≤ (x ∩ y).card → 4 * w x + w y ≤ 33 / 2 := by
+      4 ≤ (x ∩ y).card → 4 * w x + w y ≤ k + 3 := by
     intro x y hx hy hxy hhx hcx hxy4
     have hy_er : y ∈ S.erase x := mem_erase.mpr ⟨hxy.symm, hy⟩
     have hterm : w y ≤ (((x ∩ y).card : ℝ) - 3) * w y := by
@@ -437,26 +440,26 @@ lemma pair_weight_le_of_inter_ge_four {S : Finset (Finset (Fin 13))} {w : Finset
     have hup := sum_excess_three_le hnorm hx
     rw [hcx] at hup
     norm_num at hup
-    linarith
+    linarith [hnorm.mass]
   have h1 := h_one a b ha hb hab hha hca hinter
   have h2 := h_one b a hb ha hab.symm hhb hcb (by simpa [inter_comm] using hinter)
   linarith
 
-/-- Two distinct supports sharing `3` labels have total weight at most `29 / 4`. -/
+/-- Two distinct supports sharing `3` labels have total weight at most `(k + 1) / 2`. -/
 lemma pair_weight_le_of_inter_eq_three {S : Finset (Finset (Fin 13))} {w : Finset (Fin 13) → ℝ}
-    (hnorm : NormalizedWeighting S w) {a b : Finset (Fin 13)}
+    (hnorm : WeightingAt S w M k) {a b : Finset (Fin 13)}
     (ha : a ∈ S) (hb : b ∈ S) (hab : a ≠ b) (hinter : (a ∩ b).card = 3) :
-    w a + w b ≤ 29 / 4 := by
-  have hsum_loads : ∑ i ∈ a ∩ b, labelLoad S w i ≤ 3 * (27 / 2) := by
+    w a + w b ≤ (k + 1) / 2 := by
+  have hsum_loads : ∑ i ∈ a ∩ b, labelLoad S w i ≤ 3 * k := by
     have h1 := sum_le_sum (fun i (_ : i ∈ a ∩ b) => hnorm.load_le i)
     rw [sum_const, hinter, nsmul_eq_mul] at h1
     norm_num at h1 ⊢
     exact h1
   have hswap : (∑ i ∈ a ∩ b, labelLoad S w i) = ∑ u ∈ S, (((a ∩ b) ∩ u).card : ℝ) * w u :=
     sum_labels_filter_eq_sum_inter (a ∩ b) S w
-  have hlow : 26 + 2 * (w a + w b) ≤ ∑ u ∈ S, (((a ∩ b) ∩ u).card : ℝ) * w u := by
+  have hlow : M + 2 * (w a + w b) ≤ ∑ u ∈ S, (((a ∩ b) ∩ u).card : ℝ) * w u := by
     have hsplit :
-        26 + 2 * (w a + w b) =
+        M + 2 * (w a + w b) =
           ∑ u ∈ S, (1 + if u = a ∨ u = b then (2 : ℝ) else 0) * w u := by
       have hpair : ∑ u ∈ S, (if u = a ∨ u = b then (2 : ℝ) else 0) * w u = 2 * (w a + w b) := by
         have hflt : S.filter (fun u => u = a ∨ u = b) = {a, b} := by
@@ -486,18 +489,18 @@ lemma pair_weight_le_of_inter_eq_three {S : Finset (Finset (Fin 13))} {w : Finse
         have hc1 : (1 : ℝ) ≤ (((a ∩ b) ∩ u).card : ℝ) := by exact_mod_cast (card_pos.mpr hne)
         have hif : (1 : ℝ) + (if u = a ∨ u = b then 2 else 0) = 1 := by simp [hua, hub]
         linarith
-  linarith
+  linarith [hnorm.mass]
 
-/-- Any two distinct degree-`7` heavy types have total weight at most `29 / 4`. -/
+/-- Any two distinct degree-`7` heavy types have total weight at most `(k + 1) / 2`. -/
 theorem pair_weight_le_of_card_seven {S : Finset (Finset (Fin 13))} {w : Finset (Fin 13) → ℝ}
-    (hnorm : NormalizedWeighting S w) {a b : Finset (Fin 13)}
+    (hnorm : WeightingAt S w M k) {a b : Finset (Fin 13)}
     (ha : a ∈ S) (hb : b ∈ S) (hab : a ≠ b)
     (hha : 1 < w a) (hhb : 1 < w b) (hca : a.card = 7) (hcb : b.card = 7) :
-    w a + w b ≤ 29 / 4 := by
+    w a + w b ≤ (k + 1) / 2 := by
   have hc3 : 3 ≤ (a ∩ b).card := three_le_inter_of_one_lt_add hnorm ha hb hab (by linarith)
   by_cases hc4 : 4 ≤ (a ∩ b).card
   · have h := pair_weight_le_of_inter_ge_four hnorm ha hb hab hha hhb hca hcb hc4
-    linarith
+    linarith [hnorm.lower]
   · have heq3 : (a ∩ b).card = 3 := by omega
     exact pair_weight_le_of_inter_eq_three hnorm ha hb hab heq3
 
@@ -654,12 +657,12 @@ lemma five_deg7_incidence_contradiction {T : Finset (Finset (Fin 13))}
     exact h1
   omega
 
-/-- Any three distinct degree-`7` heavy types have total weight at most `87 / 8`. -/
+/-- Any three distinct degree-`7` heavy types have total weight at most `3 * (k + 1) / 4`. -/
 lemma three_heavy_weight_le {S : Finset (Finset (Fin 13))} {w : Finset (Fin 13) → ℝ}
-    (hnorm : NormalizedWeighting S w) {Q : Finset (Finset (Fin 13))}
+    (hnorm : WeightingAt S w M k) {Q : Finset (Finset (Fin 13))}
     (hQS : Q ⊆ S) (hQ3 : Q.card = 3)
     (hQ_heavy : ∀ s ∈ Q, 1 < w s) (hQ_deg7 : ∀ s ∈ Q, s.card = 7) :
-    ∑ s ∈ Q, w s ≤ 87 / 8 := by
+    ∑ s ∈ Q, w s ≤ 3 * (k + 1) / 4 := by
   rcases card_eq_three.mp hQ3 with ⟨x, y, z, hxy, hxz, hyz, rfl⟩
   have hxQ : x ∈ ({x, y, z} : Finset _) := by simp
   have hyQ : y ∈ ({x, y, z} : Finset _) := by simp
@@ -673,12 +676,12 @@ lemma three_heavy_weight_le {S : Finset (Finset (Fin 13))} {w : Finset (Fin 13) 
   rw [sum_insert (by simp [hxy, hxz]), sum_pair hyz]
   linarith
 
-/-- Any four distinct degree-`7` heavy types have total weight at most `29 / 2`. -/
+/-- Any four distinct degree-`7` heavy types have total weight at most `k + 1`. -/
 lemma four_heavy_weight_le {S : Finset (Finset (Fin 13))} {w : Finset (Fin 13) → ℝ}
-    (hnorm : NormalizedWeighting S w) {Q : Finset (Finset (Fin 13))}
+    (hnorm : WeightingAt S w M k) {Q : Finset (Finset (Fin 13))}
     (hQS : Q ⊆ S) (hQ4 : Q.card = 4)
     (hQ_heavy : ∀ s ∈ Q, 1 < w s) (hQ_deg7 : ∀ s ∈ Q, s.card = 7) :
-    ∑ s ∈ Q, w s ≤ 29 / 2 := by
+    ∑ s ∈ Q, w s ≤ k + 1 := by
   rcases card_eq_four.mp hQ4 with ⟨a, b, c, d, hab, hac, had, hbc, hbd, hcd, rfl⟩
   have haQ : a ∈ ({a, b, c, d} : Finset _) := by simp
   have hbQ : b ∈ ({a, b, c, d} : Finset _) := by simp
@@ -691,14 +694,16 @@ lemma four_heavy_weight_le {S : Finset (Finset (Fin 13))} {w : Finset (Fin 13) �
   rw [sum_insert (by simp [hab, hac, had]), sum_insert (by simp [hbc, hbd]), sum_pair hcd]
   linarith
 
-/-- **Five-Heavy Bound**: Any five distinct degree-`7` heavy types have total weight at most `699 / 40`. -/
+/-- **Five-Heavy Bound**: Any five distinct degree-`7` heavy types have total weight at most `(23 * k + 39) / 20`. -/
 theorem five_heavy_weight_le {S : Finset (Finset (Fin 13))} {w : Finset (Fin 13) → ℝ}
-    (hnorm : NormalizedWeighting S w) {T : Finset (Finset (Fin 13))}
+    (hnorm : WeightingAt S w M k) {T : Finset (Finset (Fin 13))}
     (hTS : T ⊆ S) (hT_card : T.card = 5)
     (hT_heavy : ∀ s ∈ T, 1 < w s) (hT_deg7 : ∀ s ∈ T, s.card = 7) :
-    ∑ s ∈ T, w s ≤ 699 / 40 := by
+    ∑ s ∈ T, w s ≤ (23 * k + 39) / 20 := by
+  have hk := hnorm.lower
+  have hk' := hnorm.upper
   by_contra hgt
-  have hB : 699 / 40 < ∑ s ∈ T, w s := lt_of_not_ge hgt
+  have hB : (23 * k + 39) / 20 < ∑ s ∈ T, w s := lt_of_not_ge hgt
   have h_pair_eq3 : ∀ a ∈ T, ∀ b ∈ T, a ≠ b → (a ∩ b).card = 3 := by
     intro a ha b hb hab
     have hsub : ({a, b} : Finset _) ⊆ T := by
@@ -710,7 +715,7 @@ theorem five_heavy_weight_le {S : Finset (Finset (Fin 13))} {w : Finset (Fin 13)
       (fun s hs => hT_heavy s (sdiff_subset hs)) (fun s hs => hT_deg7 s (sdiff_subset hs))
     have hsplit : ∑ s ∈ T, w s = (w a + w b) + ∑ s ∈ T \ {a, b}, w s := by
       rw [← sum_pair hab, ← sum_union disjoint_sdiff, union_sdiff_of_subset hsub]
-    have hab_gt : 33 / 5 < w a + w b := by linarith
+    have hab_gt : 2 * (k + 3) / 5 < w a + w b := by linarith
     have hc3 : 3 ≤ (a ∩ b).card :=
       three_le_inter_of_one_lt_add hnorm (hTS ha) (hTS hb) hab
         (by linarith [hT_heavy a ha, hT_heavy b hb])
@@ -725,17 +730,17 @@ theorem five_heavy_weight_le {S : Finset (Finset (Fin 13))} {w : Finset (Fin 13)
     have hge4 : 4 ≤ (T.filter (i ∈ ·)).card := by omega
     have hneT : T.Nonempty := card_pos.mp (by omega)
     rcases exists_max_image T w hneT with ⟨s_max, hs_max, hmax⟩
-    have hmax_bound : ∑ s ∈ T, w s ≤ w s_max + 4 * (29 / 4 - w s_max) := by
+    have hmax_bound : ∑ s ∈ T, w s ≤ w s_max + 4 * ((k + 1) / 2 - w s_max) := by
       have hsplit := (sum_erase_add T w hs_max).symm
       rw [hsplit]
       have her_card : (T.erase s_max).card = 4 := by rw [card_erase_of_mem hs_max, hT_card]
-      have hle_each : ∀ x ∈ T.erase s_max, w x ≤ 29 / 4 - w s_max := by
+      have hle_each : ∀ x ∈ T.erase s_max, w x ≤ (k + 1) / 2 - w s_max := by
         intro x hx
         rcases mem_erase.mp hx with ⟨hxs, hxT⟩
         have hp := pair_weight_le_of_card_seven hnorm (hTS hs_max) (hTS hxT) hxs.symm
           (hT_heavy s_max hs_max) (hT_heavy x hxT) (hT_deg7 s_max hs_max) (hT_deg7 x hxT)
         linarith
-      have hsum4 : ∑ x ∈ T.erase s_max, w x ≤ 4 * (29 / 4 - w s_max) := by
+      have hsum4 : ∑ x ∈ T.erase s_max, w x ≤ 4 * ((k + 1) / 2 - w s_max) := by
         have h1 := sum_le_sum hle_each
         rw [sum_const, her_card, nsmul_eq_mul] at h1
         exact h1
@@ -756,7 +761,7 @@ theorem five_heavy_weight_le {S : Finset (Finset (Fin 13))} {w : Finset (Fin 13)
         rw [← sum_union disjoint_sdiff, hunion]
       rw [hu_eq, sum_singleton] at h1
       linarith
-    have hQ_le_load : ∑ s ∈ Q, w s ≤ 27 / 2 := by
+    have hQ_le_load : ∑ s ∈ Q, w s ≤ k := by
       have hQ_flt : Q ⊆ S.filter (i ∈ ·) := by
         intro x hx
         have hxf := hQ_sub hx
@@ -769,18 +774,18 @@ theorem five_heavy_weight_le {S : Finset (Finset (Fin 13))} {w : Finset (Fin 13)
   exact five_deg7_incidence_contradiction hT_card (subset_threeWise hTS hnorm.threeWise)
     hT_deg7 h_pair_eq3 h_no_four
 
-/-- Total weighted degree identity: `∑ s ∈ S, s.card * w s ≤ 351 / 2`. -/
+/-- Total weighted degree identity: `∑ s ∈ S, s.card * w s ≤ 13 * k`. -/
 lemma sum_card_mul_weight_le {S : Finset (Finset (Fin 13))} {w : Finset (Fin 13) → ℝ}
-    (hnorm : NormalizedWeighting S w) :
-    (∑ s ∈ S, (s.card : ℝ) * w s) ≤ 351 / 2 := by
-  have h1 : (∑ i : Fin 13, labelLoad S w i) ≤ ∑ _i : Fin 13, (27 / 2 : ℝ) :=
+    (hnorm : WeightingAt S w M k) :
+    (∑ s ∈ S, (s.card : ℝ) * w s) ≤ 13 * k := by
+  have h1 : (∑ i : Fin 13, labelLoad S w i) ≤ ∑ _i : Fin 13, (k : ℝ) :=
     sum_le_sum (fun i _ => hnorm.load_le i)
   simp only [sum_const, card_univ, Fintype.card_fin, nsmul_eq_mul] at h1
   have hswap : (∑ i : Fin 13, labelLoad S w i) = ∑ s ∈ S, (s.card : ℝ) * w s := by
     have h := sum_labels_filter_eq_sum_inter (univ : Finset (Fin 13)) S w
     simpa [labelLoad] using h
   rw [← hswap]
-  linarith
+  simpa using h1
 
 /-- Structure packaging the exact counts, degrees, and weight margins forced on the light and heavy
 subfamilies `L = S.filter (w · ≤ 1)` and `Hset = S.filter (1 < w ·)`. -/
@@ -794,10 +799,29 @@ structure ForcedSixHeavySplit (S : Finset (Finset (Fin 13))) (w : Finset (Fin 13
     (∑ h ∈ S.filter (fun s => 1 < w s), w h) - 19
   deficit_le_half : (∑ l ∈ S.filter (fun s => w s ≤ 1), (1 - w l)) ≤ 1 / 2
 
-/-- Deduces `ForcedSixHeavySplit S w` from `NormalizedWeighting S w` and `S.card ≤ 13`. -/
-lemma forced_six_heavy_split {S : Finset (Finset (Fin 13))} {w : Finset (Fin 13) → ℝ}
-    (hnorm : NormalizedWeighting S w) (hS_le13 : S.card ≤ 13) :
-    ForcedSixHeavySplit S w := by
+
+/-- Sharper form keeping track of the actual light deficit and its contribution
+to the minimum heavy weight. -/
+structure MassSplit (S : Finset (Finset (Fin 13))) (w : Finset (Fin 13) → ℝ)
+    (M k : ℝ) : Prop where
+  card_H : (S.filter fun s => 1 < w s).card = 6
+  deg_H : ∀ s ∈ S.filter (fun s => 1 < w s), s.card = 7
+  min_weight_H : ∀ s ∈ S.filter (fun s => 1 < w s),
+    (∑ h ∈ S.filter (fun s => 1 < w s), w h) - (23 * k + 39) / 20 ≤ w s
+  card_L : (S.filter fun s => w s ≤ 1).card = 7
+  deg_L : ∀ l ∈ S.filter (fun s => w s ≤ 1), l.card = 6
+  deficit_eq : (∑ l ∈ S.filter (fun s => w s ≤ 1), (1 - w l)) =
+    (∑ h ∈ S.filter (fun s => 1 < w s), w h) - (M - 7)
+  deficit_le : (∑ l ∈ S.filter (fun s => w s ≤ 1), (1 - w l)) ≤ 13 * k + 7 - 7 * M
+
+/-- The same seven light and six heavy degrees are forced until
+the light deficit budget reaches one. -/
+lemma force_mass_split {S : Finset (Finset (Fin 13))} {w : Finset (Fin 13) → ℝ}
+    (hnorm : WeightingAt S w M k) (hS_le13 : S.card ≤ 13) (hgap : 13 * k + 6 < 7 * M) :
+    MassSplit S w M k := by
+  have hlo := hnorm.lower
+  have hhi := hnorm.upper
+  have hm := hnorm.mass
   let Hset : Finset (Finset (Fin 13)) := S.filter fun s => 1 < w s
   let L : Finset (Finset (Fin 13)) := S.filter fun s => w s ≤ 1
   have hdisj_HL : Disjoint Hset L :=
@@ -808,12 +832,12 @@ lemma forced_six_heavy_split {S : Finset (Finset (Fin 13))} {w : Finset (Fin 13)
   have hcard_HL : Hset.card + L.card = S.card := by
     rw [← card_union_of_disjoint hdisj_HL, hunion_HL]
   let H : ℝ := ∑ s ∈ Hset, w s
-  have hsum_HL : H + ∑ s ∈ L, w s = 26 := by
+  have hsum_HL : H + ∑ s ∈ L, w s = M := by
     dsimp [H]; rw [← sum_union hdisj_HL, hunion_HL, hnorm.sum_eq]
   have hL_sum_le_card : ∑ s ∈ L, w s ≤ (L.card : ℝ) := by
     have h1 := sum_le_sum (fun s (hs : s ∈ L) => (mem_filter.mp hs).2)
     simpa [sum_const, nsmul_eq_mul] using h1
-  have hH_lower : 13 + (Hset.card : ℝ) ≤ H := by
+  have hH_lower : M - 13 + (Hset.card : ℝ) ≤ H := by
     have hc : (Hset.card : ℝ) + (L.card : ℝ) ≤ 13 := by exact_mod_cast (hcard_HL.trans_le hS_le13)
     linarith
   let EL : ℝ := ∑ s ∈ L, ((s.card : ℝ) - 6) * w s
@@ -827,7 +851,7 @@ lemma forced_six_heavy_split {S : Finset (Finset (Fin 13))} {w : Finset (Fin 13)
     have hc7 : (7 : ℝ) ≤ (s.card : ℝ) := by
       exact_mod_cast (seven_le_card_of_heavy hnorm (mem_filter.mp hs).1 (mem_filter.mp hs).2)
     exact mul_nonneg (by linarith) (le_of_lt (hnorm.pos s (mem_filter.mp hs).1))
-  have hE_budget : EL + EH ≤ 39 / 2 - H := by
+  have hE_budget : EL + EH ≤ 13 * k - 6 * M - H := by
     have hdeg := sum_card_mul_weight_le hnorm
     have h1 : (∑ s ∈ S, (s.card : ℝ) * w s) =
         (∑ s ∈ Hset, (s.card : ℝ) * w s) + (∑ s ∈ L, (s.card : ℝ) * w s) := by
@@ -875,7 +899,7 @@ lemma forced_six_heavy_split {S : Finset (Finset (Fin 13))} {w : Finset (Fin 13)
     have h1 : ∑ s ∈ H7, w s ≤ ∑ _s ∈ H7, (33 / 8 : ℝ) := by
       apply sum_le_sum; intro s hs
       rcases mem_filter.mp hs with ⟨hsH, hc7⟩
-      exact weight_le_of_heavy_card_seven hnorm (mem_filter.mp hsH).1 (mem_filter.mp hsH).2 hc7
+      linarith [weight_le_of_heavy_card_seven hnorm (mem_filter.mp hsH).1 (mem_filter.mp hsH).2 hc7]
     simpa [sum_const, nsmul_eq_mul] using h1
   have hh_eq6 : Hset.card = 6 := by
     by_contra hne6
@@ -884,9 +908,17 @@ lemma forced_six_heavy_split {S : Finset (Finset (Fin 13))} {w : Finset (Fin 13)
     · by_cases hH8_emp : H8.card = 0
       · have h7eq : H7.card = Hset.card := by omega
         have hH8_sum0 : ∑ s ∈ H8, w s = 0 := by rw [card_eq_zero.mp hH8_emp, sum_empty]
-        have hhc : (Hset.card : ℝ) ≤ 4 := by exact_mod_cast hh_le4
-        rw [h7eq] at hH7_trivial_bound
-        linarith
+        by_cases h4 : Hset.card = 4
+        · have hb := four_heavy_weight_le hnorm (Q := H7) ((filter_subset _ _).trans (filter_subset _ _))
+            (by rw [h7eq, h4])
+            (fun s hs => (mem_filter.mp (mem_filter.mp hs).1).2)
+            (fun s hs => (mem_filter.mp hs).2)
+          rw [h4] at hH_lower
+          norm_num at hH_lower
+          linarith
+        · have hhc : (Hset.card : ℝ) ≤ 3 := by exact_mod_cast (show Hset.card ≤ 3 by omega)
+          rw [h7eq] at hH7_trivial_bound
+          linarith
       · have h7r : (H7.card : ℝ) ≤ (Hset.card : ℝ) - 1 := by
           have : (H7.card : ℝ) + 1 ≤ (Hset.card : ℝ) := by
             have : H7.card + 1 ≤ Hset.card := by omega
@@ -897,7 +929,7 @@ lemma forced_six_heavy_split {S : Finset (Finset (Fin 13))} {w : Finset (Fin 13)
           hH7_trivial_bound.trans (mul_le_mul_of_nonneg_right h7r (by norm_num))
         linarith
     · have hh5 : Hset.card = 5 := by omega
-      have hH_ge18 : 18 ≤ H := by rw [hh5] at hH_lower; norm_num at hH_lower; exact hH_lower
+      have hH_ge : M - 8 ≤ H := by rw [hh5] at hH_lower; norm_num at hH_lower; linarith
       by_cases hH8_emp : H8.card = 0
       · have hH7_eq : H7 = Hset := by rw [← hunion_78, card_eq_zero.mp hH8_emp, union_empty]
         have h5 := five_heavy_weight_le hnorm (T := H7)
@@ -906,21 +938,22 @@ lemma forced_six_heavy_split {S : Finset (Finset (Fin 13))} {w : Finset (Fin 13)
           (fun s hs => (mem_filter.mp (mem_filter.mp hs).1).2)
           (fun s hs => (mem_filter.mp hs).2)
         rw [hH7_eq] at h5
-        dsimp [H] at hH_ge18
+        dsimp [H] at hH_ge
         linarith
       · have h7le4 : H7.card ≤ 4 := by omega
         have hH7_le : ∑ s ∈ H7, w s ≤ 29 / 2 := by
           by_cases h7eq4 : H7.card = 4
-          · exact four_heavy_weight_le hnorm ((filter_subset _ _).trans (filter_subset _ _)) h7eq4
+          · have h4 := four_heavy_weight_le hnorm (Q := H7) ((filter_subset _ _).trans (filter_subset _ _)) h7eq4
               (fun s hs => (mem_filter.mp (mem_filter.mp hs).1).2)
               (fun s hs => (mem_filter.mp hs).2)
+            linarith
           · have h7le3 : (H7.card : ℝ) ≤ 3 := by
               have : H7.card ≤ 3 := by omega
               exact_mod_cast this
             linarith [mul_le_mul_of_nonneg_right h7le3 (by norm_num : (0 : ℝ) ≤ 33 / 8)]
         linarith
-  have hH_ge19 : 19 ≤ H := by rw [hh_eq6] at hH_lower; norm_num at hH_lower; exact hH_lower
-  have hE_le_half : EL + EH ≤ 1 / 2 := by linarith
+  have hH_min : M - 7 ≤ H := by rw [hh_eq6] at hH_lower; norm_num at hH_lower; linarith
+  have hE_lt : EL + EH < 1 := by linarith
   have hH_deg7 : ∀ s ∈ Hset, s.card = 7 := by
     intro s hs
     have hc7 := seven_le_card_of_heavy hnorm (mem_filter.mp hs).1 (mem_filter.mp hs).2
@@ -935,7 +968,7 @@ lemma forced_six_heavy_split {S : Finset (Finset (Fin 13))} {w : Finset (Fin 13)
         exact_mod_cast (seven_le_card_of_heavy hnorm (mem_filter.mp ht).1 (mem_filter.mp ht).2)
       exact mul_nonneg (by linarith) (le_of_lt (hnorm.pos t (mem_filter.mp ht).1))
     nlinarith
-  have hH_min_weight : ∀ s ∈ Hset, 61 / 40 ≤ w s := by
+  have hH_min_weight : ∀ s ∈ Hset, H - (23 * k + 39) / 20 ≤ w s := by
     intro s hs
     have her_card : (Hset.erase s).card = 5 := by rw [card_erase_of_mem hs, hh_eq6]
     have h5 := five_heavy_weight_le hnorm ((erase_subset _ _).trans (filter_subset _ _)) her_card
@@ -949,10 +982,10 @@ lemma forced_six_heavy_split {S : Finset (Finset (Fin 13))} {w : Finset (Fin 13)
     have hgt6n : 6 < L.card := by exact_mod_cast hgt6r
     omega
   let D : ℝ := ∑ l ∈ L, (1 - w l)
-  have hD_eq : D = H - 19 := by
+  have hD_eq : D = H - (M - 7) := by
     dsimp [D]; rw [sum_sub_distrib, sum_const, hL_card7]; norm_num; linarith
-  have hD_le_half : D ≤ 1 / 2 := by linarith
-  have hEL_le : EL ≤ 1 / 2 - D := by linarith
+  have hD_le : D ≤ 13 * k + 7 - 7 * M := by linarith
+  have hEL_le : EL < 1 - D := by linarith
   have hδ_le_D : ∀ l ∈ L, 1 - w l ≤ D :=
     fun l hl => single_le_sum (fun u hu => sub_nonneg.mpr (mem_filter.mp hu).2) hl
   have hL_deg6 : ∀ l ∈ L, l.card = 6 := by
@@ -971,7 +1004,20 @@ lemma forced_six_heavy_split {S : Finset (Finset (Fin 13))} {w : Finset (Fin 13)
     have hwl_le_EL : w l ≤ EL := by nlinarith
     have hδ := hδ_le_D l hl
     linarith
-  exact ⟨hh_eq6, hH_deg7, hH_min_weight, hL_card7, hL_deg6, hD_eq, hD_le_half⟩
+  exact ⟨hh_eq6, hH_deg7, hH_min_weight, hL_card7, hL_deg6, hD_eq, hD_le⟩
+
+/-- Specialization to the original threshold. -/
+lemma forced_six_heavy_split {S : Finset (Finset (Fin 13))} {w : Finset (Fin 13) → ℝ}
+    (hnorm : NormalizedWeighting S w) (hS_le13 : S.card ≤ 13) :
+    ForcedSixHeavySplit S w := by
+  have h := force_mass_split hnorm hS_le13 (by norm_num)
+  refine ⟨h.card_H, h.deg_H, ?_, h.card_L, h.deg_L, ?_, ?_⟩
+  · intro s hs
+    have hn : 0 ≤ ∑ l ∈ S.filter (fun s => w s ≤ 1), (1 - w l) :=
+      sum_nonneg (fun _ hl => sub_nonneg.mpr (mem_filter.mp hl).2)
+    linarith [h.min_weight_H s hs, h.deficit_eq]
+  · linarith [h.deficit_eq]
+  · linarith [h.deficit_le]
 
 /-- Intersection pattern on `L` and `Hset` given `ForcedSixHeavySplit S w`. -/
 lemma forced_intersection_pattern {S : Finset (Finset (Fin 13))} {w : Finset (Fin 13) → ℝ}
@@ -1221,7 +1267,8 @@ theorem seven_light_six_heavy_reduction {S : Finset (Finset (Fin 13))} {w : Fins
         have h1 : ∑ h ∈ Homit, w h ≤ ∑ _h ∈ Homit, (33 / 8 : ℝ) := by
           apply sum_le_sum; intro h hh
           have hhH : h ∈ Hset := (mem_filter.mp hh).1
-          exact weight_le_of_heavy_card_seven hnorm (mem_filter.mp hhH).1 (mem_filter.mp hhH).2 (hsplit.deg_H h hhH)
+          have hsingle := weight_le_of_heavy_card_seven hnorm (mem_filter.mp hhH).1 (mem_filter.mp hhH).2 (hsplit.deg_H h hhH)
+          linarith
         rw [sum_const, nsmul_eq_mul] at h1
         have hc1 : (Homit.card : ℝ) ≤ 1 := by exact_mod_cast hle1
         exact h1.trans (by linarith)
@@ -1236,15 +1283,16 @@ theorem seven_light_six_heavy_reduction {S : Finset (Finset (Fin 13))} {w : Fins
         have hh₂ : h₂ ∈ Hset := (mem_filter.mp (by rw [h12_eq]; simp : h₂ ∈ Homit)).1
         have hup : ∑ h ∈ Homit, w h ≤ 29 / 4 := by
           rw [h12_eq, sum_pair hne12]
-          exact pair_weight_le_of_card_seven hnorm (mem_filter.mp hh₁).1 (mem_filter.mp hh₂).1 hne12
+          have hpair := pair_weight_le_of_card_seven hnorm (mem_filter.mp hh₁).1 (mem_filter.mp hh₂).1 hne12
             (mem_filter.mp hh₁).2 (mem_filter.mp hh₂).2 (hsplit.deg_H h₁ hh₁) (hsplit.deg_H h₂ hh₂)
+          linarith
         have ha2r : (2 : ℝ) ≤ (a : ℝ) := by exact_mod_cast ha2
         linarith
       by_cases ha6 : 6 ≤ a
       · have hHomit_ge4 : 4 ≤ Homit.card := by
           by_contra hlt4
           have heq3 : Homit.card = 3 := by omega
-          have hup : ∑ h ∈ Homit, w h ≤ 87 / 8 :=
+          have hup :=
             three_heavy_weight_le hnorm ((filter_subset _ _).trans (filter_subset _ _)) heq3
               (fun h hh => (mem_filter.mp (mem_filter.mp hh).1).2)
               (fun h hh => hsplit.deg_H h (mem_filter.mp hh).1)
