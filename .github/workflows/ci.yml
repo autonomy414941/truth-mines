@@ -2,6 +2,8 @@ name: CI
 run-name: "${{ github.event_name == 'workflow_dispatch' && inputs.pr_number != '' && format('CI (PR #{0})', inputs.pr_number) || 'CI' }}"
 
 on:
+  push:
+    branches: [main]
   pull_request:
     branches: [main]
     types: [opened, synchronize, reopened, ready_for_review]
@@ -15,8 +17,8 @@ on:
 permissions: {}
 
 concurrency:
-  group: ci-${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.pull_request.number) || format('dispatch-{0}', inputs.pr_number || github.run_id) }}
-  cancel-in-progress: true
+  group: ci-${{ (github.event_name == 'pull_request' && format('pr-{0}', github.event.pull_request.number)) || (github.event_name == 'push' && format('push-{0}', github.sha)) || format('dispatch-{0}', inputs.pr_number || github.run_id) }}
+  cancel-in-progress: ${{ github.event_name != 'push' }}
 
 jobs:
   static-checks:
@@ -51,6 +53,7 @@ jobs:
           EVENT_NAME: ${{ github.event_name }}
           PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
           PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          PUSH_BEFORE_SHA: ${{ github.event.before }}
           INPUT_PR_NUMBER: ${{ inputs.pr_number }}
         run: |
           set -euo pipefail
@@ -61,6 +64,13 @@ jobs:
               base_sha="$(git rev-parse HEAD^1)"; checkout_ref="pull_request/merge"
             else
               base_sha="$(git merge-base "$PR_BASE_SHA" HEAD)"; checkout_ref="pull_request/head"
+            fi
+          elif [ "$EVENT_NAME" = "push" ]; then
+            checkout_ref="push/main"
+            if [ -n "$PUSH_BEFORE_SHA" ] && [ "$PUSH_BEFORE_SHA" != "0000000000000000000000000000000000000000" ] && git cat-file -e "${PUSH_BEFORE_SHA}^{commit}" 2>/dev/null; then
+              base_sha="$(git rev-parse "${PUSH_BEFORE_SHA}^{commit}")"
+            else
+              base_sha="$(git rev-parse HEAD~1)"
             fi
           elif [ "$EVENT_NAME" = "workflow_dispatch" ] && [ -n "$pr_number" ]; then
             [[ "$pr_number" =~ ^[1-9][0-9]*$ ]] || { echo "ERROR: pr_number must be a positive integer."; exit 1; }

@@ -18,7 +18,7 @@ In Levent Alpöge's 41 Lean 4 problem statements (released December 7, 2026),
 groups (`ClassGroupTorsionWith`).
 
 This module formalizes Alpöge's `ClassGroupsAndFields` definitions and target proposition verbatim
-(with zero weakening of quantifiers or tower constants, and zero digits in declaration names) and
+(with zero weakening of quantifiers or tower constants) and
 proves unconditionally **all four field-counting clauses** across all degrees `d ≤ 2` and all
 parameters `g, m, D, a, X`:
 

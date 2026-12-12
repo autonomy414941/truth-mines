@@ -20,7 +20,7 @@ from verify_certificate import build_geometry, perm_mask, require, verify_certif
 
 sys.set_int_max_str_digits(500000)
 
-# Descriptive, serial-number-free shard specification for the 12 surviving canonical clean Q_3 roots:
+# Descriptive shard specification for the 12 surviving canonical clean Q_3 roots:
 # Each entry: (lo_mask, root_camel_name, [(shard_suffix, frac_lo, frac_hi), ...])
 ROOT_SPECS: List[Tuple[int, str, List[Tuple[str, int, int]]]] = [
     (1641, "DoubleClaw", [("Low", 0, 6), ("Mid", 6, 12), ("High", 12, 18)]),

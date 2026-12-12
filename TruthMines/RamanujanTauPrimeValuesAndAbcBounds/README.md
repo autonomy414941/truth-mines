@@ -92,5 +92,5 @@ by David Kurniadi Angdinata, Evan Chen, Seewoo Lee, Ken Ono, Jujian Zhang, and 1
 ## Verification
 
 All modules compile under pure-kernel Lean 4 (`v4.35.0`, `-DwarningAsError=true -DautoImplicit=false`)
-with narrow `Mathlib.*` imports, zero `sorry`, zero `native_decide`, zero custom axioms beyond
-`[propext, Classical.choice, Quot.sound]`, and zero digits in Lean filenames or declaration names.
+with narrow `Mathlib.*` imports, zero `sorry`, zero `native_decide`, and zero custom axioms beyond
+`[propext, Classical.choice, Quot.sound]`.
