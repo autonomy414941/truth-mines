@@ -13,7 +13,7 @@ import TruthMines.QueensCompletionThreshold.Basic
 This module establishes two general structural results for the `n`-queens completion problem:
 
 1. **Integer-Scaled Line-Weighting Criterion** (`not_completable_of_line_weighting`, formalizing
-   Proposition 1 of Glock, Munhá Correia, Sudakov, and Vukadinović 2022 / Nielsen 2026 in exact
+   the line-cover argument of Glock, Munhá Correia, and Sudakov (2022, Proposition 4.1) in exact
    integer arithmetic): if non-negative line weights `wRow`, `wCol`, `wDiag`, `wAnti` cover every
    square of `{0, ..., n - 1}²` unattacked by a partial configuration `Q'` with weight at least
    `M`, while the sum of all line weights is strictly less than `M * (n - Q'.card)`, then `Q'`
@@ -23,8 +23,8 @@ This module establishes two general structural results for the `n`-queens comple
    `5 * (m : ℤ) ^ 2 ≤ 8 * queensLinfMoment m Q + 5`,
    where `queensLinfMoment m Q = ∑ p ∈ Q, max |2*p.1 - (m - 1)| |2*p.2 - (m - 1)|`.
    This proves that the normalized `L∞` moment `κ(Q) = queensLinfMoment m Q / m²` of any central
-   `m`-queens block satisfies `liminf κ(Q) ≥ 5 / 8 = 0.625`, establishing an unconditional
-   lower barrier `(3 - √3) / 6 ≈ 0.211325` for any central-box tent/W-wave line-weighting bound.
+   `m`-queens block satisfies `liminf κ(Q) ≥ 5 / 8 = 0.625`. The dual bound in `MomentDual.lean`
+   increases the lower bound on this liminf to `377 / 600`.
 -/
 
 set_option autoImplicit false

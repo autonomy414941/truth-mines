@@ -17,7 +17,7 @@ attack each other as chess queens if they share a row (`r = r'`), column (`c = c
 * A partial `n`-queens configuration `Q'` is **completable** if there exists a full `n`-queens
   configuration `Q` with `Q' ⊆ Q` (equivalently, a disjoint set `U` such that `Q' ∪ U` is a full
   `n`-queens configuration).
-* Following Glock, Munhá Correia, Sudakov, and Vukadinović (2022) and Nielsen (`arXiv:2606.24400`,
+* Following Glock, Munhá Correia, and Sudakov (2022) and Nielsen (`arXiv:2606.24400`,
   June 2026), the **`n`-queens completion threshold** `queensCompletionThreshold n` (`qc(n)`) is
   the largest integer `k < n` such that every partial `n`-queens configuration of cardinality at
   most `k` is completable.

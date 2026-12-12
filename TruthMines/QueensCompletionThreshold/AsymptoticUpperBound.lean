@@ -17,7 +17,7 @@ this module proves unconditionally that for every integer `n ≥ 2500000`,
 `250 * queensCompletionThreshold n < 53 * n`,
 and hence `∀ᶠ n in Filter.atTop, (queensCompletionThreshold n : ℝ) < (53 / 250 : ℝ) * (n : ℝ)`
 (`0.212 n`), strictly improving Hugo Møller Nielsen's June 2026 bound `qc(n) < 0.216 n`
-(`arXiv:2606.24400v1`, Theorem 2) and Glock, Munhá Correia, Sudakov, and Vukadinović's bound
+(`arXiv:2606.24400v1`, Theorem 2) and Glock, Munhá Correia, and Sudakov's bound
 `qc(n) ≤ 0.241 n` (2022).
 -/
 
@@ -694,6 +694,48 @@ theorem not_completable_succ_of_line_weighting_slack {n' M : ℕ} {Q' : Finset (
     rw [hsumR, hsumC, hsumD, hsumA, hrhs]
     omega
 
+/-- A sufficient moment inequality for an arbitrary central block. The board may
+have one extra row and column, whose cost is included in the strict inequality. -/
+theorem queensCompletionThreshold_lt_of_central_moment {n m s : ℕ} {T : Finset (ℕ × ℕ)}
+    (hT : IsFullQueensConfig m T) (hm : 1 ≤ m)
+    (hfit : n = 2 * s + m ∨ n = 2 * s + m + 1)
+    (hlinear : 33 * (m - 1) ≤ 10 * (2 * s + m - 1))
+    (hgap : let D := ((2 * s + m - 1 : ℕ) : ℤ)
+            2178 * ((s : ℤ) ^ 2 + queensLinfMoment m T) + 400 * D ^ 2 + 1088 <
+              660 * D * (D + m)) :
+    queensCompletionThreshold n < m := by
+  let N := 2 * s + m
+  let D := N - 1
+  let Q := centralShiftQueens s T
+  have hcard : Q.card = m := (card_centralShiftQueens s T).trans hT.2
+  have hpart : IsPartialQueensConfig n Q :=
+    isPartialQueensConfig_centralShiftQueens hT.1 (by omega)
+  suffices h : ¬ IsCompletableQueensConfig n Q by
+    simpa only [hcard] using
+      queensCompletionThreshold_lt_of_not_completable hpart (by omega) h
+  let w := tentOuterWeight s m
+  let d := zeroedDiagWeight D T
+  let a := zeroedAntiWeight D s T
+  let W := (∑ i ∈ Finset.range N, w i) + (∑ i ∈ Finset.range N, w i) +
+    (∑ i ∈ Finset.Icc (1 - (N : ℤ)) ((N : ℤ) - 1), d i) + (∑ i ∈ Finset.range (2*N), a i)
+  have hslack : W + 20 * D < 20 * D * (N - Q.card) := by
+    have hu : 33 * (W : ℤ) ≤ 33 * 66 * (s : ℤ) ^ 2 + 400 * (D : ℤ) ^ 2 + 1088 -
+        33 * 40 * (D : ℤ) * m + 33 * 66 * queensLinfMoment m T :=
+      oddBoard_totalWeight_bound hT hm hlinear
+    have he : ((N - Q.card : ℕ) : ℤ) = D + 1 - (m : ℤ) := by omega
+    have hz : (W : ℤ) + 20 * D < 20 * (D : ℤ) * ((N - Q.card : ℕ) : ℤ) := by
+      rw [he]
+      linarith only [hu, hgap]
+    exact_mod_cast hz
+  have hc : ∀ r < N, ∀ c < N, (∀ p ∈ Q, ¬ QueensAttack p (r, c)) →
+      20 * D ≤ w r + w c + d ((c : ℤ) - r) + a (r + c) :=
+    fun r hr c hc => tentWave_covers_unattacked_odd hT hm r c hr hc
+  rcases hfit with rfl | rfl
+  · exact not_completable_of_line_weighting w w d a hc
+      (lt_of_le_of_lt (Nat.le_add_right W (20 * D)) hslack)
+  · exact not_completable_succ_of_line_weighting_slack
+      (isPartialQueensConfig_centralShiftQueens hT.1 le_rfl) (by omega) w w d a hc hslack
+
 /-! ### Unconditional `0.212 n` (`53 / 250`) Upper Bound for All `n ≥ 2500000` -/
 
 /-- Exact polynomial negativity lemma powering both odd and even boards for `n ≥ 2500000`. -/
@@ -773,91 +815,32 @@ theorem queensCompletionThreshold_lt_fiftyThree_over_twoHundredFifty_of_ge
     · right; omega
   have hlinear : 33 * (m - 1) ≤ 10 * (2 * s + m - 1) := by
     rw [hnOdd_eq]; dsimp [nOdd]; split_ifs <;> omega
-  let Q' := centralShiftQueens s Qm
-  have hQ'_card : Q'.card = m := by
-    rw [card_centralShiftQueens, hfullQm.2]
-  have hQ'_part_odd : IsPartialQueensConfig nOdd Q' :=
-    isPartialQueensConfig_centralShiftQueens hfullQm.1 (by omega)
-  let W_odd : ℕ :=
-    (∑ r ∈ Finset.range nOdd, tentOuterWeight s m r) +
-    (∑ c ∈ Finset.range nOdd, tentOuterWeight s m c) +
-    (∑ d ∈ Finset.Icc (1 - (nOdd : ℤ)) ((nOdd : ℤ) - 1), zeroedDiagWeight D Qm d) +
-    (∑ u ∈ Finset.range (2 * nOdd), zeroedAntiWeight D s Qm u)
-  have hslack_odd : W_odd + 20 * D < (20 * D) * (nOdd - m) := by
-    have hbound_scaled :
-        33 * (W_odd : ℤ) ≤
-          33 * 66 * (s : ℤ) ^ 2 + 400 * (D : ℤ) ^ 2 + 1088 -
-            33 * 40 * (D : ℤ) * (m : ℤ) + 33 * 66 * queensLinfMoment m Qm := by
-      have hb := oddBoard_totalWeight_bound hfullQm hm_pos hlinear
-      simpa only [hnOdd_eq] using hb
-    have htwo_s : 2 * (s : ℤ) = (D : ℤ) + 1 - (m : ℤ) := by
-      have hDs : 2 * s + m = D + 1 := by dsimp [D]; omega
-      omega
-    have hmom_scaled : 169 * (66 * queensLinfMoment m Qm) = 7040 * (m : ℤ) ^ 2 - 7436 := by
-      have hm_k : (m : ℤ) = 13 * (k : ℤ) := by push_cast [m]; rfl
-      calc
-        169 * (66 * queensLinfMoment m Qm)
-          = 3718 * (3 * queensLinfMoment m Qm) := by ring
-        _ = 3718 * (320 * (k : ℤ) ^ 2 - 2) := by rw [hmom]
-        _ = 7040 * (13 * (k : ℤ)) ^ 2 - 7436 := by ring
-        _ = 7040 * (m : ℤ) ^ 2 - 7436 := by rw [← hm_k]
-    have hpoly_neg :
-        184041 * ((D : ℤ) + 1 - (m : ℤ)) ^ 2 + 135200 * (D : ℤ) ^ 2 -
-          446160 * (D : ℤ) * (m : ℤ) + 464640 * (m : ℤ) ^ 2 +
-          223080 * (D : ℤ) - 223080 * (D : ℤ) * ((D : ℤ) + 1 - (m : ℤ)) - 123032 < 0 :=
-      polynomial_slack_negative (by exact_mod_cast hn) (by omega) (by omega) hD_cases
-    have hfull_scaled :
-        11154 * ((W_odd : ℤ) + 20 * (D : ℤ) - 20 * (D : ℤ) * ((D : ℤ) + 1 - (m : ℤ))) ≤
+  have hqc : queensCompletionThreshold n < m := by
+    apply queensCompletionThreshold_lt_of_central_moment hfullQm hm_pos _ hlinear
+    · rw [hnOdd_eq]
+      change 2178 * ((s : ℤ) ^ 2 + queensLinfMoment m Qm) + 400 * (D : ℤ) ^ 2 + 1088 <
+        660 * (D : ℤ) * (D + (m : ℤ))
+      have htwo_s : 2 * (s : ℤ) = (D : ℤ) + 1 - (m : ℤ) := by
+        have hDs : 2 * s + m = D + 1 := by dsimp [D]; omega
+        omega
+      have hmom_scaled : 169 * (66 * queensLinfMoment m Qm) = 7040 * (m : ℤ) ^ 2 - 7436 := by
+        have hm_k : (m : ℤ) = 13 * (k : ℤ) := by push_cast [m]; rfl
+        calc
+          169 * (66 * queensLinfMoment m Qm)
+            = 3718 * (3 * queensLinfMoment m Qm) := by ring
+          _ = 3718 * (320 * (k : ℤ) ^ 2 - 2) := by rw [hmom]
+          _ = 7040 * (13 * (k : ℤ)) ^ 2 - 7436 := by ring
+          _ = 7040 * (m : ℤ) ^ 2 - 7436 := by rw [← hm_k]
+      have hpoly_neg :
           184041 * ((D : ℤ) + 1 - (m : ℤ)) ^ 2 + 135200 * (D : ℤ) ^ 2 -
             446160 * (D : ℤ) * (m : ℤ) + 464640 * (m : ℤ) ^ 2 +
-            223080 * (D : ℤ) - 223080 * (D : ℤ) * ((D : ℤ) + 1 - (m : ℤ)) - 123032 := by
+            223080 * (D : ℤ) - 223080 * (D : ℤ) * ((D : ℤ) + 1 - (m : ℤ)) - 123032 < 0 :=
+        polynomial_slack_negative (by exact_mod_cast hn) (by omega) (by omega) hD_cases
       have hs_sq : 4 * (s : ℤ) ^ 2 = ((D : ℤ) + 1 - (m : ℤ)) ^ 2 := by
         rw [← htwo_s]; ring
-      linarith
-    have hnegZ : (W_odd : ℤ) + 20 * (D : ℤ) < 20 * (D : ℤ) * ((D : ℤ) + 1 - (m : ℤ)) := by
-      linarith
-    have hm_le_nOdd : m ≤ nOdd := by omega
-    have hnOdd_sub : ((nOdd - m : ℕ) : ℤ) = (D : ℤ) + 1 - (m : ℤ) := by
-      omega
-    rw [← hnOdd_sub] at hnegZ
-    exact_mod_cast hnegZ
-  have hcover_odd :
-      ∀ r < nOdd, ∀ c < nOdd, (∀ q' ∈ Q', ¬ QueensAttack q' (r, c)) →
-        20 * D ≤ tentOuterWeight s m r + tentOuterWeight s m c +
-          zeroedDiagWeight D Qm ((c : ℤ) - (r : ℤ)) + zeroedAntiWeight D s Qm (r + c) := by
-    intro r hr c hc hunatt
-    have hD_eq : D = 2 * s + m - 1 := by dsimp [D]; omega
-    rw [hD_eq]
-    rw [← hnOdd_eq] at hr hc
-    exact tentWave_covers_unattacked_odd hfullQm hm_pos r c hr hc hunatt
-  by_cases hodd : n % 2 = 1
-  · have hn_eq : nOdd = n := by dsimp [nOdd]; split_ifs; rfl
-    have hnot : ¬ IsCompletableQueensConfig n Q' := by
-      rw [← hn_eq]
-      apply not_completable_of_line_weighting (tentOuterWeight s m) (tentOuterWeight s m)
-        (zeroedDiagWeight D Qm) (zeroedAntiWeight D s Qm) hcover_odd
-      rw [hQ'_card]
-      change W_odd < (20 * D) * (nOdd - m)
-      omega
-    have hpart_n : IsPartialQueensConfig n Q' := by rw [← hn_eq]; exact hQ'_part_odd
-    have hqc_lt : queensCompletionThreshold n < m := by
-      rw [← hQ'_card]
-      exact queensCompletionThreshold_lt_of_not_completable hpart_n (by omega) hnot
-    omega
-  · have hn_eq : n = nOdd + 1 := by simp only [nOdd, hodd, ↓reduceIte]; omega
-    have hnot : ¬ IsCompletableQueensConfig n Q' := by
-      rw [hn_eq]
-      apply not_completable_succ_of_line_weighting_slack hQ'_part_odd (by omega)
-        (tentOuterWeight s m) (tentOuterWeight s m)
-        (zeroedDiagWeight D Qm) (zeroedAntiWeight D s Qm) hcover_odd
-      rw [hQ'_card]
-      exact hslack_odd
-    have hpart_n : IsPartialQueensConfig n Q' :=
-      isPartialQueensConfig_centralShiftQueens hfullQm.1 (by omega)
-    have hqc_lt : queensCompletionThreshold n < m := by
-      rw [← hQ'_card]
-      exact queensCompletionThreshold_lt_of_not_completable hpart_n (by omega) hnot
-    omega
+      linarith only [hs_sq, hmom_scaled, hpoly_neg]
+    · omega
+  omega
 
 /-- **Asymptotic Real Upper Bound (`qc(n) < 0.212 n` Eventually)**:
 For all sufficiently large `n`, `(queensCompletionThreshold n : ℝ) < (53 / 250 : ℝ) * n`,
