@@ -4,49 +4,49 @@ import TruthMines.AdelicCasoratianAndUniformAbc.GeneralizedWronskianSubspaceFilt
 import TruthMines.AdelicCasoratianAndUniformAbc.MultiCenterOrbitAbcAndRothSubspaceBridges
 
 /-!
-# Named Questions and Frontier for Adelic Casoratian Filtrations, Generalized Wronskians, and `EffectiveSubspace → EffectiveRoth`
+# Named Questions and Frontier for Adelic Casoratian Filtrations, Product Wronskians, and Conditional Galois-Splitting `EffectiveSubspace → EffectiveRoth`
 
-This module registers the verified structural and Diophantine theorems unifying the core mechanisms
-behind Levent Alpöge's `AbcInequality.lean`, `EffectiveSubspace.lean`, and `EffectiveRoth.lean`:
+Registers the formally verified multi-center Casoratian, product-Wronskian filtration, and
+conditional Galois-splitting Subspace-to-Roth results in `TruthMines.AdelicCasoratianAndUniformAbc`:
 
-## Settled Structural Breakthroughs & Non-Weakening Reductions
+## Settled Structural Results & Conditional Reductions
 
 1. **`MultiCenterCasoratianNonvanishingAndAdelicContraction`**:
-   Overcomes the multi-center linear Padé cone determinant-annihilation barrier by replacing full
-   Hasse–Schmidt Taylor cones on `gridS` with a `(k + 1)`-layer shifted Casoratian matrix
-   `casoratianMatrix m q v_vec Bset z ϖ ρ_star ρ` on `casoratianGrid k m q v_vec`. Proves
+   Replaces full Hasse–Schmidt Taylor cones on `gridS` with a `(k + 1)`-layer shifted Casoratian
+   matrix `casoratianMatrix m q v_vec Bset z ϖ ρ_star ρ` on `casoratianGrid k m q v_vec`. Proves
    unconditional full row rank (`exists_nonsingular_casoratian_multicenter_minor`) via iterated
    twisted difference annihilation of exponential-polynomial eigenfunctions together with
    place-dependent multi-center adelic determinant contraction
    (`casoratian_placeDependent_adelic_determinant_bound`).
 2. **`ProductWronskianJetIndexAndAdelicMultiweightFiltration`**:
-   Establishes unconditional non-vanishing of the tensor-product evaluation / shifted Wronskian
-   determinant (`det_productWronskianMatrix_ne_zero`, `det_shiftedProductWronskianMatrix_ne_zero`),
-   low-order Hasse-jet index non-vanishing (`exists_low_order_nonvanishing_jet_of_product_grid`)
-   without non-effective Dyson or Faltings–Wüstholz product theorems, and place-dependent
-   unimodular row-filtration determinant contraction
-   (`adelic_multiweight_filtration_determinant_bound`).
+   Establishes non-vanishing of the tensor-product evaluation / shifted Wronskian determinant
+   (`det_productWronskianMatrix_ne_zero`, `det_shiftedProductWronskianMatrix_ne_zero`), full-box
+   Hasse–Schmidt Taylor completeness on `ProductIndexBox d_cap`
+   (`exists_low_order_nonvanishing_jet_of_product_grid`), and place-dependent unimodular
+   row-filtration determinant contraction (`adelic_multiweight_filtration_determinant_bound`).
 3. **`PrimeDegreeSmallHeightShellCollapse`**:
    Proves via Vandermonde power-basis discriminant upper bounds (`discr_le_of_primitive_integer_bound`)
    that over any prime-degree number field `K`, every algebraic-integer shell `B_shell ⊆ 𝓞 K`
-   below the threshold `(2 * B_arch) ^ ([K : ℚ] * ([K : ℚ] - 1)) < |discr K|` collapses strictly to
-   rational integers `ℤ ∩ [-B_arch, B_arch]`, bounding `#B_shell ≤ 2 * ⌊B_arch⌋` for nonzero shells
+   below `(2 * B_arch) ^ ([K : ℚ] * ([K : ℚ] - 1)) < |discr K|` collapses strictly to rational
+   integers `ℤ ∩ [-B_arch, B_arch]`, bounding `#B_shell ≤ 2 * ⌊B_arch⌋` for nonzero shells
    (`prime_degree_small_shell_collapses_to_int`, `prime_degree_small_shell_card_le`).
 4. **`ThreeCuspOrbitSimultaneousProximityAndCasoratianContraction`**:
-   Partitions `abcFinSupport x` into three pairwise-disjoint `{0, 1, ∞}` valuation regimes mapped by
-   `abcInvolution` onto `sThreeOrbitCenters x = ![(1 - x)⁻¹, x⁻¹, x / (x - 1)]`, capturing
-   `(3 * Height.logHeight₁ x - [K : ℚ] * log 2) / d` at **single** (`1 × [K : ℚ] * W`) radical
-   rounding loss (`extract_sThreeOrbit_simultaneous_proximity`) and contracting all three cusps
-   inside one Casoratian determinant (`sThreeOrbit_three_cusp_casoratian_height_contraction`).
+   Proves both (a) the unconditional `{0, 1, ∞}` valuation-regime proximity extraction for all
+   `x ∈ K \ {0, 1}` onto `sThreeOrbitCenters x = ![(1 - x)⁻¹, x⁻¹, x / (x - 1)]`, capturing
+   `(3 * Height.logHeight₁ x - [K : ℚ] * log 2) / d` at single (`1 × [K : ℚ] * W`) radical rounding
+   loss (`extract_sThreeOrbit_simultaneous_proximity`), and (b) the conditional three-cusp
+   Casoratian determinant height contraction (`sThreeOrbit_three_cusp_casoratian_height_contraction`)
+   under `x ∉ {0, 1, -1}`, `2 * x ≠ 1`, `x ^ 2 - x + 1 ≠ 0` and auxiliary multiplier/proximity
+   hypotheses.
 5. **`GaloisSplittingSubspaceImpliesEffectiveRothAndThresholdGap`**:
-   Escapes the base-field `[K : ℚ]` rational-exponent collapse by lifting `f : ℤ[X]` (`2 ≤ deg f`)
-   to its Galois splitting field `E = (f.map (Int.castRingHom ℚ)).SplittingField`, matching each
-   infinite place `w` to a root `r_w ∈ E` with `w.embedding r_w = (α : ℂ)`, cancelling
-   `|(f.leadingCoeff : ℝ)|` via Cauchy–Mahler product-formula duality, and deducing an explicit
-   all-degree effective Roth bound unconditionally from `EffectiveSubspaceStatement`
-   (`effectiveSubspace_implies_effective_roth_splittingField`), while proving the quantitative
-   degree-exponent separation `(rothExplicitThreshold d n) ^ (d ^ 7) < singleBound 2 (d + 1) d (2 * n + 1)`
-   (`galois_splitting_subspace_vs_roth_threshold_gap`).
+   Conditionally on the open `EffectiveSubspaceStatement`, lifts `f : ℤ[X]` (`2 ≤ deg f`) to its
+   Galois splitting field `E = (f.map (Int.castRingHom ℚ)).SplittingField`, matches each infinite
+   place `w` to a root `r_w ∈ E` with `w.embedding r_w = (α : ℂ)`, cancels `|(f.leadingCoeff : ℝ)|`
+   via Cauchy–Mahler product-formula duality, and deduces an explicit effective Roth bound above the
+   splitting-field threshold (`effectiveSubspace_implies_effective_roth_splittingField`), alongside
+   the explicit threshold formula comparison
+   `(rothExplicitThreshold d n) ^ (d ^ 7) < singleBound 2 (d + 1) d (2 * n + 1)` specialized at
+   degree `d ≥ 2` (`galois_splitting_subspace_vs_roth_threshold_gap`).
 
 ## Open Frontier Question
 
@@ -73,8 +73,8 @@ Over any characteristic-zero field `K` (`2 ≤ m`, `q.Prime`), the `(k + 1)`-lay
 Casoratian matrix `casoratianMatrix m q v_vec Bset z ϖ ρ_star ρ` has full row rank for injective
 centers `z : Fin k → K` (`z j ∉ {0, 1}`), and over any algebraic number field `K` (`k ≥ 1`) its
 non-singular minor contracts the sum of pairwise-disjoint finite and archimedean proximity gains
-across all `k` centers while sharing a single `AIndex m q` polynomial base block of weight
-`(m + 1) * 2 ^ m`. -/
+across all `k` centers against `∑ j, Height.logHeight (casoratianPsi k m q v_vec (z j) (ϖ j)) / paramD m q`
+while sharing a single `AIndex m q` polynomial base block of weight `(m + 1) * 2 ^ m`. -/
 @[open_question, search_keys "Casoratian determinant" "multicenter Pade" "adelic filtration" "abc inequality" "Pasten"]
 def MultiCenterCasoratianNonvanishingAndAdelicContraction : Prop :=
   (∀ (K : Type) [Field K] [CharZero K] (k m q : ℕ),
@@ -148,16 +148,16 @@ theorem multiCenterCasoratianNonvanishingAndAdelicContraction_proved :
       hϖ hρs hρ hv_int_s hv_int_ρ T_fin hT_disj δ_fin hδ_pos hδ_le hv_uz hv_uϖ hv_pz hv_pf
       B_arch hB1 hw_ρs hw_ρ g_arch hg_nn hg_disj hw_act
 
-/-- **Generalized Product-Grid Wronskian Hasse-Jet Index Non-Vanishing and Place-Dependent Adelic
-Multi-Weight Filtration Contraction**:
-Over any field `K` (`[CharZero K]` for Hasse jets), injective coordinate grids make the product
-Wronskian evaluation matrix non-singular (`det_productWronskianMatrix_ne_zero`), forcing every
-nonzero bounded-bidegree polynomial `c : ProductIndexBox d_cap → K` to possess a non-vanishing
-Hasse–Schmidt jet `hasseJetEval d_cap c ξ β ≠ 0` inside `ProductIndexBox d_cap` at every basepoint
+/-- **Product-Grid Wronskian Non-Vanishing, Full-Box Hasse–Schmidt Taylor Completeness, and
+Place-Dependent Adelic Multi-Weight Filtration Contraction**:
+Over any characteristic-zero field `K`, injective coordinate grids make the product Wronskian
+evaluation matrix non-singular (`det_productWronskianMatrix_ne_zero`), so every nonzero polynomial
+`c : ProductIndexBox d_cap → K` possesses a non-vanishing Hasse–Schmidt jet
+`hasseJetEval d_cap c ξ β ≠ 0` inside the full degree box `ProductIndexBox d_cap` at every basepoint
 `ξ` (`exists_low_order_nonvanishing_jet_of_product_grid`); and over any number field `K`, any
 non-singular matrix `M : Matrix (Fin N) (Fin N) K` (`1 ≤ N`) satisfies the place-dependent
 unimodular multi-weight filtration height bound (`adelic_multiweight_filtration_determinant_bound`). -/
-@[open_question, search_keys "product Wronskian" "Hasse derivative" "index theorem" "adelic multiweight filtration" "EffectiveSubspace"]
+@[open_question, search_keys "product Wronskian" "Hasse derivative" "Taylor completeness" "adelic multiweight filtration" "EffectiveSubspace"]
 def ProductWronskianJetIndexAndAdelicMultiweightFiltration : Prop :=
   (∀ (K : Type) [Field K] [CharZero K] (r : ℕ) (d_cap : Fin r → ℕ),
     (∀ (nodes : (i : Fin r) → Fin (d_cap i) → K),
@@ -227,16 +227,21 @@ theorem primeDegreeSmallHeightShellCollapse_proved :
   exact ⟨fun α hw => prime_degree_small_shell_collapses_to_int hp hB hlt hw,
     fun B_shell hnz hw => prime_degree_small_shell_card_le hp hB hlt B_shell hnz hw⟩
 
-/-- **Simultaneous Three-Cusp `S₃`-Orbit Adelic Proximity Partition at Single-Radical Cost**:
-Over any algebraic number field `K`, for `x ∈ K \ {0, 1}`, `logarithmicRadical x ≤ W`, and `1 ≤ d`,
-the `{0, 1, ∞}` orbit `sThreeOrbitCenters x = ![(1 - x)⁻¹, x⁻¹, x / (x - 1)]` admits pairwise
-disjoint finite-place proximity sets `T_fin : Fin 3 → Finset (FinitePlace K)` and
-pairwise-disjoint-support archimedean proximity weights `g_arch : Fin 3 → InfinitePlace K → ℝ`
-capturing `(3 * Height.logHeight₁ x - [K : ℚ] * log 2) / d` while paying only **once**
-(`1 × [K : ℚ] * W`) for radical rounding across `abcFinSupport x`. -/
+/-- **Unconditional Three-Cusp `S₃`-Orbit Proximity Extraction and Conditional Three-Cusp
+Casoratian Determinant Contraction**:
+1. Unconditionally over any algebraic number field `K`, for `x ∈ K \ {0, 1}`,
+   `logarithmicRadical x ≤ W`, and `1 ≤ d`, the `{0, 1, ∞}` orbit
+   `sThreeOrbitCenters x = ![(1 - x)⁻¹, x⁻¹, x / (x - 1)]` admits pairwise-disjoint finite-place
+   proximity sets `T_fin` and pairwise-disjoint-support archimedean proximity weights `g_arch`
+   capturing `(3 * Height.logHeight₁ x - [K : ℚ] * log 2) / d` at single (`1 × [K : ℚ] * W`)
+   radical rounding cost (`extract_sThreeOrbit_simultaneous_proximity`).
+2. Under the distinct-center restrictions `x ≠ 0`, `x ≠ 1`, `x ≠ -1`, `2 * x ≠ 1`,
+   `x ^ 2 - x + 1 ≠ 0` and auxiliary `S₃`-orbit multiplier/proximity hypotheses,
+   `sThreeOrbit_three_cusp_casoratian_height_contraction` contracts `(3 * Height.logHeight₁ x - [K : ℚ] * log 2) / (2 * q)`
+   inside a single non-singular three-center Casoratian determinant. -/
 @[open_question, search_keys "three cusps" "S3 orbit" "simultaneous proximity" "logarithmic radical" "Casoratian abc"]
 def ThreeCuspOrbitSimultaneousProximityAndCasoratianContraction : Prop :=
-  ∀ (K : Type) [Field K] [NumberField K] (x : K), x ≠ 0 → x ≠ 1 →
+  (∀ (K : Type) [Field K] [NumberField K] (x : K), x ≠ 0 → x ≠ 1 →
     ∀ (W : ℝ), logarithmicRadical x ≤ W →
     ∀ (d : ℕ), 1 ≤ d →
       let z : Fin 3 → K := sThreeOrbitCenters x
@@ -257,25 +262,78 @@ def ThreeCuspOrbitSimultaneousProximityAndCasoratianContraction : Prop :=
         (3 * Height.logHeight₁ x - n_K * Real.log 2) / (d : ℝ) -
             n_K * W - 3 * n_K * Real.log 8 ≤ ∑ j : Fin 3, G_center j ∧
         ∑ j : Fin 3, G_center j ≤
-          (2 * Height.logHeight₁ x + Height.logHeight₁ (1 - x)) / (d : ℝ)
+          (2 * Height.logHeight₁ x + Height.logHeight₁ (1 - x)) / (d : ℝ)) ∧
+  (∀ (K : Type) [Field K] [NumberField K] (m q : ℕ), 2 ≤ m → q.Prime →
+    ∀ (v_vec : Fin m → ℤ),
+      (∀ i : Fin m, 2 * |v_vec i| ≤ (m : ℤ) * (q : ℤ)) →
+      (∀ i : Fin m, ∃ n_i : ℤ, v_vec i = (i.val : ℤ) + (m : ℤ) * n_i) →
+      ∀ (x : K), x ≠ 0 → x ≠ 1 → x ≠ -1 → 2 * x ≠ 1 → x ^ 2 - x + 1 ≠ 0 →
+      ∀ (W : ℝ), logarithmicRadical x ≤ W →
+      ∀ (T_fin : Fin 3 → Finset (NumberField.FinitePlace K)),
+        Pairwise (fun j₁ j₂ => Disjoint (T_fin j₁) (T_fin j₂)) →
+        ∀ (δ_fin : NumberField.FinitePlace K → ℝ),
+          (∀ j, ∀ v ∈ T_fin j, 0 < δ_fin v ∧ δ_fin v ≤ 1) →
+          (∀ j, ∀ v ∈ T_fin j,
+            v (sThreeOrbitCenters x j) = 1 ∧
+              v (sThreeOrbitCenters x j - 1) ≤ (δ_fin v) ^ q) →
+          ∀ (g_arch : Fin 3 → NumberField.InfinitePlace K → ℝ),
+            (∀ j w, 0 ≤ g_arch j w) →
+            (∀ w j₁ j₂, 0 < g_arch j₁ w → 0 < g_arch j₂ w → j₁ = j₂) →
+            (∀ j w, 0 < g_arch j w →
+              1 / 2 ≤ w (sThreeOrbitCenters x j) ∧
+                w (sThreeOrbitCenters x j - 1) ≤ Real.exp (-(q : ℝ) * g_arch j w)) →
+            ((3 * Height.logHeight₁ x - (Module.finrank ℚ K : ℝ) * Real.log 2) / (q : ℝ) -
+                (Module.finrank ℚ K : ℝ) * W - 3 * (Module.finrank ℚ K : ℝ) * Real.log 8 ≤
+              ∑ j : Fin 3,
+                ((∑ v ∈ T_fin j, Real.log ((δ_fin v)⁻¹)) +
+                  ∑ w : NumberField.InfinitePlace K, (w.mult : ℝ) * g_arch j w)) →
+            ∀ (ϖ : Fin 3 → Fin m → K), (∀ j i, ϖ j i ≠ 0) →
+            ∀ (ρ_star : Fin 3 → K), (∀ j, ρ_star j ≠ 0) →
+            ∀ (ρ : Fin 3 → Fin m → K), (∀ j i, ρ j i ≠ 0) →
+              (∀ (v : NumberField.FinitePlace K) (j : Fin 3), v (ρ_star j) ≤ 1) →
+              (∀ (v : NumberField.FinitePlace K) (j : Fin 3) (i : Fin m), v (ρ j i) ≤ 1) →
+              (∀ j, ∀ v ∈ T_fin j, ∀ i : Fin m, v (ϖ j i) = 1) →
+              (∀ j, ∀ v ∈ T_fin j, ∀ i : Fin m, v (ρ j i * ϖ j i - ρ_star j) ≤ δ_fin v) →
+              ∀ (B_arch : Fin 3 → ℝ), (∀ j, 1 ≤ B_arch j) →
+                (∀ (w : NumberField.InfinitePlace K) (j : Fin 3), w (ρ_star j) ≤ B_arch j) →
+                (∀ (w : NumberField.InfinitePlace K) (j : Fin 3) (i : Fin m), w (ρ j i) ≤ B_arch j) →
+                (∀ j w, 0 < g_arch j w →
+                  ∀ i : Fin m, w (ρ j i * ϖ j i / ρ_star j - 1) ≤ Real.exp (-g_arch j w)) →
+                let n_K : ℝ := (Module.finrank ℚ K : ℝ)
+                (3 * Height.logHeight₁ x - n_K * Real.log 2) / (2 * (q : ℝ)) ≤
+                  (∑ j : Fin 3, Height.logHeight (casoratianPsi 3 m q v_vec (sThreeOrbitCenters x j) (ϖ j))) /
+                      (paramD m q : ℝ) +
+                    n_K * W / 2 +
+                    n_K * (1 / 2 + 1 / ((m : ℝ) + 1)) * (∑ j : Fin 3, Real.log (B_arch j)) +
+                    n_K * (((m : ℝ) + 1) * (2 : ℝ) ^ m *
+                        (9 + 6 / (paramD m q : ℝ)) +
+                      3 * (28 + 9 / (paramD m q : ℝ)) + 3 * Real.log 8 / 2))
 
 theorem threeCuspOrbitSimultaneousProximityAndCasoratianContraction_proved :
     ThreeCuspOrbitSimultaneousProximityAndCasoratianContraction := by
-  intro K _ _ x hx0 hx1 W hW d hd
-  obtain ⟨T_fin, δ_fin, g_arch, hT, hδ, hv, hgnn, hgd, hgw, _, hlow3, hup⟩ :=
-    extract_sThreeOrbit_simultaneous_proximity hx0 hx1 hW hd
-  exact ⟨T_fin, δ_fin, g_arch, hT, hδ, hv, hgnn, hgd, hgw, hlow3, hup⟩
+  refine ⟨?_, ?_⟩
+  · intro K _ _ x hx0 hx1 W hW d hd
+    obtain ⟨T_fin, δ_fin, g_arch, hT, hδ, hv, hgnn, hgd, hgw, _, hlow3, hup⟩ :=
+      extract_sThreeOrbit_simultaneous_proximity hx0 hx1 hW hd
+    exact ⟨T_fin, δ_fin, g_arch, hT, hδ, hv, hgnn, hgd, hgw, hlow3, hup⟩
+  · intro K _ _ m q hm hq v_vec hv hv_mod x hx0 hx1 hxn hxh hxc W hW T_fin hT_disj δ_fin
+      hδ_b hv_p g_arch hg_nn hg_disj hw_p hG_cap ϖ hϖ ρ_star hρs ρ hρ hv_is hv_iρ
+      hv_uϖ hv_pf B_arch hB1 hw_ρs hw_ρ hw_pf
+    exact sThreeOrbit_three_cusp_casoratian_height_contraction hm hq hv hv_mod hx0 hx1 hxn hxh
+      hxc hW hT_disj hδ_b hv_p hg_nn hg_disj hw_p hG_cap hϖ hρs hρ hv_is hv_iρ hv_uϖ hv_pf
+      B_arch hB1 hw_ρs hw_ρ hw_pf
 
-/-- **Galois-Splitting Multi-Conjugate Reduction `EffectiveSubspaceStatement → EffectiveRoth` and
-Quantitative Degree-Exponent Gap**:
-1. Assuming Alpöge's `EffectiveSubspaceStatement`, lifting any `f : ℤ[X]` (`2 ≤ f.natDegree`) with
-   real root `α : ℝ` to its Galois splitting field `E = (f.map (Int.castRingHom ℚ)).SplittingField`
-   and pairing each infinite place `w` with a root `r_w ∈ E` satisfying `w.embedding r_w = (α : ℂ)`
-   proves the all-degree effective Roth bound `(q : ℝ) ^ (-2 - 1 / (n + 1)) < |α - p / q|` for all
-   coprime `(p : ℤ, q : ℕ)` (`0 < q`) above the explicit splitting-field threshold.
-2. For all `d ≥ 2` and `n : ℕ`, `(rothExplicitThreshold d n) ^ (d ^ 7) < singleBound 2 (d + 1) d (2 * n + 1)`,
-   separating black-box splitting-field Subspace lifting from Alpöge's polylogarithmic-in-`d`
-   threshold in `EffectiveRothStatement`. -/
+/-- **Conditional Galois-Splitting Implication `EffectiveSubspaceStatement → EffectiveRoth` and
+Explicit Threshold Formula Comparison**:
+1. Conditionally on the open `EffectiveSubspaceStatement`, lifting any `f : ℤ[X]`
+   (`2 ≤ f.natDegree`) with real root `α : ℝ` to its Galois splitting field
+   `E = (f.map (Int.castRingHom ℚ)).SplittingField` and pairing each infinite place `w` with a root
+   `r_w ∈ E` satisfying `w.embedding r_w = (α : ℂ)` yields the effective Roth bound
+   `(q : ℝ) ^ (-2 - 1 / (n + 1)) < |α - p / q|` for all coprime `(p : ℤ, q : ℕ)` (`0 < q`) above
+   the explicit splitting-field threshold.
+2. For all `d ≥ 2` and `n : ℕ`, `(rothExplicitThreshold d n) ^ (d ^ 7) < singleBound 2 (d + 1) d (2 * n + 1)`
+   (comparing the explicit threshold formula `rothExplicitThreshold d n` with `singleBound`
+   specialized at field degree `d`). -/
 @[open_question, search_keys "EffectiveSubspace" "EffectiveRoth" "splitting field" "Roth theorem" "Cauchy Mahler" "Alpoge 2026"]
 def GaloisSplittingSubspaceImpliesEffectiveRothAndThresholdGap : Prop :=
   (EffectiveSubspaceStatement →

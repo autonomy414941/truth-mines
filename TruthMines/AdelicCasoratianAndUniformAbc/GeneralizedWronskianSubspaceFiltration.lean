@@ -11,19 +11,18 @@ import TruthMines.MultiCenterPadeDeterminantBarriers.SubspaceLocalProductAndGalo
 This module develops the second pillar of the unifying Diophantine mechanism behind Levent Alpöge's
 `AbcInequality`, `EffectiveRoth`, and `EffectiveSubspace`:
 
-1. **Multi-Point Product-Grid Wronskian Non-Vanishing, Shifted Hasse–Schmidt Jet Escape, and
+1. **Product-Grid Wronskian Non-Vanishing, Full-Box Hasse–Schmidt Taylor Completeness, and
    Simplex Filtration Weight Law (`productWronskian_eval_eq_zero`,
    `det_productWronskianMatrix_ne_zero`, `det_shiftedProductWronskianMatrix_ne_zero`,
    `exists_low_order_nonvanishing_jet_of_product_grid`,
    `uniformSimplex_average_degree_strict_bound`)**:
    Establishes unconditional non-vanishing of tensor-product Vandermonde / Wronskian matrices across
-   arbitrary dimensions `r` whenever each coordinate grid is injective, proves determinant-one
-   invariance under multi-variable Hasse–Schmidt Taylor basis shifts around any target approximation
-   tuple `ξ : Fin r → K` (guaranteeing existence of a non-vanishing low-order shifted jet at every
-   rational point without Roth/Schmidt's non-effective gap-principle hypothesis), and proves the
+   arbitrary dimensions `r` whenever each coordinate grid is injective, proves determinant
+   preservation under multi-variable Hasse–Schmidt Taylor basis shifts around any basepoint
+   `ξ : Fin r → K` (so every nonzero polynomial in `ProductIndexBox d_cap` has a non-vanishing
+   Hasse–Schmidt jet somewhere in the full degree box `ProductIndexBox d_cap`), and proves the
    exact `S_r`-equivariant simplex filtration weight identity
-   `r * ∑_{α ∈ Δ(r, D)} α_i = ∑_{α ∈ Δ(r, D)} |α| ≤ (D - 1) * #Δ(r, D)`, showing why the critical
-   Subspace phase transition occurs at total exponent `r` (`2` for Roth at `r = 2`).
+   `r * ∑_{α ∈ Δ(r, D)} α_i = ∑_{α ∈ Δ(r, D)} |α| ≤ (D - 1) * #Δ(r, D)`.
 
 2. **Master Adelic Multi-Weight Filtration Determinant Contraction and Effective Liouville Floor
    (`adelic_multiweight_filtration_determinant_bound`, `unconditional_liouville_subspace_floor`)**:

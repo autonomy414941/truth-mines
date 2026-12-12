@@ -23,10 +23,11 @@ This module completes the unifying Diophantine bridge connecting Levent Alpöge'
      (3 * Height.logHeight₁ x - [K : ℚ] * log 2) / d` while paying **only once** (`1 × [K : ℚ] * W`,
      not `3 ×`) for radical integer-division rounding across `abcFinSupport x`.
    - Feeding this disjoint three-cusp partition into
-     `casoratian_placeDependent_adelic_determinant_bound` contracts all three `{0, 1, ∞}` cusps
-     inside a single non-singular multi-center Casoratian determinant, amortizing both the
-     `1 × [K : ℚ] * W` radical loss and the shared `AIndex m q` polynomial base block
-     `(m + 1) * 2 ^ m` across `3 * Height.logHeight₁ x`.
+     `casoratian_placeDependent_adelic_determinant_bound` (for generic `x ∉ {0, 1, -1}` with
+     `2 * x ≠ 1`, `x ^ 2 - x + 1 ≠ 0`, and auxiliary `S₃`-orbit multiplier/proximity data)
+     contracts all three `{0, 1, ∞}` cusps inside a single non-singular multi-center Casoratian
+     determinant, amortizing both the `1 × [K : ℚ] * W` radical loss and the shared `AIndex m q`
+     polynomial base block `(m + 1) * 2 ^ m` across `3 * Height.logHeight₁ x`.
 
 2. **Galois-Splitting Multi-Conjugate Escape: `EffectiveSubspaceStatement → EffectiveRoth`
    (`splittingField_multiConjugate_subspace_leftHandSide`,
@@ -44,10 +45,11 @@ This module completes the unifying Diophantine bridge connecting Levent Alpöge'
      together with the Cauchy–Mahler cancellation bound
      `listHeight L ≤ Real.log (∑ i ∈ f.support, |(f.coeff i : ℝ)|)` and projective-hyperplane
      rigidity `affineHeight y = Real.log (max |p| q)` for every nonzero `y ⊥ ![p, q]`.
-   - Deduces unconditionally from `EffectiveSubspaceStatement` an explicit all-degree effective
-     Roth inequality `(q : ℝ) ^ (-2 - 1 / (n + 1)) < |α - p / q|` for all reduced rationals `p / q`
-     above the splitting-field threshold, and proves the quantitative degree-exponent separation
-     `(rothExplicitThreshold d n) ^ (d ^ 7) < singleBound 2 (d + 1) d (2 * n + 1)` (`d ≥ 2`).
+   - Deduces conditionally on the open `EffectiveSubspaceStatement` an explicit all-degree
+     effective Roth inequality `(q : ℝ) ^ (-2 - 1 / (n + 1)) < |α - p / q|` for all reduced
+     rationals `p / q` above the splitting-field threshold, and proves the explicit threshold
+     formula comparison `(rothExplicitThreshold d n) ^ (d ^ 7) < singleBound 2 (d + 1) d (2 * n + 1)`
+     specialized at degree `d ≥ 2`.
 -/
 
 set_option autoImplicit false
