@@ -20,8 +20,14 @@ Hodge classes on powers `X^m` of projective hyper-Kähler varieties of `K3^[n]`-
    `balancedPartitionCost m r = m * triangularNum (r / m) + (r % m) * (r / m + 1)`. A feasible
    partition allocation with `triangularNum (alloc f) ≤ n` exists if and only if
    `triangularNum (ceilDiv r m) ≤ n`, in which case `balancedPartitionCost m r ≤ n * m` holds
-   automatically. Thus `n < triangularNum (ceilDiv r m)` is the **exact necessary and sufficient**
-   condition for complete absence of `det`-type Hodge classes across all degrees of `X^m`.
+   automatically. Defining `partitionOnsetHalfDegree n m r : WithTop ℕ` as
+   `↑(balancedPartitionCost m r)` when `triangularNum (ceilDiv r m) ≤ n` and `⊤` otherwise
+   separates the feasible and infeasible regimes cleanly (for example, at `(n, m, r) = (31, 3, 22)`,
+   `balancedPartitionCost 3 22 = 92 ≤ 93 = n * m`, yet `31 < 36 = triangularNum (ceilDiv 22 3)`, so
+   `partitionOnsetHalfDegree 31 3 22 = ⊤`). The full representation-theoretic bridge from
+   block-symmetric multilinear `O(V, B)`-modules to feasible allocations, onset survival, unique
+   staircase determinant line, and feasible/infeasible Hard Lefschetz windows is proved in
+   `MultilinearBlockDeterminantBridge.lean`.
 3. **Unbounded Strict Dominance over the Free-Polynomial Level Bound**:
    For `r = q * m + 1` (`m ≥ 2, q ≥ 2`), the partition-capacity threshold
    `n_max^part = triangularNum (q + 1) - 1` strictly exceeds the free-polynomial level threshold by
@@ -679,6 +685,46 @@ theorem concrete_veryGeneral_and_realMultiplication_improvements :
   · dsimp [PartitionCapacityDeterminantFree, FreePolynomialDeterminantFree,
       ceilDiv, balancedPartitionCost, triangularNum]
     omega
+
+/-- Extended onset half-degree in `WithTop ℕ`: equals `↑(balancedPartitionCost m r)` when
+`triangularNum (ceilDiv r m) ≤ n` (partition-feasible regime) and `⊤` when
+`n < triangularNum (ceilDiv r m)` (partition-infeasible regime, where no `det`-eigenclasses exist
+even if numerically `balancedPartitionCost m r ≤ n * m`). -/
+def partitionOnsetHalfDegree (n m r : ℕ) : WithTop ℕ :=
+  if triangularNum (ceilDiv r m) ≤ n then (balancedPartitionCost m r : WithTop ℕ) else ⊤
+
+theorem partitionOnsetHalfDegree_eq_top_iff (n m r : ℕ) :
+    partitionOnsetHalfDegree n m r = ⊤ ↔ PartitionCapacityDeterminantFree n m r := by
+  dsimp [partitionOnsetHalfDegree, PartitionCapacityDeterminantFree]
+  split_ifs with h
+  · simp
+    omega
+  · simp
+    omega
+
+theorem partitionOnsetHalfDegree_eq_coe_of_feasible {n m r : ℕ}
+    (hFeas : triangularNum (ceilDiv r m) ≤ n) :
+    partitionOnsetHalfDegree n m r = (balancedPartitionCost m r : WithTop ℕ) := by
+  simp [partitionOnsetHalfDegree, hFeas]
+
+/-- Explicit witness of the infeasible-yet-below-middle regime `(n, m, r) = (31, 3, 22)`:
+`balancedPartitionCost 3 22 = 92 ≤ 93 = 31 * 3`, yet `31 < 36 = triangularNum (ceilDiv 22 3)`, so
+`partitionOnsetHalfDegree 31 3 22 = ⊤` and the middle-degree window `[onset, 2 * n * m - onset]`
+is empty in `ℕ`. -/
+theorem partitionOnsetHalfDegree_thirtyOne_three_twentyTwo :
+    balancedPartitionCost 3 22 = 92 ∧
+    31 * 3 = 93 ∧
+    triangularNum (ceilDiv 22 3) = 36 ∧
+    PartitionCapacityDeterminantFree 31 3 22 ∧
+    partitionOnsetHalfDegree 31 3 22 = ⊤ ∧
+    ∀ p : ℕ, ¬ (partitionOnsetHalfDegree 31 3 22 ≤ (p : WithTop ℕ)) := by
+  have hTop : partitionOnsetHalfDegree 31 3 22 = ⊤ := by
+    simp [partitionOnsetHalfDegree, ceilDiv, triangularNum]
+  refine ⟨by decide, by decide, by decide, (partitionOnsetHalfDegree_eq_top_iff 31 3 22).mp hTop,
+    hTop, ?_⟩
+  intro p
+  rw [hTop]
+  simp
 
 end BalancedPowerThresholds
 
