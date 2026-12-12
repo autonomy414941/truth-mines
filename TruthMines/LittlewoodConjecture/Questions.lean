@@ -1,13 +1,16 @@
 import TruthMines.Frontier
-import TruthMines.LittlewoodConjecture.OddFibonacciMinimaxAndGoldenRatioBound
+import TruthMines.LittlewoodConjecture.MultiplicativeDirichletSpectrum
 
 /-!
-# Registered Frontier Questions and Settled Theorems: Littlewood's Conjecture and the Uniform Littlewood Constant
+# Registered Frontier Questions and Settled Theorems: Littlewood's Conjecture, the Uniform Littlewood Constant, and the Multiplicative Dirichlet Spectrum
 
-This module registers two settled theorems advancing the upper-bound theory of the uniform
-Littlewood constant `L(x, y)` (Bandi–Fregoli–Kleinbock 2025; Schleischitz 2026; Moshchevitin 2026;
-Mirzadeh 2026), together with Littlewood's classical conjecture (`ClassicalLittlewoodConjecture`)
-and two project-posed frontier questions (`UniformLittlewoodGoldenRatioSupremumConjecture` and
+This module registers three settled theorems advancing the theory of the uniform Littlewood
+constant `L(x, y)` and Schleischitz's multiplicative Dirichlet spectrum
+`𝕊_UL = { L(x, y) : (x, y) ∈ ℝ² }` (Bandi–Fregoli–Kleinbock 2025; Schleischitz 2026;
+Moshchevitin 2026; Mirzadeh 2026), together with Littlewood's classical conjecture
+(`ClassicalLittlewoodConjecture`), Schleischitz's exact determination problem for `𝕊_UL`
+(`MultiplicativeDirichletSpectrumExactGoldenIntervalConjecture`), and two project-posed frontier
+questions (`UniformLittlewoodGoldenRatioSupremumConjecture` and
 `UniformLittlewoodFibonacciStaircaseConjecture`), using `@[open_question, search_keys ...]`.
 -/
 
@@ -60,6 +63,41 @@ theorem uniformLittlewoodGoldenRatioBoundOnDivergentRatios_proved :
     UniformLittlewoodGoldenRatioBoundOnDivergentRatios :=
   fun _ _ h => ⟨uniformLittlewoodConstant_le_golden_of_divergent h, goldenLittlewoodConstant_eq⟩
 
+/-- **Golden-Ratio Continuum Interval in the Multiplicative Dirichlet Spectrum and Dense Exact
+Level Sets** (advancing Schleischitz `arXiv:2603.12611v1`, Section 10.1, Problem 4, and sharpening
+Moshchevitin `arXiv:2605.26188v1`, Theorem 1 from `≥` to `=`):
+The multiplicative Dirichlet spectrum `𝕊_UL = { L(x, y) : (x, y) ∈ ℝ² }` satisfies
+`[0, 2 / (3 + √5)] = [0, (3 - √5) / 2] ⊆ 𝕊_UL ⊆ [0, 2 / 5]` (in particular `2 / (3 + √5) ∈ 𝕊_UL`
+and `1 / 2 ∉ 𝕊_UL`, refuting Schleischitz's Problem 4 suggestion that `𝕊_UL` might equal
+`[0, 1 / 2]`), and for every target `c ∈ [0, 2 / (3 + √5)]` and every non-empty open rectangle
+`(a₁, b₁) × (a₂, b₂) ⊆ ℝ²`, there exists an injective Cantor embedding
+`f : (ℕ → Bool) → ℝ × ℝ` into `(a₁, b₁) × (a₂, b₂)` on which `L((f ω).1, (f ω).2) = c` and
+`LittlewoodPair (f ω).1 (f ω).2` hold simultaneously. -/
+@[open_question, search_keys "multiplicative Dirichlet spectrum" "Schleischitz 2603.12611" "Problem 4" "Moshchevitin 2605.26188" "uniform Littlewood constant"]
+def MultiplicativeDirichletSpectrumGoldenInterval : Prop :=
+  Set.Icc 0 goldenLittlewoodConstant ⊆ multiplicativeDirichletSpectrum ∧
+    multiplicativeDirichletSpectrum ⊆ Set.Icc 0 (2 / 5) ∧
+    goldenLittlewoodConstant ∈ multiplicativeDirichletSpectrum ∧
+    (1 / 2 : ℝ) ∉ multiplicativeDirichletSpectrum ∧
+    ∀ c a1 b1 a2 b2 : ℝ,
+      0 ≤ c → c ≤ goldenLittlewoodConstant → a1 < b1 → a2 < b2 →
+        ∃ f : (ℕ → Bool) → ℝ × ℝ,
+          Function.Injective f ∧
+          ∀ ω : ℕ → Bool,
+            (f ω).1 ∈ Set.Ioo a1 b1 ∧
+            (f ω).2 ∈ Set.Ioo a2 b2 ∧
+            uniformLittlewoodConstant (f ω).1 (f ω).2 = c ∧
+            LittlewoodPair (f ω).1 (f ω).2
+
+theorem multiplicativeDirichletSpectrumGoldenInterval_proved :
+    MultiplicativeDirichletSpectrumGoldenInterval :=
+  ⟨Icc_golden_subset_multiplicativeDirichletSpectrum,
+    multiplicativeDirichletSpectrum_subset_Icc,
+    goldenLittlewoodConstant_mem_multiplicativeDirichletSpectrum,
+    half_notMem_multiplicativeDirichletSpectrum,
+    fun _ _ _ _ _ hc0 hc_hi h1 h2 =>
+      exists_cantor_embedding_exact_level_and_littlewood hc0 hc_hi h1 h2⟩
+
 /-! ## Open frontier questions -/
 
 /-- **Littlewood's Conjecture (c. 1930)**:
@@ -67,6 +105,16 @@ For every pair of real numbers `(x, y) ∈ ℝ²`, `liminf_{q → ∞} q · ‖q
 @[open_question, search_keys "Littlewood conjecture" "multiplicative Diophantine approximation" "Einsiedler Katok Lindenstrauss"]
 def ClassicalLittlewoodConjecture : Prop :=
   LittlewoodStatement
+
+/-- **Exact Determination of the Multiplicative Dirichlet Spectrum**
+(Schleischitz `arXiv:2603.12611v1`, Section 10.1, Problem 4, combined with Moshchevitin's
+golden-ratio constant `arXiv:2605.26188v1`, Theorem 1):
+`𝕊_UL = [0, 2 / (3 + √5)]`. Since `[0, 2 / (3 + √5)] ⊆ 𝕊_UL ⊆ [0, 2 / 5]` is settled by
+`MultiplicativeDirichletSpectrumGoldenInterval`, full equality reduces to excluding values in
+`(2 / (3 + √5), 2 / 5]`. -/
+@[open_question, search_keys "multiplicative Dirichlet spectrum" "Schleischitz 2603.12611" "Problem 4" "2/(3+sqrt(5))"]
+def MultiplicativeDirichletSpectrumExactGoldenIntervalConjecture : Prop :=
+  multiplicativeDirichletSpectrum = Set.Icc 0 goldenLittlewoodConstant
 
 /-- **Global Golden-Ratio Supremum Conjecture for the Uniform Littlewood Constant**
 (project-posed question, motivated by Moshchevitin `arXiv:2605.26188v1`, Theorem 1):
