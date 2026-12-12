@@ -48,6 +48,86 @@ Checked against the dynamic-programming closure of Kéri's international tables,
 | $K_{15}(6, 2)$ | $10,625$ (Kéri's table) | **$10,125$** | $-500$ | $\mathbb{Z}_3^2 \times \mathbb{Z}_5^3$ ($|Q|=1,125$) | `coveringBoundFifteenSixTwo_proved` |
 | $K_{15}(6, 3)$ | $730$ (Kéri's table) | **$675$** | $-55$ | $\mathbb{Z}_3^3 \times \mathbb{Z}_5^4$ ($|Q|=16,875$) | `coveringBoundFifteenSixThree_proved` |
 
+## Eight candidate improvements at radii four and five
+
+The minimum size of a length-$n$ code over $q$ letters with covering radius
+at most $R$ is $K_q(n,R)$. The comparisons use
+[Kéri's tables, pp. 3–4](https://old.sztaki.hu/~keri/codes/6-21_tables.pdf#page=3)
+and [Marosi, Table 1](https://arxiv.org/pdf/2608.19872v3#page=3).
+The four length-eight entries in Kéri are direct sums of two length-four
+codes of radius two. Their sizes are the squares of 34, 41, 48 and 57.
+
+| Parameter | Previous upper bound | Proved upper bound | Lean theorem |
+|---|---:|---:|---|
+| $K_6(9,4)$ | 660 (Marosi) | **648** | `Paired.senaryRadiusFour` |
+| $K_6(10,5)$ | 484 (Marosi) | **432** | `Paired.senaryRadiusFive` |
+| $K_{10}(8,4)$ | 1,156 (Kéri) | **1,000** | `Paired.denaryRadiusFour` |
+| $K_{10}(9,5)$ | 1,055 (Marosi) | **1,000** | `Paired.denaryRadiusFive` |
+| $K_{10}(10,5)$ | 5,799 (Marosi) | **5,000** | `Paired.denaryLengthTen` |
+| $K_{11}(8,4)$ | 1,681 (Kéri) | **1,331** | `Systematic.elevenRadiusFour` |
+| $K_{12}(8,4)$ | 2,304 (Kéri) | **2,184** | `Systematic.twelveRadiusFour` |
+| $K_{13}(8,4)$ | 3,249 (Kéri) | **2,197** | `Systematic.thirteenRadiusFour` |
+
+[Patzdorf's ledger](https://github.com/thiagopatzdorf/Matematica/blob/080a818c39e01dcb0b0140ee764dad339c359444/ledger/cells.json)
+lists the same eight values. The literature check also covered
+[Quantavane](https://quantavane.com/achievements/covering-codes/),
+[AlexOnGidhup](https://github.com/AlexOnGidhup/improved-code-bounds/blob/687d880785a8b7afec9ada093bcad49578f84ba7/README.md),
+[Hashimoto](https://doi.org/10.5281/zenodo.24867073) and
+[House of Vibe Research](https://doi.org/10.5281/zenodo.24908141).
+No matching or stronger upper bounds were found there. Priority
+remains provisional. None of the eight proofs asserts optimality.
+
+### Certificates
+
+[SyndromeImages.lean](SyndromeImages.lean) adapts the column traversal
+from [the length-eight codes](https://github.com/tomato414941/truth-mines/pull/210)
+to one scalar per position. Each attainable sum contributes a bitmap.
+What its bits represent depends on the construction.
+
+**Six and ten letters.** Each code in [PairedRadiusBounds.lean](PairedRadiusBounds.lean)
+uses a binary check matrix and a second matrix modulo three or five.
+The first matrix starts with an identity block and the second ends
+with a reversed identity block. This lets `card_splitKernelWordCode`
+compute the code size. For each allowed set of error positions,
+[IdentityColumns.lean](IdentityColumns.lean) enumerates coefficients on the
+nonidentity columns of the second matrix and fills every possible
+value of each available identity digit. Pairing this image with the
+binary image on the *same* positions certifies all pairs represented by
+that support. Lean checks that the union contains every syndrome pair.
+For length ten, 123 sets of positions suffice over six letters
+and 136 over ten. The latter certify all $2^7 5^6 = 2{,}000{,}000$
+syndromes, giving a kernel of size $10^{10}/2{,}000{,}000 = 5{,}000$.
+Appending one fixed letter to the length-eight code gives the
+length-nine bound over ten letters.
+
+**Eleven and thirteen letters.** [PrimeRadiusFour.lean](PrimeRadiusFour.lean)
+specifies $5 \times 3$ matrices $H$ over the two prime fields. The code
+consists of the $q^3$ words $(x,Hx)$. For a received word $(u,v)$, changing
+$u$ to $u+w$ on a set $S$ leaves at least $4-|S|$ changes for the last
+five symbols. [SystematicSyndromes.lean](SystematicSyndromes.lean) checks
+that the balls of those radii centered at $Hw$ cover every possible
+syndrome $v-Hu$. Only eight choices of $S$ are needed.
+
+**Twelve letters.** In the thirteen-letter code, omit the letters
+$(0,0,0,12,10,11,11,2)$ in the eight respective positions. Wherever
+two centers differ, require one of their letters to be the omitted one.
+Keeping the other letter preserves every possible match at that position.
+[AlphabetRestriction.lean](AlphabetRestriction.lean)
+checks thirteen disjoint pairs satisfying this condition. Replacing
+each pair by one center preserves coverage on the smaller alphabet and
+saves thirteen words.
+
+Simulated annealing searched for matrices by counting missed syndromes
+up to nonzero scalar multiples in each field. A greedy search selected
+shorter lists of position sets and compatible pairs of centers. The
+searches are unnecessary for verification. The Lean kernel checks the
+matrices, supports and pairs directly. Replay all eight bounds with
+
+```sh
+lake build TruthMines.CoveringCodeBounds.PairedRadiusBounds
+lake build TruthMines.CoveringCodeBounds.AlphabetRestriction
+```
+
 ## Five Pure-Kernel Split-Radix Formalizations of Prior Public Bounds
 
 We retain and certify algebraic split-radix and direct-sum constructions formalizing five composite
