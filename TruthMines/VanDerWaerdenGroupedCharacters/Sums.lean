@@ -19,7 +19,7 @@ every label on its own. This is the single-prime window hypothesis.
 
 namespace TruthMines.VanDerWaerdenGroupedCharacters
 
-open VanDerWaerdenSeventeen
+open VanDerWaerden17
 open VanDerWaerdenJacobi (normalize stretch bit_stretch seen bit_seen)
 
 variable {h p q u z k : ℕ} {v w : ℕ → ℕ}

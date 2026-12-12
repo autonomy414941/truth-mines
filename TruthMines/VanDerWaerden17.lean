@@ -1,10 +1,10 @@
 module
 
-public import TruthMines.VanDerWaerdenSeventeen.Blocks
-public import TruthMines.VanDerWaerdenSeventeen.Threshold
+public import TruthMines.VanDerWaerden17.Blocks
+public import TruthMines.VanDerWaerden17.Threshold
 
 /-!
-# Four lower bounds for van der Waerden numbers of length seventeen
+# Four lower bounds for van der Waerden numbers of length 17
 
 Here `W(r,k)` uses colours first. The strict lower bounds on `W(r,17)`
 are lengths of explicit avoiding colourings.
@@ -22,13 +22,13 @@ the binary base length 46397777 and the factors 1301 and 61. The new
 ingredient is a three-label block of length 16671 in place of 6949.
 It enters twice for six colours.
 
-The length-ten block modulo 111 of
+The length-10 block modulo 111 of
 [go6602, ProofXiv](https://proofxiv.org/papers/e035f0fd-de25-4a2d-a01c-c3d60902778b)
 uses an additive twist of a cubic character. Here we use the opposite sign
 and a different prime. Write χ(2^j mod 5557) = j mod 3 and χ(0) = 0.
 Label x by χ(x mod 5557) − x modulo three.
 
-The key finite test asks whether every cyclic window of length seventeen
+The key finite test asks whether every cyclic window of length 17
 modulo 5557 meets each of the nine patterns c + i t modulo three at some
 offset i away from residue zero. Dilation then handles every step d nonzero
 modulo 5557 by taking t = d mod 3. If 5557 divides d but 16671 does not,
@@ -42,7 +42,7 @@ least length with the standard positive-index forcing property.
 
 @[expose] public section
 
-namespace TruthMines.VanDerWaerdenSeventeen
+namespace TruthMines.VanDerWaerden17
 
 /-- The factor 16671 applies at any palette size, using groups of size ⌈r/3⌉. -/
 theorem cubic_inflation {r n : Nat} (hr : 0 < r)
@@ -73,4 +73,4 @@ theorem five_colours : 61385522428865487 < W 5 :=
 theorem six_colours : 16776361383796992357 < W 6 :=
   lt_W_iff.mpr (cubic_inflation (r := 6) (by decide) (lt_W_iff.mp four_colours))
 
-end TruthMines.VanDerWaerdenSeventeen
+end TruthMines.VanDerWaerden17

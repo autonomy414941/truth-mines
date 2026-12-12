@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.VanDerWaerdenJacobi.PairedWindows
-public import TruthMines.VanDerWaerdenSeventeen.Blocks
+public import TruthMines.VanDerWaerden17.Blocks
 
 /-!
 # Two-prime binary colourings
@@ -18,7 +18,7 @@ to allow one extra endpoint.
 
 namespace TruthMines.VanDerWaerdenJacobi
 
-open VanDerWaerdenSeventeen
+open VanDerWaerden17
 
 variable {p q b k u z : ℕ} {v w : ℕ → ℕ}
 

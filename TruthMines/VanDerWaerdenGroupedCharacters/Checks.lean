@@ -15,7 +15,7 @@ read the two blocks beginning at `start` to include all overhangs.
 
 namespace TruthMines.VanDerWaerdenGroupedCharacters
 
-open VanDerWaerdenSeventeen
+open VanDerWaerden17
 open VanDerWaerdenJacobi (seen bit_seen)
 
 def test (p g k n : Nat) (xs : List Nat) (j : Nat) : Bool :=

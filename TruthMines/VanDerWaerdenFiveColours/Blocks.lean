@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.VanDerWaerdenSeventeen.Blocks
+public import TruthMines.VanDerWaerden17.Blocks
 
 /-!
 # Five-label cyclic blocks
@@ -14,7 +14,7 @@ period 65. Any unassigned residues get label zero by default.
 
 namespace TruthMines.VanDerWaerdenFiveColours
 
-open VanDerWaerdenSeventeen
+open VanDerWaerden17
 
 /-- Check each nonzero step, testing all starting points in parallel. -/
 def cyclicCheck (q h k : ℕ) (w : ℕ → ℕ) : Bool :=
@@ -43,7 +43,7 @@ def mask (xs : List ℕ) : ℕ := xs.foldl (fun w x => w ||| (1 <<< x)) 0
 
 /-- A partition found by enumerating hitting sets up to affine symmetry
 and looking for disjoint copies. -/
-def fourteen : ℕ → ℕ
+def masks14 : ℕ → ℕ
   | 0 => mask [0, 1, 8, 15, 17, 20, 26, 30]
   | 1 => mask [2, 7, 12, 19, 22, 23, 25, 31]
   | 2 => mask [3, 4, 5, 6, 9, 13, 16, 21, 32]
@@ -51,20 +51,20 @@ def fourteen : ℕ → ℕ
   | 4 => mask [11, 18, 24, 29, 34, 37, 39, 40, 41]
   | _ => 0
 
-theorem block_fourteen : Polychromatic 43 5 14 :=
-  cyclicCheck_sound (w := fourteen) (by decide) (by decide) (by decide +kernel)
+theorem block_14 : Polychromatic 43 5 14 :=
+  cyclicCheck_sound (w := masks14) (by decide) (by decide) (by decide +kernel)
 
 /-- Translate a transversal of the orbits of addition by 13 modulo 65. -/
-def fifteen (c : ℕ) : ℕ :=
+def masks15 (c : ℕ) : ℕ :=
   mask ([26, 1, 41, 16, 56, 57, 58, 46, 34, 35, 36, 11, 51].map fun x => (x+13*c)%65)
 
-theorem block_fifteen : Polychromatic 65 5 15 :=
-  cyclicCheck_sound (w := fifteen) (by decide) (by decide) (by decide +kernel)
+theorem block_15 : Polychromatic 65 5 15 :=
+  cyclicCheck_sound (w := masks15) (by decide) (by decide) (by decide +kernel)
 
 /-- Five disjoint hitting sets modulo 79 for 16-term progressions, packed
 from three affine images of sampled hitting sets and backtracking on the
 remaining residues. -/
-def sixteen : ℕ → ℕ
+def masks16 : ℕ → ℕ
   | 0 => 0x4d10200080c28000843
   | 1 => 0x2004008ac00112640210
   | 2 => 0x5a000400122040898084
@@ -72,12 +72,12 @@ def sixteen : ℕ → ℕ
   | 4 => 0x1007134049204101520
   | _ => 0
 
-theorem block_sixteen : Polychromatic 79 5 16 :=
-  cyclicCheck_sound (w := sixteen) (by decide) (by decide) (by decide +kernel)
+theorem block_16 : Polychromatic 79 5 16 :=
+  cyclicCheck_sound (w := masks16) (by decide) (by decide) (by decide +kernel)
 
 /-- Five disjoint hitting sets modulo 139 for 17-term progressions, packed
 from orbits of the multiplicative subgroup of order 3 on nonzero residues. -/
-def seventeen : ℕ → ℕ
+def masks17 : ℕ → ℕ
   | 0 => 0x300de50041080802204402241004800902
   | 1 => 0x400901202aa0610010200300800085b00c4
   | 2 => 0x2040008210020c0048888c413c50000d020
@@ -85,7 +85,7 @@ def seventeen : ℕ → ℕ
   | 4 => 0x10b400084005002284433090020a2242419
   | _ => 0
 
-theorem block_seventeen : Polychromatic 139 5 17 :=
-  cyclicCheck_sound (w := seventeen) (by decide) (by decide) (by decide +kernel)
+theorem block_17 : Polychromatic 139 5 17 :=
+  cyclicCheck_sound (w := masks17) (by decide) (by decide) (by decide +kernel)
 
 end TruthMines.VanDerWaerdenFiveColours

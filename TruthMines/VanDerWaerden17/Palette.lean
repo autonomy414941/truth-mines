@@ -12,7 +12,7 @@ The final group can be shorter than the others.
 
 @[expose] public section
 
-namespace TruthMines.VanDerWaerdenSeventeen
+namespace TruthMines.VanDerWaerden17
 
 /-- A colouring of `[0,n)` without monochromatic `k`-term progressions.
 Values outside the interval do not enter the condition. -/
@@ -96,4 +96,4 @@ theorem Polychromatic.inflate {q h s n r k : Nat} (poly : Polychromatic q h k)
     rw [eq, e] at miss
     exact miss rfl
 
-end TruthMines.VanDerWaerdenSeventeen
+end TruthMines.VanDerWaerden17

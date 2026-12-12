@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.VanDerWaerdenSeventeen.Characters
+public import TruthMines.VanDerWaerden17.Characters
 
 /-!
 # Primitive roots for the binary inputs
@@ -13,7 +13,7 @@ exponent 1,138,900,956.
 
 namespace TruthMines.VanDerWaerdenGroupedCharacters
 
-open VanDerWaerdenSeventeen
+open VanDerWaerden17
 
 private def power (p u : ℕ) : ℕ → ℕ → ℕ
   | 0, _ => 1%p
@@ -42,10 +42,10 @@ private theorem generator {p u : ℕ} (h : 0 < u ∧ u < p) (hp : p < 2^31)
     rw [← power_eq p u 31 _ (by omega : (p-1)/q < 2^31)]
     exact List.all_eq_true.mp test q hq
 
-theorem generator_twenty_two : Generator 122954173 5 :=
+theorem generator_22 : Generator 122954173 5 :=
   generator (by decide) (by decide) (by decide +kernel) (by decide +kernel)
 
-theorem generator_twenty_five : Generator 1138900957 2 :=
+theorem generator_25 : Generator 1138900957 2 :=
   generator (by decide) (by decide) (by decide +kernel) (by decide +kernel)
 
 end TruthMines.VanDerWaerdenGroupedCharacters

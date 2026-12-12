@@ -32,10 +32,10 @@ public meta def squareChunks (p : Nat) : List Nat := Id.run do
 
 @[expose] public section
 
-noncomputable def squaresTwentyTwo : List Nat :=
+noncomputable def squares22 : List Nat :=
   by_elab return Lean.toExpr (squareChunks 122954173)
 
-noncomputable def squaresTwentyFive : List Nat :=
+noncomputable def squares25 : List Nat :=
   by_elab return Lean.toExpr (squareChunks 1138900957)
 
 end

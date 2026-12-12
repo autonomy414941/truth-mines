@@ -13,7 +13,7 @@ residues using shifts and Boolean operations on natural numbers.
 
 @[expose] public section
 
-namespace TruthMines.VanDerWaerdenSeventeen
+namespace TruthMines.VanDerWaerden17
 
 def low (n : Nat) : Nat := (1 <<< n) - 1
 
@@ -86,4 +86,4 @@ theorem bit_gather (w n i : Nat) (hi : i < 2^n) :
     (gather w n 1).testBit i = w.testBit (2*i) :=
   bit_gatherStride w 1 n 1 i hi (by decide)
 
-end TruthMines.VanDerWaerdenSeventeen
+end TruthMines.VanDerWaerden17

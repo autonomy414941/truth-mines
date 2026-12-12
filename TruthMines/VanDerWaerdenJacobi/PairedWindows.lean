@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.VanDerWaerdenSeventeen.Windows
+public import TruthMines.VanDerWaerden17.Windows
 
 /-!
 # Comparing two periodic binary words
@@ -15,7 +15,7 @@ period, in chunks to keep the size of the kernel's integers bounded.
 
 namespace TruthMines.VanDerWaerdenJacobi
 
-open VanDerWaerdenSeventeen
+open VanDerWaerden17
 
 /-- Double a bit string repeatedly, starting with its low `p` bits. -/
 def stretch (p w : Nat) : Nat → Nat

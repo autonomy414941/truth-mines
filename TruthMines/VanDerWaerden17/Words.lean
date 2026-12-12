@@ -1,12 +1,12 @@
 module
 
-public import TruthMines.VanDerWaerdenSeventeen.Windows
+public import TruthMines.VanDerWaerden17.Windows
 public meta import Lean.Elab.Term
 
 /-!
-# Packed window certificates for length seventeen
+# Packed window certificates for length 17
 
-Row `c` marks the powers `u^(c+j*h)` modulo `p`. For the length-seventeen
+Row `c` marks the powers `u^(c+j*h)` modulo `p`. For the length-17
 inputs below, `u = 2`. The two-label case here stores the first row and
 recovers the other by complementation away from zero.
 
@@ -15,7 +15,7 @@ properties of the resulting bit sets directly by kernel reduction. Packing
 in chunks avoids copying a multi-million-bit number for each bit set.
 -/
 
-namespace TruthMines.VanDerWaerdenSeventeen
+namespace TruthMines.VanDerWaerden17
 
 public meta def residueRow (p h c : Nat) (u : Nat := 2) : Nat := Id.run do
   let mut chunks := Array.replicate ((p+511)/512) (0 : Nat)
@@ -75,4 +75,4 @@ theorem quintic_windows : Windows 61 5 1 quintic :=
 
 end
 
-end TruthMines.VanDerWaerdenSeventeen
+end TruthMines.VanDerWaerden17

@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.VanDerWaerdenSeventeen.Gather
+public import TruthMines.VanDerWaerden17.Gather
 
 /-!
 # Simultaneous checks for cyclic windows
@@ -12,7 +12,7 @@ arithmetic progression of slope `t` modulo `h`.
 
 @[expose] public section
 
-namespace TruthMines.VanDerWaerdenSeventeen
+namespace TruthMines.VanDerWaerden17
 
 def allBelow (f : Nat → Bool) : Nat → Bool
   | 0 => true
@@ -135,4 +135,4 @@ theorem check_sound {p h b n k g : Nat} {w : Nat → Nat} (hn : p ≤ 2^n)
     have e := congrArg (fun a : Nat => a.testBit x) hit
     simpa only [Nat.testBit_and, bit_low, decide_eq_true hx, Bool.and_true] using e
 
-end TruthMines.VanDerWaerdenSeventeen
+end TruthMines.VanDerWaerden17

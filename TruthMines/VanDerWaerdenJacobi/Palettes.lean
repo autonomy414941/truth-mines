@@ -14,7 +14,7 @@ order five modulo 631, subtracting the argument modulo five.
 
 namespace TruthMines.VanDerWaerdenJacobi
 
-open VanDerWaerdenSeventeen
+open VanDerWaerden17
 open VanDerWaerdenFiveColours (rows table)
 
 /-- Subtracting the argument from the label multiplies the period by
@@ -61,71 +61,71 @@ theorem twist_block {p h k u : ℕ} {w : ℕ → ℕ}
     Nat.cast_add, ZMod.natCast_mod, Nat.cast_add, Nat.cast_mul, ZMod.natCast_mod,
     Nat.cast_add, Nat.cast_mul, add_assoc, add_sub_cancel_right]
 
-private noncomputable def cubicTwenty := rows (by_elab return table 77431 3 3)
+private noncomputable def cubic20 := rows (by_elab return table 77431 3 3)
 
-theorem cubic_twenty : Polychromatic 77431 3 20 :=
-  plain (check_sound (p := 77431) (g := 3) (n := 17) (w := cubicTwenty)
+theorem cubic_20 : Polychromatic 77431 3 20 :=
+  plain (check_sound (p := 77431) (g := 3) (n := 17) (w := cubic20)
     (by decide) (by decide +kernel))
     (certify (by decide) (by decide +kernel) (by decide +kernel)) (by decide)
 
-private noncomputable def quarticTwenty := rows (by_elab return table 2789 4 2)
+private noncomputable def quartic20 := rows (by_elab return table 2789 4 2)
 
-theorem quartic_twenty : Polychromatic 2789 4 20 :=
-  plain (check_sound (p := 2789) (g := 2) (n := 12) (w := quarticTwenty)
+theorem quartic_20 : Polychromatic 2789 4 20 :=
+  plain (check_sound (p := 2789) (g := 2) (n := 12) (w := quartic20)
     (by decide) (by decide +kernel))
     (certify (by decide) (by decide +kernel) (by decide +kernel)) (by decide)
 
-private noncomputable def quinticTwenty := rows (by_elab return table 631 5 3)
+private noncomputable def quintic20 := rows (by_elab return table 631 5 3)
 
-theorem quintic_twenty : Polychromatic 631 5 20 :=
-  plain (check_sound (p := 631) (g := 3) (n := 10) (w := quinticTwenty)
+theorem quintic_20 : Polychromatic 631 5 20 :=
+  plain (check_sound (p := 631) (g := 3) (n := 10) (w := quintic20)
     (by decide) (by decide +kernel))
     (certify (by decide) (by decide +kernel) (by decide +kernel)) (by decide)
 
-private noncomputable def cubicTwentyFour := rows (by_elab return table 246187 3 2)
+private noncomputable def cubic24 := rows (by_elab return table 246187 3 2)
 
-theorem cubic_twenty_four : Polychromatic 246187 3 24 :=
-  plain (check_sound (p := 246187) (g := 2) (n := 18) (w := cubicTwentyFour)
+theorem cubic_24 : Polychromatic 246187 3 24 :=
+  plain (check_sound (p := 246187) (g := 2) (n := 18) (w := cubic24)
     (by decide) (by decide +kernel))
     (certify (by decide) (by decide +kernel) (by decide +kernel)) (by decide)
 
-private noncomputable def quarticTwentyFour := rows (by_elab return table 11093 4 2)
+private noncomputable def quartic24 := rows (by_elab return table 11093 4 2)
 
-theorem quartic_twenty_four : Polychromatic 11093 4 24 :=
-  plain (check_sound (p := 11093) (g := 2) (n := 14) (w := quarticTwentyFour)
+theorem quartic_24 : Polychromatic 11093 4 24 :=
+  plain (check_sound (p := 11093) (g := 2) (n := 14) (w := quartic24)
     (by decide) (by decide +kernel))
     (certify (by decide) (by decide +kernel) (by decide +kernel)) (by decide)
 
-private noncomputable def quinticTwentyFour := rows (by_elab return table 701 5 2)
+private noncomputable def quintic24 := rows (by_elab return table 701 5 2)
 
-theorem quintic_twenty_four : Polychromatic 701 5 24 :=
-  plain (check_sound (p := 701) (g := 2) (n := 10) (w := quinticTwentyFour)
+theorem quintic_24 : Polychromatic 701 5 24 :=
+  plain (check_sound (p := 701) (g := 2) (n := 10) (w := quintic24)
     (by decide) (by decide +kernel))
     (certify (by decide) (by decide +kernel) (by decide +kernel)) (by decide)
 
-private noncomputable def cubicTwentyEight := rows (by_elab return table 1376317 3 11)
+private noncomputable def cubic28 := rows (by_elab return table 1376317 3 11)
 
-theorem cubic_twenty_eight : Polychromatic 1376317 3 28 :=
-  plain (check_sound (p := 1376317) (g := 11) (n := 21) (w := cubicTwentyEight)
+theorem cubic_28 : Polychromatic 1376317 3 28 :=
+  plain (check_sound (p := 1376317) (g := 11) (n := 21) (w := cubic28)
     (by decide) (by decide +kernel))
     (certify (by decide) (by decide +kernel) (by decide +kernel)) (by decide)
 
-private noncomputable def quarticTwentyEight := rows (by_elab return table 37049 4 6)
+private noncomputable def quartic28 := rows (by_elab return table 37049 4 6)
 
-theorem quartic_twenty_eight : Polychromatic 37049 4 28 :=
-  plain (check_sound (p := 37049) (g := 6) (n := 16) (w := quarticTwentyEight)
+theorem quartic_28 : Polychromatic 37049 4 28 :=
+  plain (check_sound (p := 37049) (g := 6) (n := 16) (w := quartic28)
     (by decide) (by decide +kernel))
     (certify (by decide) (by decide +kernel) (by decide +kernel)) (by decide)
 
-theorem quintic_twenty_seven : Polychromatic 3155 5 27 :=
-  twist_block (check_sound (p := 631) (g := 3) (n := 10) (w := quinticTwenty)
+theorem quintic_27 : Polychromatic 3155 5 27 :=
+  twist_block (check_sound (p := 631) (g := 3) (n := 10) (w := quintic20)
     (by decide) (by decide +kernel))
     (certify (by decide) (by decide +kernel) (by decide +kernel)) (by decide) (by decide) (by decide)
 
-private noncomputable def sexticTwentySeven := rows (by_elab return table 1447 6 3)
+private noncomputable def sextic27 := rows (by_elab return table 1447 6 3)
 
-theorem sextic_twenty_seven : Polychromatic 1447 6 27 :=
-  plain (check_sound (p := 1447) (g := 3) (n := 11) (w := sexticTwentySeven)
+theorem sextic_27 : Polychromatic 1447 6 27 :=
+  plain (check_sound (p := 1447) (g := 3) (n := 11) (w := sextic27)
     (by decide) (by decide +kernel))
     (certify (by decide) (by decide +kernel) (by decide +kernel)) (by decide)
 

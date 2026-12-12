@@ -3,7 +3,7 @@ module
 public import Mathlib.Combinatorics.HalesJewett
 public import Mathlib.Algebra.BigOperators.Ring.Finset
 public import Mathlib.Algebra.Order.BigOperators.Group.Finset
-public import TruthMines.VanDerWaerdenSeventeen.Palette
+public import TruthMines.VanDerWaerden17.Palette
 
 /-!
 # The least forcing length
@@ -15,7 +15,7 @@ stay in a common finite interval. This supplies existence for `Nat.find`.
 
 @[expose] public section
 
-namespace TruthMines.VanDerWaerdenSeventeen
+namespace TruthMines.VanDerWaerden17
 
 theorem exists_forcing_length (r : ℕ) (k : ℕ := 17) : ∃ n, Forces r n k := by
   cases k with
@@ -73,4 +73,4 @@ theorem lt_W_iff {n r k : ℕ} : n < W r k ↔ Avoids r n k := by
   rw [show a+1+i*d = a+i*d+1 by omega]
   exact same i hi
 
-end TruthMines.VanDerWaerdenSeventeen
+end TruthMines.VanDerWaerden17

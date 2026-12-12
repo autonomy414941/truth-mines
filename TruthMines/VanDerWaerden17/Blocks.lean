@@ -1,8 +1,8 @@
 module
 
-public import TruthMines.VanDerWaerdenSeventeen.Characters
-public import TruthMines.VanDerWaerdenSeventeen.Words
-public import TruthMines.VanDerWaerdenSeventeen.Palette
+public import TruthMines.VanDerWaerden17.Characters
+public import TruthMines.VanDerWaerden17.Words
+public import TruthMines.VanDerWaerden17.Palette
 
 /-!
 # The cyclic blocks and the binary interval
@@ -15,7 +15,7 @@ of the prime, since the windows never rely on residue zero.
 
 @[expose] public section
 
-namespace TruthMines.VanDerWaerdenSeventeen
+namespace TruthMines.VanDerWaerden17
 
 variable {p h b k u : ℕ} {w : ℕ → ℕ}
 
@@ -156,4 +156,4 @@ theorem binary_base (win : Windows p 2 1 w k u) (g : Generator p u) (hk : 2 ≤ 
 theorem binary_interval : Avoids 2 46397777 :=
   binary_base binary_windows binary_generator (by decide)
 
-end TruthMines.VanDerWaerdenSeventeen
+end TruthMines.VanDerWaerden17

@@ -2,7 +2,7 @@ module
 
 public import TruthMines.VanDerWaerdenFiveColours.Blocks
 public import TruthMines.VanDerWaerdenFiveColours.Bases
-public import TruthMines.VanDerWaerdenSeventeen
+public import TruthMines.VanDerWaerden17
 
 /-!
 # Five-colour van der Waerden lower bounds at lengths 14 through 17
@@ -24,9 +24,9 @@ For lengths 14 and 15 we go from three colours to five via two successive
 blocks, of periods 229 and 43 or 65. Kim goes directly from three to five
 with arc palettes of periods 6131 and 9791. For 16 and 17 we replace the
 quintic character of period 61 and improve on the earlier periods 71 and 121
-from this module (and on `VanDerWaerdenSeventeen.five_colours`, `61385522428865487`,
+from this module (and on `VanDerWaerden17.five_colours`, `61385522428865487`,
 at length 17). At 17 the four-colour input is the stronger one from
-`VanDerWaerdenSeventeen.four_colours`.
+`VanDerWaerden17.four_colours`.
 
 Each block labels the residues modulo its period so that every `k`-term
 progression of nonzero step sees all five labels. For 43 we pack disjoint
@@ -46,22 +46,22 @@ the period, so it would project to a monochromatic progression in the input.
 
 namespace TruthMines.VanDerWaerdenFiveColours
 
-open VanDerWaerdenSeventeen
+open VanDerWaerden17
 
 private theorem lift_four {q n k : ℕ} (block : Polychromatic q 5 k) (hq : 0 < q)
     (base : Avoids 4 n k) : q*n < W 5 k :=
   lt_W_iff.mpr (block.inflate base 1 hq (by decide) (by decide) (by decide))
 
-theorem five_colours_fourteen : 78332007139950 < W 5 14 :=
-  lift_four block_fourteen (by decide) four_colours_fourteen
+theorem five_colours_14 : 78332007139950 < W 5 14 :=
+  lift_four block_14 (by decide) four_colours_14
 
-theorem five_colours_fifteen : 532962194853595 < W 5 15 :=
-  lift_four block_fifteen (by decide) four_colours_fifteen
+theorem five_colours_15 : 532962194853595 < W 5 15 :=
+  lift_four block_15 (by decide) four_colours_15
 
-theorem five_colours_sixteen : 11691699928439306 < W 5 16 :=
-  lift_four block_sixteen (by decide) four_colours_sixteen
+theorem five_colours_16 : 11691699928439306 < W 5 16 :=
+  lift_four block_16 (by decide) four_colours_16
 
-theorem five_colours_seventeen : 139878485534627913 < W 5 17 :=
-  lift_four block_seventeen (by decide) (lt_W_iff.mp four_colours)
+theorem five_colours_17 : 139878485534627913 < W 5 17 :=
+  lift_four block_17 (by decide) (lt_W_iff.mp four_colours)
 
 end TruthMines.VanDerWaerdenFiveColours

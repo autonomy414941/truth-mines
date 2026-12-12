@@ -2,7 +2,7 @@ module
 
 public import Mathlib.Algebra.Field.ZMod
 public import Mathlib.NumberTheory.LucasPrimality
-public import TruthMines.VanDerWaerdenSeventeen.Windows
+public import TruthMines.VanDerWaerden17.Windows
 
 /-!
 # Dilation of covered windows
@@ -14,7 +14,7 @@ Each multiplication by the generator advances every label by one and leaves the 
 
 @[expose] public section
 
-namespace TruthMines.VanDerWaerdenSeventeen
+namespace TruthMines.VanDerWaerden17
 
 structure Generator (p : ℕ) (u : ℕ := 2) : Prop where
   pos : 0 < u
@@ -120,4 +120,4 @@ theorem Windows.progression (win : Windows p h b w k u) (g : Generator p u)
   rw [z, win.unused _ (Nat.mod_lt _ hpos)] at hit
   contradiction
 
-end TruthMines.VanDerWaerdenSeventeen
+end TruthMines.VanDerWaerden17
