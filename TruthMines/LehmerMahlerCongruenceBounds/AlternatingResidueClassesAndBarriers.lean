@@ -21,8 +21,7 @@ This module establishes two major advances over Piyush Kumar Jha and R. Thangadu
    * `(a, b) = (0, 2)`: `(((m + 1) / 4) : ℝ)^d ≤ M(P)^(d + 2)`;
    * `(a, b) = (m - 1, 1)`: `(((m + 1) / 4) : ℝ)^d ≤ M(P)^(d + 2)`.
    At `(m, a, b) = (5, 4, 2)`, this gives `(3 / 2)^d ≤ M(P)^(d + 3)` for every even `d ≥ 2`,
-   yielding `M(P)^3 ≥ 9 / 4` (`M(P) ≥ (3 / 2)^(2 / 3) ≈ 1.31037070...`, a `> 908×` improvement
-   in the gap above `1` over `(976 / 975)^(1/3)`) for all `d ≥ 6`, `M(P)^7 ≥ 81 / 16`
+   yielding `M(P)^3 ≥ 9 / 4` (`M(P) ≥ (3 / 2)^(2 / 3) ≈ 1.31037070...` vs. `(976 / 975)^(1/3)`) for all `d ≥ 6`, `M(P)^7 ≥ 81 / 16`
    (`M(P) ≥ (3 / 2)^(4 / 7) ≈ 1.26072735...`) for all `d ≥ 4`, and `M(P)^5 ≥ 9 / 4`
    (`M(P) ≥ (3 / 2)^(2 / 5) ≈ 1.17607902...`) unconditionally for all even `d ≥ 2`.
 
@@ -670,7 +669,7 @@ theorem alternating_class_minus_one_one_weighted_pow_bound {m : ℕ} {P : ℤ[X]
   have hadd : 1 + (P.natDegree + 1) = P.natDegree + 2 := by omega
   rwa [hadd] at hres
 
-/-- **Massive Sharpening of Jha–Thangadurai's Flagship Two-Class Constant `c_{5, 4, 2}`**
+/-- **Explicit Sharpening of Jha–Thangadurai's Flagship Two-Class Constant `c_{5, 4, 2}`**
 (`arXiv:2610.33631v1`, `Theorem 1.3` and `Theorem 7.1`):
 For every even-degree `P ∈ 𝒫_{5, 4, 2}`,
 * `(3 / 2)^d ≤ M(P)^(d + 3)`;

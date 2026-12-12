@@ -1,34 +1,39 @@
 import TruthMines.LehmerMahlerCongruenceBounds.TorusPhaseFactorizationAndPairedSuprema
 
 /-!
-# Resolution of the Missing `(r, m) = (5, 6)` Case and Odd-Modulus Paired-Lift Disjunctions (`m = 7, 9` Improvements)
+# Odd-Modulus Paired-Lift Disjunctions (`(7, 3)`, `(7, 6)`, `(9, 8)` Improvements) and Mod-`3`/Mod-`6` Phase Cancellation
 
 This module combines the two-variable torus SOS upper bounds of
 `TorusPhaseFactorizationAndPairedSuprema` with `ℚ[X]` linear-quotient resultant nonvanishing and
 rational sign-change root bounds to prove:
 
-1. **`single_class_five_mod_six_mahler_bound`**: resolves the missing `(r, m) = (5, 6)` (`r = m - 1`
-   at `m = 6`) entry in Jha–Thangadurai's Theorem 1.2 (`arXiv:2610.33631v1`, October 2026) by
-   multi-modulus phase cancellation between `(1 + X)(1 - X^d)` modulo `3` and
-   `(1 - 2X) + X^d (2 - X)` modulo `6` (whose torus product is bounded above by `9`, giving
-   `(3 · 6) / 9 = 2`), proving `2^d ≤ M(P)^(2d + 2)` and `M(P) ≥ 2^(2/5)` across all degrees
-   (`≥ 2^(3/7)` for `d ≥ 6`).
+1. **`single_class_five_mod_six_mahler_bound`** (*alternative paired-resultant derivation at `(r, m) = (5, 6)`*):
+   gives an elementary multi-modulus phase-cancellation derivation of `2^d ≤ M(P)^(2d + 2)` and
+   `M(P) ≥ 2^(2/5) ≈ 1.319508` between `(1 + X)(1 - X^d)` modulo `3` and
+   `(1 - 2X) + X^d (2 - X)` modulo `6`. Note that because every `P ∈ 𝒫_{6, 5}` has all odd
+   coefficients, Borwein–Dobrowolski–Mossinghoff (*Ann. of Math.* **166** (2007), 347–366; restated
+   as Jha–Thangadurai Theorem 2.4) already establishes the stronger bound
+   `M(P) ≥ 5^(d / (4(d + 1)))` (`≥ 5^(1/5) ≈ 1.37973` for `d ≥ 4`, and `M(P) ≥ 4` at `d = 2`), so
+   `(5, 6)` is included only as an independent elementary resultant derivation of a weaker constant.
 2. **`single_class_three_odd_modulus_paired_bound` & `single_class_minus_one_odd_modulus_paired_bound`**:
    establishes the disjunctive paired-lift bounds for odd `m = 2s + 1 ≥ 7` (`s ≥ 3`): with
    `B := (m^2 / (12(s - 1)))^(2 / 5)`, every `P ∈ 𝒫_{m, 3}` satisfies `M(P) ≥ 2` or
    `(m^2 / (12(s - 1)))^d ≤ M(P)^(2d + 2)` (hence uniform cap `M(P) ≥ min(2, B)`), and every
    `P ∈ 𝒫_{m, m - 1}` satisfies `M(P) ≥ 17 / 10` or `(m^2 / (12(s - 1)))^d ≤ M(P)^(2d + 2)`
-   (hence uniform cap `M(P) ≥ min(17 / 10, B)`). Note that the `2` / `17 / 10` caps are essential
+   (hence uniform cap `M(P) ≥ min(17 / 10, B)`). The `2` / `17 / 10` caps are essential
    (e.g., `X^2 + 3X + 1 ∈ 𝒫_{101, 3}` has `M = (3 + √5)/2 ≈ 2.618 < B ≈ 3.131`), and for `m ≥ 11`
    (e.g., `m = 13, r = 3`, where `B ≈ 1.513 < (13/6)^(2/3) ≈ 1.674`), Jha–Thangadurai's
    `Theorem 1.2` gives a stronger bound.
-3. **Unconditional explicit improvements at `m = 7` and `m = 9`**
+3. **Explicit improvements over best known bounds at `(m, r) ∈ {(7, 3), (7, 6), (9, 8)}`**
    (`single_class_three_mod_seven_mahler_bound`, `single_class_six_mod_seven_mahler_bound`,
-   `single_class_three_mod_nine_mahler_bound`, `single_class_eight_mod_nine_mahler_bound`):
-   where `B < 17 / 10 < 2`, strictly improves Jha–Thangadurai's `(7 / 6)^(2 / 3) ≈ 1.108233` at
-   `m = 7` to `(49 / 24)^(2 / 5) ≈ 1.330392` (`(49 / 24)^(3 / 7) ≈ 1.357846` for `d ≥ 6`) and
-   `(3 / 2)^(2 / 3) ≈ 1.310371` at `m = 9` to `(9 / 4)^(2 / 5) ≈ 1.383162`
-   (`(9 / 4)^(3 / 7) ≈ 1.415583` for `d ≥ 6`).
+   `single_class_eight_mod_nine_mahler_bound`; plus `single_class_three_mod_nine_mahler_bound`):
+   at prime `m = 7` (`r ∈ {3, 6}`, where no divisor-modulus or all-odd-coefficient reduction applies),
+   improves Jha–Thangadurai's `(7 / 6)^(2 / 3) ≈ 1.108233` to `(49 / 24)^(2 / 5) ≈ 1.330392`; and
+   at `(m, r) = (9, 8)` (`8 ≡ 2 (mod 3)`, mixed coefficient parity), improves
+   `(3 / 2)^(2 / 3) ≈ 1.310371` to `(9 / 4)^(2 / 5) ≈ 1.383162`. By contrast, at `(m, r) = (9, 3)`,
+   `(9 / 4)^(2 / 5) ≈ 1.383162` improves only the unreduced `Theorem 1.2` display `(3 / 2)^(2 / 3)`,
+   because reducing modulo `3` places `P` in `𝒫_{3, 0}` where Jha–Thangadurai Lemma 3.1 already
+   gives `M(P) ≥ √10 / 2 ≈ 1.581139`.
 -/
 
 set_option autoImplicit false
@@ -268,11 +273,12 @@ lemma mahlerMeasure_ge_seventeen_tenths_of_resultant_first_lift_minus_one_eq_zer
     exact this
   exact hxabs.trans (abs_le_intMahlerMeasure_of_real_eval_eq_zero hP.monic hxroot)
 
-/-! ## Main Theorem A: Missing Modulus `m = 6, r = 5` (`r = m - 1`) Multi-Modulus Resolution -/
+/-! ## Multi-Modulus Phase-Cancellation Derivation at `m = 6, r = 5` -/
 
-/-- **Resolution of the Missing `(r, m) = (5, 6)` Case in Theorem 1.2**:
-Every `P ∈ 𝒫_{6, 5}` satisfies `2^d ≤ M(P)^(2d + 2)` and `M(P) ≥ 2^(2/5) ≈ 1.319508`
-(and `M(P) ≥ 2^(3/7) ≈ 1.345900` whenever `deg P ≥ 6`). -/
+/-- **Alternative Multi-Modulus Paired-Resultant Bound at `(r, m) = (5, 6)`**:
+Every `P ∈ 𝒫_{6, 5}` satisfies `2^d ≤ M(P)^(2d + 2)` and `M(P) ≥ 2^(2/5) ≈ 1.319508` via mod-`3` /
+mod-`6` phase cancellation (note that since all coefficients of `P ∈ 𝒫_{6, 5}` are odd,
+Borwein–Dobrowolski–Mossinghoff 2007 already gives the stronger bound `M(P) ≥ 5^(d / (4(d + 1)))`). -/
 theorem single_class_five_mod_six_mahler_bound {P : ℤ[X]}
     (hP : InSingleResidueClass 6 5 P) :
     (2 : ℝ) ^ P.natDegree ≤ (intMahlerMeasure P) ^ (2 * P.natDegree + 2) ∧
@@ -553,9 +559,10 @@ theorem single_class_three_mod_seven_mahler_bound {P : ℤ[X]}
   · norm_num at hpair
     exact hpair
 
-/-- Explicit unconditional `m = 9, r = 3` improvement: `(9 / 4)^d ≤ M(P)^(2d + 2)` and
-`M(P) ≥ (9 / 4)^(2 / 5) ≈ 1.383162` for all `P ∈ 𝒫_{9, 3}`, strictly improving Jha–Thangadurai's
-`(3 / 2)^(2 / 3) ≈ 1.310371`. -/
+/-- Paired-lift specialization at `m = 9, r = 3`: `(9 / 4)^d ≤ M(P)^(2d + 2)` and
+`M(P) ≥ (9 / 4)^(2 / 5) ≈ 1.383162` for all `P ∈ 𝒫_{9, 3}` (improving the unreduced `Theorem 1.2`
+display `(3 / 2)^(2 / 3) ≈ 1.310371`, while reduction modulo `3` to `𝒫_{3, 0}` via Jha–Thangadurai
+Lemma 3.1 already gives the stronger bound `M(P) ≥ √10 / 2 ≈ 1.581139`). -/
 theorem single_class_three_mod_nine_mahler_bound {P : ℤ[X]}
     (hP : InSingleResidueClass 9 3 P) :
     ((9 : ℝ) / 4) ^ P.natDegree ≤ (intMahlerMeasure P) ^ (2 * P.natDegree + 2) ∧

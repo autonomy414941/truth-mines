@@ -8,14 +8,17 @@ cancellation to strictly improve the single-residue class `r = 2` bounds in Theo
 Corollaries 4.1–4.2 of Piyush Kumar Jha and R. Thangadurai, *On Lehmer's Problem*
 (`arXiv:2610.33631v1`, October 2026):
 
-* `single_class_two_weighted_mahler_bound`: upgrades Jha–Thangadurai's `(m / 4)^(d / (d + 1)) ≥ (m / 4)^(2 / 3)`
-  (`m ≥ 5`) to `((m + 1) / 4)^(d / (d + 1)) ≥ ((m + 1) / 4)^(4 / 5)` for **every `m ≥ 4`**
-  (strictly stronger at every degree and in the `d → ∞` asymptotic limit `(m + 1)/4 > m/4`).
+* `single_class_two_weighted_mahler_bound`: proves both the degree-dependent inequality
+  `(((m + 1) / 4) : ℝ)^d ≤ M(P)^(d + 1)` and the uniform bound `M(P) ≥ ((m + 1) / 4)^(4 / 5)` for
+  **every `m ≥ 4`**, derived for even `d ≥ 4` from `d / (d + 1) ≥ 4 / 5` and for `d = 2` via
+  separate quadratic candidate elimination (`M(P) ≥ |a_1| - 1`), improving Jha–Thangadurai's
+  `(m / 4)^(2 / 3)` (`m ≥ 5`).
 * `single_class_two_even_modulus_mahler_bound`: pairs `1 + X^d` modulo `2` with `(1 + X)(1 - X^d)`
-  modulo `m = 2q` (`q ≥ 2`) to collapse their product to `(1 + X)(1 - X^(2d))`, proving
-  `M(P) ≥ q^(d / (2d + 1)) ≥ q^(4 / 9)` — improving `c_{2, 4}` from `1.02482758...` to
-  `2^(4/9) ≈ 1.36079000...` and `c_{2, 6}` from `(3/2)^(2/3) ≈ 1.310371` to
-  `3^(4/9) ≈ 1.629448`.
+  modulo `m = 2q` (`q ≥ 2`) to collapse their product to `(1 + X)(1 - X^(2d))`, proving the
+  degree-dependent bound `(q : ℝ)^d ≤ M(P)^(2d + 1)` (giving exponent `d / (2d + 1) ≥ 4 / 9` for
+  even `d ≥ 4`) together with a separate `d = 2` quadratic argument to establish the uniform bound
+  `M(P) ≥ q^(4 / 9)` — improving `c_{2, 4}` from `1.02482758...` to `2^(4/9) ≈ 1.36079000...` and
+  `c_{2, 6}` from `(3/2)^(2/3) ≈ 1.310371` to `3^(4/9) ≈ 1.629448`.
 * `single_class_two_mod_three_quadratic_floor`: proves that every quadratic in `𝒫_{3, 2}` has
   `intMahlerMeasure P ≥ 3`, eliminating the `d = 2` bottleneck at `(r, m) = (2, 3)`.
 -/
