@@ -6,6 +6,11 @@ rows agree in at most one position. [Extension.lean](Extension.lean) defines
 `HasArray n m` using an actual finite set of $m$ permutations of `Fin n` and
 a count of unequal entries.
 
+[Permutation arrays just above prime powers](PrimePowerOffsets.md) gives
+a bound with leading term $p^{3/2}$ at length $p+1$ for primes $p$, and
+a bound of order $q^{3/2}$ at every fixed positive offset above arbitrary
+prime powers $q$. The stronger square case is developed below.
+
 For every prime power $q$ and integer $r$ with $2\le r$ and $2r\le q+1$,
 [`quadratic_extension`](Quadratic.lean) gives
 

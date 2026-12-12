@@ -47,13 +47,17 @@ def HasParallelInsertion (n r m : ℕ) : Prop :=
 
 variable {E I W : Type*} [Field E] {q n r m : ℕ}
 
-theorem HasParallelInsertion.array (h : HasParallelInsertion n r m) (hr : 2 ≤ r) :
+theorem HasParallelInsertion.toArray (h : HasParallelInsertion n r m) :
     HasArray (n + r) m := by
   obtain ⟨E, I, W, _, _, _, _, hE, hW, ⟨P⟩⟩ := h
+  have : 1 < Fintype.card E := Fintype.one_lt_card
   refine hasArray_of_rows (X := E ⊕ Fin r) (by rw [Fintype.card_sum, hE, Fintype.card_fin])
     hW (by omega) (fun x => insertAll (fun t => P.base (P.block x) t + P.shift x) (P.pos x))
     (fun x => insertAll_injective ?_ (P.distinct x)) P.distance
   exact fun _ _ h => P.perm _ (add_right_cancel h)
+
+theorem HasParallelInsertion.array (h : HasParallelInsertion n r m) (_hr : 2 ≤ r) :
+    HasArray (n + r) m := h.toArray
 
 namespace ParallelInsertion
 
