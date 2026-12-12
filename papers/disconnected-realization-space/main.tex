@@ -1,0 +1,902 @@
+\documentclass[11pt,letterpaper]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usepackage{xurl}
+\usepackage[hidelinks,
+  pdftitle={A 12-Element Rank-3 Oriented Matroid with a Disconnected Realization Space},
+  pdfauthor={Toru Tanaka}
+]{hyperref}
+
+\usetikzlibrary{arrows.meta,patterns}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\GL}{\operatorname{GL}}
+\newcommand{\Aut}{\operatorname{Aut}}
+\newcommand{\sgn}{\operatorname{sgn}}
+\newcommand{\Rset}{\mathcal{S}}
+\newcommand{\Rspace}{\mathcal{R}}
+\newcommand{\Rquot}{\mathcal{Q}}
+
+\title{A 12-Element Rank-3 Oriented Matroid with a Disconnected Realization Space}
+\author{Toru Tanaka}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We construct an explicit realizable simple rank-3 oriented matroid $\chi_{12}$ on $12$ elements whose realization space is disconnected, lowering the $13$-element upper bound of Tsukamoto (2013) on Ringel's (1956) isotopy problem to $12$ elements.
+The oriented matroid is realized by two explicit $3 \times 12$ integer matrices $X_1, X_2$ obtained by specializing a two-parameter rational projective construction $P_1(s,t), \dots, P_{12}(s,t)$ at $(s,t) = (-1, 3/2)$ and $(-1, 5/2)$.
+The configuration has no loops, no parallel or antiparallel elements, and exactly $16$ vanishing brackets forming $13$ lines of size at least $3$.
+Its nonvanishing bracket $[2, 11, 12]$ factors identically as
+\[
+\det(P_2, P_{11}, P_{12}) = (s - 1)^2 (s^2 - t + 1)(st - s + 1).
+\]
+Using an explicit projective frame-normalization matrix $N_X$ and iterated cross-product induction, we extract a continuous $\GL(3,\R)$-invariant parameter map $\sigma \colon \Rspace(\chi_{12}) \to \R^2$ on Tsukamoto's quotient realization space $\Rspace(\chi_{12}) = \{X \in \R^{3 \times 12} : \chi_X = \pm \chi_{12}\} / \GL(3,\R)$ such that the polynomial factor $g(s,t) = st - s + 1$ never vanishes on $\Rspace(\chi_{12})$ while taking values $1/2$ at $[X_1]$ and $-1/2$ at $[X_2]$.
+Consequently, $\Rspace(\chi_{12})$, the positive quotient $\Rspace^+(\chi_{12}) = \{X : \chi_X = \chi_{12}\}/\GL^+(3,\R)$, the unquotiented realization sets, and the signed-automorphism relabeling quotient $\Rspace(\chi_{12})/\Aut^\pm(\chi_{12})$ are all disconnected and admit no continuous path joining the realizations $X_1$ and $X_2$.
+Moreover, we prove by collinearity-degree propagation that even the unoriented matroid underlying $\chi_{12}$ has trivial automorphism group, so $\Aut^\pm(\chi_{12}) = \{(\mathrm{id}, +1)\}$ and $\Rspace(\chi_{12})/\Aut^\pm(\chi_{12}) \cong \Rspace(\chi_{12}) \cong \Rspace^+(\chi_{12})$.
+Every theorem in this paper has been completely formalized and kernel-verified in Lean~4.35.0 without \texttt{sorry} or \texttt{native\_decide} (Palomar Registry \texttt{PALOMAR-2026-12-05-000064}).
+\end{abstract}
+
+\section{Introduction and Main Result}
+\label{sec:intro}
+
+Ringel's isotopy problem~\cite{Ringel1956} asks whether the space of all real projective realizations of a realizable rank-3 oriented matroid (equivalently, all plane line arrangements or planar point configurations of a fixed order type) is connected.
+After remaining open for three decades, the isotopy conjecture was refuted by Mn{\"e}v's universality theorem~\cite{Mnev1988}, which showed that every primary basic semialgebraic set defined over $\Z$ is stably equivalent to the realization space of some rank-3 oriented matroid.
+Explicit counterexamples were subsequently constructed by Suvorov~\cite{Suvorov1988} (for $14$ points), Jaggi, Mani-Levitska, Sturmfels, and White~\cite{JaggiManiSturmfelsWhite1989} (for uniform rank-3 oriented matroids), and Richter-Gebert~\cite{RichterGebert1996}; see the monograph of Bj{\"o}rner, Las Vergnas, Sturmfels, White, and Ziegler~\cite[Section~8.1]{BjornerLasVergnasSturmfelsWhiteZiegler1999} for a comprehensive account.
+
+Determining the smallest number of elements $n$ for which a rank-3 oriented matroid has a disconnected realization space has remained an open problem.
+It is classical that every realizable rank-3 oriented matroid on $n \le 8$ elements has a contractible (and in particular connected) realization space; see~\cite[Section~8.1]{BjornerLasVergnasSturmfelsWhiteZiegler1999} and~\cite{Tsukamoto2013}.
+On the upper-bound side, Tsukamoto~\cite{Tsukamoto2013} constructed realizable rank-3 oriented matroids on $13$ elements with disconnected realization spaces, improving on Suvorov's $14$-element construction.
+In the dynamic survey of Ziegler, Anderson, and Knauer~\cite[Section~3.1]{ZieglerAndersonKnauer2024} and the recent textbook of Anderson~\cite[Section~7.3]{Anderson2025}, Tsukamoto's $13$-element examples stand as the smallest known oriented matroids with disconnected realization spaces, leaving $n \in \{9, 10, 11, 12\}$ open.
+
+In this paper, we construct a simple realizable rank-3 oriented matroid $\chi_{12}$ on $12$ elements whose realization space is disconnected, narrowing the remaining gap for the minimum size of a rank-3 isotopy counterexample to $n \in \{9, 10, 11, 12\}$.
+The construction is completely elementary: it uses two free points on a line of a projective frame, six iterated line intersections, a single quartic bracket factorization with a transverse conic crossing, and an explicit projective normalization matrix.
+Every step of the argument is short enough to verify by hand, and the entire proof is also formally checked inside the Lean~4.35.0 kernel.
+
+\subsection{Definitions and notation}
+\label{sec:defs}
+
+We follow Tsukamoto~\cite[Definitions~1.1--1.2]{Tsukamoto2013} for rank-3 chirotopes and realization spaces.
+Throughout the mathematical exposition we index elements by $\{1, \dots, n\}$; in the accompanying Lean~4 formalization (Section~\ref{sec:lean}) elements are $0$-indexed by $\mathrm{Fin}\, n = \{0, \dots, n-1\}$, shifted by $-1$.
+
+\begin{definition}[Chirotope and realization sets]
+A \emph{rank-3 chirotope} on $n$ elements is a map $\chi \colon \{1,\dots,n\}^3 \to \{-1, 0, 1\}$.
+Given a real matrix $X \in \R^{3 \times n}$ with columns $x_1, \dots, x_n \in \R^3$, its \emph{bracket} on $(i,j,k) \in \{1,\dots,n\}^3$ is the $3 \times 3$ determinant
+\[
+[i,j,k]_X := \det(x_i, x_j, x_k),
+\]
+and its \emph{matrix chirotope} $\chi_X \colon \{1,\dots,n\}^3 \to \{-1, 0, 1\}$ is defined by $\chi_X(i,j,k) := \sgn([i,j,k]_X)$, where $\sgn(u) = 1$ if $u > 0$, $\sgn(u) = -1$ if $u < 0$, and $\sgn(u) = 0$ if $u = 0$.
+The \emph{unquotiented realization set} and \emph{positive realization set} of $\chi$ are the subspaces of $\R^{3 \times n}$ (with the Euclidean topology) given by
+\[
+\Rset(\chi) := \{ X \in \R^{3 \times n} : \chi_X = \chi \text{ or } \chi_X = -\chi \},
+\qquad
+\Rset^+(\chi) := \{ X \in \R^{3 \times n} : \chi_X = \chi \}.
+\]
+\end{definition}
+
+For $A \in \GL(3,\R)$ and $X \in \R^{3 \times n}$, multiplicativity of the determinant gives $[i,j,k]_{AX} = (\det A)\,[i,j,k]_X$, so $\chi_{AX} = \sgn(\det A)\,\chi_X$.
+Thus $\GL(3,\R)$ acts on $\Rset(\chi)$ by left multiplication, and the orientation-preserving subgroup $\GL^+(3,\R) = \{A \in \GL(3,\R) : \det A > 0\}$ acts on $\Rset^+(\chi)$.
+
+\begin{definition}[Quotient realization spaces and relabeling quotient]
+\label{def:spaces}
+Let $\chi$ be a rank-3 chirotope on $n$ elements.
+\begin{enumerate}[label=(\roman*)]
+\item \emph{Tsukamoto's realization space} is the orbit quotient
+\[
+\Rspace(\chi) := \Rset(\chi) / \GL(3,\R),
+\]
+endowed with the quotient topology induced by the projection $\Rset(\chi) \to \Rspace(\chi)$, where $X \sim_{\GL} Y$ iff there exists $A \in \GL(3,\R)$ with $AX = Y$.
+\item The \emph{positive quotient realization space} is
+\[
+\Rspace^+(\chi) := \Rset^+(\chi) / \GL^+(3,\R),
+\]
+endowed with the quotient topology under $X \sim_{\GL^+} Y$ iff there exists $A \in \GL^+(3,\R)$ with $AX = Y$.
+\item A \emph{signed automorphism} of $\chi$ is a pair $(\pi, \varepsilon) \in S_n \times \{-1, 1\}$ such that
+\[
+\chi(\pi(i), \pi(j), \pi(k)) = \varepsilon\,\chi(i,j,k) \qquad \text{for all } i,j,k \in \{1,\dots,n\}.
+\]
+The group of signed automorphisms is denoted $\Aut^\pm(\chi)$.
+The \emph{relabeling quotient}
+\[
+\Rquot(\chi) := \Rspace(\chi) / \Aut^\pm(\chi) = \Rset(\chi) / \bigl(\GL(3,\R) \times \Aut^\pm(\chi)\bigr)
+\]
+is endowed with the quotient topology induced by the equivalence relation $X \sim_{\mathrm{rel}} Y$ iff there exist $A \in \GL(3,\R)$ and $(\pi, \varepsilon) \in \Aut^\pm(\chi)$ such that $A(X \circ \pi) = Y$, where $(X \circ \pi)_k := x_{\pi(k)}$ permutes the columns of $X$.
+\end{enumerate}
+\end{definition}
+
+A chirotope $\chi$ has \emph{rank $3$ with no loops} if every element $i$ lies in a basis (there exist $j,k$ with $\chi(i,j,k) \ne 0$), and is \emph{simple} (no loops and no parallel or antiparallel elements) if every pair of distinct elements $i \ne j$ lies in a basis (there exists $k$ with $\chi(i,j,k) \ne 0$).
+Note that simplicity implies the no-loops condition whenever $n \ge 2$.
+
+\subsection{Main theorem}
+
+\begin{theorem}[Main Theorem]
+\label{thm:main}
+There exists an explicit realizable simple rank-3 chirotope $\chi_{12}$ on $12$ elements, realized by the two integer matrices $X_1, X_2 \in \Z^{3 \times 12}$ of Table~\ref{tab:construction}, with the following properties:
+\begin{enumerate}[label=(\alph*)]
+\item \emph{Combinatorial structure.}
+Both $X_1$ and $X_2$ induce $\chi_{12}$ ($\chi_{X_1} = \chi_{X_2} = \chi_{12}$).
+Every element and every pair of distinct elements of $\chi_{12}$ lies in a basis (rank $3$, no loops, simple).
+Among the $\binom{12}{3} = 220$ unordered triples, exactly $16$ brackets vanish, forming $13$ lines of size at least $3$ (one $4$-point line and twelve $3$-point lines), while $108$ brackets are positive and $96$ are negative.
+
+\item \emph{Continuous separating invariant.}
+There is a continuous $\GL(3,\R)$-invariant parameter map $\sigma \colon \Rspace(\chi_{12}) \to \R^2$ such that $g(s,t) := st - s + 1$ satisfies $(g \circ \sigma)([X]) \ne 0$ for every $[X] \in \Rspace(\chi_{12})$, while $(g \circ \sigma)([X_1]) = 1/2$ and $(g \circ \sigma)([X_2]) = -1/2$.
+
+\item \emph{Disconnectedness and homeomorphisms.}
+There are explicit homeomorphisms
+\[
+\Rquot(\chi_{12}) \;\cong\; \Rspace(\chi_{12}) \;\cong\; \Rspace^+(\chi_{12}).
+\]
+All five spaces and sets $\Rspace(\chi_{12})$, $\Rspace^+(\chi_{12})$, $\Rquot(\chi_{12})$, $\Rset(\chi_{12})$, and $\Rset^+(\chi_{12})$ are nonempty and disconnected; in each of them, the realizations (or classes) of $X_1$ and $X_2$ lie in distinct connected components and cannot be joined by any continuous path.
+
+\item \emph{Trivial symmetry.}
+Every permutation $\pi \in S_{12}$ preserving the zero brackets of $\chi_{12}$ is the identity.
+In particular, the signed automorphism group $\Aut^\pm(\chi_{12})$ is trivial: every $(\pi, \varepsilon) \in \Aut^\pm(\chi_{12})$ satisfies $\pi = \mathrm{id}$ and $\varepsilon = 1$.
+\end{enumerate}
+\end{theorem}
+
+\begin{remark}
+Because $\Rspace(\chi_{12}) = \Rset(\chi_{12})/\GL(3,\R)$ identifies a configuration $X$ with all of its linear images (including orientation-reversing reflections), disconnectedness of $\Rspace(\chi_{12})$ is strictly stronger than disconnectedness of $\Rset^+(\chi_{12})$ or $\Rset(\chi_{12})$: $X_1$ and $X_2$ cannot be deformed into each other even after allowing arbitrary linear transformations in $\GL(3,\R)$, global sign flips of the chirotope, or relabelings in $\Aut^\pm(\chi_{12})$.
+\end{remark}
+
+\section{The 12-Element Construction and Explicit Realizations}
+\label{sec:construction}
+
+\subsection{The two-parameter projective family and integer realizations}
+
+Let $s, t \in \R$ be real parameters.
+We fix a standard projective frame $P_1, P_2, P_3, P_4 \in \R^3$, place two free points $P_5(s,t)$ and $P_6(s,t)$ on the line spanned by $P_1$ and $P_2$, and define $P_7(s,t), \dots, P_{12}(s,t)$ recursively as intersections of previously defined lines via the iterated cross-product formula
+\[
+P_k = (P_a \times P_b) \times (P_c \times P_d).
+\]
+The complete construction, its closed-form polynomial expressions in $\Z[s,t]^3$, and the two specialized integer configurations $X_1, X_2 \in \Z^{3 \times 12}$ are listed in Table~\ref{tab:construction}.
+
+\begin{table}[htbp]
+\centering
+\caption{The two-parameter projective construction $P_1(s,t), \dots, P_{12}(s,t)$ and the two integer realizations $X_1$ and $X_2$ obtained at $(s,t) = (-1, 3/2)$ and $(-1, 5/2)$ after clearing denominators on columns $6$ and $12$ by the positive factor $2$.}
+\label{tab:construction}
+\smallskip
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.18}
+\begin{tabular}{@{}r l l r r@{}}
+\toprule
+$k$ & Incidence / formula & Polynomial vector $P_k(s,t) \in \Z[s,t]^3$ & $X_1$ & $X_2$ \\
+\midrule
+$1$ & Frame vertex & $(1,\, 0,\, 0)$ & $(1,0,0)$ & $(1,0,0)$ \\
+$2$ & Frame vertex & $(0,\, 1,\, 0)$ & $(0,1,0)$ & $(0,1,0)$ \\
+$3$ & Frame vertex & $(0,\, 0,\, 1)$ & $(0,0,1)$ & $(0,0,1)$ \\
+$4$ & Frame unit point & $(1,\, 1,\, 1)$ & $(1,1,1)$ & $(1,1,1)$ \\
+$5$ & Free on $(1,2)$ & $(1,\, s,\, 0)$ & $(1,-1,0)$ & $(1,-1,0)$ \\
+$6$ & Free on $(1,2)$ & $(1,\, t,\, 0)$ & $(2,3,0)$ & $(2,5,0)$ \\
+$7$ & $(1,3) \cap (2,4)$ & $(1,\, 0,\, 1)$ & $(1,0,1)$ & $(1,0,1)$ \\
+$8$ & $(1,4) \cap (3,5)$ & $(-1,\, -s,\, -s)$ & $(-1,1,1)$ & $(-1,1,1)$ \\
+$9$ & $(2,3) \cap (7,8)$ & $(0,\, s,\, s - 1)$ & $(0,-1,-2)$ & $(0,-1,-2)$ \\
+$10$ & $(3,4) \cap (5,9)$ & $(s,\, s,\, -(s - 1)^2)$ & $(-1,-1,-4)$ & $(-1,-1,-4)$ \\
+$11$ & $(4,5) \cap (6,9)$ & $(s^2 - s + 1,\; s^2 t + s^2 - 2st + t,\; (s - 1)(s - t))$ & $(3,7,5)$ & $(3,11,7)$ \\
+$12$ & $(4,9) \cap (6,10)$ & $\bigl(-s(s-1)(s-t),\; -s(s^2 t - 2st + 2t - 1),$ & $(10,13,16)$ & $(14,23,32)$ \\
+ & & \qquad $-(s-1)^2(st - t + 1)\bigr)$ & & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{proposition}[Cross-product identities and integer realizations]
+\label{prop:param-identities}
+For all $s, t \in \R$, the polynomial vectors $P_1(s,t), \dots, P_{12}(s,t)$ of Table~\ref{tab:construction} satisfy the six exact identities
+\begin{align*}
+P_7  &= (P_1 \times P_3) \times (P_2 \times P_4), &
+P_8  &= (P_1 \times P_4) \times (P_3 \times P_5), \\
+P_9  &= (P_2 \times P_3) \times (P_7 \times P_8), &
+P_{10} &= (P_3 \times P_4) \times (P_5 \times P_9), \\
+P_{11} &= (P_4 \times P_5) \times (P_6 \times P_9), &
+P_{12} &= (P_4 \times P_9) \times (P_6 \times P_{10}).
+\end{align*}
+Moreover, with column scalars $\lambda_6 = \lambda_{12} = 2$ and $\lambda_k = 1$ for $k \notin \{6, 12\}$, the columns of $X_1$ and $X_2$ in Table~\ref{tab:construction} satisfy
+\[
+(X_1)_k = \lambda_k\, P_k(-1, 3/2) \qquad \text{and} \qquad (X_2)_k = \lambda_k\, P_k(-1, 5/2)
+\]
+for every $k \in \{1, \dots, 12\}$.
+\end{proposition}
+
+\begin{proof}
+Each of the six cross-product identities is a direct polynomial expansion in $\Z[s,t]^3$.
+For example, $P_1 \times P_3 = (0,-1,0)$ and $P_2 \times P_4 = (1,0,-1)$, whose cross product is $(1,0,1) = P_7$; similarly, $P_1 \times P_4 = (0,-1,1)$ and $P_3 \times P_5 = (-s,1,0)$, giving $(-1,-s,-s) = P_8$; $P_2 \times P_3 = (1,0,0)$ and $P_7 \times P_8 = (s, s-1, -s)$, giving $(0, s, s-1) = P_9$; and $P_3 \times P_4 = (-1,1,0)$ and $P_5 \times P_9 = (s(s-1), -(s-1), s)$, giving $(s, s, -(s-1)^2) = P_{10}$.
+For $P_{11}$, $P_4 \times P_5 = (-s, 1, s-1)$ and $P_6 \times P_9 = (t(s-1), -(s-1), s)$, whose cross product is
+\[
+\bigl(s + (s-1)^2,\; t(s-1)^2 + s^2,\; (s-1)(s-t)\bigr)
+= \bigl(s^2 - s + 1,\; s^2 t + s^2 - 2st + t,\; (s-1)(s-t)\bigr).
+\]
+For $P_{12}$, $P_4 \times P_9 = (-1, -(s-1), s)$ and $P_6 \times P_{10} = (-t(s-1)^2, (s-1)^2, s(1-t))$, whose cross product expands directly to the three entries of $P_{12}(s,t)$ in Table~\ref{tab:construction}.
+Evaluating at $s = -1$ yields
+\begin{align*}
+P_5(-1,t) &= (1,-1,0), &
+P_6(-1,t) &= (1,t,0), \\
+P_7(-1,t) &= (1,0,1), &
+P_8(-1,t) &= (-1,1,1), \\
+P_9(-1,t) &= (0,-1,-2), &
+P_{10}(-1,t) &= (-1,-1,-4), \\
+P_{11}(-1,t) &= (3,\, 1 + 4t,\, 2 + 2t), &
+P_{12}(-1,t) &= (2 + 2t,\, -1 + 5t,\, -4 + 8t).
+\end{align*}
+Substituting $t = 3/2$ and $t = 5/2$ and multiplying columns $6$ and $12$ by $2$ gives the integer columns of $X_1$ and $X_2$.
+\end{proof}
+
+\subsection{The key bracket factorization and transverse conic crossing}
+
+The geometric mechanism that disconnects the realization space is a single quartic bracket factorization.
+
+\begin{lemma}[Exact bracket factorization]
+\label{lem:factorization}
+For all $s, t \in \R$,
+\begin{equation}
+\label{eq:factorization}
+\det\bigl(P_2(s,t),\, P_{11}(s,t),\, P_{12}(s,t)\bigr)
+= (s - 1)^2\,(s^2 - t + 1)\,(st - s + 1).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Since $P_2 = (0,1,0)$, expanding the $3 \times 3$ determinant along the first column gives
+\begin{align*}
+\det(P_2, P_{11}, P_{12})
+&= P_{11,3} P_{12,1} - P_{11,1} P_{12,3} \\
+&= (s - 1)(s - t)\bigl(-s(s - 1)(s - t)\bigr)
+   - (s^2 - s + 1)\bigl(-(s - 1)^2(st - t + 1)\bigr) \\
+&= (s - 1)^2 \bigl[(s^2 - s + 1)(st - t + 1) - s(s - t)^2\bigr].
+\end{align*}
+Expanding the bracketed factor gives
+\begin{align*}
+&(s^3 t - 2s^2 t + s^2 + 2st - s - t + 1) - (s^3 - 2s^2 t + st^2) \\
+&\qquad = s^3 t - s^3 - st^2 + s^2 + 2st - s - t + 1
+= (s^2 - t + 1)(st - s + 1),
+\end{align*}
+establishing~\eqref{eq:factorization}.
+\end{proof}
+
+Set
+\[
+h(s,t) := s^2 - t + 1, \qquad g(s,t) := st - s + 1.
+\]
+The curves $h(s,t) = 0$ (the parabola $t = s^2 + 1$) and $g(s,t) = 0$ (the hyperbola $t = 1 - 1/s$) intersect transversely at $(s,t) = (-1, 2)$, where their gradients $\nabla h(-1,2) = (-2,-1)$ and $\nabla g(-1,2) = (1,-1)$ are linearly independent ($\det = 3 \ne 0$).
+Near $(-1, 2)$, the product $h(s,t)\,g(s,t)$ is strictly positive in two opposite open quadrants: the $(+,+)$ sector where $h > 0$ and $g > 0$, and the $(-,-)$ sector where $h < 0$ and $g < 0$ (Figure~\ref{fig:crossing}).
+Because the realization condition enforces $[2,11,12] > 0$, no configuration in $\Rspace(\chi_{12})$ can cross either curve $h = 0$ or $g = 0$; in particular, $g(s,t)$ is strictly positive at $(-1, 3/2)$ (where $h = g = 1/2$) and strictly negative at $(-1, 5/2)$ (where $h = g = -1/2$).
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=4.6cm,y=2.15cm,>=Stealth]
+  % Shaded sectors and curves inside plot box [-2.35, -0.30] x [0.60, 3.40]
+  \begin{scope}
+    \clip (-2.35,0.60) rectangle (-0.30,3.40);
+    % (+,+) region: h>0 (t < s^2+1) and g>0 (t < 1-1/s for s<0)
+    \fill[blue!10]
+      plot[domain=-2.35:-1.0,samples=80] (\x, {1 - 1/\x})
+      -- plot[domain=-1.0:-0.30,samples=80] (\x, {\x*\x + 1})
+      -- (-0.30,0.60) -- (-2.35,0.60) -- cycle;
+    % (-,-) region: h<0 (t > s^2+1) and g<0 (t > 1-1/s for s<0)
+    \fill[red!10]
+      plot[domain=-2.35:-1.0,samples=80] (\x, {\x*\x + 1})
+      -- plot[domain=-1.0:-0.30,samples=80] (\x, {1 - 1/\x})
+      -- (-0.30,3.40) -- (-2.35,3.40) -- cycle;
+
+    % Vertical slice s = -1
+    \draw[dashed,gray!75,thick] (-1.0,0.60) -- (-1.0,3.40);
+
+    % Curves
+    \draw[blue!75!black,very thick]
+      plot[domain=-1.60:-0.30,samples=120] (\x, {\x*\x + 1});
+    \draw[red!75!black,very thick]
+      plot[domain=-2.35:-0.40,samples=120] (\x, {1 - 1/\x});
+  \end{scope}
+
+  % Subtle frame on top and right
+  \draw[gray!35] (-2.35,3.40) -- (-0.30,3.40) -- (-0.30,0.60);
+
+  % Axes on bottom and left
+  \draw[->,gray!85,thick] (-2.35,0.60) -- (-0.20,0.60) node[right,black] {$s$};
+  \draw[->,gray!85,thick] (-2.35,0.60) -- (-2.35,3.56) node[above,black] {$t$};
+
+  % Ticks on s-axis
+  \foreach \x/\lbl in {-2.0/$-2$, -1.5/$-1.5$, -1.0/$-1$, -0.5/$-0.5$} {
+    \draw[gray!80] (\x,0.56) -- (\x,0.64);
+    \node[below,font=\scriptsize,black] at (\x,0.55) {\lbl};
+  }
+  % Ticks on t-axis
+  \foreach \y/\lbl in {1.0/$1$, 1.5/$1.5$, 2.0/$2$, 2.5/$2.5$, 3.0/$3$} {
+    \draw[gray!80] (-2.38,\y) -- (-2.32,\y);
+    \node[left,font=\scriptsize,black] at (-2.38,\y) {\lbl};
+  }
+
+  % Curve labels cleanly above top frame
+  \node[blue!75!black,font=\footnotesize,anchor=south] at (-1.58,3.44)
+    {$h(s,t) = s^2 - t + 1 = 0$};
+  \node[red!75!black,font=\footnotesize,anchor=south] at (-0.52,3.44)
+    {$g(s,t) = st - s + 1 = 0$};
+
+  % Sector labels in spacious open interiors
+  \node[blue!65!black,font=\scriptsize,align=center] at (-0.60,0.90)
+    {$(h>0,\,g>0)$\\$[2,11,12] > 0$};
+  \node[red!65!black,font=\scriptsize,align=center,fill=red!10,inner sep=2pt]
+    at (-0.98,3.12)
+    {$(h<0,\,g<0)$\\$[2,11,12] > 0$};
+  \node[gray!65!black,font=\scriptsize] at (-1.86,2.04) {$[2,11,12] < 0$};
+  \node[gray!65!black,font=\scriptsize] at (-0.56,1.76) {$[2,11,12] < 0$};
+
+  % Slice label near bottom left of dashed line
+  \node[gray!75!black,font=\scriptsize,anchor=south east] at (-1.03,0.64) {$s = -1$};
+
+  % Crossing point (-1, 2)
+  \fill[black] (-1.0,2.0) circle (2.2pt);
+  \node[font=\scriptsize,anchor=west,fill=white,inner sep=1.5pt] at (-0.95,2.03)
+    {$(-1, 2)$};
+
+  % Point X1 with clean leader arrow
+  \fill[blue!75!black] (-1.0,1.5) circle (2.4pt);
+  \draw[->,blue!65!black,thin] (-1.24,1.22) -- (-1.025,1.47);
+  \node[font=\scriptsize,anchor=east,fill=blue!10,inner sep=1.5pt] at (-1.25,1.19)
+    {$X_1$: $(-1, 3/2)$, $g = +\frac{1}{2}$};
+
+  % Point X2 with clean leader arrow
+  \fill[red!75!black] (-1.0,2.5) circle (2.4pt);
+  \draw[->,red!65!black,thin] (-1.42,2.67) -- (-1.025,2.51);
+  \node[font=\scriptsize,anchor=east,fill=white,inner sep=1.5pt] at (-1.43,2.68)
+    {$X_2$: $(-1, 5/2)$, $g = -\frac{1}{2}$};
+\end{tikzpicture}
+\caption{Transverse crossing of the parabola $h(s,t) = s^2 - t + 1 = 0$ and the hyperbola $g(s,t) = st - s + 1 = 0$ at $(-1, 2)$ in the $(s,t)$-parameter plane. Along the slice $s = -1$, the bracket $[2,11,12](-1,t) = 4(t-2)^2$ vanishes to order $2$ at $t = 2$ and stays positive on both sides, placing $X_1$ at $(-1,3/2)$ in the $g > 0$ sector and $X_2$ at $(-1,5/2)$ in the $g < 0$ sector.}
+\label{fig:crossing}
+\end{figure}
+
+\subsection{Chirotope agreement, simplicity, and the 13 lines}
+
+Define $\chi_{12} := \chi_{X_1}$ to be the rank-3 chirotope of $X_1$.
+The crucial point is that passing from $t = 3/2$ to $t = 5/2$ along $s = -1$ crosses the double root $t = 2$ of $[2,11,12](-1,t) = 4(t-2)^2$ while crossing no real root of any of the other $203$ nonvanishing brackets.
+
+\begin{proposition}[Chirotope agreement, simplicity, and line structure]
+\label{prop:chirotope}
+The matrices $X_1$ and $X_2$ of Table~\ref{tab:construction} satisfy:
+\begin{enumerate}[label=(\roman*)]
+\item $\chi_{X_2} = \chi_{X_1} = \chi_{12}$ across all $12^3$ ordered triples (all $220$ unordered triples).
+\item Every element and every pair of distinct elements of $\{1, \dots, 12\}$ lies in a basis of $\chi_{12}$; hence $\chi_{12}$ is a simple rank-3 chirotope with no loops.
+\item For distinct $i, j, k \in \{1, \dots, 12\}$, we have $\chi_{12}(i,j,k) = 0$ if and only if $\{i,j,k\}$ is contained in one of the $13$ lines
+\begin{equation}
+\label{eq:lines}
+\begin{aligned}
+&\{1,2,5,6\},\; \{1,3,7\},\; \{1,4,8\},\; \{2,3,9\},\; \{2,4,7\},\; \{3,4,10\},\; \{3,5,8\}, \\
+&\{4,5,11\},\; \{4,9,12\},\; \{5,9,10\},\; \{6,9,11\},\; \{6,10,12\},\; \{7,8,9\}.
+\end{aligned}
+\end{equation}
+These $13$ lines account for $\binom{4}{3} + 12\binom{3}{3} = 16$ vanishing unordered triples; among the remaining $204$ unordered triples with $i < j < k$, $108$ have $\chi_{12}(i,j,k) = +1$ and $96$ have $\chi_{12}(i,j,k) = -1$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Because $(X_1)_k = \lambda_k P_k(-1, 3/2)$ and $(X_2)_k = \lambda_k P_k(-1, 5/2)$ with every $\lambda_k > 0$, for every ordered triple $(i,j,k)$ the sign $\sgn([i,j,k]_{X_1})$ equals $\sgn(p_{i,j,k}(3/2))$ and $\sgn([i,j,k]_{X_2})$ equals $\sgn(p_{i,j,k}(5/2))$, where
+\[
+p_{i,j,k}(t) := \det\bigl(P_i(-1,t),\, P_j(-1,t),\, P_k(-1,t)\bigr) \in \Z[t].
+\]
+Along $s = -1$, only three vectors depend on $t$, namely
+\[
+P_6(-1,t) = (1, t, 0), \quad
+P_{11}(-1,t) = (3, 1 + 4t, 2 + 2t), \quad
+P_{12}(-1,t) = (2 + 2t, -1 + 5t, -4 + 8t),
+\]
+and each is affine-linear in $t$.
+Hence every $p_{i,j,k}(t)$ has degree at most $3$ in $t$, according to how many of $\{6, 11, 12\}$ appear in $\{i,j,k\}$.
+
+Grouping the $\binom{12}{3} = 220$ unordered triples $1 \le i < j < k \le 12$ by the degree of $p_{i,j,k}(t)$:
+\begin{itemize}[leftmargin=1.8em]
+\item \emph{Identically zero ($16$ triples).}
+Exactly the $\binom{4}{3} + 12 = 16$ triples contained in the $13$ lines~\eqref{eq:lines} satisfy $p_{i,j,k}(t) \equiv 0$, so $p_{i,j,k}(3/2) = p_{i,j,k}(5/2) = 0$.
+(No other triple vanishes at $t = 3/2$ or $t = 5/2$, as seen below.)
+
+\item \emph{Nonzero constants ($87$ triples).}
+Each of the $\binom{9}{3} = 84$ triples disjoint from $\{6, 11, 12\}$ gives a constant determinant; $10$ of these lie in lines of~\eqref{eq:lines} and the remaining $74$ are nonzero constants.
+In addition, $13$ triples containing at least one of $\{6, 11, 12\}$ have cancelling $t$-terms and reduce to nonzero constants.
+All $87$ constant brackets take the same nonzero value at $t = 3/2$ and $t = 5/2$.
+
+\item \emph{Linear polynomials ($94$ triples).}
+Every remaining triple containing one of $\{6, 11, 12\}$ (and a subset of those containing two whose $t^2$-term cancels) is a nonzero linear polynomial $a + bt$ in $t$.
+Direct evaluation across all $94$ linear brackets shows that their roots lie in the $14$-element set
+\[
+\left\{ -\frac{5}{2},\; -1,\; -\frac{5}{8},\; -\frac{3}{5},\; -\frac{1}{2},\; -\frac{2}{5},\; -\frac{1}{3},\; -\frac{1}{4},\; -\frac{1}{7},\; 0,\; \frac{1}{5},\; \frac{1}{2},\; 1,\; 5 \right\}.
+\]
+None of these roots lies in the closed interval $[3/2, 5/2]$, so every linear bracket has the same nonzero sign at $t = 3/2$ and $t = 5/2$.
+
+\item \emph{Quadratic polynomials ($22$ triples).}
+There are exactly $22$ triples for which $p_{i,j,k}(t)$ has degree $2$; all $22$ are listed in Table~\ref{tab:quadratics}.
+Twenty-one of them have no real root in $[3/2, 5/2]$ (the largest real root among those $21$ is $(11 + \sqrt{513})/28 \approx 1.2018 < 3/2$, attained by $p_{7,11,12}$).
+The sole remaining quadratic bracket is $p_{2,11,12}(t) = 4(t - 2)^2$, which has a double root at $t = 2$ and satisfies $p_{2,11,12}(3/2) = p_{2,11,12}(5/2) = 1 > 0$.
+
+\item \emph{Cubic polynomial ($1$ triple).}
+The unique triple containing all three of $\{6, 11, 12\}$ gives
+\[
+p_{6,11,12}(t) = 4t^3 + 6t^2 - 2 = 2(t + 1)^2(2t - 1),
+\]
+whose real roots are $-1$ and $1/2$, both strictly below $3/2$.
+\end{itemize}
+
+This proves $\chi_{X_1}(i,j,k) = \chi_{X_2}(i,j,k)$ for all $1 \le i < j < k \le 12$, and hence for all ordered triples by alternating symmetry of the determinant.
+Counting signs at $t = 3/2$ gives $108$ positive, $96$ negative, and $16$ zero brackets on $i < j < k$, with vanishing triples precisely those contained in the $13$ lines~\eqref{eq:lines}.
+Finally, every unordered pair $\{i, j\}$ lies in at most one line of~\eqref{eq:lines}, and each line has size at most $4 < 12$, so for every $i \ne j$ there exist at least $8$ elements $k$ with $\chi_{12}(i,j,k) \ne 0$; thus $\chi_{12}$ has no loops and is simple.
+(In our Lean~4 formalization, all $220$ unordered integer determinants of $X_1$ and $X_2$, the exact $16$-triple equivalence, and simplicity are also verified exhaustively in the kernel without \texttt{native\_decide}; see Section~\ref{sec:lean}.)
+\end{proof}
+
+\begin{table}[htbp]
+\centering
+\caption{All $22$ quadratic brackets $p_{i,j,k}(t) = \det(P_i(-1,t), P_j(-1,t), P_k(-1,t))$ along $s = -1$. Every quadratic except $p_{2,11,12}(t) = 4(t-2)^2$ has all real roots strictly below $3/2$, while $p_{2,11,12}$ has a double root at $t = 2$ and is strictly positive on both sides.}
+\label{tab:quadratics}
+\smallskip
+\footnotesize
+\setlength{\tabcolsep}{5pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}l l l @{\hspace{1.4em}} l l l@{}}
+\toprule
+Triple & $p_{i,j,k}(t)$ & Real roots & Triple & $p_{i,j,k}(t)$ & Real roots \\
+\midrule
+$(1,6,11)$  & $2t(t+1)$        & $-1,\; 0$             & $(5,11,12)$  & $18(t-1)(t+1)$        & $-1,\; 1$ \\
+$(1,6,12)$  & $4t(2t-1)$       & $0,\; 1/2$            & $(6,7,11)$   & $-(t+1)(2t+1)$        & $-1,\; -1/2$ \\
+$(1,11,12)$ & $22t^2 - 16t - 2$ & $\frac{4 \pm 3\sqrt{3}}{11} \le 0.84$ & $(6,7,12)$   & $-(2t-1)(3t+1)$       & $-1/3,\; 1/2$ \\
+$(2,11,12)$ & $4(t-2)^2$       & $2$ (double)          & $(6,8,11)$   & $(t+1)(2t+1)$         & $-1,\; -1/2$ \\
+$(3,6,12)$  & $-(t-1)(2t-1)$   & $1/2,\; 1$            & $(6,8,12)$   & $(2t-1)(5t+3)$        & $-3/5,\; 1/2$ \\
+$(3,11,12)$ & $-8t^2 + 5t - 5$ & none ($\Delta = -135$) & $(6,9,12)$   & $-2(t+1)(2t-1)$       & $-1,\; 1/2$ \\
+$(4,6,11)$  & $(t+1)(2t-1)$    & $-1,\; 1/2$           & $(6,10,11)$  & $2(t+1)^2$            & $-1$ (double) \\
+$(4,6,12)$  & $3(t-1)(2t-1)$   & $1/2,\; 1$            & $(7,11,12)$  & $14t^2 - 11t - 7$     & $\frac{11 \pm \sqrt{513}}{28} \le 1.21$ \\
+$(4,11,12)$ & $9(t-1)(2t-1)$   & $1/2,\; 1$            & $(8,11,12)$  & $-26t^2 + 5t + 13$    & $\frac{5 \pm \sqrt{1377}}{52} \le 0.81$ \\
+$(5,6,11)$  & $2(t+1)^2$       & $-1$ (double)         & $(9,11,12)$  & $6(t+1)(2t-1)$        & $-1,\; 1/2$ \\
+$(5,6,12)$  & $4(t+1)(2t-1)$   & $-1,\; 1/2$           & $(10,11,12)$ & $6(t+1)^2$            & $-1$ (double) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Projective Frame Normalization and Cross-Product Induction}
+\label{sec:normalization}
+
+We now show that every matrix $X \in \Rset(\chi_{12})$ can be normalized continuously and $\GL(3,\R)$-invariantly into the parametric family of Table~\ref{tab:construction}, and that the separating factor $g(s,t) = st - s + 1$ never vanishes on $\Rspace(\chi_{12})$.
+
+\subsection{Explicit frame normalization}
+
+In $\chi_{12}$, the four frame brackets have value $+1$:
+\[
+\chi_{12}(1,2,3) = \chi_{12}(4,2,3) = \chi_{12}(1,4,3) = \chi_{12}(1,2,4) = 1.
+\]
+Hence, for every $X \in \Rset(\chi_{12})$, all four brackets $[1,2,3]_X$, $[4,2,3]_X$, $[1,4,3]_X$, $[1,2,4]_X$ are nonzero (all positive if $\chi_X = \chi_{12}$, and all negative if $\chi_X = -\chi_{12}$).
+
+\begin{definition}[Projective frame normalization matrix]
+\label{def:norm-matrix}
+For $X \in \Rset(\chi_{12})$ with columns $x_1, \dots, x_{12} \in \R^3$, define the $3 \times 3$ matrix $N_X$ row-by-row by
+\[
+N_X :=
+\begin{pmatrix}
+[4,2,3]_X^{-1}\,(x_2 \times x_3)^T \\[3pt]
+[1,4,3]_X^{-1}\,(x_3 \times x_1)^T \\[3pt]
+[1,2,4]_X^{-1}\,(x_1 \times x_2)^T
+\end{pmatrix},
+\]
+and set $Y(X) := N_X X \in \R^{3 \times 12}$.
+\end{definition}
+
+\begin{proposition}[Properties of $N_X$ and $Y(X)$]
+\label{prop:normalization}
+For every $X \in \Rset(\chi_{12})$ and every $k \in \{1, \dots, 12\}$:
+\begin{enumerate}[label=(\roman*)]
+\item \emph{Entry formulas.}
+\[
+Y(X)_{1,k} = \frac{[k,2,3]_X}{[4,2,3]_X}, \qquad
+Y(X)_{2,k} = \frac{[1,k,3]_X}{[1,4,3]_X}, \qquad
+Y(X)_{3,k} = \frac{[1,2,k]_X}{[1,2,4]_X}.
+\]
+\item \emph{Determinant and orientation correction.}
+\[
+\det(N_X) = \frac{[1,2,3]_X^2}{[4,2,3]_X\,[1,4,3]_X\,[1,2,4]_X}.
+\]
+In particular, $\det(N_X) > 0$ if $\chi_X = \chi_{12}$ and $\det(N_X) < 0$ if $\chi_X = -\chi_{12}$; consequently, $\det(N_X) \ne 0$ and $Y(X) \in \Rset^+(\chi_{12})$ for every $X \in \Rset(\chi_{12})$.
+\item \emph{$\GL(3,\R)$-invariance and equivariance.}
+For every $A \in \GL(3,\R)$, we have $Y(AX) = Y(X)$ and $N_{AX} = N_X A^{-1}$.
+\item \emph{Values at $X_1, X_2$ and continuity.}
+We have $N_{X_1} = N_{X_2} = I_3$, so $Y(X_1) = X_1$ and $Y(X_2) = X_2$.
+Moreover, the maps $X \mapsto N_X$ and $X \mapsto Y(X)$ are continuous on $\Rset(\chi_{12})$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(i) For any $u,v,w \in \R^3$, $(v \times w) \cdot u = \det(u,v,w)$, $(w \times u) \cdot v = \det(u,v,w)$, and $(u \times v) \cdot w = \det(u,v,w)$.
+Applying these identities to the three rows of $N_X$ multiplied by column $x_k$ gives the three formulas directly.
+
+(ii) Let $M = (x_1, x_2, x_3) \in \R^{3 \times 3}$, so $\det M = [1,2,3]_X \ne 0$.
+By (i) and the alternating property of determinants, $N_X M$ is diagonal with diagonal entries
+\[
+\frac{[1,2,3]_X}{[4,2,3]_X}, \qquad
+\frac{[1,2,3]_X}{[1,4,3]_X}, \qquad
+\frac{[1,2,3]_X}{[1,2,4]_X}.
+\]
+Hence
+\[
+(\det N_X)\,[1,2,3]_X = \det(N_X M) = \frac{[1,2,3]_X^3}{[4,2,3]_X\,[1,4,3]_X\,[1,2,4]_X}.
+\]
+Cancelling $[1,2,3]_X \ne 0$ gives the determinant formula.
+If $\chi_X = \chi_{12}$, all four brackets $[1,2,3]_X$, $[4,2,3]_X$, $[1,4,3]_X$, and $[1,2,4]_X$ are positive, so $\det(N_X) > 0$ and $\chi_{N_X X} = \chi_X = \chi_{12}$.
+If $\chi_X = -\chi_{12}$, all four brackets are negative, so the numerator $[1,2,3]_X^2$ is positive while the denominator is a product of three negative numbers and hence negative; therefore $\det(N_X) < 0$ and $\chi_{N_X X} = -\chi_X = \chi_{12}$.
+In both cases $Y(X) \in \Rset^+(\chi_{12})$.
+
+(iii) By $[i,j,k]_{AX} = (\det A)\,[i,j,k]_X$ and $\det A \ne 0$, the factor $\det A$ cancels in every ratio in~(i), giving $Y(AX) = Y(X)$.
+Restricting $N_{AX} A X = N_X X$ to the first three columns $M = (x_1, x_2, x_3)$ yields $N_{AX} A M = N_X M$; multiplying on the right by $M^{-1}$ and then $A^{-1}$ gives $N_{AX} = N_X A^{-1}$.
+
+(iv) In both $X_1$ and $X_2$, the first four columns are $e_1, e_2, e_3, (1,1,1)^T$, so all four denominator brackets equal $1$ and the three cross products are $e_1, e_2, e_3$, giving $N_{X_1} = N_{X_2} = I_3$.
+Continuity holds because each entry of $N_X$ and $Y(X)$ is a ratio of polynomial functions of the entries of $X$ with denominators that never vanish on $\Rset(\chi_{12})$.
+\end{proof}
+
+\begin{corollary}[Continuous $\GL(3,\R)$-invariant parameter map]
+\label{cor:param-map}
+For $X \in \Rset(\chi_{12})$, we have $Y(X)_{1,5} \ne 0$ and $Y(X)_{1,6} \ne 0$.
+Consequently, the map $\sigma_0 \colon \Rset(\chi_{12}) \to \R^2$ defined by
+\[
+\sigma_0(X) := \left(\frac{Y(X)_{2,5}}{Y(X)_{1,5}},\; \frac{Y(X)_{2,6}}{Y(X)_{1,6}}\right)
+\]
+is continuous and $\GL(3,\R)$-invariant, and therefore descends to a continuous map
+\[
+\sigma \colon \Rspace(\chi_{12}) \to \R^2
+\]
+satisfying $\sigma([X_1]) = (-1, 3/2)$ and $\sigma([X_2]) = (-1, 5/2)$.
+\end{corollary}
+
+\begin{proof}
+Since $\{2,3,5\}$ and $\{2,3,6\}$ are not among the $16$ vanishing triples of~\eqref{eq:lines}, we have $\chi_{12}(2,3,5) \ne 0$ and $\chi_{12}(2,3,6) \ne 0$.
+By cyclic invariance of the determinant, $[5,2,3]_X = [2,3,5]_X \ne 0$ and $[6,2,3]_X = [2,3,6]_X \ne 0$, so $Y(X)_{1,5} = [5,2,3]_X/[4,2,3]_X \ne 0$ and $Y(X)_{1,6} = [6,2,3]_X/[4,2,3]_X \ne 0$.
+Continuity and $\GL(3,\R)$-invariance of $\sigma_0$ follow immediately from Proposition~\ref{prop:normalization}(iii)--(iv), so $\sigma_0$ descends to a continuous map $\sigma$ on the quotient space $\Rspace(\chi_{12})$.
+Since $Y(X_1) = X_1$ has columns $5,6$ equal to $(1,-1,0)^T$ and $(2,3,0)^T$, we obtain $\sigma([X_1]) = (-1/1, 3/2) = (-1, 3/2)$; similarly $Y(X_2) = X_2$ has columns $5,6$ equal to $(1,-1,0)^T$ and $(2,5,0)^T$, giving $\sigma([X_2]) = (-1, 5/2)$.
+\end{proof}
+
+\subsection{Iterated cross-product induction and nonvanishing of \texorpdfstring{$g(s,t)$}{g(s,t)}}
+
+We next show that every column of $Y(X)$ is a nonzero scalar multiple of the corresponding parametric vector $P_k(\sigma_0(X))$ from Table~\ref{tab:construction}.
+The inductive step rests on two elementary vector identities in $\R^3$.
+
+\begin{lemma}[Line-intersection cross-product step]
+\label{lem:cross-step}
+Let $Y \in \Rset^+(\chi_{12})$ with columns $y_1, \dots, y_{12} \in \R^3$, and let $a,b,c,d,e,f_1,f_2,k \in \{1,\dots,12\}$ satisfy
+\[
+\chi_{12}(a,b,k) = 0, \qquad \chi_{12}(c,d,k) = 0,
+\]
+and the three non-degeneracy conditions
+\[
+\chi_{12}(a,b,c) \ne 0, \qquad \chi_{12}(c,d,e) \ne 0, \qquad \chi_{12}(f_1,f_2,k) \ne 0.
+\]
+Suppose $y_a = \lambda_a P_a$, $y_b = \lambda_b P_b$, $y_c = \lambda_c P_c$, $y_d = \lambda_d P_d$ for nonzero scalars $\lambda_a, \lambda_b, \lambda_c, \lambda_d \in \R$ and vectors $P_a, P_b, P_c, P_d \in \R^3$.
+Then there exists $\lambda_k \ne 0$ such that
+\[
+y_k = \lambda_k\,\bigl((P_a \times P_b) \times (P_c \times P_d)\bigr).
+\]
+\end{lemma}
+
+\begin{proof}
+Set $v_1 := y_a \times y_b$, $v_2 := y_c \times y_d$, and $w := v_1 \times v_2$.
+Because $Y \in \Rset^+(\chi_{12})$, the collinearities $\chi_{12}(a,b,k) = \chi_{12}(c,d,k) = 0$ yield
+\[
+v_1 \cdot y_k = [a,b,k]_Y = 0 \qquad \text{and} \qquad v_2 \cdot y_k = [c,d,k]_Y = 0.
+\]
+By the vector triple product identity,
+\[
+y_k \times w = y_k \times (v_1 \times v_2) = (v_2 \cdot y_k)\,v_1 - (v_1 \cdot y_k)\,v_2 = 0.
+\]
+We claim $w \ne 0$.
+Indeed, for any five vectors $u_a, u_b, u_c, u_d, u_e \in \R^3$, a direct coordinate expansion gives the polynomial identity
+\[
+\bigl(((u_a \times u_b) \times (u_c \times u_d)) \times u_c\bigr) \cdot u_e
+= \det(u_a, u_b, u_c)\,\det(u_c, u_d, u_e).
+\]
+Applying this to $y_a, y_b, y_c, y_d, y_e$ gives
+\[
+(w \times y_c) \cdot y_e = [a,b,c]_Y\,[c,d,e]_Y \ne 0,
+\]
+since $\chi_{12}(a,b,c) \ne 0$ and $\chi_{12}(c,d,e) \ne 0$; therefore $w \ne 0$.
+
+Since $w \ne 0$ and $y_k \times w = 0$, there exists a scalar $\mu \in \R$ such that $y_k = \mu w$.
+Moreover, $y_k \ne 0$ because $[f_1, f_2, k]_Y \ne 0$, so $\mu \ne 0$.
+Finally, bilinearity of the cross product gives
+\[
+w = (\lambda_a \lambda_b \lambda_c \lambda_d)\,\bigl((P_a \times P_b) \times (P_c \times P_d)\bigr),
+\]
+so taking $\lambda_k := \mu \lambda_a \lambda_b \lambda_c \lambda_d \ne 0$ completes the proof.
+\end{proof}
+
+\begin{theorem}[Parametric rigidity and nonvanishing of $g \circ \sigma$]
+\label{thm:rigidity}
+Let $X \in \Rset(\chi_{12})$ and write $(s,t) := \sigma_0(X) \in \R^2$.
+Then:
+\begin{enumerate}[label=(\roman*)]
+\item For every $k \in \{1, \dots, 12\}$, there exists $\lambda_k \in \R \setminus \{0\}$ such that column $k$ of $Y(X) = N_X X$ satisfies
+\[
+Y(X)_k = \lambda_k\, P_k(s,t).
+\]
+\item The separating polynomial $g(s,t) = st - s + 1$ satisfies $g(\sigma_0(X)) \ne 0$.
+Consequently, the continuous real-valued function $F := g \circ \sigma \colon \Rspace(\chi_{12}) \to \R$ satisfies
+\[
+F([X]) \ne 0 \quad \text{for all } [X] \in \Rspace(\chi_{12}), \qquad
+F([X_1]) = \frac{1}{2}, \qquad
+F([X_2]) = -\frac{1}{2}.
+\]
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Set $Y := Y(X) \in \Rset^+(\chi_{12})$ (Proposition~\ref{prop:normalization}(ii)).
+By Proposition~\ref{prop:normalization}(i), the first four columns of $Y$ are
+\[
+Y_1 = \frac{[1,2,3]_X}{[4,2,3]_X} e_1, \qquad
+Y_2 = \frac{[1,2,3]_X}{[1,4,3]_X} e_2, \qquad
+Y_3 = \frac{[1,2,3]_X}{[1,2,4]_X} e_3, \qquad
+Y_4 = (1,1,1)^T,
+\]
+each of which is a nonzero scalar multiple of $P_1, P_2, P_3, P_4$.
+For $k \in \{5, 6\}$, the collinearities $\{1,2,5\}$ and $\{1,2,6\}$ give $Y_{3,5} = [1,2,5]_X/[1,2,4]_X = 0$ and $Y_{3,6} = [1,2,6]_X/[1,2,4]_X = 0$.
+Since $Y_{1,5} \ne 0$ and $Y_{1,6} \ne 0$ (Corollary~\ref{cor:param-map}), the definitions $s = Y_{2,5}/Y_{1,5}$ and $t = Y_{2,6}/Y_{1,6}$ yield
+\[
+Y_5 = Y_{1,5}\,(1, s, 0)^T = Y_{1,5}\,P_5(s,t), \qquad
+Y_6 = Y_{1,6}\,(1, t, 0)^T = Y_{1,6}\,P_6(s,t).
+\]
+
+We now apply Lemma~\ref{lem:cross-step} inductively for $k = 7, 8, 9, 10, 11, 12$, using the cross-product identities of Proposition~\ref{prop:param-identities} and the line structure of Proposition~\ref{prop:chirotope}(iii):
+\begin{itemize}[leftmargin=1.8em]
+\item $k = 7$: lines $\{1,3,7\}$ and $\{2,4,7\}$, with nonvanishing brackets $[1,3,2]$, $[2,4,1]$, $[1,2,7]$;
+\item $k = 8$: lines $\{1,4,8\}$ and $\{3,5,8\}$, with nonvanishing brackets $[1,4,3]$, $[3,5,1]$, $[1,2,8]$;
+\item $k = 9$: lines $\{2,3,9\}$ and $\{7,8,9\}$, with nonvanishing brackets $[2,3,7]$, $[7,8,2]$, $[1,2,9]$;
+\item $k = 10$: lines $\{3,4,10\}$ and $\{5,9,10\}$, with nonvanishing brackets $[3,4,5]$, $[5,9,3]$, $[1,2,10]$;
+\item $k = 11$: lines $\{4,5,11\}$ and $\{6,9,11\}$, with nonvanishing brackets $[4,5,6]$, $[6,9,4]$, $[1,2,11]$;
+\item $k = 12$: lines $\{4,9,12\}$ and $\{6,10,12\}$, with nonvanishing brackets $[4,9,6]$, $[6,10,4]$, $[1,2,12]$.
+\end{itemize}
+In each step, none of the three non-degeneracy triples lies in any line of~\eqref{eq:lines}, so every hypothesis of Lemma~\ref{lem:cross-step} holds.
+This proves~(i).
+
+For~(ii), since $\{2,11,12\}$ does not lie in any of the $13$ lines~\eqref{eq:lines}, we have $\chi_{12}(2,11,12) \ne 0$, and hence $[2,11,12]_Y \ne 0$.
+Substituting $Y_2 = \lambda_2 P_2(s,t)$, $Y_{11} = \lambda_{11} P_{11}(s,t)$, and $Y_{12} = \lambda_{12} P_{12}(s,t)$ from~(i) into Lemma~\ref{lem:factorization} yields
+\[
+0 \ne [2,11,12]_Y = \lambda_2 \lambda_{11} \lambda_{12}\,(s - 1)^2\,(s^2 - t + 1)\,(st - s + 1).
+\]
+Hence $g(s,t) = st - s + 1 \ne 0$.
+Since $g \colon \R^2 \to \R$ and $\sigma \colon \Rspace(\chi_{12}) \to \R^2$ are continuous, $F = g \circ \sigma$ is continuous and nowhere zero on $\Rspace(\chi_{12})$.
+Finally, by Corollary~\ref{cor:param-map},
+\[
+F([X_1]) = g(-1, 3/2) = -\frac{3}{2} + 1 + 1 = \frac{1}{2}, \qquad
+F([X_2]) = g(-1, 5/2) = -\frac{5}{2} + 1 + 1 = -\frac{1}{2}. \qedhere
+\]
+\end{proof}
+
+\section{Topological Separation and Homeomorphisms}
+\label{sec:topology}
+
+\begin{lemma}[General topological separation]
+\label{lem:sep}
+Let $Z$ be a topological space, let $f \colon Z \to \R$ be continuous with $f(z) \ne 0$ for all $z \in Z$, and suppose there exist $a, b \in Z$ with $f(a) > 0$ and $f(b) < 0$.
+Then:
+\begin{enumerate}[label=(\roman*)]
+\item $Z$ is disconnected (neither preconnected nor connected);
+\item $a$ and $b$ belong to distinct connected components of $Z$;
+\item there is no continuous path $\gamma \colon [0,1] \to Z$ with $\gamma(0) = a$ and $\gamma(1) = b$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+The open sets $U := \{z \in Z : f(z) > 0\}$ and $V := \{z \in Z : f(z) < 0\}$ are disjoint, nonempty ($a \in U$, $b \in V$), and cover $Z$ since $f$ never vanishes.
+This gives a separation of $Z$, proving~(i), and likewise shows that no connected subset of $Z$ (in particular, the connected component of $a$) can contain both $a$ and $b$, proving~(ii).
+For~(iii), if $\gamma \colon [0,1] \to Z$ were a continuous path from $a$ to $b$, then $f \circ \gamma \colon [0,1] \to \R$ would be continuous with $(f \circ \gamma)(0) > 0 > (f \circ \gamma)(1)$, so the Intermediate Value Theorem would produce $\tau \in [0,1]$ with $f(\gamma(\tau)) = 0$, contradicting that $f$ is nowhere zero.
+\end{proof}
+
+\begin{proposition}[Homeomorphism between $\Rspace(\chi_{12})$ and $\Rspace^+(\chi_{12})$]
+\label{prop:pos-homeo}
+The maps
+\[
+\Phi \colon \Rspace(\chi_{12}) \to \Rspace^+(\chi_{12}), \quad [X]_{\GL} \mapsto [Y(X)]_{\GL^+},
+\]
+and
+\[
+\Psi \colon \Rspace^+(\chi_{12}) \to \Rspace(\chi_{12}), \quad [X]_{\GL^+} \mapsto [X]_{\GL}
+\]
+are well-defined, continuous, and mutually inverse homeomorphisms.
+\end{proposition}
+
+\begin{proof}
+By Proposition~\ref{prop:normalization}(ii)--(iii), for every $X \in \Rset(\chi_{12})$ we have $Y(X) \in \Rset^+(\chi_{12})$, and for $A \in \GL(3,\R)$ we have $Y(AX) = Y(X) = I_3 Y(X)$ with $\det(I_3) = 1 > 0$.
+Thus $\Phi$ is well-defined on $\GL(3,\R)$-orbits.
+Similarly, $\GL^+(3,\R) \subset \GL(3,\R)$ and $\Rset^+(\chi_{12}) \subset \Rset(\chi_{12})$, so $\Psi$ is well-defined on $\GL^+(3,\R)$-orbits.
+Continuity of $\Phi$ and $\Psi$ follows from the universal property of the quotient topology together with the continuity of $X \mapsto Y(X)$ (Proposition~\ref{prop:normalization}(iv)) and of the inclusion $\Rset^+(\chi_{12}) \hookrightarrow \Rset(\chi_{12})$.
+
+For every $X \in \Rset(\chi_{12})$, Proposition~\ref{prop:normalization}(ii) gives $\det(N_X) \ne 0$, so $N_X^{-1} \in \GL(3,\R)$ satisfies $N_X^{-1} Y(X) = X$; hence $\Psi(\Phi([X]_{\GL})) = [Y(X)]_{\GL} = [X]_{\GL}$.
+For every $X \in \Rset^+(\chi_{12})$, Proposition~\ref{prop:normalization}(ii) gives $\det(N_X) > 0$, so $\det(N_X^{-1}) > 0$ and $N_X^{-1} Y(X) = X$; hence $\Phi(\Psi([X]_{\GL^+})) = [Y(X)]_{\GL^+} = [X]_{\GL^+}$.
+\end{proof}
+
+\begin{theorem}[Disconnectedness of the realization spaces and sets]
+\label{thm:disconnected-four}
+Each of the four spaces $\Rspace(\chi_{12})$, $\Rspace^+(\chi_{12})$, $\Rset(\chi_{12})$, and $\Rset^+(\chi_{12})$ is disconnected; in each space, the classes (or matrices) corresponding to $X_1$ and $X_2$ lie in distinct connected components and cannot be joined by any continuous path.
+\end{theorem}
+
+\begin{proof}
+For $\Rspace(\chi_{12})$, apply Lemma~\ref{lem:sep} to the continuous nowhere-zero map $F = g \circ \sigma$ from Theorem~\ref{thm:rigidity}(ii), which satisfies $F([X_1]) = 1/2 > 0 > -1/2 = F([X_2])$.
+For $\Rspace^+(\chi_{12})$, compose $F$ with the homeomorphism $\Psi = \Phi^{-1}$ of Proposition~\ref{prop:pos-homeo}, noting that $\Psi([X_i]_{\GL^+}) = [X_i]_{\GL}$ for $i = 1, 2$.
+For $\Rset(\chi_{12})$ and $\Rset^+(\chi_{12})$, compose $g \circ \sigma_0$ with the identity on $\Rset(\chi_{12})$ and with the inclusion $\Rset^+(\chi_{12}) \hookrightarrow \Rset(\chi_{12})$, respectively; Corollary~\ref{cor:param-map} and Theorem~\ref{thm:rigidity}(ii) supply the required continuity, nonvanishing, and opposite signs $+1/2$ and $-1/2$ at $X_1$ and $X_2$.
+\end{proof}
+
+\section{Automorphism Group Triviality and Relabeling Quotient}
+\label{sec:automorphisms}
+
+A natural concern when constructing an oriented matroid with disconnected realization space is whether the two components might become identified after quotienting by the automorphism group $\Aut^\pm(\chi)$ (that is, whether $X_1$ and $X_2$ could merely be relabelings of one another).
+We rule this out completely by proving that even the \emph{unoriented} matroid underlying $\chi_{12}$ has no nontrivial automorphism.
+
+\begin{proposition}[Trivial unoriented automorphism group]
+\label{prop:unoriented-aut}
+Let $\pi \in S_{12}$ be any permutation preserving the zero brackets of $\chi_{12}$, meaning that
+\[
+\chi_{12}(\pi(i), \pi(j), \pi(k)) = 0 \iff \chi_{12}(i, j, k) = 0
+\qquad \text{for all } i,j,k \in \{1,\dots,12\}.
+\]
+Then $\pi = \mathrm{id}$.
+\end{proposition}
+
+\begin{proof}
+For each $i \in \{1, \dots, 12\}$, define the \emph{ordered zero-bracket degree}
+\[
+d_0(i) := \bigl|\{(j,k) \in \{1,\dots,12\}^2 : \chi_{12}(i,j,k) = 0\}\bigr|.
+\]
+Clearly $d_0(\pi(i)) = d_0(i)$ for every $i$.
+Of the $12^2 = 144$ ordered pairs $(j,k)$, exactly $34$ fail to have $i,j,k$ pairwise distinct (namely $12$ with $j=i$, $12$ with $k=i$, and $12$ with $j=k$, adjusted by inclusion-exclusion: $12 + 12 + 12 - 3 + 1 = 34$), and all $34$ yield $\chi_{12}(i,j,k) = 0$.
+Each collinear $3$-subset $\{i,j,k\}$ containing $i$ contributes $2$ further ordered pairs $(j,k)$ and $(k,j)$.
+Hence $d_0(i) = 34 + 2c(i)$, where $c(i)$ is the number of collinear $3$-subsets in~\eqref{eq:lines} containing $i$.
+Counting directly from the $13$ lines~\eqref{eq:lines} gives Table~\ref{tab:coldeg}.
+
+\begin{table}[htbp]
+\centering
+\caption{Collinearity counts $c(i)$ (number of collinear $3$-subsets containing $i$) and ordered zero-bracket degrees $d_0(i) = 34 + 2c(i)$ for $i \in \{1, \dots, 12\}$.}
+\label{tab:coldeg}
+\smallskip
+\footnotesize
+\setlength{\tabcolsep}{6.5pt}
+\begin{tabular}{@{}l rrrrrrrrrrrr@{}}
+\toprule
+Element $i$ & $1$ & $2$ & $3$ & $4$ & $5$ & $6$ & $7$ & $8$ & $9$ & $10$ & $11$ & $12$ \\
+\midrule
+$c(i)$      & $5$ & $5$ & $4$ & $5$ & $6$ & $5$ & $3$ & $3$ & $5$ & $3$ & $2$ & $2$ \\
+$d_0(i)$    & $44$ & $44$ & $42$ & $44$ & $46$ & $44$ & $40$ & $40$ & $44$ & $40$ & $38$ & $38$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+From Table~\ref{tab:coldeg}, the degree values $46$ and $42$ are attained uniquely at $i = 5$ and $i = 3$, respectively, and the minimum degree $38$ is attained solely on the pair $\{11, 12\}$.
+Therefore:
+\begin{enumerate}[label=(\arabic*)]
+\item $\pi(5) = 5$ and $\pi(3) = 3$.
+\item $\pi(11) \in \{11, 12\}$.
+Suppose for contradiction that $\pi(11) = 12$.
+Since $\{4, 5, 11\}$ is a collinear triple in~\eqref{eq:lines}, applying $\pi$ gives $\chi_{12}(\pi(4), 5, 12) = 0$ with $\pi(4) \notin \{5, 12\}$.
+However, inspecting~\eqref{eq:lines} shows that no line contains both $5$ and $12$ (the two lines through $12$ are $\{4,9,12\}$ and $\{6,10,12\}$, neither containing $5$), a contradiction.
+Hence $\pi(11) = 11$, and consequently $\pi(12) = 12$.
+\item Whenever $a, b$ are already fixed by $\pi$ and $c \notin \{a,b\}$ is the \emph{unique} third element collinear with $\{a,b\}$ (i.e., $\{a,b,c\}$ is one of the twelve $3$-point lines of~\eqref{eq:lines}), $\pi(c)$ must be distinct from $a, b$ and collinear with $\{a, b\}$, forcing $\pi(c) = c$.
+Applying this rule sequentially along eight $3$-point lines fixes all remaining elements:
+\begin{align*}
+\{3,5,8\} &\implies \pi(8) = 8, &
+\{4,5,11\} &\implies \pi(4) = 4, \\
+\{1,4,8\} &\implies \pi(1) = 1, &
+\{1,3,7\} &\implies \pi(7) = 7, \\
+\{2,4,7\} &\implies \pi(2) = 2, &
+\{2,3,9\} &\implies \pi(9) = 9, \\
+\{3,4,10\} &\implies \pi(10) = 10, &
+\{6,9,11\} &\implies \pi(6) = 6.
+\end{align*}
+\end{enumerate}
+Thus $\pi(i) = i$ for all $i \in \{1, \dots, 12\}$, so $\pi = \mathrm{id}$.
+\end{proof}
+
+\begin{corollary}[Trivial signed automorphism group and relabeling quotient]
+\label{cor:relabeling}
+\leavevmode
+\begin{enumerate}[label=(\roman*)]
+\item Every signed automorphism $(\pi, \varepsilon) \in \Aut^\pm(\chi_{12})$ satisfies $\pi = \mathrm{id}$ and $\varepsilon = 1$.
+\item The canonical quotient map $\Rspace(\chi_{12}) \to \Rquot(\chi_{12})$ is a homeomorphism.
+\item The relabeling quotient $\Rquot(\chi_{12})$ is disconnected, separates the relabeling classes of $X_1$ and $X_2$ into distinct connected components, and admits no continuous path joining them.
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}
+(i) If $(\pi, \varepsilon) \in \Aut^\pm(\chi_{12})$, then $\varepsilon \in \{-1, 1\}$ implies that $\chi_{12}(\pi(i),\pi(j),\pi(k)) = 0$ if and only if $\chi_{12}(i,j,k) = 0$, so Proposition~\ref{prop:unoriented-aut} forces $\pi = \mathrm{id}$.
+Evaluating at $(1,2,3)$ then gives $1 = \chi_{12}(1,2,3) = \varepsilon\,\chi_{12}(1,2,3) = \varepsilon$.
+
+(ii) Because $\Aut^\pm(\chi_{12}) = \{(\mathrm{id}, +1)\}$, the relations $\sim_{\mathrm{rel}}$ and $\sim_{\GL}$ on $\Rset(\chi_{12})$ coincide identically: $A(X \circ \pi) = Y$ with $(\pi,\varepsilon) \in \Aut^\pm(\chi_{12})$ holds if and only if $AX = Y$.
+Thus the induced maps between $\Rquot(\chi_{12})$ and $\Rspace(\chi_{12})$ are mutually inverse continuous bijections, hence homeomorphisms.
+
+(iii) Composing $F = g \circ \sigma$ with the homeomorphism $\Rquot(\chi_{12}) \xrightarrow{\sim} \Rspace(\chi_{12})$ and applying Lemma~\ref{lem:sep} yields~(iii).
+\end{proof}
+
+Combining Propositions~\ref{prop:chirotope}, \ref{prop:pos-homeo}, \ref{prop:unoriented-aut}, Theorems~\ref{thm:rigidity} and~\ref{thm:disconnected-four}, and Corollary~\ref{cor:relabeling} completes the proof of Theorem~\ref{thm:main}.
+
+\section{Lean~4 Formalization, Scope, and Open Questions}
+\label{sec:lean}
+
+\subsection{Machine-checked Lean~4 formalization}
+
+All definitions, intermediate lemmas, and headline theorems in this paper have been completely formalized and kernel-verified in Lean~4 (toolchain \texttt{\small leanprover/lean4:v4.35.0} over Mathlib commit \nolinkurl{56a005855ea17e0b0958f73ec801ae140b0a1679}).
+The standalone formalization is archived on GitHub at pinned commit \nolinkurl{a664a44ba4281f764f7286134d2353adef857348}\footnote{\url{https://github.com/truth-mines/disconnected-realization-space/tree/a664a44ba4281f764f7286134d2353adef857348}} and is publicly registered and independently verified on the Palomar Registry as entry \texttt{\small PALOMAR-2026-12-05-000064} (version~1).\footnote{\url{https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-05-000064&version=1}}
+
+The formalization comprises $2{,}091$ lines across $10$ Lean files, with zero \texttt{sorry} outside the challenge statement file \texttt{Challenge.lean}, zero uses of \texttt{native\_decide} (every finite decidable verification runs inside the Lean kernel via \texttt{decide}), and only the three standard axioms \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}.
+The Palomar Comparator verifies exact definitional compatibility between \texttt{Challenge.lean} and the proven theorem \texttt{\small exists\_twelve\_point\_\allowbreak disconnected\_realization\_space} in \texttt{DisconnectedRealizationSpace/Main.lean}.
+Table~\ref{tab:lean-map} records the correspondence between the mathematical results in this paper and the Lean~4 declarations (recalling that elements $1, \dots, 12$ correspond to \texttt{0..11 : Fin 12}).
+
+\begin{table}[t!]
+\centering
+\caption{Correspondence between paper statements and kernel-verified Lean~4 declarations in namespace \texttt{DisconnectedRealizationSpace}.}
+\label{tab:lean-map}
+\smallskip
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.06}
+\begin{tabular}{@{}l l l@{}}
+\toprule
+Paper statement & Lean~4 declaration & File \\
+\midrule
+Thm.~\ref{thm:main} (existential) & \texttt{exists\_twelve\_point\_disconnected\_realization\_space} & \texttt{Main.lean} \\
+Thm.~\ref{thm:main} (constructive) & \texttt{twelve\_point\_disconnected\_realization\_space} & \texttt{Main.lean} \\
+Prop.~\ref{prop:param-identities} & \texttt{paramVec\_6\_eq\_cross} \dots{} \texttt{paramVec\_11\_eq\_cross}, & \texttt{ChirotopeData.lean} \\
+ & \texttt{col\_matX1\_eq\_pos\_smul}, \texttt{col\_matX2\_eq\_pos\_smul} & \\
+Lem.~\ref{lem:factorization} & \texttt{det3\_paramVec\_1\_10\_11} & \texttt{ChirotopeData.lean} \\
+Prop.~\ref{prop:chirotope} & \texttt{matrixChirotope\_matX1}, \texttt{matrixChirotope\_matX2}, & \texttt{ChirotopeData.lean} \\
+ & \texttt{chi12\_no\_loops}, \texttt{chi12\_simple}, & \\
+ & \texttt{chi12\_eq\_zero\_iff\_lineTriple} & \\
+Prop.~\ref{prop:normalization} & \texttt{normMatrix\_det}, \texttt{normRealization\_mem\_posRealizationSet}, & \texttt{Normalization.lean} \\
+ & \texttt{normRealization\_mul\_left}, \texttt{normMatrix\_mul\_left} & \\
+Cor.~\ref{cor:param-map} & \texttt{paramMap}, \texttt{continuous\_paramMap}, & \texttt{Normalization.lean} \\
+ & \texttt{paramOfMatrix\_matX1}, \texttt{paramOfMatrix\_matX2} & \\
+Thm.~\ref{thm:rigidity} & \texttt{normRealization\_col\_eq\_smul\_paramVec}, & \texttt{Normalization.lean} \\
+ & \texttt{sepPoly\_paramMap\_ne\_zero} & \\
+Lem.~\ref{lem:sep} & \texttt{disconnected\_of\_sep} & \texttt{Disconnected.lean} \\
+Prop.~\ref{prop:pos-homeo} & \texttt{realizationSpaceHomeomorphPos} & \texttt{Disconnected.lean} \\
+Thm.~\ref{thm:disconnected-four} & \texttt{realizationSpace\_disconnected}, & \texttt{Disconnected.lean} \\
+ & \texttt{posRealizationSpace\_disconnected}, & \\
+ & \texttt{realizationSet\_disconnected}, & \\
+ & \texttt{posRealizationSet\_disconnected} & \\
+Prop.~\ref{prop:unoriented-aut} & \texttt{unoriented\_automorphism\_trivial} & \texttt{Automorphisms.lean} \\
+Cor.~\ref{cor:relabeling} & \texttt{signed\_automorphism\_trivial}, & \texttt{Automorphisms.lean} \\
+ & \texttt{relabelingQuotientHomeomorph}, & \\
+ & \texttt{relabelingQuotient\_disconnected} & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Scope boundaries and open questions}
+
+To avoid any ambiguity between what is formally proved here and what belongs to the cited background literature, we note the following explicit scope boundaries:
+\begin{itemize}[leftmargin=1.8em]
+\item The Lean~4 formalization proves Theorem~\ref{thm:main} strictly for the $12$-element rank-3 chirotope $\chi_{12}$ and its realization spaces and sets.
+It does not formalize the classical contractibility of realization spaces on $n \le 8$ elements, nor does it establish connectedness for $n \in \{9, 10, 11\}$.
+\item The formalization works directly with vector configurations in $\R^{3 \times 12}$ (rank-3 chirotopes) rather than affine point configurations in $\R^2$.
+(As is standard in oriented matroid theory~\cite[Section~8.1]{BjornerLasVergnasSturmfelsWhiteZiegler1999}, any finite rank-3 vector configuration avoids some plane through the origin, and negating the columns on one side of that plane yields an acyclic reorientation whose realization space is homeomorphic to $\Rspace(\chi_{12})$; that reorientation step is not separately formalized in Lean.)
+\item Our configuration $\chi_{12}$ is non-uniform, with $13$ lines of size at least $3$.
+\end{itemize}
+
+Theorem~\ref{thm:main} leaves open the sharp threshold for Ringel's isotopy problem in rank~$3$:
+\begin{enumerate}[label=(\arabic*)]
+\item What is the minimum $n \in \{9, 10, 11, 12\}$ for which there exists a realizable rank-3 oriented matroid on $n$ elements with a disconnected realization space?
+\item How many connected components does $\Rspace(\chi_{12})$ have in total (our argument proves at least two), and what are the homotopy types of its connected components?
+\end{enumerate}
+
+\subsection*{Acknowledgments and disclosure of AI assistance}
+
+Agentic LLM workflows (Google Gemini, Anthropic Claude, and OpenAI Codex) assisted in searching constructible rank-3 configurations for a $12$-element witness, developing the Lean~4.35.0 formalization over Mathlib, running cross-vendor mathematical and statement-fidelity audits, and drafting this manuscript under the supervision of Toru Tanaka.
+All mathematical claims are independently verifiable from the explicit algebraic proofs in Sections~\ref{sec:construction}--\ref{sec:automorphisms} and are mechanically checked in the Lean~4.35.0 kernel via \texttt{PALOMAR-2026-12-05-000064}.
+
+\bibliographystyle{plain}
+\bibliography{references}
+
+\end{document}

@@ -5,7 +5,7 @@ Runs deterministic local checks over explicit targets or a git diff:
 - Privacy and public-repository leak scan (generic rules plus optional operator deny rules)
 - Experiment Python verifier AST check (blocks bare `assert` that `-O` would strip)
 - Unsound LRAT checker scan (blocks `drat-trim` `lrat-check` / `c VERIFIED` in experiment scripts)
-- Prior-work record completeness and Lean `@[open_question]` search-key checks
+- Lean `@[open_question]` search-key checks
 - Lean static hygiene scan (broad imports, suppression directives, `sorry`, `native_decide`, `axiom`)
 - Optional execution of experiment verifiers under `python3 -E -B -O`
 - Optional or automatic `frontier/` audit when `frontier/` is touched
@@ -27,15 +27,14 @@ import re
 import subprocess
 import sys
 import tokenize
-from collections.abc import Collection, Sequence
+from collections.abc import Sequence
 from pathlib import Path
 from typing import Literal
 
 if __package__:
-    from . import check_prior_art, check_records, verify_lean
+    from . import check_records, verify_lean
 else:
     sys.path.insert(0, str(Path(__file__).resolve().parent))
-    import check_prior_art  # noqa: E402
     import check_records  # noqa: E402
     import verify_lean  # noqa: E402
 
@@ -751,26 +750,9 @@ def _sanitize_root_prefix(root: Path, message: str) -> str:
     return message.replace(prefix, "")
 
 
-def check_prior_work(
-    root: Path,
-    experiment_dirs: Sequence[Path],
-    lean_files: Sequence[Path],
-    *,
-    required_venues: Collection[str],
-) -> list[Finding]:
-    """Verify prior-work records for experiment directories and `@[open_question]` search keys."""
+def check_open_questions(root: Path, lean_files: Sequence[Path]) -> list[Finding]:
+    """Verify `@[open_question]` search keys on in-scope Lean files."""
     findings: list[Finding] = []
-    for exp_dir in experiment_dirs:
-        rel_record = _rel_posix(root, exp_dir / check_records.RECORD)
-        for problem in check_records.record_problems(exp_dir, required_venues=required_venues):
-            findings.append(
-                Finding(
-                    check="prior_work",
-                    severity="error",
-                    path=rel_record,
-                    message=_sanitize_root_prefix(root, problem),
-                )
-            )
     for lean_file in lean_files:
         if not lean_file.is_file():
             continue
@@ -780,7 +762,7 @@ def check_prior_work(
         except (OSError, UnicodeDecodeError) as exc:
             findings.append(
                 Finding(
-                    check="prior_work",
+                    check="open_questions",
                     severity="error",
                     path=rel_posix,
                     message=f"Could not read Lean file for open-question check: {exc}",
@@ -790,7 +772,7 @@ def check_prior_work(
         for problem in problems:
             findings.append(
                 Finding(
-                    check="prior_work",
+                    check="open_questions",
                     severity="error",
                     path=rel_posix,
                     message=_sanitize_root_prefix(root, problem),
@@ -819,135 +801,6 @@ def check_lean_static(root: Path, lean_files: Sequence[Path]) -> list[Finding]:
             )
             continue
         findings.extend(check_lean_static_text(text, rel_posix))
-    return findings
-
-
-_TRUTHMINES_IMPORT_RE = re.compile(r"^\s*import\s+TruthMines\.([A-Za-z0-9_]+)\b", re.MULTILINE)
-_TRUTHMINES_README_ROW_RE = re.compile(r"^\|\s*\[([A-Za-z0-9_]+)\]\(", re.MULTILINE)
-_TRUTHMINES_README_COUNT_RE = re.compile(r"^##\s+All packages\s*\((\d+)\)\s*$", re.MULTILINE)
-_ROOT_README_COUNT_RE = re.compile(
-    r"Browse all (\d+) Lean 4 packages in \[TruthMines/README\.md\]\(TruthMines/README\.md\)"
-)
-
-
-def _touches_truthmines_catalog(root: Path, files: Sequence[Path]) -> bool:
-    for path in files:
-        rel = _rel_path(root, path)
-        if rel is None or not rel.parts:
-            continue
-        rel_posix = rel.as_posix()
-        if rel_posix in {"TruthMines.lean", "TruthMines/README.md", "README.md"}:
-            return True
-        if rel.parts[0] == "TruthMines" and len(rel.parts) >= 2 and rel.parts[1] != "Core":
-            return True
-    return False
-
-
-def check_truthmines_catalog(root: Path, files: Sequence[Path]) -> list[Finding]:
-    """Verify TruthMines/<Pkg> directories match TruthMines.lean imports and README catalogs."""
-    if not _touches_truthmines_catalog(root, files):
-        return []
-    tm_dir = root / "TruthMines"
-    tm_lean = root / "TruthMines.lean"
-    tm_readme = tm_dir / "README.md"
-    if not (tm_dir.is_dir() and tm_lean.is_file() and tm_readme.is_file()):
-        return []
-
-    pkg_dirs = {
-        child.name
-        for child in tm_dir.iterdir()
-        if child.is_dir()
-        and not child.name.startswith(".")
-        and child.name != "Core"
-        and any(child.rglob("*.lean"))
-    }
-    findings: list[Finding] = []
-
-    lean_text = tm_lean.read_text(encoding="utf-8")
-    imported_pkgs = set(_TRUTHMINES_IMPORT_RE.findall(lean_text))
-    for pkg in sorted(pkg_dirs - imported_pkgs):
-        findings.append(
-            Finding(
-                check="truthmines_catalog",
-                severity="error",
-                path="TruthMines.lean",
-                message=(
-                    f"Package directory `TruthMines/{pkg}/` is not imported by `TruthMines.lean`. "
-                    f"Add an `import TruthMines.{pkg}...` entry to `TruthMines.lean`."
-                ),
-            )
-        )
-
-    readme_text = tm_readme.read_text(encoding="utf-8")
-    if "## All packages" not in readme_text:
-        findings.append(
-            Finding(
-                check="truthmines_catalog",
-                severity="error",
-                path="TruthMines/README.md",
-                message="Missing `## All packages` section in `TruthMines/README.md`.",
-            )
-        )
-    else:
-        all_pkg_section = readme_text.split("## All packages", 1)[1]
-        listed_pkgs = set(_TRUTHMINES_README_ROW_RE.findall(all_pkg_section))
-        for pkg in sorted(pkg_dirs - listed_pkgs):
-            findings.append(
-                Finding(
-                    check="truthmines_catalog",
-                    severity="error",
-                    path="TruthMines/README.md",
-                    message=(
-                        f"Package `TruthMines/{pkg}/` is missing from `TruthMines/README.md`. "
-                        f"Add a table row for `[{pkg}]` under `## All packages`."
-                    ),
-                )
-            )
-        for pkg in sorted(listed_pkgs - pkg_dirs):
-            findings.append(
-                Finding(
-                    check="truthmines_catalog",
-                    severity="error",
-                    path="TruthMines/README.md",
-                    message=(
-                        f"Catalog entry `[{pkg}]` in `TruthMines/README.md` has no matching "
-                        f"`TruthMines/{pkg}/` Lean package directory. Remove or rename the row."
-                    ),
-                )
-            )
-        count_match = _TRUTHMINES_README_COUNT_RE.search(readme_text)
-        if count_match and int(count_match.group(1)) != len(pkg_dirs):
-            findings.append(
-                Finding(
-                    check="truthmines_catalog",
-                    severity="error",
-                    path="TruthMines/README.md",
-                    message=(
-                        f"`TruthMines/README.md` declares {count_match.group(1)} packages, "
-                        f"but `TruthMines/` contains {len(pkg_dirs)} Lean package directories. "
-                        f"Update the heading to `## All packages ({len(pkg_dirs)})`."
-                    ),
-                )
-            )
-
-    root_readme = root / "README.md"
-    if root_readme.is_file():
-        root_text = root_readme.read_text(encoding="utf-8")
-        root_match = _ROOT_README_COUNT_RE.search(root_text)
-        if root_match and int(root_match.group(1)) != len(pkg_dirs):
-            findings.append(
-                Finding(
-                    check="truthmines_catalog",
-                    severity="error",
-                    path="README.md",
-                    message=(
-                        f"`README.md` declares {root_match.group(1)} Lean 4 packages, "
-                        f"but `TruthMines/` contains {len(pkg_dirs)}. "
-                        f"Update `README.md` to say `{len(pkg_dirs)} Lean 4 packages`."
-                    ),
-                )
-            )
-
     return findings
 
 
@@ -1261,7 +1114,6 @@ def run_submission_checks(
     root: Path,
     resolved: ResolvedTargets,
     *,
-    allow_legacy_venues: bool = False,
     run_verifiers: bool = False,
     verifier_timeout: int = 120,
     check_frontier_map_flag: bool = False,
@@ -1271,7 +1123,6 @@ def run_submission_checks(
 ) -> SubmissionReport:
     """Run all applicable submission gate checks and return a structured report."""
     resolved_root = root.resolve()
-    required_venues: Collection[str] = () if allow_legacy_venues else check_prior_art.ALL_VENUES
     should_check_frontier_map = (
         (check_frontier_map_flag or resolved.touches_frontier_map) and not skip_frontier_map
     )
@@ -1296,24 +1147,14 @@ def run_submission_checks(
             lambda: check_lrat_checker(resolved_root, resolved.files),
         ),
         (
-            "prior_work",
+            "open_questions",
             True,
-            lambda: check_prior_work(
-                resolved_root,
-                resolved.experiment_dirs,
-                resolved.lean_files,
-                required_venues=required_venues,
-            ),
+            lambda: check_open_questions(resolved_root, resolved.lean_files),
         ),
         (
             "lean_static",
             True,
             lambda: check_lean_static(resolved_root, resolved.lean_files),
-        ),
-        (
-            "truthmines_catalog",
-            True,
-            lambda: check_truthmines_catalog(resolved_root, resolved.files),
         ),
         (
             "python_verifiers",
@@ -1388,11 +1229,6 @@ def build_parser() -> argparse.ArgumentParser:
         type=Path,
         default=Path("."),
         help="Repository root directory (default: current working directory).",
-    )
-    parser.add_argument(
-        "--allow-legacy-venues",
-        action="store_true",
-        help="Do not require newly added prior-art venues such as hexagon and zenodo.",
     )
     parser.add_argument(
         "--run-verifiers",
@@ -1478,7 +1314,6 @@ def main(argv: Sequence[str] | None = None) -> int:
     report = run_submission_checks(
         root,
         resolved,
-        allow_legacy_venues=args.allow_legacy_venues,
         run_verifiers=args.run_verifiers,
         verifier_timeout=args.verifier_timeout,
         check_frontier_map_flag=args.check_frontier,

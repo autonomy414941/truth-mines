@@ -177,8 +177,8 @@ class MatchingAndFoldingTests(unittest.TestCase):
             self.assertEqual([m.id for m in report.matches], ["krzyz-conjecture", "Catalog.KrzyzVariant"])
             self.assertTrue(report.matches[0].is_curated)
             self.assertFalse(report.matches[1].is_curated)
-            # Catalog-only settled row does NOT trigger curated gate blocking.
-            self.assertFalse(report.blocked)
+            # Catalog-only settled row does NOT mark the curated report as settled.
+            self.assertFalse(report.has_settled)
 
             # Exact alias lookup and diacritic-free query match Erdős–Szekeres.
             by_alias = run_preflight(
@@ -205,7 +205,7 @@ class MatchingAndFoldingTests(unittest.TestCase):
 
             # Dataclasses are immutable.
             with self.assertRaises(dataclasses.FrozenInstanceError):
-                report.blocked = True  # type: ignore[misc]
+                report.has_settled = True  # type: ignore[misc]
             with self.assertRaises(dataclasses.FrozenInstanceError):
                 report.matches[0].status = "settled"  # type: ignore[misc]
 
@@ -367,7 +367,7 @@ class EvidenceAndArtifactsTests(unittest.TestCase):
             self.assertTrue(match.has_obstructions)
             self.assertTrue(match.has_flaws)
             self.assertTrue(match.drift_moved)
-            self.assertTrue(report.blocked)
+            self.assertFalse(report.has_settled)
 
             # Querying an uncatalogued prior-work note or standalone Lean file still surfaces local artifacts.
             orphan = run_preflight(
@@ -380,7 +380,7 @@ class EvidenceAndArtifactsTests(unittest.TestCase):
             self.assertEqual(orphan.matches, ())
             self.assertEqual([a.path for a in orphan.local_artifacts], ["frontier/notes/orphan-hold.md"])
             self.assertEqual(orphan.warnings, ("has_frontier_note",))
-            self.assertFalse(orphan.blocked)
+            self.assertFalse(orphan.has_settled)
 
             lean_only = run_preflight(
                 ["standalone widget"],
@@ -391,6 +391,52 @@ class EvidenceAndArtifactsTests(unittest.TestCase):
             )
             self.assertEqual([a.path for a in lean_only.local_artifacts], ["TruthMines/StandaloneWidget.lean"])
             self.assertEqual(lean_only.warnings, ("has_local_experiment",))
+
+    def test_matches_note_body_parameters_and_surfaces_summary(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            curated = root / "curated.csv"
+            problems = root / "problems.csv"
+            evidence_path = root / "evidence.jsonl"
+            (root / "frontier" / "notes").mkdir(parents=True)
+            (root / "frontier" / "notes" / "steiner-design-existence.md").write_text(
+                "---\n"
+                "status: active\n"
+                "summary: Existence at block size 8 and order 1576 is settled.\n"
+                "---\n\n"
+                "# Steiner design existence and regular actions\n\n"
+                "Costa, Feng and Wang proved the existence of a $2$-$(1576,8,1)$ design.\n",
+                encoding="utf-8",
+            )
+            _write_csv(curated, CURATED_HEADER, [])
+            _write_csv(problems, PROBLEMS_HEADER, [])
+            _write_jsonl(evidence_path, [])
+
+            report = run_preflight(
+                ["S(2, 8, 1576)"],
+                curated_path=curated,
+                problems_path=problems,
+                evidence_path=evidence_path,
+                repo_root=root,
+            )
+            self.assertEqual([a.path for a in report.local_artifacts], ["frontier/notes/steiner-design-existence.md"])
+            self.assertEqual(report.local_artifacts[0].matched_by, "note_text")
+            self.assertEqual(
+                report.local_artifacts[0].summary,
+                "Existence at block size 8 and order 1576 is settled.",
+            )
+            self.assertEqual(report.warnings, ("has_frontier_note",))
+            md = format_markdown(report)
+            self.assertIn("Existence at block size 8 and order 1576 is settled.", md)
+
+            noisy = run_preflight(
+                ["n = 2, k = 3"],
+                curated_path=curated,
+                problems_path=problems,
+                evidence_path=evidence_path,
+                repo_root=root,
+            )
+            self.assertEqual(noisy.local_artifacts, ())
 
 
 class CliAndGateTests(unittest.TestCase):
@@ -437,19 +483,22 @@ class CliAndGateTests(unittest.TestCase):
 
             code, out = self._run_cli(["settled-prob", *base])
             self.assertEqual(code, 0)
-            self.assertIn("BLOCKED (settled or local experiment)", out)
+            self.assertIn("status=`settled`", out)
             self.assertIn("already_settled", out)
 
             code, _ = self._run_cli(["settled-prob", *base, "--fail-on-settled"])
             self.assertEqual(code, 2)
 
-            code, _ = self._run_cli(["wip-prob", *base, "--fail-on-settled"])
-            self.assertEqual(code, 2)
+            code, wip_json = self._run_cli(["wip-prob", *base, "--json", "--fail-on-settled"])
+            self.assertEqual(code, 0)
+            wip_payload = json.loads(wip_json)
+            self.assertFalse(wip_payload["has_settled"])
+            self.assertEqual(wip_payload["warnings"], ["has_local_experiment"])
 
             code, json_out = self._run_cli(["open-prob", *base, "--json", "--fail-on-settled"])
             self.assertEqual(code, 0)
             payload = json.loads(json_out)
-            self.assertFalse(payload["blocked"])
+            self.assertFalse(payload["has_settled"])
             self.assertEqual(payload["warnings"], ["has_frontier_note", "has_obstructions"])
             self.assertEqual(payload["matches"][0]["id"], "open-prob")
 
@@ -478,7 +527,7 @@ class CliAndGateTests(unittest.TestCase):
             self.assertNotIn(str(HERE.parent), json_bip)
             data = json.loads(json_bip)
             self.assertTrue(all(not art["path"].startswith("/") for art in data["local_artifacts"]))
-            self.assertTrue(data["blocked"])
+            self.assertTrue(data["has_settled"])
             self.assertEqual([m["id"] for m in data["matches"]], ["bipartite-strong-self-permanent"])
             match = data["matches"][0]
             self.assertEqual(match["status"], "settled")
@@ -493,6 +542,17 @@ class CliAndGateTests(unittest.TestCase):
 
             code_bip_gate, _ = self._run_cli(["bipartite-strong-self-permanent", "--fail-on-settled"])
             self.assertEqual(code_bip_gate, 2)
+
+            code_steiner, md_steiner = self._run_cli(["S(2, 8, 1576)"])
+            self.assertEqual(code_steiner, 0)
+            self.assertIn("frontier/notes/steiner-design-existence-and-regular-actions.md", md_steiner)
+            self.assertIn("order 1576 is settled", md_steiner)
+
+            code_rado, json_rado = self._run_cli(["Rado boundedness", "--json", "--fail-on-settled"])
+            self.assertEqual(code_rado, 0)
+            rado_data = json.loads(json_rado)
+            self.assertFalse(rado_data["has_settled"])
+            self.assertIn("has_local_experiment", rado_data["warnings"])
 
             report = run_preflight(["alon-jaeger-tarsi"])
             rendered = format_markdown(report)

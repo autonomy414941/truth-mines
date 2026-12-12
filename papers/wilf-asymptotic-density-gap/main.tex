@@ -1,0 +1,1121 @@
+\documentclass[11pt,letterpaper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{placeins}
+\usepackage{microtype}
+\PassOptionsToPackage{hyphens}{url}
+\usepackage[hidelinks,pdftitle={A Kernel-Verified Strict Asymptotic Gap in Wilf's Density, Fixed-Dimension Finiteness, and Refutation of Zhai's Equality Question},pdfauthor={Toru Tanaka}]{hyperref}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Ap}{\operatorname{Ap}}
+\newcommand{\MinGen}{\operatorname{MinGen}}
+\newcommand{\us}{\_\allowbreak}
+
+\setlength{\emergencystretch}{2em}
+
+\title{A Kernel-Verified Strict Asymptotic Gap in Wilf's Density, Fixed-Dimension Finiteness, and Refutation of Zhai's Equality Question}
+
+\author{Toru Tanaka\\
+\small ORCID: \href{https://orcid.org/0009-0000-1892-9641}{\nolinkurl{0009-0000-1892-9641}}}
+
+\date{December 2026}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+Let $S \subseteq \N$ be a numerical semigroup of multiplicity $m(S)$, embedding dimension $e(S)$, conductor $c(S)$, and left-element count $n(S) = |S \cap [0, c(S))|$.
+Wilf conjectured in 1978 that $n(S)/c(S) \ge 1/e(S)$ for every numerical semigroup $S \neq \N$.
+In 2011, Zhai proved that the asymptotic infimum
+$F(M, e) = \inf \{ n(S)/c(S) : e(S) = e,\ m(S) > M \}$
+satisfies $\liminf_{M \to \infty} F(M, e) \ge 1/e$, and asked for the value of $\lim_{M \to \infty} F(M, e)$ and in particular whether it equals $1/e$.
+We prove that for every $e \ge 3$ there exist explicit positive rational constants $b_e > 0$ and $C_e > 0$ such that every numerical semigroup $S$ with $e(S) = e$, $m(S) > e$, and $c(S) > C_e$ satisfies the strict density gap
+\[
+\frac{n(S)}{c(S)} > \frac{1}{e} + b_e.
+\]
+Two consequences follow directly: for every fixed $e \in \N$, only finitely many numerical semigroups of embedding dimension $e$ can violate Wilf's inequality $c(S) \le e(S)n(S)$ (every counterexample with $e \ge 3$ satisfies $m(S) > e$ and $c(S) \le C_e$); and for every $e \ge 3$, the limit $L_e = \lim_{M \to \infty} F(M, e)$ exists and satisfies $L_e \ge 1/e + b_e > 1/e$, refuting Zhai's equality question (whereas $F(M, 2) = 1/2$ identically).
+We also prove the intermediate quadratic conductor criterion $c(S) + m(S) - 1 \ge m(S)(e(S) - 2)(m(S) - 1) \implies c(S) \le e(S)n(S)$.
+Concurrently, an informal preprint by Svoray (\texttt{arXiv:2612.15621}, December~2026) announced stronger quantitative bounds on $L_e$, the exact value $L_3 = \sqrt{2} - 1$, and global finiteness of counterexamples with $4 \le e < m$.
+Our distinct contributions are a short, self-contained, completely finitary proof of the uniform relative deficit $\eta(S) \ge \delta_{e-1} > 0$ on the lexicographic Ap{\'e}ry downset $B \subset \N^{e-1}$---combining a finite endpoint-deficit bound, wide-fiber coarse-coordinate elimination, a discrete two-sweep coordinate refresh via a self-inverse fiber-clock involution, and finitary signed-bipyramid packing---together with the first end-to-end machine-checked Lean~4 formalization of these results.
+Every numbered theorem, proposition, lemma, and corollary in Sections~\ref{sec:intro}--\ref{sec:consequences} is kernel-verified in Lean~4 (using only the three standard axioms, zero \texttt{sorry}, and zero \texttt{native\us decide}), and the $12$ headline declarations are independently certified in the Palomar Registry as \nolinkurl{PALOMAR-2026-12-11-000023} (version~1).
+\end{abstract}
+
+\noindent\textbf{MSC 2020:} Primary 20M14; Secondary 11D07, 05A20, 68V20.\\
+\noindent\textbf{Keywords:} numerical semigroups, Wilf's conjecture, Ap{\'e}ry set, Zhai's asymptotic density, lattice downsets, Lean~4 formalization.
+
+\section{Introduction and Main Results}
+\label{sec:intro}
+
+A \emph{numerical semigroup} is an additive submonoid $S \subseteq \N = \{0, 1, 2, \dots\}$ with finite complement $\N \setminus S$.
+Its \emph{conductor} is $c(S) = \min\{t \in \N : \forall x \ge t,\ x \in S\}$, its \emph{left-element count} is $n(S) = |S \cap [0, c(S))|$, its \emph{multiplicity} is $m(S) = \min(S \setminus \{0\})$, and its \emph{embedding dimension} $e(S)$ is the cardinality of its unique minimal generating set $\MinGen(S) = (S \setminus \{0\}) \setminus ((S \setminus \{0\}) + (S \setminus \{0\}))$; see Rosales and Garc{\'i}a-S{\'a}nchez~\cite{rosalesgarciasanchez2009} for standard background.
+Always $1 \le e(S) \le m(S)$, and $c(S) = 0$ if and only if $S = \N$ (equivalently $m(S) = 1$, or $e(S) = 1$).
+
+In 1978, Wilf~\cite{wilf1978} asked whether every numerical semigroup $S$ satisfies
+\begin{equation}
+\label{eq:wilf}
+c(S) \le e(S)\, n(S),
+\end{equation}
+or equivalently, for $S \neq \N$, whether the \emph{Wilf density} $n(S)/c(S)$ is at least $1/e(S)$.
+Wilf's question remains open in general; see Delgado~\cite{delgado2020} for a comprehensive survey.
+
+\paragraph{Prior work.}
+Inequality~\eqref{eq:wilf} is classical for $e(S) \le 2$ (where $2n(S) = c(S)$ for $e(S) = 2$) and for maximal embedding dimension $m(S) = e(S)$, and was established for $e(S) = 3$ by Fr{\"o}berg, Gottlieb, and H{\"a}ggkvist~\cite{fgh1987} (see also Dobbs and Matthews~\cite{dobbsmatthews2006}).
+Further structural results include the fixed-ratio theorem of Moscariello and Sammartano~\cite{moscariellosammartano2015} (for each fixed value of $\lceil m(S)/e(S) \rceil$, Wilf's conjecture holds for all sufficiently large $m(S)$ not divisible by a finite set of primes; they also studied the equality condition $e(S)n(S) = c(S)$), the unconditional regimes $c(S) \le 3m(S)$ and $e(S) \ge m(S)/3$ proved by Eliahou~\cite{eliahou2018,eliahou2020}, fixed-multiplicity polyhedral analysis by Bruns, Garc{\'i}a-S{\'a}nchez, O'Neill, and Wilburne~\cite{bgow2020}, weight-distribution studies by Hellus, Rechenauer, and Waldi~\cite{hrw2018,hw2018,hrw2021}, computational verification up to genus $100$ by Delgado, Eliahou, and Fromentin~\cite{def2025}, and recent developments covering $e(S) = 4$ (formalized in Lean~4 by Friedrichs~\cite{friedrichs2026}), $m(S) \le 4e(S)$ and the counterexample bound $25m(S) > 8e(S)^2 + 12e(S)$ by Collier~\cite{collier2026}, and Ap{\'e}ry-set criteria depending on $\lceil m(S)/e(S) \rceil$ by Chatterjee, Mandal, and Mohan~\cite{cmm2026}.
+In the asymptotic regime by genus, Zhai~\cite{zhai2013} proved that the proportion of numerical semigroups of genus $g$ satisfying $c(S) \le 3m(S)$ approaches $1$ as $g \to \infty$; combined with Eliahou's theorem~\cite{eliahou2018}, this shows that almost all numerical semigroups of given genus satisfy Wilf's conjecture asymptotically.
+
+Most directly relevant to the present work is Zhai's 2011 preprint~\cite{zhai2011}.
+For $M \in \N$ and $e \ge 2$, define Zhai's asymptotic infimal density
+\begin{equation}
+\label{eq:zhaiF}
+F(M, e) := \inf \left\{ \frac{n(S)}{c(S)} : S \text{ is a numerical semigroup with } e(S) = e \text{ and } m(S) > M \right\}.
+\end{equation}
+Using a downset parameterization of the Ap{\'e}ry set modulo $m(S)$ and column summation~\cite[Lemma~3]{zhai2011}, Zhai~\cite[Theorems~1 and~2]{zhai2011} proved that for every $e \ge 2$ and $\varepsilon > 0$, all but finitely many numerical semigroups of embedding dimension $e$ satisfy $n(S)/c(S) > 1/e - \varepsilon$, whence
+\[
+\liminf_{M \to \infty} F(M, e) \ge \frac{1}{e},
+\]
+leaving an $o(1)$ error term as $m(S) \to \infty$ (and therefore not ruling out infinitely many counterexamples of fixed embedding dimension $e$ with $n(S)/c(S) = 1/e - o(1)$).
+In~\cite[\S 5, Question~1]{zhai2011}, Zhai asked for each $e$ what the value of $\lim_{M \to \infty} F(M, e)$ is, and in particular whether it equals $1/e$ (which holds trivially at $e = 2$, where $F(M, 2) = 1/2$ identically).
+Hellus, Rechenauer, and Waldi~\cite{hrw2021} later deduced quantitative lower bounds for the Wilf density from Zhai's method.
+Recent preprints by Yu~\cite{yu2026additive,yu2026second} explicitly analyze the nonnegative fiber-endpoint deficit $H$ of the Ap{\'e}ry downset to obtain additive Wilf-surplus lower bounds in terms of the second-smallest minimal generator $a$ (including the sufficiency condition $2a \ge m(e - 2)(m - 1)$ in~\cite{yu2026additive} and a sharper second-generator bound outside $(m, e) = (4, 3)$ in~\cite{yu2026second}).
+By contrast, our Section~\ref{sec:finite-deficit} bounds $H$ in terms of the maximum Ap{\'e}ry element $\beta = c + m - 1$ ($H \ge \beta/2$, yielding Theorem~\ref{thm:quadratic-conductor}), which is complementary to second-generator bounds: since $a \le \beta$, second-generator criteria can be sharper by a constant factor when $a$ is close to $\beta$, whereas $\beta = c + m - 1$ can be arbitrarily larger than $a$ when $c$ is large relative to $a$.
+
+\paragraph{Concurrent development.}
+While this manuscript and its Lean~4 formalization were being prepared, Yotam Svoray posted an unrefereed preprint~\cite{svoray2026} (\texttt{arXiv:2612.15621}, December~9, 2026) announcing stronger informal results in the same direction:
+(i)~Theorem~A(1) announces that only finitely many numerical semigroups overall satisfy $4 \le e(S) < m(S)$ and $e(S)n(S) \le c(S)$, with an explicit absolute conductor cutoff (implying fixed-dimension finiteness as in our Theorem~\ref{thm:finiteness}), while Theorem~A(2)--(3) address $e(S) = 4$ and semigroups with at most four minimal generators below $c(S)$;
+(ii)~Theorem~C and Theorem~4.6 establish for every $e \ge 3$ ($d = e - 1$) the tighter bounds
+\[
+\frac{1}{e} + \frac{1 - 16^{-1/d}}{15\, e (3d^2 - 2)} \le L_e \le \frac{1}{1 + \sqrt{d}},
+\]
+and Theorem~4.7 determines the exact value $L_3 = \sqrt{2} - 1$;
+(iii)~Svoray's Lemmas~4.1--4.4 on the normalized defect of the lexicographic Ap{\'e}ry downset also imply tighter informal uniform deficit constants than our $\delta_d$ in Theorem~\ref{thm:uniform-deficit} (and hence sharper informal values of $b_e$ and $C_e$).
+The present paper provides two distinct, complementary contributions: first, an independent, self-contained, completely finitary proof of the uniform relative deficit $\eta(S) \ge \delta_{e-1}$ using a discrete two-sweep conditional coordinate refresh (via a self-inverse fiber-clock involution on a finite clock space) and a purely integer signed-bipyramid packing contradiction; and second, the first end-to-end machine-checked Lean~4 formalization of the strict asymptotic Wilf density gap, fixed-dimension finiteness, negative resolution of Zhai's equality question for all $e \ge 3$, and the quadratic conductor criterion, certified in the Palomar Registry~\cite{tanaka2026palomar}.
+
+\subsection{Explicit constants and main results}
+\label{subsec:main-results}
+
+For every integer $e \ge 3$, set $d = e - 1 \ge 2$ and define the explicit positive rational constants
+\begin{equation}
+\label{eq:constants-aux}
+\gamma_d := \frac{1}{128\,d(d+1)}, \quad
+v_d := \frac{1}{4(d+1)}, \quad
+r_d := \frac{v_d \gamma_d}{32}, \quad
+t_d := 1 - \frac{1}{16 d}, \quad
+M_0(d) := \left(1 + \frac{1}{r_d}\right)^d,
+\end{equation}
+and
+\begin{equation}
+\label{eq:constants-main}
+\delta_d := \min\left\{\frac{1}{2 M_0(d)},\ v_d,\ 2 v_d r_d,\ \frac{\gamma_d}{d}\left(\frac{\gamma_d^2}{2}\right)^d\right\},
+\qquad
+b_e := \frac{\delta_{e-1}}{2e},
+\qquad
+C_e := \left(1 + \frac{2e}{\delta_{e-1}}\right)^e - 1.
+\end{equation}
+Clearly $\delta_d > 0$, $b_e > 0$, and $C_e > 0$ for all $e \ge 3$ (Remark~\ref{rem:fourth-branch} observes that the fourth branch in~\eqref{eq:constants-main} strictly attains $\delta_d$ for every $d \ge 2$, so $C_e$ is in fact a positive integer).
+
+Our main theorem upgrades Zhai's asymptotic $1/e - o(1)$ bound to a strict positive density gap beyond $1/e$ at every embedding dimension $e \ge 3$.
+
+\begin{theorem}[Strict asymptotic Wilf density gap]
+\label{thm:main-gap}
+Let $S$ be a numerical semigroup with embedding dimension $e = e(S) \ge 3$, multiplicity $m(S) > e$, and conductor $c(S) > C_e$.
+Then
+\begin{equation}
+\label{eq:main-gap}
+\frac{n(S)}{c(S)} > \frac{1}{e} + b_e.
+\end{equation}
+\end{theorem}
+
+Theorem~\ref{thm:main-gap} immediately implies two structural theorems at fixed embedding dimension.
+
+\begin{theorem}[Finiteness of Wilf counterexamples at fixed embedding dimension]
+\label{thm:finiteness}
+For every $e \in \N$, the set
+\[
+\bigl\{ S \subseteq \N : S \text{ is a numerical semigroup with } e(S) = e \text{ and } e \cdot n(S) < c(S) \bigr\}
+\]
+is finite.
+\end{theorem}
+
+As established in the proof of Theorem~\ref{thm:finiteness} (Section~\ref{sec:consequences}), this counterexample set is empty for $e \le 2$, and every element for $e \ge 3$ satisfies $m(S) > e$ and $c(S) \le C_e$.
+
+\begin{theorem}[Existence of Zhai's limit and refutation of the equality question in {\cite[\S 5, Question~1]{zhai2011}}]
+\label{thm:zhai-limit}
+Let $F(M, e)$ be defined by~\eqref{eq:zhaiF}.
+\begin{enumerate}
+\item For $e = 2$ and every $M \in \N$, $F(M, 2) = \frac{1}{2}$, so $\lim_{M \to \infty} F(M, 2) = \frac{1}{2}$.
+\item For every $e \ge 3$, the limit $L_e := \lim_{M \to \infty} F(M, e)$ exists in $\R$ and satisfies
+\[
+L_e \ge \frac{1}{e} + b_e > \frac{1}{e}.
+\]
+In particular, $L_e \neq \frac{1}{e}$ for every $e \ge 3$.
+\end{enumerate}
+\end{theorem}
+
+Along the way, the finite-multiplicity part of our argument (Section~\ref{sec:finite-deficit}) yields an elementary quadratic conductor threshold for Wilf's conjecture.
+
+\begin{theorem}[Quadratic conductor sufficiency]
+\label{thm:quadratic-conductor}
+Let $S$ be a numerical semigroup with $e = e(S) \ge 3$ and $m = m(S)$.
+If
+\begin{equation}
+\label{eq:quadratic-threshold}
+c(S) + m - 1 \ge m(e - 2)(m - 1),
+\end{equation}
+then $c(S) \le e\, n(S)$.
+\end{theorem}
+
+\paragraph{Sharpness of the boundary hypotheses.}
+Both structural side conditions $e(S) \ge 3$ and $m(S) > e(S)$ in Theorem~\ref{thm:main-gap} are sharp (by contrast, the cutoff $c(S) > C_e$ is not optimal; indeed, the proof in Section~\ref{sec:consequences} already gives the strict inequality at $c(S) = C_e$):
+\begin{itemize}
+\item \emph{Necessity of $m(S) > e(S)$.} For any $e \ge 3$ and $h \ge 1$, the maximal-embedding-dimension numerical semigroup (cf.~\cite[\S 5]{zhai2011} and~\cite{moscariellosammartano2015})
+\[
+S_{e, h} := \langle e,\ he + 1,\ he + 2,\ \dots,\ he + e - 1 \rangle
+\]
+has $m(S_{e, h}) = e$, $e(S_{e, h}) = e$, $c(S_{e, h}) = he$, and $S_{e, h} \cap [0, he) = \{0, e, 2e, \dots, (h-1)e\}$, so $n(S_{e, h}) = h$ and $n(S_{e, h})/c(S_{e, h}) = 1/e$ identically while $c(S_{e, h}) = he \to \infty$.
+(Notice that the Ap{\'e}ry set of $S_{e, h}$ modulo $e$ is $\{0, he + 1, \dots, he + e - 1\}$, so $\beta = he + e - 1$, the lexicographic downset of Section~\ref{sec:apery-downset} is the $1$-simplex $P_1$, its unnormalized fiber-endpoint defect is $H = \frac{e(e-1)(e-2)}{2}$ independent of $h$, and the relative defect $\eta = \frac{(e-1)(e-2)}{2(he + e - 1)} \to 0$ as $h \to \infty$, balancing $en - c = \beta\eta - \frac{(e-2)(m-1)}{2} = 0$ identically.)
+\item \emph{Necessity of $e(S) \ge 3$.} Every numerical semigroup of embedding dimension $e = 2$ satisfies $2n(S) = c(S)$ (Proposition~\ref{prop:boundary-cases}), so $n(S)/c(S) = 1/2$ identically regardless of $m(S)$ and $c(S)$, and Theorem~\ref{thm:zhai-limit}(1) shows that $L_2 = 1/2$ with no strict gap.
+\end{itemize}
+
+\paragraph{What remains open.}
+We emphasize three limitations of the present work.
+First, Wilf's conjecture~\eqref{eq:wilf} itself remains open in general: Theorem~\ref{thm:finiteness} machine-verifiably reduces the conjecture at each fixed $e \ge 5$ (given $e = 3$~\cite{fgh1987} and the Lean-formalized $e = 4$ case~\cite{friedrichs2026}) to a finite, though presently astronomical, conductor range $c(S) \le C_e$ (while Svoray~\cite[Theorem~A]{svoray2026} informally reduces all $4 \le e < m$ to a single finite conductor range).
+Second, the exact value of $L_e = \lim_{M \to \infty} F(M, e)$ remains open for every $e \ge 4$ (Svoray~\cite[Theorem~4.7]{svoray2026} informally determines $L_3 = \sqrt{2} - 1$ and gives sharper bounds for $e \ge 4$, whereas our formal lower bound $1/e + b_e$ is far from sharp).
+Third, our formal gap $b_e$ decays super-exponentially in $e$ and our conductor cutoff $C_e$ grows super-exponentially in $e$, so the present formalization does not yet establish a uniform gap or absolute conductor bound independent of $e$.
+
+\paragraph{Proof overview.}
+Section~\ref{sec:apery-downset} sets up the Ap{\'e}ry set, Selmer's sum identity~\cite{selmer1977}, and Zhai's lexicographically minimal factorization downset $B \subset \N^d$ ($d = e - 1$), deriving the exact Wilf surplus and left-element identities in terms of the normalized fiber-endpoint deficit $\eta(S) = H/(m\beta)$ via Zhai's column summation~\cite[Lemma~3]{zhai2011}.
+Section~\ref{sec:finite-deficit} proves two finite combinatorial lemmas: Lemma~\ref{lem:defect-half-beta} ($H \ge \beta/2$ for every finite non-simplex downset containing the coordinate unit vectors with positive real weights, combining the minimal-hole argument for proper sublevel subsets with a two-weight arithmetic progression for full sublevel sets) and Lemma~\ref{lem:simplex-no-sdr} (a general abelian-group obstruction showing no discrete simplex $P_h$ with $d, h \ge 2$ injects modulo a group of order $|P_h|$).
+Together they give $B(S, g) \neq P_h$ and $\eta(S) \ge 1/(2m)$ for $m > e \ge 3$ (Corollary~\ref{cor:eta-1-over-2m}), proving Theorem~\ref{thm:quadratic-conductor} and settling the bounded-multiplicity regime $m \le M_0(d)$.
+Section~\ref{sec:uniform-deficit} proves the Uniform Relative Deficit Theorem (Theorem~\ref{thm:uniform-deficit}): $\eta(S) \ge \delta_d$ for all $m > e \ge 3$.
+Assuming for contradiction that $m > M_0(d)$ and $\eta < \delta_d$, three finitary sub-lemmas close the loop:
+(1)~Sub-lemma~\ref{lem:all-mesh-small} eliminates coarse coordinates, proving $\lambda_i := g_i/\beta < \gamma_d$ for every $i$;
+(2)~Sub-lemma~\ref{lem:mesh-simplex-in-B} uses a finite discrete clock $N_u = 1024\, d^2(d+1)\, m!$ and a self-inverse fiber-clock involution to execute a two-sweep conditional coordinate refresh, forcing every lattice point $y \in \N^d$ with $\sum_i \lambda_i y_i \le t_d$ into $B$;
+(3)~Sub-lemma~\ref{lem:no-mesh-sdr} shows that containing this inner scaled simplex contradicts residue injectivity modulo $m$, via a completely finitary signed-bipyramid packing argument culminating in the rational contradiction $\frac{351}{256} = \frac{3}{2} \cdot \frac{117}{128} \le \frac{128}{127}$.
+Section~\ref{sec:consequences} combines Theorem~\ref{thm:uniform-deficit} with the elementary factorization bound $c + 1 \le (1 + 2c/m)^e$ on the interval $[c, 2c] \subseteq S$ (cf.~\cite[Lemma~4]{zhai2011}) to deduce Theorems~\ref{thm:main-gap}, \ref{thm:finiteness}, and~\ref{thm:zhai-limit}, and tabulates the constants for $e = 3, 4, 5, 6$.
+Section~\ref{sec:verification} documents the Lean~4 formalization, Palomar verification, ancillary exact-arithmetic audit script, and AI assistance disclosure.
+
+\section{Numerical Semigroups, Ap{\'e}ry Sets, and Downset Identities}
+\label{sec:apery-downset}
+
+Let $S \subseteq \N$ be a numerical semigroup with multiplicity $m = m(S)$, conductor $c = c(S)$, left-element count $n = n(S) = |S \cap [0, c)|$, minimal generating set $\MinGen(S)$, and embedding dimension $e = e(S) = |\MinGen(S)|$.
+We first record the classical boundary cases and a witness family needed for nonemptiness of~\eqref{eq:zhaiF}.
+
+\begin{proposition}[Boundary cases and interval semigroups]
+\label{prop:boundary-cases}
+Let $S$ be a numerical semigroup.
+\begin{enumerate}
+\item Always $1 \le e(S) \le m(S)$, and $c(S) = 0 \iff m(S) = 1 \iff e(S) = 1$.
+\item Always $c(S) \le m(S)\, n(S)$; in particular, if $m(S) = e(S)$, then $c(S) \le e(S)\, n(S)$.
+\item If $e(S) = 2$, then $2\, n(S) = c(S)$.
+\item For every integers $2 \le e \le m$, the interval semigroup $I_{m, e} := \langle m, m+1, \dots, m+e-1 \rangle$ is a numerical semigroup with $m(I_{m, e}) = m$ and $e(I_{m, e}) = e$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(1) Minimal generators are pairwise incongruent modulo $m = m(S)$: if $g_1 < g_2$ were minimal generators with $g_1 \equiv g_2 \pmod m$, then $g_2 = g_1 + k m$ for some $k \ge 1$, contradicting minimality of $g_2$.
+Hence $e(S) \le m(S)$.
+Clearly $c(S) = 0 \iff 1 \in S \iff m(S) = 1 \iff \MinGen(S) = \{1\} \iff e(S) = 1$.
+
+(2) If $c = 0$, the claim is trivial.
+If $c > 0$, then since $0 \in S$ and $m \in S$, every multiple $q m$ with $0 \le q m < c$ belongs to $S \cap [0, c)$.
+Hence the map $y \mapsto (m \lfloor y / m \rfloor,\, y \bmod m)$ injects $\{0, 1, \dots, c - 1\}$ into $(S \cap [0, c)) \times \{0, 1, \dots, m - 1\}$, giving $c \le m\, n$.
+When $m(S) = e(S)$, this gives $c(S) \le e(S)\, n(S)$.
+
+(3) If $e(S) = 2$, write $\MinGen(S) = \{a, b\}$ with $2 \le a < b$ and $\gcd(a, b) = 1$.
+By Sylvester's classical theorem, $c(S) = (a-1)(b-1)$, and for every $x \in [0, c(S))$ exactly one of $x$ and $c(S) - 1 - x$ belongs to $S$: indeed $c(S) - 1 = ab - a - b \notin S$, so both cannot lie in $S$; conversely, writing $x = u a + v b$ with $u \in \Z$ and $0 \le v \le a - 1$, if $x \notin S$ then $u \le -1$, so $c(S) - 1 - x = (-1 - u)a + (a - 1 - v)b \in S$.
+Hence $x \mapsto c(S) - 1 - x$ bijects $S \cap [0, c(S))$ with $[0, c(S)) \setminus S$, giving $2n(S) = c(S)$.
+
+(4) Since $e \ge 2$, both $m$ and $m + 1$ lie in $I_{m, e}$.
+For any $x \ge m^2$, writing $r = x \bmod m \in \{0, \dots, m-1\}$ gives $r(m+1) \le (m-1)(m+1) < m^2 \le x$ and $m \mid (x - r(m+1))$, so $x = k m + r(m+1) \in I_{m, e}$ with $k \ge 0$; thus $I_{m, e}$ is cofinite.
+Every nonzero element of $I_{m, e}$ is at least $m$, and every sum of two nonzero elements is at least $2m > m + e - 1$ (since $e \le m$), so $\MinGen(I_{m, e}) = \{m, m+1, \dots, m+e-1\}$, giving $m(I_{m, e}) = m$ and $e(I_{m, e}) = e$.
+\end{proof}
+
+\subsection{The Ap{\'e}ry set and Selmer's identity}
+
+For $0 \le r < m$, the $r$-th \emph{Ap{\'e}ry element} of $S$ modulo $m = m(S)$ is
+\[
+a_r := \min\{x \in S : x \equiv r \pmod m\},
+\]
+and the \emph{Ap{\'e}ry set} is $\Ap(S, m) = \{a_0, a_1, \dots, a_{m-1}\}$, with $a_0 = 0$.
+Let $\beta = \beta(S) := \max_{0 \le r < m} a_r$.
+By definition, $x \in S$ if and only if $x \ge a_{x \bmod m}$.
+
+\begin{lemma}[Maximum Ap{\'e}ry element and Selmer's identity~\cite{selmer1977}]
+\label{lem:apery-selmer}
+For any numerical semigroup $S$ with $m = m(S)$, $c = c(S)$, $n = n(S)$, and $\beta = \max_{0 \le r < m} a_r$:
+\begin{enumerate}
+\item If $c > 0$, then $\beta = c + m - 1$.
+\item Always
+\begin{equation}
+\label{eq:selmer}
+2 \sum_{r = 0}^{m - 1} a_r = 2 m (c - n) + m(m - 1).
+\end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) Since $c - 1 \notin S$, we have $c - 1 < a_{(c-1) \bmod m}$, and since $a_{(c-1) \bmod m} \equiv c - 1 \pmod m$ we must have $a_{(c-1) \bmod m} \ge c - 1 + m = c + m - 1$.
+Conversely, for every $r \in \{0, \dots, m-1\}$, the unique integer in $[c, c + m - 1]$ congruent to $r$ modulo $m$ belongs to $S$, so $a_r \le c + m - 1$.
+Hence $\beta = c + m - 1$.
+
+(2) In each residue class $r \in \{0, \dots, m-1\}$, the nonnegative integers outside $S$ are precisely $r + j m$ for $0 \le j < (a_r - r)/m$, whose count is $(a_r - r)/m$.
+Summing over $r = 0, \dots, m-1$ gives the genus $|\N \setminus S| = c - n = \frac{1}{m}\sum_{r=0}^{m-1} (a_r - r)$, and multiplying by $2m$ yields~\eqref{eq:selmer}.
+\end{proof}
+
+\subsection{The lexicographically minimal Ap{\'e}ry downset and exact Wilf identities}
+
+Now assume $e = e(S) = d + 1 \ge 2$ (so $d \ge 1$ and $c > 0$), and enumerate the non-multiplicity minimal generators as $g = (g_1, \dots, g_d)$ with $\{m, g_1, \dots, g_d\} = \MinGen(S)$ and $g_i > 0$.
+For any $x = (x_1, \dots, x_d) \in \N^d$ and any real weight vector $u = (u_1, \dots, u_d) \in \R^d$, write $w_u(x) := \sum_{i=1}^d u_i x_i$; in particular, $w_g(x) = \sum_{i=1}^d g_i x_i \in S$ for the generator tuple $g = (g_1, \dots, g_d)$.
+
+A finite subset $B \subseteq \N^d$ is a \emph{downset} (order ideal) if $0 \in B$ and whenever $x \in B$ and $y \in \N^d$ satisfies $y_i \le x_i$ for all $i \in \{1, \dots, d\}$, we have $y \in B$.
+For a downset $B \subseteq \N^d$, coordinate $i \in \{1, \dots, d\}$, and $x \in B$, write $x|_{i \leftarrow t}$ for the vector obtained from $x$ by replacing its $i$-th coordinate with $t$, and define the \emph{$i$-fiber ceiling}
+\[
+L_i(x) := \max\{t \in \N : x|_{i \leftarrow t} \in B\}.
+\]
+For any real weights $g \in \R^d$ and any real parameter $\beta \in \R$, define the \emph{unnormalized fiber-endpoint defect}
+\begin{equation}
+\label{eq:unnorm-defect}
+H(B, g, \beta) := \sum_{i=1}^d \sum_{x \in B} \bigl(\beta - w_g(x|_{i \leftarrow L_i(x)})\bigr).
+\end{equation}
+Whenever $w_g(x) \le \beta$ for all $x \in B$, every summand $\beta - w_g(x|_{i \leftarrow L_i(x)})$ is nonnegative because $x|_{i \leftarrow L_i(x)} \in B$, and in particular $H(B, g, \beta) \ge 0$.
+
+For our numerical semigroup $S$, every Ap{\'e}ry element $a_r$ has a representation $a_r = w_g(x)$ with $x \in \N^d$ (any $m$-term in a minimal-generator representation of $a_r$ would produce a strictly smaller element of $S$ in the same residue class modulo $m$).
+Let $x^{(r)} \in \N^d$ be the \emph{lexicographically smallest} vector satisfying $w_g(x^{(r)}) = a_r$, and set
+\begin{equation}
+\label{eq:apery-downset}
+B = B(S, g) := \{x^{(0)}, x^{(1)}, \dots, x^{(m-1)}\} \subseteq \N^d.
+\end{equation}
+
+\begin{lemma}[Properties of $B(S, g)$ and the fiber-reflection identity]
+\label{lem:downset-identities}
+Let $S$ be a numerical semigroup with $e = d + 1 \ge 2$, $m = m(S)$, $c = c(S) > 0$, $n = n(S)$, $\beta = \beta(S) = c + m - 1$, and non-multiplicity minimal generators $g = (g_1, \dots, g_d)$.
+Let $B = B(S, g)$ be defined by~\eqref{eq:apery-downset}, let $H := H(B, g, \beta)$, and let $\eta := H / (m\beta) \ge 0$.
+Then:
+\begin{enumerate}
+\item $B$ is a downset of cardinality $|B| = m$ containing every standard basis vector $e_i$ ($1 \le i \le d$), $w_g(x) \le \beta$ for all $x \in B$, and the residue map $x \mapsto w_g(x) \bmod m$ is injective on $B$.
+\item For any finite downset $B' \subseteq \N^d$, any $g' \in \R^d$, and any $\beta' \in \R$,
+\begin{equation}
+\label{eq:fiber-reflection}
+H(B', g', \beta') = d\, |B'|\, \beta' - (d + 1) \sum_{x \in B'} w_{g'}(x).
+\end{equation}
+\item In particular, for $B = B(S, g)$,
+\begin{equation}
+\label{eq:wilf-identities}
+e\, n - c = \beta\, \eta - \frac{(e - 2)(m - 1)}{2}
+\qquad \text{and} \qquad
+n = \frac{\beta(1 + \eta)}{e} - \frac{m - 1}{2}.
+\end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) Since $w_g(x^{(r)}) = a_r$ are pairwise incongruent modulo $m$, the vectors $x^{(r)}$ are distinct, so $|B| = m$, $w_g(x) \le \beta$ on $B$, and $x \mapsto w_g(x) \bmod m$ is injective on $B$.
+To check downward closure, suppose $x = x^{(r)} \in B$ and $y \le x$ coordinatewise.
+First, $w_g(y) \in \Ap(S, m)$: if $w_g(y) = m + s$ for some $s \in S$, then $w_g(x) = m + (s + w_g(x - y))$ with $s + w_g(x - y) \in S$, contradicting $w_g(x) = a_r$.
+Second, $y$ is lexicographically minimal for $w_g(y)$: if $y' <_{\mathrm{lex}} y$ satisfied $w_g(y') = w_g(y)$, then $y' + (x - y) <_{\mathrm{lex}} x$ would satisfy $w_g(y' + (x - y)) = w_g(x) = a_r$, contradicting minimality of $x$.
+Thus $y \in B$.
+Finally, each minimal generator $g_i$ lies in $\Ap(S, m)$ (as $g_i - m \notin S$ by minimality) and has the unique representation $e_i$ in $\{g_1, \dots, g_d\}$ (again by minimality), so $e_i \in B$.
+
+(2) Partition $B'$ into $i$-fibers $F = \{x|_{i \leftarrow t} : 0 \le t \le L\}$ for each base point $x$ with $x_i = 0$ and ceiling $L = L_i(x)$.
+On $F$, reflection $t \mapsto L - t$ gives $\sum_{t=0}^L t = \frac{1}{2} L(L+1)$, so $\sum_{y \in F} L_i(y) = (L+1)L = 2\sum_{y \in F} y_i$.
+Summing over all $i$-fibers gives $\sum_{y \in B'} L_i(y) = 2\sum_{y \in B'} y_i$.
+Since $w_{g'}(y|_{i \leftarrow L_i(y)}) = w_{g'}(y) + g'_i(L_i(y) - y_i)$, summing over $y \in B'$ gives
+\begin{equation}
+\label{eq:single-coord-slack}
+\sum_{y \in B'} \bigl(\beta' - w_{g'}(y|_{i \leftarrow L_i(y)})\bigr)
+= |B'|\,\beta' - \sum_{y \in B'} w_{g'}(y) - g'_i \sum_{y \in B'} y_i.
+\end{equation}
+Summing~\eqref{eq:single-coord-slack} over $i = 1, \dots, d$ and using $\sum_{i=1}^d g'_i y_i = w_{g'}(y)$ yields~\eqref{eq:fiber-reflection}.
+
+(3) Applying~\eqref{eq:fiber-reflection} to $B = B(S, g)$ with $|B| = m$, $d = e - 1$, and $\sum_{x \in B} w_g(x) = \sum_{r=0}^{m-1} a_r$ gives
+\[
+m \beta \eta = H = (e - 1) m \beta - e \sum_{r=0}^{m-1} a_r.
+\]
+Substituting Selmer's identity~\eqref{eq:selmer}, namely $\sum_{r=0}^{m-1} a_r = m(c - n) + \frac{1}{2} m(m - 1)$, dividing by $m > 0$, and using $\beta = c + m - 1$ yields
+\[
+\beta \eta = (e - 1)(c + m - 1) - e(c - n) - \frac{e(m - 1)}{2}
+= e n - c + \frac{(e - 2)(m - 1)}{2},
+\]
+which rearranges to both identities in~\eqref{eq:wilf-identities}.
+\end{proof}
+
+Notice that dropping the nonnegative term $\beta \eta$ from~\eqref{eq:wilf-identities} yields $n/c \ge 1/e - (m - 1)/(2c)$ (since $\beta \ge c$); combined with Lemma~\ref{lem:conductor-factorization} and $c \ge m$, which force $m/c \to 0$ as $c \to \infty$ (or $m \to \infty$) at fixed $e$, this recovers Zhai's asymptotic estimate $n/c \ge 1/e - o(1)$.
+Improving $1/e - o(1)$ to a strict gap $1/e + b_e$ therefore reduces to proving a uniform positive lower bound $\eta \ge \delta_{e-1} > 0$ independent of $m$ and $c$ whenever $m > e \ge 3$.
+
+\section{Finite Downset Deficit, Simplex Obstruction, and Quadratic Conductor Threshold}
+\label{sec:finite-deficit}
+
+For integers $d \ge 1$ and $h \ge 0$, denote the discrete $d$-simplex of height $h$ by
+\[
+P_h = P_{d, h} := \left\{x \in \N^d : \sum_{i=1}^d x_i \le h\right\},
+\qquad |P_h| = \binom{h + d}{d}.
+\]
+Notice that $|P_0| = 1$ and $|P_1| = d + 1$.
+This section proves two finite combinatorial lemmas---Lemma~\ref{lem:defect-half-beta} giving $H \ge \beta/2$ for every non-simplex downset containing the coordinate unit vectors, and Lemma~\ref{lem:simplex-no-sdr} giving a general abelian-group obstruction against injective homomorphisms on a discrete simplex $P_h$ ($d, h \ge 2$)---then deduces in Corollary~\ref{cor:eta-1-over-2m} that $B(S, g) \neq P_h$ and $\eta(S) \ge 1/(2m)$ whenever $m > e \ge 3$, which yields Theorem~\ref{thm:quadratic-conductor}.
+
+\begin{lemma}[Finite weighted-downset endpoint-defect bound]
+\label{lem:defect-half-beta}
+Let $d \ge 1$, let $B \subseteq \N^d$ be a finite downset containing every unit vector $e_1, \dots, e_d$, let $g \in \R_{>0}^d$, and let $\beta \in \R$ satisfy $w_g(x) \le \beta$ for all $x \in B$.
+If $B \neq P_h$ for every $h \in \N$, then
+\[
+H(B, g, \beta) \ge \frac{\beta}{2}.
+\]
+\end{lemma}
+
+\begin{proof}
+Since $e_i \in B$, we have $0 < g_i = w_g(e_i) \le \beta$ for all $i$.
+Let $\mathrm{Below} := \{z \in \N^d : w_g(z) \le \beta\}$, which is finite because $\min_i g_i > 0$.
+We split into two cases according to whether $B$ is a proper subset of $\mathrm{Below}$.
+
+\emph{Case 1: $B \subsetneq \mathrm{Below}$.}
+(This minimal-hole argument also occurs in~\cite{yu2026second} and yields the stronger bound $H \ge \beta$.)
+Pick $z^{(0)} \in \mathrm{Below} \setminus B$ minimizing $\sum_{i=1}^d z^{(0)}_i$.
+Since $0 \in B$, we have $\sum_{i=1}^d z^{(0)}_i \ge 1$.
+For each $i$ with $z^{(0)}_i \ge 1$, let $y := z^{(0)} - e_i$.
+Then $w_g(y) = w_g(z^{(0)}) - g_i < \beta$ and $\sum_j y_j < \sum_j z^{(0)}_j$, so $y \in B$ by minimality of $z^{(0)}$.
+Since $y|_{i \leftarrow z^{(0)}_i} = z^{(0)} \notin B$, the $i$-fiber of $y$ has ceiling $L_i(y) = z^{(0)}_i - 1$ and consists of the $z^{(0)}_i$ points $F_i := \{z^{(0)}|_{i \leftarrow t} : 0 \le t \le z^{(0)}_i - 1\} \subseteq B$.
+Every $x \in F_i$ has fiber endpoint $y$, so its $i$-slack equals $\beta - w_g(y) = \beta - w_g(z^{(0)}) + g_i$.
+Because all fiber slacks are nonnegative, the total $i$-coordinate contribution to $H$ is at least $z^{(0)}_i(\beta - w_g(z^{(0)}) + g_i)$ (which also holds trivially when $z^{(0)}_i = 0$).
+Summing over $i = 1, \dots, d$ yields
+\begin{align*}
+H &\ge \sum_{i=1}^d z^{(0)}_i \bigl(\beta - w_g(z^{(0)}) + g_i\bigr)
+= \left(\sum_{i=1}^d z^{(0)}_i\right)\bigl(\beta - w_g(z^{(0)})\bigr) + w_g(z^{(0)}) \\
+&\ge 1 \cdot \bigl(\beta - w_g(z^{(0)})\bigr) + w_g(z^{(0)}) = \beta \ge \frac{\beta}{2}.
+\end{align*}
+
+\emph{Case 2: $B = \mathrm{Below}$.}
+For each $i \in \{1, \dots, d\}$, set $h_i := \lfloor \beta / g_i \rfloor \ge 1$, so $h_i g_i \le \beta < (h_i + 1) g_i$.
+Let $h := \min_i h_i \ge 1$, attained at some coordinate $i_G$.
+
+If $h_i = h$ for every $i$, then $\beta/(h+1) < g_i \le \beta/h$ for all $i$.
+Hence $\sum_i x_i \le h$ implies $w_g(x) \le (\beta/h) \sum_i x_i \le \beta$ (so $x \in B$), whereas $\sum_i x_i \ge h + 1$ implies $w_g(x) > (\beta/(h+1)) \sum_i x_i \ge \beta$ (so $x \notin B$).
+Thus $B = P_h$, contradicting the hypothesis.
+
+Therefore there exists a coordinate $i_a \neq i_G$ with $h_{i_a} \ge h + 1$.
+Write $G := g_{i_G}$ and $a := g_{i_a}$, so
+\[
+(h + 1)a \le \beta, \qquad h G \le \beta < (h + 1)G, \qquad \text{and hence } 0 < a < G.
+\]
+We lower-bound $H$ by the $i_G$-coordinate slack alone, summed over $h + 1$ pairwise disjoint $i_G$-fibers lying in the $(i_a, i_G)$-plane.
+For integers $u, t \ge 0$, write $p(u, t) := u e_{i_a} + t e_{i_G}$, which has weight $w_g(p(u, t)) = ua + tG$.
+First, the axis fiber $F_{\mathrm{axis}} := \{p(0, t) : 0 \le t \le h\} \subseteq B$ has ceiling $L_{i_G} = h$ and contributes
+\[
+\sum_{x \in F_{\mathrm{axis}}} \bigl(\beta - w_g(x|_{i_G \leftarrow L_{i_G}(x)})\bigr) = (h + 1)(\beta - h G).
+\]
+Next, for each $k \in \{0, 1, \dots, h - 1\}$, define the integer
+\[
+s_k := \left\lfloor \frac{\beta - (k + 1)G}{a} \right\rfloor + 1 \ge 1.
+\]
+By definition of floor,
+\begin{equation}
+\label{eq:sk-bounds}
+(k + 1)G - a \le \beta - s_k a < (k + 1)G.
+\end{equation}
+Since $a < G$, the intervals $[(k+1)G - a, (k+1)G)$ for $k = 0, \dots, h - 1$ are pairwise disjoint, so the integers $s_0, \dots, s_{h-1} \ge 1$ are pairwise distinct.
+For each $k < h$,~\eqref{eq:sk-bounds} gives $s_k a + k G \le \beta - (G - a) < \beta < s_k a + (k + 1)G$.
+Consequently, $F_k := \{p(s_k, t) : 0 \le t \le k\}$ is an $i_G$-fiber of $B$ with ceiling $L_{i_G} = k$, and each of its $k + 1$ points has $i_G$-slack
+\[
+\beta - (s_k a + k G) \ge G - a.
+\]
+Since $F_{\mathrm{axis}}, F_0, \dots, F_{h-1}$ are pairwise disjoint subsets of $B$ and $\sum_{k=0}^{h-1}(k + 1) = h(h+1)/2$, we obtain
+\begin{align*}
+H &\ge (h + 1)(\beta - h G) + \frac{h(h + 1)}{2}(G - a) \\
+  &= (h + 1)\beta - \frac{h(h + 1)}{2}(a + G) \\
+  &= (h + 1)\beta - \frac{h}{2}\bigl((h + 1)a\bigr) - \frac{h + 1}{2}(h G) \\
+  &\ge (h + 1)\beta - \frac{h}{2}\beta - \frac{h + 1}{2}\beta = \frac{\beta}{2},
+\end{align*}
+using $(h + 1)a \le \beta$ and $h G \le \beta$ in the last inequality.
+\end{proof}
+
+\begin{remark}[Sharpness of Lemma~\ref{lem:defect-half-beta}]
+\label{rem:lemma1-sharp}
+The constant $1/2$ in Lemma~\ref{lem:defect-half-beta} is sharp.
+For $d = 2$, $g = (1, 2)$, and $\beta = 2$, the full sublevel set is $B = \{(0,0), (1,0), (2,0), (0,1)\} \neq P_h$, which has $L_1 = (2, 2, 2, 0)$ and $L_2 = (1, 0, 0, 1)$, giving endpoint slacks $(0, 0, 0, 0)$ along coordinate~$1$ and $(0, 1, 0, 0)$ along coordinate~$2$, hence $H = 1 = \beta/2$.
+\end{remark}
+
+\begin{lemma}[Discrete simplex residue obstruction]
+\label{lem:simplex-no-sdr}
+Let $d \ge 2$ and $h \ge 2$.
+For every finite abelian group $G$ of order $|G| = |P_h| = \binom{h + d}{d}$ and every group homomorphism $\varphi \colon \Z^d \to G$, the restriction of $\varphi$ to $P_h \subseteq \N^d \subseteq \Z^d$ is not injective.
+\end{lemma}
+
+\begin{proof}
+(This signed-difference counting obstruction also occurs in~\cite{yu2026second}, and a sign-flipped variant appears in~\cite[Lemma~4.1]{svoray2026}.)
+For $z \in \Z^d$, write $z^+, z^- \in \N^d$ for its positive and negative parts, so $z = z^+ - z^-$.
+Consider the finite signed test set
+\[
+D := \left\{ z \in \Z^d : \sum_{i=1}^d z^+_i \le h - 1 \text{ and } \sum_{i=1}^d z^-_i \le 1 \right\}.
+\]
+Clearly $D$ contains the disjoint union of $P_{h-1} \subseteq \N^d$ (where $z^- = 0$) and the image of the injective map
+\[
+\Sigma_A := \bigl\{(i, x) \in \{1, \dots, d\} \times P_{h-1} : x_i = 0\bigr\} \longrightarrow D,
+\qquad (i, x) \longmapsto x - e_i.
+\]
+For each $i \in \{1, \dots, d\}$, the slice $\{x \in P_{h-1} : x_i = 0\}$ is in bijection with the $(d-1)$-dimensional simplex $P_{d-1, h-1}$ of cardinality $\binom{h + d - 2}{d - 1}$, so $|\Sigma_A| = d\binom{h + d - 2}{d - 1}$.
+On the other hand, $P_h = P_{h-1} \sqcup F_h$, where the top face $F_h = \{x \in \N^d : \sum_i x_i = h\}$ has cardinality $\binom{h + d - 1}{d - 1}$.
+Because $d \ge 2$ and $h \ge 2$, we have $(d - 1)(h - 1) \ge 1$, so $d h > h + d - 1$ and therefore
+\[
+|\Sigma_A| = d \binom{h + d - 2}{d - 1}
+= \frac{d h}{h + d - 1} \binom{h + d - 1}{d - 1} > |F_h|.
+\]
+Consequently $|D| \ge |P_{h-1}| + |\Sigma_A| > |P_{h-1}| + |F_h| = |P_h| = |G|$.
+By the pigeonhole principle, there exist distinct $z_1, z_2 \in D$ with $\varphi(z_1) = \varphi(z_2)$.
+Set $u := (z_1 - z_2)^+ \in \N^d$ and $v := (z_1 - z_2)^- \in \N^d$.
+Then $u - v = z_1 - z_2 \neq 0$, so $u \neq v$, while $\varphi(u) - \varphi(v) = \varphi(z_1 - z_2) = 0$, i.e.\ $\varphi(u) = \varphi(v)$.
+Moreover, for every coordinate $i$, $(z_{1,i} - z_{2,i})^+ \le z^+_{1,i} + z^-_{2,i}$ and $(z_{1,i} - z_{2,i})^- \le z^-_{1,i} + z^+_{2,i}$, so
+\[
+\sum_{i=1}^d u_i \le \sum_{i=1}^d z^+_{1,i} + \sum_{i=1}^d z^-_{2,i} \le (h - 1) + 1 = h,
+\qquad
+\sum_{i=1}^d v_i \le \sum_{i=1}^d z^-_{1,i} + \sum_{i=1}^d z^+_{2,i} \le 1 + (h - 1) = h.
+\]
+Thus $u, v \in P_h$ are distinct elements with $\varphi(u) = \varphi(v)$, proving that $\varphi|_{P_h}$ is not injective.
+\end{proof}
+
+Combining Lemmas~\ref{lem:downset-identities}, \ref{lem:defect-half-beta}, and~\ref{lem:simplex-no-sdr} yields the finite-multiplicity deficit lower bound and Theorem~\ref{thm:quadratic-conductor}.
+
+\begin{corollary}[Finite-multiplicity relative deficit]
+\label{cor:eta-1-over-2m}
+Let $S$ be a numerical semigroup with $e = d + 1 \ge 3$ ($d \ge 2$) and $m = m(S) > e$.
+Then the lexicographic Ap{\'e}ry downset $B = B(S, g)$ satisfies $B \neq P_h$ for every $h \in \N$, and its normalized defect satisfies
+\[
+\eta(S) = \frac{H(B, g, \beta)}{m \beta} \ge \frac{1}{2m}.
+\]
+\end{corollary}
+
+\begin{proof}
+Suppose $B = P_h$ for some $h \in \N$.
+Then $\binom{h + d}{d} = |P_h| = |B| = m > d + 1$.
+Since $|P_0| = 1$ and $|P_1| = d + 1$, we must have $h \ge 2$.
+Applying Lemma~\ref{lem:simplex-no-sdr} to $G = \Z/m\Z$ and $\varphi(z) = \sum_{i=1}^d g_i z_i \bmod m$ contradicts the residue injectivity of $B$ in Lemma~\ref{lem:downset-identities}(1).
+Thus $B \neq P_h$ for all $h \in \N$.
+By Lemma~\ref{lem:defect-half-beta} and Lemma~\ref{lem:downset-identities}(1), $H(B, g, \beta) \ge \beta/2$, and dividing by $m \beta > 0$ gives $\eta(S) \ge 1/(2m)$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:quadratic-conductor}]
+Since $e \le m$, either $m = e$ or $m > e$.
+If $m = e$, then $c \le e n$ by Proposition~\ref{prop:boundary-cases}(2).
+If $m > e$, then $c > 0$, $\beta = c + m - 1$, and by Lemma~\ref{lem:downset-identities}(3) and Corollary~\ref{cor:eta-1-over-2m},
+\[
+e n - c = \beta \eta - \frac{(e - 2)(m - 1)}{2}
+\ge \frac{\beta}{2m} - \frac{(e - 2)(m - 1)}{2}
+= \frac{(c + m - 1) - m(e - 2)(m - 1)}{2m} \ge 0.
+\qedhere
+\]
+\end{proof}
+
+\begin{remark}
+\label{rem:quad-example}
+Theorem~\ref{thm:quadratic-conductor} gives an explicit quadratic conductor threshold for any fixed $(m, e)$ with $m > e \ge 3$ directly from Lemmas~\ref{lem:defect-half-beta} and~\ref{lem:simplex-no-sdr}; for instance, at $(m, e) = (25, 5)$ (the first multiplicity beyond the $m \le 24$ fixed-multiplicity range cited in~\cite{collier2026}), Wilf's inequality holds whenever $c(S) \ge 25 \cdot 3 \cdot 24 - 24 = 1776$.
+Whereas Yu~\cite{yu2026additive,yu2026second} bounds $H$ in terms of the second-smallest minimal generator $a$, Lemma~\ref{lem:defect-half-beta} bounds $H$ in terms of $\beta = c + m - 1$, yielding a conductor threshold independent of $a$.
+\end{remark}
+
+\section{Uniform Relative Deficit for \texorpdfstring{$m > e \ge 3$}{m > e >= 3}}
+\label{sec:uniform-deficit}
+
+We now remove the $1/m$ decay from Corollary~\ref{cor:eta-1-over-2m} and establish a uniform positive lower bound $\eta(S) \ge \delta_d$ depending only on $d = e - 1 \ge 2$.
+Throughout this section, fix $d \ge 2$ and write $\gamma = \gamma_d$, $v = v_d$, $r = r_d$, $t = t_d$, $M_0 = M_0(d)$, and $\delta = \delta_d$ as defined in~\eqref{eq:constants-aux}--\eqref{eq:constants-main}.
+
+Given a finite downset $B \subseteq \N^d$ of cardinality $|B| = m > 0$ and normalized positive real weights $\lambda \in \R_{>0}^d$ satisfying $w_\lambda(x) \le 1$ on $B$, define for each coordinate $i \in \{1, \dots, d\}$ and $x \in B$ the \emph{normalized capacity} and \emph{normalized fiber slack}:
+\[
+C_i(x) := 1 - \sum_{j \neq i} \lambda_j x_j = 1 - w_\lambda(x|_{i \leftarrow 0}),
+\qquad
+S_i(x) := 1 - w_\lambda(x|_{i \leftarrow L_i(x)}) = C_i(x) - \lambda_i L_i(x).
+\]
+Then $0 \le S_i(x) \le C_i(x) \le 1$, and the unnormalized defect at level $1$ is $H_1 := H(B, \lambda, 1) = \sum_{i=1}^d \sum_{x \in B} S_i(x)$.
+When $\lambda_i = g_i / \beta$, scaling homogeneity gives $H_1 = H(B, g, \beta)/\beta = m\eta$, so $\eta = H_1 / m$.
+
+\subsection{Sub-lemma 4.1: Coarse-coordinate elimination}
+
+\begin{lemma}[Uniform upper bound on normalized mesh sizes]
+\label{lem:all-mesh-small}
+Let $d \ge 2$, let $B \subseteq \N^d$ be a finite downset of cardinality $|B| = m > M_0(d)$, and let $\lambda \in \R_{>0}^d$ satisfy $w_\lambda(x) \le 1$ for all $x \in B$.
+If $H_1 / m < \delta_d$, then $\lambda_i < \gamma_d$ for every $i \in \{1, \dots, d\}$.
+\end{lemma}
+
+\begin{proof}
+\emph{Step 1: At least one coordinate is tiny ($\exists j,\ \lambda_j \le r$).}
+Suppose for contradiction that $\lambda_l > r$ for every $l \in \{1, \dots, d\}$.
+For every $x \in B$ and every $l$, $\lambda_l x_l \le w_\lambda(x) \le 1$, so $x_l \le \lfloor 1/\lambda_l \rfloor$.
+Thus $B$ embeds into $\prod_{l=1}^d \{0, 1, \dots, \lfloor 1/\lambda_l \rfloor\}$, giving
+\[
+m = |B| \le \prod_{l=1}^d \left(\left\lfloor \frac{1}{\lambda_l} \right\rfloor + 1\right)
+\le \left(1 + \frac{1}{r}\right)^d = M_0,
+\]
+contradicting $m > M_0$.
+Hence there exists $j \in \{1, \dots, d\}$ with $a := \lambda_j \le r$.
+
+\emph{Step 2: Suppose some coordinate $i$ has $b := \lambda_i \ge \gamma$.}
+Since $r = v\gamma/32 < \gamma$, we have $i \neq j$.
+By~\eqref{eq:single-coord-slack} and~\eqref{eq:fiber-reflection} at level $1$,
+\[
+\sum_{x \in B} S_j(x) = m - \sum_{x \in B} w_\lambda(x) - a \sum_{x \in B} x_j
+\qquad\text{and}\qquad
+0 \le H_1 = d m - (d + 1) \sum_{x \in B} w_\lambda(x).
+\]
+From the second relation $\sum_{x \in B} w_\lambda(x) \le \frac{d}{d+1} m$, so $m - \sum_{x \in B} w_\lambda(x) \ge \frac{1}{d+1} m = 4 v m$.
+Meanwhile, $\sum_{x \in B} S_j(x) \le H_1 < m\delta \le v m$.
+Combining these gives $a \sum_{x \in B} x_j \ge 3 v m$, and by fiber reflection $\sum_{x \in B} L_j(x) = 2\sum_{x \in B} x_j$, so
+\[
+\sum_{x \in B} a L_j(x) \ge 6 v m.
+\]
+Define the wide subset $B_{\mathrm{wide}} := \{x \in B : a L_j(x) \ge 2 v\}$.
+Since $a L_j(x) \le w_\lambda(x|_{j \leftarrow L_j(x)}) \le 1$ on $B$ and $a L_j(x) < 2 v$ on $B \setminus B_{\mathrm{wide}}$, we get
+\[
+6 v m \le \sum_{x \in B} a L_j(x) \le |B_{\mathrm{wide}}| + 2 v m,
+\qquad \text{hence } |B_{\mathrm{wide}}| \ge 4 v m.
+\]
+
+\emph{Step 3: At least half of every wide $j$-fiber has $i$-slack at least $r$.}
+Because $L_j(x)$ depends only on $x|_{j \leftarrow 0}$, $B_{\mathrm{wide}}$ is a disjoint union of complete $j$-fibers $\mathrm{Fib}(x^{(0)}) = \{x^{(0)}|_{j \leftarrow k} : 0 \le k \le L\}$, where $x^{(0)} \in B$ satisfies $x^{(0)}_j = 0$ and $L = L_j(x^{(0)})$ satisfies $a L \ge 2 v$.
+Fix one such base $x^{(0)}$ and write $x^{(k)} := x^{(0)}|_{j \leftarrow k}$ for $0 \le k \le L$.
+Since $i \neq j$, the $i$-capacity decreases linearly along the fiber:
+\[
+C_i(x^{(k)}) = C_i(x^{(0)}) - a k.
+\]
+Moreover, setting $Q_{\max} := 128\,d(d+1) = 1/\gamma$, we have for every $k \le L$ that $\gamma L_i(x^{(k)}) \le b L_i(x^{(k)}) \le w_\lambda(x^{(k)}|_{i \leftarrow L_i(x^{(k)})}) \le 1$, so $L_i(x^{(k)}) \in \{0, 1, \dots, Q_{\max}\}$.
+
+Partition the small-slack indices $\mathrm{Bad} := \{k \in \{0, \dots, L\} : S_i(x^{(k)}) < r\}$ by the value $q = L_i(x^{(k)})$ into $\mathrm{Bad}_q := \{k \in \mathrm{Bad} : L_i(x^{(k)}) = q\}$.
+If $\mathrm{Bad}_q$ is nonempty, let $k_{\min} = \min \mathrm{Bad}_q$.
+For any $k \in \mathrm{Bad}_q$, we have $k \ge k_{\min}$ and
+\[
+0 \le S_i(x^{(k)}) = C_i(x^{(0)}) - a k - b q = S_i(x^{(k_{\min})}) - a(k - k_{\min}) < r - a(k - k_{\min}),
+\]
+so $k - k_{\min} \le \lfloor r/a \rfloor$.
+Therefore $|\mathrm{Bad}_q| \le \lfloor r/a \rfloor + 1 \le 2 r / a$ (using $a \le r$).
+Summing over $q = 0, \dots, Q_{\max}$ and using $Q_{\max} + 1 \le 2 Q_{\max} = 2/\gamma$, $r = v\gamma/32$, and $a L \ge 2 v$ gives
+\[
+|\mathrm{Bad}| \le (Q_{\max} + 1) \frac{2 r}{a} \le \frac{4 r}{\gamma a} = \frac{v}{8 a} \le \frac{L}{16} < \frac{L + 1}{2}.
+\]
+Thus at least $(L + 1)/2$ elements $y \in \mathrm{Fib}(x^{(0)})$ satisfy $S_i(y) \ge r$, so
+\[
+\sum_{y \in \mathrm{Fib}(x^{(0)})} S_i(y) \ge \frac{r}{2} |\mathrm{Fib}(x^{(0)})|.
+\]
+Summing over all disjoint fibers composing $B_{\mathrm{wide}}$ yields
+\[
+H_1 \ge \sum_{y \in B} S_i(y) \ge \sum_{y \in B_{\mathrm{wide}}} S_i(y) \ge \frac{r}{2} |B_{\mathrm{wide}}| \ge 2 v r m \ge m \delta > H_1,
+\]
+a contradiction.
+Hence $\lambda_i < \gamma$ for every $i$.
+\end{proof}
+
+\subsection{Sub-lemma 4.2: Two-sweep discrete conditional coordinate refresh}
+
+The key geometric step shows that when every mesh size $\lambda_i$ is smaller than $\gamma_d$ and $\eta < \delta_d$, the downset $B$ contains every lattice point in the scaled simplex $\{w_\lambda(y) \le t_d\}$.
+To avoid measure-theoretic machinery and keep the proof completely finitary (matching the Lean formalization directly), we model a two-sweep Gibbs sampler on $B$ over a finite uniform clock space whose size is divisible by every fiber cardinality $L_i(x) + 1 \le m$.
+
+\begin{lemma}[Inner scaled simplex containment]
+\label{lem:mesh-simplex-in-B}
+Let $d \ge 2$, let $B \subseteq \N^d$ be a finite downset of cardinality $|B| = m > 0$, and let $\lambda \in \R_{>0}^d$ satisfy $\lambda_i < \gamma_d$ for all $i$ and $w_\lambda(x) \le 1$ for all $x \in B$.
+If $H_1 / m < \delta_d$, then every $y \in \N^d$ with $w_\lambda(y) \le t_d$ belongs to $B$.
+\end{lemma}
+
+\begin{proof}
+Fix $y \in \N^d$ with $w_\lambda(y) \le t$, and set $z_i := \lambda_i y_i \ge 0$, so $\sum_{i=1}^d z_i \le t$.
+Define the finite clock parameters
+\[
+M := m!, \qquad Q := 1024\, d^2 (d + 1), \qquad N_u := Q M,
+\]
+and the request quotas
+\[
+K_1 := 4 d M = N_u \frac{\gamma}{2}, \qquad K_2 := 8 d M = N_u \gamma.
+\]
+For every $x \in B$ and every coordinate $i \in \{1, \dots, d\}$, the $i$-fiber of $x$ has size $L_i(x) + 1 \le |B| = m$, so $(L_i(x) + 1) \mid M \mid N_u$; write $D_i(x) := N_u / (L_i(x) + 1) \in \N_{>0}$.
+
+\emph{Step 1: Single-step refresh, exact uniformity, and rounding.}
+For $i \in \{1, \dots, d\}$, $x \in B$, and $u \in \{0, \dots, N_u - 1\}$, define the deterministic coordinate refresh
+\[
+R_i(x, u) := x|_{i \leftarrow \lfloor u / D_i(x) \rfloor} \in B.
+\]
+Define $\Phi_i \colon B \times \{0, \dots, N_u - 1\} \to B \times \{0, \dots, N_u - 1\}$ by
+\[
+\Phi_i(x, u) := \bigl(R_i(x, u),\ x_i D_i(x) + (u \bmod D_i(x))\bigr).
+\]
+Since $D_i(R_i(x, u)) = D_i(x)$ (both points lie in the same $i$-fiber), $0 \le x_i \le L_i(x)$, and $0 \le u \bmod D_i(x) < D_i(x)$, the map $\Phi_i$ preserves $B \times \{0, \dots, N_u - 1\}$ and is an involution: $\Phi_i(\Phi_i(x, u)) = (x, u)$.
+Therefore, for any function $f \colon B \to \R$,
+\begin{equation}
+\label{eq:refresh-uniform}
+\sum_{x \in B} \sum_{u = 0}^{N_u - 1} f(R_i(x, u)) = N_u \sum_{x \in B} f(x).
+\end{equation}
+Furthermore, writing $U := u / N_u \in [0, 1)$ and $x' := R_i(x, u)$, we have $u / D_i(x) = U(L_i(x) + 1)$, hence $U(L_i(x) + 1) - 1 < x'_i \le U(L_i(x) + 1)$.
+Multiplying by $\lambda_i$ and substituting $\lambda_i L_i(x) = C_i(x) - S_i(x)$ yields the rounding inequalities
+\begin{equation}
+\label{eq:refresh-rounding}
+U C_i(x) - \lambda_i - S_i(x) \le \lambda_i x'_i \le U\bigl(C_i(x) - S_i(x) + \lambda_i\bigr) \le U C_i(x) + \lambda_i.
+\end{equation}
+
+\emph{Step 2: Two-sweep trajectories.}
+Consider the finite trajectory space $\Omega := B \times \{0, \dots, N_u - 1\}^{2d}$, of cardinality $m N_u^{2d}$.
+For $(x_0, u) \in \Omega$ with $u = (u_0, \dots, u_{2d-1})$, define $X_0 = x_0$ and recursively, for $k = 0, \dots, 2d - 1$,
+\[
+X_{k+1} := R_{i(k)}(X_k, u_k),
+\]
+where $i(k) \in \{1, \dots, d\}$ denotes the coordinate $(k \bmod d) + 1$ (so steps $0, \dots, d-1$ form Sweep~1 across coordinates $1, \dots, d$, and steps $d, \dots, 2d-1$ form Sweep~2 across coordinates $1, \dots, d$).
+By induction on $k$ using~\eqref{eq:refresh-uniform}, every marginal $X_k$ is exactly uniform on $B$: for every $f \colon B \to \R$ and $0 \le k \le 2d$,
+\begin{equation}
+\label{eq:traj-uniform}
+\sum_{(x_0, u) \in \Omega} f(X_k(x_0, u)) = N_u^{2d} \sum_{x \in B} f(x).
+\end{equation}
+
+\emph{Step 3: Good request trajectories vs.\ bad second-sweep slacks.}
+For each step $k \in \{0, \dots, 2d - 1\}$, state $x \in B$, and clock $w \in \{0, \dots, N_u - 1\}$, define the step-request predicate $\mathrm{Req}_k(x, w)$ as follows (with $i = i(k)$):
+\begin{itemize}
+\item If $k < d$ (Sweep~1): $w < K_1$.
+\item If $k \ge d$ (Sweep~2) and $C_i(x) \ge z_i + 5\gamma$: $\frac{z_i + 2\gamma}{C_i(x)} \le \frac{w}{N_u} \le \frac{z_i + 3\gamma}{C_i(x)}$.
+\item If $k \ge d$ (Sweep~2) and $C_i(x) < z_i + 5\gamma$: $w < K_2$.
+\end{itemize}
+For every $x \in B$, the number of $w \in \{0, \dots, N_u - 1\}$ satisfying $\mathrm{Req}_k(x, w)$ is at least $K_1$ when $k < d$, and at least $K_2$ when $k \ge d$: in the second case, the real interval $I = [\frac{z_i + 2\gamma}{C_i(x)} N_u, \frac{z_i + 3\gamma}{C_i(x)} N_u]$ lies inside $[0, N_u)$ (as $z_i + 3\gamma < z_i + 5\gamma \le C_i(x)$) and has length $\frac{\gamma}{C_i(x)} N_u \ge \gamma N_u = K_2$ (as $C_i(x) \le 1$), so $|I \cap \Z| \ge K_2$.
+Let $\mathrm{GoodReq} := \{(x_0, u) \in \Omega : \forall k < 2d,\ \mathrm{Req}_k(X_k, u_k)\}$.
+By induction on the prefix length, every starting state $x_0 \in B$ contributes at least $K_1^d K_2^d$ trajectories to $\mathrm{GoodReq}$, hence
+\[
+|\mathrm{GoodReq}| \ge m K_1^d K_2^d = m N_u^{2d} \left(\frac{\gamma^2}{2}\right)^d.
+\]
+
+Now define the bad second-sweep slack event
+\[
+\mathrm{BadSlack} := \bigcup_{r=0}^{d-1} \mathrm{Bad}_r, \qquad
+\mathrm{Bad}_r := \bigl\{(x_0, u) \in \Omega : S_{r+1}(X_{d+r}) > \gamma\bigr\}.
+\]
+By Markov's inequality and exact uniformity~\eqref{eq:traj-uniform}, for each $r \in \{0, \dots, d-1\}$,
+\[
+\gamma\, |\mathrm{Bad}_r| \le \sum_{(x_0, u) \in \Omega} S_{r+1}(X_{d+r}) = N_u^{2d} \sum_{x \in B} S_{r+1}(x).
+\]
+Summing over $r = 0, \dots, d - 1$ and using $H_1 < m\delta \le m (\gamma/d) (\gamma^2/2)^d$ together with $d \ge 2$ gives
+\[
+\gamma\, |\mathrm{BadSlack}| \le \sum_{r=0}^{d-1} \gamma\, |\mathrm{Bad}_r|
+\le N_u^{2d} H_1 < m N_u^{2d} \frac{\gamma}{d} \left(\frac{\gamma^2}{2}\right)^d
+< \gamma m N_u^{2d} \left(\frac{\gamma^2}{2}\right)^d \le \gamma\, |\mathrm{GoodReq}|.
+\]
+Hence $|\mathrm{BadSlack}| < |\mathrm{GoodReq}|$, so there exists a winning trajectory $(x_0, u) \in \mathrm{GoodReq} \setminus \mathrm{BadSlack}$.
+
+\emph{Step 4: Tracking the winning trajectory.}
+Along this fixed trajectory $(x_0, u)$:
+\begin{enumerate}
+\item \emph{Sweep~1.} After step $k < d$ refreshes coordinate $i = k + 1$ with $U_k = u_k/N_u < K_1/N_u = \gamma/2$, the upper rounding bound~\eqref{eq:refresh-rounding} together with $C_i \le 1$, $S_i \ge 0$, and $\lambda_i < \gamma < 1$ gives
+\[
+\lambda_i X_{k+1, i} \le U_k(C_i - S_i + \lambda_i) < \frac{\gamma}{2}(1 + \gamma) < \gamma.
+\]
+Since subsequent Sweep~1 steps leave coordinate $i$ unchanged, at the end of Sweep~1 we have $\lambda_j X_{d, j} < \gamma$ for every $j \in \{1, \dots, d\}$.
+\item \emph{Sweep~2.} Note first that
+\[
+5 d \gamma = \frac{5}{128(d+1)} \le \frac{1}{16 d} = 1 - t
+\]
+(equivalently $5 d \le 8(d+1)$, which holds for all $d \ge 0$).
+We prove by induction on $r \in \{0, \dots, d\}$ that at state $X_{d+r}$:
+\begin{itemize}
+\item for every $j \le r$, $z_j \le \lambda_j X_{d+r, j} \le z_j + 5\gamma$;
+\item for every $j > r$, $\lambda_j X_{d+r, j} < \gamma$.
+\end{itemize}
+The base case $r = 0$ is the Sweep~1 conclusion.
+Assume the claim holds for $r < d$, and consider step $d + r$, which refreshes coordinate $i = r + 1$.
+For every $j \neq i$, either $j \le r$ (so $\lambda_j X_{d+r, j} \le z_j + 5\gamma$) or $j > r + 1$ (so $\lambda_j X_{d+r, j} < \gamma \le z_j + 5\gamma$).
+Hence
+\begin{align*}
+C_i(X_{d+r}) &= 1 - \sum_{j \neq i} \lambda_j X_{d+r, j}
+\ge 1 - \sum_{j \neq i} (z_j + 5\gamma) \\
+&= \left(1 - \sum_{j=1}^d z_j\right) + z_i - 5(d - 1)\gamma
+\ge (1 - t) + z_i - 5(d - 1)\gamma
+\ge z_i + 5\gamma.
+\end{align*}
+Therefore the active branch of $\mathrm{Req}_{d+r}$ fires, giving $U_{d+r} C_i(X_{d+r}) \in [z_i + 2\gamma, z_i + 3\gamma]$.
+Since $(x_0, u) \notin \mathrm{BadSlack}$, we also have $S_i(X_{d+r}) \le \gamma$, while $\lambda_i < \gamma$.
+By the rounding inequalities~\eqref{eq:refresh-rounding},
+\begin{align*}
+z_i &= (z_i + 2\gamma) - \gamma - \gamma \le U_{d+r} C_i(X_{d+r}) - \lambda_i - S_i(X_{d+r}) \\
+&\le \lambda_i X_{d+r+1, i}
+\le U_{d+r} C_i(X_{d+r}) + \lambda_i \le z_i + 4\gamma \le z_i + 5\gamma,
+\end{align*}
+and all coordinates $j \neq i$ are untouched, completing the induction.
+\end{enumerate}
+
+At $r = d$, the final state $X_{2d} \in B$ satisfies $\lambda_j y_j = z_j \le \lambda_j X_{2d, j}$, hence $y_j \le X_{2d, j}$, for every $j \in \{1, \dots, d\}$.
+Since $B$ is a downset, $y \in B$.
+\end{proof}
+
+\subsection{Sub-lemma 4.3: Finitary signed-bipyramid packing contradiction}
+
+\begin{lemma}[Residue injectivity contradicts the inner scaled simplex]
+\label{lem:no-mesh-sdr}
+There do not exist $d \ge 2$, integers $m > 0$ and $\beta > 0$, a finite subset $B \subseteq \N^d$ of cardinality $|B| = m$, and positive integer weights $g \in \N_{>0}^d$ such that:
+\begin{enumerate}
+\item $w_g(x) \le \beta$ for all $x \in B$;
+\item the residue map $x \mapsto w_g(x) \bmod m$ is injective on $B$;
+\item $\lambda_i := g_i / \beta < \gamma_d$ for all $i \in \{1, \dots, d\}$;
+\item every $y \in \N^d$ with $w_\lambda(y) \le t_d$ belongs to $B$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Suppose for contradiction that such $B$ and $g$ exist.
+Introduce the integer scaling parameters
+\[
+S_0 := 131072\, d(d+1), \qquad N := S_0 \beta, \qquad A_i := S_0 g_i \quad (1 \le i \le d),
+\]
+and the integer signed-bipyramid half-height
+\[
+H_s := \bigl(65536\, d(d+1) - 4096(d+1) - 1024\, d\bigr)\beta.
+\]
+From $g_i/\beta < \gamma_d = 1/(128\, d(d+1))$ we obtain $128\, d(d+1) g_i < \beta$, and multiplying by $1024$ gives $A_i < 1024\beta$ for every $i$.
+Also $H_s \ge d$ (since $d \ge 2$ and $\beta \ge 1$), and direct algebra gives
+\begin{equation}
+\label{eq:Hs-identity}
+2(H_s + 1024\, d\beta) = \bigl(131072\, d(d+1) - 8192(d+1)\bigr)\beta = N\, t_d.
+\end{equation}
+Hence hypothesis~(4) translates into integer form: every $y \in \N^d$ with $\sum_{i=1}^d A_i y_i \le 2(H_s + 1024\, d\beta)$ belongs to $B$.
+
+Define the discrete signed bipyramid
+\[
+K^{\Z}_{H_s} := \left\{ k \in \Z^d : \sum_{i=1}^d k^+_i \le H_s \ \text{and}\ \sum_{i=1}^d k^-_i \le H_s \right\}.
+\]
+
+\emph{Step 1: Upper bound $|K^{\Z}_{H_s}| \le m \prod_{i=1}^d A_i$.}
+For each $k \in K^{\Z}_{H_s}$ and $i \in \{1, \dots, d\}$, apply Euclidean division $k_i = A_i q_i + r_i$ with $q_i \in \Z$ and $0 \le r_i < A_i$.
+If $q_i \ge 0$, then $k_i \ge 0$ and $A_i q^+_i = A_i q_i \le k_i = k^+_i$; if $q_i < 0$, then $A_i q^-_i = -A_i q_i = -k_i + r_i < k^-_i + A_i < k^-_i + 1024\beta$.
+Summing over $i = 1, \dots, d$ shows that the quotient vector $q(k) := (q_1, \dots, q_d) \in \Z^d$ satisfies
+\[
+\sum_{i=1}^d A_i q(k)^+_i \le H_s \le H_s + 1024\, d\beta,
+\qquad
+\sum_{i=1}^d A_i q(k)^-_i \le H_s + 1024\, d\beta.
+\]
+Let $Q_{\mathrm{set}} := \{q(k) : k \in K^{\Z}_{H_s}\} \subseteq \Z^d$, and consider $\varphi_{\Z} \colon Q_{\mathrm{set}} \to \Z/m\Z$ given by $\varphi_{\Z}(q) = \sum_{i=1}^d g_i q_i \bmod m$.
+We claim that $\varphi_{\Z}$ is injective on $Q_{\mathrm{set}}$.
+Indeed, if $q^{(1)}, q^{(2)} \in Q_{\mathrm{set}}$ satisfy $\varphi_{\Z}(q^{(1)}) = \varphi_{\Z}(q^{(2)})$, set $y^+ := (q^{(1)} - q^{(2)})^+ \in \N^d$ and $y^- := (q^{(1)} - q^{(2)})^- \in \N^d$.
+Coordinatewise, $y^+_i \le (q^{(1)}_i)^+ + (q^{(2)}_i)^-$ and $y^-_i \le (q^{(2)}_i)^+ + (q^{(1)}_i)^-$, so
+\[
+\sum_{i=1}^d A_i y^+_i \le 2(H_s + 1024\, d\beta),
+\qquad
+\sum_{i=1}^d A_i y^-_i \le 2(H_s + 1024\, d\beta).
+\]
+By~\eqref{eq:Hs-identity} and hypothesis~(4), both $y^+$ and $y^-$ belong to $B$.
+Since $w_g(y^+) - w_g(y^-) \equiv \varphi_{\Z}(q^{(1)}) - \varphi_{\Z}(q^{(2)}) \equiv 0 \pmod m$, residue injectivity on $B$ forces $y^+ = y^-$, hence $q^{(1)} = q^{(2)}$.
+Therefore $|Q_{\mathrm{set}}| \le |\Z/m\Z| = m$.
+Because the map $k \mapsto (q(k), (k_1 \bmod A_1, \dots, k_d \bmod A_d))$ injects $K^{\Z}_{H_s}$ into $Q_{\mathrm{set}} \times \prod_{i=1}^d \{0, \dots, A_i - 1\}$, we conclude
+\begin{equation}
+\label{eq:KZ-ub1}
+|K^{\Z}_{H_s}| \le m \prod_{i=1}^d A_i.
+\end{equation}
+
+\emph{Step 2: Packing $B \times \prod_{i=1}^d \{0, \dots, A_i - 1\}$ into a simplex.}
+Set $U_s' := N + 1024\, d\beta - d$ (note $U_s' \ge 0$ since $d \le 1024\, d\beta$).
+For $(x, r) \in B \times \prod_{i=1}^d \{0, \dots, A_i - 1\}$, define $p(x, r) \in \N^d$ by $p(x, r)_i := A_i x_i + r_i$.
+By uniqueness of Euclidean division, $p$ is injective.
+Moreover, by hypothesis~(1) we have $\sum_{i=1}^d A_i x_i = S_0 w_g(x) \le S_0 \beta = N$, and since $r_i + 1 \le A_i \le 1024\beta$ we have $\sum_{i=1}^d r_i \le 1024\, d\beta - d$, so $\sum_{i=1}^d p(x, r)_i \le U_s'$, i.e.\ $p(x, r) \in P_{U_s'}$.
+Consequently,
+\begin{equation}
+\label{eq:mProd-ub}
+d!\, |K^{\Z}_{H_s}| \le d!\, m \prod_{i=1}^d A_i \le d!\, |P_{U_s'}| = d! \binom{U_s' + d}{d} \le (U_s' + d)^d = (N + 1024\, d\beta)^d.
+\end{equation}
+
+\emph{Step 3: Orthant lower bound on $d!\, |K^{\Z}_{H_s}|$.}
+For each subset $I \subseteq \{1, \dots, d\}$ of size $|I| = s$, let $O_I \subseteq K^{\Z}_{H_s}$ consist of the integer vectors $k \in \Z^d$ with $k_i \ge 1$ for $i \in I$, $k_i \le -1$ for $i \notin I$, $\sum_{i \in I} k_i \le H_s$, and $\sum_{i \notin I} (-k_i) \le H_s$.
+The $2^d$ orthants $O_I$ are pairwise disjoint inside $K^{\Z}_{H_s}$.
+Shifting each coordinate toward zero by $1$ puts $O_I$ in bijection with $P_{s, H_s - s} \times P_{d-s, H_s - (d-s)}$ (with the convention $|P_{0, h}| = 1$), so
+\[
+|O_I| = \binom{H_s}{s} \binom{H_s}{d - s}.
+\]
+Using the elementary bound $r! \binom{H_s}{r} = \prod_{j=0}^{r-1} (H_s - j) \ge (H_s - d)^r$ for $0 \le r \le d$ (valid since $H_s \ge d$), we obtain
+\[
+d!\, |O_I| = \binom{d}{s} \cdot s!\binom{H_s}{s} \cdot (d - s)!\binom{H_s}{d - s} \ge \binom{d}{s} (H_s - d)^d.
+\]
+Summing over all $I \subseteq \{1, \dots, d\}$ and applying Vandermonde's identity $\sum_{s=0}^d \binom{d}{s}^2 = \binom{2d}{d}$ yields
+\begin{equation}
+\label{eq:KZ-lb}
+\binom{2d}{d} (H_s - d)^d \le d!\, |K^{\Z}_{H_s}|.
+\end{equation}
+
+\emph{Step 4: Exact rational contradiction.}
+Combining~\eqref{eq:KZ-lb} and~\eqref{eq:mProd-ub} and dividing by $N^d > 0$ gives
+\begin{equation}
+\label{eq:ratio-ineq}
+\frac{\binom{2d}{d}}{2^d} \cdot \left(\frac{2(H_s - d)}{N}\right)^d
+\le \left(\frac{N + 1024\, d\beta}{N}\right)^d
+= \left(1 + \frac{1}{128(d + 1)}\right)^d.
+\end{equation}
+We bound each of the three factors cleanly for all $d \ge 2$:
+\begin{itemize}
+\item \emph{Central binomial ratio:} $\binom{2d}{d}/2^d \ge 3/2$.
+Indeed, at $d = 2$ it equals $6/4 = 3/2$, and incrementing $d \mapsto d + 1$ multiplies it by $\frac{2d+1}{d+1} > 1$.
+\item \emph{Lower power via Bernoulli's inequality:} Direct expansion gives
+\[
+2(H_s - d) \cdot 128 d - (128 d - 11) N
+= 128 d \bigl((1024 d + 3072)(\beta - 1) + (1022 d + 3072)\bigr) > 0,
+\]
+so $\frac{2(H_s - d)}{N} \ge 1 - \frac{11}{128 d}$.
+By Bernoulli's inequality $(1 - x)^d \ge 1 - d x$ (valid for $0 \le x = \frac{11}{128 d} \le 1$),
+\[
+\left(\frac{2(H_s - d)}{N}\right)^d \ge 1 - d \cdot \frac{11}{128 d} = \frac{117}{128}.
+\]
+\item \emph{Upper power by telescoping:} For each $j \in \{0, \dots, d - 1\}$,
+\[
+1 + \frac{1}{128(d + 1)} \le \frac{128(d + 1) - j}{128(d + 1) - j - 1},
+\]
+so taking the product over $j = 0, \dots, d - 1$ telescopes to
+\[
+\left(1 + \frac{1}{128(d + 1)}\right)^d \le \frac{128(d + 1)}{128(d + 1) - d}
+= \frac{128 d + 128}{127 d + 128} \le \frac{128}{127}.
+\]
+\end{itemize}
+Substituting these three bounds into~\eqref{eq:ratio-ineq} yields
+\[
+\frac{351}{256} = \frac{3}{2} \cdot \frac{117}{128} \le \frac{128}{127},
+\]
+which is false ($351 \cdot 127 = 44577 > 32768 = 256 \cdot 128$).
+\end{proof}
+
+\begin{remark}[Geometric intuition behind Sub-lemma~\ref{lem:no-mesh-sdr}]
+\label{rem:continuum}
+In continuum coordinates $u_i = \lambda_i x_i$, the downset $B$ represents $m$ lattice points of mesh $\prod_i \lambda_i$ inside the standard $d$-simplex $\Delta = \{u \ge 0 : \sum u_i \le 1\}$ (volume $1/d!$), and covering each $u \in \lambda B$ by the disjoint coordinate box $u + \prod_i [0, \lambda_i) \subseteq (1 + d\gamma_d)\Delta$ gives $m \prod_i \lambda_i \le (1 + d\gamma_d)^d / d! \le \frac{128}{127\, d!}$.
+On the other hand, if $B$ contains all lattice points in $t_d \Delta$, then the signed bipyramid $K = \{u \in \R^d : \|u^+\|_1 \le t_d/2,\ \|u^-\|_1 \le t_d/2\}$ has difference set $K - K$ whose positive and negative parts both lie in $t_d \Delta$; residue injectivity on $B$ therefore forces $K$ to inject modulo the residue lattice of covolume $m \prod_i \lambda_i$, giving $\operatorname{vol}(K) \le m \prod_i \lambda_i$.
+The exact volume of $K$ is $\frac{1}{d!}\binom{2d}{d} (t_d/2)^d$, exceeding $\operatorname{vol}(\Delta) = 1/d!$ by the factor $\frac{\binom{2d}{d}}{2^d} t_d^d \ge \frac{3}{2}\bigl(1 - \frac{1}{16}\bigr) = \frac{45}{32} > \frac{128}{127}$ for every $d \ge 2$ (by $\binom{2d}{d}/2^d \ge 3/2$ and Bernoulli's inequality $t_d^d \ge 1 - 1/16$).
+(Notice that at $d = 1$, $\binom{2}{1}/2^1 = 1$, reflecting the absence of a strict gap at $e = 2$.)
+The proof of Lemma~\ref{lem:no-mesh-sdr} implements this volume comparison purely in finite integer arithmetic without Lebesgue measure.
+\end{remark}
+
+\subsection{The Uniform Relative Deficit Theorem}
+
+\begin{theorem}[Uniform relative deficit $\eta \ge \delta_{e-1}$]
+\label{thm:uniform-deficit}
+Let $S$ be a numerical semigroup with embedding dimension $e = d + 1 \ge 3$ ($d \ge 2$) and multiplicity $m = m(S) > e$.
+Then the normalized fiber-endpoint defect $\eta(S) = H(B(S, g), g, \beta)/(m\beta)$ satisfies
+\[
+\eta(S) \ge \delta_d.
+\]
+\end{theorem}
+
+\begin{proof}
+We split into two cases according to whether $m \le M_0(d)$.
+If $m \le M_0(d)$, then Corollary~\ref{cor:eta-1-over-2m} and~\eqref{eq:constants-main} give
+\[
+\eta(S) \ge \frac{1}{2m} \ge \frac{1}{2 M_0(d)} \ge \delta_d.
+\]
+If $m > M_0(d)$, suppose for contradiction that $\eta(S) < \delta_d$.
+Set $\lambda_i := g_i/\beta > 0$ for $1 \le i \le d$, so $w_\lambda(x) \le 1$ on $B = B(S, g)$ and $H(B, \lambda, 1)/m = \eta(S) < \delta_d$.
+By Lemma~\ref{lem:all-mesh-small}, $\lambda_i < \gamma_d$ for every $i$.
+By Lemma~\ref{lem:mesh-simplex-in-B}, every $y \in \N^d$ with $w_\lambda(y) \le t_d$ belongs to $B$.
+Together with $|B| = m$, $w_g(x) \le \beta$ on $B$, and residue injectivity on $B$ (Lemma~\ref{lem:downset-identities}(1)), this contradicts Lemma~\ref{lem:no-mesh-sdr}.
+Therefore $\eta(S) \ge \delta_d$.
+\end{proof}
+
+\section{Conductor Cutoff and Proofs of the Main Theorems}
+\label{sec:consequences}
+
+To pass from the uniform relative deficit $\eta(S) \ge \delta_{e-1}$ to the strict density gap $n(S)/c(S) > 1/e + b_e$, we need only show that $m(S)/c(S)$ becomes arbitrarily small once $c(S)$ is large relative to $e(S)$.
+This follows from a short factorization count on the interval $[c, 2c] \subseteq S$ (as in~\cite[Lemma~4]{zhai2011}).
+
+\begin{lemma}[Factorization bound on the conductor]
+\label{lem:conductor-factorization}
+For every numerical semigroup $S$ with $m = m(S)$, $e = e(S)$, and $c = c(S)$,
+\begin{equation}
+\label{eq:conductor-factorization}
+c + 1 \le \left(\left\lfloor \frac{2c}{m} \right\rfloor + 1\right)^e \le \left(1 + \frac{2c}{m}\right)^e.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Write $\MinGen(S) = \{g_1, \dots, g_e\}$; each $g_i$ satisfies $g_i \ge m$.
+Every integer $t \in [c, 2c]$ belongs to $S$, so we may choose a representation $t = \sum_{i=1}^e a_i(t) g_i$ with $a_i(t) \in \N$.
+For each $i$, $m a_i(t) \le g_i a_i(t) \le t \le 2c$, so $a_i(t) \in \{0, 1, \dots, \lfloor 2c/m \rfloor\}$.
+The map $t \mapsto (a_1(t), \dots, a_e(t))$ is injective on the $c + 1$ integers in $[c, 2c]$, giving $c + 1 \le (\lfloor 2c/m \rfloor + 1)^e \le (1 + 2c/m)^e$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main-gap}]
+Let $S$ be a numerical semigroup with $e = e(S) \ge 3$, $m = m(S) > e$, and $c = c(S) > C_e$, and set $d = e - 1 \ge 2$.
+Since $C_e = (1 + 2e/\delta_d)^e - 1 > 0$, we have $c > 0$ and $\beta = c + m - 1 \ge c$.
+By Lemma~\ref{lem:conductor-factorization} and $c > C_e$,
+\[
+\left(1 + \frac{2e}{\delta_d}\right)^e = C_e + 1 < c + 1 \le \left(1 + \frac{2c}{m}\right)^e.
+\]
+Taking $e$-th roots yields $2e/\delta_d < 2c/m$, i.e.
+\begin{equation}
+\label{eq:m-over-c-small}
+\frac{m}{c} < \frac{\delta_d}{e}.
+\end{equation}
+Combining Lemma~\ref{lem:downset-identities}(3) with Theorem~\ref{thm:uniform-deficit} ($\eta(S) \ge \delta_d$) and $\beta \ge c$ gives
+\[
+n = \frac{\beta(1 + \eta)}{e} - \frac{m - 1}{2} \ge \frac{c(1 + \delta_d)}{e} - \frac{m - 1}{2}.
+\]
+Dividing by $c > 0$ and applying~\eqref{eq:m-over-c-small}, we obtain
+\[
+\frac{n}{c} \ge \frac{1 + \delta_d}{e} - \frac{1}{2}\cdot\frac{m}{c} + \frac{1}{2c}
+> \frac{1 + \delta_d}{e} - \frac{\delta_d}{2e}
+= \frac{1}{e} + \frac{\delta_d}{2e} = \frac{1}{e} + b_e.
+\qedhere
+\]
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:finiteness}]
+Let $V_e$ be the set of numerical semigroups $S$ with $e(S) = e$ and $e\, n(S) < c(S)$.
+For $e = 0$, $V_0 = \emptyset$ since $e(S) \ge 1$.
+For $e = 1$, $c(S) = 0$ by Proposition~\ref{prop:boundary-cases}(1), so $V_1 = \emptyset$.
+For $e = 2$, $2 n(S) = c(S)$ by Proposition~\ref{prop:boundary-cases}(3), so $V_2 = \emptyset$.
+
+Now assume $e \ge 3$, and set $C_{\mathrm{nat}} := \lfloor C_e \rfloor + 1$.
+If $S \in V_e$, then $m(S) \neq e$ by Proposition~\ref{prop:boundary-cases}(2), so $m(S) > e$.
+If $c(S) > C_e$, then Theorem~\ref{thm:main-gap} gives $n(S)/c(S) > 1/e + b_e > 1/e$, contradicting $e\, n(S) < c(S)$.
+Hence every $S \in V_e$ satisfies $c(S) \le C_e < C_{\mathrm{nat}}$.
+Because every numerical semigroup with conductor at most $C_{\mathrm{nat}}$ contains all integers $x \ge C_{\mathrm{nat}}$, the map $S \mapsto S \cap \{0, 1, \dots, C_{\mathrm{nat}} - 1\}$ injects $V_e$ into the finite power set of $\{0, 1, \dots, C_{\mathrm{nat}} - 1\}$.
+Thus $V_e$ is finite.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:zhai-limit}]
+For any $e \ge 2$ and $M \in \N$, let $A(M, e) := \{n(S)/c(S) : e(S) = e,\ m(S) > M\}$.
+By Proposition~\ref{prop:boundary-cases}(4), the interval semigroup $I_{\max(M+1, e), e}$ witnesses that $A(M, e)$ is nonempty.
+Every element of $A(M, e)$ lies in $[0, 1]$ (since $0 \le n(S) \le c(S)$), so $F(M, e) = \inf A(M, e)$ is well-defined and satisfies $0 \le F(M, e) \le 1$.
+Moreover, $M_1 \le M_2 \implies A(M_2, e) \subseteq A(M_1, e) \implies F(M_1, e) \le F(M_2, e)$, so $M \mapsto F(M, e)$ is nondecreasing and bounded above by $1$.
+
+(1) If $e = 2$, then $2n(S) = c(S) > 0$ for every $S$ with $e(S) = 2$ by Proposition~\ref{prop:boundary-cases}(1) and~(3), so $A(M, 2) = \{1/2\}$ and $F(M, 2) = 1/2$ for every $M \in \N$.
+
+(2) Let $e \ge 3$.
+Since $M \mapsto F(M, e)$ is monotone nondecreasing and bounded above by $1$, its limit $L_e := \lim_{M \to \infty} F(M, e) = \sup_{M \in \N} F(M, e)$ exists in $\R$.
+Set $M_{\mathrm{cut}} := \max(e,\, \lfloor C_e \rfloor + 1)$.
+For any numerical semigroup $S$ with $e(S) = e$ and $m(S) > M_{\mathrm{cut}}$, we have $m(S) > e$ and $c(S) \ge m(S) > \lfloor C_e \rfloor + 1 > C_e$ (since $e \ge 3$ gives $c(S) > 0$, and if $c(S) < m(S)$ then $c(S) \in S \setminus \{0\}$ would contradict the minimality of $m(S)$).
+By Theorem~\ref{thm:main-gap}, $n(S)/c(S) > 1/e + b_e$.
+Taking the infimum over $A(M_{\mathrm{cut}}, e)$ gives $F(M_{\mathrm{cut}}, e) \ge 1/e + b_e$, and therefore
+\[
+L_e \ge F(M_{\mathrm{cut}}, e) \ge \frac{1}{e} + b_e > \frac{1}{e}.
+\]
+In particular, $L_e \neq 1/e$.
+\end{proof}
+
+\begin{remark}[Explicit evaluation of the constants]
+\label{rem:fourth-branch}
+For every $d \ge 2$, the fourth branch in~\eqref{eq:constants-main} strictly attains $\delta_d$:
+indeed, $1/r_d = 16384\, d(d+1)^2$, so $1 + 1/r_d < 32768\, d^2(d+1)^2 = 2/\gamma_d^2$ and $2 < 128\, d^2(d+1) = d/\gamma_d$, whence $\frac{\gamma_d}{d}(\gamma_d^2/2)^d < \frac{1}{2 M_0(d)}$; likewise,
+\[
+\frac{\frac{\gamma_d}{d}(\gamma_d^2/2)^d}{2 v_d r_d}
+= \frac{256(d+1)^2}{d} \left(\frac{1}{32768\, d^2(d+1)^2}\right)^d
+\le \frac{256(d+1)^2}{d} \cdot \frac{1}{32768\, d^2(d+1)^2}
+= \frac{1}{128 d^3} < 1,
+\]
+and $2 v_d r_d < v_d$.
+Consequently, for all $d \ge 2$,
+\[
+\delta_d = \frac{\gamma_d}{d}\left(\frac{\gamma_d^2}{2}\right)^d = \frac{1}{2^d\, d \cdot \bigl(128\, d(d+1)\bigr)^{2d+1}},
+\]
+so $2e/\delta_{e-1}$ and $C_e = (1 + 2e/\delta_{e-1})^e - 1$ are exact positive integers for every $e \ge 3$.
+Table~\ref{tab:constants} lists the exact rational values and orders of magnitude for $e = 3, 4, 5, 6$.
+\end{remark}
+
+\begin{table}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4.5pt}
+\caption{Explicit constants~\eqref{eq:constants-aux}--\eqref{eq:constants-main} for $e = 3, 4, 5, 6$ ($d = e - 1$). Decimal approximations are rounded to four significant figures; the exact rational values are verified by \texttt{anc/verify\us wilf\us density\us gap.py}.}
+\label{tab:constants}
+\begin{tabular}{@{}ccccccc@{}}
+\toprule
+$e$ & $d$ & $\gamma_d$ & $r_d$ & $\delta_d$ & $b_e = \delta_d/(2e)$ & $C_e$ (digits, approx.) \\
+\midrule
+$3$ & $2$ & $1/768$ & $1/294912$ & $\approx 4.678 \times 10^{-16}$ & $\approx 7.797 \times 10^{-17}$ & $49$ digits ($\approx 2.109 \times 10^{48}$) \\
+$4$ & $3$ & $1/1536$ & $1/786432$ & $\approx 2.066 \times 10^{-24}$ & $\approx 2.582 \times 10^{-25}$ & $99$ digits ($\approx 2.250 \times 10^{98}$) \\
+$5$ & $4$ & $1/2560$ & $1/1638400$ & $\approx 3.309 \times 10^{-33}$ & $\approx 3.309 \times 10^{-34}$ & $168$ digits ($\approx 2.522 \times 10^{167}$) \\
+$6$ & $5$ & $1/3840$ & $1/2949120$ & $\approx 2.335 \times 10^{-42}$ & $\approx 1.946 \times 10^{-43}$ & $257$ digits ($\approx 1.844 \times 10^{256}$) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Formal Verification, Reproducibility, and Disclosure}
+\label{sec:verification}
+
+\subsection{Lean~4 formalization and Palomar Registry certification}
+
+Every numbered theorem, proposition, lemma, and corollary in Sections~\ref{sec:intro}--\ref{sec:consequences} is formalized in Lean~4~\cite{demouraullrich2021} (\texttt{v4.35.0}) on top of Mathlib~\cite{mathlib2020} (commit \texttt{56a005855ea17e0b0958f73ec801ae140b0a1679}), with zero \texttt{sorry}, zero \texttt{native\us decide}, and only Lean's three standard axioms (\texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}).
+The development lives in two synchronized public repositories:
+\begin{itemize}
+\item The source development \texttt{TruthMines/WilfKunzCertificates/Main.lean} ($5{,}484$ lines) and \texttt{Questions.lean} ($32$ lines) in \nolinkurl{tomato414941/truth-mines}\footnote{\raggedright\url{https://github.com/tomato414941/truth-mines/tree/6991af296312d4906e7ff47b24bccbff1e6a5af4}} (commit \texttt{6991af29}), under the namespace \texttt{TruthMines.\allowbreak WilfKunzCertificates}.
+\item The standalone Palomar verification repository \nolinkurl{truth-mines/wilf-asymptotic-density-gap}\footnote{\raggedright\url{https://github.com/truth-mines/wilf-asymptotic-density-gap/tree/aa7f5881edacdd676a4834eaec435edde710855a}} (commit \texttt{aa7f5881}), which separates the problem statement file \texttt{Challenge.lean} (namespace \texttt{WilfDensityGap}) from the proof module and is independently kernel-checked and registered in the Palomar Registry~\cite{tanaka2026palomar} as \nolinkurl{PALOMAR-2026-12-11-000023} (version~1).\footnote{\raggedright\url{https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-11-000023&version=1}}
+\end{itemize}
+
+The Palomar specification defines a numerical semigroup directly as an \texttt{AddSubmonoid} of $\N$ whose complement is finite (\texttt{IsNumericalSemigroup S := (Set.univ \textbackslash\ (S : Set $\N$)).Finite}).
+Its comparator configuration (\texttt{comparator.json} at commit \texttt{aa7f5881}) independently checks the $12$ headline theorem declarations in \texttt{Challenge.lean} (with an empty \texttt{definition\us names} list, as the interface definitions are inlined in \texttt{Challenge.lean} and matched by type equality against the proof module), including the minimal-generator characterization \texttt{isMinimalGen\us spec} and witness existence \texttt{exists\us numericalSemigroup\us with\us embeddingDim\us and\us multiplicity}.
+Table~\ref{tab:formal-map} maps every numbered result in Sections~\ref{sec:intro}--\ref{sec:consequences} to its exact Lean declarations in both the source module and the Palomar challenge interface.
+
+\begin{table}[tbp]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\caption{Exact correspondence between numbered results in this manuscript, the source Lean~4 module (\texttt{TruthMines.WilfKunzCertificates}), and the $12$ Palomar-verified theorem declarations in \texttt{PALOMAR-2026-12-11-000023} v1 (namespace \texttt{WilfDensityGap}). For Lemma~\ref{lem:conductor-factorization}, the two inequalities in~\eqref{eq:conductor-factorization} are proved as two separate declarations.}
+\label{tab:formal-map}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.19\textwidth}>{\raggedright\arraybackslash}p{0.44\textwidth}>{\raggedright\arraybackslash}p{0.33\textwidth}@{}}
+\toprule
+Manuscript result & Source declaration (\texttt{Main.lean} / \texttt{Questions.lean}) & Palomar v1 (\texttt{WilfDensityGap}) \\
+\midrule
+Minimal generators & \texttt{mem\us minGens\us iff} & \texttt{isMinimalGen\us spec} \\
+Constants~\eqref{eq:constants-aux}--\eqref{eq:constants-main}, {$b_e > 0$} & \texttt{wilfGamma}, \texttt{wilfV}, \texttt{wilfR}, \texttt{wilfT}, \texttt{wilfM0}, \texttt{wilfDelta}, \texttt{wilfGap}, \texttt{conductorCutoff}, \texttt{wilfGap\us pos} & \texttt{wilfGap\us pos} (constants in \texttt{Challenge.lean}, except internal \texttt{wilfT}) \\
+Prop.~\ref{prop:boundary-cases}(1)--(4) & \texttt{multiplicity\us eq\us one\us iff\us conductor\us eq\us zero}, \texttt{embeddingDim\us eq\us one\us iff\us conductor\us eq\us zero}, \texttt{one\us le\us embeddingDim}, \texttt{embeddingDim\us le\us multiplicity}, \texttt{conductor\us le\us multiplicity\us mul\us leftCount}, \texttt{wilf\us of\us multiplicity\us eq\us embeddingDim}, \texttt{two\us mul\us leftCount\us eq\us conductor\us of\us embeddingDim\us eq\us two}, \texttt{intervalSemigroup\us isNumerical}, \texttt{intervalSemigroup\us multiplicity\us and\us embeddingDim} & \texttt{wilf\us of\us multiplicity\us eq\us embeddingDim}, \texttt{two\us mul\us leftCount\us eq\us conductor\us of\us embeddingDim\us eq\us two}, \texttt{exists\us numericalSemigroup\us with\us embeddingDim\us and\us multiplicity} \\
+Lemma~\ref{lem:apery-selmer} & \texttt{maxApery\us eq}, \texttt{two\us mul\us sum\us apery} & internal helper \\
+Lemma~\ref{lem:downset-identities}(1)--(3) & \texttt{apery\us le\us maxApery}, \texttt{card\us aperyDownset}, \texttt{aperyDownset\us residue\us injOn}, \texttt{aperyDownset\us isDownset}, \texttt{unitVec\us mem\us aperyDownset}, \texttt{unnormDefectR\us eq}, \texttt{wilf\us surplus\us and\us leftCount\us identities} & internal helper \\
+Lemma~\ref{lem:defect-half-beta} & \texttt{weighted\us downset\us defect\us ge\us half\us max} & internal helper \\
+Lemma~\ref{lem:simplex-no-sdr} & \texttt{simplex\us not\us residue\us sdr} & internal helper \\
+Cor.~\ref{cor:eta-1-over-2m} & \texttt{aperyDownset\us ne\us simplex}, \texttt{apery\us eta\us ge\us one\us div\us two\us mul\us multiplicity} & internal helper \\
+Theorem~\ref{thm:quadratic-conductor} & \texttt{wilf\us of\us conductor\us ge\us quadratic\us threshold} & \texttt{wilf\us of\us conductor\us ge\us quadratic\us threshold} \\
+Lemma~\ref{lem:all-mesh-small} & \texttt{all\us mesh\us lt\us gamma} & internal helper \\
+Lemma~\ref{lem:mesh-simplex-in-B} & \texttt{refreshStep\us sum\us eq}, \texttt{refreshStep\us rounding}, \texttt{traj\us sum\us eq}, \texttt{mesh\us simplex\us subset\us downset} & internal helper \\
+Lemma~\ref{lem:no-mesh-sdr} & \texttt{no\us mesh\us simplex\us residue\us sdr} & internal helper \\
+Theorem~\ref{thm:uniform-deficit} & \texttt{apery\us eta\us ge\us wilfDelta} & internal helper \\
+Lemma~\ref{lem:conductor-factorization} & \texttt{conductor\us succ\us le\us pow\us factorizations}, \texttt{conductor\us succ\us le\us pow\us rat} & internal helper \\
+Theorem~\ref{thm:main-gap} & \texttt{strict\us wilf\us density\us gap}, \texttt{strict\us wilf\us density\us gap\us real} & \texttt{strict\us wilf\us density\us gap}, \texttt{strict\us wilf\us density\us gap\us real} \\
+Theorem~\ref{thm:finiteness} & \texttt{finite\us wilf\us counterexamples\us fixed\us embedding\us dim}, \texttt{finiteWilf\allowbreak Counterexamples\allowbreak AtFixed\allowbreak EmbeddingDim\us proved} & \texttt{finite\us wilf\us counterexamples\us fixed\us embedding\us dim} \\
+Theorem~\ref{thm:zhai-limit} & \texttt{zhaiF\us eq\us half\us of\us dim\us two}, \texttt{zhai\us limit\us exists\us and\us ge}, \texttt{zhai\us limit\us ne\us inv}, \texttt{zhaiLimiting\allowbreak DensityEquals\allowbreak Inverse\allowbreak EmbeddingDim\us refuted} & \texttt{zhaiF\us eq\us half\us of\us dim\us two}, \texttt{zhai\us limit\us exists\us and\us ge}, \texttt{zhai\us limit\us ne\us inv} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Ancillary verification script and reproducibility}
+
+From the source repository (\nolinkurl{tomato414941/truth-mines}, commit \texttt{6991af29}), the Lean formalization builds and passes kernel axiom verification via:
+\begin{verbatim}
+lake build TruthMines.WilfKunzCertificates.Questions
+python3 tools/verify_lean.py --compiled TruthMines/WilfKunzCertificates/*.lean
+\end{verbatim}
+As an independent numerical cross-check (not part of the formal trusted base), this manuscript includes the standard-library-only Python script \texttt{anc/verify\us wilf\us density\us gap.py}, executable under \texttt{python3 -E -B -O anc/verify\us wilf\us density\us gap.py} (all checks raise explicit \texttt{AssertionError} rather than relying on \texttt{assert} statements, so every check stays active under \texttt{-O}).
+In exact rational arithmetic (\texttt{fractions.Fraction}), it independently verifies:
+\begin{enumerate}
+\item the constants $\gamma_d, v_d, r_d, t_d, M_0(d), \delta_d, b_e, C_e$, fourth-branch attainment for $2 \le d \le 20$, and the exact rational values, exact integer formula for $C_e$, digit counts, and exact four-significant-figure rounded entries in Table~\ref{tab:constants} for $e \in \{3, 4, 5, 6\}$;
+\item the exact rational inequalities of Lemma~\ref{lem:no-mesh-sdr} ($\binom{2d}{d}/2^d \ge 3/2$, Bernoulli lower bound $\ge 117/128$, telescoping upper bound $\le 128/127$, and $351/256 > 128/127$) across $2 \le d \le 20$ and $\beta \in \{1, 2, 100\}$;
+\item the sharpness witness of Remark~\ref{rem:lemma1-sharp} ($H = 1 = \beta/2$) and the Lemma~\ref{lem:simplex-no-sdr} cardinality inequality $|P_{h-1}| + |\Sigma_A| > |P_h|$ for $2 \le d, h \le 5$;
+\item Selmer's identity~\eqref{eq:selmer}, the fiber-reflection identity~\eqref{eq:fiber-reflection}, the Wilf identities~\eqref{eq:wilf-identities}, both the floor and rational forms of the factorization bound~\eqref{eq:conductor-factorization} (including the trivial semigroup $S = \N$ at $c = 0$), the arbitrary-size Dijkstra Ap{\'e}ry solver on $(2, 10^{18} + 1)$, the boundary families $e = 2$ and $S_{e,h}$ ($3 \le e \le 5$, $1 \le h \le 3$, including $H = \frac{e(e-1)(e-2)}{2}$ and $en - c = 0$), the chain $\eta \ge 1/(2m) > \delta_{e-1}$ across $8$ non-maximal numerical semigroups, and the threshold $1776$ of Remark~\ref{rem:quad-example}.
+\end{enumerate}
+
+\subsection{Open questions}
+
+Three natural directions remain open:
+\begin{enumerate}
+\item \emph{Exact value of Zhai's limit $L_e$ for $e \ge 4$ (and formal verification of $L_3 = \sqrt{2} - 1$).} Determine $L_e = \lim_{M \to \infty} F(M, e)$ for $e \ge 4$. For $e = 3$, Svoray~\cite[Theorem~4.7]{svoray2026} informally establishes $L_3 = \sqrt{2} - 1$, which remains to be machine-checked.
+\item \emph{Effective improvements and formalization of sharper bounds on $b_e$ and $C_e$.} Formalize tighter stability bounds (such as those derived from~\cite[Lemmas~4.1--4.4]{svoray2026}) and seek sharper quantitative bounds reducing both fixed-dimension and global conductor cutoffs toward computationally reachable ranges.
+\item \emph{Wilf's conjecture~\eqref{eq:wilf}.} Settle whether $c(S) \le e(S)\, n(S)$ holds for all numerical semigroups, closing the remaining finite conductor ranges ($c(S) \le C_e$ per fixed $e \ge 5$ formally, or the absolute conductor bound announced in~\cite[Theorem~A]{svoray2026} informally).
+\end{enumerate}
+
+\subsection{AI assistance disclosure}
+
+In accordance with Hexagon's transparency norms, we record how AI systems contributed to this work.
+The human contributor (Toru Tanaka) directed the research program, approved the publication scope, and takes responsibility for the submission; no human authorship of the proof or prose is claimed beyond sponsorship and oversight, and no independent human peer review has been performed yet.
+AI coding and reasoning agents developed the uniform relative deficit proof, wrote the Lean~4 formalization and the ancillary Python cross-check, performed statement-fidelity and axiom audits against the Lean kernel, and drafted this manuscript (Google Gemini), while two independent cross-vendor models audited the mathematical proof, claim-to-Lean correspondence, ancillary verifier, and bibliography (Anthropic Claude via Claude Code, and OpenAI Codex using \texttt{gpt-6.2-sol}).
+Every numbered theorem, proposition, lemma, and corollary in Sections~\ref{sec:intro}--\ref{sec:consequences} is machine-checked directly by the Lean~4 kernel without unverified external oracles, and the $12$ headline theorem declarations are independently certified in Palomar Registry entry \nolinkurl{PALOMAR-2026-12-11-000023} (version~1).
+The boundary-sharpness computation for $S_{e,h}$ in Section~\ref{subsec:main-results}, the asymptotic recovery note at the end of Section~\ref{sec:apery-downset}, Remarks~\ref{rem:lemma1-sharp}, \ref{rem:quad-example}, \ref{rem:continuum}, and~\ref{rem:fourth-branch}, the decimal approximations in Table~\ref{tab:constants}, and the surrounding historical and comparative narrative prose are not part of the formal Lean proof.
+
+\FloatBarrier
+\bibliographystyle{plain}
+\bibliography{references}
+
+\end{document}

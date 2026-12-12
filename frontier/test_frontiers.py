@@ -412,7 +412,7 @@ class UnifiedProblemsAndDriftTests(unittest.TestCase):
             mock.patch.object(frontiers, "_venues_fetch_live_miners_drift_feed", return_value=recent),
             mock.patch.object(frontiers, "_venues_fetch_openalex_or_crossref_drift", return_value=recent),
             mock.patch.object(frontiers, "_venues_fetch_arxiv_drift", return_value=recent),
-            mock.patch.object(frontiers, "_venues_fetch_palomar_drift", return_value=recent),
+            mock.patch.object(frontiers, "_venues_fetch_palomar_drift_feed", return_value=recent),
             mock.patch.object(frontiers, "_venues_fetch_datacite_registered_window", return_value=recent),
             mock.patch.object(frontiers, "_venues_fetch_fc_open_prs", return_value=recent),
         ):
@@ -428,6 +428,7 @@ class UnifiedProblemsAndDriftTests(unittest.TestCase):
         self.assertEqual(drift["already-known"]["drift"], "current")
         self.assertEqual(drift["already-known"]["drift_checked_at"], fetched_at)
         self.assertEqual(health["drift_hexagon"], {"status": "ok", "backend": "hexagon", "error": ""})
+        self.assertEqual(health["drift_palomar"], {"status": "ok", "backend": "fixture", "error": ""})
         self.assertEqual(health["drift_github_repos"], {"status": "ok", "backend": "fixture", "error": ""})
         self.assertEqual(health["drift_live_miners"], {"status": "ok", "backend": "fixture", "error": ""})
 
@@ -439,6 +440,120 @@ class UnifiedProblemsAndDriftTests(unittest.TestCase):
         self.assertEqual(partial["new-evidence"]["drift"], "moved")
         self.assertEqual(partial["already-known"]["drift"], "unchecked")
         self.assertEqual(health["drift_hexagon"]["status"], "error")
+
+    def test_select_drift_entries_prioritizes_unchecked_then_oldest_checked(self):
+        with TemporaryDirectory() as tmp:
+            curated = Path(tmp) / "curated.csv"
+            _write_curated(curated, [
+                _sample_curated_row(id="settled-item", watch_query='"settled"', status="settled"),
+                _sample_curated_row(id="no-query", watch_query=""),
+                _sample_curated_row(id="checked-new", watch_query='"checked new"'),
+                _sample_curated_row(id="unchecked-a", watch_query='"unchecked a"'),
+                _sample_curated_row(id="checked-old", watch_query='"checked old"'),
+                _sample_curated_row(id="unchecked-b", watch_query='"unchecked b"'),
+            ])
+            entries = frontiers.load_curated_problems(curated)
+
+        previous = [
+            {"id": "checked-new", "drift": "current", "drift_hits": "0", "drift_checked_at": "2026-12-03T00:00:00Z", "drift_note": ""},
+            {"id": "checked-old", "drift": "current", "drift_hits": "0", "drift_checked_at": "2026-12-01T00:00:00Z", "drift_note": ""},
+            {"id": "unchecked-b", "drift": "unchecked", "drift_hits": "0", "drift_checked_at": "", "drift_note": ""},
+        ]
+        self.assertEqual(
+            frontiers.select_drift_entries(entries, previous, limit=None),
+            {"checked-new", "unchecked-a", "checked-old", "unchecked-b"},
+        )
+        self.assertEqual(
+            frontiers.select_drift_entries(entries, previous, limit=2),
+            {"unchecked-a", "unchecked-b"},
+        )
+        self.assertEqual(
+            frontiers.select_drift_entries(entries, previous, limit=3),
+            {"unchecked-a", "unchecked-b", "checked-old"},
+        )
+
+    def test_live_drift_rotation_limits_per_phrase_queries_while_running_fast_feeds_for_all(self):
+        with TemporaryDirectory() as tmp:
+            curated = Path(tmp) / "curated.csv"
+            _write_curated(curated, [
+                _sample_curated_row(id="older-row", watch_query='"Older problem"', evidence_date="2026-11-01"),
+                _sample_curated_row(id="newer-prior-moved", watch_query='"Prior moved"', evidence_date="2026-11-01"),
+                _sample_curated_row(id="newer-feed-hit", watch_query='"Feed hit problem"', evidence_date="2026-11-01"),
+            ])
+            entries = frontiers.load_curated_problems(curated)
+
+        previous = [
+            {
+                "id": "older-row",
+                "drift": "current",
+                "drift_hits": "0",
+                "drift_checked_at": "2026-12-01T00:00:00Z",
+                "drift_note": "",
+            },
+            {
+                "id": "newer-prior-moved",
+                "drift": "moved",
+                "drift_hits": "1",
+                "drift_checked_at": "2026-12-02T00:00:00Z",
+                "drift_note": "2026-11-28: Existing external note [https://arxiv.org/abs/2611.12345]",
+            },
+            {
+                "id": "newer-feed-hit",
+                "drift": "current",
+                "drift_hits": "0",
+                "drift_checked_at": "2026-12-02T00:00:00Z",
+                "drift_note": "",
+            },
+        ]
+
+        seen_openalex: list[str] = []
+        seen_palomar_ids: list[str] = []
+
+        def fake_openalex(phrase: str, _latest_date: str):
+            seen_openalex.append(phrase)
+            return venues.VenueFetchResult("ok", "openalex", [], fetched_at="2026-12-03T11:00:00Z")
+
+        def fake_palomar_feed(queries):
+            seen_palomar_ids.extend(pid for pid, _ in queries)
+            return venues.VenueFetchResult(
+                "ok",
+                "palomar",
+                [
+                    {
+                        "venue": "palomar",
+                        "problem_id": "newer-feed-hit",
+                        "title": "Lean 4 proof of Feed hit problem",
+                        "url": "https://palomar-registry.org/entry?id=PALOMAR-2026-12-03-000001&version=1",
+                        "date": "2026-12-03",
+                        "checked_at": "2026-12-03T10:30:00Z",
+                    }
+                ],
+                fetched_at="2026-12-03T10:30:00Z",
+            )
+
+        health: dict[str, dict[str, str]] = {}
+        now = datetime.datetime(2026, 12, 3, 12, tzinfo=datetime.timezone.utc)
+        drift = frontiers.check_curated_drift(
+            entries,
+            run_live=True,
+            previous_problems=previous,
+            openalex_fetcher=fake_openalex,
+            palomar_feed_fetcher=fake_palomar_feed,
+            drift_limit=1,
+            venue_health_out=health,
+            now=now,
+        )
+
+        self.assertEqual(seen_openalex, ['"Older problem"'])
+        self.assertEqual(seen_palomar_ids, ["older-row", "newer-prior-moved", "newer-feed-hit"])
+        self.assertEqual(drift["older-row"]["drift"], "current")
+        self.assertEqual(drift["older-row"]["drift_checked_at"], "2026-12-03T10:30:00Z")
+        self.assertEqual(drift["newer-prior-moved"]["drift"], "moved")
+        self.assertEqual(drift["newer-prior-moved"]["drift_checked_at"], "2026-12-02T00:00:00Z")
+        self.assertIn("2611.12345", drift["newer-prior-moved"]["drift_note"])
+        self.assertEqual(drift["newer-feed-hit"]["drift"], "moved")
+        self.assertIn("PALOMAR-2026-12-03-000001", drift["newer-feed-hit"]["drift_note"])
+        self.assertEqual(health["drift_palomar"], {"status": "ok", "backend": "palomar", "error": ""})
 
     def test_missed_drift_recall_matches_all_dois_in_the_note_and_ignores_curated_sources(self):
         with TemporaryDirectory() as tmp:

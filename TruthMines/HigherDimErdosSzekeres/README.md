@@ -1,11 +1,12 @@
 # Higher-Dimensional Erdős–Szekeres and Convex Hole Lower Bounds
 
-This directory unconditionally formalizes two higher-dimensional Erdős–Szekeres and convex hole lower bounds in Lean 4 using kernel-checked exact integer arithmetic:
+This directory unconditionally formalizes three higher-dimensional Erdős–Szekeres and convex hole lower bounds in Lean 4 using kernel-checked exact integer arithmetic:
 
 - $g^{(5)}(9) \ge 13$ and $h^{(5)}(9) \ge 13$ (`FiveDimNineGon.lean`),
-- $g^{(4)}(8) \ge 13$ and $h^{(4)}(8) \ge 13$ (`FourDimEightGon.lean`).
+- $g^{(4)}(8) \ge 13$ and $h^{(4)}(8) \ge 13$ (`FourDimEightGon.lean`),
+- $g^{(4)}(9) \ge 15$ and $h^{(4)}(9) \ge 15$ (`FourDimNineGon.lean`).
 
-Combined with Scheucher's upper bounds (`arXiv:2105.08406`), these settle the exact values $g^{(5)}(9) = h^{(5)}(9) = 13$ and $g^{(4)}(8) = h^{(4)}(8) = 13$.
+Combined with Scheucher's upper bounds (`arXiv:2105.08406`), the first four settle the exact values $g^{(5)}(9) = h^{(5)}(9) = 13$ and $g^{(4)}(8) = h^{(4)}(8) = 13$, while `FourDimNineGon.lean` settles the open lower bound `g^(4)(9) ≥ 15` (`FourDimNineGonLowerBound`) and `h^(4)(9) ≥ 15`.
 
 Every proof uses standard Lean axioms only (`propext`, `Classical.choice`, `Quot.sound`), with no `sorry`, no custom axioms, and no `native_decide`.
 
@@ -30,6 +31,12 @@ The main results establish:
   - Implements a dimension-generic exact positive-integer barycentric containment certificate checker (`BaryCert`, `certValid`, `allSubsetsCovered`, `noConvexPolytopeCert`) and proves soundness via `Finset.centerMass_mem_convexHull` (`not_hasConvexPolytope_of_cert`).
 - **Concrete witnesses (`FiveDimNineGon.lean`, `FourDimEightGon.lean`)**: embed exact twelve-point integer witnesses together with compact greedy barycentric covers (41 certificates in `ℝ^5` covering all 220 nine-subsets; 64 certificates in `ℝ^4` covering all 495 eight-subsets), checked purely inside the Lean kernel via `decide`.
 - **Assembly and frontier (`Main.lean`, `Questions.lean`)**: re-exports the flagship bounds and registers the settled lower bounds alongside open follow-up questions (`SpatialSevenHoleLowerBound`, `FourDimNineGonLowerBound`).
+
+## Spatial three-dimensional extensions (`SpatialMain.lean`, `SpatialQuestions.lean`)
+
+- `SpatialSevenGon.lean`: 12 points in `[0, 1334]^3` and 84 barycentric certificates proving $g^{(3)}(7) \ge 13$ and $h^{(3)}(7) \ge 13$ (matching Scheucher's upper bound $g^{(3)}(7) = 13$).
+- `SpatialEightGon.lean`: 16 points in `[0, 7784]^3` and 263 barycentric certificates proving $g^{(3)}(8) \ge 17$ and $h^{(3)}(8) \ge 17$ (strictly improving $g^{(3)}(8) \ge 16$, `doi:10.5281/zenodo.23485633`).
+- `SpatialNineGon.lean`: 19 points in `[0, 118424]^3` and 385 barycentric certificates proving $g^{(3)}(9) \ge 20$ and $h^{(3)}(9) \ge 20$, plus a 20-point general-position extension adjoining `(0, 0, 1)` proving $g^{(3)}(10) \ge 21$ and $h^{(3)}(10) \ge 21$ (strictly improving $g^{(3)}(9) \ge 19$ and $g^{(3)}(10) \ge 20$).
 
 ## Verification commands
 

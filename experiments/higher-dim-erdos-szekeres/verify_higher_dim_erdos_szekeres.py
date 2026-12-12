@@ -1,11 +1,14 @@
 #!/usr/bin/env python3
-"""Exact integer verifier for higher-dimensional Erdos-Szekeres lower bounds.
+"""Exact integer verifier for spatial and higher-dimensional Erdos-Szekeres lower bounds.
 
-Certifies two explicit 12-point integer witnesses in strict general position:
-  - FIVE_DIM_TWELVE_POINTS in Z^5 with zero convex 9-gons (and zero 9-holes),
-    proving g^(5)(9) >= 13 and h^(5)(9) >= 13.
-  - FOUR_DIM_TWELVE_POINTS in Z^4 with zero convex 8-gons (and zero 8-holes),
-    proving g^(4)(8) >= 13 and h^(4)(8) >= 13.
+Certifies explicit integer witnesses in strict general position:
+  - FIVE_DIM_TWELVE_POINTS in Z^5 with zero convex 9-gons (g^(5)(9) >= 13, h^(5)(9) >= 13).
+  - FOUR_DIM_TWELVE_POINTS in Z^4 with zero convex 8-gons (g^(4)(8) >= 13, h^(4)(8) >= 13).
+  - SPATIAL_TWELVE_POINTS in Z^3 with zero convex 7-gons (g^(3)(7) >= 13, h^(3)(7) >= 13).
+  - SPATIAL_SIXTEEN_POINTS in Z^3 with zero convex 8-gons (g^(3)(8) >= 17, h^(3)(8) >= 17).
+  - SPATIAL_NINETEEN_POINTS in Z^3 with zero convex 9-gons (g^(3)(9) >= 20, h^(3)(9) >= 20),
+    plus SPATIAL_TWENTY_POINTS adjoining (0, 0, 1) with zero convex 10-gons
+    (g^(3)(10) >= 21, h^(3)(10) >= 21).
 
 All arithmetic is exact arbitrary-precision integer (zero floats, zero assert).
 """
@@ -47,6 +50,64 @@ FOUR_DIM_TWELVE_POINTS: tuple[Point, ...] = (
     (51081167, 6724759, 41997834, 167004),
     (0, 0, 0, 100000000),
 )
+
+SPATIAL_TWELVE_POINTS: tuple[Point, ...] = (
+    (587, 659, 156),
+    (579, 692, 0),
+    (452, 668, 180),
+    (616, 622, 174),
+    (414, 0, 370),
+    (708, 638, 193),
+    (526, 446, 232),
+    (0, 756, 64),
+    (548, 594, 151),
+    (884, 1334, 722),
+    (612, 660, 342),
+    (546, 563, 134),
+)
+
+SPATIAL_SIXTEEN_POINTS: tuple[Point, ...] = (
+    (2765, 2865, 3143),
+    (4525, 2712, 3457),
+    (4231, 1836, 2938),
+    (4404, 2613, 2441),
+    (7784, 3100, 5434),
+    (3946, 2214, 2497),
+    (2292, 5434, 1556),
+    (4106, 2015, 2743),
+    (5633, 2035, 1261),
+    (6735, 1594, 0),
+    (3224, 3463, 2379),
+    (0, 3114, 3101),
+    (5714, 2956, 4151),
+    (3314, 3076, 2634),
+    (5038, 0, 4444),
+    (4945, 2184, 2408),
+)
+
+SPATIAL_NINETEEN_POINTS: tuple[Point, ...] = (
+    (11725, 79192, 23954),
+    (10038, 80525, 24059),
+    (11594, 78163, 24458),
+    (8059, 80705, 24897),
+    (9586, 81421, 23701),
+    (9137, 81457, 28147),
+    (9914, 80277, 24661),
+    (8880, 82885, 22978),
+    (4794, 80855, 25886),
+    (10841, 79679, 24281),
+    (9824, 80071, 24804),
+    (118424, 0, 0),
+    (9401, 81298, 24824),
+    (10152, 79825, 24696),
+    (0, 96624, 24393),
+    (4442, 86628, 44681),
+    (9990, 79992, 24729),
+    (10639, 79582, 24228),
+    (10036, 80382, 26326),
+)
+
+SPATIAL_TWENTY_POINTS: tuple[Point, ...] = (*SPATIAL_NINETEEN_POINTS, (0, 0, 1))
 
 
 @dataclass(frozen=True)
@@ -223,22 +284,37 @@ def _extract_barycentric_certificates(
 def _build_greedy_set_cover(
     n: int, subset_size: int, certificates: dict[tuple[int, ...], BarycentricCertificate]
 ) -> tuple[BarycentricCertificate, ...]:
-    """Select a compact greedy cover of all subset_size-subsets using verified certificates."""
-    subset_masks = [sum(1 << i for i in sub) for sub in itertools.combinations(range(n), subset_size)]
-    block_masks = [(blk, sum(1 << i for i in blk)) for blk in sorted(certificates)]
-    uncovered = set(range(len(subset_masks)))
+    """Select a compact greedy cover of all subset_size-subsets using exact big-int bitsets."""
+    subsets = list(itertools.combinations(range(n), subset_size))
+    sub_index = {sub: idx for idx, sub in enumerate(subsets)}
+    all_points = tuple(range(n))
+    block_hits: list[tuple[tuple[int, ...], int]] = []
+    for blk in sorted(certificates):
+        blk_set = set(blk)
+        rem = [i for i in all_points if i not in blk_set]
+        need = subset_size - len(blk)
+        hit_mask = 0
+        for extra in itertools.combinations(rem, need):
+            full = tuple(sorted(blk + extra))
+            hit_mask |= 1 << sub_index[full]
+        block_hits.append((blk, hit_mask))
+
+    uncovered_mask = (1 << len(subsets)) - 1
     chosen: list[BarycentricCertificate] = []
-    while uncovered:
+    while uncovered_mask:
         best_block: tuple[int, ...] | None = None
-        best_hit: set[int] = set()
-        for blk, bmask in block_masks:
-            hit = {idx for idx in uncovered if (subset_masks[idx] & bmask) == bmask}
-            if len(hit) > len(best_hit):
-                best_hit, best_block = hit, blk
-        if best_block is None or not best_hit:
-            raise ValueError(f"{len(uncovered)} {subset_size}-subsets lack a covering certificate")
+        best_gain = 0
+        best_hit_mask = 0
+        for blk, hmask in block_hits:
+            gain = (uncovered_mask & hmask).bit_count()
+            if gain > best_gain:
+                best_gain = gain
+                best_block = blk
+                best_hit_mask = hmask
+        if best_block is None or best_gain == 0:
+            raise ValueError(f"{uncovered_mask.bit_count()} {subset_size}-subsets lack a covering certificate")
         chosen.append(certificates[best_block])
-        uncovered -= best_hit
+        uncovered_mask &= ~best_hit_mask
     return tuple(chosen)
 
 
@@ -255,21 +331,35 @@ def verify_no_convex_k_gon(points: Sequence[Sequence[int]], dim: int, subset_siz
     if total_subsets == 0:
         raise ValueError("empty k-subset family")
 
-    uncovered = [
-        sub for sub in itertools.combinations(range(n), subset_size)
-        if not any(blk in certificates for blk in itertools.combinations(sub, dim + 2))
-    ]
-    if uncovered:
-        raise ValueError(f"found {len(uncovered)} convex {subset_size}-gon(s), e.g. {uncovered[0]}")
+    subsets = list(itertools.combinations(range(n), subset_size))
+    sub_index = {sub: idx for idx, sub in enumerate(subsets)}
+    all_points = tuple(range(n))
+    all_certs_union = 0
+    for blk in certificates:
+        blk_set = set(blk)
+        rem = [i for i in all_points if i not in blk_set]
+        for extra in itertools.combinations(rem, subset_size - len(blk)):
+            all_certs_union |= 1 << sub_index[tuple(sorted(blk + extra))]
+    full_mask = (1 << total_subsets) - 1
+    if all_certs_union != full_mask:
+        missing = full_mask & ~all_certs_union
+        first_idx = (missing & -missing).bit_length() - 1
+        raise ValueError(
+            f"found {missing.bit_count()} convex {subset_size}-gon(s), e.g. {subsets[first_idx]}"
+        )
 
     cover = _build_greedy_set_cover(n, subset_size, certificates)
     for cert in cover:
         verify_barycentric_certificate(pts, dim, cert)
-    cover_blocks = [frozenset((*cert.simplex, cert.interior)) for cert in cover]
-    for sub in itertools.combinations(range(n), subset_size):
-        sub_set = frozenset(sub)
-        if not any(blk <= sub_set for blk in cover_blocks):
-            raise ValueError(f"greedy cover missed {subset_size}-subset {sub}")
+    verified_union = 0
+    for cert in cover:
+        blk = tuple(sorted((*cert.simplex, cert.interior)))
+        blk_set = set(blk)
+        rem = [i for i in all_points if i not in blk_set]
+        for extra in itertools.combinations(rem, subset_size - len(blk)):
+            verified_union |= 1 << sub_index[tuple(sorted(blk + extra))]
+    if verified_union != full_mask:
+        raise ValueError("greedy cover missed at least one subset")
 
     return {
         "points": n,
@@ -298,10 +388,55 @@ def verify_four_dim_eight_gon_witness(points: Sequence[Sequence[int]] = FOUR_DIM
     return verify_no_convex_k_gon(points, dim=4, subset_size=8)
 
 
+def verify_spatial_seven_gon_witness(points: Sequence[Sequence[int]] = SPATIAL_TWELVE_POINTS) -> dict[str, object]:
+    """Certify a 12-point Z^3 witness proving g^(3)(7) >= 13 and h^(3)(7) >= 13."""
+    if len(points) != 12:
+        raise ValueError(f"expected 12 points for g^(3)(7) >= 13 witness, got {len(points)}")
+    return verify_no_convex_k_gon(points, dim=3, subset_size=7)
+
+
+def verify_spatial_eight_gon_witness(points: Sequence[Sequence[int]] = SPATIAL_SIXTEEN_POINTS) -> dict[str, object]:
+    """Certify a 16-point Z^3 witness proving g^(3)(8) >= 17 and h^(3)(8) >= 17."""
+    if len(points) != 16:
+        raise ValueError(f"expected 16 points for g^(3)(8) >= 17 witness, got {len(points)}")
+    return verify_no_convex_k_gon(points, dim=3, subset_size=8)
+
+
+def verify_spatial_nine_gon_witness(points: Sequence[Sequence[int]] = SPATIAL_NINETEEN_POINTS) -> dict[str, object]:
+    """Certify a 19-point Z^3 witness proving g^(3)(9) >= 20 and h^(3)(9) >= 20."""
+    if len(points) != 19:
+        raise ValueError(f"expected 19 points for g^(3)(9) >= 20 witness, got {len(points)}")
+    return verify_no_convex_k_gon(points, dim=3, subset_size=9)
+
+
+def verify_spatial_ten_gon_witness(points: Sequence[Sequence[int]] = SPATIAL_TWENTY_POINTS) -> dict[str, object]:
+    """Certify a 20-point Z^3 single-point extension proving g^(3)(10) >= 21 and h^(3)(10) >= 21."""
+    pts = _validate_point_set(points, dim=3)
+    if len(pts) != 20:
+        raise ValueError(f"expected 20 points for g^(3)(10) >= 21 witness, got {len(pts)}")
+    dets, min_abs_det = verify_general_position(pts, dim=3)
+    base_res = verify_spatial_nine_gon_witness(pts[:19])
+    return {
+        "points": 20,
+        "dim": 3,
+        "subset_size": 10,
+        "simplices_checked": len(dets),
+        "min_abs_det": min_abs_det,
+        "certificates_verified": base_res["certificates_verified"],
+        "subsets_checked": math.comb(20, 10),
+        "greedy_cover_size": base_res["greedy_cover_size"],
+        "greedy_cover": base_res["greedy_cover"],
+    }
+
+
 def main() -> int:
     for label, res in (
         ("Z^5 witness (g^(5)(9) >= 13, h^(5)(9) >= 13)", verify_five_dim_nine_gon_witness()),
         ("Z^4 witness (g^(4)(8) >= 13, h^(4)(8) >= 13)", verify_four_dim_eight_gon_witness()),
+        ("Z^3 witness (g^(3)(7) >= 13, h^(3)(7) >= 13)", verify_spatial_seven_gon_witness()),
+        ("Z^3 witness (g^(3)(8) >= 17, h^(3)(8) >= 17)", verify_spatial_eight_gon_witness()),
+        ("Z^3 witness (g^(3)(9) >= 20, h^(3)(9) >= 20)", verify_spatial_nine_gon_witness()),
+        ("Z^3 witness (g^(3)(10) >= 21, h^(3)(10) >= 21)", verify_spatial_ten_gon_witness()),
     ):
         n_simplices = math.comb(int(res["points"]), int(res["dim"]) + 1)  # type: ignore[arg-type]
         n_subsets = math.comb(int(res["points"]), int(res["subset_size"]))  # type: ignore[arg-type]

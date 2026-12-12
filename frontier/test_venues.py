@@ -635,6 +635,33 @@ class DriftVenueTests(unittest.TestCase):
         self.assertIn("503", result.error)
         self.assertEqual([item["problem_id"] for item in result.items], ["groups"])
 
+    def test_hexagon_drift_feed_reuses_complete_catalog_cache_from_hexagon_works(self):
+        calls = 0
+
+        def request(url, _headers, _timeout):
+            nonlocal calls
+            calls += 1
+            return json.dumps({
+                "works": [{"identifier": "2612.00001", "title": "Group algebra conjecture", "publishedAt": "2026-12-02"}],
+                "page": {"has_more": False},
+            })
+
+        with TemporaryDirectory() as tmp:
+            cache_dir = Path(tmp)
+            works = venues.fetch_hexagon_works(max_works=2500, http_get=request, cache_dir=cache_dir)
+            self.assertEqual(works.status, "ok")
+            self.assertTrue(works.complete)
+            self.assertEqual(calls, 1)
+
+            feed = venues.fetch_hexagon_drift_feed(
+                [("groups", '"Group algebra"')],
+                http_get=lambda *_args: (_ for _ in ()).throw(AssertionError("expected complete catalog cache hit")),
+                cache_dir=cache_dir,
+            )
+            self.assertEqual(feed.status, "ok")
+            self.assertTrue(feed.complete)
+            self.assertEqual([item["problem_id"] for item in feed.items], ["groups"])
+
     def test_openalex_uses_env_key_and_waits_for_retry_after_before_trying_again(self):
         now = 100.0
         openalex_calls = []
@@ -1546,6 +1573,111 @@ class OmaExpansionAndLandscapeTests(unittest.TestCase):
             self.assertIn("https://palomar-registry.org/entry.html?id=PALOMAR-2026-10-09-000003", item["extra_urls"])
             self.assertIn("https://github.com/QuanyuTang/polya-dirichlet-palomar", item["extra_urls"])
             self.assertIn("https://arxiv.org/abs/2610.13139", item["extra_urls"])
+
+    def test_palomar_drift_feed_paginates_cursor_excludes_self_and_caches_nonempty_only(self):
+        seen_cursors: list[str | None] = []
+
+        def empty_http(_url, _headers, _timeout):
+            return venues.HttpResponse(200, json.dumps({"entries": [], "next": None}))
+
+        def paged_http(url, _headers, _timeout):
+            params = urllib.parse.parse_qs(urllib.parse.urlsplit(url).query)
+            cursor = params.get("cursor", [None])[0]
+            seen_cursors.append(cursor)
+            if cursor is None:
+                return venues.HttpResponse(
+                    200,
+                    json.dumps({
+                        "entries": [
+                            {
+                                "id": "PALOMAR-2026-10-09-000003",
+                                "version": 1,
+                                "status": "registered",
+                                "title": "Strict Dirichlet Pólya inequality on planar domains",
+                                "abstract": "Lean 4 proof.",
+                                "published_at": "2026-10-09T06:00:00Z",
+                                "source": {"repository": "QuanyuTang/polya-dirichlet-palomar"},
+                                "formalization": {"theorem_names": ["PolyaDirichlet.strict_bound"]},
+                            },
+                            {
+                                "id": "PALOMAR-2026-12-01-000002",
+                                "version": 1,
+                                "status": "registered",
+                                "title": "Strict Dirichlet Pólya inequality (self mirror)",
+                                "abstract": "Internal mirror.",
+                                "published_at": "2026-12-01T00:00:00Z",
+                                "source": {"repository": "tomato414941/truth-mines"},
+                                "formalization": {"theorem_names": []},
+                            },
+                        ],
+                        "next": "page-2-cursor",
+                    }),
+                )
+            return venues.HttpResponse(
+                200,
+                json.dumps({
+                    "entries": [
+                        {
+                            "id": "PALOMAR-2026-10-10-000001",
+                            "version": 1,
+                            "status": "withdrawn",
+                            "title": "Withdrawn Krzyz note",
+                            "abstract": "Withdrawn.",
+                            "published_at": "2026-10-10T00:00:00Z",
+                            "source": {"repository": "someone/withdrawn"},
+                            "formalization": {"theorem_names": []},
+                        },
+                        {
+                            "id": "PALOMAR-2026-12-02-000007",
+                            "version": 2,
+                            "status": "registered",
+                            "title": "Sharp coefficient bound",
+                            "abstract": "Formalized in Lean 4.",
+                            "published_at": "2026-12-02T09:00:00Z",
+                            "source": {"repository": "alice/krzyz-lean"},
+                            "formalization": {"theorem_names": ["KrzyzConjecture.degree_five"]},
+                        },
+                    ],
+                    "next": None,
+                }),
+            )
+
+        with TemporaryDirectory() as tmp:
+            cache_dir = Path(tmp)
+            empty_res = venues.fetch_palomar_drift_feed(
+                [("polya", '"Polya inequality"')],
+                http_get=empty_http,
+                cache_dir=cache_dir,
+            )
+            self.assertEqual(empty_res.status, "ok")
+            self.assertTrue(empty_res.complete)
+            self.assertEqual(empty_res.items, [])
+            self.assertEqual(list(cache_dir.rglob("*.json")), [])
+
+            first = venues.fetch_palomar_drift_feed(
+                [("polya", '"Polya inequality" Dirichlet'), ("krzyz", '"KrzyzConjecture"')],
+                http_get=paged_http,
+                cache_dir=cache_dir,
+            )
+            self.assertEqual(seen_cursors, [None, "page-2-cursor"])
+            self.assertEqual(first.status, "ok")
+            self.assertTrue(first.complete)
+            self.assertEqual(
+                [(item["problem_id"], item["url"]) for item in first.items],
+                [
+                    ("polya", "https://palomar-registry.org/entry?id=PALOMAR-2026-10-09-000003&version=1"),
+                    ("krzyz", "https://palomar-registry.org/entry?id=PALOMAR-2026-12-02-000007&version=2"),
+                ],
+            )
+
+            cached = venues.fetch_palomar_drift_feed(
+                [("krzyz-again", '"KrzyzConjecture"')],
+                http_get=lambda *_args: (_ for _ in ()).throw(AssertionError("cache should satisfy lookup")),
+                cache_dir=cache_dir,
+            )
+            self.assertEqual(cached.status, "ok")
+            self.assertTrue(cached.complete)
+            self.assertEqual([item["problem_id"] for item in cached.items], ["krzyz-again"])
 
     def test_datacite_query_expands_diacritic_names_in_or_groups(self):
         seen_urls: list[str] = []
