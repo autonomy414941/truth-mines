@@ -10,36 +10,40 @@ import TruthMines.EtaleCoverAndTrinomialCurveSiegel.ChevalleyWeilEtaleCoverSiege
 Grechuk, Grechuk, and Wilcox (*J. Number Theory* 253, 2023, pp. 214–227) classified when integer
 solutions `(x, y) ∈ ℤ²` to trinomial algebraic curve equations `x^n + a x^r y^s + b y^m = 0` can be
 effectively decided, and Corvaja, Lombardo, and Zannier (`arXiv:2411.17930v2`, Dec 28, 2024,
-Theorem 1.14, pp. 8–9) extended qualitative Baker-type decidability of `S`-integral points
-`(x, y) ∈ 𝓞_{K, S}²` to arbitrary number fields `K` in the Kummer–Belyi regimes determined by
-`Δ = |n m - r m - s n| > 0`, including the one-punctured genus-2 Masser–Zannier quartic family
-`y⁴ + a x y + b x³ = 0` (`Δ = 5`, §1.2.1). Neither paper provides explicit sub-exponential height
-bounds in the Siegel logarithmic conductor `r_K(S)`, and fixed-Kummer Selmer reductions depend
-non-constructively on the class group `Cl(𝓞_K)` and unit group `𝓞_Kˣ`.
+Theorem 1.14, pp. 8–9) proved qualitative Baker-type effective decidability of `S`-integral points
+`(x, y) ∈ 𝓞_{K, S}²` over arbitrary number fields `K` in the one-pole and two-pole Kummer–Belyi
+regimes determined by `Δ = |n m - r m - s n| > 0`, including the one-punctured genus-2
+Masser–Zannier quartic family `y⁴ + a x y + b x³ = 0` (`Δ = 5`, §1.2.1). Standard linear-forms-in-
+logarithms bounds on the resulting unit equations yield height bounds polynomial in the largest
+prime norm below `S` (hence exponential in `r_K(S) = (∑_{v ∈ S} log N(v)) / [K : ℚ]` across
+multi-prime sets `|S| ≥ 3` of comparable prime norms or large primes splitting completely in the
+cover).
 
-Building directly on `ChevalleyWeilEtaleCoverSiegel` (`locally_etale_unramified_and_discr_bound`,
-`chevalley_weil_etale_cover_multipunctured_siegel_subexponential`, and
-`isLocallyEtaleOutside_of_nth_root_divisible`), this module establishes class-number-free,
-regulator-free sub-exponential effective Siegel theorems across both Kummer–Belyi regimes:
+Using the local-étale discriminant infrastructure of `ChevalleyWeilEtaleCoverSiegel`, this module
+establishes explicit sub-exponential effective Siegel bounds in `r_K(S)` across both Newton-polygon
+Kummer–Belyi regimes for affine `S`-integral points `(x, y) ∈ 𝓞_{K, S}²`:
 
-1. **Class-Number-Free Kummer-Étale Belyi Descent (`kummer_etale_belyi_two_poles_subexponential`,
+1. **Kummer–Belyi Descent on `U + V = 1` (`kummer_etale_belyi_two_poles_subexponential`,
    `kummer_etale_belyi_one_pole_subexponential`)**:
    Bounds `max (h_K(U)) (h_K(V))` on `U + V = 1` whenever `(U, V)` are `(S ∪ T₀)`-integral with
-   `(q_U, q_V)`-divisible valuations outside `T₀` — requiring only `2 ≤ q_V` when `U` is an
-   `(S ∪ T₀)`-unit (two-pole-branch regime, including `q_V = 2` with `q_U = 1`), and
-   `2 ≤ q_U, 2 ≤ q_V, 5 ≤ q_U + q_V` when `U, V` are merely `(S ∪ T₀)`-integral (one-pole-branch
-   regime) — via 1-step and 2-step point-dependent Kummer-étale extensions with zero class-group or
-   fundamental-unit enumeration.
-2. **General & Normalized Trinomial Curve Siegel Theorems
-   (`trinomial_curve_sunit_torus_siegel_subexponential`,
-   `corvaja_lombardo_zannier_trinomial_one_pole_siegel_subexponential`,
+   `(q_U, q_V)`-divisible valuations outside `T₀` — requiring `2 ≤ q_V` when `U` is an
+   `(S ∪ T₀)`-unit (two-pole-branch regime), and `2 ≤ q_U, 2 ≤ q_V, 5 ≤ q_U + q_V` when `U, V` are
+   `(S ∪ T₀)`-integral (one-pole-branch regime) — via 1-step and 2-step point-dependent Kummer
+   extensions and a pole-canceling Möbius cross-ratio reduction to
+   `multipunctured_p1_split_field_uniform_subexponential`.
+2. **True `S`-Integral Newton-Polygon Trinomial Curve Siegel Theorems
+   (`corvaja_lombardo_zannier_trinomial_one_pole_siegel_subexponential`,
    `corvaja_lombardo_zannier_trinomial_two_poles_siegel_subexponential`)**:
-   Establishes unconditional sub-exponential bounds for `S`-unit torus points `(x, y) ∈ (𝓞_{K, S}ˣ)²`
-   across all non-degenerate trinomials (`Δ ≠ 0`, contrasting with Remark 1.5 of
-   Corvaja–Lombardo–Zannier `arXiv:2411.17930v2`), and combines universal Cramer-adjugate valuation
-   divisibility with a 4-region Newton-polygon ultrametric minimum-tie pivot analysis eliminating
-   non-`S` poles for true `S`-integral points `(x, y) ∈ 𝓞_{K, S}²`, instantiated to:
-   - Masser–Zannier one-punctured genus-2 quartics `y⁴ + a x y + b x³ = 0` (`q_U = q_V = 5`),
+   Combines universal Cramer-adjugate valuation divisibility (`trinomialPivotDivisorU`,
+   `trinomialPivotDivisorV`) at all finite places outside the coefficient support (including pole
+   places in `S`) with a 4-region Newton-polygon ultrametric minimum-tie pivot analysis
+   (`newton_one_pole_ratios_sIntegral`, `newton_two_poles_ratio_sUnit`) eliminating poles outside
+   `S` for affine `S`-integral points `(x, y) ∈ 𝓞_{K, S}²` on
+   `a₁ x^n + a₂ x^r y^s + a₃ y^m = 0`, instantiated to:
+   - Masser–Zannier one-punctured genus-2 quartics `y⁴ + a x y + b x³ = 0` (`q_U = q_V = 5`; note
+     that Corvaja–Lombardo–Zannier §1.2.1 also exhibit a birational map to a superelliptic curve,
+     whereas here affine `S`-integral coordinates `(x, y) ∈ 𝓞_{K, S}²` are bounded directly without
+     separable single-variable polynomial form),
    - Smooth plane non-hyperelliptic genus-3 Klein quartics `x³ y + a y³ + b x = 0` (`q_U = q_V = 7`),
    - Two-pole-branch genus-2 degree-9 curves `x⁷ + a x⁵ y⁴ + b y⁹ = 0` (`q_U = 1`, `q_V = 5`).
 -/
@@ -53,7 +57,7 @@ open NumberField Polynomial
 open TruthMines.NumberFieldSubexponentialAbc
 open TruthMines.UniformAbcAndHyperbolicSiegelSubexponential
 
-/-! ## Section 1: Class-Number-Free Kummer-Étale Belyi Descent on `U + V = 1` -/
+/-! ## Section 1: Kummer–Belyi Descent on `U + V = 1` -/
 
 private lemma exists_nth_root_etale_extension.{u}
     {K : Type u} [Field K] [NumberField K]
@@ -343,12 +347,11 @@ private lemma kummer_etale_belyi_two_poles_q2.{u}
       _ ≤ C₀ * Real.exp (C₁ * subexpPsi W₀) :=
             mul_le_mul_of_nonneg_right hcoeff_le hexp_nn
 
-/-- **Two-Pole-Branch Class-Number-Free Kummer-Étale Belyi Theorem**:
-For any algebraic number field `K`, any exponent `q_V ≥ 2`, and any fixed finite set of bad places
-`T₀ : Finset (FinitePlace K)`, there exist explicit positive constants `C₀, C₁ > 0` (depending only
-on `K`, `q_V`, and `T₀`, with **zero** class-number or regulator dependence) such that for every
-finite set `S : Finset (FinitePlace K)` and every pair `(U, V) ∈ K × K` satisfying `U + V = 1`,
-`IsSUnit (S ∪ T₀) U`, and `IsDivisibleOutside q_V T₀ V`,
+/-- **Two-Pole-Branch Kummer–Belyi Sub-Exponential Bound**:
+For any algebraic number field `K`, exponent `q_V ≥ 2`, and fixed finite set of bad places
+`T₀ : Finset (FinitePlace K)`, there exist positive constants `C₀, C₁ > 0` (independent of `S`,
+`U`, and `V`) such that for every finite set `S : Finset (FinitePlace K)` and every pair
+`(U, V) ∈ K × K` satisfying `U + V = 1`, `IsSUnit (S ∪ T₀) U`, and `IsDivisibleOutside q_V T₀ V`,
 `max (absoluteLogHeight U) (absoluteLogHeight V) ≤ C₀ * exp (C₁ * subexpPsi (max (siegelLogConductor S) 16))`. -/
 theorem kummer_etale_belyi_two_poles_subexponential.{u}
     {K : Type u} [Field K] [NumberField K]
@@ -1528,11 +1531,10 @@ private lemma kummer_etale_belyi_one_pole_asymmetric.{u}
       _ ≤ C₀ * Real.exp (C₁ * subexpPsi W₀) := by
             dsimp only [C₀]; linarith
 
-/-- **One-Pole-Branch Class-Number-Free Kummer-Étale Belyi Theorem**:
-For any algebraic number field `K`, any divisibility exponents `q_U ≥ 2` and `q_V ≥ 2` satisfying
-`5 ≤ q_U + q_V`, and any fixed finite set of bad places `T₀ : Finset (FinitePlace K)`, there exist
-explicit positive constants `C₀, C₁ > 0` (depending only on `K`, `q_U`, `q_V`, and `T₀`, with
-**zero** class-number or regulator dependence) such that for every finite set
+/-- **One-Pole-Branch Kummer–Belyi Sub-Exponential Bound**:
+For any algebraic number field `K`, divisibility exponents `q_U ≥ 2` and `q_V ≥ 2` satisfying
+`5 ≤ q_U + q_V`, and fixed finite set of bad places `T₀ : Finset (FinitePlace K)`, there exist
+positive constants `C₀, C₁ > 0` (independent of `S`, `U`, and `V`) such that for every finite set
 `S : Finset (FinitePlace K)` and every `(S ∪ T₀)`-integral pair `(U, V) ∈ K × K` satisfying
 `U + V = 1`, `IsDivisibleOutside q_U T₀ U`, and `IsDivisibleOutside q_V T₀ V`,
 `max (absoluteLogHeight U) (absoluteLogHeight V) ≤ C₀ * exp (C₁ * subexpPsi (max (siegelLogConductor S) 16))`. -/
@@ -2036,127 +2038,6 @@ private lemma cramer_two_poles_pivot_siegel_subexponential.{u}
     nlinarith only [hK₀, hexp_ge1]
   linarith
 
-private lemma isSUnit_pow {K : Type*} [Field K] [NumberField K]
-    {S : Finset (FinitePlace K)} {x : K} (hx : IsSUnit S x) (n : ℕ) :
-    IsSUnit S (x ^ n) :=
-  ⟨pow_ne_zero n hx.1, fun v hv => by rw [map_pow, hx.2 v hv, one_pow]⟩
-
-/-- **Sub-Exponential Effective Siegel Theorem for `S`-Unit Torus Points on General Trinomial Curves**:
-For any algebraic number field `K`, any non-degenerate exponent triple
-`(n₁, m₁), (n₂, m₂), (n₃, m₃) ∈ ℕ²` satisfying `trinomialExpDet n₁ m₁ n₂ m₂ n₃ m₃ ≠ 0`, and any
-nonzero coefficients `a₁, a₂, a₃ ∈ K \ {0}`, there exist positive constants `C₀, C₁ > 0`
-(independent of `S`, `x`, `y`, class numbers, and regulators) such that for every finite set
-`S : Finset (FinitePlace K)` and every `S`-unit point `(x, y) ∈ (𝓞_{K, S}ˣ)²` on
-`a₁ x^{n₁} y^{m₁} + a₂ x^{n₂} y^{m₂} + a₃ x^{n₃} y^{m₃} = 0`,
-`max (absoluteLogHeight x) (absoluteLogHeight y) ≤ C₀ * exp (C₁ * subexpPsi (max (siegelLogConductor S) 16))`.
-
-Holds unconditionally for all `Δ ≠ 0` without any Belyi exponent restriction on `(q_U, q_V)`, in
-contrast to general four-or-more-term curves `Z ⊂ 𝔾_m²` where effective `S`-unit bounds are
-equivalent to the `abc` conjecture (Corvaja, Lombardo, and Zannier, `arXiv:2411.17930v2`, 2024,
-Remark 1.5, p. 3). -/
-theorem trinomial_curve_sunit_torus_siegel_subexponential
-    {K : Type*} [Field K] [NumberField K]
-    {n₁ m₁ n₂ m₂ n₃ m₃ : ℕ}
-    (hΔ : trinomialExpDet n₁ m₁ n₂ m₂ n₃ m₃ ≠ 0)
-    {a₁ a₂ a₃ : K} (ha₁ : a₁ ≠ 0) (ha₂ : a₂ ≠ 0) (ha₃ : a₃ ≠ 0) :
-    ∃ (C₀ C₁ : ℝ), 0 < C₀ ∧ 0 < C₁ ∧
-      ∀ (S : Finset (FinitePlace K)) (x y : K),
-        IsSUnit S x →
-        IsSUnit S y →
-        a₁ * x ^ n₁ * y ^ m₁ + a₂ * x ^ n₂ * y ^ m₂ + a₃ * x ^ n₃ * y ^ m₃ = 0 →
-        let W₀ := max (siegelLogConductor S) 16
-        max (absoluteLogHeight x) (absoluteLogHeight y) ≤
-          C₀ * Real.exp (C₁ * subexpPsi W₀) := by
-  let T_bad : Finset (FinitePlace K) := trinomialCoeffSupport ha₁ ha₂ ha₃
-  have ha₁_tb : IsSUnit T_bad a₁ :=
-    (isSUnit_sUnitSupport ha₁).mono (Finset.subset_union_left.trans Finset.subset_union_left)
-  have ha₂_tb : IsSUnit T_bad a₂ :=
-    (isSUnit_sUnitSupport ha₂).mono (Finset.subset_union_right.trans Finset.subset_union_left)
-  have ha₃_tb : IsSUnit T_bad a₃ :=
-    (isSUnit_sUnitSupport ha₃).mono Finset.subset_union_right
-  let d_K : ℕ := Module.finrank ℚ K
-  obtain ⟨C_abc, hCabc_eq, hCabc_pos⟩ :
-      ∃ c : ℝ, c = uniformAbcConst d_K ∧ 0 < c := ⟨_, rfl, uniformAbcConst_pos d_K⟩
-  let D_K : ℝ := |(NumberField.discr K : ℝ)| ^ (C_abc / (d_K : ℝ))
-  have hDK_pos : 0 < D_K := by
-    have hd1 : (0 : ℝ) < |(NumberField.discr K : ℝ)| := by
-      have h1 : (1 : ℤ) ≤ |NumberField.discr K| := Int.one_le_abs (NumberField.discr_ne_zero K)
-      have h2 : (1 : ℝ) ≤ |(NumberField.discr K : ℝ)| := by rw [← Int.cast_abs]; exact_mod_cast h1
-      linarith
-    exact Real.rpow_pos_of_pos hd1 _
-  let B_bad : ℝ := siegelLogConductor T_bad
-  have hB_nn : 0 ≤ B_bad := siegelLogConductor_nonneg T_bad
-  let M_aff : ℝ := (1 + B_bad + 1) * (2 * (1 + B_bad + 1) + 1)
-  have hMaff_pos : 0 < M_aff := by dsimp only [M_aff]; nlinarith only [hB_nn]
-  obtain ⟨K₀, K₁, hK₀, hK₁, hrec⟩ := cramer_height_recovery hΔ ha₁ ha₂ ha₃
-  let C₁ : ℝ := C_abc * M_aff
-  let C₀ : ℝ := 1 + K₀ + K₁ * (1 + D_K)
-  refine ⟨C₀, C₁, by positivity, mul_pos hCabc_pos hMaff_pos,
-    fun S x y hx_su hy_su heq => ?_⟩
-  intro W₀
-  let S' : Finset (FinitePlace K) := S ∪ T_bad
-  have hx' : IsSUnit S' x := hx_su.mono Finset.subset_union_left
-  have hy' : IsSUnit S' y := hy_su.mono Finset.subset_union_left
-  let T₁ : K := a₁ * x ^ n₁ * y ^ m₁
-  let T₂ : K := a₂ * x ^ n₂ * y ^ m₂
-  let T₃ : K := a₃ * x ^ n₃ * y ^ m₃
-  have hT₁_su : IsSUnit S' T₁ :=
-    ((ha₁_tb.mono Finset.subset_union_right).mul (isSUnit_pow hx' n₁)).mul (isSUnit_pow hy' m₁)
-  have hT₂_su : IsSUnit S' T₂ :=
-    ((ha₂_tb.mono Finset.subset_union_right).mul (isSUnit_pow hx' n₂)).mul (isSUnit_pow hy' m₂)
-  have hT₃_su : IsSUnit S' T₃ :=
-    ((ha₃_tb.mono Finset.subset_union_right).mul (isSUnit_pow hx' n₃)).mul (isSUnit_pow hy' m₃)
-  let U : K := -T₁ / T₃
-  let V : K := -T₂ / T₃
-  have hUV : U + V = 1 := by
-    dsimp only [U, V]
-    rw [← add_div, div_eq_one_iff_eq hT₃_su.1]
-    dsimp only [T₁, T₂, T₃]; linear_combination -heq
-  have h1_sub_U : 1 - U = V := by rw [← hUV]; ring
-  have hU_su : IsSUnit S' U := (hT₁_su.neg).div hT₃_su
-  have hV_su : IsSUnit S' V := (hT₂_su.neg).div hT₃_su
-  have h1U_su : IsSUnit S' (1 - U) := by rwa [h1_sub_U]
-  have hU_ne1 : U ≠ 1 := fun h => hV_su.1 (by rw [← h1_sub_U, h, sub_self])
-  have habc := uniform_number_field_abc_discriminant_polynomial d_K le_rfl hU_su.1 hU_ne1
-  rw [← hCabc_eq] at habc
-  have hrad : logarithmicRadical U ≤ 1 * siegelLogConductor S + B_bad := by
-    have h1 := logarithmicRadical_le_siegelLogConductor hU_su.1 hU_ne1 hU_su h1U_su
-    have h2 := siegelLogConductor_union_le S T_bad
-    dsimp only [S', B_bad] at h1 ⊢; linarith
-  have hpsi_le : subexpPsi (max (logarithmicRadical U) 16) ≤ M_aff * subexpPsi W₀ :=
-    subexpPsi_affine_le (by norm_num) hB_nn hrad
-  have hexp_le :
-      Real.exp (C_abc * subexpPsi (max (logarithmicRadical U) 16)) ≤
-        Real.exp (C₁ * subexpPsi W₀) := by
-    refine Real.exp_le_exp.mpr ?_
-    have := mul_le_mul_of_nonneg_left hpsi_le hCabc_pos.le
-    dsimp only [C₁]; linarith
-  have hU_ht : absoluteLogHeight U ≤ D_K * Real.exp (C₁ * subexpPsi W₀) :=
-    habc.trans (mul_le_mul_of_nonneg_left hexp_le hDK_pos.le)
-  have hlog2_le : Real.log 2 ≤ 1 := by
-    have : (2 : ℝ) ≤ Real.exp 1 := by linarith [Real.add_one_le_exp (1 : ℝ)]
-    exact (Real.log_le_iff_le_exp (by norm_num)).mpr this
-  have hV_ht : absoluteLogHeight V ≤ 1 + absoluteLogHeight U := by
-    rw [← h1_sub_U]
-    have h1 := absoluteLogHeight_sub_le (1 : K) U
-    rw [absoluteLogHeight_one] at h1
-    linarith
-  have hexp_ge1 : 1 ≤ Real.exp (C₁ * subexpPsi W₀) := by
-    have hpsi2 := subexpPsi_ge_2 (le_max_right (siegelLogConductor S) 16)
-    exact Real.one_le_exp (mul_nonneg (mul_pos hCabc_pos hMaff_pos).le (by linarith))
-  have hUV_max : max (absoluteLogHeight U) (absoluteLogHeight V) ≤
-      (1 + D_K) * Real.exp (C₁ * subexpPsi W₀) := by
-    have h1_le : (1 : ℝ) ≤ 1 * Real.exp (C₁ * subexpPsi W₀) := by linarith
-    refine max_le ?_ ?_ <;> linarith
-  have hxy_ht := hrec hx_su.1 hy_su.1
-  have hmul : K₁ * max (absoluteLogHeight U) (absoluteLogHeight V) ≤
-      (K₁ * (1 + D_K)) * Real.exp (C₁ * subexpPsi W₀) := by
-    have := mul_le_mul_of_nonneg_left hUV_max hK₁
-    linarith
-  have hK₀_le : (1 + K₀) ≤ (1 + K₀) * Real.exp (C₁ * subexpPsi W₀) := by
-    nlinarith only [hK₀, hexp_ge1]
-  dsimp only [C₀]
-  linarith
 /-! ## Section 3: True `S`-Integral Siegel Theorems for Normalized Newton-Polygon Trinomial Curves -/
 
 /-- Newton-polygon one-pole-branch pivot divisibility pair `(q_U, q_V)` for true `S`-integral
@@ -2466,14 +2347,14 @@ For any algebraic number field `K`, any positive exponents `n, r, s, m ≥ 1` wi
 `n ≤ r ∨ m ≤ s ∨ r * m + s * n < n * m` whose pivot divisibility pair
 `(q_U, q_V) = newtonOnePolePivotDivisors n r s m` satisfies `2 ≤ q_U`, `2 ≤ q_V`, and
 `5 ≤ q_U + q_V`, and any nonzero coefficients `a₁, a₂, a₃ ∈ K \ {0}`, there exist positive
-constants `C₀, C₁ > 0` (independent of `S`, `x`, `y`, class numbers, and regulators) such that
+constants `C₀, C₁ > 0` (independent of `S`, `x`, and `y`) such that
 every true `S`-integral solution `(x, y) ∈ 𝓞_{K, S} × 𝓞_{K, S}` to
 `a₁ * x ^ n + a₂ * x ^ r * y ^ s + a₃ * y ^ m = 0` satisfies
 `max (absoluteLogHeight x) (absoluteLogHeight y) ≤ C₀ * exp (C₁ * subexpPsi (max (siegelLogConductor S) 16))`.
 
 Upgrades the qualitative Baker-type decidability theorem of Corvaja, Lombardo, and Zannier
 (`arXiv:2411.17930v2`, Dec 2024, Theorem 1.14, one-pole regime) and Grechuk, Grechuk, and Wilcox
-(*J. Number Theory* 253, 2023) to a class-number-free, regulator-free sub-exponential bound over
+(*J. Number Theory* 253, 2023) to an explicit sub-exponential bound in `siegelLogConductor S` over
 arbitrary number fields. -/
 theorem corvaja_lombardo_zannier_trinomial_one_pole_siegel_subexponential.{u}
     {K : Type u} [Field K] [NumberField K]
@@ -2548,7 +2429,7 @@ For any algebraic number field `K`, any exponents `1 ≤ r < n` and `1 ≤ s < m
 two-pole Newton-polygon regime `n * m < r * m + s * n` satisfying either
 `2 ≤ trinomialPivotDivisorV n 0 r s 0 m` or `2 ≤ trinomialPivotDivisorV 0 m r s n 0`, and any
 nonzero coefficients `a₁, a₂, a₃ ∈ K \ {0}`, there exist positive constants `C₀, C₁ > 0`
-(independent of `S`, `x`, `y`, class numbers, and regulators) such that every true `S`-integral
+(independent of `S`, `x`, and `y`) such that every true `S`-integral
 solution `(x, y) ∈ 𝓞_{K, S} × 𝓞_{K, S}` to `a₁ * x ^ n + a₂ * x ^ r * y ^ s + a₃ * y ^ m = 0`
 satisfies
 `max (absoluteLogHeight x) (absoluteLogHeight y) ≤ C₀ * exp (C₁ * subexpPsi (max (siegelLogConductor S) 16))`.
@@ -2607,8 +2488,7 @@ theorem corvaja_lombardo_zannier_trinomial_two_poles_siegel_subexponential.{u}
 For any algebraic number field `K` and any nonzero coefficients `a, b ∈ K \ {0}`, the genus-2
 one-punctured affine curve `y⁴ + a x y + b x³ = 0` (Corvaja, Lombardo, and Zannier,
 `arXiv:2411.17930v2`, Dec 2024, §1.2.1; single place at infinity `[1 : 0 : 0]` on its normalization,
-`Δ = 5`, `(q_U, q_V) = (5, 5)`) admits explicit class-number-free, regulator-free constants
-`C₀, C₁ > 0` such that every `S`-integral point `(x, y) ∈ 𝓞_{K, S} × 𝓞_{K, S}` satisfies
+`Δ = 5`, `(q_U, q_V) = (5, 5)`) admits positive constants `C₀, C₁ > 0` (independent of `S`, `x`, and `y`) such that every `S`-integral point `(x, y) ∈ 𝓞_{K, S} × 𝓞_{K, S}` satisfies
 `max (absoluteLogHeight x) (absoluteLogHeight y) ≤ C₀ * exp (C₁ * subexpPsi (max (siegelLogConductor S) 16))`. -/
 theorem masser_zannier_genus2_one_punctured_quartic_siegel_subexponential.{u}
     {K : Type u} [Field K] [NumberField K]
@@ -2635,8 +2515,7 @@ theorem masser_zannier_genus2_one_punctured_quartic_siegel_subexponential.{u}
 For any algebraic number field `K` and any nonzero coefficients `a, b ∈ K \ {0}`, the smooth
 projective plane non-hyperelliptic genus-3 Klein quartic `X³ Y + a Y³ Z + b X Z³ = 0` punctured at
 its two rational flexes `[0 : 1 : 0]` and `[1 : 0 : 0]` on `Z = 0` (`x³ y + a y³ + b x = 0`,
-`Δ = 7`, `(q_U, q_V) = (7, 7)`) admits explicit class-number-free, regulator-free constants
-`C₀, C₁ > 0` such that every `S`-integral point `(x, y) ∈ 𝓞_{K, S} × 𝓞_{K, S}` satisfies
+`Δ = 7`, `(q_U, q_V) = (7, 7)`) admits positive constants `C₀, C₁ > 0` (independent of `S`, `x`, and `y`) such that every `S`-integral point `(x, y) ∈ 𝓞_{K, S} × 𝓞_{K, S}` satisfies
 `max (absoluteLogHeight x) (absoluteLogHeight y) ≤ C₀ * exp (C₁ * subexpPsi (max (siegelLogConductor S) 16))`. -/
 theorem klein_genus3_nonhyperelliptic_quartic_siegel_subexponential.{u}
     {K : Type u} [Field K] [NumberField K]
@@ -2663,8 +2542,7 @@ theorem klein_genus3_nonhyperelliptic_quartic_siegel_subexponential.{u}
 For any algebraic number field `K` and any nonzero coefficients `a, b ∈ K \ {0}`, the geometric
 genus-2 trinomial curve `x⁷ + a x⁵ y⁴ + b y⁹ = 0` (`n * m = 63 < 73 = r * m + s * n`, `|Δ| = 10`,
 where one-pole pivot divisibility gives `q_U = gcd(2, 5) = 1` so one-pole Belyi descent fails,
-whereas two-pole pivot divisibility gives `q_V = gcd(10, 5) = 5 ≥ 2`) admits explicit
-class-number-free, regulator-free constants `C₀, C₁ > 0` such that every `S`-integral point
+whereas two-pole pivot divisibility gives `q_V = gcd(10, 5) = 5 ≥ 2`) admits positive constants `C₀, C₁ > 0` (independent of `S`, `x`, and `y`) such that every `S`-integral point
 `(x, y) ∈ 𝓞_{K, S} × 𝓞_{K, S}` satisfies
 `max (absoluteLogHeight x) (absoluteLogHeight y) ≤ C₀ * exp (C₁ * subexpPsi (max (siegelLogConductor S) 16))`. -/
 theorem degree9_genus2_two_pole_trinomial_siegel_subexponential.{u}

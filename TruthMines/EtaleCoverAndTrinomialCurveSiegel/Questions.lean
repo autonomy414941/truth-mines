@@ -6,56 +6,42 @@ import TruthMines.Frontier
 import TruthMines.EtaleCoverAndTrinomialCurveSiegel.NewtonTrinomialCurveSiegel
 
 /-!
-# Named Questions and Frontier for Étale-Cover Chevalley–Weil and Trinomial Curve Siegel Bounds
+# Named Questions and Frontier for Sub-Exponential Newton-Polygon Trinomial Curve Siegel Bounds
 
-This module registers the settled Diophantine theorems and remaining open frontier conjectures of
-`TruthMines.EtaleCoverAndTrinomialCurveSiegel`: class-number-free, regulator-free sub-exponential
-height bounds in `siegelLogConductor S` for `S`-integral points across locally étale covers of
-multipunctured `ℙ¹` (`IsLocallyEtaleOutside K L T₀`) and across both the one-pole-branch and
-two-pole-branch Kummer–Belyi regimes of Newton-polygon trinomial algebraic curves
-`a₁ x^n + a₂ x^r y^s + a₃ y^m = 0` over arbitrary algebraic number fields `K`.
+This module registers the two primary `S`-integral trinomial curve Siegel theorems of
+`TruthMines.EtaleCoverAndTrinomialCurveSiegel` together with two open frontier conjectures:
 
 ## Settled Questions
 
-* `ChevalleyWeilEtaleCoverMultipuncturedSiegelSubexponential`:
-  Field-uniform, class-number-free, regulator-free sub-exponential bound in `siegelLogConductor S`
-  across all `S : Finset (FinitePlace K)` and all variable locally étale extensions `L / K`
-  (`[L : K] ≤ m`, `IsLocallyEtaleOutside K L T₀`) for `S_L`-integral elements `u ∈ L` whose
-  evaluation at a separable polynomial `P_pun ∈ K[X]` (`3 ≤ P_pun.natDegree`) is an `S_L`-unit,
-  lowering the `S`-dependence of Bilu (1995, 2002), Sha (*IMRN* 2014, Theorem 1.2), and Cai
-  (`arXiv:1910.11663v2`, 2019, Theorem 1.4) from polynomial in the largest prime below `S` when
-  `|S| ≥ 3` (or large single-prime `|S| = 1` covers splitting into `≥ 3` places) to sub-exponential
-  growth in `siegelLogConductor S`.
-* `KummerEtaleBelyiOnePoleSubexponential`:
-  Class-number-free, regulator-free sub-exponential bound on `max (h_K(U)) (h_K(V))` on `U + V = 1`
-  for `(S ∪ T₀)`-integral pairs `(U, V)` with `(q_U, q_V)`-divisible valuations outside `T₀`
-  (`2 ≤ q_U`, `2 ≤ q_V`, `5 ≤ q_U + q_V`), proved via a 2-step point-dependent Kummer-étale tower
-  and pole-canceling Möbius cross-ratio `S`-unit descent.
 * `CorvajaLombardoZannierTrinomialOnePoleSiegelSubexponential`:
-  True `S`-integral sub-exponential Siegel theorem on `a₁ x^n + a₂ x^r y^s + a₃ y^m = 0` in the
-  one-pole Newton-polygon regime (`n ≤ r ∨ m ≤ s ∨ r m + s n < n m`, `2 ≤ q_U`, `2 ≤ q_V`,
-  `5 ≤ q_U + q_V`), upgrading the qualitative decidability theorem of Corvaja, Lombardo, and Zannier
+  Sub-exponential effective Siegel bound in `siegelLogConductor S` for affine `S`-integral points
+  `(x, y) ∈ 𝓞_{K, S}²` on `a₁ x^n + a₂ x^r y^s + a₃ y^m = 0` in the one-pole Newton-polygon regime
+  (`n ≤ r ∨ m ≤ s ∨ r m + s n < n m`, `2 ≤ q_U`, `2 ≤ q_V`, `5 ≤ q_U + q_V`), upgrading the
+  qualitative Baker-type decidability theorem of Corvaja, Lombardo, and Zannier
   (`arXiv:2411.17930v2`, Dec 2024, Theorem 1.14) and Grechuk, Grechuk, and Wilcox (*J. Number
   Theory* 253, 2023).
 * `CorvajaLombardoZannierTrinomialTwoPolesSiegelSubexponential`:
-  True `S`-integral sub-exponential Siegel theorem on `a₁ x^n + a₂ x^r y^s + a₃ y^m = 0` in the
-  convex two-pole Newton-polygon regime (`1 ≤ r < n`, `1 ≤ s < m`, `n m < r m + s n`) whenever
-  either symmetric pivot divisor satisfies `2 ≤ q_V` (even when `q_U = 1`).
+  Sub-exponential effective Siegel bound in `siegelLogConductor S` for affine `S`-integral points
+  `(x, y) ∈ 𝓞_{K, S}²` on `a₁ x^n + a₂ x^r y^s + a₃ y^m = 0` in the convex two-pole Newton-polygon
+  regime (`1 ≤ r < n`, `1 ≤ s < m`, `n m < r m + s n`) whenever either symmetric pivot divisor
+  satisfies `2 ≤ q_V` (even when `q_U = 1`).
 
 ## Open Next Questions in the Vein
 
 * `GeneralOnePuncturedGenus2QuarticSiegelSubexponentialConjecture`:
-  Effective sub-exponential `S`-integral height bounds for smooth one-punctured genus-2 quartic
-  curves `y⁴ + a y² + x y + x³ + b x² = 0`, highlighted as open beyond trinomial specializations by
-  Corvaja, Lombardo, and Zannier (`arXiv:2411.17930v2`, Dec 2024, eq. (1.1), p. 1) and obstructed
-  for direct Baker–Bilu étale-cover descent by Landesman and Poonen (`arXiv:2306.11799v1`, Jun 2023,
-  Question 1.1 & Conjecture 1.2).
+  Effective sub-exponential `S`-integral height bounds for one-punctured geometric genus-2 quartic
+  curves `y⁴ + a y² + x y + x³ + b x² = 0` having an ordinary double point at the origin
+  (`4 a b ≠ 1`) and smooth elsewhere on the affine locus (`generalOnePuncturedGenus2Quartic_example_nonvacuous`
+  certifies non-vacuity on the four-monomial specialization `y⁴ + y² + x y + x³ = 0` over `ℚ`),
+  highlighted as open beyond trinomial and CM specializations by Corvaja, Lombardo, and Zannier
+  (`arXiv:2411.17930v2`, Dec 2024, eq. (1.1), p. 1) and obstructed for direct Baker–Bilu
+  étale-cover descent by Landesman and Poonen (`arXiv:2306.11799v1`, Jun 2023, Question 1.1 &
+  Conjecture 1.2).
 * `FourTermTorusCurveSUnitSiegelSubexponentialConjecture`:
-  Effective sub-exponential `S`-unit height bounds for non-degenerate four-monomial curves
-  `a₁ x^{n₁} y^{m₁} + a₂ x^{n₂} y^{m₂} + a₃ x^{n₃} y^{m₃} + a₄ = 0` inside `𝔾_m²` avoiding
-  vanishing proper subsums (contrasting with `trinomial_curve_sunit_torus_siegel_subexponential`),
-  where finiteness holds unconditionally by Evertse (*Invent. Math.* 75, 1984) while effective
-  bounds remain open (Corvaja, Lombardo, and Zannier, `arXiv:2411.17930v2`, Remark 1.5, p. 3).
+  Sub-exponential `S`-unit height bounds in `siegelLogConductor S` for general-position
+  four-monomial equations `a₁ x^{n₁} y^{m₁} + a₂ x^{n₂} y^{m₂} + a₃ x^{n₃} y^{m₃} + a₄ = 0` inside
+  `𝔾_m²` avoiding vanishing proper subsums (Corvaja, Lombardo, and Zannier,
+  `arXiv:2411.17930v2`, Dec 2024, pp. 3–4, Remark 1.5).
 -/
 
 set_option autoImplicit false
@@ -69,73 +55,13 @@ open TruthMines.UniformAbcAndHyperbolicSiegelSubexponential
 
 /-! ## Settled questions -/
 
-/-- **Field-Uniform Chevalley–Weil Étale-Cover Sub-Exponential Siegel Theorem**:
-For every algebraic number field `K`, degree bound `m ≥ 1`, finite bad-place set
-`T₀ : Finset (FinitePlace K)`, and separable polynomial `P_pun : K[X]` with
-`3 ≤ P_pun.natDegree`, there exist `C₀, C₁ > 0` (independent of `S`, `L`, `u`, class numbers, and
-regulators) bounding `absoluteLogHeight u` sub-exponentially in `siegelLogConductor S` across all
-locally étale extensions `L / K` (`[L : K] ≤ m`, `IsLocallyEtaleOutside K L T₀`) and all
-`S_L`-integral `u ∈ L` with `(P_pun.map (algebraMap K L)).eval u ∈ 𝓞_{L, S_L}ˣ`. -/
-@[open_question, search_keys "Chevalley Weil" "etale cover" "Bilu method" "Sha 2014" "Cai 2019" "Siegel theorem" "subexponential"]
-def ChevalleyWeilEtaleCoverMultipuncturedSiegelSubexponential : Prop :=
-  ∀ (K : Type) [Field K] [NumberField K]
-    {m : ℕ}, 1 ≤ m →
-    ∀ (T₀ : Finset (FinitePlace K)) (P_pun : K[X]),
-      P_pun.Separable → 3 ≤ P_pun.natDegree →
-      ∃ (C₀ C₁ : ℝ), 0 < C₀ ∧ 0 < C₁ ∧
-        ∀ (S : Finset (FinitePlace K))
-          (L : Type) [Field L] [NumberField L] [Algebra K L],
-          Module.finrank K L ≤ m →
-          IsLocallyEtaleOutside K L T₀ →
-          ∀ u : L,
-            IsSIntegral (liftFinitePlaceSet L S) u →
-            IsSUnit (liftFinitePlaceSet L S) ((P_pun.map (algebraMap K L)).eval u) →
-            let W₀ := max (siegelLogConductor S) 16
-            absoluteLogHeight u ≤ C₀ * Real.exp (C₁ * subexpPsi W₀)
-
-/-- Proof of `ChevalleyWeilEtaleCoverMultipuncturedSiegelSubexponential` from
-`chevalley_weil_etale_cover_multipunctured_siegel_subexponential`. -/
-theorem chevalleyWeilEtaleCoverMultipuncturedSiegelSubexponential_proved :
-    ChevalleyWeilEtaleCoverMultipuncturedSiegelSubexponential :=
-  fun _ _ _ {_} hm T₀ P_pun hsep hdeg3 =>
-    chevalley_weil_etale_cover_multipunctured_siegel_subexponential hm T₀ P_pun hsep hdeg3
-
-/-- **One-Pole-Branch Class-Number-Free Kummer-Étale Belyi Theorem**:
-For every algebraic number field `K`, exponents `q_U ≥ 2`, `q_V ≥ 2` with `5 ≤ q_U + q_V`, and
-finite bad-place set `T₀ : Finset (FinitePlace K)`, there exist class-number-free, regulator-free
-constants `C₀, C₁ > 0` bounding `max (h_K(U)) (h_K(V))` sub-exponentially in `siegelLogConductor S`
-for every `(S ∪ T₀)`-integral solution `(U, V)` to `U + V = 1` with `IsDivisibleOutside q_U T₀ U`
-and `IsDivisibleOutside q_V T₀ V`. -/
-@[open_question, search_keys "Belyi map" "Kummer etale descent" "fractional S-unit equation" "Darmon Granville" "subexponential"]
-def KummerEtaleBelyiOnePoleSubexponential : Prop :=
-  ∀ (K : Type) [Field K] [NumberField K]
-    {q_U q_V : ℕ}, 2 ≤ q_U → 2 ≤ q_V → 5 ≤ q_U + q_V →
-    ∀ (T₀ : Finset (FinitePlace K)),
-      ∃ (C₀ C₁ : ℝ), 0 < C₀ ∧ 0 < C₁ ∧
-        ∀ (S : Finset (FinitePlace K)) (U V : K),
-          U + V = 1 →
-          IsSIntegral (S ∪ T₀) U →
-          IsSIntegral (S ∪ T₀) V →
-          IsDivisibleOutside q_U T₀ U →
-          IsDivisibleOutside q_V T₀ V →
-          let W₀ := max (siegelLogConductor S) 16
-          max (absoluteLogHeight U) (absoluteLogHeight V) ≤
-            C₀ * Real.exp (C₁ * subexpPsi W₀)
-
-/-- Proof of `KummerEtaleBelyiOnePoleSubexponential` from
-`kummer_etale_belyi_one_pole_subexponential`. -/
-theorem kummerEtaleBelyiOnePoleSubexponential_proved :
-    KummerEtaleBelyiOnePoleSubexponential :=
-  fun _ _ _ {_ _} hqU hqV hsum T₀ =>
-    kummer_etale_belyi_one_pole_subexponential hqU hqV hsum T₀
-
 /-- **One-Pole-Branch Corvaja–Lombardo–Zannier Trinomial Curve Sub-Exponential Siegel Theorem**:
 For every algebraic number field `K`, exponents `n, r, s, m ≥ 1` with `n * m ≠ r * m + s * n` in
 the one-pole Newton-polygon regime `n ≤ r ∨ m ≤ s ∨ r * m + s * n < n * m` satisfying
 `2 ≤ q_U`, `2 ≤ q_V`, `5 ≤ q_U + q_V` for `(q_U, q_V) = newtonOnePolePivotDivisors n r s m`, and
-nonzero `a₁, a₂, a₃ ∈ K \ {0}`, every `S`-integral point `(x, y) ∈ 𝓞_{K, S}²` on
-`a₁ x^n + a₂ x^r y^s + a₃ y^m = 0` satisfies a class-number-free, regulator-free sub-exponential
-height bound in `siegelLogConductor S`. -/
+nonzero `a₁, a₂, a₃ ∈ K \ {0}`, there exist `C₀, C₁ > 0` (independent of `S`, `x`, and `y`) such
+that every `S`-integral point `(x, y) ∈ 𝓞_{K, S}²` on `a₁ x^n + a₂ x^r y^s + a₃ y^m = 0` satisfies
+`max (h_K(x)) (h_K(y)) ≤ C₀ * exp (C₁ * subexpPsi (max (siegelLogConductor S) 16))`. -/
 @[open_question, search_keys "trinomial algebraic curve" "Corvaja Lombardo Zannier 2024" "Grechuk Wilcox 2023" "Masser Zannier" "Siegel theorem" "subexponential"]
 def CorvajaLombardoZannierTrinomialOnePoleSiegelSubexponential : Prop :=
   ∀ (K : Type) [Field K] [NumberField K]
@@ -167,9 +93,9 @@ theorem corvajaLombardoZannierTrinomialOnePoleSiegelSubexponential_proved :
 For every algebraic number field `K`, exponents `1 ≤ r < n` and `1 ≤ s < m` in the convex two-pole
 Newton-polygon regime `n * m < r * m + s * n` satisfying
 `2 ≤ trinomialPivotDivisorV n 0 r s 0 m ∨ 2 ≤ trinomialPivotDivisorV 0 m r s n 0`, and nonzero
-`a₁, a₂, a₃ ∈ K \ {0}`, every `S`-integral point `(x, y) ∈ 𝓞_{K, S}²` on
-`a₁ x^n + a₂ x^r y^s + a₃ y^m = 0` satisfies a class-number-free, regulator-free sub-exponential
-height bound in `siegelLogConductor S`. -/
+`a₁, a₂, a₃ ∈ K \ {0}`, there exist `C₀, C₁ > 0` (independent of `S`, `x`, and `y`) such that
+every `S`-integral point `(x, y) ∈ 𝓞_{K, S}²` on `a₁ x^n + a₂ x^r y^s + a₃ y^m = 0` satisfies
+`max (h_K(x)) (h_K(y)) ≤ C₀ * exp (C₁ * subexpPsi (max (siegelLogConductor S) 16))`. -/
 @[open_question, search_keys "two-pole trinomial curve" "Corvaja Lombardo Zannier 2024" "Newton polygon" "Siegel theorem" "subexponential"]
 def CorvajaLombardoZannierTrinomialTwoPolesSiegelSubexponential : Prop :=
   ∀ (K : Type) [Field K] [NumberField K]
@@ -196,21 +122,26 @@ theorem corvajaLombardoZannierTrinomialTwoPolesSiegelSubexponential_proved :
 
 /-! ## Open next questions -/
 
-/-- **Effective Sub-Exponential Siegel Bound for General Smooth One-Punctured Genus-2 Quartics**:
-Every affine curve `y⁴ + a y² + x y + x³ + b x² = 0` (`a, b ∈ K`) has a single unibranch place at
-infinity (`w(x) = 4, w(y) = 3`), and when its affine Jacobian locus is smooth over
-`AlgebraicClosure K` its projective normalization is a smooth curve of genus `2` punctured at one
-point, so `S`-integral points `(x, y) ∈ 𝓞_{K, S}²` are finite by Siegel's theorem (1929). Beyond
-specializations such as `masser_zannier_genus2_one_punctured_quartic_siegel_subexponential`
-(`a = 0`) and CM-Jacobian families treated in Corvaja, Lombardo, and Zannier (`arXiv:2411.17930v2`,
-Dec 2024, eq. (1.1)), Landesman and Poonen (`arXiv:2306.11799v1`, Jun 2023, Question 1.1 &
-Conjecture 1.2) showed that a generic smooth curve of genus `g ≥ 2` with one puncture admits no
-finite étale cover dominating a `(≥ 3)`-punctured curve or non-isotrivial elliptic surface,
-leaving effective height bounds open. -/
+/-- **Effective Sub-Exponential Siegel Bound for General One-Punctured Genus-2 Quartics**:
+Every affine plane quartic `y⁴ + a y² + x y + x³ + b x² = 0` (`a, b ∈ K`) has arithmetic genus `3`,
+a unique smooth unibranch place `[1 : 0 : 0]` at infinity (`w(x) = 4, w(y) = 3`), and quadratic
+tangent cone `b x² + x y + a y²` at `(0, 0)`. When `4 a b ≠ 1` (so `(0, 0)` is an ordinary double
+point) and every other point `(x₀, y₀) ≠ (0, 0)` on the affine curve over `AlgebraicClosure K` is
+smooth, its projective normalization is a smooth curve of geometric genus `3 - 1 = 2` punctured at
+a single point at infinity, so `S`-integral points `(x, y) ∈ 𝓞_{K, S}²` are finite by Siegel's
+theorem (1929). Beyond specializations such as
+`masser_zannier_genus2_one_punctured_quartic_siegel_subexponential` (`a = 0, b = 0` rescaled) and
+CM-Jacobian families treated in Corvaja, Lombardo, and Zannier (`arXiv:2411.17930v2`, Dec 2024,
+eq. (1.1)), Landesman and Poonen (`arXiv:2306.11799v1`, Jun 2023, Question 1.1 & Conjecture 1.2)
+showed that a generic smooth curve of genus `g ≥ 2` with one puncture admits no finite étale cover
+dominating a `(≥ 3)`-punctured curve or non-isotrivial elliptic surface, leaving effective
+sub-exponential height bounds open. -/
 @[open_question, search_keys "one-punctured genus 2 curve" "Corvaja Lombardo Zannier eq 1.1" "Landesman Poonen obstruction" "effective Siegel theorem"]
 def GeneralOnePuncturedGenus2QuarticSiegelSubexponentialConjecture : Prop :=
   ∀ (K : Type) [Field K] [NumberField K] (a b : K),
+    4 * a * b ≠ 1 →
     (∀ (x₀ y₀ : AlgebraicClosure K),
+      (x₀ ≠ 0 ∨ y₀ ≠ 0) →
       y₀ ^ 4 + algebraMap K (AlgebraicClosure K) a * y₀ ^ 2 + x₀ * y₀ + x₀ ^ 3 +
           algebraMap K (AlgebraicClosure K) b * x₀ ^ 2 = 0 →
         y₀ + 3 * x₀ ^ 2 + 2 * algebraMap K (AlgebraicClosure K) b * x₀ ≠ 0 ∨
@@ -224,19 +155,78 @@ def GeneralOnePuncturedGenus2QuarticSiegelSubexponentialConjecture : Prop :=
         max (absoluteLogHeight x) (absoluteLogHeight y) ≤
           C₀ * Real.exp (C₁ * subexpPsi W₀)
 
-/-- **Effective Sub-Exponential Bound for Non-Degenerate Four-Monomial Curves in `𝔾_m²`**:
-While `trinomial_curve_sunit_torus_siegel_subexponential` establishes unconditional sub-exponential
-bounds for `S`-unit points `(x, y) ∈ (𝓞_{K, S}ˣ)²` on all non-degenerate three-monomial curves in
-`𝔾_m²`, adding a fourth monomial `a₁ x^{n₁} y^{m₁} + a₂ x^{n₂} y^{m₂} + a₃ x^{n₃} y^{m₃} + a₄ = 0`
-(`n₁ m₂ ≠ n₂ m₁`, `a_i ≠ 0`) with no vanishing two-term subsum yields a locus whose finiteness holds
-unconditionally by Evertse's `S`-unit Subspace Theorem (*Invent. Math.* 75, 1984), yet for which
-no effective height bound of any form is currently known (Corvaja, Lombardo, and Zannier,
-`arXiv:2411.17930v2`, Dec 2024, Remark 1.5, p. 3). -/
-@[open_question, search_keys "four-term S-unit equation" "torus curve Gm2" "Corvaja Lombardo Zannier Remark 1.5" "effective Subspace Theorem"]
+/-- Non-vacuity witness for `GeneralOnePuncturedGenus2QuarticSiegelSubexponentialConjecture`:
+over `K = ℚ`, the genuinely four-monomial (non-trinomial) quartic `y⁴ + y² + x y + x³ = 0`
+(`a = 1`, `b = 0`) satisfies both the ordinary-double-point condition `4 * (1 : ℚ) * 0 ≠ 1` at
+`(0, 0)` and smoothness at every `(x₀, y₀) ≠ (0, 0)` in `AlgebraicClosure ℚ`. -/
+theorem generalOnePuncturedGenus2Quartic_example_nonvacuous :
+    4 * (1 : ℚ) * (0 : ℚ) ≠ 1 ∧
+      ∀ (x₀ y₀ : AlgebraicClosure ℚ),
+        (x₀ ≠ 0 ∨ y₀ ≠ 0) →
+        y₀ ^ 4 + algebraMap ℚ (AlgebraicClosure ℚ) (1 : ℚ) * y₀ ^ 2 + x₀ * y₀ + x₀ ^ 3 +
+            algebraMap ℚ (AlgebraicClosure ℚ) (0 : ℚ) * x₀ ^ 2 = 0 →
+          y₀ + 3 * x₀ ^ 2 + 2 * algebraMap ℚ (AlgebraicClosure ℚ) (0 : ℚ) * x₀ ≠ 0 ∨
+            4 * y₀ ^ 3 + 2 * algebraMap ℚ (AlgebraicClosure ℚ) (1 : ℚ) * y₀ + x₀ ≠ 0 := by
+  refine ⟨by norm_num, fun x₀ y₀ hne hF => ?_⟩
+  simp only [map_one, map_zero, one_mul, zero_mul, add_zero] at hF ⊢
+  by_contra hsing
+  push Not at hsing
+  rcases hsing with ⟨hFx, hFy⟩
+  have hx₀ : x₀ = -(4 * y₀ ^ 3 + 2 * y₀) := by linear_combination hFy
+  have hy₀_ne : y₀ ≠ 0 := by
+    intro hy0
+    rcases hne with hx_ne | hy_ne
+    · apply hx_ne
+      rw [hx₀, hy0]
+      ring
+    · exact hy_ne hy0
+  have hP1 : -64 * y₀ ^ 7 - 96 * y₀ ^ 5 - 48 * y₀ ^ 3 - 3 * y₀ ^ 2 - 8 * y₀ - 1 = 0 := by
+    have hmul :
+        y₀ ^ 2 * (-64 * y₀ ^ 7 - 96 * y₀ ^ 5 - 48 * y₀ ^ 3 - 3 * y₀ ^ 2 - 8 * y₀ - 1) = 0 := by
+      calc
+        y₀ ^ 2 * (-64 * y₀ ^ 7 - 96 * y₀ ^ 5 - 48 * y₀ ^ 3 - 3 * y₀ ^ 2 - 8 * y₀ - 1)
+          = y₀ ^ 4 + y₀ ^ 2 + (-(4 * y₀ ^ 3 + 2 * y₀)) * y₀ + (-(4 * y₀ ^ 3 + 2 * y₀)) ^ 3 := by
+              ring
+        _ = 0 := by rw [← hx₀]; linear_combination hF
+    exact (mul_eq_zero.mp hmul).resolve_left (pow_ne_zero 2 hy₀_ne)
+  have hP2 : 48 * y₀ ^ 5 + 48 * y₀ ^ 3 + 12 * y₀ + 1 = 0 := by
+    have hmul : y₀ * (48 * y₀ ^ 5 + 48 * y₀ ^ 3 + 12 * y₀ + 1) = 0 := by
+      calc
+        y₀ * (48 * y₀ ^ 5 + 48 * y₀ ^ 3 + 12 * y₀ + 1)
+          = y₀ + 3 * (-(4 * y₀ ^ 3 + 2 * y₀)) ^ 2 := by ring
+        _ = 0 := by rw [← hx₀]; linear_combination hFx
+    exact (mul_eq_zero.mp hmul).resolve_left hy₀_ne
+  have h14789 : (14789 : AlgebraicClosure ℚ) = 0 := by
+    calc
+      (14789 : AlgebraicClosure ℚ)
+        = (-388800 * y₀ ^ 4 + 90000 * y₀ ^ 3 - 311040 * y₀ ^ 2 + 72000 * y₀ - 34992) *
+            (-64 * y₀ ^ 7 - 96 * y₀ ^ 5 - 48 * y₀ ^ 3 - 3 * y₀ ^ 2 - 8 * y₀ - 1) +
+          (-518400 * y₀ ^ 6 + 120000 * y₀ ^ 5 - 673920 * y₀ ^ 4 + 156000 * y₀ ^ 3 -
+              254016 * y₀ ^ 2 + 34500 * y₀ - 20203) *
+            (48 * y₀ ^ 5 + 48 * y₀ ^ 3 + 12 * y₀ + 1) := by ring
+      _ = 0 := by rw [hP1, hP2]; ring
+  exact (by norm_num : (14789 : AlgebraicClosure ℚ) ≠ 0) h14789
+
+/-- **Sub-Exponential `S`-Unit Bound for General-Position Four-Monomial Curves in `𝔾_m²`**:
+For four-monomial equations `a₁ x^{n₁} y^{m₁} + a₂ x^{n₂} y^{m₂} + a₃ x^{n₃} y^{m₃} + a₄ = 0`
+inside `𝔾_m²` whose four exponent vectors `(n₁, m₁), (n₂, m₂), (n₃, m₃), (0, 0)` have no three
+collinear (`n₁ m₂ ≠ n₂ m₁`, `n₁ m₃ ≠ n₃ m₁`, `n₂ m₃ ≠ n₃ m₂`, and
+`(n₂ - n₁)(m₃ - m₁) ≠ (n₃ - n₁)(m₂ - m₁)`), solutions `(x, y) ∈ (𝓞_{K, S}ˣ)²` avoiding all
+vanishing proper subsums are finite by Evertse's `S`-unit Subspace Theorem (*Invent. Math.* 75,
+1984). When the four-monomial equation defines an irreducible curve in `𝔾_m²` meeting Bilu's
+torus-curve hypotheses, effective Baker–Bilu height bounds hold (with exponential dependence on
+`siegelLogConductor S` for general `S`; see Corvaja, Lombardo, and Zannier, `arXiv:2411.17930v2`,
+Dec 2024, pp. 3–4 & Remark 1.5), whereas sub-exponential bounds in `siegelLogConductor S` across
+all non-degenerate four-monomial loci remain open. -/
+@[open_question, search_keys "four-term S-unit equation" "torus curve Gm2" "Corvaja Lombardo Zannier Remark 1.5" "subexponential S-unit bound"]
 def FourTermTorusCurveSUnitSiegelSubexponentialConjecture : Prop :=
   ∀ (K : Type) [Field K] [NumberField K]
     {n₁ m₁ n₂ m₂ n₃ m₃ : ℕ},
     n₁ * m₂ ≠ n₂ * m₁ →
+    n₁ * m₃ ≠ n₃ * m₁ →
+    n₂ * m₃ ≠ n₃ * m₂ →
+    ((n₂ : ℤ) - (n₁ : ℤ)) * ((m₃ : ℤ) - (m₁ : ℤ)) ≠
+      ((n₃ : ℤ) - (n₁ : ℤ)) * ((m₂ : ℤ) - (m₁ : ℤ)) →
     ∀ {a₁ a₂ a₃ a₄ : K}, a₁ ≠ 0 → a₂ ≠ 0 → a₃ ≠ 0 → a₄ ≠ 0 →
       ∃ (C₀ C₁ : ℝ), 0 < C₀ ∧ 0 < C₁ ∧
         ∀ (S : Finset (FinitePlace K)) (x y : K),
@@ -246,6 +236,9 @@ def FourTermTorusCurveSUnitSiegelSubexponentialConjecture : Prop :=
           a₁ * x ^ n₁ * y ^ m₁ + a₂ * x ^ n₂ * y ^ m₂ ≠ 0 →
           a₁ * x ^ n₁ * y ^ m₁ + a₃ * x ^ n₃ * y ^ m₃ ≠ 0 →
           a₂ * x ^ n₂ * y ^ m₂ + a₃ * x ^ n₃ * y ^ m₃ ≠ 0 →
+          a₁ * x ^ n₁ * y ^ m₁ + a₄ ≠ 0 →
+          a₂ * x ^ n₂ * y ^ m₂ + a₄ ≠ 0 →
+          a₃ * x ^ n₃ * y ^ m₃ + a₄ ≠ 0 →
           let W₀ := max (siegelLogConductor S) 16
           max (absoluteLogHeight x) (absoluteLogHeight y) ≤
             C₀ * Real.exp (C₁ * subexpPsi W₀)
