@@ -1,38 +1,43 @@
 import TruthMines.YauMinimalHypersurfaceEigenvalue.FocalTubeRiccatiAndSecondOrderBounds
 
 /-!
-# Two-Domain Third-Order Bochner-Reilly-Kato Bounds and Constant-Curvature Chern Gaps
+# Two-Domain Third-Order Bochner-Reilly-Kato Bounds and Constant-Curvature Chern/Steklov Constants
 
-Combines the algebraic curvature-variance and harmonic three-jet Kato machinery from
-`HarmonicKatoAndCurvatureAlgebra.lean` with the telescoping focal-tube trace bounds from
-`FocalTubeRiccatiAndSecondOrderBounds.lean` to derive sharpened eigenvalue and volume/Steklov
-estimates for closed embedded minimal hypersurfaces `Σ^m ⊂ S^{m+1}` (advancing **Yau's First
-Eigenvalue Conjecture**, 1982):
+Combines the unconditional algebraic curvature-variance and harmonic three-jet Kato machinery from
+`HarmonicKatoAndCurvatureAlgebra.lean` with the unconditional degree-four telescoping focal-tube
+trace theorem from `FocalTubeRiccatiAndSecondOrderBounds.lean` to derive sharpened closed-form
+eigenvalue and Dirichlet-to-Neumann / Steklov estimates for closed embedded minimal hypersurfaces
+`Σ^m ⊂ S^{m+1}` (studying **Yau's First Eigenvalue Conjecture**, 1982):
 
-1. **First-principles pointwise Lemma 4.4 & upgraded Lemma 4.5 + zero-calculus endpoint concavity**:
+1. **Unconditional pointwise Lemma 4.4 & upgraded Lemma 4.5 + zero-calculus endpoint concavity**:
    - Derives both the mixed normal-tangential Hessian jump estimate and the trace-free tangential
      Hessian jump estimate (`q_{var}(m) = (m - 2)² / (m (m - 1))`, strictly improving Y. Zhao
      `arXiv:2603.20890v1`, Lemma 4.5 by `1 / m`) directly from `traceFree_principalCurv_max_sq_bound`
-     and `refined_traceFree_hessian_jump_bound`, eliminating auxiliary `β`-existence casework via
-     direct square completion.
-   - Proves zero-calculus concave endpoint minimization and convex endpoint maximization on closed
-     intervals, removing Zhao's artificial monotonicity restriction on `ε`.
-2. **Upgraded two-domain third-order eigenvalue bound (`sharpenedGeneralMinimalEigenvalueBound`)**:
-   - Integrates `C_{tele}(m, Λ)`, adaptive three-jet Kato-Young `(m + 1 + 2 θ) / (m + 3)`, and
-     `q_{var}(m)` across `TwoDomainThirdOrderMinimalModel` to prove a closed-form lower bound on
-     `λ₁(Σ^m)` that **simultaneously and strictly exceeds** both Y. Zhao (`arXiv:2603.20890v1`,
-     Theorem 1.1 & Eq. 68) and J. Yu (`arXiv:2606.10962v2`, June 2026, Theorem 1.2) for every
-     `m ≥ 2`, `0 ≤ |A|_{min} ≤ Λ`, and `Λ ≥ √m`.
-3. **Constant-`|A|` Chern-problem dimension-only gap (`sharpenedChernConstantCurvCoeff`)**:
-   - Advances Zhao's explicit Open Problem (`arXiv:2603.20890v1`, lines 140-146) for minimal
-     hypersurfaces of constant `|A| ≥ √m` by proving `λ₁(Σ^m) ≥ (1 / 2 + c_m^⋆) m` uniformly in
-     `|A|`, with `c_m^⋆ > 71 / 1000 > (5 / 3) * c_{Zhao}(m)` across **every** dimension `m ≥ 2`
-     (where `c_{Zhao}(m) < 211 / 5000 = 0.0422` for all `m ≥ 2`), and `c_4^⋆ > 3 / 40 = 0.075` at
-     the classical four-dimensional Chern conjecture dimension `m = 4` (nearly doubling `0.03827`).
-4. **Sharpened constant-`|A|` Dirichlet-to-Neumann / Steklov energy & volume bound**:
-   - Proves `E_{dir} / ∫_Σ f² ≤ sharpenedConstantCurvEnergyConst m / |A|` with
-     `sharpenedConstantCurvEnergyConst m < zhaoConstantCurvEnergyConst m` for every `m ≥ 2`,
-     strictly improving Y. Zhao (`arXiv:2603.20890v1`, Lemma 5.1 & Theorem 1.4).
+     and `refined_traceFree_hessian_jump_bound`, together with zero-calculus concave/convex
+     endpoint optimization on closed intervals.
+2. **Derived focal-tube + three-jet trace bridge & conditional general third-order eigenvalue bound**:
+   - Restricts `SurfaceIntegralFunctional` strictly to continuous functions on a compact space
+     `Sigma` (`{f : Sigma → ℝ // Continuous f}`), derives the combined focal-tube + three-jet
+     boundary Hessian trace inequality (`focalTube_threeJet_combined_trace_bound`) directly in Lean
+     from raw parallel-slice coarea and ambient harmonic 2-jet/3-jet data via
+     `sphereHarmonicThreeJet_weighted_kato_young` and `sharpened_focal_tube_trace_theorem`, and
+     proves conditionally on the elliptic harmonic-extension / Reilly / third-order Bochner model
+     `TwoDomainThirdOrderMinimalModel` that `sharpenedGeneralMinimalEigenvalueBound m |A|_{min} Λ ≤ λ₁`,
+     where `sharpenedGeneralMinimalEigenvalueBound` **unconditionally and strictly exceeds** both
+     Y. Zhao (`arXiv:2603.20890v1`, Theorem 1.1 & Eq. 68) and J. Yu (`arXiv:2606.10962v2`,
+     Theorem 1.2) for every `m ≥ 2`, `0 ≤ |A|_{min} ≤ Λ`, and `Λ ≥ √m`.
+3. **Constant-`|A|` Bochner-Reilly method constant vs. Chen (`arXiv:2611.26893v2`)**:
+   - For minimal hypersurfaces of constant `|A| ≥ √m` (equivalently constant scalar curvature
+     `R = m (m - 1) - |A|²`, where X. Chen `arXiv:2611.26893v2` reports the full potential-theoretic
+     resolution `λ₁ = m` via spherical single-layer potentials and heat-kernel comparison), proves
+     that within the local third-order Bochner-Reilly framework `TwoDomainThirdOrderMinimalModel`
+     the uniform constant-`|A|` coefficient sharpens from Zhao's `c_{Zhao}(m) < 211 / 5000 = 0.0422`
+     to `sharpenedChernConstantCurvCoeff m > 71 / 1000` (`> 3 / 40 = 0.075` at `m = 4`).
+4. **Sharpened constant-`|A|` Dirichlet-to-Neumann / Steklov energy & volume constant**:
+   - Proves conditionally on `TwoDomainThirdOrderMinimalModel` that
+     `E_{dir} / ∫_Σ f² ≤ sharpenedConstantCurvEnergyConst m / |A|`, paired with the unconditional
+     universal inequality `0 < sharpenedConstantCurvEnergyConst m < zhaoConstantCurvEnergyConst m`
+     for every `m ≥ 2` (sharpening Y. Zhao `arXiv:2603.20890v1`, Lemma 5.1 & Theorem 1.4).
 -/
 
 set_option autoImplicit false
@@ -41,46 +46,115 @@ namespace TruthMines.YauMinimalHypersurfaceEigenvalue
 
 open scoped BigOperators
 
-/-! ## Section: Positive Linear Surface Functional & Zero-Calculus Concavity Helpers -/
+/-! ## Section: Continuous-Function Positive Surface Functional & Zero-Calculus Concavity Helpers -/
 
-/-- Abstract positive linear integral functional on a hypersurface `Sigma`, enabling pointwise
-tensor and variational inequalities to integrate cleanly across `Sigma` with zero `MeasureTheory`
-overhead (every Riemannian surface integral `f ↦ ∫_Σ f dS` is an instance). -/
-structure SurfaceIntegralFunctional (Sigma : Type*) where
-  int : (Sigma → ℝ) → ℝ
-  map_add : ∀ f g : Sigma → ℝ, int (fun p => f p + g p) = int f + int g
-  map_const_mul : ∀ (c : ℝ) (f : Sigma → ℝ), int (fun p => c * f p) = c * int f
-  nonneg_of_pointwise : ∀ f : Sigma → ℝ, (∀ p : Sigma, 0 ≤ f p) → 0 ≤ int f
+/-- Positive linear surface-integral functional restricted strictly to the space
+`{f : Sigma → ℝ // Continuous f}` of continuous real-valued functions on a compact topological
+space `Sigma` (modeling Riemannian surface integration `f ↦ ∫_Σ f dS` on a closed embedded minimal
+hypersurface `Σ^m ⊂ S^{m+1}`, where every continuous function on compact `Σ^m` is bounded and
+integrable, ruling out unbounded pointwise bump sums). -/
+structure SurfaceIntegralFunctional (Sigma : Type*)
+    [TopologicalSpace Sigma] [CompactSpace Sigma] where
+  int : {f : Sigma → ℝ // Continuous f} → ℝ
+  map_add_sub : ∀ f g : {f : Sigma → ℝ // Continuous f},
+    int ⟨fun p => f.1 p + g.1 p, f.2.add g.2⟩ = int f + int g
+  map_const_mul_sub : ∀ (c : ℝ) (f : {f : Sigma → ℝ // Continuous f}),
+    int ⟨fun p => c * f.1 p, continuous_const.mul f.2⟩ = c * int f
+  nonneg_of_pointwise_sub : ∀ f : {f : Sigma → ℝ // Continuous f},
+    (∀ p : Sigma, 0 ≤ f.1 p) → 0 ≤ int f
 
 namespace SurfaceIntegralFunctional
 
-theorem map_zero {Sigma : Type*} (I : SurfaceIntegralFunctional Sigma) :
-    I.int (fun _ => (0 : ℝ)) = 0 := by
-  have h := I.map_const_mul 0 (fun _ => (0 : ℝ))
-  simpa using h
+/-- Evaluate `I` on a function `f : Sigma → ℝ` paired with its continuity proof `hf`. -/
+def eval {Sigma : Type*} [TopologicalSpace Sigma] [CompactSpace Sigma]
+    (I : SurfaceIntegralFunctional Sigma) (f : Sigma → ℝ) (hf : Continuous f) : ℝ :=
+  I.int ⟨f, hf⟩
 
-theorem map_neg {Sigma : Type*} (I : SurfaceIntegralFunctional Sigma) (f : Sigma → ℝ) :
-    I.int (fun p => -f p) = -I.int f := by
-  have h := I.map_const_mul (-1 : ℝ) f
-  have hfn : (fun p => (-1 : ℝ) * f p) = (fun p => -f p) := by ext p; ring
-  rw [hfn] at h
+/-- Point-evaluation instance witnessing non-vacuity of `SurfaceIntegralFunctional Sigma` on every
+inhabited compact topological space `Sigma`. -/
+def ofPointEval {Sigma : Type*} [TopologicalSpace Sigma] [CompactSpace Sigma]
+    (pzero : Sigma) : SurfaceIntegralFunctional Sigma where
+  int := fun f => f.1 pzero
+  map_add_sub := fun _ _ => rfl
+  map_const_mul_sub := fun _ _ => rfl
+  nonneg_of_pointwise_sub := fun _ h => h pzero
+
+theorem eval_congr {Sigma : Type*} [TopologicalSpace Sigma] [CompactSpace Sigma]
+    (I : SurfaceIntegralFunctional Sigma) {f g : Sigma → ℝ}
+    (hf : Continuous f) (hg : Continuous g) (h : ∀ p : Sigma, f p = g p) :
+    I.eval f hf = I.eval g hg := by
+  have hfg : f = g := funext h
+  subst hfg
+  rfl
+
+theorem map_add {Sigma : Type*} [TopologicalSpace Sigma] [CompactSpace Sigma]
+    (I : SurfaceIntegralFunctional Sigma) (f g : Sigma → ℝ)
+    (hf : Continuous f) (hg : Continuous g)
+    {hab : Continuous (fun p => f p + g p)} :
+    I.eval (fun p => f p + g p) hab = I.eval f hf + I.eval g hg :=
+  I.map_add_sub ⟨f, hf⟩ ⟨g, hg⟩
+
+theorem map_const_mul {Sigma : Type*} [TopologicalSpace Sigma] [CompactSpace Sigma]
+    (I : SurfaceIntegralFunctional Sigma) (c : ℝ) (f : Sigma → ℝ) (hf : Continuous f)
+    {hcf : Continuous (fun p => c * f p)} :
+    I.eval (fun p => c * f p) hcf = c * I.eval f hf :=
+  I.map_const_mul_sub c ⟨f, hf⟩
+
+theorem nonneg_of_pointwise {Sigma : Type*} [TopologicalSpace Sigma] [CompactSpace Sigma]
+    (I : SurfaceIntegralFunctional Sigma) (f : Sigma → ℝ) (hf : Continuous f)
+    (h : ∀ p : Sigma, 0 ≤ f p) :
+    0 ≤ I.eval f hf :=
+  I.nonneg_of_pointwise_sub ⟨f, hf⟩ h
+
+theorem map_zero {Sigma : Type*} [TopologicalSpace Sigma] [CompactSpace Sigma]
+    (I : SurfaceIntegralFunctional Sigma) :
+    I.eval (fun _ => (0 : ℝ)) continuous_const = 0 := by
+  have h := I.map_const_mul 0 (fun _ => (0 : ℝ)) continuous_const
+    (hcf := continuous_const.mul continuous_const)
+  have hc : I.eval (fun _ => (0 : ℝ) * 0) (continuous_const.mul continuous_const) =
+      I.eval (fun _ => (0 : ℝ)) continuous_const :=
+    I.eval_congr _ _ (fun _ => by ring)
   linarith
 
-theorem map_sub {Sigma : Type*} (I : SurfaceIntegralFunctional Sigma) (f g : Sigma → ℝ) :
-    I.int (fun p => f p - g p) = I.int f - I.int g := by
-  have hfn : (fun p => f p - g p) = (fun p => f p + (-g p)) := by ext p; ring
-  rw [hfn, I.map_add, I.map_neg]
+theorem map_neg {Sigma : Type*} [TopologicalSpace Sigma] [CompactSpace Sigma]
+    (I : SurfaceIntegralFunctional Sigma) (f : Sigma → ℝ) (hf : Continuous f)
+    {hnf : Continuous (fun p => -f p)} :
+    I.eval (fun p => -f p) hnf = -I.eval f hf := by
+  have h := I.map_const_mul (-1 : ℝ) f hf (hcf := continuous_const.mul hf)
+  have hc : I.eval (fun p => (-1 : ℝ) * f p) (continuous_const.mul hf) =
+      I.eval (fun p => -f p) hnf :=
+    I.eval_congr _ _ (fun _ => by ring)
+  linarith
+
+theorem map_sub {Sigma : Type*} [TopologicalSpace Sigma] [CompactSpace Sigma]
+    (I : SurfaceIntegralFunctional Sigma) (f g : Sigma → ℝ)
+    (hf : Continuous f) (hg : Continuous g)
+    {hs : Continuous (fun p => f p - g p)} :
+    I.eval (fun p => f p - g p) hs = I.eval f hf - I.eval g hg := by
+  have hc : I.eval (fun p => f p - g p) hs =
+      I.eval (fun p => f p + (-g p)) (hf.add hg.neg) :=
+    I.eval_congr _ _ (fun _ => by ring)
+  rw [hc, I.map_add f (fun p => -g p) hf hg.neg, I.map_neg g hg]
   ring
 
-theorem mono {Sigma : Type*} (I : SurfaceIntegralFunctional Sigma) {f g : Sigma → ℝ}
+theorem mono {Sigma : Type*} [TopologicalSpace Sigma] [CompactSpace Sigma]
+    (I : SurfaceIntegralFunctional Sigma) {f g : Sigma → ℝ}
+    (hf : Continuous f) (hg : Continuous g)
     (hfg : ∀ p : Sigma, f p ≤ g p) :
-    I.int f ≤ I.int g := by
-  have hnn : 0 ≤ I.int (fun p => g p - f p) :=
-    I.nonneg_of_pointwise (fun p => g p - f p) (fun p => sub_nonneg.mpr (hfg p))
-  rw [I.map_sub] at hnn
+    I.eval f hf ≤ I.eval g hg := by
+  have hnn : 0 ≤ I.eval (fun p => g p - f p) (hg.sub hf) :=
+    I.nonneg_of_pointwise (fun p => g p - f p) (hg.sub hf)
+      (fun p => sub_nonneg.mpr (hfg p))
+  rw [I.map_sub g f hg hf] at hnn
   linarith
 
 end SurfaceIntegralFunctional
+
+lemma continuous_vecNormSq_of_coord {Sigma : Type*} [TopologicalSpace Sigma] {m : ℕ}
+    {v : Sigma → Fin m → ℝ} (hv : ∀ i : Fin m, Continuous (fun p => v p i)) :
+    Continuous (fun p => vecNormSq (v p)) := by
+  unfold vecNormSq
+  exact continuous_finsetSum Finset.univ (fun i _ => (hv i).pow 2)
 
 /-- **Zero-Calculus Concave Endpoint Minimum**:
 For `B ≥ 0`, any function `η(y) = √(A + E * y - B * y²) - C * y - D` whose radicand is nonnegative
@@ -431,25 +505,42 @@ theorem pointwise_tangential_hessian_jump_bound {m : ℕ} (hm : 2 ≤ m)
   rw [hmul_expand]
   linarith [href, hcross_le]
 
-/-- **Cauchy-Schwarz Inequality for Any `SurfaceIntegralFunctional`** (zero `MeasureTheory`):
-`(∫_Σ f g)² ≤ (∫_Σ f²) * (∫_Σ g²)`. -/
-theorem SurfaceIntegralFunctional.cauchy_schwarz {Sigma : Type*}
-    (I : SurfaceIntegralFunctional Sigma) (f g : Sigma → ℝ) :
-    (I.int (fun p => f p * g p)) ^ 2 ≤
-      I.int (fun p => (f p) ^ 2) * I.int (fun p => (g p) ^ 2) := by
-  set A := I.int (fun p => (f p) ^ 2)
-  set B := I.int (fun p => f p * g p)
-  set C := I.int (fun p => (g p) ^ 2)
-  have hA_nn : 0 ≤ A := I.nonneg_of_pointwise _ (fun _ => sq_nonneg _)
+/-- **Cauchy-Schwarz Inequality for Any Continuous-Function `SurfaceIntegralFunctional`**:
+`(∫_Σ f g)² ≤ (∫_Σ f²) * (∫_Σ g²)` for all continuous `f, g : Sigma → ℝ`. -/
+theorem SurfaceIntegralFunctional.cauchy_schwarz
+    {Sigma : Type*} [TopologicalSpace Sigma] [CompactSpace Sigma]
+    (I : SurfaceIntegralFunctional Sigma) (f g : Sigma → ℝ)
+    (hf : Continuous f) (hg : Continuous g) :
+    (I.eval (fun p => f p * g p) (hf.mul hg)) ^ 2 ≤
+      I.eval (fun p => (f p) ^ 2) (hf.pow 2) * I.eval (fun p => (g p) ^ 2) (hg.pow 2) := by
+  have hf2 : Continuous (fun p => (f p) ^ 2) := hf.pow 2
+  have hg2 : Continuous (fun p => (g p) ^ 2) := hg.pow 2
+  have hfg : Continuous (fun p => f p * g p) := hf.mul hg
+  set A := I.eval (fun p => (f p) ^ 2) hf2
+  set B := I.eval (fun p => f p * g p) hfg
+  set C := I.eval (fun p => (g p) ^ 2) hg2
+  have hA_nn : 0 ≤ A := I.nonneg_of_pointwise _ hf2 (fun _ => sq_nonneg _)
   have hquad : ∀ t : ℝ, 0 ≤ t ^ 2 * A - 2 * t * B + C := by
     intro t
-    have hnn : 0 ≤ I.int (fun p => (t * f p - g p) ^ 2) :=
-      I.nonneg_of_pointwise _ (fun _ => sq_nonneg _)
-    have hexp :
-        (fun p => (t * f p - g p) ^ 2) =
-          (fun p => (t ^ 2 * (f p) ^ 2 + (-2 * t) * (f p * g p)) + (g p) ^ 2) := by
-      ext p; ring
-    rw [hexp, I.map_add, I.map_add, I.map_const_mul, I.map_const_mul] at hnn
+    have hsq_cont : Continuous (fun p => (t * f p - g p) ^ 2) :=
+      ((continuous_const.mul hf).sub hg).pow 2
+    have hnn : 0 ≤ I.eval (fun p => (t * f p - g p) ^ 2) hsq_cont :=
+      I.nonneg_of_pointwise _ hsq_cont (fun _ => sq_nonneg _)
+    have hc1 : Continuous (fun p => t ^ 2 * (f p) ^ 2) := continuous_const.mul hf2
+    have hc2 : Continuous (fun p => (-2 * t) * (f p * g p)) := continuous_const.mul hfg
+    have hc12 : Continuous (fun p => t ^ 2 * (f p) ^ 2 + (-2 * t) * (f p * g p)) := hc1.add hc2
+    have hcomb_cont :
+        Continuous (fun p => (t ^ 2 * (f p) ^ 2 + (-2 * t) * (f p * g p)) + (g p) ^ 2) :=
+      hc12.add hg2
+    have hcongr :
+        I.eval (fun p => (t * f p - g p) ^ 2) hsq_cont =
+          I.eval (fun p => (t ^ 2 * (f p) ^ 2 + (-2 * t) * (f p * g p)) + (g p) ^ 2) hcomb_cont :=
+      I.eval_congr _ _ (fun _ => by ring)
+    rw [hcongr,
+      I.map_add _ _ hc12 hg2,
+      I.map_add _ _ hc1 hc2,
+      I.map_const_mul (t ^ 2) _ hf2,
+      I.map_const_mul (-2 * t) _ hfg] at hnn
     dsimp [A, B, C]
     linarith
   rcases eq_or_lt_of_le hA_nn with hA0 | hA_pos
@@ -557,14 +648,172 @@ theorem pointwise_boundary_hessian_parallelogram_bound {m : ℕ} (hm : 2 ≤ m)
   rw [hpar_vec, hpar_mat]
   linarith [hmix, htan, hgrad_le, hfp_id]
 
-/-! ## Section: Two-Domain Third-Order Geometric Model & Upgraded Bochner-Reilly Theorems -/
+/-! ## Section: Derived Focal-Tube Three-Jet Trace Bridge & Two-Domain Conditional Model -/
 
-/-- Structural geometric model of a closed embedded minimal hypersurface `Σ^m ⊂ S^{m+1}` dividing
-`S^{m+1}` into two nodal/complement domains `Ω₁, Ω₂` with `∂Ω₁ = ∂Ω₂ = Σ`, first eigenfunction
-`f : Σ → ℝ` (`Δ_Σ f + λ₁ f = 0`), and harmonic extensions `u` on `Ω₁`, `v` on `Ω₂`
-(`u|_Σ = v|_Σ = f`), grounding all boundary and bulk terms purely in raw geometric identities and
-the focal-tube / three-jet Kato bounds proved in Modules 1 and 2. -/
-structure TwoDomainThirdOrderMinimalModel (m : ℕ) (Sigma : Type*) where
+/-- Raw two-sided focal-tube radial coarea and ambient `(m + 1)`-dimensional harmonic 2-jet/3-jet
+slice data on `[0, dzero]` (`parallelTubeFactor m curvMax dzero = 0`) for the harmonic extensions
+`(u, v)` on `(Ω₁, Ω₂)`:
+- `sliceHess(r)` models `∫_{Σ^r_+} |D²u|² + ∫_{Σ^r_-} |D²v|² ≥ 0` with boundary trace
+  `boundaryHessTrace ≤ sliceHess(0)` and cumulative integral `sliceHessInt(dzero) ≤ hessEnergy`,
+- `Su r, Sv r` are ambient trace-free symmetric two-jet slices (`IsTraceFreeSymmMat`) and
+  `Tu r, Tv r` are sphere harmonic three-jet slices with gradients `gu r, gv r`
+  (`IsSphereHarmonicThreeJet`) whose radial integrals `IS, IT, IG` are bounded by `hessEnergy`,
+  `thirdJetEnergy`, and `dirichletEnergy`,
+- and `-sliceHessDeriv r` satisfies the raw parallel-hypersurface divergence/coarea radial ODE
+  with `sliceRadialGrad r ≤ 2 ‖Su r : Tu r‖ + 2 ‖Sv r : Tv r‖`.
+Neither `telescopingTubeTraceConst` nor `(m + 1 + 2 θ) / (m + 3)` is assumed in this structure;
+their combined trace bound is derived in `focalTube_threeJet_combined_trace_bound`. -/
+structure FocalTubeTwoDomainThreeJetSliceProfile
+    (m : ℕ) (curvMax boundaryHessTrace hessEnergy thirdJetEnergy dirichletEnergy : ℝ) where
+  dzero : ℝ
+  sliceHess : ℝ → ℝ
+  sliceHessDeriv : ℝ → ℝ
+  sliceHessInt : ℝ → ℝ
+  sliceRadialGrad : ℝ → ℝ
+  sliceRadialGradInt : ℝ → ℝ
+  Su : ℝ → Fin (m + 1) → Fin (m + 1) → ℝ
+  Sv : ℝ → Fin (m + 1) → Fin (m + 1) → ℝ
+  Tu : ℝ → Fin (m + 1) → Fin (m + 1) → Fin (m + 1) → ℝ
+  Tv : ℝ → Fin (m + 1) → Fin (m + 1) → Fin (m + 1) → ℝ
+  gu : ℝ → Fin (m + 1) → ℝ
+  gv : ℝ → Fin (m + 1) → ℝ
+  IS : ℝ → ℝ
+  IT : ℝ → ℝ
+  IG : ℝ → ℝ
+  hDzeroNonneg : 0 ≤ dzero
+  hPsiZero : parallelTubeFactor m curvMax dzero = 0
+  hSinNonneg : ∀ r ∈ Set.Ioo (0 : ℝ) dzero, 0 ≤ Real.sin r
+  hPsiPos : ∀ r ∈ Set.Ioo (0 : ℝ) dzero, 0 < parallelTubeFactor m curvMax r
+  hSliceInit : boundaryHessTrace ≤ sliceHess 0
+  hSliceNonneg : ∀ r ∈ Set.Ioo (0 : ℝ) dzero, 0 ≤ sliceHess r
+  hSliceGradNonneg : ∀ r ∈ Set.Ioo (0 : ℝ) dzero, 0 ≤ sliceRadialGrad r
+  hSliceDeriv : ∀ r ∈ Set.Icc (0 : ℝ) dzero, HasDerivAt sliceHess (sliceHessDeriv r) r
+  hSliceIntDeriv : ∀ r ∈ Set.Icc (0 : ℝ) dzero, HasDerivAt sliceHessInt (sliceHess r) r
+  hSliceGradIntDeriv : ∀ r ∈ Set.Icc (0 : ℝ) dzero,
+    HasDerivAt sliceRadialGradInt (sliceRadialGrad r) r
+  hSliceIntZero : sliceHessInt 0 = 0
+  hSliceGradIntZero : sliceRadialGradInt 0 = 0
+  hSliceIntLe : sliceHessInt dzero ≤ hessEnergy
+  hSu : ∀ r ∈ Set.Ioo (0 : ℝ) dzero, IsTraceFreeSymmMat (Su r)
+  hSv : ∀ r ∈ Set.Ioo (0 : ℝ) dzero, IsTraceFreeSymmMat (Sv r)
+  hTu : ∀ r ∈ Set.Ioo (0 : ℝ) dzero, IsSphereHarmonicThreeJet (Tu r) (gu r)
+  hTv : ∀ r ∈ Set.Ioo (0 : ℝ) dzero, IsSphereHarmonicThreeJet (Tv r) (gv r)
+  hISZero : IS 0 = 0
+  hITZero : IT 0 = 0
+  hIGZero : IG 0 = 0
+  hISDeriv : ∀ r ∈ Set.Icc (0 : ℝ) dzero,
+    HasDerivAt IS (matFrobSq (Su r) + matFrobSq (Sv r)) r
+  hITDeriv : ∀ r ∈ Set.Icc (0 : ℝ) dzero,
+    HasDerivAt IT (threeTensorFrobSq (Tu r) + threeTensorFrobSq (Tv r)) r
+  hIGDeriv : ∀ r ∈ Set.Icc (0 : ℝ) dzero,
+    HasDerivAt IG (vecNormSq (gu r) + vecNormSq (gv r)) r
+  hISLe : IS dzero ≤ hessEnergy
+  hITLe : IT dzero ≤ thirdJetEnergy
+  hIGLe : IG dzero ≤ dirichletEnergy
+  hSliceGradContraction : ∀ r ∈ Set.Ioo (0 : ℝ) dzero,
+    sliceRadialGrad r ≤
+      2 * Real.sqrt (vecNormSq (matContractThreeTensor (Su r) (Tu r))) +
+        2 * Real.sqrt (vecNormSq (matContractThreeTensor (Sv r) (Tv r)))
+  hRadialCoareaOde : ∀ r ∈ Set.Ioo (0 : ℝ) dzero,
+    -sliceHessDeriv r ≤
+      sliceRadialGrad r +
+        ((((m : ℝ) + curvMax ^ 2) * Real.sin r) / parallelTubeFactor m curvMax r) * sliceHess r
+
+/-- **Derived Combined Focal-Tube + Three-Jet Boundary Trace Theorem**:
+Composes `sphereHarmonicThreeJet_weighted_kato_young` (Module 1, in ambient dimension `d = m + 1`)
+with `sharpened_focal_tube_trace_theorem` (Module 2) across `[0, dzero]` to derive the combined
+boundary Hessian trace inequality directly from `FocalTubeTwoDomainThreeJetSliceProfile` for every
+`ε > 0` and `0 < θ ≤ 1`. -/
+theorem focalTube_threeJet_combined_trace_bound
+    {m : ℕ} (hm : 2 ≤ m)
+    {curvMax boundaryHessTrace hessEnergy thirdJetEnergy dirichletEnergy : ℝ}
+    (hLam : 0 ≤ curvMax) (hSimons : (m : ℝ) ≤ curvMax ^ 2)
+    (prof : FocalTubeTwoDomainThreeJetSliceProfile
+      m curvMax boundaryHessTrace hessEnergy thirdJetEnergy dirichletEnergy)
+    {eps theta : ℝ} (heps : 0 < eps) (htheta : 0 < theta) (htheta_le : theta ≤ 1) :
+    boundaryHessTrace ≤
+      (telescopingTubeTraceConst m curvMax +
+        (((m : ℝ) + 1 + 2 * theta) / ((m : ℝ) + 3)) / eps) * hessEnergy +
+      eps * thirdJetEnergy +
+      eps * (1 / theta - 1) * (2 * (m : ℝ) * ((m : ℝ) + 1) / ((m : ℝ) + 3)) * dirichletEnergy := by
+  have hmR : (2 : ℝ) ≤ (m : ℝ) := by exact_mod_cast hm
+  have hd : 2 ≤ m + 1 := by omega
+  have htrace := sharpened_focal_tube_trace_theorem hm hLam prof.hDzeroNonneg
+    prof.hPsiZero prof.hSinNonneg prof.hPsiPos
+    prof.sliceHess prof.sliceHessDeriv prof.sliceHessInt
+    prof.sliceRadialGradInt prof.sliceRadialGrad
+    prof.hSliceNonneg prof.hSliceGradNonneg
+    prof.hSliceDeriv prof.hSliceIntDeriv prof.hSliceGradIntDeriv
+    prof.hSliceIntZero prof.hSliceGradIntZero prof.hRadialCoareaOde
+  set cS := (((m : ℝ) + 1 + 2 * theta) / ((m : ℝ) + 3)) / eps
+  set cG := eps * (1 / theta - 1) * (2 * (m : ℝ) * ((m : ℝ) + 1) / ((m : ℝ) + 3))
+  let Kint : ℝ → ℝ := fun r => cS * prof.IS r + eps * prof.IT r + cG * prof.IG r
+  let Kint' : ℝ → ℝ := fun r =>
+    cS * (matFrobSq (prof.Su r) + matFrobSq (prof.Sv r)) +
+      eps * (threeTensorFrobSq (prof.Tu r) + threeTensorFrobSq (prof.Tv r)) +
+      cG * (vecNormSq (prof.gu r) + vecNormSq (prof.gv r))
+  have hK_deriv : ∀ r ∈ Set.Icc (0 : ℝ) prof.dzero, HasDerivAt Kint (Kint' r) r := by
+    intro r hr
+    exact (((prof.hISDeriv r hr).const_mul cS).add
+      ((prof.hITDeriv r hr).const_mul eps)).add ((prof.hIGDeriv r hr).const_mul cG)
+  have hgrad_int_le : prof.sliceRadialGradInt prof.dzero ≤ Kint prof.dzero := by
+    refine le_of_hasDerivAt_le_on_Icc prof.hDzeroNonneg
+      prof.hSliceGradIntDeriv hK_deriv ?_ ?_
+    · simp [Kint, prof.hSliceGradIntZero, prof.hISZero, prof.hITZero, prof.hIGZero]
+    · intro r hr
+      have hku := sphereHarmonicThreeJet_weighted_kato_young hd
+        (prof.Su r) (prof.hSu r hr) (prof.Tu r) (prof.gu r) (prof.hTu r hr) heps htheta
+      have hkv := sphereHarmonicThreeJet_weighted_kato_young hd
+        (prof.Sv r) (prof.hSv r hr) (prof.Tv r) (prof.gv r) (prof.hTv r hr) heps htheta
+      have hsc := prof.hSliceGradContraction r hr
+      have hcast_cS :
+          ((((m + 1 : ℕ) : ℝ) + 2 * theta) / (((m + 1 : ℕ) : ℝ) + 2)) / eps = cS := by
+        dsimp [cS]; push_cast; ring
+      have hcast_cG :
+          eps * ((1 / theta - 1) *
+            (2 * ((m + 1 : ℕ) : ℝ) * (((m + 1 : ℕ) : ℝ) - 1) / (((m + 1 : ℕ) : ℝ) + 2))) = cG := by
+        dsimp [cG]; push_cast; ring
+      have hsum_k :
+          ((((m + 1 : ℕ) : ℝ) + 2 * theta) / (((m + 1 : ℕ) : ℝ) + 2)) / eps *
+              matFrobSq (prof.Su r) +
+            eps * (threeTensorFrobSq (prof.Tu r) +
+              (1 / theta - 1) *
+                (2 * ((m + 1 : ℕ) : ℝ) * (((m + 1 : ℕ) : ℝ) - 1) / (((m + 1 : ℕ) : ℝ) + 2)) *
+                vecNormSq (prof.gu r)) +
+          (((((m + 1 : ℕ) : ℝ) + 2 * theta) / (((m + 1 : ℕ) : ℝ) + 2)) / eps *
+              matFrobSq (prof.Sv r) +
+            eps * (threeTensorFrobSq (prof.Tv r) +
+              (1 / theta - 1) *
+                (2 * ((m + 1 : ℕ) : ℝ) * (((m + 1 : ℕ) : ℝ) - 1) / (((m + 1 : ℕ) : ℝ) + 2)) *
+                vecNormSq (prof.gv r))) = Kint' r := by
+        dsimp [Kint']
+        rw [← hcast_cS, ← hcast_cG]
+        ring
+      linarith
+  have hC_nn : 0 ≤ telescopingTubeTraceConst m curvMax :=
+    le_of_lt (telescopingTubeTraceConst_lt_zhaoTubeTraceConst hm hLam hSimons).1
+  have hcS_nn : 0 ≤ cS := by dsimp [cS]; positivity
+  have h1theta_nn : 0 ≤ 1 / theta - 1 := by
+    have h1 : 1 ≤ 1 / theta := (one_le_div htheta).mpr htheta_le
+    linarith
+  have hcG_nn : 0 ≤ cG := by
+    dsimp [cG]
+    exact mul_nonneg (mul_nonneg (le_of_lt heps) h1theta_nn) (by positivity)
+  have hm_slice := mul_le_mul_of_nonneg_left prof.hSliceIntLe hC_nn
+  have hm_IS := mul_le_mul_of_nonneg_left prof.hISLe hcS_nn
+  have hm_IT := mul_le_mul_of_nonneg_left prof.hITLe (le_of_lt heps)
+  have hm_IG := mul_le_mul_of_nonneg_left prof.hIGLe hcG_nn
+  dsimp [Kint] at hgrad_int_le
+  linarith [prof.hSliceInit, htrace, hgrad_int_le, hm_slice, hm_IS, hm_IT, hm_IG]
+
+/-- Conditional PDE and integral model of a closed (compact) embedded minimal hypersurface
+`Σ^m ⊂ S^{m+1}` dividing `S^{m+1}` into two domains `Ω₁, Ω₂` with `∂Ω₁ = ∂Ω₂ = Σ`, first
+eigenfunction `f : Σ → ℝ` (`Δ_Σ f + λ₁ f = 0`), and harmonic extensions `u` on `Ω₁`, `v` on `Ω₂`
+(`u|_Σ = v|_Σ = f`), packaging the continuous boundary trace fields on compact `Sigma`, the
+continuous-function surface integral `surf`, the raw focal-tube parallel-slice profile `tubeSlice`,
+and the standard Reilly, Green-flux, Poincaré, and third-order Bochner-Reilly identities. -/
+structure TwoDomainThirdOrderMinimalModel (m : ℕ) (Sigma : Type*)
+    [TopologicalSpace Sigma] [CompactSpace Sigma] where
   surf : SurfaceIntegralFunctional Sigma
   lamOne : ℝ
   curvMin : ℝ
@@ -579,6 +828,13 @@ structure TwoDomainThirdOrderMinimalModel (m : ℕ) (Sigma : Type*) where
   Hv : Sigma → Fin m → Fin m → ℝ
   du : Sigma → Fin m → ℝ
   dv : Sigma → Fin m → ℝ
+  hMuCont : ∀ i : Fin m, Continuous (fun p => mu p i)
+  hEigenfunCont : Continuous eigenfun
+  hNormalJumpCont : Continuous normalJump
+  hHuCont : ∀ i j : Fin m, Continuous (fun p => Hu p i j)
+  hHvCont : ∀ i j : Fin m, Continuous (fun p => Hv p i j)
+  hDuCont : ∀ i : Fin m, Continuous (fun p => du p i)
+  hDvCont : ∀ i : Fin m, Continuous (fun p => dv p i)
   hDim : 2 ≤ m
   hChoiWang : (m : ℝ) / 2 ≤ lamOne
   hTakahashi : lamOne ≤ (m : ℝ)
@@ -596,50 +852,118 @@ structure TwoDomainThirdOrderMinimalModel (m : ℕ) (Sigma : Type*) where
   /-- Reilly inequality summed over `Ω₁` and `Ω₂` (`H_Σ = 0`). -/
   hReilly : hessEnergy ≤ (2 * lamOne - (m : ℝ)) * dirichletEnergy
   /-- Two-domain Green flux identity `∫_{Ω₁} |∇u|² + ∫_{Ω₂} |∇v|² = ∫_Σ f (⟨∇v, n⟩ - ⟨∇u, n⟩)`. -/
-  hGreenFlux : dirichletEnergy = surf.int (fun p => eigenfun p * normalJump p)
-  /-- First-eigenvalue Poincaré inequality on mean-zero normal derivative jump
-  `∫_Σ ⟨∇u, n⟩ = ∫_Σ ⟨∇v, n⟩ = 0` (`du - dv = -∇^Σ (⟨∇v, n⟩ - ⟨∇u, n⟩)`). -/
+  hGreenFlux : dirichletEnergy =
+    surf.eval (fun p => eigenfun p * normalJump p) (hEigenfunCont.mul hNormalJumpCont)
+  /-- First-eigenvalue Poincaré inequality on mean-zero normal derivative jump. -/
   hNormalJumpPoincare :
-    lamOne * surf.int (fun p => (normalJump p) ^ 2) ≤
-      surf.int (fun p => ∑ i : Fin m, (du p i - dv p i) ^ 2)
-  /-- Focal-tube radial trace (`sharpened_focal_tube_trace_theorem`) combined with ambient
-  `(m + 1)`-dimensional harmonic three-jet Kato-Young (`sphereHarmonicThreeJet_weighted_kato_young`)
-  applied to `|D²u|²` on `Ω₁` and `|D²v|²` on `Ω₂`. -/
-  hFocalTubeThreeJetTrace : ∀ {eps theta : ℝ}, 0 < eps → 0 < theta →
-    surf.int (fun p =>
-      (∑ i : Fin m, ∑ j : Fin m, ((Hu p i j) ^ 2 + (Hv p i j) ^ 2)) +
-        2 * (∑ i : Fin m, ((du p i) ^ 2 + (dv p i) ^ 2)) +
-        2 * (lamOne * eigenfun p) ^ 2) ≤
-      (telescopingTubeTraceConst m curvMax +
-        (((m : ℝ) + 1 + 2 * theta) / ((m : ℝ) + 3)) / eps) * hessEnergy +
-      eps * thirdJetEnergy +
-      eps * (1 / theta - 1) * (2 * (m : ℝ) * ((m : ℝ) + 1) / ((m : ℝ) + 3)) * dirichletEnergy
+    lamOne * surf.eval (fun p => (normalJump p) ^ 2) (hNormalJumpCont.pow 2) ≤
+      surf.eval (fun p => ∑ i : Fin m, (du p i - dv p i) ^ 2)
+        (continuous_finset_sum Finset.univ (fun i _ => ((hDuCont i).sub (hDvCont i)).pow 2))
+  /-- Raw focal-tube parallel-slice coarea and ambient `(m + 1)`-dimensional harmonic 2-jet/3-jet
+  profile from which the combined focal-tube + three-jet boundary trace bound is derived. -/
+  tubeSlice : FocalTubeTwoDomainThreeJetSliceProfile m curvMax
+    (surf.eval
+      (fun p =>
+        (∑ i : Fin m, ∑ j : Fin m, ((Hu p i j) ^ 2 + (Hv p i j) ^ 2)) +
+          2 * (∑ i : Fin m, ((du p i) ^ 2 + (dv p i) ^ 2)) +
+          2 * (lamOne * eigenfun p) ^ 2)
+      (((continuous_finset_sum Finset.univ (fun i _ =>
+          continuous_finset_sum Finset.univ (fun j _ =>
+            ((hHuCont i j).pow 2).add ((hHvCont i j).pow 2)))).add
+        (continuous_const.mul (continuous_finset_sum Finset.univ (fun i _ =>
+          ((hDuCont i).pow 2).add ((hDvCont i).pow 2))))).add
+        (continuous_const.mul ((continuous_const.mul hEigenfunCont).pow 2))))
+    hessEnergy thirdJetEnergy dirichletEnergy
   /-- Two-domain third-order Bochner-Reilly identity (`arXiv:2603.20890v1`, Theorem 1.3 & Lemma 4.2). -/
   hThirdOrderBochnerIdentity :
     thirdJetEnergy =
       2 * (2 * lamOne ^ 2 - 2 * (m : ℝ) * lamOne + (m : ℝ) ^ 2 + (m : ℝ)) * dirichletEnergy +
-      5 * surf.int (fun p => ∑ i : Fin m, mu p i * ((dv p i) ^ 2 - (du p i) ^ 2)) +
-      surf.int (fun p => ∑ i : Fin m, ∑ j : Fin m, mu p i * ((Hv p i j) ^ 2 - (Hu p i j) ^ 2)) +
-      2 * lamOne * surf.int (fun p => eigenfun p * (∑ i : Fin m, mu p i * (Hu p i i - Hv p i i)))
+      5 * surf.eval (fun p => ∑ i : Fin m, mu p i * ((dv p i) ^ 2 - (du p i) ^ 2))
+            (continuous_finset_sum Finset.univ (fun i _ =>
+              (hMuCont i).mul (((hDvCont i).pow 2).sub ((hDuCont i).pow 2)))) +
+      surf.eval (fun p => ∑ i : Fin m, ∑ j : Fin m, mu p i * ((Hv p i j) ^ 2 - (Hu p i j) ^ 2))
+            (continuous_finset_sum Finset.univ (fun i _ =>
+              continuous_finset_sum Finset.univ (fun j _ =>
+                (hMuCont i).mul (((hHvCont i j).pow 2).sub ((hHuCont i j).pow 2))))) +
+      2 * lamOne * surf.eval
+            (fun p => eigenfun p * (∑ i : Fin m, mu p i * (Hu p i i - Hv p i i)))
+            (hEigenfunCont.mul (continuous_finset_sum Finset.univ (fun i _ =>
+              (hMuCont i).mul ((hHuCont i i).sub (hHvCont i i)))))
 
-/-- **Upgraded Two-Domain Third-Order Boundary Integral Inequality**
-(strictly upgrading Zhao `arXiv:2603.20890v1`, Lemma 4.6 simultaneously with `C_{tele}(m, Λ)`,
-adaptive three-jet Kato-Young `(m + 1 + 2 θ) / (m + 3)`, and `q_{var}(m) = (m - 2)² / (m (m - 1))`):
-For every `ε > 0` with `(25 / 4) ((m - 1) / m) Λ² ε² ≤ 1` and every `θ > 0`,
-`[(2 λ₁ - m) (C_{tele}(m, Λ) + ((m + 1 + 2 θ) / (m + 3)) / ε)
-   + 2 ε (2 λ₁² - 2 m λ₁ + m² + m + (1 / θ - 1) m (m + 1) / (m + 3))] * E_{dir}`
-dominates the upgraded boundary quadratic integral over `Σ`. -/
-theorem thirdOrder_upgraded_bochner_lemma {m : ℕ} {Sigma : Type*}
-    (mdl : TwoDomainThirdOrderMinimalModel m Sigma)
-    {eps theta : ℝ} (heps : 0 < eps) (htheta : 0 < theta)
-    (hgrad_nn : (25 / 4 : ℝ) * (((m : ℝ) - 1) / (m : ℝ)) * mdl.curvMax ^ 2 * eps ^ 2 ≤ 1) :
-    mdl.surf.int (fun p =>
+namespace TwoDomainThirdOrderMinimalModel
+
+lemma cont_muNormSq {m : ℕ} {Sigma : Type*} [TopologicalSpace Sigma] [CompactSpace Sigma]
+    (mdl : TwoDomainThirdOrderMinimalModel m Sigma) :
+    Continuous (fun p => vecNormSq (mdl.mu p)) :=
+  continuous_vecNormSq_of_coord mdl.hMuCont
+
+lemma cont_upgradedBoundaryIntegrand {m : ℕ} {Sigma : Type*}
+    [TopologicalSpace Sigma] [CompactSpace Sigma]
+    (mdl : TwoDomainThirdOrderMinimalModel m Sigma) (eps : ℝ) :
+    Continuous (fun p =>
       (2 * (((m : ℝ) + 1) / (m : ℝ)) * mdl.lamOne ^ 2) * (mdl.eigenfun p) ^ 2 +
         (mdl.lamOne * (1 - (25 / 4 : ℝ) * (((m : ℝ) - 1) / (m : ℝ)) * mdl.curvMax ^ 2 * eps ^ 2) +
           ((1 / 2 : ℝ) - (quarticCurvVarianceFactor m / 2) * eps ^ 2 * vecNormSq (mdl.mu p)) *
             vecNormSq (mdl.mu p)) * (mdl.normalJump p) ^ 2 -
         2 * eps * (((m : ℝ) + 1) / (m : ℝ)) * mdl.lamOne * vecNormSq (mdl.mu p) *
-          |mdl.eigenfun p * mdl.normalJump p|) ≤
+          |mdl.eigenfun p * mdl.normalJump p|) := by
+  have hmu := mdl.cont_muNormSq
+  have hf2 := mdl.hEigenfunCont.pow 2
+  have hnu2 := mdl.hNormalJumpCont.pow 2
+  have habs := (mdl.hEigenfunCont.mul mdl.hNormalJumpCont).abs
+  exact ((continuous_const.mul hf2).add
+    ((continuous_const.add ((continuous_const.sub (continuous_const.mul hmu)).mul hmu)).mul hnu2)).sub
+    ((continuous_const.mul hmu).mul habs)
+
+/-- Derives the combined focal-tube + three-jet boundary trace inequality for `mdl` from its raw
+slice profile `mdl.tubeSlice`. -/
+theorem focalTubeThreeJetTrace {m : ℕ} {Sigma : Type*}
+    [TopologicalSpace Sigma] [CompactSpace Sigma]
+    (mdl : TwoDomainThirdOrderMinimalModel m Sigma)
+    {eps theta : ℝ} (heps : 0 < eps) (htheta : 0 < theta) (htheta_le : theta ≤ 1) :
+    mdl.surf.eval
+      (fun p =>
+        (∑ i : Fin m, ∑ j : Fin m, ((mdl.Hu p i j) ^ 2 + (mdl.Hv p i j) ^ 2)) +
+          2 * (∑ i : Fin m, ((mdl.du p i) ^ 2 + (mdl.dv p i) ^ 2)) +
+          2 * (mdl.lamOne * mdl.eigenfun p) ^ 2)
+      (((continuous_finset_sum Finset.univ (fun i _ =>
+          continuous_finset_sum Finset.univ (fun j _ =>
+            ((mdl.hHuCont i j).pow 2).add ((mdl.hHvCont i j).pow 2)))).add
+        (continuous_const.mul (continuous_finset_sum Finset.univ (fun i _ =>
+          ((mdl.hDuCont i).pow 2).add ((mdl.hDvCont i).pow 2))))).add
+        (continuous_const.mul ((continuous_const.mul mdl.hEigenfunCont).pow 2))) ≤
+      (telescopingTubeTraceConst m mdl.curvMax +
+        (((m : ℝ) + 1 + 2 * theta) / ((m : ℝ) + 3)) / eps) * mdl.hessEnergy +
+      eps * mdl.thirdJetEnergy +
+      eps * (1 / theta - 1) * (2 * (m : ℝ) * ((m : ℝ) + 1) / ((m : ℝ) + 3)) *
+        mdl.dirichletEnergy :=
+  focalTube_threeJet_combined_trace_bound mdl.hDim
+    (le_trans mdl.hCurvMinNonneg mdl.hCurvMinLeMax) mdl.hSimons
+    mdl.tubeSlice heps htheta htheta_le
+
+end TwoDomainThirdOrderMinimalModel
+
+/-- **Upgraded Two-Domain Third-Order Boundary Integral Inequality**
+(conditional on `TwoDomainThirdOrderMinimalModel`, upgrading Zhao `arXiv:2603.20890v1`, Lemma 4.6
+simultaneously with `C_{tele}(m, Λ)`, adaptive three-jet Kato-Young `(m + 1 + 2 θ) / (m + 3)`, and
+`q_{var}(m) = (m - 2)² / (m (m - 1))`):
+For every `ε > 0` with `(25 / 4) ((m - 1) / m) Λ² ε² ≤ 1` and every `0 < θ ≤ 1`,
+`[(2 λ₁ - m) (C_{tele}(m, Λ) + ((m + 1 + 2 θ) / (m + 3)) / ε)
+   + 2 ε (2 λ₁² - 2 m λ₁ + m² + m + (1 / θ - 1) m (m + 1) / (m + 3))] * E_{dir}`
+dominates the upgraded continuous boundary quadratic integral over `Σ`. -/
+theorem thirdOrder_upgraded_bochner_lemma {m : ℕ} {Sigma : Type*}
+    [TopologicalSpace Sigma] [CompactSpace Sigma]
+    (mdl : TwoDomainThirdOrderMinimalModel m Sigma)
+    {eps theta : ℝ} (heps : 0 < eps) (htheta : 0 < theta) (htheta_le : theta ≤ 1)
+    (hgrad_nn : (25 / 4 : ℝ) * (((m : ℝ) - 1) / (m : ℝ)) * mdl.curvMax ^ 2 * eps ^ 2 ≤ 1) :
+    mdl.surf.eval (fun p =>
+      (2 * (((m : ℝ) + 1) / (m : ℝ)) * mdl.lamOne ^ 2) * (mdl.eigenfun p) ^ 2 +
+        (mdl.lamOne * (1 - (25 / 4 : ℝ) * (((m : ℝ) - 1) / (m : ℝ)) * mdl.curvMax ^ 2 * eps ^ 2) +
+          ((1 / 2 : ℝ) - (quarticCurvVarianceFactor m / 2) * eps ^ 2 * vecNormSq (mdl.mu p)) *
+            vecNormSq (mdl.mu p)) * (mdl.normalJump p) ^ 2 -
+        2 * eps * (((m : ℝ) + 1) / (m : ℝ)) * mdl.lamOne * vecNormSq (mdl.mu p) *
+          |mdl.eigenfun p * mdl.normalJump p|)
+      (mdl.cont_upgradedBoundaryIntegrand eps) ≤
     ((2 * mdl.lamOne - (m : ℝ)) *
         (telescopingTubeTraceConst m mdl.curvMax +
           (((m : ℝ) + 1 + 2 * theta) / ((m : ℝ) + 3)) / eps) +
@@ -650,6 +974,55 @@ theorem thirdOrder_upgraded_bochner_lemma {m : ℕ} {Sigma : Type*}
   have hm : 2 ≤ m := mdl.hDim
   have hmR : (2 : ℝ) ≤ (m : ℝ) := by exact_mod_cast hm
   have hlam_nn : 0 ≤ mdl.lamOne := by linarith [mdl.hChoiWang]
+  have hmu : Continuous (fun p => vecNormSq (mdl.mu p)) := mdl.cont_muNormSq
+  have hf2 : Continuous (fun p => (mdl.eigenfun p) ^ 2) := mdl.hEigenfunCont.pow 2
+  have hnu2 : Continuous (fun p => (mdl.normalJump p) ^ 2) := mdl.hNormalJumpCont.pow 2
+  have habs : Continuous (fun p => |mdl.eigenfun p * mdl.normalJump p|) :=
+    (mdl.hEigenfunCont.mul mdl.hNormalJumpCont).abs
+  have hc_base : Continuous (fun p =>
+      (2 * (((m : ℝ) + 1) / (m : ℝ)) * mdl.lamOne ^ 2) * (mdl.eigenfun p) ^ 2 +
+        ((1 / 2 : ℝ) - (quarticCurvVarianceFactor m / 2) * eps ^ 2 * vecNormSq (mdl.mu p)) *
+          vecNormSq (mdl.mu p) * (mdl.normalJump p) ^ 2 -
+        2 * eps * (((m : ℝ) + 1) / (m : ℝ)) * mdl.lamOne * vecNormSq (mdl.mu p) *
+          |mdl.eigenfun p * mdl.normalJump p|) :=
+    ((continuous_const.mul hf2).add
+      (((continuous_const.sub (continuous_const.mul hmu)).mul hmu).mul hnu2)).sub
+      ((continuous_const.mul hmu).mul habs)
+  have hc_grad_diff : Continuous (fun p => ∑ i : Fin m, (mdl.du p i - mdl.dv p i) ^ 2) :=
+    continuous_finsetSum Finset.univ (fun i _ => ((mdl.hDuCont i).sub (mdl.hDvCont i)).pow 2)
+  have hc_bdy : Continuous (fun p =>
+      (∑ i : Fin m, ∑ j : Fin m, ((mdl.Hu p i j) ^ 2 + (mdl.Hv p i j) ^ 2)) +
+        2 * (∑ i : Fin m, ((mdl.du p i) ^ 2 + (mdl.dv p i) ^ 2)) +
+        2 * (mdl.lamOne * mdl.eigenfun p) ^ 2) :=
+    ((continuous_finsetSum Finset.univ (fun i _ =>
+        continuous_finsetSum Finset.univ (fun j _ =>
+          ((mdl.hHuCont i j).pow 2).add ((mdl.hHvCont i j).pow 2)))).add
+      (continuous_const.mul (continuous_finsetSum Finset.univ (fun i _ =>
+        ((mdl.hDuCont i).pow 2).add ((mdl.hDvCont i).pow 2))))).add
+      (continuous_const.mul ((continuous_const.mul mdl.hEigenfunCont).pow 2))
+  have hc_j1 : Continuous (fun p => ∑ i : Fin m, mdl.mu p i * ((mdl.dv p i) ^ 2 - (mdl.du p i) ^ 2)) :=
+    continuous_finsetSum Finset.univ (fun i _ =>
+      (mdl.hMuCont i).mul (((mdl.hDvCont i).pow 2).sub ((mdl.hDuCont i).pow 2)))
+  have hc_j2 : Continuous (fun p =>
+      ∑ i : Fin m, ∑ j : Fin m, mdl.mu p i * ((mdl.Hv p i j) ^ 2 - (mdl.Hu p i j) ^ 2)) :=
+    continuous_finsetSum Finset.univ (fun i _ =>
+      continuous_finsetSum Finset.univ (fun j _ =>
+        (mdl.hMuCont i).mul (((mdl.hHvCont i j).pow 2).sub ((mdl.hHuCont i j).pow 2))))
+  have hc_j3 : Continuous (fun p =>
+      mdl.eigenfun p * (∑ i : Fin m, mdl.mu p i * (mdl.Hu p i i - mdl.Hv p i i))) :=
+    mdl.hEigenfunCont.mul (continuous_finsetSum Finset.univ (fun i _ =>
+      (mdl.hMuCont i).mul ((mdl.hHuCont i i).sub (mdl.hHvCont i i))))
+  have hc_jump : Continuous (fun p =>
+      5 * eps * (∑ i : Fin m, mdl.mu p i * ((mdl.dv p i) ^ 2 - (mdl.du p i) ^ 2)) +
+        eps * (∑ i : Fin m, ∑ j : Fin m,
+          mdl.mu p i * ((mdl.Hv p i j) ^ 2 - (mdl.Hu p i j) ^ 2)) +
+        2 * eps * mdl.lamOne * mdl.eigenfun p *
+          (∑ i : Fin m, mdl.mu p i * (mdl.Hu p i i - mdl.Hv p i i))) :=
+    ((continuous_const.mul hc_j1).add (continuous_const.mul hc_j2)).add
+      ((continuous_const.mul mdl.hEigenfunCont).mul
+        (continuous_finsetSum Finset.univ (fun i _ =>
+          (mdl.hMuCont i).mul ((mdl.hHuCont i i).sub (mdl.hHvCont i i)))))
+  set cgrad := 1 - (25 / 4 : ℝ) * (((m : ℝ) - 1) / (m : ℝ)) * mdl.curvMax ^ 2 * eps ^ 2
   -- Step 1: Integrate pointwise_boundary_hessian_parallelogram_bound over Sigma.
   have hpt :
       ∀ p : Sigma,
@@ -658,8 +1031,7 @@ theorem thirdOrder_upgraded_bochner_lemma {m : ℕ} {Sigma : Type*}
             vecNormSq (mdl.mu p) * (mdl.normalJump p) ^ 2 -
           2 * eps * (((m : ℝ) + 1) / (m : ℝ)) * mdl.lamOne * vecNormSq (mdl.mu p) *
             |mdl.eigenfun p * mdl.normalJump p|) +
-          (1 - (25 / 4 : ℝ) * (((m : ℝ) - 1) / (m : ℝ)) * mdl.curvMax ^ 2 * eps ^ 2) *
-            (∑ i : Fin m, (mdl.du p i - mdl.dv p i) ^ 2) ≤
+          cgrad * (∑ i : Fin m, (mdl.du p i - mdl.dv p i) ^ 2) ≤
         ((∑ i : Fin m, ∑ j : Fin m, ((mdl.Hu p i j) ^ 2 + (mdl.Hv p i j) ^ 2)) +
             2 * (∑ i : Fin m, ((mdl.du p i) ^ 2 + (mdl.dv p i) ^ 2)) +
             2 * (mdl.lamOne * mdl.eigenfun p) ^ 2) -
@@ -672,90 +1044,114 @@ theorem thirdOrder_upgraded_bochner_lemma {m : ℕ} {Sigma : Type*}
     have hpar := pointwise_boundary_hessian_parallelogram_bound hm (mdl.mu p) (mdl.hMinimal p)
       (mdl.Hu p) (mdl.Hv p) (mdl.du p) (mdl.dv p) (le_of_lt heps) hlam_nn
       (mdl.hCurvRange p).2 (mdl.hTangentialDiff p) (mdl.hTangentialTrace p)
+    dsimp [cgrad]
     linarith
-  have hint := mdl.surf.mono hpt
-  rw [mdl.surf.map_add, mdl.surf.map_const_mul] at hint
-  have hrhs_split := mdl.surf.map_sub
-    (fun p =>
-      (∑ i : Fin m, ∑ j : Fin m, ((mdl.Hu p i j) ^ 2 + (mdl.Hv p i j) ^ 2)) +
-        2 * (∑ i : Fin m, ((mdl.du p i) ^ 2 + (mdl.dv p i) ^ 2)) +
-        2 * (mdl.lamOne * mdl.eigenfun p) ^ 2)
-    (fun p =>
-      5 * eps * (∑ i : Fin m, mdl.mu p i * ((mdl.dv p i) ^ 2 - (mdl.du p i) ^ 2)) +
-        eps * (∑ i : Fin m, ∑ j : Fin m,
-          mdl.mu p i * ((mdl.Hv p i j) ^ 2 - (mdl.Hu p i j) ^ 2)) +
-        2 * eps * mdl.lamOne * mdl.eigenfun p *
-          (∑ i : Fin m, mdl.mu p i * (mdl.Hu p i i - mdl.Hv p i i)))
-  rw [hrhs_split] at hint
+  have hc_cgrad_diff : Continuous (fun p => cgrad * (∑ i : Fin m, (mdl.du p i - mdl.dv p i) ^ 2)) :=
+    continuous_const.mul hc_grad_diff
+  have hc_lhs_pt : Continuous (fun p =>
+      ((2 * (((m : ℝ) + 1) / (m : ℝ)) * mdl.lamOne ^ 2) * (mdl.eigenfun p) ^ 2 +
+        ((1 / 2 : ℝ) - (quarticCurvVarianceFactor m / 2) * eps ^ 2 * vecNormSq (mdl.mu p)) *
+          vecNormSq (mdl.mu p) * (mdl.normalJump p) ^ 2 -
+        2 * eps * (((m : ℝ) + 1) / (m : ℝ)) * mdl.lamOne * vecNormSq (mdl.mu p) *
+          |mdl.eigenfun p * mdl.normalJump p|) +
+        cgrad * (∑ i : Fin m, (mdl.du p i - mdl.dv p i) ^ 2)) :=
+    hc_base.add hc_cgrad_diff
+  have hc_rhs_pt : Continuous (fun p =>
+      ((∑ i : Fin m, ∑ j : Fin m, ((mdl.Hu p i j) ^ 2 + (mdl.Hv p i j) ^ 2)) +
+          2 * (∑ i : Fin m, ((mdl.du p i) ^ 2 + (mdl.dv p i) ^ 2)) +
+          2 * (mdl.lamOne * mdl.eigenfun p) ^ 2) -
+        (5 * eps * (∑ i : Fin m, mdl.mu p i * ((mdl.dv p i) ^ 2 - (mdl.du p i) ^ 2)) +
+          eps * (∑ i : Fin m, ∑ j : Fin m,
+            mdl.mu p i * ((mdl.Hv p i j) ^ 2 - (mdl.Hu p i j) ^ 2)) +
+          2 * eps * mdl.lamOne * mdl.eigenfun p *
+            (∑ i : Fin m, mdl.mu p i * (mdl.Hu p i i - mdl.Hv p i i)))) :=
+    hc_bdy.sub hc_jump
+  have hint := mdl.surf.mono hc_lhs_pt hc_rhs_pt hpt
+  rw [mdl.surf.map_add _ _ hc_base hc_cgrad_diff,
+    mdl.surf.map_const_mul cgrad _ hc_grad_diff,
+    mdl.surf.map_sub _ _ hc_bdy hc_jump] at hint
   -- Express the subtracted boundary jump integral via mdl.hThirdOrderBochnerIdentity!
   have hjump_int :
-      mdl.surf.int (fun p =>
+      mdl.surf.eval (fun p =>
         5 * eps * (∑ i : Fin m, mdl.mu p i * ((mdl.dv p i) ^ 2 - (mdl.du p i) ^ 2)) +
           eps * (∑ i : Fin m, ∑ j : Fin m,
             mdl.mu p i * ((mdl.Hv p i j) ^ 2 - (mdl.Hu p i j) ^ 2)) +
           2 * eps * mdl.lamOne * mdl.eigenfun p *
-            (∑ i : Fin m, mdl.mu p i * (mdl.Hu p i i - mdl.Hv p i i))) =
+            (∑ i : Fin m, mdl.mu p i * (mdl.Hu p i i - mdl.Hv p i i))) hc_jump =
         eps * mdl.thirdJetEnergy -
           2 * eps * (2 * mdl.lamOne ^ 2 - 2 * (m : ℝ) * mdl.lamOne + (m : ℝ) ^ 2 + (m : ℝ)) *
             mdl.dirichletEnergy := by
-    have hfn :
-        (fun p =>
-          5 * eps * (∑ i : Fin m, mdl.mu p i * ((mdl.dv p i) ^ 2 - (mdl.du p i) ^ 2)) +
-            eps * (∑ i : Fin m, ∑ j : Fin m,
-              mdl.mu p i * ((mdl.Hv p i j) ^ 2 - (mdl.Hu p i j) ^ 2)) +
-            2 * eps * mdl.lamOne * mdl.eigenfun p *
-              (∑ i : Fin m, mdl.mu p i * (mdl.Hu p i i - mdl.Hv p i i))) =
-        (fun p =>
-          ((5 * eps) * (∑ i : Fin m, mdl.mu p i * ((mdl.dv p i) ^ 2 - (mdl.du p i) ^ 2)) +
-            eps * (∑ i : Fin m, ∑ j : Fin m,
-              mdl.mu p i * ((mdl.Hv p i j) ^ 2 - (mdl.Hu p i j) ^ 2))) +
-            (2 * eps * mdl.lamOne) *
-              (mdl.eigenfun p * (∑ i : Fin m, mdl.mu p i * (mdl.Hu p i i - mdl.Hv p i i)))) := by
-      ext p; ring
-    rw [hfn, mdl.surf.map_add, mdl.surf.map_add, mdl.surf.map_const_mul,
-      mdl.surf.map_const_mul, mdl.surf.map_const_mul, mdl.hThirdOrderBochnerIdentity]
+    have hc_j1s : Continuous (fun p =>
+        (5 * eps) * (∑ i : Fin m, mdl.mu p i * ((mdl.dv p i) ^ 2 - (mdl.du p i) ^ 2))) :=
+      continuous_const.mul hc_j1
+    have hc_j2s : Continuous (fun p =>
+        eps * (∑ i : Fin m, ∑ j : Fin m,
+          mdl.mu p i * ((mdl.Hv p i j) ^ 2 - (mdl.Hu p i j) ^ 2))) :=
+      continuous_const.mul hc_j2
+    have hc_j3s : Continuous (fun p =>
+        (2 * eps * mdl.lamOne) *
+          (mdl.eigenfun p * (∑ i : Fin m, mdl.mu p i * (mdl.Hu p i i - mdl.Hv p i i)))) :=
+      continuous_const.mul hc_j3
+    have hc_j12s : Continuous (fun p =>
+        (5 * eps) * (∑ i : Fin m, mdl.mu p i * ((mdl.dv p i) ^ 2 - (mdl.du p i) ^ 2)) +
+          eps * (∑ i : Fin m, ∑ j : Fin m,
+            mdl.mu p i * ((mdl.Hv p i j) ^ 2 - (mdl.Hu p i j) ^ 2))) :=
+      hc_j1s.add hc_j2s
+    have hc_jump2 : Continuous (fun p =>
+        ((5 * eps) * (∑ i : Fin m, mdl.mu p i * ((mdl.dv p i) ^ 2 - (mdl.du p i) ^ 2)) +
+          eps * (∑ i : Fin m, ∑ j : Fin m,
+            mdl.mu p i * ((mdl.Hv p i j) ^ 2 - (mdl.Hu p i j) ^ 2))) +
+          (2 * eps * mdl.lamOne) *
+            (mdl.eigenfun p * (∑ i : Fin m, mdl.mu p i * (mdl.Hu p i i - mdl.Hv p i i)))) :=
+      hc_j12s.add hc_j3s
+    have hcongr := mdl.surf.eval_congr hc_jump hc_jump2 (fun _ => by ring)
+    rw [hcongr,
+      mdl.surf.map_add _ _ hc_j12s hc_j3s,
+      mdl.surf.map_add _ _ hc_j1s hc_j2s,
+      mdl.surf.map_const_mul (5 * eps) _ hc_j1,
+      mdl.surf.map_const_mul eps _ hc_j2,
+      mdl.surf.map_const_mul (2 * eps * mdl.lamOne) _ hc_j3,
+      mdl.hThirdOrderBochnerIdentity]
     ring
   rw [hjump_int] at hint
   -- Apply Poincaré inequality on the gradient-jump integral:
-  set cgrad := 1 - (25 / 4 : ℝ) * (((m : ℝ) - 1) / (m : ℝ)) * mdl.curvMax ^ 2 * eps ^ 2
   have hcgrad_nn : 0 ≤ cgrad := sub_nonneg.mpr hgrad_nn
   have hpoinc := mul_le_mul_of_nonneg_left mdl.hNormalJumpPoincare hcgrad_nn
-  -- Combine LHS into a single surf.int:
+  -- Combine LHS into a single surf.eval:
   have hlhs_merge :
-      mdl.surf.int (fun p =>
+      mdl.surf.eval (fun p =>
         (2 * (((m : ℝ) + 1) / (m : ℝ)) * mdl.lamOne ^ 2) * (mdl.eigenfun p) ^ 2 +
           (mdl.lamOne * cgrad +
             ((1 / 2 : ℝ) - (quarticCurvVarianceFactor m / 2) * eps ^ 2 * vecNormSq (mdl.mu p)) *
               vecNormSq (mdl.mu p)) * (mdl.normalJump p) ^ 2 -
           2 * eps * (((m : ℝ) + 1) / (m : ℝ)) * mdl.lamOne * vecNormSq (mdl.mu p) *
-            |mdl.eigenfun p * mdl.normalJump p|) =
-      mdl.surf.int (fun p =>
+            |mdl.eigenfun p * mdl.normalJump p|)
+        (mdl.cont_upgradedBoundaryIntegrand eps) =
+      mdl.surf.eval (fun p =>
         (2 * (((m : ℝ) + 1) / (m : ℝ)) * mdl.lamOne ^ 2) * (mdl.eigenfun p) ^ 2 +
           ((1 / 2 : ℝ) - (quarticCurvVarianceFactor m / 2) * eps ^ 2 * vecNormSq (mdl.mu p)) *
             vecNormSq (mdl.mu p) * (mdl.normalJump p) ^ 2 -
           2 * eps * (((m : ℝ) + 1) / (m : ℝ)) * mdl.lamOne * vecNormSq (mdl.mu p) *
+            |mdl.eigenfun p * mdl.normalJump p|) hc_base +
+        cgrad * (mdl.lamOne * mdl.surf.eval (fun p => (mdl.normalJump p) ^ 2) hnu2) := by
+    have hc_nu2s : Continuous (fun p => (cgrad * mdl.lamOne) * (mdl.normalJump p) ^ 2) :=
+      continuous_const.mul hnu2
+    have hc_merge2 : Continuous (fun p =>
+        ((2 * (((m : ℝ) + 1) / (m : ℝ)) * mdl.lamOne ^ 2) * (mdl.eigenfun p) ^ 2 +
+          ((1 / 2 : ℝ) - (quarticCurvVarianceFactor m / 2) * eps ^ 2 * vecNormSq (mdl.mu p)) *
+            vecNormSq (mdl.mu p) * (mdl.normalJump p) ^ 2 -
+          2 * eps * (((m : ℝ) + 1) / (m : ℝ)) * mdl.lamOne * vecNormSq (mdl.mu p) *
             |mdl.eigenfun p * mdl.normalJump p|) +
-        cgrad * (mdl.lamOne * mdl.surf.int (fun p => (mdl.normalJump p) ^ 2)) := by
-    have hsplit :
-        (fun p =>
-          (2 * (((m : ℝ) + 1) / (m : ℝ)) * mdl.lamOne ^ 2) * (mdl.eigenfun p) ^ 2 +
-            (mdl.lamOne * cgrad +
-              ((1 / 2 : ℝ) - (quarticCurvVarianceFactor m / 2) * eps ^ 2 * vecNormSq (mdl.mu p)) *
-                vecNormSq (mdl.mu p)) * (mdl.normalJump p) ^ 2 -
-            2 * eps * (((m : ℝ) + 1) / (m : ℝ)) * mdl.lamOne * vecNormSq (mdl.mu p) *
-              |mdl.eigenfun p * mdl.normalJump p|) =
-        (fun p =>
-          ((2 * (((m : ℝ) + 1) / (m : ℝ)) * mdl.lamOne ^ 2) * (mdl.eigenfun p) ^ 2 +
-            ((1 / 2 : ℝ) - (quarticCurvVarianceFactor m / 2) * eps ^ 2 * vecNormSq (mdl.mu p)) *
-              vecNormSq (mdl.mu p) * (mdl.normalJump p) ^ 2 -
-            2 * eps * (((m : ℝ) + 1) / (m : ℝ)) * mdl.lamOne * vecNormSq (mdl.mu p) *
-              |mdl.eigenfun p * mdl.normalJump p|) +
-            (cgrad * mdl.lamOne) * (mdl.normalJump p) ^ 2) := by
-      ext p; ring
-    rw [hsplit, mdl.surf.map_add, mdl.surf.map_const_mul]
+          (cgrad * mdl.lamOne) * (mdl.normalJump p) ^ 2) :=
+      hc_base.add hc_nu2s
+    have hcongr := mdl.surf.eval_congr (mdl.cont_upgradedBoundaryIntegrand eps) hc_merge2
+      (fun _ => by ring)
+    rw [hcongr,
+      mdl.surf.map_add _ _ hc_base hc_nu2s,
+      mdl.surf.map_const_mul (cgrad * mdl.lamOne) _ hnu2]
     ring
-  -- Apply hFocalTubeThreeJetTrace + hReilly on the RHS!
-  have htrace := mdl.hFocalTubeThreeJetTrace heps htheta
+  -- Apply derived focalTubeThreeJetTrace + hReilly on the RHS!
+  have htrace := mdl.focalTubeThreeJetTrace heps htheta htheta_le
   have hC_nn : 0 ≤ telescopingTubeTraceConst m mdl.curvMax := by
     have hLam_nn : 0 ≤ mdl.curvMax := le_trans mdl.hCurvMinNonneg mdl.hCurvMinLeMax
     exact le_of_lt (telescopingTubeTraceConst_lt_zhaoTubeTraceConst hm hLam_nn mdl.hSimons).1
@@ -784,8 +1180,9 @@ theorem thirdOrder_upgraded_bochner_lemma {m : ℕ} {Sigma : Type*}
   rw [hlhs_merge]
   linarith [hint, hpoinc, htrace, hreilly_mul, hrhs_alg]
 
-/-- **Master Two-Parameter Third-Order Concave-Endpoint Eigenvalue Inequality**:
-For any `ε > 0` and `θ > 0` such that `(25 / 4) ((m - 1) / m) Λ² ε² ≤ 1` and
+/-- **Master Two-Parameter Third-Order Concave-Endpoint Eigenvalue Inequality**
+(conditional on `TwoDomainThirdOrderMinimalModel`):
+For any `ε > 0` and `0 < θ ≤ 1` such that `(25 / 4) ((m - 1) / m) Λ² ε² ≤ 1` and
 `q_{var}(m) ε² Λ² ≤ 1`, canceling `E_{dir} > 0` via AM-GM and `concave_sqrt_quad_endpoint_min`
 yields:
 `2 √((m + 1) / m) λ₁ * min (η_{new}(|A|_{min}²)) (η_{new}(Λ²))
@@ -793,8 +1190,9 @@ yields:
     + 2 ε (2 λ₁² - 2 m λ₁ + m² + m + (1 / θ - 1) m (m + 1) / (m + 3))`,
 provided `0 ≤ min (η_{new}(|A|_{min}²)) (η_{new}(Λ²))`. -/
 theorem thirdOrder_master_eigenvalue_bound {m : ℕ} {Sigma : Type*}
+    [TopologicalSpace Sigma] [CompactSpace Sigma]
     (mdl : TwoDomainThirdOrderMinimalModel m Sigma)
-    {eps theta : ℝ} (heps : 0 < eps) (htheta : 0 < theta)
+    {eps theta : ℝ} (heps : 0 < eps) (htheta : 0 < theta) (htheta_le : theta ≤ 1)
     (hgrad_nn : (25 / 4 : ℝ) * (((m : ℝ) - 1) / (m : ℝ)) * mdl.curvMax ^ 2 * eps ^ 2 ≤ 1)
     (hquart_nn : quarticCurvVarianceFactor m * eps ^ 2 * mdl.curvMax ^ 2 ≤ 1)
     (heta_min_nn :
@@ -812,7 +1210,7 @@ theorem thirdOrder_master_eigenvalue_bound {m : ℕ} {Sigma : Type*}
   have hm : 2 ≤ m := mdl.hDim
   have hmR : (2 : ℝ) ≤ (m : ℝ) := by exact_mod_cast hm
   have hlam_pos : 0 < mdl.lamOne := by linarith [mdl.hChoiWang]
-  have hboch := thirdOrder_upgraded_bochner_lemma mdl heps htheta hgrad_nn
+  have hboch := thirdOrder_upgraded_bochner_lemma mdl heps htheta htheta_le hgrad_nn
   set M_eta := min (thirdOrderEtaProfile m mdl.lamOne mdl.curvMax eps (mdl.curvMin ^ 2))
                    (thirdOrderEtaProfile m mdl.lamOne mdl.curvMax eps (mdl.curvMax ^ 2))
   set cgrad := 1 - (25 / 4 : ℝ) * (((m : ℝ) - 1) / (m : ℝ)) * mdl.curvMax ^ 2 * eps ^ 2
@@ -975,13 +1373,20 @@ theorem thirdOrder_master_eigenvalue_bound {m : ℕ} {Sigma : Type*}
       exact mul_le_mul_of_nonneg_right hm1 (abs_nonneg _)
     rw [hsub_id] at hmul_conc
     linarith
-  have hint_amgm := mdl.surf.mono hpt_amgm
-  rw [mdl.surf.map_const_mul] at hint_amgm
-  -- Green flux lower bound: dirichletEnergy ≤ surf.int |eigenfun * normalJump|.
+  have hc_abs : Continuous (fun p => |mdl.eigenfun p * mdl.normalJump p|) :=
+    (mdl.hEigenfunCont.mul mdl.hNormalJumpCont).abs
+  have hc_abs_scaled : Continuous (fun p =>
+      (2 * Real.sqrt (((m : ℝ) + 1) / (m : ℝ)) * mdl.lamOne * M_eta) *
+        |mdl.eigenfun p * mdl.normalJump p|) :=
+    continuous_const.mul hc_abs
+  have hint_amgm := mdl.surf.mono hc_abs_scaled
+    (mdl.cont_upgradedBoundaryIntegrand eps) hpt_amgm
+  rw [mdl.surf.map_const_mul _ _ hc_abs] at hint_amgm
+  -- Green flux lower bound: dirichletEnergy ≤ surf.eval |eigenfun * normalJump|.
   have hflux_le :
-      mdl.dirichletEnergy ≤ mdl.surf.int (fun p => |mdl.eigenfun p * mdl.normalJump p|) := by
+      mdl.dirichletEnergy ≤ mdl.surf.eval (fun p => |mdl.eigenfun p * mdl.normalJump p|) hc_abs := by
     rw [mdl.hGreenFlux]
-    exact mdl.surf.mono (fun p => le_abs_self _)
+    exact mdl.surf.mono (mdl.hEigenfunCont.mul mdl.hNormalJumpCont) hc_abs (fun _ => le_abs_self _)
   have hcoeff_eta_nn : 0 ≤ 2 * Real.sqrt (((m : ℝ) + 1) / (m : ℝ)) * mdl.lamOne * M_eta :=
     mul_nonneg (by positivity) heta_min_nn
   have hdir_mul := mul_le_mul_of_nonneg_left hflux_le hcoeff_eta_nn
@@ -1262,11 +1667,14 @@ theorem generalMinimalEtaAtMin_le_atMax {m : ℕ} (hm : 2 ≤ m)
     Real.sqrt R₁ - C * y₁ < (11 / 8 : ℝ) * Lam
   exact ⟨heta_pos, by linarith, heta_ge_A, heta_max_lt⟩
 
-/-- **Master Explicit Closed-Form `θ`-Parameterized Eigenvalue Lower Bound**:
-In any `TwoDomainThirdOrderMinimalModel m Sigma`, for every `θ > 0`,
+/-- **Master Explicit Closed-Form `θ`-Parameterized Eigenvalue Lower Bound**
+(conditional on `TwoDomainThirdOrderMinimalModel`):
+In any `TwoDomainThirdOrderMinimalModel m Sigma`, for every `0 < θ ≤ 1`,
 `sharpenedThirdOrderThetaEigenvalueBound m θ |A|_{min} Λ ≤ λ₁`. -/
 theorem thirdOrder_theta_quarter_eigenvalue_theorem {m : ℕ} {Sigma : Type*}
-    (mdl : TwoDomainThirdOrderMinimalModel m Sigma) {theta : ℝ} (htheta : 0 < theta) :
+    [TopologicalSpace Sigma] [CompactSpace Sigma]
+    (mdl : TwoDomainThirdOrderMinimalModel m Sigma)
+    {theta : ℝ} (htheta : 0 < theta) (htheta_le : theta ≤ 1) :
     sharpenedThirdOrderThetaEigenvalueBound m theta mdl.curvMin mdl.curvMax ≤ mdl.lamOne := by
   have hm : 2 ≤ m := mdl.hDim
   have hmR : (2 : ℝ) ≤ (m : ℝ) := by exact_mod_cast hm
@@ -1341,7 +1749,7 @@ theorem thirdOrder_theta_quarter_eigenvalue_theorem {m : ℕ} {Sigma : Type*}
         min (thirdOrderEtaProfile m mdl.lamOne Lam eps (Amin ^ 2))
             (thirdOrderEtaProfile m mdl.lamOne Lam eps (Lam ^ 2)) :=
     le_min (heta_end_ge Amin) (le_trans heta_mono (heta_end_ge Lam))
-  have hmaster := thirdOrder_master_eigenvalue_bound mdl heps_pos htheta hgrad_nn hquart_nn
+  have hmaster := thirdOrder_master_eigenvalue_bound mdl heps_pos htheta htheta_le hgrad_nn hquart_nn
     (le_trans (le_of_lt heta_pos) hmin_ge)
   set etaMin := generalMinimalEtaAtMin m Amin Lam
   have hlhs_ge :
@@ -1467,13 +1875,15 @@ theorem thirdOrder_theta_quarter_eigenvalue_theorem {m : ℕ} {Sigma : Type*}
     linarith
   linarith
 
-/-- **General Embedded Minimal Hypersurface Eigenvalue Theorem**:
+/-- **Conditional General Embedded Minimal Hypersurface Eigenvalue Theorem**:
 Every `TwoDomainThirdOrderMinimalModel m Sigma` satisfies
 `sharpenedGeneralMinimalEigenvalueBound m |A|_{min} Λ ≤ λ₁`. -/
 theorem thirdOrder_general_minimal_eigenvalue_theorem {m : ℕ} {Sigma : Type*}
+    [TopologicalSpace Sigma] [CompactSpace Sigma]
     (mdl : TwoDomainThirdOrderMinimalModel m Sigma) :
     sharpenedGeneralMinimalEigenvalueBound m mdl.curvMin mdl.curvMax ≤ mdl.lamOne :=
-  thirdOrder_theta_quarter_eigenvalue_theorem mdl (by norm_num : (0 : ℝ) < 1)
+  thirdOrder_theta_quarter_eigenvalue_theorem mdl
+    (by norm_num : (0 : ℝ) < 1) (by norm_num : (1 : ℝ) ≤ 1)
 
 set_option maxHeartbeats 800000 in
 /-- **Simultaneous Universal Strict Improvement Over Both Y. Zhao (`arXiv:2603.20890v1`,
@@ -1973,18 +2383,24 @@ noncomputable def zhaoConstantCurvChernCoeff (m : ℕ) : ℝ :=
     ((10 / Real.sqrt 11) - Real.sqrt (((m : ℝ) + 1) / (m : ℝ)))
 
 set_option maxHeartbeats 800000 in
-/-- **Constant-`|A|` Chern-Problem Dimension-Only Gap Theorem**:
+/-- **Conditional Constant-`|A|` Third-Order Bochner-Reilly Method Coefficient Theorem**:
 For every `TwoDomainThirdOrderMinimalModel m Sigma` with constant `|A|` (`curvMin = curvMax`),
 `((1 / 2 : ℝ) + sharpenedChernConstantCurvCoeff m) * (m : ℝ) ≤ λ₁` uniformly across all
-`|A| ≥ √m`. -/
+`|A| ≥ √m` (sharpening Y. Zhao's local third-order Bochner-Reilly method bound
+`arXiv:2603.20890v1`, Theorem 1.2 within `TwoDomainThirdOrderMinimalModel`; note that in the
+geometric constant scalar curvature / constant-`|A|²` setting, X. Chen `arXiv:2611.26893v2`
+reports the full eigenvalue `λ₁ = m` via spherical single-layer potentials and heat-kernel
+comparison). -/
 theorem thirdOrder_constantCurvature_chern_gap_theorem {m : ℕ} {Sigma : Type*}
+    [TopologicalSpace Sigma] [CompactSpace Sigma]
     (mdl : TwoDomainThirdOrderMinimalModel m Sigma)
     (hconst : mdl.curvMin = mdl.curvMax) :
     ((1 / 2 : ℝ) + sharpenedChernConstantCurvCoeff m) * (m : ℝ) ≤ mdl.lamOne := by
   have hm : 2 ≤ m := mdl.hDim
   have hmR : (2 : ℝ) ≤ (m : ℝ) := by exact_mod_cast hm
   have hm_pos : (0 : ℝ) < (m : ℝ) := by linarith
-  have hbase := thirdOrder_theta_quarter_eigenvalue_theorem mdl (by norm_num : (0 : ℝ) < 3 / 4)
+  have hbase := thirdOrder_theta_quarter_eigenvalue_theorem mdl
+    (by norm_num : (0 : ℝ) < 3 / 4) (by norm_num : (3 / 4 : ℝ) ≤ 1)
   rw [hconst] at hbase
   set Lam := mdl.curvMax
   have hLam_nn : 0 ≤ Lam := by rw [← hconst]; exact mdl.hCurvMinNonneg
@@ -2593,7 +3009,7 @@ noncomputable def zhaoConstantCurvEnergyConst (m : ℕ) : ℝ :=
   (1 - (4 * (2 * (m : ℝ) ^ 2 - 3 * (m : ℝ) + 2)) / (25 * ((m : ℝ) - 1) ^ 2))
 
 set_option maxHeartbeats 800000 in
-/-- **Sharpened Constant-`|A|` Dirichlet-Energy and Steklov Volume Bound**:
+/-- **Conditional Sharpened Constant-`|A|` Dirichlet-Energy and Steklov Volume Bound**:
 In any `TwoDomainThirdOrderMinimalModel m Sigma` with constant `|A| = Λ ≥ √m`
 (`∀ p, vecNormSq (mdl.mu p) = Λ²`) and `0 < ∫_Σ f²`,
 `E_{dir} / ∫_Σ f² ≤ sharpenedConstantCurvEnergyConst m / |A|`.
@@ -2601,13 +3017,16 @@ Combined with any Steklov lower bound `τ₁ ≤ E_{dir} / ∫_Σ f²` (such as 
 Theorem 5.2 `τ₁ ≥ Vol(S^m) / (D(m) Vol(Σ))`), this immediately implies
 `|A| ≤ (sharpenedConstantCurvEnergyConst m / τ₁)`. -/
 theorem thirdOrder_constantCurvature_steklov_energy_and_volume_bound {m : ℕ} {Sigma : Type*}
+    [TopologicalSpace Sigma] [CompactSpace Sigma]
     (mdl : TwoDomainThirdOrderMinimalModel m Sigma)
     (hconst_pt : ∀ p : Sigma, vecNormSq (mdl.mu p) = mdl.curvMax ^ 2)
-    (hf_pos : 0 < mdl.surf.int (fun p => (mdl.eigenfun p) ^ 2)) :
-    mdl.dirichletEnergy / mdl.surf.int (fun p => (mdl.eigenfun p) ^ 2) ≤
+    (hf_pos : 0 < mdl.surf.eval (fun p => (mdl.eigenfun p) ^ 2) (mdl.hEigenfunCont.pow 2)) :
+    mdl.dirichletEnergy /
+        mdl.surf.eval (fun p => (mdl.eigenfun p) ^ 2) (mdl.hEigenfunCont.pow 2) ≤
       sharpenedConstantCurvEnergyConst m / mdl.curvMax ∧
     (∀ {tauSteklov : ℝ}, 0 < tauSteklov →
-      tauSteklov ≤ mdl.dirichletEnergy / mdl.surf.int (fun p => (mdl.eigenfun p) ^ 2) →
+      tauSteklov ≤ mdl.dirichletEnergy /
+          mdl.surf.eval (fun p => (mdl.eigenfun p) ^ 2) (mdl.hEigenfunCont.pow 2) →
       mdl.curvMax ≤ sharpenedConstantCurvEnergyConst m / tauSteklov) := by
   have hm : 2 ≤ m := mdl.hDim
   have hmR : (2 : ℝ) ≤ (m : ℝ) := by exact_mod_cast hm
@@ -2630,7 +3049,8 @@ theorem thirdOrder_constantCurvature_steklov_energy_and_volume_bound {m : ℕ} {
     have h2 : (25 / 4 : ℝ) * (((m : ℝ) - 1) / (m : ℝ)) * ((m : ℝ) / (9 * ((m : ℝ) - 1))) = 25 / 36 := by
       field_simp [ne_of_gt hm_pos, ne_of_gt hm1_pos]; ring
     linarith
-  have hboch := thirdOrder_upgraded_bochner_lemma mdl heps_pos (by norm_num : (0 : ℝ) < 1 / 2) hgrad_nn
+  have hboch := thirdOrder_upgraded_bochner_lemma mdl heps_pos
+    (by norm_num : (0 : ℝ) < 1 / 2) (by norm_num : (1 / 2 : ℝ) ≤ 1) hgrad_nn
   -- Pointwise completing the square at |A|² = Lam²:
   -- 2 * ((m+1)/m) * lamOne^2 * f^2 - 2 * eps * ((m+1)/m) * lamOne * Lam^2 * |f * nu|
   --   + ((m+1)/(2*m)) * eps^2 * Lam^4 * nu^2 ≥ 0!
@@ -2699,8 +3119,14 @@ theorem thirdOrder_constantCurvature_steklov_energy_and_volume_bound {m : ℕ} {
       ring
     rw [hcoeff_id] at hrew_q
     nlinarith [hsq_comp, hexp_sq, hgrad_drop, hrew_q, sq_nonneg (mdl.normalJump p)]
-  have hint_sq := mdl.surf.mono hpt_sq
-  rw [mdl.surf.map_const_mul] at hint_sq
+  have hnu2_cont : Continuous (fun p => (mdl.normalJump p) ^ 2) :=
+    mdl.hNormalJumpCont.pow 2
+  have hnu2_scaled : Continuous (fun p =>
+      ((1 / 2 : ℝ) * cden * Lam ^ 2) * (mdl.normalJump p) ^ 2) :=
+    continuous_const.mul hnu2_cont
+  have hint_sq := mdl.surf.mono hnu2_scaled
+    (mdl.cont_upgradedBoundaryIntegrand eps) hpt_sq
+  rw [mdl.surf.map_const_mul _ _ hnu2_cont] at hint_sq
   -- Bound the RHS of hboch using 2 * lamOne - m ≤ m, lamOne ≤ m, and m ≤ Lam²:
   have hrhs_le :
       ((2 * mdl.lamOne - (m : ℝ)) *
@@ -2808,13 +3234,14 @@ theorem thirdOrder_constantCurvature_steklov_energy_and_volume_bound {m : ℕ} {
     rw [hE_eq]
     linarith
   -- Apply Cauchy-Schwarz: E_{dir}² ≤ (∫ f²) * (∫ ν²)!
-  set If2 := mdl.surf.int (fun p => (mdl.eigenfun p) ^ 2)
-  set Inu2 := mdl.surf.int (fun p => (mdl.normalJump p) ^ 2)
+  set If2 := mdl.surf.eval (fun p => (mdl.eigenfun p) ^ 2) (mdl.hEigenfunCont.pow 2)
+  set Inu2 := mdl.surf.eval (fun p => (mdl.normalJump p) ^ 2) (mdl.hNormalJumpCont.pow 2)
   set Edir := mdl.dirichletEnergy
   have hcs : Edir ^ 2 ≤ If2 * Inu2 := by
     dsimp [Edir, If2, Inu2]
     rw [mdl.hGreenFlux]
     exact mdl.surf.cauchy_schwarz mdl.eigenfun mdl.normalJump
+      mdl.hEigenfunCont mdl.hNormalJumpCont
   have hcomb1 :
       ((1 / 2 : ℝ) * cden * Lam ^ 2) * Inu2 ≤
         (((1 / 2 : ℝ) * cden * sharpenedConstantCurvEnergyConst m) * Lam) * Edir :=
@@ -2838,7 +3265,8 @@ theorem thirdOrder_constantCurvature_steklov_energy_and_volume_bound {m : ℕ} {
     linarith
   have hLam_dir := le_of_mul_le_mul_left hcancel_dir (by positivity : 0 < (1 / 2 : ℝ) * cden * Lam)
   have hmain_ratio :
-      mdl.dirichletEnergy / mdl.surf.int (fun p => (mdl.eigenfun p) ^ 2) ≤
+      mdl.dirichletEnergy /
+          mdl.surf.eval (fun p => (mdl.eigenfun p) ^ 2) (mdl.hEigenfunCont.pow 2) ≤
         sharpenedConstantCurvEnergyConst m / Lam := by
     rw [div_le_div_iff₀ hf_pos hLam_pos]
     linarith

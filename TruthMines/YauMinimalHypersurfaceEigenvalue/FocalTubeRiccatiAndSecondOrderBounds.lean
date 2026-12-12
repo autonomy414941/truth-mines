@@ -29,9 +29,12 @@ hypersurfaces `Σ^m ⊂ S^{m+1}` (advancing **Yau's First Eigenvalue Conjecture*
      strictly improving J. Yu (`arXiv:2606.10962v2`, June 2026, Theorem 1.2) for all `m ≥ 2`, `Λ ≥ 0`.
    - Under the exact trigonometric Riccati integrating factor `ψ(r)⁻² = (d / dr)(sin r / ψ(r))`,
      derives an even sharper closed-form trigonometric Riccati lower bound.
-   - Proves via explicit smooth boundary-layer witnesses `η_Λ(t) = exp(-2 Λ t)` and a
-     linear-at-zero rational Riccati profile that every second-order Reilly-Bochner tube bound
-     is fundamentally capped at `λ_1 - m / 2 ≤ m (m + 1) / (2 Λ²) = O(m² / Λ²)` as `Λ → ∞`.
+   - Proves via explicit smooth boundary-layer witnesses `η_Λ(t) = exp(-2 Λ t)` (for the
+     constant-coefficient homogeneous tube ODE `η'' + 2 Λ η' = 0`) and the polynomial focal-horizon
+     witness `η(t) = 1 - t / d₀` (satisfying the full variable-coefficient Riccati inequality
+     `hRiccatiOde` across `[0, d₀]` with `d₀ ≤ 1 / κ_⋆`) that both constant-coefficient and
+     variable-coefficient Riccati second-order Reilly-Bochner focal-tube methods are fundamentally
+     capped at `λ_1 - m / 2 = O(m² / Λ²)` as `Λ → ∞`.
 -/
 
 set_option autoImplicit false
@@ -1445,18 +1448,20 @@ theorem secondOrder_telescopingRiccati_kato_eigenvalue_bound {m : ℕ}
   exact (secondOrder_general_slope_eigenvalue_bound mdl hM_pos hMinv_le
     (fun t ht => hslope_all t ⟨ht.1, le_trans ht.2 hMinv_le⟩)).2
 
-/-- **Methodological `O(m² / Λ²)` Boundary-Layer Barrier for All Second-Order Reilly-Bochner-Kato
-Tube Bounds**:
+/-- **Methodological `O(m² / Λ²)` Boundary-Layer Barrier for Constant-Coefficient Second-Order
+Reilly-Bochner-Kato Tube Bounds**:
 For every dimension `m ≥ 2`, curvature scale `Λ > 0`, and tube horizon `τ > 0`, the explicit
 exponential boundary-layer profiles
 `η_Λ(t) = exp(-2 Λ t)` and `H_{hess}(t) = (m (m + 1) / (4 Λ²)) * (1 - exp(-2 Λ t))`
-form a valid `SecondOrderReillyTubeModel m` satisfying the homogeneous tube ODE
+form a valid `SecondOrderReillyTubeModel m` satisfying the constant-coefficient homogeneous tube ODE
 `η''_Λ(t) + 2 Λ η'_Λ(t) = 0 ≤ 4 λ_⋆ η_Λ(0)` (`η''_Λ(t) = 4 Λ² exp(-2 Λ t) > 0`) and exact
 slicewise Kato equality `m (m + 1) η_Λ(t)² = H'_{hess}(t) (-η'_Λ(t))` everywhere on `[0, τ]`,
-with `λ_⋆ = m / 2 + m (m + 1) / (8 Λ²)`. Consequently, no second-order Reilly-Bochner-Kato tube
-inequality can force `λ₁ > m / 2 + m (m + 1) / (8 Λ²) = m / 2 + O(m² / Λ²)` as `Λ → ∞`, proving
-that third-order Bochner-Reilly identities are necessary to reach a `Λ`-independent constant-`|A|`
-Chern gap. -/
+with `λ_⋆ = m / 2 + m (m + 1) / (8 Λ²)`. Consequently, no second-order Reilly-Bochner-Kato bound
+relying on the constant-coefficient tube inequality `η'' + 2 Λ η' ≤ 4 λ₁ η(0)` (as in
+Duncan-Sire-Spruck, Yu, and `secondOrder_constantTube_kato_eigenvalue_bound`) can force
+`λ₁ > m / 2 + m (m + 1) / (8 Λ²) = m / 2 + O(m² / Λ²)` as `Λ → ∞`. For the full
+variable-coefficient Riccati inequality `hRiccatiOde` on `[0, d₀]`, see
+`secondOrder_riccati_focalHorizon_barrier` below. -/
 theorem secondOrder_exponential_boundaryLayer_barrier {m : ℕ} (hm : 2 ≤ m)
     {Lam tau : ℝ} (hLam : 0 < Lam) (htau : 0 < tau) :
     ∃ (mdl : SecondOrderReillyTubeModel m) (etaSecond : ℝ → ℝ),
@@ -1541,5 +1546,219 @@ theorem secondOrder_exponential_boundaryLayer_barrier {m : ℕ} (hm : 2 ≤ m)
   · intro t _
     dsimp [mdl, eta'', eta']
     ring
+
+/-- **Howard Focal-Radius Inverse-Curvature Upper Bound**:
+Whenever `dzero > 0` is a focal-tube zero of `ψ(m, Λ, r) = cos r - κ_⋆(m, Λ) sin r`
+(`parallelTubeFactor m Lam dzero = 0`) with `sin r ≥ 0` and `ψ(m, Λ, r) > 0` on `(0, dzero)` and
+`m ≥ 2`, `Λ > 0`, we have `dzero ≤ 1 / κ_⋆(m, Λ)` and `dzero² ≤ m / ((m - 1) * Λ²)`. -/
+theorem focalRadius_le_inv_focalMaxCurv {m : ℕ} (hm : 2 ≤ m)
+    {Lam dzero : ℝ} (hLam : 0 < Lam) (hdzero : 0 < dzero)
+    (hpsi_zero : parallelTubeFactor m Lam dzero = 0)
+    (hsin_oo : ∀ r ∈ Set.Ioo (0 : ℝ) dzero, 0 ≤ Real.sin r)
+    (hpsi_oo : ∀ r ∈ Set.Ioo (0 : ℝ) dzero, 0 < parallelTubeFactor m Lam r) :
+    dzero ≤ 1 / focalMaxCurv m Lam ∧
+    dzero ^ 2 ≤ (m : ℝ) / (((m : ℝ) - 1) * Lam ^ 2) := by
+  have hmR : (2 : ℝ) ≤ (m : ℝ) := by exact_mod_cast hm
+  have hm_pos : (0 : ℝ) < (m : ℝ) := by linarith
+  have hm1_pos : (0 : ℝ) < (m : ℝ) - 1 := by linarith
+  set K := focalMaxCurv m Lam
+  have hK_pos : 0 < K := by
+    dsimp [K]
+    unfold focalMaxCurv
+    exact mul_pos (Real.sqrt_pos.mpr (div_pos hm1_pos hm_pos)) hLam
+  have hcos_oo : ∀ r ∈ Set.Ioo (0 : ℝ) dzero, 0 < Real.cos r := by
+    intro r hr
+    have hp := hpsi_oo r hr
+    have hs := hsin_oo r hr
+    unfold parallelTubeFactor at hp
+    have hKs : 0 ≤ K * Real.sin r := mul_nonneg (le_of_lt hK_pos) hs
+    dsimp [K] at hKs
+    linarith
+  have hsin_dzero_nn : 0 ≤ Real.sin dzero :=
+    nonneg_of_hasDerivAt_nonneg_on_Icc (le_of_lt hdzero)
+      (fun r _ => Real.hasDerivAt_sin r)
+      (by simp)
+      (fun r hr => le_of_lt (hcos_oo r hr))
+  have hcos_eq : Real.cos dzero = K * Real.sin dzero := by
+    have hp := hpsi_zero
+    unfold parallelTubeFactor at hp
+    dsimp [K]
+    linarith
+  have hsin_dzero_pos : 0 < Real.sin dzero := by
+    rcases eq_or_lt_of_le hsin_dzero_nn with h0 | hpos
+    · exfalso
+      have hc0 : Real.cos dzero = 0 := by rw [hcos_eq, ← h0, mul_zero]
+      have hsq := Real.sin_sq_add_cos_sq dzero
+      rw [← h0, hc0] at hsq
+      norm_num at hsq
+    · exact hpos
+  have hcos_dzero_pos : 0 < Real.cos dzero := by
+    rw [hcos_eq]
+    exact mul_pos hK_pos hsin_dzero_pos
+  have hcos_icc : ∀ r ∈ Set.Icc (0 : ℝ) dzero, 0 < Real.cos r := by
+    intro r hr
+    rcases eq_or_lt_of_le hr.1 with h0 | hgt0
+    · rw [← h0, Real.cos_zero]; norm_num
+    · rcases eq_or_lt_of_le hr.2 with hd | hltd
+      · rw [hd]; exact hcos_dzero_pos
+      · exact hcos_oo r ⟨hgt0, hltd⟩
+  let g : ℝ → ℝ := fun r => Real.sin r / Real.cos r - r
+  let g' : ℝ → ℝ := fun r => (Real.sin r) ^ 2 / (Real.cos r) ^ 2
+  have hg_deriv : ∀ r ∈ Set.Icc (0 : ℝ) dzero, HasDerivAt g (g' r) r := by
+    intro r hr
+    have hcr_ne : Real.cos r ≠ 0 := ne_of_gt (hcos_icc r hr)
+    have htan := (Real.hasDerivAt_sin r).div (Real.hasDerivAt_cos r) hcr_ne
+    refine (htan.sub (hasDerivAt_id' r)).congr_deriv ?_
+    dsimp [g']
+    have hsq := Real.sin_sq_add_cos_sq r
+    field_simp [hcr_ne]
+    nlinarith [hsq]
+  have hg_nn : 0 ≤ g dzero :=
+    nonneg_of_hasDerivAt_nonneg_on_Icc (le_of_lt hdzero) hg_deriv
+      (by simp [g])
+      (fun r _ => by dsimp [g']; positivity)
+  have htan_dzero : Real.sin dzero / Real.cos dzero = 1 / K := by
+    rw [hcos_eq]
+    have hs_ne : Real.sin dzero ≠ 0 := ne_of_gt hsin_dzero_pos
+    have hK_ne : K ≠ 0 := ne_of_gt hK_pos
+    field_simp [hs_ne, hK_ne]
+  have hd_le : dzero ≤ 1 / K := by
+    dsimp [g] at hg_nn
+    rw [htan_dzero] at hg_nn
+    linarith
+  refine ⟨hd_le, ?_⟩
+  have hd2_le : dzero ^ 2 ≤ (1 / K) ^ 2 :=
+    pow_le_pow_left₀ (le_of_lt hdzero) hd_le 2
+  have hK2 : K ^ 2 = (((m : ℝ) - 1) / (m : ℝ)) * Lam ^ 2 :=
+    focalMaxCurv_sq (by omega) Lam
+  have hinv_sq : (1 / K) ^ 2 = (m : ℝ) / (((m : ℝ) - 1) * Lam ^ 2) := by
+    rw [div_pow, one_pow, hK2]
+    have hL_ne : Lam ^ 2 ≠ 0 := ne_of_gt (sq_pos_of_pos hLam)
+    field_simp [ne_of_gt hm_pos, ne_of_gt hm1_pos, hL_ne]
+  rwa [hinv_sq] at hd2_le
+
+/-- **Methodological `O(m² / Λ²)` Focal-Horizon Barrier for the Variable-Coefficient Riccati
+Second-Order Focal-Tube Method**:
+On any Howard focal radius `dzero > 0` (`parallelTubeFactor m Lam dzero = 0`, `sin r ≥ 0` and
+`parallelTubeFactor m Lam r > 0` on `(0, dzero)` with `m ≥ 2`, `Λ > 0`), the explicit polynomial
+profiles
+`η(t) = 1 - t / dzero` and `H_{hess}(t) = (m (m + 1) dzero² / 3) * (1 - (1 - t / dzero)³)`
+form a valid `SecondOrderReillyTubeModel m` on `[0, dzero]` satisfying exact slicewise Kato
+equality, convexity `0 ≤ η''(t)`, **and the full variable-coefficient Riccati differential
+inequality `hRiccatiOde`** on `(0, dzero)` (as well as the constant-coefficient tube inequality
+`η''(t) + 2 Λ η'(t) ≤ 4 λ_⋆ η(0)` on `[0, dzero]`), while achieving
+`λ_⋆ = m / 2 + m (m + 1) dzero² / 6 ≤ m / 2 + m² (m + 1) / (6 (m - 1) Λ²) = m / 2 + O(m² / Λ²)`. -/
+theorem secondOrder_riccati_focalHorizon_barrier {m : ℕ} (hm : 2 ≤ m)
+    {Lam dzero : ℝ} (hLam : 0 < Lam) (hdzero : 0 < dzero)
+    (hpsi_zero : parallelTubeFactor m Lam dzero = 0)
+    (hsin_oo : ∀ r ∈ Set.Ioo (0 : ℝ) dzero, 0 ≤ Real.sin r)
+    (hpsi_oo : ∀ r ∈ Set.Ioo (0 : ℝ) dzero, 0 < parallelTubeFactor m Lam r) :
+    ∃ (mdl : SecondOrderReillyTubeModel m) (etaSecond : ℝ → ℝ),
+      mdl.tau = dzero ∧
+      mdl.lamOne = (m : ℝ) / 2 + ((m : ℝ) * ((m : ℝ) + 1) * dzero ^ 2) / 6 ∧
+      mdl.lamOne ≤
+        (m : ℝ) / 2 + ((m : ℝ) ^ 2 * ((m : ℝ) + 1)) / (6 * ((m : ℝ) - 1) * Lam ^ 2) ∧
+      (∀ t ∈ Set.Icc (0 : ℝ) dzero, HasDerivAt mdl.etaDeriv (etaSecond t) t) ∧
+      (∀ t ∈ Set.Ioo (0 : ℝ) dzero, 0 ≤ etaSecond t) ∧
+      (∀ t ∈ Set.Ioo (0 : ℝ) dzero,
+        etaSecond t ≤
+          4 * mdl.lamOne * mdl.eta 0 +
+            ((((m : ℝ) + Lam ^ 2) * Real.sin t) / parallelTubeFactor m Lam t) *
+              (-mdl.etaDeriv t)) ∧
+      (∀ t ∈ Set.Icc (0 : ℝ) dzero,
+        (m : ℝ) * ((m : ℝ) + 1) * (mdl.eta t) ^ 2 = mdl.hessShellDeriv t * (-mdl.etaDeriv t)) := by
+  have hmR : (2 : ℝ) ≤ (m : ℝ) := by exact_mod_cast hm
+  have hd_ne : dzero ≠ 0 := ne_of_gt hdzero
+  let eta : ℝ → ℝ := fun t => 1 - t / dzero
+  let eta' : ℝ → ℝ := fun _ => -(1 / dzero)
+  let eta'' : ℝ → ℝ := fun _ => 0
+  let cH : ℝ := ((m : ℝ) * ((m : ℝ) + 1) * dzero ^ 2) / 3
+  let H : ℝ → ℝ := fun t => cH * (1 - (1 - t / dzero) ^ 3)
+  let H' : ℝ → ℝ := fun t => (m : ℝ) * ((m : ℝ) + 1) * dzero * (1 - t / dzero) ^ 2
+  let lamStar : ℝ := (m : ℝ) / 2 + ((m : ℝ) * ((m : ℝ) + 1) * dzero ^ 2) / 6
+  have heta_d : ∀ t : ℝ, HasDerivAt eta (eta' t) t := by
+    intro t
+    have hdiv : HasDerivAt (fun v : ℝ => v / dzero) (1 / dzero) t :=
+      ((hasDerivAt_id' t).div_const dzero).congr_deriv (by ring)
+    exact ((hasDerivAt_const t (1 : ℝ)).sub hdiv).congr_deriv (by dsimp [eta']; ring)
+  have heta'_d : ∀ t : ℝ, HasDerivAt eta' (eta'' t) t :=
+    fun t => hasDerivAt_const t (-(1 / dzero))
+  have hH_d : ∀ t : ℝ, HasDerivAt H (H' t) t := by
+    intro t
+    have hcube : HasDerivAt (fun v : ℝ => (1 - v / dzero) ^ 3)
+        (3 * (1 - t / dzero) ^ 2 * (-(1 / dzero))) t :=
+      (heta_d t).pow 3
+    have hsub := (hasDerivAt_const t (1 : ℝ)).sub hcube
+    exact (hsub.const_mul cH).congr_deriv (by
+      dsimp [H', cH]
+      field_simp [hd_ne]
+      ring)
+  have heta_nn : ∀ t ∈ Set.Icc (0 : ℝ) dzero, 0 ≤ eta t := by
+    intro t ht
+    dsimp [eta]
+    have hle1 : t / dzero ≤ 1 := (div_le_one hdzero).mpr ht.2
+    linarith
+  have hkato_eq : ∀ t : ℝ, (m : ℝ) * ((m : ℝ) + 1) * (eta t) ^ 2 = H' t * (-eta' t) := by
+    intro t
+    dsimp [eta, eta', H']
+    field_simp [hd_ne]
+  let mdl : SecondOrderReillyTubeModel m :=
+    { lamOne := lamStar
+      tau := dzero
+      eta := eta
+      etaDeriv := eta'
+      hessShell := H
+      hessShellDeriv := H'
+      hDim := hm
+      hTauPos := hdzero
+      hEtaZeroPos := by simp [eta]
+      hEtaNonneg := heta_nn
+      hEtaDerivNonpos := fun _ _ => by dsimp [eta']; linarith [one_div_pos.mpr hdzero]
+      hEtaHasDeriv := fun t _ => heta_d t
+      hHessZero := by simp [H]
+      hHessDerivNonneg := fun t _ => by dsimp [H']; positivity
+      hHessHasDeriv := fun t _ => hH_d t
+      hSliceKato := fun t _ => le_of_eq (hkato_eq t)
+      hReilly := fun s hs => by
+        have hu_nn : 0 ≤ 1 - s / dzero := heta_nn s hs
+        have hcube_nn : 0 ≤ (1 - s / dzero) ^ 3 := pow_nonneg hu_nn 3
+        have hcH_nn : 0 ≤ cH := by dsimp [cH]; positivity
+        have hH_le : H s ≤ cH := by
+          dsimp [H]
+          nlinarith
+        have hrhs : (2 * lamStar - (m : ℝ)) * eta 0 = cH := by
+          dsimp [lamStar, eta, cH]
+          ring
+        linarith }
+  have hd_bound := (focalRadius_le_inv_focalMaxCurv hm hLam hdzero hpsi_zero hsin_oo hpsi_oo).2
+  have hlam_ub :
+      lamStar ≤ (m : ℝ) / 2 + ((m : ℝ) ^ 2 * ((m : ℝ) + 1)) / (6 * ((m : ℝ) - 1) * Lam ^ 2) := by
+    dsimp [lamStar]
+    have hfac_nn : 0 ≤ ((m : ℝ) * ((m : ℝ) + 1)) / 6 := by positivity
+    have hmul := mul_le_mul_of_nonneg_left hd_bound hfac_nn
+    have hrew1 : (((m : ℝ) * ((m : ℝ) + 1)) / 6) * dzero ^ 2 =
+        ((m : ℝ) * ((m : ℝ) + 1) * dzero ^ 2) / 6 := by ring
+    have hrew2 : (((m : ℝ) * ((m : ℝ) + 1)) / 6) * ((m : ℝ) / (((m : ℝ) - 1) * Lam ^ 2)) =
+        ((m : ℝ) ^ 2 * ((m : ℝ) + 1)) / (6 * ((m : ℝ) - 1) * Lam ^ 2) := by
+      have hm1_ne : (m : ℝ) - 1 ≠ 0 := by linarith
+      have hL2_ne : Lam ^ 2 ≠ 0 := ne_of_gt (sq_pos_of_pos hLam)
+      field_simp [hm1_ne, hL2_ne]
+    linarith
+  refine ⟨mdl, eta'', rfl, rfl, hlam_ub, (fun t _ => heta'_d t),
+    (fun _ _ => le_refl _), ?_, (fun t _ => hkato_eq t)⟩
+  intro t ht
+  dsimp [mdl, eta'', eta, eta', lamStar]
+  have hterm1_nn :
+      0 ≤ 4 * ((m : ℝ) / 2 + ((m : ℝ) * ((m : ℝ) + 1) * dzero ^ 2) / 6) * (1 - 0 / dzero) := by
+    rw [zero_div, sub_zero, mul_one]
+    positivity
+  have hpsi_pos : 0 < parallelTubeFactor m Lam t := hpsi_oo t ht
+  have hsin_nn : 0 ≤ Real.sin t := hsin_oo t ht
+  have hterm2_nn :
+      0 ≤ ((((m : ℝ) + Lam ^ 2) * Real.sin t) / parallelTubeFactor m Lam t) * - -(1 / dzero) := by
+    rw [neg_neg]
+    exact mul_nonneg (div_nonneg (mul_nonneg (by positivity) hsin_nn) (le_of_lt hpsi_pos))
+      (le_of_lt (one_div_pos.mpr hdzero))
+  linarith
 
 end TruthMines.YauMinimalHypersurfaceEigenvalue
