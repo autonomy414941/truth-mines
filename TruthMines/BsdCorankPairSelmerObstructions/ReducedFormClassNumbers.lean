@@ -73,7 +73,10 @@ Das–De–Mondal, `arXiv:2604.23482v1`, §3, p. 9). -/
 def imagQuadDiscriminant (m : ℕ) : ℤ :=
   if m % 4 = 1 then -4 * (m : ℤ) else -(m : ℤ)
 
-/-- Gauss form class number `h(-m)` of `ℚ(√(-m))`. -/
+/-- Gauss form class number `h(D(-m))`: cardinality of reduced primitive positive-definite binary
+quadratic forms of discriminant `imagQuadDiscriminant m`. Note: this count equals the ideal class
+number `h(ℚ(√(-m)))` of the imaginary quadratic field `ℚ(√(-m))` when `m` is positive and
+squarefree (`Squarefree m`, verified below for `715585`, `93741635`, and `284345`). -/
 def imagQuadFormClassNumber (m : ℕ) : ℕ :=
   (reducedPosDefFormsFinset (imagQuadDiscriminant m)).card
 
@@ -1330,7 +1333,7 @@ private theorem halfLiftInt_eq_of_mem {a : ℕ} {b' : ℤ}
 
 /-- Pure-`ℕ` fail-closed check of the Gauss reduction & primitivity conditions for `D = -n`
 (`n % 8 = 3`), odd `a ≥ 1`, and modular root `r ∈ modRootFinset n a`. -/
-def checkRootThreeModEightOpt (n a r : ℕ) : Option Bool :=
+def checkRoot3Mod8Opt (n a r : ℕ) : Option Bool :=
   let rZero := Nat.beq r 0
   let rOdd := Nat.beq ((r % 2)) 1
   let isNeg := match rZero with
@@ -1351,22 +1354,22 @@ def checkRootThreeModEightOpt (n a r : ℕ) : Option Bool :=
             Nat.beq gabc 1)
 
 /-- Certified reduced-form count at slice `a` for `D = -n` (`Squarefree n`, `n % 8 = 3`). -/
-def certifiedCountSliceThreeModEight (nonRes candPrimes : List ℕ) (n a : ℕ) : Option ℕ :=
+def certifiedCountSlice3Mod8 (nonRes candPrimes : List ℕ) (n a : ℕ) : Option ℕ :=
   match Nat.beq ((a % 2)) 0 with
   | true => some 0
   | false =>
     match certifiedModRoots nonRes candPrimes n a with
     | none => none
-    | some rs => countListOpt (checkRootThreeModEightOpt n a) rs
+    | some rs => countListOpt (checkRoot3Mod8Opt n a) rs
 
-theorem certifiedCountSliceThreeModEight_sound
+theorem certifiedCountSlice3Mod8_sound
     {nonRes candPrimes : List ℕ} {n a cnt : ℕ}
     (hsq : Squarefree n) (hn8 : n % 8 = 3) (hnonRes : checkNonResList n nonRes = true)
     (ha_pos : 1 ≤ a)
-    (hcert : certifiedCountSliceThreeModEight nonRes candPrimes n a = some cnt) :
+    (hcert : certifiedCountSlice3Mod8 nonRes candPrimes n a = some cnt) :
     (reducedFormsForA (-(n : ℤ)) a).card = cnt := by
   rw [card_reducedFormsForA_eq_filter]
-  dsimp [certifiedCountSliceThreeModEight] at hcert
+  dsimp [certifiedCountSlice3Mod8] at hcert
   cases hev : Nat.beq (a % 2) 0 with
   | true =>
     rw [hev] at hcert
@@ -1608,7 +1611,7 @@ theorem certifiedCountSliceThreeModEight_sound
               rw [his_f]; rfl
 
 /-- Pure-`ℕ` fail-closed check for `D = -4 P` (`P % 4 = 1`) at odd `a ≥ 1` with `b = 2 * halfLiftInt a r`. -/
-def checkRootOneModFourOddAOpt (P a r : ℕ) : Option Bool :=
+def checkRoot1Mod4OddAOpt (P a r : ℕ) : Option Bool :=
   let leHalf := Nat.ble (2 * r) a
   let isNeg := !leHalf
   let absBPrime := match leHalf with | true => r | false => a - r
@@ -1626,7 +1629,7 @@ def checkRootOneModFourOddAOpt (P a r : ℕ) : Option Bool :=
 
 /-- Pure-`ℕ` fail-closed check for `D = -4 P` (`P % 4 = 1`) at `a = 2 m` (`m` odd) with
 `b = 2 * oddLiftInt m r`. -/
-def checkRootOneModFourTwiceOddOpt (P m r : ℕ) : Option Bool :=
+def checkRoot1Mod4TwiceOddOpt (P m r : ℕ) : Option Bool :=
   let a := 2 * m
   let rZero := Nat.beq r 0
   let rOdd := Nat.beq (r % 2) 1
@@ -1649,7 +1652,7 @@ def checkRootOneModFourTwiceOddOpt (P m r : ℕ) : Option Bool :=
             Nat.beq gabc 1)
 
 /-- Certified reduced-form count at slice `a` for `D = -4 P` (`Squarefree P`, `P % 4 = 1`). -/
-def certifiedCountSliceOneModFour (nonRes candPrimes : List ℕ) (P a : ℕ) : Option ℕ :=
+def certifiedCountSlice1Mod4 (nonRes candPrimes : List ℕ) (P a : ℕ) : Option ℕ :=
   match Nat.beq ((a % 4)) 0 with
   | true => some 0
   | false =>
@@ -1657,21 +1660,21 @@ def certifiedCountSliceOneModFour (nonRes candPrimes : List ℕ) (P a : ℕ) : O
     | true =>
       match certifiedModRoots nonRes candPrimes P a with
       | none => none
-      | some rs => countListOpt (checkRootOneModFourOddAOpt P a) rs
+      | some rs => countListOpt (checkRoot1Mod4OddAOpt P a) rs
     | false =>
       let m := (a / 2)
       match certifiedModRoots nonRes candPrimes P m with
       | none => none
-      | some rs => countListOpt (checkRootOneModFourTwiceOddOpt P m) rs
+      | some rs => countListOpt (checkRoot1Mod4TwiceOddOpt P m) rs
 
-theorem certifiedCountSliceOneModFour_sound
+theorem certifiedCountSlice1Mod4_sound
     {nonRes candPrimes : List ℕ} {P a cnt : ℕ}
     (hsq : Squarefree P) (hP4 : P % 4 = 1) (hnonRes : checkNonResList P nonRes = true)
     (ha_pos : 1 ≤ a)
-    (hcert : certifiedCountSliceOneModFour nonRes candPrimes P a = some cnt) :
+    (hcert : certifiedCountSlice1Mod4 nonRes candPrimes P a = some cnt) :
     (reducedFormsForA (-4 * (P : ℤ)) a).card = cnt := by
   rw [card_reducedFormsForA_eq_filter]
-  dsimp [certifiedCountSliceOneModFour] at hcert
+  dsimp [certifiedCountSlice1Mod4] at hcert
   cases hmod4 : Nat.beq (a % 4) 0 with
   | true =>
     rw [hmod4] at hcert
@@ -2013,7 +2016,7 @@ theorem certifiedCountSliceOneModFour_sound
         rcases hr_mod with ⟨hr_lt, hr_dvd⟩
         have hm_def : a / 2 = m := rfl
         rw [hm_def] at hflag
-        unfold checkRootOneModFourTwiceOddOpt at hflag
+        unfold checkRoot1Mod4TwiceOddOpt at hflag
         have ha_mul : 2 * m = a := ha_2m.symm
         let rZero := Nat.beq r 0
         let rOdd := Nat.beq (r % 2) 1
@@ -2150,7 +2153,7 @@ theorem certifiedCountSliceOneModFour_sound
 Note: even `a` contribute `0`, so we sum directly over odd `a = 2 k + 1` for `k ∈ [0, oddLen)`
 where `maxA` is verified via `maxA * maxA ≤ n / 3 < (maxA + 1) * (maxA + 1)` and
 `oddLen = (maxA + 1) / 2`. -/
-def certifiedClassNumberThreeModEight
+def certifiedClassNumber3Mod8
     (nonRes candPrimes : List ℕ) (n maxA : ℕ) : Option ℕ :=
   match checkNonResList n nonRes &&
         Nat.ble ((maxA * maxA)) ((n / 3)) &&
@@ -2162,14 +2165,14 @@ def certifiedClassNumberThreeModEight
       let a := Nat.add ((2 * k)) 1
       match certifiedModRoots nonRes candPrimes n a with
       | none => none
-      | some rs => countListOpt (checkRootThreeModEightOpt n a) rs) 0 oddLen
+      | some rs => countListOpt (checkRoot3Mod8Opt n a) rs) 0 oddLen
 
-theorem certifiedClassNumberThreeModEight_sound
+theorem certifiedClassNumber3Mod8_sound
     {nonRes candPrimes : List ℕ} {n maxA h : ℕ}
     (hsq : Squarefree n) (hn8 : n % 8 = 3)
-    (hcert : certifiedClassNumberThreeModEight nonRes candPrimes n maxA = some h) :
+    (hcert : certifiedClassNumber3Mod8 nonRes candPrimes n maxA = some h) :
     imagQuadFormClassNumber n = h := by
-  dsimp [certifiedClassNumberThreeModEight] at hcert
+  dsimp [certifiedClassNumber3Mod8] at hcert
   cases hg : (checkNonResList n nonRes &&
       Nat.ble (maxA * maxA) (n / 3) &&
       Nat.ble (n / 3 + 1) ((maxA + 1) * (maxA + 1))) with
@@ -2203,29 +2206,29 @@ theorem certifiedClassNumberThreeModEight_sound
       (fun k =>
         match certifiedModRoots nonRes candPrimes n (2 * k + 1) with
         | none => none
-        | some rs => countListOpt (checkRootThreeModEightOpt n (2 * k + 1)) rs)
+        | some rs => countListOpt (checkRoot3Mod8Opt n (2 * k + 1)) rs)
       (fun k => (reducedFormsForA (-(n : ℤ)) (2 * k + 1)).card)
       0 oddLen h
       (fun k v _ _ hfk => by
-        have hslice : certifiedCountSliceThreeModEight nonRes candPrimes n (2 * k + 1) = some v := by
-          dsimp [certifiedCountSliceThreeModEight]
+        have hslice : certifiedCountSlice3Mod8 nonRes candPrimes n (2 * k + 1) = some v := by
+          dsimp [certifiedCountSlice3Mod8]
           have : Nat.beq ((2 * k + 1) % 2) 0 = false := by
             cases hb : Nat.beq ((2 * k + 1) % 2) 0
             · rfl
             · have := Nat.eq_of_beq_eq_true hb; omega
           rw [this]
           exact hfk
-        exact certifiedCountSliceThreeModEight_sound hsq hn8 hnonRes (by omega) hslice)
+        exact certifiedCountSlice3Mod8_sound hsq hn8 hnonRes (by omega) hslice)
       hcert
     rw [← hsum_odd, zero_add]
     -- Equate sum over Icc 1 maxA with sum over odd values 2 * k + 1 (k ∈ Ico 0 oddLen), since even slices are 0!
     have heven_zero : ∀ a : ℕ, 1 ≤ a → a % 2 = 0 →
         (reducedFormsForA (-(n : ℤ)) a).card = 0 := by
       intro a ha_pos ha_ev
-      have hslice : certifiedCountSliceThreeModEight nonRes candPrimes n a = some 0 := by
-        dsimp [certifiedCountSliceThreeModEight]
+      have hslice : certifiedCountSlice3Mod8 nonRes candPrimes n a = some 0 := by
+        dsimp [certifiedCountSlice3Mod8]
         rw [Nat.beq_eq.mpr ha_ev]
-      exact certifiedCountSliceThreeModEight_sound hsq hn8 hnonRes ha_pos hslice
+      exact certifiedCountSlice3Mod8_sound hsq hn8 hnonRes ha_pos hslice
     rw [← Finset.sum_filter_add_sum_filter_not (Finset.Icc 1 maxA) (fun a => a % 2 = 1)]
     have hnot_zero :
         ((Finset.Icc 1 maxA).filter (fun a => ¬ a % 2 = 1)).sum
@@ -2256,7 +2259,7 @@ theorem certifiedClassNumberThreeModEight_sound
       rw [this]
 
 /-- Full fail-closed class-number evaluator for `imagQuadFormClassNumber P` (`P % 4 = 1`). -/
-def certifiedClassNumberOneModFour
+def certifiedClassNumber1Mod4
     (nonRes candPrimes : List ℕ) (P maxA : ℕ) : Option ℕ :=
   match checkNonResList P nonRes &&
         Nat.ble ((maxA * maxA)) ((((4 * P)) / 3)) &&
@@ -2264,14 +2267,14 @@ def certifiedClassNumberOneModFour
           ((((maxA + 1)) * ((maxA + 1)))) with
   | false => none
   | true =>
-    sumTreeOpt 12 (certifiedCountSliceOneModFour nonRes candPrimes P) 1 maxA
+    sumTreeOpt 12 (certifiedCountSlice1Mod4 nonRes candPrimes P) 1 maxA
 
-theorem certifiedClassNumberOneModFour_sound
+theorem certifiedClassNumber1Mod4_sound
     {nonRes candPrimes : List ℕ} {P maxA h : ℕ}
     (hsq : Squarefree P) (hP4 : P % 4 = 1)
-    (hcert : certifiedClassNumberOneModFour nonRes candPrimes P maxA = some h) :
+    (hcert : certifiedClassNumber1Mod4 nonRes candPrimes P maxA = some h) :
     imagQuadFormClassNumber P = h := by
-  dsimp [certifiedClassNumberOneModFour] at hcert
+  dsimp [certifiedClassNumber1Mod4] at hcert
   cases hg : (checkNonResList P nonRes &&
       Nat.ble (maxA * maxA) (4 * P / 3) &&
       Nat.ble (4 * P / 3 + 1) ((maxA + 1) * (maxA + 1))) with
@@ -2299,17 +2302,17 @@ theorem certifiedClassNumberOneModFour_sound
       rw [this, Int.toNat_natCast]
     rw [htonat, hsqrt]
     have hsum := sumTreeOpt_sound 12
-      (certifiedCountSliceOneModFour nonRes candPrimes P)
+      (certifiedCountSlice1Mod4 nonRes candPrimes P)
       (fun a => (reducedFormsForA (-4 * (P : ℤ)) a).card)
       1 maxA h
-      (fun a v h1 _ hfa => certifiedCountSliceOneModFour_sound hsq hP4 hnonRes h1 hfa)
+      (fun a v h1 _ hfa => certifiedCountSlice1Mod4_sound hsq hP4 hnonRes h1 hfa)
       hcert
     rw [← hsum, ← Finset.Ico_add_one_right_eq_Icc, Nat.add_comm 1 maxA]
 
 /-! ## Section 6: Machine-Checked Class Numbers for the `4`-Prime Counterexamples -/
 
 /-- Squarefree proof helper for products of pairwise distinct primes. -/
-theorem squarefree_four_primes {p₁ p₂ p₃ p₄ : ℕ}
+theorem squarefree_4_primes {p₁ p₂ p₃ p₄ : ℕ}
     (hp₁ : p₁.Prime) (hp₂ : p₂.Prime) (hp₃ : p₃.Prime) (hp₄ : p₄.Prime)
     (h12 : p₁ ≠ p₂) (h13 : p₁ ≠ p₃) (h14 : p₁ ≠ p₄)
     (h23 : p₂ ≠ p₃) (h24 : p₂ ≠ p₄) (h34 : p₃ ≠ p₄) :
@@ -2335,7 +2338,7 @@ theorem squarefree_four_primes {p₁ p₂ p₃ p₄ : ℕ}
 theorem squarefree_minCounterexampleP : Squarefree 715585 := by
   have heq : (715585 : ℕ) = 5 * 13 * 101 * 109 := by norm_num
   rw [heq]
-  exact squarefree_four_primes (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+  exact squarefree_4_primes (by norm_num) (by norm_num) (by norm_num) (by norm_num)
     (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
 
 theorem squarefree_minCounterexampleN : Squarefree 93741635 := by
@@ -2348,7 +2351,7 @@ theorem squarefree_minCounterexampleN : Squarefree 93741635 := by
 theorem squarefree_waterhouseCounterexampleP : Squarefree 284345 := by
   have heq : (284345 : ℕ) = 5 * 29 * 37 * 53 := by norm_num
   rw [heq]
-  exact squarefree_four_primes (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+  exact squarefree_4_primes (by norm_num) (by norm_num) (by norm_num) (by norm_num)
     (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
 
 set_option maxHeartbeats 4000000 in
@@ -2356,7 +2359,7 @@ set_option maxHeartbeats 4000000 in
 `480 ≡ 32 (mod 64)`). -/
 theorem imagQuadFormClassNumber_minCounterexampleP :
     imagQuadFormClassNumber 715585 = 480 := by
-  apply certifiedClassNumberOneModFour_sound squarefree_minCounterexampleP (by decide)
+  apply certifiedClassNumber1Mod4_sound squarefree_minCounterexampleP (by decide)
     (nonRes := [3, 19, 23, 29])
     (candPrimes := [5, 7, 11, 13, 17, 31])
     (maxA := 976)
@@ -2367,7 +2370,7 @@ set_option maxHeartbeats 16000000 in
 `2336 ≡ 32 (mod 64)`). -/
 theorem imagQuadFormClassNumber_minCounterexampleN :
     imagQuadFormClassNumber 93741635 = 2336 := by
-  apply certifiedClassNumberThreeModEight_sound squarefree_minCounterexampleN (by decide)
+  apply certifiedClassNumber3Mod8_sound squarefree_minCounterexampleN (by decide)
     (nonRes := [7, 11, 17, 19, 23, 41, 43, 53, 59, 61, 67])
     (candPrimes := [3, 5, 13, 29, 31, 37, 47, 71, 73])
     (maxA := 5589)
@@ -2378,7 +2381,7 @@ set_option maxHeartbeats 4000000 in
 `800 ≡ 32 (mod 64)`). -/
 theorem imagQuadFormClassNumber_waterhouseCounterexampleP :
     imagQuadFormClassNumber 284345 = 800 := by
-  apply certifiedClassNumberOneModFour_sound squarefree_waterhouseCounterexampleP (by decide)
+  apply certifiedClassNumber1Mod4_sound squarefree_waterhouseCounterexampleP (by decide)
     (nonRes := [17])
     (candPrimes := [3, 5, 7, 11, 13, 19, 23])
     (maxA := 615)

@@ -10,7 +10,7 @@ import TruthMines.BsdCorankPairSelmerObstructions.ReducedFormClassNumbers
 This module synthesizes the three machine-checked pillars of
 `TruthMines.BsdCorankPairSelmerObstructions`:
 
-1. **Unconditional Mordell–Weil Rank `≥ 2` on `E_{2035}` (`freeRankPair_twin_twoZeroThreeFive`)**:
+1. **Unconditional Mordell–Weil Rank `≥ 2` on `E_{2035}` (`freeRankPair_twin_2035`)**:
    Using the global biquadratic witnesses `(1, 4, 19, 3)` on `(185, 185)` and `(9, 2, 25, 37)` on
    `(37, 5)`, `congruentCurve 2035` unconditionally contains two `ℤ`-independent infinite-order
    rational points.
@@ -20,12 +20,13 @@ This module synthesizes the three machine-checked pillars of
    Both `E_{2035}` (`185 * 11`) and `E_{25715}` (`185 * 139`) have everywhere locally soluble
    diagonal two-coverings `(185, 185)` over `ℝ × ∏_ℓ ℚ_[ℓ]` (`adelicTwoCoveringSoluble_diagonal_family`).
    Under the explicit bad-supported Cassels tangent-plane lift predicates (`FirstTangentLiftAt` at
-   `(1, 1, 18)` and `GaussianTangentLiftAt` at `(-11, 8)` with `d₁, d₃` supported on
-   `{±1, 2, 5, 37, 139}`), `E_{2035}` admits a global/adelic lift
+   `(1, 1, 14)` on `E_{2035}` / `(1, 1, 18)` on `E_{25715}` and `GaussianTangentLiftAt` at
+   `(-11, 8)`), `E_{2035}` admits a global/adelic lift
    (`adelicFourCoveringLift_survives_rankPair_twin`), whereas `E_{25715}` admits **no** such lift
-   over `ℝ × ℚ_[2] × ℚ_[5] × ℚ_[37]` (`no_adelicFourCoveringLift_corankPair_obstructed`).
+   with `d₁, d₃` supported on `{±1, 2, 5, 37, 139}` over `ℝ × ℚ_[2] × ℚ_[5] × ℚ_[37]`
+   (`no_adelicFourCoveringLift_corankPair_obstructed`).
 
-3. **Complete Machine-Checked Counterexample Refuting Das–De–Mondal Theorem 1.2
+3. **Machine-Checked Arithmetic Counterexample Refuting Das–De–Mondal Theorem 1.2
    (`arXiv:2604.23482v1`, Theorem 1.2, p. 3)**:
    For `t = 4` (even), `primes = ![5, 13, 101, 109]` (`P* = 715585`), `q* = 131 ≡ 3 (mod 8)`, and
    `n* = P* * q* = 93741635`:
@@ -33,15 +34,21 @@ This module synthesizes the three machine-checked pillars of
    - Hypothesis (a): the Legendre matrix `A_{P*}` (`dasDeMondalMatrix`, Eq. (1.2) of
      `arXiv:2604.23482v1`) has exact `𝔽₂`-rank `Matrix.rank A_{P*} = 3 = t - 1`;
    - Hypothesis (b): `(p_i / 131) = +1` (`legendreSym 131 p_i = 1`) for every `i ∈ {0, 1, 2, 3}`;
-   - Hypothesis (c) / proved `2`-descent finiteness criterion: the squarefree biquadratic
-     `2`-covering `Sha[2]` torsor set `AdelicShaTwoTorsorClasses n` is unconditionally finite for
-     every `n ≠ 0` (`adelicShaTwoTorsorClasses_finite`);
+   - Note on Hypothesis (c): Theorem 1.2(c) assumes finiteness of the Galois-cohomological group
+     `Sha(E_n/ℚ)[2]`, which is not formalized as Galois cohomology in Mathlib and holds externally
+     for every nonzero squarefree `n` because `Sha(E_n/ℚ)[2]` is a quotient of the finite
+     `2`-Selmer group `Sel₂(E_n/ℚ)` (J. H. Silverman, *The Arithmetic of Elliptic Curves*, GTM 106,
+     Ch. X, Theorem 4.2; D. R. Heath-Brown, *Invent. Math.* 111 (1993), Lemma 1, cited in
+     Das–De–Mondal §2 Eq. (2.1)–(2.2)). Separately, `AdelicShaTwoTorsorClasses n` below formalizes
+     the finite squarefree divisor-pair biquadratic `2`-covering torsor set;
    - Congruent number hypothesis: `n* = 93741635` is unconditionally a congruent number, proved
-     both via an explicit rational right triangle of area `93741635` and via a non-`2`-torsion
-     rational point on `congruentCurve 93741635` (`(13, 684, 13499, 7723)` on `(715585, 715585)`);
-   - Yet the Gauss form class numbers satisfy `h(-93741635) = 2336 ≡ 32 (mod 64)` and
-     `h(-715585) = 480 ≡ 32 (mod 64)`, violating Theorem 1.2's predicted congruence
-     `h(-n) ≡ h(-P) + 2^(t + 1) (mod 2^(t + 2))` (`2336 ≢ 480 + 32 (mod 64)`).
+     both via an explicit rational right triangle of area `93741635` and via a genuine
+     infinite-order rational point (`∀ m : ℤ, m ≠ 0 → m • pt ≠ 0`) on `congruentCurve 93741635`
+     from `(13, 684, 13499, 7723)` on `(715585, 715585)`;
+   - Yet for squarefree `n*` and `P*`, the Gauss reduced-form class numbers satisfy
+     `h(-93741635) = 2336 ≡ 32 (mod 64)` and `h(-715585) = 480 ≡ 32 (mod 64)`, violating
+     Theorem 1.2's predicted congruence `h(-n) ≡ h(-P) + 2^(t + 1) (mod 2^(t + 2))`
+     (`2336 ≢ 480 + 32 (mod 64)`).
 -/
 
 set_option autoImplicit false
@@ -53,26 +60,26 @@ open WeierstrassCurve Matrix
 /-! ## Section 1: Unconditional Mordell–Weil Rank `≥ 2` on `E_{2035}` -/
 
 /-- Exact biquadratic two-covering solution `(1, 4, 19, 3)` on `(185, 185)` for `n = 2035`. -/
-theorem biquadratic_witness_one_twoZeroThreeFive :
+theorem biquadratic_witness1_2035 :
     BiquadraticTorsorEq 2035 185 185 1 4 19 3 := by
   constructor <;> norm_num
 
 /-- Exact biquadratic two-covering solution `(9, 2, 25, 37)` on `(37, 5)` for `n = 2035`. -/
-theorem biquadratic_witness_two_twoZeroThreeFive :
+theorem biquadratic_witness2_2035 :
     BiquadraticTorsorEq 2035 37 5 9 2 25 37 := by
   constructor <;> norm_num
 
 /-- **Unconditional Rank `≥ 2` on `E_{2035}`**:
 `congruentCurve 2035` admits two `ℤ`-independent infinite-order rational points. -/
-theorem freeRankPair_twin_twoZeroThreeFive :
+theorem freeRankPair_twin_2035 :
     ∃ P₁ P₂ : (congruentCurve 2035).toAffine.Point,
       ∀ a b : ℤ, a • P₁ + b • P₂ = 0 → a = 0 ∧ b = 0 := by
   have hn_pos : (0 : ℤ) < 2035 := by norm_num
   have hn_nz : (2035 : ℤ) ≠ 0 := ne_of_gt hn_pos
   have h5p : Nat.Prime 5 := by norm_num
   have h11p : Nat.Prime 11 := by norm_num
-  let P₁ := pointOfTorsorSolution hn_nz (by norm_num) biquadratic_witness_one_twoZeroThreeFive
-  let P₂ := pointOfTorsorSolution hn_nz (by norm_num) biquadratic_witness_two_twoZeroThreeFive
+  let P₁ := pointOfTorsorSolution hn_nz (by norm_num) biquadratic_witness1_2035
+  let P₂ := pointOfTorsorSolution hn_nz (by norm_num) biquadratic_witness2_2035
   have h185_ne1 : ratSquareClassOf (185 : ℚ) (by norm_num) ≠ 1 :=
     ratSquareClassOf_ne_one_of_prime_exact h5p (by norm_num) (by norm_num) (by decide)
   have h2035_ne1 : ratSquareClassOf (2035 : ℚ) (by norm_num) ≠ 1 :=
@@ -94,7 +101,7 @@ theorem freeRankPair_twin_twoZeroThreeFive :
       Additive.ofMul (1, ratSquareClassOf (185 : ℚ) (by norm_num)) := by
     have hk := kummerHom_pointOfTorsorSolution hn_nz
       (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
-      biquadratic_witness_one_twoZeroThreeFive
+      biquadratic_witness1_2035
     rw [hk]
     apply congrArg Additive.ofMul
     apply Prod.ext
@@ -107,7 +114,7 @@ theorem freeRankPair_twin_twoZeroThreeFive :
         ratSquareClassOf (5 : ℚ) (by norm_num)) := by
     have hk := kummerHom_pointOfTorsorSolution hn_nz
       (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
-      biquadratic_witness_two_twoZeroThreeFive
+      biquadratic_witness2_2035
     rw [hk]
     apply congrArg Additive.ofMul
     apply Prod.ext
@@ -135,7 +142,7 @@ theorem freeRankPair_twin_twoZeroThreeFive :
 /-- **True Adelic `2`-Covering Solubility on `E_{25715}`**:
 `congruentCurve 25715` (`25715 = 185 * 139`) has an everywhere locally soluble diagonal
 biquadratic two-covering `(185, 185)` over `ℝ` and `ℚ_[ℓ]` for every prime `ℓ`. -/
-theorem adelicTwoCoveringSoluble_twoFiveSevenOneFive :
+theorem adelicTwoCoveringSoluble_25715 :
     AdelicTwoCoveringSoluble 25715 185 185 := by
   have h25715 : (25715 : ℤ) = 185 * 139 := by norm_num
   rw [h25715]
@@ -158,7 +165,7 @@ theorem adelicTwoCoveringSoluble_twoFiveSevenOneFive :
     exact ⟨by decide, by decide, ⟨18, by decide⟩⟩
 
 /-- **Adelic Tangent-Plane Lift Separation (`E_{2035}` vs `E_{25715}`)**:
-1. `E_{2035}` has unconditional Mordell–Weil rank `≥ 2` (`freeRankPair_twin_twoZeroThreeFive`) and
+1. `E_{2035}` has unconditional Mordell–Weil rank `≥ 2` (`freeRankPair_twin_2035`) and
    a surviving bad-supported tangent-plane lift (`adelicFourCoveringLift_survives_rankPair_twin`).
 2. `E_{25715}` also satisfies `AdelicTwoCoveringSoluble 25715 185 185`, yet every bad-supported
    adelic tangent-plane lift (`FirstTangentLiftAt` at `(1, 1, 18)` and `GaussianTangentLiftAt` at
@@ -193,7 +200,7 @@ theorem twinCorankPair_secondDescent_separation
               (185 : ℚ_[37]) * x ^ 2 - 139 * y ^ 2 = w ^ 2 ∧
               FirstTangentLiftAt ℚ_[37] 185 139 1 1 18 d₁ x y z w ∧
               GaussianTangentLiftAt ℚ_[37] 185 139 (-11) 8 d₃ x y z w))) := by
-  refine ⟨freeRankPair_twin_twoZeroThreeFive, adelicTwoCoveringSoluble_twoFiveSevenOneFive, ?_⟩
+  refine ⟨freeRankPair_twin_2035, adelicTwoCoveringSoluble_25715, ?_⟩
   intro sgn₁ sgn₃ a₂ a₅ a₃₇ a₁₃₉ b₂ b₅ b₃₇ b₁₃₉ d₁ d₃ hd₁ hd₃ ⟨hR, hQ₂, hQ₅, hQ₃₇⟩
   exact no_adelicFourCoveringLift_corankPair_obstructed d₁ d₃ hd₁ hd₃ hR hQ₂ hQ₅ hQ₃₇
 
@@ -209,10 +216,12 @@ theorem nontrivialAdelicShaTwoTorsor_of_obstruction {n P : ℤ}
     NontrivialAdelicShaTwoTorsor n P P :=
   ⟨fun h ↦ hP (Prod.mk.inj h).1, hAdelic, hNoGlobal⟩
 
-/-- The `2`-descent Tate–Shafarevich torsor set of `congruentCurve n`: squarefree divisor pairs
-`(u, u')` of `2 * n` (canonical representatives modulo `(ℚˣ)² × (ℚˣ)²`, matching
-Das–De–Mondal `arXiv:2604.23482v1`, §2 Lemmas 2.1–2.4) that are everywhere locally soluble over
-`ℝ × ∏_ℓ ℚ_[ℓ]` yet lack a global integral solution. -/
+/-- Restricted squarefree divisor-pair biquadratic `2`-covering torsor set attached to
+`congruentCurve n`: pairs `(u, u')` of squarefree divisors of `2 * n` satisfying
+`AdelicTwoCoveringSoluble n u u'` (`u, u' > 0`, `u ∣ n`, `u' ∣ n`, matching the positive-divisor
+system `G(n) × G(n)` of Das–De–Mondal `arXiv:2604.23482v1`, §2 Eq. (2.11) & Lemma 2.2) without a
+global integral solution. Note: this is a concrete divisor-pair `2`-covering torsor set rather than
+a Galois-cohomological definition of `Sha(E_n/ℚ)[2]`. -/
 def AdelicShaTwoTorsorClasses (n : ℤ) : Set (ℤ × ℤ) :=
   {p : ℤ × ℤ | Squarefree p.1 ∧ Squarefree p.2 ∧
     p.1 ∣ 2 * n ∧ p.2 ∣ 2 * n ∧
@@ -323,7 +332,7 @@ def minCounterexamplePrimes : Fin 4 → ℕ
   | ⟨2, _⟩ => 101
   | ⟨3, _⟩ => 109
 
-theorem minCounterexamplePrimes_prime_and_mod_eight :
+theorem minCounterexamplePrimes_prime_and_mod8 :
     (∀ i : Fin 4, (minCounterexamplePrimes i).Prime) ∧
     (∀ i : Fin 4, minCounterexamplePrimes i % 8 = 5) ∧
     Function.Injective minCounterexamplePrimes ∧
@@ -347,7 +356,7 @@ def minCounterexampleExplicitMatrix : Matrix (Fin 4) (Fin 4) (ZMod 2) :=
     | _, _ => 0
 
 theorem dasDeMondalMatrix_minCounterexample_eq :
-    dasDeMondalMatrix minCounterexamplePrimes minCounterexamplePrimes_prime_and_mod_eight.1 =
+    dasDeMondalMatrix minCounterexamplePrimes minCounterexamplePrimes_prime_and_mod8.1 =
       minCounterexampleExplicitMatrix := by
   haveI h5p : Fact (Nat.Prime 5) := ⟨by norm_num⟩
   haveI h13p : Fact (Nat.Prime 13) := ⟨by norm_num⟩
@@ -367,7 +376,7 @@ theorem dasDeMondalMatrix_minCounterexample_eq :
   have hl32 : @legendreSym 109 h109p 101 = -1 := legendreSym_eq_neg_one_of_int_mod_zero 109 (by omega) 101 (by norm_num)
   have hker_eval : ∀ i j : Fin 4, i ≠ j →
       dasDeMondalOffDiag minCounterexamplePrimes
-        minCounterexamplePrimes_prime_and_mod_eight.1 i j =
+        minCounterexamplePrimes_prime_and_mod8.1 i j =
       minCounterexampleExplicitMatrix i j := by
     intro i j hij
     fin_cases i <;> fin_cases j
@@ -395,7 +404,7 @@ theorem dasDeMondalMatrix_minCounterexample_eq :
     have hsum_eq :
         (Finset.univ.erase i).sum (fun k =>
           dasDeMondalOffDiag minCounterexamplePrimes
-            minCounterexamplePrimes_prime_and_mod_eight.1 i k) =
+            minCounterexamplePrimes_prime_and_mod8.1 i k) =
         (Finset.univ.erase i).sum (fun k => minCounterexampleExplicitMatrix i k) := by
       refine Finset.sum_congr rfl ?_
       intro k hk
@@ -423,7 +432,7 @@ private theorem zmod_two_eq_zero_or_one : ∀ c : ZMod 2, c = 0 ∨ c = 1 := by
 `rank_{𝔽₂}(A_{P*}) = 3 = 4 - 1`. -/
 theorem dasDeMondalMatrix_minCounterexample_rank :
     (dasDeMondalMatrix minCounterexamplePrimes
-      minCounterexamplePrimes_prime_and_mod_eight.1).rank = 3 := by
+      minCounterexamplePrimes_prime_and_mod8.1).rank = 3 := by
   rw [dasDeMondalMatrix_minCounterexample_eq]
   haveI : Fact (Nat.Prime 2) := ⟨by decide⟩
   have hker_eq : LinearMap.ker minCounterexampleExplicitMatrix.mulVecLin =
@@ -452,7 +461,7 @@ theorem dasDeMondalMatrix_minCounterexample_rank :
 /-- **Machine-Checked Hypothesis (b) of Theorem 1.2**:
 `(p_i / 131) = +1` for all `p_i ∈ {5, 13, 101, 109}` (matching `arXiv:2604.23482v1` Theorem 1.2(b),
 where `(p_i / q) = (q / p_i) = +1` since `p_i ≡ 5 ≡ 1 (mod 4)`). -/
-theorem minCounterexample_legendre_residues_at_oneThreeOne :
+theorem minCounterexample_legendre_residues_at_131 :
     Nat.Prime 131 ∧
     131 % 8 = 3 ∧
     (∀ i : Fin 4, minCounterexamplePrimes i ≠ 131) ∧
@@ -467,12 +476,53 @@ theorem minCounterexample_legendre_residues_at_oneThreeOne :
     · exact legendreSym_eq_one_of_int_mod_zero 131 (by omega) 101 (by norm_num)
     · exact legendreSym_eq_one_of_int_mod_zero 131 (by omega) 109 (by norm_num)
 
-/-- **Machine-Checked Congruent Number Proof for `n* = 93741635`** (both as a rational right
-triangle of area `93741635` and as a non-`2`-torsion affine point on `congruentCurve 93741635`
-from the biquadratic witness `(13, 684, 13499, 7723)` on `(715585, 715585)`). -/
+/-- Any point `P ∈ E_n(ℚ)` (`n > 0`) whose Kummer class `kummerHom P` lies outside
+`kummerHom '' E_n(ℚ)[2]` generates an infinite cyclic subgroup of `(congruentCurve n).toAffine.Point`
+with trivial intersection with `E_n(ℚ)[2]` (`∀ a : ℤ, IsTwoTorsionPoint (a • P) → a = 0`, and in
+particular `∀ m : ℤ, m ≠ 0 → m • P ≠ 0`). -/
+theorem infiniteOrder_of_kummerNonTorsion {n : ℤ} (hn : 0 < n)
+    (P : (congruentCurve n).toAffine.Point)
+    (hP : ¬ InTwoTorsionKummerImage (ne_of_gt hn) (kummerHom (ne_of_gt hn) P)) :
+    ∀ a : ℤ, IsTwoTorsionPoint (a • P) → a = 0 := by
+  have hnz : n ≠ 0 := ne_of_gt hn
+  suffices hmain : ∀ m : ℕ, ∀ a : ℤ, a.natAbs = m → IsTwoTorsionPoint (a • P) → a = 0 by
+    intro a ha
+    exact hmain a.natAbs a rfl ha
+  intro m
+  induction m using Nat.strong_induction_on with
+  | h m ih =>
+    intro a hm hT
+    have hkT : InTwoTorsionKummerImage hnz (a • kummerHom hnz P) := by
+      rw [← map_zsmul (kummerHom hnz) a P]
+      exact inTwoTorsionKummerImage_of_isTwoTorsion hnz hT
+    have ha_even : (2 : ℤ) ∣ a := by
+      by_contra ha_odd
+      rw [kummerClass_zsmul_odd ha_odd] at hkT
+      exact hP hkT
+    by_cases hzero : a = 0
+    · exact hzero
+    · rcases ha_even with ⟨a₁, rfl⟩
+      have hdouble : (2 * a₁) • P = a₁ • P + a₁ • P := by
+        rw [mul_zsmul, two_zsmul]
+      rw [hdouble] at hT
+      have hT₁ : IsTwoTorsionPoint (a₁ • P) := isTwoTorsionPoint_of_double hn hT
+      have hlt : a₁.natAbs < m := by
+        rw [← hm, Int.natAbs_mul]
+        have ha₁_pos : 0 < a₁.natAbs := Int.natAbs_pos.mpr (fun h => hzero (by omega))
+        change a₁.natAbs < 2 * a₁.natAbs
+        omega
+      have ha₁_zero : a₁ = 0 := ih a₁.natAbs hlt a₁ rfl hT₁
+      omega
+
+/-- **Machine-Checked Congruent Number and Genuine Infinite-Order Rational Point Proof for
+`n* = 93741635`** (both as a rational right triangle of area `93741635` and as an affine rational
+point `pt` on `congruentCurve 93741635` satisfying `¬ IsTwoTorsionPoint pt` and genuine infinite
+order `∀ m : ℤ, m ≠ 0 → m • pt ≠ 0`, constructed from the biquadratic witness
+`(13, 684, 13499, 7723)` on `(715585, 715585)`). -/
 theorem minCounterexample_congruent_and_infinite_order_point :
     IsCongruentNumber 93741635 ∧
-    (∃ pt : (congruentCurve 93741635).toAffine.Point, ¬ IsTwoTorsionPoint pt) := by
+    (∃ pt : (congruentCurve 93741635).toAffine.Point,
+      ¬ IsTwoTorsionPoint pt ∧ ∀ m : ℤ, m ≠ 0 → m • pt ≠ 0) := by
   constructor
   · refine ⟨(13499 * 7723 : ℚ) / (13 * 684),
             (2 * 93741635 * 13 * 684 : ℚ) / (13499 * 7723),
@@ -480,36 +530,55 @@ theorem minCounterexample_congruent_and_infinite_order_point :
             by norm_num, by norm_num, by norm_num, by norm_num⟩
   · have hn_pos : (0 : ℤ) < 93741635 := by norm_num
     have hn_nz : (93741635 : ℤ) ≠ 0 := ne_of_gt hn_pos
+    have hfive_prime : Nat.Prime 5 := by norm_num
     have hwit : BiquadraticTorsorEq 93741635 715585 715585 13 684 13499 7723 := by
       constructor <;> norm_num
     let pt := pointOfTorsorSolution hn_nz (by norm_num) hwit
-    refine ⟨pt, ?_⟩
-    intro htor
-    rcases (isTwoTorsionPoint_iff hn_nz pt).mp htor with h0 | h1 | h2 | h3
-    · dsimp [pt, pointOfTorsorSolution, mkCongruentPoint] at h0
-      exact WeierstrassCurve.Affine.Point.some_ne_zero _ h0
-    · dsimp [pt, pointOfTorsorSolution, originTorsionPoint, mkCongruentPoint] at h1
-      injection h1 with _ hy_eq
-      norm_num at hy_eq
-    · dsimp [pt, pointOfTorsorSolution, posTorsionPoint, mkCongruentPoint] at h2
-      injection h2 with _ hy_eq
-      norm_num at hy_eq
-    · dsimp [pt, pointOfTorsorSolution, negTorsionPoint, mkCongruentPoint] at h3
-      injection h3 with _ hy_eq
-      norm_num at hy_eq
+    have hP_ne_one : ratSquareClassOf (715585 : ℚ) (by norm_num) ≠ 1 :=
+      ratSquareClassOf_ne_one_of_prime_exact hfive_prime (by norm_num) (by norm_num) (by decide)
+    have hn_ne_one : ratSquareClassOf (93741635 : ℚ) (by norm_num) ≠ 1 :=
+      ratSquareClassOf_ne_one_of_prime_exact hfive_prime (by norm_num) (by norm_num) (by decide)
+    have hk_pt : kummerHom hn_nz pt =
+        Additive.ofMul (1, ratSquareClassOf (715585 : ℚ) (by norm_num)) := by
+      have hk := kummerHom_pointOfTorsorSolution hn_nz
+        (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) hwit
+      rw [hk]
+      apply congrArg Additive.ofMul
+      apply Prod.ext
+      · have hsq : ((715585 * 715585 : ℤ) : ℚ) = (715585 : ℚ) ^ 2 := by norm_num
+        simp_rw [hsq]
+        exact ratSquareClassOf_sq (by norm_num)
+      · rfl
+    have hnot_kummer : ¬ InTwoTorsionKummerImage hn_nz (kummerHom hn_nz pt) := by
+      rw [hk_pt]
+      exact not_inTwoTorsionKummerImage_of_fst_one hn_pos hn_ne_one hP_ne_one
+    have hinf_tor : ∀ a : ℤ, IsTwoTorsionPoint (a • pt) → a = 0 :=
+      infiniteOrder_of_kummerNonTorsion hn_pos pt hnot_kummer
+    refine ⟨pt, ?_, ?_⟩
+    · intro htor
+      have hone : IsTwoTorsionPoint ((1 : ℤ) • pt) := by simpa [one_zsmul] using htor
+      exact one_ne_zero (hinf_tor 1 hone)
+    · intro m hm hzero
+      have htor0 : IsTwoTorsionPoint (m • pt) := by
+        rw [hzero]
+        exact zero_add 0
+      exact hm (hinf_tor m htor0)
 
-/-- **Complete Machine-Checked Counterexample to Das–De–Mondal Theorem 1.2**
+/-- **Machine-Checked Arithmetic Counterexample to Das–De–Mondal Theorem 1.2**
 (`arXiv:2604.23482v1`, Theorem 1.2, p. 3):
 At `t = 4`, `primes = ![5, 13, 101, 109]` (`P* = 715585`), `q* = 131` (`n* = 93741635`), every
-hypothesis of Theorem 1.2 holds (`Even t`, distinct primes `p_i ≡ 5 (mod 8)` and `q* ≡ 3 (mod 8)`,
-`rank_{𝔽₂}(A_{P*}) = t - 1 = 3`, `(p_i / q*) = 1`, `AdelicShaTwoTorsorClasses n*` finite, and
-`n*` congruent with an infinite-order rational point on `E_{n*}`), while
-`h(-n*) = 2336 ≡ 32 (mod 64)` and `h(-P*) = 480 ≡ 32 (mod 64)` violate
-`h(-n*) ≡ h(-P*) + 2^(t + 1) (mod 2^(t + 2))`. -/
-theorem dasDeMondal_theorem_one_two_counterexample_verified :
+arithmetic hypothesis of Theorem 1.2 holds (`Even t`, `2 ≤ t`, distinct primes `p_i ≡ 5 (mod 8)`
+and `q* ≡ 3 (mod 8)`, `Squarefree P*`, `Squarefree n*`, `rank_{𝔽₂}(A_{P*}) = t - 1 = 3`,
+`(p_i / q*) = 1`, and `n*` congruent with a genuine infinite-order rational point
+`∀ m : ℤ, m ≠ 0 → m • pt ≠ 0` on `E_{n*}`), while `h(-n*) = 2336 ≡ 32 (mod 64)` and
+`h(-P*) = 480 ≡ 32 (mod 64)` violate `h(-n*) ≡ h(-P*) + 2^(t + 1) (mod 2^(t + 2))`.
+(Theorem 1.2's remaining Galois-cohomological hypothesis (c), finiteness of `Sha(E_n/ℚ)[2]`, holds
+externally for all nonzero squarefree `n` as a quotient of the finite `2`-Selmer group
+`Sel₂(E_n/ℚ)` by Silverman, *The Arithmetic of Elliptic Curves*, Ch. X, Theorem 4.2.) -/
+theorem dasDeMondal_theorem1_2_counterexample_verified :
     let t : ℕ := 4
     let primes := minCounterexamplePrimes
-    let hp := minCounterexamplePrimes_prime_and_mod_eight.1
+    let hp := minCounterexamplePrimes_prime_and_mod8.1
     let P : ℕ := (Finset.univ : Finset (Fin t)).prod primes
     let q : ℕ := 131
     let n : ℕ := P * q
@@ -518,27 +587,29 @@ theorem dasDeMondal_theorem_one_two_counterexample_verified :
     (∀ i : Fin t, primes i % 8 = 5) ∧
     q.Prime ∧ q % 8 = 3 ∧
     (∀ i : Fin t, primes i ≠ q) ∧
+    Squarefree P ∧ Squarefree n ∧
     (dasDeMondalMatrix primes hp).rank = t - 1 ∧
-    (∀ i : Fin t, @legendreSym q ⟨minCounterexample_legendre_residues_at_oneThreeOne.1⟩
+    (∀ i : Fin t, @legendreSym q ⟨minCounterexample_legendre_residues_at_131.1⟩
       (primes i : ℤ) = 1) ∧
-    (AdelicShaTwoTorsorClasses (n : ℤ)).Finite ∧
     IsCongruentNumber n ∧
-    (∃ pt : (congruentCurve (n : ℤ)).toAffine.Point, ¬ IsTwoTorsionPoint pt) ∧
+    (∃ pt : (congruentCurve (n : ℤ)).toAffine.Point,
+      ¬ IsTwoTorsionPoint pt ∧ ∀ m : ℤ, m ≠ 0 → m • pt ≠ 0) ∧
     ¬ (imagQuadFormClassNumber n ≡ imagQuadFormClassNumber P + 2 ^ (t + 1) [MOD 2 ^ (t + 2)]) := by
   dsimp only
   have hP_eq : (Finset.univ : Finset (Fin 4)).prod minCounterexamplePrimes = 715585 :=
-    minCounterexamplePrimes_prime_and_mod_eight.2.2.2
+    minCounterexamplePrimes_prime_and_mod8.2.2.2
   have hn_eq : (Finset.univ : Finset (Fin 4)).prod minCounterexamplePrimes * 131 = 93741635 := by
     rw [hP_eq]
   refine ⟨⟨2, rfl⟩, by omega,
-    minCounterexamplePrimes_prime_and_mod_eight.2.2.1,
-    minCounterexamplePrimes_prime_and_mod_eight.2.1,
-    minCounterexample_legendre_residues_at_oneThreeOne.1,
-    minCounterexample_legendre_residues_at_oneThreeOne.2.1,
-    minCounterexample_legendre_residues_at_oneThreeOne.2.2.1,
+    minCounterexamplePrimes_prime_and_mod8.2.2.1,
+    minCounterexamplePrimes_prime_and_mod8.2.1,
+    minCounterexample_legendre_residues_at_131.1,
+    minCounterexample_legendre_residues_at_131.2.1,
+    minCounterexample_legendre_residues_at_131.2.2.1,
+    by rw [hP_eq]; exact squarefree_minCounterexampleP,
+    by rw [hn_eq]; exact squarefree_minCounterexampleN,
     dasDeMondalMatrix_minCounterexample_rank,
-    minCounterexample_legendre_residues_at_oneThreeOne.2.2.2,
-    by rw [hn_eq]; exact adelicShaTwoTorsorClasses_finite (by norm_num),
+    minCounterexample_legendre_residues_at_131.2.2.2,
     by rw [hn_eq]; exact minCounterexample_congruent_and_infinite_order_point.1,
     by rw [hn_eq]; exact minCounterexample_congruent_and_infinite_order_point.2,
     ?_⟩

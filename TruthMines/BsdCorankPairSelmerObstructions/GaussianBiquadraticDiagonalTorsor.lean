@@ -108,7 +108,7 @@ theorem primaryQuarticSign_gaussianMul {U₁ V₁ U₂ V₂ : ℤ}
   rw [hmod]
   rcases ha with ha | ha <;> rcases hb with hb | hb <;> simp [ha, hb]
 
-theorem primaryGaussian_norm_mod_eight {U V : ℤ} (h : IsPrimaryGaussian U V) :
+theorem primaryGaussian_norm_mod8 {U V : ℤ} (h : IsPrimaryGaussian U V) :
     (U ^ 2 + V ^ 2) % 8 = if V % 4 = 0 then 1 else 5 := by
   rcases h with ⟨hU, hV, _⟩
   have hU_eq : U = 2 * (U / 2) + 1 := by omega
@@ -220,13 +220,13 @@ theorem quarticResidue_counterexampleQ₂_pos :
 
 /-- Exact biquadratic two-covering solution `(25, 4, 13339, 13323)` on `(P₀, P₀)` for
 `n₁ = 3790603195`. -/
-theorem biquadratic_witness_one_counterexampleN₁ :
+theorem biquadratic_witness1_counterexampleN₁ :
     BiquadraticTorsorEq counterexampleN₁ counterexampleP counterexampleP 25 4 13339 13323 := by
   constructor <;> norm_num [counterexampleN₁, counterexampleP]
 
 /-- Exact biquadratic two-covering solution `(2667, 4, 185 * 199, 1537 * 67)` on `(1537, 185)` for
 `n₁ = 3790603195`. -/
-theorem biquadratic_witness_two_counterexampleN₁ :
+theorem biquadratic_witness2_counterexampleN₁ :
     BiquadraticTorsorEq counterexampleN₁ 1537 185 2667 4 (185 * 199) (1537 * 67) := by
   constructor <;> norm_num [counterexampleN₁]
 
@@ -366,8 +366,8 @@ theorem freeRankPair_counterexampleN₁ :
   have hn_nz : counterexampleN₁ ≠ 0 := ne_of_gt hn_pos
   have h5p : Nat.Prime 5 := by norm_num
   have h13331p : Nat.Prime 13331 := by norm_num
-  let P₁ := pointOfTorsorSolution hn_nz (by norm_num) biquadratic_witness_one_counterexampleN₁
-  let P₂ := pointOfTorsorSolution hn_nz (by norm_num) biquadratic_witness_two_counterexampleN₁
+  let P₁ := pointOfTorsorSolution hn_nz (by norm_num) biquadratic_witness1_counterexampleN₁
+  let P₂ := pointOfTorsorSolution hn_nz (by norm_num) biquadratic_witness2_counterexampleN₁
   have hP_ne1 : ratSquareClassOf (counterexampleP : ℚ) (by norm_num [counterexampleP]) ≠ 1 :=
     ratSquareClassOf_ne_one_of_prime_exact h5p (by norm_num [counterexampleP])
       (by norm_num [counterexampleP]) (by decide)
@@ -397,7 +397,7 @@ theorem freeRankPair_counterexampleN₁ :
       Additive.ofMul (1, ratSquareClassOf (counterexampleP : ℚ) (by norm_num [counterexampleP])) := by
     have hk := kummerHom_pointOfTorsorSolution hn_nz
       (by norm_num [counterexampleP]) (by norm_num [counterexampleP])
-      (by norm_num) (by norm_num) (by norm_num) biquadratic_witness_one_counterexampleN₁
+      (by norm_num) (by norm_num) (by norm_num) biquadratic_witness1_counterexampleN₁
     rw [hk]
     congr 1; ext1
     · have : ((counterexampleP * counterexampleP : ℤ) : ℚ) = (counterexampleP : ℚ) ^ 2 := by
@@ -410,7 +410,7 @@ theorem freeRankPair_counterexampleN₁ :
         ratSquareClassOf (185 : ℚ) (by norm_num)) := by
     have hk := kummerHom_pointOfTorsorSolution hn_nz
       (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
-      biquadratic_witness_two_counterexampleN₁
+      biquadratic_witness2_counterexampleN₁
     rw [hk]
     apply congrArg Additive.ofMul
     apply Prod.ext

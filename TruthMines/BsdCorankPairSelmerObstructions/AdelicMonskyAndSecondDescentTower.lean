@@ -2033,7 +2033,7 @@ theorem adelicFourCoveringLift_survives_rankPair_twin :
 def boolFactor (b : Bool) (p : ℤ) : ℤ :=
   if b then p else 1
 
-private theorem dvd_two_five_thirtySeven_oneThreeNine_of_badSupported {d : ℤ}
+private theorem dvd_2_5_37_139_of_badSupported {d : ℤ}
     (hd : IsBadSupportedSquarefree 185 139 d) :
     d.natAbs ∣ 2 * 5 * 37 * 139 := by
   rcases hd with ⟨hd_nz, hd_sf, hd_pr⟩
@@ -2074,12 +2074,12 @@ private theorem dvd_two_five_thirtySeven_oneThreeNine_of_badSupported {d : ℤ}
   · have hqnat : p ∣ 139 := Int.natCast_dvd.mp (by simpa using hq)
     exact dvd_mul_of_dvd_right hqnat _
 
-private theorem badSupported_one_eight_five_cases {d : ℤ}
+private theorem badSupported_185_cases {d : ℤ}
     (hd : IsBadSupportedSquarefree 185 139 d) :
     ∃ s a₂ a₅ a₃₇ a₁₃₉ : Bool,
       d = (if s then 1 else -1) *
         boolFactor a₂ 2 * boolFactor a₅ 5 * boolFactor a₃₇ 37 * boolFactor a₁₃₉ 139 := by
-  have hdvd := dvd_two_five_thirtySeven_oneThreeNine_of_badSupported hd
+  have hdvd := dvd_2_5_37_139_of_badSupported hd
   have hpeel : ∀ (p q m : ℕ), p.Prime → p.Coprime q → m ∣ p * q →
       ∃ b : Bool, ∃ m' : ℕ, m' ∣ q ∧ (m : ℤ) = boolFactor b p * (m' : ℤ) := by
     intro p q m hp hcop hm
@@ -2301,7 +2301,7 @@ private theorem padicInt_valuation_eq_two_of_dvd_not_dvd {ℓ : ℕ} [hℓ : Fac
     exact h3 (Ideal.mem_span_singleton.mp ((PadicInt.mem_span_pow_iff_le_valuation x hx_nz 3).mpr (by omega)))
   omega
 
-private theorem padicTwo_odd_val_of_gaussianLift {d₃ : ℤ} (hd₃ : d₃ ≠ 0)
+private theorem padic2_odd_val_of_gaussianLift {d₃ : ℤ} (hd₃ : d₃ ≠ 0)
     {X Y Z W : ℤ_[2]} (hprim : ¬ (2 : ℤ_[2]) ∣ X ∨ ¬ (2 : ℤ_[2]) ∣ Y)
     (hZ : (185 : ℤ_[2]) * X ^ 2 + 139 * Y ^ 2 = Z ^ 2)
     (hW : (185 : ℤ_[2]) * X ^ 2 - 139 * Y ^ 2 = W ^ 2)
@@ -2753,7 +2753,7 @@ private theorem padic_branch_unitPartModP {p : ℕ} [hp : Fact p.Prime]
       simp [map_mul, map_pow, map_intCast]
     · exact absurd hx_mod0 hm
 
-private theorem padic_normalized_of_oneEightFive_oneThreeNine {ℓ : ℕ} [hℓ : Fact ℓ.Prime]
+private theorem padic_normalized_of_185_139 {ℓ : ℕ} [hℓ : Fact ℓ.Prime]
     (hℓ_dvd : (ℓ : ℤ) ∣ 185) (hℓ_sq : ¬ (ℓ : ℤ) ^ 2 ∣ 185)
     {d₁ d₃ : ℤ} {X Y Z W : ℤ_[ℓ]}
     (hprim : ¬ (ℓ : ℤ_[ℓ]) ∣ X ∨ ¬ (ℓ : ℤ_[ℓ]) ∣ Y)
@@ -2906,7 +2906,7 @@ private theorem partner_branch_eq {K : Type*} [Field K] {B B' C d u : K}
     _ = B * B' := mul_comm _ _
     _ = C ^ 2 := hprod
 
-private theorem modTwentyFiveCheck : ∀ xm zm wm : ZMod 25,
+private theorem mod25Check : ∀ xm zm wm : ZMod 25,
     185 * xm ^ 2 + 139 = zm ^ 2 → 185 * xm ^ 2 - 139 = wm ^ 2 →
     let l1 : ZMod 25 := 18 * zm + 185 * xm + 139
     let l1p : ZMod 25 := 18 * zm - 185 * xm - 139
@@ -2932,11 +2932,11 @@ private theorem modTwentyFiveCheck : ∀ xm zm wm : ZMod 25,
           (if B₁.val % 5 = 0 ↔ B₃.val % 5 = 0 then (2 : ZMod 5) else (1 : ZMod 5)) * u ^ 2)) := by
   decide
 
-private theorem zmodFive_sq_iff_of_mul_sq : ∀ (c a w u : ZMod 5), w ≠ 0 → u ≠ 0 →
+private theorem zmod5_sq_iff_of_mul_sq : ∀ (c a w u : ZMod 5), w ≠ 0 → u ≠ 0 →
     a * w ^ 2 = c * u ^ 2 → ((∃ r : ZMod 5, a = r ^ 2) ↔ (∃ r : ZMod 5, c = r ^ 2)) := by
   decide
 
-private theorem zmodFive_sThree_parity :
+private theorem zmod5_s3_parity :
     ∀ (sgn₃ b₃₇ b₁₃₉ : Bool) (c : Bool),
       ((∃ r : ZMod 5,
         ((((if sgn₃ then (1 : ℤ) else -1) * boolFactor true 2 * boolFactor b₃₇ 37 * boolFactor b₁₃₉ 139 : ℤ) : ZMod 5) = r ^ 2)) ↔
@@ -2944,7 +2944,7 @@ private theorem zmodFive_sThree_parity :
       c = b₃₇ := by
   decide
 
-private theorem zmodFive_sOne_parity :
+private theorem zmod5_s1_parity :
     ∀ (sgn₁ a₂ a₃₇ a₁₃₉ : Bool) (c₁ c₃ : Bool),
       ((∃ r : ZMod 5,
         ((((if sgn₁ then (1 : ℤ) else -1) * boolFactor a₂ 2 * boolFactor a₃₇ 37 * boolFactor a₁₃₉ 139 : ℤ) : ZMod 5) = r ^ 2)) ↔
@@ -2956,7 +2956,7 @@ private theorem zmodFive_sOne_parity :
 squarefree parameters `d₁ = (-1)^? 2^{a₂} 5^{a₅} 37^{a₃₇} 139^{a₁₃₉}` and
 `d₃ = (-1)^? 2^{b₂} 5^{b₅} 37^{b₃₇} 139^{b₁₃₉}` (with `b₂ = true` from `ℚ_[2]`) forces
 `b₅ = b₃₇` and `xor (xor a₂ a₅) (xor a₃₇ b₅) = true`. -/
-theorem padicFive_parity_of_lifts [Fact (Nat.Prime 5)]
+theorem padic5_parity_of_lifts [Fact (Nat.Prime 5)]
     {sgn₁ sgn₃ a₂ a₅ a₃₇ a₁₃₉ b₃₇ b₁₃₉ : Bool} {b₅ : Bool}
     (d₁ d₃ : ℤ)
     (hd₁_eq : d₁ = (if sgn₁ then (1 : ℤ) else -1) *
@@ -2972,7 +2972,7 @@ theorem padicFive_parity_of_lifts [Fact (Nat.Prime 5)]
   rcases hloc with ⟨x, y, z, w, hxy, hZ, hW, hL1, hL3⟩
   rcases exists_primitive_padicInt_of_padic_diagonal hxy hZ hW hL1 hL3 with
     ⟨X₀, Y₀, Z₀, W₀, hprim, hZ₀, hW₀, hL1₀, hL3₀⟩
-  rcases padic_normalized_of_oneEightFive_oneThreeNine (ℓ := 5) (by norm_num) (by norm_num)
+  rcases padic_normalized_of_185_139 (ℓ := 5) (by norm_num) (by norm_num)
     hprim hZ₀ hW₀ hL1₀ hL3₀ with ⟨X, Z, W, hZ₁, hW₁, hL1₁, hL3₁⟩
   let L₁ : ℤ_[5] := tangentFirst 185 139 1 1 18 X 1 Z
   let L₁' : ℤ_[5] := tangentFirstDual 185 139 1 1 18 X 1 Z
@@ -2998,7 +2998,7 @@ theorem padicFive_parity_of_lifts [Fact (Nat.Prime 5)]
   have hmW : 185 * xm ^ 2 - 139 = wm ^ 2 := by
     have h := congrArg (PadicInt.toZModPow (p := 5) 2) hW₁
     simpa [xm, wm, map_sub, map_mul, map_pow, map_ofNat] using h
-  obtain ⟨h101, h123, h301, h323, hpar25⟩ := modTwentyFiveCheck xm zm wm hmZ hmW
+  obtain ⟨h101, h123, h301, h323, hpar25⟩ := mod25Check xm zm wm hmZ hmW
   -- Factor d₁ = s₁ * 5^{a₅}, d₃ = s₃ * 5^{b₅}
   let s₁ : ℤ := (if sgn₁ then (1 : ℤ) else -1) *
     boolFactor a₂ 2 * boolFactor a₃₇ 37 * boolFactor a₁₃₉ 139
@@ -3327,20 +3327,20 @@ theorem padicFive_parity_of_lifts [Fact (Nat.Prime 5)]
     hpar25 (PadicInt.toZModPow 2 B₁) hB₁_mem' hB₁_mod (PadicInt.toZModPow 2 B₃) hB₃_mem' hB₃_mod
   have hsq_s3 : (∃ r : ZMod 5, (s₃ : ZMod 5) = r ^ 2) ↔
       (∃ r : ZMod 5, (if decide ((PadicInt.toZModPow 2 B₃).val % 5 = 0) then (1 : ZMod 5) else 2) = r ^ 2) := by
-    have h := zmodFive_sq_iff_of_mul_sq _ _ w₃ u₃ hw₃_nz hu₃_nz (hu₃.symm.trans hmod_u₃)
+    have h := zmod5_sq_iff_of_mul_sq _ _ w₃ u₃ hw₃_nz hu₃_nz (hu₃.symm.trans hmod_u₃)
     simpa using h
   have hsq_s1 : (∃ r : ZMod 5, (s₁ : ZMod 5) = r ^ 2) ↔
       (∃ r : ZMod 5, (if (decide ((PadicInt.toZModPow 2 B₁).val % 5 = 0) ↔
           decide ((PadicInt.toZModPow 2 B₃).val % 5 = 0)) then (2 : ZMod 5) else 1) = r ^ 2) := by
-    have h := zmodFive_sq_iff_of_mul_sq _ _ w₁ u₁ hw₁_nz hu₁_nz (hu₁.symm.trans hmod_u₁)
+    have h := zmod5_sq_iff_of_mul_sq _ _ w₁ u₁ hw₁_nz hu₁_nz (hu₁.symm.trans hmod_u₁)
     simpa using h
   have hb₅_eq : b₅ = b₃₇ := by
     rw [hb₅]
-    exact zmodFive_sThree_parity sgn₃ b₃₇ b₁₃₉ (decide ((PadicInt.toZModPow 2 B₃).val % 5 = 0))
+    exact zmod5_s3_parity sgn₃ b₃₇ b₁₃₉ (decide ((PadicInt.toZModPow 2 B₃).val % 5 = 0))
       (by simpa [s₃] using hsq_s3)
   have hxor_eq : xor (xor a₂ a₅) (xor a₃₇ b₅) = true := by
     rw [ha₅, hb₅]
-    exact zmodFive_sOne_parity sgn₁ a₂ a₃₇ a₁₃₉
+    exact zmod5_s1_parity sgn₁ a₂ a₃₇ a₁₃₉
       (decide ((PadicInt.toZModPow 2 B₁).val % 5 = 0))
       (decide ((PadicInt.toZModPow 2 B₃).val % 5 = 0))
       (by simpa [s₁] using hsq_s1)
@@ -3350,37 +3350,37 @@ theorem padicFive_parity_of_lifts [Fact (Nat.Prime 5)]
 ## Section C: `ℓ = 37` Parity Law and the Complete Adelic `4`-Covering Obstruction
 -/
 
-private def zLiftThirtySeven (x₀ : Fin 37) (bZ : Bool) : ZMod (37 ^ 2) :=
+private def zLift37 (x₀ : Fin 37) (bZ : Bool) : ZMod (37 ^ 2) :=
   let z₀ : ℤ := if bZ then 19 else 18
   let r : ℤ := ((185 * (x₀.val : ℤ) ^ 2 + 139 - z₀ ^ 2) / 37) % 37
   let k : ℤ := if bZ then r else -r
   ((z₀ + 37 * k : ℤ) : ZMod (37 ^ 2))
 
-private def wLiftThirtySeven (x₀ : Fin 37) (bW : Bool) : ZMod (37 ^ 2) :=
+private def wLift37 (x₀ : Fin 37) (bW : Bool) : ZMod (37 ^ 2) :=
   let w₀ : ℤ := if bW then 34 else 3
   let r : ℤ := ((185 * (x₀.val : ℤ) ^ 2 - 139 - w₀ ^ 2) / 37) % 37
   let k : ℤ := if bW then 6 * r else -6 * r
   ((w₀ + 37 * k : ℤ) : ZMod (37 ^ 2))
 
-private theorem zmodThirtySeven_sq_rem : ∀ z : ZMod 37,
+private theorem zmod37_sq_rem : ∀ z : ZMod 37,
     z ^ 2 = (139 : ZMod 37) → z = 18 ∨ z = 19 := by
   decide
 
-private theorem zmodThirtySeven_sq_rem_neg : ∀ w : ZMod 37,
+private theorem zmod37_sq_rem_neg : ∀ w : ZMod 37,
     w ^ 2 = (-139 : ZMod 37) → w = 3 ∨ w = 34 := by
   decide
 
-private theorem zLiftThirtySeven_sq :
+private theorem zLift37_sq :
     ∀ (x₀ : Fin 37) (bZ : Bool),
-      185 * (x₀.val : ZMod (37 ^ 2)) ^ 2 + 139 = (zLiftThirtySeven x₀ bZ) ^ 2 := by
+      185 * (x₀.val : ZMod (37 ^ 2)) ^ 2 + 139 = (zLift37 x₀ bZ) ^ 2 := by
   decide
 
-private theorem wLiftThirtySeven_sq :
+private theorem wLift37_sq :
     ∀ (x₀ : Fin 37) (bW : Bool),
-      185 * (x₀.val : ZMod (37 ^ 2)) ^ 2 - 139 = (wLiftThirtySeven x₀ bW) ^ 2 := by
+      185 * (x₀.val : ZMod (37 ^ 2)) ^ 2 - 139 = (wLift37 x₀ bW) ^ 2 := by
   decide
 
-private theorem zmodThirtySeven_lift_eq_of_sq_eq (z₀ inv a b : ZMod (37 ^ 2))
+private theorem zmod37_lift_eq_of_sq_eq (z₀ inv a b : ZMod (37 ^ 2))
     (hinv : inv * (2 * z₀ * 37) = 37)
     (hsq : (z₀ + 37 * a) ^ 2 = (z₀ + 37 * b) ^ 2) :
     z₀ + 37 * a = z₀ + 37 * b := by
@@ -3396,48 +3396,48 @@ private theorem zmodThirtySeven_lift_eq_of_sq_eq (z₀ inv a b : ZMod (37 ^ 2))
   calc z₀ + 37 * a = (z₀ + 37 * b) + 37 * (a - b) := by ring
     _ = z₀ + 37 * b := by rw [h37ab, add_zero]
 
-private theorem zLiftThirtySeven_unique_aux
+private theorem zLift37_unique_aux
     (x₀ k : Fin 37) (bZ : Bool) :
     let z : ZMod (37 ^ 2) := ((if bZ then (19 : ℤ) else 18) : ZMod (37 ^ 2)) + 37 * (k.val : ZMod (37 ^ 2))
     185 * (x₀.val : ZMod (37 ^ 2)) ^ 2 + 139 = z ^ 2 →
-    z = zLiftThirtySeven x₀ bZ := by
+    z = zLift37 x₀ bZ := by
   intro z hz
-  have hL := zLiftThirtySeven_sq x₀ bZ
-  have heq : z ^ 2 = (zLiftThirtySeven x₀ bZ) ^ 2 := hz.symm.trans hL
+  have hL := zLift37_sq x₀ bZ
+  have heq : z ^ 2 = (zLift37 x₀ bZ) ^ 2 := hz.symm.trans hL
   cases bZ
-  · dsimp [z, zLiftThirtySeven] at heq ⊢
+  · dsimp [z, zLift37] at heq ⊢
     push_cast at heq ⊢
-    exact zmodThirtySeven_lift_eq_of_sq_eq 18 (-1) _ _ (by decide) heq
-  · dsimp [z, zLiftThirtySeven] at heq ⊢
+    exact zmod37_lift_eq_of_sq_eq 18 (-1) _ _ (by decide) heq
+  · dsimp [z, zLift37] at heq ⊢
     push_cast at heq ⊢
-    exact zmodThirtySeven_lift_eq_of_sq_eq 19 1 _ _ (by decide) heq
+    exact zmod37_lift_eq_of_sq_eq 19 1 _ _ (by decide) heq
 
-private theorem wLiftThirtySeven_unique_aux
+private theorem wLift37_unique_aux
     (x₀ k : Fin 37) (bW : Bool) :
     let w : ZMod (37 ^ 2) := ((if bW then (34 : ℤ) else 3) : ZMod (37 ^ 2)) + 37 * (k.val : ZMod (37 ^ 2))
     185 * (x₀.val : ZMod (37 ^ 2)) ^ 2 - 139 = w ^ 2 →
-    w = wLiftThirtySeven x₀ bW := by
+    w = wLift37 x₀ bW := by
   intro w hw
-  have hL := wLiftThirtySeven_sq x₀ bW
-  have heq : w ^ 2 = (wLiftThirtySeven x₀ bW) ^ 2 := hw.symm.trans hL
+  have hL := wLift37_sq x₀ bW
+  have heq : w ^ 2 = (wLift37 x₀ bW) ^ 2 := hw.symm.trans hL
   cases bW
-  · dsimp [w, wLiftThirtySeven] at heq ⊢
+  · dsimp [w, wLift37] at heq ⊢
     push_cast at heq ⊢
-    exact zmodThirtySeven_lift_eq_of_sq_eq 3 (-6) _ _ (by decide) heq
-  · dsimp [w, wLiftThirtySeven] at heq ⊢
+    exact zmod37_lift_eq_of_sq_eq 3 (-6) _ _ (by decide) heq
+  · dsimp [w, wLift37] at heq ⊢
     push_cast at heq ⊢
-    exact zmodThirtySeven_lift_eq_of_sq_eq 34 6 _ _ (by decide) heq
+    exact zmod37_lift_eq_of_sq_eq 34 6 _ _ (by decide) heq
 
-private theorem zmodThirtySeven_split (z : ZMod (37 ^ 2)) :
+private theorem zmod37_split (z : ZMod (37 ^ 2)) :
     z = ((z.val % 37 : ℕ) : ZMod (37 ^ 2)) + 37 * ((z.val / 37 : ℕ) : ZMod (37 ^ 2)) := by
   have h : z.val = z.val % 37 + 37 * (z.val / 37) := (Nat.mod_add_div z.val 37).symm
   calc z = (z.val : ZMod (37 ^ 2)) := (ZMod.natCast_zmod_val z).symm
     _ = ((z.val % 37 + 37 * (z.val / 37) : ℕ) : ZMod (37 ^ 2)) := by rw [← h]
     _ = ((z.val % 37 : ℕ) : ZMod (37 ^ 2)) + 37 * ((z.val / 37 : ℕ) : ZMod (37 ^ 2)) := by push_cast; ring
 
-private theorem zLiftThirtySeven_unique (x₀ : Fin 37) (z : ZMod (37 ^ 2))
+private theorem zLift37_unique (x₀ : Fin 37) (z : ZMod (37 ^ 2))
     (hz : 185 * (x₀.val : ZMod (37 ^ 2)) ^ 2 + 139 = z ^ 2) :
-    z = zLiftThirtySeven x₀ false ∨ z = zLiftThirtySeven x₀ true := by
+    z = zLift37 x₀ false ∨ z = zLift37 x₀ true := by
   have hmod : (z.val : ZMod 37) ^ 2 = 139 := by
     let φ := ZMod.castHom (by norm_num : 37 ∣ 37 ^ 2) (ZMod 37)
     have hz' := congrArg φ hz
@@ -3448,10 +3448,10 @@ private theorem zLiftThirtySeven_unique (x₀ : Fin 37) (z : ZMod (37 ^ 2))
       simp [φ]
     rw [hφz] at hz'
     exact hz'.symm
-  have hrem := zmodThirtySeven_sq_rem (z.val : ZMod 37) hmod
+  have hrem := zmod37_sq_rem (z.val : ZMod 37) hmod
   have hlt : z.val / 37 < 37 := Nat.div_lt_of_lt_mul (by simpa [sq] using z.val_lt)
   let k : Fin 37 := ⟨z.val / 37, hlt⟩
-  have hsplit := zmodThirtySeven_split z
+  have hsplit := zmod37_split z
   rcases hrem with h18 | h19
   · left
     have hrem18 : z.val % 37 = 18 := by
@@ -3462,7 +3462,7 @@ private theorem zLiftThirtySeven_unique (x₀ : Fin 37) (z : ZMod (37 ^ 2))
     have hzeq : z = ((if false then (19 : ℤ) else 18) : ZMod (37 ^ 2)) + 37 * (k.val : ZMod (37 ^ 2)) := by
       rw [hsplit, hrem18]; simp [k]
     rw [hzeq]
-    exact zLiftThirtySeven_unique_aux x₀ k false (by rw [← hzeq]; exact hz)
+    exact zLift37_unique_aux x₀ k false (by rw [← hzeq]; exact hz)
   · right
     have hrem19 : z.val % 37 = 19 := by
       have h0 : ((z.val % 37 : ℕ) : ZMod 37) = (19 : ℕ) := by simpa [ZMod.natCast_mod] using h19
@@ -3472,11 +3472,11 @@ private theorem zLiftThirtySeven_unique (x₀ : Fin 37) (z : ZMod (37 ^ 2))
     have hzeq : z = ((if true then (19 : ℤ) else 18) : ZMod (37 ^ 2)) + 37 * (k.val : ZMod (37 ^ 2)) := by
       rw [hsplit, hrem19]; simp [k]
     rw [hzeq]
-    exact zLiftThirtySeven_unique_aux x₀ k true (by rw [← hzeq]; exact hz)
+    exact zLift37_unique_aux x₀ k true (by rw [← hzeq]; exact hz)
 
-private theorem wLiftThirtySeven_unique (x₀ : Fin 37) (w : ZMod (37 ^ 2))
+private theorem wLift37_unique (x₀ : Fin 37) (w : ZMod (37 ^ 2))
     (hw : 185 * (x₀.val : ZMod (37 ^ 2)) ^ 2 - 139 = w ^ 2) :
-    w = wLiftThirtySeven x₀ false ∨ w = wLiftThirtySeven x₀ true := by
+    w = wLift37 x₀ false ∨ w = wLift37 x₀ true := by
   have hmod : (w.val : ZMod 37) ^ 2 = -139 := by
     let φ := ZMod.castHom (by norm_num : 37 ∣ 37 ^ 2) (ZMod 37)
     have hw' := congrArg φ hw
@@ -3487,10 +3487,10 @@ private theorem wLiftThirtySeven_unique (x₀ : Fin 37) (w : ZMod (37 ^ 2))
       simp [φ]
     rw [hφw] at hw'
     exact hw'.symm
-  have hrem := zmodThirtySeven_sq_rem_neg (w.val : ZMod 37) hmod
+  have hrem := zmod37_sq_rem_neg (w.val : ZMod 37) hmod
   have hlt : w.val / 37 < 37 := Nat.div_lt_of_lt_mul (by simpa [sq] using w.val_lt)
   let k : Fin 37 := ⟨w.val / 37, hlt⟩
-  have hsplit := zmodThirtySeven_split w
+  have hsplit := zmod37_split w
   rcases hrem with h3 | h34
   · left
     have hrem3 : w.val % 37 = 3 := by
@@ -3501,7 +3501,7 @@ private theorem wLiftThirtySeven_unique (x₀ : Fin 37) (w : ZMod (37 ^ 2))
     have hweq : w = ((if false then (34 : ℤ) else 3) : ZMod (37 ^ 2)) + 37 * (k.val : ZMod (37 ^ 2)) := by
       rw [hsplit, hrem3]; simp [k]
     rw [hweq]
-    exact wLiftThirtySeven_unique_aux x₀ k false (by rw [← hweq]; exact hw)
+    exact wLift37_unique_aux x₀ k false (by rw [← hweq]; exact hw)
   · right
     have hrem34 : w.val % 37 = 34 := by
       have h0 : ((w.val % 37 : ℕ) : ZMod 37) = (34 : ℕ) := by simpa [ZMod.natCast_mod] using h34
@@ -3511,20 +3511,20 @@ private theorem wLiftThirtySeven_unique (x₀ : Fin 37) (w : ZMod (37 ^ 2))
     have hweq : w = ((if true then (34 : ℤ) else 3) : ZMod (37 ^ 2)) + 37 * (k.val : ZMod (37 ^ 2)) := by
       rw [hsplit, hrem34]; simp [k]
     rw [hweq]
-    exact wLiftThirtySeven_unique_aux x₀ k true (by rw [← hweq]; exact hw)
+    exact wLift37_unique_aux x₀ k true (by rw [← hweq]; exact hw)
 
-private def isSqModThirtySeven (x : ZMod 37) : Bool :=
+private def isSqMod37 (x : ZMod 37) : Bool :=
   (List.finRange 37).any (fun r ↦ r ^ 2 == x)
 
-private theorem isSqModThirtySeven_iff : ∀ x : ZMod 37,
-    isSqModThirtySeven x = true ↔ ∃ r : ZMod 37, x = r ^ 2 := by
+private theorem isSqMod37_iff : ∀ x : ZMod 37,
+    isSqMod37 x = true ↔ ∃ r : ZMod 37, x = r ^ 2 := by
   decide
 
-private theorem modOneThreeSixNineCheck_nz :
+private theorem mod1369Check_nz :
     ∀ (x₀ : Fin 37) (bZ bW : Bool),
       let xm : ZMod (37 ^ 2) := (x₀.val : ZMod (37 ^ 2))
-      let zm := zLiftThirtySeven x₀ bZ
-      let wm := wLiftThirtySeven x₀ bW
+      let zm := zLift37 x₀ bZ
+      let wm := wLift37 x₀ bW
       ((18 * zm + 185 * xm + 139) * (zm + wm) ≠ 0 ∨
         185 * 139 * (18 * zm - 185 * xm - 139) * (zm + wm) ≠ 0) ∧
       (2 * 139 * (18 * zm + 185 * xm + 139) * (zm - wm) ≠ 0 ∨
@@ -3535,11 +3535,11 @@ private theorem modOneThreeSixNineCheck_nz :
         2 * 139 * (2 * 185 * xm + 3 * zm + 19 * wm) * (zm - wm) ≠ 0) := by
   decide
 
-private theorem modOneThreeSixNineCheck_sq :
+private theorem mod1369Check_sq :
     ∀ (x₀ : Fin 37) (bZ bW : Bool),
       let xm : ZMod (37 ^ 2) := (x₀.val : ZMod (37 ^ 2))
-      let zm := zLiftThirtySeven x₀ bZ
-      let wm := wLiftThirtySeven x₀ bW
+      let zm := zLift37 x₀ bZ
+      let wm := wLift37 x₀ bW
       let b1 : List (ZMod (37 ^ 2)) :=
         [(18 * zm + 185 * xm + 139) * (zm + wm),
          185 * 139 * (18 * zm - 185 * xm - 139) * (zm + wm),
@@ -3550,12 +3550,12 @@ private theorem modOneThreeSixNineCheck_sq :
          (2 * 185 * xm + 3 * zm + 19 * wm) * (zm + wm),
          2 * 139 * (2 * 185 * xm - 3 * zm - 19 * wm) * (zm - wm),
          2 * 139 * (2 * 185 * xm + 3 * zm + 19 * wm) * (zm - wm)]
-      b3.all (fun B₃ ↦ B₃ == 0 || (isSqModThirtySeven (unitPartModP 37 B₃) == decide (B₃.val % 37 = 0))) = true ∧
+      b3.all (fun B₃ ↦ B₃ == 0 || (isSqMod37 (unitPartModP 37 B₃) == decide (B₃.val % 37 = 0))) = true ∧
       b1.all (fun B₁ ↦ B₁ == 0 || b3.all (fun B₃ ↦ B₃ == 0 ||
-        (isSqModThirtySeven (unitPartModP 37 B₁) == (decide (B₁.val % 37 = 0) == decide (B₃.val % 37 = 0))))) = true := by
+        (isSqMod37 (unitPartModP 37 B₁) == (decide (B₁.val % 37 = 0) == decide (B₃.val % 37 = 0))))) = true := by
   decide
 
-private theorem zmodThirtySeven_sq_iff_of_mul_sq [Fact (Nat.Prime 37)] (a b w u : ZMod 37)
+private theorem zmod37_sq_iff_of_mul_sq [Fact (Nat.Prime 37)] (a b w u : ZMod 37)
     (hw : w ≠ 0) (hu : u ≠ 0) (h : a * w ^ 2 = b * u ^ 2) :
     (∃ r : ZMod 37, a = r ^ 2) ↔ (∃ r : ZMod 37, b = r ^ 2) := by
   constructor
@@ -3572,21 +3572,21 @@ private theorem zmodThirtySeven_sq_iff_of_mul_sq [Fact (Nat.Prime 37)] (a b w u 
       _ = (r ^ 2 * u ^ 2) * (w ^ 2)⁻¹ := by rw [h]
       _ = (r * u * w⁻¹) ^ 2 := by ring
 
-private theorem zmodThirtySeven_sThree_parity (sgn₃ b₅ b₁₃₉ c₃ : Bool)
+private theorem zmod37_sThree_parity (sgn₃ b₅ b₁₃₉ c₃ : Bool)
     (h : (∃ r : ZMod 37, ((if sgn₃ then (1 : ℤ) else -1) *
         boolFactor true 2 * boolFactor b₅ 5 * boolFactor b₁₃₉ 139 : ZMod 37) = r ^ 2) ↔
       (∃ r : ZMod 37, (if c₃ then (1 : ZMod 37) else 2) = r ^ 2)) :
     c₃ = b₅ := by
   cases sgn₃ <;> cases b₅ <;> cases b₁₃₉ <;> cases c₃ <;> revert h <;> decide
 
-private theorem zmodThirtySeven_sOne_parity (sgn₁ a₂ a₅ a₁₃₉ c₁ c₃ : Bool)
+private theorem zmod37_sOne_parity (sgn₁ a₂ a₅ a₁₃₉ c₁ c₃ : Bool)
     (h : (∃ r : ZMod 37, ((if sgn₁ then (1 : ℤ) else -1) *
         boolFactor a₂ 2 * boolFactor a₅ 5 * boolFactor a₁₃₉ 139 : ZMod 37) = r ^ 2) ↔
       (∃ r : ZMod 37, (if (c₁ ↔ c₃) then (1 : ZMod 37) else 2) = r ^ 2)) :
     xor (xor a₂ a₅) (xor c₁ c₃) = false := by
   cases sgn₁ <;> cases a₂ <;> cases a₅ <;> cases a₁₃₉ <;> cases c₁ <;> cases c₃ <;> revert h <;> decide
 
-private theorem modOneThreeSixNineCheck_of_zm_wm (xm zm wm : ZMod (37 ^ 2))
+private theorem mod1369Check_of_zm_wm (xm zm wm : ZMod (37 ^ 2))
     (hmZ : 185 * xm ^ 2 + 139 = zm ^ 2) (hmW : 185 * xm ^ 2 - 139 = wm ^ 2) :
     ((18 * zm + 185 * xm + 139) * (zm + wm) ≠ 0 ∨
       185 * 139 * (18 * zm - 185 * xm - 139) * (zm + wm) ≠ 0) ∧
@@ -3600,7 +3600,7 @@ private theorem modOneThreeSixNineCheck_of_zm_wm (xm zm wm : ZMod (37 ^ 2))
       (2 * 185 * xm + 3 * zm + 19 * wm) * (zm + wm),
       2 * 139 * (2 * 185 * xm - 3 * zm - 19 * wm) * (zm - wm),
       2 * 139 * (2 * 185 * xm + 3 * zm + 19 * wm) * (zm - wm)].all
-        (fun B₃ ↦ B₃ == 0 || (isSqModThirtySeven (unitPartModP 37 B₃) == decide (B₃.val % 37 = 0))) = true) ∧
+        (fun B₃ ↦ B₃ == 0 || (isSqMod37 (unitPartModP 37 B₃) == decide (B₃.val % 37 = 0))) = true) ∧
     ([(18 * zm + 185 * xm + 139) * (zm + wm),
       185 * 139 * (18 * zm - 185 * xm - 139) * (zm + wm),
       2 * 139 * (18 * zm + 185 * xm + 139) * (zm - wm),
@@ -3611,11 +3611,11 @@ private theorem modOneThreeSixNineCheck_of_zm_wm (xm zm wm : ZMod (37 ^ 2))
            2 * 139 * (2 * 185 * xm - 3 * zm - 19 * wm) * (zm - wm),
            2 * 139 * (2 * 185 * xm + 3 * zm + 19 * wm) * (zm - wm)].all
             (fun B₃ ↦ B₃ == 0 ||
-              (isSqModThirtySeven (unitPartModP 37 B₁) == (decide (B₁.val % 37 = 0) == decide (B₃.val % 37 = 0))))) = true) := by
+              (isSqMod37 (unitPartModP 37 B₁) == (decide (B₁.val % 37 = 0) == decide (B₃.val % 37 = 0))))) = true) := by
   let x₀ : Fin 37 := ⟨xm.val % 37, Nat.mod_lt _ (by decide)⟩
   let t : Fin 37 := ⟨xm.val / 37, Nat.div_lt_of_lt_mul (by simpa [sq] using xm.val_lt)⟩
   have hxm_split : xm = (x₀.val : ZMod (37 ^ 2)) + 37 * (t.val : ZMod (37 ^ 2)) :=
-    zmodThirtySeven_split xm
+    zmod37_split xm
   have h185_37 : (185 : ZMod (37 ^ 2)) * 37 = 0 := by decide
   have h37_sq : (37 : ZMod (37 ^ 2)) ^ 2 = 0 := by decide
   have h185xm : 185 * xm = 185 * (x₀.val : ZMod (37 ^ 2)) := by
@@ -3634,24 +3634,24 @@ private theorem modOneThreeSixNineCheck_of_zm_wm (xm zm wm : ZMod (37 ^ 2))
       _ = 185 * (x₀.val : ZMod (37 ^ 2)) ^ 2 := by rw [h185_37, h37_sq]; ring
   rw [h185xm2] at hmZ hmW
   rw [h2_185xm, h185xm]
-  rcases zLiftThirtySeven_unique x₀ zm hmZ with hzm | hzm
-  all_goals rcases wLiftThirtySeven_unique x₀ wm hmW with hwm | hwm
+  rcases zLift37_unique x₀ zm hmZ with hzm | hzm
+  all_goals rcases wLift37_unique x₀ wm hmW with hwm | hwm
   all_goals
     rw [hzm, hwm]
-    exact ⟨(modOneThreeSixNineCheck_nz x₀ _ _).1,
-      (modOneThreeSixNineCheck_nz x₀ _ _).2.1,
-      (modOneThreeSixNineCheck_nz x₀ _ _).2.2.1,
-      (modOneThreeSixNineCheck_nz x₀ _ _).2.2.2,
-      (modOneThreeSixNineCheck_sq x₀ _ _).1,
-      (modOneThreeSixNineCheck_sq x₀ _ _).2⟩
+    exact ⟨(mod1369Check_nz x₀ _ _).1,
+      (mod1369Check_nz x₀ _ _).2.1,
+      (mod1369Check_nz x₀ _ _).2.2.1,
+      (mod1369Check_nz x₀ _ _).2.2.2,
+      (mod1369Check_sq x₀ _ _).1,
+      (mod1369Check_sq x₀ _ _).2⟩
 
 /-- At `ℓ = 37`, any local `4`-covering lift `(d₁, d₃)` on `E_{185 * 139}` with bad-supported
 squarefree parameters (and `b₂ = true` from `ℚ_[2]`) forces `b₅ = b₃₇` and
 `xor (xor a₂ a₅) (xor a₃₇ b₃₇) = false`, directly contradicting the `ℓ = 5` parity law. -/
-private theorem zmodThirtySeven_two_not_sq : ¬ ∃ r : ZMod 37, (2 : ZMod 37) = r ^ 2 := by
-  rw [← isSqModThirtySeven_iff]; decide
+private theorem zmod37_two_not_sq : ¬ ∃ r : ZMod 37, (2 : ZMod 37) = r ^ 2 := by
+  rw [← isSqMod37_iff]; decide
 
-theorem padicThirtySeven_parity_of_lifts [Fact (Nat.Prime 37)]
+theorem padic37_parity_of_lifts [Fact (Nat.Prime 37)]
     {sgn₁ sgn₃ a₂ a₅ a₃₇ a₁₃₉ b₅ b₃₇ b₁₃₉ : Bool}
     (d₁ d₃ : ℤ)
     (hd₁_eq : d₁ = (if sgn₁ then (1 : ℤ) else -1) *
@@ -3667,7 +3667,7 @@ theorem padicThirtySeven_parity_of_lifts [Fact (Nat.Prime 37)]
   rcases hloc with ⟨x, y, z, w, hxy, hZ, hW, hL1, hL3⟩
   rcases exists_primitive_padicInt_of_padic_diagonal hxy hZ hW hL1 hL3 with
     ⟨X₀, Y₀, Z₀, W₀, hprim, hZ₀, hW₀, hL1₀, hL3₀⟩
-  rcases padic_normalized_of_oneEightFive_oneThreeNine (ℓ := 37) (by norm_num) (by norm_num)
+  rcases padic_normalized_of_185_139 (ℓ := 37) (by norm_num) (by norm_num)
     hprim hZ₀ hW₀ hL1₀ hL3₀ with ⟨X, Z, W, hZ₁, hW₁, hL1₁, hL3₁⟩
   let L₁ : ℤ_[37] := tangentFirst 185 139 1 1 18 X 1 Z
   let L₁' : ℤ_[37] := tangentFirstDual 185 139 1 1 18 X 1 Z
@@ -3694,7 +3694,7 @@ theorem padicThirtySeven_parity_of_lifts [Fact (Nat.Prime 37)]
     have h := congrArg (PadicInt.toZModPow (p := 37) 2) hW₁
     simpa [xm, wm, map_sub, map_mul, map_pow, map_ofNat] using h
   obtain ⟨h101, h123, h301, h323, hsq3_all, hsq1_all⟩ :=
-    modOneThreeSixNineCheck_of_zm_wm xm zm wm hmZ hmW
+    mod1369Check_of_zm_wm xm zm wm hmZ hmW
   -- Factor d₁ = s₁ * 37^{a₃₇}, d₃ = s₃ * 37^{b₃₇}
   let s₁ : ℤ := (if sgn₁ then (1 : ℤ) else -1) *
     boolFactor a₂ 2 * boolFactor a₅ 5 * boolFactor a₁₃₉ 139
@@ -4024,14 +4024,14 @@ theorem padicThirtySeven_parity_of_lifts [Fact (Nat.Prime 37)]
     simp only [Bool.or_eq_true, beq_iff_eq, hB₃_mod, false_or] at hmem
     have hsq_u3 : (∃ r : ZMod 37, unitPartModP 37 (PadicInt.toZModPow 2 B₃) = r ^ 2) ↔
         (∃ r : ZMod 37, (if decide ((PadicInt.toZModPow 2 B₃).val % 37 = 0) then (1 : ZMod 37) else 2) = r ^ 2) := by
-      rw [← isSqModThirtySeven_iff, hmem]
+      rw [← isSqMod37_iff, hmem]
       have h1sq : ∃ r : ZMod 37, (1 : ZMod 37) = r ^ 2 := ⟨1, by ring⟩
-      have h2nsq : ¬ ∃ r : ZMod 37, (2 : ZMod 37) = r ^ 2 := zmodThirtySeven_two_not_sq
+      have h2nsq : ¬ ∃ r : ZMod 37, (2 : ZMod 37) = r ^ 2 := zmod37_two_not_sq
       cases decide ((PadicInt.toZModPow 2 B₃).val % 37 = 0) <;> simp [h1sq, h2nsq]
     have hmul : (∃ r : ZMod 37, unitPartModP 37 (PadicInt.toZModPow 2 B₃) = r ^ 2) ↔
         (∃ r : ZMod 37, (s₃ : ZMod 37) = r ^ 2) := by
       have h1 : (1 : ZMod 37) ≠ 0 := one_ne_zero
-      exact zmodThirtySeven_sq_iff_of_mul_sq _ _ 1 w₃ h1 hw₃_nz (by simpa using hu₃)
+      exact zmod37_sq_iff_of_mul_sq _ _ 1 w₃ h1 hw₃_nz (by simpa using hu₃)
     exact hmul.symm.trans hsq_u3
   have hsq_s1 : (∃ r : ZMod 37, (s₁ : ZMod 37) = r ^ 2) ↔
       (∃ r : ZMod 37, (if (decide ((PadicInt.toZModPow 2 B₁).val % 37 = 0) ↔
@@ -4043,23 +4043,23 @@ theorem padicThirtySeven_parity_of_lifts [Fact (Nat.Prime 37)]
     have hsq_u1 : (∃ r : ZMod 37, unitPartModP 37 (PadicInt.toZModPow 2 B₁) = r ^ 2) ↔
         (∃ r : ZMod 37, (if (decide ((PadicInt.toZModPow 2 B₁).val % 37 = 0) ↔
             decide ((PadicInt.toZModPow 2 B₃).val % 37 = 0)) then (1 : ZMod 37) else 2) = r ^ 2) := by
-      rw [← isSqModThirtySeven_iff, hmem]
+      rw [← isSqMod37_iff, hmem]
       have h1sq : ∃ r : ZMod 37, (1 : ZMod 37) = r ^ 2 := ⟨1, by ring⟩
-      have h2nsq : ¬ ∃ r : ZMod 37, (2 : ZMod 37) = r ^ 2 := zmodThirtySeven_two_not_sq
+      have h2nsq : ¬ ∃ r : ZMod 37, (2 : ZMod 37) = r ^ 2 := zmod37_two_not_sq
       cases decide ((PadicInt.toZModPow 2 B₁).val % 37 = 0) <;>
         cases decide ((PadicInt.toZModPow 2 B₃).val % 37 = 0) <;> simp [h1sq, h2nsq]
     have hmul : (∃ r : ZMod 37, unitPartModP 37 (PadicInt.toZModPow 2 B₁) = r ^ 2) ↔
         (∃ r : ZMod 37, (s₁ : ZMod 37) = r ^ 2) := by
       have h1 : (1 : ZMod 37) ≠ 0 := one_ne_zero
-      exact zmodThirtySeven_sq_iff_of_mul_sq _ _ 1 w₁ h1 hw₁_nz (by simpa using hu₁)
+      exact zmod37_sq_iff_of_mul_sq _ _ 1 w₁ h1 hw₁_nz (by simpa using hu₁)
     exact hmul.symm.trans hsq_u1
   have hb₅_eq : b₅ = b₃₇ := by
     rw [hb₃₇]
-    exact (zmodThirtySeven_sThree_parity sgn₃ b₅ b₁₃₉ (decide ((PadicInt.toZModPow 2 B₃).val % 37 = 0))
+    exact (zmod37_sThree_parity sgn₃ b₅ b₁₃₉ (decide ((PadicInt.toZModPow 2 B₃).val % 37 = 0))
       (by simpa [s₃] using hsq_s3)).symm
   have hxor_eq : xor (xor a₂ a₅) (xor a₃₇ b₃₇) = false := by
     rw [ha₃₇, hb₃₇]
-    exact zmodThirtySeven_sOne_parity sgn₁ a₂ a₅ a₁₃₉
+    exact zmod37_sOne_parity sgn₁ a₂ a₅ a₁₃₉
       (decide ((PadicInt.toZModPow 2 B₁).val % 37 = 0))
       (decide ((PadicInt.toZModPow 2 B₃).val % 37 = 0))
       (by simpa [s₁] using hsq_s1)
@@ -4140,7 +4140,7 @@ theorem no_adelicFourCoveringLift_corankPair_obstructed
     rcases hQ₂ with ⟨x, y, z, w, hxy, hZ, hW, hL1, hL3⟩
     rcases exists_primitive_padicInt_of_padic_diagonal hxy hZ hW hL1 hL3 with
       ⟨X, Y, Z, W, hprim, hZ₀, hW₀, _, hL3₀⟩
-    exact padicTwo_odd_val_of_gaussianLift hd₃_nz hprim hZ₀ hW₀ hL3₀
+    exact padic2_odd_val_of_gaussianLift hd₃_nz hprim hZ₀ hW₀ hL3₀
   have hb₂ : b₂ = true := by
     by_contra h
     have hf : b₂ = false := Bool.eq_false_iff.mpr h
@@ -4160,8 +4160,8 @@ theorem no_adelicFourCoveringLift_corankPair_obstructed
       exact hndvd (by simpa using hdvd)
     exact heven_c hodd_c
   subst hb₂
-  have ⟨hb₅_eq, hxor_true⟩ := padicFive_parity_of_lifts d₁ d₃ hd₁_eq hd₃_eq hQ₅
-  have ⟨_, hxor_false⟩ := padicThirtySeven_parity_of_lifts d₁ d₃ hd₁_eq hd₃_eq hQ₃₇
+  have ⟨hb₅_eq, hxor_true⟩ := padic5_parity_of_lifts d₁ d₃ hd₁_eq hd₃_eq hQ₅
+  have ⟨_, hxor_false⟩ := padic37_parity_of_lifts d₁ d₃ hd₁_eq hd₃_eq hQ₃₇
   rw [hb₅_eq] at hxor_true
   rw [hxor_true] at hxor_false
   exact Bool.noConfusion hxor_false

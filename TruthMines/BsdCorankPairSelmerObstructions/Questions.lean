@@ -11,12 +11,18 @@ This module records:
      local solubility of the diagonal `2`-covering `(185, 185)` for `congruentCurve 25715`
      (`25715 = 185 * 139`) forces a bad-supported adelic Cassels tangent-plane lift under
      `FirstTangentLiftAt` and `GaussianTangentLiftAt` over `ℝ × ℚ_[2] × ℚ_[5] × ℚ_[37]`.
-   - `dasDeMondalTheoremOneTwoClassCongruence_false`: Refutes Theorem 1.2 of Das–De–Mondal
-     (`arXiv:2604.23482v1`, p. 3) via the `4`-prime congruent-number counterexample
-     `t = 4`, `(p₁, p₂, p₃, p₄) = (5, 13, 101, 109)` (`P* = 715585`), `q* = 131`
-     (`n* = 93741635`), checking all prime, `𝔽₂`-matrix-rank, Legendre-residue, `2`-covering
-     `Sha[2]`-finiteness, congruent-number, and Gauss reduced-form class-number congruence
-     hypotheses (`h(-93741635) = 2336 ≡ 32 (mod 64)` vs. `h(-715585) = 480 ≡ 32 (mod 64)`).
+   - `dasDeMondalTheorem1_2ClassCongruence_false`: Refutes the arithmetic class-number
+     congruence of Theorem 1.2 of Das–De–Mondal (`arXiv:2604.23482v1`, p. 3) via the `4`-prime
+     congruent-number counterexample `t = 4`, `(p₁, p₂, p₃, p₄) = (5, 13, 101, 109)`
+     (`P* = 715585`), `q* = 131` (`n* = 93741635`), machine-checking all prime, squarefree,
+     `𝔽₂`-matrix-rank, Legendre-residue, congruent-number, genuine infinite-order rational point,
+     and Gauss reduced-form class-number hypotheses (`h(-93741635) = 2336 ≡ 32 (mod 64)` vs.
+     `h(-715585) = 480 ≡ 32 (mod 64)`). Theorem 1.2's remaining Galois-cohomological hypothesis (c),
+     finiteness of `Sha(E_n/ℚ)[2]`, is not formalized as Galois cohomology in Mathlib and holds
+     externally for every nonzero squarefree `n` because `Sha(E_n/ℚ)[2]` is a quotient of the
+     finite `2`-Selmer group `Sel₂(E_n/ℚ)` (J. H. Silverman, *The Arithmetic of Elliptic Curves*,
+     GTM 106, Ch. X, Theorem 4.2; D. R. Heath-Brown, *Invent. Math.* 111 (1993), Lemma 1, cited in
+     Das–De–Mondal §2 Eq. (2.1)–(2.2)).
 2. Open Birch–Swinnerton-Dyer and `Sha[2^∞]_div` frontier questions stated directly on
    `WeierstrassCurve.LSeries`, `(congruentCurve n).toAffine.Point`, and `AdelicTwoCoveringSoluble`.
 -/
@@ -72,16 +78,22 @@ theorem twoSelmerCorankPairForcesFourCoveringLift_false :
   rcases h hAdelic with ⟨sgn₁, sgn₃, a₂, a₅, a₃₇, a₁₃₉, b₂, b₅, b₃₇, b₁₃₉, d₁, d₃, hd₁, hd₃, hL⟩
   exact hObs d₁ d₃ hd₁ hd₃ hL
 
-/-- **Refuted Claim (Das–De–Mondal Theorem 1.2, `arXiv:2604.23482v1`, p. 3)**:
+/-- **Refuted Claim (Das–De–Mondal Theorem 1.2 Arithmetic Class-Number Congruence,
+`arXiv:2604.23482v1`, p. 3)**:
 For every even `t ≥ 2`, pairwise distinct primes `p₁, …, p_t ≡ 5 (mod 8)`, and prime
-`q ≡ 3 (mod 8)` distinct from `p_i` (`P = ∏ p_i`, `n = P q`) satisfying
-(a) `rank_{𝔽₂}(A_P) = t - 1`,
-(b) `(p_i / q) = 1` for all `i`, and
-(c) finiteness of the `2`-covering `Sha[2]` torsor classes `AdelicShaTwoTorsorClasses n`,
+`q ≡ 3 (mod 8)` distinct from `p_i` (`P = ∏ p_i`, `n = P q`, both squarefree so
+`imagQuadFormClassNumber` equals the field ideal class number `h(ℚ(√(-m)))`) satisfying
+(a) `rank_{𝔽₂}(A_P) = t - 1` and
+(b) `(p_i / q) = 1` for all `i`,
 does `n` being a congruent number (`IsCongruentNumber n`) imply
-`h(-n) ≡ h(-P) + 2^(t + 1) (mod 2^(t + 2))`? -/
+`h(-n) ≡ h(-P) + 2^(t + 1) (mod 2^(t + 2))`?
+(Note: Theorem 1.2(c) in `arXiv:2604.23482v1` assumes finiteness of the Galois-cohomological group
+`Sha(E_n/ℚ)[2]`, which is not formalized as Galois cohomology in Mathlib and holds unconditionally
+for every nonzero squarefree `n` externally as a quotient of the finite `2`-Selmer group
+`Sel₂(E_n/ℚ)` by Silverman, *The Arithmetic of Elliptic Curves*, GTM 106, Ch. X, Theorem 4.2, and
+Heath-Brown, *Invent. Math.* 111 (1993), Lemma 1.) -/
 @[open_question, search_keys "Das De Mondal" "2604.23482" "Theorem 1.2" "2-class group" "congruent number"]
-def dasDeMondalTheoremOneTwoClassCongruence : Prop :=
+def dasDeMondalTheorem1_2ClassCongruence : Prop :=
   ∀ (t : ℕ) (primes : Fin t → ℕ) (hp : ∀ i : Fin t, (primes i).Prime) (q : ℕ) (hq : q.Prime),
     Even t →
     2 ≤ t →
@@ -93,37 +105,36 @@ def dasDeMondalTheoremOneTwoClassCongruence : Prop :=
     (∀ i : Fin t, @legendreSym q ⟨hq⟩ (primes i : ℤ) = 1) →
     let P : ℕ := (Finset.univ : Finset (Fin t)).prod primes
     let n : ℕ := P * q
-    (AdelicShaTwoTorsorClasses (n : ℤ)).Finite →
     IsCongruentNumber n →
     imagQuadFormClassNumber n ≡ imagQuadFormClassNumber P + 2 ^ (t + 1) [MOD 2 ^ (t + 2)]
 
-theorem dasDeMondalTheoremOneTwoClassCongruence_false :
-    ¬ dasDeMondalTheoremOneTwoClassCongruence := by
+theorem dasDeMondalTheorem1_2ClassCongruence_false :
+    ¬ dasDeMondalTheorem1_2ClassCongruence := by
   intro h
-  rcases dasDeMondal_theorem_one_two_counterexample_verified with
-    ⟨ht_ev, ht_ge, hinj, hmod5, hq_p, hq_m, hne_q, hrank, hleg, hsha_fin, hcong, _, hnot_cong⟩
-  exact hnot_cong (h 4 minCounterexamplePrimes minCounterexamplePrimes_prime_and_mod_eight.1
-    131 hq_p ht_ev ht_ge hinj hmod5 hq_m hne_q hrank hleg hsha_fin hcong)
+  rcases dasDeMondal_theorem1_2_counterexample_verified with
+    ⟨ht_ev, ht_ge, hinj, hmod5, hq_p, hq_m, hne_q, _, _, hrank, hleg, hcong, _, hnot_cong⟩
+  exact hnot_cong (h 4 minCounterexamplePrimes minCounterexamplePrimes_prime_and_mod8.1
+    131 hq_p ht_ev ht_ge hinj hmod5 hq_m hne_q hrank hleg hcong)
 
 /-- **Open Problem 1 (Unconditional Rank `0` for `E_{25715}`)**:
 Every rational point on `congruentCurve 25715` is `2`-torsion, so the soluble adelic `2`-covering
 `(185, 185)` represents a non-trivial `2`-covering `Sha[2]` torsor class. -/
 @[open_question, search_keys "congruent number 25715" "Birch Swinnerton-Dyer" "Tate-Shafarevich" "4-Selmer"]
-def congruentCurveTwoFiveSevenOneFiveRankZero : Prop :=
+def congruentCurve25715RankZero : Prop :=
   ∀ pt : (congruentCurve 25715).toAffine.Point, IsTwoTorsionPoint pt
 
 /-- **Open Problem 2 (Analytic BSD Non-Vanishing for `E_{25715}`)**:
 The Hasse–Weil `L`-series of `congruentCurve 25715` does not vanish at `s = 1`, matching its
 bad-supported tangent-plane lift obstruction. -/
 @[open_question, search_keys "WeierstrassCurve.LSeries" "25715" "Birch and Swinnerton-Dyer conjecture"]
-def congruentCurveTwoFiveSevenOneFiveLSeriesNonzero : Prop :=
+def congruentCurve25715LSeriesNonzero : Prop :=
   (congruentCurve 25715).LSeries 1 ≠ 0
 
 /-- **Open Problem 3 (Unconditional Rank `0` for `E_{414859355}`)**:
 Every rational point on `congruentCurve 414859355` is `2`-torsion, so its everywhere locally
 soluble diagonal `2`-covering `(284345, 284345)` defines a non-trivial `Sha[2]` torsor class. -/
 @[open_question, search_keys "414859355" "2-class group" "8-rank" "congruent number" "Tate-Shafarevich"]
-def congruentCurveFourOneFourEightFiveNineThreeFiveFiveRankZero : Prop :=
+def congruentCurve414859355RankZero : Prop :=
   ∀ pt : (congruentCurve 414859355).toAffine.Point, IsTwoTorsionPoint pt
 
 /-- **Open Problem 4 (BSD Order-of-Vanishing Equality for `congruentCurve n`)**:
