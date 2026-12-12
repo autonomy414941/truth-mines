@@ -25,8 +25,8 @@ sys.set_int_max_str_digits(500000)
 ROOT_SPECS: List[Tuple[int, str, List[Tuple[str, int, int]]]] = [
     (1641, "DoubleClaw", [("Low", 0, 6), ("Mid", 6, 12), ("High", 12, 18)]),
     (361, "PathSix", [
-        ("Sparse", 0, 8), ("Light", 8, 16), ("LowMid", 16, 24),
-        ("HighMid", 24, 31), ("Dense", 31, 38), ("Top", 38, 45),
+        ("Slice1", 0, 8), ("Slice2", 8, 16), ("Slice3", 16, 24),
+        ("Slice4", 24, 31), ("Slice5", 31, 38), ("Slice6", 38, 45),
     ]),
     (358, "ClawPath", [("Low", 0, 20), ("Mid", 20, 40), ("High", 40, 60)]),
     (294, "TwinPaths", [("Low", 0, 18), ("Mid", 18, 36), ("High", 36, 55)]),

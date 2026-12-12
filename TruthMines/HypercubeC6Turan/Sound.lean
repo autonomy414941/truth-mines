@@ -2,12 +2,12 @@ import TruthMines.HypercubeC6Turan.Geometry
 import TruthMines.HypercubeC6Turan.ShardDoubleClawLow
 import TruthMines.HypercubeC6Turan.ShardDoubleClawMid
 import TruthMines.HypercubeC6Turan.ShardDoubleClawHigh
-import TruthMines.HypercubeC6Turan.ShardPathSixSparse
-import TruthMines.HypercubeC6Turan.ShardPathSixLight
-import TruthMines.HypercubeC6Turan.ShardPathSixLowMid
-import TruthMines.HypercubeC6Turan.ShardPathSixHighMid
-import TruthMines.HypercubeC6Turan.ShardPathSixDense
-import TruthMines.HypercubeC6Turan.ShardPathSixTop
+import TruthMines.HypercubeC6Turan.ShardPathSixSlice1
+import TruthMines.HypercubeC6Turan.ShardPathSixSlice2
+import TruthMines.HypercubeC6Turan.ShardPathSixSlice3
+import TruthMines.HypercubeC6Turan.ShardPathSixSlice4
+import TruthMines.HypercubeC6Turan.ShardPathSixSlice5
+import TruthMines.HypercubeC6Turan.ShardPathSixSlice6
 import TruthMines.HypercubeC6Turan.ShardClawPathLow
 import TruthMines.HypercubeC6Turan.ShardClawPathMid
 import TruthMines.HypercubeC6Turan.ShardClawPathHigh
@@ -1140,11 +1140,11 @@ private theorem fullShard_PathSix :
     (checkAllP_append
       (checkAllP_append
         (checkAllP_append
-          (checkAllP_append checkShard_PathSixSparse checkShard_PathSixLight)
-          checkShard_PathSixLowMid)
-        checkShard_PathSixHighMid)
-      checkShard_PathSixDense)
-    checkShard_PathSixTop
+          (checkAllP_append checkShard_PathSixSlice1 checkShard_PathSixSlice2)
+          checkShard_PathSixSlice3)
+        checkShard_PathSixSlice4)
+      checkShard_PathSixSlice5)
+    checkShard_PathSixSlice6
 
 private theorem fullShard_ClawPath :
     checkAllP polyAscTbl polyDescTbl sumBiasedTbl q3IdxTbl q3UbTbl q3BaseTbl q3FacesTbl
