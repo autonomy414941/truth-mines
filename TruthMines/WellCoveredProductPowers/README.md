@@ -19,7 +19,7 @@ A finite simple graph $G$ is **well-covered** (Plummer, 1970) if all maximal ind
    - `card_eq_or_of_disjoint_maxIndepIn` and `isWellCovered_or_of_isWellCovered_boxProd`: Formalizes Hartnell–Rall 2013, Theorem 2 (answering Topp and Volkmann 1992) via a direct rectangle-swap argument: for arbitrary finite graphs $G$ and $H$, well-coveredness of $G \square H$ forces $G$ or $H$ to be well-covered.
 
 2. **Triangle-Free Resolution of Question 1.1 (`TriangleFreeProducts.lean`)**:
-   - `not_isWellCovered_boxProd_of_triangleFree_card_ge_three` and `card_eq_two_or_of_isWellCovered_boxProd_triangleFree`: Formalizes Hartnell–Rall–Wash 2018, Corollary 3.6 that if $G$ and $H$ are connected nontrivial triangle-free graphs and $G \square H$ is well-covered, then $|V(G)| = 2$ or $|V(H)| = 2$.
+   - `not_isWellCovered_boxProd_of_triangleFree_card_ge_3` and `card_eq_2_or_of_isWellCovered_boxProd_triangleFree`: Formalizes Hartnell–Rall–Wash 2018, Corollary 3.6 that if $G$ and $H$ are connected nontrivial triangle-free graphs and $G \square H$ is well-covered, then $|V(G)| = 2$ or $|V(H)| = 2$.
    - `hasWellCoveredPowers_or_of_triangleFree`: Deduces an affirmative answer to Ma–Vu–Zhang Question 1.1 whenever both $G$ and $H$ are connected nontrivial triangle-free graphs (of arbitrary diameter).
 
 3. **New Exact Penultimate-Power Pairwise-Minima Spectrum (`PenultimatePower.lean`)**:
@@ -28,9 +28,9 @@ A finite simple graph $G$ is **well-covered** (Plummer, 1970) if all maximal ind
      $$\mathcal{M}\bigl((G \square H)^{D_G + D_H - 1}\bigr) = \bigl\{\min(a, b) : a \in \mathcal{M}(G^{D_G - 1}),\; b \in \mathcal{M}(H^{D_H - 1})\bigr\}.$$
    - **`isWellCovered_penultimatePower_or`**: Deduces from the pairwise-minima spectrum that if $(G \square H)^{D_G + D_H - 1}$ is well-covered, then $G^{D_G - 1}$ is well-covered or $H^{D_H - 1}$ is well-covered.
 
-4. **New Unconditional Resolution for $\operatorname{diam}(G \square H) \le 5$, Exact Equivalence Reduction, and Formalization of Ma–Vu–Zhang Theorem 2.11 / Corollary 2.13 (`QuestionOneOne.lean`)**:
-   - **`hasWellCoveredPowers_or_of_diam_le_two_le_three`** and **`hasWellCoveredPowers_or_of_diam_boxProd_le_five`**: Combines Hartnell–Rall factor inheritance at power $1$, self-centeredness, and `isWellCovered_penultimatePower_or` at power $D_G + D_H - 1$ to settle Ma–Vu–Zhang Question 1.1 **unconditionally** whenever $\operatorname{diam}(G \square H) \le 5$ (as well as `hasWellCoveredPowers_of_isIsolatable_of_diam_le_two` when one factor has an isolatable vertex and the other has diameter at most $2$).
-   - **`maVuZhangQuestionOneOne_iff_reduced`**: Proves without weakening any hypothesis that `MaVuZhangQuestionOneOne` is logically equivalent (`↔`) to `ReducedHeterogeneousWcpQuestion`, restricting to connected self-centered factors with $\operatorname{diam}(G), \operatorname{diam}(H) \ge 2$ and $\operatorname{diam}(G \square H) \ge 6$, not both triangle-free, where at least one base factor is well-covered (permitting both bases to be well-covered), at least one penultimate power $G^{D_G - 1}$ or $H^{D_H - 1}$ is well-covered, and neither factor has an isolatable vertex when its partner base is not well-covered.
+4. **New Unconditional Resolution for $\operatorname{diam}(G \square H) \le 5$, Exact Equivalence Reduction, and Formalization of Ma–Vu–Zhang Theorem 2.11 / Corollary 2.13 (`Question1_1.lean`)**:
+   - **`hasWellCoveredPowers_or_of_diam_le_2_le_3`** and **`hasWellCoveredPowers_or_of_diam_boxProd_le_5`**: Combines Hartnell–Rall factor inheritance at power $1$, self-centeredness, and `isWellCovered_penultimatePower_or` at power $D_G + D_H - 1$ to settle Ma–Vu–Zhang Question 1.1 **unconditionally** whenever $\operatorname{diam}(G \square H) \le 5$ (as well as `hasWellCoveredPowers_of_isIsolatable_of_diam_le_2` when one factor has an isolatable vertex and the other has diameter at most $2$).
+   - **`maVuZhangQuestion1_1_iff_reduced`**: Proves without weakening any hypothesis that `MaVuZhangQuestion1_1` is logically equivalent (`↔`) to `ReducedHeterogeneousWcpQuestion`, restricting to connected self-centered factors with $\operatorname{diam}(G), \operatorname{diam}(H) \ge 2$ and $\operatorname{diam}(G \square H) \ge 6$, not both triangle-free, where at least one base factor is well-covered (permitting both bases to be well-covered), at least one penultimate power $G^{D_G - 1}$ or $H^{D_H - 1}$ is well-covered, and neither factor has an isolatable vertex when its partner base is not well-covered.
    - `isWellCovered_distancePower_boxProd_top_iff`, `hasWellCoveredPowers_boxProd_top_iff`, and `exists_connected_hasWellCoveredPowers_of_diam`: Formalizes Ma–Vu–Zhang Lemma 2.12, Theorem 2.11, and Corollary 2.13 (iterating $G \mapsto G \square K_{|V(G)| + 1}$ from $K_2$, where both factors have well-covered powers, to construct connected graphs with well-covered powers of every diameter $D \ge 1$).
 
 ## Module Layout
@@ -40,7 +40,7 @@ A finite simple graph $G$ is **well-covered** (Plummer, 1970) if all maximal ind
 | `HartnellRallFactor.lean` | Isolatable-vertex obstruction and rectangle-swap proof of Hartnell–Rall Theorems 4 and 2 |
 | `TriangleFreeProducts.lean` | Triangle-free Cartesian-product factor theorem (Hartnell–Rall–Wash Corollary 3.6) and Question 1.1 for triangle-free factors |
 | `PenultimatePower.lean` | Distance/diameter additivity, self-centeredness inheritance, and the new exact $\min(a,b)$ penultimate-power spectrum theorem |
-| `QuestionOneOne.lean` | Unconditional $\operatorname{diam}(G \square H) \le 5$ resolution of Question 1.1, exact equivalence reduction, and formalization of Ma–Vu–Zhang Theorem 2.11 & Corollary 2.13 |
+| `Question1_1.lean` | Unconditional $\operatorname{diam}(G \square H) \le 5$ resolution of Question 1.1, exact equivalence reduction, and formalization of Ma–Vu–Zhang Theorem 2.11 & Corollary 2.13 |
 | `Questions.lean` | `#frontier` registry declarations (4 settled theorems and 1 open general formulation of Ma–Vu–Zhang Question 1.1) |
 
 ## Verification

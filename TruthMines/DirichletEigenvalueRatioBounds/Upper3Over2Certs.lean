@@ -1,4 +1,4 @@
-import TruthMines.DirichletEigenvalueRatioBounds.UpperThreeHalvesOuterCerts
+import TruthMines.DirichletEigenvalueRatioBounds.Upper3Over2OuterCerts
 
 /-!
 # Certified Semidefinite Interval `[39/25, 8/5]` (`β = 3/2` Upper Regime)
@@ -19,7 +19,7 @@ private abbrev qmk (a : Int) (b : Nat) : ℚ := mkRat a b
 private abbrev qint (a : Int) : ℚ := Rat.ofInt a
 
 
-private def upperThreeHalvesInnerPairCerts_openingBatch : List CellPairCert := [
+private def upper3Over2InnerPairCerts_openingBatch : List CellPairCert := [
   { cell := { pLo := qmk (zp 21) 16, pHi := some (qmk (zp 11) 8), mLo := qmk (zp 31) 32, mHi := qint (zp 1), cLo := qmk (zp 1) 64, cHi := qmk (zp 1) 32 },
     sysScale := zp 209715200,
     lo := {
@@ -70,9 +70,9 @@ private def upperThreeHalvesInnerPairCerts_openingBatch : List CellPairCert := [
       nu := [zp 1227832485273927680, zp 614708756516700160, zp 1323504435742638080, zp 3303014400, zp 17091788800, zp 26481786880, zp 7201095680, zp 126573608960, zp 28012707840] } }
 ]
 
-private theorem upperThreeHalvesInnerPairCerts_openingBatch_valid : checkCellBatch upperThreeHalvesSpec upperThreeHalvesInnerPairCerts_openingBatch = true := rfl
+private theorem upper3Over2InnerPairCerts_openingBatch_valid : checkCellBatch upper3Over2Spec upper3Over2InnerPairCerts_openingBatch = true := rfl
 
-private def upperThreeHalvesInnerPairCerts_farLowerOuterBatch : List CellPairCert := [
+private def upper3Over2InnerPairCerts_farLowerOuterBatch : List CellPairCert := [
   { cell := { pLo := qmk (zp 5) 4, pHi := some (qmk (zp 21) 16), mLo := qmk (zp 31) 32, mHi := qint (zp 1), cLo := qmk (zp 1) 128, cHi := qmk (zp 1) 64 },
     sysScale := zp 838860800,
     lo := {
@@ -123,9 +123,9 @@ private def upperThreeHalvesInnerPairCerts_farLowerOuterBatch : List CellPairCer
       nu := [zp 2973236339230638080, zp 398821128976465920, zp 3058167602804162560, zp 4220518400, zp 2050445434022789120, zp 49288314880, zp 10475274240, zp 48244981760, zp 71903331892592640] } }
 ]
 
-private theorem upperThreeHalvesInnerPairCerts_farLowerOuterBatch_valid : checkCellBatch upperThreeHalvesSpec upperThreeHalvesInnerPairCerts_farLowerOuterBatch = true := rfl
+private theorem upper3Over2InnerPairCerts_farLowerOuterBatch_valid : checkCellBatch upper3Over2Spec upper3Over2InnerPairCerts_farLowerOuterBatch = true := rfl
 
-private def upperThreeHalvesInnerPairCerts_outerLowerInnerBatch : List CellPairCert := [
+private def upper3Over2InnerPairCerts_outerLowerInnerBatch : List CellPairCert := [
   { cell := { pLo := qmk (zp 21) 16, pHi := some (qmk (zp 11) 8), mLo := qmk (zp 31) 32, mHi := qint (zp 1), cLo := qint (z), cHi := qmk (zp 1) 256 },
     sysScale := zp 26214400,
     lo := {
@@ -192,9 +192,9 @@ private def upperThreeHalvesInnerPairCerts_outerLowerInnerBatch : List CellPairC
       nu := [zp 1455544643092480, zp 9867425824112640, zp 1904327821497466880, zp 7929856000, zp 1128249655296000, zp 13543669760, zp 8995422845053173760, zp 7860387840, zp 477592910624194560] } }
 ]
 
-private theorem upperThreeHalvesInnerPairCerts_outerLowerInnerBatch_valid : checkCellBatch upperThreeHalvesSpec upperThreeHalvesInnerPairCerts_outerLowerInnerBatch = true := rfl
+private theorem upper3Over2InnerPairCerts_outerLowerInnerBatch_valid : checkCellBatch upper3Over2Spec upper3Over2InnerPairCerts_outerLowerInnerBatch = true := rfl
 
-private def upperThreeHalvesInnerPairCerts_outerUpperInnerBatch : List CellPairCert := [
+private def upper3Over2InnerPairCerts_outerUpperInnerBatch : List CellPairCert := [
   { cell := { pLo := qint (zp 1), pHi := some (qmk (zp 5) 4), mLo := qmk (zp 7) 8, mHi := qint (zp 1), cLo := qint (z), cHi := qmk (zp 1) 4 },
     sysScale := zp 26214400,
     lo := {
@@ -245,9 +245,9 @@ private def upperThreeHalvesInnerPairCerts_outerUpperInnerBatch : List CellPairC
       nu := [zp 731970598338560, zp 2379344026009600, zp 2404906229767864320, z, zp 11934478277017600, z, zp 7832251491076014080, z, zp 1206269494419783680] } }
 ]
 
-private theorem upperThreeHalvesInnerPairCerts_outerUpperInnerBatch_valid : checkCellBatch upperThreeHalvesSpec upperThreeHalvesInnerPairCerts_outerUpperInnerBatch = true := rfl
+private theorem upper3Over2InnerPairCerts_outerUpperInnerBatch_valid : checkCellBatch upper3Over2Spec upper3Over2InnerPairCerts_outerUpperInnerBatch = true := rfl
 
-private def upperThreeHalvesInnerPairCerts_closingBatch : List CellPairCert := [
+private def upper3Over2InnerPairCerts_closingBatch : List CellPairCert := [
   { cell := { pLo := qint (zp 1), pHi := some (qmk (zp 3) 2), mLo := qint (z), mHi := qmk (zp 1) 2, cLo := qint (z), cHi := qint (zp 1) },
     sysScale := zp 26214400,
     lo := {
@@ -314,43 +314,43 @@ private def upperThreeHalvesInnerPairCerts_closingBatch : List CellPairCert := [
       nu := [zp 987718016088145920, zp 681671329576386560, zp 3448904841400156160, zp 10768875520, zp 13246136320, zp 10975969280, zp 80171499520, zp 6322913280, zp 55047618560] } }
 ]
 
-private theorem upperThreeHalvesInnerPairCerts_closingBatch_valid : checkCellBatch upperThreeHalvesSpec upperThreeHalvesInnerPairCerts_closingBatch = true := rfl
+private theorem upper3Over2InnerPairCerts_closingBatch_valid : checkCellBatch upper3Over2Spec upper3Over2InnerPairCerts_closingBatch = true := rfl
 
-def upperThreeHalvesInnerPairCerts : List CellPairCert :=
-  upperThreeHalvesInnerPairCerts_openingBatch ++ upperThreeHalvesInnerPairCerts_farLowerOuterBatch ++ upperThreeHalvesInnerPairCerts_outerLowerInnerBatch ++ upperThreeHalvesInnerPairCerts_outerUpperInnerBatch ++ upperThreeHalvesInnerPairCerts_closingBatch
+def upper3Over2InnerPairCerts : List CellPairCert :=
+  upper3Over2InnerPairCerts_openingBatch ++ upper3Over2InnerPairCerts_farLowerOuterBatch ++ upper3Over2InnerPairCerts_outerLowerInnerBatch ++ upper3Over2InnerPairCerts_outerUpperInnerBatch ++ upper3Over2InnerPairCerts_closingBatch
 
-theorem upperThreeHalves_inner_batch_valid : checkCellBatch upperThreeHalvesSpec upperThreeHalvesInnerPairCerts = true :=
-  (checkCellBatch_append (checkCellBatch_append (checkCellBatch_append (checkCellBatch_append upperThreeHalvesInnerPairCerts_openingBatch_valid upperThreeHalvesInnerPairCerts_farLowerOuterBatch_valid) upperThreeHalvesInnerPairCerts_outerLowerInnerBatch_valid) upperThreeHalvesInnerPairCerts_outerUpperInnerBatch_valid) upperThreeHalvesInnerPairCerts_closingBatch_valid)
+theorem upper3Over2_inner_batch_valid : checkCellBatch upper3Over2Spec upper3Over2InnerPairCerts = true :=
+  (checkCellBatch_append (checkCellBatch_append (checkCellBatch_append (checkCellBatch_append upper3Over2InnerPairCerts_openingBatch_valid upper3Over2InnerPairCerts_farLowerOuterBatch_valid) upper3Over2InnerPairCerts_outerLowerInnerBatch_valid) upper3Over2InnerPairCerts_outerUpperInnerBatch_valid) upper3Over2InnerPairCerts_closingBatch_valid)
 
-def upperThreeHalvesPairCerts : List CellPairCert :=
-  upperThreeHalvesOuterPairCerts ++ upperThreeHalvesInnerPairCerts
+def upper3Over2PairCerts : List CellPairCert :=
+  upper3Over2OuterPairCerts ++ upper3Over2InnerPairCerts
 
-theorem upperThreeHalves_batch_valid : checkCellBatch upperThreeHalvesSpec upperThreeHalvesPairCerts = true :=
-  checkCellBatch_append upperThreeHalves_outer_batch_valid upperThreeHalves_inner_batch_valid
+theorem upper3Over2_batch_valid : checkCellBatch upper3Over2Spec upper3Over2PairCerts = true :=
+  checkCellBatch_append upper3Over2_outer_batch_valid upper3Over2_inner_batch_valid
 
-private def upperThreeHalvesCoverTree : CoverTree :=
+private def upper3Over2CoverTree : CoverTree :=
   .splitP (qmk (zp 45) 32) (.splitC (qmk (zp 1) 16) (.splitM (qmk (zp 7) 8) (.splitP (qmk (zp 21) 16) (.splitP (qmk (zp 5) 4) (.splitM (qmk (zp 3) 4) (.splitP (qint (zp 1)) (.splitM (qmk (zp 1) 2) (.leaf 32) (.leaf 31)) (.splitM (qmk (zp 1) 2) (.leaf 29) (.leaf 28))) (.splitP (qint (zp 1)) (.leaf 31) (.leaf 27))) (.splitM (qmk (zp 3) 4) (.splitM (qmk (zp 1) 2) (.leaf 29) (.leaf 28)) (.leaf 27))) (.splitM (qmk (zp 3) 4) (.splitM (qmk (zp 1) 2) (.leaf 29) (.leaf 28)) (.leaf 27))) (.splitP (qmk (zp 21) 16) (.splitC (qmk (zp 1) 64) (.splitP (qmk (zp 5) 4) (.splitP (qint (zp 1)) (.leaf 31) (.leaf 26)) (.splitM (qmk (zp 31) 32) (.splitM (qmk (zp 15) 16) (.leaf 25) (.leaf 24)) (.splitC (qmk (zp 1) 128) (.splitC (qmk (zp 1) 256) (.leaf 23) (.leaf 21)) (.leaf 19)))) (.splitP (qmk (zp 5) 4) (.splitP (qint (zp 1)) (.leaf 31) (.leaf 26)) (.splitM (qmk (zp 31) 32) (.splitM (qmk (zp 15) 16) (.leaf 25) (.leaf 24)) (.splitC (qmk (zp 1) 32) (.leaf 17) (.leaf 15))))) (.splitC (qmk (zp 1) 64) (.splitM (qmk (zp 31) 32) (.splitP (qmk (zp 11) 8) (.splitM (qmk (zp 15) 16) (.leaf 25) (.leaf 24)) (.splitM (qmk (zp 15) 16) (.leaf 13) (.leaf 12))) (.splitC (qmk (zp 1) 128) (.splitP (qmk (zp 11) 8) (.splitC (qmk (zp 1) 256) (.leaf 22) (.leaf 20)) (.leaf 11)) (.splitP (qmk (zp 11) 8) (.leaf 18) (.leaf 11)))) (.splitM (qmk (zp 31) 32) (.splitP (qmk (zp 11) 8) (.splitM (qmk (zp 15) 16) (.leaf 25) (.leaf 24)) (.splitM (qmk (zp 15) 16) (.leaf 13) (.leaf 12))) (.splitP (qmk (zp 11) 8) (.splitC (qmk (zp 1) 32) (.leaf 16) (.leaf 15)) (.splitC (qmk (zp 1) 32) (.leaf 10) (.leaf 8))))))) (.splitM (qmk (zp 7) 8) (.splitP (qmk (zp 21) 16) (.splitC (qmk (zp 1) 4) (.splitP (qmk (zp 5) 4) (.splitM (qmk (zp 3) 4) (.splitP (qint (zp 1)) (.splitM (qmk (zp 1) 2) (.leaf 32) (.leaf 31)) (.splitM (qmk (zp 1) 2) (.leaf 29) (.leaf 28))) (.splitP (qint (zp 1)) (.leaf 31) (.leaf 27))) (.splitM (qmk (zp 3) 4) (.splitM (qmk (zp 1) 2) (.leaf 29) (.leaf 28)) (.leaf 27))) (.splitP (qmk (zp 5) 4) (.splitM (qmk (zp 3) 4) (.splitP (qint (zp 1)) (.splitM (qmk (zp 1) 2) (.leaf 32) (.splitC (qmk (zp 1) 2) (.leaf 31) (.leaf 30))) (.splitM (qmk (zp 1) 2) (.leaf 29) (.splitC (qmk (zp 1) 2) (.leaf 4) (.leaf 3)))) (.splitP (qint (zp 1)) (.splitC (qmk (zp 1) 2) (.leaf 31) (.leaf 30)) (.splitC (qmk (zp 1) 2) (.leaf 4) (.leaf 3)))) (.splitM (qmk (zp 3) 4) (.splitM (qmk (zp 1) 2) (.leaf 29) (.splitC (qmk (zp 1) 2) (.leaf 4) (.leaf 3))) (.splitC (qmk (zp 1) 2) (.leaf 4) (.leaf 3))))) (.splitC (qmk (zp 1) 4) (.splitM (qmk (zp 3) 4) (.splitM (qmk (zp 1) 2) (.leaf 29) (.leaf 28)) (.leaf 27)) (.splitM (qmk (zp 3) 4) (.splitM (qmk (zp 1) 2) (.leaf 29) (.splitC (qmk (zp 1) 2) (.leaf 4) (.leaf 3))) (.splitC (qmk (zp 1) 2) (.leaf 4) (.leaf 3))))) (.splitP (qmk (zp 21) 16) (.splitC (qmk (zp 1) 4) (.splitP (qmk (zp 5) 4) (.splitP (qint (zp 1)) (.leaf 31) (.leaf 26)) (.splitM (qmk (zp 31) 32) (.splitM (qmk (zp 15) 16) (.splitC (qmk (zp 1) 8) (.leaf 25) (.leaf 5)) (.splitC (qmk (zp 1) 8) (.leaf 14) (.leaf 5))) (.splitC (qmk (zp 1) 8) (.leaf 14) (.leaf 5)))) (.splitP (qmk (zp 5) 4) (.splitP (qint (zp 1)) (.splitC (qmk (zp 1) 2) (.leaf 31) (.leaf 30)) (.splitC (qmk (zp 1) 2) (.leaf 4) (.leaf 3))) (.splitC (qmk (zp 1) 2) (.leaf 4) (.leaf 3)))) (.splitC (qmk (zp 1) 4) (.splitM (qmk (zp 31) 32) (.splitP (qmk (zp 11) 8) (.splitM (qmk (zp 15) 16) (.splitC (qmk (zp 1) 8) (.leaf 25) (.leaf 5)) (.splitC (qmk (zp 1) 8) (.leaf 14) (.leaf 5))) (.splitM (qmk (zp 15) 16) (.splitC (qmk (zp 1) 8) (.leaf 13) (.leaf 5)) (.splitC (qmk (zp 1) 8) (.leaf 6) (.leaf 5)))) (.splitP (qmk (zp 11) 8) (.splitC (qmk (zp 1) 8) (.leaf 14) (.leaf 5)) (.splitC (qmk (zp 1) 8) (.leaf 6) (.leaf 5)))) (.splitC (qmk (zp 1) 2) (.leaf 4) (.leaf 3)))))) (.splitC (qmk (zp 1) 16) (.splitM (qmk (zp 7) 8) (.splitP (qint (zp 2)) (.splitP (qmk (zp 3) 2) (.splitM (qmk (zp 3) 4) (.splitM (qmk (zp 1) 2) (.leaf 29) (.leaf 28)) (.leaf 27)) (.leaf 2)) (.splitP (qint (zp 4)) (.leaf 1) (.leaf 0))) (.splitP (qint (zp 2)) (.splitC (qmk (zp 1) 64) (.splitP (qmk (zp 3) 2) (.splitM (qmk (zp 31) 32) (.splitP (qmk (zp 23) 16) (.splitM (qmk (zp 15) 16) (.leaf 13) (.leaf 12)) (.splitM (qmk (zp 15) 16) (.leaf 13) (.leaf 7))) (.splitP (qmk (zp 23) 16) (.leaf 9) (.leaf 7))) (.leaf 2)) (.splitP (qmk (zp 3) 2) (.splitM (qmk (zp 31) 32) (.splitP (qmk (zp 23) 16) (.splitM (qmk (zp 15) 16) (.leaf 13) (.leaf 12)) (.splitM (qmk (zp 15) 16) (.leaf 13) (.leaf 7))) (.splitP (qmk (zp 23) 16) (.splitC (qmk (zp 1) 32) (.leaf 9) (.leaf 8)) (.leaf 7))) (.leaf 2))) (.splitP (qint (zp 4)) (.leaf 1) (.leaf 0)))) (.splitM (qmk (zp 7) 8) (.splitP (qint (zp 2)) (.splitC (qmk (zp 1) 4) (.splitP (qmk (zp 3) 2) (.splitM (qmk (zp 3) 4) (.splitM (qmk (zp 1) 2) (.leaf 29) (.leaf 28)) (.leaf 27)) (.leaf 2)) (.splitP (qmk (zp 3) 2) (.splitM (qmk (zp 3) 4) (.splitM (qmk (zp 1) 2) (.leaf 29) (.splitC (qmk (zp 1) 2) (.leaf 4) (.leaf 3))) (.splitC (qmk (zp 1) 2) (.leaf 4) (.leaf 3))) (.leaf 2))) (.splitP (qint (zp 4)) (.leaf 1) (.leaf 0))) (.splitP (qint (zp 2)) (.splitC (qmk (zp 1) 4) (.splitP (qmk (zp 3) 2) (.splitM (qmk (zp 31) 32) (.splitM (qmk (zp 15) 16) (.splitC (qmk (zp 1) 8) (.leaf 13) (.leaf 5)) (.splitC (qmk (zp 1) 8) (.leaf 6) (.leaf 5))) (.splitC (qmk (zp 1) 8) (.leaf 6) (.leaf 5))) (.leaf 2)) (.splitP (qmk (zp 3) 2) (.splitC (qmk (zp 1) 2) (.leaf 4) (.leaf 3)) (.leaf 2))) (.splitP (qint (zp 4)) (.leaf 1) (.leaf 0)))))
 
-private theorem upperThreeHalves_spec_valid : checkIntervalSpecB upperThreeHalvesSpec = true := rfl
+private theorem upper3Over2_spec_valid : checkIntervalSpecB upper3Over2Spec = true := rfl
 
-private theorem upperThreeHalves_cover_valid :
-    checkCoverTreeB (upperThreeHalvesPairCerts.map CellPairCert.cell) fullParameterDomainBox upperThreeHalvesCoverTree = true := rfl
+private theorem upper3Over2_cover_valid :
+    checkCoverTreeB (upper3Over2PairCerts.map CellPairCert.cell) fullParameterDomainBox upper3Over2CoverTree = true := rfl
 
-theorem upperThreeHalves_excludes_all_cells {x : ℝ}
-    (hxLo : (upperThreeHalvesSpec.xLo : ℝ) ≤ x) (hxHi : x ≤ (upperThreeHalvesSpec.xHi : ℝ)) :
-    (1 < upperThreeHalvesSpec.beta ∧ 0 < upperThreeHalvesSpec.alpha.1 ∧ 0 ≤ upperThreeHalvesSpec.alpha.2 ∧
-      0 < upperThreeHalvesSpec.gamma.1 ∧ 0 ≤ upperThreeHalvesSpec.gamma.2) ∧
-    x < upperThreeHalvesSpec.evalCurve x ∧
-    upperThreeHalvesSpec.evalCurve x ≤ max (upperThreeHalvesSpec.tLo : ℝ) (upperThreeHalvesSpec.tHi : ℝ) ∧
-    x + upperThreeHalvesSpec.evalCurve x ≤
-      max ((upperThreeHalvesSpec.xLo : ℝ) + (upperThreeHalvesSpec.tLo : ℝ))
-          ((upperThreeHalvesSpec.xHi : ℝ) + (upperThreeHalvesSpec.tHi : ℝ)) ∧
+theorem upper3Over2_excludes_all_cells {x : ℝ}
+    (hxLo : (upper3Over2Spec.xLo : ℝ) ≤ x) (hxHi : x ≤ (upper3Over2Spec.xHi : ℝ)) :
+    (1 < upper3Over2Spec.beta ∧ 0 < upper3Over2Spec.alpha.1 ∧ 0 ≤ upper3Over2Spec.alpha.2 ∧
+      0 < upper3Over2Spec.gamma.1 ∧ 0 ≤ upper3Over2Spec.gamma.2) ∧
+    x < upper3Over2Spec.evalCurve x ∧
+    upper3Over2Spec.evalCurve x ≤ max (upper3Over2Spec.tLo : ℝ) (upper3Over2Spec.tHi : ℝ) ∧
+    x + upper3Over2Spec.evalCurve x ≤
+      max ((upper3Over2Spec.xLo : ℝ) + (upper3Over2Spec.tLo : ℝ))
+          ((upper3Over2Spec.xHi : ℝ) + (upper3Over2Spec.tHi : ℝ)) ∧
     ∀ (v : Fin 29 → ℝ) {p m c : ℝ},
       0 ≤ p → 0 ≤ m → m ≤ 1 → 0 ≤ c → c ≤ 1 →
-      ∃ C ∈ upperThreeHalvesPairCerts.map CellPairCert.cell, C.Contains p m c ∧
-        ¬ SatisfiesRelaxedSystem upperThreeHalvesSpec.beta upperThreeHalvesSpec.alpha upperThreeHalvesSpec.gamma
-            x (upperThreeHalvesSpec.evalCurve x) C v :=
-  certified_interval_of_batch upperThreeHalves_spec_valid upperThreeHalves_cover_valid upperThreeHalves_batch_valid hxLo hxHi
+      ∃ C ∈ upper3Over2PairCerts.map CellPairCert.cell, C.Contains p m c ∧
+        ¬ SatisfiesRelaxedSystem upper3Over2Spec.beta upper3Over2Spec.alpha upper3Over2Spec.gamma
+            x (upper3Over2Spec.evalCurve x) C v :=
+  certified_interval_of_batch upper3Over2_spec_valid upper3Over2_cover_valid upper3Over2_batch_valid hxLo hxHi
 
 
 end TruthMines.DirichletEigenvalueRatioBounds

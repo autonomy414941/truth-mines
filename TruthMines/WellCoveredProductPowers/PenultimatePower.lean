@@ -196,7 +196,7 @@ theorem distancePower_eq_top_of_diam_le [Fintype V]
 
 /-- Every connected well-covered graph of diameter at most `2` has the well-covered powers
 property. -/
-theorem hasWellCoveredPowers_of_isWellCovered_of_diam_le_two [Fintype V]
+theorem hasWellCoveredPowers_of_isWellCovered_of_diam_le_2 [Fintype V]
     {G : SimpleGraph V} (hconn : G.Connected) (hwc : IsWellCovered G) (hdiam : graphDiam G ≤ 2) :
     HasWellCoveredPowers G := by
   intro d hd

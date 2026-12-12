@@ -1,16 +1,16 @@
 #!/usr/bin/env python3
 """Independent exact verifier for Krajicek (arXiv:2609.35927) bounded-support zero-evaluation-path
 Equation (3) lower bounds (TruthMines/PvsNPBarriers/KrajicekPhpSearchTrees.lean), stated on
-LemmaFour.PhpSearchTree and LemmaFour.krajicekChiEvent from KrajicekLemmaFourObstructions.lean.
+Lemma4.PhpSearchTree and Lemma4.krajicekChiEvent from KrajicekLemma4Obstructions.lean.
 
 Verifies on finite instances with positive and negative controls:
-1. Double-counting identities on LemmaFour.PhpRestriction(n, m) (including
+1. Double-counting identities on Lemma4.PhpRestriction(n, m) (including
    card_restrictions_nonzeroVar_mul alongside the live-pair, matched-pair, and live-hole identities
-   from KrajicekLemmaFourObstructions.lean).
-2. Regression checks for LemmaFour.explicitDegreeTwoPhpDesign (KrajicekLemmaFourObstructions.lean)
+   from KrajicekLemma4Obstructions.lean).
+2. Regression checks for Lemma4.explicitDegree2PhpDesign (KrajicekLemma4Obstructions.lean)
    over F_p (p = 2, 3, 5, 7), checking L(1) == 1 and L(g * f^rho) == 0 for ALL degree-<= 2
    Polynomial Calculus generators of neg-PHP_n^rho.
-3. Exact two-condition Krajicek Equation (2) (LemmaFour.krajicekChiEvent) evaluation
+3. Exact two-condition Krajicek Equation (2) (Lemma4.krajicekChiEvent) evaluation
    chi(P, rho) = 1 iff lab(P) not in D^rho x R^rho AND 1 not in Span(V(n, 2)^rho U A(P)^rho)
    via exact Gaussian elimination over F_p on the concrete monomial basis of degree-<= 2
    polynomials across nontrivial restrictions rho in Res(n, d), calling the span oracle on every
@@ -99,7 +99,7 @@ def eval_three_hole_design_monomial(
     monom: tuple[tuple[int, int], ...],
     p: int,
 ) -> int:
-    """Evaluates explicitDegreeTwoPhpDesign on a degree-<= 2 monomial tuple of variables."""
+    """Evaluates explicitDegree2PhpDesign on a degree-<= 2 monomial tuple of variables."""
     if len(monom) == 0:
         return 1 % p
     if len(monom) == 1:
@@ -126,7 +126,7 @@ def eval_three_hole_design_monomial(
     return 0
 
 
-def verify_three_hole_degree_two_design() -> dict[str, object]:
+def verify_three_hole_degree2_design() -> dict[str, object]:
     generators_checked = 0
     primes = [2, 3, 5, 7]
     for p in primes:
@@ -250,7 +250,7 @@ def one_in_linear_span_mod_p(
     return unit_col_in_echelon_mod_p(pivots, one_col, num_cols, p)
 
 
-def build_degree_two_basis(
+def build_degree2_basis(
     live_vars: Sequence[tuple[int, int]],
 ) -> tuple[dict[tuple[tuple[int, int], ...], int], int]:
     basis: list[tuple[tuple[int, int], ...]] = [()]
@@ -262,7 +262,7 @@ def build_degree_two_basis(
     return {b: k for k, b in enumerate(basis)}, len(basis)
 
 
-def restrict_degree_two_poly(
+def restrict_degree2_poly(
     poly_terms: Sequence[tuple[int, tuple[tuple[int, int], ...]]],
     rho: dict[int, int],
     p_map: dict[int, int],
@@ -301,7 +301,7 @@ def build_live_pc_echelon_mod_p(
 ) -> tuple[dict[tuple[tuple[int, int], ...], int], int, list[list[int]], dict[int, list[int]]]:
     """Builds the degree-<= 2 Polynomial Calculus matrix and row-echelon basis on live grid d_list x r_list."""
     live_vars = [(i, j) for i in d_list for j in r_list]
-    b_idx, num_cols = build_degree_two_basis(live_vars)
+    b_idx, num_cols = build_degree2_basis(live_vars)
 
     def mon_key(v1: tuple[int, int], v2: tuple[int, int]) -> tuple[tuple[int, int], ...]:
         return (v1, v2) if v1 <= v2 else (v2, v1)
@@ -354,7 +354,7 @@ def build_full_unrestricted_pc_echelon_for_rho(
     p_map = {i: i for i in d_list}
     h_map = {j: j for j in r_list}
     live_vars = [(i, j) for i in d_list for j in r_list]
-    b_idx, num_cols = build_degree_two_basis(live_vars)
+    b_idx, num_cols = build_degree2_basis(live_vars)
     all_vars = [(i, j) for i in range(n + 1) for j in range(n)]
 
     rows: list[list[int]] = []
@@ -363,7 +363,7 @@ def build_full_unrestricted_pc_echelon_for_rho(
         for i2 in range(i1 + 1, n + 1):
             for j in range(n):
                 rows.append(
-                    restrict_degree_two_poly(
+                    restrict_degree2_poly(
                         [(1, ((i1, j), (i2, j)))], rho, p_map, h_map, b_idx, num_cols, p
                     )
                 )
@@ -372,14 +372,14 @@ def build_full_unrestricted_pc_echelon_for_rho(
         for j1 in range(n):
             for j2 in range(j1 + 1, n):
                 rows.append(
-                    restrict_degree_two_poly(
+                    restrict_degree2_poly(
                         [(1, ((i, j1), (i, j2)))], rho, p_map, h_map, b_idx, num_cols, p
                     )
                 )
     # Boolean axioms x_{i, j}^2 - x_{i, j}
     for v in all_vars:
         rows.append(
-            restrict_degree_two_poly(
+            restrict_degree2_poly(
                 [(1, (v, v)), (-1, (v,))], rho, p_map, h_map, b_idx, num_cols, p
             )
         )
@@ -388,13 +388,13 @@ def build_full_unrestricted_pc_echelon_for_rho(
         tot_terms: list[tuple[int, tuple[tuple[int, int], ...]]] = [(1, ())]
         for j in range(n):
             tot_terms.append((-1, ((i, j),)))
-        rows.append(restrict_degree_two_poly(tot_terms, rho, p_map, h_map, b_idx, num_cols, p))
+        rows.append(restrict_degree2_poly(tot_terms, rho, p_map, h_map, b_idx, num_cols, p))
         for v in all_vars:
             mul_terms: list[tuple[int, tuple[tuple[int, int], ...]]] = [(1, (v,))]
             for j in range(n):
                 mul_terms.append((-1, (v, (i, j))))
             rows.append(
-                restrict_degree_two_poly(mul_terms, rho, p_map, h_map, b_idx, num_cols, p)
+                restrict_degree2_poly(mul_terms, rho, p_map, h_map, b_idx, num_cols, p)
             )
 
     return b_idx, num_cols, reduce_rows_to_echelon_mod_p(rows, num_cols, p)
@@ -425,7 +425,7 @@ def evaluate_exact_chi_with_span_oracle(
         b_idx, num_cols, base_pivots = canonical_cache
 
     extra_rows = [
-        restrict_degree_two_poly(eq_poly, rho, p_map, h_map, b_idx, num_cols, p)
+        restrict_degree2_poly(eq_poly, rho, p_map, h_map, b_idx, num_cols, p)
         for eq_poly in path_query_Equations
     ]
     nz_extra = [r for r in extra_rows if any(r)]
@@ -439,7 +439,7 @@ def evaluate_exact_chi_with_span_oracle(
     return label_errs, survives, (label_errs and survives)
 
 
-def verify_exact_krajicek_eq_two_span_and_bounds() -> dict[str, object]:
+def verify_exact_krajicek_eq2_span_and_bounds() -> dict[str, object]:
     """Calls the exact Gaussian-elimination span oracle on every (rho, P) pair across:
     1. three-hole identity control (n=3, m=3) + zeroed-row negative control,
     2. nontrivial Res(5, 4) sparse monomial tree X_{0,0}*X_{1,1} (including full unrestricted PC
@@ -641,8 +641,8 @@ def build_live_pc_echelon_for_rho_direct(
 def run_all_checks() -> dict[str, object]:
     return {
         "restriction_double_counting": verify_restriction_double_counting(),
-        "three_hole_degree_two_design": verify_three_hole_degree_two_design(),
-        "exact_eq_two_bounds": verify_exact_krajicek_eq_two_span_and_bounds(),
+        "three_hole_degree_two_design": verify_three_hole_degree2_design(),
+        "exact_eq_two_bounds": verify_exact_krajicek_eq2_span_and_bounds(),
     }
 
 

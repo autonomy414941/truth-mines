@@ -187,7 +187,7 @@ def parityStepFun {F : Type*} [Semiring F] {r k : ℕ} (hk : k + 2 ≤ r)
 theorem parityPairSum_parityStepFun {F : Type*} [CommRing F] [CharP F 2] {r k : ℕ}
     (hk : k + 2 ≤ r) (v : PairVec F r) :
     parityPairSum hk (parityStepFun hk v) = parityPairSum hk v := by
-  have hTwo : (2 : F) = 0 := CharTwo.two_eq_zero
+  have h2 : (2 : F) = 0 := CharTwo.two_eq_zero
   unfold parityPairSum parityStepFun blockOf
   simp only [Sum.elim_inl, Sum.elim_inr, id_eq, true_or, or_true, ↓reduceIte]
   set z :=
@@ -197,7 +197,7 @@ theorem parityPairSum_parityStepFun {F : Type*} [CommRing F] [CharP F 2] {r k : 
     v (Sum.inl ⟨k, by omega⟩) + z + (v (Sum.inr ⟨k, by omega⟩) + z) +
         (v (Sum.inl ⟨k + 1, by omega⟩) + z) + (v (Sum.inr ⟨k + 1, by omega⟩) + z)
         = z + 2 * (2 * z) := by ring
-    _ = z := by rw [hTwo]; ring
+    _ = z := by rw [h2]; ring
 
 theorem parityStepFun_involutive {F : Type*} [CommRing F] [CharP F 2] {r k : ℕ}
     (hk : k + 2 ≤ r) : Function.Involutive (parityStepFun (F := F) hk) := by
@@ -238,47 +238,47 @@ theorem parityStepEquiv_involutive {F : Type*} [CommRing F] [CharP F 2] {r k : �
     (hk : k + 2 ≤ r) (v : PairVec F r) : parityStepEquiv hk (parityStepEquiv hk v) = v :=
   parityStepFun_involutive hk v
 
-private theorem charTwo_add_sq {F : Type*} [CommRing F] [CharP F 2] (x y : F) :
+private theorem char2_add_sq {F : Type*} [CommRing F] [CharP F 2] (x y : F) :
     (x + y) ^ 2 = x ^ 2 + y ^ 2 := by
-  have hTwo : (2 : F) = 0 := CharTwo.two_eq_zero
+  have h2 : (2 : F) = 0 := CharTwo.two_eq_zero
   calc (x + y) ^ 2 = x ^ 2 + y ^ 2 + 2 * (x * y) := by ring
-    _ = x ^ 2 + y ^ 2 := by rw [hTwo]; ring
+    _ = x ^ 2 + y ^ 2 := by rw [h2]; ring
 
-private theorem charTwo_quad_pair_identity {F : Type*} [CommRing F] [CharP F 2] (a b c d : F) :
+private theorem char2_quad_pair_identity {F : Type*} [CommRing F] [CharP F 2] (a b c d : F) :
     (a + (a + b + c + d)) * (b + (a + b + c + d)) +
         (c + (a + b + c + d)) * (d + (a + b + c + d)) =
       (a ^ 2 + b ^ 2) + (c ^ 2 + d ^ 2) + (a * b + c * d) := by
-  have hTwo : (2 : F) = 0 := CharTwo.two_eq_zero
+  have h2 : (2 : F) = 0 := CharTwo.two_eq_zero
   set z := a + b + c + d
   have hSq : z ^ 2 = (a ^ 2 + b ^ 2) + (c ^ 2 + d ^ 2) := by
-    rw [show z = (a + b) + (c + d) by ring, charTwo_add_sq, charTwo_add_sq, charTwo_add_sq]
+    rw [show z = (a + b) + (c + d) by ring, char2_add_sq, char2_add_sq, char2_add_sq]
   calc (a + z) * (b + z) + (c + z) * (d + z)
       = (a * b + c * d) + (a + b + c + d) * z + 2 * z ^ 2 := by ring
-    _ = (a * b + c * d) + z ^ 2 := by rw [hTwo]; ring
+    _ = (a * b + c * d) + z ^ 2 := by rw [h2]; ring
     _ = (a ^ 2 + b ^ 2) + (c ^ 2 + d ^ 2) + (a * b + c * d) := by rw [hSq]; ring
 
-private theorem charTwo_cubic_pair_identity {F : Type*} [CommRing F] [CharP F 2] (a b c d : F) :
+private theorem char2_cubic_pair_identity {F : Type*} [CommRing F] [CharP F 2] (a b c d : F) :
     (a + (a + b + c + d)) * (b + (a + b + c + d)) *
         ((a + (a + b + c + d)) + (b + (a + b + c + d))) +
       (c + (a + b + c + d)) * (d + (a + b + c + d)) *
         ((c + (a + b + c + d)) + (d + (a + b + c + d))) =
       a * b * (a + b) + c * d * (c + d) := by
-  have hTwo : (2 : F) = 0 := CharTwo.two_eq_zero
+  have h2 : (2 : F) = 0 := CharTwo.two_eq_zero
   set z := a + b + c + d
   have hL : (a + z) + (b + z) = a + b := by
     calc (a + z) + (b + z) = a + b + 2 * z := by ring
-      _ = a + b := by rw [hTwo]; ring
+      _ = a + b := by rw [h2]; ring
   have hR : (c + z) + (d + z) = c + d := by
     calc (c + z) + (d + z) = c + d + 2 * z := by ring
-      _ = c + d := by rw [hTwo]; ring
+      _ = c + d := by rw [h2]; ring
   have hSq : (a + b) ^ 2 + (c + d) ^ 2 = z ^ 2 := by
-    rw [show z = (a + b) + (c + d) by ring, charTwo_add_sq (a + b) (c + d)]
+    rw [show z = (a + b) + (c + d) by ring, char2_add_sq (a + b) (c + d)]
   rw [hL, hR]
   calc (a + z) * (b + z) * (a + b) + (c + z) * (d + z) * (c + d)
       = a * b * (a + b) + c * d * (c + d) +
           ((a + b) ^ 2 + (c + d) ^ 2) * z + (a + b + c + d) * z ^ 2 := by ring
     _ = a * b * (a + b) + c * d * (c + d) + 2 * z ^ 3 := by rw [hSq]; ring
-    _ = a * b * (a + b) + c * d * (c + d) := by rw [hTwo]; ring
+    _ = a * b * (a + b) + c * d * (c + d) := by rw [h2]; ring
 
 private theorem sum_split_two_indices {M : Type*} [AddCommMonoid M] {r : ℕ}
     (iLow iHigh : Fin r) (hne : iLow ≠ iHigh) (f : Fin r → M) :
@@ -331,7 +331,7 @@ theorem shiftedQuad_parityStepEquiv {F : Type*} [CommRing F] [CharP F 2] {r k : 
         (v (Sum.inl iLow) * v (Sum.inr iLow) + v (Sum.inl iHigh) * v (Sum.inr iHigh)) := by
     simpa only [parityStepEquiv_apply, parityStepFun, parityPairSum, blockOf,
       Sum.elim_inl, Sum.elim_inr, id_eq, iLow, iHigh, true_or, or_true, ↓reduceIte] using
-      charTwo_quad_pair_identity (v (Sum.inl iLow)) (v (Sum.inr iLow))
+      char2_quad_pair_identity (v (Sum.inl iLow)) (v (Sum.inr iLow))
         (v (Sum.inl iHigh)) (v (Sum.inr iHigh))
   have hNotLow : ¬ iLow.val < k := by dsimp [iLow]; omega
   have hNotHigh : ¬ iHigh.val < k := by dsimp [iHigh]; omega
@@ -361,7 +361,7 @@ theorem cubicForm_parityStepEquiv {F : Type*} [CommRing F] [CharP F 2] {r k : �
   congr 1
   simpa only [parityStepEquiv_apply, parityStepFun, parityPairSum, blockOf,
     Sum.elim_inl, Sum.elim_inr, id_eq, iLow, iHigh, true_or, or_true, ↓reduceIte] using
-    charTwo_cubic_pair_identity (v (Sum.inl iLow)) (v (Sum.inr iLow))
+    char2_cubic_pair_identity (v (Sum.inl iLow)) (v (Sum.inr iLow))
       (v (Sum.inl iHigh)) (v (Sum.inr iHigh))
 
 theorem parityStepEquiv_image_variety {F : Type*} [CommRing F] [CharP F 2] {r k : ℕ}
@@ -377,13 +377,13 @@ theorem parityStepEquiv_image_variety {F : Type*} [CommRing F] [CharP F 2] {r k 
       ⟨by rw [shiftedQuad_parityStepEquiv, hv.1], by rw [cubicForm_parityStepEquiv, hv.2]⟩,
       parityStepEquiv_involutive hk v⟩
 
-private theorem exists_linearEquiv_add_two_mul {F : Type*} [CommRing F] [CharP F 2] {r : ℕ} :
+private theorem exists_linearEquiv_add_2_mul {F : Type*} [CommRing F] [CharP F 2] {r : ℕ} :
     ∀ (k steps : ℕ), k + 2 * steps ≤ r →
       ∃ φ : PairVec F r ≃ₗ[F] PairVec F r,
         φ '' variety (shiftedQuad k) = variety (shiftedQuad (k + 2 * steps))
   | k, 0, _ => ⟨LinearEquiv.refl F _, by ext v; simp⟩
   | k, steps + 1, hBound => by
-    obtain ⟨φPrev, hPrev⟩ := exists_linearEquiv_add_two_mul (F := F) (r := r) k steps (by omega)
+    obtain ⟨φPrev, hPrev⟩ := exists_linearEquiv_add_2_mul (F := F) (r := r) k steps (by omega)
     have hStep : (k + 2 * steps) + 2 ≤ r := by omega
     refine ⟨φPrev.trans (parityStepEquiv hStep), ?_⟩
     rw [show (φPrev.trans (parityStepEquiv hStep) : PairVec F r → PairVec F r) =
@@ -398,10 +398,10 @@ theorem exists_linearEquiv_of_parity_eq {F : Type*} [CommRing F] [CharP F 2] {r 
       φ '' variety (shiftedQuad kLeft) = variety (shiftedQuad kRight) := by
   by_cases hLe : kLeft ≤ kRight
   · obtain ⟨φ, hφ⟩ :=
-      exists_linearEquiv_add_two_mul (F := F) (r := r) kLeft ((kRight - kLeft) / 2) (by omega)
+      exists_linearEquiv_add_2_mul (F := F) (r := r) kLeft ((kRight - kLeft) / 2) (by omega)
     exact ⟨φ, (show kLeft + 2 * ((kRight - kLeft) / 2) = kRight by omega) ▸ hφ⟩
   · obtain ⟨φ, hφ⟩ :=
-      exists_linearEquiv_add_two_mul (F := F) (r := r) kRight ((kLeft - kRight) / 2) (by omega)
+      exists_linearEquiv_add_2_mul (F := F) (r := r) kRight ((kLeft - kRight) / 2) (by omega)
     refine ⟨φ.symm, ?_⟩
     rw [show kLeft = kRight + 2 * ((kLeft - kRight) / 2) by omega, ← hφ, Set.image_image]
     simp

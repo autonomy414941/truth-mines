@@ -37,7 +37,7 @@ Lean proof; all verified theorems below take the numerical Chern-data structure 
   and Takahashi (`arXiv:2607.03944v2`, Theorem 1, July 20, 2026) on numerical Chern data across
   all `D ≥ 2`.
 * **Uniform all-`D ≥ 3` superlinear lower bounds up to `r ≥ 114` for `UlrichHypersurfaceChernData`**
-  (`SuperlinearAllDegreeThreeUlrichRankBounds`), reaching `r ≥ 102` at `m ≥ 43` (`2.43×` the
+  (`SuperlinearDegreeGe3UlrichRankBounds`), reaching `r ≥ 102` at `m ≥ 43` (`2.43×` the
   LRT linear threshold `42`) and `r ≥ 114` at `m ≥ 47`.
 * **Integral Chow divisibility and Ulrich-scoped BGS instances on `IntegralUlrichHypersurfaceChernData`**
   (`PositiveCharacteristicUlrichChowDivisibilityAndBGSInstances`), proving `4 ∣ r` (`2 ∣ D, ¬ 8 ∣ D`),
@@ -64,7 +64,7 @@ namespace TruthMines.UlrichBundleRankBounds
 /-! ## Explicit Quintic Ninefold (`m = 9, D = 5, r = 15 < 16`) Method-Obstruction Witness -/
 
 /-- Explicit ambient-integer Chern numbers `γ_j = C_j(15, 5)` (`0 ≤ j ≤ 9`) on a quintic ninefold. -/
-def quinticNinefoldRankFifteenGamma : ℕ → ℤ
+def quinticNinefoldRank15Gamma : ℕ → ℤ
   | 0 => 1
   | 1 => 30
   | 2 => 435
@@ -81,7 +81,7 @@ private def quinticNinefoldWhitneySumZ (k : ℕ) : ℤ :=
   ∑ j ∈ Finset.range (k + 1),
     ((Nat.choose (15 * 5) (k - j) : ℤ) -
       (Nat.choose (15 - j) (k - j) : ℤ) * (5 : ℤ) ^ (k - j)) *
-      (-1 : ℤ) ^ (k - j) * quinticNinefoldRankFifteenGamma j
+      (-1 : ℤ) ^ (k - j) * quinticNinefoldRank15Gamma j
 
 private theorem quinticNinefoldWhitneySumZ_eq_zero (k : ℕ) (hk1 : 1 ≤ k) (hk9 : k ≤ 9) :
     quinticNinefoldWhitneySumZ k = 0 := by
@@ -93,11 +93,11 @@ private theorem quinticNinefoldWhitneySumZ_eq_zero (k : ℕ) (hk1 : 1 ≤ k) (hk
 /-- Explicit `IntegralUlrichHypersurfaceChernData 9 5 15` model demonstrating that the four-term
 Whitney resolution identity, Fulton–Lazarsfeld Chern positivity, ambient/integral Chow integrality,
 and `KU^0` divisibility (`5 ∣ 15`) are jointly satisfied at sub-BGS rank `15 < 16 = 2^4`. -/
-def quinticNinefoldRankFifteenModel : IntegralUlrichHypersurfaceChernData 9 5 15 where
-  gamma := fun j => (quinticNinefoldRankFifteenGamma j : ℚ)
+def quinticNinefoldRank15Model : IntegralUlrichHypersurfaceChernData 9 5 15 where
+  gamma := fun j => (quinticNinefoldRank15Gamma j : ℚ)
   gamma_zero := rfl
   gamma_nonneg := fun j hj => by
-    have hz : (0 : ℤ) ≤ quinticNinefoldRankFifteenGamma j := by
+    have hz : (0 : ℤ) ≤ quinticNinefoldRank15Gamma j := by
       have hj_cases :
           j = 0 ∨ j = 1 ∨ j = 2 ∨ j = 3 ∨ j = 4 ∨
           j = 5 ∨ j = 6 ∨ j = 7 ∨ j = 8 ∨ j = 9 := by
@@ -112,7 +112,7 @@ def quinticNinefoldRankFifteenModel : IntegralUlrichHypersurfaceChernData 9 5 15
     push_cast at hq
     exact hq
   deg_mul_gamma_int := fun j _ =>
-    ⟨5 * quinticNinefoldRankFifteenGamma j, by push_cast; rfl⟩
+    ⟨5 * quinticNinefoldRank15Gamma j, by push_cast; rfl⟩
 
 /-! ## Settled questions -/
 
@@ -154,7 +154,7 @@ def AllDegreeLinearUlrichRankGapClosure : Prop :=
 /-- Unconditional formal proof of `AllDegreeLinearUlrichRankGapClosure`. -/
 theorem allDegreeLinearUlrichRankGapClosure_proved :
     AllDegreeLinearUlrichRankGapClosure :=
-  fun hm3 hm44 hD hr ⟨d⟩ => ulrich_rank_linear_bound_all_deg_ge_two_dim_le_44 d hm3 hm44 hD hr
+  fun hm3 hm44 hD hr ⟨d⟩ => ulrich_rank_linear_bound_all_deg_ge_2_dim_le_44 d hm3 hm44 hD hr
 
 /-- **Uniform All-`D ≥ 3` Superlinear Lower Bounds for `UlrichHypersurfaceChernData`**:
 across all `D ≥ 3` and `r ≥ 1`, any `Nonempty (UlrichHypersurfaceChernData m D r)` forces
@@ -162,7 +162,7 @@ across all `D ≥ 3` and `r ≥ 1`, any `Nonempty (UlrichHypersurfaceChernData m
 `m ≥ 47 ⟹ r ≥ 114`. Constructing `UlrichHypersurfaceChernData` from an arbitrary Ulrich bundle
 lies outside the formal proof. -/
 @[open_question, search_keys "Ulrich bundle" "superlinear lower bound" "Chern positivity" "hypersurface" "2607.03944" "2612.10140"]
-def SuperlinearAllDegreeThreeUlrichRankBounds : Prop :=
+def SuperlinearDegreeGe3UlrichRankBounds : Prop :=
   (∀ {m D r : ℕ}, 13 ≤ m → 3 ≤ D → 1 ≤ r →
     Nonempty (UlrichHypersurfaceChernData m D r) → 15 ≤ r) ∧
   (∀ {m D r : ℕ}, 22 ≤ m → 3 ≤ D → 1 ≤ r →
@@ -174,9 +174,9 @@ def SuperlinearAllDegreeThreeUlrichRankBounds : Prop :=
   (∀ {m D r : ℕ}, 47 ≤ m → 3 ≤ D → 1 ≤ r →
     Nonempty (UlrichHypersurfaceChernData m D r) → 114 ≤ r)
 
-/-- Unconditional formal proof of `SuperlinearAllDegreeThreeUlrichRankBounds`. -/
-theorem superlinearAllDegreeThreeUlrichRankBounds_proved :
-    SuperlinearAllDegreeThreeUlrichRankBounds :=
+/-- Unconditional formal proof of `SuperlinearDegreeGe3UlrichRankBounds`. -/
+theorem superlinearDegreeGe3UlrichRankBounds_proved :
+    SuperlinearDegreeGe3UlrichRankBounds :=
   ⟨fun hm hD hr ⟨d⟩ => ulrich_rank_ge_15_of_dim_ge_13 d hm hD hr,
    fun hm hD hr ⟨d⟩ => ulrich_rank_ge_34_of_dim_ge_22 d hm hD hr,
    fun hm hD hr ⟨d⟩ => ulrich_rank_ge_60_of_dim_ge_31 d hm hD hr,
@@ -218,9 +218,9 @@ def PositiveCharacteristicUlrichChowDivisibilityAndBGSInstances : Prop :=
 /-- Unconditional formal proof of `PositiveCharacteristicUlrichChowDivisibilityAndBGSInstances`. -/
 theorem positiveCharacteristicUlrichChowDivisibilityAndBGSInstances_proved :
     PositiveCharacteristicUlrichChowDivisibilityAndBGSInstances :=
-  ⟨fun ⟨d⟩ hm h2 h8 => d.four_dvd_rank_of_even_not_eight_dvd hm h2 h8,
-   fun ⟨d⟩ hm h3 h9 => d.three_dvd_rank_of_three_not_nine_dvd hm h3 h9,
-   fun ⟨d⟩ hm h6 h8 h9 => d.twelve_dvd_rank_of_six_dvd hm h6 h8 h9,
+  ⟨fun ⟨d⟩ hm h2 h8 => d.rank_divisible_by_4_of_even_not_8_dvd hm h2 h8,
+   fun ⟨d⟩ hm h3 h9 => d.rank_divisible_by_3_of_3_dvd_not_9_dvd hm h3 h9,
+   fun ⟨d⟩ hm h6 h8 h9 => d.rank_divisible_by_12_of_6_dvd hm h6 h8 h9,
    fun ⟨d⟩ hm hr => ulrich_cubic_rank_ge_6_of_dim_ge_5 d hm hr,
    fun ⟨d⟩ hm hr => ulrich_cubic_rank_ge_297_of_dim_ge_61 d hm hr,
    fun ⟨d⟩ hm hr => ulrich_quintic_rank_ge_4_of_dim_ge_5 d hm hr,
@@ -263,8 +263,8 @@ def QuinticNinefoldChernAndKTheoryBGSBarrier : Prop :=
 /-- Unconditional formal proof of `QuinticNinefoldChernAndKTheoryBGSBarrier`. -/
 theorem quinticNinefoldChernAndKTheoryBGSBarrier_proved :
     QuinticNinefoldChernAndKTheoryBGSBarrier :=
-  ⟨quinticNinefoldRankFifteenModel,
-   fun j _ => ⟨quinticNinefoldRankFifteenGamma j, rfl⟩,
+  ⟨quinticNinefoldRank15Model,
+   fun j _ => ⟨quinticNinefoldRank15Gamma j, rfl⟩,
    by decide,
    by decide⟩
 

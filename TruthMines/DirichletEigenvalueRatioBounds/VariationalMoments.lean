@@ -7,7 +7,7 @@ import TruthMines.DirichletEigenvalueRatioBounds.YangInequality
 
 This module formalizes Sections 3 and 4 of `papers/dirichlet-eigenvalue-ratio-bounds/main.tex`
 (and Steps 1–5 of `experiments/dirichlet-eigenvalue-ratio-bounds/README.md`) from the concrete
-weak Dirichlet spectral triple `DirichletFirstThreeSpectrum Ω` on a bounded open set `Ω ⊂ ℝ²`:
+weak Dirichlet spectral triple `DirichletFirst3Spectrum Ω` on a bounded open set `Ω ⊂ ℝ²`:
 
 * Positivity of `∫ (u₁^β)²` (`u1_rpow_sq_pos`) and normalization of `f₀ = u₁`, `f₁ = u₁^β / ‖u₁^β‖`,
 * Basic power and energy identities (`lem:basic` (i)–(v)),
@@ -136,9 +136,9 @@ lemma IsOrthonormalPair.neg_first {eX eY : Plane} (h : IsOrthonormalPair eX eY) 
 
 /-! ### Positivity of `∫ (u₁^β)²` and normalized mode definitions -/
 
-namespace DirichletFirstThreeSpectrum
+namespace DirichletFirst3Spectrum
 
-variable {Ω : Set Plane} (S : DirichletFirstThreeSpectrum Ω)
+variable {Ω : Set Plane} (S : DirichletFirst3Spectrum Ω)
 
 /-- Because `∫ u₁² = 1`, `0 ≤ u₁`, and `Ω` is bounded, `∫ (u₁^β)² > 0` for every `β > 1`. -/
 theorem u1_rpow_sq_pos {β : ℝ} (hβ : 1 < β) :
@@ -243,17 +243,17 @@ lemma NormalizedFrame.vec_dot (F : NormalizedFrame) (a b : FrameAxis) :
   · simpa [NormalizedFrame.vec] using hYY
 
 /-- Scaled axis vector `√lam1 • e_a`. -/
-def scaledAxisVec (S : DirichletFirstThreeSpectrum Ω) (F : NormalizedFrame) (a : FrameAxis) :
+def scaledAxisVec (S : DirichletFirst3Spectrum Ω) (F : NormalizedFrame) (a : FrameAxis) :
     Plane :=
   (Real.sqrt S.lam1 * (F.vec a).1, Real.sqrt S.lam1 * (F.vec a).2)
 
 /-- Normalized affine coordinate `a(p) = √lam1 ⟨e_a, p⟩ - shift_a`. -/
-def frameCoord (S : DirichletFirstThreeSpectrum Ω) (F : NormalizedFrame) (a : FrameAxis)
+def frameCoord (S : DirichletFirst3Spectrum Ω) (F : NormalizedFrame) (a : FrameAxis)
     (p : Plane) : ℝ :=
   euclidDot (S.scaledAxisVec F a) p - F.shift a
 
 /-- Normalized directional derivative `∂̃_a g = (1 / √lam1) ⟨e_a, dg⟩`. -/
-def frameDirDeriv (S : DirichletFirstThreeSpectrum Ω) (F : NormalizedFrame) (a : FrameAxis)
+def frameDirDeriv (S : DirichletFirst3Spectrum Ω) (F : NormalizedFrame) (a : FrameAxis)
     (dg : Plane → Plane) (p : Plane) : ℝ :=
   (1 / Real.sqrt S.lam1) * euclidDot (F.vec a) (dg p)
 
@@ -1470,7 +1470,7 @@ theorem shiftedEnergyForm_eval_trueMoments {beta : ℚ} (hbeta : 1 < beta) (F : 
 /-! ### Frame & sign selection (`lem:frame`) and validity of the relaxation (`lem:three`, `prop:valid`) -/
 
 /-- Weighted raw coordinate moment vector `(∫ (√lam1 * p.1) g u, ∫ (√lam1 * p.2) g u) ∈ ℝ²`. -/
-private def rawCoordMomentVec (S : DirichletFirstThreeSpectrum Ω) (g u : Plane → ℝ) : Plane :=
+private def rawCoordMomentVec (S : DirichletFirst3Spectrum Ω) (g u : Plane → ℝ) : Plane :=
   (∫ p : Plane, (Real.sqrt S.lam1 * p.1) * (g p * u p),
     ∫ p : Plane, (Real.sqrt S.lam1 * p.2) * (g p * u p))
 
@@ -1510,7 +1510,7 @@ theorem exists_adapted_frame_and_sign
     {alpha gamma : ℚ × ℚ}
     (ha0 : 0 < alpha.1) (ha1 : 0 ≤ alpha.2)
     (hb0 : 0 < gamma.1) (hb1 : 0 ≤ gamma.2) :
-    ∃ (S' : DirichletFirstThreeSpectrum Ω) (F : NormalizedFrame),
+    ∃ (S' : DirichletFirst3Spectrum Ω) (F : NormalizedFrame),
       S'.lam1 = S.lam1 ∧ S'.lam2 = S.lam2 ∧ S'.lam3 = S.lam3 ∧
       (let v := S'.trueMoments beta F
        let p := (gamma.1 : ℝ) * v (idxR 0 .xAxis) + (gamma.2 : ℝ) * v (idxR 1 .xAxis)
@@ -1521,7 +1521,7 @@ theorem exists_adapted_frame_and_sign
        (alpha.1 : ℝ) * v (idxR 0 .yAxis) + (alpha.2 : ℝ) * v (idxR 1 .yAxis) = 0 ∧
        (gamma.1 : ℝ) * v (idxX1 0 0 .xAxis) + (gamma.2 : ℝ) * v (idxX1 0 1 .xAxis) = 0) := by
   -- Step 1: flip u2 -> -u2 if `∫ f1 * u2 < 0`
-  let S' : DirichletFirstThreeSpectrum Ω :=
+  let S' : DirichletFirst3Spectrum Ω :=
     if 0 ≤ ∫ p, S.modeFun beta 1 p * S.u2 p then S else S.negSecond
   have hlam : S'.lam1 = S.lam1 ∧ S'.lam2 = S.lam2 ∧ S'.lam3 = S.lam3 := by
     dsimp only [S']; split_ifs <;> exact ⟨rfl, rfl, rfl⟩
@@ -1972,7 +1972,7 @@ theorem exists_true_moments_satisfying_relaxed_system
       · simp only [SparseForm.eval_sub, SparseForm.eval_ofVar, SparseForm.eval_ofConst]
         linarith [hcHi]
 
-end DirichletFirstThreeSpectrum
+end DirichletFirst3Spectrum
 
 end
 

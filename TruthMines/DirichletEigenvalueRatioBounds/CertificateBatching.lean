@@ -109,7 +109,7 @@ lemma ratOfInt_zero : Rat.ofInt 0 = (0 : ℚ) := rfl
 lemma ratOfInt_one : Rat.ofInt 1 = (1 : ℚ) := rfl
 
 @[simp]
-lemma ratOfInt_two : Rat.ofInt 2 = (2 : ℚ) := rfl
+lemma ratOfInt_2 : Rat.ofInt 2 = (2 : ℚ) := rfl
 
 @[simp]
 lemma ratOfInt_negOne : Rat.ofInt (-1) = (-1 : ℚ) := rfl

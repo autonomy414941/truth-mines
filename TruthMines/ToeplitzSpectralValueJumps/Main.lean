@@ -15,7 +15,7 @@ This module bundles the three main theorems formalized from
    containing `0`, disproving Böttcher–Grudsky Conjecture 2.3. The structured spectral value sets
    `U_<(ε)` and `U_≤(ε)` jump from `K` to `K ∪ D_J` at one feedback threshold with Hausdorff
    distance at least `1 / 1000`.
-2. **`sharp_bandSpan_three_threshold`**:
+2. **`sharp_bandSpan_3_threshold`**:
    Every banded half-line Toeplitz operator `T(a)` whose Laurent symbol is supported in `[-p, q]`
    with band span `p + q ≤ 2` has connected resolvent set and satisfies Böttcher–Grudsky
    Conjecture 2.3 for all compact-channel pairs `(B, C)`, whereas band span `3` admits a
@@ -44,11 +44,11 @@ theorem laurentBandBound_cubicPoly :
   omega
 
 /-- No Laurent window `[-p, q]` of band span `p + q ≤ 2` contains `laurentOfPoly cubicPoly`. -/
-theorem three_le_bandSpan_cubicPoly {p q : ℕ}
+theorem bandSpan_cubicPoly_ge_3 {p q : ℕ}
     (hb : laurentBandBound (laurentOfPoly cubicPoly) p q) : 3 ≤ p + q := by
   by_contra hlt
   have hle : p + q ≤ 2 := by omega
-  have hsat := satisfiesBGConjecture23_of_bandSpan_le_two hb hle cubicB cubicC
+  have hsat := satisfiesBGConjecture23_of_bandSpan_le_2 hb hle cubicB cubicC
     (Or.inl isCompactOperator_cubicB)
   rw [toeplitzOp_laurentOfPoly] at hsat
   exact not_satisfiesBGConjecture23_cubic hsat
@@ -123,7 +123,7 @@ theorem cubic_orthogonalProjection_counterexample :
    span `p + q ≤ 2` has connected resolvent set and satisfies Böttcher–Grudsky Conjecture 2.3 for
    every pair of bounded channels `(B, C)` with at least one compact member.
 2. Band span `3` admits a rank-one compact counterexample. -/
-theorem sharp_bandSpan_three_threshold :
+theorem sharp_bandSpan_3_threshold :
     (∀ (a : ℤ →₀ ℂ) (p q : ℕ), laurentBandBound a p q → p + q ≤ 2 →
       IsConnected (spectrum ℂ (toeplitzOp a))ᶜ ∧
       ∀ (B C : Ell2Nat →L[ℂ] Ell2Nat),
@@ -134,8 +134,8 @@ theorem sharp_bandSpan_three_threshold :
         IsCompactOperator B ∧ IsCompactOperator C ∧
         ¬ SatisfiesBGConjecture23 (toeplitzOp a) B C) := by
   refine ⟨fun a p q ha hpq =>
-      ⟨isConnected_resolventSet_of_bandSpan_le_two ha hpq,
-        fun B C hcomp => satisfiesBGConjecture23_of_bandSpan_le_two ha hpq B C hcomp⟩,
+      ⟨isConnected_resolventSet_of_bandSpan_le_2 ha hpq,
+        fun B C hcomp => satisfiesBGConjecture23_of_bandSpan_le_2 ha hpq B C hcomp⟩,
     ⟨laurentOfPoly cubicPoly, laurentBandBound_cubicPoly, cubicB, cubicC,
       isCompactOperator_cubicB, isCompactOperator_cubicC, ?_⟩⟩
   rw [toeplitzOp_laurentOfPoly]

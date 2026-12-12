@@ -19,16 +19,16 @@ private abbrev qmk (a : Int) (b : Nat) : ℚ := mkRat a b
 private abbrev qint (a : Int) : ℚ := Rat.ofInt a
 
 
-/-! ### Subinterval `[189/125, 153/100]` (`onsetThreeHalves`) -/
+/-! ### Subinterval `[189/125, 153/100]` (`onset3Over2`) -/
 
-def onsetThreeHalvesSpec : IntervalSpec :=
+def onset3Over2Spec : IntervalSpec :=
   { xLo := qmk (zp 189) 125, xHi := qmk (zp 153) 100,
     tLo := qmk (zp 3775663) 1024000, tHi := qmk (zp 751769) 204800,
     beta := qmk (zp 3) 2,
     alpha := (qint (zp 1), qmk (zp 3) 4),
     gamma := (qint (zp 1), qmk (zp 1) 16) }
 
-private def onsetThreeHalves_openingBatch : List CellPairCert := [
+private def onset3Over2_openingBatch : List CellPairCert := [
   { cell := { pLo := qint (zp 4), pHi := none, mLo := qint (z), mHi := qint (zp 1), cLo := qint (z), cHi := qint (zp 1) },
     sysScale := zp 16384000,
     lo := {
@@ -79,9 +79,9 @@ private def onsetThreeHalves_openingBatch : List CellPairCert := [
       nu := [zp 80751333185945600, zp 15101116899026534400, zp 27341619200, zp 57540608000, zp 992311204354457600, zp 57435750400, zp 623056159742361600, zp 179358924800, zp 84803584000] } }
 ]
 
-private theorem onsetThreeHalves_openingBatch_valid : checkCellBatch onsetThreeHalvesSpec onsetThreeHalves_openingBatch = true := rfl
+private theorem onset3Over2_openingBatch_valid : checkCellBatch onset3Over2Spec onset3Over2_openingBatch = true := rfl
 
-private def onsetThreeHalves_farLowerOuterBatch : List CellPairCert := [
+private def onset3Over2_farLowerOuterBatch : List CellPairCert := [
   { cell := { pLo := qmk (zp 3) 2, pHi := some (qint (zp 2)), mLo := qint (z), mHi := qint (zp 1), cLo := qint (z), cHi := qint (zp 1) },
     sysScale := zp 262144000,
     lo := {
@@ -148,9 +148,9 @@ private def onsetThreeHalves_farLowerOuterBatch : List CellPairCert := [
       nu := [zp 11304057800202649600, zp 4152739909966233600, zp 17013882408324300800, zp 24956108800, zp 208719052800, zp 147403571200, zp 412824371200, zp 5821045809034035200, zp 105303244800] } }
 ]
 
-private theorem onsetThreeHalves_farLowerOuterBatch_valid : checkCellBatch onsetThreeHalvesSpec onsetThreeHalves_farLowerOuterBatch = true := rfl
+private theorem onset3Over2_farLowerOuterBatch_valid : checkCellBatch onset3Over2Spec onset3Over2_farLowerOuterBatch = true := rfl
 
-private def onsetThreeHalves_nearLowerMidBatch : List CellPairCert := [
+private def onset3Over2_nearLowerMidBatch : List CellPairCert := [
   { cell := { pLo := qmk (zp 11) 8, pHi := some (qmk (zp 3) 2), mLo := qmk (zp 15) 16, mHi := qint (zp 1), cLo := qmk (zp 1) 16, cHi := qmk (zp 1) 8 },
     sysScale := zp 262144000,
     lo := {
@@ -217,9 +217,9 @@ private def onsetThreeHalves_nearLowerMidBatch : List CellPairCert := [
       nu := [zp 12352313173160755200, zp 5463769605996544000, zp 12517130196405452800, zp 33338399129600, zp 49859448012800, zp 24499060736000, zp 65489967513600, zp 38592210534400, zp 45968208691200] } }
 ]
 
-private theorem onsetThreeHalves_nearLowerMidBatch_valid : checkCellBatch onsetThreeHalvesSpec onsetThreeHalves_nearLowerMidBatch = true := rfl
+private theorem onset3Over2_nearLowerMidBatch_valid : checkCellBatch onset3Over2Spec onset3Over2_nearLowerMidBatch = true := rfl
 
-private def onsetThreeHalves_centralCoreBatch : List CellPairCert := [
+private def onset3Over2_centralCoreBatch : List CellPairCert := [
   { cell := { pLo := qmk (zp 23) 16, pHi := some (qmk (zp 47) 32), mLo := qmk (zp 31) 32, mHi := qint (zp 1), cLo := qint (z), cHi := qmk (zp 1) 32 },
     sysScale := zp 524288000,
     lo := {
@@ -270,9 +270,9 @@ private def onsetThreeHalves_centralCoreBatch : List CellPairCert := [
       nu := [zp 57738682234621132800, zp 7801811489207091200, zp 59749601956698521600, zp 382415667200, zp 28156350697570304000, zp 655779430400, zp 991009177600, zp 1067555225600, zp 625790156800] } }
 ]
 
-private theorem onsetThreeHalves_centralCoreBatch_valid : checkCellBatch onsetThreeHalvesSpec onsetThreeHalves_centralCoreBatch = true := rfl
+private theorem onset3Over2_centralCoreBatch_valid : checkCellBatch onset3Over2Spec onset3Over2_centralCoreBatch = true := rfl
 
-private def onsetThreeHalves_nearUpperMidBatch : List CellPairCert := [
+private def onset3Over2_nearUpperMidBatch : List CellPairCert := [
   { cell := { pLo := qmk (zp 11) 8, pHi := some (qmk (zp 3) 2), mLo := qmk (zp 7) 8, mHi := qmk (zp 15) 16, cLo := qint (z), cHi := qmk (zp 1) 8 },
     sysScale := zp 262144000,
     lo := {
@@ -339,9 +339,9 @@ private def onsetThreeHalves_nearUpperMidBatch : List CellPairCert := [
       nu := [zp 74216314922598400, zp 333774138271334400, zp 77690410605006028800, zp 107898470400, zp 4619711283200, zp 308753203200, zp 337117046941365043200, zp 188166963200, zp 41578878618514227200] } }
 ]
 
-private theorem onsetThreeHalves_nearUpperMidBatch_valid : checkCellBatch onsetThreeHalvesSpec onsetThreeHalves_nearUpperMidBatch = true := rfl
+private theorem onset3Over2_nearUpperMidBatch_valid : checkCellBatch onset3Over2Spec onset3Over2_nearUpperMidBatch = true := rfl
 
-private def onsetThreeHalves_closingBatch : List CellPairCert := [
+private def onset3Over2_closingBatch : List CellPairCert := [
   { cell := { pLo := qint (zp 1), pHi := some (qmk (zp 3) 2), mLo := qmk (zp 1) 2, mHi := qmk (zp 3) 4, cLo := qint (z), cHi := qmk (zp 1) 4 },
     sysScale := zp 262144000,
     lo := {
@@ -408,37 +408,37 @@ private def onsetThreeHalves_closingBatch : List CellPairCert := [
       nu := [zp 3055166132564787200, zp 1822544662940876800, zp 6436106149127782400, zp 2136473600, zp 3185049600, zp 2745958400, zp 16836198400, zp 1251737600, zp 12858163200] } }
 ]
 
-private theorem onsetThreeHalves_closingBatch_valid : checkCellBatch onsetThreeHalvesSpec onsetThreeHalves_closingBatch = true := rfl
+private theorem onset3Over2_closingBatch_valid : checkCellBatch onset3Over2Spec onset3Over2_closingBatch = true := rfl
 
-def onsetThreeHalvesPairCerts : List CellPairCert :=
-  onsetThreeHalves_openingBatch ++ onsetThreeHalves_farLowerOuterBatch ++ onsetThreeHalves_nearLowerMidBatch ++ onsetThreeHalves_centralCoreBatch ++ onsetThreeHalves_nearUpperMidBatch ++ onsetThreeHalves_closingBatch
+def onset3Over2PairCerts : List CellPairCert :=
+  onset3Over2_openingBatch ++ onset3Over2_farLowerOuterBatch ++ onset3Over2_nearLowerMidBatch ++ onset3Over2_centralCoreBatch ++ onset3Over2_nearUpperMidBatch ++ onset3Over2_closingBatch
 
-theorem onsetThreeHalves_batch_valid : checkCellBatch onsetThreeHalvesSpec onsetThreeHalvesPairCerts = true :=
-  (checkCellBatch_append (checkCellBatch_append (checkCellBatch_append (checkCellBatch_append (checkCellBatch_append onsetThreeHalves_openingBatch_valid onsetThreeHalves_farLowerOuterBatch_valid) onsetThreeHalves_nearLowerMidBatch_valid) onsetThreeHalves_centralCoreBatch_valid) onsetThreeHalves_nearUpperMidBatch_valid) onsetThreeHalves_closingBatch_valid)
+theorem onset3Over2_batch_valid : checkCellBatch onset3Over2Spec onset3Over2PairCerts = true :=
+  (checkCellBatch_append (checkCellBatch_append (checkCellBatch_append (checkCellBatch_append (checkCellBatch_append onset3Over2_openingBatch_valid onset3Over2_farLowerOuterBatch_valid) onset3Over2_nearLowerMidBatch_valid) onset3Over2_centralCoreBatch_valid) onset3Over2_nearUpperMidBatch_valid) onset3Over2_closingBatch_valid)
 
-private def onsetThreeHalvesCoverTree : CoverTree :=
+private def onset3Over2CoverTree : CoverTree :=
   .splitP (qmk (zp 47) 32) (.splitC (qmk (zp 1) 8) (.splitM (qmk (zp 7) 8) (.splitP (qmk (zp 11) 8) (.splitP (qmk (zp 5) 4) (.splitM (qmk (zp 3) 4) (.splitP (qint (zp 1)) (.splitM (qmk (zp 1) 2) (.leaf 21) (.leaf 20)) (.splitM (qmk (zp 1) 2) (.leaf 19) (.leaf 18))) (.splitP (qint (zp 1)) (.leaf 20) (.leaf 17))) (.splitM (qmk (zp 3) 4) (.splitM (qmk (zp 1) 2) (.leaf 19) (.leaf 18)) (.leaf 17))) (.splitM (qmk (zp 3) 4) (.splitM (qmk (zp 1) 2) (.leaf 19) (.leaf 18)) (.leaf 17))) (.splitP (qmk (zp 11) 8) (.splitP (qmk (zp 5) 4) (.splitP (qint (zp 1)) (.leaf 20) (.leaf 16)) (.leaf 15)) (.splitC (qmk (zp 1) 32) (.splitM (qmk (zp 31) 32) (.splitP (qmk (zp 23) 16) (.splitM (qmk (zp 15) 16) (.leaf 14) (.leaf 13)) (.splitM (qmk (zp 15) 16) (.leaf 14) (.leaf 12))) (.splitP (qmk (zp 23) 16) (.leaf 13) (.leaf 11))) (.splitM (qmk (zp 31) 32) (.splitP (qmk (zp 23) 16) (.splitM (qmk (zp 15) 16) (.leaf 14) (.splitC (qmk (zp 1) 16) (.leaf 13) (.leaf 7))) (.splitM (qmk (zp 15) 16) (.leaf 14) (.splitC (qmk (zp 1) 16) (.leaf 12) (.leaf 7)))) (.splitP (qmk (zp 23) 16) (.splitC (qmk (zp 1) 16) (.leaf 13) (.leaf 7)) (.splitC (qmk (zp 1) 16) (.leaf 8) (.leaf 7))))))) (.splitM (qmk (zp 7) 8) (.splitP (qmk (zp 11) 8) (.splitP (qmk (zp 5) 4) (.splitM (qmk (zp 3) 4) (.splitC (qmk (zp 1) 2) (.splitP (qint (zp 1)) (.splitM (qmk (zp 1) 2) (.leaf 21) (.leaf 20)) (.splitM (qmk (zp 1) 2) (.leaf 19) (.splitC (qmk (zp 1) 4) (.leaf 18) (.leaf 5)))) (.splitP (qint (zp 1)) (.splitM (qmk (zp 1) 2) (.leaf 21) (.leaf 20)) (.splitM (qmk (zp 1) 2) (.leaf 19) (.leaf 4)))) (.splitC (qmk (zp 1) 2) (.splitP (qint (zp 1)) (.leaf 20) (.splitC (qmk (zp 1) 4) (.leaf 17) (.leaf 5))) (.splitP (qint (zp 1)) (.leaf 20) (.leaf 4)))) (.splitM (qmk (zp 3) 4) (.splitC (qmk (zp 1) 2) (.splitM (qmk (zp 1) 2) (.leaf 19) (.splitC (qmk (zp 1) 4) (.leaf 18) (.leaf 5))) (.splitM (qmk (zp 1) 2) (.leaf 19) (.leaf 4))) (.splitC (qmk (zp 1) 2) (.splitC (qmk (zp 1) 4) (.leaf 17) (.leaf 5)) (.leaf 4)))) (.splitM (qmk (zp 3) 4) (.splitC (qmk (zp 1) 2) (.splitM (qmk (zp 1) 2) (.leaf 19) (.splitC (qmk (zp 1) 4) (.leaf 18) (.leaf 5))) (.splitM (qmk (zp 1) 2) (.leaf 19) (.leaf 4))) (.splitC (qmk (zp 1) 2) (.splitC (qmk (zp 1) 4) (.leaf 17) (.leaf 5)) (.leaf 4)))) (.splitP (qmk (zp 11) 8) (.splitP (qmk (zp 5) 4) (.splitC (qmk (zp 1) 2) (.splitP (qint (zp 1)) (.leaf 20) (.splitC (qmk (zp 1) 4) (.leaf 6) (.leaf 5))) (.splitP (qint (zp 1)) (.leaf 20) (.leaf 4))) (.splitC (qmk (zp 1) 2) (.splitC (qmk (zp 1) 4) (.leaf 6) (.leaf 5)) (.leaf 4))) (.splitC (qmk (zp 1) 2) (.splitC (qmk (zp 1) 4) (.leaf 6) (.leaf 5)) (.leaf 4))))) (.splitC (qmk (zp 1) 8) (.splitM (qmk (zp 7) 8) (.splitP (qint (zp 3)) (.splitP (qint (zp 2)) (.splitM (qmk (zp 3) 4) (.splitP (qmk (zp 3) 2) (.splitM (qmk (zp 1) 2) (.leaf 19) (.leaf 18)) (.leaf 3)) (.splitP (qmk (zp 3) 2) (.leaf 17) (.leaf 3))) (.leaf 2)) (.splitP (qint (zp 4)) (.leaf 1) (.leaf 0))) (.splitP (qint (zp 3)) (.splitC (qmk (zp 1) 32) (.splitP (qint (zp 2)) (.splitM (qmk (zp 31) 32) (.splitP (qmk (zp 3) 2) (.splitM (qmk (zp 15) 16) (.leaf 14) (.leaf 12)) (.leaf 3)) (.splitP (qmk (zp 3) 2) (.splitC (qmk (zp 1) 64) (.leaf 10) (.leaf 9)) (.leaf 3))) (.leaf 2)) (.splitP (qint (zp 2)) (.splitM (qmk (zp 31) 32) (.splitP (qmk (zp 3) 2) (.splitM (qmk (zp 15) 16) (.leaf 14) (.splitC (qmk (zp 1) 16) (.leaf 12) (.leaf 7))) (.leaf 3)) (.splitP (qmk (zp 3) 2) (.splitC (qmk (zp 1) 16) (.leaf 8) (.leaf 7)) (.leaf 3))) (.leaf 2))) (.splitP (qint (zp 4)) (.leaf 1) (.leaf 0)))) (.splitM (qmk (zp 7) 8) (.splitP (qint (zp 3)) (.splitP (qint (zp 2)) (.splitM (qmk (zp 3) 4) (.splitC (qmk (zp 1) 2) (.splitP (qmk (zp 3) 2) (.splitM (qmk (zp 1) 2) (.leaf 19) (.splitC (qmk (zp 1) 4) (.leaf 18) (.leaf 5))) (.leaf 3)) (.splitP (qmk (zp 3) 2) (.splitM (qmk (zp 1) 2) (.leaf 19) (.leaf 4)) (.leaf 3))) (.splitC (qmk (zp 1) 2) (.splitP (qmk (zp 3) 2) (.splitC (qmk (zp 1) 4) (.leaf 17) (.leaf 5)) (.leaf 3)) (.splitP (qmk (zp 3) 2) (.leaf 4) (.leaf 3)))) (.leaf 2)) (.splitP (qint (zp 4)) (.leaf 1) (.leaf 0))) (.splitP (qint (zp 3)) (.splitP (qint (zp 2)) (.splitC (qmk (zp 1) 2) (.splitP (qmk (zp 3) 2) (.splitC (qmk (zp 1) 4) (.leaf 6) (.leaf 5)) (.leaf 3)) (.splitP (qmk (zp 3) 2) (.leaf 4) (.leaf 3))) (.leaf 2)) (.splitP (qint (zp 4)) (.leaf 1) (.leaf 0)))))
 
-private theorem onsetThreeHalves_spec_valid : checkIntervalSpecB onsetThreeHalvesSpec = true := rfl
+private theorem onset3Over2_spec_valid : checkIntervalSpecB onset3Over2Spec = true := rfl
 
-private theorem onsetThreeHalves_cover_valid :
-    checkCoverTreeB (onsetThreeHalvesPairCerts.map CellPairCert.cell) fullParameterDomainBox onsetThreeHalvesCoverTree = true := rfl
+private theorem onset3Over2_cover_valid :
+    checkCoverTreeB (onset3Over2PairCerts.map CellPairCert.cell) fullParameterDomainBox onset3Over2CoverTree = true := rfl
 
-theorem onsetThreeHalves_excludes_all_cells {x : ℝ}
-    (hxLo : (onsetThreeHalvesSpec.xLo : ℝ) ≤ x) (hxHi : x ≤ (onsetThreeHalvesSpec.xHi : ℝ)) :
-    (1 < onsetThreeHalvesSpec.beta ∧ 0 < onsetThreeHalvesSpec.alpha.1 ∧ 0 ≤ onsetThreeHalvesSpec.alpha.2 ∧
-      0 < onsetThreeHalvesSpec.gamma.1 ∧ 0 ≤ onsetThreeHalvesSpec.gamma.2) ∧
-    x < onsetThreeHalvesSpec.evalCurve x ∧
-    onsetThreeHalvesSpec.evalCurve x ≤ max (onsetThreeHalvesSpec.tLo : ℝ) (onsetThreeHalvesSpec.tHi : ℝ) ∧
-    x + onsetThreeHalvesSpec.evalCurve x ≤
-      max ((onsetThreeHalvesSpec.xLo : ℝ) + (onsetThreeHalvesSpec.tLo : ℝ))
-          ((onsetThreeHalvesSpec.xHi : ℝ) + (onsetThreeHalvesSpec.tHi : ℝ)) ∧
+theorem onset3Over2_excludes_all_cells {x : ℝ}
+    (hxLo : (onset3Over2Spec.xLo : ℝ) ≤ x) (hxHi : x ≤ (onset3Over2Spec.xHi : ℝ)) :
+    (1 < onset3Over2Spec.beta ∧ 0 < onset3Over2Spec.alpha.1 ∧ 0 ≤ onset3Over2Spec.alpha.2 ∧
+      0 < onset3Over2Spec.gamma.1 ∧ 0 ≤ onset3Over2Spec.gamma.2) ∧
+    x < onset3Over2Spec.evalCurve x ∧
+    onset3Over2Spec.evalCurve x ≤ max (onset3Over2Spec.tLo : ℝ) (onset3Over2Spec.tHi : ℝ) ∧
+    x + onset3Over2Spec.evalCurve x ≤
+      max ((onset3Over2Spec.xLo : ℝ) + (onset3Over2Spec.tLo : ℝ))
+          ((onset3Over2Spec.xHi : ℝ) + (onset3Over2Spec.tHi : ℝ)) ∧
     ∀ (v : Fin 29 → ℝ) {p m c : ℝ},
       0 ≤ p → 0 ≤ m → m ≤ 1 → 0 ≤ c → c ≤ 1 →
-      ∃ C ∈ onsetThreeHalvesPairCerts.map CellPairCert.cell, C.Contains p m c ∧
-        ¬ SatisfiesRelaxedSystem onsetThreeHalvesSpec.beta onsetThreeHalvesSpec.alpha onsetThreeHalvesSpec.gamma
-            x (onsetThreeHalvesSpec.evalCurve x) C v :=
-  certified_interval_of_batch onsetThreeHalves_spec_valid onsetThreeHalves_cover_valid onsetThreeHalves_batch_valid hxLo hxHi
+      ∃ C ∈ onset3Over2PairCerts.map CellPairCert.cell, C.Contains p m c ∧
+        ¬ SatisfiesRelaxedSystem onset3Over2Spec.beta onset3Over2Spec.alpha onset3Over2Spec.gamma
+            x (onset3Over2Spec.evalCurve x) C v :=
+  certified_interval_of_batch onset3Over2_spec_valid onset3Over2_cover_valid onset3Over2_batch_valid hxLo hxHi
 
 
 end TruthMines.DirichletEigenvalueRatioBounds

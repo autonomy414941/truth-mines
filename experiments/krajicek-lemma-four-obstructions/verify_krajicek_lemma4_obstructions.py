@@ -5,11 +5,11 @@ Verifies on small exact models (without bare `assert` statements so `python3 -O`
 1. Conditional matched-fiber double-counting identity on `PhpRestriction n m` and tightness of the
    labeling-universal actual Lemma 5.1 error lower bound
    `((n - m) / n) * (1 - m * (m + 1) / (n * (n - 1)))` on `readOnceColumnTree`.
-2. All-characteristic 4-hole `selectiveDegreeTwoPhpDesign` (`p in {2, 3, 5}`) vanishing on `V(n, 2)^rho`
+2. All-characteristic 4-hole `selectiveDegree2PhpDesign` (`p in {2, 3, 5}`) vanishing on `V(n, 2)^rho`
    while witnessing `(phpHoleSum h0, phpHoleSum h1)` as a genuine conflict pair (even in char 2 where
    the symmetric design cancels `C(5, 2) = 10 = 0 mod 2`), plus tight `n - 3 <= q^{e'}` unprunability.
-3. Literal unpadded Lemma 4.4 binary-search tree `lemmaFourHoleSumTree` (depth `2k + 1`) and
-   single-query shifted bisection tree `compressedLemmaFourHoleSumTree` (depth `k + 1`, within an
+3. Literal unpadded Lemma 4.4 binary-search tree `lemma4HoleSumTree` (depth `2k + 1`) and
+   single-query shifted bisection tree `compressedLemma4HoleSumTree` (depth `k + 1`, within an
    additive constant of `n - 3 <= q^e` at `q = 2`):
    - degree-<= 2 queries, 100% Lemma 4.4 conflict-to-live-variable correctness, and exact leaf
      equivalence on pure and affine-mixture designs (`v_1 != 0`);
@@ -65,7 +65,7 @@ def eval_selective_design_monomial(
     p: int,
     use_symmetric_three_hole: bool = False,
 ) -> int:
-    """Evaluates `selectiveDegreeTwoPhpDesign` (or symmetric 3-hole control) on a live monomial."""
+    """Evaluates `selectiveDegree2PhpDesign` (or symmetric 3-hole control) on a live monomial."""
     if len(mon) == 0:
         return 1 % p
     if len(mon) == 1:
@@ -161,10 +161,10 @@ def verify_matched_fiber_and_labeling_universal_error(
 
 
 def verify_selective_design_and_unprunability(
-    adversarial_use_symmetric_design_in_char_two: bool = False,
+    adversarial_use_symmetric_design_in_char2: bool = False,
     adversarial_underprune_leaves: bool = False,
 ) -> dict[str, object]:
-    """Verifies 4-hole `selectiveDegreeTwoPhpDesign` PC vanishing, conflict-pair witness, and `n - 3 <= q^e`."""
+    """Verifies 4-hole `selectiveDegree2PhpDesign` PC vanishing, conflict-pair witness, and `n - 3 <= q^e`."""
     checked_designs = 0
     for p in [2, 3, 5]:
         for n in [4, 5]:
@@ -177,7 +177,7 @@ def verify_selective_design_and_unprunability(
                 h0, h1, h2, h3 = r_list
                 d_list = sorted(d_set)
                 i0, i1 = d_list[0], d_list[1]
-                use_sym = adversarial_use_symmetric_design_in_char_two and (p == 2)
+                use_sym = adversarial_use_symmetric_design_in_char2 and (p == 2)
 
                 def L(mon: tuple[tuple[int, int], ...]) -> int:
                     return eval_selective_design_monomial(
@@ -607,13 +607,13 @@ def count_surviving_paths_exact_dfs(
     return surviving_all, surviving_chi, all_queries_scalar
 
 
-def run_lemma_four_binary_search(
+def run_lemma4_binary_search(
     n: int,
     k: int,
     p: int,
     eval_prefix_fn,
 ) -> tuple[int, int]:
-    """Simulates `lemmaFourHoleSumTree` on an oracle `eval_prefix_fn(lo, hi, mul_g1)`."""
+    """Simulates `lemma4HoleSumTree` on an oracle `eval_prefix_fn(lo, hi, mul_g1)`."""
     v1 = eval_prefix_fn(None, None, True)
     lo, hi = 0, n + 1
     for _ in range(k):
@@ -627,13 +627,13 @@ def run_lemma_four_binary_search(
     return (lo, 0)
 
 
-def run_compressed_lemma_four_binary_search(
+def run_compressed_lemma4_binary_search(
     n: int,
     b: int,
     p: int,
     eval_shifted_fn,
 ) -> tuple[int, int]:
-    """Simulates `compressedLemmaFourHoleSumTree` (depth `b + 1`) querying `U * (S_1 - v_1)`."""
+    """Simulates `compressedLemma4HoleSumTree` (depth `b + 1`) querying `U * (S_1 - v_1)`."""
     v1 = eval_shifted_fn(None, None, 0)
     lo, hi = 0, n + 1
     for _ in range(b):
@@ -646,12 +646,12 @@ def run_compressed_lemma_four_binary_search(
     return (lo, 0)
 
 
-def verify_lemma_four_binary_search_tree(
+def verify_lemma4_binary_search_tree(
     adversarial_compressed_drop_v1_shift: bool = False,
     adversarial_count_all_paths_surviving: bool = False,
     adversarial_inject_second_surviving_path: bool = False,
 ) -> dict[str, object]:
-    """Verifies `lemmaFourHoleSumTree` and `compressedLemmaFourHoleSumTree` via actual path equations."""
+    """Verifies `lemma4HoleSumTree` and `compressedLemma4HoleSumTree` via actual path equations."""
     k = 3  # covers n in {5, 6} since n + 1 <= 7 <= 2^3 = 8
     j0, j1 = 0, 1
     depth = 2 * k + 1
@@ -784,16 +784,16 @@ def verify_lemma_four_binary_search_tree(
                                         - eff_shift * _oracle(lo, hi, False)
                                     ) % p
 
-                                out_i, out_j = run_lemma_four_binary_search(n, k, p, oracle)
-                                comp_i, comp_j = run_compressed_lemma_four_binary_search(
+                                out_i, out_j = run_lemma4_binary_search(n, k, p, oracle)
+                                comp_i, comp_j = run_compressed_lemma4_binary_search(
                                     n, k, p, compressed_oracle
                                 )
                                 if (comp_i, comp_j) != (out_i, out_j):
                                     raise RuntimeError(
-                                        f"compressedLemmaFourHoleSumTree leaf {(comp_i, comp_j)} != {(out_i, out_j)}"
+                                        f"compressedLemma4HoleSumTree leaf {(comp_i, comp_j)} != {(out_i, out_j)}"
                                     )
                                 if not (out_i in d_set and out_j in r_set):
-                                    raise RuntimeError("lemmaFourHoleSumTree failed Lemma 4.4 live output")
+                                    raise RuntimeError("lemma4HoleSumTree failed Lemma 4.4 live output")
                                 conflict_trials += 1
                                 leaf_equivalence_trials += 1
 
@@ -841,9 +841,9 @@ def verify_lemma_four_binary_search_tree(
             if dead_j0_errors * n != total_r * (n - m):
                 raise RuntimeError("dead_j0_errors identity mismatch")
             if chi_total_pairs * n > total_r * (n + 2 * m * (p**depth)):
-                raise RuntimeError("Eq. (3) upper bound violated on lemmaFourHoleSumTree")
+                raise RuntimeError("Eq. (3) upper bound violated on lemma4HoleSumTree")
             if chi_compressed_pairs * n > total_r * (n + 2 * m * (p**comp_depth)):
-                raise RuntimeError("Eq. (3) upper bound violated on compressedLemmaFourHoleSumTree")
+                raise RuntimeError("Eq. (3) upper bound violated on compressedLemma4HoleSumTree")
             comp_prob = Fraction(chi_compressed_pairs, total_r * (p**comp_depth))
             comp_bound = Fraction(1, p**comp_depth) + Fraction(2 * m, n)
             if comp_prob > comp_bound:
@@ -923,7 +923,7 @@ def run_all_verifications() -> dict[str, object]:
     return {
         "matched_fiber_and_labeling_error": verify_matched_fiber_and_labeling_universal_error(),
         "selective_design_and_unprunability": verify_selective_design_and_unprunability(),
-        "lemma_four_binary_search_tree": verify_lemma_four_binary_search_tree(),
+        "lemma_four_binary_search_tree": verify_lemma4_binary_search_tree(),
     }
 
 

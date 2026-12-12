@@ -3,7 +3,7 @@ import TruthMines.DirichletEigenvalueRatioBounds.SobolevCalculus
 /-!
 # Weak Planar Dirichlet Spectrum and First-Principles Proof of Yang's First Inequality
 
-This module defines `DirichletFirstThreeSpectrum Ω` on a bounded open domain `Ω ⊂ ℝ²` from our
+This module defines `DirichletFirst3Spectrum Ω` on a bounded open domain `Ω ⊂ ℝ²` from our
 concrete $H^1_0(\Omega)$ Sobolev closure `MemH1Zero Ω`, derives the general two-mode shifted
 Rayleigh–Ritz inequality (`lem:rr`(b)), and proves **Yang's first inequality** (`n = m = 2`,
 Yang 1991 / Ashbaugh 1999 (3.31))
@@ -55,7 +55,7 @@ lemma MemH1Zero.integrable_mul_dirDeriv {Ω : Set Plane} {u w : Plane → ℝ} {
 `0 < lam1 ≤ lam2 ≤ lam3` and first two $L^2$-orthonormal eigenfunctions `u1, u2 ∈ H^1_0(Ω)` on a
 bounded open planar domain `Ω ⊂ ℝ²`, with `u1 ≥ 0` bounded in $L^\infty(\Omega)$
 (`main.tex`, Lemmas 2.1 and 2.2(a)). -/
-structure DirichletFirstThreeSpectrum (Ω : Set Plane) where
+structure DirichletFirst3Spectrum (Ω : Set Plane) where
   isOpen_domain : IsOpen Ω
   isBounded_domain : Bornology.IsBounded Ω
   lam1 : ℝ
@@ -89,12 +89,12 @@ structure DirichletFirstThreeSpectrum (Ω : Set Plane) where
       (∫ p : Plane, φ p * u2 p = 0) →
       lam3 * ∫ p : Plane, (φ p) ^ 2 ≤ ∫ p : Plane, euclidDot (dφ p) (dφ p)
 
-namespace DirichletFirstThreeSpectrum
+namespace DirichletFirst3Spectrum
 
-variable {Ω : Set Plane} (S : DirichletFirstThreeSpectrum Ω)
+variable {Ω : Set Plane} (S : DirichletFirst3Spectrum Ω)
 
 /-- Negating the second eigenfunction `(u2, du2) ↦ (-u2, -du2)` preserves the spectral structure. -/
-def negSecond (S : DirichletFirstThreeSpectrum Ω) : DirichletFirstThreeSpectrum Ω where
+def negSecond (S : DirichletFirst3Spectrum Ω) : DirichletFirst3Spectrum Ω where
   isOpen_domain := S.isOpen_domain
   isBounded_domain := S.isBounded_domain
   lam1 := S.lam1
@@ -708,7 +708,7 @@ theorem yang_ratio_bounds_le_start (hx_hi : S.lam2 / S.lam1 ≤ 189 / 125) :
   · rw [hsum_eq]; exact hxy_lt
   · rw [hsum_eq]; exact hxy_lt.trans (by norm_num)
 
-end DirichletFirstThreeSpectrum
+end DirichletFirst3Spectrum
 
 end
 

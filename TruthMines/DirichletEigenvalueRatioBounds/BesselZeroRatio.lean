@@ -5,14 +5,14 @@ import Mathlib.Topology.Order.IntermediateValue
 # First Positive Zeros of `J₀` and `J₁` and the Ashbaugh–Benguria Constant Bound
 
 This module connects directly to Mathlib's `Complex.besselJ` (`Mathlib.Analysis.SpecialFunctions.Bessel`),
-defines the first positive zeros `besselFirstZeroZero` ($j_{0,1}$) and `besselFirstZeroOne` ($j_{1,1}$)
+defines the first positive zeros `firstZeroBesselJ0` ($j_{0,1}$) and `firstZeroBesselJ1` ($j_{1,1}$)
 of `Complex.besselJ 0` and `Complex.besselJ 1` on `(0, ∞)`, and proves from alternating power-series
 remainder bounds (`main.tex`, Lemma 5.3):
 
-* `24048 / 10000 < besselFirstZeroZero` (and `besselFirstZeroZero < 3`),
-* `2 < besselFirstZeroOne` and `besselFirstZeroOne < 38318 / 10000`,
+* `24048 / 10000 < firstZeroBesselJ0` (and `firstZeroBesselJ0 < 3`),
+* `2 < firstZeroBesselJ1` and `firstZeroBesselJ1 < 38318 / 10000`,
 * `ashbaughBenguriaConstant < 367067281 / 144576576` and `(367067281 : ℝ) / 144576576 < 2539 / 1000`,
-  where `ashbaughBenguriaConstant := (besselFirstZeroOne / besselFirstZeroZero) ^ 2`.
+  where `ashbaughBenguriaConstant := (firstZeroBesselJ1 / firstZeroBesselJ0) ^ 2`.
 -/
 
 set_option autoImplicit false
@@ -110,14 +110,14 @@ lemma regularizedHGFun_neg_real_eq (m : ℕ) (y : ℝ) :
   ext k
   exact (coe_besselSeriesTerm_eq_hgSeries m y k).symm
 
-theorem besselJ_zero_ofReal (x : ℝ) :
+theorem besselJ_0_ofReal (x : ℝ) :
     Complex.besselJ 0 (x : ℂ) = (besselReducedSeries 0 ((x / 2) ^ 2) : ℂ) := by
   rw [Complex.besselJ, Complex.cpow_zero, one_mul]
   have hx : -(((x : ℂ) / 2) ^ 2) = -((((x / 2) ^ 2 : ℝ) : ℂ)) := by push_cast; ring
   have h0 : (0 : ℂ) + 1 = ((0 : ℕ) : ℂ) + 1 := by norm_num
   rw [hx, h0, regularizedHGFun_neg_real_eq 0 ((x / 2) ^ 2)]
 
-theorem besselJ_one_ofReal (x : ℝ) :
+theorem besselJ_1_ofReal (x : ℝ) :
     Complex.besselJ 1 (x : ℂ) = (((x / 2) * besselReducedSeries 1 ((x / 2) ^ 2) : ℝ) : ℂ) := by
   rw [Complex.besselJ, Complex.cpow_one]
   have hx : -(((x : ℂ) / 2) ^ 2) = -((((x / 2) ^ 2 : ℝ) : ℂ)) := by push_cast; ring
@@ -127,23 +127,23 @@ theorem besselJ_one_ofReal (x : ℝ) :
   push_cast
   ring
 
-theorem realBesselJ_zero_eq (x : ℝ) :
+theorem realBesselJ_0_eq (x : ℝ) :
     realBesselJ 0 x = besselReducedSeries 0 ((x / 2) ^ 2) := by
   unfold realBesselJ
-  simp [besselJ_zero_ofReal]
+  simp [besselJ_0_ofReal]
 
-theorem realBesselJ_one_eq (x : ℝ) :
+theorem realBesselJ_1_eq (x : ℝ) :
     realBesselJ 1 x = (x / 2) * besselReducedSeries 1 ((x / 2) ^ 2) := by
   unfold realBesselJ
-  simp [besselJ_one_ofReal]
+  simp [besselJ_1_ofReal]
 
-theorem besselJ_zero_eq_zero_iff (x : ℝ) :
+theorem besselJ_0_eq_zero_iff (x : ℝ) :
     Complex.besselJ 0 (x : ℂ) = 0 ↔ realBesselJ 0 x = 0 := by
-  rw [besselJ_zero_ofReal, realBesselJ_zero_eq, Complex.ofReal_eq_zero]
+  rw [besselJ_0_ofReal, realBesselJ_0_eq, Complex.ofReal_eq_zero]
 
-theorem besselJ_one_eq_zero_iff (x : ℝ) :
+theorem besselJ_1_eq_zero_iff (x : ℝ) :
     Complex.besselJ 1 (x : ℂ) = 0 ↔ realBesselJ 1 x = 0 := by
-  rw [besselJ_one_ofReal, realBesselJ_one_eq, Complex.ofReal_eq_zero]
+  rw [besselJ_1_ofReal, realBesselJ_1_eq, Complex.ofReal_eq_zero]
 
 theorem continuous_realBesselJ (n : ℕ) : Continuous (realBesselJ n) := by
   have hcast : (n : ℂ) = ((n : ℤ) : ℂ) := by simp
@@ -154,7 +154,7 @@ theorem continuous_realBesselJ (n : ℕ) : Continuous (realBesselJ n) := by
 
 /-! ### Alternating partial-sum upper and lower bounds -/
 
-private lemma sum_range_two_mul {g : ℕ → ℝ} (M : ℕ) :
+private lemma sum_range_2_mul {g : ℕ → ℝ} (M : ℕ) :
     ∑ i ∈ Finset.range (2 * M), g i = ∑ j ∈ Finset.range M, (g (2 * j) + g (2 * j + 1)) := by
   induction M with
   | zero => simp
@@ -173,7 +173,7 @@ private lemma tsum_nonneg_of_even_pair_nonneg {g : ℕ → ℝ} (hg : Summable g
   have hsub : Tendsto (fun M : ℕ => ∑ i ∈ Finset.range (2 * M), g i) atTop (𝓝 (∑' i : ℕ, g i)) :=
     hlim.comp hmul
   refine ge_of_tendsto' hsub (fun M => ?_)
-  rw [sum_range_two_mul]
+  rw [sum_range_2_mul]
   exact Finset.sum_nonneg (fun j _ => hpair j)
 
 private lemma tsum_nonpos_of_even_pair_nonpos {g : ℕ → ℝ} (hg : Summable g)
@@ -259,20 +259,20 @@ private lemma pow_mul_sub_mono :
     nlinarith
 
 /-- Degree-11 partial sum `∑_{k=0}^{11} (-y)^k / (k!)^2` bounding `J₀` from below on `[0, 2.4048]`. -/
-def besselZeroPartialTwelve (y : ℝ) : ℝ :=
+def besselJ0Partial12 (y : ℝ) : ℝ :=
   ∑ k ∈ Finset.range 12, besselSeriesTerm 0 y k
 
-lemma besselZeroPartialTwelve_antitone {a b : ℝ} (ha : 0 ≤ a) (hab : a ≤ b) (hb : b ≤ 2) :
-    besselZeroPartialTwelve b ≤ besselZeroPartialTwelve a := by
+lemma besselJ0Partial12_antitone {a b : ℝ} (ha : 0 ≤ a) (hab : a ≤ b) (hb : b ≤ 2) :
+    besselJ0Partial12 b ≤ besselJ0Partial12 a := by
   have expand (y : ℝ) :
-      besselZeroPartialTwelve y =
+      besselJ0Partial12 y =
         (1 - y / 2) ^ 2
         - (1 / 576 : ℝ) * (y ^ 3 * (16 - y))
         - (1 / 518400 : ℝ) * (y ^ 5 * (36 - y))
         - (1 / 1625702400 : ℝ) * (y ^ 7 * (64 - y))
         - (1 / 13168189440000 : ℝ) * (y ^ 9 * (100 - y))
         - (1 / 1593350922240000 : ℝ) * y ^ 11 := by
-    unfold besselZeroPartialTwelve besselSeriesTerm
+    unfold besselJ0Partial12 besselSeriesTerm
     simp only [Finset.sum_range_succ, Finset.range_zero, Finset.sum_empty, Nat.factorial]
     norm_num
     ring
@@ -285,16 +285,16 @@ lemma besselZeroPartialTwelve_antitone {a b : ℝ} (ha : 0 ≤ a) (hab : a ≤ b
   have h11 : a ^ 11 ≤ b ^ 11 := pow_le_pow_left₀ ha hab 11
   linarith
 
-lemma besselZeroPartialTwelve_pos_at_cutoff :
-    0 < besselZeroPartialTwelve (((24048 / 10000 : ℝ) / 2) ^ 2) := by
-  unfold besselZeroPartialTwelve besselSeriesTerm
+lemma besselJ0Partial12_pos_at_cutoff :
+    0 < besselJ0Partial12 (((24048 / 10000 : ℝ) / 2) ^ 2) := by
+  unfold besselJ0Partial12 besselSeriesTerm
   simp only [Finset.sum_range_succ, Finset.range_zero, Finset.sum_empty, Nat.factorial]
   norm_num
 
 /-- `J₀(x) > 0` for every `x ∈ [0, 24048 / 10000]`. -/
-theorem realBesselJ_zero_pos_on_Icc {x : ℝ} (hx0 : 0 ≤ x) (hx1 : x ≤ 24048 / 10000) :
+theorem realBesselJ_0_pos_on_Icc {x : ℝ} (hx0 : 0 ≤ x) (hx1 : x ≤ 24048 / 10000) :
     0 < realBesselJ 0 x := by
-  rw [realBesselJ_zero_eq]
+  rw [realBesselJ_0_eq]
   set y : ℝ := (x / 2) ^ 2
   set y₀ : ℝ := ((24048 / 10000 : ℝ) / 2) ^ 2
   have hy0 : 0 ≤ y := sq_nonneg _
@@ -302,19 +302,19 @@ theorem realBesselJ_zero_pos_on_Icc {x : ℝ} (hx0 : 0 ≤ x) (hx1 : x ≤ 24048
     have h1 : 0 ≤ x / 2 := by linarith
     have h2 : x / 2 ≤ (24048 / 10000 : ℝ) / 2 := by linarith
     exact pow_le_pow_left₀ h1 h2 2
-  have hy0_le_two : y₀ ≤ 2 := by norm_num [y₀]
+  have hy0_le_2 : y₀ ≤ 2 := by norm_num [y₀]
   have hy_bound : y ≤ ((2 * 6 + 1 : ℕ) : ℝ) * ((2 * 6 + 1 + 0 : ℕ) : ℝ) := by
-    have : y ≤ 2 := hy_le.trans hy0_le_two
+    have : y ≤ 2 := hy_le.trans hy0_le_2
     linarith [show (2 : ℝ) ≤ ((13 : ℕ) : ℝ) * ((13 : ℕ) : ℝ) by norm_num]
-  have hpart : besselZeroPartialTwelve y ≤ besselReducedSeries 0 y :=
+  have hpart : besselJ0Partial12 y ≤ besselReducedSeries 0 y :=
     besselReducedSeries_ge_even_partial 0 6 hy0 hy_bound
-  have hmono : besselZeroPartialTwelve y₀ ≤ besselZeroPartialTwelve y :=
-    besselZeroPartialTwelve_antitone hy0 hy_le hy0_le_two
-  exact lt_of_lt_of_le besselZeroPartialTwelve_pos_at_cutoff (hmono.trans hpart)
+  have hmono : besselJ0Partial12 y₀ ≤ besselJ0Partial12 y :=
+    besselJ0Partial12_antitone hy0 hy_le hy0_le_2
+  exact lt_of_lt_of_le besselJ0Partial12_pos_at_cutoff (hmono.trans hpart)
 
 /-- `J₀(3) < 0`, witnessing a zero of `J₀` in `(24048 / 10000, 3)`. -/
-theorem realBesselJ_zero_three_neg : realBesselJ 0 3 < 0 := by
-  rw [realBesselJ_zero_eq]
+theorem realBesselJ_0_3_neg : realBesselJ 0 3 < 0 := by
+  rw [realBesselJ_0_eq]
   have hy0 : 0 ≤ ((3 : ℝ) / 2) ^ 2 := sq_nonneg _
   have hy : ((3 : ℝ) / 2) ^ 2 ≤ ((2 * 2 + 2 : ℕ) : ℝ) * ((2 * 2 + 2 + 0 : ℕ) : ℝ) := by norm_num
   have hup := besselReducedSeries_le_odd_partial 0 2 hy0 hy
@@ -325,9 +325,9 @@ theorem realBesselJ_zero_three_neg : realBesselJ 0 3 < 0 := by
   exact lt_of_le_of_lt hup hval
 
 /-- `J₁(x) > 0` for every `x ∈ (0, 2]`. -/
-theorem realBesselJ_one_pos_on_Ioc {x : ℝ} (hx0 : 0 < x) (hx2 : x ≤ 2) :
+theorem realBesselJ_1_pos_on_Ioc {x : ℝ} (hx0 : 0 < x) (hx2 : x ≤ 2) :
     0 < realBesselJ 1 x := by
-  rw [realBesselJ_one_eq]
+  rw [realBesselJ_1_eq]
   set y : ℝ := (x / 2) ^ 2
   have hy0 : 0 ≤ y := sq_nonneg _
   have hy1 : y ≤ 1 := by
@@ -345,8 +345,8 @@ theorem realBesselJ_one_pos_on_Ioc {x : ℝ} (hx0 : 0 < x) (hx2 : x ≤ 2) :
   exact mul_pos (by linarith) hred_pos
 
 /-- `J₁(38318 / 10000) < 0` via the 13-term (`k = 0..12`) alternating upper bound. -/
-theorem realBesselJ_one_cutoff_neg : realBesselJ 1 (38318 / 10000) < 0 := by
-  rw [realBesselJ_one_eq]
+theorem realBesselJ_1_cutoff_neg : realBesselJ 1 (38318 / 10000) < 0 := by
+  rw [realBesselJ_1_eq]
   set y₁ : ℝ := ((38318 / 10000 : ℝ) / 2) ^ 2
   have hy0 : 0 ≤ y₁ := sq_nonneg _
   have hy_bound : y₁ ≤ ((2 * 6 + 2 : ℕ) : ℝ) * ((2 * 6 + 2 + 1 : ℕ) : ℝ) := by
@@ -366,22 +366,22 @@ def positiveBesselZeros (n : ℕ) : Set ℝ :=
   {x : ℝ | 0 < x ∧ Complex.besselJ (n : ℂ) (x : ℂ) = 0}
 
 /-- First positive zero $j_{0,1}$ of Mathlib's `Complex.besselJ 0`. -/
-def besselFirstZeroZero : ℝ :=
+def firstZeroBesselJ0 : ℝ :=
   sInf (positiveBesselZeros 0)
 
 /-- First positive zero $j_{1,1}$ of Mathlib's `Complex.besselJ 1`. -/
-def besselFirstZeroOne : ℝ :=
+def firstZeroBesselJ1 : ℝ :=
   sInf (positiveBesselZeros 1)
 
 /-- The Ashbaugh–Benguria constant $K = (j_{1,1} / j_{0,1})^2$. -/
 def ashbaughBenguriaConstant : ℝ :=
-  (besselFirstZeroOne / besselFirstZeroZero) ^ 2
+  (firstZeroBesselJ1 / firstZeroBesselJ0) ^ 2
 
-theorem exists_zero_besselJ_zero_in_Ioo :
+theorem exists_zero_besselJ_0_in_Ioo :
     ∃ z : ℝ, 24048 / 10000 < z ∧ z < 3 ∧ Complex.besselJ 0 (z : ℂ) = 0 := by
   have ha : 0 < realBesselJ 0 (24048 / 10000) :=
-    realBesselJ_zero_pos_on_Icc (by norm_num) le_rfl
-  have hb : realBesselJ 0 3 < 0 := realBesselJ_zero_three_neg
+    realBesselJ_0_pos_on_Icc (by norm_num) le_rfl
+  have hb : realBesselJ 0 3 < 0 := realBesselJ_0_3_neg
   have hmem : (0 : ℝ) ∈ Set.Icc (realBesselJ 0 3) (realBesselJ 0 (24048 / 10000)) :=
     ⟨hb.le, ha.le⟩
   obtain ⟨z, hzIcc, hz0⟩ :=
@@ -396,12 +396,12 @@ theorem exists_zero_besselJ_zero_in_Ioo :
     rw [h] at hz0
     linarith
   exact ⟨z, lt_of_le_of_ne hzIcc.1 hzne_lo.symm, lt_of_le_of_ne hzIcc.2 hzne_hi,
-    (besselJ_zero_eq_zero_iff z).mpr hz0⟩
+    (besselJ_0_eq_zero_iff z).mpr hz0⟩
 
-theorem exists_zero_besselJ_one_in_Ioo :
+theorem exists_zero_besselJ_1_in_Ioo :
     ∃ z : ℝ, 2 < z ∧ z < 38318 / 10000 ∧ Complex.besselJ 1 (z : ℂ) = 0 := by
-  have ha : 0 < realBesselJ 1 2 := realBesselJ_one_pos_on_Ioc (by norm_num) le_rfl
-  have hb : realBesselJ 1 (38318 / 10000) < 0 := realBesselJ_one_cutoff_neg
+  have ha : 0 < realBesselJ 1 2 := realBesselJ_1_pos_on_Ioc (by norm_num) le_rfl
+  have hb : realBesselJ 1 (38318 / 10000) < 0 := realBesselJ_1_cutoff_neg
   have hmem : (0 : ℝ) ∈ Set.Icc (realBesselJ 1 (38318 / 10000)) (realBesselJ 1 2) :=
     ⟨hb.le, ha.le⟩
   obtain ⟨z, hzIcc, hz0⟩ :=
@@ -416,98 +416,98 @@ theorem exists_zero_besselJ_one_in_Ioo :
     rw [h] at hz0
     linarith
   exact ⟨z, lt_of_le_of_ne hzIcc.1 hzne_lo.symm, lt_of_le_of_ne hzIcc.2 hzne_hi,
-    (besselJ_one_eq_zero_iff z).mpr hz0⟩
+    (besselJ_1_eq_zero_iff z).mpr hz0⟩
 
-theorem positiveBesselZeros_zero_eq_closed :
+theorem positiveBesselZeros_0_eq_closed :
     positiveBesselZeros 0 = {x : ℝ | 24048 / 10000 ≤ x ∧ realBesselJ 0 x = 0} := by
   ext x
   simp only [positiveBesselZeros, Set.mem_ofPred_eq]
   have hiff : Complex.besselJ ((0 : ℕ) : ℂ) (x : ℂ) = 0 ↔ realBesselJ 0 x = 0 := by
-    simpa using besselJ_zero_eq_zero_iff x
+    simpa using besselJ_0_eq_zero_iff x
   rw [hiff]
   constructor
   · rintro ⟨hx0, hzx⟩
     refine ⟨?_, hzx⟩
     by_contra hlt
     push Not at hlt
-    have hpos := realBesselJ_zero_pos_on_Icc hx0.le hlt.le
+    have hpos := realBesselJ_0_pos_on_Icc hx0.le hlt.le
     linarith
   · rintro ⟨hxge, hzx⟩
     exact ⟨by linarith, hzx⟩
 
-theorem positiveBesselZeros_one_eq_closed :
+theorem positiveBesselZeros_1_eq_closed :
     positiveBesselZeros 1 = {x : ℝ | 2 ≤ x ∧ realBesselJ 1 x = 0} := by
   ext x
   simp only [positiveBesselZeros, Set.mem_ofPred_eq]
   have hiff : Complex.besselJ ((1 : ℕ) : ℂ) (x : ℂ) = 0 ↔ realBesselJ 1 x = 0 := by
-    simpa using besselJ_one_eq_zero_iff x
+    simpa using besselJ_1_eq_zero_iff x
   rw [hiff]
   constructor
   · rintro ⟨hx0, hzx⟩
     refine ⟨?_, hzx⟩
     by_contra hlt
     push Not at hlt
-    have hpos := realBesselJ_one_pos_on_Ioc hx0 hlt.le
+    have hpos := realBesselJ_1_pos_on_Ioc hx0 hlt.le
     linarith
   · rintro ⟨hxge, hzx⟩
     exact ⟨by linarith, hzx⟩
 
-theorem besselFirstZeroZero_mem_and_bounds :
-    0 < besselFirstZeroZero ∧
-    Complex.besselJ 0 (besselFirstZeroZero : ℂ) = 0 ∧
-    24048 / 10000 < besselFirstZeroZero ∧
-    besselFirstZeroZero < 3 ∧
-    (∀ x : ℝ, 0 < x → Complex.besselJ 0 (x : ℂ) = 0 → besselFirstZeroZero ≤ x) := by
-  obtain ⟨z, hzlo, hzhi, hzz⟩ := exists_zero_besselJ_zero_in_Ioo
+theorem firstZeroBesselJ0_mem_and_bounds :
+    0 < firstZeroBesselJ0 ∧
+    Complex.besselJ 0 (firstZeroBesselJ0 : ℂ) = 0 ∧
+    24048 / 10000 < firstZeroBesselJ0 ∧
+    firstZeroBesselJ0 < 3 ∧
+    (∀ x : ℝ, 0 < x → Complex.besselJ 0 (x : ℂ) = 0 → firstZeroBesselJ0 ≤ x) := by
+  obtain ⟨z, hzlo, hzhi, hzz⟩ := exists_zero_besselJ_0_in_Ioo
   have hne : (positiveBesselZeros 0).Nonempty := ⟨z, by linarith, by simpa using hzz⟩
   have hbdd : BddBelow (positiveBesselZeros 0) := by
     refine ⟨24048 / 10000, fun x hx => ?_⟩
-    rw [positiveBesselZeros_zero_eq_closed] at hx
+    rw [positiveBesselZeros_0_eq_closed] at hx
     exact hx.1
   have hclosed : IsClosed (positiveBesselZeros 0) := by
-    rw [positiveBesselZeros_zero_eq_closed]
+    rw [positiveBesselZeros_0_eq_closed]
     exact isClosed_Ici.inter (isClosed_eq (continuous_realBesselJ 0) continuous_const)
-  have hmem : besselFirstZeroZero ∈ positiveBesselZeros 0 := hclosed.csInf_mem hne hbdd
-  have hge : 24048 / 10000 ≤ besselFirstZeroZero := by
+  have hmem : firstZeroBesselJ0 ∈ positiveBesselZeros 0 := hclosed.csInf_mem hne hbdd
+  have hge : 24048 / 10000 ≤ firstZeroBesselJ0 := by
     have hm := hmem
-    rw [positiveBesselZeros_zero_eq_closed] at hm
+    rw [positiveBesselZeros_0_eq_closed] at hm
     exact hm.1
-  have hne_cut : besselFirstZeroZero ≠ 24048 / 10000 := by
+  have hne_cut : firstZeroBesselJ0 ≠ 24048 / 10000 := by
     intro heq
     have hm := hmem
-    rw [positiveBesselZeros_zero_eq_closed, heq] at hm
-    linarith [realBesselJ_zero_pos_on_Icc (by norm_num : (0 : ℝ) ≤ 24048 / 10000) le_rfl, hm.2]
-  have hle_z : besselFirstZeroZero ≤ z :=
+    rw [positiveBesselZeros_0_eq_closed, heq] at hm
+    linarith [realBesselJ_0_pos_on_Icc (by norm_num : (0 : ℝ) ≤ 24048 / 10000) le_rfl, hm.2]
+  have hle_z : firstZeroBesselJ0 ≤ z :=
     csInf_le hbdd ⟨by linarith, by simpa using hzz⟩
   refine ⟨hmem.1, by simpa using hmem.2, lt_of_le_of_ne hge hne_cut.symm, lt_of_le_of_lt hle_z hzhi,
     fun x hx hzx => csInf_le hbdd ⟨hx, by simpa using hzx⟩⟩
 
-theorem besselFirstZeroOne_mem_and_bounds :
-    0 < besselFirstZeroOne ∧
-    Complex.besselJ 1 (besselFirstZeroOne : ℂ) = 0 ∧
-    2 < besselFirstZeroOne ∧
-    besselFirstZeroOne < 38318 / 10000 ∧
-    (∀ x : ℝ, 0 < x → Complex.besselJ 1 (x : ℂ) = 0 → besselFirstZeroOne ≤ x) := by
-  obtain ⟨z, hzlo, hzhi, hzz⟩ := exists_zero_besselJ_one_in_Ioo
+theorem firstZeroBesselJ1_mem_and_bounds :
+    0 < firstZeroBesselJ1 ∧
+    Complex.besselJ 1 (firstZeroBesselJ1 : ℂ) = 0 ∧
+    2 < firstZeroBesselJ1 ∧
+    firstZeroBesselJ1 < 38318 / 10000 ∧
+    (∀ x : ℝ, 0 < x → Complex.besselJ 1 (x : ℂ) = 0 → firstZeroBesselJ1 ≤ x) := by
+  obtain ⟨z, hzlo, hzhi, hzz⟩ := exists_zero_besselJ_1_in_Ioo
   have hne : (positiveBesselZeros 1).Nonempty := ⟨z, by linarith, by simpa using hzz⟩
   have hbdd : BddBelow (positiveBesselZeros 1) := by
     refine ⟨2, fun x hx => ?_⟩
-    rw [positiveBesselZeros_one_eq_closed] at hx
+    rw [positiveBesselZeros_1_eq_closed] at hx
     exact hx.1
   have hclosed : IsClosed (positiveBesselZeros 1) := by
-    rw [positiveBesselZeros_one_eq_closed]
+    rw [positiveBesselZeros_1_eq_closed]
     exact isClosed_Ici.inter (isClosed_eq (continuous_realBesselJ 1) continuous_const)
-  have hmem : besselFirstZeroOne ∈ positiveBesselZeros 1 := hclosed.csInf_mem hne hbdd
-  have hge : 2 ≤ besselFirstZeroOne := by
+  have hmem : firstZeroBesselJ1 ∈ positiveBesselZeros 1 := hclosed.csInf_mem hne hbdd
+  have hge : 2 ≤ firstZeroBesselJ1 := by
     have hm := hmem
-    rw [positiveBesselZeros_one_eq_closed] at hm
+    rw [positiveBesselZeros_1_eq_closed] at hm
     exact hm.1
-  have hne_cut : besselFirstZeroOne ≠ 2 := by
+  have hne_cut : firstZeroBesselJ1 ≠ 2 := by
     intro heq
     have hm := hmem
-    rw [positiveBesselZeros_one_eq_closed, heq] at hm
-    linarith [realBesselJ_one_pos_on_Ioc (by norm_num : (0 : ℝ) < 2) le_rfl, hm.2]
-  have hle_z : besselFirstZeroOne ≤ z :=
+    rw [positiveBesselZeros_1_eq_closed, heq] at hm
+    linarith [realBesselJ_1_pos_on_Ioc (by norm_num : (0 : ℝ) < 2) le_rfl, hm.2]
+  have hle_z : firstZeroBesselJ1 ≤ z :=
     csInf_le hbdd ⟨by linarith, by simpa using hzz⟩
   refine ⟨hmem.1, by simpa using hmem.2, lt_of_le_of_ne hge hne_cut.symm, lt_of_le_of_lt hle_z hzhi,
     fun x hx hzx => csInf_le hbdd ⟨hx, by simpa using hzx⟩⟩
@@ -516,20 +516,20 @@ theorem besselFirstZeroOne_mem_and_bounds :
 theorem ashbaughBenguriaConstant_lt_rational :
     ashbaughBenguriaConstant < 367067281 / 144576576 ∧
     (367067281 : ℝ) / 144576576 < 2539 / 1000 := by
-  obtain ⟨hj0_pos, _, hj0_lo, _, _⟩ := besselFirstZeroZero_mem_and_bounds
-  obtain ⟨hj1_pos, _, _, hj1_hi, _⟩ := besselFirstZeroOne_mem_and_bounds
+  obtain ⟨hj0_pos, _, hj0_lo, _, _⟩ := firstZeroBesselJ0_mem_and_bounds
+  obtain ⟨hj1_pos, _, _, hj1_hi, _⟩ := firstZeroBesselJ1_mem_and_bounds
   constructor
   · unfold ashbaughBenguriaConstant
-    have hdiv : besselFirstZeroOne / besselFirstZeroZero < (38318 / 10000 : ℝ) / (24048 / 10000) := by
-      have h1 : besselFirstZeroOne / besselFirstZeroZero < (38318 / 10000 : ℝ) / besselFirstZeroZero :=
+    have hdiv : firstZeroBesselJ1 / firstZeroBesselJ0 < (38318 / 10000 : ℝ) / (24048 / 10000) := by
+      have h1 : firstZeroBesselJ1 / firstZeroBesselJ0 < (38318 / 10000 : ℝ) / firstZeroBesselJ0 :=
         div_lt_div_of_pos_right hj1_hi hj0_pos
-      have h2 : (38318 / 10000 : ℝ) / besselFirstZeroZero < (38318 / 10000 : ℝ) / (24048 / 10000) :=
+      have h2 : (38318 / 10000 : ℝ) / firstZeroBesselJ0 < (38318 / 10000 : ℝ) / (24048 / 10000) :=
         div_lt_div_of_pos_left (by norm_num) (by norm_num) hj0_lo
       exact h1.trans h2
-    have hratio_pos : 0 ≤ besselFirstZeroOne / besselFirstZeroZero :=
+    have hratio_pos : 0 ≤ firstZeroBesselJ1 / firstZeroBesselJ0 :=
       div_nonneg hj1_pos.le hj0_pos.le
     have hsq :
-        (besselFirstZeroOne / besselFirstZeroZero) ^ 2 <
+        (firstZeroBesselJ1 / firstZeroBesselJ0) ^ 2 <
           ((38318 / 10000 : ℝ) / (24048 / 10000)) ^ 2 :=
       pow_lt_pow_left₀ hdiv hratio_pos (by decide)
     have hval : ((38318 / 10000 : ℝ) / (24048 / 10000)) ^ 2 = 367067281 / 144576576 := by norm_num

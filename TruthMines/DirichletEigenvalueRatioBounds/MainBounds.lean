@@ -1,9 +1,9 @@
 import TruthMines.DirichletEigenvalueRatioBounds.BesselZeroRatio
 import TruthMines.DirichletEigenvalueRatioBounds.YangInequality
 import TruthMines.DirichletEigenvalueRatioBounds.VariationalMoments
-import TruthMines.DirichletEigenvalueRatioBounds.OnsetThreeHalvesCerts
-import TruthMines.DirichletEigenvalueRatioBounds.MidThreeHalvesCerts
-import TruthMines.DirichletEigenvalueRatioBounds.UpperThreeHalvesCerts
+import TruthMines.DirichletEigenvalueRatioBounds.Onset3Over2Certs
+import TruthMines.DirichletEigenvalueRatioBounds.Mid3Over2Certs
+import TruthMines.DirichletEigenvalueRatioBounds.Upper3Over2Certs
 import TruthMines.DirichletEigenvalueRatioBounds.LowerQuarterFrameCerts
 import TruthMines.DirichletEigenvalueRatioBounds.UpperQuarterFrameCerts
 import TruthMines.DirichletEigenvalueRatioBounds.SubSquareHalfFrameCerts
@@ -20,7 +20,7 @@ import TruthMines.DirichletEigenvalueRatioBounds.AshbaughCapUnitFrameCerts
 
 This module assembles the end-to-end Lean 4 proofs of the main theorems of
 `papers/dirichlet-eigenvalue-ratio-bounds/main.tex` over every bounded open planar domain
-`Ω ⊂ ℝ²` equipped with a weak Dirichlet spectrum `S : DirichletFirstThreeSpectrum Ω`:
+`Ω ⊂ ℝ²` equipped with a weak Dirichlet spectrum `S : DirichletFirst3Spectrum Ω`:
 
 * **Theorem 1.2 (`planar_dirichlet_certified_curve_lt`)**: On each of the 13 certified rational
   subintervals `[I.xLo, I.xHi]` covering `[189/125, 2539/1000]`,
@@ -54,11 +54,11 @@ private lemma cast_mkRat_real (a : Int) (b : Nat) :
 /-! ### Bridge from PDE moment realizability (`VariationalMoments`) to certified intervals -/
 
 /-- General contradiction bridge: combining Proposition 4.4
-(`DirichletFirstThreeSpectrum.exists_true_moments_satisfying_relaxed_system`) with a kernel-checked
+(`DirichletFirst3Spectrum.exists_true_moments_satisfying_relaxed_system`) with a kernel-checked
 interval certificate proves `S.lam3 / S.lam1 < I.evalCurve (S.lam2 / S.lam1)` together with the
 endpoint envelope bounds for `S.lam3 / S.lam1` and `(S.lam2 + S.lam3) / S.lam1`. -/
 theorem spectrum_lt_certified_curve
-    {Ω : Set Plane} (S : DirichletFirstThreeSpectrum Ω)
+    {Ω : Set Plane} (S : DirichletFirst3Spectrum Ω)
     {I : IntervalSpec} {cells : List RelaxedCell}
     (hcert :
       (1 < I.beta ∧ 0 < I.alpha.1 ∧ 0 ≤ I.alpha.2 ∧ 0 < I.gamma.1 ∧ 0 ≤ I.gamma.2) ∧
@@ -92,9 +92,9 @@ theorem spectrum_lt_certified_curve
 /-- Ordered list of the 13 certified subinterval specifications covering `[189/125, 2539/1000]`
 (`main.tex`, Table 2 and Theorem 1.2). -/
 def certifiedIntervalSpecs : List IntervalSpec :=
-  [onsetThreeHalvesSpec,
-   midThreeHalvesSpec,
-   upperThreeHalvesSpec,
+  [onset3Over2Spec,
+   mid3Over2Spec,
+   upper3Over2Spec,
    lowerQuarterFrameSpec,
    upperQuarterFrameSpec,
    subSquareHalfFrameSpec,
@@ -110,16 +110,16 @@ def certifiedIntervalSpecs : List IntervalSpec :=
 every bounded planar Dirichlet spectrum `S` with `S.lam2 / S.lam1 ∈ [I.xLo, I.xHi]` satisfies
 `S.lam3 / S.lam1 < I.evalCurve (S.lam2 / S.lam1)`. -/
 theorem planar_dirichlet_certified_curve_lt
-    {Ω : Set Plane} (S : DirichletFirstThreeSpectrum Ω)
+    {Ω : Set Plane} (S : DirichletFirst3Spectrum Ω)
     {I : IntervalSpec} (hI : I ∈ certifiedIntervalSpecs)
     (hxLo : (I.xLo : ℝ) ≤ S.lam2 / S.lam1)
     (hxHi : S.lam2 / S.lam1 ≤ (I.xHi : ℝ)) :
     S.lam3 / S.lam1 < I.evalCurve (S.lam2 / S.lam1) := by
   simp only [certifiedIntervalSpecs, List.mem_cons, List.not_mem_nil, or_false] at hI
   rcases hI with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-  · exact (spectrum_lt_certified_curve S (onsetThreeHalves_excludes_all_cells hxLo hxHi)).1
-  · exact (spectrum_lt_certified_curve S (midThreeHalves_excludes_all_cells hxLo hxHi)).1
-  · exact (spectrum_lt_certified_curve S (upperThreeHalves_excludes_all_cells hxLo hxHi)).1
+  · exact (spectrum_lt_certified_curve S (onset3Over2_excludes_all_cells hxLo hxHi)).1
+  · exact (spectrum_lt_certified_curve S (mid3Over2_excludes_all_cells hxLo hxHi)).1
+  · exact (spectrum_lt_certified_curve S (upper3Over2_excludes_all_cells hxLo hxHi)).1
   · exact (spectrum_lt_certified_curve S (lowerQuarterFrame_excludes_all_cells hxLo hxHi)).1
   · exact (spectrum_lt_certified_curve S (upperQuarterFrame_excludes_all_cells hxLo hxHi)).1
   · exact (spectrum_lt_certified_curve S (subSquareHalfFrame_excludes_all_cells hxLo hxHi)).1
@@ -134,30 +134,30 @@ theorem planar_dirichlet_certified_curve_lt
 /-! ### Subinterval uniform bounds on `[189/125, 2539/1000]` -/
 
 private lemma subinterval_global_bounds
-    {Ω : Set Plane} (S : DirichletFirstThreeSpectrum Ω)
+    {Ω : Set Plane} (S : DirichletFirst3Spectrum Ω)
     (hx_lo : (189 / 125 : ℝ) ≤ S.lam2 / S.lam1)
     (hx_hi : S.lam2 / S.lam1 ≤ (2539 / 1000 : ℝ)) :
     S.lam3 / S.lam1 < 3775663 / 1024000 ∧
     (S.lam2 + S.lam3) / S.lam1 < 5400747 / 1024000 := by
   set x : ℝ := S.lam2 / S.lam1
   rcases le_total x (153 / 100) with h1 | h1
-  · have h := spectrum_lt_certified_curve S (onsetThreeHalves_excludes_all_cells
-      (by simp [onsetThreeHalvesSpec, cast_mkRat_real]; linarith)
-      (by simp [onsetThreeHalvesSpec, cast_mkRat_real]; linarith))
+  · have h := spectrum_lt_certified_curve S (onset3Over2_excludes_all_cells
+      (by simp [onset3Over2Spec, cast_mkRat_real]; linarith)
+      (by simp [onset3Over2Spec, cast_mkRat_real]; linarith))
     refine ⟨h.2.1.trans_le ?_, h.2.2.trans_le ?_⟩ <;>
-      (simp [onsetThreeHalvesSpec, cast_mkRat_real]; norm_num)
+      (simp [onset3Over2Spec, cast_mkRat_real]; norm_num)
   rcases le_total x (39 / 25) with h2 | h2
-  · have h := spectrum_lt_certified_curve S (midThreeHalves_excludes_all_cells
-      (by simp [midThreeHalvesSpec, cast_mkRat_real]; linarith)
-      (by simp [midThreeHalvesSpec, cast_mkRat_real]; linarith))
+  · have h := spectrum_lt_certified_curve S (mid3Over2_excludes_all_cells
+      (by simp [mid3Over2Spec, cast_mkRat_real]; linarith)
+      (by simp [mid3Over2Spec, cast_mkRat_real]; linarith))
     refine ⟨h.2.1.trans_le ?_, h.2.2.trans_le ?_⟩ <;>
-      (simp [midThreeHalvesSpec, cast_mkRat_real]; norm_num)
+      (simp [mid3Over2Spec, cast_mkRat_real]; norm_num)
   rcases le_total x (8 / 5) with h3 | h3
-  · have h := spectrum_lt_certified_curve S (upperThreeHalves_excludes_all_cells
-      (by simp [upperThreeHalvesSpec, cast_mkRat_real]; linarith)
-      (by simp [upperThreeHalvesSpec, cast_mkRat_real]; linarith))
+  · have h := spectrum_lt_certified_curve S (upper3Over2_excludes_all_cells
+      (by simp [upper3Over2Spec, cast_mkRat_real]; linarith)
+      (by simp [upper3Over2Spec, cast_mkRat_real]; linarith))
     refine ⟨h.2.1.trans_le ?_, h.2.2.trans_le ?_⟩ <;>
-      (simp [upperThreeHalvesSpec, cast_mkRat_real]; norm_num)
+      (simp [upper3Over2Spec, cast_mkRat_real]; norm_num)
   rcases le_total x (17 / 10) with h4 | h4
   · have h := spectrum_lt_certified_curve S (lowerQuarterFrame_excludes_all_cells
       (by simp [lowerQuarterFrameSpec, cast_mkRat_real]; linarith)
@@ -221,12 +221,12 @@ private lemma subinterval_global_bounds
 /-! ### Theorem 1.1: Global planar Dirichlet eigenvalue ratio upper bounds -/
 
 /-- **Theorem 1.1 (`thm:main`)**: For every bounded open planar domain `Ω ⊂ ℝ²` with first three
-Dirichlet eigenvalues `S : DirichletFirstThreeSpectrum Ω` satisfying the Ashbaugh–Benguria
+Dirichlet eigenvalues `S : DirichletFirst3Spectrum Ω` satisfying the Ashbaugh–Benguria
 inequality `S.lam2 / S.lam1 ≤ ashbaughBenguriaConstant` (`λ₂ / λ₁ ≤ j_{1,1}² / j_{0,1}²`),
 `S.lam3 / S.lam1 < 3775663 / 1024000` (`< 3.6872`) and
 `(S.lam2 + S.lam3) / S.lam1 < 5400747 / 1024000` (`< 5.2742`). -/
 theorem planar_dirichlet_eigenvalue_ratio_bounds
-    {Ω : Set Plane} (S : DirichletFirstThreeSpectrum Ω)
+    {Ω : Set Plane} (S : DirichletFirst3Spectrum Ω)
     (hAB : S.lam2 / S.lam1 ≤ ashbaughBenguriaConstant) :
     S.lam3 / S.lam1 < 3775663 / 1024000 ∧
     (S.lam2 + S.lam3) / S.lam1 < 5400747 / 1024000 := by
@@ -240,7 +240,7 @@ theorem planar_dirichlet_eigenvalue_ratio_bounds
 /-- **Theorem 1.1 (first bound)**: `λ₃ / λ₁ < 3775663 / 1024000` (`≈ 3.6871709 < 3.6872`),
 improving `3.83103` of Ashbaugh–Benguria (1996). -/
 theorem planar_dirichlet_third_eigenvalue_ratio_lt
-    {Ω : Set Plane} (S : DirichletFirstThreeSpectrum Ω)
+    {Ω : Set Plane} (S : DirichletFirst3Spectrum Ω)
     (hAB : S.lam2 / S.lam1 ≤ ashbaughBenguriaConstant) :
     S.lam3 / S.lam1 < 3775663 / 1024000 :=
   (planar_dirichlet_eigenvalue_ratio_bounds S hAB).1
@@ -248,7 +248,7 @@ theorem planar_dirichlet_third_eigenvalue_ratio_lt
 /-- **Theorem 1.1 (second bound)**: `(λ₂ + λ₃) / λ₁ < 5400747 / 1024000` (`≈ 5.2741670 < 5.2742`),
 improving `5.3507` of Chen–Zheng (2011). -/
 theorem planar_dirichlet_sum_eigenvalue_ratio_lt
-    {Ω : Set Plane} (S : DirichletFirstThreeSpectrum Ω)
+    {Ω : Set Plane} (S : DirichletFirst3Spectrum Ω)
     (hAB : S.lam2 / S.lam1 ≤ ashbaughBenguriaConstant) :
     (S.lam2 + S.lam3) / S.lam1 < 5400747 / 1024000 :=
   (planar_dirichlet_eigenvalue_ratio_bounds S hAB).2
@@ -256,7 +256,7 @@ theorem planar_dirichlet_sum_eigenvalue_ratio_lt
 /-! ### Corollary 1.3: Improved sum-ratio bound under the planar reciprocal-gap inequality -/
 
 private lemma certificate_sum_lt_up_to_switch
-    {Ω : Set Plane} (S : DirichletFirstThreeSpectrum Ω)
+    {Ω : Set Plane} (S : DirichletFirst3Spectrum Ω)
     (hx_hi : S.lam2 / S.lam1 ≤ (281 / 125 : ℝ)) :
     (S.lam2 + S.lam3) / S.lam1 < 1345251 / 256000 := by
   set x : ℝ := S.lam2 / S.lam1
@@ -264,20 +264,20 @@ private lemma certificate_sum_lt_up_to_switch
   · obtain ⟨_, _, hsum, _⟩ := S.yang_ratio_bounds_le_start h0
     exact hsum.trans (by norm_num)
   rcases le_total x (153 / 100) with h1 | h1
-  · have h := (spectrum_lt_certified_curve S (onsetThreeHalves_excludes_all_cells
-      (by simp [onsetThreeHalvesSpec, cast_mkRat_real]; linarith)
-      (by simp [onsetThreeHalvesSpec, cast_mkRat_real]; linarith))).2.2
-    exact h.trans_le (by simp [onsetThreeHalvesSpec, cast_mkRat_real]; norm_num)
+  · have h := (spectrum_lt_certified_curve S (onset3Over2_excludes_all_cells
+      (by simp [onset3Over2Spec, cast_mkRat_real]; linarith)
+      (by simp [onset3Over2Spec, cast_mkRat_real]; linarith))).2.2
+    exact h.trans_le (by simp [onset3Over2Spec, cast_mkRat_real]; norm_num)
   rcases le_total x (39 / 25) with h2 | h2
-  · have h := (spectrum_lt_certified_curve S (midThreeHalves_excludes_all_cells
-      (by simp [midThreeHalvesSpec, cast_mkRat_real]; linarith)
-      (by simp [midThreeHalvesSpec, cast_mkRat_real]; linarith))).2.2
-    exact h.trans_le (by simp [midThreeHalvesSpec, cast_mkRat_real]; norm_num)
+  · have h := (spectrum_lt_certified_curve S (mid3Over2_excludes_all_cells
+      (by simp [mid3Over2Spec, cast_mkRat_real]; linarith)
+      (by simp [mid3Over2Spec, cast_mkRat_real]; linarith))).2.2
+    exact h.trans_le (by simp [mid3Over2Spec, cast_mkRat_real]; norm_num)
   rcases le_total x (8 / 5) with h3 | h3
-  · have h := (spectrum_lt_certified_curve S (upperThreeHalves_excludes_all_cells
-      (by simp [upperThreeHalvesSpec, cast_mkRat_real]; linarith)
-      (by simp [upperThreeHalvesSpec, cast_mkRat_real]; linarith))).2.2
-    exact h.trans_le (by simp [upperThreeHalvesSpec, cast_mkRat_real]; norm_num)
+  · have h := (spectrum_lt_certified_curve S (upper3Over2_excludes_all_cells
+      (by simp [upper3Over2Spec, cast_mkRat_real]; linarith)
+      (by simp [upper3Over2Spec, cast_mkRat_real]; linarith))).2.2
+    exact h.trans_le (by simp [upper3Over2Spec, cast_mkRat_real]; norm_num)
   rcases le_total x (17 / 10) with h4 | h4
   · have h := (spectrum_lt_certified_curve S (lowerQuarterFrame_excludes_all_cells
       (by simp [lowerQuarterFrameSpec, cast_mkRat_real]; linarith)
@@ -327,7 +327,7 @@ private lemma certificate_sum_lt_up_to_switch
 on `[281/125, ashbaughBenguriaConstant]`: under the reciprocal-gap inequality,
 `(S.lam2 + S.lam3) / S.lam1 < 11360969503822 / 2162069198375 < 1345251 / 256000`. -/
 private lemma reciprocal_gap_tail_lt
-    {Ω : Set Plane} (S : DirichletFirstThreeSpectrum Ω)
+    {Ω : Set Plane} (S : DirichletFirst3Spectrum Ω)
     (hAB : S.lam2 / S.lam1 ≤ ashbaughBenguriaConstant)
     (hRG : 2 / (ashbaughBenguriaConstant - 1) ≤
       S.lam1 / (S.lam2 - S.lam1) + S.lam1 / (S.lam3 - S.lam1))
@@ -415,7 +415,7 @@ private lemma reciprocal_gap_tail_lt
 planar reciprocal-gap inequality (Li–Tang–Zhang 2026 preprint),
 `(S.lam2 + S.lam3) / S.lam1 < 1345251 / 256000` (`≈ 5.2548867 < 5.2549`). -/
 theorem planar_dirichlet_reciprocal_gap_sum_ratio_lt
-    {Ω : Set Plane} (S : DirichletFirstThreeSpectrum Ω)
+    {Ω : Set Plane} (S : DirichletFirst3Spectrum Ω)
     (hAB : S.lam2 / S.lam1 ≤ ashbaughBenguriaConstant)
     (hRG : 2 / (ashbaughBenguriaConstant - 1) ≤
       S.lam1 / (S.lam2 - S.lam1) + S.lam1 / (S.lam3 - S.lam1)) :
@@ -427,7 +427,7 @@ theorem planar_dirichlet_reciprocal_gap_sum_ratio_lt
 /-- **Corollary 1.3 (`cor:rg`, non-strict form matching `main.tex` display)**:
 `(S.lam2 + S.lam3) / S.lam1 ≤ 1345251 / 256000`. -/
 theorem planar_dirichlet_reciprocal_gap_sum_ratio_le
-    {Ω : Set Plane} (S : DirichletFirstThreeSpectrum Ω)
+    {Ω : Set Plane} (S : DirichletFirst3Spectrum Ω)
     (hAB : S.lam2 / S.lam1 ≤ ashbaughBenguriaConstant)
     (hRG : 2 / (ashbaughBenguriaConstant - 1) ≤
       S.lam1 / (S.lam2 - S.lam1) + S.lam1 / (S.lam3 - S.lam1)) :

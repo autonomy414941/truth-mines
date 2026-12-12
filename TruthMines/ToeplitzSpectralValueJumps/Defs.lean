@@ -43,7 +43,7 @@ abbrev Ell2Nat : Type := lp (fun _ : ℕ => ℂ) 2
 
 theorem two_toReal_pos : 0 < (2 : ℝ≥0∞).toReal := by norm_num
 
-theorem memℓp_two_iff (f : ℕ → ℂ) : Memℓp f 2 ↔ Summable fun n : ℕ => ‖f n‖ ^ 2 := by
+theorem memℓp_2_iff (f : ℕ → ℂ) : Memℓp f 2 ↔ Summable fun n : ℕ => ‖f n‖ ^ 2 := by
   rw [memℓp_gen_iff two_toReal_pos]
   simp only [ENNReal.toReal_ofNat, Real.rpow_two]
 
@@ -90,8 +90,8 @@ theorem inner_e0_right (f : Ell2Nat) : ⟪f, e0⟫_ℂ = star (f 0) := by
 /-- Underlying sequence map of the unilateral shift: `(S f) 0 = 0`, `(S f) (n + 1) = f n`. -/
 def shiftFun (f : Ell2Nat) : Ell2Nat :=
   ⟨fun n => match n with | 0 => 0 | n + 1 => f n, by
-    have hf : Summable fun n : ℕ => ‖f n‖ ^ 2 := (memℓp_two_iff _).1 (lp.memℓp f)
-    exact (memℓp_two_iff _).2 ((summable_nat_add_iff 1).1 (by simpa using hf))⟩
+    have hf : Summable fun n : ℕ => ‖f n‖ ^ 2 := (memℓp_2_iff _).1 (lp.memℓp f)
+    exact (memℓp_2_iff _).2 ((summable_nat_add_iff 1).1 (by simpa using hf))⟩
 
 @[simp] theorem shiftFun_apply_zero (f : Ell2Nat) : shiftFun f 0 = 0 := rfl
 @[simp] theorem shiftFun_apply_succ (f : Ell2Nat) (n : ℕ) : shiftFun f (n + 1) = f n := rfl
@@ -100,7 +100,7 @@ theorem norm_shiftFun (f : Ell2Nat) : ‖shiftFun f‖ = ‖f‖ := by
   have hsq : ‖shiftFun f‖ ^ 2 = ‖f‖ ^ 2 := by
     rw [norm_sq_eq_tsum, norm_sq_eq_tsum]
     have hs : Summable fun n : ℕ => ‖shiftFun f n‖ ^ 2 :=
-      (memℓp_two_iff _).1 (lp.memℓp (shiftFun f))
+      (memℓp_2_iff _).1 (lp.memℓp (shiftFun f))
     rw [hs.tsum_eq_zero_add]
     simp [shiftFun]
   nlinarith [norm_nonneg (shiftFun f), norm_nonneg f]
@@ -134,15 +134,15 @@ theorem norm_shiftOp : ‖shiftOp‖ = 1 := by
 /-- Underlying sequence map of the backward shift: `(S† f) n = f (n + 1)`. -/
 def backShiftFun (f : Ell2Nat) : Ell2Nat :=
   ⟨fun n => f (n + 1), by
-    have hf : Summable fun n : ℕ => ‖f n‖ ^ 2 := (memℓp_two_iff _).1 (lp.memℓp f)
-    exact (memℓp_two_iff _).2 ((summable_nat_add_iff 1).2 hf)⟩
+    have hf : Summable fun n : ℕ => ‖f n‖ ^ 2 := (memℓp_2_iff _).1 (lp.memℓp f)
+    exact (memℓp_2_iff _).2 ((summable_nat_add_iff 1).2 hf)⟩
 
 @[simp] theorem backShiftFun_apply (f : Ell2Nat) (n : ℕ) : backShiftFun f n = f (n + 1) := rfl
 
 theorem norm_backShiftFun_le (f : Ell2Nat) : ‖backShiftFun f‖ ≤ ‖f‖ := by
   have hsq : ‖backShiftFun f‖ ^ 2 ≤ ‖f‖ ^ 2 := by
     rw [norm_sq_eq_tsum, norm_sq_eq_tsum]
-    have hf : Summable fun n : ℕ => ‖f n‖ ^ 2 := (memℓp_two_iff _).1 (lp.memℓp f)
+    have hf : Summable fun n : ℕ => ‖f n‖ ^ 2 := (memℓp_2_iff _).1 (lp.memℓp f)
     rw [hf.tsum_eq_zero_add]
     exact le_add_of_nonneg_left (sq_nonneg _)
   nlinarith [norm_nonneg (backShiftFun f), norm_nonneg f]
@@ -370,7 +370,7 @@ noncomputable def szegoKernel (z : ℂ) (hz : ‖z‖ < 1) : Ell2Nat :=
     have hlt : ‖z‖ ^ 2 < 1 := by nlinarith [norm_nonneg z]
     have hsum : Summable fun n : ℕ => (‖z‖ ^ 2) ^ n :=
       summable_geometric_of_lt_one (sq_nonneg _) hlt
-    exact (memℓp_two_iff _).2 <| hsum.congr fun n => by
+    exact (memℓp_2_iff _).2 <| hsum.congr fun n => by
       rw [norm_pow, norm_star, ← pow_mul, mul_comm, pow_mul]⟩
 
 @[simp]

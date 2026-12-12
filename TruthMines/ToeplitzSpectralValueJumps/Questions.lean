@@ -14,7 +14,7 @@ This module registers for `#frontier` our Lean 4 formalization of the main theor
   `U_≤(ε)` jump from `K` to `K ∪ D_J` at `ε = 1` with Hausdorff distance at least `1 / 1000`;
   and orthogonal projections `B = P_{e₀}`, `C = P_v` (`v ⊥ e₀`) realize the same jump at
   feedback radius `‖v‖`.
-* `ToeplitzBandSpanThreeThreshold` (**proved**): every banded half-line Toeplitz operator `T(a)`
+* `ToeplitzBandSpan3Threshold` (**proved**): every banded half-line Toeplitz operator `T(a)`
   with Laurent band span `p + q ≤ 2` has connected resolvent set and satisfies Böttcher–Grudsky
   Conjecture 2.3 for all compact-channel pairs `(B, C)`, while band span `3` admits a rank-one
   compact counterexample.
@@ -88,7 +88,7 @@ half-line Toeplitz operator with Laurent band span `p + q ≤ 2` has connected r
 satisfies Conjecture 2.3 for all compact-channel pairs `(B, C)`, whereas band span `3` admits a
 rank-one compact counterexample. -/
 @[open_question, search_keys "Böttcher-Grudsky" "banded Toeplitz" "Laurent band span" "connected resolvent" "tridiagonal Toeplitz" "Conjecture 2.3"]
-def ToeplitzBandSpanThreeThreshold : Prop :=
+def ToeplitzBandSpan3Threshold : Prop :=
   (∀ (a : ℤ →₀ ℂ) (p q : ℕ), laurentBandBound a p q → p + q ≤ 2 →
     IsConnected (spectrum ℂ (toeplitzOp a))ᶜ ∧
     ∀ (B C : Ell2Nat →L[ℂ] Ell2Nat),
@@ -99,9 +99,9 @@ def ToeplitzBandSpanThreeThreshold : Prop :=
       IsCompactOperator B ∧ IsCompactOperator C ∧
       ¬ SatisfiesBGConjecture23 (toeplitzOp a) B C)
 
-/-- Proof of `ToeplitzBandSpanThreeThreshold`. -/
-theorem toeplitzBandSpanThreeThreshold_proved : ToeplitzBandSpanThreeThreshold :=
-  sharp_bandSpan_three_threshold
+/-- Proof of `ToeplitzBandSpan3Threshold`. -/
+theorem toeplitzBandSpan3Threshold_proved : ToeplitzBandSpan3Threshold :=
+  sharp_bandSpan_3_threshold
 
 /-- **Single-Hole Selection and Exact Criterion for Analytic Polynomial Toeplitz Operators**:
 for every complex polynomial `a : Polynomial ℂ`, every bounded connected component `G` of

@@ -116,7 +116,7 @@ def verify_two_path_abp_sharpness() -> dict[str, object]:
     return {"degrees_verified": [2, 3, 4, 5], "abp_trials": checked}
 
 
-def odd_skew_three(x: Sequence[int]) -> list[list[int]]:
+def odd_skew_3(x: Sequence[int]) -> list[list[int]]:
     return [
         [0, -x[2], x[1]],
         [x[2], 0, -x[0]],
@@ -159,7 +159,7 @@ def verify_odd_skew_border_and_padded_rep() -> dict[str, object]:
         [11, 13, 4],
         [-2, 4, 17],
     ]
-    a_mat = odd_skew_three(x)
+    a_mat = odd_skew_3(x)
     adj_a = adjugate_int(a_mat)
     for i in range(3):
         for j in range(3):
@@ -219,7 +219,7 @@ def _poly_mul(a: dict[tuple[int, ...], int], b: dict[tuple[int, ...], int]) -> d
     return out
 
 
-def _det_three_poly(
+def _det_3_poly(
     mat: Sequence[Sequence[dict[tuple[int, ...], int]]],
 ) -> dict[tuple[int, ...], int]:
     t0 = _poly_mul(
@@ -237,7 +237,7 @@ def _det_three_poly(
     return _poly_add(_poly_sub(t0, t1), t2)
 
 
-def is_linear_form_matrix_three(
+def is_linear_form_matrix_3(
     mat: Sequence[Sequence[dict[tuple[int, ...], int]]], num_vars: int
 ) -> bool:
     for row in mat:
@@ -268,10 +268,10 @@ def verify_border_invariant_vanishing() -> dict[str, object]:
         for j in range(3):
             pencil[i][j] = _poly_add(skew[i][j], var_mon(sym_idx[i][j], t_pow=1, scale=1))
 
-    if not is_linear_form_matrix_three(pencil, 9):
+    if not is_linear_form_matrix_3(pencil, 9):
         raise ValueError("Odd-skew border pencil must be a 3x3 matrix of linear forms")
 
-    det_pencil = _det_three_poly(pencil)
+    det_pencil = _det_3_poly(pencil)
     q30_poly: dict[tuple[int, ...], int] = {}
     for i in range(3):
         for j in range(3):
@@ -312,7 +312,7 @@ def verify_border_invariant_vanishing() -> dict[str, object]:
     }
 
 
-def nonfree_cokernel_three_by_three_cubic(
+def nonfree_cokernel_3x3_cubic(
     x: int, y: int, a: int, b: int, c: int, d: int
 ) -> tuple[list[list[int]], int]:
     mat = [

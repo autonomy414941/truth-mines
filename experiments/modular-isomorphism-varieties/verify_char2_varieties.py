@@ -79,7 +79,7 @@ def _require_rank_and_shift(rank: object, shift_count: object) -> tuple[int, int
     return parsed_rank, parsed_shift
 
 
-class CharTwoRing:
+class Char2Ring:
     """Abstract interface for exact commutative rings of characteristic 2."""
 
     @property
@@ -145,7 +145,7 @@ class CharTwoRing:
         return result
 
 
-class CharTwoField(CharTwoRing):
+class Char2Field(Char2Ring):
     """Abstract interface for exact fields of characteristic 2."""
 
     def inv(self, elem: object) -> object:
@@ -157,19 +157,19 @@ class CharTwoField(CharTwoRing):
         return self.mul(checked_left, self.inv(checked_right))
 
 
-def _require_ring(ring: object, name: str = "ring") -> CharTwoRing:
+def _require_ring(ring: object, name: str = "ring") -> Char2Ring:
     if type(ring) not in (BinaryExtensionField, UnivariatePolyRing, RationalFuncField):
-        raise ValueError(f"{name} must be a concrete CharTwoRing, got {type(ring).__name__}")
+        raise ValueError(f"{name} must be a concrete Char2Ring, got {type(ring).__name__}")
     return ring
 
 
-def _require_field(field: object, name: str = "field") -> CharTwoField:
+def _require_field(field: object, name: str = "field") -> Char2Field:
     if type(field) not in (BinaryExtensionField, RationalFuncField):
-        raise ValueError(f"{name} must be a concrete CharTwoField, got {type(field).__name__}")
+        raise ValueError(f"{name} must be a concrete Char2Field, got {type(field).__name__}")
     return field
 
 
-class BinaryExtensionField(CharTwoField):
+class BinaryExtensionField(Char2Field):
     """Exact finite field F_{2^n} = F_2[gamma]/(modulus) with integer bitmask elements."""
 
     def __init__(self, name: str, degree: int, modulus: int) -> None:
@@ -299,13 +299,13 @@ def _require_binary_field(field: object, name: str = "field") -> BinaryExtension
 
 
 class UnivariatePoly:
-    """Immutable exact univariate polynomial over a CharTwoRing."""
+    """Immutable exact univariate polynomial over a Char2Ring."""
 
     __slots__ = ("_base_ring", "_indeterminate", "_coeffs", "_hash")
 
     def __init__(
         self,
-        base_ring: CharTwoRing,
+        base_ring: Char2Ring,
         coeffs: Sequence[object],
         indeterminate: str = "t",
     ) -> None:
@@ -322,7 +322,7 @@ class UnivariatePoly:
         self._hash = hash(("UnivariatePoly", checked_ring, indeterminate, self._coeffs))
 
     @property
-    def base_ring(self) -> CharTwoRing:
+    def base_ring(self) -> Char2Ring:
         return self._base_ring
 
     @property
@@ -377,10 +377,10 @@ class UnivariatePoly:
         )
 
 
-class UnivariatePolyRing(CharTwoRing):
-    """Exact univariate polynomial ring R[indeterminate] over any CharTwoRing R."""
+class UnivariatePolyRing(Char2Ring):
+    """Exact univariate polynomial ring R[indeterminate] over any Char2Ring R."""
 
-    def __init__(self, base_ring: CharTwoRing, indeterminate: str = "t") -> None:
+    def __init__(self, base_ring: Char2Ring, indeterminate: str = "t") -> None:
         checked_ring = _require_ring(base_ring, "base_ring")
         if not isinstance(indeterminate, str) or not indeterminate:
             raise ValueError("indeterminate must be a non-empty string")
@@ -396,7 +396,7 @@ class UnivariatePolyRing(CharTwoRing):
         return self._name
 
     @property
-    def base_ring(self) -> CharTwoRing:
+    def base_ring(self) -> Char2Ring:
         return self._base_ring
 
     @property
@@ -551,7 +551,7 @@ class UnivariatePolyRing(CharTwoRing):
 
 
 class RationalFunc:
-    """Canonical reduced rational function num/den in K(t) over a CharTwoField K."""
+    """Canonical reduced rational function num/den in K(t) over a Char2Field K."""
 
     __slots__ = ("_poly_ring", "_numerator", "_denominator", "_hash")
 
@@ -629,8 +629,8 @@ class RationalFunc:
         )
 
 
-class RationalFuncField(CharTwoField):
-    """Exact transcendental rational function field K(t) over a CharTwoField K."""
+class RationalFuncField(Char2Field):
+    """Exact transcendental rational function field K(t) over a Char2Field K."""
 
     def __init__(self, poly_ring: UnivariatePolyRing) -> None:
         if not isinstance(poly_ring, UnivariatePolyRing):
@@ -653,7 +653,7 @@ class RationalFuncField(CharTwoField):
         return self._poly_ring
 
     @property
-    def base_field(self) -> CharTwoField:
+    def base_field(self) -> Char2Field:
         return _require_field(self._poly_ring.base_ring, "base_field")
 
     @property
@@ -726,20 +726,20 @@ class RationalFuncField(CharTwoField):
         return f"RationalFuncField(poly_ring={self._poly_ring!r})"
 
 
-FIELD_TWO = BinaryExtensionField(name="F_two", degree=1, modulus=0b10)
-FIELD_FOUR = BinaryExtensionField(name="F_four", degree=2, modulus=0b111)
-FIELD_EIGHT = BinaryExtensionField(name="F_eight", degree=3, modulus=0b1011)
+FIELD_2 = BinaryExtensionField(name="F_two", degree=1, modulus=0b10)
+FIELD_4 = BinaryExtensionField(name="F_four", degree=2, modulus=0b111)
+FIELD_8 = BinaryExtensionField(name="F_eight", degree=3, modulus=0b1011)
 
-POLY_RING_TWO = UnivariatePolyRing(FIELD_TWO, indeterminate="t")
-POLY_RING_FOUR = UnivariatePolyRing(FIELD_FOUR, indeterminate="t")
-BIVARIATE_POLY_RING_TWO = UnivariatePolyRing(POLY_RING_TWO, indeterminate="s")
-BIVARIATE_POLY_RING_FOUR = UnivariatePolyRing(POLY_RING_FOUR, indeterminate="s")
+POLY_RING_2 = UnivariatePolyRing(FIELD_2, indeterminate="t")
+POLY_RING_4 = UnivariatePolyRing(FIELD_4, indeterminate="t")
+BIVARIATE_POLY_RING_2 = UnivariatePolyRing(POLY_RING_2, indeterminate="s")
+BIVARIATE_POLY_RING_4 = UnivariatePolyRing(POLY_RING_4, indeterminate="s")
 
-RAT_FIELD_TWO = RationalFuncField(POLY_RING_TWO)
-RAT_FIELD_FOUR = RationalFuncField(POLY_RING_FOUR)
+RAT_FIELD_2 = RationalFuncField(POLY_RING_2)
+RAT_FIELD_4 = RationalFuncField(POLY_RING_4)
 
 
-def validate_even_vector(ring: CharTwoRing, vec: object, name: str = "vec") -> tuple[object, ...]:
+def validate_even_vector(ring: Char2Ring, vec: object, name: str = "vec") -> tuple[object, ...]:
     """Validate that vec is a non-empty even-length sequence of elements of ring."""
     checked_ring = _require_ring(ring, "ring")
     items = _require_sequence_tuple(vec, name)
@@ -749,7 +749,7 @@ def validate_even_vector(ring: CharTwoRing, vec: object, name: str = "vec") -> t
 
 
 def add_vectors(
-    ring: CharTwoRing, left_vec: object, right_vec: object
+    ring: Char2Ring, left_vec: object, right_vec: object
 ) -> tuple[object, ...]:
     """Componentwise vector addition in ring^{2r}."""
     checked_ring = _require_ring(ring, "ring")
@@ -762,7 +762,7 @@ def add_vectors(
     return tuple(checked_ring.add(a, b) for a, b in zip(left, right))
 
 
-def scale_vector(ring: CharTwoRing, scalar: object, vec: object) -> tuple[object, ...]:
+def scale_vector(ring: Char2Ring, scalar: object, vec: object) -> tuple[object, ...]:
     """Scalar multiplication in ring^{2r}."""
     checked_ring = _require_ring(ring, "ring")
     checked_scalar = checked_ring.require_elem(scalar, "scalar")
@@ -770,14 +770,14 @@ def scale_vector(ring: CharTwoRing, scalar: object, vec: object) -> tuple[object
     return tuple(checked_ring.mul(checked_scalar, coord) for coord in coords)
 
 
-def frobenius_square_vector(ring: CharTwoRing, vec: object) -> tuple[object, ...]:
+def frobenius_square_vector(ring: Char2Ring, vec: object) -> tuple[object, ...]:
     """Componentwise Frobenius square v^[2] = (v_0^2, ..., v_{2r-1}^2)."""
     checked_ring = _require_ring(ring, "ring")
     coords = validate_even_vector(checked_ring, vec, "vec")
     return tuple(checked_ring.square(coord) for coord in coords)
 
 
-def eval_quad_g(ring: CharTwoRing, vec: object, shift_count: int) -> object:
+def eval_quad_g(ring: Char2Ring, vec: object, shift_count: int) -> object:
     """Evaluate g_{r,k}(v) = sum_{i < k} (x_i^2 + y_i^2) + sum_{i < r} x_i y_i."""
     checked_ring = _require_ring(ring, "ring")
     coords = validate_even_vector(checked_ring, vec, "vec")
@@ -794,17 +794,17 @@ def eval_quad_g(ring: CharTwoRing, vec: object, shift_count: int) -> object:
     return acc
 
 
-def eval_quad_f(ring: CharTwoRing, vec: object) -> object:
+def eval_quad_f(ring: Char2Ring, vec: object) -> object:
     """Evaluate f_r(v) = g_{r,0}(v) = sum_{i < r} x_i y_i."""
     return eval_quad_g(ring, vec, 0)
 
 
-def eval_quad_elliptic(ring: CharTwoRing, vec: object) -> object:
+def eval_quad_elliptic(ring: Char2Ring, vec: object) -> object:
     """Evaluate g_r(v) = g_{r,1}(v) = x_0^2 + y_0^2 + sum_{i < r} x_i y_i."""
     return eval_quad_g(ring, vec, 1)
 
 
-def eval_cubic_h(ring: CharTwoRing, vec: object) -> object:
+def eval_cubic_h(ring: Char2Ring, vec: object) -> object:
     """Evaluate h_r(v) = sum_{i < r} x_i y_i (x_i + y_i)."""
     checked_ring = _require_ring(ring, "ring")
     coords = validate_even_vector(checked_ring, vec, "vec")
@@ -819,7 +819,7 @@ def eval_cubic_h(ring: CharTwoRing, vec: object) -> object:
     return acc
 
 
-def eval_symplectic(ring: CharTwoRing, left_vec: object, right_vec: object) -> object:
+def eval_symplectic(ring: Char2Ring, left_vec: object, right_vec: object) -> object:
     """Evaluate the standard symplectic form omega(u, v) = sum_i (u_{x,i} v_{y,i} + u_{y,i} v_{x,i})."""
     checked_ring = _require_ring(ring, "ring")
     left = validate_even_vector(checked_ring, left_vec, "left_vec")
@@ -841,7 +841,7 @@ def eval_symplectic(ring: CharTwoRing, left_vec: object, right_vec: object) -> o
 
 
 def apply_kao_sun_involution(
-    ring: CharTwoRing, vec: object, pair_start: int
+    ring: Char2Ring, vec: object, pair_start: int
 ) -> tuple[object, ...]:
     """Apply the characteristic-2 linear involution phi_k shifting g_{r,k} <-> g_{r,k+2}.
 
@@ -875,9 +875,9 @@ def apply_kao_sun_involution(
 
 
 def rref_over_field(
-    field: CharTwoField, rows: object
+    field: Char2Field, rows: object
 ) -> tuple[tuple[tuple[object, ...], ...], tuple[int, ...]]:
-    """Compute exact reduced row echelon form over any CharTwoField."""
+    """Compute exact reduced row echelon form over any Char2Field."""
     checked_field = _require_field(field, "field")
     raw_rows = _require_sequence_tuple(rows, "rows")
     if not raw_rows:
@@ -940,7 +940,7 @@ def rref_over_field(
 
 
 def is_vector_in_row_span(
-    field: CharTwoField,
+    field: Char2Field,
     rref_rows: object,
     pivot_cols: object,
     target_vec: object,
@@ -1004,7 +1004,7 @@ def is_vector_in_row_span(
     return tuple(reconstructed) == checked_target
 
 
-def is_rref_defined_over_prime_subfield(field: CharTwoField, rref_rows: object) -> bool:
+def is_rref_defined_over_prime_subfield(field: Char2Field, rref_rows: object) -> bool:
     """Return True iff every entry of rref_rows lies in the prime subfield F_2."""
     checked_field = _require_field(field, "field")
     rows_tuple = _require_sequence_tuple(rref_rows, "rref_rows")
@@ -1019,7 +1019,7 @@ def is_rref_defined_over_prime_subfield(field: CharTwoField, rref_rows: object) 
 
 
 def hyperbolic_subspace_basis(
-    field: CharTwoField, rank: int
+    field: Char2Field, rank: int
 ) -> tuple[tuple[object, ...], ...]:
     """Return the canonical RREF basis of L_hyp = {x_i = 0} subset F^{2r}."""
     checked_field = _require_field(field, "field")
@@ -1033,7 +1033,7 @@ def hyperbolic_subspace_basis(
     return tuple(rows)
 
 
-def monic_irreducibles_degree_two(order: int) -> int:
+def monic_irreducibles_degree2(order: int) -> int:
     """Exact count I_q(2) = (q^2 - q) / 2 of monic irreducible quadratics over F_q."""
     parsed_order = _require_exact_int(order, "order")
     if parsed_order < 2:
@@ -1044,7 +1044,7 @@ def monic_irreducibles_degree_two(order: int) -> int:
     return numer // 2
 
 
-def monic_irreducibles_degree_three(order: int) -> int:
+def monic_irreducibles_degree3(order: int) -> int:
     """Exact count I_q(3) = (q^3 - q) / 3 of monic irreducible cubics over F_q."""
     parsed_order = _require_exact_int(order, "order")
     if parsed_order < 2:
@@ -1055,7 +1055,7 @@ def monic_irreducibles_degree_three(order: int) -> int:
     return numer // 3
 
 
-def binom_choose_three(order: int) -> int:
+def binom_choose_3(order: int) -> int:
     """Exact binomial coefficient C(q, 3) = q(q - 1)(q - 2) / 6."""
     parsed_order = _require_nonnegative_int(order, "order")
     numer = parsed_order * (parsed_order - 1) * (parsed_order - 2)
@@ -1069,20 +1069,20 @@ def kao_sun_theorem_a_count(extension_degree: int, rank: int, shift_count: int) 
     parsed_ext = _require_positive_int(extension_degree, "extension_degree")
     parsed_rank, parsed_shift = _require_rank_and_shift(rank, shift_count)
     order = 1 << parsed_ext
-    deg_two_irreds = monic_irreducibles_degree_two(order)
-    deg_three_irreds = monic_irreducibles_degree_three(order)
-    choose_three = binom_choose_three(order)
-    if deg_three_irreds % order != 0:
+    deg2_irreds = monic_irreducibles_degree2(order)
+    deg3_irreds = monic_irreducibles_degree3(order)
+    choose_3 = binom_choose_3(order)
+    if deg3_irreds % order != 0:
         raise ValueError(f"I_q(3) not divisible by q={order}")
-    if choose_three % order != 0:
+    if choose_3 % order != 0:
         raise ValueError(f"C(q, 3) not divisible by q={order}")
     sign_ext_shift = -1 if ((parsed_ext * parsed_shift) & 1) else 1
     sign_shift = -1 if (parsed_shift & 1) else 1
     inner = (order**parsed_rank) + sign_ext_shift * (
         (order - 1)
-        + (deg_three_irreds // order)
-        + (1 << parsed_rank) * sign_shift * deg_two_irreds
-        + (1 << (2 * parsed_rank)) * (choose_three // order)
+        + (deg3_irreds // order)
+        + (1 << parsed_rank) * sign_shift * deg2_irreds
+        + (1 << (2 * parsed_rank)) * (choose_3 // order)
     )
     numer = (order**parsed_rank) * inner
     denom = order * order
@@ -1093,7 +1093,7 @@ def kao_sun_theorem_a_count(extension_degree: int, rank: int, shift_count: int) 
     return numer // denom
 
 
-def field_two_expected_count(rank: int, shift_count: int) -> int:
+def f2_expected_count(rank: int, shift_count: int) -> int:
     """Exact F_2 zero count: 2^{2r-1} + 2^{r-1} for even k, 2^{2r-1} - 2^{r-1} for odd k."""
     parsed_rank, parsed_shift = _require_rank_and_shift(rank, shift_count)
     base = 1 << (2 * parsed_rank - 1)
@@ -1319,16 +1319,16 @@ def _check_equal(actual: object, expected: object, context: str) -> None:
         raise ValueError(f"{context}: expected {expected!r}, got {actual!r}")
 
 
-def verify_field_two_zero_counts() -> dict[str, object]:
+def verify_f2_zero_counts() -> dict[str, object]:
     """Claim 1: Exhaustive F_2 zero counts for r in {1, 2, 3, 4} and all 0 <= k <= r."""
     records: dict[tuple[int, int], int] = {}
     for rank in (1, 2, 3, 4):
         ambient_size = 1 << (2 * rank)
         for shift_count in range(rank + 1):
             common_cnt, quad_cnt, cubic_cnt = count_variety_points_exhaustive(
-                FIELD_TWO, rank, shift_count
+                FIELD_2, rank, shift_count
             )
-            expected = field_two_expected_count(rank, shift_count)
+            expected = f2_expected_count(rank, shift_count)
             ks_expected = kao_sun_theorem_a_count(1, rank, shift_count)
             _check_equal(
                 cubic_cnt,
@@ -1360,9 +1360,9 @@ def verify_field_two_zero_counts() -> dict[str, object]:
 def verify_kao_sun_theorem_a_counts() -> dict[str, object]:
     """Claim 2: Cross-check Kao-Sun Theorem A over F_2, F_4, and F_8."""
     exhaustive_specs: tuple[tuple[BinaryExtensionField, tuple[int, ...]], ...] = (
-        (FIELD_TWO, (1, 2, 3, 4)),
-        (FIELD_FOUR, (1, 2, 3)),
-        (FIELD_EIGHT, (1, 2)),
+        (FIELD_2, (1, 2, 3, 4)),
+        (FIELD_4, (1, 2, 3)),
+        (FIELD_8, (1, 2)),
     )
     exhaustive_counts: dict[tuple[str, int, int], int] = {}
     for field, ranks in exhaustive_specs:
@@ -1398,8 +1398,8 @@ def verify_kao_sun_theorem_a_counts() -> dict[str, object]:
                 )
 
     extended_specs: tuple[tuple[BinaryExtensionField, int], ...] = (
-        (FIELD_FOUR, 4),
-        (FIELD_EIGHT, 3),
+        (FIELD_4, 4),
+        (FIELD_8, 3),
     )
     stratified_counts: dict[tuple[str, int, int], int] = {}
     for field, rank in extended_specs:
@@ -1421,7 +1421,7 @@ def verify_kao_sun_theorem_a_counts() -> dict[str, object]:
     }
 
 
-def _verify_all_subspaces_descend_to_field_two(
+def _verify_all_subspaces_descend_to_f2(
     field: BinaryExtensionField,
     subspaces: tuple[tuple[tuple[int, ...], ...], ...],
     rank: int,
@@ -1454,20 +1454,20 @@ def _verify_all_subspaces_descend_to_field_two(
             raise ValueError(f"{label}[{sub_idx}] RREF basis failed F_2 Frobenius descent")
 
 
-def verify_field_four_subspace_obstruction() -> dict[str, object]:
+def verify_f4_subspace_obstruction() -> dict[str, object]:
     """Claim 3: Exhaustive r-dimensional subspace obstruction over F_4 for r in {1, 2, 3}."""
-    alpha = FIELD_FOUR.generator
+    alpha = FIELD_4.generator
     elliptic_counts: dict[int, int] = {}
     hyperbolic_counts: dict[int, int] = {}
-    field_two_hyperbolic_counts: dict[int, int] = {}
-    field_two_elliptic_counts: dict[int, int] = {}
+    f2_hyperbolic_counts: dict[int, int] = {}
+    f2_elliptic_counts: dict[int, int] = {}
 
     for rank in (1, 2, 3):
-        hyp_basis = hyperbolic_subspace_basis(FIELD_FOUR, rank)
-        checked_span = verify_subspace_in_variety_exhaustive(FIELD_FOUR, hyp_basis, 0)
+        hyp_basis = hyperbolic_subspace_basis(FIELD_4, rank)
+        checked_span = verify_subspace_in_variety_exhaustive(FIELD_4, hyp_basis, 0)
         _check_equal(
             checked_span,
-            FIELD_FOUR.order**rank,
+            FIELD_4.order**rank,
             f"L_hyp span cardinality mismatch on F_4, r={rank}",
         )
 
@@ -1481,22 +1481,22 @@ def verify_field_four_subspace_obstruction() -> dict[str, object]:
             else:
                 row[2 * pair_idx + 1] = 1
             quad_basis.append(tuple(row))
-        for coeffs in itertools.product(FIELD_FOUR.elements(), repeat=rank):
+        for coeffs in itertools.product(FIELD_4.elements(), repeat=rank):
             vec = [0] * (2 * rank)
             for coeff, row in zip(coeffs, quad_basis):
                 if coeff == 0:
                     continue
                 for col_idx in range(2 * rank):
-                    vec[col_idx] ^= FIELD_FOUR.mul(coeff, row[col_idx])
+                    vec[col_idx] ^= FIELD_4.mul(coeff, row[col_idx])
             _check_equal(
-                eval_quad_elliptic(FIELD_FOUR, tuple(vec)),
+                eval_quad_elliptic(FIELD_4, tuple(vec)),
                 0,
                 f"Negative control L_quad must satisfy g_r = 0 for r={rank}",
             )
-        if eval_cubic_h(FIELD_FOUR, quad_basis[0]) == 0:
+        if eval_cubic_h(FIELD_4, quad_basis[0]) == 0:
             raise ValueError(f"Negative control L_quad unexpectedly vanished on h_r for r={rank}")
 
-        elliptic_subs = enumerate_maximal_subspaces_in_variety(FIELD_FOUR, rank, 1)
+        elliptic_subs = enumerate_maximal_subspaces_in_variety(FIELD_4, rank, 1)
         _check_equal(
             len(elliptic_subs),
             0,
@@ -1504,49 +1504,49 @@ def verify_field_four_subspace_obstruction() -> dict[str, object]:
         )
         elliptic_counts[rank] = len(elliptic_subs)
 
-        hyper_subs = enumerate_maximal_subspaces_in_variety(FIELD_FOUR, rank, 0)
+        hyper_subs = enumerate_maximal_subspaces_in_variety(FIELD_4, rank, 0)
         expected_hyp_cnt = expected_hyperbolic_isotropic_subspace_count(rank)
         _check_equal(
             len(hyper_subs),
             expected_hyp_cnt,
             f"Expected {expected_hyp_cnt} r-dimensional F_4-subspaces in V(f_r, h_r) for r={rank}",
         )
-        _verify_all_subspaces_descend_to_field_two(
-            FIELD_FOUR, hyper_subs, rank, f"V_F4(f_{rank}, h_{rank})"
+        _verify_all_subspaces_descend_to_f2(
+            FIELD_4, hyper_subs, rank, f"V_F4(f_{rank}, h_{rank})"
         )
         hyperbolic_counts[rank] = len(hyper_subs)
 
-        f_two_hyper = enumerate_maximal_subspaces_in_variety(FIELD_TWO, rank, 0)
-        f_two_elliptic = enumerate_maximal_subspaces_in_variety(FIELD_TWO, rank, 1)
+        f2_hyper = enumerate_maximal_subspaces_in_variety(FIELD_2, rank, 0)
+        f2_elliptic = enumerate_maximal_subspaces_in_variety(FIELD_2, rank, 1)
         _check_equal(
             set(hyper_subs),
-            set(f_two_hyper),
+            set(f2_hyper),
             f"F_4-subspaces of V(f_r, h_r) must exactly match F_2-subspaces of V(f_r) for r={rank}",
         )
         _check_equal(
-            len(f_two_elliptic),
+            len(f2_elliptic),
             0,
             f"Expected zero r-dimensional F_2-subspaces in V(g_r) for r={rank}",
         )
-        field_two_hyperbolic_counts[rank] = len(f_two_hyper)
-        field_two_elliptic_counts[rank] = len(f_two_elliptic)
+        f2_hyperbolic_counts[rank] = len(f2_hyper)
+        f2_elliptic_counts[rank] = len(f2_elliptic)
 
-    shift_two_subs = enumerate_maximal_subspaces_in_variety(FIELD_FOUR, 2, 2)
+    shift2_subs = enumerate_maximal_subspaces_in_variety(FIELD_4, 2, 2)
     _check_equal(
-        len(shift_two_subs),
+        len(shift2_subs),
         expected_hyperbolic_isotropic_subspace_count(2),
         "Expected 6 2-dimensional F_4-subspaces in V(g_{2,2}, h_2)",
     )
-    _verify_all_subspaces_descend_to_field_two(
-        FIELD_FOUR, shift_two_subs, 2, "V_F4(g_two_two, h_two)"
+    _verify_all_subspaces_descend_to_f2(
+        FIELD_4, shift2_subs, 2, "V_F4(g_two_two, h_two)"
     )
 
     return {
         "field_four_elliptic_subspace_counts": elliptic_counts,
         "field_four_hyperbolic_subspace_counts": hyperbolic_counts,
-        "field_two_hyperbolic_subspace_counts": field_two_hyperbolic_counts,
-        "field_two_elliptic_subspace_counts": field_two_elliptic_counts,
-        "field_four_rank_two_shift_two_count": len(shift_two_subs),
+        "field_two_hyperbolic_subspace_counts": f2_hyperbolic_counts,
+        "field_two_elliptic_subspace_counts": f2_elliptic_counts,
+        "field_four_rank_two_shift_two_count": len(shift2_subs),
     }
 
 
@@ -1607,7 +1607,7 @@ def _verify_cubic_expansion_in_bivariate_ring(
 
 
 def _non_diagonal_prime_isotropic_basis(
-    field: CharTwoField, rank: int
+    field: Char2Field, rank: int
 ) -> tuple[tuple[object, ...], ...]:
     """Build an explicit F_2-defined r-dimensional isotropic basis inside V_F(f_r, h_r)."""
     if rank == 1:
@@ -1766,26 +1766,26 @@ def _verify_transcendental_frobenius_descent(
 
 def verify_transcendental_field_identities() -> dict[str, object]:
     """Claim 4: Symbolic identities and Frobenius descent over F_2[t], F_4[t], F_2(t), F_4(t)."""
-    alpha = FIELD_FOUR.generator
+    alpha = FIELD_4.generator
     ring_bundles: tuple[
         tuple[UnivariatePolyRing, UnivariatePolyRing, tuple[UnivariatePoly, ...]], ...
     ] = (
         (
-            POLY_RING_TWO,
-            BIVARIATE_POLY_RING_TWO,
+            POLY_RING_2,
+            BIVARIATE_POLY_RING_2,
             (
-                POLY_RING_TWO.var,
-                POLY_RING_TWO.from_coeffs((1, 1)),
-                POLY_RING_TWO.from_coeffs((1, 0, 1)),
+                POLY_RING_2.var,
+                POLY_RING_2.from_coeffs((1, 1)),
+                POLY_RING_2.from_coeffs((1, 0, 1)),
             ),
         ),
         (
-            POLY_RING_FOUR,
-            BIVARIATE_POLY_RING_FOUR,
+            POLY_RING_4,
+            BIVARIATE_POLY_RING_4,
             (
-                POLY_RING_FOUR.var,
-                POLY_RING_FOUR.from_coeffs((alpha, 1)),
-                POLY_RING_FOUR.from_coeffs((1, 0, 1)),
+                POLY_RING_4.var,
+                POLY_RING_4.from_coeffs((alpha, 1)),
+                POLY_RING_4.from_coeffs((1, 0, 1)),
             ),
         ),
     )
@@ -1878,101 +1878,101 @@ def verify_transcendental_field_identities() -> dict[str, object]:
                     involution_checks += 1
 
     descent_checks = 0
-    for rat_field in (RAT_FIELD_TWO, RAT_FIELD_FOUR):
+    for rat_field in (RAT_FIELD_2, RAT_FIELD_4):
         for rank in (1, 2, 3):
             _verify_transcendental_frobenius_descent(rat_field, rank)
             descent_checks += 1
 
     # Direct genuine-fraction checks in F_4(t) (non-constant denominators) for polarization,
     # cubic expansion, and Kao-Sun involution phi_0 at rank 2.
-    t_plus_one = POLY_RING_FOUR.from_coeffs((1, 1))
-    t_sq_plus_alpha = POLY_RING_FOUR.from_coeffs((alpha, 0, 1))
-    t_sq_plus_t_plus_one = POLY_RING_FOUR.from_coeffs((1, 1, 1))
-    t_cu_plus_t_plus_one = POLY_RING_FOUR.from_coeffs((1, 1, 0, 1))
+    t_plus_one = POLY_RING_4.from_coeffs((1, 1))
+    t_sq_plus_alpha = POLY_RING_4.from_coeffs((alpha, 0, 1))
+    t_sq_plus_t_plus_one = POLY_RING_4.from_coeffs((1, 1, 1))
+    t_cu_plus_t_plus_one = POLY_RING_4.from_coeffs((1, 1, 0, 1))
     rat_u = (
-        RAT_FIELD_FOUR.from_fraction(POLY_RING_FOUR.var, t_sq_plus_alpha),
-        RAT_FIELD_FOUR.from_fraction(t_plus_one, t_sq_plus_t_plus_one),
-        RAT_FIELD_FOUR.from_fraction(t_sq_plus_alpha, t_cu_plus_t_plus_one),
-        RAT_FIELD_FOUR.from_fraction(POLY_RING_FOUR.from_coeffs((alpha, 1)), t_plus_one),
+        RAT_FIELD_4.from_fraction(POLY_RING_4.var, t_sq_plus_alpha),
+        RAT_FIELD_4.from_fraction(t_plus_one, t_sq_plus_t_plus_one),
+        RAT_FIELD_4.from_fraction(t_sq_plus_alpha, t_cu_plus_t_plus_one),
+        RAT_FIELD_4.from_fraction(POLY_RING_4.from_coeffs((alpha, 1)), t_plus_one),
     )
     rat_v = (
-        RAT_FIELD_FOUR.from_fraction(t_sq_plus_t_plus_one, t_cu_plus_t_plus_one),
-        RAT_FIELD_FOUR.from_fraction(POLY_RING_FOUR.from_coeffs((1, alpha)), t_sq_plus_alpha),
-        RAT_FIELD_FOUR.from_fraction(POLY_RING_FOUR.var, t_plus_one),
-        RAT_FIELD_FOUR.from_fraction(t_plus_one, t_sq_plus_alpha),
+        RAT_FIELD_4.from_fraction(t_sq_plus_t_plus_one, t_cu_plus_t_plus_one),
+        RAT_FIELD_4.from_fraction(POLY_RING_4.from_coeffs((1, alpha)), t_sq_plus_alpha),
+        RAT_FIELD_4.from_fraction(POLY_RING_4.var, t_plus_one),
+        RAT_FIELD_4.from_fraction(t_plus_one, t_sq_plus_alpha),
     )
-    rat_scalar = RAT_FIELD_FOUR.from_fraction(POLY_RING_FOUR.from_coeffs((alpha, 1)), t_sq_plus_t_plus_one)
-    rat_omega_uv = eval_symplectic(RAT_FIELD_FOUR, rat_u, rat_v)
-    rat_sum = add_vectors(RAT_FIELD_FOUR, rat_u, rat_v)
+    rat_scalar = RAT_FIELD_4.from_fraction(POLY_RING_4.from_coeffs((alpha, 1)), t_sq_plus_t_plus_one)
+    rat_omega_uv = eval_symplectic(RAT_FIELD_4, rat_u, rat_v)
+    rat_sum = add_vectors(RAT_FIELD_4, rat_u, rat_v)
     for shift_count in (0, 1, 2):
         _check_equal(
-            eval_quad_g(RAT_FIELD_FOUR, rat_sum, shift_count),
-            RAT_FIELD_FOUR.add(
-                RAT_FIELD_FOUR.add(
-                    eval_quad_g(RAT_FIELD_FOUR, rat_u, shift_count),
-                    eval_quad_g(RAT_FIELD_FOUR, rat_v, shift_count),
+            eval_quad_g(RAT_FIELD_4, rat_sum, shift_count),
+            RAT_FIELD_4.add(
+                RAT_FIELD_4.add(
+                    eval_quad_g(RAT_FIELD_4, rat_u, shift_count),
+                    eval_quad_g(RAT_FIELD_4, rat_v, shift_count),
                 ),
                 rat_omega_uv,
             ),
             f"Rational-function polarization failed in F_4(t) for k={shift_count}",
         )
     rat_shifted = add_vectors(
-        RAT_FIELD_FOUR, rat_u, scale_vector(RAT_FIELD_FOUR, rat_scalar, rat_v)
+        RAT_FIELD_4, rat_u, scale_vector(RAT_FIELD_4, rat_scalar, rat_v)
     )
-    rat_scalar_sq = RAT_FIELD_FOUR.square(rat_scalar)
-    rat_scalar_cu = RAT_FIELD_FOUR.mul(rat_scalar_sq, rat_scalar)
+    rat_scalar_sq = RAT_FIELD_4.square(rat_scalar)
+    rat_scalar_cu = RAT_FIELD_4.mul(rat_scalar_sq, rat_scalar)
     _check_equal(
-        eval_cubic_h(RAT_FIELD_FOUR, rat_shifted),
-        RAT_FIELD_FOUR.add(
-            RAT_FIELD_FOUR.add(
-                eval_cubic_h(RAT_FIELD_FOUR, rat_u),
-                RAT_FIELD_FOUR.mul(
+        eval_cubic_h(RAT_FIELD_4, rat_shifted),
+        RAT_FIELD_4.add(
+            RAT_FIELD_4.add(
+                eval_cubic_h(RAT_FIELD_4, rat_u),
+                RAT_FIELD_4.mul(
                     rat_scalar,
                     eval_symplectic(
-                        RAT_FIELD_FOUR, frobenius_square_vector(RAT_FIELD_FOUR, rat_u), rat_v
+                        RAT_FIELD_4, frobenius_square_vector(RAT_FIELD_4, rat_u), rat_v
                     ),
                 ),
             ),
-            RAT_FIELD_FOUR.add(
-                RAT_FIELD_FOUR.mul(
+            RAT_FIELD_4.add(
+                RAT_FIELD_4.mul(
                     rat_scalar_sq,
                     eval_symplectic(
-                        RAT_FIELD_FOUR, frobenius_square_vector(RAT_FIELD_FOUR, rat_v), rat_u
+                        RAT_FIELD_4, frobenius_square_vector(RAT_FIELD_4, rat_v), rat_u
                     ),
                 ),
-                RAT_FIELD_FOUR.mul(rat_scalar_cu, eval_cubic_h(RAT_FIELD_FOUR, rat_v)),
+                RAT_FIELD_4.mul(rat_scalar_cu, eval_cubic_h(RAT_FIELD_4, rat_v)),
             ),
         ),
         "Rational-function cubic expansion failed in F_4(t)",
     )
-    rat_phi_v = apply_kao_sun_involution(RAT_FIELD_FOUR, rat_v, 0)
+    rat_phi_v = apply_kao_sun_involution(RAT_FIELD_4, rat_v, 0)
     _check_equal(
-        apply_kao_sun_involution(RAT_FIELD_FOUR, rat_phi_v, 0),
+        apply_kao_sun_involution(RAT_FIELD_4, rat_phi_v, 0),
         rat_v,
         "Rational-function phi_0 involution failed in F_4(t)",
     )
     _check_equal(
-        eval_quad_g(RAT_FIELD_FOUR, rat_phi_v, 0),
-        eval_quad_g(RAT_FIELD_FOUR, rat_v, 2),
+        eval_quad_g(RAT_FIELD_4, rat_phi_v, 0),
+        eval_quad_g(RAT_FIELD_4, rat_v, 2),
         "Rational-function phi_0 quadratic shift failed in F_4(t)",
     )
     _check_equal(
-        eval_cubic_h(RAT_FIELD_FOUR, rat_phi_v),
-        eval_cubic_h(RAT_FIELD_FOUR, rat_v),
+        eval_cubic_h(RAT_FIELD_4, rat_phi_v),
+        eval_cubic_h(RAT_FIELD_4, rat_v),
         "Rational-function phi_0 cubic invariance failed in F_4(t)",
     )
 
     # Negative control in F_4(t): (alpha * t, t) solves g_1 = 0, but h_1(alpha * t, t) = t^3 != 0.
-    alpha_t = RAT_FIELD_FOUR.from_poly(POLY_RING_FOUR.from_coeffs((0, alpha)))
-    t_rat = RAT_FIELD_FOUR.var
-    t_cubed = RAT_FIELD_FOUR.power(t_rat, 3)
+    alpha_t = RAT_FIELD_4.from_poly(POLY_RING_4.from_coeffs((0, alpha)))
+    t_rat = RAT_FIELD_4.var
+    t_cubed = RAT_FIELD_4.power(t_rat, 3)
     _check_equal(
-        eval_quad_elliptic(RAT_FIELD_FOUR, (alpha_t, t_rat)),
-        RAT_FIELD_FOUR.zero,
+        eval_quad_elliptic(RAT_FIELD_4, (alpha_t, t_rat)),
+        RAT_FIELD_4.zero,
         "F_4(t) quadratic negative control must satisfy g_1(alpha*t, t) = 0",
     )
     _check_equal(
-        eval_cubic_h(RAT_FIELD_FOUR, (alpha_t, t_rat)),
+        eval_cubic_h(RAT_FIELD_4, (alpha_t, t_rat)),
         t_cubed,
         "F_4(t) quadratic negative control must satisfy h_1(alpha*t, t) = t^3",
     )
@@ -1989,22 +1989,22 @@ def verify_transcendental_field_identities() -> dict[str, object]:
 def run_all_verifications() -> dict[str, object]:
     """Run all four independent verification suites and return their summary report."""
     return {
-        "field_two_counts": verify_field_two_zero_counts(),
+        "field_two_counts": verify_f2_zero_counts(),
         "kao_sun_theorem_a": verify_kao_sun_theorem_a_counts(),
-        "field_four_subspaces": verify_field_four_subspace_obstruction(),
+        "field_four_subspaces": verify_f4_subspace_obstruction(),
         "transcendental_identities": verify_transcendental_field_identities(),
     }
 
 
 def main() -> None:
     report = run_all_verifications()
-    field_two_report = report["field_two_counts"]
+    f2_report = report["field_two_counts"]
     ks_report = report["kao_sun_theorem_a"]
     subspace_report = report["field_four_subspaces"]
     trans_report = report["transcendental_identities"]
 
     print("Modular Isomorphism Varieties (characteristic 2) verification passed:")
-    print(f"  1. F_2 exhaustive zero counts: {field_two_report['checked_pairs']} (r, k) pairs verified")
+    print(f"  1. F_2 exhaustive zero counts: {f2_report['checked_pairs']} (r, k) pairs verified")
     print(
         f"  2. Kao-Sun Theorem A cross-checks: {ks_report['exhaustive_cases']} exhaustive cases "
         f"+ {ks_report['extended_stratified_cases']} extended stratified cases verified"

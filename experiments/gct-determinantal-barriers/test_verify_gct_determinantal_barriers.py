@@ -7,8 +7,8 @@ from pathlib import Path
 from verify_gct_determinantal_barriers import (
     check_kernel_degree_bound,
     det_int,
-    is_linear_form_matrix_three,
-    nonfree_cokernel_three_by_three_cubic,
+    is_linear_form_matrix_3,
+    nonfree_cokernel_3x3_cubic,
     run_all_checks,
 )
 
@@ -23,7 +23,7 @@ class TestGctDeterminantalBarriersVerifier(unittest.TestCase):
     def test_negative_controls(self) -> None:
         # 1. Dropping free rank-1 cokernel allows Sheshadri's 3x3 affine representation of a
         #    homogeneous cubic (m = 3 < 2*3 - 1 = 5):
-        mat, expected = nonfree_cokernel_three_by_three_cubic(2, 3, 5, 7, 11, 13)
+        mat, expected = nonfree_cokernel_3x3_cubic(2, 3, 5, 7, 11, 13)
         self.assertEqual(det_int(mat), expected)
         self.assertFalse(check_kernel_degree_bound(3, 1, 3))
         # 2. Claiming size 2d - 2 suffices under free rank-1 cokernel at d = 4 fails:
@@ -33,13 +33,13 @@ class TestGctDeterminantalBarriersVerifier(unittest.TestCase):
         self.assertFalse(check_kernel_degree_bound(2, 1, 3))
         self.assertTrue(check_kernel_degree_bound(2, 2, 3))
         # 4. Inhomogeneous diag(x0, 1, 1) has degree-0 constant entries and is rejected by
-        #    is_linear_form_matrix_three:
+        #    is_linear_form_matrix_3:
         inhom_diag = [
             [{(1, 0): 1}, {}, {}],
             [{}, {(0, 0): 1}, {}],
             [{}, {}, {(0, 0): 1}],
         ]
-        self.assertFalse(is_linear_form_matrix_three(inhom_diag, 2))
+        self.assertFalse(is_linear_form_matrix_3(inhom_diag, 2))
 
     def test_cli_json(self) -> None:
         script = Path(__file__).with_name("verify_gct_determinantal_barriers.py")

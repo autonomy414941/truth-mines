@@ -18,14 +18,14 @@ private abbrev zn : Nat → Int := Int.negSucc
 private abbrev qmk (a : Int) (b : Nat) : ℚ := mkRat a b
 private abbrev qint (a : Int) : ℚ := Rat.ofInt a
 
-def upperThreeHalvesSpec : IntervalSpec :=
+def upper3Over2Spec : IntervalSpec :=
   { xLo := qmk (zp 39) 25, xHi := qmk (zp 8) 5,
     tLo := qmk (zp 373069) 102400, tHi := qmk (zp 36929) 10240,
     beta := qmk (zp 3) 2,
     alpha := (qint (zp 1), qmk (zp 3) 4),
     gamma := (qint (zp 1), qmk (zp 1) 16) }
 
-private def upperThreeHalvesOuterPairCerts_openingBatch : List CellPairCert := [
+private def upper3Over2OuterPairCerts_openingBatch : List CellPairCert := [
   { cell := { pLo := qint (zp 4), pHi := none, mLo := qint (z), mHi := qint (zp 1), cLo := qint (z), cHi := qint (zp 1) },
     sysScale := zp 1638400,
     lo := {
@@ -92,9 +92,9 @@ private def upperThreeHalvesOuterPairCerts_openingBatch : List CellPairCert := [
       nu := [zp 979717876594769920, zp 820160802783232000, zp 1719448427733975040, zp 39814430720, zp 55367434240, zp 36285972480, zp 63606620160, zp 84108902400, zp 32054968320] } }
 ]
 
-private theorem upperThreeHalvesOuterPairCerts_openingBatch_valid : checkCellBatch upperThreeHalvesSpec upperThreeHalvesOuterPairCerts_openingBatch = true := rfl
+private theorem upper3Over2OuterPairCerts_openingBatch_valid : checkCellBatch upper3Over2Spec upper3Over2OuterPairCerts_openingBatch = true := rfl
 
-private def upperThreeHalvesOuterPairCerts_farLowerOuterBatch : List CellPairCert := [
+private def upper3Over2OuterPairCerts_farLowerOuterBatch : List CellPairCert := [
   { cell := { pLo := qint (zp 1), pHi := some (qmk (zp 3) 2), mLo := qmk (zp 1) 2, mHi := qint (zp 1), cLo := qmk (zp 1) 4, cHi := qmk (zp 1) 2 },
     sysScale := zp 26214400,
     lo := {
@@ -161,9 +161,9 @@ private def upperThreeHalvesOuterPairCerts_farLowerOuterBatch : List CellPairCer
       nu := [zp 98356572402483200, zp 4980358650270842880, zp 31106007040, zp 1970556476855418880, zp 103877181440, zp 105166929920, zp 25113108367278080, zp 299169218560, zp 160017940480] } }
 ]
 
-private theorem upperThreeHalvesOuterPairCerts_farLowerOuterBatch_valid : checkCellBatch upperThreeHalvesSpec upperThreeHalvesOuterPairCerts_farLowerOuterBatch = true := rfl
+private theorem upper3Over2OuterPairCerts_farLowerOuterBatch_valid : checkCellBatch upper3Over2Spec upper3Over2OuterPairCerts_farLowerOuterBatch = true := rfl
 
-private def upperThreeHalvesOuterPairCerts_centralCoreBatch : List CellPairCert := [
+private def upper3Over2OuterPairCerts_centralCoreBatch : List CellPairCert := [
   { cell := { pLo := qmk (zp 11) 8, pHi := some (qmk (zp 23) 16), mLo := qmk (zp 31) 32, mHi := qint (zp 1), cLo := qmk (zp 1) 32, cHi := qmk (zp 1) 16 },
     sysScale := zp 52428800,
     lo := {
@@ -230,9 +230,9 @@ private def upperThreeHalvesOuterPairCerts_centralCoreBatch : List CellPairCert 
       nu := [zp 2441333921719255040, zp 1242240019396034560, zp 2591159391365365760, zp 1397248491520, zp 251086766080, zp 965240422400, zp 268839157760, zp 840774451200, zp 989457285120] } }
 ]
 
-private theorem upperThreeHalvesOuterPairCerts_centralCoreBatch_valid : checkCellBatch upperThreeHalvesSpec upperThreeHalvesOuterPairCerts_centralCoreBatch = true := rfl
+private theorem upper3Over2OuterPairCerts_centralCoreBatch_valid : checkCellBatch upper3Over2Spec upper3Over2OuterPairCerts_centralCoreBatch = true := rfl
 
-private def upperThreeHalvesOuterPairCerts_closingBatch : List CellPairCert := [
+private def upper3Over2OuterPairCerts_closingBatch : List CellPairCert := [
   { cell := { pLo := qmk (zp 11) 8, pHi := some (qmk (zp 23) 16), mLo := qmk (zp 15) 16, mHi := qmk (zp 31) 32, cLo := qint (z), cHi := qmk (zp 1) 16 },
     sysScale := zp 52428800,
     lo := {
@@ -299,12 +299,12 @@ private def upperThreeHalvesOuterPairCerts_closingBatch : List CellPairCert := [
       nu := [zp 1197179362182430720, zp 615691414245212160, zp 1341895656443740160, zp 8354529280, zp 119338434560, zp 169683189760, zp 42362470400, zp 331719108562780160, zp 33543946240] } }
 ]
 
-private theorem upperThreeHalvesOuterPairCerts_closingBatch_valid : checkCellBatch upperThreeHalvesSpec upperThreeHalvesOuterPairCerts_closingBatch = true := rfl
+private theorem upper3Over2OuterPairCerts_closingBatch_valid : checkCellBatch upper3Over2Spec upper3Over2OuterPairCerts_closingBatch = true := rfl
 
-def upperThreeHalvesOuterPairCerts : List CellPairCert :=
-  upperThreeHalvesOuterPairCerts_openingBatch ++ upperThreeHalvesOuterPairCerts_farLowerOuterBatch ++ upperThreeHalvesOuterPairCerts_centralCoreBatch ++ upperThreeHalvesOuterPairCerts_closingBatch
+def upper3Over2OuterPairCerts : List CellPairCert :=
+  upper3Over2OuterPairCerts_openingBatch ++ upper3Over2OuterPairCerts_farLowerOuterBatch ++ upper3Over2OuterPairCerts_centralCoreBatch ++ upper3Over2OuterPairCerts_closingBatch
 
-theorem upperThreeHalves_outer_batch_valid : checkCellBatch upperThreeHalvesSpec upperThreeHalvesOuterPairCerts = true :=
-  (checkCellBatch_append (checkCellBatch_append (checkCellBatch_append upperThreeHalvesOuterPairCerts_openingBatch_valid upperThreeHalvesOuterPairCerts_farLowerOuterBatch_valid) upperThreeHalvesOuterPairCerts_centralCoreBatch_valid) upperThreeHalvesOuterPairCerts_closingBatch_valid)
+theorem upper3Over2_outer_batch_valid : checkCellBatch upper3Over2Spec upper3Over2OuterPairCerts = true :=
+  (checkCellBatch_append (checkCellBatch_append (checkCellBatch_append upper3Over2OuterPairCerts_openingBatch_valid upper3Over2OuterPairCerts_farLowerOuterBatch_valid) upper3Over2OuterPairCerts_centralCoreBatch_valid) upper3Over2OuterPairCerts_closingBatch_valid)
 
 end TruthMines.DirichletEigenvalueRatioBounds

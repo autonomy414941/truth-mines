@@ -12,7 +12,7 @@ Problem 5.6) and Kao and Sun (`arXiv:2611.38589`):
 - `no_linearEquiv_modularIsomorphism_varieties`: over every field `F` of characteristic `2` and
   every `r ≥ 1`, `commonZeros evalHyperbolic` and `commonZeros evalElliptic` are not
   `GL_{2r}(F)`-equivalent.
-- `garciaLucas_margolis_problem_five_six`: exact resolution of Problem 5.6 of
+- `garciaLucas_margolis_problem_5_6`: exact resolution of Problem 5.6 of
   García-Lucas and Margolis (`arXiv:2306.06957`) over every characteristic-2 field containing a
   primitive cube root of unity and every `r ≥ 2`.
 - `linearEquiv_shiftedVarieties_iff_parity`: complete `GL_{2r}(F)` classification of Kao and
@@ -76,7 +76,7 @@ theorem no_linearEquiv_modularIsomorphism_varieties {F : Type*} [Field F] [CharP
 /-- Resolution of García-Lucas and Margolis (`arXiv:2306.06957`, Problem 5.6): for every field
 `F` of characteristic `2` containing a root of `ω ^ 2 + ω + 1 = 0` and every `r ≥ 2`, the
 varieties `V_F(f_r, h_r)` and `V_F(g_r, h_r)` are not `GL_{2r}(F)`-equivalent. -/
-theorem garciaLucas_margolis_problem_five_six {F : Type*} [Field F] [CharP F 2] {r : ℕ}
+theorem garciaLucas_margolis_problem_5_6 {F : Type*} [Field F] [CharP F 2] {r : ℕ}
     (hr : 2 ≤ r) (_hCube : ∃ ω : F, ω ^ 2 + ω + 1 = 0) :
     ¬ ∃ φ : (Fin (2 * r) → F) ≃ₗ[F] (Fin (2 * r) → F),
       φ '' commonZeros (evalHyperbolic (F := F) (r := r)) =

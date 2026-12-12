@@ -1,5 +1,5 @@
 import TruthMines.Frontier
-import TruthMines.WellCoveredProductPowers.QuestionOneOne
+import TruthMines.WellCoveredProductPowers.Question1_1
 
 /-!
 # Named Questions and Frontier for Heterogeneous Well-Covered Product Powers
@@ -17,14 +17,14 @@ Hartnell–Rall factor inheritance (2013) and Ma–Vu–Zhang's arbitrary-diamet
   are precisely `{min(|IA|, |JB|) : IA ∈ MIS(G^(DG - 1)), JB ∈ MIS(H^(DH - 1))}`, so
   well-coveredness of `(G □ H)^(DG + DH - 1)` forces `G^(DG - 1)` or `H^(DH - 1)` to be
   well-covered.
-* `MaVuZhangQuestionOneOneTriangleFreeAndDiameterFive` (**settled**): Ma–Vu–Zhang Question 1.1
+* `MaVuZhangQuestion1_1TriangleFreeAndDiameter5` (**settled**): Ma–Vu–Zhang Question 1.1
   holds unconditionally whenever both factors are triangle-free (of arbitrary diameter) or whenever
   `graphDiam (G □ H) ≤ 5`.
-* `UnboundedDiameterWcpAndQuestionOneOneReduction` (**settled**): formalizes Ma–Vu–Zhang
+* `UnboundedDiameterWcpAndQuestion1_1Reduction` (**settled**): formalizes Ma–Vu–Zhang
   Corollary 2.13 constructing connected finite graphs of every diameter `D ≥ 1` with the
   well-covered powers property (answering Pham and Vu's `arXiv:2610.09300` diameter-three
-  question), and proves `MaVuZhangQuestionOneOne ↔ ReducedHeterogeneousWcpQuestion`.
-* `MaVuZhangQuestionOneOneGeneral` (**open**): the remaining general heterogeneous case
+  question), and proves `MaVuZhangQuestion1_1 ↔ ReducedHeterogeneousWcpQuestion`.
+* `MaVuZhangQuestion1_1General` (**open**): the remaining general heterogeneous case
   (`graphDiam (G □ H) ≥ 6`, self-centered non-complete factors, not both triangle-free).
 -/
 
@@ -85,38 +85,38 @@ well-covered powers property, if either both `G` and `H` are triangle-free (of a
 or `graphDiam (G □ H) ≤ 5`, then at least one of `G` and `H` has the well-covered powers
 property. -/
 @[open_question, search_keys "Ma Vu Zhang Question 1.1" "arXiv:2611.03956 Question 1.1" "well-covered powers Cartesian product" "triangle-free well-covered powers"]
-def MaVuZhangQuestionOneOneTriangleFreeAndDiameterFive : Prop :=
+def MaVuZhangQuestion1_1TriangleFreeAndDiameter5 : Prop :=
   ∀ (V W : Type) [Fintype V] [Fintype W] [Nontrivial V] [Nontrivial W]
     (G : SimpleGraph V) (H : SimpleGraph W),
     G.Connected → H.Connected → HasWellCoveredPowers (G □ H) →
     ((G.CliqueFree 3 ∧ H.CliqueFree 3) ∨ graphDiam (G □ H) ≤ 5) →
       HasWellCoveredPowers G ∨ HasWellCoveredPowers H
 
-/-- Proof of `MaVuZhangQuestionOneOneTriangleFreeAndDiameterFive`. -/
-theorem maVuZhangQuestionOneOneTriangleFreeAndDiameterFive_proved :
-    MaVuZhangQuestionOneOneTriangleFreeAndDiameterFive := by
+/-- Proof of `MaVuZhangQuestion1_1TriangleFreeAndDiameter5`. -/
+theorem maVuZhangQuestion1_1TriangleFreeAndDiameter5_proved :
+    MaVuZhangQuestion1_1TriangleFreeAndDiameter5 := by
   intro V W _ _ _ _ G H hG hH hwcp hcond
   rcases hcond with ⟨htfG, htfH⟩ | hd5
   · exact hasWellCoveredPowers_or_of_triangleFree hG hH htfG htfH hwcp
-  · exact hasWellCoveredPowers_or_of_diam_boxProd_le_five hG hH hd5 hwcp
+  · exact hasWellCoveredPowers_or_of_diam_boxProd_le_5 hG hH hd5 hwcp
 
 /-- **Ma–Vu–Zhang Corollary 2.13 (Arbitrarily Large Diameter `wcp` Graphs) and Un-Weakened
 Reduction of Question 1.1**:
 Formalizes Ma, Vu, and Zhang (`arXiv:2611.03956v1`, Theorem 2.11 and Corollary 2.13) constructing
 for every `D ≥ 1` a connected finite graph of exact diameter `D` having the well-covered powers
 property (answering Pham and Vu's `arXiv:2610.09300` diameter-three question), and proves that
-`MaVuZhangQuestionOneOne` is logically equivalent (`↔`) to `ReducedHeterogeneousWcpQuestion`. -/
+`MaVuZhangQuestion1_1` is logically equivalent (`↔`) to `ReducedHeterogeneousWcpQuestion`. -/
 @[open_question, search_keys "Pham Vu diameter three well-covered powers" "arXiv:2610.09300" "arXiv:2611.03956" "well-covered powers arbitrary diameter"]
-def UnboundedDiameterWcpAndQuestionOneOneReduction : Prop :=
+def UnboundedDiameterWcpAndQuestion1_1Reduction : Prop :=
   (∀ D : ℕ, 1 ≤ D →
     ∃ (V : Type) (_ : Fintype V) (_ : Nontrivial V) (G : SimpleGraph V),
       G.Connected ∧ HasWellCoveredPowers G ∧ graphDiam G = D) ∧
-  (MaVuZhangQuestionOneOne ↔ ReducedHeterogeneousWcpQuestion)
+  (MaVuZhangQuestion1_1 ↔ ReducedHeterogeneousWcpQuestion)
 
-/-- Proof of `UnboundedDiameterWcpAndQuestionOneOneReduction`. -/
-theorem unboundedDiameterWcpAndQuestionOneOneReduction_proved :
-    UnboundedDiameterWcpAndQuestionOneOneReduction :=
-  ⟨exists_connected_hasWellCoveredPowers_of_diam, maVuZhangQuestionOneOne_iff_reduced⟩
+/-- Proof of `UnboundedDiameterWcpAndQuestion1_1Reduction`. -/
+theorem unboundedDiameterWcpAndQuestion1_1Reduction_proved :
+    UnboundedDiameterWcpAndQuestion1_1Reduction :=
+  ⟨exists_connected_hasWellCoveredPowers_of_diam, maVuZhangQuestion1_1_iff_reduced⟩
 
 /-! ## Open next question in the vein -/
 
@@ -124,12 +124,12 @@ theorem unboundedDiameterWcpAndQuestionOneOneReduction_proved :
 Question 1.1)**:
 If `G` and `H` are connected nontrivial finite simple graphs and `G □ H` has the well-covered
 powers property, must at least one of `G` and `H` also have the well-covered powers property?
-By `maVuZhangQuestionOneOne_iff_reduced`, any counterexample must have self-centered factors of
+By `maVuZhangQuestion1_1_iff_reduced`, any counterexample must have self-centered factors of
 diameters `DG, DH ≥ 2` with `DG + DH ≥ 6`, not both triangle-free, satisfying both first-power and
 penultimate-power well-coveredness inheritance and mutual non-isolatability against non-well-covered
 partners. -/
 @[open_question, search_keys "Ma Vu Zhang Question 1.1" "arXiv:2611.03956" "well-covered powers heterogeneous Cartesian product"]
-def MaVuZhangQuestionOneOneGeneral : Prop :=
-  MaVuZhangQuestionOneOne
+def MaVuZhangQuestion1_1General : Prop :=
+  MaVuZhangQuestion1_1
 
 end TruthMines.WellCoveredProductPowers

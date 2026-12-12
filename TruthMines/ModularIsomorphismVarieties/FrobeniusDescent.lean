@@ -37,7 +37,7 @@ open scoped BigOperators CharTwo
 theorem shiftedQuad_add {F : Type*} [CommRing F] [CharP F 2] {r : ℕ}
     (k : ℕ) (u v : PairVec F r) :
     shiftedQuad k (u + v) = shiftedQuad k u + shiftedQuad k v + sympForm u v := by
-  have hTwo : (2 : F) = 0 := CharTwo.two_eq_zero
+  have h2 : (2 : F) = 0 := CharTwo.two_eq_zero
   unfold shiftedQuad hyperbolicQuad sympForm
   have hSq :
       (∑ i : Fin r,
@@ -55,7 +55,7 @@ theorem shiftedQuad_add {F : Type*} [CommRing F] [CharP F 2] {r : ℕ}
               ((v (Sum.inl i)) ^ 2 + (v (Sum.inr i)) ^ 2) +
               2 * (u (Sum.inl i) * v (Sum.inl i) + u (Sum.inr i) * v (Sum.inr i)) := by ring
         _ = (u (Sum.inl i)) ^ 2 + (u (Sum.inr i)) ^ 2 +
-              ((v (Sum.inl i)) ^ 2 + (v (Sum.inr i)) ^ 2) := by rw [hTwo]; ring
+              ((v (Sum.inl i)) ^ 2 + (v (Sum.inr i)) ^ 2) := by rw [h2]; ring
     · simp [hi]
   have hCross :
       (∑ i : Fin r, (u (Sum.inl i) + v (Sum.inl i)) * (u (Sum.inr i) + v (Sum.inr i))) =
@@ -72,7 +72,7 @@ theorem cubicForm_add_smul {F : Type*} [CommRing F] [CharP F 2] {r : ℕ}
     cubicForm (u + t • v) =
       cubicForm u + t * sympForm (coordSq u) v + t ^ 2 * sympForm (coordSq v) u +
         t ^ 3 * cubicForm v := by
-  have hTwo : (2 : F) = 0 := CharTwo.two_eq_zero
+  have h2 : (2 : F) = 0 := CharTwo.two_eq_zero
   unfold cubicForm sympForm coordSq
   rw [Finset.mul_sum, Finset.mul_sum, Finset.mul_sum,
     ← Finset.sum_add_distrib, ← Finset.sum_add_distrib, ← Finset.sum_add_distrib]
@@ -85,7 +85,7 @@ theorem cubicForm_add_smul {F : Type*} [CommRing F] [CharP F 2] {r : ℕ}
           t ^ 3 * (c * d * (c + d)) +
           2 * (t * (a * b * c + a * b * d) + t ^ 2 * (a * c * d + b * c * d)) := by ring
     _ = a * b * (a + b) + t * (a ^ 2 * d + b ^ 2 * c) + t ^ 2 * (c ^ 2 * b + d ^ 2 * a) +
-          t ^ 3 * (c * d * (c + d)) := by rw [hTwo]; ring
+          t ^ 3 * (c * d * (c + d)) := by rw [h2]; ring
 
 /-! ## Symplectic pairing and nondegeneracy -/
 
@@ -192,13 +192,13 @@ theorem coordSq_mem_of_isotropic {F : Type*} [Field F] [CharP F 2] {r k : ℕ}
     rw [cubicForm_add_smul, (hSub u hu).2, (hSub v hv).2] at hOne hScale
     simp only [zero_add, one_mul, one_pow, mul_zero, add_zero] at hOne
     simp only [zero_add, mul_zero, add_zero] at hScale
-    have hTwo : (2 : F) = 0 := CharTwo.two_eq_zero
+    have h2 : (2 : F) = 0 := CharTwo.two_eq_zero
     have hElim : t * (t + 1) * sympForm (coordSq u) v = 0 := by
       calc t * (t + 1) * sympForm (coordSq u) v
           = t ^ 2 * (sympForm (coordSq u) v + sympForm (coordSq v) u) +
               (t * sympForm (coordSq u) v + t ^ 2 * sympForm (coordSq v) u) -
               2 * (t ^ 2 * sympForm (coordSq v) u) := by ring
-        _ = 0 := by rw [hOne, hScale, hTwo]; ring
+        _ = 0 := by rw [hOne, hScale, h2]; ring
     have hCoeff : t * (t + 1) ≠ 0 :=
       mul_ne_zero htZero fun hEq => htOne (CharTwo.add_eq_zero.mp hEq)
     exact (mul_eq_zero.mp hElim).resolve_left hCoeff
@@ -272,7 +272,7 @@ theorem exists_pivot_proj_bijective {F : Type*} [Field F] {ι : Type*} [Fintype 
     rw [Module.finrank_fintype_fun_eq_card, Fintype.card_coe, hCardJ]
   exact ⟨J, hCardJ, hInj, (LinearMap.injective_iff_surjective_of_finrank_eq_finrank hDimEq).mp hInj⟩
 
-theorem exists_zmodTwo_isotropic_subspace {F : Type*} [Field F] [CharP F 2] {r k : ℕ}
+theorem exists_zmod2_isotropic_subspace {F : Type*} [Field F] [CharP F 2] {r k : ℕ}
     {L : Submodule F (PairVec F r)} (hDim : Module.finrank F L = r)
     (hSub : ∀ u ∈ L, shiftedQuad k u = 0 ∧ cubicForm u = 0) :
     ∃ subBase : Submodule (ZMod 2) (PairVec (ZMod 2) r),
@@ -299,9 +299,9 @@ theorem exists_zmodTwo_isotropic_subspace {F : Type*} [Field F] [CharP F 2] {r k
     have hMul : (basisVec j).1 idx * ((basisVec j).1 idx - 1) = 0 := by
       rw [mul_sub, mul_one, ← sq, hEntry, sub_self]
     exact (mul_eq_zero.mp hMul).imp id sub_eq_zero.mp
-  let castTwo : ZMod 2 →+* F := ZMod.castHom (dvd_refl 2) F
+  let cast2 : ZMod 2 →+* F := ZMod.castHom (dvd_refl 2) F
   let liftBasis : J → PairVec (ZMod 2) r := fun j idx => if (basisVec j).1 idx = 0 then 0 else 1
-  have hCastLift : ∀ (j : J) (idx : Fin r ⊕ Fin r), castTwo (liftBasis j idx) = (basisVec j).1 idx := by
+  have hCastLift : ∀ (j : J) (idx : Fin r ⊕ Fin r), cast2 (liftBasis j idx) = (basisVec j).1 idx := by
     intro j idx; dsimp [liftBasis]
     rcases hBasisIdem j idx with hZero | hOne
     · simp [hZero]
@@ -309,7 +309,7 @@ theorem exists_zmodTwo_isotropic_subspace {F : Type*} [Field F] [CharP F 2] {r k
   have hLiftCoord : ∀ j jOther : J,
       liftBasis j jOther.1 = Pi.single (M := fun _ => ZMod 2) j (1 : ZMod 2) jOther := by
     intro j jOther
-    apply castTwo.injective
+    apply cast2.injective
     rw [hCastLift, hBasisCoord]
     by_cases hSame : jOther = j <;> simp [hSame]
   have hLiftLi : LinearIndependent (ZMod 2) liftBasis := by
@@ -325,13 +325,13 @@ theorem exists_zmodTwo_isotropic_subspace {F : Type*} [Field F] [CharP F 2] {r k
     rwa [Fintype.card_coe, hCardJ, hDim] at hDimSpan
   · intro u hu
     obtain ⟨coeff, rfl⟩ := (Submodule.mem_span_range_iff_exists_fun (ZMod 2)).mp hu
-    let uLift : PairVec F r := ∑ j : J, castTwo (coeff j) • (basisVec j).1
+    let uLift : PairVec F r := ∑ j : J, cast2 (coeff j) • (basisVec j).1
     have hLiftMem : uLift ∈ L := L.sum_mem fun j _ => L.smul_mem _ (basisVec j).2
-    have hComp : castTwo ∘ (∑ j : J, coeff j • liftBasis j) = uLift := by
+    have hComp : cast2 ∘ (∑ j : J, coeff j • liftBasis j) = uLift := by
       funext idx
       simp only [Function.comp_apply, uLift, Finset.sum_apply, Pi.smul_apply, smul_eq_mul,
         map_sum, map_mul, hCastLift]
-    apply castTwo.injective
+    apply cast2.injective
     rw [map_shiftedQuad, hComp, (hSub uLift hLiftMem).1, map_zero]
 
 /-! ## Exact zero counts over `ZMod 2` and non-existence of half-dimensional subspaces -/
@@ -339,12 +339,12 @@ theorem exists_zmodTwo_isotropic_subspace {F : Type*} [Field F] [CharP F 2] {r k
 private theorem two_mul_pow_pred {n : ℕ} (hn : 1 ≤ n) : 2 * 2 ^ (n - 1) = 2 ^ n := by
   rw [← Nat.pow_succ']; exact congrArg (2 ^ ·) (by omega)
 
-private theorem zmodTwo_cases (x : ZMod 2) : x = 0 ∨ x = 1 := by
+private theorem zmod2_cases (x : ZMod 2) : x = 0 ∨ x = 1 := by
   fin_cases x; · exact Or.inl rfl
   · exact Or.inr rfl
 
-private theorem zmodTwo_add_one_eq_zero_iff (x : ZMod 2) : x + 1 = 0 ↔ x ≠ 0 := by
-  rcases zmodTwo_cases x with rfl | rfl <;> decide
+private theorem zmod2_add_one_eq_zero_iff (x : ZMod 2) : x + 1 = 0 ↔ x ≠ 0 := by
+  rcases zmod2_cases x with rfl | rfl <;> decide
 
 private def splitLastEquiv (r : ℕ) :
     PairVec (ZMod 2) (r + 1) ≃ PairVec (ZMod 2) r × (ZMod 2 × ZMod 2) where
@@ -372,7 +372,7 @@ private theorem shiftedQuad_one_splitLast {r : ℕ} (hr : 1 ≤ r)
     Fin.val_castSucc, hLastNotLt, ↓reduceIte, add_zero]
   ring
 
-theorem card_zmodTwo_ellipticQuad_zero (r : ℕ) (hr : 1 ≤ r) :
+theorem card_zmod2_ellipticQuad_zero (r : ℕ) (hr : 1 ≤ r) :
     (Finset.univ.filter fun v : PairVec (ZMod 2) r => shiftedQuad 1 v = 0).card =
       2 ^ (2 * r - 1) - 2 ^ (r - 1) := by
   induction r, hr using Nat.le_induction with
@@ -413,8 +413,8 @@ theorem card_zmodTwo_ellipticQuad_zero (r : ℕ) (hr : 1 ≤ r) :
       rw [Finset.card_filter, Fintype.sum_prod_type_right]
       exact Finset.sum_congr rfl fun _ _ => (Finset.card_filter _ _).symm
     rw [hFiberSum, Fintype.sum_prod_type]
-    have hSumTwo : ∀ f : ZMod 2 → ℕ, ∑ x : ZMod 2, f x = f 0 + f 1 := fun f => Fin.sum_univ_two f
-    simp only [hSumTwo, zero_mul, mul_zero, one_mul, add_zero, zmodTwo_add_one_eq_zero_iff]
+    have hSum2 : ∀ f : ZMod 2 → ℕ, ∑ x : ZMod 2, f x = f 0 + f 1 := fun f => Fin.sum_univ_two f
+    simp only [hSum2, zero_mul, mul_zero, one_mul, add_zero, zmod2_add_one_eq_zero_iff]
     change zCount + zCount + (zCount +
       (Finset.univ.filter fun w : PairVec (ZMod 2) m => shiftedQuad 1 w ≠ 0).card) =
       2 ^ (2 * (m + 1) - 1) - 2 ^ (m + 1 - 1)
@@ -427,32 +427,32 @@ theorem card_zmodTwo_ellipticQuad_zero (r : ℕ) (hr : 1 ≤ r) :
     have hZ : zCount = 2 ^ (2 * m - 1) - 2 ^ (m - 1) := ih
     rw [show m + 1 - 1 = m by omega, hPowNext, hZ]; omega
 
-private theorem card_zmodTwo_linear_fiber {V : Type*} [AddCommGroup V] [Module (ZMod 2) V]
+private theorem card_zmod2_linear_fiber {V : Type*} [AddCommGroup V] [Module (ZMod 2) V]
     [Fintype V] [DecidableEq V]
     (lin : V →ₗ[ZMod 2] ZMod 2) {vWitness : V} (hWitness : lin vWitness ≠ 0) (target : ZMod 2) :
     2 * (Finset.univ.filter fun u : V => lin u = target).card = Fintype.card V := by
-  have hOne : lin vWitness = 1 := (zmodTwo_cases (lin vWitness)).resolve_left hWitness
+  have hOne : lin vWitness = 1 := (zmod2_cases (lin vWitness)).resolve_left hWitness
   have hFlip :
       (Finset.univ.filter fun u : V => lin u = target).card =
         (Finset.univ.filter fun u : V => lin u ≠ target).card := by
     refine Finset.card_bij (fun u _ => u + vWitness) ?_ (fun _ _ _ _ h => add_right_cancel h) ?_
     · intro u hu
       simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hu ⊢
-      rw [map_add, hu, hOne]; rcases zmodTwo_cases target with rfl | rfl <;> decide
+      rw [map_add, hu, hOne]; rcases zmod2_cases target with rfl | rfl <;> decide
     · intro u hu
       simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hu
       refine ⟨u + vWitness, ?_, ?_⟩
       · simp only [Finset.mem_filter, Finset.mem_univ, true_and, map_add, hOne]
-        rcases zmodTwo_cases target with rfl | rfl <;> rcases zmodTwo_cases (lin u) with hVal | hVal
+        rcases zmod2_cases target with rfl | rfl <;> rcases zmod2_cases (lin u) with hVal | hVal
         · exact absurd hVal hu
         · rw [hVal]; decide
         · rw [hVal]; decide
         · exact absurd hVal hu
-      · have hTwoSmul : vWitness + vWitness = 0 := by
+      · have h2Smul : vWitness + vWitness = 0 := by
           calc vWitness + vWitness = (1 : ZMod 2) • vWitness + (1 : ZMod 2) • vWitness := by simp
             _ = ((1 : ZMod 2) + 1) • vWitness := (add_smul 1 1 vWitness).symm
             _ = 0 := by simp
-        rw [add_assoc, hTwoSmul, add_zero]
+        rw [add_assoc, h2Smul, add_zero]
   have hTotal :
       (Finset.univ.filter fun u : V => lin u = target).card +
         (Finset.univ.filter fun u : V => lin u ≠ target).card = Fintype.card V := by
@@ -460,7 +460,7 @@ private theorem card_zmodTwo_linear_fiber {V : Type*} [AddCommGroup V] [Module (
       (s := (Finset.univ : Finset V)) (p := fun u => lin u = target)
   omega
 
-theorem card_zmodTwo_shiftedQuad_zero_of_isotropic {r k : ℕ} (hr : 1 ≤ r)
+theorem card_zmod2_shiftedQuad_zero_of_isotropic {r k : ℕ} (hr : 1 ≤ r)
     {subBase : Submodule (ZMod 2) (PairVec (ZMod 2) r)}
     (hDim : Module.finrank (ZMod 2) subBase = r)
     (hZero : ∀ u ∈ subBase, shiftedQuad k u = 0) :
@@ -526,7 +526,7 @@ theorem card_zmodTwo_shiftedQuad_zero_of_isotropic {r k : ℕ} (hr : 1 ≤ r)
     rw [mem_sympOrth] at hwNotOrth
     push Not at hwNotOrth
     obtain ⟨uWitness, huMem, hPairNe⟩ := hwNotOrth
-    have hTwice := card_zmodTwo_linear_fiber (sympRestrict subBase w.1)
+    have hTwice := card_zmod2_linear_fiber (sympRestrict subBase w.1)
       (vWitness := ⟨uWitness, huMem⟩) hPairNe (shiftedQuad k w.1)
     change 2 * (Finset.univ.filter fun u : subBase => sympForm w.1 u.1 = shiftedQuad k w.1).card =
       Fintype.card subBase at hTwice
@@ -550,10 +550,10 @@ theorem not_exists_isotropic_subspace_ellipticQuad {F : Type*} [Field F] [CharP 
     ¬ ∃ L : Submodule F (PairVec F r),
       Module.finrank F L = r ∧ ∀ u ∈ L, u ∈ variety (shiftedQuad 1) := by
   rintro ⟨L, hDim, hSub⟩
-  obtain ⟨subBase, hBaseDim, hBaseZero⟩ := exists_zmodTwo_isotropic_subspace hDim hSub
+  obtain ⟨subBase, hBaseDim, hBaseZero⟩ := exists_zmod2_isotropic_subspace hDim hSub
   have hEq : 2 ^ (2 * r - 1) - 2 ^ (r - 1) = 2 ^ (2 * r - 1) + 2 ^ (r - 1) :=
-    (card_zmodTwo_ellipticQuad_zero r hr).symm.trans
-      (card_zmodTwo_shiftedQuad_zero_of_isotropic hr hBaseDim hBaseZero)
+    (card_zmod2_ellipticQuad_zero r hr).symm.trans
+      (card_zmod2_shiftedQuad_zero_of_isotropic hr hBaseDim hBaseZero)
   have hPos : 1 ≤ 2 ^ (r - 1) := Nat.one_le_pow (r - 1) 2 (by omega)
   have hLe : 2 ^ (r - 1) ≤ 2 ^ (2 * r - 1) := Nat.pow_le_pow_right (by omega) (by omega)
   omega

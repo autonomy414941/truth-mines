@@ -17,13 +17,13 @@ This module synthesizes our first-power, triangle-free, and penultimate-power re
 and Cayley Graphs* (`arXiv:2611.03956v1`, November 2026):
 
 1. **Unconditional Resolution up to Product Diameter Five**
-   (`hasWellCoveredPowers_or_of_diam_le_two_le_three`,
-   `hasWellCoveredPowers_or_of_diam_boxProd_le_five`):
+   (`hasWellCoveredPowers_or_of_diam_le_2_le_3`,
+   `hasWellCoveredPowers_or_of_diam_boxProd_le_5`):
    for any connected nontrivial finite graphs `G` and `H` with `graphDiam (G □ H) ≤ 5` (or
    `graphDiam G ≤ 2` and `graphDiam H ≤ 3`), `HasWellCoveredPowers (G □ H)` implies
    `HasWellCoveredPowers G ∨ HasWellCoveredPowers H`.
 2. **Arbitrary-Diameter Isolatable vs. Diameter-Two Resolution**
-   (`hasWellCoveredPowers_of_isIsolatable_of_diam_le_two`):
+   (`hasWellCoveredPowers_of_isIsolatable_of_diam_le_2`):
    if `G` has an isolatable vertex (with no bound on `graphDiam G`) and `H` is connected with
    `graphDiam H ≤ 2`, then `HasWellCoveredPowers (G □ H)` implies `HasWellCoveredPowers H`.
 3. **Large-Clique Transfer & Arbitrarily Large Diameter `wcp` Graphs**
@@ -33,8 +33,8 @@ and Cayley Graphs* (`arXiv:2611.03956v1`, November 2026):
    `D ≥ 1` a connected finite graph of exact diameter `D` having the well-covered powers property
    (answering Pham and Vu's diameter-three question in Lean 4).
 4. **Un-Weakened Exact Logical Reduction of Question 1.1**
-   (`maVuZhangQuestionOneOne_iff_reduced`):
-   proves without weakening any hypothesis or quantifier that `MaVuZhangQuestionOneOne` is
+   (`maVuZhangQuestion1_1_iff_reduced`):
+   proves without weakening any hypothesis or quantifier that `MaVuZhangQuestion1_1` is
    logically equivalent (`↔`) to `ReducedHeterogeneousWcpQuestion`, restricting attention to
    connected, self-centered, non-complete graph pairs of product diameter at least `6` (`DG ≥ 2`,
    `DH ≥ 3`, not both triangle-free) satisfying first-power, penultimate-power, and
@@ -120,14 +120,14 @@ theorem hasWellCoveredPowers_boxProd_comm [Fintype V] [Fintype W]
 combining Hartnell–Rall Theorem 2 at power `1` with the Penultimate-Power Factor Theorem at power
 `graphDiam G + graphDiam H - 1` settles Question 1.1 whenever one factor has diameter at most `2`
 and the other has diameter at most `3`. -/
-theorem hasWellCoveredPowers_or_of_diam_le_two_le_three [Fintype V] [Fintype W]
+theorem hasWellCoveredPowers_or_of_diam_le_2_le_3 [Fintype V] [Fintype W]
     [Nontrivial V] [Nontrivial W] {G : SimpleGraph V} {H : SimpleGraph W}
     (hconnG : G.Connected) (hconnH : H.Connected)
     (hdG : graphDiam G ≤ 2) (hdH : graphDiam H ≤ 3)
     (hwcp : HasWellCoveredPowers (G □ H)) :
     HasWellCoveredPowers G ∨ HasWellCoveredPowers H := by
   by_cases hGwc : IsWellCovered G
-  · exact Or.inl (hasWellCoveredPowers_of_isWellCovered_of_diam_le_two hconnG hGwc hdG)
+  · exact Or.inl (hasWellCoveredPowers_of_isWellCovered_of_diam_le_2 hconnG hGwc hdG)
   · have hposG := graphDiam_pos_of_nontrivial hconnG
     have hdG_ne_one : graphDiam G ≠ 1 := by
       intro h1
@@ -143,7 +143,7 @@ theorem hasWellCoveredPowers_or_of_diam_le_two_le_three [Fintype V] [Fintype W]
       · exact absurd h hGwc
       · exact h
     by_cases hdH2 : graphDiam H ≤ 2
-    · exact Or.inr (hasWellCoveredPowers_of_isWellCovered_of_diam_le_two hconnH hHwc hdH2)
+    · exact Or.inr (hasWellCoveredPowers_of_isWellCovered_of_diam_le_2 hconnH hHwc hdH2)
     · have hdH_eq : graphDiam H = 3 := by omega
       have hpen_wc : IsWellCovered (distancePower (G □ H) (graphDiam G + graphDiam H - 1)) :=
         hwcp (graphDiam G + graphDiam H - 1) (by omega)
@@ -169,7 +169,7 @@ theorem hasWellCoveredPowers_or_of_diam_le_two_le_three [Fintype V] [Fintype W]
 for any connected nontrivial finite graphs `G` and `H` with `graphDiam (G □ H) ≤ 5`, if
 `G □ H` has the well-covered powers property, then at least one of `G` and `H` has the
 well-covered powers property. -/
-theorem hasWellCoveredPowers_or_of_diam_boxProd_le_five [Fintype V] [Fintype W]
+theorem hasWellCoveredPowers_or_of_diam_boxProd_le_5 [Fintype V] [Fintype W]
     [Nontrivial V] [Nontrivial W] {G : SimpleGraph V} {H : SimpleGraph W}
     (hconnG : G.Connected) (hconnH : H.Connected)
     (hdProd : graphDiam (G □ H) ≤ 5)
@@ -185,15 +185,15 @@ theorem hasWellCoveredPowers_or_of_diam_boxProd_le_five [Fintype V] [Fintype W]
     · rw [(graphDiam_eq_one_iff_eq_top hconnH).mp hdH1]
       exact Or.inr hasWellCoveredPowers_top
     · by_cases hdG2 : graphDiam G ≤ 2
-      · exact hasWellCoveredPowers_or_of_diam_le_two_le_three hconnG hconnH hdG2 (by omega) hwcp
-      · exact (hasWellCoveredPowers_or_of_diam_le_two_le_three hconnH hconnG
+      · exact hasWellCoveredPowers_or_of_diam_le_2_le_3 hconnG hconnH hdG2 (by omega) hwcp
+      · exact (hasWellCoveredPowers_or_of_diam_le_2_le_3 hconnH hconnG
           (by omega) (by omega) (hasWellCoveredPowers_boxProd_comm hwcp)).symm
 
 /-- **Arbitrary-Diameter Isolatable vs. Diameter-Two Resolution of Question 1.1**:
 if `G` has an isolatable vertex (with no bound on `graphDiam G`) and `H` is connected with
 `graphDiam H ≤ 2`, then `IsWellCovered (G □ H)` (and in particular `HasWellCoveredPowers (G □ H)`)
 forces `HasWellCoveredPowers H`. -/
-theorem hasWellCoveredPowers_of_isIsolatable_of_diam_le_two [Fintype V] [Fintype W]
+theorem hasWellCoveredPowers_of_isIsolatable_of_diam_le_2 [Fintype V] [Fintype W]
     {G : SimpleGraph V} {H : SimpleGraph W} {x : V}
     (hx : IsIsolatable G x) (hconnH : H.Connected) (hdH : graphDiam H ≤ 2)
     (hwc : IsWellCovered (G □ H)) :
@@ -201,7 +201,7 @@ theorem hasWellCoveredPowers_of_isIsolatable_of_diam_le_two [Fintype V] [Fintype
   have hHwc : IsWellCovered H := by
     by_contra hnotH
     exact not_isWellCovered_boxProd_of_isIsolatable hx hnotH hwc
-  exact hasWellCoveredPowers_of_isWellCovered_of_diam_le_two hconnH hHwc hdH
+  exact hasWellCoveredPowers_of_isWellCovered_of_diam_le_2 hconnH hHwc hdH
 
 end SymmetryAndBoundedDiameter
 
@@ -536,7 +536,7 @@ theorem exists_connected_hasWellCoveredPowers_of_diam :
 
 /-- **Ma–Vu–Zhang (`arXiv:2611.03956`), Question 1.1** for connected nontrivial finite simple
 graphs. -/
-def MaVuZhangQuestionOneOne : Prop :=
+def MaVuZhangQuestion1_1 : Prop :=
   ∀ (V W : Type) [Fintype V] [Fintype W] [Nontrivial V] [Nontrivial W]
     (G : SimpleGraph V) (H : SimpleGraph W),
     G.Connected → H.Connected → HasWellCoveredPowers (G □ H) →
@@ -562,18 +562,18 @@ def ReducedHeterogeneousWcpQuestion : Prop :=
       HasWellCoveredPowers G ∨ HasWellCoveredPowers H
 
 /-- **Un-Weakened Exact Logical Reduction of Ma–Vu–Zhang Question 1.1**:
-`MaVuZhangQuestionOneOne` holds in full generality if and only if `ReducedHeterogeneousWcpQuestion`
+`MaVuZhangQuestion1_1` holds in full generality if and only if `ReducedHeterogeneousWcpQuestion`
 holds on the strictly narrowed residual class (`graphDiam (G □ H) ≥ 6`, self-centered non-complete
 factors, not both triangle-free, satisfying first-power, penultimate-power, and non-isolatability
 conditions). -/
-theorem maVuZhangQuestionOneOne_iff_reduced :
-    MaVuZhangQuestionOneOne ↔ ReducedHeterogeneousWcpQuestion := by
+theorem maVuZhangQuestion1_1_iff_reduced :
+    MaVuZhangQuestion1_1 ↔ ReducedHeterogeneousWcpQuestion := by
   constructor
   · intro hAll V W _ _ _ _ G H hconnG hconnH _ _ _ _ _ _ _ _ _ _ hwcp
     exact hAll V W G H hconnG hconnH hwcp
   · intro hRed V W _ _ _ _ G H hconnG hconnH hwcp
     by_cases hdProd : graphDiam (G □ H) ≤ 5
-    · exact hasWellCoveredPowers_or_of_diam_boxProd_le_five hconnG hconnH hdProd hwcp
+    · exact hasWellCoveredPowers_or_of_diam_boxProd_le_5 hconnG hconnH hdProd hwcp
     · have hposG := graphDiam_pos_of_nontrivial hconnG
       have hposH := graphDiam_pos_of_nontrivial hconnH
       by_cases hdG1 : graphDiam G = 1

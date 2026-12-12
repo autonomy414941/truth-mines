@@ -360,7 +360,7 @@ theorem ulrichPowerSum_one (D : ℚ) : ulrichPowerSum D 1 = (D - 1) / 2 := by
   norm_num
   ring
 
-theorem ulrichPowerSum_two (D : ℚ) : ulrichPowerSum D 2 = (D - 1) * (D - 2) / 6 := by
+theorem ulrichPowerSum_2 (D : ℚ) : ulrichPowerSum D 2 = (D - 1) * (D - 2) / 6 := by
   rw [ulrichPowerSum_of_ne_zero D (by decide)]
   rw [Finset.sum_range_succ, Finset.sum_range_one]
   rw [ulrichPowerSum_zero, ulrichPowerSum_one]
@@ -368,10 +368,10 @@ theorem ulrichPowerSum_two (D : ℚ) : ulrichPowerSum D 2 = (D - 1) * (D - 2) / 
   norm_num
   ring
 
-theorem ulrichPowerSum_three (D : ℚ) : ulrichPowerSum D 3 = -(D - 1) ^ 2 / 4 := by
+theorem ulrichPowerSum_3 (D : ℚ) : ulrichPowerSum D 3 = -(D - 1) ^ 2 / 4 := by
   rw [ulrichPowerSum_of_ne_zero D (by decide)]
   rw [Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_one]
-  rw [ulrichPowerSum_zero, ulrichPowerSum_one, ulrichPowerSum_two]
+  rw [ulrichPowerSum_zero, ulrichPowerSum_one, ulrichPowerSum_2]
   simp only [Nat.choose]
   norm_num
   ring

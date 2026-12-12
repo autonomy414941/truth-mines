@@ -270,7 +270,7 @@ theorem loopProfile_nonneg {x : ℝ} (_h1 : -5 / 32 ≤ x) (h2 : x ≤ 1 / 32) :
   have hs1 : 0 ≤ 4 / 3 * (1 / 32 - x) := by linarith
   positivity
 
-theorem loopProfile_le_one_sixtyfourth {x : ℝ} (h1 : -5 / 32 ≤ x) (h2 : x ≤ 1 / 32) :
+theorem loopProfile_le_1_div_64 {x : ℝ} (h1 : -5 / 32 ≤ x) (h2 : x ≤ 1 / 32) :
     loopProfile x ≤ 1 / 64 := by
   unfold loopProfile
   set s := 4 / 3 * (1 / 32 - x)
@@ -392,7 +392,7 @@ theorem isCompact_loopInterior_union_loopSet : IsCompact (loopInterior ∪ loopS
   intro w hw
   rw [loopInterior_union_loopSet_eq] at hw
   rw [Metric.mem_closedBall, dist_zero_right]
-  have hprof := loopProfile_le_one_sixtyfourth hw.1 hw.2.1
+  have hprof := loopProfile_le_1_div_64 hw.1 hw.2.1
   have hsq : ‖w‖ ^ 2 ≤ 4 := by
     rw [Complex.sq_norm, Complex.normSq_apply]
     nlinarith [hw.1, hw.2.1, hw.2.2, hprof]
@@ -411,7 +411,7 @@ theorem mem_loopExterior_of_re_lt {w : ℂ} (h : w.re < -5 / 32) : w ∈ loopExt
 theorem mem_loopExterior_of_im_sq_gt {w : ℂ} (h : 1 / 64 < w.im ^ 2) : w ∈ loopExterior := by
   intro hw
   rw [loopInterior_union_loopSet_eq] at hw
-  have hprof := loopProfile_le_one_sixtyfourth hw.1 hw.2.1
+  have hprof := loopProfile_le_1_div_64 hw.1 hw.2.1
   linarith [hw.2.2]
 
 /-- Helper: a straight line segment stays in `S` whenever all convex combinations belong to `S`. -/
@@ -883,7 +883,7 @@ theorem windingInt_eq_zero_of_mem_loopExterior {lam : ℂ} (hlam : lam ∈ loopE
   rw [hn, hn0]
   simp
 
-private lemma arg_pos_lt_pi_div_two {z : ℂ} (hre : 0 < z.re) (him : 0 < z.im) :
+private lemma arg_pos_lt_pi_div_2 {z : ℂ} (hre : 0 < z.re) (him : 0 < z.im) :
     0 < Complex.arg z ∧ Complex.arg z < Real.pi / 2 := by
   have hz : z ≠ 0 := fun h => by rw [h] at hre; simp at hre
   have hnorm : 0 < ‖z‖ := norm_pos_iff.2 hz
@@ -902,7 +902,7 @@ private lemma arg_pos_lt_pi_div_two {z : ℂ} (hre : 0 < z.re) (him : 0 < z.im) 
     have hcn := Real.cos_nonpos_of_pi_div_two_le_of_le hge' (by linarith [hmem.2, Real.pi_pos])
     linarith
 
-private lemma neg_pi_div_two_lt_arg_neg {z : ℂ} (hre : 0 < z.re) (him : z.im < 0) :
+private lemma neg_pi_div_2_lt_arg_neg {z : ℂ} (hre : 0 < z.re) (him : z.im < 0) :
     -(Real.pi / 2) < Complex.arg z ∧ Complex.arg z < 0 := by
   have hz : z ≠ 0 := fun h => by rw [h] at hre; simp at hre
   have hnorm : 0 < ‖z‖ := norm_pos_iff.2 hz
@@ -1026,12 +1026,12 @@ theorem windingInt_zero : windingInt 0 = 1 := by
         (Complex.arg (φ₃ (1 / 2)) - Complex.arg (φ₃ (-1 / 2))) := by
     have h := congrArg Complex.im (hI_eq_n.symm.trans hI_val)
     simpa [Complex.log_im] using h
-  have ha1p := arg_pos_lt_pi_div_two (z := φ₁ (1 / 2)) (by simp [φ₁]) (by simp [φ₁])
-  have ha2p := arg_pos_lt_pi_div_two (z := φ₂ (1 / 2)) (by simp [φ₂]) (by simp [φ₂]; norm_num)
-  have ha3p := arg_pos_lt_pi_div_two (z := φ₃ (1 / 2)) (by simp [φ₃]) (by simp [φ₃]; norm_num)
-  have ha1n := neg_pi_div_two_lt_arg_neg (z := φ₁ (-1 / 2)) (by simp [φ₁]) (by simp [φ₁]; norm_num)
-  have ha2n := neg_pi_div_two_lt_arg_neg (z := φ₂ (-1 / 2)) (by simp [φ₂]) (by simp [φ₂]; norm_num)
-  have ha3n := neg_pi_div_two_lt_arg_neg (z := φ₃ (-1 / 2)) (by simp [φ₃]) (by simp [φ₃]; norm_num)
+  have ha1p := arg_pos_lt_pi_div_2 (z := φ₁ (1 / 2)) (by simp [φ₁]) (by simp [φ₁])
+  have ha2p := arg_pos_lt_pi_div_2 (z := φ₂ (1 / 2)) (by simp [φ₂]) (by simp [φ₂]; norm_num)
+  have ha3p := arg_pos_lt_pi_div_2 (z := φ₃ (1 / 2)) (by simp [φ₃]) (by simp [φ₃]; norm_num)
+  have ha1n := neg_pi_div_2_lt_arg_neg (z := φ₁ (-1 / 2)) (by simp [φ₁]) (by simp [φ₁]; norm_num)
+  have ha2n := neg_pi_div_2_lt_arg_neg (z := φ₂ (-1 / 2)) (by simp [φ₂]) (by simp [φ₂]; norm_num)
+  have ha3n := neg_pi_div_2_lt_arg_neg (z := φ₃ (-1 / 2)) (by simp [φ₃]) (by simp [φ₃]; norm_num)
   have hpos : 0 < (n : ℝ) * (2 * Real.pi) := by linarith
   have hlt : (n : ℝ) * (2 * Real.pi) < 3 * Real.pi := by linarith
   have hn_pos : (0 : ℝ) < (n : ℝ) := by nlinarith [Real.pi_pos]

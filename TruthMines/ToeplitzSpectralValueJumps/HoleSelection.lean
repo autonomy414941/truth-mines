@@ -70,7 +70,7 @@ private theorem poly_natDegree_ne_zero_of_bounded_hole (a : Polynomial ℂ) {lam
     a.natDegree ≠ 0 := by
   intro hdeg
   have hconn : IsConnected (spectrum ℂ (toeplitzPolyOp a))ᶜ :=
-    isConnected_resolventSet_poly_deg_le_two a (by omega)
+    isConnected_resolventSet_poly_deg_le_2 a (by omega)
   have hEq : connectedComponentIn (spectrum ℂ (toeplitzPolyOp a))ᶜ lam₀ =
       (spectrum ℂ (toeplitzPolyOp a))ᶜ :=
     Set.Subset.antisymm (connectedComponentIn_subset _ _)
@@ -375,7 +375,7 @@ private theorem rectInt_inv_zero {a b c d : ℝ} (ha : a < 0) (hb : 0 < b) (hc :
   rw [h1, h2]
   ring
 
-private theorem rectInt_inv_sub_eq_two_pi_I {lam : ℂ} {x₁ x₂ y₁ y₂ : ℝ}
+private theorem rectInt_inv_sub_eq_2_pi_I {lam : ℂ} {x₁ x₂ y₁ y₂ : ℝ}
     (hx₁ : x₁ < lam.re) (hx₂ : lam.re < x₂) (hy₁ : y₁ < lam.im) (hy₂ : lam.im < y₂) :
     rectInt (fun w => (w - lam)⁻¹) x₁ x₂ y₁ y₂ = 2 * Real.pi * Complex.I := by
   have hsub_eq : ∀ u v : ℝ,
@@ -414,7 +414,7 @@ private theorem isClosed_box3 (x₀ y₀ h : ℝ) (q : ℤ × ℤ) : IsClosed (b
     isClosed_le Complex.continuous_im continuous_const
   exact h1.inter (h2.inter (h3.inter h4))
 
-private theorem norm_sub_le_two_mul_h_of_mem_gridSq {x₀ y₀ h : ℝ} (_hh : 0 < h) {p : ℤ × ℤ}
+private theorem norm_sub_le_2_mul_h_of_mem_gridSq {x₀ y₀ h : ℝ} (_hh : 0 < h) {p : ℤ × ℤ}
     {u v : ℂ} (hu : u ∈ gridSq x₀ y₀ h p) (hv : v ∈ gridSq x₀ y₀ h p) :
     ‖u - v‖ ≤ 2 * h := by
   have hre : |(u - v).re| ≤ h := by
@@ -447,7 +447,7 @@ private theorem mem_box3_of_norm_sub_le_h {x₀ y₀ h : ℝ} {q : ℤ × ℤ} {
   have hu1 := hu.1; have hu2 := hu.2.1; have hu3 := hu.2.2.1; have hu4 := hu.2.2.2
   refine ⟨?_, ?_, ?_, ?_⟩ <;> (push_cast at hu2 hu4 ⊢; linarith)
 
-private theorem sum_indicator_box3_le_sixteen {x₀ y₀ h : ℝ} (hh : 0 < h)
+private theorem sum_indicator_box3_le_16 {x₀ y₀ h : ℝ} (hh : 0 < h)
     (B : Finset (ℤ × ℤ)) (u : ℂ) :
     ∑ q ∈ B, (box3 x₀ y₀ h q).indicator (fun _ => (1 : ℝ)) u ≤ 16 := by
   classical
@@ -634,7 +634,7 @@ private theorem edge_norm_le_box3_integral
       ∃ u ∈ a.eval '' Metric.sphere (0 : ℂ) 1, ‖seg s - u‖ ≤ δ₁ := by
     intro s hs
     refine ⟨q_pt, hq_pt_S, ?_⟩
-    have h2 := norm_sub_le_two_mul_h_of_mem_gridSq hh (hseg_sq s hs) hq_pt_sq
+    have h2 := norm_sub_le_2_mul_h_of_mem_gridSq hh (hseg_sq s hs) hq_pt_sq
     linarith
   have hFseg_cont : ContinuousOn (fun s => ‖F (seg s)‖) (Set.Icc s₁ s₂) := by
     have h1 : ContinuousOn (fun s => F (seg s)) (Set.Icc s₁ s₂) :=
@@ -805,7 +805,7 @@ private theorem edge_norm_le_box3_integral
     have hγ_N : ∃ u ∈ a.eval '' Metric.sphere (0 : ℂ) 1, ‖γa t - u‖ ≤ δ₁ :=
       ⟨γa t, hγ_S t, by rw [sub_self, norm_zero]; linarith⟩
     have hdist_we : ‖w_e - γa t‖ < η := by
-      have h1 := norm_sub_le_two_mul_h_of_mem_gridSq hh hw_e_sq hq_pt_sq
+      have h1 := norm_sub_le_2_mul_h_of_mem_gridSq hh hw_e_sq hq_pt_sq
       have h2 : ‖w_e - γa t‖ ≤ ‖w_e - q_pt‖ + ‖q_pt - γa t‖ := by
         calc ‖w_e - γa t‖ = ‖(w_e - q_pt) + (q_pt - γa t)‖ := by ring_nf
           _ ≤ ‖w_e - q_pt‖ + ‖q_pt - γa t‖ := norm_add_le _ _
@@ -1167,7 +1167,7 @@ private theorem norm_sum_mem_component_le_integral
         intro w hw
         have hdist : dist w (lam j) < r_in := by
           rw [dist_eq_norm]
-          exact lt_of_le_of_lt (norm_sub_le_two_mul_h_of_mem_gridSq hh_pos hw hlam_sq) h2h_lt_rin
+          exact lt_of_le_of_lt (norm_sub_le_2_mul_h_of_mem_gridSq hh_pos hw hlam_sq) h2h_lt_rin
         exact hr_in_sub j hj hjG hdist
       have hp₀_bbox : p₀ ∈ bbox := by
         have hnorm := hG_norm (lam j) hjG
@@ -1196,7 +1196,7 @@ private theorem norm_sum_mem_component_le_integral
         exact Finset.mem_product.2 ⟨Finset.mem_Icc.2 ⟨h1_lo, h1_hi⟩, Finset.mem_Icc.2 ⟨h2_lo, h2_hi⟩⟩
       have hp₀_mem : p₀ ∈ 𝒜 := Finset.mem_filter.2 ⟨hp₀_bbox, hp₀_sub_G⟩
       rw [Finset.sum_eq_single p₀]
-      · rw [rectInt_inv_sub_eq_two_pi_I hp₀_lt_re hp₀_gt_re hp₀_lt_im hp₀_gt_im]
+      · rw [rectInt_inv_sub_eq_2_pi_I hp₀_lt_re hp₀_gt_re hp₀_lt_im hp₀_gt_im]
         ring
       · intro p _ hp_ne
         refine rectInt_inv_sub_eq_zero_of_notMem (by push_cast; linarith) (by push_cast; linarith) ?_
@@ -1342,7 +1342,7 @@ private theorem norm_sum_mem_component_le_integral
           hsum_int
           ((continuous_const.mul hbase_cont).intervalIntegrable 0 (2 * Real.pi)) fun t _ => ?_
         rw [← Finset.sum_mul]
-        exact mul_le_mul_of_nonneg_right (sum_indicator_box3_le_sixteen hh_pos B (γa t))
+        exact mul_le_mul_of_nonneg_right (sum_indicator_box3_le_16 hh_pos B (γa t))
           (hbase_nonneg t)
       _ = 16 * ∫ t in (0 : ℝ)..(2 * Real.pi), baseInt t :=
         intervalIntegral.integral_const_mul _ _
@@ -1627,7 +1627,7 @@ private theorem exists_isL1_shiftOp_sub_smul {r : ℂ} (hr : 1 < ‖r‖) {x : E
         (tsum_nonneg fun _ => pow_nonneg hq_nonneg _)
     linarith
   have hy_l2 : Memℓp yfn 2 := by
-    rw [memℓp_two_iff]
+    rw [memℓp_2_iff]
     refine (hy_l1.mul_left (∑' k : ℕ, ‖yfn k‖)).of_nonneg_of_le (fun _ => sq_nonneg _) fun n => ?_
     rw [sq]
     exact mul_le_mul_of_nonneg_right (hy_l1.le_tsum n fun k _ => norm_nonneg _) (norm_nonneg _)
@@ -1964,7 +1964,7 @@ private theorem parseval_isL1 (g : Ell2Nat) (hg : IsL1 g) :
   have hRHS_lim : Filter.Tendsto (fun N => 2 * Real.pi * ∑ n ∈ Finset.range N, ‖g n‖ ^ 2)
       Filter.atTop (nhds (2 * Real.pi * ‖g‖ ^ 2)) := by
     rw [norm_sq_eq_tsum]
-    have hsum2 : Summable fun n : ℕ => ‖g n‖ ^ 2 := (memℓp_two_iff _).1 g.2
+    have hsum2 : Summable fun n : ℕ => ‖g n‖ ^ 2 := (memℓp_2_iff _).1 g.2
     exact hsum2.hasSum.tendsto_sum_nat.const_mul (2 * Real.pi)
   have hLHS_lim : Filter.Tendsto (fun N => ∫ t in (0 : ℝ)..(2 * Real.pi), ‖SN N t‖ ^ 2)
       Filter.atTop (nhds (∫ t in (0 : ℝ)..(2 * Real.pi), ‖S t‖ ^ 2)) := by
@@ -2066,7 +2066,7 @@ end L1Parseval
 
 section HoleSelection
 
-private theorem sq_integral_le_two_pi_mul_integral_sq {φ : ℝ → ℝ} (hφ : Continuous φ) :
+private theorem sq_integral_le_2_pi_mul_integral_sq {φ : ℝ → ℝ} (hφ : Continuous φ) :
     (∫ t in (0 : ℝ)..(2 * Real.pi), φ t) ^ 2 ≤
       2 * Real.pi * ∫ t in (0 : ℝ)..(2 * Real.pi), (φ t) ^ 2 := by
   let I₁ : ℝ := ∫ t in (0 : ℝ)..(2 * Real.pi), φ t
@@ -2143,7 +2143,7 @@ private theorem norm_sum_mem_component_le_const_mul_norm
     rw [hEq]
     exact parseval_isL1 g hg_l1
   have hCS_sq : (∫ t in (0 : ℝ)..(2 * Real.pi), φ t) ^ 2 ≤ (2 * Real.pi * ‖g‖) ^ 2 := by
-    have h1 := sq_integral_le_two_pi_mul_integral_sq hφ_cont
+    have h1 := sq_integral_le_2_pi_mul_integral_sq hφ_cont
     rw [hparseval] at h1
     nlinarith
   have hI1_nonneg : 0 ≤ ∫ t in (0 : ℝ)..(2 * Real.pi), φ t :=

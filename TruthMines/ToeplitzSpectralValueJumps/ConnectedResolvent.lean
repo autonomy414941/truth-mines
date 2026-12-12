@@ -14,8 +14,8 @@ This file proves:
 2. **Böttcher–Grudsky Theorem 2.1** (`satisfiesBGConjecture23_of_isConnected_resolventSet`): if
    `(σ(A))ᶜ` is connected and at least one of `B, C` is compact, then `‖C (A - λI)⁻¹ B‖` cannot be
    constant on a nonempty open disk in `(σ(A))ᶜ` unless `C (A - λI)⁻¹ B ≡ 0` on `(σ(A))ᶜ`.
-3. **Sharpness of band span 3** (`isConnected_resolventSet_of_bandSpan_le_two`,
-   `satisfiesBGConjecture23_of_bandSpan_le_two`): every banded half-line Toeplitz operator `T(a)`
+3. **Sharpness of band span 3** (`isConnected_resolventSet_of_bandSpan_le_2`,
+   `satisfiesBGConjecture23_of_bandSpan_le_2`): every banded half-line Toeplitz operator `T(a)`
    with Laurent symbol supported in `[-p, q]` of band span `p + q ≤ 2` has connected resolvent set,
    and therefore satisfies Böttcher–Grudsky Conjecture 2.3 for all compact-channel triples `(B, C)`.
 -/
@@ -560,7 +560,7 @@ private theorem isConnected_compl_sq_shift_real (r : ℝ) :
   exact hU_conn.image (fun ζ : ℂ => ζ ^ 2) (continuous_pow 2).continuousOn
 
 /-- Every quadratic polynomial `p` of degree `≤ 2` has `ℂ \ p(closedBall 0 1)` connected. -/
-theorem isConnected_resolventSet_poly_deg_le_two (p : Polynomial ℂ) (hp : p.natDegree ≤ 2) :
+theorem isConnected_resolventSet_poly_deg_le_2 (p : Polynomial ℂ) (hp : p.natDegree ≤ 2) :
     IsConnected (spectrum ℂ (toeplitzPolyOp p))ᶜ := by
   have hp_eq : p = Polynomial.C (p.coeff 0) + Polynomial.C (p.coeff 1) * Polynomial.X +
       Polynomial.C (p.coeff 2) * Polynomial.X ^ 2 := by
@@ -892,8 +892,8 @@ private noncomputable def diagUnitary (ω : ℂ) (hω : ‖ω‖ = 1) : Ell2Nat 
   let hω_inv : ‖ω⁻¹‖ = 1 := by rw [norm_inv, hω, inv_one]
   let mulDiag (u : ℂ) (hu : ‖u‖ = 1) (f : Ell2Nat) : Ell2Nat :=
     ⟨fun n => u ^ n * f n, by
-      have hf := (memℓp_two_iff _).1 (lp.memℓp f)
-      exact (memℓp_two_iff _).2 <| hf.congr fun n => by
+      have hf := (memℓp_2_iff _).1 (lp.memℓp f)
+      exact (memℓp_2_iff _).2 <| hf.congr fun n => by
         simp [hu]⟩
   { toFun := mulDiag ω hω
     invFun := mulDiag ω⁻¹ hω_inv
@@ -1170,7 +1170,7 @@ private theorem isConnected_resolventSet_tridiag_zero (α γ : ℂ) :
       ext f n
       simp [toeplitzPolyOp, Algebra.algebraMap_eq_smul_one]
     rw [heq]
-    exact isConnected_resolventSet_poly_deg_le_two _ (by
+    exact isConnected_resolventSet_poly_deg_le_2 _ (by
       calc (Polynomial.C γ * Polynomial.X).natDegree
           ≤ (Polynomial.C γ).natDegree + Polynomial.X.natDegree := Polynomial.natDegree_mul_le
         _ ≤ 0 + 1 := by simp
@@ -1185,7 +1185,7 @@ private theorem isConnected_resolventSet_tridiag_zero (α γ : ℂ) :
         ext f n
         simp [toeplitzPolyOp, Algebra.algebraMap_eq_smul_one]
       rw [hadj]
-      exact isConnected_resolventSet_poly_deg_le_two _ (by
+      exact isConnected_resolventSet_poly_deg_le_2 _ (by
         calc (Polynomial.C (star α) * Polynomial.X).natDegree
             ≤ (Polynomial.C (star α)).natDegree + Polynomial.X.natDegree :=
               Polynomial.natDegree_mul_le
@@ -1248,7 +1248,7 @@ private theorem isConnected_resolventSet_tridiag_zero (α γ : ℂ) :
         exact (isConnected_compl_closedBall 0 1).image _ hcont
 
 /-- Every Laurent symbol supported in `[0, 2]` equals `laurentOfPoly` of a degree `≤ 2` polynomial. -/
-private theorem exists_poly_deg_le_two_of_bandBound {a : ℤ →₀ ℂ} {q : ℕ}
+private theorem exists_poly_deg_le_2_of_bandBound {a : ℤ →₀ ℂ} {q : ℕ}
     (ha : laurentBandBound a 0 q) (hq : q ≤ 2) :
     ∃ p : Polynomial ℂ, p.natDegree ≤ 2 ∧ toeplitzOp a = toeplitzPolyOp p := by
   let p : Polynomial ℂ :=
@@ -1295,21 +1295,21 @@ private theorem exists_poly_deg_le_two_of_bandBound {a : ℤ →₀ ℂ} {q : �
 
 /-- **Sharpness of Laurent band span 3**: every banded half-line Toeplitz operator `T(a)` whose
 Laurent symbol is supported in `[-p, q]` with band span `p + q ≤ 2` has connected resolvent set. -/
-theorem isConnected_resolventSet_of_bandSpan_le_two {a : ℤ →₀ ℂ} {p q : ℕ}
+theorem isConnected_resolventSet_of_bandSpan_le_2 {a : ℤ →₀ ℂ} {p q : ℕ}
     (ha : laurentBandBound a p q) (hpq : p + q ≤ 2) :
     IsConnected (spectrum ℂ (toeplitzOp a))ᶜ := by
   by_cases hp0 : p = 0
   · subst hp0
-    obtain ⟨P, hPdeg, hPeq⟩ := exists_poly_deg_le_two_of_bandBound ha (by omega)
+    obtain ⟨P, hPdeg, hPeq⟩ := exists_poly_deg_le_2_of_bandBound ha (by omega)
     rw [hPeq]
-    exact isConnected_resolventSet_poly_deg_le_two P hPdeg
+    exact isConnected_resolventSet_poly_deg_le_2 P hPdeg
   · by_cases hq0 : q = 0
     · subst hq0
       rw [← isConnected_resolventSet_adjoint, adjoint_toeplitzOp]
       have hstar := laurentBandBound_starLaurent ha
-      obtain ⟨P, hPdeg, hPeq⟩ := exists_poly_deg_le_two_of_bandBound hstar (by omega)
+      obtain ⟨P, hPdeg, hPeq⟩ := exists_poly_deg_le_2_of_bandBound hstar (by omega)
       rw [hPeq]
-      exact isConnected_resolventSet_poly_deg_le_two P hPdeg
+      exact isConnected_resolventSet_poly_deg_le_2 P hPdeg
     · have hp1 : p = 1 := by omega
       have hq1 : q = 1 := by omega
       subst hp1; subst hq1
@@ -1334,14 +1334,14 @@ theorem isConnected_resolventSet_of_bandSpan_le_two {a : ℤ →₀ ℂ} {p q : 
       rw [ha_eq, isConnected_resolventSet_add_smul]
       exact isConnected_resolventSet_tridiag_zero (a (-1)) (a 1)
 
-/-- Combining Theorem 2.1 with `isConnected_resolventSet_of_bandSpan_le_two`: every Laurent
+/-- Combining Theorem 2.1 with `isConnected_resolventSet_of_bandSpan_le_2`: every Laurent
 symbol of band span `p + q ≤ 2` satisfies Böttcher–Grudsky Conjecture 2.3 for all compact-channel
 triples `(B, C)`. -/
-theorem satisfiesBGConjecture23_of_bandSpan_le_two {a : ℤ →₀ ℂ} {p q : ℕ}
+theorem satisfiesBGConjecture23_of_bandSpan_le_2 {a : ℤ →₀ ℂ} {p q : ℕ}
     (ha : laurentBandBound a p q) (hpq : p + q ≤ 2)
     (B C : Ell2Nat →L[ℂ] Ell2Nat) (hcomp : IsCompactOperator B ∨ IsCompactOperator C) :
     SatisfiesBGConjecture23 (toeplitzOp a) B C :=
   satisfiesBGConjecture23_of_isConnected_resolventSet (toeplitzOp a) B C hcomp
-    (isConnected_resolventSet_of_bandSpan_le_two ha hpq)
+    (isConnected_resolventSet_of_bandSpan_le_2 ha hpq)
 
 end TruthMines.ToeplitzSpectralValueJumps

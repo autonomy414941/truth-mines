@@ -14,12 +14,12 @@ problem* (`arXiv:2611.38589`), together with the open general characteristic-`p`
 linear-equivalence reduction question.
 
 ## Settled
-* `GarciaLucasMargolisProblemFiveSix` (**proved**): exact resolution of Problem 5.6 of
+* `GarciaLucasMargolisProblem5_6` (**proved**): exact resolution of Problem 5.6 of
   `arXiv:2306.06957` over every characteristic-2 field containing a root of `ω ^ 2 + ω + 1 = 0`
   and every `r ≥ 2`.
-* `CharTwoModularIsomorphismVarietiesNonEquivalent` (**proved**): linear non-equivalence of
+* `Char2ModularIsomorphismVarietiesNonEquivalent` (**proved**): linear non-equivalence of
   `V_F(f_r, h_r)` and `V_F(g_r, h_r)` over every characteristic-2 field and every `r ≥ 1`.
-* `CharTwoShiftedVarietiesParityClassification` (**proved**): complete `GL_{2r}(F)` parity
+* `Char2ShiftedVarietiesParityClassification` (**proved**): complete `GL_{2r}(F)` parity
   classification of `V_F(g_{r,k}, h_r)` for all `0 ≤ kLeft, kRight ≤ r` (`r ≥ 1`) over every
   characteristic-2 field.
 
@@ -42,30 +42,30 @@ characteristic `2` containing a root of `ω ^ 2 + ω + 1 = 0` and every `r ≥ 2
 `commonZeros evalHyperbolic` and `commonZeros evalElliptic` are not `GL_{2r}(F)`-equivalent. -/
 @[open_question, search_keys "2306.06957" "2611.38589" "Garcia-Lucas" "Margolis"
   "modular isomorphism"]
-def GarciaLucasMargolisProblemFiveSix : Prop :=
+def GarciaLucasMargolisProblem5_6 : Prop :=
   ∀ (F : Type) [Field F] [CharP F 2] (r : ℕ), 2 ≤ r → (∃ ω : F, ω ^ 2 + ω + 1 = 0) →
     ¬ ∃ φ : (Fin (2 * r) → F) ≃ₗ[F] (Fin (2 * r) → F),
       φ '' commonZeros (evalHyperbolic (F := F) (r := r)) =
         commonZeros (evalElliptic (F := F) (r := r))
 
-/-- Proof of `GarciaLucasMargolisProblemFiveSix`. -/
-theorem garciaLucasMargolisProblemFiveSix_proved : GarciaLucasMargolisProblemFiveSix :=
-  fun _ _ _ _ hr hCube => garciaLucas_margolis_problem_five_six hr hCube
+/-- Proof of `GarciaLucasMargolisProblem5_6`. -/
+theorem garciaLucasMargolisProblem5_6_proved : GarciaLucasMargolisProblem5_6 :=
+  fun _ _ _ _ hr hCube => garciaLucas_margolis_problem_5_6 hr hCube
 
 /-- Over every field `F` of characteristic `2` (finite, infinite, algebraic, transcendental, or
 imperfect) and every `r ≥ 1`, `commonZeros evalHyperbolic` and `commonZeros evalElliptic` are not
 `GL_{2r}(F)`-equivalent. -/
 @[open_question, search_keys "2306.06957" "2611.38589" "Garcia-Lucas" "Margolis"
   "modular isomorphism"]
-def CharTwoModularIsomorphismVarietiesNonEquivalent : Prop :=
+def Char2ModularIsomorphismVarietiesNonEquivalent : Prop :=
   ∀ (F : Type) [Field F] [CharP F 2] (r : ℕ), 1 ≤ r →
     ¬ ∃ φ : (Fin (2 * r) → F) ≃ₗ[F] (Fin (2 * r) → F),
       φ '' commonZeros (evalHyperbolic (F := F) (r := r)) =
         commonZeros (evalElliptic (F := F) (r := r))
 
-/-- Proof of `CharTwoModularIsomorphismVarietiesNonEquivalent`. -/
-theorem charTwoModularIsomorphismVarietiesNonEquivalent_proved :
-    CharTwoModularIsomorphismVarietiesNonEquivalent :=
+/-- Proof of `Char2ModularIsomorphismVarietiesNonEquivalent`. -/
+theorem char2ModularIsomorphismVarietiesNonEquivalent_proved :
+    Char2ModularIsomorphismVarietiesNonEquivalent :=
   fun _ _ _ _ hr => no_linearEquiv_modularIsomorphism_varieties hr
 
 /-- Complete `GL_{2r}(F)` parity classification of Kao and Sun's characteristic-2 varieties
@@ -73,16 +73,16 @@ theorem charTwoModularIsomorphismVarietiesNonEquivalent_proved :
 `kLeft, kRight ≤ r`, linear equivalence holds iff `kLeft % 2 = kRight % 2`. -/
 @[open_question, search_keys "2306.06957" "2611.38589" "Garcia-Lucas" "Margolis"
   "modular isomorphism"]
-def CharTwoShiftedVarietiesParityClassification : Prop :=
+def Char2ShiftedVarietiesParityClassification : Prop :=
   ∀ (F : Type) [Field F] [CharP F 2] (r kLeft kRight : ℕ),
     1 ≤ r → kLeft ≤ r → kRight ≤ r →
       ((∃ φ : (Fin (2 * r) → F) ≃ₗ[F] (Fin (2 * r) → F),
         φ '' commonZeros (evalShifted kLeft) = commonZeros (evalShifted kRight)) ↔
         kLeft % 2 = kRight % 2)
 
-/-- Proof of `CharTwoShiftedVarietiesParityClassification`. -/
-theorem charTwoShiftedVarietiesParityClassification_proved :
-    CharTwoShiftedVarietiesParityClassification :=
+/-- Proof of `Char2ShiftedVarietiesParityClassification`. -/
+theorem char2ShiftedVarietiesParityClassification_proved :
+    Char2ShiftedVarietiesParityClassification :=
   fun _ _ _ _ _ _ hr hLeft hRight => linearEquiv_shiftedVarieties_iff_parity hr hLeft hRight
 
 /-! ## Open next questions -/

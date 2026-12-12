@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Behavior, tampering, and adversarial-input unit tests for verify_char_two_varieties.py."""
+"""Behavior, tampering, and adversarial-input unit tests for verify_char2_varieties.py."""
 
 from __future__ import annotations
 
@@ -10,7 +10,7 @@ import unittest
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 
-import verify_char_two_varieties as vct
+import verify_char2_varieties as vct
 
 
 class UniterableList(list):
@@ -27,8 +27,8 @@ class BrokenIndexSequence(list):
 
 
 class FiniteFieldAlgebraTest(unittest.TestCase):
-    def test_field_axioms_for_two_four_and_eight(self) -> None:
-        for field in (vct.FIELD_TWO, vct.FIELD_FOUR, vct.FIELD_EIGHT):
+    def test_field_axioms_for_2_4_and_8(self) -> None:
+        for field in (vct.FIELD_2, vct.FIELD_4, vct.FIELD_8):
             elems = field.elements()
             self.assertEqual(len(elems), 1 << field.degree)
             self.assertEqual(field.zero, 0)
@@ -68,20 +68,20 @@ class FiniteFieldAlgebraTest(unittest.TestCase):
                         )
 
     def test_generator_minimal_polynomials_and_reducible_modulus_rejection(self) -> None:
-        alpha = vct.FIELD_FOUR.generator
+        alpha = vct.FIELD_4.generator
         self.assertEqual(
-            vct.FIELD_FOUR.add(
-                vct.FIELD_FOUR.add(vct.FIELD_FOUR.square(alpha), alpha),
-                vct.FIELD_FOUR.one,
+            vct.FIELD_4.add(
+                vct.FIELD_4.add(vct.FIELD_4.square(alpha), alpha),
+                vct.FIELD_4.one,
             ),
-            vct.FIELD_FOUR.zero,
+            vct.FIELD_4.zero,
         )
 
-        beta = vct.FIELD_EIGHT.generator
-        beta_cubed = vct.FIELD_EIGHT.power(beta, 3)
+        beta = vct.FIELD_8.generator
+        beta_cubed = vct.FIELD_8.power(beta, 3)
         self.assertEqual(
-            vct.FIELD_EIGHT.add(vct.FIELD_EIGHT.add(beta_cubed, beta), vct.FIELD_EIGHT.one),
-            vct.FIELD_EIGHT.zero,
+            vct.FIELD_8.add(vct.FIELD_8.add(beta_cubed, beta), vct.FIELD_8.one),
+            vct.FIELD_8.zero,
         )
 
         # Reducible polynomials over F_2: x^2 + 1 (0b101), x^2 + x (0b110), x^3 + 1 (0b1001).
@@ -92,9 +92,9 @@ class FiniteFieldAlgebraTest(unittest.TestCase):
 
 class PolynomialAndRationalFuncAlgebraTest(unittest.TestCase):
     def test_univariate_poly_ring_arithmetic_divmod_and_gcd(self) -> None:
-        ring = vct.POLY_RING_FOUR
-        alpha = vct.FIELD_FOUR.generator
-        alpha_sq = vct.FIELD_FOUR.square(alpha)
+        ring = vct.POLY_RING_4
+        alpha = vct.FIELD_4.generator
+        alpha_sq = vct.FIELD_4.square(alpha)
 
         # Canonical trailing-zero stripping.
         trimmed = ring.from_coeffs((1, alpha, 0, 0))
@@ -138,16 +138,16 @@ class PolynomialAndRationalFuncAlgebraTest(unittest.TestCase):
         # Evaluation matches direct computation.
         self.assertEqual(
             ring.evaluate(ring.from_coeffs((1, alpha, 1)), alpha),
-            vct.FIELD_FOUR.add(
-                vct.FIELD_FOUR.one,
-                vct.FIELD_FOUR.add(vct.FIELD_FOUR.square(alpha), vct.FIELD_FOUR.square(alpha)),
+            vct.FIELD_4.add(
+                vct.FIELD_4.one,
+                vct.FIELD_4.add(vct.FIELD_4.square(alpha), vct.FIELD_4.square(alpha)),
             ),
         )
 
     def test_rational_function_field_canonicalization_and_axioms(self) -> None:
-        rat_field = vct.RAT_FIELD_FOUR
-        poly_ring = vct.POLY_RING_FOUR
-        alpha = vct.FIELD_FOUR.generator
+        rat_field = vct.RAT_FIELD_4
+        poly_ring = vct.POLY_RING_4
+        alpha = vct.FIELD_4.generator
 
         factor = poly_ring.from_coeffs((alpha, 1))
         num_base = poly_ring.from_coeffs((1, alpha))
@@ -189,8 +189,8 @@ class PolynomialAndRationalFuncAlgebraTest(unittest.TestCase):
 
 
 class ExactPointCountVerificationTest(unittest.TestCase):
-    def test_field_two_zero_counts_and_identically_vanishing_cubic(self) -> None:
-        report = vct.verify_field_two_zero_counts()
+    def test_f2_zero_counts_and_identically_vanishing_cubic(self) -> None:
+        report = vct.verify_f2_zero_counts()
         self.assertEqual(report["checked_pairs"], 14)
         counts = report["counts"]
         expected_table = {
@@ -245,41 +245,41 @@ class ExactPointCountVerificationTest(unittest.TestCase):
 
 class SubspaceObstructionAndLinearAlgebraTest(unittest.TestCase):
     def test_rref_and_row_span_over_finite_and_transcendental_fields(self) -> None:
-        alpha = vct.FIELD_FOUR.generator
+        alpha = vct.FIELD_4.generator
         rows = (
             (alpha, 1, 0, alpha),
-            (1, vct.FIELD_FOUR.square(alpha), alpha, 1),
-            (vct.FIELD_FOUR.add(alpha, 1), vct.FIELD_FOUR.add(1, vct.FIELD_FOUR.square(alpha)), alpha, vct.FIELD_FOUR.add(alpha, 1)),
+            (1, vct.FIELD_4.square(alpha), alpha, 1),
+            (vct.FIELD_4.add(alpha, 1), vct.FIELD_4.add(1, vct.FIELD_4.square(alpha)), alpha, vct.FIELD_4.add(alpha, 1)),
         )
-        rref_rows, pivots = vct.rref_over_field(vct.FIELD_FOUR, rows)
+        rref_rows, pivots = vct.rref_over_field(vct.FIELD_4, rows)
         self.assertEqual(pivots, (0, 2))
         self.assertEqual(len(rref_rows), 2)
         for orig_row in rows:
-            self.assertTrue(vct.is_vector_in_row_span(vct.FIELD_FOUR, rref_rows, pivots, orig_row))
+            self.assertTrue(vct.is_vector_in_row_span(vct.FIELD_4, rref_rows, pivots, orig_row))
         self.assertFalse(
-            vct.is_vector_in_row_span(vct.FIELD_FOUR, rref_rows, pivots, (0, 1, 0, 0))
+            vct.is_vector_in_row_span(vct.FIELD_4, rref_rows, pivots, (0, 1, 0, 0))
         )
 
         # Non-RREF rows must be rejected by is_vector_in_row_span.
         with self.assertRaises(ValueError):
             vct.is_vector_in_row_span(
-                vct.FIELD_FOUR,
+                vct.FIELD_4,
                 ((1, 1, 0, 0), (0, 1, 0, 0)),
                 (0, 1),
                 (1, 0, 0, 0),
             )
         with self.assertRaises(ValueError):
             vct.is_vector_in_row_span(
-                vct.FIELD_FOUR,
+                vct.FIELD_4,
                 ((1, 0, 0, 0), (1, 0, 0, 0)),
                 (0, 0),
                 (1, 0, 0, 0),
             )
 
     def test_rref_and_prime_subfield_detection_over_rational_function_field(self) -> None:
-        rat_field = vct.RAT_FIELD_FOUR
-        poly_ring = vct.POLY_RING_FOUR
-        alpha = vct.FIELD_FOUR.generator
+        rat_field = vct.RAT_FIELD_4
+        poly_ring = vct.POLY_RING_4
+        alpha = vct.FIELD_4.generator
         t_rat = rat_field.var
         frac = rat_field.from_fraction(
             poly_ring.from_coeffs((alpha, 1)),
@@ -302,11 +302,11 @@ class SubspaceObstructionAndLinearAlgebraTest(unittest.TestCase):
             ),
         )
         # Quadratic negative-control subspace L_quad over F_4 is NOT F_2-defined.
-        quad_rref, _ = vct.rref_over_field(vct.FIELD_FOUR, ((alpha, 1, 0, 0), (0, 0, 0, 1)))
-        self.assertFalse(vct.is_rref_defined_over_prime_subfield(vct.FIELD_FOUR, quad_rref))
+        quad_rref, _ = vct.rref_over_field(vct.FIELD_4, ((alpha, 1, 0, 0), (0, 0, 0, 1)))
+        self.assertFalse(vct.is_rref_defined_over_prime_subfield(vct.FIELD_4, quad_rref))
 
-    def test_exhaustive_field_four_subspace_obstruction_and_tampering(self) -> None:
-        report = vct.verify_field_four_subspace_obstruction()
+    def test_exhaustive_f4_subspace_obstruction_and_tampering(self) -> None:
+        report = vct.verify_f4_subspace_obstruction()
         self.assertEqual(report["field_four_elliptic_subspace_counts"], {1: 0, 2: 0, 3: 0})
         self.assertEqual(report["field_four_hyperbolic_subspace_counts"], {1: 2, 2: 6, 3: 30})
         self.assertEqual(report["field_two_hyperbolic_subspace_counts"], {1: 2, 2: 6, 3: 30})
@@ -314,28 +314,28 @@ class SubspaceObstructionAndLinearAlgebraTest(unittest.TestCase):
         self.assertEqual(report["field_four_rank_two_shift_two_count"], 6)
 
         # Tampering: L_hyp fails g_r = 0 (shift_count = 1).
-        hyp_rank_two = vct.hyperbolic_subspace_basis(vct.FIELD_FOUR, 2)
+        hyp_rank2 = vct.hyperbolic_subspace_basis(vct.FIELD_4, 2)
         self.assertEqual(
-            vct.verify_subspace_in_variety_exhaustive(vct.FIELD_FOUR, hyp_rank_two, 0),
+            vct.verify_subspace_in_variety_exhaustive(vct.FIELD_4, hyp_rank2, 0),
             16,
         )
         with self.assertRaises(ValueError):
-            vct.verify_subspace_in_variety_exhaustive(vct.FIELD_FOUR, hyp_rank_two, 1)
+            vct.verify_subspace_in_variety_exhaustive(vct.FIELD_4, hyp_rank2, 1)
 
         # Tampering: L_quad lies in V(g_2) but fails h_2 = 0.
-        alpha = vct.FIELD_FOUR.generator
-        quad_rank_two = ((alpha, 1, 0, 0), (0, 0, 0, 1))
+        alpha = vct.FIELD_4.generator
+        quad_rank2 = ((alpha, 1, 0, 0), (0, 0, 0, 1))
         with self.assertRaises(ValueError):
-            vct.verify_subspace_in_variety_exhaustive(vct.FIELD_FOUR, quad_rank_two, 1)
+            vct.verify_subspace_in_variety_exhaustive(vct.FIELD_4, quad_rank2, 1)
 
         # Tampering: rank-deficient or zero basis must raise ValueError.
         with self.assertRaises(ValueError):
             vct.verify_subspace_in_variety_exhaustive(
-                vct.FIELD_FOUR, ((0, 1, 0, 0), (0, alpha, 0, 0)), 0
+                vct.FIELD_4, ((0, 1, 0, 0), (0, alpha, 0, 0)), 0
             )
         with self.assertRaises(ValueError):
             vct.verify_subspace_in_variety_exhaustive(
-                vct.FIELD_FOUR, ((0, 0, 0, 0), (0, 0, 0, 0)), 0
+                vct.FIELD_4, ((0, 0, 0, 0), (0, 0, 0, 0)), 0
             )
 
 
@@ -349,8 +349,8 @@ class TranscendentalIdentitiesAndInvolutionTest(unittest.TestCase):
         self.assertEqual(report["frobenius_descent_checks"], 6)
 
     def test_involution_detects_wrong_shift_parity_on_transcendental_vector(self) -> None:
-        poly_ring = vct.POLY_RING_FOUR
-        alpha = vct.FIELD_FOUR.generator
+        poly_ring = vct.POLY_RING_4
+        alpha = vct.FIELD_4.generator
         vec = (
             poly_ring.from_coeffs((1, alpha)),
             poly_ring.from_coeffs((alpha, 0, 1)),
@@ -378,21 +378,21 @@ class AdversarialInputValidationTest(unittest.TestCase):
             with self.assertRaises(ValueError):
                 vct.kao_sun_theorem_a_count(2, 2, bad_int)  # type: ignore[arg-type]
             with self.assertRaises(ValueError):
-                vct.field_two_expected_count(bad_int, 0)  # type: ignore[arg-type]
+                vct.f2_expected_count(bad_int, 0)  # type: ignore[arg-type]
             with self.assertRaises(ValueError):
-                vct.monic_irreducibles_degree_two(bad_int)  # type: ignore[arg-type]
+                vct.monic_irreducibles_degree2(bad_int)  # type: ignore[arg-type]
             with self.assertRaises(ValueError):
-                vct.monic_irreducibles_degree_three(bad_int)  # type: ignore[arg-type]
+                vct.monic_irreducibles_degree3(bad_int)  # type: ignore[arg-type]
             with self.assertRaises(ValueError):
-                vct.binom_choose_three(bad_int)  # type: ignore[arg-type]
+                vct.binom_choose_3(bad_int)  # type: ignore[arg-type]
             with self.assertRaises(ValueError):
-                vct.FIELD_FOUR.add(bad_int, 0)
+                vct.FIELD_4.add(bad_int, 0)
             with self.assertRaises(ValueError):
-                vct.FIELD_FOUR.mul(1, bad_int)
+                vct.FIELD_4.mul(1, bad_int)
             with self.assertRaises(ValueError):
-                vct.FIELD_FOUR.power(1, bad_int)
+                vct.FIELD_4.power(1, bad_int)
             with self.assertRaises(ValueError):
-                vct.FIELD_FOUR.from_bit(bad_int)
+                vct.FIELD_4.from_bit(bad_int)
 
     def test_rejects_out_of_range_parameters_and_zero_division(self) -> None:
         # Out-of-range shift_count k and rank r.
@@ -400,44 +400,44 @@ class AdversarialInputValidationTest(unittest.TestCase):
             with self.assertRaises(ValueError):
                 vct.kao_sun_theorem_a_count(2, bad_rank, bad_shift)
             with self.assertRaises(ValueError):
-                vct.count_variety_points_exhaustive(vct.FIELD_TWO, bad_rank, bad_shift)
+                vct.count_variety_points_exhaustive(vct.FIELD_2, bad_rank, bad_shift)
             with self.assertRaises(ValueError):
-                vct.count_variety_points_by_pair_stratification(vct.FIELD_TWO, bad_rank, bad_shift)
+                vct.count_variety_points_by_pair_stratification(vct.FIELD_2, bad_rank, bad_shift)
             with self.assertRaises(ValueError):
-                vct.enumerate_maximal_subspaces_in_variety(vct.FIELD_TWO, bad_rank, bad_shift)
+                vct.enumerate_maximal_subspaces_in_variety(vct.FIELD_2, bad_rank, bad_shift)
 
         # Out-of-range shift_count on vector evaluation and pair_start on involution.
         with self.assertRaises(ValueError):
-            vct.eval_quad_g(vct.FIELD_FOUR, (0, 1, 1, 0), 3)
+            vct.eval_quad_g(vct.FIELD_4, (0, 1, 1, 0), 3)
         with self.assertRaises(ValueError):
-            vct.eval_quad_g(vct.FIELD_FOUR, (0, 1, 1, 0), -1)
+            vct.eval_quad_g(vct.FIELD_4, (0, 1, 1, 0), -1)
         with self.assertRaises(ValueError):
-            vct.apply_kao_sun_involution(vct.FIELD_FOUR, (0, 1), 0)
+            vct.apply_kao_sun_involution(vct.FIELD_4, (0, 1), 0)
         with self.assertRaises(ValueError):
-            vct.apply_kao_sun_involution(vct.FIELD_FOUR, (0, 1, 1, 0), 1)
+            vct.apply_kao_sun_involution(vct.FIELD_4, (0, 1, 1, 0), 1)
         with self.assertRaises(ValueError):
-            vct.apply_kao_sun_involution(vct.FIELD_FOUR, (0, 1, 1, 0), -1)
+            vct.apply_kao_sun_involution(vct.FIELD_4, (0, 1, 1, 0), -1)
 
         # Out-of-range finite field elements and division by zero.
         with self.assertRaises(ValueError):
-            vct.FIELD_FOUR.add(4, 0)
+            vct.FIELD_4.add(4, 0)
         with self.assertRaises(ValueError):
-            vct.FIELD_FOUR.add(-1, 0)
+            vct.FIELD_4.add(-1, 0)
         with self.assertRaises(ValueError):
-            vct.FIELD_FOUR.inv(0)
+            vct.FIELD_4.inv(0)
         with self.assertRaises(ValueError):
-            vct.POLY_RING_FOUR.divmod_poly(vct.POLY_RING_FOUR.one, vct.POLY_RING_FOUR.zero)
+            vct.POLY_RING_4.divmod_poly(vct.POLY_RING_4.one, vct.POLY_RING_4.zero)
         with self.assertRaises(ValueError):
-            vct.POLY_RING_FOUR.normalize_monic(vct.POLY_RING_FOUR.zero)
+            vct.POLY_RING_4.normalize_monic(vct.POLY_RING_4.zero)
         with self.assertRaises(ValueError):
-            vct.RAT_FIELD_FOUR.from_fraction(vct.POLY_RING_FOUR.one, vct.POLY_RING_FOUR.zero)
+            vct.RAT_FIELD_4.from_fraction(vct.POLY_RING_4.one, vct.POLY_RING_4.zero)
         with self.assertRaises(ValueError):
-            vct.RAT_FIELD_FOUR.inv(vct.RAT_FIELD_FOUR.zero)
+            vct.RAT_FIELD_4.inv(vct.RAT_FIELD_4.zero)
         # Non-field base ring must reject Euclidean divmod/gcd with ValueError.
         with self.assertRaises(ValueError):
-            vct.BIVARIATE_POLY_RING_FOUR.divmod_poly(
-                vct.BIVARIATE_POLY_RING_FOUR.one,
-                vct.BIVARIATE_POLY_RING_FOUR.var,
+            vct.BIVARIATE_POLY_RING_4.divmod_poly(
+                vct.BIVARIATE_POLY_RING_4.one,
+                vct.BIVARIATE_POLY_RING_4.var,
             )
 
     def test_rejects_bad_containers_and_uniterable_sequences_without_leaking_type_errors(self) -> None:
@@ -455,48 +455,48 @@ class AdversarialInputValidationTest(unittest.TestCase):
         )
         for bad in bad_containers:
             with self.assertRaises(ValueError):
-                vct.validate_even_vector(vct.FIELD_TWO, bad)
+                vct.validate_even_vector(vct.FIELD_2, bad)
             with self.assertRaises(ValueError):
-                vct.eval_quad_f(vct.FIELD_TWO, bad)
+                vct.eval_quad_f(vct.FIELD_2, bad)
             with self.assertRaises(ValueError):
-                vct.eval_cubic_h(vct.FIELD_TWO, bad)
+                vct.eval_cubic_h(vct.FIELD_2, bad)
             with self.assertRaises(ValueError):
-                vct.eval_symplectic(vct.FIELD_TWO, bad, (0, 1))
+                vct.eval_symplectic(vct.FIELD_2, bad, (0, 1))
             with self.assertRaises(ValueError):
-                vct.apply_kao_sun_involution(vct.FIELD_TWO, bad, 0)
+                vct.apply_kao_sun_involution(vct.FIELD_2, bad, 0)
             with self.assertRaises(ValueError):
-                vct.POLY_RING_TWO.from_coeffs(bad)  # type: ignore[arg-type]
+                vct.POLY_RING_2.from_coeffs(bad)  # type: ignore[arg-type]
             with self.assertRaises(ValueError):
-                vct.rref_over_field(vct.FIELD_TWO, bad)
+                vct.rref_over_field(vct.FIELD_2, bad)
             with self.assertRaises(ValueError):
-                vct.rref_over_field(vct.FIELD_TWO, [bad])
+                vct.rref_over_field(vct.FIELD_2, [bad])
             with self.assertRaises(ValueError):
-                vct.is_rref_defined_over_prime_subfield(vct.FIELD_TWO, bad)
+                vct.is_rref_defined_over_prime_subfield(vct.FIELD_2, bad)
             with self.assertRaises(ValueError):
-                vct.is_vector_in_row_span(vct.FIELD_TWO, ((1, 0),), (0,), bad)
+                vct.is_vector_in_row_span(vct.FIELD_2, ((1, 0),), (0,), bad)
 
         # Odd-length, empty, mismatched-length, and cross-ring inputs.
         with self.assertRaises(ValueError):
-            vct.eval_quad_f(vct.FIELD_FOUR, ())
+            vct.eval_quad_f(vct.FIELD_4, ())
         with self.assertRaises(ValueError):
-            vct.eval_quad_f(vct.FIELD_FOUR, (0, 1, 2))
+            vct.eval_quad_f(vct.FIELD_4, (0, 1, 2))
         with self.assertRaises(ValueError):
-            vct.eval_symplectic(vct.FIELD_FOUR, (0, 1), (0, 1, 2, 3))
+            vct.eval_symplectic(vct.FIELD_4, (0, 1), (0, 1, 2, 3))
         with self.assertRaises(ValueError):
-            vct.POLY_RING_FOUR.add(vct.POLY_RING_TWO.one, vct.POLY_RING_FOUR.one)
+            vct.POLY_RING_4.add(vct.POLY_RING_2.one, vct.POLY_RING_4.one)
         with self.assertRaises(ValueError):
-            vct.RAT_FIELD_FOUR.add(vct.RAT_FIELD_TWO.one, vct.RAT_FIELD_FOUR.one)
+            vct.RAT_FIELD_4.add(vct.RAT_FIELD_2.one, vct.RAT_FIELD_4.one)
         with self.assertRaises(ValueError):
             vct.eval_quad_f("not_a_ring", (0, 1))  # type: ignore[arg-type]
         with self.assertRaises(ValueError):
-            vct.eval_quad_f(vct.CharTwoRing(), (0, 1))
+            vct.eval_quad_f(vct.Char2Ring(), (0, 1))
         with self.assertRaises(ValueError):
-            vct.rref_over_field(vct.CharTwoField(), ((0, 1),))
+            vct.rref_over_field(vct.Char2Field(), ((0, 1),))
 
-        class EmptyRingSub(vct.CharTwoRing):
+        class EmptyRingSub(vct.Char2Ring):
             pass
 
-        class EmptyFieldSub(vct.CharTwoField):
+        class EmptyFieldSub(vct.Char2Field):
             pass
 
         with self.assertRaises(ValueError):
@@ -504,10 +504,10 @@ class AdversarialInputValidationTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             vct.rref_over_field(EmptyFieldSub(), ((0, 1),))
         with self.assertRaises(ValueError):
-            vct.is_rref_defined_over_prime_subfield(vct.FIELD_FOUR, ((1, 2, None),))
+            vct.is_rref_defined_over_prime_subfield(vct.FIELD_4, ((1, 2, None),))
         with self.assertRaises(ValueError):
             vct.is_rref_defined_over_prime_subfield(
-                vct.FIELD_FOUR, ((1, 2), UniterableList([0, 1]))
+                vct.FIELD_4, ((1, 2), UniterableList([0, 1]))
             )
 
         class BrokenCmpInt(int):
@@ -519,9 +519,9 @@ class AdversarialInputValidationTest(unittest.TestCase):
 
         with self.assertRaises(ValueError):
             vct.kao_sun_theorem_a_count(BrokenCmpInt(2), 1, 0)
-        self.assertFalse(vct.FIELD_FOUR.is_member(BrokenCmpInt(1)))
+        self.assertFalse(vct.FIELD_4.is_member(BrokenCmpInt(1)))
         with self.assertRaises(ValueError):
-            vct.eval_quad_f(vct.FIELD_FOUR, (BrokenCmpInt(1), 0))
+            vct.eval_quad_f(vct.FIELD_4, (BrokenCmpInt(1), 0))
 
     def test_constructor_validation_rejects_bad_ring_and_field_definitions(self) -> None:
         with self.assertRaises(ValueError):
@@ -531,19 +531,19 @@ class AdversarialInputValidationTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             vct.BinaryExtensionField(name="bool_deg", degree=True, modulus=0b10)  # type: ignore[arg-type]
         with self.assertRaises(ValueError):
-            vct.UnivariatePolyRing(vct.FIELD_TWO, indeterminate="")
+            vct.UnivariatePolyRing(vct.FIELD_2, indeterminate="")
         with self.assertRaises(ValueError):
             vct.UnivariatePolyRing("not_a_ring", indeterminate="t")  # type: ignore[arg-type]
         with self.assertRaises(ValueError):
-            vct.RationalFuncField(vct.BIVARIATE_POLY_RING_FOUR)
+            vct.RationalFuncField(vct.BIVARIATE_POLY_RING_4)
         with self.assertRaises(ValueError):
-            vct.RationalFunc(vct.BIVARIATE_POLY_RING_FOUR, vct.BIVARIATE_POLY_RING_FOUR.one)
+            vct.RationalFunc(vct.BIVARIATE_POLY_RING_4, vct.BIVARIATE_POLY_RING_4.one)
         with self.assertRaises(ValueError):
-            vct.RationalFunc("not_a_poly_ring", vct.POLY_RING_TWO.one)  # type: ignore[arg-type]
+            vct.RationalFunc("not_a_poly_ring", vct.POLY_RING_2.one)  # type: ignore[arg-type]
         with self.assertRaises(ValueError):
-            vct.POLY_RING_FOUR.zero.leading_coeff()
+            vct.POLY_RING_4.zero.leading_coeff()
         with self.assertRaises(ValueError):
-            vct.POLY_RING_FOUR.var.constant_value()
+            vct.POLY_RING_4.var.constant_value()
 
     def test_end_to_end_verification_suite(self) -> None:
         report = vct.run_all_verifications()

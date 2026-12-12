@@ -555,7 +555,7 @@ for every projective hypersurface of dimension `3 ≤ m ≤ 44` and degree `D �
 characteristic `char(k) ≥ 0`, every nonzero Ulrich bundle rank satisfies
 `2 * ((m - 1) / 2) ≤ r` (`m - 1 ≤ r` for odd `m` and `m - 2 ≤ r` for even `m`),
 closing the `6 ≤ n ≤ 42` gap of Lopez–Raychaudhury–Takahashi (`arXiv:2607.03944v2`, Theorem 1). -/
-theorem ulrich_rank_linear_bound_all_deg_ge_two_dim_le_44
+theorem ulrich_rank_linear_bound_all_deg_ge_2_dim_le_44
     {m D r : ℕ} (d : UlrichHypersurfaceChernData m D r)
     (hm3 : 3 ≤ m) (hm44 : m ≤ 44) (hD : 2 ≤ D) (hr : 1 ≤ r) :
     2 * ((m - 1) / 2) ≤ r := by

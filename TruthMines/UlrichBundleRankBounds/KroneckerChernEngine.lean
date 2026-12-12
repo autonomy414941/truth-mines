@@ -16,10 +16,10 @@ This module builds two layers atop `WhitneyChernIdentity.lean`:
    bundle lies outside the formal proof; taking `deg_mul_gamma_int` and `whitney_four_term` as
    numerical input, `gamma_eq_ulrichChern` (`γ_j = C_j(r, D)` for `j < m`) forces
    `D · C_j(r, D) ∈ ℤ` for all `j < m`, yielding the numerical divisibility theorems:
-   * `two_dvd_rank_of_even_not_eight_dvd`: `m ≥ 3, 2 ∣ D, ¬(8 ∣ D) ⟹ 2 ∣ r`.
-   * `four_dvd_rank_of_even_not_eight_dvd`: `m ≥ 5, 2 ∣ D, ¬(8 ∣ D) ⟹ 4 ∣ r`.
-   * `three_dvd_rank_of_three_not_nine_dvd`: `m ≥ 5, 3 ∣ D, ¬(9 ∣ D) ⟹ 3 ∣ r`.
-   * `twelve_dvd_rank_of_six_dvd`: `m ≥ 5, 6 ∣ D, ¬(8 ∣ D), ¬(9 ∣ D) ⟹ 12 ∣ r`.
+   * `rank_divisible_by_2_of_even_not_8_dvd`: `m ≥ 3, 2 ∣ D, ¬(8 ∣ D) ⟹ 2 ∣ r`.
+   * `rank_divisible_by_4_of_even_not_8_dvd`: `m ≥ 5, 2 ∣ D, ¬(8 ∣ D) ⟹ 4 ∣ r`.
+   * `rank_divisible_by_3_of_3_dvd_not_9_dvd`: `m ≥ 5, 3 ∣ D, ¬(9 ∣ D) ⟹ 3 ∣ r`.
+   * `rank_divisible_by_12_of_6_dvd`: `m ≥ 5, 6 ∣ D, ¬(8 ∣ D), ¬(9 ∣ D) ⟹ 12 ∣ r`.
 
 2. **Verified Signed Kronecker Polynomial and Scalar Certificate Engines**:
    * Represents shifted degree-`D = b + t` polynomials in `ℤ[t]` as pairs `KPoly := ℕ × ℕ`
@@ -58,7 +58,7 @@ theorem IntegralUlrichHypersurfaceChernData.deg_mul_ulrichChern_int
 
 /-! ## Explicit Closed Forms for `p̃₄` and `C₂, C₃, C₄` and Symbolic All-`D` Divisibility -/
 
-theorem ulrichPowerSum_four (D : ℚ) :
+theorem ulrichPowerSum_4 (D : ℚ) :
     ulrichPowerSum D 4 = -(D - 1) * (D - 2) * (D ^ 2 + 3 * D - 3) / 30 := by
   have h := ulrichPowerSum_mul_succ D (j := 4) (by omega)
   have hr4 : Finset.range 4 = {0, 1, 2, 3} := by decide
@@ -69,10 +69,10 @@ theorem ulrichPowerSum_four (D : ℚ) :
   have hc53 : Nat.choose 5 3 = 10 := rfl
   rw [hc52, hc53] at h
   norm_num at h
-  rw [ulrichPowerSum_one, ulrichPowerSum_two, ulrichPowerSum_three] at h
+  rw [ulrichPowerSum_one, ulrichPowerSum_2, ulrichPowerSum_3] at h
   linear_combination h / 5
 
-theorem ulrichChern_two (r D : ℚ) :
+theorem ulrichChern_2 (r D : ℚ) :
     ulrichChern r D 2 =
       r * (D - 1) * (3 * D * r - 2 * D - 3 * r + 4) / 24 := by
   have h := ulrichChern_mul_index r D (j := 2) (by omega)
@@ -81,10 +81,10 @@ theorem ulrichChern_two (r D : ℚ) :
   simp only [Finset.sum_insert, Finset.mem_singleton, OfNat.one_ne_ofNat, not_false_eq_true,
     Finset.sum_singleton] at h
   norm_num at h
-  rw [ulrichPowerSum_one, ulrichPowerSum_two, ulrichChern_one] at h
+  rw [ulrichPowerSum_one, ulrichPowerSum_2, ulrichChern_one] at h
   linear_combination h / 2
 
-theorem ulrichChern_three (r D : ℚ) :
+theorem ulrichChern_3 (r D : ℚ) :
     ulrichChern r D 3 =
       r * (D - 1) ^ 2 * (r - 2) * (D * r - r + 2) / 48 := by
   have h := ulrichChern_mul_index r D (j := 3) (by omega)
@@ -93,11 +93,11 @@ theorem ulrichChern_three (r D : ℚ) :
   simp only [Finset.sum_insert, Finset.mem_insert, Finset.mem_singleton, OfNat.one_ne_ofNat,
     Nat.reduceEqDiff, or_self, not_false_eq_true, Finset.sum_singleton] at h
   norm_num at h
-  rw [ulrichPowerSum_one, ulrichPowerSum_two, ulrichPowerSum_three,
-    ulrichChern_two, ulrichChern_one] at h
+  rw [ulrichPowerSum_one, ulrichPowerSum_2, ulrichPowerSum_3,
+    ulrichChern_2, ulrichChern_one] at h
   linear_combination h / 3
 
-theorem ulrichChern_four (r D : ℚ) :
+theorem ulrichChern_4 (r D : ℚ) :
     ulrichChern r D 4 =
       r * (D - 1) *
         (15 * D ^ 3 * r ^ 3 - 60 * D ^ 3 * r ^ 2 + 20 * D ^ 3 * r + 48 * D ^ 3 -
@@ -110,16 +110,16 @@ theorem ulrichChern_four (r D : ℚ) :
   simp only [Finset.sum_insert, Finset.mem_insert, Finset.mem_singleton, OfNat.one_ne_ofNat,
     Nat.reduceEqDiff, or_self, not_false_eq_true, Finset.sum_singleton] at h
   norm_num at h
-  rw [ulrichPowerSum_one, ulrichPowerSum_two, ulrichPowerSum_three, ulrichPowerSum_four,
-    ulrichChern_three, ulrichChern_two, ulrichChern_one] at h
+  rw [ulrichPowerSum_one, ulrichPowerSum_2, ulrichPowerSum_3, ulrichPowerSum_4,
+    ulrichChern_3, ulrichChern_2, ulrichChern_one] at h
   linear_combination h / 4
 
 /-- Numerator `24 · D · C₂(r, D)` over `ℤ`. -/
-def chernTwoNumZ (r D : ℤ) : ℤ :=
+def chern2NumZ (r D : ℤ) : ℤ :=
   D * r * (D - 1) * (3 * D * r - 2 * D - 3 * r + 4)
 
 /-- Numerator `5760 · D · C₄(r, D)` over `ℤ`. -/
-def chernFourNumZ (r D : ℤ) : ℤ :=
+def chern4NumZ (r D : ℤ) : ℤ :=
   D * r * (D - 1) *
     (15 * D ^ 3 * r ^ 3 - 60 * D ^ 3 * r ^ 2 + 20 * D ^ 3 * r + 48 * D ^ 3 -
       45 * D ^ 2 * r ^ 3 + 240 * D ^ 2 * r ^ 2 - 340 * D ^ 2 * r + 48 * D ^ 2 +
@@ -127,30 +127,30 @@ def chernFourNumZ (r D : ℤ) : ℤ :=
       15 * r ^ 3 + 120 * r ^ 2 - 320 * r + 288)
 
 /-- Reduced numerator `(1/32) · 5760 · (2d) · C₄(2u, 2d)` when `D = 2d` and `r = 2u`. -/
-def chernFourEvenHalfZ (u d : ℤ) : ℤ :=
+def chern4EvenHalfZ (u d : ℤ) : ℤ :=
   d * u * (2 * d - 1) *
     (120 * d ^ 3 * u ^ 3 - 240 * d ^ 3 * u ^ 2 + 40 * d ^ 3 * u + 48 * d ^ 3 -
       180 * d ^ 2 * u ^ 3 + 480 * d ^ 2 * u ^ 2 - 340 * d ^ 2 * u + 24 * d ^ 2 +
       90 * d * u ^ 3 - 300 * d * u ^ 2 + 320 * d * u - 108 * d -
       15 * u ^ 3 + 60 * u ^ 2 - 80 * u + 36)
 
-theorem chernFourNumZ_double (u d : ℤ) :
-    chernFourNumZ (2 * u) (2 * d) = 32 * chernFourEvenHalfZ u d := by
-  unfold chernFourNumZ chernFourEvenHalfZ
+theorem chern4NumZ_double (u d : ℤ) :
+    chern4NumZ (2 * u) (2 * d) = 32 * chern4EvenHalfZ u d := by
+  unfold chern4NumZ chern4EvenHalfZ
   ring
 
-theorem chernTwoNumZ_modEq {r₁ r₂ D₁ D₂ m : ℤ}
+theorem chern2NumZ_modEq {r₁ r₂ D₁ D₂ m : ℤ}
     (hr : r₁ ≡ r₂ [ZMOD m]) (hD : D₁ ≡ D₂ [ZMOD m]) :
-    chernTwoNumZ r₁ D₁ ≡ chernTwoNumZ r₂ D₂ [ZMOD m] := by
-  unfold chernTwoNumZ
+    chern2NumZ r₁ D₁ ≡ chern2NumZ r₂ D₂ [ZMOD m] := by
+  unfold chern2NumZ
   exact ((hD.mul hr).mul (hD.sub rfl)).mul
     ((((Int.ModEq.refl 3).mul hD |>.mul hr).sub ((Int.ModEq.refl 2).mul hD)).sub
       ((Int.ModEq.refl 3).mul hr) |>.add rfl)
 
-theorem chernFourNumZ_modEq {r₁ r₂ D₁ D₂ m : ℤ}
+theorem chern4NumZ_modEq {r₁ r₂ D₁ D₂ m : ℤ}
     (hr : r₁ ≡ r₂ [ZMOD m]) (hD : D₁ ≡ D₂ [ZMOD m]) :
-    chernFourNumZ r₁ D₁ ≡ chernFourNumZ r₂ D₂ [ZMOD m] := by
-  unfold chernFourNumZ
+    chern4NumZ r₁ D₁ ≡ chern4NumZ r₂ D₂ [ZMOD m] := by
+  unfold chern4NumZ
   have hD2 := hD.pow 2
   have hD3 := hD.pow 3
   have hr2 := hr.pow 2
@@ -174,10 +174,10 @@ theorem chernFourNumZ_modEq {r₁ r₂ D₁ D₂ m : ℤ}
     t10).add t11).sub t12).sub t13).add t14).sub t15).add (Int.ModEq.refl 288))
   exact ((hD.mul hr).mul (hD.sub rfl)).mul poly
 
-theorem chernFourEvenHalfZ_modEq {u₁ u₂ d₁ d₂ m : ℤ}
+theorem chern4EvenHalfZ_modEq {u₁ u₂ d₁ d₂ m : ℤ}
     (hu : u₁ ≡ u₂ [ZMOD m]) (hd : d₁ ≡ d₂ [ZMOD m]) :
-    chernFourEvenHalfZ u₁ d₁ ≡ chernFourEvenHalfZ u₂ d₂ [ZMOD m] := by
-  unfold chernFourEvenHalfZ
+    chern4EvenHalfZ u₁ d₁ ≡ chern4EvenHalfZ u₂ d₂ [ZMOD m] := by
+  unfold chern4EvenHalfZ
   have hd2 := hd.pow 2
   have hd3 := hd.pow 3
   have hu2 := hu.pow 2
@@ -201,25 +201,25 @@ theorem chernFourEvenHalfZ_modEq {u₁ u₂ d₁ d₂ m : ℤ}
     t10).add t11).sub t12).sub t13).add t14).sub t15).add (Int.ModEq.refl 36))
   exact ((hd.mul hu).mul (((Int.ModEq.refl 2).mul hd).sub rfl)).mul poly
 
-private theorem mod8_two_dvd_fin :
+private theorem mod8_2_dvd_fin :
     ∀ d r : Fin 8, d.1 % 2 = 0 → d.1 ≠ 0 →
-      chernTwoNumZ (r.1 : ℤ) (d.1 : ℤ) % 8 = 0 → r.1 % 2 = 0 := by
+      chern2NumZ (r.1 : ℤ) (d.1 : ℤ) % 8 = 0 → r.1 % 2 = 0 := by
   decide
 
 private theorem mod4_even_half_fin :
     ∀ d u : Fin 4, d.1 ≠ 0 →
-      chernFourEvenHalfZ (u.1 : ℤ) (d.1 : ℤ) % 4 = 0 → u.1 % 2 = 0 := by
+      chern4EvenHalfZ (u.1 : ℤ) (d.1 : ℤ) % 4 = 0 → u.1 % 2 = 0 := by
   decide
 
-private theorem mod9_three_dvd_fin :
+private theorem mod9_3_dvd_fin :
     ∀ d r : Fin 9, d.1 % 3 = 0 → d.1 ≠ 0 →
-      chernFourNumZ (r.1 : ℤ) (d.1 : ℤ) % 9 = 0 → r.1 % 3 = 0 := by
+      chern4NumZ (r.1 : ℤ) (d.1 : ℤ) % 9 = 0 → r.1 % 3 = 0 := by
   decide
 
 /-- **Positive-Characteristic Even-Degree Parity Obstruction (`m ≥ 3`)**:
 on any projective hypersurface of dimension `m ≥ 3` and even degree `D` with `¬(8 ∣ D)` over a
 field of arbitrary characteristic `char(k) ≥ 0`, every Ulrich bundle rank `r` is even (`2 ∣ r`). -/
-theorem IntegralUlrichHypersurfaceChernData.two_dvd_rank_of_even_not_eight_dvd
+theorem IntegralUlrichHypersurfaceChernData.rank_divisible_by_2_of_even_not_8_dvd
     {m D r : ℕ} (d : IntegralUlrichHypersurfaceChernData m D r)
     (hm : 3 ≤ m) (hD2 : 2 ∣ D) (hD8 : ¬ 8 ∣ D) : 2 ∣ r := by
   have hDpos : 1 ≤ D := by
@@ -228,21 +228,21 @@ theorem IntegralUlrichHypersurfaceChernData.two_dvd_rank_of_even_not_eight_dvd
     · exfalso; exact hD8 ⟨0, by ring⟩
     · omega
   rcases d.deg_mul_ulrichChern_int hDpos (j := 2) (by omega) with ⟨z, hz⟩
-  rw [ulrichChern_two] at hz
-  have hzZ : chernTwoNumZ (r : ℤ) (D : ℤ) = 24 * z := by
-    have hq : ((chernTwoNumZ (r : ℤ) (D : ℤ) : ℤ) : ℚ) = ((24 * z : ℤ) : ℚ) := by
-      unfold chernTwoNumZ; push_cast; linarith
+  rw [ulrichChern_2] at hz
+  have hzZ : chern2NumZ (r : ℤ) (D : ℤ) = 24 * z := by
+    have hq : ((chern2NumZ (r : ℤ) (D : ℤ) : ℤ) : ℚ) = ((24 * z : ℤ) : ℚ) := by
+      unfold chern2NumZ; push_cast; linarith
     exact_mod_cast hq
-  have hmeq : chernTwoNumZ (r : ℤ) (D : ℤ) ≡
-      chernTwoNumZ ((r % 8 : ℕ) : ℤ) ((D % 8 : ℕ) : ℤ) [ZMOD 8] := by
-    refine chernTwoNumZ_modEq ?_ ?_
+  have hmeq : chern2NumZ (r : ℤ) (D : ℤ) ≡
+      chern2NumZ ((r % 8 : ℕ) : ℤ) ((D % 8 : ℕ) : ℤ) [ZMOD 8] := by
+    refine chern2NumZ_modEq ?_ ?_
     · change (r : ℤ) % 8 = ((r % 8 : ℕ) : ℤ) % 8; omega
     · change (D : ℤ) % 8 = ((D % 8 : ℕ) : ℤ) % 8; omega
-  have hmod8 : chernTwoNumZ ((r % 8 : ℕ) : ℤ) ((D % 8 : ℕ) : ℤ) % 8 = 0 := by
+  have hmod8 : chern2NumZ ((r % 8 : ℕ) : ℤ) ((D % 8 : ℕ) : ℤ) % 8 = 0 := by
     rw [← hmeq, hzZ]; omega
   have hd_even : (D % 8) % 2 = 0 := by omega
   have hd_nz : D % 8 ≠ 0 := by omega
-  have hfin := mod8_two_dvd_fin ⟨D % 8, Nat.mod_lt D (by omega)⟩
+  have hfin := mod8_2_dvd_fin ⟨D % 8, Nat.mod_lt D (by omega)⟩
     ⟨r % 8, Nat.mod_lt r (by omega)⟩ hd_even hd_nz hmod8
   dsimp at hfin
   omega
@@ -250,10 +250,10 @@ theorem IntegralUlrichHypersurfaceChernData.two_dvd_rank_of_even_not_eight_dvd
 /-- **Positive-Characteristic Even-Degree Divisibility by `4` (`m ≥ 5`)**:
 on any projective hypersurface of dimension `m ≥ 5` and even degree `D` with `¬(8 ∣ D)` over a
 field of arbitrary characteristic `char(k) ≥ 0`, every Ulrich bundle rank satisfies `4 ∣ r`. -/
-theorem IntegralUlrichHypersurfaceChernData.four_dvd_rank_of_even_not_eight_dvd
+theorem IntegralUlrichHypersurfaceChernData.rank_divisible_by_4_of_even_not_8_dvd
     {m D r : ℕ} (d : IntegralUlrichHypersurfaceChernData m D r)
     (hm : 5 ≤ m) (hD2 : 2 ∣ D) (hD8 : ¬ 8 ∣ D) : 4 ∣ r := by
-  have hr2 : 2 ∣ r := d.two_dvd_rank_of_even_not_eight_dvd (by omega) hD2 hD8
+  have hr2 : 2 ∣ r := d.rank_divisible_by_2_of_even_not_8_dvd (by omega) hD2 hD8
   rcases hD2 with ⟨dHalf, rfl⟩
   rcases hr2 with ⟨u, rfl⟩
   have hDpos : 1 ≤ 2 * dHalf := by
@@ -261,20 +261,20 @@ theorem IntegralUlrichHypersurfaceChernData.four_dvd_rank_of_even_not_eight_dvd
     · exfalso; exact hD8 ⟨0, by ring⟩
     · omega
   rcases d.deg_mul_ulrichChern_int hDpos (j := 4) (by omega) with ⟨z, hz⟩
-  rw [ulrichChern_four] at hz
-  have hzZ : chernFourNumZ (2 * (u : ℤ)) (2 * (dHalf : ℤ)) = 5760 * z := by
-    have hq : ((chernFourNumZ (2 * (u : ℤ)) (2 * (dHalf : ℤ)) : ℤ) : ℚ) =
+  rw [ulrichChern_4] at hz
+  have hzZ : chern4NumZ (2 * (u : ℤ)) (2 * (dHalf : ℤ)) = 5760 * z := by
+    have hq : ((chern4NumZ (2 * (u : ℤ)) (2 * (dHalf : ℤ)) : ℤ) : ℚ) =
         ((5760 * z : ℤ) : ℚ) := by
-      push_cast at hz; unfold chernFourNumZ; push_cast; linear_combination 5760 * hz
+      push_cast at hz; unfold chern4NumZ; push_cast; linear_combination 5760 * hz
     exact_mod_cast hq
-  rw [chernFourNumZ_double] at hzZ
-  have hhalf : chernFourEvenHalfZ (u : ℤ) (dHalf : ℤ) = 180 * z := by omega
-  have hmeq : chernFourEvenHalfZ (u : ℤ) (dHalf : ℤ) ≡
-      chernFourEvenHalfZ ((u % 4 : ℕ) : ℤ) ((dHalf % 4 : ℕ) : ℤ) [ZMOD 4] := by
-    refine chernFourEvenHalfZ_modEq ?_ ?_
+  rw [chern4NumZ_double] at hzZ
+  have hhalf : chern4EvenHalfZ (u : ℤ) (dHalf : ℤ) = 180 * z := by omega
+  have hmeq : chern4EvenHalfZ (u : ℤ) (dHalf : ℤ) ≡
+      chern4EvenHalfZ ((u % 4 : ℕ) : ℤ) ((dHalf % 4 : ℕ) : ℤ) [ZMOD 4] := by
+    refine chern4EvenHalfZ_modEq ?_ ?_
     · change (u : ℤ) % 4 = ((u % 4 : ℕ) : ℤ) % 4; omega
     · change (dHalf : ℤ) % 4 = ((dHalf % 4 : ℕ) : ℤ) % 4; omega
-  have hmod4 : chernFourEvenHalfZ ((u % 4 : ℕ) : ℤ) ((dHalf % 4 : ℕ) : ℤ) % 4 = 0 := by
+  have hmod4 : chern4EvenHalfZ ((u % 4 : ℕ) : ℤ) ((dHalf % 4 : ℕ) : ℤ) % 4 = 0 := by
     rw [← hmeq, hhalf]; omega
   have hd_nz : dHalf % 4 ≠ 0 := by omega
   have hfin := mod4_even_half_fin ⟨dHalf % 4, Nat.mod_lt dHalf (by omega)⟩
@@ -286,7 +286,7 @@ theorem IntegralUlrichHypersurfaceChernData.four_dvd_rank_of_even_not_eight_dvd
 on any projective hypersurface of dimension `m ≥ 5` and degree `D` with `3 ∣ D` and `¬(9 ∣ D)`
 over a field of arbitrary characteristic `char(k) ≥ 0` (including `char(k) = 3`), every Ulrich
 bundle rank satisfies `3 ∣ r`. -/
-theorem IntegralUlrichHypersurfaceChernData.three_dvd_rank_of_three_not_nine_dvd
+theorem IntegralUlrichHypersurfaceChernData.rank_divisible_by_3_of_3_dvd_not_9_dvd
     {m D r : ℕ} (d : IntegralUlrichHypersurfaceChernData m D r)
     (hm : 5 ≤ m) (hD3 : 3 ∣ D) (hD9 : ¬ 9 ∣ D) : 3 ∣ r := by
   have hDpos : 1 ≤ D := by
@@ -295,21 +295,21 @@ theorem IntegralUlrichHypersurfaceChernData.three_dvd_rank_of_three_not_nine_dvd
     · exfalso; exact hD9 ⟨0, by ring⟩
     · omega
   rcases d.deg_mul_ulrichChern_int hDpos (j := 4) (by omega) with ⟨z, hz⟩
-  rw [ulrichChern_four] at hz
-  have hzZ : chernFourNumZ (r : ℤ) (D : ℤ) = 5760 * z := by
-    have hq : ((chernFourNumZ (r : ℤ) (D : ℤ) : ℤ) : ℚ) = ((5760 * z : ℤ) : ℚ) := by
-      unfold chernFourNumZ; push_cast; linear_combination 5760 * hz
+  rw [ulrichChern_4] at hz
+  have hzZ : chern4NumZ (r : ℤ) (D : ℤ) = 5760 * z := by
+    have hq : ((chern4NumZ (r : ℤ) (D : ℤ) : ℤ) : ℚ) = ((5760 * z : ℤ) : ℚ) := by
+      unfold chern4NumZ; push_cast; linear_combination 5760 * hz
     exact_mod_cast hq
-  have hmeq : chernFourNumZ (r : ℤ) (D : ℤ) ≡
-      chernFourNumZ ((r % 9 : ℕ) : ℤ) ((D % 9 : ℕ) : ℤ) [ZMOD 9] := by
-    refine chernFourNumZ_modEq ?_ ?_
+  have hmeq : chern4NumZ (r : ℤ) (D : ℤ) ≡
+      chern4NumZ ((r % 9 : ℕ) : ℤ) ((D % 9 : ℕ) : ℤ) [ZMOD 9] := by
+    refine chern4NumZ_modEq ?_ ?_
     · change (r : ℤ) % 9 = ((r % 9 : ℕ) : ℤ) % 9; omega
     · change (D : ℤ) % 9 = ((D % 9 : ℕ) : ℤ) % 9; omega
-  have hmod9 : chernFourNumZ ((r % 9 : ℕ) : ℤ) ((D % 9 : ℕ) : ℤ) % 9 = 0 := by
+  have hmod9 : chern4NumZ ((r % 9 : ℕ) : ℤ) ((D % 9 : ℕ) : ℤ) % 9 = 0 := by
     rw [← hmeq, hzZ]; omega
   have hd3 : (D % 9) % 3 = 0 := by omega
   have hdnz : D % 9 ≠ 0 := by omega
-  have hfin := mod9_three_dvd_fin ⟨D % 9, Nat.mod_lt D (by omega)⟩
+  have hfin := mod9_3_dvd_fin ⟨D % 9, Nat.mod_lt D (by omega)⟩
     ⟨r % 9, Nat.mod_lt r (by omega)⟩ hd3 hdnz hmod9
   dsimp at hfin
   omega
@@ -318,11 +318,11 @@ theorem IntegralUlrichHypersurfaceChernData.three_dvd_rank_of_three_not_nine_dvd
 on any projective hypersurface of dimension `m ≥ 5` and degree `D` with `6 ∣ D`, `¬(8 ∣ D)`, and
 `¬(9 ∣ D)` (in particular `D = 6` or `D = 12`) in arbitrary characteristic `char(k) ≥ 0`,
 every Ulrich bundle rank satisfies `12 ∣ r`. -/
-theorem IntegralUlrichHypersurfaceChernData.twelve_dvd_rank_of_six_dvd
+theorem IntegralUlrichHypersurfaceChernData.rank_divisible_by_12_of_6_dvd
     {m D r : ℕ} (d : IntegralUlrichHypersurfaceChernData m D r)
     (hm : 5 ≤ m) (hD6 : 6 ∣ D) (hD8 : ¬ 8 ∣ D) (hD9 : ¬ 9 ∣ D) : 12 ∣ r := by
-  have h4 : 4 ∣ r := d.four_dvd_rank_of_even_not_eight_dvd hm (dvd_trans (by decide : 2 ∣ 6) hD6) hD8
-  have h3 : 3 ∣ r := d.three_dvd_rank_of_three_not_nine_dvd hm (dvd_trans (by decide : 3 ∣ 6) hD6) hD9
+  have h4 : 4 ∣ r := d.rank_divisible_by_4_of_even_not_8_dvd hm (dvd_trans (by decide : 2 ∣ 6) hD6) hD8
+  have h3 : 3 ∣ r := d.rank_divisible_by_3_of_3_dvd_not_9_dvd hm (dvd_trans (by decide : 3 ∣ 6) hD6) hD9
   exact (by decide : Nat.Coprime 4 3).mul_dvd_of_dvd_of_dvd h4 h3
 
 /-! ## Signed Kronecker Polynomial Engine (`KPoly := ℕ × ℕ` at Radix `2^768`) -/

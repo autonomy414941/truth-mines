@@ -22,7 +22,7 @@ The flagship results in `Main.lean` prove:
    `U_<(ε)` and `U_≤(ε)` jump from `K = σ(a(S))` to `K ∪ D_J` at `ε = 1` with Hausdorff distance
    at least `1 / 1000`. Replacing `cubicC` by the orthogonal projection `P_v` onto the Riesz
    vector `v ⊥ e₀` realizes the same jump at feedback radius `‖v‖`.
-2. **Sharpness of Laurent band span 3** (`sharp_bandSpan_three_threshold`): every half-line
+2. **Sharpness of Laurent band span 3** (`sharp_bandSpan_3_threshold`): every half-line
    Toeplitz operator `T(a)` whose Laurent symbol is supported in `[-p, q]` with `p + q ≤ 2` has
    connected resolvent set and satisfies Conjecture 2.3 for all compact-channel pairs `(B, C)`,
    while band span `3` admits a rank-one compact counterexample.
@@ -33,7 +33,7 @@ The flagship results in `Main.lean` prove:
    violating Conjecture 2.3 exist for `a(S)` if and only if `(σ(a(S)))ᶜ` is disconnected.
 
 `Questions.lean` registers these three settled statements for `#frontier` as
-`BGConjecture23CubicCounterexample`, `ToeplitzBandSpanThreeThreshold`, and
+`BGConjecture23CubicCounterexample`, `ToeplitzBandSpan3Threshold`, and
 `AnalyticToeplitzHoleSelectionCriterion`.
 
 ## Definitions

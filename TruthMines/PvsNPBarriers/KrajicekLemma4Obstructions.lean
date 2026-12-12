@@ -20,8 +20,8 @@ trees produced by Lemma 4.4:
 
 1. **Labeling-Universal Actual Error Lower Bound in Krajíček's Lemma 5.1 Model
    (`readOnceColumnTree_actualError_universal_lower_bound`,
-   `lemmaFiveOneExpectedError_readOnceColumnTree_ge`,
-   `lemmaFiveOneExpectedError_readOnceColumnTree_degreeTwo_ge`)**:
+   `lemma5_1ExpectedError_readOnceColumnTree_ge`,
+   `lemma5_1ExpectedError_readOnceColumnTree_degree2_ge`)**:
    Formalizes the literal finite restricted design space `PhpFiniteDesign Fq d ρ` (`Des(n, d)^ρ`)
    on `S(n, d)` and proves by conditional matched-fiber double-counting (`ρ(iStar) = jZero`) that
    for **every** leaf labeling `lab : (Fin e → Fq) → PhpVar n` of `readOnceColumnTree`,
@@ -30,7 +30,7 @@ trees produced by Lemma 4.4:
    holds simultaneously across every leaf labeling `lab`.
 
 2. **Four-Hole Selective Degree-Two Design and Mandatory Query Retention for Lemma 4.4 Trees
-   (`selectiveDegreeTwoPhpDesign`, `lemmaFourTree_depth_unprunable_lower_bound`)**:
+   (`selectiveDegree2PhpDesign`, `lemma4Tree_depth_unprunable_lower_bound`)**:
    Constructs a division-free four-hole single-pair degree-two design `L_sel ∈ Des(n, 2)^ρ` over
    every field `Fq` (avoiding the `C(5, 2) = 10 ≡ 0 (mod 2)` parity cancellation of symmetric
    three-hole designs in characteristic `2`) witnessing `(phpHoleSum Fq j₀, phpHoleSum Fq j₁)`
@@ -38,9 +38,9 @@ trees produced by Lemma 4.4:
    Lemma 4.4 specification must satisfy `n - 3 ≤ |Fq|^e` (cannot delete its `Ω(log n)` queries).
 
 3. **Literal Unpadded Lemma 4.4 Binary-Search Tree and §6 `Ω(1)` Refutation
-   (`lemmaFourHoleSumTree`, `lemmaFourHoleSumTree_satisfies_lemmaFour`,
-   `lemmaFourHoleSumTree_lemmaFiveOneExpectedError_ge`,
-   `lemmaFourHoleSumTree_krajicekEquationThree_upper_bound`)**:
+   (`lemma4HoleSumTree`, `lemma4HoleSumTree_satisfies_lemma4`,
+   `lemma4HoleSumTree_lemma5_1ExpectedError_ge`,
+   `lemma4HoleSumTree_krajicekEquation3_upper_bound`)**:
    Constructs the unpadded `(2, 2k + 1)` Lemma 4.4 binary-search tree (`n + 1 ≤ 2^k`) and proves
    that it queries only degree-`≤ 2` polynomials, satisfies Lemma 4.4 unconditionally, has actual
    Lemma 5.1 error at least `(n - 2d) / n`, and collapses to at most `1` surviving path whenever
@@ -52,7 +52,7 @@ set_option autoImplicit false
 
 open scoped BigOperators
 
-namespace TruthMines.PvsNPBarriers.LemmaFour
+namespace TruthMines.PvsNPBarriers.Lemma4
 
 /-! ## Section 1: The Algebraic Pigeonhole System `¬PHP_n` and `V(n, d)` -/
 
@@ -719,7 +719,7 @@ given three distinct live holes `h₀, h₁, h₂ ∈ liveHoles ρ`, assigns `L(
 `L(x_{i, h₀}) = L(x_{i, h₀}^2) = 1` (`i ∈ D^ρ`), and the zero-diagonal `3 × 3` bilinear weights
 `+1` on `x_{i₁, h₀} x_{i₂, h₂}` and `x_{i₁, h₁} x_{i₂, h₀}` and `-1` on `x_{i₁, h₁} x_{i₂, h₂}`
 for `i₁ < i₂` in `D^ρ`. Valid over every commutative ring `Fq` with zero divisions. -/
-noncomputable def explicitDegreeTwoPhpDesign (Fq : Type*) [CommRing Fq] {n m : ℕ}
+noncomputable def explicitDegree2PhpDesign (Fq : Type*) [CommRing Fq] {n m : ℕ}
     (ρ : PhpRestriction n m) (h₀ h₁ h₂ : Fin n) :
     MvPolynomial (PhpVar n) Fq →ₗ[Fq] Fq :=
   MvPolynomial.lcoeff Fq 0 +
@@ -731,12 +731,12 @@ noncomputable def explicitDegreeTwoPhpDesign (Fq : Type*) [CommRing Fq] {n m : �
         MvPolynomial.lcoeff Fq (expPair (i₁, h₁) (i₂, h₀)) -
         MvPolynomial.lcoeff Fq (expPair (i₁, h₁) (i₂, h₂)))
 
-theorem explicitDegreeTwoPhpDesign_one (Fq : Type*) [CommRing Fq] {n m : ℕ}
+theorem explicitDegree2PhpDesign_one (Fq : Type*) [CommRing Fq] {n m : ℕ}
     (ρ : PhpRestriction n m) (h₀ h₁ h₂ : Fin n) :
-    explicitDegreeTwoPhpDesign Fq ρ h₀ h₁ h₂ 1 = 1 := by
+    explicitDegree2PhpDesign Fq ρ h₀ h₁ h₂ 1 = 1 := by
   have hOne : (1 : MvPolynomial (PhpVar n) Fq) = MvPolynomial.monomial 0 1 :=
     MvPolynomial.C_1.symm
-  simp only [explicitDegreeTwoPhpDesign, LinearMap.add_apply, LinearMap.sum_apply,
+  simp only [explicitDegree2PhpDesign, LinearMap.add_apply, LinearMap.sum_apply,
     LinearMap.sub_apply, MvPolynomial.lcoeff_apply, hOne, MvPolynomial.coeff_monomial]
   have hS1 : (∑ i ∈ livePigeons ρ,
       ((if (0 : PhpVar n →₀ ℕ) = expSingle (i, h₀) then (1 : Fq) else 0) +
@@ -754,11 +754,11 @@ theorem explicitDegreeTwoPhpDesign_one (Fq : Type*) [CommRing Fq] {n m : ℕ}
   rw [hS1, hS2]
   simp
 
-theorem explicitDegreeTwoPhpDesign_X (Fq : Type*) [CommRing Fq] {n m : ℕ}
+theorem explicitDegree2PhpDesign_X (Fq : Type*) [CommRing Fq] {n m : ℕ}
     (ρ : PhpRestriction n m) (h₀ h₁ h₂ : Fin n) (p : PhpVar n) :
-    explicitDegreeTwoPhpDesign Fq ρ h₀ h₁ h₂ (MvPolynomial.X p) =
+    explicitDegree2PhpDesign Fq ρ h₀ h₁ h₂ (MvPolynomial.X p) =
       if p.1 ∈ livePigeons ρ ∧ p.2 = h₀ then 1 else 0 := by
-  simp only [explicitDegreeTwoPhpDesign, LinearMap.add_apply, LinearMap.sum_apply,
+  simp only [explicitDegree2PhpDesign, LinearMap.add_apply, LinearMap.sum_apply,
     LinearMap.sub_apply, MvPolynomial.lcoeff_apply, X_eq_monomial_expSingle,
     MvPolynomial.coeff_monomial]
   have h0 : expSingle p ≠ 0 := expSingle_ne_zero p
@@ -796,12 +796,12 @@ theorem explicitDegreeTwoPhpDesign_X (Fq : Type*) [CommRing Fq] {n m : ℕ}
   rw [hS1, hS2]
   simp [h0]
 
-theorem explicitDegreeTwoPhpDesign_X_sq (Fq : Type*) [CommRing Fq] {n m : ℕ}
+theorem explicitDegree2PhpDesign_X_sq (Fq : Type*) [CommRing Fq] {n m : ℕ}
     (ρ : PhpRestriction n m) (h₀ h₁ h₂ : Fin n) (p : PhpVar n) :
-    explicitDegreeTwoPhpDesign Fq ρ h₀ h₁ h₂ (MvPolynomial.X p ^ 2) =
+    explicitDegree2PhpDesign Fq ρ h₀ h₁ h₂ (MvPolynomial.X p ^ 2) =
       if p.1 ∈ livePigeons ρ ∧ p.2 = h₀ then 1 else 0 := by
   rw [sq, X_mul_X_eq_monomial_expPair]
-  simp only [explicitDegreeTwoPhpDesign, LinearMap.add_apply, LinearMap.sum_apply,
+  simp only [explicitDegree2PhpDesign, LinearMap.add_apply, LinearMap.sum_apply,
     LinearMap.sub_apply, MvPolynomial.lcoeff_apply, MvPolynomial.coeff_monomial]
   have h0 : expPair p p ≠ 0 := expPair_ne_zero p p
   have hS2 : (∑ i₁ ∈ livePigeons ρ, ∑ i₂ ∈ (livePigeons ρ).filter (fun i => i₁ < i),
@@ -848,12 +848,12 @@ theorem explicitDegreeTwoPhpDesign_X_sq (Fq : Type*) [CommRing Fq] {n m : ℕ}
   rw [hS1, hS2]
   simp [h0]
 
-/-- Off-diagonal evaluation of `explicitDegreeTwoPhpDesign` on `X (i₁, j₁) * X (i₂, j₂)`
+/-- Off-diagonal evaluation of `explicitDegree2PhpDesign` on `X (i₁, j₁) * X (i₂, j₂)`
 for `i₁ < i₂`. -/
-theorem explicitDegreeTwoPhpDesign_mul_X_of_lt (Fq : Type*) [CommRing Fq] {n m : ℕ}
+theorem explicitDegree2PhpDesign_mul_X_of_lt (Fq : Type*) [CommRing Fq] {n m : ℕ}
     (ρ : PhpRestriction n m) (h₀ h₁ h₂ : Fin n)
     {i₁ i₂ : Fin (n + 1)} (hLt : i₁ < i₂) (j₁ j₂ : Fin n) :
-    explicitDegreeTwoPhpDesign Fq ρ h₀ h₁ h₂
+    explicitDegree2PhpDesign Fq ρ h₀ h₁ h₂
         (MvPolynomial.X (i₁, j₁) * MvPolynomial.X (i₂, j₂)) =
       if i₁ ∈ livePigeons ρ ∧ i₂ ∈ livePigeons ρ then
         (if j₁ = h₀ ∧ j₂ = h₂ then 1 else 0) +
@@ -861,7 +861,7 @@ theorem explicitDegreeTwoPhpDesign_mul_X_of_lt (Fq : Type*) [CommRing Fq] {n m :
         (if j₁ = h₁ ∧ j₂ = h₂ then 1 else 0)
       else 0 := by
   rw [X_mul_X_eq_monomial_expPair]
-  simp only [explicitDegreeTwoPhpDesign, LinearMap.add_apply, LinearMap.sum_apply,
+  simp only [explicitDegree2PhpDesign, LinearMap.add_apply, LinearMap.sum_apply,
     LinearMap.sub_apply, MvPolynomial.lcoeff_apply, MvPolynomial.coeff_monomial]
   have hNeI : i₁ ≠ i₂ := ne_of_lt hLt
   have h0 : expPair (i₁, j₁) (i₂, j₂) ≠ 0 := expPair_ne_zero _ _
@@ -935,13 +935,13 @@ theorem explicitDegreeTwoPhpDesign_mul_X_of_lt (Fq : Type*) [CommRing Fq] {n m :
     rw [hS1, hS2]
     simp [h0, hBoth]
 
-theorem explicitDegreeTwoPhpDesign_holeCollision (Fq : Type*) [CommRing Fq] {n m : ℕ}
+theorem explicitDegree2PhpDesign_holeCollision (Fq : Type*) [CommRing Fq] {n m : ℕ}
     (ρ : PhpRestriction n m) (h₀ h₁ h₂ : Fin n)
     (i : Fin (n + 1)) {j₁ j₂ : Fin n} (hNeJ : j₁ ≠ j₂) :
-    explicitDegreeTwoPhpDesign Fq ρ h₀ h₁ h₂
+    explicitDegree2PhpDesign Fq ρ h₀ h₁ h₂
         (MvPolynomial.X (i, j₁) * MvPolynomial.X (i, j₂)) = 0 := by
   rw [X_mul_X_eq_monomial_expPair]
-  simp only [explicitDegreeTwoPhpDesign, LinearMap.add_apply, LinearMap.sum_apply,
+  simp only [explicitDegree2PhpDesign, LinearMap.add_apply, LinearMap.sum_apply,
     LinearMap.sub_apply, MvPolynomial.lcoeff_apply, MvPolynomial.coeff_monomial]
   have h0 : expPair (i, j₁) (i, j₂) ≠ 0 := expPair_ne_zero _ _
   have hS1 : (∑ a ∈ livePigeons ρ,
@@ -971,19 +971,19 @@ theorem explicitDegreeTwoPhpDesign_holeCollision (Fq : Type*) [CommRing Fq] {n m
   rw [hS1, hS2]
   simp [h0]
 
-theorem explicitDegreeTwoPhpDesign_pigeonCollision (Fq : Type*) [CommRing Fq] {n m : ℕ}
+theorem explicitDegree2PhpDesign_pigeonCollision (Fq : Type*) [CommRing Fq] {n m : ℕ}
     (ρ : PhpRestriction n m) {h₀ h₁ h₂ : Fin n}
     (h₀₁ : h₀ ≠ h₁) (h₀₂ : h₀ ≠ h₂) (h₁₂ : h₁ ≠ h₂)
     {i₁ i₂ : Fin (n + 1)} (hNeI : i₁ ≠ i₂) (j : Fin n) :
-    explicitDegreeTwoPhpDesign Fq ρ h₀ h₁ h₂
+    explicitDegree2PhpDesign Fq ρ h₀ h₁ h₂
         (MvPolynomial.X (i₁, j) * MvPolynomial.X (i₂, j)) = 0 := by
   rcases lt_or_gt_of_ne hNeI with hLt | hGt
-  · rw [explicitDegreeTwoPhpDesign_mul_X_of_lt Fq ρ h₀ h₁ h₂ hLt j j]
+  · rw [explicitDegree2PhpDesign_mul_X_of_lt Fq ρ h₀ h₁ h₂ hLt j j]
     have c1 : ¬ (j = h₀ ∧ j = h₂) := by rintro ⟨rfl, h⟩; exact h₀₂ h
     have c2 : ¬ (j = h₁ ∧ j = h₀) := by rintro ⟨rfl, h⟩; exact h₀₁.symm h
     have c3 : ¬ (j = h₁ ∧ j = h₂) := by rintro ⟨rfl, h⟩; exact h₁₂ h
     simp [c1, c2, c3]
-  · rw [mul_comm, explicitDegreeTwoPhpDesign_mul_X_of_lt Fq ρ h₀ h₁ h₂ hGt j j]
+  · rw [mul_comm, explicitDegree2PhpDesign_mul_X_of_lt Fq ρ h₀ h₁ h₂ hGt j j]
     have c1 : ¬ (j = h₀ ∧ j = h₂) := by rintro ⟨rfl, h⟩; exact h₀₂ h
     have c2 : ¬ (j = h₁ ∧ j = h₀) := by rintro ⟨rfl, h⟩; exact h₀₁.symm h
     have c3 : ¬ (j = h₁ ∧ j = h₂) := by rintro ⟨rfl, h⟩; exact h₁₂ h
@@ -1081,28 +1081,28 @@ lemma applyPhpRestriction_pigeonTotality (Fq : Type*) [CommRing Fq] {n m : ℕ}
         · intro hAbs; exact absurd (Finset.mem_univ j₀) hAbs
       rw [hSum, sub_self]
 
-/-- `explicitDegreeTwoPhpDesign` vanishes on every restricted `¬PHP_n` axiom and on every
+/-- `explicitDegree2PhpDesign` vanishes on every restricted `¬PHP_n` axiom and on every
 `X p' * (phpPigeonTotality Fq i)^ρ`. -/
-theorem explicitDegreeTwoPhpDesign_restricted_totality (Fq : Type*) [CommRing Fq] {n m : ℕ}
+theorem explicitDegree2PhpDesign_restricted_totality (Fq : Type*) [CommRing Fq] {n m : ℕ}
     (ρ : PhpRestriction n m) {h₀ h₁ h₂ : Fin n} (hh₀ : h₀ ∈ liveHoles ρ) (i : Fin (n + 1)) :
-    explicitDegreeTwoPhpDesign Fq ρ h₀ h₁ h₂
+    explicitDegree2PhpDesign Fq ρ h₀ h₁ h₂
       (applyPhpRestriction Fq ρ (phpPigeonTotality Fq i)) = 0 := by
   rw [applyPhpRestriction_pigeonTotality]
   by_cases hPig : i ∈ livePigeons ρ
-  · simp only [hPig, ↓reduceIte, map_sub, map_sum, explicitDegreeTwoPhpDesign_one,
-      explicitDegreeTwoPhpDesign_X, true_and]
+  · simp only [hPig, ↓reduceIte, map_sub, map_sum, explicitDegree2PhpDesign_one,
+      explicitDegree2PhpDesign_X, true_and]
     rw [Finset.sum_eq_single h₀]
     · simp
     · intro j _ hNe; simp [hNe]
     · intro hAbs; exact absurd hh₀ hAbs
   · simp [hPig]
 
-theorem explicitDegreeTwoPhpDesign_X_mul_restricted_totality (Fq : Type*) [CommRing Fq] {n m : ℕ}
+theorem explicitDegree2PhpDesign_X_mul_restricted_totality (Fq : Type*) [CommRing Fq] {n m : ℕ}
     (ρ : PhpRestriction n m) {h₀ h₁ h₂ : Fin n}
     (hh₀ : h₀ ∈ liveHoles ρ) (hh₁ : h₁ ∈ liveHoles ρ) (hh₂ : h₂ ∈ liveHoles ρ)
     (h₀₁ : h₀ ≠ h₁) (h₀₂ : h₀ ≠ h₂) (h₁₂ : h₁ ≠ h₂)
     (p' : PhpVar n) (i : Fin (n + 1)) :
-    explicitDegreeTwoPhpDesign Fq ρ h₀ h₁ h₂
+    explicitDegree2PhpDesign Fq ρ h₀ h₁ h₂
       (applyPhpRestriction Fq ρ (MvPolynomial.X p') *
         applyPhpRestriction Fq ρ (phpPigeonTotality Fq i)) = 0 := by
   rw [applyPhpRestriction_pigeonTotality]
@@ -1114,29 +1114,29 @@ theorem explicitDegreeTwoPhpDesign_X_mul_restricted_totality (Fq : Type*) [CommR
     by_cases hSome : ρ.toFun p'.1 = some p'.2
     · simp only [hSome, ↓reduceIte, one_mul]
       simpa [applyPhpRestriction_pigeonTotality, hPigI] using
-        explicitDegreeTwoPhpDesign_restricted_totality Fq ρ hh₀ i
+        explicitDegree2PhpDesign_restricted_totality Fq ρ hh₀ i
     · by_cases hLiveP : p'.1 ∈ livePigeons ρ ∧ p'.2 ∈ liveHoles ρ
       · simp only [hSome, ↓reduceIte, hLiveP, and_self, mul_sub, mul_one, Finset.mul_sum,
           map_sub, map_sum]
         rcases p' with ⟨i', j'⟩
         rcases hLiveP with ⟨hPigI', hHoleJ'⟩
-        rw [explicitDegreeTwoPhpDesign_X]
+        rw [explicitDegree2PhpDesign_X]
         dsimp only
         by_cases hEqI : i' = i
         · subst hEqI
           have hSum : (∑ j ∈ liveHoles ρ,
-              explicitDegreeTwoPhpDesign Fq ρ h₀ h₁ h₂
+              explicitDegree2PhpDesign Fq ρ h₀ h₁ h₂
                 (MvPolynomial.X (i', j') * MvPolynomial.X (i', j))) =
               if i' ∈ livePigeons ρ ∧ j' = h₀ then 1 else 0 := by
             rw [Finset.sum_eq_single j']
-            · simpa [sq] using explicitDegreeTwoPhpDesign_X_sq Fq ρ h₀ h₁ h₂ (i', j')
+            · simpa [sq] using explicitDegree2PhpDesign_X_sq Fq ρ h₀ h₁ h₂ (i', j')
             · intro j _ hNe
-              exact explicitDegreeTwoPhpDesign_holeCollision Fq ρ h₀ h₁ h₂ i' (Ne.symm hNe)
+              exact explicitDegree2PhpDesign_holeCollision Fq ρ h₀ h₁ h₂ i' (Ne.symm hNe)
             · intro hAbs; exact absurd hHoleJ' hAbs
           rw [hSum, sub_self]
         · rcases lt_or_gt_of_ne hEqI with hLt | hGt
           · have hTerm : ∀ j ∈ liveHoles ρ,
-                explicitDegreeTwoPhpDesign Fq ρ h₀ h₁ h₂
+                explicitDegree2PhpDesign Fq ρ h₀ h₁ h₂
                   (MvPolynomial.X (i', j') * MvPolynomial.X (i, j)) =
                 (if j' = h₀ ∧ j = h₂ then 1 else 0) +
                 (if j' = h₁ ∧ j = h₀ then 1 else 0) -
@@ -1144,12 +1144,12 @@ theorem explicitDegreeTwoPhpDesign_X_mul_restricted_totality (Fq : Type*) [CommR
               intro j _
               by_cases hNeJ : j' = j
               · subst hNeJ
-                rw [explicitDegreeTwoPhpDesign_pigeonCollision Fq ρ h₀₁ h₀₂ h₁₂ hEqI j']
+                rw [explicitDegree2PhpDesign_pigeonCollision Fq ρ h₀₁ h₀₂ h₁₂ hEqI j']
                 have c1 : ¬ (j' = h₀ ∧ j' = h₂) := by rintro ⟨rfl, h⟩; exact h₀₂ h
                 have c2 : ¬ (j' = h₁ ∧ j' = h₀) := by rintro ⟨rfl, h⟩; exact h₀₁.symm h
                 have c3 : ¬ (j' = h₁ ∧ j' = h₂) := by rintro ⟨rfl, h⟩; exact h₁₂ h
                 simp [c1, c2, c3]
-              · rw [explicitDegreeTwoPhpDesign_mul_X_of_lt Fq ρ h₀ h₁ h₂ hLt j' j]
+              · rw [explicitDegree2PhpDesign_mul_X_of_lt Fq ρ h₀ h₁ h₂ hLt j' j]
                 simp [hPigI', hPigI]
             rw [Finset.sum_congr rfl hTerm]
             by_cases hj₀ : j' = h₀
@@ -1174,7 +1174,7 @@ theorem explicitDegreeTwoPhpDesign_X_mul_restricted_totality (Fq : Type*) [CommR
                 rw [hA, hB]; ring
               · simp [hj₁]
           · have hTerm : ∀ j ∈ liveHoles ρ,
-                explicitDegreeTwoPhpDesign Fq ρ h₀ h₁ h₂
+                explicitDegree2PhpDesign Fq ρ h₀ h₁ h₂
                   (MvPolynomial.X (i', j') * MvPolynomial.X (i, j)) =
                 (if j = h₀ ∧ j' = h₂ then 1 else 0) +
                 (if j = h₁ ∧ j' = h₀ then 1 else 0) -
@@ -1183,12 +1183,12 @@ theorem explicitDegreeTwoPhpDesign_X_mul_restricted_totality (Fq : Type*) [CommR
               rw [mul_comm]
               by_cases hNeJ : j = j'
               · subst hNeJ
-                rw [explicitDegreeTwoPhpDesign_pigeonCollision Fq ρ h₀₁ h₀₂ h₁₂ (Ne.symm hEqI) j]
+                rw [explicitDegree2PhpDesign_pigeonCollision Fq ρ h₀₁ h₀₂ h₁₂ (Ne.symm hEqI) j]
                 have c1 : ¬ (j = h₀ ∧ j = h₂) := by rintro ⟨rfl, h⟩; exact h₀₂ h
                 have c2 : ¬ (j = h₁ ∧ j = h₀) := by rintro ⟨rfl, h⟩; exact h₀₁.symm h
                 have c3 : ¬ (j = h₁ ∧ j = h₂) := by rintro ⟨rfl, h⟩; exact h₁₂ h
                 simp [c1, c2, c3]
-              · rw [explicitDegreeTwoPhpDesign_mul_X_of_lt Fq ρ h₀ h₁ h₂ hGt j j']
+              · rw [explicitDegree2PhpDesign_mul_X_of_lt Fq ρ h₀ h₁ h₂ hGt j j']
                 simp [hPigI, hPigI']
             rw [Finset.sum_congr rfl hTerm]
             by_cases hj₀ : j' = h₀
@@ -1246,7 +1246,7 @@ lemma exists_max_degree_monomial {Fq σ : Type*} [CommRing Fq]
   rw [MvPolynomial.totalDegree]
   exact ⟨e, he, hSup.symm⟩
 
-lemma totalDegree_eq_zero_of_mul_expPair_le_two {Fq : Type*} [Field Fq] {n : ℕ}
+lemma totalDegree_eq_zero_of_mul_expPair_le_2 {Fq : Type*} [Field Fq] {n : ℕ}
     {g : MvPolynomial (PhpVar n) Fq} (hg : g ≠ 0) (p₁ p₂ : PhpVar n)
     (hDeg : (g * (MvPolynomial.X p₁ * MvPolynomial.X p₂)).totalDegree ≤ 2) :
     g.totalDegree = 0 := by
@@ -1269,7 +1269,7 @@ lemma php_coeff_sub {Fq σ : Type*} [CommRing Fq]
     (p - q).coeff e = p.coeff e - q.coeff e :=
   map_sub (MvPolynomial.lcoeff Fq e) p q
 
-lemma totalDegree_eq_zero_of_mul_boolAxiom_le_two {Fq : Type*} [Field Fq] {n : ℕ}
+lemma totalDegree_eq_zero_of_mul_boolAxiom_le_2 {Fq : Type*} [Field Fq] {n : ℕ}
     {g : MvPolynomial (PhpVar n) Fq} (hg : g ≠ 0) (p : PhpVar n)
     (hDeg : (g * phpBoolAxiom Fq p).totalDegree ≤ 2) :
     g.totalDegree = 0 := by
@@ -1294,7 +1294,7 @@ lemma totalDegree_eq_zero_of_mul_boolAxiom_le_two {Fq : Type*} [Field Fq] {n : �
   have hLe := MvPolynomial.le_totalDegree (MvPolynomial.mem_support_iff.mpr hNe)
   omega
 
-lemma totalDegree_le_one_of_mul_pigeonTotality_le_two {Fq : Type*} [Field Fq] {n : ℕ}
+lemma totalDegree_le_one_of_mul_pigeonTotality_le_2 {Fq : Type*} [Field Fq] {n : ℕ}
     (hn : 1 ≤ n) {g : MvPolynomial (PhpVar n) Fq} (hg : g ≠ 0) (i : Fin (n + 1))
     (hDeg : (g * phpPigeonTotality Fq i).totalDegree ≤ 2) :
     g.totalDegree ≤ 1 := by
@@ -1382,7 +1382,7 @@ lemma monomial_eq_one_or_X_of_degree_le_one {n : ℕ}
           _ = e.sum (fun _ v => v) := rfl
       omega
 
-lemma exists_three_distinct_liveHoles {n m : ℕ} (hm : 3 ≤ m) (ρ : PhpRestriction n m) :
+lemma exists_3_distinct_liveHoles {n m : ℕ} (hm : 3 ≤ m) (ρ : PhpRestriction n m) :
     ∃ h₀ h₁ h₂ : Fin n,
       h₀ ∈ liveHoles ρ ∧ h₁ ∈ liveHoles ρ ∧ h₂ ∈ liveHoles ρ ∧
         h₀ ≠ h₁ ∧ h₀ ≠ h₂ ∧ h₁ ≠ h₂ := by
@@ -1405,17 +1405,17 @@ lemma exists_three_distinct_liveHoles {n m : ℕ} (hm : 3 ≤ m) (ρ : PhpRestri
   have h₀₂ : h₀ ≠ h₂ := (Finset.ne_of_mem_erase hh₂InS₁).symm
   exact ⟨h₀, h₁, h₂, hh₀, hh₁, hh₂, h₀₁, h₀₂, h₁₂⟩
 
-/-- `explicitDegreeTwoPhpDesign` vanishes identically on the entire restricted degree-`≤ 2`
+/-- `explicitDegree2PhpDesign` vanishes identically on the entire restricted degree-`≤ 2`
 Polynomial Calculus subspace `V(n, 2)^ρ`. -/
-theorem explicitDegreeTwoPhpDesign_vanishes_on_restrictedPc {Fq : Type*} [Field Fq] {n m : ℕ}
+theorem explicitDegree2PhpDesign_vanishes_on_restrictedPc {Fq : Type*} [Field Fq] {n m : ℕ}
     (hn : 1 ≤ n) (ρ : PhpRestriction n m) {h₀ h₁ h₂ : Fin n}
     (hh₀ : h₀ ∈ liveHoles ρ) (hh₁ : h₁ ∈ liveHoles ρ) (hh₂ : h₂ ∈ liveHoles ρ)
     (h₀₁ : h₀ ≠ h₁) (h₀₂ : h₀ ≠ h₂) (h₁₂ : h₁ ≠ h₂)
     {v : MvPolynomial (PhpVar n) Fq}
     (hv : v ∈ (phpPcSubspace Fq n 2).map (applyPhpRestriction Fq ρ).toLinearMap) :
-    explicitDegreeTwoPhpDesign Fq ρ h₀ h₁ h₂ v = 0 := by
+    explicitDegree2PhpDesign Fq ρ h₀ h₁ h₂ v = 0 := by
   classical
-  let L := explicitDegreeTwoPhpDesign Fq ρ h₀ h₁ h₂
+  let L := explicitDegree2PhpDesign Fq ρ h₀ h₁ h₂
   rcases Submodule.mem_map.mp hv with ⟨u, hu, rfl⟩
   change (L.comp (applyPhpRestriction Fq ρ).toLinearMap) u = 0
   rw [← LinearMap.mem_ker]
@@ -1434,7 +1434,7 @@ theorem explicitDegreeTwoPhpDesign_vanishes_on_restrictedPc {Fq : Type*} [Field 
     · subst hg; simp
     · rcases hf with (⟨i₁, i₂, j, hNe, rfl⟩ | ⟨i, j₁, j₂, hNe, rfl⟩ | ⟨i, rfl⟩ | ⟨p, rfl⟩)
       · have hDegG : g.totalDegree = 0 :=
-          totalDegree_eq_zero_of_mul_expPair_le_two hg (i₁, j) (i₂, j) hDeg
+          totalDegree_eq_zero_of_mul_expPair_le_2 hg (i₁, j) (i₂, j) hDeg
         rw [MvPolynomial.as_sum g, Finset.sum_mul, map_sum, map_sum]
         refine Finset.sum_eq_zero fun e he => ?_
         have heDeg : e.sum (fun _ v => v) = 0 := by
@@ -1443,11 +1443,11 @@ theorem explicitDegreeTwoPhpDesign_vanishes_on_restrictedPc {Fq : Type*} [Field 
         · rw [MvPolynomial.monomial_zero', map_mul, hApplyCSmul, map_smul,
             applyPhpRestriction_pigeonCollision Fq ρ hNe j]
           split_ifs
-          · simp [L, explicitDegreeTwoPhpDesign_pigeonCollision Fq ρ h₀₁ h₀₂ h₁₂ hNe j]
+          · simp [L, explicitDegree2PhpDesign_pigeonCollision Fq ρ h₀₁ h₀₂ h₁₂ hNe j]
           · simp
         · simp [expSingle] at heDeg
       · have hDegG : g.totalDegree = 0 :=
-          totalDegree_eq_zero_of_mul_expPair_le_two hg (i, j₁) (i, j₂) hDeg
+          totalDegree_eq_zero_of_mul_expPair_le_2 hg (i, j₁) (i, j₂) hDeg
         rw [MvPolynomial.as_sum g, Finset.sum_mul, map_sum, map_sum]
         refine Finset.sum_eq_zero fun e he => ?_
         have heDeg : e.sum (fun _ v => v) = 0 := by
@@ -1456,17 +1456,17 @@ theorem explicitDegreeTwoPhpDesign_vanishes_on_restrictedPc {Fq : Type*} [Field 
         · rw [MvPolynomial.monomial_zero', map_mul, hApplyCSmul, map_smul,
             applyPhpRestriction_holeCollision Fq ρ i hNe]
           split_ifs
-          · simp [L, explicitDegreeTwoPhpDesign_holeCollision Fq ρ h₀ h₁ h₂ i hNe]
+          · simp [L, explicitDegree2PhpDesign_holeCollision Fq ρ h₀ h₁ h₂ i hNe]
           · simp
         · simp [expSingle] at heDeg
       · have hDegG : g.totalDegree ≤ 1 :=
-          totalDegree_le_one_of_mul_pigeonTotality_le_two hn hg i hDeg
+          totalDegree_le_one_of_mul_pigeonTotality_le_2 hn hg i hDeg
         rw [MvPolynomial.as_sum g, Finset.sum_mul, map_sum, map_sum]
         refine Finset.sum_eq_zero fun e he => ?_
         have heDeg : e.sum (fun _ v => v) ≤ 1 := le_trans (MvPolynomial.le_totalDegree he) hDegG
         rcases monomial_eq_one_or_X_of_degree_le_one heDeg with rfl | ⟨p', rfl⟩
         · rw [MvPolynomial.monomial_zero', map_mul, hApplyCSmul, map_smul]
-          simp [L, explicitDegreeTwoPhpDesign_restricted_totality Fq ρ hh₀ i]
+          simp [L, explicitDegree2PhpDesign_restricted_totality Fq ρ hh₀ i]
         · have hMon : MvPolynomial.monomial (expSingle p') (g.coeff (expSingle p')) =
               MvPolynomial.C (g.coeff (expSingle p')) * MvPolynomial.X p' := by
             rw [X_eq_monomial_expSingle, MvPolynomial.C_mul_monomial, mul_one]
@@ -1474,10 +1474,10 @@ theorem explicitDegreeTwoPhpDesign_vanishes_on_restrictedPc {Fq : Type*} [Field 
           change g.coeff (expSingle p') •
             L (applyPhpRestriction Fq ρ (MvPolynomial.X p') *
               applyPhpRestriction Fq ρ (phpPigeonTotality Fq i)) = 0
-          rw [explicitDegreeTwoPhpDesign_X_mul_restricted_totality Fq ρ hh₀ hh₁ hh₂ h₀₁ h₀₂ h₁₂ p' i,
+          rw [explicitDegree2PhpDesign_X_mul_restricted_totality Fq ρ hh₀ hh₁ hh₂ h₀₁ h₀₂ h₁₂ p' i,
             smul_zero]
       · have hDegG : g.totalDegree = 0 :=
-          totalDegree_eq_zero_of_mul_boolAxiom_le_two hg p hDeg
+          totalDegree_eq_zero_of_mul_boolAxiom_le_2 hg p hDeg
         rw [MvPolynomial.as_sum g, Finset.sum_mul, map_sum, map_sum]
         refine Finset.sum_eq_zero fun e he => ?_
         have heDeg : e.sum (fun _ v => v) = 0 := by
@@ -1486,23 +1486,23 @@ theorem explicitDegreeTwoPhpDesign_vanishes_on_restrictedPc {Fq : Type*} [Field 
         · rw [MvPolynomial.monomial_zero', map_mul, hApplyCSmul, map_smul,
             applyPhpRestriction_boolAxiom Fq ρ p]
           split_ifs
-          · simp [L, phpBoolAxiom, map_sub, explicitDegreeTwoPhpDesign_X_sq,
-              explicitDegreeTwoPhpDesign_X]
+          · simp [L, phpBoolAxiom, map_sub, explicitDegree2PhpDesign_X_sq,
+              explicitDegree2PhpDesign_X]
           · simp
         · simp [expSingle] at heDeg
   exact hSpanLe hu
 
 /-- **All-Characteristic Non-Refutability of Restricted `¬PHP_n` at Degree Two**:
 for every field `Fq`, `1 ≤ n`, `3 ≤ m`, and `ρ : PhpRestriction n m`, `1 ∉ V(n, 2)^ρ`. -/
-theorem one_not_mem_restrictedPhpPcSubspace_degreeTwo {Fq : Type*} [Field Fq] {n m : ℕ}
+theorem one_not_mem_restrictedPhpPcSubspace_degree2 {Fq : Type*} [Field Fq] {n m : ℕ}
     (hn : 1 ≤ n) (hm : 3 ≤ m) (ρ : PhpRestriction n m) :
     (1 : MvPolynomial (PhpVar n) Fq) ∉
       (phpPcSubspace Fq n 2).map (applyPhpRestriction Fq ρ).toLinearMap := by
-  rcases exists_three_distinct_liveHoles hm ρ with ⟨h₀, h₁, h₂, hh₀, hh₁, hh₂, h₀₁, h₀₂, h₁₂⟩
+  rcases exists_3_distinct_liveHoles hm ρ with ⟨h₀, h₁, h₂, hh₀, hh₁, hh₂, h₀₁, h₀₂, h₁₂⟩
   intro hMem
-  have hZero := explicitDegreeTwoPhpDesign_vanishes_on_restrictedPc hn ρ
+  have hZero := explicitDegree2PhpDesign_vanishes_on_restrictedPc hn ρ
     hh₀ hh₁ hh₂ h₀₁ h₀₂ h₁₂ hMem
-  rw [explicitDegreeTwoPhpDesign_one] at hZero
+  rw [explicitDegree2PhpDesign_one] at hZero
   exact one_ne_zero hZero
 
 
@@ -1674,7 +1674,7 @@ for **every** finite field `Fq`, degree `d`, live-hole count `m ≤ n` (`m = 2 *
 `e ≤ n + 1`, hole `j₀`, and **every** leaf labeling `lab`,
 `card {(ρ, P) // χ(P, ρ) = 1} ≤ card (PhpRestriction n m) * |Fq|^{m + 1}`
 (hence `Pr_{ρ, P}[χ(P, ρ) = 1] ≤ |Fq|^{-(e - (2d + 1))}` at `m = 2d`). -/
-theorem readOnceColumnTree_krajicekEquationThree_uniform_upper_bound
+theorem readOnceColumnTree_krajicekEquation3_uniform_upper_bound
     {Fq : Type*} [Field Fq] [Fintype Fq] {n m e : ℕ}
     (hmn : m ≤ n) (d : ℕ) (he : e ≤ n + 1) (j₀ : Fin n) (lab : (Fin e → Fq) → PhpVar n)
     [DecidablePred (fun x : PhpRestriction n m × (Fin e → Fq) =>
@@ -1713,7 +1713,7 @@ accounting for `j₀ ∉ liveHoles ρ` (probability `(n - m) / n`, where at most
 `|Fq|^e` survives), `readOnceColumnTree` satisfies for **every** leaf labeling `lab`:
 `card {(ρ, P) // χ(P, ρ) = 1} * n ≤ card (PhpRestriction n m) * ((n - m) + m * |Fq|^{m + 1})`
 (so `Pr_{ρ, P}[χ(P, ρ) = 1] ≤ |Fq|^{-e} + (2d) / n = o(1)` whenever `d = o(n)` and `e = ω(1)`). -/
-theorem readOnceColumnTree_krajicekEquationThree_refined_upper_bound
+theorem readOnceColumnTree_krajicekEquation3_refined_upper_bound
     {Fq : Type*} [Field Fq] [Fintype Fq] {n m e : ℕ}
     (hmn : m ≤ n) (d : ℕ) (he : e ≤ n + 1) (j₀ : Fin n) (lab : (Fin e → Fq) → PhpVar n)
     [DecidablePred (fun x : PhpRestriction n m × (Fin e → Fq) =>
@@ -1802,13 +1802,13 @@ def IsPhpRestrictedDesign {Fq : Type*} [CommRing Fq] {n m : ℕ}
     (d : ℕ) (ρ : PhpRestriction n m) (L : MvPolynomial (PhpVar n) Fq →ₗ[Fq] Fq) : Prop :=
   L 1 = 1 ∧ ∀ v ∈ (phpPcSubspace Fq n d).map (applyPhpRestriction Fq ρ).toLinearMap, L v = 0
 
-theorem isPhpRestrictedDesign_explicitDegreeTwoPhpDesign {Fq : Type*} [Field Fq] {n m : ℕ}
+theorem isPhpRestrictedDesign_explicitDegree2PhpDesign {Fq : Type*} [Field Fq] {n m : ℕ}
     (hn : 1 ≤ n) (ρ : PhpRestriction n m) {h₀ h₁ h₂ : Fin n}
     (hh₀ : h₀ ∈ liveHoles ρ) (hh₁ : h₁ ∈ liveHoles ρ) (hh₂ : h₂ ∈ liveHoles ρ)
     (h₀₁ : h₀ ≠ h₁) (h₀₂ : h₀ ≠ h₂) (h₁₂ : h₁ ≠ h₂) :
-    IsPhpRestrictedDesign 2 ρ (explicitDegreeTwoPhpDesign Fq ρ h₀ h₁ h₂) :=
-  ⟨explicitDegreeTwoPhpDesign_one Fq ρ h₀ h₁ h₂,
-   fun _ hv => explicitDegreeTwoPhpDesign_vanishes_on_restrictedPc hn ρ hh₀ hh₁ hh₂ h₀₁ h₀₂ h₁₂ hv⟩
+    IsPhpRestrictedDesign 2 ρ (explicitDegree2PhpDesign Fq ρ h₀ h₁ h₂) :=
+  ⟨explicitDegree2PhpDesign_one Fq ρ h₀ h₁ h₂,
+   fun _ hv => explicitDegree2PhpDesign_vanishes_on_restrictedPc hn ρ hh₀ hh₁ hh₂ h₀₁ h₀₂ h₁₂ hv⟩
 
 /-- Monomial exponent tables of total degree at most `d` on `PhpVar n` (`S(n, d)` basis). -/
 abbrev PhpBoundedMonomial (n d : ℕ) : Type :=
@@ -1859,11 +1859,11 @@ lemma lcoeff_mem_range_linearMapOfBoundedTable (Fq : Type*) [CommRing Fq] {n d :
   · intro f _ hNe; simp [hNe]
   · intro hAbs; exact absurd (Finset.mem_univ f₀) hAbs
 
-lemma explicitDegreeTwoPhpDesign_mem_range_boundedTable (Fq : Type*) [CommRing Fq] {n m : ℕ}
+lemma explicitDegree2PhpDesign_mem_range_boundedTable (Fq : Type*) [CommRing Fq] {n m : ℕ}
     (ρ : PhpRestriction n m) (h₀ h₁ h₂ : Fin n) :
-    explicitDegreeTwoPhpDesign Fq ρ h₀ h₁ h₂ ∈
+    explicitDegree2PhpDesign Fq ρ h₀ h₁ h₂ ∈
       LinearMap.range (linearMapOfBoundedTable Fq n 2) := by
-  unfold explicitDegreeTwoPhpDesign
+  unfold explicitDegree2PhpDesign
   refine Submodule.add_mem _ (Submodule.add_mem _ ?_ ?_) ?_
   · exact lcoeff_mem_range_linearMapOfBoundedTable Fq (by simp)
   · refine Submodule.sum_mem _ fun i _ => Submodule.add_mem _ ?_ ?_
@@ -1896,15 +1896,15 @@ noncomputable def phpFiniteDesignLinearMap {Fq : Type*} [CommRing Fq] {n m d : �
     MvPolynomial (PhpVar n) Fq →ₗ[Fq] Fq :=
   linearMapOfBoundedTable Fq n d D.table
 
-theorem nonempty_phpFiniteDesign_degreeTwo {Fq : Type*} [Field Fq] {n m : ℕ}
+theorem nonempty_phpFiniteDesign_degree2 {Fq : Type*} [Field Fq] {n m : ℕ}
     (hn : 1 ≤ n) (hm : 3 ≤ m) (ρ : PhpRestriction n m) :
     Nonempty (PhpFiniteDesign Fq 2 ρ) := by
-  rcases exists_three_distinct_liveHoles hm ρ with ⟨h₀, h₁, h₂, hh₀, hh₁, hh₂, h₀₁, h₀₂, h₁₂⟩
-  rcases LinearMap.mem_range.mp (explicitDegreeTwoPhpDesign_mem_range_boundedTable Fq ρ h₀ h₁ h₂) with
+  rcases exists_3_distinct_liveHoles hm ρ with ⟨h₀, h₁, h₂, hh₀, hh₁, hh₂, h₀₁, h₀₂, h₁₂⟩
+  rcases LinearMap.mem_range.mp (explicitDegree2PhpDesign_mem_range_boundedTable Fq ρ h₀ h₁ h₂) with
     ⟨w, hw⟩
   refine ⟨⟨w, ?_⟩⟩
   rw [hw]
-  exact isPhpRestrictedDesign_explicitDegreeTwoPhpDesign hn ρ hh₀ hh₁ hh₂ h₀₁ h₀₂ h₁₂
+  exact isPhpRestrictedDesign_explicitDegree2PhpDesign hn ρ hh₀ hh₁ hh₂ h₀₁ h₀₂ h₁₂
 
 /-- Path `P : Fin e → Fq` followed by pseudo-solution `ω = (ρ, L)` (`ω(g) = L(g^ρ)`) in `T`. -/
 noncomputable def evalPhpTreePath {Fq : Type*} [CommRing Fq] {n m : ℕ}
@@ -2315,7 +2315,7 @@ theorem readOnceColumnTree_actualError_universal_lower_bound
 /-- **Krajíček's Exact Lemma 5.1 Expected Pseudo-Solution Error `E_ρ[Err(ρ)]`** (`ℚ`-valued):
 `ρ` is sampled uniformly from `PhpRestriction n m`, and `D` is sampled uniformly from the finite
 restricted design space `PhpFiniteDesign Fq d ρ` (`Des(n, d)^ρ`, `arXiv:2609.35927`, Lemma 5.1). -/
-noncomputable def lemmaFiveOneExpectedError {Fq : Type*} [CommRing Fq] [Fintype Fq]
+noncomputable def lemma5_1ExpectedError {Fq : Type*} [CommRing Fq] [Fintype Fq]
     {n m e : ℕ} (d : ℕ) (T : PhpSearchTree Fq n e) : ℚ :=
   (∑ ρ : PhpRestriction n m,
     ((@Finset.filter (PhpFiniteDesign Fq d ρ)
@@ -2328,14 +2328,14 @@ noncomputable def lemmaFiveOneExpectedError {Fq : Type*} [CommRing Fq] [Fintype 
 for **every** leaf labeling `lab : (Fin e → Fq) → PhpVar n` of `readOnceColumnTree` (`m + 1 ≤ n`,
 `2 ≤ n`, assuming `Des(n, d)^ρ` is nonempty for each `ρ`),
 `((n - m) / n) * (1 - ((m + 1) * m) / (n * (n - 1))) ≤ E_ρ[Err(ρ)]`. -/
-theorem lemmaFiveOneExpectedError_readOnceColumnTree_ge
+theorem lemma5_1ExpectedError_readOnceColumnTree_ge
     {Fq : Type*} [CommRing Fq] [Fintype Fq] {n m e : ℕ}
     (hn : 2 ≤ n) (hmn : m + 1 ≤ n) (d : ℕ) (he : e ≤ n + 1)
     (jZero : Fin n) (lab : (Fin e → Fq) → PhpVar n)
     (hNonempty : ∀ ρ : PhpRestriction n m, Nonempty (PhpFiniteDesign Fq d ρ)) :
     (((n - m : ℕ) : ℚ) / (n : ℚ)) *
         (1 - ((((m + 1) * m : ℕ) : ℚ) / ((n * (n - 1) : ℕ) : ℚ))) ≤
-      lemmaFiveOneExpectedError (m := m) d (readOnceColumnTree Fq he jZero lab) := by
+      lemma5_1ExpectedError (m := m) d (readOnceColumnTree Fq he jZero lab) := by
   classical
   let T := readOnceColumnTree Fq he jZero lab
   let errFiber (iStar : Fin (n + 1)) : Finset (PhpRestriction n m) :=
@@ -2460,17 +2460,17 @@ theorem lemmaFiveOneExpectedError_readOnceColumnTree_ge
 /-- **Unconditional Degree-Two Specialization (`d = 2, n_ρ = 2d = 4`)**:
 without assuming Razborov's theorem externally, for every finite field `Fq`, `5 ≤ n`, `e ≤ n + 1`,
 `jZero : Fin n`, and **every** leaf labeling `lab`, Krajíček's Lemma 5.1 expected error satisfies
-`((n - 4) / n) * (1 - 20 / (n * (n - 1))) ≤ lemmaFiveOneExpectedError 2 (readOnceColumnTree Fq he jZero lab)`. -/
-theorem lemmaFiveOneExpectedError_readOnceColumnTree_degreeTwo_ge
+`((n - 4) / n) * (1 - 20 / (n * (n - 1))) ≤ lemma5_1ExpectedError 2 (readOnceColumnTree Fq he jZero lab)`. -/
+theorem lemma5_1ExpectedError_readOnceColumnTree_degree2_ge
     {Fq : Type*} [Field Fq] [Fintype Fq] {n e : ℕ}
     (hn : 5 ≤ n) (he : e ≤ n + 1) (jZero : Fin n) (lab : (Fin e → Fq) → PhpVar n) :
     (((n - 4 : ℕ) : ℚ) / (n : ℚ)) *
         (1 - ((20 : ℚ) / ((n * (n - 1) : ℕ) : ℚ))) ≤
-      lemmaFiveOneExpectedError (m := 4) 2 (readOnceColumnTree Fq he jZero lab) := by
+      lemma5_1ExpectedError (m := 4) 2 (readOnceColumnTree Fq he jZero lab) := by
   simpa using
-    lemmaFiveOneExpectedError_readOnceColumnTree_ge (Fq := Fq) (m := 4)
+    lemma5_1ExpectedError_readOnceColumnTree_ge (Fq := Fq) (m := 4)
       (by omega) (by omega) 2 he jZero lab
-      (fun ρ => nonempty_phpFiniteDesign_degreeTwo (by omega) (by omega) ρ)
+      (fun ρ => nonempty_phpFiniteDesign_degree2 (by omega) (by omega) ρ)
 
 /-! ## Section 6: Four-Hole Selective Degree-Two Design and Lemma 4.4 Query-Retention Bound -/
 
@@ -2487,7 +2487,7 @@ def isPhpConflictPair {Fq : Type*} [CommRing Fq] {n m : ℕ}
 lines 580–587) specialized to the depth-zero tree outputting `(g₁, g₂)`:
 for **every** `ρ` and **every** design `L ∈ Des(n, d)^ρ`, whenever `(g₁, g₂)` is a conflict pair
 for `(ρ, L)`, `T'(ρ, L)` must output a live pair in `D^ρ × R^ρ`. -/
-def SatisfiesKrajicekLemmaFour {Fq : Type*} [CommRing Fq] {n m e : ℕ}
+def SatisfiesKrajicekLemma4 {Fq : Type*} [CommRing Fq] {n m e : ℕ}
     (d : ℕ) (g₁ g₂ : MvPolynomial (PhpVar n) Fq) (T' : PhpSearchTree Fq n e) : Prop :=
   ∀ (ρ : PhpRestriction n m) (L : MvPolynomial (PhpVar n) Fq →ₗ[Fq] Fq),
     IsPhpRestrictedDesign d ρ L →
@@ -2511,7 +2511,7 @@ lemma totalDegree_phpHoleSum_le_one (Fq : Type*) [CommRing Fq] {n : ℕ} (j : Fi
   unfold phpHoleSum
   exact MvPolynomial.totalDegree_finsetSum_le (fun i _ => totalDegree_X_le_one Fq (i, j))
 
-lemma totalDegree_phpHoleSum_mul_le_two (Fq : Type*) [CommRing Fq] {n : ℕ} (j₀ j₁ : Fin n) :
+lemma totalDegree_phpHoleSum_mul_le_2 (Fq : Type*) [CommRing Fq] {n : ℕ} (j₀ j₁ : Fin n) :
     (phpHoleSum Fq j₀ * phpHoleSum Fq j₁).totalDegree ≤ 2 := by
   calc
     (phpHoleSum Fq j₀ * phpHoleSum Fq j₁).totalDegree
@@ -2548,47 +2548,47 @@ lemma applyPhpRestriction_phpHoleSum_of_not_liveHole (Fq : Type*) [CommRing Fq] 
   · intro hAbs; exact absurd (Finset.mem_univ iStar) hAbs
 
 /-- Single-pair three-hole bilinear block functional supported on `{i₀, i₁} × {ha, hb, hc}`. -/
-noncomputable def pairThreeHoleBlock (Fq : Type*) [CommRing Fq] {n : ℕ}
+noncomputable def pair3HoleBlock (Fq : Type*) [CommRing Fq] {n : ℕ}
     (i₀ i₁ : Fin (n + 1)) (ha hb hc : Fin n) :
     MvPolynomial (PhpVar n) Fq →ₗ[Fq] Fq :=
   MvPolynomial.lcoeff Fq (expPair (i₀, ha) (i₁, hc)) +
     MvPolynomial.lcoeff Fq (expPair (i₀, hb) (i₁, ha)) -
     MvPolynomial.lcoeff Fq (expPair (i₀, hb) (i₁, hc))
 
-lemma pairThreeHoleBlock_one (Fq : Type*) [CommRing Fq] {n : ℕ}
+lemma pair3HoleBlock_one (Fq : Type*) [CommRing Fq] {n : ℕ}
     (i₀ i₁ : Fin (n + 1)) (ha hb hc : Fin n) :
-    pairThreeHoleBlock Fq i₀ i₁ ha hb hc 1 = 0 := by
+    pair3HoleBlock Fq i₀ i₁ ha hb hc 1 = 0 := by
   have hOne : (1 : MvPolynomial (PhpVar n) Fq) = MvPolynomial.monomial 0 1 :=
     MvPolynomial.C_1.symm
   have h1 : (0 : PhpVar n →₀ ℕ) ≠ expPair (i₀, ha) (i₁, hc) := (expPair_ne_zero _ _).symm
   have h2 : (0 : PhpVar n →₀ ℕ) ≠ expPair (i₀, hb) (i₁, ha) := (expPair_ne_zero _ _).symm
   have h3 : (0 : PhpVar n →₀ ℕ) ≠ expPair (i₀, hb) (i₁, hc) := (expPair_ne_zero _ _).symm
   rw [hOne]
-  simp only [pairThreeHoleBlock, LinearMap.sub_apply, LinearMap.add_apply,
+  simp only [pair3HoleBlock, LinearMap.sub_apply, LinearMap.add_apply,
     MvPolynomial.lcoeff_apply, MvPolynomial.coeff_monomial,
     h1, h2, h3, ↓reduceIte, add_zero, sub_zero]
 
-lemma pairThreeHoleBlock_X (Fq : Type*) [CommRing Fq] {n : ℕ}
+lemma pair3HoleBlock_X (Fq : Type*) [CommRing Fq] {n : ℕ}
     (i₀ i₁ : Fin (n + 1)) (ha hb hc : Fin n) (p : PhpVar n) :
-    pairThreeHoleBlock Fq i₀ i₁ ha hb hc (MvPolynomial.X p) = 0 := by
-  simp [pairThreeHoleBlock, X_eq_monomial_expSingle, MvPolynomial.coeff_monomial,
+    pair3HoleBlock Fq i₀ i₁ ha hb hc (MvPolynomial.X p) = 0 := by
+  simp [pair3HoleBlock, X_eq_monomial_expSingle, MvPolynomial.coeff_monomial,
     (expPair_ne_expSingle _ _ p).symm]
 
-lemma pairThreeHoleBlock_X_sq (Fq : Type*) [CommRing Fq] {n : ℕ}
+lemma pair3HoleBlock_X_sq (Fq : Type*) [CommRing Fq] {n : ℕ}
     {i₀ i₁ : Fin (n + 1)} (hNeI : i₀ ≠ i₁) (ha hb hc : Fin n) (p : PhpVar n) :
-    pairThreeHoleBlock Fq i₀ i₁ ha hb hc (MvPolynomial.X p ^ 2) = 0 := by
+    pair3HoleBlock Fq i₀ i₁ ha hb hc (MvPolynomial.X p ^ 2) = 0 := by
   rw [sq, X_mul_X_eq_monomial_expPair]
   have hNot : ∀ x y : Fin n, expPair p p ≠ expPair (i₀, x) (i₁, y) := by
     intro x y hEq
     rcases (expPair_eq_expPair_iff p p (i₀, x) (i₁, y)).mp hEq with ⟨h1, h2⟩ | ⟨h1, h2⟩
     · exact hNeI (congrArg Prod.fst (h1.symm.trans h2))
     · exact hNeI (congrArg Prod.fst (h2.symm.trans h1))
-  simp [pairThreeHoleBlock, MvPolynomial.coeff_monomial, hNot]
+  simp [pair3HoleBlock, MvPolynomial.coeff_monomial, hNot]
 
-lemma pairThreeHoleBlock_mul_X_of_lt (Fq : Type*) [CommRing Fq] {n : ℕ}
+lemma pair3HoleBlock_mul_X_of_lt (Fq : Type*) [CommRing Fq] {n : ℕ}
     {i₀ i₁ : Fin (n + 1)} (hLt₀ : i₀ < i₁) (ha hb hc : Fin n)
     {a₁ a₂ : Fin (n + 1)} (hLt : a₁ < a₂) (j₁ j₂ : Fin n) :
-    pairThreeHoleBlock Fq i₀ i₁ ha hb hc
+    pair3HoleBlock Fq i₀ i₁ ha hb hc
         (MvPolynomial.X (a₁, j₁) * MvPolynomial.X (a₂, j₂)) =
       if a₁ = i₀ ∧ a₂ = i₁ then
         (if j₁ = ha ∧ j₂ = hc then 1 else 0) +
@@ -2612,7 +2612,7 @@ lemma pairThreeHoleBlock_mul_X_of_lt (Fq : Type*) [CommRing Fq] {n : ℕ}
         omega
     · rintro ⟨rfl, rfl, rfl, rfl⟩
       exact Or.inl ⟨rfl, rfl⟩
-  simp only [pairThreeHoleBlock, LinearMap.sub_apply, LinearMap.add_apply,
+  simp only [pair3HoleBlock, LinearMap.sub_apply, LinearMap.add_apply,
     MvPolynomial.lcoeff_apply, MvPolynomial.coeff_monomial, hMatch]
   by_cases hPair : a₁ = i₀ ∧ a₂ = i₁
   · rcases hPair with ⟨rfl, rfl⟩
@@ -2622,10 +2622,10 @@ lemma pairThreeHoleBlock_mul_X_of_lt (Fq : Type*) [CommRing Fq] {n : ℕ}
     have n3 : ¬ (a₁ = i₀ ∧ a₂ = i₁ ∧ j₁ = hb ∧ j₂ = hc) := fun h => hPair ⟨h.1, h.2.1⟩
     simp [hPair, n1, n2, n3]
 
-lemma pairThreeHoleBlock_holeCollision (Fq : Type*) [CommRing Fq] {n : ℕ}
+lemma pair3HoleBlock_holeCollision (Fq : Type*) [CommRing Fq] {n : ℕ}
     {i₀ i₁ : Fin (n + 1)} (hNeI : i₀ ≠ i₁) (ha hb hc : Fin n)
     (i : Fin (n + 1)) (j₁ j₂ : Fin n) :
-    pairThreeHoleBlock Fq i₀ i₁ ha hb hc
+    pair3HoleBlock Fq i₀ i₁ ha hb hc
       (MvPolynomial.X (i, j₁) * MvPolynomial.X (i, j₂)) = 0 := by
   rw [X_mul_X_eq_monomial_expPair]
   have hNot : ∀ b₁ b₂ : Fin n, expPair (i, j₁) (i, j₂) ≠ expPair (i₀, b₁) (i₁, b₂) := by
@@ -2633,45 +2633,45 @@ lemma pairThreeHoleBlock_holeCollision (Fq : Type*) [CommRing Fq] {n : ℕ}
     rcases (expPair_eq_expPair_iff _ _ _ _).mp hEq with ⟨h1, h2⟩ | ⟨h1, h2⟩
     · exact hNeI ((congrArg Prod.fst h1).symm.trans (congrArg Prod.fst h2))
     · exact hNeI ((congrArg Prod.fst h2).symm.trans (congrArg Prod.fst h1))
-  simp [pairThreeHoleBlock, MvPolynomial.coeff_monomial, hNot]
+  simp [pair3HoleBlock, MvPolynomial.coeff_monomial, hNot]
 
-lemma pairThreeHoleBlock_pigeonCollision (Fq : Type*) [CommRing Fq] {n : ℕ}
+lemma pair3HoleBlock_pigeonCollision (Fq : Type*) [CommRing Fq] {n : ℕ}
     {i₀ i₁ : Fin (n + 1)} (hLt₀ : i₀ < i₁) {ha hb hc : Fin n}
     (hab : ha ≠ hb) (hac : ha ≠ hc) (hbc : hb ≠ hc)
     {a₁ a₂ : Fin (n + 1)} (hNeA : a₁ ≠ a₂) (j : Fin n) :
-    pairThreeHoleBlock Fq i₀ i₁ ha hb hc
+    pair3HoleBlock Fq i₀ i₁ ha hb hc
       (MvPolynomial.X (a₁, j) * MvPolynomial.X (a₂, j)) = 0 := by
   rcases lt_or_gt_of_ne hNeA with hLt | hGt
-  · rw [pairThreeHoleBlock_mul_X_of_lt Fq hLt₀ ha hb hc hLt j j]
+  · rw [pair3HoleBlock_mul_X_of_lt Fq hLt₀ ha hb hc hLt j j]
     have c1 : ¬ (j = ha ∧ j = hc) := by rintro ⟨rfl, h⟩; exact hac h
     have c2 : ¬ (j = hb ∧ j = ha) := by rintro ⟨rfl, h⟩; exact hab.symm h
     have c3 : ¬ (j = hb ∧ j = hc) := by rintro ⟨rfl, h⟩; exact hbc h
     simp [c1, c2, c3]
-  · rw [mul_comm, pairThreeHoleBlock_mul_X_of_lt Fq hLt₀ ha hb hc hGt j j]
+  · rw [mul_comm, pair3HoleBlock_mul_X_of_lt Fq hLt₀ ha hb hc hGt j j]
     have c1 : ¬ (j = ha ∧ j = hc) := by rintro ⟨rfl, h⟩; exact hac h
     have c2 : ¬ (j = hb ∧ j = ha) := by rintro ⟨rfl, h⟩; exact hab.symm h
     have c3 : ¬ (j = hb ∧ j = hc) := by rintro ⟨rfl, h⟩; exact hbc h
     simp [c1, c2, c3]
 
-lemma pairThreeHoleBlock_restricted_totality (Fq : Type*) [CommRing Fq] {n m : ℕ}
+lemma pair3HoleBlock_restricted_totality (Fq : Type*) [CommRing Fq] {n m : ℕ}
     (ρ : PhpRestriction n m) (i₀ i₁ : Fin (n + 1)) (ha hb hc : Fin n) (i : Fin (n + 1)) :
-    pairThreeHoleBlock Fq i₀ i₁ ha hb hc
+    pair3HoleBlock Fq i₀ i₁ ha hb hc
       (applyPhpRestriction Fq ρ (phpPigeonTotality Fq i)) = 0 := by
   rw [applyPhpRestriction_pigeonTotality]
   by_cases hPig : i ∈ livePigeons ρ
-  · simp [hPig, map_sub, map_sum, pairThreeHoleBlock_one, pairThreeHoleBlock_X]
+  · simp [hPig, map_sub, map_sum, pair3HoleBlock_one, pair3HoleBlock_X]
   · simp [hPig]
 
-/-- Crucially, `pairThreeHoleBlock Fq i₀ i₁ ha hb hc` evaluated on `(X p')^ρ * (totality i)^ρ`
+/-- Crucially, `pair3HoleBlock Fq i₀ i₁ ha hb hc` evaluated on `(X p')^ρ * (totality i)^ρ`
 depends ONLY on `(i₀, i₁, ha)` and is independent of `(hb, hc)` whenever `ha, hb, hc ∈ liveHoles ρ`
 are pairwise distinct! -/
-lemma pairThreeHoleBlock_X_mul_restricted_totality (Fq : Type*) [CommRing Fq] {n m : ℕ}
+lemma pair3HoleBlock_X_mul_restricted_totality (Fq : Type*) [CommRing Fq] {n m : ℕ}
     (ρ : PhpRestriction n m) {i₀ i₁ : Fin (n + 1)} (hLt₀ : i₀ < i₁)
     {ha hb hc : Fin n}
     (hha : ha ∈ liveHoles ρ) (hhb : hb ∈ liveHoles ρ) (hhc : hc ∈ liveHoles ρ)
     (hab : ha ≠ hb) (hac : ha ≠ hc) (_hbc : hb ≠ hc)
     (p' : PhpVar n) (i : Fin (n + 1)) :
-    pairThreeHoleBlock Fq i₀ i₁ ha hb hc
+    pair3HoleBlock Fq i₀ i₁ ha hb hc
       (applyPhpRestriction Fq ρ (MvPolynomial.X p') *
         applyPhpRestriction Fq ρ (phpPigeonTotality Fq i)) =
       if i ∈ livePigeons ρ ∧ p'.1 ∈ livePigeons ρ ∧ p'.2 ∈ liveHoles ρ ∧
@@ -2688,22 +2688,22 @@ lemma pairThreeHoleBlock_X_mul_restricted_totality (Fq : Type*) [CommRing Fq] {n
     · have hNotPigP : p'.1 ∉ livePigeons ρ := by rw [mem_livePigeons_iff, hSome]; simp
       simp only [hSome, ↓reduceIte, one_mul, hNotPigP, false_and]
       simpa [applyPhpRestriction_pigeonTotality, hPigI] using
-        pairThreeHoleBlock_restricted_totality Fq ρ i₀ i₁ ha hb hc i
+        pair3HoleBlock_restricted_totality Fq ρ i₀ i₁ ha hb hc i
     · by_cases hLiveP : p'.1 ∈ livePigeons ρ ∧ p'.2 ∈ liveHoles ρ
       · rcases p' with ⟨i', j'⟩
         rcases hLiveP with ⟨hPigI', hHoleJ'⟩
         simp only [hSome, ↓reduceIte, hPigI', hHoleJ', and_self, true_and, mul_sub, mul_one,
-          Finset.mul_sum, map_sub, map_sum, pairThreeHoleBlock_X, zero_sub]
+          Finset.mul_sum, map_sub, map_sum, pair3HoleBlock_X, zero_sub]
         by_cases hEqI : i' = i
         · subst hEqI
           have hNoPair : ¬ ((i' = i₀ ∧ i' = i₁) ∨ (i' = i₁ ∧ i' = i₀)) := by
             rintro (⟨rfl, h⟩ | ⟨rfl, h⟩) <;> exact (ne_of_lt hLt₀) (by omega)
           simp only [hNoPair, false_and, ↓reduceIte]
           have hZeroSum : (∑ j ∈ liveHoles ρ,
-              pairThreeHoleBlock Fq i₀ i₁ ha hb hc
+              pair3HoleBlock Fq i₀ i₁ ha hb hc
                 (MvPolynomial.X (i', j') * MvPolynomial.X (i', j))) = 0 := by
             refine Finset.sum_eq_zero fun j _ => ?_
-            exact pairThreeHoleBlock_holeCollision Fq (ne_of_lt hLt₀) ha hb hc i' j' j
+            exact pair3HoleBlock_holeCollision Fq (ne_of_lt hLt₀) ha hb hc i' j' j
           rw [hZeroSum, neg_zero]
         · rcases lt_or_gt_of_ne hEqI with hLt | hGt
           · have hOrIff : ((i' = i₀ ∧ i = i₁) ∨ (i' = i₁ ∧ i = i₀)) ↔ (i' = i₀ ∧ i = i₁) := by
@@ -2714,7 +2714,7 @@ lemma pairThreeHoleBlock_X_mul_restricted_totality (Fq : Type*) [CommRing Fq] {n
               · exact Or.inl
             simp only [hOrIff]
             have hTerm : ∀ j ∈ liveHoles ρ,
-                pairThreeHoleBlock Fq i₀ i₁ ha hb hc
+                pair3HoleBlock Fq i₀ i₁ ha hb hc
                   (MvPolynomial.X (i', j') * MvPolynomial.X (i, j)) =
                 if i' = i₀ ∧ i = i₁ then
                   (if j' = ha ∧ j = hc then 1 else 0) +
@@ -2722,7 +2722,7 @@ lemma pairThreeHoleBlock_X_mul_restricted_totality (Fq : Type*) [CommRing Fq] {n
                   (if j' = hb ∧ j = hc then 1 else 0)
                 else 0 := by
               intro j _
-              exact pairThreeHoleBlock_mul_X_of_lt Fq hLt₀ ha hb hc hLt j' j
+              exact pair3HoleBlock_mul_X_of_lt Fq hLt₀ ha hb hc hLt j' j
             rw [Finset.sum_congr rfl hTerm]
             by_cases hPair : i' = i₀ ∧ i = i₁
             · simp only [hPair, ↓reduceIte, true_and]
@@ -2760,7 +2760,7 @@ lemma pairThreeHoleBlock_X_mul_restricted_totality (Fq : Type*) [CommRing Fq] {n
               · exact Or.inr
             simp only [hOrIff]
             have hTerm : ∀ j ∈ liveHoles ρ,
-                pairThreeHoleBlock Fq i₀ i₁ ha hb hc
+                pair3HoleBlock Fq i₀ i₁ ha hb hc
                   (MvPolynomial.X (i', j') * MvPolynomial.X (i, j)) =
                 if i = i₀ ∧ i' = i₁ then
                   (if j = ha ∧ j' = hc then 1 else 0) +
@@ -2769,7 +2769,7 @@ lemma pairThreeHoleBlock_X_mul_restricted_totality (Fq : Type*) [CommRing Fq] {n
                 else 0 := by
               intro j _
               rw [mul_comm]
-              exact pairThreeHoleBlock_mul_X_of_lt Fq hLt₀ ha hb hc hGt j j'
+              exact pair3HoleBlock_mul_X_of_lt Fq hLt₀ ha hb hc hGt j j'
             rw [Finset.sum_congr rfl hTerm]
             by_cases hPair : i' = i₁ ∧ i = i₀
             · rcases hPair with ⟨rfl, rfl⟩
@@ -2811,13 +2811,13 @@ lemma pairThreeHoleBlock_X_mul_restricted_totality (Fq : Type*) [CommRing Fq] {n
 uses `{h₀, h₂, h₃}` on all live-pigeon pairs except `(i₀, i₁)` (`i₀ < i₁`), where it swaps in
 `{h₀, h₁, h₂}`. Valid and division-free over **every** field `Fq` (including characteristic `2`,
 avoiding the `C(5, 2) = 10 ≡ 0 (mod 2)` parity cancellation of symmetric designs). -/
-noncomputable def selectiveDegreeTwoPhpDesign (Fq : Type*) [CommRing Fq] {n m : ℕ}
+noncomputable def selectiveDegree2PhpDesign (Fq : Type*) [CommRing Fq] {n m : ℕ}
     (ρ : PhpRestriction n m) (i₀ i₁ : Fin (n + 1)) (h₀ h₁ h₂ h₃ : Fin n) :
     MvPolynomial (PhpVar n) Fq →ₗ[Fq] Fq :=
-  explicitDegreeTwoPhpDesign Fq ρ h₀ h₂ h₃ +
-    (pairThreeHoleBlock Fq i₀ i₁ h₀ h₁ h₂ - pairThreeHoleBlock Fq i₀ i₁ h₀ h₂ h₃)
+  explicitDegree2PhpDesign Fq ρ h₀ h₂ h₃ +
+    (pair3HoleBlock Fq i₀ i₁ h₀ h₁ h₂ - pair3HoleBlock Fq i₀ i₁ h₀ h₂ h₃)
 
-theorem isPhpRestrictedDesign_selectiveDegreeTwoPhpDesign {Fq : Type*} [Field Fq] {n m : ℕ}
+theorem isPhpRestrictedDesign_selectiveDegree2PhpDesign {Fq : Type*} [Field Fq] {n m : ℕ}
     (hn : 1 ≤ n) (ρ : PhpRestriction n m)
     {i₀ i₁ : Fin (n + 1)} (hLt₀ : i₀ < i₁)
     {h₀ h₁ h₂ h₃ : Fin n}
@@ -2825,15 +2825,15 @@ theorem isPhpRestrictedDesign_selectiveDegreeTwoPhpDesign {Fq : Type*} [Field Fq
     (hh₂ : h₂ ∈ liveHoles ρ) (hh₃ : h₃ ∈ liveHoles ρ)
     (h₀₁ : h₀ ≠ h₁) (h₀₂ : h₀ ≠ h₂) (h₀₃ : h₀ ≠ h₃)
     (h₁₂ : h₁ ≠ h₂) (h₂₃ : h₂ ≠ h₃) :
-    IsPhpRestrictedDesign 2 ρ (selectiveDegreeTwoPhpDesign Fq ρ i₀ i₁ h₀ h₁ h₂ h₃) := by
+    IsPhpRestrictedDesign 2 ρ (selectiveDegree2PhpDesign Fq ρ i₀ i₁ h₀ h₁ h₂ h₃) := by
   refine ⟨?_, ?_⟩
-  · simp [selectiveDegreeTwoPhpDesign, explicitDegreeTwoPhpDesign_one, pairThreeHoleBlock_one]
+  · simp [selectiveDegree2PhpDesign, explicitDegree2PhpDesign_one, pair3HoleBlock_one]
   · intro v hv
-    dsimp only [selectiveDegreeTwoPhpDesign]
+    dsimp only [selectiveDegree2PhpDesign]
     rw [LinearMap.add_apply,
-      explicitDegreeTwoPhpDesign_vanishes_on_restrictedPc hn ρ hh₀ hh₂ hh₃ h₀₂ h₀₃ h₂₃ hv,
+      explicitDegree2PhpDesign_vanishes_on_restrictedPc hn ρ hh₀ hh₂ hh₃ h₀₂ h₀₃ h₂₃ hv,
       zero_add]
-    let ΔL := pairThreeHoleBlock Fq i₀ i₁ h₀ h₁ h₂ - pairThreeHoleBlock Fq i₀ i₁ h₀ h₂ h₃
+    let ΔL := pair3HoleBlock Fq i₀ i₁ h₀ h₁ h₂ - pair3HoleBlock Fq i₀ i₁ h₀ h₂ h₃
     rcases Submodule.mem_map.mp hv with ⟨u, hu, rfl⟩
     change (ΔL.comp (applyPhpRestriction Fq ρ).toLinearMap) u = 0
     rw [← LinearMap.mem_ker]
@@ -2852,7 +2852,7 @@ theorem isPhpRestrictedDesign_selectiveDegreeTwoPhpDesign {Fq : Type*} [Field Fq
       · subst hg; simp
       · rcases hf with (⟨a₁, a₂, j, hNe, rfl⟩ | ⟨i, j₁, j₂, hNe, rfl⟩ | ⟨i, rfl⟩ | ⟨p, rfl⟩)
         · have hDegG : g.totalDegree = 0 :=
-            totalDegree_eq_zero_of_mul_expPair_le_two hg (a₁, j) (a₂, j) hDeg
+            totalDegree_eq_zero_of_mul_expPair_le_2 hg (a₁, j) (a₂, j) hDeg
           rw [MvPolynomial.as_sum g, Finset.sum_mul, map_sum, map_sum]
           refine Finset.sum_eq_zero fun e he => ?_
           have heDeg : e.sum (fun _ v => v) = 0 := by
@@ -2862,12 +2862,12 @@ theorem isPhpRestrictedDesign_selectiveDegreeTwoPhpDesign {Fq : Type*} [Field Fq
           · rw [MvPolynomial.monomial_zero', map_mul, hApplyCSmul, map_smul,
               applyPhpRestriction_pigeonCollision Fq ρ hNe j]
             split_ifs
-            · simp [ΔL, pairThreeHoleBlock_pigeonCollision Fq hLt₀ h₀₁ h₀₂ h₁₂ hNe j,
-                pairThreeHoleBlock_pigeonCollision Fq hLt₀ h₀₂ h₀₃ h₂₃ hNe j]
+            · simp [ΔL, pair3HoleBlock_pigeonCollision Fq hLt₀ h₀₁ h₀₂ h₁₂ hNe j,
+                pair3HoleBlock_pigeonCollision Fq hLt₀ h₀₂ h₀₃ h₂₃ hNe j]
             · simp
           · simp [expSingle] at heDeg
         · have hDegG : g.totalDegree = 0 :=
-            totalDegree_eq_zero_of_mul_expPair_le_two hg (i, j₁) (i, j₂) hDeg
+            totalDegree_eq_zero_of_mul_expPair_le_2 hg (i, j₁) (i, j₂) hDeg
           rw [MvPolynomial.as_sum g, Finset.sum_mul, map_sum, map_sum]
           refine Finset.sum_eq_zero fun e he => ?_
           have heDeg : e.sum (fun _ v => v) = 0 := by
@@ -2877,17 +2877,17 @@ theorem isPhpRestrictedDesign_selectiveDegreeTwoPhpDesign {Fq : Type*} [Field Fq
           · rw [MvPolynomial.monomial_zero', map_mul, hApplyCSmul, map_smul,
               applyPhpRestriction_holeCollision Fq ρ i hNe]
             split_ifs
-            · simp [ΔL, pairThreeHoleBlock_holeCollision Fq (ne_of_lt hLt₀)]
+            · simp [ΔL, pair3HoleBlock_holeCollision Fq (ne_of_lt hLt₀)]
             · simp
           · simp [expSingle] at heDeg
         · have hDegG : g.totalDegree ≤ 1 :=
-            totalDegree_le_one_of_mul_pigeonTotality_le_two hn hg i hDeg
+            totalDegree_le_one_of_mul_pigeonTotality_le_2 hn hg i hDeg
           rw [MvPolynomial.as_sum g, Finset.sum_mul, map_sum, map_sum]
           refine Finset.sum_eq_zero fun e he => ?_
           have heDeg : e.sum (fun _ v => v) ≤ 1 := le_trans (MvPolynomial.le_totalDegree he) hDegG
           rcases monomial_eq_one_or_X_of_degree_le_one heDeg with rfl | ⟨p', rfl⟩
           · rw [MvPolynomial.monomial_zero', map_mul, hApplyCSmul, map_smul]
-            simp [ΔL, pairThreeHoleBlock_restricted_totality]
+            simp [ΔL, pair3HoleBlock_restricted_totality]
           · have hMon : MvPolynomial.monomial (expSingle p') (g.coeff (expSingle p')) =
                 MvPolynomial.C (g.coeff (expSingle p')) * MvPolynomial.X p' := by
               rw [X_eq_monomial_expSingle, MvPolynomial.C_mul_monomial, mul_one]
@@ -2897,11 +2897,11 @@ theorem isPhpRestrictedDesign_selectiveDegreeTwoPhpDesign {Fq : Type*} [Field Fq
                 applyPhpRestriction Fq ρ (phpPigeonTotality Fq i)) = 0
             dsimp only [ΔL]
             rw [LinearMap.sub_apply,
-              pairThreeHoleBlock_X_mul_restricted_totality Fq ρ hLt₀ hh₀ hh₁ hh₂ h₀₁ h₀₂ h₁₂ p' i,
-              pairThreeHoleBlock_X_mul_restricted_totality Fq ρ hLt₀ hh₀ hh₂ hh₃ h₀₂ h₀₃ h₂₃ p' i,
+              pair3HoleBlock_X_mul_restricted_totality Fq ρ hLt₀ hh₀ hh₁ hh₂ h₀₁ h₀₂ h₁₂ p' i,
+              pair3HoleBlock_X_mul_restricted_totality Fq ρ hLt₀ hh₀ hh₂ hh₃ h₀₂ h₀₃ h₂₃ p' i,
               sub_self, smul_zero]
         · have hDegG : g.totalDegree = 0 :=
-            totalDegree_eq_zero_of_mul_boolAxiom_le_two hg p hDeg
+            totalDegree_eq_zero_of_mul_boolAxiom_le_2 hg p hDeg
           rw [MvPolynomial.as_sum g, Finset.sum_mul, map_sum, map_sum]
           refine Finset.sum_eq_zero fun e he => ?_
           have heDeg : e.sum (fun _ v => v) = 0 := by
@@ -2911,68 +2911,68 @@ theorem isPhpRestrictedDesign_selectiveDegreeTwoPhpDesign {Fq : Type*} [Field Fq
           · rw [MvPolynomial.monomial_zero', map_mul, hApplyCSmul, map_smul,
               applyPhpRestriction_boolAxiom Fq ρ p]
             split_ifs
-            · simp [ΔL, phpBoolAxiom, map_sub, pairThreeHoleBlock_X_sq Fq (ne_of_lt hLt₀),
-                pairThreeHoleBlock_X]
+            · simp [ΔL, phpBoolAxiom, map_sub, pair3HoleBlock_X_sq Fq (ne_of_lt hLt₀),
+                pair3HoleBlock_X]
             · simp
           · simp [expSingle] at heDeg
     exact hSpanLe hu
 
 /-- Over **every** field `Fq`, `(phpHoleSum Fq h₀, phpHoleSum Fq h₁)` is a genuine degree-`≤ 2`
-conflict pair for `(ρ, selectiveDegreeTwoPhpDesign Fq ρ i₀ i₁ h₀ h₁ h₂ h₃)`. -/
-theorem isPhpConflictPair_phpHoleSum_selectiveDegreeTwoPhpDesign
+conflict pair for `(ρ, selectiveDegree2PhpDesign Fq ρ i₀ i₁ h₀ h₁ h₂ h₃)`. -/
+theorem isPhpConflictPair_phpHoleSum_selectiveDegree2PhpDesign
     {Fq : Type*} [Field Fq] {n m : ℕ} (ρ : PhpRestriction n m)
     {i₀ i₁ : Fin (n + 1)} (hi₀ : i₀ ∈ livePigeons ρ) (hi₁ : i₁ ∈ livePigeons ρ) (hLt₀ : i₀ < i₁)
     {h₀ h₁ h₂ h₃ : Fin n}
     (hh₀ : h₀ ∈ liveHoles ρ) (hh₁ : h₁ ∈ liveHoles ρ)
     (h₀₁ : h₀ ≠ h₁) (h₀₂ : h₀ ≠ h₂) (h₁₂ : h₁ ≠ h₂) (h₁₃ : h₁ ≠ h₃) :
-    isPhpConflictPair 2 ρ (selectiveDegreeTwoPhpDesign Fq ρ i₀ i₁ h₀ h₁ h₂ h₃)
+    isPhpConflictPair 2 ρ (selectiveDegree2PhpDesign Fq ρ i₀ i₁ h₀ h₁ h₂ h₃)
       (phpHoleSum Fq h₀) (phpHoleSum Fq h₁) := by
-  refine ⟨totalDegree_phpHoleSum_mul_le_two Fq h₀ h₁, ?_⟩
-  let L := selectiveDegreeTwoPhpDesign Fq ρ i₀ i₁ h₀ h₁ h₂ h₃
+  refine ⟨totalDegree_phpHoleSum_mul_le_2 Fq h₀ h₁, ?_⟩
+  let L := selectiveDegree2PhpDesign Fq ρ i₀ i₁ h₀ h₁ h₂ h₃
   have hEvalG₁ : L (applyPhpRestriction Fq ρ (phpHoleSum Fq h₁)) = 0 := by
     rw [applyPhpRestriction_phpHoleSum_of_liveHole Fq ρ hh₁, map_sum]
     refine Finset.sum_eq_zero fun i _ => ?_
-    simp [L, selectiveDegreeTwoPhpDesign, explicitDegreeTwoPhpDesign_X, h₀₁.symm,
-      pairThreeHoleBlock_X]
+    simp [L, selectiveDegree2PhpDesign, explicitDegree2PhpDesign_X, h₀₁.symm,
+      pair3HoleBlock_X]
   have hBaseZero : ∀ a b : Fin (n + 1),
-      explicitDegreeTwoPhpDesign Fq ρ h₀ h₂ h₃
+      explicitDegree2PhpDesign Fq ρ h₀ h₂ h₃
         (MvPolynomial.X (a, h₀) * MvPolynomial.X (b, h₁)) = 0 := by
     intro a b
     by_cases hEq : a = b
     · subst hEq
-      exact explicitDegreeTwoPhpDesign_holeCollision Fq ρ h₀ h₂ h₃ a h₀₁
+      exact explicitDegree2PhpDesign_holeCollision Fq ρ h₀ h₂ h₃ a h₀₁
     · rcases lt_or_gt_of_ne hEq with hLt | hGt
-      · rw [explicitDegreeTwoPhpDesign_mul_X_of_lt Fq ρ h₀ h₂ h₃ hLt h₀ h₁]
+      · rw [explicitDegree2PhpDesign_mul_X_of_lt Fq ρ h₀ h₂ h₃ hLt h₀ h₁]
         simp [h₁₃, h₀₁.symm]
-      · rw [mul_comm, explicitDegreeTwoPhpDesign_mul_X_of_lt Fq ρ h₀ h₂ h₃ hGt h₁ h₀]
+      · rw [mul_comm, explicitDegree2PhpDesign_mul_X_of_lt Fq ρ h₀ h₂ h₃ hGt h₁ h₀]
         simp [h₀₁.symm, h₁₂]
-  have hBlockTwoZero : ∀ a b : Fin (n + 1),
-      pairThreeHoleBlock Fq i₀ i₁ h₀ h₂ h₃
+  have hBlock2Zero : ∀ a b : Fin (n + 1),
+      pair3HoleBlock Fq i₀ i₁ h₀ h₂ h₃
         (MvPolynomial.X (a, h₀) * MvPolynomial.X (b, h₁)) = 0 := by
     intro a b
     by_cases hEq : a = b
     · subst hEq
-      exact pairThreeHoleBlock_holeCollision Fq (ne_of_lt hLt₀) h₀ h₂ h₃ a h₀ h₁
+      exact pair3HoleBlock_holeCollision Fq (ne_of_lt hLt₀) h₀ h₂ h₃ a h₀ h₁
     · rcases lt_or_gt_of_ne hEq with hLt | hGt
-      · rw [pairThreeHoleBlock_mul_X_of_lt Fq hLt₀ h₀ h₂ h₃ hLt h₀ h₁]
+      · rw [pair3HoleBlock_mul_X_of_lt Fq hLt₀ h₀ h₂ h₃ hLt h₀ h₁]
         simp [h₁₃, h₀₁.symm]
-      · rw [mul_comm, pairThreeHoleBlock_mul_X_of_lt Fq hLt₀ h₀ h₂ h₃ hGt h₁ h₀]
+      · rw [mul_comm, pair3HoleBlock_mul_X_of_lt Fq hLt₀ h₀ h₂ h₃ hGt h₁ h₀]
         simp [h₀₁.symm, h₁₂]
-  have hBlockOneEval : ∀ a b : Fin (n + 1),
-      pairThreeHoleBlock Fq i₀ i₁ h₀ h₁ h₂
+  have hBlock1Eval : ∀ a b : Fin (n + 1),
+      pair3HoleBlock Fq i₀ i₁ h₀ h₁ h₂
         (MvPolynomial.X (a, h₀) * MvPolynomial.X (b, h₁)) =
       if a = i₁ ∧ b = i₀ then 1 else 0 := by
     intro a b
     by_cases hEq : a = b
     · subst hEq
       have hNot : ¬ (a = i₁ ∧ a = i₀) := by rintro ⟨rfl, h⟩; exact (ne_of_lt hLt₀) h.symm
-      rw [pairThreeHoleBlock_holeCollision Fq (ne_of_lt hLt₀) h₀ h₁ h₂ a h₀ h₁]
+      rw [pair3HoleBlock_holeCollision Fq (ne_of_lt hLt₀) h₀ h₁ h₂ a h₀ h₁]
       simp [hNot]
     · rcases lt_or_gt_of_ne hEq with hLt | hGt
       · have hNot : ¬ (a = i₁ ∧ b = i₀) := by rintro ⟨rfl, rfl⟩; omega
-        rw [pairThreeHoleBlock_mul_X_of_lt Fq hLt₀ h₀ h₁ h₂ hLt h₀ h₁]
+        rw [pair3HoleBlock_mul_X_of_lt Fq hLt₀ h₀ h₁ h₂ hLt h₀ h₁]
         simp [hNot, h₁₂, h₀₁]
-      · rw [mul_comm, pairThreeHoleBlock_mul_X_of_lt Fq hLt₀ h₀ h₁ h₂ hGt h₁ h₀]
+      · rw [mul_comm, pair3HoleBlock_mul_X_of_lt Fq hLt₀ h₀ h₁ h₂ hGt h₁ h₀]
         by_cases hHit : b = i₀ ∧ a = i₁
         · rcases hHit with ⟨rfl, rfl⟩
           simp [h₀₁.symm, h₀₂]
@@ -2992,8 +2992,8 @@ theorem isPhpConflictPair_phpHoleSum_selectiveDegreeTwoPhpDesign
           L (MvPolynomial.X (a, h₀) * MvPolynomial.X (b, h₁)) =
             if a = i₁ ∧ b = i₀ then 1 else 0 := by
         intro b _
-        dsimp only [L, selectiveDegreeTwoPhpDesign]
-        rw [LinearMap.add_apply, LinearMap.sub_apply, hBaseZero, hBlockTwoZero, hBlockOneEval]
+        dsimp only [L, selectiveDegree2PhpDesign]
+        rw [LinearMap.add_apply, LinearMap.sub_apply, hBaseZero, hBlock2Zero, hBlock1Eval]
         ring
       rw [Finset.sum_congr rfl hInner]
       by_cases ha : a = i₁
@@ -3017,7 +3017,7 @@ theorem isPhpConflictPair_phpHoleSum_selectiveDegreeTwoPhpDesign
 /-- For every `4 ≤ n`, every pair of distinct holes `j₀ ≠ j₁`, and every `5`-element pigeon subset
 `D ⊆ Fin (n + 1)`, there exists `ρ ∈ PhpRestriction n 4` (`Res(n, 2)`) whose live pigeons equal `D`
 and whose live holes contain `{j₀, j₁}` along with two further distinct holes `h₂, h₃`. -/
-lemma exists_phpRestriction_with_livePigeons_and_four_liveHoles {n : ℕ} (hn : 4 ≤ n)
+lemma exists_phpRestriction_with_livePigeons_and_4_liveHoles {n : ℕ} (hn : 4 ≤ n)
     {j₀ j₁ : Fin n} (h₀₁ : j₀ ≠ j₁) (D : Finset (Fin (n + 1))) (hCardD : D.card = 5) :
     ∃ (ρ : PhpRestriction n 4) (h₂ h₃ : Fin n),
       livePigeons ρ = D ∧
@@ -3135,10 +3135,10 @@ over **every** finite field `Fq`, for every `4 ≤ n`, every `j₀ ≠ j₁`, an
 search tree `T'` satisfying Krajíček's Lemma 4.4 specification on `(phpHoleSum Fq j₀, phpHoleSum Fq j₁)`
 over `Res(n, 2)` (`PhpRestriction n 4`), `n - 3 ≤ |Fq|^e` (hence `T'` cannot delete its `Ω(log n)`
 queries as a constant-label tree can). -/
-theorem lemmaFourTree_depth_unprunable_lower_bound
+theorem lemma4Tree_depth_unprunable_lower_bound
     {Fq : Type*} [Field Fq] [Fintype Fq] {n e : ℕ}
     (hn : 4 ≤ n) {j₀ j₁ : Fin n} (h₀₁ : j₀ ≠ j₁) (T' : PhpSearchTree Fq n e)
-    (hLemmaFour : SatisfiesKrajicekLemmaFour (m := 4) 2
+    (hLemma4 : SatisfiesKrajicekLemma4 (m := 4) 2
       (phpHoleSum Fq j₀) (phpHoleSum Fq j₁) T') :
     n - 3 ≤ (Fintype.card Fq) ^ e := by
   classical
@@ -3156,19 +3156,19 @@ theorem lemmaFourTree_depth_unprunable_lower_bound
       Fintype.card_fin]
     omega
   rcases Finset.exists_subset_card_eq hComplCard with ⟨D, hDSub, hDCard⟩
-  rcases exists_phpRestriction_with_livePigeons_and_four_liveHoles hn h₀₁ D hDCard with
+  rcases exists_phpRestriction_with_livePigeons_and_4_liveHoles hn h₀₁ D hDCard with
     ⟨ρ, h₂, h₃, hLiveP, hj₀H, hj₁H, hh₂H, hh₃H, hj₀₂, hj₀₃, hj₁₂, hj₁₃, hh₂₃⟩
   rcases exists_two_lt_in_finset (D := D) (by omega) with ⟨i₀, i₁, hi₀D, hi₁D, hLt₀⟩
   have hi₀P : i₀ ∈ livePigeons ρ := by rwa [hLiveP]
   have hi₁P : i₁ ∈ livePigeons ρ := by rwa [hLiveP]
-  let L := selectiveDegreeTwoPhpDesign Fq ρ i₀ i₁ j₀ j₁ h₂ h₃
+  let L := selectiveDegree2PhpDesign Fq ρ i₀ i₁ j₀ j₁ h₂ h₃
   have hDes : IsPhpRestrictedDesign 2 ρ L :=
-    isPhpRestrictedDesign_selectiveDegreeTwoPhpDesign (by omega) ρ hLt₀
+    isPhpRestrictedDesign_selectiveDegree2PhpDesign (by omega) ρ hLt₀
       hj₀H hj₁H hh₂H hh₃H h₀₁ hj₀₂ hj₀₃ hj₁₂ hh₂₃
   have hConf : isPhpConflictPair 2 ρ L (phpHoleSum Fq j₀) (phpHoleSum Fq j₁) :=
-    isPhpConflictPair_phpHoleSum_selectiveDegreeTwoPhpDesign ρ hi₀P hi₁P hLt₀
+    isPhpConflictPair_phpHoleSum_selectiveDegree2PhpDesign ρ hi₀P hi₁P hLt₀
       hj₀H hj₁H h₀₁ hj₀₂ hj₁₂ hj₁₃
-  have hOutLive := (hLemmaFour ρ L hDes hConf).1
+  have hOutLive := (hLemma4 ρ L hDes hConf).1
   rw [hLiveP] at hOutLive
   have hOutInLeaf : (evalPhpSearchTree ρ L T').1 ∈ leafPigeons := by
     rw [← phpTreeLabel_evalPhpTreePath ρ L T']
@@ -3270,7 +3270,7 @@ lemma applyPhpRestriction_phpHoleIntervalSum_of_not_liveHole (Fq : Type*) [CommR
 /-- Recursive `k`-step binary-search subtree of depth `2 * k` from Krajíček's Lemma 4.4:
 given the root evaluation `v₁ = ω(phpHoleSum Fq j₁)`, bisects `[lo, hi)` by querying
 `uLeft = phpHoleIntervalSum Fq j₀ lo mid` and `uLeft * phpHoleSum Fq j₁` (both of degree `≤ 2`). -/
-noncomputable def lemmaFourBisectTree (Fq : Type*) [CommRing Fq] {n : ℕ}
+noncomputable def lemma4BisectTree (Fq : Type*) [CommRing Fq] {n : ℕ}
     (j₀ j₁ : Fin n) (v₁ : Fq) :
     ∀ (k lo hi : ℕ), lo < hi → hi ≤ n + 1 → PhpSearchTree Fq n (2 * k)
   | 0, lo, _, hLt, hHi => .leaf (⟨lo, Nat.lt_of_lt_of_le hLt hHi⟩, j₀)
@@ -3282,58 +3282,58 @@ noncomputable def lemmaFourBisectTree (Fq : Type*) [CommRing Fq] {n : ℕ}
           classical
           exact
             if hLeft : aProd ≠ aU * v₁ ∧ lo < mid then
-              lemmaFourBisectTree Fq j₀ j₁ v₁ k lo mid hLeft.2 (by omega)
+              lemma4BisectTree Fq j₀ j₁ v₁ k lo mid hLeft.2 (by omega)
             else
-              lemmaFourBisectTree Fq j₀ j₁ v₁ k mid hi (by omega) hHi))
+              lemma4BisectTree Fq j₀ j₁ v₁ k mid hi (by omega) hHi))
 
 /-- **Literal Unpadded Krajíček Lemma 4.4 Binary-Search Tree (`PhpSearchTree Fq n (2 * k + 1)`)**:
 queries `phpHoleSum Fq j₁` at the root, then performs `k` bisection rounds (`2^k ≥ n + 1`) to
 isolate a live variable `(i, j₀) ∈ D^ρ × R^ρ` whenever `(phpHoleSum Fq j₀, phpHoleSum Fq j₁)`
 is a conflict pair for `ω = (ρ, L)`. -/
-noncomputable def lemmaFourHoleSumTree (Fq : Type*) [CommRing Fq] {n : ℕ}
+noncomputable def lemma4HoleSumTree (Fq : Type*) [CommRing Fq] {n : ℕ}
     (j₀ j₁ : Fin n) (k : ℕ) : PhpSearchTree Fq n (2 * k + 1) :=
   .query (phpHoleSum Fq j₁) (fun v₁ =>
-    lemmaFourBisectTree Fq j₀ j₁ v₁ k 0 (n + 1) (Nat.zero_lt_succ n) (le_refl (n + 1)))
+    lemma4BisectTree Fq j₀ j₁ v₁ k 0 (n + 1) (Nat.zero_lt_succ n) (le_refl (n + 1)))
 
-lemma lemmaFourBisectTree_queries_totalDegree_le_two {Fq : Type*} [CommRing Fq] {n : ℕ}
+lemma lemma4BisectTree_queries_totalDegree_le_2 {Fq : Type*} [CommRing Fq] {n : ℕ}
     (j₀ j₁ : Fin n) (v₁ : Fq) :
     ∀ (k lo hi : ℕ) (hLt : lo < hi) (hHi : hi ≤ n + 1)
       (P : Fin (2 * k) → Fq) (t : Fin (2 * k)),
-      (phpPathQueries (lemmaFourBisectTree Fq j₀ j₁ v₁ k lo hi hLt hHi) P t).totalDegree ≤ 2
+      (phpPathQueries (lemma4BisectTree Fq j₀ j₁ v₁ k lo hi hLt hHi) P t).totalDegree ≤ 2
   | 0, _, _, _, _, _, t => t.elim0
   | k + 1, lo, hi, hLt, hHi, P, t => by
       refine Fin.cases (motive := fun t : Fin (2 * k + 1 + 1) =>
-        (phpPathQueries (lemmaFourBisectTree Fq j₀ j₁ v₁ (k + 1) lo hi hLt hHi) P t).totalDegree ≤ 2)
+        (phpPathQueries (lemma4BisectTree Fq j₀ j₁ v₁ (k + 1) lo hi hLt hHi) P t).totalDegree ≤ 2)
         ?_ (fun t₁ => ?_) t
-      · rw [lemmaFourBisectTree, phpPathQueries_query_zero]
+      · rw [lemma4BisectTree, phpPathQueries_query_zero]
         exact le_trans (totalDegree_phpHoleIntervalSum_le_one Fq j₀ lo ((lo + hi) / 2)) (by omega)
       · refine Fin.cases ?_ (fun t₂ => ?_) t₁
-        · rw [lemmaFourBisectTree, phpPathQueries_query_succ, phpPathQueries_query_zero]
+        · rw [lemma4BisectTree, phpPathQueries_query_succ, phpPathQueries_query_zero]
           calc
             (phpHoleIntervalSum Fq j₀ lo ((lo + hi) / 2) * phpHoleSum Fq j₁).totalDegree
               ≤ (phpHoleIntervalSum Fq j₀ lo ((lo + hi) / 2)).totalDegree +
                   (phpHoleSum Fq j₁).totalDegree := MvPolynomial.totalDegree_mul _ _
             _ ≤ 1 + 1 := Nat.add_le_add (totalDegree_phpHoleIntervalSum_le_one Fq j₀ _ _)
                 (totalDegree_phpHoleSum_le_one Fq j₁)
-        · rw [lemmaFourBisectTree, phpPathQueries_query_succ, phpPathQueries_query_succ]
+        · rw [lemma4BisectTree, phpPathQueries_query_succ, phpPathQueries_query_succ]
           split_ifs with hLeft
-          · exact lemmaFourBisectTree_queries_totalDegree_le_two j₀ j₁ v₁ k lo ((lo + hi) / 2)
+          · exact lemma4BisectTree_queries_totalDegree_le_2 j₀ j₁ v₁ k lo ((lo + hi) / 2)
               hLeft.2 (by omega) (tailPhpPath (tailPhpPath P)) t₂
-          · exact lemmaFourBisectTree_queries_totalDegree_le_two j₀ j₁ v₁ k ((lo + hi) / 2) hi
+          · exact lemma4BisectTree_queries_totalDegree_le_2 j₀ j₁ v₁ k ((lo + hi) / 2) hi
               (by omega) hHi (tailPhpPath (tailPhpPath P)) t₂
 
-/-- Every polynomial queried in `lemmaFourHoleSumTree` has syntactic total degree at most `2`. -/
-theorem lemmaFourHoleSumTree_queries_totalDegree_le_two {Fq : Type*} [CommRing Fq] {n : ℕ}
+/-- Every polynomial queried in `lemma4HoleSumTree` has syntactic total degree at most `2`. -/
+theorem lemma4HoleSumTree_queries_totalDegree_le_2 {Fq : Type*} [CommRing Fq] {n : ℕ}
     (j₀ j₁ : Fin n) (k : ℕ) (P : Fin (2 * k + 1) → Fq) (t : Fin (2 * k + 1)) :
-    (phpPathQueries (lemmaFourHoleSumTree Fq j₀ j₁ k) P t).totalDegree ≤ 2 := by
+    (phpPathQueries (lemma4HoleSumTree Fq j₀ j₁ k) P t).totalDegree ≤ 2 := by
   refine Fin.cases ?_ (fun t₁ => ?_) t
-  · rw [lemmaFourHoleSumTree, phpPathQueries_query_zero]
+  · rw [lemma4HoleSumTree, phpPathQueries_query_zero]
     exact le_trans (totalDegree_phpHoleSum_le_one Fq j₁) (by omega)
-  · rw [lemmaFourHoleSumTree, phpPathQueries_query_succ]
-    exact lemmaFourBisectTree_queries_totalDegree_le_two j₀ j₁ (P 0) k 0 (n + 1)
+  · rw [lemma4HoleSumTree, phpPathQueries_query_succ]
+    exact lemma4BisectTree_queries_totalDegree_le_2 j₀ j₁ (P 0) k 0 (n + 1)
       (Nat.zero_lt_succ n) (le_refl (n + 1)) (tailPhpPath P) t₁
 
-lemma lemmaFourBisectTree_live_of_discrepancy {Fq : Type*} [CommRing Fq] {n m : ℕ}
+lemma lemma4BisectTree_live_of_discrepancy {Fq : Type*} [CommRing Fq] {n m : ℕ}
     (ρ : PhpRestriction n m) (L : MvPolynomial (PhpVar n) Fq →ₗ[Fq] Fq) (hOne : L 1 = 1)
     (j₀ j₁ : Fin n) :
     ∀ (k lo hi : ℕ) (hLt : lo < hi) (hHi : hi ≤ n + 1),
@@ -3342,15 +3342,15 @@ lemma lemmaFourBisectTree_live_of_discrepancy {Fq : Type*} [CommRing Fq] {n m : 
         L (applyPhpRestriction Fq ρ (phpHoleIntervalSum Fq j₀ lo hi)) *
           L (applyPhpRestriction Fq ρ (phpHoleSum Fq j₁)) →
       (evalPhpSearchTree ρ L
-          (lemmaFourBisectTree Fq j₀ j₁ (L (applyPhpRestriction Fq ρ (phpHoleSum Fq j₁)))
+          (lemma4BisectTree Fq j₀ j₁ (L (applyPhpRestriction Fq ρ (phpHoleSum Fq j₁)))
             k lo hi hLt hHi)).1 ∈ livePigeons ρ ∧
         (evalPhpSearchTree ρ L
-          (lemmaFourBisectTree Fq j₀ j₁ (L (applyPhpRestriction Fq ρ (phpHoleSum Fq j₁)))
+          (lemma4BisectTree Fq j₀ j₁ (L (applyPhpRestriction Fq ρ (phpHoleSum Fq j₁)))
             k lo hi hLt hHi)).2 ∈ liveHoles ρ
   | 0, lo, hi, hLt, hHi, hLen, hDisc => by
       have hEqHi : hi = lo + 1 := by simp at hLen; omega
       subst hEqHi
-      dsimp only [lemmaFourBisectTree, evalPhpSearchTree]
+      dsimp only [lemma4BisectTree, evalPhpSearchTree]
       rw [phpHoleIntervalSum_singleton Fq j₀ (Nat.lt_of_lt_of_le hLt hHi)] at hDisc
       by_contra hNotLive
       have hScalar := restrictedPhpVar_eq_C_of_not_live Fq ρ
@@ -3377,12 +3377,12 @@ lemma lemmaFourBisectTree_live_of_discrepancy {Fq : Type*} [CommRing Fq] {n m : 
       have hLoMid : lo ≤ mid := by omega
       have hMidHi : mid ≤ hi := by omega
       have hSplit := phpHoleIntervalSum_split Fq j₀ hLoMid hMidHi
-      rw [lemmaFourBisectTree, evalPhpSearchTree_query, evalPhpSearchTree_query]
+      rw [lemma4BisectTree, evalPhpSearchTree_query, evalPhpSearchTree_query]
       split_ifs with hLeftCond
       · have hLeftLen : mid - lo ≤ 2 ^ k := by
           have hPow : 2 ^ (k + 1) = 2 * 2 ^ k := by ring
           omega
-        exact lemmaFourBisectTree_live_of_discrepancy ρ L hOne j₀ j₁ k lo mid hLeftCond.2
+        exact lemma4BisectTree_live_of_discrepancy ρ L hOne j₀ j₁ k lo mid hLeftCond.2
           (by omega) hLeftLen hLeftCond.1
       · have hLeftEq : L (applyPhpRestriction Fq ρ (uLeft * phpHoleSum Fq j₁)) =
             L (applyPhpRestriction Fq ρ uLeft) * v₁ := by
@@ -3412,54 +3412,54 @@ lemma lemmaFourBisectTree_live_of_discrepancy {Fq : Type*} [CommRing Fq] {n m : 
         have hRightLen : hi - mid ≤ 2 ^ k := by
           have hPow : 2 ^ (k + 1) = 2 * 2 ^ k := by ring
           omega
-        exact lemmaFourBisectTree_live_of_discrepancy ρ L hOne j₀ j₁ k mid hi (by omega)
+        exact lemma4BisectTree_live_of_discrepancy ρ L hOne j₀ j₁ k mid hi (by omega)
           hHi hRightLen hRightDisc
 
-/-- **`lemmaFourHoleSumTree` Satisfies Krajíček's Lemma 4.4 Specification Unconditionally**:
+/-- **`lemma4HoleSumTree` Satisfies Krajíček's Lemma 4.4 Specification Unconditionally**:
 whenever `n + 1 ≤ 2 ^ k`, on every `ω = (ρ, L) ∈ Ω(n, d)` for which `(phpHoleSum Fq j₀, phpHoleSum Fq j₁)`
-is a conflict pair, `lemmaFourHoleSumTree` outputs a live variable `(i, j₀) ∈ D^ρ × R^ρ`. -/
-theorem lemmaFourHoleSumTree_satisfies_lemmaFour {Fq : Type*} [CommRing Fq] {n m : ℕ}
+is a conflict pair, `lemma4HoleSumTree` outputs a live variable `(i, j₀) ∈ D^ρ × R^ρ`. -/
+theorem lemma4HoleSumTree_satisfies_lemma4 {Fq : Type*} [CommRing Fq] {n m : ℕ}
     (d : ℕ) (j₀ j₁ : Fin n) {k : ℕ} (hk : n + 1 ≤ 2 ^ k) :
-    SatisfiesKrajicekLemmaFour (m := m) d (phpHoleSum Fq j₀) (phpHoleSum Fq j₁)
-      (lemmaFourHoleSumTree Fq j₀ j₁ k) := by
+    SatisfiesKrajicekLemma4 (m := m) d (phpHoleSum Fq j₀) (phpHoleSum Fq j₁)
+      (lemma4HoleSumTree Fq j₀ j₁ k) := by
   intro ρ L hDes hConf
-  rw [lemmaFourHoleSumTree, evalPhpSearchTree_query]
-  apply lemmaFourBisectTree_live_of_discrepancy ρ L hDes.1 j₀ j₁ k 0 (n + 1)
+  rw [lemma4HoleSumTree, evalPhpSearchTree_query]
+  apply lemma4BisectTree_live_of_discrepancy ρ L hDes.1 j₀ j₁ k 0 (n + 1)
     (Nat.zero_lt_succ n) (le_refl (n + 1)) (by omega)
   rw [phpHoleIntervalSum_zero_full]
   exact hConf.2.symm
 
-lemma lemmaFourBisectTree_leaf_snd_eq {Fq : Type*} [CommRing Fq] {n : ℕ}
+lemma lemma4BisectTree_leaf_snd_eq {Fq : Type*} [CommRing Fq] {n : ℕ}
     (j₀ j₁ : Fin n) (v₁ : Fq) :
     ∀ (k lo hi : ℕ) (hLt : lo < hi) (hHi : hi ≤ n + 1) (P : Fin (2 * k) → Fq),
-      (phpTreeLabel (lemmaFourBisectTree Fq j₀ j₁ v₁ k lo hi hLt hHi) P).2 = j₀
+      (phpTreeLabel (lemma4BisectTree Fq j₀ j₁ v₁ k lo hi hLt hHi) P).2 = j₀
   | 0, _, _, _, _, _ => rfl
   | k + 1, lo, hi, hLt, hHi, P => by
-      rw [lemmaFourBisectTree, phpTreeLabel_query, phpTreeLabel_query]
+      rw [lemma4BisectTree, phpTreeLabel_query, phpTreeLabel_query]
       split_ifs with hLeft
-      · exact lemmaFourBisectTree_leaf_snd_eq j₀ j₁ v₁ k lo ((lo + hi) / 2)
+      · exact lemma4BisectTree_leaf_snd_eq j₀ j₁ v₁ k lo ((lo + hi) / 2)
           hLeft.2 (by omega) (tailPhpPath (tailPhpPath P))
-      · exact lemmaFourBisectTree_leaf_snd_eq j₀ j₁ v₁ k ((lo + hi) / 2) hi
+      · exact lemma4BisectTree_leaf_snd_eq j₀ j₁ v₁ k ((lo + hi) / 2) hi
           (by omega) hHi (tailPhpPath (tailPhpPath P))
 
-lemma lemmaFourHoleSumTree_leaf_snd_eq {Fq : Type*} [CommRing Fq] {n : ℕ}
+lemma lemma4HoleSumTree_leaf_snd_eq {Fq : Type*} [CommRing Fq] {n : ℕ}
     (j₀ j₁ : Fin n) (k : ℕ) (P : Fin (2 * k + 1) → Fq) :
-    (phpTreeLabel (lemmaFourHoleSumTree Fq j₀ j₁ k) P).2 = j₀ := by
-  rw [lemmaFourHoleSumTree, phpTreeLabel_query]
-  exact lemmaFourBisectTree_leaf_snd_eq j₀ j₁ (P 0) k 0 (n + 1)
+    (phpTreeLabel (lemma4HoleSumTree Fq j₀ j₁ k) P).2 = j₀ := by
+  rw [lemma4HoleSumTree, phpTreeLabel_query]
+  exact lemma4BisectTree_leaf_snd_eq j₀ j₁ (P 0) k 0 (n + 1)
     (Nat.zero_lt_succ n) (le_refl (n + 1)) (tailPhpPath P)
 
-/-- **Actual Lemma 5.1 Error Lower Bound on `lemmaFourHoleSumTree`**:
-in Krajíček's Lemma 5.1 sampling model, `lemmaFourHoleSumTree` errs with probability at least
+/-- **Actual Lemma 5.1 Error Lower Bound on `lemma4HoleSumTree`**:
+in Krajíček's Lemma 5.1 sampling model, `lemma4HoleSumTree` errs with probability at least
 `(n - m) / n` (`= 1 - 2d / n` at `m = 2d`). -/
-theorem lemmaFourHoleSumTree_lemmaFiveOneExpectedError_ge
+theorem lemma4HoleSumTree_lemma5_1ExpectedError_ge
     {Fq : Type*} [CommRing Fq] [Fintype Fq] {n m : ℕ}
     (hn : 1 ≤ n) (hmn : m ≤ n) (d : ℕ) (j₀ j₁ : Fin n) (k : ℕ)
     (hNonempty : ∀ ρ : PhpRestriction n m, Nonempty (PhpFiniteDesign Fq d ρ)) :
     ((n - m : ℕ) : ℚ) / (n : ℚ) ≤
-      lemmaFiveOneExpectedError (m := m) d (lemmaFourHoleSumTree Fq j₀ j₁ k) := by
+      lemma5_1ExpectedError (m := m) d (lemma4HoleSumTree Fq j₀ j₁ k) := by
   classical
-  let T := lemmaFourHoleSumTree Fq j₀ j₁ k
+  let T := lemma4HoleSumTree Fq j₀ j₁ k
   let sDead := (Finset.univ : Finset (PhpRestriction n m)).filter (fun ρ => j₀ ∉ liveHoles ρ)
   let rhoRatio (ρ : PhpRestriction n m) : ℚ :=
     ((@Finset.filter (PhpFiniteDesign Fq d ρ)
@@ -3474,7 +3474,7 @@ theorem lemmaFourHoleSumTree_lemmaFiveOneExpectedError_ge
         (Classical.decPred _) Finset.univ = Finset.univ := by
       rw [Finset.filter_eq_self]
       intro D _ hLive
-      rw [← phpTreeLabel_evalPhpTreePath, lemmaFourHoleSumTree_leaf_snd_eq] at hLive
+      rw [← phpTreeLabel_evalPhpTreePath, lemma4HoleSumTree_leaf_snd_eq] at hLive
       exact hjNot hLive.2
     dsimp only [rhoRatio]
     rw [hEqUniv, Finset.card_univ]
@@ -3515,7 +3515,7 @@ theorem lemmaFourHoleSumTree_lemmaFiveOneExpectedError_ge
   rw [le_div_iff₀ hRPos, div_mul_eq_mul_div, div_le_iff₀ hNPos]
   nlinarith
 
-/-! ### Adaptive Scalar-Collapse Uniqueness and Equation (3) Upper Bound on `lemmaFourHoleSumTree` -/
+/-! ### Adaptive Scalar-Collapse Uniqueness and Equation (3) Upper Bound on `lemma4HoleSumTree` -/
 
 lemma survivingPath_unique_of_all_queries_scalar {Fq : Type*} [Field Fq]
     {n m : ℕ} (d : ℕ) (ρ : PhpRestriction n m) :
@@ -3588,50 +3588,50 @@ lemma survivingPath_unique_of_all_queries_scalar {Fq : Type*} [Field Fq]
       · exact hP₁0.trans hP₂0.symm
       · exact congrFun hTailEq j
 
-lemma lemmaFourBisectTree_queries_scalar_of_not_liveHoles {Fq : Type*} [CommRing Fq]
+lemma lemma4BisectTree_queries_scalar_of_not_liveHoles {Fq : Type*} [CommRing Fq]
     {n m : ℕ} (ρ : PhpRestriction n m) {j₀ j₁ : Fin n}
     (hj₀ : j₀ ∉ liveHoles ρ) (hj₁ : j₁ ∉ liveHoles ρ) (v₁ : Fq) :
     ∀ (k lo hi : ℕ) (hLt : lo < hi) (hHi : hi ≤ n + 1)
       (P : Fin (2 * k) → Fq) (t : Fin (2 * k)),
       ∃ c : Fq, applyPhpRestriction Fq ρ
-        (phpPathQueries (lemmaFourBisectTree Fq j₀ j₁ v₁ k lo hi hLt hHi) P t) =
+        (phpPathQueries (lemma4BisectTree Fq j₀ j₁ v₁ k lo hi hLt hHi) P t) =
         MvPolynomial.C c
   | 0, _, _, _, _, _, t => t.elim0
   | k + 1, lo, hi, hLt, hHi, P, t => by
       refine Fin.cases (motive := fun t : Fin (2 * k + 1 + 1) =>
         ∃ c : Fq, applyPhpRestriction Fq ρ
-          (phpPathQueries (lemmaFourBisectTree Fq j₀ j₁ v₁ (k + 1) lo hi hLt hHi) P t) =
+          (phpPathQueries (lemma4BisectTree Fq j₀ j₁ v₁ (k + 1) lo hi hLt hHi) P t) =
           MvPolynomial.C c) ?_ (fun t₁ => ?_) t
-      · rw [lemmaFourBisectTree, phpPathQueries_query_zero]
+      · rw [lemma4BisectTree, phpPathQueries_query_zero]
         exact applyPhpRestriction_phpHoleIntervalSum_of_not_liveHole Fq ρ hj₀ lo ((lo + hi) / 2)
       · refine Fin.cases ?_ (fun t₂ => ?_) t₁
-        · rw [lemmaFourBisectTree, phpPathQueries_query_succ, phpPathQueries_query_zero]
+        · rw [lemma4BisectTree, phpPathQueries_query_succ, phpPathQueries_query_zero]
           rcases applyPhpRestriction_phpHoleIntervalSum_of_not_liveHole Fq ρ hj₀ lo ((lo + hi) / 2) with
             ⟨c, hc⟩
           refine ⟨c, ?_⟩
           rw [map_mul, hc, applyPhpRestriction_phpHoleSum_of_not_liveHole Fq ρ hj₁, mul_one]
-        · rw [lemmaFourBisectTree, phpPathQueries_query_succ, phpPathQueries_query_succ]
+        · rw [lemma4BisectTree, phpPathQueries_query_succ, phpPathQueries_query_succ]
           split_ifs with hLeft
-          · exact lemmaFourBisectTree_queries_scalar_of_not_liveHoles ρ hj₀ hj₁ v₁ k
+          · exact lemma4BisectTree_queries_scalar_of_not_liveHoles ρ hj₀ hj₁ v₁ k
               lo ((lo + hi) / 2) hLeft.2 (by omega) (tailPhpPath (tailPhpPath P)) t₂
-          · exact lemmaFourBisectTree_queries_scalar_of_not_liveHoles ρ hj₀ hj₁ v₁ k
+          · exact lemma4BisectTree_queries_scalar_of_not_liveHoles ρ hj₀ hj₁ v₁ k
               ((lo + hi) / 2) hi (by omega) hHi (tailPhpPath (tailPhpPath P)) t₂
 
-lemma lemmaFourHoleSumTree_queries_scalar_of_not_liveHoles {Fq : Type*} [CommRing Fq]
+lemma lemma4HoleSumTree_queries_scalar_of_not_liveHoles {Fq : Type*} [CommRing Fq]
     {n m : ℕ} (ρ : PhpRestriction n m) {j₀ j₁ : Fin n}
     (hj₀ : j₀ ∉ liveHoles ρ) (hj₁ : j₁ ∉ liveHoles ρ) (k : ℕ)
     (P : Fin (2 * k + 1) → Fq) (t : Fin (2 * k + 1)) :
     ∃ c : Fq, applyPhpRestriction Fq ρ
-      (phpPathQueries (lemmaFourHoleSumTree Fq j₀ j₁ k) P t) = MvPolynomial.C c := by
+      (phpPathQueries (lemma4HoleSumTree Fq j₀ j₁ k) P t) = MvPolynomial.C c := by
   refine Fin.cases ?_ (fun t₁ => ?_) t
   · refine ⟨1, ?_⟩
-    rw [lemmaFourHoleSumTree, phpPathQueries_query_zero,
+    rw [lemma4HoleSumTree, phpPathQueries_query_zero,
       applyPhpRestriction_phpHoleSum_of_not_liveHole Fq ρ hj₁, map_one]
-  · rw [lemmaFourHoleSumTree, phpPathQueries_query_succ]
-    exact lemmaFourBisectTree_queries_scalar_of_not_liveHoles ρ hj₀ hj₁ (P 0) k 0 (n + 1)
+  · rw [lemma4HoleSumTree, phpPathQueries_query_succ]
+    exact lemma4BisectTree_queries_scalar_of_not_liveHoles ρ hj₀ hj₁ (P 0) k 0 (n + 1)
       (Nat.zero_lt_succ n) (le_refl (n + 1)) (tailPhpPath P) t₁
 
-/-- **Uniform-Path Equation (3) Collapse on the Literal Unpadded Lemma 4.4 Tree `lemmaFourHoleSumTree`**:
+/-- **Uniform-Path Equation (3) Collapse on the Literal Unpadded Lemma 4.4 Tree `lemma4HoleSumTree`**:
 for every finite field `Fq`, degree `d`, live-hole count `m` (`m = 2d`), holes `j₀, j₁`, and
 bisection depth `k`,
 `card {(ρ, P) // χ(P, ρ) = 1} * n ≤ card (PhpRestriction n m) * (n + 2 * m * |Fq|^{2 * k + 1})`.
@@ -3639,16 +3639,16 @@ Thus `Pr_{ρ, P}[χ(P, ρ) = 1] ≤ |Fq|^{-(2k + 1)} + (4d) / n = o(1)` whenever
 `d = o(n)`—refuting Krajíček's §6 `Ω(1)` conjecture on an actual unpadded Lemma 4.4 tree whose
 `Ω(log n)` queries cannot be pruned (`n - 3 ≤ |Fq|^e`) and whose true Lemma 5.1 error is
 at least `1 - 2d / n`. -/
-theorem lemmaFourHoleSumTree_krajicekEquationThree_upper_bound
+theorem lemma4HoleSumTree_krajicekEquation3_upper_bound
     {Fq : Type*} [Field Fq] [Fintype Fq] {n m : ℕ}
     (d : ℕ) (j₀ j₁ : Fin n) (k : ℕ)
     [DecidablePred (fun x : PhpRestriction n m × (Fin (2 * k + 1) → Fq) =>
-      krajicekChiEvent d (lemmaFourHoleSumTree Fq j₀ j₁ k) x.1 x.2)] :
+      krajicekChiEvent d (lemma4HoleSumTree Fq j₀ j₁ k) x.1 x.2)] :
     Fintype.card { x : PhpRestriction n m × (Fin (2 * k + 1) → Fq) //
-        krajicekChiEvent d (lemmaFourHoleSumTree Fq j₀ j₁ k) x.1 x.2 } * n ≤
+        krajicekChiEvent d (lemma4HoleSumTree Fq j₀ j₁ k) x.1 x.2 } * n ≤
       Fintype.card (PhpRestriction n m) *
         (n + 2 * m * (Fintype.card Fq) ^ (2 * k + 1)) := by
-  let T := lemmaFourHoleSumTree Fq j₀ j₁ k
+  let T := lemma4HoleSumTree Fq j₀ j₁ k
   rw [Fintype.card_subtype]
   let lhsSet := (Finset.univ : Finset (PhpRestriction n m × (Fin (2 * k + 1) → Fq))).filter
     (fun x => krajicekChiEvent d T x.1 x.2)
@@ -3678,7 +3678,7 @@ theorem lemmaFourHoleSumTree_krajicekEquationThree_upper_bound
     push Not at hNeither
     refine Finset.card_le_one.mpr fun P₁ h₁ P₂ h₂ => ?_
     exact survivingPath_unique_of_all_queries_scalar d ρ T
-      (lemmaFourHoleSumTree_queries_scalar_of_not_liveHoles ρ hNeither.1 hNeither.2 k)
+      (lemma4HoleSumTree_queries_scalar_of_not_liveHoles ρ hNeither.1 hNeither.2 k)
       P₁ P₂ (Finset.mem_filter.mp h₁).2.2 (Finset.mem_filter.mp h₂).2.2
   have hHitLePow : ∀ ρ ∈ sHit,
       ((Finset.univ : Finset (Fin (2 * k + 1) → Fq)).filter
@@ -3766,7 +3766,7 @@ given the root evaluation `v₁ = ω(phpHoleSum Fq j₁)`, queries the single sh
 polynomial `uLeft * (phpHoleSum Fq j₁ - C v₁)` in each bisection round (`arXiv:2609.35927`,
 Lemma 4.4 & §6), evaluating by linearity to `aProd - aU * v₁` and halving the bisection depth
 from `2 * b` to `b` while reaching the exact same leaf on every linear functional. -/
-noncomputable def compressedLemmaFourBisectTree (Fq : Type*) [CommRing Fq] {n : ℕ}
+noncomputable def compressedLemma4BisectTree (Fq : Type*) [CommRing Fq] {n : ℕ}
     (j₀ j₁ : Fin n) (v₁ : Fq) :
     ∀ (b lo hi : ℕ), lo < hi → hi ≤ n + 1 → PhpSearchTree Fq n b
   | 0, lo, _, hLt, hHi => .leaf (⟨lo, Nat.lt_of_lt_of_le hLt hHi⟩, j₀)
@@ -3777,31 +3777,31 @@ noncomputable def compressedLemmaFourBisectTree (Fq : Type*) [CommRing Fq] {n : 
         classical
         exact
           if hLeft : aDiff ≠ 0 ∧ lo < mid then
-            compressedLemmaFourBisectTree Fq j₀ j₁ v₁ b lo mid hLeft.2 (by omega)
+            compressedLemma4BisectTree Fq j₀ j₁ v₁ b lo mid hLeft.2 (by omega)
           else
-            compressedLemmaFourBisectTree Fq j₀ j₁ v₁ b mid hi (by omega) hHi)
+            compressedLemma4BisectTree Fq j₀ j₁ v₁ b mid hi (by omega) hHi)
 
 /-- **Compressed Depth-`(b + 1)` Krajíček Lemma 4.4 Binary-Search Tree
 (`PhpSearchTree Fq n (b + 1)`)**:
 queries `phpHoleSum Fq j₁` at the root (`v₁`), then performs `b` single-query degree-two bisection
 rounds querying `U * (S₁ - v₁)`, achieving depth `b + 1` (within an additive constant of the
 `n - 3 ≤ |Fq|^e` lower bound at `q = 2` when `b = ⌈log_2(n + 1)⌉`). -/
-noncomputable def compressedLemmaFourHoleSumTree (Fq : Type*) [CommRing Fq] {n : ℕ}
+noncomputable def compressedLemma4HoleSumTree (Fq : Type*) [CommRing Fq] {n : ℕ}
     (j₀ j₁ : Fin n) (b : ℕ) : PhpSearchTree Fq n (b + 1) :=
   .query (phpHoleSum Fq j₁) (fun v₁ =>
-    compressedLemmaFourBisectTree Fq j₀ j₁ v₁ b 0 (n + 1) (Nat.zero_lt_succ n) (le_refl (n + 1)))
+    compressedLemma4BisectTree Fq j₀ j₁ v₁ b 0 (n + 1) (Nat.zero_lt_succ n) (le_refl (n + 1)))
 
-lemma compressedLemmaFourBisectTree_queries_totalDegree_le_two {Fq : Type*} [CommRing Fq] {n : ℕ}
+lemma compressedLemma4BisectTree_queries_totalDegree_le_2 {Fq : Type*} [CommRing Fq] {n : ℕ}
     (j₀ j₁ : Fin n) (v₁ : Fq) :
     ∀ (b lo hi : ℕ) (hLt : lo < hi) (hHi : hi ≤ n + 1)
       (P : Fin b → Fq) (t : Fin b),
-      (phpPathQueries (compressedLemmaFourBisectTree Fq j₀ j₁ v₁ b lo hi hLt hHi) P t).totalDegree ≤ 2
+      (phpPathQueries (compressedLemma4BisectTree Fq j₀ j₁ v₁ b lo hi hLt hHi) P t).totalDegree ≤ 2
   | 0, _, _, _, _, _, t => t.elim0
   | b + 1, lo, hi, hLt, hHi, P, t => by
       refine Fin.cases (motive := fun t : Fin (b + 1) =>
-        (phpPathQueries (compressedLemmaFourBisectTree Fq j₀ j₁ v₁ (b + 1) lo hi hLt hHi) P t).totalDegree ≤ 2)
+        (phpPathQueries (compressedLemma4BisectTree Fq j₀ j₁ v₁ (b + 1) lo hi hLt hHi) P t).totalDegree ≤ 2)
         ?_ (fun t₁ => ?_) t
-      · rw [compressedLemmaFourBisectTree, phpPathQueries_query_zero]
+      · rw [compressedLemma4BisectTree, phpPathQueries_query_zero]
         calc
           (phpHoleIntervalSum Fq j₀ lo ((lo + hi) / 2) *
               (phpHoleSum Fq j₁ - MvPolynomial.C v₁)).totalDegree
@@ -3812,23 +3812,23 @@ lemma compressedLemmaFourBisectTree_queries_totalDegree_le_two {Fq : Type*} [Com
               (totalDegree_phpHoleIntervalSum_le_one Fq j₀ _ _)
               (totalDegree_sub_C_le_one (phpHoleSum Fq j₁)
                 (totalDegree_phpHoleSum_le_one Fq j₁) v₁)
-      · rw [compressedLemmaFourBisectTree, phpPathQueries_query_succ]
+      · rw [compressedLemma4BisectTree, phpPathQueries_query_succ]
         split_ifs with hLeft
-        · exact compressedLemmaFourBisectTree_queries_totalDegree_le_two j₀ j₁ v₁ b
+        · exact compressedLemma4BisectTree_queries_totalDegree_le_2 j₀ j₁ v₁ b
             lo ((lo + hi) / 2) hLeft.2 (by omega) (tailPhpPath P) t₁
-        · exact compressedLemmaFourBisectTree_queries_totalDegree_le_two j₀ j₁ v₁ b
+        · exact compressedLemma4BisectTree_queries_totalDegree_le_2 j₀ j₁ v₁ b
             ((lo + hi) / 2) hi (by omega) hHi (tailPhpPath P) t₁
 
-/-- Every polynomial queried in `compressedLemmaFourHoleSumTree` has syntactic total degree `≤ 2`. -/
-theorem compressedLemmaFourHoleSumTree_queries_totalDegree_le_two
+/-- Every polynomial queried in `compressedLemma4HoleSumTree` has syntactic total degree `≤ 2`. -/
+theorem compressedLemma4HoleSumTree_queries_totalDegree_le_2
     {Fq : Type*} [CommRing Fq] {n : ℕ}
     (j₀ j₁ : Fin n) (b : ℕ) (P : Fin (b + 1) → Fq) (t : Fin (b + 1)) :
-    (phpPathQueries (compressedLemmaFourHoleSumTree Fq j₀ j₁ b) P t).totalDegree ≤ 2 := by
+    (phpPathQueries (compressedLemma4HoleSumTree Fq j₀ j₁ b) P t).totalDegree ≤ 2 := by
   refine Fin.cases ?_ (fun t₁ => ?_) t
-  · rw [compressedLemmaFourHoleSumTree, phpPathQueries_query_zero]
+  · rw [compressedLemma4HoleSumTree, phpPathQueries_query_zero]
     exact le_trans (totalDegree_phpHoleSum_le_one Fq j₁) (by omega)
-  · rw [compressedLemmaFourHoleSumTree, phpPathQueries_query_succ]
-    exact compressedLemmaFourBisectTree_queries_totalDegree_le_two j₀ j₁ (P 0) b 0 (n + 1)
+  · rw [compressedLemma4HoleSumTree, phpPathQueries_query_succ]
+    exact compressedLemma4BisectTree_queries_totalDegree_le_2 j₀ j₁ (P 0) b 0 (n + 1)
       (Nat.zero_lt_succ n) (le_refl (n + 1)) (tailPhpPath P) t₁
 
 lemma linearMap_applyPhpRestriction_mul_sub_C {Fq : Type*} [CommRing Fq] {n m : ℕ}
@@ -3840,13 +3840,13 @@ lemma linearMap_applyPhpRestriction_mul_sub_C {Fq : Type*} [CommRing Fq] {n m : 
     rw [mul_comm, Algebra.smul_def, MvPolynomial.algebraMap_eq]
   rw [mul_sub, map_sub, hCv, map_smul, map_sub, map_smul, smul_eq_mul, mul_comm v₁]
 
-lemma evalPhpSearchTree_compressedLemmaFourBisectTree_eq
+lemma evalPhpSearchTree_compressedLemma4BisectTree_eq
     {Fq : Type*} [CommRing Fq] {n m : ℕ}
     (ρ : PhpRestriction n m) (L : MvPolynomial (PhpVar n) Fq →ₗ[Fq] Fq)
     (j₀ j₁ : Fin n) (v₁ : Fq) :
     ∀ (b lo hi : ℕ) (hLt : lo < hi) (hHi : hi ≤ n + 1),
-      evalPhpSearchTree ρ L (compressedLemmaFourBisectTree Fq j₀ j₁ v₁ b lo hi hLt hHi) =
-        evalPhpSearchTree ρ L (lemmaFourBisectTree Fq j₀ j₁ v₁ b lo hi hLt hHi)
+      evalPhpSearchTree ρ L (compressedLemma4BisectTree Fq j₀ j₁ v₁ b lo hi hLt hHi) =
+        evalPhpSearchTree ρ L (lemma4BisectTree Fq j₀ j₁ v₁ b lo hi hLt hHi)
   | 0, _, _, _, _ => rfl
   | b + 1, lo, hi, hLt, hHi => by
       let mid := (lo + hi) / 2
@@ -3857,10 +3857,10 @@ lemma evalPhpSearchTree_compressedLemmaFourBisectTree_eq
               L (applyPhpRestriction Fq ρ uLeft) * v₁ :=
         linearMap_applyPhpRestriction_mul_sub_C ρ L uLeft (phpHoleSum Fq j₁) v₁
       dsimp only [uLeft, mid] at hLin
-      rw [compressedLemmaFourBisectTree, lemmaFourBisectTree, evalPhpSearchTree_query,
+      rw [compressedLemma4BisectTree, lemma4BisectTree, evalPhpSearchTree_query,
         evalPhpSearchTree_query, evalPhpSearchTree_query]
       split_ifs with h₁ h₂ h₂
-      · exact evalPhpSearchTree_compressedLemmaFourBisectTree_eq ρ L j₀ j₁ v₁ b lo mid h₁.2
+      · exact evalPhpSearchTree_compressedLemma4BisectTree_eq ρ L j₀ j₁ v₁ b lo mid h₁.2
           (by omega)
       · exfalso
         apply h₂
@@ -3879,94 +3879,94 @@ lemma evalPhpSearchTree_compressedLemmaFourBisectTree_eq
             (phpHoleSum Fq j₁ - MvPolynomial.C v₁))) ≠ 0
         rw [hLin]
         exact sub_ne_zero.mpr h₂.1
-      · exact evalPhpSearchTree_compressedLemmaFourBisectTree_eq ρ L j₀ j₁ v₁ b mid hi
+      · exact evalPhpSearchTree_compressedLemma4BisectTree_eq ρ L j₀ j₁ v₁ b mid hi
           (by omega) hHi
 
-/-- **Exact Leaf Equivalence of `compressedLemmaFourHoleSumTree` and `lemmaFourHoleSumTree`**:
+/-- **Exact Leaf Equivalence of `compressedLemma4HoleSumTree` and `lemma4HoleSumTree`**:
 across **every** partial restriction `ρ` and **every** `Fq`-linear functional `L` (in particular,
-every design `L ∈ Des(n, d)^ρ`), `compressedLemmaFourHoleSumTree` (depth `b + 1`) reaches the
-exact same leaf as `lemmaFourHoleSumTree` (depth `2 * b + 1`). -/
-theorem evalPhpSearchTree_compressedLemmaFourHoleSumTree_eq
+every design `L ∈ Des(n, d)^ρ`), `compressedLemma4HoleSumTree` (depth `b + 1`) reaches the
+exact same leaf as `lemma4HoleSumTree` (depth `2 * b + 1`). -/
+theorem evalPhpSearchTree_compressedLemma4HoleSumTree_eq
     {Fq : Type*} [CommRing Fq] {n m : ℕ}
     (ρ : PhpRestriction n m) (L : MvPolynomial (PhpVar n) Fq →ₗ[Fq] Fq)
     (j₀ j₁ : Fin n) (b : ℕ) :
-    evalPhpSearchTree ρ L (compressedLemmaFourHoleSumTree Fq j₀ j₁ b) =
-      evalPhpSearchTree ρ L (lemmaFourHoleSumTree Fq j₀ j₁ b) := by
-  rw [compressedLemmaFourHoleSumTree, lemmaFourHoleSumTree, evalPhpSearchTree_query,
+    evalPhpSearchTree ρ L (compressedLemma4HoleSumTree Fq j₀ j₁ b) =
+      evalPhpSearchTree ρ L (lemma4HoleSumTree Fq j₀ j₁ b) := by
+  rw [compressedLemma4HoleSumTree, lemma4HoleSumTree, evalPhpSearchTree_query,
     evalPhpSearchTree_query]
-  exact evalPhpSearchTree_compressedLemmaFourBisectTree_eq ρ L j₀ j₁
+  exact evalPhpSearchTree_compressedLemma4BisectTree_eq ρ L j₀ j₁
     (L (applyPhpRestriction Fq ρ (phpHoleSum Fq j₁))) b 0 (n + 1)
     (Nat.zero_lt_succ n) (le_refl (n + 1))
 
-lemma phpTreeErrsOn_compressedLemmaFourHoleSumTree_iff
+lemma phpTreeErrsOn_compressedLemma4HoleSumTree_iff
     {Fq : Type*} [CommRing Fq] {n m : ℕ}
     (ρ : PhpRestriction n m) (L : MvPolynomial (PhpVar n) Fq →ₗ[Fq] Fq)
     (j₀ j₁ : Fin n) (b : ℕ) :
-    phpTreeErrsOn ρ L (compressedLemmaFourHoleSumTree Fq j₀ j₁ b) ↔
-      phpTreeErrsOn ρ L (lemmaFourHoleSumTree Fq j₀ j₁ b) := by
-  simp [phpTreeErrsOn, evalPhpSearchTree_compressedLemmaFourHoleSumTree_eq]
+    phpTreeErrsOn ρ L (compressedLemma4HoleSumTree Fq j₀ j₁ b) ↔
+      phpTreeErrsOn ρ L (lemma4HoleSumTree Fq j₀ j₁ b) := by
+  simp [phpTreeErrsOn, evalPhpSearchTree_compressedLemma4HoleSumTree_eq]
 
-/-- `compressedLemmaFourHoleSumTree` has **identical** Lemma 5.1 expected error to
-`lemmaFourHoleSumTree`. -/
-theorem lemmaFiveOneExpectedError_compressedLemmaFourHoleSumTree_eq
+/-- `compressedLemma4HoleSumTree` has **identical** Lemma 5.1 expected error to
+`lemma4HoleSumTree`. -/
+theorem lemma5_1ExpectedError_compressedLemma4HoleSumTree_eq
     {Fq : Type*} [CommRing Fq] [Fintype Fq] {n m : ℕ}
     (d : ℕ) (j₀ j₁ : Fin n) (b : ℕ) :
-    lemmaFiveOneExpectedError (m := m) d (compressedLemmaFourHoleSumTree Fq j₀ j₁ b) =
-      lemmaFiveOneExpectedError (m := m) d (lemmaFourHoleSumTree Fq j₀ j₁ b) := by
+    lemma5_1ExpectedError (m := m) d (compressedLemma4HoleSumTree Fq j₀ j₁ b) =
+      lemma5_1ExpectedError (m := m) d (lemma4HoleSumTree Fq j₀ j₁ b) := by
   classical
-  dsimp only [lemmaFiveOneExpectedError]
+  dsimp only [lemma5_1ExpectedError]
   congr 1
   refine Finset.sum_congr rfl fun ρ _ => ?_
   have hFilterEq :
       @Finset.filter (PhpFiniteDesign Fq d ρ)
         (fun D => phpTreeErrsOn ρ (phpFiniteDesignLinearMap D)
-          (compressedLemmaFourHoleSumTree Fq j₀ j₁ b))
+          (compressedLemma4HoleSumTree Fq j₀ j₁ b))
         (Classical.decPred _) Finset.univ =
       @Finset.filter (PhpFiniteDesign Fq d ρ)
         (fun D => phpTreeErrsOn ρ (phpFiniteDesignLinearMap D)
-          (lemmaFourHoleSumTree Fq j₀ j₁ b))
+          (lemma4HoleSumTree Fq j₀ j₁ b))
         (Classical.decPred _) Finset.univ := by
     ext D
     simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-    exact phpTreeErrsOn_compressedLemmaFourHoleSumTree_iff ρ (phpFiniteDesignLinearMap D) j₀ j₁ b
+    exact phpTreeErrsOn_compressedLemma4HoleSumTree_iff ρ (phpFiniteDesignLinearMap D) j₀ j₁ b
   rw [hFilterEq]
 
-/-- `compressedLemmaFourHoleSumTree` satisfies Krajíček's Lemma 4.4 specification whenever
+/-- `compressedLemma4HoleSumTree` satisfies Krajíček's Lemma 4.4 specification whenever
 `n + 1 ≤ 2 ^ b`. -/
-theorem compressedLemmaFourHoleSumTree_satisfies_lemmaFour
+theorem compressedLemma4HoleSumTree_satisfies_lemma4
     {Fq : Type*} [CommRing Fq] {n m : ℕ}
     (d : ℕ) (j₀ j₁ : Fin n) {b : ℕ} (hb : n + 1 ≤ 2 ^ b) :
-    SatisfiesKrajicekLemmaFour (m := m) d (phpHoleSum Fq j₀) (phpHoleSum Fq j₁)
-      (compressedLemmaFourHoleSumTree Fq j₀ j₁ b) := by
+    SatisfiesKrajicekLemma4 (m := m) d (phpHoleSum Fq j₀) (phpHoleSum Fq j₁)
+      (compressedLemma4HoleSumTree Fq j₀ j₁ b) := by
   intro ρ L hDes hConf
-  rw [evalPhpSearchTree_compressedLemmaFourHoleSumTree_eq]
-  exact lemmaFourHoleSumTree_satisfies_lemmaFour d j₀ j₁ hb ρ L hDes hConf
+  rw [evalPhpSearchTree_compressedLemma4HoleSumTree_eq]
+  exact lemma4HoleSumTree_satisfies_lemma4 d j₀ j₁ hb ρ L hDes hConf
 
-/-- Actual Lemma 5.1 expected error of `compressedLemmaFourHoleSumTree` is at least `(n - m) / n`. -/
-theorem compressedLemmaFourHoleSumTree_lemmaFiveOneExpectedError_ge
+/-- Actual Lemma 5.1 expected error of `compressedLemma4HoleSumTree` is at least `(n - m) / n`. -/
+theorem compressedLemma4HoleSumTree_lemma5_1ExpectedError_ge
     {Fq : Type*} [CommRing Fq] [Fintype Fq] {n m : ℕ}
     (hn : 1 ≤ n) (hmn : m ≤ n) (d : ℕ) (j₀ j₁ : Fin n) (b : ℕ)
     (hNonempty : ∀ ρ : PhpRestriction n m, Nonempty (PhpFiniteDesign Fq d ρ)) :
     ((n - m : ℕ) : ℚ) / (n : ℚ) ≤
-      lemmaFiveOneExpectedError (m := m) d (compressedLemmaFourHoleSumTree Fq j₀ j₁ b) := by
-  rw [lemmaFiveOneExpectedError_compressedLemmaFourHoleSumTree_eq]
-  exact lemmaFourHoleSumTree_lemmaFiveOneExpectedError_ge hn hmn d j₀ j₁ b hNonempty
+      lemma5_1ExpectedError (m := m) d (compressedLemma4HoleSumTree Fq j₀ j₁ b) := by
+  rw [lemma5_1ExpectedError_compressedLemma4HoleSumTree_eq]
+  exact lemma4HoleSumTree_lemma5_1ExpectedError_ge hn hmn d j₀ j₁ b hNonempty
 
-lemma compressedLemmaFourBisectTree_queries_scalar_of_not_liveHoles
+lemma compressedLemma4BisectTree_queries_scalar_of_not_liveHoles
     {Fq : Type*} [CommRing Fq] {n m : ℕ} (ρ : PhpRestriction n m) {j₀ j₁ : Fin n}
     (hj₀ : j₀ ∉ liveHoles ρ) (hj₁ : j₁ ∉ liveHoles ρ) (v₁ : Fq) :
     ∀ (b lo hi : ℕ) (hLt : lo < hi) (hHi : hi ≤ n + 1)
       (P : Fin b → Fq) (t : Fin b),
       ∃ c : Fq, applyPhpRestriction Fq ρ
-        (phpPathQueries (compressedLemmaFourBisectTree Fq j₀ j₁ v₁ b lo hi hLt hHi) P t) =
+        (phpPathQueries (compressedLemma4BisectTree Fq j₀ j₁ v₁ b lo hi hLt hHi) P t) =
         MvPolynomial.C c
   | 0, _, _, _, _, _, t => t.elim0
   | b + 1, lo, hi, hLt, hHi, P, t => by
       refine Fin.cases (motive := fun t : Fin (b + 1) =>
         ∃ c : Fq, applyPhpRestriction Fq ρ
-          (phpPathQueries (compressedLemmaFourBisectTree Fq j₀ j₁ v₁ (b + 1) lo hi hLt hHi) P t) =
+          (phpPathQueries (compressedLemma4BisectTree Fq j₀ j₁ v₁ (b + 1) lo hi hLt hHi) P t) =
           MvPolynomial.C c) ?_ (fun t₁ => ?_) t
-      · rw [compressedLemmaFourBisectTree, phpPathQueries_query_zero]
+      · rw [compressedLemma4BisectTree, phpPathQueries_query_zero]
         rcases applyPhpRestriction_phpHoleIntervalSum_of_not_liveHole Fq ρ hj₀ lo ((lo + hi) / 2) with
           ⟨c, hc⟩
         refine ⟨c * (1 - v₁), ?_⟩
@@ -3974,41 +3974,41 @@ lemma compressedLemmaFourBisectTree_queries_scalar_of_not_liveHoles
           simp [applyPhpRestriction]
         rw [map_mul, map_sub, hc, applyPhpRestriction_phpHoleSum_of_not_liveHole Fq ρ hj₁, hCv,
           ← map_one MvPolynomial.C, ← map_sub, ← map_mul]
-      · rw [compressedLemmaFourBisectTree, phpPathQueries_query_succ]
+      · rw [compressedLemma4BisectTree, phpPathQueries_query_succ]
         split_ifs with hLeft
-        · exact compressedLemmaFourBisectTree_queries_scalar_of_not_liveHoles ρ hj₀ hj₁ v₁ b
+        · exact compressedLemma4BisectTree_queries_scalar_of_not_liveHoles ρ hj₀ hj₁ v₁ b
             lo ((lo + hi) / 2) hLeft.2 (by omega) (tailPhpPath P) t₁
-        · exact compressedLemmaFourBisectTree_queries_scalar_of_not_liveHoles ρ hj₀ hj₁ v₁ b
+        · exact compressedLemma4BisectTree_queries_scalar_of_not_liveHoles ρ hj₀ hj₁ v₁ b
             ((lo + hi) / 2) hi (by omega) hHi (tailPhpPath P) t₁
 
-lemma compressedLemmaFourHoleSumTree_queries_scalar_of_not_liveHoles
+lemma compressedLemma4HoleSumTree_queries_scalar_of_not_liveHoles
     {Fq : Type*} [CommRing Fq] {n m : ℕ} (ρ : PhpRestriction n m) {j₀ j₁ : Fin n}
     (hj₀ : j₀ ∉ liveHoles ρ) (hj₁ : j₁ ∉ liveHoles ρ) (b : ℕ)
     (P : Fin (b + 1) → Fq) (t : Fin (b + 1)) :
     ∃ c : Fq, applyPhpRestriction Fq ρ
-      (phpPathQueries (compressedLemmaFourHoleSumTree Fq j₀ j₁ b) P t) = MvPolynomial.C c := by
+      (phpPathQueries (compressedLemma4HoleSumTree Fq j₀ j₁ b) P t) = MvPolynomial.C c := by
   refine Fin.cases ?_ (fun t₁ => ?_) t
   · refine ⟨1, ?_⟩
-    rw [compressedLemmaFourHoleSumTree, phpPathQueries_query_zero,
+    rw [compressedLemma4HoleSumTree, phpPathQueries_query_zero,
       applyPhpRestriction_phpHoleSum_of_not_liveHole Fq ρ hj₁, map_one]
-  · rw [compressedLemmaFourHoleSumTree, phpPathQueries_query_succ]
-    exact compressedLemmaFourBisectTree_queries_scalar_of_not_liveHoles ρ hj₀ hj₁ (P 0) b 0 (n + 1)
+  · rw [compressedLemma4HoleSumTree, phpPathQueries_query_succ]
+    exact compressedLemma4BisectTree_queries_scalar_of_not_liveHoles ρ hj₀ hj₁ (P 0) b 0 (n + 1)
       (Nat.zero_lt_succ n) (le_refl (n + 1)) (tailPhpPath P) t₁
 
-/-- **Compressed-Depth Uniform-Path Equation (3) Collapse on `compressedLemmaFourHoleSumTree`**:
+/-- **Compressed-Depth Uniform-Path Equation (3) Collapse on `compressedLemma4HoleSumTree`**:
 for every finite field `Fq`, degree `d`, live-hole count `m`, holes `j₀, j₁`, and bisection rounds
 `b`,
 `card {(ρ, P) // χ(P, ρ) = 1} * n ≤ card (PhpRestriction n m) * (n + 2 * m * |Fq|^{b + 1})`. -/
-theorem compressedLemmaFourHoleSumTree_krajicekEquationThree_upper_bound
+theorem compressedLemma4HoleSumTree_krajicekEquation3_upper_bound
     {Fq : Type*} [Field Fq] [Fintype Fq] {n m : ℕ}
     (d : ℕ) (j₀ j₁ : Fin n) (b : ℕ)
     [DecidablePred (fun x : PhpRestriction n m × (Fin (b + 1) → Fq) =>
-      krajicekChiEvent d (compressedLemmaFourHoleSumTree Fq j₀ j₁ b) x.1 x.2)] :
+      krajicekChiEvent d (compressedLemma4HoleSumTree Fq j₀ j₁ b) x.1 x.2)] :
     Fintype.card { x : PhpRestriction n m × (Fin (b + 1) → Fq) //
-        krajicekChiEvent d (compressedLemmaFourHoleSumTree Fq j₀ j₁ b) x.1 x.2 } * n ≤
+        krajicekChiEvent d (compressedLemma4HoleSumTree Fq j₀ j₁ b) x.1 x.2 } * n ≤
       Fintype.card (PhpRestriction n m) *
         (n + 2 * m * (Fintype.card Fq) ^ (b + 1)) := by
-  let T := compressedLemmaFourHoleSumTree Fq j₀ j₁ b
+  let T := compressedLemma4HoleSumTree Fq j₀ j₁ b
   rw [Fintype.card_subtype]
   let lhsSet := (Finset.univ : Finset (PhpRestriction n m × (Fin (b + 1) → Fq))).filter
     (fun x => krajicekChiEvent d T x.1 x.2)
@@ -4038,7 +4038,7 @@ theorem compressedLemmaFourHoleSumTree_krajicekEquationThree_upper_bound
     push Not at hNeither
     refine Finset.card_le_one.mpr fun P₁ h₁ P₂ h₂ => ?_
     exact survivingPath_unique_of_all_queries_scalar d ρ T
-      (compressedLemmaFourHoleSumTree_queries_scalar_of_not_liveHoles ρ hNeither.1 hNeither.2 b)
+      (compressedLemma4HoleSumTree_queries_scalar_of_not_liveHoles ρ hNeither.1 hNeither.2 b)
       P₁ P₂ (Finset.mem_filter.mp h₁).2.2 (Finset.mem_filter.mp h₂).2.2
   have hHitLePow : ∀ ρ ∈ sHit,
       ((Finset.univ : Finset (Fin (b + 1) → Fq)).filter
@@ -4110,35 +4110,35 @@ theorem compressedLemmaFourHoleSumTree_krajicekEquationThree_upper_bound
           (n + 2 * m * (Fintype.card Fq) ^ (b + 1)) := by ring
 
 /-- **Explicit Rational Uniform-Path Equation (3) Probability Bound
-`Pr_{ρ, P}[χ(P, ρ) = 1] ≤ |Fq|^{-(b + 1)} + 4d / n` on `compressedLemmaFourHoleSumTree`**:
+`Pr_{ρ, P}[χ(P, ρ) = 1] ≤ |Fq|^{-(b + 1)} + 4d / n` on `compressedLemma4HoleSumTree`**:
 at `m = 2d` (`2d ≤ n`, `1 ≤ n`), uniform-path Equation (3) on the compressed depth-`(b + 1)`
 degree-two tree is bounded above over every finite field `Fq` by `1 / |Fq|^{b + 1} + (4 * d) / n`
 (so at `q = 2, d = 2` and `b = ⌈log_2(n + 1)⌉`, depth `b + 1` is within an additive constant of the
 proved `n - 3 ≤ |Fq|^e` minimum while `Pr[χ = 1] ≤ 1 / (2(n + 1)) + 8 / n → 0`, isolating an
 optimal-depth obstruction at `q = 2` to Krajíček's §6 constant bound suggestion while leaving
 inverse-polynomial Eq. (3) open). -/
-theorem compressedLemmaFourHoleSumTree_krajicekEquationThree_prob_le
+theorem compressedLemma4HoleSumTree_krajicekEquation3_prob_le
     {Fq : Type*} [Field Fq] [Fintype Fq] {n d : ℕ}
     (hn : 1 ≤ n) (hd : 2 * d ≤ n) (j₀ j₁ : Fin n) (b : ℕ)
     [DecidablePred (fun x : PhpRestriction n (2 * d) × (Fin (b + 1) → Fq) =>
-      krajicekChiEvent d (compressedLemmaFourHoleSumTree Fq j₀ j₁ b) x.1 x.2)] :
+      krajicekChiEvent d (compressedLemma4HoleSumTree Fq j₀ j₁ b) x.1 x.2)] :
     (Fintype.card { x : PhpRestriction n (2 * d) × (Fin (b + 1) → Fq) //
-        krajicekChiEvent d (compressedLemmaFourHoleSumTree Fq j₀ j₁ b) x.1 x.2 } : ℚ) /
+        krajicekChiEvent d (compressedLemma4HoleSumTree Fq j₀ j₁ b) x.1 x.2 } : ℚ) /
       ((Fintype.card (PhpRestriction n (2 * d)) : ℚ) *
         ((Fintype.card Fq : ℚ) ^ (b + 1))) ≤
     (1 : ℚ) / ((Fintype.card Fq : ℚ) ^ (b + 1)) +
       ((4 * d : ℕ) : ℚ) / (n : ℚ) := by
   have hNat :
       Fintype.card { x : PhpRestriction n (2 * d) × (Fin (b + 1) → Fq) //
-          krajicekChiEvent d (compressedLemmaFourHoleSumTree Fq j₀ j₁ b) x.1 x.2 } * n ≤
+          krajicekChiEvent d (compressedLemma4HoleSumTree Fq j₀ j₁ b) x.1 x.2 } * n ≤
         Fintype.card (PhpRestriction n (2 * d)) *
           (n + (4 * d) * (Fintype.card Fq) ^ (b + 1)) := by
     simpa [Nat.mul_assoc, show 2 * (2 * d) = 4 * d by omega] using
-      (compressedLemmaFourHoleSumTree_krajicekEquationThree_upper_bound
+      (compressedLemma4HoleSumTree_krajicekEquation3_upper_bound
         (Fq := Fq) (m := 2 * d) d j₀ j₁ b)
   have hCast :
       (Fintype.card { x : PhpRestriction n (2 * d) × (Fin (b + 1) → Fq) //
-          krajicekChiEvent d (compressedLemmaFourHoleSumTree Fq j₀ j₁ b) x.1 x.2 } : ℚ) *
+          krajicekChiEvent d (compressedLemma4HoleSumTree Fq j₀ j₁ b) x.1 x.2 } : ℚ) *
         (n : ℚ) ≤
       (Fintype.card (PhpRestriction n (2 * d)) : ℚ) *
         ((n : ℚ) + ((4 * d : ℕ) : ℚ) * ((Fintype.card Fq : ℚ) ^ (b + 1))) := by
@@ -4155,10 +4155,10 @@ theorem compressedLemmaFourHoleSumTree_krajicekEquationThree_prob_le
   have hNqNe : Nq ≠ 0 := ne_of_gt hNqPos
   calc
     (Fintype.card { x : PhpRestriction n (2 * d) × (Fin (b + 1) → Fq) //
-        krajicekChiEvent d (compressedLemmaFourHoleSumTree Fq j₀ j₁ b) x.1 x.2 } : ℚ) /
+        krajicekChiEvent d (compressedLemma4HoleSumTree Fq j₀ j₁ b) x.1 x.2 } : ℚ) /
         (CRes * QPow)
       = ((Fintype.card { x : PhpRestriction n (2 * d) × (Fin (b + 1) → Fq) //
-            krajicekChiEvent d (compressedLemmaFourHoleSumTree Fq j₀ j₁ b) x.1 x.2 } : ℚ) * Nq) /
+            krajicekChiEvent d (compressedLemma4HoleSumTree Fq j₀ j₁ b) x.1 x.2 } : ℚ) * Nq) /
           ((CRes * QPow) * Nq) :=
         (mul_div_mul_right _ _ hNqNe).symm
     _ ≤ (CRes * (Nq + ((4 * d : ℕ) : ℚ) * QPow)) / ((CRes * QPow) * Nq) :=
@@ -4176,4 +4176,4 @@ theorem compressedLemmaFourHoleSumTree_krajicekEquationThree_prob_le
           exact mul_div_mul_right ((4 * d : ℕ) : ℚ) Nq hQPowNe
         rw [h1, h2]
 
-end TruthMines.PvsNPBarriers.LemmaFour
+end TruthMines.PvsNPBarriers.Lemma4

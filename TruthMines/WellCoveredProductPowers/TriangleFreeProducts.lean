@@ -13,10 +13,10 @@ Lemmas 3.2, 3.4, 3.5, and Corollary 3.6, combined with `TruthMines.WellCoveredPr
 an unconditional affirmative answer to **Question 1.1** of Ma, Vu, and Zhang (`arXiv:2611.03956`)
 for all connected nontrivial triangle-free graphs of arbitrary diameter:
 
-* `not_isWellCovered_boxProd_of_triangleFree_card_ge_three`: if `G` and `H` are connected
+* `not_isWellCovered_boxProd_of_triangleFree_card_ge_3`: if `G` and `H` are connected
   triangle-free graphs on finite vertex types each of cardinality at least `3`, then `G □ H` is
   never well-covered.
-* `card_eq_two_or_of_isWellCovered_boxProd_triangleFree` (Hartnell–Rall–Wash Corollary 3.6):
+* `card_eq_2_or_of_isWellCovered_boxProd_triangleFree` (Hartnell–Rall–Wash Corollary 3.6):
   if `G` and `H` are connected nontrivial triangle-free finite graphs and `G □ H` is well-covered,
   then `Fintype.card V = 2` (so `G = ⊤`) or `Fintype.card W = 2` (so `H = ⊤`).
 * `hasWellCoveredPowers_or_of_triangleFree`: for any connected nontrivial triangle-free finite
@@ -52,7 +52,7 @@ private theorem exists_adj_leaving_finset {G : SimpleGraph V} {S : Finset V}
     · exact ⟨x, hu, y, hy, hxy⟩
 
 /-- A connected graph on at least two vertices has no isolated vertices. -/
-theorem exists_adj_of_connected_card_ge_two [Fintype V] {G : SimpleGraph V}
+theorem exists_adj_of_connected_card_ge_2 [Fintype V] {G : SimpleGraph V}
     (hconn : G.Connected) (hcard : 2 ≤ Fintype.card V) (x : V) :
     ∃ y : V, G.Adj x y := by
   classical
@@ -67,7 +67,7 @@ theorem exists_adj_of_connected_card_ge_two [Fintype V] {G : SimpleGraph V}
   exact ⟨b, hab⟩
 
 /-- A connected graph on exactly two vertices is complete (`= ⊤`). -/
-theorem eq_top_of_connected_card_eq_two [Fintype V] {G : SimpleGraph V}
+theorem eq_top_of_connected_card_eq_2 [Fintype V] {G : SimpleGraph V}
     (hconn : G.Connected) (hcard : Fintype.card V = 2) :
     G = ⊤ := by
   ext x y
@@ -76,7 +76,7 @@ theorem eq_top_of_connected_card_eq_two [Fintype V] {G : SimpleGraph V}
   · exact G.ne_of_adj
   · intro hxy
     classical
-    obtain ⟨z, hxz⟩ := exists_adj_of_connected_card_ge_two hconn (by omega) x
+    obtain ⟨z, hxz⟩ := exists_adj_of_connected_card_ge_2 hconn (by omega) x
     by_cases hzy : z = y
     · subst hzy
       exact hxz
@@ -120,7 +120,7 @@ theorem not_isWellCovered_boxProd_of_leaf_triangleFree [Fintype V] [Fintype W]
   have hzx : zNbr ≠ x := fun h => hzOut (by simp [h])
   have hW_ne : Nonempty W := Fintype.card_pos_iff.mp (by omega)
   let s : W := Classical.arbitrary W
-  obtain ⟨tFirst, hst⟩ := exists_adj_of_connected_card_ge_two hconnH hcardW s
+  obtain ⟨tFirst, hst⟩ := exists_adj_of_connected_card_ge_2 hconnH hcardW s
   let S : Set (V × W) :=
     {q | ((G.Adj y q.1 ∧ q.1 ≠ x) ∧ H.Adj s q.2) ∨
       (q.1 = y ∧ (H.Adj tFirst q.2 ∧ q.2 ≠ s))}
@@ -192,7 +192,7 @@ theorem not_isWellCovered_boxProd_of_leaf_triangleFree [Fintype V] [Fintype W]
 If `G` and `H` are triangle-free finite graphs where every vertex of `G` and `H` has at least two
 distinct neighbors, `W` is nonempty, and `G` has an isolatable vertex, then `G □ H` is not
 well-covered. -/
-theorem not_isWellCovered_boxProd_of_isIsolatable_minDeg_two_triangleFree [Fintype V] [Fintype W]
+theorem not_isWellCovered_boxProd_of_isIsolatable_minDeg_2_triangleFree [Fintype V] [Fintype W]
     [Nonempty W] {G : SimpleGraph V} {H : SimpleGraph W}
     (hG : G.CliqueFree 3) (hH : H.CliqueFree 3)
     (hdegG : ∀ u : V, ∃ a b : V, a ≠ b ∧ G.Adj u a ∧ G.Adj u b)
@@ -496,7 +496,7 @@ private theorem not_isWellCovered_boxProd_of_triangleFree_aux [Fintype V] [Finty
 /-- **Hartnell–Rall–Wash (2018), Lemma 3.5**:
 If `G` and `H` are connected triangle-free finite graphs each having at least three vertices, then
 `G □ H` is not well-covered. -/
-theorem not_isWellCovered_boxProd_of_triangleFree_card_ge_three [Fintype V] [Fintype W]
+theorem not_isWellCovered_boxProd_of_triangleFree_card_ge_3 [Fintype V] [Fintype W]
     {G : SimpleGraph V} {H : SimpleGraph W}
     (hconnG : G.Connected) (hconnH : H.Connected)
     (hG : G.CliqueFree 3) (hH : H.CliqueFree 3)
@@ -507,7 +507,7 @@ theorem not_isWellCovered_boxProd_of_triangleFree_card_ge_three [Fintype V] [Fin
   have hneW : Nonempty W := Fintype.card_pos_iff.mp (by omega)
   have hdegG : ∀ u : V, ∃ a b : V, a ≠ b ∧ G.Adj u a ∧ G.Adj u b := by
     intro u
-    obtain ⟨a, hua⟩ := exists_adj_of_connected_card_ge_two hconnG (by omega) u
+    obtain ⟨a, hua⟩ := exists_adj_of_connected_card_ge_2 hconnG (by omega) u
     by_contra hno
     have hleaf : ∀ v : V, G.Adj u v → v = a := by
       intro v huv
@@ -517,7 +517,7 @@ theorem not_isWellCovered_boxProd_of_triangleFree_card_ge_three [Fintype V] [Fin
       hcardV (by omega) hua hleaf hwc
   have hdegH : ∀ w : W, ∃ a b : W, a ≠ b ∧ H.Adj w a ∧ H.Adj w b := by
     intro w
-    obtain ⟨a, hwa⟩ := exists_adj_of_connected_card_ge_two hconnH (by omega) w
+    obtain ⟨a, hwa⟩ := exists_adj_of_connected_card_ge_2 hconnH (by omega) w
     by_contra hno
     have hleaf : ∀ z : W, H.Adj w z → z = a := by
       intro z hwz
@@ -526,10 +526,10 @@ theorem not_isWellCovered_boxProd_of_triangleFree_card_ge_three [Fintype V] [Fin
     exact not_isWellCovered_boxProd_of_leaf_triangleFree hconnH hconnG hH hG
       hcardW (by omega) hwa hleaf (isWellCovered_boxProd_comm hwc)
   have hno_isoG : ∀ u : V, ¬IsIsolatable G u :=
-    fun _ hu => not_isWellCovered_boxProd_of_isIsolatable_minDeg_two_triangleFree
+    fun _ hu => not_isWellCovered_boxProd_of_isIsolatable_minDeg_2_triangleFree
       hG hH hdegG hdegH hu hwc
   have hno_isoH : ∀ w : W, ¬IsIsolatable H w :=
-    fun _ hw => not_isWellCovered_boxProd_of_isIsolatable_minDeg_two_triangleFree
+    fun _ hw => not_isWellCovered_boxProd_of_isIsolatable_minDeg_2_triangleFree
       hH hG hdegH hdegG hw (isWellCovered_boxProd_comm hwc)
   rcases isWellCovered_or_of_isWellCovered_boxProd hwc with hGwc | hHwc
   · exact not_isWellCovered_boxProd_of_triangleFree_aux hG hH hdegG hdegH hno_isoG hGwc hwc
@@ -539,7 +539,7 @@ theorem not_isWellCovered_boxProd_of_triangleFree_card_ge_three [Fintype V] [Fin
 /-- **Hartnell–Rall–Wash (2018), Corollary 3.6**:
 If `G` and `H` are connected nontrivial triangle-free finite graphs and `G □ H` is well-covered,
 then at least one of `G` and `H` has exactly two vertices (and is therefore complete, `= ⊤`). -/
-theorem card_eq_two_or_of_isWellCovered_boxProd_triangleFree [Fintype V] [Fintype W]
+theorem card_eq_2_or_of_isWellCovered_boxProd_triangleFree [Fintype V] [Fintype W]
     [Nontrivial V] [Nontrivial W] {G : SimpleGraph V} {H : SimpleGraph W}
     (hconnG : G.Connected) (hconnH : H.Connected)
     (hG : G.CliqueFree 3) (hH : H.CliqueFree 3)
@@ -548,11 +548,11 @@ theorem card_eq_two_or_of_isWellCovered_boxProd_triangleFree [Fintype V] [Fintyp
   have hV : 2 ≤ Fintype.card V := Fintype.one_lt_card
   have hW : 2 ≤ Fintype.card W := Fintype.one_lt_card
   by_cases hV2 : Fintype.card V = 2
-  · exact Or.inl ⟨hV2, eq_top_of_connected_card_eq_two hconnG hV2⟩
+  · exact Or.inl ⟨hV2, eq_top_of_connected_card_eq_2 hconnG hV2⟩
   · by_cases hW2 : Fintype.card W = 2
-    · exact Or.inr ⟨hW2, eq_top_of_connected_card_eq_two hconnH hW2⟩
+    · exact Or.inr ⟨hW2, eq_top_of_connected_card_eq_2 hconnH hW2⟩
     · exfalso
-      exact not_isWellCovered_boxProd_of_triangleFree_card_ge_three hconnG hconnH hG hH
+      exact not_isWellCovered_boxProd_of_triangleFree_card_ge_3 hconnG hconnH hG hH
         (by omega) (by omega) hwc
 
 /-- A complete graph has the well-covered powers property. -/
@@ -585,7 +585,7 @@ theorem hasWellCoveredPowers_or_of_triangleFree [Fintype V] [Fintype W]
   have hwc : IsWellCovered (G □ H) := by
     have h1 := hwcp 1 (le_refl 1)
     rwa [distancePower_one] at h1
-  rcases card_eq_two_or_of_isWellCovered_boxProd_triangleFree hconnG hconnH hG hH hwc with
+  rcases card_eq_2_or_of_isWellCovered_boxProd_triangleFree hconnG hconnH hG hH hwc with
     ⟨_, rfl⟩ | ⟨_, rfl⟩
   · exact Or.inl hasWellCoveredPowers_top
   · exact Or.inr hasWellCoveredPowers_top

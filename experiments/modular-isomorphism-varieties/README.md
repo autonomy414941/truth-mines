@@ -10,13 +10,13 @@ with $f_r = g_{r,0}$ and $g_r = g_{r,1}$.
 
 ## Files
 
-- `verify_char_two_varieties.py` implements exact arithmetic over $\mathbb{F}_2$, $\mathbb{F}_4 = \mathbb{F}_2[\alpha]/(\alpha^2 + \alpha + 1)$, $\mathbb{F}_8 = \mathbb{F}_2[\beta]/(\beta^3 + \beta + 1)$, the polynomial rings $\mathbb{F}_2[t]$, $\mathbb{F}_4[t]$, $\mathbb{F}_2[t][s]$, and $\mathbb{F}_4[t][s]$, and the rational function fields $\mathbb{F}_2(t)$ and $\mathbb{F}_4(t)$. It uses no floating-point arithmetic and no `assert` statements, and it raises `ValueError` on verification failures and invalid arguments.
-- `test_verify_char_two_varieties.py` runs 16 `unittest` tests covering finite-field axioms, polynomial Euclidean division and monic GCD, rational-function canonicalization, exact point counts, RREF and exhaustive subspace searches, transcendental identities, tampering detection, and adversarial input validation.
+- `verify_char2_varieties.py` implements exact arithmetic over $\mathbb{F}_2$, $\mathbb{F}_4 = \mathbb{F}_2[\alpha]/(\alpha^2 + \alpha + 1)$, $\mathbb{F}_8 = \mathbb{F}_2[\beta]/(\beta^3 + \beta + 1)$, the polynomial rings $\mathbb{F}_2[t]$, $\mathbb{F}_4[t]$, $\mathbb{F}_2[t][s]$, and $\mathbb{F}_4[t][s]$, and the rational function fields $\mathbb{F}_2(t)$ and $\mathbb{F}_4(t)$. It uses no floating-point arithmetic and no `assert` statements, and it raises `ValueError` on verification failures and invalid arguments.
+- `test_verify_char2_varieties.py` runs 16 `unittest` tests covering finite-field axioms, polynomial Euclidean division and monic GCD, rational-function canonicalization, exact point counts, RREF and exhaustive subspace searches, transcendental identities, tampering detection, and adversarial input validation.
 - `prior-work.md` records the verbatim output of `tools/check_prior_art.py` across all eight venues for `2306.06957`, `2611.38589`, `Garcia-Lucas`, `Margolis`, and `modular isomorphism`.
 
 ## Verified claims
 
-The script `verify_char_two_varieties.py` runs four independent verification suites:
+The script `verify_char2_varieties.py` runs four independent verification suites:
 
 1. **Exhaustive $\mathbb{F}_2$ zero counts.** For $r \in \{1, 2, 3, 4\}$ and every $0 \le k \le r$ (14 pairs total), direct enumeration of all $2^{2r}$ points of $\mathbb{F}_2^{2r}$ confirms that $h_r$ vanishes identically on $\mathbb{F}_2^{2r}$ and that $|V_{\mathbb{F}_2}(g_{r,k}, h_r)| = |V_{\mathbb{F}_2}(g_{r,k})|$ equals $2^{2r-1} + 2^{r-1}$ for even $k$ (3, 10, 36, 136) and $2^{2r-1} - 2^{r-1}$ for odd $k$ (1, 6, 28, 120).
 2. **Kao and Sun Theorem A point counts over $\mathbb{F}_2$, $\mathbb{F}_4$, and $\mathbb{F}_8$.** Both exhaustive enumeration and independent pair-sum fiber stratification match the Theorem A formula
@@ -34,7 +34,7 @@ The script `verify_char_two_varieties.py` runs four independent verification sui
 Run the verification script and the unit test suite from the repository root:
 
 ```bash
-python3 -B experiments/modular-isomorphism-varieties/verify_char_two_varieties.py
+python3 -B experiments/modular-isomorphism-varieties/verify_char2_varieties.py
 python3 -B -m unittest discover -s experiments/modular-isomorphism-varieties -p "test_*.py" -v
 python3 -O -B -m unittest discover -s experiments/modular-isomorphism-varieties -p "test_*.py" -v
 python3 -B tools/check_records.py
