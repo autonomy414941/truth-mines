@@ -1,4 +1,5 @@
 import TruthMines.Frontier
+import TruthMines.MultipartiteQuadrilateralRamsey.QuadrilateralEdgeBounds
 import TruthMines.MultipartiteQuadrilateralRamsey.MultipartiteBounds
 
 /-!
@@ -151,6 +152,16 @@ theorem threeColorQuadrilateralPartThresholds_proved : ThreeColorQuadrilateralPa
     · intro hp
       exact exact_six_three_three.1.mono_partCount hp
 
+/-- Dybizbański–Rowshan Theorem 2.2 reaches equality at this threshold.
+The bound of 171 edges per color gives a strict deficit of nine edges. -/
+@[open_question, search_keys "multipartite Ramsey" "r_4(C_4,5)" "Dybizbanski Rowshan" "Theorem 2.2" "five-color quadrilateral"]
+def FourPartiteFiveColorQuadrilateralUpperTwelve : Prop :=
+  MultipartiteQuadrilateralRamseyUpper 4 5 12
+
+theorem fourPartiteFiveColorQuadrilateralUpperTwelve_proved :
+    FourPartiteFiveColorQuadrilateralUpperTwelve :=
+  upper_four_five_twelve
+
 /-! ## Open thresholds -/
 
 /-- **Remaining Three-Color Multipartite Case (`r_4(C_4, 3) = 4`)**:
@@ -167,14 +178,6 @@ Dybizbański–Rowshan's `≤ 7`). Does `r_5(C_4, 4) = 5` hold? -/
 @[open_question, search_keys "multipartite Ramsey" "r_5(C_4,4)" "K_5^5" "four-color quadrilateral" "Dybizbanski Rowshan"]
 def FivePartiteFourColorQuadrilateralExactFive : Prop :=
   MultipartiteQuadrilateralRamseyExact 5 4 5
-
-/-- **Four-Partite Five-Color Equality-Boundary Threshold (`r_4(C_4, 5) ≤ 12`)**:
-At `(p, k, n) = (4, 5, 12)`, Dybizbański–Rowshan Theorem 2.2 evaluates to equality (`66 = 66`)
-rather than strict inequality, so its strict inequality does not apply there. The package proves
-`r_4(C_4, 5) ≤ 13` (`upper_four_five_thirteen`). Does `r_4(C_4, 5) ≤ 12` hold? -/
-@[open_question, search_keys "multipartite Ramsey" "r_4(C_4,5)" "Dybizbanski Rowshan" "Theorem 2.2" "five-color quadrilateral"]
-def FourPartiteFiveColorQuadrilateralUpperTwelve : Prop :=
-  MultipartiteQuadrilateralRamseyUpper 4 5 12
 
 /-- **Classical Five-Color Quadrilateral Threshold (`R_5(C_4) ≤ 28`)**:
 Can the classical upper bound `R_5(C_4) ≤ 29` be lowered to `28` toward the Lazebnik–Woldar
