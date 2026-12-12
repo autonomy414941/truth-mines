@@ -27,7 +27,21 @@ def quotient (a b : ℕ) : ℕ := a * scale / b
 
 def ceiling (a b : ℕ) : ℕ := quotient a b + 1
 
-def chord (a : ℕ) : ℕ := Nat.sqrt (scale * scale - a * a)
+/-- A fixed number of Newton steps gives a candidate that is cheap to
+reduce in the kernel. Check both inequalities before using it. -/
+def root (n : ℕ) : ℕ :=
+  let step := fun x : ℕ => (x + n / x) / 2
+  let r := step (step (step (step (step (step (step scale))))))
+  if r * r ≤ n ∧ n < (r+1)*(r+1) then r else Nat.sqrt n
+
+theorem root_eq (n : ℕ) : root n = Nat.sqrt n := by
+  unfold root
+  dsimp only
+  split
+  next h => exact Nat.eq_sqrt.mpr h
+  next => rfl
+
+def chord (a : ℕ) : ℕ := root (scale * scale - a * a)
 
 def chordHi (a : ℕ) : ℕ := chord a + 1
 
@@ -130,7 +144,7 @@ theorem chord_lo (a : ℕ) : val (chord a) ≤ run (val a) := by
   by_cases ha : a ≤ scale
   · have hsq := Nat.sqrt_le (scale * scale - a * a)
     have h : (chord a : ℝ) * chord a ≤ (scale : ℝ) * scale - (a : ℝ) * a := by
-      rw [le_sub_iff_add_le]
+      rw [chord, root_eq, le_sub_iff_add_le]
       exact_mod_cast Nat.add_le_of_le_sub (Nat.mul_le_mul ha ha) hsq
     apply Real.le_sqrt_of_sq_le
     unfold val
@@ -138,11 +152,11 @@ theorem chord_lo (a : ℕ) : val (chord a) ≤ run (val a) := by
     field_simp
     linarith
   · have h : scale * scale ≤ a * a := Nat.mul_le_mul (le_of_not_ge ha) (le_of_not_ge ha)
-    simpa [chord, Nat.sub_eq_zero_of_le h] using run_nonneg (val a)
+    simpa [chord, root_eq, Nat.sub_eq_zero_of_le h] using run_nonneg (val a)
 
 theorem chord_hi (a : ℕ) : run (val a) ≤ val (chordHi a) := by
   have h : (scale : ℝ) * scale - (a : ℝ) * a ≤ (chordHi a : ℝ) * chordHi a := by
-    rw [sub_le_iff_le_add]
+    rw [chordHi, chord, root_eq, sub_le_iff_le_add]
     exact_mod_cast (Nat.sub_le_iff_le_add.mp
       (Nat.lt_succ_sqrt (scale * scale - a * a)).le)
   refine Real.sqrt_le_iff.mpr ⟨val_nonneg _, ?_⟩

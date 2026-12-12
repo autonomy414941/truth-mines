@@ -18,9 +18,9 @@ open scoped Classical
 namespace TruthMines.HadwigerNelson
 
 /-- Common integration depth, within the two-choice strip at every admissible cut. -/
-def depth : ℝ := 1 / 64
+def sweepDepth : ℝ := 1 / 64
 
-theorem depth_pos : 0 < depth := by norm_num [depth]
+theorem depth_pos : 0 < sweepDepth := by norm_num [sweepDepth]
 
 structure Ramp where
   margin : ℝ
@@ -36,7 +36,7 @@ def moment (p : Ramp) : ℝ := p.margin ^ 3 * p.rate / 6
 
 structure Valid (p : Ramp) : Prop where
   start : 0 ≤ p.margin
-  stop : p.margin ≤ depth
+  stop : p.margin ≤ sweepDepth
   rate : 0 ≤ p.rate
 
 structure Nested (p q : Ramp) : Prop where
@@ -66,7 +66,7 @@ theorem width_inside {u : ℝ} (h : u ∈ Icc 0 p.margin) : p.width u = (p.margi
   rw [width, max_eq_left h.1, max_eq_left (sub_nonneg.mpr h.2)]
 
 theorem Valid.integral (hp : p.Valid) (A B : ℝ) :
-    (∫ u in (0 : ℝ)..depth, p.width u * (A - B * u)) = p.area * A - p.moment * B := by
+    (∫ u in (0 : ℝ)..sweepDepth, p.width u * (A - B * u)) = p.area * A - p.moment * B := by
   have hc : Continuous (fun u => p.width u * (A - B * u)) := by fun_prop
   have hh := hc.intervalIntegrable (μ := volume)
   rw [← intervalIntegral.integral_add_adjacent_intervals (hh 0 p.margin) (hh _ _),
@@ -173,13 +173,13 @@ theorem ribbon_bound (S : Finset ℝ) (rev : Bool) {p q : Ramp} {F : Forecast}
     (hh : 0 ≤ h) (hh' : h ≤ L) (hl : 0 < L) (ht : L ≤ turn)
     (hs : h ≤ 2157 / 1000 * (b-a)) :
     S.card * layerGain p q F h - layerDebt p q h L * overlap S L ≤
-      ∫ t in a..b, ∫ u in (0:ℝ)..depth, ribbon S rev p q F t u := by
+      ∫ t in a..b, ∫ u in (0:ℝ)..sweepDepth, ribbon S rev p q F t u := by
   let A := (S.card * (h - F.head) - h / L * overlap S L) / (2188/1000)
   let B := S.card * F.rise / (2188/1000)
   have he (r : Ramp) : Continuous (fun u => r.width u * (A - B * u)) := by fun_prop
   rw [swap_intervals hab depth_pos.le (by fun_prop) (abs_ribbon S rev F hp hq hn)]
   calc
-    _ = ∫ u in (0:ℝ)..depth, (q.width u * (A - B*u) - p.width u * (A - B*u)) := by
+    _ = ∫ u in (0:ℝ)..sweepDepth, (q.width u * (A - B*u) - p.width u * (A - B*u)) := by
       rw [intervalIntegral.integral_sub ((he q).intervalIntegrable _ _)
         ((he p).intervalIntegrable _ _), hq.integral, hp.integral, layerGain, layerDebt]
       unfold A B
