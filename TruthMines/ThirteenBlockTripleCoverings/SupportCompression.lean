@@ -9,40 +9,49 @@ set_option autoImplicit false
 /-!
 # Linear-Algebraic Support Compression to at Most Thirteen Positive Types
 
-Any feasible weighting on a three-wise intersecting support family `S` over `Fin 13` with total
-weight at least `(52 / 27) * K` (`0 < K`) can be rescaled and compressed along kernel vectors of the
-thirteen-label incidence map to a strictly positive weighting of total `26` and label capacity
-`27 / 2` supported on at most `13` subsets of `Fin 13`.
+The compression works throughout the range of total masses and capacities
+used in the density bounds. The kernel step preserves every label load
+before the final rescaling.
 -/
 
 namespace TruthMines.ThirteenBlockTripleCoverings
 
 open Finset
 
-/-- A normalized candidate at the threshold `52 / 27 = 26 / (27 / 2)` whose weights are all
-strictly positive on `S`. -/
-structure NormalizedWeighting (S : Finset (Finset (Fin 13))) (w : Finset (Fin 13) → ℝ) : Prop where
+/-- Positive weighting in the range needed for the degree and pair counts. -/
+structure WeightingAt (S : Finset (Finset (Fin 13))) (w : Finset (Fin 13) → ℝ)
+    (M k : ℝ) : Prop where
   threeWise : IsThreeWiseIntersecting S
   pos : ∀ s ∈ S, 0 < w s
-  sum_eq : ∑ s ∈ S, w s = 26
-  load_le : ∀ i : Fin 13, labelLoad S w i ≤ 27 / 2
+  sum_eq : ∑ s ∈ S, w s = M
+  load_le : ∀ i : Fin 13, labelLoad S w i ≤ k
+  lower : 13 ≤ k
+  upper : k ≤ 27 / 2
+  mass : 2 * k - 1 ≤ M
+
+/-- The original normalization at density `52 / 27`. -/
+abbrev NormalizedWeighting (S : Finset (Finset (Fin 13))) (w : Finset (Fin 13) → ℝ) :=
+  WeightingAt S w 26 (27 / 2)
 
 lemma subset_threeWise {S T : Finset (Finset (Fin 13))}
     (hsub : T ⊆ S) (hS : IsThreeWiseIntersecting S) :
     IsThreeWiseIntersecting T :=
   fun a ha b hb c hc => hS a (hsub ha) b (hsub hb) c (hsub hc)
 
-/-- Rescale any feasible weighting of total at least `(52 / 27) * K` (`0 < K`) to total `26` and
-label capacity `27 / 2`, discarding zero-weight supports. -/
-lemma rescale_to_normalized {S : Finset (Finset (Fin 13))} {w : Finset (Fin 13) → ℝ} {K : ℝ}
+variable {M k : ℝ}
+
+/-- Scale to mass `M` with loads bounded by `k` and discard zero weights. -/
+lemma rescale_weighting (hlo : 13 ≤ k) (hhi : k ≤ 27 / 2) (hm : 2 * k - 1 ≤ M)
+    {S : Finset (Finset (Fin 13))} {w : Finset (Fin 13) → ℝ} {K : ℝ}
     (h3 : IsThreeWiseIntersecting S) (hfeas : IsFeasibleWeighting S w K)
-    (hK : 0 < K) (hsum : (52 : ℝ) / 27 * K ≤ ∑ s ∈ S, w s) :
+    (hK : 0 < K) (hsum : M * K ≤ k * ∑ s ∈ S, w s) :
     ∃ (S₀ : Finset (Finset (Fin 13))) (w₀ : Finset (Fin 13) → ℝ),
-      S₀ ⊆ S ∧ NormalizedWeighting S₀ w₀ := by
+      S₀ ⊆ S ∧ WeightingAt S₀ w₀ M k := by
   let V : ℝ := ∑ s ∈ S, w s
-  have hV_pos : 0 < V := lt_of_lt_of_le (by positivity) hsum
-  let c : ℝ := 26 / V
-  have hc_pos : 0 < c := div_pos (by norm_num) hV_pos
+  have hM : 0 < M := by linarith
+  have hV_pos : 0 < V := pos_of_mul_pos_right ((mul_pos hM hK).trans_le hsum) (by linarith : 0 ≤ k)
+  let c : ℝ := M / V
+  have hc_pos : 0 < c := div_pos hM hV_pos
   let w₀ : Finset (Fin 13) → ℝ := fun s => c * w s
   let S₀ : Finset (Finset (Fin 13)) := S.filter fun s => 0 < w₀ s
   have hw₀_zero_outside : ∀ s ∈ S, s ∉ S₀ → w₀ s = 0 := by
@@ -53,7 +62,7 @@ lemma rescale_to_normalized {S : Finset (Finset (Fin 13))} {w : Finset (Fin 13) 
     have hge : 0 ≤ w₀ s := mul_nonneg (le_of_lt hc_pos) (hfeas.1 s hs)
     linarith
   refine ⟨S₀, w₀, filter_subset _ _, ?_⟩
-  refine ⟨subset_threeWise (filter_subset _ _) h3, ?_, ?_, ?_⟩
+  refine ⟨subset_threeWise (filter_subset _ _) h3, ?_, ?_, ?_, hlo, hhi, hm⟩
   · intro s hs
     exact (mem_filter.mp hs).2
   · have hEq : ∑ s ∈ S₀, w₀ s = ∑ s ∈ S, w₀ s := by
@@ -64,7 +73,7 @@ lemma rescale_to_normalized {S : Finset (Finset (Fin 13))} {w : Finset (Fin 13) 
     dsimp [w₀]
     rw [← mul_sum]
     dsimp [c, V]
-    exact div_mul_cancel₀ 26 (ne_of_gt hV_pos)
+    exact div_mul_cancel₀ M (ne_of_gt hV_pos)
   · intro i
     have hEq : labelLoad S₀ w₀ i = labelLoad S w₀ i := by
       dsimp [labelLoad]
@@ -83,18 +92,19 @@ lemma rescale_to_normalized {S : Finset (Finset (Fin 13))} {w : Finset (Fin 13) 
     rw [hload]
     have h1 : c * labelLoad S w i ≤ c * K :=
       mul_le_mul_of_nonneg_left (hfeas.2 i) (le_of_lt hc_pos)
-    have h2 : c * K ≤ 27 / 2 := by
+    have h2 : c * K ≤ k := by
       dsimp [c]
       rw [div_mul_eq_mul_div, div_le_iff₀ hV_pos]
-      linarith
+      exact hsum
     exact h1.trans h2
 
 /-- When `14 ≤ S.card`, the 13-label incidence linear map `(S → ℝ) →ₗ[ℝ] (Fin 13 → ℝ)` has a
 nontrivial kernel vector, yielding a strictly smaller positive support family. -/
 lemma shrink_normalized_step {S : Finset (Finset (Fin 13))} {w : Finset (Fin 13) → ℝ}
-    (hnorm : NormalizedWeighting S w) (hcard : 14 ≤ S.card) :
+    (hnorm : WeightingAt S w M k) (hcard : 14 ≤ S.card) :
     ∃ (S₁ : Finset (Finset (Fin 13))) (w₁ : Finset (Fin 13) → ℝ),
-      S₁.card < S.card ∧ NormalizedWeighting S₁ w₁ := by
+      S₁.card < S.card ∧ WeightingAt S₁ w₁ M k := by
+  have hM : 0 < M := by linarith [hnorm.mass, hnorm.lower]
   let L : (S → ℝ) →ₗ[ℝ] (Fin 13 → ℝ) :=
     { toFun := fun d i => ∑ s : S, if i ∈ s.1 then d s else 0
       map_add' := fun d₁ d₂ => by
@@ -191,14 +201,14 @@ lemma shrink_normalized_step {S : Finset (Finset (Fin 13))} {w : Finset (Fin 13)
     have hne : -δ s_min ≠ 0 := ne_of_gt (neg_pos.mpr hδ_min_neg)
     have hcancel : w s_min / (-δ s_min) * (-δ s_min) = w s_min := div_mul_cancel₀ (w s_min) hne
     linarith
-  have hw'_sum : 26 ≤ ∑ s ∈ S, w' s := by
+  have hw'_sum : M ≤ ∑ s ∈ S, w' s := by
     have hsplit : ∑ s ∈ S, w' s = (∑ s ∈ S, w s) + t * (∑ s ∈ S, δ s) := by
       dsimp [w']
       rw [sum_add_distrib, ← mul_sum]
     rw [hsplit, hnorm.sum_eq, hδ_sum]
     have hprod : 0 ≤ t * (∑ s : S, d s) := mul_nonneg (le_of_lt ht_pos) hd_sum_nonneg
     linarith
-  have hw'_load : ∀ i : Fin 13, labelLoad S w' i ≤ 27 / 2 := by
+  have hw'_load : ∀ i : Fin 13, labelLoad S w' i ≤ k := by
     intro i
     have hsplit : labelLoad S w' i = labelLoad S w i + t * labelLoad S δ i := by
       dsimp [labelLoad, w']
@@ -207,8 +217,8 @@ lemma shrink_normalized_step {S : Finset (Finset (Fin 13))} {w : Finset (Fin 13)
     exact hnorm.load_le i
   let V₁ : ℝ := ∑ s ∈ S, w' s
   have hV₁_pos : 0 < V₁ := by linarith
-  let c₁ : ℝ := 26 / V₁
-  have hc₁_pos : 0 < c₁ := div_pos (by norm_num) hV₁_pos
+  let c₁ : ℝ := M / V₁
+  have hc₁_pos : 0 < c₁ := div_pos hM hV₁_pos
   let w₂ : Finset (Fin 13) → ℝ := fun s => c₁ * w' s
   let S₂ : Finset (Finset (Fin 13)) := S.filter fun s => 0 < w₂ s
   have hs_min_notMem : s_min ∉ S₂ := by
@@ -222,7 +232,8 @@ lemma shrink_normalized_step {S : Finset (Finset (Fin 13))} {w : Finset (Fin 13)
       exact hnot hs
     have hge : 0 ≤ w₂ s := mul_nonneg (le_of_lt hc₁_pos) (hw'_nonneg s hs)
     linarith
-  refine ⟨S₂, w₂, card_lt_card hssub, subset_threeWise (filter_subset _ _) hnorm.threeWise, ?_, ?_, ?_⟩
+  refine ⟨S₂, w₂, card_lt_card hssub, subset_threeWise (filter_subset _ _) hnorm.threeWise, ?_, ?_, ?_,
+    hnorm.lower, hnorm.upper, hnorm.mass⟩
   · intro s hs
     exact (mem_filter.mp hs).2
   · have hEq : ∑ s ∈ S₂, w₂ s = ∑ s ∈ S, w₂ s :=
@@ -230,7 +241,7 @@ lemma shrink_normalized_step {S : Finset (Finset (Fin 13))} {w : Finset (Fin 13)
     rw [hEq]
     dsimp [w₂]
     rw [← mul_sum]
-    exact div_mul_cancel₀ 26 (ne_of_gt hV₁_pos)
+    exact div_mul_cancel₀ M (ne_of_gt hV₁_pos)
   · intro i
     have hEq : labelLoad S₂ w₂ i = labelLoad S w₂ i := by
       dsimp [labelLoad]
@@ -246,23 +257,23 @@ lemma shrink_normalized_step {S : Finset (Finset (Fin 13))} {w : Finset (Fin 13)
       dsimp [labelLoad, w₂]
       rw [← mul_sum]
     rw [hload]
-    have h1 : c₁ * labelLoad S w' i ≤ c₁ * (27 / 2) :=
+    have h1 : c₁ * labelLoad S w' i ≤ c₁ * k :=
       mul_le_mul_of_nonneg_left (hw'_load i) (le_of_lt hc₁_pos)
-    have h2 : c₁ * (27 / 2) ≤ 27 / 2 := by
+    have h2 : c₁ * k ≤ k := by
       have hc₁_le : c₁ ≤ 1 := by
         dsimp [c₁]
         rw [div_le_one hV₁_pos]
         exact hw'_sum
-      linarith
+      exact mul_le_of_le_one_left (by linarith [hnorm.lower]) hc₁_le
     exact h1.trans h2
 
 /-- Strong induction on `S.card` compresses any normalized weighting to at most `13` positive
 supports. -/
 lemma compress_normalized_le_thirteen :
     ∀ (n : ℕ) {S : Finset (Finset (Fin 13))} {w : Finset (Fin 13) → ℝ},
-      S.card ≤ n → NormalizedWeighting S w →
+      S.card ≤ n → WeightingAt S w M k →
       ∃ (S_opt : Finset (Finset (Fin 13))) (w_opt : Finset (Fin 13) → ℝ),
-        S_opt.card ≤ 13 ∧ NormalizedWeighting S_opt w_opt
+        S_opt.card ≤ 13 ∧ WeightingAt S_opt w_opt M k
   | 0, S, w, hle, hnorm => ⟨S, w, by omega, hnorm⟩
   | n + 1, S, w, hle, hnorm => by
       by_cases h13 : S.card ≤ 13
@@ -270,6 +281,14 @@ lemma compress_normalized_le_thirteen :
       · have h14 : 14 ≤ S.card := by omega
         rcases shrink_normalized_step hnorm h14 with ⟨S₁, w₁, hlt, hnorm₁⟩
         exact compress_normalized_le_thirteen n (by omega) hnorm₁
+
+/-- Original rescaling at mass `26` and capacity `27 / 2`. -/
+lemma rescale_to_normalized {S : Finset (Finset (Fin 13))} {w : Finset (Fin 13) → ℝ} {K : ℝ}
+    (h3 : IsThreeWiseIntersecting S) (hfeas : IsFeasibleWeighting S w K)
+    (hK : 0 < K) (hsum : (52 : ℝ) / 27 * K ≤ ∑ s ∈ S, w s) :
+    ∃ (S₀ : Finset (Finset (Fin 13))) (w₀ : Finset (Fin 13) → ℝ),
+      S₀ ⊆ S ∧ NormalizedWeighting S₀ w₀ :=
+  rescale_weighting (by norm_num) (by norm_num) (by norm_num) h3 hfeas hK (by linarith)
 
 /-- **Support Compression Theorem**: Every feasible weighting on a three-wise intersecting support
 family over `Fin 13` with total weight at least `(52 / 27) * K` (`0 < K`) yields a normalized

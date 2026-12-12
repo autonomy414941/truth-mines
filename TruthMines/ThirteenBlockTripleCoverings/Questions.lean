@@ -1,5 +1,6 @@
 import TruthMines.Frontier
 import TruthMines.ThirteenBlockTripleCoverings.Main
+import TruthMines.ThirteenBlockTripleCoverings.DensityBound
 
 /-! # Thirteen-block triple-covering density obstruction and `C(2k - c, k, 3) = 14` -/
 
@@ -42,9 +43,19 @@ theorem coveringNumber3SeventyNineFortyOne_proved :
     CoveringNumber3SeventyNineFortyOne :=
   coveringNumber3_seventy_nine_forty_one
 
+/-- The triple-covering number for 77 points and blocks of size 40. -/
+@[open_question, search_keys "C(77,40,3)" "covering design" "Rob Gardiner" "C(2k-3,k,3)"]
+def CoveringNumber3SeventySevenForty : Prop :=
+  coveringNumber3 77 40 = 14
+
+theorem coveringNumber3SeventySevenForty_proved :
+    CoveringNumber3SeventySevenForty :=
+  coveringNumber3_seventy_seven_forty
+
 /-- Open sharp-endpoint question: does every three-wise intersecting support family on `Fin 13`
 with per-label load at most `K > 0` have total weight at most `(17 / 9) * K` (matching the
-17-point, 13-block covering of block size 9)? -/
+17-point, 13-block covering of block size 9)? The upper bound from
+`fractional_density_le` is `25/13`. -/
 @[open_question, search_keys "three-wise intersecting" "thirteen blocks" "C(17,9,3)" "17/9"]
 def ThirteenBlockFractionalSupremumSeventeenNinths : Prop :=
   ∀ (S : Finset (Finset (Fin 13))) (w : Finset (Fin 13) → ℝ) (K : ℝ),
