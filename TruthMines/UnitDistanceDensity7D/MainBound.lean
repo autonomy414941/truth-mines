@@ -6,25 +6,11 @@ import TruthMines.UnitDistanceDensity7D.CertificateMidUpperBand
 import TruthMines.UnitDistanceDensity7D.CertificateHighBand
 
 /-!
-# Unconditional `1833 / 200000 = 0.009165` Upper Bound on `m₁(ℝ⁷)` and `χ_m(ℝ⁷) ≥ 110`
+# Upper density at most `1143 / 125000` for unit-distance-avoiding sets in `ℝ⁷`
 
-Combines the 7D torus Parseval identity, three-rung radial-derivative ladder
-(`omega7 → omega5 → Real.sinc → Real.cos`), planar integer hypermetric positivity
-(`unitDistanceSupremeDensity_le_of_dualProfile`), fixed-point Horner trigonometric and spherical
-Bessel soundness (`IntervalSoundness.unitDistanceSupremeDensity_le_of_fourBands`), and the
-kernel-checked rational planar-hypermetric certificate (`cert7DGlobal_valid` and the four band
-chain theorems covering `[1, 336]`) to prove unconditionally:
-
-* `unitDistanceSupremeDensity ≤ 1833 / 200000` (`= 0.009165`),
-* `unitDistanceSupremeDensity < 917 / 100000` (`= 0.009170`, hence `≤ 917 / 100000`),
-* `upperCubeDensity A ≤ 1833 / 200000` (and `≤ 917 / 100000`) for every Lebesgue-measurable
-  unit-distance-avoiding set `A ⊆ ℝ⁷`,
-* strict improvements over Carson Crocker's October 18, 2026 unformalized Arb/Zenodo record
-  `46687388701 / 5000000000000 = 0.0093374777402` and James Davies's October 8, 2026 published
-  record `0.010261216`, and
-* `110 ≤ measurableChromaticNumber` (`χ_m(ℝ⁷) ≥ 110`, raising the measurable chromatic number
-  lower bound in dimension 7 by `+2` colors over Crocker's `≥ 108` and `+12` colors over
-  Davies's `≥ 98`).
+Ten collinear triples give a dual profile that passes the global check and four
+contiguous band checks on `[1, 512]`. This strengthens the previous density bound
+`1833 / 200000` and still yields a lower bound of 110 colors for measurable colorings.
 -/
 
 set_option autoImplicit false
@@ -33,19 +19,29 @@ namespace TruthMines.UnitDistanceDensity7D
 
 open MeasureTheory
 
-/-- **Main Supreme Upper Density Theorem in `ℝ⁷` (`m₁(ℝ⁷) ≤ 1833 / 200000 = 0.009165`)**:
-The supremum `unitDistanceSupremeDensity` of centered-cube upper densities over all
-Lebesgue-measurable unit-distance-avoiding subsets of `ℝ⁷` is unconditionally at most
-`1833 / 200000`. -/
-theorem unitDistanceSupremeDensity_le_1833_div_200000 :
-    unitDistanceSupremeDensity ≤ (1833 : ℝ) / 200000 := by
+/-- The supremum over all Lebesgue-measurable unit-distance-avoiding sets in `ℝ⁷`. -/
+theorem unitDistanceSupremeDensity_le_1143_div_125000 :
+    unitDistanceSupremeDensity ≤ (1143 : ℝ) / 125000 := by
   have hraw := unitDistanceSupremeDensity_le_of_fourBands
     cert7DGlobal_valid certLowBand_valid certMidLowerBand_valid
     certMidUpperBand_valid certHighBand_valid
-  have hval : ((cert7DGlobal.bBoundNum : ℝ) / (W_DEN : ℝ)) = (1833 : ℝ) / 200000 := by
+  have hval : ((cert7DGlobal.bBoundNum : ℝ) / (W_DEN : ℝ)) = (1143 : ℝ) / 125000 := by
     unfold cert7DGlobal W_DEN
     norm_num
   rwa [hval] at hraw
+
+/-- The same bound for the centered-cube upper density of each avoiding set. -/
+theorem upperCubeDensity_le_1143_div_125000 {A : Set Space7}
+    (hA_meas : NullMeasurableSet A volume) (hA_avoid : IsUnitDistanceAvoiding A) :
+    upperCubeDensity A ≤ (1143 : ℝ) / 125000 :=
+  (upperCubeDensity_le_unitDistanceSupremeDensity hA_meas hA_avoid).trans
+    unitDistanceSupremeDensity_le_1143_div_125000
+
+/-! ## Previous bounds and comparisons -/
+
+theorem unitDistanceSupremeDensity_le_1833_div_200000 :
+    unitDistanceSupremeDensity ≤ (1833 : ℝ) / 200000 :=
+  unitDistanceSupremeDensity_le_1143_div_125000.trans (by norm_num)
 
 /-- **Strict `917 / 100000 = 0.009170` Upper Bound on `m₁(ℝ⁷)`**. -/
 theorem unitDistanceSupremeDensity_lt_917_div_100000 :
