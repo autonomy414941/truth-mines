@@ -1,4 +1,5 @@
 import TruthMines.HadwigerNelson.TriangleCredit
+import TruthMines.HadwigerNelson.OverlapOrder
 
 /-!
 # Combining the counts at the two endpoints
@@ -54,22 +55,21 @@ theorem six_of_both {E : Finset (Plane × Plane)}
       rw [← Finset.sum_mul]
       linarith [mul_le_mul_of_nonneg_right hd hC]
 
-end TruthMines.HadwigerNelson
-
-namespace TruthMines.HadwigerNelson
+open Grid
 
 theorem six_with_credit {E : Finset (Plane × Plane)}
-    (hE : ∀ e ∈ E, dist e.1 e.2 = 1) {w v C B D A L α : ℝ} (hL : 0 ≤ L)
-    (hw : 9 / 5 ≤ w) (hw' : w ≤ 37 / 20) (hα : 0 ≤ α)
-    (hc : ∀ S : Finset ℝ, sector S w ≤ S.card * C + D * overlap S L)
+    (hE : ∀ e ∈ E, dist e.1 e.2 = 1) {w v C B : ℝ} {a : ℕ} {D A : List ArcWeight}
+    (hw : 9 / 5 ≤ w) (hw' : w ≤ 37 / 20)
+    (hc : ∀ S : Finset ℝ, sector S w ≤ S.card * C + ArcWeight.value (overlap S) D)
     (ha : ∃ W : Wave, W.w = v ∧ ∀ S : Finset ℝ,
-      W.anchor S ≤ 2 * (S.card * B - A * overlap S L))
-    (hd : D ≤ α * A) (hn : 0 ≤ C + α * B)
-    (hsize : 8 * E.card * (C + α * B) < π * (w + α * v)) :
+      W.anchor S ≤ 2 * (S.card * B - ArcWeight.value (overlap S) A))
+    (hd : ArcWeight.covers D (ArcWeight.scaled a A) = true) (hn : 0 ≤ C + val a * B)
+    (hsize : 8 * E.card * (C + val a * B) < π * (w + val a * v)) :
     ∃ c : Plane → Fin 6, ∀ e ∈ E, c e.1 ≠ c e.2 := by
   obtain ⟨W, rfl, hh⟩ := ha
-  refine six_of_both hE W hw hw' hn hα ?_ hsize
+  refine six_of_both hE W hw hw' hn (val_nonneg _) ?_ hsize
   intro S
-  linarith [hc S, mul_le_mul_of_nonneg_left (hh S) hα, mul_le_mul_of_nonneg_right hd (overlap_nonneg S hL)]
+  have he := (ArcWeight.covers_sound hd S).trans (ArcWeight.value_scaled S a A)
+  linarith [hc S, mul_le_mul_of_nonneg_left (hh S) (val_nonneg a)]
 
 end TruthMines.HadwigerNelson
