@@ -10,17 +10,19 @@ Registers the general open **Yau First Eigenvalue Conjecture** (S.-T. Yau 1982, 
 with five pure-kernel settled propositions separating unconditional algebraic/radial-trace advances
 from conditional PDE-model bounds, in relation to H. I. Choi and A. N. Wang (*J. Diff. Geom.* 18,
 1983), J. Duncan, Y. Sire, and J. Spruck (*IMRN* 2024), A. Jiménez, C. Tapia Chinchay, and H. Zhou
-(*Rev. Mat. Iberoam.* 42, 2026), Y. Zhao (`arXiv:2603.20890v1`, March 2026), J. Yu
-(`arXiv:2606.10962v2`, June 2026), and X. Chen (`arXiv:2611.26893v2`):
+(*Rev. Mat. Iberoam.* 42, 2026), Y. Zhao (`arXiv:2603.20890v2`, March 2026), J. Yu
+(`arXiv:2606.10962v2`, June 2026), Ruihan Chen (`arXiv:2611.26893v2`), and C. Zeng
+(`arXiv:2508.06123`, unverified claimed general resolution):
 
 * **Open frontier conjecture**:
   - `YauMinimalHypersurfaceFirstEigenvalueConjecture`: Yau's 1982 First Eigenvalue Conjecture
     `λ₁(Σ^m) = m` across **general** (variable-`|A|`) closed connected embedded `C²` minimal
     hypersurfaces `Σ^m ⊂ S^{m+1}`. Note that by the Gauss equation `R = m (m - 1) - |A|²` for
     minimal hypersurfaces in `S^{m+1}`, constant `|A|²` is equivalent to constant scalar curvature,
-    for which X. Chen (`arXiv:2611.26893v2`) reports `λ₁(Σ^m) = m` via spherical single-layer
+    for which Ruihan Chen (`arXiv:2611.26893v2`) reports `λ₁(Σ^m) = m` via spherical single-layer
     potentials and heat-kernel bounds; accordingly, the constant-`|A|` eigenvalue case is not
-    presented as open here.
+    presented as open here. (Zeng's `arXiv:2508.06123` claims a general proof whose status remains
+    unverified in the literature.)
 * **Settled unconditional advances, conditional PDE-model bounds, and methodological barriers**:
   - `TelescopingFocalTubeTraceImprovementOverZhao` (**unconditional**): degree-four telescoping
     focal-tube radial trace theorem `Φ(0) ≤ C_{tele}(m, Λ) I_Φ(d₀) + I_G(d₀)` with exact envelope

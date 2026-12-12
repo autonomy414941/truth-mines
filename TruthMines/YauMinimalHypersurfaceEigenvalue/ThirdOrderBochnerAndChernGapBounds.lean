@@ -15,24 +15,26 @@ eigenvalue and Dirichlet-to-Neumann / Steklov estimates for closed embedded mini
      `arXiv:2603.20890v1`, Lemma 4.5 by `1 / m`) directly from `traceFree_principalCurv_max_sq_bound`
      and `refined_traceFree_hessian_jump_bound`, together with zero-calculus concave/convex
      endpoint optimization on closed intervals.
-2. **Derived focal-tube + three-jet trace bridge & conditional general third-order eigenvalue bound**:
+2. **Conditional slice-integrated focal-tube + three-jet trace bridge & general third-order bound**:
    - Restricts `SurfaceIntegralFunctional` strictly to continuous functions on a compact space
      `Sigma` (`{f : Sigma → ℝ // Continuous f}`), derives the combined focal-tube + three-jet
-     boundary Hessian trace inequality (`focalTube_threeJet_combined_trace_bound`) directly in Lean
-     from raw parallel-slice coarea and ambient harmonic 2-jet/3-jet data via
-     `sphereHarmonicThreeJet_weighted_kato_young` and `sharpened_focal_tube_trace_theorem`, and
-     proves conditionally on the elliptic harmonic-extension / Reilly / third-order Bochner model
-     `TwoDomainThirdOrderMinimalModel` that `sharpenedGeneralMinimalEigenvalueBound m |A|_{min} Λ ≤ λ₁`,
+     boundary Hessian trace inequality (`focalTube_threeJet_combined_trace_bound`) conditionally on
+     `FocalTubeTwoDomainThreeJetSliceProfile` by integrating `sphereHarmonicThreeJet_weighted_kato_young`
+     pointwise over each parallel slice `Sigma` via `sliceSurfPlus r` and `sliceSurfMinus r` and
+     composing with `sharpened_focal_tube_trace_theorem`, and proves conditionally on the elliptic
+     harmonic-extension / Reilly / third-order Bochner model `TwoDomainThirdOrderMinimalModel` that
+     `sharpenedGeneralMinimalEigenvalueBound m |A|_{min} Λ ≤ λ₁`,
      where `sharpenedGeneralMinimalEigenvalueBound` **unconditionally and strictly exceeds** both
-     Y. Zhao (`arXiv:2603.20890v1`, Theorem 1.1 & Eq. 68) and J. Yu (`arXiv:2606.10962v2`,
+     Y. Zhao (`arXiv:2603.20890v2`, Theorem 1.1 & Eq. 68) and J. Yu (`arXiv:2606.10962v2`,
      Theorem 1.2) for every `m ≥ 2`, `0 ≤ |A|_{min} ≤ Λ`, and `Λ ≥ √m`.
-3. **Constant-`|A|` Bochner-Reilly method constant vs. Chen (`arXiv:2611.26893v2`)**:
+3. **Constant-`|A|` Bochner-Reilly method constant vs. Ruihan Chen (`arXiv:2611.26893v2`)**:
    - For minimal hypersurfaces of constant `|A| ≥ √m` (equivalently constant scalar curvature
-     `R = m (m - 1) - |A|²`, where X. Chen `arXiv:2611.26893v2` reports the full potential-theoretic
-     resolution `λ₁ = m` via spherical single-layer potentials and heat-kernel comparison), proves
-     that within the local third-order Bochner-Reilly framework `TwoDomainThirdOrderMinimalModel`
-     the uniform constant-`|A|` coefficient sharpens from Zhao's `c_{Zhao}(m) < 211 / 5000 = 0.0422`
-     to `sharpenedChernConstantCurvCoeff m > 71 / 1000` (`> 3 / 40 = 0.075` at `m = 4`).
+     `R = m (m - 1) - |A|²`, where Ruihan Chen `arXiv:2611.26893v2` reports the full
+     potential-theoretic resolution `λ₁ = m` via spherical single-layer potentials and heat-kernel
+     comparison), proves that within the local third-order Bochner-Reilly framework
+     `TwoDomainThirdOrderMinimalModel` the uniform constant-`|A|` coefficient sharpens from Zhao's
+     `c_{Zhao}(m) < 211 / 5000 = 0.0422` to `sharpenedChernConstantCurvCoeff m > 71 / 1000`
+     (`> 3 / 40 = 0.075` at `m = 4`).
 4. **Sharpened constant-`|A|` Dirichlet-to-Neumann / Steklov energy & volume constant**:
    - Proves conditionally on `TwoDomainThirdOrderMinimalModel` that
      `E_{dir} / ∫_Σ f² ≤ sharpenedConstantCurvEnergyConst m / |A|`, paired with the unconditional
@@ -648,37 +650,99 @@ theorem pointwise_boundary_hessian_parallelogram_bound {m : ℕ} (hm : 2 ≤ m)
   rw [hpar_vec, hpar_mat]
   linarith [hmix, htan, hgrad_le, hfp_id]
 
-/-! ## Section: Derived Focal-Tube Three-Jet Trace Bridge & Two-Domain Conditional Model -/
+/-! ## Section: Slice-Integrated Focal-Tube Three-Jet Trace Bridge & Two-Domain Conditional Model -/
 
-/-- Raw two-sided focal-tube radial coarea and ambient `(m + 1)`-dimensional harmonic 2-jet/3-jet
-slice data on `[0, dzero]` (`parallelTubeFactor m curvMax dzero = 0`) for the harmonic extensions
-`(u, v)` on `(Ω₁, Ω₂)`:
+lemma continuous_matFrobSq_of_coord {Sigma : Type*} [TopologicalSpace Sigma] {d : ℕ}
+    {S : Sigma → Fin d → Fin d → ℝ}
+    (hS : ∀ i j : Fin d, Continuous (fun p => S p i j)) :
+    Continuous (fun p => matFrobSq (S p)) := by
+  unfold matFrobSq
+  exact continuous_finsetSum Finset.univ (fun i _ =>
+    continuous_finsetSum Finset.univ (fun j _ => (hS i j).pow 2))
+
+lemma continuous_threeTensorFrobSq_of_coord {Sigma : Type*} [TopologicalSpace Sigma] {d : ℕ}
+    {T : Sigma → Fin d → Fin d → Fin d → ℝ}
+    (hT : ∀ i j k : Fin d, Continuous (fun p => T p i j k)) :
+    Continuous (fun p => threeTensorFrobSq (T p)) := by
+  unfold threeTensorFrobSq
+  exact continuous_finsetSum Finset.univ (fun i _ =>
+    continuous_finsetSum Finset.univ (fun j _ =>
+      continuous_finsetSum Finset.univ (fun k _ => (hT i j k).pow 2)))
+
+lemma continuous_matContractNorm_of_coord {Sigma : Type*} [TopologicalSpace Sigma] {d : ℕ}
+    {S : Sigma → Fin d → Fin d → ℝ}
+    {T : Sigma → Fin d → Fin d → Fin d → ℝ}
+    (hS : ∀ i j : Fin d, Continuous (fun p => S p i j))
+    (hT : ∀ i j k : Fin d, Continuous (fun p => T p i j k)) :
+    Continuous (fun p => 2 * Real.sqrt (vecNormSq (matContractThreeTensor (S p) (T p)))) := by
+  have hcoord : ∀ k : Fin d, Continuous (fun p => matContractThreeTensor (S p) (T p) k) := by
+    intro k
+    unfold matContractThreeTensor
+    exact continuous_finsetSum Finset.univ (fun i _ =>
+      continuous_finsetSum Finset.univ (fun j _ => (hS i j).mul (hT i j k)))
+  exact continuous_const.mul (continuous_vecNormSq_of_coord hcoord).sqrt
+
+lemma SurfaceIntegralFunctional.map_linear3
+    {Sigma : Type*} [TopologicalSpace Sigma] [CompactSpace Sigma]
+    (I : SurfaceIntegralFunctional Sigma)
+    (a b c : ℝ) (f g h : Sigma → ℝ)
+    (hf : Continuous f) (hg : Continuous g) (hh : Continuous h)
+    {habc : Continuous (fun p => (a * f p + b * g p) + c * h p)} :
+    I.eval (fun p => (a * f p + b * g p) + c * h p) habc =
+      a * I.eval f hf + b * I.eval g hg + c * I.eval h hh := by
+  rw [I.map_add (fun p => a * f p + b * g p) (fun p => c * h p)
+        ((continuous_const.mul hf).add (continuous_const.mul hg))
+        (continuous_const.mul hh) (hab := habc),
+      I.map_add (fun p => a * f p) (fun p => b * g p)
+        (continuous_const.mul hf) (continuous_const.mul hg),
+      I.map_const_mul a f hf,
+      I.map_const_mul b g hg,
+      I.map_const_mul c h hh]
+
+/-- Spatially slice-integrated two-sided focal-tube radial coarea and ambient `(m + 1)`-dimensional
+harmonic 2-jet/3-jet slice profile on `[0, dzero]` (`parallelTubeFactor m curvMax dzero = 0`)
+parameterized over the compact slice space `Sigma` (`Σ^r_±` parameterized via normal exponential
+maps `p ↦ exp_p(± r n(p))` with positive continuous-function slice surface-integral functionals
+`sliceSurfPlus r` and `sliceSurfMinus r`):
 - `sliceHess(r)` models `∫_{Σ^r_+} |D²u|² + ∫_{Σ^r_-} |D²v|² ≥ 0` with boundary trace
   `boundaryHessTrace ≤ sliceHess(0)` and cumulative integral `sliceHessInt(dzero) ≤ hessEnergy`,
-- `Su r, Sv r` are ambient trace-free symmetric two-jet slices (`IsTraceFreeSymmMat`) and
-  `Tu r, Tv r` are sphere harmonic three-jet slices `(∇_k Hess u)_{i j}`, `(∇_k Hess v)_{i j}`
-  with positive geometric gradients `gu r = +∇ u`, `gv r = +∇ v` (`IsSphereHarmonicThreeJet`,
-  satisfying `T_{i j k} - T_{i k j} = g_j δ_{i k} - g_k δ_{i j}` and `div Hess u = +m ∇ u` in
-  ambient dimension `d = m + 1`) whose radial integrals `IS, IT, IG` are bounded by `hessEnergy`,
-  `thirdJetEnergy`, and `dirichletEnergy`,
-- and `-sliceHessDeriv r` satisfies the raw parallel-hypersurface divergence/coarea radial ODE
-  with `sliceRadialGrad r ≤ 2 ‖Su r : Tu r‖ + 2 ‖Sv r : Tv r‖`.
+- `Su r p, Sv r p` are spatially varying continuous ambient trace-free symmetric two-jet fields on
+  `Sigma` (`IsTraceFreeSymmMat`) and `Tu r p, Tv r p` are spatially varying continuous sphere
+  harmonic three-jet fields `(∇_k Hess u)_{i j}`, `(∇_k Hess v)_{i j}` with positive geometric
+  gradients `gu r p = +∇ u`, `gv r p = +∇ v` (`IsSphereHarmonicThreeJet`) whose coarea radial
+  derivatives `IS', IT', IG'` are the genuine slice integrals of `|S|²`, `|T|²`, and `|g|²` under
+  `sliceSurfPlus r` and `sliceSurfMinus r`, bounded at `dzero` by `hessEnergy`, `thirdJetEnergy`,
+  and `dirichletEnergy`,
+- and `-sliceHessDeriv r` satisfies the parallel-hypersurface divergence/coarea radial ODE with
+  `sliceRadialGrad r` bounded by the slice integrals of the pointwise contractions
+  `2 ‖Su r p : Tu r p‖` and `2 ‖Sv r p : Tv r p‖` under `sliceSurfPlus r` and `sliceSurfMinus r`.
 Neither `telescopingTubeTraceConst` nor `(m + 1 + 2 θ) / (m + 3)` is assumed in this structure;
-their combined trace bound is derived in `focalTube_threeJet_combined_trace_bound`. -/
+their combined trace bound is derived conditionally on this slice-integrated coarea profile by
+integrating `sphereHarmonicThreeJet_weighted_kato_young` pointwise over `Sigma` at each radius `r`
+in `focalTube_threeJet_combined_trace_bound`. -/
 structure FocalTubeTwoDomainThreeJetSliceProfile
-    (m : ℕ) (curvMax boundaryHessTrace hessEnergy thirdJetEnergy dirichletEnergy : ℝ) where
+    (m : ℕ) (Sigma : Type*) [TopologicalSpace Sigma] [CompactSpace Sigma]
+    (curvMax boundaryHessTrace hessEnergy thirdJetEnergy dirichletEnergy : ℝ) where
   dzero : ℝ
+  sliceSurfPlus : ℝ → SurfaceIntegralFunctional Sigma
+  sliceSurfMinus : ℝ → SurfaceIntegralFunctional Sigma
   sliceHess : ℝ → ℝ
   sliceHessDeriv : ℝ → ℝ
   sliceHessInt : ℝ → ℝ
   sliceRadialGrad : ℝ → ℝ
   sliceRadialGradInt : ℝ → ℝ
-  Su : ℝ → Fin (m + 1) → Fin (m + 1) → ℝ
-  Sv : ℝ → Fin (m + 1) → Fin (m + 1) → ℝ
-  Tu : ℝ → Fin (m + 1) → Fin (m + 1) → Fin (m + 1) → ℝ
-  Tv : ℝ → Fin (m + 1) → Fin (m + 1) → Fin (m + 1) → ℝ
-  gu : ℝ → Fin (m + 1) → ℝ
-  gv : ℝ → Fin (m + 1) → ℝ
+  Su : ℝ → Sigma → Fin (m + 1) → Fin (m + 1) → ℝ
+  Sv : ℝ → Sigma → Fin (m + 1) → Fin (m + 1) → ℝ
+  Tu : ℝ → Sigma → Fin (m + 1) → Fin (m + 1) → Fin (m + 1) → ℝ
+  Tv : ℝ → Sigma → Fin (m + 1) → Fin (m + 1) → Fin (m + 1) → ℝ
+  gu : ℝ → Sigma → Fin (m + 1) → ℝ
+  gv : ℝ → Sigma → Fin (m + 1) → ℝ
+  hSuCont : ∀ (r : ℝ) (i j : Fin (m + 1)), Continuous (fun p => Su r p i j)
+  hSvCont : ∀ (r : ℝ) (i j : Fin (m + 1)), Continuous (fun p => Sv r p i j)
+  hTuCont : ∀ (r : ℝ) (i j k : Fin (m + 1)), Continuous (fun p => Tu r p i j k)
+  hTvCont : ∀ (r : ℝ) (i j k : Fin (m + 1)), Continuous (fun p => Tv r p i j k)
+  hGuCont : ∀ (r : ℝ) (i : Fin (m + 1)), Continuous (fun p => gu r p i)
+  hGvCont : ∀ (r : ℝ) (i : Fin (m + 1)), Continuous (fun p => gv r p i)
   IS : ℝ → ℝ
   IT : ℝ → ℝ
   IG : ℝ → ℝ
@@ -696,49 +760,66 @@ structure FocalTubeTwoDomainThreeJetSliceProfile
   hSliceIntZero : sliceHessInt 0 = 0
   hSliceGradIntZero : sliceRadialGradInt 0 = 0
   hSliceIntLe : sliceHessInt dzero ≤ hessEnergy
-  hSu : ∀ r ∈ Set.Ioo (0 : ℝ) dzero, IsTraceFreeSymmMat (Su r)
-  hSv : ∀ r ∈ Set.Ioo (0 : ℝ) dzero, IsTraceFreeSymmMat (Sv r)
-  hTu : ∀ r ∈ Set.Ioo (0 : ℝ) dzero, IsSphereHarmonicThreeJet (Tu r) (gu r)
-  hTv : ∀ r ∈ Set.Ioo (0 : ℝ) dzero, IsSphereHarmonicThreeJet (Tv r) (gv r)
+  hSu : ∀ r ∈ Set.Ioo (0 : ℝ) dzero, ∀ p : Sigma, IsTraceFreeSymmMat (Su r p)
+  hSv : ∀ r ∈ Set.Ioo (0 : ℝ) dzero, ∀ p : Sigma, IsTraceFreeSymmMat (Sv r p)
+  hTu : ∀ r ∈ Set.Ioo (0 : ℝ) dzero, ∀ p : Sigma, IsSphereHarmonicThreeJet (Tu r p) (gu r p)
+  hTv : ∀ r ∈ Set.Ioo (0 : ℝ) dzero, ∀ p : Sigma, IsSphereHarmonicThreeJet (Tv r p) (gv r p)
   hISZero : IS 0 = 0
   hITZero : IT 0 = 0
   hIGZero : IG 0 = 0
   hISDeriv : ∀ r ∈ Set.Icc (0 : ℝ) dzero,
-    HasDerivAt IS (matFrobSq (Su r) + matFrobSq (Sv r)) r
+    HasDerivAt IS
+      ((sliceSurfPlus r).eval (fun p => matFrobSq (Su r p))
+          (continuous_matFrobSq_of_coord (hSuCont r)) +
+        (sliceSurfMinus r).eval (fun p => matFrobSq (Sv r p))
+          (continuous_matFrobSq_of_coord (hSvCont r))) r
   hITDeriv : ∀ r ∈ Set.Icc (0 : ℝ) dzero,
-    HasDerivAt IT (threeTensorFrobSq (Tu r) + threeTensorFrobSq (Tv r)) r
+    HasDerivAt IT
+      ((sliceSurfPlus r).eval (fun p => threeTensorFrobSq (Tu r p))
+          (continuous_threeTensorFrobSq_of_coord (hTuCont r)) +
+        (sliceSurfMinus r).eval (fun p => threeTensorFrobSq (Tv r p))
+          (continuous_threeTensorFrobSq_of_coord (hTvCont r))) r
   hIGDeriv : ∀ r ∈ Set.Icc (0 : ℝ) dzero,
-    HasDerivAt IG (vecNormSq (gu r) + vecNormSq (gv r)) r
+    HasDerivAt IG
+      ((sliceSurfPlus r).eval (fun p => vecNormSq (gu r p))
+          (continuous_vecNormSq_of_coord (hGuCont r)) +
+        (sliceSurfMinus r).eval (fun p => vecNormSq (gv r p))
+          (continuous_vecNormSq_of_coord (hGvCont r))) r
   hISLe : IS dzero ≤ hessEnergy
   hITLe : IT dzero ≤ thirdJetEnergy
   hIGLe : IG dzero ≤ dirichletEnergy
   hSliceGradContraction : ∀ r ∈ Set.Ioo (0 : ℝ) dzero,
     sliceRadialGrad r ≤
-      2 * Real.sqrt (vecNormSq (matContractThreeTensor (Su r) (Tu r))) +
-        2 * Real.sqrt (vecNormSq (matContractThreeTensor (Sv r) (Tv r)))
+      (sliceSurfPlus r).eval
+          (fun p => 2 * Real.sqrt (vecNormSq (matContractThreeTensor (Su r p) (Tu r p))))
+          (continuous_matContractNorm_of_coord (hSuCont r) (hTuCont r)) +
+        (sliceSurfMinus r).eval
+          (fun p => 2 * Real.sqrt (vecNormSq (matContractThreeTensor (Sv r p) (Tv r p))))
+          (continuous_matContractNorm_of_coord (hSvCont r) (hTvCont r))
   hRadialCoareaOde : ∀ r ∈ Set.Ioo (0 : ℝ) dzero,
     -sliceHessDeriv r ≤
       sliceRadialGrad r +
         ((((m : ℝ) + curvMax ^ 2) * Real.sin r) / parallelTubeFactor m curvMax r) * sliceHess r
 
-/-- **Derived Combined Focal-Tube + Three-Jet Boundary Trace Theorem**:
-Composes `sphereHarmonicThreeJet_weighted_kato_young` (Module 1, in ambient dimension `d = m + 1`)
-with `sharpened_focal_tube_trace_theorem` (Module 2) across `[0, dzero]` to derive the combined
-boundary Hessian trace inequality directly from `FocalTubeTwoDomainThreeJetSliceProfile` for every
-`ε > 0` and `0 < θ ≤ 1`. -/
+/-- **Conditional Slice-Integrated Focal-Tube + Three-Jet Boundary Trace Bridge**:
+Integrates the pointwise `(m + 1)`-dimensional harmonic three-jet Kato-Young inequality
+`sphereHarmonicThreeJet_weighted_kato_young` (Module 1) over `Sigma` via `prof.sliceSurfPlus r` and
+`prof.sliceSurfMinus r` at each radius `r ∈ (0, dzero)`, and composes the resulting integrated
+coarea differential inequality with `sharpened_focal_tube_trace_theorem` (Module 2) across
+`[0, dzero]` to derive the combined boundary Hessian trace inequality conditionally on
+`FocalTubeTwoDomainThreeJetSliceProfile` for every `ε > 0` and `0 < θ ≤ 1`. -/
 theorem focalTube_threeJet_combined_trace_bound
-    {m : ℕ} (hm : 2 ≤ m)
+    {m : ℕ} {Sigma : Type*} [TopologicalSpace Sigma] [CompactSpace Sigma] (hm : 2 ≤ m)
     {curvMax boundaryHessTrace hessEnergy thirdJetEnergy dirichletEnergy : ℝ}
     (hLam : 0 ≤ curvMax) (hSimons : (m : ℝ) ≤ curvMax ^ 2)
     (prof : FocalTubeTwoDomainThreeJetSliceProfile
-      m curvMax boundaryHessTrace hessEnergy thirdJetEnergy dirichletEnergy)
+      m Sigma curvMax boundaryHessTrace hessEnergy thirdJetEnergy dirichletEnergy)
     {eps theta : ℝ} (heps : 0 < eps) (htheta : 0 < theta) (htheta_le : theta ≤ 1) :
     boundaryHessTrace ≤
       (telescopingTubeTraceConst m curvMax +
         (((m : ℝ) + 1 + 2 * theta) / ((m : ℝ) + 3)) / eps) * hessEnergy +
       eps * thirdJetEnergy +
       eps * (1 / theta - 1) * (2 * (m : ℝ) * ((m : ℝ) + 1) / ((m : ℝ) + 3)) * dirichletEnergy := by
-  have hmR : (2 : ℝ) ≤ (m : ℝ) := by exact_mod_cast hm
   have hd : 2 ≤ m + 1 := by omega
   have htrace := sharpened_focal_tube_trace_theorem hm hLam prof.hDzeroNonneg
     prof.hPsiZero prof.hSinNonneg prof.hPsiPos
@@ -751,9 +832,18 @@ theorem focalTube_threeJet_combined_trace_bound
   set cG := eps * (1 / theta - 1) * (2 * (m : ℝ) * ((m : ℝ) + 1) / ((m : ℝ) + 3))
   let Kint : ℝ → ℝ := fun r => cS * prof.IS r + eps * prof.IT r + cG * prof.IG r
   let Kint' : ℝ → ℝ := fun r =>
-    cS * (matFrobSq (prof.Su r) + matFrobSq (prof.Sv r)) +
-      eps * (threeTensorFrobSq (prof.Tu r) + threeTensorFrobSq (prof.Tv r)) +
-      cG * (vecNormSq (prof.gu r) + vecNormSq (prof.gv r))
+    cS * ((prof.sliceSurfPlus r).eval (fun p => matFrobSq (prof.Su r p))
+            (continuous_matFrobSq_of_coord (prof.hSuCont r)) +
+          (prof.sliceSurfMinus r).eval (fun p => matFrobSq (prof.Sv r p))
+            (continuous_matFrobSq_of_coord (prof.hSvCont r))) +
+      eps * ((prof.sliceSurfPlus r).eval (fun p => threeTensorFrobSq (prof.Tu r p))
+              (continuous_threeTensorFrobSq_of_coord (prof.hTuCont r)) +
+            (prof.sliceSurfMinus r).eval (fun p => threeTensorFrobSq (prof.Tv r p))
+              (continuous_threeTensorFrobSq_of_coord (prof.hTvCont r))) +
+      cG * ((prof.sliceSurfPlus r).eval (fun p => vecNormSq (prof.gu r p))
+              (continuous_vecNormSq_of_coord (prof.hGuCont r)) +
+            (prof.sliceSurfMinus r).eval (fun p => vecNormSq (prof.gv r p))
+              (continuous_vecNormSq_of_coord (prof.hGvCont r)))
   have hK_deriv : ∀ r ∈ Set.Icc (0 : ℝ) prof.dzero, HasDerivAt Kint (Kint' r) r := by
     intro r hr
     exact (((prof.hISDeriv r hr).const_mul cS).add
@@ -763,11 +853,6 @@ theorem focalTube_threeJet_combined_trace_bound
       prof.hSliceGradIntDeriv hK_deriv ?_ ?_
     · simp [Kint, prof.hSliceGradIntZero, prof.hISZero, prof.hITZero, prof.hIGZero]
     · intro r hr
-      have hku := sphereHarmonicThreeJet_weighted_kato_young hd
-        (prof.Su r) (prof.hSu r hr) (prof.Tu r) (prof.gu r) (prof.hTu r hr) heps htheta
-      have hkv := sphereHarmonicThreeJet_weighted_kato_young hd
-        (prof.Sv r) (prof.hSv r hr) (prof.Tv r) (prof.gv r) (prof.hTv r hr) heps htheta
-      have hsc := prof.hSliceGradContraction r hr
       have hcast_cS :
           ((((m + 1 : ℕ) : ℝ) + 2 * theta) / (((m + 1 : ℕ) : ℝ) + 2)) / eps = cS := by
         dsimp [cS]; push_cast; ring
@@ -775,22 +860,86 @@ theorem focalTube_threeJet_combined_trace_bound
           eps * ((1 / theta - 1) *
             (2 * ((m + 1 : ℕ) : ℝ) * (((m + 1 : ℕ) : ℝ) - 1) / (((m + 1 : ℕ) : ℝ) + 2))) = cG := by
         dsimp [cG]; push_cast; ring
-      have hsum_k :
-          ((((m + 1 : ℕ) : ℝ) + 2 * theta) / (((m + 1 : ℕ) : ℝ) + 2)) / eps *
-              matFrobSq (prof.Su r) +
-            eps * (threeTensorFrobSq (prof.Tu r) +
-              (1 / theta - 1) *
-                (2 * ((m + 1 : ℕ) : ℝ) * (((m + 1 : ℕ) : ℝ) - 1) / (((m + 1 : ℕ) : ℝ) + 2)) *
-                vecNormSq (prof.gu r)) +
-          (((((m + 1 : ℕ) : ℝ) + 2 * theta) / (((m + 1 : ℕ) : ℝ) + 2)) / eps *
-              matFrobSq (prof.Sv r) +
-            eps * (threeTensorFrobSq (prof.Tv r) +
-              (1 / theta - 1) *
-                (2 * ((m + 1 : ℕ) : ℝ) * (((m + 1 : ℕ) : ℝ) - 1) / (((m + 1 : ℕ) : ℝ) + 2)) *
-                vecNormSq (prof.gv r))) = Kint' r := by
-        dsimp [Kint']
-        rw [← hcast_cS, ← hcast_cG]
-        ring
+      have hcSu := continuous_matFrobSq_of_coord (prof.hSuCont r)
+      have hcTu := continuous_threeTensorFrobSq_of_coord (prof.hTuCont r)
+      have hcGu := continuous_vecNormSq_of_coord (prof.hGuCont r)
+      have hcRhsU :
+          Continuous (fun p =>
+            (cS * matFrobSq (prof.Su r p) + eps * threeTensorFrobSq (prof.Tu r p)) +
+              cG * vecNormSq (prof.gu r p)) :=
+        ((continuous_const.mul hcSu).add (continuous_const.mul hcTu)).add (continuous_const.mul hcGu)
+      have hintU :
+          (prof.sliceSurfPlus r).eval
+              (fun p => 2 * Real.sqrt (vecNormSq (matContractThreeTensor (prof.Su r p) (prof.Tu r p))))
+              (continuous_matContractNorm_of_coord (prof.hSuCont r) (prof.hTuCont r)) ≤
+            cS * (prof.sliceSurfPlus r).eval (fun p => matFrobSq (prof.Su r p)) hcSu +
+              eps * (prof.sliceSurfPlus r).eval (fun p => threeTensorFrobSq (prof.Tu r p)) hcTu +
+              cG * (prof.sliceSurfPlus r).eval (fun p => vecNormSq (prof.gu r p)) hcGu := by
+        have hmono := (prof.sliceSurfPlus r).mono
+          (continuous_matContractNorm_of_coord (prof.hSuCont r) (prof.hTuCont r)) hcRhsU
+          (fun p => by
+            have hku := sphereHarmonicThreeJet_weighted_kato_young hd
+              (prof.Su r p) (prof.hSu r hr p) (prof.Tu r p) (prof.gu r p) (prof.hTu r hr p)
+              heps htheta
+            have hid :
+                ((((m + 1 : ℕ) : ℝ) + 2 * theta) / (((m + 1 : ℕ) : ℝ) + 2)) / eps *
+                    matFrobSq (prof.Su r p) +
+                  eps * (threeTensorFrobSq (prof.Tu r p) +
+                    (1 / theta - 1) *
+                      (2 * ((m + 1 : ℕ) : ℝ) * (((m + 1 : ℕ) : ℝ) - 1) /
+                        (((m + 1 : ℕ) : ℝ) + 2)) *
+                      vecNormSq (prof.gu r p)) =
+                (cS * matFrobSq (prof.Su r p) + eps * threeTensorFrobSq (prof.Tu r p)) +
+                  cG * vecNormSq (prof.gu r p) := by
+              rw [← hcast_cS, ← hcast_cG]; ring
+            linarith)
+        rw [(prof.sliceSurfPlus r).map_linear3 cS eps cG
+              (fun p => matFrobSq (prof.Su r p))
+              (fun p => threeTensorFrobSq (prof.Tu r p))
+              (fun p => vecNormSq (prof.gu r p))
+              hcSu hcTu hcGu (habc := hcRhsU)] at hmono
+        exact hmono
+      have hcSv := continuous_matFrobSq_of_coord (prof.hSvCont r)
+      have hcTv := continuous_threeTensorFrobSq_of_coord (prof.hTvCont r)
+      have hcGv := continuous_vecNormSq_of_coord (prof.hGvCont r)
+      have hcRhsV :
+          Continuous (fun p =>
+            (cS * matFrobSq (prof.Sv r p) + eps * threeTensorFrobSq (prof.Tv r p)) +
+              cG * vecNormSq (prof.gv r p)) :=
+        ((continuous_const.mul hcSv).add (continuous_const.mul hcTv)).add (continuous_const.mul hcGv)
+      have hintV :
+          (prof.sliceSurfMinus r).eval
+              (fun p => 2 * Real.sqrt (vecNormSq (matContractThreeTensor (prof.Sv r p) (prof.Tv r p))))
+              (continuous_matContractNorm_of_coord (prof.hSvCont r) (prof.hTvCont r)) ≤
+            cS * (prof.sliceSurfMinus r).eval (fun p => matFrobSq (prof.Sv r p)) hcSv +
+              eps * (prof.sliceSurfMinus r).eval (fun p => threeTensorFrobSq (prof.Tv r p)) hcTv +
+              cG * (prof.sliceSurfMinus r).eval (fun p => vecNormSq (prof.gv r p)) hcGv := by
+        have hmono := (prof.sliceSurfMinus r).mono
+          (continuous_matContractNorm_of_coord (prof.hSvCont r) (prof.hTvCont r)) hcRhsV
+          (fun p => by
+            have hkv := sphereHarmonicThreeJet_weighted_kato_young hd
+              (prof.Sv r p) (prof.hSv r hr p) (prof.Tv r p) (prof.gv r p) (prof.hTv r hr p)
+              heps htheta
+            have hid :
+                ((((m + 1 : ℕ) : ℝ) + 2 * theta) / (((m + 1 : ℕ) : ℝ) + 2)) / eps *
+                    matFrobSq (prof.Sv r p) +
+                  eps * (threeTensorFrobSq (prof.Tv r p) +
+                    (1 / theta - 1) *
+                      (2 * ((m + 1 : ℕ) : ℝ) * (((m + 1 : ℕ) : ℝ) - 1) /
+                        (((m + 1 : ℕ) : ℝ) + 2)) *
+                      vecNormSq (prof.gv r p)) =
+                (cS * matFrobSq (prof.Sv r p) + eps * threeTensorFrobSq (prof.Tv r p)) +
+                  cG * vecNormSq (prof.gv r p) := by
+              rw [← hcast_cS, ← hcast_cG]; ring
+            linarith)
+        rw [(prof.sliceSurfMinus r).map_linear3 cS eps cG
+              (fun p => matFrobSq (prof.Sv r p))
+              (fun p => threeTensorFrobSq (prof.Tv r p))
+              (fun p => vecNormSq (prof.gv r p))
+              hcSv hcTv hcGv (habc := hcRhsV)] at hmono
+        exact hmono
+      have hsc := prof.hSliceGradContraction r hr
+      dsimp [Kint']
       linarith
   have hC_nn : 0 ≤ telescopingTubeTraceConst m curvMax :=
     le_of_lt (telescopingTubeTraceConst_lt_zhaoTubeTraceConst hm hLam hSimons).1
@@ -861,9 +1010,10 @@ structure TwoDomainThirdOrderMinimalModel (m : ℕ) (Sigma : Type*)
     lamOne * surf.eval (fun p => (normalJump p) ^ 2) (hNormalJumpCont.pow 2) ≤
       surf.eval (fun p => ∑ i : Fin m, (du p i - dv p i) ^ 2)
         (continuous_finset_sum Finset.univ (fun i _ => ((hDuCont i).sub (hDvCont i)).pow 2))
-  /-- Raw focal-tube parallel-slice coarea and ambient `(m + 1)`-dimensional harmonic 2-jet/3-jet
-  profile from which the combined focal-tube + three-jet boundary trace bound is derived. -/
-  tubeSlice : FocalTubeTwoDomainThreeJetSliceProfile m curvMax
+  /-- Spatially slice-integrated focal-tube parallel-slice coarea and ambient `(m + 1)`-dimensional
+  harmonic 2-jet/3-jet profile on `Sigma` from which the combined focal-tube + three-jet boundary
+  trace bound is derived. -/
+  tubeSlice : FocalTubeTwoDomainThreeJetSliceProfile m Sigma curvMax
     (surf.eval
       (fun p =>
         (∑ i : Fin m, ∑ j : Fin m, ((Hu p i j) ^ 2 + (Hv p i j) ^ 2)) +
