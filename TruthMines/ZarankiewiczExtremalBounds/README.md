@@ -1,22 +1,124 @@
-# Zarankiewicz Extremal Bounds and Circulant Obstructions
+# Zarankiewicz extremal bounds and circulant obstructions
 
-Pure-kernel Lean 4 formalization of **six consecutive new upper-bound records** on the symmetric
-rectangle-free Zarankiewicz numbers $z(n; 2)$ (`OEIS A072567` / `A001197`) for $33 \le n \le 38$,
-certified two-sided brackets, an unstratified LP relaxation separation barrier, and prime-order
-circulant construction obstructions for $z(n; 2)$ and $z(29; 3)$.
+Write $z(n;2)$ for the maximum weight of a rectangle-free $n$ by $n$ binary matrix.
+Here a rectangle consists of four ones at the intersections of two distinct rows and two distinct columns.
 
-## Summary of Main Certified Bounds
+## Four below the projective-plane order
 
-| Order $n$ | Certified Lower Witness | New Certified Upper Bound | Prior Best Published Upper Bound | Improvement $\Delta$ | Unstratified Coupled-LP Barrier |
-| :---: | :---: | :---: | :---: | :---: | :---: |
-| $33$ | $195$ | **$199$** | $202$ (Roman $203$) | $-3$ | $201$ |
-| $34$ | $204$ | **$208$** | $211$ (Roman $212$) | $-3$ | $210$ |
-| $35$ | $213$ | **$216$** | $221$ (Roman $221$) | $-5$ | $220$ |
-| $36$ | $221$ | **$225$** | $230$ (Roman $230$) | $-5$ | $230$ |
-| $37$ | $228$ | **$235$** | $239$ (Roman $240$) | $-4$ | $239$ |
-| $38$ | $238$ | **$246$** | $247$ (Roman $249$) | $-1$ | $247$ |
+For every prime power $q$, `zarankiewicz_four_below_plane_exact` proves
 
-## Module Structure
+$$
+z(q^2+q-3;2)=q^3+2q^2-6q+2.
+$$
+
+This is [Dybizbański, Dzido and Radziszowski, Conjecture 5](https://arxiv.org/pdf/1303.5475#page=7).
+Their Theorem 2 gives the lower bound. [PrimePowerEquality.lean](PrimePowerEquality.lean) verifies it
+in finite-field coordinates, including the count after deleting four points and four lines.
+[BelowPlane.lean](BelowPlane.lean) proves the upper bound for **every integer** $q\ge 2$.
+For example, the formula gives $z(53;2)=401$ and $z(69;2)=594$.
+
+### Proof of the upper bound
+
+[HighRows.lean](HighRows.lean) applies to any threshold $k$. There are $h$ high rows
+of degree greater than $k$, with total excess $P$ above $k$ among these rows.
+The analogous column counts are $j,Q$. For a column of degree $d$, let $x$ count its
+ones in high rows. Counting incidences, ordered pairs and neighbours gives
+
+$$
+\sum x=kh+P,\qquad \sum x(x-1)\le h(h-1),\qquad
+\sum xd\le(n-1)h+kh+P.
+$$
+
+Here take $k=q$, $n=k^2+k-3$ and $E=k^2-3k+3$. A counterexample has at least $kn+E$
+ones. Thus $P,Q\ge E$ and the total column deficit below $k$ is at most $Q-E$.
+
+For $k\ge12$, Cauchy's inequality gives $(kh+P)^2\le n(h^2+(k-1)h+P)$.
+It gives $Q\le n$ on the transpose. Bounding each $x(k-d)$ by $(k-1)(k-d)_+$
+then gives $4h\ge E$. Substituting $E$ and $h$ in turn as lower bounds on $P$
+in the Cauchy inequality forces $E-6\le h\le E+5$.
+
+Use the discrete tangent $2px\le x(x-1)+p(p+1)$ with $p=k-3$ on high columns
+and $p=k-2$ on the others. Applying the three counts above and writing
+$S=(k-1)P-(k-2)h$ and $S'=(k-1)Q-(k-2)j$ gives
+
+$$
+2(S-S')+2(k-2)(P-E)+4k-6\le (h-E)(h-E+1)\le 30.
+$$
+
+Consequently $S<S'$. Transposition gives the reverse strict inequality.
+For $2\le k\le11$ finite certificates use the same three counts.
+
+## Above the projective-plane order
+
+[AbovePlane.lean](AbovePlane.lean) takes $q\ge4$, $k=q+1$ and $n=q^2+q+1+s$ for
+an integer $s\ge0$. If $144s+153\le55q$, then $z(n;2)\le kn$ and equality requires
+every row and column to have degree $k$. This makes no assumption on plane existence.
+For comparison, the [Roman and Chen–Horsley–Mammoliti bounds](https://arxiv.org/pdf/2202.05507#page=2)
+at this threshold give $kn+ns/(2k)$ and $kn+ns(k-1)/(2(k^2-1-s))$ before rounding.
+
+More generally, for $s<q$ put $g=\max(0,144s+153-55q)$. If a matrix reaches
+$kn+E$ ones for a positive integer $E$, then `above_plane_gain` gives
+
+$$
+80E<kg,\qquad 12800k^2E<(kg-80E)^2.
+$$
+
+In particular, $E(12800k+80g)<kg^2$. The proof sums
+$(5(kx-h)-8k(\delta-\eta))^2$ with $\delta=(k-d)_+$ and $\eta=\mathbf{1}_{d>k}$.
+The pair count controls the square in $x$ and the neighbourhood bound controls
+the mixed moment. Adding the transposed estimate produces a quadratic inequality
+in $h+j$. Completing the square eliminates this count.
+
+## Finite bounds
+
+| Order | Lower | Upper from [the earlier certificates](https://github.com/tomato414941/truth-mines/pull/157) | Upper from [IncidenceBounds.lean](IncidenceBounds.lean) | Leaps in Bounds upper |
+| ---: | ---: | ---: | ---: | ---: |
+| 33 | 195 | 199 | **198** | [202](https://leapsinbounds.org/constants/zarankiewicz-33-2/) |
+| 34 | 204 | 208 | **206** | [211](https://leapsinbounds.org/constants/zarankiewicz-34-2/) |
+| 35 | 213 | 216 | **214** | [221](https://leapsinbounds.org/constants/zarankiewicz-35-2/) |
+| 36 | 221 | 225 | **224** | [230](https://leapsinbounds.org/constants/zarankiewicz-36-2/) |
+| 37 | 228 | 235 | **233** | [239](https://leapsinbounds.org/constants/zarankiewicz-37-2/) |
+| 38 | 238 | 246 | **243** | [247](https://leapsinbounds.org/constants/zarankiewicz-38-2/) |
+| 39 | 247 | — | **254** | [256](https://leapsinbounds.org/constants/zarankiewicz-39-2/) |
+
+The lower bounds through order 38 are checked in [TwoSidedBrackets.lean](TwoSidedBrackets.lean).
+The lower bound at 39 is from [Leaps in Bounds](https://leapsinbounds.org/constants/zarankiewicz-39-2/).
+The external entries were checked on 2026-12-12. In particular, the remaining question at
+order 35 is whether a rectangle-free matrix of weight 214 exists.
+
+### Reading a certificate
+
+[IncidenceCuts.lean](IncidenceCuts.lean) interprets $(A,B,C,F,L,U,R,w)$ as a pointwise test
+
+$$
+(A+Bk)x+U\mathbf{1}_{d>k}+Rx\mathbf{1}_{d<k}
+\le Cx(x-1)+F+L(k-d)_++Bxd.
+$$
+
+For $n<k^2$ each high row meets a column of degree below $k$, so the term with
+$R$ contributes at least $Rh$ after summing. This is used at order 35.
+For proposed weight at least $kn+E$, each cut uses a budget $LQ\le w+Uj$
+proved from previous cuts only. Summing and applying the three counts gives
+
+$$
+(A+B(k-1))(kh+P)+LE+Rh\mathbf{1}_{n<k^2}
+\le Ch(h-1)+Fn+w+B(n-1)h.
+$$
+
+The checker tests the first possible excess violating the next budget for each
+$1\le h\le n$. Every larger excess fails the same earlier inequality. The final
+test must rule out even $P=\max(h,E)$ for each count. Lean checks the lists by
+reduction with `rfl`.
+
+To search for cuts, fix $A,B,C,R$ and maximize
+$(A+B(k-d)+R\mathbf{1}_{d<k})x-Cx(x-1)$ over the tested $x$ at each $d$.
+Use the maximum at $k$ for $F$, its drop at $k+1$ for $U$, and a nonnegative
+slope $L$ covering all smaller $d$. Clear denominators and maximize $LP-Uh$
+over surviving pairs for the budget. The search can choose cuts greedily.
+The proof checks each proposed list independently of how it was found.
+
+## Earlier modules
+
 
 - **`Defs.lean`**: Boolean `n × n` matrices (`BinaryMatrix`), `RectangleFree` ($K_{2,2}$-freeness),
   `ThreeByThreeFree` ($K_{3,3}$-freeness), row/column degrees, submatrix ordered-pair capacity
@@ -52,6 +154,9 @@ circulant construction obstructions for $z(n; 2)$ and $z(29; 3)$.
 
 ## Verification
 
-All eight Lean modules compile with `-DwarningAsError=true -DautoImplicit=false` using only the
-standard Lean 4 axioms (`propext`, `Classical.choice`, `Quot.sound`), zero `sorry`, zero
-`native_decide`, and default `maxHeartbeats` / `maxRecDepth`.
+Run the following commands at the repository root to build and audit the incidence arguments.
+
+```bash
+lake build TruthMines.ZarankiewiczExtremalBounds.AbovePlane TruthMines.ZarankiewiczExtremalBounds.PrimePowerEquality
+python3 -B tools/verify_lean.py --compiled TruthMines/ZarankiewiczExtremalBounds/{HighRows,AbovePlane,IncidenceCuts,IncidenceBounds,BelowPlane,PrimePowerEquality}.lean
+```
