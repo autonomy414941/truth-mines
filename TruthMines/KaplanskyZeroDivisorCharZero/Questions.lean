@@ -2,47 +2,54 @@ import TruthMines.Frontier
 import TruthMines.KaplanskyZeroDivisorCharZero.HantzscheWendtCrossedProductDomain
 
 /-!
-# Named Questions, Settled Obstructions, and Frontier Reductions for Kaplansky's Zero-Divisor Conjecture in Characteristic Zero
+# Named Questions, Settled Obstructions, and Frontier Reductions for Kaplansky's Zero-Divisor Conjecture over `ℚ` and `ℤ`
 
-Registers formally verified structural barriers, non-weakening reductions, and unconditional domain
-theorems for `MonoidAlgebra R G` (`R` of characteristic zero / strictly ordered, `G` torsion-free),
+Registers formally verified structural barriers, spectral-Krylov implications, and constructive
+crossed-product domain theorems for `MonoidAlgebra ℚ G` and `MonoidAlgebra ℤ G` (`G` torsion-free),
 together with the remaining open frontier questions following the 2021–2026 refutations of
-Kaplansky's unit conjecture (Gardam 2021, 2023) and positive-characteristic zero-divisor conjecture
+Kaplansky's unit conjecture (Gardam 2021, 2023; O'Neill–Astra Nov 2026 and Bartholdi–Mikhailov
+`arXiv:2612.05945` Dec 2026 for `ℤ[P]`) and positive-characteristic zero-divisor conjecture
 (OpenAI Sep 2026; Ivanov `arXiv:2610.17662`; Mghirbi–Douglas `arXiv:2611.04599`):
 
-## Settled obstructions, domain theorems, and reductions
+## Settled obstructions, domain theorems, and implications
 
 * `AllDegreeKrylovHankelTraceComplementarityBarrier`:
-  For any group `G`, strictly ordered field `K`, and nonzero `α, β ∈ K[G]` with `α * β = 0`,
+  For any group `G` and nonzero `α, β ∈ ℚ[G]` with `α * β = 0`,
   `1 ≤ ‖1 - P(α* α)‖₂² + ‖1 - Q(β β*)‖₂²` across all degrees and polynomials `P, Q` with zero
   constant term.
 * `KrylovL2DensityImpliesKaplanskyCharZero`:
-  If for every torsion-free group `G`, nonzero `α ∈ ℚ[G]`, and `ε > 0` there exists a zero-constant
-  Krylov polynomial `P(A) = ∑_{i=0}^{d-1} c_i A^{i+1}` (`A = α* α`) with `‖1 - P(A)‖₂² < ε`, then
-  Kaplansky's characteristic-zero zero-divisor conjecture (`NoZeroDivisors (MonoidAlgebra ℚ G)` and
-  `NoZeroDivisors (MonoidAlgebra ℤ G)`) holds unconditionally for all torsion-free groups `G`.
+  If for every torsion-free group `G`, nonzero `α ∈ ℚ[G]`, and rational `ε > 0` there exists a
+  zero-constant Krylov polynomial `P(A) = ∑_{i=0}^{d-1} c_i A^{i+1}` (`A = α* α`) with
+  `‖1 - P(A)‖₂² < ε` (the rational Krylov formulation of Linnell's stronger analytic zero-divisor
+  conjecture `ker_{ℓ²(G)}(α) = 0`), then `NoZeroDivisors (MonoidAlgebra ℚ G)` (and equivalently
+  `NoZeroDivisors (MonoidAlgebra ℤ G)`) holds for all torsion-free groups `G`.
 * `UniformModulusMultiplicativeEnergyObstruction`:
   Any nonzero uniform-modulus zero-divisor pair on finite supports `S, T ⊆ G` over a strictly
   ordered commutative ring satisfies `|S|² E^×(T) + |T|² E^×(S) ≤ E^×(S) E^×(T)`, forbidding
-  uniform-modulus zero-divisors whenever either support is a multiplicative Sidon set.
+  uniform-modulus zero-divisors whenever **both** supports `S` and `T` are multiplicative Sidon sets
+  (`uniformModulus_mul_ne_zero_of_isMulSidonSet`; note one-sided Sidon does not suffice on torsion
+  groups such as `ℤ[C₃]` where `(1 - g)(1 + g + g²) = 0`).
 * `SimultaneousAllPrimePrimitiveZeroDivisorBarrier`:
   Any nonzero zero-divisor pair in `ℚ[G]` descends to a single fixed pair `(α₀, β₀) ∈ ℤ[G]²` whose
   mod-`p` reductions remain nonzero zero-divisors in `(ZMod p)[G]` simultaneously for all primes `p`.
 * `HantzscheWendtCharZeroDomainAndUnitBarrier`:
   The Hantzsche–Wendt / Promislow flat 3-manifold group `P` is torsion-free, non-indicable
   (`Hom(P, ℤ) = {1}`), and fails unique products (`¬ HasUniqueProducts`), yet `ℤ[P]` and `ℚ[P]` have
-  no nonzero zero-divisors (`NoZeroDivisors`), and every integral unit `u ∈ (ℤ[P])ˣ` satisfies
-  `quatNorm (hwQuatRingHom u) = 1`.
+  no nonzero zero-divisors (`NoZeroDivisors`, proved constructively in pure kernel via the `3`D
+  formal Taylor transform `hwTaylor` at `(-1, -1, -1)` and Euler's four-square identity; cf.
+  Farkas–Snider 1976 and Brown 1976 for polycyclic-by-finite / abelian-by-finite groups), and every
+  integral unit `u ∈ (ℤ[P])ˣ` (including the nontrivial integral units of O'Neill–Astra Nov 2026
+  and Bartholdi–Mikhailov `arXiv:2612.05945`) satisfies the Lipschitz quaternion specialization
+  norm law `quatNorm (hwQuatRingHom u) = 1`.
 
 ## Open frontier questions
 
 * `KaplanskyZeroDivisorConjectureCharZero`:
-  Does `NoZeroDivisors (MonoidAlgebra ℚ G)` hold for every torsion-free group `G`?
+  Does `NoZeroDivisors (MonoidAlgebra ℚ G)` (equivalently `NoZeroDivisors (MonoidAlgebra ℤ G)`)
+  hold for every torsion-free group `G`?
 * `KrylovL2DensityTorsionFreeQuestion`:
   Does `1` lie in the `ℓ²`-closure of `(α* α) · ℚ[α* α]` for every nonzero `α ∈ ℚ[G]` on every
-  torsion-free group `G`?
-* `HigmanIntegralUnitConjectureHantzscheWendt`:
-  Is every integral unit `u ∈ (ℤ[P])ˣ` of the Hantzsche–Wendt / Promislow group ring trivial (`±g`)?
+  torsion-free group `G` (Linnell's analytic zero-divisor conjecture over `ℚ`)?
 -/
 
 set_option autoImplicit false
@@ -51,7 +58,7 @@ namespace TruthMines.KaplanskyZeroDivisorCharZero
 
 /-! ## Open frontier questions -/
 
-/-- **Kaplansky's Zero-Divisor Conjecture in Characteristic Zero**:
+/-- **Kaplansky's Zero-Divisor Conjecture over `ℚ` (and `ℤ`)**:
 For every torsion-free group `G : Type` (`[Group G]`, `IsTorsionFreeGroup G`), does the rational
 group algebra `MonoidAlgebra ℚ G` (equivalently the integral group ring `MonoidAlgebra ℤ G` by
 `noZeroDivisors_rat_iff_noZeroDivisors_int`) satisfy `NoZeroDivisors`? -/
@@ -59,11 +66,12 @@ group algebra `MonoidAlgebra ℚ G` (equivalently the integral group ring `Monoi
 def KaplanskyZeroDivisorConjectureCharZero : Prop :=
   ∀ (G : Type) [Group G], IsTorsionFreeGroup G → NoZeroDivisors (MonoidAlgebra ℚ G)
 
-/-- **Positive-Degree Krylov `ℓ²`-Density Question on Torsion-Free Rational Group Algebras**:
+/-- **Positive-Degree Krylov `ℓ²`-Density Question on Torsion-Free Rational Group Algebras**
+(rational Krylov formulation of Linnell's stronger analytic zero-divisor conjecture):
 For every torsion-free group `G : Type` (`[Group G]`, `IsTorsionFreeGroup G`), every nonzero
 `α : MonoidAlgebra ℚ G`, and every rational `ε > 0`, do there exist `d : ℕ` and `c : ℕ → ℚ`
 such that `groupRingEnergy (1 - krylovSum c d (leftGram α)) < ε`? -/
-@[open_question, search_keys "Kaplansky zero-divisor conjecture" "Atiyah L2 Betti" "Krylov approximation" "von Neumann trace"]
+@[open_question, search_keys "Kaplansky zero-divisor conjecture" "Linnell analytic zero-divisor" "Krylov approximation" "von Neumann trace"]
 def KrylovL2DensityTorsionFreeQuestion : Prop :=
   ∀ (G : Type) [Group G], IsTorsionFreeGroup G →
     ∀ (α : MonoidAlgebra ℚ G), α ≠ 0 →
@@ -71,16 +79,7 @@ def KrylovL2DensityTorsionFreeQuestion : Prop :=
         ∃ (d : ℕ) (c : ℕ → ℚ),
           groupRingEnergy (1 - krylovSum c d (leftGram α)) < ε
 
-/-- **Higman's Integral Unit Question for the Hantzsche–Wendt / Promislow Group `ℤ[P]`**:
-Is every unit `u : (MonoidAlgebra ℤ HantzscheWendtGroup)ˣ` of the integral group ring `ℤ[P]`
-trivial (`IsTrivialUnit u`, i.e. `±g` for some `g ∈ P`)? (While Gardam 2021, 2023 constructed
-nontrivial units in `𝔽₂[P]` and `ℤ[ζ₈][P] ⊂ ℂ[P]`, the integral unit question for `ℤ[P]` and
-`ℚ[P]` remains open; see Tabei `arXiv:2608.02982`.) -/
-@[open_question, search_keys "Higman unit conjecture" "Promislow group" "Hantzsche-Wendt group" "integral group ring units"]
-def HigmanIntegralUnitConjectureHantzscheWendt : Prop :=
-  ∀ u : (MonoidAlgebra ℤ HantzscheWendtGroup)ˣ, IsTrivialUnit u
-
-/-! ## Settled obstructions, reductions, and domain theorems -/
+/-! ## Settled obstructions, implications, and constructive domain theorems -/
 
 /-- **All-Degree Krylov–Hankel Trace Complementarity Barrier**:
 In `MonoidAlgebra ℚ G` for any group `G`, any nonzero zero-divisor pair `α * β = 0` satisfies
@@ -98,9 +97,10 @@ theorem allDegreeKrylovHankelTraceComplementarityBarrier_proved :
   fun _ _ _ _ _ _ hαβ cA cB dA dB =>
     allDegree_krylov_complementarity_field hαβ cA cB dA dB
 
-/-- **Strict Reduction of Characteristic-Zero Kaplansky Zero-Divisor Conjecture to Krylov `ℓ²`-Density**:
-`KrylovL2DensityTorsionFreeQuestion` unconditionally implies `KaplanskyZeroDivisorConjectureCharZero`. -/
-@[open_question, search_keys "Kaplansky zero-divisor conjecture" "Krylov L2 density" "Atiyah conjecture reduction"]
+/-- **Implication from Rational Krylov `ℓ²`-Density (Analytic Zero-Divisor Property) to
+`KaplanskyZeroDivisorConjectureCharZero` over `ℚ`**:
+`KrylovL2DensityTorsionFreeQuestion` implies `KaplanskyZeroDivisorConjectureCharZero`. -/
+@[open_question, search_keys "Kaplansky zero-divisor conjecture" "Krylov L2 density" "Linnell analytic zero-divisor"]
 def KrylovL2DensityImpliesKaplanskyCharZero : Prop :=
   KrylovL2DensityTorsionFreeQuestion → KaplanskyZeroDivisorConjectureCharZero
 
@@ -133,7 +133,8 @@ theorem krylovL2DensityImpliesKaplanskyCharZero_proved :
 
 /-- **Uniform-Modulus Multiplicative-Energy Signed-Lift Obstruction**:
 Any nonzero uniform-modulus zero-divisor pair `α * β = 0` in `MonoidAlgebra ℤ G` satisfies
-`|S|² E^×(T) + |T|² E^×(S) ≤ E^×(S) E^×(T)` for `S = supp(α)` and `T = supp(β)`. -/
+`|S|² E^×(T) + |T|² E^×(S) ≤ E^×(S) E^×(T)` for `S = supp(α)` and `T = supp(β)` (ruling out
+uniform-modulus zero-divisors when both `S` and `T` are multiplicative Sidon sets). -/
 @[open_question, search_keys "Kaplansky zero-divisor conjecture" "multiplicative energy" "Sidon set" "signed graph lift"]
 def UniformModulusMultiplicativeEnergyObstruction : Prop :=
   ∀ (G : Type) [Group G] [DecidableEq G] (α β : MonoidAlgebra ℤ G) (cα cβ : ℤ),
@@ -150,7 +151,7 @@ theorem uniformModulusMultiplicativeEnergyObstruction_proved :
   fun _ _ _ _ _ _ _ hα hβ hαβ hcα hcβ hunifα hunifβ =>
     uniformModulus_mulEnergy_obstruction hα hβ hαβ hcα hcβ hunifα hunifβ
 
-/-- **Simultaneous All-Prime Primitive Annihilation Barrier**:
+/-- **Simultaneous All-Prime Primitive Annihilation Property**:
 Every nonzero zero-divisor pair in `ℚ[G]` descends to a single fixed pair `(α₀, β₀) ∈ ℤ[G]²` whose
 reductions modulo `p` remain both nonzero zero-divisors in `(ZMod p)[G]` simultaneously for all
 primes `p`. -/
@@ -168,11 +169,11 @@ theorem simultaneousAllPrimePrimitiveZeroDivisorBarrier_proved :
     SimultaneousAllPrimePrimitiveZeroDivisorBarrier :=
   fun _ _ _ _ hα hβ hαβ => exists_simultaneous_allPrime_zeroDivisors_of_rat hα hβ hαβ
 
-/-- **Characteristic-Zero Domain Theorem and Integral Unit Norm Law for the Hantzsche–Wendt Group**:
+/-- **Constructive Taylor Domain Theorem and Quaternion Unit Specialization Law for `ℤ[P]` and `ℚ[P]`**:
 The Hantzsche–Wendt / Promislow group `P` is torsion-free, non-indicable (`Hom(P, ℤ) = {1}`), and
 fails unique products (`¬ HasUniqueProducts`), yet both `ℤ[P]` and `ℚ[P]` have no nonzero
-zero-divisors (`NoZeroDivisors`), and every integral unit `u ∈ (ℤ[P])ˣ` has Lipschitz quaternion
-norm `1`. -/
+zero-divisors (`NoZeroDivisors`), and every integral unit `u ∈ (ℤ[P])ˣ` maps to a Lipschitz
+quaternion of norm `1` under `hwQuatRingHom`. -/
 @[open_question, search_keys "Hantzsche-Wendt group" "Promislow group" "Gardam unit counterexample" "Kaplansky zero-divisor conjecture"]
 def HantzscheWendtCharZeroDomainAndUnitBarrier : Prop :=
   IsTorsionFreeGroup HantzscheWendtGroup ∧
