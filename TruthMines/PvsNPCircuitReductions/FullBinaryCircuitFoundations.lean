@@ -1091,5 +1091,10 @@ theorem exists_two_mul_codim_gate_affineDisperser
   rw [← hd_eq]
   exact isAffineDisperser_maioranaMcFarland n k hbound
 
+/-- Concatenates primary input `x : Fin n → ZMod 2` and witness `y : Fin m → ZMod 2` into a single
+input vector `Fin (n + m) → ZMod 2`. -/
+def appendZModVec {n m : ℕ} (x : Fin n → ZMod 2) (y : Fin m → ZMod 2) : Fin (n + m) → ZMod 2 :=
+  fun i => if h : i.val < n then x ⟨i.val, h⟩ else y ⟨i.val - n, by omega⟩
+
 end TruthMines.PvsNPCircuitReductions
 

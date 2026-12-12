@@ -13,24 +13,35 @@ import Mathlib.Tactic.Tauto
 import TruthMines.PvsNPCircuitReductions.FairSemiCircuitOperations
 
 /-!
-# Sharpened `(4n - 10d + 6 u₀ + 7)` General Boolean Circuit Lower Bound via Parameter-Space Gate Elimination
+# Improved `(4n - 9d + 5 u₀ + 5)` General Boolean Circuit Lower Bound via Third-Gate Dichotomy
 
-Completes the full matrix-free pure-kernel Lean 4 proof of parameter-space gate elimination over
-the complete sixteen-operation binary basis `B₂` (`FullBinaryCircuit n`), sharpening the
-Mishra–Santhanam Rev 1 (`ECCC TR26-260`, November 2026) bound `4n - 10d` in two independent ways:
+Establishes a pure-kernel Lean 4 super-constant improvement over the general Boolean circuit size
+lower bound of Mishra and Santhanam (`ECCC TR26-260`, Revision 1, November 3, 2026, Theorem 4.1:
+`|C| ≥ 4n - 10d` for dimension-`d` affine dispersers over the complete 16-operation binary basis
+`B₂`), lowering the dimension-penalty coefficient from `10d` to `9d`:
 
-1. **Terminal Pin-Counting & Non-Degeneracy Floor (`seventeen_le_potential_at_succ_dim`)**:
-   proves via internal gate-pin counting (`2q ≤ |gateVars| + 1`, `2 ≤ |gateVars|`) combined with
-   subspace-disperser refutation of the three small boundary configurations `(q, I) ∈ {(0, 2), (1, 1), (2, 0)}`
-   that every same-dimension-irreducible fair semi-circuit at `effDim = d + 1` computing a
-   dimension-`d` affine disperser satisfies `17 ≤ potential` (replacing `0 ≤ potential`).
-2. **Unused-Input-Aware Potential Induction (`seventeen_add_ten_mul_sub_le_potential`)**:
-   proves `17 + 10 * (S.effDim - (d + 1)) ≤ S.potential` for all `d + 1 ≤ S.effDim`, yielding for
-   every unrestricted `FullBinaryCircuit n` with `u₀` syntactically unused inputs computing a
-   dimension-`d` affine disperser (`d + 1 ≤ n`):
-   `4 * n + 6 * u₀ + 7 ≤ C.numGates + 10 * d` (equivalently `|C| ≥ 4n - 10d + 6u₀ + 7`), and
-   `4 * n + 7 ≤ C.numGates + 10 * d` for every `(n, n - d, 2^d)`-quadratic disperser (upgrading
-   Find–Golovnev–Hirsch–Kulikov 2023 `3.1163n - o(n)` with fewer equations `n - d < n` vs `1.83n`).
+1. **Third-Gate Elimination Dichotomy in `Case 5 (k = 2)` (`caseFive_both_paired_core`)**:
+   when both inputs `x, y` of the minimal `AND`-type gate `gMin` are paired variables with partners
+   `rX, rY` and unique partner gate children `gRX, gRY`, Mishra–Santhanam Rev 1 eliminated only two
+   gates (`gMin` and `gRX`, `Δs ≤ -2`), forcing potential weights `(1, 4, 6)` and a `10d` penalty.
+   We prove that either `gRY ≠ gRX` (so `gRY` remains a distinct constant-input gate after `rY ← 0`
+   and is also eliminated) or `gRY = gRX` (so `gRX` reads both parameters `rX, rY ∈ S.params`,
+   cannot be the output gate by `output_is_nonminimal_gate_of_computes_affineDisperser`, becomes a
+   pure constant gate after `rX, rY ← 0`, and cascades a constant input into at least one downstream
+   gate child `gCh ∉ {gMin, gRX}`), establishing `Δs ≤ -3` unconditionally.
+2. **Tightened Potential `W = s + 3q + 5I` and Terminal `14 ≤ W` Floor
+   (`fourteen_le_potential_at_succ_dim`, `fourteen_add_nine_mul_sub_le_potential`)**:
+   preserving `b - a = 5 - 3 = 2` across all same-dimension pair-breaking reductions while dropping
+   `ΔW ≤ -9` per effective-dimension step (`Case 4`: `-2 + 3 - 10 = -9`; `Case 5, k = 1`:
+   `-2 - 3 - 5 = -10`; `Case 5, k = 2`: `-3 - 6 = -9`), with terminal floor `14 ≤ W` at
+   `effDim = d + 1`, proves `14 + 9 * (S.effDim - (d + 1)) ≤ S.potential` for all `d + 1 ≤ S.effDim`.
+3. **Unconditional `4n - 9d + 5 u₀ + 5` General `B₂` Circuit Lower Bound
+   (`four_mul_inputs_add_five_unused_add_five_le_of_affineDisperser`)**:
+   every unrestricted `C : FullBinaryCircuit n` with `u₀` syntactically unused inputs computing a
+   dimension-`d` affine disperser (`d + 1 ≤ n`) satisfies
+   `4 * n + 5 * u₀ + 5 ≤ C.numGates + 9 * d` (in particular `4 * n + 5 ≤ C.numGates + 9 * d`, a
+   `+ d + 5` super-constant gain over `4n - 10d` that expands the non-trivial lower-bound regime
+   from `d < (2/5) n` to `d < (4/9) n`).
 -/
 
 set_option autoImplicit false
@@ -456,6 +467,14 @@ lemma rerouteSemiGate_preserves_const {src : ℕ} {offset : ZMod 2} {g : SemiGat
     (hconst : g.left = none ∨ g.right = none) :
     (rerouteSemiGate src none offset g).left = none ∨
       (rerouteSemiGate src none offset g).right = none := by
+  rcases hconst with hl | hr
+  · left; simp [rerouteSemiGate, hl]
+  · right; simp [rerouteSemiGate, hr]
+
+lemma rerouteSemiGate_preserves_const_any {src : ℕ} {target : Option ℕ} {offset : ZMod 2}
+    {g : SemiGate} (hconst : g.left = none ∨ g.right = none) :
+    (rerouteSemiGate src target offset g).left = none ∨
+      (rerouteSemiGate src target offset g).right = none := by
   rcases hconst with hl | hr
   · left; simp [rerouteSemiGate, hl]
   · right; simp [rerouteSemiGate, hr]
@@ -1939,10 +1958,10 @@ lemma exists_minimal_and_gate_with_param_inputs {n d : ℕ} (S : FairSemiCircuit
       hvLp₂, hvRp₂, hvL_ne_vR, by rw [hgates₂]; exact hquad₁,
       by rw [hout₂]; exact hout_ne₁,
       by simpa [S₂] using hch₁⟩
-/-- **`Case 4` (`x, y ∈ S.unpairedParams`, Mishra–Santhanam Rev 1 §4.3)**:
+/-- **`Case 4` (`x, y ∈ S.unpairedParams`)**:
 Complements `x` and `y` in place as needed so `gMin` computes `x * y + γ`, creates pair `{x, y}`
-via `PC`, and deletes both `gMin` and one gate child of `gMin` via `D1`, achieving `ΔeffDim = -1`,
-`Δpotential ≤ -10`, and `ΔstepMeasure < 0`. -/
+via `PC` (`ΔW = -7`), and deletes both `gMin` and one gate child of `gMin` via `D1` (`Δs = -2`),
+achieving `ΔeffDim = -1`, `Δpotential ≤ -9`, and `ΔstepMeasure < 0`. -/
 lemma caseFour_step_exists {n : ℕ} (S : FairSemiCircuit n)
     {f : (Fin n → ZMod 2) → ZMod 2} (hcomp : S.ComputesOnPairs f)
     {gMin x y : ℕ} (hgMin : gMin ∈ S.gateVars)
@@ -1954,7 +1973,7 @@ lemma caseFour_step_exists {n : ℕ} (S : FairSemiCircuit n)
     ∃ S' : FairSemiCircuit n,
       S'.ComputesOnPairs f ∧
       S'.effDim + 1 = S.effDim ∧
-      S'.potential + 10 ≤ S.potential ∧
+      S'.potential + 9 ≤ S.potential ∧
       S'.stepMeasure < S.stepMeasure := by
   have hop_and :
       ∀ a b : ZMod 2,
@@ -2053,7 +2072,7 @@ lemma caseFour_step_exists {n : ℕ} (S : FairSemiCircuit n)
   let S₃ := S₂.createPair x y hx₂ hy₂ hne
   rcases S₂.createPair_spec hcomp₂ x y hx₂ hy₂ hne with
     ⟨hcomp₃, hzero_imp₃, heval₃, _, _, heff₃, _, _, hpot_drop₃⟩
-  have hpot₃ : S₃.potential + 8 = S₂.potential := hpot_drop₃ hx_used₂ hy_used₂
+  have hpot₃ : S₃.potential + 7 = S₂.potential := hpot_drop₃ hx_used₂ hy_used₂
   have hmeas₃ : S₃.stepMeasure = S₂.stepMeasure := rfl
   have hgMin₃ : gMin ∈ S₃.gateVars := hgMin₂
   have hgMin_sem₃ :
@@ -2097,9 +2116,9 @@ lemma caseFour_step_exists {n : ℕ} (S : FairSemiCircuit n)
   dsimp only [S₅, S₄, S₃] at *
   exact ⟨_, hcomp₅, by omega, by omega, by omega⟩
 
-/-- **`Case 5` (`k = 1`, Exactly One Input of `gMin` Paired, Mishra–Santhanam Rev 1 §4.3)**:
+/-- **`Case 5` (`k = 1`, Exactly One Input of `gMin` Paired)**:
 Produces both the intermediate state `S₅` (used to refute `(q = 1, I = 1)` at `effDim = d + 1`)
-and the final state `S₆` achieving `ΔeffDim = -1`, `Δpotential ≤ -12`, and `ΔstepMeasure < 0`. -/
+and the final state `S₆` achieving `ΔeffDim = -1`, `Δpotential ≤ -10`, and `ΔstepMeasure < 0`. -/
 lemma caseFive_single_paired_core {n d : ℕ} (S : FairSemiCircuit n)
     {f : (Fin n → ZMod 2) → ZMod 2}
     (hdisp : IsAffineDisperser d f) (hcomp : S.ComputesOnPairs f)
@@ -2118,7 +2137,7 @@ lemma caseFive_single_paired_core {n d : ℕ} (S : FairSemiCircuit n)
     (∃ S_fin : FairSemiCircuit n,
         S_fin.ComputesOnPairs f ∧
         S_fin.effDim + 1 = S.effDim ∧
-        S_fin.potential + 12 ≤ S.potential ∧
+        S_fin.potential + 10 ≤ S.potential ∧
         S_fin.stepMeasure < S.stepMeasure) := by
   rcases S.output_is_nonminimal_gate_of_computes_affineDisperser hdisp hcomp heff with
     ⟨wOut, hwOut_gate, hwOut_wire, _⟩
@@ -2273,7 +2292,7 @@ lemma caseFive_single_paired_core {n d : ℕ} (S : FairSemiCircuit n)
     dsimp only [S₆] at *
     omega
   have hnum₆ : S₆.numPairs + 1 = S.numPairs := hnum₅
-  have hpot₆ : S₆.potential + 12 ≤ S.potential := by
+  have hpot₆ : S₆.potential + 10 ≤ S.potential := by
     unfold potential
     dsimp only [S₆, S₅, S₄, S₃] at hsize₃ hsize₄ hsize₅ hsize₆ hnum₆ hused_card₆ ⊢
     omega
@@ -2286,9 +2305,10 @@ lemma caseFive_single_paired_core {n d : ℕ} (S : FairSemiCircuit n)
   exact ⟨⟨S₅, hcomp₅, heff_mid, hnum₅, hused_card₅, hout_not_param₅⟩,
     ⟨S₆, hcomp₆, heff_fin, hpot₆, hmeas_all⟩⟩
 
-/-- **`Case 5` (`k = 2`, Both Inputs of `gMin` Paired, Mishra–Santhanam Rev 1 §4.3)**:
+/-- **`Case 5` (`k = 2`, Both Inputs of `gMin` Paired — Third-Gate Elimination Dichotomy)**:
 Produces both the intermediate state `S₆` (used to refute `(q = 2, I = 0)` at `effDim = d + 1`)
-and the final state `S₇` achieving `ΔeffDim = -1`, `Δpotential ≤ -10`, and `ΔstepMeasure < 0`. -/
+and a 3-gate-eliminated final state `S_fin` (`ΔsemiSize = -3`, `ΔnumPairs = -2`) achieving
+`ΔeffDim = -1`, `Δpotential ≤ -9`, and `ΔstepMeasure < 0`. -/
 lemma caseFive_both_paired_core {n d : ℕ} (S : FairSemiCircuit n)
     {f : (Fin n → ZMod 2) → ZMod 2}
     (hdisp : IsAffineDisperser d f) (hcomp : S.ComputesOnPairs f)
@@ -2307,10 +2327,10 @@ lemma caseFive_both_paired_core {n d : ℕ} (S : FairSemiCircuit n)
     (∃ S_fin : FairSemiCircuit n,
         S_fin.ComputesOnPairs f ∧
         S_fin.effDim + 1 = S.effDim ∧
-        S_fin.potential + 10 ≤ S.potential ∧
+        S_fin.potential + 9 ≤ S.potential ∧
         S_fin.stepMeasure < S.stepMeasure) := by
   rcases S.output_is_nonminimal_gate_of_computes_affineDisperser hdisp hcomp heff with
-    ⟨wOut, hwOut_gate, hwOut_wire, _⟩
+    ⟨wOut, hwOut_gate, hwOut_wire, hnot_both_base⟩
   have hop_and :
       ∀ a b : ZMod 2,
         (S.gates gMin).op a b =
@@ -2363,6 +2383,14 @@ lemma caseFive_both_paired_core {n d : ℕ} (S : FairSemiCircuit n)
   have hgRX_ne_gMin : gRX ≠ gMin := fun h =>
     Finset.disjoint_left.mp (S.disjoint_children_partner_of_irreducible hcomp hirr hx).2
       hgMin_in_x (h ▸ hgRX_ch)
+  rcases S.pairedVars_isolated_gate_of_irreducible hdisp hcomp heff hirr hrY with
+    ⟨_, hgate_rY_card⟩
+  rcases Finset.card_eq_one.mp hgate_rY_card with ⟨gRY, hgRY_eq⟩
+  have hgRY_ch : gRY ∈ S.gateChildren rY := by rw [hgRY_eq]; exact Finset.mem_singleton_self _
+  have hgRY_id : gRY ∈ S.gateVars := (Finset.mem_filter.mp hgRY_ch).1
+  have hgRY_ne_gMin : gRY ≠ gMin := fun h =>
+    Finset.disjoint_left.mp (S.disjoint_children_partner_of_irreducible hcomp hirr hy).2
+      hgMin_in_y (h ▸ hgRY_ch)
   let S₃ := S.fixPairedZero rX hrX
   rcases S.fixPairedZero_spec hcomp rX hrX with
     ⟨hcomp₃, _, hnum₃, heff₃, hsize₃, hunp₃, _, hused₃, hmeas₃⟩
@@ -2463,40 +2491,191 @@ lemma caseFive_both_paired_core {n d : ℕ} (S : FairSemiCircuit n)
     dsimp only [S₆, S₅, S₄, S₃] at heff₃ heff₄ heff₅ heff₆ ⊢
     omega
   have hgRX₆ : gRX ∈ S₆.gateVars := Finset.mem_erase.mpr ⟨hgRX_ne_gMin, hgRX_id⟩
-  have hgRX_const₆ : (S₆.gates gRX).left = none ∨ (S₆.gates gRX).right = none :=
-    rerouteSemiGate_preserves_const (rerouteSemiGate_preserves_const
-      (rerouteSemiGate_preserves_const
-        (rerouteSemiGate_const_of_mem (Finset.mem_filter.mp hgRX_ch).2)))
-  rcases S₆.deleteConstInputGate_exists hcomp₆ hgRX₆ hgRX_const₆ with
-    ⟨tRX, htRX, offRX, hcomp₇, _, heff₇, hsize₇, hused₇, _, hmeas₇⟩
-  let S₇ := S₆.deleteSingleInputGate gRX hgRX₆ tRX htRX offRX
-  have hused_card₇ : S₇.usedUnpairedParams.card ≤ S.usedUnpairedParams.card :=
-    Finset.card_le_card (Finset.Subset.trans hused₇ hused_sub₆)
-  have hnum₇ : S₇.numPairs + 2 = S.numPairs := hnum₆
-  have hpot₇ : S₇.potential + 10 ≤ S.potential := by
-    unfold potential
-    dsimp only [S₇, S₆, S₅, S₄, S₃] at hsize₃ hsize₄ hsize₅ hsize₆ hsize₇ hnum₇ hused_card₇ ⊢
-    omega
-  have hmeas_all : S₇.stepMeasure < S.stepMeasure := by
-    dsimp only [S₇, S₆, S₅, S₄, S₃] at hmeas₃ hmeas₄ hmeas₅ hmeas₆ hmeas₇ ⊢
-    omega
-  have heff_fin : S₇.effDim + 1 = S.effDim := by
-    dsimp only [S₇] at heff₇ ⊢
-    omega
+  have hrY_ne_rX_opt : (some rY : Option ℕ) ≠ some rX :=
+    fun h => hrY_ne_rX (Option.some.inj h)
+  have hfin_exists :
+      ∃ S_fin : FairSemiCircuit n,
+        S_fin.ComputesOnPairs f ∧
+        S_fin.effDim + 1 = S.effDim ∧
+        S_fin.potential + 9 ≤ S.potential ∧
+        S_fin.stepMeasure < S.stepMeasure := by
+    by_cases hsameR : gRY = gRX
+    · have hgRX_rY : gRX ∈ S.gateChildren rY := hsameR ▸ hgRY_ch
+      have hpins_gRX :
+          ((S.gates gRX).left = some rX ∧ (S.gates gRX).right = some rY) ∨
+          ((S.gates gRX).left = some rY ∧ (S.gates gRX).right = some rX) := by
+        rcases (Finset.mem_filter.mp hgRX_ch).2 with hlX | hrX_pin <;>
+          rcases (Finset.mem_filter.mp hgRX_rY).2 with hlY | hrY_pin
+        · exact False.elim (hrY_ne_rX_opt (hlY.symm.trans hlX))
+        · exact Or.inl ⟨hlX, hrY_pin⟩
+        · exact Or.inr ⟨hlY, hrX_pin⟩
+        · exact False.elim (hrY_ne_rX_opt (hrY_pin.symm.trans hrX_pin))
+      have hout_ne_gRX : S.output.wire ≠ some gRX := by
+        intro hout_eq
+        have hw_eq : wOut = gRX := Option.some.inj (hwOut_wire.symm.trans hout_eq)
+        subst hw_eq
+        apply hnot_both_base
+        rcases hpins_gRX with ⟨hlX, hrY_pin⟩ | ⟨hlY, hrX_pin⟩
+        · refine ⟨fun v hv => ?_, fun v hv => ?_⟩
+          · rw [hlX] at hv
+            simp only [Option.mem_def, Option.some.injEq] at hv
+            exact hv ▸ Finset.mem_union_left _ (S.paired_sub hrX)
+          · rw [hrY_pin] at hv
+            simp only [Option.mem_def, Option.some.injEq] at hv
+            exact hv ▸ Finset.mem_union_left _ (S.paired_sub hrY)
+        · refine ⟨fun v hv => ?_, fun v hv => ?_⟩
+          · rw [hlY] at hv
+            simp only [Option.mem_def, Option.some.injEq] at hv
+            exact hv ▸ Finset.mem_union_left _ (S.paired_sub hrY)
+          · rw [hrX_pin] at hv
+            simp only [Option.mem_def, Option.some.injEq] at hv
+            exact hv ▸ Finset.mem_union_left _ (S.paired_sub hrX)
+      have hch_gRX : (S.gateChildren gRX).Nonempty := by
+        by_contra hnot
+        rw [Finset.not_nonempty_iff_eq_empty] at hnot
+        rcases S.deleteUnusedGate_spec hcomp gRX hgRX_id hnot hout_ne_gRX with
+          ⟨hc', he', _, _, _, hp', hm'⟩
+        exact hirr ⟨_, hc', he', by omega, hm'⟩
+      rcases hch_gRX with ⟨gCh, hgCh⟩
+      rcases Finset.mem_filter.mp hgCh with ⟨hgCh_id, hgCh_lr⟩
+      have hgCh_ne_gMin : gCh ≠ gMin := by
+        intro heq
+        subst heq
+        rcases hgCh_lr with hl_ch | hr_ch
+        · have hgx : gRX = x := Option.some.inj (hl_ch.symm.trans hleft)
+          exact Finset.disjoint_left.mp S.disj_params_gates (S.paired_sub hx) (hgx ▸ hgRX_id)
+        · have hgy : gRX = y := Option.some.inj (hr_ch.symm.trans hright)
+          exact Finset.disjoint_left.mp S.disj_params_gates (S.paired_sub hy) (hgy ▸ hgRX_id)
+      have hgCh_ne_gRX : gCh ≠ gRX := by
+        intro heq
+        subst heq
+        rcases hgCh_lr with hl_self | hr_self
+        · exact Nat.lt_irrefl _ ((S.gate_left_valid gCh hgCh_id gCh hl_self).2 hgCh_id)
+        · exact Nat.lt_irrefl _ ((S.gate_right_valid gCh hgCh_id gCh hr_self).2 hgCh_id)
+      have hgRX_both_none₆ : (S₆.gates gRX).left = none ∧ (S₆.gates gRX).right = none := by
+        change (rerouteSemiGate gMin none γ
+          (rerouteSemiGate x none α
+            (rerouteSemiGate rY none 0
+              (rerouteSemiGate rX none 0 (S.gates gRX))))).left = none ∧
+          (rerouteSemiGate gMin none γ
+            (rerouteSemiGate x none α
+              (rerouteSemiGate rY none 0
+                (rerouteSemiGate rX none 0 (S.gates gRX))))).right = none
+        rcases hpins_gRX with ⟨hlX, hrY_pin⟩ | ⟨hlY, hrX_pin⟩
+        · simp [rerouteSemiGate, hlX, hrY_pin, hrY_ne_rX_opt]
+        · simp [rerouteSemiGate, hlY, hrX_pin]
+      let cRX : ZMod 2 := (S₆.gates gRX).op 0 0
+      have hgRX_sem₆ :
+          ∀ u : ℕ → ZMod 2, S₆.inPairZeroSet u →
+            S₆.evalVar u gRX = S₆.evalOpt u none + cRX := by
+        intro u _
+        rw [S₆.evalVar_gate u hgRX₆, hgRX_both_none₆.1, hgRX_both_none₆.2]
+        dsimp [evalOpt, cRX]
+        rw [zero_add]
+      let S₇ := S₆.deleteSingleInputGate gRX hgRX₆ none (Or.inl rfl) cRX
+      rcases S₆.deleteSingleInputGate_spec hcomp₆ gRX hgRX₆ none (Or.inl rfl) cRX hgRX_sem₆ with
+        ⟨hcomp₇, heff₇, _, hsize₇, hused₇, _, hmeas₇⟩
+      have hgCh₇ : gCh ∈ S₇.gateVars :=
+        Finset.mem_erase.mpr ⟨hgCh_ne_gRX, Finset.mem_erase.mpr ⟨hgCh_ne_gMin, hgCh_id⟩⟩
+      have hgRX_ne_rX_opt : (some gRX : Option ℕ) ≠ some rX := fun h =>
+        Finset.disjoint_left.mp S.disj_params_gates (S.paired_sub hrX)
+          (Option.some.inj h ▸ hgRX_id)
+      have hgRX_ne_rY_opt : (some gRX : Option ℕ) ≠ some rY := fun h =>
+        Finset.disjoint_left.mp S.disj_params_gates (S.paired_sub hrY)
+          (Option.some.inj h ▸ hgRX_id)
+      have hgRX_ne_x_opt : (some gRX : Option ℕ) ≠ some x := fun h =>
+        Finset.disjoint_left.mp S.disj_params_gates (S.paired_sub hx)
+          (Option.some.inj h ▸ hgRX_id)
+      have hgRX_ne_gMin_opt : (some gRX : Option ℕ) ≠ some gMin :=
+        fun h => hgRX_ne_gMin (Option.some.inj h)
+      have hgCh_in_gRX₆ : (S₆.gates gCh).left = some gRX ∨ (S₆.gates gCh).right = some gRX := by
+        rcases hgCh_lr with hl_ch | hr_ch
+        · left
+          change (rerouteSemiGate gMin none γ
+            (rerouteSemiGate x none α
+              (rerouteSemiGate rY none 0
+                (rerouteSemiGate rX none 0 (S.gates gCh))))).left = some gRX
+          simp [rerouteSemiGate, hl_ch, hgRX_ne_rX_opt, hgRX_ne_rY_opt,
+            hgRX_ne_x_opt, hgRX_ne_gMin_opt]
+        · right
+          change (rerouteSemiGate gMin none γ
+            (rerouteSemiGate x none α
+              (rerouteSemiGate rY none 0
+                (rerouteSemiGate rX none 0 (S.gates gCh))))).right = some gRX
+          simp [rerouteSemiGate, hr_ch, hgRX_ne_rX_opt, hgRX_ne_rY_opt,
+            hgRX_ne_x_opt, hgRX_ne_gMin_opt]
+      have hgCh_const₇ : (S₇.gates gCh).left = none ∨ (S₇.gates gCh).right = none :=
+        rerouteSemiGate_const_of_mem hgCh_in_gRX₆
+      rcases S₇.deleteConstInputGate_exists hcomp₇ hgCh₇ hgCh_const₇ with
+        ⟨tCh, htCh, offCh, hcomp₈, _, heff₈, hsize₈, hused₈, _, hmeas₈⟩
+      let S₈ := S₇.deleteSingleInputGate gCh hgCh₇ tCh htCh offCh
+      have hused_card₈ : S₈.usedUnpairedParams.card ≤ S.usedUnpairedParams.card :=
+        Finset.card_le_card (Finset.Subset.trans hused₈ (Finset.Subset.trans hused₇ hused_sub₆))
+      have hnum₈ : S₈.numPairs + 2 = S.numPairs := hnum₆
+      have hpot₈ : S₈.potential + 9 ≤ S.potential := by
+        unfold potential
+        dsimp only [S₈, S₇, S₆, S₅, S₄, S₃] at hsize₃ hsize₄ hsize₅ hsize₆ hsize₇ hsize₈ hnum₈ hused_card₈ ⊢
+        omega
+      have hmeas_all : S₈.stepMeasure < S.stepMeasure := by
+        dsimp only [S₈, S₇, S₆, S₅, S₄, S₃] at hmeas₃ hmeas₄ hmeas₅ hmeas₆ hmeas₇ hmeas₈ ⊢
+        omega
+      have heff_fin : S₈.effDim + 1 = S.effDim := by
+        dsimp only [S₈, S₇] at heff₇ heff₈ ⊢
+        omega
+      exact ⟨S₈, hcomp₈, heff_fin, hpot₈, hmeas_all⟩
+    · have hgRX_const₆ : (S₆.gates gRX).left = none ∨ (S₆.gates gRX).right = none :=
+        rerouteSemiGate_preserves_const (rerouteSemiGate_preserves_const
+          (rerouteSemiGate_preserves_const
+            (rerouteSemiGate_const_of_mem (Finset.mem_filter.mp hgRX_ch).2)))
+      rcases S₆.deleteConstInputGate_exists hcomp₆ hgRX₆ hgRX_const₆ with
+        ⟨tRX, htRX, offRX, hcomp₇, _, heff₇, hsize₇, hused₇, _, hmeas₇⟩
+      let S₇ := S₆.deleteSingleInputGate gRX hgRX₆ tRX htRX offRX
+      have hgRY₆ : gRY ∈ S₆.gateVars := Finset.mem_erase.mpr ⟨hgRY_ne_gMin, hgRY_id⟩
+      have hgRY₇ : gRY ∈ S₇.gateVars := Finset.mem_erase.mpr ⟨hsameR, hgRY₆⟩
+      have hgRY_in_rY₃ : (S₃.gates gRY).left = some rY ∨ (S₃.gates gRY).right = some rY := by
+        rcases (Finset.mem_filter.mp hgRY_ch).2 with hlY | hrY_pin
+        · left
+          change (rerouteSemiGate rX none 0 (S.gates gRY)).left = some rY
+          simp [rerouteSemiGate, hlY, hrY_ne_rX_opt]
+        · right
+          change (rerouteSemiGate rX none 0 (S.gates gRY)).right = some rY
+          simp [rerouteSemiGate, hrY_pin, hrY_ne_rX_opt]
+      have hgRY_const₇ : (S₇.gates gRY).left = none ∨ (S₇.gates gRY).right = none :=
+        rerouteSemiGate_preserves_const_any
+          (rerouteSemiGate_preserves_const_any
+            (rerouteSemiGate_preserves_const_any
+              (rerouteSemiGate_const_of_mem hgRY_in_rY₃)))
+      rcases S₇.deleteConstInputGate_exists hcomp₇ hgRY₇ hgRY_const₇ with
+        ⟨tRY, htRY, offRY, hcomp₈, _, heff₈, hsize₈, hused₈, _, hmeas₈⟩
+      let S₈ := S₇.deleteSingleInputGate gRY hgRY₇ tRY htRY offRY
+      have hused_card₈ : S₈.usedUnpairedParams.card ≤ S.usedUnpairedParams.card :=
+        Finset.card_le_card (Finset.Subset.trans hused₈ (Finset.Subset.trans hused₇ hused_sub₆))
+      have hnum₈ : S₈.numPairs + 2 = S.numPairs := hnum₆
+      have hpot₈ : S₈.potential + 9 ≤ S.potential := by
+        unfold potential
+        dsimp only [S₈, S₇, S₆, S₅, S₄, S₃] at hsize₃ hsize₄ hsize₅ hsize₆ hsize₇ hsize₈ hnum₈ hused_card₈ ⊢
+        omega
+      have hmeas_all : S₈.stepMeasure < S.stepMeasure := by
+        dsimp only [S₈, S₇, S₆, S₅, S₄, S₃] at hmeas₃ hmeas₄ hmeas₅ hmeas₆ hmeas₇ hmeas₈ ⊢
+        omega
+      have heff_fin : S₈.effDim + 1 = S.effDim := by
+        dsimp only [S₈, S₇] at heff₇ heff₈ ⊢
+        omega
+      exact ⟨S₈, hcomp₈, heff_fin, hpot₈, hmeas_all⟩
   exact ⟨htwo_le_pairs,
     ⟨S₆, hcomp₆, heff_mid, hnum₆, hused_sub₆, hout_not_param₆⟩,
-    ⟨S₇, hcomp₇, heff_fin, hpot₇, hmeas_all⟩⟩
+    hfin_exists⟩
 
-/-! ## Section E: Terminal `17 ≤ potential` Floor, Master Induction, and `4n - 10d + 6 u₀ + 7` Theorems -/
+/-! ## Section E: Terminal `14 ≤ potential` Floor, Master Induction, and `4n - 9d + 5 u₀ + 5` Theorems -/
 
-/-- **Terminal Potential Floor Theorem (`17 ≤ S.potential` at `effDim = d + 1`)**:
+/-- **Terminal Potential Floor Theorem (`14 ≤ S.potential` at `effDim = d + 1`)**:
 Every same-dimension-irreducible `FairSemiCircuit` at `effDim = d + 1` computing a dimension-`d`
-affine disperser has potential at least `17`. -/
-theorem seventeen_le_potential_at_succ_dim {n d : ℕ} (S : FairSemiCircuit n)
+affine disperser has tightened potential `S.potential = s + 3q + 5I ≥ 14`. -/
+theorem fourteen_le_potential_at_succ_dim {n d : ℕ} (S : FairSemiCircuit n)
     {f : (Fin n → ZMod 2) → ZMod 2}
     (hdisp : IsAffineDisperser d f) (hcomp : S.ComputesOnPairs f)
     (heff : S.effDim = d + 1) (hirr : S.IsIrreducibleSameDim f) :
-    17 ≤ S.potential := by
+    14 ≤ S.potential := by
   rcases S.exists_minimal_and_gate_with_param_inputs hdisp hcomp (le_of_eq heff.symm) hirr with
     ⟨S₂, gMin, x, y, hcomp₂, hirr₂, heff₂, _, _, hpot₂, _,
      hgMin₂, _, hleft₂, hright₂, hx₂, hy₂, hne, hquad₂, _, _⟩
@@ -2614,16 +2793,16 @@ theorem seventeen_le_potential_at_succ_dim {n d : ℕ} (S : FairSemiCircuit n)
           exact S₂.false_of_zero_pairs_and_two_used hdisp hcomp₂ heff₂_eq hq0
             hwOut_gate hwOut_wire hx₂ hy₂ hne (le_of_eq hused_eq)
 
-/-- Unified `ΔeffDim = -1`, `Δpotential ≤ -10`, `ΔstepMeasure < 0` step from any same-dimension
+/-- Unified `ΔeffDim = -1`, `Δpotential ≤ -9`, `ΔstepMeasure < 0` step from any same-dimension
 irreducible state at `d + 1 ≤ S.effDim`. -/
-lemma dim_drop_ten_step_exists {n d : ℕ} (S : FairSemiCircuit n)
+lemma dim_drop_nine_step_exists {n d : ℕ} (S : FairSemiCircuit n)
     {f : (Fin n → ZMod 2) → ZMod 2}
     (hdisp : IsAffineDisperser d f) (hcomp : S.ComputesOnPairs f)
     (heff : d + 1 ≤ S.effDim) (hirr : S.IsIrreducibleSameDim f) :
     ∃ S' : FairSemiCircuit n,
       S'.ComputesOnPairs f ∧
       S'.effDim + 1 = S.effDim ∧
-      S'.potential + 10 ≤ S.potential ∧
+      S'.potential + 9 ≤ S.potential ∧
       S'.stepMeasure < S.stepMeasure := by
   rcases S.exists_minimal_and_gate_with_param_inputs hdisp hcomp heff hirr with
     ⟨S₂, gMin, x, y, hcomp₂, hirr₂, heff₂, _, _, hpot₂, hmeas₂,
@@ -2633,7 +2812,7 @@ lemma dim_drop_ten_step_exists {n d : ℕ} (S : FairSemiCircuit n)
       ∃ S' : FairSemiCircuit n,
         S'.ComputesOnPairs f ∧
         S'.effDim + 1 = S₂.effDim ∧
-        S'.potential + 10 ≤ S₂.potential ∧
+        S'.potential + 9 ≤ S₂.potential ∧
         S'.stepMeasure < S₂.stepMeasure := by
     by_cases hx_pair : x ∈ S₂.pairedVars
     · by_cases hy_pair : y ∈ S₂.pairedVars
@@ -2655,20 +2834,20 @@ lemma dim_drop_ten_step_exists {n d : ℕ} (S : FairSemiCircuit n)
   rcases hstep₂ with ⟨S', hc', he', hp', hm'⟩
   exact ⟨S', hc', he'.trans heff₂, by omega, by rw [← hmeas₂]; exact hm'⟩
 
-/-- **Master Parameter-Space Gate-Elimination Potential Theorem**:
+/-- **Master Parameter-Space Gate-Elimination Potential Theorem (`W ≥ 14 + 9 (effDim - (d + 1))`)**:
 Every valid `FairSemiCircuit n` computing a dimension-`d` affine disperser `f` on `Z(P)` with
-`d + 1 ≤ S.effDim` satisfies `17 + 10 * (S.effDim - (d + 1)) ≤ S.potential`. -/
-theorem seventeen_add_ten_mul_sub_le_potential {n d : ℕ} (S : FairSemiCircuit n)
+`d + 1 ≤ S.effDim` satisfies `14 + 9 * (S.effDim - (d + 1)) ≤ S.potential`. -/
+theorem fourteen_add_nine_mul_sub_le_potential {n d : ℕ} (S : FairSemiCircuit n)
     {f : (Fin n → ZMod 2) → ZMod 2}
     (hdisp : IsAffineDisperser d f) (hcomp : S.ComputesOnPairs f)
     (heff : d + 1 ≤ S.effDim) :
-    17 + 10 * (S.effDim - (d + 1)) ≤ S.potential := by
+    14 + 9 * (S.effDim - (d + 1)) ≤ S.potential := by
   suffices hmain :
       ∀ (μ : ℕ) (T : FairSemiCircuit n),
         T.stepMeasure = μ →
         T.ComputesOnPairs f →
         d + 1 ≤ T.effDim →
-        17 + 10 * (T.effDim - (d + 1)) ≤ T.potential from
+        14 + 9 * (T.effDim - (d + 1)) ≤ T.potential from
     hmain S.stepMeasure S rfl hcomp heff
   intro μ
   induction μ using Nat.strong_induction_on with
@@ -2676,11 +2855,11 @@ theorem seventeen_add_ten_mul_sub_le_potential {n d : ℕ} (S : FairSemiCircuit 
     intro T hμ hcompT heffT
     by_cases hirr : T.IsIrreducibleSameDim f
     · by_cases hbase : T.effDim = d + 1
-      · have h17 := T.seventeen_le_potential_at_succ_dim hdisp hcompT hbase hirr
+      · have h14 := T.fourteen_le_potential_at_succ_dim hdisp hcompT hbase hirr
         rw [hbase]
         omega
       · have hgt : d + 2 ≤ T.effDim := by omega
-        rcases T.dim_drop_ten_step_exists hdisp hcompT heffT hirr with
+        rcases T.dim_drop_nine_step_exists hdisp hcompT heffT hirr with
           ⟨T', hcomp', heff', hpot', hmeas'⟩
         have hih := ih T'.stepMeasure (hμ ▸ hmeas') T' rfl hcomp' (by omega)
         omega
@@ -2692,54 +2871,55 @@ theorem seventeen_add_ten_mul_sub_le_potential {n d : ℕ} (S : FairSemiCircuit 
 
 end FairSemiCircuit
 
-/-- **Sharpened `(4n - 10d + 6 u₀ + 7)` Unrestricted General Boolean Circuit Lower Bound**:
+/-- **Improved `(4n - 9d + 5 u₀ + 5)` Unrestricted General Boolean Circuit Lower Bound**:
 Every unrestricted fan-in-two, unbounded-fan-out Boolean circuit `C : FullBinaryCircuit n` over
 the complete sixteen-operation basis `B₂` that computes a dimension-`d` affine disperser
 `f : (Fin n → ZMod 2) → ZMod 2` (`d + 1 ≤ n`) satisfies
-`4 * n + 6 * C.syntacticUnusedInputs.card + 7 ≤ C.numGates + 10 * d`
-(equivalently `|C| ≥ 4n - 10d + 6u₀ + 7`, strictly sharpening Mishra–Santhanam Rev 1's `4n - 10d`
-by `+ 6u₀ + 7`). -/
-theorem four_mul_inputs_add_six_unused_add_seven_le_of_affineDisperser
+`4 * n + 5 * C.syntacticUnusedInputs.card + 5 ≤ C.numGates + 9 * d`
+(equivalently `|C| ≥ 4n - 9d + 5u₀ + 5`, achieving a `+ d + 5` super-constant gain over
+Mishra–Santhanam `ECCC TR26-260` Rev 1 Theorem 4.1's `4n - 10d` bound and expanding the
+non-trivial lower-bound regime from `d < (2/5) n` to `d < (4/9) n`). -/
+theorem four_mul_inputs_add_five_unused_add_five_le_of_affineDisperser
     {n d : ℕ} (hd : d + 1 ≤ n)
     (C : FullBinaryCircuit n) {f : (Fin n → ZMod 2) → ZMod 2}
     (hdisp : IsAffineDisperser d f)
     (hcomp : ∀ x : Fin n → ZMod 2, C.eval x = f x) :
-    4 * n + 6 * C.syntacticUnusedInputs.card + 7 ≤ C.numGates + 10 * d := by
+    4 * n + 5 * C.syntacticUnusedInputs.card + 5 ≤ C.numGates + 9 * d := by
   let S₀ := FairSemiCircuit.ofFullBinaryCircuit C
   have hcomp₀ : S₀.ComputesOnPairs f := FairSemiCircuit.ofFullBinaryCircuit_computes C hcomp
   have heff₀ : S₀.effDim = n := FairSemiCircuit.ofFullBinaryCircuit_effDim C
-  have hpot_le : S₀.potential ≤ C.numGates + 6 * (n - C.syntacticUnusedInputs.card) :=
+  have hpot_le : S₀.potential ≤ C.numGates + 5 * (n - C.syntacticUnusedInputs.card) :=
     FairSemiCircuit.ofFullBinaryCircuit_potential_le C
   have hunused_le : C.syntacticUnusedInputs.card ≤ n := by
     have hpart := C.card_syntacticUsed_add_unused
     omega
-  have hpot_lb : 17 + 10 * (S₀.effDim - (d + 1)) ≤ S₀.potential :=
-    S₀.seventeen_add_ten_mul_sub_le_potential hdisp hcomp₀ (by rw [heff₀]; exact hd)
+  have hpot_lb : 14 + 9 * (S₀.effDim - (d + 1)) ≤ S₀.potential :=
+    S₀.fourteen_add_nine_mul_sub_le_potential hdisp hcomp₀ (by rw [heff₀]; exact hd)
   rw [heff₀] at hpot_lb
   omega
 
-/-- Direct `(4n - 10d + 7)` corollary for every unrestricted `FullBinaryCircuit n` computing a
-dimension-`d` affine disperser (`d + 1 ≤ n`). -/
-theorem four_mul_inputs_add_seven_le_of_affineDisperser
+/-- Direct `(4n - 9d + 5)` general `B₂` circuit lower bound for every unrestricted
+`FullBinaryCircuit n` computing a dimension-`d` affine disperser (`d + 1 ≤ n`). -/
+theorem four_mul_inputs_add_five_le_of_affineDisperser
     {n d : ℕ} (hd : d + 1 ≤ n)
     (C : FullBinaryCircuit n) {f : (Fin n → ZMod 2) → ZMod 2}
     (hdisp : IsAffineDisperser d f)
     (hcomp : ∀ x : Fin n → ZMod 2, C.eval x = f x) :
-    4 * n + 7 ≤ C.numGates + 10 * d := by
-  have h := four_mul_inputs_add_six_unused_add_seven_le_of_affineDisperser hd C hdisp hcomp
+    4 * n + 5 ≤ C.numGates + 9 * d := by
+  have h := four_mul_inputs_add_five_unused_add_five_le_of_affineDisperser hd C hdisp hcomp
   omega
 
-/-- **Unconditional `(4n - 10d + 7)` Lower Bound for `(n, n - d, 2^d)`-Quadratic Dispersers**:
-Upgrades the Find–Golovnev–Hirsch–Kulikov (*Computational Complexity* 2023) `3.1163n - o(n)`
-lower bound for `(n, 1.83n, 2^{o(n)})`-quadratic dispersers simultaneously in slope (`4n` vs
-`3.1163n`) and equation tolerance (`n - d < n` quadratic equations vs `1.83n`). -/
-theorem four_mul_inputs_add_seven_le_of_quadraticDisperser
+/-- Direct linear-variety corollary: because every `d`-dimensional affine subspace of `𝔽₂ⁿ` is cut
+out by `n - d` linear (hence degree `≤ 2`) equations and has cardinality `2^d`, every
+`(n, n - d, 2^d)`-quadratic disperser is a dimension-`d` affine disperser and therefore requires
+at least `4n - 9d + 5` gates over `B₂`. -/
+theorem four_mul_inputs_add_five_le_of_quadraticDisperser
     {n d : ℕ} (hd : d + 1 ≤ n)
     (C : FullBinaryCircuit n) {f : (Fin n → ZMod 2) → ZMod 2}
     (hq : IsQuadraticDisperser (n - d) (2 ^ d) f)
     (hcomp : ∀ x : Fin n → ZMod 2, C.eval x = f x) :
-    4 * n + 7 ≤ C.numGates + 10 * d :=
-  four_mul_inputs_add_seven_le_of_affineDisperser hd C
+    4 * n + 5 ≤ C.numGates + 9 * d :=
+  four_mul_inputs_add_five_le_of_affineDisperser hd C
     (isAffineDisperser_of_isQuadraticDisperser (by omega) hq) hcomp
 
 end TruthMines.PvsNPCircuitReductions

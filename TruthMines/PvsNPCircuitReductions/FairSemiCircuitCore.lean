@@ -23,8 +23,8 @@ Mishra–Santhanam fair semi-circuits over `𝔽₂` (`FairSemiCircuit n`), toge
    solvability of the `𝔽₂`-affine equation layer (`|eqIds| = |auxVars|`) is equivalent to trivial
    homogeneous kernel, completely eliminating determinant/cofactor boilerplate.
 2. **Unused-Input-Aware Initial Embedding (`FairSemiCircuit.ofFullBinaryCircuit`)**: embeds any
-   unrestricted `C : FullBinaryCircuit n` into an initial valid fair semi-circuit with exact
-   potential `W₀ = C.numGates + 6 * (n - C.syntacticUnusedInputs.card)`.
+   unrestricted `C : FullBinaryCircuit n` into an initial valid fair semi-circuit with
+   potential `W₀ ≤ C.numGates + 5 * (n - C.syntacticUnusedInputs.card)`.
 3. **Subspace Trivialization Lemma (`constant_on_subspace_of_simple_output`)**: proves that if
    `a ≥ d + 1` and the output is either in the affine layer or a single gate reading the affine
    layer, then the circuit is constant on a `d`-dimensional affine subspace of `𝔽₂ⁿ`.
@@ -572,9 +572,10 @@ def varDeg {n : ℕ} (S : FairSemiCircuit n) (z : ℕ) : ℕ :=
 def usedUnpairedParams {n : ℕ} (S : FairSemiCircuit n) : Finset ℕ :=
   S.unpairedParams.filter fun x => 1 ≤ S.varDeg x
 
-/-- Mishra–Santhanam Rev 1 potential `W = s + 4 * q + 6 * |usedUnpairedParams|`. -/
+/-- Tightened integer potential `W = s + 3 * q + 5 * |usedUnpairedParams|` unlocked by the
+Third-Gate Elimination Dichotomy (`Δs ≤ -3`) in `Case 5 (k = 2)`. -/
 def potential {n : ℕ} (S : FairSemiCircuit n) : ℕ :=
-  S.semiSize + 4 * S.numPairs + 6 * S.usedUnpairedParams.card
+  S.semiSize + 3 * S.numPairs + 5 * S.usedUnpairedParams.card
 
 /-- Semantic invariant stating that `S` computes `f : (Fin n → ZMod 2) → ZMod 2` on `Z(P)`. -/
 def ComputesOnPairs {n : ℕ} (S : FairSemiCircuit n) (f : (Fin n → ZMod 2) → ZMod 2) : Prop :=
@@ -773,10 +774,10 @@ lemma ofFullBinaryCircuit_computes {n : ℕ} (C : FullBinaryCircuit n)
       rw [hwire w.val w.isLt]
 
 /-- **Unused-Input-Aware Initial Potential Bound**:
-`W(ofFullBinaryCircuit C) ≤ C.numGates + 6 * (n - C.syntacticUnusedInputs.card)`. -/
+`W(ofFullBinaryCircuit C) ≤ C.numGates + 5 * (n - C.syntacticUnusedInputs.card)`. -/
 theorem ofFullBinaryCircuit_potential_le {n : ℕ} (C : FullBinaryCircuit n) :
     (ofFullBinaryCircuit C).potential ≤
-      C.numGates + 6 * (n - C.syntacticUnusedInputs.card) := by
+      C.numGates + 5 * (n - C.syntacticUnusedInputs.card) := by
   let S := ofFullBinaryCircuit C
   have hsize : S.semiSize = C.numGates := by
     dsimp [S, ofFullBinaryCircuit, semiSize]

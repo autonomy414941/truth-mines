@@ -3159,7 +3159,7 @@ theorem fixUnpairedConst_spec {n : ℕ} (S : FairSemiCircuit n)
     S'.effDim + 1 = S.effDim ∧
     S'.semiSize = S.semiSize ∧
     S'.usedUnpairedParams ⊆ S.usedUnpairedParams.erase x ∧
-    (x ∈ S.usedUnpairedParams → S'.potential + 6 ≤ S.potential) ∧
+    (x ∈ S.usedUnpairedParams → S'.potential + 5 ≤ S.potential) ∧
     S'.potential ≤ S.potential ∧
     S'.stepMeasure < S.stepMeasure := by
   intro S'
@@ -3391,7 +3391,7 @@ theorem fixUnpairedConst_spec {n : ℕ} (S : FairSemiCircuit n)
     have h₂ := Finset.card_le_card hgate_sub
     unfold varDeg at hp_deg ⊢
     omega
-  have hpot_used : x ∈ S.usedUnpairedParams → S'.potential + 6 ≤ S.potential := by
+  have hpot_used : x ∈ S.usedUnpairedParams → S'.potential + 5 ≤ S.potential := by
     intro hx_used
     have hcard_le := Finset.card_le_card hused
     have her := Finset.card_erase_add_one hx_used
@@ -4691,7 +4691,7 @@ theorem createPair_spec {n : ℕ} (S : FairSemiCircuit n)
     S'.semiSize = S.semiSize ∧
     S'.usedUnpairedParams = (S.usedUnpairedParams.erase x).erase y ∧
     (x ∈ S.usedUnpairedParams → y ∈ S.usedUnpairedParams →
-      S'.potential + 8 = S.potential) := by
+      S'.potential + 7 = S.potential) := by
   intro S'
   have hx_param : x ∈ S.params := (Finset.mem_sdiff.mp hx).1
   have hx_not : x ∉ S.pairedVars := (Finset.mem_sdiff.mp hx).2
@@ -4819,7 +4819,7 @@ theorem createPair_spec {n : ℕ} (S : FairSemiCircuit n)
     tauto
   have hpot :
       x ∈ S.usedUnpairedParams → y ∈ S.usedUnpairedParams →
-        S'.potential + 8 = S.potential := by
+        S'.potential + 7 = S.potential := by
     intro hx_used hy_used
     have hy_in_er : y ∈ S.usedUnpairedParams.erase x :=
       Finset.mem_erase.mpr ⟨hne.symm, hy_used⟩
