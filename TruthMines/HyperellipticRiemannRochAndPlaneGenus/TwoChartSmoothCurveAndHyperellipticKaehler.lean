@@ -1350,12 +1350,14 @@ theorem hyperSplitPlace_two_mul_Y_mul_hyperDeriv_le_one (α β : AlgebraicNumber
   exact hder_u_le
 
 set_option maxHeartbeats 600000 in
-/-- **Universal Kähler Differential Genus Upper Bound `C.genus ≤ g`**:
+/-- **Universal Kähler Differential Finite-Dimensionality and Genus Upper Bound `C.genus ≤ g`**:
 for every `C : SmoothCurve AlgebraicNumbers` whose function field is `AlgebraicNumbers`-algebra
-isomorphic to `HyperField H` (`H : OddHyperPoly g`), `C.genus ≤ g`. -/
-theorem smoothCurve_genus_le_of_algEquiv_hyperField (C : SmoothCurve AlgebraicNumbers)
+isomorphic to `HyperField H` (`H : OddHyperPoly g`), `C.forms` is finite-dimensional over
+`AlgebraicNumbers` and `C.genus ≤ g`. -/
+theorem smoothCurve_forms_finite_and_genus_le_of_algEquiv_hyperField
+    (C : SmoothCurve AlgebraicNumbers)
     (e : C.field ≃ₐ[AlgebraicNumbers] HyperField H) :
-    C.genus ≤ g := by
+    Module.Finite AlgebraicNumbers C.forms ∧ C.genus ≤ g := by
   -- Map `ω ∈ Ω[C.field⁄AlgebraicNumbers]` to `2 * y * e (liftKaehlerDifferential ω) ∈ HyperField H`
   let ΦC : Ω[C.field⁄AlgebraicNumbers] →ₗ[AlgebraicNumbers] C.field :=
     ((H.pulledHyperDeriv e).liftKaehlerDifferential).restrictScalars AlgebraicNumbers
@@ -1481,8 +1483,27 @@ theorem smoothCurve_genus_le_of_algEquiv_hyperField (C : SmoothCurve AlgebraicNu
   have hdeg_dim : finrank AlgebraicNumbers (Polynomial.degreeLT AlgebraicNumbers g) = g := by
     rw [Module.finrank_eq_card_basis (Polynomial.degreeLT.basis AlgebraicNumbers g),
       Fintype.card_fin]
+  have hfin_forms : Module.Finite AlgebraicNumbers C.forms :=
+    FiniteDimensional.of_injective
+      ((Submodule.inclusion hsub).comp (Submodule.equivMapOfInjective Ψ hΨ_inj C.forms).toLinearMap)
+      ((Submodule.inclusion_injective hsub).comp
+        (Submodule.equivMapOfInjective Ψ hΨ_inj C.forms).injective)
+  refine ⟨hfin_forms, ?_⟩
   change finrank AlgebraicNumbers C.forms ≤ g
   omega
+
+theorem smoothCurve_forms_finite_of_algEquiv_hyperField (C : SmoothCurve AlgebraicNumbers)
+    (e : C.field ≃ₐ[AlgebraicNumbers] HyperField H) :
+    Module.Finite AlgebraicNumbers C.forms :=
+  (H.smoothCurve_forms_finite_and_genus_le_of_algEquiv_hyperField C e).1
+
+/-- **Universal Kähler Differential Genus Upper Bound `C.genus ≤ g`**:
+for every `C : SmoothCurve AlgebraicNumbers` whose function field is `AlgebraicNumbers`-algebra
+isomorphic to `HyperField H` (`H : OddHyperPoly g`), `C.genus ≤ g`. -/
+theorem smoothCurve_genus_le_of_algEquiv_hyperField (C : SmoothCurve AlgebraicNumbers)
+    (e : C.field ≃ₐ[AlgebraicNumbers] HyperField H) :
+    C.genus ≤ g :=
+  (H.smoothCurve_forms_finite_and_genus_le_of_algEquiv_hyperField C e).2
 
 end OddHyperPoly
 
@@ -2028,3 +2049,2509 @@ def tensorChartEquivAdjoin {k : Type} [Field k] (h : k[X])
         rw [Algebra.TensorProduct.lift_tmul, chartRingLift_cY, map_one, one_mul, AdjoinRoot.lift_root]
 
 end
+
+set_option maxSynthPendingDepth 3
+
+theorem isCoprime_of_no_common_root {p q : AlgebraicNumbers[X]}
+    (h : ∀ β : AlgebraicNumbers, ¬ (p.eval β = 0 ∧ q.eval β = 0)) :
+    IsCoprime p q := by
+  let d := EuclideanDomain.gcd p q
+  have hd_dvd_p : d ∣ p := EuclideanDomain.gcd_dvd_left p q
+  have hd_dvd_q : d ∣ q := EuclideanDomain.gcd_dvd_right p q
+  have hd_ne0 : d ≠ 0 := by
+    intro hd0
+    rw [hd0, zero_dvd_iff] at hd_dvd_p hd_dvd_q
+    exact h 0 ⟨by simp [hd_dvd_p], by simp [hd_dvd_q]⟩
+  have hd_unit : IsUnit d := by
+    by_contra hnu
+    have hd_deg : d.degree ≠ 0 := fun hd0 =>
+      hnu (Polynomial.isUnit_iff_degree_eq_zero.mpr hd0)
+    obtain ⟨β, hβ⟩ := IsAlgClosed.exists_root d hd_deg
+    obtain ⟨p₁, hp₁⟩ := hd_dvd_p
+    obtain ⟨q₁, hq₁⟩ := hd_dvd_q
+    have hβ0 : d.eval β = 0 := Polynomial.IsRoot.def.mp hβ
+    exact h β ⟨by rw [hp₁, Polynomial.eval_mul, hβ0, zero_mul],
+      by rw [hq₁, Polynomial.eval_mul, hβ0, zero_mul]⟩
+  obtain ⟨u, hu⟩ := hd_unit
+  refine ⟨↑u⁻¹ * EuclideanDomain.gcdA p q, ↑u⁻¹ * EuclideanDomain.gcdB p q, ?_⟩
+  have hbez : d = p * EuclideanDomain.gcdA p q + q * EuclideanDomain.gcdB p q :=
+    EuclideanDomain.gcd_eq_gcd_ab p q
+  calc ↑u⁻¹ * EuclideanDomain.gcdA p q * p + ↑u⁻¹ * EuclideanDomain.gcdB p q * q
+      = ↑u⁻¹ * (p * EuclideanDomain.gcdA p q + q * EuclideanDomain.gcdB p q) := by ring
+    _ = ↑u⁻¹ * ↑u := by rw [← hbez, ← hu]
+    _ = 1 := Units.inv_mul u
+
+/-- Explicit `K`-algebra isomorphism
+`K ⊗[k] Localization.Away t ≃ₐ[K] Localization.Away ((1 : K) ⊗ₜ[k] t)`. -/
+noncomputable def tensorLocAwayEquiv {k : Type} [Field k] {A : Type} [CommRing A] [Algebra k A]
+    (t : A) (K : Type) [Field K] [Algebra k K] :
+    (K ⊗[k] Localization.Away t) ≃ₐ[K] Localization.Away ((1 : K) ⊗ₜ[k] t) := by
+  let tK : K ⊗[k] A := (1 : K) ⊗ₜ[k] t
+  let L := Localization.Away tK
+  let algK : K →ₐ[k] L := IsScalarTower.toAlgHom k K L
+  let mapA_k : A →ₐ[k] (K ⊗[k] A) := Algebra.TensorProduct.includeRight
+  let mapA_L : A →ₐ[k] L := (IsScalarTower.toAlgHom k (K ⊗[k] A) L).comp mapA_k
+  have ht_unit : IsUnit (mapA_L t) := by
+    change IsUnit (algebraMap (K ⊗[k] A) L tK)
+    exact IsLocalization.Away.algebraMap_isUnit tK
+  let liftLoc_ring : Localization.Away t →+* L :=
+    IsLocalization.Away.lift t ht_unit
+  let liftLoc_k : Localization.Away t →ₐ[k] L :=
+    { toRingHom := liftLoc_ring
+      commutes' := fun c => by
+        change liftLoc_ring (algebraMap A (Localization.Away t) (algebraMap k A c)) = _
+        rw [IsLocalization.Away.lift_eq]
+        exact mapA_L.commutes c }
+  let fwd_k : (K ⊗[k] Localization.Away t) →ₐ[k] L :=
+    Algebra.TensorProduct.lift algK liftLoc_k (fun _ _ => Commute.all _ _)
+  let fwd : (K ⊗[k] Localization.Away t) →ₐ[K] L :=
+    { toRingHom := fwd_k.toRingHom
+      commutes' := fun c => by
+        show fwd_k (c ⊗ₜ[k] 1) = algebraMap K L c
+        dsimp only [fwd_k]
+        rw [Algebra.TensorProduct.lift_tmul, map_one, mul_one]
+        rfl }
+  let baseToTensorLoc : (K ⊗[k] A) →ₐ[K] (K ⊗[k] Localization.Away t) :=
+    Algebra.TensorProduct.map (AlgHom.id K K) (IsScalarTower.toAlgHom k A (Localization.Away t))
+  have htK_unit : IsUnit (baseToTensorLoc tK) := by
+    refine ⟨⟨(1 : K) ⊗ₜ[k] algebraMap A (Localization.Away t) t,
+      (1 : K) ⊗ₜ[k] IsLocalization.Away.invSelf t, ?_, ?_⟩, rfl⟩
+    · rw [Algebra.TensorProduct.tmul_mul_tmul, one_mul, IsLocalization.Away.mul_invSelf]
+      rfl
+    · rw [Algebra.TensorProduct.tmul_mul_tmul, one_mul, mul_comm,
+        IsLocalization.Away.mul_invSelf]
+      rfl
+  let bwd_ring : L →+* (K ⊗[k] Localization.Away t) :=
+    IsLocalization.Away.lift tK htK_unit
+  let bwd : L →ₐ[K] (K ⊗[k] Localization.Away t) :=
+    { toRingHom := bwd_ring
+      commutes' := fun c => by
+        change bwd_ring (algebraMap (K ⊗[k] A) L (algebraMap K (K ⊗[k] A) c)) = _
+        rw [IsLocalization.Away.lift_eq]
+        exact baseToTensorLoc.commutes c }
+  refine AlgEquiv.ofAlgHom fwd bwd ?_ ?_
+  · apply AlgHom.ext
+    intro z
+    suffices (fwd.toRingHom.comp bwd_ring) z = RingHom.id L z from this
+    have hcomp : fwd.toRingHom.comp bwd_ring = RingHom.id L := by
+      apply IsLocalization.ringHom_ext (Submonoid.powers tK)
+      apply RingHom.ext
+      intro x
+      change fwd (bwd_ring (algebraMap (K ⊗[k] A) L x)) = algebraMap (K ⊗[k] A) L x
+      rw [IsLocalization.Away.lift_eq]
+      induction x using TensorProduct.inductionOn with
+      | tmul c a =>
+          change fwd_k (c ⊗ₜ[k] algebraMap A (Localization.Away t) a) =
+            algebraMap (K ⊗[k] A) L (c ⊗ₜ[k] a)
+          dsimp only [fwd_k]
+          rw [Algebra.TensorProduct.lift_tmul]
+          have hl : liftLoc_k (algebraMap A (Localization.Away t) a) =
+              algebraMap (K ⊗[k] A) L ((1 : K) ⊗ₜ[k] a) := by
+            change liftLoc_ring (algebraMap A (Localization.Away t) a) = _
+            exact IsLocalization.Away.lift_eq t ht_unit a
+          have hc : algK c = algebraMap (K ⊗[k] A) L (c ⊗ₜ[k] 1) := rfl
+          rw [hl, hc, ← map_mul, Algebra.TensorProduct.tmul_mul_tmul, mul_one, one_mul]
+      | add x y hx hy => rw [map_add, map_add, map_add, hx, hy]
+    exact RingHom.congr_fun hcomp z
+  · have hbwd_k : ∀ c : k, bwd_ring (algebraMap k L c) =
+        algebraMap k (K ⊗[k] Localization.Away t) c := by
+      intro c
+      change bwd_ring (algebraMap (K ⊗[k] A) L (algebraMap k (K ⊗[k] A) c)) = _
+      rw [IsLocalization.Away.lift_eq]
+      change baseToTensorLoc ((algebraMap k K c) ⊗ₜ[k] 1) = (algebraMap k K c) ⊗ₜ[k] 1
+      simp [baseToTensorLoc]
+    let bwd_k : L →ₐ[k] (K ⊗[k] Localization.Away t) :=
+      { toRingHom := bwd_ring, commutes' := hbwd_k }
+    suffices bwd_k.comp fwd_k = AlgHom.id k (K ⊗[k] Localization.Away t) by
+      apply AlgHom.ext
+      intro x
+      exact AlgHom.congr_fun this x
+    apply Algebra.TensorProduct.ext
+    · apply AlgHom.ext
+      intro c
+      show bwd_ring (fwd_k (c ⊗ₜ[k] 1)) = c ⊗ₜ[k] 1
+      dsimp only [fwd_k]
+      rw [Algebra.TensorProduct.lift_tmul, map_one, mul_one]
+      exact bwd.commutes c
+    · apply AlgHom.ext
+      intro z
+      show bwd_ring (fwd_k ((1 : K) ⊗ₜ[k] z)) = (1 : K) ⊗ₜ[k] z
+      dsimp only [fwd_k]
+      rw [Algebra.TensorProduct.lift_tmul, map_one, one_mul]
+      change (bwd_ring.comp liftLoc_ring) z =
+        (Algebra.TensorProduct.includeRight : Localization.Away t →ₐ[k] _).toRingHom z
+      have hcomp : bwd_ring.comp liftLoc_ring =
+          (Algebra.TensorProduct.includeRight : Localization.Away t →ₐ[k] _).toRingHom := by
+        apply IsLocalization.ringHom_ext (Submonoid.powers t)
+        apply RingHom.ext
+        intro a
+        change bwd_ring (liftLoc_ring (algebraMap A (Localization.Away t) a)) =
+          (1 : K) ⊗ₜ[k] algebraMap A (Localization.Away t) a
+        rw [IsLocalization.Away.lift_eq]
+        change bwd_ring (algebraMap (K ⊗[k] A) L ((1 : K) ⊗ₜ[k] a)) = _
+        rw [IsLocalization.Away.lift_eq]
+        rfl
+      exact RingHom.congr_fun hcomp z
+
+/-- In any valuation ring `R` with fraction field `K`, if `v ^ 2 ∈ range (algebraMap R K)` then
+`v ∈ range (algebraMap R K)`. -/
+theorem valuationRing_mem_of_sq_mem {R K : Type*} [CommRing R] [IsDomain R] [ValuationRing R]
+    [Field K] [Algebra R K] [IsFractionRing R K] {v : K}
+    (hv2 : v ^ 2 ∈ Set.range (algebraMap R K)) :
+    v ∈ Set.range (algebraMap R K) := by
+  rcases ValuationRing.isInteger_or_isInteger R v with hv | hvinv
+  · exact hv
+  · by_cases hv0 : v = 0
+    · subst hv0; exact ⟨0, map_zero _⟩
+    · obtain ⟨a, ha⟩ := hv2
+      obtain ⟨b, hb⟩ := hvinv
+      refine ⟨a * b, ?_⟩
+      rw [map_mul, ha, hb, sq, mul_assoc, mul_inv_cancel₀ hv0, mul_one]
+
+theorem affine_spec_map_injective_of_algebraMap_injective
+    {R K A : Type} [CommRing R] [CommRing K] [Algebra R K]
+    (hinj : Function.Injective (algebraMap R K)) [CommRing A]
+    {g₁ g₂ : Spec (.of R) ⟶ Spec (.of A)}
+    (heq : Spec.map (CommRingCat.ofHom (algebraMap R K)) ≫ g₁ =
+      Spec.map (CommRingCat.ofHom (algebraMap R K)) ≫ g₂) :
+    g₁ = g₂ := by
+  obtain ⟨φ₁, rfl⟩ := Spec.map_surjective g₁
+  obtain ⟨φ₂, rfl⟩ := Spec.map_surjective g₂
+  congr 1
+  rw [← Spec.map_comp, ← Spec.map_comp] at heq
+  have hhom : φ₁ ≫ CommRingCat.ofHom (algebraMap R K) =
+      φ₂ ≫ CommRingCat.ofHom (algebraMap R K) :=
+    Quiver.Hom.op_inj (Scheme.Spec.map_injective heq)
+  apply CommRingCat.hom_ext
+  apply RingHom.ext
+  intro a
+  exact hinj (RingHom.congr_fun (CommRingCat.hom_ext_iff.mp hhom) a)
+
+namespace OddHyperPoly
+
+variable {g : ℕ} (H : OddHyperPoly g)
+
+theorem isCoprime_poly_derivative : IsCoprime H.poly H.poly.derivative := by
+  refine isCoprime_of_no_common_root fun α ⟨h1, h2⟩ => ?_
+  obtain ⟨q, hq⟩ := Polynomial.dvd_iff_isRoot.mpr h1
+  have hder : H.poly.derivative = q + (Polynomial.X - Polynomial.C α) * q.derivative := by
+    rw [hq, Polynomial.derivative_mul, Polynomial.derivative_sub,
+      Polynomial.derivative_X, Polynomial.derivative_C, sub_zero, one_mul]
+  have hq0 : q.eval α = 0 := by
+    have hev := congrArg (Polynomial.eval α) hder
+    simpa [h2] using hev.symm
+  obtain ⟨r, hr⟩ := Polynomial.dvd_iff_isRoot.mpr hq0
+  have hsq : (Polynomial.X - Polynomial.C α) ^ 2 ∣ H.poly :=
+    ⟨r, by rw [hq, hr]; ring⟩
+  exact Polynomial.not_isUnit_X_sub_C α
+    (H.squarefree (Polynomial.X - Polynomial.C α) (by simpa [sq] using hsq))
+
+/-- The reciprocal chart polynomial at infinity
+`f_∞(U) = ∑_{i=0}^{2g+1} f.coeff(i) · U^{2g+2-i} ∈ AlgebraicNumbers[X]`. -/
+noncomputable def infPoly : AlgebraicNumbers[X] :=
+  ∑ i ∈ Finset.range (2 * g + 2), Polynomial.monomial (2 * g + 2 - i) (H.poly.coeff i)
+
+theorem infPoly_coeff_zero : H.infPoly.coeff 0 = 0 := by
+  dsimp only [infPoly]
+  rw [Polynomial.finsetSum_coeff]
+  refine Finset.sum_eq_zero fun i hi => ?_
+  rw [Polynomial.coeff_monomial]
+  have hi_lt : i < 2 * g + 2 := Finset.mem_range.mp hi
+  have hne : 2 * g + 2 - i ≠ 0 := by omega
+  simp [hne]
+
+theorem infPoly_coeff_one : H.infPoly.coeff 1 = 1 := by
+  dsimp only [infPoly]
+  rw [Polynomial.finsetSum_coeff, Finset.sum_eq_single (2 * g + 1)]
+  · have hsub : 2 * g + 2 - (2 * g + 1) = 1 := by omega
+    rw [hsub, Polynomial.coeff_monomial_same, ← H.natDegree_eq]
+    exact H.monic.leadingCoeff
+  · intro i hi hne
+    rw [Polynomial.coeff_monomial]
+    have hi_lt : i < 2 * g + 2 := Finset.mem_range.mp hi
+    have hsub_ne : 2 * g + 2 - i ≠ 1 := by omega
+    simp [hsub_ne]
+  · intro hnot
+    exact False.elim (hnot (Finset.mem_range.mpr (by omega)))
+
+theorem infPoly_eval_zero : H.infPoly.eval 0 = 0 := by
+  rw [← Polynomial.coeff_zero_eq_eval_zero, H.infPoly_coeff_zero]
+
+theorem infPoly_derivative_eval_zero : H.infPoly.derivative.eval 0 = 1 := by
+  rw [← Polynomial.coeff_zero_eq_eval_zero, Polynomial.coeff_derivative,
+    zero_add, Nat.cast_zero, zero_add, mul_one, H.infPoly_coeff_one]
+
+theorem aeval_infPoly_mul_pow {B : Type*} [CommRing B] [Algebra AlgebraicNumbers B]
+    (x u : B) (hxu : x * u = 1) :
+    x ^ (2 * g + 2) * Polynomial.aeval u H.infPoly = Polynomial.aeval x H.poly := by
+  have hpoly_sum : H.poly =
+      ∑ i ∈ Finset.range (2 * g + 2), Polynomial.C (H.poly.coeff i) * Polynomial.X ^ i := by
+    have hdeg : H.poly.natDegree + 1 = 2 * g + 2 := by rw [H.natDegree_eq]
+    rw [← hdeg]
+    exact Polynomial.as_sum_range_C_mul_X_pow H.poly
+  dsimp only [infPoly]
+  conv_rhs => rw [hpoly_sum]
+  rw [map_sum, map_sum, Finset.mul_sum]
+  refine Finset.sum_congr rfl fun i hi => ?_
+  have hi_le : i ≤ 2 * g + 2 := Nat.le_of_lt (Finset.mem_range.mp hi)
+  rw [Polynomial.aeval_monomial, map_mul, Polynomial.aeval_C, map_pow, Polynomial.aeval_X]
+  let m := 2 * g + 2 - i
+  have hsplit : 2 * g + 2 = i + m := (Nat.add_sub_cancel' hi_le).symm
+  have hpow_cancel : x ^ (2 * g + 2) * u ^ m = x ^ i := by
+    rw [hsplit, pow_add, mul_assoc, ← mul_pow, hxu, one_pow, mul_one]
+  calc x ^ (2 * g + 2) * (algebraMap AlgebraicNumbers B (H.poly.coeff i) * u ^ m)
+      = algebraMap AlgebraicNumbers B (H.poly.coeff i) * (x ^ (2 * g + 2) * u ^ m) := by ring
+    _ = algebraMap AlgebraicNumbers B (H.poly.coeff i) * x ^ i := by rw [hpow_cancel]
+
+theorem aeval_poly_mul_pow {B : Type*} [CommRing B] [Algebra AlgebraicNumbers B]
+    (x u : B) (hxu : x * u = 1) :
+    u ^ (2 * g + 2) * Polynomial.aeval x H.poly = Polynomial.aeval u H.infPoly := by
+  rw [← H.aeval_infPoly_mul_pow x u hxu, ← mul_assoc, ← mul_pow, mul_comm u x, hxu, one_pow,
+    one_mul]
+
+theorem infPoly_derivative_eval_of_ne_zero {β : AlgebraicNumbers} (hβ : β ≠ 0) :
+    β * H.infPoly.derivative.eval β =
+      ((2 * g + 2 : ℕ) : AlgebraicNumbers) * H.infPoly.eval β -
+        β ^ (2 * g + 1) * H.poly.derivative.eval β⁻¹ := by
+  have hpoly_sum : H.poly =
+      ∑ i ∈ Finset.range (2 * g + 2), Polynomial.monomial i (H.poly.coeff i) := by
+    have hdeg : H.poly.natDegree + 1 = 2 * g + 2 := by rw [H.natDegree_eq]
+    simpa only [Polynomial.C_mul_X_pow_eq_monomial, hdeg] using
+      Polynomial.as_sum_range_C_mul_X_pow H.poly
+  have hder_inf : H.infPoly.derivative =
+      ∑ i ∈ Finset.range (2 * g + 2),
+        Polynomial.monomial (2 * g + 2 - i - 1)
+          (H.poly.coeff i * ((2 * g + 2 - i : ℕ) : AlgebraicNumbers)) := by
+    dsimp only [infPoly]
+    rw [map_sum]
+    refine Finset.sum_congr rfl fun i _ => Polynomial.derivative_monomial _ _
+  have hder_poly : H.poly.derivative =
+      ∑ i ∈ Finset.range (2 * g + 2),
+        Polynomial.monomial (i - 1) (H.poly.coeff i * (i : AlgebraicNumbers)) := by
+    conv_lhs => rw [hpoly_sum]
+    rw [map_sum]
+    refine Finset.sum_congr rfl fun i _ => Polynomial.derivative_monomial _ _
+  rw [hder_inf, hder_poly]
+  dsimp only [infPoly]
+  simp only [Polynomial.eval_finsetSum, Polynomial.eval_monomial, Finset.mul_sum,
+    ← Finset.sum_sub_distrib]
+  refine Finset.sum_congr rfl fun i hi => ?_
+  have hi_lt : i < 2 * g + 2 := Finset.mem_range.mp hi
+  have hsub1 : (2 * g + 2 - i - 1) + 1 = 2 * g + 2 - i := by omega
+  have hlhs_pow : β * β ^ (2 * g + 2 - i - 1) = β ^ (2 * g + 2 - i) := by
+    conv_rhs => rw [← hsub1, pow_succ, mul_comm]
+  have hcast : ((2 * g + 2 - i : ℕ) : AlgebraicNumbers) =
+      ((2 * g + 2 : ℕ) : AlgebraicNumbers) - (i : AlgebraicNumbers) := by
+    rw [Nat.cast_sub (Nat.le_of_lt hi_lt)]
+  cases i with
+  | zero =>
+      simp only [Nat.cast_zero, mul_zero, zero_mul, sub_zero]
+      calc β * (H.poly.coeff 0 * ((2 * g + 2 - 0 : ℕ) : AlgebraicNumbers) *
+              β ^ (2 * g + 2 - 0 - 1))
+          = H.poly.coeff 0 * ((2 * g + 2 : ℕ) : AlgebraicNumbers) *
+              (β * β ^ (2 * g + 2 - 0 - 1)) := by simp; ring
+        _ = ((2 * g + 2 : ℕ) : AlgebraicNumbers) * (H.poly.coeff 0 * β ^ (2 * g + 2 - 0)) := by
+            rw [hlhs_pow]; ring
+  | succ m =>
+      have hpow_inv : β ^ (2 * g + 1) * (β⁻¹) ^ m = β ^ (2 * g + 2 - (m + 1)) := by
+        have hsplit : 2 * g + 1 = (2 * g + 2 - (m + 1)) + m := by omega
+        conv_lhs => rw [hsplit, pow_add]
+        rw [mul_assoc, ← mul_pow, mul_inv_cancel₀ hβ, one_pow, mul_one]
+      have hm1 : m + 1 - 1 = m := Nat.add_sub_cancel m 1
+      rw [hm1, hcast]
+      calc β * (H.poly.coeff (m + 1) * (((2 * g + 2 : ℕ) : AlgebraicNumbers) - ↑(m + 1)) *
+              β ^ (2 * g + 2 - (m + 1) - 1))
+          = H.poly.coeff (m + 1) * (((2 * g + 2 : ℕ) : AlgebraicNumbers) - ↑(m + 1)) *
+              (β * β ^ (2 * g + 2 - (m + 1) - 1)) := by ring
+        _ = ((2 * g + 2 : ℕ) : AlgebraicNumbers) *
+              (H.poly.coeff (m + 1) * β ^ (2 * g + 2 - (m + 1))) -
+            H.poly.coeff (m + 1) * ↑(m + 1) * (β ^ (2 * g + 2 - (m + 1))) := by
+            rw [hlhs_pow]; ring
+        _ = ((2 * g + 2 : ℕ) : AlgebraicNumbers) *
+              (H.poly.coeff (m + 1) * β ^ (2 * g + 2 - (m + 1))) -
+            β ^ (2 * g + 1) * (H.poly.coeff (m + 1) * ↑(m + 1) * β⁻¹ ^ m) := by
+            rw [← hpow_inv]; ring
+
+theorem isCoprime_infPoly_derivative : IsCoprime H.infPoly H.infPoly.derivative := by
+  refine isCoprime_of_no_common_root fun β ⟨h1, h2⟩ => ?_
+  by_cases hβ : β = 0
+  · subst hβ
+    rw [H.infPoly_derivative_eval_zero] at h2
+    exact one_ne_zero h2
+  · have hpoly0 : H.poly.eval β⁻¹ = 0 := by
+      have hrec := H.aeval_infPoly_mul_pow β⁻¹ β (inv_mul_cancel₀ hβ)
+      rw [Polynomial.coe_aeval_eq_eval, Polynomial.coe_aeval_eq_eval] at hrec
+      rw [← hrec, h1, mul_zero]
+    have hder0 : H.poly.derivative.eval β⁻¹ = 0 := by
+      have hrec := H.infPoly_derivative_eval_of_ne_zero hβ
+      rw [h1, h2, mul_zero, mul_zero, zero_sub, eq_comm, neg_eq_zero] at hrec
+      exact (mul_eq_zero.mp hrec).resolve_left (pow_ne_zero _ hβ)
+    obtain ⟨a, b, hab⟩ := H.isCoprime_poly_derivative
+    have hev := congrArg (Polynomial.eval β⁻¹) hab
+    simp only [Polynomial.eval_add, Polynomial.eval_mul, Polynomial.eval_one,
+      hpoly0, hder0, mul_zero, add_zero] at hev
+    exact zero_ne_one hev
+
+theorem isDomain_tensor_chartRing_poly (K : Type) [Field K] [Algebra AlgebraicNumbers K] :
+    IsDomain (K ⊗[AlgebraicNumbers] ChartRing H.poly) := by
+  let hK : K[X] := H.poly.map (algebraMap AlgebraicNumbers K)
+  have hdeg : hK.natDegree = 2 * g + 1 := by
+    rw [H.monic.natDegree_map, H.natDegree_eq]
+  have hhK_ne : hK ≠ 0 := (H.monic.map (algebraMap AlgebraicNumbers K)).ne_zero
+  have h_no_sq : ∀ a b : K[X], a ^ 2 = b ^ 2 * hK → a = 0 ∧ b = 0 := by
+    intro a b hab
+    by_cases hb : b = 0
+    · subst hb
+      simp only [zero_pow (by decide : 2 ≠ 0), zero_mul, sq_eq_zero_iff] at hab
+      exact ⟨hab, rfl⟩
+    · have hrhs_ne : b ^ 2 * hK ≠ 0 := mul_ne_zero (pow_ne_zero 2 hb) hhK_ne
+      have ha : a ≠ 0 := fun ha0 => hrhs_ne (by rw [← hab, ha0]; simp)
+      have hdeg_eq := congrArg Polynomial.natDegree hab
+      rw [Polynomial.natDegree_pow a 2,
+        Polynomial.natDegree_mul (pow_ne_zero 2 hb) hhK_ne,
+        Polynomial.natDegree_pow b 2, hdeg] at hdeg_eq
+      omega
+  have : IsDomain (AdjoinChart K hK) := adjoinChart_isDomain h_no_sq
+  exact (tensorChartEquivAdjoin H.poly K).toMulEquiv.isDomain _
+
+theorem isDomain_tensor_chartRing_infPoly (K : Type) [Field K] [Algebra AlgebraicNumbers K] :
+    IsDomain (K ⊗[AlgebraicNumbers] ChartRing H.infPoly) := by
+  let hK : K[X] := H.infPoly.map (algebraMap AlgebraicNumbers K)
+  have hc0 : hK.coeff 0 = 0 := by
+    dsimp only [hK]
+    rw [Polynomial.coeff_map, H.infPoly_coeff_zero, map_zero]
+  have hc1 : hK.coeff 1 = 1 := by
+    dsimp only [hK]
+    rw [Polynomial.coeff_map, H.infPoly_coeff_one, map_one]
+  obtain ⟨gK, hgK⟩ : Polynomial.X ∣ hK :=
+    Polynomial.X_dvd_iff.mpr hc0
+  have hgK0 : gK.eval 0 = 1 := by
+    rw [← Polynomial.coeff_zero_eq_eval_zero]
+    have h1 : hK.coeff 1 = gK.coeff 0 := by
+      rw [hgK, Polynomial.coeff_X_mul]
+    rw [← h1, hc1]
+  have hdescent : ∀ (n : ℕ) (a b : K[X]), b.natDegree ≤ n → a ^ 2 = b ^ 2 * hK → a = 0 ∧ b = 0 := by
+    intro n
+    induction n with
+    | zero =>
+        intro a b hdeg hab
+        by_cases hb0 : b = 0
+        · subst hb0
+          simp only [zero_pow (by decide : 2 ≠ 0), zero_mul, sq_eq_zero_iff] at hab
+          exact ⟨hab, rfl⟩
+        · have hb_eq : b = Polynomial.C (b.coeff 0) :=
+            Polynomial.eq_C_of_natDegree_eq_zero (Nat.eq_zero_of_le_zero hdeg)
+          have hb_c0 : b.coeff 0 ≠ 0 := fun h0 => hb0 (by rw [hb_eq, h0, map_zero])
+          have hev0 := congrArg (Polynomial.eval 0) hab
+          rw [Polynomial.eval_pow, Polynomial.eval_mul, Polynomial.eval_pow,
+            ← Polynomial.coeff_zero_eq_eval_zero hK, hc0, mul_zero, sq_eq_zero_iff] at hev0
+          obtain ⟨a₁, ha₁⟩ := Polynomial.X_dvd_iff.mpr
+            (by rwa [Polynomial.coeff_zero_eq_eval_zero a])
+          have hcancel : Polynomial.X * a₁ ^ 2 = b ^ 2 * gK := by
+            apply mul_left_cancel₀ (Polynomial.X_ne_zero : (Polynomial.X : K[X]) ≠ 0)
+            calc Polynomial.X * (Polynomial.X * a₁ ^ 2)
+                = (Polynomial.X * a₁) ^ 2 := by ring
+              _ = b ^ 2 * (Polynomial.X * gK) := by rw [← ha₁, hab, hgK]
+              _ = Polynomial.X * (b ^ 2 * gK) := by ring
+          have hev1 := congrArg (Polynomial.eval 0) hcancel
+          rw [Polynomial.eval_mul, Polynomial.eval_X, zero_mul, Polynomial.eval_mul,
+            Polynomial.eval_pow, hgK0, mul_one, hb_eq, Polynomial.eval_C,
+            eq_comm, sq_eq_zero_iff] at hev1
+          exact False.elim (hb_c0 hev1)
+    | succ m ih =>
+        intro a b hdeg hab
+        by_cases hb0 : b = 0
+        · subst hb0
+          simp only [zero_pow (by decide : 2 ≠ 0), zero_mul, sq_eq_zero_iff] at hab
+          exact ⟨hab, rfl⟩
+        · have hev0 := congrArg (Polynomial.eval 0) hab
+          rw [Polynomial.eval_pow, Polynomial.eval_mul, Polynomial.eval_pow,
+            ← Polynomial.coeff_zero_eq_eval_zero hK, hc0, mul_zero, sq_eq_zero_iff] at hev0
+          obtain ⟨a₁, ha₁⟩ := Polynomial.X_dvd_iff.mpr
+            (by rwa [Polynomial.coeff_zero_eq_eval_zero a])
+          have hcancel : Polynomial.X * a₁ ^ 2 = b ^ 2 * gK := by
+            apply mul_left_cancel₀ (Polynomial.X_ne_zero : (Polynomial.X : K[X]) ≠ 0)
+            calc Polynomial.X * (Polynomial.X * a₁ ^ 2)
+                = (Polynomial.X * a₁) ^ 2 := by ring
+              _ = b ^ 2 * (Polynomial.X * gK) := by rw [← ha₁, hab, hgK]
+              _ = Polynomial.X * (b ^ 2 * gK) := by ring
+          have hev1 := congrArg (Polynomial.eval 0) hcancel
+          rw [Polynomial.eval_mul, Polynomial.eval_X, zero_mul, Polynomial.eval_mul,
+            Polynomial.eval_pow, hgK0, mul_one, eq_comm, sq_eq_zero_iff] at hev1
+          obtain ⟨b₁, hb₁⟩ := Polynomial.X_dvd_iff.mpr
+            (by rwa [Polynomial.coeff_zero_eq_eval_zero b])
+          have hb₁_ne : b₁ ≠ 0 := fun h0 => hb0 (by rw [hb₁, h0, mul_zero])
+          have hb_deg : b.natDegree = b₁.natDegree + 1 := by
+            rw [hb₁, mul_comm, Polynomial.natDegree_mul_X hb₁_ne]
+          have ha₁_eq : a₁ ^ 2 = b₁ ^ 2 * hK := by
+            apply mul_left_cancel₀ (Polynomial.X_ne_zero : (Polynomial.X : K[X]) ≠ 0)
+            calc Polynomial.X * a₁ ^ 2
+                = (Polynomial.X * b₁) ^ 2 * gK := by rw [← hb₁, hcancel]
+              _ = Polynomial.X * (b₁ ^ 2 * (Polynomial.X * gK)) := by ring
+              _ = Polynomial.X * (b₁ ^ 2 * hK) := by rw [← hgK]
+          obtain ⟨_, hb₁0⟩ := ih a₁ b₁ (by omega) ha₁_eq
+          exact False.elim (hb₁_ne hb₁0)
+  have : IsDomain (AdjoinChart K hK) :=
+    adjoinChart_isDomain (fun a b hab => hdescent b.natDegree a b (le_refl _) hab)
+  exact (tensorChartEquivAdjoin H.infPoly K).toMulEquiv.isDomain _
+
+instance isDomain_chartRing_poly : IsDomain (ChartRing H.poly) := by
+  have : IsDomain (AlgebraicNumbers ⊗[AlgebraicNumbers] ChartRing H.poly) :=
+    H.isDomain_tensor_chartRing_poly AlgebraicNumbers
+  exact (Algebra.TensorProduct.lid AlgebraicNumbers (ChartRing H.poly)).symm.toMulEquiv.isDomain _
+
+instance isDomain_chartRing_infPoly : IsDomain (ChartRing H.infPoly) := by
+  have : IsDomain (AlgebraicNumbers ⊗[AlgebraicNumbers] ChartRing H.infPoly) :=
+    H.isDomain_tensor_chartRing_infPoly AlgebraicNumbers
+  exact (Algebra.TensorProduct.lid AlgebraicNumbers (ChartRing H.infPoly)).symm.toMulEquiv.isDomain _
+
+theorem isDomain_tensor_locAway_of_isDomain {h : AlgebraicNumbers[X]}
+    (K : Type) [Field K] [Algebra AlgebraicNumbers K]
+    [IsDomain (K ⊗[AlgebraicNumbers] ChartRing h)] :
+    IsDomain (K ⊗[AlgebraicNumbers] Localization.Away (cX h)) := by
+  have htK_ne : ((1 : K) ⊗ₜ[AlgebraicNumbers] cX h) ≠ 0 := by
+    obtain ⟨β, hβ⟩ := IsAlgClosed.exists_root
+      (Polynomial.X ^ 2 - Polynomial.C (h.eval 1))
+      (by rw [Polynomial.degree_X_pow_sub_C (by decide) _]; decide)
+    have hβ_sq : β ^ 2 = Polynomial.aeval (1 : AlgebraicNumbers) h := by
+      have h0 : (Polynomial.X ^ 2 - Polynomial.C (h.eval 1)).eval β = 0 :=
+        Polynomial.IsRoot.def.mp hβ
+      rw [Polynomial.eval_sub, Polynomial.eval_pow, Polynomial.eval_X, Polynomial.eval_C,
+        sub_eq_zero] at h0
+      rwa [Polynomial.coe_aeval_eq_eval]
+    let ev_k : ChartRing h →ₐ[AlgebraicNumbers] K :=
+      (IsScalarTower.toAlgHom AlgebraicNumbers AlgebraicNumbers K).comp
+        (chartRingLift h 1 β hβ_sq)
+    let idK : K →ₐ[AlgebraicNumbers] K :=
+      { toRingHom := RingHom.id K, commutes' := fun _ => rfl }
+    let evK : (K ⊗[AlgebraicNumbers] ChartRing h) →ₐ[AlgebraicNumbers] K :=
+      Algebra.TensorProduct.lift idK ev_k (fun _ _ => Commute.all _ _)
+    intro h0
+    have hev0 : evK ((1 : K) ⊗ₜ[AlgebraicNumbers] cX h) = 0 := by rw [h0, map_zero]
+    have hev1 : evK ((1 : K) ⊗ₜ[AlgebraicNumbers] cX h) = 1 := by
+      dsimp only [evK, ev_k, idK]
+      rw [Algebra.TensorProduct.lift_tmul, AlgHom.comp_apply, chartRingLift_cX, map_one, map_one,
+        mul_one]
+    exact one_ne_zero (hev1.symm.trans hev0)
+  have hle : Submonoid.powers ((1 : K) ⊗ₜ[AlgebraicNumbers] cX h) ≤
+      nonZeroDivisors (K ⊗[AlgebraicNumbers] ChartRing h) := by
+    rintro _ ⟨n, rfl⟩
+    rw [mem_nonZeroDivisors_iff_ne_zero]
+    exact pow_ne_zero n htK_ne
+  have : IsDomain (Localization.Away ((1 : K) ⊗ₜ[AlgebraicNumbers] cX h)) :=
+    IsLocalization.isDomain_of_le_nonZeroDivisors _ hle
+  exact (tensorLocAwayEquiv (k := AlgebraicNumbers) (cX h) K).toMulEquiv.isDomain _
+
+theorem isDomain_tensor_locAway_cX (K : Type) [Field K] [Algebra AlgebraicNumbers K] :
+    IsDomain (K ⊗[AlgebraicNumbers] Localization.Away (cX H.poly)) := by
+  have : IsDomain (K ⊗[AlgebraicNumbers] ChartRing H.poly) :=
+    H.isDomain_tensor_chartRing_poly K
+  exact isDomain_tensor_locAway_of_isDomain K
+
+instance isDomain_locAway_cX : IsDomain (Localization.Away (cX H.poly)) := by
+  have : IsDomain (AlgebraicNumbers ⊗[AlgebraicNumbers] Localization.Away (cX H.poly)) :=
+    H.isDomain_tensor_locAway_cX AlgebraicNumbers
+  exact (Algebra.TensorProduct.lid AlgebraicNumbers
+    (Localization.Away (cX H.poly))).symm.toMulEquiv.isDomain _
+
+instance isDomain_locAway_cX_infPoly : IsDomain (Localization.Away (cX H.infPoly)) := by
+  have : IsDomain (AlgebraicNumbers ⊗[AlgebraicNumbers] ChartRing H.infPoly) :=
+    H.isDomain_tensor_chartRing_infPoly AlgebraicNumbers
+  have : IsDomain (AlgebraicNumbers ⊗[AlgebraicNumbers] Localization.Away (cX H.infPoly)) :=
+    isDomain_tensor_locAway_of_isDomain AlgebraicNumbers
+  exact (Algebra.TensorProduct.lid AlgebraicNumbers
+    (Localization.Away (cX H.infPoly))).symm.toMulEquiv.isDomain _
+
+/-! ### Overlap gluing `U₀ ⊔_{U_{0∞}} U_∞` in `Scheme.{0}` -/
+
+abbrev Chart0 : Type := ChartRing H.poly
+abbrev ChartInf : Type := ChartRing H.infPoly
+abbrev OverlapRing : Type := Localization.Away (cX H.poly)
+
+noncomputable def overlapU : H.OverlapRing :=
+  IsLocalization.Away.invSelf (cX H.poly)
+
+theorem overlapX_mul_overlapU :
+    algebraMap H.Chart0 H.OverlapRing (cX H.poly) * H.overlapU = 1 :=
+  IsLocalization.Away.mul_invSelf (cX H.poly)
+
+noncomputable def overlapV : H.OverlapRing :=
+  algebraMap H.Chart0 H.OverlapRing (cY H.poly) * H.overlapU ^ (g + 1)
+
+theorem overlapV_sq :
+    H.overlapV ^ 2 = Polynomial.aeval H.overlapU H.infPoly := by
+  dsimp only [overlapV]
+  have hy2 : (algebraMap H.Chart0 H.OverlapRing (cY H.poly)) ^ 2 =
+      Polynomial.aeval (algebraMap H.Chart0 H.OverlapRing (cX H.poly)) H.poly := by
+    rw [← map_pow, cY_sq]
+    have hcomp : (IsScalarTower.toAlgHom AlgebraicNumbers H.Chart0 H.OverlapRing).comp
+        (Polynomial.aeval (cX H.poly)) =
+        Polynomial.aeval (algebraMap H.Chart0 H.OverlapRing (cX H.poly)) := by
+      apply Polynomial.algHom_ext
+      simp
+    exact AlgHom.congr_fun hcomp H.poly
+  calc (algebraMap H.Chart0 H.OverlapRing (cY H.poly) * H.overlapU ^ (g + 1)) ^ 2
+      = H.overlapU ^ (2 * g + 2) * (algebraMap H.Chart0 H.OverlapRing (cY H.poly)) ^ 2 := by
+        have hexp : (g + 1) * 2 = 2 * g + 2 := by omega
+        rw [mul_pow, ← pow_mul, hexp, mul_comm]
+    _ = H.overlapU ^ (2 * g + 2) *
+          Polynomial.aeval (algebraMap H.Chart0 H.OverlapRing (cX H.poly)) H.poly := by
+        rw [hy2]
+    _ = Polynomial.aeval H.overlapU H.infPoly :=
+        H.aeval_poly_mul_pow _ _ H.overlapX_mul_overlapU
+
+noncomputable def glueHom0 : H.Chart0 →ₐ[AlgebraicNumbers] H.OverlapRing :=
+  IsScalarTower.toAlgHom AlgebraicNumbers H.Chart0 H.OverlapRing
+
+noncomputable def glueHomInf : H.ChartInf →ₐ[AlgebraicNumbers] H.OverlapRing :=
+  chartRingLift H.infPoly H.overlapU H.overlapV H.overlapV_sq
+
+@[simp]
+theorem glueHomInf_cX : H.glueHomInf (cX H.infPoly) = H.overlapU :=
+  chartRingLift_cX _ _ _ _
+
+@[simp]
+theorem glueHomInf_cY : H.glueHomInf (cY H.infPoly) = H.overlapV :=
+  chartRingLift_cY _ _ _ _
+
+theorem glueHomInf_cX_isUnit : IsUnit (H.glueHomInf.toRingHom (cX H.infPoly)) := by
+  change IsUnit (H.glueHomInf (cX H.infPoly))
+  rw [H.glueHomInf_cX]
+  exact ⟨⟨H.overlapU, algebraMap H.Chart0 H.OverlapRing (cX H.poly),
+    by rw [mul_comm]; exact H.overlapX_mul_overlapU, H.overlapX_mul_overlapU⟩, rfl⟩
+
+/-- Symmetric isomorphism `Localization.Away (cX H.infPoly) ≃+* H.OverlapRing` witnessing that
+`H.glueHomInf` is an open-immersion localization. -/
+noncomputable def locAwayInfEquivOverlap :
+    Localization.Away (cX H.infPoly) ≃+* H.OverlapRing := by
+  let x_inf : Localization.Away (cX H.infPoly) := IsLocalization.Away.invSelf (cX H.infPoly)
+  have hu_mul_x :
+      algebraMap H.ChartInf (Localization.Away (cX H.infPoly)) (cX H.infPoly) * x_inf = 1 :=
+    IsLocalization.Away.mul_invSelf (cX H.infPoly)
+  let y_inf : Localization.Away (cX H.infPoly) :=
+    algebraMap H.ChartInf (Localization.Away (cX H.infPoly)) (cY H.infPoly) * x_inf ^ (g + 1)
+  have hy_inf_sq : y_inf ^ 2 = Polynomial.aeval x_inf H.poly := by
+    dsimp only [y_inf]
+    have hv2 : (algebraMap H.ChartInf (Localization.Away (cX H.infPoly)) (cY H.infPoly)) ^ 2 =
+        Polynomial.aeval
+          (algebraMap H.ChartInf (Localization.Away (cX H.infPoly)) (cX H.infPoly)) H.infPoly := by
+      rw [← map_pow, cY_sq]
+      have hcomp : (IsScalarTower.toAlgHom AlgebraicNumbers H.ChartInf
+          (Localization.Away (cX H.infPoly))).comp (Polynomial.aeval (cX H.infPoly)) =
+          Polynomial.aeval
+            (algebraMap H.ChartInf (Localization.Away (cX H.infPoly)) (cX H.infPoly)) := by
+        apply Polynomial.algHom_ext
+        simp
+      exact AlgHom.congr_fun hcomp H.infPoly
+    calc (algebraMap H.ChartInf (Localization.Away (cX H.infPoly)) (cY H.infPoly) *
+            x_inf ^ (g + 1)) ^ 2
+        = x_inf ^ (2 * g + 2) *
+            (algebraMap H.ChartInf (Localization.Away (cX H.infPoly)) (cY H.infPoly)) ^ 2 := by
+          have hexp : (g + 1) * 2 = 2 * g + 2 := by omega
+          rw [mul_pow, ← pow_mul, hexp, mul_comm]
+      _ = x_inf ^ (2 * g + 2) *
+            Polynomial.aeval
+              (algebraMap H.ChartInf (Localization.Away (cX H.infPoly)) (cX H.infPoly))
+              H.infPoly := by
+          rw [hv2]
+      _ = Polynomial.aeval x_inf H.poly :=
+          H.aeval_infPoly_mul_pow _ _ (by rw [mul_comm]; exact hu_mul_x)
+  let ψ0 : H.Chart0 →ₐ[AlgebraicNumbers] Localization.Away (cX H.infPoly) :=
+    chartRingLift H.poly x_inf y_inf hy_inf_sq
+  have hx_unit : IsUnit (ψ0.toRingHom (cX H.poly)) := by
+    change IsUnit (ψ0 (cX H.poly))
+    rw [show ψ0 (cX H.poly) = x_inf from chartRingLift_cX _ _ _ _]
+    exact ⟨⟨x_inf, algebraMap H.ChartInf _ (cX H.infPoly),
+      by rw [mul_comm]; exact hu_mul_x, hu_mul_x⟩, rfl⟩
+  let fwd : Localization.Away (cX H.infPoly) →+* H.OverlapRing :=
+    IsLocalization.Away.lift (cX H.infPoly) H.glueHomInf_cX_isUnit
+  let bwd : H.OverlapRing →+* Localization.Away (cX H.infPoly) :=
+    IsLocalization.Away.lift (cX H.poly) hx_unit
+  have hx_inf_ne : x_inf ≠ 0 := fun h0 => by
+    rw [h0, mul_zero] at hu_mul_x; exact zero_ne_one hu_mul_x
+  have hoverlapU_ne : H.overlapU ≠ 0 := fun h0 => by
+    have h1 := H.overlapX_mul_overlapU; rw [h0, mul_zero] at h1; exact zero_ne_one h1
+  have hb_x : bwd (algebraMap H.Chart0 H.OverlapRing (cX H.poly)) = x_inf := by
+    rw [IsLocalization.Away.lift_eq]
+    exact chartRingLift_cX _ _ _ _
+  have hb_u : bwd H.overlapU =
+      algebraMap H.ChartInf (Localization.Away (cX H.infPoly)) (cX H.infPoly) := by
+    apply mul_right_cancel₀ hx_inf_ne
+    calc bwd H.overlapU * x_inf
+        = bwd (H.overlapU * algebraMap H.Chart0 H.OverlapRing (cX H.poly)) := by
+          rw [map_mul, hb_x]
+      _ = 1 := by rw [mul_comm H.overlapU, H.overlapX_mul_overlapU, map_one]
+      _ = algebraMap H.ChartInf _ (cX H.infPoly) * x_inf := hu_mul_x.symm
+  have hf_u : fwd (algebraMap H.ChartInf (Localization.Away (cX H.infPoly)) (cX H.infPoly)) =
+      H.overlapU := by
+    rw [IsLocalization.Away.lift_eq]
+    exact H.glueHomInf_cX
+  have hf_x : fwd x_inf = algebraMap H.Chart0 H.OverlapRing (cX H.poly) := by
+    apply mul_right_cancel₀ hoverlapU_ne
+    calc fwd x_inf * H.overlapU
+        = fwd (x_inf * algebraMap H.ChartInf _ (cX H.infPoly)) := by
+          rw [map_mul, hf_u]
+      _ = 1 := by rw [mul_comm x_inf, hu_mul_x, map_one]
+      _ = algebraMap H.Chart0 H.OverlapRing (cX H.poly) * H.overlapU :=
+          H.overlapX_mul_overlapU.symm
+  have h_bwd_fwd : bwd.comp fwd = RingHom.id (Localization.Away (cX H.infPoly)) := by
+    apply IsLocalization.ringHom_ext (Submonoid.powers (cX H.infPoly))
+    have h_alg : ∀ c : AlgebraicNumbers,
+        bwd (fwd (algebraMap H.ChartInf _ (algebraMap AlgebraicNumbers H.ChartInf c))) =
+          algebraMap AlgebraicNumbers (Localization.Away (cX H.infPoly)) c := by
+      intro c
+      rw [IsLocalization.Away.lift_eq]
+      change bwd (H.glueHomInf (algebraMap AlgebraicNumbers H.ChartInf c)) = _
+      rw [H.glueHomInf.commutes]
+      change bwd (algebraMap H.Chart0 H.OverlapRing (algebraMap AlgebraicNumbers H.Chart0 c)) = _
+      rw [IsLocalization.Away.lift_eq]
+      exact ψ0.commutes c
+    let comp_alg : H.ChartInf →ₐ[AlgebraicNumbers] Localization.Away (cX H.infPoly) :=
+      { toRingHom := (bwd.comp fwd).comp (algebraMap H.ChartInf _)
+        commutes' := h_alg }
+    suffices comp_alg = IsScalarTower.toAlgHom AlgebraicNumbers H.ChartInf _ by
+      apply RingHom.ext
+      intro r
+      exact AlgHom.congr_fun this r
+    apply chartRing_algHom_ext
+    · show bwd (fwd (algebraMap H.ChartInf _ (cX H.infPoly))) =
+        algebraMap H.ChartInf _ (cX H.infPoly)
+      rw [hf_u, hb_u]
+    · show bwd (fwd (algebraMap H.ChartInf _ (cY H.infPoly))) =
+        algebraMap H.ChartInf _ (cY H.infPoly)
+      rw [IsLocalization.Away.lift_eq]
+      change bwd (H.glueHomInf (cY H.infPoly)) = _
+      rw [H.glueHomInf_cY]
+      dsimp only [overlapV]
+      rw [map_mul, map_pow, hb_u]
+      have hb_y : bwd (algebraMap H.Chart0 H.OverlapRing (cY H.poly)) = y_inf := by
+        rw [IsLocalization.Away.lift_eq]
+        exact chartRingLift_cY _ _ _ _
+      rw [hb_y]
+      dsimp only [y_inf]
+      rw [mul_assoc, ← mul_pow, mul_comm x_inf, hu_mul_x, one_pow, mul_one]
+  have h_fwd_bwd : fwd.comp bwd = RingHom.id H.OverlapRing := by
+    apply IsLocalization.ringHom_ext (Submonoid.powers (cX H.poly))
+    have h_alg : ∀ c : AlgebraicNumbers,
+        fwd (bwd (algebraMap H.Chart0 H.OverlapRing (algebraMap AlgebraicNumbers H.Chart0 c))) =
+          algebraMap AlgebraicNumbers H.OverlapRing c := by
+      intro c
+      rw [IsLocalization.Away.lift_eq]
+      change fwd (ψ0 (algebraMap AlgebraicNumbers H.Chart0 c)) = _
+      rw [ψ0.commutes]
+      change fwd (algebraMap H.ChartInf _ (algebraMap AlgebraicNumbers H.ChartInf c)) = _
+      rw [IsLocalization.Away.lift_eq]
+      exact H.glueHomInf.commutes c
+    let comp_alg : H.Chart0 →ₐ[AlgebraicNumbers] H.OverlapRing :=
+      { toRingHom := (fwd.comp bwd).comp (algebraMap H.Chart0 H.OverlapRing)
+        commutes' := h_alg }
+    suffices comp_alg = IsScalarTower.toAlgHom AlgebraicNumbers H.Chart0 H.OverlapRing by
+      apply RingHom.ext
+      intro r
+      exact AlgHom.congr_fun this r
+    apply chartRing_algHom_ext
+    · show fwd (bwd (algebraMap H.Chart0 H.OverlapRing (cX H.poly))) =
+        algebraMap H.Chart0 H.OverlapRing (cX H.poly)
+      rw [hb_x, hf_x]
+    · show fwd (bwd (algebraMap H.Chart0 H.OverlapRing (cY H.poly))) =
+        algebraMap H.Chart0 H.OverlapRing (cY H.poly)
+      rw [IsLocalization.Away.lift_eq]
+      change fwd (ψ0 (cY H.poly)) = _
+      rw [show ψ0 (cY H.poly) = y_inf from chartRingLift_cY _ _ _ _]
+      dsimp only [y_inf]
+      rw [map_mul, map_pow, hf_x]
+      have hf_v : fwd (algebraMap H.ChartInf _ (cY H.infPoly)) = H.overlapV := by
+        rw [IsLocalization.Away.lift_eq]
+        exact H.glueHomInf_cY
+      rw [hf_v]
+      dsimp only [overlapV]
+      rw [mul_assoc, ← mul_pow, mul_comm H.overlapU, H.overlapX_mul_overlapU, one_pow, mul_one]
+  exact
+    { toFun := fwd
+      invFun := bwd
+      left_inv := fun z => RingHom.congr_fun h_bwd_fwd z
+      right_inv := fun z => RingHom.congr_fun h_fwd_bwd z
+      map_mul' := fwd.map_mul'
+      map_add' := fwd.map_add' }
+
+theorem locAwayInfEquivOverlap_algebraMap (r : H.ChartInf) :
+    H.locAwayInfEquivOverlap (algebraMap H.ChartInf (Localization.Away (cX H.infPoly)) r) =
+      H.glueHomInf r :=
+  IsLocalization.Away.lift_eq (cX H.infPoly) H.glueHomInf_cX_isUnit r
+
+noncomputable def j0 : Spec (.of H.OverlapRing) ⟶ Spec (.of H.Chart0) :=
+  Spec.map (CommRingCat.ofHom (algebraMap H.Chart0 H.OverlapRing))
+
+noncomputable def jInf : Spec (.of H.OverlapRing) ⟶ Spec (.of H.ChartInf) :=
+  Spec.map (CommRingCat.ofHom H.glueHomInf.toRingHom)
+
+instance isOpenImmersion_j0 : IsOpenImmersion H.j0 :=
+  IsOpenImmersion.of_isLocalization (cX H.poly)
+
+instance isOpenImmersion_jInf : IsOpenImmersion H.jInf := by
+  let j_loc : Spec (.of (Localization.Away (cX H.infPoly))) ⟶ Spec (.of H.ChartInf) :=
+    Spec.map (CommRingCat.ofHom (algebraMap H.ChartInf (Localization.Away (cX H.infPoly))))
+  have : IsOpenImmersion j_loc := IsOpenImmersion.of_isLocalization (cX H.infPoly)
+  let e_iso : CommRingCat.of (Localization.Away (cX H.infPoly)) ≅ CommRingCat.of H.OverlapRing :=
+    H.locAwayInfEquivOverlap.toCommRingCatIso
+  have hfac : H.jInf = (Scheme.Spec.mapIso e_iso.op).hom ≫ j_loc := by
+    dsimp only [jInf, j_loc, Scheme.Spec_map, Quiver.Hom.unop_op]
+    change Spec.map (CommRingCat.ofHom H.glueHomInf.toRingHom) =
+      Spec.map e_iso.hom ≫ Spec.map _
+    rw [← Spec.map_comp]
+    congr 1
+    apply CommRingCat.hom_ext
+    apply RingHom.ext
+    intro r
+    exact (H.locAwayInfEquivOverlap_algebraMap r).symm
+  rw [hfac]
+  infer_instance
+
+/-- The glued two-chart hyperelliptic curve `X_H = U₀ ⊔_{U_{0∞}} U_∞` in `Scheme.{0}`. -/
+noncomputable def hyperScheme : Scheme.{0} :=
+  pushout H.j0 H.jInf
+
+noncomputable def inl : Spec (.of H.Chart0) ⟶ H.hyperScheme :=
+  pushout.inl H.j0 H.jInf
+
+noncomputable def inr : Spec (.of H.ChartInf) ⟶ H.hyperScheme :=
+  pushout.inr H.j0 H.jInf
+
+instance isOpenImmersion_inl : IsOpenImmersion H.inl := by
+  dsimp only [inl, hyperScheme, pushout, Limits.pushout.inl]
+  infer_instance
+
+instance isOpenImmersion_inr : IsOpenImmersion H.inr := by
+  dsimp only [inr, hyperScheme, pushout, Limits.pushout.inr]
+  infer_instance
+
+noncomputable def toBase0 : Spec (.of H.Chart0) ⟶ Spec (.of AlgebraicNumbers) :=
+  Spec.map (CommRingCat.ofHom (algebraMap AlgebraicNumbers H.Chart0))
+
+noncomputable def toBaseInf : Spec (.of H.ChartInf) ⟶ Spec (.of AlgebraicNumbers) :=
+  Spec.map (CommRingCat.ofHom (algebraMap AlgebraicNumbers H.ChartInf))
+
+theorem j0_toBase0_eq_jInf_toBaseInf : H.j0 ≫ H.toBase0 = H.jInf ≫ H.toBaseInf := by
+  dsimp only [j0, jInf, toBase0, toBaseInf]
+  rw [← Spec.map_comp, ← Spec.map_comp]
+  congr 1
+  apply CommRingCat.hom_ext
+  apply RingHom.ext
+  intro c
+  exact (H.glueHom0.commutes c).trans (H.glueHomInf.commutes c).symm
+
+/-- Structure morphism `X_H ⟶ Spec(AlgebraicNumbers)`. -/
+noncomputable def hyperHom : H.hyperScheme ⟶ Spec (.of AlgebraicNumbers) :=
+  pushout.desc H.toBase0 H.toBaseInf H.j0_toBase0_eq_jInf_toBaseInf
+
+@[simp, reassoc]
+theorem inl_hyperHom : H.inl ≫ H.hyperHom = H.toBase0 :=
+  pushout.inl_desc H.toBase0 H.toBaseInf H.j0_toBase0_eq_jInf_toBaseInf
+
+@[simp, reassoc]
+theorem inr_hyperHom : H.inr ≫ H.hyperHom = H.toBaseInf :=
+  pushout.inr_desc H.toBase0 H.toBaseInf H.j0_toBase0_eq_jInf_toBaseInf
+
+theorem hyperScheme_eq_inl_or_inr (p : H.hyperScheme) :
+    (∃ x : Spec (.of H.Chart0), H.inl x = p) ∨ (∃ y : Spec (.of H.ChartInf), H.inr y = p) := by
+  obtain ⟨i, xi, rfl⟩ := Scheme.IsLocallyDirected.ι_jointly_surjective (span H.j0 H.jInf) p
+  cases i with
+  | none =>
+      left
+      refine ⟨H.j0 xi, ?_⟩
+      have hw := colimit.w (span H.j0 H.jInf) WalkingSpan.Hom.fst
+      exact congrArg (fun f : Spec (.of H.OverlapRing) ⟶ H.hyperScheme => f xi) hw
+  | some b =>
+      cases b with
+      | left => left; exact ⟨xi, rfl⟩
+      | right => right; exact ⟨xi, rfl⟩
+
+theorem range_inl_union_range_inr :
+    Set.range H.inl ∪ Set.range H.inr = Set.univ := by
+  ext p
+  simp only [Set.mem_union, Set.mem_range, Set.mem_univ, iff_true]
+  exact H.hyperScheme_eq_inl_or_inr p
+
+theorem inl_eq_inr_iff {x : Spec (.of H.Chart0)} {y : Spec (.of H.ChartInf)} :
+    H.inl x = H.inr y ↔ ∃ z : Spec (.of H.OverlapRing), H.j0 z = x ∧ H.jInf z = y := by
+  constructor
+  · intro hxy
+    have hcol : colimit.ι (span H.j0 H.jInf) WalkingSpan.left x =
+        colimit.ι (span H.j0 H.jInf) WalkingSpan.right y := hxy
+    obtain ⟨k, fi, fj, z, hzx, hzy⟩ :=
+      (Scheme.IsLocallyDirected.ι_eq_ι_iff (F := span H.j0 H.jInf)).mp hcol
+    cases k with
+    | none =>
+        have hfi : fi = WalkingSpan.Hom.fst := Subsingleton.elim _ _
+        have hfj : fj = WalkingSpan.Hom.snd := Subsingleton.elim _ _
+        subst hfi; subst hfj
+        exact ⟨z, hzx, hzy⟩
+    | some b =>
+        cases b with
+        | left => exact nomatch fj
+        | right => exact nomatch fi
+  · rintro ⟨z, rfl, rfl⟩
+    have hw : H.j0 ≫ H.inl = H.jInf ≫ H.inr := pushout.condition
+    change (H.j0 ≫ H.inl) z = (H.jInf ≫ H.inr) z
+    rw [hw]
+
+theorem range_inl_inter_range_inr :
+    Set.range H.inl ∩ Set.range H.inr = Set.range (H.j0 ≫ H.inl) := by
+  ext p
+  constructor
+  · rintro ⟨⟨x, rfl⟩, ⟨y, hy⟩⟩
+    obtain ⟨z, rfl, _⟩ := H.inl_eq_inr_iff.mp hy.symm
+    exact ⟨z, rfl⟩
+  · rintro ⟨z, rfl⟩
+    refine ⟨⟨H.j0 z, rfl⟩, ⟨H.jInf z, ?_⟩⟩
+    have hw : H.j0 ≫ H.inl = H.jInf ≫ H.inr := pushout.condition
+    change (H.jInf ≫ H.inr) z = (H.j0 ≫ H.inl) z
+    rw [hw]
+
+instance smoothOfRelDim1_hyperHom : SmoothOfRelativeDimension 1 H.hyperHom := by
+  let 𝒰 := Scheme.IsLocallyDirected.openCover (span H.j0 H.jInf)
+  have hAff : ∀ i : 𝒰.I₀, IsAffine (𝒰.X i) := by
+    intro i
+    cases i with
+    | none => change IsAffine (Spec (.of H.OverlapRing)); infer_instance
+    | some b =>
+        cases b
+        · change IsAffine (Spec (.of H.Chart0)); infer_instance
+        · change IsAffine (Spec (.of H.ChartInf)); infer_instance
+  refine HasRingHomProperty.of_source_openCover (P := @SmoothOfRelativeDimension 1) 𝒰 fun i => ?_
+  have : IsAffine (𝒰.X i) := hAff i
+  rw [← HasRingHomProperty.iff_of_isAffine (P := @SmoothOfRelativeDimension 1)]
+  cases i with
+  | none =>
+      have hw : colimit.ι (span H.j0 H.jInf) WalkingSpan.zero = H.j0 ≫ H.inl :=
+        (colimit.w (span H.j0 H.jInf) WalkingSpan.Hom.fst).symm
+      change SmoothOfRelativeDimension 1
+        (colimit.ι (span H.j0 H.jInf) WalkingSpan.zero ≫ H.hyperHom)
+      have hsm : SmoothOfRelativeDimension 1 ((H.j0 ≫ H.inl) ≫ H.hyperHom) := by
+        rw [Category.assoc, H.inl_hyperHom]
+        exact HasRingHomProperty.comp_of_isOpenImmersion (@SmoothOfRelativeDimension 1)
+          H.j0 H.toBase0 (smoothOfRelDim1_chart H.poly H.isCoprime_poly_derivative)
+      simp only [hw]
+      exact hsm
+  | some b =>
+      cases b with
+      | left =>
+          change SmoothOfRelativeDimension 1 (H.inl ≫ H.hyperHom)
+          rw [H.inl_hyperHom]
+          exact smoothOfRelDim1_chart H.poly H.isCoprime_poly_derivative
+      | right =>
+          change SmoothOfRelativeDimension 1 (H.inr ≫ H.hyperHom)
+          rw [H.inr_hyperHom]
+          exact smoothOfRelDim1_chart H.infPoly H.isCoprime_infPoly_derivative
+
+instance smooth_hyperHom : Smooth H.hyperHom :=
+  SmoothOfRelativeDimension.smooth (n := 1) (f := H.hyperHom)
+
+instance locallyOfFiniteType_hyperHom : LocallyOfFiniteType H.hyperHom :=
+  inferInstance
+
+instance compactSpace_hyperScheme : CompactSpace H.hyperScheme := by
+  rw [← isCompact_univ_iff, ← H.range_inl_union_range_inr]
+  exact (isCompact_range H.inl.continuous).union (isCompact_range H.inr.continuous)
+
+instance quasiCompact_hyperHom : QuasiCompact H.hyperHom :=
+  inferInstance
+
+instance quasiSeparatedSpace_hyperScheme : QuasiSeparatedSpace H.hyperScheme := by
+  let U : Bool → H.hyperScheme.Opens := fun b =>
+    if b then H.inr.opensRange else H.inl.opensRange
+  have hcov : TopologicalSpace.IsOpenCover U := by
+    rw [TopologicalSpace.IsOpenCover, eq_top_iff]
+    intro p _
+    rw [TopologicalSpace.Opens.mem_iSup]
+    rcases H.hyperScheme_eq_inl_or_inr p with ⟨x, rfl⟩ | ⟨y, rfl⟩
+    · exact ⟨false, ⟨x, rfl⟩⟩
+    · exact ⟨true, ⟨y, rfl⟩⟩
+  refine Scheme.quasiSeparatedSpace_of_isOpenCover U hcov (fun b => ?_) (fun b₁ b₂ => ?_)
+  · cases b
+    · exact isAffineOpen_opensRange H.inl
+    · exact isAffineOpen_opensRange H.inr
+  · cases b₁ <;> cases b₂
+    · change IsCompact (Set.range H.inl ∩ Set.range H.inl)
+      rw [Set.inter_self]
+      exact isCompact_range H.inl.continuous
+    · change IsCompact (Set.range H.inl ∩ Set.range H.inr)
+      rw [H.range_inl_inter_range_inr]
+      exact isCompact_range (H.j0 ≫ H.inl).continuous
+    · change IsCompact (Set.range H.inr ∩ Set.range H.inl)
+      rw [Set.inter_comm, H.range_inl_inter_range_inr]
+      exact isCompact_range (H.j0 ≫ H.inl).continuous
+    · change IsCompact (Set.range H.inr ∩ Set.range H.inr)
+      rw [Set.inter_self]
+      exact isCompact_range H.inr.continuous
+
+instance quasiSeparated_hyperHom : QuasiSeparated H.hyperHom :=
+  (quasiSeparated_iff_quasiSeparatedSpace H.hyperHom).mpr inferInstance
+
+end OddHyperPoly
+
+
+/-! ### 4c. `GeometricallyIntegral`, `IsProper`, `hyperSmoothCurve`, and exact genus `g` -/
+
+theorem isIntegral_of_two_openImmersions {Z U₀ U₁ : Scheme.{0}}
+    (u₀ : U₀ ⟶ Z) (u₁ : U₁ ⟶ Z) [IsOpenImmersion u₀] [IsOpenImmersion u₁]
+    [IsIntegral U₀] [IsIntegral U₁]
+    (hcov : Set.range u₀ ∪ Set.range u₁ = Set.univ)
+    (hov : (Set.range u₀ ∩ Set.range u₁).Nonempty) :
+    IsIntegral Z := by
+  have hstalk : ∀ z : Z, _root_.IsReduced (Z.presheaf.stalk z) := by
+    intro z
+    have hz : z ∈ Set.range u₀ ∪ Set.range u₁ := hcov ▸ Set.mem_univ z
+    rcases hz with ⟨x, rfl⟩ | ⟨y, rfl⟩
+    · exact isReduced_of_injective (u₀.stalkMap x).hom
+        (ConcreteCategory.bijective_of_isIso (u₀.stalkMap x)).injective
+    · exact isReduced_of_injective (u₁.stalkMap y).hom
+        (ConcreteCategory.bijective_of_isIso (u₁.stalkMap y)).injective
+  have hred : IsReduced Z := by
+    apply +allowSynthFailures isReduced_of_isReduced_stalk
+  have hne : Nonempty Z := ⟨u₀ (Nonempty.some inferInstance)⟩
+  have hpre : PreirreducibleSpace Z := by
+    refine ⟨fun s t hs ht hsn htn => ?_⟩
+    rw [Set.univ_inter] at hsn htn ⊢
+    have hpre_ne : ∀ {W : Scheme.{0}} (w : W ⟶ Z) [IsOpenImmersion w] {A : Set Z},
+        (A ∩ Set.range w).Nonempty → (Set.univ ∩ w ⁻¹' A).Nonempty := by
+      rintro W w _ A ⟨_, hzA, x, rfl⟩
+      exact ⟨x, trivial, hzA⟩
+    have hU₀_inter : ∀ {A B : Set Z}, IsOpen A → IsOpen B →
+        (A ∩ Set.range u₀).Nonempty → (B ∩ Set.range u₀).Nonempty →
+        ∃ x : U₀, u₀ x ∈ A ∧ u₀ x ∈ B := by
+      intro A B hA hB hAu hBu
+      obtain ⟨x, _, hxA, hxB⟩ := PreirreducibleSpace.isPreirreducible_univ (X := U₀)
+        (u₀ ⁻¹' A) (u₀ ⁻¹' B) (hA.preimage u₀.continuous) (hB.preimage u₀.continuous)
+        (hpre_ne u₀ hAu) (hpre_ne u₀ hBu)
+      exact ⟨x, hxA, hxB⟩
+    have hU₁_inter : ∀ {A B : Set Z}, IsOpen A → IsOpen B →
+        (A ∩ Set.range u₁).Nonempty → (B ∩ Set.range u₁).Nonempty →
+        ∃ y : U₁, u₁ y ∈ A ∧ u₁ y ∈ B := by
+      intro A B hA hB hAu hBu
+      obtain ⟨y, _, hyA, hyB⟩ := PreirreducibleSpace.isPreirreducible_univ (X := U₁)
+        (u₁ ⁻¹' A) (u₁ ⁻¹' B) (hA.preimage u₁.continuous) (hB.preimage u₁.continuous)
+        (hpre_ne u₁ hAu) (hpre_ne u₁ hBu)
+      exact ⟨y, hyA, hyB⟩
+    have hmem_other : ∀ {A : Set Z}, A.Nonempty → ¬ (A ∩ Set.range u₀).Nonempty →
+        (A ∩ Set.range u₁).Nonempty := by
+      intro A ⟨z, hzA⟩ hn0
+      have hz : z ∈ Set.range u₀ ∪ Set.range u₁ := hcov ▸ Set.mem_univ z
+      rcases hz with h0 | h1
+      · exact False.elim (hn0 ⟨z, hzA, h0⟩)
+      · exact ⟨z, hzA, h1⟩
+    by_cases hs0 : (s ∩ Set.range u₀).Nonempty <;> by_cases ht0 : (t ∩ Set.range u₀).Nonempty
+    · obtain ⟨x, hxs, hxt⟩ := hU₀_inter hs ht hs0 ht0
+      exact ⟨u₀ x, hxs, hxt⟩
+    · have ht1 : (t ∩ Set.range u₁).Nonempty := hmem_other htn ht0
+      by_cases hs1 : (s ∩ Set.range u₁).Nonempty
+      · obtain ⟨y, hys, hyt⟩ := hU₁_inter hs ht hs1 ht1
+        exact ⟨u₁ y, hys, hyt⟩
+      · exfalso
+        have hov0 : ((Set.range u₀ ∩ Set.range u₁) ∩ Set.range u₀).Nonempty := by
+          obtain ⟨z, hz0, hz1⟩ := hov
+          exact ⟨z, ⟨hz0, hz1⟩, hz0⟩
+        have hopen01 : IsOpen (Set.range u₀ ∩ Set.range u₁) :=
+          u₀.isOpenEmbedding.isOpen_range.inter u₁.isOpenEmbedding.isOpen_range
+        obtain ⟨x, hxs, _, hx1⟩ := hU₀_inter hs hopen01 hs0 hov0
+        exact hs1 ⟨u₀ x, hxs, hx1⟩
+    · have hs1 : (s ∩ Set.range u₁).Nonempty := hmem_other hsn hs0
+      by_cases ht1 : (t ∩ Set.range u₁).Nonempty
+      · obtain ⟨y, hys, hyt⟩ := hU₁_inter hs ht hs1 ht1
+        exact ⟨u₁ y, hys, hyt⟩
+      · exfalso
+        have hov0 : ((Set.range u₀ ∩ Set.range u₁) ∩ Set.range u₀).Nonempty := by
+          obtain ⟨z, hz0, hz1⟩ := hov
+          exact ⟨z, ⟨hz0, hz1⟩, hz0⟩
+        have hopen01 : IsOpen (Set.range u₀ ∩ Set.range u₁) :=
+          u₀.isOpenEmbedding.isOpen_range.inter u₁.isOpenEmbedding.isOpen_range
+        obtain ⟨x, hxt, _, hx1⟩ := hU₀_inter ht hopen01 ht0 hov0
+        exact ht1 ⟨u₀ x, hxt, hx1⟩
+    · have hs1 : (s ∩ Set.range u₁).Nonempty := hmem_other hsn hs0
+      have ht1 : (t ∩ Set.range u₁).Nonempty := hmem_other htn ht0
+      obtain ⟨y, hys, hyt⟩ := hU₁_inter hs ht hs1 ht1
+      exact ⟨u₁ y, hys, hyt⟩
+  have hirr : IrreducibleSpace Z := { toPreirreducibleSpace := hpre, toNonempty := hne }
+  exact isIntegral_of_irreducibleSpace_of_isReduced Z
+
+namespace OddHyperPoly
+
+variable {g : ℕ} (H : OddHyperPoly g)
+
+instance geometricallyIntegral_hyperHom : GeometricallyIntegral H.hyperHom := by
+  rw [GeometricallyIntegral.eq_geometrically]
+  intro K _ y Z₀ fst₀ snd₀ hpbZ
+  obtain ⟨φ, rfl⟩ := Spec.map_surjective y
+  let _ : Algebra AlgebraicNumbers K := φ.hom.toAlgebra
+  let Z := pullback H.hyperHom (Spec.map φ)
+  let pZ : Z ⟶ H.hyperScheme := pullback.fst H.hyperHom (Spec.map φ)
+  let qZ : Z ⟶ Spec (.of K) := pullback.snd H.hyperHom (Spec.map φ)
+  let U₀ := pullback H.inl pZ
+  let u₀ : U₀ ⟶ Z := pullback.snd H.inl pZ
+  let U₁ := pullback H.inr pZ
+  let u₁ : U₁ ⟶ Z := pullback.snd H.inr pZ
+  have hpb0 : IsPullback (u₀ ≫ qZ) (pullback.fst H.inl pZ) (Spec.map φ) H.toBase0 := by
+    have hp := (IsPullback.of_hasPullback H.inl pZ).paste_vert
+      (IsPullback.of_hasPullback H.hyperHom (Spec.map φ))
+    rw [H.inl_hyperHom] at hp
+    exact hp.flip
+  have e0 : U₀ ≅ Spec (.of (K ⊗[AlgebraicNumbers] H.Chart0)) :=
+    hpb0.isoPullback ≪≫ pullbackSpecIso AlgebraicNumbers K H.Chart0
+  have hdom0 : IsDomain (K ⊗[AlgebraicNumbers] H.Chart0) := H.isDomain_tensor_chartRing_poly K
+  have hint0_spec : IsIntegral (Spec (.of (K ⊗[AlgebraicNumbers] H.Chart0))) :=
+    (affine_isIntegral_iff _).mpr hdom0
+  have hne0 : Nonempty U₀ := ⟨e0.inv (Nonempty.some inferInstance)⟩
+  have hint0 : IsIntegral U₀ := isIntegral_of_isOpenImmersion e0.hom
+  have hpb1 : IsPullback (u₁ ≫ qZ) (pullback.fst H.inr pZ) (Spec.map φ) H.toBaseInf := by
+    have hp := (IsPullback.of_hasPullback H.inr pZ).paste_vert
+      (IsPullback.of_hasPullback H.hyperHom (Spec.map φ))
+    rw [H.inr_hyperHom] at hp
+    exact hp.flip
+  have e1 : U₁ ≅ Spec (.of (K ⊗[AlgebraicNumbers] H.ChartInf)) :=
+    hpb1.isoPullback ≪≫ pullbackSpecIso AlgebraicNumbers K H.ChartInf
+  have hdom1 : IsDomain (K ⊗[AlgebraicNumbers] H.ChartInf) := H.isDomain_tensor_chartRing_infPoly K
+  have hint1_spec : IsIntegral (Spec (.of (K ⊗[AlgebraicNumbers] H.ChartInf))) :=
+    (affine_isIntegral_iff _).mpr hdom1
+  have hne1 : Nonempty U₁ := ⟨e1.inv (Nonempty.some inferInstance)⟩
+  have hint1 : IsIntegral U₁ := isIntegral_of_isOpenImmersion e1.hom
+  have hcov : Set.range u₀ ∪ Set.range u₁ = Set.univ := by
+    ext z
+    simp only [Set.mem_union, Set.mem_range, Set.mem_univ, iff_true]
+    rcases H.hyperScheme_eq_inl_or_inr (pZ z) with ⟨x, hx⟩ | ⟨y', hy'⟩
+    · left
+      change z ∈ Set.range (pullback.snd H.inl pZ)
+      rw [IsOpenImmersion.range_pullbackSnd]
+      exact ⟨x, hx⟩
+    · right
+      change z ∈ Set.range (pullback.snd H.inr pZ)
+      rw [IsOpenImmersion.range_pullbackSnd]
+      exact ⟨y', hy'⟩
+  have hov : (Set.range u₀ ∩ Set.range u₁).Nonempty := by
+    let U₀₁ := pullback (H.j0 ≫ H.inl) pZ
+    let u₀₁ : U₀₁ ⟶ Z := pullback.snd (H.j0 ≫ H.inl) pZ
+    have hpb01 : IsPullback (u₀₁ ≫ qZ) (pullback.fst (H.j0 ≫ H.inl) pZ)
+        (Spec.map φ) (Spec.map (CommRingCat.ofHom (algebraMap AlgebraicNumbers H.OverlapRing))) := by
+      have hp := (IsPullback.of_hasPullback (H.j0 ≫ H.inl) pZ).paste_vert
+        (IsPullback.of_hasPullback H.hyperHom (Spec.map φ))
+      rw [Category.assoc, H.inl_hyperHom] at hp
+      have hj0_base : H.j0 ≫ H.toBase0 =
+          Spec.map (CommRingCat.ofHom (algebraMap AlgebraicNumbers H.OverlapRing)) := by
+        dsimp only [OddHyperPoly.j0, OddHyperPoly.toBase0]
+        rw [← Spec.map_comp]
+        rfl
+      rw [hj0_base] at hp
+      exact hp.flip
+    have e01 : U₀₁ ≅ Spec (.of (K ⊗[AlgebraicNumbers] H.OverlapRing)) :=
+      hpb01.isoPullback ≪≫ pullbackSpecIso AlgebraicNumbers K H.OverlapRing
+    have hdom01 : IsDomain (K ⊗[AlgebraicNumbers] H.OverlapRing) := H.isDomain_tensor_locAway_cX K
+    have hne01 : Nonempty (Spec (.of (K ⊗[AlgebraicNumbers] H.OverlapRing))) := inferInstance
+    obtain ⟨w⟩ := hne01
+    let z := u₀₁ (e01.inv w)
+    refine ⟨z, ?_, ?_⟩
+    · change z ∈ Set.range (pullback.snd H.inl pZ)
+      rw [IsOpenImmersion.range_pullbackSnd]
+      have hw : pZ z = (H.j0 ≫ H.inl) (pullback.fst (H.j0 ≫ H.inl) pZ (e01.inv w)) := by
+        dsimp only [z, u₀₁]
+        rw [← Scheme.Hom.comp_apply, ← pullback.condition, Scheme.Hom.comp_apply]
+      change pZ z ∈ Set.range H.inl
+      rw [hw]
+      exact ⟨H.j0 _, rfl⟩
+    · change z ∈ Set.range (pullback.snd H.inr pZ)
+      rw [IsOpenImmersion.range_pullbackSnd]
+      have hw : pZ z = (H.j0 ≫ H.inl) (pullback.fst (H.j0 ≫ H.inl) pZ (e01.inv w)) := by
+        dsimp only [z, u₀₁]
+        rw [← Scheme.Hom.comp_apply, ← pullback.condition, Scheme.Hom.comp_apply]
+      change pZ z ∈ Set.range H.inr
+      rw [hw]
+      have hcomm : H.j0 ≫ H.inl = H.jInf ≫ H.inr := pushout.condition
+      have hpt : (H.j0 ≫ H.inl) (pullback.fst (H.j0 ≫ H.inl) pZ (e01.inv w)) =
+          (H.jInf ≫ H.inr) (pullback.fst (H.j0 ≫ H.inl) pZ (e01.inv w)) :=
+        congrArg (fun f : Spec (.of H.OverlapRing) ⟶ H.hyperScheme =>
+          f (pullback.fst (H.j0 ≫ H.inl) pZ (e01.inv w))) hcomm
+      rw [hpt]
+      exact ⟨H.jInf _, rfl⟩
+  have hintZ : IsIntegral Z := isIntegral_of_two_openImmersions u₀ u₁ hcov hov
+  have hneZ₀ : Nonempty Z₀ := ⟨hpbZ.isoPullback.inv (Nonempty.some inferInstance)⟩
+  exact isIntegral_of_isOpenImmersion hpbZ.isoPullback.hom
+
+theorem spec_local_factor_of_mem_range {R : Type} [CommRing R] [IsLocalRing R]
+    {U Z : Scheme.{0}} (u : U ⟶ Z) [IsOpenImmersion u]
+    (f : Spec (.of R) ⟶ Z) (hf : f (IsLocalRing.closedPoint R) ∈ Set.range u) :
+    ∃ g : Spec (.of R) ⟶ U, g ≫ u = f := by
+  have hsub : Set.range f ⊆ Set.range u := by
+    have hmem : IsLocalRing.closedPoint R ∈ f ⁻¹ᵁ u.opensRange := hf
+    have htop : f ⁻¹ᵁ u.opensRange = ⊤ := (IsLocalRing.closedPoint_mem_iff _).mp hmem
+    rintro _ ⟨x, rfl⟩
+    have hx : x ∈ (⊤ : (Spec (.of R)).Opens) := trivial
+    rw [← htop] at hx
+    exact hx
+  exact ⟨IsOpenImmersion.lift u f hsub, IsOpenImmersion.lift_fac u f hsub⟩
+
+theorem aeval_infPoly_eq {K : Type} [CommRing K] [Algebra AlgebraicNumbers K]
+    (H : OddHyperPoly g) {x u y : K} (hxu : x * u = 1)
+    (hy : y ^ 2 = Polynomial.aeval x H.poly) :
+    (y * u ^ (g + 1)) ^ 2 = Polynomial.aeval u H.infPoly := by
+  calc (y * u ^ (g + 1)) ^ 2
+      = u ^ (2 * g + 2) * y ^ 2 := by ring
+    _ = u ^ (2 * g + 2) * Polynomial.aeval x H.poly := by rw [hy]
+    _ = Polynomial.aeval u H.infPoly := H.aeval_poly_mul_pow x u hxu
+
+theorem aeval_poly_eq {K : Type} [CommRing K] [Algebra AlgebraicNumbers K]
+    (H : OddHyperPoly g) {u x v : K} (hux : u * x = 1)
+    (hv : v ^ 2 = Polynomial.aeval u H.infPoly) :
+    (v * x ^ (g + 1)) ^ 2 = Polynomial.aeval x H.poly := by
+  calc (v * x ^ (g + 1)) ^ 2
+      = x ^ (2 * g + 2) * v ^ 2 := by ring
+    _ = x ^ (2 * g + 2) * Polynomial.aeval u H.infPoly := by rw [hv]
+    _ = Polynomial.aeval x H.poly := H.aeval_infPoly_mul_pow x u (by rw [mul_comm, hux])
+
+theorem valuationRing_mem_of_sq_aeval {R K : Type} [CommRing R] [IsDomain R] [ValuationRing R]
+    [Field K] [Algebra R K] [IsFractionRing R K]
+    [Algebra AlgebraicNumbers R] [Algebra AlgebraicNumbers K]
+    [IsScalarTower AlgebraicNumbers R K]
+    (p : AlgebraicNumbers[X]) {x y : K}
+    (hx : ∃ rx : R, algebraMap R K rx = x)
+    (hy : y ^ 2 = Polynomial.aeval x p) :
+    ∃ ry : R, algebraMap R K ry = y := by
+  obtain ⟨rx, rfl⟩ := hx
+  let pR : R[X] := p.map (algebraMap AlgebraicNumbers R)
+  have hyR : y ^ 2 = algebraMap R K (Polynomial.aeval rx pR) := by
+    rw [hy]
+    simp only [pR, Polynomial.aeval_def, Polynomial.eval₂_map, Polynomial.hom_eval₂]
+    congr 1
+    ext c
+    exact IsScalarTower.algebraMap_apply AlgebraicNumbers R K c
+  exact valuationRing_mem_of_sq_mem ⟨Polynomial.aeval rx pR, hyR.symm⟩
+
+theorem exists_lift_from_chart0 {R K : Type} [CommRing R] [IsDomain R] [ValuationRing R]
+    [Field K] [Algebra R K] [IsFractionRing R K]
+    [Algebra AlgebraicNumbers R] [Algebra AlgebraicNumbers K]
+    [IsScalarTower AlgebraicNumbers R K]
+    (H : OddHyperPoly g) (φ₀ : H.Chart0 →ₐ[AlgebraicNumbers] K) :
+    ∃ l : Spec (.of R) ⟶ H.hyperScheme,
+      Spec.map (CommRingCat.ofHom (algebraMap R K)) ≫ l =
+        Spec.map (CommRingCat.ofHom φ₀.toRingHom) ≫ H.inl ∧
+      l ≫ H.hyperHom = Spec.map (CommRingCat.ofHom (algebraMap AlgebraicNumbers R)) := by
+  let x : K := φ₀ (cX H.poly)
+  let y : K := φ₀ (cY H.poly)
+  have hy : y ^ 2 = Polynomial.aeval x H.poly := by
+    have hsq : cY H.poly ^ 2 = Polynomial.aeval (cX H.poly) H.poly := cY_sq H.poly
+    have hmap := congrArg φ₀ hsq
+    rw [map_pow, ← Polynomial.aeval_algHom_apply] at hmap
+    exact hmap
+  by_cases hx : ∃ rx : R, algebraMap R K rx = x
+  · obtain ⟨rx, hrx⟩ := hx
+    obtain ⟨ry, hry⟩ := valuationRing_mem_of_sq_aeval H.poly ⟨rx, hrx⟩ hy
+    have hry_sq : ry ^ 2 = Polynomial.aeval rx H.poly := by
+      apply IsFractionRing.injective R K
+      rw [map_pow, hry, Polynomial.aeval_def, Polynomial.hom_eval₂]
+      change y ^ 2 = Polynomial.eval₂ (RingHom.comp (algebraMap R K) (algebraMap AlgebraicNumbers R))
+        (algebraMap R K rx) H.poly
+      rw [← IsScalarTower.algebraMap_eq AlgebraicNumbers R K, hrx]
+      exact hy
+    let ψ₀ : H.Chart0 →ₐ[AlgebraicNumbers] R := chartRingLift H.poly rx ry hry_sq
+    refine ⟨Spec.map (CommRingCat.ofHom ψ₀.toRingHom) ≫ H.inl, ?_, ?_⟩
+    · rw [← Category.assoc, ← Spec.map_comp]
+      congr 2
+      apply CommRingCat.hom_ext
+      let lhs : H.Chart0 →ₐ[AlgebraicNumbers] K :=
+        (IsScalarTower.toAlgHom AlgebraicNumbers R K).comp ψ₀
+      have heq : lhs = φ₀ := by
+        apply chartRing_algHom_ext
+        · show algebraMap R K (ψ₀ (cX H.poly)) = x
+          rw [chartRingLift_cX, hrx]
+        · show algebraMap R K (ψ₀ (cY H.poly)) = y
+          rw [chartRingLift_cY, hry]
+      exact congrArg AlgHom.toRingHom heq
+    · rw [Category.assoc, H.inl_hyperHom]
+      dsimp only [OddHyperPoly.toBase0]
+      rw [← Spec.map_comp]
+      congr 1
+      apply CommRingCat.hom_ext
+      apply RingHom.ext
+      intro c
+      exact ψ₀.commutes c
+  · have hx_ne : x ≠ 0 := fun hx0 => hx ⟨0, by rw [map_zero, hx0]⟩
+    have hu_mem : ∃ ru : R, algebraMap R K ru = x⁻¹ := by
+      rcases ValuationRing.isInteger_or_isInteger R x with ⟨r, hr⟩ | ⟨r, hr⟩
+      · exact False.elim (hx ⟨r, hr⟩)
+      · exact ⟨r, hr⟩
+    obtain ⟨ru, hru⟩ := hu_mem
+    have hxu : x * x⁻¹ = 1 := mul_inv_cancel₀ hx_ne
+    let v : K := y * (x⁻¹) ^ (g + 1)
+    have hv : v ^ 2 = Polynomial.aeval (x⁻¹) H.infPoly :=
+      aeval_infPoly_eq H hxu hy
+    obtain ⟨rv, hrv⟩ := valuationRing_mem_of_sq_aeval H.infPoly ⟨ru, hru⟩ hv
+    have hrv_sq : rv ^ 2 = Polynomial.aeval ru H.infPoly := by
+      apply IsFractionRing.injective R K
+      rw [map_pow, hrv, Polynomial.aeval_def, Polynomial.hom_eval₂]
+      change v ^ 2 = Polynomial.eval₂ (RingHom.comp (algebraMap R K) (algebraMap AlgebraicNumbers R))
+        (algebraMap R K ru) H.infPoly
+      rw [← IsScalarTower.algebraMap_eq AlgebraicNumbers R K, hru]
+      exact hv
+    let ψInf : H.ChartInf →ₐ[AlgebraicNumbers] R := chartRingLift H.infPoly ru rv hrv_sq
+    refine ⟨Spec.map (CommRingCat.ofHom ψInf.toRingHom) ≫ H.inr, ?_, ?_⟩
+    · have hx_unit : IsUnit (φ₀ (cX H.poly)) := isUnit_iff_ne_zero.mpr hx_ne
+      let φov_ring : H.OverlapRing →+* K := IsLocalization.Away.lift (cX H.poly) hx_unit
+      let φov : H.OverlapRing →ₐ[AlgebraicNumbers] K :=
+        { toRingHom := φov_ring
+          commutes' := fun c => by
+            change φov_ring (algebraMap H.Chart0 H.OverlapRing (algebraMap AlgebraicNumbers H.Chart0 c)) = _
+            rw [IsLocalization.Away.lift_eq]
+            exact φ₀.commutes c }
+      have h0 : Spec.map (CommRingCat.ofHom φov.toRingHom) ≫ H.j0 =
+          Spec.map (CommRingCat.ofHom φ₀.toRingHom) := by
+        dsimp only [OddHyperPoly.j0]
+        rw [← Spec.map_comp]
+        congr 1
+        apply CommRingCat.hom_ext
+        apply RingHom.ext
+        intro r
+        exact IsLocalization.Away.lift_eq (cX H.poly) hx_unit r
+      have hxov : φov (algebraMap H.Chart0 H.OverlapRing (cX H.poly)) = x :=
+        IsLocalization.Away.lift_eq (cX H.poly) hx_unit (cX H.poly)
+      have huov : φov H.overlapU = x⁻¹ := by
+        apply mul_left_cancel₀ hx_ne
+        have hmul := congrArg φov H.overlapX_mul_overlapU
+        rw [map_mul, map_one, hxov] at hmul
+        rw [hmul, hxu]
+      have hyov : φov (algebraMap H.Chart0 H.OverlapRing (cY H.poly)) = y :=
+        IsLocalization.Away.lift_eq (cX H.poly) hx_unit (cY H.poly)
+      have hInf : Spec.map (CommRingCat.ofHom φov.toRingHom) ≫ H.jInf =
+          Spec.map (CommRingCat.ofHom (algebraMap R K)) ≫
+            Spec.map (CommRingCat.ofHom ψInf.toRingHom) := by
+        dsimp only [OddHyperPoly.jInf]
+        rw [← Spec.map_comp, ← Spec.map_comp]
+        congr 1
+        apply CommRingCat.hom_ext
+        let lhs : H.ChartInf →ₐ[AlgebraicNumbers] K := φov.comp H.glueHomInf
+        let rhs : H.ChartInf →ₐ[AlgebraicNumbers] K :=
+          (IsScalarTower.toAlgHom AlgebraicNumbers R K).comp ψInf
+        suffices lhs = rhs from congrArg AlgHom.toRingHom this
+        apply chartRing_algHom_ext
+        · show φov (H.glueHomInf (cX H.infPoly)) = algebraMap R K (ψInf (cX H.infPoly))
+          rw [H.glueHomInf_cX, chartRingLift_cX, hru, huov]
+        · show φov (H.glueHomInf (cY H.infPoly)) = algebraMap R K (ψInf (cY H.infPoly))
+          rw [H.glueHomInf_cY, chartRingLift_cY, hrv]
+          dsimp only [OddHyperPoly.overlapV, v]
+          rw [map_mul, map_pow, huov, hyov, mul_comm]
+      calc Spec.map (CommRingCat.ofHom (algebraMap R K)) ≫
+            (Spec.map (CommRingCat.ofHom ψInf.toRingHom) ≫ H.inr)
+          = (Spec.map (CommRingCat.ofHom (algebraMap R K)) ≫
+              Spec.map (CommRingCat.ofHom ψInf.toRingHom)) ≫ H.inr := by rw [Category.assoc]
+        _ = (Spec.map (CommRingCat.ofHom φov.toRingHom) ≫ H.jInf) ≫ H.inr := by rw [← hInf]
+        _ = Spec.map (CommRingCat.ofHom φov.toRingHom) ≫ (H.jInf ≫ H.inr) := by rw [Category.assoc]
+        _ = Spec.map (CommRingCat.ofHom φov.toRingHom) ≫ (H.j0 ≫ H.inl) := by
+          have hcomm : H.j0 ≫ H.inl = H.jInf ≫ H.inr := pushout.condition
+          rw [← hcomm]
+        _ = (Spec.map (CommRingCat.ofHom φov.toRingHom) ≫ H.j0) ≫ H.inl := by rw [← Category.assoc]
+        _ = Spec.map (CommRingCat.ofHom φ₀.toRingHom) ≫ H.inl := by rw [h0]
+    · rw [Category.assoc, H.inr_hyperHom]
+      dsimp only [OddHyperPoly.toBaseInf]
+      rw [← Spec.map_comp]
+      congr 1
+      apply CommRingCat.hom_ext
+      apply RingHom.ext
+      intro c
+      exact ψInf.commutes c
+
+theorem exists_lift_from_chartInf {R K : Type} [CommRing R] [IsDomain R] [ValuationRing R]
+    [Field K] [Algebra R K] [IsFractionRing R K]
+    [Algebra AlgebraicNumbers R] [Algebra AlgebraicNumbers K]
+    [IsScalarTower AlgebraicNumbers R K]
+    (H : OddHyperPoly g) (φInf : H.ChartInf →ₐ[AlgebraicNumbers] K) :
+    ∃ l : Spec (.of R) ⟶ H.hyperScheme,
+      Spec.map (CommRingCat.ofHom (algebraMap R K)) ≫ l =
+        Spec.map (CommRingCat.ofHom φInf.toRingHom) ≫ H.inr ∧
+      l ≫ H.hyperHom = Spec.map (CommRingCat.ofHom (algebraMap AlgebraicNumbers R)) := by
+  let u : K := φInf (cX H.infPoly)
+  let v : K := φInf (cY H.infPoly)
+  have hv : v ^ 2 = Polynomial.aeval u H.infPoly := by
+    have hsq : cY H.infPoly ^ 2 = Polynomial.aeval (cX H.infPoly) H.infPoly := cY_sq H.infPoly
+    have hmap := congrArg φInf hsq
+    rw [map_pow, ← Polynomial.aeval_algHom_apply] at hmap
+    exact hmap
+  by_cases hu : ∃ ru : R, algebraMap R K ru = u
+  · obtain ⟨ru, hru⟩ := hu
+    obtain ⟨rv, hrv⟩ := valuationRing_mem_of_sq_aeval H.infPoly ⟨ru, hru⟩ hv
+    have hrv_sq : rv ^ 2 = Polynomial.aeval ru H.infPoly := by
+      apply IsFractionRing.injective R K
+      rw [map_pow, hrv, Polynomial.aeval_def, Polynomial.hom_eval₂]
+      change v ^ 2 = Polynomial.eval₂ (RingHom.comp (algebraMap R K) (algebraMap AlgebraicNumbers R))
+        (algebraMap R K ru) H.infPoly
+      rw [← IsScalarTower.algebraMap_eq AlgebraicNumbers R K, hru]
+      exact hv
+    let ψInf : H.ChartInf →ₐ[AlgebraicNumbers] R := chartRingLift H.infPoly ru rv hrv_sq
+    refine ⟨Spec.map (CommRingCat.ofHom ψInf.toRingHom) ≫ H.inr, ?_, ?_⟩
+    · rw [← Category.assoc, ← Spec.map_comp]
+      congr 2
+      apply CommRingCat.hom_ext
+      let lhs : H.ChartInf →ₐ[AlgebraicNumbers] K :=
+        (IsScalarTower.toAlgHom AlgebraicNumbers R K).comp ψInf
+      have heq : lhs = φInf := by
+        apply chartRing_algHom_ext
+        · show algebraMap R K (ψInf (cX H.infPoly)) = u
+          rw [chartRingLift_cX, hru]
+        · show algebraMap R K (ψInf (cY H.infPoly)) = v
+          rw [chartRingLift_cY, hrv]
+      exact congrArg AlgHom.toRingHom heq
+    · rw [Category.assoc, H.inr_hyperHom]
+      dsimp only [OddHyperPoly.toBaseInf]
+      rw [← Spec.map_comp]
+      congr 1
+      apply CommRingCat.hom_ext
+      apply RingHom.ext
+      intro c
+      exact ψInf.commutes c
+  · have hu_ne : u ≠ 0 := fun hu0 => hu ⟨0, by rw [map_zero, hu0]⟩
+    have hx_mem : ∃ rx : R, algebraMap R K rx = u⁻¹ := by
+      rcases ValuationRing.isInteger_or_isInteger R u with ⟨r, hr⟩ | ⟨r, hr⟩
+      · exact False.elim (hu ⟨r, hr⟩)
+      · exact ⟨r, hr⟩
+    obtain ⟨rx, hrx⟩ := hx_mem
+    have hux : u * u⁻¹ = 1 := mul_inv_cancel₀ hu_ne
+    let y : K := v * (u⁻¹) ^ (g + 1)
+    have hy : y ^ 2 = Polynomial.aeval (u⁻¹) H.poly :=
+      aeval_poly_eq H hux hv
+    obtain ⟨ry, hry⟩ := valuationRing_mem_of_sq_aeval H.poly ⟨rx, hrx⟩ hy
+    have hry_sq : ry ^ 2 = Polynomial.aeval rx H.poly := by
+      apply IsFractionRing.injective R K
+      rw [map_pow, hry, Polynomial.aeval_def, Polynomial.hom_eval₂]
+      change y ^ 2 = Polynomial.eval₂ (RingHom.comp (algebraMap R K) (algebraMap AlgebraicNumbers R))
+        (algebraMap R K rx) H.poly
+      rw [← IsScalarTower.algebraMap_eq AlgebraicNumbers R K, hrx]
+      exact hy
+    let ψ₀ : H.Chart0 →ₐ[AlgebraicNumbers] R := chartRingLift H.poly rx ry hry_sq
+    refine ⟨Spec.map (CommRingCat.ofHom ψ₀.toRingHom) ≫ H.inl, ?_, ?_⟩
+    · have hx_unit : IsUnit (((algebraMap R K).comp ψ₀.toRingHom) (cX H.poly)) := by
+        change IsUnit (algebraMap R K (ψ₀ (cX H.poly)))
+        rw [chartRingLift_cX, hrx]
+        exact isUnit_iff_ne_zero.mpr (inv_ne_zero hu_ne)
+      let φov_ring : H.OverlapRing →+* K :=
+        IsLocalization.Away.lift (cX H.poly) hx_unit
+      let φov : H.OverlapRing →ₐ[AlgebraicNumbers] K :=
+        { toRingHom := φov_ring
+          commutes' := fun c => by
+            change φov_ring (algebraMap H.Chart0 H.OverlapRing (algebraMap AlgebraicNumbers H.Chart0 c)) = _
+            rw [IsLocalization.Away.lift_eq]
+            exact IsScalarTower.algebraMap_apply AlgebraicNumbers R K c ▸
+              congrArg (algebraMap R K) (ψ₀.commutes c) }
+      have h0 : Spec.map (CommRingCat.ofHom φov.toRingHom) ≫ H.j0 =
+          Spec.map (CommRingCat.ofHom (algebraMap R K)) ≫
+            Spec.map (CommRingCat.ofHom ψ₀.toRingHom) := by
+        dsimp only [OddHyperPoly.j0]
+        rw [← Spec.map_comp, ← Spec.map_comp]
+        congr 1
+        apply CommRingCat.hom_ext
+        apply RingHom.ext
+        intro r
+        exact IsLocalization.Away.lift_eq (cX H.poly) hx_unit r
+      have hxov : φov (algebraMap H.Chart0 H.OverlapRing (cX H.poly)) = u⁻¹ := by
+        change φov_ring (algebraMap H.Chart0 H.OverlapRing (cX H.poly)) = u⁻¹
+        rw [IsLocalization.Away.lift_eq (cX H.poly) hx_unit, RingHom.comp_apply]
+        change algebraMap R K (ψ₀ (cX H.poly)) = u⁻¹
+        rw [chartRingLift_cX, hrx]
+      have huov : φov H.overlapU = u := by
+        apply mul_left_cancel₀ (inv_ne_zero hu_ne)
+        have hmul := congrArg φov H.overlapX_mul_overlapU
+        rw [map_mul, map_one, hxov] at hmul
+        rw [hmul, inv_mul_cancel₀ hu_ne]
+      have hyov : φov (algebraMap H.Chart0 H.OverlapRing (cY H.poly)) = y := by
+        change φov_ring (algebraMap H.Chart0 H.OverlapRing (cY H.poly)) = y
+        rw [IsLocalization.Away.lift_eq (cX H.poly) hx_unit, RingHom.comp_apply]
+        change algebraMap R K (ψ₀ (cY H.poly)) = y
+        rw [chartRingLift_cY, hry]
+      have hInf : Spec.map (CommRingCat.ofHom φov.toRingHom) ≫ H.jInf =
+          Spec.map (CommRingCat.ofHom φInf.toRingHom) := by
+        dsimp only [OddHyperPoly.jInf]
+        rw [← Spec.map_comp]
+        congr 1
+        apply CommRingCat.hom_ext
+        let lhs : H.ChartInf →ₐ[AlgebraicNumbers] K := φov.comp H.glueHomInf
+        suffices lhs = φInf from congrArg AlgHom.toRingHom this
+        apply chartRing_algHom_ext
+        · show φov (H.glueHomInf (cX H.infPoly)) = u
+          rw [H.glueHomInf_cX, huov]
+        · show φov (H.glueHomInf (cY H.infPoly)) = v
+          rw [H.glueHomInf_cY]
+          dsimp only [OddHyperPoly.overlapV]
+          rw [map_mul, map_pow, huov, hyov]
+          dsimp only [y]
+          rw [mul_assoc, ← mul_pow, inv_mul_cancel₀ hu_ne, one_pow, mul_one]
+      calc Spec.map (CommRingCat.ofHom (algebraMap R K)) ≫
+            (Spec.map (CommRingCat.ofHom ψ₀.toRingHom) ≫ H.inl)
+          = (Spec.map (CommRingCat.ofHom (algebraMap R K)) ≫
+              Spec.map (CommRingCat.ofHom ψ₀.toRingHom)) ≫ H.inl := by rw [Category.assoc]
+        _ = (Spec.map (CommRingCat.ofHom φov.toRingHom) ≫ H.j0) ≫ H.inl := by rw [← h0]
+        _ = Spec.map (CommRingCat.ofHom φov.toRingHom) ≫ (H.j0 ≫ H.inl) := by rw [Category.assoc]
+        _ = Spec.map (CommRingCat.ofHom φov.toRingHom) ≫ (H.jInf ≫ H.inr) := by
+          have hcomm : H.j0 ≫ H.inl = H.jInf ≫ H.inr := pushout.condition
+          rw [hcomm]
+        _ = (Spec.map (CommRingCat.ofHom φov.toRingHom) ≫ H.jInf) ≫ H.inr := by rw [← Category.assoc]
+        _ = Spec.map (CommRingCat.ofHom φInf.toRingHom) ≫ H.inr := by rw [hInf]
+    · rw [Category.assoc, H.inl_hyperHom]
+      dsimp only [OddHyperPoly.toBase0]
+      rw [← Spec.map_comp]
+      congr 1
+      apply CommRingCat.hom_ext
+      apply RingHom.ext
+      intro c
+      exact ψ₀.commutes c
+
+theorem valuative_existence_hyperHom : ValuativeCriterion.Existence H.hyperHom := by
+  intro S
+  obtain ⟨φ₂, hφ₂⟩ := Spec.map_surjective S.i₂
+  let _ : Algebra AlgebraicNumbers S.R := φ₂.hom.toAlgebra
+  let _ : Algebra AlgebraicNumbers S.K := (RingHom.comp (algebraMap S.R S.K) φ₂.hom).toAlgebra
+  let _ : IsScalarTower AlgebraicNumbers S.R S.K :=
+    IsScalarTower.of_algebraMap_eq' (by ext c; rfl)
+  have hi₂ : S.i₂ = Spec.map (CommRingCat.ofHom (algebraMap AlgebraicNumbers S.R)) := hφ₂.symm
+  let ptK : Spec (.of S.K) := IsLocalRing.closedPoint S.K
+  rcases H.hyperScheme_eq_inl_or_inr (S.i₁ ptK) with h0 | hInf
+  · obtain ⟨g₀, hg₀⟩ := spec_local_factor_of_mem_range H.inl S.i₁ h0
+    obtain ⟨φ₀_cat, hφ₀⟩ := Spec.map_surjective g₀
+    have halg : ∀ c : AlgebraicNumbers,
+        φ₀_cat.hom (algebraMap AlgebraicNumbers H.Chart0 c) = algebraMap AlgebraicNumbers S.K c := by
+      have hw : g₀ ≫ H.toBase0 = Spec.map (CommRingCat.ofHom (algebraMap S.R S.K)) ≫ S.i₂ := by
+        rw [← H.inl_hyperHom, ← Category.assoc, hg₀, S.commSq.w]
+      rw [← hφ₀, hi₂] at hw
+      dsimp only [OddHyperPoly.toBase0] at hw
+      rw [← Spec.map_comp, ← Spec.map_comp] at hw
+      have hhom := Quiver.Hom.op_inj (Scheme.Spec.map_injective hw)
+      intro c
+      exact RingHom.congr_fun (CommRingCat.hom_ext_iff.mp hhom) c
+    let φ₀ : H.Chart0 →ₐ[AlgebraicNumbers] S.K :=
+      { toRingHom := φ₀_cat.hom, commutes' := halg }
+    obtain ⟨l, hl1, hl2⟩ := exists_lift_from_chart0 (R := S.R) (K := S.K) H φ₀
+    refine ⟨⟨⟨l, ?_, ?_⟩⟩⟩
+    · rw [hl1]
+      change Spec.map φ₀_cat ≫ H.inl = S.i₁
+      rw [hφ₀, hg₀]
+    · rw [hl2, ← hi₂]
+  · obtain ⟨gInf, hgInf⟩ := spec_local_factor_of_mem_range H.inr S.i₁ hInf
+    obtain ⟨φInf_cat, hφInf⟩ := Spec.map_surjective gInf
+    have halg : ∀ c : AlgebraicNumbers,
+        φInf_cat.hom (algebraMap AlgebraicNumbers H.ChartInf c) = algebraMap AlgebraicNumbers S.K c := by
+      have hw : gInf ≫ H.toBaseInf = Spec.map (CommRingCat.ofHom (algebraMap S.R S.K)) ≫ S.i₂ := by
+        rw [← H.inr_hyperHom, ← Category.assoc, hgInf, S.commSq.w]
+      rw [← hφInf, hi₂] at hw
+      dsimp only [OddHyperPoly.toBaseInf] at hw
+      rw [← Spec.map_comp, ← Spec.map_comp] at hw
+      have hhom := Quiver.Hom.op_inj (Scheme.Spec.map_injective hw)
+      intro c
+      exact RingHom.congr_fun (CommRingCat.hom_ext_iff.mp hhom) c
+    let φInf : H.ChartInf →ₐ[AlgebraicNumbers] S.K :=
+      { toRingHom := φInf_cat.hom, commutes' := halg }
+    obtain ⟨l, hl1, hl2⟩ := exists_lift_from_chartInf (R := S.R) (K := S.K) H φInf
+    refine ⟨⟨⟨l, ?_, ?_⟩⟩⟩
+    · rw [hl1]
+      change Spec.map φInf_cat ≫ H.inr = S.i₁
+      rw [hφInf, hgInf]
+    · rw [hl2, ← hi₂]
+
+theorem valuative_uniqueness_hyperHom : ValuativeCriterion.Uniqueness H.hyperHom := by
+  intro S
+  refine ⟨fun l₁ l₂ => ?_⟩
+  suffices h : l₁.l = l₂.l by
+    cases l₁; cases l₂; congr 1
+  have hcompat : Spec.map (CommRingCat.ofHom (algebraMap S.R S.K)) ≫ l₁.l =
+      Spec.map (CommRingCat.ofHom (algebraMap S.R S.K)) ≫ l₂.l :=
+    l₁.fac_left.trans l₂.fac_left.symm
+  let s₀ : Spec (.of S.R) := IsLocalRing.closedPoint S.R
+  have hinj : Function.Injective (algebraMap S.R S.K) := IsFractionRing.injective S.R S.K
+  have hsame0 : ∀ g₁ g₂ : Spec (.of S.R) ⟶ Spec (.of H.Chart0),
+      g₁ ≫ H.inl = l₁.l → g₂ ≫ H.inl = l₂.l → l₁.l = l₂.l := by
+    intro g₁ g₂ hg₁ hg₂
+    have heq : Spec.map (CommRingCat.ofHom (algebraMap S.R S.K)) ≫ g₁ =
+        Spec.map (CommRingCat.ofHom (algebraMap S.R S.K)) ≫ g₂ := by
+      apply (inferInstance : Mono H.inl).right_cancellation
+      rw [Category.assoc, hg₁, Category.assoc, hg₂, hcompat]
+    rw [← hg₁, ← hg₂, affine_spec_map_injective_of_algebraMap_injective hinj heq]
+  have hsameInf : ∀ g₁ g₂ : Spec (.of S.R) ⟶ Spec (.of H.ChartInf),
+      g₁ ≫ H.inr = l₁.l → g₂ ≫ H.inr = l₂.l → l₁.l = l₂.l := by
+    intro g₁ g₂ hg₁ hg₂
+    have heq : Spec.map (CommRingCat.ofHom (algebraMap S.R S.K)) ≫ g₁ =
+        Spec.map (CommRingCat.ofHom (algebraMap S.R S.K)) ≫ g₂ := by
+      apply (inferInstance : Mono H.inr).right_cancellation
+      rw [Category.assoc, hg₁, Category.assoc, hg₂, hcompat]
+    rw [← hg₁, ← hg₂, affine_spec_map_injective_of_algebraMap_injective hinj heq]
+  have hcross : ∀ (a b : Spec (.of S.R) ⟶ H.hyperScheme),
+      Spec.map (CommRingCat.ofHom (algebraMap S.R S.K)) ≫ a =
+        Spec.map (CommRingCat.ofHom (algebraMap S.R S.K)) ≫ b →
+      a s₀ ∈ Set.range H.inl → b s₀ ∈ Set.range H.inr →
+      ∃ g_inf : Spec (.of S.R) ⟶ Spec (.of H.ChartInf), g_inf ≫ H.inr = a := by
+    intro a b hab ha0 hbInf
+    obtain ⟨ga, hga⟩ := spec_local_factor_of_mem_range H.inl a ha0
+    obtain ⟨gb, hgb⟩ := spec_local_factor_of_mem_range H.inr b hbInf
+    obtain ⟨φa, hφa⟩ := Spec.map_surjective ga
+    obtain ⟨φb, hφb⟩ := Spec.map_surjective gb
+    let ptK : Spec (.of S.K) := IsLocalRing.closedPoint S.K
+    have hpt : H.inl ((Spec.map (CommRingCat.ofHom (algebraMap S.R S.K)) ≫ ga) ptK) =
+        H.inr ((Spec.map (CommRingCat.ofHom (algebraMap S.R S.K)) ≫ gb) ptK) := by
+      have h1 : H.inl ((Spec.map (CommRingCat.ofHom (algebraMap S.R S.K)) ≫ ga) ptK) =
+          (Spec.map (CommRingCat.ofHom (algebraMap S.R S.K)) ≫ a) ptK := by
+        rw [← hga, ← Category.assoc]; rfl
+      have h2 : H.inr ((Spec.map (CommRingCat.ofHom (algebraMap S.R S.K)) ≫ gb) ptK) =
+          (Spec.map (CommRingCat.ofHom (algebraMap S.R S.K)) ≫ b) ptK := by
+        rw [← hgb, ← Category.assoc]; rfl
+      rw [h1, h2, hab]
+    obtain ⟨z, hz0, hzInf⟩ := H.inl_eq_inr_iff.mp hpt
+    have hrange0 : Set.range (Spec.map (CommRingCat.ofHom (algebraMap S.R S.K)) ≫ ga) ⊆
+        Set.range H.j0 := by
+      rintro _ ⟨w, rfl⟩
+      rw [Subsingleton.elim w ptK, ← hz0]
+      exact ⟨z, rfl⟩
+    have hrangeInf : Set.range (Spec.map (CommRingCat.ofHom (algebraMap S.R S.K)) ≫ gb) ⊆
+        Set.range H.jInf := by
+      rintro _ ⟨w, rfl⟩
+      rw [Subsingleton.elim w ptK, ← hzInf]
+      exact ⟨z, rfl⟩
+    let gov0 := IsOpenImmersion.lift H.j0 (Spec.map (CommRingCat.ofHom (algebraMap S.R S.K)) ≫ ga)
+      hrange0
+    let govInf := IsOpenImmersion.lift H.jInf (Spec.map (CommRingCat.ofHom (algebraMap S.R S.K)) ≫ gb)
+      hrangeInf
+    have hgov_eq : gov0 = govInf := by
+      apply (inferInstance : Mono (H.j0 ≫ H.inl)).right_cancellation
+      have hl : gov0 ≫ H.j0 ≫ H.inl = Spec.map (CommRingCat.ofHom (algebraMap S.R S.K)) ≫ a := by
+        rw [← Category.assoc, IsOpenImmersion.lift_fac, Category.assoc, hga]
+      have hr : govInf ≫ H.j0 ≫ H.inl = Spec.map (CommRingCat.ofHom (algebraMap S.R S.K)) ≫ b := by
+        have hcomm : H.j0 ≫ H.inl = H.jInf ≫ H.inr := pushout.condition
+        rw [hcomm, ← Category.assoc, IsOpenImmersion.lift_fac, Category.assoc, hgb]
+      rw [hl, hr, hab]
+    obtain ⟨ψov, hψov⟩ := Spec.map_surjective gov0
+    have hx_eq : ψov.hom (algebraMap H.Chart0 H.OverlapRing (cX H.poly)) =
+        algebraMap S.R S.K (φa.hom (cX H.poly)) := by
+      have hfac := IsOpenImmersion.lift_fac H.j0
+        (Spec.map (CommRingCat.ofHom (algebraMap S.R S.K)) ≫ ga) hrange0
+      change gov0 ≫ H.j0 = Spec.map (CommRingCat.ofHom (algebraMap S.R S.K)) ≫ ga at hfac
+      rw [← hψov, ← hφa] at hfac
+      dsimp only [OddHyperPoly.j0] at hfac
+      rw [← Spec.map_comp, ← Spec.map_comp] at hfac
+      have hhom := Quiver.Hom.op_inj (Scheme.Spec.map_injective hfac)
+      exact RingHom.congr_fun (CommRingCat.hom_ext_iff.mp hhom) (cX H.poly)
+    have hu_eq : ψov.hom (H.glueHomInf (cX H.infPoly)) =
+        algebraMap S.R S.K (φb.hom (cX H.infPoly)) := by
+      have hfac := IsOpenImmersion.lift_fac H.jInf
+        (Spec.map (CommRingCat.ofHom (algebraMap S.R S.K)) ≫ gb) hrangeInf
+      change govInf ≫ H.jInf = Spec.map (CommRingCat.ofHom (algebraMap S.R S.K)) ≫ gb at hfac
+      rw [← hgov_eq, ← hψov, ← hφb] at hfac
+      dsimp only [OddHyperPoly.jInf] at hfac
+      rw [← Spec.map_comp, ← Spec.map_comp] at hfac
+      have hhom := Quiver.Hom.op_inj (Scheme.Spec.map_injective hfac)
+      exact RingHom.congr_fun (CommRingCat.hom_ext_iff.mp hhom) (cX H.infPoly)
+    have hunit_K : algebraMap S.R S.K (φa.hom (cX H.poly) * φb.hom (cX H.infPoly)) = 1 := by
+      rw [map_mul, ← hx_eq, ← hu_eq, H.glueHomInf_cX, ← map_mul, H.overlapX_mul_overlapU, map_one]
+    have hunit_R : φa.hom (cX H.poly) * φb.hom (cX H.infPoly) = 1 :=
+      hinj (by rw [hunit_K, map_one])
+    have hx_unit : IsUnit (φa.hom (cX H.poly)) :=
+      ⟨⟨φa.hom (cX H.poly), φb.hom (cX H.infPoly), hunit_R,
+        (mul_comm (φb.hom (cX H.infPoly)) (φa.hom (cX H.poly))).trans hunit_R⟩, rfl⟩
+    let ψR : H.OverlapRing →+* S.R := IsLocalization.Away.lift (cX H.poly) hx_unit
+    let g_ov_R : Spec (.of S.R) ⟶ Spec (.of H.OverlapRing) := Spec.map (CommRingCat.ofHom ψR)
+    have hga_fac : g_ov_R ≫ H.j0 = ga := by
+      dsimp only [g_ov_R, OddHyperPoly.j0]
+      rw [← Spec.map_comp, ← hφa]
+      congr 1
+      apply CommRingCat.hom_ext
+      apply RingHom.ext
+      intro r
+      exact IsLocalization.Away.lift_eq (cX H.poly) hx_unit r
+    refine ⟨g_ov_R ≫ H.jInf, ?_⟩
+    have hcomm : H.j0 ≫ H.inl = H.jInf ≫ H.inr := pushout.condition
+    rw [Category.assoc, ← hcomm, ← Category.assoc, hga_fac, hga]
+  rcases H.hyperScheme_eq_inl_or_inr (l₁.l s₀) with h10 | h1Inf <;>
+    rcases H.hyperScheme_eq_inl_or_inr (l₂.l s₀) with h20 | h2Inf
+  · obtain ⟨g₁, hg₁⟩ := spec_local_factor_of_mem_range H.inl l₁.l h10
+    obtain ⟨g₂, hg₂⟩ := spec_local_factor_of_mem_range H.inl l₂.l h20
+    exact hsame0 g₁ g₂ hg₁ hg₂
+  · obtain ⟨g₁, hg₁⟩ := hcross l₁.l l₂.l hcompat h10 h2Inf
+    obtain ⟨g₂, hg₂⟩ := spec_local_factor_of_mem_range H.inr l₂.l h2Inf
+    exact hsameInf g₁ g₂ hg₁ hg₂
+  · obtain ⟨g₂, hg₂⟩ := hcross l₂.l l₁.l hcompat.symm h20 h1Inf
+    obtain ⟨g₁, hg₁⟩ := spec_local_factor_of_mem_range H.inr l₁.l h1Inf
+    exact hsameInf g₁ g₂ hg₁ hg₂
+  · obtain ⟨g₁, hg₁⟩ := spec_local_factor_of_mem_range H.inr l₁.l h1Inf
+    obtain ⟨g₂, hg₂⟩ := spec_local_factor_of_mem_range H.inr l₂.l h2Inf
+    exact hsameInf g₁ g₂ hg₁ hg₂
+
+instance isProper_hyperHom : IsProper H.hyperHom :=
+  IsProper.of_valuativeCriterion H.hyperHom
+    (ValuativeCriterion.iff.mpr ⟨H.valuative_existence_hyperHom, H.valuative_uniqueness_hyperHom⟩)
+
+/-! ### 4d. `hyperSmoothCurve`, `(hyperSmoothCurve H).field ≃ₐ[AlgebraicNumbers] HyperField H`, and `(hyperSmoothCurve H).genus = g` -/
+
+noncomputable def hyperSmoothCurve : SmoothCurve AlgebraicNumbers :=
+  ⟨H.hyperScheme, H.hyperHom⟩
+
+instance isIntegral_hyperScheme : IsIntegral H.hyperScheme :=
+  GeometricallyIntegral.isIntegral_of_subsingleton H.hyperHom
+
+theorem ofPoly_eq_aeval (P : AlgebraicNumbers[X]) :
+    H.ofPoly P = Polynomial.aeval H.hyperX P := by
+  dsimp only [ofPoly, hyperX]
+  have h1 : Polynomial.aeval (RatFunc.X : RatFunc AlgebraicNumbers) P =
+      algebraMap AlgebraicNumbers[X] (RatFunc AlgebraicNumbers) P := by
+    induction P using Polynomial.induction_on' with
+    | add p q hp hq => simp only [map_add, hp, hq]
+    | monomial n a =>
+        simp only [Polynomial.aeval_monomial]
+        rw [← Polynomial.C_mul_X_pow_eq_monomial, map_mul, map_pow, RatFunc.algebraMap_C,
+          RatFunc.algebraMap_X]
+        rfl
+  rw [← h1]
+  have h2 := Polynomial.aeval_algHom_apply
+    (IsScalarTower.toAlgHom AlgebraicNumbers (RatFunc AlgebraicNumbers) (HyperField H))
+    (RatFunc.X : RatFunc AlgebraicNumbers) P
+  exact h2.symm
+
+theorem hyperY_sq_aeval : H.hyperY ^ 2 = Polynomial.aeval H.hyperX H.poly := by
+  rw [H.hyperY_sq, ← H.ofPoly_eq_aeval H.poly]
+  rfl
+
+theorem chartRing_exists_decomp {k : Type} [Field k] (h : k[X]) (r : ChartRing h) :
+    ∃ A B : k[X], r = Polynomial.aeval (cX h) A + Polynomial.aeval (cX h) B * cY h := by
+  obtain ⟨p, rfl⟩ := Ideal.Quotient.mk_surjective r
+  induction p using MvPolynomial.induction_on with
+  | C a =>
+      refine ⟨Polynomial.C a, 0, ?_⟩
+      simp only [map_zero, zero_mul, add_zero, Polynomial.aeval_C]
+      rfl
+  | add p q hp hq =>
+      obtain ⟨A₁, B₁, h₁⟩ := hp
+      obtain ⟨A₂, B₂, h₂⟩ := hq
+      refine ⟨A₁ + A₂, B₁ + B₂, ?_⟩
+      rw [map_add, h₁, h₂, map_add, map_add]
+      ring
+  | mul_X p i hp =>
+      obtain ⟨A, B, hAB⟩ := hp
+      rw [map_mul, hAB]
+      fin_cases i
+      · refine ⟨A * Polynomial.X, B * Polynomial.X, ?_⟩
+        change _ * cX h = _
+        simp only [map_mul, Polynomial.aeval_X]
+        ring
+      · refine ⟨B * h, A, ?_⟩
+        change _ * cY h = _
+        rw [add_mul, mul_assoc, ← sq, cY_sq h, map_mul]
+        ring
+
+theorem chartRingLift_poly_injective :
+    Function.Injective (chartRingLift H.poly H.hyperX H.hyperY H.hyperY_sq_aeval) := by
+  rw [injective_iff_map_eq_zero]
+  intro r hr
+  obtain ⟨A, B, rfl⟩ := chartRing_exists_decomp H.poly r
+  have haeval : ∀ P : AlgebraicNumbers[X],
+      chartRingLift H.poly H.hyperX H.hyperY H.hyperY_sq_aeval (Polynomial.aeval (cX H.poly) P) =
+        H.ofPoly P := by
+    intro P
+    rw [← Polynomial.aeval_algHom_apply (chartRingLift H.poly H.hyperX H.hyperY H.hyperY_sq_aeval)
+      (cX H.poly) P, chartRingLift_cX, H.ofPoly_eq_aeval]
+  rw [map_add, map_mul, haeval A, haeval B, chartRingLift_cY] at hr
+  have hAB : H.ofRat (algebraMap AlgebraicNumbers[X] (RatFunc AlgebraicNumbers) A) +
+      H.ofRat (algebraMap AlgebraicNumbers[X] (RatFunc AlgebraicNumbers) B) * H.hyperY = 0 := hr
+  have hA0 : A = 0 := by
+    have hca := congrArg H.coordA hAB
+    rw [H.coordA_ofRat_add_mul_Y,
+      show (0 : HyperField H) = H.ofRat 0 + H.ofRat 0 * H.hyperY by simp,
+      H.coordA_ofRat_add_mul_Y,
+      ← map_zero (algebraMap AlgebraicNumbers[X] (RatFunc AlgebraicNumbers))] at hca
+    exact RatFunc.algebraMap_injective _ hca
+  have hB0 : B = 0 := by
+    have hcb := congrArg H.coordB hAB
+    rw [H.coordB_ofRat_add_mul_Y,
+      show (0 : HyperField H) = H.ofRat 0 + H.ofRat 0 * H.hyperY by simp,
+      H.coordB_ofRat_add_mul_Y,
+      ← map_zero (algebraMap AlgebraicNumbers[X] (RatFunc AlgebraicNumbers))] at hcb
+    exact RatFunc.algebraMap_injective _ hcb
+  rw [hA0, hB0]
+  simp
+
+noncomputable def chart0ToOpensIso :
+    CommRingCat.of H.Chart0 ≅ Γ(H.hyperScheme, H.inl.opensRange) :=
+  let _ : IsIso (H.inl.app H.inl.opensRange) := Scheme.Hom.isIso_app H.inl H.inl.opensRange le_rfl
+  (Scheme.ΓSpecIso (.of H.Chart0)).symm ≪≫
+    (Spec (.of H.Chart0)).presheaf.mapIso (eqToIso H.inl.preimage_opensRange).op ≪≫
+    (asIso (H.inl.app H.inl.opensRange)).symm
+
+theorem chart0ToOpensIso_algebraMap (a : AlgebraicNumbers) :
+    H.hyperScheme.presheaf.germ H.inl.opensRange (genericPoint H.hyperScheme)
+      ((genericPoint_eq_of_isOpenImmersion H.inl) ▸
+        ⟨genericPoint (Spec (.of H.Chart0)), rfl⟩)
+      (H.chart0ToOpensIso.hom (algebraMap AlgebraicNumbers H.Chart0 a)) =
+    SmoothCurve.constants H.hyperHom a := by
+  let U₀ := H.inl.opensRange
+  have hgen : genericPoint H.hyperScheme ∈ U₀ :=
+    (genericPoint_eq_of_isOpenImmersion H.inl) ▸
+      ⟨genericPoint (Spec (.of H.Chart0)), rfl⟩
+  let _ : IsIso (H.inl.app U₀) := Scheme.Hom.isIso_app H.inl U₀ le_rfl
+  have happ : H.hyperHom.appTop ≫ H.hyperScheme.presheaf.map (homOfLE le_top).op ≫
+      H.chart0ToOpensIso.inv =
+      H.toBase0.appTop ≫ (Scheme.ΓSpecIso (.of H.Chart0)).hom := by
+    dsimp only [chart0ToOpensIso, Iso.trans_inv, Iso.symm_inv, Iso.op, Functor.mapIso_inv,
+      asIso_inv]
+    rw [← Category.assoc, ← Category.assoc]
+    have hnat : H.hyperScheme.presheaf.map (homOfLE le_top).op ≫ H.inl.app U₀ =
+        H.inl.appTop ≫ (Spec (.of H.Chart0)).presheaf.map
+          (homOfLE (le_top : H.inl ⁻¹ᵁ U₀ ≤ ⊤)).op :=
+      H.inl.naturality (homOfLE (le_top : U₀ ≤ ⊤)).op
+    have hpre_id : (Spec (.of H.Chart0)).presheaf.map
+          (homOfLE (le_top : H.inl ⁻¹ᵁ U₀ ≤ ⊤)).op ≫
+        ((Spec (.of H.Chart0)).presheaf.mapIso (eqToIso H.inl.preimage_opensRange).op).inv =
+        𝟙 _ := by
+      change (Spec (.of H.Chart0)).presheaf.map (homOfLE (le_top : H.inl ⁻¹ᵁ U₀ ≤ ⊤)).op ≫
+        (Spec (.of H.Chart0)).presheaf.map (eqToIso H.inl.preimage_opensRange).op.inv = 𝟙 _
+      rw [← CategoryTheory.Functor.map_comp]
+      have hhom : (homOfLE (le_top : H.inl ⁻¹ᵁ U₀ ≤ ⊤)).op ≫
+          (eqToIso H.inl.preimage_opensRange).op.inv = 𝟙 (Opposite.op ⊤) := Subsingleton.elim _ _
+      rw [hhom, CategoryTheory.Functor.map_id]
+    calc H.hyperHom.appTop ≫ H.hyperScheme.presheaf.map (homOfLE le_top).op ≫
+          H.inl.app U₀ ≫ ((Spec (.of H.Chart0)).presheaf.mapIso (eqToIso H.inl.preimage_opensRange).op).inv ≫
+          (Scheme.ΓSpecIso (.of H.Chart0)).hom
+        = H.hyperHom.appTop ≫ (H.hyperScheme.presheaf.map (homOfLE le_top).op ≫ H.inl.app U₀) ≫
+            ((Spec (.of H.Chart0)).presheaf.mapIso (eqToIso H.inl.preimage_opensRange).op).inv ≫
+            (Scheme.ΓSpecIso (.of H.Chart0)).hom := by
+          simp only [Category.assoc]
+      _ = H.hyperHom.appTop ≫ H.inl.appTop ≫
+            ((Spec (.of H.Chart0)).presheaf.map (homOfLE (le_top : H.inl ⁻¹ᵁ U₀ ≤ ⊤)).op ≫
+              ((Spec (.of H.Chart0)).presheaf.mapIso (eqToIso H.inl.preimage_opensRange).op).inv) ≫
+            (Scheme.ΓSpecIso (.of H.Chart0)).hom := by
+          rw [hnat]
+          simp only [Category.assoc]
+      _ = (H.inl ≫ H.hyperHom).appTop ≫ 𝟙 _ ≫ (Scheme.ΓSpecIso (.of H.Chart0)).hom := by
+          rw [Scheme.Hom.comp_appTop, hpre_id]
+          simp only [Category.assoc]
+      _ = H.toBase0.appTop ≫ (Scheme.ΓSpecIso (.of H.Chart0)).hom := by
+          rw [H.inl_hyperHom, Category.id_comp]
+  have hbase : (Scheme.ΓSpecIso (.of AlgebraicNumbers)).inv ≫ H.toBase0.appTop ≫
+      (Scheme.ΓSpecIso (.of H.Chart0)).hom =
+      CommRingCat.ofHom (algebraMap AlgebraicNumbers H.Chart0) := by
+    dsimp only [OddHyperPoly.toBase0]
+    rw [← Category.assoc, ← Scheme.ΓSpecIso_inv_naturality, Category.assoc, Iso.inv_hom_id,
+      Category.comp_id]
+  have hsec : H.chart0ToOpensIso.hom (algebraMap AlgebraicNumbers H.Chart0 a) =
+      H.hyperScheme.presheaf.map (homOfLE le_top).op
+        (H.hyperHom.appTop ((Scheme.ΓSpecIso (.of AlgebraicNumbers)).inv a)) := by
+    have h1 := congrArg (fun f : CommRingCat.of AlgebraicNumbers ⟶ Γ(H.hyperScheme, U₀) => f a)
+      (show CommRingCat.ofHom (algebraMap AlgebraicNumbers H.Chart0) ≫ H.chart0ToOpensIso.hom =
+          (Scheme.ΓSpecIso (.of AlgebraicNumbers)).inv ≫ H.hyperHom.appTop ≫
+            H.hyperScheme.presheaf.map (homOfLE le_top).op by
+        rw [← hbase]
+        simp only [Category.assoc, ← happ]
+        simp only [Iso.inv_hom_id, Category.comp_id])
+    exact h1
+  rw [hsec]
+  have hgerm : H.hyperScheme.presheaf.germ U₀ (genericPoint H.hyperScheme) hgen
+      (H.hyperScheme.presheaf.map (homOfLE le_top).op
+        (H.hyperHom.appTop ((Scheme.ΓSpecIso (.of AlgebraicNumbers)).inv a))) =
+      H.hyperScheme.presheaf.germ ⊤ (genericPoint H.hyperScheme) trivial
+        (H.hyperHom.appTop ((Scheme.ΓSpecIso (.of AlgebraicNumbers)).inv a)) :=
+    congrArg (fun f : Γ(H.hyperScheme, ⊤) ⟶ H.hyperScheme.presheaf.stalk (genericPoint H.hyperScheme) =>
+      f (H.hyperHom.appTop ((Scheme.ΓSpecIso (.of AlgebraicNumbers)).inv a)))
+      (H.hyperScheme.presheaf.germ_res (homOfLE le_top) (genericPoint H.hyperScheme) hgen)
+  exact hgerm
+
+noncomputable def hyperSmoothCurveToHyperField :
+    (H.hyperSmoothCurve).field →ₐ[AlgebraicNumbers] HyperField H :=
+  let U₀ := H.inl.opensRange
+  letI : Nonempty (Spec (.of H.Chart0)) := inferInstance
+  letI : Nonempty U₀ := ⟨⟨H.inl (Classical.arbitrary (Spec (.of H.Chart0))),
+    Classical.arbitrary (Spec (.of H.Chart0)), rfl⟩⟩
+  have hU₀_aff : IsAffineOpen U₀ := isAffineOpen_opensRange H.inl
+  letI : IsFractionRing Γ(H.hyperScheme, U₀) H.hyperScheme.functionField :=
+    functionField_isFractionRing_of_isAffineOpen H.hyperScheme U₀ hU₀_aff
+  let φ₀ : Γ(H.hyperScheme, U₀) →+* HyperField H :=
+    (chartRingLift H.poly H.hyperX H.hyperY H.hyperY_sq_aeval).toRingHom.comp
+      H.chart0ToOpensIso.inv.hom
+  have hφ₀_inj : Function.Injective φ₀ := by
+    refine H.chartRingLift_poly_injective.comp ?_
+    intro x y hxy
+    have h := congrArg H.chart0ToOpensIso.hom hxy
+    simpa using h
+  { toRingHom := IsFractionRing.lift (A := Γ(H.hyperScheme, U₀))
+      (K := H.hyperScheme.functionField) hφ₀_inj
+    commutes' := fun a => by
+      change (IsFractionRing.lift (A := Γ(H.hyperScheme, U₀))
+        (K := H.hyperScheme.functionField) hφ₀_inj) (SmoothCurve.constants H.hyperHom a) =
+        algebraMap AlgebraicNumbers (HyperField H) a
+      rw [← H.chart0ToOpensIso_algebraMap a]
+      change (IsFractionRing.lift (A := Γ(H.hyperScheme, U₀))
+        (K := H.hyperScheme.functionField) hφ₀_inj)
+        (algebraMap Γ(H.hyperScheme, U₀) H.hyperScheme.functionField
+          (H.chart0ToOpensIso.hom (algebraMap AlgebraicNumbers H.Chart0 a))) = _
+      rw [← IsLocalization.mk'_one (M := nonZeroDivisors Γ(H.hyperScheme, U₀))
+        H.hyperScheme.functionField _, IsFractionRing.lift_mk']
+      simp only [Submonoid.coe_one, map_one, div_one]
+      dsimp only [φ₀, RingHom.comp_apply, AlgHom.toRingHom_eq_coe, RingHom.coe_coe]
+      have hinv : H.chart0ToOpensIso.inv (H.chart0ToOpensIso.hom (algebraMap AlgebraicNumbers H.Chart0 a)) =
+          algebraMap AlgebraicNumbers H.Chart0 a := by
+        change (H.chart0ToOpensIso.hom ≫ H.chart0ToOpensIso.inv) (algebraMap AlgebraicNumbers H.Chart0 a) = _
+        simp
+      rw [hinv, AlgHom.commutes] }
+
+theorem hyperSmoothCurveToHyperField_germ (s : Γ(H.hyperScheme, H.inl.opensRange))
+    (hgen : genericPoint H.hyperScheme ∈ H.inl.opensRange) :
+    H.hyperSmoothCurveToHyperField
+      (H.hyperScheme.presheaf.germ H.inl.opensRange (genericPoint H.hyperScheme) hgen s) =
+      chartRingLift H.poly H.hyperX H.hyperY H.hyperY_sq_aeval (H.chart0ToOpensIso.inv s) := by
+  let U₀ := H.inl.opensRange
+  have hU₀_ne : Nonempty U₀ :=
+    ⟨⟨H.inl (Classical.arbitrary (Spec (.of H.Chart0))),
+      Classical.arbitrary (Spec (.of H.Chart0)), rfl⟩⟩
+  have hU₀_aff : IsAffineOpen U₀ := isAffineOpen_opensRange H.inl
+  have hfrac : IsFractionRing Γ(H.hyperScheme, U₀) H.hyperScheme.functionField :=
+    @functionField_isFractionRing_of_isAffineOpen H.hyperScheme _ U₀ hU₀_aff hU₀_ne
+  let φ₀ : Γ(H.hyperScheme, U₀) →+* HyperField H :=
+    (chartRingLift H.poly H.hyperX H.hyperY H.hyperY_sq_aeval).toRingHom.comp
+      H.chart0ToOpensIso.inv.hom
+  have hφ₀_inj : Function.Injective φ₀ := by
+    refine H.chartRingLift_poly_injective.comp ?_
+    intro x y hxy
+    have h := congrArg H.chart0ToOpensIso.hom hxy
+    simpa using h
+  change (@IsFractionRing.lift Γ(H.hyperScheme, U₀) _ H.hyperScheme.functionField _
+      (HyperField H) _ (@Scheme.germToFunctionField H.hyperScheme _ U₀ hU₀_ne).hom.toAlgebra
+      hfrac φ₀ hφ₀_inj)
+    ((@Scheme.germToFunctionField H.hyperScheme _ U₀ hU₀_ne).hom.toAlgebra.algebraMap s) = _
+  rw [← @IsLocalization.mk'_one Γ(H.hyperScheme, U₀) _ (nonZeroDivisors Γ(H.hyperScheme, U₀))
+    H.hyperScheme.functionField _ (@Scheme.germToFunctionField H.hyperScheme _ U₀ hU₀_ne).hom.toAlgebra
+    hfrac s,
+    @IsFractionRing.lift_mk' Γ(H.hyperScheme, U₀) _ H.hyperScheme.functionField _
+      (HyperField H) _ (@Scheme.germToFunctionField H.hyperScheme _ U₀ hU₀_ne).hom.toAlgebra
+      hfrac φ₀ hφ₀_inj s 1]
+  simp [φ₀]
+
+noncomputable def hyperSmoothCurve_field_equiv :
+    (H.hyperSmoothCurve).field ≃ₐ[AlgebraicNumbers] HyperField H := by
+  refine AlgEquiv.ofBijective H.hyperSmoothCurveToHyperField
+    ⟨H.hyperSmoothCurveToHyperField.injective, ?_⟩
+  intro z
+  let U₀ := H.inl.opensRange
+  have hgen : genericPoint H.hyperScheme ∈ U₀ :=
+    (genericPoint_eq_of_isOpenImmersion H.inl) ▸
+      ⟨genericPoint (Spec (.of H.Chart0)), rfl⟩
+  have hofPoly_mem : ∀ P : AlgebraicNumbers[X],
+      H.ofPoly P ∈ Set.range H.hyperSmoothCurveToHyperField := by
+    intro P
+    refine ⟨H.hyperScheme.presheaf.germ U₀ (genericPoint H.hyperScheme) hgen
+      (H.chart0ToOpensIso.hom (Polynomial.aeval (cX H.poly) P)), ?_⟩
+    rw [H.hyperSmoothCurveToHyperField_germ]
+    have hinv : H.chart0ToOpensIso.inv (H.chart0ToOpensIso.hom (Polynomial.aeval (cX H.poly) P)) =
+        Polynomial.aeval (cX H.poly) P := by
+      change (H.chart0ToOpensIso.hom ≫ H.chart0ToOpensIso.inv) _ = _
+      simp
+    rw [hinv, ← Polynomial.aeval_algHom_apply
+      (chartRingLift H.poly H.hyperX H.hyperY H.hyperY_sq_aeval) (cX H.poly) P,
+      chartRingLift_cX, ← H.ofPoly_eq_aeval]
+  have hofRat_mem : ∀ r : RatFunc AlgebraicNumbers,
+      H.ofRat r ∈ Set.range H.hyperSmoothCurveToHyperField := by
+    intro r
+    induction r using RatFunc.induction_on with
+    | f P Q hQ =>
+        obtain ⟨a, ha⟩ := hofPoly_mem P
+        obtain ⟨b, hb⟩ := hofPoly_mem Q
+        refine ⟨a / b, ?_⟩
+        rw [map_div₀, ha, hb]
+        dsimp only [ofPoly]
+        rw [← map_div₀]
+  have hy_mem : H.hyperY ∈ Set.range H.hyperSmoothCurveToHyperField := by
+    refine ⟨H.hyperScheme.presheaf.germ U₀ (genericPoint H.hyperScheme) hgen
+      (H.chart0ToOpensIso.hom (cY H.poly)), ?_⟩
+    rw [H.hyperSmoothCurveToHyperField_germ]
+    have hinv : H.chart0ToOpensIso.inv (H.chart0ToOpensIso.hom (cY H.poly)) = cY H.poly := by
+      change (H.chart0ToOpensIso.hom ≫ H.chart0ToOpensIso.inv) _ = _
+      simp
+    rw [hinv, chartRingLift_cY]
+  obtain ⟨za, hza⟩ := hofRat_mem (H.coordA z)
+  obtain ⟨zb, hzb⟩ := hofRat_mem (H.coordB z)
+  obtain ⟨zy, hzy⟩ := hy_mem
+  refine ⟨za + zb * zy, ?_⟩
+  rw [map_add, map_mul, hza, hzb, hzy, ← H.hyper_decomp z]
+
+/-! ### 4e. Exact scheme genus `(H.hyperSmoothCurve).genus = g` -/
+
+noncomputable def openImmersionToOpensIso {R : Type} [CommRing R]
+    (ι : Spec (.of R) ⟶ H.hyperScheme) [IsOpenImmersion ι] :
+    CommRingCat.of R ≅ Γ(H.hyperScheme, ι.opensRange) :=
+  let _ : IsIso (ι.app ι.opensRange) := Scheme.Hom.isIso_app ι ι.opensRange le_rfl
+  (Scheme.ΓSpecIso (.of R)).symm ≪≫
+    (Spec (.of R)).presheaf.mapIso (eqToIso ι.preimage_opensRange).op ≪≫
+    (asIso (ι.app ι.opensRange)).symm
+
+noncomputable def openImmersionToFieldRingHom {R : Type} [CommRing R] [IsDomain R]
+    (ι : Spec (.of R) ⟶ H.hyperScheme) [IsOpenImmersion ι] :
+    R →+* (H.hyperSmoothCurve).field :=
+  letI : Nonempty ι.opensRange :=
+    ⟨⟨ι (genericPoint (Spec (.of R))), genericPoint (Spec (.of R)), rfl⟩⟩
+  (H.hyperScheme.germToFunctionField ι.opensRange).hom.comp
+    (H.openImmersionToOpensIso ι).hom.hom
+
+theorem openImmersionToField_algebraMap {R : Type} [CommRing R] [IsDomain R]
+    [Algebra AlgebraicNumbers R]
+    (ι : Spec (.of R) ⟶ H.hyperScheme) [IsOpenImmersion ι]
+    (hcomm : ι ≫ H.hyperHom = Spec.map (CommRingCat.ofHom (algebraMap AlgebraicNumbers R)))
+    (a : AlgebraicNumbers) :
+    H.openImmersionToFieldRingHom ι (algebraMap AlgebraicNumbers R a) =
+      algebraMap AlgebraicNumbers (H.hyperSmoothCurve).field a := by
+  let U := ι.opensRange
+  let _ : Nonempty U :=
+    ⟨⟨ι (genericPoint (Spec (.of R))), genericPoint (Spec (.of R)), rfl⟩⟩
+  have hgen : genericPoint H.hyperScheme ∈ U :=
+    (genericPoint_eq_of_isOpenImmersion ι) ▸
+      ⟨genericPoint (Spec (.of R)), rfl⟩
+  let _ : IsIso (ι.app U) := Scheme.Hom.isIso_app ι U le_rfl
+  have happ : H.hyperHom.appTop ≫ H.hyperScheme.presheaf.map (homOfLE le_top).op ≫
+      (H.openImmersionToOpensIso ι).inv =
+      (Spec.map (CommRingCat.ofHom (algebraMap AlgebraicNumbers R))).appTop ≫
+        (Scheme.ΓSpecIso (.of R)).hom := by
+    dsimp only [openImmersionToOpensIso, Iso.trans_inv, Iso.symm_inv, Iso.op, Functor.mapIso_inv,
+      asIso_inv]
+    rw [← Category.assoc, ← Category.assoc]
+    have hnat : H.hyperScheme.presheaf.map (homOfLE le_top).op ≫ ι.app U =
+        ι.appTop ≫ (Spec (.of R)).presheaf.map
+          (homOfLE (le_top : ι ⁻¹ᵁ U ≤ ⊤)).op :=
+      ι.naturality (homOfLE (le_top : U ≤ ⊤)).op
+    have hpre_id : (Spec (.of R)).presheaf.map
+          (homOfLE (le_top : ι ⁻¹ᵁ U ≤ ⊤)).op ≫
+        ((Spec (.of R)).presheaf.mapIso (eqToIso ι.preimage_opensRange).op).inv =
+        𝟙 _ := by
+      change (Spec (.of R)).presheaf.map (homOfLE (le_top : ι ⁻¹ᵁ U ≤ ⊤)).op ≫
+        (Spec (.of R)).presheaf.map (eqToIso ι.preimage_opensRange).op.inv = 𝟙 _
+      rw [← CategoryTheory.Functor.map_comp]
+      have hhom : (homOfLE (le_top : ι ⁻¹ᵁ U ≤ ⊤)).op ≫
+          (eqToIso ι.preimage_opensRange).op.inv = 𝟙 (Opposite.op ⊤) := Subsingleton.elim _ _
+      rw [hhom, CategoryTheory.Functor.map_id]
+    calc H.hyperHom.appTop ≫ H.hyperScheme.presheaf.map (homOfLE le_top).op ≫
+          ι.app U ≫ ((Spec (.of R)).presheaf.mapIso (eqToIso ι.preimage_opensRange).op).inv ≫
+          (Scheme.ΓSpecIso (.of R)).hom
+        = H.hyperHom.appTop ≫ (H.hyperScheme.presheaf.map (homOfLE le_top).op ≫ ι.app U) ≫
+            ((Spec (.of R)).presheaf.mapIso (eqToIso ι.preimage_opensRange).op).inv ≫
+            (Scheme.ΓSpecIso (.of R)).hom := by
+          simp only [Category.assoc]
+      _ = H.hyperHom.appTop ≫ ι.appTop ≫
+            ((Spec (.of R)).presheaf.map (homOfLE (le_top : ι ⁻¹ᵁ U ≤ ⊤)).op ≫
+              ((Spec (.of R)).presheaf.mapIso (eqToIso ι.preimage_opensRange).op).inv) ≫
+            (Scheme.ΓSpecIso (.of R)).hom := by
+          rw [hnat]
+          simp only [Category.assoc]
+      _ = (ι ≫ H.hyperHom).appTop ≫ 𝟙 _ ≫ (Scheme.ΓSpecIso (.of R)).hom := by
+          rw [Scheme.Hom.comp_appTop, hpre_id]
+          simp only [Category.assoc]
+      _ = (Spec.map (CommRingCat.ofHom (algebraMap AlgebraicNumbers R))).appTop ≫
+            (Scheme.ΓSpecIso (.of R)).hom := by
+          rw [hcomm, Category.id_comp]
+  have hbase : (Scheme.ΓSpecIso (.of AlgebraicNumbers)).inv ≫
+      (Spec.map (CommRingCat.ofHom (algebraMap AlgebraicNumbers R))).appTop ≫
+      (Scheme.ΓSpecIso (.of R)).hom =
+      CommRingCat.ofHom (algebraMap AlgebraicNumbers R) := by
+    rw [← Category.assoc, ← Scheme.ΓSpecIso_inv_naturality, Category.assoc, Iso.inv_hom_id,
+      Category.comp_id]
+  have hsec : (H.openImmersionToOpensIso ι).hom (algebraMap AlgebraicNumbers R a) =
+      H.hyperScheme.presheaf.map (homOfLE le_top).op
+        (H.hyperHom.appTop ((Scheme.ΓSpecIso (.of AlgebraicNumbers)).inv a)) := by
+    exact congrArg (fun f : CommRingCat.of AlgebraicNumbers ⟶ Γ(H.hyperScheme, U) => f a)
+      (show CommRingCat.ofHom (algebraMap AlgebraicNumbers R) ≫ (H.openImmersionToOpensIso ι).hom =
+          (Scheme.ΓSpecIso (.of AlgebraicNumbers)).inv ≫ H.hyperHom.appTop ≫
+            H.hyperScheme.presheaf.map (homOfLE le_top).op by
+        rw [← hbase]
+        simp only [Category.assoc, ← happ]
+        simp only [Iso.inv_hom_id, Category.comp_id])
+  change H.hyperScheme.presheaf.germ U (genericPoint H.hyperScheme) _
+    ((H.openImmersionToOpensIso ι).hom (algebraMap AlgebraicNumbers R a)) =
+    SmoothCurve.constants H.hyperHom a
+  rw [hsec]
+  exact congrArg (fun f : Γ(H.hyperScheme, ⊤) ⟶ H.hyperScheme.presheaf.stalk (genericPoint H.hyperScheme) =>
+    f (H.hyperHom.appTop ((Scheme.ΓSpecIso (.of AlgebraicNumbers)).inv a)))
+    (H.hyperScheme.presheaf.germ_res (homOfLE le_top) (genericPoint H.hyperScheme) _)
+
+noncomputable def openImmersionToFieldAlgHom {R : Type} [CommRing R] [IsDomain R]
+    [Algebra AlgebraicNumbers R]
+    (ι : Spec (.of R) ⟶ H.hyperScheme) [IsOpenImmersion ι]
+    (hcomm : ι ≫ H.hyperHom = Spec.map (CommRingCat.ofHom (algebraMap AlgebraicNumbers R))) :
+    R →ₐ[AlgebraicNumbers] (H.hyperSmoothCurve).field :=
+  { toRingHom := H.openImmersionToFieldRingHom ι
+    commutes' := H.openImmersionToField_algebraMap ι hcomm }
+
+theorem openImmersionToField_mem_localRing {R : Type} [CommRing R] [IsDomain R]
+    (ι : Spec (.of R) ⟶ H.hyperScheme) [IsOpenImmersion ι]
+    {pt : (H.hyperSmoothCurve).X} (hpt : pt ∈ ι.opensRange) (r : R) :
+    H.openImmersionToFieldRingHom ι r ∈ SmoothCurve.localRing pt := by
+  have hne : Nonempty ι.opensRange :=
+    ⟨⟨ι (genericPoint (Spec (.of R))), genericPoint (Spec (.of R)), rfl⟩⟩
+  refine ⟨H.hyperScheme.presheaf.germ ι.opensRange pt hpt ((H.openImmersionToOpensIso ι).hom r), ?_⟩
+  exact @Scheme.algebraMap_germ_eq_germToFunctionField H.hyperScheme _ ι.opensRange hne pt hpt
+    ((H.openImmersionToOpensIso ι).hom r)
+
+theorem openImmersionToField_bezout_inv_mem_localRing {R : Type} [CommRing R] [IsDomain R]
+    (ι : Spec (.of R) ⟶ H.hyperScheme) [IsOpenImmersion ι]
+    {pt : (H.hyperSmoothCurve).X} (hpt : pt ∈ ι.opensRange)
+    {a₁ d₁ a₂ d₂ : R} (hbez : a₁ * d₁ + a₂ * d₂ = 1) :
+    (∃ w ∈ SmoothCurve.localRing pt, H.openImmersionToFieldRingHom ι d₁ * w = 1) ∨
+      (∃ w ∈ SmoothCurve.localRing pt, H.openImmersionToFieldRingHom ι d₂ * w = 1) := by
+  have hne : Nonempty ι.opensRange :=
+    ⟨⟨ι (genericPoint (Spec (.of R))), genericPoint (Spec (.of R)), rfl⟩⟩
+  let ρ : R →+* ((H.hyperSmoothCurve).X.presheaf.stalk pt) :=
+    (H.hyperScheme.presheaf.germ ι.opensRange pt hpt).hom.comp (H.openImmersionToOpensIso ι).hom.hom
+  have hρ_alg : ∀ r : R,
+      algebraMap ((H.hyperSmoothCurve).X.presheaf.stalk pt) (H.hyperSmoothCurve).field (ρ r) =
+        H.openImmersionToFieldRingHom ι r := fun r =>
+    @Scheme.algebraMap_germ_eq_germToFunctionField H.hyperScheme _ ι.opensRange hne pt hpt
+      ((H.openImmersionToOpensIso ι).hom r)
+  have hunit : IsUnit (ρ d₁) ∨ IsUnit (ρ d₂) := by
+    by_contra hnot
+    obtain ⟨hnot1, hnot2⟩ := not_or.mp hnot
+    have hm1 : ρ d₁ ∈ IsLocalRing.maximalIdeal _ :=
+      (IsLocalRing.mem_maximalIdeal _).mpr (mem_nonunits_iff.mpr hnot1)
+    have hm2 : ρ d₂ ∈ IsLocalRing.maximalIdeal _ :=
+      (IsLocalRing.mem_maximalIdeal _).mpr (mem_nonunits_iff.mpr hnot2)
+    have hsum_mem : ρ a₁ * ρ d₁ + ρ a₂ * ρ d₂ ∈ IsLocalRing.maximalIdeal _ :=
+      Ideal.add_mem _ (Ideal.mul_mem_left _ (ρ a₁) hm1) (Ideal.mul_mem_left _ (ρ a₂) hm2)
+    have hone_mem : (1 : (H.hyperSmoothCurve).X.presheaf.stalk pt) ∈ IsLocalRing.maximalIdeal _ := by
+      rwa [← map_mul, ← map_mul, ← map_add, hbez, map_one] at hsum_mem
+    exact (IsLocalRing.maximalIdeal.isMaximal _).ne_top
+      ((Ideal.eq_top_iff_one _).mpr hone_mem)
+  rcases hunit with ⟨u, hu⟩ | ⟨u, hu⟩
+  · left
+    refine ⟨algebraMap ((H.hyperSmoothCurve).X.presheaf.stalk pt) (H.hyperSmoothCurve).field ↑(u⁻¹),
+      ⟨↑(u⁻¹), rfl⟩, ?_⟩
+    rw [← hρ_alg d₁, ← hu, ← map_mul, Units.mul_inv, map_one]
+  · right
+    refine ⟨algebraMap ((H.hyperSmoothCurve).X.presheaf.stalk pt) (H.hyperSmoothCurve).field ↑(u⁻¹),
+      ⟨↑(u⁻¹), rfl⟩, ?_⟩
+    rw [← hρ_alg d₂, ← hu, ← map_mul, Units.mul_inv, map_one]
+
+theorem openImmersionToField_comp {R S : Type} [CommRing R] [IsDomain R] [CommRing S] [IsDomain S]
+    (ψ : R →+* S) (j : Spec (.of S) ⟶ Spec (.of R))
+    (hj : j = Spec.map (CommRingCat.ofHom ψ)) [IsOpenImmersion j]
+    (ι : Spec (.of R) ⟶ H.hyperScheme) [IsOpenImmersion ι] (r : R) :
+    H.openImmersionToFieldRingHom (j ≫ ι) (ψ r) = H.openImmersionToFieldRingHom ι r := by
+  let U := ι.opensRange
+  let W := (j ≫ ι).opensRange
+  have hU_ne : Nonempty U :=
+    ⟨⟨ι (genericPoint (Spec (.of R))), genericPoint (Spec (.of R)), rfl⟩⟩
+  have hW_ne : Nonempty W :=
+    ⟨⟨(j ≫ ι) (genericPoint (Spec (.of S))), genericPoint (Spec (.of S)), rfl⟩⟩
+  have hWU : W ≤ U := by
+    rintro _ ⟨z, rfl⟩
+    exact ⟨j z, rfl⟩
+  let _ : IsIso (ι.app U) := Scheme.Hom.isIso_app ι U le_rfl
+  let _ : IsIso ((j ≫ ι).app W) := Scheme.Hom.isIso_app (j ≫ ι) W le_rfl
+  have hsec_eq : H.hyperScheme.presheaf.map (homOfLE hWU).op
+      ((H.openImmersionToOpensIso ι).hom r) =
+      (H.openImmersionToOpensIso (j ≫ ι)).hom (ψ r) := by
+    have hrhs : CommRingCat.ofHom ψ ≫ (H.openImmersionToOpensIso (j ≫ ι)).hom ≫ (j ≫ ι).app W =
+        CommRingCat.ofHom ψ ≫ (Scheme.ΓSpecIso (.of S)).inv ≫
+          (Spec (.of S)).presheaf.map (eqToIso (j ≫ ι).preimage_opensRange).op.hom := by
+      dsimp only [W, openImmersionToOpensIso, Iso.trans_hom, Iso.symm_hom, Functor.mapIso_hom,
+        asIso_inv]
+      simp only [Category.assoc, IsIso.inv_hom_id, Category.comp_id]
+    have hlhs : (H.openImmersionToOpensIso ι).hom ≫
+        H.hyperScheme.presheaf.map (homOfLE hWU).op ≫ (j ≫ ι).app W =
+        CommRingCat.ofHom ψ ≫ (Scheme.ΓSpecIso (.of S)).inv ≫
+          (Spec (.of S)).presheaf.map (eqToIso (j ≫ ι).preimage_opensRange).op.hom := by
+      have hnat_ι : H.hyperScheme.presheaf.map (homOfLE hWU).op ≫ ι.app W =
+          ι.app U ≫ (Spec (.of R)).presheaf.map
+            (homOfLE ((TopologicalSpace.Opens.map ι.base).monotone hWU)).op :=
+        ι.naturality (homOfLE hWU).op
+      have hiso_ι : (H.openImmersionToOpensIso ι).hom ≫ ι.app U =
+          (Scheme.ΓSpecIso (.of R)).inv ≫
+            (Spec (.of R)).presheaf.map (eqToIso ι.preimage_opensRange).op.hom := by
+        dsimp only [U, openImmersionToOpensIso, Iso.trans_hom, Iso.symm_hom, Functor.mapIso_hom,
+          asIso_inv]
+        simp only [Category.assoc, IsIso.inv_hom_id, Category.comp_id]
+      have hmap_R : (Spec (.of R)).presheaf.map (eqToIso ι.preimage_opensRange).op.hom ≫
+          (Spec (.of R)).presheaf.map
+            (homOfLE ((TopologicalSpace.Opens.map ι.base).monotone hWU)).op =
+          (Spec (.of R)).presheaf.map (homOfLE (le_top : ι ⁻¹ᵁ W ≤ ⊤)).op := by
+        rw [← CategoryTheory.Functor.map_comp]
+        congr 1
+      have hnat_j : (Spec (.of R)).presheaf.map (homOfLE (le_top : ι ⁻¹ᵁ W ≤ ⊤)).op ≫
+          j.app (ι ⁻¹ᵁ W) =
+          j.appTop ≫ (Spec (.of S)).presheaf.map
+            (homOfLE (le_top : j ⁻¹ᵁ (ι ⁻¹ᵁ W) ≤ ⊤)).op :=
+        j.naturality (homOfLE (le_top : ι ⁻¹ᵁ W ≤ ⊤)).op
+      have hbase_j : (Scheme.ΓSpecIso (.of R)).inv ≫ j.appTop =
+          CommRingCat.ofHom ψ ≫ (Scheme.ΓSpecIso (.of S)).inv := by
+        rw [hj, Scheme.ΓSpecIso_inv_naturality]
+      have hmap_S : (Spec (.of S)).presheaf.map (eqToIso (j ≫ ι).preimage_opensRange).op.hom =
+          (Spec (.of S)).presheaf.map (homOfLE (le_top : (j ≫ ι) ⁻¹ᵁ W ≤ ⊤)).op := by
+        congr 1
+      rw [hmap_S]
+      change (H.openImmersionToOpensIso ι).hom ≫
+        (H.hyperScheme.presheaf.map (homOfLE hWU).op ≫ ι.app W) ≫ j.app (ι ⁻¹ᵁ W) =
+        CommRingCat.ofHom ψ ≫ (Scheme.ΓSpecIso (.of S)).inv ≫
+          (Spec (.of S)).presheaf.map (homOfLE (le_top : j ⁻¹ᵁ (ι ⁻¹ᵁ W) ≤ ⊤)).op
+      rw [hnat_ι]
+      calc (H.openImmersionToOpensIso ι).hom ≫
+            (ι.app U ≫ (Spec (.of R)).presheaf.map
+              (homOfLE ((TopologicalSpace.Opens.map ι.base).monotone hWU)).op) ≫
+            j.app (ι ⁻¹ᵁ W)
+          = ((H.openImmersionToOpensIso ι).hom ≫ ι.app U) ≫
+              ((Spec (.of R)).presheaf.map
+                (homOfLE ((TopologicalSpace.Opens.map ι.base).monotone hWU)).op ≫
+              j.app (ι ⁻¹ᵁ W)) := by
+            simp only [Category.assoc]
+        _ = (Scheme.ΓSpecIso (.of R)).inv ≫
+              ((Spec (.of R)).presheaf.map (eqToIso ι.preimage_opensRange).op.hom ≫
+                (Spec (.of R)).presheaf.map
+                  (homOfLE ((TopologicalSpace.Opens.map ι.base).monotone hWU)).op) ≫
+              j.app (ι ⁻¹ᵁ W) := by
+            rw [hiso_ι]
+            simp only [Category.assoc]
+        _ = ((Scheme.ΓSpecIso (.of R)).inv ≫ j.appTop) ≫
+              (Spec (.of S)).presheaf.map (homOfLE (le_top : j ⁻¹ᵁ (ι ⁻¹ᵁ W) ≤ ⊤)).op := by
+            rw [hmap_R, Category.assoc, hnat_j, ← Category.assoc]
+        _ = CommRingCat.ofHom ψ ≫ (Scheme.ΓSpecIso (.of S)).inv ≫
+              (Spec (.of S)).presheaf.map (homOfLE (le_top : j ⁻¹ᵁ (ι ⁻¹ᵁ W) ≤ ⊤)).op := by
+            rw [hbase_j, Category.assoc]
+    have hmor : (H.openImmersionToOpensIso ι).hom ≫
+        H.hyperScheme.presheaf.map (homOfLE hWU).op =
+        CommRingCat.ofHom ψ ≫ (H.openImmersionToOpensIso (j ≫ ι)).hom := by
+      rw [← cancel_mono ((j ≫ ι).app W), Category.assoc, Category.assoc]
+      exact hlhs.trans hrhs.symm
+    exact congrArg (fun f : CommRingCat.of R ⟶ Γ(H.hyperScheme, W) => f r) hmor
+  change (@Scheme.germToFunctionField H.hyperScheme _ W hW_ne)
+    ((H.openImmersionToOpensIso (j ≫ ι)).hom (ψ r)) =
+    (@Scheme.germToFunctionField H.hyperScheme _ U hU_ne) ((H.openImmersionToOpensIso ι).hom r)
+  rw [← hsec_eq]
+  exact congrArg (fun f : Γ(H.hyperScheme, U) ⟶ H.hyperScheme.presheaf.stalk (genericPoint H.hyperScheme) =>
+    f ((H.openImmersionToOpensIso ι).hom r))
+    (H.hyperScheme.presheaf.germ_res (homOfLE hWU) (genericPoint H.hyperScheme) _)
+
+theorem openImmersionToFieldRingHom_congr {S : Type} [CommRing S] [IsDomain S]
+    (f₁ f₂ : Spec (.of S) ⟶ H.hyperScheme) [h₁ : IsOpenImmersion f₁] [h₂ : IsOpenImmersion f₂]
+    (heq : f₁ = f₂) (s : S) :
+    H.openImmersionToFieldRingHom f₁ s = H.openImmersionToFieldRingHom f₂ s := by
+  subst heq
+  have hinst : h₁ = h₂ := Subsingleton.elim _ _
+  subst hinst
+  rfl
+
+theorem kaehler_D_aeval {k L : Type} [Field k] [Field L] [Algebra k L]
+    (u : L) (p : k[X]) :
+    KaehlerDifferential.D k L (Polynomial.aeval u p) =
+      (Polynomial.aeval u p.derivative) • KaehlerDifferential.D k L u := by
+  induction p using Polynomial.induction_on with
+  | C a =>
+      rw [Polynomial.aeval_C, Polynomial.derivative_C, map_zero, zero_smul,
+        Derivation.map_algebraMap]
+  | add p q hp hq =>
+      rw [map_add, map_add, Polynomial.derivative_add, map_add, add_smul, hp, hq]
+  | monomial n a ih =>
+      let p := Polynomial.C a * Polynomial.X ^ n
+      have hsplit : Polynomial.C a * Polynomial.X ^ (n + 1) = p * Polynomial.X := by
+        dsimp only [p]; ring
+      have hder : (p * Polynomial.X).derivative = p.derivative * Polynomial.X + p := by
+        rw [Polynomial.derivative_mul, Polynomial.derivative_X, mul_one]
+      change KaehlerDifferential.D k L (Polynomial.aeval u (Polynomial.C a * Polynomial.X ^ (n + 1))) = _
+      rw [hsplit, hder]
+      have haev_mul : Polynomial.aeval u (p * Polynomial.X) = Polynomial.aeval u p * u := by
+        rw [map_mul, Polynomial.aeval_X]
+      have haev_der : Polynomial.aeval u (p.derivative * Polynomial.X + p) =
+          u * Polynomial.aeval u p.derivative + Polynomial.aeval u p := by
+        rw [map_add, map_mul, Polynomial.aeval_X, mul_comm]
+      rw [haev_mul, Derivation.leibniz, ih, smul_smul, haev_der, add_smul, add_comm]
+
+theorem chart_regular_form_of_coprime {h : AlgebraicNumbers[X]} [IsDomain (ChartRing h)]
+    (hcop : IsCoprime h h.derivative)
+    (ι : Spec (.of (ChartRing h)) ⟶ H.hyperScheme) [IsOpenImmersion ι]
+    (hcomm : ι ≫ H.hyperHom = Spec.map (CommRingCat.ofHom (algebraMap AlgebraicNumbers (ChartRing h))))
+    (h2v : (2 : (H.hyperSmoothCurve).field) *
+      H.openImmersionToFieldRingHom ι (cY h) ≠ 0)
+    (P : AlgebraicNumbers[X])
+    {pt : (H.hyperSmoothCurve).X} (hpt : pt ∈ ι.opensRange) :
+    ((Polynomial.aeval (H.openImmersionToFieldRingHom ι (cX h)) P) /
+      ((2 : (H.hyperSmoothCurve).field) * H.openImmersionToFieldRingHom ι (cY h))) •
+      KaehlerDifferential.D AlgebraicNumbers (H.hyperSmoothCurve).field
+        (H.openImmersionToFieldRingHom ι (cX h)) ∈
+      SmoothCurve.formsOn AlgebraicNumbers (SmoothCurve.localRing pt : Set (H.hyperSmoothCurve).field) := by
+  let φ : ChartRing h →ₐ[AlgebraicNumbers] (H.hyperSmoothCurve).field :=
+    H.openImmersionToFieldAlgHom ι hcomm
+  let u : (H.hyperSmoothCurve).field := φ (cX h)
+  let v : (H.hyperSmoothCurve).field := φ (cY h)
+  have h2v' : (2 : (H.hyperSmoothCurve).field) * v ≠ 0 := h2v
+  have hv_sq : v ^ 2 = Polynomial.aeval u h := by
+    dsimp only [u, v]
+    rw [← map_pow, cY_sq, Polynomial.aeval_algHom_apply]
+  have hD_rel : ((2 : (H.hyperSmoothCurve).field) * v) •
+      KaehlerDifferential.D AlgebraicNumbers (H.hyperSmoothCurve).field v =
+      (Polynomial.aeval u h.derivative) •
+        KaehlerDifferential.D AlgebraicNumbers (H.hyperSmoothCurve).field u := by
+    have h1 := congrArg (KaehlerDifferential.D AlgebraicNumbers (H.hyperSmoothCurve).field) hv_sq
+    rw [sq, Derivation.leibniz, kaehler_D_aeval] at h1
+    rw [two_mul, add_smul]
+    exact h1
+  obtain ⟨A, B, hAB⟩ := hcop
+  have h2_ne : (2 : AlgebraicNumbers) ≠ 0 := two_ne_zero
+  let halfR : ChartRing h := algebraMap AlgebraicNumbers (ChartRing h) ((2 : AlgebraicNumbers)⁻¹)
+  let a₁ : ChartRing h := halfR * (Polynomial.aeval (cX h) A * cY h)
+  let d₁ : ChartRing h := (2 : ChartRing h) * cY h
+  let a₂ : ChartRing h := Polynomial.aeval (cX h) B
+  let d₂ : ChartRing h := Polynomial.aeval (cX h) h.derivative
+  have hbez : a₁ * d₁ + a₂ * d₂ = 1 := by
+    dsimp only [a₁, d₁, a₂, d₂]
+    have hhalf_two : halfR * (2 : ChartRing h) = 1 := by
+      dsimp only [halfR]
+      rw [← map_ofNat (algebraMap AlgebraicNumbers (ChartRing h)) 2, ← map_mul,
+        inv_mul_cancel₀ h2_ne, map_one]
+    have hsm : halfR * (Polynomial.aeval (cX h) A * cY h) * ((2 : ChartRing h) * cY h) =
+        Polynomial.aeval (cX h) A * (cY h) ^ 2 := by
+      calc halfR * (Polynomial.aeval (cX h) A * cY h) * ((2 : ChartRing h) * cY h)
+          = (halfR * (2 : ChartRing h)) * (Polynomial.aeval (cX h) A * (cY h) ^ 2) := by ring
+        _ = Polynomial.aeval (cX h) A * (cY h) ^ 2 := by rw [hhalf_two, one_mul]
+    rw [hsm, cY_sq, ← map_mul, ← map_mul, ← map_add, hAB, map_one]
+  have hu_mem : u ∈ SmoothCurve.localRing pt :=
+    H.openImmersionToField_mem_localRing ι hpt (cX h)
+  have hv_mem : v ∈ SmoothCurve.localRing pt :=
+    H.openImmersionToField_mem_localRing ι hpt (cY h)
+  have hP_mem : Polynomial.aeval u P ∈ SmoothCurve.localRing pt := by
+    have heq : Polynomial.aeval u P = H.openImmersionToFieldRingHom ι (Polynomial.aeval (cX h) P) :=
+      Polynomial.aeval_algHom_apply φ (cX h) P
+    rw [heq]
+    exact H.openImmersionToField_mem_localRing ι hpt _
+  rcases H.openImmersionToField_bezout_inv_mem_localRing ι hpt hbez with
+    ⟨w, hw_mem, hw_eq⟩ | ⟨w, hw_mem, hw_eq⟩
+  · have hd₁ : H.openImmersionToFieldRingHom ι d₁ = (2 : (H.hyperSmoothCurve).field) * v := by
+      dsimp only [d₁, v, φ, openImmersionToFieldAlgHom, AlgHom.coe_mk]
+      rw [map_mul, map_ofNat]
+    rw [hd₁] at hw_eq
+    have hdiv : Polynomial.aeval u P / ((2 : (H.hyperSmoothCurve).field) * v) =
+        Polynomial.aeval u P * w := by
+      rw [div_eq_iff h2v']
+      calc Polynomial.aeval u P = Polynomial.aeval u P * (((2 : (H.hyperSmoothCurve).field) * v) * w) := by
+            rw [hw_eq, mul_one]
+        _ = Polynomial.aeval u P * w * ((2 : (H.hyperSmoothCurve).field) * v) := by ring
+    change (Polynomial.aeval u P / ((2 : (H.hyperSmoothCurve).field) * v)) •
+      KaehlerDifferential.D AlgebraicNumbers (H.hyperSmoothCurve).field u ∈ _
+    rw [hdiv]
+    exact Submodule.subset_span ⟨Polynomial.aeval u P * w,
+      (SmoothCurve.localRing pt).mul_mem hP_mem hw_mem, u, hu_mem, rfl⟩
+  · have hd₂ : H.openImmersionToFieldRingHom ι d₂ = Polynomial.aeval u h.derivative := by
+      change φ (Polynomial.aeval (cX h) h.derivative) = _
+      exact (Polynomial.aeval_algHom_apply φ (cX h) h.derivative).symm
+    rw [hd₂] at hw_eq
+    have hDu : KaehlerDifferential.D AlgebraicNumbers (H.hyperSmoothCurve).field u =
+        (w * ((2 : (H.hyperSmoothCurve).field) * v)) •
+          KaehlerDifferential.D AlgebraicNumbers (H.hyperSmoothCurve).field v := by
+      have h1 := congrArg (w • ·) hD_rel
+      rw [smul_smul, smul_smul, mul_comm w (Polynomial.aeval u h.derivative), hw_eq, one_smul] at h1
+      exact h1.symm
+    change (Polynomial.aeval u P / ((2 : (H.hyperSmoothCurve).field) * v)) •
+      KaehlerDifferential.D AlgebraicNumbers (H.hyperSmoothCurve).field u ∈ _
+    rw [hDu, smul_smul]
+    have hsc : (Polynomial.aeval u P / ((2 : (H.hyperSmoothCurve).field) * v)) *
+        (w * ((2 : (H.hyperSmoothCurve).field) * v)) =
+        Polynomial.aeval u P * w := by
+      calc (Polynomial.aeval u P / ((2 : (H.hyperSmoothCurve).field) * v)) *
+            (w * ((2 : (H.hyperSmoothCurve).field) * v))
+          = (Polynomial.aeval u P / ((2 : (H.hyperSmoothCurve).field) * v) *
+              ((2 : (H.hyperSmoothCurve).field) * v)) * w := by ring
+        _ = Polynomial.aeval u P * w := by rw [div_mul_cancel₀ _ h2v']
+    rw [hsc]
+    exact Submodule.subset_span ⟨Polynomial.aeval u P * w,
+      (SmoothCurve.localRing pt).mul_mem hP_mem hw_mem, v, hv_mem, rfl⟩
+
+set_option maxHeartbeats 600000 in
+theorem hyperSmoothCurve_genus_eq_of_finite
+    [Module.Finite AlgebraicNumbers (H.hyperSmoothCurve).forms] :
+    (H.hyperSmoothCurve).genus = g := by
+  let e := H.hyperSmoothCurve_field_equiv
+  have hle : (H.hyperSmoothCurve).genus ≤ g :=
+    H.smoothCurve_genus_le_of_algEquiv_hyperField H.hyperSmoothCurve e
+  let xF : (H.hyperSmoothCurve).field := H.openImmersionToFieldRingHom H.inl (cX H.poly)
+  let yF : (H.hyperSmoothCurve).field := H.openImmersionToFieldRingHom H.inl (cY H.poly)
+  let uF : (H.hyperSmoothCurve).field := H.openImmersionToFieldRingHom H.inr (cX H.infPoly)
+  let vF : (H.hyperSmoothCurve).field := H.openImmersionToFieldRingHom H.inr (cY H.infPoly)
+  have hinl_apply : ∀ r : H.Chart0,
+      e (H.openImmersionToFieldRingHom H.inl r) =
+        chartRingLift H.poly H.hyperX H.hyperY H.hyperY_sq_aeval r := by
+    intro r
+    have hgen : genericPoint H.hyperScheme ∈ H.inl.opensRange :=
+      (genericPoint_eq_of_isOpenImmersion H.inl) ▸
+        ⟨genericPoint (Spec (.of H.Chart0)), rfl⟩
+    have hg := H.hyperSmoothCurveToHyperField_germ ((H.openImmersionToOpensIso H.inl).hom r) hgen
+    have heq_arg : H.openImmersionToFieldRingHom H.inl r =
+        H.hyperScheme.presheaf.germ H.inl.opensRange (genericPoint H.hyperScheme) hgen
+          ((H.openImmersionToOpensIso H.inl).hom r) := rfl
+    change H.hyperSmoothCurveToHyperField (H.openImmersionToFieldRingHom H.inl r) = _
+    rw [heq_arg, hg]
+    have hinv : H.chart0ToOpensIso.inv ((H.openImmersionToOpensIso H.inl).hom r) = r := by
+      change (H.chart0ToOpensIso.hom ≫ H.chart0ToOpensIso.inv) r = r
+      simp
+    rw [hinv]
+  have hexF : e xF = H.hyperX := by
+    dsimp only [xF]
+    rw [hinl_apply, chartRingLift_cX]
+  have heyF : e yF = H.hyperY := by
+    dsimp only [yF]
+    rw [hinl_apply, chartRingLift_cY]
+  have h2yF : (2 : (H.hyperSmoothCurve).field) * yF ≠ 0 := by
+    intro h0
+    have hm := congrArg e h0
+    rw [map_mul, map_ofNat, heyF, map_zero] at hm
+    exact H.two_mul_hyperY_ne_zero hm
+  have hpush : H.j0 ≫ H.inl = H.jInf ≫ H.inr := pushout.condition
+  have hu_ov : uF = H.openImmersionToFieldRingHom (H.j0 ≫ H.inl) H.overlapU := by
+    have h1 := (H.openImmersionToField_comp H.glueHomInf.toRingHom H.jInf rfl H.inr
+      (cX H.infPoly)).symm
+    have h2 := H.openImmersionToFieldRingHom_congr (H.j0 ≫ H.inl) (H.jInf ≫ H.inr) hpush
+      (H.glueHomInf.toRingHom (cX H.infPoly))
+    dsimp only [uF]
+    rw [h1, ← h2]
+    congr 1
+    exact H.glueHomInf_cX
+  have hxu : xF * uF = 1 := by
+    have hx_ov : xF = H.openImmersionToFieldRingHom (H.j0 ≫ H.inl)
+        (algebraMap H.Chart0 H.OverlapRing (cX H.poly)) :=
+      (H.openImmersionToField_comp (algebraMap H.Chart0 H.OverlapRing) H.j0 rfl H.inl
+        (cX H.poly)).symm
+    rw [hx_ov, hu_ov, ← map_mul, H.overlapX_mul_overlapU, map_one]
+  have hv_eq : vF = yF * uF ^ (g + 1) := by
+    have hy_ov : yF = H.openImmersionToFieldRingHom (H.j0 ≫ H.inl)
+        (algebraMap H.Chart0 H.OverlapRing (cY H.poly)) :=
+      (H.openImmersionToField_comp (algebraMap H.Chart0 H.OverlapRing) H.j0 rfl H.inl
+        (cY H.poly)).symm
+    have hv_ov : vF = H.openImmersionToFieldRingHom (H.j0 ≫ H.inl) H.overlapV := by
+      have h1 := (H.openImmersionToField_comp H.glueHomInf.toRingHom H.jInf rfl H.inr
+        (cY H.infPoly)).symm
+      have h2 := H.openImmersionToFieldRingHom_congr (H.j0 ≫ H.inl) (H.jInf ≫ H.inr) hpush
+        (H.glueHomInf.toRingHom (cY H.infPoly))
+      dsimp only [vF]
+      rw [h1, ← h2]
+      congr 1
+      exact H.glueHomInf_cY
+    rw [hv_ov, hy_ov, hu_ov, ← map_pow, ← map_mul]
+    rfl
+  have huF_ne : uF ≠ 0 := right_ne_zero_of_mul_eq_one hxu
+  have h2vF : (2 : (H.hyperSmoothCurve).field) * vF ≠ 0 := by
+    rw [hv_eq, ← mul_assoc]
+    exact mul_ne_zero h2yF (pow_ne_zero (g + 1) huF_ne)
+  have hDx_du : KaehlerDifferential.D AlgebraicNumbers (H.hyperSmoothCurve).field xF =
+      (- (xF ^ 2)) • KaehlerDifferential.D AlgebraicNumbers (H.hyperSmoothCurve).field uF := by
+    have hD1 : KaehlerDifferential.D AlgebraicNumbers (H.hyperSmoothCurve).field (xF * uF) = 0 := by
+      rw [hxu, Derivation.map_one_eq_zero]
+    rw [Derivation.leibniz] at hD1
+    have hmul := congrArg (xF • ·) hD1
+    rw [smul_add, smul_zero, smul_smul, smul_smul, hxu, one_smul,
+      ← sq, add_comm, add_eq_zero_iff_eq_neg, ← neg_smul] at hmul
+    exact hmul
+  let ω : Fin g → Ω[(H.hyperSmoothCurve).field⁄AlgebraicNumbers] := fun j =>
+    ((xF ^ (j : ℕ)) / ((2 : (H.hyperSmoothCurve).field) * yF)) •
+      KaehlerDifferential.D AlgebraicNumbers (H.hyperSmoothCurve).field xF
+  have hω_mem : ∀ j : Fin g, ω j ∈ (H.hyperSmoothCurve).forms := by
+    intro j
+    rw [SmoothCurve.forms, Submodule.mem_iInf]
+    intro pt
+    rcases H.hyperScheme_eq_inl_or_inr pt with ⟨q, hq⟩ | ⟨q, hq⟩
+    · subst hq
+      have hpt : (H.inl q : (H.hyperSmoothCurve).X) ∈ H.inl.opensRange := ⟨q, rfl⟩
+      have hPj : xF ^ (j : ℕ) = Polynomial.aeval xF ((Polynomial.X : AlgebraicNumbers[X]) ^ (j : ℕ)) := by
+        simp
+      dsimp only [ω]
+      rw [hPj]
+      exact H.chart_regular_form_of_coprime H.isCoprime_poly_derivative H.inl H.inl_hyperHom
+        h2yF ((Polynomial.X : AlgebraicNumbers[X]) ^ (j : ℕ)) hpt
+    · subst hq
+      have hpt : (H.inr q : (H.hyperSmoothCurve).X) ∈ H.inr.opensRange := ⟨q, rfl⟩
+      have hω_inf : ω j =
+          ((Polynomial.aeval uF (- ((Polynomial.X : AlgebraicNumbers[X]) ^ (g - 1 - (j : ℕ))))) /
+            ((2 : (H.hyperSmoothCurve).field) * vF)) •
+            KaehlerDifferential.D AlgebraicNumbers (H.hyperSmoothCurve).field uF := by
+        dsimp only [ω]
+        rw [hDx_du, smul_smul]
+        congr 1
+        have haev : Polynomial.aeval uF (- ((Polynomial.X : AlgebraicNumbers[X]) ^ (g - 1 - (j : ℕ)))) =
+            - (uF ^ (g - 1 - (j : ℕ))) := by simp
+        rw [haev, div_mul_eq_mul_div, div_eq_div_iff h2yF h2vF, hv_eq]
+        have hexp : g + 1 = ((j : ℕ) + 2) + (g - 1 - (j : ℕ)) := by omega
+        have hu_split : uF ^ (g + 1) = uF ^ ((j : ℕ) + 2) * uF ^ (g - 1 - (j : ℕ)) := by
+          rw [hexp, pow_add]
+        have hxu_pow : xF ^ (j : ℕ) * xF ^ 2 * uF ^ ((j : ℕ) + 2) = 1 := by
+          rw [← pow_add, ← mul_pow, hxu, one_pow]
+        calc xF ^ (j : ℕ) * (- (xF ^ 2)) * (2 * (yF * uF ^ (g + 1)))
+            = - ((xF ^ (j : ℕ) * xF ^ 2 * uF ^ ((j : ℕ) + 2)) *
+                (uF ^ (g - 1 - (j : ℕ)) * (2 * yF))) := by
+              rw [hu_split]; ring
+          _ = - (uF ^ (g - 1 - (j : ℕ))) * (2 * yF) := by
+              rw [hxu_pow, one_mul]; ring
+      rw [hω_inf]
+      exact H.chart_regular_form_of_coprime H.isCoprime_infPoly_derivative H.inr H.inr_hyperHom
+        h2vF (- (Polynomial.X ^ (g - 1 - (j : ℕ)))) hpt
+  let ωSub : Fin g → (H.hyperSmoothCurve).forms := fun j => ⟨ω j, hω_mem j⟩
+  have hli : LinearIndependent AlgebraicNumbers ωSub := by
+    rw [Fintype.linearIndependent_iff]
+    intro c hc
+    have hc_val : (∑ j : Fin g, c j • ω j) = 0 := by
+      have h1 := congrArg Subtype.val hc
+      simpa using h1
+    let ΦC : Ω[(H.hyperSmoothCurve).field⁄AlgebraicNumbers] →ₗ[AlgebraicNumbers]
+        (H.hyperSmoothCurve).field :=
+      ((H.pulledHyperDeriv e).liftKaehlerDifferential).restrictScalars AlgebraicNumbers
+    have hΦ_ω : ∀ j : Fin g, e (ΦC (ω j)) = (H.hyperX ^ (j : ℕ)) / ((2 : HyperField H) * H.hyperY) := by
+      intro j
+      dsimp only [ΦC, ω, LinearMap.coe_restrictScalars]
+      rw [map_smul, Derivation.liftKaehlerDifferential_comp_D, smul_eq_mul, map_mul,
+        map_div₀, map_pow, map_mul, map_ofNat, hexF, heyF, H.pulledHyperDeriv_apply,
+        e.apply_symm_apply, hexF, H.hyperDerivFun_hyperX, mul_one]
+    have hsum_hyper : ∑ j : Fin g, c j • H.ofPoly (Polynomial.X ^ (j : ℕ)) = 0 := by
+      have happ := congrArg (fun η => ((2 : HyperField H) * H.hyperY) * e (ΦC η)) hc_val
+      simp only [map_zero, mul_zero, map_sum, LinearMap.map_smul_of_tower, Finset.mul_sum] at happ
+      refine Eq.trans (Finset.sum_congr rfl fun j _ => ?_) happ
+      rw [Algebra.smul_def, Algebra.smul_def, map_mul, AlgEquiv.commutes, hΦ_ω j]
+      have hcancel : ((2 : HyperField H) * H.hyperY) *
+          (algebraMap AlgebraicNumbers (HyperField H) (c j) *
+            (H.hyperX ^ (j : ℕ) / ((2 : HyperField H) * H.hyperY))) =
+          algebraMap AlgebraicNumbers (HyperField H) (c j) * H.hyperX ^ (j : ℕ) := by
+        calc ((2 : HyperField H) * H.hyperY) *
+              (algebraMap AlgebraicNumbers (HyperField H) (c j) *
+                (H.hyperX ^ (j : ℕ) / ((2 : HyperField H) * H.hyperY)))
+            = algebraMap AlgebraicNumbers (HyperField H) (c j) *
+                (((2 : HyperField H) * H.hyperY) *
+                  (H.hyperX ^ (j : ℕ) / ((2 : HyperField H) * H.hyperY))) := by ring
+          _ = algebraMap AlgebraicNumbers (HyperField H) (c j) * H.hyperX ^ (j : ℕ) := by
+              rw [mul_div_cancel₀ _ H.two_mul_hyperY_ne_zero]
+      rw [hcancel, H.ofPoly_eq_aeval, map_pow, Polynomial.aeval_X]
+    have hpoly_zero : (∑ j : Fin g, Polynomial.C (c j) * Polynomial.X ^ (j : ℕ)) = 0 := by
+      have hof : H.ofPoly (∑ j : Fin g, Polynomial.C (c j) * Polynomial.X ^ (j : ℕ)) =
+          ∑ j : Fin g, c j • H.ofPoly (Polynomial.X ^ (j : ℕ)) := by
+        simp only [H.ofPoly_eq_aeval, map_sum, map_mul, Polynomial.aeval_C, Algebra.smul_def]
+      rw [← hof] at hsum_hyper
+      have hca := congrArg H.coordA
+        (show H.ofRat (algebraMap AlgebraicNumbers[X] (RatFunc AlgebraicNumbers)
+              (∑ j : Fin g, Polynomial.C (c j) * Polynomial.X ^ (j : ℕ))) +
+            H.ofRat 0 * H.hyperY =
+            H.ofRat 0 + H.ofRat 0 * H.hyperY by
+          simpa [ofPoly] using hsum_hyper)
+      rw [H.coordA_ofRat_add_mul_Y, H.coordA_ofRat_add_mul_Y,
+        ← map_zero (algebraMap AlgebraicNumbers[X] (RatFunc AlgebraicNumbers))] at hca
+      exact RatFunc.algebraMap_injective _ hca
+    intro i
+    have hcoeff := congrArg (fun P : AlgebraicNumbers[X] => P.coeff (i : ℕ)) hpoly_zero
+    simp only [Polynomial.finsetSum_coeff, Polynomial.coeff_C_mul, Polynomial.coeff_X_pow,
+      mul_ite, mul_one, mul_zero, Polynomial.coeff_zero] at hcoeff
+    have hfin_sum : (∑ x : Fin g, if (i : ℕ) = (x : ℕ) then c x else 0) = c i := by
+      rw [Finset.sum_eq_single i]
+      · simp
+      · intro b _ hbi
+        exact ite_eq_right_iff.mpr (fun hEq => False.elim (hbi (Fin.ext hEq.symm)))
+      · intro hi
+        exact False.elim (hi (Finset.mem_univ i))
+    rwa [hfin_sum] at hcoeff
+  have hge : g ≤ (H.hyperSmoothCurve).genus := by
+    simpa [SmoothCurve.genus] using hli.fintype_card_le_finrank
+  exact le_antisymm hle hge
+
+instance moduleFinite_hyperSmoothCurve_forms :
+    Module.Finite AlgebraicNumbers (H.hyperSmoothCurve).forms :=
+  H.smoothCurve_forms_finite_of_algEquiv_hyperField H.hyperSmoothCurve
+    H.hyperSmoothCurve_field_equiv
+
+/-- **Exact Scheme Genus Theorem for Arbitrary-Genus Hyperelliptic Curves**:
+for every `g : ℕ` and every `H : OddHyperPoly g`, the glued two-chart smooth proper curve
+`H.hyperSmoothCurve : SmoothCurve AlgebraicNumbers` satisfies
+`(H.hyperSmoothCurve).genus = g`. -/
+theorem hyperSmoothCurve_genus_eq : (H.hyperSmoothCurve).genus = g :=
+  H.hyperSmoothCurve_genus_eq_of_finite
+
+end OddHyperPoly
+
+end TruthMines.HyperellipticRiemannRochAndPlaneGenus
