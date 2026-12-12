@@ -95,6 +95,9 @@ a clique search. The 49 rows on ten symbols implement the construction of
 [Janiszczak and Staszewski, Theorem 5(1)](https://citeseerx.ist.psu.edu/document?doi=3cf275733b38125cb7fb84853cb0bf562bf78d73&repid=rep1&type=pdf#page=5).
 Both auxiliary sizes are known.
 
+[Affine contraction](Contraction.md) improves eight more entries in
+the same table at lengths one below a prime.
+
 ## Why simultaneous insertion works
 
 Work in a quadratic extension $E/K$ with $|K|=q$. Choose a generator $g$
