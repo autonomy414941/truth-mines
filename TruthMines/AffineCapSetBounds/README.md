@@ -1,9 +1,13 @@
-# Affine Ternary Cap-Set Lower Bounds (`13 ≤ d ≤ 22`) and Centroid Reflection-Lift Obstructions
+# Affine ternary cap sets and reflection-lift obstructions
 
-Pure-kernel Lean 4 formalization establishing **ten new explicit cap-set lower bounds** in the
-ternary affine geometry $\mathrm{AG}(d, 3) = \mathbb{F}_3^d$ across every dimension
-$13 \le d \le 22$—strictly surpassing the dynamic-programming closure of all published bounds
-and 2025–2026 preprints—together with an **affine-centroid reflection-lift obstruction** explaining
+[Secant colourings and projective caps](SecantBounds.md) gives the checked
+bounds in dimension 12 and dimensions 14 through 22, including a 13,048-point
+cap in dimension 12 and a 35,840,000-point cap in dimension 22. The symmetric
+witnesses in dimensions 16 and 22 give projective caps in
+$\mathrm{PG}(15,3)$ and $\mathrm{PG}(21,3)$.
+
+The modules below supply the ingredients and earlier benchmarks. The
+**affine-centroid reflection-lift obstruction** explains
 why noncentral affine codimension-$2$ sections of the classical $112$-, $236$-, and $512$-caps
 cannot be lifted by Holden's codimension-$2$ reflection operator $R_2$.
 
@@ -23,17 +27,17 @@ cannot be lifted by Holden's codimension-$2$ reflection operator $R_2$.
   $2,432$-cap `edelCapTen` with its $1,068$-point tangent-ovoid noncentral section.
 - `NoncentralSubstitutionRecords.lean`: Holden's $5,744$-cap (`exists_holdenCapEleven`, section
   $2,304$), Edel's $12,928$-cap `edelCapTwelve` (orthogonal sections $5,232$, $5,184$, $2,097$),
-  all ten new cap-set record theorems in $\mathrm{AG}(13, 3)$ through $\mathrm{AG}(22, 3)$
+  the earlier cap-set lower bounds in $\mathrm{AG}(13, 3)$ through $\mathrm{AG}(22, 3)$
   (`exists_capThirteenRecord` through `exists_capTwentyTwoRecord`, including central symmetry and
   origin-avoidance in dimension $14$ giving a $29,952$-cap in $\mathrm{PG}(13, 3)$), and the
   affine-centroid reflection-lift obstruction theorem
   `hillCap_affine_reflectionLift_le_fiveHundredTwelve`.
-- `Questions.lean`: frontier registry declarations for the ten new bounds, the reflection-lift
+- `Questions.lean`: frontier registry declarations for the ten earlier bounds, the reflection-lift
   obstruction, and open thresholds in dimensions $7$ and $10$.
 
-## Summary of Certified Lower Bounds ($13 \le d \le 22$)
+## Earlier certified bounds ($13 \le d \le 22$)
 
-| Dimension $d$ | Prior Best Closure | New Bound | Gain | Main Theorem |
+| Dimension $d$ | Product benchmark | Certified size | Gain | Main Theorem |
 |---:|---:|---:|---:|:---|
 | $13$ | $26,432$ | **$27,200$** | $+768$ | `capSetThirteenLowerBound_proved` |
 | $14$ | $57,344$ | **$59,904$** | $+2,560$ | `capSetFourteenLowerBound_proved` |
@@ -51,6 +55,6 @@ cannot be lifted by Holden's codimension-$2$ reflection operator $R_2$.
 - B. Romera-Paredes et al., *Mathematical discoveries from program search with large language models*, Nature **625** (2024), 468–475.
 - Y. Edel, *Extensions of generalized product caps*, Des. Codes Cryptogr. **31** (2004), 5–14.
 - J. Bierbrauer and Y. Edel, *Large caps in projective Galois spaces*, 2012.
-- K. Karapetyan, *On complete caps in $\mathrm{AG}(n, 3)$*, Proc. CSIT 2025, 42–45.
+- I. Karapetyan and K. Karapetyan, [*About Some Large Cap Sets*](https://www.csit.am/2025/proceedings/DMCA/DMCA_2.pdf), Proc. CSIT 2025.
 - I. Karapetyan and K. Karapetyan, *New lower bounds on the size of complete caps in $\mathrm{AG}(n, 3)$*, `arXiv:2601.16917` (January 2026).
-- M. Holden, *New lower bounds for cap sets*, `arXiv:2611.19543` (November 2026).
+- M. Holden, [*Large caps in $\mathbb F_3^9$ and $\mathbb F_3^{11}$*](https://arxiv.org/abs/2611.19543) (November 2026).
