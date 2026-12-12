@@ -116,7 +116,7 @@ private theorem outside_minor_ne_zero (v : Matrix (Fin 8) (Fin 5) F) (hv : IsArc
 
 set_option maxRecDepth 4096 in
 /-- The raw determinants of any eight-point arc give full rank when 12 is invertible. -/
-theorem eight_point_full_row_rank (v : Matrix (Fin 8) (Fin 5) F) (hv : IsArc v)
+theorem arc8_full_row_rank (v : Matrix (Fin 8) (Fin 5) F) (hv : IsArc v)
     (h12 : (12 : F) ≠ 0) :
     (chowdhury (b := 4) v 1).rank = Fintype.card (Row 8 4) := by
   classical

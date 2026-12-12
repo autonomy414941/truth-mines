@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.ChowdhuryArcMatrixRankSeparation.NineCensus
+public import TruthMines.ChowdhuryArcMatrixRankSeparation.Census9
 
 /-! # Projective equivalences for all normalized nine-field arcs
 
@@ -12,17 +12,17 @@ in the same ternary field representation as the census. -/
 
 namespace TruthMines.ChowdhuryArcMatrixRankSeparation
 
-def orbitRep : Fin 2 → List NinePoint := ![[(1,1), (2,8), (3,4), (4,5), (5,6)],
+def orbitRep : Fin 2 → List K9Point := ![[(1,1), (2,8), (3,4), (4,5), (5,6)],
   [(1,1), (2,5), (3,8), (4,3), (5,7)]]
 
-structure NineOrbit where
-  key : List NinePoint
+structure K9Orbit where
+  key : List K9Point
   representative : Fin 2
   perm : ℕ
   ambient : ℕ
   scalars : ℕ
 
-def nineOrbits : List NineOrbit := [
+def orbits9 : List K9Orbit := [
   ⟨[(1,1), (2,3), (3,2), (4,7), (7,5)], 0, 0x75416230, 0x1111100030004005000000007, 0x84133856⟩,
   ⟨[(1,1), (2,3), (3,2), (4,8), (6,5)], 0, 0x56730241, 0x7030000008000000401000, 0x84151468⟩,
   ⟨[(1,1), (2,3), (3,2), (5,6), (8,4)], 0, 0x65703421, 0x70003000000800000410000, 0x48115648⟩,
@@ -341,8 +341,8 @@ def nineOrbits : List NineOrbit := [
 
 set_option maxRecDepth 20000 in
 /-- The two projective representatives cover 210 and 105 sorted normalized tails. -/
-theorem nineOrbitSizes :
-    (nineOrbits.filter (fun d => d.representative == 0)).length = 210 ∧
-    (nineOrbits.filter (fun d => d.representative == 1)).length = 105 := by decide +kernel
+theorem orbitSizes9 :
+    (orbits9.filter (fun d => d.representative == 0)).length = 210 ∧
+    (orbits9.filter (fun d => d.representative == 1)).length = 105 := by decide +kernel
 
 end TruthMines.ChowdhuryArcMatrixRankSeparation

@@ -1,7 +1,7 @@
 module
 
-public import TruthMines.ChowdhuryArcMatrixRankSeparation.NineMinors
-public import TruthMines.ChowdhuryArcMatrixRankSeparation.NineField
+public import TruthMines.ChowdhuryArcMatrixRankSeparation.Minors9
+public import TruthMines.ChowdhuryArcMatrixRankSeparation.Field9
 import Mathlib.LinearAlgebra.Matrix.Block
 
 /-!
@@ -52,7 +52,7 @@ def sparseRow (l : List (Fin n × K9)) : Fin n → K9 :=
 def L (d : RankFactor n) : Matrix (Fin n) (Fin n) K9 := .of fun i => sparseRow d.lower[i.val]!
 
 def U (d : RankFactor n) : Matrix (Fin n) (Fin n) K9 :=
-  .of fun i j => nine ((d.upper[i.val]! >>> (4*j.val)) &&& 15)
+  .of fun i j => decodeK9 ((d.upper[i.val]! >>> (4*j.val)) &&& 15)
 
 def productEntry (d : RankFactor n) (i j : Fin n) : K9 :=
   (d.lower[i.val]!.map fun p => p.2 * d.U p.1 j).sum

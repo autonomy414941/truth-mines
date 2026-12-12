@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.ChowdhuryArcMatrixRankSeparation.NineOrbitData
+public import TruthMines.ChowdhuryArcMatrixRankSeparation.OrbitData9
 
 /-! # Exhaustive coverage of the normalized nine-element frames
 
@@ -15,10 +15,10 @@ namespace TruthMines.ChowdhuryArcMatrixRankSeparation
 set_option maxRecDepth 200000
 set_option maxHeartbeats 0
 
-private def remaining (p : List NinePoint) : List (List NinePoint) :=
+private def remaining (p : List K9Point) : List (List K9Point) :=
   (extend p).flatMap fun q => (extend q).flatMap extend
 
-private def keys := nineOrbits.map NineOrbit.key
+private def keys := orbits9.map K9Orbit.key
 
 private def chunk (offset size : ℕ) := (keys.drop offset).take size
 
@@ -109,9 +109,9 @@ private theorem combined :
     [] = keys := by decide +kernel
 
 /-- The normalized census coincides in order with the keys of the projective orbit certificates. -/
-theorem nineCensus_eq_orbitKeys : nineCensus = nineOrbits.map NineOrbit.key := by
-  have h : nineCensus = (extend [(1,1)]).flatMap remaining := by
-    simp [nineCensus, prefixes, List.flatMap_assoc]
+theorem census9_eq_orbitKeys : census9 = orbits9.map K9Orbit.key := by
+  have h : census9 = (extend [(1,1)]).flatMap remaining := by
+    simp [census9, prefixes, List.flatMap_assoc]
     rfl
   rw [h, first_column]
   simp only [List.flatMap_cons, List.flatMap_nil,

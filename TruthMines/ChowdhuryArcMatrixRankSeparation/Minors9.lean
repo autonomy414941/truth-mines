@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.ChowdhuryArcMatrixRankSeparation.Frame
-public import TruthMines.ChowdhuryArcMatrixRankSeparation.NineCertificate
+public import TruthMines.ChowdhuryArcMatrixRankSeparation.Certificate9
 
 /-!
 # Symbolic minors of the eight-point systematic array

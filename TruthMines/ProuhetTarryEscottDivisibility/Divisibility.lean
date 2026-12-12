@@ -20,7 +20,7 @@ namespace TruthMines.ProuhetTarryEscottDivisibility
 open Finset
 
 /-- Combine the coprime contributions after canceling the factorial once. -/
-theorem Moments.twelve_primorial_factorial {k : ℕ} {a b : Fin (k+1) → ℤ} (hm : Moments a b)
+theorem Moments.mul_12_primorial_factorial_dvd {k : ℕ} {a b : Fin (k+1) → ℤ} (hm : Moments a b)
     (hk : 10 ≤ k) : (↑(12 * primorial k) : ℤ) * k.factorial ∣ constant a b := by
   obtain ⟨u, hu⟩ := hm.factorial_dvd
   rw [mul_comm] at hu
@@ -30,7 +30,7 @@ theorem Moments.twelve_primorial_factorial {k : ℕ} {a b : Fin (k+1) → ℤ} (
     exact Int.natCast_dvd.mp ((mul_dvd_mul_iff_right hf).mp h)
   have hsmall : 72 ∣ u.natAbs :=
     (show Nat.Coprime 8 9 by decide).mul_dvd_of_dvd_of_dvd
-      (hd 8 (hm.eight_factorial hk)) (hd 9 (hm.nine_factorial (by omega)))
+      (hd 8 (hm.mul_8_factorial_dvd hk)) (hd 9 (hm.mul_9_factorial_dvd (by omega)))
   obtain ⟨v, hv⟩ := hsmall
   rw [hu, mul_dvd_mul_iff_right hf, Int.natCast_dvd, hv]
   have he := primorial_add 3 (k-3)
@@ -50,13 +50,13 @@ theorem Moments.twelve_primorial_factorial {k : ℕ} {a b : Fin (k+1) → ℤ} (
   exact hd p (hm.prime_factorial hp (by omega))
 
 /-- The unrestricted size-eleven bound in terms of the original power sums. -/
-theorem size_eleven_divisibility (a b : Fin 11 → ℤ)
+theorem size_11_divisibility (a b : Fin 11 → ℤ)
     (h : ∀ j : ℕ, 1 ≤ j → j ≤ 10 → (∑ i, a i ^ j) = ∑ i, b i ^ j) :
     (2 : ℤ)^11 * 3^6 * 5^3 * 7^2 ∣ (∏ i, a i) - ∏ i, b i := by
   have hm : Moments a b := fun j hj hk => h j hj (by omega)
   have he : (2 : ℤ)^11 * 3^6 * 5^3 * 7^2 = ↑(12 * primorial 10) * ↑(Nat.factorial 10) := by
     decide +kernel
   rw [he]
-  exact hm.twelve_primorial_factorial (by decide)
+  exact hm.mul_12_primorial_factorial_dvd (by decide)
 
 end TruthMines.ProuhetTarryEscottDivisibility

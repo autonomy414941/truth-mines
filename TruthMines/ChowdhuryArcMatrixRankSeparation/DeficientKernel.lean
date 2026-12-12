@@ -1,7 +1,7 @@
 module
 
-public import TruthMines.ChowdhuryArcMatrixRankSeparation.NineMinors
-public import TruthMines.ChowdhuryArcMatrixRankSeparation.NineOrbits
+public import TruthMines.ChowdhuryArcMatrixRankSeparation.Minors9
+public import TruthMines.ChowdhuryArcMatrixRankSeparation.Orbits9
 
 /-! # A left kernel vector with ten zero coordinates -/
 
@@ -18,12 +18,12 @@ set_option maxRecDepth 20000 in
 theorem maskOf_labelSet : ∀ R : Fin 256, maskOf (labelSet R.val) = R := by decide +kernel
 
 private def dualWeight (C : Row 8 4) : K9 :=
-  nine (orbitDigit
+  decodeK9 (orbitDigit
     0x1000000000003068000000001000404000003064000101000000000030006074000080230086000000000031006802000015060003000000000000002000100500005032005104000000402300170600006001000200000000007071003001000006060005000000003200000100000007000000000000000
     (maskOf C.val).val)
 
-private def firstTail (i : Fin 5) : K9 := nine (((orbitRep 1)[i.val]!).1.val)
-private def secondTail (i : Fin 5) : K9 := nine (((orbitRep 1)[i.val]!).2.val)
+private def firstTail (i : Fin 5) : K9 := decodeK9 (((orbitRep 1)[i.val]!).1.val)
+private def secondTail (i : Fin 5) : K9 := decodeK9 (((orbitRep 1)[i.val]!).2.val)
 
 private def checkedEntry (C : Row 8 4) (u : Fin 8) (S : Fin 256) : K9 :=
   let R := maskOf C.val

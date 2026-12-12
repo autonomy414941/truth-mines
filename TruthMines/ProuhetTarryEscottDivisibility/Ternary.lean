@@ -5,9 +5,9 @@ public import TruthMines.ProuhetTarryEscottDivisibility.Thresholds
 /-!
 # Two extra factors of three from size ten onwards
 
-The three discrepancies above one class modulo three are congruent modulo nine
+The three discrepancies above one class modulo three are congruent modulo decodeK9
 and sum to zero. If they do not all vanish, some discrepancy has absolute value
-at least six. This supplies the missing factor at degrees nine through eleven.
+at least six. This supplies the missing factor at degrees decodeK9 through eleven.
 -/
 
 @[expose] public section
@@ -33,7 +33,7 @@ private lemma triple_step {f : ℤ → ℤ} (hf : Periodic f 9) (x : ℤ) :
     ring
   exact (dvd_sub_right ht).mp h
 
-/-- The discrepancy on one class modulo nine agrees modulo nine with
+/-- The discrepancy on one class modulo decodeK9 agrees modulo decodeK9 with
 the discrepancy on the next class in the same fiber modulo three. -/
 theorem Moments.triplet_gap (hm : Moments a b) (hb : Balanced a b 3)
     (hn : 9 < n) (r : ℤ) :
@@ -70,7 +70,7 @@ private lemma triple_sum (hb : Balanced a b 3) (r : ℤ) :
   simp only [gap, sum_add_distrib] at he ⊢
   omega
 
-theorem Moments.mismatch_nine (hm : Moments a b) (hb : Balanced a b 3)
+theorem Moments.mismatch_9 (hm : Moments a b) (hb : Balanced a b 3)
     (hn : 9 < n) (r : ℤ) (hr : gap a b (hit 9 r) ≠ 0) :
     (3 : ℤ)^6 ∣ constant a b := by
   by_contra h
@@ -89,7 +89,7 @@ theorem Moments.mismatch_nine (hm : Moments a b) (hb : Balanced a b 3)
   have h₆ := hsmall (r-3-3)
   omega
 
-theorem Moments.nine_factorial {a b : Fin (k+1) → ℤ} (hm : Moments a b) (hk : 9 ≤ k) :
+theorem Moments.mul_9_factorial_dvd {a b : Fin (k+1) → ℤ} (hm : Moments a b) (hk : 9 ≤ k) :
     (9 : ℤ) * k.factorial ∣ constant a b := by
   by_cases hl : 12 ≤ k
   · exact hm.prime_power_threshold (s := 1) Nat.prime_three (by omega) (by decide)
@@ -100,7 +100,7 @@ theorem Moments.nine_factorial {a b : Fin (k+1) → ℤ} (hm : Moments a b) (hk 
   by_cases he : ∀ r, gap a b (hit 9 r) = 0
   · exact hm.factorial_mul_dvd (balanced_of_gap_hit (by decide) he) (by decide)
   obtain ⟨r, hr⟩ := not_forall.mp he
-  have hd := hm.mismatch_nine hb (by omega) r hr
+  have hd := hm.mismatch_9 hb (by omega) r hr
   rw [show (9 : ℤ) = (↑(3 : ℕ) : ℤ) * ↑(3 : ℕ) by decide, mul_assoc]
   apply raise_divisor Nat.prime_three (hm.factorial_mul_dvd hb (by decide)) _ hd
   interval_cases k <;> decide +kernel

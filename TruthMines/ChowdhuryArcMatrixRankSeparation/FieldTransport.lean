@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.ChowdhuryArcMatrixRankSeparation.Projective
-public import TruthMines.ChowdhuryArcMatrixRankSeparation.NineField
+public import TruthMines.ChowdhuryArcMatrixRankSeparation.Field9
 import Mathlib.FieldTheory.Finite.GaloisField
 
 /-! # Transporting eight-point ranks and coordinate units between models of the field -/
@@ -40,11 +40,11 @@ private theorem rank_map_equiv {F E I J : Type*} [Field F] [Field E] [Finite F] 
     ← Nat.card_congr φ.toEquiv] at h
   exact Nat.pow_right_injective hF h
 
-private noncomputable def nineFieldEquiv (F : Type*) [Field F] [Finite F]
+private noncomputable def field9Equiv (F : Type*) [Field F] [Finite F]
     (hq : Nat.card F = 9) : F ≃+* K9 := by
   let := Fintype.ofFinite F
   exact FiniteField.ringEquivOfCardEq (by
-    rw [card_nineField, ← Nat.card_eq_fintype_card, hq])
+    rw [card_K9, ← Nat.card_eq_fintype_card, hq])
 
 private theorem map_arc_signature {F E : Type*} [Field F] [Field E] [Finite F] [Finite E]
     (hF : 2 ≤ Nat.card F) (φ : F ≃+* E)
@@ -72,24 +72,24 @@ private theorem map_arc_signature {F E : Type*} [Field F] [Field E] [Finite F] [
 
 /-- Every arc over any field of order nine has a counterpart in the concrete
 quadratic model with the same rank and the same set of coordinate units. -/
-theorem nine_field_signature_transport {F : Type*} [Field F] [Finite F] (hq : Nat.card F = 9)
+theorem field9_signature_transport {F : Type*} [Field F] [Finite F] (hq : Nat.card F = 9)
     (v : Matrix (Fin 8) (Fin 5) F) (hv : IsArc v) :
     ∃ w : Matrix (Fin 8) (Fin 5) K9, IsArc w ∧
       (chowdhury v 1).rank = (chowdhury w 1).rank ∧
       ∀ C : Row 8 4, Pi.single C 1 ∈ Set.range (chowdhury v 1).mulVec ↔
         Pi.single C 1 ∈ Set.range (chowdhury w 1).mulVec :=
-  map_arc_signature (by omega) (nineFieldEquiv F hq) v hv
+  map_arc_signature (by omega) (field9Equiv F hq) v hv
 
 /-- Every concrete nine-field arc is realized in any field of order nine,
 with its rank and every individual coordinate-unit test preserved. -/
-theorem exists_arc_of_nine_model {F : Type*} [Field F] [Finite F] (hq : Nat.card F = 9)
+theorem exists_arc_of_K9_model {F : Type*} [Field F] [Finite F] (hq : Nat.card F = 9)
     (w : Matrix (Fin 8) (Fin 5) K9) (hw : IsArc w) :
     ∃ v : Matrix (Fin 8) (Fin 5) F, IsArc v ∧
       (chowdhury v 1).rank = (chowdhury w 1).rank ∧
       ∀ C : Row 8 4, Pi.single C 1 ∈ Set.range (chowdhury v 1).mulVec ↔
         Pi.single C 1 ∈ Set.range (chowdhury w 1).mulVec := by
-  have hcard : 2 ≤ Nat.card K9 := by rw [Nat.card_eq_fintype_card, card_nineField]; decide
-  obtain ⟨v,hv,hr,hu⟩ := map_arc_signature hcard (nineFieldEquiv F hq).symm w hw
+  have hcard : 2 ≤ Nat.card K9 := by rw [Nat.card_eq_fintype_card, card_K9]; decide
+  obtain ⟨v,hv,hr,hu⟩ := map_arc_signature hcard (field9Equiv F hq).symm w hw
   exact ⟨v,hv,hr.symm,fun C => (hu C).symm⟩
 
 end TruthMines.ChowdhuryArcMatrixRankSeparation

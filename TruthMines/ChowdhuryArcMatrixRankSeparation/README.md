@@ -14,7 +14,7 @@ coordinate unit, and some have deficient rank. This resolves Chowdhury's propose
 fixed-field implication by counterexample. The proof normalizes each point
 matrix, enumerates its possible tails, and checks an explicit projectivity
 from each of the 315 tails to one of two representatives. Sparse column
-certificates produce a coordinate unit for both representatives. [Finite census](CensusCoverage.lean) · [Representative certificates](NineUnitWitnesses.lean) · [Theorem A](NineSeparation.lean)
+certificates produce a coordinate unit for both representatives. [Finite census](CensusCoverage.lean) · [Representative certificates](UnitWitnesses9.lean) · [Theorem A](Separation9.lean)
 
 The two projective classes have different ranks. The table counts unordered eight-point plane arcs through the three
 coordinate points and `(1,1,1)`. The five-dimensional representative is
@@ -34,7 +34,7 @@ For any odd finite field of order `q ≥ 7` and characteristic `p`, every such
 arc has full row rank exactly when `p ≥ 5`. Every such arc generates a
 coordinate unit exactly when `p ≥ 5` or `q = 9`. In larger fields of
 characteristic three an explicit eight-point arc has a left kernel vector
-with full support. [Theorem B](Classification.lean) · [Grid construction](EightPointGrid.lean)
+with full support. [Theorem B](Classification.lean) · [Grid construction](Grid8Points.lean)
 
 ## Converse to Fan's rank interval
 

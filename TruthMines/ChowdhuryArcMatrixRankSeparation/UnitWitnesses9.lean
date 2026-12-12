@@ -1,7 +1,7 @@
 module
 
-public import TruthMines.ChowdhuryArcMatrixRankSeparation.NineOrbits
-public import TruthMines.ChowdhuryArcMatrixRankSeparation.NineCertificate
+public import TruthMines.ChowdhuryArcMatrixRankSeparation.Orbits9
+public import TruthMines.ChowdhuryArcMatrixRankSeparation.Certificate9
 
 /-!
 # A coordinate unit in each of the two projective representatives
@@ -17,12 +17,12 @@ open TruthMines.ArcMatrix
 namespace TruthMines.ChowdhuryArcMatrixRankSeparation
 
 private def fullTerms : List (WitnessTerm K9) := [
-  (0, 38, nine 1), (0, 70, nine 7), (0, 134, nine 5), (0, 82, nine 5),
-  (0, 146, nine 7), (0, 98, nine 7), (0, 162, nine 5), (0, 44, nine 2),
-  (0, 76, nine 5), (0, 140, nine 7), (0, 52, nine 2), (0, 100, nine 6),
-  (0, 164, nine 4), (0, 88, nine 7), (0, 152, nine 5), (0, 104, nine 5),
-  (0, 168, nine 7), (1, 37, nine 2), (1, 52, nine 1), (1, 100, nine 1),
-  (1, 164, nine 1)]
+  (0, 38, decodeK9 1), (0, 70, decodeK9 7), (0, 134, decodeK9 5), (0, 82, decodeK9 5),
+  (0, 146, decodeK9 7), (0, 98, decodeK9 7), (0, 162, decodeK9 5), (0, 44, decodeK9 2),
+  (0, 76, decodeK9 5), (0, 140, decodeK9 7), (0, 52, decodeK9 2), (0, 100, decodeK9 6),
+  (0, 164, decodeK9 4), (0, 88, decodeK9 7), (0, 152, decodeK9 5), (0, 104, decodeK9 5),
+  (0, 168, decodeK9 7), (1, 37, decodeK9 2), (1, 52, decodeK9 1), (1, 100, decodeK9 1),
+  (1, 164, decodeK9 1)]
 
 private theorem full_checked : certifiesUnit (orbitFrame (orbitRep 0)) 45 fullTerms = true := by
   decide +kernel
@@ -32,13 +32,13 @@ private theorem full_unit : ∃ C : Row 8 4, Pi.single C 1 ∈
   ⟨_, certifiesUnit_sound _ 45 (by decide) fullTerms full_checked⟩
 
 private def deficientTerms : List (WitnessTerm K9) := [
-  (0, 22, nine 8), (0, 38, nine 4), (0, 82, nine 6), (0, 146, nine 3),
-  (0, 98, nine 3), (0, 162, nine 6), (0, 28, nine 4), (0, 44, nine 8),
-  (0, 84, nine 7), (0, 148, nine 1), (0, 100, nine 5), (0, 164, nine 2),
-  (0, 88, nine 3), (0, 152, nine 6), (0, 104, nine 6), (0, 168, nine 3),
-  (1, 21, nine 7), (1, 37, nine 4), (1, 28, nine 5), (1, 44, nine 8),
-  (1, 52, nine 2), (1, 84, nine 5), (1, 148, nine 5), (1, 100, nine 8),
-  (1, 164, nine 8)]
+  (0, 22, decodeK9 8), (0, 38, decodeK9 4), (0, 82, decodeK9 6), (0, 146, decodeK9 3),
+  (0, 98, decodeK9 3), (0, 162, decodeK9 6), (0, 28, decodeK9 4), (0, 44, decodeK9 8),
+  (0, 84, decodeK9 7), (0, 148, decodeK9 1), (0, 100, decodeK9 5), (0, 164, decodeK9 2),
+  (0, 88, decodeK9 3), (0, 152, decodeK9 6), (0, 104, decodeK9 6), (0, 168, decodeK9 3),
+  (1, 21, decodeK9 7), (1, 37, decodeK9 4), (1, 28, decodeK9 5), (1, 44, decodeK9 8),
+  (1, 52, decodeK9 2), (1, 84, decodeK9 5), (1, 148, decodeK9 5), (1, 100, decodeK9 8),
+  (1, 164, decodeK9 8)]
 
 private theorem deficient_checked : certifiesUnit (orbitFrame (orbitRep 1)) 53 deficientTerms = true := by
   decide +kernel

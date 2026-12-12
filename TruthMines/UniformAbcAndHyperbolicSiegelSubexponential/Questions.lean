@@ -47,12 +47,7 @@ hyperelliptic and superelliptic `S`-integral curves.
 * `SublinearLogDiscriminantUniformAbcQuestion`:
   Intermediate tightening of `FieldUniformNumberFieldAbcDiscriminantPolynomial` asking whether the
   linear `log |discr K|` coefficient in `Real.posLog (absoluteLogHeight x)` can be made arbitrarily
-  small (`ε * log |discr K| + C * subexpPsi W`, i.e., `|discr K|^ε` multiplicatively). Note that for
-  ramified covers with `log |discr M_p| ≤ c * H` and affine height recovery `H ≤ A * h(u) + B`, even
-  an affirmative answer to `SublinearLogDiscriminantUniformAbcQuestion` only gives
-  `H ≤ A * exp(ε * c * H + O_ε(1)) + B`, which does not bound `H`; contracting `H` in the ramified
-  setting instead requires additive linear control of `absoluteLogHeight x` itself in
-  `log |discr K| / [K : ℚ]` (as in `FieldUniformLinearAbcConjecture`).
+  small (`ε * log |discr K| + C * subexpPsi W`, i.e., `|discr K|^ε` multiplicatively).
 -/
 
 set_option autoImplicit false
@@ -258,15 +253,10 @@ def FieldUniformAbcPureLogDenominatorQuestion : Prop :=
 Asks whether the polynomial discriminant exponent `C / [K : ℚ]` in
 `FieldUniformNumberFieldAbcDiscriminantPolynomial` can be lowered to any `ε > 0`, i.e.,
 `Real.posLog (absoluteLogHeight x) ≤ ε * Real.log |(NumberField.discr K : ℝ)| + C * subexpPsi W`
-across `[K : ℚ] ≤ d_max`.
-
-Note the distinction from `parshin_cover_height_reduction_from_uniform_abc` (which assumes a
-*uniform* discriminant upper bound `|discr M_p| ≤ D_max`): when covers instead ramify with
-`log |discr M_p| ≤ c * H` under affine height recovery `H ≤ A * h(u_p) + B`, even this `|discr|^ε`
-strengthening yields only `H ≤ A * exp(ε * c * H + O_ε(1)) + B` and therefore does **not** by itself
-imply an upper bound on `H` (which requires additive linear dependence of `absoluteLogHeight` itself
-on `log |discr K| / [K : ℚ]`, as in `FieldUniformLinearAbcConjecture`). -/
-@[open_question, search_keys "Effective Mordell" "Effective Faltings" "Parshin cover" "sublinear log discriminant" "Vojta conjecture"]
+across `[K : ℚ] ≤ d_max`. The discriminant term here controls
+`Real.posLog (absoluteLogHeight x)`. In `FieldUniformLinearAbcConjecture` it controls
+`absoluteLogHeight x` directly. -/
+@[open_question, search_keys "uniform abc conjecture" "sublinear log discriminant" "number field"]
 def SublinearLogDiscriminantUniformAbcQuestion : Prop :=
   ∀ (d_max : ℕ) (ε : ℝ), 0 < ε →
     ∃ C : ℝ, 0 < C ∧

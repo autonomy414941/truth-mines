@@ -5,7 +5,7 @@ public import TruthMines.ChowdhuryArcMatrixRankSeparation.RepresentativeArcs
 public import TruthMines.ChowdhuryArcMatrixRankSeparation.Hyperplane
 public import TruthMines.ChowdhuryArcMatrixRankSeparation.RepresentativeRanks
 public import TruthMines.ChowdhuryArcMatrixRankSeparation.DeficientKernel
-public import TruthMines.ChowdhuryArcMatrixRankSeparation.NineSeparation
+public import TruthMines.ChowdhuryArcMatrixRankSeparation.Separation9
 
 /-! # Exact ranks and coordinate-unit counts of the two eight-point arc classes -/
 
@@ -58,9 +58,9 @@ theorem orbitRep_rankAndUnits (r : Fin 2) :
     simpa only [hu] using hz
 
 /-- The two possible pairs for every eight-point arc over the nine-element field. -/
-theorem nine_field_rankAndUnits (v : Matrix (Fin 8) (Fin 5) K9) (hv : IsArc v) :
+theorem field9_rankAndUnits (v : Matrix (Fin 8) (Fin 5) K9) (hv : IsArc v) :
     rankAndUnits (chowdhury v 1) = (70,70) ∨ rankAndUnits (chowdhury v 1) = (69,10) := by
-  obtain ⟨r,hr,σ,hu⟩ := nine_field_representatives v hv
+  obtain ⟨r,hr,σ,hu⟩ := field9_representatives v hv
   rw [rankAndUnits_congr _ _ hr σ hu, orbitRep_rankAndUnits]
   split <;> simp
 
@@ -73,26 +73,26 @@ theorem orbitReps_inequivalent : ¬ ProjectivelyEquivalent
   rw [orbitRep_rankAndUnits, orbitRep_rankAndUnits] at he
   exact (by decide : (70,70) ≠ ((69,10) : ℕ × ℕ)) he
 
-theorem orbit_record_rankAndUnits (d : NineOrbit) (hd : d ∈ nineOrbits) :
+theorem orbit_record_rankAndUnits (d : K9Orbit) (hd : d ∈ orbits9) :
     rankAndUnits (chowdhury (orbitFrame d.key) 1) =
       if d.representative = 0 then (70,70) else (69,10) := by
-  obtain ⟨hr,σ,hu⟩ := orbitPasses_signature d (nineOrbits_checked d hd)
+  obtain ⟨hr,σ,hu⟩ := orbitPasses_signature d (orbits9_checked d hd)
   exact (rankAndUnits_congr _ _ hr σ hu).trans (orbitRep_rankAndUnits _)
 
 /-- Over every model of the field of order nine, both pairs occur and there are
 no other possibilities. -/
-theorem exact_nine_field_profiles (F : Type*) [Field F] [Finite F] (hq : Nat.card F = 9)
+theorem exact_field9_profiles (F : Type*) [Field F] [Finite F] (hq : Nat.card F = 9)
     (s : ℕ × ℕ) :
     (∃ v : Matrix (Fin 8) (Fin 5) F, IsArc v ∧ rankAndUnits (chowdhury v 1) = s) ↔
       s = (70,70) ∨ s = (69,10) := by
   constructor
   · rintro ⟨v,hv,rfl⟩
-    obtain ⟨w,hw,hr,hu⟩ := nine_field_signature_transport hq v hv
+    obtain ⟨w,hw,hr,hu⟩ := field9_signature_transport hq v hv
     rw [rankAndUnits_congr _ _ hr (Equiv.refl _) hu]
-    exact nine_field_rankAndUnits w hw
+    exact field9_rankAndUnits w hw
   · have realize (r : Fin 2) : ∃ v : Matrix (Fin 8) (Fin 5) F, IsArc v ∧
         rankAndUnits (chowdhury v 1) = (if r = 0 then (70,70) else (69,10)) := by
-      obtain ⟨v,hv,hr,hu⟩ := exists_arc_of_nine_model hq (orbitFrame (orbitRep r)) (orbitRep_isArc r)
+      obtain ⟨v,hv,hr,hu⟩ := exists_arc_of_K9_model hq (orbitFrame (orbitRep r)) (orbitRep_isArc r)
       exact ⟨v,hv,(rankAndUnits_congr _ _ hr (Equiv.refl _) hu).trans (orbitRep_rankAndUnits r)⟩
     rintro (rfl | rfl)
     · exact realize 0

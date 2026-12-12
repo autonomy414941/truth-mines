@@ -79,7 +79,7 @@ private theorem eval_sum {F : Type*} [Field F] (φ : K₃ →+* F) (θ : F)
 
 /-- In every finite field of characteristic three with more than nine elements, there are
 eight distinct nodes and a vector with full support on four-sets that kills both moments. -/
-theorem eight_point_grid_kernel (F : Type*) [Field F] [Finite F] [CharP F 3]
+theorem arc8_grid_kernel (F : Type*) [Field F] [Finite F] [CharP F 3]
     (hq : 9 < Nat.card F) :
     ∃ (t : Fin 8 → F) (w : Finset (Fin 8) → F), Function.Injective t ∧
       (∀ C : Finset (Fin 8), C.card = 4 → w C ≠ 0) ∧
@@ -129,11 +129,11 @@ theorem eight_point_grid_kernel (F : Type*) [Field F] [Finite F] [CharP F 3]
 open TruthMines.ArcMatrix Matrix in
 /-- An eight-point arc with no coordinate unit over each characteristic-three field of
 order at least 27. The entries of its lifted matrix are the original determinants. -/
-theorem eight_point_no_unit_of_large_char_three (F : Type*) [Field F] [Finite F] [CharP F 3]
+theorem arc8_no_unit_of_large_field_char_3 (F : Type*) [Field F] [Finite F] [CharP F 3]
     (hq : 9 < Nat.card F) :
     ∃ v : Matrix (Fin 8) (Fin 5) F, IsArc v ∧
       ∀ C : Row 8 4, Pi.single C 1 ∉ Set.range (chowdhury v 1).mulVec := by
-  obtain ⟨t, w, ht, hw, hm⟩ := eight_point_grid_kernel F hq
+  obtain ⟨t, w, ht, hw, hm⟩ := arc8_grid_kernel F hq
   refine ⟨rectVandermonde t 1 5, normalRationalCurve_isArc (by decide) ?_, ?_⟩
   · intro i j hij
     simpa using sub_ne_zero.mpr (ht.ne hij.symm)

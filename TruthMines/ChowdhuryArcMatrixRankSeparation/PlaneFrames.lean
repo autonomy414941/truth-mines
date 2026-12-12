@@ -18,47 +18,47 @@ open Finset Matrix
 
 namespace TruthMines.ChowdhuryArcMatrixRankSeparation
 
-def planeAffine (p : NinePoint) : Fin 3 → K9 := ![1,nine p.1.val,nine p.2.val]
+def planeAffine (p : K9Point) : Fin 3 → K9 := ![1,decodeK9 p.1.val,decodeK9 p.2.val]
 
 /-- The determinant of three affine point representatives, in difference form. -/
-theorem affine_plane_det (p q r : NinePoint) :
+theorem affine_plane_det (p q r : K9Point) :
     (Matrix.of ![planeAffine p, planeAffine q, planeAffine r]).det =
-      (nine q.1.val - nine p.1.val) * (nine r.2.val - nine p.2.val) -
-      (nine r.1.val - nine p.1.val) * (nine q.2.val - nine p.2.val) := by
+      (decodeK9 q.1.val - decodeK9 p.1.val) * (decodeK9 r.2.val - decodeK9 p.2.val) -
+      (decodeK9 r.1.val - decodeK9 p.1.val) * (decodeK9 q.2.val - decodeK9 p.2.val) := by
   simp [Matrix.det_fin_three, planeAffine]
   ring
 
 /-- The three minors using one coordinate point respectively test the ratio,
 second coordinate and first coordinate of two affine points. -/
-theorem axis_plane_det (p q : NinePoint) (i : Fin 3) :
+theorem axis_plane_det (p q : K9Point) (i : Fin 3) :
     (Matrix.of ![(1 : Matrix (Fin 3) (Fin 3) K9) i, planeAffine p, planeAffine q]).det =
-      ![nine p.1.val * nine q.2.val - nine q.1.val * nine p.2.val,
-        nine p.2.val - nine q.2.val, nine q.1.val - nine p.1.val] i := by
+      ![decodeK9 p.1.val * decodeK9 q.2.val - decodeK9 q.1.val * decodeK9 p.2.val,
+        decodeK9 p.2.val - decodeK9 q.2.val, decodeK9 q.1.val - decodeK9 p.1.val] i := by
   fin_cases i <;> simp [Matrix.det_fin_three, planeAffine, Matrix.one_apply] <;> ring
 
 /-- Five unordered affine labels, including the fourth frame point, for which
 every geometric triple has nonzero determinant. The coordinate axes supply
 the other three labels. -/
-structure IsFramedPlaneArc (s : Finset NinePoint) : Prop where
+structure IsFramedPlaneArc (s : Finset K9Point) : Prop where
   card_eq : s.card = 5
   fixed : (1,1) ∈ s
   nonzero : ∀ p ∈ s, p.1 ≠ 0 ∧ p.2 ≠ 0
   distinct : ∀ p ∈ s, ∀ q ∈ s, p ≠ q → p.1 ≠ q.1 ∧ p.2 ≠ q.2
   ratio : ∀ p ∈ s, ∀ q ∈ s, p ≠ q →
-    nineMulCode p.1 q.2 ≠ nineMulCode q.1 p.2
+    mulCode9 p.1 q.2 ≠ mulCode9 q.1 p.2
   area : ∀ p ∈ s, ∀ q ∈ s, ∀ r ∈ s, p ≠ q → p ≠ r → q ≠ r →
-    nineMulCode (nineSubCode q.1 p.1) (nineSubCode r.2 p.2) ≠
-      nineMulCode (nineSubCode r.1 p.1) (nineSubCode q.2 p.2)
+    mulCode9 (subCode9 q.1 p.1) (subCode9 r.2 p.2) ≠
+      mulCode9 (subCode9 r.1 p.1) (subCode9 q.2 p.2)
 
-private def planeCheck (k : List NinePoint) : Bool :=
+private def planeCheck (k : List K9Point) : Bool :=
   decide (k.toFinset.card = 5 ∧ (1,1) ∈ k) &&
     k.all fun p => decide (p.1 ≠ 0 ∧ p.2 ≠ 0) && k.all fun q =>
-      decide (p ≠ q → p.1 ≠ q.1 ∧ p.2 ≠ q.2 ∧ nineMulCode p.1 q.2 ≠ nineMulCode q.1 p.2) &&
+      decide (p ≠ q → p.1 ≠ q.1 ∧ p.2 ≠ q.2 ∧ mulCode9 p.1 q.2 ≠ mulCode9 q.1 p.2) &&
       k.all fun r => decide (p ≠ q → p ≠ r → q ≠ r →
-        nineMulCode (nineSubCode q.1 p.1) (nineSubCode r.2 p.2) ≠
-        nineMulCode (nineSubCode r.1 p.1) (nineSubCode q.2 p.2))
+        mulCode9 (subCode9 q.1 p.1) (subCode9 r.2 p.2) ≠
+        mulCode9 (subCode9 r.1 p.1) (subCode9 q.2 p.2))
 
-private theorem planeCheck_sound (k : List NinePoint) (h : planeCheck k) :
+private theorem planeCheck_sound (k : List K9Point) (h : planeCheck k) :
     IsFramedPlaneArc k.toFinset := by
   simp only [planeCheck, Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true] at h
   refine ⟨h.1.1, List.mem_toFinset.mpr h.1.2, ?_, ?_, ?_, ?_⟩
@@ -73,17 +73,17 @@ private theorem planeCheck_sound (k : List NinePoint) (h : planeCheck k) :
     exact fun p hp q hq => ((h.2 p hp).2 q hq).2
 
 private theorem codeMul_decode : ∀ p q : Fin 9,
-    nine (nineMulCode p q).val = nine p.val * nine q.val := by decide
+    decodeK9 (mulCode9 p q).val = decodeK9 p.val * decodeK9 q.val := by decide
 private theorem codeSub_decode : ∀ p q : Fin 9,
-    nine (nineSubCode p q).val = nine p.val - nine q.val := by decide
+    decodeK9 (subCode9 p q).val = decodeK9 p.val - decodeK9 q.val := by decide
 
-private theorem decode_inj : Function.Injective (fun p : Fin 9 => nine p.val) :=
-  (show Function.LeftInverse nineCode (fun p : Fin 9 => nine p.val) from nineCode_nine).injective
+private theorem decode_inj : Function.Injective (fun p : Fin 9 => decodeK9 p.val) :=
+  (show Function.LeftInverse encodeK9 (fun p : Fin 9 => decodeK9 p.val) from encodeK9_decodeK9).injective
 
 /-- Noncollinearity in homogeneous coordinates. According to how many of the
 three chosen points are coordinate points, the relevant determinant has zero,
 one, or two coordinate rows. The three coordinate rows form the identity. -/
-def PlaneTriplesIndependent (s : Finset NinePoint) : Prop :=
+def PlaneTriplesIndependent (s : Finset K9Point) : Prop :=
   (∀ p ∈ s, ∀ i j : Fin 3, i ≠ j →
     (Matrix.of ![(1 : Matrix (Fin 3) (Fin 3) K9) i, (1 : Matrix (Fin 3) (Fin 3) K9) j,
       planeAffine p]).det ≠ 0) ∧
@@ -92,11 +92,11 @@ def PlaneTriplesIndependent (s : Finset NinePoint) : Prop :=
   (∀ p ∈ s, ∀ q ∈ s, ∀ r ∈ s, p ≠ q → p ≠ r → q ≠ r →
     (Matrix.of ![planeAffine p, planeAffine q, planeAffine r]).det ≠ 0)
 
-private theorem ne_zero_decode (x : Fin 9) : nine x.val ≠ 0 ↔ x ≠ 0 := by
-  change nine x.val ≠ nine (0 : Fin 9).val ↔ _
+private theorem ne_zero_decode (x : Fin 9) : decodeK9 x.val ≠ 0 ↔ x ≠ 0 := by
+  change decodeK9 x.val ≠ decodeK9 (0 : Fin 9).val ↔ _
   exact decode_inj.ne_iff
 
-private theorem two_axis_iff (p : NinePoint) :
+private theorem two_axis_iff (p : K9Point) :
     (∀ i j : Fin 3, i ≠ j →
       (Matrix.of ![(1 : Matrix (Fin 3) (Fin 3) K9) i, (1 : Matrix (Fin 3) (Fin 3) K9) j,
         planeAffine p]).det ≠ 0) ↔ p.1 ≠ 0 ∧ p.2 ≠ 0 := by
@@ -111,12 +111,12 @@ private theorem two_axis_iff (p : NinePoint) :
     fin_cases i <;> fin_cases j <;>
       simp_all [Matrix.det_fin_three, Matrix.one_apply, planeAffine, ne_zero_decode]
 
-private theorem one_axis_iff (p q : NinePoint) :
+private theorem one_axis_iff (p q : K9Point) :
     (∀ i : Fin 3,
       (Matrix.of ![(1 : Matrix (Fin 3) (Fin 3) K9) i, planeAffine p, planeAffine q]).det ≠ 0) ↔
-      p.1 ≠ q.1 ∧ p.2 ≠ q.2 ∧ nineMulCode p.1 q.2 ≠ nineMulCode q.1 p.2 := by
-  have hc : nineMulCode p.1 q.2 ≠ nineMulCode q.1 p.2 ↔
-      nine p.1.val * nine q.2.val ≠ nine q.1.val * nine p.2.val := by
+      p.1 ≠ q.1 ∧ p.2 ≠ q.2 ∧ mulCode9 p.1 q.2 ≠ mulCode9 q.1 p.2 := by
+  have hc : mulCode9 p.1 q.2 ≠ mulCode9 q.1 p.2 ↔
+      decodeK9 p.1.val * decodeK9 q.2.val ≠ decodeK9 q.1.val * decodeK9 p.2.val := by
     rw [← codeMul_decode, ← codeMul_decode]
     exact decode_inj.ne_iff.symm
   simp only [axis_plane_det]
@@ -130,17 +130,17 @@ private theorem one_axis_iff (p q : NinePoint) :
     · exact sub_ne_zero.mpr (decode_inj.ne h₂)
     · exact sub_ne_zero.mpr (decode_inj.ne h₁.symm)
 
-private theorem three_affine_iff (p q r : NinePoint) :
+private theorem three_affine_iff (p q r : K9Point) :
     (Matrix.of ![planeAffine p, planeAffine q, planeAffine r]).det ≠ 0 ↔
-    nineMulCode (nineSubCode q.1 p.1) (nineSubCode r.2 p.2) ≠
-      nineMulCode (nineSubCode r.1 p.1) (nineSubCode q.2 p.2) := by
+    mulCode9 (subCode9 q.1 p.1) (subCode9 r.2 p.2) ≠
+      mulCode9 (subCode9 r.1 p.1) (subCode9 q.2 p.2) := by
   rw [affine_plane_det, sub_ne_zero]
   simpa only [codeMul_decode, codeSub_decode] using (decode_inj.ne_iff
-    (x := nineMulCode (nineSubCode q.1 p.1) (nineSubCode r.2 p.2))
-    (y := nineMulCode (nineSubCode r.1 p.1) (nineSubCode q.2 p.2)))
+    (x := mulCode9 (subCode9 q.1 p.1) (subCode9 r.2 p.2))
+    (y := mulCode9 (subCode9 r.1 p.1) (subCode9 q.2 p.2)))
 
 /-- The finite-plane census predicates are precisely the projective determinant tests. -/
-theorem framedPlaneArc_iff_determinants (s : Finset NinePoint) :
+theorem framedPlaneArc_iff_determinants (s : Finset K9Point) :
     IsFramedPlaneArc s ↔ s.card = 5 ∧ (1,1) ∈ s ∧ PlaneTriplesIndependent s := by
   constructor
   · intro h
@@ -161,11 +161,11 @@ theorem framedPlaneArc_iff_determinants (s : Finset NinePoint) :
 
 /-- Arbitrary unordered frames have a unique ordering by their first
 coordinates. The resulting five affine points occur in the checked census. -/
-theorem framedPlaneArc_mem {s : Finset NinePoint} (h : IsFramedPlaneArc s) :
-    ∃ k ∈ nineCensus, k.toFinset = s := by
+theorem framedPlaneArc_mem {s : Finset K9Point} (h : IsFramedPlaneArc s) :
+    ∃ k ∈ census9, k.toFinset = s := by
   classical
   let A := s.image Prod.fst
-  have hinj : Set.InjOn Prod.fst (s : Set NinePoint) := fun p hp q hq he =>
+  have hinj : Set.InjOn Prod.fst (s : Set K9Point) := fun p hp q hq he =>
     Classical.byContradiction fun hn => (h.distinct p hp q hq hn).1 he
   have hA : A.card = 5 := (card_image_of_injOn hinj).trans h.card_eq
   let c := A.orderIsoOfFin hA
@@ -177,7 +177,7 @@ theorem framedPlaneArc_mem {s : Finset NinePoint} (h : IsFramedPlaneArc s) :
     change (p i).1 < (p j).1
     rw [hc i, hc j]
     exact c.strictMono hi
-  have hsur (x : NinePoint) (hx : x ∈ s) : ∃ i, p i = x := by
+  have hsur (x : K9Point) (hx : x ∈ s) : ∃ i, p i = x := by
     obtain ⟨i,hi⟩ := c.surjective ⟨x.1,mem_image_of_mem _ hx⟩
     exact ⟨i,hinj (hp i) hx ((hc i).trans (congrArg Subtype.val hi))⟩
   obtain ⟨i,hi⟩ := hsur _ h.fixed
@@ -188,16 +188,16 @@ theorem framedPlaneArc_mem {s : Finset NinePoint} (h : IsFramedPlaneArc s) :
     change (p 0).1 ≤ 1 at hle
     omega
   have hp0 : p 0 = (1,1) := hinj (hp 0) h.fixed hfst
-  let a (i : Fin 5) := nine (p i).1.val
-  let b (i : Fin 5) := nine (p i).2.val
+  let a (i : Fin 5) := decodeK9 (p i).1.val
+  let b (i : Fin 5) := decodeK9 (p i).2.val
   have ha0 : a 0 = 1 := by dsimp [a]; rw [hp0]; rfl
   have hb0 : b 0 = 1 := by dsimp [b]; rw [hp0]; rfl
   have hbi : Function.Injective b := fun i j he => by
     by_contra hn
     exact (h.distinct _ (hp i) _ (hp j) (hp_inj.ne hn)).2 (decode_inj he)
-  have hs : StrictMono (nineCode ∘ a) := fun i j hij => by simpa only [Function.comp_apply, a, nineCode_nine] using hmono hij
+  have hs : StrictMono (encodeK9 ∘ a) := fun i j hij => by simpa only [Function.comp_apply, a, encodeK9_decodeK9] using hmono hij
   have hbz (i) : b i ≠ 0 := fun hz => (h.nonzero _ (hp i)).2
-    (decode_inj (hz.trans (show (0:K9) = nine (0 : Fin 9).val by rfl)))
+    (decode_inj (hz.trans (show (0:K9) = decodeK9 (0 : Fin 9).val by rfl)))
   have hh := sortedCensus_of_minors a b ha0 hb0 hbi hs hbz (fun i j hn he => by
     apply h.ratio _ (hp i) _ (hp j) (hp_inj.ne hn)
     apply decode_inj
@@ -206,17 +206,17 @@ theorem framedPlaneArc_mem {s : Finset NinePoint} (h : IsFramedPlaneArc s) :
     apply decode_inj
     simpa only [codeMul_decode, codeSub_decode] using he)
   refine ⟨List.ofFn p, ?_, ?_⟩
-  · simpa only [a,b,nineCode_nine, Prod.mk.eta] using hh
+  · simpa only [a,b,encodeK9_decodeK9, Prod.mk.eta] using hh
   · ext x
     simp only [List.mem_toFinset, List.mem_ofFn]
     exact ⟨fun ⟨i,he⟩ => he ▸ hp i, hsur x⟩
 
 
 /-- Unordered framed plane sets encoded by a particular projective orbit. -/
-def planeOrbitSets (r : Fin 2) : Finset (Finset NinePoint) :=
-  ((nineOrbits.filter (fun d => d.representative == r)).map (fun d => d.key.toFinset)).toFinset
+def planeOrbitSets (r : Fin 2) : Finset (Finset K9Point) :=
+  ((orbits9.filter (fun d => d.representative == r)).map (fun d => d.key.toFinset)).toFinset
 
-private def planeKeys := nineOrbits.map NineOrbit.key
+private def planeKeys := orbits9.map K9Orbit.key
 private def keySlice (offset size : ℕ) := (planeKeys.drop offset).take size
 
 set_option maxRecDepth 200000
@@ -271,12 +271,12 @@ private theorem allChecked : planeKeys.all planeCheck := by
   simp only [List.all_append, checked_0, checked_15, checked_30, checked_45, checked_60, checked_75, checked_90, checked_105, checked_120, checked_135, checked_150, checked_165, checked_180, checked_195, checked_210, checked_225, checked_240, checked_255, checked_270, checked_285, checked_300, Bool.and_self]
 
 /-- The two explicitly counted finite sets exhaust all unordered framed plane arcs. -/
-theorem framedPlaneArc_iff (s : Finset NinePoint) :
+theorem framedPlaneArc_iff (s : Finset K9Point) :
     IsFramedPlaneArc s ↔ ∃ r : Fin 2, s ∈ planeOrbitSets r := by
   constructor
   · intro h
     obtain ⟨k,hk,rfl⟩ := framedPlaneArc_mem h
-    rw [nineCensus_eq_orbitKeys, List.mem_map] at hk
+    rw [census9_eq_orbitKeys, List.mem_map] at hk
     obtain ⟨d,hd,rfl⟩ := hk
     exact ⟨d.representative,List.mem_toFinset.mpr (List.mem_map.mpr
       ⟨d,List.mem_filter.mpr ⟨hd, by simp⟩,rfl⟩)⟩
@@ -294,9 +294,9 @@ theorem framedPlaneArc_counts :
 /-- There are 315 unordered framed plane arcs when noncollinearity is tested
 by the determinants of their actual homogeneous coordinate representatives. -/
 theorem card_framed_plane_arcs :
-    Nat.card {s : Finset NinePoint // s.card = 5 ∧ (1,1) ∈ s ∧ PlaneTriplesIndependent s} = 315 := by
+    Nat.card {s : Finset K9Point // s.card = 5 ∧ (1,1) ∈ s ∧ PlaneTriplesIndependent s} = 315 := by
   let U := planeOrbitSets 0 ∪ planeOrbitSets 1
-  have he (s : Finset NinePoint) :
+  have he (s : Finset K9Point) :
       (s.card = 5 ∧ (1,1) ∈ s ∧ PlaneTriplesIndependent s) ↔ s ∈ U := by
     rw [← framedPlaneArc_iff_determinants, framedPlaneArc_iff]
     constructor

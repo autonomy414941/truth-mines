@@ -2,7 +2,7 @@ import Mathlib.RingTheory.FractionalIdeal.Operations
 import TruthMines.UniformAbcAndHyperbolicSiegelSubexponential.BaseChangeAndThueMahlerDiscriminant
 
 /-!
-# Fixed-Kummer Descent, Hyperelliptic & Superelliptic Sub-Exponential Siegel Bounds, and Parshin Reduction
+# Fixed-Kummer Descent and Sub-Exponential Siegel Bounds for Hyperelliptic and Superelliptic Curves
 
 This module builds the crowning geometric pillar of
 `TruthMines.UniformAbcAndHyperbolicSiegelSubexponential`, combining our field-uniform
@@ -29,14 +29,6 @@ superelliptic curves over arbitrary algebraic number fields `K`:
    `2 ≤ f.natDegree`) over any number field `K`, exponentially improving the `r_K(S)` dependence
    of Baker–Coates (1970), Bugeaud (1997/1998), and Bérczes–Bugeaud–Győry–Sha (2024) via Möbius
    cross-ratios of `N`-th roots of `(x - α₂) / (x - α₁)` against distinct `N`-th roots of unity.
-4. **Conditional Arithmetic Plug-In for Uniformly Bounded Cover Families (`parshin_cover_height_reduction_from_uniform_abc`)**:
-   Records the direct arithmetic plug-in of `uniform_number_field_abc_discriminant_polynomial` for a
-   hypothesized family of fiber points `ParshinUnramifiedCoverFamily` carrying assumed uniform
-   bounds on degree (`d_max`), discriminant (`|discr M_p| ≤ D_max`), and logarithmic radical
-   (`R_max`) together with an assumed affine height-recovery inequality (`hrec`). No geometric
-   construction of Parshin covers is formalized in this module, and for ramified covers whose
-   log-discriminant grows linearly with point height, a polynomial discriminant factor does not
-   yield height contraction.
 -/
 
 set_option autoImplicit false
@@ -1034,7 +1026,7 @@ theorem superelliptic_siegel_subexponential
   refine ⟨C₀, C₁, hC₀_pos, hC₁_pos, fun S x y hx_int heq => ?_⟩
   intro W₀
   have hexp_ge1 : 1 ≤ Real.exp (C₁ * subexpPsi W₀) := by
-    have hpsi2 := two_le_subexpPsi (le_max_right (siegelLogConductor S) 16)
+    have hpsi2 := subexpPsi_ge_2 (le_max_right (siegelLogConductor S) 16)
     exact Real.one_le_exp (mul_nonneg hC₁_pos.le (by linarith))
   -- First bound `absoluteLogHeight x ≤ B_x_base * exp (C₁ * subexpPsi W₀)`
   have hx_bound :
@@ -1704,7 +1696,7 @@ theorem short_hyperelliptic_siegel_subexponential
   refine ⟨C₀, C₁, hC₀_pos, hC₁_pos, fun S x y hx_int heq => ?_⟩
   intro W₀
   have hexp_ge1 : 1 ≤ Real.exp (C₁ * subexpPsi W₀) := by
-    have hpsi2 := two_le_subexpPsi (le_max_right (siegelLogConductor S) 16)
+    have hpsi2 := subexpPsi_ge_2 (le_max_right (siegelLogConductor S) 16)
     exact Real.one_le_exp (mul_nonneg hC₁_pos.le (by linarith))
   have hlog2_le1 : Real.log 2 ≤ 1 := by
     rw [Real.log_le_iff_le_exp (by norm_num)]
@@ -2122,7 +2114,7 @@ theorem weierstrass_hyperelliptic_siegel_subexponential
   have hz_le : absoluteLogHeight z ≤ B₀ * Real.exp (C₁ * subexpPsi W₀) :=
     (le_max_right _ _).trans hmax_xz
   have hexp_ge1 : 1 ≤ Real.exp (C₁ * subexpPsi W₀) := by
-    have hpsi2 := two_le_subexpPsi (le_max_right (siegelLogConductor S) 16)
+    have hpsi2 := subexpPsi_ge_2 (le_max_right (siegelLogConductor S) 16)
     exact Real.one_le_exp (mul_nonneg hC₁_pos.le (by linarith))
   have hlog2_le1 : Real.log 2 ≤ 1 := by
     rw [Real.log_le_iff_le_exp (by norm_num)]
@@ -2156,94 +2148,5 @@ theorem weierstrass_hyperelliptic_siegel_subexponential
     dsimp only [C₀]
     linarith [hx_le, hextra]
   exact max_le hx_C0 hy_le
-
-
-/-! ## Section 4: Conditional Arithmetic Plug-In for Uniform-Discriminant Fiber Families -/
-
-/-- Fiber data of a bounded-degree Parshin cover over a single rational point: an algebraic number
-field `M` together with a punctured value `u ∈ M \ {0, 1}` in `ℙ¹ \ {0, 1, ∞}`. -/
-structure ParshinCoverFiber where
-  M : Type _
-  [instField : Field M]
-  [instNumberField : NumberField M]
-  u : M
-  hu0 : u ≠ 0
-  hu1 : u ≠ 1
-
-attribute [instance] ParshinCoverFiber.instField ParshinCoverFiber.instNumberField
-
-/-- Family of bounded-degree ramification-controlled Parshin covers assigning to each rational
-point `p : Pt` a fiber `fiber p : ParshinCoverFiber` with `[M_p : ℚ] ≤ d_max`,
-`|discr M_p| ≤ D_max`, `logarithmicRadical u_p ≤ R_max`, and affine height recovery
-`coordHeight p ≤ A_rec * absoluteLogHeight u_p + B_rec`. -/
-structure ParshinUnramifiedCoverFamily (Pt : Type*) where
-  d_max : ℕ
-  D_max : ℝ
-  R_max : ℝ
-  A_rec : ℝ
-  B_rec : ℝ
-  hD_ge1 : 1 ≤ D_max
-  hA_nn : 0 ≤ A_rec
-  fiber : Pt → ParshinCoverFiber
-  hdeg : ∀ p : Pt, Module.finrank ℚ (fiber p).M ≤ d_max
-  hdiscr : ∀ p : Pt, |(NumberField.discr (fiber p).M : ℝ)| ≤ D_max
-  hrad : ∀ p : Pt, logarithmicRadical (fiber p).u ≤ R_max
-  coordHeight : Pt → ℝ
-  hrec : ∀ p : Pt, coordHeight p ≤ A_rec * absoluteLogHeight (fiber p).u + B_rec
-
-/-- **Conditional Uniform-Discriminant Fiber Height Bound from Field-Uniform `abc`**:
-Direct arithmetic plug-in of `uniform_number_field_abc_discriminant_polynomial`: given any
-`ℱ : ParshinUnramifiedCoverFamily Pt` (whose uniform degree bound `d_max`, uniform discriminant
-upper bound `D_max`, uniform radical bound `R_max`, and affine height-recovery step `hrec` are
-assumed as structure fields, without formalizing the geometric construction of Parshin covers),
-every `p : Pt` satisfies
-`ℱ.coordHeight p ≤ ℱ.A_rec * (ℱ.D_max ^ C * exp (C * subexpPsi (max ℱ.R_max 16))) + ℱ.B_rec`
-where `C = uniformAbcConst ℱ.d_max`. (When covers instead ramify with `log |discr M_p|` growing
-linearly in `coordHeight p`, a uniform bound `D_max` is unavailable and contracting `coordHeight p`
-via `hrec` requires linear small-slope control of `absoluteLogHeight` itself in `log |discr M_p|`,
-as in `FieldUniformLinearAbcConjecture`.) -/
-theorem parshin_cover_height_reduction_from_uniform_abc {Pt : Type*}
-    (ℱ : ParshinUnramifiedCoverFamily Pt) (p : Pt) :
-    let C := uniformAbcConst ℱ.d_max
-    ℱ.coordHeight p ≤
-      ℱ.A_rec * (ℱ.D_max ^ C * Real.exp (C * subexpPsi (max ℱ.R_max 16))) + ℱ.B_rec := by
-  intro C
-  have habc := uniform_number_field_abc_discriminant_polynomial
-    ℱ.d_max (ℱ.hdeg p) (ℱ.fiber p).hu0 (ℱ.fiber p).hu1
-  dsimp only at habc
-  have hC_pos : 0 < C := uniformAbcConst_pos ℱ.d_max
-  have hnM_ge1 : (1 : ℝ) ≤ (Module.finrank ℚ (ℱ.fiber p).M : ℝ) := by
-    exact_mod_cast finrank_rat_pos (ℱ.fiber p).M
-  have hdiscr_ge1 : (1 : ℝ) ≤ |(NumberField.discr (ℱ.fiber p).M : ℝ)| := by
-    have h1 : (1 : ℤ) ≤ |NumberField.discr (ℱ.fiber p).M| :=
-      Int.one_le_abs (NumberField.discr_ne_zero (ℱ.fiber p).M)
-    rw [← Int.cast_abs]; exact_mod_cast h1
-  have hdiscr_le : |(NumberField.discr (ℱ.fiber p).M : ℝ)| ≤ ℱ.D_max := ℱ.hdiscr p
-  have hrpow_le :
-      |(NumberField.discr (ℱ.fiber p).M : ℝ)| ^
-        (C / (Module.finrank ℚ (ℱ.fiber p).M : ℝ)) ≤ ℱ.D_max ^ C := by
-    calc
-      |(NumberField.discr (ℱ.fiber p).M : ℝ)| ^ (C / (Module.finrank ℚ (ℱ.fiber p).M : ℝ))
-        ≤ ℱ.D_max ^ (C / (Module.finrank ℚ (ℱ.fiber p).M : ℝ)) :=
-          Real.rpow_le_rpow (zero_le_one.trans hdiscr_ge1) hdiscr_le (by positivity)
-      _ ≤ ℱ.D_max ^ C :=
-          Real.rpow_le_rpow_of_exponent_le ℱ.hD_ge1
-            (div_le_self hC_pos.le hnM_ge1)
-  have hpsi_le :
-      subexpPsi (max (logarithmicRadical (ℱ.fiber p).u) 16) ≤ subexpPsi (max ℱ.R_max 16) :=
-    subexpPsi_mono (le_max_right _ _) (max_le_max_right 16 (ℱ.hrad p))
-  have hexp_le :
-      Real.exp (C * (max (logarithmicRadical (ℱ.fiber p).u) 16 *
-          Real.log (Real.log (max (logarithmicRadical (ℱ.fiber p).u) 16)) /
-          Real.log (max (logarithmicRadical (ℱ.fiber p).u) 16))) ≤
-        Real.exp (C * subexpPsi (max ℱ.R_max 16)) :=
-    Real.exp_le_exp.mpr (mul_le_mul_of_nonneg_left hpsi_le hC_pos.le)
-  have hu_le :
-      absoluteLogHeight (ℱ.fiber p).u ≤
-        ℱ.D_max ^ C * Real.exp (C * subexpPsi (max ℱ.R_max 16)) :=
-    habc.trans (mul_le_mul hrpow_le hexp_le (Real.exp_pos _).le
-      (Real.rpow_nonneg (zero_le_one.trans ℱ.hD_ge1) C))
-  have hmul_le := mul_le_mul_of_nonneg_left hu_le ℱ.hA_nn
-  linarith [ℱ.hrec p, hmul_le]
 
 end TruthMines.UniformAbcAndHyperbolicSiegelSubexponential

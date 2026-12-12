@@ -971,21 +971,21 @@ theorem siegelLogConductor_liftFinitePlaceSet_le (L : Type*) {K : Type*}
 noncomputable def subexpPsi (W : ℝ) : ℝ :=
   W * Real.log (Real.log W) / Real.log W
 
-lemma log_sixteen_ge_two : (2 : ℝ) ≤ Real.log 16 := by
+lemma log_16_ge_2 : (2 : ℝ) ≤ Real.log 16 := by
   rw [Real.le_log_iff_exp_le (by norm_num)]
   have h4 : Real.exp 2 = (Real.exp (1 / 2 : ℝ)) ^ 4 := by
     rw [← Real.exp_nat_mul]; norm_num
   rw [h4]
   exact (pow_le_pow_left₀ (Real.exp_pos _).le exp_half_le_two 4).trans (by norm_num)
 
-lemma half_le_log_log_of_sixteen_le {W : ℝ} (hW : 16 ≤ W) :
+lemma half_le_log_log_of_16_le {W : ℝ} (hW : 16 ≤ W) :
     (1 / 2 : ℝ) ≤ Real.log (Real.log W) := by
   have hlog2 : (2 : ℝ) ≤ Real.log W :=
-    log_sixteen_ge_two.trans (Real.log_le_log (by norm_num) hW)
+    log_16_ge_2.trans (Real.log_le_log (by norm_num) hW)
   rw [Real.le_log_iff_exp_le (by linarith)]
   exact exp_half_le_two.trans hlog2
 
-lemma two_le_subexpPsi {W : ℝ} (hW : 16 ≤ W) : 2 ≤ subexpPsi W :=
+lemma subexpPsi_ge_2 {W : ℝ} (hW : 16 ≤ W) : 2 ≤ subexpPsi W :=
   two_le_W_mul_log_log_div_log hW
 
 lemma subexpPsi_mono {R W : ℝ} (hR : 16 ≤ R) (hRW : R ≤ W) :
@@ -994,7 +994,7 @@ lemma subexpPsi_mono {R W : ℝ} (hR : 16 ≤ R) (hRW : R ≤ W) :
   have hW_pos : 0 < W := by linarith
   set t₁ : ℝ := Real.log R
   set t₂ : ℝ := Real.log W
-  have ht₁_ge2 : 2 ≤ t₁ := log_sixteen_ge_two.trans (Real.log_le_log (by norm_num) hR)
+  have ht₁_ge2 : 2 ≤ t₁ := log_16_ge_2.trans (Real.log_le_log (by norm_num) hR)
   have ht₁_le_t₂ : t₁ ≤ t₂ := Real.log_le_log hR_pos hRW
   have ht₁_pos : 0 < t₁ := by linarith
   have ht₂_pos : 0 < t₂ := by linarith
@@ -1029,7 +1029,7 @@ lemma subexpPsi_mul_le {W M : ℝ} (hW : 16 ≤ W) (hM : 1 ≤ M) :
   have hW_pos : 0 < W := by linarith
   have hM_pos : 0 < M := by linarith
   have hMW_pos : 0 < M * W := mul_pos hM_pos hW_pos
-  have hlogW_ge2 : 2 ≤ Real.log W := log_sixteen_ge_two.trans (Real.log_le_log (by norm_num) hW)
+  have hlogW_ge2 : 2 ≤ Real.log W := log_16_ge_2.trans (Real.log_le_log (by norm_num) hW)
   have hlogW_pos : 0 < Real.log W := by linarith
   have hW_le_MW : W ≤ M * W := le_mul_of_one_le_left hW_pos.le hM
   have hlogW_le_MW : Real.log W ≤ Real.log (M * W) := Real.log_le_log hW_pos hW_le_MW
@@ -1047,7 +1047,7 @@ lemma subexpPsi_mul_le {W M : ℝ} (hW : 16 ≤ W) (hM : 1 ≤ M) :
     have hlogM1 : Real.log (M + 1) ≤ M := by
       rw [Real.log_le_iff_le_exp (by linarith)]
       linarith [Real.add_one_le_exp M]
-    have hhalf := half_le_log_log_of_sixteen_le hW
+    have hhalf := half_le_log_log_of_16_le hW
     nlinarith only [h1, hlogM1, hhalf, hM]
   have hdiv_le : (M * W) / Real.log (M * W) ≤ M * (W / Real.log W) := by
     calc
@@ -1097,7 +1097,7 @@ punctures `α₁, α₂, α₃ ∈ K`, any finite set of places `S : Finset (Fin
 `x ∈ K \ {α₁, α₂, α₃}` whose puncture ratios `(x - α₁) / (x - α₃)` and `(x - α₂) / (x - α₃)` are
 `S`-units, `absoluteLogHeight x` is bounded explicitly and sub-exponentially in
 `siegelLogConductor S` with polynomial dependence on `|discr K|` and the puncture heights. -/
-theorem cross_ratio_three_punctures_height_bound (d_max : ℕ)
+theorem cross_ratio_3_punctures_height_bound (d_max : ℕ)
     {K : Type*} [Field K] [NumberField K] (hdeg : Module.finrank ℚ K ≤ d_max)
     {α₁ α₂ α₃ : K} (h12 : α₁ ≠ α₂) (h23 : α₂ ≠ α₃) (h31 : α₃ ≠ α₁)
     (S : Finset (FinitePlace K)) {x : K}
@@ -1265,7 +1265,7 @@ theorem multipunctured_p1_split_field_uniform_subexponential (d_max : ℕ)
   have hx1 : x ≠ α₁ := fun h => hu1.1 (by rw [h, sub_self])
   have hx2 : x ≠ α₂ := fun h => hu2.1 (by rw [h, sub_self])
   have hx3 : x ≠ α₃ := fun h => hu3.1 (by rw [h, sub_self])
-  exact cross_ratio_three_punctures_height_bound d_max hdeg h12 h23 h31 S hx1 hx2 hx3
+  exact cross_ratio_3_punctures_height_bound d_max hdeg h12 h23 h31 S hx1 hx2 hx3
     (hu1.div hu3) (hu2.div hu3)
 
 
@@ -1526,7 +1526,7 @@ theorem multipunctured_p1_siegel_subexponential
       subexpPsi (max (siegelLogConductor S_L) 16) ≤ M_aff * subexpPsi W₀ :=
     subexpPsi_affine_le hnK_pos.le hBD_nn hcond_L
   have hexp_ge1 : 1 ≤ Real.exp (C₁ * subexpPsi W₀) := by
-    have hpsi_ge2 : 2 ≤ subexpPsi W₀ := two_le_subexpPsi (le_max_right _ _)
+    have hpsi_ge2 : 2 ≤ subexpPsi W₀ := subexpPsi_ge_2 (le_max_right _ _)
     exact Real.one_le_exp (mul_nonneg hC₁_pos.le (by linarith))
   have hexp_L_le :
       Real.exp (C_L * ((20 + 16 * H_α) * (2 * (20 + 16 * H_α) + 1)) *
@@ -1639,7 +1639,7 @@ Given three distinct slopes `α₁, α₂, α₃ ∈ L` (`[L : ℚ] ≤ d_max`) 
 `L_k = X - α_k * Y` (`k = 1, 2, 3`) are `S`-units, bounds `absoluteLogHeight (L₁ / L₃)`
 sub-exponentially in `siegelLogConductor S` via the 3-term identity
 `(α₂ - α₃) L₁ + (α₃ - α₁) L₂ + (α₁ - α₂) L₃ = 0`. -/
-theorem siegel_three_linear_forms_ratio_bound (d_max : ℕ)
+theorem siegel_3_linear_forms_ratio_bound (d_max : ℕ)
     {L : Type*} [Field L] [NumberField L] (hdeg : Module.finrank ℚ L ≤ d_max)
     {α₁ α₂ α₃ : L} (h12 : α₁ ≠ α₂) (h23 : α₂ ≠ α₃) (h31 : α₃ ≠ α₁)
     (S : Finset (FinitePlace L)) {X Y : L}
@@ -1832,7 +1832,7 @@ theorem split_thue_mahler_field_uniform_subexponential (d_max : ℕ)
   let E_star : ℝ :=
     Real.exp (C * ((20 + 16 * H_R) * (2 * (20 + 16 * H_R) + 1)) * subexpPsi W_δ)
   have hpsi_pos : 0 ≤ subexpPsi (max (siegelLogConductor S_δ) 16) := by
-    have := two_le_subexpPsi (le_max_right (siegelLogConductor S_δ) 16); linarith
+    have := subexpPsi_ge_2 (le_max_right (siegelLogConductor S_δ) 16); linarith
   -- Bound `absoluteLogHeight ((X - α₁ * Y) / (X - a * Y))` for every `a ∈ R`
   have hratio_all :
       ∀ a ∈ R,
@@ -1845,7 +1845,7 @@ theorem split_thue_mahler_field_uniform_subexponential (d_max : ℕ)
     · by_cases ha2 : a = α₂
       · rw [ha2]
         -- Use triple `(α₁, α₃, α₂)`
-        have hb := siegel_three_linear_forms_ratio_bound d_max hdeg h13 h23.symm h12.symm S_δ
+        have hb := siegel_3_linear_forms_ratio_bound d_max hdeg h13 h23.symm h12.symm S_δ
           (hL_unit α₁ hα₁_R) (hL_unit α₃ hα₃_R) (hL_unit α₂ hα₂_R)
         dsimp only at hb
         have hH_le := h3_le_HR hα₁_R hα₃_R hα₂_R h13 h23.symm h12.symm
@@ -1870,7 +1870,7 @@ theorem split_thue_mahler_field_uniform_subexponential (d_max : ℕ)
         have hmul := mul_le_mul_of_nonneg_left hexp_le hDfac_nn
         linarith
       · -- `a ≠ α₁` and `a ≠ α₂`: use triple `(α₁, α₂, a)`
-        have hb := siegel_three_linear_forms_ratio_bound d_max hdeg h12 (Ne.symm ha2) ha1 S_δ
+        have hb := siegel_3_linear_forms_ratio_bound d_max hdeg h12 (Ne.symm ha2) ha1 S_δ
           (hL_unit α₁ hα₁_R) (hL_unit α₂ hα₂_R) (hL_unit a ha)
         dsimp only at hb
         have hH_le := h3_le_HR hα₁_R hα₂_R ha h12 (Ne.symm ha2) ha1
@@ -1960,7 +1960,7 @@ theorem split_thue_mahler_field_uniform_subexponential (d_max : ℕ)
             rw [← absoluteLogHeight_inv ((X - α₁ * Y) / (X - α₂ * Y)), inv_div]
           rw [hinv]
           exact hratio_all α₂ hα₂_R
-        · have hb := siegel_three_linear_forms_ratio_bound d_max hdeg h12.symm (Ne.symm ha1) ha2
+        · have hb := siegel_3_linear_forms_ratio_bound d_max hdeg h12.symm (Ne.symm ha1) ha2
             S_δ (hL_unit α₂ hα₂_R) (hL_unit α₁ hα₁_R) (hL_unit a ha)
           dsimp only at hb
           have hH_le := h3_le_HR hα₂_R hα₁_R ha h12.symm (Ne.symm ha1) ha2
@@ -2184,7 +2184,7 @@ theorem thue_mahler_subexponential_bound
         M_aff * subexpPsi W_δ :=
     subexpPsi_affine_le hAaff_nn hBF_nn hcond_L
   have hexp_ge1 : 1 ≤ Real.exp (C₁ * subexpPsi W_δ) := by
-    have hpsi_ge2 : 2 ≤ subexpPsi W_δ := two_le_subexpPsi (le_max_right _ _)
+    have hpsi_ge2 : 2 ≤ subexpPsi W_δ := subexpPsi_ge_2 (le_max_right _ _)
     exact Real.one_le_exp (mul_nonneg hC₁_pos.le (by linarith))
   have hexp_L_le :
       Real.exp (C_L * ((20 + 16 * H_R) * (2 * (20 + 16 * H_R) + 1)) *
@@ -2390,7 +2390,7 @@ theorem thue_mahler_projective_sunit_subexponential_bound
     rw [hrat13]; exact (hL_unit α₁ hα₁_R).div (hL_unit α₃ hα₃_R)
   have hu23 : IsSUnit S_L ((z_L - α₂) / (z_L - α₃)) := by
     rw [hrat23]; exact (hL_unit α₂ hα₂_R).div (hL_unit α₃ hα₃_R)
-  have hcr := cross_ratio_three_punctures_height_bound (Module.finrank ℚ L) le_rfl
+  have hcr := cross_ratio_3_punctures_height_bound (Module.finrank ℚ L) le_rfl
     h12 h23 h13.symm S_L (x := z_L)
     (fun h => hz_ne α₁ hα₁_R (by rw [h, sub_self]))
     (fun h => hz_ne α₂ hα₂_R (by rw [h, sub_self]))
@@ -2406,7 +2406,7 @@ theorem thue_mahler_projective_sunit_subexponential_bound
   have hpsi_L : subexpPsi (max (siegelLogConductor S_L) 16) ≤ M_aff * subexpPsi W₀ :=
     subexpPsi_affine_le hnK_pos.le hBF_nn hcond_L
   have hexp_ge1 : 1 ≤ Real.exp (C₁ * subexpPsi W₀) := by
-    have hpsi_ge2 : 2 ≤ subexpPsi W₀ := two_le_subexpPsi (le_max_right _ _)
+    have hpsi_ge2 : 2 ≤ subexpPsi W₀ := subexpPsi_ge_2 (le_max_right _ _)
     exact Real.one_le_exp (mul_nonneg hC₁_pos.le (by linarith))
   have hexp_L_le :
       Real.exp (C_L * ((20 + 16 * H_α) * (2 * (20 + 16 * H_α) + 1)) *

@@ -1,7 +1,7 @@
 module
 
-public import TruthMines.ChowdhuryArcMatrixRankSeparation.NineMinors
-public import TruthMines.ChowdhuryArcMatrixRankSeparation.NineOrbits
+public import TruthMines.ChowdhuryArcMatrixRankSeparation.Minors9
+public import TruthMines.ChowdhuryArcMatrixRankSeparation.Orbits9
 
 /-! # The two representatives are eight-arcs -/
 
@@ -11,8 +11,8 @@ open Matrix Finset TruthMines.ArcMatrix
 
 namespace TruthMines.ChowdhuryArcMatrixRankSeparation
 
-private def firstParameter (r : Fin 2) (i : Fin 5) := nine (((orbitRep r)[i.val]!).1.val)
-private def secondParameter (r : Fin 2) (i : Fin 5) := nine (((orbitRep r)[i.val]!).2.val)
+private def firstParameter (r : Fin 2) (i : Fin 5) := decodeK9 (((orbitRep r)[i.val]!).1.val)
+private def secondParameter (r : Fin 2) (i : Fin 5) := decodeK9 (((orbitRep r)[i.val]!).2.val)
 
 set_option maxRecDepth 20000 in
 private theorem all_rep_minors : ∀ (r : Fin 2) (R : Fin 256) (u : Fin 8),

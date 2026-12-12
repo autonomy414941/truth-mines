@@ -24,7 +24,7 @@ private def rightList : Fin 10 → ℤ :=
   ![99, -99, 100, -100, 301, -301, 188, -188, 313, -313]
 
 /-- The size-ten witness attains the universal lower bound. -/
-theorem size_ten_witness :
+theorem size_10_witness :
     ∃ a b : Fin 10 → ℤ, Moments a b ∧ ¬ (3 : ℤ)^7 ∣ constant a b := by
   refine ⟨leftList, rightList, ?_, ?_⟩
   · intro j hj hk
@@ -33,15 +33,15 @@ theorem size_ten_witness :
 
 /-- A power of three divides every size-ten constant exactly when its
 exponent is at most six. -/
-theorem size_ten_three_power_iff (e : ℕ) :
+theorem size_10_pow3_dvd_iff (e : ℕ) :
     (∀ a b : Fin 10 → ℤ, Moments a b → (3 : ℤ)^e ∣ constant a b) ↔ e ≤ 6 := by
   constructor
   · intro hall
-    obtain ⟨a, b, hm, hw⟩ := size_ten_witness
+    obtain ⟨a, b, hm, hw⟩ := size_10_witness
     exact le_of_not_gt fun he => hw ((pow_dvd_pow _ he).trans (hall a b hm))
   · intro he a b hm
     exact (pow_dvd_pow _ he).trans
       ((show (3 : ℤ)^6 ∣ 9 * ↑(Nat.factorial 9) by decide +kernel).trans
-        (hm.nine_factorial (by decide)))
+        (hm.mul_9_factorial_dvd (by decide)))
 
 end TruthMines.ProuhetTarryEscottDivisibility

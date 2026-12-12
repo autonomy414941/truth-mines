@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.ChowdhuryArcMatrixRankSeparation.NineOrbits
+public import TruthMines.ChowdhuryArcMatrixRankSeparation.Orbits9
 
 /-! # Kernel checks of the projective equivalences -/
 
@@ -11,7 +11,7 @@ namespace TruthMines.ChowdhuryArcMatrixRankSeparation
 set_option maxRecDepth 200000
 set_option maxHeartbeats 0
 
-private def block (i : ℕ) := (nineOrbits.drop i).take 21
+private def block (i : ℕ) := (orbits9.drop i).take 21
 
 private theorem checked_0 : (block 0).all orbitPasses := by decide +kernel
 private theorem checked_21 : (block 21).all orbitPasses := by decide +kernel
@@ -30,7 +30,7 @@ private theorem checked_273 : (block 273).all orbitPasses := by decide +kernel
 private theorem checked_294 : (block 294).all orbitPasses := by decide +kernel
 
 /-- Every row of the projective-equivalence table satisfies its matrix equation. -/
-theorem nineOrbits_checked : ∀ d ∈ nineOrbits, orbitPasses d := by
+theorem orbits9_checked : ∀ d ∈ orbits9, orbitPasses d := by
   apply List.all_eq_true.mp
   change (block 0 ++ block 21 ++ block 42 ++ block 63 ++ block 84 ++ block 105 ++ block 126 ++ block 147 ++ block 168 ++ block 189 ++ block 210 ++ block 231 ++ block 252 ++ block 273 ++ block 294).all orbitPasses = true
   simp only [List.all_append, checked_0, checked_21, checked_42, checked_63, checked_84, checked_105, checked_126, checked_147, checked_168, checked_189, checked_210, checked_231, checked_252, checked_273, checked_294, Bool.and_self]

@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.ChowdhuryArcMatrixRankSeparation.NineOrbits
+public import TruthMines.ChowdhuryArcMatrixRankSeparation.Orbits9
 
 /-! # Sorting the five basis labels of the nine-element frame -/
 
@@ -47,7 +47,7 @@ private theorem sorted_frame_change {F : Type*} [Field F] (a b : Fin 5 → F) (�
 
 /-- Each eight-point arc is projectively equivalent to an entry in the census. -/
 theorem exists_census_frame (v : Matrix (Fin 8) (Fin 5) K9) (hv : IsArc v) :
-    ∃ L ∈ nineCensus, ProjectivelyEquivalent v (orbitFrame L) := by
+    ∃ L ∈ census9, ProjectivelyEquivalent v (orbitFrame L) := by
   classical
   obtain ⟨a,b,ha,hb,hai,hbi,han,hbn,hs,he⟩ := exists_projective_systematic_frame v hv
   obtain ⟨π,hπ,hmono⟩ := exists_sorted_tail a ha hai han
@@ -56,10 +56,10 @@ theorem exists_census_frame (v : Matrix (Fin 8) (Fin 5) K9) (hv : IsArc v) :
     exact (ProjectivelyEquivalent.reindex _ (frontPermutation π)).trans
       (.change _ (permMatrixRight π) 1 (permMatrixRight_det π) (fun _ ↦ one_ne_zero))
   have hsorted := hsort.isArc_iff.mp hs
-  let L := List.ofFn (fun i => (nineCode (a (π i)), nineCode (b (π i))))
+  let L := List.ofFn (fun i => (encodeK9 (a (π i)), encodeK9 (b (π i))))
   have hkey : orbitFrame L = systematicArc (a ∘ π) (b ∘ π) := by
     unfold orbitFrame L
-    congr 1 <;> funext i <;> fin_cases i <;> exact nine_nineCode _
+    congr 1 <;> funext i <;> fin_cases i <;> exact decodeK9_encodeK9 _
   refine ⟨L, sortedCensus (a ∘ π) (b ∘ π) (by simp [hπ, ha]) (by simp [hπ, hb])
     (hai.comp π.injective) (hbi.comp π.injective) (fun _ ↦ han _) (fun _ ↦ hbn _) hmono hsorted, ?_⟩
   rw [hkey]

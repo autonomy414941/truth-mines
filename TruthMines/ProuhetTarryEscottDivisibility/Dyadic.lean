@@ -66,7 +66,7 @@ private lemma paired_product (a : Fin n → ℤ) (r : ℤ)
   split_ifs <;> omega
 
 /-- Mismatch modulo eight forces more divisibility than is needed at size eleven. -/
-theorem Moments.mismatch_eight (hm : Moments a b) (hb : Balanced a b 4)
+theorem Moments.mismatch_8 (hm : Moments a b) (hb : Balanced a b 4)
     (hn : 10 < n) (r : ℤ) (hr : gap a b (hit 8 r) ≠ 0) :
     (2 : ℤ)^12 ∣ constant a b := by
   have hd (x : ℤ) : (4 : ℤ) ∣ gap a b (hit 8 x) :=
@@ -88,7 +88,7 @@ theorem Moments.mismatch_eight (hm : Moments a b) (hb : Balanced a b 4)
 
 /-- All integer lists of size k+1 with equal moments through k, with no
 symmetry or distinctness condition. -/
-theorem Moments.eight_factorial {a b : Fin (k+1) → ℤ} (hm : Moments a b) (hk : 10 ≤ k) :
+theorem Moments.mul_8_factorial_dvd {a b : Fin (k+1) → ℤ} (hm : Moments a b) (hk : 10 ≤ k) :
     (8 : ℤ) * k.factorial ∣ constant a b := by
   by_cases hl : 12 ≤ k
   · exact hm.prime_power_threshold (s := 2) Nat.prime_two (by omega) (by decide)
@@ -99,7 +99,7 @@ theorem Moments.eight_factorial {a b : Fin (k+1) → ℤ} (hm : Moments a b) (hk
   by_cases he : ∀ r, gap a b (hit 8 r) = 0
   · exact hm.factorial_mul_dvd (balanced_of_gap_hit (by decide) he) (by decide)
   obtain ⟨r, hr⟩ := not_forall.mp he
-  have hd := hm.mismatch_eight hb (by omega) r hr
+  have hd := hm.mismatch_8 hb (by omega) r hr
   rw [show (8 : ℤ) = (↑(2 : ℕ) : ℤ) * ↑(4 : ℕ) by decide, mul_assoc]
   apply raise_divisor Nat.prime_two (hm.factorial_mul_dvd hb (by decide)) _ hd
   interval_cases k <;> decide +kernel
