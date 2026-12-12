@@ -26,8 +26,11 @@ conjectures in `TruthMines.GilbreathConjecture` (without tagging classical prior
    locks into a period-`4` limit cycle with `gilbreathEntry p (4 * m + 7) 0 = 3` for all `m : ℕ`.
 3. **`ImprovedGilbreathTowerEntropyAndFailureBound`** (*settled*): strictly sharpens Chase, Hunter,
    and Tao's Lemma 4.4 spatial-tower entropy bound and Proposition 4.1 probabilistic failure bound
-   (`arXiv:2607.08712v1`, §4) by an exponential `4^{-D}` factor via constructive stars-and-bars
-   injections that retain root anchoring `j_l(I_0) = 0` and parent containment.
+   (`arXiv:2607.08712v1`, §4) for all `3 ≤ D` and `2 ≤ n` via constructive stars-and-bars
+   injections retaining root anchoring `j_l(I_0) = 0` and parent containment (whose first branch
+   `C(n + 2k - 3, 2k - 2)` achieves fixed-`m`, `n → ∞` ratio `1 / C(2m, m) ~ √(π m) / 4^m` as
+   `m = k - 1 → ∞`, while the second branch `2^{k-1} C(n + k - 2, 2k - 2)` yields universal finite
+   strict dominance for all `2 ≤ k ≤ n`).
 4. **`GilbreathPrimeDiagonalConjecture`** (*open*): Proth (1878) and Gilbreath (1958) conjecture
    that every iterated absolute-difference row of the sequence of prime numbers begins with `1`.
 5. **`ChaseHunterTaoContinuousGilbreathDecayQuestion`** (*open*): Chase, Hunter, and Tao's
@@ -72,10 +75,11 @@ theorem chaseHunterTaoLinearThresholdSharpness_proved :
   exact chase_hunter_tao_linear_threshold_sharpness hε_pos hε_lt
 
 /-- **Exact `G = 6` vs. `G = 8` Constant-Gap Phase Transition for Croft's Gilbreath Problem**:
-1. Every strictly increasing odd continuation `p : ℕ → ℕ` of `(2, 3, ...)` with consecutive gaps
-   `≤ 6` in which at least one gap of `4` precedes any gap of `6` — and in particular **every**
-   strictly increasing odd continuation of the first five primes `(2, 3, 5, 7, 11)` with gaps
-   `≤ 6` — satisfies `gilbreathEntry p r 0 = 1` for all `r ≥ 1`.
+1. Every strictly increasing odd continuation `p : ℕ → ℕ` of `(2, 3, 5, ...)` (`p 0 = 2`,
+   `p 1 = 3`, `p 2 = 5`) with consecutive gaps `≤ 6` in which at least one gap of `4` precedes any
+   gap of `6` — and in particular **every** strictly increasing odd continuation of the first five
+   primes `(2, 3, 5, 7, 11)` with gaps `≤ 6` — satisfies `gilbreathEntry p r 0 = 1` for all
+   `r ≥ 1`.
 2. At gap bound `G = 8`, there exists a strictly increasing sequence `p : ℕ → ℕ` agreeing with the
    first five primes `(2, 3, 5, 7, 11)`, consisting of odd integers for `n ≥ 1`, having all gaps
    `≤ 8` and constant minimal even gap `2` for all `n ≥ 5`, such that
@@ -121,8 +125,10 @@ theorem croftBoundedGapSixEightPhaseTransition_proved :
   · exact croftGapEightSeq_first_five_primes.2.2.2.2.2.2.2.1
   · exact croftGapEightSeq_first_five_primes.2.2.2.2.2.2.2.2.2
 
-/-- **Exponential `4^{-D}` Sharpening of Chase–Hunter–Tao's Spatial-Tower Entropy and Failure Bound**
-(strictly improving Lemma 4.4 and Proposition 4.1 of `arXiv:2607.08712v1`):
+/-- **Sharpening of Chase–Hunter–Tao's Spatial-Tower Entropy and Failure Bound**
+(strictly improving Lemma 4.4 and Proposition 4.1 of `arXiv:2607.08712v1`; putting `m = k - 1`,
+as `n → ∞` at fixed `m` the first branch `C(n + 2m - 1, 2m)` has limit ratio `1 / C(2m, m) ~
+√(π m) / 4^m` as `m → ∞`, while the second branch gives finite strict dominance for all `2 ≤ k ≤ n`):
 1. For all `2 ≤ k ≤ n`, `|spatialTowers n k| ≤ C(n + 2k - 3, 2k - 2)` and
    `|spatialTowers n k| ≤ 2^{k - 1} C(n + k - 2, 2k - 2) < C(n - 1, k - 1) C(n + k - 1, k - 1)`.
 2. For all `n ≥ 2` and `D ≥ 3`, `improvedTowerPrefactor n D < chaseHunterTaoTowerPrefactor n D`.
@@ -174,9 +180,9 @@ def gilbreathRealVec : {r : ℕ} → (Fin (r + 1) → ℝ) → ℝ
   | 0, x => x 0
   | _ + 1, x => gilbreathRealVec (fun i => |x i.succ - x i.castSucc|)
 
-/-- Continuous i.i.d. `Exp(1)` Gilbreath expectation `c_r = E[a_{(r, 0)}]` (`c_0 = 1`, `c_1 = 1/2`,
-`c_2 = 3/8`, `c_3 = 31/108`, ...) studied by Chase, Hunter, and Tao (`arXiv:2607.08712v1`, §1.2
-and Remark 1.5; OEIS A397880 / A395556). -/
+/-- Continuous i.i.d. `Exp(1)` Gilbreath expectation `c_r = E[a_{(r, 0)}]` (with `c_0 = 1` and
+`c_1 = E|X_1 - X_0| = 1` for independent `Exp(1)` inputs) studied by Chase, Hunter, and Tao
+(`arXiv:2607.08712v1`, §1.2 and Remark 1.5; OEIS A397880 / A395556). -/
 noncomputable def continuousGilbreathMean (r : ℕ) : ℝ :=
   ∫ x : Fin (r + 1) → ℝ in Set.pi Set.univ (fun _ => Set.Ici (0 : ℝ)),
     gilbreathRealVec x * Real.exp (- ∑ i : Fin (r + 1), x i)

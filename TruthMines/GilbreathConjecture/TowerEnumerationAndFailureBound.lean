@@ -9,7 +9,7 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 
 /-!
-# Exact Tower Enumeration and `4^{-D}`-Sharpened Probabilistic Failure Bounds
+# Exact Tower Enumeration and Sharpened Probabilistic Failure Bounds
 
 In Section 3.3 and Section 4 of *Gilbreath's conjecture: a Cramér random model and a deterministic
 analysis* (`arXiv:2607.08712v1`, July 9, 2026), Zachary Chase, Zach Hunter, and Terence Tao prove
@@ -26,14 +26,19 @@ bounds**:
 1. **Constructive Stars-and-Bars Tower Injections (`spatialTowers_card_le_choose_two_mul`,
    `spatialTowers_card_le_pow_two_mul_choose`)**: keeping both `j_l(I_0) = 0` and the parent
    containment `j_s ≤ j_{s+1} ≤ j_s + l_s` yields
-   `|spatialTowers n k| ≤ C(n + 2k - 3, 2k - 2)` and
-   `|spatialTowers n k| ≤ 2^{k - 1} * C(n + k - 2, 2k - 2)`.
-2. **Universal Strict Improvement over Chase–Hunter–Tao Lemma 4.4
-   (`spatialTowers_card_lt_chase_hunter_tao`)**: for **every** `2 ≤ k ≤ n`,
+   `|spatialTowers n k| ≤ C(n + 2k - 3, 2k - 2)` (first branch) and
+   `|spatialTowers n k| ≤ 2^{k - 1} * C(n + k - 2, 2k - 2)` (second branch). Put `m = k - 1`
+   (so `m = D - 2` at top height `k = D - 1`): as `n → ∞` at fixed `m`, the first branch divided by
+   Chase–Hunter–Tao's `C(n - 1, m) * C(n + m, m)` tends to `1 / C(2m, m)` (asymptotic to
+   `√(π m) / 4^m` as `m → ∞`, giving a base-`4` saving in that iterated limit), whereas the second
+   branch tends to `2^m / C(2m, m) ~ √(π m) / 2^m`.
+2. **Universal Strict Finite Improvement over Chase–Hunter–Tao Lemma 4.4
+   (`spatialTowers_card_lt_chase_hunter_tao`)**: for **every** `2 ≤ k ≤ n`, the second branch gives
    `|spatialTowers n k| ≤ 2^{k - 1} * C(n + k - 2, 2k - 2) < C(n - 1, k - 1) * C(n + k - 1, k - 1)`
-   (an asymptotic `4^{-k}` exponential savings in the tower-entropy prefactor).
+   (yielding strict finite dominance for all `2 ≤ k ≤ n`, while `improvedTowerPrefactor` takes the
+   minimum of both branches).
 3. **Sharpened Probabilistic Failure Inequality (`gilbreath_failure_prob_sq_le_improved`)**:
-   combines `Fin.consEquiv` / `Fin.revPerm` triangular conditioning with the sharpened tower count
+   combines `Fin.consEquiv` / `Fin.revPerm` triangular conditioning with `improvedTowerPrefactor`
    to strictly improve Chase–Hunter–Tao Proposition 4.1 for all `3 ≤ D` and `2 ≤ n`.
 -/
 
@@ -511,7 +516,7 @@ theorem attained_tower_of_apex_gt_one {a : ℕ → ℕ} {n D : ℕ}
   rw [hV_emb s]
   exact (hL_mem s.1 s.2).2.2.2.2.2.2 r c hrc
 
-/-! ## Constructive stars-and-bars tower injections and exponential `4^{-k}` savings -/
+/-! ## Constructive stars-and-bars tower injections and sharpened tower-count bounds -/
 
 /-- General stars-and-bars injection: any finite family of tuples `u : α → Fin (m + 1) → ℕ`
 whose coordinates sum to `S` and distinguish elements of `F : Finset α` has cardinality at most
@@ -1644,7 +1649,7 @@ theorem improvedTowerPrefactor_lt_chaseHunterTao {n D : ℕ} (hn2 : 2 ≤ n) (hD
     exact lt_of_le_of_lt (min_le_right _ _)
       (spatialTowers_card_lt_chase_hunter_tao (le_refl 2) hn2).2
 
-/-- **`4^{-D}`-Sharpened Probabilistic Failure Inequality (improving Chase–Hunter–Tao Proposition 4.1)**:
+/-- **Sharpened Probabilistic Failure Inequality (improving Chase–Hunter–Tao Proposition 4.1)**:
 For any `n ≥ 1`, `D : ℕ`, and independent distributions `p : Fin n → Fin (D + 1) → ℝ` with
 `2`-separated concentration parameters `ρ : Fin n → ℝ`,
 `(prodEventProb p (fun a => 2 ≤ gilbreathEntry (extendBoundedAssign a) (n - 1) 0)) ^ 2 ≤
