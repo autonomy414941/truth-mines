@@ -84,10 +84,12 @@ def loss (b : Patch) (p q : Level) := (q.first - p.first) * b.rise
 def gain (b : Patch) (p q : Level) (h : ℕ) :=
   (b.gross p q h - b.loss p q) * 1000 / (6 * 2188 * scale ^ 4)
 
-def debt (p q : Level) (h L : ℕ) :=
-  (q.mass - p.mass) * h * 1000 / (2 * 2188 * L * scale ^ 2) + 1
+def credit (p q : Level) := (q.mass - p.mass) * 1000 / (2 * 2188 * scale ^ 2)
 
-variable {p q : Level} {h L : ℕ} {b : Patch}
+def mean (b : Patch) (p q : Level) :=
+  b.head + b.loss p q / (3 * (q.mass - p.mass) * scale)
+
+variable {p q : Level} {h : ℕ} {b : Patch}
 
 theorem forecast_valid (b : Patch) : b.forecast.Valid :=
   ⟨val_nonneg _, val_nonneg _⟩
@@ -105,19 +107,38 @@ theorem gain_le (hn : p.next q) (hb : b.head ≤ h) (hl : b.loss p q ≤ b.gross
   field_simp
   linarith
 
-theorem le_debt (hn : p.next q) (hl : 0 < L) :
-    layerDebt p.ramp q.ramp (val h) (val L) ≤ val (debt p q h L) := by
-  have he : ((q.mass - p.mass : ℕ) : ℝ) * h * 1000 <
-      2 * 2188 * (L : ℝ) * (scale : ℝ)^2 * (debt p q h L : ℝ) := by
-    unfold debt
-    have hh : 0 < 2 * 2188 * L * scale ^ 2 := by have := scale_pos; positivity
-    exact_mod_cast Nat.lt_mul_div_succ ((q.mass - p.mass) * h * 1000) hh
-  rw [layerDebt, Level.area_difference hn]
+theorem credit_bounds (hn : p.next q) :
+    val (credit p q) ≤ layerWeight p.ramp q.ramp ∧
+      layerWeight p.ramp q.ramp ≤ val (credit p q + 1) := by
+  let m := q.mass - p.mass
+  let d := 2 * 2188 * scale ^ 2
+  have hh : 0 < d := by unfold d; have := scale_pos; positivity
+  have h₁ : (credit p q : ℝ) * (2 * 2188 * (scale : ℝ)^2) ≤ (m : ℝ) * 1000 := by
+    exact_mod_cast Nat.div_mul_le_self (m * 1000) d
+  have h₂ : (m : ℝ) * 1000 < 2 * 2188 * (scale : ℝ)^2 * ((credit p q + 1 : ℕ) : ℝ) := by
+    exact_mod_cast Nat.lt_mul_div_succ (m * 1000) hh
+  rw [layerWeight, Level.area_difference hn]
   have hs := scale_real_pos
-  have hl' : 0 < (L : ℝ) := by exact_mod_cast hl
   unfold val
+  dsimp only [m] at h₁ h₂
+  constructor <;> field_simp <;> linarith
+
+theorem mean_bound (b : Patch) (hn : p.next q) :
+    MeanBound p.ramp q.ramp b.forecast (val (b.mean p q)) := by
+  let k := 3 * (q.mass - p.mass) * scale
+  have hh : ((b.loss p q / k : ℕ) : ℝ) * (3 * ((q.mass - p.mass : ℕ) : ℝ) * scale) ≤
+      (b.loss p q : ℝ) := by
+    exact_mod_cast Nat.div_mul_le_self (b.loss p q) k
+  have hi : ((b.loss p q / k : ℕ) : ℝ) * (3 * ((q.mass - p.mass : ℕ) : ℝ) * scale) ≤
+      ((q.first - p.first : ℕ) : ℝ) * b.rise := hh.trans_eq (Nat.cast_mul _ _)
+  rw [MeanBound, Level.area_difference hn, Level.moment_difference hn, mean, val_add]
+  simp only [forecast, add_sub_cancel_left, val]
+  have hs := scale_real_pos
+  change ((q.mass - p.mass : ℕ) : ℝ) / (2 * (scale : ℝ)^3) *
+    (((b.loss p q / k : ℕ) : ℝ) / scale) ≤ _
+  generalize ((b.loss p q / k : ℕ) : ℝ) = t at hi ⊢
   field_simp
-  linarith
+  linarith only [hi]
 
 theorem angle_le (b : Patch) (z : Mesh) (L : ℕ) (hb : b.left ≤ b.right) :
     val (b.angle z L) ≤ 2157/1000 * (val (z.node b.right) - val (z.node b.left)) := by

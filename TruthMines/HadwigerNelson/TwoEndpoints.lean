@@ -1,5 +1,5 @@
 import TruthMines.HadwigerNelson.TriangleCredit
-import TruthMines.HadwigerNelson.OverlapOrder
+import TruthMines.HadwigerNelson.ChargeTree
 
 /-!
 # Combining the counts at the two endpoints
@@ -58,18 +58,22 @@ theorem six_of_both {E : Finset (Plane × Plane)}
 open Grid
 
 theorem six_with_credit {E : Finset (Plane × Plane)}
-    (hE : ∀ e ∈ E, dist e.1 e.2 = 1) {w v C B : ℝ} {a : ℕ} {D A : List ArcWeight}
+    (hE : ∀ e ∈ E, dist e.1 e.2 = 1) {w v C B : ℝ} {a : ℕ} {D F A : List ArcWeight}
     (hw : 9 / 5 ≤ w) (hw' : w ≤ 37 / 20)
-    (hc : ∀ S : Finset ℝ, sector S w ≤ S.card * C + ArcWeight.value (overlap S) D)
+    (hc : ∀ S : Finset ℝ, sector S w ≤ S.card * C + ArcWeight.value (overlap S) D -
+      ArcWeight.value (overlap S) F)
     (ha : ∃ W : Wave, W.w = v ∧ ∀ S : Finset ℝ,
       W.anchor S ≤ 2 * (S.card * B - ArcWeight.value (overlap S) A))
-    (hd : ArcWeight.covers D (ArcWeight.scaled a A) = true) (hn : 0 ≤ C + val a * B)
+    (hd : ArcWeight.balanced D (F ++ ArcWeight.scaled a A) = true)
+    (hn : 0 ≤ C + val a * B)
     (hsize : 8 * E.card * (C + val a * B) < π * (w + val a * v)) :
     ∃ c : Plane → Fin 6, ∀ e ∈ E, c e.1 ≠ c e.2 := by
   obtain ⟨W, rfl, hh⟩ := ha
   refine six_of_both hE W hw hw' hn (val_nonneg _) ?_ hsize
   intro S
-  have he := (ArcWeight.covers_sound hd S).trans (ArcWeight.value_scaled S a A)
+  have he := ArcWeight.covers_sound (ArcWeight.covers_of_balanced hd) S
+  rw [ArcWeight.value_append] at he
+  have ha := ArcWeight.value_scaled S a A
   linarith [hc S, mul_le_mul_of_nonneg_left (hh S) (val_nonneg a)]
 
 end TruthMines.HadwigerNelson

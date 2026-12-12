@@ -144,18 +144,18 @@ theorem abs_ribbon (S : Finset ℝ) (rev : Bool) {p q : Ramp} (F : Forecast)
     (hq.width_le u)) (Nat.cast_nonneg _)
 
 theorem ribbon_height (S : Finset ℝ) (rev : Bool) {p q : Ramp} {F : Forecast}
-    (hp : p.Valid) (hn : p.Nested q) (hf : F.Valid) {a b h L u : ℝ}
-    (ha : 1/4 ≤ a) (hab : a ≤ b) (hb : b ≤ 3/8) (hu : 0 ≤ u)
-    (hh : 0 ≤ h) (hh' : h ≤ L) (hl : 0 < L) (ht : L ≤ turn)
+    (hp : p.Valid) (hn : p.Nested q) {a b h u : ℝ}
+    (ha : 1/4 ≤ a) (hab : a ≤ b) (hb : b ≤ 3/8)
+    (hh : 0 ≤ h) (ht : h ≤ turn)
     (hs : h ≤ 2157 / 1000 * (b-a)) :
-    (q.width u - p.width u) * ((S.card * (h - F.upper u) - h / L * overlap S L) / (2188/1000))
+    (q.width u - p.width u) * ((S.card * (h - F.upper u) - overlap S h + overlap S (F.upper u)) / (2188/1000))
       ≤ ∫ t in a..b, ribbon S rev p q F t u := by
   have hw := hn.width_le hp u
   unfold ribbon
   rw [swap_intervals hab hw (by fun_prop) (fun _ _ => abs_misses ..)]
   rw [← smul_eq_mul, ← intervalIntegral.integral_const]
   refine intervalIntegral.integral_mono_on hw intervalIntegrable_const ?_
-    (fun v _ => average_misses S rev v ha hab hb (hf.nonneg hu) hh hh' hl ht hs)
+    (fun v _ => average_misses S rev v ha hab hb hh ht hs)
   refine ii_of_bound ?_ (fun _ => abs_interval (fun _ => abs_misses ..)) _ _
   apply measurable_interval
   fun_prop
@@ -164,26 +164,33 @@ theorem ribbon_height (S : Finset ℝ) (rev : Bool) {p q : Ramp} {F : Forecast}
 def layerGain (p q : Ramp) (F : Forecast) (h : ℝ) : ℝ :=
   ((q.area - p.area) * (h - F.head) - (q.moment - p.moment) * F.rise) / (2188/1000)
 
-def layerDebt (p q : Ramp) (h L : ℝ) : ℝ :=
-  (q.area - p.area) * (h / L) / (2188/1000)
+def layerWeight (p q : Ramp) : ℝ :=
+  (q.area - p.area) / (2188/1000)
+
+/-- A certified lower bound for the mean forecast over one ribbon. -/
+def MeanBound (p q : Ramp) (F : Forecast) (c : ℝ) : Prop :=
+  (q.area - p.area) * (c - F.head) ≤ (q.moment - p.moment) * F.rise
 
 theorem ribbon_bound (S : Finset ℝ) (rev : Bool) {p q : Ramp} {F : Forecast}
-    (hp : p.Valid) (hq : q.Valid) (hn : p.Nested q) (hf : F.Valid) {a b h L : ℝ}
+    (hp : p.Valid) (hq : q.Valid) (hn : p.Nested q) (hf : F.Valid) {a b h c : ℝ} (hc : MeanBound p q F c)
     (ha : 1/4 ≤ a) (hab : a ≤ b) (hb : b ≤ 3/8)
-    (hh : 0 ≤ h) (hh' : h ≤ L) (hl : 0 < L) (ht : L ≤ turn)
+    (hh : 0 ≤ h) (ht : h ≤ turn)
     (hs : h ≤ 2157 / 1000 * (b-a)) :
-    S.card * layerGain p q F h - layerDebt p q h L * overlap S L ≤
+    S.card * layerGain p q F h + layerWeight p q * overlap S c -
+        layerWeight p q * overlap S h ≤
       ∫ t in a..b, ∫ u in (0:ℝ)..sweepDepth, ribbon S rev p q F t u := by
-  let A := (S.card * (h - F.head) - h / L * overlap S L) / (2188/1000)
-  let B := S.card * F.rise / (2188/1000)
+  obtain ⟨γ, hg, _, hslope⟩ := overlap_support S c
+  let A := (S.card * (h - F.head) - overlap S h + overlap S c + γ * (F.head - c)) / (2188/1000)
+  let B := (S.card - γ) * F.rise / (2188/1000)
   have he (r : Ramp) : Continuous (fun u => r.width u * (A - B * u)) := by fun_prop
   rw [swap_intervals hab depth_pos.le (by fun_prop) (abs_ribbon S rev F hp hq hn)]
   calc
-    _ = ∫ u in (0:ℝ)..sweepDepth, (q.width u * (A - B*u) - p.width u * (A - B*u)) := by
+    _ ≤ ∫ u in (0:ℝ)..sweepDepth, (q.width u * (A - B*u) - p.width u * (A - B*u)) := by
       rw [intervalIntegral.integral_sub ((he q).intervalIntegrable _ _)
-        ((he p).intervalIntegrable _ _), hq.integral, hp.integral, layerGain, layerDebt]
+        ((he p).intervalIntegrable _ _), hq.integral, hp.integral, layerGain, layerWeight]
       unfold A B
-      ring
+      unfold MeanBound at hc
+      linarith [mul_le_mul_of_nonneg_left hc hg]
     _ ≤ _ := by
       apply intervalIntegral.integral_mono_on depth_pos.le (Continuous.intervalIntegrable
         (by fun_prop) _ _)
@@ -191,8 +198,10 @@ theorem ribbon_bound (S : Finset ℝ) (rev : Bool) {p q : Ramp} {F : Forecast}
         apply measurable_interval
         fun_prop
       intro u hu
-      refine le_trans (le_of_eq ?_) (ribbon_height S rev hp hn hf ha hab hb hu.1 hh hh' hl ht hs)
-      unfold A B Forecast.upper
-      ring
+      refine le_trans ?_ (ribbon_height S rev hp hn ha hab hb hh ht hs)
+      have hi := mul_le_mul_of_nonneg_left (hslope (F.upper u) (hf.nonneg hu.1))
+        (sub_nonneg.mpr (hn.width_le hp u))
+      unfold A B Forecast.upper at *
+      linarith
 
 end TruthMines.HadwigerNelson

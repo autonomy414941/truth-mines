@@ -80,11 +80,11 @@ theorem sideCoord_mem (rev : Bool) {t : ℝ} (ht : 1/4 ≤ t) (ht' : t ≤ 3/8) 
   unfold sideCoord
   split <;> constructor <;> linarith
 
-private theorem integrate_misses (S : Finset ℝ) {a b h L B : ℝ} (v : ℝ)
-    (ha : 1 / 4 ≤ a) (hab : a ≤ b) (hb : b ≤ 1 / 2) (hB : 0 ≤ B)
-    (hh : 0 ≤ h) (hh' : h ≤ L) (hl : 0 < L) (ht : L ≤ turn)
+private theorem integrate_misses (S : Finset ℝ) {a b h B : ℝ} (v : ℝ)
+    (ha : 1 / 4 ≤ a) (hab : a ≤ b) (hb : b ≤ 1 / 2)
+    (hh : 0 ≤ h) (ht : h ≤ turn)
     (hs : h ≤ 2157 / 1000 * (b-a)) :
-    (S.card * (h-B) - h / L * overlap S L) / (2188 / 1000) ≤
+    (S.card * (h-B) - overlap S h + overlap S B) / (2188 / 1000) ≤
       ∫ t in a..b, misses S B (v - separation t) := by
   have hd : h ≤ separation b - separation a := by
     rcases hab.eq_or_lt with he | he
@@ -102,7 +102,7 @@ private theorem integrate_misses (S : Finset ℝ) {a b h L B : ℝ} (v : ℝ)
     (by linarith : v - separation b + h ≤ v - separation a)
     (Filter.Eventually.of_forall fun _ => misses_nonneg S B _) hi
   rw [div_le_iff₀ (by norm_num : (0:ℝ) < 2188 / 1000)]
-  refine ((misses_interval S _ hh hh' hl ht hB).trans hx).trans ?_
+  refine ((misses_interval S _ hh ht).trans hx).trans ?_
   have hi' : IntervalIntegrable (fun t => misses S B (v - separation t)) volume a b :=
     ii_of_bound (by fun_prop) (fun _ => abs_misses ..) _ _
   have hk : ContinuousOn speed (uIcc a b) := by
@@ -127,17 +127,17 @@ private theorem integrate_misses (S : Finset ℝ) {a b h L B : ℝ} (v : ℝ)
     (fun t ht => mul_le_mul_of_nonneg_left
       (speed_bounds (ha.trans ht.1) (ht.2.trans hb)).2 (misses_nonneg ..))
 
-theorem average_misses (S : Finset ℝ) (rev : Bool) {a b h L B : ℝ} (v : ℝ)
-    (ha : 1 / 4 ≤ a) (hab : a ≤ b) (hb : b ≤ 3 / 8) (hB : 0 ≤ B)
-    (hh : 0 ≤ h) (hh' : h ≤ L) (hl : 0 < L) (ht : L ≤ turn)
+theorem average_misses (S : Finset ℝ) (rev : Bool) {a b h B : ℝ} (v : ℝ)
+    (ha : 1 / 4 ≤ a) (hab : a ≤ b) (hb : b ≤ 3 / 8)
+    (hh : 0 ≤ h) (ht : h ≤ turn)
     (hs : h ≤ 2157 / 1000 * (b-a)) :
-    (S.card * (h-B) - h / L * overlap S L) / (2188 / 1000) ≤
+    (S.card * (h-B) - overlap S h + overlap S B) / (2188 / 1000) ≤
       ∫ t in a..b, misses S B (v - separation (sideCoord rev (3/4) t)) := by
   cases rev
-  · exact integrate_misses S v ha hab (by linarith) hB hh hh' hl ht hs
+  · exact integrate_misses S v ha hab (by linarith) hh ht hs
   · simp only [sideCoord, ite_true]
     rw [intervalIntegral.integral_comp_sub_left (fun t => misses S B (v - separation t))]
-    exact integrate_misses S v (by linarith) (by linarith) (by linarith) hB hh hh' hl ht
+    exact integrate_misses S v (by linarith) (by linarith) (by linarith) hh ht
       (by linarith)
 
 end TruthMines.HadwigerNelson

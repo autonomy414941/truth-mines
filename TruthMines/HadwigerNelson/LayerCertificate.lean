@@ -19,17 +19,19 @@ structure Tally where
   good : Bool
   gain : ℕ
   debt : List ArcWeight
+  credit : List ArcWeight
 
 namespace Tally
 
-def empty : Tally := ⟨true, 0, []⟩
+def empty : Tally := ⟨true, 0, [], []⟩
 
-def add (x y : Tally) : Tally := ⟨x.good && y.good, x.gain + y.gain, x.debt ++ y.debt⟩
+def add (x y : Tally) : Tally :=
+  ⟨x.good && y.good, x.gain + y.gain, x.debt ++ y.debt, x.credit ++ y.credit⟩
 
-def require (x : Tally) (ok : Bool) : Tally := ⟨ok && x.good, x.gain, x.debt⟩
+def require (x : Tally) (ok : Bool) : Tally := ⟨ok && x.good, x.gain, x.debt, x.credit⟩
 
 def amount (S : Finset ℝ) (x : Tally) : ℝ :=
-  S.card * val x.gain - ArcWeight.value (overlap S) x.debt
+  S.card * val x.gain + ArcWeight.value (overlap S) x.credit - ArcWeight.value (overlap S) x.debt
 
 @[simp] theorem amount_empty (S : Finset ℝ) : amount S empty = 0 := by
   simp [empty, amount]
@@ -68,8 +70,8 @@ namespace Patch
 def tally (b : Patch) (z : Mesh) (rev wide : Bool) (p q : Level) (i : ℕ) : Tally :=
   let h := b.angle z scale
   let ok := decide (i ≤ b.left ∧ b.left < b.right ∧ b.right ≤ z.n ∧
-    0 < h ∧ b.head ≤ h ∧ b.loss p q ≤ b.gross p q h) && b.cells rev wide q z (b.right - b.left)
-  ⟨ok, b.gain p q h, [⟨h, debt p q h h⟩]⟩
+    b.head ≤ h ∧ b.loss p q ≤ b.gross p q h) && b.cells rev wide q z (b.right - b.left)
+  ⟨ok, b.gain p q h, [⟨h, credit p q + 1⟩], [⟨b.mean p q, credit p q⟩]⟩
 
 theorem sound (S : Finset ℝ) {b : Patch} (hz : z.Valid) (hp : p.ramp.Valid)
     (hn : p.next q)
@@ -79,18 +81,19 @@ theorem sound (S : Finset ℝ) {b : Patch} (hz : z.Valid) (hp : p.ramp.Valid)
       (increment S rev wide p.ramp q.ramp (val z.w) z.interpolant))
       (Tally.amount S (b.tally z rev wide p q i)) := by
   simp only [tally, Bool.and_eq_true, decide_eq_true_eq] at hc
-  obtain ⟨⟨hi, ha, hb, hl, hh, hf⟩, hc⟩ := hc
-  have he := earns_increment S rev hp (Level.valid hn) (Level.nest hn) b.forecast_valid
+  obtain ⟨⟨hi, ha, hb, hh, hf⟩, hc⟩ := hc
+  have he := earns_increment S rev hp (Level.valid hn) (Level.nest hn) b.forecast_valid (b.mean_bound hn)
     (z.node_start b.left) (z.node_mono ha.le) (hz.node_stop hb) (val_nonneg (b.angle z scale))
-    le_rfl (val_pos hl) ((val_mono (min_le_left ..)).trans (by rw [val_scale, turn]; linarith [pi_gt_three]))
+    ((val_mono (min_le_left ..)).trans (by rw [val_scale, turn]; linarith [pi_gt_three]))
     (b.angle_le z scale ha.le)
     (wide := wide) (w := val z.w) (R := z.interpolant) (fun t h => by
       obtain ⟨j, hj, hj', u, hu, rfl⟩ := Mesh.between hz.positive ha h
       exact fits_cell hz (hj'.trans_le hb) hu (mem_cells hc hj (by omega)))
   simp only [Tally.amount, tally, ArcWeight.value_cons, ArcWeight.value_nil, add_zero]
   exact ⟨hi, ha, hb, he.mono (fun _ _ _ _ => le_rfl) (sub_le_sub
-    (mul_le_mul_of_nonneg_left (gain_le hn hh hf) (Nat.cast_nonneg _))
-    (mul_le_mul_of_nonneg_right (le_debt hn hl) (overlap_nonneg _ (val_nonneg _))))⟩
+    (add_le_add (mul_le_mul_of_nonneg_left (gain_le hn hh hf) (Nat.cast_nonneg _))
+      (mul_le_mul_of_nonneg_right (credit_bounds hn).1 (overlap_nonneg _ (val_nonneg _))))
+    (mul_le_mul_of_nonneg_right (credit_bounds hn).2 (overlap_nonneg _ (val_nonneg _))))⟩
 
 def combine (z : Mesh) (rev wide : Bool) (p q : Level) : ℕ → List Patch → Tally
   | _, [] => .empty
@@ -207,7 +210,8 @@ theorem sound {s : Sweep} {C G : ℕ} (hc : s.totals z C G = true)
     (hs : (Layer.tally z true false .empty s.right.inside).good = true)
     (S : Finset ℝ) :
     sector S (val z.w) ≤
-      S.card * (val z.step * val C / 2 - val G) + ArcWeight.value (overlap S) (s.tally z).debt := by
+      S.card * (val z.step * val C / 2 - val G) + ArcWeight.value (overlap S) (s.tally z).debt -
+      ArcWeight.value (overlap S) (s.tally z).credit := by
   simp only [totals, Bool.and_eq_true, decide_eq_true_eq] at hc
   obtain ⟨hz, hc, hg⟩ := hc
   have hh : (s.tally z).good = true := by

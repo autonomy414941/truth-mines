@@ -67,12 +67,13 @@ def withinBand (a b : ℝ) (f : ℝ → ℝ → ℝ) (t u : ℝ) : ℝ :=
   if t ∈ Ioc a b then f t u else 0
 
 theorem restrict_ribbon (S : Finset ℝ) (rev : Bool) {p q : Ramp} {F : Forecast}
-    (hp : p.Valid) (hq : q.Valid) (hn : p.Nested q) (hf : F.Valid) {a b h L : ℝ}
+    (hp : p.Valid) (hq : q.Valid) (hn : p.Nested q) (hf : F.Valid) {a b h c : ℝ} (hc : MeanBound p q F c)
     (ha : 1/4 ≤ a) (hab : a ≤ b) (hb : b ≤ 3/8)
-    (hh : 0 ≤ h) (hh' : h ≤ L) (hl : 0 < L) (ht : L ≤ turn)
+    (hh : 0 ≤ h) (ht : h ≤ turn)
     (hs : h ≤ 2157 / 1000 * (b-a)) :
     Earns (withinBand a b (ribbon S rev p q F))
-      (S.card * layerGain p q F h - layerDebt p q h L * overlap S L) := by
+      (S.card * layerGain p q F h + layerWeight p q * overlap S c -
+        layerWeight p q * overlap S h) := by
   let f := ribbon S rev p q F
   refine ⟨withinBand a b f, S.card * (q.margin * q.rate),
     Measurable.ite (measurableSet_Ioc.preimage measurable_fst) (by unfold f; fun_prop)
@@ -87,7 +88,7 @@ theorem restrict_ribbon (S : Finset ℝ) (rev : Bool) {p q : Ramp} {F : Forecast
       (Ioc a b).indicator (fun t => ∫ u in (0:ℝ)..sweepDepth, f t u) := by
     funext t
     by_cases h : t ∈ Ioc a b <;> simp [h, withinBand]
-  refine le_trans (ribbon_bound S rev hp hq hn hf ha hab hb hh hh' hl ht hs) (le_of_eq ?_)
+  refine le_trans (ribbon_bound S rev hp hq hn hf hc ha hab hb hh ht hs) (le_of_eq ?_)
   rw [he, intervalIntegral.integral_of_le hab, intervalIntegral.integral_of_le (by norm_num),
     setIntegral_indicator measurableSet_Ioc, inter_eq_right.mpr (Ioc_subset_Ioc ha hb)]
 

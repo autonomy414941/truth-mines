@@ -160,15 +160,16 @@ theorem ribbon_le (S : Finset ℝ) (rev : Bool) {R : ℝ → ℝ}
     exact increment_nonneg S rev wide hp hn _ _ _ _
 
 theorem earns_increment (S : Finset ℝ) (rev : Bool) {R : ℝ → ℝ}
-    (hp : p.Valid) (hq : q.Valid) (hn : p.Nested q) (hf : F.Valid) {a b h L : ℝ}
+    (hp : p.Valid) (hq : q.Valid) (hn : p.Nested q) (hf : F.Valid) {a b h c : ℝ} (hc : MeanBound p q F c)
     (ha : 1/4 ≤ a) (hab : a ≤ b) (hb : b ≤ 3/8)
-    (hh : 0 ≤ h) (hh' : h ≤ L) (hl : 0 < L) (ht : L ≤ turn)
+    (hh : 0 ≤ h) (ht : h ≤ turn)
     (hs : h ≤ 2157 / 1000 * (b-a))
     (hfit : ∀ t ∈ Icc a b, Fits wide q F w (sideCoord rev (3/4) t) (sideCoord rev w (R t))) :
     Earns (withinBand a b (increment S rev wide p q w R))
-      (S.card * layerGain p q F h - layerDebt p q h L * overlap S L) := by
-  have he := restrict_ribbon (rays S wide) rev hp hq hn hf ha hab hb hh hh' hl ht hs
-  rw [card_rays, overlap_rays] at he
+      (S.card * layerGain p q F h + layerWeight p q * overlap S c -
+        layerWeight p q * overlap S h) := by
+  have he := restrict_ribbon (rays S wide) rev hp hq hn hf hc ha hab hb hh ht hs
+  simp only [card_rays, overlap_rays] at he
   refine he.mono ?_ le_rfl
   intro t _ u hu
   unfold withinBand

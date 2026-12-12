@@ -148,31 +148,20 @@ theorem sweep_both (S : Finset ℝ) {a b c d : ℝ} (hab : a ≤ b) (ht : b - a 
         sweep_arc (sub_nonneg.mpr hab) (by rwa [sub_zero]), sub_zero]
     _ = _ := by simp [mul_sub]
 
-theorem overlap_scale (S : Finset ℝ) {h L : ℝ} (hh : 0 ≤ h) (hle : h ≤ L) (hl : 0 < L) :
-    overlap S h ≤ h / L * overlap S L := by
-  obtain ⟨γ, _, _, hγ⟩ := overlap_support S h
-  have h₀ := hγ 0 le_rfl
-  rw [overlap_zero] at h₀
-  rw [div_mul_eq_mul_div, le_div_iff₀ hl]
-  linarith [mul_le_mul_of_nonneg_left h₀ (sub_nonneg.mpr hle),
-    mul_le_mul_of_nonneg_left (hγ L hl.le) hh]
-
 /-- Every length-`h` sweep of the starting point provides the same guarantee. -/
-theorem misses_interval (S : Finset ℝ) (r : ℝ) {h B L : ℝ}
-    (hh : 0 ≤ h) (hh' : h ≤ L) (hl : 0 < L) (ht : L ≤ turn) (hb : 0 ≤ B) :
-    S.card * (h - B) - h / L * overlap S L ≤ ∫ u in r..r+h, misses S B u := by
+theorem misses_interval (S : Finset ℝ) (r : ℝ) {h B : ℝ}
+    (hh : 0 ≤ h) (ht : h ≤ turn) :
+    S.card * (h - B) - overlap S h + overlap S B ≤ ∫ u in r..r+h, misses S B u := by
   have he : cleared S (-r) B h = ∫ u in r..r+h, misses S B u := by
     unfold cleared
     rw [intervalIntegral.integral_comp_sub_right, zero_sub, neg_neg, sub_neg_eq_add, add_comm]
-  rw [← he, cleared_eq S _ _ hh (hh'.trans ht)]
+  rw [← he, cleared_eq S _ _ hh ht]
   refine le_trans ?_ (sweep_hit_and S h (hit_meas ..).not)
   have hc := sweep_split (hit_meas S 0 h) (hit_meas S (-r) (-r+B))
   have hu := sweep_mono ((hit_meas S 0 h).and (hit_meas S (-r) (-r+B)))
     (hit_meas ..) (fun _ h => h.2)
-  have hs := sweep_hit_le S (-r) (-r+B)
-  rw [add_sub_cancel_left, max_eq_left hb] at hs
-  have ho := overlap_scale S hh hh' hl
-  unfold overlap at ho ⊢
+  rw [sweep_hit_eq S (-r) (-r+B), add_sub_cancel_left] at hu
+  unfold overlap
   linarith
 
 end TruthMines.HadwigerNelson
