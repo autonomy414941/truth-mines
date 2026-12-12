@@ -1,8 +1,11 @@
+import TruthMines.Core.KernelFixedPoint
+
 /-!
 # Computable Fixed-Point Planar-Hypermetric and Decaying-Taylor Interval Checker for `ℝ¹¹`
 
-Pure Lean 4 core (`Nat` / `Bool` / `List`, zero external imports, zero `Int` or `Decidable` proof
-terms in kernel reduction) verifier for the 11D unit-distance-avoiding dual certificate:
+Zero-Mathlib Lean 4 verifier (importing only `TruthMines.Core.KernelFixedPoint`, using pure
+`Nat` / `Bool` / `List` primitives without `Int` or `Decidable` proof terms in kernel reduction)
+for the 11D unit-distance-avoiding dual certificate:
 
 1. Exact rational planar coordinates `(x_i, y_i) / coordDen ∈ ℚ²` and exact rational pairwise
    Euclidean distances `rNum / rDen` checked by cross-multiplied integer equality
@@ -22,26 +25,19 @@ set_option autoImplicit false
 
 namespace TruthMines.UnitDistanceDensity11D
 
+export TruthMines.KernelFixedPoint (
+  B_HI B_LO HI_TO_LO PI_HALF_HI PI_FOURTH_HI
+  SInt cdivNat minNat
+  sZero sOfNat sSigned sNeg sAdd sMul sMulNat sTdivNat sEq sGeNat
+  listLenNat listNthNat
+  SinCosVal evalFromU evalFromQ
+)
+
 /-- Common denominator `10^12` for rational dual multipliers `(B, c11, c9, c7, c5, c3, w_C)`. -/
 def W_DEN : Nat := 1000000000000
 
 /-- Doubled denominator `2 * 10^12` clearing the `1 / 2` factor in `Q_{i,j} = b_i b_j / 2`. -/
 def W2_DEN : Nat := 2000000000000
-
-/-- High-precision angle scale `2^48`. -/
-def B_HI : Nat := 281474976710656
-
-/-- Fixed-point trigonometric and Bessel Horner scale `2^31`. -/
-def B_LO : Nat := 2147483648
-
-/-- Scale ratio `B_HI / B_LO = 2^17`. -/
-def HI_TO_LO : Nat := 131072
-
-/-- Certified floor `⌊(π / 2) * 2^48⌋` (`PI_HALF_HI < (π / 2) * 2^48 < PI_HALF_HI + 1`). -/
-def PI_HALF_HI : Nat := 442139859501777
-
-/-- Half of `PI_HALF_HI` (`⌊PI_HALF_HI / 2⌋`). -/
-def PI_FOURTH_HI : Nat := 221069929750888
 
 /-- Dyadic grid denominator `1024` (`2^10`) for interval endpoints and midpoints `t = tNum / 1024`. -/
 def T_GRID : Nat := 1024
@@ -49,57 +45,6 @@ def T_GRID : Nat := 1024
 /-- Maximum admissible tail cutoff `2048` (`T_TAIL_MAX_NUM = 2048 * 1024 = 2097152`). -/
 def T_TAIL_MAX : Nat := 2048
 def T_TAIL_MAX_NUM : Nat := 2097152
-
-/-- Sign-magnitude integer `(-1)^neg * mag` built purely from `Bool` and `Nat` primitives for fast
-kernel reduction without `Int` typeclass or `Decidable` proof-term overhead. -/
-structure SInt where
-  neg : Bool
-  mag : Nat
-
-@[inline] def cdivNat (a b : Nat) : Nat :=
-  Nat.div (Nat.add a (Nat.sub b 1)) b
-
-@[inline] def minNat (a b : Nat) : Nat :=
-  if Nat.ble a b then a else b
-
-@[inline] def sZero : SInt := ⟨false, 0⟩
-
-@[inline] def sOfNat (n : Nat) : SInt := ⟨false, n⟩
-
-@[inline] def sSigned (pos : Bool) (n : Nat) : SInt := ⟨!pos, n⟩
-
-@[inline] def sNeg (a : SInt) : SInt := ⟨!a.neg, a.mag⟩
-
-@[inline] def sAdd (a b : SInt) : SInt :=
-  if Bool.beq a.neg b.neg then ⟨a.neg, Nat.add a.mag b.mag⟩
-  else if Nat.ble b.mag a.mag then ⟨a.neg, Nat.sub a.mag b.mag⟩
-  else ⟨b.neg, Nat.sub b.mag a.mag⟩
-
-@[inline] def sMul (a b : SInt) : SInt :=
-  ⟨!(Bool.beq a.neg b.neg), Nat.mul a.mag b.mag⟩
-
-@[inline] def sMulNat (a : SInt) (n : Nat) : SInt :=
-  ⟨a.neg, Nat.mul a.mag n⟩
-
-@[inline] def sTdivNat (a : SInt) (b : Nat) : SInt :=
-  ⟨a.neg, Nat.div a.mag b⟩
-
-@[inline] def sEq (a b : SInt) : Bool :=
-  (Nat.beq a.mag 0 && Nat.beq b.mag 0) ||
-  (Bool.beq a.neg b.neg && Nat.beq a.mag b.mag)
-
-@[inline] def sGeNat (a : SInt) (target : Nat) : Bool :=
-  if a.neg then Nat.beq target 0 && Nat.beq a.mag 0
-  else Nat.ble target a.mag
-
-def listLenNat {α : Type} : List α → Nat → Nat
-  | [], acc => acc
-  | _ :: xs, acc => listLenNat xs (Nat.add acc 1)
-
-def listNthNat {α : Type} : List α → Nat → Nat → Option α
-  | [], _, _ => none
-  | x :: xs, cur, target =>
-    if Nat.beq cur target then some x else listNthNat xs (Nat.add cur 1) target
 
 /-! ### Certificate Data Structures -/
 
@@ -326,42 +271,8 @@ def checkGlobalCert11D (cert : GlobalCert11D) : Bool :=
 
 /-! ### Fixed-Point Trigonometric, Spherical-Bessel, and Midpoint Interval Verifier -/
 
-structure SinCosVal where
-  ok : Bool
-  sinNeg : Bool
-  sinMag : Nat
-  cosNeg : Bool
-  cosMag : Nat
-
-def evalFromU (quad : Nat) (yNeg : Bool) (yAbs u : Nat) : SinCosVal :=
-  if !(Nat.ble yAbs 1687000000) then ⟨false, false, 0, false, 0⟩ else
-  let c4 := Nat.sub B_LO (Nat.div u 90)
-  let c3 := Nat.sub B_LO (Nat.div (Nat.mul u c4) 120259084288)
-  let c2 := Nat.sub B_LO (Nat.div (Nat.mul u c3) 64424509440)
-  let c1 := Nat.sub B_LO (Nat.div (Nat.mul u c2) 25769803776)
-  let c0 := Nat.sub B_LO (Nat.div (Nat.mul u c1) 4294967296)
-  let s4 := Nat.sub B_LO (Nat.div u 110)
-  let s3 := Nat.sub B_LO (Nat.div (Nat.mul u s4) 154618822656)
-  let s2 := Nat.sub B_LO (Nat.div (Nat.mul u s3) 90194313216)
-  let s1 := Nat.sub B_LO (Nat.div (Nat.mul u s2) 42949672960)
-  let s0 := Nat.sub B_LO (Nat.div (Nat.mul u s1) 12884901888)
-  let sVal := Nat.div (Nat.mul yAbs s0) B_LO
-  match quad with
-  | 0 => ⟨true, yNeg, sVal, false, c0⟩
-  | 1 => ⟨true, false, c0, !yNeg, sVal⟩
-  | 2 => ⟨true, !yNeg, sVal, true, c0⟩
-  | _ => ⟨true, true, c0, yNeg, sVal⟩
-
-def evalFromQ (xHi q qpi : Nat) : SinCosVal :=
-  if !(Nat.ble q 7000) then ⟨false, false, 0, false, 0⟩ else
-  let yNeg := !(Nat.ble qpi xHi)
-  let yAbs := Nat.div (if yNeg then Nat.sub qpi xHi else Nat.sub xHi qpi) HI_TO_LO
-  evalFromU (Nat.mod q 4) yNeg yAbs (Nat.div (Nat.mul yAbs yAbs) B_LO)
-
-def evalSinCosNat (rHi t0Num : Nat) : SinCosVal :=
-  let xHi := Nat.div (Nat.mul rHi t0Num) T_GRID
-  let q := Nat.div (Nat.add xHi PI_FOURTH_HI) PI_HALF_HI
-  evalFromQ xHi q (Nat.mul q PI_HALF_HI)
+@[inline] def evalSinCosNat (rHi t0Num : Nat) : SinCosVal :=
+  TruthMines.KernelFixedPoint.evalSinCosNat T_GRID rHi t0Num
 
 /-- Degree-10 `Nat` Horner evaluation of `(B_LO * omega5 y, B_LO * omega7 y)` for `0 ≤ y < 2`
 using `u = ⌊B_LO * y²⌋ ≤ 4 * B_LO`. -/

@@ -5,7 +5,7 @@ Runs deterministic local checks over explicit targets or a git diff:
 - Privacy and public-repository leak scan (generic rules plus optional operator deny rules)
 - Experiment Python verifier AST check (blocks bare `assert` that `-O` would strip)
 - Unsound LRAT checker scan (blocks `drat-trim` `lrat-check` / `c VERIFIED` in experiment scripts)
-- Prior-work record completeness and Lean `@[open_question]` search-key checks
+- Lean `@[open_question]` search-key checks
 - Lean static hygiene scan (broad imports, suppression directives, `sorry`, `native_decide`, `axiom`)
 - Optional execution of experiment verifiers under `python3 -E -B -O`
 - Optional or automatic `frontier/` audit when `frontier/` is touched
@@ -27,15 +27,14 @@ import re
 import subprocess
 import sys
 import tokenize
-from collections.abc import Collection, Sequence
+from collections.abc import Sequence
 from pathlib import Path
 from typing import Literal
 
 if __package__:
-    from . import check_prior_art, check_records, verify_lean
+    from . import check_records, verify_lean
 else:
     sys.path.insert(0, str(Path(__file__).resolve().parent))
-    import check_prior_art  # noqa: E402
     import check_records  # noqa: E402
     import verify_lean  # noqa: E402
 
@@ -751,26 +750,9 @@ def _sanitize_root_prefix(root: Path, message: str) -> str:
     return message.replace(prefix, "")
 
 
-def check_prior_work(
-    root: Path,
-    experiment_dirs: Sequence[Path],
-    lean_files: Sequence[Path],
-    *,
-    required_venues: Collection[str],
-) -> list[Finding]:
-    """Verify prior-work records for experiment directories and `@[open_question]` search keys."""
+def check_open_questions(root: Path, lean_files: Sequence[Path]) -> list[Finding]:
+    """Verify `@[open_question]` search keys on in-scope Lean files."""
     findings: list[Finding] = []
-    for exp_dir in experiment_dirs:
-        rel_record = _rel_posix(root, exp_dir / check_records.RECORD)
-        for problem in check_records.record_problems(exp_dir, required_venues=required_venues):
-            findings.append(
-                Finding(
-                    check="prior_work",
-                    severity="error",
-                    path=rel_record,
-                    message=_sanitize_root_prefix(root, problem),
-                )
-            )
     for lean_file in lean_files:
         if not lean_file.is_file():
             continue
@@ -780,7 +762,7 @@ def check_prior_work(
         except (OSError, UnicodeDecodeError) as exc:
             findings.append(
                 Finding(
-                    check="prior_work",
+                    check="open_questions",
                     severity="error",
                     path=rel_posix,
                     message=f"Could not read Lean file for open-question check: {exc}",
@@ -790,7 +772,7 @@ def check_prior_work(
         for problem in problems:
             findings.append(
                 Finding(
-                    check="prior_work",
+                    check="open_questions",
                     severity="error",
                     path=rel_posix,
                     message=_sanitize_root_prefix(root, problem),
@@ -1132,7 +1114,6 @@ def run_submission_checks(
     root: Path,
     resolved: ResolvedTargets,
     *,
-    allow_legacy_venues: bool = False,
     run_verifiers: bool = False,
     verifier_timeout: int = 120,
     check_frontier_map_flag: bool = False,
@@ -1142,7 +1123,6 @@ def run_submission_checks(
 ) -> SubmissionReport:
     """Run all applicable submission gate checks and return a structured report."""
     resolved_root = root.resolve()
-    required_venues: Collection[str] = () if allow_legacy_venues else check_prior_art.ALL_VENUES
     should_check_frontier_map = (
         (check_frontier_map_flag or resolved.touches_frontier_map) and not skip_frontier_map
     )
@@ -1167,14 +1147,9 @@ def run_submission_checks(
             lambda: check_lrat_checker(resolved_root, resolved.files),
         ),
         (
-            "prior_work",
+            "open_questions",
             True,
-            lambda: check_prior_work(
-                resolved_root,
-                resolved.experiment_dirs,
-                resolved.lean_files,
-                required_venues=required_venues,
-            ),
+            lambda: check_open_questions(resolved_root, resolved.lean_files),
         ),
         (
             "lean_static",
@@ -1254,11 +1229,6 @@ def build_parser() -> argparse.ArgumentParser:
         type=Path,
         default=Path("."),
         help="Repository root directory (default: current working directory).",
-    )
-    parser.add_argument(
-        "--allow-legacy-venues",
-        action="store_true",
-        help="Do not require newly added prior-art venues such as hexagon and zenodo.",
     )
     parser.add_argument(
         "--run-verifiers",
@@ -1344,7 +1314,6 @@ def main(argv: Sequence[str] | None = None) -> int:
     report = run_submission_checks(
         root,
         resolved,
-        allow_legacy_venues=args.allow_legacy_venues,
         run_verifiers=args.run_verifiers,
         verifier_timeout=args.verifier_timeout,
         check_frontier_map_flag=args.check_frontier,

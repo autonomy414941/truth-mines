@@ -1,3 +1,5 @@
+module
+
 /-!
 # Zero-Import Pure-Kernel Kronecker Packing and Range Checkers
 
@@ -20,6 +22,8 @@ It provides:
 Soundness theorems linking these definitions to exact integer inner products and PSD quadratic
 forms live in `TruthMines.KroneckerSDP.Sound`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
