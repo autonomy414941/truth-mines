@@ -18,8 +18,8 @@ frontier conjectures (`BinaryGoldbachConjecture`,
 
 namespace TruthMines.GoldbachSpectralReflection
 
-/-- **Settled Suite A — Unimodular Divisor-Reflection Annihilation and Sub-`m / pMin` Schur
-Complement Reduction**:
+/-- **Settled Suite A — Unimodular Divisor-Reflection Annihilation, Schur Complement, and Genuine
+Sub-Threshold Reductions**:
 1. Proper-divisor reflection vanishes identically (`D_0 J_m D_0^T = 0`,
    `properDivisor_reflection_annihilation`) and nilpotent factors decouple (`L R = 0`,
    `leftRightNilpotent_product_zero`), collapsing `G_m = D J_m D^T` to a symmetric `{0, 1, 2}`
@@ -28,10 +28,13 @@ Complement Reduction**:
 2. On the central coprime bulk `[⌈m / pMin⌉, m - ⌈m / pMin⌉] ∩ coprimeInteriorLocus m`,
    `G_m` collapses identically to the additive reflection `J_m`
    (`centralCoprimeBulk_kernel_eq_additiveReflection`);
-3. Eliminating the central bulk via Schur complement expresses Binary Goldbach for every even
-   `m ≥ 6` purely in terms of radical log-correlations and primes strictly below `m / pMin`
-   (`binaryGoldbach_iff_subLeastPrimeFringe_disjunction`). -/
-@[open_question, search_keys "Binary Goldbach" "divisorReflectionKernelEntry" "centralCoprimeBulk" "Schur complement" "radicalLogWeight"]
+3. Trial-division reflection (`binaryGoldbach_iff_sqrtOddPrimeWindow_sieve`) reduces
+   `IsBinaryGoldbachSum m` exclusively to primes in `sqrtOddPrimeWindow m` (`3 ≤ r ≤ ⌊√(m - 3)⌋`),
+   and genuine sub-fringe reduction (`binaryGoldbach_iff_trueSubFringe_reduction`) eliminates
+   `Nat.Prime (m - p)`, `Nat.Prime (m / 2)`, and `radicalLogWeight` (`a.primeFactors`), querying
+   only primes in `sqrtOddPrimeWindow m` (`≤ ⌊√(m - 3)⌋`) and `subFringePrimes m pMin`
+   (`< m / pMin`). -/
+@[open_question, search_keys "Binary Goldbach" "divisorReflectionKernelEntry" "centralCoprimeBulk" "subFringePrimes" "trueSubFringePrimeLog"]
 def UnimodularDivisorReflectionAndSchurReduction : Prop :=
   (∀ {m a b : ℕ}, a ∈ Finset.Icc 1 (m - 1) → b ∈ Finset.Icc 1 (m - 1) →
       (∑ c ∈ Finset.Icc 1 (m - 1),
@@ -43,22 +46,21 @@ def UnimodularDivisorReflectionAndSchurReduction : Prop :=
       (∀ q : ℕ, Nat.Prime q → ¬ (q ∣ m) → pMin ≤ q) →
       a ∈ centralCoprimeBulk m pMin → b ∈ centralCoprimeBulk m pMin →
       divisorReflectionKernelEntry m a b = additiveReflectionEntry m a b) ∧
+  (∀ {m : ℕ}, 6 ≤ m → Even m →
+      (IsBinaryGoldbachSum m ↔
+        ∃ a ∈ Finset.Icc 3 (m / 2),
+          Odd a ∧
+          (∀ r ∈ sqrtOddPrimeWindow m, r * r ≤ a → ¬ (r ∣ a)) ∧
+          (∀ r ∈ sqrtOddPrimeWindow m, r * r ≤ m - a → ¬ (r ∣ (m - a))))) ∧
   (∀ {m pMin : ℕ}, 6 ≤ m → Even m → 3 ≤ pMin →
       (∀ q : ℕ, Nat.Prime q → ¬ (q ∣ m) → pMin ≤ q) →
       (IsBinaryGoldbachSum m ↔
-        ((Nat.Prime (m / 2) ∧ 3 ≤ m / 2) ∨
-         (∃ p ∈ leftCoprimeFringe m pMin, Nat.Prime p ∧ Nat.Prime (m - p)) ∨
-         0 < (∑ a ∈ centralCoprimeBulk m pMin,
-                radicalLogWeight a * radicalLogWeight (m - a)) -
-              2 * (∑ c ∈ leftCoprimeFringe m pMin,
-                primeIndicatorLogWeight c *
-                  (∑ a ∈ centralCoprimeBulk m pMin,
-                    if c ∣ a then radicalLogWeight (m - a) else 0)) +
-              (∑ c ∈ leftCoprimeFringe m pMin,
-                ∑ d ∈ leftCoprimeFringe m pMin,
-                  primeIndicatorLogWeight c * primeIndicatorLogWeight d *
-                    (((centralCoprimeBulk m pMin).filter
-                      (fun a => c ∣ a ∧ d ∣ (m - a))).card : ℝ)))))
+        ((Odd (m / 2) ∧ 3 ≤ m / 2 ∧
+            ∀ r ∈ sqrtOddPrimeWindow m, r * r ≤ m / 2 → ¬ (r ∣ (m / 2))) ∨
+         (∃ p ∈ subFringePrimes m pMin,
+            ∀ q ∈ subFringePrimes m pMin, ¬ (q ∣ (m - p))) ∨
+         0 < ∑ a ∈ centralCoprimeBulk m pMin,
+                trueSubFringePrimeLog m pMin a * trueSubFringePrimeLog m pMin (m - a))))
 
 /-- Proof settling `UnimodularDivisorReflectionAndSchurReduction`. -/
 theorem unimodularDivisorReflectionAndSchurReduction_holds :
@@ -66,21 +68,25 @@ theorem unimodularDivisorReflectionAndSchurReduction_holds :
   ⟨fun ha hb => properDivisor_reflection_annihilation ha hb,
    fun ha hb => leftRightNilpotent_product_zero ha hb,
    fun hpMin ha hb => centralCoprimeBulk_kernel_eq_additiveReflection hpMin ha hb,
-   fun hm hev hpge hpMin => binaryGoldbach_iff_subLeastPrimeFringe_disjunction hm hev hpge hpMin⟩
+   fun hm hev => binaryGoldbach_iff_sqrtOddPrimeWindow_sieve hm hev,
+   fun hm hev hpge hpMin => binaryGoldbach_iff_trueSubFringe_reduction hm hev hpge hpMin⟩
 
 /-- **Settled Suite B — Closed Factor-Reflection Markov Criterion, Coupled Pillai Sinks, and
-Composite-Reflection Bootstrap Percolation**:
+Composite-Reflection Bootstrap Percolation Sufficiency**:
 1. The factor-reflection transition operator `M_m` is row-stochastic on `coprimePrimeLocus m`
    (`factorReflectionMarkov_row_sum_eq_one`), and for every even `m ≥ 8`, `IsBinaryGoldbachSum m`
    holds iff either `m / 2` is an odd prime or some stationary probability distribution `π M_m = π`
-   assigns positive mass to `q > (m - 3) / 3` (`binaryGoldbach_iff_stationarySupportAboveThird`);
+   assigns positive mass to `q > (m - 3) / 3` (`binaryGoldbach_iff_stationarySupportAboveThird`;
+   proving existence of such positive stationary mass above `(m - 3) / 3` remains equivalent to the
+   open Goldbach problem);
 2. No singleton reflection-closed prime set exists (`no_singleton_reflectionClosedPrimeSet`), and
    every two-prime reflection-closed sink in a Goldbach counterexample satisfies the coupled
    prime-power Pillai equations `p + q^a = m = q + p^b` with `a, b ≥ 2` and `p^2, q^2 < m`
    (`two_element_exception_sink_pillai_system`);
 3. Extinction of the monotone composite-reflection bootstrap percolation core
-   (`compositeReflectionCore m = ∅`) unconditionally certifies `IsBinaryGoldbachSum m`
-   (`empty_compositeReflectionCore_implies_binaryGoldbach`). -/
+   (`compositeReflectionCore m = ∅`) provides a sufficient condition for `IsBinaryGoldbachSum m`
+   (`empty_compositeReflectionCore_implies_binaryGoldbach`), whose general validity is registered
+   below as an open frontier problem. -/
 @[open_question, search_keys "Binary Goldbach" "factorReflectionMarkovEntry" "IsStationaryFactorDistribution" "compositeReflectionCore" "Pillai equation"]
 def FactorReflectionMarkovPillaiAndCoreReduction : Prop :=
   (∀ {m p : ℕ}, Even m → p ∈ coprimePrimeLocus m →
@@ -105,24 +111,35 @@ theorem factorReflectionMarkovPillaiAndCoreReduction_holds :
    fun hnot hlt hcl => two_element_exception_sink_pillai_system hnot hlt hcl,
    fun hm hev hemp => empty_compositeReflectionCore_implies_binaryGoldbach hm hev hemp⟩
 
-/-- **Settled Suite C — Shift-Conservation Underdetermination, Titchmarsh Hyperbola Separation,
-and Joint-Parity Square-Convolution Barrier**:
-1. Adjacent odd-pair shift-conservation identities admit nonnegative zero-Goldbach transition
-   witnesses (`zero_goldbach_admits_valid_shift_transition`), while the adjacent singular-series
-   jump `𝔖_Y(2 N_Y) / 𝔖_Y(2 N_Y + 2)` diverges along `oddPrimorial`
+/-- **Settled Suite C — Prime-Marginal-Preserving Shift Obstruction, Titchmarsh Hyperbola
+Separation, and Joint-Parity Square-Convolution Identity**:
+1. Along every `n = 105 * m + 3` (`m ≥ 1`), the explicit odd subset
+   `S = initialOddSubset (oddPrimeMarginal (2 * n))` retains the exact true odd-prime marginals and
+   satisfies Qazaqzeh–Rawashdeh Lemma 2.4 equations (2)–(3) on all three levels
+   `2(n - 1), 2n, 2(n + 1)` with `(3, 2x - 3) ∈ K_S(2x)`, while achieving **zero Goldbach pairs**
+   (`G_S = 0` on all three levels) and `(R_1, R_2, R_3, R_4) = (0, 0, 0, 1)` (`R_3 ≠ R_4`,
+   `qr_primeMarginal_preserving_shift_obstruction`), and the adjacent singular-series ratio
+   `𝔖_Y(2 N_Y) / 𝔖_Y(2 N_Y + 2)` diverges along `oddPrimorial`
    (`truncatedSingularSeries_adjacent_jump_unbounded`);
 2. For `n > cutoff^2`, `titchmarshHyperbolaDefect cutoff n` is nonnegative, vanishes on rough
    primes `q > cutoff ≥ 1`, and is `≥ 1` on rough semiprimes `p * q` (`p, q > cutoff`), yet
    vanishes identically on balanced three-prime products `p * q * r > cutoff^2` with
    `p < q < r ≤ cutoff < p * q`;
-3. `jointParitySpoofWeight` vanishes on prime pairs, equals `2` on Chen `(1, 2)` pairs, and
-   satisfies the exact Dirichlet convolution identity `((λ · τ) * τ)(n) = (1_□ * 1_□)(n)`
-   (vanishing on all non-squares). -/
-@[open_question, search_keys "Binary Goldbach" "ValidShiftTransitionSystem" "titchmarshHyperbolaDefect" "jointParitySpoofWeight" "twistedDivisor_convolution_eq_square_convolution"]
+3. `jointParitySpoofWeight` vanishes on prime pairs, equals `2` on Chen `(1, 2)` pairs, is not
+   Chen-supported (`jointParitySpoofWeight 3 81 = 2` with `Ω(81) = 4`), and satisfies the exact
+   finite Dirichlet convolution identity `((λ · τ) * τ)(n) = (1_□ * 1_□)(n)` (vanishing on all
+   non-squares). -/
+@[open_question, search_keys "Binary Goldbach" "qr_primeMarginal_preserving_shift_obstruction" "titchmarshHyperbolaDefect" "jointParitySpoofWeight" "twistedDivisor_convolution_eq_square_convolution"]
 def ShiftUnderdeterminationHyperbolaAndParityBarriers : Prop :=
-  (∀ {totalOddPairs nextOddPairs : ℕ}, totalOddPairs ≤ nextOddPairs →
-      ∃ sys : ValidShiftTransitionSystem totalOddPairs nextOddPairs,
-        sys.ppCount = 0 ∧ sys.ppNext = 0) ∧
+  (∀ {m : ℕ}, 1 ≤ m →
+      let n := 105 * m + 3
+      let S := initialOddSubset (oddPrimeMarginal (2 * n))
+      (∀ x ∈ ({n - 1, n, n + 1} : Finset ℕ),
+        ((oddAntidiagonalFirsts (2 * x)).filter (· ∈ S)).card = oddPrimeMarginal (2 * x) ∧
+        qrPairCountG (2 * x) S + qrPairCountH (2 * x) S = oddPrimeMarginal (2 * x) ∧
+        qrPairCountD (2 * x) S + qrPairCountK (2 * x) S = (x - 2) - oddPrimeMarginal (2 * x) ∧
+        3 ∈ S ∧ (2 * x - 3) ∉ S ∧ qrPairCountG (2 * x) S = 0) ∧
+      qrShiftROne n S = 0 ∧ qrShiftRTwo n S = 0 ∧ qrShiftRThree n S = 0 ∧ qrShiftRFour n S = 1) ∧
   (∀ bound : ℚ, ∃ cutoff : ℕ,
       bound <
         truncatedSingularSeries cutoff (oddPrimorial cutoff) /
@@ -133,6 +150,7 @@ def ShiftUnderdeterminationHyperbolaAndParityBarriers : Prop :=
       Nat.Prime p → Nat.Prime q → Nat.Prime r →
       p < q → q < r → r ≤ cutoff → cutoff < p * q → cutoff * cutoff < p * q * r →
       titchmarshHyperbolaDefect cutoff (p * q * r) = 0) ∧
+  (Nat.Prime 3 ∧ bigOmegaCount 81 = 4 ∧ jointParitySpoofWeight 3 81 = 2) ∧
   (∀ n : ℕ,
       dirichletIntConvolution
         (fun u => liouvilleParitySign u * divisorCountInt u) divisorCountInt n =
@@ -144,11 +162,12 @@ def ShiftUnderdeterminationHyperbolaAndParityBarriers : Prop :=
 /-- Proof settling `ShiftUnderdeterminationHyperbolaAndParityBarriers`. -/
 theorem shiftUnderdeterminationHyperbolaAndParityBarriers_holds :
     ShiftUnderdeterminationHyperbolaAndParityBarriers :=
-  ⟨fun hle => zero_goldbach_admits_valid_shift_transition hle,
+  ⟨fun hm => qr_primeMarginal_preserving_shift_obstruction hm,
    truncatedSingularSeries_adjacent_jump_unbounded,
    fun hp hq hpg hqg => titchmarshHyperbolaDefect_rough_semiprime_pos hp hq hpg hqg,
    fun hp hq hr hpq hqr hrle hpqgt hsq =>
      titchmarshHyperbolaDefect_balanced_triple_eq_zero hp hq hr hpq hqr hrle hpqgt hsq,
+   jointParitySpoofWeight_three_eightyOne_nonChen_witness,
    twistedDivisor_convolution_eq_square_convolution,
    fun hnsq => twistedDivisor_convolution_eq_zero_of_not_isSquare hnsq⟩
 
@@ -162,8 +181,8 @@ def BinaryGoldbachConjecture : Prop :=
 For every integer `k ≥ 2` (`6 * k ≥ 12`), the monotone composite-reflection bootstrap percolation
 core `compositeReflectionCore (6 * k)` is empty (`= ∅`), verified computationally across all
 `8,332` multiples of `6` in `[12, 50000]` with zero exceptions; by
-`empty_compositeReflectionCore_implies_binaryGoldbach`, this implies `IsBinaryGoldbachSum (6 * k)`
-for every `k ≥ 2`. -/
+`empty_compositeReflectionCore_implies_binaryGoldbach`, this sufficient hypothesis would imply
+`IsBinaryGoldbachSum (6 * k)` for every `k ≥ 2`. -/
 @[open_question, search_keys "Binary Goldbach conjecture" "compositeReflectionCore" "bootstrap percolation" "multiples of six"]
 def MultiplesOfSixCompositeReflectionCoreExtinction : Prop :=
   ∀ k : ℕ, 2 ≤ k → compositeReflectionCore (6 * k) = ∅
@@ -172,8 +191,8 @@ def MultiplesOfSixCompositeReflectionCoreExtinction : Prop :=
 There exists a finite threshold `threshold : ℕ` such that for every even integer `m ≥ threshold`,
 `compositeReflectionCore m = ∅` (empirically `threshold = 6144` across all `24,997` even integers
 `8 ≤ m ≤ 50,000`, where only `{128, 1718, 1862, 1928, 2200, 6142}` have nonempty cores); by
-`empty_compositeReflectionCore_implies_binaryGoldbach`, this implies the Binary Goldbach Conjecture
-for all `m ≥ max 8 threshold`. -/
+`empty_compositeReflectionCore_implies_binaryGoldbach`, this sufficient hypothesis would imply the
+Binary Goldbach Conjecture for all `m ≥ max 8 threshold`. -/
 @[open_question, search_keys "Binary Goldbach conjecture" "compositeReflectionCore" "factorReflectionMarkovEntry" "reflection-closed prime set"]
 def EventualCompositeReflectionCoreExtinction : Prop :=
   ∃ threshold : ℕ, ∀ m : ℕ, threshold ≤ m → Even m → compositeReflectionCore m = ∅

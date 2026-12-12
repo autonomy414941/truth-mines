@@ -8,11 +8,11 @@ import Mathlib.Tactic.Ring
 # Proper-Divisor Reflection Annihilation and Sub-Fringe Schur-Complement Goldbach Reduction
 
 Establishes the exact algebraic properties of the divisor-reflection kernel
-`G_m = D J_m D^T` (`divisorReflectionKernelEntry`) and proves the strict non-weakening Schur-complement
-reduction of Binary Goldbach from `[2, m - 2]` down to primes strictly below `m / pMin`:
+`G_m = D J_m D^T` (`divisorReflectionKernelEntry`) and proves genuine sub-threshold reductions
+of Binary Goldbach eliminating high-prime queries:
 
 1. `properDivisor_reflection_annihilation`: `D_0 J_m D_0^T = 0` identically on `{1, …, m - 1}`.
-2. `divisorReflectionKernelEntry_closed_form` and `divisorReflectionKernelEntry_bounds`:
+2. `divisorReflectionKernelEntry_closed_form` and `divisorReflectionKernelEntry_bounds_and_symm`:
    `(G_m)_{a, b} = 0` for `a + b < m`, `1` for `a + b = m`, and
    `1_{(m - a) ∣ b} + 1_{(m - b) ∣ a} ∈ {0, 1, 2}` for `a + b > m`.
 3. `leftRightNilpotent_product_zero`: `L R = 0` for `L = D_0` and `R = J_m D_0^T J_m` due to
@@ -20,10 +20,11 @@ reduction of Binary Goldbach from `[2, m - 2]` down to primes strictly below `m 
 4. `centralCoprimeBulk_kernel_eq_additiveReflection`: on the central coprime bulk
    `[⌈m / pMin⌉, m - ⌈m / pMin⌉] ∩ coprimeInteriorLocus m`, `G_m` reduces to the pure anti-diagonal
    reflection `J_m`.
-5. `subLeastPrimeFringe_schurComplement_goldbach_identity` and
-   `exists_coprimeGoldbachPair_iff_subFringeForm_pos`: eliminating the central bulk expresses
-   `∑_{p + q = m, p,q ∤ m} (log p)(log q)` purely in terms of `radicalLogWeight` on composites and
-   primes strictly below `m / pMin` (`< m / 3` always, `< m / 5` when `6 ∣ m`, `< m / 7` when `30 ∣ m`).
+5. `binaryGoldbach_iff_sqrtOddPrimeWindow_sieve` and `binaryGoldbach_iff_trueSubFringe_reduction`:
+   genuinely smaller `↔` reductions of `IsBinaryGoldbachSum m` querying `Nat.Prime` exclusively
+   on `sqrtOddPrimeWindow m` (`[3, ⌊√(m - 3)⌋]`) and `subFringePrimes m pMin` (`p < m / pMin`),
+   replacing `Nat.Prime (m - p)` by sub-fringe non-divisibility and `radicalLogWeight a` by
+   `Real.log a` minus bounded sub-fringe prime-power divisibility counts.
 -/
 
 set_option autoImplicit false
@@ -666,5 +667,310 @@ theorem binaryGoldbach_iff_subLeastPrimeFringe_disjunction {m pMin : ℕ}
           exact ⟨a, m - a, h1, h2, ha3, hma3, by omega⟩
         · simp [h1, h2] at ha_pos
       · simp [h1] at ha_pos
+
+/-! ## Genuinely Sub-Threshold Reductions (`≤ √(m - 3)` and `< m / pMin` Without `radicalLogWeight`) -/
+
+/-- Every odd integer `u ∈ [3, m - 3]` is prime if and only if no odd prime
+`r ∈ sqrtOddPrimeWindow m` (`3 ≤ r ≤ ⌊√(m - 3)⌋`) with `r^2 ≤ u` divides `u`. -/
+theorem odd_prime_iff_sqrtOddPrimeWindow_sieve {m u : ℕ}
+    (hu_lo : 3 ≤ u) (hu_hi : u ≤ m - 3) (hodd : Odd u) :
+    Nat.Prime u ↔ ∀ r ∈ sqrtOddPrimeWindow m, r * r ≤ u → ¬ (r ∣ u) := by
+  constructor
+  · intro hp r hr hsq hdvd
+    have hr_pr : Nat.Prime r := (Finset.mem_filter.mp hr).2
+    rcases hp.eq_one_or_self_of_dvd r hdvd with rfl | rfl
+    · exact Nat.not_prime_one hr_pr
+    · nlinarith [hp.two_le]
+  · intro hsieve
+    by_contra hnot
+    let r := u.minFac
+    have hr_pr : Nat.Prime r := Nat.minFac_prime (by omega)
+    have hr_dvd : r ∣ u := Nat.minFac_dvd u
+    have hr_sq : r ^ 2 ≤ u := Nat.minFac_sq_le_self (by omega) hnot
+    have hr_ne2 : r ≠ 2 := by
+      intro h2
+      rcases hodd with ⟨k, hk⟩
+      rcases (h2 ▸ hr_dvd : 2 ∣ u) with ⟨t, ht⟩
+      omega
+    have hr3 : 3 ≤ r := by
+      have := hr_pr.two_le
+      omega
+    have hr_le_sqrt : r ≤ Nat.sqrt (m - 3) :=
+      Nat.le_sqrt.mpr (by simpa [sq] using le_trans hr_sq hu_hi)
+    have hr_mem : r ∈ sqrtOddPrimeWindow m :=
+      Finset.mem_filter.mpr ⟨Finset.mem_Icc.mpr ⟨hr3, hr_le_sqrt⟩, hr_pr⟩
+    exact hsieve r hr_mem (by simpa [sq] using hr_sq) hr_dvd
+
+/-- **Sub-`√(m - 3)` Trial-Division Reflection Reduction of Binary Goldbach**:
+For every even integer `m ≥ 6`, `IsBinaryGoldbachSum m` holds **if and only if** there exists an
+odd integer `a ∈ [3, m / 2]` such that neither `a` nor `m - a` is divisible by any prime
+`r ∈ sqrtOddPrimeWindow m` (`3 ≤ r ≤ ⌊√(m - 3)⌋`) satisfying `r^2 ≤ a` (resp. `r^2 ≤ m - a`).
+Only primes up to `⌊√(m - 3)⌋` are queried. -/
+theorem binaryGoldbach_iff_sqrtOddPrimeWindow_sieve {m : ℕ}
+    (hm : 6 ≤ m) (heven : Even m) :
+    IsBinaryGoldbachSum m ↔
+      ∃ a ∈ Finset.Icc 3 (m / 2),
+        Odd a ∧
+        (∀ r ∈ sqrtOddPrimeWindow m, r * r ≤ a → ¬ (r ∣ a)) ∧
+        (∀ r ∈ sqrtOddPrimeWindow m, r * r ≤ m - a → ¬ (r ∣ (m - a))) := by
+  rcases heven with ⟨halfM, hhalf⟩
+  have hm_eq : m = 2 * halfM := by omega
+  constructor
+  · rintro ⟨p, q, hp_pr, hq_pr, hp3, hq3, hpq⟩
+    by_cases hpq_le : p ≤ q
+    · have hp_odd : Odd p := hp_pr.odd_of_ne_two (by omega)
+      have hq_odd : Odd q := hq_pr.odd_of_ne_two (by omega)
+      have hmp : m - p = q := by omega
+      refine ⟨p, Finset.mem_Icc.mpr ⟨hp3, by omega⟩, hp_odd, ?_, ?_⟩
+      · exact (odd_prime_iff_sqrtOddPrimeWindow_sieve hp3 (by omega) hp_odd).mp hp_pr
+      · rw [hmp]
+        exact (odd_prime_iff_sqrtOddPrimeWindow_sieve hq3 (by omega) hq_odd).mp hq_pr
+    · have hp_odd : Odd p := hp_pr.odd_of_ne_two (by omega)
+      have hq_odd : Odd q := hq_pr.odd_of_ne_two (by omega)
+      have hmq : m - q = p := by omega
+      refine ⟨q, Finset.mem_Icc.mpr ⟨hq3, by omega⟩, hq_odd, ?_, ?_⟩
+      · exact (odd_prime_iff_sqrtOddPrimeWindow_sieve hq3 (by omega) hq_odd).mp hq_pr
+      · rw [hmq]
+        exact (odd_prime_iff_sqrtOddPrimeWindow_sieve hp3 (by omega) hp_odd).mp hp_pr
+  · rintro ⟨a, haIcc, ha_odd, hsieve_a, hsieve_ma⟩
+    rcases Finset.mem_Icc.mp haIcc with ⟨ha3, ha_half⟩
+    have hma_lo : 3 ≤ m - a := by omega
+    have hma_hi : m - a ≤ m - 3 := by omega
+    have ha_hi : a ≤ m - 3 := by omega
+    have hma_odd : Odd (m - a) := by
+      rcases ha_odd with ⟨k, hk⟩
+      exact ⟨halfM - k - 1, by omega⟩
+    have hp_a := (odd_prime_iff_sqrtOddPrimeWindow_sieve ha3 ha_hi ha_odd).mpr hsieve_a
+    have hp_ma := (odd_prime_iff_sqrtOddPrimeWindow_sieve hma_lo hma_hi hma_odd).mpr hsieve_ma
+    exact ⟨a, m - a, hp_a, hp_ma, ha3, hma_lo, by omega⟩
+
+/-- Bounded prime-power divisibility count `primePowerDivCount q bound a` recovers `a.factorization q`
+for every prime `q` and `1 ≤ a ≤ bound` without factoring `a` outside `{q}`. -/
+theorem primePowerDivCount_eq_factorization {q bound a : ℕ}
+    (hq : Nat.Prime q) (ha_pos : 1 ≤ a) (ha_le : a ≤ bound) :
+    primePowerDivCount q bound a = a.factorization q := by
+  unfold primePowerDivCount
+  have hfac_le : a.factorization q ≤ bound := by
+    have hlt : a.factorization q < q ^ (a.factorization q) := Nat.lt_pow_self hq.one_lt
+    have hdvd : q ^ (a.factorization q) ∣ a := Nat.ordProj_dvd a q
+    have hpow_le : q ^ (a.factorization q) ≤ a := Nat.le_of_dvd (by omega) hdvd
+    omega
+  have hfilt :
+      (Finset.Icc 1 bound).filter (fun e => q ^ e ∣ a) =
+        Finset.Icc 1 (a.factorization q) := by
+    ext e
+    simp only [Finset.mem_filter, Finset.mem_Icc,
+      hq.pow_dvd_iff_le_factorization (by omega : a ≠ 0)]
+    omega
+  rw [hfilt, Nat.card_Icc]
+  omega
+
+/-- **Fringe Complement Primality via Sub-`m / pMin` Non-Divisibility Only**:
+For every even `m ≥ 6`, `pMin ≥ 3` (`∀ q, Prime q → ¬ (q ∣ m) → pMin ≤ q`), and
+`p ∈ subFringePrimes m pMin` (`p < m / pMin`), the reflected partner `m - p > m - m / pMin` is
+prime **if and only if** no prime `q ∈ subFringePrimes m pMin` (`q < m / pMin`) divides `m - p`.
+For `m = 60, pMin = 7, p = 7`, `m - p = 53` is certified purely by `¬ (7 ∣ 53)`. -/
+theorem rightFringe_prime_iff_no_subFringePrime_dvd {m pMin p : ℕ}
+    (hm : 6 ≤ m) (hpMin_ge : 3 ≤ pMin)
+    (hpMin : ∀ q : ℕ, Nat.Prime q → ¬ (q ∣ m) → pMin ≤ q)
+    (hp : p ∈ subFringePrimes m pMin) :
+    Nat.Prime (m - p) ↔ ∀ q ∈ subFringePrimes m pMin, ¬ (q ∣ (m - p)) := by
+  rcases Finset.mem_filter.mp hp with ⟨hpL, hp_pr⟩
+  rcases Finset.mem_filter.mp hpL with ⟨hpU, hp_lt⟩
+  have hma_U := sub_mem_coprimeInteriorLocus hpU
+  rcases Finset.mem_filter.mp hma_U with ⟨hmaIcc, hmaCop⟩
+  rcases Finset.mem_Icc.mp hmaIcc with ⟨hma2, hma_hi⟩
+  have hp_3lt : 3 * p < m := lt_of_le_of_lt (Nat.mul_le_mul_right p hpMin_ge) hp_lt
+  constructor
+  · intro hmp_pr q hq hdvd
+    rcases Finset.mem_filter.mp hq with ⟨hqL, hq_pr⟩
+    rcases Finset.mem_filter.mp hqL with ⟨_, hq_lt⟩
+    rcases hmp_pr.eq_one_or_self_of_dvd q hdvd with rfl | hself
+    · exact Nat.not_prime_one hq_pr
+    · rw [hself] at hq_lt
+      have : pMin * m ≤ pMin * p + pMin * (m - p) := by
+        have hsum : p + (m - p) = m := by omega
+        linarith [congrArg (pMin * ·) hsum]
+      have : 3 * m ≤ pMin * m := Nat.mul_le_mul_right m hpMin_ge
+      omega
+  · intro hno
+    by_contra hnot
+    let q := (m - p).minFac
+    have hq_pr : Nat.Prime q := Nat.minFac_prime (by omega)
+    have hq_dvd : q ∣ (m - p) := Nat.minFac_dvd (m - p)
+    rcases hq_dvd with ⟨k, hk⟩
+    have hk_gt : 1 < k := by
+      by_contra hkle
+      rcases Nat.eq_zero_or_pos k with rfl | hkpos
+      · simp at hk; omega
+      · have hk1 : k = 1 := by omega
+        rw [hk1, mul_one] at hk
+        exact hnot (hk ▸ hq_pr)
+    have hk_cop : Nat.Coprime k m :=
+      Nat.Coprime.coprime_dvd_left ⟨q, by rw [hk]; ring⟩ hmaCop
+    have hk_ge : pMin ≤ k := ge_leastNonDividingPrime_of_gt_one_coprime hpMin hk_gt hk_cop
+    have hq_cop : Nat.Coprime q m :=
+      Nat.Coprime.coprime_dvd_left ⟨k, hk⟩ hmaCop
+    have hq_lt_fringe : pMin * q < m := by
+      have hprod : pMin * q ≤ m - p := by
+        calc pMin * q ≤ k * q := Nat.mul_le_mul_right q hk_ge
+          _ = m - p := by rw [hk]; ring
+      omega
+    have hq_le_hi : q ≤ m - 2 := le_trans (Nat.le_of_dvd (by omega) ⟨k, hk⟩) hma_hi
+    have hq_mem : q ∈ subFringePrimes m pMin :=
+      Finset.mem_filter.mpr
+        ⟨Finset.mem_filter.mpr
+          ⟨Finset.mem_filter.mpr ⟨Finset.mem_Icc.mpr ⟨hq_pr.two_le, hq_le_hi⟩, hq_cop⟩,
+           hq_lt_fringe⟩,
+         hq_pr⟩
+    exact hno q hq_mem ⟨k, hk⟩
+
+/-- **Exact Prime-Log Reconstruction Without `radicalLogWeight` or `a.primeFactors`**:
+For every `a ∈ centralCoprimeBulk m pMin`, `trueSubFringePrimeLog m pMin a` (which evaluates
+`Real.log a` and tests divisibility exclusively by powers of `q ∈ subFringePrimes m pMin`)
+equals `primeIndicatorLogWeight a`. -/
+theorem centralCoprimeBulk_trueSubFringePrimeLog_eq_primeLog {m pMin a : ℕ}
+    (hpMin : ∀ q : ℕ, Nat.Prime q → ¬ (q ∣ m) → pMin ≤ q)
+    (ha : a ∈ centralCoprimeBulk m pMin) :
+    trueSubFringePrimeLog m pMin a = primeIndicatorLogWeight a := by
+  rcases Finset.mem_filter.mp ha with ⟨haU, haL, _⟩
+  rcases Finset.mem_filter.mp haU with ⟨haIcc, haCop⟩
+  rcases Finset.mem_Icc.mp haIcc with ⟨ha2, ha_hi⟩
+  unfold trueSubFringePrimeLog primeIndicatorLogWeight
+  have hterm_eq :
+      ∀ q ∈ subFringePrimes m pMin,
+        (primePowerDivCount q m a : ℝ) * Real.log (q : ℝ) =
+          (a.factorization q : ℝ) * Real.log (q : ℝ) := by
+    intro q hq
+    have hq_pr : Nat.Prime q := (Finset.mem_filter.mp hq).2
+    rw [primePowerDivCount_eq_factorization hq_pr (by omega) (by omega)]
+  rw [Finset.sum_congr rfl hterm_eq]
+  by_cases hpr_a : Nat.Prime a
+  · have hzero :
+        (∑ q ∈ subFringePrimes m pMin, (a.factorization q : ℝ) * Real.log (q : ℝ)) = 0 := by
+      refine Finset.sum_eq_zero fun q hq => ?_
+      rcases Finset.mem_filter.mp hq with ⟨hqL, _⟩
+      have hq_lt : pMin * q < m := (Finset.mem_filter.mp hqL).2
+      have hnot_dvd : ¬ (q ∣ a) := by
+        intro hdvd
+        rcases hpr_a.eq_one_or_self_of_dvd q hdvd with rfl | rfl
+        · have hq_pr : Nat.Prime 1 := (Finset.mem_filter.mp hq).2
+          exact Nat.not_prime_one hq_pr
+        · omega
+      rw [Nat.factorization_eq_zero_of_not_dvd hnot_dvd]
+      simp
+    rw [hzero]
+    simp [hpr_a]
+  · -- `a` is composite: `a.primeFactors ⊆ subFringePrimes m pMin` and `∏ q, q^{v_q(a)} = a`!
+    have hsub : a.primeFactors ⊆ subFringePrimes m pMin := by
+      intro q hq
+      rcases Nat.mem_primeFactors.mp hq with ⟨hq_pr, ⟨k, hk⟩, _⟩
+      have hk_gt : 1 < k := by
+        by_contra hkle
+        rcases Nat.eq_zero_or_pos k with rfl | hk_pos
+        · simp at hk; omega
+        · have hk1 : k = 1 := by omega
+          rw [hk1, mul_one] at hk
+          exact hpr_a (hk ▸ hq_pr)
+      have hk_cop : Nat.Coprime k m :=
+        Nat.Coprime.coprime_dvd_left ⟨q, by rw [hk]; ring⟩ haCop
+      have hk_ge : pMin ≤ k := ge_leastNonDividingPrime_of_gt_one_coprime hpMin hk_gt hk_cop
+      have hq_cop : Nat.Coprime q m :=
+        Nat.Coprime.coprime_dvd_left ⟨k, hk⟩ haCop
+      have hq_lt : pMin * q < m := by
+        have hprod : pMin * q ≤ a := by
+          calc pMin * q ≤ k * q := Nat.mul_le_mul_right q hk_ge
+            _ = a := by rw [hk]; ring
+        omega
+      have hq_le : q ≤ m - 2 := le_trans (Nat.le_of_dvd (by omega) ⟨k, hk⟩) ha_hi
+      exact Finset.mem_filter.mpr
+        ⟨Finset.mem_filter.mpr
+          ⟨Finset.mem_filter.mpr ⟨Finset.mem_Icc.mpr ⟨hq_pr.two_le, hq_le⟩, hq_cop⟩, hq_lt⟩,
+         hq_pr⟩
+    have hsum_eq :
+        (∑ q ∈ subFringePrimes m pMin, (a.factorization q : ℝ) * Real.log (q : ℝ)) =
+          ∑ q ∈ a.primeFactors, (a.factorization q : ℝ) * Real.log (q : ℝ) := by
+      symm
+      refine Finset.sum_subset hsub fun q _ hq_not => ?_
+      have hfac0 : a.factorization q = 0 := by
+        rw [← Finsupp.notMem_support_iff, Nat.support_factorization]
+        exact hq_not
+      simp [hfac0]
+    have hprod_eq : (∏ q ∈ a.primeFactors, (q : ℝ) ^ (a.factorization q)) = (a : ℝ) := by
+      have hnat : (∏ q ∈ a.primeFactors, q ^ (a.factorization q)) = a := by
+        simpa [Finsupp.prod, Nat.support_factorization] using
+          Nat.prod_factorization_pow_eq_self (by omega : a ≠ 0)
+      exact_mod_cast hnat
+    have hlog_prod :
+        Real.log (a : ℝ) =
+          ∑ q ∈ a.primeFactors, (a.factorization q : ℝ) * Real.log (q : ℝ) := by
+      rw [← hprod_eq, Real.log_prod (fun q hq => by
+        have hqp := (Nat.mem_primeFactors.mp hq).1
+        exact pow_ne_zero _ (by exact_mod_cast hqp.ne_zero))]
+      refine Finset.sum_congr rfl fun q _ => ?_
+      rw [Real.log_pow]
+    rw [hsum_eq, ← hlog_prod]
+    simp [hpr_a]
+
+/-- **Genuine Sub-Threshold Reduction of Binary Goldbach (`< m / pMin` and `≤ √(m - 3)`)**:
+Eliminates all primality tests above `max ⌊√(m - 3)⌋ ⌊(m - 1) / pMin⌋` and removes
+`radicalLogWeight` (`a.primeFactors`):
+1. Diagonal `m / 2` is tested exclusively against `sqrtOddPrimeWindow m` (`≤ ⌊√(m - 3)⌋`);
+2. Fringe pairs `(p, m - p)` with `p ∈ subFringePrimes m pMin` (`p < m / pMin`) test `m - p`
+   exclusively by non-divisibility against `subFringePrimes m pMin`;
+3. Central bulk pairs `(a, m - a)` are detected via `trueSubFringePrimeLog m pMin`, which uses
+   only `Real.log` and power-divisibility by `q ∈ subFringePrimes m pMin`. -/
+theorem binaryGoldbach_iff_trueSubFringe_reduction {m pMin : ℕ}
+    (hm : 6 ≤ m) (heven : Even m) (hpMin_ge : 3 ≤ pMin)
+    (hpMin : ∀ q : ℕ, Nat.Prime q → ¬ (q ∣ m) → pMin ≤ q) :
+    IsBinaryGoldbachSum m ↔
+      ((Odd (m / 2) ∧ 3 ≤ m / 2 ∧
+          ∀ r ∈ sqrtOddPrimeWindow m, r * r ≤ m / 2 → ¬ (r ∣ (m / 2))) ∨
+       (∃ p ∈ subFringePrimes m pMin,
+          ∀ q ∈ subFringePrimes m pMin, ¬ (q ∣ (m - p))) ∨
+       0 < ∑ a ∈ centralCoprimeBulk m pMin,
+              trueSubFringePrimeLog m pMin a * trueSubFringePrimeLog m pMin (m - a)) := by
+  rw [binaryGoldbach_iff_subLeastPrimeFringe_disjunction hm heven hpMin_ge hpMin,
+      ← centralCoprimeBulk_primeGoldbach_schur_identity heven hpMin]
+  have hdiag :
+      (Nat.Prime (m / 2) ∧ 3 ≤ m / 2) ↔
+        (Odd (m / 2) ∧ 3 ≤ m / 2 ∧
+          ∀ r ∈ sqrtOddPrimeWindow m, r * r ≤ m / 2 → ¬ (r ∣ (m / 2))) := by
+    constructor
+    · rintro ⟨hpr, hge3⟩
+      have hodd : Odd (m / 2) := hpr.odd_of_ne_two (by omega)
+      have hhi : m / 2 ≤ m - 3 := by omega
+      exact ⟨hodd, hge3, (odd_prime_iff_sqrtOddPrimeWindow_sieve hge3 hhi hodd).mp hpr⟩
+    · rintro ⟨hodd, hge3, hsieve⟩
+      have hhi : m / 2 ≤ m - 3 := by omega
+      exact ⟨(odd_prime_iff_sqrtOddPrimeWindow_sieve hge3 hhi hodd).mpr hsieve, hge3⟩
+  have hfringe :
+      (∃ p ∈ leftCoprimeFringe m pMin, Nat.Prime p ∧ Nat.Prime (m - p)) ↔
+        (∃ p ∈ subFringePrimes m pMin,
+          ∀ q ∈ subFringePrimes m pMin, ¬ (q ∣ (m - p))) := by
+    constructor
+    · rintro ⟨p, hpL, hp_pr, hmp_pr⟩
+      have hpS : p ∈ subFringePrimes m pMin := Finset.mem_filter.mpr ⟨hpL, hp_pr⟩
+      exact ⟨p, hpS, (rightFringe_prime_iff_no_subFringePrime_dvd hm hpMin_ge hpMin hpS).mp hmp_pr⟩
+    · rintro ⟨p, hpS, hno⟩
+      rcases Finset.mem_filter.mp hpS with ⟨hpL, hp_pr⟩
+      exact ⟨p, hpL, hp_pr,
+        (rightFringe_prime_iff_no_subFringePrime_dvd hm hpMin_ge hpMin hpS).mpr hno⟩
+  have hbulk_symm : ∀ a ∈ centralCoprimeBulk m pMin, m - a ∈ centralCoprimeBulk m pMin := by
+    intro a ha
+    rcases Finset.mem_filter.mp ha with ⟨haU, haL, haR⟩
+    have hU' := sub_mem_coprimeInteriorLocus haU
+    rcases Finset.mem_Icc.mp (Finset.mem_filter.mp haU).1 with ⟨_, ha_hi⟩
+    have hsub : m - (m - a) = a := by omega
+    exact Finset.mem_filter.mpr ⟨hU', haR, by rw [hsub]; exact haL⟩
+  have hbulk_sum :
+      (∑ a ∈ centralCoprimeBulk m pMin,
+        primeIndicatorLogWeight a * primeIndicatorLogWeight (m - a)) =
+      (∑ a ∈ centralCoprimeBulk m pMin,
+        trueSubFringePrimeLog m pMin a * trueSubFringePrimeLog m pMin (m - a)) := by
+    refine Finset.sum_congr rfl fun a ha => ?_
+    rw [centralCoprimeBulk_trueSubFringePrimeLog_eq_primeLog hpMin ha,
+        centralCoprimeBulk_trueSubFringePrimeLog_eq_primeLog hpMin (hbulk_symm a ha)]
+  rw [hdiag, hfringe, hbulk_sum]
 
 end TruthMines.GoldbachSpectralReflection

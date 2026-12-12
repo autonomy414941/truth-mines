@@ -110,6 +110,27 @@ noncomputable def primeIndicatorLogWeight (c : ℕ) : ℝ :=
 noncomputable def radicalLogWeight (a : ℕ) : ℝ :=
   ∑ p ∈ a.primeFactors, Real.log (p : ℝ)
 
+/-- Odd primes in `[3, ⌊√(m - 3)⌋]`: the trial-division prime window of length `≤ √(m - 3)`. -/
+def sqrtOddPrimeWindow (m : ℕ) : Finset ℕ :=
+  (Finset.Icc 3 (Nat.sqrt (m - 3))).filter Nat.Prime
+
+/-- Coprime primes strictly below `m / pMin` (`subFringePrimes m pMin ⊆ leftCoprimeFringe m pMin`). -/
+def subFringePrimes (m pMin : ℕ) : Finset ℕ :=
+  (leftCoprimeFringe m pMin).filter Nat.Prime
+
+/-- Bounded prime-power divisibility multiplicity `#{1 ≤ e ≤ bound : q^e ∣ a}` (queries only
+divisibility by powers of `q`, without factoring `a`). -/
+def primePowerDivCount (q bound a : ℕ) : ℕ :=
+  ((Finset.Icc 1 bound).filter (fun e => q ^ e ∣ a)).card
+
+/-- Pure sub-`m / pMin` logarithmic prime detector
+`log a - ∑_{q ∈ subFringePrimes m pMin} #{1 ≤ e ≤ m : q^e ∣ a} · log q`,
+which evaluates `log a` and tests divisibility exclusively by primes `< m / pMin`. -/
+noncomputable def trueSubFringePrimeLog (m pMin a : ℕ) : ℝ :=
+  Real.log (a : ℝ) -
+    ∑ q ∈ subFringePrimes m pMin,
+      (primePowerDivCount q m a : ℝ) * Real.log (q : ℝ)
+
 /-! ## Factor-Reflection Markov Operator and Composite-Reflection Core -/
 
 /-- Factor-reflection Markov transition weight `(M_m)_{p, q} = v_q(m - p) log q / log(m - p)`. -/
@@ -163,10 +184,65 @@ def bigOmegaCount (n : ℕ) : ℕ :=
 def liouvilleParitySign (n : ℕ) : ℤ :=
   if n = 0 then 0 else (-1 : ℤ) ^ bigOmegaCount n
 
-/-- Two-variable Chen-supported joint-parity spoof weight `μ_odd(a, b) = 1 - λ(a) λ(b) ∈ {0, 2}`
-for positive integers `a, b`. -/
+/-- Two-variable joint-parity Liouville weight `μ_odd(a, b) = 1 - λ(a) λ(b) ∈ {0, 2}` for
+positive integers `a, b` (vanishing when `Ω(a) + Ω(b)` is even and equaling `2` when
+`Ω(a) + Ω(b)` is odd, including non-Chen pairs such as `(3, 81)` with `Ω(81) = 4`). -/
 def jointParitySpoofWeight (a b : ℕ) : ℤ :=
   1 - liouvilleParitySign a * liouvilleParitySign b
+
+/-! ## Ordered Odd Antidiagonal, True Prime Marginals, and Qazaqzeh–Rawashdeh Shift Counts -/
+
+/-- First coordinates `{3 ≤ u ≤ m - 3 : Odd u}` of the ordered odd antidiagonal `I_m`. -/
+def oddAntidiagonalFirsts (m : ℕ) : Finset ℕ :=
+  (Finset.Icc 3 (m - 3)).filter Odd
+
+/-- Exact odd-prime marginal `P_odd(m) = #{3 ≤ p ≤ m - 3 : Prime p}` on `I_m`. -/
+def oddPrimeMarginal (m : ℕ) : ℕ :=
+  ((oddAntidiagonalFirsts m).filter Nat.Prime).card
+
+/-- Ordered `(S, S)` pair count `G_S(m)` on `I_m`. -/
+def qrPairCountG (m : ℕ) (S : Finset ℕ) : ℕ :=
+  ((oddAntidiagonalFirsts m).filter (fun u => u ∈ S ∧ (m - u) ∈ S)).card
+
+/-- Ordered `(Sᶜ, S)` pair count `H_S(m)` on `I_m`. -/
+def qrPairCountH (m : ℕ) (S : Finset ℕ) : ℕ :=
+  ((oddAntidiagonalFirsts m).filter (fun u => u ∉ S ∧ (m - u) ∈ S)).card
+
+/-- Ordered `(S, Sᶜ)` pair count `K_S(m)` on `I_m`. -/
+def qrPairCountK (m : ℕ) (S : Finset ℕ) : ℕ :=
+  ((oddAntidiagonalFirsts m).filter (fun u => u ∈ S ∧ (m - u) ∉ S)).card
+
+/-- Ordered `(Sᶜ, Sᶜ)` pair count `D_S(m)` on `I_m`. -/
+def qrPairCountD (m : ℕ) (S : Finset ℕ) : ℕ :=
+  ((oddAntidiagonalFirsts m).filter (fun u => u ∉ S ∧ (m - u) ∉ S)).card
+
+/-- Initial odd subset `{3, 5, …, 2 * count + 1}` of exact cardinality `count`. -/
+def initialOddSubset (count : ℕ) : Finset ℕ :=
+  (Finset.range count).image (fun j => 2 * j + 3)
+
+/-- Left coordinates `{3 ≤ u ≤ 2n - 5 : Odd u}` of consecutive ordered pairs `((u, 2n - u), (u + 2, 2n - u - 2))` on `I_{2n}`. -/
+def oddAdjacentFirsts (n : ℕ) : Finset ℕ :=
+  (Finset.Icc 3 (2 * n - 5)).filter Odd
+
+/-- Qazaqzeh–Rawashdeh `R_1` count on `I_{2n}`: `u, u + 2, 2n - u - 2 ∈ S` and `2n - u ∉ S`. -/
+def qrShiftROne (n : ℕ) (S : Finset ℕ) : ℕ :=
+  ((oddAdjacentFirsts n).filter
+    (fun u => u ∈ S ∧ (u + 2) ∈ S ∧ (2 * n - u - 2) ∈ S ∧ (2 * n - u) ∉ S)).card
+
+/-- Qazaqzeh–Rawashdeh `R_2` count on `I_{2n}`: `u, 2n - u, 2n - u - 2 ∉ S` and `u + 2 ∈ S`. -/
+def qrShiftRTwo (n : ℕ) (S : Finset ℕ) : ℕ :=
+  ((oddAdjacentFirsts n).filter
+    (fun u => u ∉ S ∧ (2 * n - u) ∉ S ∧ (2 * n - u - 2) ∉ S ∧ (u + 2) ∈ S)).card
+
+/-- Qazaqzeh–Rawashdeh `R_3` count on `I_{2n}`: `u, 2n - u, u + 2 ∈ S` and `2n - u - 2 ∉ S`. -/
+def qrShiftRThree (n : ℕ) (S : Finset ℕ) : ℕ :=
+  ((oddAdjacentFirsts n).filter
+    (fun u => u ∈ S ∧ (2 * n - u) ∈ S ∧ (u + 2) ∈ S ∧ (2 * n - u - 2) ∉ S)).card
+
+/-- Qazaqzeh–Rawashdeh `R_4` count on `I_{2n}`: `2n - u, 2n - u - 2, u + 2 ∉ S` and `u ∈ S`. -/
+def qrShiftRFour (n : ℕ) (S : Finset ℕ) : ℕ :=
+  ((oddAdjacentFirsts n).filter
+    (fun u => (2 * n - u) ∉ S ∧ (2 * n - u - 2) ∉ S ∧ (u + 2) ∉ S ∧ u ∈ S)).card
 
 /-- Integer-valued Dirichlet convolution `(f * g)(n) = ∑_{(u, v) ∈ divisorsAntidiagonal n} f(u) g(v)`. -/
 def dirichletIntConvolution (f g : ℕ → ℤ) (n : ℕ) : ℤ :=

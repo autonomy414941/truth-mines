@@ -16,11 +16,18 @@ import TruthMines.GoldbachSpectralReflection.Defs
 Establishes three structural obstruction and elimination suites for elementary shift-recurrence
 and divisor-twisted sieve attacks on the Binary Goldbach Conjecture:
 
-* **Elementary Shift-Conservation Underdetermination and Unbounded Singular-Series Jumps**:
-  1. The odd-pair shift-transition conservation system (`ValidShiftTransitionSystem`, capturing
-     the pair-class recurrence framework of Qazaqzeh and Rawashdeh, `arXiv:2611.09007v1`) admits
-     explicit nonnegative integer solutions with `ppCount = 0` and `ppNext = 0` for every
-     admissible pair count (`zero_goldbach_admits_valid_shift_transition`);
+* **Prime-Marginal-Preserving Qazaqzeh–Rawashdeh Shift Obstruction and Singular-Series Jumps**:
+  1. In addition to the marginal-free baseline (`zero_goldbach_admits_valid_shift_transition`),
+     we formalize Lemma 2.4 equations (2)–(3) and the four shift counts `R_1, R_2, R_3, R_4` of
+     Qazaqzeh and Rawashdeh (`arXiv:2611.09007v1`, `qr_lemma_marginal_identities`), and prove
+     that along the infinite sequence `n = 105 * m + 3` (`m ≥ 1`), the explicit odd set
+     `S = initialOddSubset (oddPrimeMarginal (2 * n))` retains the **exact true odd-prime
+     marginals** `oddPrimeMarginal` on all three levels `2n - 2, 2n, 2n + 2`, places `(3, 2x - 3)`
+     in the `(Prime, Composite)` class `K_S(2x)`, satisfies all pointwise `τ, ψ` shift transitions
+     and `ValidShiftTransitionSystem` with positive `PC` marginals, yet has **zero Goldbach pairs**
+     (`G_S(2n - 2) = G_S(2n) = G_S(2n + 2) = 0`) and `(R_1, R_2, R_3, R_4) = (0, 0, 0, 1)`
+     (`R_3 ≠ R_4`, `qr_primeMarginal_preserving_shift_obstruction`,
+     `primeMarginal_zero_goldbach_valid_shift_transition`);
   2. Along the odd primorial sequence `oddPrimorial cutoff`, the truncated Hardy–Littlewood
      singular series drops to `2` at `oddPrimorial cutoff + 1` while growing unboundedly at
      `oddPrimorial cutoff` (`truncatedSingularSeries_adjacent_jump_unbounded`), refuting any
@@ -35,12 +42,14 @@ and divisor-twisted sieve attacks on the Binary Goldbach Conjecture:
   three-prime products `p * q * r > cutoff * cutoff` with `p < q < r ≤ cutoff < p * q`
   (`titchmarshHyperbolaDefect_balanced_triple_eq_zero`).
 * **Two-Variable Joint-Parity Liouville Spoof and Exact Square-Convolution Identity**:
-  The Chen-supported joint-parity weight `jointParitySpoofWeight a b = 1 - λ(a) λ(b)` vanishes on
-  all prime pairs (`jointParitySpoofWeight_prime_prime_eq_zero`) while assigning weight `2` to all
-  Chen `(1, 2)` prime-semiprime pairs (`jointParitySpoofWeight_prime_semiprime_eq_two`), and
-  satisfies the exact finite Dirichlet convolution identity
-  `((λ · τ) * τ)(n) = (1_□ * 1_□)(n)` (`twistedDivisor_convolution_eq_square_convolution`),
-  vanishing on every non-square integer (`twistedDivisor_convolution_eq_zero_of_not_isSquare`).
+  The joint-parity Liouville weight `jointParitySpoofWeight a b = 1 - λ(a) λ(b)` vanishes on
+  all prime pairs (`jointParitySpoofWeight_prime_prime_eq_zero`), equals `2` on all Chen `(1, 2)`
+  prime-semiprime pairs (`jointParitySpoofWeight_prime_semiprime_eq_two`), is **not**
+  Chen-supported (`jointParitySpoofWeight 3 81 = 2` despite `Ω(81) = 4`,
+  `jointParitySpoofWeight_three_eightyOne_nonChen_witness`), and satisfies the exact finite
+  Dirichlet convolution identity `((λ · τ) * τ)(n) = (1_□ * 1_□)(n)`
+  (`twistedDivisor_convolution_eq_square_convolution`), vanishing on every non-square integer
+  (`twistedDivisor_convolution_eq_zero_of_not_isSquare`).
 -/
 
 set_option autoImplicit false
@@ -110,6 +119,448 @@ theorem zero_goldbach_admits_valid_shift_transition {totalOddPairs nextOddPairs 
     evol_pc := by omega
     evol_cc := by omega
   }, rfl, rfl⟩
+
+/-! ### Prime-Marginal-Preserving Qazaqzeh–Rawashdeh Lemma 2.4 Shift Obstruction -/
+
+/-- Exact parameterization of `oddAntidiagonalFirsts (2 * x)` as `{2 * j + 3 : j < x - 2}` for
+every `x ≥ 2`. -/
+theorem oddAntidiagonalFirsts_eq_image_range {x : ℕ} (hx : 2 ≤ x) :
+    oddAntidiagonalFirsts (2 * x) = (Finset.range (x - 2)).image (fun j => 2 * j + 3) := by
+  ext u
+  simp only [oddAntidiagonalFirsts, Finset.mem_filter, Finset.mem_Icc, Finset.mem_image,
+    Finset.mem_range]
+  constructor
+  · rintro ⟨⟨hu_lo, hu_hi⟩, ⟨k, rfl⟩⟩
+    refine ⟨k - 1, by omega, by omega⟩
+  · rintro ⟨j, hj, rfl⟩
+    exact ⟨⟨by omega, by omega⟩, ⟨j + 1, by omega⟩⟩
+
+/-- Exact cardinality `(oddAntidiagonalFirsts (2 * x)).card = x - 2` for every `x ≥ 2`. -/
+theorem oddAntidiagonalFirsts_card {x : ℕ} (hx : 2 ≤ x) :
+    (oddAntidiagonalFirsts (2 * x)).card = x - 2 := by
+  rw [oddAntidiagonalFirsts_eq_image_range hx,
+    Finset.card_image_of_injective _ (fun a b hab => by omega), Finset.card_range]
+
+/-- Additive reflection `u ↦ 2 * x - u` maps `oddAntidiagonalFirsts (2 * x)` into itself. -/
+theorem sub_mem_oddAntidiagonalFirsts {x u : ℕ} (hu : u ∈ oddAntidiagonalFirsts (2 * x)) :
+    2 * x - u ∈ oddAntidiagonalFirsts (2 * x) := by
+  rcases Finset.mem_filter.mp hu with ⟨huIcc, ⟨k, rfl⟩⟩
+  rcases Finset.mem_Icc.mp huIcc with ⟨hu_lo, hu_hi⟩
+  refine Finset.mem_filter.mpr ⟨Finset.mem_Icc.mpr ⟨by omega, by omega⟩, ⟨x - k - 1, by omega⟩⟩
+
+/-- Symmetry `H_S(2x) = K_S(2x)` on the ordered odd antidiagonal `I_{2x}`. -/
+theorem qrPairCountH_eq_qrPairCountK (x : ℕ) (S : Finset ℕ) :
+    qrPairCountH (2 * x) S = qrPairCountK (2 * x) S := by
+  unfold qrPairCountH qrPairCountK
+  refine Finset.card_bij (fun u _ => 2 * x - u) ?_ ?_ ?_
+  · intro u hu
+    rcases Finset.mem_filter.mp hu with ⟨huA, hu_not, hmu_in⟩
+    have hu_hi : u ≤ 2 * x - 3 := (Finset.mem_Icc.mp (Finset.mem_filter.mp huA).1).2
+    have hsub : 2 * x - (2 * x - u) = u := by omega
+    exact Finset.mem_filter.mpr
+      ⟨sub_mem_oddAntidiagonalFirsts huA, hmu_in, by rwa [hsub]⟩
+  · intro a ha b hb hab
+    have ha_hi : a ≤ 2 * x - 3 :=
+      (Finset.mem_Icc.mp (Finset.mem_filter.mp (Finset.mem_filter.mp ha).1).1).2
+    have hb_hi : b ≤ 2 * x - 3 :=
+      (Finset.mem_Icc.mp (Finset.mem_filter.mp (Finset.mem_filter.mp hb).1).1).2
+    omega
+  · intro v hv
+    rcases Finset.mem_filter.mp hv with ⟨hvA, hv_in, hmv_not⟩
+    have hv_hi : v ≤ 2 * x - 3 := (Finset.mem_Icc.mp (Finset.mem_filter.mp hvA).1).2
+    have hsub : 2 * x - (2 * x - v) = v := by omega
+    refine ⟨2 * x - v, Finset.mem_filter.mpr
+      ⟨sub_mem_oddAntidiagonalFirsts hvA, hmv_not, by rwa [hsub]⟩, hsub⟩
+
+/-- **Qazaqzeh–Rawashdeh Lemma 2.4 Equations (2)–(3)**:
+For every `x ≥ 2` and subset `S : Finset ℕ`, the ordered pair counts `(G_S, H_S, K_S, D_S)` on
+`I_{2x}` satisfy `G_S + H_S = |I_{2x} ∩ S|` and `D_S + K_S = (x - 2) - |I_{2x} ∩ S|`. -/
+theorem qr_lemma_marginal_identities {x : ℕ} (hx : 2 ≤ x) (S : Finset ℕ) :
+    qrPairCountG (2 * x) S + qrPairCountH (2 * x) S =
+      ((oddAntidiagonalFirsts (2 * x)).filter (· ∈ S)).card ∧
+    qrPairCountD (2 * x) S + qrPairCountK (2 * x) S =
+      (x - 2) - ((oddAntidiagonalFirsts (2 * x)).filter (· ∈ S)).card := by
+  have hGK :
+      qrPairCountG (2 * x) S + qrPairCountK (2 * x) S =
+        ((oddAntidiagonalFirsts (2 * x)).filter (· ∈ S)).card := by
+    unfold qrPairCountG qrPairCountK
+    have hdisj : Disjoint
+        ((oddAntidiagonalFirsts (2 * x)).filter (fun u => u ∈ S ∧ (2 * x - u) ∈ S))
+        ((oddAntidiagonalFirsts (2 * x)).filter (fun u => u ∈ S ∧ (2 * x - u) ∉ S)) := by
+      rw [Finset.disjoint_filter]
+      intro _ _ h1 h2
+      exact h2.2 h1.2
+    rw [← Finset.card_union_of_disjoint hdisj]
+    congr 1
+    ext u
+    simp only [Finset.mem_union, Finset.mem_filter]
+    by_cases hmu : (2 * x - u) ∈ S <;> tauto
+  have hDH :
+      qrPairCountD (2 * x) S + qrPairCountH (2 * x) S =
+        ((oddAntidiagonalFirsts (2 * x)).filter (· ∉ S)).card := by
+    unfold qrPairCountD qrPairCountH
+    have hdisj : Disjoint
+        ((oddAntidiagonalFirsts (2 * x)).filter (fun u => u ∉ S ∧ (2 * x - u) ∉ S))
+        ((oddAntidiagonalFirsts (2 * x)).filter (fun u => u ∉ S ∧ (2 * x - u) ∈ S)) := by
+      rw [Finset.disjoint_filter]
+      intro _ _ h1 h2
+      exact h1.2 h2.2
+    rw [← Finset.card_union_of_disjoint hdisj]
+    congr 1
+    ext u
+    simp only [Finset.mem_union, Finset.mem_filter]
+    by_cases hmu : (2 * x - u) ∈ S <;> tauto
+  have hpart :
+      ((oddAntidiagonalFirsts (2 * x)).filter (· ∈ S)).card +
+        ((oddAntidiagonalFirsts (2 * x)).filter (· ∉ S)).card = x - 2 := by
+    have hdisj : Disjoint
+        ((oddAntidiagonalFirsts (2 * x)).filter (· ∈ S))
+        ((oddAntidiagonalFirsts (2 * x)).filter (· ∉ S)) := by
+      rw [Finset.disjoint_filter]
+      intro _ _ h1 h2
+      exact h2 h1
+    rw [← Finset.card_union_of_disjoint hdisj]
+    have hunion :
+        (oddAntidiagonalFirsts (2 * x)).filter (· ∈ S) ∪
+          (oddAntidiagonalFirsts (2 * x)).filter (· ∉ S) =
+          oddAntidiagonalFirsts (2 * x) := by
+      ext u
+      simp only [Finset.mem_union, Finset.mem_filter]
+      by_cases hu : u ∈ S <;> tauto
+    rw [hunion, oddAntidiagonalFirsts_card hx]
+  rw [qrPairCountH_eq_qrPairCountK, hGK]
+  rw [qrPairCountH_eq_qrPairCountK] at hDH
+  exact ⟨rfl, by omega⟩
+
+/--Along `n = 105 * m + 3` (`m ≥ 1`), both boundary odd numbers `2 * n - 3 = 3 * (70 * m + 1)` and
+`2 * n - 1 = 5 * (42 * m + 1)` are composite, so the exact odd-prime marginal is identical across
+the consecutive shift triple `(2n - 2, 2n, 2n + 2)`. -/
+theorem oddPrimeMarginal_const_along_wheel_triple {m : ℕ} (hm : 1 ≤ m) :
+    oddPrimeMarginal (2 * (105 * m + 3 - 1)) = oddPrimeMarginal (2 * (105 * m + 3)) ∧
+    oddPrimeMarginal (2 * (105 * m + 3 + 1)) = oddPrimeMarginal (2 * (105 * m + 3)) := by
+  set n := 105 * m + 3
+  have hn_ge : 108 ≤ n := by omega
+  have hcomp_lo : ¬ Nat.Prime (2 * n - 3) := by
+    intro hp
+    have hdvd : 3 ∣ (2 * n - 3) := ⟨70 * m + 1, by omega⟩
+    rcases hp.eq_one_or_self_of_dvd 3 hdvd with h1 | hself <;> omega
+  have hcomp_hi : ¬ Nat.Prime (2 * n - 1) := by
+    intro hp
+    have hdvd : 5 ∣ (2 * n - 1) := ⟨42 * m + 1, by omega⟩
+    rcases hp.eq_one_or_self_of_dvd 5 hdvd with h1 | hself <;> omega
+  have hset_lo :
+      (oddAntidiagonalFirsts (2 * (n - 1))).filter Nat.Prime =
+        (oddAntidiagonalFirsts (2 * n)).filter Nat.Prime := by
+    ext u
+    simp only [oddAntidiagonalFirsts, Finset.mem_filter, Finset.mem_Icc]
+    constructor
+    · rintro ⟨⟨⟨h3, hhi⟩, hodd⟩, hpr⟩
+      exact ⟨⟨⟨h3, by omega⟩, hodd⟩, hpr⟩
+    · rintro ⟨⟨⟨h3, hhi⟩, hodd⟩, hpr⟩
+      have hne1 : u ≠ 2 * n - 3 := fun heq => hcomp_lo (heq ▸ hpr)
+      have hne2 : u ≠ 2 * n - 4 := by
+        rcases hodd with ⟨k, rfl⟩
+        omega
+      exact ⟨⟨⟨h3, by omega⟩, hodd⟩, hpr⟩
+  have hset_hi :
+      (oddAntidiagonalFirsts (2 * (n + 1))).filter Nat.Prime =
+        (oddAntidiagonalFirsts (2 * n)).filter Nat.Prime := by
+    ext u
+    simp only [oddAntidiagonalFirsts, Finset.mem_filter, Finset.mem_Icc]
+    constructor
+    · rintro ⟨⟨⟨h3, hhi⟩, hodd⟩, hpr⟩
+      have hne1 : u ≠ 2 * n - 1 := fun heq => hcomp_hi (heq ▸ hpr)
+      have hne2 : u ≠ 2 * n - 2 := by
+        rcases hodd with ⟨k, rfl⟩
+        omega
+      exact ⟨⟨⟨h3, by omega⟩, hodd⟩, hpr⟩
+    · rintro ⟨⟨⟨h3, hhi⟩, hodd⟩, hpr⟩
+      exact ⟨⟨⟨h3, by omega⟩, hodd⟩, hpr⟩
+  exact ⟨congrArg Finset.card hset_lo, congrArg Finset.card hset_hi⟩
+
+/-- Positivity `1 ≤ oddPrimeMarginal (2 * x)` for every `x ≥ 3` (witnessed by `3`). -/
+theorem oddPrimeMarginal_pos {x : ℕ} (hx : 3 ≤ x) :
+    1 ≤ oddPrimeMarginal (2 * x) := by
+  have hmem : 3 ∈ (oddAntidiagonalFirsts (2 * x)).filter Nat.Prime := by
+    refine Finset.mem_filter.mpr
+      ⟨Finset.mem_filter.mpr ⟨Finset.mem_Icc.mpr ⟨le_rfl, by omega⟩, ⟨1, rfl⟩⟩, by decide⟩
+  exact Finset.card_pos.mpr ⟨3, hmem⟩
+
+/-- Modulo-`105` surviving index residues `{r < 105 : r % 3 ≠ 0 ∧ r % 5 ≠ 1 ∧ r % 7 ≠ 2}` for
+`2 * j + 3` coprime to `105`. -/
+def wheelBlockSurvivingResidues : Finset ℕ :=
+  (Finset.range 105).filter (fun r => r % 3 ≠ 0 ∧ r % 5 ≠ 1 ∧ r % 7 ≠ 2)
+
+/-- Exact surviving wheel residue count `φ(105) = 48`. -/
+theorem wheelBlockSurvivingResidues_card :
+    wheelBlockSurvivingResidues.card = 48 := by decide
+
+/-- Modulo-`105` wheel upper bound: for every `m ≥ 1` (`n = 105 * m + 3`),
+`2 * oddPrimeMarginal (2 * n) ≤ n - 3`. -/
+theorem two_mul_oddPrimeMarginal_le_wheel {m : ℕ} (hm : 1 ≤ m) :
+    2 * oddPrimeMarginal (2 * (105 * m + 3)) ≤ (105 * m + 3) - 3 := by
+  set n := 105 * m + 3
+  have hcard_eq :
+      oddPrimeMarginal (2 * n) =
+        ((Finset.range (105 * m + 1)).filter (fun j => Nat.Prime (2 * j + 3))).card := by
+    unfold oddPrimeMarginal
+    rw [oddAntidiagonalFirsts_eq_image_range (by omega : 2 ≤ n)]
+    have hn_sub : n - 2 = 105 * m + 1 := by omega
+    rw [hn_sub, Finset.filter_image]
+    exact Finset.card_image_of_injective _ (fun a b hab => by omega)
+  let W := (Finset.range (105 * m)).filter (fun j => j % 3 ≠ 0 ∧ j % 5 ≠ 1 ∧ j % 7 ≠ 2)
+  have hsub :
+      (Finset.range (105 * m + 1)).filter (fun j => Nat.Prime (2 * j + 3)) ⊆
+        Finset.range 3 ∪ W := by
+    intro j hj
+    rcases Finset.mem_filter.mp hj with ⟨hj_rg, hpr⟩
+    have hj_lt : j < 105 * m + 1 := Finset.mem_range.mp hj_rg
+    by_cases hj3 : j < 3
+    · exact Finset.mem_union_left _ (Finset.mem_range.mpr hj3)
+    · apply Finset.mem_union_right
+      have hmod3 : j % 3 ≠ 0 := by
+        intro h0
+        have hdvd : 3 ∣ (2 * j + 3) := ⟨2 * (j / 3) + 1, by omega⟩
+        rcases hpr.eq_one_or_self_of_dvd 3 hdvd with h1 | hself <;> omega
+      have hmod5 : j % 5 ≠ 1 := by
+        intro h1
+        have hdvd : 5 ∣ (2 * j + 3) := ⟨2 * (j / 5) + 1, by omega⟩
+        rcases hpr.eq_one_or_self_of_dvd 5 hdvd with h1' | hself <;> omega
+      have hmod7 : j % 7 ≠ 2 := by
+        intro h2
+        have hdvd : 7 ∣ (2 * j + 3) := ⟨2 * (j / 7) + 1, by omega⟩
+        rcases hpr.eq_one_or_self_of_dvd 7 hdvd with h1' | hself <;> omega
+      have hj_ne_top : j ≠ 105 * m := fun htop => hmod3 (by omega)
+      exact Finset.mem_filter.mpr ⟨Finset.mem_range.mpr (by omega), hmod3, hmod5, hmod7⟩
+  have hW_eq :
+      W = (Finset.range m ×ˢ wheelBlockSurvivingResidues).image
+            (fun qr => 105 * qr.1 + qr.2) := by
+    ext j
+    simp only [W, wheelBlockSurvivingResidues, Finset.mem_filter, Finset.mem_range,
+      Finset.mem_image, Finset.mem_product]
+    constructor
+    · rintro ⟨hj_lt, hm3, hm5, hm7⟩
+      refine ⟨(j / 105, j % 105), ⟨by omega, ⟨by omega, by omega, by omega, by omega⟩⟩, by omega⟩
+    · rintro ⟨⟨q, r⟩, ⟨hq, ⟨hr, hm3, hm5, hm7⟩⟩, rfl⟩
+      exact ⟨by omega, by omega, by omega, by omega⟩
+  have hW_card : W.card = 48 * m := by
+    rw [hW_eq, Finset.card_image_of_injOn]
+    · rw [Finset.card_product, Finset.card_range, wheelBlockSurvivingResidues_card]
+      ring
+    · intro a ha b hb hab
+      dsimp only at hab
+      have ha_r : a.2 < 105 :=
+        Finset.mem_range.mp (Finset.mem_filter.mp (Finset.mem_product.mp ha).2).1
+      have hb_r : b.2 < 105 :=
+        Finset.mem_range.mp (Finset.mem_filter.mp (Finset.mem_product.mp hb).2).1
+      exact Prod.ext (by omega) (by omega)
+  have hcard_le : oddPrimeMarginal (2 * n) ≤ 3 + 48 * m := by
+    rw [hcard_eq]
+    calc
+      ((Finset.range (105 * m + 1)).filter (fun j => Nat.Prime (2 * j + 3))).card
+          ≤ (Finset.range 3 ∪ W).card := Finset.card_le_card hsub
+      _ ≤ (Finset.range 3).card + W.card := Finset.card_union_le _ _
+      _ = 3 + 48 * m := by rw [Finset.card_range, hW_card]
+  omega
+
+/-- Membership and cardinality characterization of `initialOddSubset count`. -/
+theorem mem_initialOddSubset_iff {count u : ℕ} :
+    u ∈ initialOddSubset count ↔ Odd u ∧ 3 ≤ u ∧ u < 2 * count + 3 := by
+  simp only [initialOddSubset, Finset.mem_image, Finset.mem_range]
+  constructor
+  · rintro ⟨j, hj, rfl⟩
+    exact ⟨⟨j + 1, by omega⟩, by omega, by omega⟩
+  · rintro ⟨⟨k, rfl⟩, hlo, hhi⟩
+    exact ⟨k - 1, by omega, by omega⟩
+
+/-- Exact cardinality `(initialOddSubset count).card = count` and even upper step
+`u + 2 ≤ 2 * count + 3` for every `u ∈ initialOddSubset count`. -/
+theorem initialOddSubset_card_and_step (count : ℕ) :
+    (initialOddSubset count).card = count ∧
+    ∀ u ∈ initialOddSubset count, u + 2 ≤ 2 * count + 3 := by
+  refine ⟨?_, ?_⟩
+  · unfold initialOddSubset
+    rw [Finset.card_image_of_injective _ (fun a b hab => by omega), Finset.card_range]
+  · intro u hu
+    rcases Finset.mem_image.mp hu with ⟨j, hj, rfl⟩
+    have hj_lt : j < count := Finset.mem_range.mp hj
+    omega
+
+/-- **Prime-Marginal-Preserving Qazaqzeh–Rawashdeh Shift Obstruction**:
+For every `m ≥ 1`, let `n = 105 * m + 3` and `S = initialOddSubset (oddPrimeMarginal (2 * n))`.
+Then across all three consecutive even targets `2(n - 1), 2n, 2(n + 1)`:
+1. `S` matches the **exact true odd-prime marginal** `oddPrimeMarginal (2 * x)` and satisfies
+   Qazaqzeh–Rawashdeh Lemma 2.4 equations (2)–(3) on all three `x ∈ {n - 1, n, n + 1}`;
+2. The boundary pair `(3, 2x - 3)` lies in the `(Prime, Composite)` class `K_S(2x)` on all three
+   levels (`3 ∈ S` and `(2x - 3) ∉ S`);
+3. `S` has **zero Goldbach pairs** at all three levels:
+   `qrPairCountG (2 * (n - 1)) S = 0`, `qrPairCountG (2 * n) S = 0`, and
+   `qrPairCountG (2 * (n + 1)) S = 0`;
+4. The four pointwise Qazaqzeh–Rawashdeh shift counts on `I_{2n}` evaluate to
+   `(R_1, R_2, R_3, R_4) = (0, 0, 0, 1)`, directly refuting `R_3 = R_4`. -/
+theorem qr_primeMarginal_preserving_shift_obstruction {m : ℕ} (hm : 1 ≤ m) :
+    let n := 105 * m + 3
+    let S := initialOddSubset (oddPrimeMarginal (2 * n))
+    (∀ x ∈ ({n - 1, n, n + 1} : Finset ℕ),
+      ((oddAntidiagonalFirsts (2 * x)).filter (· ∈ S)).card = oddPrimeMarginal (2 * x) ∧
+      qrPairCountG (2 * x) S + qrPairCountH (2 * x) S = oddPrimeMarginal (2 * x) ∧
+      qrPairCountD (2 * x) S + qrPairCountK (2 * x) S = (x - 2) - oddPrimeMarginal (2 * x) ∧
+      3 ∈ S ∧ (2 * x - 3) ∉ S ∧ qrPairCountG (2 * x) S = 0) ∧
+    qrShiftROne n S = 0 ∧
+    qrShiftRTwo n S = 0 ∧
+    qrShiftRThree n S = 0 ∧
+    qrShiftRFour n S = 1 := by
+  intro n S
+  have hn_ge : 108 ≤ n := by omega
+  let P := oddPrimeMarginal (2 * n)
+  have hS_def : S = initialOddSubset P := rfl
+  have hP_pos : 1 ≤ P := oddPrimeMarginal_pos (by omega)
+  have hP_le : 2 * P ≤ n - 3 := two_mul_oddPrimeMarginal_le_wheel hm
+  obtain ⟨hconst_lo, hconst_hi⟩ := oddPrimeMarginal_const_along_wheel_triple hm
+  obtain ⟨hS_card, hS_step⟩ := initialOddSubset_card_and_step P
+  have hthree_in : 3 ∈ S := by
+    rw [hS_def, mem_initialOddSubset_iff]
+    exact ⟨⟨1, rfl⟩, le_rfl, by omega⟩
+  refine ⟨?_, ?_, ?_, ?_, ?_⟩
+  · intro x hx
+    have hx_cases : x = n - 1 ∨ x = n ∨ x = n + 1 := by
+      simpa [Finset.mem_insert, Finset.mem_singleton] using hx
+    have hx_bounds : n - 1 ≤ x ∧ x ≤ n + 1 := by
+      rcases hx_cases with rfl | rfl | rfl <;> omega
+    have hP_eq : oddPrimeMarginal (2 * x) = P := by
+      rcases hx_cases with rfl | rfl | rfl
+      · exact hconst_lo
+      · rfl
+      · exact hconst_hi
+    have hfilt_eq : (oddAntidiagonalFirsts (2 * x)).filter (· ∈ S) = S := by
+      ext u
+      simp only [Finset.mem_filter, oddAntidiagonalFirsts, Finset.mem_Icc]
+      constructor
+      · exact fun h => h.2
+      · intro huS
+        have hu_iff := mem_initialOddSubset_iff.mp (hS_def ▸ huS)
+        exact ⟨⟨⟨hu_iff.2.1, by omega⟩, hu_iff.1⟩, huS⟩
+    have hmarg_card : ((oddAntidiagonalFirsts (2 * x)).filter (· ∈ S)).card = oddPrimeMarginal (2 * x) := by
+      rw [hfilt_eq, hS_def, hS_card, hP_eq]
+    obtain ⟨heq2, heq3⟩ := qr_lemma_marginal_identities (by omega : 2 ≤ x) S
+    rw [hmarg_card] at heq2 heq3
+    have hboundary_not : (2 * x - 3) ∉ S := by
+      rw [hS_def, mem_initialOddSubset_iff]
+      intro h
+      omega
+    have hG_zero : qrPairCountG (2 * x) S = 0 := by
+      unfold qrPairCountG
+      rw [Finset.card_eq_zero, Finset.filter_eq_empty_iff]
+      intro u huA
+      rintro ⟨huS, hmuS⟩
+      have hu_hi : u ≤ 2 * x - 3 := (Finset.mem_Icc.mp (Finset.mem_filter.mp huA).1).2
+      have h1 := hS_step u (hS_def ▸ huS)
+      have h2 := hS_step (2 * x - u) (hS_def ▸ hmuS)
+      omega
+    exact ⟨hmarg_card, heq2, heq3, hthree_in, hboundary_not, hG_zero⟩
+  · -- `qrShiftROne n S = 0`
+    unfold qrShiftROne
+    rw [Finset.card_eq_zero, Finset.filter_eq_empty_iff]
+    intro u huA
+    rintro ⟨huS, _, hmu2S, _⟩
+    have hu_hi : u ≤ 2 * n - 5 := (Finset.mem_Icc.mp (Finset.mem_filter.mp huA).1).2
+    have h1 := hS_step u (hS_def ▸ huS)
+    have h2 := hS_step (2 * n - u - 2) (hS_def ▸ hmu2S)
+    omega
+  · -- `qrShiftRTwo n S = 0`
+    unfold qrShiftRTwo
+    rw [Finset.card_eq_zero, Finset.filter_eq_empty_iff]
+    intro u huA
+    rintro ⟨hu_not, _, _, hu2_in⟩
+    rcases Finset.mem_filter.mp huA with ⟨huIcc, huOdd⟩
+    have hu_lo : 3 ≤ u := (Finset.mem_Icc.mp huIcc).1
+    have hu2_lt : u + 2 < 2 * P + 3 :=
+      (mem_initialOddSubset_iff.mp (hS_def ▸ hu2_in)).2.2
+    have hu_in : u ∈ S := by
+      rw [hS_def, mem_initialOddSubset_iff]
+      exact ⟨huOdd, hu_lo, by omega⟩
+    exact hu_not hu_in
+  · -- `qrShiftRThree n S = 0`
+    unfold qrShiftRThree
+    rw [Finset.card_eq_zero, Finset.filter_eq_empty_iff]
+    intro u huA
+    rintro ⟨huS, hmuS, _, _⟩
+    have hu_hi : u ≤ 2 * n - 5 := (Finset.mem_Icc.mp (Finset.mem_filter.mp huA).1).2
+    have h1 := hS_step u (hS_def ▸ huS)
+    have h2 := hS_step (2 * n - u) (hS_def ▸ hmuS)
+    omega
+  · -- `qrShiftRFour n S = 1`
+    unfold qrShiftRFour
+    have hsing :
+        (oddAdjacentFirsts n).filter
+          (fun u => (2 * n - u) ∉ S ∧ (2 * n - u - 2) ∉ S ∧ (u + 2) ∉ S ∧ u ∈ S) =
+          {2 * P + 1} := by
+      ext u
+      simp only [Finset.mem_filter, Finset.mem_singleton, oddAdjacentFirsts, Finset.mem_Icc]
+      constructor
+      · rintro ⟨⟨⟨hu_lo, _⟩, huOdd⟩, _, _, hu2_not, hu_in⟩
+        have h1 := hS_step u (hS_def ▸ hu_in)
+        have hu2_odd : Odd (u + 2) := by
+          rcases huOdd with ⟨k, rfl⟩
+          exact ⟨k + 1, by omega⟩
+        have hu2_ge : 2 * P + 3 ≤ u + 2 := by
+          by_contra hlt
+          apply hu2_not
+          rw [hS_def, mem_initialOddSubset_iff]
+          exact ⟨hu2_odd, by omega, by omega⟩
+        omega
+      · rintro rfl
+        have hodd_max : Odd (2 * P + 1) := ⟨P, rfl⟩
+        refine ⟨⟨⟨by omega, by omega⟩, hodd_max⟩, ?_, ?_, ?_, ?_⟩
+        · rw [hS_def, mem_initialOddSubset_iff]; intro h; omega
+        · rw [hS_def, mem_initialOddSubset_iff]; intro h; omega
+        · rw [hS_def, mem_initialOddSubset_iff]; intro h; omega
+        · rw [hS_def, mem_initialOddSubset_iff]
+          exact ⟨hodd_max, by omega, by omega⟩
+    rw [hsing, Finset.card_singleton]
+
+/-- Unordered `ValidShiftTransitionSystem` witness preserving the exact positive true odd-prime
+marginals `pcCount = oddPrimeMarginal (2 * n) ≥ 1` and `pcNext = oddPrimeMarginal (2 * n + 2) ≥ 1`
+while maintaining `ppCount = 0` and `ppNext = 0` along `n = 105 * m + 3` (`m ≥ 1`). -/
+theorem primeMarginal_zero_goldbach_valid_shift_transition {m : ℕ} (hm : 1 ≤ m) :
+    let n := 105 * m + 3
+    ∃ sys : ValidShiftTransitionSystem ((n - 1) / 2) (n / 2),
+      sys.ppCount = 0 ∧
+      sys.ppNext = 0 ∧
+      sys.pcCount = oddPrimeMarginal (2 * n) ∧
+      sys.pcNext = oddPrimeMarginal (2 * (n + 1)) ∧
+      1 ≤ sys.pcCount := by
+  intro n
+  have hn_ge : 108 ≤ n := by omega
+  let P := oddPrimeMarginal (2 * n)
+  have hP_pos : 1 ≤ P := oddPrimeMarginal_pos (by omega)
+  have hP_le : 2 * P ≤ n - 3 := two_mul_oddPrimeMarginal_le_wheel hm
+  have hP_next : oddPrimeMarginal (2 * (n + 1)) = P :=
+    (oddPrimeMarginal_const_along_wheel_triple hm).2
+  refine ⟨{
+    ppCount := 0
+    pcCount := P
+    ccCount := (n - 1) / 2 - P
+    ppNext := 0
+    pcNext := P
+    ccNext := n / 2 - P
+    transPPtoPC := 0
+    transPCtoPP := 0
+    transPCtoCC := 0
+    transCCtoPC := 0
+    boundaryPP := 0
+    boundaryPC := 0
+    boundaryCC := n / 2 - (n - 1) / 2
+    total_curr := by omega
+    total_next := by omega
+    boundary_sum := by omega
+    cap_pp := by omega
+    cap_pc := by omega
+    cap_cc := by omega
+    evol_pp := by omega
+    evol_pc := by omega
+    evol_cc := by omega
+  }, rfl, rfl, rfl, hP_next.symm, hP_pos⟩
 
 /-- No odd prime `p ∈ [3, cutoff]` divides `oddPrimorial cutoff + 1`. -/
 theorem not_dvd_oddPrimorial_succ_of_mem {cutoff p : ℕ}
@@ -726,6 +1177,22 @@ theorem jointParitySpoofWeight_prime_semiprime_eq_two {p q r : ℕ}
   unfold jointParitySpoofWeight
   rw [liouvilleParitySign_prime hp, hqr]
   norm_num
+
+/-- Non-Chen odd-multiplicity witness: `jointParitySpoofWeight 3 81 = 2` even though `3` is prime
+and `81 = 3^4` has `bigOmegaCount 81 = 4` prime factors counted with multiplicity. -/
+theorem jointParitySpoofWeight_three_eightyOne_nonChen_witness :
+    Nat.Prime 3 ∧ bigOmegaCount 81 = 4 ∧ jointParitySpoofWeight 3 81 = 2 := by
+  have hthree : Nat.Prime 3 := by decide
+  have hnine : (9 : ℕ) = 3 * 3 := by norm_num
+  have heightyOne : (81 : ℕ) = 9 * 9 := by norm_num
+  have homegaThree : bigOmegaCount 3 = 1 := bigOmegaCount_prime hthree
+  have homegaNine : bigOmegaCount 9 = 2 := by
+    rw [hnine, bigOmegaCount_mul (by decide) (by decide), homegaThree]
+  have homegaEightyOne : bigOmegaCount 81 = 4 := by
+    rw [heightyOne, bigOmegaCount_mul (by decide) (by decide), homegaNine]
+  refine ⟨hthree, homegaEightyOne, ?_⟩
+  unfold jointParitySpoofWeight liouvilleParitySign
+  simp [homegaThree, homegaEightyOne]
 
 /-- Unit arithmetic indicator `1_{n ≥ 1}` valued in `ℤ` (`0` at `n = 0`). -/
 def posUnitInt (n : ℕ) : ℤ :=
