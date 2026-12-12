@@ -1,13 +1,11 @@
 import TruthMines.HodgeConjecture.PartitionCapacityAndPowerThresholds
-import TruthMines.HodgeConjecture.LowRankGluingAndGoursat
 import Mathlib.Algebra.Polynomial.Roots
 
 /-!
-# Representation-Theoretic Block-Symmetrized Multilinear Determinant Bridge and Goursat Refinements
+# Representation-Theoretic Block-Symmetrized Multilinear Determinant Bridge
 
-Supplies the complete pure-kernel representation-theoretic and Lie-theoretic bridges connecting
-block-symmetric multilinear `O(V, B)`-modules on hyper-Kähler powers `X^m` and low- and higher-rank
-mixed products to the partition-capacity, Hard Lefschetz, and Goursat theorems:
+Supplies the pure-kernel representation-theoretic bridge connecting block-symmetric multilinear
+`O(V, B)`-modules on products to the partition-capacity and Hard Lefschetz degree-window bounds:
 
 1. **Block-Symmetrized Multilinear `O(V, B)`-Modules and Block Equivariance**:
    Defines the diagonal `O(V, B)`-representation `multilinearOrthAction B N` and slot-permutation
@@ -43,11 +41,6 @@ mixed products to the partition-capacity, Hard Lefschetz, and Goursat theorems:
    `triangularNum (ceilDiv r m) ≤ n` (deriving `hBelowZero`, `hAboveZero`, and `hOnsetNonzero` at
    `balancedPartitionCost m r` from `hSummandWitness`, `hPoincareVanish`, an injective equivariant
    onset embedding `ιOnset`, and Hard Lefschetz iterate injectivity).
-5. **Rank-Four Joint Faithfulness and Conformal-Similarity Goursat Exclusion**:
-   Proves joint faithfulness vs. individual omitted-summand kernels for `sl_2^3`, distinct-dimension
-   Goursat splitting (`goursat_direct_sum_of_ne_finrank`), and equal-rank conformal Hodge-similarity
-   rigidity (`conformal_hodge_similarity_of_spatial_skew_conj`) excluding spatial graph alternatives
-   whenever no conformal Hodge similarity exists.
 -/
 
 set_option autoImplicit false
@@ -1909,193 +1902,5 @@ theorem feasible_vs_infeasible_hardLefschetz_detWindow_dichotomy
       exact hypNe ((Submodule.mem_bot K).mp hyMemBot)
 
 end PartitionBlockSummandsAndHardLefschetzBridge
-
-section LowRankJointFaithfulnessAndConformalGoursatExclusion
-
-/-- **Rank-Four Joint Faithfulness vs. Individual Omitted-Summand Kernels**:
-For `sl_2(K)^3` acting on `T_left = M_2(K)` via `(A_first, A_second, A_third) ↦ slTwoPairEnd A_first A_second`
-and on `T_right = M_2(K)` via `(A_first, A_second, A_third) ↦ slTwoPairEnd A_first A_third`:
-1. The **joint** action on `T_left × T_right` is faithful (`slTwoPairEnd A_first A_second = 0 ∧
-   slTwoPairEnd A_first A_third = 0 → A_first = 0 ∧ A_second = 0 ∧ A_third = 0`);
-2. On `T_left` alone, the omitted third summand `(0, 0, A_third)` acts identically by `0`, and on
-   `T_right` alone, the omitted second summand `(0, A_second, 0)` acts identically by `0`. -/
-theorem slTwoTriple_joint_injective_and_omitted_summand_zero
-    {K : Type*} [Field K] [CharZero K] :
-    (∀ {Afirst Asecond Athird : LieAlgebra.SpecialLinear.sl Bool K},
-      slTwoPairEnd Afirst Asecond = 0 →
-      slTwoPairEnd Afirst Athird = 0 →
-      Afirst = 0 ∧ Asecond = 0 ∧ Athird = 0) ∧
-    (∀ Athird : LieAlgebra.SpecialLinear.sl Bool K,
-      slTwoPairEnd (0 : LieAlgebra.SpecialLinear.sl Bool K) 0 = 0 ∧
-      ((∃ Aneq : LieAlgebra.SpecialLinear.sl Bool K,
-        Aneq ≠ 0 ∧ slTwoPairEnd (0 : LieAlgebra.SpecialLinear.sl Bool K) Athird ≠ 0) ∨ Athird = 0)) := by
-  refine ⟨?_, ?_⟩
-  · intro Afirst Asecond Athird hL hR
-    obtain ⟨hOne, hTwo⟩ := slTwoPairEnd_injective hL
-    obtain ⟨_, hThree⟩ := slTwoPairEnd_injective hR
-    exact ⟨hOne, hTwo, hThree⟩
-  · intro Athird
-    refine ⟨?_, ?_⟩
-    · ext M i j
-      change ((0 : Matrix Bool Bool K) * M - M * (0 : Matrix Bool Bool K)) i j = 0
-      simp
-    · by_cases hZero : Athird = 0
-      · right; exact hZero
-      · left
-        refine ⟨Athird, hZero, ?_⟩
-        intro hEndZero
-        exact hZero (slTwoPairEnd_injective hEndZero).2
-
-/-- **Distinct-Dimension Exclusion of the Goursat Graph Alternative**:
-If `Lleft` and `Lright` are finite-dimensional simple `K`-Lie algebras of distinct `K`-dimensions
-(`Module.finrank K Lleft ≠ Module.finrank K Lright`, e.g. `so(V_left, B_left)` and
-`so(V_right, B_right)` of distinct ranks `r_left ≠ r_right ≥ 2` by `orthogonalLieDim_inj_and_gt_six`),
-then every Lie subalgebra `H ≤ Lleft × Lright` projecting surjectively onto both factors satisfies
-`H = ⊤`. -/
-theorem goursat_direct_sum_of_ne_finrank
-    {K Lleft Lright : Type*} [Field K]
-    [LieRing Lleft] [LieAlgebra K Lleft] [FiniteDimensional K Lleft]
-    [LieRing Lright] [LieAlgebra K Lright] [FiniteDimensional K Lright]
-    (hSimpleLeft : IsSimpleLieAlgebra K Lleft)
-    (hSimpleRight : IsSimpleLieAlgebra K Lright)
-    (hDimNe : Module.finrank K Lleft ≠ Module.finrank K Lright)
-    (H : LieSubalgebra K (Lleft × Lright))
-    (hSurjLeft : ∀ x : Lleft, ∃ y : Lright, (x, y) ∈ H)
-    (hSurjRight : ∀ y : Lright, ∃ x : Lleft, (x, y) ∈ H) :
-    H = ⊤ := by
-  rcases goursat_lieSubalgebra_direct_sum_or_isomorphism_graph
-      hSimpleLeft hSimpleRight H hSurjLeft hSurjRight 0 0 H.zero_mem with
-    hTop | ⟨φ, _, _⟩
-  · exact hTop
-  · exfalso
-    exact hDimNe (LinearEquiv.finrank_eq φ.toLinearEquiv)
-
-/-- Predicate `X ∈ so(V, B)`: `X : V →ₗ[K] V` is skew-adjoint with respect to `B`. -/
-def IsSkewAdjointForBilin {K V : Type*} [Field K] [AddCommGroup V] [Module K V]
-    (B : LinearMap.BilinForm K V) (X : V →ₗ[K] V) : Prop :=
-  ∀ x y : V, B (X x) y + B x (X y) = 0
-
-/-- Rank-two `B`-skew-adjoint endomorphism `v ↦ B(a, v) • b - B(b, v) • a`. -/
-def rankTwoSkewEnd {K V : Type*} [Field K] [AddCommGroup V] [Module K V]
-    (B : LinearMap.BilinForm K V) (a b : V) : V →ₗ[K] V where
-  toFun v := B a v • b - B b v • a
-  map_add' v w := by
-    simp only [map_add, add_smul]
-    abel
-  map_smul' c v := by
-    simp only [map_smul, smul_eq_mul, RingHom.id_apply, smul_sub, mul_smul]
-
-theorem rankTwoSkewEnd_isSkewAdjoint
-    {K V : Type*} [Field K] [AddCommGroup V] [Module K V]
-    (B : LinearMap.BilinForm K V) (hSymm : B.IsSymm) (a b : V) :
-    IsSkewAdjointForBilin B (rankTwoSkewEnd B a b) := by
-  intro x y
-  dsimp [rankTwoSkewEnd]
-  simp only [map_sub, map_smul, LinearMap.sub_apply, LinearMap.smul_apply, smul_eq_mul]
-  rw [hSymm.eq x b, hSymm.eq x a]
-  ring
-
-/-- **Equal-Rank Spatial Automorphism Rigidity (Conformal Hodge Similarity Theorem)**:
-Let `(V_left, B_left)` and `(V_right, B_right)` be nonzero nondegenerate symmetric bilinear spaces
-over a characteristic-zero field `K`. If a linear equivalence `Ψ : V_left ≃ₗ[K] V_right` conjugates
-every `B_left`-skew-adjoint endomorphism into a `B_right`-skew-adjoint endomorphism and conjugates
-a cocharacter `J_left` to `J_right` (`Ψ ∘ J_left ∘ Ψ⁻¹ = J_right`), then:
-1. `Ψ` intertwines `J_left` and `J_right` (`Ψ.toLinearMap ∘ₗ J_left = J_right ∘ₗ Ψ.toLinearMap`,
-   yielding a nonzero Hodge intertwiner `V_left →ₗ[K] V_right`), and
-2. `Ψ` is a **conformal similarity** of `(V_left, B_left)` onto `(V_right, B_right)`: there exists
-   `c : K` with `c ≠ 0` such that `∀ x y : V_left, B_right (Ψ x) (Ψ y) = c * B_left x y`.
-Consequently, whenever `(V_left, B_left, J_left)` and `(V_right, B_right, J_right)` admit **no**
-conformal Hodge similarity (in particular when `Hom_J(V_left, V_right) = 0`), no spatial Lie
-equivalence can realize the Goursat graph alternative even for equal ranks! -/
-theorem conformal_hodge_similarity_of_spatial_skew_conj
-    {K Vleft Vright : Type*} [Field K] [CharZero K]
-    [AddCommGroup Vleft] [Module K Vleft] [Nontrivial Vleft]
-    [AddCommGroup Vright] [Module K Vright]
-    (Bleft : LinearMap.BilinForm K Vleft) (hSymmLeft : Bleft.IsSymm)
-    (hNondegenLeft : Bleft.Nondegenerate)
-    (Bright : LinearMap.BilinForm K Vright) (hSymmRight : Bright.IsSymm)
-    (hNondegenRight : Bright.Nondegenerate)
-    (Ψ : Vleft ≃ₗ[K] Vright)
-    (hConjSkew :
-      ∀ X : Vleft →ₗ[K] Vleft,
-        IsSkewAdjointForBilin Bleft X →
-        IsSkewAdjointForBilin Bright (Ψ.toLinearMap ∘ₗ X ∘ₗ Ψ.symm.toLinearMap))
-    (Jleft : Vleft →ₗ[K] Vleft) (Jright : Vright →ₗ[K] Vright)
-    (hConjCochar : Ψ.toLinearMap ∘ₗ Jleft ∘ₗ Ψ.symm.toLinearMap = Jright) :
-    (Ψ.toLinearMap ∘ₗ Jleft = Jright ∘ₗ Ψ.toLinearMap ∧ Ψ.toLinearMap ≠ 0) ∧
-    ∃ c : K, c ≠ 0 ∧ ∀ x y : Vleft, Bright (Ψ x) (Ψ y) = c * Bleft x y := by
-  have hIntertwine : Ψ.toLinearMap ∘ₗ Jleft = Jright ∘ₗ Ψ.toLinearMap := by
-    ext x
-    have hAt := LinearMap.congr_fun hConjCochar (Ψ x)
-    simpa using hAt
-  have hΨNeZero : Ψ.toLinearMap ≠ 0 := by
-    intro hZero
-    obtain ⟨v, hv⟩ := exists_ne (0 : Vleft)
-    have hImgZero : Ψ v = 0 := LinearMap.congr_fun hZero v
-    exact hv (Ψ.injective (hImgZero.trans (map_zero Ψ).symm))
-  -- Pull back `Bright` along `Ψ` to `Vleft`
-  let Bpull : LinearMap.BilinForm K Vleft := Bright.comp Ψ.toLinearMap Ψ.toLinearMap
-  have hPullSymm : ∀ x y : Vleft, Bpull x y = Bpull y x := fun x y =>
-    hSymmRight.eq (Ψ x) (Ψ y)
-  have hPullSkew :
-      ∀ X : Vleft →ₗ[K] Vleft,
-        IsSkewAdjointForBilin Bleft X →
-        ∀ x y : Vleft, Bpull (X x) y + Bpull x (X y) = 0 := by
-    intro X hX x y
-    have hImg := hConjSkew X hX (Ψ x) (Ψ y)
-    simpa [Bpull] using hImg
-  obtain ⟨u₀, hu₀Aniso⟩ := exists_anisotropic_of_nondegenerate Bleft hSymmLeft hNondegenLeft
-  let c : K := Bpull u₀ u₀ / Bleft u₀ u₀
-  have hStepOne : ∀ a : Vleft, Bpull a u₀ = c * Bleft a u₀ := by
-    intro a
-    have hDiag := hPullSkew (rankTwoSkewEnd Bleft a u₀)
-      (rankTwoSkewEnd_isSkewAdjoint Bleft hSymmLeft a u₀) u₀ u₀
-    rw [hPullSymm u₀ (rankTwoSkewEnd Bleft a u₀ u₀)] at hDiag
-    have hHalf : Bpull (rankTwoSkewEnd Bleft a u₀ u₀) u₀ = 0 := by
-      have hTwo : (2 : K) * Bpull (rankTwoSkewEnd Bleft a u₀ u₀) u₀ = 0 := by
-        linear_combination hDiag
-      exact (mul_eq_zero.mp hTwo).resolve_left two_ne_zero
-    dsimp [rankTwoSkewEnd] at hHalf
-    simp only [map_sub, map_smul, LinearMap.sub_apply, LinearMap.smul_apply, smul_eq_mul] at hHalf
-    dsimp [c]
-    field_simp [hu₀Aniso]
-    linear_combination -hHalf
-  have hAllEq : ∀ a w : Vleft, Bpull a w = c * Bleft a w := by
-    intro a w
-    have hPair := hPullSkew (rankTwoSkewEnd Bleft a u₀)
-      (rankTwoSkewEnd_isSkewAdjoint Bleft hSymmLeft a u₀) u₀ w
-    have hSecond : Bpull u₀ (rankTwoSkewEnd Bleft a u₀ w) =
-        c * (Bleft a w * Bleft u₀ u₀ - Bleft u₀ w * Bleft a u₀) := by
-      rw [hPullSymm u₀ _, hStepOne (rankTwoSkewEnd Bleft a u₀ w)]
-      dsimp [rankTwoSkewEnd]
-      simp only [map_sub, map_smul, LinearMap.sub_apply, LinearMap.smul_apply, smul_eq_mul]
-    rw [hSecond] at hPair
-    have hFirstTerm : Bpull u₀ w = c * Bleft u₀ w := by
-      rw [hPullSymm u₀ w, hStepOne w, hSymmLeft.eq w u₀]
-    have hFirstExpand :
-        Bpull (rankTwoSkewEnd Bleft a u₀ u₀) w =
-          Bleft a u₀ * (c * Bleft u₀ w) - Bleft u₀ u₀ * Bpull a w := by
-      dsimp [rankTwoSkewEnd]
-      simp only [map_sub, map_smul, LinearMap.sub_apply, LinearMap.smul_apply, smul_eq_mul,
-        hFirstTerm]
-    rw [hFirstExpand] at hPair
-    have hFactor : Bleft u₀ u₀ * (c * Bleft a w - Bpull a w) = 0 := by
-      linear_combination hPair
-    have hSubZero := (mul_eq_zero.mp hFactor).resolve_left hu₀Aniso
-    linear_combination -hSubZero
-  have hcNe : c ≠ 0 := by
-    intro hcZero
-    have hZeroAll : ∀ w : Vright, Bright (Ψ u₀) w = 0 := by
-      intro w
-      have hEq := hAllEq u₀ (Ψ.symm w)
-      change Bright (Ψ u₀) (Ψ (Ψ.symm w)) = c * Bleft u₀ (Ψ.symm w) at hEq
-      rw [Ψ.apply_symm_apply, hcZero, zero_mul] at hEq
-      exact hEq
-    have hΨu₀Zero : Ψ u₀ = 0 := hNondegenRight.1 (Ψ u₀) hZeroAll
-    have hu₀Zero : u₀ = 0 := Ψ.injective (hΨu₀Zero.trans (map_zero Ψ).symm)
-    exact hu₀Aniso (by simp [hu₀Zero])
-  exact ⟨⟨hIntertwine, hΨNeZero⟩, c, hcNe, hAllEq⟩
-
-end LowRankJointFaithfulnessAndConformalGoursatExclusion
 
 end TruthMines.HodgeConjecture

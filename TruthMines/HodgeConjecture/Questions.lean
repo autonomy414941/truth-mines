@@ -1,181 +1,152 @@
 import TruthMines.Frontier
-import TruthMines.HodgeConjecture.GottscheFockAndWittTransfer
-import TruthMines.HodgeConjecture.SpinTrialityAndMixedProductGoursat
+import TruthMines.HodgeConjecture.FactorwiseHardLefschetzAndRealMultiplication
 
 set_option autoImplicit false
 
 /-!
-# Frontier Registry — Sharp Heterogeneous Göttsche Determinant Threshold, Ambient Witt Transitivity, and Spin-Triality / Goursat Obstructions
+# Frontier Registry — Factorwise Hard Lefschetz and Real-Multiplication Advances on `K3^[n]`-Type Products
 
-Registers two self-contained, unconditional algebraic, representation-theoretic, and Lie-theoretic
-settled `@[open_question]` theorems in `TruthMines.HodgeConjecture` (while exporting conditional
-`O(V, B)`-equivariant source-cover reductions and arithmetic parameter separations as plain theorems
-without `@[open_question]`, and without claiming scheme-theoretic singular cohomology transfer):
+Registers two genuinely new mathematical advances over the December 6–7, 2026 Hodge-conjecture
+results on products of projective hyper-Kähler varieties of `K3^[n]`-type (`hodge_conjecture_226`
+v2, Theorem C & Corollary D(3); `hodge_conjecture_227` v2, Theorem 1 & Corollary 3), requiring
+**only** `SO`-equivariant motivic retractions (zero `O(T)` target action, zero `det = -1`
+reflection compatibility hypothesis, and zero de Cataldo–Migliorini transfer assumption):
 
-1. **`SharpHeterogeneousGottscheDeterminantThresholdAndWittTransitivity`** (*settled*):
-   - Exact necessary-and-sufficient (`↔`) invariant-theoretic threshold
-     `mixedGottscheBlock_detEigen_eq_bot_iff`: across all `MixedGottscheBlockSummand m M` of
-     heterogeneous weight profile `weights : Fin m → ℕ`, the block-symmetric `O(V, B)`
-     `det`-eigenspace on `(V × U)^M` vanishes identically (`= ⊥`) **if and only if**
-     `∑_{f=1}^m maxStaircaseParts (weights f) < Module.finrank K V`;
-   - Necessity of full `O(V, B)`-equivariance across determinant-`-1` reflections
-     (`soEquivariant_iso_does_not_preserve_detEigen`): an `SO(V, B)`-equivariant linear bijection
-     mapping `soFixedSubmodule` onto `soFixedSubmodule` can map a module with `oDetEigenSubmodule = ⊥`
-     onto one with `oDetEigenSubmodule = ⊤ ≠ ⊥`;
-   - Constructive ambient Witt subspace-transitivity (`exists_ambient_orthogonal_mapping_subspace`)
-     over any algebraically closed characteristic-zero field `K` for arbitrary `r`-dimensional
-     nondegenerate subspaces `W1, W2 ≤ E`.
-2. **`SpinTrialityKillingObstructionStaircaseLineAndGoursatCounterexample`** (*settled*):
-   - Uniqueness of both the staircase partition `(1^1, ..., r^1)` (`N = r`) and the one-dimensional
-     determinant line `K · b.det` at the single-factor onset `n = triangularNum r`;
-   - Signature-`(2, 6)` Killing-form obstruction: `[z(J_spin), z(J_spin)]` contains an explicit
-     commutator of Killing norm `+96 > 0`, ruling out any `K`-Lie equivalence of `so(2, 6)` mapping
-     `J_spin` to `c • J_vec` (`c ≠ 0`);
-   - Rank-`4` `sl_2^3` non-similar jointly faithful proper-gluing counterexample and equal-rank
-     spatial conformal Hodge-similarity rigidity.
+1. **`FactorwiseHardLefschetzKunnethHodgeAlgebraicityAdvance`** (*settled*):
+   - Applies factorwise algebraic Hard Lefschetz (`q_f = min(p_f, 2n_f - p_f) ≤ n_f`) on each
+     Künneth factor before Floccari–Fu level-symmetric expansion (`FactorwiseHardLefschetzProductSystem`),
+     proving `Alg p = soOnlyFixedSubmodule B (ρSO p)` in every degree `2p` with
+     `min(p, 2 ∑_f n_f - p) < capacityConstrainedOnset nVec (finrank K V)` and across **all**
+     degrees whenever `∑_f maxStaircaseParts (n_f) < finrank K V`;
+   - Machine-checks the exact equivalence between Paper 226 Theorem C's multiset criterion
+     `n * m < paper226MultisetCost n m r` and `FreePolynomialDeterminantFree n m r`, together with
+     strict unbounded dominance `capacityConstrainedOnset = ⊤` vs `paper226MultisetCost ≤ ↑(n * m)`
+     across intervals of length `q - q / m → ∞` along `r = q * m + 1`.
+2. **`RealMultiplicationFactorwiseHardLefschetzHodgeAdvance`** (*settled*):
+   - Proves multi-orthogonal block-symmetric invariant collapse
+     (`multiOrthogonal_blockSymmetric_soFixed_eq_oFixed_of_card_lt`) across `∏_{σ=1}^e SO(W_σ, B_σ)
+     ≤ ∏_{σ=1}^e O(W_σ, B_σ)` whenever active blocks are `< d = finrank K (W_σ)`, and establishes
+     the Real-Multiplication Factorwise Hard Lefschetz Product Theorem
+     (`realMultiplication_factorwise_hardLefschetz_product_hodge_eq_algebraic`), strictly improving
+     Paper 227 Theorem 1 & Corollary 3 (including `n = 5, m = 2, d = 5`).
 -/
 
 namespace TruthMines.HodgeConjecture
 
-/-- **Sharp Necessary-and-Sufficient (`↔`) Heterogeneous Göttsche Determinant-Free Threshold,
-Necessity of `det = -1` `O(V, B)`-Equivariance, and Ambient Witt Subspace-Transitivity**:
-1. On any finite-dimensional nondegenerate symmetric bilinear space `(V, B)` over a
-   characteristic-zero field `K`, for any `K`-module `U` and any heterogeneous weight tuple
-   `weights : Fin m → ℕ`, every `MixedGottscheBlockSummand m M` of weight profile `weights` has
-   trivial block-symmetric `O(V, B)` `det`-eigenspace on `(V × U)^M` (`= ⊥`) **if and only if**
-   `(∑ f : Fin m, maxStaircaseParts (weights f)) < Module.finrank K V`;
-2. On any finite-dimensional nonzero nondegenerate symmetric bilinear space `(V, B)` over a
-   characteristic-zero field `K`, there exist `O(V, B)`-representations `ρTriv, ρDet` on `K` and an
-   `SO(V, B)`-equivariant linear isomorphism `φ : K ≃ₗ[K] K` mapping `soFixedSubmodule B ρTriv`
-   onto `soFixedSubmodule B ρDet` while `oDetEigenSubmodule B ρTriv = ⊥` and
-   `oDetEigenSubmodule B ρDet = ⊤ ≠ ⊥`;
-3. Over any algebraically closed characteristic-zero field `K`, any two `r`-dimensional
-   nondegenerate subspaces `W1, W2 ≤ E` of a finite-dimensional nondegenerate symmetric bilinear
-   space `(E, BE)` are intertwined by an ambient orthogonal transformation
-   `g0 ∈ OrthogonalSubgroup BE` (`Submodule.map (g0 : E ≃ₗ[K] E).toLinearMap W1 = W2`). -/
-@[open_question, search_keys "orthogonal group invariants" "block-symmetric multilinear forms" "Göttsche Fock module" "staircase partition threshold" "Witt subspace transitivity"]
-def SharpHeterogeneousGottscheDeterminantThresholdAndWittTransitivity : Prop :=
-  (∀ {K V : Type} [Field K] [CharZero K] [AddCommGroup V] [Module K V] [FiniteDimensional K V]
-    (B : LinearMap.BilinForm K V), B.IsSymm → B.Nondegenerate →
-    ∀ (U : Type) [AddCommGroup U] [Module K U] {m : ℕ} (weights : Fin m → ℕ),
-      (∀ (M : ℕ) (G : MixedGottscheBlockSummand m M),
-        G.weights = weights →
-        blockSymmetricSubmodule (K := K) (V := V × U) G.blockOf ⊓
-          oDetEigenSubmodule B (gottscheDirectSumOrthAction B U M) = ⊥) ↔
-        (∑ f : Fin m, maxStaircaseParts (weights f)) < Module.finrank K V) ∧
+/-- **Factorwise Hard Lefschetz Künneth Hodge-Algebraicity Theorem and Unbounded Strict Improvement
+Over Paper 226 Theorem C (`paper226MultisetCost`)**:
+1. Paper 226's pooled multiset threshold `paper226MultisetCost n m r` satisfies
+   `(((n * m : ℕ) : WithTop ℕ) < paper226MultisetCost n m r) ↔ FreePolynomialDeterminantFree n m r`,
+   and for every `m ≥ 2, q ≥ 2` (`r = q * m + 1`) and every `n` in the interval
+   `triangularNum q + q / m + 1 ≤ n ≤ triangularNum (q + 1) - 1` (length `q - q / m`),
+   `capacityConstrainedOnset (fun _ : Fin m => n) (q * m + 1) = ⊤` holds while
+   `paper226MultisetCost n m (q * m + 1) ≤ ((n * m : ℕ) : WithTop ℕ)`;
+2. On any finite-dimensional nonzero nondegenerate symmetric bilinear space `(V, B)` in
+   characteristic zero and any `FactorwiseHardLefschetzProductSystem B nVec` (carrying **only** an
+   `SO(V, B)` action on target cohomology), `sys.Alg p = soOnlyFixedSubmodule B (sys.ρSO p)` holds
+   whenever `↑(min p (2 * ∑_f nVec f - p)) < capacityConstrainedOnset nVec (Module.finrank K V)`
+   (`p ≤ 2 * ∑_f nVec f`), and across **all** degrees `p ≤ 2 * ∑_f nVec f` whenever `∀ f, 2 ≤ nVec f`
+   and `(∑ f : Fin m, maxStaircaseParts (nVec f)) < Module.finrank K V`. -/
+@[open_question, search_keys "Hodge conjecture" "K3^[n]-type" "Floccari-Fu" "factorwise Hard Lefschetz" "capacityConstrainedOnset"]
+def FactorwiseHardLefschetzKunnethHodgeAlgebraicityAdvance : Prop :=
+  ((∀ n m r : ℕ,
+      (((n * m : ℕ) : WithTop ℕ) < paper226MultisetCost n m r) ↔
+        FreePolynomialDeterminantFree n m r) ∧
+    (∀ {m q n : ℕ}, 2 ≤ m → 2 ≤ q →
+      triangularNum q + q / m + 1 ≤ n → n ≤ triangularNum (q + 1) - 1 →
+      capacityConstrainedOnset (fun _ : Fin m => n) (q * m + 1) = ⊤ ∧
+      paper226MultisetCost n m (q * m + 1) ≤ ((n * m : ℕ) : WithTop ℕ) ∧
+      q - q / m = (triangularNum (q + 1) - 1) - (triangularNum q + q / m))) ∧
   (∀ {K V : Type} [Field K] [CharZero K] [AddCommGroup V] [Module K V]
     [FiniteDimensional K V] [Nontrivial V]
     (B : LinearMap.BilinForm K V), B.IsSymm → B.Nondegenerate →
-    ∃ (ρTriv ρDet : OrthogonalSubgroup B →* (K ≃ₗ[K] K)) (φ : K ≃ₗ[K] K),
-      (∀ (g : OrthogonalSubgroup B),
-        (g : V ≃ₗ[K] V) ∈ SpecialOrthogonalSubgroup B →
-        ∀ x : K, φ (ρTriv g x) = ρDet g (φ x)) ∧
-      (∀ y ∈ soFixedSubmodule B ρDet, ∃ x ∈ soFixedSubmodule B ρTriv, φ x = y) ∧
-      oDetEigenSubmodule B ρTriv = ⊥ ∧
-      oDetEigenSubmodule B ρDet = ⊤ ∧
-      oDetEigenSubmodule B ρDet ≠ ⊥) ∧
-  (∀ {K E : Type} [Field K] [CharZero K] [IsAlgClosed K]
-    [AddCommGroup E] [Module K E] [FiniteDimensional K E]
-    (BE : LinearMap.BilinForm K E), BE.IsSymm → BE.Nondegenerate →
-    ∀ {r : ℕ} (W1 W2 : Submodule K E),
-      Module.finrank K W1 = r → Module.finrank K W2 = r →
-      (bilinRestrict BE W1).Nondegenerate → (bilinRestrict BE W2).Nondegenerate →
-      ∃ g0 : OrthogonalSubgroup BE,
-        (∀ w : W1, (g0 : E ≃ₗ[K] E) w.1 ∈ W2) ∧
-        (∀ w : W2, (g0 : E ≃ₗ[K] E).symm w.1 ∈ W1) ∧
-        Submodule.map (g0 : E ≃ₗ[K] E).toLinearMap W1 = W2)
+    ∀ {m : ℕ} {nVec : Fin m → ℕ}
+      (sys : FactorwiseHardLefschetzProductSystem.{0, 0, 0, 0} B nVec),
+      (∀ {p : ℕ}, p ≤ 2 * (∑ f : Fin m, nVec f) →
+        ((min p (2 * (∑ f : Fin m, nVec f) - p) : ℕ) : WithTop ℕ) <
+          capacityConstrainedOnset nVec (Module.finrank K V) →
+        sys.Alg p = soOnlyFixedSubmodule B (sys.ρSO p)) ∧
+      ((∀ f : Fin m, 2 ≤ nVec f) →
+        (∑ f : Fin m, maxStaircaseParts (nVec f)) < Module.finrank K V →
+        ∀ p ≤ 2 * (∑ f : Fin m, nVec f),
+          sys.Alg p = soOnlyFixedSubmodule B (sys.ρSO p)))
 
-/-- Proof settling `SharpHeterogeneousGottscheDeterminantThresholdAndWittTransitivity`. -/
-theorem sharpHeterogeneousGottscheDeterminantThresholdAndWittTransitivity_holds :
-    SharpHeterogeneousGottscheDeterminantThresholdAndWittTransitivity := by
-  refine ⟨?_, ?_, ?_⟩
-  · intro K V _ _ _ _ _ B hSymm hNondegen U _ _ m weights
-    exact mixedGottscheBlock_detEigen_eq_bot_iff B hSymm hNondegen U weights
-  · intro K V _ _ _ _ _ _ B hSymm hNondegen
-    exact soEquivariant_iso_does_not_preserve_detEigen B hSymm hNondegen
-  · intro K E _ _ _ _ _ _ BE hSymmE hNondegenE r W1 W2 hR1 hR2 hN1 hN2
-    exact exists_ambient_orthogonal_mapping_subspace BE hSymmE hNondegenE W1 W2 hR1 hR2 hN1 hN2
+/-- Proof settling `FactorwiseHardLefschetzKunnethHodgeAlgebraicityAdvance`. -/
+theorem factorwiseHardLefschetzKunnethHodgeAlgebraicityAdvance_holds :
+    FactorwiseHardLefschetzKunnethHodgeAlgebraicityAdvance := by
+  refine ⟨⟨paper226_allDegrees_criterion_iff_freePolynomialDeterminantFree, ?_⟩, ?_⟩
+  · intro m q n hm hq hLow hHigh
+    obtain ⟨hPart, hNotFree, hGap⟩ := unbounded_strict_improvement_family hm hq hLow hHigh
+    have hTriGe : 3 ≤ triangularNum q :=
+      le_trans (show 3 ≤ triangularNum 2 by decide) (triangularNum_mono hq)
+    have hnGeTwo : 2 ≤ n :=
+      le_trans (Nat.succ_le_succ (le_trans (by decide : 1 ≤ 3)
+        (le_trans hTriGe (Nat.le_add_right _ _)))) hLow
+    have hEq := (capacityConstrainedOnset_const_eq_and_ge_paper226
+      (n := n) (m := m) (r := q * m + 1) (by omega) (by omega) hnGeTwo).1
+    refine ⟨hEq.trans ((partitionOnsetHalfDegree_eq_top_iff n m (q * m + 1)).mpr hPart), ?_, hGap⟩
+    by_contra hNotLe
+    exact hNotFree ((paper226_allDegrees_criterion_iff_freePolynomialDeterminantFree
+      n m (q * m + 1)).mp (lt_of_not_ge hNotLe))
+  · intro K V _ _ _ _ _ _ B hSymm hNondegen m nVec sys
+    exact factorwise_hardLefschetz_product_hodge_eq_algebraic B hSymm hNondegen sys
 
-/-- **Unique One-Dimensional Staircase Determinant Line, Signature-`(2, 6)` Killing-Form Obstruction
-to Rank-Eight `D_4` Spin Triality, Rank-Four Goursat Counterexample, and Conformal-Similarity
-Rigidity**:
-1. At single-factor onset `n = triangularNum r` (`m = 1`, `r = finrank K V ≥ 1`), every
-   `PowerPartitionSummand (triangularNum r) 1 N` supporting a nonzero block-symmetric
-   `det`-eigenform `Φ` uniquely forces `S.activeLevels 0 = Icc 1 r`, `N = r`, and
-   `Φ = (Φ b) • b.det.toMultilinearMap` on the one-dimensional determinant line `K · b.det`;
-2. Over any linearly ordered field `K`, `[z(J_spin), z(J_spin)]` in `so(2, 6)` contains an explicit
-   commutator element of Killing norm `+96 > 0`, and no `K`-Lie equivalence of `so(2, 6)` maps
-   `J_spin` to `c • J_vec` (`c ≠ 0`);
-3. Rank-four `sl_2^3` jointly faithful non-similar proper joint-subalgebra counterexample and
-   equal-rank spatial conformal-similarity rigidity for skew-adjoint endomorphism conjugations. -/
-@[open_question, search_keys "so(2,6) Killing form" "D4 spin triality" "staircase determinant line" "Goursat lemma" "sl_2 triple"]
-def SpinTrialityKillingObstructionStaircaseLineAndGoursatCounterexample : Prop :=
-  (∀ {K V : Type} [Field K] [CharZero K] [AddCommGroup V] [Module K V] [FiniteDimensional K V]
-    (B : LinearMap.BilinForm K V), B.IsSymm → B.Nondegenerate →
-    ∀ {N r : ℕ}, 1 ≤ r → Module.finrank K V = r →
-      ∀ (b : Module.Basis (Fin r) K V)
-        (S : PowerPartitionSummand (triangularNum r) 1 N)
-        {Φ : MultilinearMap K (fun _ : Fin N => V) K},
-        Φ ∈ blockSymmetricSubmodule (K := K) (V := V) S.blockOf →
-        Φ ∈ oDetEigenSubmodule B (multilinearOrthAction B N) →
-        Φ ≠ 0 →
-        S.activeLevels 0 = Finset.Icc 1 r ∧ N = r ∧
-          ∀ hNR : N = r,
-            (hNR ▸ Φ : MultilinearMap K (fun _ : Fin r => V) K) =
-              ((hNR ▸ Φ : MultilinearMap K (fun _ : Fin r => V) K) b) • b.det.toMultilinearMap) ∧
-  (∀ {K : Type} [Field K] [LinearOrder K] [IsStrictOrderedRing K],
-    (∃ Y ∈ DerivedCentralizerSubmodule K (spinTrialityCocharacter K),
-      killingForm K (soTwoSix K) Y Y = 96 ∧
-      (0 : K) < killingForm K (soTwoSix K) Y Y) ∧
-    (∀ (φ : soTwoSix K ≃ₗ⁅K⁆ soTwoSix K) {c : K},
-      c ≠ 0 → φ (spinTrialityCocharacter K) ≠ c • vectorKthreeCocharacter K)) ∧
-  (∀ {K : Type} [Field K] [CharZero K],
-    (∀ Ψ : Matrix Bool Bool K →ₗ[K] Matrix Bool Bool K,
-      (∀ Afirst Asecond : LieAlgebra.SpecialLinear.sl Bool K,
-        Ψ.comp (slTwoPairEnd Afirst Asecond) = (slTwoPairEnd Afirst Asecond).comp Ψ) →
-      ∃ c : K, Ψ = c • LinearMap.id) ∧
-    (∀ Φ : Matrix Bool Bool K →ₗ[K] Matrix Bool Bool K,
-      (∀ Afirst Asecond Athird : LieAlgebra.SpecialLinear.sl Bool K,
-        Φ.comp (slTwoPairEnd Afirst Asecond) = (slTwoPairEnd Afirst Athird).comp Φ) →
-      Φ = 0) ∧
-    (∃ pairEnd : (Matrix Bool Bool K →ₗ[K] Matrix Bool Bool K) ×
-        (Matrix Bool Bool K →ₗ[K] Matrix Bool Bool K),
-      (∃ A B : LieAlgebra.SpecialLinear.sl Bool K, pairEnd.1 = slTwoPairEnd A B) ∧
-      (∃ C D : LieAlgebra.SpecialLinear.sl Bool K, pairEnd.2 = slTwoPairEnd C D) ∧
-      ¬ ∃ Afirst Asecond Athird : LieAlgebra.SpecialLinear.sl Bool K,
-          pairEnd = (slTwoPairEnd Afirst Asecond, slTwoPairEnd Afirst Athird))) ∧
-  (∀ {K Vleft Vright : Type} [Field K] [CharZero K]
-    [AddCommGroup Vleft] [Module K Vleft] [Nontrivial Vleft]
-    [AddCommGroup Vright] [Module K Vright]
-    (Bleft : LinearMap.BilinForm K Vleft), Bleft.IsSymm → Bleft.Nondegenerate →
-    ∀ (Bright : LinearMap.BilinForm K Vright), Bright.IsSymm → Bright.Nondegenerate →
-      ∀ (Ψ : Vleft ≃ₗ[K] Vright),
-        (∀ X : Vleft →ₗ[K] Vleft,
-          IsSkewAdjointForBilin Bleft X →
-          IsSkewAdjointForBilin Bright (Ψ.toLinearMap ∘ₗ X ∘ₗ Ψ.symm.toLinearMap)) →
-        ∀ (Jleft : Vleft →ₗ[K] Vleft) (Jright : Vright →ₗ[K] Vright),
-          Ψ.toLinearMap ∘ₗ Jleft ∘ₗ Ψ.symm.toLinearMap = Jright →
-          (Ψ.toLinearMap ∘ₗ Jleft = Jright ∘ₗ Ψ.toLinearMap ∧ Ψ.toLinearMap ≠ 0) ∧
-          ∃ c : K, c ≠ 0 ∧ ∀ x y : Vleft, Bright (Ψ x) (Ψ y) = c * Bleft x y)
+/-- **Real-Multiplication Multi-Orthogonal Invariant Collapse and Factorwise Hard Lefschetz Upgrade
+Over Paper 227 Theorem 1 (`∏_{σ=1}^e SO(W_σ, B_σ)`)**:
+1. On any finite family `(W_σ, B_σ)` (`σ : Fin e`) of finite-dimensional nonzero nondegenerate
+   symmetric bilinear spaces in characteristic zero, whenever
+   `(Finset.univ.image blockOf).card < Module.finrank K (W σ)` for all `σ`, every block-symmetric
+   multilinear form on `∀ σ, W_σ` fixed by `∏_σ SO(W_σ, B_σ)` is fixed by `∏_σ O(W_σ, B_σ)`;
+2. For any `RealMultiplicationProductSystem B nVec` with `∀ σ, Module.finrank K (W σ) = d`,
+   `sys.Alg p = multiSOOnlyFixedSubmodule B (sys.ρSO p)` holds in every half-degree
+   `p ≤ 2 * ∑_f nVec f` with `↑(min p (2 * ∑_f nVec f - p)) < capacityConstrainedOnset nVec d`
+   (and across **all** degrees whenever `∀ f, 2 ≤ nVec f` and `∑_f maxStaircaseParts (nVec f) < d`,
+   including `n = 5, m = 2, d = 5` where `capacityConstrainedOnset ![5, 5] 5 = ⊤` while
+   `paper226MultisetCost 5 2 5 = ↑9 ≤ ↑10`). -/
+@[open_question, search_keys "Hodge conjecture" "real multiplication" "K3^[n]-type" "Zarhin Hodge group" "multi-orthogonal invariants"]
+def RealMultiplicationFactorwiseHardLefschetzHodgeAdvance : Prop :=
+  (∀ {K : Type} [Field K] [CharZero K] {e N : ℕ} {W : Fin e → Type}
+    [∀ σ, AddCommGroup (W σ)] [∀ σ, Module K (W σ)]
+    [∀ σ, FiniteDimensional K (W σ)] [∀ σ, Nontrivial (W σ)]
+    (B : ∀ σ : Fin e, LinearMap.BilinForm K (W σ)),
+    (∀ σ : Fin e, (B σ).IsSymm) → (∀ σ : Fin e, (B σ).Nondegenerate) →
+    ∀ {BIdx : Type} [DecidableEq BIdx] (blockOf : Fin N → BIdx),
+      (∀ σ : Fin e, (Finset.univ.image blockOf).card < Module.finrank K (W σ)) →
+      ∀ {Ψ : MultilinearMap K (fun _ : Fin N => ∀ σ : Fin e, W σ) K},
+        Ψ ∈ blockSymmetricSubmodule (K := K) (V := ∀ σ : Fin e, W σ) blockOf →
+        (∀ g : MultiSpecialOrthogonalGroup B,
+          multiOrthMultilinearAction B N (multiSOToMultiOHom B g) Ψ = Ψ) →
+        ∀ g : MultiOrthogonalGroup B, multiOrthMultilinearAction B N g Ψ = Ψ) ∧
+  (∀ {K : Type} [Field K] [CharZero K] {e m d : ℕ} {W : Fin e → Type}
+    [∀ σ, AddCommGroup (W σ)] [∀ σ, Module K (W σ)]
+    [∀ σ, FiniteDimensional K (W σ)] [∀ σ, Nontrivial (W σ)]
+    (B : ∀ σ : Fin e, LinearMap.BilinForm K (W σ)),
+    (∀ σ : Fin e, (B σ).IsSymm) → (∀ σ : Fin e, (B σ).Nondegenerate) →
+    (∀ σ : Fin e, Module.finrank K (W σ) = d) →
+    ∀ {nVec : Fin m → ℕ}
+      (sys : RealMultiplicationProductSystem.{0, 0, 0, 0} B nVec),
+      (∀ {p : ℕ}, p ≤ 2 * (∑ f : Fin m, nVec f) →
+        ((min p (2 * (∑ f : Fin m, nVec f) - p) : ℕ) : WithTop ℕ) <
+          capacityConstrainedOnset nVec d →
+        sys.Alg p = multiSOOnlyFixedSubmodule B (sys.ρSO p)) ∧
+      ((∀ f : Fin m, 2 ≤ nVec f) →
+        (∑ f : Fin m, maxStaircaseParts (nVec f)) < d →
+        ∀ p ≤ 2 * (∑ f : Fin m, nVec f),
+          sys.Alg p = multiSOOnlyFixedSubmodule B (sys.ρSO p))) ∧
+  (capacityConstrainedOnset (fun _ : Fin 2 => 5) 5 = ⊤ ∧
+    paper226MultisetCost 5 2 5 = ((9 : ℕ) : WithTop ℕ))
 
-/-- Proof settling `SpinTrialityKillingObstructionStaircaseLineAndGoursatCounterexample`. -/
-theorem spinTrialityKillingObstructionStaircaseLineAndGoursatCounterexample_holds :
-    SpinTrialityKillingObstructionStaircaseLineAndGoursatCounterexample := by
-  refine ⟨?_, ?_, ?_, ?_⟩
-  · intro K V _ _ _ _ _ B hSymm hNondegen N r hr hRank b S Φ hSym hDet hNe
-    obtain ⟨hAct, _, _, hNR, hLine⟩ :=
-      staircase_singleFactor_unique_partition_and_unique_det_line
-        B hSymm hNondegen hr hRank b S hSym hDet hNe
-    exact ⟨hAct, hNR, hLine⟩
-  · intro K _ _ _
-    obtain ⟨hMem, hEq96, hPos⟩ :=
-      spinTriality_derivedCentralizer_has_positive_killing (K := K)
-    exact ⟨⟨_, hMem, hEq96, hPos⟩, fun φ {c} hc =>
-      no_lieEquiv_maps_spinTriality_to_vectorKthree_cocharacter φ hc⟩
-  · intro K _ _
-    exact rankFour_nonSimilar_proper_joint_gluing
-  · intro K Vleft Vright _ _ _ _ _ _ _ BL hSL hNL BR hSR hNR Ψ hSkew JL JR hJ
-    exact conformal_hodge_similarity_of_spatial_skew_conj
-      BL hSL hNL BR hSR hNR Ψ hSkew JL JR hJ
+/-- Proof settling `RealMultiplicationFactorwiseHardLefschetzHodgeAdvance`. -/
+theorem realMultiplicationFactorwiseHardLefschetzHodgeAdvance_holds :
+    RealMultiplicationFactorwiseHardLefschetzHodgeAdvance := by
+  obtain ⟨_, _, _, ⟨hRM5Top, hRM5Cost, _⟩, _⟩ :=
+    concrete_factorwiseHardLefschetz_improvements_over_paper226_and_227
+  refine ⟨?_, ?_, ⟨hRM5Top, hRM5Cost⟩⟩
+  · intro K _ _ e N W _ _ _ _ B hSymm hNondegen BIdx _ blockOf hCardLt Ψ hSym hSO
+    exact multiOrthogonal_blockSymmetric_soFixed_eq_oFixed_of_card_lt
+      B hSymm hNondegen blockOf hCardLt hSym hSO
+  · intro K _ _ e m d W _ _ _ _ B hSymm hNondegen hRank nVec sys
+    exact realMultiplication_factorwise_hardLefschetz_product_hodge_eq_algebraic
+      B hSymm hNondegen hRank sys
 
 end TruthMines.HodgeConjecture

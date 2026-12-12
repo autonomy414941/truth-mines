@@ -710,7 +710,7 @@ theorem partitionOnsetHalfDegree_eq_coe_of_feasible {n m r : ℕ}
 `balancedPartitionCost 3 22 = 92 ≤ 93 = 31 * 3`, yet `31 < 36 = triangularNum (ceilDiv 22 3)`, so
 `partitionOnsetHalfDegree 31 3 22 = ⊤` and the middle-degree window `[onset, 2 * n * m - onset]`
 is empty in `ℕ`. -/
-theorem partitionOnsetHalfDegree_thirtyOne_three_twentyTwo :
+theorem partitionOnsetHalfDegree_31_3_22 :
     balancedPartitionCost 3 22 = 92 ∧
     31 * 3 = 93 ∧
     triangularNum (ceilDiv 22 3) = 36 ∧

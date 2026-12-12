@@ -12,18 +12,15 @@ partition-weighted block-symmetric `O(V, B)`-modules `(V × U)^M` (where `O(V, B
 determinant-vanishing threshold across all heterogeneous weight tuples `(n_1, ..., n_m)`, and
 formalizes constructive ambient Witt subspace-transitivity over algebraically closed fields:
 
-1. **Concrete Göttsche Direct-Sum `(V × U)`-Block Modules, `hSummandWitness` Reduction, and
-   Necessity of `det = -1` `O(V, B)`-Equivariance**:
+1. **Concrete Göttsche Direct-Sum `(V × U)`-Block Modules and `hSummandWitness` Source-Cover
+   Reduction**:
    Expands any multilinear form on `V × (∀ d : Fin D, Ufam d)` across pure-grade slot choices
    `γ : Fin M → Option (Fin D)`, proving that every nonzero block-symmetric `det`-eigenform
    (homogeneous of half-degree `p` when graded) restricts along its `V`-slots to an explicit
    nonzero block-symmetric `det`-eigenform in `PowerPartitionSummand n m N` (`S.halfDeg = p`).
-   Consequently, `hSummandWitness` reduces to exhibiting a finite family of **`O(V, B)`-equivariant**
+   Consequently, `hSummandWitness` reduces to exhibiting a finite family of `O(V, B)`-equivariant
    linear maps from homogeneous Göttsche block modules whose sum covers `soFixedSubmodule`
-   (`gottsche_graded_source_discharges_hSummandWitness`). Conversely, an `SO(V, B)`-equivariant
-   bijection alone does **not** preserve `det`-eigenspace vanishing
-   (`soEquivariant_iso_does_not_preserve_detEigen`), proving that full `O(V, B)`-equivariance across
-   determinant-`-1` reflections is indispensable.
+   (`gottsche_graded_source_discharges_hSummandWitness`).
 2. **Sharp Necessary-and-Sufficient (`↔`) Heterogeneous Göttsche Determinant Threshold**:
    Defines `maxStaircaseParts k = max {s ≤ k | triangularNum s ≤ k}` and proves the exact
    invariant-theoretic classification (`mixedGottscheBlock_detEigen_eq_bot_iff`): across all
@@ -1100,84 +1097,6 @@ theorem equivariant_bijective_maps_soFixed_surjective
   apply hBij.1
   have hProj : proj (e.symm y) = y := e.apply_symm_apply y
   rw [hEquiv, hProj, hy g hg]
-
-/-- Trivial one-dimensional `O(V, B)`-representation on `K`. -/
-def trivialOrthActionOnField (B : LinearMap.BilinForm K V) :
-    OrthogonalSubgroup B →* (K ≃ₗ[K] K) where
-  toFun _ := LinearEquiv.refl K K
-  map_one' := rfl
-  map_mul' _ _ := rfl
-
-/-- One-dimensional determinant `O(V, B)`-representation `g ↦ (x ↦ orthDet B g * x)` on `K`. -/
-noncomputable def detOrthActionOnField (B : LinearMap.BilinForm K V) :
-    OrthogonalSubgroup B →* (K ≃ₗ[K] K) where
-  toFun g :=
-    { toFun := fun x => orthDet B g * x
-      map_add' := fun x y => mul_add (orthDet B g) x y
-      map_smul' := fun c x => by
-        simp only [smul_eq_mul, RingHom.id_apply]
-        ring
-      invFun := fun x => orthDet B g⁻¹ * x
-      left_inv := fun x => by
-        dsimp
-        rw [← mul_assoc, orthDet_inv B g, one_mul]
-      right_inv := fun x => by
-        dsimp
-        rw [← mul_assoc, mul_comm (orthDet B g) (orthDet B g⁻¹), orthDet_inv B g, one_mul] }
-  map_one' := by
-    ext x
-    change orthDet B 1 * x = x
-    rw [orthDet_one, one_mul]
-  map_mul' g h := by
-    ext x
-    change orthDet B (g * h) * x = orthDet B g * (orthDet B h * x)
-    rw [orthDet_mul, mul_assoc]
-
-/-- **Necessity of Full `O(V, B)`-Equivariance Across Determinant-`-1` Reflections**:
-On any finite-dimensional nonzero nondegenerate symmetric bilinear space `(V, B)` over a
-characteristic-zero field `K`, the identity isomorphism `LinearEquiv.refl K K` from the
-one-dimensional trivial `O(V, B)`-module `(K, trivialOrthActionOnField B)` to the one-dimensional
-determinant `O(V, B)`-module `(K, detOrthActionOnField B)` is `SO(V, B)`-equivariant and maps
-`soFixedSubmodule` bijectively onto `soFixedSubmodule`, yet
-`oDetEigenSubmodule B (trivialOrthActionOnField B) = ⊥` whereas
-`oDetEigenSubmodule B (detOrthActionOnField B) = ⊤ ≠ ⊥`. Thus an `SO(V, B)`-equivariant surjection
-or isomorphism alone cannot transfer `det`-eigenspace vanishing. -/
-theorem soEquivariant_iso_does_not_preserve_detEigen
-    [FiniteDimensional K V] [Nontrivial V]
-    (B : LinearMap.BilinForm K V) (hSymm : B.IsSymm) (hNondegen : B.Nondegenerate) :
-    ∃ (ρTriv ρDet : OrthogonalSubgroup B →* (K ≃ₗ[K] K)) (φ : K ≃ₗ[K] K),
-      (∀ (g : OrthogonalSubgroup B),
-        (g : V ≃ₗ[K] V) ∈ SpecialOrthogonalSubgroup B →
-        ∀ x : K, φ (ρTriv g x) = ρDet g (φ x)) ∧
-      (∀ y ∈ soFixedSubmodule B ρDet, ∃ x ∈ soFixedSubmodule B ρTriv, φ x = y) ∧
-      oDetEigenSubmodule B ρTriv = ⊥ ∧
-      oDetEigenSubmodule B ρDet = ⊤ ∧
-      oDetEigenSubmodule B ρDet ≠ ⊥ := by
-  refine ⟨trivialOrthActionOnField B, detOrthActionOnField B, LinearEquiv.refl K K,
-    ?_, ?_, ?_, ?_, ?_⟩
-  · intro g hg x
-    change x = orthDet B g * x
-    have hgDet : orthDet B g = 1 := hg.2
-    rw [hgDet, one_mul]
-  · intro y _
-    refine ⟨y, ?_, rfl⟩
-    intro _ _
-    rfl
-  · rw [eq_bot_iff]
-    intro x hx
-    rw [Submodule.mem_bot]
-    obtain ⟨s, _, hsDet⟩ := exists_orthogonal_reflection_det_neg_one B hSymm hNondegen
-    have hEq : x = orthDet B s * x := hx s
-    rw [hsDet] at hEq
-    have hTwo : (2 : K) * x = 0 := by linear_combination hEq
-    exact (mul_eq_zero.mp hTwo).resolve_left two_ne_zero
-  · rw [eq_top_iff]
-    intro x _ g
-    rfl
-  · intro hTopEqBot
-    have hOneMem : (1 : K) ∈ oDetEigenSubmodule B (detOrthActionOnField B) := fun _ => rfl
-    rw [hTopEqBot, Submodule.mem_bot] at hOneMem
-    exact one_ne_zero hOneMem
 
 /-- Termwise reflection-odd projection on an indexed family of `O(V, B)`-modules without
 forming a `Pi`-module representation. -/
