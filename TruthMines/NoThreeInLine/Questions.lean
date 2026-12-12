@@ -1,4 +1,5 @@
 import TruthMines.Frontier
+import TruthMines.NoThreeInLine.ReflectionExtrema
 import TruthMines.NoThreeInLine.WitnessTwentySeven
 import TruthMines.NoThreeInLine.WitnessTwentyNine
 import TruthMines.NoThreeInLine.WitnessThirtyOne
@@ -8,11 +9,10 @@ import TruthMines.NoThreeInLine.WitnessThirtyFive
 /-!
 # Named Questions and Frontier for Dudeney's No-Three-In-Line Problem
 
-Registers five newly settled exact minimal-defect resolutions (`2 * n - D_ort2(n) = 2`) in
-Achim Flammenkamp's strict doubly-orthogonal reflection symmetry class `ort2` (`+`) across the
-consecutive odd grid orders `n = 27, 29, 31, 33, 35` (extending Flammenkamp's May 2026
-minimal-defect table beyond `n = 25`), together with open frontier questions on Dudeney's
-`n = 75` threshold, `ort2` odd orders `n ≥ 37`, and Guy–Kelly Conjecture II.
+The strict doubly orthogonal reflection class `ort2` (`+`) attains defect two
+at every odd order from 27 through 41. Full symmetry attains it at order 47.
+See `ReflectionExtrema` for the sharp bounds and the witnesses beyond order 35.
+The unrestricted order 75 questions and Guy–Kelly Conjecture II remain separate.
 -/
 
 set_option autoImplicit false
@@ -102,6 +102,19 @@ theorem strictDoubleOrthoOrderThirtyFiveDefectTwo_proved :
     StrictDoubleOrthoOrderThirtyFiveDefectTwo :=
   strictDoubleOrtho_orderThirtyFive_exact
 
+/-- **Odd Strict `ort2` Minimal-Defect Order (`n = 37`, `72` points)**:
+Does there exist a `72`-point (`2 * 37 - 2`) no-three-in-line configuration on `Fin 37 × Fin 37`
+in Flammenkamp's strict `ort2` (`+`) symmetry class? -/
+@[open_question, search_keys "no-three-in-line" "Flammenkamp" "minimal defect" "ort2" "n=37" "72"]
+def StrictDoubleOrthoOrderThirtySevenDefectTwo : Prop :=
+  ∃ S : Finset (Fin 37 × Fin 37),
+    S.card = 72 ∧ IsNoThreeInLine S ∧ IsStrictlyDoubleOrthoInvariant S
+
+/-- The strict witness at order 37 settles the registered existence question. -/
+theorem strictDoubleOrthoOrderThirtySevenDefectTwo_proved :
+    StrictDoubleOrthoOrderThirtySevenDefectTwo :=
+  strictReflectionMaximum_thirtySeven.1
+
 /-! ## Open questions in the vein -/
 
 /-- **Smallest Open `2n` No-Three-In-Line Order (`n = 75`, `150` points)**:
@@ -117,13 +130,13 @@ Does there exist a `149`-point no-three-in-line configuration on `Fin 75 × Fin 
 def OrderSeventyFiveDefectOneConfiguration : Prop :=
   ∃ S : Finset (Fin 75 × Fin 75), S.card = 149 ∧ IsNoThreeInLine S
 
-/-- **Next Unresolved Odd Strict `ort2` Minimal-Defect Order (`n = 37`, `72` points)**:
-Does there exist a `72`-point (`2 * 37 - 2`) no-three-in-line configuration on `Fin 37 × Fin 37`
+/-- **Next Unresolved Odd Strict `ort2` Minimal-Defect Order (`n = 43`, `84` points)**:
+Does there exist an `84`-point (`2 * 43 - 2`) no-three-in-line configuration on `Fin 43 × Fin 43`
 in Flammenkamp's strict `ort2` (`+`) symmetry class? -/
-@[open_question, search_keys "no-three-in-line" "Flammenkamp" "minimal defect" "ort2" "n=37" "72"]
-def StrictDoubleOrthoOrderThirtySevenDefectTwo : Prop :=
-  ∃ S : Finset (Fin 37 × Fin 37),
-    S.card = 72 ∧ IsNoThreeInLine S ∧ IsStrictlyDoubleOrthoInvariant S
+@[open_question, search_keys "no-three-in-line" "Flammenkamp" "minimal defect" "ort2" "n=43" "84"]
+def StrictDoubleOrthoOrderFortyThreeDefectTwo : Prop :=
+  ∃ S : Finset (Fin 43 × Fin 43),
+    S.card = 84 ∧ IsNoThreeInLine S ∧ IsStrictlyDoubleOrthoInvariant S
 
 /-- **Guy–Kelly Conjecture II (`ort2` implies `full` for `2n`-point solutions)**:
 Does every `2 * n`-point no-three-in-line configuration on `Fin n × Fin n` (`n ≥ 1`) invariant

@@ -1,15 +1,62 @@
-# Dudeney's No-Three-In-Line Problem: Odd-Order Symmetry Obstructions and Exact `ort2` Minimal-Defect Records (`n = 27, 29, 31, 33, 35`)
+# No-three-in-line sets on odd grids
 
-This package (`TruthMines.NoThreeInLine`) develops pure-kernel Lean 4 theorems and constructive certificates for **Dudeney's No-Three-In-Line Problem** (Dudeney 1906, 1917; Guy & Kelly 1968; Flammenkamp 1992, 2026): determining the maximum number of points $D(n)$ (and $D_{\mathrm{sym}}(n)$ within dihedral symmetry classes of the square $D_4$) that can be selected from an $n \times n$ Cartesian grid with no three collinear.
+Dudeney's problem asks for the maximum number $D(n)$ of points on an
+$n \times n$ integer grid with no three collinear. With a symmetry requirement
+we write $D_{\mathrm{sym}}(n)$ for the maximum in that class and call
+$2n-D_{\mathrm{sym}}(n)$ the minimal defect.
 
-## External Literature Context
+[Flammenkamp's minimal-defect table](https://wwwhomes.uni-bielefeld.de/~achim/no3in/table_min_defect)
+(May 3, 2026) distinguishes two classes with both horizontal and vertical
+midline reflections. Strict `ort2` (`+`) excludes diagonal reflection.
+The `full` class (`*`) requires it and thus all eight symmetries of the square.
+The table's odd entries for these classes stop at orders 25 and 39 respectively.
 
-- **Unrestricted $2n$ frontier**: Exact $2n$-point configurations are known for all $2 \le n \le 74$ as well as $n = 76$ and $n = 78$ (Flammenkamp, Prellberg, Riley, Heule, updated October 28, 2026), leaving $n = 75$ ($148 \le D(75) \le 150$) and $n = 77$ ($152 \le D(77) \le 154$) as the smallest unresolved orders.
-- **Minimal defect for fixed symmetry classes**: In his May 3, 2026 minimal-defect table (`table_min_defect`, recording $2n - D_{\mathrm{sym}}(n)$ across the eight symmetry classes `iden`, `rot2`, `dia1`, `ort1`, `rot4`, `dia2`, `ort2`, `full`), Achim Flammenkamp determined the exact minimal defect of the strict doubly-orthogonal reflection symmetry class `ort2` (`+`: invariant under both horizontal and vertical mid-perpendicular reflections, but not under main-diagonal reflection / full $D_4$) on odd grids only up to **$n = 25$** (defect $2$, i.e., $48$ points), leaving **all odd orders $n \ge 27$ blank (unresolved)**. Meanwhile, full $D_4$ symmetry (`full` / `*`) drops to defect $6$ ($2n - 6$ points) at $n = 27, 29, 31, 35, 37, 39$ (achieving defect $2$ only at $n = 33$).
+[Flammenkamp's solution table](https://wwwhomes.uni-bielefeld.de/~achim/no3in/table.html)
+tracks configurations of exactly $2n$ points. The symmetry-restricted results
+below leave the unrestricted order 75 question and Guy–Kelly Conjecture II open.
 
-## Summary of Formalized Results
+## Strict double reflection
 
-### 1. Universal Odd-Order Dihedral Symmetry Obstructions (`Defs.lean`, `OddOrderSymmetryObstructions.lean`)
+The Lean certificates attain the bound $2n-2$ at every odd order from 27
+through 41. The upper bound applies even if diagonal symmetry is allowed.
+At orders 37, 39 and 41 the extra symmetry costs exactly four points.
+
+| Order | Strict maximum | Full maximum | Lean theorem for the strict maximum |
+| ---: | ---: | ---: | --- |
+| 27 | 52 | 48 | `strictDoubleOrtho_orderTwentySeven_exact` |
+| 29 | 56 | 52 | `strictDoubleOrtho_orderTwentyNine_exact` |
+| 31 | 60 | 56 | `strictDoubleOrtho_orderThirtyOne_exact` |
+| 33 | 64 | 64 | `strictDoubleOrtho_orderThirtyThree_exact` |
+| 35 | 68 | 64 | `strictDoubleOrtho_orderThirtyFive_exact` |
+| 37 | 72 | 68 | `strictReflectionMaximum_thirtySeven` |
+| 39 | 76 | 72 | `strictReflectionMaximum_thirtyNine` |
+| 41 | 80 | 76 | `strictReflectionMaximum_fortyOne` |
+
+The full maxima through order 39 already appear in the minimal-defect table.
+The order 41 value follows from the enumeration below.
+
+At order 37 the witness consists of 18 orbits of four points each, all off
+the axes. At 39 and 41 the witnesses include two points on each central axis.
+In [ReflectionExtrema.lean](ReflectionExtrema.lean), each list maps a distance
+from the central column to a distance from the central row. The Lean kernel
+checks bounds, cardinality, all triple determinants, both reflections and
+failure of diagonal symmetry on the expanded lists.
+
+## Full symmetry
+
+[FullSymmetryRadii.lean](FullSymmetryRadii.lean) proves that a fully symmetric
+set of size greater than one on an odd grid has defect $2+4d$, where $d$ counts
+the omitted positive coordinate distances from the center. In particular,
+sizes above $2n-10$ can be tested by allowing at most one omitted distance.
+
+The [independent enumeration](../../experiments/no-three-in-line-reflections/README.md)
+determines the full maxima at all odd orders from 41 through 65 and lists
+every maximizer at the odd orders 35 through 59. Only order 47 in this range
+attains defect two. The theorem `fullySymmetricMaximum_fortySeven` proves
+its 92-point maximum directly in Lean. Enumeration gives uniqueness at 47,
+defect six at the other orders through 59, and defect ten at 61, 63 and 65.
+
+## General bounds in Lean
 
 On every odd $(2m + 1) \times (2m + 1)$ grid (`Fin (2 * m + 1) × Fin (2 * m + 1)`):
 
@@ -19,24 +66,10 @@ On every odd $(2m + 1) \times (2m + 1)$ grid (`Fin (2 * m + 1) × Fin (2 * m + 1
 - **Single orthogonal reflection (`ort1`) minimal-defect bound (`card_le_four_mul_add_one_of_horizReflectInvariant`)**: for all $m \ge 0$, every horizontally reflection-invariant no-three-in-line configuration satisfies $|S| \le 4m + 1 = 2(2m + 1) - 1$ (minimal defect $\ge 1$, ruling out $2n$-point `ort1` configurations at every odd order).
 - **Doubly orthogonal reflection (`ort2` / `full`) minimal-defect bound (`card_le_four_mul_of_doubleOrthoInvariant`)**: for all $m \ge 1$, every doubly-orthogonally reflection-invariant no-three-in-line configuration satisfies $|S| \le 4m = 2(2m + 1) - 2$ (minimal defect $\ge 2$).
 
-### 2. Five New Exact Strict `ort2` (`+`) Minimal-Defect Resolutions (`WitnessEngine.lean`, `WitnessTwentySeven.lean`–`WitnessThirtyFive.lean`, `Questions.lean`)
-
-Using a reflection-free primitive-`Nat` pure-kernel certificate checker (`checkStrictDoubleOrthoCert` and `strictDoubleOrtho_of_cert`, verified by kernel `rfl` without `native_decide`) paired with `card_le_four_mul_of_doubleOrthoInvariant`, we settle five consecutive previously open odd entries beyond $n = 25$ in Flammenkamp's `ort2` minimal-defect table:
-
-| Grid size $n$ | `full` ($D_4$) max (`2026-05-03`) | Prior strict `ort2` (`+`) status | New exact strict `ort2` (`+`) max | Exact `ort2` minimal defect | Witness structure | Theorem |
-| :--- | :---: | :---: | :---: | :---: | :--- | :--- |
-| $n = 27$ ($m = 13$) | $48$ (defect $6$) | Open (blank) | **$52$** | **$2$** | $12$ quadrant $4$-orbits $+ 4$ central-axis points | `strictDoubleOrtho_orderTwentySeven_exact` |
-| $n = 29$ ($m = 14$) | $52$ (defect $6$) | Open (blank) | **$56$** | **$2$** | $13$ quadrant $4$-orbits $+ 4$ central-axis points | `strictDoubleOrtho_orderTwentyNine_exact` |
-| $n = 31$ ($m = 15$) | $56$ (defect $6$) | Open (blank) | **$60$** | **$2$** | $15$ off-axis quadrant $4$-orbits | `strictDoubleOrtho_orderThirtyOne_exact` |
-| $n = 33$ ($m = 16$) | $64$ (defect $2$) | Open (blank for strict `+`) | **$64$** | **$2$** | $15$ quadrant $4$-orbits $+ 4$ central-axis points (`full = false`) | `strictDoubleOrtho_orderThirtyThree_exact` |
-| $n = 35$ ($m = 17$) | $64$ (defect $6$) | Open (blank) | **$68$** | **$2$** | $16$ quadrant $4$-orbits $+ 4$ central-axis points | `strictDoubleOrtho_orderThirtyFive_exact` |
-
-In the exhibited $52$-point witness at $n = 27$ (`witnessCoordsTwentySeven`), the universal upper bound $4m = 52$ is attained by combining $12$ off-axis quadrant $4$-orbits with two points on each central symmetry axis: $(11, 13), (15, 13)$ on $y = 13$ and $(13, 6), (13, 20)$ on $x = 13$.
-
-## Module Layout
+## Other modules
 
 - `Defs.lean`: `AreCollinear`, `IsNoThreeInLine`, `rowSlice`, and `card_le_two_mul_of_isNoThreeInLine`.
 - `OddOrderSymmetryObstructions.lean`: odd-order symmetry maps (`horizReflect`, `vertReflect`, `diagSwap`, `halfTurn`, `quarterTurn`) and universal cardinality/defect upper bounds across `rot2`, `rot4`, `ort1`, `ort2`, and `full`.
 - `WitnessEngine.lean`: pure-kernel shoelace and symmetry-class certificate checker `checkStrictDoubleOrthoCert` and master soundness theorem `strictDoubleOrtho_of_cert`.
 - `WitnessTwentySeven.lean`, `WitnessTwentyNine.lean`, `WitnessThirtyOne.lean`, `WitnessThirtyThree.lean`, `WitnessThirtyFive.lean`: explicit strict-`ort2` witnesses and exact minimal-defect theorems for $n = 27, 29, 31, 33, 35$.
-- `Questions.lean`: `@[open_question]` declarations for the five settled `ort2` minimal-defect theorems and open frontier questions ($n = 75$ defect-$0$ and defect-$1$, $n = 37$ strict-`ort2` defect-$2$, and Guy–Kelly Conjecture II).
+- [Questions.lean](Questions.lean) records the solution of the order 37 existence question and the remaining questions on strict symmetry, order 75 and Guy–Kelly Conjecture II.
