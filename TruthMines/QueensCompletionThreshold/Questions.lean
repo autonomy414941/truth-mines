@@ -1,6 +1,7 @@
 import Mathlib.Topology.Instances.Real.Lemmas
 import TruthMines.Frontier
-import TruthMines.QueensCompletionThreshold.AsymptoticUpperBound
+import TruthMines.QueensCompletionThreshold.LowMomentCompletion
+import TruthMines.QueensCompletionThreshold.MomentDual
 
 /-!
 # Named Questions and Frontier for the `n`-Queens Completion Threshold `qc(n)`
@@ -10,7 +11,7 @@ Gent, Jefferson, and Nightingale, *J. Artif. Intell. Res.* 59:815–848, 2017) a
 partial configuration of mutually non-attacking queens on an `n × n` chessboard can be extended to
 a full `n`-queens configuration.
 
-Glock, Munhá Correia, Sudakov, and Vukadinović (2022) introduced the **`n`-queens completion
+Glock, Munhá Correia, and Sudakov (2022) introduced the **`n`-queens completion
 threshold** `qc(n)` (`queensCompletionThreshold n`)—the largest integer `k < n` such that every
 partial `n`-queens configuration of size at most `k` is completable—and proved that
 `n / 60 ≤ qc(n) ≤ 0.241 n` asymptotically. Hugo Møller Nielsen (`arXiv:2606.24400v1`, June 2026)
@@ -18,14 +19,17 @@ improved the asymptotic upper bound to `qc(n) < 0.216 n` (`54 / 250 · n`) via a
 W-wave / tent line weighting around Glock et al.'s central `2`-segment knight `m`-queens block
 (whose normalized `L∞` moment is `κ = 2 / 3`).
 
-This module registers:
+The sharper results in `LowMomentCompletion` and `MomentDual` give
+`4349 qc(n) < 921 n + 4349 · 356` for `n ≥ 4100` and
+`377 m² ≤ 600 · queensLinfMoment m Q + 400` for every full configuration.
+The original questions remain registered below.
 * our settled asymptotic upper bound `qc(n) < (53 / 250) n = 0.212 n` (proved unconditionally for
   all `n ≥ 2500000` via Pólya blowups `T₁₃ ⊗ S_{6q+1}` achieving `κ = 320 / 507`),
 * our settled universal `5 / 8` `L∞`-moment lower bound `5 m² ≤ 8 · queensLinfMoment m Q + 5` for all
   full `m`-queens configurations `Q`,
 * our settled Pólya modular-knight product theorem for queens configurations, and
-* two open frontier questions: breaking `qc(n) < (1 / 5) n = 0.20 n` (beyond the `(3 - √3) / 6`
-  floor of the central-box tent/W-wave weighting template), and establishing the existence of the
+* two open frontier questions: breaking `qc(n) < (1 / 5) n = 0.20 n` (beyond the scope
+  of the central moment test), and establishing the existence of the
   asymptotic limit `lim_{n → ∞} qc(n) / n`.
 -/
 
@@ -38,7 +42,7 @@ namespace TruthMines.QueensCompletionThreshold
 /-- **Sub-`0.212 n` Asymptotic Upper Bound on the `n`-Queens Completion Threshold**:
 For all sufficiently large `n`, `(queensCompletionThreshold n : ℝ) < (53 / 250 : ℝ) * n`
 (`qc(n) < 0.212 n`), strictly improving Hugo Møller Nielsen's June 2026 bound `qc(n) < 0.216 n`
-(`arXiv:2606.24400v1`, Theorem 2) and Glock, Munhá Correia, Sudakov, and Vukadinović's bound
+(`arXiv:2606.24400v1`, Theorem 2) and Glock, Munhá Correia, and Sudakov's bound
 `qc(n) ≤ 0.241 n` (2022). -/
 @[open_question, search_keys "n-queens completion threshold" "queens completion threshold" "qc(n)" "arXiv:2606.24400" "Hugo Moller Nielsen"]
 def QueensCompletionThresholdSubPointTwoOneTwo : Prop :=
@@ -53,9 +57,7 @@ theorem queensCompletionThresholdSubPointTwoOneTwo_proved :
 /-- **Universal Five-Eighths `L∞`-Moment Lower Bound for Full `m`-Queens Configurations**:
 Every full `m`-queens configuration `Q` on `{0, ..., m - 1}²` satisfies
 `5 * m² ≤ 8 * queensLinfMoment m Q + 5`, showing that the normalized `L∞` moment `κ(Q)` of any
-central `m`-queens block satisfies `liminf κ(Q) ≥ 5 / 8 = 0.625` (which sets the asymptotic floor
-`t_*(5 / 8) = (3 - √3) / 6 ≈ 0.211325` of the slope-`α` central-box tent/W-wave weight family,
-without bounding arbitrary non-tent line covers or fractional completions). -/
+central `m`-queens block satisfies `liminf κ(Q) ≥ 5 / 8 = 0.625`. See `queensLinfMoment_dual_lower_bound` for a stronger inequality. -/
 @[open_question, search_keys "queens L-infinity moment" "central queens block moment" "n-queens tent wave moment bound" "five eighths queens bound"]
 def CentralQueensLinfMomentFiveEighthsBarrier : Prop :=
   ∀ (m : ℕ) (Q : Finset (ℕ × ℕ)), IsFullQueensConfig m Q →
@@ -84,11 +86,8 @@ theorem polyaModularKnightQueensProduct_proved :
 
 /-- **Sub-`0.20 n` (`1 / 5`) Upper Bound on the `n`-Queens Completion Threshold**:
 Does `queensCompletionThreshold n < (1 / 5) * n` hold for all sufficiently large `n`?
-Because `CentralQueensLinfMomentFiveEighthsBarrier` bounds `κ(Q) ≥ 5 / 8 - o(1)` for every full
-`m`-queens block `Q`, the slope-`α` central-box tent/W-wave line-weighting family has asymptotic
-floor `t_*(5 / 8) = (3 - √3) / 6 ≈ 0.211325`; crossing below `(3 - √3) / 6 · n`—and in particular
-reaching `0.20 n`—requires non-tent line covers, non-central partial configurations, or arguments
-beyond line-covering bounds. -/
+The central moment test requires `75 (n - 3m)² < 223 m²` by `central_moment_test_barrier`,
+even if the slope is allowed to vary. Reaching `0.20 n` requires a different argument. -/
 @[open_question, search_keys "n-queens completion threshold 0.20" "queens completion upper bound" "qc(n) upper bound" "Glock Munha Correia Sudakov"]
 def QueensCompletionThresholdSubOneFifth : Prop :=
   ∀ᶠ n : ℕ in Filter.atTop,
@@ -96,7 +95,7 @@ def QueensCompletionThresholdSubOneFifth : Prop :=
 
 /-- **Existence of the Asymptotic `n`-Queens Completion Ratio `lim_{n → ∞} qc(n) / n`**:
 Does the normalized `n`-queens completion threshold `qc(n) / n` converge to a limit
-`c ∈ [1 / 60, 53 / 250]` as `n → ∞`? -/
+`c ∈ [1 / 60, 921 / 4349]` as `n → ∞`? -/
 @[open_question, search_keys "n-queens completion threshold limit" "asymptotic queens completion constant" "lim qc(n)/n" "Glock Sudakov n-queens completion"]
 def QueensCompletionThresholdAsymptoticLimitExists : Prop :=
   ∃ c : ℝ, Filter.Tendsto

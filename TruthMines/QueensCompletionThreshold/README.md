@@ -1,41 +1,121 @@
-# Asymptotic Upper Bound `qc(n) < 0.212 n` and the Five-Eighths `L∞`-Moment Lower Bound for the `n`-Queens Completion Threshold
+# The n-queens completion threshold
 
-This package establishes and machine-checks in pure-kernel Lean 4 (`0` `sorry`, `0` `native_decide`, standard axioms only) a new asymptotic upper bound on the **`n`-queens completion threshold** `qc(n)` (`queensCompletionThreshold n`), improving Hugo Møller Nielsen's June 2026 record `qc(n) < 0.216 n` (`arXiv:2606.24400v1`, Theorem 2) and Glock, Munhá Correia, Sudakov, and Vukadinović's bound `qc(n) ≤ 0.241 n` (2022) down to
+The completion threshold $\mathrm{qc}(n)$ is the largest $k<n$ for which every
+placement of at most $k$ mutually nonattacking queens extends to a full placement
+on an $n\times n$ board. Glock, Munhá Correia, and Sudakov ask for its asymptotic
+value in [Problem 5.1](https://link.springer.com/article/10.1007/s40687-022-00335-1).
+[Nielsen's Theorem 2](https://arxiv.org/abs/2606.24400) gives the upper bound
+$0.216n$ for large $n$. The earlier 13-queen construction in this package
+gives $\mathrm{qc}(n)<0.212n$ for $n\ge 2{,}500{,}000$.
 
-$$\operatorname{qc}(n) < \frac{53}{250}\,n = 0.212\,n \quad \text{for all } n \ge 2{,}500{,}000.$$
+[LowMomentCompletion.lean](LowMomentCompletion.lean) proves the stronger asymptotic bound
 
-## Mathematical Summary
+$$
+\mathrm{qc}(n) < \frac{921}{4349}n + 356 \qquad (n\ge 4100).
+$$
 
-1. **Exact `L∞`-Moment Reduction for Central-Box Line Weightings**:
-   Placing *any* full `m`-queens configuration $Q_m \subseteq \{0, \dots, m - 1\}^2$ shifted by $(s, s)$ into the center of an odd board $n = 2s + m$ and applying integer-scaled W-wave / tent line weights of rational slope $\alpha = A / B$ (`α = 33 / 10` at scale $M = 20(n - 1)$) covers all four outer unattacked quadrants identically via the triangle inequality $|2a - c| + |2b - c| \ge 2|a - b|$.
-   Zeroing out the $m$ occupied diagonals and $m$ occupied anti-diagonals reduces the total line weight via $|c - r| + |r + c - (m - 1)| = 2\max(|2r - (m - 1)|, |2c - (m - 1)|)$ to an explicit quadratic function of the centered `L∞` moment
-   $$\kappa(Q_m) := \frac{1}{m^2} \sum_{(r, c) \in Q_m} \max\big(|2r - (m - 1)|,\; |2c - (m - 1)|\big),$$
-   yielding the threshold $t_*(\kappa) = \frac{3 - \sqrt{8(1 - \kappa)}}{1 + 8\kappa}$. Glock et al.'s `2`-segment knight configuration has $\kappa = 2/3$, giving Nielsen's threshold $\frac{9 - \sqrt{24}}{19} \approx 0.215843 < 0.216$.
+In particular, **$\mathrm{qc}(n)<0.21178n$ for every $n\ge 50{,}000{,}000$**.
+The affine bound gives a limiting upper coefficient of $921/4349\approx 0.21177282$.
+Whether the ratio converges remains open.
 
-2. **Pólya Modular-Knight Blowup (`κ = 320 / 507`)**:
-   We prove Pólya's lexicographic product theorem for `n`-queens configurations (`isFullQueensConfig_polyaProduct`): for any full `L`-queens configuration `T` and any $k = 6q + 1$, replacing each queen $(A, B) \in T$ by the modular knight block $\{(Ak + r,\; Bk + (2r \bmod k)) : 0 \le r < k\}$ produces a valid full $(Lk)$-queens configuration.
-   Applying this blowup to the optimal `13`-queens template
-   $$T_{13} = \{(0, 0), (1, 11), (2, 8), (3, 6), (4, 3), (5, 9), (6, 2), (7, 4), (8, 10), (9, 7), (10, 5), (11, 12), (12, 1)\}$$
-   (`queensLinfMoment 13 T₁₃ = 106`) yields an infinite family of full $(13(6q + 1))$-queens configurations with exact moment $3840 q^2 + 1280 q + 106$, achieving $\lim_{q \to \infty} \kappa(T_{13} \otimes S_{6q+1}) = \frac{320}{507} \approx 0.6311637$ and threshold $t_*(320 / 507) = \frac{1521 - 26\sqrt{1122}}{3067} \approx 0.2119651 < \frac{53}{250} = 0.212$. A two-line border weight lift extends non-completability from odd boards $n - 1$ to even boards $n$.
+## A central placement that prevents completion
 
-3. **Universal Five-Eighths `L∞`-Moment Lower Bound**:
-   Using the pointwise identity $2\max(|2r - (m - 1)|, |2c - (m - 1)|) = |2r - (m - 1)| + |2c - (m - 1)| + 2\min(|c - r|, |r + c - (m - 1)|)$ together with diagonal/anti-diagonal layer-cake double counting, we prove (`five_eighths_linf_moment_lower_bound`) that *every* full `m`-queens configuration $Q$ satisfies
-   $$5 m^2 \le 8 \sum_{(r, c) \in Q} \max\big(|2r - (m - 1)|,\; |2c - (m - 1)|\big) + 5,$$
-   establishing $\liminf_{m \to \infty} \kappa(Q) \ge 5 / 8 = 0.625$ and showing that the slope-$\alpha$ central-box tent/W-wave weighting template cannot cross below $t_*(5 / 8) = \frac{3 - \sqrt{3}}{6} \approx 0.211325$ (this bounds the tent/W-wave family via $\kappa(Q)$, without bounding arbitrary non-tent line covers or fractional completions).
+Write $M_m(Q)$ for the centered moment of a placement on an $m\times m$ board
+with indices starting at zero. Each queen contributes the sum of its two
+absolute diagonal offsets, so
 
-## Module Architecture
+$$
+M_m(Q)=\sum_{(r,c)\in Q}\max(|2r-(m-1)|,|2c-(m-1)|)
+=\sum_{(r,c)\in Q}\bigl(|c-r|+|r+c-(m-1)|\bigr).
+$$
 
-| Module | Contents |
+Shift a full placement $Q$ by $(s,s)$ into a board of size $n=2s+m$ or
+$n=2s+m+1$. A completion would have to place $n-m$ more queens on
+unattacked squares. Assign nonnegative weights to the lines so that every
+such square receives at least one unit of weight. Since each line can
+meet at most one new queen, a total weight below $n-m$ rules out completion.
+
+The slope $33/10$ line weighting in [AsymptoticUpperBound.lean](AsymptoticUpperBound.lean)
+gives a test for any full central placement. Set $D=2s+m-1$. For $m\ge1$
+and $33(m-1)\le10D$, the theorem
+`queensCompletionThreshold_lt_of_central_moment` gives $\mathrm{qc}(n)<m$ whenever
+
+$$
+2178(s^2+M_m(Q))+400D^2+1088 < 660D(D+m).
+$$
+
+The test includes the cost of covering an extra row and column. A smaller
+moment makes the test easier to satisfy.
+
+### Scaling a 59-queen placement
+
+The explicit list in [LowMomentCompletion.lean](LowMomentCompletion.lean)
+has moment $2190$. Lean checks the board bounds and distinctness of all
+rows, columns, diagonals and anti-diagonals directly from the list.
+
+For $k=6q+1$, replace every queen $(a,b)$ of a template $T$ of side $L$
+by the $k$ squares $(ak+i,bk+(2i\bmod k))$ for $0\le i<k$.
+[PolyaProductQueens.lean](PolyaProductQueens.lean) proves that a full
+template gives a full product. [ProductMoment.lean](ProductMoment.lean)
+proves for every nonattacking template, including partial ones,
+
+$$
+3M_{Lk}(T\otimes S_k)\le (3M_L(T)+2)k^2-2.
+$$
+
+On a block off a given main diagonal, the corresponding absolute offset
+is affine and its sum scales by $k^2$. At most one occupied block lies on
+each main diagonal. Their combined correction is bounded by the correction
+in the previously evaluated 13-queen product, which occupies both diagonals.
+
+For $m=59k$ the product therefore satisfies
+$10443M_m\le6572m^2-6962$. This lowers the upper coefficient for $M_m/m^2$
+from $320/507\approx0.631164$ to $6572/10443\approx0.629321$.
+Consecutive product sizes differ by $354$. Choosing $m$ in
+$[921n/4349+2,921n/4349+356)$ gives both the moment test and the claimed
+affine bound. The proof uses integer arithmetic throughout the construction.
+
+## How far the moment test can go
+
+[MomentDual.lean](MomentDual.lean) proves a bound in the opposite direction
+for every full placement $Q$ of side $m$,
+
+$$
+377m^2\le600M_m(Q)+400.
+$$
+
+This raises the asymptotic lower bound for the normalized moment from
+$5/8$ to $377/600\approx0.628333$. The proof assigns piecewise linear
+potentials to rows, columns and diagonals. At each square the two axis
+potentials together cost at most 600 times its moment contribution plus
+the two diagonal potentials. Every row and column occurs exactly once,
+and each nonnegative diagonal potential occurs at most once. Summing
+the resulting inequality gives the bound with error $948$. Applying it
+to a product of scale $25$ and using integrality reduces the error to $400$.
+
+The theorem `central_moment_test_barrier` allows any real slope $\alpha$
+and drops the rounding cost. With the same board sizes, $n\ge3$ and $m\ge1$,
+it proves
+
+$$
+\alpha^2(s^2+M_m(Q))+2D^2 < \alpha D(D+m)
+\quad\Longrightarrow\quad
+75(n-3m)^2<223m^2.
+$$
+
+Thus this test requires $m/n>1/(3+\sqrt{223/75})\approx0.21166997$.
+This restriction applies only to the displayed test. It gives no lower
+bound on $\mathrm{qc}(n)$ and leaves open other line weightings and placements.
+
+## Lean entry points
+
+| Module | Main declarations |
 | --- | --- |
-| `Basic.lean` | Definitions of `QueensAttack`, `IsPartialQueensConfig`, `IsFullQueensConfig`, `IsCompletableQueensConfig`, and `queensCompletionThreshold`, witness upper-bound lemma, and small-board sanity checks (`qc(4) = 0`, `1 ≤ qc(5)`) |
-| `LineWeighting.lean` | Integer-scaled line-weighting non-completability criterion (`not_completable_of_line_weighting`) and universal five-eighths `L∞`-moment lower bound (`five_eighths_linf_moment_lower_bound`) |
-| `PolyaProductQueens.lean` | General Pólya modular-knight product theorem (`isFullQueensConfig_polyaProduct`), `concentricThirteenTemplate`, and exact moment polynomial (`queensLinfMoment_polyaThirteen`) |
-| `AsymptoticUpperBound.lean` | Four-quadrant W-wave/tent coverage (`tentWave_covers_unattacked_odd`), discrete weight summation (`oddBoard_totalWeight_bound`), odd-to-even border lift (`not_completable_succ_of_line_weighting_slack`), and unconditional `qc(n) < (53 / 250) n` bounds (`queensCompletionThreshold_lt_fiftyThree_over_twoHundredFifty_of_ge`, `eventually_queensCompletionThreshold_lt_fiftyThree_over_twoHundredFifty`) |
-| `Questions.lean` | `@[open_question]` frontier entries for the settled `0.212 n` bound, `5 / 8` `L∞`-moment lower bound, Pólya product theorem, and open sub-`0.20 n` and limit-existence problems |
-
-## References
-
-* F. Nauck (1850), *Briefwechsel mit allen für alle*, Illustrirte Zeitung 15(377), 182.
-* I. P. Gent, C. Jefferson, and P. Nightingale (2017), *Complexity of n-queens completion*, J. Artif. Intell. Res. 59:815–848.
-* S. Glock, D. Munhá Correia, B. Sudakov, and I. Vukadinović (2022), *On the n-queens completion threshold* (`n / 60 ≤ qc(n) ≤ 0.241 n`).
-* H. M. Nielsen (2026), *Improved asymptotic upper bound on the n-queens completion threshold*, `arXiv:2606.24400v1` (`qc(n) < 0.216 n`).
+| [Basic](Basic.lean) | `queensCompletionThreshold`, `queensCompletionThreshold_lt_of_not_completable` |
+| [LineWeighting](LineWeighting.lean) | `not_completable_of_line_weighting`, `five_eighths_linf_moment_lower_bound` |
+| [PolyaProductQueens](PolyaProductQueens.lean) | `isFullQueensConfig_polyaProduct`, `queensLinfMoment_polyaThirteen` |
+| [AsymptoticUpperBound](AsymptoticUpperBound.lean) | `queensCompletionThreshold_lt_of_central_moment`, `queensCompletionThreshold_lt_fiftyThree_over_twoHundredFifty_of_ge` |
+| [ProductMoment](ProductMoment.lean) | `queensLinfMoment_polyaProduct_le` |
+| [LowMomentCompletion](LowMomentCompletion.lean) | `queensCompletionThreshold_affine`, `queensCompletionThreshold_lt_of_lowMomentTemplate`, `eventually_queensCompletionThreshold_lt_of_lowMomentTemplate` |
+| [MomentDual](MomentDual.lean) | `queensLinfMoment_dual_lower_bound`, `central_moment_test_barrier` |
+| [Questions](Questions.lean) | Open questions on a bound below $0.20n$ and convergence of $\mathrm{qc}(n)/n$ |
