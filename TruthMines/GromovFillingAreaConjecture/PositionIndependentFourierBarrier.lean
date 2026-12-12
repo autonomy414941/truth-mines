@@ -4,13 +4,14 @@ import Mathlib.Analysis.Real.Pi.Bounds
 import Mathlib.Algebra.BigOperators.Intervals
 
 /-!
-# Universal All-Pair Position-Independent Diagonal-SDP Fourier Barrier
+# Universal Finite-`n` Position-Independent Diagonal-SDP Fourier Barrier
 
-Proves the **exact all-`n` position-independent diagonal-SDP ceiling** for Gromov's Filling Area
-Conjecture, showing that Chen-Li-Zhong's constant `14 ζ(3) / π ≈ 5.35677` (`arXiv:2609.08251`)
-is the **exact supremum across all `n ≥ 2`, all real skew-symmetric matrices `W ∈ 𝔰𝔬(n)`, and all
-diagonal-SDP witnesses `D`** (`D + i W ⪰ 0`) of any position-independent (`1`-bin) antipodal
-coarea bound.
+Proves the **exact finite-`n` position-independent diagonal-SDP optimum** `posIndepSdpBarrierSeq n`
+for every pair count `n ≥ 2` across all real skew-symmetric matrices `W ∈ 𝔰𝔬(n)` and all
+diagonal-SDP witnesses `D` (`D + i W ⪰ 0`), together with the strict all-`n` upper bound
+`posIndepSdpBarrierSeq n < (16 / π³) * oddReciprocalCubePartialSum (n / 2) < 5429 / 10000`
+(whose external continuum limit as `n → ∞` corresponds to Chen-Li-Zhong's constant
+`14 ζ(3) / π³ ≈ 0.5427545`, i.e. area multiplier `14 ζ(3) / π ≈ 5.35677`, `arXiv:2609.08251`).
 
 ## Main pure-kernel results
 
