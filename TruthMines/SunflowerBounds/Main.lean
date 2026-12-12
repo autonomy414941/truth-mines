@@ -2974,7 +2974,7 @@ lemma anchor_cover_double_count {α : Type*} [DecidableEq α]
     _ = ∑ T ∈ M, ((closedNeighborhood F T).card + (privateFamily F M T).card) :=
         Finset.sum_add_distrib.symm
 
-private lemma exists_max_matching {α : Type*} [DecidableEq α]
+lemma exists_max_matching {α : Type*} [DecidableEq α]
     (F : Finset (Finset α)) :
     ∃ M₀ ⊆ F, IsSetMatching M₀ ∧ ∀ M ⊆ F, IsSetMatching M → M.card ≤ M₀.card := by
   classical
@@ -2989,7 +2989,7 @@ private lemma exists_max_matching {α : Type*} [DecidableEq α]
   intro M hMF hMatch
   exact hMax M (Finset.mem_filter.mpr ⟨Finset.mem_powerset.mpr hMF, hMatch⟩)
 
-private lemma insert_isSetMatching {α : Type*} [DecidableEq α]
+lemma insert_isSetMatching {α : Type*} [DecidableEq α]
     {A : Finset α} {M : Finset (Finset α)}
     (hMatch : IsSetMatching M) (hDisj : ∀ T ∈ M, Disjoint A T) :
     IsSetMatching (insert A M) := by
@@ -3002,7 +3002,7 @@ private lemma insert_isSetMatching {α : Type*} [DecidableEq α]
   · exact (hDisj X hXM).symm
   · exact hMatch hXM hYM hne
 
-private lemma notMem_of_nonempty_disjoint {α : Type*}
+lemma notMem_of_nonempty_disjoint {α : Type*}
     {A : Finset α} {M : Finset (Finset α)}
     (hne : A.Nonempty) (hDisj : ∀ T ∈ M, Disjoint A T) : A ∉ M := by
   intro hm
