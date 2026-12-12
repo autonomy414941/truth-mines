@@ -24,7 +24,7 @@ def stretch (p w : Nat) : Nat → Nat
     let v := stretch p w n
     v ||| (v <<< (p*2^n))
 
-private theorem bit_stretch {p w n i : Nat} (h : (stretch p w n).testBit i) :
+theorem bit_stretch {p w n i : Nat} (h : (stretch p w n).testBit i) :
     w.testBit (i%p) := by
   induction n generalizing i with
   | zero =>
@@ -66,7 +66,7 @@ def seen (k w : Nat) : Nat :=
   let v := spread w k.log2
   v ||| (v >>> (k-2^k.log2))
 
-private theorem bit_seen {k w x : Nat} (hk : 0 < k) (h : (seen k w).testBit x) :
+theorem bit_seen {k w x : Nat} (hk : 0 < k) (h : (seen k w).testBit x) :
     ∃ i < k, w.testBit (x+i) := by
   have le := Nat.log2_self_le (by omega : k ≠ 0)
   simp only [seen, Nat.testBit_or, Bool.or_eq_true, Nat.testBit_shiftRight] at h
