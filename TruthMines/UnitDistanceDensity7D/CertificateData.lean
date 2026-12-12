@@ -1,82 +1,89 @@
 import TruthMines.UnitDistanceDensity7D.IntervalChecker
 
 /-!
-# Kernel-Checked Global Rational Planar-Hypermetric Certificate Data for `m₁(ℝ⁷) ≤ 1833 / 200000`
+# Collinear triples for the seven-dimensional density bound
 
-Defines `cert7DGlobal : GlobalCert7D` (`B = 9165000000 / 10^12 = 1833 / 200000 = 0.009165`) using
-four planar integer hypermetric configurations with rational coordinates. The certificate uses their
-18 distinct positive pairwise distances and the unit radius, with `cCos = 0` and tail cutoff
-`tTail = 336`. The theorem `cert7DGlobal_valid` verifies
-`checkGlobalCert7D cert7DGlobal = true` in the Lean 4 kernel via `decide +kernel`.
+Each pair of positive gaps `i, j` gives the points `0, i/75, (i+j)/75` with signs
+`+1, -1, +1`. Its contribution to the dual profile, before multiplication by the weight, is
+`Ω₇(it/75) + Ω₇(jt/75) - Ω₇((i+j)t/75) - 1`.
 -/
 
 set_option autoImplicit false
 
 namespace TruthMines.UnitDistanceDensity7D
 
+/-- A collinear triple with the radius indices of its two gaps and their sum. -/
+private def triple (i j weight left right total : Nat) : RawPlanarCut where
+  arity := 3
+  coordDen := 75
+  pts := [(sZero, sZero), (sOfNat i, sZero), (sOfNat (Nat.add i j), sZero)]
+  bs := [sOfNat 1, ⟨true, 1⟩, sOfNat 1]
+  weightNum := weight
+  distIdxMat := [[0, left, total], [left, 0, right], [total, right, 0]]
+
 def cert7DCuts : List RawPlanarCut := [
-  -- pythT(1,17,125/128)
-  { arity := 4, coordDen := 3712,
-    pts := [(⟨true, 425⟩, ⟨false, 0⟩), (⟨false, 425⟩, ⟨false, 0⟩), (⟨false, 0⟩, ⟨false, 3600⟩), (⟨false, 0⟩, ⟨false, 0⟩)],
-    bs := [⟨false, 1⟩, ⟨false, 1⟩, ⟨false, 1⟩, ⟨true, 1⟩],
-    weightNum := 4854120817,
-    distIdxMat := [[0, 16, 18, 11], [16, 0, 18, 11], [18, 18, 0, 17], [11, 11, 17, 0]] },
-  -- chain5(14/256)
-  { arity := 5, coordDen := 128,
-    pts := [(⟨false, 0⟩, ⟨false, 0⟩), (⟨false, 7⟩, ⟨false, 0⟩), (⟨false, 14⟩, ⟨false, 0⟩), (⟨false, 21⟩, ⟨false, 0⟩), (⟨false, 28⟩, ⟨false, 0⟩)],
-    bs := [⟨false, 1⟩, ⟨true, 1⟩, ⟨false, 1⟩, ⟨true, 1⟩, ⟨false, 1⟩],
-    weightNum := 1066003518,
-    distIdxMat := [[0, 5, 10, 13, 15], [5, 0, 5, 10, 13], [10, 5, 0, 5, 10], [13, 10, 5, 0, 5], [15, 13, 10, 5, 0]] },
-  -- chain9(7/256)
-  { arity := 9, coordDen := 256,
-    pts := [(⟨false, 0⟩, ⟨false, 0⟩), (⟨false, 7⟩, ⟨false, 0⟩), (⟨false, 14⟩, ⟨false, 0⟩), (⟨false, 21⟩, ⟨false, 0⟩), (⟨false, 28⟩, ⟨false, 0⟩), (⟨false, 35⟩, ⟨false, 0⟩), (⟨false, 42⟩, ⟨false, 0⟩), (⟨false, 49⟩, ⟨false, 0⟩), (⟨false, 56⟩, ⟨false, 0⟩)],
-    bs := [⟨false, 1⟩, ⟨true, 1⟩, ⟨false, 1⟩, ⟨true, 1⟩, ⟨false, 1⟩, ⟨true, 1⟩, ⟨false, 1⟩, ⟨true, 1⟩, ⟨false, 1⟩],
-    weightNum := 261833481,
-    distIdxMat := [[0, 2, 5, 8, 10, 12, 13, 14, 15], [2, 0, 2, 5, 8, 10, 12, 13, 14], [5, 2, 0, 2, 5, 8, 10, 12, 13], [8, 5, 2, 0, 2, 5, 8, 10, 12], [10, 8, 5, 2, 0, 2, 5, 8, 10], [12, 10, 8, 5, 2, 0, 2, 5, 8], [13, 12, 10, 8, 5, 2, 0, 2, 5], [14, 13, 12, 10, 8, 5, 2, 0, 2], [15, 14, 13, 12, 10, 8, 5, 2, 0]] },
-  -- chain7(4/256)
-  { arity := 7, coordDen := 64,
-    pts := [(⟨false, 0⟩, ⟨false, 0⟩), (⟨false, 1⟩, ⟨false, 0⟩), (⟨false, 2⟩, ⟨false, 0⟩), (⟨false, 3⟩, ⟨false, 0⟩), (⟨false, 4⟩, ⟨false, 0⟩), (⟨false, 5⟩, ⟨false, 0⟩), (⟨false, 6⟩, ⟨false, 0⟩)],
-    bs := [⟨false, 1⟩, ⟨true, 1⟩, ⟨false, 1⟩, ⟨true, 1⟩, ⟨false, 1⟩, ⟨true, 1⟩, ⟨false, 1⟩],
-    weightNum := 67179408,
-    distIdxMat := [[0, 1, 3, 4, 6, 7, 9], [1, 0, 1, 3, 4, 6, 7], [3, 1, 0, 1, 3, 4, 6], [4, 3, 1, 0, 1, 3, 4], [6, 4, 3, 1, 0, 1, 3], [7, 6, 4, 3, 1, 0, 1], [9, 7, 6, 4, 3, 1, 0]] }
+  triple 1 14 1019133143 1 14 15,
+  triple 2 13 1081156846 2 13 15,
+  triple 3 12 1013046026 3 12 15,
+  triple 4 12 1114163908 4 12 16,
+  triple 5 11 1009125057 5 11 16,
+  triple 6 10 1101968715 6 10 16,
+  triple 7 9 713811517 7 9 16,
+  triple 8 8 193998694 8 8 16,
+  triple 7 10 533092191 7 10 17,
+  triple 8 9 820172506 8 9 17
 ]
 
 def cert7DRadii : List RationalRadius := [
-  { rNum := 1, rDen := 64, rHi := 4398046511104, alpha := ⟨false, 806152896⟩ },
-  { rNum := 7, rDen := 256, rHi := 7696581394432, alpha := ⟨false, 4189335696⟩ },
-  { rNum := 1, rDen := 32, rHi := 8796093022208, alpha := ⟨true, 671794080⟩ },
-  { rNum := 3, rDen := 64, rHi := 13194139533312, alpha := ⟨false, 537435264⟩ },
-  { rNum := 7, rDen := 128, rHi := 15393162788864, alpha := ⟨false, 4862359410⟩ },
-  { rNum := 1, rDen := 16, rHi := 17592186044416, alpha := ⟨true, 403076448⟩ },
-  { rNum := 5, rDen := 64, rHi := 21990232555520, alpha := ⟨false, 268717632⟩ },
-  { rNum := 21, rDen := 256, rHi := 23089744183296, alpha := ⟨false, 3142001772⟩ },
-  { rNum := 3, rDen := 32, rHi := 26388279066624, alpha := ⟨true, 134358816⟩ },
-  { rNum := 7, rDen := 64, rHi := 30786325577728, alpha := ⟨true, 9014355918⟩ },
-  { rNum := 425, rDen := 3712, rHi := 32227064952055, alpha := ⟨false, 19416483268⟩ },
-  { rNum := 35, rDen := 256, rHi := 38482906972160, alpha := ⟨false, 2094667848⟩ },
-  { rNum := 21, rDen := 128, rHi := 46179488366592, alpha := ⟨false, 2693013186⟩ },
-  { rNum := 49, rDen := 256, rHi := 53876069761024, alpha := ⟨false, 1047333924⟩ },
-  { rNum := 7, rDen := 32, rHi := 61572651155456, alpha := ⟨true, 2655673998⟩ },
-  { rNum := 425, rDen := 1856, rHi := 64454129904110, alpha := ⟨true, 9708241634⟩ },
-  { rNum := 225, rDen := 232, rHi := 272982197240937, alpha := ⟨false, 9708241634⟩ },
-  { rNum := 125, rDen := 128, rHi := 274877906944000, alpha := ⟨true, 19416483268⟩ },
-  { rNum := 1, rDen := 1, rHi := 281474976710656, alpha := ⟨false, 2306704425564⟩ }
+  ⟨1, 75, 3752999689475, ⟨false, 2038266286⟩⟩,
+  ⟨2, 75, 7505999378950, ⟨false, 2162313692⟩⟩,
+  ⟨1, 25, 11258999068426, ⟨false, 2026092052⟩⟩,
+  ⟨4, 75, 15011998757901, ⟨false, 2228327816⟩⟩,
+  ⟨1, 15, 18764998447377, ⟨false, 2018250114⟩⟩,
+  ⟨2, 25, 22517998136852, ⟨false, 2203937430⟩⟩,
+  ⟨7, 75, 26270997826327, ⟨false, 2493807416⟩⟩,
+  ⟨8, 75, 30023997515803, ⟨false, 2416339788⟩⟩,
+  ⟨3, 25, 33776997205278, ⟨false, 3067968046⟩⟩,
+  ⟨2, 15, 37529996894754, ⟨false, 3270121812⟩⟩,
+  ⟨11, 75, 41282996584229, ⟨false, 2018250114⟩⟩,
+  ⟨4, 25, 45035996273704, ⟨false, 4254419868⟩⟩,
+  ⟨13, 75, 48788995963180, ⟨false, 2162313692⟩⟩,
+  ⟨14, 75, 52541995652655, ⟨false, 2038266286⟩⟩,
+  ⟨1, 5, 56294995342131, ⟨true, 6226672030⟩⟩,
+  ⟨16, 75, 60047995031606, ⟨true, 8266135782⟩⟩,
+  ⟨17, 75, 63800994721082, ⟨true, 2706529394⟩⟩,
+  ⟨1, 1, 281474976710656, ⟨false, 2295060034268⟩⟩
 ]
 
+/-- Rational witness for `m₁(ℝ⁷) ≤ 1143 / 125000`. -/
 def cert7DGlobal : GlobalCert7D where
-  bBoundNum := 9165000000
-  c7 := ⟨false, 1153352212782⟩
-  c5 := ⟨true, 390115551492⟩
-  c3 := ⟨false, 232457459527⟩
-  z0_2 := 1859999998
-  mQuadUb := 322333674160
-  errG := 444829183082724
-  errL := 5253160172845786
-  tTail := 336
+  bBoundNum := 9144000000
+  c7 := ⟨false, 1147530017134⟩
+  c5 := ⟨true, 389349374282⟩
+  c3 := ⟨false, 232676056265⟩
+  z0_2 := 1088662794
+  mQuadUb := 319449900239
+  errG := 439813973888480
+  errL := 5155253649146062
+  tTail := 512
   cuts := cert7DCuts
   rads := cert7DRadii
 
 theorem cert7DGlobal_valid : checkGlobalCert7D cert7DGlobal = true := by
   decide +kernel
+
+/-- Join separately checked lists of half-widths at their common endpoint.
+This lets the kernel check a long band in smaller pieces. -/
+theorem checkBandChain_append {cert : GlobalCert7D} {a b c : Nat} {xs ys : List Nat}
+    (hx : checkBandChain cert a b xs = true) (hy : checkBandChain cert b c ys = true) :
+    checkBandChain cert a c (xs ++ ys) = true := by
+  induction xs generalizing a with
+  | nil =>
+    have hab : a = b := Nat.eq_of_beq_eq_true hx
+    subst a
+    exact hy
+  | cons h hs ih =>
+    simp only [List.cons_append, checkBandChain, Bool.and_eq_true] at hx ⊢
+    exact ⟨hx.1, ih hx.2⟩
 
 end TruthMines.UnitDistanceDensity7D

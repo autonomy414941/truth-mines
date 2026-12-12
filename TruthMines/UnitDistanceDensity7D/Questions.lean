@@ -4,11 +4,8 @@ import TruthMines.UnitDistanceDensity7D.MainBound
 /-!
 # Named Questions and Frontier for 7D Unit-Distance-Avoiding Density and Chromatic Number
 
-Registers the settled unconditional upper bounds `m₁(ℝ⁷) ≤ 1833 / 200000` (`= 0.009165 < 917 / 100000`)
-and `upperCubeDensity A ≤ 917 / 100000` (`= 0.009170`) together with the measurable chromatic lower
-bound `110 ≤ measurableChromaticNumber` (`χ_m(ℝ⁷) ≥ 110`), alongside open follow-up questions in
-`#frontier` (`m₁(ℝ⁷) < 1 / 110` for `χ_m(ℝ⁷) ≥ 111`, and `m₁(ℝ⁷) ≤ 1 / 200` toward the `E₇`
-half-radius ball-packing lower bound `π³ / 13440 ≈ 0.0023070`).
+The density bound `1143 / 125000` improves on `1833 / 200000`. The strict
+threshold `1 / 110` needed for the next coloring bound remains open.
 -/
 
 set_option autoImplicit false
@@ -18,6 +15,16 @@ namespace TruthMines.UnitDistanceDensity7D
 open MeasureTheory
 
 /-! ## Settled questions -/
+
+/-- The supremum of centered-cube upper densities of Lebesgue-measurable
+unit-distance-avoiding sets in `ℝ⁷` is at most `1143 / 125000`. -/
+@[open_question, search_keys "unit-distance-avoiding sets R^7" "m_1(R^7)" "1143/125000"]
+def UnitDistanceDensity7DBound1143Div125000 : Prop :=
+  unitDistanceSupremeDensity ≤ 1143 / 125000
+
+theorem unitDistanceDensity7DBound1143Div125000_proved :
+    UnitDistanceDensity7DBound1143Div125000 :=
+  unitDistanceSupremeDensity_le_1143_div_125000
 
 /-- **Unconditional `1833 / 200000 = 0.009165` Upper Bound on `m₁(ℝ⁷)`**:
 The supremum `unitDistanceSupremeDensity` of centered-cube upper densities over all
