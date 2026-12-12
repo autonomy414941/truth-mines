@@ -8,9 +8,11 @@ axioms come directly from Lean's kernel environment rather than regex scraping
 or stdout parsing.
 
 In `--compiled` mode, up-to-date Lake `.olean` artifacts and `.trace` logs
-(verified via `lake build --no-build`) are audited in a single Lean batch
-process; stale, unbuilt, synthetic-trace, or non-Lake files automatically fall
-back to source elaboration.
+(verified via `lake build --no-build`) are audited across bounded Lean batch
+processes (`--compiled-batch-size`); stale, unbuilt, synthetic-trace, or
+non-Lake files automatically fall back to source elaboration unless
+`--require-compiled` is set (which fails Lake-managed files fast instead of
+falling back while still allowing standalone non-Lake files).
 """
 
 from __future__ import annotations
@@ -31,6 +33,7 @@ ALLOWED_AXIOMS = frozenset({"propext", "Classical.choice", "Quot.sound"})
 BROAD_IMPORTS = frozenset({"Mathlib", "FormalConjecturesUtil"})
 AUDIT_SCRIPT = pathlib.Path(__file__).resolve().with_name("audit_env.lean")
 MAX_FRESHNESS_PROBES = 32
+DEFAULT_COMPILED_BATCH_SIZE = 64
 
 
 @dataclasses.dataclass(frozen=True)
@@ -60,6 +63,53 @@ class _CompiledCandidate:
     module: str
     olean_path: pathlib.Path
     trace_path: pathlib.Path
+
+
+@dataclasses.dataclass(frozen=True)
+class _FallbackDetail:
+    error: str
+    exit_code: int = 1
+    wall_seconds: float = 0.0
+    stdout: str = ""
+    stderr: str = ""
+
+
+def _decode_subprocess_output(data: str | bytes | None) -> str:
+    if data is None:
+        return ""
+    if isinstance(data, bytes):
+        return data.decode("utf-8", errors="replace")
+    return data
+
+
+def _compiled_failure_result(
+    file_path: pathlib.Path,
+    *,
+    requested: tuple[str, ...],
+    lean_version: str | None,
+    error: str,
+    wall_seconds: float = 0.0,
+    exit_code: int = 1,
+    stdout: str = "",
+    stderr: str = "",
+) -> VerificationResult:
+    return VerificationResult(
+        file=str(file_path),
+        passed=False,
+        mode="lake-compiled",
+        lean_version=lean_version,
+        wall_seconds=round(wall_seconds, 3),
+        exit_code=exit_code,
+        theorems=requested,
+        types={},
+        axioms={},
+        disallowed_axioms={},
+        missing_axiom_reports=requested,
+        broad_imports=(),
+        errors=(error,),
+        stdout=stdout,
+        stderr=stderr,
+    )
 
 
 def find_lake_root(file_path: pathlib.Path) -> pathlib.Path | None:
@@ -413,10 +463,10 @@ def _check_modules_up_to_date(
     lake_bin: str,
     modules: list[str],
     timeout_seconds: int,
-) -> tuple[bool, bool]:
-    """Return `(up_to_date, fatal)` from `lake build --no-build <modules...>`."""
+) -> tuple[bool, str | None]:
+    """Return `(up_to_date, fatal_reason)` from `lake build --no-build <modules...>`."""
     if not modules:
-        return True, False
+        return True, None
     try:
         proc = subprocess.run(
             [lake_bin, "build", "--no-build", *modules],
@@ -426,9 +476,11 @@ def _check_modules_up_to_date(
             timeout=timeout_seconds,
             check=False,
         )
-    except (OSError, subprocess.TimeoutExpired):
-        return False, True
-    return proc.returncode == 0, False
+    except subprocess.TimeoutExpired:
+        return False, f"freshness check `lake build --no-build` timed out after {timeout_seconds}s"
+    except OSError as exc:
+        return False, f"freshness check `lake build --no-build` failed to run: {exc}"
+    return proc.returncode == 0, None
 
 
 def _partition_fresh_modules(
@@ -438,36 +490,54 @@ def _partition_fresh_modules(
     timeout_seconds: int,
     *,
     max_probes: int = MAX_FRESHNESS_PROBES,
-) -> tuple[list[_CompiledCandidate], list[_CompiledCandidate]]:
+) -> tuple[list[_CompiledCandidate], list[_CompiledCandidate], dict[pathlib.Path, str]]:
     """Certify up-to-date modules via `lake build --no-build`, isolating stale ones by bisection."""
     probes_used = 0
-    fatal_error = False
+    fatal_reason: str | None = None
+    stale_reasons: dict[pathlib.Path, str] = {}
 
     def split(
         items: list[_CompiledCandidate],
     ) -> tuple[list[_CompiledCandidate], list[_CompiledCandidate]]:
-        nonlocal probes_used, fatal_error
+        nonlocal probes_used, fatal_reason
         if not items:
             return [], []
-        if fatal_error or probes_used >= max_probes:
+        if fatal_reason is not None:
+            for item in items:
+                stale_reasons.setdefault(item.resolved, fatal_reason)
+            return [], list(items)
+        if probes_used >= max_probes:
+            for item in items:
+                stale_reasons.setdefault(
+                    item.resolved,
+                    f"could not certify freshness for module {item.module}: "
+                    f"exceeded maximum `lake build --no-build` probes ({max_probes})",
+                )
             return [], list(items)
         probes_used += 1
         ok, fatal = _check_modules_up_to_date(
             lake_root, lake_bin, [c.module for c in items], timeout_seconds
         )
-        if fatal:
-            fatal_error = True
+        if fatal is not None:
+            fatal_reason = fatal
+            for item in items:
+                stale_reasons.setdefault(item.resolved, fatal)
             return [], list(items)
         if ok:
             return list(items), []
         if len(items) == 1:
+            stale_reasons[items[0].resolved] = (
+                f"compiled Lake artifacts for module {items[0].module} are stale or unbuilt "
+                "(`lake build --no-build` failed)"
+            )
             return [], list(items)
         mid = len(items) // 2
         fresh_l, stale_l = split(items[:mid])
         fresh_r, stale_r = split(items[mid:])
         return fresh_l + fresh_r, stale_l + stale_r
 
-    return split(candidates)
+    fresh, stale = split(candidates)
+    return fresh, stale, stale_reasons
 
 
 def _run_compiled_batch(
@@ -483,10 +553,21 @@ def _run_compiled_batch(
     timeout_seconds: int,
     audit_script: pathlib.Path,
     lean_version: str | None,
-) -> tuple[dict[pathlib.Path, VerificationResult], list[_CompiledCandidate]]:
-    """Audit a batch of certified-fresh Lake modules, splitting on batch import collision."""
+    _timeout_splits_remaining: list[int] | None = None,
+) -> tuple[
+    dict[pathlib.Path, VerificationResult],
+    list[_CompiledCandidate],
+    dict[pathlib.Path, _FallbackDetail],
+]:
+    """Audit a batch of certified-fresh Lake modules, bisecting on import collision or timeout."""
     if not batch:
-        return {}, []
+        return {}, [], {}
+
+    timeout_budget = (
+        _timeout_splits_remaining
+        if _timeout_splits_remaining is not None
+        else [max(8, (len(batch) - 1).bit_length() * 2)]
+    )
 
     manifest_items = [
         {
@@ -535,6 +616,11 @@ def _run_compiled_batch(
     start = time.monotonic()
     raw_batch: dict[str, object] | None = None
     fatal_exec = False
+    timed_out = False
+    exec_error: str | None = None
+    exit_code = 1
+    stdout = ""
+    stderr = ""
 
     try:
         proc = subprocess.run(
@@ -545,6 +631,9 @@ def _run_compiled_batch(
             timeout=timeout_seconds,
             check=False,
         )
+        exit_code = proc.returncode
+        stdout = proc.stdout
+        stderr = proc.stderr
         if out_path.is_file():
             content = out_path.read_text(encoding="utf-8").strip()
             if content:
@@ -553,8 +642,24 @@ def _run_compiled_batch(
                     raw_batch = parsed
         if proc.returncode not in (0, 1, 3):
             raw_batch = None
-    except (OSError, subprocess.TimeoutExpired, json.JSONDecodeError):
+            exec_error = f"compiled batch audit exited with unexpected status {proc.returncode}"
+        elif raw_batch is None:
+            exec_error = f"compiled batch audit produced no valid JSON report (exit code {proc.returncode})"
+    except subprocess.TimeoutExpired as exc:
+        timed_out = True
+        exit_code = -1
+        stdout = _decode_subprocess_output(exc.stdout)
+        stderr = _decode_subprocess_output(exc.stderr)
+        exec_error = f"compiled batch audit timed out after {timeout_seconds}s"
+        raw_batch = None
+    except OSError as exc:
         fatal_exec = True
+        exit_code = -1
+        exec_error = f"failed to run compiled batch audit: {exc}"
+        raw_batch = None
+    except json.JSONDecodeError as exc:
+        fatal_exec = True
+        exec_error = f"invalid JSON from compiled batch audit: {exc}"
         raw_batch = None
     finally:
         for tmp_path in (manifest_path, out_path):
@@ -566,6 +671,7 @@ def _run_compiled_batch(
     batch_wall = time.monotonic() - start
     resolved_map: dict[pathlib.Path, VerificationResult] = {}
     fallback: list[_CompiledCandidate] = []
+    fallback_details: dict[pathlib.Path, _FallbackDetail] = {}
     unresolved: list[_CompiledCandidate] = []
 
     results_obj = raw_batch.get("results") if raw_batch is not None else None
@@ -587,6 +693,16 @@ def _run_compiled_batch(
             continue
         if bool(entry.get("fallback_to_source", False)):
             fallback.append(c)
+            fallback_details[c.resolved] = _FallbackDetail(
+                error=(
+                    f"compiled audit requested source fallback for module {c.module} "
+                    "(synthetic or invalid .trace, .olean mismatch, or header parse error)"
+                ),
+                exit_code=1,
+                wall_seconds=round(batch_wall / max(1, len(batch)), 3),
+                stdout=stdout,
+                stderr=stderr,
+            )
             continue
         compile_ok = bool(entry.get("compile_ok", False))
         resolved_map[c.resolved] = _result_from_raw_report(
@@ -605,9 +721,13 @@ def _run_compiled_batch(
         )
 
     if unresolved:
-        if has_import_collision and not fatal_exec and len(unresolved) > 1:
+        should_split_collision = has_import_collision and not fatal_exec and len(unresolved) > 1
+        should_split_timeout = timed_out and len(unresolved) > 1 and timeout_budget[0] > 0
+        if should_split_collision or should_split_timeout:
+            if should_split_timeout:
+                timeout_budget[0] -= 1
             mid = len(unresolved) // 2
-            res_l, fb_l = _run_compiled_batch(
+            res_l, fb_l, det_l = _run_compiled_batch(
                 lake_root,
                 unresolved[:mid],
                 requested=requested,
@@ -619,8 +739,9 @@ def _run_compiled_batch(
                 timeout_seconds=timeout_seconds,
                 audit_script=audit_script,
                 lean_version=lean_version,
+                _timeout_splits_remaining=timeout_budget,
             )
-            res_r, fb_r = _run_compiled_batch(
+            res_r, fb_r, det_r = _run_compiled_batch(
                 lake_root,
                 unresolved[mid:],
                 requested=requested,
@@ -632,15 +753,38 @@ def _run_compiled_batch(
                 timeout_seconds=timeout_seconds,
                 audit_script=audit_script,
                 lean_version=lean_version,
+                _timeout_splits_remaining=timeout_budget,
             )
             resolved_map.update(res_l)
             resolved_map.update(res_r)
             fallback.extend(fb_l)
             fallback.extend(fb_r)
+            fallback_details.update(det_l)
+            fallback_details.update(det_r)
         else:
-            fallback.extend(unresolved)
+            per_unresolved_wall = round(batch_wall / max(1, len(unresolved)), 3)
+            for c in unresolved:
+                fallback.append(c)
+                if exec_error is not None:
+                    reason = exec_error
+                elif has_import_collision:
+                    batch_err = str(raw_batch.get("batch_error", "")).strip() if raw_batch else ""
+                    reason = (
+                        f"compiled batch audit failed to load module {c.module}: {batch_err}"
+                        if batch_err
+                        else f"compiled batch audit failed to load module {c.module}"
+                    )
+                else:
+                    reason = f"compiled batch audit omitted result for module {c.module}"
+                fallback_details[c.resolved] = _FallbackDetail(
+                    error=reason,
+                    exit_code=exit_code,
+                    wall_seconds=per_unresolved_wall,
+                    stdout=stdout,
+                    stderr=stderr,
+                )
 
-    return resolved_map, fallback
+    return resolved_map, fallback, fallback_details
 
 
 def verify_files(
@@ -652,6 +796,8 @@ def verify_files(
     allow_no_theorems: bool = False,
     standalone: bool = False,
     compiled: bool = False,
+    require_compiled: bool = False,
+    compiled_batch_size: int = DEFAULT_COMPILED_BATCH_SIZE,
     jobs: int = 1,
     lean_bin: str = "lean",
     lake_bin: str = "lake",
@@ -660,90 +806,169 @@ def verify_files(
 ) -> list[VerificationResult]:
     """Verify multiple Lean 4 files, preserving input order.
 
-    When `compiled=True`, certified up-to-date Lake modules are audited in batch
-    via `.olean` + `.trace`, and all other files (unbuilt, stale, synthetic-trace,
-    or standalone) automatically fall back to source elaboration.
+    When `compiled=True` (or `require_compiled=True`), certified up-to-date Lake
+    modules are audited across bounded batches (`compiled_batch_size`) via
+    `.olean` + `.trace`. By default, stale, unbuilt, synthetic-trace, or
+    non-Lake files fall back to source elaboration. When `require_compiled=True`,
+    Lake-managed files fail fast instead of falling back to source elaboration,
+    while standalone non-Lake files still verify in standalone mode.
     """
     paths = list(file_paths)
-    if not paths:
-        return []
     if jobs < 1:
         raise ValueError("jobs must be >= 1")
+    if compiled_batch_size < 1:
+        raise ValueError("compiled_batch_size must be >= 1")
+    if require_compiled and standalone:
+        raise ValueError("require_compiled cannot be combined with standalone")
+    if not paths:
+        return []
 
     requested = tuple(theorems) if theorems else ()
     results: list[VerificationResult | None] = [None] * len(paths)
     version_cache: dict[tuple[tuple[str, ...], pathlib.Path | None], str | None] = {}
     version_lock = threading.Lock()
     source_indices: list[int] = []
+    use_compiled = compiled or require_compiled
 
-    if compiled and not standalone and audit_script.is_file():
-        by_root: dict[pathlib.Path, list[_CompiledCandidate]] = {}
-        seen_by_root: dict[pathlib.Path, set[pathlib.Path]] = {}
-        candidate_indices: dict[pathlib.Path, list[int]] = {}
-
-        for idx, path in enumerate(paths):
-            resolved = path.resolve()
-            if not resolved.is_file():
-                source_indices.append(idx)
-                continue
-            lake_root = find_lake_root(resolved)
-            if lake_root is None:
-                source_indices.append(idx)
-                continue
-            mod_info = _resolve_lake_module(resolved, lake_root)
-            if mod_info is None:
-                source_indices.append(idx)
-                continue
-            mod_name, olean_path, trace_path = mod_info
-            if not (olean_path.is_file() and trace_path.is_file()):
-                source_indices.append(idx)
-                continue
-            candidate_indices.setdefault(resolved, []).append(idx)
-            seen = seen_by_root.setdefault(lake_root, set())
-            if resolved not in seen:
-                seen.add(resolved)
-                by_root.setdefault(lake_root, []).append(
-                    _CompiledCandidate(
-                        file_path=path,
-                        resolved=resolved,
-                        lake_root=lake_root,
-                        module=mod_name,
-                        olean_path=olean_path,
-                        trace_path=trace_path,
+    if use_compiled and not standalone:
+        if not audit_script.is_file():
+            for idx, path in enumerate(paths):
+                resolved = path.resolve()
+                if require_compiled and resolved.is_file() and find_lake_root(resolved) is not None:
+                    results[idx] = _compiled_failure_result(
+                        path,
+                        requested=requested,
+                        lean_version=None,
+                        error=f"missing audit script: {audit_script}",
                     )
+                else:
+                    source_indices.append(idx)
+        else:
+            by_root: dict[pathlib.Path, list[_CompiledCandidate]] = {}
+            seen_by_root: dict[pathlib.Path, set[pathlib.Path]] = {}
+            candidate_indices: dict[pathlib.Path, list[int]] = {}
+
+            for idx, path in enumerate(paths):
+                resolved = path.resolve()
+                if not resolved.is_file():
+                    source_indices.append(idx)
+                    continue
+                lake_root = find_lake_root(resolved)
+                if lake_root is None:
+                    source_indices.append(idx)
+                    continue
+                mod_info = _resolve_lake_module(resolved, lake_root)
+                if mod_info is None:
+                    if require_compiled:
+                        results[idx] = _compiled_failure_result(
+                            path,
+                            requested=requested,
+                            lean_version=None,
+                            error=f"cannot map Lake file to a compiled module: {path}",
+                        )
+                    else:
+                        source_indices.append(idx)
+                    continue
+                mod_name, olean_path, trace_path = mod_info
+                missing_artifacts = [
+                    label
+                    for label, artifact_path in ((".olean", olean_path), (".trace", trace_path))
+                    if not artifact_path.is_file()
+                ]
+                if missing_artifacts:
+                    if require_compiled:
+                        results[idx] = _compiled_failure_result(
+                            path,
+                            requested=requested,
+                            lean_version=None,
+                            error=(
+                                f"compiled Lake artifact(s) missing for module {mod_name} "
+                                f"({', '.join(missing_artifacts)}); build with lake before "
+                                "verifying with --require-compiled"
+                            ),
+                        )
+                    else:
+                        source_indices.append(idx)
+                    continue
+                candidate_indices.setdefault(resolved, []).append(idx)
+                seen = seen_by_root.setdefault(lake_root, set())
+                if resolved not in seen:
+                    seen.add(resolved)
+                    by_root.setdefault(lake_root, []).append(
+                        _CompiledCandidate(
+                            file_path=path,
+                            resolved=resolved,
+                            lake_root=lake_root,
+                            module=mod_name,
+                            olean_path=olean_path,
+                            trace_path=trace_path,
+                        )
+                    )
+
+            for lake_root, candidates in by_root.items():
+                fresh, stale, stale_reasons = _partition_fresh_modules(
+                    lake_root, lake_bin, candidates, timeout_seconds
                 )
+                for c in stale:
+                    if require_compiled:
+                        reason = stale_reasons.get(
+                            c.resolved,
+                            f"compiled Lake artifacts for module {c.module} are not up to date",
+                        )
+                        for idx in candidate_indices[c.resolved]:
+                            results[idx] = _compiled_failure_result(
+                                paths[idx],
+                                requested=requested,
+                                lean_version=None,
+                                error=reason,
+                            )
+                    else:
+                        source_indices.extend(candidate_indices[c.resolved])
 
-        for lake_root, candidates in by_root.items():
-            fresh, stale = _partition_fresh_modules(
-                lake_root, lake_bin, candidates, timeout_seconds
-            )
-            for c in stale:
-                source_indices.extend(candidate_indices[c.resolved])
+                if not fresh:
+                    continue
 
-            if not fresh:
-                continue
-
-            lean_version = _get_lean_version_cached(
-                [lake_bin, "env", lean_bin], lake_root, version_cache, version_lock
-            )
-            compiled_results, batch_fallback = _run_compiled_batch(
-                lake_root,
-                fresh,
-                requested=requested,
-                allowed_axioms=allowed_axioms,
-                allow_broad_mathlib=allow_broad_mathlib,
-                allow_no_theorems=allow_no_theorems,
-                lean_bin=lean_bin,
-                lake_bin=lake_bin,
-                timeout_seconds=timeout_seconds,
-                audit_script=audit_script,
-                lean_version=lean_version,
-            )
-            for resolved, res in compiled_results.items():
-                for idx in candidate_indices[resolved]:
-                    results[idx] = dataclasses.replace(res, file=str(paths[idx]))
-            for c in batch_fallback:
-                source_indices.extend(candidate_indices[c.resolved])
+                lean_version = _get_lean_version_cached(
+                    [lake_bin, "env", lean_bin], lake_root, version_cache, version_lock
+                )
+                for start in range(0, len(fresh), compiled_batch_size):
+                    chunk = fresh[start : start + compiled_batch_size]
+                    compiled_results, batch_fallback, fallback_details = _run_compiled_batch(
+                        lake_root,
+                        chunk,
+                        requested=requested,
+                        allowed_axioms=allowed_axioms,
+                        allow_broad_mathlib=allow_broad_mathlib,
+                        allow_no_theorems=allow_no_theorems,
+                        lean_bin=lean_bin,
+                        lake_bin=lake_bin,
+                        timeout_seconds=timeout_seconds,
+                        audit_script=audit_script,
+                        lean_version=lean_version,
+                    )
+                    for resolved, res in compiled_results.items():
+                        for idx in candidate_indices[resolved]:
+                            results[idx] = dataclasses.replace(res, file=str(paths[idx]))
+                    for c in batch_fallback:
+                        if require_compiled:
+                            detail = fallback_details.get(c.resolved)
+                            for idx in candidate_indices[c.resolved]:
+                                results[idx] = _compiled_failure_result(
+                                    paths[idx],
+                                    requested=requested,
+                                    lean_version=lean_version,
+                                    error=(
+                                        detail.error
+                                        if detail is not None
+                                        else f"compiled batch audit fell back for module {c.module}"
+                                    ),
+                                    wall_seconds=detail.wall_seconds if detail is not None else 0.0,
+                                    exit_code=detail.exit_code if detail is not None else 1,
+                                    stdout=detail.stdout if detail is not None else "",
+                                    stderr=detail.stderr if detail is not None else "",
+                                )
+                        else:
+                            source_indices.extend(candidate_indices[c.resolved])
     else:
         source_indices = list(range(len(paths)))
 
@@ -831,8 +1056,26 @@ def _build_parser() -> argparse.ArgumentParser:
         "--compiled",
         action="store_true",
         help=(
-            "Audit up-to-date Lake .olean artifacts and .trace logs in batch, "
+            "Audit up-to-date Lake .olean artifacts and .trace logs across bounded batches, "
             "automatically falling back to source elaboration for stale, unbuilt, or standalone files."
+        ),
+    )
+    parser.add_argument(
+        "--require-compiled",
+        action="store_true",
+        help=(
+            "Require Lake-managed files to verify in lake-compiled mode; fail fast instead of "
+            "falling back to source elaboration. Implies --compiled; non-Lake files still verify "
+            "in standalone mode."
+        ),
+    )
+    parser.add_argument(
+        "--compiled-batch-size",
+        type=_positive_int,
+        default=DEFAULT_COMPILED_BATCH_SIZE,
+        help=(
+            "Maximum number of Lake modules audited per compiled batch "
+            f"(default: {DEFAULT_COMPILED_BATCH_SIZE})."
         ),
     )
     parser.add_argument(
@@ -849,7 +1092,10 @@ def _build_parser() -> argparse.ArgumentParser:
 
 
 def main(argv: list[str] | None = None) -> int:
-    args = _build_parser().parse_args(argv)
+    parser = _build_parser()
+    args = parser.parse_args(argv)
+    if args.require_compiled and args.standalone:
+        parser.error("--require-compiled cannot be combined with --standalone")
     results = verify_files(
         args.files,
         theorems=args.theorems,
@@ -857,6 +1103,8 @@ def main(argv: list[str] | None = None) -> int:
         allow_no_theorems=args.allow_no_theorems,
         standalone=args.standalone,
         compiled=args.compiled,
+        require_compiled=args.require_compiled,
+        compiled_batch_size=args.compiled_batch_size,
         jobs=args.jobs,
         lean_bin=args.lean_bin,
         lake_bin=args.lake_bin,

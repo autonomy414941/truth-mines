@@ -6,7 +6,7 @@ Runs deterministic local checks over explicit targets or a git diff:
 - Experiment Python verifier AST check (blocks bare `assert` that `-O` would strip)
 - Unsound LRAT checker scan (blocks `drat-trim` `lrat-check` / `c VERIFIED` in experiment scripts)
 - Lean `@[open_question]` search-key checks
-- Lean static hygiene scan (broad imports, suppression directives, `sorry`, `native_decide`, `axiom`)
+- Lean static hygiene scan (missing local `TruthMines.*` imports, broad imports, suppression directives, `sorry`, `native_decide`, `axiom`)
 - Optional execution of experiment verifiers under `python3 -E -B -O`
 - Optional or automatic `frontier/` audit when `frontier/` is touched
 
@@ -27,7 +27,8 @@ import re
 import subprocess
 import sys
 import tokenize
-from collections.abc import Sequence
+from collections import deque
+from collections.abc import Iterable, Iterator, Sequence
 from pathlib import Path
 from typing import Literal
 
@@ -57,7 +58,10 @@ PRIVACY_SCAN_SUFFIXES: frozenset[str] = frozenset(
         ".bib",
     }
 )
-MAX_PRIVACY_SCAN_BYTES = 2 * 1024 * 1024
+_PRIVACY_CHUNK_CHARS = 1024 * 1024
+_PRIVACY_OVERLAP_CHARS = 16 * 1024
+_PRIVACY_BOUNDARY_GUARD_CHARS = 256
+_INLINE_CREDENTIAL_STEMS: tuple[str, ...] = ("key", "token", "secret", "passw")
 DENY_PATTERNS_ENV = "CHECK_SUBMISSION_DENY_PATTERNS"
 SKIPPED_DIR_NAMES: frozenset[str] = frozenset({".git", ".lake", ".venv", "__pycache__", "node_modules"})
 VERIFIER_PREFIXES: tuple[str, ...] = ("verify", "independent", "check")
@@ -141,6 +145,12 @@ _NON_NEWLINE_RE = re.compile(r"[^\n]")
 _LEAN_CODE_TOKEN_RE = re.compile(r'--|/-|r#*"|"|\'')
 _LEAN_BLOCK_TOKEN_RE = re.compile(r"/-|-/")
 _LEAN_STR_TOKEN_RE = re.compile(r'\\.|"', re.DOTALL)
+_LEAN_HEADER_TOP_TOK_RE = re.compile(r"/-|--")
+_LEAN_HEADER_BLK_TOK_RE = re.compile(r"/-|-/")
+_LEAN_HEADER_KEYWORD_RE = re.compile(r"^(?:module|prelude)(?=\s|$)")
+_LEAN_HEADER_IMPORT_RE = re.compile(
+    r"^(?:(?:public|private|meta)\s+)*import\s+(?:all\s+)?(\S+)"
+)
 
 
 @dataclasses.dataclass(frozen=True)
@@ -401,14 +411,123 @@ def _scan_raw_lean_directives(text: str, rel_path: str) -> list[Finding]:
     return findings
 
 
+def _extract_lean_header_imports_from_lines(lines: Iterable[str]) -> list[tuple[int, str]]:
+    """Return `(1-based line, module)` pairs from a Lean file's import header."""
+    imports: list[tuple[int, str]] = []
+    depth = 0
+    for lineno, raw in enumerate(lines, start=1):
+        out: list[str] = []
+        pos = 0
+        while True:
+            tok_re = _LEAN_HEADER_TOP_TOK_RE if depth == 0 else _LEAN_HEADER_BLK_TOK_RE
+            match = tok_re.search(raw, pos)
+            if match is None:
+                break
+            if depth == 0:
+                out.append(raw[pos : match.start()])
+                if match.group(0) == "--":
+                    pos = len(raw)
+                    break
+                depth = 1
+            else:
+                depth += 1 if match.group(0) == "/-" else -1
+                if depth == 0:
+                    out.append(" ")
+            pos = match.end()
+        if depth == 0:
+            out.append(raw[pos:])
+        rest = "".join(out).strip()
+        while rest:
+            kw_match = _LEAN_HEADER_KEYWORD_RE.match(rest)
+            if kw_match is not None:
+                rest = rest[kw_match.end() :].lstrip()
+                continue
+            imp_match = _LEAN_HEADER_IMPORT_RE.match(rest)
+            if imp_match is not None:
+                imports.append((lineno, imp_match.group(1)))
+                rest = rest[imp_match.end() :].lstrip()
+                continue
+            return imports
+    return imports
+
+
+def extract_lean_header_imports(text: str) -> list[tuple[int, str]]:
+    """Return `(1-based line, module)` pairs from a Lean source string's import header."""
+    return _extract_lean_header_imports_from_lines(text.splitlines())
+
+
+def _extract_lean_header_imports_file(path: Path) -> list[tuple[int, str]]:
+    with path.open("r", encoding="utf-8") as fh:
+        return _extract_lean_header_imports_from_lines(fh)
+
+
+def _resolve_local_truthmines_import(root: Path, mod: str) -> Path | None:
+    """Return expected `.lean` file path for a local `TruthMines` module, or None if malformed."""
+    parts = mod.split(".")
+    if not parts or parts[0] != "TruthMines":
+        return None
+    if any(not part or part in {".", ".."} or "/" in part or "\\" in part for part in parts):
+        return None
+    return root.joinpath(*parts).with_suffix(".lean")
+
+
+def _check_local_truthmines_imports_in_header(
+    root: Path,
+    rel_path: str,
+    header_imports: Sequence[tuple[int, str]],
+) -> tuple[list[Finding], list[Path]]:
+    """Validate local `TruthMines.*` imports in one file header; return `(findings, existing_deps)`."""
+    findings: list[Finding] = []
+    existing_deps: list[Path] = []
+    for lineno, mod in header_imports:
+        if mod != "TruthMines" and not mod.startswith("TruthMines."):
+            continue
+        dep = _resolve_local_truthmines_import(root, mod)
+        if dep is None:
+            findings.append(
+                Finding(
+                    check="lean_static",
+                    severity="error",
+                    path=rel_path,
+                    line=lineno,
+                    message=(
+                        f"Malformed local import `{mod}`: expected a valid `TruthMines.*` module path."
+                    ),
+                )
+            )
+            continue
+        if not dep.is_file():
+            expected_rel = _rel_posix(root, dep)
+            findings.append(
+                Finding(
+                    check="lean_static",
+                    severity="error",
+                    path=rel_path,
+                    line=lineno,
+                    message=(
+                        f"Missing local import `{mod}`: expected `{expected_rel}` does not exist."
+                    ),
+                )
+            )
+            continue
+        existing_deps.append(dep)
+    return findings, existing_deps
+
+
 def check_lean_static_text(
     text: str,
     rel_path: str,
     *,
     stripped_text: str | None = None,
+    root: Path | None = None,
 ) -> list[Finding]:
     """Run static Lean hygiene checks on a single file's text."""
     findings = _scan_raw_lean_directives(text, rel_path)
+    if root is not None:
+        local_findings, _ = _check_local_truthmines_imports_in_header(
+            root, rel_path, extract_lean_header_imports(text)
+        )
+        findings.extend(local_findings)
     stripped = strip_lean_comments_and_strings(text) if stripped_text is None else stripped_text
 
     for lineno, line in enumerate(stripped.splitlines(), start=1):
@@ -500,8 +619,162 @@ def load_extra_deny_patterns(
     return tuple(patterns)
 
 
-def _line_number_at(text: str, offset: int) -> int:
-    return text.count("\n", 0, offset) + 1
+def _should_scan_privacy_rule(
+    rule_name: str,
+    window: str,
+    *,
+    has_slash: bool,
+    has_users: bool,
+    has_underscore: bool,
+    folded_cache: list[str | None],
+) -> bool:
+    """Sound literal prefilter for built-in privacy rules to skip impossible regex scans."""
+    if rule_name == "unix_home_path":
+        return has_slash and ("/home/" in window or (has_users and "/Users/" in window))
+    if rule_name == "windows_home_path":
+        return has_users and ":" in window
+    if rule_name == "private_key_header":
+        return "PRIVATE KEY-----" in window
+    if rule_name == "github_token":
+        return has_underscore and ("gh" in window or "github_pat_" in window)
+    if rule_name == "api_secret_sk":
+        return "sk-" in window
+    if rule_name == "google_api_key":
+        return "AIza" in window
+    if rule_name == "aws_access_key":
+        return "AKIA" in window
+    if rule_name == "inline_credential":
+        if not ((":" in window or "=" in window) and ('"' in window or "'" in window)):
+            return False
+        folded = folded_cache[0]
+        if folded is None:
+            # Every inline_credential keyword contains one of these 'i'-free stems,
+            # avoiding Unicode casefold mismatches on dotless/dotted 'i' in re.IGNORECASE.
+            folded = window.lower() if window.isascii() else window.casefold()
+            folded_cache[0] = folded
+        return any(stem in folded for stem in _INLINE_CREDENTIAL_STEMS)
+    return True
+
+
+def _iter_window_matches(
+    pattern: re.Pattern[str],
+    window: str,
+    *,
+    base_line: int,
+    has_prefix: bool,
+    is_eof: bool,
+    guard: int = _PRIVACY_BOUNDARY_GUARD_CHARS,
+) -> Iterator[tuple[re.Match[str], int]]:
+    min_start = guard if has_prefix else 0
+    max_end = len(window) if is_eof else len(window) - guard
+    lineno = base_line
+    last_pos = 0
+    for match in pattern.finditer(window):
+        start, end = match.span()
+        if start < min_start or end > max_end:
+            continue
+        lineno += window.count("\n", last_pos, start)
+        last_pos = start
+        yield match, lineno
+
+
+def _scan_privacy_window(
+    window: str,
+    *,
+    rel_posix: str,
+    base_line: int,
+    has_prefix: bool,
+    is_eof: bool,
+    extra_patterns: Sequence[re.Pattern[str]],
+    seen_rules: dict[str, set[int]],
+    ipv4_lines: set[tuple[int, str]],
+    seen_extra: dict[int, set[int]],
+    file_findings: list[Finding],
+) -> None:
+    has_slash = "/" in window
+    has_users = "Users" in window
+    has_underscore = "_" in window
+    folded_cache: list[str | None] = [None]
+
+    for rule_name, pattern, message in _PRIVACY_RULES:
+        if not _should_scan_privacy_rule(
+            rule_name,
+            window,
+            has_slash=has_slash,
+            has_users=has_users,
+            has_underscore=has_underscore,
+            folded_cache=folded_cache,
+        ):
+            continue
+        seen_lines = seen_rules[rule_name]
+        for _, lineno in _iter_window_matches(
+            pattern, window, base_line=base_line, has_prefix=has_prefix, is_eof=is_eof
+        ):
+            if lineno in seen_lines:
+                continue
+            seen_lines.add(lineno)
+            file_findings.append(
+                Finding(
+                    check="privacy",
+                    severity="error",
+                    path=rel_posix,
+                    line=lineno,
+                    message=f"[{rule_name}] {message}",
+                )
+            )
+
+    ipv4_patterns: list[re.Pattern[str]] = []
+    if has_slash and "://" in window:
+        ipv4_patterns.append(_URL_IPV4_RE)
+    if "@" in window:
+        ipv4_patterns.append(_SSH_USER_IPV4_RE)
+    if "ssh" in window or "scp" in window or "sftp" in window or "rsync" in window:
+        ipv4_patterns.append(_SSH_CMD_IPV4_RE)
+
+    for ip_pattern in ipv4_patterns:
+        for match, lineno in _iter_window_matches(
+            ip_pattern, window, base_line=base_line, has_prefix=has_prefix, is_eof=is_eof
+        ):
+            ip_text = match.group(1)
+            if not _is_non_doc_ipv4(ip_text):
+                continue
+            key = (lineno, ip_text)
+            if key in ipv4_lines:
+                continue
+            ipv4_lines.add(key)
+            file_findings.append(
+                Finding(
+                    check="privacy",
+                    severity="error",
+                    path=rel_posix,
+                    line=lineno,
+                    message=(
+                        "[raw_ipv4] Non-documentation IPv4 address in SSH or URL context. "
+                        "Use a hostname or RFC 5737 documentation address."
+                    ),
+                )
+            )
+
+    for idx, extra_pattern in enumerate(extra_patterns, start=1):
+        seen_idx = seen_extra[idx]
+        for _, lineno in _iter_window_matches(
+            extra_pattern, window, base_line=base_line, has_prefix=has_prefix, is_eof=is_eof
+        ):
+            if lineno in seen_idx:
+                continue
+            seen_idx.add(lineno)
+            file_findings.append(
+                Finding(
+                    check="privacy",
+                    severity="error",
+                    path=rel_posix,
+                    line=lineno,
+                    message=(
+                        f"[extra_deny_{idx}] Matched operator deny pattern. "
+                        "Remove private or environment-specific text."
+                    ),
+                )
+            )
 
 
 def check_privacy(
@@ -510,81 +783,51 @@ def check_privacy(
     *,
     extra_patterns: Sequence[re.Pattern[str]] = (),
 ) -> list[Finding]:
-    """Scan text files for personal paths, credentials, raw non-doc IPs, and extra deny rules."""
+    """Scan UTF-8 text files of any size for personal paths, credentials, raw non-doc IPs, and extra deny rules."""
     findings: list[Finding] = []
     for path in files:
         if path.suffix.lower() not in PRIVACY_SCAN_SUFFIXES or not path.is_file():
             continue
-        try:
-            if path.stat().st_size > MAX_PRIVACY_SCAN_BYTES:
-                continue
-            text = path.read_text(encoding="utf-8")
-        except (OSError, UnicodeDecodeError):
-            continue
 
         rel_posix = _rel_posix(root, path)
         file_findings: list[Finding] = []
-
-        for rule_name, pattern, message in _PRIVACY_RULES:
-            seen_lines: set[int] = set()
-            for match in pattern.finditer(text):
-                lineno = _line_number_at(text, match.start())
-                if lineno in seen_lines:
-                    continue
-                seen_lines.add(lineno)
-                file_findings.append(
-                    Finding(
-                        check="privacy",
-                        severity="error",
-                        path=rel_posix,
-                        line=lineno,
-                        message=f"[{rule_name}] {message}",
-                    )
-                )
-
+        seen_rules: dict[str, set[int]] = {rule_name: set() for rule_name, _, _ in _PRIVACY_RULES}
         ipv4_lines: set[tuple[int, str]] = set()
-        for ip_pattern in (_URL_IPV4_RE, _SSH_USER_IPV4_RE, _SSH_CMD_IPV4_RE):
-            for match in ip_pattern.finditer(text):
-                ip_text = match.group(1)
-                if not _is_non_doc_ipv4(ip_text):
-                    continue
-                lineno = _line_number_at(text, match.start())
-                key = (lineno, ip_text)
-                if key in ipv4_lines:
-                    continue
-                ipv4_lines.add(key)
-                file_findings.append(
-                    Finding(
-                        check="privacy",
-                        severity="error",
-                        path=rel_posix,
-                        line=lineno,
-                        message=(
-                            "[raw_ipv4] Non-documentation IPv4 address in SSH or URL context. "
-                            "Use a hostname or RFC 5737 documentation address."
-                        ),
-                    )
-                )
+        seen_extra: dict[int, set[int]] = {idx: set() for idx in range(1, len(extra_patterns) + 1)}
 
-        for idx, extra_pattern in enumerate(extra_patterns, start=1):
-            seen_extra: set[int] = set()
-            for match in extra_pattern.finditer(text):
-                lineno = _line_number_at(text, match.start())
-                if lineno in seen_extra:
-                    continue
-                seen_extra.add(lineno)
-                file_findings.append(
-                    Finding(
-                        check="privacy",
-                        severity="error",
-                        path=rel_posix,
-                        line=lineno,
-                        message=(
-                            f"[extra_deny_{idx}] Matched operator deny pattern. "
-                            "Remove private or environment-specific text."
-                        ),
+        try:
+            with path.open("r", encoding="utf-8") as fh:
+                chunk = fh.read(_PRIVACY_CHUNK_CHARS)
+                prev_tail = ""
+                base_line = 1
+                has_prefix = False
+                while chunk:
+                    next_chunk = fh.read(_PRIVACY_CHUNK_CHARS)
+                    is_eof = not next_chunk
+                    window = prev_tail + chunk if prev_tail else chunk
+                    _scan_privacy_window(
+                        window,
+                        rel_posix=rel_posix,
+                        base_line=base_line,
+                        has_prefix=has_prefix,
+                        is_eof=is_eof,
+                        extra_patterns=extra_patterns,
+                        seen_rules=seen_rules,
+                        ipv4_lines=ipv4_lines,
+                        seen_extra=seen_extra,
+                        file_findings=file_findings,
                     )
-                )
+                    if is_eof:
+                        break
+                    keep = min(len(window), _PRIVACY_OVERLAP_CHARS)
+                    drop = len(window) - keep
+                    if drop > 0:
+                        base_line += window.count("\n", 0, drop)
+                        has_prefix = True
+                    prev_tail = window[drop:]
+                    chunk = next_chunk
+        except (OSError, UnicodeDecodeError):
+            continue
 
         file_findings.sort(key=lambda f: (f.line or 0, f.message))
         findings.extend(file_findings)
@@ -782,8 +1025,9 @@ def check_open_questions(root: Path, lean_files: Sequence[Path]) -> list[Finding
 
 
 def check_lean_static(root: Path, lean_files: Sequence[Path]) -> list[Finding]:
-    """Run static Lean hygiene checks on all in-scope `.lean` files outside `tools/`."""
+    """Run static Lean hygiene checks and transitive local import validation outside `tools/`."""
     findings: list[Finding] = []
+    import_queue: deque[tuple[Path, str | None]] = deque()
     for lean_file in lean_files:
         if _is_under_dir(root, lean_file, "tools") or not lean_file.is_file():
             continue
@@ -801,6 +1045,45 @@ def check_lean_static(root: Path, lean_files: Sequence[Path]) -> list[Finding]:
             )
             continue
         findings.extend(check_lean_static_text(text, rel_posix))
+        import_queue.append((lean_file, text))
+
+    visited: set[Path] = set()
+    seen_missing: set[tuple[str, int | None, str]] = set()
+    while import_queue:
+        cur, preloaded_text = import_queue.popleft()
+        resolved = cur.resolve()
+        if resolved in visited:
+            continue
+        visited.add(resolved)
+        cur_rel = _rel_posix(root, cur)
+        if preloaded_text is not None:
+            header_imports = extract_lean_header_imports(preloaded_text)
+        else:
+            try:
+                header_imports = _extract_lean_header_imports_file(cur)
+            except (OSError, UnicodeDecodeError) as exc:
+                findings.append(
+                    Finding(
+                        check="lean_static",
+                        severity="error",
+                        path=cur_rel,
+                        message=f"Could not read transitive Lean import file: {exc}",
+                    )
+                )
+                continue
+
+        local_findings, existing_deps = _check_local_truthmines_imports_in_header(
+            root, cur_rel, header_imports
+        )
+        for finding in local_findings:
+            key = (finding.path, finding.line, finding.message)
+            if key not in seen_missing:
+                seen_missing.add(key)
+                findings.append(finding)
+        for dep in existing_deps:
+            if dep.resolve() not in visited:
+                import_queue.append((dep, None))
+
     return findings
 
 

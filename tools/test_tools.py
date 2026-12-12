@@ -669,6 +669,439 @@ class VerifyLeanTests(unittest.TestCase):
                     verifier.main(["--jobs", "0", str(files[0])])
                 self.assertEqual(cm.exception.code, 2)
 
+    def test_compiled_mode_chunks_into_bounded_batches_and_rejects_invalid_batch_size(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            demo_dir = root / "Demo"
+            demo_dir.mkdir()
+            (root / "lakefile.toml").write_text('name = "demo"\n', encoding="utf-8")
+            lib_dir = root / ".lake" / "build" / "lib" / "lean" / "Demo"
+            lib_dir.mkdir(parents=True)
+
+            files = []
+            for idx in range(5):
+                stem = f"M{idx}"
+                f = demo_dir / f"{stem}.lean"
+                f.write_text("theorem ok : True := trivial\n", encoding="utf-8")
+                files.append(f)
+                (lib_dir / f"{stem}.olean").write_bytes(b"fake")
+                (lib_dir / f"{stem}.trace").write_text(
+                    json.dumps({"synthetic": False, "log": []}), encoding="utf-8"
+                )
+
+            batches_log = root / "batches.jsonl"
+            fake_lean = root / "fake_chunk_lean.py"
+            fake_lean.write_text(
+                textwrap.dedent(
+                    f"""\
+                    #!/usr/bin/env python3
+                    import json, pathlib, sys
+                    argv = sys.argv[1:]
+                    if "--version" in argv:
+                        print("Lean (version 4.33.1, fake-chunk)")
+                        raise SystemExit(0)
+                    if len(argv) >= 5 and argv[0] == "--run" and argv[2] == "--compiled-batch":
+                        manifest = json.loads(pathlib.Path(argv[3]).read_text(encoding="utf-8"))
+                        with pathlib.Path({str(batches_log)!r}).open("a", encoding="utf-8") as fh:
+                            fh.write(json.dumps([item["module"] for item in manifest]) + "\\n")
+                        results = {{}}
+                        for item in manifest:
+                            results[item["file"]] = {{
+                                "imports": [],
+                                "broad_imports": [],
+                                "compile_ok": True,
+                                "has_sorry_warning": False,
+                                "theorems": ["ok"],
+                                "types": {{"ok": "True"}},
+                                "axioms": {{"ok": []}},
+                                "local_disallowed_axioms": {{}},
+                                "missing_requested": [],
+                                "messages": [],
+                                "fallback_to_source": False,
+                            }}
+                        pathlib.Path(argv[4]).write_text(
+                            json.dumps({{"results": results}}), encoding="utf-8"
+                        )
+                        raise SystemExit(0)
+                    raise SystemExit(2)
+                    """
+                ),
+                encoding="utf-8",
+            )
+            fake_lean.chmod(fake_lean.stat().st_mode | stat.S_IXUSR)
+
+            fake_lake = root / "fake_chunk_lake.py"
+            fake_lake.write_text(
+                textwrap.dedent(
+                    """\
+                    #!/usr/bin/env python3
+                    import subprocess, sys
+                    argv = sys.argv[1:]
+                    if len(argv) >= 2 and argv[0] == "build" and argv[1] == "--no-build":
+                        raise SystemExit(0)
+                    if len(argv) >= 2 and argv[0] == "env":
+                        raise SystemExit(subprocess.run(argv[1:], check=False).returncode)
+                    raise SystemExit(2)
+                    """
+                ),
+                encoding="utf-8",
+            )
+            fake_lake.chmod(fake_lake.stat().st_mode | stat.S_IXUSR)
+
+            buf = io.StringIO()
+            with contextlib.redirect_stdout(buf):
+                rc = verifier.main([
+                    "--compiled",
+                    "--compiled-batch-size",
+                    "2",
+                    "--json",
+                    "--lean-bin",
+                    str(fake_lean),
+                    "--lake-bin",
+                    str(fake_lake),
+                    *[str(p) for p in files],
+                ])
+            self.assertEqual(rc, 0)
+            payload = json.loads(buf.getvalue())
+            self.assertTrue(payload["passed"])
+            self.assertEqual([r["file"] for r in payload["results"]], [str(p) for p in files])
+            self.assertTrue(all(r["mode"] == "lake-compiled" for r in payload["results"]))
+
+            recorded_batches = [
+                json.loads(line)
+                for line in batches_log.read_text(encoding="utf-8").splitlines()
+            ]
+            self.assertEqual(
+                recorded_batches,
+                [["Demo.M0", "Demo.M1"], ["Demo.M2", "Demo.M3"], ["Demo.M4"]],
+            )
+
+            with self.assertRaises(ValueError):
+                verifier.verify_files(
+                    files, compiled=True, compiled_batch_size=0, lean_bin=str(fake_lean), lake_bin=str(fake_lake)
+                )
+            with contextlib.redirect_stderr(io.StringIO()):
+                with self.assertRaises(SystemExit) as cm:
+                    verifier.main(["--compiled", "--compiled-batch-size", "0", str(files[0])])
+                self.assertEqual(cm.exception.code, 2)
+
+    def test_compiled_batch_timeout_bisects_and_isolates_slow_module(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            demo_dir = root / "Demo"
+            demo_dir.mkdir()
+            (root / "lakefile.toml").write_text('name = "demo"\n', encoding="utf-8")
+            lib_dir = root / ".lake" / "build" / "lib" / "lean" / "Demo"
+            lib_dir.mkdir(parents=True)
+
+            fast_a = demo_dir / "FastA.lean"
+            slow = demo_dir / "Slow.lean"
+            fast_b = demo_dir / "FastB.lean"
+            for stem, f in (("FastA", fast_a), ("Slow", slow), ("FastB", fast_b)):
+                f.write_text("theorem ok : True := trivial\n", encoding="utf-8")
+                (lib_dir / f"{stem}.olean").write_bytes(b"fake")
+                (lib_dir / f"{stem}.trace").write_text(
+                    json.dumps({"synthetic": False, "log": []}), encoding="utf-8"
+                )
+
+            source_calls_log = root / "source_calls.jsonl"
+            fake_lean = root / "fake_timeout_lean.py"
+            fake_lean.write_text(
+                textwrap.dedent(
+                    f"""\
+                    #!/usr/bin/env python3
+                    import json, pathlib, sys, time
+                    argv = sys.argv[1:]
+                    if "--version" in argv:
+                        print("Lean (version 4.33.1, fake-timeout)")
+                        raise SystemExit(0)
+                    if len(argv) >= 5 and argv[0] == "--run" and argv[2] == "--compiled-batch":
+                        manifest = json.loads(pathlib.Path(argv[3]).read_text(encoding="utf-8"))
+                        if any(item["module"] == "Demo.Slow" for item in manifest):
+                            time.sleep(2.5)
+                            raise SystemExit(0)
+                        results = {{}}
+                        for item in manifest:
+                            results[item["file"]] = {{
+                                "imports": [],
+                                "broad_imports": [],
+                                "compile_ok": True,
+                                "has_sorry_warning": False,
+                                "theorems": ["ok"],
+                                "types": {{"ok": "True"}},
+                                "axioms": {{"ok": []}},
+                                "local_disallowed_axioms": {{}},
+                                "missing_requested": [],
+                                "messages": [],
+                                "fallback_to_source": False,
+                            }}
+                        pathlib.Path(argv[4]).write_text(
+                            json.dumps({{"results": results}}), encoding="utf-8"
+                        )
+                        raise SystemExit(0)
+                    if len(argv) >= 4 and argv[0] == "--run":
+                        with pathlib.Path({str(source_calls_log)!r}).open("a", encoding="utf-8") as fh:
+                            fh.write(argv[2] + "\\n")
+                        pathlib.Path(argv[3]).write_text(json.dumps({{
+                            "imports": [],
+                            "broad_imports": [],
+                            "compile_ok": True,
+                            "has_sorry_warning": False,
+                            "theorems": ["ok"],
+                            "types": {{"ok": "True"}},
+                            "axioms": {{"ok": []}},
+                            "local_disallowed_axioms": {{}},
+                            "missing_requested": [],
+                            "messages": [],
+                        }}), encoding="utf-8")
+                        raise SystemExit(0)
+                    raise SystemExit(2)
+                    """
+                ),
+                encoding="utf-8",
+            )
+            fake_lean.chmod(fake_lean.stat().st_mode | stat.S_IXUSR)
+
+            fake_lake = root / "fake_timeout_lake.py"
+            fake_lake.write_text(
+                textwrap.dedent(
+                    """\
+                    #!/usr/bin/env python3
+                    import subprocess, sys
+                    argv = sys.argv[1:]
+                    if len(argv) >= 2 and argv[0] == "build" and argv[1] == "--no-build":
+                        raise SystemExit(0)
+                    if len(argv) >= 2 and argv[0] == "env":
+                        raise SystemExit(subprocess.run(argv[1:], check=False).returncode)
+                    raise SystemExit(2)
+                    """
+                ),
+                encoding="utf-8",
+            )
+            fake_lake.chmod(fake_lake.stat().st_mode | stat.S_IXUSR)
+
+            # Default compiled mode: FastA stays lake-compiled; only Slow falls back to lake source.
+            res_default = verifier.verify_files(
+                [fast_a, slow],
+                compiled=True,
+                timeout_seconds=1,
+                lean_bin=str(fake_lean),
+                lake_bin=str(fake_lake),
+            )
+            self.assertEqual([(r.passed, r.mode) for r in res_default], [(True, "lake-compiled"), (True, "lake")])
+            self.assertEqual(len(source_calls_log.read_text(encoding="utf-8").splitlines()), 1)
+
+            # require_compiled=True: FastA & FastB pass in lake-compiled; Slow fails fast with zero source fallback.
+            source_calls_log.unlink()
+            res_req = verifier.verify_files(
+                [fast_a, slow, fast_b],
+                require_compiled=True,
+                timeout_seconds=1,
+                lean_bin=str(fake_lean),
+                lake_bin=str(fake_lake),
+            )
+            self.assertEqual(
+                [(r.passed, r.mode) for r in res_req],
+                [(True, "lake-compiled"), (False, "lake-compiled"), (True, "lake-compiled")],
+            )
+            self.assertTrue(any("timed out" in e for e in res_req[1].errors))
+            self.assertFalse(source_calls_log.exists())
+
+    def test_require_compiled_fails_fast_without_source_fallback_and_keeps_standalone_working(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            proj = root / "proj"
+            demo_dir = proj / "Demo"
+            demo_dir.mkdir(parents=True)
+            (proj / "lakefile.toml").write_text('name = "demo"\n', encoding="utf-8")
+
+            clean_file = demo_dir / "Clean.lean"
+            stale_file = demo_dir / "Stale.lean"
+            unbuilt_file = demo_dir / "Unbuilt.lean"
+            synth_file = demo_dir / "Synthetic.lean"
+            standalone_file = root / "Standalone.lean"
+            for f in (clean_file, stale_file, unbuilt_file, synth_file, standalone_file):
+                f.write_text("theorem ok : True := trivial\n", encoding="utf-8")
+
+            lib_dir = proj / ".lake" / "build" / "lib" / "lean" / "Demo"
+            lib_dir.mkdir(parents=True)
+            for stem in ("Clean", "Stale", "Synthetic"):
+                (lib_dir / f"{stem}.olean").write_bytes(b"fake-olean")
+                (lib_dir / f"{stem}.trace").write_text(
+                    json.dumps({"synthetic": stem == "Synthetic", "log": []}),
+                    encoding="utf-8",
+                )
+
+            calls_log = root / "req_calls.jsonl"
+            fake_lean = root / "fake_req_lean.py"
+            fake_lean.write_text(
+                textwrap.dedent(
+                    f"""\
+                    #!/usr/bin/env python3
+                    import json, pathlib, sys
+                    argv = sys.argv[1:]
+                    with pathlib.Path({str(calls_log)!r}).open("a", encoding="utf-8") as fh:
+                        fh.write(json.dumps({{"tool": "lean", "argv": argv}}) + "\\n")
+                    if "--version" in argv:
+                        print("Lean (version 4.33.1, fake-req)")
+                        raise SystemExit(0)
+                    if len(argv) >= 5 and argv[0] == "--run" and argv[2] == "--compiled-batch":
+                        manifest = json.loads(pathlib.Path(argv[3]).read_text(encoding="utf-8"))
+                        results = {{}}
+                        for item in manifest:
+                            if item["module"] == "Demo.Synthetic":
+                                results[item["file"]] = {{"fallback_to_source": True}}
+                            else:
+                                results[item["file"]] = {{
+                                    "imports": [],
+                                    "broad_imports": [],
+                                    "compile_ok": True,
+                                    "has_sorry_warning": False,
+                                    "theorems": ["ok"],
+                                    "types": {{"ok": "True"}},
+                                    "axioms": {{"ok": ["propext"]}},
+                                    "local_disallowed_axioms": {{}},
+                                    "missing_requested": [],
+                                    "messages": [],
+                                    "fallback_to_source": False,
+                                }}
+                        pathlib.Path(argv[4]).write_text(
+                            json.dumps({{"results": results}}), encoding="utf-8"
+                        )
+                        raise SystemExit(0)
+                    if len(argv) >= 4 and argv[0] == "--run":
+                        pathlib.Path(argv[3]).write_text(json.dumps({{
+                            "imports": [],
+                            "broad_imports": [],
+                            "compile_ok": True,
+                            "has_sorry_warning": False,
+                            "theorems": ["ok"],
+                            "types": {{"ok": "True"}},
+                            "axioms": {{"ok": []}},
+                            "local_disallowed_axioms": {{}},
+                            "missing_requested": [],
+                            "messages": [],
+                        }}), encoding="utf-8")
+                        raise SystemExit(0)
+                    raise SystemExit(2)
+                    """
+                ),
+                encoding="utf-8",
+            )
+            fake_lean.chmod(fake_lean.stat().st_mode | stat.S_IXUSR)
+
+            fake_lake = root / "fake_req_lake.py"
+            fake_lake.write_text(
+                textwrap.dedent(
+                    f"""\
+                    #!/usr/bin/env python3
+                    import json, pathlib, subprocess, sys
+                    argv = sys.argv[1:]
+                    with pathlib.Path({str(calls_log)!r}).open("a", encoding="utf-8") as fh:
+                        fh.write(json.dumps({{"tool": "lake", "argv": argv}}) + "\\n")
+                    if len(argv) >= 2 and argv[0] == "build" and argv[1] == "--no-build":
+                        mods = argv[2:]
+                        raise SystemExit(3 if "Demo.Stale" in mods else 0)
+                    if len(argv) >= 2 and argv[0] == "env":
+                        raise SystemExit(subprocess.run(argv[1:], check=False).returncode)
+                    raise SystemExit(2)
+                    """
+                ),
+                encoding="utf-8",
+            )
+            fake_lake.chmod(fake_lake.stat().st_mode | stat.S_IXUSR)
+
+            files = [unbuilt_file, clean_file, stale_file, standalone_file, synth_file]
+            buf = io.StringIO()
+            with contextlib.redirect_stdout(buf):
+                # --require-compiled implies --compiled without needing to pass --compiled explicitly.
+                rc = verifier.main([
+                    "--require-compiled",
+                    "--json",
+                    "--lean-bin",
+                    str(fake_lean),
+                    "--lake-bin",
+                    str(fake_lake),
+                    *[str(p) for p in files],
+                ])
+            self.assertEqual(rc, 1)
+            payload = json.loads(buf.getvalue())
+            self.assertFalse(payload["passed"])
+            res = payload["results"]
+            self.assertEqual([r["file"] for r in res], [str(p) for p in files])
+            self.assertEqual(
+                [(r["passed"], r["mode"]) for r in res],
+                [
+                    (False, "lake-compiled"),
+                    (True, "lake-compiled"),
+                    (False, "lake-compiled"),
+                    (True, "standalone"),
+                    (False, "lake-compiled"),
+                ],
+            )
+            self.assertTrue(any("missing" in e for e in res[0]["errors"]))
+            self.assertTrue(any("stale" in e for e in res[2]["errors"]))
+            self.assertTrue(any("fallback" in e for e in res[4]["errors"]))
+
+            # Verify zero Lake source-mode calls occurred; only Standalone.lean ran in source mode.
+            logged = [json.loads(line) for line in calls_log.read_text(encoding="utf-8").splitlines()]
+            source_lean_targets = [
+                entry["argv"][2]
+                for entry in logged
+                if entry["tool"] == "lean"
+                and len(entry["argv"]) >= 4
+                and entry["argv"][0] == "--run"
+                and entry["argv"][2] != "--compiled-batch"
+            ]
+            self.assertEqual(source_lean_targets, [str(standalone_file.resolve())])
+
+            # Non-collision compiled batch crash under require_compiled fails fast without bisection or source fallback.
+            crash_log = root / "req_crash_log.txt"
+            crash_lean = root / "fake_req_crash_lean.py"
+            crash_lean.write_text(
+                textwrap.dedent(
+                    f"""\
+                    #!/usr/bin/env python3
+                    import pathlib, sys
+                    argv = sys.argv[1:]
+                    if "--version" in argv:
+                        print("Lean (version 4.33.1, fake-crash)")
+                        raise SystemExit(0)
+                    if len(argv) >= 5 and argv[0] == "--run" and argv[2] == "--compiled-batch":
+                        with pathlib.Path({str(crash_log)!r}).open("a", encoding="utf-8") as fh:
+                            fh.write("batch\\n")
+                        raise SystemExit(137)
+                    with pathlib.Path({str(crash_log)!r}).open("a", encoding="utf-8") as fh:
+                        fh.write("source\\n")
+                    raise SystemExit(0)
+                    """
+                ),
+                encoding="utf-8",
+            )
+            crash_lean.chmod(crash_lean.stat().st_mode | stat.S_IXUSR)
+            res_crash = verifier.verify_files(
+                [clean_file, synth_file],
+                require_compiled=True,
+                lean_bin=str(crash_lean),
+                lake_bin=str(fake_lake),
+            )
+            self.assertEqual(
+                [(r.passed, r.mode) for r in res_crash],
+                [(False, "lake-compiled"), (False, "lake-compiled")],
+            )
+            self.assertTrue(all(any("137" in e for e in r.errors) for r in res_crash))
+            self.assertEqual(crash_log.read_text(encoding="utf-8").splitlines(), ["batch"])
+
+            # --require-compiled cannot be combined with --standalone.
+            with self.assertRaises(ValueError):
+                verifier.verify_files(
+                    [clean_file], standalone=True, require_compiled=True, lean_bin=str(fake_lean)
+                )
+            with contextlib.redirect_stderr(io.StringIO()):
+                with self.assertRaises(SystemExit) as cm:
+                    verifier.main(["--require-compiled", "--standalone", str(clean_file)])
+                self.assertEqual(cm.exception.code, 2)
+
 
 @unittest.skipUnless(shutil.which("lean") is not None, "real Lean binary not installed")
 class RealLeanVerifierTests(unittest.TestCase):

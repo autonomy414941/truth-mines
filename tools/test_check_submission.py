@@ -2,6 +2,7 @@ import contextlib
 import io
 import json
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -116,6 +117,73 @@ class PrivacyCheckTest(unittest.TestCase):
         script_path = repo_root / "tools" / "check_submission.py"
         findings = cs.check_privacy(repo_root, [script_path])
         self.assertEqual(findings, [])
+
+    def test_scans_large_single_line_json_past_two_mib_and_across_chunk_boundaries(self) -> None:
+        # Place secrets across the 1 MiB and 2 MiB byte offsets and beyond 2.2 MiB on one line.
+        one_mib = 1024 * 1024
+        tok_1m = "ghp_" + "A1b2C3d4E5f6G7h8I9j0K1l2"
+        path_2m = "/" + "home" + "/alice/private/file.json"
+        url_tail = "http://10." + "20.30.40:9000/api"
+        cred_tail = "Api_" + 'Key = "SecretValue123456789"'
+        extra_tail = "custom-large-deny-token"
+
+        prefix = '{"blob":"'
+        pad1 = "a" * (one_mib - len(prefix) - (len(tok_1m) // 2) - 1) + " "
+        chunk1 = prefix + pad1 + tok_1m + " "
+        pad2 = "b" * (2 * one_mib - len(chunk1) - (len(path_2m) // 2) - 1) + " "
+        chunk2 = chunk1 + pad2 + path_2m + " "
+        tail = "c" * 250_000 + f" {url_tail} {cred_tail} {extra_tail}" + '"}'
+        content = chunk2 + tail
+        self.assertGreater(len(content.encode("utf-8")), 2 * one_mib + 200_000)
+
+        large_json = self.root / "large_cert.json"
+        large_json.write_text(content, encoding="utf-8")
+
+        findings = cs.check_privacy(
+            self.root,
+            [large_json],
+            extra_patterns=(re.compile(r"custom-large-deny-token"),),
+        )
+        rules = [f.message.split("]", 1)[0].lstrip("[") for f in findings]
+        self.assertEqual(
+            sorted(rules),
+            ["extra_deny_1", "github_token", "inline_credential", "raw_ipv4", "unix_home_path"],
+        )
+        self.assertTrue(all(f.line == 1 for f in findings))
+
+    def test_scans_large_multiline_file_with_accurate_lines_and_skips_large_binary(self) -> None:
+        # 30,000 lines of 80 chars ~= 2.4 MiB with hits before 1 MiB, near 1 MiB, and past 2 MiB.
+        filler_line = ("x" * 79) + "\n"
+        lines = [filler_line] * 30_000
+        lines[9] = "prefix " + "AKIA" + "0123456789ABCDEF\n"  # line 10
+        lines[13_106] = "ssh ops@" + "198.51.101.9\n"  # line 13107 (~1 MiB boundary)
+        lines[27_500] = "API_\u212aEY = " + '"SecretValue123456789"\n'  # line 27501 (> 2 MiB, Unicode K)
+        lines[29_000] = "internal-host-large-99\n"  # line 29001 (> 2 MiB, extra deny)
+
+        large_log = self.root / "large_notes.txt"
+        large_log.write_text("".join(lines), encoding="utf-8")
+        self.assertGreater(large_log.stat().st_size, 2 * 1024 * 1024)
+
+        # Binary file > 2 MiB whose invalid UTF-8 bytes appear only near the end after an early hit.
+        large_bin = self.root / "large_binary.txt"
+        early_hit = ("/" + "home" + "/alice/secret\n").encode("utf-8")
+        large_bin.write_bytes(early_hit + (b"z" * (2 * 1024 * 1024 + 4096)) + b"\xff\xfe\x00")
+
+        findings = cs.check_privacy(
+            self.root,
+            [large_log, large_bin],
+            extra_patterns=(re.compile(r"internal-host-large-\d+"),),
+        )
+        observed = [(f.path, f.line, f.message.split("]", 1)[0].lstrip("[")) for f in findings]
+        self.assertEqual(
+            observed,
+            [
+                ("large_notes.txt", 10, "aws_access_key"),
+                ("large_notes.txt", 13_107, "raw_ipv4"),
+                ("large_notes.txt", 27_501, "inline_credential"),
+                ("large_notes.txt", 29_001, "extra_deny_1"),
+            ],
+        )
 
 
 class VerifierAssertTest(unittest.TestCase):
@@ -282,9 +350,85 @@ class LeanStaticCheckTest(unittest.TestCase):
         root = Path(self.enterContext(tempfile.TemporaryDirectory()))
         tool_lean = root / "tools" / "audit_env.lean"
         tool_lean.parent.mkdir()
-        tool_lean.write_text("import Mathlib\n-- warn.sorry guard_msgs skipKernelTC\nsorry\n", encoding="utf-8")
+        tool_lean.write_text(
+            "import TruthMines.DoesNotExist\nimport Mathlib\n-- warn.sorry guard_msgs skipKernelTC\nsorry\n",
+            encoding="utf-8",
+        )
 
         self.assertEqual(cs.check_lean_static(root, [tool_lean]), [])
+
+    def test_detects_missing_and_malformed_local_truthmines_imports_direct_and_transitive(self) -> None:
+        root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        pkg_dir = root / "TruthMines" / "Pkg"
+        pkg_dir.mkdir(parents=True)
+
+        existing = pkg_dir / "Existing.lean"
+        existing.write_text("theorem helper : True := trivial\n", encoding="utf-8")
+
+        good = pkg_dir / "Good.lean"
+        good.write_text(
+            "module\n"
+            "-- import TruthMines.Pkg.CommentedOut\n"
+            "/- outer /- nested import TruthMines.Pkg.NestedComment -/ -/\n"
+            "public import TruthMines.Pkg.Existing\n"
+            "import Mathlib.Data.Real.Basic\n"
+            'def note : String := "import TruthMines.Pkg.InString"\n'
+            "theorem ok : True := helper\n",
+            encoding="utf-8",
+        )
+        self.assertEqual(cs.check_lean_static(root, [good]), [])
+
+        direct_bad = pkg_dir / "DirectBad.lean"
+        direct_bad.write_text(
+            "module\n"
+            "public import TruthMines.Pkg.Existing\n"
+            "public import TruthMines.Pkg.MissingDirect\n"
+            "import all TruthMines.Pkg.MissingAll\n"
+            "import TruthMines..Malformed\n"
+            "import TruthMines\n"
+            "theorem body : True := trivial\n"
+            "-- body line below is not a header\n"
+            "import TruthMines.Pkg.AfterBody\n",
+            encoding="utf-8",
+        )
+        direct_findings = cs.check_lean_static(root, [direct_bad])
+        self.assertEqual(
+            [(f.path, f.line) for f in direct_findings],
+            [
+                ("TruthMines/Pkg/DirectBad.lean", 3),
+                ("TruthMines/Pkg/DirectBad.lean", 4),
+                ("TruthMines/Pkg/DirectBad.lean", 5),
+                ("TruthMines/Pkg/DirectBad.lean", 6),
+            ],
+        )
+        self.assertIn("TruthMines/Pkg/MissingDirect.lean", direct_findings[0].message)
+        self.assertIn("TruthMines/Pkg/MissingAll.lean", direct_findings[1].message)
+        self.assertIn("Malformed local import", direct_findings[2].message)
+        self.assertIn("TruthMines.lean", direct_findings[3].message)
+
+        # Transitive check: Mid.lean imports a missing module; checking only Entry.lean catches it.
+        mid = pkg_dir / "Mid.lean"
+        mid.write_text(
+            "import TruthMines.Pkg.Existing\n"
+            "import TruthMines.Pkg.MissingTransitive\n"
+            "theorem mid_ok : True := helper\n",
+            encoding="utf-8",
+        )
+        entry = pkg_dir / "Entry.lean"
+        entry.write_text(
+            "import TruthMines.Pkg.Mid\n"
+            "theorem entry_ok : True := mid_ok\n",
+            encoding="utf-8",
+        )
+        code, out, err = run_cli(["--root", str(root), "--json", "TruthMines/Pkg/Entry.lean"])
+        self.assertEqual(code, 1, err)
+        payload = json.loads(out)
+        self.assertFalse(payload["passed"])
+        self.assertEqual(
+            [(f["check"], f["path"], f["line"]) for f in payload["findings"]],
+            [("lean_static", "TruthMines/Pkg/Mid.lean", 2)],
+        )
+        self.assertIn("TruthMines/Pkg/MissingTransitive.lean", payload["findings"][0]["message"])
 
 
 class OpenQuestionsAndVerifiersIntegrationTest(unittest.TestCase):
