@@ -15,7 +15,7 @@ All headline results are exported by `TruthMines/UnitDistanceDensity4D/MainBound
 - `unitDistanceSupremeDensity_le_447209_div_5000000`:
   $$m_1(\mathbb{R}^4) = \sup \{\overline{d}(A) : A \subseteq \mathbb{R}^4 \text{ measurable, unit-distance-avoiding}\} \le \frac{447209}{5000000}.$$
 - `unitDistanceSupremeDensity_lt_44721_div_500000` and `unitDistanceSupremeDensity_lt_crocker_bound`: strict improvements over the previous rational bound $\frac{44721}{500000} = 0.089442$ (`experiments/four-d-unit-distance-density`) and Carson Crocker's November 2026 rational bound $\frac{8964961832167}{10^{14}} = 0.08964961832167$.
-- `measurable_unitDistanceAvoiding_cover_twelve_le`: every cover $\bigcup_{i=1}^k C_i = \mathbb{R}^4$ by Lebesgue-measurable unit-distance-avoiding sets satisfies $k \ge 12$.
+- `measurable_unitDistanceAvoiding_cover_12_le`: every cover $\bigcup_{i=1}^k C_i = \mathbb{R}^4$ by Lebesgue-measurable unit-distance-avoiding sets satisfies $k \ge 12$.
 
 ## Architecture & Module Inventory
 

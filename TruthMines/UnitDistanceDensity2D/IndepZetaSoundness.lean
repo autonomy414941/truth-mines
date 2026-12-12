@@ -1676,36 +1676,36 @@ lemma all_indep_rows_nonneg {x : Fin 31 → Bool}
         rowTrieEvalZ x31RowTrie r (bmOf x)
       else 0
   by_cases c1 : r0 < 142
-  · exact hrun indepRowsAlpha 0 142 x31IndepBandAlpha_valid r0 (by omega) c1 htm_eq
+  · exact hrun indepRows1 0 142 x31IndepBand1_valid r0 (by omega) c1 htm_eq
   · by_cases c2 : r0 < 284
-    · exact hrun indepRowsBeta 142 284 x31IndepBandBeta_valid r0 (by omega) c2 htm_eq
+    · exact hrun indepRows2 142 284 x31IndepBand2_valid r0 (by omega) c2 htm_eq
     · by_cases c3 : r0 < 426
-      · exact hrun indepRowsGamma 284 426 x31IndepBandGamma_valid r0 (by omega) c3 htm_eq
+      · exact hrun indepRows3 284 426 x31IndepBand3_valid r0 (by omega) c3 htm_eq
       · by_cases c4 : r0 < 568
-        · exact hrun indepRowsDelta 426 568 x31IndepBandDelta_valid r0 (by omega) c4 htm_eq
+        · exact hrun indepRows4 426 568 x31IndepBand4_valid r0 (by omega) c4 htm_eq
         · by_cases c5 : r0 < 710
-          · exact hrun indepRowsEpsilon 568 710 x31IndepBandEpsilon_valid r0 (by omega) c5 htm_eq
+          · exact hrun indepRows5 568 710 x31IndepBand5_valid r0 (by omega) c5 htm_eq
           · by_cases c6 : r0 < 852
-            · exact hrun indepRowsZeta 710 852 x31IndepBandZeta_valid r0 (by omega) c6 htm_eq
+            · exact hrun indepRows6 710 852 x31IndepBand6_valid r0 (by omega) c6 htm_eq
             · by_cases c7 : r0 < 994
-              · exact hrun indepRowsEta 852 994 x31IndepBandEta_valid r0 (by omega) c7 htm_eq
+              · exact hrun indepRows7 852 994 x31IndepBand7_valid r0 (by omega) c7 htm_eq
               · by_cases c8 : r0 < 1136
-                · exact hrun indepRowsTheta 994 1136 x31IndepBandTheta_valid r0 (by omega) c8 htm_eq
+                · exact hrun indepRows8 994 1136 x31IndepBand8_valid r0 (by omega) c8 htm_eq
                 · by_cases c9 : r0 < 1278
-                  · exact hrun indepRowsIota 1136 1278 x31IndepBandIota_valid r0 (by omega) c9 htm_eq
+                  · exact hrun indepRows9 1136 1278 x31IndepBand9_valid r0 (by omega) c9 htm_eq
                   · by_cases c10 : r0 < 1420
-                    · exact hrun indepRowsKappa 1278 1420 x31IndepBandKappa_valid r0 (by omega) c10 htm_eq
+                    · exact hrun indepRows10 1278 1420 x31IndepBand10_valid r0 (by omega) c10 htm_eq
                     · by_cases c11 : r0 < 1562
-                      · exact hrun indepRowsLambda 1420 1562 x31IndepBandLambda_valid r0 (by omega) c11 htm_eq
+                      · exact hrun indepRows11 1420 1562 x31IndepBand11_valid r0 (by omega) c11 htm_eq
                       · by_cases c12 : r0 < 1704
-                        · exact hrun indepRowsMu 1562 1704 x31IndepBandMu_valid r0 (by omega) c12 htm_eq
+                        · exact hrun indepRows12 1562 1704 x31IndepBand12_valid r0 (by omega) c12 htm_eq
                         · by_cases c13 : r0 < 1846
-                          · exact hrun indepRowsNu 1704 1846 x31IndepBandNu_valid r0 (by omega) c13 htm_eq
+                          · exact hrun indepRows13 1704 1846 x31IndepBand13_valid r0 (by omega) c13 htm_eq
                           · by_cases c14 : r0 < 1988
-                            · exact hrun indepRowsXi 1846 1988 x31IndepBandXi_valid r0 (by omega) c14 htm_eq
+                            · exact hrun indepRows14 1846 1988 x31IndepBand14_valid r0 (by omega) c14 htm_eq
                             · by_cases c15 : r0 < 2130
-                              · exact hrun indepRowsOmicron 1988 2130 x31IndepBandOmicron_valid r0 (by omega) c15 htm_eq
-                              · exact hrun indepRowsPi 2130 2269 x31IndepBandPi_valid r0 (by omega) hr0 htm_eq
+                              · exact hrun indepRows15 1988 2130 x31IndepBand15_valid r0 (by omega) c15 htm_eq
+                              · exact hrun indepRows16 2130 2269 x31IndepBand16_valid r0 (by omega) hr0 htm_eq
 
 /-! #### Top-20 Independent-Set DFS Completeness (`checkTop20SortedDFS`) -/
 

@@ -20,7 +20,7 @@ density bounds and the twelve-color measurable chromatic lower bound:
 * `unitDistanceSupremeDensity < 8964961832167 / 100000000000000` (`< 1 / 11`),
 * `upperCubeDensity A ≤ 447209 / 5000000` (and `< 44721 / 500000`) for every Lebesgue-measurable
   unit-distance-avoiding set `A ⊆ ℝ⁴`,
-* `12 ≤ k` (`measurable_unitDistanceAvoiding_cover_twelve_le`) for every finite cover of `ℝ⁴` by
+* `12 ≤ k` (`measurable_unitDistanceAvoiding_cover_12_le`) for every finite cover of `ℝ⁴` by
   `k` Lebesgue-measurable unit-distance-avoiding sets (`χ_m(ℝ⁴) ≥ 12`).
 
 The proof combines:
@@ -67,70 +67,70 @@ theorem certRadialProfileScaled_nonneg_on_finite_domain
       0 ≤ radialProfileScaled certHeader4 certRadii4 t := by
   have b1 :=
     glue_icc (glue_icc (glue_icc (glue_icc (glue_icc (glue_icc (glue_icc
-      (checkDyadicChain_sound hrads htiers originResonanceAlpha_valid)
-      (checkDyadicChain_sound hrads htiers originResonanceBeta_valid))
-      (checkDyadicChain_sound hrads htiers originResonanceGamma_valid))
-      (checkDyadicChain_sound hrads htiers originResonanceDelta_valid))
-      (checkDyadicChain_sound hrads htiers originResonanceEpsilon_valid))
-      (checkDyadicChain_sound hrads htiers originResonanceZeta_valid))
-      (checkDyadicChain_sound hrads htiers originResonanceEta_valid))
-      (checkDyadicChain_sound hrads htiers originResonanceTheta_valid)
+      (checkDyadicChain_sound hrads htiers originResonanceSteps1_valid)
+      (checkDyadicChain_sound hrads htiers originResonanceSteps2_valid))
+      (checkDyadicChain_sound hrads htiers originResonanceSteps3_valid))
+      (checkDyadicChain_sound hrads htiers originResonanceSteps4_valid))
+      (checkDyadicChain_sound hrads htiers originResonanceSteps5_valid))
+      (checkDyadicChain_sound hrads htiers originResonanceSteps6_valid))
+      (checkDyadicChain_sound hrads htiers originResonanceSteps7_valid))
+      (checkDyadicChain_sound hrads htiers originResonanceSteps8_valid)
   have b2 :=
     glue_icc (glue_icc (glue_icc (glue_icc (glue_icc
-      (checkDyadicChain_sound hrads htiers subcriticalShellAlpha_valid)
-      (checkDyadicChain_sound hrads htiers subcriticalShellBeta_valid))
-      (checkDyadicChain_sound hrads htiers subcriticalShellGamma_valid))
-      (checkDyadicChain_sound hrads htiers subcriticalShellDelta_valid))
-      (checkDyadicChain_sound hrads htiers subcriticalShellEpsilon_valid))
-      (checkDyadicChain_sound hrads htiers subcriticalShellZeta_valid)
+      (checkDyadicChain_sound hrads htiers subcriticalShellSteps1_valid)
+      (checkDyadicChain_sound hrads htiers subcriticalShellSteps2_valid))
+      (checkDyadicChain_sound hrads htiers subcriticalShellSteps3_valid))
+      (checkDyadicChain_sound hrads htiers subcriticalShellSteps4_valid))
+      (checkDyadicChain_sound hrads htiers subcriticalShellSteps5_valid))
+      (checkDyadicChain_sound hrads htiers subcriticalShellSteps6_valid)
   have b3 :=
     glue_icc (glue_icc (glue_icc (glue_icc (glue_icc
-      (checkDyadicChain_sound hrads htiers harmonicInterferenceAlpha_valid)
-      (checkDyadicChain_sound hrads htiers harmonicInterferenceBeta_valid))
-      (checkDyadicChain_sound hrads htiers harmonicInterferenceGamma_valid))
-      (checkDyadicChain_sound hrads htiers harmonicInterferenceDelta_valid))
-      (checkDyadicChain_sound hrads htiers harmonicInterferenceEpsilon_valid))
-      (checkDyadicChain_sound hrads htiers harmonicInterferenceZeta_valid)
+      (checkDyadicChain_sound hrads htiers harmonicInterferenceSteps1_valid)
+      (checkDyadicChain_sound hrads htiers harmonicInterferenceSteps2_valid))
+      (checkDyadicChain_sound hrads htiers harmonicInterferenceSteps3_valid))
+      (checkDyadicChain_sound hrads htiers harmonicInterferenceSteps4_valid))
+      (checkDyadicChain_sound hrads htiers harmonicInterferenceSteps5_valid))
+      (checkDyadicChain_sound hrads htiers harmonicInterferenceSteps6_valid)
   have b4 :=
     glue_icc (glue_icc (glue_icc (glue_icc (glue_icc
-      (checkDyadicChain_sound hrads htiers intermediateOscillationAlpha_valid)
-      (checkDyadicChain_sound hrads htiers intermediateOscillationBeta_valid))
-      (checkDyadicChain_sound hrads htiers intermediateOscillationGamma_valid))
-      (checkDyadicChain_sound hrads htiers intermediateOscillationDelta_valid))
-      (checkDyadicChain_sound hrads htiers intermediateOscillationEpsilon_valid))
-      (checkDyadicChain_sound hrads htiers intermediateOscillationZeta_valid)
+      (checkDyadicChain_sound hrads htiers intermediateOscillationSteps1_valid)
+      (checkDyadicChain_sound hrads htiers intermediateOscillationSteps2_valid))
+      (checkDyadicChain_sound hrads htiers intermediateOscillationSteps3_valid))
+      (checkDyadicChain_sound hrads htiers intermediateOscillationSteps4_valid))
+      (checkDyadicChain_sound hrads htiers intermediateOscillationSteps5_valid))
+      (checkDyadicChain_sound hrads htiers intermediateOscillationSteps6_valid)
   have b5 :=
     glue_icc (glue_icc (glue_icc (glue_icc (glue_icc
-      (checkDyadicChain_sound hrads htiers dampedOscillationAlpha_valid)
-      (checkDyadicChain_sound hrads htiers dampedOscillationBeta_valid))
-      (checkDyadicChain_sound hrads htiers dampedOscillationGamma_valid))
-      (checkDyadicChain_sound hrads htiers dampedOscillationDelta_valid))
-      (checkDyadicChain_sound hrads htiers dampedOscillationEpsilon_valid))
-      (checkDyadicChain_sound hrads htiers dampedOscillationZeta_valid)
+      (checkDyadicChain_sound hrads htiers dampedOscillationSteps1_valid)
+      (checkDyadicChain_sound hrads htiers dampedOscillationSteps2_valid))
+      (checkDyadicChain_sound hrads htiers dampedOscillationSteps3_valid))
+      (checkDyadicChain_sound hrads htiers dampedOscillationSteps4_valid))
+      (checkDyadicChain_sound hrads htiers dampedOscillationSteps5_valid))
+      (checkDyadicChain_sound hrads htiers dampedOscillationSteps6_valid)
   have b6 :=
     glue_icc (glue_icc (glue_icc (glue_icc (glue_icc
-      (checkDyadicChain_sound hrads htiers preAsymptoticAlpha_valid)
-      (checkDyadicChain_sound hrads htiers preAsymptoticBeta_valid))
-      (checkDyadicChain_sound hrads htiers preAsymptoticGamma_valid))
-      (checkDyadicChain_sound hrads htiers preAsymptoticDelta_valid))
-      (checkDyadicChain_sound hrads htiers preAsymptoticEpsilon_valid))
-      (checkDyadicChain_sound hrads htiers preAsymptoticZeta_valid)
+      (checkDyadicChain_sound hrads htiers preAsymptoticSteps1_valid)
+      (checkDyadicChain_sound hrads htiers preAsymptoticSteps2_valid))
+      (checkDyadicChain_sound hrads htiers preAsymptoticSteps3_valid))
+      (checkDyadicChain_sound hrads htiers preAsymptoticSteps4_valid))
+      (checkDyadicChain_sound hrads htiers preAsymptoticSteps5_valid))
+      (checkDyadicChain_sound hrads htiers preAsymptoticSteps6_valid)
   have b7 :=
     glue_icc (glue_icc (glue_icc (glue_icc (glue_icc
-      (checkDyadicChain_sound hrads htiers asymptoticTransitionAlpha_valid)
-      (checkDyadicChain_sound hrads htiers asymptoticTransitionBeta_valid))
-      (checkDyadicChain_sound hrads htiers asymptoticTransitionGamma_valid))
-      (checkDyadicChain_sound hrads htiers asymptoticTransitionDelta_valid))
-      (checkDyadicChain_sound hrads htiers asymptoticTransitionEpsilon_valid))
-      (checkDyadicChain_sound hrads htiers asymptoticTransitionZeta_valid)
+      (checkDyadicChain_sound hrads htiers asymptoticTransitionSteps1_valid)
+      (checkDyadicChain_sound hrads htiers asymptoticTransitionSteps2_valid))
+      (checkDyadicChain_sound hrads htiers asymptoticTransitionSteps3_valid))
+      (checkDyadicChain_sound hrads htiers asymptoticTransitionSteps4_valid))
+      (checkDyadicChain_sound hrads htiers asymptoticTransitionSteps5_valid))
+      (checkDyadicChain_sound hrads htiers asymptoticTransitionSteps6_valid)
   have b8 :=
     glue_icc (glue_icc (glue_icc (glue_icc (glue_icc
-      (checkDyadicChain_sound hrads htiers farAsymptoticAlpha_valid)
-      (checkDyadicChain_sound hrads htiers farAsymptoticBeta_valid))
-      (checkDyadicChain_sound hrads htiers farAsymptoticGamma_valid))
-      (checkDyadicChain_sound hrads htiers farAsymptoticDelta_valid))
-      (checkDyadicChain_sound hrads htiers farAsymptoticEpsilon_valid))
-      (checkDyadicChain_sound hrads htiers farAsymptoticZeta_valid)
+      (checkDyadicChain_sound hrads htiers farAsymptoticSteps1_valid)
+      (checkDyadicChain_sound hrads htiers farAsymptoticSteps2_valid))
+      (checkDyadicChain_sound hrads htiers farAsymptoticSteps3_valid))
+      (checkDyadicChain_sound hrads htiers farAsymptoticSteps4_valid))
+      (checkDyadicChain_sound hrads htiers farAsymptoticSteps5_valid))
+      (checkDyadicChain_sound hrads htiers farAsymptoticSteps6_valid)
   simpa using glue_icc (glue_icc (glue_icc (glue_icc (glue_icc (glue_icc (glue_icc
     b1 b2) b3) b4) b5) b6) b7) b8
 
@@ -233,14 +233,14 @@ theorem unitDistanceSupremeDensity_lt_crocker_bound :
   unitDistanceSupremeDensity_le_447209_div_5000000.trans_lt (by norm_num)
 
 /-- Strict eleven-coloring density threshold `m₁(ℝ⁴) < 1 / 11`. -/
-theorem unitDistanceSupremeDensity_lt_one_div_eleven :
+theorem unitDistanceSupremeDensity_lt_one_div_11 :
     unitDistanceSupremeDensity < 1 / 11 :=
   unitDistanceSupremeDensity_le_447209_div_5000000.trans_lt (by norm_num)
 
 /-- **Twelve-Color Measurable Chromatic Number Lower Bound (`χ_m(ℝ⁴) ≥ 12`)**:
 Every finite cover `⋃ i : Fin k, C i = ℝ⁴` of four-dimensional Euclidean space by
 Lebesgue-measurable unit-distance-avoiding sets requires at least `12` sets (`12 ≤ k`). -/
-theorem measurable_unitDistanceAvoiding_cover_twelve_le {k : Nat} (C : Fin k → Set Space4)
+theorem measurable_unitDistanceAvoiding_cover_12_le {k : Nat} (C : Fin k → Set Space4)
     (hC_meas : ∀ i : Fin k, NullMeasurableSet (C i) volume)
     (hC_avoid : ∀ i : Fin k, IsUnitDistanceAvoiding (C i))
     (hC_cover : (⋃ i : Fin k, C i) = Set.univ) :

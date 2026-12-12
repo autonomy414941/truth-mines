@@ -362,16 +362,16 @@ theorem x31SwarAndMeta_valid :
      checkBaseChunksLe16 x31BaseTermBlobs 0 &&
      checkUPairsDistRange x31UPairs &&
      checkTop20Mono 2268 &&
-     checkExpChunksMeta expectedBandAlpha 0 4096 &&
-     checkExpChunksMeta expectedBandBeta 0 4096 &&
-     checkExpChunksMeta expectedBandGamma 0 4096 &&
-     checkExpChunksMeta expectedBandDelta 0 4096 &&
-     checkExpChunksMeta expectedBandEpsilon 0 4096 &&
-     checkExpChunksMeta expectedBandZeta 0 4096 &&
-     checkExpChunksMeta expectedBandEta 0 4096 &&
-     checkExpChunksMeta expectedBandTheta 0 4096 &&
-     checkExpChunksMeta expectedBandIota 0 4096 &&
-     checkExpChunksMeta expectedBandKappa 0 255) = true := by
+     checkExpChunksMeta expectedBand0 0 4096 &&
+     checkExpChunksMeta expectedBand1 0 4096 &&
+     checkExpChunksMeta expectedBand2 0 4096 &&
+     checkExpChunksMeta expectedBand3 0 4096 &&
+     checkExpChunksMeta expectedBand4 0 4096 &&
+     checkExpChunksMeta expectedBand5 0 4096 &&
+     checkExpChunksMeta expectedBand6 0 4096 &&
+     checkExpChunksMeta expectedBand7 0 4096 &&
+     checkExpChunksMeta expectedBand8 0 4096 &&
+     checkExpChunksMeta expectedBand9 0 255) = true := by
   decide +kernel
 
 theorem x31CongMeta_valid :
@@ -898,34 +898,34 @@ theorem x31AllCongBlobs_valid :
   unfold x31AllCongBlobs
   refine checkCongList_append ?_ (checkCongList_append ?_ (checkCongList_append ?_ ?_))
   · unfold smallTuplesAllBlobs
-    exact checkCongList_append smallTuplesCongAlpha_valid
-      (checkCongList_append smallTuplesCongBeta_valid
-      (checkCongList_append smallTuplesCongGamma_valid
-      (checkCongList_append smallTuplesCongDelta_valid
-      (checkCongList_append smallTuplesCongEpsilon_valid
-      (checkCongList_append smallTuplesCongZeta_valid
-      (checkCongList_append smallTuplesCongEta_valid
-      (checkCongList_append smallTuplesCongTheta_valid smallTuplesCongIota_valid)))))))
+    exact checkCongList_append smallTuplesCong1_valid
+      (checkCongList_append smallTuplesCong2_valid
+      (checkCongList_append smallTuplesCong3_valid
+      (checkCongList_append smallTuplesCong4_valid
+      (checkCongList_append smallTuplesCong5_valid
+      (checkCongList_append smallTuplesCong6_valid
+      (checkCongList_append smallTuplesCong7_valid
+      (checkCongList_append smallTuplesCong8_valid smallTuplesCong9_valid)))))))
   · unfold quintuplesAllBlobs
-    exact checkCongList_append quintuplesCongAlpha_valid
-      (checkCongList_append quintuplesCongBeta_valid
-      (checkCongList_append quintuplesCongGamma_valid
-      (checkCongList_append quintuplesCongDelta_valid
-      (checkCongList_append quintuplesCongEpsilon_valid
-      (checkCongList_append quintuplesCongZeta_valid
-      (checkCongList_append quintuplesCongEta_valid
-      (checkCongList_append quintuplesCongTheta_valid quintuplesCongIota_valid)))))))
+    exact checkCongList_append quintuplesCong1_valid
+      (checkCongList_append quintuplesCong2_valid
+      (checkCongList_append quintuplesCong3_valid
+      (checkCongList_append quintuplesCong4_valid
+      (checkCongList_append quintuplesCong5_valid
+      (checkCongList_append quintuplesCong6_valid
+      (checkCongList_append quintuplesCong7_valid
+      (checkCongList_append quintuplesCong8_valid quintuplesCong9_valid)))))))
   · unfold sextuplesAllBlobs
-    exact checkCongList_append sextuplesCongAlpha_valid
-      (checkCongList_append sextuplesCongBeta_valid
-      (checkCongList_append sextuplesCongGamma_valid
-      (checkCongList_append sextuplesCongDelta_valid
-      (checkCongList_append sextuplesCongEpsilon_valid
-      (checkCongList_append sextuplesCongZeta_valid sextuplesCongEta_valid)))))
+    exact checkCongList_append sextuplesCong1_valid
+      (checkCongList_append sextuplesCong2_valid
+      (checkCongList_append sextuplesCong3_valid
+      (checkCongList_append sextuplesCong4_valid
+      (checkCongList_append sextuplesCong5_valid
+      (checkCongList_append sextuplesCong6_valid sextuplesCong7_valid)))))
   · unfold largeTuplesAllBlobs
-    exact checkCongList_append largeTuplesCongAlpha_valid
-      (checkCongList_append largeTuplesCongBeta_valid
-      (checkCongList_append largeTuplesCongGamma_valid largeTuplesCongDelta_valid))
+    exact checkCongList_append largeTuplesCong1_valid
+      (checkCongList_append largeTuplesCong2_valid
+      (checkCongList_append largeTuplesCong3_valid largeTuplesCong4_valid))
 
 private lemma unpackIdx5_shr5 (p b : Nat) :
     unpackIdx5 (Nat.shiftRight p 5) b = unpackIdx5 p (b + 1) := by
@@ -2978,16 +2978,16 @@ private lemma pairCases_cmp_gen (bi : Nat) (B L1 L2 L3 L4 chunks : List (Nat × 
 
 attribute [irreducible] computeBandPNGen
 
-private lemma getExpBand_0 : getExpBand 0 = expectedBandAlpha := rfl
-private lemma getExpBand_1 : getExpBand 1 = expectedBandBeta := rfl
-private lemma getExpBand_2 : getExpBand 2 = expectedBandGamma := rfl
-private lemma getExpBand_3 : getExpBand 3 = expectedBandDelta := rfl
-private lemma getExpBand_4 : getExpBand 4 = expectedBandEpsilon := rfl
-private lemma getExpBand_5 : getExpBand 5 = expectedBandZeta := rfl
-private lemma getExpBand_6 : getExpBand 6 = expectedBandEta := rfl
-private lemma getExpBand_7 : getExpBand 7 = expectedBandTheta := rfl
-private lemma getExpBand_8 : getExpBand 8 = expectedBandIota := rfl
-private lemma getExpBand_9 : getExpBand 9 = expectedBandKappa := rfl
+private lemma getExpBand_0 : getExpBand 0 = expectedBand0 := rfl
+private lemma getExpBand_1 : getExpBand 1 = expectedBand1 := rfl
+private lemma getExpBand_2 : getExpBand 2 = expectedBand2 := rfl
+private lemma getExpBand_3 : getExpBand 3 = expectedBand3 := rfl
+private lemma getExpBand_4 : getExpBand 4 = expectedBand4 := rfl
+private lemma getExpBand_5 : getExpBand 5 = expectedBand5 := rfl
+private lemma getExpBand_6 : getExpBand 6 = expectedBand6 := rfl
+private lemma getExpBand_7 : getExpBand 7 = expectedBand7 := rfl
+private lemma getExpBand_8 : getExpBand 8 = expectedBand8 := rfl
+private lemma getExpBand_9 : getExpBand 9 = expectedBand9 := rfl
 
 theorem slotAccCoeffZ_eq_expWord {s : Nat} (hs : s < 37119) :
     let w := lookupExpChunkRec (getExpBand (Nat.shiftRight s 12)) (Nat.land s 0xfff)
@@ -3011,16 +3011,16 @@ theorem slotAccCoeffZ_eq_expWord {s : Nat} (hs : s < 37119) :
     unfold computeBandPN
     intro b hb
     interval_cases b
-    · rw [getExpBand_0, ite_prop_true (by omega : 0 < 9)]; exact ⟨hm.1.1.1.1.1.1.1.1.1.2, pairCases_cmp_gen 0 x31BaseTermBlobs smallTuplesAllBlobs quintuplesAllBlobs sextuplesAllBlobs largeTuplesAllBlobs expectedBandAlpha x31SlotBandAlpha_valid⟩
-    · rw [getExpBand_1, ite_prop_true (by omega : 1 < 9)]; exact ⟨hm.1.1.1.1.1.1.1.1.2, pairCases_cmp_gen 1 x31BaseTermBlobs smallTuplesAllBlobs quintuplesAllBlobs sextuplesAllBlobs largeTuplesAllBlobs expectedBandBeta x31SlotBandBeta_valid⟩
-    · rw [getExpBand_2, ite_prop_true (by omega : 2 < 9)]; exact ⟨hm.1.1.1.1.1.1.1.2, pairCases_cmp_gen 2 x31BaseTermBlobs smallTuplesAllBlobs quintuplesAllBlobs sextuplesAllBlobs largeTuplesAllBlobs expectedBandGamma x31SlotBandGamma_valid⟩
-    · rw [getExpBand_3, ite_prop_true (by omega : 3 < 9)]; exact ⟨hm.1.1.1.1.1.1.2, pairCases_cmp_gen 3 x31BaseTermBlobs smallTuplesAllBlobs quintuplesAllBlobs sextuplesAllBlobs largeTuplesAllBlobs expectedBandDelta x31SlotBandDelta_valid⟩
-    · rw [getExpBand_4, ite_prop_true (by omega : 4 < 9)]; exact ⟨hm.1.1.1.1.1.2, pairCases_cmp_gen 4 x31BaseTermBlobs smallTuplesAllBlobs quintuplesAllBlobs sextuplesAllBlobs largeTuplesAllBlobs expectedBandEpsilon x31SlotBandEpsilon_valid⟩
-    · rw [getExpBand_5, ite_prop_true (by omega : 5 < 9)]; exact ⟨hm.1.1.1.1.2, pairCases_cmp_gen 5 x31BaseTermBlobs smallTuplesAllBlobs quintuplesAllBlobs sextuplesAllBlobs largeTuplesAllBlobs expectedBandZeta x31SlotBandZeta_valid⟩
-    · rw [getExpBand_6, ite_prop_true (by omega : 6 < 9)]; exact ⟨hm.1.1.1.2, pairCases_cmp_gen 6 x31BaseTermBlobs smallTuplesAllBlobs quintuplesAllBlobs sextuplesAllBlobs largeTuplesAllBlobs expectedBandEta x31SlotBandEta_valid⟩
-    · rw [getExpBand_7, ite_prop_true (by omega : 7 < 9)]; exact ⟨hm.1.1.2, pairCases_cmp_gen 7 x31BaseTermBlobs smallTuplesAllBlobs quintuplesAllBlobs sextuplesAllBlobs largeTuplesAllBlobs expectedBandTheta x31SlotBandTheta_valid⟩
-    · rw [getExpBand_8, ite_prop_true (by omega : 8 < 9)]; exact ⟨hm.1.2, pairCases_cmp_gen 8 x31BaseTermBlobs smallTuplesAllBlobs quintuplesAllBlobs sextuplesAllBlobs largeTuplesAllBlobs expectedBandIota x31SlotBandIota_valid⟩
-    · rw [getExpBand_9, ite_prop_false (by omega : ¬ (9 < 9))]; exact ⟨hm.2, pairCases_cmp_gen 9 x31BaseTermBlobs smallTuplesAllBlobs quintuplesAllBlobs sextuplesAllBlobs largeTuplesAllBlobs expectedBandKappa x31SlotBandKappa_valid⟩
+    · rw [getExpBand_0, ite_prop_true (by omega : 0 < 9)]; exact ⟨hm.1.1.1.1.1.1.1.1.1.2, pairCases_cmp_gen 0 x31BaseTermBlobs smallTuplesAllBlobs quintuplesAllBlobs sextuplesAllBlobs largeTuplesAllBlobs expectedBand0 x31SlotBand0_valid⟩
+    · rw [getExpBand_1, ite_prop_true (by omega : 1 < 9)]; exact ⟨hm.1.1.1.1.1.1.1.1.2, pairCases_cmp_gen 1 x31BaseTermBlobs smallTuplesAllBlobs quintuplesAllBlobs sextuplesAllBlobs largeTuplesAllBlobs expectedBand1 x31SlotBand1_valid⟩
+    · rw [getExpBand_2, ite_prop_true (by omega : 2 < 9)]; exact ⟨hm.1.1.1.1.1.1.1.2, pairCases_cmp_gen 2 x31BaseTermBlobs smallTuplesAllBlobs quintuplesAllBlobs sextuplesAllBlobs largeTuplesAllBlobs expectedBand2 x31SlotBand2_valid⟩
+    · rw [getExpBand_3, ite_prop_true (by omega : 3 < 9)]; exact ⟨hm.1.1.1.1.1.1.2, pairCases_cmp_gen 3 x31BaseTermBlobs smallTuplesAllBlobs quintuplesAllBlobs sextuplesAllBlobs largeTuplesAllBlobs expectedBand3 x31SlotBand3_valid⟩
+    · rw [getExpBand_4, ite_prop_true (by omega : 4 < 9)]; exact ⟨hm.1.1.1.1.1.2, pairCases_cmp_gen 4 x31BaseTermBlobs smallTuplesAllBlobs quintuplesAllBlobs sextuplesAllBlobs largeTuplesAllBlobs expectedBand4 x31SlotBand4_valid⟩
+    · rw [getExpBand_5, ite_prop_true (by omega : 5 < 9)]; exact ⟨hm.1.1.1.1.2, pairCases_cmp_gen 5 x31BaseTermBlobs smallTuplesAllBlobs quintuplesAllBlobs sextuplesAllBlobs largeTuplesAllBlobs expectedBand5 x31SlotBand5_valid⟩
+    · rw [getExpBand_6, ite_prop_true (by omega : 6 < 9)]; exact ⟨hm.1.1.1.2, pairCases_cmp_gen 6 x31BaseTermBlobs smallTuplesAllBlobs quintuplesAllBlobs sextuplesAllBlobs largeTuplesAllBlobs expectedBand6 x31SlotBand6_valid⟩
+    · rw [getExpBand_7, ite_prop_true (by omega : 7 < 9)]; exact ⟨hm.1.1.2, pairCases_cmp_gen 7 x31BaseTermBlobs smallTuplesAllBlobs quintuplesAllBlobs sextuplesAllBlobs largeTuplesAllBlobs expectedBand7 x31SlotBand7_valid⟩
+    · rw [getExpBand_8, ite_prop_true (by omega : 8 < 9)]; exact ⟨hm.1.2, pairCases_cmp_gen 8 x31BaseTermBlobs smallTuplesAllBlobs quintuplesAllBlobs sextuplesAllBlobs largeTuplesAllBlobs expectedBand8 x31SlotBand8_valid⟩
+    · rw [getExpBand_9, ite_prop_false (by omega : ¬ (9 < 9))]; exact ⟨hm.2, pairCases_cmp_gen 9 x31BaseTermBlobs smallTuplesAllBlobs quintuplesAllBlobs sextuplesAllBlobs largeTuplesAllBlobs expectedBand9 x31SlotBand9_valid⟩
   rcases hband bi hbi_lt with ⟨hmeta, hcmp⟩
   have hoff_lt : off + 0 < (if bi < 9 then 4096 else 255) := by
     by_cases h9 : bi < 9
@@ -3355,14 +3355,14 @@ private lemma checkRowsLayoutFast_sound (x : Fin 31 → Bool) (rTrie : BlobTrie)
 
 theorem all_rows_wellFormed {r : Nat} (hr : r < 2269) : RowWellFormed r := by
   have x0 : Fin 31 → Bool := fun _ => false
-  have h1 := checkRowsLayoutFast_sound x0 x31RowTrie 2048 99 0 0 4673 (by omega) (by omega) (by omega) x31RowLayoutAlpha_valid
-  have h2 := checkRowsLayoutFast_sound x0 x31RowTrie 2048 226 99 4673 9285 (by omega) (by omega) (by omega) x31RowLayoutBeta_valid
-  have h3 := checkRowsLayoutFast_sound x0 x31RowTrie 2048 431 226 9285 13921 (by omega) (by omega) (by omega) x31RowLayoutGamma_valid
-  have h4 := checkRowsLayoutFast_sound x0 x31RowTrie 2048 784 431 13921 18560 (by omega) (by omega) (by omega) x31RowLayoutDelta_valid
-  have h5 := checkRowsLayoutFast_sound x0 x31RowTrie 2048 1149 784 18560 23217 (by omega) (by omega) (by omega) x31RowLayoutEpsilon_valid
-  have h6 := checkRowsLayoutFast_sound x0 x31RowTrie 2048 1434 1149 23217 27852 (by omega) (by omega) (by omega) x31RowLayoutZeta_valid
-  have h7 := checkRowsLayoutFast_sound x0 x31RowTrie 2048 1721 1434 27852 32506 (by omega) (by omega) (by omega) x31RowLayoutEta_valid
-  have h8 := checkRowsLayoutFast_sound x0 x31RowTrie 2048 2269 1721 32506 37119 (by omega) (by omega) (by omega) x31RowLayoutTheta_valid
+  have h1 := checkRowsLayoutFast_sound x0 x31RowTrie 2048 99 0 0 4673 (by omega) (by omega) (by omega) x31RowLayout1_valid
+  have h2 := checkRowsLayoutFast_sound x0 x31RowTrie 2048 226 99 4673 9285 (by omega) (by omega) (by omega) x31RowLayout2_valid
+  have h3 := checkRowsLayoutFast_sound x0 x31RowTrie 2048 431 226 9285 13921 (by omega) (by omega) (by omega) x31RowLayout3_valid
+  have h4 := checkRowsLayoutFast_sound x0 x31RowTrie 2048 784 431 13921 18560 (by omega) (by omega) (by omega) x31RowLayout4_valid
+  have h5 := checkRowsLayoutFast_sound x0 x31RowTrie 2048 1149 784 18560 23217 (by omega) (by omega) (by omega) x31RowLayout5_valid
+  have h6 := checkRowsLayoutFast_sound x0 x31RowTrie 2048 1434 1149 23217 27852 (by omega) (by omega) (by omega) x31RowLayout6_valid
+  have h7 := checkRowsLayoutFast_sound x0 x31RowTrie 2048 1721 1434 27852 32506 (by omega) (by omega) (by omega) x31RowLayout7_valid
+  have h8 := checkRowsLayoutFast_sound x0 x31RowTrie 2048 2269 1721 32506 37119 (by omega) (by omega) (by omega) x31RowLayout8_valid
   by_cases c1 : r < 99
   · exact h1.2.1 r (by omega) c1
   · by_cases c2 : r < 226
@@ -3387,14 +3387,14 @@ theorem slot_sum_eq_row_sum (x : Fin 31 → Bool) :
           lookupTopMask20 x31TopMaskTrie r then
         rowEvalZ r (bmOf x)
       else 0) := by
-  have h1 := (checkRowsLayoutFast_sound x x31RowTrie 2048 99 0 0 4673 (by omega) (by omega) (by omega) x31RowLayoutAlpha_valid).2.2
-  have h2 := (checkRowsLayoutFast_sound x x31RowTrie 2048 226 99 4673 9285 (by omega) (by omega) (by omega) x31RowLayoutBeta_valid).2.2
-  have h3 := (checkRowsLayoutFast_sound x x31RowTrie 2048 431 226 9285 13921 (by omega) (by omega) (by omega) x31RowLayoutGamma_valid).2.2
-  have h4 := (checkRowsLayoutFast_sound x x31RowTrie 2048 784 431 13921 18560 (by omega) (by omega) (by omega) x31RowLayoutDelta_valid).2.2
-  have h5 := (checkRowsLayoutFast_sound x x31RowTrie 2048 1149 784 18560 23217 (by omega) (by omega) (by omega) x31RowLayoutEpsilon_valid).2.2
-  have h6 := (checkRowsLayoutFast_sound x x31RowTrie 2048 1434 1149 23217 27852 (by omega) (by omega) (by omega) x31RowLayoutZeta_valid).2.2
-  have h7 := (checkRowsLayoutFast_sound x x31RowTrie 2048 1721 1434 27852 32506 (by omega) (by omega) (by omega) x31RowLayoutEta_valid).2.2
-  have h8 := (checkRowsLayoutFast_sound x x31RowTrie 2048 2269 1721 32506 37119 (by omega) (by omega) (by omega) x31RowLayoutTheta_valid).2.2
+  have h1 := (checkRowsLayoutFast_sound x x31RowTrie 2048 99 0 0 4673 (by omega) (by omega) (by omega) x31RowLayout1_valid).2.2
+  have h2 := (checkRowsLayoutFast_sound x x31RowTrie 2048 226 99 4673 9285 (by omega) (by omega) (by omega) x31RowLayout2_valid).2.2
+  have h3 := (checkRowsLayoutFast_sound x x31RowTrie 2048 431 226 9285 13921 (by omega) (by omega) (by omega) x31RowLayout3_valid).2.2
+  have h4 := (checkRowsLayoutFast_sound x x31RowTrie 2048 784 431 13921 18560 (by omega) (by omega) (by omega) x31RowLayout4_valid).2.2
+  have h5 := (checkRowsLayoutFast_sound x x31RowTrie 2048 1149 784 18560 23217 (by omega) (by omega) (by omega) x31RowLayout5_valid).2.2
+  have h6 := (checkRowsLayoutFast_sound x x31RowTrie 2048 1434 1149 23217 27852 (by omega) (by omega) (by omega) x31RowLayout6_valid).2.2
+  have h7 := (checkRowsLayoutFast_sound x x31RowTrie 2048 1721 1434 27852 32506 (by omega) (by omega) (by omega) x31RowLayout7_valid).2.2
+  have h8 := (checkRowsLayoutFast_sound x x31RowTrie 2048 2269 1721 32506 37119 (by omega) (by omega) (by omega) x31RowLayout8_valid).2.2
   rw [← Nat.Ico_zero_eq_range 37119, ← Nat.Ico_zero_eq_range 2269]
   rw [← Finset.sum_Ico_consecutive _ (by omega : 0 ≤ 32506) (by omega : 32506 ≤ 37119),
       ← Finset.sum_Ico_consecutive _ (by omega : 0 ≤ 27852) (by omega : 27852 ≤ 32506),

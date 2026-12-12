@@ -10,7 +10,7 @@ set_option autoImplicit false
 
 namespace TruthMines.UnitDistanceDensity4D
 
-def originResonanceAlphaSteps : List (Nat × Nat) := [
+def originResonanceSteps1 : List (Nat × Nat) := [
   (512, 379625062), (768, 464943848), (1024, 536870912), (1152, 569437593), (1216, 585041512), (1280, 600239927),
   (1312, 607696609), (1328, 611390848), (1336, 613229621), (1344, 615062898), (1348, 615977490), (1350, 616434277),
   (1352, 616890726), (1353, 617118824), (1354, 617346838), (1355, 617574767), (1356, 617802612), (1358, 618258051),
@@ -26,11 +26,11 @@ def originResonanceAlphaSteps : List (Nat × Nat) := [
   (4528, 1128945833)
 ]
 
-theorem originResonanceAlpha_valid :
-    checkDyadicChain certHeader4 certRadii4 certTiers4 11 0 0 4528 originResonanceAlphaSteps = true := by
+theorem originResonanceSteps1_valid :
+    checkDyadicChain certHeader4 certRadii4 certTiers4 11 0 0 4528 originResonanceSteps1 = true := by
   decide +kernel
 
-def originResonanceBetaSteps : List (Nat × Nat) := [
+def originResonanceSteps2 : List (Nat × Nat) := [
   (4536, 1129942695), (4544, 1130938678), (4560, 1132928017), (4576, 1134913870), (4608, 1138875187), (4672, 1146756770),
   (4736, 1154584552), (4864, 1170083025), (5120, 1200479854), (5376, 1230125796), (5632, 1259073893), (5760, 1273301168),
   (5824, 1280355522), (5856, 1283868164), (5888, 1287371221), (5896, 1288245497), (5904, 1289119180), (5908, 1289555800),
@@ -46,11 +46,11 @@ def originResonanceBetaSteps : List (Nat × Nat) := [
   (11264, 1780599375), (11776, 1820617841)
 ]
 
-theorem originResonanceBeta_valid :
-    checkDyadicChain certHeader4 certRadii4 certTiers4 11 4528 1128945833 11776 originResonanceBetaSteps = true := by
+theorem originResonanceSteps2_valid :
+    checkDyadicChain certHeader4 certRadii4 certTiers4 11 4528 1128945833 11776 originResonanceSteps2 = true := by
   decide +kernel
 
-def originResonanceGammaSteps : List (Nat × Nat) := [
+def originResonanceSteps3 : List (Nat × Nat) := [
   (12032, 1840300768), (12288, 1859775393), (12544, 1879048192), (12800, 1898125312), (13312, 1935715601), (13568, 1954239617),
   (13696, 1963436090), (13824, 1972589688), (13888, 1977150595), (13920, 1979427107), (13936, 1980564383), (13944, 1981132775),
   (13952, 1981701005), (13960, 1982269072), (13968, 1982836976), (13984, 1983972296), (14016, 1986240990), (14080, 1990770622),
@@ -66,11 +66,11 @@ def originResonanceGammaSteps : List (Nat × Nat) := [
   (22080, 2492983651), (22144, 2496594056)
 ]
 
-theorem originResonanceGamma_valid :
-    checkDyadicChain certHeader4 certRadii4 certTiers4 11 11776 1820617841 22144 originResonanceGammaSteps = true := by
+theorem originResonanceSteps3_valid :
+    checkDyadicChain certHeader4 certRadii4 certTiers4 11 11776 1820617841 22144 originResonanceSteps3 = true := by
   decide +kernel
 
-def originResonanceDeltaSteps : List (Nat × Nat) := [
+def originResonanceSteps4 : List (Nat × Nat) := [
   (22272, 2503799249), (22528, 2518147786), (23040, 2546602337), (23296, 2560711045), (23424, 2567736328), (23552, 2574742443),
   (23680, 2581729545), (23808, 2588697789), (24064, 2602578306), (24576, 2630119584), (24832, 2643782635), (24960, 2650587749),
   (25024, 2653983763), (25088, 2657375437), (25120, 2659069652), (25136, 2659916354), (25152, 2660762788), (25160, 2661185903),
@@ -86,11 +86,11 @@ def originResonanceDeltaSteps : List (Nat × Nat) := [
   (33280, 3060635101), (33344, 3063576606)
 ]
 
-theorem originResonanceDelta_valid :
-    checkDyadicChain certHeader4 certRadii4 certTiers4 11 22144 2496594056 33344 originResonanceDeltaSteps = true := by
+theorem originResonanceSteps4_valid :
+    checkDyadicChain certHeader4 certRadii4 certTiers4 11 22144 2496594056 33344 originResonanceSteps4 = true := by
   decide +kernel
 
-def originResonanceEpsilonSteps : List (Nat × Nat) := [
+def originResonanceSteps5 : List (Nat × Nat) := [
   (33408, 3066515289), (33536, 3072384223), (33792, 3084088587), (34304, 3107365057), (34560, 3118938151), (34688, 3124708625),
   (34816, 3130468461), (34944, 3136217719), (35072, 3141956457), (35328, 3153402603), (35840, 3176171148), (36096, 3187494432),
   (36224, 3193141017), (36288, 3195960568), (36352, 3198777634), (36384, 3200185237), (36400, 3200888806), (36408, 3201240533),
@@ -106,11 +106,11 @@ def originResonanceEpsilonSteps : List (Nat × Nat) := [
   (43264, 3489660928)
 ]
 
-theorem originResonanceEpsilon_valid :
-    checkDyadicChain certHeader4 certRadii4 certTiers4 11 33344 3063576606 43264 originResonanceEpsilonSteps = true := by
+theorem originResonanceSteps5_valid :
+    checkDyadicChain certHeader4 certRadii4 certTiers4 11 33344 3063576606 43264 originResonanceSteps5 = true := by
   decide +kernel
 
-def originResonanceZetaSteps : List (Nat × Nat) := [
+def originResonanceSteps6 : List (Nat × Nat) := [
   (43520, 3499970140), (44032, 3520498000), (44288, 3530717174), (44352, 3533267350), (44416, 3535815686), (44448, 3537089165),
   (44480, 3538362186), (44512, 3539634749), (44544, 3540906855), (44672, 3545990716), (44800, 3551067298), (45056, 3561198751),
   (45568, 3581375676), (45824, 3591421631), (45952, 3596434085), (46080, 3601439563), (46208, 3606438093), (46336, 3611429705),
@@ -126,11 +126,11 @@ def originResonanceZetaSteps : List (Nat × Nat) := [
   (58752, 4066597820), (58880, 4071025255)
 ]
 
-theorem originResonanceZeta_valid :
-    checkDyadicChain certHeader4 certRadii4 certTiers4 11 43264 3489660928 58880 originResonanceZetaSteps = true := by
+theorem originResonanceSteps6_valid :
+    checkDyadicChain certHeader4 certRadii4 certTiers4 11 43264 3489660928 58880 originResonanceSteps6 = true := by
   decide +kernel
 
-def originResonanceEtaSteps : List (Nat × Nat) := [
+def originResonanceSteps7 : List (Nat × Nat) := [
   (59008, 4075447880), (59136, 4079865711), (59392, 4088687052), (59904, 4106272884), (60160, 4115037618), (60288, 4119412991),
   (60416, 4123783722), (60480, 4125967352), (60544, 4128149826), (60608, 4130331147), (60672, 4132511317), (60800, 4136868209),
   (60928, 4141220518), (61440, 4158584202), (61696, 4167238913), (61952, 4175875687), (62080, 4180187382), (62208, 4184494635),
@@ -146,11 +146,11 @@ def originResonanceEtaSteps : List (Nat × Nat) := [
   (72064, 4503799809), (72192, 4507797856)
 ]
 
-theorem originResonanceEta_valid :
-    checkDyadicChain certHeader4 certRadii4 certTiers4 11 58880 4071025255 72192 originResonanceEtaSteps = true := by
+theorem originResonanceSteps7_valid :
+    checkDyadicChain certHeader4 certRadii4 certTiers4 11 58880 4071025255 72192 originResonanceSteps7 = true := by
   decide +kernel
 
-def originResonanceThetaSteps : List (Nat × Nat) := [
+def originResonanceSteps8 : List (Nat × Nat) := [
   (72704, 4523754713), (72960, 4531712071), (73216, 4539655481), (73344, 4543621979), (73472, 4547585017), (73600, 4551544604),
   (73728, 4555500749), (74240, 4571291094), (74496, 4579165848), (74752, 4587027082), (74880, 4590952652), (74944, 4592914178),
   (75008, 4594874868), (75072, 4596834720), (75136, 4598793738), (75264, 4602709272), (75520, 4610530364), (75776, 4618338211),
@@ -166,8 +166,8 @@ def originResonanceThetaSteps : List (Nat × Nat) := [
   (83456, 4846728345), (83968, 4861572877)
 ]
 
-theorem originResonanceTheta_valid :
-    checkDyadicChain certHeader4 certRadii4 certTiers4 11 72192 4507797856 83968 originResonanceThetaSteps = true := by
+theorem originResonanceSteps8_valid :
+    checkDyadicChain certHeader4 certRadii4 certTiers4 11 72192 4507797856 83968 originResonanceSteps8 = true := by
   decide +kernel
 
 end TruthMines.UnitDistanceDensity4D

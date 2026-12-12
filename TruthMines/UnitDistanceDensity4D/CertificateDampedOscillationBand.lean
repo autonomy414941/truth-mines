@@ -10,7 +10,7 @@ set_option autoImplicit false
 
 namespace TruthMines.UnitDistanceDensity4D
 
-def dampedOscillationAlphaSteps : List (Nat × Nat) := [
+def dampedOscillationSteps1 : List (Nat × Nat) := [
   (430720, 11010763005), (430848, 11012398955), (431104, 11015670127), (431616, 11022209558), (431872, 11025477819), (432000, 11027111586),
   (432064, 11027928379), (432128, 11028745111), (432192, 11029561783), (432256, 11030378394), (432384, 11032011436), (432640, 11035276794),
   (433152, 11041804613), (433408, 11045067075), (433536, 11046697945), (433600, 11047513290), (433664, 11048328574), (433728, 11049143799),
@@ -28,11 +28,11 @@ def dampedOscillationAlphaSteps : List (Nat × Nat) := [
   (445952, 11203764046), (446208, 11206979361), (446336, 11208586672), (446464, 11210193753), (446528, 11210997208)
 ]
 
-theorem dampedOscillationAlpha_valid :
-    checkDyadicChain certHeader4 certRadii4 certTiers4 10 430592 11009126812 446528 dampedOscillationAlphaSteps = true := by
+theorem dampedOscillationSteps1_valid :
+    checkDyadicChain certHeader4 certRadii4 certTiers4 10 430592 11009126812 446528 dampedOscillationSteps1 = true := by
   decide +kernel
 
-def dampedOscillationBetaSteps : List (Nat × Nat) := [
+def dampedOscillationSteps2 : List (Nat × Nat) := [
   (446592, 11211800604), (446656, 11212603943), (446720, 11213407225), (446976, 11216619775), (447488, 11223042117), (447744, 11226251911),
   (448000, 11229460786), (448064, 11230262862), (448128, 11231064881), (448192, 11231866842), (448256, 11232668746), (448384, 11234272382),
   (448512, 11235875789), (449024, 11242287131), (449280, 11245491431), (449536, 11248694818), (449664, 11250296170), (449728, 11251096761),
@@ -50,11 +50,11 @@ def dampedOscillationBetaSteps : List (Nat × Nat) := [
   (461056, 11391914977), (461120, 11392705616), (461184, 11393496199), (461312, 11395077202), (461568, 11398238550), (461824, 11401399021)
 ]
 
-theorem dampedOscillationBeta_valid :
-    checkDyadicChain certHeader4 certRadii4 certTiers4 11 446528 11210997208 461824 dampedOscillationBetaSteps = true := by
+theorem dampedOscillationSteps2_valid :
+    checkDyadicChain certHeader4 certRadii4 certTiers4 11 446528 11210997208 461824 dampedOscillationSteps2 = true := by
   decide +kernel
 
-def dampedOscillationGammaSteps : List (Nat × Nat) := [
+def dampedOscillationSteps3 : List (Nat × Nat) := [
   (462336, 11407717336), (462464, 11409296368), (462592, 11410875182), (462720, 11412453777), (462848, 11414032154), (463104, 11417188253),
   (463360, 11420343480), (463872, 11426651320), (464000, 11428227736), (464128, 11429803934), (464192, 11430591952), (464256, 11431379916),
   (464320, 11432167825), (464384, 11432955680), (464512, 11434531227), (464640, 11436106556), (464896, 11439256565), (465408, 11445553982),
@@ -72,11 +72,11 @@ def dampedOscillationGammaSteps : List (Nat × Nat) := [
   (475648, 11570782589), (475776, 11572339371), (475904, 11573895943), (476160, 11577008461), (476672, 11583230987), (476928, 11586340996)
 ]
 
-theorem dampedOscillationGamma_valid :
-    checkDyadicChain certHeader4 certRadii4 certTiers4 11 461824 11401399021 476928 dampedOscillationGammaSteps = true := by
+theorem dampedOscillationSteps3_valid :
+    checkDyadicChain certHeader4 certRadii4 certTiers4 11 461824 11401399021 476928 dampedOscillationSteps3 = true := by
   decide +kernel
 
-def dampedOscillationDeltaSteps : List (Nat × Nat) := [
+def dampedOscillationSteps4 : List (Nat × Nat) := [
   (477056, 11587895688), (477120, 11588672956), (477184, 11589450171), (477248, 11590227335), (477312, 11591004446), (477440, 11592558513),
   (477696, 11595666021), (478208, 11601878540), (478464, 11604983552), (478592, 11606535747), (478656, 11607311766), (478688, 11607699757),
   (478720, 11608087734), (478752, 11608475698), (478784, 11608863650), (478848, 11609639514), (478976, 11611191086), (479232, 11614293609),
@@ -94,11 +94,11 @@ def dampedOscillationDeltaSteps : List (Nat × Nat) := [
   (491264, 11759188873), (491392, 11760720715), (491520, 11762252358), (491584, 11763018105), (491648, 11763783802), (491712, 11764549449)
 ]
 
-theorem dampedOscillationDelta_valid :
-    checkDyadicChain certHeader4 certRadii4 certTiers4 11 476928 11586340996 491712 dampedOscillationDeltaSteps = true := by
+theorem dampedOscillationSteps4_valid :
+    checkDyadicChain certHeader4 certRadii4 certTiers4 11 476928 11586340996 491712 dampedOscillationSteps4 = true := by
   decide +kernel
 
-def dampedOscillationEpsilonSteps : List (Nat × Nat) := [
+def dampedOscillationSteps5 : List (Nat × Nat) := [
   (491776, 11765315046), (492032, 11768376937), (492544, 11774498330), (492800, 11777557833), (493056, 11780616542), (493120, 11781381095),
   (493184, 11782145598), (493248, 11782910052), (493312, 11783674457), (493440, 11785203116), (493568, 11786731578), (494080, 11792843443),
   (494336, 11795898189), (494592, 11798952143), (494720, 11800478824), (494784, 11801242090), (494848, 11802005307), (494912, 11802768474),
@@ -116,11 +116,11 @@ def dampedOscillationEpsilonSteps : List (Nat × Nat) := [
   (507136, 11947639674), (507392, 11950654851), (507520, 11952162155), (507584, 11952915735), (507648, 11953669268), (507712, 11954422753)
 ]
 
-theorem dampedOscillationEpsilon_valid :
-    checkDyadicChain certHeader4 certRadii4 certTiers4 11 491712 11764549449 507712 dampedOscillationEpsilonSteps = true := by
+theorem dampedOscillationSteps5_valid :
+    checkDyadicChain certHeader4 certRadii4 certTiers4 11 491712 11764549449 507712 dampedOscillationSteps5 = true := by
   decide +kernel
 
-def dampedOscillationZetaSteps : List (Nat × Nat) := [
+def dampedOscillationSteps6 : List (Nat × Nat) := [
   (507776, 11955176191), (507904, 11956682925), (508160, 11959695822), (508416, 11962707960), (508928, 11968729963), (509056, 11970234991),
   (509184, 11971739829), (509248, 11972492177), (509312, 11973244478), (509376, 11973996731), (509440, 11974748938), (509696, 11977757291),
   (509952, 11980764888), (510464, 11986777820), (510720, 11989783155), (510848, 11991285540), (510976, 11992787736), (511104, 11994289745),
@@ -138,8 +138,8 @@ def dampedOscillationZetaSteps : List (Nat × Nat) := [
   (525056, 12156896206), (525184, 12158377941), (525312, 12159859496), (525440, 12161340870), (525568, 12162822063), (525824, 12165783910)
 ]
 
-theorem dampedOscillationZeta_valid :
-    checkDyadicChain certHeader4 certRadii4 certTiers4 11 507712 11954422753 525824 dampedOscillationZetaSteps = true := by
+theorem dampedOscillationSteps6_valid :
+    checkDyadicChain certHeader4 certRadii4 certTiers4 11 507712 11954422753 525824 dampedOscillationSteps6 = true := by
   decide +kernel
 
 end TruthMines.UnitDistanceDensity4D

@@ -10,7 +10,7 @@ set_option autoImplicit false
 
 namespace TruthMines.UnitDistanceDensity4D
 
-def harmonicInterferenceAlphaSteps : List (Nat × Nat) := [
+def harmonicInterferenceSteps1 : List (Nat × Nat) := [
   (208640, 7663350386), (208896, 7668050386), (209408, 7677441756), (209664, 7682133135), (209920, 7686821652), (210176, 7691507310),
   (210432, 7696190115), (210944, 7705547189), (211456, 7714892914), (211712, 7719561533), (211968, 7724227331), (212224, 7728890312),
   (212480, 7733550481), (212992, 7742862406), (213248, 7747514171), (213504, 7752163145), (213760, 7756809332), (214016, 7761452738),
@@ -28,11 +28,11 @@ def harmonicInterferenceAlphaSteps : List (Nat × Nat) := [
   (234112, 8117676376), (234240, 8119895229), (234368, 8122113477), (234496, 8124331119), (234752, 8128764588)
 ]
 
-theorem harmonicInterferenceAlpha_valid :
-    checkDyadicChain certHeader4 certRadii4 certTiers4 11 208384 7658647501 234752 harmonicInterferenceAlphaSteps = true := by
+theorem harmonicInterferenceSteps1_valid :
+    checkDyadicChain certHeader4 certRadii4 certTiers4 11 208384 7658647501 234752 harmonicInterferenceSteps1 = true := by
   decide +kernel
 
-def harmonicInterferenceBetaSteps : List (Nat × Nat) := [
+def harmonicInterferenceSteps2 : List (Nat × Nat) := [
   (235008, 8133195640), (235520, 8142050510), (235776, 8146474336), (236032, 8150895760), (236288, 8155314788), (236544, 8159731422),
   (237056, 8168557527), (237312, 8172967005), (237568, 8177374105), (237824, 8181778832), (238080, 8186181188), (238592, 8194978806),
   (238848, 8199374075), (238976, 8201570827), (239104, 8203766990), (239232, 8205962565), (239360, 8208157553), (239616, 8212545769),
@@ -50,11 +50,11 @@ def harmonicInterferenceBetaSteps : List (Nat × Nat) := [
   (257024, 8505634862), (257280, 8509869682), (257536, 8514102395), (258048, 8522561515), (258176, 8524674984), (258304, 8526787928)
 ]
 
-theorem harmonicInterferenceBeta_valid :
-    checkDyadicChain certHeader4 certRadii4 certTiers4 11 234752 8128764588 258304 harmonicInterferenceBetaSteps = true := by
+theorem harmonicInterferenceSteps2_valid :
+    checkDyadicChain certHeader4 certRadii4 certTiers4 11 234752 8128764588 258304 harmonicInterferenceSteps2 = true := by
   decide +kernel
 
-def harmonicInterferenceGammaSteps : List (Nat × Nat) := [
+def harmonicInterferenceSteps3 : List (Nat × Nat) := [
   (258432, 8528900350), (258560, 8531012248), (258816, 8535234476), (259072, 8539454617), (259584, 8547888648), (259840, 8552102545),
   (260096, 8556314366), (260352, 8560524115), (260608, 8564731795), (261120, 8573140959), (261376, 8577342450), (261504, 8579442424),
   (261632, 8581541883), (261760, 8583640830), (261888, 8585739263), (262144, 8589934592), (262656, 8598319107), (262912, 8602508301),
@@ -72,11 +72,11 @@ def harmonicInterferenceGammaSteps : List (Nat × Nat) := [
   (278784, 8858370048), (279040, 8862436318), (279168, 8864468754), (279296, 8866500724), (279424, 8868532228), (279552, 8870563267)
 ]
 
-theorem harmonicInterferenceGamma_valid :
-    checkDyadicChain certHeader4 certRadii4 certTiers4 11 258304 8526787928 279552 harmonicInterferenceGammaSteps = true := by
+theorem harmonicInterferenceSteps3_valid :
+    checkDyadicChain certHeader4 certRadii4 certTiers4 11 258304 8526787928 279552 harmonicInterferenceSteps3 = true := by
   decide +kernel
 
-def harmonicInterferenceDeltaSteps : List (Nat × Nat) := [
+def harmonicInterferenceSteps4 : List (Nat × Nat) := [
   (279808, 8874623951), (280064, 8878682778), (280576, 8886794870), (280704, 8888821736), (280832, 8890848140), (280960, 8892874083),
   (281088, 8894899563), (281344, 8898949142), (281600, 8902996879), (282112, 8911086837), (282368, 8915129063), (282624, 8919169457),
   (282880, 8923208022), (283136, 8927244760), (283648, 8935312764), (283904, 8939344035), (284032, 8941358989), (284160, 8943373490),
@@ -94,11 +94,11 @@ def harmonicInterferenceDeltaSteps : List (Nat × Nat) := [
   (299520, 9181905304), (299776, 9185828357), (300032, 9189749736), (300096, 9190729819), (300160, 9191709797), (300224, 9192689672)
 ]
 
-theorem harmonicInterferenceDelta_valid :
-    checkDyadicChain certHeader4 certRadii4 certTiers4 11 279552 8870563267 300224 harmonicInterferenceDeltaSteps = true := by
+theorem harmonicInterferenceSteps4_valid :
+    checkDyadicChain certHeader4 certRadii4 certTiers4 11 279552 8870563267 300224 harmonicInterferenceSteps4 = true := by
   decide +kernel
 
-def harmonicInterferenceEpsilonSteps : List (Nat × Nat) := [
+def harmonicInterferenceSteps5 : List (Nat × Nat) := [
   (300288, 9193669441), (300416, 9195628668), (300544, 9197587477), (301056, 9205418544), (301312, 9209331581), (301568, 9213242956),
   (301696, 9215198021), (301760, 9216175398), (301824, 9217152671), (301888, 9218129841), (301952, 9219106907), (302080, 9221060728),
   (302336, 9224967130), (302592, 9228871878), (302848, 9232774975), (303104, 9236676422), (303232, 9238626528), (303296, 9239601427),
@@ -116,11 +116,11 @@ def harmonicInterferenceEpsilonSteps : List (Nat × Nat) := [
   (315904, 9429690930), (316032, 9431601128), (316160, 9433510939), (316224, 9434465699), (316288, 9435420363), (316352, 9436374930)
 ]
 
-theorem harmonicInterferenceEpsilon_valid :
-    checkDyadicChain certHeader4 certRadii4 certTiers4 11 300224 9192689672 316352 harmonicInterferenceEpsilonSteps = true := by
+theorem harmonicInterferenceSteps5_valid :
+    checkDyadicChain certHeader4 certRadii4 certTiers4 11 300224 9192689672 316352 harmonicInterferenceSteps5 = true := by
   decide +kernel
 
-def harmonicInterferenceZetaSteps : List (Nat × Nat) := [
+def harmonicInterferenceSteps6 : List (Nat × Nat) := [
   (316416, 9437329401), (316672, 9441146319), (316928, 9444961694), (317440, 9452587825), (317696, 9456398585), (317760, 9457351035),
   (317824, 9458303388), (317888, 9459255647), (317952, 9460207809), (318080, 9462111846), (318208, 9464015500), (318464, 9467821659),
   (318976, 9475429392), (319232, 9479230969), (319360, 9481131185), (319424, 9482081151), (319456, 9482556098), (319488, 9483031021),
@@ -138,8 +138,8 @@ def harmonicInterferenceZetaSteps : List (Nat × Nat) := [
   (330752, 9648751810), (330816, 9649685274), (330880, 9650618648), (331008, 9652485125), (331264, 9656216996), (331776, 9663676416)
 ]
 
-theorem harmonicInterferenceZeta_valid :
-    checkDyadicChain certHeader4 certRadii4 certTiers4 11 316352 9436374930 331776 harmonicInterferenceZetaSteps = true := by
+theorem harmonicInterferenceSteps6_valid :
+    checkDyadicChain certHeader4 certRadii4 certTiers4 11 316352 9436374930 331776 harmonicInterferenceSteps6 = true := by
   decide +kernel
 
 end TruthMines.UnitDistanceDensity4D

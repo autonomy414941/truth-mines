@@ -10,7 +10,7 @@ set_option autoImplicit false
 
 namespace TruthMines.UnitDistanceDensity4D
 
-def asymptoticTransitionAlphaSteps : List (Nat × Nat) := [
+def asymptoticTransitionSteps1 : List (Nat × Nat) := [
   (652032, 13547349999), (652288, 13550009210), (652544, 13552667899), (652800, 13555326067), (653312, 13560640839), (653568, 13563297444),
   (653824, 13565953529), (653952, 13567281377), (654080, 13568609094), (654208, 13569936682), (654336, 13571264140), (654848, 13576572673),
   (655360, 13581879131), (655488, 13583205421), (655616, 13584531583), (655744, 13585857614), (655872, 13587183517), (656128, 13589834933),
@@ -28,11 +28,11 @@ def asymptoticTransitionAlphaSteps : List (Nat × Nat) := [
   (673280, 13766316585), (673536, 13768933506), (673792, 13771549931), (674304, 13776781289), (674560, 13779396223)
 ]
 
-theorem asymptoticTransitionAlpha_valid :
-    checkDyadicChain certHeader4 certRadii4 certTiers4 11 651776 13544690266 674560 asymptoticTransitionAlphaSteps = true := by
+theorem asymptoticTransitionSteps1_valid :
+    checkDyadicChain certHeader4 certRadii4 certTiers4 11 651776 13544690266 674560 asymptoticTransitionSteps1 = true := by
   decide +kernel
 
-def asymptoticTransitionBetaSteps : List (Nat × Nat) := [
+def asymptoticTransitionSteps2 : List (Nat × Nat) := [
   (674816, 13782010661), (675072, 13784624604), (675328, 13787238050), (675840, 13792463458), (676096, 13795075420), (676352, 13797686887),
   (676480, 13798992435), (676608, 13800297860), (676736, 13801603161), (676864, 13802908339), (677376, 13808127817), (677888, 13813345322),
   (678016, 13814649391), (678144, 13815953336), (678272, 13817257159), (678400, 13818560858), (678656, 13821167888), (678912, 13823774426),
@@ -50,11 +50,11 @@ def asymptoticTransitionBetaSteps : List (Nat × Nat) := [
   (698624, 14023023002), (698880, 14025592027), (699136, 14028160582), (699392, 14030728666), (699904, 14035863425), (700416, 14040996306)
 ]
 
-theorem asymptoticTransitionBeta_valid :
-    checkDyadicChain certHeader4 certRadii4 certTiers4 10 674560 13779396223 700416 asymptoticTransitionBetaSteps = true := by
+theorem asymptoticTransitionSteps2_valid :
+    checkDyadicChain certHeader4 certRadii4 certTiers4 10 674560 13779396223 700416 asymptoticTransitionSteps2 = true := by
   decide +kernel
 
-def asymptoticTransitionGammaSteps : List (Nat × Nat) := [
+def asymptoticTransitionSteps3 : List (Nat × Nat) := [
   (700672, 14043562043), (700928, 14046127312), (701184, 14048692112), (701440, 14051256444), (701952, 14056383704), (702208, 14058946633),
   (702464, 14061509095), (702720, 14064071090), (702976, 14066632618), (703488, 14071754276), (703744, 14074314406), (704000, 14076874070),
   (704256, 14079433269), (704512, 14081992003), (705024, 14087108077), (705280, 14089665417), (705536, 14092222293), (705792, 14094778705),
@@ -72,11 +72,11 @@ def asymptoticTransitionGammaSteps : List (Nat × Nat) := [
   (726784, 14302849697), (727040, 14305368470), (727552, 14310404685), (727808, 14312922128), (728064, 14315439128), (728320, 14317955686)
 ]
 
-theorem asymptoticTransitionGamma_valid :
-    checkDyadicChain certHeader4 certRadii4 certTiers4 8 700416 14040996306 728320 asymptoticTransitionGammaSteps = true := by
+theorem asymptoticTransitionSteps3_valid :
+    checkDyadicChain certHeader4 certRadii4 certTiers4 8 700416 14040996306 728320 asymptoticTransitionSteps3 = true := by
   decide +kernel
 
-def asymptoticTransitionDeltaSteps : List (Nat × Nat) := [
+def asymptoticTransitionSteps4 : List (Nat × Nat) := [
   (728576, 14320471802), (729088, 14325502707), (729344, 14328017497), (729600, 14330531846), (729856, 14333045754), (730112, 14335559221),
   (730624, 14340584834), (730880, 14343096980), (731136, 14345608686), (731392, 14348119952), (731648, 14350630779), (732160, 14355651115),
   (732416, 14358160625), (732672, 14360669696), (732928, 14363178329), (733184, 14365686524), (733696, 14370701601), (734208, 14375714928),
@@ -94,11 +94,11 @@ def asymptoticTransitionDeltaSteps : List (Nat × Nat) := [
   (755456, 14582248112), (755712, 14584718632), (756224, 14589658419), (756736, 14594596533), (757248, 14599532977), (757760, 14604467753)
 ]
 
-theorem asymptoticTransitionDelta_valid :
-    checkDyadicChain certHeader4 certRadii4 certTiers4 9 728320 14317955686 757760 asymptoticTransitionDeltaSteps = true := by
+theorem asymptoticTransitionSteps4_valid :
+    checkDyadicChain certHeader4 certRadii4 certTiers4 9 728320 14317955686 757760 asymptoticTransitionSteps4 = true := by
   decide +kernel
 
-def asymptoticTransitionEpsilonSteps : List (Nat × Nat) := [
+def asymptoticTransitionSteps5 : List (Nat × Nat) := [
   (758272, 14609400861), (758528, 14611866791), (758784, 14614332305), (759040, 14616797403), (759296, 14619262085), (759808, 14624190203),
   (760064, 14626653639), (760320, 14629116661), (760576, 14631579268), (760832, 14634041460), (761344, 14638964603), (761600, 14641425554),
   (761856, 14643886091), (762112, 14646346215), (762368, 14648805925), (762880, 14653724107), (763136, 14656182580), (763392, 14658640640),
@@ -116,11 +116,11 @@ def asymptoticTransitionEpsilonSteps : List (Nat × Nat) := [
   (785664, 14870936624), (785920, 14873359193), (786176, 14875781367), (786432, 14878203147), (786944, 14883045524), (787200, 14885466121)
 ]
 
-theorem asymptoticTransitionEpsilon_valid :
-    checkDyadicChain certHeader4 certRadii4 certTiers4 1 757760 14604467753 787200 asymptoticTransitionEpsilonSteps = true := by
+theorem asymptoticTransitionSteps5_valid :
+    checkDyadicChain certHeader4 certRadii4 certTiers4 1 757760 14604467753 787200 asymptoticTransitionSteps5 = true := by
   decide +kernel
 
-def asymptoticTransitionZetaSteps : List (Nat × Nat) := [
+def asymptoticTransitionSteps6 : List (Nat × Nat) := [
   (787456, 14887886326), (787712, 14890306137), (787968, 14892725554), (788480, 14897563211), (788736, 14899981450), (788992, 14902399297),
   (789248, 14904816752), (789504, 14907233814), (790016, 14912066764), (790528, 14916898149), (791040, 14921727968), (791552, 14926556225),
   (792064, 14931382921), (792320, 14933795684), (792576, 14936208057), (792832, 14938620041), (793088, 14941031635), (793600, 14945853656),
@@ -138,8 +138,8 @@ def asymptoticTransitionZetaSteps : List (Nat × Nat) := [
   (816384, 15158880809), (816640, 15161257368), (816896, 15163633554), (817152, 15166009368), (817664, 15170759880), (817920, 15173134578)
 ]
 
-theorem asymptoticTransitionZeta_valid :
-    checkDyadicChain certHeader4 certRadii4 certTiers4 7 787200 14885466121 817920 asymptoticTransitionZetaSteps = true := by
+theorem asymptoticTransitionSteps6_valid :
+    checkDyadicChain certHeader4 certRadii4 certTiers4 7 787200 14885466121 817920 asymptoticTransitionSteps6 = true := by
   decide +kernel
 
 end TruthMines.UnitDistanceDensity4D

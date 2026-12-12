@@ -85,16 +85,16 @@ noncomputable def lookupExpChunkRec : List (Nat × Nat) → Nat → Nat
       chunks off
 
 noncomputable def getExpBand (bi : Nat) : List (Nat × Nat) :=
-  if Nat.beq bi 0 then expectedBandAlpha
-  else if Nat.beq bi 1 then expectedBandBeta
-  else if Nat.beq bi 2 then expectedBandGamma
-  else if Nat.beq bi 3 then expectedBandDelta
-  else if Nat.beq bi 4 then expectedBandEpsilon
-  else if Nat.beq bi 5 then expectedBandZeta
-  else if Nat.beq bi 6 then expectedBandEta
-  else if Nat.beq bi 7 then expectedBandTheta
-  else if Nat.beq bi 8 then expectedBandIota
-  else expectedBandKappa
+  if Nat.beq bi 0 then expectedBand0
+  else if Nat.beq bi 1 then expectedBand1
+  else if Nat.beq bi 2 then expectedBand2
+  else if Nat.beq bi 3 then expectedBand3
+  else if Nat.beq bi 4 then expectedBand4
+  else if Nat.beq bi 5 then expectedBand5
+  else if Nat.beq bi 6 then expectedBand6
+  else if Nat.beq bi 7 then expectedBand7
+  else if Nat.beq bi 8 then expectedBand8
+  else expectedBand9
 
 noncomputable def checkRowEntriesFast (mTrie : NatTrie) (tmR : Nat) :
     Fuel → Nat → Nat → Nat → Nat → Option Nat :=
@@ -155,202 +155,202 @@ theorem x31GeomAndBase_valid :
   decide +kernel
 
 set_option maxRecDepth 200000 in
-theorem x31RowLayoutAlpha_valid :
+theorem x31RowLayout1_valid :
     checkRowsLayoutFast x31SlotMaskTrie x31TopMaskTrie x31RowTrie 99 fuel2048 0 0 = some 4673 := by
   decide +kernel
 set_option maxRecDepth 200000 in
-theorem x31RowLayoutBeta_valid :
+theorem x31RowLayout2_valid :
     checkRowsLayoutFast x31SlotMaskTrie x31TopMaskTrie x31RowTrie 226 fuel2048 99 4673 = some 9285 := by
   decide +kernel
 set_option maxRecDepth 200000 in
-theorem x31RowLayoutGamma_valid :
+theorem x31RowLayout3_valid :
     checkRowsLayoutFast x31SlotMaskTrie x31TopMaskTrie x31RowTrie 431 fuel2048 226 9285 = some 13921 := by
   decide +kernel
 set_option maxRecDepth 200000 in
-theorem x31RowLayoutDelta_valid :
+theorem x31RowLayout4_valid :
     checkRowsLayoutFast x31SlotMaskTrie x31TopMaskTrie x31RowTrie 784 fuel2048 431 13921 = some 18560 := by
   decide +kernel
 set_option maxRecDepth 200000 in
-theorem x31RowLayoutEpsilon_valid :
+theorem x31RowLayout5_valid :
     checkRowsLayoutFast x31SlotMaskTrie x31TopMaskTrie x31RowTrie 1149 fuel2048 784 18560 = some 23217 := by
   decide +kernel
 set_option maxRecDepth 200000 in
-theorem x31RowLayoutZeta_valid :
+theorem x31RowLayout6_valid :
     checkRowsLayoutFast x31SlotMaskTrie x31TopMaskTrie x31RowTrie 1434 fuel2048 1149 23217 = some 27852 := by
   decide +kernel
 set_option maxRecDepth 200000 in
-theorem x31RowLayoutEta_valid :
+theorem x31RowLayout7_valid :
     checkRowsLayoutFast x31SlotMaskTrie x31TopMaskTrie x31RowTrie 1721 fuel2048 1434 27852 = some 32506 := by
   decide +kernel
 set_option maxRecDepth 200000 in
-theorem x31RowLayoutTheta_valid :
+theorem x31RowLayout8_valid :
     checkRowsLayoutFast x31SlotMaskTrie x31TopMaskTrie x31RowTrie 2269 fuel2048 1721 32506 = some 37119 := by
   decide +kernel
 
 set_option maxRecDepth 200000 in
-theorem x31SlotBandAlpha_valid :
+theorem x31SlotBand0_valid :
     (let pn0 := accumBaseBandList 0 x31BaseTermBlobs 0 0
      PairNat.casesOn (motive := fun _ => Bool) pn0 fun p0 n0 =>
      PairNat.casesOn (motive := fun _ => Bool) (accumCongBandList 0 smallTuplesAllBlobs p0 n0) fun p1 n1 =>
      PairNat.casesOn (motive := fun _ => Bool) (accumCongBandList 0 quintuplesAllBlobs p1 n1) fun p2 n2 =>
      PairNat.casesOn (motive := fun _ => Bool) (accumCongBandList 0 sextuplesAllBlobs p2 n2) fun p3 n3 =>
      PairNat.casesOn (motive := fun _ => Bool) (accumCongBandList 0 largeTuplesAllBlobs p3 n3) fun p4 n4 =>
-       cmpBandExpected expectedBandAlpha p4 n4) = true := by
+       cmpBandExpected expectedBand0 p4 n4) = true := by
   decide +kernel
 set_option maxRecDepth 200000 in
-theorem x31SlotBandBeta_valid :
+theorem x31SlotBand1_valid :
     (let pn0 := accumBaseBandList 1 x31BaseTermBlobs 0 0
      PairNat.casesOn (motive := fun _ => Bool) pn0 fun p0 n0 =>
      PairNat.casesOn (motive := fun _ => Bool) (accumCongBandList 1 smallTuplesAllBlobs p0 n0) fun p1 n1 =>
      PairNat.casesOn (motive := fun _ => Bool) (accumCongBandList 1 quintuplesAllBlobs p1 n1) fun p2 n2 =>
      PairNat.casesOn (motive := fun _ => Bool) (accumCongBandList 1 sextuplesAllBlobs p2 n2) fun p3 n3 =>
      PairNat.casesOn (motive := fun _ => Bool) (accumCongBandList 1 largeTuplesAllBlobs p3 n3) fun p4 n4 =>
-       cmpBandExpected expectedBandBeta p4 n4) = true := by
+       cmpBandExpected expectedBand1 p4 n4) = true := by
   decide +kernel
 set_option maxRecDepth 200000 in
-theorem x31SlotBandGamma_valid :
+theorem x31SlotBand2_valid :
     (let pn0 := accumBaseBandList 2 x31BaseTermBlobs 0 0
      PairNat.casesOn (motive := fun _ => Bool) pn0 fun p0 n0 =>
      PairNat.casesOn (motive := fun _ => Bool) (accumCongBandList 2 smallTuplesAllBlobs p0 n0) fun p1 n1 =>
      PairNat.casesOn (motive := fun _ => Bool) (accumCongBandList 2 quintuplesAllBlobs p1 n1) fun p2 n2 =>
      PairNat.casesOn (motive := fun _ => Bool) (accumCongBandList 2 sextuplesAllBlobs p2 n2) fun p3 n3 =>
      PairNat.casesOn (motive := fun _ => Bool) (accumCongBandList 2 largeTuplesAllBlobs p3 n3) fun p4 n4 =>
-       cmpBandExpected expectedBandGamma p4 n4) = true := by
+       cmpBandExpected expectedBand2 p4 n4) = true := by
   decide +kernel
 set_option maxRecDepth 200000 in
-theorem x31SlotBandDelta_valid :
+theorem x31SlotBand3_valid :
     (let pn0 := accumBaseBandList 3 x31BaseTermBlobs 0 0
      PairNat.casesOn (motive := fun _ => Bool) pn0 fun p0 n0 =>
      PairNat.casesOn (motive := fun _ => Bool) (accumCongBandList 3 smallTuplesAllBlobs p0 n0) fun p1 n1 =>
      PairNat.casesOn (motive := fun _ => Bool) (accumCongBandList 3 quintuplesAllBlobs p1 n1) fun p2 n2 =>
      PairNat.casesOn (motive := fun _ => Bool) (accumCongBandList 3 sextuplesAllBlobs p2 n2) fun p3 n3 =>
      PairNat.casesOn (motive := fun _ => Bool) (accumCongBandList 3 largeTuplesAllBlobs p3 n3) fun p4 n4 =>
-       cmpBandExpected expectedBandDelta p4 n4) = true := by
+       cmpBandExpected expectedBand3 p4 n4) = true := by
   decide +kernel
 set_option maxRecDepth 200000 in
-theorem x31SlotBandEpsilon_valid :
+theorem x31SlotBand4_valid :
     (let pn0 := accumBaseBandList 4 x31BaseTermBlobs 0 0
      PairNat.casesOn (motive := fun _ => Bool) pn0 fun p0 n0 =>
      PairNat.casesOn (motive := fun _ => Bool) (accumCongBandList 4 smallTuplesAllBlobs p0 n0) fun p1 n1 =>
      PairNat.casesOn (motive := fun _ => Bool) (accumCongBandList 4 quintuplesAllBlobs p1 n1) fun p2 n2 =>
      PairNat.casesOn (motive := fun _ => Bool) (accumCongBandList 4 sextuplesAllBlobs p2 n2) fun p3 n3 =>
      PairNat.casesOn (motive := fun _ => Bool) (accumCongBandList 4 largeTuplesAllBlobs p3 n3) fun p4 n4 =>
-       cmpBandExpected expectedBandEpsilon p4 n4) = true := by
+       cmpBandExpected expectedBand4 p4 n4) = true := by
   decide +kernel
 set_option maxRecDepth 200000 in
-theorem x31SlotBandZeta_valid :
+theorem x31SlotBand5_valid :
     (let pn0 := accumBaseBandList 5 x31BaseTermBlobs 0 0
      PairNat.casesOn (motive := fun _ => Bool) pn0 fun p0 n0 =>
      PairNat.casesOn (motive := fun _ => Bool) (accumCongBandList 5 smallTuplesAllBlobs p0 n0) fun p1 n1 =>
      PairNat.casesOn (motive := fun _ => Bool) (accumCongBandList 5 quintuplesAllBlobs p1 n1) fun p2 n2 =>
      PairNat.casesOn (motive := fun _ => Bool) (accumCongBandList 5 sextuplesAllBlobs p2 n2) fun p3 n3 =>
      PairNat.casesOn (motive := fun _ => Bool) (accumCongBandList 5 largeTuplesAllBlobs p3 n3) fun p4 n4 =>
-       cmpBandExpected expectedBandZeta p4 n4) = true := by
+       cmpBandExpected expectedBand5 p4 n4) = true := by
   decide +kernel
 set_option maxRecDepth 200000 in
-theorem x31SlotBandEta_valid :
+theorem x31SlotBand6_valid :
     (let pn0 := accumBaseBandList 6 x31BaseTermBlobs 0 0
      PairNat.casesOn (motive := fun _ => Bool) pn0 fun p0 n0 =>
      PairNat.casesOn (motive := fun _ => Bool) (accumCongBandList 6 smallTuplesAllBlobs p0 n0) fun p1 n1 =>
      PairNat.casesOn (motive := fun _ => Bool) (accumCongBandList 6 quintuplesAllBlobs p1 n1) fun p2 n2 =>
      PairNat.casesOn (motive := fun _ => Bool) (accumCongBandList 6 sextuplesAllBlobs p2 n2) fun p3 n3 =>
      PairNat.casesOn (motive := fun _ => Bool) (accumCongBandList 6 largeTuplesAllBlobs p3 n3) fun p4 n4 =>
-       cmpBandExpected expectedBandEta p4 n4) = true := by
+       cmpBandExpected expectedBand6 p4 n4) = true := by
   decide +kernel
 set_option maxRecDepth 200000 in
-theorem x31SlotBandTheta_valid :
+theorem x31SlotBand7_valid :
     (let pn0 := accumBaseBandList 7 x31BaseTermBlobs 0 0
      PairNat.casesOn (motive := fun _ => Bool) pn0 fun p0 n0 =>
      PairNat.casesOn (motive := fun _ => Bool) (accumCongBandList 7 smallTuplesAllBlobs p0 n0) fun p1 n1 =>
      PairNat.casesOn (motive := fun _ => Bool) (accumCongBandList 7 quintuplesAllBlobs p1 n1) fun p2 n2 =>
      PairNat.casesOn (motive := fun _ => Bool) (accumCongBandList 7 sextuplesAllBlobs p2 n2) fun p3 n3 =>
      PairNat.casesOn (motive := fun _ => Bool) (accumCongBandList 7 largeTuplesAllBlobs p3 n3) fun p4 n4 =>
-       cmpBandExpected expectedBandTheta p4 n4) = true := by
+       cmpBandExpected expectedBand7 p4 n4) = true := by
   decide +kernel
 set_option maxRecDepth 200000 in
-theorem x31SlotBandIota_valid :
+theorem x31SlotBand8_valid :
     (let pn0 := accumBaseBandList 8 x31BaseTermBlobs 0 0
      PairNat.casesOn (motive := fun _ => Bool) pn0 fun p0 n0 =>
      PairNat.casesOn (motive := fun _ => Bool) (accumCongBandList 8 smallTuplesAllBlobs p0 n0) fun p1 n1 =>
      PairNat.casesOn (motive := fun _ => Bool) (accumCongBandList 8 quintuplesAllBlobs p1 n1) fun p2 n2 =>
      PairNat.casesOn (motive := fun _ => Bool) (accumCongBandList 8 sextuplesAllBlobs p2 n2) fun p3 n3 =>
      PairNat.casesOn (motive := fun _ => Bool) (accumCongBandList 8 largeTuplesAllBlobs p3 n3) fun p4 n4 =>
-       cmpBandExpected expectedBandIota p4 n4) = true := by
+       cmpBandExpected expectedBand8 p4 n4) = true := by
   decide +kernel
 set_option maxRecDepth 200000 in
-theorem x31SlotBandKappa_valid :
+theorem x31SlotBand9_valid :
     (let pn0 := accumBaseBandList 9 x31BaseTermBlobs 0 0
      PairNat.casesOn (motive := fun _ => Bool) pn0 fun p0 n0 =>
      PairNat.casesOn (motive := fun _ => Bool) (accumCongBandList 9 smallTuplesAllBlobs p0 n0) fun p1 n1 =>
      PairNat.casesOn (motive := fun _ => Bool) (accumCongBandList 9 quintuplesAllBlobs p1 n1) fun p2 n2 =>
      PairNat.casesOn (motive := fun _ => Bool) (accumCongBandList 9 sextuplesAllBlobs p2 n2) fun p3 n3 =>
      PairNat.casesOn (motive := fun _ => Bool) (accumCongBandList 9 largeTuplesAllBlobs p3 n3) fun p4 n4 =>
-       cmpBandExpected expectedBandKappa p4 n4) = true := by
+       cmpBandExpected expectedBand9 p4 n4) = true := by
   decide +kernel
 
 set_option maxRecDepth 200000 in
-theorem x31IndepBandAlpha_valid :
-    checkIndepRowRange x31TopMaskTrie x31RowTrie 0 142 indepRowsAlpha = true := by
+theorem x31IndepBand1_valid :
+    checkIndepRowRange x31TopMaskTrie x31RowTrie 0 142 indepRows1 = true := by
   decide +kernel
 set_option maxRecDepth 200000 in
-theorem x31IndepBandBeta_valid :
-    checkIndepRowRange x31TopMaskTrie x31RowTrie 142 284 indepRowsBeta = true := by
+theorem x31IndepBand2_valid :
+    checkIndepRowRange x31TopMaskTrie x31RowTrie 142 284 indepRows2 = true := by
   decide +kernel
 set_option maxRecDepth 200000 in
-theorem x31IndepBandGamma_valid :
-    checkIndepRowRange x31TopMaskTrie x31RowTrie 284 426 indepRowsGamma = true := by
+theorem x31IndepBand3_valid :
+    checkIndepRowRange x31TopMaskTrie x31RowTrie 284 426 indepRows3 = true := by
   decide +kernel
 set_option maxRecDepth 200000 in
-theorem x31IndepBandDelta_valid :
-    checkIndepRowRange x31TopMaskTrie x31RowTrie 426 568 indepRowsDelta = true := by
+theorem x31IndepBand4_valid :
+    checkIndepRowRange x31TopMaskTrie x31RowTrie 426 568 indepRows4 = true := by
   decide +kernel
 set_option maxRecDepth 200000 in
-theorem x31IndepBandEpsilon_valid :
-    checkIndepRowRange x31TopMaskTrie x31RowTrie 568 710 indepRowsEpsilon = true := by
+theorem x31IndepBand5_valid :
+    checkIndepRowRange x31TopMaskTrie x31RowTrie 568 710 indepRows5 = true := by
   decide +kernel
 set_option maxRecDepth 200000 in
-theorem x31IndepBandZeta_valid :
-    checkIndepRowRange x31TopMaskTrie x31RowTrie 710 852 indepRowsZeta = true := by
+theorem x31IndepBand6_valid :
+    checkIndepRowRange x31TopMaskTrie x31RowTrie 710 852 indepRows6 = true := by
   decide +kernel
 set_option maxRecDepth 200000 in
-theorem x31IndepBandEta_valid :
-    checkIndepRowRange x31TopMaskTrie x31RowTrie 852 994 indepRowsEta = true := by
+theorem x31IndepBand7_valid :
+    checkIndepRowRange x31TopMaskTrie x31RowTrie 852 994 indepRows7 = true := by
   decide +kernel
 set_option maxRecDepth 200000 in
-theorem x31IndepBandTheta_valid :
-    checkIndepRowRange x31TopMaskTrie x31RowTrie 994 1136 indepRowsTheta = true := by
+theorem x31IndepBand8_valid :
+    checkIndepRowRange x31TopMaskTrie x31RowTrie 994 1136 indepRows8 = true := by
   decide +kernel
 set_option maxRecDepth 200000 in
-theorem x31IndepBandIota_valid :
-    checkIndepRowRange x31TopMaskTrie x31RowTrie 1136 1278 indepRowsIota = true := by
+theorem x31IndepBand9_valid :
+    checkIndepRowRange x31TopMaskTrie x31RowTrie 1136 1278 indepRows9 = true := by
   decide +kernel
 set_option maxRecDepth 200000 in
-theorem x31IndepBandKappa_valid :
-    checkIndepRowRange x31TopMaskTrie x31RowTrie 1278 1420 indepRowsKappa = true := by
+theorem x31IndepBand10_valid :
+    checkIndepRowRange x31TopMaskTrie x31RowTrie 1278 1420 indepRows10 = true := by
   decide +kernel
 set_option maxRecDepth 200000 in
-theorem x31IndepBandLambda_valid :
-    checkIndepRowRange x31TopMaskTrie x31RowTrie 1420 1562 indepRowsLambda = true := by
+theorem x31IndepBand11_valid :
+    checkIndepRowRange x31TopMaskTrie x31RowTrie 1420 1562 indepRows11 = true := by
   decide +kernel
 set_option maxRecDepth 200000 in
-theorem x31IndepBandMu_valid :
-    checkIndepRowRange x31TopMaskTrie x31RowTrie 1562 1704 indepRowsMu = true := by
+theorem x31IndepBand12_valid :
+    checkIndepRowRange x31TopMaskTrie x31RowTrie 1562 1704 indepRows12 = true := by
   decide +kernel
 set_option maxRecDepth 200000 in
-theorem x31IndepBandNu_valid :
-    checkIndepRowRange x31TopMaskTrie x31RowTrie 1704 1846 indepRowsNu = true := by
+theorem x31IndepBand13_valid :
+    checkIndepRowRange x31TopMaskTrie x31RowTrie 1704 1846 indepRows13 = true := by
   decide +kernel
 set_option maxRecDepth 200000 in
-theorem x31IndepBandXi_valid :
-    checkIndepRowRange x31TopMaskTrie x31RowTrie 1846 1988 indepRowsXi = true := by
+theorem x31IndepBand14_valid :
+    checkIndepRowRange x31TopMaskTrie x31RowTrie 1846 1988 indepRows14 = true := by
   decide +kernel
 set_option maxRecDepth 200000 in
-theorem x31IndepBandOmicron_valid :
-    checkIndepRowRange x31TopMaskTrie x31RowTrie 1988 2130 indepRowsOmicron = true := by
+theorem x31IndepBand15_valid :
+    checkIndepRowRange x31TopMaskTrie x31RowTrie 1988 2130 indepRows15 = true := by
   decide +kernel
 set_option maxRecDepth 200000 in
-theorem x31IndepBandPi_valid :
-    checkIndepRowRange x31TopMaskTrie x31RowTrie 2130 2269 indepRowsPi = true := by
+theorem x31IndepBand16_valid :
+    checkIndepRowRange x31TopMaskTrie x31RowTrie 2130 2269 indepRows16 = true := by
   decide +kernel
 
 end TruthMines.UnitDistanceDensity2D

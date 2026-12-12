@@ -45,17 +45,17 @@ theorem unitDistanceAvoiding4DMeasurableSetBound44721Div500000_proved :
 Every finite cover of `ℝ⁴` by `k` Lebesgue-measurable unit-distance-avoiding sets satisfies
 `12 ≤ k`. -/
 @[open_question, search_keys "measurable chromatic number of R^4" "chi_m(R^4) >= 12" "chromatic number of R^4 at least 12"]
-def MeasurableChromaticNumber4DAtLeastTwelve : Prop :=
+def MeasurableChromaticNumber4DAtLeast12 : Prop :=
   ∀ (k : Nat) (C : Fin k → Set Space4),
     (∀ i : Fin k, MeasureTheory.NullMeasurableSet (C i) MeasureTheory.volume) →
     (∀ i : Fin k, IsUnitDistanceAvoiding (C i)) →
     (⋃ i : Fin k, C i) = Set.univ →
     12 ≤ k
 
-theorem measurableChromaticNumber4DAtLeastTwelve_proved :
-    MeasurableChromaticNumber4DAtLeastTwelve :=
+theorem measurableChromaticNumber4DAtLeast12_proved :
+    MeasurableChromaticNumber4DAtLeast12 :=
   fun _ C hC_meas hC_avoid hC_cover =>
-    measurable_unitDistanceAvoiding_cover_twelve_le C hC_meas hC_avoid hC_cover
+    measurable_unitDistanceAvoiding_cover_12_le C hC_meas hC_avoid hC_cover
 
 /-! ## Open next questions in the vein -/
 
@@ -65,14 +65,14 @@ Does the supreme centered-cube upper density of Lebesgue-measurable unit-distanc
 (`χ(ℝ⁴) = χ_m(ℝ⁴)`, `arXiv:2610.12301`) would establish that the chromatic number of
 four-dimensional Euclidean space is at least `13`? -/
 @[open_question, search_keys "chromatic number of R^4" "m_1(R^4) < 1/12" "chi(R^4) >= 13"]
-def UnitDistanceDensity4DStrictlyBelowOneTwelfth : Prop :=
+def UnitDistanceDensity4DStrictlyBelowOneDiv12 : Prop :=
   unitDistanceSupremeDensity < 1 / 12
 
 /-- **Closing the Gap Toward Four-Dimensional Tortoise Lower Bounds (`m₁(ℝ⁴) ≤ 1 / 16`)**:
 `D₄`-lattice truncated-ball constructions in `ℝ⁴` achieve unit-distance-avoiding density above
 `0.04`. Does `m₁(ℝ⁴) ≤ 1 / 16` (`= 0.0625`) hold? -/
 @[open_question, search_keys "unit-distance-avoiding density R^4" "m_1(R^4) <= 1/16" "measurable independence ratio R^4"]
-def UnitDistanceDensity4DAtMostOneSixteenth : Prop :=
+def UnitDistanceDensity4DAtMostOneDiv16 : Prop :=
   unitDistanceSupremeDensity ≤ 1 / 16
 
 end TruthMines.UnitDistanceDensity4D

@@ -10,7 +10,7 @@ set_option autoImplicit false
 
 namespace TruthMines.UnitDistanceDensity4D
 
-def intermediateOscillationAlphaSteps : List (Nat × Nat) := [
+def intermediateOscillationSteps1 : List (Nat × Nat) := [
   (332032, 9667403967), (332160, 9669267204), (332288, 9671130081), (332416, 9672992600), (332544, 9674854761), (332800, 9678578007),
   (333312, 9686020206), (333568, 9689739162), (333824, 9693456691), (333888, 9694385850), (333952, 9695314921), (334016, 9696243902),
   (334080, 9697172795), (334208, 9699030313), (334336, 9700887475), (334848, 9708312572), (335104, 9712022991), (335360, 9715731994),
@@ -28,11 +28,11 @@ def intermediateOscillationAlphaSteps : List (Nat × Nat) := [
   (346112, 9870251624), (346368, 9873901191), (346624, 9877549409), (346752, 9879373012), (346816, 9880284688)
 ]
 
-theorem intermediateOscillationAlpha_valid :
-    checkDyadicChain certHeader4 certRadii4 certTiers4 11 331776 9663676416 346816 intermediateOscillationAlphaSteps = true := by
+theorem intermediateOscillationSteps1_valid :
+    checkDyadicChain certHeader4 certRadii4 certTiers4 11 331776 9663676416 346816 intermediateOscillationSteps1 = true := by
   decide +kernel
 
-def intermediateOscillationBetaSteps : List (Nat × Nat) := [
+def intermediateOscillationSteps2 : List (Nat × Nat) := [
   (346880, 9881196279), (346944, 9882107787), (347008, 9883019210), (347136, 9884841805), (347392, 9888485986), (347648, 9892128825),
   (347904, 9895770323), (348160, 9899410482), (348288, 9901230059), (348352, 9902139722), (348384, 9902594522), (348416, 9903049302),
   (348448, 9903504060), (348480, 9903958798), (348544, 9904868211), (348672, 9906686786), (348928, 9910322934), (349184, 9913957749),
@@ -50,11 +50,11 @@ def intermediateOscillationBetaSteps : List (Nat × Nat) := [
   (361472, 10086888657), (361728, 10090459869), (361984, 10094029818), (362496, 10101165930), (362752, 10104732096), (362880, 10106514708)
 ]
 
-theorem intermediateOscillationBeta_valid :
-    checkDyadicChain certHeader4 certRadii4 certTiers4 11 346816 9880284688 362880 intermediateOscillationBetaSteps = true := by
+theorem intermediateOscillationSteps2_valid :
+    checkDyadicChain certHeader4 certRadii4 certTiers4 11 346816 9880284688 362880 intermediateOscillationSteps2 = true := by
   decide +kernel
 
-def intermediateOscillationGammaSteps : List (Nat × Nat) := [
+def intermediateOscillationSteps3 : List (Nat × Nat) := [
   (363008, 10108297005), (363136, 10110078987), (363264, 10111860656), (363520, 10115423052), (364032, 10122544083), (364288, 10126102720),
   (364416, 10127881570), (364480, 10128770878), (364544, 10129660108), (364608, 10130549259), (364672, 10131438333), (364800, 10133216246),
   (365056, 10136771137), (365568, 10143877182), (365824, 10147428338), (365952, 10149203450), (366080, 10150978252), (366208, 10152752743),
@@ -72,11 +72,11 @@ def intermediateOscillationGammaSteps : List (Nat × Nat) := [
   (379264, 10332150094), (379392, 10333893475), (379904, 10340864062), (380160, 10344347594), (380416, 10347829953), (380544, 10349570693)
 ]
 
-theorem intermediateOscillationGamma_valid :
-    checkDyadicChain certHeader4 certRadii4 certTiers4 10 362880 10106514708 380544 intermediateOscillationGammaSteps = true := by
+theorem intermediateOscillationSteps3_valid :
+    checkDyadicChain certHeader4 certRadii4 certTiers4 10 362880 10106514708 380544 intermediateOscillationSteps3 = true := by
   decide +kernel
 
-def intermediateOscillationDeltaSteps : List (Nat × Nat) := [
+def intermediateOscillationSteps4 : List (Nat × Nat) := [
   (380672, 10351311140), (380800, 10353051295), (380928, 10354791158), (381440, 10361747686), (381696, 10365224199), (381952, 10368699547),
   (382080, 10370436784), (382144, 10371305293), (382208, 10372173730), (382272, 10373042094), (382336, 10373910385), (382464, 10375646750),
   (382720, 10379118608), (382976, 10382589305), (383488, 10389527220), (383616, 10391260975), (383744, 10392994441), (383808, 10393861066),
@@ -94,11 +94,11 @@ def intermediateOscillationDeltaSteps : List (Nat × Nat) := [
   (395136, 10546131821), (395200, 10546985863), (395264, 10547839835), (395520, 10551255033), (395776, 10554669127), (396288, 10561494002)
 ]
 
-theorem intermediateOscillationDelta_valid :
-    checkDyadicChain certHeader4 certRadii4 certTiers4 11 380544 10349570693 396288 intermediateOscillationDeltaSteps = true := by
+theorem intermediateOscillationSteps4_valid :
+    checkDyadicChain certHeader4 certRadii4 certTiers4 11 380544 10349570693 396288 intermediateOscillationSteps4 = true := by
   decide +kernel
 
-def intermediateOscillationEpsilonSteps : List (Nat × Nat) := [
+def intermediateOscillationSteps5 : List (Nat × Nat) := [
   (396544, 10564904787), (396608, 10565757311), (396672, 10566609766), (396736, 10567462153), (396800, 10568314471), (396928, 10570018900),
   (397056, 10571723055), (397312, 10575130540), (397824, 10581942219), (398080, 10585346415), (398208, 10587048102), (398272, 10587898843),
   (398336, 10588749516), (398400, 10589600120), (398464, 10590450657), (398592, 10592151524), (398848, 10595552440), (399360, 10602350998),
@@ -116,11 +116,11 @@ def intermediateOscillationEpsilonSteps : List (Nat × Nat) := [
   (411648, 10764228314), (412160, 10770920406), (412416, 10774264893), (412544, 10775936747), (412672, 10777608342), (412736, 10778444042)
 ]
 
-theorem intermediateOscillationEpsilon_valid :
-    checkDyadicChain certHeader4 certRadii4 certTiers4 10 396288 10561494002 412736 intermediateOscillationEpsilonSteps = true := by
+theorem intermediateOscillationSteps5_valid :
+    checkDyadicChain certHeader4 certRadii4 certTiers4 10 396288 10561494002 412736 intermediateOscillationSteps5 = true := by
   decide +kernel
 
-def intermediateOscillationZetaSteps : List (Nat × Nat) := [
+def intermediateOscillationSteps6 : List (Nat × Nat) := [
   (412800, 10779279678), (412864, 10780115249), (412928, 10780950755), (413184, 10784292131), (413696, 10790971780), (413952, 10794310054),
   (414208, 10797647297), (414336, 10799315531), (414464, 10800983508), (414592, 10802651227), (414720, 10804318689), (415232, 10810985964),
   (415488, 10814318060), (415744, 10817649130), (415872, 10819314281), (416000, 10820979175), (416128, 10822643813), (416256, 10824308195),
@@ -138,8 +138,8 @@ def intermediateOscillationZetaSteps : List (Nat × Nat) := [
   (430080, 11002579605), (430336, 11005853696), (430400, 11006672066), (430464, 11007490375), (430528, 11008308624), (430592, 11009126812)
 ]
 
-theorem intermediateOscillationZeta_valid :
-    checkDyadicChain certHeader4 certRadii4 certTiers4 11 412736 10778444042 430592 intermediateOscillationZetaSteps = true := by
+theorem intermediateOscillationSteps6_valid :
+    checkDyadicChain certHeader4 certRadii4 certTiers4 11 412736 10778444042 430592 intermediateOscillationSteps6 = true := by
   decide +kernel
 
 end TruthMines.UnitDistanceDensity4D

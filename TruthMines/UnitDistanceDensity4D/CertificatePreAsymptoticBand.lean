@@ -10,7 +10,7 @@ set_option autoImplicit false
 
 namespace TruthMines.UnitDistanceDensity4D
 
-def preAsymptoticAlphaSteps : List (Nat × Nat) := [
+def preAsymptoticSteps1 : List (Nat × Nat) := [
   (526336, 12171705440), (526592, 12174665126), (526848, 12177624092), (527104, 12180582339), (527360, 12183539868), (527872, 12189452773),
   (528128, 12192408150), (528384, 12195362811), (528512, 12196839873), (528640, 12198316756), (528768, 12199793460), (528896, 12201269986),
   (529408, 12207174303), (529664, 12210125391), (529920, 12213075765), (530048, 12214550685), (530176, 12216025427), (530304, 12217499991),
@@ -28,11 +28,11 @@ def preAsymptoticAlphaSteps : List (Nat × Nat) := [
   (545792, 12394627484), (546048, 12397533951), (546176, 12398986929), (546304, 12400439737), (546432, 12401892374)
 ]
 
-theorem preAsymptoticAlpha_valid :
-    checkDyadicChain certHeader4 certRadii4 certTiers4 10 525824 12165783910 546432 preAsymptoticAlphaSteps = true := by
+theorem preAsymptoticSteps1_valid :
+    checkDyadicChain certHeader4 certRadii4 certTiers4 10 525824 12165783910 546432 preAsymptoticSteps1 = true := by
   decide +kernel
 
-def preAsymptoticBetaSteps : List (Nat × Nat) := [
+def preAsymptoticSteps2 : List (Nat × Nat) := [
   (546560, 12403344842), (546816, 12406249266), (547328, 12412056076), (547584, 12414958463), (547712, 12416409402), (547840, 12417860171),
   (547968, 12419310771), (548096, 12420761201), (548352, 12423661554), (548864, 12429460230), (549120, 12432358553), (549376, 12435256201),
   (549632, 12438153174), (549888, 12441049473), (550400, 12446840048), (550656, 12449734325), (550912, 12452627930), (551040, 12454074480),
@@ -50,11 +50,11 @@ def preAsymptoticBetaSteps : List (Nat × Nat) := [
   (566016, 12622176532), (566272, 12625030614), (566784, 12630736843), (567040, 12633588991), (567168, 12635014823), (567296, 12636440495)
 ]
 
-theorem preAsymptoticBeta_valid :
-    checkDyadicChain certHeader4 certRadii4 certTiers4 8 546432 12401892374 567296 preAsymptoticBetaSteps = true := by
+theorem preAsymptoticSteps2_valid :
+    checkDyadicChain certHeader4 certRadii4 certTiers4 8 546432 12401892374 567296 preAsymptoticSteps2 = true := by
   decide +kernel
 
-def preAsymptoticGammaSteps : List (Nat × Nat) := [
+def preAsymptoticSteps3 : List (Nat × Nat) := [
   (567424, 12637866005), (567552, 12639291356), (567808, 12642141573), (568320, 12647840082), (568576, 12650688374), (568704, 12652112280),
   (568832, 12653536025), (568960, 12654959610), (569088, 12656383035), (569344, 12659229405), (569856, 12664920225), (570112, 12667764677),
   (570240, 12669186663), (570368, 12670608490), (570496, 12672030157), (570624, 12673451665), (570880, 12676294202), (571392, 12681977365),
@@ -72,11 +72,11 @@ def preAsymptoticGammaSteps : List (Nat × Nat) := [
   (586752, 12851303651), (587008, 12854106858), (587264, 12856909454), (587776, 12862512814), (587904, 12863913273), (588032, 12865313579)
 ]
 
-theorem preAsymptoticGamma_valid :
-    checkDyadicChain certHeader4 certRadii4 certTiers4 9 567296 12636440495 588032 preAsymptoticGammaSteps = true := by
+theorem preAsymptoticSteps3_valid :
+    checkDyadicChain certHeader4 certRadii4 certTiers4 9 567296 12636440495 588032 preAsymptoticSteps3 = true := by
   decide +kernel
 
-def preAsymptoticDeltaSteps : List (Nat × Nat) := [
+def preAsymptoticSteps4 : List (Nat × Nat) := [
   (588160, 12866713733), (588288, 12868113735), (588544, 12870913281), (588800, 12873712218), (589312, 12879308268), (589568, 12882105381),
   (589696, 12883503710), (589824, 12884901888), (589952, 12886299913), (590080, 12887697787), (590336, 12890493080), (590848, 12896081848),
   (591104, 12898875324), (591232, 12900271835), (591360, 12901668195), (591488, 12903064404), (591616, 12904460462), (591872, 12907252124),
@@ -94,11 +94,11 @@ def preAsymptoticDeltaSteps : List (Nat × Nat) := [
   (608256, 13084679722), (608512, 13087432942), (608768, 13090185583), (608896, 13091561687), (609024, 13092937646), (609152, 13094313460)
 ]
 
-theorem preAsymptoticDelta_valid :
-    checkDyadicChain certHeader4 certRadii4 certTiers4 11 588032 12865313579 609152 preAsymptoticDeltaSteps = true := by
+theorem preAsymptoticSteps4_valid :
+    checkDyadicChain certHeader4 certRadii4 certTiers4 11 588032 12865313579 609152 preAsymptoticSteps4 = true := by
   decide +kernel
 
-def preAsymptoticEpsilonSteps : List (Nat × Nat) := [
+def preAsymptoticSteps5 : List (Nat × Nat) := [
   (609280, 13095689130), (609536, 13098440037), (609792, 13101190365), (610304, 13106689291), (610432, 13108063662), (610560, 13109437889),
   (610688, 13110811972), (610816, 13112185911), (611072, 13114933357), (611328, 13117680227), (611840, 13123172244), (612096, 13125917390),
   (612352, 13128661963), (612608, 13131405961), (612864, 13134149387), (613376, 13139634519), (613632, 13142376227), (613760, 13143746867),
@@ -116,11 +116,11 @@ def preAsymptoticEpsilonSteps : List (Nat × Nat) := [
   (629888, 13315318626), (630016, 13316671465), (630144, 13318024167), (630272, 13319376731), (630784, 13324785615), (631040, 13327489234)
 ]
 
-theorem preAsymptoticEpsilon_valid :
-    checkDyadicChain certHeader4 certRadii4 certTiers4 9 609152 13094313460 631040 preAsymptoticEpsilonSteps = true := by
+theorem preAsymptoticSteps5_valid :
+    checkDyadicChain certHeader4 certRadii4 certTiers4 9 609152 13094313460 631040 preAsymptoticSteps5 = true := by
   decide +kernel
 
-def preAsymptoticZetaSteps : List (Nat × Nat) := [
+def preAsymptoticSteps6 : List (Nat × Nat) := [
   (631296, 13330192305), (631424, 13331543635), (631552, 13332894827), (631680, 13334245883), (631808, 13335596802), (632064, 13338298230),
   (632320, 13340999110), (632832, 13346399232), (632960, 13347748921), (633088, 13349098473), (633216, 13350447889), (633344, 13351797169),
   (633600, 13354495319), (633856, 13357192925), (634368, 13362586502), (634624, 13365282474), (634880, 13367977902), (635136, 13370672788),
@@ -138,8 +138,8 @@ def preAsymptoticZetaSteps : List (Nat × Nat) := [
   (650624, 13532714999), (650752, 13534046107), (650880, 13535377085), (651008, 13536707932), (651264, 13539369233), (651776, 13544690266)
 ]
 
-theorem preAsymptoticZeta_valid :
-    checkDyadicChain certHeader4 certRadii4 certTiers4 6 631040 13327489234 651776 preAsymptoticZetaSteps = true := by
+theorem preAsymptoticSteps6_valid :
+    checkDyadicChain certHeader4 certRadii4 certTiers4 6 631040 13327489234 651776 preAsymptoticSteps6 = true := by
   decide +kernel
 
 end TruthMines.UnitDistanceDensity4D

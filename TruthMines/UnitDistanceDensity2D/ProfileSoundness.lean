@@ -1729,41 +1729,41 @@ theorem radialExcess2D_nonneg (t : ℝ) (ht : 0 ≤ t) : 0 ≤ radialExcess2D t 
       · exact h1 s ⟨hs.1, hsb⟩
       · exact h2 s ⟨hbs, hs.2⟩
     have b1 :=
-      stitch (checkProfile2DChain_sound hrads originResonance2DAlpha_valid) (
-      stitch (checkProfile2DChain_sound hrads originResonance2DBeta_valid) (
-      stitch (checkProfile2DChain_sound hrads originResonance2DGamma_valid) (
-      stitch (checkProfile2DChain_sound hrads originResonance2DDelta_valid) (
-      stitch (checkProfile2DChain_sound hrads originResonance2DEpsilon_valid) (
-      stitch (checkProfile2DChain_sound hrads originResonance2DZeta_valid) (
-      stitch (checkProfile2DChain_sound hrads originResonance2DEta_valid)
-             (checkProfile2DChain_sound hrads originResonance2DTheta_valid)))))))
+      stitch (checkProfile2DChain_sound hrads originResonance2DSteps1_valid) (
+      stitch (checkProfile2DChain_sound hrads originResonance2DSteps2_valid) (
+      stitch (checkProfile2DChain_sound hrads originResonance2DSteps3_valid) (
+      stitch (checkProfile2DChain_sound hrads originResonance2DSteps4_valid) (
+      stitch (checkProfile2DChain_sound hrads originResonance2DSteps5_valid) (
+      stitch (checkProfile2DChain_sound hrads originResonance2DSteps6_valid) (
+      stitch (checkProfile2DChain_sound hrads originResonance2DSteps7_valid)
+             (checkProfile2DChain_sound hrads originResonance2DSteps8_valid)))))))
     have b2 :=
-      stitch (checkProfile2DChain_sound hrads midOscillation2DAlpha_valid) (
-      stitch (checkProfile2DChain_sound hrads midOscillation2DBeta_valid) (
-      stitch (checkProfile2DChain_sound hrads midOscillation2DGamma_valid) (
-      stitch (checkProfile2DChain_sound hrads midOscillation2DDelta_valid) (
-      stitch (checkProfile2DChain_sound hrads midOscillation2DEpsilon_valid) (
-      stitch (checkProfile2DChain_sound hrads midOscillation2DZeta_valid) (
-      stitch (checkProfile2DChain_sound hrads midOscillation2DEta_valid)
-             (checkProfile2DChain_sound hrads midOscillation2DTheta_valid)))))))
+      stitch (checkProfile2DChain_sound hrads midOscillation2DSteps1_valid) (
+      stitch (checkProfile2DChain_sound hrads midOscillation2DSteps2_valid) (
+      stitch (checkProfile2DChain_sound hrads midOscillation2DSteps3_valid) (
+      stitch (checkProfile2DChain_sound hrads midOscillation2DSteps4_valid) (
+      stitch (checkProfile2DChain_sound hrads midOscillation2DSteps5_valid) (
+      stitch (checkProfile2DChain_sound hrads midOscillation2DSteps6_valid) (
+      stitch (checkProfile2DChain_sound hrads midOscillation2DSteps7_valid)
+             (checkProfile2DChain_sound hrads midOscillation2DSteps8_valid)))))))
     have b3 :=
-      stitch (checkProfile2DChain_sound hrads preAsymptotic2DAlpha_valid) (
-      stitch (checkProfile2DChain_sound hrads preAsymptotic2DBeta_valid) (
-      stitch (checkProfile2DChain_sound hrads preAsymptotic2DGamma_valid) (
-      stitch (checkProfile2DChain_sound hrads preAsymptotic2DDelta_valid) (
-      stitch (checkProfile2DChain_sound hrads preAsymptotic2DEpsilon_valid) (
-      stitch (checkProfile2DChain_sound hrads preAsymptotic2DZeta_valid) (
-      stitch (checkProfile2DChain_sound hrads preAsymptotic2DEta_valid)
-             (checkProfile2DChain_sound hrads preAsymptotic2DTheta_valid)))))))
+      stitch (checkProfile2DChain_sound hrads preAsymptotic2DSteps1_valid) (
+      stitch (checkProfile2DChain_sound hrads preAsymptotic2DSteps2_valid) (
+      stitch (checkProfile2DChain_sound hrads preAsymptotic2DSteps3_valid) (
+      stitch (checkProfile2DChain_sound hrads preAsymptotic2DSteps4_valid) (
+      stitch (checkProfile2DChain_sound hrads preAsymptotic2DSteps5_valid) (
+      stitch (checkProfile2DChain_sound hrads preAsymptotic2DSteps6_valid) (
+      stitch (checkProfile2DChain_sound hrads preAsymptotic2DSteps7_valid)
+             (checkProfile2DChain_sound hrads preAsymptotic2DSteps8_valid)))))))
     have b4 :=
-      stitch (checkProfile2DChain_sound hrads farAsymptotic2DAlpha_valid) (
-      stitch (checkProfile2DChain_sound hrads farAsymptotic2DBeta_valid) (
-      stitch (checkProfile2DChain_sound hrads farAsymptotic2DGamma_valid) (
-      stitch (checkProfile2DChain_sound hrads farAsymptotic2DDelta_valid) (
-      stitch (checkProfile2DChain_sound hrads farAsymptotic2DEpsilon_valid) (
-      stitch (checkProfile2DChain_sound hrads farAsymptotic2DZeta_valid) (
-      stitch (checkProfile2DChain_sound hrads farAsymptotic2DEta_valid)
-             (checkProfile2DChain_sound hrads farAsymptotic2DTheta_valid)))))))
+      stitch (checkProfile2DChain_sound hrads farAsymptotic2DSteps1_valid) (
+      stitch (checkProfile2DChain_sound hrads farAsymptotic2DSteps2_valid) (
+      stitch (checkProfile2DChain_sound hrads farAsymptotic2DSteps3_valid) (
+      stitch (checkProfile2DChain_sound hrads farAsymptotic2DSteps4_valid) (
+      stitch (checkProfile2DChain_sound hrads farAsymptotic2DSteps5_valid) (
+      stitch (checkProfile2DChain_sound hrads farAsymptotic2DSteps6_valid) (
+      stitch (checkProfile2DChain_sound hrads farAsymptotic2DSteps7_valid)
+             (checkProfile2DChain_sound hrads farAsymptotic2DSteps8_valid)))))))
     have ball := stitch b1 (stitch b2 (stitch b3 b4))
     refine ball t ⟨?_, ?_⟩
     · simpa using ht

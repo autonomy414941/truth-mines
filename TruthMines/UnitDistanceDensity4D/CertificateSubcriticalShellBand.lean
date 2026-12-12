@@ -10,7 +10,7 @@ set_option autoImplicit false
 
 namespace TruthMines.UnitDistanceDensity4D
 
-def subcriticalShellAlphaSteps : List (Nat × Nat) := [
+def subcriticalShellSteps1 : List (Nat × Nat) := [
   (84224, 4868978171), (84480, 4876372220), (84608, 4880065043), (84736, 4883755074), (84864, 4887442319), (84992, 4891126784),
   (85504, 4905836973), (85760, 4913175551), (86016, 4920503185), (86144, 4924162912), (86208, 4925991757), (86240, 4926905924),
   (86256, 4927362944), (86264, 4927591439), (86272, 4927819922), (86280, 4928048395), (86288, 4928276858), (86304, 4928733751),
@@ -28,11 +28,11 @@ def subcriticalShellAlphaSteps : List (Nat × Nat) := [
   (100608, 5321525576), (100864, 5328291663), (101120, 5335049169), (101376, 5341798127), (101888, 5355270527)
 ]
 
-theorem subcriticalShellAlpha_valid :
-    checkDyadicChain certHeader4 certRadii4 certTiers4 11 83968 4861572877 101888 subcriticalShellAlphaSteps = true := by
+theorem subcriticalShellSteps1_valid :
+    checkDyadicChain certHeader4 certRadii4 certTiers4 11 83968 4861572877 101888 subcriticalShellSteps1 = true := by
   decide +kernel
 
-def subcriticalShellBetaSteps : List (Nat × Nat) := [
+def subcriticalShellSteps2 : List (Nat × Nat) := [
   (102144, 5361994034), (102272, 5365352627), (102400, 5368709120), (102528, 5372063515), (102656, 5375415817), (102912, 5382114157),
   (103424, 5395485890), (103680, 5402159344), (103808, 5405492982), (103936, 5408824565), (104064, 5412154097), (104192, 5415481582),
   (104448, 5422130427), (104960, 5435403715), (105216, 5442028220), (105344, 5445337450), (105472, 5448644670), (105504, 5449471161),
@@ -50,11 +50,11 @@ def subcriticalShellBetaSteps : List (Nat × Nat) := [
   (119552, 5800939270), (119808, 5807146804), (119936, 5810248084), (120064, 5813347710), (120192, 5816445684), (120320, 5819542009)
 ]
 
-theorem subcriticalShellBeta_valid :
-    checkDyadicChain certHeader4 certRadii4 certTiers4 11 101888 5355270527 120320 subcriticalShellBetaSteps = true := by
+theorem subcriticalShellSteps2_valid :
+    checkDyadicChain certHeader4 certRadii4 certTiers4 11 101888 5355270527 120320 subcriticalShellSteps2 = true := by
   decide +kernel
 
-def subcriticalShellGammaSteps : List (Nat × Nat) := [
+def subcriticalShellSteps3 : List (Nat × Nat) := [
   (120576, 5825729721), (120832, 5831910869), (121344, 5844253551), (121472, 5847335151), (121600, 5850415127), (121728, 5853493483),
   (121856, 5856570221), (122112, 5862718853), (122368, 5868861043), (122880, 5881126179), (123008, 5884188468), (123136, 5887249165),
   (123264, 5890308271), (123392, 5893365789), (123648, 5899476071), (123904, 5905580032), (124416, 5917769064), (124672, 5923854175),
@@ -72,11 +72,11 @@ def subcriticalShellGammaSteps : List (Nat × Nat) := [
   (137216, 6214730115), (137472, 6220524736), (137600, 6223420024), (137728, 6226313965), (137856, 6229206561), (137984, 6232097815)
 ]
 
-theorem subcriticalShellGamma_valid :
-    checkDyadicChain certHeader4 certRadii4 certTiers4 11 120320 5819542009 137984 subcriticalShellGammaSteps = true := by
+theorem subcriticalShellSteps3_valid :
+    checkDyadicChain certHeader4 certRadii4 certTiers4 11 120320 5819542009 137984 subcriticalShellSteps3 = true := by
   decide +kernel
 
-def subcriticalShellDeltaSteps : List (Nat × Nat) := [
+def subcriticalShellSteps4 : List (Nat × Nat) := [
   (138240, 6237876303), (138752, 6249417250), (139008, 6255179738), (139136, 6258058992), (139264, 6260936923), (139392, 6263813531),
   (139520, 6266688818), (139776, 6272435439), (140288, 6283912915), (140544, 6289643799), (140800, 6295369466), (140928, 6298230348),
   (141056, 6301089930), (141184, 6303948216), (141312, 6306805206), (141824, 6318220247), (142080, 6323920041), (142336, 6329614702),
@@ -94,11 +94,11 @@ def subcriticalShellDeltaSteps : List (Nat × Nat) := [
   (154112, 6586248675), (154368, 6591716711), (154624, 6597180215), (154880, 6602639199), (155136, 6608093672), (155264, 6610819221)
 ]
 
-theorem subcriticalShellDelta_valid :
-    checkDyadicChain certHeader4 certRadii4 certTiers4 11 137984 6232097815 155264 subcriticalShellDeltaSteps = true := by
+theorem subcriticalShellSteps4_valid :
+    checkDyadicChain certHeader4 certRadii4 certTiers4 11 137984 6232097815 155264 subcriticalShellSteps4 = true := by
   decide +kernel
 
-def subcriticalShellEpsilonSteps : List (Nat × Nat) := [
+def subcriticalShellSteps5 : List (Nat × Nat) := [
   (155392, 6613543647), (155520, 6616266951), (155648, 6618989135), (155904, 6624430146), (156160, 6629866692), (156672, 6640726432),
   (156928, 6646149648), (157184, 6651568442), (157440, 6656982825), (157696, 6662392807), (158208, 6673199616), (158464, 6678596462),
   (158592, 6681293251), (158720, 6683988951), (158848, 6686683565), (158976, 6689377093), (159232, 6694760898), (159744, 6705515541),
@@ -116,11 +116,11 @@ def subcriticalShellEpsilonSteps : List (Nat × Nat) := [
   (178688, 7091981432), (179200, 7102134596), (179456, 7107205739), (179712, 7112273266), (179968, 7117337185), (180224, 7122397503)
 ]
 
-theorem subcriticalShellEpsilon_valid :
-    checkDyadicChain certHeader4 certRadii4 certTiers4 10 155264 6610819221 180224 subcriticalShellEpsilonSteps = true := by
+theorem subcriticalShellSteps5_valid :
+    checkDyadicChain certHeader4 certRadii4 certTiers4 10 155264 6610819221 180224 subcriticalShellSteps5 = true := by
   decide +kernel
 
-def subcriticalShellZetaSteps : List (Nat × Nat) := [
+def subcriticalShellSteps6 : List (Nat × Nat) := [
   (180736, 7132507370), (180992, 7137556933), (181248, 7142602927), (181504, 7147645358), (181760, 7152684235), (182272, 7162751353),
   (182528, 7167779610), (182784, 7172804343), (183040, 7177825557), (183296, 7182843262), (183808, 7192868170), (184064, 7197875388),
   (184320, 7202879126), (184576, 7207879390), (184832, 7212876187), (185344, 7222859411), (185600, 7227845853), (185856, 7232828856),
@@ -138,8 +138,8 @@ def subcriticalShellZetaSteps : List (Nat × Nat) := [
   (206848, 7630369321), (207104, 7635089624), (207360, 7639807011), (207872, 7649233056), (208128, 7653941726), (208384, 7658647501)
 ]
 
-theorem subcriticalShellZeta_valid :
-    checkDyadicChain certHeader4 certRadii4 certTiers4 11 180224 7122397503 208384 subcriticalShellZetaSteps = true := by
+theorem subcriticalShellSteps6_valid :
+    checkDyadicChain certHeader4 certRadii4 certTiers4 11 180224 7122397503 208384 subcriticalShellSteps6 = true := by
   decide +kernel
 
 end TruthMines.UnitDistanceDensity4D
