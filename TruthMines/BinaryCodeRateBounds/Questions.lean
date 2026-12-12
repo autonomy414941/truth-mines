@@ -1,4 +1,6 @@
 import TruthMines.Frontier
+import TruthMines.BinaryCodeRateBounds.HornChannelRealification
+import TruthMines.BinaryCodeRateBounds.HermitianPairTransfer
 import TruthMines.BinaryCodeRateBounds.MovingSubspaceFiniteBounds
 import TruthMines.BinaryCodeRateBounds.ClassicalQuantumPrettyGoodBarriers
 import TruthMines.BinaryCodeRateBounds.CertifiedRankThreeRateRecord
@@ -7,15 +9,16 @@ import TruthMines.BinaryCodeRateBounds.HornChannelInfiniteStrictHierarchy
 /-!
 # Named Questions and Frontier for Binary Code Asymptotic Rate–Distance Bounds
 
-Registers the machine-checked moving-subspace harmonic leakage dichotomy, block-isometric
-classical–quantum channel embedding, infinite-dimensional commuting barriers, unconditional
-strict decrease and minimizer positive-definiteness of the **real symmetric / orthogonal `O(r + 1)`
-Horn–channel hierarchy** `κ_{ch, ℝ}^{[r]}(δ)`, and the dominating inequality
-`κ_{ch, ℂ}^{[r]}(δ) ≤ κ_{ch, ℝ}^{[r]}(δ)` certifying the rational rank-three upper bound
-`κ_{ch, ℂ}^{[2]}(1 / 5) ≤ κ_{ch, ℝ}^{[2]}(1 / 5) < 11469 / 25000 = 0.45876` on Gay–Jeronimo–Liu's
-full complex Hermitian Horn–channel bound, alongside the open complex Hermitian rank-opening
-conjecture (`arXiv:2608.20287`, Proposition 9.5) and the open asymptotic binary Gilbert–Varshamov
-conjecture.
+For the Horn–channel exponents of Gay–Jeronimo–Liu (arXiv:2608.20287, §8),
+the real and complex values coincide through size three. Strict decrease
+in the real hierarchy therefore gives strict complex steps through size four.
+In arbitrary size, realification gives a strict complex improvement from
+size m to any size greater than 2m. The full adjacent-step question remains
+open, starting at four to five rows.
+
+Also registers the moving-subspace harmonic leakage dichotomy, block-isometric
+classical–quantum channel embedding, commuting barriers, certified rank-three
+upper bound, and the asymptotic binary Gilbert–Varshamov conjecture.
 -/
 
 set_option autoImplicit false
@@ -25,34 +28,6 @@ namespace TruthMines.BinaryCodeRateBounds
 open scoped BigOperators Matrix Polynomial ComplexOrder
 
 /-! ## Complex Hermitian Horn–channel hierarchy and the `O(r + 1) ⊂ U(r + 1)` domination bound -/
-
-/-- A complex positive-semidefinite square-root pair `(A, B)` representing a Hermitian pair
-`(K, L) = (A², B²) ∈ 𝓚_m ⊂ Herm_m(ℂ)²` (Gay–Jeronimo–Liu `arXiv:2608.20287`, §8–9). -/
-def IsComplexHornChannelSqrtPair {Idx : Type} [Fintype Idx] (A B : Matrix Idx Idx ℂ) : Prop :=
-  A.PosSemidef ∧ B.PosSemidef ∧ Matrix.trace (A * A + B * B) = 1
-
-/-- Unnormalized von Neumann entropy `S(M) = -tr(M log₂ M)` of a complex matrix `M`. -/
-noncomputable def complexVonNeumannEntropy {Idx : Type} [Fintype Idx] [DecidableEq Idx]
-    (M : Matrix Idx Idx ℂ) : ℝ :=
-  if hM : M.IsHermitian then ∑ i : Idx, shannonTerm (hM.eigenvalues i) else 0
-
-/-- Complex Horn–channel entropy potential `Φ_ch(A², B²) = S(A²) + S(B²) - S(A² + B²)`. -/
-noncomputable def complexHornChannelPhi {Idx : Type} [Fintype Idx] [DecidableEq Idx]
-    (A B : Matrix Idx Idx ℂ) : ℝ :=
-  complexVonNeumannEntropy (A * A) + complexVonNeumannEntropy (B * B) -
-    complexVonNeumannEntropy (A * A + B * B)
-
-/-- Complex Horn–channel overlap statistic `Γ_ch(A², B²) = 2 Re tr(A B)`. -/
-def complexHornChannelGamma {Idx : Type} [Fintype Idx] (A B : Matrix Idx Idx ℂ) : ℝ :=
-  (2 : ℝ) * (Matrix.trace (A * B)).re
-
-/-- Full complex Hermitian level-`r` Horn–channel rate exponent `κ_{ch, ℂ}^{[r]}(δ)`
-(Gay–Jeronimo–Liu `arXiv:2608.20287`, §8 & Definition 9.1), taking the infimum over
-`(r + 1) × (r + 1)` complex PSD pairs with `Γ_ch > 1 - 2 δ`. -/
-noncomputable def complexHornChannelExponent (r : ℕ) (δ : ℝ) : ℝ :=
-  sInf {v : ℝ | ∃ A B : Matrix (Fin (r + 1)) (Fin (r + 1)) ℂ,
-    IsComplexHornChannelSqrtPair A B ∧ 1 - (2 : ℝ) * δ < complexHornChannelGamma A B ∧
-      v = complexHornChannelPhi A B}
 
 private theorem shannonTerm_nonneg_of_unit {x : ℝ} (hx0 : 0 ≤ x) (hx1 : x ≤ 1) :
     0 ≤ shannonTerm x := by
@@ -217,74 +192,211 @@ private theorem trace_mapRealToComplex {Idx : Type} [Fintype Idx] (M : Matrix Id
     (mapRealToComplex M).trace = Complex.ofReal M.trace := by
   simp [mapRealToComplex, Matrix.trace, Matrix.diag, Complex.ofReal_sum]
 
-/-- **Orthogonal-to-Unitary Domination (`O(r + 1) ⊂ U(r + 1)`)**:
-At every hierarchy level `r ∈ ℕ` and every positive relative distance `δ > 0`, Gay–Jeronimo–Liu's
-full complex Hermitian Horn–channel bound is bounded above by the real symmetric / orthogonal
-Horn–channel bound (`κ_{ch, ℂ}^{[r]}(δ) ≤ κ_{ch, ℝ}^{[r]}(δ)`). -/
+private theorem embed_real_pair {r : ℕ} {R S : Matrix (Fin (r + 1)) (Fin (r + 1)) ℝ}
+    (h : IsHornChannelSqrtPair R S) :
+    IsComplexHornChannelSqrtPair (mapRealToComplex R) (mapRealToComplex S) ∧
+    complexHornChannelGamma (mapRealToComplex R) (mapRealToComplex S) = hornChannelGamma R S ∧
+    complexHornChannelPhi (mapRealToComplex R) (mapRealToComplex S) = hornChannelPhi R S := by
+  obtain ⟨hR, hS, htr⟩ := h
+  have mul (X Y : Matrix (Fin (r + 1)) (Fin (r + 1)) ℝ) :
+      mapRealToComplex X * mapRealToComplex Y = mapRealToComplex (X * Y) := by
+    simp [mapRealToComplex, Matrix.map_mul]
+  have add : mapRealToComplex (R * R) + mapRealToComplex (S * S) =
+      mapRealToComplex (R * R + S * S) := by simp [mapRealToComplex, Matrix.map_add]
+  refine ⟨⟨mapRealToComplex_posSemidef hR, mapRealToComplex_posSemidef hS, ?_⟩, ?_, ?_⟩
+  · rw [mul, mul, add, trace_mapRealToComplex, htr, Complex.ofReal_one]
+  · unfold complexHornChannelGamma hornChannelGamma
+    rw [mul, trace_mapRealToComplex, Complex.ofReal_re]
+  · have hRR := (posSemidef_sq_of_isHermitian hR.isHermitian).isHermitian
+    have hSS := (posSemidef_sq_of_isHermitian hS.isHermitian).isHermitian
+    unfold complexHornChannelPhi hornChannelPhi
+    rw [mul, mul, add, complexVonNeumannEntropy_mapRealToComplex hRR,
+      complexVonNeumannEntropy_mapRealToComplex hSS,
+      complexVonNeumannEntropy_mapRealToComplex (hRR.add hSS)]
+
+/-- At every level the complex infimum is bounded above by the real infimum. -/
 theorem complexHornChannelExponent_le_real (r : ℕ) {δ : ℝ} (hδ_pos : 0 < δ) :
     complexHornChannelExponent r δ ≤ hornChannelExponent r δ := by
   unfold complexHornChannelExponent hornChannelExponent
   refine csInf_le_csInf (complexHornChannelExponent_bddBelow r δ) ?_ ?_
-  · let A1 : Matrix (Fin (r + 1)) (Fin (r + 1)) ℝ :=
-      Matrix.diagonal (fun i => if i.val = 0 then Real.sqrt ((1 : ℝ) / 2) else 0)
-    have hmul : A1 * A1 =
-        Matrix.diagonal (fun i : Fin (r + 1) => if i.val = 0 then (1 : ℝ) / 2 else 0) := by
-      dsimp [A1]
-      rw [Matrix.diagonal_mul_diagonal]
-      congr 1; ext i; split_ifs
-      · exact Real.mul_self_sqrt (by norm_num)
-      · ring
-    have hsum : (∑ i : Fin (r + 1), (if i.val = 0 then (1 : ℝ) / 2 else 0)) =
-        (1 : ℝ) / 2 := by
-      rw [Finset.sum_eq_single (0 : Fin (r + 1))]
-      · simp
-      · intro b _ hb0
-        have hne0 : b.val ≠ 0 := fun hv => hb0 (Fin.ext hv)
-        simp [hne0]
-      · intro h0; exact False.elim (h0 (Finset.mem_univ _))
-    refine ⟨hornChannelPhi A1 A1, A1, A1, ?_, ?_, rfl⟩
-    · refine ⟨Matrix.PosSemidef.diagonal (fun i => by split_ifs <;> positivity),
-        Matrix.PosSemidef.diagonal (fun i => by split_ifs <;> positivity), ?_⟩
-      rw [hmul, Matrix.trace_add, Matrix.trace_diagonal, hsum]; ring
-    · unfold hornChannelGamma
-      rw [hmul, Matrix.trace_diagonal, hsum]; linarith
-  · rintro v ⟨A, B, ⟨hA, hB, htr⟩, hgam, rfl⟩
-    refine ⟨mapRealToComplex A, mapRealToComplex B, ?_, ?_, ?_⟩
-    · refine ⟨mapRealToComplex_posSemidef hA, mapRealToComplex_posSemidef hB, ?_⟩
-      have hmap : mapRealToComplex A * mapRealToComplex A +
-          mapRealToComplex B * mapRealToComplex B =
-          mapRealToComplex (A * A + B * B) := by
-        ext i j
-        simp [mapRealToComplex, Matrix.mul_apply, Complex.ofReal_mul]
-      rw [hmap, trace_mapRealToComplex, htr, Complex.ofReal_one]
-    · unfold complexHornChannelGamma
-      have hmul : mapRealToComplex A * mapRealToComplex B = mapRealToComplex (A * B) := by
-        ext i j
-        simp [mapRealToComplex, Matrix.mul_apply, Complex.ofReal_mul]
-      rw [hmul, trace_mapRealToComplex, Complex.ofReal_re]
-      exact hgam
-    · unfold complexHornChannelPhi hornChannelPhi
-      have hAA_map : mapRealToComplex A * mapRealToComplex A = mapRealToComplex (A * A) := by
-        ext i j
-        simp [mapRealToComplex, Matrix.mul_apply, Complex.ofReal_mul]
-      have hBB_map : mapRealToComplex B * mapRealToComplex B = mapRealToComplex (B * B) := by
-        ext i j
-        simp [mapRealToComplex, Matrix.mul_apply, Complex.ofReal_mul]
-      have hAB_map : mapRealToComplex (A * A) + mapRealToComplex (B * B) =
-          mapRealToComplex (A * A + B * B) := by
-        simp [mapRealToComplex, Matrix.map_add]
-      have hAA_H := (posSemidef_sq_of_isHermitian hA.isHermitian).isHermitian
-      have hBB_H := (posSemidef_sq_of_isHermitian hB.isHermitian).isHermitian
-      rw [hAA_map, hBB_map, hAB_map,
-        complexVonNeumannEntropy_mapRealToComplex hAA_H,
-        complexVonNeumannEntropy_mapRealToComplex hBB_H,
-        complexVonNeumannEntropy_mapRealToComplex (hAA_H.add hBB_H)]
+  · obtain ⟨R, S, h, hγ⟩ := exists_openHornFeasible_sample r hδ_pos
+    exact ⟨_, R, S, h, hγ, rfl⟩
+  · rintro v ⟨R, S, h, hγ, rfl⟩
+    obtain ⟨hp, hg, hf⟩ := embed_real_pair h
+    exact ⟨_, _, hp, hγ.trans_eq hg.symm, hf.symm⟩
+
+/-! ## The attainable region in arbitrary finite dimension -/
+
+private def doubledIndex (r : ℕ) :
+    Fin (r + 1) ⊕ Fin (r + 1) ≃ Fin (2 * r + 1 + 1) :=
+  finSumFinEquiv.trans (finCongr (by omega))
+
+/-- With no dimension cap, the real and complex attainable regions coincide
+point by point, including their overlap coordinates. -/
+theorem finiteHornChannel_attainable_iff (γ φ : ℝ) :
+    (∃ (r : ℕ) (A B : Matrix (Fin (r + 1)) (Fin (r + 1)) ℂ),
+      IsComplexHornChannelSqrtPair A B ∧ complexHornChannelGamma A B = γ ∧
+        complexHornChannelPhi A B = φ) ↔
+    (∃ (r : ℕ) (R S : Matrix (Fin (r + 1)) (Fin (r + 1)) ℝ),
+      IsHornChannelSqrtPair R S ∧ hornChannelGamma R S = γ ∧ hornChannelPhi R S = φ) := by
+  constructor
+  · rintro ⟨r, A, B, h, rfl, rfl⟩
+    obtain ⟨R, S, hp, hg, hf⟩ := Realification.realize (doubledIndex r) h
+    exact ⟨_, R, S, hp, hg.symm, hf.symm⟩
+  · rintro ⟨r, R, S, h, rfl, rfl⟩
+    obtain ⟨hp, hg, hf⟩ := embed_real_pair h
+    exact ⟨r, _, _, hp, hg, hf⟩
+
+/-- Twice as many real rows suffice to match the complex bound. -/
+theorem hornChannelExponent_double_le_complex (r : ℕ) {δ : ℝ} (hδ : 0 < δ) (hlt : δ < 1 / 2) :
+    hornChannelExponent (2 * r + 1) δ ≤ complexHornChannelExponent r δ := by
+  unfold complexHornChannelExponent
+  apply le_csInf
+  · obtain ⟨R, S, h, hγ⟩ := exists_openHornFeasible_sample r hδ
+    obtain ⟨hp, hg, _⟩ := embed_real_pair h
+    exact ⟨_, _, _, hp, hγ.trans_eq hg.symm, rfl⟩
+  · rintro v ⟨A, B, h, hγ, rfl⟩
+    obtain ⟨R, S, hp, hg, hf⟩ := Realification.realize (doubledIndex r) h
+    exact (hornChannelExponent_le_of_open_feasible hδ hlt hp (hγ.trans_eq hg)).trans_eq hf.symm
+
+/-- No finite size can stabilize the complex hierarchy. Every size strictly
+larger than twice the source size improves the exponent. -/
+theorem complexHornChannelExponent_lt_of_double_lt {r s : ℕ} (hrs : 2 * r + 1 < s)
+    {δ : ℝ} (hδ : 0 < δ) (hlt : δ < 1 / 2) :
+    complexHornChannelExponent s δ < complexHornChannelExponent r δ :=
+  lt_of_le_of_lt (complexHornChannelExponent_le_real s hδ)
+    ((hornChannelExponent_strictAnti hδ hlt hrs).trans_le
+      (hornChannelExponent_double_le_complex r hδ hlt))
+
+/-- There is a strict adjacent step with source size in every interval [m, 2m]. -/
+theorem exists_complexHornChannel_strict_step (r : ℕ) {δ : ℝ} (hδ : 0 < δ) (hlt : δ < 1 / 2) :
+    ∃ k : ℕ, r ≤ k ∧ k ≤ 2 * r + 1 ∧
+      complexHornChannelExponent (k + 1) δ < complexHornChannelExponent k δ := by
+  by_contra! h
+  have hle (s : ℕ) (hrs : r ≤ s) (hs : s ≤ 2 * r + 2) :
+      complexHornChannelExponent r δ ≤ complexHornChannelExponent s δ := by
+    induction s, hrs using Nat.le_induction with
+    | base => exact le_rfl
+    | succ k hk ih => exact (ih (by omega)).trans (h k hk (by omega))
+  exact (complexHornChannelExponent_lt_of_double_lt (Nat.lt_succ_self (2 * r + 1)) hδ hlt).not_ge
+    (hle _ (by omega) le_rfl)
+
+/-! ## Exact transfer through size three and the strict step to size four -/
+
+private theorem entropy_of_matching_spectrum {n : ℕ}
+    {M : Matrix (Fin n) (Fin n) ℂ} {N : Matrix (Fin n) (Fin n) ℝ}
+    (hM : M.IsHermitian) (hN : N.IsHermitian)
+    (hc : M.charpoly = (mapRealToComplex N).charpoly) :
+    complexVonNeumannEntropy M = vonNeumannEntropy N := by
+  have hC := mapRealToComplex_isHermitian hN
+  have he := (hM.eigenvalues_eq_eigenvalues_iff hC).mpr hc
+  rw [← complexVonNeumannEntropy_mapRealToComplex hN]
+  simp only [complexVonNeumannEntropy, hM, hC, ↓reduceDIte, he]
+
+private theorem posDef_of_matching_square {n : ℕ}
+    {A : Matrix (Fin n) (Fin n) ℂ} {R : Matrix (Fin n) (Fin n) ℝ}
+    (hA : A.PosSemidef) (hc : (A * A).charpoly = (mapRealToComplex (R * R)).charpoly)
+    (hR : R.PosDef) : A.PosDef := by
+  have hd : (A * A).det = (mapRealToComplex (R * R)).det := by
+    rw [Matrix.det_eq_sign_charpoly_coeff, Matrix.det_eq_sign_charpoly_coeff, hc]
+  have he : (mapRealToComplex (R * R)).det = ((R * R).det : ℂ) :=
+    (Complex.ofRealHom.map_det _).symm
+  have hn := hR.posSemidef.posDef_iff_det_ne_zero.mp hR
+  apply hA.posDef_iff_det_ne_zero.mpr
+  intro hz
+  rw [he, Matrix.det_mul, Matrix.det_mul, hz, zero_mul] at hd
+  exact mul_ne_zero hn hn (Complex.ofReal_eq_zero.mp hd.symm)
+
+/-- Through size three, complex feasible pairs transfer to real feasible pairs
+at the same overlap and entropy cost. The transfer preserves nonsingularity
+in the direction needed to rule out singular complex minimizers. -/
+theorem complexHornChannel_realization {r : ℕ} (hr : r ≤ 2)
+    {A B : Matrix (Fin (r + 1)) (Fin (r + 1)) ℂ} (h : IsComplexHornChannelSqrtPair A B) :
+    ∃ R S : Matrix (Fin (r + 1)) (Fin (r + 1)) ℝ,
+      IsHornChannelSqrtPair R S ∧ complexHornChannelGamma A B = hornChannelGamma R S ∧
+      complexHornChannelPhi A B = hornChannelPhi R S ∧
+      (R.PosDef → A.PosDef) ∧ (S.PosDef → B.PosDef) := by
+  obtain ⟨hA, hB, htr⟩ := h
+  obtain ⟨R, S, hR, hS, hcA, hcB, hc, hov⟩ := HermitianPair.real_realization hr hA hB
+  simp only [← Matrix.map_mul] at hcA hcB hc hov
+  have hadd : (R * R).map Complex.ofRealHom + (S * S).map Complex.ofRealHom =
+      mapRealToComplex (R * R + S * S) := by simp [mapRealToComplex, Matrix.map_add]
+  rw [hadd] at hc
+  have htrace : (A * A + B * B).trace = (mapRealToComplex (R * R + S * S)).trace := by
+    rw [Matrix.trace_eq_neg_charpoly_coeff, Matrix.trace_eq_neg_charpoly_coeff, hc]
+  rw [htr, trace_mapRealToComplex] at htrace
+  have hRR := (posSemidef_sq_of_isHermitian hR.isHermitian).isHermitian
+  have hSS := (posSemidef_sq_of_isHermitian hS.isHermitian).isHermitian
+  have hAA := (posSemidef_sq_of_isHermitian_complex hA.isHermitian).isHermitian
+  have hBB := (posSemidef_sq_of_isHermitian_complex hB.isHermitian).isHermitian
+  refine ⟨R, S, ⟨hR, hS, Complex.ofReal_injective (by simpa using htrace.symm)⟩, ?_, ?_,
+    posDef_of_matching_square hA hcA, posDef_of_matching_square hB hcB⟩
+  · unfold complexHornChannelGamma hornChannelGamma
+    change (A * B).trace = (mapRealToComplex (R * S)).trace at hov
+    rw [hov, trace_mapRealToComplex, Complex.ofReal_re]
+  · unfold complexHornChannelPhi hornChannelPhi
+    rw [entropy_of_matching_spectrum hAA hRR hcA, entropy_of_matching_spectrum hBB hSS hcB,
+      entropy_of_matching_spectrum (hAA.add hBB) (hRR.add hSS) hc]
+
+/-- Equality of the two optimization problems through three rows.
+Both directions preserve the strict overlap constraint exactly. -/
+theorem complexHornChannelExponent_eq_real {r : ℕ} (hr : r ≤ 2) (δ : ℝ) :
+    complexHornChannelExponent r δ = hornChannelExponent r δ := by
+  unfold complexHornChannelExponent hornChannelExponent
+  apply congrArg sInf
+  ext v
+  constructor
+  · rintro ⟨A, B, h, hγ, rfl⟩
+    obtain ⟨R, S, hp, hg, hf, _⟩ := complexHornChannel_realization hr h
+    exact ⟨R, S, hp, hγ.trans_eq hg, hf⟩
+  · rintro ⟨R, S, h, hγ, rfl⟩
+    obtain ⟨hp, hg, hf⟩ := embed_real_pair h
+    exact ⟨_, _, hp, hγ.trans_eq hg.symm, hf.symm⟩
+
+/-- The infimum with a strict overlap constraint is attained on the closed
+feasible set through size three, for every interior relative distance. -/
+theorem exists_complexHornChannel_minimizer {r : ℕ} (hr : r ≤ 2)
+    {δ : ℝ} (hδ : 0 < δ) (hlt : δ < 1 / 2) :
+    ∃ A B : Matrix (Fin (r + 1)) (Fin (r + 1)) ℂ, IsComplexHornChannelSqrtPair A B ∧
+      1 - 2 * δ ≤ complexHornChannelGamma A B ∧
+      complexHornChannelPhi A B = complexHornChannelExponent r δ ∧
+      ∀ X Y : Matrix (Fin (r + 1)) (Fin (r + 1)) ℂ, IsComplexHornChannelSqrtPair X Y →
+        1 - 2 * δ ≤ complexHornChannelGamma X Y →
+          complexHornChannelExponent r δ ≤ complexHornChannelPhi X Y := by
+  obtain ⟨R, S, ⟨hp, hg⟩, hf, hm⟩ := exists_hornChannel_global_minimizer r hδ hlt
+  obtain ⟨hp', hg', hf'⟩ := embed_real_pair hp
+  rw [complexHornChannelExponent_eq_real hr]
+  refine ⟨_, _, hp', hg.trans_eq hg'.symm, hf'.trans hf, ?_⟩
+  intro X Y h hγ
+  obtain ⟨T, W, htw, hγ', hφ, _⟩ := complexHornChannel_realization hr h
+  exact (hm T W ⟨htw, hγ.trans_eq hγ'⟩).trans_eq hφ.symm
+
+/-- All closed complex minimizers through size three are positive definite. -/
+theorem complexHornChannel_minimizer_posDef {r : ℕ} (hr : r ≤ 2)
+    {δ : ℝ} (hδ : 0 < δ) (hlt : δ < 1 / 2)
+    {A B : Matrix (Fin (r + 1)) (Fin (r + 1)) ℂ} (h : IsComplexHornChannelSqrtPair A B)
+    (hg : 1 - 2 * δ ≤ complexHornChannelGamma A B)
+    (hf : complexHornChannelPhi A B = complexHornChannelExponent r δ) :
+    A.PosDef ∧ B.PosDef := by
+  obtain ⟨R, S, hp, hγ, hφ, hA, hB⟩ := complexHornChannel_realization hr h
+  rw [hφ, complexHornChannelExponent_eq_real hr] at hf
+  obtain ⟨hR, hS⟩ := hornChannel_global_minimizer_posDef hδ hlt ⟨hp, hg.trans_eq hγ⟩ hf
+  exact ⟨hA hR, hB hS⟩
+
+/-- Strict improvement in the full complex hierarchy at each of the first
+three steps. At the final step only the source needs a real realization. -/
+theorem complexHornChannelExponent_succ_lt {r : ℕ} (hr : r ≤ 2)
+    {δ : ℝ} (hδ : 0 < δ) (hlt : δ < 1 / 2) :
+    complexHornChannelExponent (r + 1) δ < complexHornChannelExponent r δ := by
+  rw [complexHornChannelExponent_eq_real hr]
+  exact lt_of_le_of_lt (complexHornChannelExponent_le_real _ hδ)
+    (hornChannelExponent_succ_lt r hδ hlt)
 
 /-- **Certified Rational Rank-Three Upper Bound on the Full Complex Hermitian Horn–Channel Rate**:
-`κ_{ch, ℂ}^{[2]}(1 / 5) ≤ κ_{ch, ℝ}^{[2]}(1 / 5) < 11469 / 25000 = 0.45876`. -/
+`κ_{ch, ℂ}^{[2]}(1 / 5) = κ_{ch, ℝ}^{[2]}(1 / 5) < 11469 / 25000 = 0.45876`. -/
 theorem complexHornChannel_rank_three_one_fifth_lt_record :
     complexHornChannelExponent 2 ((1 : ℝ) / (5 : ℝ)) < (11469 : ℝ) / (25000 : ℝ) :=
-  lt_of_le_of_lt (complexHornChannelExponent_le_real 2 (by norm_num))
+  (complexHornChannelExponent_eq_real (r := 2) le_rfl _).trans_lt
     hornChannel_rank_three_one_fifth_lt_record
 
 /-! ## Settled questions -/
@@ -306,7 +418,7 @@ theorem movingSubspaceHarmonicSubstochasticDichotomy_proved :
     fun hk_pos => movingTransition_strictly_substochastic_of_pos_harmonic hn hk_pos hk hi⟩
 
 /-- **Exact Block-Isometric Embedding of Real Horn–Channel Pairs into Output-Symmetric CQ Channels
-(Alrabiah–Guruswami `arXiv:2608.09347` §1.2 & Gay–Jeronimo–Liu `arXiv:2608.20287` §9)**:
+(Alrabiah–Guruswami `arXiv:2608.09347` §1.2 & Gay–Jeronimo–Liu `arXiv:2608.20287` §8)**:
 For every finite dimension `m` and every real square-root pair `(A, B)` on `Fin m` with
 `tr(A² + B²) = 1` and commuting reflexive pseudoinverses `(Ainv, Binv)`, the `2m`-dimensional
 block cq channel `(blockChannelZero A B, blockChannelOne A B)` is output-symmetric under
@@ -371,8 +483,8 @@ theorem classicalCommutingCqEliasBassalygoBarrier_proved :
   exact commuting_cq_holevo_ge_eliasBassalygoRate a b ha hb htra htrb hδp hδl hpe
 
 /-- **Unconditional Infinite Strict Decrease of the Real Orthogonal Horn–Channel Hierarchy**:
-Within the real symmetric / orthogonal `O(r + 1)` subfamily (`arXiv:2608.20287`, §8 after Eq. (103)
-& §9), for every relative distance `δ ∈ (0, 1 / 2)` and every hierarchy level `r ∈ ℕ`, every real
+Within the real symmetric / orthogonal `O(r + 1)` subfamily (`arXiv:2608.20287`, §8 after Eq. (103)),
+for every relative distance `δ ∈ (0, 1 / 2)` and every hierarchy level `r ∈ ℕ`, every real
 global minimizer `(A*, B*) ∈ closedHornFeasible r δ` is strictly positive definite
 (`A*.PosDef ∧ B*.PosDef`), and the real Horn–channel rate-bound sequence
 `r ↦ κ_{ch, ℝ}^{[r]}(δ)` (`hornChannelExponent r δ`) is unconditionally strictly decreasing
@@ -393,7 +505,7 @@ theorem unconditionalInfiniteStrictRealHornChannelHierarchy_proved :
     hornChannelExponent_strictAnti hδp hδl⟩
 
 /-- **Certified Rational Rank-Three Horn–Channel Rate Bound at Relative Distance One-Fifth
-(`arXiv:2608.20287` Table 5)**:
+(`arXiv:2608.20287` Table 3)**:
 At relative minimum distance `δ = 1 / 5`, both the full complex Hermitian and real orthogonal
 rank-three Horn–channel rate bounds satisfy the exact rational certificate
 `κ_{ch, ℂ}^{[2]}(1 / 5) ≤ κ_{ch, ℝ}^{[2]}(1 / 5) < 11469 / 25000 = 0.45876`, strictly improving
@@ -415,14 +527,34 @@ theorem certifiedRankThreeHornChannelRecordOneFifth_proved :
 /-! ## Open frontier questions -/
 
 /-- **Gay–Jeronimo–Liu Complex Hermitian Horn–Channel Strict Hierarchy Question
-(`arXiv:2608.20287`, §8–9 & Proposition 9.5)**:
+(`arXiv:2608.20287`, §8, Proposition 8.6)**:
 Over the full complex Hermitian family `𝓚_{r+1} ⊂ Herm_{r+1}(ℂ)²`, is the complex Horn–channel
 rate-bound sequence `r ↦ κ_{ch, ℂ}^{[r]}(δ)` strictly decreasing (`StrictAnti`) for every
 `δ ∈ (0, 1 / 2)`? -/
-@[open_question, search_keys "Gay Jeronimo Liu Proposition 9.5" "complex Hermitian Horn-channel hierarchy strict decrease" "arXiv:2608.20287 Section 9"]
+@[open_question, search_keys "Gay Jeronimo Liu Proposition 8.6" "complex Hermitian Horn-channel hierarchy strict decrease" "arXiv:2608.20287 Section 8"]
 def ComplexHornChannelStrictHierarchyConjecture : Prop :=
   ∀ δ : ℝ, 0 < δ → δ < (1 : ℝ) / (2 : ℝ) →
     StrictAnti (fun r : ℕ => complexHornChannelExponent r δ)
+
+/-- The remaining problem starts at four to five rows. It suffices to treat
+the case where the complex source does at least as well as the real target,
+which would require a strict advantage over the real source. -/
+theorem complexHornChannelStrictHierarchyConjecture_iff :
+    ComplexHornChannelStrictHierarchyConjecture ↔
+      ∀ δ : ℝ, 0 < δ → δ < 1 / 2 → ∀ r : ℕ, 3 ≤ r →
+        complexHornChannelExponent r δ ≤ hornChannelExponent (r + 1) δ →
+        complexHornChannelExponent (r + 1) δ < complexHornChannelExponent r δ := by
+  constructor
+  · intro h δ hδ hlt r _ _
+    exact h δ hδ hlt (Nat.lt_succ_self r)
+  · intro h δ hδ hlt
+    apply strictAnti_nat_of_succ_lt
+    intro r
+    rcases Nat.lt_or_ge r 3 with hr | hr
+    · exact complexHornChannelExponent_succ_lt (Nat.le_of_lt_succ hr) hδ hlt
+    · rcases le_or_gt (complexHornChannelExponent r δ) (hornChannelExponent (r + 1) δ) with hle | hgt
+      · exact h δ hδ hlt r hr hle
+      · exact lt_of_le_of_lt (complexHornChannelExponent_le_real _ hδ) hgt
 
 /-- **Asymptotic Binary Gilbert–Varshamov Rate Conjecture**:
 Does every asymptotic family of binary codes of relative minimum distance `δ ∈ (0, 1 / 2)` have
