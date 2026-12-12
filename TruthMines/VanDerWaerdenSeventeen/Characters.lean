@@ -55,7 +55,7 @@ theorem quintic_generator : Generator 61 :=
 
 variable {p h b k u : ℕ} {w : ℕ → ℕ}
 
-private theorem Generator.power (g : Generator p u) (d : ZMod p) (hd : d ≠ 0) :
+theorem Generator.power (g : Generator p u) (d : ZMod p) (hd : d ≠ 0) :
     ∃ n : ℕ, (u : ZMod p)^n = d := by
   have : Fact p.Prime := ⟨g.prime⟩
   have hne : (u : ZMod p) ≠ 0 := by
