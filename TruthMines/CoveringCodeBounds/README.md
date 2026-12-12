@@ -48,7 +48,7 @@ Checked against the dynamic-programming closure of Kéri's international tables,
 | $K_{15}(6, 2)$ | $10,625$ (Kéri's table) | **$10,125$** | $-500$ | $\mathbb{Z}_3^2 \times \mathbb{Z}_5^3$ ($|Q|=1,125$) | `coveringBoundFifteenSixTwo_proved` |
 | $K_{15}(6, 3)$ | $730$ (Kéri's table) | **$675$** | $-55$ | $\mathbb{Z}_3^3 \times \mathbb{Z}_5^4$ ($|Q|=16,875$) | `coveringBoundFifteenSixThree_proved` |
 
-## Eight candidate improvements at radii four and five
+## Six candidate improvements at radii four and five
 
 The minimum size of a length-$n$ code over $q$ letters with covering radius
 at most $R$ is $K_q(n,R)$. The comparisons use
@@ -57,7 +57,7 @@ and [Marosi, Table 1](https://arxiv.org/pdf/2608.19872v3#page=3).
 The four length-eight entries in Kéri are direct sums of two length-four
 codes of radius two. Their sizes are the squares of 34, 41, 48 and 57.
 
-| Parameter | Previous upper bound | Proved upper bound | Lean theorem |
+| Parameter | Table upper bound | Proved upper bound | Lean theorem |
 |---|---:|---:|---|
 | $K_6(9,4)$ | 660 (Marosi) | **648** | `Paired.senaryRadiusFour` |
 | $K_6(10,5)$ | 484 (Marosi) | **432** | `Paired.senaryRadiusFive` |
@@ -74,8 +74,24 @@ lists the same eight values. The literature check also covered
 [AlexOnGidhup](https://github.com/AlexOnGidhup/improved-code-bounds/blob/687d880785a8b7afec9ada093bcad49578f84ba7/README.md),
 [Hashimoto](https://doi.org/10.5281/zenodo.24867073) and
 [House of Vibe Research](https://doi.org/10.5281/zenodo.24908141).
-No matching or stronger upper bounds were found there. Priority
+The six entries for $q=6,10,12$ are candidate improvements. Priority
 remains provisional. None of the eight proofs asserts optimality.
+
+The other two entries reproduce bounds implied by
+[Kéri's classification of complete arcs](https://doi.org/10.1002/jcd.20091).
+His tables list complete eight-point arcs in
+[$\mathrm{PG}(4,11)$](https://old.sztaki.hu/~keri/n-arcs/n-arcs_in_PG(4,11).pdf)
+and [$\mathrm{PG}(4,13)$](https://old.sztaki.hu/~keri/n-arcs/n-arcs_in_PG(4,13).pdf).
+Take the eight points as columns of a parity-check matrix. Any five are
+independent, so its kernel has size $q^3$. Completeness puts every
+projective point in the span of at most four columns, giving covering
+radius at most four. The Lean proofs use independently found matrices
+and check coverage directly.
+
+For $q=12$, simply projecting a thirteen-letter code onto the smaller
+alphabet already gives $2,197$. Omitting the letters of one center
+would also let us discard that center. The pair construction below
+saves thirteen centers in total, giving $2,184$.
 
 ### Certificates
 
