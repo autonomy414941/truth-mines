@@ -614,12 +614,13 @@ theorem divisor_upward_dyadic_telescoping (Δ : ℕ → ℝ) (m J : ℕ) :
     rw [hpow]
     ring
 
-/-- **Divisor Problem Upward Dyadic Inversion Bound** (`arXiv:2607.20960v1`, Proposition 6.1):
+/-- **Divisor Problem Finite Upward Dyadic Inversion Inequality** (`arXiv:2607.20960v1`,
+Proposition 6.1):
 For `0 ≤ θ < 1`, if `|Δ (2 * k) - 2 * Δ k| ≤ C * k^θ` for all `k ≥ 1`, then for every `m ≥ 1`
-and every truncation depth `J : ℕ`,
+and every finite truncation depth `J : ℕ`,
 `|Δ m| ≤ |Δ (2^J * m)| / 2^J + (C / (2 - 2^θ)) * m^θ`
-(so `Δ(2^J * m) / 2^J → 0` as `J → ∞`, guaranteed by `Δ(x) = O(√x) = o(x)`, immediately yields
-`|Δ m| ≤ (C / (2 - 2^θ)) * m^θ`). -/
+(retaining the explicit finite terminal term `|Δ (2^J * m)| / 2^J`, which vanishes as `J → ∞`
+whenever `Δ` has sublinear growth `Δ(2^J * m) / 2^J → 0`). -/
 theorem divisor_upward_dyadic_inversion_bound
     {Δ : ℕ → ℝ} {θ C : ℝ} (_hθ_lo : 0 ≤ θ) (hθ_hi : θ < 1) (hC : 0 ≤ C)
     (hB : ∀ k : ℕ, 1 ≤ k → |Δ (2 * k) - 2 * Δ k| ≤ C * (k : ℝ) ^ θ) :

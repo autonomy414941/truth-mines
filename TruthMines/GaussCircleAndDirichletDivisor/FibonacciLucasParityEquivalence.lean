@@ -11,10 +11,11 @@ import TruthMines.GaussCircleAndDirichletDivisor.LatticeRemaindersAndHyperbola
 # Fibonacci–Lucas Quotient-Parity Bridges and Two-Sided Tribonacci Cayley–Hamilton Reduction
 
 Pure-kernel formalization of the algebraic congruence, quotient-profile, and higher-order recurrence
-machinery connecting **Gauss's Circle Problem** and **Dirichlet's Divisor Problem** to fractional-part
+identities connecting **Gauss's Circle Problem** and **Dirichlet's Divisor Problem** to fractional-part
 ratio sums of linear recurrences (B. Cloitre, *"Fibonacci, Dirichlet, and Gauss in a single sum"*,
-`arXiv:2607.20960v1`, July 2026, §§1–5 & §7), together with a new unconditional two-sided
-Cayley–Hamilton step-`d` identity advancing Cloitre's §7 open problem on Tribonacci ratio sums:
+`arXiv:2607.20960v1`, July 2026, §§1–5 & §7), providing the algebraic foundation for the asymptotic
+resolution of Cloitre's §7 Tribonacci problem on `(2 n / 5, n]` in
+`TribonacciFractionalPartAsymptotics.lean`:
 
 1. **Generalized Fibonacci & Lucas Reflections and Modulo-`F_k^{(c)}` / Modulo-`L_k^{(c)}` Congruences**
    (`arXiv:2607.20960v1`, Lemma 3.1 & §7 Eqs. (7.5)–(7.6)):
@@ -26,23 +27,22 @@ Cayley–Hamilton step-`d` identity advancing Cloitre's §7 open problem on Trib
      `genLucas_even_multiple_congruence`, `genLucas_odd_multiple_congruence`).
 2. **Cloitre's Periodic Quotient Profiles, `χ_4` Bridge, and Hyperbola Decompositions**
    (`arXiv:2607.20960v1`, §§2, 4, 5, 7):
-   - Modulo-four profiles `cloitreProfileW`, `cloitreProfileU`, `cloitreProfileV` and non-principal
-     character `chiModFour`.
+   - Modulo-4 profiles `cloitreProfileW`, `cloitreProfileU`, `cloitreProfileV` and non-principal
+     character `chiMod4`.
    - Exact bridge `∑_{1 ≤ k ≤ N} w(N / k) = ∑_{1 ≤ q ≤ N} χ_4(q) (N / q)`
-     (`cloitre_profileW_quotient_sum_eq_chiModFour_sum`) and exact hyperbola profile combinations
+     (`cloitre_profileW_quotient_sum_eq_chiMod4_sum`) and exact hyperbola profile combinations
      yielding `(3 log 2 / 4) X + (2 Δ_H(X/2) - 5 Δ_H(X/4) + 2 Δ_H(X/8))` for even Fibonacci indices
      and `(3 log 2 / 4) X + (Δ_H(X) - 3 Δ_H(X/2) + 3 Δ_H(X/4) - 2 Δ_H(X/8))` for odd Lucas indices.
-3. **Advancement on Cloitre's §7 Tribonacci Open Problem**:
+3. **Two-Sided Tribonacci Companion-Matrix & Modulo-`T_k` Reduction Foundation**:
    - Two-sided Tribonacci extension `tribonacciInt : ℤ → ℤ`, trace sequence `tribonacciTrace`
      (`P_d = tr(M^d)`), and reciprocal-pair trace sequence `tribonacciSymTrace`
      (`S_d = tr(adj(M^d))`, satisfying `S_{d+3} = -S_{d+2} - S_{d+1} + S_d`).
-   - Universal `3 × 3` integer Cayley–Hamilton theorem (`matThree_cayley_hamilton`) and exact
-     two-sided step-`d` identity (`tribonacci_two_sided_step_identity`):
-     `T(k + d) = P_d * T(k) - S_d * T(k - d) + T(k - 2 d)` for **all** `k ∈ ℤ` and `d ∈ ℕ`.
-   - Exact mod-`T_k` remainder reduction (`tribonacci_mod_divisor_reduction`) and quantitative
-     phase-transition equivalence (`tribonacci_phase_transition_two_fifths`) proving that the
-     remainder growth exponent stays strictly below the denominator exponent `k` if and only if
-     `(2 / 5) * n < k` (for `k < n`).
+   - `3 × 3` integer Cayley–Hamilton identity (`mat3_cayley_hamilton`) and two-sided step-`d`
+     identity `T(k + d) = P_d * T(k) - S_d * T(k - d) + T(k - 2 d)`
+     (`tribonacci_two_sided_step_identity`, classical arithmetic-progression recurrence recorded in
+     N. Irmak and M. Alp; K. Adegoke, *Weighted Tribonacci sums*, 2018, Eq. (1.6)), together with
+     its modulo-`T_k` remainder reduction (`tribonacci_mod_divisor_reduction`) and exponent
+     threshold equivalence (`tribonacci_phase_transition_2_div_5`).
 -/
 
 set_option autoImplicit false
@@ -400,7 +400,7 @@ theorem genLucas_odd_multiple_congruence (c : ℤ) {k r : ℕ} (hk : 1 ≤ k) (h
 /-! ## Section 2: Cloitre's Quotient Profiles, `χ_4` Bridge, and Hyperbola Combinations -/
 
 /-- Non-principal Dirichlet character modulo `4`, `χ_4 : ℕ → ℝ` (`0, 1, 0, -1` mod `4`). -/
-def chiModFour (q : ℕ) : ℝ :=
+def chiMod4 (q : ℕ) : ℝ :=
   if q % 2 = 0 then 0 else if q % 4 = 1 then 1 else -1
 
 /-- Cloitre's odd-Fibonacci / even-Lucas modulo-`4` quotient profile `w(q)` (`(0, 1, 1, 0)` mod `4`,
@@ -423,9 +423,9 @@ theorem cloitreProfileW_zero : cloitreProfileW 0 = 0 := by
 
 /-- First-difference identity `w(q) - w(q - 1) = χ_4(q)` for all `q ≥ 1` (`arXiv:2607.20960v1`,
 §4). -/
-theorem cloitreProfileW_diff_eq_chiModFour {q : ℕ} (hq : 1 ≤ q) :
-    cloitreProfileW q - cloitreProfileW (q - 1) = chiModFour q := by
-  dsimp [cloitreProfileW, chiModFour]
+theorem cloitreProfileW_diff_eq_chiMod4 {q : ℕ} (hq : 1 ≤ q) :
+    cloitreProfileW q - cloitreProfileW (q - 1) = chiMod4 q := by
+  dsimp [cloitreProfileW, chiMod4]
   have hmod4 : q % 4 = 0 ∨ q % 4 = 1 ∨ q % 4 = 2 ∨ q % 4 = 3 := by omega
   rcases hmod4 with h0 | h1 | h2 | h3
   · have hq2 : q % 2 = 0 := by omega
@@ -444,14 +444,14 @@ theorem cloitreProfileW_diff_eq_chiModFour {q : ℕ} (hq : 1 ≤ q) :
 /-- **Cloitre's `w`-Profile to `χ_4` Quotient Bridge** (`arXiv:2607.20960v1`, §4):
 `∑_{1 ≤ k ≤ N} w(N / k) = ∑_{1 ≤ q ≤ N} χ_4(q) * (N / q)`, bridging the odd-`n` Fibonacci /
 even-`n` Lucas quotient profile directly to the Gauss circle character sum `∑_{q ≤ N} χ_4(q) ⌊N/q⌋`. -/
-theorem cloitre_profileW_quotient_sum_eq_chiModFour_sum (N : ℕ) :
+theorem cloitre_profileW_quotient_sum_eq_chiMod4_sum (N : ℕ) :
     (Finset.Icc 1 N).sum (fun k => cloitreProfileW (N / k)) =
-      (Finset.Icc 1 N).sum (fun q => chiModFour q * ((N / q : ℕ) : ℝ)) := by
+      (Finset.Icc 1 N).sum (fun q => chiMod4 q * ((N / q : ℕ) : ℝ)) := by
   rw [cloitre_quotient_summation_identity cloitreProfileW_zero N]
   refine Finset.sum_congr rfl ?_
   intro q hq
   rw [Finset.mem_Icc] at hq
-  rw [cloitreProfileW_diff_eq_chiModFour hq.1]
+  rw [cloitreProfileW_diff_eq_chiMod4 hq.1]
 
 /-- Exact evaluation `∑_{1 ≤ k ≤ N} u(N / k) = N_H(N) - 2 N_H(N / 2)` for every `N : ℕ`. -/
 theorem cloitre_profileU_quotient_sum_eq_hyperbola (N : ℕ) :
@@ -659,7 +659,7 @@ def tribonacciSymTrace : ℕ → ℤ
 
 /-- Self-contained `3 × 3` integer matrix for pure-kernel Cayley–Hamilton verification. -/
 @[ext]
-structure MatThree where
+structure Mat3 where
   aa : ℤ
   ab : ℤ
   ac : ℤ
@@ -673,34 +673,34 @@ structure MatThree where
 
 /-- `3`-component integer column vector. -/
 @[ext]
-structure VecThree where
+structure Vec3 where
   vx : ℤ
   vy : ℤ
   vz : ℤ
   deriving DecidableEq
 
-namespace MatThree
+namespace Mat3
 
-def idMat : MatThree := ⟨1, 0, 0, 0, 1, 0, 0, 0, 1⟩
+def idMat : Mat3 := ⟨1, 0, 0, 0, 1, 0, 0, 0, 1⟩
 
-def zeroMat : MatThree := ⟨0, 0, 0, 0, 0, 0, 0, 0, 0⟩
+def zeroMat : Mat3 := ⟨0, 0, 0, 0, 0, 0, 0, 0, 0⟩
 
-def add (A B : MatThree) : MatThree :=
+def add (A B : Mat3) : Mat3 :=
   ⟨A.aa + B.aa, A.ab + B.ab, A.ac + B.ac,
    A.ba + B.ba, A.bb + B.bb, A.bc + B.bc,
    A.ca + B.ca, A.cb + B.cb, A.cc + B.cc⟩
 
-def sub (A B : MatThree) : MatThree :=
+def sub (A B : Mat3) : Mat3 :=
   ⟨A.aa - B.aa, A.ab - B.ab, A.ac - B.ac,
    A.ba - B.ba, A.bb - B.bb, A.bc - B.bc,
    A.ca - B.ca, A.cb - B.cb, A.cc - B.cc⟩
 
-def smul (s : ℤ) (A : MatThree) : MatThree :=
+def smul (s : ℤ) (A : Mat3) : Mat3 :=
   ⟨s * A.aa, s * A.ab, s * A.ac,
    s * A.ba, s * A.bb, s * A.bc,
    s * A.ca, s * A.cb, s * A.cc⟩
 
-def mul (A B : MatThree) : MatThree :=
+def mul (A B : Mat3) : Mat3 :=
   ⟨A.aa * B.aa + A.ab * B.ba + A.ac * B.ca,
    A.aa * B.ab + A.ab * B.bb + A.ac * B.cb,
    A.aa * B.ac + A.ab * B.bc + A.ac * B.cc,
@@ -711,116 +711,116 @@ def mul (A B : MatThree) : MatThree :=
    A.ca * B.ab + A.cb * B.bb + A.cc * B.cb,
    A.ca * B.ac + A.cb * B.bc + A.cc * B.cc⟩
 
-def pow (A : MatThree) : ℕ → MatThree
+def pow (A : Mat3) : ℕ → Mat3
   | 0 => idMat
   | n + 1 => A.mul (A.pow n)
 
-def tr (A : MatThree) : ℤ :=
+def tr (A : Mat3) : ℤ :=
   A.aa + A.bb + A.cc
 
-def symTr (A : MatThree) : ℤ :=
+def symTr (A : Mat3) : ℤ :=
   (A.aa * A.bb - A.ab * A.ba) + (A.aa * A.cc - A.ac * A.ca) + (A.bb * A.cc - A.bc * A.cb)
 
-def det (A : MatThree) : ℤ :=
+def det (A : Mat3) : ℤ :=
   A.aa * (A.bb * A.cc - A.bc * A.cb) -
     A.ab * (A.ba * A.cc - A.bc * A.ca) +
     A.ac * (A.ba * A.cb - A.bb * A.ca)
 
-def adj (A : MatThree) : MatThree :=
+def adj (A : Mat3) : Mat3 :=
   ⟨A.bb * A.cc - A.bc * A.cb, -(A.ab * A.cc - A.ac * A.cb), A.ab * A.bc - A.ac * A.bb,
    -(A.ba * A.cc - A.bc * A.ca), A.aa * A.cc - A.ac * A.ca, -(A.aa * A.bc - A.ac * A.ba),
    A.ba * A.cb - A.bb * A.ca, -(A.aa * A.cb - A.ab * A.ca), A.aa * A.bb - A.ab * A.ba⟩
 
-def mulVec (A : MatThree) (v : VecThree) : VecThree :=
+def mulVec (A : Mat3) (v : Vec3) : Vec3 :=
   ⟨A.aa * v.vx + A.ab * v.vy + A.ac * v.vz,
    A.ba * v.vx + A.bb * v.vy + A.bc * v.vz,
    A.ca * v.vx + A.cb * v.vy + A.cc * v.vz⟩
 
-end MatThree
+end Mat3
 
 /-- **Universal `3 × 3` Integer Cayley–Hamilton Identity**:
-`A³ = tr(A) A² - symTr(A) A + det(A) I` for every `A : MatThree`. -/
-theorem matThree_cayley_hamilton (A : MatThree) :
+`A³ = tr(A) A² - symTr(A) A + det(A) I` for every `A : Mat3`. -/
+theorem mat3_cayley_hamilton (A : Mat3) :
     A.pow 3 =
-      (((A.pow 2).smul A.tr).sub (A.smul A.symTr)).add (MatThree.idMat.smul A.det) := by
-  ext <;> dsimp [MatThree.pow, MatThree.mul, MatThree.idMat, MatThree.add, MatThree.sub,
-    MatThree.smul, MatThree.tr, MatThree.symTr, MatThree.det] <;> ring
+      (((A.pow 2).smul A.tr).sub (A.smul A.symTr)).add (Mat3.idMat.smul A.det) := by
+  ext <;> dsimp [Mat3.pow, Mat3.mul, Mat3.idMat, Mat3.add, Mat3.sub,
+    Mat3.smul, Mat3.tr, Mat3.symTr, Mat3.det] <;> ring
 
-private theorem matThree_det_mul (A B : MatThree) : (A.mul B).det = A.det * B.det := by
-  dsimp [MatThree.det, MatThree.mul]; ring
+private theorem mat3_det_mul (A B : Mat3) : (A.mul B).det = A.det * B.det := by
+  dsimp [Mat3.det, Mat3.mul]; ring
 
-private theorem matThree_mul_assoc (A B C : MatThree) :
+private theorem mat3_mul_assoc (A B C : Mat3) :
     (A.mul B).mul C = A.mul (B.mul C) := by
-  ext <;> dsimp [MatThree.mul] <;> ring
+  ext <;> dsimp [Mat3.mul] <;> ring
 
-private theorem matThree_mul_id (A : MatThree) : A.mul MatThree.idMat = A := by
-  ext <;> dsimp [MatThree.mul, MatThree.idMat] <;> ring
+private theorem mat3_mul_id (A : Mat3) : A.mul Mat3.idMat = A := by
+  ext <;> dsimp [Mat3.mul, Mat3.idMat] <;> ring
 
-private theorem matThree_id_mul (A : MatThree) : MatThree.idMat.mul A = A := by
-  ext <;> dsimp [MatThree.mul, MatThree.idMat] <;> ring
+private theorem mat3_id_mul (A : Mat3) : Mat3.idMat.mul A = A := by
+  ext <;> dsimp [Mat3.mul, Mat3.idMat] <;> ring
 
-private theorem matThree_add_mul (A B C : MatThree) :
+private theorem mat3_add_mul (A B C : Mat3) :
     (A.add B).mul C = (A.mul C).add (B.mul C) := by
-  ext <;> dsimp [MatThree.add, MatThree.mul] <;> ring
+  ext <;> dsimp [Mat3.add, Mat3.mul] <;> ring
 
-private theorem matThree_sub_mul (A B C : MatThree) :
+private theorem mat3_sub_mul (A B C : Mat3) :
     (A.sub B).mul C = (A.mul C).sub (B.mul C) := by
-  ext <;> dsimp [MatThree.sub, MatThree.mul] <;> ring
+  ext <;> dsimp [Mat3.sub, Mat3.mul] <;> ring
 
-private theorem matThree_pow_add (A : MatThree) (m n : ℕ) :
+private theorem mat3_pow_add (A : Mat3) (m n : ℕ) :
     A.pow (m + n) = (A.pow m).mul (A.pow n) := by
   induction m with
   | zero =>
-    rw [zero_add, MatThree.pow, matThree_id_mul]
+    rw [zero_add, Mat3.pow, mat3_id_mul]
   | succ t ih =>
     have hstep : t + 1 + n = (t + n) + 1 := by omega
-    rw [hstep, MatThree.pow, ih, MatThree.pow, matThree_mul_assoc]
+    rw [hstep, Mat3.pow, ih, Mat3.pow, mat3_mul_assoc]
 
-private theorem matThree_pow_comm (A : MatThree) (n : ℕ) :
+private theorem mat3_pow_comm (A : Mat3) (n : ℕ) :
     (A.pow n).mul A = A.mul (A.pow n) := by
-  have h1 := matThree_pow_add A n 1
-  have h2 := matThree_pow_add A 1 n
-  have hp1 : A.pow 1 = A := by dsimp [MatThree.pow]; exact matThree_mul_id A
+  have h1 := mat3_pow_add A n 1
+  have h2 := mat3_pow_add A 1 n
+  have hp1 : A.pow 1 = A := by dsimp [Mat3.pow]; exact mat3_mul_id A
   rw [hp1] at h1 h2
   rw [← h1, ← h2, add_comm]
 
-private theorem matThree_adj_mul (A B : MatThree) :
+private theorem mat3_adj_mul (A B : Mat3) :
     (A.mul B).adj = B.adj.mul A.adj := by
-  ext <;> dsimp [MatThree.adj, MatThree.mul] <;> ring
+  ext <;> dsimp [Mat3.adj, Mat3.mul] <;> ring
 
-private theorem matThree_adj_pow (A : MatThree) (d : ℕ) :
+private theorem mat3_adj_pow (A : Mat3) (d : ℕ) :
     (A.pow d).adj = A.adj.pow d := by
   induction d with
   | zero => ext <;> rfl
   | succ t ih =>
-    dsimp [MatThree.pow]
-    rw [matThree_adj_mul, ih, matThree_pow_comm]
+    dsimp [Mat3.pow]
+    rw [mat3_adj_mul, ih, mat3_pow_comm]
 
-private theorem matThree_symTr_eq_tr_adj (A : MatThree) :
+private theorem mat3_symTr_eq_tr_adj (A : Mat3) :
     A.symTr = A.adj.tr := by
-  dsimp [MatThree.symTr, MatThree.adj, MatThree.tr]; ring
+  dsimp [Mat3.symTr, Mat3.adj, Mat3.tr]; ring
 
-private theorem matThree_mulVec_mul (A B : MatThree) (v : VecThree) :
+private theorem mat3_mulVec_mul (A B : Mat3) (v : Vec3) :
     (A.mul B).mulVec v = A.mulVec (B.mulVec v) := by
-  ext <;> dsimp [MatThree.mul, MatThree.mulVec] <;> ring
+  ext <;> dsimp [Mat3.mul, Mat3.mulVec] <;> ring
 
 /-- Tribonacci companion matrix `M = [[1, 1, 1], [1, 0, 0], [0, 1, 0]]`. -/
-def tribonacciCompanion : MatThree :=
+def tribonacciCompanion : Mat3 :=
   ⟨1, 1, 1, 1, 0, 0, 0, 1, 0⟩
 
 theorem tribonacciCompanion_det_pow (d : ℕ) : (tribonacciCompanion.pow d).det = 1 := by
   induction d with
   | zero => decide
   | succ t ih =>
-    dsimp [MatThree.pow]
-    rw [matThree_det_mul, ih]
+    dsimp [Mat3.pow]
+    rw [mat3_det_mul, ih]
     decide
 
 theorem tribonacciCompanion_tr_eq_trace (d : ℕ) :
     (tribonacciCompanion.pow d).tr = tribonacciTrace d := by
   have hM3 :
       tribonacciCompanion.pow 3 =
-      ((tribonacciCompanion.pow 2).add tribonacciCompanion).add MatThree.idMat := by
+      ((tribonacciCompanion.pow 2).add tribonacciCompanion).add Mat3.idMat := by
     decide
   have htriple : ∀ n : ℕ,
       (tribonacciCompanion.pow n).tr = tribonacciTrace n ∧
@@ -833,24 +833,24 @@ theorem tribonacciCompanion_tr_eq_trace (d : ℕ) :
       refine ⟨ih.2.1, ih.2.2, ?_⟩
       have hidx : t + 1 + 2 = 3 + t := by omega
       have hidx_r : 3 + t = t + 3 := by omega
-      rw [hidx, matThree_pow_add, hM3, matThree_add_mul, matThree_add_mul, matThree_id_mul,
-        ← matThree_pow_add]
+      rw [hidx, mat3_pow_add, hM3, mat3_add_mul, mat3_add_mul, mat3_id_mul,
+        ← mat3_pow_add]
       have h1 : 1 + t = t + 1 := by omega
       have h2 : 2 + t = t + 2 := by omega
       have hp1 : tribonacciCompanion.pow 1 = tribonacciCompanion := by decide
-      have htr_add : ∀ X Y : MatThree, (X.add Y).tr = X.tr + Y.tr := by
-        intro X Y; dsimp [MatThree.add, MatThree.tr]; ring
+      have htr_add : ∀ X Y : Mat3, (X.add Y).tr = X.tr + Y.tr := by
+        intro X Y; dsimp [Mat3.add, Mat3.tr]; ring
       rw [show tribonacciCompanion.mul (tribonacciCompanion.pow t) =
             (tribonacciCompanion.pow 1).mul (tribonacciCompanion.pow t) by rw [hp1],
-          ← matThree_pow_add, h1, h2, hidx_r, htr_add, htr_add, ih.2.2, ih.2.1, ih.1]
+          ← mat3_pow_add, h1, h2, hidx_r, htr_add, htr_add, ih.2.2, ih.2.1, ih.1]
       rfl
   exact (htriple d).1
 
 theorem tribonacciCompanion_symTr_eq_symTrace (d : ℕ) :
     (tribonacciCompanion.pow d).symTr = tribonacciSymTrace d := by
-  rw [matThree_symTr_eq_tr_adj, matThree_adj_pow]
+  rw [mat3_symTr_eq_tr_adj, mat3_adj_pow]
   let N := tribonacciCompanion.adj
-  have hN3 : N.pow 3 = ((MatThree.zeroMat.sub (N.pow 2)).sub N).add MatThree.idMat := by
+  have hN3 : N.pow 3 = ((Mat3.zeroMat.sub (N.pow 2)).sub N).add Mat3.idMat := by
     decide
   have htriple : ∀ n : ℕ,
       (N.pow n).tr = tribonacciSymTrace n ∧
@@ -863,20 +863,20 @@ theorem tribonacciCompanion_symTr_eq_symTrace (d : ℕ) :
       refine ⟨ih.2.1, ih.2.2, ?_⟩
       have hidx : t + 1 + 2 = 3 + t := by omega
       have hidx_r : 3 + t = t + 3 := by omega
-      have hp1 : N.pow 1 = N := by dsimp [MatThree.pow]; exact matThree_mul_id N
-      have h0mul : MatThree.zeroMat.mul (N.pow t) = MatThree.zeroMat := by
-        ext <;> dsimp [MatThree.zeroMat, MatThree.mul] <;> ring
-      have htr_add : ∀ X Y : MatThree, (X.add Y).tr = X.tr + Y.tr := by
-        intro X Y; dsimp [MatThree.add, MatThree.tr]; ring
-      have htr_sub : ∀ X Y : MatThree, (X.sub Y).tr = X.tr - Y.tr := by
-        intro X Y; dsimp [MatThree.sub, MatThree.tr]; ring
-      rw [hidx, matThree_pow_add, hN3, matThree_add_mul, matThree_sub_mul, matThree_sub_mul,
-        h0mul, matThree_id_mul, ← matThree_pow_add]
-      rw [show N.mul (N.pow t) = (N.pow 1).mul (N.pow t) by rw [hp1], ← matThree_pow_add]
+      have hp1 : N.pow 1 = N := by dsimp [Mat3.pow]; exact mat3_mul_id N
+      have h0mul : Mat3.zeroMat.mul (N.pow t) = Mat3.zeroMat := by
+        ext <;> dsimp [Mat3.zeroMat, Mat3.mul] <;> ring
+      have htr_add : ∀ X Y : Mat3, (X.add Y).tr = X.tr + Y.tr := by
+        intro X Y; dsimp [Mat3.add, Mat3.tr]; ring
+      have htr_sub : ∀ X Y : Mat3, (X.sub Y).tr = X.tr - Y.tr := by
+        intro X Y; dsimp [Mat3.sub, Mat3.tr]; ring
+      rw [hidx, mat3_pow_add, hN3, mat3_add_mul, mat3_sub_mul, mat3_sub_mul,
+        h0mul, mat3_id_mul, ← mat3_pow_add]
+      rw [show N.mul (N.pow t) = (N.pow 1).mul (N.pow t) by rw [hp1], ← mat3_pow_add]
       have h1 : 1 + t = t + 1 := by omega
       have h2 : 2 + t = t + 2 := by omega
       rw [h1, h2, hidx_r, htr_add, htr_sub, htr_sub, ih.2.2, ih.2.1, ih.1]
-      have htr0 : MatThree.zeroMat.tr = 0 := rfl
+      have htr0 : Mat3.zeroMat.tr = 0 := rfl
       rw [htr0]
       show 0 - tribonacciSymTrace (t + 2) - tribonacciSymTrace (t + 1) + tribonacciSymTrace t =
         tribonacciSymTrace (t + 3)
@@ -884,7 +884,7 @@ theorem tribonacciCompanion_symTr_eq_symTrace (d : ℕ) :
       ring
   exact (htriple d).1
 
-private def tribonacciStateVec (z : ℤ) : VecThree :=
+private def tribonacciStateVec (z : ℤ) : Vec3 :=
   ⟨tribonacciInt (z + 2), tribonacciInt (z + 1), tribonacciInt z⟩
 
 private theorem tribonacciCompanion_pow_mulVec (d : ℕ) (z : ℤ) :
@@ -893,7 +893,7 @@ private theorem tribonacciCompanion_pow_mulVec (d : ℕ) (z : ℤ) :
   have hstep1 : ∀ w : ℤ,
       tribonacciCompanion.mulVec (tribonacciStateVec w) = tribonacciStateVec (w + 1) := by
     intro w
-    dsimp [tribonacciCompanion, MatThree.mulVec, tribonacciStateVec]
+    dsimp [tribonacciCompanion, Mat3.mulVec, tribonacciStateVec]
     ext
     · simp only [one_mul]
       have hrec := tribonacciInt_recurrence w
@@ -905,17 +905,18 @@ private theorem tribonacciCompanion_pow_mulVec (d : ℕ) (z : ℤ) :
     · simp only [zero_mul, one_mul, zero_add, add_zero]
   induction d generalizing z with
   | zero =>
-    dsimp [MatThree.pow, MatThree.idMat, MatThree.mulVec, tribonacciStateVec]
+    dsimp [Mat3.pow, Mat3.idMat, Mat3.mulVec, tribonacciStateVec]
     ext <;> simp
   | succ t ih =>
-    dsimp [MatThree.pow]
-    rw [matThree_mulVec_mul, ih z, hstep1]
+    dsimp [Mat3.pow]
+    rw [mat3_mulVec_mul, ih z, hstep1]
     congr 1
     ring
 
-/-- **Two-Sided Tribonacci Cayley–Hamilton Step-`d` Identity**
-(Advancing Cloitre `arXiv:2607.20960v1`, §7, p. 11):
-For **every** `k : ℤ` and **every** `d : ℕ`,
+/-- **Two-Sided Tribonacci Companion-Matrix Step-`d` Identity**
+(prior art for the arithmetic-progression recurrence: N. Irmak and M. Alp; K. Adegoke,
+*Weighted Tribonacci sums*, 2018, Eq. (1.6); formalized here over all `k : ℤ` and `d : ℕ` for use
+in Cloitre's §7 fractional-part sum `𝒯(n)`):
 `T(k + d) = P_d * T(k) - S_d * T(k - d) + T(k - 2 d)`. -/
 theorem tribonacci_two_sided_step_identity (k : ℤ) (d : ℕ) :
     tribonacciInt (k + (d : ℤ)) =
@@ -923,15 +924,15 @@ theorem tribonacci_two_sided_step_identity (k : ℤ) (d : ℕ) :
         tribonacciSymTrace d * tribonacciInt (k - (d : ℤ)) +
         tribonacciInt (k - 2 * (d : ℤ)) := by
   let A := tribonacciCompanion.pow d
-  have hCH := matThree_cayley_hamilton A
+  have hCH := mat3_cayley_hamilton A
   have hdet : A.det = 1 := tribonacciCompanion_det_pow d
   have htr : A.tr = tribonacciTrace d := tribonacciCompanion_tr_eq_trace d
   have hsym : A.symTr = tribonacciSymTrace d := tribonacciCompanion_symTr_eq_symTrace d
   let v := tribonacciStateVec (k - 2 * (d : ℤ))
   have hv3 : (A.pow 3).mulVec v = tribonacciStateVec (k + (d : ℤ)) := by
     have hp3 : A.pow 3 = tribonacciCompanion.pow (3 * d) := by
-      dsimp [A, MatThree.pow]
-      rw [matThree_mul_id, ← matThree_pow_add, ← matThree_pow_add]
+      dsimp [A, Mat3.pow]
+      rw [mat3_mul_id, ← mat3_pow_add, ← mat3_pow_add]
       have : d + (d + d) = 3 * d := by ring
       rw [this]
     rw [hp3, tribonacciCompanion_pow_mulVec]
@@ -939,8 +940,8 @@ theorem tribonacci_two_sided_step_identity (k : ℤ) (d : ℕ) :
     rw [this]
   have hv2 : (A.pow 2).mulVec v = tribonacciStateVec k := by
     have hp2 : A.pow 2 = tribonacciCompanion.pow (2 * d) := by
-      dsimp [A, MatThree.pow]
-      rw [matThree_mul_id, ← matThree_pow_add]
+      dsimp [A, Mat3.pow]
+      rw [mat3_mul_id, ← mat3_pow_add]
       have : d + d = 2 * d := by ring
       rw [this]
     rw [hp2, tribonacciCompanion_pow_mulVec]
@@ -951,18 +952,18 @@ theorem tribonacci_two_sided_step_identity (k : ℤ) (d : ℕ) :
     rw [tribonacciCompanion_pow_mulVec]
     have : k - 2 * (d : ℤ) + (d : ℤ) = k - (d : ℤ) := by ring
     rw [this]
-  have hlin : ∀ (X Y : MatThree) (w : VecThree),
+  have hlin : ∀ (X Y : Mat3) (w : Vec3),
       ((X.add Y).mulVec w).vz = (X.mulVec w).vz + (Y.mulVec w).vz := by
-    intro X Y w; dsimp [MatThree.add, MatThree.mulVec]; ring
-  have hsub_vz : ∀ (X Y : MatThree) (w : VecThree),
+    intro X Y w; dsimp [Mat3.add, Mat3.mulVec]; ring
+  have hsub_vz : ∀ (X Y : Mat3) (w : Vec3),
       ((X.sub Y).mulVec w).vz = (X.mulVec w).vz - (Y.mulVec w).vz := by
-    intro X Y w; dsimp [MatThree.sub, MatThree.mulVec]; ring
-  have hsmul_vz : ∀ (s : ℤ) (X : MatThree) (w : VecThree),
+    intro X Y w; dsimp [Mat3.sub, Mat3.mulVec]; ring
+  have hsmul_vz : ∀ (s : ℤ) (X : Mat3) (w : Vec3),
       ((X.smul s).mulVec w).vz = s * (X.mulVec w).vz := by
-    intro s X w; dsimp [MatThree.smul, MatThree.mulVec]; ring
-  have hid_vz : (MatThree.idMat.mulVec v).vz = v.vz := by
-    dsimp [MatThree.idMat, MatThree.mulVec]; ring
-  have hvz := congrArg (fun M : MatThree => (M.mulVec v).vz) hCH
+    intro s X w; dsimp [Mat3.smul, Mat3.mulVec]; ring
+  have hid_vz : (Mat3.idMat.mulVec v).vz = v.vz := by
+    dsimp [Mat3.idMat, Mat3.mulVec]; ring
+  have hvz := congrArg (fun M : Mat3 => (M.mulVec v).vz) hCH
   rw [hv3, hlin, hsub_vz, hsmul_vz, hsmul_vz, hsmul_vz, hid_vz, hv2, hv1,
     htr, hsym, hdet, one_mul] at hvz
   simpa [tribonacciStateVec, v] using hvz
@@ -995,7 +996,7 @@ since `|S_d| asymp τ^{d / 2}`, `|T(m)| asymp τ^m` (`m ≥ 0`), and `|T(-m)| as
 the leading `τ`-exponent of `-S_{n - k} * T(2 k - n)` is
 `(n - k) / 2 + max (2 * k - n) ((n - 2 * k) / 2)`, which is strictly below the denominator
 `τ`-exponent `k` **if and only if** `(2 / 5) * n < k`. -/
-theorem tribonacci_phase_transition_two_fifths {n k : ℝ} (hk_lt : k < n) :
+theorem tribonacci_phase_transition_2_div_5 {n k : ℝ} (hk_lt : k < n) :
     (n - k) / 2 + max (2 * k - n) ((n - 2 * k) / 2) < k ↔ (2 / 5 : ℝ) * n < k := by
   have hshift :
       (n - k) / 2 + max (2 * k - n) ((n - 2 * k) / 2) < k ↔

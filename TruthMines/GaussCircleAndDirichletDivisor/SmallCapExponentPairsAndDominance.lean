@@ -6,28 +6,29 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-!
-# Small-Cap Decoupling Exponent Pairs and Strict Two-Coordinate Dominance
+# Small-Cap Decoupling Exponent-Pair Coordinates and Two-Coordinate Dominance
 
-Pure-kernel formalization of the algebraic geometry of exponent-pair polygons, van der Corput
-`A`/`B` transformations, and the small-cap decoupling exponent-pair dominance theorems of
+Pure-kernel formalization of the coordinate geometry of the exponent-pair domain, van der Corput
+`A`/`B` coordinate maps, and the rational dominance and chord-interpolation calculations of
 X. Wang, *"Small cap decoupling, exponential sums and lattice points"* (`arXiv:2611.41762v1`,
-November 2026, Corollary 1.2 & Proposition 3.4):
+November 2026, Corollary 1.2 & Proposition 3.6):
 
-1. Convex-hull closure of valid exponent-pair coordinates `(k, ℓ)` (`0 ≤ k ≤ 1/2 ≤ ℓ ≤ 1`,
-   `k + ℓ ≤ 1`), preservation under the van der Corput `A`- and `B`-processes, and exact
-   involutivity `expPairB (expPairB p) = p` (capturing the Legendre-transform involution barrier
-   noted in X. Hu, `arXiv:2612.02554v1`, §10).
-2. Exact corner interpolation `Λ_d(t_d) = w_d` and `Λ_d(t_{d+1}) = w_{d+1}` for Wang's family
-   `(k_d, ℓ_d)` across the moment-curve corners `(t_d, w_d) = (d - 1/d, 1 - 1/(d(d+1)))`.
-3. **Strict Two-Coordinate Dominance and Sharp `d = 4` Threshold**: For every integer `d ≥ 4`,
-   Wang's small-cap pair `(k_d, ℓ_d)` strictly improves Heath-Brown's Weyl-differencing pair
-   `(p_{d+1}, q_{d+1})` in **both** coordinates simultaneously (`k_d < p_{d+1}` and
-   `ℓ_d < q_{d+1}`), whereas at `d = 3` the second coordinate reverses (`q_4 < ℓ_3`), proving
-   that `d = 4` is the sharp algebraic threshold of `d^3 - 2 d^2 - 6 d - 1 > 0`.
-4. **Extreme-Vertex Certification of `(k_*, ℓ_*) = (89/2395, 4061/4790)`**: Exact junction
-   interpolation at `(t_*, 13/14) = (1977/623, 13/14)` with Tao–Trudgian–Yang's pair
-   `(89/1282, 997/1282)` and strict separation below the convex chord connecting `(k_4, ℓ_4)`
-   and `(89/1282, 997/1282)`.
+1. Convexity of the exponent-pair coordinate box `(k, ℓ)` (`0 ≤ k ≤ 1/2 ≤ ℓ ≤ 1`, `k + ℓ ≤ 1`),
+   coordinate preservation under the van der Corput `A`- and `B`-maps, and involutivity
+   `expPairB (expPairB p) = p` (Note: `IsValidExponentPairCoords` formalizes the linear domain
+   inequalities on `(k, ℓ)` rather than the analytic exponential-sum estimate defining an
+   exponent pair).
+2. Moment-curve corner interpolation `Λ_d(t_d) = w_d` and `Λ_d(t_{d+1}) = w_{d+1}` for Wang's
+   rational family `(k_d, ℓ_d)` across `(t_d, w_d) = (d - 1/d, 1 - 1/(d(d+1)))`.
+3. **Two-Coordinate Dominance for `d ≥ 4` and `d = 3` Reversal** (Wang `arXiv:2611.41762v1`,
+   Corollary 1.2): For every integer `d ≥ 4`, `(k_d, ℓ_d)` is strictly smaller than Heath-Brown's
+   pair `(p_{d+1}, q_{d+1})` in both coordinates (`k_d < p_{d+1}` and `ℓ_d < q_{d+1}`), while at
+   `d = 3` the second-coordinate inequality reverses (`q_4 < ℓ_3`).
+4. **Junction Interpolation and Chord Separation for `(k_*, ℓ_*) = (89/2395, 4061/4790)`**
+   (`arXiv:2611.41762v1`, Proposition 3.6): verifies coordinate-box membership, exact junction
+   interpolation at `(1977/623, 13/14)` and `(t_4, w_4) = (15/4, 19/20)`, and strict separation
+   below the single convex chord joining `(k_4, ℓ_4)` and Tao–Trudgian–Yang's `(89/1282, 997/1282)`
+   (without claiming global extremality in the full analytic exponent-pair hull).
 -/
 
 set_option autoImplicit false
@@ -201,7 +202,7 @@ theorem wangLine_at_right_corner (d : ℕ) :
 /-- Explicit rational values at `d = 4` and `d = 5`:
 `(k_4, ℓ_4) = (1/63, 571/630) < (1/56, 127/140) = (p_5, q_5)` and
 `(k_5, ℓ_5) = (2/217, 1213/1302) < (1/100, 14/15) = (p_6, q_6)`. -/
-theorem wangSmallCapPair_four_and_five_explicit :
+theorem wangSmallCapPair_4_and_5_explicit :
     wangSmallCapPair 4 = (1 / 63, 571 / 630) ∧
     heathBrownPair 5 = (1 / 56, 127 / 140) ∧
     wangSmallCapPair 5 = (2 / 217, 1213 / 1302) ∧
@@ -253,24 +254,23 @@ theorem wangSmallCapPair_strict_dominates_heathBrown {d : ℕ} (hd : 4 ≤ d) :
     have hpos : 0 < 2 * (u + 5) * (u ^ 3 + 10 * u ^ 2 + 26 * u + 7) := by positivity
     linarith
 
-/-- **Sharpness of the `d = 4` Dominance Threshold**:
-At `d = 3`, the cubic polynomial `d^3 - 2 d^2 - 6 d - 1` evaluates to `-10 < 0`, reversing the
+/-- At `d = 3`, the cubic polynomial `d^3 - 2 d^2 - 6 d - 1` evaluates to `-10 < 0`, reversing the
 second-coordinate inequality (`q_4 = 79/90 < 37/42 = ℓ_3`). -/
-theorem wangSmallCapPair_second_coord_reverses_at_three :
+theorem wangSmallCapPair_second_coord_reverses_at_3 :
     (heathBrownPair 4).2 < (wangSmallCapPair 3).2 := by
   dsimp [heathBrownPair, wangSmallCapPair]
   norm_num
 
-/-- Tao–Trudgian–Yang vertex `(k', ℓ') = (89/1282, 997/1282)` and Wang's new small-cap vertex
-`(k_*, ℓ_*) = (89/2395, 4061/4790)` (`arXiv:2611.41762v1`, Proposition 3.4). -/
+/-- Tao–Trudgian–Yang pair `(k', ℓ') = (89/1282, 997/1282)` and Wang's small-cap pair
+`(k_*, ℓ_*) = (89/2395, 4061/4790)` (`arXiv:2611.41762v1`, Proposition 3.6). -/
 noncomputable def taoTrudgianYangPair : ℝ × ℝ := (89 / 1282, 997 / 1282)
 
 noncomputable def wangStarPair : ℝ × ℝ := (89 / 2395, 4061 / 4790)
 
-/-- `(k_*, ℓ_*) = (89/2395, 4061/4790)` is a valid exponent-pair coordinate vector, interpolates
-both `(t_*, 13/14) = (1977/623, 13/14)` and `(t_4, w_4) = (15/4, 19/20)`, and lies strictly
-below the convex chord joining `(k_4, ℓ_4)` and `(89/1282, 997/1282)` at `k = 89/2395`. -/
-theorem wangStarPair_extreme_vertex_certification :
+/-- `(k_*, ℓ_*) = (89/2395, 4061/4790)` lies in the coordinate box `IsValidExponentPairCoords`,
+interpolates both `(t_*, 13/14) = (1977/623, 13/14)` and `(t_4, w_4) = (15/4, 19/20)`, and lies
+strictly below the convex chord joining `(k_4, ℓ_4)` and `(89/1282, 997/1282)` at `k = 89/2395`. -/
+theorem wangStarPair_chord_separation :
     IsValidExponentPairCoords wangStarPair ∧
     expPairLine wangStarPair (1977 / 623) = 13 / 14 ∧
     expPairLine taoTrudgianYangPair (1977 / 623) = 13 / 14 ∧

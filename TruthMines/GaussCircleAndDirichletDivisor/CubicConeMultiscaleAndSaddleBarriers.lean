@@ -8,98 +8,102 @@ import Mathlib.Tactic.Ring
 import TruthMines.GaussCircleAndDirichletDivisor.SmallCapExponentPairsAndDominance
 
 /-!
-# Cubic-Cone Multi-Scale Rigidity and Global Saddle-Point Barriers for the Circle and Divisor Problems
+# Cubic-Cone Step-6 Multiscale Ceiling and Branch-8 Saddle Analysis
 
-Advances and establishes exact structural barriers on the December 2026 cubic-cone and multiscale
-strip-averaging method of X. Hu, *"Power Improvements: Maxima of Sine Sums, the Circle and
-Divisor Problems, and Point-to-Point Geodesic Counting on Translation Surfaces"*
-(`arXiv:2612.02554v1`, §8–§10):
+Formalizes the algebraic optimization and fixed-schedule multiscale ceiling underlying the
+December 2026 cubic-cone eighth-moment scheme of X. Hu, *"Power Improvements: Maxima of Sine Sums,
+the Circle and Divisor Problems, and Point-to-Point Geodesic Counting on Translation Surfaces"*
+(`arXiv:2612.02554v1`, §§II.8–II.10):
 
-1. **Historical and 2026 Exponent Chain**: Certifies the strict inequality hierarchy
-   `1/4 < 55/177 < 295/949 < 293/940 < 34/109 < 209/670 < 5/16 < 131/416 < 1/3`
-   linking Hardy's `1/4` conjecture, our new all-degree/all-depth cubic-grid floor `55/177`,
-   Hu's `295/949` and `34/109`, Wang's `293/940`, Cen–Gao–Zhang–Zhang's `209/670`,
-   the `5/16` barrier, Huxley's `131/416`, and Voronoï–Sierpiński's `1/3`.
-2. **All-Depth (`R ≥ 1`) and All-Degree (`deg ≥ 1`) Multi-Scale Cubic-Cone Rigidity Theorem**
-   (directly answering the multiscale and rational test-space `V_d` iteration questions of
-   X. Hu, `arXiv:2612.02554v1`, §8 Step 6 & §10 *"Algebraic rigidity and the question of
-   iteration"*):
-   - For **any** number of nested angular scales `R ≥ 1`, **any** cubic-cone freezing schedule
-     `0 = a_0, a_j ≤ min(1/6 + (2/3) a_{j-1}, 1/3)`, **any** separation exponents `u_j`, and
-     terminal bound `e_{R+1} ≤ 1/3`, every solution to the degree-`deg` (`deg ≥ 1`) far–near
-     strip recursion `e_j ≤ min(2 a_j - a_{j-1} + deg * u_j, e_{j+1} + a_j - a_{j-1} - u_j)`
-     satisfies the universal closed-form upper bound
+1. **Published & Conjectural Exponent Ordering**: Certifies the strict inequality chain
+   `1/4 < 295/949 < 293/940 < 34/109 < 209/670 < 5/16 < 131/416 < 1/3`
+   linking Hardy's `1/4` conjecture, Hu's `295/949` and `34/109` (`arXiv:2612.02554v1`),
+   Wang's `293/940` (`arXiv:2611.41762v1`), Cen–Gao–Zhang–Zhang's `209/670` (`arXiv:2610.21730v1`),
+   the `5/16` threshold, Huxley's `131/416`, and Voronoï–Sierpiński's `1/3`.
+2. **Arbitrary-Depth (`R ≥ 1`) Ceiling for the Fixed Cubic-Freezing Step-6 Recursion**
+   (`arXiv:2612.02554v1`, §II.8 Step 6):
+   - Under the fixed cubic-freezing scale constraints
+     `a_0 = 0`, `a_{j+1} ≤ min(1/6 + (2/3) a_j, 1/3)` (`IsCubicFreezeSchedule`) and the parameterized
+     far–near strip recursion `e_{j+1} ≤ min(2 a_{j+1} - a_j + deg * u_{j+1}, e_{j+2} + a_{j+1} - a_j - u_{j+1})`
+     with terminal cap `e_{R+1} ≤ 1/3` (`IsDegreeVanishingRecursion`), every solution satisfies
      `e_1 ≤ (6 * deg^2 + 8 * deg + 3) / (9 * (deg + 1)^2) < 2 / 3`.
-   - Specializing to Hu's cubic cone (`deg = 3`) proves **`e_1 ≤ 9 / 16` for every depth
-     `R ≥ 1`**, attained already at `R = 3` (`(0, 1/6, 5/18, 1/3)`), strictly lower at `R = 1`
-     (`e_1 ≤ 11/24`) and `R = 2` (`e_1 ≤ 17/32`), and gaining **identically zero** for all
-     `R ≥ 4`!
-3. **Global Farey-Length Monotonicity and Exact `(640/949, 295/949)` Saddle-Point Barrier**
-   (`arXiv:2612.02554v1`, §9 equations (9.6)–(9.8)):
-   - Proves that Hu's eighth-moment exponent branch `(9.8)` achieves its exact minimum over
-     `(D, d)` (`D ≥ 0`, `0 ≤ d ≤ a = (8 p - 5)/35`) at `(D, d) = (0, a)`, evaluating to
-     `((19 - e_1) / 40) p` when both positive parts of `G_{e_1}(w, y)` are active.
-   - Proves that balancing `((19 - e_1) / 40) p` against the quadratic-cone sixth-moment
-     distribution bound `A_i(p) = (10 - p) / 30` yields the unique minimax exponent
-     `θ*(e_1) = (19 - e_1) / (61 - 3 e_1)` at `p*(e_1) = 40 / (61 - 3 e_1)`:
-     equal to **`295 / 949` at `e_1 = 9 / 16`** (`p* = 640 / 949`, `d* = 395 / 33215`), and
-     strictly bounded below by **`55 / 177 > 1 / 4` across all depths `R ≥ 1` and all vanishing
-     degrees `deg ≥ 1`**!
+   - At `deg = 3`, **`e_1 ≤ 9 / 16` for every finite nesting depth `R ≥ 1`**, attained at `R = 3`
+     (`(0, 1/6, 5/18, 1/3)`), strictly lower at `R = 1` (`11/24`) and `R = 2` (`17/32`), and
+     unchanged for `R ≥ 4`.
+   - *Scope note*: This ceiling applies strictly to iterating the fixed cubic-freezing Step-6
+     recursion (`a_{j+1} ≤ 1/6 + (2/3) a_j`). Hu's broader §II.10 discussion of further phase
+     transformations and higher-degree rational test spaces `V_d` involves modifying the underlying
+     phase/freezing geometry itself and remains open.
+3. **Farey-Slice Optimization, Active-Regime Threshold `e ≤ 3 / 5`, and Affine Balance Function**
+   (`arXiv:2612.02554v1`, §II.9):
+   - In `huBranch8Exponent eSaving p D d`, holding `d = a` fixed gives `E(D, a) = E(0, a) - D / 40`
+     (decreasing in `D`). Along Hu's coupled Farey slice `d = a - D / 15` (`a = (8 p - 5) / 35`),
+     however, `D = 0` is the worst-case **maximum** over `D ≥ 0`
+     (`huBranch8Exponent eSaving p D (a - D / 15) ≤ huBranch8Exponent eSaving p 0 a` for
+     `eSaving ∈ [1/2, 2/3]`), while at `D = 0`, `d = a` minimizes `huBranch8Exponent eSaving p 0 d`
+     over all `d ≤ a` (`huBranch8Exponent_kink_and_D_bounds`).
+   - Throughout the active regime `p ≥ 5 / (8 - eSaving)` (and `p ≥ 2/3`), `huBranch8Exponent eSaving p 0 a`
+     evaluates to the affine surrogate `((19 - eSaving) / 40) * p`; outside the active regime,
+     `huBranch8Exponent eSaving p 0 a ≥ ((19 - eSaving) / 40) * p` still holds because `max(·, 0) ≥ ·`.
+   - Balancing the affine surrogate `((19 - eSaving) / 40) * p` against `A_i(p) = (10 - p) / 30`
+     yields `θ*(eSaving) = (19 - eSaving) / (61 - 3 eSaving)` at `p*(eSaving) = 40 / (61 - 3 eSaving)`.
+     We prove (`huSaddle_active_regime_iff`) that `p*(eSaving)` lies in the active regime
+     `5 / (8 - eSaving) ≤ p*(eSaving)` **if and only if `eSaving ≤ 3 / 5`** (satisfied at
+     `eSaving = 9 / 16 ≤ 3 / 5`, giving `p* = 640 / 949` and `θ*(9/16) = 295 / 949`, while failing
+     for `eSaving > 3 / 5`), and record the algebraic monotonicity `θ*(e) > 55 / 177` for `e < 2 / 3`
+     within this two-line surrogate balance.
 -/
 
 set_option autoImplicit false
 
 namespace TruthMines.GaussCircleAndDirichletDivisor
 
-/-- Landmark historical, 2026 world-record, barrier, and conjectural exponents for Gauss's Circle
-Problem and Dirichlet's Divisor Problem. -/
+/-- Conjectural and published exponents for Gauss's Circle Problem and Dirichlet's Divisor Problem. -/
 noncomputable def hardyConjecturedExponent : ℝ := 1 / 4
-noncomputable def allDegreeCubicGridBarrier : ℝ := 55 / 177
 noncomputable def huMainExponent : ℝ := 295 / 949
 noncomputable def wangSmallCapCircleExponent : ℝ := 293 / 940
 noncomputable def huIntermediateExponent : ℝ := 34 / 109
 noncomputable def cenGaoZhangZhangExponent : ℝ := 209 / 670
-noncomputable def fiveSixteenthsBarrier : ℝ := 5 / 16
+noncomputable def exponent5_16 : ℝ := 5 / 16
 noncomputable def huxleyExponent : ℝ := 131 / 416
 noncomputable def voronoiSierpinskiExponent : ℝ := 1 / 3
 
-/-- Complete strict ordering of the historical, 2026, barrier, and Hardy exponents. -/
+/-- Value `θ*(2/3) = 55 / 177` of the two-line affine balance function
+`globalMinimaxExponent e = (19 - e) / (61 - 3 e)` at `e = 2 / 3`. -/
+noncomputable def affineBalanceAt2Div3 : ℝ := 55 / 177
+
+/-- Strict ordering of the Hardy `1/4` conjecture and published circle/divisor exponents. -/
 theorem historical_and_modern_exponent_strict_chain :
-    hardyConjecturedExponent < allDegreeCubicGridBarrier ∧
-    allDegreeCubicGridBarrier < huMainExponent ∧
+    hardyConjecturedExponent < huMainExponent ∧
     huMainExponent < wangSmallCapCircleExponent ∧
     wangSmallCapCircleExponent < huIntermediateExponent ∧
     huIntermediateExponent < cenGaoZhangZhangExponent ∧
-    cenGaoZhangZhangExponent < fiveSixteenthsBarrier ∧
-    fiveSixteenthsBarrier < huxleyExponent ∧
+    cenGaoZhangZhangExponent < exponent5_16 ∧
+    exponent5_16 < huxleyExponent ∧
     huxleyExponent < voronoiSierpinskiExponent := by
-  dsimp [hardyConjecturedExponent, allDegreeCubicGridBarrier, huMainExponent,
-    wangSmallCapCircleExponent, huIntermediateExponent, cenGaoZhangZhangExponent,
-    fiveSixteenthsBarrier, huxleyExponent, voronoiSierpinskiExponent]
+  dsimp [hardyConjecturedExponent, huMainExponent, wangSmallCapCircleExponent,
+    huIntermediateExponent, cenGaoZhangZhangExponent, exponent5_16, huxleyExponent,
+    voronoiSierpinskiExponent]
   norm_num
 
-/-- A scale schedule `a : ℕ → ℝ` of depth `R` obeys the cubic-cone freezing constraints of
-X. Hu (`arXiv:2612.02554v1`, §5 equation `circle:eq:three-grids`, `Y b_j^2 D^4 ≪ 1` and
-`δ_j ≍ (Y b_j)^{-1/3}` with `b_j ≤ 1`):
-`a 0 = 0`, `a (j + 1) ≤ 1/6 + (2/3) * a j`, and `a (j + 1) ≤ 1/3` for all `j < R`. -/
+/-- A scale schedule `a : ℕ → ℝ` of depth `R` obeys the fixed cubic-cone freezing constraints of
+X. Hu (`arXiv:2612.02554v1`, §II.5 & §II.8 Step 6, `Y b_j^2 D^4 ≪ 1` and `δ_j ≍ (Y b_j)^{-1/3}`
+with `b_j ≤ 1`): `a 0 = 0`, `a (j + 1) ≤ 1/6 + (2/3) * a j`, and `a (j + 1) ≤ 1/3` for `j < R`. -/
 def IsCubicFreezeSchedule (R : ℕ) (a : ℕ → ℝ) : Prop :=
   a 0 = 0 ∧
   (∀ j : ℕ, j < R → a (j + 1) ≤ 1 / 6 + (2 / 3 : ℝ) * a j) ∧
   (∀ j : ℕ, j < R → a (j + 1) ≤ 1 / 3)
 
-/-- General degree-`deg` (`deg ≥ 1`), depth-`R` far–near multiscale angle-grid recursion
-(`arXiv:2612.02554v1`, §8 Step 6 for `deg = 3` and §10 rational test-space `V_d` model for
-general `deg`):
-at each level `1 ≤ j ≤ R`, the decay exponent `e j` is bounded by both the separated-pair
-integer-strip exponent `2 a_j - a_{j-1} + deg * u_j` and the near-pair finer-scale exponent
-`e_{j+1} + a_j - a_{j-1} - u_j`, with terminal cap bound `e (R + 1) ≤ 1 / 3`. -/
+/-- Parameterized Step-6 far–near multiscale angle-grid recursion (`arXiv:2612.02554v1`, §II.8
+Step 6 for `deg = 3`), retaining a fixed scale schedule `a` and bounding `e (j + 1)` by
+`2 a_{j+1} - a_j + deg * u_{j+1}` and `e_{j+2} + a_{j+1} - a_j - u_{j+1}` with `e (R + 1) ≤ 1 / 3`. -/
 def IsDegreeVanishingRecursion (deg : ℝ) (R : ℕ) (a u e : ℕ → ℝ) : Prop :=
   (∀ j : ℕ, j < R → e (j + 1) ≤ 2 * a (j + 1) - a j + deg * u (j + 1)) ∧
   (∀ j : ℕ, j < R → e (j + 1) ≤ e (j + 2) + a (j + 1) - a j - u (j + 1)) ∧
   e (R + 1) ≤ 1 / 3
 
 /-- Closed-form all-depth ceiling `e_1*(deg) = (6 deg^2 + 8 deg + 3) / (9 (deg + 1)^2)` for the
-saving exponent on cubic-cone grids. -/
+fixed cubic-freezing Step-6 recursion. -/
 noncomputable def degreeMultiscaleSavingCeiling (deg : ℝ) : ℝ :=
   (6 * deg ^ 2 + 8 * deg + 3) / (9 * (deg + 1) ^ 2)
 
@@ -108,7 +112,7 @@ theorem degreeMultiscaleSavingCeiling_at_cubic :
   dsimp [degreeMultiscaleSavingCeiling]
   norm_num
 
-theorem degreeMultiscaleSavingCeiling_lt_two_thirds {deg : ℝ} (hdeg : 0 ≤ deg) :
+theorem degreeMultiscaleSavingCeiling_lt_2_div_3 {deg : ℝ} (hdeg : 0 ≤ deg) :
     degreeMultiscaleSavingCeiling deg < 2 / 3 := by
   dsimp [degreeMultiscaleSavingCeiling]
   have hden : 0 < 9 * (deg + 1) ^ 2 := by positivity
@@ -119,7 +123,7 @@ theorem degreeMultiscaleSavingCeiling_lt_two_thirds {deg : ℝ} (hdeg : 0 ≤ de
   linarith
 
 /-- Pointwise upper bounds forced by `IsCubicFreezeSchedule`: `a 1 ≤ 1/6` and `a 2 ≤ 5/18`. -/
-theorem cubicFreezeSchedule_first_two_bounds {R : ℕ} {a : ℕ → ℝ}
+theorem cubicFreezeSchedule_bounds_1_2 {R : ℕ} {a : ℕ → ℝ}
     (ha : IsCubicFreezeSchedule R a) :
     (1 ≤ R → a 1 ≤ 1 / 6) ∧ (2 ≤ R → a 2 ≤ 5 / 18) := by
   rcases ha with ⟨ha0, hstep, _⟩
@@ -134,7 +138,7 @@ theorem cubicFreezeSchedule_first_two_bounds {R : ℕ} {a : ℕ → ℝ}
 
 /-- Single-step Farkas elimination of the separation cutoff `u (j + 1)`: taking weight
 `1 / (deg + 1)` on the far-pair strip bound and `deg / (deg + 1)` on the near-pair bound cancels
-`u (j + 1)` identically regardless of the sign or magnitude of `u (j + 1)`. -/
+`u (j + 1)` identically. -/
 theorem degreeVanishingRecursion_step_eliminated {deg : ℝ} {R : ℕ} {a u e : ℕ → ℝ}
     (hdeg : 0 ≤ deg) (hrec : IsDegreeVanishingRecursion deg R a u e)
     {j : ℕ} (hj : j < R) :
@@ -223,12 +227,10 @@ private theorem multiscale_cap_tail_collapse (deg : ℝ) (hdeg : 0 ≤ deg) (k :
       ring
     rw [hstep, ih]
 
-/-- **All-Depth (`R ≥ 1`) and All-Degree (`deg ≥ 1`) Multi-Scale Cubic-Cone Rigidity Theorem**
-(answering the iteration and higher-degree vanishing questions of X. Hu, `arXiv:2612.02554v1`,
-§8 Step 6 & §10):
-For every vanishing degree `deg ≥ 1`, every multiscale depth `R ≥ 1`, every cubic-cone freezing
-schedule `a`, every separation vector `u`, and every decay sequence `e` obeying the far–near
-strip recursion with `e (R + 1) ≤ 1 / 3`,
+/-- **All-Depth (`R ≥ 1`) Ceiling for the Fixed Cubic-Freezing Step-6 Recursion**:
+For every parameter `deg ≥ 1`, every multiscale depth `R ≥ 1`, every schedule `a` satisfying
+`IsCubicFreezeSchedule R a`, every separation vector `u`, and every decay sequence `e` obeying
+`IsDegreeVanishingRecursion deg R a u e`,
 `e 1 ≤ (6 * deg^2 + 8 * deg + 3) / (9 * (deg + 1)^2) < 2 / 3`. -/
 theorem all_depth_all_degree_cubic_freeze_rigidity
     {deg : ℝ} {R : ℕ} {a u e : ℕ → ℝ}
@@ -242,12 +244,11 @@ theorem all_depth_all_degree_cubic_freeze_rigidity
   have hρ_nonneg : 0 ≤ ρ := div_nonneg hdeg_nonneg hden.le
   have hpot := multiscaleTelescopingPotential_ge_start hdeg_nonneg hrec R (le_refl R)
   have ha0 : a 0 = 0 := ha.1
-  have hfirst := (cubicFreezeSchedule_first_two_bounds ha).1 hR
+  have hfirst := (cubicFreezeSchedule_bounds_1_2 ha).1 hR
   suffices hmain : e 1 ≤ degreeMultiscaleSavingCeiling deg by
-    exact ⟨hmain, hmain.trans_lt (degreeMultiscaleSavingCeiling_lt_two_thirds hdeg_nonneg)⟩
+    exact ⟨hmain, hmain.trans_lt (degreeMultiscaleSavingCeiling_lt_2_div_3 hdeg_nonneg)⟩
   rcases eq_or_lt_of_le hR with rfl | hR_gt_one
-  · -- Depth R = 1: e_1 ≤ (3 deg + 2) / (6 (deg + 1)) ≤ degreeMultiscaleSavingCeiling deg
-    have he2 : e 2 ≤ 1 / 3 := hrec.2.2
+  · have he2 : e 2 ≤ 1 / 3 := hrec.2.2
     have hpot1 : e 1 ≤ ρ * (e 2 + a 1) + (2 / (deg + 1)) * a 1 := by
       unfold multiscaleTelescopingPotential at hpot
       dsimp only at hpot
@@ -261,7 +262,6 @@ theorem all_depth_all_degree_cubic_freeze_rigidity
       linarith
     refine h1_le.trans ?_
     dsimp [ρ, degreeMultiscaleSavingCeiling]
-    have hden2 : 0 < 9 * (deg + 1) ^ 2 := by positivity
     have hdiff :
         0 ≤ (6 * deg ^ 2 + 8 * deg + 3) / (9 * (deg + 1) ^ 2) -
           (deg / (deg + 1) * (1 / 3 + 1 / 6) + 2 / (deg + 1) * (1 / 6)) := by
@@ -274,9 +274,8 @@ theorem all_depth_all_degree_cubic_freeze_rigidity
       rw [hid]
       positivity
     linarith
-  · -- Depth R ≥ 2: write R = m + 2 and collapse all m remaining levels via multiscale_cap_tail_collapse
-    have hR_ge_two : 2 ≤ R := hR_gt_one
-    have hsecond := (cubicFreezeSchedule_first_two_bounds ha).2 hR_ge_two
+  · have hR_ge_two : 2 ≤ R := hR_gt_one
+    have hsecond := (cubicFreezeSchedule_bounds_1_2 ha).2 hR_ge_two
     obtain ⟨m, rfl⟩ : ∃ m : ℕ, R = m + 2 := ⟨R - 2, by omega⟩
     have ha_cap : ∀ i : ℕ, i < m → a (i + 3) ≤ 1 / 3 := by
       intro i hi
@@ -356,11 +355,10 @@ theorem all_depth_all_degree_cubic_freeze_rigidity
     field_simp
     ring
 
-/-- **All-Depth Cubic-Cone Rigidity Corollary (`deg = 3`)**:
-For **every** finite number of nested scales `R ≥ 1` (`R = 1, 2, 3, 4, 5, …`), Hu's cubic-cone
-eighth-moment multiscale recursion satisfies `e 1 ≤ 9 / 16` — adding 4th, 5th, or arbitrarily
-many nested subdivisions never improves `9 / 16`! -/
-theorem cubic_cone_all_depth_saving_le_nine_sixteenths
+/-- **All-Depth Cubic-Cone Step-6 Ceiling (`deg = 3`)**:
+For every finite number of nested scales `R ≥ 1`, Hu's cubic-cone Step-6 multiscale recursion
+satisfies `e 1 ≤ 9 / 16`. -/
+theorem cubic_cone_all_depth_saving_le_9_div_16
     {R : ℕ} {a u e : ℕ → ℝ}
     (hR : 1 ≤ R)
     (ha : IsCubicFreezeSchedule R a)
@@ -369,12 +367,12 @@ theorem cubic_cone_all_depth_saving_le_nine_sixteenths
   have h := (all_depth_all_degree_cubic_freeze_rigidity (by norm_num) hR ha hrec).1
   rwa [degreeMultiscaleSavingCeiling_at_cubic] at h
 
-/-- **Exact Sharpness at `R = 3` and Strict Sub-Optimality at `R = 1, 2`**:
+/-- **Attainment at `R = 3` and Strict Sub-Optimality at `R = 1, 2`**:
 1. Hu's 3-scale schedule `(a_0, a_1, a_2, a_3) = (0, 1/6, 5/18, 1/3)` with
    `(u_1, u_2, u_3) = (11/144, 1/36, 0)` and `(e_1, e_2, e_3, e_4) = (9/16, 17/36, 7/18, 1/3)`
-   attains `e_1 = 9 / 16` (`arXiv:2612.02554v1`, §8 Step 6 table).
-2. At `R = 1` (even with `e_2 ≤ 1/3`), `e_1 ≤ 11 / 24 < 9 / 16`.
-3. At `R = 2` (even with `e_3 ≤ 1/3`), `e_1 ≤ 17 / 32 < 9 / 16`. -/
+   attains `e_1 = 9 / 16` (`arXiv:2612.02554v1`, §II.8 Step 6 table).
+2. At `R = 1` (with `e_2 ≤ 1/3`), `e_1 ≤ 11 / 24 < 9 / 16`.
+3. At `R = 2` (with `e_3 ≤ 1/3`), `e_1 ≤ 17 / 32 < 9 / 16`. -/
 theorem cubic_cone_depth_progression_sharp :
     (∃ a u e : ℕ → ℝ,
       IsCubicFreezeSchedule 3 a ∧
@@ -419,7 +417,7 @@ theorem cubic_cone_depth_progression_sharp :
     unfold multiscaleTelescopingPotential at hpot
     dsimp only at hpot
     rw [Finset.sum_range_one, pow_one, pow_zero, one_mul, ha.1, add_zero] at hpot
-    have ha1 := (cubicFreezeSchedule_first_two_bounds ha).1 (le_refl 1)
+    have ha1 := (cubicFreezeSchedule_bounds_1_2 ha).1 (le_refl 1)
     have he2 := hrec.2.2
     exact ⟨by linarith, by norm_num⟩
   · intro a u e ha hrec
@@ -428,16 +426,16 @@ theorem cubic_cone_depth_progression_sharp :
     dsimp only at hpot
     rw [Finset.sum_range_succ, Finset.sum_range_one, pow_zero, pow_one, one_mul, ha.1,
       add_zero] at hpot
-    have ha1 := (cubicFreezeSchedule_first_two_bounds ha).1 (by omega)
-    have ha2 := (cubicFreezeSchedule_first_two_bounds ha).2 (le_refl 2)
+    have ha1 := (cubicFreezeSchedule_bounds_1_2 ha).1 (by omega)
+    have ha2 := (cubicFreezeSchedule_bounds_1_2 ha).2 (le_refl 2)
     have he3 := hrec.2.2
     exact ⟨by linarith, by norm_num⟩
 
-/-- Generalized eighth-moment Watt/Farey exponent branch (`arXiv:2612.02554v1`, §9 equation
-`circle:eq:shal8`) parameterized by arbitrary eighth-moment saving exponent `eSaving`, phase
-ratio `p`, length transition `D`, and Farey interval shift `d`:
+/-- Generalized eighth-moment Watt/Farey exponent branch (`arXiv:2612.02554v1`, §II.9)
+parameterized by saving exponent `eSaving`, phase ratio `p`, length transition `D`, and Farey
+interval shift `d`:
 `E(eSaving, p, D, d) = A_i(p) - w_i/18 - 5 d / 12 + (7/24) (d - 3 D / 35) + G_{eSaving}(w, y)`. -/
-noncomputable def huEighthBranchExponent (eSaving p D d : ℝ) : ℝ :=
+noncomputable def huBranch8Exponent (eSaving p D d : ℝ) : ℝ :=
   let a : ℝ := (8 * p - 5) / 35
   let wi : ℝ := 3 * a
   let yi : ℝ := (10 - 9 * p) / 35
@@ -448,34 +446,49 @@ noncomputable def huEighthBranchExponent (eSaving p D d : ℝ) : ℝ :=
     max (2 * w - y / 2) 0 / 4 + max (2 * w - eSaving * y) 0 / 8
 
 /-- Complementary quadratic-cone sixth-moment distribution bound `A_i(p) = (10 - p) / 30`
-(`arXiv:2612.02554v1`, §9 equation `circle:eq:globalvars`). -/
-noncomputable def quadraticConeSixthExponent (p : ℝ) : ℝ :=
+(`arXiv:2612.02554v1`, §II.9). -/
+noncomputable def quadraticCone6Exponent (p : ℝ) : ℝ :=
   (10 - p) / 30
 
-/-- Closed-form global minimax exponent `θ*(eSaving) = (19 - eSaving) / (61 - 3 * eSaving)`
-achieved at the intersection `p*(eSaving) = 40 / (61 - 3 * eSaving)` of `((19 - eSaving)/40) p`
-and `(10 - p) / 30`. -/
+/-- Closed-form affine balance function `θ*(eSaving) = (19 - eSaving) / (61 - 3 * eSaving)`
+achieved at the intersection `p*(eSaving) = 40 / (61 - 3 * eSaving)` of the affine surrogate
+`((19 - eSaving) / 40) * p` and `(10 - p) / 30`. -/
 noncomputable def globalMinimaxExponent (eSaving : ℝ) : ℝ :=
   (19 - eSaving) / (61 - 3 * eSaving)
 
-/-- **Local Farey-Length Minimum & `(D, d) = (0, a)` Optimization Theorem**:
-1. Along `D ≥ 0` with Hu's choice `d = a - D / 15` (`a = (8 p - 5) / 35`), for every
-   `eSaving ∈ [1/2, 2/3]` and `p ≥ 2/3`, `huEighthBranchExponent eSaving p D (a - D / 15)`
-   is maximized over `D ≥ 0` at `D = 0`.
-2. At `D = 0`, throughout the active regime `2/3 ≤ p` and `5 / (8 - eSaving) ≤ p`, varying the
-   Farey length exponent `d ≤ a` strictly increases the exponent at slope `-eSaving / 4 < 0`
-   (and for all `d ≤ a` regardless of `max` activation, `huEighthBranchExponent` is at least its
-   `d = a` value `((19 - eSaving) / 40) * p`). -/
-theorem huEighthBranchExponent_kink_and_D_bounds
+/-- **Exact Active-Regime Threshold at the Affine Balance Point `p*(e) = 40 / (61 - 3 e)`**:
+For any `eSaving < 8`, the balance abscissa `p*(eSaving) = 40 / (61 - 3 eSaving)` satisfies the
+active-regime inequality `5 / (8 - eSaving) ≤ p*(eSaving)` **if and only if `eSaving ≤ 3 / 5`**
+(so Hu's `eSaving = 9 / 16 < 3 / 5` lies strictly inside the active regime, whereas for
+`3 / 5 < eSaving < 2 / 3` the second `max` term in `huBranch8Exponent` clips to `0` at `(0, a)`). -/
+theorem huSaddle_active_regime_iff {eSaving : ℝ} (he8 : eSaving < 8) :
+    5 / (8 - eSaving) ≤ 40 / (61 - 3 * eSaving) ↔ eSaving ≤ 3 / 5 := by
+  have h1 : 0 < 8 - eSaving := by linarith
+  have h2 : 0 < 61 - 3 * eSaving := by linarith
+  rw [div_le_div_iff₀ h1 h2]
+  constructor <;> intro h <;> linarith
+
+/-- **Farey-Slice Monotonicity at `D = 0` and Along Hu's Coupled Slice `d = a - D / 15`**:
+1. At `D = 0` and `d = a = (8 p - 5) / 35`, `huBranch8Exponent eSaving p 0 a ≥ ((19 - eSaving) / 40) * p`
+   for all `p ≥ 2/3` (with equality whenever `5 / (8 - eSaving) ≤ p`).
+2. At `D = 0` in the active regime `p ≥ 2/3` and `p ≥ 5 / (8 - eSaving)`, `d = a` minimizes
+   `huBranch8Exponent eSaving p 0 d` over all `d ≤ a`.
+3. Along Hu's coupled Farey slice `d = a - D / 15`, `D = 0` is the worst-case **maximum** over
+   `D ≥ 0` (`huBranch8Exponent eSaving p D (a - D / 15) ≤ huBranch8Exponent eSaving p 0 a`),
+   whereas holding `d = a` fixed instead satisfies `huBranch8Exponent eSaving p D a =
+   huBranch8Exponent eSaving p 0 a - D / 40`. -/
+theorem huBranch8Exponent_kink_and_D_bounds
     {eSaving p : ℝ} (he_lo : 1 / 2 ≤ eSaving) (he_hi : eSaving ≤ 2 / 3)
-    (hp_two_thirds : 2 / 3 ≤ p) (hp_active : 5 / (8 - eSaving) ≤ p) :
+    (hp_2_3 : 2 / 3 ≤ p) (hp_active : 5 / (8 - eSaving) ≤ p) :
     let a : ℝ := (8 * p - 5) / 35
-    huEighthBranchExponent eSaving p 0 a = ((19 - eSaving) / 40) * p ∧
+    huBranch8Exponent eSaving p 0 a = ((19 - eSaving) / 40) * p ∧
     (∀ d : ℝ, d ≤ a →
-      huEighthBranchExponent eSaving p 0 a ≤ huEighthBranchExponent eSaving p 0 d) ∧
-    (∀ D : ℝ, 0 ≤ D → (5 + (2 * eSaving - 1) * D) / (8 - eSaving) ≤ p →
-      huEighthBranchExponent eSaving p D (a - D / 15) ≤
-        huEighthBranchExponent eSaving p 0 a) := by
+      huBranch8Exponent eSaving p 0 a ≤ huBranch8Exponent eSaving p 0 d) ∧
+    (∀ D : ℝ, 0 ≤ D →
+      huBranch8Exponent eSaving p D (a - D / 15) ≤
+        huBranch8Exponent eSaving p 0 a) ∧
+    (∀ D : ℝ, huBranch8Exponent eSaving p D a =
+      huBranch8Exponent eSaving p 0 a - D / 40) := by
   intro a
   have h8 : 0 < 8 - eSaving := by linarith
   have h_act_p : 5 ≤ (8 - eSaving) * p := by
@@ -490,18 +503,18 @@ theorem huEighthBranchExponent_kink_and_D_bounds
       dsimp [a]; ring
     rw [hid]
     linarith
-  have hval_a : huEighthBranchExponent eSaving p 0 a = ((19 - eSaving) / 40) * p := by
-    dsimp [huEighthBranchExponent]
+  have hval_a : huBranch8Exponent eSaving p 0 a = ((19 - eSaving) / 40) * p := by
+    dsimp [huBranch8Exponent]
     change (10 - p) / 30 - 3 * a / 18 - 5 * a / 12 + (7 / 24 : ℝ) * (a - 3 * 0 / 35) +
       max (2 * (3 * a + a / 2) - ((10 - 9 * p) / 35 + 2 * a) / 2) 0 / 4 +
       max (2 * (3 * a + a / 2) - eSaving * ((10 - 9 * p) / 35 + 2 * a)) 0 / 8 = _
     rw [max_eq_left h_pos1_a, max_eq_left h_pos2_a]
     dsimp [a]
     ring
-  refine ⟨hval_a, ?_, ?_⟩
+  refine ⟨hval_a, ?_, ?_, ?_⟩
   · intro d hd
     rw [hval_a]
-    dsimp [huEighthBranchExponent]
+    dsimp [huBranch8Exponent]
     have hm1 :
         2 * (3 * ((8 * p - 5) / 35) + d / 2) - ((10 - 9 * p) / 35 + 2 * d) / 2 ≤
         max (2 * (3 * ((8 * p - 5) / 35) + d / 2) - ((10 - 9 * p) / 35 + 2 * d) / 2) 0 :=
@@ -532,7 +545,7 @@ theorem huEighthBranchExponent_kink_and_D_bounds
         mul_nonneg (by linarith) (by linarith)
       linarith
     linarith
-  · intro D hD _
+  · intro D hD
     rw [hval_a]
     have h_pos1_D :
         0 ≤ 2 * (3 * a + (a - D / 15) / 2) -
@@ -550,7 +563,7 @@ theorem huEighthBranchExponent_kink_and_D_bounds
       have h2e : 0 ≤ 2 * eSaving - 1 := by linarith
       have hprod : 0 ≤ (2 * eSaving - 1) * D := mul_nonneg h2e hD
       linarith
-    dsimp [huEighthBranchExponent]
+    dsimp [huBranch8Exponent]
     change (10 - p) / 30 - 3 * a / 18 - 5 * (a - D / 15) / 12 +
       (7 / 24 : ℝ) * (a - D / 15 - 3 * D / 35) +
       max (2 * (3 * a + (a - D / 15) / 2) -
@@ -571,21 +584,28 @@ theorem huEighthBranchExponent_kink_and_D_bounds
     have hnonneg : 0 ≤ ((3 - 2 * eSaving) / 120) * D :=
       mul_nonneg (by linarith) hD
     linarith
+  · intro D
+    dsimp [huBranch8Exponent]
+    ring
 
-/-- **Global Minimax Saddle-Point Theorem and Universal `55 / 177` Floor**:
-1. For any `eSaving < 19`, balancing `((19 - eSaving) / 40) * p` against `A_i(p) = (10 - p) / 30`
-   achieves its unique global minimum over all `p ∈ ℝ` at `p* = 40 / (61 - 3 * eSaving)` with
-   value `globalMinimaxExponent eSaving = (19 - eSaving) / (61 - 3 * eSaving)`.
-2. At `eSaving = 9 / 16` (Hu's cubic cone), `p* = 640 / 949`, `a(p*) = 75 / 6643`, and
-   `globalMinimaxExponent (9 / 16) = 295 / 949`.
-3. For **every** vanishing degree `deg ≥ 1`, **every** multiscale depth `R ≥ 1`, and **every**
-   cubic-cone freezing recursion `(a, u, e)` with `e 1 ≥ 0`, the global balance exponent obeys
-   `55 / 177 < globalMinimaxExponent (e 1)` (strictly separated from Hardy's `1 / 4` by at least
-   `43 / 708 > 0.0607`). -/
-theorem global_minimax_saddle_and_all_degree_floor :
+/-- **Two-Line Affine Balance Saddle and Evaluation at `eSaving = 9 / 16`**:
+1. For any `eSaving ≤ 2 / 3`, `max (((19 - eSaving) / 40) * p) ((10 - p) / 30)` achieves its
+   global minimum over `p ∈ ℝ` at `p* = 40 / (61 - 3 * eSaving)` with value
+   `globalMinimaxExponent eSaving = (19 - eSaving) / (61 - 3 * eSaving)`.
+2. Furthermore, at `(D, d) = (0, a)` for every `p : ℝ`, `huBranch8Exponent eSaving p 0 a ≥
+   ((19 - eSaving) / 40) * p` unconditionally (even when `eSaving > 3 / 5` lies outside the active
+   regime), so `max (huBranch8Exponent eSaving p 0 a) (quadraticCone6Exponent p) ≥
+   globalMinimaxExponent eSaving`.
+3. At `eSaving = 9 / 16` (`9 / 16 ≤ 3 / 5`), `p* = 640 / 949`, `a(p*) = 75 / 6643`, and
+   `globalMinimaxExponent (9 / 16) = 295 / 949`. -/
+theorem global_minimax_saddle_and_branch8_floor :
     (∀ eSaving p : ℝ, eSaving ≤ 2 / 3 →
       globalMinimaxExponent eSaving ≤
-        max (((19 - eSaving) / 40) * p) (quadraticConeSixthExponent p)) ∧
+        max (((19 - eSaving) / 40) * p) (quadraticCone6Exponent p)) ∧
+    (∀ eSaving p : ℝ, eSaving ≤ 2 / 3 →
+      let a : ℝ := (8 * p - 5) / 35
+      globalMinimaxExponent eSaving ≤
+        max (huBranch8Exponent eSaving p 0 a) (quadraticCone6Exponent p)) ∧
     globalMinimaxExponent (9 / 16) = huMainExponent ∧
     (40 : ℝ) / (61 - 3 * (9 / 16 : ℝ)) = 640 / 949 ∧
     (8 * (640 / 949 : ℝ) - 5) / 35 = 75 / 6643 ∧
@@ -593,10 +613,12 @@ theorem global_minimax_saddle_and_all_degree_floor :
       1 ≤ deg → 1 ≤ R →
       IsCubicFreezeSchedule R a →
       IsDegreeVanishingRecursion deg R a u e →
-      allDegreeCubicGridBarrier < globalMinimaxExponent (e 1)) := by
-  refine ⟨?_, ?_, by norm_num, by norm_num, ?_⟩
-  · intro eSaving p he
-    dsimp [globalMinimaxExponent, quadraticConeSixthExponent]
+      affineBalanceAt2Div3 < globalMinimaxExponent (e 1)) := by
+  have h_aff : ∀ eSaving p : ℝ, eSaving ≤ 2 / 3 →
+      globalMinimaxExponent eSaving ≤
+        max (((19 - eSaving) / 40) * p) (quadraticCone6Exponent p) := by
+    intro eSaving p he
+    dsimp [globalMinimaxExponent, quadraticCone6Exponent]
     have hden : 0 < 61 - 3 * eSaving := by linarith
     have hne : 61 - 3 * eSaving ≠ 0 := ne_of_gt hden
     by_cases hp : 40 / (61 - 3 * eSaving) ≤ p
@@ -622,11 +644,27 @@ theorem global_minimax_saddle_and_all_degree_floor :
         ring
       rw [hid]
       exact h1
+  refine ⟨h_aff, ?_, ?_, by norm_num, by norm_num, ?_⟩
+  · intro eSaving p he a
+    refine (h_aff eSaving p he).trans (max_le_max ?_ (le_refl _))
+    dsimp [huBranch8Exponent]
+    have hm1 := le_max_left
+      (2 * (3 * ((8 * p - 5) / 35) + a / 2) - ((10 - 9 * p) / 35 + 2 * a) / 2) 0
+    have hm2 := le_max_left
+      (2 * (3 * ((8 * p - 5) / 35) + a / 2) - eSaving * ((10 - 9 * p) / 35 + 2 * a)) 0
+    have hid :
+        (10 - p) / 30 - 3 * ((8 * p - 5) / 35) / 18 - 5 * a / 12 +
+          (7 / 24 : ℝ) * (a - 3 * 0 / 35) +
+          (2 * (3 * ((8 * p - 5) / 35) + a / 2) - ((10 - 9 * p) / 35 + 2 * a) / 2) / 4 +
+          (2 * (3 * ((8 * p - 5) / 35) + a / 2) - eSaving * ((10 - 9 * p) / 35 + 2 * a)) / 8 =
+        ((19 - eSaving) / 40) * p := by
+      dsimp [a]; ring
+    linarith
   · dsimp [globalMinimaxExponent, huMainExponent]
     norm_num
   · intro deg R a u e hdeg hR ha hrec
     have he_lt := (all_depth_all_degree_cubic_freeze_rigidity hdeg hR ha hrec).2
-    dsimp [allDegreeCubicGridBarrier, globalMinimaxExponent]
+    dsimp [affineBalanceAt2Div3, globalMinimaxExponent]
     have hden : 0 < 61 - 3 * e 1 := by linarith
     rw [div_lt_div_iff₀ (by norm_num) hden]
     linarith
