@@ -2,7 +2,7 @@
 
 `frontier/` is the single home for everything unsolved in Truth Mines: the external open-problem catalog across all 30 arXiv `math.*` subjects, the structured evidence ledger, living research notes and testable hypotheses (`notes/`), worker pre-flight checks, and checked Lean `@[open_question]` inspection.
 
-The catalog and notes show where to look, what is already ruled out, and what hypotheses are worth testing. They do not prove that a problem is still open externally. Run `python3 -B frontier/preflight.py <slug>` and `python3 -B tools/check_prior_art.py` before committing substantial effort, and run `tools/check_prior_art.py` again before announcing a result.
+The catalog and notes show where to look, what is already ruled out, and what hypotheses are worth testing. They do not prove that a problem is still open externally. Run `python3 -B frontier/preflight.py <slug>` and verify external novelty via web and literature search against primary sources (using `python3 -B tools/check_prior_art.py` optionally for registry lookups) before committing substantial effort, and check again before announcing a result.
 
 ## Inspecting the frontier
 

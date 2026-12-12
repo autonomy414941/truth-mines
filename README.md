@@ -46,10 +46,10 @@ Browse Lean 4 packages under [`TruthMines/`](TruthMines/) (shared foundations in
 | Path | Contents |
 | --- | --- |
 | `TruthMines/` | Lean 4 formalizations built on Mathlib (`lean-toolchain`), discovered automatically via `lakefile.toml` globs, including shared foundations (`Core/`, `KroneckerSDP`), `@[open_question]` declarations, proofs, and refutations. See [TruthMines/README.md](TruthMines/README.md). |
-| `experiments/` | Computational certificates, standalone verifiers, unit tests, and unedited `prior-work.md` search records. |
+| `experiments/` | Computational certificates, standalone verifiers, and unit tests. |
 | `papers/` | Standalone LaTeX manuscripts built from verified results in this repository. See [papers/README.md](papers/README.md). |
 | `frontier/` | Unified open-problem frontier: curated catalog across all 30 arXiv `math.*` subjects, structured evidence ledger, living research notes and testable hypotheses (`notes/`), pre-flight checks, and Lean `@[open_question]` inspection (`python3 -B -m frontier`). See [frontier/README.md](frontier/README.md). |
-| `tools/` | Kernel-level Lean axiom auditor (`verify_lean.py`), external prior-art checker (`check_prior_art.py`), prior-work gate (`check_records.py`), pre-merge submission gate (`check_submission.py`), clean weekly release auditor (`weekly_release.py`), and Formal Conjectures indexer (`index_formal_conjectures.py`). See [tools/README.md](tools/README.md). |
+| `tools/` | Kernel-level Lean axiom auditor (`verify_lean.py`), external prior-art checker (`check_prior_art.py`), open-question record checker (`check_records.py`), pre-merge submission gate (`check_submission.py`), clean weekly release auditor (`weekly_release.py`), and Formal Conjectures indexer (`index_formal_conjectures.py`). See [tools/README.md](tools/README.md). |
 
 ## Verification
 

@@ -21,7 +21,6 @@ from unittest import mock
 from urllib.parse import parse_qs, urlsplit
 
 import check_prior_art as prior_art
-import check_records
 import index_formal_conjectures as indexer
 import verify_lean as verifier
 
@@ -2392,14 +2391,6 @@ class CheckPriorArtTests(unittest.TestCase):
                         ],
                     )
 
-                    # The Markdown report passes check_records.py untouched.
-                    exp_dir = pathlib.Path(tmpdir) / "exp"
-                    exp_dir.mkdir()
-                    (exp_dir / "prior-work.md").write_text(
-                        prior_art.format_markdown(report), encoding="utf-8"
-                    )
-                    self.assertEqual(check_records.record_problems(exp_dir), [])
-
                     # Cached DataCite hits satisfy a repeat run without hitting arXiv or DataCite.
                     arxiv_calls.clear()
                     datacite_calls.clear()
@@ -3070,17 +3061,6 @@ class CheckPriorArtTests(unittest.TestCase):
                         ],
                     )
 
-                    exp_dir = pathlib.Path(tmpdir) / "exp"
-                    exp_dir.mkdir()
-                    (exp_dir / "prior-work.md").write_text(
-                        prior_art.format_markdown(dataclasses.replace(report, limit=prior_art.DEFAULT_LIMIT)),
-                        encoding="utf-8",
-                    )
-                    self.assertEqual(
-                        check_records.record_problems(exp_dir, required_venues=prior_art.ALL_VENUES),
-                        [],
-                    )
-
                     zenodo_calls.clear()
                     datacite_calls.clear()
                     cached = prior_art.run_prior_art_check(
@@ -3506,10 +3486,6 @@ class CheckPriorArtTests(unittest.TestCase):
             self.assertIn("404", lm_partial.error)
             self.assertIn("network error", lm_partial.error)
             self.assertEqual(len(lm_partial.hits), 1)
-            exp_dir = pathlib.Path(tmpdir) / "exp_partial"
-            exp_dir.mkdir()
-            (exp_dir / "prior-work.md").write_text(prior_art.format_markdown(partial), encoding="utf-8")
-            self.assertEqual(check_records.record_problems(exp_dir, required_venues=prior_art.ALL_VENUES), [])
 
             def all_miners_fail(method: str, url: str, headers: dict[str, str], timeout: int) -> prior_art.HttpResponse:
                 if "raw.githubusercontent.com/" in url and url.endswith(".md"):

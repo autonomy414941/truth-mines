@@ -167,7 +167,7 @@ jobs:
           BASE_SHA: ${{ steps.resolve.outputs.base_sha }}
         run: python3 -E -B -O tools/check_submission.py --diff "$BASE_SHA" --run-verifiers --verifier-timeout 60
 
-      - name: Check prior-work records
+      - name: Check open-question records
         run: python3 -E -B tools/check_records.py
 
       - name: Run tools unit tests

@@ -378,7 +378,7 @@ def run_audit(
         )
         checks["tools_unit_tests"] = True
 
-        print("Checking prior-work records...")
+        print("Checking open-question records...")
         _run_checked([python_bin, "-B", "tools/check_records.py"], cwd=workdir)
         checks["check_records"] = True
 
