@@ -3,12 +3,12 @@ module
 public import Init
 
 /-!
-# Reading the even bits of a packed word
+# Reading regularly spaced bits of a packed word
 
-A pass at scale `s` shifts by `2^s` only at positions whose index has bit `s` set.
-After `n` passes the accumulated displacement is the low `n` bits of the index.
-This lets the kernel check a permutation by doubling on millions of residues
-using shifts and Boolean operations on natural numbers.
+A pass at scale `s` shifts by `a * 2^s` at positions whose index has bit `s`
+set. After `n` passes the displacement is `a` times the low `n` bits of the
+index. This lets the kernel check multiplication by `a+1` on millions of
+residues using shifts and Boolean operations on natural numbers.
 -/
 
 @[expose] public section
@@ -49,33 +49,41 @@ private theorem bit_stripes (s r i : Nat) :
       simp [h, Nat.le_of_not_gt h, ← hbit,
         show i - 2^(s+1+r) < 2^(s+1+r) ↔ i < 2^(s+1+r)*2 by omega]
 
-/-- Collect the even bits of a word in the first `2^n` positions. -/
-def gather (w : Nat) : Nat → Nat → Nat
+/-- Collect bits at stride `a+1`. The masks extend to `2^(n+r)`. -/
+def gatherStride (w a : Nat) : Nat → Nat → Nat
   | 0, _ => w
   | n+1, r =>
-    let v := gather w n (r+1)
-    v ^^^ ((v ^^^ (v >>> (2^n))) &&& stripes n r)
+    let v := gatherStride w a n (r+1)
+    v ^^^ ((v ^^^ (v >>> (a*2^n))) &&& stripes n r)
 
-private theorem bit_gather_aux (w n r i : Nat) (hi : i + 2^n ≤ 2^(n+r)) :
-    (gather w n r).testBit i = w.testBit (i + i % 2^n) := by
+private theorem bit_gather_aux (w a n r i : Nat) (hi : i + a*2^n < 2^(n+r)) :
+    (gatherStride w a n r).testBit i = w.testBit (i + a*(i % 2^n)) := by
   induction n generalizing r i with
-  | zero => simp [gather, Nat.mod_one]
+  | zero => simp [gatherStride, Nat.mod_one]
   | succ n ih =>
-    have := Nat.two_pow_pos (n+1)
-    rw [gather, Nat.testBit_xor, Nat.testBit_and, Nat.testBit_xor,
+    rw [gatherStride, Nat.testBit_xor, Nat.testBit_and, Nat.testBit_xor,
       Nat.testBit_shiftRight, bit_stripes, decide_eq_true (by omega : i < 2^(n+1+r))]
-    rw [Nat.pow_succ, Nat.mod_mul]
-    rw [Nat.pow_succ _ n, show n+1+r = n+(r+1) by omega] at hi
-    rw [ih (r+1) i (by omega), ih (r+1) (2^n + i) (by omega), Nat.add_mod_left]
+    rw [Nat.pow_succ, Nat.mod_mul, Nat.mul_add]
+    rw [Nat.pow_succ _ n, ← Nat.mul_assoc, show n+1+r = n+(r+1) by omega] at hi
+    rw [ih (r+1) i (by omega), ih (r+1) (a*2^n + i) (by omega), Nat.mul_add_mod_self_right]
     rw [Nat.testBit_eq_decide_div_mod_eq (x := i) (i := n)]
     rcases Nat.mod_two_eq_zero_or_one (i / 2^n) with h | h
     · simp [h]
-    · rw [show 2^n + i + i % 2^n = i + (i % 2^n + 2^n) by omega]
-      simp [h]
+    · simp only [h, Nat.mul_one]
+      rw [show a*2^n + i + a*(i % 2^n) = i + (a*(i % 2^n) + a*2^n) by omega]
+      simp
+
+theorem bit_gatherStride (w a n r i : Nat) (hi : i < 2^n) (hr : a < 2^r) :
+    (gatherStride w a n r).testBit i = w.testBit ((a+1)*i) := by
+  have bound := Nat.mul_le_mul_right (2^n) (Nat.succ_le_of_lt hr)
+  rw [Nat.succ_mul, Nat.mul_comm (2^r), ← Nat.pow_add] at bound
+  rw [bit_gather_aux w a n r i (by omega), Nat.mod_eq_of_lt hi, Nat.succ_mul, Nat.add_comm]
+
+/-- Collect the even bits of a word in the first `2^n` positions. -/
+def gather (w : Nat) := gatherStride w 1
 
 theorem bit_gather (w n i : Nat) (hi : i < 2^n) :
-    (gather w n 1).testBit i = w.testBit (2*i) := by
-  rw [bit_gather_aux w n 1 i (by rw [Nat.pow_succ]; omega), Nat.mod_eq_of_lt hi,
-    Nat.two_mul]
+    (gather w n 1).testBit i = w.testBit (2*i) :=
+  bit_gatherStride w 1 n 1 i hi (by decide)
 
 end TruthMines.VanDerWaerdenSeventeen
