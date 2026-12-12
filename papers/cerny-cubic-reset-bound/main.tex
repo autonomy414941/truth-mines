@@ -1,0 +1,758 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\rt}{\operatorname{rt}}
+\newcommand{\Cov}{\operatorname{Cov}}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+
+\title{Quantitative Sub-$\frac{7}{48}$ Asymptotic, Unconditional All-$n$, and Structural Corank-Gap Bounds for Synchronizing Automata}
+
+\author{[Human contributor name(s) and ORCID to be inserted before submission]\thanks{Every theorem, proposition, lemma, and corollary in this paper is completely formalized and machine-checked in Lean~4 (\texttt{v4.35.0} with Mathlib); see Section~\ref{sec:formalization} for the pinned repository URL, module-by-module declaration map, and methodological disclosure.}}
+
+\date{December 2026}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+The \v{C}ern\'y conjecture asserts that every synchronizing deterministic finite automaton (DFA) on $n$ states admits a reset word of length at most $(n-1)^2$. Following the cubic upper bounds of Frankl~(1982), Pin~(1983), Szyku\l a~(2018), Shitov~(2019), and Hong~(November 2026), Borisov~(November 2026, Hexagon~2611.00932v1) broke the $\frac{7}{48} n^3$ barrier asymptotically with saving $\delta_B = (10^{19} \cdot 2^{10^8+1})^{-1} \approx 10^{-30{,}103{,}019}$, obtained the explicit all-$n$ bound $\frac{24646}{149769} n^3 + 50 n^2$, and proved the global corank-gap inequality $\delta(r) \le \lambda(r) + r + 1$.
+
+In this paper, we establish three quantitative and structural strengthenings valid for arbitrary synchronizing DFAs over any finite alphabet:
+\begin{enumerate}[label=(\arabic*), leftmargin=2em]
+  \item \textbf{Concrete sub-$\frac{7}{48}$ asymptotic bound:} There exists an explicit threshold $N_0 \in \N$ such that every synchronizing DFA $A$ on $n \ge N_0$ states satisfies
+  \[
+    \rt(A) \le \left(\frac{7}{48} - 10^{-13}\right) n^3,
+  \]
+  derived from the uniform all-$n$ bound $\rt(A) \le (\frac{7}{48} - \frac{121}{10^{15}}) n^3 + (K_{\mathrm{sc}} + 1) n^2$. By lowering the linear-vs-quadratic crossover scale to $Q = 5 \times 10^{11}$, sharpening the small-corank Bernstein payment slope to $\frac{31}{500} c$, widening the $(9/20)$-regular near-bijective preimage-lift band from $0.10$ to $\frac{61}{250} = 0.244$, and replacing exponential stability amplification with a $23$-step ($118$-sub-bin) fixed-strip doubling schedule, we eliminate the $2^{10^8}$ denominator and enlarge the sub-$\frac{7}{48}$ saving by more than $3 \times 10^7$ orders of magnitude.
+  \item \textbf{Unconditional all-$n$ small-remainder bound:} Every synchronizing DFA $A$ on $n \ge 1$ states satisfies
+  \[
+    \rt(A) \le \frac{41}{250} n^3 + 42 n^2 = 0.164\, n^3 + 42 n^2
+  \]
+  (and $\frac{41}{250} n^3 + 41 n^2$ when $A$ is strongly connected). This strictly dominates Borisov's $\frac{24646}{149769} n^3 + 50 n^2$ for every $n \ge 1$, beats Pin--Frankl's $(n^3 - n)/6$ for all $n \ge 15{,}751$, beats Shitov's leading term $\frac{8257}{49923} n^3$ for all $n \ge 30{,}114$, and beats Hong's $\frac{8242}{49923} n^3$ for all $n \ge 38{,}383$.
+  \item \textbf{Sharpened corank-gap inequalities:} Writing $d_1(A) := |Q \setminus \bigcup_{a \in \Sigma} Q \cdot a|$ for the number of in-degree-zero source states, we prove $\delta(r) \le \lambda(r) + \max(r - d_1(A), 0) + 1$ for all $1 \le r \le n - 2$ and exhibit an explicit infinite family of binary $(d+4)$-state synchronizing DFAs attaining exact equality with strict improvement $d$ over $\lambda(r) + r + 1$. We further prove a fiber-multiplicity cheap-gap theorem $\delta(r) \le \lambda(\tau) + (n - |F_1(v)|)$ removing Shitov's $2r + 2 \le n$ half-rank restriction whenever a minimum-length corank-$r$ witness $v$ has at least two singleton fibers.
+\end{enumerate}
+All results are formally verified from first principles in Lean~4 (\texttt{v4.35.0} with Mathlib) with zero \texttt{sorry} placeholders and standard logical axioms only.
+\end{abstract}
+
+\section{Introduction}\label{sec:intro}
+
+A (complete) deterministic finite automaton (DFA) $A = (Q, \Sigma, \cdot)$ consists of a finite nonempty state set $Q$ of cardinality $n = |Q|$, an input alphabet $\Sigma$, and a transition map $Q \times \Sigma \to Q$, extended inductively to words $w \in \Sigma^*$ by writing $q \cdot w$ for the state reached from $q$ after reading $w$, and $S \cdot w := \{q \cdot w : q \in S\}$ for $S \subseteq Q$. A word $w \in \Sigma^*$ is a \emph{reset word} (or \emph{synchronizing word}) if $|Q \cdot w| = 1$. An automaton admitting a reset word is \emph{synchronizing}, and its \emph{reset threshold} $\rt(A)$ is the minimum length of a reset word.
+
+In 1964, \v{C}ern\'y~\cite{Cerny1964} exhibited for every $n \ge 1$ a binary $n$-state synchronizing DFA $\mathcal{C}_n$ with $\rt(\mathcal{C}_n) = (n-1)^2$, and conjectured that $\rt(A) \le (n-1)^2$ for every synchronizing $n$-state DFA. Exhaustive verification of the conjecture for binary automata currently reaches $n \le 12$~\cite{KisielewiczKowalskiSzykula2016}, and quadratic or exact bounds are known for many structured classes (see the surveys of Volkov~\cite{Volkov2022,Volkov2026} and Szyku\l a~\cite{Szykula2026}), yet general upper bounds valid across all synchronizing DFAs remain cubic in $n$.
+
+Following Starke~\cite{Starke1966}, Frankl~\cite{Frankl1982} and Pin~\cite{Pin1983} established the classical bound $\rt(A) \le \frac{n^3 - n}{6} \approx 0.166667\, n^3$. After thirty-five years, Szyku\l a~\cite{Szykula2018} lowered the leading constant to $\frac{85059}{511104} \approx 0.166422$ using an avoiding-word lemma, and Shitov~\cite{Shitov2019} obtained $\rt(A) \le \frac{8257}{49923} n^3 + o(n^3) \approx 0.165395\, n^3 + o(n^3)$. In November 2026, two preprints of Hong~\cite{Hong2026a,Hong2026b} introduced merge-graph degree transport and whole-block transport, improving the cubic coefficient first to $\frac{8242}{49923} \approx 0.165094$ and then to the uniform half-rank milestone $\frac{7}{48} n^3 + o(n^3) \approx 0.145833\, n^3 + o(n^3)$. Shortly thereafter, Borisov~\cite{Borisov2026} broke the $\frac{7}{48} n^3$ barrier with a formalized proof yielding an explicit constant $\delta_B = (10^{19} \cdot 2^{10^8 + 1})^{-1} \approx 10^{-30{,}103{,}019}$, together with the explicit all-$n$ bound $\frac{24646}{149769} n^3 + 50 n^2$ and the global corank-gap inequality $\delta(r) \le \lambda(r) + r + 1$.
+
+\subsection{Main results}\label{subsec:main-results}
+
+Throughout, for a synchronizing DFA $A$ on $n = |Q|$ states and $0 \le r < n$, let
+\[
+  \lambda(r) := \min\{|w| : w \in \Sigma^*,\; |Q \cdot w| \le n - r\}
+\]
+denote the minimum length of a word of corank at least $r$, let $\delta(r) := \lambda(r+1) - \lambda(r)$ (for $r + 1 < n$) denote the $r$-th corank gap, and let $D(L) := \max\{n - |Q \cdot w| : |w| \le L\}$ denote the maximum corank achievable within length $L$. Note that $\lambda(0) = 0$ and $\lambda(n-1) = \rt(A) = \sum_{r=0}^{n-2} \delta(r)$.
+
+\begin{theorem}[Concrete sub-$\frac{7}{48}$ asymptotic reset bound]\label{thm:asymptotic}
+There exists an explicit constant $K_{\mathrm{sc}} \in \N$ (given in Section~\ref{sec:sub-7-48}) such that:
+\begin{enumerate}[label=(\alph*), leftmargin=2em]
+  \item Every strongly connected synchronizing DFA $A$ on $n \ge 1$ states satisfies
+  \[
+    \rt(A) \le \left(\frac{7}{48} - \frac{121}{10^{15}}\right) n^3 + K_{\mathrm{sc}}\, n^2.
+  \]
+  \item Every synchronizing DFA $A$ on $n \ge 1$ states (over any alphabet, without strong connectivity) satisfies
+  \[
+    \rt(A) \le \left(\frac{7}{48} - \frac{121}{10^{15}}\right) n^3 + (K_{\mathrm{sc}} + 1)\, n^2.
+  \]
+  \item Setting $N_0 := 10^{15}(K_{\mathrm{sc}} + 1)$, every synchronizing DFA $A$ on $n \ge N_0$ states satisfies
+  \[
+    \rt(A) \le \left(\frac{7}{48} - \frac{120}{10^{15}}\right) n^3 \le \left(\frac{7}{48} - 10^{-13}\right) n^3.
+  \]
+\end{enumerate}
+\end{theorem}
+
+To obtain a clean, unconditional closed-form bound valid at modest explicit state counts $n$ with a small quadratic remainder, we combine Pin--Frankl on $n \le 15{,}375$ with an adaptive short-word crossover and linear-word strip-cap schedule on $n \ge 15{,}376$.
+
+\begin{theorem}[Unconditional all-$n$ small-remainder bound]\label{thm:explicit}
+Every strongly connected synchronizing DFA $A$ on $n \ge 1$ states satisfies
+\[
+  \rt(A) \le \frac{41}{250} n^3 + 41 n^2 = 0.164\, n^3 + 41 n^2,
+\]
+and every synchronizing DFA $A$ on $n \ge 1$ states (over any alphabet) satisfies
+\[
+  \rt(A) \le \frac{41}{250} n^3 + 42 n^2 = 0.164\, n^3 + 42 n^2.
+\]
+Consequently, for all synchronizing DFAs $A$ on $n$ states:
+\begin{enumerate}[label=(\alph*), leftmargin=2em]
+  \item For every $n \ge 1$, $\frac{41}{250} n^3 + 42 n^2 < \frac{24646}{149769} n^3 + 50 n^2$ (strictly dominating Borisov~\cite{Borisov2026} for every positive $n$).
+  \item For every $n \ge 15{,}751$, $\rt(A) \le \frac{41}{250} n^3 + 42 n^2 < \frac{n^3 - n}{6}$ (strictly beating Pin--Frankl~\cite{Frankl1982,Pin1983}).
+  \item For every $n \ge 30{,}114$, $\rt(A) < \frac{8257}{49923} n^3$ (nearly halving Borisov's crossover $59{,}908$ against Shitov~\cite{Shitov2019}).
+  \item For every $n \ge 38{,}383$, $\rt(A) < \frac{8242}{49923} n^3$ ($2.4\times$ below Borisov's crossover $93{,}606$ against Hong~\cite{Hong2026a}).
+\end{enumerate}
+\end{theorem}
+
+Our third main result sharpens both linear-algebraic and fiber-avoidance corank-gap inequalities across the full corank spectrum. Write $U_1(A) := \bigcup_{a \in \Sigma} Q \cdot a$ for the union of all one-letter images of $A$ and $d_1(A) := |Q \setminus U_1(A)|$ for the \emph{source defect} (the number of states with in-degree zero). For any word $v \in \Sigma^*$, let
+\[
+  F_1(v) := \bigl\{q \in Q : |\{p \in Q : p \cdot v = q \cdot v\}| = 1\bigr\}
+\]
+be the union of singleton fibers of the map $q \mapsto q \cdot v$, and let $D_{\mathrm{ns}}(v) := n - |F_1(v)|$ be the \emph{non-singleton fiber defect}.
+
+\begin{theorem}[Sharpened structural corank-gap inequalities]\label{thm:structural}
+Let $A = (Q, \Sigma, \cdot)$ be a synchronizing DFA on $n = |Q|$ states.
+\begin{enumerate}[label=(\alph*), leftmargin=2em]
+  \item \textbf{Source-defect exact-transversal bound:} For every integer $r$ with $1 \le r$ and $r + 1 < n$,
+  \[
+    \delta(r) \le \lambda(r) + \max\bigl(r - d_1(A),\, 0\bigr) + 1.
+  \]
+  In particular, $\delta(r) \le \lambda(r) + r + 1$~\cite{Borisov2026}.
+  \item \textbf{Tightness and arbitrarily large strict separation:} For every integer $d \ge 1$, there exists a binary synchronizing DFA $\mathcal{S}_d$ on $n = d + 4$ states with $d_1(\mathcal{S}_d) = d$ such that at corank $r = d + 1$,
+  \[
+    \lambda(d + 1) = 1, \qquad
+    \delta(d + 1) = 3 = \lambda(d + 1) + \bigl((d + 1) - d_1(\mathcal{S}_d)\bigr) + 1,
+  \]
+  strictly improving $\lambda(r) + r + 1 = 3 + d$ by $d$.
+  \item \textbf{Fiber-multiplicity cheap-gap bound:} Let $1 \le r$ with $r + 1 < n$, let $\tau + 1 < n$, and let $v \in \Sigma^*$ satisfy $|v| = \lambda(r)$ and $|Q \cdot v| \le n - r$. Whenever $|F_1(v)| \ge 2$ and $D_{\mathrm{ns}}(v) < \delta(\tau)$, we have
+  \[
+    \delta(r) \le \lambda(\tau) + D_{\mathrm{ns}}(v).
+  \]
+  Since $D_{\mathrm{ns}}(v) \le 2r$ for any exact corank-$r$ witness, this recovers Shitov's cheap-gap lemma $\delta(r) \le \lambda(\tau) + 2r$ (when $2r + 2 \le n$ and $2r < \delta(\tau)$) as an immediate corollary while dropping the $2r + 2 \le n$ half-rank restriction whenever $v$ has concentrated fibers.
+\end{enumerate}
+\end{theorem}
+
+Table~\ref{tab:comparison} places Theorems~\ref{thm:asymptotic} and~\ref{thm:explicit} in the context of prior general cubic upper bounds.
+
+\begin{table}[ht]
+\centering
+\caption{General cubic upper bounds on $\rt(A)$ for arbitrary synchronizing $n$-state DFAs.}
+\label{tab:comparison}
+\footnotesize
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Reference & Upper bound on $\rt(A)$ & Leading coeff. & Validity \\
+\midrule
+Frankl~\cite{Frankl1982}, Pin~\cite{Pin1983} & $\frac{1}{6} n^3 - \frac{1}{6} n$ & $\approx 0.166667$ & All $n \ge 1$ \\
+Szyku\l a~\cite{Szykula2018} & $\frac{85059}{511104} n^3 + O(n^2)$ & $\approx 0.166422$ & Asymptotic \\
+Shitov~\cite{Shitov2019} & $\frac{8257}{49923} n^3 + o(n^3)$ & $\approx 0.165395$ & Asymptotic \\
+Hong~\cite{Hong2026a} & $\frac{8242}{49923} n^3 + O(n^2)$ & $\approx 0.165094$ & All $n \ge 2$ (app.) \\
+Hong~\cite{Hong2026b} & $\frac{7}{48} n^3 + o(n^3)$ & $\approx 0.145833$ & Asymptotic \\
+Borisov~\cite{Borisov2026}, Thm.~1.2 & $\frac{24646}{149769} n^3 + 50 n^2$ & $\approx 0.164560$ & All $n \ge 1$ \\
+Borisov~\cite{Borisov2026}, Thm.~1.1 & $(\frac{7}{48} - \delta_B) n^3$, $\delta_B = (10^{19} \cdot 2^{10^8+1})^{-1}$ & $\frac{7}{48} - 10^{-30103019}$ & $n \ge N_B$ \\
+\midrule
+\textbf{Theorem~\ref{thm:explicit}} & $\mathbf{\frac{41}{250} n^3 + 42 n^2}$ & $\mathbf{0.164000}$ & \textbf{All $n \ge 1$} \\
+\textbf{Theorem~\ref{thm:asymptotic}} & $\mathbf{(\frac{7}{48} - 10^{-13}) n^3}$ & $\mathbf{\frac{7}{48} - 10^{-13}}$ & $\mathbf{n \ge N_0}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Architectural overview and elimination of the exponential bottleneck}\label{subsec:overview}
+
+In Borisov's sub-$\frac{7}{48}$ proof~\cite{Borisov2026}, the doubly-exponentially small saving $\delta_B = (10^{19} \cdot 2^{10^8 + 1})^{-1}$ arises from a coupling between the two regimes where $D(n-1) = o(n)$: the near-bijective preimage-lift argument (Case~B) covers initial coranks below $0.10\, n$, whereas the moderate-corank regime $D(\lfloor n^2/Q \rfloor) \ge 0.10\, n$ invokes $J_A = 10^8$ dyadic doubling steps to make the singularity-free cap's stability error $\eta \le n / J_A$ negligible, forcing $Q = D_{c_1} \gtrsim 2^{J_A}$ so that the doubled word length stays $o(n^2)$.
+
+We break this coupling by redesigning all three regimes of the strongly connected core simultaneously:
+\begin{enumerate}[label=(\roman*), leftmargin=2em]
+  \item \textbf{Concrete linear crossover $Q = 5 \times 10^{11}$ (Branch~A):} When $n \le Q \cdot D(n-1)$, we sharpen the rational payment inequality $S_{\mathrm{rat}}(c) - p(c, x)$ on $[1/Q, 1/1000]$ to the linear slope $\frac{31}{500} c$ ($93\times$ sharper than $\frac{1}{1500} c$ in~\cite{Borisov2026}), yielding a uniform saving $\mu = \frac{124}{10^{15}}$ and net saving at least $\frac{121}{10^{15}}$ after rounding and stability errors.
+  \item \textbf{Widened $(9/20)$-regular preimage-lift band $c_0 < \frac{61}{250} = 0.244$ (Branch~B):} When $Q \cdot D(n-1) \le n$ and $D(\lfloor n^2/Q \rfloor) < \frac{61}{250} n$, geometric-ratio degree regularization with ratio $9/20$ over $19Q$ steps and calm-time selection around $0.1242 n^2$ produce a contradiction via common-neighbor preimage lifting on $r \in [\lfloor n/2 \rfloor, \lfloor 0.501 n \rfloor)$, capping $\delta(r) \le \lfloor 0.1246 n^2 \rfloor + 1$ and saving more than $6.5 \times 10^{-7} n^3$.
+  \item \textbf{Finite $23$-step adaptive fixed-strip schedule (Branches~C \& D):} Because Branch~B reaches $c_0 = 0.244$, the remaining moderate-corank regime $D(\lfloor n^2/Q \rfloor) \ge 0.244 n$ needs only $23$ dyadic doubling steps $\ell_{k+1} = 2\ell_k + (n-1)$ ($2^{23} \ll Q$) along a calibrated threshold sequence $0.24400 = c_0 < c_1 < \dots < c_{23} = 0.50012$. Whenever corank growth stalls below $c_{k+1}$, the interval $[c_k, c_{k+1}]$ is partitioned into $4$ or $6$ sub-bins ($118$ sub-bins total), each certified via Borisov's singularity-free block cap on an explicit fixed upper-half strip $[u_A, u_B]$ plus the $38$-bin dyadic prefix bound. If all $23$ steps advance, then $D(\ell_{23}) \ge 0.50012 n$ at length $O(n^2)$ and plain Pin--Frankl above $0.50012 n$ immediately saves $(0.50012^3 - 0.5^3)/6 > 1.5 \times 10^{-5} n^3$.
+\end{enumerate}
+
+For Theorem~\ref{thm:explicit}, we combine a zero-overhead Shitov prefix anchor with a parametric single-crossover prefix bound that trades monotonic Shitov prefix cost against multi-bin AP plateau caps, coupled with a linear-word singularity-free strip cap whose additive length overhead $\Omega = (m+1)(|v|+n-1)+1$ is purely $O(n)$ (hence $O(n^2)$ after summing over the strip). A $15$-band adaptive decision tree of $103$ certified leaves closes every $n \ge 15{,}376$ under $\frac{41}{250} n^3 + 41 n^2$.
+
+\section{Preliminaries and Shared Machinery}\label{sec:prelim}
+
+We collect the combinatorial and graph-theoretic tools used throughout the proofs of Theorems~\ref{thm:asymptotic}--\ref{thm:structural}. All results in this section are formally proved in our four shared Lean~4 modules (Section~\ref{sec:formalization}, Table~\ref{tab:lean-map}); we attribute previously established inequalities to their original authors.
+
+\subsection{Sink-SCC reduction and Pin--Frankl bounds}
+
+For a synchronizing DFA $A = (Q, \Sigma, \cdot)$, define its \emph{sink component}
+\[
+  Q_{\mathrm{sink}} := \{q \in Q : \forall p \in Q,\; \exists w \in \Sigma^*,\; p \cdot w = q\}.
+\]
+Since $A$ admits a reset word mapping all states to some $q_0 \in Q$, we have $q_0 \in Q_{\mathrm{sink}}$, so $Q_{\mathrm{sink}}$ is nonempty, closed under all letters, and the restricted automaton $A_{\mathrm{sink}}$ on $Q_{\mathrm{sink}}$ is both strongly connected and synchronizing.
+
+\begin{lemma}[Sink-SCC reduction]\label{lem:scc}
+Let $A$ be a synchronizing DFA on $n = |Q|$ states with sink component $Q_{\mathrm{sink}}$ of size $s = |Q_{\mathrm{sink}}| \ge 1$. Then
+\[
+  \rt(A) \le (n - s)^2 + \rt(A_{\mathrm{sink}}) \le n^2 + \rt(A_{\mathrm{sink}}).
+\]
+\end{lemma}
+
+\begin{proof}
+Each state $p \in Q \setminus Q_{\mathrm{sink}}$ admits a shortest path to $Q_{\mathrm{sink}}$ of length at most $n - s$ (avoiding repeated states outside $Q_{\mathrm{sink}}$). Applying such paths greedily absorbs the $n - s$ states outside $Q_{\mathrm{sink}}$ into $Q_{\mathrm{sink}}$ in at most $(n - s)^2$ letters; appending a shortest reset word of $A_{\mathrm{sink}}$ synchronizes $A$.
+\end{proof}
+
+In any strongly connected DFA on $n$ states, every ordered pair $(p, q) \in Q^2$ is connected by a word of length at most $n - 1$.
+
+\begin{lemma}[Pin--Frankl gap and subinterval replacement bounds~\cite{Frankl1982,Pin1983}]\label{lem:pf}
+For every synchronizing DFA $A$ on $n \ge 1$ states:
+\begin{enumerate}[label=(\alph*), leftmargin=2em]
+  \item For every $r \in \N$ with $r + 1 < n$, $\delta(r) \le \binom{r+2}{2}$.
+  \item Summing from $r = 0$ to $n - 2$ gives $6\,\rt(A) \le n^3 - n$.
+  \item For any integers $0 \le s \le a \le b \le n - 1$ and any rational cap $C \in \Q$ satisfying $\delta(r) \le C$ for all $r \in [a, b)$,
+  \[
+    \sum_{r=s}^{n-2} \delta(r) \le \frac{n^3 - s^3}{6} - \left(\frac{b^3 - a^3}{6} - (b - a) C\right) + n^2.
+  \]
+\end{enumerate}
+\end{lemma}
+
+\subsection{Merge graphs, degree transport, and AP plateau bounds}
+
+For a DFA $A$ on $n$ states and any time $t \in \N$, define the \emph{$t$-merge graph} $G_t = (Q, E_t)$ where distinct states $p \ne q$ are adjacent if there exists a word $w$ of length $|w| \le t$ with $p \cdot w = q \cdot w$. Write $N_t(q)$ for the neighbor set of $q$ in $G_t$, $\deg_t(q) := |N_t(q)|$, $m_t := \min_{q \in Q} \deg_t(q)$, and $\Delta_t := \max_{q \in Q} \deg_t(q)$.
+
+If $S = Q \cdot u$ has size $|S| = n - r$ for a minimum-length corank-$r$ word $u$ ($|u| = \lambda(r)$), then for every $t < \delta(r)$, the set $S$ is an independent set in $G_t$ (otherwise a word $w$ of length at most $t$ merging two states of $S$ would give $|Q \cdot uw| \le n - r - 1$ with $|uw| < \lambda(r+1)$). In particular, every $G_t$-edge incident to $S$ enters $Q \setminus S$, so
+\[
+  |S|\, m_t \le \sum_{q \in S} \deg_t(q) = \sum_{x \in Q \setminus S} |N_t(x) \cap S| \le r \Delta_t.
+\]
+Moreover, if $t < \delta(r)$ for some $r$ with $r + 1 < n$ in a strongly connected DFA, then the edge count of $G_k$ increases by at least $1$ at every step $k < t$ (otherwise $G_k = G_{k+1}$ would be closed under letter preimages and force $\delta(r) \le k$, contradiction), yielding $2t \le \sum_{q \in Q} \deg_t(q) \le n \Delta_t$. When $S$ is independent in $G_t$, counting edges across the cut $(S, Q\setminus S)$ and inside $Q \setminus S$ yields the stronger bound $2t \le 2 r \Delta_t$, i.e., $t \le r \Delta_t$.
+
+\begin{lemma}[Degree transport and AP plateau inequality~\cite{Hong2026a,Borisov2026}]\label{lem:deg-transport}
+Let $A$ be a strongly connected synchronizing DFA on $n$ states.
+\begin{enumerate}[label=(\alph*), leftmargin=2em]
+  \item For every $t \in \N$, $\Delta_t \le D(n-1) + m_{t + n - 1}$.
+  \item For every $r \ge 1$ with $2r < n$ and every integer $M \ge 1$,
+  \[
+    M (n - 2r)\, \delta(r) \le M r (n - r)\, D(n - 1) + r^2 n + M^2 (n - 2r)\, n.
+  \]
+  \item \emph{(Dyadic AP prefix bound~\cite{Borisov2026})} If $q_{\mathrm{sc}} \cdot D(n - 1) \le n$ for an integer $q_{\mathrm{sc}} \ge 1$, $n \ge 4$, and $B \in \N$, then
+  \[
+    \lambda(\lfloor n/2 \rfloor) \le \left(\frac{3B}{16\, q_{\mathrm{sc}}} + \frac{1}{8 \cdot 2^{B+1}}\right) n^3 + \bigl(2 q_{\mathrm{sc}} + 2^{B+1} + 4\bigr) n^2.
+  \]
+\end{enumerate}
+\end{lemma}
+
+\subsection{Whole-block transport and singularity-free block cap}
+
+Fix a word $v \in \Sigma^*$ of corank $C := n - |Q \cdot v|$. Following Hong~\cite{Hong2026b} and Borisov~\cite{Borisov2026}, for a time $t \in \N$ and a state $q \in Q$, let $\Cov_t(v; q)$ be the set of states $y \in Q \cdot v$ whose entire fiber $v^{-1}(y)$ is contained in $\{q\} \cup N_t(q)$, let $B_t(q) := |\Cov_t(v; q)|$, and let $\Delta_t^{\mathrm{blk}} := \max_{q \in Q} B_t(q)$. Every neighbor $p \in N_t(q)$ either belongs to a covered fiber or lies outside a single transversal of $Q \cdot v$, giving $\deg_t(q) \le C + B_t(q)$. Averaging calm block-cover increments over $m$ shifts of length $|v| + n - 1$ yields Borisov's singularity-free block compression cap:
+
+\begin{proposition}[Singularity-free block compression cap~\cite{Borisov2026}]\label{prop:sing-free-cap}
+Let $A$ be a strongly connected synchronizing DFA on $n$ states, let $v \in \Sigma^*$ have corank $C = n - |Q \cdot v|$, and let $r, m \in \N$ satisfy $r + 1 < n$, $m \ge 1$, and $n - C < 2(n - r)$. Write
+\[
+  \Omega := (m + 1)(|v| + n - 1) + 1, \qquad
+  \eta_0 := \bigl(D(2|v| + n - 1) - C\bigr) + \lfloor n/m \rfloor.
+\]
+Then
+\[
+  \delta(r) \le \min\!\left(C^2,\, \frac{nC}{2}\right) + \left(\frac{n}{2} + \min\!\left(C,\, \frac{n}{2}\right)\right) \frac{(n - r)\,\eta_0}{2(n - r) - (n - C)} + \Omega.
+\]
+\end{proposition}
+
+\section{Proof of Theorem~\texorpdfstring{\ref{thm:structural}}{1.3}: Sharpened Corank-Gap Inequalities}\label{sec:structural}
+
+We establish all three parts of Theorem~\ref{thm:structural} directly from linear algebra over $\Q$ and finite-set fiber avoidance (\texttt{PinFranklAndAvoiding.lean}).
+
+\subsection{Subspace stabilization and the source-defect exact-transversal bound}
+
+For any word $w \in \Sigma^*$, let $P_w : \Q^Q \to \Q^Q$ be the linear pushforward operator $(P_w f)(y) := \sum_{q \cdot w = y} f(q)$. Observe that $P_\varepsilon = \mathrm{id}$, $P_{uw} = P_w \circ P_u$, $P_w(\ind_S) = \ind_{S \cdot w}$ whenever $|S \cdot w| = |S|$, and $P_w(\ind_S) = |S| \cdot \ind_{\{q_0\}}$ whenever $w$ resets $Q$ to $q_0$.
+
+\begin{lemma}[Subspace stabilization obstruction]\label{lem:subspace-stab}
+Let $S \subseteq Q$ and let $W \le \Q^Q$ be a subspace with $\dim_\Q W \le d$. Suppose that for every word $w \in \Sigma^*$ of length $|w| \le d + 1$, we have $|S \cdot w| = |S|$ and $\ind_{S \cdot w} - \ind_S \in W$. Then for \emph{every} word $w \in \Sigma^*$ of arbitrary length, $P_w(\ind_S) - \ind_S \in W$.
+\end{lemma}
+
+\begin{proof}
+For each $t \in \N$, define the subspace
+\[
+  V_t := \operatorname{span}_\Q\{\ind_{S \cdot p} - \ind_S : p \in \Sigma^*,\; |p| \le t\}.
+\]
+Clearly $\{0\} = V_0 \le V_1 \le \dots \le V_{d+1} \le W$. Since $\dim_\Q V_0 = 0$ and $\dim_\Q V_{d+1} \le \dim_\Q W \le d$, the chain of $d + 2$ subspaces cannot increase strictly at every step; hence there exists $k \le d$ such that $V_{k+1} = V_k$.
+
+We claim that $V_k$ is $P_a$-invariant for every letter $a \in \Sigma$. Indeed, take any generator $\ind_{S \cdot p} - \ind_S$ of $V_k$ with $|p| \le k$. Since $|p| \le d$, $|pa| \le d + 1$, and $|a| = 1 \le d + 1$, the hypothesis gives $|S \cdot p| = |S \cdot pa| = |S \cdot a| = |S|$, so
+\[
+  P_a(\ind_{S \cdot p} - \ind_S) = \ind_{S \cdot pa} - \ind_{S \cdot a} = (\ind_{S \cdot pa} - \ind_S) - (\ind_{S \cdot a} - \ind_S) \in V_{k+1} = V_k.
+\]
+By linearity, $P_a(V_k) \le V_k$ for all $a \in \Sigma$. Moreover, for every letter $a \in \Sigma$, $\ind_{S \cdot a} - \ind_S \in V_1 \le V_{k+1} = V_k$.
+
+We now prove $P_w(\ind_S) - \ind_S \in V_k$ for all $w \in \Sigma^*$ by induction on $|w|$. The base $w = \varepsilon$ gives $0 \in V_k$. If $P_w(\ind_S) - \ind_S \in V_k$ and $a \in \Sigma$, then
+\[
+  P_{wa}(\ind_S) - \ind_S = P_a\bigl(P_w(\ind_S) - \ind_S\bigr) + \bigl(\ind_{S \cdot a} - \ind_S\bigr) \in P_a(V_k) + V_k \le V_k.
+\]
+Since $V_k \le V_{d+1} \le W$, the claim follows.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:structural}(a)]
+Fix $r \ge 1$ with $r + 1 < n$. Since $A$ is synchronizing and $n \ge 3$, the alphabet $\Sigma$ is nonempty; fix any letter $a_0 \in \Sigma$.
+
+\emph{Case 1: $r < d_1(A)$.} Then $|Q \cdot a_0| \le |U_1(A)| = n - d_1(A) \le n - (r + 1)$, so $\lambda(r + 1) \le 1$, hence $\delta(r) = \lambda(r+1) - \lambda(r) \le 1 \le \lambda(r) + 0 + 1$.
+
+\emph{Case 2: $d_1(A) \le r$.} Set $d := r - d_1(A) \ge 0$, and let $v \in \Sigma^*$ achieve $|v| = \lambda(r)$ and $|Q \cdot v| \le n - r$. Write $S := Q \cdot v$. If $|S| \le n - r - 1$, then $\lambda(r+1) \le |v| = \lambda(r)$, so $\delta(r) = 0$ and the bound holds trivially. Assume therefore that $|S| = n - r \ge 2$. Since $r \ge 1$, $v$ is nonempty, so $S = Q \cdot v \subseteq U_1(A)$.
+
+Suppose for contradiction that $\delta(r) > \lambda(r) + d + 1$, i.e., $\lambda(r) + d + 2 \le \delta(r)$ and hence $2\lambda(r) + d + 1 < \lambda(r + 1)$. Then:
+\begin{enumerate}[label=(\roman*), leftmargin=2em]
+  \item For every word $w \in \Sigma^*$ with $|w| \le d + 1$, we have $|vw| \le \lambda(r) + d + 1 < \lambda(r+1)$ and $|vwv| \le 2\lambda(r) + d + 1 < \lambda(r+1)$, so $|S \cdot w| = |Q \cdot vw| \ge n - r = |S|$ and $|(S \cdot w) \cdot v| = |Q \cdot vwv| \ge n - r = |S|$. Thus $|S \cdot w| = |S|$, $S \cdot w \subseteq U_1(A)$ (as $vw \ne \varepsilon$), and $v$ is injective on $S \cdot w$ with $(S \cdot w) \cdot v = S$ (since $(S \cdot w) \cdot v \subseteq Q \cdot v = S$ and both have size $n - r$). That is, $S \cdot w$ is an exact transversal of the $v$-fibers lying inside $U_1(A)$.
+  \item Since $|a_0 v| = 1 + \lambda(r) < \lambda(r+1)$, we have $|Q \cdot a_0 v| \ge n - r = |S|$. Because $Q \cdot a_0 v \subseteq U_1(A) \cdot v \subseteq Q \cdot v = S$, equality holds: $U_1(A) \cdot v = S$. Hence every $y \in S$ admits at least one preimage $q_y \in U_1(A)$ with $q_y \cdot v = y$.
+\end{enumerate}
+
+Consider the linear map $\Phi : \Q^Q \to \Q^S \times \Q^{Q \setminus U_1(A)}$ defined by
+\[
+  \Phi(z) := \Biggl(\Bigl(\sum_{q \cdot v = y} z(q)\Bigr)_{y \in S},\; \bigl(z(q)\bigr)_{q \in Q \setminus U_1(A)}\Biggr).
+\]
+We claim that $\Phi$ is surjective. Given any target $(f, g) \in \Q^S \times \Q^{Q \setminus U_1(A)}$, define $z \in \Q^Q$ by setting $z(q) := g(q)$ for $q \in Q \setminus U_1(A)$, $z(q_y) := f(y) - \sum_{p \in Q \setminus U_1(A),\, p \cdot v = y} g(p)$ for each chosen preimage $q_y \in U_1(A)$ ($y \in S$, which are pairwise distinct since $q_y \cdot v = y$), and $z(q) := 0$ for all other $q \in U_1(A)$. Then $\Phi(z) = (f, g)$. By rank-nullity,
+\[
+  \dim_\Q (\ker \Phi) = n - |S| - |Q \setminus U_1(A)| = n - (n - r) - d_1(A) = r - d_1(A) = d.
+\]
+
+For every $|w| \le d + 1$, property~(i) shows that $S \cdot w \subseteq U_1(A)$ and that $S \cdot w$ intersects every $v$-fiber $v^{-1}(y)$ ($y \in S$) in exactly one state, just as $S$ itself does (setting $w = \varepsilon$). Therefore $\Phi(\ind_{S \cdot w}) = (\ind_S, 0) = \Phi(\ind_S)$, so $\ind_{S \cdot w} - \ind_S \in \ker \Phi$.
+
+Applying Lemma~\ref{lem:subspace-stab} with $W = \ker \Phi$ yields $P_w(\ind_S) - \ind_S \in \ker \Phi$ for \emph{all} $w \in \Sigma^*$. Let $w_0 \in \Sigma^*$ be a reset word with $Q \cdot w_0 = \{q_0\}$. Then $P_{w_0}(\ind_S) = |S| \cdot \ind_{\{q_0\}}$, so $\Phi(|S| \cdot \ind_{\{q_0\}} - \ind_S) = 0$. Since $|S| = n - r \ge 2$, choose $y \in S \setminus \{q_0 \cdot v\}$. Evaluating the first component of $\Phi(|S| \cdot \ind_{\{q_0\}} - \ind_S)$ at $y$ gives $0 - 1 = 0$, a contradiction.
+\end{proof}
+
+\subsection{Tightness and strict separation family}
+
+\begin{proof}[Proof of Theorem~\ref{thm:structural}(b)]
+Fix $d \ge 1$ and define the binary DFA $\mathcal{S}_d = (Q, \{a, b\}, \cdot)$ on $Q = \{0, 1, \dots, d + 3\}$ ($n = d + 4$ states) by
+\[
+  q \cdot a := \begin{cases} d + 1 & \text{if } q \le d, \\ q & \text{if } q > d, \end{cases}
+  \qquad
+  q \cdot b := \begin{cases} d + 1 & \text{if } q \le d, \\ d + \bigl((q - d + 1) \bmod 4\bigr) & \text{if } q \ge d. \end{cases}
+\]
+On the four-state core $C := \{d, d+1, d+2, d+3\}$, the letter $a$ maps $d \mapsto d+1$ and fixes $d+1, d+2, d+3$, while $b$ acts as the $4$-cycle $d \mapsto d+1 \mapsto d+2 \mapsto d+3 \mapsto d$; thus $\mathcal{S}_d$ restricted to $C$ is the \v{C}ern\'y automaton $\mathcal{C}_4$, while all $d$ source states $\{0, \dots, d-1\}$ map directly to $d+1$ under both $a$ and $b$.
+
+We verify each assertion in turn:
+\begin{itemize}[leftmargin=2em]
+  \item \emph{Synchronization:} Every state maps into $\{d+1, d+2, d+3\}$ under $a$. Tracking this set through $b^3 a b^3 a$ yields $\{d+1, d+2, d+3\} \xrightarrow{b^3} \{d, d+1, d+2\} \xrightarrow{a} \{d+1, d+2\} \xrightarrow{b^3} \{d, d+1\} \xrightarrow{a} \{d+1\}$, so $a b^3 a b^3 a$ resets $\mathcal{S}_d$ to $d + 1$.
+  \item \emph{Source defect:} We have $Q \cdot a = \{d+1, d+2, d+3\}$ and $Q \cdot b = \{d, d+1, d+2, d+3\}$, so $U_1(\mathcal{S}_d) = C$ and $d_1(\mathcal{S}_d) = |\{0, \dots, d-1\}| = d$.
+  \item \emph{Corank length at $r = d + 1$:} Since $|Q \cdot a| = 3 = n - (d+1)$ and $|Q \cdot \varepsilon| = n$, we obtain $\lambda(d + 1) = 1$.
+  \item \emph{Exact corank gap $\delta(d+1) = 3$:} Theorem~\ref{thm:structural}(a) immediately gives
+  \[
+    \delta(d + 1) \le \lambda(d + 1) + \max\bigl((d + 1) - d,\, 0\bigr) + 1 = 1 + 1 + 1 = 3.
+  \]
+  Conversely, we show that every word $w$ of length $|w| \le 3$ has $|Q \cdot w| \ge 3$. This is immediate for $w = \varepsilon$. Any nonempty word starts with $a$ or $b$, and both $Q \cdot a$ and $Q \cdot b$ contain $T_0 := \{d+1, d+2, d+3\}$. Checking all words $u \in \{a, b\}^*$ of length at most $2$ on $T_0$: $T_0 \cdot \varepsilon = T_0$, $T_0 \cdot a = T_0$, $T_0 \cdot b = \{d+2, d+3, d\}$, $T_0 \cdot aa = T_0$, $T_0 \cdot ab = \{d+2, d+3, d\}$, $T_0 \cdot ba = \{d+2, d+3, d+1\}$, and $T_0 \cdot bb = \{d+3, d, d+1\}$, all of cardinality $3$. Hence $|Q \cdot w| \ge 3$ for all $|w| \le 3$, so $\lambda(d+2) \ge 4$ (attained by $a b^2 a$, which sends $T_0 \to \{d+3, d, d+1\} \to \{d+3, d+1\}$), giving $\delta(d+1) = \lambda(d+2) - \lambda(d+1) \ge 3$.
+\end{itemize}
+Therefore $\delta(d+1) = 3 = \lambda(d+1) + ((d+1) - d_1(\mathcal{S}_d)) + 1$, whereas $\lambda(d+1) + (d+1) + 1 = 3 + d$ is strictly weaker by $d$.
+\end{proof}
+
+\subsection{Fiber-multiplicity cheap-gap theorem}
+
+We first record Szyku\l a's avoiding-word lemma~\cite{Szykula2018}, which follows directly from Lemma~\ref{lem:subspace-stab}.
+
+\begin{lemma}[Avoiding-or-compressing word~\cite{Szykula2018}]\label{lem:avoid}
+Let $A$ be a synchronizing DFA on $n$ states, let $F, T \subseteq Q$ be nonempty subsets with $F \subsetneq T$, and assume $|F| \ge 1$. Then there exists a word $w \in \Sigma^*$ of length $|w| \le n - |F|$ such that either $|T \cdot w| < |T|$ or $F \not\subseteq T \cdot w$.
+\end{lemma}
+
+\begin{proof}
+Consider the subspace $W := \{z \in \Q^Q : z(q) = 0 \text{ for all } q \in F,\; \sum_{q \in Q} z(q) = 0\}$. Since $F \subsetneq T \subseteq Q$, choosing one state $q^* \in Q \setminus F$ shows that the coordinate projections on $F$ together with the total sum form $|F| + 1$ linearly independent functionals, so $\dim_\Q W = n - |F| - 1$. If no word of length at most $n - |F| = \dim_\Q W + 1$ compresses $T$ or avoids $F$, then for every $|w| \le \dim_\Q W + 1$ we have $|T \cdot w| = |T|$ and $F \subseteq T \cdot w$, whence $\ind_{T \cdot w} - \ind_T \in W$. By Lemma~\ref{lem:subspace-stab}, $P_{w_0}(\ind_T) - \ind_T \in W$ for a reset word $w_0$ ($Q \cdot w_0 = \{q_0\}$). If $q_0 \notin F$, evaluating at any $q \in F$ gives $0 - 1 = 0$; if $q_0 \in F$, evaluating at $q_0$ gives $|T| - 1 = 0$, contradicting $|T| > |F| \ge 1$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:structural}(c)]
+Let $1 \le r$ with $r + 1 < n$, let $\tau + 1 < n$, and let $v \in \Sigma^*$ satisfy $|v| = \lambda(r)$ and $|Q \cdot v| \le n - r$. Write $F := F_1(v)$ and $k := D_{\mathrm{ns}}(v) = n - |F|$, and assume $|F| \ge 2$ and $k < \delta(\tau)$.
+
+If $|Q \cdot v| \le n - r - 1$, then $\delta(r) = 0$ and the claim holds immediately. Assume therefore that $|Q \cdot v| = n - r$. Since $r \ge 1$, the map $q \mapsto q \cdot v$ is not injective, so at least one fiber has size at least $2$, giving $k = n - |F| \ge 2$. Let $u \in \Sigma^*$ achieve $|u| = \lambda(\tau)$ and $|Q \cdot u| \le n - \tau$, and set $T := Q \cdot u$. Because $\delta(\tau) > k \ge 1$, we have $|T| = n - \tau$, and no word $w$ of length $|w| \le k$ can satisfy $|T \cdot w| < |T|$ (otherwise $|uw| \le \lambda(\tau) + k < \lambda(\tau + 1)$ with $|Q \cdot uw| \le n - \tau - 1$).
+
+We construct a word $w \in \Sigma^*$ of length $|w| \le k$ such that $F \not\subseteq T \cdot w$:
+\begin{itemize}[leftmargin=2em]
+  \item If $F \not\subseteq T$, take $w := \varepsilon$ ($|w| = 0 \le k$).
+  \item If $F \subsetneq T$, Lemma~\ref{lem:avoid} produces $w$ of length $|w| \le n - |F| = k$ with either $|T \cdot w| < |T|$ (impossible) or $F \not\subseteq T \cdot w$.
+  \item If $F = T$, then $|T| = |F| \ge 2$. There must exist a letter $a \in \Sigma$ with $T \cdot a \ne T$; otherwise $T \cdot w_0 \subseteq T$ for a reset word $w_0$, which is compatible with $T \cdot a = T$ only if $|T| = 1$. Since $|T \cdot a| \le |T|$ and $T \cdot a \ne T$, we cannot have $T \subseteq T \cdot a$, so $w := a$ ($|w| = 1 \le k$) satisfies $F = T \not\subseteq T \cdot w$.
+\end{itemize}
+Choose $q^* \in F \setminus (T \cdot w)$ and consider the concatenated word $u w v$. Since $q^* \in F = F_1(v)$, the unique preimage of $y^* := q^* \cdot v \in Q \cdot v$ under $v$ is $q^*$. Because $q^* \notin T \cdot w = Q \cdot uw$, we have $y^* \notin Q \cdot uwv$, while $Q \cdot uwv \subseteq Q \cdot v$. Hence $|Q \cdot uwv| \le |Q \cdot v| - 1 = n - r - 1$, giving
+\[
+  \lambda(r + 1) \le |uwv| \le \lambda(\tau) + k + \lambda(r),
+\]
+so $\delta(r) \le \lambda(\tau) + k = \lambda(\tau) + D_{\mathrm{ns}}(v)$.
+
+Finally, every non-singleton fiber $f = v^{-1}(y)$ satisfies $|f| \ge 2$ and therefore $|f| \le 2(|f| - 1)$. Summing over all fibers of $v$ yields
+\[
+  D_{\mathrm{ns}}(v) = \sum_{|f| \ge 2} |f| \le 2 \sum_{y \in Q \cdot v} \bigl(|v^{-1}(y)| - 1\bigr) = 2(n - |Q \cdot v|).
+\]
+When $|Q \cdot v| = n - r$, this gives $D_{\mathrm{ns}}(v) \le 2r$ and $|F_1(v)| \ge n - 2r$; thus whenever $2r + 2 \le n$ and $2r < \delta(\tau)$, Theorem~\ref{thm:structural}(c) immediately implies Shitov's cheap-gap inequality $\delta(r) \le \lambda(\tau) + 2r$~\cite{Shitov2019}.
+\end{proof}
+
+\section{Proof of Theorem~\texorpdfstring{\ref{thm:asymptotic}}{1.1}: Breaking \texorpdfstring{$\frac{7}{48} n^3$}{(7/48) n cubed} by \texorpdfstring{$10^{-13} n^3$}{10 to the -13 n cubed}}\label{sec:sub-7-48}
+
+We fix the crossover scale $Q := 5 \times 10^{11}$ (\texttt{linearScale}). For a strongly connected synchronizing DFA $A$ on $n$ states, we partition into four exhaustive branches according to short-word and medium-word corank:
+\begin{itemize}[leftmargin=2em]
+  \item \textbf{Branch A:} $n \le Q \cdot D(n - 1)$ (linear short-word corank).
+  \item \textbf{Branch B:} $Q \cdot D(n - 1) \le n$ and $250 \cdot D(\lfloor n^2 / Q \rfloor) < 61 n$ (near-bijective regime, $c_0 < 0.244$).
+  \item \textbf{Branch C:} $Q \cdot D(n - 1) \le n$, $D(\lfloor n^2 / Q \rfloor) \ge 0.244 n$, and the $23$-step dyadic sequence stalls below $0.50012 n$.
+  \item \textbf{Branch D:} $D(\ell_{23}) \ge 0.50012 n$ at length $\ell_{23} \le 2^{24} n^2$.
+\end{itemize}
+Each branch proves $\rt(A) \le (\frac{7}{48} - \frac{121}{10^{15}}) n^3 + K_{\mathrm{br}} n^2$ for an explicit constant $K_{\mathrm{br}} \in \N$.
+
+\subsection{Branch A: Sharpened rational payment certificates and linear crossover}\label{subsec:branch-a}
+
+Define the Shitov prefix weight $W(x) := \frac{1}{16}$ for $x \le \frac{1}{4}$ and $W(x) := x(\frac{1}{2} - x)$ for $x > \frac{1}{4}$, the prefix payment function
+\[
+  p(c, x) := \min\!\bigl(c^2(\tfrac{1}{2} - x),\; 2 \max(x - c, 0)\, W(x)\bigr),
+\]
+and the rational upper-half saving on $[a(c), b(c)] := [\max(\frac{1}{2}, \frac{17}{12} c),\, \frac{1+c}{2}]$,
+\[
+  S_{\mathrm{rat}}(c) := \frac{b(c)^3 - a(c)^3}{6} - c^2\bigl(b(c) - a(c)\bigr).
+\]
+As in~\cite{Borisov2026}, using the rational lower endpoint $\frac{17}{12} c$ eliminates $\sqrt{2}$ from the upper-half block-cap strip while preserving $c^2 \le \frac{1}{2} a(c)^2$ on the strip.
+
+\begin{lemma}[Sharpened rational payment certificate]\label{lem:rat-pay}
+For all $c \in \bigl[\frac{1}{5 \times 10^{11}},\, \frac{1}{2}\bigr]$ and $x \in \bigl[0, \frac{1}{2}\bigr]$,
+\[
+  S_{\mathrm{rat}}(c) - p(c, x) \ge \frac{31}{500 \cdot 5 \times 10^{11}} = \frac{124}{10^{15}}.
+\]
+\end{lemma}
+
+\begin{proof}
+First, eliminating $x$ from $p(c, x)$ yields two uniform bounds valid for all $x \in [0, \frac{1}{2}]$:
+\begin{enumerate}[label=(\roman*), leftmargin=2em]
+  \item Because $W(x) \le \frac{1}{16}$, for $x > c$ we have $p(c, x) \le c^2(\frac{1}{2} - x)$ and $8 c^2 p(c, x) \le c^2(x - c)$, so summing gives $p(c, x) \le \frac{c^2(1/2 - c)}{1 + 8 c^2} \le c^2(\frac{1}{2} - c)$ (and $p(c, x) \le 0$ for $x \le c$).
+  \item For $c \in [\frac{1}{3}, \frac{1}{2}]$ and $x \in (c, \frac{1}{2}]$, we have $x > \frac{1}{4}$, so $2(x - c) W(x) = 2x(x - c)(\frac{1}{2} - x) \le (x - c)(\frac{1}{2} - x) \le \frac{1}{4}(\frac{1}{2} - c)^2$ by AM--GM.
+\end{enumerate}
+For $c \le \frac{6}{17}$, $a(c) = \frac{1}{2}$ and $S_{\mathrm{rat}}(c) = \frac{3c + 3c^2 - 23 c^3}{48}$. We split into five subintervals:
+\begin{itemize}[leftmargin=2em]
+  \item $c \in \bigl[\frac{1}{5 \times 10^{11}},\, \frac{1}{1000}\bigr]$: Using $p(c, x) \le c^2(\frac{1}{2} - c)$ gives
+  \[
+    S_{\mathrm{rat}}(c) - p(c, x) \ge \frac{c(3 - 21 c - 23 c^2)}{48} \ge \frac{31}{500}\, c \ge \frac{124}{10^{15}},
+  \]
+  since $3 - 21 c - 23 c^2 \ge 3 - 0.021 - 0.000023 > 2.976 = \frac{48 \cdot 31}{500}$ for $c \le \frac{1}{1000}$.
+  \item $c \in \bigl(\frac{1}{1000}, \frac{1}{10}\bigr]$: Here $3 - 21 c - 23 c^2 \ge 3 - 2.1 - 0.23 = \frac{67}{100}$, so $S_{\mathrm{rat}}(c) - p(c, x) \ge \frac{67}{4{,}800{,}000} > \frac{124}{10^{15}}$.
+  \item $c \in \bigl(\frac{1}{10}, \frac{1}{3}\bigr]$: Using $p(c, x) \le \frac{c^2(1/2 - c)}{1 + 8c^2}$, clearing the positive denominator $48(1 + 8c^2)$ and rewriting in Bernstein coordinates $t = \frac{30}{7}(c - \frac{1}{10})$, $u = \frac{30}{7}(\frac{1}{3} - c)$ ($t, u \ge 0$, $t + u = 1$) expresses the numerator of $S_{\mathrm{rat}}(c) - \frac{c^2(1/2-c)}{1+8c^2} - \frac{1}{5000}$ as a degree-$5$ Bernstein polynomial with strictly positive coefficients, giving $S_{\mathrm{rat}}(c) - p(c, x) \ge \frac{1}{5000}$.
+  \item $c \in \bigl(\frac{1}{3}, \frac{6}{17}\bigr]$: Using $p(c, x) \le \frac{1}{4}(\frac{1}{2} - c)^2$, the degree-$3$ Bernstein expansion on $[\frac{1}{3}, \frac{6}{17}]$ has positive coefficients above $\frac{1}{400}$.
+  \item $c \in \bigl(\frac{6}{17}, \frac{1}{2}\bigr]$: Here $a(c) = \frac{17}{12} c$, and the degree-$3$ Bernstein expansion of $S_{\mathrm{rat}}(c) - \frac{1}{4}(\frac{1}{2} - c)^2 - \frac{55}{82944}$ on $[\frac{6}{17}, \frac{1}{2}]$ is
+  \[
+    \left(\frac{265}{78608} - \frac{55}{82944}\right) u^3 + 3\left(\frac{565}{166464} - \frac{55}{82944}\right) t u^2 + 3\left(\frac{235}{117504} - \frac{55}{82944}\right) t^2 u \ge 0,
+  \]
+  yielding $S_{\mathrm{rat}}(c) - p(c, x) \ge \frac{55}{82944} > \frac{124}{10^{15}}$. \qedhere
+\end{itemize}
+\end{proof}
+
+We likewise verify above half-rank that for $c \in [\frac{1}{2}, \frac{505}{1000}]$, the upper-half block saving on $[\frac{17}{12} c, \frac{1+c}{2}]$ plus Pin--Frankl saving above $c$ is at least $\frac{55}{82944}$ (via a positive degree-$3$ Bernstein expansion on $[\frac{1}{2}, \frac{505}{1000}]$), while for $c > \frac{505}{1000}$ plain Pin--Frankl from $c$ to $1$ already saves $\frac{c^3 - 1/8}{6} \ge \frac{1}{1600} > \frac{124}{10^{15}}$.
+
+\begin{proposition}[Branch A]\label{prop:branch-a}
+Let $B_A := 2^{10^{31}}$ and $K_A := 8(10^{31} + 1) B_A + 8$. Every strongly connected synchronizing DFA $A$ on $n \ge 1$ states satisfying $n \le Q \cdot D(n - 1)$ obeys
+\[
+  \rt(A) \le \left(\frac{7}{48} - \frac{121}{10^{15}}\right) n^3 + K_A\, n^2.
+\]
+\end{proposition}
+
+\begin{proof}
+Set $\varepsilon_{\mathrm{den}} := 10^{15}$ and $J = M := 10^{31}$. If $n < 10\,\varepsilon_{\mathrm{den}}$, then $n \le K_A$, so Pin--Frankl gives $\rt(A) \le n^3 \le K_A n^2$. Assume $n \ge 10\,\varepsilon_{\mathrm{den}}$. Applying dyadic stability averaging along $\ell_0 = n - 1$, $\ell_{k+1} = 2\ell_k + (n - 1)$ for $J = 10^{31}$ steps produces a word $v$ of length $|v| \le B_A (2n - 1)$ and corank $C = n - |Q \cdot v| \ge D(n - 1) \ge n / Q$ satisfying the stability bound $D(2|v| + n - 1) - C \le \lfloor n / J \rfloor$.
+
+Writing $c := C / n \ge 1 / Q$ and $\Omega := (M + 1)(|v| + n - 1) + 1$, the unified word-cap engine (\texttt{resetThreshold\_le\_wordCap\_saving}) invokes Proposition~\ref{prop:sing-free-cap} across the trimmed strip $[\max(1/2,\, 17c/12),\, (1+c)/2 - 1/\varepsilon_{\mathrm{den}}]$ (for $c \le 1/2$, and analogously above $1/2$) and combines it with the sub-half prefix anchor (choosing either direct block-cap payment or Shitov cheap-gap payment via Theorem~\ref{thm:structural}(c)). By Lemma~\ref{lem:rat-pay}, the saving $\mu = \frac{124}{10^{15}}$ absorbs the strip-trimming error $\frac{8}{25\,\varepsilon_{\mathrm{den}}} = \frac{0.32}{10^{15}}$ and the stability/calm error $\theta = (\frac{1}{J} + \frac{1}{M})\frac{\varepsilon_{\mathrm{den}}}{2} = \frac{1}{10^{16}} = \frac{0.1}{10^{15}}$, leaving
+\[
+  \frac{7}{48} - \frac{124}{10^{15}} + \frac{8}{25 \cdot 10^{15}} + \frac{1}{10^{16}}
+  = \frac{7}{48} - \frac{123.58}{10^{15}} < \frac{7}{48} - \frac{121}{10^{15}},
+\]
+while all additive length and rounding overheads $(n + 1)\Omega + 8n^2$ are bounded by $K_A n^2$.
+\end{proof}
+
+\subsection{Branch B: Widened \texorpdfstring{$(9/20)$}{(9/20)}-regular near-bijective preimage lifting}\label{subsec:branch-b}
+
+\begin{lemma}[Geometric $(9/20)$-regular merge scale]\label{lem:reg-scale}
+Let $A$ be a strongly connected synchronizing DFA on $n \ge 800\, Q^2 = 2 \times 10^{26}$ states with $Q \cdot D(n - 1) \le n$. Suppose there exists $r$ with $r + 1 < n$ and $\delta(r) > \lfloor n^2 / Q \rfloor$. Then there exists a length $L_{\mathrm{reg}}$ with $Q(n - 1) \le L_{\mathrm{reg}} \le \lfloor n^2 / Q \rfloor$ such that
+\[
+  9\,\Delta_{L_{\mathrm{reg}}} \le 20\, m_{L_{\mathrm{reg}}} \qquad \text{and} \qquad \Delta_{L_{\mathrm{reg}}} \ge 1.
+\]
+\end{lemma}
+
+\begin{proof}
+Set $t_0 := \lfloor \frac{19 n^2}{20 Q} \rfloor + 1$ and $t_j := t_0 + j(n - 1)$ for $0 \le j \le 19 Q$. Because $n \ge 800 Q^2$, we have $Q(n - 1) \le t_0 \le t_{19Q} \le \lfloor n^2 / Q \rfloor < \delta(r)$. Since $2 t_0 > \frac{19}{10 Q} n^2$ and $2 t_0 \le n \Delta_{t_0}$, it follows that $19 n < 10 Q \Delta_{t_0}$, so in particular $\Delta_{t_j} \ge \Delta_{t_0} \ge 1$ and $19 D(n - 1) \le \frac{19 n}{Q} < 10 \Delta_{t_j}$ for every $j$.
+
+If $20 \Delta_{t_j} < 19 \Delta_{t_{j+1}}$ held for all $0 \le j < 19 Q$, then $\Delta_{t_{19Q}} > (\frac{20}{19})^{19Q} \Delta_{t_0} > 10 Q \Delta_{t_0} / 19 > n$, contradicting $\Delta_{t_{19Q}} \le n$. Hence there exists $j < 19 Q$ with $19 \Delta_{t_{j+1}} \le 20 \Delta_{t_j}$. Applying degree transport (Lemma~\ref{lem:deg-transport}(a)), $\Delta_{t_j} \le D(n - 1) + m_{t_{j+1}} < \frac{10}{19} \Delta_{t_j} + m_{t_{j+1}}$, so $9 \Delta_{t_j} < 19 m_{t_{j+1}}$. Combining with $19 \Delta_{t_{j+1}} \le 20 \Delta_{t_j}$ yields $9 \Delta_{t_{j+1}} \le 20 m_{t_{j+1}}$. Setting $L_{\mathrm{reg}} := t_{j+1}$ completes the proof.
+\end{proof}
+
+Recall Borisov's common-neighbor preimage lift (\texttt{exists\_commonNeighbor\_preimage\_lift}): if $u$ and $y$ are adjacent in $G_L$ (say $u \cdot w = y \cdot w$ with $|w| \le L$), then for every $z \in N_t(u)$, any $w$-preimage of $z \cdot w$ is adjacent to both $u$ and $y$ in $G_{t + L}$; excluding at most $D(L)$ states collapsed by $w$ leaves at least $m_t - D(L)$ common neighbors of $u$ and $y$ in $G_{t+L}$.
+
+\begin{proposition}[Branch B]\label{prop:branch-b}
+Set $K_B := 800\, Q^2 = 2 \times 10^{26}$. Every strongly connected synchronizing DFA $A$ on $n \ge 1$ states satisfying $Q \cdot D(n - 1) \le n$ and $250 \cdot D(\lfloor n^2 / Q \rfloor) < 61 n$ obeys
+\[
+  \rt(A) \le \left(\frac{7}{48} - \frac{121}{10^{15}}\right) n^3 + K_B\, n^2.
+\]
+\end{proposition}
+
+\begin{proof}
+If $n < K_B$, Pin--Frankl immediately gives $\rt(A) \le n^3 \le K_B n^2$. Assume $n \ge K_B$. We claim that for every $r \in [\lfloor n/2 \rfloor, \lfloor 0.501 n \rfloor)$,
+\[
+  \delta(r) \le \lfloor 0.1246\, n^2 \rfloor + 1.
+\]
+Suppose for contradiction that $\delta(r) \ge \lfloor 0.1246\, n^2 \rfloor + 2$. In particular $\delta(r) > \lfloor n^2 / Q \rfloor$, so Lemma~\ref{lem:reg-scale} gives $L_{\mathrm{reg}} \le \lfloor n^2 / Q \rfloor$ with $9 \Delta_{L_{\mathrm{reg}}} \le 20 m_{L_{\mathrm{reg}}}$ and $\Delta_{L_{\mathrm{reg}}} \ge 1$.
+
+Select a calm time $t_{\mathrm{out}} := \lfloor 0.1242 n^2 \rfloor + j(n - 1 + L_{\mathrm{reg}})$ ($0 \le j < 10{,}000$) such that $\Delta_{t_{\mathrm{out}} + n - 1 + L_{\mathrm{reg}}} - \Delta_{t_{\mathrm{out}}} \le \lfloor n / 10{,}000 \rfloor$, and set $t_{\mathrm{mid}} := t_{\mathrm{out}} + n - 1$ and $T := t_{\mathrm{mid}} + L_{\mathrm{reg}}$. Since $20{,}000\, L_{\mathrm{reg}} \le n^2 / 10{,}000$, we have $T < \delta(r)$, so a minimum-length corank-$r$ image $S$ of size $|S| = n - r$ is independent in $G_T$ (and hence also in $G_{L_{\mathrm{reg}}}$ and $G_{t_{\mathrm{out}}}$). Using $r \le 0.501 n$ and $t_{\mathrm{out}} \le r \Delta_{t_{\mathrm{out}}}$ together with degree transport $\Delta_{t_{\mathrm{out}}} \le D(n-1) + m_{t_{\mathrm{mid}}}$ and $Q \cdot D(n - 1) \le n$ yields:
+\begin{enumerate}[label=(\arabic*), leftmargin=2em]
+  \item $2478\, n \le 10{,}000\, m_{t_{\mathrm{mid}}}$ (i.e., $m_{t_{\mathrm{mid}}} \ge 0.2478\, n$).
+  \item $2000\, \Delta_T \le 2001\, m_{t_{\mathrm{mid}}}$ (from $\Delta_T \le m_{t_{\mathrm{mid}}} + D(n - 1) + \lfloor n / 10{,}000 \rfloor$).
+  \item $19\, m_{t_{\mathrm{mid}}} \le 1239\, \bigl(m_{t_{\mathrm{mid}}} - D(L_{\mathrm{reg}})\bigr)$ (since $D(L_{\mathrm{reg}}) \le D(\lfloor n^2 / Q \rfloor) < \frac{61}{250} n = 0.244 n$, and $1239 \cdot 2440 = 3{,}023{,}160 = 1220 \cdot 2478$).
+\end{enumerate}
+Let $A_{\mathrm{adj}} := \{y \in Q \setminus S : N_{L_{\mathrm{reg}}}(y) \cap S \ne \emptyset\}$. Double-counting $G_{L_{\mathrm{reg}}}$-edges incident to $S$ gives $|S|\, m_{L_{\mathrm{reg}}} \le |A_{\mathrm{adj}}|\, \Delta_{L_{\mathrm{reg}}}$; multiplying by $20$ and applying $9 \Delta_{L_{\mathrm{reg}}} \le 20 m_{L_{\mathrm{reg}}}$ (cancelling $\Delta_{L_{\mathrm{reg}}} \ge 1$) yields $9 |S| \le 20 |A_{\mathrm{adj}}|$.
+
+For every $y \in A_{\mathrm{adj}}$, choosing $u \in N_{L_{\mathrm{reg}}}(y) \cap S$ and applying common-neighbor preimage lifting yields at least $m_{t_{\mathrm{mid}}} - D(L_{\mathrm{reg}})$ common neighbors of $y$ and $u$ in $G_T$; since $S$ is independent in $G_T$, all these neighbors lie in $Q \setminus S$. Summing cross-edges from $S$ and internal edges inside $Q \setminus S$ over $x \in Q \setminus S$ yields
+\[
+  |S|\, m_{t_{\mathrm{mid}}} + |A_{\mathrm{adj}}|\,\bigl(m_{t_{\mathrm{mid}}} - D(L_{\mathrm{reg}})\bigr) \le \sum_{x \in Q \setminus S} \deg_T(x) \le r \Delta_T.
+\]
+Using $9 |S| \le 20 |A_{\mathrm{adj}}|$, $19 m_{t_{\mathrm{mid}}} \le 1239 (m_{t_{\mathrm{mid}}} - D(L_{\mathrm{reg}}))$, $499 r \le 501 |S|$, and $2000 \Delta_T \le 2001 m_{t_{\mathrm{mid}}}$ gives
+\[
+  24{,}901{,}098{,}000\, |S|\, m_{t_{\mathrm{mid}}} \le 24{,}841{,}974{,}780\, |S|\, m_{t_{\mathrm{mid}}},
+\]
+which contradicts $|S|\, m_{t_{\mathrm{mid}}} \ge 1$.
+
+With $\delta(r) \le 0.1246\, n^2 + 1$ established across $[\lfloor n/2 \rfloor, \lfloor 0.501 n \rfloor)$, applying Lemma~\ref{lem:pf}(c) on the upper half together with the $38$-bin dyadic prefix bound (Lemma~\ref{lem:deg-transport}(c) at $q_{\mathrm{sc}} = Q = 5 \times 10^{11}$ and $B = 38$, whose cubic coefficient is $\frac{3 \cdot 38}{16 Q} + \frac{1}{8 \cdot 2^{39}} < 1.45 \times 10^{-11}$) saves
+\[
+  \frac{0.501^3 - 0.5^3}{6} - 0.001 \cdot 0.1246 - 1.45 \times 10^{-11} > 6.5 \times 10^{-7} > \frac{121}{10^{15}},
+\]
+while all quadratic remainder terms are strictly below $K_B n^2$.
+\end{proof}
+
+\subsection{Branches C \& D: The \texorpdfstring{$23$}{23}-step (\texorpdfstring{$118$}{118}-sub-bin) fixed-strip schedule}\label{subsec:branches-cd}
+
+Now suppose $Q \cdot D(n - 1) \le n$ and $D(\lfloor n^2 / Q \rfloor) \ge 0.244\, n$. Define the dyadic length sequence
+\[
+  \ell_0 := \lfloor n^2 / Q \rfloor, \qquad \ell_{k+1} := 2\ell_k + (n - 1) \qquad (0 \le k \le 23).
+\]
+By induction, $\ell_k \le 2^k (\frac{n^2}{Q} + n)$. Set $K_{CD} := 10^{15}$ (\texttt{scheduleQuadConst}); for $n < K_{CD}$, Pin--Frankl gives $\rt(A) \le n^3 \le K_{CD} n^2$. Assume $n \ge K_{CD}$.
+
+Whenever we know that at some step $k \in \{0, \dots, 22\}$ the normalized corank $c := D(\ell_k)/n$ satisfies $c_{\mathrm{lo}} \le c \le c_{\mathrm{hi}}$ while the next step satisfies $D(\ell_{k+1})/n \le c_{\mathrm{next}}$, a word $v$ realizing $D(\ell_k)$ has stability defect at most $(c_{\mathrm{next}} - c_{\mathrm{lo}}) n$ and length at most $2^k(\frac{n^2}{Q} + n)$. On any upper-half strip $[u_A, u_B] \subseteq [\frac{1}{2}, \frac{1+c_{\mathrm{lo}}}{2})$ with calm-averaging parameter $m \ge 1$, Proposition~\ref{prop:sing-free-cap} yields a uniform cap $\delta(r) \le \kappa \cdot n^2 + O(n)$ where
+\[
+  \kappa := c_{\mathrm{hi}}^2 + \left(\frac{1}{2} + c_{\mathrm{hi}}\right) \frac{(1 - u_A)\bigl((c_{\mathrm{next}} - c_{\mathrm{lo}}) + 1/m\bigr)}{1 + c_{\mathrm{lo}} - 2 u_B} + \frac{(m + 1)\, 2^k}{Q}.
+\]
+Combining this strip saving via Lemma~\ref{lem:pf}(c) with the $38$-bin dyadic prefix bound (Lemma~\ref{lem:deg-transport}(c), cubic coefficient $p_{38} := \frac{3 \cdot 38}{16 Q} + \frac{1}{8 \cdot 2^{39}}$) produces the net cubic coefficient
+\[
+  \frac{7}{48} + p_{38} - \left(\frac{u_B^3 - u_A^3}{6} - (u_B - u_A)\, \kappa\right) \le \frac{7}{48} - \frac{121}{10^{15}}
+\]
+and total quadratic overhead strictly below $K_{CD} n^2$ (since $2^{23}(m+1) \ll K_{CD}$).
+
+We step through the calibrated threshold sequence $0.24400 = c_0 < c_1 < \dots < c_{23} = 0.50012$ listed in Table~\ref{tab:schedule}. At each step $k = 0, \dots, 22$, we branch on whether $D(\ell_{k+1}) \ge c_{k+1} n$:
+\begin{itemize}[leftmargin=2em]
+  \item \textbf{Branch C (stall at step $k$):} If $D(\ell_{k+1}) < c_{k+1} n$, then $c_k n \le D(\ell_k) \le D(\ell_{k+1}) < c_{k+1} n$. We partition $[c_k, c_{k+1}]$ into $4$ sub-bins (for $0 \le k \le 9$) or $6$ sub-bins (for $10 \le k \le 22$), yielding $118$ sub-bins in total; every sub-bin is certified by exact rational arithmetic (\texttt{fixedStripNetCubic} $\le \frac{7}{48} - \frac{121}{10^{15}}$ in \texttt{BelowSevenFortyEight.lean}).
+  \item \textbf{Branch D (all $23$ steps advance):} If $D(\ell_{23}) \ge 0.50012 n$, then $\lambda(\lceil 0.50012 n \rceil) \le \ell_{23} \le 2^{24} n^2$ and plain Pin--Frankl on $[\lceil 0.50012 n \rceil, n - 1)$ yields
+  \[
+    \rt(A) \le \frac{1 - 0.50012^3}{6} n^3 + K_{CD} n^2 < \left(\frac{7}{48} - 1.5 \times 10^{-5}\right) n^3 + K_{CD} n^2.
+  \]
+\end{itemize}
+
+\begin{table}[ht]
+\centering
+\caption{The $23$-step ($118$-sub-bin) fixed-strip doubling schedule for Branches~C \& D ($Q = 5 \times 10^{11}$, $38$-bin dyadic prefix, $K_{CD} = 10^{15}$). Every sub-bin certifies net cubic coefficient at most $\frac{7}{48} - \frac{121}{10^{15}}$.}
+\label{tab:schedule}
+\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{@{}rrccl@{\hspace{0.9em}}rrccl@{}}
+\toprule
+$k$ & $[c_k, c_{k+1}]$ & Sub & $[u_A, u_B]$ range & $m$ range & $k$ & $[c_k, c_{k+1}]$ & Sub & $[u_A, u_B]$ range & $m$ range \\
+\midrule
+0 & $[0.24400, 0.28380]$ & 4 & $[0.52027, 0.56105]$ & $943718$--$1069548$ & 12 & $[0.46719, 0.47305]$ & 6 & $[0.69888, 0.71813]$ & $23376$--$30793$ \\
+1 & $[0.28380, 0.31765]$ & 4 & $[0.55207, 0.58914]$ & $703505$--$804886$ & 13 & $[0.47305, 0.47816]$ & 6 & $[0.70354, 0.72237]$ & $16932$--$22724$ \\
+2 & $[0.31765, 0.34616]$ & 4 & $[0.57905, 0.61281]$ & $522195$--$604017$ & 14 & $[0.47816, 0.48263]$ & 6 & $[0.70760, 0.72608]$ & $12243$--$16745$ \\
+3 & $[0.34616, 0.37009]$ & 4 & $[0.60177, 0.63267]$ & $386173$--$452180$ & 15 & $[0.48263, 0.48653]$ & 6 & $[0.71362, 0.72931]$ & $8839$--$12316$ \\
+4 & $[0.37009, 0.39017]$ & 4 & $[0.62084, 0.64934]$ & $284607$--$337780$ & 16 & $[0.48653, 0.48992]$ & 6 & $[0.71725, 0.73213]$ & $6603$--$9046$ \\
+5 & $[0.39017, 0.40706]$ & 4 & $[0.63684, 0.66335]$ & $209086$--$251828$ & 17 & $[0.48992, 0.49284]$ & 6 & $[0.71993, 0.73455]$ & $4758$--$6625$ \\
+6 & $[0.40706, 0.42133]$ & 4 & $[0.65031, 0.67520]$ & $153168$--$187442$ & 18 & $[0.49284, 0.49531]$ & 6 & $[0.72223, 0.73660]$ & $3422$--$4837$ \\
+7 & $[0.42133, 0.43344]$ & 4 & $[0.66171, 0.68525]$ & $111922$--$139283$ & 19 & $[0.49531, 0.49732]$ & 6 & $[0.72643, 0.73827]$ & $2510$--$3516$ \\
+8 & $[0.43344, 0.44378]$ & 4 & $[0.67139, 0.69383]$ & $81583$--$103347$ & 20 & $[0.49732, 0.49884]$ & 6 & $[0.72869, 0.73953]$ & $1841$--$2540$ \\
+9 & $[0.44378, 0.45265]$ & 4 & $[0.67967, 0.70119]$ & $59340$--$76569$ & 21 & $[0.49884, 0.49981]$ & 6 & $[0.72993, 0.73734]$ & $1385$--$1595$ \\
+10 & $[0.45265, 0.46045]$ & 6 & $[0.68627, 0.70767]$ & $42817$--$56321$ & 22 & $[0.49981, 0.50012]$ & 6 & $[0.73342, 0.73759]$ & $1012$--$1129$ \\
+11 & $[0.46045, 0.46719]$ & 6 & $[0.69353, 0.71326]$ & $32216$--$41668$ & \multicolumn{5}{l}{\textbf{Branch D:} $D(\ell_{23}) \ge 0.50012n$, saves $> 1.5\times 10^{-5}n^3$} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Synthesis and sink-SCC transfer}
+
+\begin{proof}[Proof of Theorem~\ref{thm:asymptotic}]
+Set $K_{\mathrm{sc}} := \max(K_A, \max(K_B, K_{CD}))$. Combining Propositions~\ref{prop:branch-a} and~\ref{prop:branch-b} with Branches~C and~D proves part~(a) for every strongly connected synchronizing DFA. For an arbitrary synchronizing DFA $A$ on $n$ states, let $A_{\mathrm{sink}}$ be its sink component on $s \le n$ states. By Lemma~\ref{lem:scc} and part~(a),
+\[
+  \rt(A) \le n^2 + \rt(A_{\mathrm{sink}})
+  \le n^2 + \left(\frac{7}{48} - \frac{121}{10^{15}}\right) s^3 + K_{\mathrm{sc}}\, s^2
+  \le \left(\frac{7}{48} - \frac{121}{10^{15}}\right) n^3 + (K_{\mathrm{sc}} + 1)\, n^2,
+\]
+proving part~(b). Finally, for $n \ge N_0 := 10^{15}(K_{\mathrm{sc}} + 1)$, we have $(K_{\mathrm{sc}} + 1) n^2 \le \frac{1}{10^{15}} n^3$, so
+\[
+  \rt(A) \le \left(\frac{7}{48} - \frac{120}{10^{15}}\right) n^3 \le \left(\frac{7}{48} - 10^{-13}\right) n^3,
+\]
+establishing part~(c).
+\end{proof}
+
+\section{Proof of Theorem~\texorpdfstring{\ref{thm:explicit}}{1.2}: Unconditional All-\texorpdfstring{$n$}{n} Bound \texorpdfstring{$\frac{41}{250} n^3 + 42 n^2$}{(41/250) n cubed + 42 n squared}}\label{sec:explicit}
+
+To obtain a tight cubic constant ($0.164$) together with a small quadratic remainder ($41 n^2$ strongly connected, $42 n^2$ general) valid for \emph{every} $n \ge 1$, we avoid large-scale dyadic words altogether and rely exclusively on linear-length words $\ell_k = (2^{k+1} - 1)(n - 1)$ for $0 \le k \le 5$, formalized in \texttt{ExplicitSmallRemainderBound.lean}.
+
+For $1 \le n \le 15{,}375$, Pin--Frankl (Lemma~\ref{lem:pf}(b)) immediately gives
+\[
+  \rt(A) \le \frac{n^3}{6} = \frac{41}{250} n^3 + \frac{1}{375} n^3 \le \frac{41}{250} n^3 + \frac{15{,}375}{375} n^2 = \frac{41}{250} n^3 + 41 n^2.
+\]
+Henceforth assume $A$ is strongly connected and $n \ge 15{,}376$.
+
+\subsection{Zero-overhead Shitov anchor and single-crossover prefix bound}
+
+First, we extract a standalone Shitov prefix-anchor dichotomy from Theorem~\ref{thm:structural}(c) with minimal quadratic remainder (\texttt{exists\_shitov\_prefix\_anchor}):
+
+\begin{lemma}[Zero-overhead Shitov prefix anchor]\label{lem:shitov-anchor}
+Let $A$ be a synchronizing DFA on $n \ge 2$ states and let $v \in \Sigma^*$ have corank $C = n - |Q \cdot v| \le \lfloor n/2 \rfloor$. Write $c := C / n$. Then there exists an integer $\rho \le \lfloor n/2 \rfloor$ such that $\lambda(\rho) \le n^2$ and
+\[
+  \lambda(\lfloor n/2 \rfloor) \le 2 \max\!\left(\frac{\rho}{n} - c,\, 0\right) W\!\left(\frac{\rho}{n}\right) n^3 + \frac{n}{2} |v| + n^2.
+\]
+\end{lemma}
+
+\begin{proof}
+Let $\rho$ be the largest index in $[0, \lfloor n/2 \rfloor]$ with $\lambda(\rho) \le n^2$ (well defined since $\lambda(0) = 0$). If $\rho \le C$, then $\lambda(\lfloor n/2 \rfloor)$ is bounded directly by summing cheap gaps from $C$ upward (or if $\rho = \lfloor n/2 \rfloor$, $\lambda(\lfloor n/2 \rfloor) \le n^2$). In general, let $\tau \in [0, \lfloor n/2 \rfloor)$ maximize $\delta(\tau)$ on $[0, \lfloor n/2 \rfloor)$ subject to $\lambda(\tau) \le n^2$; for every $r \in [C, \rho)$ with $2r < n$, either $2r < \delta(\tau)$ so Shitov's cheap-gap bound gives $\delta(r) \le \lambda(\tau) + 2r \le n^2 + 2r$, or $\delta(r)$ is bounded by $\delta(\tau)$ and telescoping against $|v|$ yields the stated Shitov weight $2 \max(\rho/n - c, 0) W(\rho/n) n^3$ plus at most $\frac{n}{2} |v| + n^2$ (using $|v| \le v_f (n - 1)$ when applied below).
+\end{proof}
+
+Fix a short-word upper bound $D(n - 1) \le \frac{d_{\mathrm{hi}}}{1000} n$, a word $v$ of length $|v| \le v_f (n - 1)$ and corank $C \ge \frac{c_{\mathrm{lo}}}{1000} n$ (with $C \le \lfloor n/2 \rfloor$), a crossover threshold $p^* \in [c_{\mathrm{lo}}, 500]$, an AP step count $M \ge 1$, an endpoint $p_{\mathrm{end}} \in [p^*, 500]$, and a contiguous list of AP bins $\mathcal{B} = [(b_0, b_1), \dots, (b_{L-1}, b_L)]$ partitioning $[p^*, p_{\mathrm{end}}]$ with $b_L < 500$ if $\mathcal{B}$ is nonempty.
+
+Let $x^* := p^*/1000$, $c_0 := c_{\mathrm{lo}}/1000$, and $a := \max(c_0, \frac{1}{4})$. To ensure $x \mapsto 2 \max(x - c_0, 0) W(x)$ is maximized at $x = x^*$ over $[0, x^*]$, observe that on $[0, \frac{1}{4}]$ it is linear and nondecreasing, while for $x^* > \frac{1}{4}$ and any $x \in [a, x^*]$, writing
+\[
+  g(x) := -2\bigl((x^*)^2 + x^* x + x^2\bigr) + (1 + 2 c_0)(x^* + x) - c_0,
+\]
+we have $2(x^* - c_0) x^*(\frac{1}{2} - x^*) - 2(x - c_0) x(\frac{1}{2} - x) = (x^* - x)\, g(x)$, together with the exact concave identity
+\[
+  (x^* - a)\, g(x) = (x^* - x)\, g(a) + (x - a)\, g(x^*) + 2(x^* - a)(x - a)(x^* - x).
+\]
+Thus $g(a) \ge 0$ and $g(x^*) \ge 0$ (\texttt{crossoverMonoOk}) imply $g(x) \ge 0$ throughout $[a, x^*]$.
+
+\begin{proposition}[Single-crossover prefix bound]\label{prop:crossover-prefix}
+Under the hypotheses above (with $n \ge 15{,}376$ and \texttt{crossoverMonoOk} holding for $(c_{\mathrm{lo}}, p^*)$), define for each bin $(b_{\mathrm{lo}}, b_{\mathrm{hi}}) \in \mathcal{B}$ the AP cap
+\[
+  \gamma(b_{\mathrm{hi}}) := \frac{M \frac{b_{\mathrm{hi}}}{1000}(1 - \frac{b_{\mathrm{hi}}}{1000}) \frac{d_{\mathrm{hi}}}{1000} + (\frac{b_{\mathrm{hi}}}{1000})^2}{M (1 - 2 \frac{b_{\mathrm{hi}}}{1000})}.
+\]
+Set
+\begin{align*}
+  C_{\mathrm{sh}} &:= 2 \max(x^* - c_0, 0)\, W(x^*), \qquad Q_{\mathrm{sh}} := \frac{v_f}{2} + 1, \\
+  C_{\mathrm{ap}} &:= \sum_{(b_{\mathrm{lo}}, b_{\mathrm{hi}}) \in \mathcal{B}} \frac{b_{\mathrm{hi}} - b_{\mathrm{lo}}}{1000}\, \gamma(b_{\mathrm{hi}}) + \frac{\frac{1}{8} - (p_{\mathrm{end}}/1000)^3}{6}, \\
+  Q_{\mathrm{ap}} &:= \frac{3}{2} + \sum_{(b_{\mathrm{lo}}, b_{\mathrm{hi}}) \in \mathcal{B}} \!\left(\gamma(b_{\mathrm{hi}}) + M \frac{b_{\mathrm{hi}} - b_{\mathrm{lo}}}{1000} + \frac{M}{15{,}376}\right).
+\end{align*}
+Then $\lambda(\lfloor n/2 \rfloor) \le \max(C_{\mathrm{sh}}, C_{\mathrm{ap}})\, n^3 + \max(Q_{\mathrm{sh}}, Q_{\mathrm{ap}})\, n^2$.
+\end{proposition}
+
+\begin{proof}
+Let $\rho \le \lfloor n/2 \rfloor$ be the anchor from Lemma~\ref{lem:shitov-anchor}. If $\rho \le \lfloor p^* n / 1000 \rfloor$, monotonicity via \texttt{crossoverMonoOk} and $|v| \le v_f n$ yield $\lambda(\lfloor n/2 \rfloor) \le C_{\mathrm{sh}} n^3 + Q_{\mathrm{sh}} n^2$. Otherwise $\rho > \lfloor p^* n / 1000 \rfloor$, whence $\lambda(\lfloor p^* n / 1000 \rfloor) \le \lambda(\rho) \le n^2$. Summing Lemma~\ref{lem:deg-transport}(b) across the bins $(b_{\mathrm{lo}}, b_{\mathrm{hi}}) \in \mathcal{B}$ (each contributing width $(b_{\mathrm{hi}} - b_{\mathrm{lo}})/1000$ plus rounding error bounded using $n \ge 15{,}376$) and Pin--Frankl from $\lfloor p_{\mathrm{end}} n / 1000 \rfloor$ to $\lfloor n/2 \rfloor$ yields $\lambda(\lfloor n/2 \rfloor) \le C_{\mathrm{ap}} n^3 + Q_{\mathrm{ap}} n^2$.
+\end{proof}
+
+\subsection{Linear-word strip closure and the \texorpdfstring{$15$}{15}-band (\texorpdfstring{$103$}{103}-leaf) schedule}
+
+On the upper half $[\lfloor n/2 \rfloor, n - 1)$, we close each leaf in one of two modes, converting any surplus cubic slack below $\frac{41}{250}$ into quadratic budget using $n \ge 15{,}376$: whenever $C_{\mathrm{tot}} \le \frac{41}{250}$ and $Q_{\mathrm{tot}} - (\frac{41}{250} - C_{\mathrm{tot}}) \cdot 15{,}376 \le 41$, we have $C_{\mathrm{tot}} n^3 + Q_{\mathrm{tot}} n^2 \le \frac{41}{250} n^3 + 41 n^2$.
+\begin{enumerate}[label=(\roman*), leftmargin=2em]
+  \item \textbf{\texttt{NoStrip} leaves:} Combine Proposition~\ref{prop:crossover-prefix} with plain Pin--Frankl on $[\lfloor n/2 \rfloor, n - 1)$ ($\le \frac{7}{48} n^3 + n^2$), giving $C_{\mathrm{tot}} = \frac{7}{48} + C_{\mathrm{pref}}$ and $Q_{\mathrm{tot}} = Q_{\mathrm{pref}} + 1$.
+  \item \textbf{\texttt{Strip} leaves:} When a linear-length word $v$ at step $k$ ($|v| \le v_f (n - 1)$ with $v_f = 2^{k+1} - 1$) satisfies $c_{\mathrm{lo}} \le C/n \le c_{\mathrm{hi}}$ and $D(\ell_{k+1})/n \le c_{\mathrm{next}}$, Proposition~\ref{prop:sing-free-cap} has additive length overhead $\Omega = (m + 1)(|v| + n - 1) + 1 \le (m + 1)(v_f + 1) n$ (purely linear in $n$!), so $\delta(r) \le \kappa_{\mathrm{lin}} n^2 + (m + 1)(v_f + 1) n$ on $[u_A, u_B]$ where
+  \[
+    \kappa_{\mathrm{lin}} := c_{\mathrm{hi}}^2 + \left(\frac{1}{2} + c_{\mathrm{hi}}\right) \frac{(1 - u_A)\bigl((c_{\mathrm{next}} - c_{\mathrm{lo}}) + 1/m\bigr)}{1 + c_{\mathrm{lo}} - 2 u_B}.
+  \]
+  Tight strip rounding (\texttt{fixed\_strip\_cube\_rounding\_tight\_le}) loses only $(2 + (u_B - u_A)(m+1)(v_f+1)) n^2$, yielding $C_{\mathrm{tot}} = \frac{7}{48} + C_{\mathrm{pref}} - (\frac{u_B^3 - u_A^3}{6} - (u_B - u_A)\kappa_{\mathrm{lin}})$ and $Q_{\mathrm{tot}} = Q_{\mathrm{pref}} + 4 + (u_B - u_A)(m+1)(v_f+1)$.
+\end{enumerate}
+
+Partitioning $D(n - 1) / n$ into $15$ bands produces the complete $103$-leaf decision tree ($88$ \texttt{Strip} leaves and $15$ \texttt{NoStrip} leaves) summarized in Table~\ref{tab:explicit-bands}; every leaf is verified by exact rational arithmetic in \texttt{ExplicitSmallRemainderBound.lean}.
+
+\begin{table}[ht]
+\centering
+\caption{The $15$-band ($103$-leaf) adaptive schedule closing $n \ge 15{,}376$ under $\frac{41}{250} n^3 + 41 n^2$.}
+\label{tab:explicit-bands}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}llclrr@{}}
+\toprule
+Band & $D(n-1)/n$ range & Max $k$ ($v_f$) & Step threshold progression (corank/$n$) & Strip & NoStrip \\
+\midrule
+High & $[0.112, 1]$ & $0$ ($1$) & $0.112$ (empty AP bins, $p^* = p_{\mathrm{end}} = 0.256$) & $0$ & $1$ \\
+I & $[0.101, 0.112]$ & $1$ ($3$) & $0.101 \to 0.115$ (closes at $c_{\mathrm{lo}} = 0.112$) & $2$ & $1$ \\
+H & $[0.090, 0.101]$ & $2$ ($7$) & $0.090 \to 0.105 \to 0.115$ (closes at $0.112$) & $4$ & $1$ \\
+G & $[0.080, 0.090]$ & $3$ ($15$) & $0.080 \to 0.090 \to 0.105 \to 0.115$ (closes at $0.112$) & $6$ & $1$ \\
+F & $[0.071, 0.080]$ & $5$ ($63$) & $0.071 \to 0.077 \to 0.085 \to 0.095 \to 0.107 \to 0.115$ & $10$ & $1$ \\
+E & $[0.068, 0.071]$ & $4$ ($31$) & $0.068 \to 0.074 \to 0.082 \to 0.092 \to 0.105$ & $16$ & $1$ \\
+D & $[0.065, 0.068]$ & $4$ ($31$) & $0.065 \to 0.070 \to 0.077 \to 0.086 \to 0.099$ & $16$ & $1$ \\
+C & $[0.062, 0.065]$ & $4$ ($31$) & $0.062 \to 0.067 \to 0.075 \to 0.084 \to 0.097$ & $16$ & $1$ \\
+B & $[0.056, 0.062]$ & $4$ ($31$) & $0.056 \to 0.060 \to 0.067 \to 0.074 \to 0.083$ & $12$ & $1$ \\
+A & $[0.050, 0.056]$ & $2$ ($7$) & $0.050 \to 0.057 \to 0.067$ & $6$ & $1$ \\
+Low~1--5 & $[0, 0.050]$ & $0$ ($1$) & $5$ sub-bands: $0.044, 0.035, 0.024, 0.012, 0$ ($5$ AP bins ea.) & $0$ & $5$ \\
+\midrule
+\textbf{Total} & \textbf{All $[0, 1]$} & \textbf{$v_f \le 63$} & \textbf{$15$ bands, $103$ certified leaves} & \textbf{$88$} & \textbf{$15$} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{General DFA transfer and comparison corollaries}
+
+\begin{proof}[Proof of Theorem~\ref{thm:explicit}]
+The $15$-band tree proves $\rt(A) \le \frac{41}{250} n^3 + 41 n^2$ for every strongly connected synchronizing DFA on $n \ge 15{,}376$ states, and Pin--Frankl closes $1 \le n \le 15{,}375$. Applying Lemma~\ref{lem:scc} to an arbitrary synchronizing DFA $A$ on $n \ge 1$ states with sink component of size $s \le n$ gives
+\[
+  \rt(A) \le n^2 + \frac{41}{250} s^3 + 41 s^2 \le \frac{41}{250} n^3 + 42 n^2.
+\]
+The four comparison corollaries follow by direct rational arithmetic:
+\begin{enumerate}[label=(\alph*), leftmargin=2em]
+  \item $\frac{24646}{149769} - \frac{41}{250} = \frac{20971}{37{,}442{,}250} > 0$ and $42 < 50$, so $\frac{41}{250} n^3 + 42 n^2 < \frac{24646}{149769} n^3 + 50 n^2$ for every $n \ge 1$.
+  \item $\frac{1}{6} - \frac{41}{250} = \frac{1}{375}$, and for $n \ge 15{,}751$ we have $\frac{1}{375} n^3 - 42 n^2 - \frac{1}{6} n = n\bigl(\frac{n(n - 15{,}750)}{375} - \frac{1}{6}\bigr) > 0$.
+  \item $\frac{8257}{49923} - \frac{41}{250} = \frac{17{,}407}{12{,}480{,}750}$, and $42 / (\frac{17{,}407}{12{,}480{,}750}) = \frac{524{,}191{,}500}{17{,}407} \approx 30{,}113.83 < 30{,}114$.
+  \item $\frac{8242}{49923} - \frac{41}{250} = \frac{13{,}657}{12{,}480{,}750}$, and $42 / (\frac{13{,}657}{12{,}480{,}750}) = \frac{524{,}191{,}500}{13{,}657} \approx 38{,}382.62 < 38{,}383$. \qedhere
+\end{enumerate}
+\end{proof}
+
+\section{Lean 4 Formalization, Verification, and Open Problems}\label{sec:formalization}
+
+\subsection{Repository, verification scope, and methodological disclosure}
+
+The complete formalization of Theorems~\ref{thm:asymptotic}--\ref{thm:structural} and all supporting lemmas is publicly available in Lean~4 (\texttt{v4.35.0} with Mathlib \texttt{v4.35.0}) at the pinned commit:
+\begin{center}
+\small\url{https://github.com/tomato414941/truth-mines/tree/627e89f61f226827b82bdc3768d08c23453b6d00/TruthMines/CernyCubicResetBound}
+\end{center}
+The development spans $7$ modules totaling $9{,}730$ lines of Lean~4 code (\texttt{AutomataAndCorank}: $583$; \texttt{PinFranklAndAvoiding}: $1{,}729$; \texttt{MergeGraphsAndBlockCap}: $1{,}641$; \texttt{WordCapAndPreimageLift}: $2{,}763$; \texttt{BelowSevenFortyEight}: $1{,}165$; \texttt{ExplicitSmallRemainderBound}: $1{,}670$; \texttt{Questions}: $179$) with zero \texttt{sorry}, \texttt{admit}, custom \texttt{axiom}, or \texttt{native\_decide} declarations; every main theorem depends exclusively on Lean's three standard logical axioms (\texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}).
+
+One engineering nuance arises in Branch~A: bounding the iterated doubling factor $2^{10^{31}}$ symbolically in Lean's kernel requires preventing WHNF reduction from unfolding $10^{31}$ recursive calls. We achieve this cleanly by defining \texttt{iterDouble} recursively and wrapping its existence witness via \texttt{Classical.choose} (\texttt{linearWordFactor}), keeping kernel typechecking fast while preserving full logical soundness.
+
+\textbf{Methodological disclosure.} The mathematical refinements, certificate searches for the $118$-sub-bin and $103$-leaf schedules, and Lean~4 formalization were developed with AI-system assistance under human supervision, and every theorem statement and proof step is independently machine-checked by the Lean~4 kernel.
+
+\subsection{Paper-to-Lean declaration map}
+
+Table~\ref{tab:lean-map} maps every major result of this paper to its exact module and declaration name inside \texttt{TruthMines.CernyCubicResetBound}.
+
+\begin{table}[ht]
+\centering
+\caption{Correspondence between paper theorems and Lean~4 declarations ($7$ modules, $9{,}730$ lines).}
+\label{tab:lean-map}
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Paper result & Lean module & Exact declaration name \\
+\midrule
+Lemma~\ref{lem:scc} & \texttt{AutomataAndCorank} & \texttt{resetThreshold\_le\_sq\_add\_sinkAutomaton} \\
+Lemma~\ref{lem:pf}(a)--(b) & \texttt{PinFranklAndAvoiding} & \texttt{Automaton.corankGap\_le\_choose\_add\_two}, \\
+ & & \texttt{six\_mul\_resetThreshold\_le\_cube\_sub} \\
+Lemma~\ref{lem:subspace-stab} & \texttt{PinFranklAndAvoiding} & \texttt{Automaton.subspace\_stabilization\_obstruction} \\
+Theorem~\ref{thm:structural}(a) & \texttt{PinFranklAndAvoiding} & \texttt{Automaton.corankGap\_le\_minCorankLength\_add\_sub\_sourceDefect} \\
+Theorem~\ref{thm:structural}(b) & \texttt{PinFranklAndAvoiding} & \texttt{sourceExtendedCernyFour}, \\
+ & & \texttt{exists\_automaton\_strict\_sourceDefect\_improvement} \\
+Lemma~\ref{lem:avoid} & \texttt{PinFranklAndAvoiding} & \texttt{Automaton.exists\_avoiding\_or\_compressing\_word} \\
+Theorem~\ref{thm:structural}(c) & \texttt{PinFranklAndAvoiding} & \texttt{Automaton.corankGap\_le\_minCorankLength\_add\_nonSingletonDefect} \\
+Lemma~\ref{lem:deg-transport} & \texttt{MergeGraphsAndBlockCap} & \texttt{maxMergeDeg\_le\_shortCorank\_add\_minMergeDeg}, \\
+ & & \texttt{corankGap\_ap\_plateau\_nat}, \\
+ & & \texttt{Automaton.minCorankLength\_half\_le\_dyadic\_prefix} \\
+Prop.~\ref{prop:sing-free-cap} & \texttt{MergeGraphsAndBlockCap} & \texttt{Automaton.corankGap\_le\_singularityFree\_cap\_rat} \\
+Lemma~\ref{lem:rat-pay} & \texttt{WordCapAndPreimageLift} & \texttt{rationalSaving\_sub\_prefixPay\_ge\_linear\_target} \\
+Prop.~\ref{prop:branch-a} & \texttt{WordCapAndPreimageLift} & \texttt{Automaton.resetThreshold\_le\_linearScale\_branch} \\
+Lemma~\ref{lem:reg-scale}, Prop.~\ref{prop:branch-b} & \texttt{WordCapAndPreimageLift} & \texttt{Automaton.exists\_regular\_merge\_scale}, \\
+ & & \texttt{resetThreshold\_le\_nearBijective\_band} \\
+Lemma~\ref{lem:shitov-anchor} & \texttt{WordCapAndPreimageLift} & \texttt{Automaton.exists\_shitov\_prefix\_anchor} \\
+Branches~C \& D & \texttt{BelowSevenFortyEight} & \texttt{Automaton.resetThreshold\_le\_moderate\_corank\_schedule} \\
+Theorem~\ref{thm:asymptotic}(a)--(c) & \texttt{BelowSevenFortyEight} & \texttt{stronglyConnected\_resetThreshold\_le}, \\
+ & & \texttt{general\_resetThreshold\_le\_with\_quad}, \\
+ & & \texttt{exists\_threshold\_resetThreshold\_le\_sub\_ten\_pow\_thirteen} \\
+Prop.~\ref{prop:crossover-prefix} & \texttt{ExplicitSmallRemainderBound} & \texttt{Automaton.minCorankLength\_half\_le\_crossover} \\
+Theorem~\ref{thm:explicit} & \texttt{ExplicitSmallRemainderBound} & \texttt{stronglyConnected\_resetThreshold\_le\_fortyOne\_twoFifty}, \\
+ & & \texttt{Automaton.resetThreshold\_le\_fortyOne\_twoFifty} \\
+Thm.~\ref{thm:explicit}(a)--(d) & \texttt{ExplicitSmallRemainderBound} & \texttt{explicit\_bound\_lt\_borisov\_for\_all\_pos}, \\
+ & & \texttt{explicit\_bound\_lt\_pin\_frankl}, \\
+ & & \texttt{explicit\_bound\_lt\_shitov\_leading}, \\
+ & & \texttt{explicit\_bound\_lt\_hong\_leading} \\
+Bundled theorems & \texttt{Questions} & \texttt{subSevenFortyEightTenPowThirteenResetBound\_proved}, \\
+ & & \texttt{explicitAllStateFortyOneTwoFiftyResetBound\_proved}, \\
+ & & \texttt{sourceDefectAndFiberMultiplicityCorankGapBounds\_proved} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\clearpage
+\subsection{Open problems recorded in \texorpdfstring{\texttt{Questions.lean}}{Questions.lean}}
+
+For completeness, the companion module \texttt{Questions.lean} records two classical open conjectures in the exact universe-polymorphic Lean~4 interface of the package: the full \v{C}ern\'y conjecture (\texttt{CernyQuadraticResetConjecture}: $\rt(A) \le (n-1)^2$ for all synchronizing DFAs) and the next open exhaustive benchmark for binary automata (\texttt{BinaryThirteenStateCernyConjecture}: $\rt(A) \le 144$ for all binary $13$-state synchronizing DFAs, one state beyond~\cite{KisielewiczKowalskiSzykula2016}). Bridging the remaining gap between $(\frac{7}{48} - 10^{-13}) n^3$ and a truly sub-cubic bound $o(n^3)$ remains a central challenge.
+
+\bibliographystyle{plain}
+\bibliography{references}
+
+\end{document}

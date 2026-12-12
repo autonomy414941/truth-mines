@@ -1,7 +1,7 @@
 import Mathlib.Analysis.Convex.Hull
+import Mathlib.Basic.Real.Basic
 import Mathlib.Data.ENat.Lattice
 import Mathlib.Data.Finset.Card
-import Mathlib.Data.Real.Basic
 import Mathlib.LinearAlgebra.AffineSpace.Independent
 
 /-!
@@ -58,6 +58,39 @@ theorem not_hasConvexHole_of_not_hasConvexPolytope {dim size : ℕ} {pts : Finse
 theorem inGeneralPosition_subset {dim : ℕ} {sub pts : Finset (Fin dim → ℝ)}
     (hSub : sub ⊆ pts) (hGen : InGeneralPosition dim pts) : InGeneralPosition dim sub :=
   fun facet hFacet hCard => hGen facet (hFacet.trans hSub) hCard
+
+/-- Convex position is hereditary under taking subsets. -/
+theorem inConvexPosition_subset {dim : ℕ} {sub ambient : Finset (Fin dim → ℝ)}
+    (hSub : sub ⊆ ambient) (hConv : InConvexPosition dim ambient) :
+    InConvexPosition dim sub := by
+  intro pt hPt hInHull
+  refine hConv pt (hSub hPt) (convexHull_mono ?_ hInHull)
+  intro elem hElem
+  simp only [Finset.mem_coe, Finset.mem_erase] at hElem ⊢
+  exact ⟨hElem.left, hSub hElem.right⟩
+
+/-- Adjoining one point to a configuration without a convex `size`-polytope produces a
+configuration without a convex `(size + 1)`-polytope. -/
+theorem not_hasConvexPolytope_succ_of_insert {dim size : ℕ}
+    {pts : Finset (Fin dim → ℝ)} (newPt : Fin dim → ℝ)
+    (hNoPoly : ¬ HasConvexPolytope dim size pts) :
+    ¬ HasConvexPolytope dim (size + 1) (insert newPt pts) := by
+  rintro ⟨sub, hSub, hCard, hConv⟩
+  have hEraseSub : sub.erase newPt ⊆ pts := by
+    intro elem hElem
+    rcases Finset.mem_erase.mp hElem with ⟨hNe, hInSub⟩
+    rcases Finset.mem_insert.mp (hSub hInSub) with hEq | hInPts
+    · exact absurd hEq hNe
+    · exact hInPts
+  have hSizeLe : size ≤ (sub.erase newPt).card := by
+    by_cases hMem : newPt ∈ sub
+    · have hEq := Finset.card_erase_of_mem hMem
+      omega
+    · rw [Finset.erase_eq_of_notMem hMem, hCard]
+      omega
+  rcases Finset.exists_subset_card_eq hSizeLe with ⟨core, hCoreErase, hCoreCard⟩
+  have hCoreSub : core ⊆ sub := hCoreErase.trans (Finset.erase_subset newPt sub)
+  exact hNoPoly ⟨core, hCoreErase.trans hEraseSub, hCoreCard, inConvexPosition_subset hCoreSub hConv⟩
 
 /-- Containing a convex `size`-polytope is upward-monotone under inclusion of point sets. -/
 theorem hasConvexPolytope_mono {dim size : ℕ} {sub pts : Finset (Fin dim → ℝ)}

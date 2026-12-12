@@ -1,5 +1,5 @@
 import TruthMines.Frontier
-import TruthMines.PermRootParity.MainTheorems
+import TruthMines.PermRootParity.SufficiencyClassification
 
 /-!
 # Named Questions and Frontier for the Parity of `k`-th Roots of Permutations
@@ -7,8 +7,10 @@ import TruthMines.PermRootParity.MainTheorems
 This module registers the settled theorems resolving Conjecture 1.4 of L. M. Rivera,
 *"On the parity of $k$th roots of permutations"* (`arXiv:2611.38356v1`, November 2026),
 together with the exact `p`-adic valuation theorem, smooth-exponent and small-`c` zero
-classifications, and the remaining open sufficiency and unrepresentability questions for
-`#frontier` and `#frontier_json`.
+classifications, the complete universal sufficiency classification
+`SignedRootSufficiencyExactSet` (`c ∈ {2, 3, 4, 5, 6, 7, 9, 10}`), the canonical product zero
+classification `CanonicalProductSignedRootZeros`, and the remaining open unrepresentability
+conjecture for `#frontier` and `#frontier_json`.
 -/
 
 set_option autoImplicit false
@@ -82,18 +84,33 @@ def SmallSufficiencySignedRootZeros : Prop :=
 theorem smallSufficiencySignedRootZeros_proved : SmallSufficiencySignedRootZeros :=
   fun _ _ hk hc => signedRootCount_eq_zero_iff_dvd_of_mem_small hk hc
 
-/-! ## Open next questions in the vein -/
-
-/-- **Exact Set of Universally Sufficient Values of `c`**:
-Does divisibility `c * (c - 1) ∣ k` imply `signedRootCount k c = 0` for every positive `k` if
-and only if `c ∈ {2, 3, 4, 5, 6, 7, 9, 10}`? Sufficiency for this set is settled by
-`SmallSufficiencySignedRootZeros`, and `MainTheorems.lean` proves the first two obstructions
-at `c = 8` (`k = 56`) and `c = 11` (`k = 110`). -/
+/-- **Exact Set of Universally Sufficient Values of `c`**
+(settling the universal sufficiency classification for Conjecture 1.4 of `arXiv:2611.38356v1`):
+For every `c ≥ 2`, divisibility `c * (c - 1) ∣ k` implies `signedRootCount k c = 0` for every
+positive integer `k` if and only if `c ∈ {2, 3, 4, 5, 6, 7, 9, 10}`. -/
 @[open_question, search_keys "2611.38356" "parity of kth roots of permutations" "signed root enumerator"]
 def SignedRootSufficiencyExactSet : Prop :=
   ∀ c : ℕ, 2 ≤ c →
     ((∀ k : ℕ, 0 < k → c * (c - 1) ∣ k → signedRootCount k c = 0) ↔
       c ∈ ({2, 3, 4, 5, 6, 7, 9, 10} : Finset ℕ))
+
+theorem signedRootSufficiencyExactSet_proved : SignedRootSufficiencyExactSet :=
+  fun _ hc => forall_dvd_signedRootCount_eq_zero_iff hc
+
+/-- **Canonical Product Zero Classification (`k = c * (c - 1)`)**:
+For every `c ≥ 2`, the signed root enumerator at the minimal admissible exponent `k = c * (c - 1)`
+vanishes (`signedRootCount (c * (c - 1)) c = 0`) if and only if
+`c ∈ {2, 3, 4, 5, 6, 7, 9, 10}`. -/
+@[open_question, search_keys "2611.38356" "parity of kth roots of permutations" "canonical product signed root zeros"]
+def CanonicalProductSignedRootZeros : Prop :=
+  ∀ c : ℕ, 2 ≤ c →
+    (signedRootCount (c * (c - 1)) c = 0 ↔
+      c ∈ ({2, 3, 4, 5, 6, 7, 9, 10} : Finset ℕ))
+
+theorem canonicalProductSignedRootZeros_proved : CanonicalProductSignedRootZeros :=
+  fun _ hc => signedRootCount_mul_pred_eq_zero_iff hc
+
+/-! ## Open next question in the vein -/
 
 /-- **Unrepresentability Characterization of Zeros of `signedRootCount`**:
 For all positive `k` and `c ≥ 2`, does `signedRootCount k c = 0` hold if and only if neither `c`

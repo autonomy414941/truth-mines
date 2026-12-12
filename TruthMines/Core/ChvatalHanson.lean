@@ -1,17 +1,21 @@
-import Mathlib.Combinatorics.SimpleGraph.Tutte
-import Mathlib.Combinatorics.SimpleGraph.Matching
-import Mathlib.Combinatorics.SimpleGraph.Connectivity.Finite
-import Mathlib.Data.Finset.Basic
-import Mathlib.Data.Finset.Card
-import Mathlib.Data.Finset.Powerset
-import Mathlib.Data.Fintype.Basic
-import Mathlib.Data.Fintype.Card
-import Mathlib.Data.Fintype.Sum
-import Mathlib.Data.Nat.Choose.Basic
-import Mathlib.Data.Set.Card
-import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Ring
+module
+
+public import Mathlib.Combinatorics.SimpleGraph.Tutte
+public import Mathlib.Combinatorics.SimpleGraph.Matching
+public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Finite
+public import Mathlib.Data.Finset.Basic
+public import Mathlib.Data.Finset.Card
+public import Mathlib.Data.Finset.Powerset
+public import Mathlib.Data.Fintype.Basic
+public import Mathlib.Data.Fintype.Card
+public import Mathlib.Data.Fintype.Sum
+public import Mathlib.Data.Nat.Choose.Basic
+public import Mathlib.Data.Set.Card
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import Mathlib.Algebra.BigOperators.Ring.Finset
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Ring
 
 /-!
 # The Chvátal–Hanson Theorem on Maximum Edges under Degree and Matching Bounds
@@ -24,6 +28,8 @@ Theory Ser. B 20, 128–138) proved that the number of edges is at most
 We derive the theorem from Mathlib's `SimpleGraph.exists_isTutteViolator` via the Tutte–Berge
 join `G ∨ K_{n - 2(q + 1)}` and a component-wise cut/clique inequality.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

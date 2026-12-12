@@ -2830,8 +2830,17 @@ def apply_catalog_local_drift(
     return problems_rows
 
 
-SEARCH_PAUSE = 7  # seconds between keys: GitHub allows ten code searches a minute
+SEARCH_PAUSE = 10  # seconds between keys: 4 GitHub Search calls/key stays under 30/min total & 10/min code search
+GITHUB_SEARCH_GAP = 2.0  # seconds between GitHub Search calls within a key in live mode to avoid burst throttling
 RATE_LIMIT_WAIT = 65  # seconds before a search that GitHub refused for its rate limit is tried again
+MAX_RATE_LIMIT_RETRIES = 1  # retry a rate-limited key at most once per run; incomplete keys rotate first next run
+MAX_CONSECUTIVE_RATE_LIMITS = 3  # stop early on sustained GitHub rate limiting instead of burning CI timeout
+
+
+def _log_progress(message):
+    """Write a flushed progress line to stderr without disturbing JSON stdout output."""
+    stamp = datetime.datetime.now(datetime.timezone.utc).strftime("%H:%M:%SZ")
+    print(f"[frontier {stamp}] {message}", file=sys.stderr, flush=True)
 
 
 def _is_github_rate_limited(venue):
@@ -2867,20 +2876,51 @@ def select_mention_keys(all_keys, coverage_rows=(), limit=None):
     return [key for _, key in ranked[:limit]]
 
 
-def mentions(keys, previous=(), sleep=time.sleep):
+def mentions(
+    keys,
+    previous=(),
+    sleep=time.sleep,
+    *,
+    max_seconds=None,
+    max_consecutive_rate_limits=MAX_CONSECUTIVE_RATE_LIMITS,
+    clock=None,
+):
     sys.path.insert(0, str(ROOT))
     from tools.check_prior_art import run_prior_art_check
 
+    clock_fn = clock or time.monotonic
     origin = re.sub(r"^.*github\.com[:/]|\.git$", "", git(ROOT, "remote", "get-url", "origin"))
     rows, coverage = {}, {}
     pending = [(key, 0) for key in keys]
+    t_mentions = clock_fn()
+    last_start = 0.0
+    total_initial = len(pending)
+    consecutive_rate_limits = 0
+    checks_done = 0
+    stopped_reason = None
+    if sleep is time.sleep and total_initial:
+        budget_note = f", budget={max_seconds:.0f}s" if max_seconds is not None else ""
+        _log_progress(f"mentions: starting ({total_initial} keys{budget_note})")
     for count, (key, attempt) in enumerate(pending):
+        if max_seconds is not None and (max_seconds <= 0 or (count > 0 and (clock_fn() - t_mentions) >= max_seconds)):
+            stopped_reason = f"time budget ({max_seconds:.0f}s) reached"
+            break
         if count:
-            sleep(SEARCH_PAUSE)
-        report = run_prior_art_check(queries=[key], excluded_repos=[origin])
-        if attempt < 2 and any(_is_github_rate_limited(venue) for venue in report.venues):
-            sleep(RATE_LIMIT_WAIT)
-            pending.append((key, attempt + 1))
+            if sleep is time.sleep:
+                remaining = SEARCH_PAUSE - (clock_fn() - last_start)
+                if remaining > 0:
+                    if max_seconds is not None and (clock_fn() - t_mentions) + remaining >= max_seconds:
+                        stopped_reason = f"time budget ({max_seconds:.0f}s) reached"
+                        break
+                    sleep(remaining)
+            else:
+                sleep(SEARCH_PAUSE)
+        last_start = clock_fn()
+        check_kwargs = {"queries": [key], "excluded_repos": [origin]}
+        if sleep is time.sleep and GITHUB_SEARCH_GAP > 0:
+            check_kwargs["github_delay"] = GITHUB_SEARCH_GAP
+        report = run_prior_art_check(**check_kwargs)
+        checks_done += 1
         for venue in report.venues:
             coverage[key, venue.venue] = dict(key=key, venue=venue.venue, status=venue.status,
                                              checked_at=report.checked_at)
@@ -2893,6 +2933,34 @@ def mentions(keys, previous=(), sleep=time.sleep):
                     key=key, where=where, title=re.sub(r"\s+", " ", hit.title).strip(), date=hit.date or "",
                     link=hit.url, venue=venue.venue, checked_at=report.checked_at,
                 )
+        limited_venues = [venue for venue in report.venues if _is_github_rate_limited(venue)]
+        if limited_venues:
+            consecutive_rate_limits += 1
+            if sleep is time.sleep:
+                details = ", ".join(f"{v.venue}: {v.error}" for v in limited_venues)
+                _log_progress(
+                    f"mentions: GitHub rate limit on {key!r} (attempt {attempt + 1}, "
+                    f"consecutive={consecutive_rate_limits}): {details}"
+                )
+            if max_consecutive_rate_limits and consecutive_rate_limits >= max_consecutive_rate_limits:
+                stopped_reason = f"{consecutive_rate_limits} consecutive GitHub rate limits"
+                break
+            if attempt < MAX_RATE_LIMIT_RETRIES:
+                if max_seconds is not None and (clock_fn() - t_mentions) + RATE_LIMIT_WAIT >= max_seconds:
+                    stopped_reason = f"time budget ({max_seconds:.0f}s) reached before rate-limit wait"
+                    break
+                sleep(RATE_LIMIT_WAIT)
+                pending.append((key, attempt + 1))
+        else:
+            consecutive_rate_limits = 0
+        if sleep is time.sleep and checks_done % 10 == 0:
+            _log_progress(f"mentions: {checks_done}/{len(pending)} keys ({clock_fn() - t_mentions:.1f}s)")
+    if sleep is time.sleep and total_initial:
+        stop_note = f", stopped early: {stopped_reason}" if stopped_reason else ""
+        _log_progress(
+            f"mentions: done in {clock_fn() - t_mentions:.1f}s ({checks_done}/{len(pending)} checks, "
+            f"{len(rows)} rows{stop_note})"
+        )
 
     incomplete_keys = {key for (key, _), row in coverage.items() if row["status"] != "ok"}
     fresh_links = {(key, link) for key, _, link in rows}
@@ -2942,7 +3010,15 @@ def _coverage_rows_to_map(rows):
     return grouped
 
 
-def build_mentions_layer(out, library, *, refresh=False, mentions_limit=None, previous_coverage_map=None):
+def build_mentions_layer(
+    out,
+    library,
+    *,
+    refresh=False,
+    mentions_limit=None,
+    mentions_budget=None,
+    previous_coverage_map=None,
+):
     """Refresh or preserve data/mentions.csv and return mention rows + grouped coverage map."""
     out = Path(out)
     mention_path = out / "mentions.csv"
@@ -2952,13 +3028,18 @@ def build_mentions_layer(out, library, *, refresh=False, mentions_limit=None, pr
         all_keys = list(dict.fromkeys(key for question in library for key in question["keys"]))
         selected_keys = select_mention_keys(all_keys, coverage, limit=mentions_limit)
         selected_set = set(selected_keys)
-        if len(selected_set) == len(all_keys):
-            outside, coverage = mentions(selected_keys, outside)
+        prev_selected_outside = [row for row in outside if row.get("key") in selected_set]
+        refreshed_outside, refreshed_coverage = mentions(
+            selected_keys,
+            prev_selected_outside,
+            max_seconds=mentions_budget,
+        )
+        processed_keys = {row.get("key") for row in refreshed_coverage if row.get("key")}
+        if len(selected_set) == len(all_keys) and processed_keys == selected_set:
+            outside, coverage = refreshed_outside, refreshed_coverage
         else:
-            prev_selected_outside = [row for row in outside if row.get("key") in selected_set]
-            refreshed_outside, refreshed_coverage = mentions(selected_keys, prev_selected_outside)
-            kept_outside = [row for row in outside if row.get("key") not in selected_set]
-            kept_coverage = [row for row in coverage if row.get("key") not in selected_set]
+            kept_outside = [row for row in outside if row.get("key") not in processed_keys]
+            kept_coverage = [row for row in coverage if row.get("key") not in processed_keys]
             outside = sorted(
                 kept_outside + refreshed_outside,
                 key=lambda r: (r.get("key", ""), r.get("venue", ""), r.get("link", "")),
@@ -3388,6 +3469,10 @@ def main(argv=None, *, evidence_path=EVIDENCE_PATH):
                         help="Maximum number of top unaccepted Math.SE questions from stackexchange.json to include.")
     parser.add_argument("--mentions-limit", type=int, default=None, metavar="N",
                         help="Optional cap on search keys refreshed during --mentions / --mentions-only.")
+    parser.add_argument("--mentions-budget", type=int, default=None, metavar="SEC",
+                        help="Optional wall-clock budget in seconds for --mentions / --mentions-only.")
+    parser.add_argument("--drift-limit", type=int, default=None, metavar="N",
+                        help="Optional cap on non-settled curated entries queried per-phrase during --drift (fast feeds still cover all entries).")
     search = parser.add_mutually_exclusive_group()
     search.add_argument("--mentions", action="store_true",
                         help="Search public venues for the search keys of this library's questions.")
@@ -3435,6 +3520,7 @@ def main(argv=None, *, evidence_path=EVIDENCE_PATH):
     evidence_projection = load_evidence_projection([entry.to_curated_dict() for entry in curated_entries], args.evidence)
     library = questions()
 
+    t_run = time.monotonic()
     prev_sources = previous_meta.get("sources") or {}
     venue_health_raw = {}
     hexagon_counts = None
@@ -3455,6 +3541,8 @@ def main(argv=None, *, evidence_path=EVIDENCE_PATH):
         if isinstance(prior_hexagon, dict) and prior_hexagon:
             hexagon_counts = {k: int(v) for k, v in prior_hexagon.items() if k in ALL_MATH_ARXIV_CATEGORIES}
     else:
+        t_stage = time.monotonic()
+        _log_progress("stage: build_collection starting")
         hexagon_counts = {}
         coll = build_collection(
             args,
@@ -3462,6 +3550,7 @@ def main(argv=None, *, evidence_path=EVIDENCE_PATH):
             venue_health_out=venue_health_raw,
             previous_problems=previous_problems,
         )
+        _log_progress(f"stage: build_collection done in {time.monotonic() - t_stage:.1f}s")
         fc_targets = coll["fc_targets"]
         external_targets = coll["external_targets"]
         collections_list = coll["collections"] if coll["collections"] is not None else (previous_meta.get("collections") or [])
@@ -3477,17 +3566,22 @@ def main(argv=None, *, evidence_path=EVIDENCE_PATH):
                 else None
             )
 
+    t_stage = time.monotonic()
     mentions_rows, mention_coverage = build_mentions_layer(
         args.out,
         library,
         refresh=args.mentions or args.mentions_only,
         mentions_limit=args.mentions_limit,
+        mentions_budget=args.mentions_budget,
         previous_coverage_map=prev_sources.get("mention_coverage"),
     )
+    if args.mentions or args.mentions_only:
+        _log_progress(f"stage: build_mentions_layer done in {time.monotonic() - t_stage:.1f}s")
 
     snapshot_date = _clean_text((recent_activity.get("snapshot") or {}).get("now_date"))
     feed_checkpoint = dict(previous_meta.get("datacite_feed") or {})
     feed_checkpoint["covered_until"] = feed_checkpoint.get("covered_until") or DATACITE_FEED_BOOTSTRAP_CURSOR
+    t_stage = time.monotonic()
     drift_by_id = check_curated_drift(
         curated_entries,
         run_live=args.drift,
@@ -3498,7 +3592,11 @@ def main(argv=None, *, evidence_path=EVIDENCE_PATH):
         venue_health_out=venue_health_raw if args.drift else None,
         datacite_covered_until=feed_checkpoint["covered_until"],
         datacite_feed_out=feed_checkpoint if args.drift else None,
+        drift_limit=args.drift_limit,
+        progress=_log_progress if args.drift else None,
     )
+    if args.drift:
+        _log_progress(f"stage: check_curated_drift done in {time.monotonic() - t_stage:.1f}s")
 
     problems_rows = assemble_problems(
         curated_entries=curated_entries,
@@ -3580,6 +3678,8 @@ def main(argv=None, *, evidence_path=EVIDENCE_PATH):
             out_path=atlas_out,
         )
 
+    if args.drift or args.mentions or args.mentions_only or not args.ours_only:
+        _log_progress(f"build complete in {time.monotonic() - t_run:.1f}s (mode={meta_payload['mode']})")
     print(json.dumps({"mode": meta_payload["mode"], "totals": meta_payload["totals"], "recall": {"caught": recall["caught"], "total": recall["total"]}}))
 
 
