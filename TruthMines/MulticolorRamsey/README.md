@@ -8,8 +8,8 @@ The following four upper bounds improve the corresponding entries in Mouhib's v1
 
 | Ramsey number | Mouhib v1.4.0 | This package under `FrontierRamseyHypotheses` |
 | --- | ---: | ---: |
-| $R(4,5,5)$ | 1240 | 1201 |
-| $R(3,6,6)$ | 1384 | 1330 |
+| $R(4,5,5)$ | 1240 | 1197 |
+| $R(3,6,6)$ | 1384 | 1314 |
 | $R(3,3,4,6)$ | 2062 | 2037 |
 | $R(3,4,4,5)$ | 4006 | 3979 |
 
@@ -19,8 +19,8 @@ The following four upper bounds improve the corresponding entries in Mouhib's v1
 
 | Target tuple | Upper bound from survey inputs | Upper bound from frontier inputs |
 | --- | ---: | ---: |
-| (4,5,5) | 1321 | 1201 |
-| (3,6,6) | 1456 | 1330 |
+| (4,5,5) | 1321 | 1197 |
+| (3,6,6) | 1456 | 1314 |
 | (3,3,3,6) | 564 | 557 |
 | (3,3,4,5) | 1053 | 1014 |
 | (3,3,4,6) | 2131 | 2037 |
@@ -30,6 +30,38 @@ The following four upper bounds improve the corresponding entries in Mouhib's v1
 | (3,3,3,4,4) | 3083 | 3047 |
 
 The survey-input proofs also give the intermediate upper bounds 331 for $(3,5,5)$, 496 for $(4,4,5)$, 271 for $(3,4,6)$, and 670 for $(3,5,6)$. For example, parity gives $R(4,5,5)\le331+2\cdot496-2=1321$. Dauth reports stronger computational bounds of 316, 247 and 622 for $(3,5,5)$, $(3,4,6)$ and $(3,5,6)$ respectively. [Dauth's results](https://github.com/Lachy-Dauth/ramsey-neighbourhood-counting)
+
+## Three colors through the six-clique diagonal
+
+The eight four-vertex certificates and one recurrence below give **$R(6,6,6)\le 70{,}885$**. They require only the five two-color and eight three-color bounds listed in [`ThreeColorCliqueHypotheses`](ThreeColorOffDiagonal.lean). These include the Table Ib bounds 40 and 160 for $(4,6)$ and $(6,6)$, and Dauth's bounds 245 and 619 for $(3,4,6)$ and $(3,5,6)$ using the additional computational inputs. [Dauth's comparison of inputs](https://github.com/Lachy-Dauth/ramsey-neighbourhood-counting)
+
+Lean derives this smaller list of hypotheses from `FrontierRamseyHypotheses`. It derives $R(5,6)\le 85$ by parity from 40 and 46, and $R(4,4,5)\le471$ from $137+137+198-1$. The chain uses no four-color input.
+
+| Target | Previous baseline | Recurrence with updated inputs | Proved bound |
+| --- | ---: | ---: | ---: |
+| $(4,5,5)$ | 1201 | 1257 | **1197** |
+| $(3,6,6)$ | 1330 | 1397 | **1314** |
+| $(4,4,6)$ | 960 | 960 | **938** |
+| $(4,5,6)$ | 2779 | 2753 | **2684** |
+| $(4,6,6)$ | 6887 | 6681 | **6507** |
+| $(5,5,5)$ | 3602 | 3590 | **3590** |
+| $(5,5,6)$ | 9159 | 8957 | **8824** |
+| $(5,6,6)$ | 25204 | 24153 | **23834** |
+| $(6,6,6)$ | 75611 | 71501 | **70885** |
+
+The previous baseline starts with the [earlier certificates](FrontierThreeColor.lean) for 1201 and 1330 and propagates them by the neighborhood recurrence with parity. The next column uses the proved bounds from preceding rows in the same recurrence. For three input bounds with sum $S$, the recurrence gives $S-1$, or $S-2$ when $S$ is odd and some input is even. For example, the last certificate saves 616 vertices beyond $3\cdot23834-1$. These comparisons use a common set of inputs. The [Ramsey Atlas catalogue](https://lachy-dauth.github.io/ramsey-atlas/data/ramsey.json) dated 2026-09-26 gives the recurrence bounds 4322 and 89906 for the two diagonals with its own inputs.
+
+The [first four certificates](ThreeColorOffDiagonal.lean) feed into the [remaining five proofs](ThreeColorSixCliques.lean). The search used semidefinite optimization, then linear optimization with fixed edge-square directions. The Lean files contain the resulting integers, so checking the proofs requires no optimizer or floating-point arithmetic.
+
+### Checking all degree profiles with 27 comparisons
+
+Let $c$ be the degree caps, $d$ the actual degrees, $x=c-d$ and $D=\sum_i x_i>0$. Write $v_a=c-D e_a$. Since $\sum_a x_a v_a=Dd$, each of the three degree arguments of a star can be interpolated independently. For the ordered colors $i,j,k$, the mixed multiplicity is
+
+$$
+A_i(B_j-[i=j])(C_k-[i=k]-[j=k]).
+$$
+
+At $A=B=C=d$ this counts ordered triples of distinct neighbors. Every coordinate at every corner is at least two in these certificates, so subtraction in the naturals preserves the affine formula. Checking the sign at $(v_a,v_b,v_e)$ for all 27 choices and weighting by $x_a x_b x_e$ gives the desired inequality multiplied by $D^3$. For example, the last certificate has caps $(23833,23833,23833)$ and deficit 615. [Lean interpolation proof](ThreeColorStarProfiles.lean)
 
 ## Four and five colors with fewer inputs
 
@@ -43,4 +75,4 @@ In an avoiding coloring, the sum of the certificate scores over ordered quadrupl
 
 For the 429 certificate, the degree check covers 5,456 profiles. The orbit check covers all 3,624 allowed labeled four-vertex patterns using 72 representatives. The packed witnesses identify the representative and permutations for each pattern. [Certificate data and checks](FourColorThreshold.lean)
 
-Import `TruthMines.MulticolorRamsey.Questions` and run `#frontier` to see the proved implications and the two open questions at orders 428 and 59. [Registered questions](Questions.lean)
+Import `TruthMines.MulticolorRamsey.ThreeColorQuestions` and run `#frontier` for the [improved three-color bounds](ThreeColorQuestions.lean). Import `TruthMines.MulticolorRamsey.Questions` for the [earlier implications and open questions](Questions.lean) at orders 428 and 59.
