@@ -55,8 +55,10 @@ October 24, 2026), building on Peter Borwein, Edward Dobrowolski, and Michael J.
    `c_{5, 4, 2} ≥ (976 / 975)^(1 / 3) ≈ 1.00034176` (`Theorem 1.3` & `Theorem 7.1`) to
    `(3 / 2)^d ≤ M(P)^(d + 3)` (`M(P)^3 ≥ 9 / 4`, i.e. `M(P) ≥ (3 / 2)^(2 / 3) ≈ 1.310371` for
    `d ≥ 6`, `M(P)^7 ≥ 81 / 16` for `d ≥ 4`, and `M(P)^5 ≥ 9 / 4` for all even `d ≥ 2`), and proves
-   both the coprime single linear-lift torus barrier `≥ m` (`3 ≤ m ≤ 6`) and the unmultiplied
-   quadratic-lift three-point barrier `≥ 5` at `(5, 4, 2)`.
+   both the coprime single linear-lift independent sign-torus barrier `≥ m` (`3 ≤ m ≤ 6`) and the
+   unmultiplied quadratic-lift independent-phase / triangle-bound barrier `≥ 5` at `(5, 4, 2)`
+   (bounding independent phases `z, w` or `‖U(z)‖ + ‖V(z)‖` without ruling out fixed-degree coupled
+   evaluation along `w = z^d`).
 7. **`Questions.lean`**:
    Registers 4 settled theorems and 4 open frontier questions via `@[open_question, search_keys ...]`.
 

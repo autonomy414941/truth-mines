@@ -26,18 +26,22 @@ This module establishes two major advances over Piyush Kumar Jha and R. Thangadu
    (`M(P) ≥ (3 / 2)^(4 / 7) ≈ 1.26072735...`) for all `d ≥ 4`, and `M(P)^5 ≥ 9 / 4`
    (`M(P) ≥ (3 / 2)^(2 / 5) ≈ 1.17607902...`) unconditionally for all even `d ≥ 2`.
 
-2. **Exact single-auxiliary resultant barriers**:
-   * **Coprime linear-lift sign-torus barrier (`3 ≤ m ≤ 6`)**: for every `m ∈ {3, 4, 5, 6}` and
-     every integer `k` coprime to `m`, any single linear auxiliary lift `(u + u_lin X) + X^d (v + v_lin X)`
-     congruent modulo `m` to `k ((1 + 2 X) - X^d (2 + X))` has maximum at least `m` already on
-     the four-point sign torus `z, w ∈ {1, -1}`, proving no single linear lift can produce a
-     nontrivial (`> 1`) Mahler measure bound for `m ≤ 6` (necessitating our two-lift paired
-     resultant method for `m = 5` and the missing modulus `m = 6`).
-   * **Unmultiplied quadratic-lift three-point barrier for `(5, 4, 2)`**: for any `k` with `5 ∤ k`,
-     any unmultiplied degree-`(d + 2)` quadratic lift `U(X) - X^d V(X)` congruent modulo `5` to
-     `k (1 - X + X^2)(1 - X^d)` attains `max_{z ∈ {1, -1, i}} (‖U(z)‖ + ‖V(z)‖) ≥ 5`, proving
-     that degree-one cyclotomic cofactor multiplication (`1 + X`) or multi-lift pairing is
-     strictly required at `(5, 4, 2)`.
+2. **Exact independent-phase / triangle-bound single-lift barriers**:
+   * **Coprime linear-lift independent sign-torus barrier (`3 ≤ m ≤ 6`)**: for every
+     `m ∈ {3, 4, 5, 6}` and every integer `k` coprime to `m`, any single linear auxiliary lift
+     `(u + u_lin z) + w (v + v_lin z)` congruent modulo `m` to `k ((1 + 2 z) - w (2 + z))` has
+     maximum at least `m` already on the independent four-point sign torus `z, w ∈ {1, -1}`, ruling
+     out a nontrivial (`> 1`) Mahler measure bound from the independent-phase `𝕋²` supremum method
+     on a single linear lift for `m ≤ 6` (this does not exclude evaluating a single lift along the
+     coupled curve `w = z^d` at a fixed degree, e.g., `d = 2` at `(m, r) = (6, 3)`).
+   * **Unmultiplied quadratic-lift independent-phase / triangle-bound barrier for `(5, 4, 2)`**: for
+     any `k` with `5 ∤ k`, any unmultiplied quadratic pair `(U, V)` congruent modulo `5` to
+     `(k (1 - X + X^2), k (1 - X + X^2))` satisfies
+     `max (max (|U(1)| + |V(1)|) (|U(-1)| + |V(-1)|)) (|u_one| + |v_one|) ≥ 5` (so
+     `max_{z ∈ {1, -1, i}} (‖U(z)‖ + ‖V(z)‖) ≥ 5`), ruling out a nontrivial (`> 1`) bound from the
+     independent-phase `𝕋²` supremum or triangle bound `‖U(z)‖ + ‖V(z)‖` on a single unmultiplied
+     quadratic lift at `(5, 4, 2)` (again without excluding fixed-degree coupled evaluation at
+     `w = z^d`, such as `d = 2` where `(1 - z + z^2)(1 - z^2)` has unit-circle supremum `≤ 4 < 5`).
 -/
 
 set_option autoImplicit false
@@ -721,14 +725,16 @@ theorem alternating_mod_five_four_two_flagship_bounds {P : ℤ[X]}
     rw [hl] at hpow2
     exact le_of_pow_le_pow_pos (by omega : 1 ≤ d) (pow_nonneg hM0 3) (hpow2.trans hr)
 
-/-! ## Single-auxiliary resultant barriers -/
+/-! ## Independent-phase and triangle-bound single-lift barriers -/
 
-/-- **Coprime Single Linear-Lift Sign-Torus Barrier (`3 ≤ m ≤ 6`)**:
+/-- **Coprime Single Linear-Lift Independent Sign-Torus Barrier (`3 ≤ m ≤ 6`)**:
 For every modulus `m ∈ {3, 4, 5, 6}` and every integer `k` coprime to `m`, any integer linear
-auxiliary lift `(u + u_lin X) + X^d (v + v_lin X)` congruent modulo `m` to
-`k ((1 + 2 X) - X^d (2 + X))` has maximum at least `m` already on the four-point sign torus
-`z, w ∈ {1, -1}` (`max (|u + u_lin| + |v + v_lin|) (|u - u_lin| + |v - v_lin|) ≥ m`). Hence no
-single linear resultant lift can yield a nontrivial (`> 1`) Mahler measure bound for `m ≤ 6`. -/
+auxiliary lift `(u + u_lin z) + w (v + v_lin z)` congruent modulo `m` to
+`k ((1 + 2 z) - w (2 + z))` has maximum at least `m` already on the independent four-point sign
+torus `z, w ∈ {1, -1}` (`max (|u + u_lin| + |v + v_lin|) (|u - u_lin| + |v - v_lin|) ≥ m`). Hence
+the independent-phase `𝕋²` supremum method on a single linear lift cannot yield a nontrivial (`> 1`)
+Mahler measure bound for `m ≤ 6` (without ruling out fixed-degree coupled evaluation along
+`w = z^d`). -/
 theorem single_linear_lift_torus_barrier_le_six {m k u u_lin v v_lin : ℤ}
     (hm_low : 3 ≤ m) (hm_high : m ≤ 6) (hcop : IsCoprime k m)
     (hu : m ∣ (u - k)) (hulin : m ∣ (u_lin - 2 * k))
@@ -838,13 +844,15 @@ theorem single_linear_lift_torus_barrier_le_six {m k u u_lin v v_lin : ℤ}
     have hvl' : v_lin = 6 * qvl' - r := by dsimp [qvl']; linarith
     rcases hr_cases with hr1 | hr5 <;> omega
 
-/-- **Unmultiplied Quadratic-Lift Three-Point Barrier for `(5, 4, 2)`**:
-For any integer `k` with `5 ∤ k`, any single unmultiplied degree-`(d + 2)` quadratic lift
-`U(X) - X^d V(X)` (`U(X) = u_zero + u_one X + u_two X^2`, `V(X) = v_zero + v_one X + v_two X^2`)
-congruent modulo `5` to `k (1 - X + X^2)(1 - X^d)` satisfies
-`5 ≤ max (max (|U(1)| + |V(1)|) (|U(-1)| + |V(-1)|)) (|u_one| + |v_one|)`. Thus cyclotomic
-cofactor multiplication (such as `1 + X` to `(1 + X^3)(1 - X^d)`) or multi-lift pairing is
-strictly necessary to obtain a nontrivial Mahler measure bound on `𝒫_{5, 4, 2}`. -/
+/-- **Unmultiplied Quadratic-Lift Independent-Phase / Triangle-Bound Barrier for `(5, 4, 2)`**:
+For any integer `k` with `5 ∤ k`, any single unmultiplied quadratic pair `(U, V)`
+(`U(X) = u_zero + u_one X + u_two X^2`, `V(X) = v_zero + v_one X + v_two X^2`) congruent modulo
+`5` to `(k (1 - X + X^2), k (1 - X + X^2))` satisfies
+`5 ≤ max (max (|U(1)| + |V(1)|) (|U(-1)| + |V(-1)|)) (|u_one| + |v_one|)`. Thus the
+independent-phase `𝕋²` supremum or triangle bound `‖U(z)‖ + ‖V(z)‖` on a single unmultiplied
+quadratic lift cannot yield a nontrivial (`> 1`) Mahler measure bound on `𝒫_{5, 4, 2}` (this does
+not rule out fixed-degree coupled evaluation along `w = z^d`, e.g., `d = 2` where
+`(1 - z + z^2)(1 - z^2)` has unit-circle supremum `≤ 4 < 5`). -/
 theorem unmultiplied_quadratic_lift_mod_five_barrier
     {k u_zero u_one u_two v_zero v_one v_two : ℤ}
     (hk : ¬ ((5 : ℤ) ∣ k))

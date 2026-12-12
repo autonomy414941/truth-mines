@@ -61,7 +61,9 @@ single-auxiliary resultant barriers for Piyush Kumar Jha and R. Thangadurai,
 3. **Improved $r = 2$ and even-modulus bounds (`WeightedCyclotomicCofactors.lean`, `SingleClassTwoAndEvenModuli.lean`)**:
    Upgrades $r = 2$ to $((m + 1) / 4)^{4/5}$ for all $m \ge 4$ and $q^{4/9}$ for all even
    $m = 2q \ge 4$ ($c_{2, 4} \ge 2^{4/9} \approx 1.360790$, $c_{2, 6} \ge 3^{4/9} \approx 1.629448$).
-4. **Single-auxiliary resultant method barriers (`AlternatingResidueClassesAndBarriers.lean`)**:
-   Proves that every coprime single linear auxiliary lift for $r \in \{3, m - 1\}$ has sign-torus
-   maximum $\ge m$ for all $m \in \{3, 4, 5, 6\}$, and every unmultiplied degree-$(d + 2)$
-   quadratic lift at $(5, 4, 2)$ has three-point unit-circle sum $\ge 5$.
+4. **Independent-phase and triangle-bound single-lift barriers (`AlternatingResidueClassesAndBarriers.lean`)**:
+   Proves that every coprime single linear auxiliary lift for $r \in \{3, m - 1\}$ has independent
+   sign-torus maximum $\ge m$ on $z, w \in \{1, -1\}$ for all $m \in \{3, 4, 5, 6\}$, and every
+   unmultiplied quadratic pair $(U, V)$ at $(5, 4, 2)$ has three-point triangle-bound maximum
+   $\ge 5$ (ruling out $> 1$ bounds from the independent-phase $\mathbb{T}^2$ supremum or triangle
+   bound $\|U(z)\| + \|V(z)\|$, without excluding coupled fixed-degree evaluation along $w = z^d$).
