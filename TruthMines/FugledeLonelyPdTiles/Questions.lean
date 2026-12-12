@@ -2,37 +2,41 @@ import TruthMines.Frontier
 import TruthMines.FugledeLonelyPdTiles.RealUnitIntervalNonSpectrality
 
 /-!
-# Named Questions and Frontier for Lonely Positive-Definite Weak Tiles and `1D` Spectrality
+# Named Questions and Frontier for Cyclic Lonely Positive-Definite Tiles and `1D` Non-Spectrality
 
-Kolountzakis, Lev, and Matolcsi (*Weak tiling*, `arXiv:2308.07427`, Problem 4.2) and Kiss,
-Londner, Matolcsi, and Somlai (*Positive-definite weak tiling*, `arXiv:2506.04029`, Problems 1.1
-and 1.2) asked whether every bounded measurable positive-definite weak tile `Ω ⊂ ℝ` is spectral in
-`L²(Ω)`.
-
-Two December 2026 works reshaped this `1D` frontier:
-* Aditya Reddy Pullagurla (`https://doi.org/10.5281/zenodo.24881465`, Dec 6, 2026) constructed a
-  `60`-interval positive-definite weak tile `Ω_pull = ⋃_{a ∈ 2 A₁ ∪ (2 A₂ + 1801)} (a, a + 1) ⊂ ℝ`
-  (with cyclic reduction `A₀ ⊂ ZMod 1800`, `|A₀| = 60`) that does not tile `ℝ` by translation, and
-  explicitly left open in Section 5.2 whether `A₀ ⊂ ZMod 1800` or `Ω_pull ⊂ ℝ` is spectral.
+Kolountzakis, Lev, and Matolcsi (*Weak tiling*, `arXiv:2506.23631`, §4.2, p. 14) asked whether weak
+tiling implies proper translational tiling. Two December 2026 works reshaped the cyclic and `1D`
+landscape around weak tilings and spectrality:
+* Aditya Reddy Pullagurla (`https://doi.org/10.5281/zenodo.24881465`, Dec 6, 2026) gave a
+  sixty-interval real union `Ω_pull = ⋃_{a ∈ 2 A₁ ∪ (2 A₂ + 1801)} (a, a + 1) ⊂ ℝ` (proving in his
+  paper that `Ω_pull` is a positive-definite weak tile of `ℝ` that does not tile `ℝ` by translation,
+  via a cyclic witness `A₀ ⊂ ZMod 1800` of cardinality `60`) and explicitly left open in Section 5.2
+  whether `A₀ ⊂ ZMod 1800` or `Ω_pull ⊂ ℝ` is spectral.
 * Shilei Fan and Gergely Kiss (*Positive-definite weak tilings in cyclic groups*,
-  `arXiv:2612.15147`, Dec 9, 2026) introduced **lonely positive-definite tiles** (positive-definite
-  weak tiles that are neither tiles nor spectral), proved that `ZMod (p^K q^H)` is pd-flat
-  (Theorem 1.2), and constructed a lonely pd-tile of cardinality `10,800` in `ZMod 324,000`
-  (Theorem 1.3).
+  `arXiv:2612.15147`, Dec 9, 2026) introduced **lonely positive-definite tiles** in finite cyclic
+  groups (positive-definite weak tiles that are neither tiles nor spectral), proved that
+  `ZMod (p^K q^H)` is pd-flat (Theorem 1.2), and constructed a cyclic lonely pd-tile of cardinality
+  `10,800` in `ZMod 324,000` (Theorem 1.3).
+
+In this formalization, tiling, weak-tiling, and positive-definite weak-tiling predicates are proved
+for finite cyclic groups `ZMod modulus`, while on `ℝ` the formalized theorems establish `L²(Ω)`
+**non-spectrality** (`¬ IsRealUnitIntervalSpectral`) for the specified `60`-interval unions (the
+real weak-tiling and real non-tiling properties of `Ω_pull` are external results of Pullagurla
+`zenodo.24881465`).
 
 This module registers five settled results and two open frontier questions:
 1. **Negative settlement of Pullagurla's cyclic spectrality question**
    (`PullagurlaCyclicWitnessSpectralQuestion`, refuted by
    `pullagurlaCyclicWitnessSpectralQuestion_refuted`): `A₀ ⊂ ZMod 1800` (`|A₀| = 60`) is not
-   spectral in `ZMod 1800`, establishing a lonely pd-tile that improves Fan–Kiss's `(10800, 324000)`
-   record by `180×` in both set cardinality and group order.
-2. **Negative settlement of Pullagurla's real `60`-interval spectrality question**
+   spectral in `ZMod 1800`, establishing a cyclic lonely pd-tile (`pullagurlaCyclicTile_isLonelyPdTile`)
+   that improves Fan–Kiss's `(10800, 324000)` record by `180×` in both set cardinality and group
+   order.
+2. **Negative settlement of Pullagurla's §5.2 real `60`-interval spectrality question**
    (`PullagurlaRealSixtyIntervalSpectralQuestion`, refuted by
    `pullagurlaRealSixtyIntervalSpectralQuestion_refuted`): `Ω_pull ⊂ ℝ` admits no orthogonal
    exponential basis `{x ↦ exp(2π i λ x) : λ ∈ Λ}` in `L²(Ω_pull)` over any real frequency set
-   `Λ ⊆ ℝ`, unconditionally refuting Problem 4.2 of Kolountzakis–Lev–Matolcsi (`arXiv:2308.07427`)
-   and Problem 1.2 of Kiss–Londner–Matolcsi–Somlai (`arXiv:2506.04029`) in dimension `1`.
-3. **Negative settlement for the canonical `[0, 1800)` `60`-interval witness**
+   `Λ ⊆ ℝ` (`¬ IsRealUnitIntervalSpectral pullagurlaShiftedAnchors`).
+3. **Real `L²` non-spectrality for the canonical `[0, 1800)` `60`-interval union**
    (`PullagurlaCanonicalSixtyIntervalSpectralQuestion`, refuted by
    `pullagurlaCanonicalSixtyIntervalSpectralQuestion_refuted`).
 4. **Exact prime-triple phase transition `r < p * q` on `ZMod (p² q² r²)`**
@@ -54,9 +58,9 @@ namespace FugledeLonelyPdTiles
 /-! ## Settled questions -/
 
 /-- **Pullagurla's `ZMod 1800` Cyclic Spectrality Question** (Pullagurla, Dec 2026, §5.2):
-Is the `60`-element positive-definite non-tiling weak tile `pullagurlaCyclicTile ⊂ ZMod 1800`
-spectral in `ZMod 1800`? Settled in the negative. -/
-@[open_question, search_keys "Pullagurla weak tiling spectrality" "sixty-interval counterexample spectral" "Z_1800 positive-definite weak tile spectral" "lonely pd-tile Z_1800"]
+Is the `60`-element cyclic positive-definite non-tiling weak tile
+`pullagurlaCyclicTile ⊂ ZMod 1800` spectral in `ZMod 1800`? Settled in the negative. -/
+@[open_question, search_keys "Pullagurla cyclic spectrality" "Z_1800 positive-definite weak tile spectral" "lonely pd-tile Z_1800"]
 def PullagurlaCyclicWitnessSpectralQuestion : Prop :=
   IsCyclicSpectral 1800 pullagurlaCyclicTile
 
@@ -65,13 +69,13 @@ theorem pullagurlaCyclicWitnessSpectralQuestion_refuted :
     ¬ PullagurlaCyclicWitnessSpectralQuestion :=
   pullagurlaCyclicTile_isLonelyPdTile.1.2.2
 
-/-- **Pullagurla's Real `60`-Interval Spectrality Question & KLM Problem 4.2 / KLMS Problem 1.2**
-(Kolountzakis–Lev–Matolcsi `arXiv:2308.07427` Problem 4.2; Kiss–Londner–Matolcsi–Somlai
-`arXiv:2506.04029` Problem 1.2; Pullagurla `zenodo.24881465` §5.2):
-Does Pullagurla's `60`-interval positive-definite weak tile
-`Ω_pull = ⋃_{a ∈ 2 A₁ ∪ (2 A₂ + 1801)} (a, a + 1) ⊂ ℝ` admit an orthogonal exponential basis in
-`L²(Ω_pull)` for some real frequency set `Λ ⊆ ℝ`? Settled in the negative. -/
-@[open_question, search_keys "Kolountzakis Lev Matolcsi Problem 4.2" "Kiss Londner Matolcsi Somlai Problem 1.2" "Pullagurla sixty-interval spectral" "positive-definite weak tile spectral R"]
+/-- **Pullagurla's Real `60`-Interval Union Spectrality Question**
+(Pullagurla `zenodo.24881465`, Dec 2026, §5.2):
+Does the `60`-interval union `Ω_pull = ⋃_{a ∈ 2 A₁ ∪ (2 A₂ + 1801)} (a, a + 1) ⊂ ℝ` (shown by
+Pullagurla to be a real positive-definite weak tile that does not tile `ℝ` by translation) admit an
+orthogonal exponential basis in `L²(Ω_pull)` for some real frequency set `Λ ⊆ ℝ`? Settled in the
+negative (`¬ IsRealUnitIntervalSpectral pullagurlaShiftedAnchors`). -/
+@[open_question, search_keys "Pullagurla sixty-interval spectrality" "unit-interval union non-spectrality L^2" "1D unit-interval union exponential basis"]
 def PullagurlaRealSixtyIntervalSpectralQuestion : Prop :=
   IsRealUnitIntervalSpectral pullagurlaShiftedAnchors
 
@@ -81,10 +85,10 @@ theorem pullagurlaRealSixtyIntervalSpectralQuestion_refuted :
   not_isRealUnitIntervalSpectral_pullagurlaShifted
 
 /-- **Canonical `[0, 1800)` `60`-Interval Union Spectrality Question**:
-Does the canonical `60`-interval positive-definite weak tile
-`Ω_can = ⋃_{a ∈ 2 A₁ ∪ (2 A₂ + 1)} (a, a + 1) ⊂ [0, 1800)` admit an orthogonal exponential basis
-in `L²(Ω_can)` for some real frequency set `Λ ⊆ ℝ`? Settled in the negative. -/
-@[open_question, search_keys "canonical sixty-interval weak tile spectral" "unit interval union positive-definite weak tile spectral" "1D weak tiling non-spectral"]
+Does the canonical `60`-interval union `Ω_can = ⋃_{a ∈ 2 A₁ ∪ (2 A₂ + 1)} (a, a + 1) ⊂ [0, 1800)`
+admit an orthogonal exponential basis in `L²(Ω_can)` for some real frequency set `Λ ⊆ ℝ`? Settled
+in the negative (`¬ IsRealUnitIntervalSpectral pullagurlaCanonicalAnchors`). -/
+@[open_question, search_keys "canonical sixty-interval union spectrality" "1D sixty-interval union non-spectrality"]
 def PullagurlaCanonicalSixtyIntervalSpectralQuestion : Prop :=
   IsRealUnitIntervalSpectral pullagurlaCanonicalAnchors
 

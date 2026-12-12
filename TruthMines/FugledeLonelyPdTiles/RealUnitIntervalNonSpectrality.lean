@@ -1917,9 +1917,10 @@ private theorem not_realUnitIntervalSpectral_of_pullagurlaBranch
   exact pullagurlaCyclicTile_isLonelyPdTile.1.2.2 ⟨cycSpectrum, hIsCycSpec⟩
 
 /-- **Main Real-Line Theorem I (Pullagurla's Sixty-Interval Union `Ω_pull ⊂ ℝ`)**:
-Pullagurla's sixty-interval positive-definite weak tile
-`Ω_pull = ⋃_{a ∈ 2 A₁ ∪ (2 A₂ + 1801)} (a, a + 1) ⊂ ℝ` is **not spectral** in `L²(Ω_pull)` over
-any real frequency set `Λ ⊆ ℝ`. -/
+The sixty-interval union `Ω_pull = ⋃_{a ∈ 2 A₁ ∪ (2 A₂ + 1801)} (a, a + 1) ⊂ ℝ` (whose real
+positive-definite weak-tiling and non-tiling properties are proved in Pullagurla,
+`doi:10.5281/zenodo.24881465`, Theorem 1.1) is **not spectral** in `L²(Ω_pull)` over any real
+frequency set `Λ ⊆ ℝ`. -/
 theorem not_isRealUnitIntervalSpectral_pullagurlaShifted :
     ¬ IsRealUnitIntervalSpectral pullagurlaShiftedAnchors :=
   not_realUnitIntervalSpectral_of_pullagurlaBranch

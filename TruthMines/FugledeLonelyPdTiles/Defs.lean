@@ -18,7 +18,11 @@ dimension one and positive-definite weak tilings of finite cyclic groups `ℤ/n�
   (`arXiv:2612.15147v1`, December 2026).
 
 All predicates are formulated directly over `ZMod n`, `ℝ`, `ℂ`, and Lebesgue `L²` on unions of open
-unit intervals `⋃ a ∈ A, (a, a + 1) ⊂ ℝ`, without auxiliary axioms.
+unit intervals `⋃ a ∈ A, (a, a + 1) ⊂ ℝ`, without auxiliary axioms. Tiling, weak-tiling, and
+positive-definite weak-tiling predicates (`IsWeakComplement`, `IsPositiveDefiniteComplement`,
+`IsPdWeakTile`, `IsCyclicTile`) are formalized on finite cyclic groups `ZMod n`; on `ℝ`, this
+package formalizes `L²(Ω_A)` exponential spectrality (`IsRealUnitIntervalSpectrum`,
+`IsRealUnitIntervalSpectral`).
 -/
 
 set_option autoImplicit false
