@@ -15,6 +15,10 @@ There is a short argument for the full lattice that also excludes rational pairi
 
 For discriminant zero, a nonzero quadratic part has a primitive integral null vector. Complete it to a unimodular basis, using the null vector as the second column. In these coordinates the polynomial is $g(u)+cv$, where $g$ is integer-valued and $c$ is an integer by differencing. If $c=0$, changing $v$ preserves the value. Otherwise two distinct $u$ give the same residue of $g(u)$ modulo $|c|$, so their vertical lines have identical images. An affine polynomial also has a nonzero integral kernel direction for its linear part.
 
+## Related results on sectors
+
+For a quadratic packing polynomial on $0 \le y \le \alpha x$ with leading part $(Ax^2+2Bxy+Cy^2)/2$, [Gjaldbæk, Theorem 5 and Corollary 6](https://arxiv.org/pdf/2102.03392#page=7) give $\alpha=A/(1-B)$ and exclude irrational slopes. Writing the leading part as $r(px-my)^2/2$ gives the same slope $rp^2/(1+rpm)$. Thus a degree-two theorem for arbitrary polar sectors would already imply the rational-slope clause by taking angles $0$ and $\arctan\alpha$. The higher-degree question remains separate.
+
 ## Image equal to the nonnegative integers
 
 [Xiao and Yamagishi, Corollary 5.3](https://arxiv.org/pdf/2307.05712#page=17) cover **all** rational quadratics, including positive definite ones. A polynomial bounded below takes only $O(N/\sqrt{\log N})$ distinct values in $[N,2N]$. Their Theorem 1.5 addresses degree four, and [Xiao](https://arxiv.org/abs/2310.20021) treats degree six. These results concern the image on the full lattice, so they do not resolve uniqueness of pairing polynomials on the first quadrant.
