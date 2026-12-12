@@ -1,4 +1,19 @@
-# Thirteen-Block Triple Coverings
+# A strict density bound for thirteen-block triple coverings
+
+For $3\le k\le v$, covering the triples of $v$ points with at most thirteen
+$k$-sets requires **$11v<21k$**. With the affine plane construction,
+this gives **$C(2k-c,k,3)=14$ for $c\ge2$ and $k\ge11c$**.
+
+In particular **$C(63,33,3)=C(65,34,3)=C(67,35,3)=C(69,36,3)=14$**.
+[SupportLinks.lean](SupportLinks.lean) reduces the fractional problem to
+positive weights on at most thirteen supports with total mass 21 and
+capacity 11. It proves the inequalities behind the
+[finite exclusion](../../experiments/thirteen-block-triple-coverings/support-links.md)
+and the resulting covering numbers conditional on that exclusion.
+The finite part uses exhaustive enumeration and checked integer prices
+outside the Lean kernel.
+
+## Earlier density bounds
 
 For $3\le k\le v$, every covering of all triples of $v$ points by at most
 thirteen blocks of size $k$ satisfies **$12v\le23k$**. With the affine
@@ -108,6 +123,8 @@ enumeration of support families.
 
 ## Module Structure
 
+- `PositiveWeighting.lean` — rescaling and compression at arbitrary positive capacity and mass.
+- `SupportLinks.lean` — the capacity-eleven reduction, prefix masses, light caps and signed intersection bound.
 - `Defs.lean` — `IsTripleCovering`, `coveringNumber3`, `IsThreeWiseIntersecting`, `labelLoad`,
   `IsFeasibleWeighting`, and `tripleCovering_induces_feasibleWeighting`.
 - `SupportCompression.lean` — rescaling and rank-$13$ support compression for the density bounds.
@@ -132,7 +149,15 @@ enumeration of support families.
 
 ## Verification
 
-Run these commands from the repository root.
+The [finite price checks and replay guide](../../experiments/thirteen-block-triple-coverings/support-links.md#exhaustiveness-and-replay)
+cover the strict bound of $21/11$. Run the following from the repository root
+to include this module in the compiled audit.
+
+```sh
+lake build TruthMines.ThirteenBlockTripleCoverings.SupportLinks
+```
+
+For the earlier bounds and the full module audit use the following commands.
 
 ```sh
 lake build TruthMines.ThirteenBlockTripleCoverings.Questions TruthMines.ThirteenBlockTripleCoverings.SupportPrices
