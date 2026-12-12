@@ -1,6 +1,5 @@
 import TruthMines.Frontier
-import TruthMines.CirculantEvenCycles.MainTheorems
-import TruthMines.CirculantEvenCycles.SingleSquareSupport
+import TruthMines.CirculantEvenCycles.DisconnectedPairs
 
 /-!
 # Named Questions and Frontier for Circulant Even Cycle Decompositions
@@ -12,8 +11,10 @@ Registers the settled theorems resolving:
   4-regular graph) across all connected 4-regular odd-order circulants `C_n(a, b)` with `n ≥ 7`,
 - the paired-connected `4r`-regular circulant ecd-index theorem for arbitrary composite odd orders
   `n > 16(r - 1)` without generator coprimality, and
-- the sharpened invertible and prime-order `4r`-regular thresholds `n > 16(r - 1)`,
-together with the remaining open `r ≥ 2` conjecture.
+- the sharpened invertible and prime-order `4r`-regular thresholds `n > 16(r - 1)`.
+
+The final equivalence reduces the open `r ≥ 2` conjecture to sets containing short steps,
+using the component packing theorem even when every pairing has a disconnected factor.
 -/
 
 set_option autoImplicit false
@@ -153,7 +154,7 @@ theorem circulantFourRPairedConnectedSixteenEcdIndex_proved :
     circulant_four_r_paired_connected_ecdIndex hr hodd hn hnr a b hbounds hdisj hconn
 
 /-- **Sharpened invertible `4r`-regular circulant ecd index for `n > 16(r - 1)`** (improving
-both the `64(r - 1) < n` bound and Corollary 24's same-parity `36(r - 1) < n` bound of
+both the `64(r - 1) < n` bound and Corollary 24's support-six `36(r - 1) < n` bound of
 `arXiv:2611.41240v1`): every simple `4r`-regular circulant of odd order `n ≥ 7` with
 `16 * (r - 1) < n` and all `2r` generators coprime to `n` has ecd index `2r + 1`. -/
 @[open_question, search_keys "2611.41240" "even cycle decomposition circulant" "circulant_four_r_invertible_sixteen_ecdIndex"]
@@ -173,11 +174,7 @@ theorem circulantFourRInvertibleSixteenEcdIndex_proved : CirculantFourRInvertibl
 
 /-- **Full Conjecture 5 of Diko and Mazák for `r ≥ 2`** (`arXiv:2611.41240v1`, Section 8):
 does every connected simple `4r`-regular circulant graph of odd order with `r ≥ 2` have
-ecd index `2r + 1`? The remaining open regimes after
-`CirculantFourRPairedConnectedSixteenEcdIndex` are small odd orders `n ≤ 16(r - 1)` and
-connected `4r`-regular circulants whose generators admit no partition into connected 4-regular
-pairs without `K_5` components (for instance, generator sets containing `{n/5, 2n/5}` when
-`5 ∣ n`). -/
+ecd index `2r + 1`? -/
 @[open_question, search_keys "2611.41240" "even cycle decomposition circulant" "Conjecture 5" "ecdIndex"]
 def CirculantFourROddConjecture : Prop :=
   ∀ (n r : ℕ) [NeZero n],
@@ -187,5 +184,28 @@ def CirculantFourROddConjecture : Prop :=
     (circulantGraph n (S.image (fun x : ℕ => (x : ZMod n)))).Connected →
     ecdIndex (circulantGraph n (S.image (fun x : ℕ => (x : ZMod n)))) =
       ((2 * r + 1 : ℕ) : ℕ∞)
+
+/-- It suffices to handle step sets with some additive order at most `16(r-1)`
+and fewer than `r` additive orders above `32(r-1)`. -/
+theorem circulantFourROddConjecture_iff_short_steps :
+    CirculantFourROddConjecture ↔
+    ∀ (n r : ℕ) [NeZero n], 2 ≤ r → Odd n →
+    ∀ S : Finset ℕ, S.card = 2 * r →
+    (∀ x ∈ S, 0 < x ∧ 2 * x < n) →
+    (circulantGraph n (S.image (fun x : ℕ => (x : ZMod n)))).Connected →
+    (∃ x ∈ S, addOrderOf (x : ZMod n) ≤ 16 * (r-1)) →
+    (S.filter fun x : ℕ => 32 * (r-1) < addOrderOf (x : ZMod n)).card < r →
+    ecdIndex (circulantGraph n (S.image (fun x : ℕ => (x : ZMod n)))) =
+      ((2 * r + 1 : ℕ) : ℕ∞) := by
+  constructor
+  · intro h n r _ hr ho S hc hb hconn _ _
+    exact h n r hr ho S hc hb hconn
+  · intro h n r _ hr ho S hc hb hconn
+    by_cases hsmall : ∃ x ∈ S, addOrderOf (x : ZMod n) ≤ 16 * (r-1)
+    · by_cases hfew : (S.filter fun x : ℕ => 32 * (r-1) < addOrderOf (x : ZMod n)).card < r
+      · exact h n r hr ho S hc hb hconn hsmall hfew
+      · exact circulant_four_r_large_steps_ecdIndex hr ho S hc hb (.inr (le_of_not_gt hfew))
+    · exact circulant_four_r_large_steps_ecdIndex hr ho S hc hb
+        (.inl fun x hx => lt_of_not_ge fun he => hsmall ⟨x, hx, he⟩)
 
 end TruthMines.CirculantEvenCycles

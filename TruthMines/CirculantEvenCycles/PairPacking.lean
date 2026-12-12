@@ -308,12 +308,8 @@ private lemma exists_prefixSum_interval {r : ℕ} (w : Fin r → ℕ) {x : ℕ}
 
 /-! ### General rotation-merging theorem (Lemma 21 of `arXiv:2611.41240v1`) -/
 
-/-- Colouring form of the general rotation-merging theorem for circulants (Lemma 21 of Diko and
-Mazák, `arXiv:2611.41240v1`): if edge-disjoint circulant factors `circulantGraph n (T i)` admit
-`k i`-ecd colourings whose designated colour classes `i₀ i` satisfy the pigeonhole bound
-`|supp_i| * ∑_{j < i} |supp_j| < n`, then the union circulant admits a
-`(1 + ∑ i, (k i - 1))`-ecd. -/
-theorem circulant_rotation_merging {n r : ℕ} [NeZero n]
+/-- Merge designated classes whenever their supports can be made disjoint by translation. -/
+theorem circulant_merging_of_translates {n r : ℕ} [NeZero n]
     (T : Fin r → Finset (ZMod n))
     (hdisj_edge : ∀ i j : Fin r, i ≠ j → ∀ u v : ZMod n,
       ¬ ((circulantGraph n (T i)).Adj u v ∧ (circulantGraph n (T j)).Adj u v))
@@ -321,10 +317,9 @@ theorem circulant_rotation_merging {n r : ℕ} [NeZero n]
     (f : ∀ i : Fin r, Sym2 (ZMod n) → Fin (2 * k i))
     (hf : ∀ i, IsKEcdColoring (circulantGraph n (T i)) (k i) (f i))
     (i₀ : ∀ i : Fin r, Fin (k i))
-    (hbound : ∀ i : Fin r,
-      (classSupport (circulantGraph n (T i)) (f i) (i₀ i)).card *
-        (∑ j ∈ Finset.univ.filter (fun j : Fin r => j.val < i.val),
-          (classSupport (circulantGraph n (T j)) (f j) (i₀ j)).card) < n) :
+    (hpack : ∃ δ : Fin r → ZMod n, ∀ i j : Fin r, i ≠ j →
+      Disjoint ((classSupport (circulantGraph n (T i)) (f i) (i₀ i)).image (· + δ i))
+        ((classSupport (circulantGraph n (T j)) (f j) (i₀ j)).image (· + δ j))) :
     HasKEcd (circulantGraph n (Finset.univ.biUnion T)) (1 + ∑ i : Fin r, (k i - 1)) := by
   classical
   let Gi : Fin r → SimpleGraph (ZMod n) := fun i => circulantGraph n (T i)
@@ -339,9 +334,7 @@ theorem circulant_rotation_merging {n r : ℕ} [NeZero n]
     · rintro ⟨i, hne, hi | hi⟩
       · exact ⟨hne, Or.inl ⟨i, hi⟩⟩
       · exact ⟨hne, Or.inr ⟨i, hi⟩⟩
-  -- Choose shifts making the translated designated-class supports pairwise disjoint.
-  rcases exists_disjoint_translates
-      (fun i => classSupport (Gi i) (f i) (i₀ i)) hbound with ⟨δ, hδ⟩
+  obtain ⟨δ, hδ⟩ := hpack
   have htr : ∀ i : Fin r, ∃ f' : Sym2 (ZMod n) → Fin (2 * k i),
       IsKEcdColoring (Gi i) (k i) f' ∧
       classSupport (Gi i) f' (i₀ i) =
@@ -617,6 +610,27 @@ theorem circulant_rotation_merging {n r : ℕ} [NeZero n]
           exact huniq₁ w ((hiff_b 1 (by omega) w).mp hw)
   exact isKEcdColoring_imp_hasKEcd hcol
 
+/-- Colouring form of the general rotation-merging theorem for circulants (Lemma 21 of Diko and
+Mazák, `arXiv:2611.41240v1`): if edge-disjoint circulant factors `circulantGraph n (T i)` admit
+`k i`-ecd colourings whose designated colour classes `i₀ i` satisfy the pigeonhole bound
+`|supp_i| * ∑_{j < i} |supp_j| < n`, then the union circulant admits a
+`(1 + ∑ i, (k i - 1))`-ecd. -/
+theorem circulant_rotation_merging {n r : ℕ} [NeZero n]
+    (T : Fin r → Finset (ZMod n))
+    (hdisj_edge : ∀ i j : Fin r, i ≠ j → ∀ u v : ZMod n,
+      ¬ ((circulantGraph n (T i)).Adj u v ∧ (circulantGraph n (T j)).Adj u v))
+    (k : Fin r → ℕ)
+    (f : ∀ i : Fin r, Sym2 (ZMod n) → Fin (2 * k i))
+    (hf : ∀ i, IsKEcdColoring (circulantGraph n (T i)) (k i) (f i))
+    (i₀ : ∀ i : Fin r, Fin (k i))
+    (hbound : ∀ i : Fin r,
+      (classSupport (circulantGraph n (T i)) (f i) (i₀ i)).card *
+        (∑ j ∈ Finset.univ.filter (fun j : Fin r => j.val < i.val),
+          (classSupport (circulantGraph n (T j)) (f j) (i₀ j)).card) < n) :
+    HasKEcd (circulantGraph n (Finset.univ.biUnion T)) (1 + ∑ i : Fin r, (k i - 1)) := by
+  exact circulant_merging_of_translates T hdisj_edge k f hf i₀
+    (exists_disjoint_translates _ hbound)
+
 /-! ### Paired small-support `4r`-regular circulant theorems -/
 
 private lemma natCast_ne_zero_of_pos_lt {n k : ℕ} [NeZero n] (hk0 : 0 < k) (hkn : k < n) :
@@ -640,21 +654,18 @@ private lemma natCast_eq_imp_eq_of_lt {n j k : ℕ} [NeZero n]
   rw [ZMod.val_natCast, ZMod.val_natCast, Nat.mod_eq_of_lt hj, Nat.mod_eq_of_lt hk] at hval
   exact hval
 
-/-- Colouring form of the paired small-support `4r`-regular circulant ecd-index theorem
-(generalizing Corollary 24 of `arXiv:2611.41240v1` to `IsKEcdColoring` factors of arbitrary
-support bound `B`): if `n` is odd, `r ≥ 1`, `B * B * (r - 1) < n`, and `r` disjoint pairs
-`(a t, b t)` in `(0, n / 2)` each admit a 3-ecd colouring of `circulantFour n (a t) (b t)` whose
-third colour class has support at most `B`, then the union `4r`-regular circulant has ecd index
-`2 * r + 1`. -/
-theorem circulant_four_r_paired_small_support_ecdIndex {n r B : ℕ} [NeZero n]
-    (hr : 1 ≤ r) (hodd : Odd n) (hnB : B * B * (r - 1) < n)
+/-- Paired factors with jointly packable third classes have the optimal ecd index. -/
+theorem circulant_four_r_paired_translates_ecdIndex {n r : ℕ} [NeZero n]
+    (hr : 1 ≤ r) (hodd : Odd n)
     (a b : Fin r → ℕ)
     (hbounds : ∀ t : Fin r, 0 < a t ∧ a t < b t ∧ 2 * b t < n)
     (hdisj_gen : ∀ t₁ t₂ : Fin r, t₁ ≠ t₂ →
       a t₁ ≠ a t₂ ∧ a t₁ ≠ b t₂ ∧ b t₁ ≠ a t₂ ∧ b t₁ ≠ b t₂)
-    (hfactors : ∀ t : Fin r, ∃ F : Sym2 (ZMod n) → Fin 6,
-      IsKEcdColoring (circulantFour n (a t) (b t)) 3 F ∧
-      (classSupport (circulantFour n (a t) (b t)) F (⟨2, by omega⟩ : Fin 3)).card ≤ B) :
+    (f : Fin r → Sym2 (ZMod n) → Fin 6)
+    (hf : ∀ t, IsKEcdColoring (circulantFour n (a t) (b t)) 3 (f t))
+    (hpack : ∃ δ : Fin r → ZMod n, ∀ i j : Fin r, i ≠ j →
+      Disjoint ((classSupport (circulantFour n (a i) (b i)) (f i) (2 : Fin 3)).image (· + δ i))
+        ((classSupport (circulantFour n (a j) (b j)) (f j) (2 : Fin 3)).image (· + δ j))) :
     ecdIndex (circulantGraph n
       (Finset.univ.biUnion (fun t : Fin r =>
         ({(a t : ZMod n), (b t : ZMod n)} : Finset (ZMod n))))) =
@@ -712,46 +723,8 @@ theorem circulant_four_r_paired_small_support_ecdIndex {n r B : ℕ} [NeZero n]
     · exact hg_ne (natCast_eq_imp_eq_of_lt (by omega) (by omega)
         (neg_inj.mp (hx₁.symm.trans hx₂)))
   -- Upper bound via rotation merging.
-  let f : ∀ t : Fin r, Sym2 (ZMod n) → Fin (2 * 3) := fun t => (hfactors t).choose
-  have hf : ∀ t : Fin r, IsKEcdColoring (circulantGraph n (T t)) 3 (f t) :=
-    fun t => (hfactors t).choose_spec.1
-  have hsupp_le : ∀ t : Fin r,
-      (classSupport (circulantGraph n (T t)) (f t) ⟨2, by omega⟩).card ≤ B :=
-    fun t => (hfactors t).choose_spec.2
-  have hbound : ∀ i : Fin r,
-      (classSupport (circulantGraph n (T i)) (f i) ⟨2, by omega⟩).card *
-        (∑ j ∈ Finset.univ.filter (fun j : Fin r => j.val < i.val),
-          (classSupport (circulantGraph n (T j)) (f j) ⟨2, by omega⟩).card) < n := by
-    intro i
-    let A : Finset (Fin r) := Finset.univ.filter (fun j : Fin r => j.val < i.val)
-    have hA_sub : A ⊆ Finset.univ.erase i := by
-      intro j hj
-      refine Finset.mem_erase.mpr ⟨?_, Finset.mem_univ j⟩
-      simp only [A, Finset.mem_filter, Finset.mem_univ, true_and] at hj
-      intro heq
-      subst heq
-      omega
-    have hA_card : A.card ≤ r - 1 := by
-      calc A.card
-          ≤ (Finset.univ.erase i).card := Finset.card_le_card hA_sub
-        _ = (Finset.univ : Finset (Fin r)).card - 1 :=
-            Finset.card_erase_of_mem (Finset.mem_univ i)
-        _ = r - 1 := by simp
-    have hsum_le :
-        ∑ j ∈ A, (classSupport (circulantGraph n (T j)) (f j) ⟨2, by omega⟩).card ≤
-          B * (r - 1) := by
-      calc ∑ j ∈ A, (classSupport (circulantGraph n (T j)) (f j) ⟨2, by omega⟩).card
-          ≤ ∑ _j ∈ A, B := Finset.sum_le_sum fun j _ => hsupp_le j
-        _ = A.card * B := by simp
-        _ ≤ (r - 1) * B := Nat.mul_le_mul_right B hA_card
-        _ = B * (r - 1) := mul_comm _ _
-    calc (classSupport (circulantGraph n (T i)) (f i) ⟨2, by omega⟩).card *
-          (∑ j ∈ A, (classSupport (circulantGraph n (T j)) (f j) ⟨2, by omega⟩).card)
-        ≤ B * (B * (r - 1)) := Nat.mul_le_mul (hsupp_le i) hsum_le
-      _ = B * B * (r - 1) := by ring
-      _ < n := hnB
-  have hmerge := circulant_rotation_merging T hdisj_edge (fun _ => 3)
-    f hf (fun _ => ⟨2, by omega⟩) hbound
+  have hmerge := circulant_merging_of_translates T hdisj_edge (fun _ => 3)
+    f hf (fun _ => ⟨2, by omega⟩) hpack
   have hcount : 1 + ∑ _i : Fin r, (3 - 1) = 2 * r + 1 := by
     simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, smul_eq_mul]
     omega
@@ -802,6 +775,67 @@ theorem circulant_four_r_paired_small_support_ecdIndex {n r B : ℕ} [NeZero n]
   have hlb : ((2 * r + 1 : ℕ) : ℕ∞) ≤ ecdIndex (circulantGraph n S) :=
     odd_order_two_k_regular_ecdIndex_ge (by omega) hodd_card hreg
   exact le_antisymm hub hlb
+
+/-- Colouring form of the paired small-support `4r`-regular circulant ecd-index theorem
+(generalizing Corollary 24 of `arXiv:2611.41240v1` to `IsKEcdColoring` factors of arbitrary
+support bound `B`): if `n` is odd, `r ≥ 1`, `B * B * (r - 1) < n`, and `r` disjoint pairs
+`(a t, b t)` in `(0, n / 2)` each admit a 3-ecd colouring of `circulantFour n (a t) (b t)` whose
+third colour class has support at most `B`, then the union `4r`-regular circulant has ecd index
+`2 * r + 1`. -/
+theorem circulant_four_r_paired_small_support_ecdIndex {n r B : ℕ} [NeZero n]
+    (hr : 1 ≤ r) (hodd : Odd n) (hnB : B * B * (r - 1) < n)
+    (a b : Fin r → ℕ)
+    (hbounds : ∀ t : Fin r, 0 < a t ∧ a t < b t ∧ 2 * b t < n)
+    (hdisj_gen : ∀ t₁ t₂ : Fin r, t₁ ≠ t₂ →
+      a t₁ ≠ a t₂ ∧ a t₁ ≠ b t₂ ∧ b t₁ ≠ a t₂ ∧ b t₁ ≠ b t₂)
+    (hfactors : ∀ t : Fin r, ∃ F : Sym2 (ZMod n) → Fin 6,
+      IsKEcdColoring (circulantFour n (a t) (b t)) 3 F ∧
+      (classSupport (circulantFour n (a t) (b t)) F (⟨2, by omega⟩ : Fin 3)).card ≤ B) :
+    ecdIndex (circulantGraph n
+      (Finset.univ.biUnion (fun t : Fin r =>
+        ({(a t : ZMod n), (b t : ZMod n)} : Finset (ZMod n))))) =
+      ((2 * r + 1 : ℕ) : ℕ∞) := by
+  let T : Fin r → Finset (ZMod n) := fun t => {(a t : ZMod n), (b t : ZMod n)}
+  let f : ∀ t : Fin r, Sym2 (ZMod n) → Fin (2 * 3) := fun t => (hfactors t).choose
+  have hf : ∀ t : Fin r, IsKEcdColoring (circulantGraph n (T t)) 3 (f t) :=
+    fun t => (hfactors t).choose_spec.1
+  have hsupp_le : ∀ t : Fin r,
+      (classSupport (circulantGraph n (T t)) (f t) ⟨2, by omega⟩).card ≤ B :=
+    fun t => (hfactors t).choose_spec.2
+  have hbound : ∀ i : Fin r,
+      (classSupport (circulantGraph n (T i)) (f i) ⟨2, by omega⟩).card *
+        (∑ j ∈ Finset.univ.filter (fun j : Fin r => j.val < i.val),
+          (classSupport (circulantGraph n (T j)) (f j) ⟨2, by omega⟩).card) < n := by
+    intro i
+    let A : Finset (Fin r) := Finset.univ.filter (fun j : Fin r => j.val < i.val)
+    have hA_sub : A ⊆ Finset.univ.erase i := by
+      intro j hj
+      refine Finset.mem_erase.mpr ⟨?_, Finset.mem_univ j⟩
+      simp only [A, Finset.mem_filter, Finset.mem_univ, true_and] at hj
+      intro heq
+      subst heq
+      omega
+    have hA_card : A.card ≤ r - 1 := by
+      calc A.card
+          ≤ (Finset.univ.erase i).card := Finset.card_le_card hA_sub
+        _ = (Finset.univ : Finset (Fin r)).card - 1 :=
+            Finset.card_erase_of_mem (Finset.mem_univ i)
+        _ = r - 1 := by simp
+    have hsum_le :
+        ∑ j ∈ A, (classSupport (circulantGraph n (T j)) (f j) ⟨2, by omega⟩).card ≤
+          B * (r - 1) := by
+      calc ∑ j ∈ A, (classSupport (circulantGraph n (T j)) (f j) ⟨2, by omega⟩).card
+          ≤ ∑ _j ∈ A, B := Finset.sum_le_sum fun j _ => hsupp_le j
+        _ = A.card * B := by simp
+        _ ≤ (r - 1) * B := Nat.mul_le_mul_right B hA_card
+        _ = B * (r - 1) := mul_comm _ _
+    calc (classSupport (circulantGraph n (T i)) (f i) ⟨2, by omega⟩).card *
+          (∑ j ∈ A, (classSupport (circulantGraph n (T j)) (f j) ⟨2, by omega⟩).card)
+        ≤ B * (B * (r - 1)) := Nat.mul_le_mul (hsupp_le i) hsum_le
+      _ = B * B * (r - 1) := by ring
+      _ < n := hnB
+  exact circulant_four_r_paired_translates_ecdIndex hr hodd a b hbounds hdisj_gen f hf
+    (exists_disjoint_translates _ hbound)
 
 /-- Generator-list version of `circulant_four_r_paired_small_support_ecdIndex`: given an injective
 list `g : Fin (2 * r) → ℕ` of generators in `(0, n / 2)` such that each consecutive pair
