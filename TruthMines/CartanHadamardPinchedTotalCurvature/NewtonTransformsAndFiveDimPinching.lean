@@ -1,3 +1,4 @@
+import Mathlib.MeasureTheory.Integral.Bochner.Basic
 import TruthMines.CartanHadamardPinchedTotalCurvature.AlgebraicCurvatureAndPinchedPfaffian
 
 /-!
@@ -23,13 +24,15 @@ This module establishes the second major advance of the
      \le 1 + \frac{\sqrt{5} - 2}{4} \lambda (1 - \lambda),$$
    strictly improving the uncoupled bound $1 + \frac{1}{4}\lambda(1 - \lambda)$ used
    by Ghomi (`arXiv:2608.12020`, Proposition 6.3) for every $0 < \lambda < 1$.
-3. **End-to-end 5D Gauss-Pfaffian / Hsiung-Minkowski Newton-transform defect bound
-   and strictly improved 5D pinching threshold**
-   (`fourDimPfaffian_gauss_equation_identity`, `fiveDim_total_curvature_defect_theorem`,
-   `fiveDim_total_curvature_pinched_theorem`), directly answering Ghomi's October 2026
-   AMS talk open problem (*"Improve $\lambda_4, \lambda_5$? Both proofs discard
-   information"*) by lowering the five-dimensional diameter-free total-curvature and
-   Cartan-Hadamard isoperimetric pinching threshold from
+3. **Conditional 5D Gauss-Pfaffian / Hsiung-Minkowski Newton-transform defect reduction
+   on integrable hypersurface models and strictly improved 5D total-curvature pinching threshold**
+   (`SurfaceIntegral.ofFiniteMeasure`, `fourDimPfaffian_gauss_equation_identity`,
+   `fiveDim_total_curvature_defect_theorem`, `fiveDim_total_curvature_pinched_theorem`),
+   addressing Ghomi's October 2026 AMS talk open problem (*"Improve $\lambda_4, \lambda_5$?
+   Both proofs discard information"*) by lowering the five-dimensional diameter-free
+   Willmore-Saleemi **total-curvature** pinching threshold (distinct from the unpinched
+   five-dimensional Cartan-Hadamard isoperimetric inequality established by
+   Chen-Ghomi-Wang, `arXiv:2609.11005`) from
    $$\lambda_5^{\mathrm{Ghomi}} = \frac{1 + \sqrt{113}}{14} \approx 0.8307247$$
    to
    $$\lambda_5^\star = \frac{\sqrt{5} - 2 + \sqrt{73 + 12\sqrt{5}}}{2(4 + \sqrt{5})}
@@ -805,48 +808,88 @@ lemma fourDimLinearCurvatureTerm_le_neg_pinched
   dsimp only
   linarith
 
-/-- Positive linear integral operator over a hypersurface `X` (instantiated by any Riemannian
-hypersurface volume measure `f ↦ ∫ x, f x ∂vol_Γ`). -/
+/-- Domain-restricted positive linear integral operator over `X`, defined on an admissible
+vector subspace `dom : (X → ℝ) → Prop` of integrable real-valued functions containing constants.
+Instantiated for every finite measure space `(X, μ)` (such as the Riemannian hypersurface volume
+measure on a compact smooth hypersurface `Γ⁴` or `S⁴`) via `SurfaceIntegral.ofFiniteMeasure`. -/
 structure SurfaceIntegral (X : Type*) where
+  dom : (X → ℝ) → Prop
+  dom_const : ∀ c : ℝ, dom (fun _ => c)
+  dom_add : ∀ {f g : X → ℝ}, dom f → dom g → dom (fun x => f x + g x)
+  dom_smul : ∀ (c : ℝ) {f : X → ℝ}, dom f → dom (fun x => c * f x)
   int : (X → ℝ) → ℝ
-  int_add : ∀ f g : X → ℝ, int (fun x => f x + g x) = int f + int g
-  int_smul : ∀ (c : ℝ) (f : X → ℝ), int (fun x => c * f x) = c * int f
-  int_nonneg : ∀ f : X → ℝ, (∀ x : X, 0 ≤ f x) → 0 ≤ int f
+  int_add : ∀ {f g : X → ℝ}, dom f → dom g → int (fun x => f x + g x) = int f + int g
+  int_smul : ∀ (c : ℝ) {f : X → ℝ}, dom f → int (fun x => c * f x) = c * int f
+  int_nonneg : ∀ {f : X → ℝ}, dom f → (∀ x : X, 0 ≤ f x) → 0 ≤ int f
 
-lemma surfaceIntegral_sub {X : Type*} (I : SurfaceIntegral X) (f g : X → ℝ) :
+/-- Canonical instantiation of `SurfaceIntegral` by Bochner integration restricted to
+`MeasureTheory.Integrable · μ` for any finite measure `μ` on `X`. -/
+noncomputable def SurfaceIntegral.ofFiniteMeasure {X : Type*} [MeasurableSpace X]
+    (μ : MeasureTheory.Measure X) [MeasureTheory.IsFiniteMeasure μ] :
+    SurfaceIntegral X where
+  dom f := MeasureTheory.Integrable f μ
+  dom_const c := MeasureTheory.integrable_const c
+  dom_add hf hg := hf.add hg
+  dom_smul c {_} hf := MeasureTheory.Integrable.const_mul hf c
+  int f := ∫ x, f x ∂μ
+  int_add hf hg := MeasureTheory.integral_add hf hg
+  int_smul c {f} _ := MeasureTheory.integral_const_mul c f
+  int_nonneg _ hnn := MeasureTheory.integral_nonneg hnn
+
+lemma surfaceIntegral_dom_sub {X : Type*} (I : SurfaceIntegral X) {f g : X → ℝ}
+    (hf : I.dom f) (hg : I.dom g) :
+    I.dom (fun x => f x - g x) := by
+  have h : (fun x => f x - g x) = (fun x => f x + (-1 : ℝ) * g x) := by
+    funext x; ring
+  rw [h]
+  exact I.dom_add hf (I.dom_smul (-1 : ℝ) hg)
+
+lemma surfaceIntegral_sub {X : Type*} (I : SurfaceIntegral X) {f g : X → ℝ}
+    (hf : I.dom f) (hg : I.dom g) :
     I.int (fun x => f x - g x) = I.int f - I.int g := by
   have h : (fun x => f x - g x) = (fun x => f x + (-1 : ℝ) * g x) := by
     funext x; ring
-  rw [h, I.int_add, I.int_smul]
+  rw [h, I.int_add hf (I.dom_smul (-1 : ℝ) hg), I.int_smul (-1 : ℝ) hg]
   ring
 
 lemma surfaceIntegral_mono {X : Type*} (I : SurfaceIntegral X) {f g : X → ℝ}
-    (hfg : ∀ x : X, f x ≤ g x) :
+    (hf : I.dom f) (hg : I.dom g) (hfg : ∀ x : X, f x ≤ g x) :
     I.int f ≤ I.int g := by
   have hnn : 0 ≤ I.int (fun x => g x - f x) :=
-    I.int_nonneg _ fun x => sub_nonneg.mpr (hfg x)
-  rw [surfaceIntegral_sub] at hnn
+    I.int_nonneg (surfaceIntegral_dom_sub I hg hf) fun x => sub_nonneg.mpr (hfg x)
+  rw [surfaceIntegral_sub I hg hf] at hnn
   linarith
 
 /-- Weighted Cauchy-Schwarz inequality `(∫ u w)² ≤ (∫ u² w)(∫ w)` for any `SurfaceIntegral`
-and nonnegative weight `w ≥ 0`. -/
+and nonnegative integrable weight `w ≥ 0` with `u w` and `u² w` in `I.dom`. -/
 lemma surfaceIntegral_weighted_cauchy_schwarz {X : Type*} (I : SurfaceIntegral X)
-    (u w : X → ℝ) (hw : ∀ x : X, 0 ≤ w x) :
+    (u w : X → ℝ) (hw : ∀ x : X, 0 ≤ w x)
+    (hw_dom : I.dom w)
+    (huw_dom : I.dom (fun x => u x * w x))
+    (huSqw_dom : I.dom (fun x => (u x) ^ 2 * w x)) :
     (I.int (fun x => u x * w x)) ^ 2 ≤
       I.int (fun x => (u x) ^ 2 * w x) * I.int w := by
   let A : ℝ := I.int (fun x => (u x) ^ 2 * w x)
   let B : ℝ := I.int (fun x => u x * w x)
   let C : ℝ := I.int w
-  have hA_nn : 0 ≤ A := I.int_nonneg _ fun x => mul_nonneg (sq_nonneg (u x)) (hw x)
-  have hC_nn : 0 ≤ C := I.int_nonneg _ hw
+  have hA_nn : 0 ≤ A := I.int_nonneg huSqw_dom fun x => mul_nonneg (sq_nonneg (u x)) (hw x)
+  have hC_nn : 0 ≤ C := I.int_nonneg hw_dom hw
   have hquad : ∀ t : ℝ, 0 ≤ t ^ 2 * A + 2 * t * B + C := by
     intro t
     have hfn : (fun x => (t * u x + 1) ^ 2 * w x) =
         (fun x => (t ^ 2 * ((u x) ^ 2 * w x) + (2 * t) * (u x * w x)) + w x) := by
       funext x; ring
-    have hnn := I.int_nonneg (fun x => (t * u x + 1) ^ 2 * w x)
-      (fun x => mul_nonneg (sq_nonneg _) (hw x))
-    rw [hfn, I.int_add, I.int_add, I.int_smul, I.int_smul] at hnn
+    have hdom_comb :
+        I.dom (fun x => (t ^ 2 * ((u x) ^ 2 * w x) + (2 * t) * (u x * w x)) + w x) :=
+      I.dom_add (I.dom_add (I.dom_smul (t ^ 2) huSqw_dom) (I.dom_smul (2 * t) huw_dom)) hw_dom
+    have hdom_lhs : I.dom (fun x => (t * u x + 1) ^ 2 * w x) := by
+      rw [hfn]; exact hdom_comb
+    have hnn := I.int_nonneg hdom_lhs (fun x => mul_nonneg (sq_nonneg _) (hw x))
+    rw [hfn,
+      I.int_add (I.dom_add (I.dom_smul (t ^ 2) huSqw_dom) (I.dom_smul (2 * t) huw_dom)) hw_dom,
+      I.int_add (I.dom_smul (t ^ 2) huSqw_dom) (I.dom_smul (2 * t) huw_dom),
+      I.int_smul (t ^ 2) huSqw_dom,
+      I.int_smul (2 * t) huw_dom] at hnn
     dsimp only [A, B, C]
     linarith
   change B ^ 2 ≤ A * C
@@ -867,14 +910,18 @@ lemma surfaceIntegral_weighted_cauchy_schwarz {X : Type*} (I : SurfaceIntegral X
       field_simp [hA_ne]; ring
     linarith
 
-/-- Complete geometric and integral data of a closed smooth convex hypersurface `Γ⁴ ⊂ M⁵`
-in a five-dimensional Cartan-Hadamard manifold with `-1 ≤ K ≤ -λ` (`0 ≤ λ ≤ 1`), capturing:
+/-- Conditional pointwise-and-integral model of a closed smooth convex hypersurface `Γ⁴ ⊂ M⁵`
+in a five-dimensional Riemannian manifold with `-1 ≤ K ≤ -λ` (`0 ≤ λ ≤ 1`), packaging:
+- a domain-restricted positive linear integral operator `surf : SurfaceIntegral X`
+  (instantiated by `SurfaceIntegral.ofFiniteMeasure` on integrable functions for any finite
+  hypersurface volume measure) together with explicit integrability (`surf.dom`) hypotheses
+  for each geometric integrand,
 - the pointwise ambient algebraic curvature tensor `R(x) ∈ ℛ₅` pinched in `[-1, -λ]`,
 - the unit outward normal `nu(x)` and principal-frame isometric hyperplane embedding `L(x)`,
 - nonnegative principal curvatures `kap(x) : Fin 4 → ℝ` and radial cosine `u(x) = ⟨∇r, ν⟩ ∈ [0, 1]`,
-- the intrinsic 4D Gauss-Bonnet identity `∫_Γ Pf_4(R^Γ) = |S⁴|` (since `Γ ≅ S⁴`, `χ(Γ) = 2`),
-- and the first two Hsiung-Minkowski Newton-transform integral inequalities (`j = 1, 2` of
-  eq. (15) in Ghomi, `arXiv:2608.12020`, with `|div T_1| = ‖(Ric_R(ν))⊤‖` by Lemma 4.3). -/
+- and the explicit integral hypotheses corresponding to intrinsic 4D Gauss-Bonnet
+  `∫_Γ Pf_4(R^Γ) = |S⁴|` and the first two Hsiung-Minkowski Newton-transform integral
+  inequalities (`j = 1, 2` of eq. (15) in Ghomi, `arXiv:2608.12020`, Lemma 4.3). -/
 structure FiveDimConvexHypersurfaceModel (X : Type*) (lam : ℝ) where
   surf : SurfaceIntegral X
   unitSphereFourArea : ℝ
@@ -888,6 +935,21 @@ structure FiveDimConvexHypersurfaceModel (X : Type*) (lam : ℝ) where
   convex_curv : ∀ (x : X) (i : Fin 4), 0 ≤ principalCurv x i
   radialCos_nonneg : ∀ x : X, 0 ≤ radialCos x
   radialCos_le_one : ∀ x : X, radialCos x ≤ 1
+  dom_radialCos_sq : surf.dom (fun x => (radialCos x) ^ 2)
+  dom_firstMean : surf.dom (fun x => fourDimFirstMeanCurvature (principalCurv x))
+  dom_radial_firstMean :
+    surf.dom (fun x => radialCos x * fourDimFirstMeanCurvature (principalCurv x))
+  dom_radialSq_firstMean :
+    surf.dom (fun x => (radialCos x) ^ 2 * fourDimFirstMeanCurvature (principalCurv x))
+  dom_secondMean : surf.dom (fun x => fourDimSecondMeanCurvature (principalCurv x))
+  dom_gaussKronecker : surf.dom (fun x => fourDimGaussKronecker (principalCurv x))
+  dom_tangentialRicci :
+    surf.dom (fun x => tangentialRicciNorm (ambientR x) (normalVec x))
+  dom_ambientPfaffian :
+    surf.dom (fun x => fourDimPfaffian ((ambientR x).pullback (tangentMap x)))
+  dom_linearCurvature :
+    surf.dom (fun x =>
+      fourDimLinearCurvatureTerm ((ambientR x).pullback (tangentMap x)) (principalCurv x))
   intrinsic_gauss_bonnet :
     surf.int (fun x =>
       fourDimPfaffian
@@ -904,7 +966,7 @@ structure FiveDimConvexHypersurfaceModel (X : Type*) (lam : ℝ) where
       surf.int (fun x => tangentialRicciNorm (ambientR x) (normalVec x)) ≤
       2 * surf.int (fun x => fourDimSecondMeanCurvature (principalCurv x))
 
-/-- Our new five-dimensional diameter-free total-curvature and Cartan-Hadamard pinching
+/-- Our new five-dimensional diameter-free Willmore-Saleemi total-curvature pinching
 threshold `λ_5^⋆ = (√5 - 2 + √(73 + 12 √5)) / (2 (4 + √5)) ≈ 0.8200444`. -/
 noncomputable def fiveDimPinchingThresholdStar : ℝ :=
   (Real.sqrt 5 - 2 + Real.sqrt (73 + 12 * Real.sqrt 5)) / (2 * (4 + Real.sqrt 5))
@@ -1005,10 +1067,13 @@ lemma fiveDimDefectCoeffStar_pos {lam : ℝ}
   have hpos4 : 0 < 4 * (4 + Real.sqrt 5) := by positivity
   nlinarith
 
-/-- End-to-end coupled five-dimensional total-curvature defect theorem: for every closed
-convex hypersurface `Γ⁴ ⊂ M⁵` with `-1 ≤ K ≤ -λ` (`0 ≤ λ ≤ 1`),
-`𝒢(Γ) - |S⁴| ≥ (((4 + √5) λ² - (√5 - 2) λ - 4) / 4) |Γ|`, strictly strengthening
-Proposition 6.3 of Ghomi (`arXiv:2608.12020`, `((7 λ² - λ - 4) / 4) |Γ|`). -/
+/-- Conditional coupled five-dimensional total-curvature defect reduction: for every
+`FiveDimConvexHypersurfaceModel X lam` (`0 ≤ λ ≤ 1`), combining our unconditional pointwise
+Pfaffian-Codazzi inequality (`fiveDim_coupled_pfaffian_ricci_bound`) and Gauss-Pfaffian
+identity (`fourDimPfaffian_gauss_equation_identity`) with the model's explicit Gauss-Bonnet
+and Hsiung-Minkowski integral assumptions yields
+`𝒢(Γ) - |S⁴| ≥ (((4 + √5) λ² - (√5 - 2) λ - 4) / 4) |Γ|`, strictly strengthening the
+defect coefficient `(7 λ² - λ - 4) / 4` of Proposition 6.3 in Ghomi (`arXiv:2608.12020`). -/
 theorem fiveDim_total_curvature_defect_theorem {X : Type*} {lam : ℝ}
     (hlam_nn : 0 ≤ lam) (hlam_le : lam ≤ 1)
     (M : FiveDimConvexHypersurfaceModel X lam) :
@@ -1025,19 +1090,19 @@ theorem fiveDim_total_curvature_defect_theorem {X : Type*} {lam : ℝ}
   let PfInt : ℝ := I.int (fun x => fourDimPfaffian ((M.ambientR x).pullback (M.tangentMap x)))
   let LinInt : ℝ := I.int (fun x =>
     fourDimLinearCurvatureTerm ((M.ambientR x).pullback (M.tangentMap x)) (M.principalCurv x))
-  have harea_nn : 0 ≤ area := I.int_nonneg _ fun _ => by norm_num
+  have harea_nn : 0 ≤ area := I.int_nonneg (I.dom_const 1) fun _ => by norm_num
   have hsig1_nn : ∀ x : X, 0 ≤ fourDimFirstMeanCurvature (M.principalCurv x) := by
     intro x
     unfold fourDimFirstMeanCurvature
     linarith [M.convex_curv x 0, M.convex_curv x 1, M.convex_curv x 2, M.convex_curv x 3]
-  have hM1_nn : 0 ≤ M₁ := I.int_nonneg _ hsig1_nn
+  have hM1_nn : 0 ≤ M₁ := I.int_nonneg M.dom_firstMean hsig1_nn
   have hU1_le_M1 : U₁ ≤ M₁ := by
-    refine surfaceIntegral_mono I fun x => ?_
+    refine surfaceIntegral_mono I M.dom_radial_firstMean M.dom_firstMean fun x => ?_
     have h1 := M.radialCos_le_one x
     have h2 := hsig1_nn x
     nlinarith
   have hu2_nn : 0 ≤ I.int (fun x => (M.radialCos x) ^ 2) :=
-    I.int_nonneg _ fun x => sq_nonneg _
+    I.int_nonneg M.dom_radialCos_sq fun x => sq_nonneg _
   have ha_nn : 0 ≤ Real.sqrt lam := Real.sqrt_nonneg lam
   have ha_sq : Real.sqrt lam ^ 2 = lam := Real.sq_sqrt hlam_nn
   have hU1_lb : 3 * Real.sqrt lam * area ≤ U₁ := by
@@ -1046,11 +1111,13 @@ theorem fiveDim_total_curvature_defect_theorem {X : Type*} {lam : ℝ}
   have hcs : U₁ ^ 2 ≤ W₁ * M₁ :=
     surfaceIntegral_weighted_cauchy_schwarz I M.radialCos
       (fun x => fourDimFirstMeanCurvature (M.principalCurv x)) hsig1_nn
+      M.dom_firstMean M.dom_radial_firstMean M.dom_radialSq_firstMean
   have hnewton_prod : 9 * lam * area ≤ Real.sqrt lam * (2 * M₁ + W₁) := by
     rcases eq_or_lt_of_le hM1_nn with hM1_zero | hM1_pos
     · have hU1_zero : U₁ ≤ 0 := by linarith
       have hprod_zero : Real.sqrt lam * area = 0 := by nlinarith
-      have hW1_nn : 0 ≤ W₁ := I.int_nonneg _ fun x => mul_nonneg (sq_nonneg _) (hsig1_nn x)
+      have hW1_nn : 0 ≤ W₁ :=
+        I.int_nonneg M.dom_radialSq_firstMean fun x => mul_nonneg (sq_nonneg _) (hsig1_nn x)
       have hlhs0 : 9 * lam * area = 9 * Real.sqrt lam * (Real.sqrt lam * area) := by
         nlinarith [ha_sq]
       rw [hlhs0, hprod_zero]
@@ -1085,16 +1152,21 @@ theorem fiveDim_total_curvature_defect_theorem {X : Type*} {lam : ℝ}
               fourDimPfaffian ((M.ambientR x).pullback (M.tangentMap x))) := by
       funext x
       rw [fourDimPfaffian_gauss_equation_identity]
-    rw [hpt, I.int_add, I.int_add, I.int_smul]
+    rw [hpt,
+      I.int_add (I.dom_add M.dom_gaussKronecker (I.dom_smul (1 / 3 : ℝ) M.dom_linearCurvature))
+        M.dom_ambientPfaffian,
+      I.int_add M.dom_gaussKronecker (I.dom_smul (1 / 3 : ℝ) M.dom_linearCurvature),
+      I.int_smul (1 / 3 : ℝ) M.dom_linearCurvature]
   have hLin_ub : LinInt ≤ -lam * M₂ := by
     have h1 : LinInt ≤ I.int (fun x => (-lam) * fourDimSecondMeanCurvature (M.principalCurv x)) := by
-      refine surfaceIntegral_mono I fun x => ?_
+      refine surfaceIntegral_mono I M.dom_linearCurvature
+        (I.dom_smul (-lam) M.dom_secondMean) fun x => ?_
       exact fourDimLinearCurvatureTerm_le_neg_pinched
         ((M.ambientR x).pullback (M.tangentMap x)) (M.principalCurv x)
         (pullback_isPinchedCurvature (M.ambientR x)
           (M.hyperplane_orth x).orthonormal_map (M.pinched_ambient x))
         (M.convex_curv x)
-    rw [I.int_smul] at h1
+    rw [I.int_smul (-lam) M.dom_secondMean] at h1
     exact h1
   have hcoupled_int :
       PfInt + (lam / 6) * RicInt ≤
@@ -1104,15 +1176,18 @@ theorem fiveDim_total_curvature_defect_theorem {X : Type*} {lam : ℝ}
           I.int (fun x =>
             fourDimPfaffian ((M.ambientR x).pullback (M.tangentMap x)) +
               (lam / 6) * tangentialRicciNorm (M.ambientR x) (M.normalVec x)) := by
-      rw [I.int_add, I.int_smul]
+      rw [I.int_add M.dom_ambientPfaffian (I.dom_smul (lam / 6) M.dom_tangentialRicci),
+        I.int_smul (lam / 6) M.dom_tangentialRicci]
     have hrhs_eq :
         (1 + ((Real.sqrt 5 - 2) / 4) * lam * (1 - lam)) * area =
           I.int (fun _ => 1 + ((Real.sqrt 5 - 2) / 4) * lam * (1 - lam)) := by
       dsimp only [area]
-      have := I.int_smul (1 + ((Real.sqrt 5 - 2) / 4) * lam * (1 - lam)) (fun _ => 1)
+      have := I.int_smul (1 + ((Real.sqrt 5 - 2) / 4) * lam * (1 - lam)) (I.dom_const 1)
       simpa [mul_one] using this.symm
     rw [hlhs_eq, hrhs_eq]
-    refine surfaceIntegral_mono I fun x => ?_
+    refine surfaceIntegral_mono I
+      (I.dom_add M.dom_ambientPfaffian (I.dom_smul (lam / 6) M.dom_tangentialRicci))
+      (I.dom_const (1 + ((Real.sqrt 5 - 2) / 4) * lam * (1 - lam))) fun x => ?_
     exact fiveDim_coupled_pfaffian_ricci_bound (M.ambientR x) hlam_nn hlam_le
       (M.pinched_ambient x) (M.hyperplane_orth x)
   unfold fiveDimDefectCoeffStar
@@ -1120,7 +1195,7 @@ theorem fiveDim_total_curvature_defect_theorem {X : Type*} {lam : ℝ}
 
 /-- Diameter-free five-dimensional Willmore-Saleemi total-curvature theorem at our improved
 pinching threshold `λ_5^⋆ = (√5 - 2 + √(73 + 12 √5)) / (2 (4 + √5)) < 410023 / 500000`:
-whenever `λ_5^⋆ ≤ λ ≤ 1`, every closed convex hypersurface `Γ⁴ ⊂ M⁵` satisfies
+whenever `λ_5^⋆ ≤ λ ≤ 1`, every `FiveDimConvexHypersurfaceModel X lam` satisfies
 `𝒢(Γ) ≥ |S⁴|`. -/
 theorem fiveDim_total_curvature_pinched_theorem {X : Type*} {lam : ℝ}
     (hlam_lb : fiveDimPinchingThresholdStar ≤ lam) (hlam_le : lam ≤ 1)
@@ -1135,13 +1210,14 @@ theorem fiveDim_total_curvature_pinched_theorem {X : Type*} {lam : ℝ}
     positivity
   have hdef := fiveDim_total_curvature_defect_theorem (le_trans hstar_pos hlam_lb) hlam_le M
   have hcoeff := fiveDimDefectCoeffStar_nonneg hlam_lb
-  have harea := M.surf.int_nonneg (fun _ => 1) (fun _ => by norm_num)
+  have harea := M.surf.int_nonneg (M.surf.dom_const 1) (fun _ => by norm_num)
   nlinarith
 
 /-- Concrete strict separation witness below Ghomi's threshold: at the rational pinching ratio
 `λ = 410023 / 500000 < (1 + √113) / 14 = λ_5^{Ghomi}` (where Ghomi's Proposition 6.3 defect
-bound `(7 λ² - λ - 4) / 4 < 0` fails), every positive-area closed convex hypersurface
-`Γ⁴ ⊂ M⁵` satisfies the strict total-curvature inequality `𝒢(Γ) > |S⁴|`. -/
+bound `(7 λ² - λ - 4) / 4 < 0` fails), every positive-area
+`FiveDimConvexHypersurfaceModel X (410023 / 500000)` satisfies the strict total-curvature
+inequality `𝒢(Γ) > |S⁴|`. -/
 theorem fiveDim_strict_excess_below_ghomi_threshold {X : Type*}
     (M : FiveDimConvexHypersurfaceModel X (410023 / 500000 : ℝ))
     (harea_pos : 0 < M.surf.int (fun _ => 1)) :

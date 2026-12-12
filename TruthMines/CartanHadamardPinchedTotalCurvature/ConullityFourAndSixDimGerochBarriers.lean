@@ -1,21 +1,25 @@
 import TruthMines.CartanHadamardPinchedTotalCurvature.NewtonTransformsAndFiveDimPinching
 
 /-!
-# Conullity-Four Sharpness, Six-Dimensional Geroch Pinched Positive-Pfaffian SOS Certificates, and Six-Dimensional Transgression Barriers
+# Conullity-Four Sharpness, Six-Dimensional Geroch Pinched Positive-Pfaffian SOS Certificates, and Six-Dimensional Algebraic Profile Barriers
 
 This module establishes the barrier and sharpness results completing the
 `CartanHadamardPinchedTotalCurvature` program across dimensions $n \ge 5$:
 
-1. **Conullity-four sharpness of Ghomi's positive-nullity theorem across all $n \ge 5$**
+1. **Conullity-four sharpness of Ghomi's positive-nullity theorem**
    (`hyperbolicFourProductTensor`, `hyperbolicFourProduct_nullspace_iff`,
+   `conullityFour_fourSlice_pfaffian_exceeds_gaussKronecker`,
    `conullityFour_fiveDim_pointwise_pfaffian_exceeds_gaussKronecker`,
-   `conullityFour_allDim_pointwise_transgression_barrier`), proving that the product
-   Cartan-Hadamard curvature tensor $R_{\mathbb{H}^4(-c^2) \times \mathbb{R}^{n-4}}$
-   has nonpositive sectional curvature $-c^2 \le K \le 0$ and exact nullity
-   $\mu = n - 4$, yet violates Ghomi's pointwise Chern-Gauss-Bonnet dominance
-   $\mathrm{Pf}_\Gamma \le GK$ (`arXiv:2605.24638v2`, Theorem 1.1, where $\mu \ge n - 3$
-   suffices) on every convex hypersurface patch with small principal curvatures
-   $0 < \varepsilon < c / \sqrt{2}$.
+   `conullityFour_allDim_positive_product_comparison`), proving that the product
+   algebraic curvature tensor $R_{\mathbb{H}^4(-c^2) \times \mathbb{R}^k}$ ($n = 4 + k$)
+   has nonpositive sectional curvature $-c^2 \le K \le 0$ and exact nullspace
+   $\{z \mid \pi_4(z) = 0\}$ of dimension $k = n - 4$ (conullity $4$), while its
+   4-dimensional hyperbolic-slice Gauss-Pfaffian $(c^2 - \varepsilon^2)^2$ strictly exceeds
+   the 4-dimensional Gauss-Kronecker product $\varepsilon^4$ whenever
+   $0 < \varepsilon < c / \sqrt{2}$ (demonstrating in dimension $n = 5$, $\mu = 1$, exact
+   pointwise sharpness of Ghomi's hypersurface dominance $\mathrm{Pf}_\Gamma \le GK$ under
+   $\mu \ge n - 3$ in `arXiv:2605.24638v2`, Theorem 1.1, together with the corresponding
+   algebraic positive-factor product comparison).
 2. **Kulkarni-Kostant-Kashiwada negative-operator Pfaffian barrier vs. explicit
    $SO(3)$-invariant six-dimensional Geroch pinched negative-curvature positive-Pfaffian
    SOS certificate** (`sixDim_negative_operator_pfaffian_bound`,
@@ -33,14 +37,15 @@ This module establishes the barrier and sharpness results completing the
      two-planes in $\mathbb{R}^6$ (certified by explicit degree-four polynomial
      sum-of-squares identities) while having strictly **positive** six-dimensional
      Gauss-Bonnet Pfaffian $\mathrm{Pf}_6(R) = 471 / 226981 > 0$.
-3. **Six-dimensional Hsiung-Minkowski thin-slab divergence barrier and constructive
-   bounded-curvature / inradius pinching rescue**
-   (`sixDim_note_thin_tube_ratio_unbounded_barrier`,
-   `sixDim_bounded_curvature_inradius_pinching_rescue`), formalizing both the
-   unboundedness of $\mathcal{M}_1(\Gamma) / (|\Omega| + \mathcal{M}_3(\Gamma))$ noted
-   in Note 7.3 of Ghomi (`arXiv:2608.12020`) and an explicit pinching threshold
-   $\lambda_6(\Lambda) \in (0, 1)$ rescuing $\mathcal{G}(\Gamma) \ge |\mathbf{S}^5|$
-   under bounded mean-curvature-to-volume ratio $\mathcal{M}_1(\Gamma) \le \Lambda |\Omega|$.
+3. **Six-dimensional algebraic curvature-and-measure profile comparison and bounded
+   mean-curvature-ratio defect rescue**
+   (`sixDim_note_algebraic_profile_ratio_unbounded`,
+   `sixDim_bounded_mean_curvature_ratio_pinching_rescue`), proving that free positive
+   scalar-and-curvature-tuple profiles `(vol, area, kap)` admit arbitrarily large ratios
+   `(area * σ_1(kap)) / (vol + area * σ_3(kap))` (illustrating the algebraic obstruction
+   noted in Note 7.3 of Ghomi, `arXiv:2608.12020`, without claiming realization by an
+   integrated domain), whereas assuming a linear ratio bound `Mone ≤ Λ * vol` in the
+   Note 7.3 defect expression yields nonnegativity for $\lambda \ge 1 - \frac{15}{8 C_6 (1 + \Lambda)}$.
 -/
 
 namespace TruthMines.CartanHadamardPinchedTotalCurvature
@@ -200,15 +205,14 @@ lemma hyperbolicFourProduct_flat_nullspace (k : ℕ) (c : ℝ) (r : Fin k) :
     (projFirstFour k (stdBasisVec (Fin.natAdd 4 r))) _ _ _ = 0
   rw [hz, (constCurvatureTensor 4 (-(c ^ 2))).zero_first]
 
-/-- Sharpness of Ghomi's nullity threshold `μ ≥ n - 3` (`arXiv:2605.24638v2`, Theorem 1.1) in
-dimension `n = 5` (`μ = 1 = 5 - 4`, `ℍ⁴(-c²) × ℝ`): on any convex hypersurface patch with normal
-along the flat `ℝ`-factor and umbilical principal curvatures `(ε, ε, ε, ε)` (`0 < ε < c / √2`),
-the intrinsic 4D Gauss-Bonnet Pfaffian strictly **exceeds** the Gauss-Kronecker curvature `GK = ε⁴`,
-violating Ghomi's pointwise inequality `Pf_Γ ≤ GK`. -/
-theorem conullityFour_fiveDim_pointwise_pfaffian_exceeds_gaussKronecker
-    {c eps : ℝ} (hc : 0 < c) (_heps_pos : 0 < eps) (heps_lt : 2 * eps ^ 2 < c ^ 2) :
-    let R := hyperbolicFourProductTensor 1 c
-    let L := inclFirstFour 1
+/-- Four-dimensional hyperbolic-slice Gauss-Pfaffian excess across all dimensions `n = 4 + k`:
+pulling back `hyperbolicFourProductTensor k c` along `inclFirstFour k : ℝ⁴ →ₗ[ℝ] ℝ^{4 + k}`
+and adding the umbilical 4D Kulkarni-Nomizu shape-operator term `diag(ε, ε, ε, ε)` yields
+`Pf_4 = (c² - ε²)² > ε⁴ = GK` whenever `0 < c`, `0 < ε`, and `2 ε² < c²`. -/
+theorem conullityFour_fourSlice_pfaffian_exceeds_gaussKronecker
+    (k : ℕ) {c eps : ℝ} (hc : 0 < c) (_heps_pos : 0 < eps) (heps_lt : 2 * eps ^ 2 < c ^ 2) :
+    let R := hyperbolicFourProductTensor k c
+    let L := inclFirstFour k
     let kap : Fin 4 → ℝ := fun _ => eps
     fourDimGaussKronecker kap <
       fourDimPfaffian
@@ -226,12 +230,28 @@ theorem conullityFour_fiveDim_pointwise_pfaffian_exceeds_gaussKronecker
   have hpos : 0 < c ^ 2 * (c ^ 2 - 2 * eps ^ 2) := mul_pos (sq_pos_of_pos hc) (by linarith)
   nlinarith
 
-/-- All-dimension conullity-four pointwise transgression barrier (`n = 5 + k`, `μ = 1 + k = n - 4`):
-multiplying the `ℍ⁴(-c²)` tangential block by positive transversal principal curvatures
-`κ_5, …, κ_{n-1} > 0` makes the boundary Chern-Gauss-Bonnet transgression / Pfaffian density
-`(c² - ε²)² ∏_j κ_j` strictly exceed the Gauss-Kronecker density `ε⁴ ∏_j κ_j` whenever
-`0 < ε` and `2 ε² < c²`. -/
-theorem conullityFour_allDim_pointwise_transgression_barrier
+/-- Sharpness of Ghomi's nullity threshold `μ ≥ n - 3` (`arXiv:2605.24638v2`, Theorem 1.1) in
+dimension `n = 5` (`μ = 1 = 5 - 4`, `ℍ⁴(-c²) × ℝ`): on a 4-dimensional hypersurface tangent
+hyperplane orthogonal to the flat `ℝ`-factor with umbilical principal curvatures `(ε, ε, ε, ε)`
+(`0 < ε < c / √2`), the intrinsic 4D Gauss-Bonnet Pfaffian strictly **exceeds** the
+Gauss-Kronecker curvature `GK = ε⁴`, violating Ghomi's pointwise inequality `Pf_Γ ≤ GK`. -/
+theorem conullityFour_fiveDim_pointwise_pfaffian_exceeds_gaussKronecker
+    {c eps : ℝ} (hc : 0 < c) (heps_pos : 0 < eps) (heps_lt : 2 * eps ^ 2 < c ^ 2) :
+    let R := hyperbolicFourProductTensor 1 c
+    let L := inclFirstFour 1
+    let kap : Fin 4 → ℝ := fun _ => eps
+    fourDimGaussKronecker kap <
+      fourDimPfaffian
+        (R.pullback L + halfKulkarniNomizu (Matrix.diagonal kap) (Matrix.isSymm_diagonal kap)) :=
+  conullityFour_fourSlice_pfaffian_exceeds_gaussKronecker 1 hc heps_pos heps_lt
+
+/-- Algebraic positive-product comparison complementing the 4D hyperbolic-slice Pfaffian excess:
+for any tuple of positive scalars `transCurv : Fin k → ℝ`, multiplying the strict scalar
+inequality `ε⁴ < (c² - ε²)²` (`0 < c`, `2 ε² < c²`) by `∏ r, transCurv r > 0` preserves strict
+inequality. (Note: this is purely the algebraic product inequality; for `k ≥ 2` it does not
+identify `(c² - ε²)² ∏ r, transCurv r` with the odd/higher-dimensional boundary Chern
+transgression density.) -/
+theorem conullityFour_allDim_positive_product_comparison
     (k : ℕ) {c eps : ℝ} (hc : 0 < c) (_heps_pos : 0 < eps) (heps_lt : 2 * eps ^ 2 < c ^ 2)
     (transCurv : Fin k → ℝ) (htrans : ∀ r : Fin k, 0 < transCurv r) :
     eps ^ 4 * (∏ r : Fin k, transCurv r) <
@@ -1070,25 +1090,26 @@ theorem sixDim_plucker_modification_pfaffian_sign_flip :
     exact h
   exact ⟨hsymm, hneg_op, hdecomp, hpf_neg, gerochIntSixTensor_pfaffian⟩
 
-/-! ### Six-Dimensional Hsiung-Minkowski Thin-Slab Barrier and Bounded-Curvature Rescue -/
+/-! ### Six-Dimensional Algebraic Curvature-Profile Ratio Unboundedness and Defect Rescue -/
 
-/-- First elementary symmetric function `σ_1(κ) = ∑_{i=0}^4 κ_i` for a 5-hypersurface `Γ⁵ ⊂ M⁶`. -/
+/-- First elementary symmetric function `σ_1(κ) = ∑_{i=0}^4 κ_i` on five-tuples `Fin 5 → ℝ`. -/
 def fiveDimHypersurfaceFirstMean (kap : Fin 5 → ℝ) : ℝ :=
   ∑ i : Fin 5, kap i
 
-/-- Third elementary symmetric function `σ_3(κ) = ∑_{i < j < k} κ_i κ_j κ_k` for `Γ⁵ ⊂ M⁶`. -/
+/-- Third elementary symmetric function `σ_3(κ) = ∑_{i < j < k} κ_i κ_j κ_k` on `Fin 5 → ℝ`. -/
 def fiveDimHypersurfaceThirdMean (kap : Fin 5 → ℝ) : ℝ :=
   kap 0 * kap 1 * kap 2 + kap 0 * kap 1 * kap 3 + kap 0 * kap 1 * kap 4 +
     kap 0 * kap 2 * kap 3 + kap 0 * kap 2 * kap 4 + kap 0 * kap 3 * kap 4 +
     kap 1 * kap 2 * kap 3 + kap 1 * kap 2 * kap 4 + kap 1 * kap 3 * kap 4 +
     kap 2 * kap 3 * kap 4
 
-/-- Formalization of the six-dimensional Hsiung-Minkowski transgression obstruction in Note 7.3
-of Ghomi (`arXiv:2608.12020`): there exists a one-parameter family of strictly convex 5-hypersurface
-curvature-and-measure profiles `(vol(r), area(r), kap(r))` (`r > 0`) for which `ℳ_1` cannot be
-absorbed into any linear combination of `|Ω|` and `ℳ_3`, i.e., for every arbitrarily large
-`K > 0`, some `r > 0` satisfies `ℳ_1(r) > K (|Ω|(r) + ℳ_3(r))`. -/
-theorem sixDim_note_thin_tube_ratio_unbounded_barrier (K : ℝ) :
+/-- Algebraic scalar-and-curvature-tuple profile comparison motivated by Note 7.3 of Ghomi
+(`arXiv:2608.12020`): on free positive profiles `(vol, area, kap)` (`vol > 0`, `area > 0`,
+`kap_i > 0`, without a realizing geometric domain coupling `vol`, `area`, and `kap`), the ratio
+`(area * σ_1(kap)) / (vol + area * σ_3(kap))` is unbounded above — for every `K : ℝ`, choosing
+`vol = area = r` and `kap = (1 / r, r, r, r, r)` with `r = 1 / (12 (|K| + 1))` yields
+`area * σ_1(kap) > K * (vol + area * σ_3(kap))`. -/
+theorem sixDim_note_algebraic_profile_ratio_unbounded (K : ℝ) :
     ∃ (vol area : ℝ) (kap : Fin 5 → ℝ),
       0 < vol ∧ 0 < area ∧ (∀ i : Fin 5, 0 < kap i) ∧
         K * (vol + area * fiveDimHypersurfaceThirdMean kap) <
@@ -1140,15 +1161,13 @@ theorem sixDim_note_thin_tube_ratio_unbounded_barrier (K : ℝ) :
     have hr2_nn : 0 ≤ 4 * r ^ 2 := by positivity
     linarith
 
-/-- Six-dimensional bounded-curvature / inradius pinching rescue theorem:
-in Ghomi's Note 7.3 defect inequality
-`𝒢(Γ) - |S⁵| ≥ (15 / 8 - C₆ (1 - λ)) |Ω| - C₆ (1 - λ) ℳ₁(Γ)` (`C₆ > 0`),
-whenever the mean-curvature-to-volume ratio is bounded by `ℳ₁(Γ) ≤ Λ |Ω|` (`Λ ≥ 0`,
-for instance `Λ = 5 H_max / r_in` under bounded mean curvature `H ≤ H_max` and inradius `r_in > 0`),
-the explicit pinching threshold
-`λ₆(C₆, Λ) = 1 - 15 / (8 C₆ (1 + Λ))` guarantees `𝒢(Γ) ≥ |S⁵|` for every
-`λ ∈ [max 0 (λ₆(C₆, Λ)), 1]`. -/
-theorem sixDim_bounded_curvature_inradius_pinching_rescue
+/-- Algebraic defect-inequality rescue under an assumed mean-curvature-to-volume ratio bound:
+if scalars `vol ≥ 0`, `Mone`, `defect`, `Csix > 0`, `bigLambda ≥ 0`, and `lam ≤ 1` satisfy the
+Note 7.3 lower-bound form
+`((15 / 8) - Csix * (1 - lam)) * vol - Csix * (1 - lam) * Mone ≤ defect`
+together with the direct ratio assumption `Mone ≤ bigLambda * vol`, then every
+`lam ≥ 1 - 15 / (8 * Csix * (1 + bigLambda))` implies `0 ≤ defect`. -/
+theorem sixDim_bounded_mean_curvature_ratio_pinching_rescue
     {Csix bigLambda vol Mone defect lam : ℝ}
     (hC : 0 < Csix) (hL : 0 ≤ bigLambda) (hvol : 0 ≤ vol)
     (hM1 : Mone ≤ bigLambda * vol)
