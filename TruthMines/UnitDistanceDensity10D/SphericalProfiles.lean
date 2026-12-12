@@ -1,23 +1,13 @@
+import TruthMines.Core.SphericalRotationalAverage
 import TruthMines.UnitDistanceDensity4D.BesselEnvelopes
 
 /-!
-# Eight-Dimensional Spherical Bessel Profiles `Ω₈`, `Ω₆`, `Ω₄` and Analytic Envelopes
+# Even-dimensional spherical Bessel profiles through dimension ten
 
-Builds the eight-dimensional radial Fourier profile hierarchy `(omega8, omega6, omega4)` on top of
-the verified integer-order Bessel infrastructure `TruthMines.UnitDistanceDensity4D.BesselEnvelopes`:
-
-1. **Smooth Entire Definitions & Integral Representations**:
-   * `omega6 x = J₀(x) + (4 / 3) J₂(x) + (1 / 3) J₄(x) = (8 / (3π)) ∫₀^π cos(x cos θ) sin⁴ θ dθ`,
-   * `omega8 x = J₀(x) + (3 / 2) J₂(x) + (3 / 5) J₄(x) + (1 / 10) J₆(x)
-               = (16 / (5π)) ∫₀^π cos(x cos θ) sin⁶ θ dθ`.
-2. **Exact Bessel Recurrences & Radial Scale-Derivative Ladder**:
-   * `x² Ω₆(x) = 8 J₂(x)`, `x² Ω₈(x) = 24 (Ω₆(x) - Ω₄(x))`, `x³ Ω₈(x) = 48 J₃(x)`,
-   * `x Ω₈'(x) = 6 (Ω₆(x) - Ω₈(x))`, `x Ω₆'(x) = 4 (Ω₄(x) - Ω₆(x))`, `x Ω₄'(x) = -2 J₂(x)`.
-3. **Alternating Power Series Envelopes**:
-   * `|omega6 x - omega6Series M x| ≤ 2 (x² / 4)^M / (M! (M + 2)!)`,
-   * `|omega8 x - omega8Series M x| ≤ 6 (x² / 4)^M / (M! (M + 3)!)`.
-4. **Pohlke `[4, ∞)` Tail Bounds, Hankel `M = 3` `[16, ∞)` Enclosures, and Second-Derivative
-   Taylor Remainder Bounds** (both global on `ℝ` and `O(x⁻²)` decaying on `[4, ∞)` and `[16, ∞)`).
+The explicit Bessel sums keep the formulas used by the Hankel and interval certificates.
+The identities from omega4_eq_sphericalOmega through omega10_eq_sphericalOmega identify them
+with the normalized spherical kernels by the three-term recurrence. Each higher even
+dimension extends this sequence by one profile and reuses the preceding proofs.
 -/
 
 set_option autoImplicit false
@@ -28,6 +18,7 @@ noncomputable section
 
 open MeasureTheory Set Filter Topology
 open TruthMines.UnitDistanceDensity4D
+open TruthMines.Core.SphericalRotationalAverage
 
 /-! ## Section 1: Definitions of `omega6`, `omega8`, and Their Derivatives -/
 
@@ -76,26 +67,18 @@ def omega8Deriv2 (x : ℝ) : ℝ :=
       besselJ_succ_at_zero 5]
   ring
 
+theorem omega4_eq_sphericalOmega : omega4 = sphericalOmega 4 := by
+  funext x
+  have hw : wallisIntegral 2 = Real.pi / 2 := by
+    rw [wallisIntegral_succ_succ 0, wallisIntegral_zero]
+    norm_num
+    ring
+  unfold omega4 sphericalOmega
+  norm_num [hw]
+
 theorem continuous_omega4 : Continuous omega4 := by
-  have heq : omega4 = fun x => besselJ 0 x + besselJ 2 x :=
-    funext omega4_eq_besselJ_zero_add_two
-  rw [heq]
-  exact (continuous_besselJ 0).add (continuous_besselJ 2)
-
-theorem continuous_omega6 : Continuous omega6 := by
-  unfold omega6
-  have c0 := continuous_besselJ 0
-  have c2 := continuous_besselJ 2
-  have c4 := continuous_besselJ 4
-  fun_prop
-
-theorem continuous_omega8 : Continuous omega8 := by
-  unfold omega8
-  have c0 := continuous_besselJ 0
-  have c2 := continuous_besselJ 2
-  have c4 := continuous_besselJ 4
-  have c6 := continuous_besselJ 6
-  fun_prop
+  rw [omega4_eq_sphericalOmega]
+  exact continuous_sphericalOmega 4
 
 /-! ## Section 2: Integral Representations & Uniform Unit Bounds -/
 
@@ -184,217 +167,11 @@ theorem integral_cos_mul_sin_pow_two_mul (k : ℕ) (x : ℝ) :
       mul_neg, Real.cos_neg, hneg_even]
   rw [hhalf1, hhalf2]
 
-/-- Exact spherical integral representation of `Ω₆`:
-`omega6 x = (8 / (3 * π)) * ∫ θ in (0)..π, cos (x * cos θ) * (sin θ)^4`. -/
-theorem omega6_eq_integral (x : ℝ) :
-    omega6 x =
-      (8 / (3 * Real.pi)) * ∫ θ in (0 : ℝ)..Real.pi,
-        Real.cos (x * Real.cos θ) * (Real.sin θ) ^ 4 := by
-  have hswap := integral_cos_mul_sin_pow_two_mul 2 x
-  change (∫ θ in (0 : ℝ)..Real.pi, Real.cos (x * Real.cos θ) * (Real.sin θ) ^ 4) =
-    ∫ θ in (0 : ℝ)..Real.pi, Real.cos (x * Real.sin θ) * (Real.cos θ) ^ 4 at hswap
-  rw [hswap]
-  unfold omega6
-  have hj0 := besselJ_two_mul_eq_integral 0 x
-  have hj2 := besselJ_two_mul_eq_integral 1 x
-  have hj4 := besselJ_two_mul_eq_integral 2 x
-  simp only [Nat.mul_zero, Nat.cast_zero, zero_mul, Real.cos_zero, mul_one] at hj0 hj2 hj4
-  change besselJ 0 x + (4 / 3 : ℝ) * besselJ 2 x + (1 / 3 : ℝ) * besselJ 4 x = _
-  rw [hj0, hj2, hj4]
-  have hi0 : IntervalIntegrable (fun θ => Real.cos (x * Real.sin θ)) volume 0 Real.pi :=
-    (by fun_prop : Continuous _).intervalIntegrable _ _
-  have hi2 : IntervalIntegrable
-      (fun θ => Real.cos (x * Real.sin θ) * Real.cos (((2 * 1 : ℕ) : ℝ) * θ)) volume 0 Real.pi :=
-    (by fun_prop : Continuous _).intervalIntegrable _ _
-  have hi4 : IntervalIntegrable
-      (fun θ => Real.cos (x * Real.sin θ) * Real.cos (((2 * 2 : ℕ) : ℝ) * θ)) volume 0 Real.pi :=
-    (by fun_prop : Continuous _).intervalIntegrable _ _
-  have hcomb :
-      (∫ θ in (0 : ℝ)..Real.pi, Real.cos (x * Real.sin θ)) +
-        (4 / 3 : ℝ) * (∫ θ in (0 : ℝ)..Real.pi,
-          Real.cos (x * Real.sin θ) * Real.cos (((2 * 1 : ℕ) : ℝ) * θ)) +
-        (1 / 3 : ℝ) * (∫ θ in (0 : ℝ)..Real.pi,
-          Real.cos (x * Real.sin θ) * Real.cos (((2 * 2 : ℕ) : ℝ) * θ)) =
-      (8 / 3 : ℝ) * ∫ θ in (0 : ℝ)..Real.pi, Real.cos (x * Real.sin θ) * (Real.cos θ) ^ 4 := by
-    rw [← intervalIntegral.integral_const_mul (4 / 3 : ℝ),
-        ← intervalIntegral.integral_const_mul (1 / 3 : ℝ),
-        ← intervalIntegral.integral_add hi0 (hi2.const_mul (4 / 3 : ℝ)),
-        ← intervalIntegral.integral_add (hi0.add (hi2.const_mul (4 / 3 : ℝ)))
-          (hi4.const_mul (1 / 3 : ℝ)),
-        ← intervalIntegral.integral_const_mul (8 / 3 : ℝ)]
-    refine intervalIntegral.integral_congr fun θ _ => ?_
-    have hc2 : Real.cos (((2 * 1 : ℕ) : ℝ) * θ) = 2 * (Real.cos θ) ^ 2 - 1 := by
-      have : ((2 * 1 : ℕ) : ℝ) * θ = 2 * θ := by norm_num
-      rw [this, Real.cos_two_mul]
-    have hc4 : Real.cos (((2 * 2 : ℕ) : ℝ) * θ) = 8 * (Real.cos θ) ^ 4 - 8 * (Real.cos θ) ^ 2 + 1 := by
-      have : ((2 * 2 : ℕ) : ℝ) * θ = 2 * (2 * θ) := by push_cast; ring
-      rw [this, Real.cos_two_mul, Real.cos_two_mul]
-      ring
-    rw [hc2, hc4]
-    ring
-  calc (1 / Real.pi) * (∫ θ in (0 : ℝ)..Real.pi, Real.cos (x * Real.sin θ)) +
-        (4 / 3 : ℝ) * ((1 / Real.pi) * ∫ θ in (0 : ℝ)..Real.pi,
-          Real.cos (x * Real.sin θ) * Real.cos (((2 * 1 : ℕ) : ℝ) * θ)) +
-        (1 / 3 : ℝ) * ((1 / Real.pi) * ∫ θ in (0 : ℝ)..Real.pi,
-          Real.cos (x * Real.sin θ) * Real.cos (((2 * 2 : ℕ) : ℝ) * θ))
-    _ = (1 / Real.pi) * ((∫ θ in (0 : ℝ)..Real.pi, Real.cos (x * Real.sin θ)) +
-          (4 / 3 : ℝ) * (∫ θ in (0 : ℝ)..Real.pi,
-            Real.cos (x * Real.sin θ) * Real.cos (((2 * 1 : ℕ) : ℝ) * θ)) +
-          (1 / 3 : ℝ) * (∫ θ in (0 : ℝ)..Real.pi,
-            Real.cos (x * Real.sin θ) * Real.cos (((2 * 2 : ℕ) : ℝ) * θ))) := by ring
-    _ = (1 / Real.pi) * ((8 / 3 : ℝ) * ∫ θ in (0 : ℝ)..Real.pi,
-          Real.cos (x * Real.sin θ) * (Real.cos θ) ^ 4) := by rw [hcomb]
-    _ = (8 / (3 * Real.pi)) * ∫ θ in (0 : ℝ)..Real.pi,
-          Real.cos (x * Real.sin θ) * (Real.cos θ) ^ 4 := by ring
-
-/-- Exact spherical integral representation of `Ω₈`:
-`omega8 x = (16 / (5 * π)) * ∫ θ in (0)..π, cos (x * cos θ) * (sin θ)^6`. -/
-theorem omega8_eq_integral (x : ℝ) :
-    omega8 x =
-      (16 / (5 * Real.pi)) * ∫ θ in (0 : ℝ)..Real.pi,
-        Real.cos (x * Real.cos θ) * (Real.sin θ) ^ 6 := by
-  have hswap := integral_cos_mul_sin_pow_two_mul 3 x
-  change (∫ θ in (0 : ℝ)..Real.pi, Real.cos (x * Real.cos θ) * (Real.sin θ) ^ 6) =
-    ∫ θ in (0 : ℝ)..Real.pi, Real.cos (x * Real.sin θ) * (Real.cos θ) ^ 6 at hswap
-  rw [hswap]
-  unfold omega8
-  have hj0 := besselJ_two_mul_eq_integral 0 x
-  have hj2 := besselJ_two_mul_eq_integral 1 x
-  have hj4 := besselJ_two_mul_eq_integral 2 x
-  have hj6 := besselJ_two_mul_eq_integral 3 x
-  simp only [Nat.mul_zero, Nat.cast_zero, zero_mul, Real.cos_zero, mul_one]
-    at hj0 hj2 hj4 hj6
-  change besselJ 0 x + (3 / 2 : ℝ) * besselJ 2 x + (3 / 5 : ℝ) * besselJ 4 x +
-    (1 / 10 : ℝ) * besselJ 6 x = _
-  rw [hj0, hj2, hj4, hj6]
-  have hi0 : IntervalIntegrable (fun θ => Real.cos (x * Real.sin θ)) volume 0 Real.pi :=
-    (by fun_prop : Continuous _).intervalIntegrable _ _
-  have hi2 : IntervalIntegrable
-      (fun θ => Real.cos (x * Real.sin θ) * Real.cos (((2 * 1 : ℕ) : ℝ) * θ)) volume 0 Real.pi :=
-    (by fun_prop : Continuous _).intervalIntegrable _ _
-  have hi4 : IntervalIntegrable
-      (fun θ => Real.cos (x * Real.sin θ) * Real.cos (((2 * 2 : ℕ) : ℝ) * θ)) volume 0 Real.pi :=
-    (by fun_prop : Continuous _).intervalIntegrable _ _
-  have hi6 : IntervalIntegrable
-      (fun θ => Real.cos (x * Real.sin θ) * Real.cos (((2 * 3 : ℕ) : ℝ) * θ)) volume 0 Real.pi :=
-    (by fun_prop : Continuous _).intervalIntegrable _ _
-  have hcomb :
-      (∫ θ in (0 : ℝ)..Real.pi, Real.cos (x * Real.sin θ)) +
-        (3 / 2 : ℝ) * (∫ θ in (0 : ℝ)..Real.pi,
-          Real.cos (x * Real.sin θ) * Real.cos (((2 * 1 : ℕ) : ℝ) * θ)) +
-        (3 / 5 : ℝ) * (∫ θ in (0 : ℝ)..Real.pi,
-          Real.cos (x * Real.sin θ) * Real.cos (((2 * 2 : ℕ) : ℝ) * θ)) +
-        (1 / 10 : ℝ) * (∫ θ in (0 : ℝ)..Real.pi,
-          Real.cos (x * Real.sin θ) * Real.cos (((2 * 3 : ℕ) : ℝ) * θ)) =
-      (16 / 5 : ℝ) * ∫ θ in (0 : ℝ)..Real.pi, Real.cos (x * Real.sin θ) * (Real.cos θ) ^ 6 := by
-    rw [← intervalIntegral.integral_const_mul (3 / 2 : ℝ),
-        ← intervalIntegral.integral_const_mul (3 / 5 : ℝ),
-        ← intervalIntegral.integral_const_mul (1 / 10 : ℝ),
-        ← intervalIntegral.integral_add hi0 (hi2.const_mul (3 / 2 : ℝ)),
-        ← intervalIntegral.integral_add (hi0.add (hi2.const_mul (3 / 2 : ℝ)))
-          (hi4.const_mul (3 / 5 : ℝ)),
-        ← intervalIntegral.integral_add
-          ((hi0.add (hi2.const_mul (3 / 2 : ℝ))).add (hi4.const_mul (3 / 5 : ℝ)))
-          (hi6.const_mul (1 / 10 : ℝ)),
-        ← intervalIntegral.integral_const_mul (16 / 5 : ℝ)]
-    refine intervalIntegral.integral_congr fun θ _ => ?_
-    have hc2 : Real.cos (((2 * 1 : ℕ) : ℝ) * θ) = 2 * (Real.cos θ) ^ 2 - 1 := by
-      have : ((2 * 1 : ℕ) : ℝ) * θ = 2 * θ := by norm_num
-      rw [this, Real.cos_two_mul]
-    have hc4 : Real.cos (((2 * 2 : ℕ) : ℝ) * θ) = 8 * (Real.cos θ) ^ 4 - 8 * (Real.cos θ) ^ 2 + 1 := by
-      have : ((2 * 2 : ℕ) : ℝ) * θ = 2 * (2 * θ) := by push_cast; ring
-      rw [this, Real.cos_two_mul, Real.cos_two_mul]
-      ring
-    have hc6 : Real.cos (((2 * 3 : ℕ) : ℝ) * θ) =
-        32 * (Real.cos θ) ^ 6 - 48 * (Real.cos θ) ^ 4 + 18 * (Real.cos θ) ^ 2 - 1 := by
-      have harg : ((2 * 3 : ℕ) : ℝ) * θ = 2 * (2 * θ) + 2 * θ := by push_cast; ring
-      have hs2 : (Real.sin (2 * θ)) ^ 2 = 1 - (Real.cos (2 * θ)) ^ 2 := by
-        linarith [Real.sin_sq_add_cos_sq (2 * θ)]
-      rw [harg, Real.cos_add, Real.cos_two_mul (2 * θ), Real.sin_two_mul (2 * θ)]
-      have hmul : 2 * Real.sin (2 * θ) * Real.cos (2 * θ) * Real.sin (2 * θ) =
-          2 * Real.cos (2 * θ) * (Real.sin (2 * θ)) ^ 2 := by ring
-      rw [hmul, hs2, Real.cos_two_mul θ]
-      ring
-    rw [hc2, hc4, hc6]
-    ring
-  calc (1 / Real.pi) * (∫ θ in (0 : ℝ)..Real.pi, Real.cos (x * Real.sin θ)) +
-        (3 / 2 : ℝ) * ((1 / Real.pi) * ∫ θ in (0 : ℝ)..Real.pi,
-          Real.cos (x * Real.sin θ) * Real.cos (((2 * 1 : ℕ) : ℝ) * θ)) +
-        (3 / 5 : ℝ) * ((1 / Real.pi) * ∫ θ in (0 : ℝ)..Real.pi,
-          Real.cos (x * Real.sin θ) * Real.cos (((2 * 2 : ℕ) : ℝ) * θ)) +
-        (1 / 10 : ℝ) * ((1 / Real.pi) * ∫ θ in (0 : ℝ)..Real.pi,
-          Real.cos (x * Real.sin θ) * Real.cos (((2 * 3 : ℕ) : ℝ) * θ))
-    _ = (1 / Real.pi) * ((∫ θ in (0 : ℝ)..Real.pi, Real.cos (x * Real.sin θ)) +
-          (3 / 2 : ℝ) * (∫ θ in (0 : ℝ)..Real.pi,
-            Real.cos (x * Real.sin θ) * Real.cos (((2 * 1 : ℕ) : ℝ) * θ)) +
-          (3 / 5 : ℝ) * (∫ θ in (0 : ℝ)..Real.pi,
-            Real.cos (x * Real.sin θ) * Real.cos (((2 * 2 : ℕ) : ℝ) * θ)) +
-          (1 / 10 : ℝ) * (∫ θ in (0 : ℝ)..Real.pi,
-            Real.cos (x * Real.sin θ) * Real.cos (((2 * 3 : ℕ) : ℝ) * θ))) := by ring
-    _ = (1 / Real.pi) * ((16 / 5 : ℝ) * ∫ θ in (0 : ℝ)..Real.pi,
-          Real.cos (x * Real.sin θ) * (Real.cos θ) ^ 6) := by rw [hcomb]
-    _ = (16 / (5 * Real.pi)) * ∫ θ in (0 : ℝ)..Real.pi,
-          Real.cos (x * Real.sin θ) * (Real.cos θ) ^ 6 := by ring
-
-theorem omega6_neg (x : ℝ) : omega6 (-x) = omega6 x := by
-  rw [omega6_eq_integral (-x), omega6_eq_integral x]
-  congr 1
-  refine intervalIntegral.integral_congr fun θ _ => ?_
-  rw [neg_mul, Real.cos_neg]
-
-theorem omega8_neg (x : ℝ) : omega8 (-x) = omega8 x := by
-  rw [omega8_eq_integral (-x), omega8_eq_integral x]
-  congr 1
-  refine intervalIntegral.integral_congr fun θ _ => ?_
-  rw [neg_mul, Real.cos_neg]
-
-theorem abs_omega6_le_one (x : ℝ) : |omega6 x| ≤ 1 := by
-  rw [omega6_eq_integral]
-  have hpi : 0 < Real.pi := Real.pi_pos
-  have hc_pos : 0 < 8 / (3 * Real.pi) := by positivity
-  rw [abs_mul, abs_of_pos hc_pos]
-  have habs := intervalIntegral.abs_integral_le_integral_abs
-    (f := fun θ => Real.cos (x * Real.cos θ) * (Real.sin θ) ^ 4) (μ := volume) hpi.le
-  have hi_abs : IntervalIntegrable
-      (fun θ => |Real.cos (x * Real.cos θ) * (Real.sin θ) ^ 4|) volume 0 Real.pi :=
-    (by fun_prop : Continuous _).intervalIntegrable _ _
-  have hi_dom : IntervalIntegrable (fun θ => (Real.sin θ) ^ 4) volume 0 Real.pi :=
-    (by fun_prop : Continuous _).intervalIntegrable _ _
-  have hmono := intervalIntegral.integral_mono_on hpi.le hi_abs hi_dom fun θ _ => by
-    have hnn : 0 ≤ (Real.sin θ) ^ 4 := by positivity
-    rw [abs_mul, abs_of_nonneg hnn]
-    exact mul_le_of_le_one_left hnn (Real.abs_cos_le_one _)
-  have hwallis := integral_sin_pow_two_mul 2
-  norm_num [Nat.factorial] at hwallis
-  calc (8 / (3 * Real.pi)) * |∫ θ in (0 : ℝ)..Real.pi, Real.cos (x * Real.cos θ) * (Real.sin θ) ^ 4|
-    _ ≤ (8 / (3 * Real.pi)) * (∫ θ in (0 : ℝ)..Real.pi, (Real.sin θ) ^ 4) :=
-        mul_le_mul_of_nonneg_left (habs.trans hmono) hc_pos.le
-    _ = 1 := by rw [hwallis]; field_simp [hpi.ne']; ring
-
-theorem abs_omega8_le_one (x : ℝ) : |omega8 x| ≤ 1 := by
-  rw [omega8_eq_integral]
-  have hpi : 0 < Real.pi := Real.pi_pos
-  have hc_pos : 0 < 16 / (5 * Real.pi) := by positivity
-  rw [abs_mul, abs_of_pos hc_pos]
-  have habs := intervalIntegral.abs_integral_le_integral_abs
-    (f := fun θ => Real.cos (x * Real.cos θ) * (Real.sin θ) ^ 6) (μ := volume) hpi.le
-  have hi_abs : IntervalIntegrable
-      (fun θ => |Real.cos (x * Real.cos θ) * (Real.sin θ) ^ 6|) volume 0 Real.pi :=
-    (by fun_prop : Continuous _).intervalIntegrable _ _
-  have hi_dom : IntervalIntegrable (fun θ => (Real.sin θ) ^ 6) volume 0 Real.pi :=
-    (by fun_prop : Continuous _).intervalIntegrable _ _
-  have hmono := intervalIntegral.integral_mono_on hpi.le hi_abs hi_dom fun θ _ => by
-    have hnn : 0 ≤ (Real.sin θ) ^ 6 := by positivity
-    rw [abs_mul, abs_of_nonneg hnn]
-    exact mul_le_of_le_one_left hnn (Real.abs_cos_le_one _)
-  have hwallis := integral_sin_pow_two_mul 3
-  norm_num [Nat.factorial] at hwallis
-  calc (16 / (5 * Real.pi)) * |∫ θ in (0 : ℝ)..Real.pi, Real.cos (x * Real.cos θ) * (Real.sin θ) ^ 6|
-    _ ≤ (16 / (5 * Real.pi)) * (∫ θ in (0 : ℝ)..Real.pi, (Real.sin θ) ^ 6) :=
-        mul_le_mul_of_nonneg_left (habs.trans hmono) hc_pos.le
-    _ = 1 := by rw [hwallis]; field_simp [hpi.ne']; ring
-
-/-! ## Section 3: Exact Bessel Identities & Radial Scale-Derivative Ladder -/
+theorem besselJ_zero_eq_sphericalOmega : besselJ 0 = sphericalOmega 2 := by
+  funext x
+  have h := integral_cos_mul_sin_pow_two_mul 0 x
+  simp only [Nat.mul_zero, pow_zero, mul_one] at h
+  simp [sphericalOmega, wallisIntegral_zero, h, besselJ]
 
 theorem sq_mul_omega6_eq_eight_besselJ_two (x : ℝ) :
     x ^ 2 * omega6 x = 8 * besselJ 2 x := by
@@ -407,6 +184,19 @@ theorem sq_mul_omega6_eq_eight_besselJ_two (x : ℝ) :
     rw [r2]
   unfold omega6
   linarith
+
+theorem omega6_eq_sphericalOmega : omega6 = sphericalOmega 6 := by
+  apply eq_sphericalOmega_add_two (by decide : 4 ≤ 4) omega6_zero
+  intro x
+  rw [sq_mul_omega6_eq_eight_besselJ_two]
+  norm_num
+  rw [← omega4_eq_sphericalOmega, ← besselJ_zero_eq_sphericalOmega,
+    omega4_eq_besselJ_zero_add_two]
+  ring
+
+theorem continuous_omega6 : Continuous omega6 := by
+  rw [omega6_eq_sphericalOmega]
+  exact continuous_sphericalOmega 6
 
 theorem sq_mul_omega8_eq_sub (x : ℝ) :
     x ^ 2 * omega8 x = 24 * (omega6 x - omega4 x) := by
@@ -424,6 +214,68 @@ theorem sq_mul_omega8_eq_sub (x : ℝ) :
   rw [omega4_eq_besselJ_zero_add_two]
   unfold omega8 omega6
   linarith
+
+theorem omega8_eq_sphericalOmega : omega8 = sphericalOmega 8 := by
+  apply eq_sphericalOmega_add_two (by decide : 4 ≤ 6) omega8_zero
+  intro x
+  rw [sq_mul_omega8_eq_sub, omega6_eq_sphericalOmega, omega4_eq_sphericalOmega]
+  norm_num
+
+theorem continuous_omega8 : Continuous omega8 := by
+  rw [omega8_eq_sphericalOmega]
+  exact continuous_sphericalOmega 8
+
+theorem wallisIntegral_four : wallisIntegral 4 = 3 * Real.pi / 8 := by
+  have h := integral_sin_pow_two_mul 2
+  norm_num [Nat.factorial] at h
+  unfold wallisIntegral
+  rw [h]
+  ring
+
+/-- Exact spherical integral representation of `Ω₆`:
+`omega6 x = (8 / (3 * π)) * ∫ θ in (0)..π, cos (x * cos θ) * (sin θ)^4`. -/
+theorem omega6_eq_integral (x : ℝ) :
+    omega6 x =
+      (8 / (3 * Real.pi)) * ∫ θ in (0 : ℝ)..Real.pi,
+        Real.cos (x * Real.cos θ) * (Real.sin θ) ^ 4 := by
+  rw [omega6_eq_sphericalOmega]
+  unfold sphericalOmega
+  norm_num [wallisIntegral_four]
+
+theorem wallisIntegral_six : wallisIntegral 6 = 5 * Real.pi / 16 := by
+  have h := integral_sin_pow_two_mul 3
+  norm_num [Nat.factorial] at h
+  unfold wallisIntegral
+  rw [h]
+  ring
+
+/-- Exact spherical integral representation of `Ω₈`:
+`omega8 x = (16 / (5 * π)) * ∫ θ in (0)..π, cos (x * cos θ) * (sin θ)^6`. -/
+theorem omega8_eq_integral (x : ℝ) :
+    omega8 x =
+      (16 / (5 * Real.pi)) * ∫ θ in (0 : ℝ)..Real.pi,
+        Real.cos (x * Real.cos θ) * (Real.sin θ) ^ 6 := by
+  rw [omega8_eq_sphericalOmega]
+  unfold sphericalOmega
+  norm_num [wallisIntegral_six]
+
+theorem omega6_neg (x : ℝ) : omega6 (-x) = omega6 x := by
+  rw [omega6_eq_sphericalOmega]
+  exact sphericalOmega_neg 6 x
+
+theorem omega8_neg (x : ℝ) : omega8 (-x) = omega8 x := by
+  rw [omega8_eq_sphericalOmega]
+  exact sphericalOmega_neg 8 x
+
+theorem abs_omega6_le_one (x : ℝ) : |omega6 x| ≤ 1 := by
+  rw [omega6_eq_sphericalOmega]
+  exact abs_sphericalOmega_le_one 6 x
+
+theorem abs_omega8_le_one (x : ℝ) : |omega8 x| ≤ 1 := by
+  rw [omega8_eq_sphericalOmega]
+  exact abs_sphericalOmega_le_one 8 x
+
+/-! ## Section 3: Exact Bessel Identities & Radial Scale-Derivative Ladder -/
 
 theorem cube_mul_omega8_eq_fortyeight_besselJ_three (x : ℝ) :
     x ^ 3 * omega8 x = 48 * besselJ 3 x := by
@@ -444,6 +296,13 @@ theorem hasDerivAt_omega6 (x : ℝ) : HasDerivAt omega6 (omega6Deriv x) x := by
   refine ((h0.add (h2.const_mul (4 / 3 : ℝ))).add (h4.const_mul (1 / 3 : ℝ))).congr_deriv ?_
   ring
 
+theorem omega6Deriv_eq_sphericalOmegaDeriv :
+    omega6Deriv = sphericalOmegaDeriv 6 := by
+  funext x
+  have h := hasDerivAt_omega6 x
+  rw [omega6_eq_sphericalOmega] at h
+  exact h.unique (hasDerivAt_sphericalOmega 6 x)
+
 theorem hasDerivAt_omega8 (x : ℝ) : HasDerivAt omega8 (omega8Deriv x) x := by
   unfold omega8 omega8Deriv
   have h0 := hasDerivAt_besselJ_zero x
@@ -454,47 +313,34 @@ theorem hasDerivAt_omega8 (x : ℝ) : HasDerivAt omega8 (omega8Deriv x) x := by
     (h6.const_mul (1 / 10 : ℝ))).congr_deriv ?_
   ring
 
+theorem omega8Deriv_eq_sphericalOmegaDeriv :
+    omega8Deriv = sphericalOmegaDeriv 8 := by
+  funext x
+  have h := hasDerivAt_omega8 x
+  rw [omega8_eq_sphericalOmega] at h
+  exact h.unique (hasDerivAt_sphericalOmega 8 x)
+
 theorem mul_omega6Deriv_eq (x : ℝ) :
     x * omega6Deriv x = 4 * (omega4 x - omega6 x) := by
-  have r1 := mul_besselJ_add_eq 1 x
-  have r3 := mul_besselJ_add_eq 3 x
-  push_cast at r1 r3
-  rw [omega4_eq_besselJ_zero_add_two]
-  unfold omega6Deriv omega6
-  linarith
+  rw [omega6Deriv_eq_sphericalOmegaDeriv, omega6_eq_sphericalOmega, omega4_eq_sphericalOmega]
+  simpa using mul_sphericalOmegaDeriv (by decide : 4 ≤ 6) x
 
 theorem mul_omega8Deriv_eq (x : ℝ) :
     x * omega8Deriv x = 6 * (omega6 x - omega8 x) := by
-  have r1 := mul_besselJ_add_eq 1 x
-  have r3 := mul_besselJ_add_eq 3 x
-  have r5 := mul_besselJ_add_eq 5 x
-  push_cast at r1 r3 r5
-  unfold omega8Deriv omega8 omega6
-  linarith
+  rw [omega8Deriv_eq_sphericalOmegaDeriv, omega8_eq_sphericalOmega, omega6_eq_sphericalOmega]
+  simpa using mul_sphericalOmegaDeriv (by decide : 4 ≤ 8) x
 
 theorem hasDerivAt_omega6_scale (t : ℝ) {ρ : ℝ} (hρ : ρ ≠ 0) :
     HasDerivAt (fun s : ℝ => omega6 (s * t))
       (4 * (omega4 (ρ * t) - omega6 (ρ * t)) / ρ) ρ := by
-  have hlin : HasDerivAt (fun s : ℝ => s * t) t ρ := by
-    simpa using (hasDerivAt_id' ρ).mul_const t
-  have hcomp := (hasDerivAt_omega6 (ρ * t)).comp ρ hlin
-  refine hcomp.congr_deriv ?_
-  have hid := mul_omega6Deriv_eq (ρ * t)
-  have hrew : omega6Deriv (ρ * t) * t = (ρ * t * omega6Deriv (ρ * t)) / ρ := by
-    field_simp [hρ]
-  rw [hrew, hid]
+  rw [omega6_eq_sphericalOmega, omega4_eq_sphericalOmega]
+  simpa using hasDerivAt_sphericalOmega_scale (by decide : 4 ≤ 6) t hρ
 
 theorem hasDerivAt_omega8_scale (t : ℝ) {ρ : ℝ} (hρ : ρ ≠ 0) :
     HasDerivAt (fun s : ℝ => omega8 (s * t))
       (6 * (omega6 (ρ * t) - omega8 (ρ * t)) / ρ) ρ := by
-  have hlin : HasDerivAt (fun s : ℝ => s * t) t ρ := by
-    simpa using (hasDerivAt_id' ρ).mul_const t
-  have hcomp := (hasDerivAt_omega8 (ρ * t)).comp ρ hlin
-  refine hcomp.congr_deriv ?_
-  have hid := mul_omega8Deriv_eq (ρ * t)
-  have hrew : omega8Deriv (ρ * t) * t = (ρ * t * omega8Deriv (ρ * t)) / ρ := by
-    field_simp [hρ]
-  rw [hrew, hid]
+  rw [omega8_eq_sphericalOmega, omega6_eq_sphericalOmega]
+  simpa using hasDerivAt_sphericalOmega_scale (by decide : 4 ≤ 8) t hρ
 
 theorem hasDerivAt_omega6Deriv (x : ℝ) : HasDerivAt omega6Deriv (omega6Deriv2 x) x := by
   unfold omega6Deriv omega6Deriv2
@@ -504,6 +350,13 @@ theorem hasDerivAt_omega6Deriv (x : ℝ) : HasDerivAt omega6Deriv (omega6Deriv2 
   refine (((h1.const_mul (-(1 / 3 : ℝ))).sub (h3.const_mul (1 / 2 : ℝ))).sub
     (h5.const_mul (1 / 6 : ℝ))).congr_deriv ?_
   ring
+
+theorem omega6Deriv2_eq_sphericalOmegaDeriv2 :
+    omega6Deriv2 = sphericalOmegaDeriv2 6 := by
+  funext x
+  have h := hasDerivAt_omega6Deriv x
+  rw [omega6Deriv_eq_sphericalOmegaDeriv] at h
+  exact h.unique (hasDerivAt_sphericalOmegaDeriv 6 x)
 
 theorem hasDerivAt_omega8Deriv (x : ℝ) : HasDerivAt omega8Deriv (omega8Deriv2 x) x := by
   unfold omega8Deriv omega8Deriv2
@@ -515,43 +368,28 @@ theorem hasDerivAt_omega8Deriv (x : ℝ) : HasDerivAt omega8Deriv (omega8Deriv2 
     (h5.const_mul (1 / 4 : ℝ))).sub (h7.const_mul (1 / 20 : ℝ))).congr_deriv ?_
   ring
 
+theorem omega8Deriv2_eq_sphericalOmegaDeriv2 :
+    omega8Deriv2 = sphericalOmegaDeriv2 8 := by
+  funext x
+  have h := hasDerivAt_omega8Deriv x
+  rw [omega8Deriv_eq_sphericalOmegaDeriv] at h
+  exact h.unique (hasDerivAt_sphericalOmegaDeriv 8 x)
+
 theorem sq_mul_omega6Deriv2_eq (x : ℝ) :
     x ^ 2 * omega6Deriv2 x = -8 * besselJ 2 x - 20 * omega4 x + 20 * omega6 x := by
-  have r0 := mul_besselJ_add_eq 0 x
-  have r1 := mul_besselJ_add_eq 1 x
-  have r2 := mul_besselJ_add_eq 2 x
-  have r3 := mul_besselJ_add_eq 3 x
-  have r4 := mul_besselJ_add_eq 4 x
-  push_cast at r0 r1 r2 r3 r4
-  have rx0 : x * (x * (besselJ 0 x + besselJ 2 x)) = x * (2 * 1 * besselJ 1 x) := by rw [r0]
-  have rx2 : x * (x * (besselJ 2 x + besselJ 4 x)) = x * (2 * 3 * besselJ 3 x) := by
-    rw [r2]
-  have rx4 : x * (x * (besselJ 4 x + besselJ 6 x)) =
-      x * (2 * 5 * besselJ 5 x) := by rw [r4]
-  rw [omega4_eq_besselJ_zero_add_two]
-  unfold omega6Deriv2 omega6
-  linarith
+  have h := sphericalOmega_ode (by decide : 2 ≤ 6) x
+  rw [← omega6Deriv2_eq_sphericalOmegaDeriv2, ← omega6Deriv_eq_sphericalOmegaDeriv,
+    ← omega6_eq_sphericalOmega] at h
+  norm_num at h
+  linear_combination x * h - 5 * mul_omega6Deriv_eq x - sq_mul_omega6_eq_eight_besselJ_two x
 
 theorem sq_mul_omega8Deriv2_eq (x : ℝ) :
     x ^ 2 * omega8Deriv2 x = 24 * omega4 x - 66 * omega6 x + 42 * omega8 x := by
-  have r0 := mul_besselJ_add_eq 0 x
-  have r1 := mul_besselJ_add_eq 1 x
-  have r2 := mul_besselJ_add_eq 2 x
-  have r3 := mul_besselJ_add_eq 3 x
-  have r4 := mul_besselJ_add_eq 4 x
-  have r5 := mul_besselJ_add_eq 5 x
-  have r6 := mul_besselJ_add_eq 6 x
-  push_cast at r0 r1 r2 r3 r4 r5 r6
-  have rx0 : x * (x * (besselJ 0 x + besselJ 2 x)) = x * (2 * 1 * besselJ 1 x) := by rw [r0]
-  have rx2 : x * (x * (besselJ 2 x + besselJ 4 x)) = x * (2 * 3 * besselJ 3 x) := by
-    rw [r2]
-  have rx4 : x * (x * (besselJ 4 x + besselJ 6 x)) =
-      x * (2 * 5 * besselJ 5 x) := by rw [r4]
-  have rx6 : x * (x * (besselJ 6 x + besselJ 8 x)) =
-      x * (2 * 7 * besselJ 7 x) := by rw [r6]
-  rw [omega4_eq_besselJ_zero_add_two]
-  unfold omega8Deriv2 omega8 omega6
-  linarith
+  have h := sphericalOmega_ode (by decide : 2 ≤ 8) x
+  rw [← omega8Deriv2_eq_sphericalOmegaDeriv2, ← omega8Deriv_eq_sphericalOmegaDeriv,
+    ← omega8_eq_sphericalOmega] at h
+  norm_num at h
+  linear_combination x * h - 7 * mul_omega8Deriv_eq x - sq_mul_omega8_eq_sub x
 
 /-! ## Section 4: Alternating Power Series & Remainder Envelopes for `omega6` and `omega8` -/
 
@@ -559,69 +397,20 @@ theorem integral_cos_pow_two_mul_mul_sin_pow_four (m : ℕ) :
     (∫ θ in (0 : ℝ)..Real.pi, (Real.cos θ) ^ (2 * m) * (Real.sin θ) ^ 4) =
       (3 * Real.pi / 4) * ((2 * m).factorial : ℝ) /
         (4 ^ m * ((m.factorial : ℝ) * ((m + 2).factorial : ℝ))) := by
-  have hfn : (fun θ : ℝ => (Real.cos θ) ^ (2 * m) * (Real.sin θ) ^ 4) =
-      fun θ => (Real.cos θ) ^ (2 * m) * (Real.sin θ) ^ 2 -
-        (Real.cos θ) ^ (2 * (m + 1)) * (Real.sin θ) ^ 2 := by
-    ext θ
-    have hsc : (Real.sin θ) ^ 2 = 1 - (Real.cos θ) ^ 2 := by
-      linarith [Real.sin_sq_add_cos_sq θ]
-    have hpow4 : (Real.sin θ) ^ 4 = (Real.sin θ) ^ 2 * (Real.sin θ) ^ 2 := by ring
-    have hpowc : (Real.cos θ) ^ (2 * (m + 1)) = (Real.cos θ) ^ (2 * m) * (Real.cos θ) ^ 2 := by
-      rw [show 2 * (m + 1) = 2 * m + 2 by omega, pow_add]
-    rw [hpow4, hpowc]
-    nth_rw 2 [hsc]
-    ring
-  have hc1 : Continuous (fun θ : ℝ => (Real.cos θ) ^ (2 * m) * (Real.sin θ) ^ 2) := by fun_prop
-  have hc2 : Continuous (fun θ : ℝ => (Real.cos θ) ^ (2 * (m + 1)) * (Real.sin θ) ^ 2) := by
-    fun_prop
-  rw [hfn, intervalIntegral.integral_sub
-    (hc1.intervalIntegrable 0 Real.pi) (hc2.intervalIntegrable 0 Real.pi),
-    integral_cos_pow_two_mul_mul_sin_sq m, integral_cos_pow_two_mul_mul_sin_sq (m + 1)]
-  have h2m2 : 2 * (m + 1) = 2 * m + 1 + 1 := by omega
-  rw [h2m2, Nat.factorial_succ (2 * m + 1), Nat.factorial_succ (2 * m),
-      Nat.factorial_succ (m + 1), Nat.factorial_succ m, pow_succ (4 : ℝ) m]
-  have hmf : (m.factorial : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero m)
-  have hm1 : ((m + 1 : ℕ) : ℝ) ≠ 0 := by positivity
-  have hm2 : ((m + 1 + 1 : ℕ) : ℝ) ≠ 0 := by positivity
-  have h4m : (4 : ℝ) ^ m ≠ 0 := by positivity
-  push_cast
-  field_simp [hmf, hm1, hm2, h4m]
+  have h := wallisCosMoment_even 2 m
+  norm_num [show Nat.factorial 2 = 2 by decide, wallisIntegral_four] at h
+  unfold wallisCosMoment at h
+  rw [h]
   ring
 
 theorem integral_cos_pow_two_mul_mul_sin_pow_six (m : ℕ) :
     (∫ θ in (0 : ℝ)..Real.pi, (Real.cos θ) ^ (2 * m) * (Real.sin θ) ^ 6) =
       (15 * Real.pi / 8) * ((2 * m).factorial : ℝ) /
         (4 ^ m * ((m.factorial : ℝ) * ((m + 3).factorial : ℝ))) := by
-  have hfn : (fun θ : ℝ => (Real.cos θ) ^ (2 * m) * (Real.sin θ) ^ 6) =
-      fun θ => (Real.cos θ) ^ (2 * m) * (Real.sin θ) ^ 4 -
-        (Real.cos θ) ^ (2 * (m + 1)) * (Real.sin θ) ^ 4 := by
-    ext θ
-    have hsc : (Real.sin θ) ^ 2 = 1 - (Real.cos θ) ^ 2 := by
-      linarith [Real.sin_sq_add_cos_sq θ]
-    have hpow6 : (Real.sin θ) ^ 6 = (Real.sin θ) ^ 4 * (Real.sin θ) ^ 2 := by ring
-    have hpowc : (Real.cos θ) ^ (2 * (m + 1)) = (Real.cos θ) ^ (2 * m) * (Real.cos θ) ^ 2 := by
-      rw [show 2 * (m + 1) = 2 * m + 2 by omega, pow_add]
-    rw [hpow6, hsc, hpowc]
-    ring
-  have hc1 : Continuous (fun θ : ℝ => (Real.cos θ) ^ (2 * m) * (Real.sin θ) ^ 4) := by fun_prop
-  have hc2 : Continuous (fun θ : ℝ => (Real.cos θ) ^ (2 * (m + 1)) * (Real.sin θ) ^ 4) := by
-    fun_prop
-  rw [hfn, intervalIntegral.integral_sub
-    (hc1.intervalIntegrable 0 Real.pi) (hc2.intervalIntegrable 0 Real.pi),
-    integral_cos_pow_two_mul_mul_sin_pow_four m,
-    integral_cos_pow_two_mul_mul_sin_pow_four (m + 1)]
-  have h2m2 : 2 * (m + 1) = 2 * m + 1 + 1 := by omega
-  rw [h2m2, Nat.factorial_succ (2 * m + 1), Nat.factorial_succ (2 * m),
-      show m + 1 + 2 = (m + 2) + 1 by omega,
-      Nat.factorial_succ (m + 2), Nat.factorial_succ (m + 1), Nat.factorial_succ m,
-      pow_succ (4 : ℝ) m]
-  have hmf : (m.factorial : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero m)
-  have hm1 : ((m + 1 : ℕ) : ℝ) ≠ 0 := by positivity
-  have hm2 : ((m + 1 + 1 : ℕ) : ℝ) ≠ 0 := by positivity
-  have hm3 : ((m + 2 + 1 : ℕ) : ℝ) ≠ 0 := by positivity
-  have h4m : (4 : ℝ) ^ m ≠ 0 := by positivity
-  push_cast
-  field_simp [hmf, hm1, hm2, hm3, h4m]
+  have h := wallisCosMoment_even 3 m
+  norm_num [show Nat.factorial 3 = 6 by decide, wallisIntegral_six] at h
+  unfold wallisCosMoment at h
+  rw [h]
   ring
 
 /-- `M`-term alternating Taylor polynomial of `Ω₆(x)`:
@@ -639,168 +428,16 @@ def omega8Series (M : ℕ) (x : ℝ) : ℝ :=
 theorem abs_omega6_sub_series_le (M : ℕ) (x : ℝ) :
     |omega6 x - omega6Series M x| ≤
       2 * (x ^ 2 / 4) ^ M / ((M.factorial : ℝ) * ((M + 2).factorial : ℝ)) := by
-  have hpi : 0 < Real.pi := Real.pi_pos
-  have hc_pos : 0 < 8 / (3 * Real.pi) := by positivity
-  have hint_om : IntervalIntegrable
-      (fun θ => Real.cos (x * Real.cos θ) * (Real.sin θ) ^ 4) volume 0 Real.pi :=
-    (by fun_prop : Continuous _).intervalIntegrable 0 Real.pi
-  have hint_term : ∀ m ∈ Finset.range M, IntervalIntegrable
-      (fun θ => ((-1 : ℝ) ^ m * (x * Real.cos θ) ^ (2 * m) / ((2 * m).factorial : ℝ)) *
-        (Real.sin θ) ^ 4) volume 0 Real.pi := fun m _ =>
-    (((((continuous_const.mul Real.continuous_cos).pow (2 * m)).const_mul _).div_const _).mul
-      (Real.continuous_sin.pow 4)).intervalIntegrable 0 Real.pi
-  have hcont_poly : Continuous (fun θ => cosTaylor M (x * Real.cos θ) * (Real.sin θ) ^ 4) :=
-    (continuous_finsetSum _ fun m _ =>
-      (((continuous_const.mul Real.continuous_cos).pow _).const_mul _).div_const _).mul
-      (Real.continuous_sin.pow 4)
-  have hint_poly : IntervalIntegrable
-      (fun θ => cosTaylor M (x * Real.cos θ) * (Real.sin θ) ^ 4) volume 0 Real.pi :=
-    hcont_poly.intervalIntegrable 0 Real.pi
-  have hser_eq : omega6Series M x =
-      (8 / (3 * Real.pi)) * ∫ θ in (0 : ℝ)..Real.pi,
-        cosTaylor M (x * Real.cos θ) * (Real.sin θ) ^ 4 := by
-    unfold cosTaylor
-    simp_rw [Finset.sum_mul]
-    rw [intervalIntegral.integral_finsetSum hint_term, Finset.mul_sum]
-    unfold omega6Series
-    refine Finset.sum_congr rfl fun m _ => ?_
-    have hrew : (fun θ : ℝ =>
-        ((-1 : ℝ) ^ m * (x * Real.cos θ) ^ (2 * m) / ((2 * m).factorial : ℝ)) *
-          (Real.sin θ) ^ 4) =
-      fun θ => ((-1 : ℝ) ^ m * x ^ (2 * m) / ((2 * m).factorial : ℝ)) *
-        ((Real.cos θ) ^ (2 * m) * (Real.sin θ) ^ 4) := by
-      ext θ; rw [mul_pow]; ring
-    rw [hrew, intervalIntegral.integral_const_mul, integral_cos_pow_two_mul_mul_sin_pow_four m]
-    have h2mf : ((2 * m).factorial : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero _)
-    have hmf : (m.factorial : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero _)
-    have hm2f : ((m + 2).factorial : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero _)
-    have h4m : (4 : ℝ) ^ m ≠ 0 := by positivity
-    rw [pow_mul x 2 m, div_pow]
-    field_simp [hpi.ne', h2mf, hmf, hm2f, h4m]; ring
-  rw [omega6_eq_integral, hser_eq, ← mul_sub, ← intervalIntegral.integral_sub hint_om hint_poly,
-      abs_mul, abs_of_pos hc_pos]
-  have habs_int := intervalIntegral.abs_integral_le_integral_abs (μ := volume)
-    (f := fun θ => Real.cos (x * Real.cos θ) * (Real.sin θ) ^ 4 -
-      cosTaylor M (x * Real.cos θ) * (Real.sin θ) ^ 4) hpi.le
-  have hint_abs : IntervalIntegrable
-      (fun θ => |Real.cos (x * Real.cos θ) * (Real.sin θ) ^ 4 -
-        cosTaylor M (x * Real.cos θ) * (Real.sin θ) ^ 4|) volume 0 Real.pi :=
-    (((Real.continuous_cos.comp (continuous_const.mul Real.continuous_cos)).mul
-      (Real.continuous_sin.pow 4)).sub hcont_poly).abs.intervalIntegrable 0 Real.pi
-  have hint_dom : IntervalIntegrable
-      (fun θ => (x ^ (2 * M) / ((2 * M).factorial : ℝ)) *
-        ((Real.cos θ) ^ (2 * M) * (Real.sin θ) ^ 4)) volume 0 Real.pi :=
-    (((Real.continuous_cos.pow _).mul (Real.continuous_sin.pow 4)).const_mul _).intervalIntegrable
-      0 Real.pi
-  have hmono := intervalIntegral.integral_mono_on hpi.le hint_abs hint_dom fun θ _ => by
-    have hs4 : 0 ≤ (Real.sin θ) ^ 4 := by positivity
-    rw [← sub_mul, abs_mul, abs_of_nonneg hs4]
-    have hb := abs_cos_sub_cosTaylor_le M (x * Real.cos θ)
-    rw [mul_pow] at hb
-    calc |Real.cos (x * Real.cos θ) - cosTaylor M (x * Real.cos θ)| * (Real.sin θ) ^ 4
-      _ ≤ (x ^ (2 * M) * (Real.cos θ) ^ (2 * M) / ((2 * M).factorial : ℝ)) *
-            (Real.sin θ) ^ 4 := mul_le_mul_of_nonneg_right hb hs4
-      _ = (x ^ (2 * M) / ((2 * M).factorial : ℝ)) *
-            ((Real.cos θ) ^ (2 * M) * (Real.sin θ) ^ 4) := by ring
-  rw [intervalIntegral.integral_const_mul, integral_cos_pow_two_mul_mul_sin_pow_four M] at hmono
-  calc (8 / (3 * Real.pi)) * |∫ θ in (0 : ℝ)..Real.pi,
-        (Real.cos (x * Real.cos θ) * (Real.sin θ) ^ 4 -
-          cosTaylor M (x * Real.cos θ) * (Real.sin θ) ^ 4)|
-    _ ≤ (8 / (3 * Real.pi)) * ((x ^ (2 * M) / ((2 * M).factorial : ℝ)) *
-          ((3 * Real.pi / 4) * ((2 * M).factorial : ℝ) /
-            (4 ^ M * ((M.factorial : ℝ) * ((M + 2).factorial : ℝ))))) :=
-        mul_le_mul_of_nonneg_left (habs_int.trans hmono) hc_pos.le
-    _ = 2 * (x ^ 2 / 4) ^ M / ((M.factorial : ℝ) * ((M + 2).factorial : ℝ)) := by
-        have h2mf : ((2 * M).factorial : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero _)
-        have hmf : (M.factorial : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero _)
-        have hm2f : ((M + 2).factorial : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero _)
-        have h4m : (4 : ℝ) ^ M ≠ 0 := by positivity
-        rw [pow_mul x 2 M, div_pow]
-        field_simp [hpi.ne', h2mf, hmf, hm2f, h4m]
-        ring
+  rw [omega6_eq_sphericalOmega]
+  simpa [omega6Series, show Nat.factorial 2 = 2 by decide] using
+    abs_sphericalOmega_sub_even_series_le 2 M x
 
 theorem abs_omega8_sub_series_le (M : ℕ) (x : ℝ) :
     |omega8 x - omega8Series M x| ≤
       6 * (x ^ 2 / 4) ^ M / ((M.factorial : ℝ) * ((M + 3).factorial : ℝ)) := by
-  have hpi : 0 < Real.pi := Real.pi_pos
-  have hc_pos : 0 < 16 / (5 * Real.pi) := by positivity
-  have hint_om : IntervalIntegrable
-      (fun θ => Real.cos (x * Real.cos θ) * (Real.sin θ) ^ 6) volume 0 Real.pi :=
-    (by fun_prop : Continuous _).intervalIntegrable 0 Real.pi
-  have hint_term : ∀ m ∈ Finset.range M, IntervalIntegrable
-      (fun θ => ((-1 : ℝ) ^ m * (x * Real.cos θ) ^ (2 * m) / ((2 * m).factorial : ℝ)) *
-        (Real.sin θ) ^ 6) volume 0 Real.pi := fun m _ =>
-    (((((continuous_const.mul Real.continuous_cos).pow (2 * m)).const_mul _).div_const _).mul
-      (Real.continuous_sin.pow 6)).intervalIntegrable 0 Real.pi
-  have hcont_poly : Continuous (fun θ => cosTaylor M (x * Real.cos θ) * (Real.sin θ) ^ 6) :=
-    (continuous_finsetSum _ fun m _ =>
-      (((continuous_const.mul Real.continuous_cos).pow _).const_mul _).div_const _).mul
-      (Real.continuous_sin.pow 6)
-  have hint_poly : IntervalIntegrable
-      (fun θ => cosTaylor M (x * Real.cos θ) * (Real.sin θ) ^ 6) volume 0 Real.pi :=
-    hcont_poly.intervalIntegrable 0 Real.pi
-  have hser_eq : omega8Series M x =
-      (16 / (5 * Real.pi)) * ∫ θ in (0 : ℝ)..Real.pi,
-        cosTaylor M (x * Real.cos θ) * (Real.sin θ) ^ 6 := by
-    unfold cosTaylor
-    simp_rw [Finset.sum_mul]
-    rw [intervalIntegral.integral_finsetSum hint_term, Finset.mul_sum]
-    unfold omega8Series
-    refine Finset.sum_congr rfl fun m _ => ?_
-    have hrew : (fun θ : ℝ =>
-        ((-1 : ℝ) ^ m * (x * Real.cos θ) ^ (2 * m) / ((2 * m).factorial : ℝ)) *
-          (Real.sin θ) ^ 6) =
-      fun θ => ((-1 : ℝ) ^ m * x ^ (2 * m) / ((2 * m).factorial : ℝ)) *
-        ((Real.cos θ) ^ (2 * m) * (Real.sin θ) ^ 6) := by
-      ext θ; rw [mul_pow]; ring
-    rw [hrew, intervalIntegral.integral_const_mul, integral_cos_pow_two_mul_mul_sin_pow_six m]
-    have h2mf : ((2 * m).factorial : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero _)
-    have hmf : (m.factorial : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero _)
-    have hm3f : ((m + 3).factorial : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero _)
-    have h4m : (4 : ℝ) ^ m ≠ 0 := by positivity
-    rw [pow_mul x 2 m, div_pow]
-    field_simp [hpi.ne', h2mf, hmf, hm3f, h4m]; ring
-  rw [omega8_eq_integral, hser_eq, ← mul_sub, ← intervalIntegral.integral_sub hint_om hint_poly,
-      abs_mul, abs_of_pos hc_pos]
-  have habs_int := intervalIntegral.abs_integral_le_integral_abs (μ := volume)
-    (f := fun θ => Real.cos (x * Real.cos θ) * (Real.sin θ) ^ 6 -
-      cosTaylor M (x * Real.cos θ) * (Real.sin θ) ^ 6) hpi.le
-  have hint_abs : IntervalIntegrable
-      (fun θ => |Real.cos (x * Real.cos θ) * (Real.sin θ) ^ 6 -
-        cosTaylor M (x * Real.cos θ) * (Real.sin θ) ^ 6|) volume 0 Real.pi :=
-    (((Real.continuous_cos.comp (continuous_const.mul Real.continuous_cos)).mul
-      (Real.continuous_sin.pow 6)).sub hcont_poly).abs.intervalIntegrable 0 Real.pi
-  have hint_dom : IntervalIntegrable
-      (fun θ => (x ^ (2 * M) / ((2 * M).factorial : ℝ)) *
-        ((Real.cos θ) ^ (2 * M) * (Real.sin θ) ^ 6)) volume 0 Real.pi :=
-    (((Real.continuous_cos.pow _).mul (Real.continuous_sin.pow 6)).const_mul _).intervalIntegrable
-      0 Real.pi
-  have hmono := intervalIntegral.integral_mono_on hpi.le hint_abs hint_dom fun θ _ => by
-    have hs6 : 0 ≤ (Real.sin θ) ^ 6 := by positivity
-    rw [← sub_mul, abs_mul, abs_of_nonneg hs6]
-    have hb := abs_cos_sub_cosTaylor_le M (x * Real.cos θ)
-    rw [mul_pow] at hb
-    calc |Real.cos (x * Real.cos θ) - cosTaylor M (x * Real.cos θ)| * (Real.sin θ) ^ 6
-      _ ≤ (x ^ (2 * M) * (Real.cos θ) ^ (2 * M) / ((2 * M).factorial : ℝ)) *
-            (Real.sin θ) ^ 6 := mul_le_mul_of_nonneg_right hb hs6
-      _ = (x ^ (2 * M) / ((2 * M).factorial : ℝ)) *
-            ((Real.cos θ) ^ (2 * M) * (Real.sin θ) ^ 6) := by ring
-  rw [intervalIntegral.integral_const_mul, integral_cos_pow_two_mul_mul_sin_pow_six M] at hmono
-  calc (16 / (5 * Real.pi)) * |∫ θ in (0 : ℝ)..Real.pi,
-        (Real.cos (x * Real.cos θ) * (Real.sin θ) ^ 6 -
-          cosTaylor M (x * Real.cos θ) * (Real.sin θ) ^ 6)|
-    _ ≤ (16 / (5 * Real.pi)) * ((x ^ (2 * M) / ((2 * M).factorial : ℝ)) *
-          ((15 * Real.pi / 8) * ((2 * M).factorial : ℝ) /
-            (4 ^ M * ((M.factorial : ℝ) * ((M + 3).factorial : ℝ))))) :=
-        mul_le_mul_of_nonneg_left (habs_int.trans hmono) hc_pos.le
-    _ = 6 * (x ^ 2 / 4) ^ M / ((M.factorial : ℝ) * ((M + 3).factorial : ℝ)) := by
-        have h2mf : ((2 * M).factorial : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero _)
-        have hmf : (M.factorial : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero _)
-        have hm3f : ((M + 3).factorial : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero _)
-        have h4m : (4 : ℝ) ^ M ≠ 0 := by positivity
-        rw [pow_mul x 2 M, div_pow]
-        field_simp [hpi.ne', h2mf, hmf, hm3f, h4m]
-        ring
+  rw [omega8_eq_sphericalOmega]
+  simpa [omega8Series, show Nat.factorial 3 = 6 by decide] using
+    abs_sphericalOmega_sub_even_series_le 3 M x
 
 /-- Origin quadratic-quartic bounds for `Ω₄`, `Ω₆`, and `Ω₈` (`M = 2` special cases). -/
 theorem omega4_quadratic_quartic_bounds (x : ℝ) :
@@ -992,23 +629,12 @@ theorem abs_omega8_sub_hankel_div_le {x : ℝ} (hx : 16 ≤ x) :
 /-! ## Section 6: Global & Decaying Second-Derivative Bounds and Taylor Remainder Theorem -/
 
 theorem abs_omega6Deriv2_le_half (x : ℝ) : |omega6Deriv2 x| ≤ 1 / 2 := by
-  unfold omega6Deriv2
-  have h0 := abs_besselJ_le_one 0 x
-  have h2 := abs_besselJ_le_one 2 x
-  have h4 := abs_besselJ_le_one 4 x
-  have h6 := abs_besselJ_le_one 6 x
-  rw [abs_le] at h0 h2 h4 h6 ⊢
-  constructor <;> linarith
+  rw [omega6Deriv2_eq_sphericalOmegaDeriv2]
+  exact (abs_sphericalOmegaDeriv2_le (by decide : 2 ≤ 6) x).trans (by norm_num)
 
 theorem abs_omega8Deriv2_le_half (x : ℝ) : |omega8Deriv2 x| ≤ 1 / 2 := by
-  unfold omega8Deriv2
-  have h0 := abs_besselJ_le_one 0 x
-  have h2 := abs_besselJ_le_one 2 x
-  have h4 := abs_besselJ_le_one 4 x
-  have h6 := abs_besselJ_le_one 6 x
-  have h8 := abs_besselJ_le_one 8 x
-  rw [abs_le] at h0 h2 h4 h6 h8 ⊢
-  constructor <;> linarith
+  rw [omega8Deriv2_eq_sphericalOmegaDeriv2]
+  exact (abs_sphericalOmegaDeriv2_le (by decide : 2 ≤ 8) x).trans (by norm_num)
 
 theorem abs_omega6Deriv2_le_decay {x : ℝ} (hx : 4 ≤ x) :
     |omega6Deriv2 x| ≤ 14 / x ^ 2 := by
@@ -1428,14 +1054,40 @@ def omega10Deriv2 (x : ℝ) : ℝ :=
       besselJ_succ_at_zero 5, besselJ_succ_at_zero 7]
   ring
 
+theorem sq_mul_omega10_eq_sub (x : ℝ) :
+    x ^ 2 * omega10 x = 48 * (omega8 x - omega6 x) := by
+  have r0 := mul_besselJ_add_eq 0 x
+  have r2 := mul_besselJ_add_eq 2 x
+  have r4 := mul_besselJ_add_eq 4 x
+  have r6 := mul_besselJ_add_eq 6 x
+  push_cast at r0 r2 r4 r6
+  have rx0 : x * (x * (besselJ 0 x + besselJ 2 x)) = x * (2 * 1 * besselJ 1 x) := by rw [r0]
+  have rx2 : x * (x * (besselJ 2 x + besselJ 4 x)) = x * (2 * 3 * besselJ 3 x) := by rw [r2]
+  have rx4 : x * (x * (besselJ 4 x + besselJ 6 x)) = x * (2 * 5 * besselJ 5 x) := by rw [r4]
+  have rx6 : x * (x * (besselJ 6 x + besselJ 8 x)) = x * (2 * 7 * besselJ 7 x) := by rw [r6]
+  have r1 := mul_besselJ_add_eq 1 x
+  have r3 := mul_besselJ_add_eq 3 x
+  have r5 := mul_besselJ_add_eq 5 x
+  push_cast at r1 r3 r5
+  unfold omega10 omega8 omega6
+  linarith
+
+theorem omega10_eq_sphericalOmega : omega10 = sphericalOmega 10 := by
+  apply eq_sphericalOmega_add_two (by decide : 4 ≤ 8) omega10_zero
+  intro x
+  rw [sq_mul_omega10_eq_sub, omega8_eq_sphericalOmega, omega6_eq_sphericalOmega]
+  norm_num
+
 theorem continuous_omega10 : Continuous omega10 := by
-  unfold omega10
-  have c0 := continuous_besselJ 0
-  have c2 := continuous_besselJ 2
-  have c4 := continuous_besselJ 4
-  have c6 := continuous_besselJ 6
-  have c8 := continuous_besselJ 8
-  fun_prop
+  rw [omega10_eq_sphericalOmega]
+  exact continuous_sphericalOmega 10
+
+theorem wallisIntegral_eight : wallisIntegral 8 = 35 * Real.pi / 128 := by
+  have h := integral_sin_pow_two_mul 4
+  norm_num [Nat.factorial] at h
+  unfold wallisIntegral
+  rw [h]
+  ring
 
 /-- Exact spherical integral representation of `Ω₁₀`:
 `omega10 x = (128 / (35 * π)) * ∫ θ in (0)..π, cos (x * cos θ) * (sin θ)^8`. -/
@@ -1443,139 +1095,17 @@ theorem omega10_eq_integral (x : ℝ) :
     omega10 x =
       (128 / (35 * Real.pi)) * ∫ θ in (0 : ℝ)..Real.pi,
         Real.cos (x * Real.cos θ) * (Real.sin θ) ^ 8 := by
-  have hswap := integral_cos_mul_sin_pow_two_mul 4 x
-  change (∫ θ in (0 : ℝ)..Real.pi, Real.cos (x * Real.cos θ) * (Real.sin θ) ^ 8) =
-    ∫ θ in (0 : ℝ)..Real.pi, Real.cos (x * Real.sin θ) * (Real.cos θ) ^ 8 at hswap
-  rw [hswap]
-  unfold omega10
-  have hj0 := besselJ_two_mul_eq_integral 0 x
-  have hj2 := besselJ_two_mul_eq_integral 1 x
-  have hj4 := besselJ_two_mul_eq_integral 2 x
-  have hj6 := besselJ_two_mul_eq_integral 3 x
-  have hj8 := besselJ_two_mul_eq_integral 4 x
-  simp only [Nat.mul_zero, Nat.cast_zero, zero_mul, Real.cos_zero, mul_one]
-    at hj0 hj2 hj4 hj6 hj8
-  change besselJ 0 x + (8 / 5 : ℝ) * besselJ 2 x + (4 / 5 : ℝ) * besselJ 4 x +
-    (8 / 35 : ℝ) * besselJ 6 x + (1 / 35 : ℝ) * besselJ 8 x = _
-  rw [hj0, hj2, hj4, hj6, hj8]
-  have hi0 : IntervalIntegrable (fun θ => Real.cos (x * Real.sin θ)) volume 0 Real.pi :=
-    (by fun_prop : Continuous _).intervalIntegrable _ _
-  have hi2 : IntervalIntegrable
-      (fun θ => Real.cos (x * Real.sin θ) * Real.cos (((2 * 1 : ℕ) : ℝ) * θ)) volume 0 Real.pi :=
-    (by fun_prop : Continuous _).intervalIntegrable _ _
-  have hi4 : IntervalIntegrable
-      (fun θ => Real.cos (x * Real.sin θ) * Real.cos (((2 * 2 : ℕ) : ℝ) * θ)) volume 0 Real.pi :=
-    (by fun_prop : Continuous _).intervalIntegrable _ _
-  have hi6 : IntervalIntegrable
-      (fun θ => Real.cos (x * Real.sin θ) * Real.cos (((2 * 3 : ℕ) : ℝ) * θ)) volume 0 Real.pi :=
-    (by fun_prop : Continuous _).intervalIntegrable _ _
-  have hi8 : IntervalIntegrable
-      (fun θ => Real.cos (x * Real.sin θ) * Real.cos (((2 * 4 : ℕ) : ℝ) * θ)) volume 0 Real.pi :=
-    (by fun_prop : Continuous _).intervalIntegrable _ _
-  have hcomb :
-      (∫ θ in (0 : ℝ)..Real.pi, Real.cos (x * Real.sin θ)) +
-        (8 / 5 : ℝ) * (∫ θ in (0 : ℝ)..Real.pi,
-          Real.cos (x * Real.sin θ) * Real.cos (((2 * 1 : ℕ) : ℝ) * θ)) +
-        (4 / 5 : ℝ) * (∫ θ in (0 : ℝ)..Real.pi,
-          Real.cos (x * Real.sin θ) * Real.cos (((2 * 2 : ℕ) : ℝ) * θ)) +
-        (8 / 35 : ℝ) * (∫ θ in (0 : ℝ)..Real.pi,
-          Real.cos (x * Real.sin θ) * Real.cos (((2 * 3 : ℕ) : ℝ) * θ)) +
-        (1 / 35 : ℝ) * (∫ θ in (0 : ℝ)..Real.pi,
-          Real.cos (x * Real.sin θ) * Real.cos (((2 * 4 : ℕ) : ℝ) * θ)) =
-      (128 / 35 : ℝ) * ∫ θ in (0 : ℝ)..Real.pi, Real.cos (x * Real.sin θ) * (Real.cos θ) ^ 8 := by
-    rw [← intervalIntegral.integral_const_mul (8 / 5 : ℝ),
-        ← intervalIntegral.integral_const_mul (4 / 5 : ℝ),
-        ← intervalIntegral.integral_const_mul (8 / 35 : ℝ),
-        ← intervalIntegral.integral_const_mul (1 / 35 : ℝ),
-        ← intervalIntegral.integral_add hi0 (hi2.const_mul (8 / 5 : ℝ)),
-        ← intervalIntegral.integral_add (hi0.add (hi2.const_mul (8 / 5 : ℝ)))
-          (hi4.const_mul (4 / 5 : ℝ)),
-        ← intervalIntegral.integral_add
-          ((hi0.add (hi2.const_mul (8 / 5 : ℝ))).add (hi4.const_mul (4 / 5 : ℝ)))
-          (hi6.const_mul (8 / 35 : ℝ)),
-        ← intervalIntegral.integral_add
-          (((hi0.add (hi2.const_mul (8 / 5 : ℝ))).add (hi4.const_mul (4 / 5 : ℝ))).add
-            (hi6.const_mul (8 / 35 : ℝ)))
-          (hi8.const_mul (1 / 35 : ℝ)),
-        ← intervalIntegral.integral_const_mul (128 / 35 : ℝ)]
-    refine intervalIntegral.integral_congr fun θ _ => ?_
-    have hc2 : Real.cos (((2 * 1 : ℕ) : ℝ) * θ) = 2 * (Real.cos θ) ^ 2 - 1 := by
-      have : ((2 * 1 : ℕ) : ℝ) * θ = 2 * θ := by norm_num
-      rw [this, Real.cos_two_mul]
-    have hc4 : Real.cos (((2 * 2 : ℕ) : ℝ) * θ) = 8 * (Real.cos θ) ^ 4 - 8 * (Real.cos θ) ^ 2 + 1 := by
-      have : ((2 * 2 : ℕ) : ℝ) * θ = 2 * (2 * θ) := by push_cast; ring
-      rw [this, Real.cos_two_mul, Real.cos_two_mul]
-      ring
-    have hc6 : Real.cos (((2 * 3 : ℕ) : ℝ) * θ) =
-        32 * (Real.cos θ) ^ 6 - 48 * (Real.cos θ) ^ 4 + 18 * (Real.cos θ) ^ 2 - 1 := by
-      have harg : ((2 * 3 : ℕ) : ℝ) * θ = 2 * (2 * θ) + 2 * θ := by push_cast; ring
-      have hs2 : (Real.sin (2 * θ)) ^ 2 = 1 - (Real.cos (2 * θ)) ^ 2 := by
-        linarith [Real.sin_sq_add_cos_sq (2 * θ)]
-      rw [harg, Real.cos_add, Real.cos_two_mul (2 * θ), Real.sin_two_mul (2 * θ)]
-      have hmul : 2 * Real.sin (2 * θ) * Real.cos (2 * θ) * Real.sin (2 * θ) =
-          2 * Real.cos (2 * θ) * (Real.sin (2 * θ)) ^ 2 := by ring
-      rw [hmul, hs2, Real.cos_two_mul θ]
-      ring
-    have hc8 : Real.cos (((2 * 4 : ℕ) : ℝ) * θ) =
-        128 * (Real.cos θ) ^ 8 - 256 * (Real.cos θ) ^ 6 + 160 * (Real.cos θ) ^ 4 -
-          32 * (Real.cos θ) ^ 2 + 1 := by
-      have harg : ((2 * 4 : ℕ) : ℝ) * θ = 2 * (((2 * 2 : ℕ) : ℝ) * θ) := by push_cast; ring
-      rw [harg, Real.cos_two_mul, hc4]
-      ring
-    rw [hc2, hc4, hc6, hc8]
-    ring
-  calc (1 / Real.pi) * (∫ θ in (0 : ℝ)..Real.pi, Real.cos (x * Real.sin θ)) +
-        (8 / 5 : ℝ) * ((1 / Real.pi) * ∫ θ in (0 : ℝ)..Real.pi,
-          Real.cos (x * Real.sin θ) * Real.cos (((2 * 1 : ℕ) : ℝ) * θ)) +
-        (4 / 5 : ℝ) * ((1 / Real.pi) * ∫ θ in (0 : ℝ)..Real.pi,
-          Real.cos (x * Real.sin θ) * Real.cos (((2 * 2 : ℕ) : ℝ) * θ)) +
-        (8 / 35 : ℝ) * ((1 / Real.pi) * ∫ θ in (0 : ℝ)..Real.pi,
-          Real.cos (x * Real.sin θ) * Real.cos (((2 * 3 : ℕ) : ℝ) * θ)) +
-        (1 / 35 : ℝ) * ((1 / Real.pi) * ∫ θ in (0 : ℝ)..Real.pi,
-          Real.cos (x * Real.sin θ) * Real.cos (((2 * 4 : ℕ) : ℝ) * θ))
-    _ = (1 / Real.pi) * ((∫ θ in (0 : ℝ)..Real.pi, Real.cos (x * Real.sin θ)) +
-          (8 / 5 : ℝ) * (∫ θ in (0 : ℝ)..Real.pi,
-            Real.cos (x * Real.sin θ) * Real.cos (((2 * 1 : ℕ) : ℝ) * θ)) +
-          (4 / 5 : ℝ) * (∫ θ in (0 : ℝ)..Real.pi,
-            Real.cos (x * Real.sin θ) * Real.cos (((2 * 2 : ℕ) : ℝ) * θ)) +
-          (8 / 35 : ℝ) * (∫ θ in (0 : ℝ)..Real.pi,
-            Real.cos (x * Real.sin θ) * Real.cos (((2 * 3 : ℕ) : ℝ) * θ)) +
-          (1 / 35 : ℝ) * (∫ θ in (0 : ℝ)..Real.pi,
-            Real.cos (x * Real.sin θ) * Real.cos (((2 * 4 : ℕ) : ℝ) * θ))) := by ring
-    _ = (1 / Real.pi) * ((128 / 35 : ℝ) * ∫ θ in (0 : ℝ)..Real.pi,
-          Real.cos (x * Real.sin θ) * (Real.cos θ) ^ 8) := by rw [hcomb]
-    _ = (128 / (35 * Real.pi)) * ∫ θ in (0 : ℝ)..Real.pi,
-          Real.cos (x * Real.sin θ) * (Real.cos θ) ^ 8 := by ring
+  rw [omega10_eq_sphericalOmega]
+  unfold sphericalOmega
+  norm_num [wallisIntegral_eight]
 
 theorem omega10_neg (x : ℝ) : omega10 (-x) = omega10 x := by
-  rw [omega10_eq_integral (-x), omega10_eq_integral x]
-  congr 1
-  refine intervalIntegral.integral_congr fun θ _ => ?_
-  rw [neg_mul, Real.cos_neg]
+  rw [omega10_eq_sphericalOmega]
+  exact sphericalOmega_neg 10 x
 
 theorem abs_omega10_le_one (x : ℝ) : |omega10 x| ≤ 1 := by
-  rw [omega10_eq_integral]
-  have hpi : 0 < Real.pi := Real.pi_pos
-  have hc_pos : 0 < 128 / (35 * Real.pi) := by positivity
-  rw [abs_mul, abs_of_pos hc_pos]
-  have habs := intervalIntegral.abs_integral_le_integral_abs
-    (f := fun θ => Real.cos (x * Real.cos θ) * (Real.sin θ) ^ 8) (μ := volume) hpi.le
-  have hi_abs : IntervalIntegrable
-      (fun θ => |Real.cos (x * Real.cos θ) * (Real.sin θ) ^ 8|) volume 0 Real.pi :=
-    (by fun_prop : Continuous _).intervalIntegrable _ _
-  have hi_dom : IntervalIntegrable (fun θ => (Real.sin θ) ^ 8) volume 0 Real.pi :=
-    (by fun_prop : Continuous _).intervalIntegrable _ _
-  have hmono := intervalIntegral.integral_mono_on hpi.le hi_abs hi_dom fun θ _ => by
-    have hnn : 0 ≤ (Real.sin θ) ^ 8 := by positivity
-    rw [abs_mul, abs_of_nonneg hnn]
-    exact mul_le_of_le_one_left hnn (Real.abs_cos_le_one _)
-  have hwallis := integral_sin_pow_two_mul 4
-  norm_num [Nat.factorial] at hwallis
-  calc (128 / (35 * Real.pi)) *
-        |∫ θ in (0 : ℝ)..Real.pi, Real.cos (x * Real.cos θ) * (Real.sin θ) ^ 8|
-    _ ≤ (128 / (35 * Real.pi)) * (∫ θ in (0 : ℝ)..Real.pi, (Real.sin θ) ^ 8) :=
-        mul_le_mul_of_nonneg_left (habs.trans hmono) hc_pos.le
-    _ = 1 := by rw [hwallis]; field_simp [hpi.ne']; ring
+  rw [omega10_eq_sphericalOmega]
+  exact abs_sphericalOmega_le_one 10 x
 
 theorem abs_besselJ_two_le_sq_div_eight (x : ℝ) :
     |besselJ 2 x| ≤ x ^ 2 / 8 := by
@@ -1604,24 +1134,6 @@ theorem hasDerivAt_omega4_scale_besselJ0 (t : ℝ) {ρ : ℝ} (hρ : ρ ≠ 0) :
   have h := omega4_eq_besselJ_zero_add_two (ρ * t)
   have hnum : -2 * besselJ 2 (ρ * t) = 2 * (besselJ 0 (ρ * t) - omega4 (ρ * t)) := by linarith
   rw [hnum]
-
-theorem sq_mul_omega10_eq_sub (x : ℝ) :
-    x ^ 2 * omega10 x = 48 * (omega8 x - omega6 x) := by
-  have r0 := mul_besselJ_add_eq 0 x
-  have r2 := mul_besselJ_add_eq 2 x
-  have r4 := mul_besselJ_add_eq 4 x
-  have r6 := mul_besselJ_add_eq 6 x
-  push_cast at r0 r2 r4 r6
-  have rx0 : x * (x * (besselJ 0 x + besselJ 2 x)) = x * (2 * 1 * besselJ 1 x) := by rw [r0]
-  have rx2 : x * (x * (besselJ 2 x + besselJ 4 x)) = x * (2 * 3 * besselJ 3 x) := by rw [r2]
-  have rx4 : x * (x * (besselJ 4 x + besselJ 6 x)) = x * (2 * 5 * besselJ 5 x) := by rw [r4]
-  have rx6 : x * (x * (besselJ 6 x + besselJ 8 x)) = x * (2 * 7 * besselJ 7 x) := by rw [r6]
-  have r1 := mul_besselJ_add_eq 1 x
-  have r3 := mul_besselJ_add_eq 3 x
-  have r5 := mul_besselJ_add_eq 5 x
-  push_cast at r1 r3 r5
-  unfold omega10 omega8 omega6
-  linarith
 
 theorem pow_four_mul_omega10_eq_besselJ_four (x : ℝ) :
     x ^ 4 * omega10 x = 384 * besselJ 4 x := by
@@ -1654,27 +1166,23 @@ theorem hasDerivAt_omega10 (x : ℝ) : HasDerivAt omega10 (omega10Deriv x) x := 
     (h6.const_mul (8 / 35 : ℝ))).add (h8.const_mul (1 / 35 : ℝ))).congr_deriv ?_
   ring
 
+theorem omega10Deriv_eq_sphericalOmegaDeriv :
+    omega10Deriv = sphericalOmegaDeriv 10 := by
+  funext x
+  have h := hasDerivAt_omega10 x
+  rw [omega10_eq_sphericalOmega] at h
+  exact h.unique (hasDerivAt_sphericalOmega 10 x)
+
 theorem mul_omega10Deriv_eq (x : ℝ) :
     x * omega10Deriv x = 8 * (omega8 x - omega10 x) := by
-  have r1 := mul_besselJ_add_eq 1 x
-  have r3 := mul_besselJ_add_eq 3 x
-  have r5 := mul_besselJ_add_eq 5 x
-  have r7 := mul_besselJ_add_eq 7 x
-  push_cast at r1 r3 r5 r7
-  unfold omega10Deriv omega10 omega8
-  linarith
+  rw [omega10Deriv_eq_sphericalOmegaDeriv, omega10_eq_sphericalOmega, omega8_eq_sphericalOmega]
+  simpa using mul_sphericalOmegaDeriv (by decide : 4 ≤ 10) x
 
 theorem hasDerivAt_omega10_scale (t : ℝ) {ρ : ℝ} (hρ : ρ ≠ 0) :
     HasDerivAt (fun s : ℝ => omega10 (s * t))
       (8 * (omega8 (ρ * t) - omega10 (ρ * t)) / ρ) ρ := by
-  have hlin : HasDerivAt (fun s : ℝ => s * t) t ρ := by
-    simpa using (hasDerivAt_id' ρ).mul_const t
-  have hcomp := (hasDerivAt_omega10 (ρ * t)).comp ρ hlin
-  refine hcomp.congr_deriv ?_
-  have hid := mul_omega10Deriv_eq (ρ * t)
-  have hrew : omega10Deriv (ρ * t) * t = (ρ * t * omega10Deriv (ρ * t)) / ρ := by
-    field_simp [hρ]
-  rw [hrew, hid]
+  rw [omega10_eq_sphericalOmega, omega8_eq_sphericalOmega]
+  simpa using hasDerivAt_sphericalOmega_scale (by decide : 4 ≤ 10) t hρ
 
 theorem hasDerivAt_omega10Deriv (x : ℝ) : HasDerivAt omega10Deriv (omega10Deriv2 x) x := by
   unfold omega10Deriv omega10Deriv2
@@ -1688,62 +1196,29 @@ theorem hasDerivAt_omega10Deriv (x : ℝ) : HasDerivAt omega10Deriv (omega10Deri
     (h9.const_mul (1 / 70 : ℝ))).congr_deriv ?_
   ring
 
+theorem omega10Deriv2_eq_sphericalOmegaDeriv2 :
+    omega10Deriv2 = sphericalOmegaDeriv2 10 := by
+  funext x
+  have h := hasDerivAt_omega10Deriv x
+  rw [omega10Deriv_eq_sphericalOmegaDeriv] at h
+  exact h.unique (hasDerivAt_sphericalOmegaDeriv 10 x)
+
 theorem sq_mul_omega10Deriv2_eq (x : ℝ) :
     x ^ 2 * omega10Deriv2 x = 48 * omega6 x - 120 * omega8 x + 72 * omega10 x := by
-  have r0 := mul_besselJ_add_eq 0 x
-  have r1 := mul_besselJ_add_eq 1 x
-  have r2 := mul_besselJ_add_eq 2 x
-  have r3 := mul_besselJ_add_eq 3 x
-  have r4 := mul_besselJ_add_eq 4 x
-  have r5 := mul_besselJ_add_eq 5 x
-  have r6 := mul_besselJ_add_eq 6 x
-  have r7 := mul_besselJ_add_eq 7 x
-  have r8 := mul_besselJ_add_eq 8 x
-  push_cast at r0 r1 r2 r3 r4 r5 r6 r7 r8
-  have rx0 : x * (x * (besselJ 0 x + besselJ 2 x)) = x * (2 * 1 * besselJ 1 x) := by rw [r0]
-  have rx2 : x * (x * (besselJ 2 x + besselJ 4 x)) = x * (2 * 3 * besselJ 3 x) := by rw [r2]
-  have rx4 : x * (x * (besselJ 4 x + besselJ 6 x)) = x * (2 * 5 * besselJ 5 x) := by rw [r4]
-  have rx6 : x * (x * (besselJ 6 x + besselJ 8 x)) = x * (2 * 7 * besselJ 7 x) := by rw [r6]
-  have rx8 : x * (x * (besselJ 8 x + besselJ 10 x)) = x * (2 * 9 * besselJ 9 x) := by rw [r8]
-  unfold omega10Deriv2 omega10 omega8 omega6
-  linarith
+  have h := sphericalOmega_ode (by decide : 2 ≤ 10) x
+  rw [← omega10Deriv2_eq_sphericalOmegaDeriv2, ← omega10Deriv_eq_sphericalOmegaDeriv,
+    ← omega10_eq_sphericalOmega] at h
+  norm_num at h
+  linear_combination x * h - 9 * mul_omega10Deriv_eq x - sq_mul_omega10_eq_sub x
 
 theorem integral_cos_pow_two_mul_mul_sin_pow_eight (m : ℕ) :
     (∫ θ in (0 : ℝ)..Real.pi, (Real.cos θ) ^ (2 * m) * (Real.sin θ) ^ 8) =
       (105 * Real.pi / 16) * ((2 * m).factorial : ℝ) /
         (4 ^ m * ((m.factorial : ℝ) * ((m + 4).factorial : ℝ))) := by
-  have hfn : (fun θ : ℝ => (Real.cos θ) ^ (2 * m) * (Real.sin θ) ^ 8) =
-      fun θ => (Real.cos θ) ^ (2 * m) * (Real.sin θ) ^ 6 -
-        (Real.cos θ) ^ (2 * (m + 1)) * (Real.sin θ) ^ 6 := by
-    ext θ
-    have hsc : (Real.sin θ) ^ 2 = 1 - (Real.cos θ) ^ 2 := by
-      linarith [Real.sin_sq_add_cos_sq θ]
-    have hpow8 : (Real.sin θ) ^ 8 = (Real.sin θ) ^ 6 * (Real.sin θ) ^ 2 := by ring
-    have hpowc : (Real.cos θ) ^ (2 * (m + 1)) = (Real.cos θ) ^ (2 * m) * (Real.cos θ) ^ 2 := by
-      rw [show 2 * (m + 1) = 2 * m + 2 by omega, pow_add]
-    rw [hpow8, hsc, hpowc]
-    ring
-  have hc1 : Continuous (fun θ : ℝ => (Real.cos θ) ^ (2 * m) * (Real.sin θ) ^ 6) := by fun_prop
-  have hc2 : Continuous (fun θ : ℝ => (Real.cos θ) ^ (2 * (m + 1)) * (Real.sin θ) ^ 6) := by
-    fun_prop
-  rw [hfn, intervalIntegral.integral_sub
-    (hc1.intervalIntegrable 0 Real.pi) (hc2.intervalIntegrable 0 Real.pi),
-    integral_cos_pow_two_mul_mul_sin_pow_six m,
-    integral_cos_pow_two_mul_mul_sin_pow_six (m + 1)]
-  have h2m2 : 2 * (m + 1) = 2 * m + 1 + 1 := by omega
-  rw [h2m2, Nat.factorial_succ (2 * m + 1), Nat.factorial_succ (2 * m),
-      show m + 1 + 3 = (m + 3) + 1 by omega,
-      Nat.factorial_succ (m + 3), Nat.factorial_succ (m + 2),
-      Nat.factorial_succ (m + 1), Nat.factorial_succ m,
-      pow_succ (4 : ℝ) m]
-  have hmf : (m.factorial : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero m)
-  have hm1 : ((m + 1 : ℕ) : ℝ) ≠ 0 := by positivity
-  have hm2 : ((m + 1 + 1 : ℕ) : ℝ) ≠ 0 := by positivity
-  have hm3 : ((m + 2 + 1 : ℕ) : ℝ) ≠ 0 := by positivity
-  have hm4 : ((m + 3 + 1 : ℕ) : ℝ) ≠ 0 := by positivity
-  have h4m : (4 : ℝ) ^ m ≠ 0 := by positivity
-  push_cast
-  field_simp [hmf, hm1, hm2, hm3, hm4, h4m]
+  have h := wallisCosMoment_even 4 m
+  norm_num [show Nat.factorial 4 = 24 by decide, wallisIntegral_eight] at h
+  unfold wallisCosMoment at h
+  rw [h]
   ring
 
 /-- `M`-term alternating Taylor polynomial of `Ω₁₀(x)`:
@@ -1755,85 +1230,9 @@ def omega10Series (M : ℕ) (x : ℝ) : ℝ :=
 theorem abs_omega10_sub_series_le (M : ℕ) (x : ℝ) :
     |omega10 x - omega10Series M x| ≤
       24 * (x ^ 2 / 4) ^ M / ((M.factorial : ℝ) * ((M + 4).factorial : ℝ)) := by
-  have hpi : 0 < Real.pi := Real.pi_pos
-  have hc_pos : 0 < 128 / (35 * Real.pi) := by positivity
-  have hcont_poly : Continuous (fun θ : ℝ => cosTaylor M (x * Real.cos θ) * (Real.sin θ) ^ 8) := by
-    unfold cosTaylor
-    refine Continuous.mul ?_ (Real.continuous_sin.pow 8)
-    refine continuous_finsetSum _ fun m _ => ?_
-    fun_prop
-  have hint_om : IntervalIntegrable
-      (fun θ : ℝ => Real.cos (x * Real.cos θ) * (Real.sin θ) ^ 8) volume 0 Real.pi :=
-    ((Real.continuous_cos.comp (continuous_const.mul Real.continuous_cos)).mul
-      (Real.continuous_sin.pow 8)).intervalIntegrable 0 Real.pi
-  have hint_poly : IntervalIntegrable
-      (fun θ : ℝ => cosTaylor M (x * Real.cos θ) * (Real.sin θ) ^ 8) volume 0 Real.pi :=
-    hcont_poly.intervalIntegrable 0 Real.pi
-  have hser_eq : omega10Series M x =
-      (128 / (35 * Real.pi)) * ∫ θ in (0 : ℝ)..Real.pi,
-        cosTaylor M (x * Real.cos θ) * (Real.sin θ) ^ 8 := by
-    have hsum_fn : (fun θ : ℝ => cosTaylor M (x * Real.cos θ) * (Real.sin θ) ^ 8) =
-        fun θ => ∑ m ∈ Finset.range M,
-          ((-1 : ℝ) ^ m * x ^ (2 * m) / ((2 * m).factorial : ℝ)) *
-            ((Real.cos θ) ^ (2 * m) * (Real.sin θ) ^ 8) := by
-      ext θ; unfold cosTaylor; rw [Finset.sum_mul]
-      refine Finset.sum_congr rfl fun m _ => ?_
-      rw [mul_pow]; ring
-    rw [hsum_fn, intervalIntegral.integral_finsetSum]
-    · unfold omega10Series
-      rw [Finset.mul_sum]
-      refine Finset.sum_congr rfl fun m _ => ?_
-      rw [intervalIntegral.integral_const_mul, integral_cos_pow_two_mul_mul_sin_pow_eight m]
-      have h2mf : ((2 * m).factorial : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero _)
-      have hmf : (m.factorial : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero _)
-      have hm4f : ((m + 4).factorial : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero _)
-      have h4m : (4 : ℝ) ^ m ≠ 0 := by positivity
-      rw [pow_mul x 2 m, div_pow]
-      field_simp [hpi.ne', h2mf, hmf, hm4f, h4m]; ring
-    · intro m _
-      exact (((Real.continuous_cos.pow _).mul (Real.continuous_sin.pow 8)).const_mul
-        _).intervalIntegrable 0 Real.pi
-  rw [omega10_eq_integral, hser_eq, ← mul_sub, ← intervalIntegral.integral_sub hint_om hint_poly,
-      abs_mul, abs_of_pos hc_pos]
-  have habs_int := intervalIntegral.abs_integral_le_integral_abs (μ := volume)
-    (f := fun θ => Real.cos (x * Real.cos θ) * (Real.sin θ) ^ 8 -
-      cosTaylor M (x * Real.cos θ) * (Real.sin θ) ^ 8) hpi.le
-  have hint_abs : IntervalIntegrable
-      (fun θ => |Real.cos (x * Real.cos θ) * (Real.sin θ) ^ 8 -
-        cosTaylor M (x * Real.cos θ) * (Real.sin θ) ^ 8|) volume 0 Real.pi :=
-    (((Real.continuous_cos.comp (continuous_const.mul Real.continuous_cos)).mul
-      (Real.continuous_sin.pow 8)).sub hcont_poly).abs.intervalIntegrable 0 Real.pi
-  have hint_dom : IntervalIntegrable
-      (fun θ => (x ^ (2 * M) / ((2 * M).factorial : ℝ)) *
-        ((Real.cos θ) ^ (2 * M) * (Real.sin θ) ^ 8)) volume 0 Real.pi :=
-    (((Real.continuous_cos.pow _).mul (Real.continuous_sin.pow 8)).const_mul _).intervalIntegrable
-      0 Real.pi
-  have hmono := intervalIntegral.integral_mono_on hpi.le hint_abs hint_dom fun θ _ => by
-    have hs8 : 0 ≤ (Real.sin θ) ^ 8 := by positivity
-    rw [← sub_mul, abs_mul, abs_of_nonneg hs8]
-    have hb := abs_cos_sub_cosTaylor_le M (x * Real.cos θ)
-    rw [mul_pow] at hb
-    calc |Real.cos (x * Real.cos θ) - cosTaylor M (x * Real.cos θ)| * (Real.sin θ) ^ 8
-      _ ≤ (x ^ (2 * M) * (Real.cos θ) ^ (2 * M) / ((2 * M).factorial : ℝ)) *
-            (Real.sin θ) ^ 8 := mul_le_mul_of_nonneg_right hb hs8
-      _ = (x ^ (2 * M) / ((2 * M).factorial : ℝ)) *
-            ((Real.cos θ) ^ (2 * M) * (Real.sin θ) ^ 8) := by ring
-  rw [intervalIntegral.integral_const_mul, integral_cos_pow_two_mul_mul_sin_pow_eight M] at hmono
-  calc (128 / (35 * Real.pi)) * |∫ θ in (0 : ℝ)..Real.pi,
-        (Real.cos (x * Real.cos θ) * (Real.sin θ) ^ 8 -
-          cosTaylor M (x * Real.cos θ) * (Real.sin θ) ^ 8)|
-    _ ≤ (128 / (35 * Real.pi)) * ((x ^ (2 * M) / ((2 * M).factorial : ℝ)) *
-          ((105 * Real.pi / 16) * ((2 * M).factorial : ℝ) /
-            (4 ^ M * ((M.factorial : ℝ) * ((M + 4).factorial : ℝ))))) :=
-        mul_le_mul_of_nonneg_left (habs_int.trans hmono) hc_pos.le
-    _ = 24 * (x ^ 2 / 4) ^ M / ((M.factorial : ℝ) * ((M + 4).factorial : ℝ)) := by
-        have h2mf : ((2 * M).factorial : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero _)
-        have hmf : (M.factorial : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero _)
-        have hm4f : ((M + 4).factorial : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero _)
-        have h4m : (4 : ℝ) ^ M ≠ 0 := by positivity
-        rw [pow_mul x 2 M, div_pow]
-        field_simp [hpi.ne', h2mf, hmf, hm4f, h4m]
-        ring
+  rw [omega10_eq_sphericalOmega]
+  simpa [omega10Series, show Nat.factorial 4 = 24 by decide] using
+    abs_sphericalOmega_sub_even_series_le 4 M x
 
 theorem abs_omega4_sub_one_le (x : ℝ) : |omega4 x - 1| ≤ x ^ 2 / 8 := by
   have h := abs_omega4_sub_series_le 1 x
@@ -1895,15 +1294,8 @@ theorem abs_omega10_le_div_pow_four {x : ℝ} (hx : 4 ≤ x) :
     _ = 384 / x ^ 4 := by ring
 
 theorem abs_omega10Deriv2_le_half (x : ℝ) : |omega10Deriv2 x| ≤ 1 / 2 := by
-  unfold omega10Deriv2
-  have h0 := abs_besselJ_le_one 0 x
-  have h2 := abs_besselJ_le_one 2 x
-  have h4 := abs_besselJ_le_one 4 x
-  have h6 := abs_besselJ_le_one 6 x
-  have h8 := abs_besselJ_le_one 8 x
-  have h10 := abs_besselJ_le_one 10 x
-  rw [abs_le] at h0 h2 h4 h6 h8 h10 ⊢
-  constructor <;> linarith
+  rw [omega10Deriv2_eq_sphericalOmegaDeriv2]
+  exact (abs_sphericalOmegaDeriv2_le (by decide : 2 ≤ 10) x).trans (by norm_num)
 
 /-- Tighter `[16, ∞)` second-derivative decay `|Ω₁₀''(x)| ≤ 2 / x²`. -/
 theorem abs_omega10Deriv2_le_decay_large {x : ℝ} (hx : 16 ≤ x) :

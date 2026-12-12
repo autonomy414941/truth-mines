@@ -1,3 +1,4 @@
+import TruthMines.Core.SphericalRotationalAverage
 import TruthMines.Core.TorusSpectralDual
 import TruthMines.UnitDistanceDensity18D.Periodization
 import TruthMines.UnitDistanceDensity18D.RotationalAverage
@@ -19,6 +20,7 @@ noncomputable section
 open scoped ComplexConjugate ENNReal TruthMines.Core.EuclideanPeriodization
 open MeasureTheory Set Filter Topology
 open TruthMines.UnitDistanceDensity4D
+open TruthMines.Core.SphericalRotationalAverage
 
 /-- Spatial frequency vector `ξ(L, n) = (2π / (L + 2)) * n ∈ ℝ¹⁸`. -/
 abbrev freqVec (L : ℝ) (n : Fin 18 → ℤ) : Space18 :=
@@ -90,115 +92,33 @@ def dualProfile (B c18 c16 c14 c12 c10 c8 c6 c4 cJ2 : ℝ) (cuts : List PlanarHy
     c8 * omega8 t + c6 * omega6 t + c4 * omega4 t + cJ2 * besselJ 2 t -
     (cuts.map fun C => C.weight * C.response t).sum
 
-private abbrev radialTerms18D (c18 c16 c14 c12 c10 c8 c6 c4 cJ2 : ℝ) : List (ℝ × (ℝ → ℝ)) :=
-  [(c18, omega18), (c16, omega16), (c14, omega14), (c12, omega12), (c10, omega10), (c8, omega8),
-   (c6, omega6), (c4, omega4), (cJ2, besselJ 2)]
+/-- The last two coefficients use `J₂ = Ω₄ - Ω₂`. Each index counts steps of size two
+down from dimension 18. -/
+private def rungs (c18 c16 c14 c12 c10 c8 c6 c4 cJ2 : ℝ) : List (ℝ × ℕ) :=
+  [(c18, 0), (c16, 1), (c14, 2), (c12, 3), (c10, 4), (c8, 5),
+   (c6, 6), (c4 + cJ2, 7), (-cJ2, 8)]
+
+private theorem rungs_valid (c18 c16 c14 c12 c10 c8 c6 c4 cJ2 : ℝ) :
+    ∀ q ∈ rungs c18 c16 c14 c12 c10 c8 c6 c4 cJ2, 2 * q.2 ≤ 18 - 2 := by
+  norm_num [rungs]
 
 private theorem dualProfile_eq_radialDualProfile (B c18 c16 c14 c12 c10 c8 c6 c4 cJ2 : ℝ)
     (cuts : List PlanarHypermetricCut) (t : ℝ) :
     dualProfile B c18 c16 c14 c12 c10 c8 c6 c4 cJ2 cuts t =
-      TruthMines.Core.TorusSpectralDual.radialDualProfile
-        B (radialTerms18D c18 c16 c14 c12 c10 c8 c6 c4 cJ2) omega18 cuts t := by
-  unfold dualProfile TruthMines.Core.TorusSpectralDual.radialDualProfile radialTerms18D
-  simp only [List.map_cons, List.map_nil, List.sum_cons, List.sum_nil, add_zero]
+      TruthMines.Core.TorusSpectralDual.radialDualProfile B
+        ((rungs c18 c16 c14 c12 c10 c8 c6 c4 cJ2).map fun q => (q.1, sphericalOmega (18 - 2 * q.2)))
+        (sphericalOmega 18) cuts t := by
   have hcuts : (cuts.map fun C => C.weight * C.response t) =
       cuts.map fun C => C.weight * C.responseOf omega18 t := rfl
-  rw [hcuts]
+  have hj : besselJ 2 t = omega4 t - besselJ 0 t := by
+    rw [omega4_eq_besselJ_zero_add_two]
+    ring
+  unfold dualProfile TruthMines.Core.TorusSpectralDual.radialDualProfile
+  rw [hcuts, hj, omega18_eq_sphericalOmega, omega16_eq_sphericalOmega, omega14_eq_sphericalOmega,
+    omega12_eq_sphericalOmega, omega10_eq_sphericalOmega, omega8_eq_sphericalOmega,
+    omega6_eq_sphericalOmega, omega4_eq_sphericalOmega, besselJ_zero_eq_sphericalOmega]
+  norm_num [rungs, List.sum_cons]
   ring
-
-private theorem radialTerms18D_bdd (c18 c16 c14 c12 c10 c8 c6 c4 cJ2 : ℝ) :
-    ∀ p ∈ radialTerms18D c18 c16 c14 c12 c10 c8 c6 c4 cJ2, ∀ x, |p.2 x| ≤ 1 := by
-  intro p hp x
-  simp only [radialTerms18D, List.mem_cons, List.not_mem_nil, or_false] at hp
-  rcases hp with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-  · exact abs_omega18_le_one x
-  · exact abs_omega16_le_one x
-  · exact abs_omega14_le_one x
-  · exact abs_omega12_le_one x
-  · exact abs_omega10_le_one x
-  · exact abs_omega8_le_one x
-  · exact abs_omega6_le_one x
-  · exact abs_omega4_le_one x
-  · exact abs_besselJ_le_one 2 x
-
-private theorem radialLadder18D_vanish (c18 c16 c14 c12 c10 c8 c6 c4 cJ2 : ℝ)
-    {w_n t_n : (Fin 18 → ℤ) → ℝ} {η : ℝ}
-    (hw_nn : ∀ n, 0 ≤ w_n n) (hw_sum : Summable w_n)
-    (_hη_pos : 0 < η) (hη_lt : η < 1 / 2)
-    (h_om18_band : ∀ ρ ∈ Set.Ioo (1 - η) (1 + η),
-      (∑' n : Fin 18 → ℤ, w_n n * omega18 (ρ * t_n n)) = 0) :
-    ∀ p ∈ radialTerms18D c18 c16 c14 c12 c10 c8 c6 c4 cJ2,
-      (∑' n : Fin 18 → ℤ, w_n n * p.2 (t_n n)) = 0 := by
-  have h_om16_band := TruthMines.Core.TorusSpectralDual.tsum_scale_deriv_transfer_band
-    hw_nn hw_sum t_n (by norm_num : (16 : ℝ) ≠ 0)
-    abs_omega18_le_one abs_omega16_le_one continuous_omega18 continuous_omega16
-    (fun t _ hne => hasDerivAt_omega18_scale t hne) hη_lt h_om18_band
-  have h_om14_band := TruthMines.Core.TorusSpectralDual.tsum_scale_deriv_transfer_band
-    hw_nn hw_sum t_n (by norm_num : (14 : ℝ) ≠ 0)
-    abs_omega16_le_one abs_omega14_le_one continuous_omega16 continuous_omega14
-    (fun t _ hne => hasDerivAt_omega16_scale t hne) hη_lt h_om16_band
-  have h_om12_band := TruthMines.Core.TorusSpectralDual.tsum_scale_deriv_transfer_band
-    hw_nn hw_sum t_n (by norm_num : (12 : ℝ) ≠ 0)
-    abs_omega14_le_one abs_omega12_le_one continuous_omega14 continuous_omega12
-    (fun t _ hne => hasDerivAt_omega14_scale t hne) hη_lt h_om14_band
-  have h_om10_band := TruthMines.Core.TorusSpectralDual.tsum_scale_deriv_transfer_band
-    hw_nn hw_sum t_n (by norm_num : (10 : ℝ) ≠ 0)
-    abs_omega12_le_one abs_omega10_le_one continuous_omega12 continuous_omega10
-    (fun t _ hne => hasDerivAt_omega12_scale t hne) hη_lt h_om12_band
-  have h_om8_band := TruthMines.Core.TorusSpectralDual.tsum_scale_deriv_transfer_band
-    hw_nn hw_sum t_n (by norm_num : (8 : ℝ) ≠ 0)
-    abs_omega10_le_one abs_omega8_le_one continuous_omega10 continuous_omega8
-    (fun t _ hne => hasDerivAt_omega10_scale t hne) hη_lt h_om10_band
-  have h_om6_band := TruthMines.Core.TorusSpectralDual.tsum_scale_deriv_transfer_band
-    hw_nn hw_sum t_n (by norm_num : (6 : ℝ) ≠ 0)
-    abs_omega8_le_one abs_omega6_le_one continuous_omega8 continuous_omega6
-    (fun t _ hne => hasDerivAt_omega8_scale t hne) hη_lt h_om8_band
-  have h_om4_band := TruthMines.Core.TorusSpectralDual.tsum_scale_deriv_transfer_band
-    hw_nn hw_sum t_n (by norm_num : (4 : ℝ) ≠ 0)
-    abs_omega6_le_one abs_omega4_le_one continuous_omega6 continuous_omega4
-    (fun t _ hne => hasDerivAt_omega6_scale t hne) hη_lt h_om6_band
-  have h_j0_band := TruthMines.Core.TorusSpectralDual.tsum_scale_deriv_transfer_band
-    hw_nn hw_sum t_n (by norm_num : (2 : ℝ) ≠ 0)
-    abs_omega4_le_one (abs_besselJ_le_one 0) continuous_omega4 (continuous_besselJ 0)
-    (fun t _ hne => hasDerivAt_omega4_scale_besselJ0 t hne) hη_lt h_om4_band
-  have h1 : (1 : ℝ) ∈ Set.Ioo (1 - η) (1 + η) := ⟨by linarith, by linarith⟩
-  have h18 : (∑' n : Fin 18 → ℤ, w_n n * omega18 (t_n n)) = 0 := by simpa using h_om18_band 1 h1
-  have h16 : (∑' n : Fin 18 → ℤ, w_n n * omega16 (t_n n)) = 0 := by simpa using h_om16_band 1 h1
-  have h14 : (∑' n : Fin 18 → ℤ, w_n n * omega14 (t_n n)) = 0 := by simpa using h_om14_band 1 h1
-  have h12 : (∑' n : Fin 18 → ℤ, w_n n * omega12 (t_n n)) = 0 := by simpa using h_om12_band 1 h1
-  have h10 : (∑' n : Fin 18 → ℤ, w_n n * omega10 (t_n n)) = 0 := by simpa using h_om10_band 1 h1
-  have h8 : (∑' n : Fin 18 → ℤ, w_n n * omega8 (t_n n)) = 0 := by simpa using h_om8_band 1 h1
-  have h6 : (∑' n : Fin 18 → ℤ, w_n n * omega6 (t_n n)) = 0 := by simpa using h_om6_band 1 h1
-  have h4 : (∑' n : Fin 18 → ℤ, w_n n * omega4 (t_n n)) = 0 := by simpa using h_om4_band 1 h1
-  have hj0 : (∑' n : Fin 18 → ℤ, w_n n * besselJ 0 (t_n n)) = 0 := by simpa using h_j0_band 1 h1
-  have hj2 : (∑' n : Fin 18 → ℤ, w_n n * besselJ 2 (t_n n)) = 0 := by
-    have h4_sum : Summable (fun n : Fin 18 → ℤ => w_n n * omega4 (t_n n)) := by
-      refine Summable.of_norm_bounded hw_sum fun n => ?_
-      rw [Real.norm_eq_abs, abs_mul, abs_of_nonneg (hw_nn n)]
-      exact mul_le_of_le_one_right (hw_nn n) (abs_omega4_le_one _)
-    have hj0_sum : Summable (fun n : Fin 18 → ℤ => w_n n * besselJ 0 (t_n n)) := by
-      refine Summable.of_norm_bounded hw_sum fun n => ?_
-      rw [Real.norm_eq_abs, abs_mul, abs_of_nonneg (hw_nn n)]
-      exact mul_le_of_le_one_right (hw_nn n) (abs_besselJ_le_one 0 _)
-    have hfn : (fun n : Fin 18 → ℤ => w_n n * besselJ 2 (t_n n)) =
-        fun n => w_n n * omega4 (t_n n) - w_n n * besselJ 0 (t_n n) := by
-      ext n
-      have hid := omega4_eq_besselJ_zero_add_two (t_n n)
-      linarith [mul_sub (w_n n) (omega4 (t_n n)) (besselJ 0 (t_n n)),
-                congrArg (fun z => w_n n * z) hid]
-    rw [hfn, Summable.tsum_sub h4_sum hj0_sum, h4, hj0, sub_zero]
-  intro p hp
-  simp only [radialTerms18D, List.mem_cons, List.not_mem_nil, or_false] at hp
-  rcases hp with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-  · exact h18
-  · exact h16
-  · exact h14
-  · exact h12
-  · exact h10
-  · exact h8
-  · exact h6
-  · exact h4
-  · exact hj2
 
 theorem upperCubeDensity_le_of_dualProfile {B : ℝ} (hB : 0 ≤ B)
     (c18 c16 c14 c12 c10 c8 c6 c4 cJ2 : ℝ) (cuts : List PlanarHypermetricCut)
@@ -206,13 +126,10 @@ theorem upperCubeDensity_le_of_dualProfile {B : ℝ} (hB : 0 ≤ B)
     (h_pos : ∀ t : ℝ, 0 < t → 0 ≤ dualProfile B c18 c16 c14 c12 c10 c8 c6 c4 cJ2 cuts t)
     {A : Set Space18} (hA_meas : NullMeasurableSet A volume) (hA_avoid : IsUnitDistanceAvoiding A) :
     upperCubeDensity A ≤ B :=
-  TruthMines.Core.TorusSpectralDual.upperCubeDensity_le_of_radialDual
-    rotFrame18D hB (radialTerms18D c18 c16 c14 c12 c10 c8 c6 c4 cJ2)
-    (radialTerms18D_bdd c18 c16 c14 c12 c10 c8 c6 c4 cJ2)
-    (radialLadder18D_vanish c18 c16 c14 c12 c10 c8 c6 c4 cJ2)
-    cuts
-    (by simpa [dualProfile_eq_radialDualProfile] using h_zero)
-    (fun t ht => by simpa [dualProfile_eq_radialDualProfile] using h_pos t ht)
+  upperCubeDensity_le_of_sphericalLadder (by decide : 2 ≤ 18) hB
+    (rungs c18 c16 c14 c12 c10 c8 c6 c4 cJ2) (rungs_valid c18 c16 c14 c12 c10 c8 c6 c4 cJ2) cuts
+    (by simpa only [dualProfile_eq_radialDualProfile] using h_zero)
+    (fun t ht => by simpa only [dualProfile_eq_radialDualProfile] using h_pos t ht)
     hA_meas hA_avoid
 
 /-- **Supreme 18D Unit-Distance-Avoiding Density Bound (`m₁(ℝ¹⁸) ≤ B`) from a Certified Dual Profile**. -/
@@ -221,13 +138,10 @@ theorem unitDistanceSupremeDensity_le_of_dualProfile {B : ℝ} (hB : 0 ≤ B)
     (h_zero : 1 ≤ dualProfile B c18 c16 c14 c12 c10 c8 c6 c4 cJ2 cuts 0)
     (h_pos : ∀ t : ℝ, 0 < t → 0 ≤ dualProfile B c18 c16 c14 c12 c10 c8 c6 c4 cJ2 cuts t) :
     unitDistanceSupremeDensity ≤ B :=
-  TruthMines.Core.TorusSpectralDual.unitDistanceSupremeDensity_le_of_radialDual
-    rotFrame18D hB (radialTerms18D c18 c16 c14 c12 c10 c8 c6 c4 cJ2)
-    (radialTerms18D_bdd c18 c16 c14 c12 c10 c8 c6 c4 cJ2)
-    (radialLadder18D_vanish c18 c16 c14 c12 c10 c8 c6 c4 cJ2)
-    cuts
-    (by simpa [dualProfile_eq_radialDualProfile] using h_zero)
-    (fun t ht => by simpa [dualProfile_eq_radialDualProfile] using h_pos t ht)
+  unitDistanceSupremeDensity_le_of_sphericalLadder (by decide : 2 ≤ 18) hB
+    (rungs c18 c16 c14 c12 c10 c8 c6 c4 cJ2) (rungs_valid c18 c16 c14 c12 c10 c8 c6 c4 cJ2) cuts
+    (by simpa only [dualProfile_eq_radialDualProfile] using h_zero)
+    (fun t ht => by simpa only [dualProfile_eq_radialDualProfile] using h_pos t ht)
 
 end
 
