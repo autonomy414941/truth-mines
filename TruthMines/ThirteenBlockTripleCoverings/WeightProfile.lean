@@ -7,13 +7,13 @@ set_option autoImplicit false
 # Continuous weight reduction for thirteen blocks
 
 For a positive weighting of mass `M ≥ 2k - 1` with label capacity
-`13 ≤ k ≤ 27/2`, each support has degree at least six. A support of weight
+`12 ≤ k ≤ 27/2`, each support has degree at least six. A support of weight
 above one is heavy and has degree at least seven. If two weights sum to
 more than one, the corresponding supports share at least three labels.
 
 Among degree-seven heavy supports, a single weight is at most `(k + 3) / 4`,
 two sum to at most `(k + 1) / 2` and five sum to at most `(23 * k + 39) / 20`.
-With at most thirteen supports and `13k + 6 < 7M`, these bounds force seven
+With `13 ≤ k`, at most thirteen supports and `13k + 6 < 7M`, these bounds force seven
 degree-six lights and six degree-seven heavies (`force_mass_split`).
 
 At the original normalization `M = 26` and `k = 27/2`, the additional
@@ -120,7 +120,6 @@ theorem six_le_card_of_mem {S : Finset (Finset (Fin 13))} {w : Finset (Fin 13) �
     6 ≤ s.card := by
   have hk := hnorm.lower
   have hm := hnorm.mass
-  have hupp := hnorm.upper
   by_contra hlt
   have hd_le : s.card ≤ 5 := by omega
   have hws_pos : 0 < w s := hnorm.pos s hs
@@ -179,7 +178,7 @@ theorem six_le_card_of_mem {S : Finset (Finset (Fin 13))} {w : Finset (Fin 13) �
     · exact Or.inr hx.2
   let Ua : Finset (Finset (Fin 13)) := S.filter fun u => a ∈ u ∧ b ∉ u
   let Ub : Finset (Finset (Fin 13)) := S.filter fun u => b ∈ u ∧ a ∉ u
-  have hUa_mass : 12 ≤ ∑ u ∈ Ua, w u := by
+  have hUa_mass : k - 1 ≤ ∑ u ∈ Ua, w u := by
     have hpart : S = Ua ∪ S.filter (b ∈ ·) := by
       ext u
       simp only [Ua, mem_union, mem_filter]
@@ -199,7 +198,7 @@ theorem six_le_card_of_mem {S : Finset (Finset (Fin 13))} {w : Finset (Fin 13) �
       rw [sum_union hdisj]; rfl
     have hlb := hnorm.load_le b
     linarith
-  have hUb_mass : 12 ≤ ∑ v ∈ Ub, w v := by
+  have hUb_mass : k - 1 ≤ ∑ v ∈ Ub, w v := by
     have hpart : S = Ub ∪ S.filter (a ∈ ·) := by
       ext u
       simp only [Ub, mem_union, mem_filter]
@@ -274,7 +273,7 @@ theorem six_le_card_of_mem {S : Finset (Finset (Fin 13))} {w : Finset (Fin 13) �
     simpa using mul_le_mul_of_nonneg_right hcard1 hprod_pos
   have h_amgm :
       ∀ c ∈ R,
-        (∑ u ∈ Ua.filter (c ∈ ·), w u) * (∑ v ∈ Ub.filter (c ∈ ·), w v) ≤ (27 / 4 : ℝ) ^ 2 := by
+        (∑ u ∈ Ua.filter (c ∈ ·), w u) * (∑ v ∈ Ub.filter (c ∈ ·), w v) ≤ (k / 2) ^ 2 := by
     intro c _
     let X : ℝ := ∑ u ∈ Ua.filter (c ∈ ·), w u
     let Y : ℝ := ∑ v ∈ Ub.filter (c ∈ ·), w v
@@ -296,20 +295,19 @@ theorem six_le_card_of_mem {S : Finset (Finset (Fin 13))} {w : Finset (Fin 13) �
       exact (h1.trans_le h2).trans (hnorm.load_le c)
     have hX_nn : 0 ≤ X := sum_nonneg (fun u hu => le_of_lt (hnorm.pos u (mem_filter.mp (mem_filter.mp hu).1).1))
     have hY_nn : 0 ≤ Y := sum_nonneg (fun v hv => le_of_lt (hnorm.pos v (mem_filter.mp (mem_filter.mp hv).1).1))
-    have hXY : X + Y ≤ 27 / 2 := hXY_le.trans hupp
-    nlinarith only [hXY, hX_nn, hY_nn, sq_nonneg (X - Y)]
+    nlinarith only [sq_nonneg (X - Y), pow_le_pow_left₀ (add_nonneg hX_nn hY_nn) hXY_le 2]
   have hR_sum :
       (∑ c ∈ R, (∑ u ∈ Ua.filter (c ∈ ·), w u) * (∑ v ∈ Ub.filter (c ∈ ·), w v)) ≤
-        3 * (27 / 4 : ℝ) ^ 2 := by
+        3 * (k / 2) ^ 2 := by
     have h1 :
         (∑ c ∈ R, (∑ u ∈ Ua.filter (c ∈ ·), w u) * (∑ v ∈ Ub.filter (c ∈ ·), w v)) ≤
-          ∑ _c ∈ R, (27 / 4 : ℝ) ^ 2 := sum_le_sum h_amgm
+          ∑ _c ∈ R, (k / 2) ^ 2 := sum_le_sum h_amgm
     rw [sum_const, nsmul_eq_mul] at h1
     have hRc : (R.card : ℝ) ≤ 3 := by exact_mod_cast hR_card
     exact h1.trans (mul_le_mul_of_nonneg_right hRc (by positivity))
-  have hprod_low : (12 : ℝ) * 12 ≤ (∑ u ∈ Ua, w u) * (∑ v ∈ Ub, w v) :=
-    mul_le_mul hUa_mass hUb_mass (by norm_num) (by linarith)
-  linarith
+  have hprod_low : (k - 1) * (k - 1) ≤ (∑ u ∈ Ua, w u) * (∑ v ∈ Ub, w v) :=
+    mul_le_mul hUa_mass hUb_mass (by linarith) (by linarith)
+  nlinarith only [hprod_low, hcross_le, hR_sum, hk, sq_nonneg (k - 12)]
 
 /-- Any two distinct supports whose weights sum to strictly more than `1` share at least `3` labels. -/
 theorem three_le_inter_of_one_lt_add {S : Finset (Finset (Fin 13))} {w : Finset (Fin 13) → ℝ}
@@ -817,9 +815,9 @@ structure MassSplit (S : Finset (Finset (Fin 13))) (w : Finset (Fin 13) → ℝ)
 /-- The same seven light and six heavy degrees are forced until
 the light deficit budget reaches one. -/
 lemma force_mass_split {S : Finset (Finset (Fin 13))} {w : Finset (Fin 13) → ℝ}
-    (hnorm : WeightingAt S w M k) (hS_le13 : S.card ≤ 13) (hgap : 13 * k + 6 < 7 * M) :
+    (hnorm : WeightingAt S w M k) (hS_le13 : S.card ≤ 13) (hgap : 13 * k + 6 < 7 * M)
+    (hlo : 13 ≤ k) :
     MassSplit S w M k := by
-  have hlo := hnorm.lower
   have hhi := hnorm.upper
   have hm := hnorm.mass
   let Hset : Finset (Finset (Fin 13)) := S.filter fun s => 1 < w s
@@ -1010,7 +1008,7 @@ lemma force_mass_split {S : Finset (Finset (Fin 13))} {w : Finset (Fin 13) → �
 lemma forced_six_heavy_split {S : Finset (Finset (Fin 13))} {w : Finset (Fin 13) → ℝ}
     (hnorm : NormalizedWeighting S w) (hS_le13 : S.card ≤ 13) :
     ForcedSixHeavySplit S w := by
-  have h := force_mass_split hnorm hS_le13 (by norm_num)
+  have h := force_mass_split hnorm hS_le13 (by norm_num) (by norm_num)
   refine ⟨h.card_H, h.deg_H, ?_, h.card_L, h.deg_L, ?_, ?_⟩
   · intro s hs
     have hn : 0 ≤ ∑ l ∈ S.filter (fun s => w s ≤ 1), (1 - w l) :=

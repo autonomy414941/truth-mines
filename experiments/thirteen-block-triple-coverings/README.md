@@ -1,5 +1,13 @@
 # Thirteen blocks in a triple covering
 
+The [support price certificates](support-prices.md) improve the fractional
+upper bound to **$23/12$** and give $C(2k-c,k,3)=14$ for $c\ge2$ and $k>12c$.
+Run `python3 -E -B -O verify_support_prices.py` from this directory.
+The [intersection count proof](../../TruthMines/ThirteenBlockTripleCoverings/README.md)
+gives $25/13$ entirely in Lean.
+
+## Earlier bound of $52/27$
+
 Let \(C(v,k,3)\) be the least number of \(k\)-subsets of a \(v\)-set that cover every triple, where \(v\ge k\ge3\). **Every covering with at most thirteen blocks satisfies \(27v<52k\).** Consequently
 \[
  C(2k-c,k,3)=14\qquad(c\ge2,\quad 2k\ge27c).
@@ -10,7 +18,7 @@ At offset three the sufficient condition falls from \(k\ge59\) to \(k\ge41\), gi
 
 Encode each point by the subset of the thirteen block labels containing it. The bound holds for arbitrary nonnegative weights on any family of such subsets in which every selection of one, two or three members has a common label. With each label allowed total weight one, the maximum possible total weight lies in \([17/9,52/27)\). There are finitely many support families, and each has a compact feasible polytope, so a maximum exists. The lower endpoint comes from a thirteen-block design on seventeen points. [Rodriguez Martin’s construction in the Gordon archive](https://doi.org/10.5281/zenodo.19735294)
 
-The reduction at \(52/27\) forces exactly seven types of degree six and six of degree seven. The seven smaller supports meet pairwise in three labels, apart from at most one exceptional pair. Counting how often a degree-seven support must *omit* each label eliminates every such profile. Determining the maximum inside the remaining interval is open in the sources reviewed. Lowering the trial ratio weakens the deficit estimate that limits the number of exceptional pairs.
+The reduction at \(52/27\) forces exactly seven types of degree six and six of degree seven. The seven smaller supports meet pairwise in three labels, apart from at most one exceptional pair. Counting how often a degree-seven support must *omit* each label eliminates every such profile. The remaining interval after the newer certificates is $[17/9,23/12]$. Lowering the trial ratio weakens the deficit estimate that limits the number of exceptional pairs.
 
 ## Fractional obstruction
 

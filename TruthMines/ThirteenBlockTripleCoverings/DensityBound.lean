@@ -26,7 +26,7 @@ theorem fractional_density_le
   have hm : 25 < M := (lt_div_iff₀ hK).mpr h
   have eq : M * K = 13 * ∑ s ∈ S, w s := div_mul_cancel₀ _ hK.ne'
   obtain ⟨S₀, w₀, -, h₀⟩ := rescale_weighting (k := 13) (M := M)
-    le_rfl (by norm_num) (by linarith) h3 hfeas hK eq.le
+    (by norm_num) (by norm_num) (by linarith) h3 hfeas hK eq.le
   obtain ⟨_, _, hc, hw⟩ := compress_normalized_le_thirteen S₀.card le_rfl h₀
   exact hm.not_ge (ColumnMoments.mass_le hw hc)
 

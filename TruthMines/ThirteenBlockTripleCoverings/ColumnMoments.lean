@@ -336,7 +336,7 @@ theorem mass_le {S : Finset (Finset (Fin 13))} {w : Finset (Fin 13) → ℝ} {M 
   let L := S.filter fun s => w s ≤ 1
   let H := S.filter fun s => 1 < w s
   let D := ∑ s ∈ L, (1 - w s)
-  have split := force_mass_split hw hs (by linarith)
+  have split := force_mass_split hw hs (by linarith) le_rfl
   have part : L ∪ H = S := by
     ext s
     simp only [L, H, mem_union, mem_filter]
