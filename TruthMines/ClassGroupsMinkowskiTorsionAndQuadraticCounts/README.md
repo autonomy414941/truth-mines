@@ -1,0 +1,22 @@
+# Class-Group Torsion, Minkowski–Dedekind Ideal Counting, Prescribed-Constant Prime Reduction, and Imaginary-Quadratic Prime-Class Amplification
+
+Pure-kernel Lean 4 formalization advancing Levent Alpöge's `ClassGroupsAndFields.lean` (released December 7, 2026) on explicit subfield-counting bounds (`UnramifiedOutsideWith`, `DiscriminantMultiplicityWith`, `NearlyLinearWith`, `MalleUpperWith`) and ideal class-group $\ell$-torsion bounds (`ClassGroupTorsionWith`).
+
+## Overview of Modules
+
+1. **`QuadraticSubfieldsAndMalleCounts.lean`**:
+   - Formalizes Alpöge's `ClassGroupsAndFields.lean` definitions (`CountsFiveExponentials`, `countsSixExponentials`, `ClassGroupsAndFieldsStatement`) verbatim without weakening quantifiers or tower constants.
+   - Proves discriminant-square and signed odd-prime-core uniqueness of quadratic subfields inside `AlgebraicClosure ℚ` (`quadratic_subfield_eq_adjoin_sqrt_discr`, `quadratic_subfield_unique_of_discr_eq`, `quadratic_subfield_unique_of_oddPrimeCore`), transposition cycle index `CountingFields.index K σ = 1` (`exists_quadratic_automorphism_index_eq_one`), emptiness of the $a \ge 2$ Malle set at degree $2$ (`quadratic_malle_set_empty_of_two_le`), and settles all four field-counting clauses across all degrees $d \le 2$ and all $g \in \mathbb{N}$ (`alpoge_low_degree_field_counts_proved`).
+
+2. **`MinkowskiIdealCountAndTorsionBounds.lean`**:
+   - Proves the Dedekind prime-ideal norm factorization multiplicity bound `#\{I \triangleleft \mathcal{O}_K : N(I) = n\} \le \prod_{p \mid n} (v_p(n) + 1)^d` (`card_ideals_absNorm_eq_le_prod_factorization`) and symbolic sub-polynomial bounded-norm ideal count `#\{0 \ne I \triangleleft \mathcal{O}_K : N(I) \le B\} \le m^{d \cdot 2^m} B^{1 + d/m}` (`card_nonzero_ideals_absNorm_le_subpoly`).
+   - Combines bounded-norm ideal counting with Minkowski's convex-body theorem (`NumberField.exists_ideal_in_class_of_norm_le`) to establish the explicit all-degree class-number bound `NumberField.classNumber K ≤ minkowskiDedekindConst d k * |discr K| ^ (1 / 2 + 1 / (2 * k))` (`classNumber_le_minkowski_dedekind_subpoly`), unconditionally settling both the $d \le 1$ slice (for all $g, \ell$) and the all-degree $g = 0$ slice (for all $d, \ell \ge 1, K$) of Alpöge's `ClassGroupTorsionWith` (`alpoge_classGroup_torsion_degree_le_one_proved`, `alpoge_classGroup_torsion_at_zero_proved`).
+   - **Exact Prescribed-Constant Composite-to-Prime Torsion Equivalence (`alpoge_prescribed_constant_prime_torsion_equivalence`)**: Unlike existential-constant composite reductions (e.g., Bhargava et al., `arXiv:1701.02458`), proves via dyadic parameter shifting $g \mapsto 2g + 1$ (`fiveExponentialsConstant_sq_double_shift_le`) and tower absorption (`fiveExponentialsConstant_le_towerConst`) that restricting to prime exponents $p$, degrees $d \ge 2$, and $g \ge 1$ (`PrimeExponentHighDegreeClassGroupTorsion`) is equivalent ($\leftrightarrow$) to **both** full `ClassGroupTorsionWith` clauses of `ClassGroupsAndFieldsStatement` while preserving Alpöge's exact `fiveExponentialsConstant` and `towerConst`.
+
+3. **`ImaginaryQuadraticPrimeCollisionAndTorsion.lean`**:
+   - Proves the trace-matrix integral basis-change discriminant identity `(trace γ)² - 4 * norm γ = (det P)² * discr K` (`trace_sq_sub_four_mul_norm_eq_det_sq_mul_discr`) and norm lower bound `|discr K| + (trace γ)² ≤ 4 * norm γ` (`abs_discr_add_trace_sq_le_four_mul_norm`) for every non-rational algebraic integer $\gamma \in \mathcal{O}_K \setminus \mathbb{Z}$ in any imaginary quadratic field ($\operatorname{finrank}_{\mathbb{Q}} K = 2$, $\operatorname{discr} K < 0$).
+   - Proves the unconditional **zero-collision theorem** (`splitPrimeIdealsLe_pow_class_inj_of_lt_discr`) on `splitPrimeIdealsLe K B` (including conjugate pairs over the same split rational prime $p \le B$) whenever $4 B^{2\ell} < |\operatorname{discr} K|$, and derives the **Ellenberg–Venkatesh $\ell$-torsion amplification inequality** (`ellenberg_venkatesh_torsion_mul_splitPrimes_le_classNumber`, `imaginary_quadratic_torsion_le_minkowski_div_splitPrimes`; cf. Soundararajan 2000; Ellenberg–Venkatesh 2007, *Ann. of Math.* 165, Lemma 2.3):
+     $$\#\operatorname{Cl}(\mathcal{O}_K)[\ell] \cdot \#\mathtt{splitPrimeIdealsLe}(K, B) \le h_K \le C_{\mathrm{Mink}}(2, k)\,|\operatorname{discr} K|^{1/2 + 1/(2k)}.$$
+
+4. **`Questions.lean`**:
+   - Registers three settled `@[open_question]` theorems and the verbatim open frontier `AlpogeClassGroupsAndFieldsQuestion`.
