@@ -245,22 +245,22 @@ def checkFrontEndSetup (m maxDel : Nat)
 
 /-- Decodes pairs of printable ASCII characters (`35..84`, `'#'..'T'`) into `List Nat` (`0..2499`),
 with zero divisions, zero modulos, and strictly linear variable usage. -/
-def decodeBaseFiftyPairs : List Char → List Nat
-  | cA :: cB :: rest => ((cA.toNat - 35) * 50 + (cB.toNat - 35)) :: decodeBaseFiftyPairs rest
+def decodeBase50Pairs : List Char → List Nat
+  | c1 :: c2 :: rest => ((c1.toNat - 35) * 50 + (c2.toNat - 35)) :: decodeBase50Pairs rest
   | _ => []
 
 def parseBlockersFromNums : List Nat → List BlockerCert
-  | sA :: sB :: ax :: ay :: bx :: by_ :: cx :: cy :: rest =>
+  | s1 :: s2 :: ax :: ay :: bx :: by_ :: cx :: cy :: rest =>
       let sidxs :=
-        if Nat.beq sA 0 then []
-        else if Nat.beq sB 0 then [sA - 1]
-        else [sA - 1, sB - 1]
+        if Nat.beq s1 0 then []
+        else if Nat.beq s2 0 then [s1 - 1]
+        else [s1 - 1, s2 - 1]
       { seedIdxs := sidxs, ptA := (ax, ay), ptB := (bx, by_), ptC := (cx, cy) } ::
         parseBlockersFromNums rest
   | _ => []
 
 def decodePrunedStr (s : String) : PrunedCert :=
-  match decodeBaseFiftyPairs s.toList with
+  match decodeBase50Pairs s.toList with
   | rx :: ry :: rest => { rep := (rx, ry), blockers := parseBlockersFromNums rest }
   | _ => { rep := (0, 0), blockers := [] }
 
@@ -274,7 +274,7 @@ def decodeLitsFromNums : List Nat → List Lit
   | [_] => []
 
 def decodeTaggedStr (s : String) : TaggedClause :=
-  match decodeBaseFiftyPairs s.toList with
+  match decodeBase50Pairs s.toList with
   | cid :: 0 :: ax :: ay :: bx :: by_ :: cx :: cy :: rest =>
       { cid := cid, clause := decodeLitsFromNums rest, tag := .collin (ax, ay) (bx, by_) (cx, cy) }
   | cid :: 1 :: r :: cOmit :: rest =>
@@ -295,7 +295,7 @@ def takeDropLits : Nat → List Nat → List Lit × List Nat
   | _, _ => ([], [])
 
 def decodeLratStepStr (s : String) : LratStep :=
-  match decodeBaseFiftyPairs s.toList with
+  match decodeBase50Pairs s.toList with
   | cid :: nLits :: rest =>
       match takeDropLits nLits rest with
       | (cl, hs) => { cid := cid, clause := cl, hints := hs }

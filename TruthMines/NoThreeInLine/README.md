@@ -23,14 +23,14 @@ At orders 37, 39 and 41 the extra symmetry costs exactly four points.
 
 | Order | Strict maximum | Full maximum | Lean theorem for the strict maximum |
 | ---: | ---: | ---: | --- |
-| 27 | 52 | 48 | `strictDoubleOrtho_orderTwentySeven_exact` |
-| 29 | 56 | 52 | `strictDoubleOrtho_orderTwentyNine_exact` |
-| 31 | 60 | 56 | `strictDoubleOrtho_orderThirtyOne_exact` |
-| 33 | 64 | 64 | `strictDoubleOrtho_orderThirtyThree_exact` |
-| 35 | 68 | 64 | `strictDoubleOrtho_orderThirtyFive_exact` |
-| 37 | 72 | 68 | `strictReflectionMaximum_thirtySeven` |
-| 39 | 76 | 72 | `strictReflectionMaximum_thirtyNine` |
-| 41 | 80 | 76 | `strictReflectionMaximum_fortyOne` |
+| 27 | 52 | 48 | `strictDoubleOrtho_order27_exact` |
+| 29 | 56 | 52 | `strictDoubleOrtho_order29_exact` |
+| 31 | 60 | 56 | `strictDoubleOrtho_order31_exact` |
+| 33 | 64 | 64 | `strictDoubleOrtho_order33_exact` |
+| 35 | 68 | 64 | `strictDoubleOrtho_order35_exact` |
+| 37 | 72 | 68 | `strictReflectionMaximum_37` |
+| 39 | 76 | 72 | `strictReflectionMaximum_39` |
+| 41 | 80 | 76 | `strictReflectionMaximum_41` |
 
 The full maxima through order 39 already appear in the minimal-defect table.
 The order 41 value follows from the enumeration below.
@@ -52,7 +52,7 @@ sizes above $2n-10$ can be tested by allowing at most one omitted distance.
 The [independent enumeration](../../experiments/no-three-in-line-reflections/README.md)
 determines the full maxima at all odd orders from 41 through 65 and lists
 every maximizer at the odd orders 35 through 59. Only order 47 in this range
-attains defect two. The theorem `fullySymmetricMaximum_fortySeven` proves
+attains defect two. The theorem `fullySymmetricMaximum_47` proves
 its 92-point maximum directly in Lean. Enumeration gives uniqueness at 47,
 defect six at the other orders through 59, and defect ten at 61, 63 and 65.
 
@@ -71,5 +71,5 @@ On every odd $(2m + 1) \times (2m + 1)$ grid (`Fin (2 * m + 1) × Fin (2 * m + 1
 - `Defs.lean`: `AreCollinear`, `IsNoThreeInLine`, `rowSlice`, and `card_le_two_mul_of_isNoThreeInLine`.
 - `OddOrderSymmetryObstructions.lean`: odd-order symmetry maps (`horizReflect`, `vertReflect`, `diagSwap`, `halfTurn`, `quarterTurn`) and universal cardinality/defect upper bounds across `rot2`, `rot4`, `ort1`, `ort2`, and `full`.
 - `WitnessEngine.lean`: pure-kernel shoelace and symmetry-class certificate checker `checkStrictDoubleOrthoCert` and master soundness theorem `strictDoubleOrtho_of_cert`.
-- `WitnessTwentySeven.lean`, `WitnessTwentyNine.lean`, `WitnessThirtyOne.lean`, `WitnessThirtyThree.lean`, `WitnessThirtyFive.lean`: explicit strict-`ort2` witnesses and exact minimal-defect theorems for $n = 27, 29, 31, 33, 35$.
+- `Witness27.lean`, `Witness29.lean`, `Witness31.lean`, `Witness33.lean`, `Witness35.lean`: explicit strict-`ort2` witnesses and exact minimal-defect theorems for $n = 27, 29, 31, 33, 35$.
 - [Questions.lean](Questions.lean) records the solution of the order 37 existence question and the remaining questions on strict symmetry, order 75 and Guy–Kelly Conjecture II.

@@ -20,50 +20,50 @@ inside the `rct4` regime itself.
 - `Defs.lean`: Lattice-point collinearity (`CollinearPts`), `IsNoThreeInLineSet`, `DudeneyLowerBound`,
   `DudeneyUpperBound`, the universal pigeonhole upper bound $D(n) \le 2n$ (`dudeney_upper_two_mul`),
   and `O(k^2 \log k)` radial-angle witness verification infrastructure.
-- `WitnessSeventyFour.lean`, `WitnessSeventySix.lean`, `OpenOrderBrackets.lean`:
+- `Witness74.lean`, `Witness76.lean`, `OpenOrderBrackets.lean`:
   Pure-`Nat` bottom-up tournament radial-sort kernel verification (`by rfl`) of Radcliffe's
   $148$-point $74 \times 74$ configuration and Heule's $152$-point $76 \times 76$ configuration
   (August 2026), establishing the unconditional brackets:
-  - $148 \le D(75) \le 150$ (`dudeney_bracket_seventy_five`),
-  - $152 \le D(77) \le 154$ (`dudeney_bracket_seventy_seven`).
+  - $148 \le D(75) \le 150$ (`dudeney_bracket_75`),
+  - $152 \le D(77) \le 154$ (`dudeney_bracket_77`).
 - `NearQuarterTurnStructure.lean`: Canonical orbit decomposition of odd-order `rct4` configurations
-  ($n = 2m + 1$): reduces general `IsRctFourSym n S` to `IsCanonicalRctFour n S` (anti-diagonal
-  $r + c = n - 1$ empty, up to a single $90^\circ$ rotation `isCanonicalRctFour_of_isRctFourSym`),
-  proves uniqueness of the main-diagonal pair (`mainDiag_pair_of_rctFour`) and middle-row/column
-  axial cross (`axial_cross_of_rctFour`), and establishes two infinite global obstructions:
-  1. **`rct4 ∩ dia1` (`rctFour_diaOne_impossible_four_mul_add_one`)**: for all $k \ge 1$
-     ($n = 4k + 1 \ge 5$, in particular $n = 77$ in `rctFour_diaOne_impossible_seventy_seven`), no
+  ($n = 2m + 1$): reduces general `IsRct4Sym n S` to `IsCanonicalRct4 n S` (anti-diagonal
+  $r + c = n - 1$ empty, up to a single $90^\circ$ rotation `isCanonicalRct4_of_isRct4Sym`),
+  proves uniqueness of the main-diagonal pair (`mainDiag_pair_of_rct4`) and middle-row/column
+  axial cross (`axial_cross_of_rct4`), and establishes two infinite global obstructions:
+  1. **`rct4 ∩ dia1` (`rct4_dia1_impossible_four_mul_add_one`)**: for all $k \ge 1$
+     ($n = 4k + 1 \ge 5$, in particular $n = 77$ in `rct4_dia1_impossible_77`), no
      $2n$-point no-three-in-line set is both `rct4`-symmetric and main-diagonal symmetric (`dia1`),
      via $2 + 4 + 8q \equiv 6 \not\equiv 2(4k + 1) \equiv 2 \pmod 8$.
-  2. **Quadrant-centrosymmetric `rct4` (`rctFour_quad_centro_impossible_odd`)**: for all $m \ge 2$
+  2. **Quadrant-centrosymmetric `rct4` (`rct4_quad_centro_impossible_odd`)**: for all $m \ge 2$
      ($n = 2m + 1 \ge 5$, including $n = 75$ and $n = 77$), no $2n$-point canonical `rct4`
      no-three-in-line set is invariant under $(i, j) \leftrightarrow (m - 1 - i, m - 1 - j)$ on the
      upper-left $m \times m$ quadrant.
-- `LratEngine.lean`, `HeuleRctFourChecker.lean`, `HeuleRctFourBarrierEngine.lean`:
+- `LratEngine.lean`, `HeuleRct4Checker.lean`, `HeuleRct4BarrierEngine.lean`:
   Self-contained, zero-`native_decide` structural binary-trie (`NatTrie`) and balanced `ProofTree`
   LRAT (Linear Resolution Asymmetric Tautology) unsatisfiability verifier (`verifyLratTree_unsat`,
   `verifyLratThreeBatches_unsat`) together with semantic soundness for $(K + 1)$-disjoint-blocker
   orbit pruning (`not_inSet_of_checkPrunedCert`), initial CNF clause tags (`collin`, `rowAlo`,
   `diagAlo`), and point-overlap bounds (`card_inter_seedFinset_le_four_mul_retained`).
-- `HeuleRctFourPrunedSeventyFive.lean`, `HeuleRctFourFrontSeventyFive.lean`,
-  `HeuleRctFourLratSeventyFive.lean`, `HeuleRctFourBarrierSeventyFive.lean`:
+- `HeuleRct4Pruned75.lean`, `HeuleRct4Front75.lean`,
+  `HeuleRct4Lrat75.lean`, `HeuleRct4Barrier75.lean`:
   Pure-kernel LRAT refutation ($1{,}271$ five-blocker orbit-pruning certificates, $247$ initial
   clauses over $135$ surviving canonical orbit variables, and $130$ LRAT steps) proving that **no**
   $150$-point canonical `rct4` no-three-in-line set on $\mathrm{Fin}\,75 \times \mathrm{Fin}\,75$
   retains $\ge 33$ of the $37$ concentric $n = 73$ optimal seed orbits
-  (`heule_rctFour_orbit_barrier_seventy_five`, simultaneously ruling out all
+  (`heule_rct4_orbit_barrier_75`, simultaneously ruling out all
   $\sum_{j=0}^4 \binom{37}{j} = 74{,}519$ up-to-4-orbit-deletion sub-seeds), and hence every such
-  configuration overlaps `heuleSeedSeventyThreeInSeventyFive` ($146$ points) in **at most $128$
-  points** (`heule_rctFour_point_overlap_barrier_seventy_five`, requiring $\ge 18$ seed-point
+  configuration overlaps `heuleSeed73In75` ($146$ points) in **at most $128$
+  points** (`heule_rct4_point_overlap_barrier_75`, requiring $\ge 18$ seed-point
   deletions).
-- `HeuleRctFourPrunedSeventySeven.lean`, `HeuleRctFourFrontSeventySeven.lean`,
-  `HeuleRctFourLratSeventySevenA.lean`, `HeuleRctFourLratSeventySevenB.lean`,
-  `HeuleRctFourLratSeventySevenC.lean`, `HeuleRctFourBarrierSeventySeven.lean`:
+- `HeuleRct4Pruned77.lean`, `HeuleRct4Front77.lean`,
+  `HeuleRct4Lrat77Part1.lean`, `HeuleRct4Lrat77Part2.lean`,
+  `HeuleRct4Lrat77Part3.lean`, `HeuleRct4Barrier77.lean`:
   Three-stage batched pure-kernel LRAT refutation ($1{,}327$ five-blocker orbit-pruning
   certificates, $600$ initial clauses over $155$ surviving canonical orbit variables, and $753$
   LRAT steps) proving the analogous $33$-of-$37$ orbit barrier
-  (`heule_rctFour_orbit_barrier_seventy_seven`) and $\le 128$-point overlap barrier
-  (`heule_rctFour_point_overlap_barrier_seventy_seven`) on $\mathrm{Fin}\,77 \times \mathrm{Fin}\,77$.
+  (`heule_rct4_orbit_barrier_77`) and $\le 128$-point overlap barrier
+  (`heule_rct4_point_overlap_barrier_77`) on $\mathrm{Fin}\,77 \times \mathrm{Fin}\,77$.
 - `Questions.lean`: `#frontier` registration of open targets (`D(75) = 150`, `D(75) ≥ 149`,
   `D(77) = 154`, `D(77) ≥ 153`) and settled theorems.
 

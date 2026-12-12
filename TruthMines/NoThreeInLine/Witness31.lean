@@ -15,7 +15,7 @@ set_option relaxedAutoImplicit false
 namespace TruthMines.NoThreeInLine
 
 /-- Explicit `60`-point coordinate list on the `31 × 31` grid with strict `ort2` symmetry. -/
-def witnessCoordsThirtyOne : List (ℕ × ℕ) := [
+def witnessCoords31 : List (ℕ × ℕ) := [
   (0, 10), (0, 20), (1, 7), (1, 23), (2, 14), (2, 16), (3, 6), (3, 24),
   (4, 11), (4, 19), (5, 13), (5, 17), (6, 4), (6, 26), (7, 12), (7, 18),
   (8, 3), (8, 27), (9, 0), (9, 30), (10, 1), (10, 29), (11, 9), (11, 21),
@@ -27,22 +27,22 @@ def witnessCoordsThirtyOne : List (ℕ × ℕ) := [
 ]
 
 /-- Explicit `60`-point `Finset (Fin 31 × Fin 31)` witness at `n = 31`. -/
-def witnessSetThirtyOne : Finset (Fin 31 × Fin 31) :=
-  toGridFinset 31 witnessCoordsThirtyOne
+def witnessSet31 : Finset (Fin 31 × Fin 31) :=
+  toGridFinset 31 witnessCoords31
 
 /-- Pure-kernel certificate verification at `n = 31`, `card = 60`. -/
-theorem witnessCertThirtyOne_ok :
-    checkStrictDoubleOrthoCert 31 60 witnessCoordsThirtyOne = true :=
+theorem witnessCert31_ok :
+    checkStrictDoubleOrthoCert 31 60 witnessCoords31 = true :=
   rfl
 
 /-- Exact minimal-defect resolution (`defect = 2`, maximum cardinality `60`) for strict `ort2`
 and general `ort2` no-three-in-line configurations on `Fin 31 × Fin 31`. -/
-theorem strictDoubleOrtho_orderThirtyOne_exact :
+theorem strictDoubleOrtho_order31_exact :
     (∃ S : Finset (Fin 31 × Fin 31),
       S.card = 60 ∧ IsNoThreeInLine S ∧ IsStrictlyDoubleOrthoInvariant S) ∧
     (∀ S : Finset (Fin 31 × Fin 31),
       IsNoThreeInLine S → IsDoubleOrthoInvariant S → S.card ≤ 60) := by
-  refine ⟨⟨witnessSetThirtyOne, strictDoubleOrtho_of_cert witnessCertThirtyOne_ok⟩, ?_⟩
+  refine ⟨⟨witnessSet31, strictDoubleOrtho_of_cert witnessCert31_ok⟩, ?_⟩
   intro S hS hinv
   exact card_le_four_mul_of_doubleOrthoInvariant (m := 15) (by decide) hS hinv
 

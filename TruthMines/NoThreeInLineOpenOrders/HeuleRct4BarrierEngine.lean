@@ -1,6 +1,6 @@
 import TruthMines.NoThreeInLineOpenOrders.Defs
 import TruthMines.NoThreeInLineOpenOrders.NearQuarterTurnStructure
-import TruthMines.NoThreeInLineOpenOrders.HeuleRctFourChecker
+import TruthMines.NoThreeInLineOpenOrders.HeuleRct4Checker
 import Mathlib.Data.List.NodupEquivFin
 
 set_option autoImplicit false
@@ -8,7 +8,7 @@ set_option autoImplicit false
 /-!
 # Semantic Soundness Engine for Heule `rct4` LRAT Neighborhood Barriers
 
-Bridges the pure-`Nat` certificate checkers (`HeuleRctFourChecker`) and tree-structured LRAT
+Bridges the pure-`Nat` certificate checkers (`HeuleRct4Checker`) and tree-structured LRAT
 unsatisfiability engine (`LratEngine`) to `Finset (GridPoint (2 * m + 1))`. Proves that whenever
 `checkFrontEndSetup` and either single-batch (`checkLratTree`) or three-batch (`checkStepBatch` +
 `checkLratTree`) LRAT verification return `true`, no `2 * (2 * m + 1)`-point canonical `rct4`
@@ -84,7 +84,7 @@ theorem repKey_inj {m : ℕ} {a b : ℕ × ℕ}
 
 /-- Every point in `orbitCoords m rep` lies in `S` whenever `rep` lies in a canonical `rct4` set `S`. -/
 theorem orbitCoords_inSet_of_rep {m : ℕ} {S : Finset (GridPoint (2 * m + 1))}
-    (hrct : IsCanonicalRctFour (2 * m + 1) S) {rep : ℕ × ℕ}
+    (hrct : IsCanonicalRct4 (2 * m + 1) S) {rep : ℕ × ℕ}
     (hv : isValidRep m rep = true)
     (hin : inSetCoord (2 * m + 1) S rep = true) :
     ∀ q ∈ orbitCoords m rep, inSetCoord (2 * m + 1) S q = true := by
@@ -122,7 +122,7 @@ theorem orbitCoords_inSet_of_rep {m : ℕ} {S : Finset (GridPoint (2 * m + 1))}
 
 /-- Conversely, if any point of `orbitCoords m rep` lies in a canonical `rct4` set `S`, so does `rep`. -/
 theorem rep_inSet_of_orbitCoord {m : ℕ} {S : Finset (GridPoint (2 * m + 1))}
-    (hrct : IsCanonicalRctFour (2 * m + 1) S) {rep q : ℕ × ℕ}
+    (hrct : IsCanonicalRct4 (2 * m + 1) S) {rep q : ℕ × ℕ}
     (hv : isValidRep m rep = true)
     (hq : q ∈ orbitCoords m rep)
     (hin : inSetCoord (2 * m + 1) S q = true) :
@@ -162,7 +162,7 @@ theorem rep_inSet_of_orbitCoord {m : ℕ} {S : Finset (GridPoint (2 * m + 1))}
 
 /-- For any `p ∈ S` (`m < 64`), `canonRep m p.1.1 p.2.1` is valid and belongs to `S`. -/
 theorem canonRep_valid_and_inSet {m : ℕ} (hm64 : m < 64)
-    {S : Finset (GridPoint (2 * m + 1))} (hrct : IsCanonicalRctFour (2 * m + 1) S)
+    {S : Finset (GridPoint (2 * m + 1))} (hrct : IsCanonicalRct4 (2 * m + 1) S)
     (p : GridPoint (2 * m + 1)) (hp : p ∈ S) :
     isValidRep m (canonRep m p.1.1 p.2.1) = true ∧
     inSetCoord (2 * m + 1) S (canonRep m p.1.1 p.2.1) = true := by
@@ -172,40 +172,40 @@ theorem canonRep_valid_and_inSet {m : ℕ} (hm64 : m < 64)
     have h := hrct.2.2 p hp
     omega
   unfold canonRep
-  by_cases hA : (Nat.ble p.1.1 m && Nat.ble (p.2.1 + 1) m) = true
-  · simp only [hA, ↓reduceIte]
-    simp only [Bool.and_eq_true, Nat.ble_eq] at hA
-    refine ⟨isValidRep_iff.mpr ⟨hm64, hA.1, hA.2, hanti⟩, ?_⟩
+  by_cases hq1 : (Nat.ble p.1.1 m && Nat.ble (p.2.1 + 1) m) = true
+  · simp only [hq1, ↓reduceIte]
+    simp only [Bool.and_eq_true, Nat.ble_eq] at hq1
+    refine ⟨isValidRep_iff.mpr ⟨hm64, hq1.1, hq1.2, hanti⟩, ?_⟩
     exact inSetCoord_eq_true_iff.mpr ⟨hp1, hp2, hp⟩
-  · simp only [hA, Bool.false_eq_true, ↓reduceIte]
-    by_cases hB : (Nat.ble (p.1.1 + 1) m && Nat.ble m p.2.1) = true
-    · simp only [hB, ↓reduceIte]
-      simp only [Bool.and_eq_true, Nat.ble_eq] at hB
+  · simp only [hq1, Bool.false_eq_true, ↓reduceIte]
+    by_cases hq2 : (Nat.ble (p.1.1 + 1) m && Nat.ble m p.2.1) = true
+    · simp only [hq2, ↓reduceIte]
+      simp only [Bool.and_eq_true, Nat.ble_eq] at hq2
       refine ⟨isValidRep_iff.mpr ⟨hm64, by omega, by omega, by omega⟩, ?_⟩
       refine inSetCoord_eq_true_iff.mpr ⟨by omega, by omega, ?_⟩
       have hrot := hrct.2.1 (rotHalf (2 * m + 1) p) (hrct.1 p hp)
         (by simp [rotHalf]; omega)
       convert hrot using 1
       ext <;> simp [rotQuarter, rotHalf]; omega
-    · simp only [hB, Bool.false_eq_true, ↓reduceIte]
-      by_cases hC : (Nat.ble m p.1.1 && Nat.ble (m + 1) p.2.1) = true
-      · simp only [hC, ↓reduceIte]
-        simp only [Bool.and_eq_true, Nat.ble_eq] at hC
+    · simp only [hq2, Bool.false_eq_true, ↓reduceIte]
+      by_cases hq3 : (Nat.ble m p.1.1 && Nat.ble (m + 1) p.2.1) = true
+      · simp only [hq3, ↓reduceIte]
+        simp only [Bool.and_eq_true, Nat.ble_eq] at hq3
         refine ⟨isValidRep_iff.mpr ⟨hm64, by omega, by omega, by omega⟩, ?_⟩
         refine inSetCoord_eq_true_iff.mpr ⟨by omega, by omega, ?_⟩
         have hrot := hrct.1 p hp
         convert hrot using 1
         ext <;> simp [rotHalf]
-      · simp only [hC, Bool.false_eq_true, ↓reduceIte]
-        have hD : m < p.1.1 ∧ p.2.1 ≤ m := by
-          have nA : ¬(p.1.1 ≤ m ∧ p.2.1 + 1 ≤ m) := by
-            intro ⟨u, v⟩; exact hA (by simp [Nat.ble_eq.mpr u, Nat.ble_eq.mpr v])
-          have nB : ¬(p.1.1 + 1 ≤ m ∧ m ≤ p.2.1) := by
-            intro ⟨u, v⟩; exact hB (by simp [Nat.ble_eq.mpr u, Nat.ble_eq.mpr v])
-          have nC : ¬(m ≤ p.1.1 ∧ m + 1 ≤ p.2.1) := by
-            intro ⟨u, v⟩; exact hC (by simp [Nat.ble_eq.mpr u, Nat.ble_eq.mpr v])
+      · simp only [hq3, Bool.false_eq_true, ↓reduceIte]
+        have hq4 : m < p.1.1 ∧ p.2.1 ≤ m := by
+          have nq1 : ¬(p.1.1 ≤ m ∧ p.2.1 + 1 ≤ m) := by
+            intro ⟨u, v⟩; exact hq1 (by simp [Nat.ble_eq.mpr u, Nat.ble_eq.mpr v])
+          have nq2 : ¬(p.1.1 + 1 ≤ m ∧ m ≤ p.2.1) := by
+            intro ⟨u, v⟩; exact hq2 (by simp [Nat.ble_eq.mpr u, Nat.ble_eq.mpr v])
+          have nq3 : ¬(m ≤ p.1.1 ∧ m + 1 ≤ p.2.1) := by
+            intro ⟨u, v⟩; exact hq3 (by simp [Nat.ble_eq.mpr u, Nat.ble_eq.mpr v])
           omega
-        refine ⟨isValidRep_iff.mpr ⟨hm64, hD.2, by omega, by omega⟩, ?_⟩
+        refine ⟨isValidRep_iff.mpr ⟨hm64, hq4.2, by omega, by omega⟩, ?_⟩
         refine inSetCoord_eq_true_iff.mpr ⟨by omega, by omega, ?_⟩
         have hrot := hrct.2.1 p hp (by omega)
         convert hrot using 1
@@ -320,7 +320,7 @@ theorem addDisjointSeeds_sound (numSeeds : ℕ) :
       · simp at h
 
 theorem inRepOrSeeds_sound {m : ℕ} {S : Finset (GridPoint (2 * m + 1))}
-    (hrct : IsCanonicalRctFour (2 * m + 1) S)
+    (hrct : IsCanonicalRct4 (2 * m + 1) S)
     {seedOrbs : List (ℕ × ℕ)} (hseed_cap : seedOrbs.length ≤ trieCap)
     {rep p : ℕ × ℕ} (hv_rep : isValidRep m rep = true)
     (hrep_in : inSetCoord (2 * m + 1) S rep = true) :
@@ -343,7 +343,7 @@ theorem inRepOrSeeds_sound {m : ℕ} {S : Finset (GridPoint (2 * m + 1))}
           (fun x hx => hall x (List.mem_cons_of_mem s hx)) htail
 
 theorem checkBlockerList_bad_seeds {m : ℕ} {S : Finset (GridPoint (2 * m + 1))}
-    (hS : IsNoThreeInLineSet S) (hrct : IsCanonicalRctFour (2 * m + 1) S)
+    (hS : IsNoThreeInLineSet S) (hrct : IsCanonicalRct4 (2 * m + 1) S)
     {seedOrbs : List (ℕ × ℕ)} (hseed_cap : seedOrbs.length ≤ trieCap)
     {rep : ℕ × ℕ} (hv_rep : isValidRep m rep = true)
     (hrep_in : inSetCoord (2 * m + 1) S rep = true) :
@@ -466,7 +466,7 @@ theorem filter_length_add_bad_le {α : Type} (L : List α) (p : α → Bool) (ba
   omega
 
 theorem not_inSet_of_checkPrunedCert {m maxDel : ℕ} {S : Finset (GridPoint (2 * m + 1))}
-    (hS : IsNoThreeInLineSet S) (hrct : IsCanonicalRctFour (2 * m + 1) S)
+    (hS : IsNoThreeInLineSet S) (hrct : IsCanonicalRct4 (2 * m + 1) S)
     {seedOrbs : List (ℕ × ℕ)} (hseed_cap : seedOrbs.length ≤ trieCap)
     (hret : seedOrbs.length ≤ (seedOrbs.filter (inSetCoord (2 * m + 1) S)).length + maxDel)
     {cert : PrunedCert}
@@ -532,7 +532,7 @@ theorem domainTrieSound_insertActive {m : ℕ} {S : Finset (GridPoint (2 * m + 1
       · simp at h
 
 theorem domainTrieSound_insertPruned {m maxDel : ℕ} {S : Finset (GridPoint (2 * m + 1))}
-    (hS : IsNoThreeInLineSet S) (hrct : IsCanonicalRctFour (2 * m + 1) S)
+    (hS : IsNoThreeInLineSet S) (hrct : IsCanonicalRct4 (2 * m + 1) S)
     {seedOrbs : List (ℕ × ℕ)} (hseed_cap : seedOrbs.length ≤ trieCap)
     (hret : seedOrbs.length ≤ (seedOrbs.filter (inSetCoord (2 * m + 1) S)).length + maxDel)
     {activeTrie : NatTrie (ℕ × ℕ)} :
@@ -589,7 +589,7 @@ theorem hasPosVar_mem {vid : ℕ} :
       · exact List.Mem.tail _ (hasPosVar_mem htl)
 
 theorem hasNegOrbitCovering_inSet {m : ℕ} {S : Finset (GridPoint (2 * m + 1))}
-    (hrct : IsCanonicalRctFour (2 * m + 1) S)
+    (hrct : IsCanonicalRct4 (2 * m + 1) S)
     {activeTrie : NatTrie (ℕ × ℕ)} {p : ℕ × ℕ} :
     ∀ {c : List Lit},
       ¬ClauseSat (assignOfActiveTrie m S activeTrie) c →
@@ -675,7 +675,7 @@ theorem checkDiagCols_get (dom : NatTrie DomainStatus) (clause : List Lit) :
 theorem checkTaggedClause_sound {m : ℕ} (hm2 : 2 ≤ m) (hm64 : m < 64)
     {S : Finset (GridPoint (2 * m + 1))}
     (hS : IsNoThreeInLineSet S) (hcard : S.card = 2 * (2 * m + 1))
-    (hrct : IsCanonicalRctFour (2 * m + 1) S)
+    (hrct : IsCanonicalRct4 (2 * m + 1) S)
     {activeTrie : NatTrie (ℕ × ℕ)} {dom : NatTrie DomainStatus}
     (hdom : DomainTrieSound m S activeTrie dom)
     {tc : TaggedClause}
@@ -727,7 +727,7 @@ theorem checkTaggedClause_sound {m : ℕ} (hm2 : 2 ≤ m) (hm64 : m < 64)
               exact ⟨(true, vid), hcol_res, by simp [evalLit, assignOfActiveTrie, hst.2, hin_rep]⟩
   | diagAlo =>
       rw [htag] at hok
-      rcases mainDiag_pair_of_rctFour hm2 rfl hS hcard hrct with ⟨t, ht_lt, ht_mem, _, _⟩
+      rcases mainDiag_pair_of_rct4 hm2 rfl hS hcard hrct with ⟨t, ht_lt, ht_mem, _, _⟩
       have hv_t : isValidRep m (t, t) = true :=
         isValidRep_iff.mpr ⟨hm64, by omega, ht_lt, by omega⟩
       have hin_t : inSetCoord (2 * m + 1) S (t, t) = true :=
@@ -769,7 +769,7 @@ theorem insertActiveDomain_len_le {m : ℕ} :
 theorem frontEnd_clauses_sat {m maxDel : ℕ} (hm2 : 2 ≤ m) (hm64 : m < 64)
     {S : Finset (GridPoint (2 * m + 1))}
     (hS : IsNoThreeInLineSet S) (hcard : S.card = 2 * (2 * m + 1))
-    (hrct : IsCanonicalRctFour (2 * m + 1) S)
+    (hrct : IsCanonicalRct4 (2 * m + 1) S)
     {seedOrbs survOther : List (ℕ × ℕ)}
     (hret : seedOrbs.length ≤ (seedOrbs.filter (inSetCoord (2 * m + 1) S)).length + maxDel)
     {prunedTree : ProofTree PrunedCert}
@@ -812,7 +812,7 @@ theorem frontEnd_clauses_sat {m maxDel : ℕ} (hm2 : 2 ≤ m) (hm64 : m < 64)
             hfront
 
 /-- Single-batch master `rct4` LRAT barrier theorem (orbit-retention form). -/
-theorem heule_rctFour_orbit_barrier_of_single_lrat {m maxDel : ℕ}
+theorem heule_rct4_orbit_barrier_of_single_lrat {m maxDel : ℕ}
     (hm2 : 2 ≤ m) (hm64 : m < 64)
     (seedOrbs survOther : List (ℕ × ℕ))
     (prunedTree : ProofTree PrunedCert)
@@ -823,14 +823,14 @@ theorem heule_rctFour_orbit_barrier_of_single_lrat {m maxDel : ℕ}
     ¬∃ S : Finset (GridPoint (2 * m + 1)),
       IsNoThreeInLineSet S ∧
       S.card = 2 * (2 * m + 1) ∧
-      IsCanonicalRctFour (2 * m + 1) S ∧
+      IsCanonicalRct4 (2 * m + 1) S ∧
       seedOrbs.length ≤ (seedOrbs.filter (inSetCoord (2 * m + 1) S)).length + maxDel := by
   rintro ⟨S, hS, hcard, hrct, hret⟩
   exact verifyLratTree_unsat (untagClauseTree taggedClauses) lratSteps
     (frontEnd_clauses_sat hm2 hm64 hS hcard hrct hret hfront) hlrat
 
 theorem domainTrieSound_insertPrunedRepsOnly {m maxDel : ℕ} {S : Finset (GridPoint (2 * m + 1))}
-    (hS : IsNoThreeInLineSet S) (hrct : IsCanonicalRctFour (2 * m + 1) S)
+    (hS : IsNoThreeInLineSet S) (hrct : IsCanonicalRct4 (2 * m + 1) S)
     {seedOrbs : List (ℕ × ℕ)} (hseed_cap : seedOrbs.length ≤ trieCap)
     (hret : seedOrbs.length ≤ (seedOrbs.filter (inSetCoord (2 * m + 1) S)).length + maxDel)
     {activeTrie : NatTrie (ℕ × ℕ)} :
@@ -871,16 +871,16 @@ theorem domainTrieSound_insertPrunedRepsOnly {m maxDel : ℕ} {S : Finset (GridP
 theorem frontEnd_clauses_sat_split {m maxDel : ℕ} {S : Finset (GridPoint (2 * m + 1))}
     (hm2 : 2 ≤ m) (hm64 : m < 64)
     (hS : IsNoThreeInLineSet S) (hcard : S.card = 2 * (2 * m + 1))
-    (hrct : IsCanonicalRctFour (2 * m + 1) S)
+    (hrct : IsCanonicalRct4 (2 * m + 1) S)
     {seedOrbs survOther : List (ℕ × ℕ)}
     (hret : seedOrbs.length ≤ (seedOrbs.filter (inSetCoord (2 * m + 1) S)).length + maxDel)
-    {prA prB prC prD : ProofTree PrunedCert} {taggedClauses : ProofTree TaggedClause}
-    (hprA : checkPrunedChunk m maxDel seedOrbs prA = true)
-    (hprB : checkPrunedChunk m maxDel seedOrbs prB = true)
-    (hprC : checkPrunedChunk m maxDel seedOrbs prC = true)
-    (hprD : checkPrunedChunk m maxDel seedOrbs prD = true)
+    {pr1 pr2 pr3 pr4 : ProofTree PrunedCert} {taggedClauses : ProofTree TaggedClause}
+    (hpr1 : checkPrunedChunk m maxDel seedOrbs pr1 = true)
+    (hpr2 : checkPrunedChunk m maxDel seedOrbs pr2 = true)
+    (hpr3 : checkPrunedChunk m maxDel seedOrbs pr3 = true)
+    (hpr4 : checkPrunedChunk m maxDel seedOrbs pr4 = true)
     (htagged : checkTaggedSetup m seedOrbs survOther
-      (.node (.node prA prB) (.node prC prD)) taggedClauses = true) :
+      (.node (.node pr1 pr2) (.node pr3 pr4)) taggedClauses = true) :
     ProofTreeForall (fun x => ClauseSat (assignOfActiveTrie m S (buildIndexedRepTrie 1 (seedOrbs ++ survOther))) x.2)
       (untagClauseTree taggedClauses) := by
   unfold checkTaggedSetup at htagged
@@ -904,101 +904,101 @@ theorem frontEnd_clauses_sat_split {m maxDel : ℕ} {S : Finset (GridPoint (2 * 
         domainTrieSound_insertActive (seedOrbs ++ survOther) 1 .empty domA hdom0
           (fun off hoff _ => trieGet_buildIndexedRepTrie_getElem 1 (seedOrbs ++ survOther) off hoff hcap_all)
           hact
-      cases hpr : insertPrunedRepsOnly m domA (.node (.node prA prB) (.node prC prD)) with
+      cases hpr : insertPrunedRepsOnly m domA (.node (.node pr1 pr2) (.node pr3 pr4)) with
       | none => simp [hpr] at htagged
       | some domFull =>
           rw [hpr] at htagged
           dsimp only at htagged
           rw [withStrictTrie_eq] at htagged
-          unfold checkPrunedChunk at hprA hprB hprC hprD
-          rw [withStrictTrie_eq] at hprA hprB hprC hprD
+          unfold checkPrunedChunk at hpr1 hpr2 hpr3 hpr4
+          rw [withStrictTrie_eq] at hpr1 hpr2 hpr3 hpr4
           have hforall_pr : ProofTreeForall
               (fun cert => checkPrunedCert m seedOrbs.length maxDel (buildIndexedRepTrie 0 seedOrbs) cert = true)
-              (.node (.node prA prB) (.node prC prD)) :=
-            ⟨⟨proofTreeForall_of_all (fun _ hc => hc) hprA, proofTreeForall_of_all (fun _ hc => hc) hprB⟩,
-             ⟨proofTreeForall_of_all (fun _ hc => hc) hprC, proofTreeForall_of_all (fun _ hc => hc) hprD⟩⟩
+              (.node (.node pr1 pr2) (.node pr3 pr4)) :=
+            ⟨⟨proofTreeForall_of_all (fun _ hc => hc) hpr1, proofTreeForall_of_all (fun _ hc => hc) hpr2⟩,
+             ⟨proofTreeForall_of_all (fun _ hc => hc) hpr3, proofTreeForall_of_all (fun _ hc => hc) hpr4⟩⟩
           have hdomFull := domainTrieSound_insertPrunedRepsOnly hS hrct hseed_cap hret
-            (.node (.node prA prB) (.node prC prD)) domA domFull hforall_pr hdomA hpr
+            (.node (.node pr1 pr2) (.node pr3 pr4)) domA domFull hforall_pr hdomA hpr
           apply untagClauseTree_forall
           exact proofTreeForall_of_all
             (fun tc htc => checkTaggedClause_sound hm2 hm64 hS hcard hrct hdomFull htc)
             htagged
 
 /-- Single-batch master `rct4` LRAT barrier theorem (split front-end). -/
-theorem heule_rctFour_orbit_barrier_of_single_lrat_split {m maxDel : ℕ}
+theorem heule_rct4_orbit_barrier_of_single_lrat_split {m maxDel : ℕ}
     (hm2 : 2 ≤ m) (hm64 : m < 64)
     (seedOrbs survOther : List (ℕ × ℕ))
-    (prA prB prC prD : ProofTree PrunedCert)
+    (pr1 pr2 pr3 pr4 : ProofTree PrunedCert)
     (taggedClauses : ProofTree TaggedClause)
     (lratSteps : ProofTree LratStep)
-    (hprA : checkPrunedChunk m maxDel seedOrbs prA = true)
-    (hprB : checkPrunedChunk m maxDel seedOrbs prB = true)
-    (hprC : checkPrunedChunk m maxDel seedOrbs prC = true)
-    (hprD : checkPrunedChunk m maxDel seedOrbs prD = true)
+    (hpr1 : checkPrunedChunk m maxDel seedOrbs pr1 = true)
+    (hpr2 : checkPrunedChunk m maxDel seedOrbs pr2 = true)
+    (hpr3 : checkPrunedChunk m maxDel seedOrbs pr3 = true)
+    (hpr4 : checkPrunedChunk m maxDel seedOrbs pr4 = true)
     (htagged : checkTaggedSetup m seedOrbs survOther
-      (.node (.node prA prB) (.node prC prD)) taggedClauses = true)
+      (.node (.node pr1 pr2) (.node pr3 pr4)) taggedClauses = true)
     (hlrat : checkLratTree (buildClauseDB (untagClauseTree taggedClauses)) lratSteps = true) :
     ¬∃ S : Finset (GridPoint (2 * m + 1)),
       IsNoThreeInLineSet S ∧
       S.card = 2 * (2 * m + 1) ∧
-      IsCanonicalRctFour (2 * m + 1) S ∧
+      IsCanonicalRct4 (2 * m + 1) S ∧
       seedOrbs.length ≤ (seedOrbs.filter (inSetCoord (2 * m + 1) S)).length + maxDel := by
   rintro ⟨S, hS, hcard, hrct, hret⟩
   exact verifyLratTree_unsat (untagClauseTree taggedClauses) lratSteps
-    (frontEnd_clauses_sat_split hm2 hm64 hS hcard hrct hret hprA hprB hprC hprD htagged) hlrat
+    (frontEnd_clauses_sat_split hm2 hm64 hS hcard hrct hret hpr1 hpr2 hpr3 hpr4 htagged) hlrat
 
 /-- Three-batch master `rct4` LRAT barrier theorem (split front-end). -/
-theorem heule_rctFour_orbit_barrier_of_three_batch_lrat_split {m maxDel : ℕ}
+theorem heule_rct4_orbit_barrier_of_three_batch_lrat_split {m maxDel : ℕ}
     (hm2 : 2 ≤ m) (hm64 : m < 64)
     (seedOrbs survOther : List (ℕ × ℕ))
-    (prA prB prC prD : ProofTree PrunedCert)
+    (pr1 pr2 pr3 pr4 : ProofTree PrunedCert)
     (taggedClauses : ProofTree TaggedClause)
-    (stepsA stepsB stepsC : ProofTree LratStep)
-    (hprA : checkPrunedChunk m maxDel seedOrbs prA = true)
-    (hprB : checkPrunedChunk m maxDel seedOrbs prB = true)
-    (hprC : checkPrunedChunk m maxDel seedOrbs prC = true)
-    (hprD : checkPrunedChunk m maxDel seedOrbs prD = true)
+    (steps1 steps2 steps3 : ProofTree LratStep)
+    (hpr1 : checkPrunedChunk m maxDel seedOrbs pr1 = true)
+    (hpr2 : checkPrunedChunk m maxDel seedOrbs pr2 = true)
+    (hpr3 : checkPrunedChunk m maxDel seedOrbs pr3 = true)
+    (hpr4 : checkPrunedChunk m maxDel seedOrbs pr4 = true)
     (htagged : checkTaggedSetup m seedOrbs survOther
-      (.node (.node prA prB) (.node prC prD)) taggedClauses = true)
-    (hA : checkStepBatch (buildClauseDB (untagClauseTree taggedClauses)) stepsA = true)
-    (hB : checkStepBatch
-      (insertStepClauses (buildClauseDB (untagClauseTree taggedClauses)) stepsA) stepsB = true)
-    (hC : checkLratTree
+      (.node (.node pr1 pr2) (.node pr3 pr4)) taggedClauses = true)
+    (h1 : checkStepBatch (buildClauseDB (untagClauseTree taggedClauses)) steps1 = true)
+    (h2 : checkStepBatch
+      (insertStepClauses (buildClauseDB (untagClauseTree taggedClauses)) steps1) steps2 = true)
+    (h3 : checkLratTree
       (insertStepClauses
-        (insertStepClauses (buildClauseDB (untagClauseTree taggedClauses)) stepsA) stepsB)
-      stepsC = true) :
+        (insertStepClauses (buildClauseDB (untagClauseTree taggedClauses)) steps1) steps2)
+      steps3 = true) :
     ¬∃ S : Finset (GridPoint (2 * m + 1)),
       IsNoThreeInLineSet S ∧
       S.card = 2 * (2 * m + 1) ∧
-      IsCanonicalRctFour (2 * m + 1) S ∧
+      IsCanonicalRct4 (2 * m + 1) S ∧
       seedOrbs.length ≤ (seedOrbs.filter (inSetCoord (2 * m + 1) S)).length + maxDel := by
   rintro ⟨S, hS, hcard, hrct, hret⟩
-  exact verifyLratThreeBatches_unsat (untagClauseTree taggedClauses) stepsA stepsB stepsC
-    (frontEnd_clauses_sat_split hm2 hm64 hS hcard hrct hret hprA hprB hprC hprD htagged) hA hB hC
+  exact verifyLratThreeBatches_unsat (untagClauseTree taggedClauses) steps1 steps2 steps3
+    (frontEnd_clauses_sat_split hm2 hm64 hS hcard hrct hret hpr1 hpr2 hpr3 hpr4 htagged) h1 h2 h3
 
 /-- Three-batch master `rct4` LRAT barrier theorem (orbit-retention form). -/
-theorem heule_rctFour_orbit_barrier_of_three_batch_lrat {m maxDel : ℕ}
+theorem heule_rct4_orbit_barrier_of_three_batch_lrat {m maxDel : ℕ}
     (hm2 : 2 ≤ m) (hm64 : m < 64)
     (seedOrbs survOther : List (ℕ × ℕ))
     (prunedTree : ProofTree PrunedCert)
     (taggedClauses : ProofTree TaggedClause)
-    (stepsA stepsB stepsC : ProofTree LratStep)
+    (steps1 steps2 steps3 : ProofTree LratStep)
     (hfront : checkFrontEndSetup m maxDel seedOrbs survOther prunedTree taggedClauses = true)
-    (hA : checkStepBatch (buildClauseDB (untagClauseTree taggedClauses)) stepsA = true)
-    (hB : checkStepBatch
-      (insertStepClauses (buildClauseDB (untagClauseTree taggedClauses)) stepsA) stepsB = true)
-    (hC : checkLratTree
+    (h1 : checkStepBatch (buildClauseDB (untagClauseTree taggedClauses)) steps1 = true)
+    (h2 : checkStepBatch
+      (insertStepClauses (buildClauseDB (untagClauseTree taggedClauses)) steps1) steps2 = true)
+    (h3 : checkLratTree
       (insertStepClauses
-        (insertStepClauses (buildClauseDB (untagClauseTree taggedClauses)) stepsA) stepsB)
-      stepsC = true) :
+        (insertStepClauses (buildClauseDB (untagClauseTree taggedClauses)) steps1) steps2)
+      steps3 = true) :
     ¬∃ S : Finset (GridPoint (2 * m + 1)),
       IsNoThreeInLineSet S ∧
       S.card = 2 * (2 * m + 1) ∧
-      IsCanonicalRctFour (2 * m + 1) S ∧
+      IsCanonicalRct4 (2 * m + 1) S ∧
       seedOrbs.length ≤ (seedOrbs.filter (inSetCoord (2 * m + 1) S)).length + maxDel := by
   rintro ⟨S, hS, hcard, hrct, hret⟩
-  exact verifyLratThreeBatches_unsat (untagClauseTree taggedClauses) stepsA stepsB stepsC
-    (frontEnd_clauses_sat hm2 hm64 hS hcard hrct hret hfront) hA hB hC
+  exact verifyLratThreeBatches_unsat (untagClauseTree taggedClauses) steps1 steps2 steps3
+    (frontEnd_clauses_sat hm2 hm64 hS hcard hrct hret hfront) h1 h2 h3
 
 /-! ## Point-Overlap / Hamming-Ball Corollary for `Finset (GridPoint (2 * m + 1))` -/
 
@@ -1043,7 +1043,7 @@ theorem orbitCoords_bounds_of_valid {m : ℕ} {rep : ℕ × ℕ} (hv : isValidRe
 /-- Point-overlap bound: for any canonical `rct4` set `S`, `(S ∩ seedFinsetOfOrbs m seedOrbs).card`
 is at most `4` times the number of retained seed orbits. -/
 theorem card_inter_seedFinset_le_four_mul_retained {m : ℕ}
-    {S : Finset (GridPoint (2 * m + 1))} (hrct : IsCanonicalRctFour (2 * m + 1) S)
+    {S : Finset (GridPoint (2 * m + 1))} (hrct : IsCanonicalRct4 (2 * m + 1) S)
     {seedOrbs : List (ℕ × ℕ)} (hvalid : seedOrbs.all (isValidRep m) = true) :
     (S ∩ seedFinsetOfOrbs m seedOrbs).card ≤
       4 * (seedOrbs.filter (inSetCoord (2 * m + 1) S)).length := by

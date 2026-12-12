@@ -743,29 +743,29 @@ theorem checkStepBatch_sound {a : Nat → Bool}
 /-- Three-stage batched LRAT refutation theorem for large proofs split across separate checkpoints. -/
 theorem verifyLratThreeBatches_unsat {a : Nat → Bool}
     (clauses : ProofTree (Nat × List Lit))
-    (stepsA stepsB stepsC : ProofTree LratStep)
+    (steps1 steps2 steps3 : ProofTree LratStep)
     (hclauses : ProofTreeForall (fun entry => ClauseSat a entry.2) clauses)
-    (hA : checkStepBatch (buildClauseDB clauses) stepsA = true)
-    (hB : checkStepBatch (insertStepClauses (buildClauseDB clauses) stepsA) stepsB = true)
-    (hC : checkLratTree
-      (insertStepClauses (insertStepClauses (buildClauseDB clauses) stepsA) stepsB)
-      stepsC = true) :
+    (h1 : checkStepBatch (buildClauseDB clauses) steps1 = true)
+    (h2 : checkStepBatch (insertStepClauses (buildClauseDB clauses) steps1) steps2 = true)
+    (h3 : checkLratTree
+      (insertStepClauses (insertStepClauses (buildClauseDB clauses) steps1) steps2)
+      steps3 = true) :
     False := by
-  have hdbZero := buildClauseDB_sound clauses hclauses
-  have hsatA := checkStepBatch_sound hdbZero hA
-  have hdbOne := insertStepClauses_sound stepsA _ hdbZero hsatA
-  have hsatB := checkStepBatch_sound hdbOne hB
-  have hdbTwo := insertStepClauses_sound stepsB _ hdbOne hsatB
-  unfold checkLratTree at hC
-  rw [withStrictTrie_eq] at hC
+  have hdb0 := buildClauseDB_sound clauses hclauses
+  have hsat1 := checkStepBatch_sound hdb0 h1
+  have hdb1 := insertStepClauses_sound steps1 _ hdb0 hsat1
+  have hsat2 := checkStepBatch_sound hdb1 h2
+  have hdb2 := insertStepClauses_sound steps2 _ hdb1 hsat2
+  unfold checkLratTree at h3
+  rw [withStrictTrie_eq] at h3
   cases hrun : runLratTree
-      (insertStepClauses (insertStepClauses (buildClauseDB clauses) stepsA) stepsB) stepsC with
-  | none => simp [hrun] at hC
+      (insertStepClauses (insertStepClauses (buildClauseDB clauses) steps1) steps2) steps3 with
+  | none => simp [hrun] at h3
   | some res =>
-      rw [hrun] at hC
+      rw [hrun] at h3
       rcases res with ⟨db', done⟩
       cases done
-      · simp at hC
-      · exact (runLratTree_sound stepsC _ db' true hdbTwo hrun).2 rfl
+      · simp at h3
+      · exact (runLratTree_sound steps3 _ db' true hdb2 hrun).2 rfl
 
 end TruthMines.NoThreeInLineOpenOrders

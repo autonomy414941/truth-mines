@@ -33,17 +33,17 @@ private theorem strict_of_offsets (m : ℕ) (hm : 1 ≤ m) (offsets : List ℕ)
    fun _ h hsym => card_le_four_mul_of_doubleOrthoInvariant hm h hsym⟩
 
 /-- Neither central axis is used at order 37. -/
-theorem strictReflectionMaximum_thirtySeven : StrictReflectionMaximum 37 72 :=
+theorem strictReflectionMaximum_37 : StrictReflectionMaximum 37 72 :=
   strict_of_offsets 18 (by decide)
     [0, 4, 17, 3, 14, 18, 7, 11, 16, 10, 6, 13, 9, 15, 8, 5, 1, 12, 2] rfl
 
 /-- The order 39 witness has pairs on the axes at distances 1 and 6. -/
-theorem strictReflectionMaximum_thirtyNine : StrictReflectionMaximum 39 76 :=
+theorem strictReflectionMaximum_39 : StrictReflectionMaximum 39 76 :=
   strict_of_offsets 19 (by decide)
     [1, 18, 15, 3, 7, 14, 0, 16, 4, 12, 2, 9, 11, 8, 19, 5, 6, 13, 10, 17] rfl
 
 /-- The order 41 witness has pairs on the axes at distances 2 and 4. -/
-theorem strictReflectionMaximum_fortyOne : StrictReflectionMaximum 41 80 :=
+theorem strictReflectionMaximum_41 : StrictReflectionMaximum 41 80 :=
   strict_of_offsets 20 (by decide)
     [2, 20, 9, 16, 0, 11, 17, 10, 8, 19, 18, 7, 3, 12, 13, 5, 1, 15, 4, 6, 14] rfl
 
@@ -67,7 +67,7 @@ private theorem full_of_checks {n k : ℕ} (pts : List (ℕ × ℕ))
     exact (memPair_iff _ _ _).mp (hd (p.1.1, p.2.1) hp)
 
 /-- Full symmetry attains the two-reflection bound at order 47. -/
-theorem fullySymmetricMaximum_fortySeven :
+theorem fullySymmetricMaximum_47 :
     (∃ S : Finset (Fin 47 × Fin 47), S.card = 92 ∧ IsNoThreeInLine S ∧ IsFullySymmetric S) ∧
     (∀ S : Finset (Fin 47 × Fin 47),
       IsNoThreeInLine S → IsDoubleOrthoInvariant S → S.card ≤ 92) :=

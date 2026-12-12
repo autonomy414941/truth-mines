@@ -63,7 +63,7 @@ def checkAnchorsFast : List (Nat × Nat) → Bool
   | p :: rest => isRadialSortedNat p (sortRadialFast p rest) && checkAnchorsFast rest
 
 /-- Explicit 148-point configuration on `74 × 74 ⊆ 75 × 75` (Radcliffe / Flammenkamp archive). -/
-def seventyFourWitnessCoords : List (Nat × Nat) :=
+def witnessCoords74 : List (Nat × Nat) :=
 [
   (0, 25), (0, 45), (1, 44), (1, 54), (2, 22), (2, 40), (3, 15), (3, 69), (4, 3), (4, 18),
   (5, 30), (5, 50), (6, 36), (6, 46), (7, 40), (7, 50), (8, 19), (8, 55), (9, 11), (9, 53),
@@ -83,7 +83,7 @@ def seventyFourWitnessCoords : List (Nat × Nat) :=
 ]
 
 set_option maxHeartbeats 2000000 in
-/-- Kernel-reduced radial-uniqueness certificate for `seventyFourWitnessCoords`. -/
-theorem seventyFour_anchors_fast : checkAnchorsFast seventyFourWitnessCoords = true := by rfl
+/-- Kernel-reduced radial-uniqueness certificate for `witnessCoords74`. -/
+theorem witness74_anchors_fast : checkAnchorsFast witnessCoords74 = true := by rfl
 
 end TruthMines.NoThreeInLineOpenOrders

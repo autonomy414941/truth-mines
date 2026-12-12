@@ -1,4 +1,4 @@
-import TruthMines.NoThreeInLineOpenOrders.WitnessSeventyFour
+import TruthMines.NoThreeInLineOpenOrders.Witness74
 
 set_option autoImplicit false
 
@@ -12,7 +12,7 @@ configuration (August 2026) via bottom-up tournament radial merge-sort over `Nat
 namespace TruthMines.NoThreeInLineOpenOrders
 
 /-- Explicit 152-point configuration on `76 × 76 ⊆ 77 × 77` (Marijn Heule, Aug 2026). -/
-def seventySixWitnessCoords : List (Nat × Nat) :=
+def witnessCoords76 : List (Nat × Nat) :=
 [
   (0, 37), (0, 42), (1, 24), (1, 50), (2, 30), (2, 32), (3, 37), (3, 47), (4, 19), (4, 50),
   (5, 42), (5, 54), (6, 21), (6, 59), (7, 20), (7, 46), (8, 51), (8, 61), (9, 22), (9, 35),
@@ -33,7 +33,7 @@ def seventySixWitnessCoords : List (Nat × Nat) :=
 ]
 
 set_option maxHeartbeats 2000000 in
-/-- Kernel-reduced radial-uniqueness certificate for `seventySixWitnessCoords`. -/
-theorem seventySix_anchors_fast : checkAnchorsFast seventySixWitnessCoords = true := by rfl
+/-- Kernel-reduced radial-uniqueness certificate for `witnessCoords76`. -/
+theorem witness76_anchors_fast : checkAnchorsFast witnessCoords76 = true := by rfl
 
 end TruthMines.NoThreeInLineOpenOrders

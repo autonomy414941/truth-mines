@@ -80,19 +80,19 @@ theorem isNoThreeInLineSet_rotQuarter {n : ℕ} {S : Finset (GridPoint n)}
 
 /-- Canonical `rct4` symmetry on an odd `n × n` grid: `rot2`-invariant everywhere,
 `rot4`-invariant off the main diagonal, and empty on the anti-diagonal `r + c = n - 1`. -/
-def IsCanonicalRctFour (n : ℕ) (S : Finset (GridPoint n)) : Prop :=
+def IsCanonicalRct4 (n : ℕ) (S : Finset (GridPoint n)) : Prop :=
   (∀ p ∈ S, rotHalf n p ∈ S) ∧
   (∀ p ∈ S, p.1.1 ≠ p.2.1 → rotQuarter n p ∈ S) ∧
   (∀ p ∈ S, p.1.1 + p.2.1 ≠ n - 1)
 
 /-- General `rct4` symmetry on an odd `n × n` grid (either diagonal may be empty). -/
-def IsRctFourSym (n : ℕ) (S : Finset (GridPoint n)) : Prop :=
+def IsRct4Sym (n : ℕ) (S : Finset (GridPoint n)) : Prop :=
   (∀ p ∈ S, rotHalf n p ∈ S) ∧
   (∀ p ∈ S, p.1.1 ≠ p.2.1 → p.1.1 + p.2.1 ≠ n - 1 → rotQuarter n p ∈ S) ∧
   ((∀ p ∈ S, p.1.1 + p.2.1 ≠ n - 1) ∨ (∀ p ∈ S, p.1.1 ≠ p.2.1))
 
 /-- Main-diagonal reflection symmetry (`dia1`). -/
-def IsDiaOneSym (n : ℕ) (S : Finset (GridPoint n)) : Prop :=
+def IsDia1Sym (n : ℕ) (S : Finset (GridPoint n)) : Prop :=
   ∀ p ∈ S, diagReflect n p ∈ S
 
 /-- Quadrant-centrosymmetry `(i, j) ↔ (m - 1 - i, m - 1 - j)` on the upper-left `m × m` quadrant. -/
@@ -101,11 +101,11 @@ def IsQuadCentroSym (m : ℕ) {n : ℕ} (S : Finset (GridPoint n)) : Prop :=
     ∃ h1 : m - 1 - p.1.1 < n, ∃ h2 : m - 1 - p.2.1 < n,
       (⟨m - 1 - p.1.1, h1⟩, ⟨m - 1 - p.2.1, h2⟩) ∈ S
 
-theorem isCanonicalRctFour_of_isRctFourSym {n : ℕ} {S : Finset (GridPoint n)}
-    (hS : IsNoThreeInLineSet S) (hrct : IsRctFourSym n S) :
+theorem isCanonicalRct4_of_isRct4Sym {n : ℕ} {S : Finset (GridPoint n)}
+    (hS : IsNoThreeInLineSet S) (hrct : IsRct4Sym n S) :
     ∃ T : Finset (GridPoint n),
-      IsNoThreeInLineSet T ∧ T.card = S.card ∧ IsCanonicalRctFour n T ∧
-      (IsDiaOneSym n S → IsDiaOneSym n T) := by
+      IsNoThreeInLineSet T ∧ T.card = S.card ∧ IsCanonicalRct4 n T ∧
+      (IsDia1Sym n S → IsDia1Sym n T) := by
   rcases hrct with ⟨hHalf, hQuart, hAnti | hMain⟩
   · refine ⟨S, hS, rfl, ⟨hHalf, ?_, hAnti⟩, id⟩
     intro p hp hne
@@ -249,9 +249,9 @@ theorem quartOrbit_card_four {m : ℕ} {n : ℕ} (hn : n = 2 * m + 1) {p : GridP
 
 /-- Off-diagonal points of a canonical `rct4` set have cardinality divisible by 4,
 so `mainDiagPts S` has cardinality 2. -/
-theorem card_mainDiagPts_eq_two_of_rctFour {m : ℕ} {n : ℕ} (hn : n = 2 * m + 1)
+theorem card_mainDiagPts_eq_two_of_rct4 {m : ℕ} {n : ℕ} (hn : n = 2 * m + 1)
     {S : Finset (GridPoint n)} (hS : IsNoThreeInLineSet S) (hcard : S.card = 2 * n)
-    (hrct : IsCanonicalRctFour n S) :
+    (hrct : IsCanonicalRct4 n S) :
     (mainDiagPts S).card = 2 := by
   let off := S.filter (fun p => p.1.1 ≠ p.2.1)
   have hoff_part : off.biUnion (quartOrbit n) = off := by
@@ -337,14 +337,14 @@ theorem card_mainDiagPts_eq_two_of_rctFour {m : ℕ} {n : ℕ} (hn : n = 2 * m +
   omega
 
 /-- Unique main-diagonal pair `(t, t)` and `(2m - t, 2m - t)` in a canonical `rct4` set. -/
-theorem mainDiag_pair_of_rctFour {m : ℕ} {n : ℕ} (hm : 2 ≤ m) (hn : n = 2 * m + 1)
+theorem mainDiag_pair_of_rct4 {m : ℕ} {n : ℕ} (hm : 2 ≤ m) (hn : n = 2 * m + 1)
     {S : Finset (GridPoint n)} (hS : IsNoThreeInLineSet S) (hcard : S.card = 2 * n)
-    (hrct : IsCanonicalRctFour n S) :
+    (hrct : IsCanonicalRct4 n S) :
     ∃ t : ℕ, ∃ (_ : t < m),
       (⟨t, by omega⟩, ⟨t, by omega⟩) ∈ S ∧
       (⟨2 * m - t, by omega⟩, ⟨2 * m - t, by omega⟩) ∈ S ∧
       (∀ p ∈ S, p.1.1 = p.2.1 → p.1.1 = t ∨ p.1.1 = 2 * m - t) := by
-  have hdiag2 := card_mainDiagPts_eq_two_of_rctFour hn hS hcard hrct
+  have hdiag2 := card_mainDiagPts_eq_two_of_rct4 hn hS hcard hrct
   have hpos : 0 < (mainDiagPts S).card := by omega
   rcases card_pos.mp hpos with ⟨p, hp⟩
   simp only [mainDiagPts, mem_filter] at hp
@@ -401,9 +401,9 @@ theorem mainDiag_pair_of_rctFour {m : ℕ} {n : ℕ} (hm : 2 ≤ m) (hn : n = 2 
       · left; simp [q, rotHalf, hn]
 
 /-- Axial cross `(m, a), (m, 2m - a), (a, m), (2m - a, m)` in a canonical `rct4` set. -/
-theorem axial_cross_of_rctFour {m : ℕ} {n : ℕ} (hm : 2 ≤ m) (hn : n = 2 * m + 1)
+theorem axial_cross_of_rct4 {m : ℕ} {n : ℕ} (hm : 2 ≤ m) (hn : n = 2 * m + 1)
     {S : Finset (GridPoint n)} (hS : IsNoThreeInLineSet S) (hcard : S.card = 2 * n)
-    (hrct : IsCanonicalRctFour n S) :
+    (hrct : IsCanonicalRct4 n S) :
     ∃ a : ℕ, ∃ (_ : a < m),
       (⟨m, by omega⟩, ⟨a, by omega⟩) ∈ S ∧
       (⟨m, by omega⟩, ⟨2 * m - a, by omega⟩) ∈ S ∧
@@ -497,13 +497,13 @@ theorem axial_cross_of_rctFour {m : ℕ} {n : ℕ} (hm : 2 ≤ m) (hn : n = 2 * 
       omega
 
 /-- Global obstruction: `rct4 ∩ dia1` is impossible for every `n = 4k + 1 ≥ 5`. -/
-theorem rctFour_diaOne_impossible_four_mul_add_one {k : ℕ} (hk : 1 ≤ k) :
+theorem rct4_dia1_impossible_four_mul_add_one {k : ℕ} (hk : 1 ≤ k) :
     ¬∃ S : Finset (GridPoint (4 * k + 1)),
       IsNoThreeInLineSet S ∧ S.card = 2 * (4 * k + 1) ∧
-      IsRctFourSym (4 * k + 1) S ∧ IsDiaOneSym (4 * k + 1) S := by
+      IsRct4Sym (4 * k + 1) S ∧ IsDia1Sym (4 * k + 1) S := by
   rintro ⟨S₀, hS₀, hcard₀, hrct₀, hdia₀⟩
-  rcases isCanonicalRctFour_of_isRctFourSym hS₀ hrct₀ with ⟨S, hS, hcard, hrct, hdia_fn⟩
-  have hdia : IsDiaOneSym (4 * k + 1) S := hdia_fn hdia₀
+  rcases isCanonicalRct4_of_isRct4Sym hS₀ hrct₀ with ⟨S, hS, hcard, hrct, hdia_fn⟩
+  have hdia : IsDia1Sym (4 * k + 1) S := hdia_fn hdia₀
   rw [hcard₀] at hcard
   let n := 4 * k + 1
   let m := 2 * k
@@ -512,7 +512,7 @@ theorem rctFour_diaOne_impossible_four_mul_add_one {k : ℕ} (hk : 1 ≤ k) :
   -- Partition S into: (1) mainDiagPts S (card 2), (2) axialPts (card 4), (3) general D4 orbits (card 8 each)
   let axialPts := S.filter (fun p => p.1.1 ≠ p.2.1 ∧ (p.1.1 = m ∨ p.2.1 = m))
   let genPts := S.filter (fun p => p.1.1 ≠ p.2.1 ∧ p.1.1 ≠ m ∧ p.2.1 ≠ m)
-  rcases axial_cross_of_rctFour hm hn hS hcard hrct with
+  rcases axial_cross_of_rct4 hm hn hS hcard hrct with
     ⟨a, ha_lt, ha1, ha2, ha3, ha4, hax_all⟩
   have haxial_eq : axialPts =
       {(⟨m, by omega⟩, ⟨a, by omega⟩),
@@ -680,7 +680,7 @@ theorem rctFour_diaOne_impossible_four_mul_add_one {k : ℕ} (hk : 1 ≤ k) :
     intro A hA
     rcases mem_image.mp hA with ⟨p, hp, rfl⟩
     rw [hd4_card p hp]
-  have hdiag2 := card_mainDiagPts_eq_two_of_rctFour hn hS hcard hrct
+  have hdiag2 := card_mainDiagPts_eq_two_of_rct4 hn hS hcard hrct
   have hsplit : (mainDiagPts S).card + axialPts.card + genPts.card = S.card := by
     have hd1 : Disjoint (mainDiagPts S) axialPts := by
       rw [Finset.disjoint_left]; intro p h1 h2
@@ -702,21 +702,21 @@ theorem rctFour_diaOne_impossible_four_mul_add_one {k : ℕ} (hk : 1 ≤ k) :
   rcases hmod8 with ⟨q, hq⟩
   omega
 
-/-- Specialization of `rctFour_diaOne_impossible_four_mul_add_one` to `n = 77` (`k = 19`). -/
-theorem rctFour_diaOne_impossible_seventy_seven :
+/-- Specialization of `rct4_dia1_impossible_four_mul_add_one` to `n = 77` (`k = 19`). -/
+theorem rct4_dia1_impossible_77 :
     ¬∃ S : Finset (GridPoint 77),
       IsNoThreeInLineSet S ∧ S.card = 154 ∧
-      IsRctFourSym 77 S ∧ IsDiaOneSym 77 S :=
-  rctFour_diaOne_impossible_four_mul_add_one (k := 19) (by omega)
+      IsRct4Sym 77 S ∧ IsDia1Sym 77 S :=
+  rct4_dia1_impossible_four_mul_add_one (k := 19) (by omega)
 
 /-- Global obstruction: quadrant-centrosymmetric `rct4` is impossible for all odd `n ≥ 5`. -/
-theorem rctFour_quad_centro_impossible_odd {m : ℕ} (hm : 2 ≤ m) :
+theorem rct4_quad_centro_impossible_odd {m : ℕ} (hm : 2 ≤ m) :
     ¬∃ S : Finset (GridPoint (2 * m + 1)),
       IsNoThreeInLineSet S ∧ S.card = 2 * (2 * m + 1) ∧
-      IsCanonicalRctFour (2 * m + 1) S ∧ IsQuadCentroSym m S := by
+      IsCanonicalRct4 (2 * m + 1) S ∧ IsQuadCentroSym m S := by
   rintro ⟨S, hS, hcard, hrct, hquad⟩
   let n := 2 * m + 1
-  rcases mainDiag_pair_of_rctFour hm rfl hS hcard hrct with
+  rcases mainDiag_pair_of_rct4 hm rfl hS hcard hrct with
     ⟨t, ht_lt, ht_mem, _, ht_only⟩
   -- Apply quadrant-centrosymmetry to (t, t): its image (m - 1 - t, m - 1 - t) is also on the main diagonal!
   rcases hquad _ ht_mem ht_lt ht_lt with ⟨h1, h2, hqt_mem⟩
@@ -797,16 +797,16 @@ theorem rctFour_quad_centro_impossible_odd {m : ℕ} (hm : 2 ≤ m) :
     simp at h_eq_2mt
     omega
 
-theorem rctFour_quad_centro_impossible_seventy_five :
+theorem rct4_quad_centro_impossible_75 :
     ¬∃ S : Finset (GridPoint 75),
       IsNoThreeInLineSet S ∧ S.card = 150 ∧
-      IsCanonicalRctFour 75 S ∧ IsQuadCentroSym 37 S :=
-  rctFour_quad_centro_impossible_odd (m := 37) (by omega)
+      IsCanonicalRct4 75 S ∧ IsQuadCentroSym 37 S :=
+  rct4_quad_centro_impossible_odd (m := 37) (by omega)
 
-theorem rctFour_quad_centro_impossible_seventy_seven :
+theorem rct4_quad_centro_impossible_77 :
     ¬∃ S : Finset (GridPoint 77),
       IsNoThreeInLineSet S ∧ S.card = 154 ∧
-      IsCanonicalRctFour 77 S ∧ IsQuadCentroSym 38 S :=
-  rctFour_quad_centro_impossible_odd (m := 38) (by omega)
+      IsCanonicalRct4 77 S ∧ IsQuadCentroSym 38 S :=
+  rct4_quad_centro_impossible_odd (m := 38) (by omega)
 
 end TruthMines.NoThreeInLineOpenOrders

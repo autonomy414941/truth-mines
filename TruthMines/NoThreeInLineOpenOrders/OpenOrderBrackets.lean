@@ -1,6 +1,6 @@
 import TruthMines.NoThreeInLineOpenOrders.Defs
-import TruthMines.NoThreeInLineOpenOrders.WitnessSeventyFour
-import TruthMines.NoThreeInLineOpenOrders.WitnessSeventySix
+import TruthMines.NoThreeInLineOpenOrders.Witness74
+import TruthMines.NoThreeInLineOpenOrders.Witness76
 
 set_option autoImplicit false
 set_option maxRecDepth 8192
@@ -12,8 +12,8 @@ Proves soundness of the pure-`Nat` bottom-up tournament radial-sort verifier (`c
 and combines the pre-certified `148`-point and `152`-point witnesses with `dudeney_upper_two_mul`
 to establish the sharpest known unconditional brackets at the two smallest unresolved orders of
 Dudeney's No-Three-In-Line problem:
-- `148 ≤ D(75) ≤ 150` (`dudeney_bracket_seventy_five`)
-- `152 ≤ D(77) ≤ 154` (`dudeney_bracket_seventy_seven`)
+- `148 ≤ D(75) ≤ 150` (`dudeney_bracket_75`)
+- `152 ≤ D(77) ≤ 154` (`dudeney_bracket_77`)
 -/
 
 namespace TruthMines.NoThreeInLineOpenOrders
@@ -210,29 +210,29 @@ theorem dudeney_lower_of_fast_witness {n target : ℕ} (coords : List (ℕ × �
     exact htarget
 
 /-- Certified lower bound `D(75) ≥ 148`. -/
-theorem dudeney_lower_seventy_five : DudeneyLowerBound 75 148 :=
-  dudeney_lower_of_fast_witness seventyFourWitnessCoords (by rfl) seventyFour_anchors_fast
+theorem dudeney_lower_75 : DudeneyLowerBound 75 148 :=
+  dudeney_lower_of_fast_witness witnessCoords74 (by rfl) witness74_anchors_fast
 
 /-- Certified upper bound `D(75) ≤ 150`. -/
-theorem dudeney_upper_seventy_five : DudeneyUpperBound 75 150 :=
+theorem dudeney_upper_75 : DudeneyUpperBound 75 150 :=
   dudeney_upper_two_mul 75
 
 /-- Full unconditional bracket `148 ≤ D(75) ≤ 150`. -/
-theorem dudeney_bracket_seventy_five :
+theorem dudeney_bracket_75 :
     DudeneyLowerBound 75 148 ∧ DudeneyUpperBound 75 150 :=
-  ⟨dudeney_lower_seventy_five, dudeney_upper_seventy_five⟩
+  ⟨dudeney_lower_75, dudeney_upper_75⟩
 
 /-- Certified lower bound `D(77) ≥ 152`. -/
-theorem dudeney_lower_seventy_seven : DudeneyLowerBound 77 152 :=
-  dudeney_lower_of_fast_witness seventySixWitnessCoords (by rfl) seventySix_anchors_fast
+theorem dudeney_lower_77 : DudeneyLowerBound 77 152 :=
+  dudeney_lower_of_fast_witness witnessCoords76 (by rfl) witness76_anchors_fast
 
 /-- Certified upper bound `D(77) ≤ 154`. -/
-theorem dudeney_upper_seventy_seven : DudeneyUpperBound 77 154 :=
+theorem dudeney_upper_77 : DudeneyUpperBound 77 154 :=
   dudeney_upper_two_mul 77
 
 /-- Full unconditional bracket `152 ≤ D(77) ≤ 154`. -/
-theorem dudeney_bracket_seventy_seven :
+theorem dudeney_bracket_77 :
     DudeneyLowerBound 77 152 ∧ DudeneyUpperBound 77 154 :=
-  ⟨dudeney_lower_seventy_seven, dudeney_upper_seventy_seven⟩
+  ⟨dudeney_lower_77, dudeney_upper_77⟩
 
 end TruthMines.NoThreeInLineOpenOrders

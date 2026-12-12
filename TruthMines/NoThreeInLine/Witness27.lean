@@ -15,7 +15,7 @@ set_option relaxedAutoImplicit false
 namespace TruthMines.NoThreeInLine
 
 /-- Explicit `52`-point coordinate list on the `27 × 27` grid with strict `ort2` symmetry. -/
-def witnessCoordsTwentySeven : List (ℕ × ℕ) := [
+def witnessCoords27 : List (ℕ × ℕ) := [
   (0, 11), (0, 15), (1, 10), (1, 16), (2, 3), (2, 23), (3, 9), (3, 17),
   (4, 5), (4, 21), (5, 7), (5, 19), (6, 1), (6, 25), (7, 12), (7, 14),
   (8, 8), (8, 18), (9, 0), (9, 26), (10, 4), (10, 22), (11, 13), (12, 2),
@@ -26,22 +26,22 @@ def witnessCoordsTwentySeven : List (ℕ × ℕ) := [
 ]
 
 /-- Explicit `52`-point `Finset (Fin 27 × Fin 27)` witness at `n = 27`. -/
-def witnessSetTwentySeven : Finset (Fin 27 × Fin 27) :=
-  toGridFinset 27 witnessCoordsTwentySeven
+def witnessSet27 : Finset (Fin 27 × Fin 27) :=
+  toGridFinset 27 witnessCoords27
 
 /-- Pure-kernel certificate verification at `n = 27`, `card = 52`. -/
-theorem witnessCertTwentySeven_ok :
-    checkStrictDoubleOrthoCert 27 52 witnessCoordsTwentySeven = true :=
+theorem witnessCert27_ok :
+    checkStrictDoubleOrthoCert 27 52 witnessCoords27 = true :=
   rfl
 
 /-- Exact minimal-defect resolution (`defect = 2`, maximum cardinality `52`) for strict `ort2`
 and general `ort2` no-three-in-line configurations on `Fin 27 × Fin 27`. -/
-theorem strictDoubleOrtho_orderTwentySeven_exact :
+theorem strictDoubleOrtho_order27_exact :
     (∃ S : Finset (Fin 27 × Fin 27),
       S.card = 52 ∧ IsNoThreeInLine S ∧ IsStrictlyDoubleOrthoInvariant S) ∧
     (∀ S : Finset (Fin 27 × Fin 27),
       IsNoThreeInLine S → IsDoubleOrthoInvariant S → S.card ≤ 52) := by
-  refine ⟨⟨witnessSetTwentySeven, strictDoubleOrtho_of_cert witnessCertTwentySeven_ok⟩, ?_⟩
+  refine ⟨⟨witnessSet27, strictDoubleOrtho_of_cert witnessCert27_ok⟩, ?_⟩
   intro S hS hinv
   exact card_le_four_mul_of_doubleOrthoInvariant (m := 13) (by decide) hS hinv
 
