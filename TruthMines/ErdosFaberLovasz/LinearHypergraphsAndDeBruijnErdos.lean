@@ -27,9 +27,11 @@ Pure-kernel foundations and non-weakening reductions for the **Erdős–Faber–
    - `2 ≤ |e| ≤ n - 2` for every core edge `e ∈ C` (`n ≥ 4`), excluding `(n - 1)`- and `n`-edges;
    - `n + 3 ≤ |C|` for every `n ≥ 3` via De Bruijn–Erdős plus two-pair complement matching;
    - exact equivalence of `CliqueUnionColorableAt n` with `n`-edge-colorability of critically
-     `n`-reduced linear spaces (`IsCriticallyOrderReduced`), sharpening the `(n - 1)`-reduced
-     reduction of Kirchweger, Peitl, and Szeider (*SAT 2023*, Corollary 10), and yielding a pure
-     combinatorial proof of the Erdős–Faber–Lovász Conjecture for all orders `1 ≤ n ≤ 5`.
+     `n`-reduced linear spaces (`IsCriticallyOrderReduced`), formalizing the critical-subgraph
+     reduction of Kirchweger, Peitl, and Szeider (*SAT 2023*, §3.4 & Corollary 10) augmented with
+     `|C| ≥ n + 3` and `|e| ≤ n - 2` (further sharpened to `|e| ≤ n - 4` and `n ≥ 7` in
+     `CodimensionThreeColoringAndCoreRemainder.lean`), and yielding a pure combinatorial proof for
+     `1 ≤ n ≤ 5`.
 -/
 
 namespace TruthMines.ErdosFaberLovasz
@@ -1182,10 +1184,11 @@ theorem cliqueUnionColorableAt_iff_linearHypergraphEdgeColorable {n : ℕ} (hn :
       exact huv (hg_inj i (Finset.mem_filter.mpr ⟨hu, hu2⟩)
         (Finset.mem_filter.mpr ⟨hv, hv2⟩) hEq)
 
-/-- **Strengthened Critically `n`-Reduced Linear-Space Equivalence**: at every fixed order `1 ≤ n`,
+/-- **Critically `n`-Reduced Linear-Space Equivalence**: at every fixed order `1 ≤ n`,
 `n`-edge-colorability of all linear hypergraphs on `Fin n` is equivalent to `n`-edge-colorability
-of critically `n`-reduced linear spaces (`IsCriticallyOrderReduced`), sharpening the
-`(n - 1)`-reduced reduction of Kirchweger, Peitl, and Szeider (*SAT 2023*, Corollary 10). -/
+of critically `n`-reduced linear spaces (`IsCriticallyOrderReduced`), formalizing the
+critical-subgraph argument of Kirchweger, Peitl, and Szeider (*SAT 2023*, §3.4 & Corollary 10)
+with explicit `|C| ≥ n + 3` and `2 ≤ |e| ≤ n - 2` core invariants. -/
 theorem linearHypergraphEdgeColorable_iff_criticallyOrderReduced {n : ℕ} (hn : 1 ≤ n) :
     (∀ H : LinearHypergraph n, H.IsEdgeColorable n) ↔
       (∀ H : LinearHypergraph n, H.IsCriticallyOrderReduced → H.IsEdgeColorable n) := by

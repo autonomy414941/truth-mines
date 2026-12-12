@@ -23,11 +23,12 @@ gap of the **Erdős–Faber–Lovász Conjecture**:
    - **Line-Graph Quadratic-Overshoot Barrier**: In `H_{n, ⌊n/2⌋}`, the block edge has exact
      line-graph degree `⌊n/2⌋ * (n - ⌊n/2⌋)`, exceeding `n` for all `n ≥ 5` and growing as
      `⌊n² / 4⌋`, so Vizing/Brooks bounds `Δ(L(H)) + 1` overshoot `n` quadratically.
-   - **Infinite Fractional-vs-Integral Linear-Space Barrier (`H_{2t, 2t-3}`, `t ≥ 3`)**: For every
-     `t ≥ 3`, `H_{2t, 2t-3}` has exact integral chromatic index `χ'(H_{2t, 2t-3}) = 2t`, yet exact
-     fractional chromatic index `χ'_f(H_{2t, 2t-3}) = 2t - 2/3 = (6t - 2) / 3 ≤ 2t - 1` (certified
-     by a closed-form `3`-fold `(6t - 2)`-coloring and matching LP dual witness), proving an
-     infinite integrality gap beyond Kahn–Seymour (`χ'_f(H) ≤ n`, 1992).
+   - **Constant-Gap Fractional-vs-Integral Linear-Space Family (`H_{2t, 2t-3}`, `t ≥ 3`)**: For
+     every `t ≥ 3`, `H_{2t, 2t-3}` has exact integral chromatic index `χ'(H_{2t, 2t-3}) = 2t` and
+     exact fractional chromatic index `χ'_f(H_{2t, 2t-3}) = 2t - 2/3 = (6t - 2) / 3 = (2t - 1) + 1/3`
+     (certified by a closed-form `3`-fold `(6t - 2)`-coloring and matching LP dual witness),
+     establishing a constant additive integrality gap of `2/3` across infinitely many `n`-chromatic
+     linear spaces (with `⌈χ'_f(H_{2t, 2t-3})⌉ = 2t`).
 4. **Order-Seven Disjoint-Triples Extremality (`H_{7, 3 ≁ 3}`, *SAT 2023*, Theorem 20)**:
    Beyond the Theorem 18 threshold (`n ≥ 11`), `H_{7, 3 ≁ 3}` satisfies `χ'(H_{7, 3 ≁ 3}) = 7`.
 5. **Janzer–Nagy Combinatorial Nullstellensatz Orientation & Composite-Order Fermat Barrier (2021)**:
@@ -1397,9 +1398,10 @@ theorem evenBlockMinusThree_threeFold_isFractionalColorable {t : ℕ} (ht : 3 �
                     dsimp [q]; simp [hlt2]; omega
                   rw [hadd, hmod_add u.val 2 hu_lt_m]
 
-/-- **Master Infinite Fractional-vs-Integral Linear-Space Barrier**: for every `t ≥ 3`, the linear
-space `H_{2t, 2t-3}` on `2t` vertices has exact integral chromatic index `2t` yet exact fractional
-chromatic index `2t - 2/3 = (6t - 2) / 3 ≤ 2t - 1`. -/
+/-- **Exact Constant-Gap Fractional-vs-Integral Linear-Space Theorem**: for every `t ≥ 3`, the
+linear space `H_{2t, 2t-3}` on `2t` vertices has exact integral chromatic index `2t` and exact
+fractional chromatic index `(6t - 2) / 3 = 2t - 2/3 = (2t - 1) + 1/3` (ceiling `2t`, constant
+additive integrality gap `2/3`). -/
 theorem evenBlockMinusThree_exact_fractional_gap_barrier {t : ℕ} (ht : 3 ≤ t) :
     (evenBlockMinusThreeSpace t ht).IsEdgeColorable (2 * t) ∧
     ¬ (evenBlockMinusThreeSpace t ht).IsEdgeColorable (2 * t - 1) ∧

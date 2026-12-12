@@ -1,5 +1,5 @@
 import TruthMines.Frontier
-import TruthMines.ErdosFaberLovasz.ExtremalLinearSpacesAndMethodBarriers
+import TruthMines.ErdosFaberLovasz.CodimensionThreeColoringAndCoreRemainder
 
 /-!
 # Frontier Questions: The Erdős–Faber–Lovász and Berge–Füredi Conjectures
@@ -8,16 +8,23 @@ Registers the open frontier questions for the **Erdős–Faber–Lovász Conject
 Problem #19; settled asymptotically for sufficiently large `n` by Kang, Kelly, Kühn, Methuku, and
 Osthus, *Ann. of Math.* 198 (2023), 537–618, and computationally up to `n ≤ 12` by Romero and
 Alonso-Pecina (2014) and Kirchweger, Peitl, and Szeider (*SAT 2023*, Theorem 14), leaving the
-finite regime `n ≥ 13` open globally and `n ≥ 11` open in formal proof assistants), together with
-the **Berge–Füredi Conjecture** on neighborhood-span edge-coloring of linear hypergraphs:
+finite regime `n ≥ 13` open globally), together with the **Berge–Füredi Conjecture** on
+neighborhood-span edge-coloring of linear hypergraphs:
 
 1. `ErdosFaberLovaszConjecture`: the full all-order 1972 clique-union conjecture, paired with our
-   pure-kernel non-weakening equivalence (`erdosFaberLovaszConjecture_iff_criticallyOrderReduced`)
-   reducing all orders `n ≥ 1` to critically `n`-reduced linear spaces of order `n ≥ 6` whose core
-   `C` satisfies `|C| ≥ n + 3` and `2 ≤ |e| ≤ n - 2` for every `e ∈ C`.
+   strictly smaller non-weakening equivalence (`erdosFaberLovaszConjecture_iff_strictlyReducedCore`)
+   beyond Kirchweger–Peitl–Szeider (*SAT 2023*, §3.4 & Corollary 10): after our unconditional
+   search-free proof for `1 ≤ n ≤ 6` (`cliqueUnionColorableAt_up_to_six`) and codimension-three
+   large-edge coloring (`isEdgeColorable_of_exists_edge_card_ge_sub_three`), all orders `n ≥ 1`
+   reduce to strictly reduced linear spaces of order `n ≥ 7` with `2 ≤ |e| ≤ n - 4` on **every**
+   edge of `H`, core size `|C| ≥ n + 3`, at least one `(≥ 3)`-edge in `C`, small-edge
+   equal-cardinality concentration `|e|² ≤ sameCardDegreeIn C e` (`|e|² ≤ n`), and a `2`-edge in
+   `C` whenever `n ≤ 8`.
 2. `ErdosFaberLovaszOrderThirteenQuestion`: the smallest order (`n = 13`) remaining open in the
    published literature (open for `33 ≤ |E(H)| ≤ 54` after Kirchweger–Peitl–Szeider *SAT 2023*
-   Theorem 14), paired with its exact critical-core equivalence (`16 ≤ |C| ≤ 78`, `2 ≤ |e| ≤ 11`).
+   Theorem 14), paired with its strictly reduced core equivalence
+   (`orderThirteenQuestion_iff_no_strictlyReduced_core`: `16 ≤ |C| ≤ 78`, `2 ≤ |e| ≤ 9` on all
+   edges of `H`, `∃ e ∈ C, 3 ≤ |e|`, and small-edge concentration at size `2` or `3`).
 3. `BergeFurediLinearHypergraphConjecture`: `χ'(H) ≤ ζ(H) = max_{x ∈ V} |{x} ∪ ⋃_{e ∋ x} e|`,
    paired with the verified implication `bergeFuredi_implies_erdosFaberLovasz`.
 -/
@@ -48,8 +55,7 @@ def BergeFurediLinearHypergraphConjecture : Prop :=
   ∀ (n : ℕ), 1 ≤ n → ∀ H : LinearHypergraph n, H.IsEdgeColorable H.maxNeighborhoodSpan
 
 /-- Exact non-weakening equivalence reducing `ErdosFaberLovaszConjecture` across all orders `n ≥ 1`
-to `n`-edge-colorability of critically `n`-reduced linear spaces of order `n ≥ 6` whose core `C`
-satisfies `n + 3 ≤ |C|` and `2 ≤ |e| ≤ n - 2` for every core edge `e ∈ C`. -/
+to critically `n`-reduced linear spaces of order `n ≥ 6` (`IsCriticallyOrderReduced`). -/
 theorem erdosFaberLovaszConjecture_iff_criticallyOrderReduced :
     ErdosFaberLovaszConjecture ↔
       ∀ (n : ℕ), 6 ≤ n → ∀ H : LinearHypergraph n,
@@ -66,46 +72,58 @@ theorem erdosFaberLovaszConjecture_iff_criticallyOrderReduced :
         linearHypergraphEdgeColorable_iff_criticallyOrderReduced hn1]
       exact hcrit n hn6
 
-/-- Exact non-weakening reduction of `ErdosFaberLovaszOrderThirteenQuestion` to ruling out a
-non-`13`-colorable core `C` inside a linear space on `Fin 13` with `16 ≤ |C| ≤ 78`, minimum
-internal line-degree at least `13`, and `2 ≤ |e| ≤ 11` for every `e ∈ C`. -/
-theorem orderThirteenQuestion_iff_no_bounded_core_counterexample :
+/-- **Strictly Smaller Open Remainder Equivalence Beyond Kirchweger–Peitl–Szeider (§3.4)**:
+reduces `ErdosFaberLovaszConjecture` across all orders `n ≥ 1` to `n`-edge-colorability of strictly
+reduced linear spaces (`IsStrictlyReducedCore`) of order `n ≥ 7`, where every edge of `H` satisfies
+`2 ≤ |e| ≤ n - 4`, `n + 3 ≤ |C|`, `C` contains a `(≥ 3)`-edge, `C` contains a small edge
+(`|e|² ≤ n`) with `|e|² ≤ sameCardDegreeIn C e`, and `C` contains a `2`-edge whenever `n ≤ 8`. -/
+theorem erdosFaberLovaszConjecture_iff_strictlyReducedCore :
+    ErdosFaberLovaszConjecture ↔
+      ∀ (n : ℕ), 7 ≤ n → ∀ H : LinearHypergraph n,
+        H.IsStrictlyReducedCore → H.IsEdgeColorable n := by
+  constructor
+  · intro hefl n hn7 H _
+    have hn1 : 1 ≤ n := by omega
+    exact (cliqueUnionColorableAt_iff_linearHypergraphEdgeColorable hn1).mp (hefl n hn1) H
+  · intro hstrict n hn1
+    by_cases hn6 : n ≤ 6
+    · exact cliqueUnionColorableAt_up_to_six hn1 hn6
+    · have hn7 : 7 ≤ n := by omega
+      rw [cliqueUnionColorableAt_iff_linearHypergraphEdgeColorable hn1,
+        LinearHypergraph.linearHypergraphEdgeColorable_iff_strictlyReducedCore hn7]
+      exact hstrict n hn7
+
+/-- **Strictly Reduced Core Equivalence at Order Thirteen (`n = 13`)**: reduces
+`ErdosFaberLovaszOrderThirteenQuestion` to ruling out a non-`13`-colorable core `C` inside a linear
+space `H` on `Fin 13` where **every** edge of `H` satisfies `2 ≤ |e| ≤ 9` (excluding sizes
+`10, 11, 12, 13`), `16 ≤ |C| ≤ 78`, `C` has minimum internal line-degree `≥ 13`, `C` contains a
+`(≥ 3)`-edge, and `C` contains either a `2`-edge meeting `≥ 4` other `2`-edges of `C` or a `3`-edge
+meeting `≥ 9` other `3`-edges of `C`. -/
+theorem orderThirteenQuestion_iff_no_strictlyReduced_core :
     ErdosFaberLovaszOrderThirteenQuestion ↔
       ¬ ∃ (H : LinearHypergraph 13) (C : Finset (Finset (Fin 13))),
           H.IsLinearSpace ∧
+          (∀ e ∈ H.edges, 2 ≤ e.card ∧ e.card ≤ 9) ∧
           C ⊆ H.edges ∧
           16 ≤ C.card ∧
           C.card ≤ 78 ∧
           ¬ IsEdgeColorableOn C 13 ∧
           (∀ e ∈ C, 13 ≤ (edgeNeighborsIn C e).card) ∧
-          (∀ e ∈ C, 2 ≤ e.card ∧ e.card ≤ 11) ∧
+          (∃ e ∈ C, 3 ≤ e.card) ∧
+          (∃ e ∈ C, e.card * e.card ≤ 13 ∧ e.card * e.card ≤ sameCardDegreeIn C e) ∧
           (∀ e ∈ H.edges, e ∉ C → e.card = 2) := by
   unfold ErdosFaberLovaszOrderThirteenQuestion
   rw [cliqueUnionColorableAt_iff_linearHypergraphEdgeColorable (by decide)]
   constructor
-  · intro hall ⟨H, C, _, hCH, _, _, hCnot, _⟩
+  · intro hall ⟨H, C, _, _, hCH, _, _, hCnot, _⟩
     exact hCnot (isEdgeColorableOn_mono_subset hCH (hall H))
   · intro hno H
     by_contra hnot
-    rcases exists_minimal_nonColorable_core (by decide) H.edges hnot with
-      ⟨C, hCH, _, hCnot, hCdeg⟩
-    have hCge : ∀ e ∈ C, 2 ≤ e.card := fun e he => H.card_ge_two e (hCH he)
-    have hCinter : ∀ e ∈ C, ∀ f ∈ C, e ≠ f → (e ∩ f).card ≤ 1 :=
-      fun e he f hf hef => H.inter_card_le_one e (hCH he) f (hCH hf) hef
-    let Hcore := linearSpaceCompletionOfEdges C hCge hCinter
-    have hCHcore : C ⊆ Hcore.edges := subset_linearSpaceCompletionOfEdges C hCge hCinter
-    have hcard16 : 16 ≤ C.card :=
-      critical_core_card_ge_add_three (by decide) Hcore hCHcore hCnot hCdeg
-    have hcard78 : C.card ≤ 78 := by
-      have h78 : (13 : ℕ).choose 2 = 78 := by decide
-      rw [← h78]
-      exact le_trans (Finset.card_le_card hCHcore) Hcore.edges_card_le_choose_two
-    have hedgeBounds : ∀ e ∈ C, 2 ≤ e.card ∧ e.card ≤ 11 := by
-      intro e he
-      exact critical_core_edge_card_bounds (by decide) Hcore hCHcore hCdeg he
-    exact hno ⟨Hcore, C, isLinearSpace_linearSpaceCompletionOfEdges C hCge hCinter,
-      hCHcore, hcard16, hcard78, hCnot, hCdeg, hedgeBounds,
-      fun e he hnotC => card_eq_two_of_notMem_linearSpaceCompletionOfEdges C hCge hCinter he hnotC⟩
+    rcases LinearHypergraph.exists_strictlyReduced_nonColorable_core (n := 13) (by decide) hnot with
+      ⟨Hcore, C, hls, hbounds, hCH, hge16, hle78, hCnot, hCdeg, hex3, hexSmall, _, hcompl⟩
+    have h78 : (13 : ℕ).choose 2 = 78 := by decide
+    rw [h78] at hle78
+    exact hno ⟨Hcore, C, hls, hbounds, hCH, hge16, hle78, hCnot, hCdeg, hex3, hexSmall, hcompl⟩
 
 /-- The Berge–Füredi Conjecture strictly implies the Erdős–Faber–Lovász Conjecture across all
 orders `n ≥ 1`. -/
