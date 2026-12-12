@@ -82,3 +82,10 @@ covering-code bounds previously reported in public releases:
   formalized prior bounds, the refuted binary-rank-five split-radix kernel ansatz
   `SenarySevenTwoFiveBinaryRankKernelAnsatz`, and open frontier threshold questions on $K_6(7, 2)$
   and $K_{12}(6, 2)$.
+
+## Equality in the rounded partition bound
+
+[The equality criterion for radius $n-2$](RoundedEquality.md) relates optimal
+covering codes to strength-two orthogonal arrays of two consecutive orders.
+It yields $K_{16}(4,2)=87$ and $K_{20}(4,2)=135$, and excludes the lower
+endpoints of several other intervals in Kéri's tables.
