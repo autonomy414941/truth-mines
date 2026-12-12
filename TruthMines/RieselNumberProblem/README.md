@@ -7,7 +7,7 @@ Pure-kernel Lean 4 formalization of unconditional covering barriers, exact odd-s
 1. `TruthMines.RieselNumberProblem.OddSquareAndBaseRieselFamilies`
    - Core definitions (`IsRieselPrimeCoveringSet`, `IsBaseRieselNumber`, `IsBaseRieselPrimeCoveringSet`) and bridge `isRieselNumber_of_isRieselPrimeCoveringSet`.
    - Quadratic-reciprocity obstruction for odd squares (`mod_eight_eq_one_or_seven_of_dvd_odd_sq_riesel_odd_exp`: any odd prime dividing $m^2 \cdot 2^{2t+1} - 1$ satisfies $p \equiv \pm 1 \pmod 8$), forcing any covering set of an odd square to avoid $3$ and $5$ on odd exponents.
-   - Explicit 20-prime periodic covering set of exponent period $720$ proving `isRieselNumber_odd_sq_progression`: every root $m = \mathrm{oddSqRieselBaseRoot} + t \cdot \mathrm{oddSqRieselRootStep}$ satisfies $15 \mid m$, and every odd square $k = m^2$ is a Riesel number whose sequence terms $m^2 \cdot 2^n - 1$ are coprime to $15$ (never divisible by $3$ or $5$).
+   - Explicit 20-prime table (`oddSqRieselTable`) covering all **odd** exponents $n$ with period $720$, combined with difference-of-squares factorization $(m \cdot 2^r - 1)(m \cdot 2^r + 1)$ on all **even** exponents $n = 2r$, proving `isRieselNumber_odd_sq_progression`: every root $m = \mathrm{oddSqRieselBaseRoot} + t \cdot \mathrm{oddSqRieselRootStep}$ satisfies $15 \mid m$, and every odd square $k = m^2$ is a Riesel number whose sequence terms $m^2 \cdot 2^n - 1$ are coprime to $15$ (never divisible by $3$ or $5$).
    - Exact smallest base-$b$ Riesel numbers and strict minimality (`not_isBaseRieselNumber_*`) for $b = 20$ ($k^* = 8$), $b = 32$ ($k^* = 10$), and $b = 8$ ($k^* = 14$).
 
 2. `TruthMines.RieselNumberProblem.MinimumCoveringCardinalityBarrier`
