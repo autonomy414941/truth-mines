@@ -1,4 +1,5 @@
 import TruthMines.Frontier
+import TruthMines.HadamardMaximalDeterminant.MultiplierOrbits
 import TruthMines.HadamardMaximalDeterminant.PafObstructions
 import TruthMines.HadamardMaximalDeterminant.WitnessOrderOneHundredTwentyThree
 import TruthMines.HadamardMaximalDeterminant.WitnessOrderOneHundredThirtyFive
@@ -8,37 +9,10 @@ import TruthMines.HadamardMaximalDeterminant.WitnessOrderOneHundredFortyThree
 /-!
 # Named Frontier Questions for the Hadamard Maximal Determinant Problem (`n ≡ 3 mod 4`)
 
-Registers two formally certified new world-record lower bounds on the Hadamard maximal determinant
-at odd orders `n = 135` and `n = 139` (`n ≡ 3 [MOD 4]`, beyond Orrick's `maxdet` catalog cutoff
-`n ≤ 119` and the 2026 record update `arXiv:2608.22518v3` covering `n = 51` and `103 ≤ n ≤ 119`):
-
-* **Settled world-record lower bounds**:
-  - `HadamardMaxDetRecordOrderOneHundredThirtyFive`: explicit bordered bicirculant of order `135`
-    (`m = 67`, where `q = 33` has `q + 1 = 34` admitting no Hadamard/skew-Hadamard matrix for
-    Browne–Egan–Hegarty–Ó Catháin Proposition 28, and `2q^2 + 2q + 3` / `4q^2 + 4q + 3` skip `135`)
-    with certified `|det| ≥ recordBoundOneHundredThirtyFive` (`> 0.526327 · Ehlich(135)`, more than
-    doubling the best published general bounds `≤ 0.264 · Ehlich(135)`).
-  - `HadamardMaxDetRecordOrderOneHundredThirtyNine`: explicit bordered bicirculant of order `139`
-    (`m = 69`, where `q = 34` has `q + 1 = 35` odd) with certified
-    `|det| ≥ recordBoundOneHundredThirtyNine` (`> 0.556077 · Ehlich(139)`), strictly exceeding the
-    prior best `2344 · 136 ^ 68 ≈ 0.477008 · Ehlich(139)` from Đoković–Kotsireas (`arXiv:1408.6116`)
-    `(69, 31, 27, 24)` supplementary difference sets via Browne–Egan–Hegarty–Ó Catháin
-    (`arXiv:2104.06756`, Proposition 30, `M_2` with `r = -15`).
-
-* **Supporting infrastructure (not claimed as records)**:
-  - Order `123` (`WitnessOrderOneHundredTwentyThree`): Ehlich-admissible `±2`-PAF length-`61`
-    bordered bicirculant achieving `> 0.691432 · Ehlich(123)` (alongside Anottra's
-    `0.694270 · Ehlich(123)`, `doi:10.5281/zenodo.23453414`).
-  - Order `143` (`WitnessOrderOneHundredFortyThree`): length-`71` bordered bicirculant achieving
-    `> 0.517802 · Ehlich(143)` (where Goethals–Seidel's skew-Hadamard matrix of order `q + 1 = 36`
-    in Browne et al. Proposition 28 already reaches `4 · 140 ^ 54 · 156 ^ 17 ≈ 0.687840 · Ehlich(143)`).
-  - Length-`67` `EhlichAdmissible` pair (`ehlichAdmissiblePairLengthSixtySeven_paley`): settled in
-    pure kernel via the quadratic character modulo `67` (`a = b = χ_67` with `+1` at `0`, giving
-    `pafSum a a s = -2` at all `66` nonzero shifts).
-
-* **Open frontier question**:
-  - `HadamardMaxDetOrderOneHundredTwentyThreeFourFifthsEhlich`: does there exist a `123 × 123`
-    `{±1}` matrix `M` reaching `|det M| ≥ (4 / 5) · Ehlich(123)`?
+The order-123 witness in `MultiplierOrbits` settles the four-fifths question below.
+That module certifies exact determinants at thirteen orders, including improved
+bounds at orders 123, 135, 139 and 143. The earlier interval bounds and the
+length-67 Paley construction remain available under their original names.
 -/
 
 set_option autoImplicit false
@@ -87,7 +61,7 @@ theorem ehlichAdmissiblePairLengthSixtySeven_paley :
    signVecOfBools_isSign 67 paleyBoolsSixtySeven,
    ehlichAdmissible_paleySixtySeven⟩
 
-/-! ## Settled World-Record Lower Bounds -/
+/-! ## Earlier Lower Bounds -/
 
 /-- **Order-`135` Hadamard Maximal Determinant Record:**
 There exists a `135 × 135` sign matrix with `|det M| ≥ recordBoundOneHundredThirtyFive >
@@ -131,7 +105,7 @@ theorem hadamardMaxDetRecordOrderOneHundredThirtyNine_proved :
    strictlyBeatsDjokovicKotsireasBound_oneHundredThirtyNine,
    strictlyBeatsPriorGeneralBounds_oneHundredThirtyNine⟩
 
-/-! ## Open Frontier Question -/
+/-! ## Four Fifths of the Ehlich Bound -/
 
 /-- **Four-Fifths Ehlich Ratio Question at Order `123`:**
 Does there exist a `123 × 123` `{±1}` matrix `M` satisfying `|det M| ≥ (4 / 5) · Ehlich(123)`
@@ -142,5 +116,51 @@ def HadamardMaxDetOrderOneHundredTwentyThreeFourFifthsEhlich : Prop :=
   ∃ M : Matrix (Fin 123) (Fin 123) ℤ,
     IsSignMatrix M ∧
     16 * ehlichSquaredNumerator 123 ≤ 25 * ehlichSquaredDenominator * M.det.natAbs ^ 2
+
+/-- The order-123 multiplier construction attains more than four fifths of E(123). -/
+theorem hadamardMaxDetOrderOneHundredTwentyThreeFourFifthsEhlich_proved :
+    HadamardMaxDetOrderOneHundredTwentyThreeFourFifthsEhlich := by
+  refine ⟨order123.matrix, order123.isSign, ?_⟩
+  have h := ehlichRatio_of_check (n := 123) (ratioNum := 4) (ratioDen := 5)
+    (bound := order123.determinant) rfl rfl
+  exact h.le.trans_eq (congrArg (fun d => 25 * ehlichSquaredDenominator * d ^ 2)
+    order123_certified.1.symm)
+
+/-! ## Comparison with previous constructions -/
+
+/-- The new determinant exceeds Anottra's published value (Zenodo 23453414) by over 15%. -/
+theorem order123_beats_anottra :
+    115 * 160486245645539829645427212635710315908626709983623994571106810747482570425015123391583910308213334043926437203336382166761209856 <
+      100 * order123.matrix.det.natAbs := by
+  refine lt_of_lt_of_eq ?_ (congrArg (100 * ·) order123_certified.1.symm)
+  decide +kernel
+
+/-- At order 131 the positive nonzero lags are precisely the nonzero multiples
+of five, and the determinant admits a short factorization. -/
+theorem order131_factorization :
+    order131.matrix.det.natAbs = 960 * 180 ^ 4 * 128 ^ 60 := by
+  exact order131_certified.1.trans (by rfl)
+
+/-- Improvement by over 50% on the previous certified order-135 bound. -/
+theorem order135_beats_interval_bound :
+    3 * recordBoundOneHundredThirtyFive < 2 * order135.matrix.det.natAbs := by
+  refine lt_of_lt_of_eq ?_ (congrArg (2 * ·) order135_certified.1.symm)
+  decide +kernel
+
+/-- Improvement by over 25% on the previous certified order-139 bound. -/
+theorem order139_beats_interval_bound :
+    5 * recordBoundOneHundredThirtyNine < 4 * order139.matrix.det.natAbs := by
+  refine lt_of_lt_of_eq ?_ (congrArg (4 * ·) order139_certified.1.symm)
+  decide +kernel
+
+/-- Compare with Browne, Egan, Hegarty and Ó Catháin, Proposition 28,
+at q = 31, 35, 39. All three improvements exceed 7%. -/
+theorem beat_skew_hadamard_bounds :
+    107 * (4 * 124 ^ 48 * 140 ^ 15) < 100 * order127.matrix.det.natAbs ∧
+    107 * (4 * 140 ^ 54 * 156 ^ 17) < 100 * order143.matrix.det.natAbs ∧
+    107 * (4 * 156 ^ 60 * 172 ^ 19) < 100 * order159.matrix.det.natAbs := by
+  refine ⟨lt_of_lt_of_eq ?_ (congrArg (100 * ·) order127_certified.1.symm),
+    lt_of_lt_of_eq ?_ (congrArg (100 * ·) order143_certified.1.symm),
+    lt_of_lt_of_eq ?_ (congrArg (100 * ·) order159_certified.1.symm)⟩ <;> decide +kernel
 
 end TruthMines.HadamardMaximalDeterminant
