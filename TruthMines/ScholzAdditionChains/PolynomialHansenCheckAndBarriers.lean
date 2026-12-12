@@ -10,32 +10,35 @@ import TruthMines.ScholzAdditionChains.BrauerAndHansenMersenneLifts
 This module establishes three machine-verified structural and computational obstructions for
 first-order constructive methods toward **Scholz's Conjecture on Addition Chains**:
 
-1. **Exact `O(r^2)` Dynamic-Programming Characterization of Hansen `ℓ⁰` Chains**:
+1. **Exact Dynamic-Programming Characterization of Hansen `ℓ⁰` Chains**:
    - `checkHansenChainBool_eq_true_iff`: for every strictly increasing addition chain `c` for `n`,
      `checkHansenChainBool c = true ↔ ∃ u : List Bool, IsHansenUnderlinedChain c u n`.
    - Certifies (`decide +kernel`) that Knuth's minimal non-Brauer number `12,509` admits a
      length-`17` Hansen chain (`hansenChainLength 12509 ≤ 17`, hence
      `chainLength (2^12509 - 1) ≤ 12525`).
-2. **Failure of Hansen's `ℓ⁰` Method on All 16 Clift Optimal Chains of `n = 5,784,689`**:
-   - `clift_sixteen_chains_valid_and_nonHansen`: all `16` length-`27` optimal addition chains for
-     `n = 5,784,689` (Clift 2005/2011) are certified strictly increasing addition chains
-     (`chainLength 5784689 ≤ 27`), and **none** of the `16` admits any valid Hansen underlining
-     (`∀ c ∈ cliftSixteenChains, ∀ u, ¬ IsHansenUnderlinedChain c u 5784689`).
-3. **Clift's Parallel-Diamond Critical-Path Obstruction on Addition Multigraphs (`n = 32,428,466,573`)**:
-   - Generalizes Brauer (1939) and Hansen (1959) to arbitrary carry-free edge-labeled addition
-     multigraphs (where the `n` source-to-sink bit-paths carry distinct edge-label sums covering
-     `{0, ..., n - 1}`).
+2. **Non-Hansen Certification on Clift's 16 Listed Length-`27` Chains for `n = 5,784,689`**:
+   - `clift_sixteen_chains_valid_and_nonHansen`: certifies `chainLength 5784689 ≤ 27` and verifies
+     that all `16` listed length-`27` addition chains in `cliftSixteenOptimalChains` for
+     `n = 5,784,689` are strictly increasing addition chains admitting no valid Hansen underlining
+     (`∀ c ∈ cliftSixteenOptimalChains, ∀ u, ¬ IsHansenUnderlinedChain c u 5784689`). (Optimality
+     `chainLength 5784689 = 27` and exhaustiveness of the `16`-chain list are external enumeration
+     results of Clift 2005/2011 and are not claimed as kernel theorems here.)
+3. **Carry-Free DAG Doubling-Budget Obstruction on `cliftMonsterChain` (`n = 32,428,466,573`)**:
+   - Generalizes Brauer (1939) and Hansen (1959) to carry-free bit-path labelings
+     (`IsCarryFreeDAGLabeling`) of formal addition-chain DAGs (where `n` source-to-sink bit-paths
+     carry distinct edge-label sums covering `{0, ..., n - 1}`).
    - Proves that whenever two path-incomparable vertex subsets each carry a reconvergent diamond
-     (forcing positive outgoing edge labels in each subset), the total vertex doubling budget is
-     strictly at least `n` (`> n - 1`), and instantiates this obstruction on the **unique** addition
-     multigraph of Clift's length-`41` chain for `32,428,466,573`.
+     (forcing positive outgoing edge labels in each subset), the total vertex doubling budget in
+     that carry-free labeling model is at least `n` (`> n - 1`), and instantiates this obstruction
+     across all formal summand-pair DAG orientations of the fixed length-`41` chain
+     `cliftMonsterChain` for `32,428,466,573`.
 -/
 
 set_option autoImplicit false
 
 namespace TruthMines.ScholzAdditionChains
 
-/-! ## Section A: Exact `O(r^2)` Dynamic Programming Decision Theorem for Hansen `ℓ⁰` Chains -/
+/-! ## Section A: Exact Dynamic-Programming Decision Theorem for Hansen `ℓ⁰` Chains -/
 
 /-- Structural bounded existential check over `0 ≤ k < limit`. -/
 def anyBelow : ℕ → (ℕ → Bool) → Bool
@@ -121,15 +124,15 @@ theorem canUseUnderlinedAt_iff (c : List ℕ) (i uIdx : ℕ) :
 def hansenSurviving (c : List ℕ) (i : ℕ) (active : List ℕ) : List ℕ :=
   active.filter (fun uIdx => canUseUnderlinedAt c i uIdx)
 
-/-- Forward `O(r^2)` DP computing all reachable `maxUnderlinedBefore u (m + 1)` values after
-validating steps `1..m`. -/
+/-- Forward dynamic-programming pass computing all reachable `maxUnderlinedBefore u (m + 1)`
+indices after validating steps `1..m`. -/
 def hansenActiveAt (c : List ℕ) : ℕ → List ℕ
   | 0 => [0]
   | m + 1 =>
       let surv := hansenSurviving c (m + 1) (hansenActiveAt c m)
       if surv.isEmpty then [] else (m + 1) :: surv
 
-/-- Exact `O(r^2)` Boolean decision procedure for Hansen's `ℓ⁰` underlined-chain property. -/
+/-- Exact polynomial-time Boolean decision procedure for Hansen's `ℓ⁰` underlined-chain property. -/
 def checkHansenChainBool (c : List ℕ) : Bool :=
   if c.length ≤ 1 then
     true
@@ -387,8 +390,10 @@ theorem scholz_bound_at_minimal_nonBrauer :
   have hMers := hansen_mersenne_underlined_bound (n := 12509) (by decide)
   exact ⟨hHLen, by omega⟩
 
-/-- All `16` optimal length-`27` addition chains for Clift's minimal non-Hansen number `5,784,689`
-(Clift, *Computing* 91 (2011), 265–284). -/
+/-- The `16` length-`27` addition chains listed by Clift for `5,784,689`
+(Clift, *Computing* 91 (2011), 265–284, where external branch-and-bound search identifies them as
+all optimal chains for `5,784,689`; here we verify validity, length `27`, and non-Hansenness of
+each listed chain). -/
 def cliftSixteenOptimalChains : List (List ℕ) :=
   [ [1, 2, 4, 8, 16, 32, 64, 128, 256, 512, 1024, 2048, 4096, 8192, 16384, 16385, 16401, 32768, 49169, 81937, 98322, 180259, 360518, 721036, 1442072, 2884144, 2900545, 5784689],
     [1, 2, 4, 8, 16, 32, 64, 128, 256, 512, 1024, 2048, 4096, 8192, 16384, 16385, 16401, 32768, 49169, 81937, 98322, 180259, 360518, 721036, 1442072, 2884144, 5768288, 5784689],
@@ -415,10 +420,10 @@ theorem cliftSixteenOptimalChains_audit_bool :
           !checkHansenChainBool c) = true := by
   decide +kernel
 
-/-- **Certified Non-Hansen Obstruction on All 16 Clift Optimal Chains of `5,784,689`**:
-Every chain `c ∈ cliftSixteenOptimalChains` is a valid strictly increasing length-`27` addition
-chain for `5,784,689` (`chainLength 5784689 ≤ 27`), and **none** of the `16` chains admits any
-Hansen underlining `u : List Bool`. -/
+/-- **Certified Non-Hansen Obstruction on Clift's 16 Listed Length-`27` Chains for `5,784,689`**:
+Establishes the upper bound `chainLength 5784689 ≤ 27` and verifies that every listed chain
+`c ∈ cliftSixteenOptimalChains` is a valid strictly increasing length-`27` addition chain for
+`5,784,689` admitting no Hansen underlining `u : List Bool`. -/
 theorem clift_sixteen_chains_valid_and_nonHansen :
     chainLength 5784689 ≤ 27 ∧
       ∀ c ∈ cliftSixteenOptimalChains,
@@ -680,8 +685,8 @@ theorem incomparable_branches_doubling_budget_obstruction
       exact le_trans hPosB (Finset.sum_le_sum_of_subset hBSub)
   omega
 
-/-- Clift's length-`41` addition chain for `n = 32,428,466,573` whose unique addition multigraph
-cannot admit any `(n - 1)`-doubling carry-free bit-path labeling. -/
+/-- Clift's fixed length-`41` addition chain for `n = 32,428,466,573`, whose unique summand-pair
+multigraph (within this fixed chain) admits no `(n - 1)`-doubling carry-free bit-path labeling. -/
 def cliftMonsterChain : List ℕ :=
   [ 1, 2, 4, 6, 12, 24, 48, 96, 192, 384, 396, 397, 768, 793, 1536, 3072, 3865,
     7730, 15460, 30920, 61840, 123680, 247360, 494720, 989440, 1978880, 3957760,
@@ -778,12 +783,12 @@ theorem exists_branch_from {leftSrc rightSrc : ℕ → ℕ} {i u v : ℕ} (hi : 
   · refine ⟨true, by dsimp [edgeSource]; exact hR, fun p hp => ?_⟩
     exact IsBitPathTo.stepRight hi (hR.symm ▸ hp)
 
-/-- **Clift's `32,428,466,573` Unique-Multigraph Doubling-Budget Obstruction Theorem**:
+/-- **Carry-Free DAG Doubling-Budget Obstruction on `cliftMonsterChain` (`32,428,466,573`)**:
 `cliftMonsterChain` is a strictly increasing addition chain of length `41` for `32,428,466,573`
-with a unique underlying addition multigraph; for **every** formal DAG orientation
-`(leftSrc, rightSrc)` and **every** carry-free bit-path labeling `edgeLabel` on `cliftMonsterChain`,
-the total vertex doubling budget satisfies `32428466573 ≤ ∑_{u < 41} vertexDoublingDemand u`
-(strictly exceeding the Scholz–Hansen budget `32428466573 - 1 = 32428466572`). -/
+whose steps each have a unique unordered summand pair; for **every** formal summand-pair DAG
+orientation `(leftSrc, rightSrc)` of this fixed chain and **every** carry-free bit-path labeling
+`edgeLabel` (`IsCarryFreeDAGLabeling`), the total vertex doubling demand satisfies
+`32428466573 ≤ ∑_{u < 41} vertexDoublingDemand u` (strictly exceeding `32428466573 - 1`). -/
 theorem clift_thirtyTwoBillion_unique_dag_doubling_obstruction :
     IsStrictAdditionChain cliftMonsterChain 32428466573 ∧
       cliftMonsterChain.length - 1 = 41 ∧

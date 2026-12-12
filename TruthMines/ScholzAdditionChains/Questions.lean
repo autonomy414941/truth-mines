@@ -15,12 +15,14 @@ Conjecture on Addition Chains** (*Jahresber. Deutsch. Math.-Verein.* 47 (1937), 
   Hansen numbers (`chainLength n = hansenChainLength n`), all `2^k`, and all `2^a + 2^b` (`b < a`),
   and Schönhage's 1975 strict integer potential lower bound `4 * m * 6^s < 5 * 2^r * 5^s` with
   `binaryPopcount m ≤ 2^s`.
-* `HansenPolynomialDecisionAndMultigraphBarriers` (settled): exact `O(r^2)` dynamic-programming
+* `HansenPolynomialDecisionAndMultigraphBarriers` (settled): exact dynamic-programming decision
   equivalence `checkHansenChainBool c = true ↔ ∃ u, IsHansenUnderlinedChain c u n`, rescue of
-  Knuth's minimal non-Brauer number `12,509` (`chainLength (2^12509 - 1) ≤ 12525`), refutation of
-  Hansen's `ℓ⁰` method across all `16` Clift length-`27` optimal chains for `5,784,689`, and the
-  general incomparable-branch carry-free DAG doubling-budget obstruction instantiated on the unique
-  addition multigraph of Clift's length-`41` chain for `32,428,466,573`.
+  Knuth's minimal non-Brauer number `12,509` (`chainLength (2^12509 - 1) ≤ 12525`), upper bound
+  `chainLength 5784689 ≤ 27` together with non-Hansen certification across all `16` listed
+  length-`27` chains in `cliftSixteenOptimalChains` for `5,784,689`, and the incomparable-branch
+  carry-free bit-path DAG doubling-budget obstruction (`IsCarryFreeDAGLabeling`) across all
+  summand-pair orientations of the fixed length-`41` chain `cliftMonsterChain` for
+  `32,428,466,573`.
 * `CliftFortySevenObstructionAndNineMillionMersenneBound` (settled): universal general-to-strict
   addition-chain compression preserving all entries `≤ n`, exact evaluation `chainLength 47 = 8`,
   proof that no optimal addition chain for `47` contains both `11` and `24` (whereas Clift's
@@ -86,12 +88,13 @@ theorem brauerHansenAndSchonhageMersenneBounds_proved :
         subst hmEq
         simp [hOne, smallStepCount]⟩⟩
 
-/-- **Theorem B (Polynomial-Time Hansen `ℓ⁰` Decision Algorithm and Multigraph Method Obstructions)**:
-exact `O(r^2)` dynamic-programming decision equivalence for Hansen chains, certification of Knuth's
-minimal non-Brauer number `12,509` (`chainLength (2^12509 - 1) ≤ 12525`), refutation of Hansen's
-method across all `16` Clift length-`27` optimal chains for `5,784,689`, and the general
-incomparable-branch carry-free DAG doubling-budget obstruction instantiated on the unique addition
-multigraph of Clift's length-`41` chain for `32,428,466,573`. -/
+/-- **Theorem B (Polynomial-Time Hansen `ℓ⁰` Decision Equivalence and Carry-Free DAG Barriers)**:
+exact dynamic-programming decision equivalence for Hansen chains, certification of Knuth's
+minimal non-Brauer number `12,509` (`chainLength (2^12509 - 1) ≤ 12525`), upper bound
+`chainLength 5784689 ≤ 27` with non-Hansen certification across the `16` listed length-`27` chains
+in `cliftSixteenOptimalChains`, and the incomparable-branch carry-free bit-path DAG
+doubling-budget obstruction (`IsCarryFreeDAGLabeling`) across all summand-pair orientations of the
+fixed length-`41` chain `cliftMonsterChain` for `32,428,466,573`. -/
 @[open_question, search_keys "Hansen addition chain" "5784689" "12509"
   "32428466573" "Neill Clift Scholz-Brauer"]
 def HansenPolynomialDecisionAndMultigraphBarriers : Prop :=

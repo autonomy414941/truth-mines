@@ -1,7 +1,7 @@
 ---
 status: active
 related: [scholz-conjecture-addition-chains]
-summary: Pure-kernel Lean 4 formalization of Brauer and Hansen Mersenne chain lifts, Schonhage's strict integer potential lower bound, an exact O(r^2) Hansen decision algorithm, Clift's multigraph and m = 47 building-block obstructions, and the symbolic n = 9,307,543 Mersenne bound l(2^9307543 - 1) <= 9,307,570.
+summary: Pure-kernel Lean 4 formalization of Brauer and Hansen Mersenne chain lifts, Schonhage's strict integer potential lower bound, an exact dynamic-programming Hansen decision procedure, carry-free DAG and m = 47 building-block obstructions on Clift's chains, and the symbolic n = 9,307,543 Mersenne bound l(2^9307543 - 1) <= 9,307,570.
 ---
 
 # Scholz's Conjecture on Addition Chains
@@ -14,28 +14,33 @@ $$\ell(2^n - 1) \le n - 1 + \ell(n).$$
 In `TruthMines/ScholzAdditionChains/`, we formalize the classical constructive upper-bound
 hierarchy $\ell(n) \le \ell^0(n) \le \ell^*(n)$ of Brauer (1939) and Hansen (1959), Schönhage's
 (1975) strict integer potential lower bound $4 m \cdot 6^s < 5 \cdot 2^r \cdot 5^s$ with binary
-popcount control $\nu(m) \le 2^s$, an exact $O(r^2)$ dynamic-programming decision procedure for
-Hansen's $\ell^0$ underlined chains, and three machine-verified structural obstructions and
+popcount control $\nu(m) \le 2^s$, an exact polynomial-time dynamic-programming decision procedure
+for Hansen's $\ell^0$ underlined chains, and three machine-verified structural obstructions and
 higher-order Mersenne constructions discovered by Neill M. Clift (2009–2011).
 
 ## Verified obstructions
 
-- **Complete failure of Hansen's $\ell^0$ method across all $16$ optimal chains of $n = 5{,}784{,}689$.**
+- **Non-Hansen certification across Clift's $16$ listed length-$27$ chains for $n = 5{,}784{,}689$.**
   Using the kernel-proved equivalence `checkHansenChainBool_eq_true_iff`, we certify that Knuth's
   minimal non-Brauer number $12{,}509$ admits a length-$17$ Hansen underlining
-  ($\ell(2^{12509} - 1) \le 12{,}525$), whereas all $16$ length-$27$ optimal addition chains for
-  Clift's minimal non-Hansen integer $5{,}784{,}689$ (`clift_sixteen_chains_valid_and_nonHansen`)
-  admit **zero** valid Hansen underlinings. Thus no direct application of Hansen's 1959 theorem to
-  an optimal chain of $n$ can establish Scholz's inequality for all $n$.
-- **Parallel-diamond critical-path doubling-budget obstruction on carry-free addition multigraphs ($n = 32{,}428{,}466{,}573$).**
-  Generalizing Brauer's and Hansen's constructions to arbitrary carry-free bit-path labelings of an
-  addition-chain DAG (`IsCarryFreeDAGLabeling`, where the source-to-sink bit-paths carry distinct
+  ($\ell(2^{12509} - 1) \le 12{,}525$), establish the upper bound $\ell(5{,}784{,}689) \le 27$, and
+  verify that all $16$ listed length-$27$ addition chains in `cliftSixteenOptimalChains` for
+  $5{,}784{,}689$ (`clift_sixteen_chains_valid_and_nonHansen`) admit **zero** valid Hansen
+  underlinings. Combined with Clift's external branch-and-bound enumeration (*Computing* 91 (2011),
+  265–284) showing $\ell(5{,}784{,}689) = 27$ and exhaustiveness of those $16$ chains (neither of
+  which is proved in the kernel here), Hansen's 1959 theorem cannot be applied directly to an
+  optimal chain of $5{,}784{,}689$.
+- **Parallel-diamond carry-free DAG doubling-budget obstruction on `cliftMonsterChain` ($n = 32{,}428{,}466{,}573$).**
+  Generalizing Brauer's and Hansen's constructions to carry-free bit-path labelings of a formal
+  addition-chain DAG (`IsCarryFreeDAGLabeling`, where $n$ source-to-sink bit-paths carry distinct
   edge-label sums reaching $n - 1$), `incomparable_branches_doubling_budget_obstruction` proves
   that any two path-incomparable non-sink vertex subsets each carrying positive doubling demand
-  force the total vertex doubling budget to be at least $n$ (strictly exceeding $n - 1$). On
-  Clift's length-$41$ chain for $32{,}428{,}466{,}573$, every step $1 \le i \le 41$ has a unique
-  unordered summand pair, and the path-incomparable reconvergent branches $\{14\}$ and $\{10, 11\}$
-  obstruct **every** carry-free labeling on its unique multigraph
+  force the total vertex doubling demand in that carry-free labeling model to be at least $n$
+  (strictly exceeding $n - 1$). On the fixed length-$41$ chain `cliftMonsterChain` for
+  $32{,}428{,}466{,}573$ (sourced from Clift's external search), every step $1 \le i \le 41$ within
+  this fixed chain has a unique unordered summand pair, and the path-incomparable reconvergent
+  branches $\{14\}$ and $\{10, 11\}$ obstruct **every** `IsCarryFreeDAGLabeling` across all
+  summand-pair orientations of `cliftMonsterChain`
   (`clift_thirtyTwoBillion_unique_dag_doubling_obstruction`).
 - **Impossible optimal building-block exponents at $m = 47$ and Clift's symbolic $n = 9{,}307{,}543$ strict-gap chain.**
   Universal chain compression (`strictAdditionChain_compression`) and exhaustive waypoint-pruned
@@ -53,14 +58,15 @@ higher-order Mersenne constructions discovered by Neill M. Clift (2009–2011).
 ## Open hypotheses
 
 - **Global Scholz inequality $\ell(2^n - 1) \le n - 1 + \ell(n)$ (`ScholzMersenneAdditionChainConjecture`).**
-  Proving Scholz's inequality for general non-Hansen integers requires chain transformations that
-  do not preserve the underlying addition multigraph of an optimal chain for $n$ (as demonstrated
-  by $n = 5{,}784{,}689$ and the unique-multigraph barrier at $32{,}428{,}466{,}573$).
+  Establishing Scholz's inequality for general integers requires constructions beyond direct
+  carry-free bit-path labelings (`IsCarryFreeDAGLabeling`, subsuming Brauer star and Hansen
+  underlined lifts) on a single chain for $n$, as illustrated on `cliftMonsterChain` at
+  $n = 32{,}428{,}466{,}573$ and by the shifted-block reorganization at $m = 47$.
 - **Pure-kernel discharge of $\ell(9{,}307{,}543) \ge 29$ (`StrictScholzInequalityAtNineMillionWitness`).**
   Combining Schönhage/Thurber–Clift branch-and-bound pruning certificates in the pure kernel to
   discharge $29 \le \ell(9{,}307{,}543)$ would unconditionally settle
   $\ell(2^{9307543} - 1) < 9{,}307{,}543 - 1 + \ell(9{,}307{,}543)$ inside `TruthMines`, formally
   refuting universal equality in Knuth's *TAOCP* Vol. 2, §4.6.3, Exercise 43.
 - **Infinitude of non-Hansen numbers $\ell(n) < \ell^0(n)$ (`InfinitelyManyNonHansenNumbersConjecture`).**
-  Constructing an infinite parametric family of integers $n$ whose optimal addition chains are
-  provably exhausted by parallel-diamond multigraphs with `checkHansenChainBool c = false`.
+  Proving unconditionally (including pure-kernel lower-bound and coverage certificates) that
+  infinitely many integers $n$ satisfy $\ell(n) < \ell^0(n)$.
