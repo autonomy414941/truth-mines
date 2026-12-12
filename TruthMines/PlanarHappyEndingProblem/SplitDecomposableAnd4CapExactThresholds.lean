@@ -2,11 +2,11 @@ import TruthMines.PlanarHappyEndingProblem.ProjectiveRootAndResidualTransfer
 import Mathlib.Data.Nat.Choose.Sum
 
 /-!
-# Constructive Lower Bounds, Exact Split-Polygon and Decomposable Happy Ending Thresholds,
-# Small Exact Values, and the Decomposable Four-Cap Threshold
+# Constructive Lower Bounds, Exact Split-Polygon and Contiguously Decomposable Thresholds,
+# Arbitrary Deep-Below Partitions, and Small Exact Erdős–Szekeres Values
 
-This module establishes the sharp constructive lower bounds and exact structural thresholds
-for the planar Happy Ending problem:
+This module establishes constructive lower-bound witnesses, exact split-polygon thresholds,
+and decomposability structure theorems for the planar Happy Ending problem:
 
 1. **Slope-Separated Block Concatenations (`deepBelowConcat` and `cupArcAppend`)**:
    - Explicit planar point configurations `esCapCupBlock p q` of size `(p + q).choose p` avoiding
@@ -16,20 +16,21 @@ for the planar Happy Ending problem:
 2. **Moshkovitz–Shapira Bounding-Box Down-Sets and Split-Polygon Thresholds**:
    - One-sided down-set cardinality bound (`card_boundedDownSets_le`) in `[a - 2] × [u - 2]` with
      bounding-box sum `≤ k - 1`, evaluated in closed form (`boundedDownSets_sum_eq_splitThresholdCount`),
-     giving the three-parameter upper bounds (`OrderedTripleColoring.split_threshold_upper_bound`,
-     `planar_split_upper_bound`) `N ≤ ∑_{i = k - a + 2}^u (k - 2).choose (i - 2)` and diagonal
-     exactness `ES_split(k) = 2^(k - 2) + 1` (`es_split_exact_all_k`, `ES_split(7) = 33`), with an
-     explicit `2^(k - 2)`-point ordered planar witness satisfying `¬ HasPlanarSplitKGon cfg k` and
-     `¬ HasConvexNGon k cfg.pointFinset`.
-3. **Complete Pure-Kernel Proof of the Decomposable Happy Ending Theorem**:
-   - Every decomposable planar point set of more than `∑_{i = k - a + 2}^u (k - 2).choose (i - 2)`
-     points contains an `a`-cap, a `u`-cup, or `k` points in convex position, and every
-     `esRangeConfig m iMin cnt` is itself `IsDecomposable`, yielding exactness
-     `g_decomp(k) = 2^(k - 2) + 1` (`g_decomp(7) = 33`) within the decomposable class.
-4. **Decomposable Four-Cap Exact Threshold and Small Exact Erdős–Szekeres Values**:
-   - Exact decomposable 4-cap threshold `M_{n,decomp}(4, n) = (n - 1).choose 2 + 1` for all `n ≥ 4`
-     (with an explicit `IsDecomposable` witness of size `(n - 1).choose 2 + 1` satisfying
-     `AvoidsCapCupGon n 4 n`), together with `ES(3) = 3` and Klein's `ES(4) = 5`.
+     giving `OrderedTripleColoring.split_threshold_upper_bound`, `planar_split_upper_bound`, and
+     diagonal exactness `ES_split(k) = 2^(k - 2) + 1` (`es_split_exact_all_k`, `es_split_7_exact_33`).
+3. **Contiguous-Split vs. Full Baek–Balko Arbitrary Deep-Below Decomposability**:
+   - Proves exact Erdős–Tuza–Valtr and diagonal thresholds (`contiguouslyDecomposable_happy_ending_etv`,
+     `contiguouslyDecomposable_happy_ending_exact_all_k`) for the contiguous abscissa-split class
+     `IsContiguouslyDecomposable`, and proves that every `esRangeConfig` witness lies in this class.
+   - Formalizes Baek–Balko (SoCG 2025, §4) arbitrary non-contiguous deep-below partitions
+     (`IsDeepBelowPartition`, `IsDeepBelowDecomposable`), proves `IsContiguouslyDecomposable → IsDeepBelowDecomposable`,
+     proves the interleaved convex-combination theorem (`hasConvexNGon_of_deepBelow_cup_cap`), and
+     constructs an explicit 5-point configuration (`nonContiguousDeepBelowConfig`) strictly separating
+     `IsDeepBelowDecomposable` from `IsContiguouslyDecomposable`.
+4. **Small Exact Erdős–Szekeres Values and Constructive 4-Cap Lower Witnesses**:
+   - `es_3_exact` (`ES(3) = 3`), Klein's `es_4_exact` (`ES(4) = 5`), and
+     `erdos_tuza_valtr_4cap_lower_bound` (matching the unrestricted 4-cap upper bound proved in
+     `Unrestricted4CapAndBlockCompression.lean`).
 -/
 
 namespace TruthMines.PlanarHappyEndingProblem
@@ -1057,7 +1058,7 @@ theorem erdos_szekeres_lower_bound_all_k (k : ℕ) (hk : 3 ≤ k) :
   exact hNoGon (hForce cfg.pointFinset cfg.generalPosition_pointFinset (by rw [hCard]))
 
 /-- **Explicit Planar Heptagon-Free Witness of Cardinality Thirty-Two** (`ES(7) ≥ 33`). -/
-theorem heptagon_lower_bound_thirty_two :
+theorem heptagon_lower_bound_32 :
     ∃ S : Finset Point, GeneralPosition S ∧ S.card = 32 ∧ ¬ HasConvexNGon 7 S ∧
       ¬ ErdosSzekeresForcing 7 32 := by
   simpa using erdos_szekeres_lower_bound_all_k 7 (by omega)
@@ -2384,7 +2385,7 @@ theorem es_split_exact_all_k (k : ℕ) (hk : 3 ≤ k) :
       exact Finset.mem_image_of_mem cfg₀.pts (Finset.mem_univ (i.cast hSize.symm))
 
 /-- **Exact Split-Polygon Heptagon Threshold (`ES_split(7) = 33`)**. -/
-theorem es_split_heptagon_exact_thirty_three :
+theorem es_split_7_exact_33 :
     (∀ (N : ℕ) (cfg : OrderedPlanarConfig N), 33 ≤ N → HasPlanarSplitKGon cfg 7) ∧
     (∃ cfg : OrderedPlanarConfig 32,
       ¬ HasPlanarSplitKGon cfg 7 ∧ ¬ HasConvexNGon 7 cfg.pointFinset) := by
@@ -2453,23 +2454,23 @@ lemma hasNegSplit_iff_reflectVertical {N : ℕ} (cfg : OrderedPlanarConfig N) (m
   unfold HasNegSplit HasPosSplit
   simp only [cupTriple_reflectVertical_iff, capTriple_reflectVertical_iff]
 
-/-- Inductive class of **decomposable** ordered planar configurations (Baek–Balko 2025, Def. 7). -/
-inductive IsDecomposable : ∀ {N : ℕ}, OrderedPlanarConfig N → Prop
-  | base {N : ℕ} (hN : N ≤ 1) (cfg : OrderedPlanarConfig N) : IsDecomposable cfg
+/-- Inductive class of **contiguously decomposable** ordered planar configurations (recursive contiguous abscissa cuts via `HasPosSplit` / `HasNegSplit`, a proper subclass of Baek–Balko 2025 §4 arbitrary deep-below decomposable sets `IsDeepBelowDecomposable`). -/
+inductive IsContiguouslyDecomposable : ∀ {N : ℕ}, OrderedPlanarConfig N → Prop
+  | base {N : ℕ} (hN : N ≤ 1) (cfg : OrderedPlanarConfig N) : IsContiguouslyDecomposable cfg
   | split {N : ℕ} (cfg : OrderedPlanarConfig N) (m : ℕ)
       (hSplit : HasPosSplit cfg m ∨ HasNegSplit cfg m)
-      (hL : IsDecomposable (cfg.restrictFinset (Finset.univ.filter (fun i : Fin N => i.1 < m))))
-      (hR : IsDecomposable (cfg.restrictFinset (Finset.univ.filter (fun i : Fin N => m ≤ i.1)))) :
-      IsDecomposable cfg
+      (hL : IsContiguouslyDecomposable (cfg.restrictFinset (Finset.univ.filter (fun i : Fin N => i.1 < m))))
+      (hR : IsContiguouslyDecomposable (cfg.restrictFinset (Finset.univ.filter (fun i : Fin N => m ≤ i.1)))) :
+      IsContiguouslyDecomposable cfg
 
 lemma restrictFinset_reflectVertical {N : ℕ} (cfg : OrderedPlanarConfig N) (F : Finset (Fin N)) :
     cfg.reflectVertical.restrictFinset F = (cfg.restrictFinset F).reflectVertical := by
   cases cfg; rfl
 
-lemma isDecomposable_reflectVertical {N : ℕ} {cfg : OrderedPlanarConfig N}
-    (h : IsDecomposable cfg) : IsDecomposable cfg.reflectVertical := by
+lemma isContiguouslyDecomposable_reflectVertical {N : ℕ} {cfg : OrderedPlanarConfig N}
+    (h : IsContiguouslyDecomposable cfg) : IsContiguouslyDecomposable cfg.reflectVertical := by
   induction h with
-  | base hN cfg => exact IsDecomposable.base hN cfg.reflectVertical
+  | base hN cfg => exact IsContiguouslyDecomposable.base hN cfg.reflectVertical
   | split cfg m hSplit hL hR ihL ihR =>
     have hSplit' : HasPosSplit cfg.reflectVertical m ∨ HasNegSplit cfg.reflectVertical m := by
       rcases hSplit with hp | hn
@@ -2478,7 +2479,7 @@ lemma isDecomposable_reflectVertical {N : ℕ} {cfg : OrderedPlanarConfig N}
         simpa [reflectVertical] using hp
       · left
         exact (hasNegSplit_iff_reflectVertical cfg m).mp hn
-    refine IsDecomposable.split cfg.reflectVertical m hSplit' ?_ ?_
+    refine IsContiguouslyDecomposable.split cfg.reflectVertical m hSplit' ?_ ?_
     · rw [restrictFinset_reflectVertical]; exact ihL
     · rw [restrictFinset_reflectVertical]; exact ihR
 
@@ -2527,13 +2528,13 @@ lemma restrictFinset_capTriple_iff {N : ℕ} (cfg : OrderedPlanarConfig N) (F : 
   unfold OrderedPlanarConfig.CapTriple OrderedPlanarConfig.restrictFinset
   simp only [(F.orderEmbOfFin rfl).lt_iff_lt]
 
-lemma isDecomposable_of_same_triples {N : ℕ} {cfgA cfgB : OrderedPlanarConfig N}
-    (h : IsDecomposable cfgA)
+lemma isContiguouslyDecomposable_of_same_triples {N : ℕ} {cfgA cfgB : OrderedPlanarConfig N}
+    (h : IsContiguouslyDecomposable cfgA)
     (hCup : ∀ i j k : Fin N, cfgA.CupTriple i j k ↔ cfgB.CupTriple i j k)
     (hCap : ∀ i j k : Fin N, cfgA.CapTriple i j k ↔ cfgB.CapTriple i j k) :
-    IsDecomposable cfgB := by
+    IsContiguouslyDecomposable cfgB := by
   induction h with
-  | base hN _ => exact IsDecomposable.base hN cfgB
+  | base hN _ => exact IsContiguouslyDecomposable.base hN cfgB
   | split cfg₀ m hSplit _ _ ihL ihR =>
     have hSplitB : HasPosSplit cfgB m ∨ HasNegSplit cfgB m := by
       rcases hSplit with ⟨hm, h1, h2⟩ | ⟨hm, h1, h2⟩
@@ -2541,7 +2542,7 @@ lemma isDecomposable_of_same_triples {N : ℕ} {cfgA cfgB : OrderedPlanarConfig 
           fun i j k hi hj hjk => (hCap i j k).mp (h2 i j k hi hj hjk)⟩
       · exact Or.inr ⟨hm, fun i j k hij hj hk => (hCap i j k).mp (h1 i j k hij hj hk),
           fun i j k hi hj hjk => (hCup i j k).mp (h2 i j k hi hj hjk)⟩
-    refine IsDecomposable.split cfgB m hSplitB (ihL ?_ ?_) (ihR ?_ ?_)
+    refine IsContiguouslyDecomposable.split cfgB m hSplitB (ihL ?_ ?_) (ihR ?_ ?_)
     · intro r s t
       rw [restrictFinset_cupTriple_iff, restrictFinset_cupTriple_iff]
       exact hCup _ _ _
@@ -2555,17 +2556,17 @@ lemma isDecomposable_of_same_triples {N : ℕ} {cfgA cfgB : OrderedPlanarConfig 
       rw [restrictFinset_capTriple_iff, restrictFinset_capTriple_iff]
       exact hCap _ _ _
 
-lemma isDecomposable_castOrderedPlanarConfig {M N : ℕ} (hEq : M = N)
-    {cfg : OrderedPlanarConfig M} (h : IsDecomposable cfg) :
-    IsDecomposable (castOrderedPlanarConfig hEq cfg) := by
+lemma isContiguouslyDecomposable_castOrderedPlanarConfig {M N : ℕ} (hEq : M = N)
+    {cfg : OrderedPlanarConfig M} (h : IsContiguouslyDecomposable cfg) :
+    IsContiguouslyDecomposable (castOrderedPlanarConfig hEq cfg) := by
   subst hEq
-  exact isDecomposable_of_same_triples h (fun _ _ _ => Iff.rfl) (fun _ _ _ => Iff.rfl)
+  exact isContiguouslyDecomposable_of_same_triples h (fun _ _ _ => Iff.rfl) (fun _ _ _ => Iff.rfl)
 
-lemma isDecomposable_cupArcAppend {NL NR : ℕ}
+lemma isContiguouslyDecomposable_cupArcAppend {NL NR : ℕ}
     {cfgL : OrderedPlanarConfig NL} {cfgR : OrderedPlanarConfig NR}
     (hNL : 0 < NL) (hNR : 0 < NR)
-    (hL : IsDecomposable cfgL) (hR : IsDecomposable cfgR) :
-    IsDecomposable (cupArcAppend cfgL cfgR) := by
+    (hL : IsContiguouslyDecomposable cfgL) (hR : IsContiguouslyDecomposable cfgR) :
+    IsContiguouslyDecomposable (cupArcAppend cfgL cfgR) := by
   let cfg := cupArcAppend cfgL cfgR
   have hPos : HasPosSplit cfg NL := by
     refine ⟨⟨hNL, by omega⟩, ?_, ?_⟩
@@ -2614,9 +2615,9 @@ lemma isDecomposable_cupArcAppend {NL NR : ℕ}
     · rw [Finset.card_image_of_injective _ hgL.injective, Finset.card_fin]
   have hfgL : ∀ r : Fin FL.card, fL r = gL r :=
     strictMono_eq_of_same_finset_image hfL hgL (hImgFL.trans hImgGL.symm)
-  have hLDecomp : IsDecomposable (cfg.restrictFinset FL) := by
-    refine isDecomposable_of_same_triples
-      (isDecomposable_castOrderedPlanarConfig hCardL.symm hL) ?_ ?_
+  have hLDecomp : IsContiguouslyDecomposable (cfg.restrictFinset FL) := by
+    refine isContiguouslyDecomposable_of_same_triples
+      (isContiguouslyDecomposable_castOrderedPlanarConfig hCardL.symm hL) ?_ ?_
     · intro r s t
       rw [restrictFinset_cupTriple_iff, show FL.orderEmbOfFin rfl r = gL r from hfgL r,
         show FL.orderEmbOfFin rfl s = gL s from hfgL s,
@@ -2656,9 +2657,9 @@ lemma isDecomposable_cupArcAppend {NL NR : ℕ}
     · rw [Finset.card_image_of_injective _ hgR.injective, Finset.card_fin]
   have hfgR : ∀ r : Fin FR.card, fR r = gR r :=
     strictMono_eq_of_same_finset_image hfR hgR (hImgFR.trans hImgGR.symm)
-  have hRDecomp : IsDecomposable (cfg.restrictFinset FR) := by
-    refine isDecomposable_of_same_triples
-      (isDecomposable_castOrderedPlanarConfig hCardR.symm hR) ?_ ?_
+  have hRDecomp : IsContiguouslyDecomposable (cfg.restrictFinset FR) := by
+    refine isContiguouslyDecomposable_of_same_triples
+      (isContiguouslyDecomposable_castOrderedPlanarConfig hCardR.symm hR) ?_ ?_
     · intro r s t
       rw [restrictFinset_cupTriple_iff, show FR.orderEmbOfFin rfl r = gR r from hfgR r,
         show FR.orderEmbOfFin rfl s = gR s from hfgR s,
@@ -2671,26 +2672,26 @@ lemma isDecomposable_cupArcAppend {NL NR : ℕ}
         show FR.orderEmbOfFin rfl t = gR t from hfgR t]
       exact (cupArcAppend_right_capTriple cfgL cfgR
         (ja := r.cast hCardR) (jb := s.cast hCardR) (jc := t.cast hCardR)).symm
-  exact IsDecomposable.split cfg NL (Or.inl hPos) hLDecomp hRDecomp
+  exact IsContiguouslyDecomposable.split cfg NL (Or.inl hPos) hLDecomp hRDecomp
 
-/-- Every constructive Erdős–Szekeres cap–cup block `esCapCupBlock p q` is `IsDecomposable`. -/
-theorem esCapCupBlock_isDecomposable : ∀ (p q : ℕ), IsDecomposable (esCapCupBlock p q)
+/-- Every constructive Erdős–Szekeres cap–cup block `esCapCupBlock p q` is `IsContiguouslyDecomposable`. -/
+theorem esCapCupBlock_isContiguouslyDecomposable : ∀ (p q : ℕ), IsContiguouslyDecomposable (esCapCupBlock p q)
   | 0, q => by
     unfold esCapCupBlock
-    exact isDecomposable_castOrderedPlanarConfig (choose_zero_base q)
-      (IsDecomposable.base le_rfl singletonPlanarConfig)
+    exact isContiguouslyDecomposable_castOrderedPlanarConfig (choose_zero_base q)
+      (IsContiguouslyDecomposable.base le_rfl singletonPlanarConfig)
   | p + 1, 0 => by
     unfold esCapCupBlock
-    exact isDecomposable_castOrderedPlanarConfig (choose_right_zero_base p)
-      (IsDecomposable.base le_rfl singletonPlanarConfig)
+    exact isContiguouslyDecomposable_castOrderedPlanarConfig (choose_right_zero_base p)
+      (IsContiguouslyDecomposable.base le_rfl singletonPlanarConfig)
   | p + 1, q + 1 => by
     unfold esCapCupBlock
-    exact isDecomposable_castOrderedPlanarConfig (choose_step_eq p q)
-      (isDecomposable_cupArcAppend
+    exact isContiguouslyDecomposable_castOrderedPlanarConfig (choose_step_eq p q)
+      (isContiguouslyDecomposable_cupArcAppend
         (Nat.choose_pos (Nat.le_add_right (p + 1) q))
         (Nat.choose_pos (Nat.le_add_right p (q + 1)))
-        (esCapCupBlock_isDecomposable (p + 1) q)
-        (esCapCupBlock_isDecomposable p (q + 1)))
+        (esCapCupBlock_isContiguouslyDecomposable (p + 1) q)
+        (esCapCupBlock_isContiguouslyDecomposable p (q + 1)))
 
 lemma esRangeSize_pos (m iMin : ℕ) : ∀ (cnt : ℕ), 0 < esRangeSize m iMin cnt
   | 0 => by
@@ -2702,16 +2703,16 @@ lemma esRangeSize_pos (m iMin : ℕ) : ∀ (cnt : ℕ), 0 < esRangeSize m iMin c
     have hR := Nat.choose_pos (Nat.le_add_right (m - (iMin + cnt + 1)) (iMin + cnt + 1))
     omega
 
-/-- Every slope-separated block-range witness `esRangeConfig m iMin cnt` is `IsDecomposable`. -/
-theorem esRangeConfig_isDecomposable (m iMin : ℕ) :
-    ∀ (cnt : ℕ), IsDecomposable (esRangeConfig m iMin cnt)
-  | 0 => esCapCupBlock_isDecomposable (m - iMin) iMin
+/-- Every slope-separated block-range witness `esRangeConfig m iMin cnt` is `IsContiguouslyDecomposable`. -/
+theorem esRangeConfig_isContiguouslyDecomposable (m iMin : ℕ) :
+    ∀ (cnt : ℕ), IsContiguouslyDecomposable (esRangeConfig m iMin cnt)
+  | 0 => esCapCupBlock_isContiguouslyDecomposable (m - iMin) iMin
   | cnt + 1 =>
-    isDecomposable_cupArcAppend
+    isContiguouslyDecomposable_cupArcAppend
       (esRangeSize_pos m iMin cnt)
       (Nat.choose_pos (Nat.le_add_right _ _))
-      (esRangeConfig_isDecomposable m iMin cnt)
-      (esCapCupBlock_isDecomposable (m - (iMin + cnt + 1)) (iMin + cnt + 1))
+      (esRangeConfig_isContiguouslyDecomposable m iMin cnt)
+      (esCapCupBlock_isContiguouslyDecomposable (m - (iMin + cnt + 1)) (iMin + cnt + 1))
 
 /-- In a positive-slope split `HasPosSplit cfg m`, any cup `U` in the left part (`< m`) and
 cap `A` in the right part (`≥ m`) of lengths `≥ 2` combine into a convex `(|U| + |A|)`-gon. -/
@@ -2895,13 +2896,13 @@ lemma splitThresholdCount_add_choose_right {a b n : ℕ} (hb : 3 ≤ b) (han : a
   have hEnd : n - a + (a + (b - 1) - n - 1) = b - 2 := by omega
   rw [hLen, Finset.sum_range_add, Finset.sum_range_one, add_zero, hEnd]
 
-private lemma decomposable_posSplit_step {N m a b n : ℕ} {cfg : OrderedPlanarConfig N}
+private lemma contiguouslyDecomposable_posSplit_step {N m a b n : ℕ} {cfg : OrderedPlanarConfig N}
     (hPos : HasPosSplit cfg m)
-    (hIH : ∀ {M : ℕ} (cfg' : OrderedPlanarConfig M), M < N → IsDecomposable cfg' →
+    (hIH : ∀ {M : ℕ} (cfg' : OrderedPlanarConfig M), M < N → IsContiguouslyDecomposable cfg' →
       ∀ {a' b' n' : ℕ}, 2 ≤ a' → 2 ≤ b' → a' ≤ n' → b' ≤ n' → n' ≤ a' + b' - 2 →
         AvoidsCapCupGon n' a' b' cfg' → M ≤ splitThresholdCount a' b' n')
-    (hL : IsDecomposable (cfg.restrictFinset (Finset.univ.filter (fun i : Fin N => i.1 < m))))
-    (hR : IsDecomposable (cfg.restrictFinset (Finset.univ.filter (fun i : Fin N => m ≤ i.1))))
+    (hL : IsContiguouslyDecomposable (cfg.restrictFinset (Finset.univ.filter (fun i : Fin N => i.1 < m))))
+    (hR : IsContiguouslyDecomposable (cfg.restrictFinset (Finset.univ.filter (fun i : Fin N => m ≤ i.1))))
     (ha : 2 ≤ a) (hb : 2 ≤ b) (han : a ≤ n) (hbn : b ≤ n) (hnab : n ≤ a + b - 2)
     (hAvoid : AvoidsCapCupGon n a b cfg) :
     N ≤ splitThresholdCount a b n := by
@@ -3156,11 +3157,11 @@ private lemma decomposable_posSplit_step {N m a b n : ℕ} {cfg : OrderedPlanarC
         rwa [hEqC] at this
       omega
 
-/-- **Baek–Balko Theorem 8 (Decomposable Happy Ending / ETV Theorem)**:
-every decomposable ordered planar configuration `cfg` avoiding `a`-caps, `b`-cups, and
+/-- **Contiguously Decomposable Happy Ending / ETV Theorem**:
+every contiguously decomposable ordered planar configuration `cfg` avoiding `a`-caps, `b`-cups, and
 convex `n`-gons (`2 ≤ a, b ≤ n ≤ a + b - 2`) has `N ≤ splitThresholdCount a b n`. -/
-theorem decomposable_happy_ending_etv :
-    ∀ {N : ℕ} (cfg : OrderedPlanarConfig N), IsDecomposable cfg →
+theorem contiguouslyDecomposable_happy_ending_etv :
+    ∀ {N : ℕ} (cfg : OrderedPlanarConfig N), IsContiguouslyDecomposable cfg →
       ∀ {a b n : ℕ}, 2 ≤ a → 2 ≤ b → a ≤ n → b ≤ n → n ≤ a + b - 2 →
         AvoidsCapCupGon n a b cfg → N ≤ splitThresholdCount a b n := by
   intro N
@@ -3180,7 +3181,7 @@ theorem decomposable_happy_ending_etv :
       omega
     | split cfg m hSplit hL hR =>
       rcases hSplit with hPos | hNeg
-      · exact decomposable_posSplit_step hPos (fun cfg' hM => ih _ hM cfg') hL hR ha hb han hbn hnab hAvoid
+      · exact contiguouslyDecomposable_posSplit_step hPos (fun cfg' hM => ih _ hM cfg') hL hR ha hb han hbn hnab hAvoid
       · have hPosRefl : HasPosSplit cfg.reflectVertical m :=
           (hasNegSplit_iff_reflectVertical cfg m).mp hNeg
         have hAvoidRefl : AvoidsCapCupGon n b a cfg.reflectVertical := by
@@ -3210,21 +3211,21 @@ theorem decomposable_happy_ending_etv :
             rw [inConvexPosition_reflectVertical_iff] at hTConv
             exact hAvoid.2.2 ⟨G.image cfg.pts, Finset.image_subset_image (fun i _ => Finset.mem_univ i),
               by rw [Finset.card_image_of_injective _ cfg.pts_injective, hGCard], hTConv⟩
-        have hLRefl : IsDecomposable (cfg.reflectVertical.restrictFinset (Finset.univ.filter (fun i : Fin N => i.1 < m))) := by
-          rw [restrictFinset_reflectVertical]; exact isDecomposable_reflectVertical hL
-        have hRRefl : IsDecomposable (cfg.reflectVertical.restrictFinset (Finset.univ.filter (fun i : Fin N => m ≤ i.1))) := by
-          rw [restrictFinset_reflectVertical]; exact isDecomposable_reflectVertical hR
-        have hLe := decomposable_posSplit_step hPosRefl (fun cfg' hM => ih _ hM cfg') hLRefl hRRefl
+        have hLRefl : IsContiguouslyDecomposable (cfg.reflectVertical.restrictFinset (Finset.univ.filter (fun i : Fin N => i.1 < m))) := by
+          rw [restrictFinset_reflectVertical]; exact isContiguouslyDecomposable_reflectVertical hL
+        have hRRefl : IsContiguouslyDecomposable (cfg.reflectVertical.restrictFinset (Finset.univ.filter (fun i : Fin N => m ≤ i.1))) := by
+          rw [restrictFinset_reflectVertical]; exact isContiguouslyDecomposable_reflectVertical hR
+        have hLe := contiguouslyDecomposable_posSplit_step hPosRefl (fun cfg' hM => ih _ hM cfg') hLRefl hRRefl
           hb ha hbn han (by omega) hAvoidRefl
         rwa [splitThresholdCount_symm a b n han hbn hnab] at hLe
 
 /-- **Decomposable Happy Ending Exact Theorem (`g_decomp(k) = 2^(k - 2) + 1`)** for all `k ≥ 3`,
-with an explicit `IsDecomposable` witness of size `2 ^ (k - 2)` avoiding convex `k`-gons. -/
-theorem decomposable_happy_ending_exact_all_k (k : ℕ) (hk : 3 ≤ k) :
-    (∀ (N : ℕ) (cfg : OrderedPlanarConfig N), IsDecomposable cfg →
+with an explicit `IsContiguouslyDecomposable` witness of size `2 ^ (k - 2)` avoiding convex `k`-gons. -/
+theorem contiguouslyDecomposable_happy_ending_exact_all_k (k : ℕ) (hk : 3 ≤ k) :
+    (∀ (N : ℕ) (cfg : OrderedPlanarConfig N), IsContiguouslyDecomposable cfg →
       2 ^ (k - 2) + 1 ≤ N → HasConvexNGon k cfg.pointFinset) ∧
     (∃ cfg : OrderedPlanarConfig (2 ^ (k - 2)),
-      IsDecomposable cfg ∧ ¬ HasConvexNGon k cfg.pointFinset) := by
+      IsContiguouslyDecomposable cfg ∧ ¬ HasConvexNGon k cfg.pointFinset) := by
   constructor
   · intro N cfg hDecomp hN
     by_contra hNoGon
@@ -3234,7 +3235,7 @@ theorem decomposable_happy_ending_exact_all_k (k : ℕ) (hk : 3 ≤ k) :
     have hNoCup : ¬ HasNCup cfg k := by
       rintro ⟨U, hU, hLen⟩
       exact hNoGon (hasConvexNGon_of_isCupChain hU hLen)
-    have hLe := decomposable_happy_ending_etv cfg hDecomp (by omega) (by omega) le_rfl le_rfl (by omega)
+    have hLe := contiguouslyDecomposable_happy_ending_etv cfg hDecomp (by omega) (by omega) le_rfl le_rfl (by omega)
       ⟨hNoCap, hNoCup, hNoGon⟩
     rw [splitThresholdCount_diag k (by omega)] at hLe
     omega
@@ -3246,7 +3247,7 @@ theorem decomposable_happy_ending_exact_all_k (k : ℕ) (hk : 3 ≤ k) :
       simpa [m] using Nat.sum_range_choose m
     let cfg₀ := esRangeConfig m 0 m
     refine ⟨castOrderedPlanarConfig hSize cfg₀,
-      isDecomposable_castOrderedPlanarConfig hSize (esRangeConfig_isDecomposable m 0 m), ?_⟩
+      isContiguouslyDecomposable_castOrderedPlanarConfig hSize (esRangeConfig_isContiguouslyDecomposable m 0 m), ?_⟩
     intro hG
     have hInv := esRangeConfig_invariants m 0 hm m (by omega)
     have hEqK : m + 2 = k := by dsimp [m]; omega
@@ -3259,12 +3260,12 @@ theorem decomposable_happy_ending_exact_all_k (k : ℕ) (hk : 3 ≤ k) :
     exact Finset.mem_image_of_mem cfg₀.pts (Finset.mem_univ (i.cast hSize.symm))
 
 /-- **Decomposable Heptagon Exact Threshold (`g_decomp(7) = 33`)**. -/
-theorem decomposable_happy_ending_heptagon_thirty_three :
-    (∀ (N : ℕ) (cfg : OrderedPlanarConfig N), IsDecomposable cfg →
+theorem contiguouslyDecomposable_happy_ending_7_eq_33 :
+    (∀ (N : ℕ) (cfg : OrderedPlanarConfig N), IsContiguouslyDecomposable cfg →
       33 ≤ N → HasConvexNGon 7 cfg.pointFinset) ∧
     (∃ cfg : OrderedPlanarConfig 32,
-      IsDecomposable cfg ∧ ¬ HasConvexNGon 7 cfg.pointFinset) := by
-  simpa using decomposable_happy_ending_exact_all_k 7 (by omega)
+      IsContiguouslyDecomposable cfg ∧ ¬ HasConvexNGon 7 cfg.pointFinset) := by
+  simpa using contiguouslyDecomposable_happy_ending_exact_all_k 7 (by omega)
 
 end DecomposableAndExactSection
 
@@ -3275,7 +3276,7 @@ section SmallAndFourCapSection
 open OrderedPlanarConfig
 
 /-- **Exact Triangle Threshold (`ES(3) = 3`)**. -/
-theorem es_three_exact :
+theorem es_3_exact :
     (∀ S : Finset Point, GeneralPosition S → 3 ≤ S.card → HasConvexNGon 3 S) ∧
     (∃ S : Finset Point, GeneralPosition S ∧ S.card = 2 ∧ ¬ HasConvexNGon 3 S) := by
   constructor
@@ -3287,7 +3288,7 @@ theorem es_three_exact :
 
 /-- **Exact Quadrilateral Threshold (`ES(4) = 5`)** (Klein 1933 / Happy Ending Problem base case):
 every 5-point general-position planar set contains a convex quadrilateral, while 4 points do not. -/
-theorem es_four_exact :
+theorem es_4_exact :
     (∀ S : Finset Point, GeneralPosition S → 5 ≤ S.card → HasConvexNGon 4 S) ∧
     (∃ S : Finset Point, GeneralPosition S ∧ S.card = 4 ∧ ¬ HasConvexNGon 4 S) := by
   constructor
@@ -3449,7 +3450,7 @@ theorem es_four_exact :
     exact ⟨S, hGP, hCard, hNoGon⟩
 
 /-- **Exact 4-Cap Formula** (`splitThresholdCount 4 n n = (n - 1).choose 2 + 1`) for `n ≥ 4`. -/
-lemma splitThresholdCount_four_cap (n : ℕ) (hn : 4 ≤ n) :
+lemma splitThresholdCount_4cap (n : ℕ) (hn : 4 ≤ n) :
     splitThresholdCount 4 n n = (n - 1).choose 2 + 1 := by
   unfold splitThresholdCount
   have hLen : 4 + n - n - 1 = 3 := by omega
@@ -3470,9 +3471,9 @@ lemma splitThresholdCount_four_cap (n : ℕ) (hn : 4 ≤ n) :
 
 /-- **Constructive Decomposable 4-Cap Lower Bound (`M_{n,decomp}(4, n) ≥ C(n - 1, 2) + 1`)**
 for all `n ≥ 4`. -/
-theorem erdos_tuza_valtr_four_cap_lower_bound (n : ℕ) (hn : 4 ≤ n) :
+theorem erdos_tuza_valtr_4cap_lower_bound (n : ℕ) (hn : 4 ≤ n) :
     ∃ cfg : OrderedPlanarConfig ((n - 1).choose 2 + 1),
-      IsDecomposable cfg ∧ AvoidsCapCupGon n 4 n cfg := by
+      IsContiguouslyDecomposable cfg ∧ AvoidsCapCupGon n 4 n cfg := by
   let m : ℕ := n - 2
   let iMin : ℕ := n - 4
   let cnt : ℕ := 2
@@ -3488,9 +3489,9 @@ theorem erdos_tuza_valtr_four_cap_lower_bound (n : ℕ) (hn : 4 ≤ n) :
       _ = splitThresholdCount 4 n n := by
             unfold splitThresholdCount
             rw [show 4 + n - n - 1 = 3 by omega]
-      _ = (n - 1).choose 2 + 1 := splitThresholdCount_four_cap n hn
+      _ = (n - 1).choose 2 + 1 := splitThresholdCount_4cap n hn
   refine ⟨castOrderedPlanarConfig hSize cfg₀,
-    isDecomposable_castOrderedPlanarConfig hSize (esRangeConfig_isDecomposable m iMin cnt),
+    isContiguouslyDecomposable_castOrderedPlanarConfig hSize (esRangeConfig_isContiguouslyDecomposable m iMin cnt),
     ?_, ?_, ?_⟩
   · rintro ⟨A, hA, hLen⟩
     have hLe := hInv.2.1 _ (castOrderedPlanarConfig_capChain hSize hA)
@@ -3513,15 +3514,15 @@ theorem erdos_tuza_valtr_four_cap_lower_bound (n : ℕ) (hn : 4 ≤ n) :
     exact Finset.mem_image_of_mem cfg₀.pts (Finset.mem_univ (i.cast hSize.symm))
 
 /-- **Decomposable 4-Cap Exact Threshold (`M_{n,decomp}(4, n) = C(n - 1, 2) + 1`)** for all `n ≥ 4`,
-with an explicit `IsDecomposable` lower-bound witness satisfying `AvoidsCapCupGon n 4 n`. -/
-theorem decomposable_four_cap_exact (n : ℕ) (hn : 4 ≤ n) :
-    (∀ (N : ℕ) (cfg : OrderedPlanarConfig N), IsDecomposable cfg →
+with an explicit `IsContiguouslyDecomposable` lower-bound witness satisfying `AvoidsCapCupGon n 4 n`. -/
+theorem contiguouslyDecomposable_4cap_exact (n : ℕ) (hn : 4 ≤ n) :
+    (∀ (N : ℕ) (cfg : OrderedPlanarConfig N), IsContiguouslyDecomposable cfg →
       AvoidsCapCupGon n 4 n cfg → N ≤ (n - 1).choose 2 + 1) ∧
     (∃ cfg : OrderedPlanarConfig ((n - 1).choose 2 + 1),
-      IsDecomposable cfg ∧ AvoidsCapCupGon n 4 n cfg) := by
-  refine ⟨fun N cfg hDecomp hAvoid => ?_, erdos_tuza_valtr_four_cap_lower_bound n hn⟩
-  have hLe := decomposable_happy_ending_etv cfg hDecomp (by omega) (by omega) hn le_rfl (by omega) hAvoid
-  rwa [splitThresholdCount_four_cap n hn] at hLe
+      IsContiguouslyDecomposable cfg ∧ AvoidsCapCupGon n 4 n cfg) := by
+  refine ⟨fun N cfg hDecomp hAvoid => ?_, erdos_tuza_valtr_4cap_lower_bound n hn⟩
+  have hLe := contiguouslyDecomposable_happy_ending_etv cfg hDecomp (by omega) (by omega) hn le_rfl (by omega) hAvoid
+  rwa [splitThresholdCount_4cap n hn] at hLe
 
 end SmallAndFourCapSection
 

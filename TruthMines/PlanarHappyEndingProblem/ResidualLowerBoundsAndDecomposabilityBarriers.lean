@@ -1,27 +1,32 @@
 import TruthMines.PlanarHappyEndingProblem.FerrersHookCyclesAndHeptagonUpperBound
 
 /-!
-# Residual Lower Bounds, Schroeder Section 9 Obstructions, and Decomposability Method Barriers
+# Residual Lower Bounds, Collapse of Schroeder's Section 9 Conditional Interval, and Method Barriers
 
-This module formalizes the constructive residual lower-bound obstructions and split-decomposability
-method barriers for the planar Happy Ending problem:
+This module formalizes unconditional residual lower-bound obstructions advancing Schroeder (2026,
+Section 9), proves the exact conditional collapse of Schroeder's `[114, 121]` interval under the
+Erdős–Tuza–Valtr conjecture, and records contiguous-decomposability method barriers:
 
 1. **Unconditional Residual Lower Bounds (`D_n ≥ 2^(n - 2) - n + 1` for all `n ≥ 6`)**:
    - Proves by induction on `cnt` that every cup `U` ending at `x` and cap `A` starting at `x`
      in `esRangeConfig m iMin cnt` satisfy `U.length + A.length ≤ m + 2`.
    - Deduces that `esRangeConfig (n - 2) 2 (n - 4)` avoids residual `n`-junctions
      (`AvoidsResidualJunction n`), yielding `D_n ≥ 2^(n - 2) - n + 1` for all `n ≥ 6`:
-     - `D_7 ≥ 26` (matching Schroeder 2026 Section 9),
-     - `D_8 ≥ 57` (strictly improving Schroeder 2026 Section 9's `D_8 ≥ 50`),
-     - `C_n + D_n + 2 ≥ 2^(n - 1) - n + 1` (`C_7 + D_7 + 2 ≥ 58`, `C_8 + D_8 + 2 ≥ 121`).
-2. **Split-Decomposability Method Barriers and Abscissa-Ordered Reduction**:
-   - Proves the split-decomposability method barriers (`decomposable_method_barrier`,
-     `decomposable_four_cap_method_barrier`): any configuration of size `≥ 2^(k - 2) + 1`
-     avoiding convex `k`-gons (`k ≥ 3`), and any configuration of size `≥ (n - 1).choose 2 + 2`
-     satisfying `AvoidsCapCupGon n 4 n` (`n ≥ 4`), must be non-decomposable (`¬ IsDecomposable cfg`).
-   - Proves the equivalence (`orderedConfig_avoiding_bound_iff_erdosSzekeresForcing`) between
-     abscissa-ordered convex-`k`-gon avoidance bounds `N ≤ M` and general-position planar forcing
-     `ErdosSzekeresForcing k (M + 1)`.
+     - `D_7 ≥ 26` (`heptagon_residual_ge_26`, matching Schroeder 2026 Section 9 in pure kernel),
+     - `D_8 ≥ 57` (`octagon_residual_ge_57`, strictly improving Schroeder 2026 Section 9's
+       unconditional `D_8 ≥ 50` by `+7`),
+     - `C_n + D_n + 2 ≥ 2^(n - 1) - n + 1` (`heptagon_combined_ge_58`, `octagon_combined_ge_121`,
+       strictly improving Schroeder 2026 Section 9's `C_8 + D_8 + 2 ≥ 114` by `+7`).
+2. **Exact Collapse of Schroeder's Conditional ETV Interval (`[114, 121] → 121`)**:
+   - Schroeder (2026, Section 9, p. 20) notes `D_n ≤ M_n(n - 2, n)` and states that the
+     Erdős–Tuza–Valtr (ETV) conjecture places `D_8 ≤ 57` and `C_8 + D_8 + 2 ∈ [114, 121]`.
+     Combining `D_n ≤ M_n(n - 2, n)` with our unconditional lower bound `D_n ≥ 2^(n - 2) - n + 1`
+     proves `etv_implies_exact_residual_all_n`: under ETV for `(n, n - 2, n)`, `D_n` is pinned to
+     the exact value `2^(n - 2) - n + 1` for every `n ≥ 6` (`D_8 = 57`, `C_8 + D_8 + 2 = 121`).
+3. **Contiguous-Decomposability Method Barrier and Abscissa-Ordered Reduction**:
+   - Proves `contiguouslyDecomposable_method_barrier`: any configuration of size `≥ 2^(k - 2) + 1`
+     avoiding convex `k`-gons (`k ≥ 3`) must satisfy `¬ IsContiguouslyDecomposable cfg`.
+   - Proves `orderedConfig_avoiding_bound_iff_erdosSzekeresForcing`.
 -/
 
 namespace TruthMines.PlanarHappyEndingProblem
@@ -69,7 +74,6 @@ theorem esRangeConfig_junction_sum_le (m iMin : ℕ) (hm : 1 ≤ m) :
       rw [hUEq, List.length_append, List.length_map, List.length_map]
     have hALen : A'.length = AL.length + AR.length := by
       rw [hAEq, List.length_append, List.length_map, List.length_map]
-    -- Split on whether `x'` lies in `cfgL` (`Fin.castAdd`) or `cfgR` (`Fin.natAdd`).
     have hSplitFin :
         (∃ xL : Fin (esRangeSize m iMin cnt), x' = Fin.castAdd NR xL) ∨
         (∃ xR : Fin NR, x' = Fin.natAdd (esRangeSize m iMin cnt) xR) := by
@@ -77,8 +81,7 @@ theorem esRangeConfig_junction_sum_le (m iMin : ℕ) (hm : 1 ≤ m) :
       · exact Or.inl ⟨⟨x'.1, hLt⟩, Fin.ext rfl⟩
       · exact Or.inr ⟨⟨x'.1 - esRangeSize m iMin cnt, by omega⟩, Fin.ext (by simp [Fin.natAdd]; omega)⟩
     rcases hSplitFin with ⟨xL, hxEq⟩ | ⟨xR, hxEq⟩
-    · -- Case 1: `x' = Fin.castAdd _ xL` in `cfgL`.
-      have hURNil : UR = [] := by
+    · have hURNil : UR = [] := by
         by_contra hURNe
         have hLast : (UL.map (Fin.castAdd NR) ++
             UR.map (Fin.natAdd (esRangeSize m iMin cnt))).getLast? =
@@ -87,9 +90,7 @@ theorem esRangeConfig_junction_sum_le (m iMin : ℕ) (hm : 1 ≤ m) :
         have hLastU := (congrArg List.getLast? hUEq).symm.trans hULast'
         rw [hLastU] at hLast
         cases hEq : UR.getLast? with
-        | none =>
-          rw [List.getLast?_map, hEq] at hLast
-          simp at hLast
+        | none => rw [List.getLast?_map, hEq] at hLast; simp at hLast
         | some r =>
           rw [List.getLast?_map, hEq] at hLast
           simp only [Option.map_some, Option.some.injEq] at hLast
@@ -127,8 +128,7 @@ theorem esRangeConfig_junction_sum_le (m iMin : ℕ) (hm : 1 ≤ m) :
         rw [hULen, hALen, hURNil, List.length_nil, add_zero]
         dsimp [j] at hARMax
         omega
-    · -- Case 2: `x' = Fin.natAdd _ xR` in `cfgR`.
-      have hALNil : AL = [] := by
+    · have hALNil : AL = [] := by
         by_contra hALNe
         have hHead : (AL.map (Fin.castAdd NR) ++
             AR.map (Fin.natAdd (esRangeSize m iMin cnt))).head? =
@@ -137,9 +137,7 @@ theorem esRangeConfig_junction_sum_le (m iMin : ℕ) (hm : 1 ≤ m) :
         have hHeadA := (congrArg List.head? hAEq).symm.trans hAHead'
         rw [hHeadA] at hHead
         cases hEq : AL.head? with
-        | none =>
-          rw [List.head?_map, hEq] at hHead
-          simp at hHead
+        | none => rw [List.head?_map, hEq] at hHead; simp at hHead
         | some l =>
           rw [List.head?_map, hEq] at hHead
           simp only [Option.map_some, Option.some.injEq] at hHead
@@ -225,12 +223,13 @@ theorem residual_lower_bound_all_n (n : ℕ) (hn : 6 ≤ n) :
       by rw [List.head?_map, hAHead]; rfl⟩
 
 /-- **Heptagon Residual Lower Bound (`D_7 ≥ 26`)** (matching Schroeder 2026 Section 9). -/
-theorem heptagon_residual_ge_twenty_six :
+theorem heptagon_residual_ge_26 :
     ∃ cfg : OrderedPlanarConfig 26, AvoidsResidualJunction 7 cfg := by
   simpa using residual_lower_bound_all_n 7 (by omega)
 
-/-- **Octagon Residual Lower Bound (`D_8 ≥ 57`)** (strictly improving Schroeder 2026 Section 9's `50`). -/
-theorem octagon_residual_ge_fifty_seven :
+/-- **Octagon Residual Lower Bound (`D_8 ≥ 57`)**:
+strictly improves Schroeder (2026, Section 9, p. 20)'s unconditional `D_8 ≥ 50` by `+7`. -/
+theorem octagon_residual_ge_57 :
     ∃ cfg : OrderedPlanarConfig 57, AvoidsResidualJunction 8 cfg := by
   simpa using residual_lower_bound_all_n 8 (by omega)
 
@@ -252,7 +251,7 @@ lemma esRangeSize_balanced_sub_eq (n : ℕ) (hn : 6 ≤ n) :
   omega
 
 /-- **Unconditional Balanced + Residual Lower Bound (`C_n + D_n + 2 ≥ 2^(n - 1) - n + 1`)** for `n ≥ 6`:
-gives `C_7 + D_7 + 2 ≥ 58` and `C_8 + D_8 + 2 ≥ 121` (beating Schroeder Section 9's `114`). -/
+gives `C_7 + D_7 + 2 ≥ 58` and `C_8 + D_8 + 2 ≥ 121` (strictly improving Schroeder Section 9's `114`). -/
 theorem balanced_plus_residual_lower_bound (n : ℕ) (hn : 6 ≤ n) :
     (∃ cfgC : OrderedPlanarConfig (2 ^ (n - 2) - 2), AvoidsCapCupGon n (n - 1) (n - 1) cfgC) ∧
     (∃ cfgD : OrderedPlanarConfig (2 ^ (n - 2) - n + 1), AvoidsResidualJunction n cfgD) := by
@@ -278,42 +277,64 @@ theorem balanced_plus_residual_lower_bound (n : ℕ) (hn : 6 ≤ n) :
       exact Finset.mem_image_of_mem cfg0.pts (Finset.mem_univ (i.cast hEq.symm))
     · omega
 
-theorem heptagon_combined_ge_fifty_eight :
+theorem heptagon_combined_ge_58 :
     (∃ cfgC : OrderedPlanarConfig 30, AvoidsCapCupGon 7 6 6 cfgC) ∧
     (∃ cfgD : OrderedPlanarConfig 26, AvoidsResidualJunction 7 cfgD) := by
   simpa using balanced_plus_residual_lower_bound 7 (by omega)
 
-theorem octagon_combined_ge_one_hundred_twenty_one :
+theorem octagon_combined_ge_121 :
     (∃ cfgC : OrderedPlanarConfig 62, AvoidsCapCupGon 8 7 7 cfgC) ∧
     (∃ cfgD : OrderedPlanarConfig 57, AvoidsResidualJunction 8 cfgD) := by
   simpa using balanced_plus_residual_lower_bound 8 (by omega)
 
+/-- Every residual configuration `AvoidsResidualJunction n cfg` satisfies
+`AvoidsCapCupGon n (n - 2) n cfg` (`D_n ≤ M_n(n - 2, n)`). -/
+lemma avoidsCapCupGon_of_avoidsResidualJunction {N n : ℕ} {cfg : OrderedPlanarConfig N}
+    (hAvoid : AvoidsResidualJunction n cfg) :
+    AvoidsCapCupGon n (n - 2) n cfg := by
+  refine ⟨hAvoid.1, ?_, hAvoid.2.1⟩
+  rintro ⟨U, hU, hLen⟩
+  exact hAvoid.2.1 (hasConvexNGon_of_isCupChain hU hLen)
+
+lemma splitThresholdCount_residual_eq (n : ℕ) (hn : 6 ≤ n) :
+    splitThresholdCount (n - 2) n n = 2 ^ (n - 2) - n + 1 := by
+  rw [← esRangeSize_residual_eq n hn, esRangeSize_eq_sum (by omega : 2 + (n - 4) ≤ n - 2)]
+  unfold splitThresholdCount
+  have h1 : (n - 2) + n - n - 1 = n - 4 + 1 := by omega
+  have h2 : n - (n - 2) = 2 := by omega
+  rw [h1, h2]
+
+/-- **Exact Collapse of Schroeder's Conditional ETV Interval (`n ≥ 6`)**:
+If the `(n, n - 2, n)` case of the Erdős–Tuza–Valtr conjecture holds (`M_n(n - 2, n) ≤ S(n - 2, n, n)`),
+then `D_n` equals `2^(n - 2) - n + 1` **exactly** (`N ≤ 2^(n - 2) - n + 1` for every residual
+configuration, attained by `residual_lower_bound_all_n`). At `n = 8`, this collapses Schroeder
+(2026, Section 9, p. 20)'s conditional interval `C_8 + D_8 + 2 ∈ [114, 121]` to `D_8 = 57` and
+`C_8 + D_8 + 2 = 121`. -/
+theorem etv_implies_exact_residual_all_n (n : ℕ) (hn : 6 ≤ n)
+    (hETV : ∀ (N : ℕ) (cfg : OrderedPlanarConfig N),
+      AvoidsCapCupGon n (n - 2) n cfg → N ≤ splitThresholdCount (n - 2) n n) :
+    (∀ (N : ℕ) (cfg : OrderedPlanarConfig N),
+      AvoidsResidualJunction n cfg → N ≤ 2 ^ (n - 2) - n + 1) ∧
+    (∃ cfg : OrderedPlanarConfig (2 ^ (n - 2) - n + 1), AvoidsResidualJunction n cfg) := by
+  refine ⟨fun N cfg hAv => ?_, residual_lower_bound_all_n n hn⟩
+  have hLe := hETV N cfg (avoidsCapCupGon_of_avoidsResidualJunction hAv)
+  rwa [splitThresholdCount_residual_eq n hn] at hLe
+
 end ResidualLowerBounds
 
-/-! ## Section B: Split-Decomposability Method Barriers and Abscissa-Ordered Reduction -/
+/-! ## Section B: Contiguous-Decomposability Method Barrier and Abscissa-Ordered Reduction -/
 
 section DecomposabilityMethodBarriers
 
-/-- **Split-Decomposability Method Barrier**:
+/-- **Contiguous-Decomposability Method Barrier**:
 For every `k ≥ 3`, any configuration of size `≥ 2 ^ (k - 2) + 1` avoiding convex `k`-gons
-MUST be non-decomposable (`¬ IsDecomposable cfg`).
-Thus split-decomposability arguments alone cannot distinguish `2 ^ (k - 2) + 1` from larger thresholds. -/
-theorem decomposable_method_barrier (k : ℕ) (hk : 3 ≤ k) :
+cannot be contiguously decomposable (`¬ IsContiguouslyDecomposable cfg`). -/
+theorem contiguouslyDecomposable_method_barrier (k : ℕ) (hk : 3 ≤ k) :
     ∀ (N : ℕ) (cfg : OrderedPlanarConfig N),
-      2 ^ (k - 2) + 1 ≤ N → ¬ HasConvexNGon k cfg.pointFinset → ¬ IsDecomposable cfg := by
+      2 ^ (k - 2) + 1 ≤ N → ¬ HasConvexNGon k cfg.pointFinset →
+      ¬ IsContiguouslyDecomposable cfg := by
   intro N cfg hN hNoGon hDecomp
-  exact hNoGon ((decomposable_happy_ending_exact_all_k k hk).1 N cfg hDecomp hN)
-
-/-- **Four-Cap Decomposability Method Barrier**:
-For every `n ≥ 4`, any configuration of size `≥ (n - 1).choose 2 + 2` avoiding `4`-caps,
-`n`-cups, and convex `n`-gons (`AvoidsCapCupGon n 4 n cfg`) MUST be non-decomposable
-(`¬ IsDecomposable cfg`). -/
-theorem decomposable_four_cap_method_barrier (n : ℕ) (hn : 4 ≤ n) :
-    ∀ (N : ℕ) (cfg : OrderedPlanarConfig N),
-      (n - 1).choose 2 + 2 ≤ N → AvoidsCapCupGon n 4 n cfg → ¬ IsDecomposable cfg := by
-  intro N cfg hN hAvoid hDecomp
-  have hLe := (decomposable_four_cap_exact n hn).1 N cfg hDecomp hAvoid
-  omega
+  exact hNoGon ((contiguouslyDecomposable_happy_ending_exact_all_k k hk).1 N cfg hDecomp hN)
 
 /-- **Abscissa-Ordered Avoidance vs. General-Position Forcing Equivalence**:
 An upper bound `N ≤ M` on every convex-`k`-gon-free abscissa-ordered planar configuration
