@@ -5,11 +5,10 @@ import TruthMines.UniformAbcAndHyperbolicSiegelSubexponential.HyperellipticAndSu
 # Named Questions and Frontier for Field-Uniform Sub-Exponential `abc` and Hyperbolic Siegel Bounds
 
 This module registers the settled Diophantine theorems and remaining open frontier questions of
-`TruthMines.UniformAbcAndHyperbolicSiegelSubexponential`, unifying field-uniform sub-exponential
-`abc` bounds across bounded-degree algebraic number fields (`[K : ℚ] ≤ d_max`), Thue–Mahler
-equations, monic polynomials of prescribed discriminant, general Weierstrass hyperelliptic and
-superelliptic `S`-integral curves, and Parshin's unramified-cover reduction toward effective
-Mordell–Faltings and Vojta's conjecture.
+`TruthMines.UniformAbcAndHyperbolicSiegelSubexponential`: field-uniform sub-exponential `abc` bounds
+across bounded-degree algebraic number fields (`[K : ℚ] ≤ d_max`), multipunctured `ℙ¹` Siegel
+bounds, Thue–Mahler equations, monic polynomials of prescribed discriminant, and general Weierstrass
+hyperelliptic and superelliptic `S`-integral curves.
 
 ## Settled Questions
 
@@ -21,9 +20,10 @@ Mordell–Faltings and Vojta's conjecture.
   Unconditional sub-exponential Siegel height bound in `siegelLogConductor S` on `ℙ¹ \ D` for
   every separable divisor polynomial `D ∈ K[X]` (`3 ≤ D.natDegree`).
 * `ThueMahlerSubexponentialHeightBound`:
-  Unconditional sub-exponential height bound in `siegelLogConductor S` for general Thue–Mahler
-  equations `F_hom(X, Y) = δ ≠ 0` (`3 ≤ F.natDegree`, `F` separable) over arbitrary number fields
-  `K`, exponentially improving Győry–Le Fourn (*Acta Arithmetica* 214, 2024, Theorem D).
+  Unconditional height bound for general Thue–Mahler equations `F_hom(X, Y) = δ ≠ 0`
+  (`3 ≤ F.natDegree`, `F` separable) over arbitrary number fields `K`, lowering the dependence on
+  `siegelLogConductor S` from exponential in Győry–Le Fourn (*Acta Arithmetica* 214, 2024,
+  Theorem D) to sub-exponential `exp(C₁ * subexpPsi (max (siegelLogConductor S + 2 * h_K(δ)) 16))`.
 * `MonicPolynomialDiscriminantSubexponentialBound`:
   Field-uniform sub-exponential root-difference and trace-centered height bounds for monic
   separable `S`-integral polynomials of nonzero discriminant (`3 ≤ P.natDegree`), exponentially
@@ -45,10 +45,14 @@ Mordell–Faltings and Vojta's conjecture.
 * `FieldUniformAbcPureLogDenominatorQuestion`:
   Removing the `log log W` factor in the field-uniform exponent across all `[K : ℚ] ≤ d_max`.
 * `SublinearLogDiscriminantUniformAbcQuestion`:
-  Sub-linear `log |discr K|` dependence in `Real.posLog (absoluteLogHeight x)` across
-  `[K : ℚ] ≤ d_max`, the exact discriminant-exponent threshold required to turn ramified
-  Arakelov–Szpiro Parshin covers (`log |discr M_p| ≪ h(p)`) into an unconditional height
-  contraction for `EffectiveMordell`.
+  Intermediate tightening of `FieldUniformNumberFieldAbcDiscriminantPolynomial` asking whether the
+  linear `log |discr K|` coefficient in `Real.posLog (absoluteLogHeight x)` can be made arbitrarily
+  small (`ε * log |discr K| + C * subexpPsi W`, i.e., `|discr K|^ε` multiplicatively). Note that for
+  ramified covers with `log |discr M_p| ≤ c * H` and affine height recovery `H ≤ A * h(u) + B`, even
+  an affirmative answer to `SublinearLogDiscriminantUniformAbcQuestion` only gives
+  `H ≤ A * exp(ε * c * H + O_ε(1)) + B`, which does not bound `H`; contracting `H` in the ramified
+  setting instead requires additive linear control of `absoluteLogHeight x` itself in
+  `log |discr K| / [K : ℚ]` (as in `FieldUniformLinearAbcConjecture`).
 -/
 
 set_option autoImplicit false
@@ -250,13 +254,18 @@ def FieldUniformAbcPureLogDenominatorQuestion : Prop :=
             |(NumberField.discr K : ℝ)| ^ (C / (Module.finrank ℚ K : ℝ)) *
               Real.exp (C * (W / Real.log W))
 
-/-- **Sub-Exponential-in-`log |discr K|` Field-Uniform `abc` Question (Toward Unconditional
-Effective Mordell via Ramified Parshin Covers)**:
-When a Parshin cover over a rational point `p ∈ X(K)` ramifies outside `S` with Arakelov–Szpiro
-slope `log |discr M_p| ≪ h(p)`, turning `parshin_cover_height_reduction_from_uniform_abc` into an
-unconditional height contraction on `X(K)` requires replacing the polynomial factor
-`|discr K| ^ (C / [K : ℚ])` (`log h_K(x) ≪ log |discr K|`) by sub-linear growth
-`Real.posLog (absoluteLogHeight x) ≤ ε * Real.log |(NumberField.discr K : ℝ)| + C * subexpPsi W`. -/
+/-- **Arbitrarily Small Discriminant-Exponent Field-Uniform `abc` Question**:
+Asks whether the polynomial discriminant exponent `C / [K : ℚ]` in
+`FieldUniformNumberFieldAbcDiscriminantPolynomial` can be lowered to any `ε > 0`, i.e.,
+`Real.posLog (absoluteLogHeight x) ≤ ε * Real.log |(NumberField.discr K : ℝ)| + C * subexpPsi W`
+across `[K : ℚ] ≤ d_max`.
+
+Note the distinction from `parshin_cover_height_reduction_from_uniform_abc` (which assumes a
+*uniform* discriminant upper bound `|discr M_p| ≤ D_max`): when covers instead ramify with
+`log |discr M_p| ≤ c * H` under affine height recovery `H ≤ A * h(u_p) + B`, even this `|discr|^ε`
+strengthening yields only `H ≤ A * exp(ε * c * H + O_ε(1)) + B` and therefore does **not** by itself
+imply an upper bound on `H` (which requires additive linear dependence of `absoluteLogHeight` itself
+on `log |discr K| / [K : ℚ]`, as in `FieldUniformLinearAbcConjecture`). -/
 @[open_question, search_keys "Effective Mordell" "Effective Faltings" "Parshin cover" "sublinear log discriminant" "Vojta conjecture"]
 def SublinearLogDiscriminantUniformAbcQuestion : Prop :=
   ∀ (d_max : ℕ) (ε : ℝ), 0 < ε →

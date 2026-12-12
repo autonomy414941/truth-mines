@@ -29,11 +29,14 @@ superelliptic curves over arbitrary algebraic number fields `K`:
    `2 ≤ f.natDegree`) over any number field `K`, exponentially improving the `r_K(S)` dependence
    of Baker–Coates (1970), Bugeaud (1997/1998), and Bérczes–Bugeaud–Győry–Sha (2024) via Möbius
    cross-ratios of `N`-th roots of `(x - α₂) / (x - α₁)` against distinct `N`-th roots of unity.
-4. **Parshin Unramified Cover Bridge (`parshin_cover_height_reduction_from_uniform_abc`)**:
-   Formalizes the exact Diophantine link from field-uniform `abc` across bounded-degree extensions
-   `[M : ℚ] ≤ d_max` (with polynomial discriminant dependence `|discr M|^{C / [M : ℚ]}`) to
-   effective height bounds on rational points (`EffectiveMordell`, `EffectiveFaltings`, and
-   `VojtaConjecture` on curves) via bounded-degree ramification-controlled covers into `ℙ¹ \ {0, 1, ∞}`.
+4. **Conditional Arithmetic Plug-In for Uniformly Bounded Cover Families (`parshin_cover_height_reduction_from_uniform_abc`)**:
+   Records the direct arithmetic plug-in of `uniform_number_field_abc_discriminant_polynomial` for a
+   hypothesized family of fiber points `ParshinUnramifiedCoverFamily` carrying assumed uniform
+   bounds on degree (`d_max`), discriminant (`|discr M_p| ≤ D_max`), and logarithmic radical
+   (`R_max`) together with an assumed affine height-recovery inequality (`hrec`). No geometric
+   construction of Parshin covers is formalized in this module, and for ramified covers whose
+   log-discriminant grows linearly with point height, a polynomial discriminant factor does not
+   yield height contraction.
 -/
 
 set_option autoImplicit false
@@ -2155,7 +2158,7 @@ theorem weierstrass_hyperelliptic_siegel_subexponential
   exact max_le hx_C0 hy_le
 
 
-/-! ## Section 4: Parshin Unramified Cover Bridge (`Uniform Abc` → `Effective Mordell`) -/
+/-! ## Section 4: Conditional Arithmetic Plug-In for Uniform-Discriminant Fiber Families -/
 
 /-- Fiber data of a bounded-degree Parshin cover over a single rational point: an algebraic number
 field `M` together with a punctured value `u ∈ M \ {0, 1}` in `ℙ¹ \ {0, 1, ∞}`. -/
@@ -2188,13 +2191,17 @@ structure ParshinUnramifiedCoverFamily (Pt : Type*) where
   coordHeight : Pt → ℝ
   hrec : ∀ p : Pt, coordHeight p ≤ A_rec * absoluteLogHeight (fiber p).u + B_rec
 
-/-- **Parshin Unramified-Cover Effective Mordell Reduction from Field-Uniform `abc`**:
-Because `uniform_number_field_abc_discriminant_polynomial` eliminates all class-number (`h_M`)
-and regulator (`R_M`) dependence across **all** number fields `[M : ℚ] ≤ d_max` simultaneously
-with polynomial discriminant dependence `|discr M|^{C / [M : ℚ]}`, any Parshin bounded-degree
-cover family `ℱ : ParshinUnramifiedCoverFamily Pt` satisfies the explicit uniform height bound
+/-- **Conditional Uniform-Discriminant Fiber Height Bound from Field-Uniform `abc`**:
+Direct arithmetic plug-in of `uniform_number_field_abc_discriminant_polynomial`: given any
+`ℱ : ParshinUnramifiedCoverFamily Pt` (whose uniform degree bound `d_max`, uniform discriminant
+upper bound `D_max`, uniform radical bound `R_max`, and affine height-recovery step `hrec` are
+assumed as structure fields, without formalizing the geometric construction of Parshin covers),
+every `p : Pt` satisfies
 `ℱ.coordHeight p ≤ ℱ.A_rec * (ℱ.D_max ^ C * exp (C * subexpPsi (max ℱ.R_max 16))) + ℱ.B_rec`
-for every rational point `p : Pt`, where `C = uniformAbcConst ℱ.d_max`. -/
+where `C = uniformAbcConst ℱ.d_max`. (When covers instead ramify with `log |discr M_p|` growing
+linearly in `coordHeight p`, a uniform bound `D_max` is unavailable and contracting `coordHeight p`
+via `hrec` requires linear small-slope control of `absoluteLogHeight` itself in `log |discr M_p|`,
+as in `FieldUniformLinearAbcConjecture`.) -/
 theorem parshin_cover_height_reduction_from_uniform_abc {Pt : Type*}
     (ℱ : ParshinUnramifiedCoverFamily Pt) (p : Pt) :
     let C := uniformAbcConst ℱ.d_max

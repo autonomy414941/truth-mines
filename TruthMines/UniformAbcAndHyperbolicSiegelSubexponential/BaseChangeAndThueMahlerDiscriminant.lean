@@ -25,16 +25,25 @@ polynomials of prescribed discriminant over arbitrary algebraic number fields `K
    - `multipunctured_p1_split_field_uniform_subexponential`: field-uniform, discriminant-polynomial
      sub-exponential Siegel height bound across all `[K : ℚ] ≤ d_max` when `3` punctures lie in `K`.
    - `multipunctured_p1_siegel_subexponential`: unconditional `S`-uniform sub-exponential Siegel
-     bound for arbitrary separable puncture divisors `D ∈ K[X]` (`3 ≤ D.natDegree`).
+     bound for a fixed separable puncture divisor `D ∈ K[X]` (`3 ≤ D.natDegree`), working in the
+     single fixed splitting field `D.SplittingField` (where per-field sub-exponential `abc` already
+     suffices qualitatively, while `uniform_number_field_abc_discriminant_polynomial` makes the
+     splitting-field dependence explicit).
 3. **Thue–Mahler Equations `F_hom(X, Y) = δ` (`3 ≤ deg F`, `F` separable)**:
-   - `split_thue_mahler_field_uniform_subexponential` and `thue_mahler_subexponential_bound`:
-     bounds `max (absoluteLogHeight X) (absoluteLogHeight Y)` sub-exponentially in the Siegel
-     conductor `r_K(S)`, exponentially improving Győry–Le Fourn (*Acta Arithmetica* 214, 2024,
-     Theorem D, p. 318) over arbitrary number fields.
+   - `split_thue_mahler_field_uniform_subexponential`, `thue_mahler_subexponential_bound`, and
+     `thue_mahler_projective_sunit_subexponential_bound`: lowers the dependence on the Siegel
+     conductor `r_K(S)` from exponential (`exp(C * r_K(S))`) in Győry–Le Fourn (*Acta Arithmetica*
+     214, 2024, Theorem D, p. 318) to sub-exponential `exp(C₁ * subexpPsi W_δ)` with
+     `W_δ = max (r_K(S) + 2 * h_K(δ)) 16` (at the trade-off of placing `2 * h_K(δ)` inside
+     `subexpPsi` when `δ` varies, whereas `thue_mahler_projective_sunit_subexponential_bound` covers
+     pure `S`-unit right-hand sides without a `δ`-height term).
 4. **Monic Polynomials of Prescribed Nonzero Discriminant (`3 ≤ deg P`)**:
-   - `monic_polynomial_discriminant_subexponential_bound`: bounds all root differences `h(α_i - α_j)`
-     and trace-centered shifted roots `h(α_i - (1 / m) ∑_j α_j)` sub-exponentially in `r_K(S)`,
-     exponentially improving Győry–Le Fourn (*Acta Arithmetica* 214, 2024, Theorem 3.1, p. 320).
+   - `monic_polynomial_discriminant_field_uniform_in_splitting_field` and
+     `monic_polynomial_discriminant_subexponential_bound`: bounds all root differences `h(α_i - α_j)`
+     and trace-centered shifted roots `h(α_i - (1 / m) ∑_j α_j)` uniformly across all splitting
+     extensions `[L : ℚ] ≤ d_max` (directly exercising field-uniformity across varying `L`),
+     lowering the `r_K(S)` dependence of Győry–Le Fourn (*Acta Arithmetica* 214, 2024, Theorem 3.1,
+     p. 320) from exponential to sub-exponential in `r_K(S) + 2 * h_K(P.discr)`.
 -/
 
 set_option autoImplicit false
@@ -2059,8 +2068,11 @@ completely independent of `S`, `δ`, `X`, and `Y`) such that for every finite se
 `max (absoluteLogHeight X) (absoluteLogHeight Y) ≤ C₀ * (1 + absoluteLogHeight δ) * exp (C₁ * subexpPsi W_δ)`
 where `W_δ = max (siegelLogConductor S + 2 * absoluteLogHeight δ) 16`.
 
-Exponentially improves the dependence on `siegelLogConductor S` in Győry–Le Fourn
-(*Acta Arithmetica* 214, 2024, Theorem D, p. 318). -/
+Lowers the dependence on `siegelLogConductor S` from exponential to sub-exponential compared with
+Győry–Le Fourn (*Acta Arithmetica* 214, 2024, Theorem D, p. 318), while placing
+`2 * absoluteLogHeight δ` inside `subexpPsi` alongside a `(1 + absoluteLogHeight δ)` prefactor (for
+pure `S`-unit right-hand sides with no `δ`-height term, see
+`thue_mahler_projective_sunit_subexponential_bound`). -/
 theorem thue_mahler_subexponential_bound
     {K : Type*} [Field K] [NumberField K]
     (F : K[X]) (hsep : F.Separable) (hdeg : 3 ≤ F.natDegree) :

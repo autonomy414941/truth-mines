@@ -32,12 +32,15 @@ Compared against Győry–Le Fourn (*Acta Arithmetica* 214, 2024, Theorems A, B,
    Proves `uniform_number_field_abc_posLog_bound`, `uniform_number_field_abc_discriminant_polynomial`,
    and the homogeneous `a + b = c` triple theorem `uniform_number_field_abc_triple_bound` across all
    number fields `F` with `Module.finrank ℚ F ≤ d_max`.
-4. **Torus `ℓ¹`-Ball Covering Lower Bound (`torus_l1_ball_covering_lower_bound`)**:
-   Proves that covering `[0, 1)^r` modulo `ℤ^r` by `N` flat-torus wrap-around `ℓ¹`-balls of radius
-   `R > 0` requires `r! ≤ N * (2 R)^r` (hence `N ≥ (m / (2 e))^r` at average radius `R / r = 1 / m`),
-   explaining why dropping the `log log R_0` numerator in `NumberFieldAbcLogDenominatorQuestion`
-   cannot be achieved by `ℓ¹`-fractional-part bucketing without an external valuation-concentration
-   input such as Pasten's 2024 Shimura-curve bound over `ℚ`.
+4. **Full-Torus Uniform `ℓ¹`-Ball Covering Lower Bound (`torus_l1_ball_covering_lower_bound`)**:
+   Proves via a measure-free finite grid injection (as the unweighted periodic wrap-around
+   ball-covering companion to `weighted_torus_l1_partition_card_ge` in
+   `TruthMines.AbcSingleCenterPadeBarrier.SimplicialAndTorusGeometry`) that covering **every** point
+   of `[0, 1)^r` modulo `ℤ^r` by `N` flat-torus wrap-around `ℓ¹`-balls of radius `R > 0` requires
+   `r! ≤ N * (2 R)^r` (hence `N ≥ (m / (2 e))^r` at average radius `R / r = 1 / m`). This applies to
+   uniform full-torus `ℓ¹`-ball covering schemes quantifying over all `x ∈ [0, 1)^r`; it does not
+   rule out approximation methods that exploit arithmetic structure of actual valuation orbits
+   without covering the entire torus.
 -/
 
 set_option autoImplicit false
@@ -2834,11 +2837,13 @@ lemma card_intL1Ball_mul_factorial_le (r K : ℕ) :
           Nat.mul_le_mul_left _ (sum_shift_pow_le r K)
       _ = 2 ^ (r + 1) * (K + (r + 1)) ^ (r + 1) := by ring_nf
 
-/-- **Flat-Torus Wrap-Around `ℓ¹`-Ball Covering Lower Bound**:
-If `N` centers `c : Fin N → Fin r → ℝ` cover the unit cube `[0, 1)^r` modulo `ℤ^r` by flat-torus
-`ℓ¹`-balls of radius `R > 0` — i.e., for every `x : Fin r → ℝ` with `∀ i, 0 ≤ x i ∧ x i < 1`,
-there exist `k : Fin N` and `n : Fin r → ℤ` such that `∑ i, |x i - c k i - (n i : ℝ)| ≤ R` —
-then `(Nat.factorial r : ℝ) ≤ (N : ℝ) * (2 * R) ^ r`. -/
+/-- **Full-Torus Wrap-Around `ℓ¹`-Ball Covering Lower Bound**:
+Unweighted periodic wrap-around ball-covering companion to
+`TruthMines.AbcSingleCenterPadeBarrier.SimplicialAndTorusGeometry.weighted_torus_l1_partition_card_ge`:
+if `N` centers `c : Fin N → Fin r → ℝ` cover **every** point of `[0, 1)^r` modulo `ℤ^r` by
+flat-torus `ℓ¹`-balls of radius `R > 0` — i.e., for every `x : Fin r → ℝ` with
+`∀ i, 0 ≤ x i ∧ x i < 1`, there exist `k : Fin N` and `n : Fin r → ℤ` such that
+`∑ i, |x i - c k i - (n i : ℝ)| ≤ R` — then `(Nat.factorial r : ℝ) ≤ (N : ℝ) * (2 * R) ^ r`. -/
 theorem torus_l1_ball_covering_lower_bound {r N : ℕ} {R : ℝ} (hR : 0 < R)
     (c : Fin N → Fin r → ℝ)
     (hcov : ∀ x : Fin r → ℝ, (∀ i : Fin r, 0 ≤ x i ∧ x i < 1) →
@@ -3124,16 +3129,19 @@ lemma pow_self_le_exp_pow_mul_factorial (r : ℕ) :
             push_cast
             ring
 
-/-- **Exponential Fractional-Part Bucketing Barrier (`N ≥ (m / (2 e))^r`)**:
-Covering the `r`-dimensional fractional-part torus `[0, 1)^r` modulo `ℤ^r` by `N` flat-torus
-`ℓ¹`-balls of average per-coordinate discrepancy `R / r = 1 / m` (`1 ≤ r`, `0 < m`) requires at
-least `((m : ℝ) / (2 * Real.exp 1)) ^ r ≤ (N : ℝ)` buckets.
+/-- **Exponential Lower Bound for Full-Torus Uniform `ℓ¹`-Ball Coverings (`N ≥ (m / (2 e))^r`)**:
+Covering **every** point of `[0, 1)^r` modulo `ℤ^r` by `N` flat-torus `ℓ¹`-balls of average
+per-coordinate radius `R / r = 1 / m` (`1 ≤ r`, `0 < m`) requires at least
+`((m : ℝ) / (2 * Real.exp 1)) ^ r ≤ (N : ℝ)` balls (cf. the weighted cube-partition bound
+`weighted_torus_l1_partition_card_ge` in
+`TruthMines.AbcSingleCenterPadeBarrier.SimplicialAndTorusGeometry`).
 
-At dimension `r ≍ W / log W` and discrepancy scale `m ≍ log W`, this yields
-`N ≥ exp(Ω(W * log log W / log W))`, proving that eliminating the `log log W` numerator in
-`NumberFieldAbcLogDenominatorQuestion` cannot be achieved by `ℓ¹` fractional-part bucketing on
-`(ℝ / ℤ)^r` without an external valuation-concentration bound constraining the fractional orbit to a
-lower-entropy subset. -/
+At dimension `r ≍ W / log W` and radius scale `m ≍ log W`, any pigeonhole step based on covering the
+entire torus `[0, 1)^r` by `ℓ¹`-balls of radius `r / m` requires
+`N ≥ exp(Ω(W * log log W / log W))` buckets; note that because `hcov` quantifies over all points of
+`[0, 1)^r`, this lower bound applies specifically to full-torus `ℓ¹`-covering schemes and does not
+by itself prove a lower bound against approximation methods restricted to actual valuation
+orbits. -/
 theorem torus_l1_ball_exponential_bucket_barrier {r N : ℕ} (hr : 1 ≤ r) {m : ℝ} (hm : 0 < m)
     (c : Fin N → Fin r → ℝ)
     (hcov : ∀ x : Fin r → ℝ, (∀ i : Fin r, 0 ≤ x i ∧ x i < 1) →
