@@ -1,5 +1,5 @@
 import TruthMines.Frontier
-import TruthMines.PlanarHappyEndingProblem.MethodBarriersAndBlowupObstructions
+import TruthMines.PlanarHappyEndingProblem.ResidualLowerBoundsAndDecomposabilityBarriers
 
 /-!
 # Named Questions and Frontier for the Planar Happy Ending Problem
@@ -9,9 +9,11 @@ convex polygon problem ("Happy Ending Problem"), including:
 - Open questions: the exact heptagon conjecture `g(7) = 33` and the full Erdős–Szekeres
   conjecture `g(k) = 2^(k - 2) + 1` for all `k ≥ 3`.
 - Settled theorems (all pure-kernel, `0 sorry`, `0 axiom`, `0 native_decide`):
-  `ES(3) = 3`, `ES(4) = 5`, `ES_split(k) = 2^(k - 2) + 1`, `g_decomp(k) = 2^(k - 2) + 1`,
-  `M_{n,decomp}(4, n) = C(n - 1, 2) + 1`, `ES(7) ≤ 112`, `ES(n) ≤ C(2n - 5, n - 3) + 2` (`n ≥ 6`),
-  `D_7 ≥ 26`, `D_8 ≥ 57`, `C_8 + D_8 + 2 ≥ 121`, and the `x`-blow-up / decomposability barriers.
+  `ES(3) = 3`, `ES(4) = 5`, `ES_split(k) = 2^(k - 2) + 1` (with explicit split-`k`-gon-avoiding
+  lower witnesses), `g_decomp(k) = 2^(k - 2) + 1` (with explicit `IsDecomposable` lower witnesses),
+  `M_{n,decomp}(4, n) = C(n - 1, 2) + 1` for `n ≥ 4` (with explicit `IsDecomposable` lower
+  witnesses), `ES(7) ≤ 112`, `ES(n) ≤ C(2n - 5, n - 3) + 2` (`n ≥ 6`), `D_7 ≥ 26`, `D_8 ≥ 57`,
+  `C_8 + D_8 + 2 ≥ 121`, and the split-decomposability method barriers.
 -/
 
 set_option autoImplicit false
@@ -44,24 +46,42 @@ def ExactQuadrilateralThreshold : Prop :=
 theorem exactQuadrilateralThreshold_proved : ExactQuadrilateralThreshold :=
   es_four_exact
 
-/-- **Decomposable Happy Ending Theorem (`g_decomp(k) = 2^(k - 2) + 1`)** (Baek–Balko Theorem 8). -/
+/-- **Exact Split-Polygon Erdős–Szekeres Threshold (`ES_split(k) = 2^(k - 2) + 1`)**:
+every ordered planar configuration of `2^(k - 2) + 1` points contains a split `k`-gon
+(`HasPlanarSplitKGon cfg k`), while a `2^(k - 2)`-point ordered planar configuration avoids
+both split `k`-gons and convex `k`-gons. -/
+@[open_question, search_keys "split polygon" "Moshkovitz-Shapira" "2^(k-2)+1" "Happy Ending"]
+def ExactSplitPolygonThreshold : Prop :=
+  ∀ k : ℕ, 3 ≤ k →
+    (∀ (N : ℕ) (cfg : OrderedPlanarConfig N), 2 ^ (k - 2) + 1 ≤ N → HasPlanarSplitKGon cfg k) ∧
+    (∃ cfg : OrderedPlanarConfig (2 ^ (k - 2)),
+      ¬ HasPlanarSplitKGon cfg k ∧ ¬ HasConvexNGon k cfg.pointFinset)
+
+theorem exactSplitPolygonThreshold_proved : ExactSplitPolygonThreshold :=
+  es_split_exact_all_k
+
+/-- **Decomposable Happy Ending Theorem (`g_decomp(k) = 2^(k - 2) + 1`)** (Baek–Balko Theorem 8),
+with both upper bound and lower-bound witness inside `IsDecomposable`. -/
 @[open_question, search_keys "decomposable" "Baek-Balko" "2^(k-2)+1" "Happy Ending"]
 def DecomposableHappyEndingThreshold : Prop :=
   ∀ k : ℕ, 3 ≤ k →
     (∀ (N : ℕ) (cfg : OrderedPlanarConfig N), IsDecomposable cfg →
       2 ^ (k - 2) + 1 ≤ N → HasConvexNGon k cfg.pointFinset) ∧
-    (∃ S : Finset Point, GeneralPosition S ∧ S.card = 2 ^ (k - 2) ∧ ¬ HasConvexNGon k S)
+    (∃ cfg : OrderedPlanarConfig (2 ^ (k - 2)),
+      IsDecomposable cfg ∧ ¬ HasConvexNGon k cfg.pointFinset)
 
 theorem decomposableHappyEndingThreshold_proved : DecomposableHappyEndingThreshold :=
   decomposable_happy_ending_exact_all_k
 
-/-- **Decomposable Four-Cap Exact Threshold (`M_{n,decomp}(4, n) = C(n - 1, 2) + 1`)**. -/
+/-- **Decomposable Four-Cap Exact Threshold (`M_{n,decomp}(4, n) = C(n - 1, 2) + 1` for `n ≥ 4`)**,
+with both upper bound and lower-bound witness inside `IsDecomposable`. -/
 @[open_question, search_keys "Erdos-Tuza-Valtr" "Baek" "4-cap" "decomposable"]
 def DecomposableFourCapThreshold : Prop :=
   ∀ n : ℕ, 4 ≤ n →
     (∀ (N : ℕ) (cfg : OrderedPlanarConfig N), IsDecomposable cfg →
       AvoidsCapCupGon n 4 n cfg → N ≤ (n - 1).choose 2 + 1) ∧
-    (∃ cfg : OrderedPlanarConfig ((n - 1).choose 2 + 1), AvoidsCapCupGon n 4 n cfg)
+    (∃ cfg : OrderedPlanarConfig ((n - 1).choose 2 + 1),
+      IsDecomposable cfg ∧ AvoidsCapCupGon n 4 n cfg)
 
 theorem decomposableFourCapThreshold_proved : DecomposableFourCapThreshold :=
   decomposable_four_cap_exact

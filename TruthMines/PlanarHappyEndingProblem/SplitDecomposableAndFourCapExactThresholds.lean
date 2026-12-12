@@ -3,7 +3,7 @@ import Mathlib.Data.Nat.Choose.Sum
 
 /-!
 # Constructive Lower Bounds, Exact Split-Polygon and Decomposable Happy Ending Thresholds,
-# Small Exact Values, and Baek's Four-Cap Theorem
+# Small Exact Values, and the Decomposable Four-Cap Threshold
 
 This module establishes the sharp constructive lower bounds and exact structural thresholds
 for the planar Happy Ending problem:
@@ -12,18 +12,21 @@ for the planar Happy Ending problem:
    - Explicit planar point configurations `esCapCupBlock p q` of size `(p + q).choose p` avoiding
      `(p + 2)`-caps and `(q + 2)`-cups, and `esRangeConfig m iMin cnt` proving the classical
      Erdős–Szekeres lower bound `ES(k) ≥ 2^(k - 2) + 1` (`¬ ErdosSzekeresForcing 7 32`), the
-     Erdős–Tuza–Valtr lower bound, and split-polygon lower tightness.
+     Erdős–Tuza–Valtr lower bound, and split-polygon / decomposable lower tightness.
 2. **Moshkovitz–Shapira Bounding-Box Down-Sets and Exact Split-Polygon Thresholds**:
    - Exact recursion and closed-form count of down-sets in `[a - 2] × [u - 2]` with bounding-box
      sum `≤ k - 1`, proving `ES_split(a, u, k) = C_split(a, u, k) = 1 + ∑_{i = k - a + 2}^u (k - 2).choose (i - 2)`
-     and `ES_split(k) = 2^(k - 2) + 1` (`ES_split(7) = 33`).
+     and `ES_split(k) = 2^(k - 2) + 1` (`ES_split(7) = 33`), with an explicit `2^(k - 2)`-point
+     ordered planar witness satisfying `¬ HasPlanarSplitKGon cfg k`.
 3. **Complete Pure-Kernel Proof of the Decomposable Happy Ending Theorem**:
    - Every decomposable planar point set of more than `∑_{i = k - a + 2}^u (k - 2).choose (i - 2)`
-     points contains an `a`-cap, a `u`-cup, or `k` points in convex position (`g_decomp(k) = 2^(k-2)+1`,
-     `g_decomp(7) = 33`).
-4. **Baek's Four-Cap Theorem and Exact Small Erdős–Szekeres Numbers**:
-   - Interweaved laced `(n - 1)`-cups in the `(α, β)`-plane proving `M_n(4, n) = (n - 1).choose 2 + 1`
-     for all `n ≥ 3`, together with `ES(3) = 3`, Klein's `ES(4) = 5`, and Makai–Turán's `ES(5) = 9`.
+     points contains an `a`-cap, a `u`-cup, or `k` points in convex position, and every
+     `esRangeConfig m iMin cnt` is itself `IsDecomposable`, yielding exactness
+     `g_decomp(k) = 2^(k - 2) + 1` (`g_decomp(7) = 33`) within the decomposable class.
+4. **Decomposable Four-Cap Exact Threshold and Small Exact Erdős–Szekeres Values**:
+   - Exact decomposable 4-cap threshold `M_{n,decomp}(4, n) = (n - 1).choose 2 + 1` for all `n ≥ 4`
+     (with an explicit `IsDecomposable` witness of size `(n - 1).choose 2 + 1` satisfying
+     `AvoidsCapCupGon n 4 n`), together with `ES(3) = 3` and Klein's `ES(4) = 5`.
 -/
 
 namespace TruthMines.PlanarHappyEndingProblem
@@ -2171,10 +2174,139 @@ theorem planar_split_upper_bound {N a u k : ℕ} (cfg : OrderedPlanarConfig N)
   · rintro ⟨U, hU, hLen⟩
     exact hNoCup ⟨U, (OrderedTripleColoring.ofPlanar_isBlueCup_iff cfg U).mp hU, hLen⟩
 
-/-- **Exact Split-Polygon Erdős–Szekeres Theorem (`ES_split(k) = 2^(k - 2) + 1`)** for all `k ≥ 3`. -/
+/-- **Right-Endpoint Cap-Cup Capacity of `esRangeConfig`**:
+In `esRangeConfig m iMin cnt` (`iMin + cnt ≤ m`), for every vertex `v`, cap `A` ending at `v`,
+and cup `U` ending at `v`, `A.length + U.length ≤ m + 3`. -/
+theorem esRangeConfig_rightEndpoint_sum_le (m iMin : ℕ) :
+    ∀ (cnt : ℕ), iMin + cnt ≤ m →
+      ∀ (v : Fin (esRangeSize m iMin cnt)) (A U : List (Fin (esRangeSize m iMin cnt))),
+        IsCapChain (esRangeConfig m iMin cnt) A → A.getLast? = some v →
+        IsCupChain (esRangeConfig m iMin cnt) U → U.getLast? = some v →
+        A.length + U.length ≤ m + 3
+  | 0, hLe, _v, A, U, hACap, _hALast, hUCup, _hULast => by
+    unfold esRangeConfig at hACap hUCup
+    have hALe : A.length ≤ m - iMin + 1 := (esCapCupBlock_max_chains (m - iMin) iMin A).1 hACap
+    have hULe : U.length ≤ iMin + 1 := (esCapCupBlock_max_chains (m - iMin) iMin U).2 hUCup
+    omega
+  | cnt + 1, hLe, v, A, U, hACap, hALast, hUCup, hULast => by
+    have hm : 1 ≤ m := by omega
+    let j := iMin + cnt + 1
+    let NL := esRangeSize m iMin cnt
+    let NR := (m - j + j).choose (m - j)
+    let cfgL := esRangeConfig m iMin cnt
+    let cfgR := esCapCupBlock (m - j) j
+    let v' : Fin (NL + NR) := v
+    let A' : List (Fin (NL + NR)) := A
+    let U' : List (Fin (NL + NR)) := U
+    have hALast' : A'.getLast? = some v' := hALast
+    have hULast' : U'.getLast? = some v' := hULast
+    have ih := esRangeConfig_rightEndpoint_sum_le m iMin cnt (by omega)
+    have ihInv := esRangeConfig_invariants m iMin hm cnt (by omega)
+    change IsCapChain (cupArcAppend cfgL cfgR) A' at hACap
+    change IsCupChain (cupArcAppend cfgL cfgR) U' at hUCup
+    rcases capChain_split_cupArcAppend hACap with ⟨AL, AR, hAL, hAR, hAEq, hARNe_imp⟩
+    rcases cupChain_split_cupArcAppend hUCup with ⟨UL, UR, hUL, hUR, hUEq, hULNe_imp⟩
+    have hALen : A'.length = AL.length + AR.length := by
+      rw [hAEq, List.length_append, List.length_map, List.length_map]
+    have hULen : U'.length = UL.length + UR.length := by
+      rw [hUEq, List.length_append, List.length_map, List.length_map]
+    have hSplitFin :
+        (∃ vL : Fin NL, v' = Fin.castAdd NR vL) ∨
+        (∃ vR : Fin NR, v' = Fin.natAdd NL vR) := by
+      by_cases hLt : v'.1 < NL
+      · exact Or.inl ⟨⟨v'.1, hLt⟩, Fin.ext rfl⟩
+      · exact Or.inr ⟨⟨v'.1 - NL, by omega⟩, Fin.ext (by simp [Fin.natAdd]; omega)⟩
+    rcases hSplitFin with ⟨vL, hvEq⟩ | ⟨vR, hvEq⟩
+    · have hARNil : AR = [] := by
+        by_contra hARNe
+        have hLast : (AL.map (Fin.castAdd NR) ++ AR.map (Fin.natAdd NL)).getLast? =
+            (AR.map (Fin.natAdd NL)).getLast? :=
+          List.getLast?_append_of_ne_nil _ (by simp [hARNe])
+        have hLastA := (congrArg List.getLast? hAEq).symm.trans hALast'
+        rw [hLastA] at hLast
+        cases hEq : AR.getLast? with
+        | none => rw [List.getLast?_map, hEq] at hLast; simp at hLast
+        | some r =>
+          rw [List.getLast?_map, hEq] at hLast
+          simp only [Option.map_some, Option.some.injEq] at hLast
+          have hLt := fin_castAdd_lt_natAdd vL r
+          rw [← hvEq, hLast] at hLt
+          exact lt_irrefl _ hLt
+      have hURNil : UR = [] := by
+        by_contra hURNe
+        have hLast : (UL.map (Fin.castAdd NR) ++ UR.map (Fin.natAdd NL)).getLast? =
+            (UR.map (Fin.natAdd NL)).getLast? :=
+          List.getLast?_append_of_ne_nil _ (by simp [hURNe])
+        have hLastU := (congrArg List.getLast? hUEq).symm.trans hULast'
+        rw [hLastU] at hLast
+        cases hEq : UR.getLast? with
+        | none => rw [List.getLast?_map, hEq] at hLast; simp at hLast
+        | some r =>
+          rw [List.getLast?_map, hEq] at hLast
+          simp only [Option.map_some, Option.some.injEq] at hLast
+          have hLt := fin_castAdd_lt_natAdd vL r
+          rw [← hvEq, hLast] at hLt
+          exact lt_irrefl _ hLt
+      have hvALast : AL.getLast? = some vL := by
+        have hLastA := (congrArg List.getLast? hAEq).symm.trans hALast'
+        rw [hARNil, List.map_nil, List.append_nil, List.getLast?_map] at hLastA
+        cases hEq : AL.getLast? with
+        | none => rw [hEq] at hLastA; simp at hLastA
+        | some yL =>
+          rw [hEq] at hLastA
+          simp only [Option.map_some, Option.some.injEq] at hLastA
+          have hEq' : Fin.castAdd NR yL = Fin.castAdd NR vL := hLastA.trans hvEq
+          exact congrArg Option.some (Fin.ext (by simpa [Fin.castAdd] using Fin.ext_iff.mp hEq'))
+      have hvULast : UL.getLast? = some vL := by
+        have hLastU := (congrArg List.getLast? hUEq).symm.trans hULast'
+        rw [hURNil, List.map_nil, List.append_nil, List.getLast?_map] at hLastU
+        cases hEq : UL.getLast? with
+        | none => rw [hEq] at hLastU; simp at hLastU
+        | some yL =>
+          rw [hEq] at hLastU
+          simp only [Option.map_some, Option.some.injEq] at hLastU
+          have hEq' : Fin.castAdd NR yL = Fin.castAdd NR vL := hLastU.trans hvEq
+          exact congrArg Option.some (Fin.ext (by simpa [Fin.castAdd] using Fin.ext_iff.mp hEq'))
+      have hSum := ih vL AL UL hAL hvALast hUL hvULast
+      change A'.length + U'.length ≤ m + 3
+      rw [hALen, hULen, hARNil, hURNil]
+      simp only [List.length_nil, add_zero]
+      exact hSum
+    · have hARNe : AR ≠ [] := by
+        intro hARNil
+        have hLastA := (congrArg List.getLast? hAEq).symm.trans hALast'
+        rw [hARNil, List.map_nil, List.append_nil, List.getLast?_map] at hLastA
+        cases hEq : AL.getLast? with
+        | none => rw [hEq] at hLastA; simp at hLastA
+        | some yL =>
+          rw [hEq] at hLastA
+          simp only [Option.map_some, Option.some.injEq] at hLastA
+          have hLt := fin_castAdd_lt_natAdd yL vR
+          rw [hLastA.trans hvEq] at hLt
+          exact lt_irrefl _ hLt
+      have hAL1 : AL.length ≤ 1 := hARNe_imp hARNe
+      have hARMax : AR.length ≤ m - j + 1 := (esCapCupBlock_max_chains (m - j) j AR).1 hAR
+      have hULe : U'.length ≤ j + 1 := by
+        rw [hULen]
+        by_cases hULNil : UL = []
+        · rw [hULNil, List.length_nil, zero_add]
+          exact (esCapCupBlock_max_chains (m - j) j UR).2 hUR
+        · have hUR1 : UR.length ≤ 1 := hULNe_imp hULNil
+          have hULMax : UL.length ≤ iMin + cnt + 1 := ihInv.1 UL hUL
+          dsimp [j]
+          omega
+      change A'.length + U'.length ≤ m + 3
+      rw [hALen]
+      dsimp [j] at hARMax hULe
+      omega
+
+/-- **Exact Split-Polygon Erdős–Szekeres Theorem (`ES_split(k) = 2^(k - 2) + 1`)** for all `k ≥ 3`,
+with an explicit `OrderedPlanarConfig (2 ^ (k - 2))` witness avoiding `HasPlanarSplitKGon`
+(as well as `HasConvexNGon k`). -/
 theorem es_split_exact_all_k (k : ℕ) (hk : 3 ≤ k) :
     (∀ (N : ℕ) (cfg : OrderedPlanarConfig N), 2 ^ (k - 2) + 1 ≤ N → HasPlanarSplitKGon cfg k) ∧
-    (∃ S : Finset Point, GeneralPosition S ∧ S.card = 2 ^ (k - 2) ∧ ¬ HasConvexNGon k S) := by
+    (∃ cfg : OrderedPlanarConfig (2 ^ (k - 2)),
+      ¬ HasPlanarSplitKGon cfg k ∧ ¬ HasConvexNGon k cfg.pointFinset) := by
   constructor
   · intro N cfg hN
     by_contra hNoSplit
@@ -2216,13 +2348,43 @@ theorem es_split_exact_all_k (k : ℕ) (hk : 3 ≤ k) :
       hNoCap hNoCup hNoSplit
     rw [splitThresholdCount_diag k (by omega)] at hLe
     omega
-  · obtain ⟨S, hGP, hCard, hNoGon, _⟩ := erdos_szekeres_lower_bound_all_k k hk
-    exact ⟨S, hGP, hCard, hNoGon⟩
+  · let m : ℕ := k - 2
+    have hm : 1 ≤ m := by dsimp [m]; omega
+    have hSize : esRangeSize m 0 m = 2 ^ (k - 2) := by
+      rw [esRangeSize_eq_sum (by omega)]
+      simp only [zero_add]
+      simpa [m] using Nat.sum_range_choose m
+    let cfg₀ := esRangeConfig m 0 m
+    let cfg := castOrderedPlanarConfig hSize cfg₀
+    refine ⟨cfg, ?_, ?_⟩
+    · rintro ⟨v, A, U, _hA2, _hU2, hRedA, hBlueU, hALast, hULast, hSum⟩
+      have hCap : IsCapChain cfg A := (OrderedTripleColoring.ofPlanar_isRedCap_iff cfg A).mp hRedA
+      have hCup : IsCupChain cfg U := (OrderedTripleColoring.ofPlanar_isBlueCup_iff cfg U).mp hBlueU
+      have hCap₀ := castOrderedPlanarConfig_capChain hSize hCap
+      have hCup₀ := castOrderedPlanarConfig_cupChain hSize hCup
+      have hBound := esRangeConfig_rightEndpoint_sum_le m 0 m (by omega)
+        (v.cast hSize.symm) (A.map (Fin.cast hSize.symm)) (U.map (Fin.cast hSize.symm))
+        hCap₀ (by rw [List.getLast?_map, hALast]; rfl)
+        hCup₀ (by rw [List.getLast?_map, hULast]; rfl)
+      simp only [List.length_map] at hBound
+      dsimp [m] at hBound
+      omega
+    · intro hG
+      have hInv := esRangeConfig_invariants m 0 hm m (by omega)
+      have hEqK : m + 2 = k := by dsimp [m]; omega
+      apply hInv.2.2
+      rw [hEqK]
+      rcases hG with ⟨T, hTSub, hTCard, hTConv⟩
+      refine ⟨T, ?_, hTCard, hTConv⟩
+      intro p hp
+      rcases Finset.mem_image.mp (hTSub hp) with ⟨i, _, rfl⟩
+      exact Finset.mem_image_of_mem cfg₀.pts (Finset.mem_univ (i.cast hSize.symm))
 
 /-- **Exact Split-Polygon Heptagon Threshold (`ES_split(7) = 33`)**. -/
 theorem es_split_heptagon_exact_thirty_three :
     (∀ (N : ℕ) (cfg : OrderedPlanarConfig N), 33 ≤ N → HasPlanarSplitKGon cfg 7) ∧
-    (∃ S : Finset Point, GeneralPosition S ∧ S.card = 32 ∧ ¬ HasConvexNGon 7 S) := by
+    (∃ cfg : OrderedPlanarConfig 32,
+      ¬ HasPlanarSplitKGon cfg 7 ∧ ¬ HasConvexNGon 7 cfg.pointFinset) := by
   simpa using es_split_exact_all_k 7 (by omega)
 
 end SplitThresholdSection
@@ -2316,6 +2478,237 @@ lemma isDecomposable_reflectVertical {N : ℕ} {cfg : OrderedPlanarConfig N}
     refine IsDecomposable.split cfg.reflectVertical m hSplit' ?_ ?_
     · rw [restrictFinset_reflectVertical]; exact ihL
     · rw [restrictFinset_reflectVertical]; exact ihR
+
+lemma strictMono_eq_of_same_finset_image {K M : ℕ} {f g : Fin K → Fin M}
+    (hf : StrictMono f) (hg : StrictMono g)
+    (hImg : Finset.image f Finset.univ = Finset.image g Finset.univ) :
+    ∀ t : Fin K, f t = g t := by
+  have hMain : ∀ (n : ℕ) (t : Fin K), t.1 = n → f t = g t := by
+    intro n
+    induction n using Nat.strong_induction_on with
+    | h n ih =>
+      intro t ht
+      have hInG : f t ∈ Finset.image g Finset.univ := by
+        rw [← hImg]
+        exact Finset.mem_image_of_mem f (Finset.mem_univ t)
+      rcases Finset.mem_image.mp hInG with ⟨j, _, hjEq⟩
+      have hInF : g t ∈ Finset.image f Finset.univ := by
+        rw [hImg]
+        exact Finset.mem_image_of_mem g (Finset.mem_univ t)
+      rcases Finset.mem_image.mp hInF with ⟨i, _, hiEq⟩
+      have htj : t ≤ j := by
+        by_contra hlt'
+        have hlt : j < t := lt_of_not_ge hlt'
+        have hij_eq : f j = g j := ih j.1 (by rw [← ht]; exact hlt) j rfl
+        exact (ne_of_lt hlt) (hf.injective (hij_eq.trans hjEq))
+      have hti : t ≤ i := by
+        by_contra hlt'
+        have hlt : i < t := lt_of_not_ge hlt'
+        have hii_eq : f i = g i := ih i.1 (by rw [← ht]; exact hlt) i rfl
+        exact (ne_of_lt hlt) (hg.injective (hii_eq.symm.trans hiEq))
+      exact le_antisymm (hiEq ▸ hf.monotone hti) (hjEq ▸ hg.monotone htj)
+  intro t
+  exact hMain t.1 t rfl
+
+lemma restrictFinset_cupTriple_iff {N : ℕ} (cfg : OrderedPlanarConfig N) (F : Finset (Fin N))
+    (r s t : Fin F.card) :
+    (cfg.restrictFinset F).CupTriple r s t ↔
+      cfg.CupTriple (F.orderEmbOfFin rfl r) (F.orderEmbOfFin rfl s) (F.orderEmbOfFin rfl t) := by
+  unfold OrderedPlanarConfig.CupTriple OrderedPlanarConfig.restrictFinset
+  simp only [(F.orderEmbOfFin rfl).lt_iff_lt]
+
+lemma restrictFinset_capTriple_iff {N : ℕ} (cfg : OrderedPlanarConfig N) (F : Finset (Fin N))
+    (r s t : Fin F.card) :
+    (cfg.restrictFinset F).CapTriple r s t ↔
+      cfg.CapTriple (F.orderEmbOfFin rfl r) (F.orderEmbOfFin rfl s) (F.orderEmbOfFin rfl t) := by
+  unfold OrderedPlanarConfig.CapTriple OrderedPlanarConfig.restrictFinset
+  simp only [(F.orderEmbOfFin rfl).lt_iff_lt]
+
+lemma isDecomposable_of_same_triples {N : ℕ} {cfgA cfgB : OrderedPlanarConfig N}
+    (h : IsDecomposable cfgA)
+    (hCup : ∀ i j k : Fin N, cfgA.CupTriple i j k ↔ cfgB.CupTriple i j k)
+    (hCap : ∀ i j k : Fin N, cfgA.CapTriple i j k ↔ cfgB.CapTriple i j k) :
+    IsDecomposable cfgB := by
+  induction h with
+  | base hN _ => exact IsDecomposable.base hN cfgB
+  | split cfg₀ m hSplit _ _ ihL ihR =>
+    have hSplitB : HasPosSplit cfgB m ∨ HasNegSplit cfgB m := by
+      rcases hSplit with ⟨hm, h1, h2⟩ | ⟨hm, h1, h2⟩
+      · exact Or.inl ⟨hm, fun i j k hij hj hk => (hCup i j k).mp (h1 i j k hij hj hk),
+          fun i j k hi hj hjk => (hCap i j k).mp (h2 i j k hi hj hjk)⟩
+      · exact Or.inr ⟨hm, fun i j k hij hj hk => (hCap i j k).mp (h1 i j k hij hj hk),
+          fun i j k hi hj hjk => (hCup i j k).mp (h2 i j k hi hj hjk)⟩
+    refine IsDecomposable.split cfgB m hSplitB (ihL ?_ ?_) (ihR ?_ ?_)
+    · intro r s t
+      rw [restrictFinset_cupTriple_iff, restrictFinset_cupTriple_iff]
+      exact hCup _ _ _
+    · intro r s t
+      rw [restrictFinset_capTriple_iff, restrictFinset_capTriple_iff]
+      exact hCap _ _ _
+    · intro r s t
+      rw [restrictFinset_cupTriple_iff, restrictFinset_cupTriple_iff]
+      exact hCup _ _ _
+    · intro r s t
+      rw [restrictFinset_capTriple_iff, restrictFinset_capTriple_iff]
+      exact hCap _ _ _
+
+lemma isDecomposable_castOrderedPlanarConfig {M N : ℕ} (hEq : M = N)
+    {cfg : OrderedPlanarConfig M} (h : IsDecomposable cfg) :
+    IsDecomposable (castOrderedPlanarConfig hEq cfg) := by
+  subst hEq
+  exact isDecomposable_of_same_triples h (fun _ _ _ => Iff.rfl) (fun _ _ _ => Iff.rfl)
+
+lemma isDecomposable_cupArcAppend {NL NR : ℕ}
+    {cfgL : OrderedPlanarConfig NL} {cfgR : OrderedPlanarConfig NR}
+    (hNL : 0 < NL) (hNR : 0 < NR)
+    (hL : IsDecomposable cfgL) (hR : IsDecomposable cfgR) :
+    IsDecomposable (cupArcAppend cfgL cfgR) := by
+  let cfg := cupArcAppend cfgL cfgR
+  have hPos : HasPosSplit cfg NL := by
+    refine ⟨⟨hNL, by omega⟩, ?_, ?_⟩
+    · intro i j k hij hj hk
+      let ia : Fin NL := ⟨i.1, lt_trans hij hj⟩
+      let ib : Fin NL := ⟨j.1, hj⟩
+      let jc : Fin NR := ⟨k.1 - NL, by omega⟩
+      have hia : Fin.castAdd NR ia = i := Fin.ext rfl
+      have hib : Fin.castAdd NR ib = j := Fin.ext rfl
+      have hjc : Fin.natAdd NL jc = k := Fin.ext (by simp [jc, Fin.natAdd]; omega)
+      rw [← hia, ← hib, ← hjc]
+      exact cupArcAppend_two_left_one_right_cup cfgL cfgR (show ia < ib from hij) jc
+    · intro i j k hi hj hjk
+      let ia : Fin NL := ⟨i.1, hi⟩
+      let jb : Fin NR := ⟨j.1 - NL, by omega⟩
+      let jc : Fin NR := ⟨k.1 - NL, by omega⟩
+      have hia : Fin.castAdd NR ia = i := Fin.ext rfl
+      have hjb : Fin.natAdd NL jb = j := Fin.ext (by simp [jb, Fin.natAdd]; omega)
+      have hjc : Fin.natAdd NL jc = k := Fin.ext (by simp [jc, Fin.natAdd]; omega)
+      have hjbc : jb < jc := by change j.1 - NL < k.1 - NL; omega
+      rw [← hia, ← hjb, ← hjc]
+      exact cupArcAppend_one_left_two_right_cap cfgL cfgR ia hjbc
+  let FL := Finset.univ.filter (fun x : Fin (NL + NR) => x.1 < NL)
+  have hFLEq : FL = Finset.image (Fin.castAdd NR) Finset.univ := by
+    ext x
+    simp only [FL, Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_image]
+    exact ⟨fun hx => ⟨⟨x.1, hx⟩, Fin.ext rfl⟩, fun ⟨t, ht⟩ => ht ▸ t.2⟩
+  have hCastInj : Function.Injective (Fin.castAdd NR : Fin NL → Fin (NL + NR)) :=
+    fun a b h => Fin.ext (by simpa [Fin.castAdd] using Fin.ext_iff.mp h)
+  have hCardL : FL.card = NL := by
+    rw [hFLEq, Finset.card_image_of_injective _ hCastInj, Finset.card_fin]
+  let fL : Fin FL.card → Fin (NL + NR) := fun r => FL.orderEmbOfFin rfl r
+  let gL : Fin FL.card → Fin (NL + NR) := fun r => Fin.castAdd NR (r.cast hCardL)
+  have hfL : StrictMono fL := (FL.orderEmbOfFin rfl).strictMono
+  have hgL : StrictMono gL := fun a b hab => fin_castAdd_lt_castAdd_iff.mpr hab
+  have hImgFL : Finset.image fL Finset.univ = FL := by
+    refine Finset.eq_of_subset_of_card_le (fun x hx => ?_) ?_
+    · rcases Finset.mem_image.mp hx with ⟨r, _, rfl⟩
+      exact Finset.orderEmbOfFin_mem FL rfl r
+    · rw [Finset.card_image_of_injective _ hfL.injective, Finset.card_fin]
+  have hImgGL : Finset.image gL Finset.univ = FL := by
+    refine Finset.eq_of_subset_of_card_le (fun x hx => ?_) ?_
+    · rcases Finset.mem_image.mp hx with ⟨r, _, rfl⟩
+      simp only [FL, gL, Finset.mem_filter, Finset.mem_univ, true_and, Fin.val_castAdd]
+      exact (r.cast hCardL).2
+    · rw [Finset.card_image_of_injective _ hgL.injective, Finset.card_fin]
+  have hfgL : ∀ r : Fin FL.card, fL r = gL r :=
+    strictMono_eq_of_same_finset_image hfL hgL (hImgFL.trans hImgGL.symm)
+  have hLDecomp : IsDecomposable (cfg.restrictFinset FL) := by
+    refine isDecomposable_of_same_triples
+      (isDecomposable_castOrderedPlanarConfig hCardL.symm hL) ?_ ?_
+    · intro r s t
+      rw [restrictFinset_cupTriple_iff, show FL.orderEmbOfFin rfl r = gL r from hfgL r,
+        show FL.orderEmbOfFin rfl s = gL s from hfgL s,
+        show FL.orderEmbOfFin rfl t = gL t from hfgL t]
+      exact (cupArcAppend_left_cupTriple cfgL cfgR
+        (ia := r.cast hCardL) (ib := s.cast hCardL) (ic := t.cast hCardL)).symm
+    · intro r s t
+      rw [restrictFinset_capTriple_iff, show FL.orderEmbOfFin rfl r = gL r from hfgL r,
+        show FL.orderEmbOfFin rfl s = gL s from hfgL s,
+        show FL.orderEmbOfFin rfl t = gL t from hfgL t]
+      exact (cupArcAppend_left_capTriple cfgL cfgR
+        (ia := r.cast hCardL) (ib := s.cast hCardL) (ic := t.cast hCardL)).symm
+  let FR := Finset.univ.filter (fun x : Fin (NL + NR) => NL ≤ x.1)
+  have hFREq : FR = Finset.image (Fin.natAdd NL) Finset.univ := by
+    ext x
+    simp only [FR, Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_image]
+    refine ⟨fun hx => ⟨⟨x.1 - NL, by omega⟩, Fin.ext (by simp [Fin.natAdd]; omega)⟩, ?_⟩
+    rintro ⟨t, rfl⟩
+    simp [Fin.natAdd]
+  have hNatInj : Function.Injective (Fin.natAdd NL : Fin NR → Fin (NL + NR)) :=
+    fun a b h => Fin.ext (by have := Fin.ext_iff.mp h; simp [Fin.natAdd] at this; omega)
+  have hCardR : FR.card = NR := by
+    rw [hFREq, Finset.card_image_of_injective _ hNatInj, Finset.card_fin]
+  let fR : Fin FR.card → Fin (NL + NR) := fun r => FR.orderEmbOfFin rfl r
+  let gR : Fin FR.card → Fin (NL + NR) := fun r => Fin.natAdd NL (r.cast hCardR)
+  have hfR : StrictMono fR := (FR.orderEmbOfFin rfl).strictMono
+  have hgR : StrictMono gR := fun a b hab => fin_natAdd_lt_natAdd_iff.mpr hab
+  have hImgFR : Finset.image fR Finset.univ = FR := by
+    refine Finset.eq_of_subset_of_card_le (fun x hx => ?_) ?_
+    · rcases Finset.mem_image.mp hx with ⟨r, _, rfl⟩
+      exact Finset.orderEmbOfFin_mem FR rfl r
+    · rw [Finset.card_image_of_injective _ hfR.injective, Finset.card_fin]
+  have hImgGR : Finset.image gR Finset.univ = FR := by
+    refine Finset.eq_of_subset_of_card_le (fun x hx => ?_) ?_
+    · rcases Finset.mem_image.mp hx with ⟨r, _, rfl⟩
+      simp [FR, gR, Fin.natAdd]
+    · rw [Finset.card_image_of_injective _ hgR.injective, Finset.card_fin]
+  have hfgR : ∀ r : Fin FR.card, fR r = gR r :=
+    strictMono_eq_of_same_finset_image hfR hgR (hImgFR.trans hImgGR.symm)
+  have hRDecomp : IsDecomposable (cfg.restrictFinset FR) := by
+    refine isDecomposable_of_same_triples
+      (isDecomposable_castOrderedPlanarConfig hCardR.symm hR) ?_ ?_
+    · intro r s t
+      rw [restrictFinset_cupTriple_iff, show FR.orderEmbOfFin rfl r = gR r from hfgR r,
+        show FR.orderEmbOfFin rfl s = gR s from hfgR s,
+        show FR.orderEmbOfFin rfl t = gR t from hfgR t]
+      exact (cupArcAppend_right_cupTriple cfgL cfgR
+        (ja := r.cast hCardR) (jb := s.cast hCardR) (jc := t.cast hCardR)).symm
+    · intro r s t
+      rw [restrictFinset_capTriple_iff, show FR.orderEmbOfFin rfl r = gR r from hfgR r,
+        show FR.orderEmbOfFin rfl s = gR s from hfgR s,
+        show FR.orderEmbOfFin rfl t = gR t from hfgR t]
+      exact (cupArcAppend_right_capTriple cfgL cfgR
+        (ja := r.cast hCardR) (jb := s.cast hCardR) (jc := t.cast hCardR)).symm
+  exact IsDecomposable.split cfg NL (Or.inl hPos) hLDecomp hRDecomp
+
+/-- Every constructive Erdős–Szekeres cap–cup block `esCapCupBlock p q` is `IsDecomposable`. -/
+theorem esCapCupBlock_isDecomposable : ∀ (p q : ℕ), IsDecomposable (esCapCupBlock p q)
+  | 0, q => by
+    unfold esCapCupBlock
+    exact isDecomposable_castOrderedPlanarConfig (choose_zero_base q)
+      (IsDecomposable.base le_rfl singletonPlanarConfig)
+  | p + 1, 0 => by
+    unfold esCapCupBlock
+    exact isDecomposable_castOrderedPlanarConfig (choose_right_zero_base p)
+      (IsDecomposable.base le_rfl singletonPlanarConfig)
+  | p + 1, q + 1 => by
+    unfold esCapCupBlock
+    exact isDecomposable_castOrderedPlanarConfig (choose_step_eq p q)
+      (isDecomposable_cupArcAppend
+        (Nat.choose_pos (Nat.le_add_right (p + 1) q))
+        (Nat.choose_pos (Nat.le_add_right p (q + 1)))
+        (esCapCupBlock_isDecomposable (p + 1) q)
+        (esCapCupBlock_isDecomposable p (q + 1)))
+
+lemma esRangeSize_pos (m iMin : ℕ) : ∀ (cnt : ℕ), 0 < esRangeSize m iMin cnt
+  | 0 => by
+    unfold esRangeSize esBlockSize
+    exact Nat.choose_pos (Nat.le_add_right _ _)
+  | cnt + 1 => by
+    unfold esRangeSize esBlockSize
+    have hL := esRangeSize_pos m iMin cnt
+    have hR := Nat.choose_pos (Nat.le_add_right (m - (iMin + cnt + 1)) (iMin + cnt + 1))
+    omega
+
+/-- Every slope-separated block-range witness `esRangeConfig m iMin cnt` is `IsDecomposable`. -/
+theorem esRangeConfig_isDecomposable (m iMin : ℕ) :
+    ∀ (cnt : ℕ), IsDecomposable (esRangeConfig m iMin cnt)
+  | 0 => esCapCupBlock_isDecomposable (m - iMin) iMin
+  | cnt + 1 =>
+    isDecomposable_cupArcAppend
+      (esRangeSize_pos m iMin cnt)
+      (Nat.choose_pos (Nat.le_add_right _ _))
+      (esRangeConfig_isDecomposable m iMin cnt)
+      (esCapCupBlock_isDecomposable (m - (iMin + cnt + 1)) (iMin + cnt + 1))
 
 /-- In a positive-slope split `HasPosSplit cfg m`, any cup `U` in the left part (`< m`) and
 cap `A` in the right part (`≥ m`) of lengths `≥ 2` combine into a convex `(|U| + |A|)`-gon. -/
@@ -2822,11 +3215,13 @@ theorem decomposable_happy_ending_etv :
           hb ha hbn han (by omega) hAvoidRefl
         rwa [splitThresholdCount_symm a b n han hbn hnab] at hLe
 
-/-- **Decomposable Happy Ending Exact Theorem (`g_decomp(k) = 2^(k - 2) + 1`)** for all `k ≥ 3`. -/
+/-- **Decomposable Happy Ending Exact Theorem (`g_decomp(k) = 2^(k - 2) + 1`)** for all `k ≥ 3`,
+with an explicit `IsDecomposable` witness of size `2 ^ (k - 2)` avoiding convex `k`-gons. -/
 theorem decomposable_happy_ending_exact_all_k (k : ℕ) (hk : 3 ≤ k) :
     (∀ (N : ℕ) (cfg : OrderedPlanarConfig N), IsDecomposable cfg →
       2 ^ (k - 2) + 1 ≤ N → HasConvexNGon k cfg.pointFinset) ∧
-    (∃ S : Finset Point, GeneralPosition S ∧ S.card = 2 ^ (k - 2) ∧ ¬ HasConvexNGon k S) := by
+    (∃ cfg : OrderedPlanarConfig (2 ^ (k - 2)),
+      IsDecomposable cfg ∧ ¬ HasConvexNGon k cfg.pointFinset) := by
   constructor
   · intro N cfg hDecomp hN
     by_contra hNoGon
@@ -2840,14 +3235,32 @@ theorem decomposable_happy_ending_exact_all_k (k : ℕ) (hk : 3 ≤ k) :
       ⟨hNoCap, hNoCup, hNoGon⟩
     rw [splitThresholdCount_diag k (by omega)] at hLe
     omega
-  · obtain ⟨S, hGP, hCard, hNoGon, _⟩ := erdos_szekeres_lower_bound_all_k k hk
-    exact ⟨S, hGP, hCard, hNoGon⟩
+  · let m : ℕ := k - 2
+    have hm : 1 ≤ m := by dsimp [m]; omega
+    have hSize : esRangeSize m 0 m = 2 ^ (k - 2) := by
+      rw [esRangeSize_eq_sum (by omega)]
+      simp only [zero_add]
+      simpa [m] using Nat.sum_range_choose m
+    let cfg₀ := esRangeConfig m 0 m
+    refine ⟨castOrderedPlanarConfig hSize cfg₀,
+      isDecomposable_castOrderedPlanarConfig hSize (esRangeConfig_isDecomposable m 0 m), ?_⟩
+    intro hG
+    have hInv := esRangeConfig_invariants m 0 hm m (by omega)
+    have hEqK : m + 2 = k := by dsimp [m]; omega
+    apply hInv.2.2
+    rw [hEqK]
+    rcases hG with ⟨T, hTSub, hTCard, hTConv⟩
+    refine ⟨T, ?_, hTCard, hTConv⟩
+    intro p hp
+    rcases Finset.mem_image.mp (hTSub hp) with ⟨i, _, rfl⟩
+    exact Finset.mem_image_of_mem cfg₀.pts (Finset.mem_univ (i.cast hSize.symm))
 
 /-- **Decomposable Heptagon Exact Threshold (`g_decomp(7) = 33`)**. -/
 theorem decomposable_happy_ending_heptagon_thirty_three :
     (∀ (N : ℕ) (cfg : OrderedPlanarConfig N), IsDecomposable cfg →
       33 ≤ N → HasConvexNGon 7 cfg.pointFinset) ∧
-    (∃ S : Finset Point, GeneralPosition S ∧ S.card = 32 ∧ ¬ HasConvexNGon 7 S) := by
+    (∃ cfg : OrderedPlanarConfig 32,
+      IsDecomposable cfg ∧ ¬ HasConvexNGon 7 cfg.pointFinset) := by
   simpa using decomposable_happy_ending_exact_all_k 7 (by omega)
 
 end DecomposableAndExactSection
@@ -3052,27 +3465,57 @@ lemma splitThresholdCount_four_cap (n : ℕ) (hn : 4 ≤ n) :
   rw [Nat.choose_one_right] at hPas
   omega
 
-/-- **Constructive 4-Cap Lower Bound (`M_n(4, n) ≥ C(n - 1, 2) + 1`)** for all `n ≥ 4`. -/
+/-- **Constructive Decomposable 4-Cap Lower Bound (`M_{n,decomp}(4, n) ≥ C(n - 1, 2) + 1`)**
+for all `n ≥ 4`. -/
 theorem erdos_tuza_valtr_four_cap_lower_bound (n : ℕ) (hn : 4 ≤ n) :
-    ∃ cfg : OrderedPlanarConfig ((n - 1).choose 2 + 1), AvoidsCapCupGon n 4 n cfg := by
-  obtain ⟨N, cfg, hNEq, hAvoid⟩ := erdos_tuza_valtr_constructive_lower_bound (n := n) (a := 4) (b := n)
-    (by omega) (by omega) (by omega) (by omega) le_rfl (by omega)
-  have hNVal : N = (n - 1).choose 2 + 1 := by
-    rw [hNEq]
-    have hSym := splitThresholdCount_symm 4 n n (by omega) le_rfl (by omega)
-    unfold splitThresholdCount at hSym
-    rw [show n + 4 - n - 1 = 4 + n - n - 1 by omega] at hSym
-    rw [hSym]
-    change splitThresholdCount 4 n n = (n - 1).choose 2 + 1
-    exact splitThresholdCount_four_cap n hn
-  subst hNVal
-  exact ⟨cfg, hAvoid⟩
+    ∃ cfg : OrderedPlanarConfig ((n - 1).choose 2 + 1),
+      IsDecomposable cfg ∧ AvoidsCapCupGon n 4 n cfg := by
+  let m : ℕ := n - 2
+  let iMin : ℕ := n - 4
+  let cnt : ℕ := 2
+  have hm : 1 ≤ m := by dsimp [m]; omega
+  have hBound : iMin + cnt ≤ m := by dsimp [m, iMin, cnt]; omega
+  let cfg₀ := esRangeConfig m iMin cnt
+  have hInv := esRangeConfig_invariants m iMin hm cnt hBound
+  have hSize : esRangeSize m iMin cnt = (n - 1).choose 2 + 1 := by
+    calc
+      esRangeSize m iMin cnt
+          = ∑ t ∈ Finset.range 3, (n - 2).choose ((n - 4) + t) := by
+            simpa [m, iMin, cnt] using esRangeSize_eq_sum hBound
+      _ = splitThresholdCount 4 n n := by
+            unfold splitThresholdCount
+            rw [show 4 + n - n - 1 = 3 by omega]
+      _ = (n - 1).choose 2 + 1 := splitThresholdCount_four_cap n hn
+  refine ⟨castOrderedPlanarConfig hSize cfg₀,
+    isDecomposable_castOrderedPlanarConfig hSize (esRangeConfig_isDecomposable m iMin cnt),
+    ?_, ?_, ?_⟩
+  · rintro ⟨A, hA, hLen⟩
+    have hLe := hInv.2.1 _ (castOrderedPlanarConfig_capChain hSize hA)
+    simp only [List.length_map] at hLe
+    dsimp [m, iMin] at hLe
+    omega
+  · rintro ⟨U, hU, hLen⟩
+    have hLe := hInv.1 _ (castOrderedPlanarConfig_cupChain hSize hU)
+    simp only [List.length_map] at hLe
+    dsimp [iMin, cnt] at hLe
+    omega
+  · intro hG
+    apply hInv.2.2
+    have hEqN : m + 2 = n := by dsimp [m]; omega
+    rw [hEqN]
+    rcases hG with ⟨T, hTSub, hTCard, hTConv⟩
+    refine ⟨T, ?_, hTCard, hTConv⟩
+    intro p hp
+    rcases Finset.mem_image.mp (hTSub hp) with ⟨i, _, rfl⟩
+    exact Finset.mem_image_of_mem cfg₀.pts (Finset.mem_univ (i.cast hSize.symm))
 
-/-- **Decomposable 4-Cap Exact Threshold (`M_{n,decomp}(4, n) = C(n - 1, 2) + 1`)** for all `n ≥ 4`. -/
+/-- **Decomposable 4-Cap Exact Threshold (`M_{n,decomp}(4, n) = C(n - 1, 2) + 1`)** for all `n ≥ 4`,
+with an explicit `IsDecomposable` lower-bound witness satisfying `AvoidsCapCupGon n 4 n`. -/
 theorem decomposable_four_cap_exact (n : ℕ) (hn : 4 ≤ n) :
     (∀ (N : ℕ) (cfg : OrderedPlanarConfig N), IsDecomposable cfg →
       AvoidsCapCupGon n 4 n cfg → N ≤ (n - 1).choose 2 + 1) ∧
-    (∃ cfg : OrderedPlanarConfig ((n - 1).choose 2 + 1), AvoidsCapCupGon n 4 n cfg) := by
+    (∃ cfg : OrderedPlanarConfig ((n - 1).choose 2 + 1),
+      IsDecomposable cfg ∧ AvoidsCapCupGon n 4 n cfg) := by
   refine ⟨fun N cfg hDecomp hAvoid => ?_, erdos_tuza_valtr_four_cap_lower_bound n hn⟩
   have hLe := decomposable_happy_ending_etv cfg hDecomp (by omega) (by omega) hn le_rfl (by omega) hAvoid
   rwa [splitThresholdCount_four_cap n hn] at hLe

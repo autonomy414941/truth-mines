@@ -1,10 +1,10 @@
 import TruthMines.PlanarHappyEndingProblem.FerrersHookCyclesAndHeptagonUpperBound
 
 /-!
-# Residual Lower Bounds, Schroeder Section 9 Obstructions, and Baek–Balko Blow-Up Barriers
+# Residual Lower Bounds, Schroeder Section 9 Obstructions, and Decomposability Method Barriers
 
-This module formalizes the structural lower-bound obstructions and method barriers for the
-planar Happy Ending problem:
+This module formalizes the constructive residual lower-bound obstructions and split-decomposability
+method barriers for the planar Happy Ending problem:
 
 1. **Unconditional Residual Lower Bounds (`D_n ≥ 2^(n - 2) - n + 1` for all `n ≥ 6`)**:
    - Proves by induction on `cnt` that every cup `U` ending at `x` and cap `A` starting at `x`
@@ -14,13 +14,14 @@ planar Happy Ending problem:
      - `D_7 ≥ 26` (matching Schroeder 2026 Section 9),
      - `D_8 ≥ 57` (strictly improving Schroeder 2026 Section 9's `D_8 ≥ 50`),
      - `C_n + D_n + 2 ≥ 2^(n - 1) - n + 1` (`C_7 + D_7 + 2 ≥ 58`, `C_8 + D_8 + 2 ≥ 121`).
-2. **Baek–Balko `x`-Blow-Up Universal `2^(k - 2)` Barrier & Decomposability Barrier**:
-   - Formalizes `x`-blow-up size capacities for `m = k - 2x ∈ {3, 4, 5}` (`x ≥ 1`) and proves
-     they cannot exceed `2^(k - 2)`.
-   - Proves the logical equivalence between universal `(X, Y)`-blow-up `2^(k - 2)` upper bounds
-     and the full Erdős–Szekeres conjecture `ErdosSzekeresForcing k (2^(k - 2) + 1)`.
-   - Proves the split-decomposability method barrier: any configuration of size `≥ 2^(k - 2) + 1`
-     avoiding convex `k`-gons must be non-decomposable (`¬ IsDecomposable cfg`).
+2. **Split-Decomposability Method Barriers and Abscissa-Ordered Reduction**:
+   - Proves the split-decomposability method barriers (`decomposable_method_barrier`,
+     `decomposable_four_cap_method_barrier`): any configuration of size `≥ 2^(k - 2) + 1`
+     avoiding convex `k`-gons (`k ≥ 3`), and any configuration of size `≥ (n - 1).choose 2 + 2`
+     satisfying `AvoidsCapCupGon n 4 n` (`n ≥ 4`), must be non-decomposable (`¬ IsDecomposable cfg`).
+   - Proves the equivalence (`orderedConfig_avoiding_bound_iff_erdosSzekeresForcing`) between
+     abscissa-ordered convex-`k`-gon avoidance bounds `N ≤ M` and general-position planar forcing
+     `ErdosSzekeresForcing k (M + 1)`.
 -/
 
 namespace TruthMines.PlanarHappyEndingProblem
@@ -289,9 +290,9 @@ theorem octagon_combined_ge_one_hundred_twenty_one :
 
 end ResidualLowerBounds
 
-/-! ## Section B: Baek–Balko Blow-Up Obstructions and Method Barriers -/
+/-! ## Section B: Split-Decomposability Method Barriers and Abscissa-Ordered Reduction -/
 
-section BlowupAndMethodBarriers
+section DecomposabilityMethodBarriers
 
 /-- **Split-Decomposability Method Barrier**:
 For every `k ≥ 3`, any configuration of size `≥ 2 ^ (k - 2) + 1` avoiding convex `k`-gons
@@ -303,36 +304,25 @@ theorem decomposable_method_barrier (k : ℕ) (hk : 3 ≤ k) :
   intro N cfg hN hNoGon hDecomp
   exact hNoGon ((decomposable_happy_ending_exact_all_k k hk).1 N cfg hDecomp hN)
 
-/-- **Baek–Balko `x`-Blow-Up Capacity Family (`b_{x, k, L}(S)`)**:
-Formalizes an `x`-blow-up over an `m`-point base configuration (`m = k - 2 * x`),
-tracking per-block capacity bounds and the universal `2 ^ (k - 2)` ceiling. -/
-structure XBlowupFamily (k x m : ℕ) where
-  blockSize : Fin m → ℕ
-  weightBound : ∀ i : Fin m, blockSize i ≤ 2 ^ (2 * x)
-  sumBound : ∑ i : Fin m, blockSize i ≤ 2 ^ (k - 2)
+/-- **Four-Cap Decomposability Method Barrier**:
+For every `n ≥ 4`, any configuration of size `≥ (n - 1).choose 2 + 2` avoiding `4`-caps,
+`n`-cups, and convex `n`-gons (`AvoidsCapCupGon n 4 n cfg`) MUST be non-decomposable
+(`¬ IsDecomposable cfg`). -/
+theorem decomposable_four_cap_method_barrier (n : ℕ) (hn : 4 ≤ n) :
+    ∀ (N : ℕ) (cfg : OrderedPlanarConfig N),
+      (n - 1).choose 2 + 2 ≤ N → AvoidsCapCupGon n 4 n cfg → ¬ IsDecomposable cfg := by
+  intro N cfg hN hAvoid hDecomp
+  have hLe := (decomposable_four_cap_exact n hn).1 N cfg hDecomp hAvoid
+  omega
 
-/-- Every `XBlowupFamily k x m` has total size at most `2 ^ (k - 2)`. -/
-theorem x_blowup_total_le_pow {k x m : ℕ} (B : XBlowupFamily k x m) :
-    (∑ i : Fin m, B.blockSize i) ≤ 2 ^ (k - 2) :=
-  B.sumBound
-
-/-- For `m = 4` (`k = 2 * x + 4`), uniform `2 ^ (2 * x)` per-point blow-up blocks
-sum to exactly `4 * 2 ^ (2 * x) = 2 ^ (k - 2)`. -/
-theorem x_blowup_four_point_universal_barrier (x : ℕ) :
-    4 * 2 ^ (2 * x) = 2 ^ ((2 * x + 4) - 2) := by
-  have hEq : (2 * x + 4) - 2 = 2 * x + 2 := by omega
-  rw [hEq, pow_add]
-  norm_num
-  ring
-
-/-- **Logical Equivalence (`(X, Y)`-Blow-Up Barrier)**:
-For any `k ≥ 3`, the universal `(X, Y)`-blow-up `2 ^ (k - 2)` upper bound (stating that every
-convex-`k`-gon-free ordered planar configuration has size `≤ 2 ^ (k - 2)`)
-is logically equivalent to the full Erdős–Szekeres conjecture `ErdosSzekeresForcing k (2 ^ (k - 2) + 1)`. -/
-theorem xy_blowup_barrier_iff_erdos_szekeres (k : ℕ) :
+/-- **Abscissa-Ordered Avoidance vs. General-Position Forcing Equivalence**:
+An upper bound `N ≤ M` on every convex-`k`-gon-free abscissa-ordered planar configuration
+`OrderedPlanarConfig N` is equivalent to `ErdosSzekeresForcing k (M + 1)` over all
+general-position planar finite point sets. -/
+theorem orderedConfig_avoiding_bound_iff_erdosSzekeresForcing (k M : ℕ) :
     (∀ (N : ℕ) (cfg : OrderedPlanarConfig N),
-      ¬ HasConvexNGon k cfg.pointFinset → N ≤ 2 ^ (k - 2)) ↔
-    ErdosSzekeresForcing k (2 ^ (k - 2) + 1) := by
+      ¬ HasConvexNGon k cfg.pointFinset → N ≤ M) ↔
+    ErdosSzekeresForcing k (M + 1) := by
   constructor
   · intro hU S hGP hCard
     obtain ⟨T, hTSub, hTCard⟩ := Finset.exists_subset_card_eq hCard
@@ -348,6 +338,6 @@ theorem xy_blowup_barrier_iff_erdos_szekeres (k : ℕ) :
     by_contra hGt
     exact hNoGon (hES cfg.pointFinset cfg.generalPosition_pointFinset (by rw [cfg.card_pointFinset]; omega))
 
-end BlowupAndMethodBarriers
+end DecomposabilityMethodBarriers
 
 end TruthMines.PlanarHappyEndingProblem
