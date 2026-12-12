@@ -1,7 +1,6 @@
 import Mathlib.Data.Nat.Prime.Basic
 import Mathlib.Data.Set.Finite.Basic
 import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Omega
 import Mathlib.Tactic.Ring
 
 /-!
@@ -109,26 +108,37 @@ theorem isSophieGermainPrime_iff_cunninghamFirst_2 (p : ℕ) :
 /-- Infinitude of Sophie Germain primes is equivalent to unboundedness. -/
 theorem sophieGermainPrimeInfinitude_iff_unbounded :
     SophieGermainPrimeInfinitudeConjecture ↔ ∀ N : ℕ, ∃ p ≥ N, IsSophieGermainPrime p := by
-  rw [SophieGermainPrimeInfinitudeConjecture, Set.infinite_iff_exists_gt]
+  rw [SophieGermainPrimeInfinitudeConjecture]
   constructor
-  · intro h N
-    obtain ⟨p, hp, hgt⟩ := h N
-    exact ⟨p, le_of_lt hgt, hp⟩
-  · intro h N
-    obtain ⟨p, hge, hp⟩ := h (N + 1)
-    exact ⟨p, hp, by omega⟩
+  · intro hinf N
+    by_contra hnot
+    apply hinf
+    refine (Finset.range N).finite_toSet.subset (fun p hp => ?_)
+    simp only [Finset.mem_coe, Finset.mem_range]
+    by_contra hge
+    exact hnot ⟨p, Nat.le_of_not_lt hge, hp⟩
+  · intro hunb hfin
+    have hbound : ∀ s : Finset ℕ, ∃ B : ℕ, ∀ x ∈ s, x < B := fun s =>
+      Finset.induction_on s ⟨0, by simp⟩ fun a s _ ⟨B, hB⟩ =>
+        ⟨max (a + 1) B, fun x hx => by
+          rcases Finset.mem_insert.mp hx with rfl | hx
+          · omega
+          · have := hB x hx; omega⟩
+    obtain ⟨B, hB⟩ := hbound hfin.toFinset
+    obtain ⟨p, hge, hp⟩ := hunb B
+    have hlt : p < B := hB p (hfin.mem_toFinset.mpr hp)
+    omega
 
 /-- Infinitude of Sophie Germain primes is equivalent to infinitude of safe primes. -/
 theorem sophieGermainPrimeInfinitude_iff_safePrimeInfinitude :
     SophieGermainPrimeInfinitudeConjecture ↔ {q : ℕ | IsSafePrime q}.Infinite := by
   have himg : {q : ℕ | IsSafePrime q} = (fun p : ℕ => 2 * p + 1) '' {p : ℕ | IsSophieGermainPrime p} := by
     ext q
-    simp only [Set.mem_setOf_eq, IsSafePrime, Set.mem_image]
-    constructor
-    · rintro ⟨p, hp, rfl⟩; exact ⟨p, hp, rfl⟩
-    · rintro ⟨p, hp, rfl⟩; exact ⟨p, hp, rfl⟩
+    simp only [Set.mem_ofPred_eq, IsSafePrime, Set.mem_image]
+    constructor <;> rintro ⟨p, hp, heq⟩ <;> exact ⟨p, hp, heq.symm⟩
   rw [himg, SophieGermainPrimeInfinitudeConjecture]
-  have hinj : Function.Injective (fun p : ℕ => 2 * p + 1) := fun a b h => by omega
+  have hinj : Function.Injective (fun p : ℕ => 2 * p + 1) :=
+    fun a b (h : 2 * a + 1 = 2 * b + 1) => by omega
   exact (Set.infinite_image_iff hinj.injOn).symm
 
 /-! ## Local Congruence Laws for Sophie Germain and Safe Primes -/

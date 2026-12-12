@@ -1,10 +1,12 @@
 import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 import Mathlib.Algebra.BigOperators.Ring.Finset
-import Mathlib.Data.Real.Basic
+import Mathlib.Basic.Real.Basic
 import Mathlib.Data.ZMod.Basic
 import Mathlib.FieldTheory.Finite.Basic
 import Mathlib.GroupTheory.OrderOfElement
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+import Mathlib.Analysis.Calculus.Deriv.Mul
+import Mathlib.Analysis.Calculus.Deriv.Pow
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Mathlib.Tactic.Continuity
 import Mathlib.Tactic.Linarith
@@ -85,25 +87,28 @@ theorem exists_nonZeroResidue_cunninghamSecondLinearForm
   rw [cunninghamSecondModForm_eq_shift]
   simp
 
-/-- The forbidden residue set in `ZMod q` for the length-`k` first-kind Cunningham linear tuple. -/
 open Classical in
+/-- The forbidden residue set in `ZMod q` for the length-`k` first-kind Cunningham linear tuple. -/
 noncomputable def cunninghamFirstForbiddenSet (q k : ℕ) : Finset (ZMod q) :=
-  Finset.univ.filter (fun x : ZMod q => ∃ j < k, cunninghamFirstModForm q j x = 0)
+  if h : q = 0 then ∅
+  else
+    letI : NeZero q := ⟨h⟩
+    Finset.univ.filter (fun x : ZMod q => ∃ j < k, cunninghamFirstModForm q j x = 0)
 
 theorem mem_cunninghamFirstForbiddenSet_iff
     {q k : ℕ} (hq : q.Prime) (hq_odd : q ≠ 2) (x : ZMod q) :
     x ∈ cunninghamFirstForbiddenSet q k ↔
       ∃ j < k, x = ((2 : ZMod q)⁻¹) ^ j - 1 := by
   classical
-  haveI : Fact q.Prime := ⟨hq⟩
+  have : Fact q.Prime := ⟨hq⟩
   have htwo_ne : (2 : ZMod q) ≠ 0 := by
     intro h0
     have hdvd : q ∣ 2 := (ZMod.natCast_eq_zero_iff 2 q).mp (by simpa using h0)
     rcases (Nat.dvd_prime Nat.prime_two).mp hdvd with hq1 | hq2
     · exact hq.ne_one hq1
     · exact hq_odd hq2
-  simp only [cunninghamFirstForbiddenSet, Finset.mem_filter, Finset.mem_univ, true_and,
-    cunninghamFirstModForm_eq_shift]
+  simp only [cunninghamFirstForbiddenSet, dite_eq_right hq.ne_zero, Finset.mem_filter, Finset.mem_univ,
+    true_and, cunninghamFirstModForm_eq_shift]
   constructor
   · rintro ⟨j, hj, hzero⟩
     refine ⟨j, hj, ?_⟩
@@ -129,7 +134,7 @@ theorem mem_cunninghamFirstForbiddenSet_iff
 theorem card_cunninghamFirstForbiddenSet_eq_min_orderOf
     {q : ℕ} (hq : q.Prime) (hq_odd : q ≠ 2) (k : ℕ) :
     (cunninghamFirstForbiddenSet q k).card = min k (orderOf (2 : ZMod q)) := by
-  haveI : Fact q.Prime := ⟨hq⟩
+  have : Fact q.Prime := ⟨hq⟩
   have htwo_ne : (2 : ZMod q) ≠ 0 := by
     intro h0
     have hdvd : q ∣ 2 := (ZMod.natCast_eq_zero_iff 2 q).mp (by simpa using h0)
@@ -139,7 +144,7 @@ theorem card_cunninghamFirstForbiddenSet_eq_min_orderOf
   let u : (ZMod q)ˣ := Units.mk0 (2 : ZMod q) htwo_ne
   let uInv : (ZMod q)ˣ := u⁻¹
   have hord_u : orderOf u = orderOf (2 : ZMod q) :=
-    (orderOf_units u).symm
+    (@orderOf_units (ZMod q) _ u).symm
   have hord_inv : orderOf uInv = orderOf (2 : ZMod q) := by
     rw [← hord_u]
     exact orderOf_inv u
@@ -164,11 +169,11 @@ theorem card_cunninghamFirstForbiddenSet_eq_min_orderOf
             exact hjm (hm_k ▸ hj)
           rw [hord_inv]
           exact Nat.min_eq_right hk_ge
-        refine ⟨j % orderOf uInv, Finset.mem_range.mpr (hm_eq ▸ Nat.mod_lt j hord_pos), ?_⟩
+        refine ⟨j % orderOf uInv, Finset.mem_range.mpr (by rw [hm_eq]; exact Nat.mod_lt j hord_pos), ?_⟩
         have hpow_mod : uInv ^ (j % orderOf uInv) = uInv ^ j := pow_mod_orderOf uInv j
         have hval : (((uInv ^ (j % orderOf uInv) : (ZMod q)ˣ) : ZMod q)) =
             (((uInv ^ j : (ZMod q)ˣ) : ZMod q)) := congrArg Units.val hpow_mod
-        simpa [uInv, u] using congrArg (fun z : ZMod q => z - 1) hval
+        simp [uInv, u] at hval ⊢
     · rintro ⟨j, hj_mem, rfl⟩
       have hjm : j < m := Finset.mem_range.mp hj_mem
       refine ⟨j, lt_of_lt_of_le hjm (Nat.min_le_left k _), ?_⟩
@@ -176,10 +181,12 @@ theorem card_cunninghamFirstForbiddenSet_eq_min_orderOf
   rw [hset_eq, Finset.card_image_of_injOn]
   · exact Finset.card_range m
   · intro i hi j hj hij
-    have hi_lt : i < orderOf uInv :=
-      lt_of_lt_of_le (Finset.mem_range.mp hi) (hord_inv ▸ Nat.min_le_right k _)
-    have hj_lt : j < orderOf uInv :=
-      lt_of_lt_of_le (Finset.mem_range.mp hj) (hord_inv ▸ Nat.min_le_right k _)
+    have hi_lt : i < orderOf uInv := by
+      rw [hord_inv]
+      exact lt_of_lt_of_le (Finset.mem_range.mp hi) (Nat.min_le_right k _)
+    have hj_lt : j < orderOf uInv := by
+      rw [hord_inv]
+      exact lt_of_lt_of_le (Finset.mem_range.mp hj) (Nat.min_le_right k _)
     have hval_eq : (((uInv ^ i : (ZMod q)ˣ) : ZMod q)) = (((uInv ^ j : (ZMod q)ˣ) : ZMod q)) :=
       sub_left_injective hij
     have hu_eq : uInv ^ i = uInv ^ j := Units.ext hval_eq
@@ -190,7 +197,7 @@ theorem card_cunninghamFirstForbiddenSet_eq_min_orderOf
 theorem card_cunninghamFirstForbiddenSet_lt
     {q : ℕ} (hq : q.Prime) (hq_odd : q ≠ 2) (k : ℕ) :
     (cunninghamFirstForbiddenSet q k).card < q := by
-  haveI : Fact q.Prime := ⟨hq⟩
+  have : Fact q.Prime := ⟨hq⟩
   rw [card_cunninghamFirstForbiddenSet_eq_min_orderOf hq hq_odd k]
   have htwo_ne : (2 : ZMod q) ≠ 0 := by
     intro h0
@@ -208,16 +215,16 @@ theorem card_cunninghamFirstForbiddenSet_lt
 /-! ## Section B: Tight Rational Sandwich for the Two-Tuple Maynard–Selberg Sieve Constant -/
 
 /-- Auxiliary quartic factor `p(t)` of the polynomial Schur eigenweight `w(t) = (1 - t) p(t)`. -/
-def schurSimplexQuartic (t : ℝ) : ℝ :=
+noncomputable def schurSimplexQuartic (t : ℝ) : ℝ :=
   1 - (188 / 125 : ℝ) * t + (2951 / 1000 : ℝ) * t ^ 2 -
     (797 / 250 : ℝ) * t ^ 3 + (191 / 125 : ℝ) * t ^ 4
 
 /-- Degree-five boundary-vanishing Schur eigenweight `w(t) = (1 - t) p(t)` on `[0, 1]`. -/
-def schurSimplexProfile (t : ℝ) : ℝ :=
+noncomputable def schurSimplexProfile (t : ℝ) : ℝ :=
   (1 - t) * schurSimplexQuartic t
 
 /-- Exact reduced integral quotient `q(t) = (1 - t)⁻¹ ∫₀^{1-t} (w(t) + w(s)) ds`. -/
-def schurSimplexIntegralQuotient (t : ℝ) : ℝ :=
+noncomputable def schurSimplexIntegralQuotient (t : ℝ) : ℝ :=
   (83207 / 60000 : ℝ) - (127033 / 60000 : ℝ) * t + (266897 / 60000 : ℝ) * t ^ 2 -
     (349823 / 60000 : ℝ) * t ^ 3 + (16447 / 3750 : ℝ) * t ^ 4 - (191 / 150 : ℝ) * t ^ 5
 
@@ -292,7 +299,7 @@ theorem integral_schurSimplexSingle_eq (b : ℝ) :
   have hderiv : ∀ s ∈ Set.uIcc (0 : ℝ) b, HasDerivAt Prim (schurSimplexProfile s) s := by
     intro s _
     unfold Prim schurSimplexProfile schurSimplexQuartic
-    convert (((((((hasDerivAt_id s).const_mul (1 : ℝ)).add (((hasDerivAt_pow 2 s).const_mul (-313 / 250 : ℝ)))).add (((hasDerivAt_pow 3 s).const_mul (297 / 200 : ℝ)))).add (((hasDerivAt_pow 4 s).const_mul (-6139 / 4000 : ℝ)))).add (((hasDerivAt_pow 5 s).const_mul (1179 / 1250 : ℝ)))).add (((hasDerivAt_pow 6 s).const_mul (-191 / 750 : ℝ)))) using 1
+    convert (((((((hasDerivAt_id' s).const_mul (1 : ℝ)).add (((hasDerivAt_pow 2 s).const_mul (-313 / 250 : ℝ)))).add (((hasDerivAt_pow 3 s).const_mul (297 / 200 : ℝ)))).add (((hasDerivAt_pow 4 s).const_mul (-6139 / 4000 : ℝ)))).add (((hasDerivAt_pow 5 s).const_mul (1179 / 1250 : ℝ)))).add (((hasDerivAt_pow 6 s).const_mul (-191 / 750 : ℝ)))) using 1
     ring
   have hint : IntervalIntegrable schurSimplexProfile MeasureTheory.volume (0 : ℝ) b := by
     unfold schurSimplexProfile schurSimplexQuartic
@@ -307,7 +314,7 @@ theorem integral_schurSimplexSqSingle_eq (b : ℝ) :
   have hderiv : ∀ s ∈ Set.uIcc (0 : ℝ) b, HasDerivAt Prim ((schurSimplexProfile s) ^ 2) s := by
     intro s _
     unfold Prim schurSimplexProfile schurSimplexQuartic
-    convert ((((((((((((hasDerivAt_id s).const_mul (1 : ℝ)).add (((hasDerivAt_pow 2 s).const_mul (-313 / 125 : ℝ)))).add (((hasDerivAt_pow 3 s).const_mul (948751 / 187500 : ℝ)))).add (((hasDerivAt_pow 4 s).const_mul (-216179 / 25000 : ℝ)))).add (((hasDerivAt_pow 5 s).const_mul (60023137 / 5000000 : ℝ)))).add (((hasDerivAt_pow 6 s).const_mul (-40686109 / 3000000 : ℝ)))).add (((hasDerivAt_pow 7 s).const_mul (17471821 / 1400000 : ℝ)))).add (((hasDerivAt_pow 8 s).const_mul (-8939691 / 1000000 : ℝ)))).add (((hasDerivAt_pow 9 s).const_mul (256259 / 56250 : ℝ)))).add (((hasDerivAt_pow 10 s).const_mul (-225189 / 156250 : ℝ)))).add (((hasDerivAt_pow 11 s).const_mul (36481 / 171875 : ℝ)))) using 1
+    convert ((((((((((((hasDerivAt_id' s).const_mul (1 : ℝ)).add (((hasDerivAt_pow 2 s).const_mul (-313 / 125 : ℝ)))).add (((hasDerivAt_pow 3 s).const_mul (948751 / 187500 : ℝ)))).add (((hasDerivAt_pow 4 s).const_mul (-216179 / 25000 : ℝ)))).add (((hasDerivAt_pow 5 s).const_mul (60023137 / 5000000 : ℝ)))).add (((hasDerivAt_pow 6 s).const_mul (-40686109 / 3000000 : ℝ)))).add (((hasDerivAt_pow 7 s).const_mul (17471821 / 1400000 : ℝ)))).add (((hasDerivAt_pow 8 s).const_mul (-8939691 / 1000000 : ℝ)))).add (((hasDerivAt_pow 9 s).const_mul (256259 / 56250 : ℝ)))).add (((hasDerivAt_pow 10 s).const_mul (-225189 / 156250 : ℝ)))).add (((hasDerivAt_pow 11 s).const_mul (36481 / 171875 : ℝ)))) using 1
     ring
   have hint : IntervalIntegrable (fun s => (schurSimplexProfile s) ^ 2)
       MeasureTheory.volume (0 : ℝ) b := by
@@ -343,7 +350,7 @@ theorem integral_schurSimplexProfile_le {t : ℝ} (ht₀ : 0 ≤ t) (ht₁ : t �
   nlinarith
 
 /-- Symmetric two-simplex polynomial test kernel `F_*(t₁, t₂) = w(t₁) + w(t₂)`. -/
-def schurSimplexKernel (t₁ t₂ : ℝ) : ℝ :=
+noncomputable def schurSimplexKernel (t₁ t₂ : ℝ) : ℝ :=
   schurSimplexProfile t₁ + schurSimplexProfile t₂
 
 /-- Exact marginal energy `J₁(F_*) = ∫₀¹ (∫₀^{1-t} F_*(t, s) ds)² dt`. -/
@@ -362,7 +369,7 @@ theorem maynardSelbergWitnessMarginal_eq :
   have hderiv : ∀ t ∈ Set.uIcc (0 : ℝ) 1, HasDerivAt Prim ((6923404849 / 3600000000 : ℝ) + (-6074111 / 625000 : ℝ) * t + (609757359 / 20000000 : ℝ) * t ^ 2 + (-1676690803 / 22500000 : ℝ) * t ^ 3 + (3443379281 / 24000000 : ℝ) * t ^ 4 + (-86820633 / 390625 : ℝ) * t ^ 5 + (16979514941 / 60000000 : ℝ) * t ^ 6 + (-2199399989 / 7500000 : ℝ) * t ^ 7 + (18994397189 / 80000000 : ℝ) * t ^ 8 + (-319067869 / 2250000 : ℝ) * t ^ 9 + (2176647299 / 37500000 : ℝ) * t ^ 10 + (-225189 / 15625 : ℝ) * t ^ 11 + (36481 / 22500 : ℝ) * t ^ 12) t := by
     intro t _
     unfold Prim
-    convert ((((((((((((((hasDerivAt_id t).const_mul (6923404849 / 3600000000 : ℝ)).add (((hasDerivAt_pow 2 t).const_mul (-6074111 / 1250000 : ℝ)))).add (((hasDerivAt_pow 3 t).const_mul (203252453 / 20000000 : ℝ)))).add (((hasDerivAt_pow 4 t).const_mul (-1676690803 / 90000000 : ℝ)))).add (((hasDerivAt_pow 5 t).const_mul (3443379281 / 120000000 : ℝ)))).add (((hasDerivAt_pow 6 t).const_mul (-28940211 / 781250 : ℝ)))).add (((hasDerivAt_pow 7 t).const_mul (16979514941 / 420000000 : ℝ)))).add (((hasDerivAt_pow 8 t).const_mul (-2199399989 / 60000000 : ℝ)))).add (((hasDerivAt_pow 9 t).const_mul (18994397189 / 720000000 : ℝ)))).add (((hasDerivAt_pow 10 t).const_mul (-319067869 / 22500000 : ℝ)))).add (((hasDerivAt_pow 11 t).const_mul (2176647299 / 412500000 : ℝ)))).add (((hasDerivAt_pow 12 t).const_mul (-75063 / 62500 : ℝ)))).add (((hasDerivAt_pow 13 t).const_mul (36481 / 292500 : ℝ)))) using 1
+    convert ((((((((((((((hasDerivAt_id' t).const_mul (6923404849 / 3600000000 : ℝ)).add (((hasDerivAt_pow 2 t).const_mul (-6074111 / 1250000 : ℝ)))).add (((hasDerivAt_pow 3 t).const_mul (203252453 / 20000000 : ℝ)))).add (((hasDerivAt_pow 4 t).const_mul (-1676690803 / 90000000 : ℝ)))).add (((hasDerivAt_pow 5 t).const_mul (3443379281 / 120000000 : ℝ)))).add (((hasDerivAt_pow 6 t).const_mul (-28940211 / 781250 : ℝ)))).add (((hasDerivAt_pow 7 t).const_mul (16979514941 / 420000000 : ℝ)))).add (((hasDerivAt_pow 8 t).const_mul (-2199399989 / 60000000 : ℝ)))).add (((hasDerivAt_pow 9 t).const_mul (18994397189 / 720000000 : ℝ)))).add (((hasDerivAt_pow 10 t).const_mul (-319067869 / 22500000 : ℝ)))).add (((hasDerivAt_pow 11 t).const_mul (2176647299 / 412500000 : ℝ)))).add (((hasDerivAt_pow 12 t).const_mul (-75063 / 62500 : ℝ)))).add (((hasDerivAt_pow 13 t).const_mul (36481 / 292500 : ℝ)))) using 1
     ring
   have hint : IntervalIntegrable (fun t : ℝ => (6923404849 / 3600000000 : ℝ) + (-6074111 / 625000 : ℝ) * t + (609757359 / 20000000 : ℝ) * t ^ 2 + (-1676690803 / 22500000 : ℝ) * t ^ 3 + (3443379281 / 24000000 : ℝ) * t ^ 4 + (-86820633 / 390625 : ℝ) * t ^ 5 + (16979514941 / 60000000 : ℝ) * t ^ 6 + (-2199399989 / 7500000 : ℝ) * t ^ 7 + (18994397189 / 80000000 : ℝ) * t ^ 8 + (-319067869 / 2250000 : ℝ) * t ^ 9 + (2176647299 / 37500000 : ℝ) * t ^ 10 + (-225189 / 15625 : ℝ) * t ^ 11 + (36481 / 22500 : ℝ) * t ^ 12) MeasureTheory.volume (0 : ℝ) 1 :=
     Continuous.intervalIntegrable (by continuity) _ _
@@ -406,7 +413,7 @@ theorem maynardSelbergWitnessEnergy_eq :
   have hderiv : ∀ t ∈ Set.uIcc (0 : ℝ) 1, HasDerivAt Prim ((3451041691 / 1732500000 : ℝ) + (-29793791 / 3750000 : ℝ) * t + (45694511 / 2000000 : ℝ) * t ^ 2 + (-1563681703 / 30000000 : ℝ) * t ^ 3 + (1384040911 / 15000000 : ℝ) * t ^ 4 + (-493316959 / 3750000 : ℝ) * t ^ 5 + (4607749003 / 30000000 : ℝ) * t ^ 6 + (-5982389027 / 42000000 : ℝ) * t ^ 7 + (1474656629 / 15000000 : ℝ) * t ^ 8 + (-524659777 / 11250000 : ℝ) * t ^ 9 + (1050882 / 78125 : ℝ) * t ^ 10 + (-36481 / 20625 : ℝ) * t ^ 11) t := by
     intro t _
     unfold Prim
-    convert (((((((((((((hasDerivAt_id t).const_mul (3451041691 / 1732500000 : ℝ)).add (((hasDerivAt_pow 2 t).const_mul (-29793791 / 7500000 : ℝ)))).add (((hasDerivAt_pow 3 t).const_mul (45694511 / 6000000 : ℝ)))).add (((hasDerivAt_pow 4 t).const_mul (-1563681703 / 120000000 : ℝ)))).add (((hasDerivAt_pow 5 t).const_mul (1384040911 / 75000000 : ℝ)))).add (((hasDerivAt_pow 6 t).const_mul (-493316959 / 22500000 : ℝ)))).add (((hasDerivAt_pow 7 t).const_mul (4607749003 / 210000000 : ℝ)))).add (((hasDerivAt_pow 8 t).const_mul (-5982389027 / 336000000 : ℝ)))).add (((hasDerivAt_pow 9 t).const_mul (1474656629 / 135000000 : ℝ)))).add (((hasDerivAt_pow 10 t).const_mul (-524659777 / 112500000 : ℝ)))).add (((hasDerivAt_pow 11 t).const_mul (1050882 / 859375 : ℝ)))).add (((hasDerivAt_pow 12 t).const_mul (-36481 / 247500 : ℝ)))) using 1
+    convert (((((((((((((hasDerivAt_id' t).const_mul (3451041691 / 1732500000 : ℝ)).add (((hasDerivAt_pow 2 t).const_mul (-29793791 / 7500000 : ℝ)))).add (((hasDerivAt_pow 3 t).const_mul (45694511 / 6000000 : ℝ)))).add (((hasDerivAt_pow 4 t).const_mul (-1563681703 / 120000000 : ℝ)))).add (((hasDerivAt_pow 5 t).const_mul (1384040911 / 75000000 : ℝ)))).add (((hasDerivAt_pow 6 t).const_mul (-493316959 / 22500000 : ℝ)))).add (((hasDerivAt_pow 7 t).const_mul (4607749003 / 210000000 : ℝ)))).add (((hasDerivAt_pow 8 t).const_mul (-5982389027 / 336000000 : ℝ)))).add (((hasDerivAt_pow 9 t).const_mul (1474656629 / 135000000 : ℝ)))).add (((hasDerivAt_pow 10 t).const_mul (-524659777 / 112500000 : ℝ)))).add (((hasDerivAt_pow 11 t).const_mul (1050882 / 859375 : ℝ)))).add (((hasDerivAt_pow 12 t).const_mul (-36481 / 247500 : ℝ)))) using 1
     ring
   have hint : IntervalIntegrable (fun t : ℝ => (3451041691 / 1732500000 : ℝ) + (-29793791 / 3750000 : ℝ) * t + (45694511 / 2000000 : ℝ) * t ^ 2 + (-1563681703 / 30000000 : ℝ) * t ^ 3 + (1384040911 / 15000000 : ℝ) * t ^ 4 + (-493316959 / 3750000 : ℝ) * t ^ 5 + (4607749003 / 30000000 : ℝ) * t ^ 6 + (-5982389027 / 42000000 : ℝ) * t ^ 7 + (1474656629 / 15000000 : ℝ) * t ^ 8 + (-524659777 / 11250000 : ℝ) * t ^ 9 + (1050882 / 78125 : ℝ) * t ^ 10 + (-36481 / 20625 : ℝ) * t ^ 11) MeasureTheory.volume (0 : ℝ) 1 :=
     Continuous.intervalIntegrable (by continuity) _ _
@@ -544,7 +551,7 @@ theorem maynardSelbergDiscreteSchur_le
     _ ≤ ∑ i : ι, ∑ j : ι, μ * (F i j) ^ 2 := by
         refine Finset.sum_le_sum (fun i _ => Finset.sum_le_sum (fun j _ => ?_))
         by_cases hp : P i j
-        · rw [if_pos hp]
+        · rw [ite_eq_left hp]
           have hW := hW_pos i j hp
           have hS := hSchur i j hp
           have hQ_nonneg : 0 ≤ (F i j) ^ 2 / W i j := div_nonneg (sq_nonneg _) (le_of_lt hW)
@@ -554,7 +561,7 @@ theorem maynardSelbergDiscreteSchur_le
               ≤ (μ * W i j) * ((F i j) ^ 2 / W i j) := mul_le_mul_of_nonneg_right hS hQ_nonneg
             _ = μ * ((F i j) ^ 2 / W i j * W i j) := by ring
             _ = μ * (F i j) ^ 2 := by rw [div_mul_cancel₀ _ (ne_of_gt hW)]
-        · rw [if_neg hp, hF_supp i j hp]
+        · rw [ite_eq_right hp, hF_supp i j hp]
           simp
     _ = μ * (∑ i : ι, ∑ j : ι, (F i j) ^ 2) := by
         simp_rw [← Finset.mul_sum]

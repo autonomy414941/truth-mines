@@ -91,7 +91,7 @@ theorem exists_int_odd_pow_of_isCoprime_mul_eq_pow {n : ℕ} (hn_odd : Odd n)
     ∃ u : ℤ, a = u ^ n := by
   have hn_pos : 1 ≤ n := by
     rcases hn_odd with ⟨k, rfl⟩; omega
-  have hcop_nat : Nat.Coprime a.natAbs b.natAbs := Int.isCoprime_iff_nat_coprime.mp hcop
+  have hcop_nat : Nat.Coprime a.natAbs b.natAbs := Int.isCoprime_iff_gcd_eq_one.mp hcop
   have hmul_nat : a.natAbs * b.natAbs = c.natAbs ^ n := by
     rw [← Int.natAbs_mul, hmul, Int.natAbs_pow]
   obtain ⟨u, hu⟩ := exists_nat_pow_of_coprime_mul_eq_pow hn_pos a.natAbs b.natAbs c.natAbs
@@ -142,9 +142,12 @@ theorem odd_pow_add_eq_mul_barlowQuotient {n : ℕ} (hn_odd : Odd n) (y z : ℤ)
           have hs : N + 1 - (k + 1) = N - k := by omega
           rw [hs, pow_succ]
           ring
-        rw [hshift, mul_add, ← mul_comm w, mul_assoc (y - w) w, mul_comm (y - w) w,
-            ← mul_assoc w (y - w), ih]
-        ring
+        rw [hshift]
+        calc (y - w) * (w * ∑ k ∈ Finset.range (N + 1), y ^ (N - k) * w ^ k + y ^ (N + 1))
+            = w * ((y - w) * ∑ k ∈ Finset.range (N + 1), y ^ (N - k) * w ^ k) +
+                (y - w) * y ^ (N + 1) := by ring
+          _ = w * (y ^ (N + 1) - w ^ (N + 1)) + (y - w) * y ^ (N + 1) := by rw [ih]
+          _ = y ^ (N + 1 + 1) - w ^ (N + 1 + 1) := by ring
   have hspec := htelescope (2 * m) (-z)
   have hyw : y - (-z) = y + z := by ring
   have hneg_odd : (-z) ^ (2 * m + 1) = -(z ^ (2 * m + 1)) :=
@@ -202,7 +205,7 @@ theorem isCoprime_add_barlowQuotient_of_not_dvd {p : ℕ} (hp : Nat.Prime p)
     rw [Int.isCoprime_iff_gcd_eq_one]
     have hdvd_p : Int.gcd (y + z) (p : ℤ) ∣ p := by
       have h := Int.gcd_dvd_right (y + z) (p : ℤ)
-      exact Int.natAbs_dvd_natAbs.mp (by simpa using h)
+      exact_mod_cast h
     rcases (Nat.dvd_prime hp).mp hdvd_p with h1 | hp_eq
     · exact h1
     · exfalso
@@ -345,7 +348,7 @@ private theorem sophie_germain_contradiction_at_divisible_coord
     (hxy : IsCoprime x y) (hyz : IsCoprime y z) (hzx : IsCoprime z x)
     (hq_x : (x : ZMod q) = 0) :
     False := by
-  haveI : Fact (Nat.Prime q) := ⟨hq⟩
+  have : Fact (Nat.Prime q) := ⟨hq⟩
   have hqx_int : (q : ℤ) ∣ x := (ZMod.intCast_zmod_eq_zero_iff_dvd x q).mp hq_x
   have hqy_ne : (y : ZMod q) ≠ 0 := by
     intro h0
@@ -447,7 +450,7 @@ private theorem sophie_germain_contradiction_at_divisible_coord
   let u : ZMod q := (α : ZMod q) * ((c : ZMod q) ^ (p - 1))⁻¹
   have hu_pow : u ^ p = (p : ZMod q) := by
     dsimp [u]
-    rw [mul_pow, inv_pow, hα_mod, hy_cp, ← pow_mul, mul_comm p (p - 1)]
+    rw [mul_pow, inv_pow, hα_mod, hy_cp, ← pow_mul, mul_comm p (p - 1), pow_mul]
     exact mul_inv_cancel_right₀ (pow_ne_zero p hcp_ne) (p : ZMod q)
   exact hno_p u hu_pow
 
@@ -497,8 +500,8 @@ theorem fermat_first_case_of_sophieGermainPrime {p : ℕ} (hsg : IsSophieGermain
     have hx0 : x = 0 := by nlinarith [sq_nonneg x, sq_nonneg y, sq_nonneg z]
     exact ⟨0, by simp [hx0]⟩
   · -- Case `p ≥ 3` odd: `q = 2 * p + 1 ≥ 7` satisfies both Sophie Germain auxiliary conditions!
-    have hp3 : 3 ≤ p := by rcases hp_odd with ⟨k, hk⟩; omega
-    haveI : Fact (Nat.Prime (2 * p + 1)) := ⟨hsafe⟩
+    have hp3 : 3 ≤ p := by rcases hp_odd with ⟨k, rfl⟩; have := hp.two_le; omega
+    have : Fact (Nat.Prime (2 * p + 1)) := ⟨hsafe⟩
     have hone_ne : (1 : ZMod (2 * p + 1)) ≠ 0 := one_ne_zero
     have hthree_ne : (3 : ZMod (2 * p + 1)) ≠ 0 := by
       intro h0

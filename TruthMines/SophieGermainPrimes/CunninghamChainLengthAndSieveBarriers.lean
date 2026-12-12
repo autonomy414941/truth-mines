@@ -1,5 +1,5 @@
 import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-import Mathlib.Data.Real.Basic
+import Mathlib.Basic.Real.Basic
 import Mathlib.FieldTheory.Finite.Basic
 import Mathlib.GroupTheory.OrderOfElement
 import TruthMines.SophieGermainPrimes.Defs
@@ -18,7 +18,7 @@ together with the exact Bombieri–Selberg parity barrier for linear sieves on `
     `dvd_succ_of_cunninghamFirstKind_double_pred`,
     `prod_primes_dvd_succ_of_cunninghamFirstKind`)**:
    For every odd prime `q` such that `orderOf (2 : ZMod q) = q - 1`:
-   - every first-kind Cunningham chain of length `q` starting at `p > q` satisfies `q ∣ (p + 1)`;
+   - every first-kind Cunningham chain of length `q - 1` starting at `p > q` satisfies `q ∣ (p + 1)`;
    - every first-kind Cunningham chain of length `2 * q - 1` starting at **any** `p ∈ ℕ` satisfies
      `q ∣ (p + 1)` unconditionally;
    - for any finite set `S` of such primes `q`, every first-kind Cunningham chain of length
@@ -44,15 +44,12 @@ theorem not_forall_prime_cunninghamFirstTerm (p : ℕ) :
   intro hall
   have hp0 : Nat.Prime p := by simpa using hall 0
   rcases hp0.eq_two_or_odd' with rfl | hp_odd
-  · -- For `p = 2`, `c_1 = 5` and `c_5 = 2^5 * 3 - 1 = 95 = 5 * 19` is composite!
-    have h95 : Nat.Prime (cunninghamFirstTerm 5 2) := hall 5
+  · have h95 : Nat.Prime (cunninghamFirstTerm 5 2) := hall 5
     have hval : cunninghamFirstTerm 5 2 = 95 := by decide
     rw [hval] at h95
     exact absurd h95 (by decide)
-  · -- For odd prime `p ≥ 3`, by Fermat's Little Theorem `2^(p - 1) ≡ 1 (mod p)`, so
-    -- `c_{p - 1} = 2^(p - 1) * (p + 1) - 1 ≡ 1 * 1 - 1 = 0 (mod p)` while `c_{p - 1} > p`!
-    have hp3 : 3 ≤ p := by rcases hp_odd with ⟨k, hk⟩; omega
-    haveI : Fact (Nat.Prime p) := ⟨hp0⟩
+  · have hp3 : 3 ≤ p := by rcases hp_odd with ⟨k, rfl⟩; have := hp0.two_le; omega
+    have : Fact (Nat.Prime p) := ⟨hp0⟩
     have h2_ne0 : (2 : ZMod p) ≠ 0 := by
       intro h0
       have hd := (ZMod.natCast_eq_zero_iff 2 p).mp (by simpa using h0)
@@ -64,7 +61,7 @@ theorem not_forall_prime_cunninghamFirstTerm (p : ℕ) :
       have hadd := congrArg (Nat.cast : ℕ → ZMod p) (cunninghamFirstTerm_add_one (p - 1) p)
       push_cast at hadd
       rw [hfermat, ZMod.natCast_self, zero_add, mul_one] at hadd
-      exact add_right_cancel (by simpa using hadd)
+      exact add_right_cancel (hadd.trans (zero_add 1).symm)
     have hgt : p < cunninghamFirstTerm (p - 1) p := by
       have hmono := cunninghamFirstTerm_strictMono_left p (by omega : 0 < p - 1)
       simpa using hmono
@@ -84,14 +81,12 @@ theorem not_forall_prime_cunninghamSecondTerm (p : ℕ) :
   · have hp0 : Nat.Prime p := by
       simpa [cunninghamSecondTerm_zero (by omega : 1 ≤ p)] using hall 0
     rcases hp0.eq_two_or_odd' with rfl | hp_odd
-    · -- For `p = 2`, `c_3 = 2^3 * 1 + 1 = 9 = 3 * 3` is composite!
-      have h9 : Nat.Prime (cunninghamSecondTerm 3 2) := hall 3
+    · have h9 : Nat.Prime (cunninghamSecondTerm 3 2) := hall 3
       have hval : cunninghamSecondTerm 3 2 = 9 := by decide
       rw [hval] at h9
       exact absurd h9 (by decide)
-    · -- For odd prime `p ≥ 3`, `2^(p - 1) ≡ 1 (mod p)` gives `c_{p - 1} ≡ 1 * (-1) + 1 = 0 (mod p)`!
-      have hp3 : 3 ≤ p := by rcases hp_odd with ⟨k, hk⟩; omega
-      haveI : Fact (Nat.Prime p) := ⟨hp0⟩
+    · have hp3 : 3 ≤ p := by rcases hp_odd with ⟨k, rfl⟩; have := hp0.two_le; omega
+      have : Fact (Nat.Prime p) := ⟨hp0⟩
       have h2_ne0 : (2 : ZMod p) ≠ 0 := by
         intro h0
         have hd := (ZMod.natCast_eq_zero_iff 2 p).mp (by simpa using h0)
@@ -100,29 +95,40 @@ theorem not_forall_prime_cunninghamSecondTerm (p : ℕ) :
       have hfermat : (2 : ZMod p) ^ (p - 1) = 1 := ZMod.pow_card_sub_one_eq_one h2_ne0
       have hdvd : p ∣ cunninghamSecondTerm (p - 1) p := by
         rw [← ZMod.natCast_eq_zero_iff]
+        have hp_sub : ((p - 1 : ℕ) : ZMod p) + 1 = ((p : ℕ) : ZMod p) := by
+          have h := congrArg (Nat.cast : ℕ → ZMod p) (Nat.sub_add_cancel (by omega : 1 ≤ p))
+          simpa using h
+        have hp_sub_val : ((p - 1 : ℕ) : ZMod p) = -1 := by
+          rw [ZMod.natCast_self] at hp_sub
+          exact eq_neg_of_add_eq_zero_left hp_sub
         unfold cunninghamSecondTerm
         push_cast
-        rw [Nat.cast_sub (by omega : 1 ≤ p), hfermat, ZMod.natCast_self]
+        rw [hfermat, hp_sub_val]
         ring
       have hgt : p < cunninghamSecondTerm (p - 1) p := by
         unfold cunninghamSecondTerm
-        have hpow : 2 < 2 ^ (p - 1) := by
-          calc 2 = 2 ^ 1 := (pow_one 2).symm
-            _ < 2 ^ (p - 1) := Nat.pow_lt_pow_right (by decide : 1 < 2) (by omega : 1 < p - 1)
-        nlinarith
+        have hpow : 3 ≤ 2 ^ (p - 1) := by
+          have hlt : 2 < 2 ^ (p - 1) := by
+            calc 2 = 2 ^ 1 := (pow_one 2).symm
+              _ < 2 ^ (p - 1) := Nat.pow_lt_pow_right (by decide : 1 < 2) (by omega : 1 < p - 1)
+          omega
+        have hmul : 3 * (p - 1) ≤ 2 ^ (p - 1) * (p - 1) :=
+          Nat.mul_le_mul_right (p - 1) hpow
+        omega
       have hprime := hall (p - 1)
       rcases (Nat.dvd_prime hprime).mp hdvd with h1 | hEq <;> omega
 
 /-! ## Section 2: Primitive-Root Modulus Hitting and Primorial Divisibility -/
 
 /-- If `q` is an odd prime with `orderOf (2 : ZMod q) = q - 1` and `¬ (q ∣ p + 1)`, then there
-exists `j < q - 1` such that `q ∣ cunninghamFirstTerm j p`, and also `q ∣ cunninghamFirstTerm (j + (q - 1)) p`. -/
+exists `j < q - 1` such that `q ∣ cunninghamFirstTerm j p`, and also
+`q ∣ cunninghamFirstTerm (j + (q - 1)) p`. -/
 theorem exists_index_dvd_cunninghamFirstTerm_of_orderOf_2 {q p : ℕ}
     (hq : Nat.Prime q) (hq3 : 3 ≤ q) (hord : orderOf (2 : ZMod q) = q - 1)
     (hnot_dvd : ¬ (q ∣ (p + 1))) :
     ∃ j < q - 1,
       q ∣ cunninghamFirstTerm j p ∧ q ∣ cunninghamFirstTerm (j + (q - 1)) p := by
-  haveI : Fact (Nat.Prime q) := ⟨hq⟩
+  have : Fact (Nat.Prime q) := ⟨hq⟩
   have hp1_ne0 : ((p + 1 : ℕ) : ZMod q) ≠ 0 := fun h0 =>
     hnot_dvd ((ZMod.natCast_eq_zero_iff (p + 1) q).mp h0)
   have h2_ne0 : (2 : ZMod q) ≠ 0 := by
@@ -130,26 +136,32 @@ theorem exists_index_dvd_cunninghamFirstTerm_of_orderOf_2 {q p : ℕ}
     have hd := (ZMod.natCast_eq_zero_iff 2 q).mp (by simpa using h0)
     have := Nat.le_of_dvd (by decide) hd
     omega
-  -- The map `j : Fin (q - 1) ↦ (2 : ZMod q) ^ j.val` is injective onto `(ZMod q) \ {0}`!
-  let f : Fin (q - 1) → {x : ZMod q // x ≠ 0} := fun j =>
-    ⟨(2 : ZMod q) ^ j.val, pow_ne_zero j.val h2_ne0⟩
+  let u2 : (ZMod q)ˣ := Units.mk0 (2 : ZMod q) h2_ne0
+  have hu2_ord : orderOf u2 = q - 1 := by
+    rw [← @orderOf_units (ZMod q) _ u2]
+    exact hord
+  let f : Fin (q - 1) → (ZMod q)ˣ := fun j => u2 ^ j.val
   have hf_inj : Function.Injective f := by
     intro a b hab
-    have hpow_eq : (2 : ZMod q) ^ a.val = (2 : ZMod q) ^ b.val := congrArg Subtype.val hab
-    have hmod : a.val ≡ b.val [MOD orderOf (2 : ZMod q)] := pow_eq_pow_iff_modEq.mp hpow_eq
-    rw [hord] at hmod
+    have hmod : a.val ≡ b.val [MOD orderOf u2] := pow_eq_pow_iff_modEq.mp hab
+    rw [hu2_ord] at hmod
     change a.val % (q - 1) = b.val % (q - 1) at hmod
     rw [Nat.mod_eq_of_lt a.isLt, Nat.mod_eq_of_lt b.isLt] at hmod
     exact Fin.ext hmod
-  have hcard_units : Fintype.card {x : ZMod q // x ≠ 0} = q - 1 := by
-    rw [Fintype.card_subtype_compl, ZMod.card, Fintype.card_unique]
+  have hcard_units : Fintype.card (ZMod q)ˣ = q - 1 := by
+    rw [ZMod.card_units_eq_totient, Nat.totient_prime hq]
   have hf_bij : Function.Bijective f :=
-    (Fintype.bijective_iff_injective_and_card f).mpr ⟨hf_inj, by rw [Fintype.card_fin, hcard_units]⟩
-  let target : {x : ZMod q // x ≠ 0} := ⟨(((p + 1 : ℕ) : ZMod q))⁻¹, inv_ne_zero hp1_ne0⟩
+    (Fintype.bijective_iff_injective_and_card f).mpr
+      ⟨hf_inj, by rw [Fintype.card_fin, hcard_units]⟩
+  let target : (ZMod q)ˣ := (Units.mk0 ((p + 1 : ℕ) : ZMod q) hp1_ne0)⁻¹
   obtain ⟨j, hj_eq⟩ := hf_bij.2 target
   have hj_pow : (2 : ZMod q) ^ j.val * ((p + 1 : ℕ) : ZMod q) = 1 := by
-    have hv : (2 : ZMod q) ^ j.val = (((p + 1 : ℕ) : ZMod q))⁻¹ := congrArg Subtype.val hj_eq
-    rw [hv, inv_mul_cancel₀ hp1_ne0]
+    have hmul : u2 ^ j.val * Units.mk0 ((p + 1 : ℕ) : ZMod q) hp1_ne0 = 1 := by
+      change f j * Units.mk0 ((p + 1 : ℕ) : ZMod q) hp1_ne0 = 1
+      rw [hj_eq]
+      exact inv_mul_cancel _
+    have hval := congrArg Units.val hmul
+    simpa [u2] using hval
   have hdvd_at : ∀ k : ℕ, (2 : ZMod q) ^ k * ((p + 1 : ℕ) : ZMod q) = 1 →
       q ∣ cunninghamFirstTerm k p := by
     intro k hk1
@@ -158,8 +170,10 @@ theorem exists_index_dvd_cunninghamFirstTerm_of_orderOf_2 {q p : ℕ}
     push_cast at hadd
     have hk1' : (2 : ZMod q) ^ k * ((p : ZMod q) + 1) = 1 := by simpa using hk1
     rw [hk1'] at hadd
-    exact add_right_cancel (by simpa using hadd)
-  have hfermat : (2 : ZMod q) ^ (q - 1) = 1 := hord ▸ pow_orderOf_eq_one (2 : ZMod q)
+    exact add_right_cancel (hadd.trans (zero_add 1).symm)
+  have hfermat : (2 : ZMod q) ^ (q - 1) = 1 := by
+    have h := pow_orderOf_eq_one (2 : ZMod q)
+    rwa [hord] at h
   have hj2_pow : (2 : ZMod q) ^ (j.val + (q - 1)) * ((p + 1 : ℕ) : ZMod q) = 1 := by
     rw [pow_add, hfermat, mul_one]
     exact hj_pow
@@ -254,11 +268,11 @@ structure JointOmegaModel (α : Type*) where
   even_sum : ∀ x ∈ support, Even (omegaFirst x + omegaSecond x)
 
 /-- Count (weighted mass) of true `(1, 1)` Sophie Germain pairs in a `JointOmegaModel`. -/
-def sophieGermainMass {α : Type*} (M : JointOmegaModel α) : ℝ :=
+noncomputable def sophieGermainMass {α : Type*} (M : JointOmegaModel α) : ℝ :=
   ∑ x ∈ M.support, if M.omegaFirst x = 1 ∧ M.omegaSecond x = 1 then M.weight x else 0
 
-/-- A real minorant `c : ℝ` is **certified by parity-blind joint-Omega linear sieve data** at
-scale `M₀ > 0` if `sophieGermainMass M ≥ c * (∑ x ∈ M.support, M.weight x)` holds across every
+/-- A real minorant `c : ℝ` is **certified by parity-blind joint-Omega linear sieve data** if
+`sophieGermainMass M ≥ c * (∑ x ∈ M.support, M.weight x)` holds across every
 `JointOmegaModel M` satisfying `Even (Ω₁ + Ω₂)`. -/
 def IsParityBlindSophieGermainMinorant (c : ℝ) : Prop :=
   ∀ (M : JointOmegaModel (Fin 3)),
@@ -268,7 +282,7 @@ def IsParityBlindSophieGermainMinorant (c : ℝ) : Prop :=
 `(Ω(n), Ω(2n + 1)) ∈ {(1, 3), (2, 2), (3, 1)}`:
 every point has `Ω(n) ≥ 1`, `Ω(2n + 1) ≥ 1`, and `Even (Ω(n) + Ω(2n + 1))` (`1 + 3 = 2 + 2 = 3 + 1 = 4`),
 while `sophieGermainMass = 0`. -/
-def chenBoundaryCounterfeitModel : JointOmegaModel (Fin 3) where
+noncomputable def chenBoundaryCounterfeitModel : JointOmegaModel (Fin 3) where
   support := Finset.univ
   weight := fun i => if i = 0 then 1 else if i = 1 then 2 else 1
   omegaFirst := fun i => if i = 0 then 1 else if i = 1 then 2 else 3
@@ -279,19 +293,14 @@ def chenBoundaryCounterfeitModel : JointOmegaModel (Fin 3) where
   total_mass_pos := by
     rw [Fin.sum_univ_three]
     norm_num
-  pos_first := by
-    intro x _
-    split_ifs <;> decide
-  pos_second := by
-    intro x _
-    split_ifs <;> decide
-  even_sum := by
-    intro x _
-    rcases x with ⟨_ | _ | _ | n, hn⟩
-    · decide
-    · decide
-    · decide
-    · omega
+  pos_first := fun x _ =>
+    (by decide : ∀ y : Fin 3, 1 ≤ (if y = 0 then 1 else if y = 1 then 2 else 3)) x
+  pos_second := fun x _ =>
+    (by decide : ∀ y : Fin 3, 1 ≤ (if y = 0 then 3 else if y = 1 then 2 else 1)) x
+  even_sum := fun x _ =>
+    (by decide : ∀ y : Fin 3,
+      Even ((if y = 0 then 1 else if y = 1 then 2 else 3) +
+            (if y = 0 then 3 else if y = 1 then 2 else 1))) x
 
 theorem sophieGermainMass_chenBoundaryCounterfeitModel :
     sophieGermainMass chenBoundaryCounterfeitModel = 0 := by

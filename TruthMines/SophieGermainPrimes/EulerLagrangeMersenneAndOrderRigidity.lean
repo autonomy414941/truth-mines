@@ -41,7 +41,7 @@ namespace TruthMines.SophieGermainPrimes
 theorem pow_eq_one_or_neg_one_in_zmod_safePrime {p : ℕ}
     (hsafe : Nat.Prime (2 * p + 1)) {a : ZMod (2 * p + 1)} (ha : a ≠ 0) :
     a ^ p = 1 ∨ a ^ p = -1 := by
-  haveI : Fact (Nat.Prime (2 * p + 1)) := ⟨hsafe⟩
+  have : Fact (Nat.Prime (2 * p + 1)) := ⟨hsafe⟩
   have hfermat : a ^ (2 * p) = 1 := by
     have hcard := ZMod.pow_card_sub_one_eq_one ha
     simpa using hcard
@@ -54,18 +54,20 @@ theorem pow_eq_one_or_neg_one_in_zmod_safePrime {p : ℕ}
 For any odd Sophie Germain prime `p` (`3 ≤ p`), every `a : ZMod (2 * p + 1)` with
 `a ≠ 0`, `a ≠ 1`, and `a ≠ -1` satisfies `orderOf a = p ∨ orderOf a = 2 * p`. -/
 theorem orderOf_zmod_safePrime_dichotomy {p : ℕ}
-    (hsg : IsSophieGermainPrime p) (hp_odd : 3 ≤ p)
+    (hsg : IsSophieGermainPrime p) (_hp_odd : 3 ≤ p)
     {a : ZMod (2 * p + 1)} (ha0 : a ≠ 0) (ha1 : a ≠ 1) (ham1 : a ≠ -1) :
     orderOf a = p ∨ orderOf a = 2 * p := by
   rcases hsg with ⟨hp, hsafe⟩
-  haveI : Fact (Nat.Prime (2 * p + 1)) := ⟨hsafe⟩
+  have : Fact (Nat.Prime (2 * p + 1)) := ⟨hsafe⟩
   have hdvd : orderOf a ∣ 2 * p := by
     have h := ZMod.orderOf_dvd_card_sub_one ha0
     simpa using h
   have hnot_one : orderOf a ≠ 1 := fun h1 => ha1 (orderOf_eq_one_iff.mp h1)
   have hnot_two : orderOf a ≠ 2 := by
     intro h2
-    have hsq1 : a ^ 2 = 1 := h2 ▸ pow_orderOf_eq_one a
+    have hsq1 : a ^ 2 = 1 := by
+      have h := pow_orderOf_eq_one a
+      rwa [h2] at h
     rcases sq_eq_one_iff.mp hsq1 with hpos | hneg
     · exact ha1 hpos
     · exact ham1 hneg
@@ -73,19 +75,16 @@ theorem orderOf_zmod_safePrime_dichotomy {p : ℕ}
   by_cases hpdvd : p ∣ orderOf a
   · rcases hdvd_prod with ⟨k, hk⟩
     rcases hpdvd with ⟨t, ht⟩
-    have htk : p * (t * k) = 2 * p := by
+    have htk : p * (t * k) = p * 2 := by
       calc p * (t * k) = (p * t) * k := by ring
         _ = orderOf a * k := by rw [← ht]
         _ = 2 * p := hk.symm
-    have htk_eq : t * k = 2 := Nat.eq_of_mul_eq_mul_left hp.pos (by linarith)
-    have ht_cases : t = 1 ∨ t = 2 := by
-      have ht_le : t ≤ 2 := by
-        have hk_pos : 1 ≤ k := by
-          by_contra hk0; have : k = 0 := by omega; rw [this, mul_zero] at htk_eq; omega
-        nlinarith
-      have ht_pos : 1 ≤ t := by
-        by_contra ht0; have : t = 0 := by omega; rw [this, zero_mul] at htk_eq; omega
-      omega
+        _ = p * 2 := mul_comm 2 p
+    have htk_eq : t * k = 2 := Nat.eq_of_mul_eq_mul_left hp.pos htk
+    have ht_dvd : t ∣ 2 := ⟨k, htk_eq.symm⟩
+    have ht_le : t ≤ 2 := Nat.le_of_dvd (by decide) ht_dvd
+    have ht_pos : 1 ≤ t := Nat.pos_of_dvd_of_pos ht_dvd (by decide)
+    have ht_cases : t = 1 ∨ t = 2 := by omega
     rcases ht_cases with rfl | rfl
     · left; rw [ht, mul_one]
     · right; rw [ht, mul_comm]
@@ -108,23 +107,26 @@ theorem pow_2_eq_in_zmod_safePrime {p : ℕ}
     (p % 4 = 3 → (2 : ZMod (2 * p + 1)) ^ p = 1) ∧
     (p % 4 = 1 → (2 : ZMod (2 * p + 1)) ^ p = -1) := by
   rcases hsg with ⟨_, hsafe⟩
-  set q : ℕ := 2 * p + 1
-  haveI : Fact (Nat.Prime q) := ⟨hsafe⟩
-  let K := AlgebraicClosure (ZMod q)
-  haveI : CharP K q := Algebra.charP_of_injective_algebraMap (algebraMap (ZMod q) K).injective q
+  have : Fact (Nat.Prime (2 * p + 1)) := ⟨hsafe⟩
+  let K := AlgebraicClosure (ZMod (2 * p + 1))
+  let φ : ZMod (2 * p + 1) →+* K := algebraMap (ZMod (2 * p + 1)) K
+  have hφ_inj : Function.Injective φ := RingHom.injective φ
+  have : CharP K (2 * p + 1) :=
+    ⟨fun x => by
+      rw [← map_natCast φ, map_eq_zero_iff φ hφ_inj, ZMod.natCast_eq_zero_iff]⟩
   obtain ⟨ζ, hζ4⟩ : ∃ ζ : K, ζ ^ 4 = -1 :=
     IsAlgClosed.exists_pow_nat_eq (-1 : K) (by decide : 0 < 4)
   have hζ_ne : ζ ≠ 0 := by
     intro h0
     rw [h0, zero_pow (by decide : 4 ≠ 0)] at hζ4
-    exact zero_ne_one (neg_eq_zero.mp hζ4.symm)
+    exact one_ne_zero (neg_eq_zero.mp hζ4.symm)
   have hζ8 : ζ ^ 8 = 1 := by
     calc ζ ^ 8 = (ζ ^ 4) ^ 2 := by ring
       _ = (-1) ^ 2 := by rw [hζ4]
       _ = 1 := by ring
   let τ : K := ζ + ζ⁻¹
   have hτ_sq : τ ^ 2 = 2 := by
-    have h1 : ζ ^ 2 * τ ^ 2 = 2 * ζ ^ 2 := by
+    have h1 : ζ ^ 2 * τ ^ 2 = ζ ^ 2 * 2 := by
       dsimp [τ]
       have hinv : ζ * ζ⁻¹ = 1 := mul_inv_cancel₀ hζ_ne
       calc ζ ^ 2 * (ζ + ζ⁻¹) ^ 2
@@ -133,66 +135,70 @@ theorem pow_2_eq_in_zmod_safePrime {p : ℕ}
         _ = (ζ ^ 2 + 1) ^ 2 := by rw [hinv]
         _ = ζ ^ 4 + 2 * ζ ^ 2 + 1 := by ring
         _ = -1 + 2 * ζ ^ 2 + 1 := by rw [hζ4]
-        _ = 2 * ζ ^ 2 := by ring
-    exact mul_left_cancel₀ (pow_ne_zero 2 hζ_ne) (by linarith)
+        _ = ζ ^ 2 * 2 := by ring
+    exact mul_left_cancel₀ (pow_ne_zero 2 hζ_ne) h1
   have htwo_ne_K : (2 : K) ≠ 0 := by
     intro h20
-    have h2z : (2 : ZMod q) = 0 := by
-      apply (algebraMap (ZMod q) K).injective
-      simpa using h20
-    have hdvd : q ∣ 2 := (ZMod.natCast_eq_zero_iff 2 q).mp (by simpa using h2z)
-    have hle : q ≤ 2 := Nat.le_of_dvd (by decide) hdvd
+    have h2z : (2 : ZMod (2 * p + 1)) = 0 := by
+      apply hφ_inj
+      rw [map_ofNat, map_zero]
+      exact h20
+    have hdvd : (2 * p + 1) ∣ 2 := (ZMod.natCast_eq_zero_iff 2 (2 * p + 1)).mp (by simpa using h2z)
+    have hle : 2 * p + 1 ≤ 2 := Nat.le_of_dvd (by decide) hdvd
     omega
   have hτ_ne : τ ≠ 0 := by
     intro h0
     rw [h0, zero_pow (by decide : 2 ≠ 0)] at hτ_sq
     exact htwo_ne_K hτ_sq.symm
-  have hfrob : τ ^ q = ζ ^ q + (ζ⁻¹) ^ q := by
-    dsimp [τ]
-    exact add_pow_char K ζ ζ⁻¹
-  have hτ_pow_q : τ ^ q = (2 : K) ^ p * τ := by
-    have hq_def : q = 2 * p + 1 := rfl
-    rw [hq_def, pow_add, pow_one, pow_mul, hτ_sq]
+  have hfrob : τ ^ (2 * p + 1) = ζ ^ (2 * p + 1) + (ζ⁻¹) ^ (2 * p + 1) :=
+    map_add (frobenius K (2 * p + 1)) ζ ζ⁻¹
+  have hτ_pow_q : τ ^ (2 * p + 1) = (2 : K) ^ p * τ := by
+    rw [pow_add, pow_one, pow_mul, hτ_sq]
   constructor
   · intro hp4
-    have hk : ∃ k : ℕ, q = 8 * k + 7 := ⟨p / 4, by dsimp [q]; omega⟩
-    rcases hk with ⟨k, hqk⟩
-    have hζq : ζ ^ q = ζ⁻¹ := by
-      rw [hqk, pow_add, pow_mul, hζ8, one_pow, one_mul]
-      apply mul_left_cancel₀ hζ_ne
-      rw [mul_inv_cancel₀ hζ_ne, ← pow_succ']
-      exact hζ8
-    have hζinv_q : (ζ⁻¹) ^ q = ζ := by
+    obtain ⟨k, hqk⟩ : ∃ k : ℕ, 2 * p + 1 = 8 * k + 7 := ⟨p / 4, by omega⟩
+    have hζq : ζ ^ (2 * p + 1) = ζ⁻¹ := by
+      calc ζ ^ (2 * p + 1) = ζ ^ (8 * k + 7) := congrArg (fun n : ℕ => ζ ^ n) hqk
+        _ = (ζ ^ 8) ^ k * ζ ^ 7 := by rw [pow_add, pow_mul]
+        _ = ζ ^ 7 := by rw [hζ8, one_pow, one_mul]
+        _ = ζ⁻¹ := by
+            apply mul_left_cancel₀ hζ_ne
+            rw [mul_inv_cancel₀ hζ_ne, ← pow_succ']
+            exact hζ8
+    have hζinv_q : (ζ⁻¹) ^ (2 * p + 1) = ζ := by
       rw [inv_pow, hζq, inv_inv]
     have hEq : (2 : K) ^ p * τ = 1 * τ := by
-      calc (2 : K) ^ p * τ = τ ^ q := hτ_pow_q.symm
-        _ = ζ ^ q + (ζ⁻¹) ^ q := hfrob
+      calc (2 : K) ^ p * τ = τ ^ (2 * p + 1) := hτ_pow_q.symm
+        _ = ζ ^ (2 * p + 1) + (ζ⁻¹) ^ (2 * p + 1) := hfrob
         _ = ζ⁻¹ + ζ := by rw [hζq, hζinv_q]
         _ = 1 * τ := by dsimp [τ]; ring
     have h2p_K : (2 : K) ^ p = 1 := mul_right_cancel₀ hτ_ne hEq
-    apply (algebraMap (ZMod q) K).injective
-    simpa using h2p_K
+    apply hφ_inj
+    rw [map_pow, map_ofNat, map_one]
+    exact h2p_K
   · intro hp4
-    have hk : ∃ k : ℕ, q = 8 * k + 3 := ⟨p / 4, by dsimp [q]; omega⟩
-    rcases hk with ⟨k, hqk⟩
+    obtain ⟨k, hqk⟩ : ∃ k : ℕ, 2 * p + 1 = 8 * k + 3 := ⟨p / 4, by omega⟩
     have hζ3 : ζ ^ 3 = -ζ⁻¹ := by
       apply mul_left_cancel₀ hζ_ne
       have hinv : ζ * (-ζ⁻¹) = -1 := by
         calc ζ * (-ζ⁻¹) = -(ζ * ζ⁻¹) := by ring
           _ = -1 := by rw [mul_inv_cancel₀ hζ_ne]
       rw [hinv, ← pow_succ', hζ4]
-    have hζq : ζ ^ q = -ζ⁻¹ := by
-      rw [hqk, pow_add, pow_mul, hζ8, one_pow, one_mul, hζ3]
-    have hζinv_q : (ζ⁻¹) ^ q = -ζ := by
+    have hζq : ζ ^ (2 * p + 1) = -ζ⁻¹ := by
+      calc ζ ^ (2 * p + 1) = ζ ^ (8 * k + 3) := congrArg (fun n : ℕ => ζ ^ n) hqk
+        _ = (ζ ^ 8) ^ k * ζ ^ 3 := by rw [pow_add, pow_mul]
+        _ = -ζ⁻¹ := by rw [hζ8, one_pow, one_mul, hζ3]
+    have hζinv_q : (ζ⁻¹) ^ (2 * p + 1) = -ζ := by
       rw [inv_pow, hζq, inv_neg, inv_inv]
     have hEq : (2 : K) ^ p * τ = (-1 : K) * τ := by
-      calc (2 : K) ^ p * τ = τ ^ q := hτ_pow_q.symm
-        _ = ζ ^ q + (ζ⁻¹) ^ q := hfrob
+      calc (2 : K) ^ p * τ = τ ^ (2 * p + 1) := hτ_pow_q.symm
+        _ = ζ ^ (2 * p + 1) + (ζ⁻¹) ^ (2 * p + 1) := hfrob
         _ = -ζ⁻¹ + -ζ := by rw [hζq, hζinv_q]
         _ = (-1 : K) * τ := by dsimp [τ]; ring
     have h2p_K : (2 : K) ^ p = -1 := mul_right_cancel₀ hτ_ne hEq
-    apply (algebraMap (ZMod q) K).injective
-    simpa using h2p_K
+    apply hφ_inj
+    rw [map_pow, map_ofNat, map_neg, map_one]
+    exact h2p_K
 
 /-! ## Section 3: Euler–Lagrange Mersenne Theorem and Artin Primitive-Root Corollary -/
 
@@ -207,10 +213,11 @@ theorem safePrime_dvd_mersenne_of_mod_4_eq_3 {p : ℕ}
     (pow_2_eq_in_zmod_safePrime hsg hp3).1 hp4
   have hpos : 1 ≤ 2 ^ p := Nat.one_le_pow p 2 (by decide)
   rw [← ZMod.natCast_eq_zero_iff]
-  have hadd : ((2 ^ p - 1 : ℕ) : ZMod (2 * p + 1)) + 1 = ((2 ^ p : ℕ) : ZMod (2 * p + 1)) := by
-    exact_mod_cast Nat.sub_add_cancel hpos
-  rw [Nat.cast_pow, Nat.cast_ofNat, hpow1] at hadd
-  exact add_right_cancel (by simpa using hadd)
+  have hadd : ((2 ^ p - 1 : ℕ) : ZMod (2 * p + 1)) + 1 = 1 := by
+    have h := congrArg (Nat.cast : ℕ → ZMod (2 * p + 1)) (Nat.sub_add_cancel hpos)
+    rw [Nat.cast_add, Nat.cast_one, Nat.cast_pow, Nat.cast_ofNat, hpow1] at h
+    exact h
+  exact add_right_cancel (hadd.trans (zero_add 1).symm)
 
 /-- **Euler–Lagrange Composite Mersenne Theorem**:
 For every Sophie Germain prime `p > 3` with `p % 4 = 3` (such as `p = 11, 23, 83, 131, 179, …`),
@@ -248,7 +255,7 @@ theorem orderOf_2_eq_2_mul_of_sophieGermain_mod_4_eq_1 {p : ℕ}
     rcases hsg with ⟨hp, _⟩
     have := hp.two_le
     omega
-  haveI : Fact (Nat.Prime (2 * p + 1)) := ⟨hsg.2⟩
+  have : Fact (Nat.Prime (2 * p + 1)) := ⟨hsg.2⟩
   have hpow_neg1 : (2 : ZMod (2 * p + 1)) ^ p = -1 :=
     (pow_2_eq_in_zmod_safePrime hsg (by omega)).2 hp4
   have hdvd_plus : (2 * p + 1) ∣ (2 ^ p + 1) := by
@@ -262,9 +269,12 @@ theorem orderOf_2_eq_2_mul_of_sophieGermain_mod_4_eq_1 {p : ℕ}
     omega
   have h2_ne1 : (2 : ZMod (2 * p + 1)) ≠ 1 := by
     intro h1
-    have hsub : ((2 - 1 : ℕ) : ZMod (2 * p + 1)) = 0 := by
-      push_cast; exact sub_eq_zero.mpr h1
-    have hd := (ZMod.natCast_eq_zero_iff 1 (2 * p + 1)).mp hsub
+    have h10 : ((1 : ℕ) : ZMod (2 * p + 1)) = 0 := by
+      have h21 : ((1 : ℕ) : ZMod (2 * p + 1)) + 1 = 1 := by
+        push_cast
+        rwa [one_add_one_eq_two]
+      exact add_right_cancel (h21.trans (zero_add 1).symm)
+    have hd := (ZMod.natCast_eq_zero_iff 1 (2 * p + 1)).mp h10
     have := Nat.le_of_dvd (by decide) hd
     omega
   have h2_nem1 : (2 : ZMod (2 * p + 1)) ≠ -1 := by
@@ -277,7 +287,9 @@ theorem orderOf_2_eq_2_mul_of_sophieGermain_mod_4_eq_1 {p : ℕ}
     omega
   rcases orderOf_zmod_safePrime_dichotomy hsg (by omega) h2_ne0 h2_ne1 h2_nem1 with hord_p | hord_2p
   · exfalso
-    have h1 : (2 : ZMod (2 * p + 1)) ^ p = 1 := hord_p ▸ pow_orderOf_eq_one _
+    have h1 : (2 : ZMod (2 * p + 1)) ^ p = 1 := by
+      have h := pow_orderOf_eq_one (2 : ZMod (2 * p + 1))
+      rwa [hord_p] at h
     rw [hpow_neg1] at h1
     have h2z : ((2 : ℕ) : ZMod (2 * p + 1)) = 0 := by
       have : (1 : ZMod (2 * p + 1)) + 1 = 0 := by
