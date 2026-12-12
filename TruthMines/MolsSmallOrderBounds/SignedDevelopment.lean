@@ -78,11 +78,11 @@ private lemma cast_pos {n : ℕ} (h : 0 < n) (hlt : n < q) : (n : ZMod q) ≠ 0 
   rw [he, ZMod.val_zero] at hv
   omega
 
-private lemma scale_power (hm : 2 * m = q - 1) (t : Fin m) :
+lemma scale_power (hm : 2 * m = q - 1) (t : Fin m) :
     (scale t : ZMod q) ^ m = 1 :=
   unit_power hm (cast_pos (by omega) (by omega))
 
-private lemma scale_inj (hm : 2 * m = q - 1) :
+lemma scale_inj (hm : 2 * m = q - 1) :
     Function.Injective (scale (q := q) (m := m)) := by
   intro s t he
   rcases sq_eq_sq_iff_eq_or_eq_neg.mp he with he | he

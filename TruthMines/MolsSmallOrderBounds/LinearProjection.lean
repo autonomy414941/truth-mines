@@ -32,18 +32,24 @@ def coarse (i : Fin 18) (r : Bits) : High :=
   let (a,b,c,d) := P.rows i
   (dot a r, dot b r, dot c r, dot d r)
 
-private lemma coarse_sub (i : Fin 18) (r s : Bits) :
+lemma coarse_sub (i : Fin 18) (r s : Bits) :
     P.coarse i (r - s) = P.coarse i r - P.coarse i s := by
   simp only [coarse, dot_sub]
   rfl
 
 def bit (i : Fin 18) (r : Bits) : Bool := decide (dot (P.mask i) r ≠ 0)
 
+lemma bit_sub (i : Fin 18) (r s : Bits) :
+    P.bit i (r - s) = (P.bit i r ^^ P.bit i s) := by
+  have sub : ∀ a b : ZMod 2, decide (a - b ≠ 0) = (decide (a ≠ 0) ^^ decide (b ≠ 0)) := by
+    decide +kernel
+  simp only [bit, dot_sub, sub]
+
 def accepts (i j : Fin 18) : Bool :=
   (List.range 32).all fun n =>
     n == 0 || decide (P.coarse i (unpack n) ≠ P.coarse j (unpack n)) || P.bit i (unpack n)
 
-private lemma unpack_pack : ∀ r : Bits, pack r < 32 ∧ unpack (pack r) = r := by
+lemma unpack_pack : ∀ r : Bits, pack r < 32 ∧ unpack (pack r) = r := by
   decide +kernel
 
 theorem separates_of_accepts {i j : Fin 18} (h : P.accepts i j = true) :
@@ -52,17 +58,12 @@ theorem separates_of_accepts {i j : Fin 18} (h : P.accepts i j = true) :
   have hc : P.coarse i r - P.coarse j r = P.coarse i s - P.coarse j s :=
     congrArg Prod.fst he
   have hb : P.bit i r = P.bit i s := congrArg Prod.snd he
-  have hi : Function.Injective (fun x : ZMod 2 => decide (x ≠ 0)) := by
-    intro x y
-    revert x y
-    decide +kernel
-  have hm : dot (P.mask i) r = dot (P.mask i) s := hi hb
   have hz : P.coarse i (r - s) = P.coarse j (r - s) := by
     rw [coarse_sub, coarse_sub]
     rw [← sub_eq_zero, sub_sub_sub_comm, hc, sub_self]
   obtain ⟨hl,hu⟩ := unpack_pack (r - s)
   have ht := List.all_eq_true.mp h _ (List.mem_range.mpr hl)
-  simp [hu, hz, bit, dot_sub, hm] at ht
+  simp [hu, hz, P.bit_sub, hb] at ht
   rw [ht] at hu
   exact sub_eq_zero.mp hu.symm
 
