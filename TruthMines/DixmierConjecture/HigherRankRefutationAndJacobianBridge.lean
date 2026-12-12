@@ -608,7 +608,7 @@ theorem alpogeMapRankThree_jacobianDet_eq_one (K : Type*) [Field K] [CharZero K]
   have h20 : (2 : Fin 3) ≠ 0 := by decide
   have h21 : (2 : Fin 3) ≠ 1 := by decide
   dsimp [jacobianMatrix, alpogeMapRankThree, Ptop, h, x, y, z]
-  simp only [pow_succ, pow_zero, one_mul, map_add, map_sub, map_one, pderiv_mul, pderiv_C,
+  simp only [pow_succ, pow_zero, one_mul, map_add, map_sub, pderiv_mul, pderiv_C,
     pderiv_one, pderiv_X_self, pderiv_X_of_ne h01, pderiv_X_of_ne h02,
     pderiv_X_of_ne h10, pderiv_X_of_ne h12,
     pderiv_X_of_ne h20, pderiv_X_of_ne h21]
