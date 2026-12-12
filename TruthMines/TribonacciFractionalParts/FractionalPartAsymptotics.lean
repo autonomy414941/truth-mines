@@ -6,59 +6,58 @@ import Mathlib.Data.Int.Interval
 import Mathlib.Order.Filter.AtTopBot.Basic
 import Mathlib.Topology.Algebra.Order.Floor
 import Mathlib.Topology.Order.IntermediateValue
-import TruthMines.GaussCircleAndDirichletDivisor.FibonacciLucasParityEquivalence
+import TruthMines.TribonacciFractionalParts.CompanionMatrixAndStepIdentity
 
 /-!
-# Tribonacci Fractional-Part Ratio Sums: Spectral Equidistribution, `2 / 5` Settlement, and Quotient-Profile Obstruction
+# Tribonacci Fractional-Part Ratio Sums: Upper `3 / 5`-Range Limit and `(0, 2 n / 5]` Reduction
 
-Directly advances the §7 open problem of Benoît Cloitre, *"Fibonacci, Dirichlet, and Gauss in a
-single sum"* (`arXiv:2607.20960v1`, July 2026, §7, p. 11) on the Tribonacci fractional-part ratio
-sum
-$$\mathcal{T}(n) = \sum_{k = 1}^n \left\{\frac{T_n}{T_k}\right\} \qquad (T_1 = 1,\; T_2 = 1,\; T_3 = 2,\; T_{j+3} = T_{j+2} + T_{j+1} + T_j),$$
-for which Cloitre asks whether $\mathcal{T}(n) = n / 2 + o(n)$ and whether any analogue of his
-order-2 periodic quotient profiles $\omega(\lfloor n / k \rfloor)$ governs the sum.
+Establishes an unconditional partial result and equivalent range reduction for the §7 open problem
+of Benoît Cloitre, *"Fibonacci, Dirichlet, and Gauss in a single sum"* (`arXiv:2607.20960v1`,
+July 2026, §7, p. 11), which defines $T_1 = 1,\; T_2 = 1,\; T_3 = 2,\; T_{j+3} = T_{j+2} + T_{j+1} + T_j$
+and asks whether
+$$\mathcal{T}(n) = \sum_{k = 1}^n \left\{\frac{T_n}{T_k}\right\} = \frac{1}{2} n + o(n).$$
 
-## Main Unconditional Results
+## Main Results
 
-1. **Exact Two-Sided Spectral Decomposition and Unified Modulo-`T_k` Remainder Formula**:
+1. **Two-Sided Spectral Decomposition and Unified Modulo-`T_k` Remainder Formula**:
    - Constructs the dominant Tribonacci root $\tau \in (9/5, 37/20)$ ($\tau^3 = \tau^2 + \tau + 1$),
      $s = \sqrt{\tau} \in (4/3, 7/5)$, and the unit-circle eigenfactor $\zeta \in \mathbb{C}$
-     ($|\zeta| = 1$), proving the all-index Binet formulas for `tribonacciTrace d`,
+     ($|\zeta| = 1$), proving all-index Binet formulas for `tribonacciTrace d`,
      `tribonacciSymTrace d`, and `tribonacciInt z` ($\forall z \in \mathbb{Z}$) together with the
-     unified 3-term remainder law (`tribonacciModRem_spectral_eq`) in base $s = \sqrt{\tau}$:
+     3-term remainder formula (`tribonacciModRem_spectral_eq`) in base $s = \sqrt{\tau}$:
      $$R(n, k) = -2 c_1 s^{3k - n} \operatorname{Re}(\zeta^{n - k})
        - 2 s^{2n - 3k} \operatorname{Re}(c_2 \zeta^k)
        - 2 s^{-n} \operatorname{Re}(c_2 \zeta^{2k - n}).$$
-2. **Irrationality & Zero-Measure-Theory Antipodal Rotation Sign Equidistribution**:
+2. **Irrationality and Antipodal Rotation Sign Density**:
    - Proves $(\zeta^k).\mathrm{im} \ne 0$ for every $k \ge 1$ (`tribonacciUnit_pow_im_ne_zero`) via
      simultaneous integer eliminants on $(P_k, S_k)$.
-   - Proves unconditionally (`tribonacciUnit_re_pos_density`) that for **every** nonzero complex
-     amplitude $w \in \mathbb{C} \setminus \{0\}$,
+   - Proves (`tribonacciUnit_re_pos_density`) via an elementary antipodal-cancellation argument that
+     for every nonzero complex weight $w \in \mathbb{C} \setminus \{0\}$,
      $$\lim_{M \to \infty} \frac{\#\{1 \le j \le M : \operatorname{Re}(w \cdot \zeta^j) > 0\}}{M} = \frac{1}{2},$$
-     and in particular $\#\{1 \le d \le M : S_d > 0\} / M \to 1 / 2$ (`tribonacciSymTrace_pos_density`).
-3. **Unconditional Settlement of Three-Fifths `(2 n / 5, n]` of Cloitre's §7 Sum & Non-Weakening Reduction**:
-   - **Upper-Half Law (`tribonacciFractSum_upperHalf_tendsto`)**:
+     and hence $\#\{1 \le d \le M : S_d > 0\} / M \to 1 / 2$ (`tribonacciSymTrace_pos_density`).
+3. **Unconditional Partial Limit on `(2 n / 5, n]` and Equivalent `(0, 2 n / 5]` Reduction**:
+   - **Upper-Half Limit (`tribonacciFractSum_upperHalf_tendsto`)**:
      $\lim_{n \to \infty} \frac{1}{n} \sum_{k = \lfloor n / 2 \rfloor + 1}^n \{T_n / T_k\} = \frac{1}{4}$.
-   - **Phase-Transition Slice Law (`tribonacciFractSum_midSlice_tendsto`)**:
+   - **Intermediate Slice Limit (`tribonacciFractSum_midSlice_tendsto`)**:
      $\lim_{n \to \infty} \frac{1}{n} \sum_{k = \lfloor 2 n / 5 \rfloor + 1}^{\lfloor n / 2 \rfloor} \{T_n / T_k\} = \frac{1}{20}$.
-   - **Three-Fifths Main-Term Settlement (`tribonacciFractSum_above_2_div_5_tendsto`)**:
+   - **Combined Upper Three-Fifths Limit (`tribonacciFractSum_above_2_div_5_tendsto`)**:
      $\lim_{n \to \infty} \frac{1}{n} \sum_{k = \lfloor 2 n / 5 \rfloor + 1}^n \{T_n / T_k\} = \frac{3}{10}$.
    - **Unconditional Asymptotic Window (`tribonacciFractSum_asymptotic_window`)**:
-     For every $\varepsilon > 0$ and all sufficiently large $n$,
-     $(\frac{3}{10} - \varepsilon) n \le \mathcal{T}(n) \le (\frac{7}{10} + \varepsilon) n$.
-   - **Non-Weakening Reduction to the Strictly Smaller `(0, 2 n / 5]` Remainder**:
+     For every $\varepsilon > 0$, eventually $(\frac{3}{10} - \varepsilon) n \le \mathcal{T}(n) \le (\frac{7}{10} + \varepsilon) n$.
+   - **Equivalent Reduction to `(0, 2 n / 5]` (`tribonacciFractSum_lower_2_div_5_reduction`)**:
      $\mathcal{T}(n) = \frac{1}{2} n + o(n) \iff \lim_{n \to \infty} \frac{1}{n} \sum_{k = 1}^{\lfloor 2 n / 5 \rfloor} \{T_n / T_k\} = \frac{1}{5}$.
-4. **Linear $\Omega(n)$ Obstruction to Quotient-Profile Decompositions (`tribonacciFractSum_quotient_profile_obstruction`)**:
-   - For **every** sequence of profiles $\omega_n : \mathbb{N} \to \mathbb{R}$ (even $n$-dependent),
-     and every $\varepsilon > 0$, for all sufficiently large $n$,
-     $$\sum_{k = 1}^n \left|\left\{\frac{T_n}{T_k}\right\} - \omega_n\!\left(\left\lfloor \frac{n}{k} \right\rfloor\right)\right| \ge \left(\frac{3}{10} - \varepsilon\right) n,$$
-     ruling out any $o(n)$ quotient-profile decomposition $\sum_{k=1}^n \omega(\lfloor n / k \rfloor) + o(n)$
-     of the form governing order-2 Fibonacci/Lucas sums in Cloitre's Theorems 1.1 and 7.1.
+4. **Pointwise $L^1$ Non-Approximability by Quotient Functions (`tribonacciFractSum_pointwise_L1_lower_bound`)**:
+   - Because $\{T_n / T_k\}$ concentrates bimodally near $0$ and $1$ on both $\lfloor n / k \rfloor = 1$
+     and $\lfloor n / k \rfloor = 2$, any sequence of functions $\omega_n : \mathbb{N} \to \mathbb{R}$
+     satisfies $\sum_{k = 1}^n |\{T_n / T_k\} - \omega_n(\lfloor n / k \rfloor)| \ge (\frac{3}{10} - \varepsilon) n$
+     eventually. Note that this is strictly a **pointwise $L^1$** lower bound (which also holds for
+     Fibonacci ratios) and does **not** rule out signed sum decompositions $\sum_{k=1}^n \omega(\lfloor n / k \rfloor) + o(n)$
+     achieved via signed cancellation across a fixed-quotient block.
 -/
 
 set_option autoImplicit false
 
-namespace TruthMines.GaussCircleAndDirichletDivisor
+namespace TruthMines.TribonacciFractionalParts
 
 open Filter Topology
 
@@ -1993,7 +1992,7 @@ theorem tribonacciSymTrace_pos_density :
   rw [hsum_eq] at htri
   linarith
 
-/-! ## Section 3: Unconditional Settlement of `(2 n / 5, n]` and Non-Weakening `(0, 2 n / 5]` Reduction -/
+/-! ## Section 3: Unconditional Upper `(2 n / 5, n]` Limit and `(0, 2 n / 5]` Reduction -/
 
 /-- Tribonacci fractional-part ratio sum `𝒯(n) = ∑_{1 ≤ k ≤ n} {T_n / T_k}`
 (`arXiv:2607.20960v1`, §7, p. 11). -/
@@ -2847,7 +2846,7 @@ private theorem slice_sum_tendsto_of_near01_counts
       linarith
     linarith
 
-/-- **Unconditional Upper-Half Settlement (`(n / 2, n]`)**:
+/-- **Unconditional Upper-Half Limit (`(n / 2, n]`)**:
 `lim_{n → ∞} (1 / n) ∑_{k = ⌊n / 2⌋ + 1}^n {T_n / T_k} = 1 / 4`. -/
 theorem tribonacciFractSum_upperHalf_tendsto :
     Tendsto
@@ -2866,7 +2865,7 @@ theorem tribonacciFractSum_upperHalf_tendsto :
       linarith)
     (fun hη1 hη2 hδ => tribonacciFract_upperHalf_near01_counts hη1 hη2 hδ)
 
-/-- **Unconditional Intermediate Phase-Transition Slice Settlement (`(2 n / 5, n / 2]`)**:
+/-- **Unconditional Intermediate Phase-Transition Slice Limit (`(2 n / 5, n / 2]`)**:
 `lim_{n → ∞} (1 / n) ∑_{k = ⌊2 n / 5⌋ + 1}^{⌊n / 2⌋} {T_n / T_k} = 1 / 20`. -/
 theorem tribonacciFractSum_midSlice_tendsto :
     Tendsto
@@ -2885,7 +2884,7 @@ theorem tribonacciFractSum_midSlice_tendsto :
       linarith)
     (fun hη1 hη2 hδ => tribonacciFract_midSlice_near01_counts hη1 hη2 hδ)
 
-/-- **Unconditional Settlement of Three-Fifths `(2 n / 5, n]` of Cloitre's §7 Sum**:
+/-- **Unconditional Upper Three-Fifths `(2 n / 5, n]` Limit for Cloitre's §7 Sum**:
 `lim_{n → ∞} (1 / n) ∑_{k = ⌊2 n / 5⌋ + 1}^n {T_n / T_k} = 3 / 10`. -/
 theorem tribonacciFractSum_above_2_div_5_tendsto :
     Tendsto
@@ -3032,7 +3031,7 @@ theorem tribonacciFractSum_lower_2_div_5_reduction :
     dsimp [f_all]
     field_simp [hn_ne]
 
-/-! ## Section 4: Linear `Ω(n)` Obstruction to Cloitre's Quotient-Profile Decomposition -/
+/-! ## Section 4: Pointwise `L¹` Non-Approximability on Fixed-Quotient Blocks -/
 
 /-- Universal bimodal `L¹` lower bound: if `A, B ⊆ S` are disjoint subsets with `f k ≤ η` on `A`
 and `1 - η ≤ f k` on `B` (`η < 1 / 2`), then for **every** constant `c : ℝ`,
@@ -3080,13 +3079,13 @@ private theorem bimodal_l1_deviation_ge
     exact mul_le_mul_of_nonneg_left hmax_sum hm_nonneg
   linarith
 
-/-- **Linear `Ω(n)` Obstruction to Quotient-Profile Decompositions on `𝒯(n)`**:
-For **every** sequence of quotient profiles `ω : ℕ → ℕ → ℝ` (even `n`-dependent!) and every
-`ε > 0`, for all sufficiently large `n`,
+/-- **Pointwise `L¹` Non-Approximability of `{T_n / T_k}` by Functions of `⌊n / k⌋`**:
+For every sequence `ω : ℕ → ℕ → ℝ` and every `ε > 0`, for all sufficiently large `n`,
 `∑_{k = 1}^n |{T_n / T_k} - ω n (n / k)| ≥ (3 / 10 - ε) n`.
-In particular, no profile `ω(⌊n / k⌋)` can approximate `{T_n / T_k}` within `o(n)` in `L¹` (or
-equivalently without signed cancellation external to `⌊n / k⌋`). -/
-theorem tribonacciFractSum_quotient_profile_obstruction
+(Scope note: this lower bound measures term-by-term `L¹` deviation inside the `⌊n / k⌋ ∈ {1, 2}`
+blocks; it does not exclude signed sum identities `∑_k {T_n / T_k} = ∑_k ω(⌊n / k⌋) + o(n)` where
+positive and negative deviations cancel across each block.) -/
+theorem tribonacciFractSum_pointwise_L1_lower_bound
     (ω : ℕ → ℕ → ℝ) {ε : ℝ} (hε : 0 < ε) :
     ∃ N₀ : ℕ, ∀ n : ℕ, N₀ ≤ n →
       ((3 / 10 : ℝ) - ε) * (n : ℝ) ≤
@@ -3187,4 +3186,4 @@ theorem tribonacciFractSum_quotient_profile_obstruction
   have hmul_n := mul_le_mul_of_nonneg_right hcoef_ge hn_nonneg
   linarith
 
-end TruthMines.GaussCircleAndDirichletDivisor
+end TruthMines.TribonacciFractionalParts
