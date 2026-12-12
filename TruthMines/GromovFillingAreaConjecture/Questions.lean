@@ -8,8 +8,9 @@ import TruthMines.GromovFillingAreaConjecture.MultiBinRiemannianSeparationAndSym
 
 Registers the four pure-kernel structural advances, barriers, and multi-bin certificates established
 in `TruthMines.GromovFillingAreaConjecture` (`0 sorry`, `0 native_decide`, standard axioms only),
-together with two open frontier questions on the asymptotic convergence of multi-bin diagonal-SDP
-coarea bounds to the hemisphere ratio `2 / π` and Plücker-augmented four-pair rank-two calibrations.
+together with two open frontier questions on supremum approximation of the hemisphere ratio `2 / π`
+by finite multi-bin diagonal-SDP action-to-budget ratios (contrasted with convergence along growing
+parameters) and Plücker-augmented four-pair rank-two calibrations.
 -/
 
 set_option autoImplicit false
@@ -153,9 +154,10 @@ def HasMultiPairSdpBudget {n : ℕ} (tbl : ℕ → ℕ → ℕ → ℝ) (B : ℝ
     IsHermitianDiagDominant D (multiPairMultiBinMatrix tbl r) ∧
     (∑ i : Fin n, D i) / 2 ≤ B
 
-/-- Normalized `n`-pair multi-bin boundary action (coefficient of `π²` when `b = n * q`). -/
+/-- Normalized `n`-pair multi-bin boundary action (coefficient of `π²` when `b = n * q`,
+matching Elliott §1, eq. (1) with factor `1 / (2 * b ^ 2)`). -/
 noncomputable def multiPairMultiBinBoundaryAction (n b q : ℕ) (tbl : ℕ → ℕ → ℕ → ℝ) : ℝ :=
-  ((4 : ℝ) / ((n : ℝ) * (2 * (b : ℝ) ^ 2))) *
+  (1 / (2 * (b : ℝ) ^ 2)) *
     ∑ d ∈ Finset.range n,
       if 1 ≤ d then
         ((n - d : ℕ) : ℝ) *
@@ -163,12 +165,16 @@ noncomputable def multiPairMultiBinBoundaryAction (n b q : ℕ) (tbl : ℕ → �
             (doubledParallelogramCellArea b (q * d) a bp : ℝ) * tbl d a bp
       else 0
 
-/-- **Open Frontier Question (Asymptotic Hemisphere Convergence of Multi-Bin Diagonal-SDP Bounds)**:
-Does the multi-bin diagonal-SDP signed-coarea supremum converge to the hemisphere ratio `2 / π`
-(corresponding to filling area `(2 / π) π² = 2 π`, Elliott Dec 2026, p. 7) despite multi-sheet
-`ℂᵈ`-symplectic indistinguishability? -/
-@[open_question, search_keys "Gromov filling area conjecture" "Elliott signed coarea" "diagonal SDP convergence" "two over pi" "hemisphere filling area"]
-def MultiBinDiagonalSdpAsymptoticHemisphereConvergence : Prop :=
+/-- **Open Frontier Question (Supremum Approximation of the Hemisphere Ratio `2 / π` by Multi-Bin
+Diagonal-SDP Certificates)**:
+Can finite multi-bin diagonal-SDP signed-coarea certificates achieve action-to-budget ratios
+arbitrarily close from below to the hemisphere ratio `2 / π` (corresponding via the external coarea
+argument to filling area `(2 / π) π² = 2 π`, where `2 / π` is an upper bound on every valid
+certificate ratio by evaluating on the round hemisphere; as distinct from proving asymptotic
+convergence of a specific certificate family along growing parameters `(n, q) → ∞`, cf. Elliott
+Dec 2026, §5, p. 7) despite multi-sheet `ℂᵈ`-symplectic indistinguishability? -/
+@[open_question, search_keys "Gromov filling area conjecture" "Elliott signed coarea" "diagonal SDP supremum" "two over pi" "hemisphere filling area"]
+def MultiBinDiagonalSdpHemisphereSupremumApproximation : Prop :=
   ∀ ε : ℝ, 0 < ε →
     ∃ (n q : ℕ) (tbl : ℕ → ℕ → ℕ → ℝ) (B : ℝ),
       2 ≤ n ∧ 1 ≤ q ∧ 0 < B ∧
