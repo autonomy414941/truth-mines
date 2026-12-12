@@ -27,10 +27,10 @@ noncomputable def digit (p : ℕ) (v : ℕ → ℕ) (a : ℕ) :=
 
 /-- Dilation of the entire window by the same nonzero step. The offset
 `n` in the label is the discrete logarithm of the step. -/
-private theorem normalize (win : Windows p 2 b v k u) (g : Generator p u)
+theorem normalize {h : ℕ} (hh : 0 < h) (win : Windows p h b v k u) (g : Generator p u)
     (a d : ℕ) (hd : d%p ≠ 0) :
-    ∃ x n : ℕ, ∀ i j : ℕ, j < 2 → (v j).testBit ((x+i)%p) →
-      a+i*d ≠ 0 ∧ digit p v (a+i*d) = (j+n)%2 := by
+    ∃ x n : ℕ, ∀ i j : ℕ, j < h → (v j).testBit ((x+i)%p) →
+      a+i*d ≠ 0 ∧ (label h hh v ((a+i*d)%p)).val = (j+n)%h := by
   have : Fact p.Prime := ⟨g.prime⟩
   have dn : (d : ZMod p) ≠ 0 := by
     intro eq
@@ -41,22 +41,22 @@ private theorem normalize (win : Windows p 2 b v k u) (g : Generator p u)
   refine ⟨x.val, n, ?_⟩
   intro i j hj bit
   have hits (m : ℕ) :
-      (v ((j+m)%2)).testBit (((u : ZMod p)^m * (x+i)).val) := by
+      (v ((j+m)%h)).testBit (((u : ZMod p)^m * (x+i)).val) := by
     induction m with
     | zero =>
       rw [pow_zero, one_mul, Nat.add_zero, Nat.mod_eq_of_lt hj, ← ZMod.natCast_zmod_val x,
         ← Nat.cast_add, ZMod.val_natCast]
       exact bit
     | succ m ih =>
-      have next := win.dilate _ (Nat.mod_lt _ (by decide)) _ (ZMod.val_lt _) ih
+      have next := win.dilate _ (Nat.mod_lt _ hh) _ (ZMod.val_lt _) ih
       rw [Nat.mod_add_mod, Nat.add_assoc] at next
       rw [pow_succ', mul_assoc, ZMod.val_mul, ZMod.val_natCast, Nat.mod_eq_of_lt g.large]
       exact next
   have hit := hits n
   rw [hn, mul_add, mul_div_cancel₀ _ dn, mul_comm (d : ZMod p), ← Nat.cast_mul,
     ← Nat.cast_add, ZMod.val_natCast] at hit
-  have lt := Nat.mod_lt (j+n) (by decide : 0 < 2)
-  refine ⟨?_, label_of_bit win.unique (by decide) lt hit⟩
+  have lt := Nat.mod_lt (j+n) hh
+  refine ⟨?_, label_of_bit win.unique hh lt hit⟩
   intro eq
   rw [eq, Nat.zero_mod, win.unused _ lt] at hit
   contradiction
@@ -66,8 +66,8 @@ private theorem both (left : Windows p 2 b v k u) (gp : Generator p u)
     (pair : Paired p q v w b k) {a d : ℕ} (dp : d%p ≠ 0) (dq : d%q ≠ 0)
     {t c : ℕ} (ht : t < b) (hc : c < 2) :
     ∃ i < k, a+i*d ≠ 0 ∧ (digit p v (a+i*d) + digit q w (a+i*d) + i*t)%2 = c := by
-  obtain ⟨x, m, hp⟩ := normalize left gp a d dp
-  obtain ⟨y, n, hq⟩ := normalize right gq a d dq
+  obtain ⟨x, m, hp⟩ := normalize (by decide) left gp a d dp
+  obtain ⟨y, n, hq⟩ := normalize (by decide) right gq a d dq
   let s := Nat.chineseRemainder co x y
   have lt : s.val < p*q := Nat.chineseRemainder_lt_mul co x y gp.prime.ne_zero gq.prime.ne_zero
   obtain ⟨i, hi, j, hj, l, hl, h₁, h₂, he⟩ :=
@@ -76,6 +76,7 @@ private theorem both (left : Windows p 2 b v k u) (gp : Generator p u)
   rw [show (s.val+i)%q = (y+i)%q from s.property.2.add_right i] at h₂
   obtain ⟨nz, e⟩ := hp i j hj h₁
   refine ⟨i, hi, nz, ?_⟩
+  unfold digit
   rw [e, (hq i l hl h₂).2]
   omega
 
