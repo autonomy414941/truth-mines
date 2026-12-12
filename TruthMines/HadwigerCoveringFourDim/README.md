@@ -349,3 +349,5 @@ determinant reduction and unconditional solutions of major Case-2 Subcase-2b reg
     (`coveredBySmallerHomothets_ninety_one_of_threeVsOne_le_eleventh`), together with the collapsed
     sub-eleventh master theorem
     `coveredBySmallerHomothets_ninety_one_of_threeVsOne_subEleventh_master`.
+
+35. `ThreeVsOneSymmetricNineBlockerDagDefs.lean`, `ThreeVsOneSymmetricNineBlockerDagBoxHolds.lean`, `ThreeVsOneSymmetricNineBlockerDagBaseLower.lean`, `ThreeVsOneSymmetricNineBlockerDagWiring.lean`, & `ThreeVsOnePostEleventhNineBlockerMaster.lean` — Depth-eleven (`cap = 2048`) `844`-variable `9`-vector (`W + DG3_all3 + ED_all3`) `S_3`-reduced (`27 -> 7` sign quadrants) SBB-OBBT DAG wiring (`nineThreeVsOne_curved_wiring`, `1,201` linear base rows and `760` bilinear product nodes) and star-imported pure-kernel (`decide +kernel`) post-eleventh closures establishing `coveredBySmallerHomothets_ninety_one_of_threeVsOne_le_tenth_le_two_thirds`, `coveredBySmallerHomothets_ninety_one_of_threeVsOne_le_tenth_le_four_fifths`, `coveredBySmallerHomothets_ninety_one_of_threeVsOne_le_two_twenty_firsts`.
