@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import base64
 import collections
+import concurrent.futures
 import dataclasses
 import datetime
 from email.utils import parsedate_to_datetime
@@ -15,6 +16,7 @@ import os
 import posixpath
 import re
 import subprocess
+import threading
 import time
 import unicodedata
 from pathlib import Path
@@ -93,6 +95,9 @@ _ARXIV_MATH_ALIASES: dict[str, str] = {
 USER_AGENT = "truth-mines-frontier-map/2.0"
 TRUTH_MINES_ZENODO_CONCEPT_ID = "24754230"
 TRUTH_MINES_REPO_SLUG = "tomato414941/truth-mines"
+CROSSREF_USER_AGENT = (
+    f"{USER_AGENT} (https://github.com/{TRUTH_MINES_REPO_SLUG}; mailto:truth-mines@users.noreply.github.com)"
+)
 DEFAULT_VENUE_CACHE_DIR = Path.home() / ".cache" / "truth-mines" / "frontier-map-venues"
 CACHE_TTL_2H = 2 * 60 * 60
 CACHE_TTL_24H = 24 * 60 * 60
@@ -438,7 +443,7 @@ def write_venue_cache(
         return
     path = _cache_path(cache_dir, namespace, key)
     path.parent.mkdir(parents=True, exist_ok=True)
-    tmp = path.parent / f".{path.name}.tmp.{os.getpid()}"
+    tmp = path.parent / f".{path.name}.tmp.{os.getpid()}.{threading.get_ident()}"
     wrapped = {
         "fetched_at": time.time() if now_ts is None else now_ts,
         "payload": payload,
@@ -1463,16 +1468,34 @@ def fetch_datacite_registered_window(
         return VenueFetchResult("error", "datacite", [], "invalid registered window", complete=False)
 
     compiled_queries = _DataCiteQueries.compile(queries)
+    chunk_windows: list[tuple[datetime.datetime, datetime.datetime]] = []
+    cursor = start_dt
+    hit_chunk_limit = False
+    for _ in range(DATACITE_FEED_MAX_CHUNKS):
+        chunk_end = min(cursor + DATACITE_FEED_CHUNK, end_dt)
+        chunk_windows.append((cursor, chunk_end))
+        if chunk_end == end_dt:
+            break
+        cursor = chunk_end
+    else:
+        hit_chunk_limit = True
+
     newest_by_root: dict[str, _DataCiteMatch] = {}
     covered_until = ""
     fetched_at = ""
     status: VenueStatus = "ok"
     error = ""
-    for _ in range(DATACITE_FEED_MAX_CHUNKS):
-        chunk_end = min(start_dt + DATACITE_FEED_CHUNK, end_dt)
-        status, error, matches = _match_datacite_chunk(compiled_queries, start_dt, chunk_end, http_get, timeout)
-        if status != "ok":
-            break
+
+    def _fold_chunk(
+        chunk_end: datetime.datetime,
+        chunk_status: VenueStatus,
+        chunk_error: str,
+        matches: dict[str, _DataCiteMatch],
+    ) -> bool:
+        nonlocal covered_until, fetched_at, status, error
+        status, error = chunk_status, chunk_error
+        if chunk_status != "ok":
+            return False
         for root, match in matches.items():
             previous = newest_by_root.get(root)
             if previous is None or match.priority(root) > previous.priority(root):
@@ -1480,10 +1503,33 @@ def fetch_datacite_registered_window(
         covered_until = f"{chunk_end:%Y-%m-%dT%H:%M:%SZ}"
         if not fetched_at:
             fetched_at = _utc_now_iso()
-        if chunk_end == end_dt:
-            break
-        start_dt = chunk_end
+        return True
+
+    completed_all_chunks = True
+    if http_get is None and len(chunk_windows) > 1:
+        with concurrent.futures.ThreadPoolExecutor(max_workers=3) as pool:
+            chunk_futures = [
+                (
+                    chunk_end,
+                    pool.submit(_match_datacite_chunk, compiled_queries, chunk_start, chunk_end, None, timeout),
+                )
+                for chunk_start, chunk_end in chunk_windows
+            ]
+            for chunk_end, future in chunk_futures:
+                chunk_status, chunk_error, matches = future.result()
+                if not _fold_chunk(chunk_end, chunk_status, chunk_error, matches):
+                    completed_all_chunks = False
+                    break
     else:
+        for chunk_start, chunk_end in chunk_windows:
+            chunk_status, chunk_error, matches = _match_datacite_chunk(
+                compiled_queries, chunk_start, chunk_end, http_get, timeout
+            )
+            if not _fold_chunk(chunk_end, chunk_status, chunk_error, matches):
+                completed_all_chunks = False
+                break
+
+    if completed_all_chunks and hit_chunk_limit:
         error = "DataCite chunk limit reached before completing window"
 
     results = [
@@ -1755,6 +1801,150 @@ def fetch_palomar_drift(
     return VenueFetchResult(status="ok", backend="palomar", items=items, error="", fetched_at=_utc_now_iso())
 
 
+def fetch_palomar_catalog(
+    *,
+    max_entries: int = 20_000,
+    http_get: HttpCallable | None = None,
+    cache_dir: Path | None | object = _DEFAULT_CACHE,
+    timeout: int = 20,
+) -> VenueFetchResult:
+    """Paginate the Palomar Registry results API up to max_entries, reporting whether the catalog was exhausted."""
+    resolved_cache = _resolve_cache_dir(cache_dir, http_get)
+    cache_key = f"palomar_catalog:{max_entries}"
+    complete_cache_key = "palomar_catalog:complete"
+    cached = read_venue_cache(resolved_cache, "palomar_catalog", cache_key, CACHE_TTL_24H)
+    if cached is None:
+        complete_cached = read_venue_cache(resolved_cache, "palomar_catalog", complete_cache_key, CACHE_TTL_24H)
+        if (
+            isinstance(complete_cached, dict)
+            and complete_cached.get("complete")
+            and isinstance(complete_cached.get("items"), list)
+            and (not max_entries or len(complete_cached["items"]) <= max_entries)
+        ):
+            cached = complete_cached
+    if isinstance(cached, dict) and isinstance(cached.get("items"), list) and cached["items"]:
+        return VenueFetchResult(
+            status=cached.get("status", "ok"),
+            backend="palomar",
+            items=cached["items"],
+            error=str(cached.get("error") or ""),
+            fetched_at=str(cached.get("_fetched_at") or ""),
+            complete=bool(cached.get("complete", False)),
+        )
+
+    headers = {"Accept": "application/json", "User-Agent": USER_AGENT}
+    entries_out: list[dict[str, Any]] = []
+    seen_urls: set[str] = set()
+    seen_cursors: set[str] = set()
+    url = PALOMAR_RESULTS_URL
+    max_pages = max(20, (int(max_entries) + 24) // 25 + 20) if max_entries else 1000
+    fetched_at = ""
+    complete = False
+
+    for _ in range(max_pages):
+        try:
+            resp = _call_http(http_get, url, headers, timeout)
+        except Exception as exc:
+            return VenueFetchResult("error", "palomar", entries_out, f"Palomar error: {exc}", fetched_at, complete=False)
+        if resp.status != 200:
+            return VenueFetchResult(
+                _status_for_http(resp.status), "palomar", entries_out, f"Palomar HTTP {resp.status}",
+                fetched_at, complete=False,
+            )
+        try:
+            payload = json.loads(resp.body)
+        except json.JSONDecodeError as exc:
+            return VenueFetchResult("error", "palomar", entries_out, f"Palomar JSON error: {exc}", fetched_at, complete=False)
+
+        raw_entries = payload.get("entries") if isinstance(payload, Mapping) else None
+        if not isinstance(raw_entries, list):
+            return VenueFetchResult(
+                "error", "palomar", entries_out, "Palomar response missing entries", fetched_at, complete=False,
+            )
+        fetched_at = fetched_at or _utc_now_iso()
+        next_cursor = _clean_text(payload.get("next")) if isinstance(payload, Mapping) else ""
+        complete = not next_cursor
+
+        for raw_entry in raw_entries:
+            if max_entries and len(entries_out) >= max_entries:
+                complete = False
+                break
+            if not isinstance(raw_entry, Mapping):
+                continue
+            norm = _normalize_palomar_entry(raw_entry)
+            if norm is None or norm["url"] in seen_urls:
+                continue
+            seen_urls.add(norm["url"])
+            entries_out.append(norm)
+
+        if not next_cursor or (max_entries and len(entries_out) >= max_entries):
+            break
+        if next_cursor in seen_cursors:
+            return VenueFetchResult(
+                "error", "palomar", entries_out, "Palomar response repeated cursor", fetched_at, complete=False,
+            )
+        seen_cursors.add(next_cursor)
+        if next_cursor.startswith(("http://", "https://")):
+            url = next_cursor
+        else:
+            url = f"{PALOMAR_RESULTS_URL}?{urllib.parse.urlencode({'cursor': next_cursor})}"
+
+    error = "" if complete else "Palomar catalog limit reached before the last page"
+    if entries_out:
+        cache_payload = {
+            "status": "ok",
+            "backend": "palomar",
+            "items": entries_out,
+            "error": error,
+            "complete": complete,
+            "_fetched_at": fetched_at,
+        }
+        write_venue_cache(resolved_cache, "palomar_catalog", cache_key, cache_payload)
+        if complete:
+            write_venue_cache(resolved_cache, "palomar_catalog", complete_cache_key, cache_payload)
+    return VenueFetchResult("ok", "palomar", entries_out, error, fetched_at, complete=complete)
+
+
+def fetch_palomar_drift_feed(
+    queries: Sequence[tuple[str, str]],
+    *,
+    max_entries: int = 20_000,
+    http_get: HttpCallable | None = None,
+    cache_dir: Path | None | object = _DEFAULT_CACHE,
+    timeout: int = 20,
+) -> VenueFetchResult:
+    """Fetch the Palomar catalog once and match all curated watch queries against each entry."""
+    compiled = [(problem_id, _compile_local_query(query)) for problem_id, query in dict.fromkeys(queries) if query]
+    if not compiled:
+        return VenueFetchResult("ok", "palomar", [])
+
+    catalog = fetch_palomar_catalog(
+        max_entries=max_entries,
+        http_get=http_get,
+        cache_dir=cache_dir,
+        timeout=timeout,
+    )
+    items = []
+    for entry in catalog.items:
+        repo = str(entry.get("repo") or "")
+        if repo and _SELF_REPO_SLUG_RE.search(repo):
+            continue
+        text = _fold_title_text(
+            " ".join(str(entry.get(field) or "") for field in ("title", "abstract", "theorem_text", "repo"))
+        )
+        for problem_id in dict.fromkeys(problem_id for problem_id, query in compiled if query.matches_text(text)):
+            items.append({
+                "venue": "palomar",
+                "problem_id": problem_id,
+                "title": entry["title"],
+                "url": entry["url"],
+                "date": entry["date"],
+                "extra_urls": entry["extra_urls"],
+                "checked_at": catalog.fetched_at,
+            })
+    return dataclasses.replace(catalog, items=items)
+
+
 def parse_openalex_works_items(payload: Mapping[str, Any]) -> list[dict[str, Any]]:
     """Parse an OpenAlex Works JSON payload into normalized drift hit dicts."""
     hits: list[dict[str, Any]] = []
@@ -1941,16 +2131,17 @@ def fetch_openalex_or_crossref_drift(
         "rows": "5",
     }
     cr_url = f"{CROSSREF_WORKS_URL}?{urllib.parse.urlencode(cr_params)}"
+    cr_headers = {"Accept": "application/json", "User-Agent": CROSSREF_USER_AGENT}
     try:
         if live_http:
             time.sleep(max(CROSSREF_REQUEST_PAUSE_SECONDS, _CROSSREF_BACKOFF_UNTIL - time.monotonic()))
-        cr_resp = _call_http(http_get, cr_url, headers, timeout)
+        cr_resp = _call_http(http_get, cr_url, cr_headers, timeout)
         if cr_resp.status == 429:
             if live_http:
                 time.sleep(_retry_after_seconds(
                     cr_resp, CROSSREF_RATE_LIMIT_BACKOFF_SECONDS, CROSSREF_MAX_RETRY_AFTER_SECONDS,
                 ))
-            cr_resp = _call_http(http_get, cr_url, headers, timeout)
+            cr_resp = _call_http(http_get, cr_url, cr_headers, timeout)
             if cr_resp.status == 429 and live_http:
                 delay = _retry_after_seconds(cr_resp, CROSSREF_RATE_LIMIT_BACKOFF_SECONDS, CROSSREF_MAX_RETRY_AFTER_SECONDS)
                 _CROSSREF_BACKOFF_UNTIL = time.monotonic() + delay
@@ -1986,8 +2177,19 @@ def fetch_hexagon_works(
 ) -> VenueFetchResult:
     """Paginate HexagonMath works up to max_works, reporting whether the catalog was exhausted."""
     resolved_cache = _resolve_cache_dir(cache_dir, http_get)
+    page_size = max(1, min(int(page_size), 100))
     cache_key = f"hexagon_works:{max_works}:{page_size}"
+    complete_cache_key = f"hexagon_works:complete:{page_size}"
     cached = read_venue_cache(resolved_cache, "hexagon_works", cache_key, CACHE_TTL_24H)
+    if cached is None:
+        complete_cached = read_venue_cache(resolved_cache, "hexagon_works", complete_cache_key, CACHE_TTL_24H)
+        if (
+            isinstance(complete_cached, dict)
+            and complete_cached.get("complete")
+            and isinstance(complete_cached.get("items"), list)
+            and (not max_works or len(complete_cached["items"]) <= max_works)
+        ):
+            cached = complete_cached
     if isinstance(cached, dict) and isinstance(cached.get("items"), list) and cached["items"]:
         return VenueFetchResult(
             status=cached.get("status", "ok"),
@@ -2003,7 +2205,6 @@ def fetch_hexagon_works(
     seen_ids: set[str] = set()
     seen_cursors: set[str] = set()
     cursor = ""
-    page_size = max(1, min(int(page_size), 100))
     max_pages = max(1, (int(max_works) + page_size - 1) // page_size)
     reported_total: int | None = None
     fetched_at = ""
@@ -2063,11 +2264,17 @@ def fetch_hexagon_works(
 
     error = "" if complete else "HexagonMath catalog limit reached before the last page"
     if works_out:
-        write_venue_cache(
-            resolved_cache, "hexagon_works", cache_key,
-            {"status": "ok", "backend": "hexagon", "items": works_out, "error": error,
-             "complete": complete, "_fetched_at": fetched_at},
-        )
+        cache_payload = {
+            "status": "ok",
+            "backend": "hexagon",
+            "items": works_out,
+            "error": error,
+            "complete": complete,
+            "_fetched_at": fetched_at,
+        }
+        write_venue_cache(resolved_cache, "hexagon_works", cache_key, cache_payload)
+        if complete:
+            write_venue_cache(resolved_cache, "hexagon_works", complete_cache_key, cache_payload)
     return VenueFetchResult("ok", "hexagon", works_out, error, fetched_at, complete=complete)
 
 
@@ -2076,6 +2283,7 @@ def fetch_hexagon_drift_feed(
     *,
     max_works: int = 10_000,
     http_get: HttpCallable | None = None,
+    cache_dir: Path | None | object = _DEFAULT_CACHE,
     timeout: int = 20,
 ) -> VenueFetchResult:
     """Fetch the catalog once and match all curated watch queries against each work."""
@@ -2083,7 +2291,9 @@ def fetch_hexagon_drift_feed(
     if not compiled:
         return VenueFetchResult("ok", "hexagon", [])
 
-    catalog = fetch_hexagon_works(max_works=max_works, http_get=http_get, cache_dir=None, timeout=timeout)
+    catalog = fetch_hexagon_works(
+        max_works=max_works, http_get=http_get, cache_dir=cache_dir, timeout=timeout,
+    )
     items = []
     for work in catalog.items:
         text = _fold_title_text(" ".join(work[field] for field in ("title", "abstract", "comments")))

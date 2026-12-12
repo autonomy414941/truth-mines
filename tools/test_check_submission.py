@@ -9,26 +9,7 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import check_prior_art  # noqa: E402
 import check_submission as cs  # noqa: E402
-
-
-def make_prior_work_markdown(venues: tuple[str, ...] = check_prior_art.ALL_VENUES) -> str:
-    report = check_prior_art.PriorArtReport(
-        checked_at="2026-12-04T00:00:00Z",
-        upstream_repo="google-deepmind/formal-conjectures",
-        queries=("sample conjecture",),
-        declarations=(),
-        constants=(),
-        excluded_repos=(),
-        status="none_found",
-        venues=tuple(
-            check_prior_art.VenueResult(v, "ok", ("sample conjecture",), ())
-            for v in venues
-        ),
-        limit=check_prior_art.DEFAULT_LIMIT,
-    )
-    return check_prior_art.format_markdown(report)
 
 
 def run_cli(argv: list[str], *, env_override: dict[str, str | None] | None = None) -> tuple[int, str, str]:
@@ -306,40 +287,11 @@ class LeanStaticCheckTest(unittest.TestCase):
         self.assertEqual(cs.check_lean_static(root, [tool_lean]), [])
 
 
-class PriorWorkAndVerifiersIntegrationTest(unittest.TestCase):
+class OpenQuestionsAndVerifiersIntegrationTest(unittest.TestCase):
     def setUp(self) -> None:
         self.root = Path(self.enterContext(tempfile.TemporaryDirectory()))
         self.exp_dir = self.root / "experiments" / "demo-bound"
         self.exp_dir.mkdir(parents=True)
-
-    def test_enforces_ten_venues_by_default_and_supports_legacy_override(self) -> None:
-        legacy_venues = tuple(
-            v for v in check_prior_art.ALL_VENUES if v not in ("hexagon", "zenodo")
-        )
-        (self.exp_dir / "prior-work.md").write_text(
-            make_prior_work_markdown(legacy_venues), encoding="utf-8"
-        )
-
-        code_strict, out_strict, _ = run_cli(
-            ["--root", str(self.root), "--json", "experiments/demo-bound"]
-        )
-        self.assertEqual(code_strict, 1)
-        payload = json.loads(out_strict)
-        messages = [f["message"] for f in payload["findings"]]
-        self.assertTrue(any("hexagon" in m for m in messages))
-        self.assertTrue(any("zenodo" in m for m in messages))
-
-        code_legacy, out_legacy, _ = run_cli(
-            ["--root", str(self.root), "--allow-legacy-venues", "--json", "experiments/demo-bound"]
-        )
-        self.assertEqual(code_legacy, 0)
-        self.assertTrue(json.loads(out_legacy)["passed"])
-
-        (self.exp_dir / "prior-work.md").write_text(
-            make_prior_work_markdown(check_prior_art.ALL_VENUES), encoding="utf-8"
-        )
-        code_full, _, _ = run_cli(["--root", str(self.root), "experiments/demo-bound"])
-        self.assertEqual(code_full, 0)
 
     def test_checks_open_question_search_keys_on_lean_targets(self) -> None:
         lean_file = self.root / "TruthMines" / "Sample" / "Questions.lean"
@@ -349,13 +301,20 @@ class PriorWorkAndVerifiersIntegrationTest(unittest.TestCase):
         code, out, _ = run_cli(["--root", str(self.root), "--json", "TruthMines/Sample/Questions.lean"])
         self.assertEqual(code, 1)
         payload = json.loads(out)
-        self.assertEqual([f["check"] for f in payload["findings"]], ["prior_work"])
+        self.assertEqual([f["check"] for f in payload["findings"]], ["open_questions"])
         self.assertIn("search_keys", payload["findings"][0]["message"])
 
-    def test_run_verifiers_executes_under_dash_O_and_catches_failures_and_timeouts(self) -> None:
-        (self.exp_dir / "prior-work.md").write_text(
-            make_prior_work_markdown(), encoding="utf-8"
+        lean_file.write_text(
+            '@[open_question, search_keys "sample source"]\ndef Q : Prop := True\n',
+            encoding="utf-8",
         )
+        code_ok, out_ok, _ = run_cli(
+            ["--root", str(self.root), "--json", "TruthMines/Sample/Questions.lean"]
+        )
+        self.assertEqual(code_ok, 0, out_ok)
+        self.assertTrue(json.loads(out_ok)["passed"])
+
+    def test_run_verifiers_executes_under_dash_O_and_catches_failures_and_timeouts(self) -> None:
         good = self.exp_dir / "verify_ok.py"
         good.write_text(
             "if __debug__:\n"
@@ -437,8 +396,13 @@ class GitDiffAndCliTest(unittest.TestCase):
 
         exp = self.root / "experiments" / "tracked-exp"
         exp.mkdir(parents=True)
-        (exp / "prior-work.md").write_text(make_prior_work_markdown(), encoding="utf-8")
         (exp / "verify.py").write_text("print('ok')\n", encoding="utf-8")
+        sibling = self.root / "experiments" / "sibling-exp"
+        sibling.mkdir(parents=True)
+        (sibling / "data.txt").write_text("v1\n", encoding="utf-8")
+        (sibling / "verify_sibling.py").write_text(
+            "raise RuntimeError('sibling failure')\n", encoding="utf-8"
+        )
         subprocess.run(["git", "add", "."], cwd=self.root, check=True)
         subprocess.run(["git", "commit", "-m", "Initial"], cwd=self.root, check=True, capture_output=True)
 
@@ -446,16 +410,24 @@ class GitDiffAndCliTest(unittest.TestCase):
         (self.root / "experiments" / "tracked-exp" / "verify.py").write_text(
             "assert 1 == 1\n", encoding="utf-8"
         )
+        (self.root / "experiments" / "sibling-exp" / "data.txt").write_text(
+            "v2\n", encoding="utf-8"
+        )
         untracked = self.root / "experiments" / "new-exp"
         untracked.mkdir(parents=True)
-        (untracked / "notes.md").write_text("draft\n", encoding="utf-8")
+        (untracked / "verify_new.py").write_text(
+            "raise RuntimeError('untracked failure')\n", encoding="utf-8"
+        )
 
-        code, out, err = run_cli(["--root", str(self.root), "--diff", "HEAD", "--json"])
+        code, out, err = run_cli(
+            ["--root", str(self.root), "--diff", "HEAD", "--run-verifiers", "--json"]
+        )
         self.assertEqual(code, 1, err)
         payload = json.loads(out)
         checks_by_path = {(f["check"], f["path"]) for f in payload["findings"]}
         self.assertIn(("verifier_asserts", "experiments/tracked-exp/verify.py"), checks_by_path)
-        self.assertIn(("prior_work", "experiments/new-exp/prior-work.md"), checks_by_path)
+        self.assertIn(("python_verifiers", "experiments/sibling-exp/verify_sibling.py"), checks_by_path)
+        self.assertIn(("python_verifiers", "experiments/new-exp/verify_new.py"), checks_by_path)
 
     def test_exits_with_code_2_when_no_targets_or_clean_diff(self) -> None:
         code_none, _, _ = run_cli(["--root", str(self.root)])
@@ -475,7 +447,6 @@ class OptionalVerifierDependencyTest(unittest.TestCase):
             exp = root / "experiments" / "sample-opt"
             exp.mkdir(parents=True)
             (exp / "README.md").write_text("# Sample\n", encoding="utf-8")
-            (exp / "prior-work.md").write_text(make_prior_work_markdown(), encoding="utf-8")
             verifier = exp / "verify_sample.py"
             verifier.write_text("import flint\n", encoding="utf-8")
 
@@ -495,57 +466,6 @@ class OptionalVerifierDependencyTest(unittest.TestCase):
             self.assertEqual(code_bad, 1)
             payload_bad = json.loads(out_bad)
             self.assertEqual(payload_bad["error_count"], 1)
-
-
-class TruthMinesCatalogTest(unittest.TestCase):
-    def test_detects_missing_imports_catalog_rows_and_count_drift(self) -> None:
-        with tempfile.TemporaryDirectory() as tmp:
-            root = Path(tmp)
-            pkg_a = root / "TruthMines" / "AlphaPkg"
-            pkg_b = root / "TruthMines" / "BetaPkg"
-            core = root / "TruthMines" / "Core"
-            for d in (pkg_a, pkg_b, core):
-                d.mkdir(parents=True)
-            (pkg_a / "Main.lean").write_text("theorem a : True := trivial\n", encoding="utf-8")
-            (pkg_b / "Main.lean").write_text("theorem b : True := trivial\n", encoding="utf-8")
-            (core / "Helper.lean").write_text("theorem c : True := trivial\n", encoding="utf-8")
-
-            # Missing BetaPkg from TruthMines.lean and TruthMines/README.md, stale count in both READMEs.
-            (root / "TruthMines.lean").write_text("import TruthMines.AlphaPkg.Main\n", encoding="utf-8")
-            (root / "TruthMines" / "README.md").write_text(
-                "# TruthMines\n\n## All packages (1)\n\n| Package | Summary |\n| --- | --- |\n"
-                "| [AlphaPkg](AlphaPkg/Main.lean) | Alpha |\n",
-                encoding="utf-8",
-            )
-            (root / "README.md").write_text(
-                "Browse all 1 Lean 4 packages in [TruthMines/README.md](TruthMines/README.md).\n",
-                encoding="utf-8",
-            )
-
-            findings = cs.check_truthmines_catalog(root, [pkg_b / "Main.lean"])
-            paths_msgs = [(f.path, f.message) for f in findings]
-            self.assertEqual(len(findings), 4, paths_msgs)
-            self.assertTrue(any(p == "TruthMines.lean" and "BetaPkg" in m for p, m in paths_msgs))
-            self.assertTrue(any(p == "TruthMines/README.md" and "BetaPkg" in m for p, m in paths_msgs))
-            self.assertTrue(any(p == "TruthMines/README.md" and "All packages (2)" in m for p, m in paths_msgs))
-            self.assertTrue(any(p == "README.md" and "2 Lean 4 packages" in m for p, m in paths_msgs))
-
-            # Fixing imports, catalog row, and counts clears every finding.
-            (root / "TruthMines.lean").write_text(
-                "import TruthMines.AlphaPkg.Main\nimport TruthMines.BetaPkg.Main\n",
-                encoding="utf-8",
-            )
-            (root / "TruthMines" / "README.md").write_text(
-                "# TruthMines\n\n## All packages (2)\n\n| Package | Summary |\n| --- | --- |\n"
-                "| [AlphaPkg](AlphaPkg/Main.lean) | Alpha |\n"
-                "| [BetaPkg](BetaPkg/Main.lean) | Beta |\n",
-                encoding="utf-8",
-            )
-            (root / "README.md").write_text(
-                "Browse all 2 Lean 4 packages in [TruthMines/README.md](TruthMines/README.md).\n",
-                encoding="utf-8",
-            )
-            self.assertEqual(cs.check_truthmines_catalog(root, [pkg_b / "Main.lean"]), [])
 
 
 if __name__ == "__main__":

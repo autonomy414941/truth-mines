@@ -1,12 +1,15 @@
-import Mathlib.Analysis.InnerProductSpace.PiL2
-import Mathlib.Analysis.InnerProductSpace.Spectrum
-import Mathlib.Analysis.Matrix.Normed
-import Mathlib.Analysis.Normed.Algebra.MatrixExponential
-import Mathlib.Analysis.SpecialFunctions.Exponential
-import Mathlib.LinearAlgebra.Matrix.Kronecker
-import Mathlib.LinearAlgebra.Matrix.Trace
-import Mathlib.LinearAlgebra.UnitaryGroup
-import Mathlib.Topology.Instances.Matrix
+module
+
+public import Mathlib.Analysis.Calculus.Deriv.Comp
+public import Mathlib.Analysis.InnerProductSpace.PiL2
+public import Mathlib.Analysis.InnerProductSpace.Spectrum
+public import Mathlib.Analysis.Matrix.Normed
+public import Mathlib.Analysis.Normed.Algebra.MatrixExponential
+public import Mathlib.Analysis.SpecialFunctions.Exponential
+public import Mathlib.LinearAlgebra.Matrix.Kronecker
+public import Mathlib.LinearAlgebra.Matrix.Trace
+public import Mathlib.LinearAlgebra.UnitaryGroup
+public import Mathlib.Topology.Instances.Matrix
 
 /-!
 # Shared Unitary, Hermitian, and Matrix Exponential Helpers
@@ -22,6 +25,8 @@ Reusable lemmas for finite-dimensional complex unitary and Hermitian matrices:
 - smooth unitary curves `t ↦ W * exp (t • (I • B))` for Hermitian `B`, with unitarity,
   continuity into `Matrix.unitaryGroup`, and exact entrywise first and second derivatives.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,15 +1,17 @@
-import Mathlib.Algebra.BigOperators.Fin
-import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-import Mathlib.Algebra.Order.BigOperators.Group.Finset
-import Mathlib.Basic.Real.Basic
-import Mathlib.Data.Fin.Tuple.Basic
-import Mathlib.GroupTheory.Perm.Fin
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.FinCases
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Ring
+module
+
+public import Mathlib.Algebra.BigOperators.Fin
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+public import Mathlib.Basic.Real.Basic
+public import Mathlib.Data.Fin.Tuple.Basic
+public import Mathlib.GroupTheory.Perm.Fin
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.FinCases
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.NormNum
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.Ring
 
 /-!
 # Shared Integration-Free Spherical Harmonic Tensor Feature Maps (`k = 1, 2, 3, 4, 5`)
@@ -27,6 +29,8 @@ kernels on `S^(d-1)` for every `d ≥ 1` without Haar measure or spherical integ
 This provides a reusable foundation for Delsarte linear-programming and semidefinite bounds on
 spherical codes, kissing configurations, and spherical designs in arbitrary dimension `d ≥ 1`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -189,7 +193,7 @@ private lemma consVec_zero {d k : ℕ} (a : Fin d) (tail : Fin k → Fin d) :
 private lemma consVec_succ {d k : ℕ} (a : Fin d) (tail : Fin k → Fin d) (i : Fin k) :
     consVec a tail i.succ = tail i := rfl
 
-private def actPerm {d k : ℕ} (σ : Equiv.Perm (Fin k)) (p : Fin k → Fin d) : Fin k → Fin d :=
+def actPerm {d k : ℕ} (σ : Equiv.Perm (Fin k)) (p : Fin k → Fin d) : Fin k → Fin d :=
   fun i => p (σ i)
 
 private lemma actPerm_mul {d k : ℕ} (σ τ : Equiv.Perm (Fin k)) (p : Fin k → Fin d) :
@@ -390,10 +394,10 @@ private lemma contract_delta_head_two {d k : ℕ} {v : Fin d → ℝ} (hv : eucl
 
 /-! ### 3. Degree 3 Harmonic Kernel (`Fin 3 → Fin d`) -/
 
-private def pairings3 : List (Equiv.Perm (Fin 3)) :=
+def pairings3 : List (Equiv.Perm (Fin 3)) :=
   [1, Equiv.swap 1 2, Equiv.swap 0 2]
 
-private def base3 {d : ℕ} (u : Fin d → ℝ) (p : Fin 3 → Fin d) : ℝ :=
+def base3 {d : ℕ} (u : Fin d → ℝ) (p : Fin 3 → Fin d) : ℝ :=
   kroneckerDelta (p 0) (p 1) * u (p 2)
 
 /-- Traceless symmetric rank-3 harmonic feature map on `Fin 3 → Fin d`. -/
@@ -485,17 +489,17 @@ theorem weighted_sum_P3_nonneg {d : ℕ} {ι : Type*} (S : Finset ι)
 
 /-! ### 4. Degree 4 Harmonic Kernel (`Fin 4 → Fin d`) -/
 
-private def pairings4 : List (Equiv.Perm (Fin 4)) :=
+def pairings4 : List (Equiv.Perm (Fin 4)) :=
   [1, Equiv.swap 1 2, Equiv.swap 1 3, Equiv.swap 0 2, Equiv.swap 0 3,
    Equiv.swap 0 2 * Equiv.swap 1 3]
 
-private def matchings4 : List (Equiv.Perm (Fin 4)) :=
+def matchings4 : List (Equiv.Perm (Fin 4)) :=
   [1, Equiv.swap 1 2, Equiv.swap 1 3]
 
-private def base4_2 {d : ℕ} (u : Fin d → ℝ) (p : Fin 4 → Fin d) : ℝ :=
+def base4_2 {d : ℕ} (u : Fin d → ℝ) (p : Fin 4 → Fin d) : ℝ :=
   kroneckerDelta (p 0) (p 1) * (u (p 2) * u (p 3))
 
-private def base4_0 {d : ℕ} (p : Fin 4 → Fin d) : ℝ :=
+def base4_0 {d : ℕ} (p : Fin 4 → Fin d) : ℝ :=
   kroneckerDelta (p 0) (p 1) * kroneckerDelta (p 2) (p 3)
 
 /-- Traceless symmetric rank-4 harmonic feature map on `Fin 4 → Fin d`. -/
@@ -646,24 +650,24 @@ theorem weighted_sum_P4_nonneg {d : ℕ} {ι : Type*} (S : Finset ι)
 
 /-! ### 5. Degree 5 Harmonic Kernel (`Fin 5 → Fin d`) -/
 
-private def pairings5 : List (Equiv.Perm (Fin 5)) :=
+def pairings5 : List (Equiv.Perm (Fin 5)) :=
   [1, Equiv.swap 1 2, Equiv.swap 1 3, Equiv.swap 1 4,
    Equiv.swap 0 2, Equiv.swap 0 3, Equiv.swap 0 4,
    Equiv.swap 0 2 * Equiv.swap 1 3,
    Equiv.swap 0 2 * Equiv.swap 1 4,
    Equiv.swap 0 3 * Equiv.swap 1 4]
 
-private def doublePairings5 : List (Equiv.Perm (Fin 5)) :=
+def doublePairings5 : List (Equiv.Perm (Fin 5)) :=
   [Equiv.swap 0 4, Equiv.swap 0 4 * Equiv.swap 1 2, Equiv.swap 0 4 * Equiv.swap 1 3,
    Equiv.swap 1 4, Equiv.swap 1 4 * Equiv.swap 1 2, Equiv.swap 1 4 * Equiv.swap 1 3,
    Equiv.swap 2 4, Equiv.swap 2 4 * Equiv.swap 1 2, Equiv.swap 2 4 * Equiv.swap 1 3,
    Equiv.swap 3 4, Equiv.swap 3 4 * Equiv.swap 1 2, Equiv.swap 3 4 * Equiv.swap 1 3,
    1, Equiv.swap 1 2, Equiv.swap 1 3]
 
-private def base5_3 {d : ℕ} (u : Fin d → ℝ) (p : Fin 5 → Fin d) : ℝ :=
+def base5_3 {d : ℕ} (u : Fin d → ℝ) (p : Fin 5 → Fin d) : ℝ :=
   kroneckerDelta (p 0) (p 1) * (u (p 2) * u (p 3) * u (p 4))
 
-private def base5_1 {d : ℕ} (u : Fin d → ℝ) (p : Fin 5 → Fin d) : ℝ :=
+def base5_1 {d : ℕ} (u : Fin d → ℝ) (p : Fin 5 → Fin d) : ℝ :=
   kroneckerDelta (p 0) (p 1) * (kroneckerDelta (p 2) (p 3) * u (p 4))
 
 /-- Traceless symmetric rank-5 harmonic feature map on `Fin 5 → Fin d`. -/
