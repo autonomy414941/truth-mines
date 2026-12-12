@@ -54,10 +54,14 @@ Kellner, 2004).
   - Proves $P_\mu = \emptyset$ for every odd $\mu$ and for **all nine missing even values
     $\mu \in \{10, 14, 26, 28, 30, 34, 38, 44, 50\}$** in $\mu \le 50$ (the remaining 16 even
     values $\le 50$ are precisely the 16 non-empty classes tabulated by Svinin).
-- **Exact Sharpness Barrier at $27$ Primes (`reciprocal_normality_two_branch_barrier_at_27`)**:
+- **Sharpness Barrier for the Relaxed Two-Branch Estimate at $27$ Primes (`reciprocal_normality_two_branch_barrier_at_27`)**:
   pairs the pure-kernel $27$-prime lower bound $27 \le \omega(n)$ with the $27$-prime witness
-  $\{5, 7, \dots, 109\}$ exceeding reciprocal sum $1$, certifying $27$ as the exact ceiling of the
-  two-branch $\{3 \in S, 3 \notin S\}$ normality + reciprocal-sum method.
+  `barrierTwentySevenPrimes` $= \{5, 7, \dots, 109\}$ (the first $27$ primes $\ge 5$) exceeding
+  reciprocal sum $1$. Because `barrierTwentySevenPrimes` contains both $5$ and $11$ ($5 \mid 11 - 1$,
+  so it is not pairwise normal), this certifies $27$ as the exact ceiling specifically of the
+  **relaxed two-branch estimate** where the $3 \in S$ branch uses $3$-normality while the $3 \notin S$
+  branch retains no pairwise normality exclusions among primes $\ge 5$ (and does not establish
+  sharpness under full pairwise normality).
 
 ## Module Overview
 
@@ -66,6 +70,6 @@ Kellner, 2004).
 | `Core.lean` | `IsGiugaSum`, `IsWeakGiuga`, `IsCarmichael`, `IsGiugaCounterexample`, `GiugaConjecture`, and Fermat primality direction |
 | `GiugaCriterionAndOddness.lean` | Giuga's 1950 characterization (`IsWeakGiuga ∧ IsCarmichael`), oddness, and Carmichael–Giuga normality |
 | `ReciprocalSumAndFactorBounds.lean` | Reciprocal-sum inequality, `{30, 858, 1722}` vs `{561, 1105, 1729}` separation, and pure-kernel `27`-prime lower bound |
-| `MethodBarriers.lean` | `27`-prime reciprocal-sum barrier, two-prime Giuga completion identity, and odd-Giuga mod-4 parity law |
+| `MethodBarriers.lean` | `27`-prime relaxed two-branch reciprocal-sum barrier, two-prime Giuga completion identity, and odd-Giuga mod-4 parity law |
 | `AdamsAndSvininClasses.lean` | Pure-kernel Adams's Theorem (1878), Svinin's `χ(n)` Giuga–Bernoulli criterion, closure obstruction, and proof of Svinin's $P_{10} = \emptyset$ conjecture & infinite empty-class family |
 | `Questions.lean` | `#frontier` registrations (5 settled theorems, 1 open conjecture) |

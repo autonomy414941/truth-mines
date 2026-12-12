@@ -26,8 +26,9 @@ October 2026 conjecture (`arXiv:2607.18607v2`, §§3–4), lower bounds, and met
 * `GiugaTwentySevenPrimeLowerBound` (**settled**): every Giuga counterexample has at least `27`
   distinct odd prime factors (`27 ≤ n.primeFactors.card`).
 * `GiugaReciprocalBarrierAndParityLaw` (**settled**): the `27`-prime set
-  `{5, 7, ..., 109}` exceeds reciprocal sum `1` (sharp ceiling of the `{3 ∈ S, 3 ∉ S}`
-  normality + reciprocal-sum method), two-prime Giuga completions reduce to divisors of
+  `{5, 7, ..., 109}` of the first `27` primes `≥ 5` exceeds reciprocal sum `1` (sharp ceiling
+  of the relaxed two-branch estimate where the `3 ∉ S` branch retains no pairwise normality
+  exclusions among primes `≥ 5`), two-prime Giuga completions reduce to divisors of
   `P^2 - u`, and any odd Giuga product satisfies `(S.card : ZMod 4) - (v : ZMod 4) = 1`.
 * `GiugaSumPrimalityConjecture` (**open**): every integer `n ≥ 2` satisfying
   `1 + ∑_{i=1}^{n-1} i^{n-1} ≡ 0 (mod n)` is prime.

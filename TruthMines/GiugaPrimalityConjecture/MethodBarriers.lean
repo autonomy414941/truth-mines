@@ -5,12 +5,14 @@ import Mathlib.Tactic.Ring
 # Method Barriers and Exact Two-Prime Completion for Giuga's Conjecture
 
 This module establishes three structural barriers and reductions:
-1. **Reciprocal-Sum & `{3 ∈ S, 3 ∉ S}`-Normality Barrier at `27`
+1. **Relaxed Two-Branch Reciprocal-Sum Barrier at `27`
    (`reciprocal_normality_two_branch_barrier_at_27`)**:
    the `27`-element set `barrierTwentySevenPrimes = {5, 7, 11, ..., 109}` of the first `27`
-   primes `≥ 5` satisfies `∏ p < ∑ p, (∏ q ∈ S.erase p, q)` (i.e., `∑_{p ∈ S} 1/p > 1`),
-   proving that `27` is the exact sharp ceiling of lower-bound arguments using only the
-   `{3 ∈ S, 3 ∉ S}` normality dichotomy and reciprocal-sum monotonicity.
+   primes `≥ 5` satisfies `∏ p < ∑ p, (∏ q ∈ S.erase p, q)` (i.e., `∑_{p ∈ S} 1/p > 1`).
+   Note that `barrierTwentySevenPrimes` is not pairwise normal (both `5` and `11` occur, with
+   `5 ∣ 11 - 1`), so this witness certifies `27` as the exact ceiling specifically of the
+   relaxed two-branch estimate (where the `3 ∉ S` branch retains no pairwise normality
+   exclusions among primes `≥ 5`), rather than sharpness under full pairwise normality.
 2. **Two-Prime Giuga Completion Equivalence (`two_prime_giuga_completion_iff`)**:
    for any partial product `P`, reciprocal numerator `S_num`, target integer `v`, and multiplier
    `u = v * P - S_num ≠ 0`, two-factor completions `x, y` satisfying `u * x * y = P * (x + y) - 1`
@@ -64,9 +66,11 @@ theorem list_sum_div_scaled_ge_of_floors (N : ℕ) :
     simp only [List.sum_cons, List.map_cons, Nat.add_mul, Nat.mul_add]
     exact Nat.add_le_add hhead ih
 
-/-- **Sharpness Barrier at `27` Primes**: `barrierTwentySevenPrimes` has cardinality `27`,
-consists exclusively of primes `≥ 5`, and strictly exceeds reciprocal-sum threshold `1`
-(`∏ p < ∑ p, ∏ q ∈ S.erase p, q`). -/
+/-- **Relaxed Two-Branch Sharpness Barrier at `27` Primes**: `barrierTwentySevenPrimes` has
+cardinality `27`, consists exclusively of primes `≥ 5`, and strictly exceeds reciprocal-sum
+threshold `1` (`∏ p < ∑ p, ∏ q ∈ S.erase p, q`). Since `5` and `11` both appear (`5 ∣ 11 - 1`),
+this witness is not pairwise normal and establishes sharpness only for the relaxed two-branch
+estimate where the `3 ∉ S` branch imposes no pairwise exclusions among primes `≥ 5`. -/
 theorem reciprocal_normality_two_branch_barrier_at_27 :
     barrierTwentySevenPrimes.card = 27 ∧
     (∀ p ∈ barrierTwentySevenPrimes, p.Prime ∧ 5 ≤ p) ∧
