@@ -6,6 +6,10 @@ rows agree in at most one position. [Extension.lean](Extension.lean) defines
 `HasArray n m` using an actual finite set of $m$ permutations of `Fin n` and
 a count of unequal entries.
 
+For distance $q-2$, [reciprocal permutations](ReciprocalBounds.md) give
+$M(q,q-2)=\Omega(q^2\log q)$ for prime powers $q\equiv5\pmod6$,
+with a stronger bound for odd powers of five.
+
 [Permutation arrays just above prime powers](PrimePowerOffsets.md) gives
 a bound with leading term $p^{3/2}$ at length $p+1$ for primes $p$, and
 a bound of order $q^{3/2}$ at every fixed positive offset above arbitrary
