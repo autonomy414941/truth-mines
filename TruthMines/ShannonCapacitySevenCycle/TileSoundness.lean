@@ -981,7 +981,7 @@ private theorem wCoeff_eq_wCoeffAll_map (b1 : ℕ) (kjList : List (ℕ × ℕ)) 
   funext m
   simp only [wCoeff, wCoeffAll, List.filter_map, Function.comp_def, List.map_map]
 
-private theorem assocGetD_append_singleton {α : Type} (d v : α) (b1 x : ℕ) :
+theorem assocGetD_append_singleton {α : Type} (d v : α) (b1 x : ℕ) :
     ∀ (l : List (ℕ × α)), (∀ p ∈ l, p.1 ≠ b1) →
       assocGetD d (l ++ [(b1, v)]) x = if x = b1 then v else assocGetD d l x
   | [], _ => rfl
@@ -2137,7 +2137,7 @@ where
         have ih := filter_map_sum_le_aux p f rxs
         cases p x <;> simp <;> omega
 
-private theorem filter_map_sum_le {α : Type} (p : α → Bool) (f : α → ℕ) :
+theorem filter_map_sum_le {α : Type} (p : α → Bool) (f : α → ℕ) :
     ∀ (xs : List α), ((xs.filter p).map f).sum ≤ (xs.map f).sum
   | [] => le_refl 0
   | x :: rxs => by
@@ -2554,7 +2554,7 @@ private theorem sum_range_filter_j (vCnt : ℕ) :
         sum_range_filter_j vCnt tl htlLt]
       simp [htLt, Nat.add_comm]
 
-private theorem allTriples_surj_and_card {nCols vCnt vLo : ℕ}
+theorem allTriples_surj_and_card {nCols vCnt vLo : ℕ}
     {avBST rowsPacked : BST ℕ} {vRowsBST : BST (List (ℕ × ℕ))}
     {allTriples : List (ℕ × ℕ × ℕ)}
     (hTriplesPair : allTriples.Pairwise
@@ -2691,7 +2691,7 @@ private theorem checkSliceMaskLanes_sound (Yu uIdx vLo B : ℕ) (powBBST : BST �
         subst hr0
         simp at hBit
 
-private theorem sliceMask_testBit_eq {bandMask vLo vHi v : ℕ}
+theorem sliceMask_testBit_eq {bandMask vLo vHi v : ℕ}
     (hSameBand : vLo / 256 = (vHi - 1) / 256)
     (hvLo : vLo ≤ v) (hvHi : v < vHi) :
     Nat.testBit ((bandMask / 2 ^ (vLo % 256)) % 2 ^ (vHi - vLo)) (v - vLo) =
@@ -2711,7 +2711,7 @@ private theorem sliceMask_testBit_eq {bandMask vLo vHi v : ℕ}
     omega
   rw [hModEq]
 
-private theorem sumRowZ_spec (zByBBST : BST (BST ℕ)) :
+theorem sumRowZ_spec (zByBBST : BST (BST ℕ)) :
     ∀ (row : List (ℕ × ℕ)) (acc Yu : ℕ),
       sumRowZ zByBBST row acc = some Yu →
       (∀ p ∈ row, (zByBBST.getD .empty p.2).getD 0 p.1 ≠ 0) ∧
@@ -2738,7 +2738,7 @@ private theorem sumRowZ_spec (zByBBST : BST (BST ℕ)) :
           omega
       · rw [h0] at h; simp at h
 
-private theorem triple_sum_eq_evalBase (B vCnt : ℕ) (powBBST : BST ℕ)
+theorem triple_sum_eq_evalBase (B vCnt : ℕ) (powBBST : BST ℕ)
     (hPowB : ∀ j < vCnt, powBBST.getD 0 j = B ^ j) (wt : (ℕ × ℕ × ℕ) → ℕ) :
     ∀ (ts : List (ℕ × ℕ × ℕ)), (∀ t ∈ ts, t.2.2 < vCnt) →
       (ts.map (fun t => wt t * powBBST.getD 0 t.2.2)).sum =
@@ -2773,7 +2773,7 @@ private theorem triple_sum_eq_evalBase (B vCnt : ℕ) (powBBST : BST ℕ)
       · have hne : t.2.2 ≠ j := Ne.symm hj
         simp [hj, hne]
 
-private theorem row_sum_evalBase (B vCnt : ℕ) (F : (ℕ × ℕ) → ℕ → ℕ) :
+theorem row_sum_evalBase (B vCnt : ℕ) (F : (ℕ × ℕ) → ℕ → ℕ) :
     ∀ (row : List (ℕ × ℕ)),
       (row.map (fun p => evalBase B ((List.range vCnt).map (F p)))).sum =
         evalBase B ((List.range vCnt).map (fun j => (row.map (fun p => F p j)).sum))
@@ -2789,7 +2789,7 @@ private theorem row_sum_evalBase (B vCnt : ℕ) (F : (ℕ × ℕ) → ℕ → �
       simp only [List.map_cons, List.sum_cons]
       rw [row_sum_evalBase B vCnt F rps, ← evalBase_map_range_add]
 
-private theorem filter_wt_le_One_sum_le {α : Type} (wt : α → ℕ) :
+theorem filter_wt_le_One_sum_le {α : Type} (wt : α → ℕ) :
     ∀ (xs : List α), (∀ x ∈ xs, wt x ≤ 1) → (xs.map wt).sum ≤ xs.length
   | [], _ => le_refl 0
   | x :: rxs, hle => by
@@ -2798,7 +2798,7 @@ private theorem filter_wt_le_One_sum_le {α : Type} (wt : α → ℕ) :
       have ih := filter_wt_le_One_sum_le wt rxs (fun y hy => hle y (List.mem_cons_of_mem _ hy))
       omega
 
-private theorem nodup_sum_eq_one_other_zero {α : Type} {xs : List α} {wt : α → ℕ} {x0 : α}
+theorem nodup_sum_eq_one_other_zero {α : Type} {xs : List α} {wt : α → ℕ} {x0 : α}
     (hNodup : xs.Nodup) (hx0Mem : x0 ∈ xs) (hx0Val : wt x0 = 1)
     (hSum1 : (xs.map wt).sum = 1) :
     ∀ y ∈ xs, y ≠ x0 → wt y = 0 := by

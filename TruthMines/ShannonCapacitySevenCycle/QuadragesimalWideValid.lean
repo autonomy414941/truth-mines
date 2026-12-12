@@ -1,36 +1,31 @@
 import TruthMines.ShannonCapacitySevenCycle.ShardHelpers
+import TruthMines.ShannonCapacitySevenCycle.BitwiseSymmSoundness
+import TruthMines.ShannonCapacitySevenCycle.CompactTileSoundness
 import TruthMines.ShannonCapacitySevenCycle.QuadragesimalWideMetaCert
 import TruthMines.ShannonCapacitySevenCycle.MidThirtyFiveTowerValid
 import TruthMines.ShannonCapacitySevenCycle.QuinticPowerValid
-import TruthMines.ShannonCapacitySevenCycle.QuadragesimalWideSymmLL
-import TruthMines.ShannonCapacitySevenCycle.QuadragesimalWideSymmLR
-import TruthMines.ShannonCapacitySevenCycle.QuadragesimalWideSymmRL
-import TruthMines.ShannonCapacitySevenCycle.QuadragesimalWideSymmRR
-import TruthMines.ShannonCapacitySevenCycle.QuadragesimalWideTileLLLLL
-import TruthMines.ShannonCapacitySevenCycle.QuadragesimalWideTileLLLLR
-import TruthMines.ShannonCapacitySevenCycle.QuadragesimalWideTileLLLRL
-import TruthMines.ShannonCapacitySevenCycle.QuadragesimalWideTileNodeLLRR
-import TruthMines.ShannonCapacitySevenCycle.QuadragesimalWideTileLLRLR
-import TruthMines.ShannonCapacitySevenCycle.QuadragesimalWideTileLLRRL
-import TruthMines.ShannonCapacitySevenCycle.QuadragesimalWideTileLLRRR
-import TruthMines.ShannonCapacitySevenCycle.QuadragesimalWideTileNodeLRRR
-import TruthMines.ShannonCapacitySevenCycle.QuadragesimalWideTileLRLRL
-import TruthMines.ShannonCapacitySevenCycle.QuadragesimalWideTileLRLRR
-import TruthMines.ShannonCapacitySevenCycle.QuadragesimalWideTileLRRLL
-import TruthMines.ShannonCapacitySevenCycle.QuadragesimalWideTileNodeRLRR
-import TruthMines.ShannonCapacitySevenCycle.QuadragesimalWideTileLRRRR
-import TruthMines.ShannonCapacitySevenCycle.QuadragesimalWideTileNodeRRLR
-import TruthMines.ShannonCapacitySevenCycle.QuadragesimalWideTileRLLRL
-import TruthMines.ShannonCapacitySevenCycle.QuadragesimalWideTileNodeRRRR
+import TruthMines.ShannonCapacitySevenCycle.QuadragesimalWideSymmBatchAlpha
+import TruthMines.ShannonCapacitySevenCycle.QuadragesimalWideTileBatchAlpha
+import TruthMines.ShannonCapacitySevenCycle.QuadragesimalWideTileBatchBeta
 
 set_option autoImplicit false
 
 namespace TruthMines.ShannonCapacitySevenCycle
 
+private theorem quadragesimalWide_tileBatch_Alpha_ok :
+    ∀ rect ∈ quadragesimalWideTileRects_Alpha, TileRectOK midThirtyFiveTowerSepByA quinticPowerSepByA quadragesimalWideRowsPacked quadragesimalWideSepByA 818 rect := by
+  have hEq : ((([(0, 16, 0, 16), (0, 19, 16, 16), (19, 13, 16, 16), (0, 36, 32, 4)] ++ [(0, 38, 36, 2), (0, 40, 38, 2), (0, 44, 40, 4), (0, 46, 44, 2)]) ++ ([(0, 48, 46, 2), (0, 64, 48, 16), (0, 96, 64, 32), (0, 128, 96, 32)] ++ [(0, 160, 128, 32), (0, 192, 160, 32), (0, 224, 192, 32), (0, 256, 224, 32)])) ++ (([(0, 288, 256, 32), (0, 320, 288, 32), (0, 352, 320, 32), (0, 384, 352, 32)] ++ [(0, 416, 384, 32), (0, 448, 416, 32), (0, 480, 448, 32), (0, 512, 480, 32)]) ++ ([(0, 544, 512, 32), (0, 576, 544, 32), (0, 608, 576, 32), (0, 640, 608, 32)] ++ [(0, 672, 640, 32), (0, 704, 672, 32)]))) = quadragesimalWideTileRects_Alpha := rfl
+  exact hEq ▸ (tileRectOK_append (tileRectOK_append (tileRectOK_append (tileRectOK_of_compactBatch (rects := [(0, 16, 0, 16), (0, 19, 16, 16), (19, 13, 16, 16), (0, 36, 32, 4)]) rfl quadragesimalWide_tileSub_Alpha_Alpha_ok) (tileRectOK_of_compactBatch (rects := [(0, 38, 36, 2), (0, 40, 38, 2), (0, 44, 40, 4), (0, 46, 44, 2)]) rfl quadragesimalWide_tileSub_Alpha_Beta_ok)) (tileRectOK_append (tileRectOK_of_compactBatch (rects := [(0, 48, 46, 2), (0, 64, 48, 16), (0, 96, 64, 32), (0, 128, 96, 32)]) rfl quadragesimalWide_tileSub_Alpha_Gamma_ok) (tileRectOK_of_compactBatch (rects := [(0, 160, 128, 32), (0, 192, 160, 32), (0, 224, 192, 32), (0, 256, 224, 32)]) rfl quadragesimalWide_tileSub_Alpha_Delta_ok))) (tileRectOK_append (tileRectOK_append (tileRectOK_of_compactBatch (rects := [(0, 288, 256, 32), (0, 320, 288, 32), (0, 352, 320, 32), (0, 384, 352, 32)]) rfl quadragesimalWide_tileSub_Alpha_Epsilon_ok) (tileRectOK_of_compactBatch (rects := [(0, 416, 384, 32), (0, 448, 416, 32), (0, 480, 448, 32), (0, 512, 480, 32)]) rfl quadragesimalWide_tileSub_Alpha_Zeta_ok)) (tileRectOK_append (tileRectOK_of_compactBatch (rects := [(0, 544, 512, 32), (0, 576, 544, 32), (0, 608, 576, 32), (0, 640, 608, 32)]) rfl quadragesimalWide_tileSub_Alpha_Eta_ok) (tileRectOK_of_compactBatch (rects := [(0, 672, 640, 32), (0, 704, 672, 32)]) rfl quadragesimalWide_tileSub_Alpha_Theta_ok))))
+
+private theorem quadragesimalWide_tileBatch_Beta_ok :
+    ∀ rect ∈ quadragesimalWideTileRects_Beta, TileRectOK midThirtyFiveTowerSepByA quinticPowerSepByA quadragesimalWideRowsPacked quadragesimalWideSepByA 818 rect := by
+  have hEq : [(0, 736, 704, 32), (0, 768, 736, 32), (0, 800, 768, 32), (0, 818, 800, 18)] = quadragesimalWideTileRects_Beta := rfl
+  exact hEq ▸ (tileRectOK_of_compactBatch (rects := [(0, 736, 704, 32), (0, 768, 736, 32), (0, 800, 768, 32), (0, 818, 800, 18)]) rfl quadragesimalWide_tileSub_Beta_Alpha_ok)
+
 theorem quadragesimalWide_valid : ValidShape 40 818 quadragesimalWideSizes quadragesimalWideSepByA :=
   validShape_of_localShardedProduct (by decide) midThirtyFiveTower_valid quinticPower_valid
     quadragesimalWide_sz_cov_ok quadragesimalWide_sz_batch_ok
-    quadragesimalWide_symm_cov_ok (fastSymmOK_append (fastSymmOK_append (checkFastSymmBlockBatch_sound quadragesimalWide_symm_LL_ok) (checkFastSymmBlockBatch_sound quadragesimalWide_symm_LR_ok)) (fastSymmOK_append (checkFastSymmBlockBatch_sound quadragesimalWide_symm_RL_ok) (checkFastSymmBlockBatch_sound quadragesimalWide_symm_RR_ok)))
-    quadragesimalWide_cov_ok (fun hRows => (tileRectOK_append (tileRectOK_append (tileRectOK_append (tileRectOK_append (tileRectOK_of_localShard hRows rfl quadragesimalWide_tiles_LLLLL_ok) (tileRectOK_of_localShard hRows rfl quadragesimalWide_tiles_LLLLR_ok)) (tileRectOK_append (tileRectOK_of_localShard hRows rfl quadragesimalWide_tiles_LLLRL_ok) (quadragesimalWide_tileNode_LLRR_ok hRows))) (tileRectOK_append (tileRectOK_append (tileRectOK_of_localShard hRows rfl quadragesimalWide_tiles_LLRLR_ok) (tileRectOK_of_localShard hRows rfl quadragesimalWide_tiles_LLRRL_ok)) (tileRectOK_append (tileRectOK_of_localShard hRows rfl quadragesimalWide_tiles_LLRRR_ok) (quadragesimalWide_tileNode_LRRR_ok hRows)))) (tileRectOK_append (tileRectOK_append (tileRectOK_append (tileRectOK_of_localShard hRows rfl quadragesimalWide_tiles_LRLRL_ok) (tileRectOK_of_localShard hRows rfl quadragesimalWide_tiles_LRLRR_ok)) (tileRectOK_append (tileRectOK_of_localShard hRows rfl quadragesimalWide_tiles_LRRLL_ok) (quadragesimalWide_tileNode_RLRR_ok hRows))) (tileRectOK_append (tileRectOK_append (tileRectOK_of_localShard hRows rfl quadragesimalWide_tiles_LRRRR_ok) (quadragesimalWide_tileNode_RRLR_ok hRows)) (tileRectOK_append (tileRectOK_of_localShard hRows rfl quadragesimalWide_tiles_RLLRL_ok) (quadragesimalWide_tileNode_RRRR_ok hRows))))))
+    quadragesimalWide_symm_cov_ok (checkBwSymmBlockBatch_sound quadragesimalWide_symm_Alpha_ok)
+    quadragesimalWide_cov_ok (fun _ => (tileRectOK_append quadragesimalWide_tileBatch_Alpha_ok quadragesimalWide_tileBatch_Beta_ok))
 
 end TruthMines.ShannonCapacitySevenCycle

@@ -1,37 +1,43 @@
 import TruthMines.ShannonCapacitySevenCycle.ShardHelpers
+import TruthMines.ShannonCapacitySevenCycle.BitwiseSymmSoundness
+import TruthMines.ShannonCapacitySevenCycle.CompactTileSoundness
 import TruthMines.ShannonCapacitySevenCycle.TrigesimalPrimaryMetaCert
 import TruthMines.ShannonCapacitySevenCycle.QuarterCenturyTowerValid
 import TruthMines.ShannonCapacitySevenCycle.QuinticPowerValid
-import TruthMines.ShannonCapacitySevenCycle.TrigesimalPrimarySymmLLL
-import TruthMines.ShannonCapacitySevenCycle.TrigesimalPrimarySymmLLR
-import TruthMines.ShannonCapacitySevenCycle.TrigesimalPrimarySymmLRL
-import TruthMines.ShannonCapacitySevenCycle.TrigesimalPrimarySymmLRR
-import TruthMines.ShannonCapacitySevenCycle.TrigesimalPrimarySymmRLL
-import TruthMines.ShannonCapacitySevenCycle.TrigesimalPrimaryTileNodeLLLL
-import TruthMines.ShannonCapacitySevenCycle.TrigesimalPrimaryTileNodeLLLR
-import TruthMines.ShannonCapacitySevenCycle.TrigesimalPrimaryTileNodeLLRL
-import TruthMines.ShannonCapacitySevenCycle.TrigesimalPrimaryTileNodeLLRR
-import TruthMines.ShannonCapacitySevenCycle.TrigesimalPrimaryTileNodeLRLL
-import TruthMines.ShannonCapacitySevenCycle.TrigesimalPrimaryTileNodeLRLR
-import TruthMines.ShannonCapacitySevenCycle.TrigesimalPrimaryTileNodeLRRL
-import TruthMines.ShannonCapacitySevenCycle.TrigesimalPrimaryTileNodeLRRR
-import TruthMines.ShannonCapacitySevenCycle.TrigesimalPrimaryTileNodeRLLL
-import TruthMines.ShannonCapacitySevenCycle.TrigesimalPrimaryTileNodeRLLR
-import TruthMines.ShannonCapacitySevenCycle.TrigesimalPrimaryTileNodeRLRL
-import TruthMines.ShannonCapacitySevenCycle.TrigesimalPrimaryTileNodeRLRR
-import TruthMines.ShannonCapacitySevenCycle.TrigesimalPrimaryTileNodeRRLL
-import TruthMines.ShannonCapacitySevenCycle.TrigesimalPrimaryTileNodeRRLR
-import TruthMines.ShannonCapacitySevenCycle.TrigesimalPrimaryTileNodeRRRL
-import TruthMines.ShannonCapacitySevenCycle.TrigesimalPrimaryTileNodeRRRR
+import TruthMines.ShannonCapacitySevenCycle.TrigesimalPrimarySymmBatchAlpha
+import TruthMines.ShannonCapacitySevenCycle.TrigesimalPrimaryTileBatchAlpha
+import TruthMines.ShannonCapacitySevenCycle.TrigesimalPrimaryTileBatchBeta
+import TruthMines.ShannonCapacitySevenCycle.TrigesimalPrimaryTileBatchGamma
+import TruthMines.ShannonCapacitySevenCycle.TrigesimalPrimaryTileBatchDelta
 
 set_option autoImplicit false
 
 namespace TruthMines.ShannonCapacitySevenCycle
 
+private theorem trigesimalPrimary_tileBatch_Alpha_ok :
+    ∀ rect ∈ trigesimalPrimaryTileRects_Alpha, TileRectOK quarterCenturyTowerSepByA quinticPowerSepByA trigesimalPrimaryRowsPacked trigesimalPrimarySepByA 1229 rect := by
+  have hEq : ((([(0, 16, 0, 16), (0, 32, 16, 16), (0, 48, 32, 16), (0, 64, 48, 16)] ++ [(0, 80, 64, 16), (0, 96, 80, 16), (0, 95, 96, 32), (95, 33, 96, 32)]) ++ ([(0, 89, 128, 16), (89, 51, 128, 16), (140, 4, 128, 16), (0, 150, 144, 16)] ++ [(150, 10, 144, 16), (0, 176, 160, 16), (0, 184, 176, 8), (0, 192, 184, 8)])) ++ (([(0, 208, 192, 16), (0, 177, 208, 16), (177, 47, 208, 16), (0, 128, 224, 32)] ++ [(128, 128, 224, 32), (0, 288, 256, 32), (0, 320, 288, 32), (0, 352, 320, 32)]) ++ ([(0, 375, 352, 32), (375, 9, 352, 32), (0, 416, 384, 32), (0, 432, 416, 16)] ++ [(0, 448, 432, 16), (0, 480, 448, 32)]))) = trigesimalPrimaryTileRects_Alpha := rfl
+  exact hEq ▸ (tileRectOK_append (tileRectOK_append (tileRectOK_append (tileRectOK_of_compactBatch (rects := [(0, 16, 0, 16), (0, 32, 16, 16), (0, 48, 32, 16), (0, 64, 48, 16)]) rfl trigesimalPrimary_tileSub_Alpha_Alpha_ok) (tileRectOK_of_compactBatch (rects := [(0, 80, 64, 16), (0, 96, 80, 16), (0, 95, 96, 32), (95, 33, 96, 32)]) rfl trigesimalPrimary_tileSub_Alpha_Beta_ok)) (tileRectOK_append (tileRectOK_of_compactBatch (rects := [(0, 89, 128, 16), (89, 51, 128, 16), (140, 4, 128, 16), (0, 150, 144, 16)]) rfl trigesimalPrimary_tileSub_Alpha_Gamma_ok) (tileRectOK_of_compactBatch (rects := [(150, 10, 144, 16), (0, 176, 160, 16), (0, 184, 176, 8), (0, 192, 184, 8)]) rfl trigesimalPrimary_tileSub_Alpha_Delta_ok))) (tileRectOK_append (tileRectOK_append (tileRectOK_of_compactBatch (rects := [(0, 208, 192, 16), (0, 177, 208, 16), (177, 47, 208, 16), (0, 128, 224, 32)]) rfl trigesimalPrimary_tileSub_Alpha_Epsilon_ok) (tileRectOK_of_compactBatch (rects := [(128, 128, 224, 32), (0, 288, 256, 32), (0, 320, 288, 32), (0, 352, 320, 32)]) rfl trigesimalPrimary_tileSub_Alpha_Zeta_ok)) (tileRectOK_append (tileRectOK_of_compactBatch (rects := [(0, 375, 352, 32), (375, 9, 352, 32), (0, 416, 384, 32), (0, 432, 416, 16)]) rfl trigesimalPrimary_tileSub_Alpha_Eta_ok) (tileRectOK_of_compactBatch (rects := [(0, 448, 432, 16), (0, 480, 448, 32)]) rfl trigesimalPrimary_tileSub_Alpha_Theta_ok))))
+
+private theorem trigesimalPrimary_tileBatch_Beta_ok :
+    ∀ rect ∈ trigesimalPrimaryTileRects_Beta, TileRectOK quarterCenturyTowerSepByA quinticPowerSepByA trigesimalPrimaryRowsPacked trigesimalPrimarySepByA 1229 rect := by
+  have hEq : ((([(0, 510, 480, 32), (510, 2, 480, 32), (0, 488, 512, 32), (488, 56, 512, 32)] ++ [(0, 473, 544, 32), (473, 103, 544, 32), (0, 526, 576, 32), (526, 82, 576, 32)]) ++ ([(0, 486, 608, 32), (486, 100, 608, 32), (586, 54, 608, 32), (0, 523, 640, 16)] ++ [(523, 133, 640, 16), (0, 545, 656, 16), (545, 115, 656, 16), (660, 12, 656, 16)])) ++ (([(0, 541, 672, 16), (541, 147, 672, 16), (0, 704, 688, 16), (0, 720, 704, 16)] ++ [(0, 736, 720, 16), (0, 744, 736, 8), (0, 752, 744, 8), (0, 720, 752, 8)]) ++ ([(720, 40, 752, 8), (0, 768, 760, 8), (0, 501, 768, 32), (501, 299, 768, 32)] ++ [(0, 740, 800, 16), (740, 76, 800, 16)]))) = trigesimalPrimaryTileRects_Beta := rfl
+  exact hEq ▸ (tileRectOK_append (tileRectOK_append (tileRectOK_append (tileRectOK_of_compactBatch (rects := [(0, 510, 480, 32), (510, 2, 480, 32), (0, 488, 512, 32), (488, 56, 512, 32)]) rfl trigesimalPrimary_tileSub_Beta_Alpha_ok) (tileRectOK_of_compactBatch (rects := [(0, 473, 544, 32), (473, 103, 544, 32), (0, 526, 576, 32), (526, 82, 576, 32)]) rfl trigesimalPrimary_tileSub_Beta_Beta_ok)) (tileRectOK_append (tileRectOK_of_compactBatch (rects := [(0, 486, 608, 32), (486, 100, 608, 32), (586, 54, 608, 32), (0, 523, 640, 16)]) rfl trigesimalPrimary_tileSub_Beta_Gamma_ok) (tileRectOK_of_compactBatch (rects := [(523, 133, 640, 16), (0, 545, 656, 16), (545, 115, 656, 16), (660, 12, 656, 16)]) rfl trigesimalPrimary_tileSub_Beta_Delta_ok))) (tileRectOK_append (tileRectOK_append (tileRectOK_of_compactBatch (rects := [(0, 541, 672, 16), (541, 147, 672, 16), (0, 704, 688, 16), (0, 720, 704, 16)]) rfl trigesimalPrimary_tileSub_Beta_Epsilon_ok) (tileRectOK_of_compactBatch (rects := [(0, 736, 720, 16), (0, 744, 736, 8), (0, 752, 744, 8), (0, 720, 752, 8)]) rfl trigesimalPrimary_tileSub_Beta_Zeta_ok)) (tileRectOK_append (tileRectOK_of_compactBatch (rects := [(720, 40, 752, 8), (0, 768, 760, 8), (0, 501, 768, 32), (501, 299, 768, 32)]) rfl trigesimalPrimary_tileSub_Beta_Eta_ok) (tileRectOK_of_compactBatch (rects := [(0, 740, 800, 16), (740, 76, 800, 16)]) rfl trigesimalPrimary_tileSub_Beta_Theta_ok))))
+
+private theorem trigesimalPrimary_tileBatch_Gamma_ok :
+    ∀ rect ∈ trigesimalPrimaryTileRects_Gamma, TileRectOK quarterCenturyTowerSepByA quinticPowerSepByA trigesimalPrimaryRowsPacked trigesimalPrimarySepByA 1229 rect := by
+  have hEq : ((([(0, 723, 816, 16), (723, 109, 816, 16), (0, 848, 832, 16), (0, 864, 848, 16)] ++ [(0, 864, 864, 32), (864, 32, 864, 32), (0, 887, 896, 16), (887, 25, 896, 16)]) ++ ([(0, 832, 912, 16), (832, 96, 912, 16), (0, 833, 928, 16), (833, 111, 928, 16)] ++ [(0, 952, 944, 8), (0, 960, 952, 8), (0, 976, 960, 16), (0, 823, 976, 16)])) ++ (([(823, 157, 976, 16), (980, 12, 976, 16), (0, 787, 992, 16), (787, 172, 992, 16)] ++ [(959, 49, 992, 16), (0, 809, 1008, 16), (809, 129, 1008, 16), (938, 86, 1008, 16)]) ++ ([(0, 936, 1024, 16), (936, 104, 1024, 16), (0, 856, 1040, 16), (856, 200, 1040, 16)] ++ [(0, 693, 1056, 32), (693, 272, 1056, 32)]))) = trigesimalPrimaryTileRects_Gamma := rfl
+  exact hEq ▸ (tileRectOK_append (tileRectOK_append (tileRectOK_append (tileRectOK_of_compactBatch (rects := [(0, 723, 816, 16), (723, 109, 816, 16), (0, 848, 832, 16), (0, 864, 848, 16)]) rfl trigesimalPrimary_tileSub_Gamma_Alpha_ok) (tileRectOK_of_compactBatch (rects := [(0, 864, 864, 32), (864, 32, 864, 32), (0, 887, 896, 16), (887, 25, 896, 16)]) rfl trigesimalPrimary_tileSub_Gamma_Beta_ok)) (tileRectOK_append (tileRectOK_of_compactBatch (rects := [(0, 832, 912, 16), (832, 96, 912, 16), (0, 833, 928, 16), (833, 111, 928, 16)]) rfl trigesimalPrimary_tileSub_Gamma_Gamma_ok) (tileRectOK_of_compactBatch (rects := [(0, 952, 944, 8), (0, 960, 952, 8), (0, 976, 960, 16), (0, 823, 976, 16)]) rfl trigesimalPrimary_tileSub_Gamma_Delta_ok))) (tileRectOK_append (tileRectOK_append (tileRectOK_of_compactBatch (rects := [(823, 157, 976, 16), (980, 12, 976, 16), (0, 787, 992, 16), (787, 172, 992, 16)]) rfl trigesimalPrimary_tileSub_Gamma_Epsilon_ok) (tileRectOK_of_compactBatch (rects := [(959, 49, 992, 16), (0, 809, 1008, 16), (809, 129, 1008, 16), (938, 86, 1008, 16)]) rfl trigesimalPrimary_tileSub_Gamma_Zeta_ok)) (tileRectOK_append (tileRectOK_of_compactBatch (rects := [(0, 936, 1024, 16), (936, 104, 1024, 16), (0, 856, 1040, 16), (856, 200, 1040, 16)]) rfl trigesimalPrimary_tileSub_Gamma_Eta_ok) (tileRectOK_of_compactBatch (rects := [(0, 693, 1056, 32), (693, 272, 1056, 32)]) rfl trigesimalPrimary_tileSub_Gamma_Theta_ok))))
+
+private theorem trigesimalPrimary_tileBatch_Delta_ok :
+    ∀ rect ∈ trigesimalPrimaryTileRects_Delta, TileRectOK quarterCenturyTowerSepByA quinticPowerSepByA trigesimalPrimaryRowsPacked trigesimalPrimarySepByA 1229 rect := by
+  have hEq : (([(965, 123, 1056, 32), (0, 471, 1088, 32), (471, 361, 1088, 32), (832, 217, 1088, 32)] ++ [(1049, 71, 1088, 32), (0, 707, 1120, 32), (707, 177, 1120, 32), (884, 150, 1120, 32)]) ++ ([(1034, 118, 1120, 32), (0, 709, 1152, 32), (709, 189, 1152, 32), (898, 152, 1152, 32)] ++ ([(1050, 134, 1152, 32), (0, 685, 1184, 32), (685, 367, 1184, 32), (1052, 164, 1184, 32)] ++ [(0, 1229, 1216, 13)]))) = trigesimalPrimaryTileRects_Delta := rfl
+  exact hEq ▸ (tileRectOK_append (tileRectOK_append (tileRectOK_of_compactBatch (rects := [(965, 123, 1056, 32), (0, 471, 1088, 32), (471, 361, 1088, 32), (832, 217, 1088, 32)]) rfl trigesimalPrimary_tileSub_Delta_Alpha_ok) (tileRectOK_of_compactBatch (rects := [(1049, 71, 1088, 32), (0, 707, 1120, 32), (707, 177, 1120, 32), (884, 150, 1120, 32)]) rfl trigesimalPrimary_tileSub_Delta_Beta_ok)) (tileRectOK_append (tileRectOK_of_compactBatch (rects := [(1034, 118, 1120, 32), (0, 709, 1152, 32), (709, 189, 1152, 32), (898, 152, 1152, 32)]) rfl trigesimalPrimary_tileSub_Delta_Gamma_ok) (tileRectOK_append (tileRectOK_of_compactBatch (rects := [(1050, 134, 1152, 32), (0, 685, 1184, 32), (685, 367, 1184, 32), (1052, 164, 1184, 32)]) rfl trigesimalPrimary_tileSub_Delta_Delta_ok) (tileRectOK_of_compactBatch (rects := [(0, 1229, 1216, 13)]) rfl trigesimalPrimary_tileSub_Delta_Epsilon_ok))))
+
 theorem trigesimalPrimary_valid : ValidShape 30 1229 trigesimalPrimarySizes trigesimalPrimarySepByA :=
   validShape_of_localShardedProduct (by decide) quarterCenturyTower_valid quinticPower_valid
     trigesimalPrimary_sz_cov_ok trigesimalPrimary_sz_batch_ok
-    trigesimalPrimary_symm_cov_ok (fastSymmOK_append (fastSymmOK_append (checkFastSymmBlockBatch_sound trigesimalPrimary_symm_LLL_ok) (checkFastSymmBlockBatch_sound trigesimalPrimary_symm_LLR_ok)) (fastSymmOK_append (checkFastSymmBlockBatch_sound trigesimalPrimary_symm_LRL_ok) (fastSymmOK_append (checkFastSymmBlockBatch_sound trigesimalPrimary_symm_LRR_ok) (checkFastSymmBlockBatch_sound trigesimalPrimary_symm_RLL_ok))))
-    trigesimalPrimary_cov_ok (fun hRows => (tileRectOK_append (tileRectOK_append (tileRectOK_append (tileRectOK_append (trigesimalPrimary_tileNode_LLLL_ok hRows) (trigesimalPrimary_tileNode_LLLR_ok hRows)) (tileRectOK_append (trigesimalPrimary_tileNode_LLRL_ok hRows) (trigesimalPrimary_tileNode_LLRR_ok hRows))) (tileRectOK_append (tileRectOK_append (trigesimalPrimary_tileNode_LRLL_ok hRows) (trigesimalPrimary_tileNode_LRLR_ok hRows)) (tileRectOK_append (trigesimalPrimary_tileNode_LRRL_ok hRows) (trigesimalPrimary_tileNode_LRRR_ok hRows)))) (tileRectOK_append (tileRectOK_append (tileRectOK_append (trigesimalPrimary_tileNode_RLLL_ok hRows) (trigesimalPrimary_tileNode_RLLR_ok hRows)) (tileRectOK_append (trigesimalPrimary_tileNode_RLRL_ok hRows) (trigesimalPrimary_tileNode_RLRR_ok hRows))) (tileRectOK_append (tileRectOK_append (trigesimalPrimary_tileNode_RRLL_ok hRows) (trigesimalPrimary_tileNode_RRLR_ok hRows)) (tileRectOK_append (trigesimalPrimary_tileNode_RRRL_ok hRows) (trigesimalPrimary_tileNode_RRRR_ok hRows))))))
+    trigesimalPrimary_symm_cov_ok (checkBwSymmBlockBatch_sound trigesimalPrimary_symm_Alpha_ok)
+    trigesimalPrimary_cov_ok (fun _ => (tileRectOK_append (tileRectOK_append trigesimalPrimary_tileBatch_Alpha_ok trigesimalPrimary_tileBatch_Beta_ok) (tileRectOK_append trigesimalPrimary_tileBatch_Gamma_ok trigesimalPrimary_tileBatch_Delta_ok)))
 
 end TruthMines.ShannonCapacitySevenCycle

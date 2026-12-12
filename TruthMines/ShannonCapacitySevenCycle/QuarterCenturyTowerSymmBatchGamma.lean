@@ -1,0 +1,13 @@
+import TruthMines.ShannonCapacitySevenCycle.BitwiseSymmEvaluator
+import TruthMines.ShannonCapacitySevenCycle.QuarterCenturyTowerMetaCert
+import TruthMines.ShannonCapacitySevenCycle.QuarterCenturyTowerData
+
+set_option autoImplicit false
+
+namespace TruthMines.ShannonCapacitySevenCycle
+
+theorem quarterCenturyTower_symm_Gamma_ok :
+    checkBwSymmBlockBatch 3571 quarterCenturyTowerSepByA quarterCenturyTowerSymmBlocks_Gamma = true := by
+  decide +kernel
+
+end TruthMines.ShannonCapacitySevenCycle

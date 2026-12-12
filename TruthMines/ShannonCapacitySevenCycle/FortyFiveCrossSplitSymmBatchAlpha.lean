@@ -1,0 +1,13 @@
+import TruthMines.ShannonCapacitySevenCycle.BitwiseSymmEvaluator
+import TruthMines.ShannonCapacitySevenCycle.FortyFiveCrossSplitMetaCert
+import TruthMines.ShannonCapacitySevenCycle.FortyFiveCrossSplitData
+
+set_option autoImplicit false
+
+namespace TruthMines.ShannonCapacitySevenCycle
+
+theorem fortyFiveCrossSplit_symm_Alpha_ok :
+    checkBwSymmBlockBatch 64 fortyFiveCrossSplitSepByA fortyFiveCrossSplitSymmBlocks_Alpha = true := by
+  decide +kernel
+
+end TruthMines.ShannonCapacitySevenCycle

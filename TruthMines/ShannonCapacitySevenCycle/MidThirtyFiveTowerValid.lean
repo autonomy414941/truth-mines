@@ -1,33 +1,31 @@
 import TruthMines.ShannonCapacitySevenCycle.ShardHelpers
+import TruthMines.ShannonCapacitySevenCycle.BitwiseSymmSoundness
+import TruthMines.ShannonCapacitySevenCycle.CompactTileSoundness
 import TruthMines.ShannonCapacitySevenCycle.MidThirtyFiveTowerMetaCert
 import TruthMines.ShannonCapacitySevenCycle.QuinticPowerValid
 import TruthMines.ShannonCapacitySevenCycle.TrigesimalPrimaryValid
-import TruthMines.ShannonCapacitySevenCycle.MidThirtyFiveTowerSymmRoot
-import TruthMines.ShannonCapacitySevenCycle.MidThirtyFiveTowerTileLLLLL
-import TruthMines.ShannonCapacitySevenCycle.MidThirtyFiveTowerTileNodeLLLR
-import TruthMines.ShannonCapacitySevenCycle.MidThirtyFiveTowerTileNodeLLRL
-import TruthMines.ShannonCapacitySevenCycle.MidThirtyFiveTowerTileNodeLLRR
-import TruthMines.ShannonCapacitySevenCycle.MidThirtyFiveTowerTileLLRRR
-import TruthMines.ShannonCapacitySevenCycle.MidThirtyFiveTowerTileNodeLRLR
-import TruthMines.ShannonCapacitySevenCycle.MidThirtyFiveTowerTileNodeLRRL
-import TruthMines.ShannonCapacitySevenCycle.MidThirtyFiveTowerTileNodeLRRR
-import TruthMines.ShannonCapacitySevenCycle.MidThirtyFiveTowerTileLRRRL
-import TruthMines.ShannonCapacitySevenCycle.MidThirtyFiveTowerTileNodeRLLR
-import TruthMines.ShannonCapacitySevenCycle.MidThirtyFiveTowerTileNodeRLRL
-import TruthMines.ShannonCapacitySevenCycle.MidThirtyFiveTowerTileNodeRLRR
-import TruthMines.ShannonCapacitySevenCycle.MidThirtyFiveTowerTileRLRLR
-import TruthMines.ShannonCapacitySevenCycle.MidThirtyFiveTowerTileNodeRRLR
-import TruthMines.ShannonCapacitySevenCycle.MidThirtyFiveTowerTileNodeRRRL
-import TruthMines.ShannonCapacitySevenCycle.MidThirtyFiveTowerTileNodeRRRR
+import TruthMines.ShannonCapacitySevenCycle.MidThirtyFiveTowerSymmBatchAlpha
+import TruthMines.ShannonCapacitySevenCycle.MidThirtyFiveTowerTileBatchAlpha
+import TruthMines.ShannonCapacitySevenCycle.MidThirtyFiveTowerTileBatchBeta
 
 set_option autoImplicit false
 
 namespace TruthMines.ShannonCapacitySevenCycle
 
+private theorem midThirtyFiveTower_tileBatch_Alpha_ok :
+    ∀ rect ∈ midThirtyFiveTowerTileRects_Alpha, TileRectOK trigesimalPrimarySepByA quinticPowerSepByA midThirtyFiveTowerRowsPacked midThirtyFiveTowerSepByA 386 rect := by
+  have hEq : ((([(0, 32, 0, 32), (0, 46, 32, 32), (46, 18, 32, 32), (0, 96, 64, 32)] ++ [(0, 112, 96, 16), (0, 128, 112, 16), (0, 144, 128, 16), (0, 157, 144, 16)]) ++ ([(157, 3, 144, 16), (0, 141, 160, 32), (141, 28, 160, 32), (169, 23, 160, 32)] ++ [(0, 200, 192, 8), (0, 208, 200, 8), (0, 207, 208, 16), (207, 17, 208, 16)])) ++ (([(0, 214, 224, 32), (214, 42, 224, 32), (0, 264, 256, 8), (0, 272, 264, 8)] ++ [(0, 245, 272, 16), (245, 43, 272, 16), (0, 193, 288, 32), (193, 77, 288, 32)]) ++ ([(270, 50, 288, 32), (0, 205, 320, 32), (205, 71, 320, 32), (276, 76, 320, 32)] ++ [(0, 286, 352, 32), (286, 98, 352, 32)]))) = midThirtyFiveTowerTileRects_Alpha := rfl
+  exact hEq ▸ (tileRectOK_append (tileRectOK_append (tileRectOK_append (tileRectOK_of_compactBatch (rects := [(0, 32, 0, 32), (0, 46, 32, 32), (46, 18, 32, 32), (0, 96, 64, 32)]) rfl midThirtyFiveTower_tileSub_Alpha_Alpha_ok) (tileRectOK_of_compactBatch (rects := [(0, 112, 96, 16), (0, 128, 112, 16), (0, 144, 128, 16), (0, 157, 144, 16)]) rfl midThirtyFiveTower_tileSub_Alpha_Beta_ok)) (tileRectOK_append (tileRectOK_of_compactBatch (rects := [(157, 3, 144, 16), (0, 141, 160, 32), (141, 28, 160, 32), (169, 23, 160, 32)]) rfl midThirtyFiveTower_tileSub_Alpha_Gamma_ok) (tileRectOK_of_compactBatch (rects := [(0, 200, 192, 8), (0, 208, 200, 8), (0, 207, 208, 16), (207, 17, 208, 16)]) rfl midThirtyFiveTower_tileSub_Alpha_Delta_ok))) (tileRectOK_append (tileRectOK_append (tileRectOK_of_compactBatch (rects := [(0, 214, 224, 32), (214, 42, 224, 32), (0, 264, 256, 8), (0, 272, 264, 8)]) rfl midThirtyFiveTower_tileSub_Alpha_Epsilon_ok) (tileRectOK_of_compactBatch (rects := [(0, 245, 272, 16), (245, 43, 272, 16), (0, 193, 288, 32), (193, 77, 288, 32)]) rfl midThirtyFiveTower_tileSub_Alpha_Zeta_ok)) (tileRectOK_append (tileRectOK_of_compactBatch (rects := [(270, 50, 288, 32), (0, 205, 320, 32), (205, 71, 320, 32), (276, 76, 320, 32)]) rfl midThirtyFiveTower_tileSub_Alpha_Eta_ok) (tileRectOK_of_compactBatch (rects := [(0, 286, 352, 32), (286, 98, 352, 32)]) rfl midThirtyFiveTower_tileSub_Alpha_Theta_ok))))
+
+private theorem midThirtyFiveTower_tileBatch_Beta_ok :
+    ∀ rect ∈ midThirtyFiveTowerTileRects_Beta, TileRectOK trigesimalPrimarySepByA quinticPowerSepByA midThirtyFiveTowerRowsPacked midThirtyFiveTowerSepByA 386 rect := by
+  have hEq : [(0, 386, 384, 2)] = midThirtyFiveTowerTileRects_Beta := rfl
+  exact hEq ▸ (tileRectOK_of_compactBatch (rects := [(0, 386, 384, 2)]) rfl midThirtyFiveTower_tileSub_Beta_Alpha_ok)
+
 theorem midThirtyFiveTower_valid : ValidShape 35 386 midThirtyFiveTowerSizes midThirtyFiveTowerSepByA :=
   validShape_of_localShardedProduct (by decide) trigesimalPrimary_valid quinticPower_valid
     midThirtyFiveTower_sz_cov_ok midThirtyFiveTower_sz_batch_ok
-    midThirtyFiveTower_symm_cov_ok (checkFastSymmBlockBatch_sound midThirtyFiveTower_symm_Root_ok)
-    midThirtyFiveTower_cov_ok (fun hRows => (tileRectOK_append (tileRectOK_append (tileRectOK_append (tileRectOK_append (tileRectOK_of_localShard hRows rfl midThirtyFiveTower_tiles_LLLLL_ok) (midThirtyFiveTower_tileNode_LLLR_ok hRows)) (tileRectOK_append (midThirtyFiveTower_tileNode_LLRL_ok hRows) (midThirtyFiveTower_tileNode_LLRR_ok hRows))) (tileRectOK_append (tileRectOK_append (tileRectOK_of_localShard hRows rfl midThirtyFiveTower_tiles_LLRRR_ok) (midThirtyFiveTower_tileNode_LRLR_ok hRows)) (tileRectOK_append (midThirtyFiveTower_tileNode_LRRL_ok hRows) (midThirtyFiveTower_tileNode_LRRR_ok hRows)))) (tileRectOK_append (tileRectOK_append (tileRectOK_append (tileRectOK_of_localShard hRows rfl midThirtyFiveTower_tiles_LRRRL_ok) (midThirtyFiveTower_tileNode_RLLR_ok hRows)) (tileRectOK_append (midThirtyFiveTower_tileNode_RLRL_ok hRows) (midThirtyFiveTower_tileNode_RLRR_ok hRows))) (tileRectOK_append (tileRectOK_append (tileRectOK_of_localShard hRows rfl midThirtyFiveTower_tiles_RLRLR_ok) (midThirtyFiveTower_tileNode_RRLR_ok hRows)) (tileRectOK_append (midThirtyFiveTower_tileNode_RRRL_ok hRows) (midThirtyFiveTower_tileNode_RRRR_ok hRows))))))
+    midThirtyFiveTower_symm_cov_ok (checkBwSymmBlockBatch_sound midThirtyFiveTower_symm_Alpha_ok)
+    midThirtyFiveTower_cov_ok (fun _ => (tileRectOK_append midThirtyFiveTower_tileBatch_Alpha_ok midThirtyFiveTower_tileBatch_Beta_ok))
 
 end TruthMines.ShannonCapacitySevenCycle
