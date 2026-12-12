@@ -14,7 +14,7 @@ Universal first-principles lower bounds on scope and sum-of-lengths for Differen
    For every normalized `(k + 1)`-mark ruler and every `1 ≤ t ≤ k`, the sum of layer-`t` spans
    equals the sum of layer-`(k + 1 - t)` spans (`D_t(A) = D_{k + 1 - t}(A)`).
 2. **Universal Two-Layer Scope Bound and Nonexistence of Perfect `(n, k)`-DTSs for `k ≥ 5`
-   (`universal_twoLayer_scope_lower_bound`, `scope_lower_bound_k5`, `not_isPerfectDTS_of_five_le`)**:
+   (`universal_twoLayer_scope_lower_bound`, `scope_lower_bound_k5`, `not_isPerfectDTS_of_5_le`)**:
    Combining `D_1 + D_2 = D_k + D_{k-1}` yields `6 M ≥ (4 k² - 4 k + 10) n + (2 k - 4)` for all
    `k ≥ 5, n ≥ 1`, giving `m(n, 5) ≥ 15 n + 1` and ruling out perfect `(n, k)`-DTSs for all
    `k ≥ 5, n ≥ 1`.
@@ -427,7 +427,7 @@ theorem scope_lower_bound_k5 {n : Nat} {A : Fin n → NormalizedRuler 5}
 
 /-- **Laufer–Kløve Nonexistence Theorem for `k ≥ 5`**: no perfect `(n, k)`-Difference Triangle Set
 exists for any `k ≥ 5` and `n ≥ 1`. -/
-theorem not_isPerfectDTS_of_five_le {n k : Nat} (hk : 5 ≤ k) (hn : 1 ≤ n)
+theorem not_isPerfectDTS_of_5_le {n k : Nat} (hk : 5 ≤ k) (hn : 1 ≤ n)
     (A : Fin n → NormalizedRuler k) : ¬ IsPerfectDTS A := by
   intro hperf
   have h2 := universal_twoLayer_scope_lower_bound hk hn hperf
@@ -640,7 +640,7 @@ theorem sumOfLengths_lower_bound_k3 {n : Nat} {A : Fin n → NormalizedRuler 3}
   have hpoly : 6 * n * (6 * n + 1) + 2 * n * (2 * n + 1) = 8 * (5 * n ^ 2 + n) := by ring
   omega
 
-private def k4SmallSixPairs : Fin 6 → OrderedMarkPair 4
+private def k4Small6Pairs : Fin 6 → OrderedMarkPair 4
   | 0 => ⟨(0, 1), by decide⟩
   | 1 => ⟨(1, 2), by decide⟩
   | 2 => ⟨(2, 3), by decide⟩
@@ -648,7 +648,7 @@ private def k4SmallSixPairs : Fin 6 → OrderedMarkPair 4
   | 4 => ⟨(0, 2), by decide⟩
   | 5 => ⟨(2, 4), by decide⟩
 
-private theorem k4SmallSixPairs_injective : Function.Injective k4SmallSixPairs := by decide
+private theorem k4Small6Pairs_injective : Function.Injective k4Small6Pairs := by decide
 
 /-- **Proposition 9 (Master Inequality) of Shehadeh et al. (*IEEE Trans. Inf. Theory* 2025)**:
 every `(n, 4)`-DTS `A` satisfies `18 * n ^ 2 + 3 * n ≤ 2 * dtsSumOfLengths A`. -/
@@ -657,12 +657,12 @@ theorem two_mul_sumOfLengths_lower_bound_k4 {n : Nat} {A : Fin n → NormalizedR
     18 * n ^ 2 + 3 * n ≤ 2 * dtsSumOfLengths A := by
   have hinj_all : Function.Injective (dtsDiffAt A) := (dtsDiffAt_injective_iff A).2 hdts
   let SmallIdx := Fin n × Fin 6
-  let toSmall : SmallIdx → DTSDiffIndex n 4 := fun (r, t) => (r, k4SmallSixPairs t)
+  let toSmall : SmallIdx → DTSDiffIndex n 4 := fun (r, t) => (r, k4Small6Pairs t)
   have htoSmall_inj : Function.Injective toSmall := by
     rintro ⟨r₁, t₁⟩ ⟨r₂, t₂⟩ h
     injection h with hr hp
     subst hr
-    exact congrArg (fun x => (r₁, x)) (k4SmallSixPairs_injective hp)
+    exact congrArg (fun x => (r₁, x)) (k4Small6Pairs_injective hp)
   let fSmall : SmallIdx → Nat := fun x => dtsDiffAt A (toSmall x)
   have hfSmall_inj : Function.Injective fSmall := hinj_all.comp htoSmall_inj
   have hlow := two_mul_sum_distinct_pos hfSmall_inj (fun x => dtsDiffAt_pos A (toSmall x))
@@ -678,7 +678,7 @@ theorem two_mul_sumOfLengths_lower_bound_k4 {n : Nat} {A : Fin n → NormalizedR
           ((A r).marks 1 - (A r).marks 0) + ((A r).marks 2 - (A r).marks 1) +
           ((A r).marks 3 - (A r).marks 2) + ((A r).marks 4 - (A r).marks 3) +
           ((A r).marks 2 - (A r).marks 0) + ((A r).marks 4 - (A r).marks 2) := by
-      simp only [Fin.sum_univ_succ, fSmall, toSmall, k4SmallSixPairs, dtsDiffAt]
+      simp only [Fin.sum_univ_succ, fSmall, toSmall, k4Small6Pairs, dtsDiffAt]
       simp [Nat.add_assoc]
     rw [hexp]
     unfold NormalizedRuler.scope
@@ -735,19 +735,19 @@ private def k5AllPairs : Fin 15 → OrderedMarkPair 5
 
 private theorem k5AllPairs_injective : Function.Injective k5AllPairs := by decide
 
-private def k5OuterTwo : Fin 2 → OrderedMarkPair 5
+private def k5Outer2 : Fin 2 → OrderedMarkPair 5
   | 0 => ⟨(0, 1), by decide⟩
   | 1 => ⟨(4, 5), by decide⟩
 
-private theorem k5OuterTwo_injective : Function.Injective k5OuterTwo := by decide
+private theorem k5Outer2_injective : Function.Injective k5Outer2 := by decide
 
-private def k5NonCentralFour : Fin 4 → OrderedMarkPair 5
+private def k5NonCentral4 : Fin 4 → OrderedMarkPair 5
   | 0 => ⟨(0, 1), by decide⟩
   | 1 => ⟨(1, 2), by decide⟩
   | 2 => ⟨(3, 4), by decide⟩
   | 3 => ⟨(4, 5), by decide⟩
 
-private theorem k5NonCentralFour_injective : Function.Injective k5NonCentralFour := by decide
+private theorem k5NonCentral4_injective : Function.Injective k5NonCentral4 := by decide
 
 /-- **Universal `k = 5` Sum-of-Lengths Lower Bound**: every `(n, 5)`-DTS `A` satisfies
 `253 * n ^ 2 + 25 * n ≤ 18 * dtsSumOfLengths A`. -/
@@ -762,11 +762,11 @@ theorem sumOfLengths_lower_bound_k5 {n : Nat} {A : Fin n → NormalizedRuler 5}
   rw [hc15] at hall
   -- 2) `2 n` outer gaps `(0, 1), (4, 5)`
   let Idx2 := Fin n × Fin 2
-  let to2 : Idx2 → DTSDiffIndex n 5 := fun (r, t) => (r, k5OuterTwo t)
+  let to2 : Idx2 → DTSDiffIndex n 5 := fun (r, t) => (r, k5Outer2 t)
   have hto2_inj : Function.Injective to2 := by
     rintro ⟨r₁, t₁⟩ ⟨r₂, t₂⟩ h
     injection h with hr hp; subst hr
-    exact congrArg (fun x => (r₁, x)) (k5OuterTwo_injective hp)
+    exact congrArg (fun x => (r₁, x)) (k5Outer2_injective hp)
   let f2 : Idx2 → Nat := fun x => dtsDiffAt A (to2 x)
   have hf2_inj : Function.Injective f2 := hinj_all.comp hto2_inj
   have hlow2 := two_mul_sum_distinct_pos hf2_inj (fun x => dtsDiffAt_pos A (to2 x))
@@ -774,11 +774,11 @@ theorem sumOfLengths_lower_bound_k5 {n : Nat} {A : Fin n → NormalizedRuler 5}
   rw [hc2] at hlow2
   -- 3) `4 n` non-central gaps `(0, 1), (1, 2), (3, 4), (4, 5)`
   let Idx4 := Fin n × Fin 4
-  let to4 : Idx4 → DTSDiffIndex n 5 := fun (r, t) => (r, k5NonCentralFour t)
+  let to4 : Idx4 → DTSDiffIndex n 5 := fun (r, t) => (r, k5NonCentral4 t)
   have hto4_inj : Function.Injective to4 := by
     rintro ⟨r₁, t₁⟩ ⟨r₂, t₂⟩ h
     injection h with hr hp; subst hr
-    exact congrArg (fun x => (r₁, x)) (k5NonCentralFour_injective hp)
+    exact congrArg (fun x => (r₁, x)) (k5NonCentral4_injective hp)
   let f4 : Idx4 → Nat := fun x => dtsDiffAt A (to4 x)
   have hf4_inj : Function.Injective f4 := hinj_all.comp hto4_inj
   have hlow4 := two_mul_sum_distinct_pos hf4_inj (fun x => dtsDiffAt_pos A (to4 x))
@@ -813,13 +813,13 @@ theorem sumOfLengths_lower_bound_k5 {n : Nat} {A : Fin n → NormalizedRuler 5}
     have hexp2 :
         (∑ t : Fin 2, f2 (r, t)) =
           ((A r).marks 1 - (A r).marks 0) + ((A r).marks 5 - (A r).marks 4) := by
-      simp only [Fin.sum_univ_succ, f2, to2, k5OuterTwo, dtsDiffAt]
+      simp only [Fin.sum_univ_succ, f2, to2, k5Outer2, dtsDiffAt]
       simp
     have hexp4 :
         (∑ t : Fin 4, f4 (r, t)) =
           ((A r).marks 1 - (A r).marks 0) + ((A r).marks 2 - (A r).marks 1) +
           ((A r).marks 4 - (A r).marks 3) + ((A r).marks 5 - (A r).marks 4) := by
-      simp only [Fin.sum_univ_succ, f4, to4, k5NonCentralFour, dtsDiffAt]
+      simp only [Fin.sum_univ_succ, f4, to4, k5NonCentral4, dtsDiffAt]
       simp [Nat.add_assoc]
     rw [hexp15, hexp2, hexp4]
     unfold NormalizedRuler.scope

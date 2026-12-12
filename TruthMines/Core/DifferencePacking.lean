@@ -957,22 +957,26 @@ theorem ooc_of_boundedScopeDTS {n k maxScope N : Nat} {A : Fin n → NormalizedR
 abbrev DistinctBlockPair (bSize : Nat) : Type :=
   { p : Fin bSize × Fin bSize // p.1 ≠ p.2 }
 
-/-- A cyclic `(v, bSize, 1)`-Difference Family (arising as a Perfect Difference Family from base
-blocks): every nonzero residue `δ ∈ (ZMod v) \ {0}` has a unique representation `B r a - B r b`
-across all base blocks `r : Fin n` and distinct positions `a ≠ b`. -/
-def IsCyclicPerfectDifferenceFamily {n bSize : Nat} (v : Nat)
+/-- A cyclic `(v, bSize, 1)`-Difference Family over `ZMod v`: every nonzero residue
+`δ ∈ (ZMod v) \ {0}` has a unique modular representation `B r a - B r b` across all base blocks
+`r : Fin n` and distinct positions `a ≠ b`. (When the base blocks arise from a perfect `(n, k)`-DTS
+via `cyclicDifferenceFamily_of_perfectDTS`, their unreduced integer positive differences already
+partition `{1, …, (v - 1) / 2}` by `isPerfectDTS_iff_covers_interval`, so they form both a
+`(v, k + 1, 1)`-Perfect Difference Family in `ℕ` and a cyclic `(v, k + 1, 1)`-Difference Family in
+`ZMod v`.) -/
+def IsCyclicDifferenceFamily {n bSize : Nat} (v : Nat)
     (B : Fin n → Fin bSize → ZMod v) : Prop :=
   ∀ δ : ZMod v, δ ≠ 0 →
     ∃! idx : Fin n × DistinctBlockPair bSize,
       B idx.1 idx.2.1.1 - B idx.1 idx.2.1.2 = δ
 
-/-- **Perfect-DTS-to-Cyclic-PDF Theorem**: every perfect `(n, k)`-DTS `A` (`M = n k (k + 1) / 2`)
-induces a cyclic `(2 M + 1, k + 1, 1)` Perfect Difference Family in `ZMod (2 M + 1)` with base
-blocks `B r i = (A r).marks i`. -/
-theorem cyclicPDF_of_perfectDTS {n k : Nat} {A : Fin n → NormalizedRuler k}
+/-- **Perfect-DTS-to-Cyclic-DF Theorem**: every perfect `(n, k)`-DTS `A` (`M = n k (k + 1) / 2`)
+induces a cyclic `(2 M + 1, k + 1, 1)`-Difference Family in `ZMod (2 M + 1)` with base blocks
+`B r i = (A r).marks i`. -/
+theorem cyclicDifferenceFamily_of_perfectDTS {n k : Nat} {A : Fin n → NormalizedRuler k}
     (hperf : IsPerfectDTS A) :
     let v := 2 * dtsDifferenceCount n k + 1
-    IsCyclicPerfectDifferenceFamily v (fun r i => (((A r).marks i : Nat) : ZMod v)) := by
+    IsCyclicDifferenceFamily v (fun r i => (((A r).marks i : Nat) : ZMod v)) := by
   intro v δ hδ
   have hv_eq : v = 2 * dtsDifferenceCount n k + 1 := rfl
   let M := dtsDifferenceCount n k

@@ -11,7 +11,7 @@ public import TruthMines.DifferenceTriangleSets.WildKotzigCompositionAndHoscMemo
 public import TruthMines.DifferenceTriangleSets.OptimalK3ZeroExcessRecords
 
 /-!
-# Breakthrough `(9, 4)` Simultaneous Optimum, Perfect `(16, 4)`-DTS, and Machine-Checked HOSC `M = 4` Encoding Memory Limit
+# `(9, 4)` Simultaneous Optimum, Perfect `(16, 4)`-DTS, and HOSC `M = 4` Infinite-Family Encoding Memory Limit
 
 Pure-kernel certificates and extremal theorems for `k = 4` (`M = 4` in HOSC notation):
 
@@ -26,18 +26,19 @@ Pure-kernel certificates and extremal theorems for `k = 4` (`M = 4` in HOSC nota
    `IsSimultaneousOptimalDTS` by combining `scope_lower_bound_k4_odd` and
    `sumOfLengths_lower_bound_k4_odd`, together with its induced `(183, 5, 1)` Optical Orthogonal
    Code.
-2. **Low-Sum Perfect `(16, 4)`-DTS (`scope = 160`, `sum-of-lengths = 2337`)**:
+2. **Supporting Perfect `(16, 4)`-DTS (`scope = 160`, `sum-of-lengths = 2337`)**:
    We certify an explicit perfect `(16, 4)`-DTS (`excess d = 9` above Proposition 9's even-`L`
-   floor `2328`, improving on the suboptimal scope-`165` benchmark of `arXiv:2312.13415` and
-   `arXiv:2502.19517`, and distinct from Orden's December 2026 `(16, 4)` witness), inducing both a
-   cyclic `(321, 5, 1)` Perfect Difference Family and a `(321, 5, 1)` Optical Orthogonal Code.
-3. **First Machine-Checked Proof of the HOSC `M = 4` Infinite-Family Encoding Memory Limit**:
+   floor `2328`; cf. also Tyler Satchel Orden, Palomar Registry `PALOMAR-2026-12-07-000027`,
+   `https://palomar-registry.org/entry?id=PALOMAR-2026-12-07-000027&version=1`, which certifies a
+   perfect `(16, 4)`-DTS of sum-of-lengths `2333`), inducing both a cyclic `(321, 5, 1)`-Difference
+   Family and a `(321, 5, 1)` Optical Orthogonal Code.
+3. **Supporting Formalization of Proposition 10 of Shehadeh et al. (2025) (`M = 4` HOSC Limit)**:
    Instantiating our pure-kernel Wild–Kotzig–Turgeon `AGL(1, 𝔽₅)` iterated composition on the
    Khansefid / Shehadeh et al. (2025, Appendix H-C) zero-excess perfect `(10, 4)`-DTS (`scope =
-   100`, `sum-of-lengths = 915`) establishes Proposition 10 of Shehadeh et al. (2025) in Lean 4
-   for the first time: an infinite family of perfect `(L_m, 4)`-DTSs (`20 L_m + 1 = 201^(m + 1)`)
-   with exact HOSC `M = 4` encoding memory ratio
-   `9 / 11 + 6 / 1111 + 183 / (2222 * L_m)` converging from above to `9 / 11 + 6 / 1111`.
+   100`, `sum-of-lengths = 915`) formalizes Proposition 10 of Shehadeh et al. (2025): an infinite
+   family of perfect `(L_m, 4)`-DTSs (`20 L_m + 1 = 201^(m + 1)`) with exact HOSC `M = 4` encoding
+   memory ratio `9 / 11 + 6 / 1111 + 183 / (2222 * L_m)` converging from above to
+   `9 / 11 + 6 / 1111`.
 -/
 
 @[expose] public section
@@ -113,30 +114,30 @@ theorem certK4L16_valid : checkPerfectDTSWithSum 16 4 2337 certK4L16 = true := b
   decide
 
 /-- Existence of a perfect, scope-optimal `(16, 4)`-DTS of sum-of-lengths `2337`, inducing a cyclic
-`(321, 5, 1)` Perfect Difference Family and a `(321, 5, 1)` Optical Orthogonal Code. -/
+`(321, 5, 1)`-Difference Family and a `(321, 5, 1)` Optical Orthogonal Code. -/
 theorem exists_perfect_dts_16_4 :
     ∃ A : Fin 16 → NormalizedRuler 4,
       IsPerfectDTS A ∧
       IsOptimalScopeDTS A ∧
       dtsMaxScope A = 160 ∧
       dtsSumOfLengths A = 2337 ∧
-      IsCyclicPerfectDifferenceFamily 321 (fun r i => (((A r).marks i : Nat) : ZMod 321)) ∧
+      IsCyclicDifferenceFamily 321 (fun r i => (((A r).marks i : Nat) : ZMod 321)) ∧
       IsOpticalOrthogonalCode 321 5 (fun r => rulerCodeword 321 (A r)) := by
   rcases exists_perfectDTS_with_sum_of_checkPerfectDTSWithSum certK4L16_valid with ⟨A, hperf, hsum⟩
   have hM : dtsDifferenceCount 16 4 = 160 := by decide
   have hscope : dtsMaxScope A = 160 :=
     (dtsMaxScope_eq_of_isPerfectDTS (by decide) (by decide) hperf).trans hM
-  have hpdf :
-      IsCyclicPerfectDifferenceFamily 321 (fun r i => (((A r).marks i : Nat) : ZMod 321)) := by
+  have hcdf :
+      IsCyclicDifferenceFamily 321 (fun r i => (((A r).marks i : Nat) : ZMod 321)) := by
     have hv : 2 * dtsDifferenceCount 16 4 + 1 = 321 := by decide
     rw [← hv]
-    exact cyclicPDF_of_perfectDTS hperf
+    exact cyclicDifferenceFamily_of_perfectDTS hperf
   have hooc : IsOpticalOrthogonalCode 321 5 (fun r => rulerCodeword 321 (A r)) := by
     have hbd : IsBoundedScopeDTS 160 A := by
       rw [← hM]
       exact hperf
     exact ooc_of_boundedScopeDTS hbd (by decide)
-  exact ⟨A, hperf, isOptimalScopeDTS_of_isPerfectDTS hperf, hscope, hsum, hpdf, hooc⟩
+  exact ⟨A, hperf, isOptimalScopeDTS_of_isPerfectDTS hperf, hscope, hsum, hcdf, hooc⟩
 
 /-! ## 3. Machine-Checked HOSC `M = 4` Infinite-Family Memory Theorem (`9/11 + 6/1111`) -/
 
