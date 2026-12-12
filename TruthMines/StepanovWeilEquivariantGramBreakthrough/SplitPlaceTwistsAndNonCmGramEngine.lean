@@ -1,4 +1,5 @@
 import TruthMines.ArtinDedekindGramBarriers.GaloisGramAndIcosahedralBarriers
+import TruthMines.ArtinGRHStepanovBarriers.FixedEmbeddingAndCompositumBarriers
 import Mathlib.Analysis.Matrix.PosDef
 import Mathlib.Analysis.InnerProductSpace.Projection.Basic
 import Mathlib.Analysis.InnerProductSpace.Projection.FiniteDimensional
@@ -7,13 +8,14 @@ import Mathlib.RingTheory.Ideal.Operations
 /-!
 # Non-CM Partner-Embedding Gram Determinants, Fischer–Poincaré Cofactor Cancellation, and Split-Place CRT Twists
 
-This module formalizes the core non-CM Gram-determinant, greedy Poincaré spreading, cofactor
-baseline-cancellation, and split-place local-twist breakthrough mechanisms of Alpöge's L-function
-framework (cf. Rubinstein, *An outline of the shortened proof of the Riemann Hypothesis*, v1.5.7,
-§§6, 8, 9, 13, 14, and Rubinstein et al., *Forty-one statements and a missing definition*, §12),
-directly resolving the non-CM central-conjugation barrier of
-`TruthMines.ErhCmTwoScaleAndNonCmBarriers` and the `ord ζ_L = 4` Galois-orbit conjugate dipole
-barrier `Θ_blind = ![0, -1, 1, 1, 0]` of `TruthMines.ArtinDedekindGramBarriers`:
+This module formalizes the non-CM Gram-determinant, greedy Poincaré spreading, cofactor
+baseline-cancellation, and conditional split-place local-twist reduction mechanisms of Alpöge's
+L-function framework (cf. Rubinstein, *An outline of the shortened proof of the Riemann Hypothesis*,
+v1.5.7, §§6, 8, 9, 13, 14, and Rubinstein et al., *Forty-one statements and a missing definition*,
+§12), addressing the non-CM central-conjugation barrier of
+`TruthMines.ErhCmTwoScaleAndNonCmBarriers` and conditionally reducing elimination of the
+`ord ζ_L = 4` Galois-orbit conjugate dipole barrier `Θ_blind = ![0, -1, 1, 1, 0]` of
+`TruthMines.ArtinDedekindGramBarriers` to asymmetric `(n 1, n 2)` split-place twist inequalities:
 
 1. **Non-CM Partner-Embedding Algebraic Gram Identity & Cross-Gram Cauchy–Schwarz**
    (`noncm_partner_gram_det_eq`, `hermitian_posSemidef_det_le_det_add`,
@@ -41,23 +43,31 @@ barrier `Θ_blind = ![0, -1, 1, 1, 0]` of `TruthMines.ArtinDedekindGramBarriers`
    group translate above that floor whenever `(1 - η)(1 + κ) < 1`, and proves exact cancellation of
    any non-negative cofactor baseline `h ≥ 0` (`m * rem ≤ 7 E + 4 δ / D`) once `D / 2 ≤ n ≤ D`
    together with sharpness failure whenever negative cofactor baselines `h < 0` are permitted.
-4. **Fixed-Determinant Product-Formula Dichotomy & Split-Place CRT Breakthrough on `A₅`**
+4. **Conditional Product-Formula Dichotomy, Algebraic CRT Congruence & Split-Place Reduction on `A₅`**
    (`covariant_determinant_orbit_collapse_despite_place_twists`,
     `noncovariant_seed_single_embedding_concentration`,
+    `noncovariant_seed_integer_order_nonneg_of_subquantum_error`,
     `crt_comaximal_split_place_fixed_determinant`,
     `goldenInteger_eleven_split_bezout`,
-    `icosahedral_split_place_twist_eliminates_poles`; `rh-outline.pdf` §§6, 8, 14):
+    `icosahedral_split_place_twist_eliminates_poles`,
+    `icosahedral_quartic_pole_passes_split_place_twists`; `rh-outline.pdf` §§6, 8, 14):
    - On a `Γ`-covariant determinant family, even arbitrary place-dependent local twist bounds
      `localTwistBound w i` that capture the full archimedean baseline collapse onto the
      `Gal(ℚ(χ)/ℚ)`-orbit sum `∑_{γ ∈ Γ} n(γ • i)`.
-   - Breaking `Γ`-covariance of the evaluation seed `X ∈ M_{μ × ν}(R)` via Chinese Remainder Theorem
-     interpolation across comaximal split prime powers `I_plus^k` and `I_minus^k` produces **one
-     single fixed matrix `X` and one single fixed determinant `H_tilde = det G(X) ∈ R`** matching
-     independent target and baseline determinants modulo `I_plus^k` and `I_minus^k` (certified in
-     `ℤ[φ]` at the split prime `11 = (3 + φ)(4 - φ)`), isolating a single character order `n(i₀)`
-     and eliminating the `ord ζ_L = 4` `A₅` dipole `Θ_blind = ![0, -1, 1, 1, 0]` as well as all
-     poles on `A₅` up to `ord ζ_L ≤ 5` (under any `0 ≤ α_lo < α_hi`) and at arbitrary `ord ζ_L`
-     (under single-branch concentration `α_lo = 0 < α_hi`).
+   - Conditionally on single-embedding archimedean upper bounds (`htarget`, `haux`), the global
+     product-formula inequality (`hpf`), and local baseline capture (`hbase_capture`) with strict
+     sub-quantum error `δ + ∑ γ, err γ < α`, a non-covariant seed isolates `0 ≤ n(i₀)`.
+   - Algebraically, Chinese Remainder Theorem interpolation across comaximal split prime powers
+     `I_plus^k` and `I_minus^k` produces one matrix `X` whose Gram determinant `det G(X) ∈ R` is
+     simultaneously congruent to `det G(M_plus) mod I_plus^k` and `det G(M_minus) mod I_minus^k`
+     (with comaximality certified in `ℤ[φ]` at `11 = (3 + φ)(4 - φ)`), while the analytic
+     archimedean and baseline-capture hypotheses on `X` remain separate unproved inputs.
+   - On `A₅`, assuming `IsA5RationalOrbitNonneg n` (which explicitly includes `0 ≤ n 3`),
+     `IsA5MonomialNonneg n`, and asymmetric `(n 1, n 2)` twist inequalities refutes the conjugate
+     dipole `Θ_blind = ![0, -1, 1, 1, 0]` and forces `0 ≤ n i` across `ord ζ_L ≤ 5` (or arbitrary
+     `ord ζ_L` when `α_lo = 0 < α_hi`); conversely, `a5RationalQuarticPole = ![1, 1, 1, -1, 0]`
+     passes all non-negative `(n 1, n 2)` twist tests and requires independent `0 ≤ n 3`
+     justification.
 -/
 
 set_option autoImplicit false
@@ -66,6 +76,7 @@ set_option relaxedAutoImplicit false
 namespace TruthMines.StepanovWeilEquivariantGramBreakthrough
 
 open TruthMines.ArtinDedekindGramBarriers
+open TruthMines.ArtinGRHStepanovBarriers
 open Matrix
 open scoped BigOperators InnerProductSpace Matrix ComplexOrder
 
@@ -762,11 +773,13 @@ theorem covariant_determinant_orbit_collapse_despite_place_twists
     rfl
   linarith [hchain, hexp]
 
-/-- **Non-Covariant Seed Single-Embedding Order Concentration**:
-when an evaluation seed in `E` breaks `Γ`-covariance so that the distinguished embedding `γ₀ : Γ`
-carries `archLogMag γ₀ ≤ h_base γ₀ + α * n(i₀) + err γ₀` while all other embeddings `γ ≠ γ₀` carry
-holomorphic auxiliary baselines `archLogMag γ ≤ h_base γ + err γ`, the Product Formula on that
-**single fixed determinant** cancels `∑ γ, h_base γ` identically and isolates `α * n(i₀)` alone. -/
+/-- **Conditional Non-Covariant Seed Single-Embedding Order Concentration**:
+**given** the analytic hypotheses that an evaluation seed breaks `Γ`-covariance so the distinguished
+embedding `γ₀ : Γ` satisfies `archLogMag γ₀ ≤ h_base γ₀ + α * n(i₀) + err γ₀` (`htarget`), all
+other embeddings `γ ≠ γ₀` satisfy `archLogMag γ ≤ h_base γ + err γ` (`haux`), the global product
+formula `∑ w, localTwistBound w ≤ ∑ γ, archLogMag γ` (`hpf`) holds, and the local twist bounds
+capture the baseline `(∑ γ, h_base γ) - δ ≤ ∑ w, localTwistBound w` (`hbase_capture`), the baseline
+`∑ γ, h_base γ` cancels identically and isolates `-(δ + ∑ γ, err γ) ≤ α * n(i₀)`. -/
 theorem noncovariant_seed_single_embedding_concentration
     {Γ ι Places : Type*} [Fintype Γ] [DecidableEq Γ] [Fintype Places]
     (archLogMag h_base err : Γ → ℝ) (localTwistBound : Places → ℝ)
@@ -796,15 +809,42 @@ theorem noncovariant_seed_single_embedding_concentration
     linarith [hsplit_lhs, hsplit_base, hsplit_err, htarget, hrest]
   linarith [hbase_capture, hpf, hub_all]
 
-/-- **Chinese Remainder Theorem Split-Place Fixed-Determinant Construction**:
+/-- **Conditional Integer Order Non-Negativity under Sub-Quantum Total Error**:
+under all hypotheses of `noncovariant_seed_single_embedding_concentration` together with `0 < α`
+and the strict sub-quantum error threshold `δ + ∑ γ : Γ, err γ < α`, integrality of `n i₀ : ℤ`
+upgrades `-(δ + ∑ γ, err γ) ≤ α * n i₀` to `0 ≤ n i₀`. -/
+theorem noncovariant_seed_integer_order_nonneg_of_subquantum_error
+    {Γ ι Places : Type*} [Fintype Γ] [DecidableEq Γ] [Fintype Places]
+    (archLogMag h_base err : Γ → ℝ) (localTwistBound : Places → ℝ)
+    (γ₀ : Γ) (i₀ : ι) (α δ : ℝ) (n : ι → ℤ)
+    (hα : 0 < α)
+    (herr : δ + ∑ γ : Γ, err γ < α)
+    (htarget : archLogMag γ₀ ≤ h_base γ₀ + α * (n i₀ : ℝ) + err γ₀)
+    (haux : ∀ γ : Γ, γ ≠ γ₀ → archLogMag γ ≤ h_base γ + err γ)
+    (hpf : (∑ w : Places, localTwistBound w) ≤ ∑ γ : Γ, archLogMag γ)
+    (hbase_capture : (∑ γ : Γ, h_base γ) - δ ≤ ∑ w : Places, localTwistBound w) :
+    0 ≤ n i₀ := by
+  have hconc :=
+    noncovariant_seed_single_embedding_concentration archLogMag h_base err localTwistBound
+      γ₀ i₀ α δ n htarget haux hpf hbase_capture
+  have hgt_neg_one_real : (-1 : ℝ) < (n i₀ : ℝ) := by
+    nlinarith [hconc, herr, hα]
+  have hgt_neg_one_int : (-1 : ℤ) < n i₀ := by
+    exact_mod_cast hgt_neg_one_real
+  omega
+
+/-- **Algebraic Chinese Remainder Theorem Split-Place Determinant Congruence**:
 for **any** commutative ring `R`, ring endomorphism `conjMap : R →+* R`, comaximal ideals
 `I_plus, I_minus : Ideal R` (`IsCoprime I_plus I_minus`, e.g. split primes above `ℓ` in `𝓞_E`)
 stabilized by `conjMap` (in particular for `conjMap = RingHom.id R` on totally real `E = ℚ(√5)`),
-valuation exponent `k : ℕ`, and target/baseline evaluation matrices `M_plus, M_minus : Matrix μ ν R`,
-there exists **one single fixed matrix** `X : Matrix μ ν R` whose single fixed Gram determinant
+valuation exponent `k : ℕ`, and input matrices `M_plus, M_minus : Matrix μ ν R`, there exists a
+single matrix `X : Matrix μ ν R` whose algebraic Gram determinant
 `H_tilde = (algebraicGramMatrix conjMap X).det ∈ R` simultaneously satisfies
 `H_tilde - (algebraicGramMatrix conjMap M_plus).det ∈ I_plus ^ k` and
-`H_tilde - (algebraicGramMatrix conjMap M_minus).det ∈ I_minus ^ k`. -/
+`H_tilde - (algebraicGramMatrix conjMap M_minus).det ∈ I_minus ^ k`.
+(Note: this theorem is purely algebraic; controlling the archimedean norm and baseline capture of
+`X` as required by `noncovariant_seed_single_embedding_concentration` requires separate analytic
+estimates.) -/
 theorem crt_comaximal_split_place_fixed_determinant {R μ ν : Type*} [CommRing R]
     [Fintype μ] [Fintype ν] [DecidableEq ν]
     (conjMap : R →+* R) (I_plus I_minus : Ideal R)
@@ -887,18 +927,18 @@ theorem goldenInteger_eleven_split_bezout {R : Type*} [CommRing R] (φ : R)
          (4 - φ) * (-8 + 2 * φ), Ideal.mem_span_singleton.mpr ⟨-8 + 2 * φ, rfl⟩,
          hbez⟩
 
-/-- **Icosahedral (`A₅`) Split-Place Asymmetric Twist Breakthrough**:
+/-- **Conditional Icosahedral (`A₅`) Split-Place Asymmetric Twist Dipole Reduction**:
 1. For **any** strictly asymmetric split-place weights `0 ≤ α_lo < α_hi`:
    - the `ord ζ_L = 4` Galois-orbit conjugate dipole `Θ_blind = ![0, -1, 1, 1, 0]` of
-     `a5_galois_dipole_barrier_at_zetaOrder_four` violates split-place non-negativity
-     (`α_hi * (-1) + α_lo * 1 < 0`);
-   - combining `IsA5MonomialNonneg n`, `IsA5RationalOrbitNonneg n`,
-     `0 ≤ α_hi * n 1 + α_lo * n 2`, and `0 ≤ α_lo * n 1 + α_hi * n 2` eliminates **all** poles
-     across every `n : Fin 5 → ℤ` with `heilbronnZetaOrder a5CharacterSystem n ≤ 5` (upgrading
-     `a5_monomial_and_rational_orbit_eliminates_poles_le_three` past `ord ζ_L = 4` and `5`).
-2. Under single-branch split-place concentration (`α_lo = 0 < α_hi`), combining
-   `IsA5RationalOrbitNonneg n` with `0 ≤ α_hi * n 1` and `0 ≤ α_hi * n 2` eliminates **all** poles
-   (`∀ i : Fin 5, 0 ≤ n i`) at **arbitrary** `heilbronnZetaOrder a5CharacterSystem n ∈ ℤ`. -/
+     `a5_galois_dipole_barrier_at_zetaOrder_four` violates the `(n 1, n 2)` split-place twist
+     inequality (`α_hi * (-1) + α_lo * 1 < 0`);
+   - **conditionally** on `IsA5MonomialNonneg n`, `IsA5RationalOrbitNonneg n` (which explicitly
+     requires `0 ≤ n 0`, `0 ≤ n 1 + n 2`, `0 ≤ n 3`, `0 ≤ n 4`),
+     `0 ≤ α_hi * n 1 + α_lo * n 2`, and `0 ≤ α_lo * n 1 + α_hi * n 2`, every `n : Fin 5 → ℤ` with
+     `heilbronnZetaOrder a5CharacterSystem n ≤ 5` satisfies `0 ≤ n i` for all `i : Fin 5`.
+2. Conditionally on `IsA5RationalOrbitNonneg n` (including `0 ≤ n 3`) and single-branch `(n 1, n 2)`
+   inequalities `0 ≤ α_hi * n 1` and `0 ≤ α_hi * n 2` (`0 < α_hi`), `0 ≤ n i` holds for all
+   `i : Fin 5` at arbitrary `heilbronnZetaOrder a5CharacterSystem n ∈ ℤ`. -/
 theorem icosahedral_split_place_twist_eliminates_poles :
     (∀ {α_lo α_hi : ℝ}, 0 ≤ α_lo → α_lo < α_hi →
       (let n_blind : Fin 5 → ℤ := ![0, -1, 1, 1, 0]
@@ -959,6 +999,34 @@ theorem icosahedral_split_place_twist_eliminates_poles :
     · exact hn2
     · exact hr3
     · exact hr4
+
+/-- **Independence of Rational Quartic `χ₄`-Positivity from `(n 1, n 2)` Split-Place Twists**:
+the base-field-zero rational quartic pole `a5RationalQuarticPole = ![1, 1, 1, -1, 0]`
+(`a5_fixed_embedding_rational_quartic_pole_barrier`) satisfies `IsA5MonomialNonneg`, has
+`n 1 = n 2 = 1`, and passes **both** `(n 1, n 2)` split-place twist inequalities
+`0 ≤ α_hi * n 1 + α_lo * n 2` and `0 ≤ α_lo * n 1 + α_hi * n 2` for every `0 ≤ α_lo, α_hi`, while
+violating `IsA5RationalOrbitNonneg` specifically at `n 3 = -1 < 0`. Consequently, `(n 1, n 2)`
+split-place twists resolve only the conjugate `(χ_{3a}, χ_{3b})` dipole `![0, -1, 1, 1, 0]`;
+excluding `a5RationalQuarticPole` requires an independent `0 ≤ n 3` certification (such as unshifted
+Weil–Schur positivity in `icosahedral_equivariant_gram_breaks_all_three_barriers` or quintic
+subfield Dedekind-zeta non-vanishing `n 0 + n 3 = 0` in
+`icosahedral_monomial_quintic_sextic_nonvanishing_eliminates_poles`). -/
+theorem icosahedral_quartic_pole_passes_split_place_twists :
+    IsA5MonomialNonneg a5RationalQuarticPole ∧
+    (∀ (α_lo α_hi : ℝ), 0 ≤ α_lo → 0 ≤ α_hi →
+      0 ≤ α_hi * (a5RationalQuarticPole 1 : ℝ) + α_lo * (a5RationalQuarticPole 2 : ℝ) ∧
+      0 ≤ α_lo * (a5RationalQuarticPole 1 : ℝ) + α_hi * (a5RationalQuarticPole 2 : ℝ)) ∧
+    a5RationalQuarticPole 3 = -1 ∧
+    ¬ IsA5RationalOrbitNonneg a5RationalQuarticPole := by
+  refine ⟨?_, ?_, rfl, ?_⟩
+  · intro m
+    fin_cases m <;> decide
+  · intro α_lo α_hi hlo hhi
+    dsimp [a5RationalQuarticPole]
+    push_cast
+    exact ⟨by linarith, by linarith⟩
+  · unfold IsA5RationalOrbitNonneg a5RationalQuarticPole
+    decide
 
 end SplitPlaceTwistsAndIcosahedralElimination
 

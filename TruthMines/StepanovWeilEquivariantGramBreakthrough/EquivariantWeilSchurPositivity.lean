@@ -31,8 +31,9 @@ missing definition*, §12, pages 15–16):
    - `(a)` pointwise isotypic non-negativity `∀ i : ι, 0 ≤ w i`;
    - `(b)` positive-semidefiniteness of the `|G| × |G|` Weil correspondence operator
      `∀ c : G → ℂ, 0 ≤ (∑_{g, h ∈ G} conj(c g) * f_w(g⁻¹ h) * c h).re`;
-   - `(c)` realization of `f_w(u) = ⟪v, act(u) v⟫_ℂ` as a cyclic unitary `G`-equivariant Gram
-     pairing on a finite-dimensional complex Euclidean space `EuclideanSpace ℂ Ω`.
+   - `(c)` realization of `f_w(u) = ⟪v, act(u) v⟫_ℂ` as a diagonal unitary matrix coefficient
+     (without any cyclicity requirement) on a finite-dimensional complex Euclidean space
+     `EuclideanSpace ℂ Ω`.
 3. **Simultaneous Resolution of All Three Icosahedral (`A₅`) Stepanov / Compositum Barriers**
    (`icosahedral_schur_convolution`,
     `icosahedral_equivariant_weil_positivity_tfae`,
@@ -279,7 +280,8 @@ vector `w : ι → ℝ`, the following three conditions are equivalent:
    (positive-semidefinite `|G| × |G|` Weil correspondence operator on `ℂ[G]`);
 3. `∃ (Ω : Type) (_ : Fintype Ω) (act : Representation ℂ G (EuclideanSpace ℂ Ω)) (v : EuclideanSpace ℂ Ω),`
    `act` is isometric and `∀ u : G, spectralClassKernel sys w u = ⟪v, act u v⟫_ℂ`
-   (finite-dimensional cyclic unitary `G`-equivariant Gram realizability). -/
+   (finite-dimensional diagonal unitary matrix-coefficient realizability, without a cyclicity
+   condition). -/
 theorem equivariant_weil_schur_positivity_tfae {G ι : Type} [Group G] [Fintype G]
     [Fintype ι] [DecidableEq ι]
     (sys : OrthonormalCharacterSystem G ι)

@@ -22,9 +22,10 @@ real icosahedral (`A₅`) Artin holomorphy frontier over `ℚ` for Route C of Le
 2. `NonCmPartnerGramFischerCofactorAndSplitPlaceResolution`: non-CM partner-embedding algebraic Gram
    determinant identity and bijective partner Archimedean product bound (removing CM complex
    conjugation commutation), Fischer block-Gram basis completion, baseline-subtraction cofactor
-   cancellation `m * rem ≤ 7 * E + 4 * δ / D`, and pairwise-comaximal CRT split-place single-embedding
-   seed assembly over `ℤ[φ]` above `p = 11` eliminating both `Θ_blind = ![0, -1, 1, 1, 0]` and
-   `a5RationalQuarticPole = ![1, 1, 1, -1, 0]`.
+   cancellation `m * rem ≤ 7 * E + 4 * δ / D`, and the conditional `(n 1, n 2)` split-place twist
+   reduction refuting the Galois-blind conjugate dipole `Θ_blind = ![0, -1, 1, 1, 0]` under
+   `IsA5RationalOrbitNonneg` (while proving that `a5RationalQuarticPole = ![1, 1, 1, -1, 0]` passes
+   both `(n 1, n 2)` twist tests and requires independent `0 ≤ n 3` certification).
 3. `IcosahedralComplexMonomialSubfieldNonvanishingReduction`: simultaneous non-vanishing of the
    quintic (`n 0 + n 3 = 0`) and sextic (`n 0 + n 4 = 0`) subfield Dedekind zetas under full
    class-field-theory monomial Hecke non-negativity (`IsA5MonomialNonneg n`) forces `0 ≤ n i` for all
@@ -137,9 +138,11 @@ theorem icosahedralEquivariantWeilSchurThreeBarrierResolution_proved :
 
 /-- Non-CM partner-embedding algebraic Gram determinant engine (`σ(det((X.map conjMap)ᵀ X)) =
 det((X.map (partnerEmbedding conjMap σ))ᴴ (X.map σ))`), Cholesky-free cross-Gram determinant bound,
-baseline-subtraction cofactor cancellation `m * rem ≤ 7 * E + 4 * δ / D`, and split-place twist
-elimination of both the Galois-blind conjugate dipole `![0, -1, 1, 1, 0]` and the rational quartic
-base-zero pole `![1, 1, 1, -1, 0]`. -/
+baseline-subtraction cofactor cancellation `m * rem ≤ 7 * E + 4 * δ / D`, and conditional
+`(n 1, n 2)` split-place twist reduction refuting the Galois-blind conjugate dipole
+`![0, -1, 1, 1, 0]` under `IsA5RationalOrbitNonneg` (paired with the sharpness fact that
+`a5RationalQuarticPole = ![1, 1, 1, -1, 0]` passes all non-negative `(n 1, n 2)` twist tests and
+requires independent `0 ≤ n 3` certification). -/
 @[open_question, search_keys "ExtendedRiemannHypothesis" "ArtinHolomorphy" "StepanovMethod"]
 def NonCmPartnerGramFischerCofactorAndSplitPlaceResolution : Prop :=
   (∀ (E μ ν : Type) [CommRing E] [Fintype μ] [Fintype ν] [DecidableEq ν]
@@ -155,7 +158,7 @@ def NonCmPartnerGramFischerCofactorAndSplitPlaceResolution : Prop :=
     c ≤ n * (h - m * rem + E) →
     D * (h - 3 * E) ≤ c + 2 * δ →
     m * rem ≤ 7 * E + 4 * δ / D) ∧
-  (    (∀ {α_lo α_hi : ℝ}, 0 ≤ α_lo → α_lo < α_hi →
+  ((∀ {α_lo α_hi : ℝ}, 0 ≤ α_lo → α_lo < α_hi →
       (let n_blind : Fin 5 → ℤ := ![0, -1, 1, 1, 0]
        α_hi * (n_blind 1 : ℝ) + α_lo * (n_blind 2 : ℝ) < 0) ∧
       (∀ n : Fin 5 → ℤ,
@@ -170,11 +173,18 @@ def NonCmPartnerGramFischerCofactorAndSplitPlaceResolution : Prop :=
         IsA5RationalOrbitNonneg n →
         0 ≤ α_hi * (n 1 : ℝ) →
         0 ≤ α_hi * (n 2 : ℝ) →
-        ∀ i : Fin 5, 0 ≤ n i))
+        ∀ i : Fin 5, 0 ≤ n i)) ∧
+  (IsA5MonomialNonneg a5RationalQuarticPole ∧
+    (∀ (α_lo α_hi : ℝ), 0 ≤ α_lo → 0 ≤ α_hi →
+      0 ≤ α_hi * (a5RationalQuarticPole 1 : ℝ) + α_lo * (a5RationalQuarticPole 2 : ℝ) ∧
+      0 ≤ α_lo * (a5RationalQuarticPole 1 : ℝ) + α_hi * (a5RationalQuarticPole 2 : ℝ)) ∧
+    a5RationalQuarticPole 3 = -1 ∧
+    ¬ IsA5RationalOrbitNonneg a5RationalQuarticPole)
 
 theorem nonCmPartnerGramFischerCofactorAndSplitPlaceResolution_proved :
     NonCmPartnerGramFischerCofactorAndSplitPlaceResolution := by
-  refine ⟨?_, ?_, icosahedral_split_place_twist_eliminates_poles⟩
+  refine ⟨?_, ?_, icosahedral_split_place_twist_eliminates_poles,
+    icosahedral_quartic_pole_passes_split_place_twists⟩
   · intro E μ ν _ _ _ _ conjMap σ X
     exact ⟨noncm_partner_gram_det_eq conjMap σ X,
       noncm_partner_gram_archimedean_bound conjMap σ X⟩
