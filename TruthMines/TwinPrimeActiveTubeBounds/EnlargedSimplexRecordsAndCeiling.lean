@@ -12,8 +12,10 @@ polynomial certificates (`SimplexPolynomials.lean`):
    Certifies via a symmetric degree-`10` polynomial `certOnePoly` on `R_2` that
    `(A_3 φ)(u) ≥ (1 / 10) φ(u)` and `φ(u) ≥ 958 > 0` across `R_2`, proving
    `M_{3, ε} ≤ 2 - (1 - ε) / 10 < 2` for **all** `0 ≤ ε < 1` (sharpening Polymath8b Proposition 6.5's
-   `M_{3, ε} ≤ (3 / 2) log 5 ≈ 2.41416` and proving that Polymath8b Theorem 3.2 cannot reach
-   `DHL[3, 2]` / `H_1 ≤ 6` for any `ε ∈ [0, 1)`, even assuming full GEH `θ = 1`).
+   `M_{3, ε} ≤ (3 / 2) log 5 ≈ 2.41416` and blocking the Polymath8b Theorem 3.12 enlarged-simplex
+   criterion `M_{3, ε} > 2 / θ` for `m = 1`, under its `EH`/`GEH` restrictions, across all
+   `ε ∈ [0, 1)` even at `θ = 1`; note that Polymath8b Theorem 3.2(xii) instead obtains `DHL[3, 2]`
+   under `GEH` via Theorems 3.14–3.15).
 2. **New Lower Bound on `M_{3, ε}` (`enlargedMaynardConstant_two_ge_activeTube`,
    `enlargedMaynardConstant_two_record`)**:
    Certifies via a symmetric quartic `certTwoPoly` on `R_2` that for all `1 / 3 ≤ ε < 1`,
@@ -100,8 +102,10 @@ theorem enlargedMaynardConstant_two_le_universal {eps : ℝ}
   linarith
 
 /-- **Strict Parity-Threshold Obstruction on `M_{3, ε}` Across All `0 ≤ ε < 1`**:
-For every `ε ∈ [0, 1)`, `M_{3, ε} < 2`, ruling out `DHL[3, 2]` from Polymath8b Theorem 3.2 at
-every enlargement parameter `ε ∈ [0, 1)` even under `θ = 1`. -/
+For every `ε ∈ [0, 1)`, `M_{3, ε} < 2`, blocking the Polymath8b Theorem 3.12 enlarged-simplex
+criterion `M_{3, ε} > 2 / θ` (`m = 1`, under its `EH`/`GEH` restrictions) at every enlargement
+parameter `ε ∈ [0, 1)` even at `θ = 1` (whereas Polymath8b Theorem 3.2(xii) obtains `DHL[3, 2]`
+under `GEH` via Theorems 3.14–3.15). -/
 theorem enlargedMaynardConstant_two_lt_two {eps : ℝ}
     (heps_lo : 0 ≤ eps) (heps_hi : eps < 1) :
     enlargedMaynardConstant 2 eps < 2 := by

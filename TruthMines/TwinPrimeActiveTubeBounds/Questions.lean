@@ -23,8 +23,10 @@ namespace TruthMines.TwinPrimeActiveTubeBounds
 
 /-- **Universal `k = 3` Enlarged-Simplex Parity Ceiling Across All `0 ≤ ε < 1`**:
 `M_{3, ε} ≤ 2 - (1 - ε) / 10 < 2` for every `ε ∈ [0, 1)`, sharpening Polymath8b Proposition 6.5's
-`(3 / 2) log 5 ≈ 2.41416` and proving that Polymath8b Theorem 3.2 cannot reach `DHL[3, 2]` for
-any `ε ∈ [0, 1)` even under full `GEH` (`θ = 1`). -/
+`(3 / 2) log 5 ≈ 2.41416` and blocking the Polymath8b Theorem 3.12 enlarged-simplex criterion
+`M_{3, ε} > 2 / θ` (`m = 1`, with its `EH`/`GEH` restrictions) for every `ε ∈ [0, 1)` even at
+`θ = 1` (note that Polymath8b Theorem 3.2(xii) instead obtains `DHL[3, 2]` under `GEH` via
+Theorems 3.14–3.15). -/
 @[open_question, search_keys "Polymath8b" "enlarged simplex" "M_{3,epsilon}" "parity threshold" "bounded gaps between primes"]
 def EnlargedMaynardThreeUniversalCeiling : Prop :=
   ∀ eps : ℝ, 0 ≤ eps → eps < 1 →
