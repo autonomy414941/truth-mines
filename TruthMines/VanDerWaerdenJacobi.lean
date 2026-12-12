@@ -58,6 +58,12 @@ The three successive factors for 3, 4 and 5 colours are (2551, 229, 43),
 Kim’s 3121 by twisting the quintic character modulo 631. For six colours
 reuse the cubic block on the four-colour bound, except at length 28
 where we use the sextic block of period 1447 on the five-colour bound.
+
+The last two blocks already work at length 27. For every `k ≥ 27`,
+`five_colours_of_four` and `six_colours_of_four` multiply any strict
+four-colour lower bound by 3155 and 1447 × 3155, respectively. This
+improves the factors 3121 and 1447 × 3121 used for length 27 in Kim,
+Table 3. The length-27 statement takes the four-colour bound as input.
 -/
 
 @[expose] public section
@@ -66,7 +72,7 @@ namespace TruthMines.VanDerWaerdenJacobi
 
 open VanDerWaerdenSeventeen
 open VanDerWaerdenFiveColours (cubic_block_fourteen quartic_block_fourteen
-  block_fourteen cyclicCheck_sound mask)
+  block_fourteen block_seventeen)
 
 private theorem add_colour {r k n q : ℕ} (base : n < W r k)
     (block : Polychromatic q (r+1) k) (hq : 0 < q) : q*n < W (r+1) k :=
@@ -94,23 +100,8 @@ theorem three_colours_seventeen : 795827944815 < W 3 17 :=
 theorem four_colours_seventeen : 1035372156204315 < W 4 17 :=
   add_colour three_colours_seventeen quartic_block (by decide)
 
-/-- The period-139 block of [PR #196](https://github.com/tomato414941/truth-mines/pull/196),
-specified by orbit representatives for multiplication by 42. -/
-private def orbitMasks (c : ℕ) : ℕ :=
-  let reps : List ℕ := match c with
-    | 0 => [1, 8, 11, 23, 26, 36, 49, 62, 69]
-    | 1 => [2, 6, 7, 17, 22, 43, 52, 65, 72]
-    | 2 => [5, 12, 14, 15, 34, 39, 41, 55, 59]
-    | 3 => [9, 24, 28, 33, 46, 68, 78, 82, 85]
-    | 4 => [0, 3, 4, 13, 18, 21, 25, 31, 56, 66, 75]
-    | _ => []
-  mask (reps.flatMap fun i => [i, (42*i)%139, (96*i)%139])
-
-private theorem quintic_seventeen : Polychromatic 139 5 17 :=
-  cyclicCheck_sound (w := orbitMasks) (by decide) (by decide) (by decide +kernel)
-
 theorem five_colours_seventeen : 143916729712399785 < W 5 17 :=
-  add_colour four_colours_seventeen quintic_seventeen (by decide)
+  add_colour four_colours_seventeen block_seventeen (by decide)
 
 theorem six_colours_seventeen : 17260689216082135365 < W 6 17 :=
   add_pair four_colours_seventeen cubic_block (by decide)
@@ -145,10 +136,26 @@ theorem three_colours_twenty_eight : 341523290928562480 < W 3 28 :=
 theorem four_colours_twenty_eight : 12653096405612311321520 < W 4 28 :=
   add_colour three_colours_twenty_eight quartic_twenty_eight (by decide)
 
+private theorem extend_block {q h j k : ℕ} (hj : j ≤ k) (p : Polychromatic q h j) :
+    Polychromatic q h k := by
+  obtain ⟨f, periodic, hit⟩ := p
+  refine ⟨f, periodic, ?_⟩
+  intro a d hd c
+  obtain ⟨i, hi, e⟩ := hit a d hd c
+  exact ⟨i, lt_of_lt_of_le hi hj, e⟩
+
+theorem five_colours_of_four {n k : ℕ} (hk : 27 ≤ k) (base : n < W 4 k) :
+    3155*n < W 5 k :=
+  add_colour base (extend_block hk quintic_twenty_seven) (by decide)
+
+theorem six_colours_of_four {n k : ℕ} (hk : 27 ≤ k) (base : n < W 4 k) :
+    1447*(3155*n) < W 6 k :=
+  add_colour (five_colours_of_four hk base) (extend_block hk sextic_twenty_seven) (by decide)
+
 theorem five_colours_twenty_eight : 39920519159706842219395600 < W 5 28 :=
-  add_colour four_colours_twenty_eight quintic_twenty_eight (by decide)
+  five_colours_of_four (by decide) four_colours_twenty_eight
 
 theorem six_colours_twenty_eight : 57764991224095800691465433200 < W 6 28 :=
-  add_colour five_colours_twenty_eight sextic_twenty_eight (by decide)
+  six_colours_of_four (by decide) four_colours_twenty_eight
 
 end TruthMines.VanDerWaerdenJacobi

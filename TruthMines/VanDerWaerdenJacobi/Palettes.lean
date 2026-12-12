@@ -5,7 +5,7 @@ public import TruthMines.VanDerWaerdenFiveColours.Bases
 /-!
 # Character blocks for the multicolour bounds
 
-The plain blocks are from Kim, arXiv:2610.32000, §5. At length 28 we
+The plain blocks are from Kim, arXiv:2610.32000, §5. At lengths 27 and 28 we
 also use a five-label block of period 3155. It uses the character of
 order five modulo 631, subtracting the argument modulo five.
 -/
@@ -117,15 +117,15 @@ theorem quartic_twenty_eight : Polychromatic 37049 4 28 :=
     (by decide) (by decide +kernel))
     (certify (by decide) (by decide +kernel) (by decide +kernel)) (by decide)
 
-theorem quintic_twenty_eight : Polychromatic 3155 5 28 :=
+theorem quintic_twenty_seven : Polychromatic 3155 5 27 :=
   twist_block (check_sound (p := 631) (g := 3) (n := 10) (w := quinticTwenty)
     (by decide) (by decide +kernel))
     (certify (by decide) (by decide +kernel) (by decide +kernel)) (by decide) (by decide) (by decide)
 
-private noncomputable def sexticTwentyEight := rows (by_elab return table 1447 6 3)
+private noncomputable def sexticTwentySeven := rows (by_elab return table 1447 6 3)
 
-theorem sextic_twenty_eight : Polychromatic 1447 6 28 :=
-  plain (check_sound (p := 1447) (g := 3) (n := 11) (w := sexticTwentyEight)
+theorem sextic_twenty_seven : Polychromatic 1447 6 27 :=
+  plain (check_sound (p := 1447) (g := 3) (n := 11) (w := sexticTwentySeven)
     (by decide) (by decide +kernel))
     (certify (by decide) (by decide +kernel) (by decide +kernel)) (by decide)
 
