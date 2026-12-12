@@ -9,8 +9,8 @@ constant `D(C_n^r)` of finite homocyclic groups, its complete prime-power expone
 combining Olson's group-ring barrier with sharpened Chinese-remainder multiplicity-exempt rewiring
 (`sharpenedRankThreshold P Q = 9 * (2 * (P * Q) + 1 - P - Q) - 1`, strictly improving Theorem 1.1
 of Gao–Geroldinger–Wang–Zeng `arXiv:2611.24775v5` across every non-prime-power exponent `n`), and
-the five-halves linear rank bound `R_{2k} = 5 * k` for odd `k ≥ 3`, alongside open low-rank and
-linear-rank frontier questions.
+the five-halves linear rank bound `R_{2k} = 5 * k` for odd `k ≥ 3`, alongside the open sub-`3n`
+linear-rank counterexample threshold question.
 -/
 
 set_option autoImplicit false
@@ -79,14 +79,6 @@ theorem oddDoubleStarLeafLinearDavenportBound_proved :
   fun _ _ hk hodd hr => admitsZeroSumFree_odd_double_star_leaf hk hodd hr
 
 /-! ## Open next questions in the vein -/
-
-/-- **The Rank-Two Homocyclic Davenport Conjecture (`D(C_n^2) = 2n - 1`)**:
-Does the classical equality `D(C_n^2) = 2 * (n - 1) + 1 = 2 * n - 1` hold for every integer
-`n ≥ 2` (known for prime powers by Olson and up to small composite orders, and equivalent to Olson's
-rank-two conjecture for arbitrary finite abelian groups `C_{n_1} ⊕ C_{n_2}`)? -/
-@[open_question, search_keys "Davenport constant C_n plus C_n" "D(C_n^2) = 2n - 1" "rank two Davenport constant"]
-def CompositeRankTwoDavenportConjecture : Prop :=
-  ∀ n : ℕ, 2 ≤ n → VanEmdeBoasKruyswijkAt n 2
 
 /-- **Uniform Linear-in-Exponent Counterexample Rank Threshold for All Non-Prime-Powers**:
 Does there exist an absolute constant `C ≥ 1` such that for every non-prime-power integer `n ≥ 6`,

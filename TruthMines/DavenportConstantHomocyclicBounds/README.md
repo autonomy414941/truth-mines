@@ -13,8 +13,8 @@ Theorem 1.1) across every non-prime-power exponent $n = PQ$ ($\gcd(P, Q) = 1$, $
    `primePowerBarrier_of_counterexample`):
    Constructing the finite characteristic-$p$ convolution group algebra $\mathbb{F}_p[G]$ from
    first principles and proving the augmentation-nilpotency ceiling
-   $\prod_{i=1}^L (1 - g_i) \ne 0 \implies L \le \sum_j (p^{k_j} - 1)$ over any finite abelian
-   $p$-group, we establish $D(C_{p^k}^r) = r(p^k - 1) + 1$ for every prime power $n = p^k$ and
+   $\prod_{i=1}^L (1 - g_i) \ne 0 \implies L \le r(p^k - 1)$ over every homocyclic $p$-group
+   $C_{p^k}^r$, we establish $D(C_{p^k}^r) = r(p^k - 1) + 1$ for every prime power $n = p^k$ and
    every rank $r \ge 1$. Consequently, any counterexample to the van Emde Boas–Kruyswijk formula
    forces $n$ to admit coprime factors $P, Q > 1$ with $n = PQ$.
 
@@ -63,5 +63,5 @@ Theorem 1.1) across every non-prime-power exponent $n = PQ$ ($\gcd(P, Q) = 1$, $
   (`completeExponentDichotomy_vanEmdeBoasKruyswijk`), and the odd-double $5k$ Star-Leaf bound
   (`admitsZeroSumFree_odd_double_star_leaf`).
 - `Questions.lean`: Registers the settled refutation, dichotomy, sharpened composite bound, and
-  odd-double linear bound together with open rank-two and sub-$3n$ rank-threshold questions in
-  `TruthMines.Frontier`.
+  odd-double linear bound together with the open sub-$3n$ linear-rank counterexample threshold
+  question in `TruthMines.Frontier`.
