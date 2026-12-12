@@ -113,11 +113,11 @@ def checkPairs (accepts : Fin 18 → Fin 18 → Bool) (a : Fin 18 → ZMod q) : 
 
 private instance primeSeventeen : Fact (Nat.Prime 17) := ⟨by decide⟩
 
-private noncomputable def hole : OrthogonalArray (ZMod 17 × ZMod 17) 17 18 :=
+noncomputable def hole : OrthogonalArray (ZMod 17 × ZMod 17) 17 18 :=
   fieldProjectiveOA (E := ZMod 17) (Equiv.refl (Fin 17)) (fun s : Fin 16 => (s.succ : Fin 17))
     (fun s => Fin.succ_ne_zero s) (Fin.succ_injective 16)
 
-private lemma hole_zero (c : Fin 18) : hole.entry (0,0) c = 0 := by
+lemma hole_zero (c : Fin 18) : hole.entry (0,0) c = 0 := by
   revert c
   decide +kernel
 
