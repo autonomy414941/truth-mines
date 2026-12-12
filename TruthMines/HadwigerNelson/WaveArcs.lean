@@ -201,20 +201,20 @@ def cost (S : Finset ℝ) (w t x : ℝ) : ℝ := sweep (locked S w t x)
 theorem cost_symm (S : Finset ℝ) (w t x : ℝ) :
     cost S w (3 / 4 - t) (w - x) = cost S w t x := sweep_locked_symm S w t x
 
-private theorem cost_three {S : Finset ℝ} {w t x : ℝ} (ht : 1 / 4 ≤ t) (ht' : t ≤ 1 / 2)
+theorem blocked_three {S : Finset ℝ} {w t x : ℝ} (ht : 1 / 4 ≤ t) (ht' : t ≤ 1 / 2)
     (hx : 867 / 1000 ≤ w - x) :
-    cost S w t x ≤ sweep (Hit S (π + arccos x) (π + arcsin t)) +
+    sweep (blocked S w t x) ≤ sweep (Hit S (π + arccos x) (π + arcsin t)) +
       sweep (Hit S (π - arcsin (1 / 2 - t)) (π - arccos x)) +
       sweep (Hit S (arcsin (3 / 4 - t)) (arccos (w - x))) := by
-  refine (sweep_mono (locked_meas S w t x) (((hit_meas ..).or (hit_meas ..)).or (hit_meas ..))
-    (fun θ h => blocked_arcs ht ht' hx h.1)).trans ?_
+  refine (sweep_mono (measurable_blocked S measurable_const measurable_const measurable_const measurable_id) (((hit_meas ..).or (hit_meas ..)).or (hit_meas ..))
+    (fun θ h => blocked_arcs ht ht' hx h)).trans ?_
   exact (sweep_or ((hit_meas ..).or (hit_meas ..)) (hit_meas ..)).trans
     (add_le_add_left (sweep_or (hit_meas ..) (hit_meas ..)) _)
 
-theorem cost_le {S : Finset ℝ} {w t x : ℝ} (ht : 1 / 4 ≤ t) (ht' : t ≤ 1 / 2)
+theorem blocked_le {S : Finset ℝ} {w t x : ℝ} (ht : 1 / 4 ≤ t) (ht' : t ≤ 1 / 2)
     (hx : 867 / 1000 ≤ w - x) :
-    cost S w t x ≤ S.card * price w t x := by
-  refine (cost_three ht ht' hx).trans ?_
+    sweep (blocked S w t x) ≤ S.card * price w t x := by
+  refine (blocked_three ht ht' hx).trans ?_
   unfold price span
   rw [mul_add, mul_add]
   apply add_le_add
@@ -224,6 +224,15 @@ theorem cost_le {S : Finset ℝ} {w t x : ℝ} (ht : 1 / 4 ≤ t) (ht' : t ≤ 1
         sweep_hit_le S (π - arcsin (1 / 2 - t)) (π - arccos x)
   · rw [neg_sub]
     exact sweep_hit_le ..
+
+theorem cost_blocked (S : Finset ℝ) (w t x : ℝ) :
+    cost S w t x ≤ sweep (blocked S w t x) :=
+  sweep_mono (locked_meas S w t x) (by fun_prop) (fun _ h => h.1)
+
+theorem cost_le {S : Finset ℝ} {w t x : ℝ} (ht : 1 / 4 ≤ t) (ht' : t ≤ 1 / 2)
+    (hx : 867 / 1000 ≤ w - x) :
+    cost S w t x ≤ S.card * price w t x := by
+  exact (cost_blocked S w t x).trans (blocked_le ht ht' hx)
 
 theorem cost_save {S : Finset ℝ} {w t x L : ℝ} (ht : 1 / 4 ≤ t) (ht' : t ≤ 1 / 2)
     (hx : 867 / 1000 ≤ w - x) (hL : L ≤ span t x) :
@@ -236,7 +245,7 @@ theorem cost_save {S : Finset ℝ} {w t x L : ℝ} (ht : 1 / 4 ≤ t) (ht' : t �
   have hc := sweep_hit_le S (arcsin (3 / 4 - t)) (arccos (w - x))
   have hd := mul_le_mul_of_nonneg_left (le_max_left (arcsin t - arccos x) 0)
     (Nat.cast_nonneg (α := ℝ) S.card)
-  refine (cost_three ht ht' hx).trans ?_
+  refine ((cost_blocked S w t x).trans (blocked_three ht ht' hx)).trans ?_
   unfold price span
   rw [neg_sub]
   linarith

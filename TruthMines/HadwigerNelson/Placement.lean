@@ -153,7 +153,7 @@ theorem sweep_neg {p : ℝ → Prop} (hp : Periodic p turn) :
 def starRow (S : Finset ℝ) (w t : ℝ) : ℝ :=
   ∫ x in (0 : ℝ)..w, sweep (hazard S w t x)
 
-private theorem abs_sweep (p : ℝ → Prop) : |sweep p| ≤ turn := by
+theorem abs_sweep (p : ℝ → Prop) : |sweep p| ≤ turn := by
   simpa only [sweep, one_mul, sub_zero, abs_of_pos turn_pos] using
     (abs_interval (a := 0) (b := turn) (f := fun θ => flag (p θ)) (fun _ => abs_flag _))
 
