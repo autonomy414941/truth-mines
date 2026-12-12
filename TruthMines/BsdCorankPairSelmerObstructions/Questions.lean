@@ -3,27 +3,35 @@ import TruthMines.Frontier
 import TruthMines.BsdCorankPairSelmerObstructions.UnconditionalCorankPairShaAndClassRank
 
 /-!
-# Open Questions and Settled Refutations on BSD Corank-`2` Selmer Obstructions
+# Open Questions and Settled Refutations on BSD Selmer Obstructions
 
 This module records:
 1. Two **settled** `@[open_question]` refutations proved purely in Lean's kernel:
-   - `twoSelmerCorankPairForcesFourCoveringLift_false`: Refutes the conjecture that a `2`-Selmer
-     corank-`2` diagonal family `(P, q)` with everywhere locally soluble diagonal two-covering
-     must always lift to an adelic `4`-covering (`E_{25715}` vs `E_{2035}`).
-   - `dasDeMondalUncorrectedEightRankFormula_false`: Refutes the uncorrected multi-prime `8`-rank
-     formula of Das–De–Mondal (`arXiv:2604.23482v1`, Theorem 1.2 / Eq. (4.11)) via the `4`-prime
-     Waterhouse counterexample `E_{3790603195}` (`P₀ = 284345`, `q₁ = 13331`).
+   - `twoSelmerCorankPairForcesFourCoveringLift_false`: Refutes the hypothesis that everywhere
+     local solubility of the diagonal `2`-covering `(185, 185)` for `congruentCurve 25715`
+     (`25715 = 185 * 139`) forces a bad-supported adelic Cassels tangent-plane lift under
+     `FirstTangentLiftAt` and `GaussianTangentLiftAt` over `ℝ × ℚ_[2] × ℚ_[5] × ℚ_[37]`.
+   - `dasDeMondalTheoremOneTwoClassCongruence_false`: Refutes Theorem 1.2 of Das–De–Mondal
+     (`arXiv:2604.23482v1`, p. 3) via the `4`-prime congruent-number counterexample
+     `t = 4`, `(p₁, p₂, p₃, p₄) = (5, 13, 101, 109)` (`P* = 715585`), `q* = 131`
+     (`n* = 93741635`), checking all prime, `𝔽₂`-matrix-rank, Legendre-residue, `2`-covering
+     `Sha[2]`-finiteness, congruent-number, and Gauss reduced-form class-number congruence
+     hypotheses (`h(-93741635) = 2336 ≡ 32 (mod 64)` vs. `h(-715585) = 480 ≡ 32 (mod 64)`).
 2. Open Birch–Swinnerton-Dyer and `Sha[2^∞]_div` frontier questions stated directly on
    `WeierstrassCurve.LSeries`, `(congruentCurve n).toAffine.Point`, and `AdelicTwoCoveringSoluble`.
 -/
+
+set_option autoImplicit false
 
 namespace TruthMines.BsdCorankPairSelmerObstructions
 
 open TruthMines WeierstrassCurve
 
-/-- **Refuted Hypothesis**: Does everywhere local solubility of the diagonal `2`-covering `(P, P)`
-for a `2`-Selmer corank-`2` congruent number curve `E_{P q}` (`P = 185`, `q = 139`) guarantee the
-existence of a bad-supported adelic `4`-covering lift over `ℝ × ℚ_[2] × ℚ_[5] × ℚ_[37]`? -/
+/-- **Refuted Hypothesis**: Does everywhere local solubility of the diagonal `2`-covering
+`(185, 185)` on `congruentCurve 25715` (`25715 = 185 * 139`) guarantee the existence of a
+bad-supported adelic tangent-plane lift (`FirstTangentLiftAt` at `(1, 1, 18)` and
+`GaussianTangentLiftAt` at `(-11, 8)` with `d₁, d₃` supported on `{±1, 2, 5, 37, 139}`) over
+`ℝ × ℚ_[2] × ℚ_[5] × ℚ_[37]`? -/
 @[open_question, search_keys "congruent number 25715" "Cassels second descent" "4-Selmer" "Das De Mondal"]
 def twoSelmerCorankPairForcesFourCoveringLift : Prop :=
   ∀ [Fact (Nat.Prime 2)] [Fact (Nat.Prime 5)] [Fact (Nat.Prime 37)],
@@ -64,49 +72,56 @@ theorem twoSelmerCorankPairForcesFourCoveringLift_false :
   rcases h hAdelic with ⟨sgn₁, sgn₃, a₂, a₅, a₃₇, a₁₃₉, b₂, b₅, b₃₇, b₁₃₉, d₁, d₃, hd₁, hd₃, hL⟩
   exact hObs d₁ d₃ hd₁ hd₃ hL
 
-/-- **Refuted Hypothesis (Das–De–Mondal Theorem 1.2 / Eq. (4.11))**:
-Does `(q / P)_4 * (-1)^{(U_P + V_P - 1)/4} = -1` (without the Waterhouse sign factor `(-1)^{|v|}`)
-force `congruentCurve (P * q)` to have Mordell–Weil rank `0` (only `2`-torsion rational points)? -/
-@[open_question, search_keys "Das De Mondal" "2604.23482" "8-rank" "2-class group" "congruent number"]
-def dasDeMondalUncorrectedEightRankFormula : Prop :=
-  ∀ (P U V q : ℤ),
-    IsPrimaryGaussian U V →
-    U ^ 2 + V ^ 2 = P →
-    primaryQuarticSign U V = false →
+/-- **Refuted Claim (Das–De–Mondal Theorem 1.2, `arXiv:2604.23482v1`, p. 3)**:
+For every even `t ≥ 2`, pairwise distinct primes `p₁, …, p_t ≡ 5 (mod 8)`, and prime
+`q ≡ 3 (mod 8)` distinct from `p_i` (`P = ∏ p_i`, `n = P q`) satisfying
+(a) `rank_{𝔽₂}(A_P) = t - 1`,
+(b) `(p_i / q) = 1` for all `i`, and
+(c) finiteness of the `2`-covering `Sha[2]` torsor classes `AdelicShaTwoTorsorClasses n`,
+does `n` being a congruent number (`IsCongruentNumber n`) imply
+`h(-n) ≡ h(-P) + 2^(t + 1) (mod 2^(t + 2))`? -/
+@[open_question, search_keys "Das De Mondal" "2604.23482" "Theorem 1.2" "2-class group" "congruent number"]
+def dasDeMondalTheoremOneTwoClassCongruence : Prop :=
+  ∀ (t : ℕ) (primes : Fin t → ℕ) (hp : ∀ i : Fin t, (primes i).Prime) (q : ℕ) (hq : q.Prime),
+    Even t →
+    2 ≤ t →
+    Function.Injective primes →
+    (∀ i : Fin t, primes i % 8 = 5) →
     q % 8 = 3 →
-    (q : ZMod 37) ^ 9 = -1 →
-    ∀ pt : (congruentCurve (P * q)).toAffine.Point,
-      IsTwoTorsionPoint pt
+    (∀ i : Fin t, primes i ≠ q) →
+    (dasDeMondalMatrix primes hp).rank = t - 1 →
+    (∀ i : Fin t, @legendreSym q ⟨hq⟩ (primes i : ℤ) = 1) →
+    let P : ℕ := (Finset.univ : Finset (Fin t)).prod primes
+    let n : ℕ := P * q
+    (AdelicShaTwoTorsorClasses (n : ℤ)).Finite →
+    IsCongruentNumber n →
+    imagQuadFormClassNumber n ≡ imagQuadFormClassNumber P + 2 ^ (t + 1) [MOD 2 ^ (t + 2)]
 
-theorem dasDeMondalUncorrectedEightRankFormula_false :
-    ¬ dasDeMondalUncorrectedEightRankFormula := by
+theorem dasDeMondalTheoremOneTwoClassCongruence_false :
+    ¬ dasDeMondalTheoremOneTwoClassCongruence := by
   intro h
-  have hP := counterexampleP_primary_gaussian
-  have hq := quarticResidue_counterexampleQ₁_neg
-  have htor := h counterexampleP 461 (-268) counterexampleQ₁ hP.1 hP.2.1 hP.2.2 hq.1 hq.2.2.2.2.2.2.2.1
-  rw [← counterexampleN₁_eq] at htor
-  rcases freeRankPair_counterexampleN₁ with ⟨P₁, P₂, hIndep⟩
-  have hP₁_tor : P₁ + P₁ = 0 := htor P₁
-  obtain ⟨h2, _⟩ := hIndep 2 0 (by rw [two_zsmul, zero_zsmul, add_zero]; exact hP₁_tor)
-  omega
+  rcases dasDeMondal_theorem_one_two_counterexample_verified with
+    ⟨ht_ev, ht_ge, hinj, hmod5, hq_p, hq_m, hne_q, hrank, hleg, hsha_fin, hcong, _, hnot_cong⟩
+  exact hnot_cong (h 4 minCounterexamplePrimes minCounterexamplePrimes_prime_and_mod_eight.1
+    131 hq_p ht_ev ht_ge hinj hmod5 hq_m hne_q hrank hleg hsha_fin hcong)
 
-/-- **Open Problem 1 (Unconditional Rank `0` and `Sha[2] ≅ (ℤ/2ℤ)²` for `E_{25715}`)**:
-Every rational point on `congruentCurve 25715` is `2`-torsion, so the entire `2`-Selmer
-corank-`2` kernel collapses into `Sha(E_{25715} / ℚ)[2]`. -/
+/-- **Open Problem 1 (Unconditional Rank `0` for `E_{25715}`)**:
+Every rational point on `congruentCurve 25715` is `2`-torsion, so the soluble adelic `2`-covering
+`(185, 185)` represents a non-trivial `2`-covering `Sha[2]` torsor class. -/
 @[open_question, search_keys "congruent number 25715" "Birch Swinnerton-Dyer" "Tate-Shafarevich" "4-Selmer"]
 def congruentCurveTwoFiveSevenOneFiveRankZero : Prop :=
   ∀ pt : (congruentCurve 25715).toAffine.Point, IsTwoTorsionPoint pt
 
 /-- **Open Problem 2 (Analytic BSD Non-Vanishing for `E_{25715}`)**:
 The Hasse–Weil `L`-series of `congruentCurve 25715` does not vanish at `s = 1`, matching its
-second-descent (`4`-Selmer) annihilation. -/
+bad-supported tangent-plane lift obstruction. -/
 @[open_question, search_keys "WeierstrassCurve.LSeries" "25715" "Birch and Swinnerton-Dyer conjecture"]
 def congruentCurveTwoFiveSevenOneFiveLSeriesNonzero : Prop :=
   (congruentCurve 25715).LSeries 1 ≠ 0
 
-/-- **Open Problem 3 (Unconditional Rank `0` for the Twin Counterexample `E_{414859355}`)**:
-Every rational point on `congruentCurve 414859355` is `2`-torsion, confirming that the
-Waterhouse-corrected `8`-rank `r₈(-414859355) = 1` forces `Sha[2] ≅ (ℤ/2ℤ)²` and rank `0`. -/
+/-- **Open Problem 3 (Unconditional Rank `0` for `E_{414859355}`)**:
+Every rational point on `congruentCurve 414859355` is `2`-torsion, so its everywhere locally
+soluble diagonal `2`-covering `(284345, 284345)` defines a non-trivial `Sha[2]` torsor class. -/
 @[open_question, search_keys "414859355" "2-class group" "8-rank" "congruent number" "Tate-Shafarevich"]
 def congruentCurveFourOneFourEightFiveNineThreeFiveFiveRankZero : Prop :=
   ∀ pt : (congruentCurve 414859355).toAffine.Point, IsTwoTorsionPoint pt

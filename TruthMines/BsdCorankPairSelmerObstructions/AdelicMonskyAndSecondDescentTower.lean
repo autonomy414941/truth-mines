@@ -34,15 +34,17 @@ biquadratic coverings of `congruentCurve n : WeierstrassCurve ℚ`:
    (`cassels_tangent_even_val_outside_bad_primes`) showing that **no odd prime outside `2 P q`**
    (even primes dividing `z₁`!) can appear with odd valuation on any primitive integral solution.
 
-3. **Complete Adelic `4`-Selmer Annihilation in Selmer Corank Two**:
-   Whereas the rank-two curve `congruentCurve (185 * 11)` (`n = 2035`) admits the surviving adelic
-   `4`-Selmer lift `(10, 22)` witnessed by `(1, 4, 19, 3)`, its twin corank-two curve
-   `congruentCurve (185 * 139)` (`n = 25715`, identical Monsky matrix and identical corank-two
-   adelic `2`-Selmer group) has **zero** surviving adelic `4`-Selmer lifts over
-   `{ℝ, ℚ_[2], ℚ_[5], ℚ_[37]}` (`no_adelicFourCoveringLift_corankPair_obstructed`): local square
-   classes at `ℚ_[5]` and `ℚ_[37]` translate the biquadratic characters `(139 / 5)₄ = -1` and
-   `(139 / 37)₄ = -1` into contradictory mod-two parity equations `1 ≡ 0 (mod 2)`, killing all
-   divisible Tate–Shafarevich lifts of `C_{185, 185}` directly over `ℝ × ∏ ℚ_[ℓ]`.
+3. **Adelic Tangent-Plane Lift Separation on `E_{2035}` vs. `E_{25715}`**:
+   Whereas `congruentCurve (185 * 11)` (`n = 2035`, proved in
+   `UnconditionalCorankPairShaAndClassRank.lean` to have Mordell–Weil rank `≥ 2`) admits the
+   surviving bad-supported adelic tangent-plane lift `(d₁, d₃) = (10, 22)` witnessed by
+   `(1, 4, 19, 3)`, its companion diagonal-soluble curve `congruentCurve (185 * 139)` (`n = 25715`,
+   sharing `AdelicTwoCoveringSoluble 25715 185 185`) admits **zero** bad-supported adelic
+   tangent-plane lifts (`FirstTangentLiftAt` at `(1, 1, 18)` and `GaussianTangentLiftAt` at
+   `(-11, 8)` with `d₁, d₃` supported on `{±1, 2, 5, 37, 139}`) over `{ℝ, ℚ_[2], ℚ_[5], ℚ_[37]}`
+   (`no_adelicFourCoveringLift_corankPair_obstructed`): local square classes at `ℚ_[5]` and
+   `ℚ_[37]` translate the biquadratic characters `(139 / 5)₄ = -1` and `(139 / 37)₄ = -1` into
+   contradictory mod-two parity equations `1 ≡ 0 (mod 2)` on `C_{185, 185}`.
 -/
 
 namespace TruthMines.BsdCorankPairSelmerObstructions
@@ -4063,12 +4065,12 @@ theorem padicThirtySeven_parity_of_lifts [Fact (Nat.Prime 37)]
       (by simpa [s₁] using hsq_s1)
   exact ⟨hb₅_eq, hxor_eq⟩
 
-/-- **Complete Adelic Second-Descent Obstruction for the Twin Corank-`2` Curve `E_{185 * 139}`**:
-there exist no squarefree bad-supported parameters `(d₁, d₃)` (`2, 5, 37, 139`) such that the
-canonical `4`-covering lifts `FirstTangentLiftAt` and `GaussianTangentLiftAt` are simultaneously
-soluble over `ℝ`, `ℚ_[2]`, `ℚ_[5]`, and `ℚ_[37]`. Consequently, `Sel^4` drops strictly below
-`(ℤ/2ℤ)^2` on `E_{25715}` despite sharing the exact `2`-Selmer corank `2` and identical
-`2`-Selmer/global-root-number/local-Tamagawa profile with `E_{2035}`. -/
+/-- **Adelic Tangent-Plane Lift Obstruction on `C_{185, 185}` for `E_{185 * 139}`**:
+there exist no squarefree bad-supported parameters `(d₁, d₃)` (supported on `{±1, 2, 5, 37, 139}`)
+such that the tangent-plane `4`-covering predicates `FirstTangentLiftAt` at `(1, 1, 18)` and
+`GaussianTangentLiftAt` at `(-11, 8)` are simultaneously soluble over `ℝ`, `ℚ_[2]`, `ℚ_[5]`, and
+`ℚ_[37]`, even though the underlying diagonal two-covering `(185, 185)` is everywhere locally
+soluble (`AdelicTwoCoveringSoluble 25715 185 185`). -/
 theorem no_adelicFourCoveringLift_corankPair_obstructed
     [Fact (Nat.Prime 2)] [Fact (Nat.Prime 5)] [Fact (Nat.Prime 37)]
     {sgn₁ sgn₃ a₂ a₅ a₃₇ a₁₃₉ b₂ b₅ b₃₇ b₁₃₉ : Bool}

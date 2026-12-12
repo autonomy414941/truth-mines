@@ -11,18 +11,25 @@ This module proves:
    quartic sign `(-1)^{(U + V - 1)/4}` (captured by `primaryQuarticSign U V := decide ((U + V) % 8 = 5)`)
    is an exact group homomorphism under Gaussian multiplication `(U₁, V₁) * (U₂, V₂)`.
 
-2. **Refutation of the Uncorrected Multi-Prime `8`-Rank Formula (Das–De–Mondal Eq. (4.11) / Theorem 1.2)**:
+2. **Even-Weight Waterhouse Splitting Family (`P₀ = 284345`, `n₁ = 3790603195`)**:
    For `P₀ = 5 * 29 * 37 * 53 = 284345` (`P₀ = 461² + (-268)²`, `primaryQuarticSign 461 (-268) = false`),
-   the Waterhouse splitting `(P_v, P_v') = (185, 1537)` has witness `2 * 107² = 1537 * 3² + 185 * 7²`
-   with Jacobi sign `(107 / 284345) = -1`. Consequently, for `q₁ = 13331 ≡ 3 (mod 8)` and
-   `n₁ = 3790603195 = P₀ * q₁`:
-   - The naive Das–De–Mondal product `(q₁ / P₀)_4 * (-1)^{(U_P + V_P - 1)/4}` equals `(-1) * (+1) = -1`.
-   - Yet `congruentCurve 3790603195` unconditionally admits **two `ℤ`-independent infinite-order
-     rational points** (`freeRankPair_counterexampleN₁`), coming from the `(P₀, P₀)` witness
-     `(25, 4, 13339, 13323)` and the `(1537, 185)` witness `(2667, 4, 185 * 199, 1537 * 67)`.
-   - Conversely, for the twin `q₂ = 1459 ≡ 3 (mod 8)` and `n₂ = 414859355 = P₀ * q₂`, the naive
-     product equals `(+1) * (+1) = +1`, yet the diagonal two-covering `(P₀, P₀)` is everywhere
-     locally soluble (`adelicTwoCoveringSoluble_counterexampleN₂`).
+   the Waterhouse splitting `(P_v, P_v') = (185, 1537)` has even prime-factor weight `|v| = 2`, so
+   `(-1 / P_v)_4 = (-1 / 5)_4 * (-1 / 37)_4 = (-1) * (-1) = +1` (in contrast to `t = 2`, `|v| = 1`,
+   where `(-1 / P_v)_4 = -1`). For `q₁ = 13331 ≡ 3 (mod 8)` and `n₁ = 3790603195 = P₀ * q₁`:
+   - Both sides of Eq. (4.11) of Das–De–Mondal (`(q₁ / P₀)_4 = (-1 / P_v)_4 * (x / P₀)`) equal `-1`,
+     while the Case (a) proof of Theorem 1.2 on p. 13 treats `(-1 / P_v)_4` as `-1` across the
+     `{P_v, P_v'} ≡ {1, 9} (mod 16)` subcases.
+   - `congruentCurve 3790603195` unconditionally admits **two `ℤ`-independent infinite-order
+     rational points** (`freeRankPair_counterexampleN₁`, Mordell–Weil rank `≥ 2`), coming from the
+     `(P₀, P₀)` witness `(25, 4, 13339, 13323)` and the `(1537, 185)` witness
+     `(2667, 4, 185 * 199, 1537 * 67)`.
+   - Conversely, for `q₂ = 1459 ≡ 3 (mod 8)` and `n₂ = 414859355 = P₀ * q₂`, `(q₂ / P₀)_4 = +1`
+     and the diagonal two-covering `(P₀, P₀)` is everywhere locally soluble
+     (`adelicTwoCoveringSoluble_counterexampleN₂`).
+   (The full machine-checked class-number counterexample refuting Das–De–Mondal Theorem 1.2,
+   including its prime, `𝔽₂`-matrix-rank, Legendre-residue, `2`-covering `Sha[2]`-finiteness, and
+   reduced-form class-number congruence hypotheses/conclusion, is completed in
+   `ReducedFormClassNumbers.lean` and `UnconditionalCorankPairShaAndClassRank.lean`.)
 -/
 
 namespace TruthMines.BsdCorankPairSelmerObstructions
@@ -349,9 +356,9 @@ theorem not_inTwoTorsionKummerImage_of_fst_pos {n : ℤ} (hn : 0 < n)
     rw [hval] at hfst
     exact ratSquareClassOf_neg_ne_pos (Int.cast_pos.mpr hn) ha_pos hfst
 
-/-- **Unconditional Rank `≥ 2` on the Counterexample Curve `E_{3790603195}`**:
-despite Das–De–Mondal's uncorrected formula predicting `r₈(-3790603195) = 0`, `congruentCurve 3790603195`
-unconditionally contains two `ℤ`-independent infinite-order rational points. -/
+/-- **Unconditional Rank `≥ 2` on the Even-Weight Waterhouse Curve `E_{3790603195}`**:
+`congruentCurve 3790603195` unconditionally contains two `ℤ`-independent infinite-order rational
+points. -/
 theorem freeRankPair_counterexampleN₁ :
     ∃ P₁ P₂ : (congruentCurve counterexampleN₁).toAffine.Point,
       ∀ a b : ℤ, a • P₁ + b • P₂ = 0 → a = 0 ∧ b = 0 := by
