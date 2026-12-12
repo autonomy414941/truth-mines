@@ -28,11 +28,13 @@ unit-distance-avoiding sets in `ℝ⁵`:
    For every three-point set `pts : Fin 3 → Space5`, `M*|_{pts}` is realized explicitly as
    `𝔼[X Xᵀ]` of a genuine probability distribution supported on unit-distance-avoiding `{0, 1}³`
    indicators, ruling out all homogeneous and inhomogeneous 3-point avoiding cuts in `ℝ⁵`.
-5. **Universal 4-Point Hypermetric (`m ≤ 4`), Arbitrary-Odd-Chain, `shared6`, and 5D Regular-Polytope Shell Barriers**:
+5. **Universal 4-Point Hypermetric (`m ≤ 4`), Injective Odd-Chain, and 5D Regular-Polytope Shell Barriers**:
    Every integer hypermetric cut `b : Fin m → ℤ` of arity `m ≤ 4` (including all `pythT` cuts),
-   every alternating-sign chain of odd arity `2k + 1`, every `shared6` cut, and all centered 5D
+   every injective alternating-sign chain of odd arity `2k + 1`, and all centered 5D
    regular-polytope unit-distance shells (5-simplex, 5-orthoplex, `D₅` root shell, 5-demihypercube,
    5-cube, Johnson `J(6, 3)`, and equatorial 600-cell) have nonnegative expectation under `M*`.
+   The companion module `HypermetricBarrier` extends the integer hypermetric result to arbitrary
+   arity, including repeated points and unrestricted coefficient sums.
 -/
 
 set_option autoImplicit false
@@ -782,13 +784,45 @@ theorem hypermetricCut5D_dualExpectation_ge_of_injective {m : ℕ}
   dsimp [z] at hadd ⊢
   linarith
 
+/-- Separate the quadratic and linear moments of the integer form. -/
+theorem hypermetricCut5D_dualExpectation_eq {n : ℕ} (p : Fin n → Space5) (c : Fin n → ℤ)
+    {w : ℝ} (hw : 0 ≤ w) :
+    (hypermetricCut5D p c hw).dualExpectation =
+      (∑ i : Fin n, ∑ j : Fin n, (c i : ℝ) * (c j : ℝ) * dualCorrKernel (p i) (p j)) -
+        besselDualOpt * (∑ i : Fin n, (c i : ℝ)) := by
+  unfold AvoidingCut5D.dualExpectation hypermetricCut5D
+  dsimp only
+  have hinner : ∀ i : Fin n,
+      (∑ j : Fin n,
+        (if i = j then (c i : ℝ) ^ 2 - (c i : ℝ) else (c i : ℝ) * (c j : ℝ)) *
+          dualCorrKernel (p i) (p j)) =
+      (∑ j : Fin n, (c i : ℝ) * (c j : ℝ) * dualCorrKernel (p i) (p j)) -
+        besselDualOpt * (c i : ℝ) := by
+    intro i
+    have h1 :
+        (∑ j : Fin n,
+          (if i = j then (c i : ℝ) ^ 2 - (c i : ℝ) else (c i : ℝ) * (c j : ℝ)) *
+            dualCorrKernel (p i) (p j)) =
+        ∑ j : Fin n,
+          ((c i : ℝ) * (c j : ℝ) * dualCorrKernel (p i) (p j) -
+            if i = j then besselDualOpt * (c i : ℝ) else 0) := by
+      refine Finset.sum_congr rfl fun j _ => ?_
+      by_cases hij : i = j
+      · subst hij; simp only [↓reduceIte, dualCorrKernel_self]; ring
+      · simp only [hij, ↓reduceIte]; ring
+    rw [h1, Finset.sum_sub_distrib]
+    simp
+  simp_rw [hinner]
+  rw [Finset.sum_sub_distrib, Finset.mul_sum]
+
 /-- Coalescing duplicate points in `hypermetricCut5D` reduces `pts : Fin m → Space5` to an
-injective configuration of arity `k ≤ m` with the exact same `dualExpectation`. -/
-private theorem exists_injective_hypermetric_eq {m : ℕ} (pts : Fin m → Space5) (b : Fin m → ℤ)
+injective configuration of arity `k ≤ m` with the same `dualExpectation` and coefficient sum. -/
+theorem exists_injective_hypermetric_eq {m : ℕ} (pts : Fin m → Space5) (b : Fin m → ℤ)
     {w : ℝ} (hw : 0 ≤ w) :
     ∃ (k : ℕ) (_ : k ≤ m) (pts' : Fin k → Space5) (_ : Function.Injective pts') (b' : Fin k → ℤ),
       (hypermetricCut5D pts b hw).dualExpectation =
-        (hypermetricCut5D pts' b' hw).dualExpectation := by
+        (hypermetricCut5D pts' b' hw).dualExpectation ∧
+      (∑ i, (b i : ℝ)) = ∑ u, (b' u : ℝ) := by
   classical
   let S : Finset Space5 := Finset.univ.image pts
   let k : ℕ := S.card
@@ -801,40 +835,6 @@ private theorem exists_injective_hypermetric_eq {m : ℕ} (pts : Fin m → Space
   let b' : Fin k → ℤ := fun u =>
     ∑ i ∈ Finset.univ.filter (fun i : Fin m => pts i = pts' u), b i
   refine ⟨k, hk_le, pts', hinj, b', ?_⟩
-  unfold AvoidingCut5D.dualExpectation hypermetricCut5D
-  dsimp only
-  -- Split `(b_i^2 - b_i)` vs `b_i * b_j`:
-  -- For any `i, j`: `coeff i j * M*(pts i, pts j) = b_i * b_j * M*(pts i, pts j) - (if i = j then b_i * B₅* else 0)`.
-  have hrew : ∀ {n : ℕ} (p : Fin n → Space5) (c : Fin n → ℤ),
-      (∑ i : Fin n, ∑ j : Fin n,
-        (if i = j then (c i : ℝ) ^ 2 - (c i : ℝ) else (c i : ℝ) * (c j : ℝ)) *
-          dualCorrKernel (p i) (p j)) =
-      (∑ i : Fin n, ∑ j : Fin n, (c i : ℝ) * (c j : ℝ) * dualCorrKernel (p i) (p j)) -
-        besselDualOpt * (∑ i : Fin n, (c i : ℝ)) := by
-    intro n p c
-    have hinner : ∀ i : Fin n,
-        (∑ j : Fin n,
-          (if i = j then (c i : ℝ) ^ 2 - (c i : ℝ) else (c i : ℝ) * (c j : ℝ)) *
-            dualCorrKernel (p i) (p j)) =
-        (∑ j : Fin n, (c i : ℝ) * (c j : ℝ) * dualCorrKernel (p i) (p j)) -
-          besselDualOpt * (c i : ℝ) := by
-      intro i
-      have h1 :
-          (∑ j : Fin n,
-            (if i = j then (c i : ℝ) ^ 2 - (c i : ℝ) else (c i : ℝ) * (c j : ℝ)) *
-              dualCorrKernel (p i) (p j)) =
-          ∑ j : Fin n,
-            ((c i : ℝ) * (c j : ℝ) * dualCorrKernel (p i) (p j) -
-              if i = j then besselDualOpt * (c i : ℝ) else 0) := by
-        refine Finset.sum_congr rfl fun j _ => ?_
-        by_cases hij : i = j
-        · subst hij; simp only [↓reduceIte, dualCorrKernel_self]; ring
-        · simp only [hij, ↓reduceIte]; ring
-      rw [h1, Finset.sum_sub_distrib]
-      simp
-    simp_rw [hinner]
-    rw [Finset.sum_sub_distrib, Finset.mul_sum]
-  rw [hrew pts b, hrew pts' b']
   let φ : Fin m → Fin k := fun i =>
     e.symm ⟨pts i, Finset.mem_image_of_mem pts (Finset.mem_univ i)⟩
   have hφ_pts : ∀ i : Fin m, pts' (φ i) = pts i := fun i =>
@@ -872,7 +872,9 @@ private theorem exists_injective_hypermetric_eq {m : ℕ} (pts : Fin m → Space
         rw [Finset.mul_sum]
         refine Finset.sum_congr rfl fun j _ => ?_
         rw [hφ_pts i, hφ_pts j]; ring
-  rw [hlin_sum, hquad_sum]
+  rw [hypermetricCut5D_dualExpectation_eq, hypermetricCut5D_dualExpectation_eq,
+    hlin_sum, hquad_sum]
+  exact ⟨rfl, rfl⟩
 
 /-- **Universal `m ≤ 4` Integer Hypermetric Barrier on `ℝ⁵`**:
 For every arity `m ≤ 4`, every point configuration `pts : Fin m → Space5` (including all planar
@@ -881,7 +883,7 @@ and spatial 4-point `pythT` configurations), and every integer weight vector `b 
 theorem hypermetric_arity_le_four_dualExpectation_nonneg {m : ℕ} (hm : m ≤ 4)
     (pts : Fin m → Space5) (b : Fin m → ℤ) {w : ℝ} (hw : 0 ≤ w) :
     0 ≤ (hypermetricCut5D pts b hw).dualExpectation := by
-  obtain ⟨k, hk_m, pts', hinj, b', heq⟩ := exists_injective_hypermetric_eq pts b hw
+  obtain ⟨k, hk_m, pts', hinj, b', heq, _⟩ := exists_injective_hypermetric_eq pts b hw
   rw [heq]
   have hk4 : k ≤ 4 := hk_m.trans hm
   by_cases hall_nn : ∀ u : Fin k, 0 ≤ b' u

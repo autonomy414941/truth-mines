@@ -1,4 +1,4 @@
-import TruthMines.UnitDistanceDensity5D.BesselDualBarrier
+import TruthMines.UnitDistanceDensity5D.HypermetricBarrier
 
 /-!
 # Certified Closed-Form Bessel-Extremal Density Bound, Measurable Chromatic Bound, and Minimax Optimality in `ℝ⁵`
@@ -16,8 +16,8 @@ the radial-derivative and cut-augmented spectral duals in `ℝ⁵`:
 * `isLeast_radialDual_besselDualOpt` and `isLeast_generalCutDual_besselDualOpt`: `besselDualOpt`
   is the exact global minimum of both the radial-derivative spectral dual and any cut-augmented
   spectral dual whose cuts have nonnegative expectation under `dualCorrKernel` (including all
-  arbitrary-arity `DNN` / `ϑ'` SDP cuts, all `m ≤ 4` integer hypermetric cuts, all odd alternating
-  chains, all 3-point avoiding `BQP₃` cuts, and all centered 5D regular-polytope spherical shells).
+  arbitrary-arity `DNN` / `ϑ'` SDP cuts, integer hypermetric cuts of every arity,
+  all 3-point avoiding `BQP₃` cuts, and all centered 5D regular-polytope spherical shells).
 -/
 
 set_option autoImplicit false
@@ -114,6 +114,30 @@ theorem isLeast_generalCutDual_besselDualOpt :
     linarith
   · rintro B ⟨c5, c3, cCos, cuts, hcuts, h0, hpos⟩
     exact generalCutDual_ge_besselDualOpt cuts hcuts h0 hpos
+
+/-- **Exact minimum with arbitrary integer hypermetric cuts.**
+The cut condition specifies only their form. Arity, locations, integer coefficients
+and nonnegative multipliers can be chosen independently for each cut. -/
+theorem isLeast_integerHypermetricDual_besselDualOpt :
+    IsLeast
+      {B : ℝ | ∃ (c5 c3 cCos : ℝ) (cuts : List AvoidingCut5D),
+        (∀ C ∈ cuts, ∃ (m : ℕ) (pts : Fin m → Space5) (b : Fin m → ℤ)
+          (w : ℝ) (hw : 0 ≤ w), C = hypermetricCut5D pts b hw) ∧
+        1 ≤ B + c5 + c3 + cCos - (cuts.map fun C => C.weight * C.response 0).sum ∧
+        ∀ t : ℝ, 0 < t →
+          0 ≤ B + c5 * omega5 t + c3 * Real.sinc t + cCos * Real.cos t -
+            (cuts.map fun C => C.weight * C.response t).sum}
+      besselDualOpt := by
+  constructor
+  · obtain ⟨c5, c3, cCos, h0, hpos⟩ := isLeast_radialDual_besselDualOpt.1
+    refine ⟨c5, c3, cCos, [], by simp, ?_, ?_⟩
+    · simpa [dualProfile, omega5_zero] using h0
+    · simpa [dualProfile] using hpos
+  · rintro B ⟨c5, c3, cCos, cuts, hcuts, h0, hpos⟩
+    refine generalCutDual_ge_besselDualOpt cuts ?_ h0 hpos
+    intro C hC
+    obtain ⟨m, pts, b, w, hw, rfl⟩ := hcuts C hC
+    exact hypermetricCut5D_dualExpectation_nonneg pts b hw
 
 /-- **Strict 11-Digit Rational Upper Bound for Measurable Sets (`2111724251 / 50000000000`)**:
 Every Lebesgue-measurable unit-distance-avoiding set `A ⊆ ℝ⁵` satisfies

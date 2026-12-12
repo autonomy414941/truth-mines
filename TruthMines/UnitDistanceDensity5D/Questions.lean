@@ -8,7 +8,7 @@ Registers the settled closed-form Bessel-extremal upper bound `m₁(ℝ⁵) ≤ 
 the 11-digit rational bound `m₁(ℝ⁵) < 2111724251 / 50000000000` (`= 0.04223448502`, strictly
 improving James Davies's October 2026 bound `m₁(ℝ⁵) ≤ 0.042234949`), the 24-color measurable
 chromatic number lower bound `χ_m(ℝ⁵) ≥ 24`, and the exact minimax barrier `IsLeast ... besselDualOpt`
-across all radial-derivative, `DNN` SDP, `m ≤ 4` integer hypermetric, odd alternating-chain,
+across all radial-derivative, `DNN` SDP, arbitrary-arity integer hypermetric,
 3-point avoiding `BQP₃`, and centered 5D regular-polytope shell duals, together with open
 follow-up questions in `#frontier`.
 -/
@@ -63,7 +63,7 @@ theorem measurableChromaticNumber5DAtLeastTwentyFour_proved :
 `besselDualOpt` (`> 4223448501 / 100000000000 > 1 / 24`) is the exact minimum objective value across
 all cut-augmented 5D spectral dual certificates whose cuts have nonnegative expectation under the
 positive-semidefinite correlation kernel `dualCorrKernel` (encompassing all arbitrary-arity `DNN`
-SDP cuts, all `m ≤ 4` integer hypermetric cuts, all odd alternating chains, all 3-point avoiding
+SDP cuts, integer hypermetric cuts of every arity, all 3-point avoiding
 Boolean quadric polytope cuts, and all centered 5D regular-polytope spherical shells). -/
 @[open_question, search_keys "Bessel dual barrier unit-distance-avoiding R^5" "Bachoc Passuello Thiery hypermetric barrier R^5" "DeCorte Oliveira Vallentin DNN barrier"]
 def CutAugmentedSpectralDual5DBarrierAtBesselOptimum : Prop :=
@@ -85,10 +85,10 @@ theorem cutAugmentedSpectralDual5DBarrierAtBesselOptimum_proved :
 /-- **Crossing the Twenty-Five-Coloring Density Threshold `m₁(ℝ⁵) < 1 / 24`**:
 Does the supreme centered-cube upper density of Lebesgue-measurable unit-distance-avoiding sets in
 `ℝ⁵` satisfy `m₁(ℝ⁵) < 1 / 24` (`≈ 0.0416667`), which by Davies's measurable chromatic theorem
-(`χ(ℚ⁵) = χ(ℝ⁵) = χ_m(ℝ⁵)`, `arXiv:2610.12301`) would prove `χ(ℝ⁵) ≥ 25`? Note that by
-`CutAugmentedSpectralDual5DBarrierAtBesselOptimum`, crossing `B₅* ≈ 0.042234485` requires `m ≥ 5`
-polyhedral facets violating `dualCorrKernel` (such as off-origin `5`-point or `6`-point unit-simplex
-cliques) or higher-order tensor constraints beyond `DNN` + `BQP₃` + `4`-hypermetrics. -/
+(`χ(ℚ⁵) = χ(ℝ⁵) = χ_m(ℝ⁵)`, `arXiv:2610.12301`) would prove `χ(ℝ⁵) ≥ 25`? By
+`isLeast_integerHypermetricDual_besselDualOpt`, no finite family of pure integer
+hypermetric cuts can cross this threshold in the radial-derivative dual. Other
+polyhedral cuts or higher-order constraints remain possible. -/
 @[open_question, search_keys "chromatic number of R^5" "m_1(R^5) < 1/24" "chi(R^5) >= 25"]
 def UnitDistanceDensity5DStrictlyBelowOneTwentyFourth : Prop :=
   unitDistanceSupremeDensity < 1 / 24
