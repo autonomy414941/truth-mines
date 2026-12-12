@@ -15,6 +15,83 @@ together with a reusable core proof of the Chvátal–Hanson theorem in
 | 6 | $153 \le f(3, 6) \le 255$ | $f(3, 6) \le 232$ (`six_petal_upper_bound`) |
 | 7 | $259 \le f(3, 7) \le 474$ | $266 \le f(3, 7) \le 417$ (`seven_petal_bounds`) |
 
+## Iterated upper bounds for arbitrary petal counts
+
+Put $D=r-1\ge 4$, $h=C(D,D)$, $g=C(D,D-1)$ and $B=\lfloor(3h+3g-1)/2\rfloor$,
+with $C$ as defined below. The theorem `iterated_sunflower_bound` in
+[IteratedBounds.lean](IteratedBounds.lean) gives $f(3,r)\le U_k(D)$ for every
+depth $k\ge 0$. **For every $r\ge 11$, even $U_1(D)$ is strictly smaller than both**
+the earlier `sunflowerUpperBound` and the integer part of the bound
+$D(3h+g-1)/2$ in [Axante et al., Theorem 4.2](https://arxiv.org/pdf/2609.06175#page=10).
+Here their $\max\{g,3D\}$ equals $g$ since $g\ge D(D-1)$.
+Lean proves both comparisons, including rounding, in
+`iteratedUpperBound_lt_sunflowerUpperBound` and `iteratedUpperBound_lt_axante`.
+
+| Petals $r$ | Axante et al. | Earlier repository bound | Depth $k$ | $U_k(D)$ |
+|---:|---:|---:|---:|---:|
+| 11 | 2,120 | 1,888 | 1 | 1,885 |
+| 12 | 2,706 | 2,443 | 1 | 2,415 |
+| 13 | 3,630 | 3,292 | 1 | 3,187 |
+| 21 | 16,490 | 15,546 | 1 | 14,162 |
+| 51 | 253,100 | 247,188 | 2 | 208,545 |
+| 101 | 2,012,450 | 1,988,726 | 2 | 1,617,951 |
+| 1,001 | 2,001,249,500 | 1,998,874,751 | 4 | 1,536,814,908 |
+
+`iterated_bound_values` in [Questions.lean](Questions.lean) checks every row.
+For a simpler formula, `square_root_sunflower_bound` gives, for any integer $n\ge\sqrt D$,
+
+$$4 f(3,D+1)\le D^2(6D+6+7n).$$
+
+One can take $n=\lceil\sqrt D\rceil$. These comparisons concern explicit
+finite estimates. The exact maxima and asymptotic optimality are outside the claim.
+
+### Why deletion can be repeated
+
+Start with a maximum matching $M$ of triples, called anchors. A private triple
+of $T\in M$ meets $T$ and no other anchor. `NoExchange F M q` says that any
+matching in $F$ using at most $q$ vertices outside $\bigcup M$ meets at least
+as many anchors as its size. A maximum matching has this property for every $q$.
+At $q\ge4$ it ensures both coverage and pairwise intersection of each private
+family. In particular, two disjoint private triples at the same anchor would
+give an improvement using at most four outside vertices.
+
+For $q\ge4$, start with `NoExchange F M (2*q)` and mark every anchor with more
+than $t=(2q-2)D$ private triples. Each marked private family is a star.
+Delete all marked anchors and all triples through their star centers.
+[CenterDeletion.lean](CenterDeletion.lean) proves that the remaining anchors
+satisfy `NoExchange` at budget $q$, regardless of how many centers were deleted.
+
+Indeed, take a proposed residual matching with outside vertex set $W$ of size
+$w\le q$. Suppose $m$ deleted anchors meet $W$, so $m\le w$. Restore one
+private triple for each such anchor, avoiding $W$ and the other restored
+triples. With $i\le m-2$ already restored, each remaining star avoids the
+other $m-1$ anchors. At most $w-(m-1)+2i\le 2q-3$ vertices can block choices.
+Each blocks at most $D$ triples by the pair-degree bound. Thus more than $D$
+choices remain in each of two stars. After removing the centers, the first
+link contains two disjoint pairs, and at most four pairs in the second link
+can meet both. This gives disjoint representatives. A lone initial star
+needs to avoid only $W$. The lifted matching uses at most
+$w-m+2m\le 2q$ outside vertices, contradicting the original condition if the
+residual exchange was improving.
+
+### Evaluating the bound
+
+Let $C_0=B+h$. At depth $k+1$ put $q=4\cdot 2^k$, $t=(2q-2)D$,
+$x=C_k-2h$ and $y=h-t$. If both weights are positive, set
+
+$$C_{k+1}=\frac{x(B+t)+yC_k}{x+y}.$$
+
+Otherwise keep $C_{k+1}=C_k$. Then $U_k(D)=\lfloor D C_k/2\rfloor$.
+`deletionRatio` keeps the numerator and denominator separately, without
+intermediate rounding.
+
+To see the weights, let $a$ and $b$ count retained and deleted anchors,
+respectively. Double counting gives $2|F|\le a(B+t)+b(B+h)$.
+Induction on the residual family gives $2|F|\le aC_k+2bh$ since each deleted
+center costs at most $h$ triples. Weighting these estimates by $x$ and $y$
+makes the coefficients of $a$ and $b$ equal. Finally $|M|\le D$ by sunflower
+freeness. Equal weights instead yield the simpler square-root estimate above.
+
 ## Main Formalized Theorems
 
 - **Reusable Core Foundation (`TruthMines/Core/ChvatalHanson.lean`)**:
@@ -55,7 +132,8 @@ together with a reusable core proof of the Chvátal–Hanson theorem in
     triples on `Fin 44`.
 - **Frontier Registry (`TruthMines/SunflowerBounds/Questions.lean`)**:
   - `#frontier` settles `RankThreeFivePetalSunflowerBounds`,
-    `RankThreeSixPetalSunflowerUpperBound`, and `RankThreeSevenPetalSunflowerBounds`.
+    `RankThreeSixPetalSunflowerUpperBound`, `RankThreeSevenPetalSunflowerBounds`, and
+    `RankThreeIteratedSunflowerBounds`.
 
 ## Literature
 
