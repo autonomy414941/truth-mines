@@ -3,7 +3,7 @@ import Mathlib.Data.Fin.Basic
 import TruthMines.ZeemanCollapsibilityConjecture.StarTreeMultiAttachmentTransfer
 
 /-!
-# Generalized `(p + 1, p)`-Dunce Complexes: Subdivision Barriers, Prism Dead-Ends, and Helical Collapse
+# Generalized `(p + 1, p)`-Dunce Complexes: Subdivision Barriers, Prism Traps, and 2D Helical Spine Lifts
 
 This module constructs the infinite family of simplicial `(p + 1, p)`-folded Dunce complexes
 `dunceComplex p` (`p ≥ 1`, generalizing E. C. Zeeman's 1964 Dunce Hat at `p = 1`) and proves
@@ -23,14 +23,16 @@ three complementary theorems for `TruthMines.ZeemanCollapsibilityConjecture`:
    collapses simplicially onto its bottom slice `dunceBaseSubcomplex p`, which is
    strictly non-collapsible (`¬ IsCollapsible`) — demonstrating that unguided top-down
    collapsing on `K × [0, 1]` stalls in a ridge-closed 2-dimensional dead-end core.
-3. **Constructive `p`-Turn Helical Cylinder Lift Collapse for All `p ≥ 1`**
+3. **Constructive `2`-Dimensional `p`-Turn Helical Cylinder Spine Collapse for All `p ≥ 1`**
    (`attachLeaf_isCollapsible`, `attachTriangleEar_isCollapsible`,
     `projectHelicalToDunce_image_eq`, `isCollapsible_helicalDunceLift`):
    lifting the `(p + 1)` positive and `p` negative boundary windings onto the triangulated
    cylinder `S¹ × [0, 3p]` splits the `(2p + 1)`-fold base identification into `1` unpaired
    bottom winding at `t = 0` plus `p` cancelled forward-backward helical turns, yielding
-   a simplicial complex `helicalDunceLift p` that projects simplicially onto `dunceComplex p`
-   and collapses constructively to a single vertex for **every `p ≥ 1`**.
+   a `2`-dimensional simplicial spine `helicalDunceLift p` that projects simplicially onto
+   `dunceComplex p` and collapses constructively to a single vertex for **every `p ≥ 1`**
+   (note that `2`-dimensional collapsibility plus simplicial surjectivity models the interior
+   helical spine rather than the `3`-dimensional product collapse by itself).
 -/
 
 set_option autoImplicit false

@@ -9,8 +9,8 @@ import TruthMines.ZeemanCollapsibilityConjecture.SimplicialCollapseAndRidgeDegre
 
 This module develops a pure-kernel discrete Morse acyclic pairing engine for
 `FiniteSimplicialComplex` and proves dimension-independent cylindrical collapse
-reductions for `TruthMines.ZeemanCollapsibilityConjecture` that sharpen Dierker's
-`r = m` interval-factor bound (*Proc. Amer. Math. Soc.* 19, 1968, 425–428):
+reductions for `TruthMines.ZeemanCollapsibilityConjecture` motivated by P. Dierker's
+multi-branch attachment construction (*Proc. Amer. Math. Soc.* 19, 1968, 425–428):
 
 1. **General Acyclic Pairing Collapse Engine** (`collapsesTo_of_acyclicPairing`):
    any partition of `K \ K_target` into free-face pairs `(τ, partner τ)` ordered by a
@@ -18,23 +18,31 @@ reductions for `TruthMines.ZeemanCollapsibilityConjecture` that sharpen Dierker'
 2. **Simultaneous `m`-Branch Star-Prism Complement Collapse**
    (`starPrism_collapsesTo_multiAttachment`, `singlePrism_collapsesTo_base`,
     `isCollapsible_twoSidedPrism_of_attachment`):
-   for any finite simplicial complex `K` on a linearly ordered vertex set and any
-   `m` arbitrarily overlapping downward-closed subcomplexes `Λ : Fin m → Finset (Finset V)`,
-   the `m`-ray star prism `starPrism K m` collapses simplicially onto
-   `multiAttachmentPrism K m Λ`.
-3. **Minimum-Apex Product Collapse & Two-Interval Fan-Disk Transfer (`r = 2` Uniformly in `m`)**
+   for any finite simplicial complex `K` on a linearly ordered vertex set `[LinearOrder V]`
+   and any `m` arbitrarily overlapping downward-closed subcomplexes
+   `Λ : Fin m → Finset (Finset V)`, the `m`-ray star prism `starPrism K m` collapses
+   simplicially onto `multiAttachmentPrism K m Λ hΛ_down`. In particular, whenever
+   `multiAttachmentPrism K 2 Λ` is collapsible, the two-sided single-interval prism
+   `starPrism K 2` is collapsible (`isCollapsible_twoSidedPrism_of_attachment`).
+3. **Minimum-Apex Product Collapse & Fan-Disk to Star-Tree Factor Reduction**
    (`chainProduct_collapsesTo_of_minApexStep`, `fanDisk_minApexCollapsesTo_starTree`,
     `chainProduct_fanDisk_collapsesTo_starTree`):
-   our `2m`-triangle fan triangulation `fanDisk m` of the 2-disk `[0, 1]²` collapses
-   simplicially onto the `m`-ray star tree `fanStarSubcomplex m` via `3m + 1` minimum-apex
-   steps, and every step lifts to `chainProduct K ·` — reducing Dierker's unbounded
-   `r = m` interval exponent to `r = 2` uniformly for all `m`.
+   for `m ≥ 1`, our `2m`-triangle fan triangulation `fanDisk m` of the 2-disk `[0, 1]²`
+   (degenerate `1`-edge at `m = 0`; `2`-triangle square `[0, 1]²` at `m = 1`) collapses
+   simplicially onto the `m`-ray star tree `fanStarSubcomplex m` via minimum-apex steps,
+   and every step lifts to the Eilenberg–Zilber order-chain product `chainProduct K ·`
+   (defined relative to `[LinearOrder V]`). Unlike Dierker's `K × I^m` induction across
+   `m` independent interval coordinates, this collapses the second factor `[0, 1]² ↘ S_m`
+   inside `2` interval dimensions, reducing collapsibility of `chainProduct K (fanDisk m)`
+   to collapsibility of `chainProduct K (fanStarSubcomplex m)` (and, via star-prism
+   identification, to `multiAttachmentPrism K m Λ` when the latter is collapsible).
 4. **Sharp `r = 1` Normal-Multiplicity Obstruction at Triple Overlap (`m ≥ 3`)**
    (`baseIncidentTetrahedra_twoSided_card_le_two`,
     `card_le_baseIncidentTetrahedra_multiAttachment`):
-   in any single-interval two-sided prism over a 2-dimensional complex `K`, every base
-   triangle lies in at most `2` tetrahedra, whereas `m` overlapping attachments sharing
-   a base triangle create at least `m` distinct incident tetrahedra.
+   in any single-interval two-sided prism `starPrism K 2` over a 2-dimensional complex `K`,
+   every base triangle lies in at most `2` tetrahedra, whereas `m` overlapping attachments
+   sharing a base triangle create at least `m` distinct incident tetrahedra in
+   `multiAttachmentPrism K m Λ`.
 -/
 
 set_option autoImplicit false
@@ -1264,7 +1272,9 @@ def ofFacets {U : Type*} [DecidableEq U] (facets : Finset (Finset U)) :
     exact Finset.mem_biUnion.mpr ⟨γ, hγ,
       Finset.mem_erase.mpr ⟨hτ_ne.ne_empty, Finset.mem_powerset.mpr (hτσ.trans hσ_sub)⟩⟩
 
-/-- The `2m`-triangle fan triangulation of `[0, 1]²` around `fanCenter m`. -/
+/-- For `m ≥ 1`, the `2m`-triangle fan triangulation of `[0, 1]²` around `fanCenter m`
+(at `m = 1`, a `2`-triangle triangulated `2`-disk modeling `I²`; at `m = 0`, a degenerate
+single `1`-simplex `{fanCenter 0, fanDiv 0}`). -/
 def fanDisk (m : ℕ) : FiniteSimplicialComplex (FanVertex m) :=
   ofFacets (insert ({fanCenter m, fanDiv ⟨0, by omega⟩} : Finset (FanVertex m))
     ((Finset.univ : Finset (Fin m)).biUnion fun j =>

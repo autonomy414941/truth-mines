@@ -42,10 +42,11 @@ in $3$-manifolds while leaving non-embeddable standard contractible $2$-polyhedr
 
 - **Helical tunnel excavation on standard fake surfaces (`isCollapsible_helicalDunceLift`).**
   For every $p \ge 1$, lifting `dunceComplex p` along the $(p + 1)$-up, $p$-down helical loop in
-  $S^1 \times [0, 3p]$ produces a simplicial complex `helicalDunceLift p` projecting surjectively
-  onto `dunceComplex p` (`projectHelicalToDunce_image_eq`) that collapses simplicially to a point.
+  $S^1 \times [0, 3p]$ produces a $2$-dimensional helical cylinder spine lift `helicalDunceLift p`
+  projecting surjectively onto `dunceComplex p` (`projectHelicalToDunce_image_eq`) that collapses
+  simplicially to a point (distinct from a $3$-dimensional `(dunceComplex p) × I` collapse).
   Extending multi-sheet helical elevation schedules across $K_4$ quadruple points in non-embeddable
-  standard $2$-polyhedra of complexity $\ge 6$ (`arXiv:2412.2293v2`, Jan 2026) remains a viable
+  standard $2$-polyhedra of complexity $\ge 6$ (`arXiv:2412.12293v2`, Jan 2026) remains a viable
   purely combinatorial route to `Zeeman1CollapsibilityConjecture`.
 - **Two-factor star-tree reduction for `Zeeman2CollapsibilityConjecture` (`K × I²`).**
   Because `chainProduct K (fanDisk m)` collapses simplicially onto `chainProduct K (fanStarSubcomplex m)`
@@ -57,3 +58,13 @@ in $3$-manifolds while leaving non-embeddable standard contractible $2$-polyhedr
   Every nonempty finite $3$-regular simple graph is exclusively isomorphic to $K_4$, isomorphic to
   $K_{3,3}$, or contains two vertex-disjoint simple cycles, providing the exact finite-graph core
   for formalizing Dynnikov's full local polyhedral moves `(K1)`–`(K7)` (`arXiv:2608.23331`) in Lean 4.
+
+- **Infinite Akbulut–Kirby fake-surface barrier against Fagan–Qiu–Wang embedded-disk reduction
+  (`AkbulutKirbyFakeSurfaceBarrier.lean`).**
+  For every $n \ge 3$, Fagan–McCammond's $(2n + 1)$-vertex Akbulut–Kirby closed fake surface
+  $Y_{2n+1}$ (`arXiv:2611.31420v1`, §4; minimal open case $Y_7$ at $n = 3$) is verified in pure
+  Lean 4 to be a $\mathbb{Z}$-acyclic special polyhedron ($\chi = 1$, $H_2(Y_{2n+1}; \mathbb{Z}) = 0$,
+  exact $K_4$ vertex links, triple-line edge degree $3$, closed embedded faces of length $\ge 4$), to
+  fail **all $8$ criteria** of Fagan–Qiu–Wang's Complexity Reduction Lemma (`arXiv:2412.12293v2`,
+  Lemma 7), and to enforce a universal $1$-step and $2$-step embedded-disk move complexity floor
+  $\ge 2n + 1$ across all four branches of Fagan–Qiu–Wang's Algorithms 1–3.

@@ -3,14 +3,17 @@ import TruthMines.ZeemanCollapsibilityConjecture.SimplicialCollapseAndRidgeDegre
 import TruthMines.ZeemanCollapsibilityConjecture.StarTreeMultiAttachmentTransfer
 import TruthMines.ZeemanCollapsibilityConjecture.GeneralizedDunceHelicalCollapse
 import TruthMines.ZeemanCollapsibilityConjecture.CubicLinkGraphDichotomy
+import TruthMines.ZeemanCollapsibilityConjecture.AkbulutKirbyFakeSurfaceBarrier
 
 /-!
 # Named Questions and Frontier for Zeeman's Collapsibility Conjecture
 
 This module registers our formally verified simplicial collapsibility theorems, obstructions,
-star-tree product reductions, helical Dunce-family `K × I` collapses, and Dynnikov's cubic
-vertex-link trichotomy (`arXiv:2608.23331`), alongside the open piecewise-linear `1`-collapsibility
-and `2`-collapsibility frontier propositions of Zeeman (1964).
+star-tree product reductions, `2`-dimensional helical Dunce-family spine collapses, cubic
+vertex-link trichotomy (Lovász 1965; Dynnikov `arXiv:2608.23331`), and the infinite
+Akbulut–Kirby fake-surface barrier against Fagan–Qiu–Wang's embedded-disk complexity reduction
+(`arXiv:2412.12293v2`, `arXiv:2611.31420v1`), alongside the open piecewise-linear
+`1`-collapsibility and `2`-collapsibility frontier propositions of Zeeman (1964).
 
 ## Settled obstructions, reductions, and positive families
 
@@ -18,19 +21,32 @@ and `2`-collapsibility frontier propositions of Zeeman (1964).
   No finite `2`-dimensional simplicial complex containing an iterated stellar edge subdivision of a
   nonempty ridge-closed triangle family is simplicially collapsible.
 * `FanDiskToStarTreeProductCollapse` (`fanDiskToStarTreeProductCollapse_proved`):
-  For every finite simplicial complex `K` on `Fin N` and every branching arity `m : ℕ`, the
-  Eilenberg–Zilber order-chain simplicial product `chainProduct K (fanDisk m)` (`K × I²`) collapses
-  simplicially onto `chainProduct K (fanStarSubcomplex m)` (`K × S_m`), and `starPrism K m`
-  collapses simultaneously onto `multiAttachmentPrism K m Λ hΛ_down` for arbitrary overlapping
-  downward-closed attachment families `Λ`.
+  For every finite simplicial complex `K` on `Fin N` and every branching arity `m ≥ 1` (with
+  `fanDisk 1` representing the `2`-triangle `[0, 1]²`), the Eilenberg–Zilber order-chain
+  simplicial product `chainProduct K (fanDisk m)` collapses simplicially onto
+  `chainProduct K (fanStarSubcomplex m)`, and `starPrism K m` collapses simultaneously onto
+  `multiAttachmentPrism K m Λ hΛ_down` for arbitrary overlapping downward-closed attachment
+  families `Λ`. (This factor collapse leaves open whether `multiAttachmentPrism K m Λ hΛ_down`
+  itself is collapsible; in Dierker's 1968 setting, collapsibility of `K × I` reduces to
+  collapsibility of `multiAttachmentPrism` without yielding an unconditional `r = 2` bound.)
 * `GeneralizedDuncePrismTrapVsHelicalCollapse` (`generalizedDuncePrismTrapVsHelicalCollapse_proved`):
   For every `p ≥ 1`, the `(p + 1, p)`-Dunce complex `dunceComplex p` is non-collapsible and greedy
   top-down collapse traps `starPrism (dunceComplex p) 1` on a non-collapsible base copy, whereas the
-  helical cylindrical `I`-lift `helicalDunceLift p` surjects simplicially onto `dunceComplex p` and
-  is unconditionally simplicially collapsible.
+  `2`-dimensional helical cylinder spine lift `helicalDunceLift p` surjects simplicially onto
+  `dunceComplex p` and is unconditionally simplicially collapsible (distinct from a `3`-dimensional
+  product collapse of `(dunceComplex p) × I`).
 * `CubicVertexLinkTrichotomy` (`cubicVertexLinkTrichotomy_proved`):
   Every nonempty finite `3`-regular (`cubic`) simple graph `G` satisfies exclusively one of
-  `Nonempty (G ≃g graphK4)`, `Nonempty (G ≃g graphK33)`, or `HasTwoDisjointCycles G`.
+  `Nonempty (G ≃g graphK4)` (`(K1)`), `Nonempty (G ≃g graphK33)` (`(K6)`), or
+  `HasTwoDisjointCycles G` (`(K5)`), matching Lovász (1965) and Dynnikov (`arXiv:2608.23331`,
+  Lemma 3.1).
+* `AkbulutKirbyEmbeddedDiskBarrier` (`akbulutKirbyEmbeddedDiskBarrier_proved`):
+  For every `n ≥ 3`, the `(2n + 1)`-vertex Akbulut–Kirby closed fake surface `Y_{2n+1}`
+  (`arXiv:2611.31420v1`, §4) is a `ℤ`-acyclic special polyhedron (`χ = 1`, `H_2 = 0`, exact `K_4`
+  vertex links, edge degree `3`, face length `≥ 4`) that universally fails all `8` criteria of
+  Fagan–Qiu–Wang's Complexity Reduction Lemma (`arXiv:2412.12293v2`, Lemma 7) and enforces a
+  strict `1`-step and `2`-step embedded-disk move complexity floor `≥ 2n + 1` across all four
+  branches of Fagan–Qiu–Wang's Algorithms 1–3.
 
 ## Open frontier questions
 
@@ -57,7 +73,6 @@ open FiniteSimplicialComplex
 No finite simplicial complex `K` on `Fin N` of simplex cardinality `≤ 3` containing an iterated
 stellar edge subdivision `S'` of a nonempty ridge-closed triangle family `S` is simplicially
 collapsible. -/
-@[open_question, search_keys "Zeeman collapsibility" "ridge-closed" "stellar edge subdivision" "non-collapsible 2-complex"]
 def RidgeClosedSubdivisionBarrier : Prop :=
   ∀ (N : ℕ) (K : FiniteSimplicialComplex (Fin N)) (S S' : Finset (Finset (Fin N))),
     S.Nonempty →
@@ -73,29 +88,28 @@ theorem ridgeClosedSubdivisionBarrier_proved : RidgeClosedSubdivisionBarrier :=
 
 /-- **Uniform `2`-Factor Fan-Disk to `m`-Branch Star-Tree Product Collapse and Multi-Attachment
 Transfer**:
-For every finite simplicial complex `K` on `Fin N` and every branching arity `m : ℕ`,
+For every finite simplicial complex `K` on `Fin N` and every branching arity `m ≥ 1` (with
+`fanDisk 1` giving the `2`-triangle `[0, 1]²` and `fanDisk m` a `2m`-triangle `2`-disk),
 `chainProduct K (fanDisk m)` collapses simplicially onto `chainProduct K (fanStarSubcomplex m)`,
 and `starPrism K m` collapses onto `multiAttachmentPrism K m Λ hΛ_down` for arbitrary overlapping
 downward-closed attachment subcomplexes `Λ`. -/
-@[open_question, search_keys "Zeeman collapsibility" "star tree" "Eilenberg-Zilber product collapse" "Dierker multi-attachment"]
 def FanDiskToStarTreeProductCollapse : Prop :=
-  ∀ (N m : ℕ) (K : FiniteSimplicialComplex (Fin N)),
+  ∀ (N m : ℕ) (_ : 1 ≤ m) (K : FiniteSimplicialComplex (Fin N)),
     (chainProduct K (fanDisk m)).CollapsesTo (chainProduct K (fanStarSubcomplex m)) ∧
     ∀ (Λ : Fin m → Finset (Finset (Fin N)))
       (hΛ_down : ∀ j {σ τ : Finset (Fin N)}, σ ∈ Λ j → τ.Nonempty → τ ⊆ σ → τ ∈ Λ j),
       (starPrism K m).CollapsesTo (multiAttachmentPrism K m Λ hΛ_down)
 
 theorem fanDiskToStarTreeProductCollapse_proved : FanDiskToStarTreeProductCollapse :=
-  fun _ m K => ⟨chainProduct_fanDisk_collapsesTo_starTree K m,
+  fun _ m _ K => ⟨chainProduct_fanDisk_collapsesTo_starTree K m,
     fun Λ hΛ => starPrism_collapsesTo_multiAttachment K m Λ hΛ⟩
 
-/-- **Infinite `(p + 1, p)`-Dunce Family: Greedy Prism Trap vs. Helical Cylindrical `K × I`
-Collapse**:
+/-- **Infinite `(p + 1, p)`-Dunce Family: Greedy Prism Trap vs. `2`-Dimensional Helical Cylinder
+Spine Collapse**:
 For every `p ≥ 1`, `dunceComplex p` is non-collapsible (`¬ (dunceComplex p).IsCollapsible`) and
 greedy top-down collapse traps `starPrism (dunceComplex p) 1` on a non-collapsible base copy, while
-the helical cylindrical lift `helicalDunceLift p` surjects simplicially onto `dunceComplex p` and
-is simplicially collapsible. -/
-@[open_question, search_keys "Zeeman dunce hat" "generalized dunce hat" "dunce hat times interval" "helical collapse"]
+the `2`-dimensional helical cylinder spine lift `helicalDunceLift p` surjects simplicially onto
+`dunceComplex p` and is simplicially collapsible. -/
 def GeneralizedDuncePrismTrapVsHelicalCollapse : Prop :=
   ∀ p : ℕ, 1 ≤ p →
     ¬ (dunceComplex p).IsCollapsible ∧
@@ -113,10 +127,11 @@ theorem generalizedDuncePrismTrapVsHelicalCollapse_proved :
      projectHelicalToDunce_image_eq hp,
      isCollapsible_helicalDunceLift hp⟩
 
-/-- **Dynnikov's Cubic Vertex-Link Trichotomy (`arXiv:2608.23331`, Conditions `(K1)`/`(K5)`/`(K6)`)**:
+/-- **Cubic Vertex-Link Trichotomy (Lovász 1965; Dynnikov `arXiv:2608.23331`, Lemma 3.1,
+Conditions `(K1)`/`(K5)`/`(K6)`)**:
 Every nonempty finite `3`-regular (`cubic`) simple graph `G` on `Fin (N + 1)` satisfies exclusively
-one of `Nonempty (G ≃g graphK4)`, `Nonempty (G ≃g graphK33)`, or `HasTwoDisjointCycles G`. -/
-@[open_question, search_keys "Dynnikov 2026" "Zeeman collapsibility" "standard 2-polyhedron" "cubic vertex link" "K4 K33"]
+one of `Nonempty (G ≃g graphK4)` (`(K1)`), `Nonempty (G ≃g graphK33)` (`(K6)`), or
+`HasTwoDisjointCycles G` (`(K5)`). -/
 def CubicVertexLinkTrichotomy : Prop :=
   ∀ (N : ℕ) (G : SimpleGraph (Fin (N + 1))) [DecidableRel G.Adj],
     IsCubicGraph G →
@@ -127,6 +142,38 @@ def CubicVertexLinkTrichotomy : Prop :=
 
 theorem cubicVertexLinkTrichotomy_proved : CubicVertexLinkTrichotomy :=
   fun _ G _ hCubic => ⟨cubicLinkGraph_trichotomy G hCubic, cubicLinkGraph_exclusive G⟩
+
+/-- **Infinite Akbulut–Kirby Closed Fake-Surface Barrier (`∀ n ≥ 3`)**:
+For every `n ≥ 3`, Fagan–McCammond's `(2n + 1)`-vertex Akbulut–Kirby closed fake surface
+`Y_{2n+1}` (`arXiv:2611.31420v1`, §4) is a `ℤ`-acyclic special polyhedron (`χ = 1`, `H_2 = 0`,
+edge degree `3`, exact `K_4` vertex links, closed embedded faces of length `≥ 4`), fails all `8`
+criteria of Fagan–Qiu–Wang's Complexity Reduction Lemma (`arXiv:2412.12293v2`, Lemma 7) for every
+`T`-bundle assignment `tb`, and enforces a strict `1`-step and `2`-step embedded-disk move
+complexity floor `≥ 2n + 1` across all four branches of Fagan–Qiu–Wang's Algorithms 1–3. -/
+def AkbulutKirbyEmbeddedDiskBarrier : Prop :=
+  ∀ (n : ℕ) (hn : 3 ≤ n),
+    (∀ idx : AkFaceIndex n, IsClosedEmbeddedPolygon (akFaceWalk n idx)) ∧
+    (∀ e : AkEdge n, akEdgeIncidenceCount n e = 3) ∧
+    (∀ (v : AkVertex n) {h₁ h₂ : AkHalfEdge}, h₁ ≠ h₂ → akVertexCornerCount n v h₁ h₂ = 1) ∧
+    akEulerChar n = 1 ∧
+    Function.Injective (akBoundary2 (n := n)) ∧
+    (∀ tb : AkFaceIndex n → Bool, ¬ FQWComplexityReductionCriteria n tb) ∧
+    (∀ (tb : AkFaceIndex n → Bool) {S₁ S₂ : FakeSurfaceSearchState (AkEdge n)},
+      FQWEmbeddedDiskMove (akInitialSearchState hn tb) S₁ →
+      FQWEmbeddedDiskMove S₁ S₂ →
+      2 * n + 1 ≤ S₁.vertexCount ∧ 2 * n + 1 ≤ S₂.vertexCount)
+
+theorem akbulutKirbyEmbeddedDiskBarrier_proved : AkbulutKirbyEmbeddedDiskBarrier := by
+  intro n hn
+  refine ⟨fun idx => akFace_isClosedEmbeddedPolygon hn idx,
+    fun e => akEdgeIncidenceCount_eq_three hn e,
+    fun v _ _ hne => akVertexCornerCount_eq_one hn v hne,
+    akEulerChar_eq_one n,
+    akBoundary2_injective hn,
+    fun tb => not_fqwComplexityReductionLemma_akFakeSurface hn tb,
+    fun tb _ _ h1 h2 =>
+      ⟨(akFakeSurface_oneStep_complexity_ge hn tb h1).1,
+       akFakeSurface_twoStep_complexity_ge hn tb h1 h2⟩⟩
 
 /-! ## Piecewise-Linear Subdivision, Whitehead Deformations, and Open Zeeman Frontier -/
 
@@ -215,9 +262,9 @@ inductive IteratedStellarSubdivision {U : Type*} [DecidableEq U] :
       IteratedStellarSubdivision (stellarSubdivideComplex X α w hα hw) X'' →
       IteratedStellarSubdivision X X''
 
-/-- By the Alexander–Newman stellar subdivision theorem, a finite simplicial complex `X` has
-piecewise-linearly collapsible geometric realization iff some iterated stellar subdivision of `X`
-(embedded in a sufficiently large ambient vertex set `Fin M`) is simplicially collapsible. -/
+/-- Iterated stellar-subdivision collapsibility in a sufficiently large ambient vertex set
+`Fin M`, motivated by the Alexander–Newman theorem (PL-collapsibility of the geometric
+realization is characterized by simplicial collapsibility after iterated stellar subdivisions). -/
 def IsPLCollapsible {U : Type*} [DecidableEq U] (X : FiniteSimplicialComplex U) : Prop :=
   ∃ (M : ℕ) (emb : U ↪ Fin M) (X' : FiniteSimplicialComplex (Fin M)),
     IteratedStellarSubdivision (X.mapEmbedding emb) X' ∧ X'.IsCollapsible
@@ -236,9 +283,9 @@ inductive SimplicialDeforms {U : Type*} [DecidableEq U] :
 def pointComplex {U : Type*} [DecidableEq U] (v : U) : FiniteSimplicialComplex U :=
   ofFacets {{v}}
 
-/-- By J. H. C. Whitehead's simple-homotopy theorem (`Wh(1) = 0`), a finite simplicial complex `K`
-is topologically contractible iff `K` formally deforms to a single-vertex complex via finite
-simplicial expansions and collapses in a sufficiently large ambient vertex set `Fin M`. -/
+/-- Simplicial simple-homotopy contractibility in `Fin M`, motivated by J. H. C. Whitehead's
+simple-homotopy theorem (`Wh(1) = 0`: contractibility of a finite CW/simplicial complex is
+captured by finite expansions and collapses to a point). -/
 def IsWhiteheadContractible {U : Type*} [DecidableEq U] (K : FiniteSimplicialComplex U) : Prop :=
   ∃ (M : ℕ) (emb : U ↪ Fin M) (v₀ : Fin M),
     SimplicialDeforms (K.mapEmbedding emb) (pointComplex v₀)
@@ -267,7 +314,7 @@ For every finite `2`-dimensional contractible simplicial complex `K`, is `K × I
 Cohen (1975) proved `K × I⁶` is PL-collapsible for all contractible `2`-polyhedra, and
 Edwards–Gillman (1983) proved `K × I²` is PL-collapsible for spines of the `3`-ball; via
 `chainProduct_fanDisk_collapsesTo_starTree`, `K × I²` collapses simplicially onto `K × S_m` for
-every `m : ℕ`. -/
+every `m ≥ 1`. -/
 @[open_question, search_keys "2-collapsible" "contractible 2-polyhedron" "Edwards Gillman" "Cohen K times I^6" "Zeeman r-collapsibility"]
 def Zeeman2CollapsibilityConjecture : Prop :=
   ∀ (N : ℕ) (K : FiniteSimplicialComplex (Fin N)),

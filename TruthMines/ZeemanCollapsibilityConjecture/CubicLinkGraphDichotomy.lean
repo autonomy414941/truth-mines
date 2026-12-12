@@ -14,19 +14,21 @@ import Mathlib.Tactic.Linarith
 
 In Ivan Dynnikov's reduction of Zeeman's Collapsibility Conjecture from arbitrary compact
 contractible `2`-polyhedra to standard `2`-polyhedra (*On Zeeman's collapsibility conjecture for
-non-standard polyhedra*, `arXiv:2608.23331`, August 2026, Conditions `(K1)`–`(K7)`), pruning free
-edges and normalizing singular edges to valence `3` ensures that every singular vertex link `L(v)`
-is a finite `3`-regular (`cubic`) simple graph.
+non-standard polyhedra*, `arXiv:2608.23331`, August 2026, Lemma 3.1, Conditions `(K1)`–`(K7)`),
+pruning free edges and normalizing singular edges to valence `3` ensures that every singular vertex
+link `L(v)` is a finite `3`-regular (`cubic`) simple graph.
 
-This module proves the exact combinatorial trichotomy governing all nonempty finite `3`-regular
-simple graphs `G`:
+This module formalizes in pure-kernel Lean 4 the classical Dirac–Lovász cubic-graph trichotomy
+(L. Lovász, *On graphs not containing independent circuits*, *Mat. Lapok* **16** (1965), 289–299,
+applied to normalized vertex links in Dynnikov's Lemma 3.1) governing all nonempty finite
+`3`-regular simple graphs `G`:
 
 1. **`G ≃g graphK4`** (tetrahedral link `K_4`, the standard Ikeda–Yamashita–Matveev fake-surface
-   quadruple-point link of Condition `(K5)`),
+   quadruple-point link of Dynnikov's Condition `(K1)`),
 2. **`G ≃g graphK33`** (bipartite utility-graph link `K_{3,3}`, the unique non-planar cycle-poor
    cubic vertex link eliminated by Dynnikov's local move `(K6)`), or
-3. **`HasTwoDisjointCycles G`** (`G` contains two vertex-disjoint simple cycles, enabling
-   Dynnikov's collar-splitting reduction of non-standard singular vertices).
+3. **`HasTwoDisjointCycles G`** (`G` contains two vertex-disjoint simple cycles, Dynnikov's
+   Condition `(K5)`, enabling collar-splitting reduction of non-standard singular vertices).
 
 Furthermore, these three classes are pairwise mutually exclusive (`cubicLinkGraph_exclusive` and
 `cubicLinkGraph_trichotomy`).
