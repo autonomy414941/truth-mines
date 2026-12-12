@@ -84,6 +84,22 @@ python3 -E -B tools/check_submission.py --diff main --run-verifiers
 python3 -E -B tools/check_submission.py --diff main --json --extra-deny-file local-deny.txt
 ```
 
+## Select the Lean files that CI builds and verifies
+
+`lean_targets.py` reads `git diff BASE HEAD` and selects the Lean files that the `Lean 4 verification` CI job builds with `lake build` and audits with `verify_lean.py --compiled`:
+
+- Changed files: the Lean files that the diff adds, copies, modifies, or renames, except `lakefile.lean` and files under `tools/`.
+- Downstream files: every other `TruthMines/**/*.lean` module that imports a changed module, or a module that the diff deletes or renames away, directly or through other modules. A change that breaks a shared module's interface therefore fails CI in the modules that use it. Downstream files are audited as well as built, because the macros, elaborators, and tactics of a changed module run inside the modules that import it.
+
+The tool groups the build into one `lake build` per top-level package, with changed packages first. It also lists the Mathlib cache modules that the selected files need. It exits with code 1 when a selected file imports a local module that has no file, such as a deleted or renamed module. When the diff changes only Lean configuration, pass `--lean-config-changed` to select `TruthMines/Frontier.lean` alone as a smoke target. A diff that changes a module that nothing imports selects no downstream files.
+
+CI does not cache `TruthMines` build outputs, so the job also builds every local module that the selected files import. A change to a module that almost every topic imports, such as `TruthMines/Frontier.lean`, therefore builds most of the repository and can exceed the job's time limit.
+
+```sh
+python3 tools/lean_targets.py --base origin/main
+python3 tools/lean_targets.py --base origin/main --plan-out /tmp/lean_targets.json
+```
+
 ## Run unit tests
 
 ```sh

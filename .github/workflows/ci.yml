@@ -93,35 +93,12 @@ jobs:
         run: |
           set -euo pipefail
           python3 -B - <<'PY'
-          import os, pathlib, re, subprocess, sys
+          import os, subprocess, sys
 
           base_sha = os.environ["BASE_SHA"]
-          IMPORT_RE = re.compile(r"^(?:(?:public|private|meta)\s+)*import\s+(?:all\s+)?([A-Za-z0-9_.']+)")
-          TOP_TOK, BLK_TOK = re.compile(r"/-|--"), re.compile(r"/-|-/")
 
           def git_paths(*args: str) -> list[str]:
               return [p for p in subprocess.check_output(["git", *args], text=True).split("\0") if p]
-
-          def extract_imports(path: pathlib.Path) -> list[str]:
-              imports, depth = [], 0
-              with path.open(encoding="utf-8", errors="replace") as fh:
-                  for raw in fh:
-                      out, pos = [], 0
-                      while m := (TOP_TOK if depth == 0 else BLK_TOK).search(raw, pos):
-                          if depth == 0:
-                              out.append(raw[pos:m.start()])
-                              if m.group() == "--": pos = len(raw); break
-                              depth = 1
-                          else:
-                              depth += 1 if m.group() == "/-" else -1
-                              if depth == 0: out.append(" ")
-                          pos = m.end()
-                      if depth == 0: out.append(raw[pos:])
-                      line = "".join(out).strip()
-                      if not line or line in {"module", "prelude"}: continue
-                      if not (m := IMPORT_RE.match(line)): break
-                      imports.append(m.group(1))
-              return imports
 
           if git_paths("ls-files", "-z", "--", ".lake"):
               sys.exit("ERROR: tracked files found under .lake/; build artifacts must not be committed.")
@@ -129,19 +106,6 @@ jobs:
           all_paths = git_paths("diff", "-z", "--name-only", "--no-renames", base_sha, "HEAD")
           acmr_paths = git_paths("diff", "-z", "--name-only", "--diff-filter=ACMR", base_sha, "HEAD")
           deleted_paths = git_paths("diff", "-z", "--name-only", "--no-renames", "--diff-filter=D", base_sha, "HEAD")
-
-          deleted_tm = {
-              ".".join(p.with_suffix("").parts) for p in map(pathlib.Path, deleted_paths)
-              if p.suffix == ".lean" and len(p.parts) >= 2 and p.parts[0] == "TruthMines"
-          }
-          if deleted_tm:
-              dangling = [
-                  f"  - {lf.as_posix()} imports {imp}"
-                  for lf in sorted(pathlib.Path("TruthMines").rglob("*.lean"))
-                  for imp in extract_imports(lf) if imp in deleted_tm
-              ]
-              if dangling:
-                  sys.exit("ERROR: remaining TruthMines files import deleted/renamed modules:\n" + "\n".join(dangling))
 
           lean_configs = {"lean-toolchain", "lakefile.toml", "lakefile.lean", "lake-manifest.json"}
           lean_tools = {"tools/verify_lean.py", "tools/audit_env.lean", "tools/test_tools.py"}
@@ -160,6 +124,18 @@ jobs:
           with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as fh:
               fh.writelines(f"{k}={str(v).lower()}\n" for k, v in flags.items())
           PY
+
+      # Fails early when a changed or downstream file imports a local module that has no file,
+      # including modules the diff deletes or renames; the Lean job reruns this selection.
+      - name: Select Lean targets (changed modules and downstream dependents)
+        env:
+          BASE_SHA: ${{ steps.resolve.outputs.base_sha }}
+          LEAN_CONFIG_CHANGED: ${{ steps.classify.outputs.lean_config_changed }}
+        run: |
+          set -euo pipefail
+          args=(--base "$BASE_SHA")
+          if [ "$LEAN_CONFIG_CHANGED" = "true" ]; then args+=(--lean-config-changed); fi
+          python3 -E -B tools/lean_targets.py "${args[@]}"
 
       - name: Run submission gate on changed files
         if: steps.classify.outputs.has_acmr == 'true'
@@ -226,6 +202,19 @@ jobs:
         with:
           python-version: "3.12"
 
+      # Changed Lean files plus every TruthMines module that transitively imports a changed,
+      # deleted, or renamed module; see tools/lean_targets.py.
+      - name: Select Lean targets
+        id: select
+        env:
+          BASE_SHA: ${{ steps.resolve.outputs.base_sha }}
+          LEAN_CONFIG_CHANGED: ${{ needs.static-checks.outputs.lean_config_changed }}
+        run: |
+          set -euo pipefail
+          args=(--base "$BASE_SHA" --plan-out "$RUNNER_TEMP/lean_targets.json" --github-output "$GITHUB_OUTPUT")
+          if [ "$LEAN_CONFIG_CHANGED" = "true" ]; then args+=(--lean-config-changed); fi
+          python3 -E -B tools/lean_targets.py "${args[@]}"
+
       - name: Reclaim runner disk space if needed
         run: |
           set -euo pipefail
@@ -245,105 +234,18 @@ jobs:
           "$HOME/.elan/bin/lake" --version
           df -h /
 
-      - name: Build changed Lean modules
-        id: build
-        env:
-          BASE_SHA: ${{ steps.resolve.outputs.base_sha }}
-          LEAN_CONFIG_CHANGED: ${{ needs.static-checks.outputs.lean_config_changed }}
+      - name: Build changed Lean modules and downstream dependents
+        if: steps.select.outputs.has_targets == 'true'
         run: |
           set -euo pipefail
           python3 -B - <<'PY'
-          import collections, os, pathlib, re, shutil, subprocess, sys
+          import json, os, pathlib, shutil, subprocess, sys
 
-          base_sha = os.environ["BASE_SHA"]
-          lean_config_changed = os.environ["LEAN_CONFIG_CHANGED"] == "true"
-          HEADER_KW_RE = re.compile(r"^(?:module|prelude)(?=\s|$)")
-          IMPORT_RE = re.compile(r"^(?:(?:public|private|meta)\s+)*import\s+(?:all\s+)?(\S+)")
-          TOP_TOK, BLK_TOK = re.compile(r"/-|--"), re.compile(r"/-|-/")
-          MATHLIB_CACHE_ROOTS = {
-              "Mathlib", "Batteries", "BatteriesRecycling", "Aesop", "Cli", "ImportGraph", "LeanSearchClient",
-              "Plausible", "Qq", "ProofWidgets", "Archive", "Counterexamples", "Wanted", "MathlibTest",
-              "Requests", "OpenAIClient", "Reap", "Canonical", "Duper", "Auto", "PremiseSelection", "Hammer",
-          }
-
-          def extract_imports(path: pathlib.Path) -> list[str]:
-              imports, depth = [], 0
-              with path.open(encoding="utf-8", errors="replace") as fh:
-                  for raw in fh:
-                      out, pos = [], 0
-                      while m := (TOP_TOK if depth == 0 else BLK_TOK).search(raw, pos):
-                          if depth == 0:
-                              out.append(raw[pos:m.start()])
-                              if m.group() == "--": pos = len(raw); break
-                              depth = 1
-                          else:
-                              depth += 1 if m.group() == "/-" else -1
-                              if depth == 0: out.append(" ")
-                          pos = m.end()
-                      if depth == 0: out.append(raw[pos:])
-                      rest = "".join(out).strip()
-                      while rest:
-                          if m := HEADER_KW_RE.match(rest):
-                              rest = rest[m.end():].lstrip()
-                          elif m := IMPORT_RE.match(rest):
-                              imports.append(m.group(1))
-                              rest = rest[m.end():].lstrip()
-                          else:
-                              return imports
-              return imports
-
-          raw = subprocess.check_output(["git", "diff", "-z", "--name-only", "--diff-filter=ACMR", base_sha, "HEAD"], text=True)
-          changed_lean = sorted(p for p in raw.split("\0") if p and p.endswith(".lean") and p != "lakefile.lean" and not p.startswith("tools/") and os.path.isfile(p))
-          smoke_only = not changed_lean and lean_config_changed and os.path.isfile("TruthMines/Frontier.lean")
-          if smoke_only:
-              changed_lean = ["TruthMines/Frontier.lean"]
-
-          (pathlib.Path(os.environ["RUNNER_TEMP"]) / "lean_files.txt").write_text("\n".join(changed_lean), encoding="utf-8")
-          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as fh:
-              fh.write(f"has_lean_files={str(bool(changed_lean)).lower()}\n")
-          if not changed_lean:
-              print("No changed verifiable Lean files to build.")
-              sys.exit(0)
-
-          groups: dict[str, list[str]] = collections.defaultdict(list)
-          for p in map(pathlib.Path, changed_lean):
-              if len(p.parts) >= 2 and p.parts[0] == "TruthMines":
-                  grp = "__frontier__" if p == pathlib.Path("TruthMines/Frontier.lean") else ("__root__" if len(p.parts) == 2 else p.parts[1])
-                  groups[grp].append(".".join(p.with_suffix("").parts))
-          build_groups = (
-              ([("TruthMines.Frontier", groups.pop("__frontier__"))] if "__frontier__" in groups else [])
-              + [(f"TruthMines/{k}", groups[k]) for k in sorted(k for k in groups if k != "__root__")]
-              + ([("TruthMines (root)", groups["__root__"])] if "__root__" in groups else [])
-          )
-
-          queue, visited, cache_mods, missing_local, needs_six_vs_seven = collections.deque(map(pathlib.Path, changed_lean)), set(), set(), [], False
-          while queue:
-              cur = queue.popleft()
-              if (key := cur.as_posix()) in visited or not cur.is_file(): continue
-              visited.add(key)
-              for mod in extract_imports(cur):
-                  parts = mod.split(".")
-                  root = parts[0]
-                  if root == "TruthMines":
-                      if any(not part or part in {".", ".."} or "/" in part or "\\" in part for part in parts):
-                          missing_local.append(f"  {key}: malformed local import `{mod}`")
-                          continue
-                      dep = pathlib.Path(*parts).with_suffix(".lean")
-                      if not dep.is_file():
-                          missing_local.append(f"  {key}: missing local import `{mod}` (expected `{dep.as_posix()}`)")
-                      elif dep.as_posix() not in visited:
-                          queue.append(dep)
-                  elif root == "SixVsSeven": needs_six_vs_seven = True
-                  elif root in MATHLIB_CACHE_ROOTS: cache_mods.add(mod)
-          if missing_local:
-              sys.exit("ERROR: missing local TruthMines imports:\n" + "\n".join(sorted(set(missing_local))))
-          if smoke_only and not cache_mods:
-              cache_mods.add("Mathlib.Init")
-
+          plan = json.loads((pathlib.Path(os.environ["RUNNER_TEMP"]) / "lean_targets.json").read_text(encoding="utf-8"))
+          cache_mods, needs_six_vs_seven = plan["cache_imports"], plan["needs_six_vs_seven"]
           lakefile_text = "".join(p.read_text(encoding="utf-8", errors="replace").lower() for p in (pathlib.Path("lakefile.toml"), pathlib.Path("lakefile.lean")) if p.is_file())
-          print(f"Building {len(changed_lean)} Lean file(s) (smoke_only={smoke_only}, transitive_local={len(visited)}, cache_imports={len(cache_mods)}, six_vs_seven={needs_six_vs_seven})", flush=True)
           if "mathlib" in lakefile_text and (needs_six_vs_seven or cache_mods):
-              cmd = ["lake", "exe", "cache", "get"] if needs_six_vs_seven else ["lake", "exe", "cache", "get", *sorted(cache_mods)]
+              cmd = ["lake", "exe", "cache", "get"] if needs_six_vs_seven else ["lake", "exe", "cache", "get", *cache_mods]
               subprocess.run(cmd, check=True)
               shutil.rmtree(pathlib.Path.home() / ".cache" / "mathlib", ignore_errors=True)
               subprocess.run(["df", "-h", "/"], check=False)
@@ -353,27 +255,35 @@ jobs:
                   subprocess.run(["lake", "build", f"SixVsSeven.Check{idx}"], check=True)
 
           sorry_lines: list[str] = []
-          for idx, (label, mods) in enumerate(build_groups, start=1):
-              print(f"=== [{idx}/{len(build_groups)}] Building {label} ({len(mods)} module(s)) ===", flush=True)
+          groups = plan["build_groups"]
+          for idx, group in enumerate(groups, start=1):
+              label, mods = group["label"], group["modules"]
+              print(f"=== [{idx}/{len(groups)}] Building {label} ({len(mods)} module(s)) ===", flush=True)
               proc = subprocess.Popen(["lake", "build", *mods], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
               for line in proc.stdout or ():
                   sys.stdout.write(line); sys.stdout.flush()
                   if "uses 'sorry'" in line or "uses `sorry`" in line: sorry_lines.append(line.rstrip("\n"))
-              if (rc := proc.wait()) != 0: sys.exit(rc)
+              if (rc := proc.wait()) != 0:
+                  if label.startswith("downstream "):
+                      print(f"ERROR: {label} no longer builds. These modules are unchanged, but they import a module that this diff changes, deletes, or renames.", flush=True)
+                  sys.exit(rc)
 
           subprocess.run(["df", "-h", "/"], check=False)
           if sorry_lines:
               sys.exit("ERROR: lake build emitted a sorry warning (including unnamed examples):\n" + "\n".join(f"  {s}" for s in sorry_lines))
           PY
 
-      - name: Verify changed Lean files
-        if: steps.build.outputs.has_lean_files == 'true'
+      # Downstream modules are audited too: a changed module's macros, elaborators, and tactics run
+      # while Lean elaborates its importers and can add sorryAx or other axioms to them.
+      - name: Verify changed and downstream Lean files
+        if: steps.select.outputs.has_targets == 'true'
         run: |
           set -euo pipefail
           python3 -B - <<'PY'
           import json, os, pathlib, subprocess, sys
 
-          lean_files = [l for l in (pathlib.Path(os.environ["RUNNER_TEMP"]) / "lean_files.txt").read_text(encoding="utf-8").splitlines() if l]
+          plan = json.loads((pathlib.Path(os.environ["RUNNER_TEMP"]) / "lean_targets.json").read_text(encoding="utf-8"))
+          lean_files = plan["changed"] + plan["downstream"]
           tm_files = [f for f in lean_files if len(pathlib.Path(f).parts) >= 2 and pathlib.Path(f).parts[0] == "TruthMines"]
           tm_set = set(tm_files)
           other_files = [f for f in lean_files if f not in tm_set]
@@ -406,7 +316,7 @@ jobs:
                   non_compiled.append((item["file"], item["mode"]))
 
           theorems = sum(len(item["theorems"]) for item in results)
-          print(f"Verified {theorems} theorem(s) across {len(results)} file(s) ({', '.join(f'{k}={v}' for k, v in sorted(modes.items()))}).")
+          print(f"Verified {theorems} theorem(s) across {len(results)} file(s): {len(plan['changed'])} changed, {len(plan['downstream'])} downstream ({', '.join(f'{k}={v}' for k, v in sorted(modes.items()))}).")
           if non_compiled:
               sys.exit(f"ERROR: expected TruthMines files to verify in lake-compiled mode, got: {non_compiled}")
           PY
