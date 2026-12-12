@@ -656,8 +656,10 @@ slice data on `[0, dzero]` (`parallelTubeFactor m curvMax dzero = 0`) for the ha
 - `sliceHess(r)` models `∫_{Σ^r_+} |D²u|² + ∫_{Σ^r_-} |D²v|² ≥ 0` with boundary trace
   `boundaryHessTrace ≤ sliceHess(0)` and cumulative integral `sliceHessInt(dzero) ≤ hessEnergy`,
 - `Su r, Sv r` are ambient trace-free symmetric two-jet slices (`IsTraceFreeSymmMat`) and
-  `Tu r, Tv r` are sphere harmonic three-jet slices with gradients `gu r, gv r`
-  (`IsSphereHarmonicThreeJet`) whose radial integrals `IS, IT, IG` are bounded by `hessEnergy`,
+  `Tu r, Tv r` are sphere harmonic three-jet slices `(∇_k Hess u)_{i j}`, `(∇_k Hess v)_{i j}`
+  with positive geometric gradients `gu r = +∇ u`, `gv r = +∇ v` (`IsSphereHarmonicThreeJet`,
+  satisfying `T_{i j k} - T_{i k j} = g_j δ_{i k} - g_k δ_{i j}` and `div Hess u = +m ∇ u` in
+  ambient dimension `d = m + 1`) whose radial integrals `IS, IT, IG` are bounded by `hessEnergy`,
   `thirdJetEnergy`, and `dirichletEnergy`,
 - and `-sliceHessDeriv r` satisfies the raw parallel-hypersurface divergence/coarea radial ODE
   with `sliceRadialGrad r ≤ 2 ‖Su r : Tu r‖ + 2 ‖Sv r : Tv r‖`.

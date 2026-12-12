@@ -918,28 +918,120 @@ structure IsTotallySymmTraceFreeThreeTensor {d : ℕ} (W : Fin d → Fin d → F
   symm_last : ∀ i j k : Fin d, W i j k = W i k j
   trace_zero : ∀ k : Fin d, ∑ i : Fin d, W i i k = 0
 
-/-- Predicate for the covariant 3-jet `T_{i j k} = (D³ u)(e_i, e_j, e_k)` of a harmonic function
-`Δ u = 0` on the unit sphere `S^{m+1}` (`d = m + 1`) with gradient `g = ∇ u`:
-`T` is symmetric and trace-free in `(i, j)` and satisfies the unit-sphere Ricci commutator
-`T i j k - T i k j = g k δ_{i j} - g j δ_{i k}`. -/
+/-- Predicate for the covariant 3-jet `T_{i j k} = (∇_k Hess u)_{i j}` of a harmonic function
+`Δ u = 0` on the unit sphere `S^{m+1}` (`d = m + 1`) with gradient `g = +∇ u`:
+`T` is symmetric and trace-free in `(i, j)` and satisfies the geometric unit-sphere Ricci commutator
+`T i j k - T i k j = g j δ_{i k} - g k δ_{i j}` (so `(div Hess u)_k = ∑ i, T_{i k i} = +(d - 1) g_k`). -/
 structure IsSphereHarmonicThreeJet {d : ℕ} (T : Fin d → Fin d → Fin d → ℝ)
     (g : Fin d → ℝ) : Prop where
   symm_first : ∀ i j k : Fin d, T i j k = T j i k
   trace_first_zero : ∀ k : Fin d, ∑ i : Fin d, T i i k = 0
   ricci_commutator : ∀ i j k : Fin d,
-    T i j k - T i k j = (if i = j then g k else 0) - (if i = k then g j else 0)
+    T i j k - T i k j = (if i = k then g j else 0) - (if i = j then g k else 0)
 
-/-- The pure-trace Ricci commutator 3-tensor
-`C(g)_{i j k} = -(d / (d + 2)) (g_i δ_{j k} + g_j δ_{i k}) + (2 / (d + 2)) g_k δ_{i j}`. -/
+/-- The pure-trace unit-sphere Ricci commutator 3-tensor for `T_{i j k} = (∇_k Hess u)_{i j}` and
+`g = +∇ u`:
+`C(g)_{i j k} = (d / (d + 2)) (g_i δ_{j k} + g_j δ_{i k}) - (2 / (d + 2)) g_k δ_{i j}`. -/
 noncomputable def sphereRicciCommutatorTensor {d : ℕ} (g : Fin d → ℝ)
     (i j k : Fin d) : ℝ :=
-  (-((d : ℝ) / ((d : ℝ) + 2))) * ((if j = k then g i else 0) + (if i = k then g j else 0)) +
+  ((d : ℝ) / ((d : ℝ) + 2)) * ((if j = k then g i else 0) + (if i = k then g j else 0)) -
     (2 / ((d : ℝ) + 2)) * (if i = j then g k else 0)
 
 /-- The totally symmetric trace-free Weyl-like component `W = T - C(g)` of a sphere harmonic 3-jet. -/
 noncomputable def harmonicWeylThreePart {d : ℕ} (T : Fin d → Fin d → Fin d → ℝ)
     (g : Fin d → ℝ) (i j k : Fin d) : ℝ :=
   T i j k - sphereRicciCommutatorTensor g i j k
+
+/-- Summing `ricci_commutator` over `i = j` and applying `trace_first_zero` yields the exact
+unit-sphere divergence identity `(div Hess u)_k = ∑ i, T_{i k i} = +(d - 1) g_k`
+(`div Hess u = ∇ Δ u + Ric(∇ u) = +(d - 1) ∇ u` for `Δ u = 0`). -/
+theorem sphereHarmonicThreeJet_divergence_eq_ricci {d : ℕ}
+    (T : Fin d → Fin d → Fin d → ℝ) (g : Fin d → ℝ)
+    (hT : IsSphereHarmonicThreeJet T g) (k : Fin d) :
+    (∑ i : Fin d, T i k i) = ((d : ℝ) - 1) * g k := by
+  have hcomm_sum :
+      (∑ i : Fin d, (T i i k - T i k i)) =
+        (∑ i : Fin d, ((if i = k then g i else 0) - g k)) := by
+    refine Finset.sum_congr rfl (fun i _ => ?_)
+    simpa using hT.ricci_commutator i i k
+  rw [Finset.sum_sub_distrib, Finset.sum_sub_distrib, hT.trace_first_zero k] at hcomm_sum
+  have hdelta : (∑ i : Fin d, if i = k then g i else (0 : ℝ)) = g k := by
+    rw [← Finset.add_sum_erase Finset.univ _ (Finset.mem_univ k)]
+    have hoff : ∑ i ∈ Finset.univ.erase k, (if i = k then g i else (0 : ℝ)) = 0 := by
+      refine Finset.sum_eq_zero (fun i hi => ?_)
+      simp [Finset.ne_of_mem_erase hi]
+    rw [hoff, add_zero]; simp
+  have hconst : (∑ _i : Fin d, g k) = (d : ℝ) * g k := by
+    rw [Finset.sum_const, Finset.card_fin, nsmul_eq_mul]
+  rw [hdelta, hconst] at hcomm_sum
+  linarith
+
+/-- Unit radial gradient `g = e_{rIdx}` at the equator `r = π / 2` for the local radial harmonic
+profile with `u'(r) = (sin r)^{1 - d}` on `S^d`. -/
+def equatorialUnitGrad {d : ℕ} (rIdx : Fin d) (i : Fin d) : ℝ :=
+  if i = rIdx then 1 else 0
+
+/-- Covariant three-jet `T_{i j k} = (∇_k Hess u)_{i j}` at the equator `r = π / 2` of the local
+radial harmonic function `u'(r) = (sin r)^{1 - d}` (`Hess u(π / 2) = 0`, `T_{rIdx rIdx rIdx} = d - 1`,
+`T_{a a rIdx} = (u' cot r)'|_{π / 2} = -1` and `T_{a rIdx a} = 0` for angular `a ≠ rIdx`). -/
+def equatorialPolarHarmonicThreeJet {d : ℕ} (rIdx : Fin d) (i j k : Fin d) : ℝ :=
+  if k = rIdx then
+    if i = j then (if i = rIdx then (d : ℝ) - 1 else -1) else 0
+  else 0
+
+/-- Direct geometric verification that the equatorial radial harmonic jet at `r = π / 2` satisfies
+`IsSphereHarmonicThreeJet` with gradient `+∇ u = e_{rIdx}` and `T_{a a rIdx} = -1`,
+`T_{a rIdx a} = 0`. -/
+theorem equatorialPolarHarmonicThreeJet_isSphereHarmonic {d : ℕ} (rIdx : Fin d) :
+    IsSphereHarmonicThreeJet (equatorialPolarHarmonicThreeJet rIdx) (equatorialUnitGrad rIdx) ∧
+    ∀ a : Fin d, a ≠ rIdx →
+      equatorialPolarHarmonicThreeJet rIdx a a rIdx = -1 ∧
+      equatorialPolarHarmonicThreeJet rIdx a rIdx a = 0 := by
+  refine ⟨⟨?_, ?_, ?_⟩, ?_⟩
+  · intro i j k
+    dsimp [equatorialPolarHarmonicThreeJet]
+    by_cases hij : i = j
+    · subst hij; rfl
+    · have hji : j ≠ i := Ne.symm hij
+      simp [hij, hji]
+  · intro k
+    dsimp [equatorialPolarHarmonicThreeJet]
+    by_cases hk : k = rIdx
+    · subst hk
+      simp only [↓reduceIte]
+      rw [← Finset.add_sum_erase Finset.univ _ (Finset.mem_univ k)]
+      have hoff : ∑ i ∈ Finset.univ.erase k, (if i = k then (d : ℝ) - 1 else -1) =
+          -((d : ℝ) - 1) := by
+        have hcongr : ∑ i ∈ Finset.univ.erase k, (if i = k then (d : ℝ) - 1 else -1) =
+            ∑ _i ∈ Finset.univ.erase k, (-1 : ℝ) := by
+          refine Finset.sum_congr rfl (fun i hi => ?_)
+          simp [Finset.ne_of_mem_erase hi]
+        rw [hcongr, Finset.sum_const, Finset.card_erase_of_mem (Finset.mem_univ k),
+          Finset.card_fin, nsmul_eq_mul]
+        have hd1 : 1 ≤ d := Fin.pos k
+        have hcast : ((d - 1 : ℕ) : ℝ) = (d : ℝ) - 1 := by
+          rw [Nat.cast_sub hd1, Nat.cast_one]
+        rw [hcast]
+        ring
+      rw [hoff]
+      simp only [↓reduceIte]
+      ring
+    · simp [hk]
+  · intro i j k
+    dsimp [equatorialPolarHarmonicThreeJet, equatorialUnitGrad]
+    by_cases hk : k = rIdx <;> by_cases hj : j = rIdx <;> by_cases hi : i = rIdx <;>
+      by_cases hij : i = j <;> by_cases hik : i = k
+    all_goals
+      try (exfalso; exact hij (hi.trans hj.symm))
+      try (exfalso; exact hik (hi.trans hk.symm))
+      try (exfalso; exact hi (hij.trans hj))
+      try (exfalso; exact hi (hik.trans hk))
+      try (exfalso; exact hj (hij.symm.trans hi))
+      try (exfalso; exact hk (hik.symm.trans hi))
+      try (simp [hk, hj, hi, hij, hik, @eq_comm _ rIdx j, @eq_comm _ rIdx k]; try ring)
+  · intro a ha
+    dsimp [equatorialPolarHarmonicThreeJet]
+    simp [ha]
 
 lemma threeTensorFrobSq_nonneg {d : ℕ} (T : Fin d → Fin d → Fin d → ℝ) :
     0 ≤ threeTensorFrobSq T :=
@@ -1385,10 +1477,11 @@ theorem totallySymmTraceFree_contraction_normSq_bound {d : ℕ} (hd : 2 ≤ d)
   linarith
 
 /-- **Orthogonal Decomposition & Pythagoras Theorem for Sphere Harmonic Three-Jets**:
-Every harmonic 3-jet `T` on the unit sphere (`IsSphereHarmonicThreeJet T g`) decomposes as
-`T = W + C(g)` where `W = harmonicWeylThreePart T g` is totally symmetric and trace-free,
-`⟨W, C(g)⟩ = 0`, `‖T‖_F² = ‖W‖_F² + (2 d (d - 1) / (d + 2)) ‖g‖²`, and for every trace-free
-symmetric `S`, `(S : C(g))_k = -(2 d / (d + 2)) (S g)_k`. -/
+Every harmonic 3-jet `T` on the unit sphere (`IsSphereHarmonicThreeJet T g`, with
+`T_{i j k} = (∇_k Hess u)_{i j}` and `g = +∇ u`) decomposes as `T = W + C(g)` where
+`W = harmonicWeylThreePart T g` is totally symmetric and trace-free, `⟨W, C(g)⟩ = 0`,
+`‖T‖_F² = ‖W‖_F² + (2 d (d - 1) / (d + 2)) ‖g‖²`, and for every trace-free symmetric `S`,
+`(S : C(g))_k = +(2 d / (d + 2)) (S g)_k`. -/
 theorem sphereHarmonicThreeJet_orthogonal_decomposition {d : ℕ} (hd : 1 ≤ d)
     (T : Fin d → Fin d → Fin d → ℝ) (g : Fin d → ℝ)
     (hT : IsSphereHarmonicThreeJet T g) :
@@ -1402,7 +1495,7 @@ theorem sphereHarmonicThreeJet_orthogonal_decomposition {d : ℕ} (hd : 1 ≤ d)
     ∀ (S : Fin d → Fin d → ℝ), IsTraceFreeSymmMat S →
       ∀ k : Fin d,
         matContractThreeTensor S (sphereRicciCommutatorTensor g) k =
-          (-(2 * (d : ℝ) / ((d : ℝ) + 2))) * matVecMul S g k := by
+          (2 * (d : ℝ) / ((d : ℝ) + 2)) * matVecMul S g k := by
   have _ := hd
   have hd2pos : (0 : ℝ) < (d : ℝ) + 2 := by exact_mod_cast (by omega : 0 < d + 2)
   have hd2ne : (d : ℝ) + 2 ≠ 0 := ne_of_gt hd2pos
@@ -1423,7 +1516,7 @@ theorem sphereHarmonicThreeJet_orthogonal_decomposition {d : ℕ} (hd : 1 ≤ d)
     · intro i j k
       have hcomm := hT.ricci_commutator i j k
       have hC_comm :
-          C i j k - C i k j = (if i = j then g k else 0) - (if i = k then g j else 0) := by
+          C i j k - C i k j = (if i = k then g j else 0) - (if i = j then g k else 0) := by
         simp only [C, sphereRicciCommutatorTensor]
         by_cases hij : i = j <;> by_cases hik : i = k <;> by_cases hjk : j = k
         · subst hij; subst hik; simp
@@ -1434,7 +1527,7 @@ theorem sphereHarmonicThreeJet_orthogonal_decomposition {d : ℕ} (hd : 1 ≤ d)
           simp [hik, hki]; field_simp [hd2ne]; ring
         · exfalso; exact hij (hik.trans hjk.symm)
         · subst hik; have hji : j ≠ i := Ne.symm hij
-          simp [hij, hji]; field_simp [hd2ne]; ring
+          simp [hij, hji]; field_simp [hd2ne]
         · subst hjk; simp [hij]
         · have hkj : k ≠ j := Ne.symm hjk
           simp [hij, hik, hjk, hkj]
@@ -1453,8 +1546,8 @@ theorem sphereHarmonicThreeJet_orthogonal_decomposition {d : ℕ} (hd : 1 ≤ d)
         have hpt :
             ∀ i : Fin d,
               C i i k =
-                (-(2 * (d : ℝ) / ((d : ℝ) + 2))) * (if i = k then g i else 0) +
-                  (2 / ((d : ℝ) + 2)) * g k := by
+                (2 * (d : ℝ) / ((d : ℝ) + 2)) * (if i = k then g i else 0) +
+                  (-(2 / ((d : ℝ) + 2))) * g k := by
           intro i
           simp only [C, sphereRicciCommutatorTensor]
           by_cases hik : i = k
@@ -1496,9 +1589,9 @@ theorem sphereHarmonicThreeJet_orthogonal_decomposition {d : ℕ} (hd : 1 ≤ d)
     unfold threeTensorDot
     have hexp : ∀ i j k : Fin d,
         W i j k * C i j k =
-          (-((d : ℝ) / ((d : ℝ) + 2))) * (W i j k * (if j = k then g i else 0)) +
-          (-((d : ℝ) / ((d : ℝ) + 2))) * (W i j k * (if i = k then g j else 0)) +
-          (2 / ((d : ℝ) + 2)) * (W i j k * (if i = j then g k else 0)) := by
+          ((d : ℝ) / ((d : ℝ) + 2)) * (W i j k * (if j = k then g i else 0)) +
+          ((d : ℝ) / ((d : ℝ) + 2)) * (W i j k * (if i = k then g j else 0)) +
+          (-(2 / ((d : ℝ) + 2))) * (W i j k * (if i = j then g k else 0)) := by
       intro i j k; simp only [C, sphereRicciCommutatorTensor]; ring
     rw [sum_three_congr hexp]
     simp_rw [Finset.sum_add_distrib]
@@ -1511,8 +1604,8 @@ theorem sphereHarmonicThreeJet_orthogonal_decomposition {d : ℕ} (hd : 1 ≤ d)
   have hC_sq :
       threeTensorFrobSq C = (2 * (d : ℝ) * ((d : ℝ) - 1) / ((d : ℝ) + 2)) * vecNormSq g := by
     unfold threeTensorFrobSq
-    set a : ℝ := -((d : ℝ) / ((d : ℝ) + 2))
-    set b : ℝ := 2 / ((d : ℝ) + 2)
+    set a : ℝ := (d : ℝ) / ((d : ℝ) + 2)
+    set b : ℝ := -(2 / ((d : ℝ) + 2))
     have hpt :
         ∀ i j k : Fin d,
           (C i j k) ^ 2 =
@@ -1523,9 +1616,10 @@ theorem sphereHarmonicThreeJet_orthogonal_decomposition {d : ℕ} (hd : 1 ≤ d)
             2 * a * b * (if j = k ∧ i = j then (g i) ^ 2 else 0) +
             2 * a * b * (if i = k ∧ i = j then (g i) ^ 2 else 0) := by
       intro i j k
-      simp only [C, sphereRicciCommutatorTensor]
-      change (a * ((if j = k then g i else 0) + (if i = k then g j else 0)) +
-          b * (if i = j then g k else 0)) ^ 2 = _
+      have hCab : C i j k = a * ((if j = k then g i else 0) + (if i = k then g j else 0)) +
+          b * (if i = j then g k else 0) := by
+        simp only [C, sphereRicciCommutatorTensor, a, b]; ring
+      rw [hCab]
       by_cases hjk : j = k <;> by_cases hik : i = k <;> by_cases hij : i = j
       · subst hjk; subst hik; simp; ring
       · exfalso; exact hij (hik.trans hjk.symm)
@@ -1630,15 +1724,15 @@ theorem sphereHarmonicThreeJet_orthogonal_decomposition {d : ℕ} (hd : 1 ≤ d)
     rw [hmul3, hWC_orth, mul_zero, add_zero, hC_sq]
   have hSC :
       ∀ (S : Fin d → Fin d → ℝ), IsTraceFreeSymmMat S →
-        ∀ k : Fin d, matContractThreeTensor S C k = (-(2 * (d : ℝ) / ((d : ℝ) + 2))) * matVecMul S g k := by
+        ∀ k : Fin d, matContractThreeTensor S C k = (2 * (d : ℝ) / ((d : ℝ) + 2)) * matVecMul S g k := by
     intro S hS k
     unfold matContractThreeTensor
     have hpt :
         ∀ i j : Fin d,
           S i j * C i j k =
-            (-((d : ℝ) / ((d : ℝ) + 2))) * (if j = k then S i j * g i else 0) +
-            (-((d : ℝ) / ((d : ℝ) + 2))) * (if i = k then S i j * g j else 0) +
-            (2 / ((d : ℝ) + 2)) * (if i = j then S i j * g k else 0) := by
+            ((d : ℝ) / ((d : ℝ) + 2)) * (if j = k then S i j * g i else 0) +
+            ((d : ℝ) / ((d : ℝ) + 2)) * (if i = k then S i j * g j else 0) +
+            (-(2 / ((d : ℝ) + 2))) * (if i = j then S i j * g k else 0) := by
       intro i j; simp only [C, sphereRicciCommutatorTensor]
       split_ifs <;> ring
     simp_rw [hpt, Finset.sum_add_distrib, ← Finset.mul_sum]
