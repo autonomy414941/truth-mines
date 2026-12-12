@@ -1,4 +1,4 @@
-# Sixteen mutually orthogonal Latin squares at twenty orders
+# Sixteen mutually orthogonal Latin squares at twenty-one orders
 
 [SignedBounds.lean](SignedBounds.lean) proves $N(n) \ge 16$ at the following
 orders $n = 16q+1$. Here $N$ is [`maxMOLS`](Defs.lean), the maximum size of a
@@ -6,13 +6,15 @@ family of pairwise orthogonal Latin squares. Each order has its own theorem
 in `TruthMines.MolsSmallOrderBounds.Signed`, for example
 `sixteen_le_maxMOLS_1137 : 16 ≤ maxMOLS 1137`.
 
-| $q$ | $n$ | $q$ | $n$ | $q$ | $n$ | $q$ | $n$ |
-| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 71 | 1137 | 167 | 2673 | 239 | 3825 | 359 | 5745 |
-| 79 | 1265 | 179 | 2865 | 263 | 4209 | 367 | 5873 |
-| 83 | 1329 | 199 | 3185 | 283 | 4529 | 431 | 6897 |
-| 107 | 1713 | 211 | 3377 | 311 | 4977 | 587 | 9393 |
-| 131 | 2097 | 227 | 3633 | 347 | 5553 | 599 | 9585 |
+| $q$ | $n$ | $q$ | $n$ | $q$ | $n$ |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 59 | 945 | 179 | 2865 | 311 | 4977 |
+| 71 | 1137 | 199 | 3185 | 347 | 5553 |
+| 79 | 1265 | 211 | 3377 | 359 | 5745 |
+| 83 | 1329 | 227 | 3633 | 367 | 5873 |
+| 107 | 1713 | 239 | 3825 | 431 | 6897 |
+| 131 | 2097 | 263 | 4209 | 587 | 9393 |
+| 167 | 2673 | 283 | 4529 | 599 | 9585 |
 
 ## Comparison
 
@@ -23,13 +25,13 @@ The following reproduces the comparison in SageMath.
 
 ```python
 from sage.combinat.designs.MOLS_handbook_data import lower_bound
-primes = [71, 79, 83, 107, 131, 167, 179, 199, 211, 227,
+primes = [59, 71, 79, 83, 107, 131, 167, 179, 199, 211, 227,
           239, 263, 283, 311, 347, 359, 367, 431, 587, 599]
-assert [lower_bound(16*q + 1) for q in primes] == [15]*20
+assert [lower_bound(16*q + 1) for q in primes] == [15]*21
 ```
 
 The improvements in [Miller et al. (2024)](https://doi.org/10.3390/sym16121678)
-and [Rosin (2026)](https://arxiv.org/abs/2611.16299) concern smaller orders.
+and [Rosin (2026)](https://arxiv.org/abs/2611.16299) do not include any of these orders.
 [Rosin's construction for 78 and 92](https://github.com/Constructive-Codes/MOLS/blob/8fd0ea0f22c29b60b9c7c7a694bc9ae594e0af05/constructions/mols_base/constructions/relative_difference.py)
 also develops seed rows by squares and fills holes. Here we obtain 18 columns
 by assigning each pair of columns to one endpoint. A single bit at that
@@ -97,12 +99,22 @@ For each projection the label search used distinct representatives in
 $\{1,\ldots,m\}$, fixing one to 1 by common rescaling and choice of sign.
 It intersected the remaining domains with the allowed quadratic characters
 and branched on a smallest domain. The projection for $q=79$ works for
-18 of the 20 orders, with separate projections for 71 and 83.
+18 orders, with separate projections for $q=71$ and $q=83$.
 
-Only the resulting slopes, masks and labels enter the proof.
-`Projection.check` tests all 153 unordered pairs, and
-`Projection.lower_bound_of_check` turns success into the bound.
-Recheck all certificates with
+For $q=59$ (order 945), [LinearProjection.lean](LinearProjection.lean)
+allows $H_i$ to be an arbitrary four-by-five binary matrix and $s_i$ an
+arbitrary linear form. Each tuple of four integers encodes the four rows,
+with the least significant bit giving the first coefficient. The mask
+encodes the sign form the same way. The search grew a set of columns while
+keeping only matrices whose differences from all chosen matrices had rank
+four. It then searched for mutually compatible remaining columns, intersecting
+the allowed sets of masks as each pair's orientation became fixed.
+
+Lean checks linearity and tests each required direction on all 31 nonzero
+row differences for this more general projection. In both constructions
+`checkPairs` tests all 153 unordered pairs, and `lower_bound_of_pairs` turns
+success into the bound. The proof uses only the explicit certificates.
+Recheck them with
 
 ```sh
 lake build TruthMines.MolsSmallOrderBounds.SignedBounds

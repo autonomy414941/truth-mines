@@ -1,8 +1,8 @@
 # Ten New Lower Bounds on Mutually Orthogonal Latin Squares for Orders $n < 500$
 
-For larger orders, [Sixteen mutually orthogonal Latin squares at twenty orders](SignedBounds.md)
+For larger orders, [Sixteen mutually orthogonal Latin squares at twenty-one orders](SignedBounds.md)
 gives a signed relative difference construction that improves the Handbook
-lower bound from 15 to 16 at twenty orders between 1137 and 9585.
+lower bound from 15 to 16 at twenty-one orders between 945 and 9585.
 
 ## Problem Statement and Prior-Work Context
 

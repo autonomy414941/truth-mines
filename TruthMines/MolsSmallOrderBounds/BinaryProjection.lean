@@ -98,15 +98,17 @@ theorem separates_of_accepts {i j : Fin 18} (h : P.accepts i j = true) :
     hinj hb
   simp [bit, product_sub_right, heq] at hbit
 
+end Projection
+
 variable {q : ℕ} [Fact (Nat.Prime q)]
 
 /-- Check each unordered pair once. -/
-def check (a : Fin 18 → ZMod q) : Bool :=
+def checkPairs (accepts : Fin 18 → Fin 18 → Bool) (a : Fin 18 → ZMod q) : Bool :=
   (List.finRange 18).all fun i =>
     (List.finRange 18).all fun j =>
       if i < j then
-        (P.accepts i j && decide ((a i ^ 2 - a j ^ 2) ^ (q / 2) = 1)) ||
-        (P.accepts j i && decide ((a j ^ 2 - a i ^ 2) ^ (q / 2) = 1))
+        (accepts i j && decide ((a i ^ 2 - a j ^ 2) ^ (q / 2) = 1)) ||
+        (accepts j i && decide ((a j ^ 2 - a i ^ 2) ^ (q / 2) = 1))
       else true
 
 private instance primeSeventeen : Fact (Nat.Prime 17) := ⟨by decide⟩
@@ -119,26 +121,33 @@ private lemma hole_zero (c : Fin 18) : hole.entry (0,0) c = 0 := by
   revert c
   decide +kernel
 
-theorem lower_bound_of_check (hq : q % 4 = 3) (a : Fin 18 → ZMod q)
-    (ha : P.check a = true) : 16 ≤ maxMOLS (16 * q + 1) := by
+theorem lower_bound_of_pairs {coarse : Fin 18 → Bits → High} {bit : Fin 18 → Bits → Bool}
+    {accepts : Fin 18 → Fin 18 → Bool}
+    (separates : ∀ {i j}, accepts i j = true → Separates coarse bit i j)
+    (hq : q % 4 = 3) (a : Fin 18 → ZMod q)
+    (ha : checkPairs accepts a = true) : 16 ≤ maxMOLS (16 * q + 1) := by
   let eK : High ≃ Fin 16 := Fintype.equivFinOfCardEq (by
     simp [High, Fintype.card_prod, ZMod.card])
-  refine lower_bound (m := q / 2) P.coarse P.bit a (by omega)
+  refine lower_bound (m := q / 2) coarse bit a (by omega)
     ⟨q / 4, by omega⟩ eK (by decide) (by simp [Bits, High, Fintype.card_prod, ZMod.card])
     ?_ hole (0,0) hole_zero
-  let edge := fun i j => (a i ^ 2 - a j ^ 2) ^ (q / 2) = 1 ∧ Separates P.coarse P.bit i j
+  let edge := fun i j => (a i ^ 2 - a j ^ 2) ^ (q / 2) = 1 ∧ Separates coarse bit i j
   have ordered : ∀ i j, i < j → edge i j ∨ edge j i := by
     intro i j hij
     have h := List.all_eq_true.mp (List.all_eq_true.mp ha i (List.mem_finRange i))
       j (List.mem_finRange j)
     simp only [hij, ↓reduceIte, Bool.or_eq_true, Bool.and_eq_true, decide_eq_true_eq] at h
     rcases h with ⟨hs,hp⟩ | ⟨hs,hp⟩
-    · exact .inl ⟨hp, P.separates_of_accepts hs⟩
-    · exact .inr ⟨hp, P.separates_of_accepts hs⟩
+    · exact .inl ⟨hp, separates hs⟩
+    · exact .inr ⟨hp, separates hs⟩
   intro i j hij
   rcases lt_or_gt_of_ne hij with h | h
   · exact ordered i j h
   · exact (ordered j i h).symm
 
-end Projection
+theorem Projection.lower_bound_of_check (P : Projection) (hq : q % 4 = 3)
+    (a : Fin 18 → ZMod q) (ha : checkPairs P.accepts a = true) :
+    16 ≤ maxMOLS (16 * q + 1) :=
+  lower_bound_of_pairs P.separates_of_accepts hq a ha
+
 end TruthMines.MolsSmallOrderBounds.Signed

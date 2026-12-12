@@ -1,4 +1,4 @@
-import TruthMines.MolsSmallOrderBounds.BinaryProjection
+import TruthMines.MolsSmallOrderBounds.LinearProjection
 
 /-!
 # Sixteen mutually orthogonal Latin squares at orders of the form 16q + 1
@@ -11,6 +11,20 @@ See SignedBounds.md for the comparison with the Handbook table.
 set_option autoImplicit false
 
 namespace TruthMines.MolsSmallOrderBounds.Signed
+
+private def projection59 : LinearProjection where
+  rows := ![(3, 12, 22, 19), (0, 16, 1, 30), (5, 0, 0, 0), (24, 19, 5, 3),
+           (30, 9, 10, 2), (23, 17, 29, 16), (26, 2, 30, 15), (29, 4, 19, 29),
+           (9, 5, 4, 24), (14, 10, 18, 8), (27, 27, 20, 13), (4, 22, 31, 12),
+           (11, 21, 12, 6), (21, 15, 2, 26), (6, 29, 24, 17), (13, 30, 28, 9),
+           (12, 6, 21, 5), (31, 24, 7, 28)]
+  mask := ![1, 1, 2, 9, 22, 7, 7, 2, 31, 13, 31, 23, 1, 25, 22, 16, 18, 15]
+
+set_option maxHeartbeats 4000000 in
+theorem sixteen_le_maxMOLS_945 : 16 ≤ maxMOLS 945 := by
+  let : Fact (Nat.Prime 59) := ⟨by decide +kernel⟩
+  exact projection59.lower_bound_of_check (q := 59) (by decide)
+    ![23, 26, 28, 20, 29, 11, 3, 22, 1, 27, 24, 7, 2, 16, 18, 9, 15, 17] (by decide +kernel)
 
 private def projection71 : Projection where
   slope := ![20, 0, 5, 9, 7, 1, 24, 22, 15, 8, 4, 11, 17, 25, 28, 16, 12, 29]
