@@ -1,4 +1,13 @@
-# Thirteen blocks in a triple covering
+# Triple coverings and the strict bound of $21/11$
+
+The [strict fractional bound and replay instructions](support-links.md)
+give **$11v<21k$** for any triple covering with at most thirteen blocks,
+and hence $C(2k-c,k,3)=14$ for $c\ge2$ and $k\ge11c$. At offset three
+this adds the four block sizes $33,34,35,36$, starting with **$C(63,33,3)=14$**.
+
+The maximum fractional density now lies in $[17/9,21/11)$.
+
+## Earlier bounds
 
 Let \(C(v,k,3)\) be the least number of \(k\)-subsets of a \(v\)-set that cover every triple, where \(v\ge k\ge3\). **Every covering with at most thirteen blocks satisfies \(27v<52k\).** Consequently
 \[
