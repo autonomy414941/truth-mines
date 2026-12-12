@@ -2,7 +2,7 @@
 
 Whether there exists a binary $q$-analogue of the Fano plane — a $2\text{-}(7, 3, 1)_2$ subspace design $\mathcal{D}$ of $381$ planes ($3$-dimensional subspaces) in $\mathbb{F}_2^7$ covering each of the $2667$ lines ($2$-dimensional subspaces) of $\mathbb{F}_2^7$ exactly once — is the smallest open existence problem for $q$-analogues of Steiner systems, posed by Simon Thomas ([*Designs over finite fields*](https://doi.org/10.1007/BF00181515), *Geom. Dedicata* **24**, 237–242, 1987).
 
-For each nonzero point $P \in \mathbb{F}_2^7 \setminus \{0\}$, the $21$ blocks of $\mathcal{D}$ containing $P$ induce a line spread of $\mathbb{F}_2^7 / \langle P \rangle \cong \mathbb{F}_2^6$. Following Michael Kiermaier, Sascha Kurz, and Alfred Wassermann ([*The order of the automorphism group of a binary $q$-analog of the Fano plane is at most two*](https://doi.org/10.1007/s10623-017-0360-6), *Des. Codes Cryptogr.* **86**, 239–250, 2018) and Michael Kiermaier ([*On $\alpha$-points of $q$-analogs of the Fano plane*](https://doi.org/10.1007/s10623-022-01045-3), *Des. Codes Cryptogr.* **90**, 1335–1345, 2022), $P$ is called an **$\alpha$-point** ($P \in \mathcal{A}$) if its derived spread is the geometric Desarguesian spread of $\mathbb{F}_2^6$, and a **non-$\alpha$-point** ($P \in \mathcal{N}$) otherwise; a $5$-subspace $F \le \mathbb{F}_2^7$ is called a **design $\beta$-flat** if it contains $5$ blocks of $\mathcal{D}$ (which then share a common point).
+For each nonzero point $P \in \mathbb{F}_2^7 \setminus \{0\}$, the $21$ blocks of $\mathcal{D}$ containing $P$ induce a line spread of $\mathbb{F}_2^7 / \langle P \rangle \cong \mathbb{F}_2^6$. Following Michael Kiermaier, Sascha Kurz, and Alfred Wassermann ([*The order of the automorphism group of a binary $q$-analog of the Fano plane is at most two*](https://doi.org/10.1007/s10623-017-0360-6), *Des. Codes Cryptogr.* **86**, 239–250, 2018) and Michael Kiermaier ([*On $\alpha$-points of $q$-analogs of the Fano plane*](https://doi.org/10.1007/s10623-022-01045-3), *Des. Codes Cryptogr.* **90**, 1335–1345, 2022), $P$ is called an **$\alpha$-point** ($P \in \mathcal{A}$) if its derived spread is the geometric Desarguesian spread of $\mathbb{F}_2^6$, and a **non-$\alpha$-point** ($P \in \mathcal{N}$) otherwise; a $5$-subspace $F \le \mathbb{F}_2^7$ is called a **design $\beta$-flat** if its five contained blocks of $\mathcal{D}$ share a common point.
 
 Restricting $\mathcal{D}$ to any $6$-dimensional hyperplane $H \le \mathbb{F}_2^7$ yields a **hyperplane section** $\mathcal{K}_H$ consisting of $45$ planes in $H \cong \mathbb{F}_2^6$ covering each of the $63$ nonzero points of $H$ exactly $5$ times with no line contained in two planes. A $5$-subspace $G \le H$ containing $5$ inner blocks sharing a focus $q \in G \setminus \{0\}$ is a **section $\beta$-flat** ($\mathcal{B}_H$), $q$ is its **focal point** ($\mathcal{A}'_H$), and $\mathcal{X}_H := (H \setminus \{0\}) \setminus \mathcal{A}'_H$ is the set of **non-focal points** ($|\mathcal{X}_H| + |\mathcal{B}_H| = 63$). Every $\alpha$-point of $\mathcal{D}$ lying in $H$ belongs to $\mathcal{A}'_H$, so $|\mathcal{N} \cap H| \ge |\mathcal{X}_H|$.
 
@@ -14,7 +14,27 @@ In [*Alpha-points of a putative binary $q$-analog of the Fano plane*](https://ar
 * **Problem 8.1**: improve the lower bound $|\mathcal{X}_H| \ge 41$ of Theorem 6.10 (every bound $|\mathcal{X}_H| \ge t$ transfers directly to $2\text{-}(7, 3, 1)_2$ designs via Lemma 6.11 and binary Griesmer coding bounds);
 * **Problem 8.2**: determine the maximum number of $\beta$-flats in a hyperplane section of $\mathrm{PG}(5, 2)$ (known to lie in $[15, 22]$).
 
-## Main Formally Verified Results
+## Sharp bounds with an independently checked finite search
+
+The [exhaustion and classification](../../experiments/binary-q-fano-extremal-sections/)
+give the exact maximum **15** for Problem 8.2 and the sharp minimum **48**
+for Problem 8.1. Eight classes under $\mathrm{GL}(6,2)$ attain the maximum.
+The maximum is **11** when the foci span the section.
+
+A putative design has at most **19** $\alpha$-points, at least **108**
+non-$\alpha$-points and at most **635** design $\beta$-flats. If there are
+more than 15 $\alpha$-points globally, a hyperplane maximizing their
+number must have them span it. This lets us use the eleven-point bound
+before applying Griesmer. Existence of the design remains open.
+
+The Lean theorems `sharp_section_bound`, `spanning_bound`,
+`no_sixteen_beta_flats_of_starBounds` and `global_bounds_of_starBounds`
+take `AnchoredStars.StarBounds` as an explicit hypothesis. The independent
+Python verifier checks this finite assertion, the orbit classification
+and the spanning example. The following earlier bounds hold in Lean
+without any certificate hypothesis.
+
+## Unconditional Lean results
 
 All proofs in `TruthMines/BinaryQFanoAlphaBounds/` are checked in pure-kernel Lean 4 (`0 sorry`, `0 native_decide`, standard axioms only):
 
@@ -44,4 +64,6 @@ All proofs in `TruthMines/BinaryQFanoAlphaBounds/` are checked in pure-kernel Le
 | [`SymplecticPolarityBound.lean`](SymplecticPolarityBound.lean) | Alternating $\mathbb{F}_2$-bilinear forms, hyperbolic splitting and canonical coordinate equivalences in dimensions $4$ and $5$, spanning polarity existence, spread parity Lemma 5.5, $W(2)$ focal orthogonality Lemma 5.6, and spanning bound `card_nonFocalPoints_ge_forty_four_of_span_top` |
 | [`FarkasCertificateSoundness.lean`](FarkasCertificateSoundness.lean) | Soundness of the integer Farkas/symmetry branch-and-bound certificates (`no_betaFlat_profile_le_twelve`, `no_patternT2_subset_ge_nineteen`), rank-`4` degenerate polarity on `span(𝒜'_H)` (`exists_rank_four_polarity_on_focal_span`), and bit-coordinate `Sp(4, 2)` / Pattern-`t_2` automorphism infrastructure |
 | [`NonSpanningAndMainBounds.lean`](NonSpanningAndMainBounds.lean) | Rank-$4$ degenerate polarity on $F = \langle \mathcal{A}'_H \rangle$, elimination of $m \le 3$ and mixed-TI $m = 5$ spreads, primal shadow-defect bounds and Farkas tree soundness for $m = 5$ (`betaFlatFarkasTree12`) and $m = 4$ (`patternT2FarkasTree19`), unconditional section bounds $44 \le |\mathcal{X}_H|$ and $|\mathcal{B}_H| \le 19$, and global $2\text{-}(7, 3, 1)_2$ bounds $|\mathcal{N}| \ge 92$, $|\mathcal{A}| \le 35$, and $\ge 1863$ non-$\beta$-flats |
-| [`Questions.lean`](Questions.lean) | `#frontier` registrations of the settled hyperplane-section and $2\text{-}(7, 3, 1)_2$ theorems and the open existence, Problem 8.2 extremal-section, and zero-$\alpha$-point questions |
+| [`Questions.lean`](Questions.lean) | `#frontier` registrations of the settled hyperplane-section and $2\text{-}(7, 3, 1)_2$ theorems and the existence, Problem 8.2 extremal-section, and zero-$\alpha$-point questions |
+| [`AnchoredStars.lean`](AnchoredStars.lean) | Reduction to the finite marked-star assertion, section maximum and bound for spanning foci |
+| [`ExtremalSections.lean`](ExtremalSections.lean) | Exclusion of sixteen $\beta$-flats and global design bounds from `AnchoredStars.StarBounds` |
