@@ -28,9 +28,11 @@ with odd coefficients* (*Annals of Mathematics* **166** (2007), 347–366).
   for `(m - 1, 2)` and `(1, 2)` and `(((m + 1) / 4) : ℝ)^d ≤ M(P)^(d + 2)` for `(0, 2)` and
   `(m - 1, 1)` across all moduli `m ≥ 1` (nontrivial `> 1` for all `m ≥ 4`).
 * `MissingModulusSixAndOddPairedMahlerBoundsTheorem` (**proved**): resolves the omitted modulus
-  `m = 6` in Jha–Thangadurai `Theorem 1.2` for `r = 5` with `2^(2 / 5) ≤ M(P)` (`≈ 1.319508`),
-  upgrades odd moduli `m = 2s + 1 ≥ 7` for `r ∈ {3, m - 1}` via paired linear lifts with exact
-  torus supremum `12 (s - 1)` (giving `(49 / 24)^(2 / 5) ≈ 1.330363` at `m = 7` vs.
+  `m = 6` in Jha–Thangadurai `Theorem 1.2` for `r = 5` with `2^(2 / 5) ≤ M(P)` (`≈ 1.319508`, via
+  the mod-`3` / mod-`6` product torus upper bound `≤ 9` and `(3 · 6) / 9 = 2`), improves the
+  `r ∈ {3, m - 1}` bounds at the odd moduli `m = 7` and `m = 9` via paired linear lifts with exact
+  torus supremum `12 (s - 1)` (where `B = (m^2 / (12(s - 1)))^(2 / 5)` lies below the disjunctive
+  caps `2` and `17 / 10`, giving `(49 / 24)^(2 / 5) ≈ 1.330392` at `m = 7` vs.
   `(7 / 6)^(2 / 3) ≈ 1.108233` and `(9 / 4)^(2 / 5) ≈ 1.383162` at `m = 9` vs.
   `(3 / 2)^(2 / 3) ≈ 1.310371`), and proves the coprime single linear-lift torus barrier `≥ m`
   for all `m ∈ {3, 4, 5, 6}`.

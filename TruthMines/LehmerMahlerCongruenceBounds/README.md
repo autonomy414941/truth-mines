@@ -31,16 +31,22 @@ October 24, 2026), building on Peter Borwein, Edward Dobrowolski, and Michael J.
    `c_{2, 6} ≥ 3^(4 / 9) ≈ 1.629448` vs. `(3 / 2)^(2 / 3) ≈ 1.310371`).
 4. **`TorusPhaseFactorizationAndPairedSuprema.lean`**:
    Establishes exact half-angle phase factorizations on `𝕋² = S¹ × S¹` and four-variable
-   sum-of-squares certificates proving the paired-lift torus suprema `12 (s - 1)` for all `s ≥ 3`
-   (`m = 2s + 1 ≥ 7`), `25 / 2` for `m = 5`, and `18` (`6^2 / 18 = 2`) for the omitted modulus `m = 6`.
+   sum-of-squares certificates proving the exact paired-lift torus supremum `12 (s - 1)` (with
+   attainment at `(z, w) = (1, -1)`) for all `s ≥ 3` (`m = 2s + 1 ≥ 7`), together with the torus
+   upper bound `≤ 25 / 2` for `m = 5` and the mod-`3` / mod-`6` product torus upper bound `≤ 9`
+   (yielding the resultant quotient `(3 · 6) / 9 = 2`) for the omitted modulus `m = 6, r = 5`.
 5. **`MissingModulusSixAndOddPairedBounds.lean`**:
    Resolves the omitted modulus `m = 6` in Jha–Thangadurai `Theorem 1.2` for `r = 5`
-   (`c_{5, 6} ≥ 2^(2 / 5) ≈ 1.319508`, improving the mod-`2` fallback `(5 / 4)^(1 / 3) ≈ 1.077217`)
-   and upgrades odd moduli `m = 2s + 1 ≥ 7` for `r = 3` and `r = m - 1` from
-   `min{2, (m / 6)^(2 / 3)}` and `min{ρ, (m / 6)^(2 / 3)}` to paired-lift bounds scaling as
-   `(m^2 / (12 (s - 1)))^(2 / 5)` (yielding `c_{3, 7}, c_{6, 7} ≥ (49 / 24)^(2 / 5) ≈ 1.330363` vs.
-   `(7 / 6)^(2 / 3) ≈ 1.108233`, and `c_{3, 9}, c_{8, 9} ≥ (9 / 4)^(2 / 5) ≈ 1.383162` vs.
-   `(3 / 2)^(2 / 3) ≈ 1.310371`).
+   (`c_{5, 6} ≥ 2^(2 / 5) ≈ 1.319508` via `(3 · 6) / 9 = 2`, improving the mod-`2` fallback
+   `(5 / 4)^(1 / 3) ≈ 1.077217`) and proves the general odd-modulus (`m = 2s + 1 ≥ 7`) disjunctive
+   paired-lift bounds yielding the uniform lower bounds `min(2, B)` for `r = 3` and
+   `min(17 / 10, B)` for `r = m - 1`, where `B = (m^2 / (12 (s - 1)))^(2 / 5)`. The caps `2` and
+   `17 / 10` are essential (for instance, `X^2 + 3X + 1 ∈ 𝒫_{101, 3}` has
+   `M = (3 + √5) / 2 ≈ 2.618 < B ≈ 3.131`), and for `m ≥ 11` (e.g., `m = 13, r = 3`, where
+   `B ≈ 1.513 < 1.674`) [Jha–Thangadurai, Theorem 1.2](https://arxiv.org/pdf/2610.33631#page=3) is
+   stronger; at `m = 7` and `m = 9` (where `B < 17 / 10 < 2`), these bounds strictly improve
+   Jha–Thangadurai's `(7 / 6)^(2 / 3) ≈ 1.108233` to `c_{3, 7}, c_{6, 7} ≥ (49 / 24)^(2 / 5) ≈ 1.330392`
+   and `(3 / 2)^(2 / 3) ≈ 1.310371` to `c_{3, 9}, c_{8, 9} ≥ (9 / 4)^(2 / 5) ≈ 1.383162`.
 6. **`AlternatingResidueClassesAndBarriers.lean`**:
    Proves the general even-degree alternating congruence
    `(1 - X^2) P(X) ≡ (1 + A X + E X^2) - X^d (E + A X + X^2) (mod m)`, establishes constructive
@@ -53,3 +59,8 @@ October 24, 2026), building on Peter Borwein, Edward Dobrowolski, and Michael J.
    quadratic-lift three-point barrier `≥ 5` at `(5, 4, 2)`.
 7. **`Questions.lean`**:
    Registers 4 settled theorems and 4 open frontier questions via `@[open_question, search_keys ...]`.
+
+## Verification
+
+- `lake build TruthMines.LehmerMahlerCongruenceBounds.Questions`
+- `python3 -E -B -O tools/verify_lean.py --compiled TruthMines/LehmerMahlerCongruenceBounds/*.lean`

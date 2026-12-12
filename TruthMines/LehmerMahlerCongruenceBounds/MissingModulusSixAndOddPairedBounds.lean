@@ -1,25 +1,32 @@
 import TruthMines.LehmerMahlerCongruenceBounds.TorusPhaseFactorizationAndPairedSuprema
 
 /-!
-# Resolution of the Missing `(r, m) = (5, 6)` Case and Odd-Modulus `m = 2s + 1 ≥ 7` Paired-Lift Improvements (`r = 3`, `r = m - 1`)
+# Resolution of the Missing `(r, m) = (5, 6)` Case and Odd-Modulus Paired-Lift Disjunctions (`m = 7, 9` Improvements)
 
-This module combines the exact two-variable torus SOS suprema of
+This module combines the two-variable torus SOS upper bounds of
 `TorusPhaseFactorizationAndPairedSuprema` with `ℚ[X]` linear-quotient resultant nonvanishing and
 rational sign-change root bounds to prove:
 
 1. **`single_class_five_mod_six_mahler_bound`**: resolves the missing `(r, m) = (5, 6)` (`r = m - 1`
    at `m = 6`) entry in Jha–Thangadurai's Theorem 1.2 (`arXiv:2610.33631v1`, October 2026) by
    multi-modulus phase cancellation between `(1 + X)(1 - X^d)` modulo `3` and
-   `(1 - 2X) + X^d (2 - X)` modulo `6`, proving `2^d ≤ M(P)^(2d + 2)` and `M(P) ≥ 2^(2/5)` across
-   all degrees (`≥ 2^(3/7)` for `d ≥ 6`).
+   `(1 - 2X) + X^d (2 - X)` modulo `6` (whose torus product is bounded above by `9`, giving
+   `(3 · 6) / 9 = 2`), proving `2^d ≤ M(P)^(2d + 2)` and `M(P) ≥ 2^(2/5)` across all degrees
+   (`≥ 2^(3/7)` for `d ≥ 6`).
 2. **`single_class_three_odd_modulus_paired_bound` & `single_class_minus_one_odd_modulus_paired_bound`**:
-   proves `(((2s + 1)^2) / (12(s - 1)))^d ≤ M(P)^(2d + 2)` (up to comparison polynomials of
-   Mahler measure `≥ 2` or `≥ 17 / 10`) for all odd moduli `m = 2s + 1 ≥ 7` (`s ≥ 3`).
+   establishes the disjunctive paired-lift bounds for odd `m = 2s + 1 ≥ 7` (`s ≥ 3`): with
+   `B := (m^2 / (12(s - 1)))^(2 / 5)`, every `P ∈ 𝒫_{m, 3}` satisfies `M(P) ≥ 2` or
+   `(m^2 / (12(s - 1)))^d ≤ M(P)^(2d + 2)` (hence uniform cap `M(P) ≥ min(2, B)`), and every
+   `P ∈ 𝒫_{m, m - 1}` satisfies `M(P) ≥ 17 / 10` or `(m^2 / (12(s - 1)))^d ≤ M(P)^(2d + 2)`
+   (hence uniform cap `M(P) ≥ min(17 / 10, B)`). Note that the `2` / `17 / 10` caps are essential
+   (e.g., `X^2 + 3X + 1 ∈ 𝒫_{101, 3}` has `M = (3 + √5)/2 ≈ 2.618 < B ≈ 3.131`), and for `m ≥ 11`
+   (e.g., `m = 13, r = 3`, where `B ≈ 1.513 < (13/6)^(2/3) ≈ 1.674`), Jha–Thangadurai's
+   `Theorem 1.2` gives a stronger bound.
 3. **Unconditional explicit improvements at `m = 7` and `m = 9`**
    (`single_class_three_mod_seven_mahler_bound`, `single_class_six_mod_seven_mahler_bound`,
    `single_class_three_mod_nine_mahler_bound`, `single_class_eight_mod_nine_mahler_bound`):
-   strictly improves Jha–Thangadurai's `(7 / 6)^(2 / 3) ≈ 1.108233` at `m = 7` to
-   `(49 / 24)^(2 / 5) ≈ 1.330392` (`(49 / 24)^(3 / 7) ≈ 1.357846` for `d ≥ 6`) and
+   where `B < 17 / 10 < 2`, strictly improves Jha–Thangadurai's `(7 / 6)^(2 / 3) ≈ 1.108233` at
+   `m = 7` to `(49 / 24)^(2 / 5) ≈ 1.330392` (`(49 / 24)^(3 / 7) ≈ 1.357846` for `d ≥ 6`) and
    `(3 / 2)^(2 / 3) ≈ 1.310371` at `m = 9` to `(9 / 4)^(2 / 5) ≈ 1.383162`
    (`(9 / 4)^(3 / 7) ≈ 1.415583` for `d ≥ 6`).
 -/

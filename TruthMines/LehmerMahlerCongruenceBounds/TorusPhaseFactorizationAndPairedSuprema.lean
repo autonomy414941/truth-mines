@@ -1,20 +1,23 @@
 import TruthMines.LehmerMahlerCongruenceBounds.SingleClassTwoAndEvenModuli
 
 /-!
-# Half-Angle Torus Phase Factorization and Exact Paired-Lift Suprema (`12(s - 1)`, `25 / 2`, and `9`)
+# Half-Angle Torus Phase Factorization and Paired-Lift Upper Bounds (`12(s - 1)`, `25 / 2`, and `9`)
 
-This module establishes exact two-variable unit-torus suprema for paired auxiliary resultant lifts
-via pure-algebraic half-angle complex phase factorization and four-variable sum-of-squares (SOS)
-certificates:
+This module establishes two-variable unit-torus upper bounds (and attainment for `12(s - 1)`) for
+paired auxiliary resultant lifts via pure-algebraic half-angle complex phase factorization and
+four-variable sum-of-squares (SOS) certificates:
 
 * `paired_lift_three_torus_sup_bound` & `paired_lift_three_torus_sup_attained`: for every `s ≥ 3`
   (`m = 2s + 1 ≥ 7`) and all `z, w ∈ ℂ` with `‖z‖ = ‖w‖ = 1`,
   `‖((1 + 2z) - w(2 + z))((s - z) + w(1 - sz))‖ ≤ 12(s - 1)`, with equality at `(z, w) = (1, -1)`.
-* `paired_lift_minus_one_torus_sup_bound`: mirror bound `≤ 12(s - 1)` for `r = m - 1` (`s ≥ 3`).
-* `paired_lift_mod_five_torus_sup_bound`: two-line four-variable SOS proof of `≤ 25 / 2` at
-  `s = 2` (`m = 5`).
-* `mod_three_six_phase_cancel_sup_bound`: exact multi-modulus phase-cancellation bound
-  `‖(1 + z)(1 - w)((1 - 2z) + w(2 - z))‖ ≤ 9` on `‖z‖ = ‖w‖ = 1` for `(r, m) = (5, 6)`.
+* `paired_lift_minus_one_torus_sup_bound`: mirror upper bound `≤ 12(s - 1)` for `r = m - 1`
+  (`s ≥ 3`, attained at `(z, w) = (-1, 1)`).
+* `paired_lift_mod_five_torus_sup_bound`: two-line four-variable SOS proof of the torus upper bound
+  `≤ 25 / 2` at `s = 2` (`m = 5`).
+* `mod_three_six_phase_cancel_sup_bound`: multi-modulus phase-cancellation torus upper bound
+  `‖(1 + z)(1 - w)((1 - 2z) + w(2 - z))‖ ≤ 9` on `‖z‖ = ‖w‖ = 1` for `(r, m) = (5, 6)`, combining
+  the mod-`3` lift `(1 + X)(1 - X^d)` and mod-`6` lift `(1 - 2X) + X^d (2 - X)` to give the
+  resultant quotient `(3 · 6) / 9 = 2`.
 -/
 
 set_option autoImplicit false
@@ -190,7 +193,7 @@ theorem paired_lift_three_torus_sup_attained {s : ℝ} (hs : 1 ≤ s) :
     ring
   rw [heq, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg (by linarith)]
 
-/-- Mirror paired-lift torus supremum for `r = m - 1` (`s ≥ 3`):
+/-- Mirror paired-lift torus upper bound for `r = m - 1` (`s ≥ 3`):
 `‖((1 - 2z) + w(2 - z))((s + z) - w(1 + sz))‖ ≤ 12(s - 1)` on `‖z‖ = ‖w‖ = 1`. -/
 theorem paired_lift_minus_one_torus_sup_bound {s : ℝ} (hs : 3 ≤ s) {z w : ℂ}
     (hz : ‖z‖ = 1) (hw : ‖w‖ = 1) :
@@ -206,7 +209,8 @@ theorem paired_lift_minus_one_torus_sup_bound {s : ℝ} (hs : 3 ≤ s) {z w : �
     ring
   rwa [hid] at hbound
 
-/-- Two-line SOS proof of the `m = 5` (`s = 2`) paired-lift supremum `25 / 2` on `𝕋²`. -/
+/-- Two-line SOS proof of the `m = 5` (`s = 2`) paired-lift torus upper bound `≤ 25 / 2` on `𝕋²`
+(sufficient for the Mahler measure lower estimate without requiring an attainment proof). -/
 theorem paired_lift_mod_five_torus_sup_bound {z w : ℂ} (hz : ‖z‖ = 1) (hw : ‖w‖ = 1) :
     ‖((1 + 2 * z) - w * (2 + z)) * ((2 - z) + w * (1 - 2 * z))‖ ≤ (25 : ℝ) / 2 := by
   obtain ⟨a, b, hab, rfl⟩ := exists_unit_sq_of_norm_eq_one hz
@@ -251,8 +255,9 @@ theorem paired_lift_mod_five_torus_sup_bound {z w : ℂ} (hz : ‖z‖ = 1) (hw 
       rw [hsos]; positivity
     linarith
 
-/-- **Exact Multi-Modulus Phase-Cancellation Supremum at `m = 6, r = 5`**:
-For all `‖z‖ = ‖w‖ = 1`, `‖(1 + z)(1 - w)((1 - 2z) + w(2 - z))‖ ≤ 9`. -/
+/-- **Multi-Modulus Phase-Cancellation Torus Upper Bound at `m = 6, r = 5`**:
+For all `‖z‖ = ‖w‖ = 1`, `‖(1 + z)(1 - w)((1 - 2z) + w(2 - z))‖ ≤ 9`, yielding the resultant-product
+ratio `(3 · 6) / 9 = 2` used in `single_class_five_mod_six_mahler_bound`. -/
 theorem mod_three_six_phase_cancel_sup_bound {z w : ℂ} (hz : ‖z‖ = 1) (hw : ‖w‖ = 1) :
     ‖((1 + z) * (1 - w)) * ((1 - 2 * z) + w * (2 - z))‖ ≤ 9 := by
   obtain ⟨a, b, hab, rfl⟩ := exists_unit_sq_of_norm_eq_one hz
