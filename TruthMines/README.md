@@ -64,6 +64,7 @@ For an example, see the [12D profile](UnitDistanceDensity12D/SphericalTwelveProf
 | [Core/ChvatalHanson.lean](Core/ChvatalHanson.lean) | Edge bound for a graph with bounded maximum degree and matching number |
 | [Core/AntipodalShattering.lean](Core/AntipodalShattering.lean) | Counting antipodal sign families via VC-shattering (Cover's bound $2 V(n - 1, d)$) and Hamming-ball avoidance |
 | [Core/TolerantPartition.lean](Core/TolerantPartition.lean) | Tolerant Tverberg partitions of finite point sets in $\mathbb{R}^d$ and exact `ENat` threshold definitions |
+| [Core/OrderStatisticTuran.lean](Core/OrderStatisticTuran.lean) | Hypergraph Turán $(n, s, r)$-systems, Katona–Nemetz–Simonovits monotonicity, order-statistic segment surgery, and calibrated bipartite double-counting |
 
 ### Analysis, probability and algebra
 
