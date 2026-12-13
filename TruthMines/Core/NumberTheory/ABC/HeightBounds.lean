@@ -2,9 +2,9 @@
 -- Adapted from openai/math (commit 0a7d702b) for TruthMines.Core.
 module
 
-public import TruthMines.Core.NumberTheory.Transcendence.Arith.Place.Budget
-public import TruthMines.Core.NumberTheory.Transcendence.Arith.Gauge.NFLaws
-public import TruthMines.Core.NumberTheory.Transcendence.Arith.AlgHeight.Basic
+public import TruthMines.Core.NumberTheory.Arith.Place.Budget
+public import TruthMines.Core.NumberTheory.Arith.Gauge.NFLaws
+public import TruthMines.Core.NumberTheory.Arith.AlgHeight.Basic
 
 /-! # Local absolute values and the absolute logarithmic height -/
 
@@ -12,8 +12,8 @@ public section
 
 namespace TruthMines.Core.NumberTheory.ABC
 
-open NumberField Real TruthMines.Core.NumberTheory.Transcendence.Arith
-open TruthMines.Core.NumberTheory.Transcendence.Arith.Gauge hiding height
+open NumberField Real TruthMines.Core.NumberTheory.Arith
+open TruthMines.Core.NumberTheory.Arith.Gauge hiding height
 
 variable {K ι : Type*} [Field K] [NumberField K]
 

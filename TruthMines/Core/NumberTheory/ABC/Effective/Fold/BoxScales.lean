@@ -5,7 +5,7 @@ module
 public import TruthMines.Core.NumberTheory.ABC.Effective.Params
 public import TruthMines.Core.NumberTheory.ABC.Transport.ExpansionSchedule
 import TruthMines.Core.NumberTheory.ABC.Effective.Bounds
-import TruthMines.Core.NumberTheory.Transcendence.Arith.Scl
+import TruthMines.Core.NumberTheory.Arith.Scl
 import TruthMines.Core.NumberTheory.ABC.Assembly.Setup
 
 @[expose] public section

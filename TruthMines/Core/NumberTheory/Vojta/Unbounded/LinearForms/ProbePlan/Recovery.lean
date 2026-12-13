@@ -13,7 +13,7 @@ noncomputable section
 
 namespace TruthMines.Core.NumberTheory.Vojta.Unbounded.LinearForms.ProbePlan
 
-open NumberField Real MvPolynomial TruthMines.Core.NumberTheory.Transcendence.Arith Gauge TruthMines.Core.NumberTheory.Transcendence.PolyAction
+open NumberField Real MvPolynomial TruthMines.Core.NumberTheory.Arith Gauge TruthMines.Core.NumberTheory.Transcendence.PolyAction
 open scoped TruthMines.Core.NumberTheory.Transcendence.MvPolynomialNorm
 
 variable {σ : Type}

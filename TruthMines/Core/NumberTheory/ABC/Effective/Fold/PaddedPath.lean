@@ -6,7 +6,7 @@ public import TruthMines.Core.NumberTheory.ABC.Effective.Fold.Encoding
 import TruthMines.Core.NumberTheory.ABC.Effective.Fold.SmallMasks
 import TruthMines.Core.NumberTheory.ABC.Decoder.Group
 import TruthMines.Core.NumberTheory.ABC.Effective.Bounds
-import TruthMines.Core.NumberTheory.Transcendence.Arith.Scl
+import TruthMines.Core.NumberTheory.Arith.Scl
 
 /-!
 # From a folded path to a transport on the pad

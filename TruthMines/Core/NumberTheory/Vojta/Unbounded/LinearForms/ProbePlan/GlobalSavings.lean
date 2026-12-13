@@ -16,7 +16,7 @@ namespace TruthMines.Core.NumberTheory.Vojta.Unbounded.LinearForms.ProbePlan
 
 open Fintype (card)
 open NumberField Filter
-open TruthMines.Core.NumberTheory.Transcendence.Arith Gauge
+open TruthMines.Core.NumberTheory.Arith Gauge
 
 variable {α β γ K σ : Type} [Field K] [NumberField K]
 
@@ -67,7 +67,7 @@ public section
 namespace TruthMines.Core.NumberTheory.Vojta.Unbounded.LinearForms.ProbePlan
 
 open Fintype (card)
-open NumberField Real TruthMines.Core.NumberTheory.Transcendence.Arith Gauge
+open NumberField Real TruthMines.Core.NumberTheory.Arith Gauge
 
 variable {α β γ : Type} {idx : β → α → γ} {τ σ : Type} [Fintype τ]
     {E k : ℕ} (F : ProbePlan idx τ σ E k) [Fintype α]

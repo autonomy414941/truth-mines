@@ -7,7 +7,7 @@ module
 public import Mathlib.NumberTheory.NumberField.Discriminant.Basic
 public import Mathlib.RingTheory.RamificationInertia.Ramification
 public import TruthMines.Core.NumberTheory.Vojta.Geometry.ArithmeticJacobian.Ramification
-public import TruthMines.Core.NumberTheory.Transcendence.Arith.Place.RelativeLemmas
+public import TruthMines.Core.NumberTheory.Arith.Place.RelativeLemmas
 public import TruthMines.Core.NumberTheory.ABC.PlaceExtension
 
 @[expose] public section
@@ -41,7 +41,7 @@ end
 @[expose] public section
 noncomputable section
 
-open TruthMines.Core.NumberTheory.Transcendence.Arith NumberField TruthMines.Core.NumberTheory.Vojta.Geometry.ArithmeticJacobian
+open TruthMines.Core.NumberTheory.Arith NumberField TruthMines.Core.NumberTheory.Vojta.Geometry.ArithmeticJacobian
 
 namespace TruthMines.Core.NumberTheory.Vojta.Unbounded
 

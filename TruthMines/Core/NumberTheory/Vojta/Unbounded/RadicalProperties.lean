@@ -6,16 +6,16 @@ module
 
 public import TruthMines.Core.NumberTheory.Vojta.Geometry.ArithmeticJacobian.Ramification
 public import Mathlib.NumberTheory.Height.NumberField
-public import TruthMines.Core.NumberTheory.Transcendence.Arith.Gauge.NF
-import TruthMines.Core.NumberTheory.Transcendence.Arith.AlgHeight.Basic
-import TruthMines.Core.NumberTheory.Transcendence.Arith.Place.Product
+public import TruthMines.Core.NumberTheory.Arith.Gauge.NF
+import TruthMines.Core.NumberTheory.Arith.AlgHeight.Basic
+import TruthMines.Core.NumberTheory.Arith.Place.Product
 
 /-! Local radical term, in Place/step conventions. -/
 
 @[expose] public section
 noncomputable section
 
-open TruthMines.Core.NumberTheory.Transcendence.Arith Classical in
+open TruthMines.Core.NumberTheory.Arith Classical in
 def TruthMines.Core.NumberTheory.Vojta.Unbounded.localRad {ι E : Type} [Field E] [NumberField E]
     (a : ι → E) (v : Place E) : ℝ :=
   if ∀ i j, v.abv (a i) = v.abv (a j) then 0 else TruthMines.Core.NumberTheory.Vojta.Geometry.ArithmeticJacobian.step v
@@ -46,7 +46,7 @@ end
 end
 
 namespace TruthMines.Core.NumberTheory.Vojta.Unbounded
-open Filter Function TruthMines.Core.NumberTheory.Vojta.Geometry.ArithmeticJacobian TruthMines.Core.NumberTheory.Transcendence.Arith
+open Filter Function TruthMines.Core.NumberTheory.Vojta.Geometry.ArithmeticJacobian TruthMines.Core.NumberTheory.Arith
 variable {ι E : Type} [Field E] [NumberField E]
 
 public section

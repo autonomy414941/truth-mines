@@ -13,7 +13,7 @@ each pair of fractions.
 -/
 
 open Real NumberField TruthMines.Core.NumberTheory
-open ABC.Effective Transcendence.Arith Transcendence.Arith.Gauge Finset
+open ABC.Effective Arith Arith.Gauge Finset
 
 noncomputable section
 

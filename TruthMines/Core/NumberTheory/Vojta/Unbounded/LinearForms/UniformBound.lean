@@ -21,7 +21,7 @@ public section
 noncomputable section
 
 namespace TruthMines.Core.NumberTheory.Vojta.Unbounded.LinearForms
-open TruthMines.Core.NumberTheory.Transcendence.Arith TruthMines.Core.NumberTheory.Transcendence.Arith.Gauge
+open TruthMines.Core.NumberTheory.Arith TruthMines.Core.NumberTheory.Arith.Gauge
 open Fintype (card)
 
 variable {K α γ : Type} [Field K] [NumberField K]
@@ -102,7 +102,7 @@ A version of the paper's thm:forms with the following conventions.
 noncomputable section
 
 namespace TruthMines.Core.NumberTheory.Vojta.Unbounded.LinearForms
-open TruthMines.Core.NumberTheory.Transcendence.Arith MvPolynomial
+open TruthMines.Core.NumberTheory.Arith MvPolynomial
 open Fintype (card)
 
 /-- Coefficient of projective height in the linear forms bound. -/

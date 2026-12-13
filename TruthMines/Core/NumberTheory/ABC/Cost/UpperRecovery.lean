@@ -7,7 +7,7 @@ import TruthMines.Core.NumberTheory.ABC.Cost.UpperLift
 import TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis.Price.Basic
 import TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis.Price.Soft
 import TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis.Price.Sampling
-import TruthMines.Core.NumberTheory.Transcendence.Arith.Place.Product
+import TruthMines.Core.NumberTheory.Arith.Place.Product
 
 /-!
 # Recovery from finite price comparison

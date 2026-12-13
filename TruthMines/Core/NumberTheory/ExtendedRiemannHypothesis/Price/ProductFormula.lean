@@ -5,7 +5,7 @@
 module
 
 public import TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis.Price.Defs
-public import TruthMines.Core.NumberTheory.Transcendence.Arith.Place.Defs
+public import TruthMines.Core.NumberTheory.Arith.Place.Defs
 
 /-!
 # Arithmetic price interface

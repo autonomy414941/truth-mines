@@ -7,7 +7,7 @@ public import TruthMines.Core.NumberTheory.ABC.Cost.FinalNumbers
 import TruthMines.Core.NumberTheory.ABC.Cost.MarkedTools
 import TruthMines.Core.NumberTheory.ABC.Cost.LogCard
 import TruthMines.Core.NumberTheory.ABC.ScaleBounds
-import TruthMines.Core.NumberTheory.Transcendence.Arith.Gauge.NFLaws
+import TruthMines.Core.NumberTheory.Arith.Gauge.NFLaws
 
 /-!
 # Paying for the distinguished position
@@ -34,7 +34,7 @@ namespace TruthMines.Core.NumberTheory.ABC.Cost
 namespace MarkedBound
 
 open TruthMines.Core.NumberTheory.Transcendence.Tensor TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis
-open TruthMines.Core.NumberTheory.Transcendence.Arith NumberField
+open TruthMines.Core.NumberTheory.Arith NumberField
 open Real (exp log)
 open Fintype (card)
 open Data
@@ -315,7 +315,7 @@ public theorem markedBound : MarkedBound := by
   gcongr
   exact (div_le_one (Nat.cast_pos.mpr σ.mstar_pos)).mpr (Nat.cast_le.mpr hm')
 
-open TruthMines.Core.NumberTheory.Transcendence.Arith NumberField Real
+open TruthMines.Core.NumberTheory.Arith NumberField Real
 
 /-- Bounds on the size and absolute values of stack entries through the target
 used in the price transfer for effective abc. -/

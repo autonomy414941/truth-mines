@@ -2,10 +2,10 @@
 -- Adapted from openai/math (commit 0a7d702b) for TruthMines.Core.
 module
 
-public import TruthMines.Core.NumberTheory.Transcendence.Arith.Gauge.NFLaws
-import TruthMines.Core.NumberTheory.Transcendence.Arith.Gauge.Minkowski
-import TruthMines.Core.NumberTheory.Transcendence.Arith.Place.Approx
-import TruthMines.Core.NumberTheory.Transcendence.Arith.Place.Budget
+public import TruthMines.Core.NumberTheory.Arith.Gauge.NFLaws
+import TruthMines.Core.NumberTheory.Arith.Gauge.Minkowski
+import TruthMines.Core.NumberTheory.Arith.Place.Approx
+import TruthMines.Core.NumberTheory.Arith.Place.Budget
 
 /-!
 # Arithmetic tools for the height obstruction
@@ -23,7 +23,7 @@ noncomputable section
 namespace TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis.Price.Height
 
 open Real Filter NumberField
-open TruthMines.Core.NumberTheory.Transcendence.Arith Gauge
+open TruthMines.Core.NumberTheory.Arith Gauge
 
 variable {K X : Type} [Field K] [NumberField K] [Finite X]
 

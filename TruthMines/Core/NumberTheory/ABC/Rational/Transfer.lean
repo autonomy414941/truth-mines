@@ -8,9 +8,9 @@ public import TruthMines.Core.NumberTheory.ABC.Rational.Probe
 public import TruthMines.Core.NumberTheory.ABC.Witt.Defs
 public import TruthMines.Core.NumberTheory.ABC.Seed
 public import Mathlib.Algebra.Field.ZMod
-public import TruthMines.Core.NumberTheory.Transcendence.Arith.Gauge.Basic
-import TruthMines.Core.NumberTheory.Transcendence.Arith.Gauge.NFLaws
-import TruthMines.Core.NumberTheory.Transcendence.Arith.Place.Value
+public import TruthMines.Core.NumberTheory.Arith.Gauge.Basic
+import TruthMines.Core.NumberTheory.Arith.Gauge.NFLaws
+import TruthMines.Core.NumberTheory.Arith.Place.Value
 
 /-!
 # Integer obstruction
@@ -51,7 +51,7 @@ end
 
 We apply the finite obstruction over ℚ. The norm argument itself
 works over any number field, using the product formula normalized as in
-`Transcendence.Arith.Gauge`.
+`Arith.Gauge`.
 
 For three divisors `d i` and desired saving `s`, the place cost budget is
 
@@ -63,8 +63,8 @@ so we can take its probe; if there is none, any probe works.
 -/
 
 namespace TruthMines.Core.NumberTheory.ABC.Rational
-open Real NumberField TruthMines.Core.NumberTheory.Transcendence.Arith
-open TruthMines.Core.NumberTheory.Transcendence.Arith.Gauge
+open Real NumberField TruthMines.Core.NumberTheory.Arith
+open TruthMines.Core.NumberTheory.Arith.Gauge
 
 variable {K : Type} [Field K] [NumberField K]
 

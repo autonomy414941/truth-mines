@@ -5,7 +5,7 @@ module
 public import TruthMines.Core.NumberTheory.ABC.HeightPrice.Patched
 import TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis.Price.Arch
 import TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis.Price.Sum
-import TruthMines.Core.NumberTheory.Transcendence.Arith.Place.Approx
+import TruthMines.Core.NumberTheory.Arith.Place.Approx
 
 namespace TruthMines.Core.NumberTheory.ABC.HeightPrice
 

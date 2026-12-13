@@ -4,7 +4,7 @@
 module
 
 public import TruthMines.Core.NumberTheory.Vojta.Unbounded.LinearForms.Encoding.Denominators
-import TruthMines.Core.NumberTheory.Transcendence.Arith.Scl
+import TruthMines.Core.NumberTheory.Arith.Scl
 import TruthMines.Core.NumberTheory.Transcendence.Exponential.RR.FieldSpanningCost
 
 /-!

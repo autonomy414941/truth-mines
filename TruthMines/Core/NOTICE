@@ -65,7 +65,8 @@ Adapted from [OpenAI, *Math*, commit 0a7d702b](https://github.com/openai/math/tr
 under the [Apache License 2.0](LICENSE-APACHE).
 
 The same attribution covers the dependencies added for the two abc proofs in
-`NumberTheory/Transcendence/`, `NumberTheory/ExtendedRiemannHypothesis/Price/`,
+`NumberTheory/Arith/`, `NumberTheory/Transcendence/`,
+`NumberTheory/ExtendedRiemannHypothesis/Price/`,
 `LinearAlgebra/` and `RingTheory/`. Original copyright notices, including
 those of the Formal Conjectures Authors, are retained. The source is the
 Lean 4.34.1 pure-Mathlib solution tree. The roots are `ABC.Main` and
@@ -77,6 +78,9 @@ Adaptations for Lean 4.35.0 and Truth Mines:
 
 * Module imports and Lean namespaces follow the mathematical subject
   under `TruthMines.Core.*`. All adapted files carry per-file SPDX headers.
+  The place and adelic APIs come from the six shared arithmetic modules
+  documented above. Further arithmetic geometry, height and local-field
+  modules use the same `TruthMines.Core.NumberTheory.Arith` namespace.
   Existing arithmetic tensor geometry modules are shared.
 * Standalone specifications and definitions are grouped with their
   proofs. Pure re-exports of `Drive.AGL` and `Shared.PolyAction` are

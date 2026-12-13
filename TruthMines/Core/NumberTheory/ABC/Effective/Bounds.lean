@@ -65,7 +65,7 @@ lemma log_H : log P.H ≤ P.X := by
   linarith [log_le_self (by norm_num : (0 : ℝ) ≤ 10000)]
 
 /-- Collected parameter facts for automation (e.g.,
-`scl only [P.bounds]`, with Transcendence.Arith.Scl imported). -/
+`scl only [P.bounds]`, with Arith.Scl imported). -/
 lemma bounds :
     10 ^ 10 ≤ (P.s : ℝ) ∧
     exp ((P.s : ℝ) ^ 300) ≤ P.k ∧

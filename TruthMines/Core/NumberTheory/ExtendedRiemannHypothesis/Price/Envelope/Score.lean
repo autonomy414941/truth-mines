@@ -26,7 +26,7 @@ This would be enough if our points were actual collections of
 bound; in subsequent files we upgrade to that.
 
 Some code for the rescaled absolute value adapted from
-`TruthMines.Core.NumberTheory.Transcendence.Arith.Place.Defs`.
+`TruthMines.Core.NumberTheory.Arith.Place.Defs`.
 -/
 
 @[expose] public noncomputable section

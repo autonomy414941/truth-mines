@@ -8,7 +8,7 @@ import TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis.Price.Arch
 import TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis.Price.Height.Amp
 import TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis.Price.Height.Arithmetic
 import TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis.Price.Sum
-import TruthMines.Core.NumberTheory.Transcendence.Arith.Place.Value
+import TruthMines.Core.NumberTheory.Arith.Place.Value
 
 /-!
 # From archimedean to finite-place obstruction

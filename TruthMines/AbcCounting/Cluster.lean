@@ -12,7 +12,7 @@ Then the total error in log precision per satellite is at most εH
 plus a constant independent of the height and defect caps.
 -/
 
-open Filter Real TruthMines.Core.NumberTheory ABC.Effective Transcendence.Arith
+open Filter Real TruthMines.Core.NumberTheory ABC.Effective Arith
 open Vojta.Unbounded Vojta.Unbounded.LinearForms Finset
 
 noncomputable section

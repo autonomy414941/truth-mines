@@ -8,7 +8,7 @@ import TruthMines.Core.NumberTheory.ABC.Effective.Fold.CongruenceBridge
 import TruthMines.Core.NumberTheory.ABC.Effective.Fold.ElementaryMove
 import TruthMines.Core.NumberTheory.ABC.Effective.Fold.BoxExpansion
 import TruthMines.Core.NumberTheory.ABC.Effective.Bounds
-import TruthMines.Core.NumberTheory.Transcendence.Arith.Scl
+import TruthMines.Core.NumberTheory.Arith.Scl
 
 /-!
 # Folding result for the one-target argument

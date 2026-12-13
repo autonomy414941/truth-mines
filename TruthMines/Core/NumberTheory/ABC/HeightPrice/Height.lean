@@ -5,10 +5,10 @@ module
 
 public import TruthMines.Core.NumberTheory.ABC.HeightPrice.Offers
 public import TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis.Price.ProductFormula
-public import TruthMines.Core.NumberTheory.Transcendence.Arith.Gauge.NFLaws
+public import TruthMines.Core.NumberTheory.Arith.Gauge.NFLaws
 import TruthMines.Core.NumberTheory.ABC.HeightPrice.Glue
 import TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis.Price.Sum
-import TruthMines.Core.NumberTheory.Transcendence.Arith.Place.Value
+import TruthMines.Core.NumberTheory.Arith.Place.Value
 
 /-!
 # All-places tensor-power height obstruction

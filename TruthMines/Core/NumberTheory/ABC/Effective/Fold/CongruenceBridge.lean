@@ -13,7 +13,7 @@ import TruthMines.Core.NumberTheory.ABC.Transport.BoxMain
 import TruthMines.Core.NumberTheory.ABC.Transport.Match
 import TruthMines.Core.NumberTheory.ABC.Transport.EvenFibers
 import TruthMines.Core.NumberTheory.ABC.Decoder.Group
-import TruthMines.Core.NumberTheory.Transcendence.Arith.Scl
+import TruthMines.Core.NumberTheory.Arith.Scl
 
 /-!
 # Congruence bridge for padded masks

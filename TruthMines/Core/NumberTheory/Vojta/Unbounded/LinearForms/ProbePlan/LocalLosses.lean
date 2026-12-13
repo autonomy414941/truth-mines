@@ -14,7 +14,7 @@ noncomputable section
 
 namespace TruthMines.Core.NumberTheory.Vojta.Unbounded.LinearForms.ProbePlan
 
-open NumberField TruthMines.Core.NumberTheory.Transcendence.Arith Gauge
+open NumberField TruthMines.Core.NumberTheory.Arith Gauge
 
 variable {α β γ K : Type} [Fintype γ] [Field K] [NumberField K]
     {idx : β → α → γ} {τ σ : Type} [Fintype τ]
@@ -49,7 +49,7 @@ end
 noncomputable section
 namespace TruthMines.Core.NumberTheory.Vojta.Unbounded.LinearForms.ProbePlan.Encode
 
-open TruthMines.Core.NumberTheory.Transcendence.Arith
+open TruthMines.Core.NumberTheory.Arith
 
 /-- Remainder patterns. -/
 abbrev Remainder (γ : Type) (E : ℕ) := {r : γ → Fin E // ∃ j, 0 < (r j).val}

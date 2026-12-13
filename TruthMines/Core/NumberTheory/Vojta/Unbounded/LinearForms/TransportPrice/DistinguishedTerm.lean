@@ -8,8 +8,8 @@ public import TruthMines.Core.NumberTheory.ABC.Cost.FinalNumbers
 import TruthMines.Core.NumberTheory.ABC.Cost.MarkedTools
 import all TruthMines.Core.NumberTheory.ABC.Cost.MarkedResult
 import TruthMines.Core.NumberTheory.ABC.ScaleLogs
-import TruthMines.Core.NumberTheory.Transcendence.Arith.Gauge.NFLaws
-import TruthMines.Core.NumberTheory.Transcendence.Arith.Place.Value
+import TruthMines.Core.NumberTheory.Arith.Gauge.NFLaws
+import TruthMines.Core.NumberTheory.Arith.Place.Value
 
 /-!
 # Paying for the distinguished position
@@ -38,7 +38,7 @@ open TruthMines.Core.NumberTheory.ABC
 open TruthMines.Core.NumberTheory.ABC.Cost hiding Data
 open TruthMines.Core.NumberTheory.ABC.Cost.MarkedBound (diff_abv size_bound)
 open TruthMines.Core.NumberTheory.Transcendence.Tensor TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis
-open TruthMines.Core.NumberTheory.Transcendence.Arith NumberField
+open TruthMines.Core.NumberTheory.Arith NumberField
 open Real (exp log)
 open Data
 

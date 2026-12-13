@@ -3,15 +3,15 @@
 module
 
 public import TruthMines.Core.NumberTheory.Vojta.Unbounded.LinearForms.ProbePlan.Format
-public import TruthMines.Core.NumberTheory.Transcendence.Arith.Gauge.NF
-import TruthMines.Core.NumberTheory.Transcendence.Arith.Place.Product
+public import TruthMines.Core.NumberTheory.Arith.Gauge.NF
+import TruthMines.Core.NumberTheory.Arith.Place.Product
 
 @[expose] public section
 
 namespace TruthMines.Core.NumberTheory.Vojta.Unbounded.LinearForms.ProbePlan
 
 open Real NumberField
-open TruthMines.Core.NumberTheory.Transcendence.Arith Gauge
+open TruthMines.Core.NumberTheory.Arith Gauge
 
 variable {α β γ : Type} {idx : β → α → γ} {τ σ : Type} [Fintype τ]
     {E k : ℕ} (F : ProbePlan idx τ σ E k) [Fintype α] [DecidableEq β]

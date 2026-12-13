@@ -4,7 +4,7 @@ module
 
 public import TruthMines.Core.NumberTheory.ABC.LogRootDiscriminant
 public import TruthMines.Core.NumberTheory.ABC.HeightBounds
-import TruthMines.Core.NumberTheory.Transcendence.Arith.Gauge.Minkowski
+import TruthMines.Core.NumberTheory.Arith.Gauge.Minkowski
 
 /-! # Normalizing a tuple of algebraic numbers by the adelic box lemma -/
 
@@ -12,8 +12,8 @@ public section
 
 namespace TruthMines.Core.NumberTheory.ABC
 
-open NumberField Real TruthMines.Core.NumberTheory.Transcendence.Arith
-open TruthMines.Core.NumberTheory.Transcendence.Arith.Gauge hiding height
+open NumberField Real TruthMines.Core.NumberTheory.Arith
+open TruthMines.Core.NumberTheory.Arith.Gauge hiding height
 
 variable {K ι : Type*} [Field K] [NumberField K]
 

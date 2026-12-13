@@ -10,7 +10,7 @@ import TruthMines.Core.NumberTheory.ABC.Effective.Fold.SmallMasks
 import TruthMines.Core.NumberTheory.ABC.Transport.BoxMain
 import TruthMines.Core.NumberTheory.ABC.Decoder.Group
 import TruthMines.Core.NumberTheory.ABC.Effective.Bounds
-import TruthMines.Core.NumberTheory.Transcendence.Arith.Scl
+import TruthMines.Core.NumberTheory.Arith.Scl
 
 namespace TruthMines.Core.NumberTheory.ABC.Effective.Fold
 

@@ -4,14 +4,14 @@
 module
 
 public import TruthMines.Core.NumberTheory.Vojta.Unbounded.RamificationMean
-public import TruthMines.Core.NumberTheory.Transcendence.Arith.Gauge.NF
+public import TruthMines.Core.NumberTheory.Arith.Gauge.NF
 import TruthMines.Core.NumberTheory.Transcendence.Exponential.RR.FieldSpanningCost
 
 /-!
 # Absorbing field losses at any positive rate
 -/
 
-open Filter TruthMines.Core.NumberTheory.Transcendence.Arith TruthMines.Core.NumberTheory.Transcendence.Exponential.RR.K Real Module
+open Filter TruthMines.Core.NumberTheory.Arith TruthMines.Core.NumberTheory.Transcendence.Exponential.RR.K Real Module
 
 namespace TruthMines.Core.NumberTheory.Vojta.Unbounded
 

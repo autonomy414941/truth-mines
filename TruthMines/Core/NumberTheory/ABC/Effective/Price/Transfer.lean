@@ -4,14 +4,14 @@
 module
 
 public import TruthMines.Core.NumberTheory.ABC.HeightPrice.Menu
-import TruthMines.Core.NumberTheory.Transcendence.Arith.Gauge.NFLaws
-import TruthMines.Core.NumberTheory.Transcendence.Arith.Place.Value
+import TruthMines.Core.NumberTheory.Arith.Gauge.NFLaws
+import TruthMines.Core.NumberTheory.Arith.Place.Value
 import TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis.Price.Basic
 
 namespace TruthMines.Core.NumberTheory.ABC.Effective.Price
 
 open ABC TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis
-open TruthMines.Core.NumberTheory.Transcendence.Tensor TruthMines.Core.NumberTheory.Transcendence.Arith NumberField
+open TruthMines.Core.NumberTheory.Transcendence.Tensor TruthMines.Core.NumberTheory.Arith NumberField
 open Real (exp log)
 
 variable {K X : Type} [Field K] [NumberField K] [Finite X]

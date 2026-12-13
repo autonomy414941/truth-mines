@@ -3,7 +3,7 @@
 module
 
 public import TruthMines.Core.NumberTheory.ABC.Scale
-public import TruthMines.Core.NumberTheory.Transcendence.Arith.Gauge.NF
+public import TruthMines.Core.NumberTheory.Arith.Gauge.NF
 
 /-!
 # Probe matrices for the finite obstruction
@@ -23,7 +23,7 @@ noncomputable section
 
 namespace TruthMines.Core.NumberTheory.ABC
 open NumberField
-open TruthMines.Core.NumberTheory.Transcendence.Arith
+open TruthMines.Core.NumberTheory.Arith
 
 /-- Probe matrices as in the finite obstruction theorem, with dimensions and
 labels stored as customizable types. The decoded

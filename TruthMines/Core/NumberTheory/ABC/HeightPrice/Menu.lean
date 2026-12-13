@@ -5,11 +5,11 @@
 module
 
 public import TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis.Price.ProductFormula
-public import TruthMines.Core.NumberTheory.Transcendence.Arith.Gauge.NF
+public import TruthMines.Core.NumberTheory.Arith.Gauge.NF
 import TruthMines.Core.NumberTheory.ABC.HeightPrice.Height
 import TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis.Price.Arch
 import TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis.Price.Sum
-import TruthMines.Core.NumberTheory.Transcendence.Arith.Place.Value
+import TruthMines.Core.NumberTheory.Arith.Place.Value
 
 /-!
 # Price input to §§11–12 (paper §9)

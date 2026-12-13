@@ -6,7 +6,7 @@ public import TruthMines.Core.NumberTheory.Vojta.Unbounded.LinearForms.Encoding.
 public import TruthMines.Core.NumberTheory.Transcendence.Shared.MvPolynomial.Norm
 import Mathlib.NumberTheory.NumberField.House
 import TruthMines.Core.NumberTheory.Transcendence.Packing
-import TruthMines.Core.NumberTheory.Transcendence.Arith.Scl
+import TruthMines.Core.NumberTheory.Arith.Scl
 
 /-!
 # A quotient with small coefficients

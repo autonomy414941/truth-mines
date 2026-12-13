@@ -5,7 +5,7 @@ module
 public import TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis.Price.ProductFormula
 import TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis.Price.Sampling
 import TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis.Price.Limit
-import TruthMines.Core.NumberTheory.Transcendence.Arith.Place.RelativeLemmas
+import TruthMines.Core.NumberTheory.Arith.Place.RelativeLemmas
 import Mathlib.Analysis.Complex.IsIntegral
 
 /-!
@@ -14,7 +14,7 @@ import Mathlib.Analysis.Complex.IsIntegral
 This is the ultralimit step of r:input. Choose price data over
 successively larger totally imaginary number fields. Instead of an
 enumeration we index by a directed set of fields; Stage construction
-adapted with modifications from `TruthMines.Core.NumberTheory.Transcendence.Arith.Adelic.Defs`
+adapted with modifications from `TruthMines.Core.NumberTheory.Arith.Adelic.Defs`
 (its private `Stage`).
 
 At each sufficiently large stage, test a fixed tensor over a fixed
@@ -260,7 +260,7 @@ namespace Tower
 
 open scoped Classical
 
-/-- Similar to `Stage` in `TruthMines.Core.NumberTheory.Transcendence.Arith.Adelic.Defs`, also keeping i. -/
+/-- Similar to `Stage` in `TruthMines.Core.NumberTheory.Arith.Adelic.Defs`, also keeping i. -/
 structure Stage where
   field : IntermediateField ℚ ℂ
   [fd : FiniteDimensional ℚ field]
