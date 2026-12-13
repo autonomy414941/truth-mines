@@ -11,7 +11,10 @@ Each problem lives in its own topic-named directory (`TruthMines/<Topic>/`) with
 `Core.EuclideanPeriodization` defines the density problem. `Core.TorusSpectralDual`
 reduces an upper bound to inequalities for a radial profile. `Core.SphericalRotationalAverage`
 supplies the isotropic frame and the density theorem
-`unitDistanceSupremeDensity_le_of_sphericalLadder` for every dimension `d ≥ 2`.
+`unitDistanceSupremeDensity_le_of_sphericalLadder` for every dimension `d ≥ 2`, while
+`Core.BesselKernels` and `Core.BesselEnvelopes` provide integer-order Bessel functions `J_n`,
+the radial kernel `Ω₄`, alternating power-series remainders, `[4, ∞)` ODE energy decay bounds, and
+`[16, ∞)` Hankel WKB enclosures.
 
 The even-dimensional certificates from 10D through 20D use explicit sums of integer-order
 Bessel functions. [SphericalProfiles](UnitDistanceDensity10D/SphericalProfiles.lean)
@@ -31,6 +34,8 @@ For an example, see the [12D profile](UnitDistanceDensity12D/SphericalTwelveProf
 | [Core/TorusSpectralDual.lean](Core/TorusSpectralDual.lean) | Multidimensional torus Parseval autocorrelation, scale-derivative Bessel-ladder transfer, isotropic planar rotation frames, planar hypermetric cuts, and spectral/radial dual density upper bounds in $\mathbb{R}^d$ |
 | [Core/SphericalRotationalAverage.lean](Core/SphericalRotationalAverage.lean) | Normalized spherical Fourier kernel `sphericalOmega`, Wallis moments, derivative identities, series remainders, spherical caps, isotropic planar frames and radial density bounds for `d ≥ 2` |
 | [Core/SphericalDualLP.lean](Core/SphericalDualLP.lean) | Mathlib-backed real-analytic soundness for `Core/SphericalBesselChecker.lean` rational radius tables, exact integer-grid planar hypermetric cut embedding into `TorusSpectralDual.PlanarHypermetricCut`, and radial multiplier aggregation (`aggregatedRadii_eq_unit_sub_planarCuts`) |
+| [Core/BesselKernels.lean](Core/BesselKernels.lean) | Integer-order Bessel functions $J_n$ via Hansen–Bessel's integral, four-dimensional radial kernel $\Omega_4$, derivative and three-term recurrences, Bessel's second-order ODE, and quadratic interpolation lower bounds |
+| [Core/BesselEnvelopes.lean](Core/BesselEnvelopes.lean) | Lagrange Taylor remainders, Wallis alternating Bessel series remainders ($J_0, \Omega_4$), Pohlke $[4, \infty)$ ODE energy decay bounds, and $M = 3$ Hankel WKB Lyapunov enclosures on $[16, \infty)$ |
 | [Core/HarmonicTensors.lean](Core/HarmonicTensors.lean) | Explicit symmetric traceless tensor feature maps and integration-free Gegenbauer spherical harmonic PSD kernels (degrees $1$ to $5$, all $d \ge 1$) |
 | [Core/Jung.lean](Core/Jung.lean) | Jung's enclosing-ball theorem in $\mathbb{R}^d$ with sharp radius $\sqrt{\frac{d}{2(d+1)}} \operatorname{diam}(S)$ via Helly's theorem |
 
@@ -42,7 +47,8 @@ For an example, see the [12D profile](UnitDistanceDensity12D/SphericalTwelveProf
 | [Core/PureKernelStreamSoundness.lean](Core/PureKernelStreamSoundness.lean) | Mathematical soundness proofs for `PureKernelStreamEngine` covering `PTree` indexing and duplicate-free coverage, `Nat.testBit` bitmask operations, and scaled ceiling reciprocals |
 | [Core/KernelFixedPoint.lean](Core/KernelFixedPoint.lean) | Zero-Mathlib sign-magnitude fixed-point arithmetic (`SInt`), interval predicates, and range-reduced `2^31`-scale `(sin, cos)` Horner evaluator for fast kernel reduction (`decide +kernel`) |
 | [Core/TrigHornerSoundness.lean](Core/TrigHornerSoundness.lean) | Real-analytic proofs for `KernelFixedPoint` covering `SInt` semantics, Lagrange Taylor remainders, and certified `evalSinCosNat` Horner enclosures |
-| [Core/BesselIntervalSoundness.lean](Core/BesselIntervalSoundness.lean) | Shared Bessel power-series Horner pairing, inverse-power fixed-point enclosures, and `2^40`-scale `J₀`/`Ω₄` series soundness on $[0, 40)$ |
+| [Core/BesselFixedPoint.lean](Core/BesselFixedPoint.lean) | Shared $2^{60}$-scale positive nested-ratio Horner Bessel series evaluators (`evalPosHorner`, `evalSeriesUW`) and denominator tables ($J_0, \Omega_4, \Omega_6, \Omega_8$) |
+| [Core/BesselIntervalSoundness.lean](Core/BesselIntervalSoundness.lean) | Fixed-point Bessel interval soundness bridging $2^{60}$-scale `evalPosHorner` and `evalSeriesUW` on $[0, 16)$ and `SInt` Hankel WKB approximations on $[16, \infty)$ to real Bessel bounds |
 | [Core/SphericalBesselChecker.lean](Core/SphericalBesselChecker.lean) | Zero-Mathlib `2^136`/`2^40`-scale positive Horner series evaluator (`omEvenDensFrom`, `omOddDensFrom`, `evalPosHorner`, `evalSeriesUW`, `rphUbNat`, `errUbNat`) and radial dual LP / planar hypermetric cut checkers (`RationalRadius`, `RawPlanarCut`) |
 | [Core/SphericalBesselHorner.lean](Core/SphericalBesselHorner.lean) | Mathlib-backed real-analytic soundness for `Core/SphericalBesselChecker.lean`: `evenOddHorner_eq_sphericalOmegaSeries`, `evalPosHorner_sound`/`evalSeriesUW_sound` error envelopes, $M = 3$ Hankel WKB asymptotic bases (`J₁, J₂, Ω₄, Ω₆`), single-step `sphericalOmegaStep_sound` recurrence bound, and near-origin/second-derivative bounds |
 | [KroneckerSDP](KroneckerSDP/README.md) | Rational Kronecker-product PSD certificate engine |
