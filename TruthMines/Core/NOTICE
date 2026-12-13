@@ -27,6 +27,53 @@ height-budget library (`Adelic/Defs.lean` and
 * `Place/Defs.lean` drops two obsolete local instances in proofs of positivity
   of the ramification index and inertia degree for Lean and Mathlib v4.35.0.
 
+## `TruthMines/Core/NumberTheory/ExplicitPrimeBounds/` (Apache-2.0)
+
+Adapted from [Google DeepMind, *Formal Papers* (`PaperLib`), commit 6fbdced1be](https://github.com/google-deepmind/formal-papers/tree/6fbdced1be1cb1154052f19f5ca64052e32dc819/PaperLib/NumberTheory/PrimeCounting)
+under the [Apache License 2.0](LICENSE-APACHE).
+
+Provides completely explicit Chebyshev bounds on $\psi(x)$ and $\theta(x)$ via
+Chebyshev's five-term factorial identity together with prime-interval
+$\theta$-difference identities (`ChebyshevEffective.lean`) under namespace
+`TruthMines.Core.NumberTheory.ExplicitPrimeBounds`, used across
+`TruthMines/ErdosPrimePowerCofactorValues/`:
+
+* Adapted from `PaperLib/NumberTheory/PrimeCounting/ChebyshevEffective.lean`
+  (selecting only pure-Mathlib theorems with standard Lean kernel axioms) to
+  Lean and Mathlib v4.35.0 under
+  `TruthMines.Core.NumberTheory.ExplicitPrimeBounds` with a per-file SPDX
+  header.
+
+## `TruthMines/Core/NumberTheory/Sieve/` (Apache-2.0)
+
+Adapted from [Alex Kontorovich et al., *PrimeNumberTheoremAnd*, commit 471f10c816](https://github.com/AlexKontorovich/PrimeNumberTheoremAnd/tree/471f10c8164d59ed782680c5cd5d884e632e43c9/PrimeNumberTheoremAnd/Mathlib/NumberTheory/Sieve)
+(copyright Arend Mellendijk) and [Google DeepMind, *Formal Papers* (`PaperLib`), commit 6fbdced1be](https://github.com/google-deepmind/formal-papers/tree/6fbdced1be1cb1154052f19f5ca64052e32dc819/PaperLib/NumberTheory/Sieve)
+under the [Apache License 2.0](LICENSE-APACHE).
+
+Provides harmonic-sum and Heath-Brown squarefree divisor-multiplicity bounds
+(`DivisorHarmonicBounds.lean`) together with Selberg $\Lambda^2$ upper-bound
+sieve estimates for single and simultaneous integer linear forms
+(`SelbergLinearForms.lean`) under namespace
+`TruthMines.Core.NumberTheory.Sieve`, used across
+`TruthMines/ErdosPrimePowerCofactorValues/`:
+
+* `DivisorHarmonicBounds.lean` adapts the actively imported pure-Mathlib subset
+  of `PrimeNumberTheoremAnd/Mathlib/NumberTheory/Sieve/AuxResults.lean`
+  (removing `[blueprint]` attributes and unused lemmas) to Lean and Mathlib
+  v4.35.0.
+* `SelbergLinearForms.lean` consolidates the pure-Mathlib Selberg linear-form
+  sieve core from `PaperLib/NumberTheory/Sieve/` and extends it with explicit
+  cutoff-parametric bounds `linearFormsPrimeCount_one_le_of_cutoff` and
+  `twoLinearFormsPrimeCount_le` for Lean and Mathlib v4.35.0.
+
+Audit command (pinned Lean 4.35.0 and Mathlib):
+
+```sh
+lake build TruthMines.ErdosPrimePowerCofactorValues.Questions
+python3 -E -B tools/verify_lean.py --compiled --require-compiled \
+  $(find TruthMines/Core/NumberTheory/ExplicitPrimeBounds TruthMines/Core/NumberTheory/Sieve TruthMines/ErdosPrimePowerCofactorValues -name '*.lean' | sort)
+```
+
 ## `TruthMines/Core/NumberTheory/Transcendence/` (Apache-2.0)
 
 Adapted from [OpenAI, *Math*, commit 0a7d702b](https://github.com/openai/math/tree/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/OAI)

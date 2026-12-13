@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.EvenSlicing.Pulse
+public import TruthMines.Core.TransportGauge
 
 /-!
 # Compact envelopes for the transport dual
@@ -15,7 +16,9 @@ noncomputable section
 
 namespace TruthMines.EvenSlicing
 
-variable {d m : ℕ}
+open TruthMines.Core.TransportDual
+
+variable {d m : ℕ} {P : Gauge}
 
 abbrev Disk (d : ℕ) := ↥(closedBall (0 : Space d) 1)
 
@@ -30,16 +33,16 @@ lemma disk_nonempty (d : ℕ) : (univ : Set (Disk d)).Nonempty :=
   ⟨⟨0,mem_closedBall_self (by norm_num)⟩, mem_univ _⟩
 
 /-- Subtracting the minimum of the second potential gives these bounds. -/
-structure Envelope (d m : ℕ) where
+structure Envelope (d m : ℕ) (P : Gauge := monomial m) where
   u : C(Disk d, ℝ)
   v : C(Disk d, ℝ)
-  feasible : ∀ a b, u a - v b ≤ dist a b ^ (m+1)
-  top : ∀ a, u a ≤ 2^(m+1)
+  feasible : ∀ a b, u a - v b ≤ P.cost (dist a b)
+  top : ∀ a, u a ≤ P.cost 2
   bot : ∀ b, 0 ≤ v b
 
 namespace Envelope
 
-variable (E : Envelope d m)
+variable (E : Envelope d m P)
 
 abbrev Label (d : ℕ) := Option (Disk d)
 
@@ -73,8 +76,8 @@ lemma radius_add (x y : Space d) (i : Label d) : radius y i ≤ radius x i + dis
     linarith [dist_triangle_left y a.val x]
 
 lemma compatible (x : Space d) (i k : Label d) :
-    E.left i - E.right k ≤ (radius x i + radius x k)^(m+1) := by
-  have hn := pow_nonneg (add_nonneg (radius_nonneg x i) (radius_nonneg x k)) (m+1)
+    E.left i - E.right k ≤ P.cost (radius x i + radius x k) := by
+  have hn := P.nonneg (add_nonneg (radius_nonneg x i) (radius_nonneg x k))
   cases i with
   | none =>
     cases k with
@@ -84,19 +87,18 @@ lemma compatible (x : Space d) (i k : Label d) :
     cases k with
     | none =>
       simpa only [left, right, sub_zero, radius] using
-        (E.top a).trans (pow_le_pow_left₀ (by norm_num)
+        (E.top a).trans (P.mono (by norm_num)
           (show 2 ≤ dist x a.val + max 0 (3-‖x‖) by
             rw [dist_eq_norm]
-            linarith [disk_bound a, norm_sub_norm_le x a.val, le_max_right (0:ℝ) (3-‖x‖)])
-          (m+1))
+            linarith [disk_bound a, norm_sub_norm_le x a.val, le_max_right (0:ℝ) (3-‖x‖)]))
     | some b =>
       exact (E.feasible a b).trans
-        (pow_le_pow_left₀ dist_nonneg (dist_triangle_left a.val b.val x) _)
+        (P.mono dist_nonneg (dist_triangle_left a.val b.val x))
 
-def fee (m : ℕ) (x : Space d) (i : Label d) := (4 * radius x i)^(m+1)
+def fee (m : ℕ) (x : Space d) (i : Label d) (P : Gauge := monomial m) := P.cost (4 * radius x i)
 
-def lower (x : Space d) (i : Label d) := E.left i - fee m x i
-def upper (x : Space d) (i : Label d) := E.right i + fee m x i
+def lower (x : Space d) (i : Label d) := E.left i - fee m x i P
+def upper (x : Space d) (i : Label d) := E.right i + fee m x i P
 
 private lemma maximum {f : Label d → ℝ} (hf : Continuous (fun i : Disk d => f (some i))) :
     ∃ i, ∀ k, f k ≤ f i := by
@@ -108,11 +110,13 @@ private lemma maximum {f : Label d → ℝ} (hf : Continuous (fun i : Disk d => 
 
 lemma lower_exists (x : Space d) : ∃ i, ∀ k, E.lower x k ≤ E.lower x i := by
   apply maximum
+  have := P.continuous
   simp only [lower, left, fee, radius]
   fun_prop
 
 lemma upper_exists (x : Space d) : ∃ i, ∀ k, E.upper x i ≤ E.upper x k := by
   obtain ⟨i,hi⟩ := maximum (f := fun i => -E.upper x i) (by
+    have := P.continuous
     simp only [upper, right, fee, radius]
     fun_prop)
   exact ⟨i, fun k => neg_le_neg_iff.mp (hi k)⟩

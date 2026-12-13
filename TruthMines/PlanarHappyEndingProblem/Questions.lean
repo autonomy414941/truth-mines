@@ -2,6 +2,8 @@ import TruthMines.Frontier
 import TruthMines.PlanarHappyEndingProblem.OverlappingShiftResidualBounds
 import TruthMines.PlanarHappyEndingProblem.HereditaryNonagonBound
 import TruthMines.PlanarHappyEndingProblem.HereditaryDecagonBound
+import TruthMines.PlanarHappyEndingProblem.ShiftedLWalkCompression
+import TruthMines.PlanarHappyEndingProblem.HendecagonES11UpperBound
 
 /-!
 # Named Questions and Frontier for the Planar Happy Ending Problem
@@ -10,7 +12,7 @@ This module registers our unconditional pure-kernel upper-bound advances on the 
 Erdős–Szekeres convex polygon problem ("Happy Ending Problem", OEIS A001197) alongside the
 sharpest remaining open frontier conjectures:
 
-* **Hereditary cyclic Ferrers + `4`-cap block dual LP records (`n = 9, 10`)**:
+* **Hereditary cyclic Ferrers + `4`-cap block dual LP records (`n = 9, 10, 11`)**:
   - `NonagonErdosSzekeresUpperBound1278` (`erdos_szekeres_9_le_1278`): proves **`ES(9) ≤ 1278`**
     (`C_9 ≤ 787`, `D_9 ≤ 489`) via pure-kernel integer-weighted dual LP certificates over
     hereditary convex Ferrers cycles and horizontal `4`-cap block threshold maps, improving
@@ -22,24 +24,28 @@ sharpest remaining open frontier conjectures:
     hereditary convex Ferrers cycles and horizontal `4`-cap block threshold maps, improving
     Nassajian Mojarrad & Vlachos (2016, Theorem 1.1: `5645`) by **`501` points** and sharpening
     `DecagonErdosSzekeresUpperBound5325` (`5325`) by a further **`181` points**.
-* **Direct projective `4`-cap block-compression records (`11 ≤ n ≤ 14`, plus retained `n = 9, 10`)**:
-  - `HendecagonErdosSzekeresUpperBound20409` (`erdos_szekeres_11_le_20409`),
-    `DodecagonErdosSzekeresUpperBound78561` (`erdos_szekeres_12_le_78561`),
-    `TridecagonErdosSzekeresUpperBound303296` (`erdos_szekeres_13_le_303296`),
-    `TetradecagonErdosSzekeresUpperBound1174542` (`erdos_szekeres_14_le_1174542`): certified via the
+  - `HendecagonErdosSzekeresUpperBound19992` (`erdos_szekeres_11_le_19992`): proves
+    **`ES(11) ≤ 19992`** (`< 20000`) via a `3558`-cycle balanced `Trie4` dual-LP certificate
+    (`C_11 ≤ 11868`) and a joint `733`-cycle + `191`-block residual `Trie4` dual-LP certificate
+    (`D_11 ≤ 8122`), improving Nassajian Mojarrad & Vlachos (2016, Theorem 1.1: `21309`) by
+    **`1317` points** and sharpening `HendecagonErdosSzekeresUpperBound20409` (`20409`) by a further
+    **`417` points**.
+* **All-`n` shifted L-walk hereditary cyclic + overlapping `4`-cap shift upper bound (`n ≥ 9`)**:
+  - `ShiftedLWalkGeneralErdosSzekeresUpperBound`
+    (`erdos_szekeres_lwalk_overlapping_upper_bound`): proves for every `n ≥ 9` that
+    `ES(n) ≤ C(2n - 5, n - 2) - C(2n - 8, n - 3) + 2 - ((n - 2) * C(2n - 10, n - 2) + C(n - 6, 2) - 1) / C(n - 6, 2) - ((2n - 10).choose (n - 3) + (n - 7)) / (n - 6)`,
+    subtracting an additional `⌈C(2n - 10, n - 3) / (n - 6)⌉ = Θ(4^n / n^(3/2))` from
+    `OverlappingShiftGeneralErdosSzekeresUpperBound` for every integer `n ≥ 9` and establishing
+    **`ES(14) ≤ 1172186`** (`-2356` below `1174542`, `-11934` below `1184120`),
+    **`ES(15) ≤ 4511665`** (`-13997` below `4525662`, `-41991` below `4553656`), and
+    **`ES(16) ≤ 17412932`** (`-49742` below `17462674`, `-149226` below `17562158`).
+* **Direct projective `4`-cap block-compression records (`12 ≤ n ≤ 13`, plus retained `9 ≤ n ≤ 14`)**:
+  - `DodecagonErdosSzekeresUpperBound78561` (`erdos_szekeres_12_le_78561`) and
+    `TridecagonErdosSzekeresUpperBound303296` (`erdos_szekeres_13_le_303296`): certified via the
     three-interval threshold bijection and subset-mask quotient reduction on projective shift blocks
-    (`verifyMaskShift_sound`), proving **`ES(11) ≤ 20409`** (`-900` below `21309`),
-    **`ES(12) ≤ 78561`** (`-2379` below `80940`), **`ES(13) ≤ 303296`** (`-5664` below `308960`),
-    and **`ES(14) ≤ 1174542`** (`-9578` below `1184120`).
-* **Closed-form overlapping shift-block general upper bound (`n ≥ 8`)**:
-  - `OverlappingShiftGeneralErdosSzekeresUpperBound`
-    (`erdos_szekeres_overlapping_shift_upper_bound`): proves for every `n ≥ 8` that
-    `ES(n) ≤ C(2n - 5, n - 2) - C(2n - 8, n - 3) + 2 - ((n - 2) * C(2n - 10, n - 2) + C(n - 6, 2) - 1) / C(n - 6, 2)`,
-    subtracting `⌈(n - 2) C(2n - 10, n - 2) / C(n - 6, 2)⌉ = Θ(4^n / n^(3/2))` from the closed-form
-    binomial upper bound of Nassajian Mojarrad & Vlachos (2016, Theorem 1.1) and strictly sharpening
-    `BlockCompressed2DGeneralErdosSzekeresUpperBound` for every `n ≥ 11` (improving all previously
-    published concrete explicit bounds across `15 ≤ n ≤ 105`, starting with `ES(15) ≤ 4525662` and
-    `ES(16) ≤ 17462674`, while asymptotic `2^(n + o(n))` bounds dominate for sufficiently large `n`).
+    (`verifyMaskShift_sound`), proving **`ES(12) ≤ 78561`** (`-2379` below `80940`) and
+    **`ES(13) ≤ 303296`** (`-5664` below `308960`), alongside retained `ES(9) ≤ 1384`,
+    `ES(10) ≤ 5325`, `ES(11) ≤ 20409`, and `ES(14) ≤ 1174542`.
 * **Open frontier questions**:
   - `PlanarHappyEndingHeptagonConjecture` (`ES(7) = 33`),
   - `ErdosSzekeresConvexPolygonConjecture` (`ES(k) = 2^(k - 2) + 1` for all `k ≥ 3`).
@@ -76,6 +82,18 @@ theorem decagonErdosSzekeresUpperBound5144_proved :
     DecagonErdosSzekeresUpperBound5144 :=
   erdos_szekeres_10_le_5144
 
+/-- **Hereditary-Cycle Sharpened Explicit Hendecagon Upper Bound (`ES(11) ≤ 19992`)**:
+every general-position set of `19992` points in `ℝ²` contains `11` points in convex position
+(breaking the `20000` threshold: improving Nassajian Mojarrad & Vlachos 2016's `21309` by `1317`
+points and `20409` by `417` points). -/
+@[open_question, search_keys "Erdos-Szekeres" "Happy Ending" "ES(11) <= 19992" "OEIS A001197" "Mojarrad Vlachos 21309"]
+def HendecagonErdosSzekeresUpperBound19992 : Prop :=
+  ErdosSzekeresForcing 11 19992
+
+theorem hendecagonErdosSzekeresUpperBound19992_proved :
+    HendecagonErdosSzekeresUpperBound19992 :=
+  erdos_szekeres_11_le_19992
+
 /-- **Direct-Projective Nonagon Upper Bound (`ES(9) ≤ 1384`)** (retained catalog entry; sharpened
 further to `1278` by `NonagonErdosSzekeresUpperBound1278`). -/
 @[open_question, search_keys "Erdos-Szekeres" "Happy Ending" "ES(9) <= 1384" "OEIS A001197" "Mojarrad Vlachos 1508"]
@@ -96,10 +114,8 @@ theorem decagonErdosSzekeresUpperBound5325_proved :
     DecagonErdosSzekeresUpperBound5325 :=
   erdos_szekeres_10_le_5325
 
-/-- **Explicit 11-Gon Upper Bound (`ES(11) ≤ 20409`)**:
-every general-position set of `20409` points in `ℝ²` contains `11` points in convex position
-(improving Nassajian Mojarrad & Vlachos 2016's `21309` by `900` points and `21219` by `810`
-points). -/
+/-- **Explicit 11-Gon Upper Bound (`ES(11) ≤ 20409`)** (retained catalog entry; sharpened further
+to `19992` by `HendecagonErdosSzekeresUpperBound19992`). -/
 @[open_question, search_keys "Erdos-Szekeres" "Happy Ending" "ES(11) <= 20409" "OEIS A001197"]
 def HendecagonErdosSzekeresUpperBound20409 : Prop :=
   ErdosSzekeresForcing 11 20409
@@ -132,9 +148,27 @@ theorem tridecagonErdosSzekeresUpperBound303296_proved :
     TridecagonErdosSzekeresUpperBound303296 :=
   erdos_szekeres_13_le_303296
 
-/-- **Explicit 14-Gon Upper Bound (`ES(14) ≤ 1174542`)**:
-every general-position set of `1174542` points in `ℝ²` contains `14` points in convex position
-(improving Nassajian Mojarrad & Vlachos 2016's `1184120` by `9578` points). -/
+/-- **Sharpened Explicit 14-Gon Upper Bound (`ES(14) ≤ 1172186`)**:
+every general-position set of `1172186` points in `ℝ²` contains `14` points in convex position
+(improving Nassajian Mojarrad & Vlachos 2016's `1184120` by `11934` points and `1174542` by `2356`
+points). -/
+theorem erdos_szekeres_14_le_1172186 : ErdosSzekeresForcing 14 1172186 := by
+  have h := erdos_szekeres_lwalk_overlapping_upper_bound (n := 14) (by decide)
+  have hVal : (2 * 14 - 5).choose (14 - 2) - (2 * 14 - 8).choose (14 - 3) + 2 -
+      ((14 - 2) * (2 * 14 - 10).choose (14 - 2) + (14 - 6).choose 2 - 1) / (14 - 6).choose 2 -
+      ((2 * 14 - 10).choose (14 - 3) + (14 - 7)) / (14 - 6) = 1172186 := by decide
+  rwa [hVal] at h
+
+@[open_question, search_keys "Erdos-Szekeres" "Happy Ending" "ES(14) <= 1172186" "OEIS A001197"]
+def TetradecagonErdosSzekeresUpperBound1172186 : Prop :=
+  ErdosSzekeresForcing 14 1172186
+
+theorem tetradecagonErdosSzekeresUpperBound1172186_proved :
+    TetradecagonErdosSzekeresUpperBound1172186 :=
+  erdos_szekeres_14_le_1172186
+
+/-- **Explicit 14-Gon Upper Bound (`ES(14) ≤ 1174542`)** (retained catalog entry; sharpened further
+to `1172186` by `TetradecagonErdosSzekeresUpperBound1172186`). -/
 @[open_question, search_keys "Erdos-Szekeres" "Happy Ending" "ES(14) <= 1174542" "OEIS A001197"]
 def TetradecagonErdosSzekeresUpperBound1174542 : Prop :=
   ErdosSzekeresForcing 14 1174542
@@ -143,11 +177,51 @@ theorem tetradecagonErdosSzekeresUpperBound1174542_proved :
     TetradecagonErdosSzekeresUpperBound1174542 :=
   erdos_szekeres_14_le_1174542
 
-/-- **Overlapping Shift-Block General Erdős–Szekeres Upper Bound (`n ≥ 8`)**:
-for every `n ≥ 8`, every general-position planar point set of size
-`C(2n - 5, n - 2) - C(2n - 8, n - 3) + 2 - ((n - 2) * C(2n - 10, n - 2) + C(n - 6, 2) - 1) / C(n - 6, 2)`
-contains `n` points in convex position, subtracting `⌈(n - 2) C(2n - 10, n - 2) / C(n - 6, 2)⌉`
-from the explicit binomial formula of Nassajian Mojarrad & Vlachos (2016, Theorem 1.1). -/
+/-- **Explicit 15-Gon Upper Bound (`ES(15) ≤ 4511665`)**:
+every general-position set of `4511665` points in `ℝ²` contains `15` points in convex position
+(improving Nassajian Mojarrad & Vlachos 2016's `4553656` by `41991` points and `4525662` by
+`13997` points). -/
+@[open_question, search_keys "Erdos-Szekeres" "Happy Ending" "ES(15) <= 4511665" "OEIS A001197"]
+def PentadecagonErdosSzekeresUpperBound4511665 : Prop :=
+  ErdosSzekeresForcing 15 4511665
+
+theorem pentadecagonErdosSzekeresUpperBound4511665_proved :
+    PentadecagonErdosSzekeresUpperBound4511665 :=
+  erdos_szekeres_15_le_4511665
+
+/-- **Explicit 16-Gon Upper Bound (`ES(16) ≤ 17412932`)**:
+every general-position set of `17412932` points in `ℝ²` contains `16` points in convex position
+(improving Nassajian Mojarrad & Vlachos 2016's `17562158` by `149226` points and `17462674` by
+`49742` points). -/
+@[open_question, search_keys "Erdos-Szekeres" "Happy Ending" "ES(16) <= 17412932" "OEIS A001197"]
+def HexadecagonErdosSzekeresUpperBound17412932 : Prop :=
+  ErdosSzekeresForcing 16 17412932
+
+theorem hexadecagonErdosSzekeresUpperBound17412932_proved :
+    HexadecagonErdosSzekeresUpperBound17412932 :=
+  erdos_szekeres_16_le_17412932
+
+/-- **Shifted L-Walk + Overlapping Shift-Block General Erdős–Szekeres Upper Bound (`n ≥ 9`)**:
+for every `n ≥ 9`, every general-position planar point set of size
+`C(2n - 5, n - 2) - C(2n - 8, n - 3) + 2 - ((n - 2) * C(2n - 10, n - 2) + C(n - 6, 2) - 1) / C(n - 6, 2) - ((2n - 10).choose (n - 3) + (n - 7)) / (n - 6)`
+contains `n` points in convex position, strictly improving
+`OverlappingShiftGeneralErdosSzekeresUpperBound` for every integer `n ≥ 9` by simultaneously
+compressing `C_n` via shifted L-walk hereditary convex cycles and `D_n` via overlapping `4`-cap
+shift blocks. -/
+@[open_question, search_keys "Erdos-Szekeres upper bound" "shifted L-walk hereditary cycles" "Mojarrad Vlachos 2016" "OEIS A001197"]
+def ShiftedLWalkGeneralErdosSzekeresUpperBound : Prop :=
+  ∀ n : ℕ, 9 ≤ n →
+    ErdosSzekeresForcing n
+      ((2 * n - 5).choose (n - 2) - (2 * n - 8).choose (n - 3) + 2 -
+        ((n - 2) * (2 * n - 10).choose (n - 2) + (n - 6).choose 2 - 1) / (n - 6).choose 2 -
+        ((2 * n - 10).choose (n - 3) + (n - 7)) / (n - 6))
+
+theorem shiftedLWalkGeneralErdosSzekeresUpperBound_proved :
+    ShiftedLWalkGeneralErdosSzekeresUpperBound :=
+  fun _ hn => erdos_szekeres_lwalk_overlapping_upper_bound hn
+
+/-- **Overlapping Shift-Block General Erdős–Szekeres Upper Bound (`n ≥ 8`)** (retained catalog
+entry; sharpened for all `n ≥ 9` by `ShiftedLWalkGeneralErdosSzekeresUpperBound`). -/
 @[open_question, search_keys "Erdos-Szekeres upper bound" "overlapping shift blocks" "Mojarrad Vlachos 2016" "OEIS A001197"]
 def OverlappingShiftGeneralErdosSzekeresUpperBound : Prop :=
   ∀ n : ℕ, 8 ≤ n →
@@ -160,7 +234,7 @@ theorem overlappingShiftGeneralErdosSzekeresUpperBound_proved :
   fun _ hn => erdos_szekeres_overlapping_shift_upper_bound hn
 
 /-- **Explicit Nonagon Upper Bound (`ES(9) ≤ 1443`)** (retained catalog entry; sharpened further to
-`1384` by `NonagonErdosSzekeresUpperBound1384`). -/
+`1278` by `NonagonErdosSzekeresUpperBound1278`). -/
 @[open_question, search_keys "Erdos-Szekeres" "Happy Ending" "ES(9)" "OEIS A001197" "Mojarrad Vlachos 1508"]
 def NonagonErdosSzekeresUpperBound1443 : Prop :=
   ErdosSzekeresForcing 9 1443
@@ -170,7 +244,7 @@ theorem nonagonErdosSzekeresUpperBound1443_proved :
   erdos_szekeres_9_le_1443
 
 /-- **2D Antitone Block-Compressed General Erdős–Szekeres Upper Bound (`n ≥ 7`)** (retained catalog
-entry; sharpened for all `n ≥ 11` by `OverlappingShiftGeneralErdosSzekeresUpperBound`). -/
+entry; sharpened for all `n ≥ 9` by `ShiftedLWalkGeneralErdosSzekeresUpperBound`). -/
 @[open_question, search_keys "Erdos-Szekeres upper bound" "Mojarrad Vlachos 2016" "Happy Ending Problem" "OEIS A001197"]
 def BlockCompressed2DGeneralErdosSzekeresUpperBound : Prop :=
   ∀ n : ℕ, 7 ≤ n →
