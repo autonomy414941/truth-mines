@@ -22,7 +22,7 @@ open TruthMines.CramerWold
 open TruthMines.Core.TransportDual TruthMines.WeakSlicing TruthMines.FourierTransport
 open TruthMines.FourierCritical TruthMines.SlicingSharpness
 
-variable {p m u D F x : ℝ} {k i : ℕ} {W : Profile}
+variable {p m F x : ℝ} {k : ℕ} {W : Profile}
 
 def Profile.edge (W : Profile) (p F : ℝ) (i : ℕ) :=
   F * W.atLevel i * radius i ^ p
@@ -30,7 +30,7 @@ def Profile.edge (W : Profile) (p F : ℝ) (i : ℕ) :=
 lemma Profile.edge_pos (W : Profile) (p : ℝ) (hF : 0 < F) (i : ℕ) : 0 < W.edge p F i :=
   mul_pos (mul_pos hF (W.level_pos i)) (Real.rpow_pos_of_pos (radius_pos' _) _)
 
-lemma Cut.window (C : Cut W u D F k) (hp : 0 < p) (hx : 0 < x)
+lemma Stop.window (C : Stop W F k) (hp : 0 < p) (hx : 0 < x)
     (hl : x ≤ radius k) (he : F < x^p) :
     ∃ i < k, W.edge p F i ≤ x^p ∧ x^p ≤ W.edge p F (i+1) ∧ x ≤ radius (i+1) := by
   have ha : ∃ j : ℕ, x^p ≤ W.edge p F j :=

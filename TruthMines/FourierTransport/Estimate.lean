@@ -50,16 +50,20 @@ lemma weighted (h : Angular μ ν p D) (hp : 0 ≤ p) (hB : 0 < B)
   rw [integral_const_mul,factor,add_mul,one_mul,mul_assoc]
   exact (mul_le_mul_of_nonneg_left (h.radial hp) hB.le).trans (le_add_of_nonneg_right (sq_nonneg _))
 
-lemma smoothed (h : Angular μ ν p D) (hp : 0 ≤ p) (hB : 0 < B)
-    (hK : ∀ ξ, ‖𝓕 (kernel (bell d)) ξ‖^2 ≤ B * decay p ξ)
+/-- Squared Fourier error seen by a single smoothing kernel. -/
+def Filtered (μ ν : Measure (Space d)) (A : ℝ) : Prop :=
+  let V := fun ξ => ‖𝓕 (kernel (bell d)) ξ‖ * residual μ ν ξ
+  Integrable (fun ξ => V ξ ^ 2) ∧ (∫ ξ, V ξ ^ 2) ≤ A
+
+lemma Filtered.smoothed {A : ℝ} (h : Filtered μ ν A)
     {f : Space d → ℝ} (hf : ContDiff ℝ ∞ f) (hs : HasCompactSupport f) :
     |(∫ x, smooth (bell d) f x ∂μ) - ∫ x, smooth (bell d) f x ∂ν|^2 ≤
-      (∫ x, ‖pack hs hf x‖^2) * (factor d p B * D^2) := by
+      (∫ x, ‖pack hs hf x‖^2) * A := by
   have hc := (smooth_diff (bell d) hf.continuous).continuous
   have hj : Continuous (fun x => (smooth (bell d) f x:ℂ)) := by fun_prop
   have ht := hj.integrable_of_hasCompactSupport (μ := volume)
     ((smooth_compact (bell d) hs).comp_left (g := Complex.ofReal) Complex.ofReal_zero)
-  obtain ⟨hi,hl⟩ := weighted h hp hB hK
+  obtain ⟨hi,hl⟩ := h
   have he := product_bound (μ := μ) (ν := ν) (g := 1) (pack hs hf) hj ht
     (smooth_fourier _ hs hf) (fun ξ => norm_nonneg (𝓕 (pack hs hf) ξ))
     (fun ξ => mul_nonneg (norm_nonneg _) (norm_nonneg _))
@@ -72,5 +76,12 @@ lemma smoothed (h : Angular μ ν p D) (hp : 0 ≤ p) (hB : 0 < B)
   simp only [h1,integral_complex_ofReal,← Complex.ofReal_sub,Complex.norm_real,Real.norm_eq_abs,
     SchwartzMap.integral_norm_sq_fourier] at he
   exact he.trans (mul_le_mul_of_nonneg_left hl (integral_nonneg (fun _ => sq_nonneg _)))
+
+lemma smoothed (h : Angular μ ν p D) (hp : 0 ≤ p) (hB : 0 < B)
+    (hK : ∀ ξ, ‖𝓕 (kernel (bell d)) ξ‖^2 ≤ B * decay p ξ)
+    {f : Space d → ℝ} (hf : ContDiff ℝ ∞ f) (hs : HasCompactSupport f) :
+    |(∫ x, smooth (bell d) f x ∂μ) - ∫ x, smooth (bell d) f x ∂ν|^2 ≤
+      (∫ x, ‖pack hs hf x‖^2) * (factor d p B * D^2) :=
+  Filtered.smoothed (weighted h hp hB hK) hf hs
 
 end TruthMines.FourierTransport

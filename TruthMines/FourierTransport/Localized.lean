@@ -49,8 +49,9 @@ private lemma compute (d : ℕ) (p D H : ℝ) (hB : 0 < B) (hL : 0 < L)
     unitVolume (Space d) * factor d p B by positivity)]
   ring
 
-theorem localized (h : Angular μ ν p D) (hp : 0 ≤ p) (hB : 0 < B)
-    (hK : ∀ ξ, ‖𝓕 (kernel (bell d)) ξ‖^2 ≤ B * decay p ξ)
+theorem Filtered.localized (hB : 0 < B) (hD : 0 ≤ D)
+    (h : Filtered (μ.map ((2/(L*r)) • ·)) (ν.map ((2/(L*r)) • ·))
+      (factor d p B * (D*(2/(L*r))^p)^2))
     (hL : 0 < L) (hr : 0 < r) (hR : r ≤ R)
     (hH : 0 < H) (hf : ∀ x, |f x| ≤ H) (hs : vanishes f (5*R)) :
     |read μ L (twice d r f) - read ν L (twice d r f)| ≤
@@ -58,15 +59,23 @@ theorem localized (h : Angular μ ν p D) (hp : 0 ≤ p) (hB : 0 < B)
   have hR' := hr.trans_le hR
   have hx := view_support hr hR hs
   have hu := view_diff r f
-  have he := smoothed (h.dilate (by positivity : 0 < 2/(L*r))) hp hB hK hu (supp hx)
+  have he := h.smoothed hu (supp hx)
   have hg := compact_sq (pack (supp hx) hu) (by positivity : 0 < 11*(R/r))
     (L := H) (fun x => by simpa using view_bound hf r x)
     (fun x hx' => by simp [hx x hx'])
   have := factor_pos d p hB
   have := cost_pos d p hB
-  have := h.nn
   rw [twice_read μ hL hr,twice_read ν hL hr]
   apply le_of_sq_le_sq _ (by positivity)
   exact he.trans ((mul_le_mul_of_nonneg_right hg (by positivity)).trans_eq (compute d p D H hB hL hr hR'))
+
+theorem localized (h : Angular μ ν p D) (hp : 0 ≤ p) (hB : 0 < B)
+    (hK : ∀ ξ, ‖𝓕 (kernel (bell d)) ξ‖^2 ≤ B * decay p ξ)
+    (hL : 0 < L) (hr : 0 < r) (hR : r ≤ R)
+    (hH : 0 < H) (hf : ∀ x, |f x| ≤ H) (hs : vanishes f (5*R)) :
+    |read μ L (twice d r f) - read ν L (twice d r f)| ≤
+      cost d p B * (D/L^p) * H * ((R/r)^((d:ℝ)/2) / r^p) :=
+  Filtered.localized hB h.nn (weighted (h.dilate (by positivity : 0 < 2/(L*r))) hp hB hK)
+    hL hr hR hH hf hs
 
 end TruthMines.FourierTransport

@@ -58,16 +58,16 @@ lemma against_target (U : ℕ → Pair d) (N : ℕ) (hp : 0 < p) (t : ℕ → �
   rw [dist_smul₀,Real.norm_of_nonneg (by norm_num)] at h
   linarith
 
-lemma witness_layer {r : ℕ → ℝ} (h : Pattern U p r N) {i : ℕ} (hi : i < N) :
-    (Sharp.spacing d ⌈p⌉₊ / 6)^p * (radius i * r i)^p ≤
+lemma layer_bound {r : ℕ → ℝ} {a : ℝ} (h : Pattern U a r N) (hp : 0 < p)
+    {i : ℕ} (hi : i < N) :
+    (Sharp.spacing d ⌈a⌉₊ / 6)^p * (radius i * r i)^p ≤
       ∫ x, witness U N p (shrink x) ∂(move i (U i).l).μ := by
-  have hs := Sharp.spacing_pos d ⌈p⌉₊
-  have hp := zero_lt_one.trans_le h.hp
+  have hs := Sharp.spacing_pos d ⌈a⌉₊
   have he := h.physical_pos i
   have hc := (witness_cont U N hp).comp shrink_cont
   rw [← Real.mul_rpow (by positivity) he.le]
   refine le_trans (le_of_eq ?_) (integral_mono_ae
-    (integrable_const ((Sharp.spacing d ⌈p⌉₊ / 6 * (radius i * r i))^p))
+    (integrable_const ((Sharp.spacing d ⌈a⌉₊ / 6 * (radius i * r i))^p))
     ((moved_inside i (h.left i hi)).int hc) ?_)
   · simp
   filter_upwards [(move i (U i).l).full] with x hx
@@ -75,5 +75,10 @@ lemma witness_layer {r : ℕ → ℝ} (h : Pattern U p r N) {i : ℕ} (hi : i < 
     div_mul_eq_mul_div]
   exact Real.rpow_le_rpow (by positivity) (div_le_div_of_nonneg_right
     (h.away hi hx) (by norm_num)) hp.le
+
+lemma witness_layer {r : ℕ → ℝ} (h : Pattern U p r N) {i : ℕ} (hi : i < N) :
+    (Sharp.spacing d ⌈p⌉₊ / 6)^p * (radius i * r i)^p ≤
+      ∫ x, witness U N p (shrink x) ∂(move i (U i).l).μ :=
+  layer_bound h (zero_lt_one.trans_le h.hp) hi
 
 end TruthMines.WeightedFourier

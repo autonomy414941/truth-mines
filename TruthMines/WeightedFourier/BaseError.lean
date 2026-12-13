@@ -42,14 +42,23 @@ lemma base_char (M : ℕ → Law d) (N : ℕ) (hp : 0 < p) (ht : ∀ i, t i ∈ 
   rw [adjust_integral (exp_int (move i (M i)).μ ξ) (ht i).1]
   simp only [inner_zero_left,Complex.ofReal_zero,zero_mul,Complex.exp_zero]
 
+lemma base_diff (M P : ℕ → Law d) (N : ℕ) (hp : 0 < p) (ht : ∀ i, t i ∈ Icc (0:ℝ) 1)
+    (ξ : Space d) :
+    charFun (base M p t N) ξ - charFun (base P p t N) ξ =
+      ∑ i ∈ range N, (mass p i * t i) •
+        (charFun (move i (M i)).μ ξ - charFun (move i (P i)).μ ξ) := by
+  rw [base_char M N hp ht,base_char P N hp ht,add_sub_add_right_eq_sub,
+    ← sum_sub_distrib]
+  refine sum_congr rfl fun i _ => ?_
+  rw [← smul_sub,add_sub_add_right_eq_sub,← smul_sub,smul_smul]
+
 lemma base_error (M P : ℕ → Law d) (N : ℕ) (hp : 0 < p) (ht : ∀ i, t i ∈ Icc (0:ℝ) 1)
     (ξ : Space d) : error (base M p t N) (base P p t N) ξ ≤
       ∑ i ∈ range N, mass p i * t i *
         ‖charFun (move i (M i)).μ ξ - charFun (move i (P i)).μ ξ‖ := by
-  rw [error,base_char M N hp ht,base_char P N hp ht,add_sub_add_right_eq_sub,
-    ← sum_sub_distrib]
+  rw [error,base_diff M P N hp ht]
   refine (norm_sum_le ..).trans_eq (sum_congr rfl fun i _ => ?_)
-  rw [← smul_sub,add_sub_add_right_eq_sub,← smul_sub,smul_smul,norm_smul,
+  rw [norm_smul,
     Real.norm_of_nonneg (mul_nonneg (mass_pos_of_pos hp i).le (ht i).1)]
 
 lemma law_uniform (hp : 0 < p) (h : Uniform (base M p t N) (base P p t N) p D) :

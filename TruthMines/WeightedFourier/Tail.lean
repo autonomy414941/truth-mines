@@ -22,11 +22,11 @@ open TruthMines.CramerWold
 open TruthMines.Core.TransportDual TruthMines.WeakSlicing TruthMines.FourierTransport
 open TruthMines.FourierCritical TruthMines.SlicingSharpness
 
-variable {d k : ℕ} {u p D F : ℝ} {μ : Measure (Space d)} {W : Profile}
+variable {d k : ℕ} {p F : ℝ} {μ : Measure (Space d)} {W : Profile}
 
-namespace Cut
+namespace Stop
 
-variable (C : Cut W u D F k)
+variable (C : Stop W F k)
 
 include C
 
@@ -72,6 +72,6 @@ lemma dist_bound (hp : 0 < p) (x y : Space d) :
   exact (ha x).trans (add_le_add le_rfl (mul_le_mul_of_nonneg_left
     (le_add_of_nonneg_right (W.cost_nn _ _)) C.pos.le))
 
-end Cut
+end Stop
 
 end TruthMines.WeightedFourier

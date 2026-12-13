@@ -22,7 +22,7 @@ open TruthMines.CramerWold
 open TruthMines.Core.TransportDual TruthMines.WeakSlicing TruthMines.FourierTransport
 open TruthMines.FourierCritical TruthMines.SlicingSharpness
 
-variable {d k : ℕ} [NeZero d] {u p D F : ℝ} {μ ν : Measure (Space d)}
+variable {d k : ℕ} [NeZero d] {p F : ℝ} {μ ν : Measure (Space d)}
   [IsProbabilityMeasure μ] [IsProbabilityMeasure ν] {γ : Measure (Disk d × Disk d)}
   [IsProbabilityMeasure γ] {W : Profile}
 
@@ -33,7 +33,7 @@ lemma measurable_marked (d : ℕ) [NeZero d] : MeasurableSet (marked d) :=
   (measurableSet_eq_fun measurable_fst measurable_const).union
     (measurableSet_eq_fun measurable_snd measurable_const)
 
-lemma Cut.marked_mass (C : Cut W u D F k) (hp : 0 < p) (hμ : W.Fits p μ)
+lemma Stop.marked_mass (C : Stop W F k) (hp : 0 < p) (hμ : W.Fits p μ)
     (hν : W.Fits p ν) (hl : γ.fst = trunc μ (radius k)) (hr : γ.snd = trunc ν (radius k)) :
     ∫ z, marker k p z ∂γ ≤ 2*F := by
   unfold marker
@@ -45,7 +45,7 @@ lemma Cut.marked_mass (C : Cut W u D F k) (hp : 0 < p) (hμ : W.Fits p μ)
   rw [mul_add]
   exact add_le_add (C.tail_mass hp hμ) (C.tail_mass hp hν)
 
-lemma Cut.marked_cost (C : Cut W u D F k) (hp : 0 < p) (z : Batch d) :
+lemma Stop.marked_cost (C : Stop W F k) (hp : 0 < p) (z : Batch d) :
     resampled (radius k) z ^ p ≤
       (2:ℝ)^p * (marker k p z.1 + F * (W.cost p (resume (radius k) z).1 +
         W.cost p (resume (radius k) z).2)) := by

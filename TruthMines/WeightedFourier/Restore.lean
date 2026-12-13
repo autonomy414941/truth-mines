@@ -22,11 +22,11 @@ open TruthMines.CramerWold
 open TruthMines.Core.TransportDual TruthMines.WeakSlicing TruthMines.FourierTransport
 open TruthMines.FourierCritical TruthMines.SlicingSharpness
 
-variable {d k : ℕ} [NeZero d] {u p D F : ℝ} {μ ν : Measure (Space d)}
+variable {d k : ℕ} [NeZero d] {p F : ℝ} {μ ν : Measure (Space d)}
   [IsProbabilityMeasure μ] [IsProbabilityMeasure ν] {γ : Measure (Disk d × Disk d)}
   [IsProbabilityMeasure γ] {W : Profile}
 
-theorem Cut.restore (C : Cut W u D F k) (hp : 0 < p) (hμ : W.Fits p μ)
+theorem Stop.restore (C : Stop W F k) (hp : 0 < p) (hμ : W.Fits p μ)
     (hν : W.Fits p ν) (hl : γ.fst = trunc μ (radius k)) (hr : γ.snd = trunc ν (radius k)) :
     let η := liftPlan μ ν (radius k) γ
     Integrable (fun z => dist z.1 z.2 ^ p) η ∧

@@ -24,12 +24,14 @@ open TruthMines.FourierCritical TruthMines.SlicingSharpness
 
 open Finset
 
-/-- At the last radius the weighted moment controls the tail. Earlier annuli
-have a common total bound for the Fourier errors. -/
-structure Cut (W : Profile) (u D F : ℝ) (k : ℕ) : Prop where
+/-- At the last radius the weighted moment controls the tail. Every earlier
+annulus requires information from the observed discrepancy. -/
+structure Stop (W : Profile) (F : ℝ) (k : ℕ) : Prop where
   pos : 0 < F
   last : 1 ≤ F * W.atLevel k
   earlier : ∀ i < k, F * W.atLevel i < 1
+
+structure Cut (W : Profile) (u D F : ℝ) (k : ℕ) : Prop extends Stop W F k where
   budget : D * W.partialSum u k ≤ F ^ (1+u)
 
 namespace Profile
@@ -70,7 +72,7 @@ theorem cut (hu : 0 < u) (hD : 0 < D) :
   let k := Nat.find he
   have hl (i : ℕ) (hi : i < k) : W.modulus u D * W.atLevel i < 1 :=
     lt_of_not_ge (Nat.find_min he hi)
-  refine ⟨k,W.modulus_pos u hD,Nat.find_spec he,hl,?_⟩
+  refine ⟨k,⟨W.modulus_pos u hD,Nat.find_spec he,hl⟩,?_⟩
   cases hk : k with
   | zero =>
     simp only [partialSum,range_zero,sum_empty,mul_zero]
