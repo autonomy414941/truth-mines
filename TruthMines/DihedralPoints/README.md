@@ -14,8 +14,8 @@ $$
 for every $0<\delta<1/(k(k+1)H_k)$, where
 $H_k=4k(2k^2+13k+21)$. The Lean declarations are
 `DihedralPoints.power_saving`, `constant_pos` and `asymptotic`.
-The constant is a convergent sum and the proof gives a weighted
-distribution theorem for its individual terms.
+The proof bounds the total absolute error in a decomposition by
+three canonical coefficients before summing the main terms.
 
 This is the $(2,2,k)$ family in
 [Browning and Verzobio, equation (1.1) and the discussion on pages 1–3](https://arxiv.org/pdf/2608.24512#page=1).
@@ -97,4 +97,4 @@ $$
 
 for $\sigma\ge0$, $\delta>0$ and $\sigma+H_k\delta<1/I$.
 [Constant](Constant.lean) proves absolute convergence of
-$C_k=\sum_f c_{k,f}$ and of its moments up to every $\sigma<1/I$.
+$C_k=\sum_f c_{k,f}$ and of its moments for $0\le \sigma<1/I$.

@@ -3,9 +3,8 @@ import TruthMines.DihedralPoints.Constant
 /-!
 # Campana points of signature (2,2,k) with k-full sum
 
-The leading term is positive for every k ≥ 2. In addition to a
-power-saving remainder we obtain a limiting distribution of the
-three canonical coefficients.
+The leading term is positive for every k ≥ 2. We sum the weighted
+absolute error at weight zero to obtain a power-saving remainder.
 -/
 
 open Filter Finset SquarefulTriples Real
@@ -53,14 +52,6 @@ lemma limit_of_saving {N : ℝ → ℝ} {c K e : ℝ} (hδ : 0 < δ)
   rw [Real.norm_eq_abs,div_sub' hs.ne',mul_comm (B^e) c,abs_div,abs_of_pos hs,div_le_iff₀ hs]
   refine (h B hB).trans_eq ?_
   rw [mul_assoc,← Real.rpow_add hb,sub_eq_add_neg,add_comm e]
-
-theorem label_limit (hk : 2 ≤ k) (f : Form) :
-    Tendsto (fun B : ℝ => (#(slice k B f) : ℝ) / B^(1/(k : ℝ))) atTop (𝓝 (coefficient k f)) := by
-  obtain ⟨δ,hδ,he⟩ := choose_saving (show 0 < k by omega) (gain_pos (by omega))
-  obtain ⟨K,_,h⟩ := variation_zero hk hδ (by linarith)
-  apply limit_of_saving (K := K) hδ
-  intro B hB
-  exact ((h B hB).1.le_tsum f (fun _ _ => abs_nonneg _)).trans (h B hB).2
 
 theorem asymptotic (hk : 2 ≤ k) :
     Tendsto (fun B : ℝ => (#(triples k B) : ℝ) / B^(1/(k : ℝ))) atTop (𝓝 (constant k)) := by
