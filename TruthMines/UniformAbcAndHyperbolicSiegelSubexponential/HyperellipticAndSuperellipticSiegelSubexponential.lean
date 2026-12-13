@@ -41,56 +41,8 @@ open TruthMines.NumberFieldSubexponentialAbc
 
 /-! ## Section 1: `S`-Independent Fixed Kummer Extension for `N`-Divisible Valuations -/
 
-/-- Exact integer prime-ideal order `ord_v(γ) ∈ ℤ` of `γ : L` at a finite place `v : FinitePlace L`. -/
-noncomputable def ordPlace {L : Type*} [Field L] [NumberField L]
-    (v : FinitePlace L) (γ : L) : ℤ :=
-  FractionalIdeal.count L v.maximalIdeal (FractionalIdeal.spanSingleton (𝓞 L)⁰ γ)
-
-lemma finitePlace_eq_absNorm_zpow_neg_ordPlace {L : Type*} [Field L] [NumberField L]
-    (v : FinitePlace L) {γ : L} (hγ : γ ≠ 0) :
-    v γ = (Ideal.absNorm v.maximalIdeal.asIdeal : ℝ) ^ (-ordPlace v γ) :=
-  finitePlace_eq_absNorm_zpow_neg_count v hγ
-
-lemma ordPlace_eq_zero_of_notMem_sUnitSupport {L : Type*} [Field L] [NumberField L]
-    {γ : L} (hγ : γ ≠ 0) {v : FinitePlace L} (hv : v ∉ sUnitSupport γ hγ) :
-    ordPlace v γ = 0 := by
-  have hv1 : v γ = 1 := by_contra fun hne => hv ((mem_sUnitSupport_iff hγ v).mpr hne)
-  rw [finitePlace_eq_absNorm_zpow_neg_ordPlace v hγ] at hv1
-  have hgt : (1 : ℝ) < (Ideal.absNorm v.maximalIdeal.asIdeal : ℝ) := by
-    exact_mod_cast NumberField.HeightOneSpectrum.one_lt_absNorm v.maximalIdeal
-  exact neg_eq_zero.mp ((zpow_eq_one_iff_right₀ (zero_le_one.trans hgt.le) hgt.ne').mp hv1)
-
-lemma ordPlace_mul {L : Type*} [Field L] [NumberField L]
-    (v : FinitePlace L) {x y : L} (hx : x ≠ 0) (hy : y ≠ 0) :
-    ordPlace v (x * y) = ordPlace v x + ordPlace v y := by
-  have hxy : x * y ≠ 0 := mul_ne_zero hx hy
-  have hgt : (1 : ℝ) < (Ideal.absNorm v.maximalIdeal.asIdeal : ℝ) := by
-    exact_mod_cast NumberField.HeightOneSpectrum.one_lt_absNorm v.maximalIdeal
-  have h1 := finitePlace_eq_absNorm_zpow_neg_ordPlace v hxy
-  rw [map_mul, finitePlace_eq_absNorm_zpow_neg_ordPlace v hx,
-    finitePlace_eq_absNorm_zpow_neg_ordPlace v hy,
-    ← zpow_add₀ (zero_lt_one.trans hgt).ne'] at h1
-  have hinj := (zpow_right_inj₀ (zero_lt_one.trans hgt) hgt.ne').mp h1.symm
-  omega
-
-lemma ordPlace_div {L : Type*} [Field L] [NumberField L]
-    (v : FinitePlace L) {x y : L} (hx : x ≠ 0) (hy : y ≠ 0) :
-    ordPlace v (x / y) = ordPlace v x - ordPlace v y := by
-  have h := ordPlace_mul v (div_ne_zero hx hy) hy
-  rw [div_mul_cancel₀ x hy] at h
-  omega
-
-lemma ordPlace_pow {L : Type*} [Field L] [NumberField L]
-    (v : FinitePlace L) {x : L} (hx : x ≠ 0) (n : ℕ) :
-    ordPlace v (x ^ n) = (n : ℤ) * ordPlace v x := by
-  induction n with
-  | zero =>
-    simp only [pow_zero, Nat.cast_zero, zero_mul]
-    exact ordPlace_eq_zero_of_notMem_sUnitSupport one_ne_zero
-      (by simp [mem_sUnitSupport_iff])
-  | succ k ih =>
-    rw [pow_succ, ordPlace_mul v (pow_ne_zero k hx) hx, ih]
-    push_cast; ring
+export TruthMines.Core (ordPlace finitePlace_eq_absNorm_zpow_neg_ordPlace
+  ordPlace_eq_zero_of_notMem_sUnitSupport ordPlace_mul ordPlace_div ordPlace_pow)
 
 /-- Predicate asserting that `γ ≠ 0` and all finite-place valuations of `γ` outside `S_bad` are
 multiples of `N`. -/

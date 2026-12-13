@@ -82,6 +82,13 @@ For an example, see the [12D profile](UnitDistanceDensity12D/SphericalTwelveProf
 | [Core/GroupRingFrobenius.lean](Core/GroupRingFrobenius.lean) | Group-ring Frobenius powers, difference-set correlation coefficients, finite-group convolution, and integral `p`-adic Witt linearization on Mathlib's `AddMonoidAlgebra` |
 | [Core/ModPow.lean](Core/ModPow.lean) | Fuel-bounded `O(log e)` binary modular exponentiation `modPowNat` and `ZMod m` cast bridge |
 
+### Number theory and Diophantine geometry
+
+| Module | Role |
+| --- | --- |
+| [Core/NumberFieldHeightsAndSUnits.lean](Core/NumberFieldHeightsAndSUnits.lean) | Degree-normalized Weil logarithmic height `absoluteLogHeight`, finite-place valuation orders `ordPlace`, prime-unit fractional ideals `primeUnitIdeal`, $S$-integrality (`IsSIntegral`), $S$-units (`IsSUnit`), `siegelLogConductor`, and base-change height/conductor bounds |
+| [Core/MinkowskiFractionalIdealAndCovering.lean](Core/MinkowskiFractionalIdealAndCovering.lean) | Class-number-free Minkowski fractional-ideal generator scaling (`exists_minkowski_fractionalIdeal_generator`), basis-free Voronoi-cylinder $\mathcal{O}_K$ covering radius bound (`exists_ringOfIntegers_arch_approx`), and coprime Dedekind-ideal trace split (`exists_sIntegral_trace_approx`) |
+
 ### Frontier metadata
 
 | Module | Role |
