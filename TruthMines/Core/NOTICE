@@ -193,9 +193,24 @@ Lean 4.34.1 solution, adapted to Lean and Mathlib 4.35.0 using the same
 namespace and header convention as the abc modules.
 
 * `Unbounded/LinearForms/Bounds.lean` retains the proof of
-  `uniformFormsBound`. The joint radical theorem and the global Vojta
-  statements are omitted. The exceptional equation and all the local
-  loss terms are those of the source theorem.
+  `uniformFormsBound`. The joint radical deduction from the same
+  source is in `Unbounded/Switch/RationalJacobianBound.lean` with
+  the proof of the rational Jacobian inequality. Its statement in
+  `Switch/GeneratedExpressions` includes `DominationCriterion` and
+  `Interpolation`. `Switch/AsymptoticBounds` includes `LocalInterpolation`
+  and the rational inequality from `Transfer/JacobianInequalities`,
+  using the existing field cost. The relative inequality is omitted.
+* `Geometry/Height/Center.lean` contains the valuation ring and
+  `PlaceBound` from `Height.WeilHeight`. `Geometry/ArithmeticLimit/Construction.lean`
+  contains the absolute logarithmic sum and the finite-place steps
+  from `ArithmeticLimit.Density`. These selections avoid importing the
+  global scheme and measure constructions. The auxiliary field,
+  differential and valuation results in `Transcendence/` have
+  the same provenance. `Transcendence/Deep/RZ/Extension.lean` extracts
+  the valuation maps and extension theorem from `Deep.RZ.Basic`, omitting
+  the topology of Riemann–Zariski spaces.
+  `Geometry/LogDifferential/Elimination.lean` supplies
+  the induction motive by name for Lean 4.35.0.
 * Files grouping definitions with proofs identify their source modules.
   `Unbounded/RamificationMean.lean` includes the normalized logarithmic
   discriminant from `Vojta.Statements`. The local step and penalty from
@@ -213,7 +228,7 @@ namespace and header convention as the abc modules.
 Audit command (pinned Lean 4.35.0 and Mathlib):
 
 ```sh
-lake build TruthMines.AbcCounting.Results
+lake build TruthMines.AbcCounting.Results TruthMines.SquarefreeBoxes.Results
 python3 -E -B tools/verify_lean.py --compiled --require-compiled \
   $(git diff --name-only --diff-filter=AM upstream/main -- '*.lean')
 ```
