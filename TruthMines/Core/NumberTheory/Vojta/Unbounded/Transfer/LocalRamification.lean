@@ -34,7 +34,7 @@ namespace TruthMines.Core.NumberTheory.Vojta.Unbounded.Transfer
 open Filter Topology TruthMines.Core.NumberTheory.Arith
 
 open TruthMines.Core.NumberTheory.Vojta.Geometry
-open TruthMines.Core.NumberTheory.Vojta.Geometry.ArithmeticJacobian hiding Witness price price_nonneg
+open TruthMines.Core.NumberTheory.Vojta.Geometry.ArithmeticJacobian
 
 section Stage
 
