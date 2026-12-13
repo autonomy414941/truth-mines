@@ -52,6 +52,10 @@ large h the Fourier hypothesis itself restricts the low moments.
 The lower examples are finite mixtures of finite meshes and a common atom.
 D is a budget, with no assertion of equality in the discrepancy constraint.
 
+The [classification for general Fourier budgets](../FourierTail/README.md)
+now gives the upper coupling used here. It also realizes arbitrary
+admissible infinite distance laws up to one fixed contraction.
+
 ## Where the advance lies
 
 [Terzioğlu and Murray](https://arxiv.org/abs/2605.00375), Proposition 4.4
