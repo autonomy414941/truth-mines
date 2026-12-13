@@ -52,12 +52,7 @@ theorem truncated_null {ε : ℝ} (hε : 0 < ε) :
   exact (measure_mono (self_subset_thickening (scale_pos hG k) _)).trans hk.1
 
 theorem isNikodym_slope : IsNikodym (slope hG) := by
-  refine ⟨(slope_measurable hG).aemeasurable, ?_⟩
-  apply measure_mono_null (t := ⋃ k : ℕ, truncated (slope hG) (1 / ((k:ℝ)+1)))
-  · rintro q ⟨p,hp,t,ht,rfl⟩
-    obtain ⟨k,hk⟩ := exists_nat_one_div_lt ht.1
-    exact mem_iUnion.mpr ⟨k,p,hp,t,⟨hk.le,ht.2⟩,rfl⟩
-  exact measure_iUnion_null fun k => truncated_null hG (by positivity)
+  exact ⟨(slope_measurable hG).aemeasurable, punctured_null fun _ => truncated_null hG⟩
 
 theorem slow {ε : ℝ} (hε : 0 < ε) :
     Tendsto (fun k => weighted (slope hG) ε (scale hG k) / ENNReal.ofReal (G (scale hG k)))

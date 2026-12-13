@@ -26,15 +26,18 @@ def neighborhood (δ : ℝ) (S : Set Plane) : Set Plane :=
 def scaledArea (z : Plane → ℝ) (ε δ : ℝ) :=
   ENNReal.ofReal (log (1/δ)) * volume (neighborhood δ (truncated z ε))
 
-lemma euclidean_upper (z : Plane → ℝ) (ε δ : ℝ) : scaledArea z ε δ ≤ weighted z ε δ := by
-  apply mul_le_mul_right _ _
-  apply measure_mono
+lemma neighborhood_subset (S : Set Plane) (δ : ℝ) :
+    neighborhood δ S ⊆ thickening δ S := by
   rintro u ⟨p,hp,hd⟩
   apply mem_thickening_iff.mpr
   refine ⟨p,hp,?_⟩
   rw [Prod.dist_eq,Real.dist_eq,Real.dist_eq,max_lt_iff]
   exact ⟨(Real.abs_le_sqrt (le_add_of_nonneg_right (sq_nonneg _))).trans_lt hd,
     (Real.abs_le_sqrt (le_add_of_nonneg_left (sq_nonneg _))).trans_lt hd⟩
+
+lemma euclidean_upper (z : Plane → ℝ) (ε δ : ℝ) : scaledArea z ε δ ≤ weighted z ε δ := by
+  apply mul_le_mul_right _ _
+  exact measure_mono (neighborhood_subset _ _)
 
 lemma euclidean_lower (z : Plane → ℝ) (ε : ℝ) {δ : ℝ} (hd : 0 < δ) (hd' : δ < 1/2) :
     weighted z ε (δ/2) ≤ 2 * scaledArea z ε δ := by
