@@ -87,6 +87,36 @@ Dirichlet estimate `L(x, y) ≤ 1 / 2`.
      (`exists_cantor_embedding_exact_level_and_littlewood`,
      `schleischitz_problem4_continuum_interval_mathlib_primitives`).
 
+4. **Exact `5 / 13` Step-3 Global Finite-Scale Supremum (`Q ≥ 5`), Universal Bound
+   `L(x, y) ≤ 5 / 13`, and `85.31%` Reduction of Schleischitz's Problem 4 Gap**
+   (`Step3CertificateChecker.lean`, `Step3CertificateData.lean`,
+   `OddFibonacciStep3AndSpectrumBound.lean`):
+   * Combines closed-form algebraic reductions with pure-kernel `ChunkTree` determinantal harmonic
+     and arithmetic-mean ray-elimination certificates across finite scales `5 ≤ N ≤ 27` (`207`
+     active coprime Stern–Brocot pairs) and 3D normalized boxes `(θ, u₀, ε)` for all `N ≥ 28`
+     (`1 ≤ a + b ≤ 27`, where `a, b` are the mediant numerators/denominators `aM + bM`, `aP + bP`
+     in `check3DLeaf`, partitioned into four sub-regimes by `2 q₁ ≤ N` vs. `2 q₁ ≥ N + 1` and
+     `10 N < 9 (q₁ + q₂)` vs. `9 (q₁ + q₂) ≤ 10 N`) to prove that for **every** `Q ≥ 5` and
+     **every** `(x, y) ∈ ℝ²`,
+     $$F_Q(x, y) \le \frac{5}{13} \cdot \frac{Q}{\lfloor Q \rfloor + 1} < \frac{5}{13}$$
+     (`uniformLittlewoodMinNat_le_5_div_13`, `uniformLittlewoodScale_le_5_div_13`,
+     `uniformLittlewoodScale_lt_5_div_13`), with exact attainment
+     `F_Q(1 / 13, 5 / 13) = (5 / 169) Q → 5 / 13` as `Q → 13⁻` on `12 ≤ Q < 13`
+     (`uniformLittlewoodScale_at_1_div_13_5_div_13`,
+     `exists_uniformLittlewoodScale_gt_5_div_13_sub`), settling the odd-Fibonacci staircase
+     conjecture for all `1 ≤ r ≤ 3` (`uniformLittlewoodFibonacciStaircase_le_3`).
+   * Deduces the universal asymptotic upper bound `L(x, y) ≤ 5 / 13 ≈ 0.38461538 < 2 / 5` for all
+     `(x, y) ∈ ℝ²` (`uniformLittlewoodConstant_le_5_div_13`), vanishing of superlevel sets
+     `E_c = ∅` for `c > 5 / 13` and `A_Q(c) = ∅` for `Q ≥ 5`, `c ≥ 5 / 13`, and the sharpened
+     multiplicative Dirichlet spectrum sandwich:
+     $$\left[0,\; \frac{2}{3 + \sqrt{5}}\right] = \left[0,\; \frac{3 - \sqrt{5}}{2}\right] \subseteq \mathbb{S}_{\mathrm{UL}} \subseteq \left[0,\; \frac{5}{13}\right], \qquad \frac{2}{5} \notin \mathbb{S}_{\mathrm{UL}}$$
+     (`multiplicativeDirichletSpectrum_subset_Icc_5_div_13`,
+     `two_fifths_notMem_multiplicativeDirichletSpectrum`,
+     `multiplicativeDirichletSpectrum_5_div_13_sandwich`,
+     `schleischitz_problem4_step3_mathlib_primitives`), eliminating `(5 / 13, 2 / 5]` (length
+     `1 / 65 ≈ 0.01538462` out of `2 / 5 - 2 / (3 + √5) ≈ 0.01803399`, i.e., `85.31%` of the
+     remaining undetermined gap in Schleischitz's Problem 4).
+
 ## Module Layout
 
 * `Definitions.lean` — nearest-integer metric `nearestIntDist`, torus triple sum inequality,
@@ -101,5 +131,13 @@ Dirichlet estimate `L(x, y) ≤ 1 / 2`.
 * `MultiplicativeDirichletSpectrum.lean` — `multiplicativeDirichletSpectrum`, Lipschitz
   window-maximum IVT interpolation, Cantor level-set embedding with simultaneous `LittlewoodPair`,
   `[0, 2 / (3 + √5)] ⊆ 𝕊_UL ⊆ [0, 2 / 5]`, and Mathlib-primitive parity theorem.
-* `Questions.lean` — `@[open_question, search_keys ...]` registrations of the three settled
+* `Step3CertificateChecker.lean` — Mathlib-free `Init`-only `ChunkTree` structural verifier for the
+  `5 ≤ N ≤ 27` 1D and `N ≥ 28` 3D step-3 (`5 / 13`) certificates.
+* `Step3CertificateData.lean` — packed 512-bit `ChunkTree` witnesses verified in the pure Lean
+  kernel (`by decide`, zero `native_decide`).
+* `OddFibonacciStep3AndSpectrumBound.lean` — soundness of the step-3 verifiers, exact `5 / 13`
+  supremum across `Q ≥ 5`, verification of steps `1 ≤ r ≤ 3` of the odd-Fibonacci staircase,
+  universal `L(x, y) ≤ 5 / 13` bound, `[0, 2 / (3 + √5)] ⊆ 𝕊_UL ⊆ [0, 5 / 13]`, `2 / 5 ∉ 𝕊_UL`,
+  and Mathlib-primitive parity theorem.
+* `Questions.lean` — `@[open_question, search_keys ...]` registrations of the four settled
   theorems and four open frontier questions.

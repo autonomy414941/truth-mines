@@ -1,10 +1,10 @@
 import TruthMines.Frontier
-import TruthMines.LittlewoodConjecture.MultiplicativeDirichletSpectrum
+import TruthMines.LittlewoodConjecture.OddFibonacciStep3AndSpectrumBound
 
 /-!
 # Registered Frontier Questions and Settled Theorems: Littlewood's Conjecture, the Uniform Littlewood Constant, and the Multiplicative Dirichlet Spectrum
 
-This module registers three settled theorems advancing the theory of the uniform Littlewood
+This module registers four settled theorems advancing the theory of the uniform Littlewood
 constant `L(x, y)` and Schleischitz's multiplicative Dirichlet spectrum
 `𝕊_UL = { L(x, y) : (x, y) ∈ ℝ² }` (Bandi–Fregoli–Kleinbock 2025; Schleischitz 2026;
 Moshchevitin 2026; Mirzadeh 2026), together with Littlewood's classical conjecture
@@ -98,6 +98,39 @@ theorem multiplicativeDirichletSpectrumGoldenInterval_proved :
     fun _ _ _ _ _ hc0 hc_hi h1 h2 =>
       exists_cantor_embedding_exact_level_and_littlewood hc0 hc_hi h1 h2⟩
 
+/-- **Exact `5 / 13` Step-3 Finite-Scale Supremum (`Q ≥ 5`), Universal Bound `L(x, y) ≤ 5 / 13`,
+and Sharpened `[0, 5 / 13]` Enclosure of the Multiplicative Dirichlet Spectrum** (reducing the
+undetermined upper gap `(2 / (3 + √5), 2 / 5]` in Schleischitz `arXiv:2603.12611v1`, Section 10.1,
+Problem 4 by `85.31%`, and settling step `r = 3` of the odd-Fibonacci staircase):
+For every `Q ≥ 5` and `(x, y) ∈ ℝ²`, `F_Q(x, y) ≤ (5 / 13) · Q / (⌊Q⌋ + 1) < 5 / 13`, with exact
+supremum `5 / 13` approached as `Q → 13⁻` at `(1 / 13, 5 / 13)` (verifying
+`F_Q(x, y) < F_{2r - 1} / F_{2r + 1}` for all `1 ≤ r ≤ 3` and `Q ≥ F_{2r - 1}`), yielding
+`L(x, y) ≤ 5 / 13` for all `(x, y) ∈ ℝ²`, `𝕊_UL ⊆ [0, 5 / 13]`, and `2 / 5 ∉ 𝕊_UL`. -/
+@[open_question, search_keys "multiplicative Dirichlet spectrum" "Schleischitz 2603.12611" "Problem 4" "5/13" "Fibonacci staircase"]
+def UniformLittlewoodStep3AndSpectrumBound : Prop :=
+  (∀ Q : ℝ, 5 ≤ Q → ∀ x y : ℝ,
+    uniformLittlewoodScale Q x y ≤ (5 / 13) * (Q / ((⌊Q⌋₊ : ℝ) + 1)) ∧
+      uniformLittlewoodScale Q x y < 5 / 13) ∧
+    (∀ ε : ℝ, 0 < ε → ∃ Q : ℝ, 5 ≤ Q ∧ ∃ x y : ℝ,
+      5 / 13 - ε < uniformLittlewoodScale Q x y) ∧
+    (∀ r : ℕ, 1 ≤ r → r ≤ 3 → ∀ Q : ℝ, (Nat.fib (2 * r - 1) : ℝ) ≤ Q → ∀ x y : ℝ,
+      uniformLittlewoodScale Q x y <
+        (Nat.fib (2 * r - 1) : ℝ) / (Nat.fib (2 * r + 1) : ℝ)) ∧
+    (∀ x y : ℝ, uniformLittlewoodConstant x y ≤ 5 / 13) ∧
+    multiplicativeDirichletSpectrum ⊆ Set.Icc 0 (5 / 13) ∧
+    (2 / 5 : ℝ) ∉ multiplicativeDirichletSpectrum
+
+theorem uniformLittlewoodStep3AndSpectrumBound_proved :
+    UniformLittlewoodStep3AndSpectrumBound :=
+  ⟨fun _ hQ x y =>
+      ⟨uniformLittlewoodScale_le_5_div_13 hQ x y,
+        uniformLittlewoodScale_lt_5_div_13 hQ x y⟩,
+    fun _ hε => exists_uniformLittlewoodScale_gt_5_div_13_sub hε,
+    fun _ hr1 hr3 _ hQ x y => uniformLittlewoodFibonacciStaircase_le_3 hr1 hr3 hQ x y,
+    uniformLittlewoodConstant_le_5_div_13,
+    multiplicativeDirichletSpectrum_subset_Icc_5_div_13,
+    two_fifths_notMem_multiplicativeDirichletSpectrum⟩
+
 /-! ## Open frontier questions -/
 
 /-- **Littlewood's Conjecture (c. 1930)**:
@@ -109,9 +142,11 @@ def ClassicalLittlewoodConjecture : Prop :=
 /-- **Exact Determination of the Multiplicative Dirichlet Spectrum**
 (Schleischitz `arXiv:2603.12611v1`, Section 10.1, Problem 4, combined with Moshchevitin's
 golden-ratio constant `arXiv:2605.26188v1`, Theorem 1):
-`𝕊_UL = [0, 2 / (3 + √5)]`. Since `[0, 2 / (3 + √5)] ⊆ 𝕊_UL ⊆ [0, 2 / 5]` is settled by
-`MultiplicativeDirichletSpectrumGoldenInterval`, full equality reduces to excluding values in
-`(2 / (3 + √5), 2 / 5]`. -/
+`𝕊_UL = [0, 2 / (3 + √5)]`. Since `[0, 2 / (3 + √5)] ⊆ 𝕊_UL ⊆ [0, 5 / 13]` is settled by
+`MultiplicativeDirichletSpectrumGoldenInterval` and `UniformLittlewoodStep3AndSpectrumBound`,
+full equality reduces to excluding values in `(2 / (3 + √5), 5 / 13]` (with each higher step
+`r ≥ 4` of the odd-Fibonacci staircase `F_{2r - 1} / F_{2r + 1} → (3 - √5) / 2` naturally
+shrinking this remaining gap). -/
 @[open_question, search_keys "multiplicative Dirichlet spectrum" "Schleischitz 2603.12611" "Problem 4" "2/(3+sqrt(5))"]
 def MultiplicativeDirichletSpectrumExactGoldenIntervalConjecture : Prop :=
   multiplicativeDirichletSpectrum = Set.Icc 0 goldenLittlewoodConstant
@@ -128,7 +163,8 @@ def UniformLittlewoodGoldenRatioSupremumConjecture : Prop :=
 (project-posed question):
 For every `r ≥ 1`, every real scale `Q ≥ F_{2r - 1}`, and all `(x, y) ∈ ℝ²`,
 `F_Q(x, y) < F_{2r - 1} / F_{2r + 1}` (settled in this package for `r = 1` on `Q ≥ 1` with bound
-`1 / 2` and for `r = 2` on `Q ≥ 2` with supremum `2 / 5`). -/
+`1 / 2`, for `r = 2` on `Q ≥ 2` with supremum `2 / 5`, and for `r = 3` on `Q ≥ 5` with supremum
+`5 / 13`). -/
 @[open_question, search_keys "uniform Littlewood scale" "Fibonacci staircase" "F_{2r-1}/F_{2r+1}" "Moshchevitin 2605.26188"]
 def UniformLittlewoodFibonacciStaircaseConjecture : Prop :=
   ∀ r : ℕ, 1 ≤ r → ∀ Q : ℝ, (Nat.fib (2 * r - 1) : ℝ) ≤ Q →
