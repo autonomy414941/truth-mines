@@ -108,11 +108,13 @@ open Lean Meta Elab Tactic in
 elab "elim_nat_strict" : tactic => withMainContext do
   let goal ← getMainGoal
   let tgt ← instantiateMVars (← goal.getType)
-  let ctx ← Simp.mkContext (config := { zeta := true, beta := true, zetaDelta := false, iota := false, proj := false, eta := false })
+  let ctx ← Simp.mkContext (config := { zeta := false, beta := true, zetaDelta := false, iota := false, proj := false, eta := false })
   let res ← Simp.main tgt ctx (methods := {
     pre := fun e => do
       if let some (rhs, prf) := matchStrictLetPre e then
         return .visit { expr := rhs, proof? := some prf }
+      if let Expr.letE _ _ val body _ := e then
+        return .visit { expr := body.instantiate1 val }
       return .continue
     post := fun e => do
       let fn := e.getAppFn
@@ -230,7 +232,7 @@ theorem mkCtxPrimCPS_eq {α : Type} (k : MiniBandCtx128 → α) :
 
 private theorem unpackOctetPrimCPS_eq {α : Type} (maskSlot uIn : Nat) (k : Weight8 → Nat → α) :
     unpackOctetPrimCPS maskSlot uIn k = unpackWeight8CPS maskSlot uIn k := by
-  unfold unpackOctetPrimCPS unpackWeight8CPS
+  delta unpackOctetPrimCPS unpackWeight8CPS
   elim_nat_strict
   simp only [prim_add, prim_sub, prim_land, prim_shl, prim_shr, prim_zero]
 
@@ -240,23 +242,82 @@ theorem unpackFullPrimCPS_eq {α : Type} (packed : Nat) (k : Weight104 → α) :
   dsimp only
   simp only [prim_sub, prim_shl, unpackOctetPrimCPS_eq]
 
+private theorem letPrimNat_congr {α : Type} (e1 e2 : Nat) (k1 k2 : Nat → α)
+    (he : e1 = e2) (hk : ∀ x, k1 x = k2 x) :
+    @Nat.casesOn (fun _ => α) e1 (k1 Nat.zero) (fun p => k1 (Nat.succ p)) =
+      @Nat.casesOn (fun _ => α) e2 (k2 0) (fun p => k2 (Nat.succ p)) := by
+  cases e1
+  · subst he; exact hk 0
+  · subst he; exact hk _
+
+open Lean Meta Elab Tactic in
+private partial def stepNoZeta (e : Expr) : MetaM Expr :=
+  withConfig (fun cfg => { cfg with zeta := false, zetaDelta := false }) do
+    let e := e.headBeta
+    if e.isLet then return e
+    let fn := e.getAppFn
+    if let Expr.const nm us := fn then
+      let isMatchAux := match nm with | .str _ s => s.startsWith "match_" | _ => false
+      if isMatchAux then
+        if let some ci := (← getEnv).find? nm then
+          if ci.hasValue then
+            let val := ci.instantiateValueLevelParams! us
+            return ← stepNoZeta (val.beta e.getAppArgs)
+    let e' ← whnfCore e
+    if e' != e then stepNoZeta e' else return e'
+
+open Lean Meta Elab Tactic in
+private partial def buildWeightCongr (lhs rhs : Expr) : MetaM Expr := do
+  let lhs ← stepNoZeta lhs
+  let rhs ← stepNoZeta rhs
+  match lhs, rhs with
+  | Expr.letE _ _ v1 b1 _, Expr.letE _ _ v2 b2 _ =>
+    let fn1 := b1.getAppFn
+    let args1 := b1.getAppArgs
+    let fn2 := b2.getAppFn
+    let args2 := b2.getAppArgs
+    if fn1.isConstOf ``Nat.casesOn && args1.size == 4 && fn2.isConstOf ``Nat.casesOn && args2.size == 4 then
+      let α ← match args1[0]! with | Expr.lam _ _ dom _ => pure dom | _ => throwError "bad motive"
+      let e1 := args1[1]!
+      let e2 := args2[1]!
+      let k1 := v1
+      let k2 := v2
+      let he ← mkEqRefl e1
+      let hk ← withLocalDeclD `x (mkConst ``Nat) fun x => do
+        let sub ← buildWeightCongr (k1.beta #[x]) (k2.beta #[x])
+        mkLambdaFVars #[x] sub
+      return mkApp7 (mkConst ``letPrimNat_congr) α e1 e2 k1 k2 he hk
+    else
+      buildWeightCongr (b1.instantiate1 v1) (b2.instantiate1 v2)
+  | _, _ =>
+    mkEqRefl lhs
+
+open Lean Meta Elab Tactic in
+elab "prove_prim104_eq" : tactic => withMainContext do
+  let goal ← getMainGoal
+  let tgt ← instantiateMVars (← goal.getType)
+  let some (_, lhs, rhs) := tgt.eq? | throwError "not eq"
+  let prf ← buildWeightCongr lhs rhs
+  goal.assign prf
+
 theorem shrVecPrim_eq (mK bK keepK addK : Nat) (v : Vec104) :
     shrVecPrim mK bK keepK addK v = shr32Vec128 mK bK keepK addK v := by
-  unfold shrVecPrim shr32Vec128
-  elim_nat_strict
-  simp only [prim_add, prim_land, prim_shr, prim_zero]
+  rcases v with ⟨⟨⟩, ⟨⟩, ⟨⟩, ⟨⟩, ⟨⟩, ⟨⟩, ⟨⟩, ⟨⟩, ⟨⟩, ⟨⟩, ⟨⟩, ⟨⟩, ⟨⟩⟩
+  delta shrVecPrim shr32Vec128
+  prove_prim104_eq
 
 private theorem maskVecPrim_eq (mKeep : Nat) (v : Vec104) :
     maskVecPrim mKeep v = maskVec128 mKeep v := by
-  unfold maskVecPrim maskVec128
-  elim_nat_strict
-  simp only [prim_land, prim_zero]
+  rcases v with ⟨⟨⟩, ⟨⟩, ⟨⟩, ⟨⟩, ⟨⟩, ⟨⟩, ⟨⟩, ⟨⟩, ⟨⟩, ⟨⟩, ⟨⟩, ⟨⟩, ⟨⟩⟩
+  delta maskVecPrim maskVec128
+  prove_prim104_eq
 
 theorem dotWeightPrim_eq (u v : Weight104) :
     dotWeightPrim u v = dotWeight104Shr10 u v := by
-  unfold dotWeightPrim dotWeight104Shr10
-  elim_nat_strict
-  simp only [prim_add, prim_sub, prim_mul, prim_shl, prim_shr, prim_zero]
+  rcases u with ⟨⟨⟩, ⟨⟩, ⟨⟩, ⟨⟩, ⟨⟩, ⟨⟩, ⟨⟩, ⟨⟩, ⟨⟩, ⟨⟩, ⟨⟩, ⟨⟩, ⟨⟩⟩
+  rcases v with ⟨⟨⟩, ⟨⟩, ⟨⟩, ⟨⟩, ⟨⟩, ⟨⟩, ⟨⟩, ⟨⟩, ⟨⟩, ⟨⟩, ⟨⟩, ⟨⟩, ⟨⟩⟩
+  delta dotWeightPrim dotWeight104Shr10
+  prove_prim104_eq
 
 theorem strictRevRowsPrim_eq {β : Type} (xs acc : List RowResult128) (k : List RowResult128 → β) :
     strictRevRowsPrim xs acc k = strictRevRowRes128 xs acc k := by
@@ -370,8 +431,8 @@ theorem unpackFull_spec {α : Type} (packed : Nat) (k : Weight104 → α) :
     unpackWeight104CPS packed k = k (mkWeightAtShifts packed) := by
   unfold unpackWeight104CPS mkWeightAtShifts
   dsimp only
-  have hZero : unpackWeight8CPS ((1 <<< 36) - 1) packed =
-      unpackWeight8CPS ((1 <<< 36) - 1) (packed >>> 0) := by
+  have hZero : @unpackWeight8CPS α ((1 <<< 36) - 1) packed =
+      @unpackWeight8CPS α ((1 <<< 36) - 1) (packed >>> 0) := by
     rw [Nat.shiftRight_zero]
   rw [hZero, unpackOctet_at_shift, unpackOctet_at_shift, unpackOctet_at_shift,
       unpackOctet_at_shift, unpackOctet_at_shift, unpackOctet_at_shift,
@@ -399,6 +460,7 @@ private theorem stepSignedVal_slot_eq (bHalf mSlot u sh x acc : Nat) :
     have hsubZero : Nat.sub bHalf v = 0 := Nat.sub_eq_zero_of_le hge
     dsimp only [Bool.casesOn]
     rw [hsubZero, Nat.zero_mul, Nat.sub_zero]
+    simp only [prim_sub]
     cases hdiff : v - bHalf with
     | zero => simp
     | succ d => rfl
@@ -407,8 +469,8 @@ private theorem stepSignedVal_slot_eq (bHalf mSlot u sh x acc : Nat) :
     have hpos : ∃ d, bHalf - v = Nat.succ d := ⟨bHalf - v - 1, by omega⟩
     rcases hpos with ⟨d, hd⟩
     dsimp only [Bool.casesOn]
-    rw [hsubZero, Nat.zero_mul, Nat.add_zero, hd]
-    rfl
+    rw [hsubZero, Nat.zero_mul, Nat.add_zero]
+    simp only [prim_sub, hd]
 
 private theorem negSlot_mul_le (bHalf slot x cap : Nat) (hx : x ≤ cap) :
     (Nat.sub bHalf slot) * x ≤ bHalf * cap :=
@@ -416,13 +478,21 @@ private theorem negSlot_mul_le (bHalf slot x cap : Nat) (hx : x ≤ cap) :
 
 private theorem add_sub_chain_two (acc pA nA pB nB : Nat) (h : nA + nB ≤ acc) :
     (((acc + pA) - nA) + pB) - nB = (acc + (pA + pB)) - (nA + nB) := by
-  omega
+  have h1 : nA ≤ acc + pA := Nat.le_trans (Nat.le_add_right nA nB) (Nat.le_trans h (Nat.le_add_right acc pA))
+  rw [← Nat.sub_add_comm h1, Nat.sub_sub, Nat.add_assoc]
 
 private theorem add_sub_chain_four (acc pA nA pB nB pC nC pD nD : Nat)
     (h : nA + nB + nC + nD ≤ acc) :
     (((((((acc + pA) - nA) + pB) - nB) + pC) - nC) + pD) - nD =
       (acc + ((pA + pB) + (pC + pD))) - ((nA + nB) + (nC + nD)) := by
-  omega
+  have hAB : nA + nB ≤ acc := by omega
+  have hCD : nC + nD ≤ (acc + (pA + pB)) - (nA + nB) :=
+    Nat.le_trans (show nC + nD ≤ acc - (nA + nB) by omega)
+      (Nat.sub_le_sub_right (Nat.le_add_right acc (pA + pB)) (nA + nB))
+  rw [add_sub_chain_two acc pA nA pB nB hAB,
+      add_sub_chain_two _ pC nC pD nD hCD,
+      ← Nat.sub_add_comm (Nat.le_trans hAB (Nat.le_add_right acc (pA + pB))),
+      Nat.sub_sub, Nat.add_assoc]
 
 private theorem add_sub_chain_eight
     (acc pA nA pB nB pC nC pD nD pE nE pF nF pG nG pH nH : Nat)
@@ -431,7 +501,15 @@ private theorem add_sub_chain_eight
       + pE) - nE) + pF) - nF) + pG) - nG) + pH) - nH =
       (acc + (((pA + pB) + (pC + pD)) + ((pE + pF) + (pG + pH)))) -
         (((nA + nB) + (nC + nD)) + ((nE + nF) + (nG + nH))) := by
-  omega
+  have h1 : nA + nB + nC + nD ≤ acc := by omega
+  have h1p : (nA + nB) + (nC + nD) ≤ acc := by omega
+  have h2 : nE + nF + nG + nH ≤ (acc + ((pA + pB) + (pC + pD))) - ((nA + nB) + (nC + nD)) :=
+    Nat.le_trans (show nE + nF + nG + nH ≤ acc - ((nA + nB) + (nC + nD)) by omega)
+      (Nat.sub_le_sub_right (Nat.le_add_right acc _) _)
+  rw [add_sub_chain_four acc pA nA pB nB pC nC pD nD h1,
+      add_sub_chain_four _ pE nE pF nF pG nG pH nH h2,
+      ← Nat.sub_add_comm (Nat.le_trans h1p (Nat.le_add_right acc _)),
+      Nat.sub_sub, Nat.add_assoc]
 
 /-! ### Boundedness Invariants and Per-Octet CPS Helpers (`O(1)` Variables Per Proof) -/
 
@@ -499,20 +577,301 @@ private theorem shrBlock_cases_elim {α : Type} (mK bK kpK adK : Nat) (b : Block
     cont (shrBlockVal mK bK kpK adK b) := by
   cases b; rfl
 
+private theorem letStrict_peel_let {α : Type} (e1 e2 : Nat) (k1 k2 : Nat → α)
+    (he : e1 = e2) (hk : ∀ x, k1 x = k2 x) :
+    @Nat.casesOn (fun _ => α) e1 (k1 0) (fun p => k1 (Nat.succ p)) = k2 e2 := by
+  cases e1
+  · subst he; exact hk 0
+  · subst he; exact hk _
+
+open Lean Meta Elab Tactic in
+private partial def buildLetPeel104 (lhs rhs : Expr) : MetaM Expr := do
+  let lhs ← stepNoZeta lhs
+  let rhs ← stepNoZeta rhs
+  match lhs, rhs with
+  | Expr.letE _ _ v1 b1 _, Expr.letE nm ty v2 b2 _ =>
+    let fn1 := b1.getAppFn
+    let args1 := b1.getAppArgs
+    if fn1.isConstOf ``Nat.casesOn && args1.size == 4 then
+      let α ← match args1[0]! with | Expr.lam _ _ dom _ => pure dom | _ => throwError "bad motive"
+      let e1 := args1[1]!
+      let e2 := v2
+      let he ← mkEqRefl e1
+      let k1 := v1
+      let k2 := Expr.lam nm ty b2 .default
+      let hk ← withLocalDeclD `x (mkConst ``Nat) fun x => do
+        let sub ← buildLetPeel104 (k1.beta #[x]) (k2.beta #[x])
+        mkLambdaFVars #[x] sub
+      return mkApp7 (mkConst ``letStrict_peel_let) α e1 e2 k1 k2 he hk
+    else
+      buildLetPeel104 (b1.instantiate1 v1) (b2.instantiate1 v2)
+  | _, _ =>
+    mkEqRefl lhs
+
+open Lean Meta Elab Tactic in
+elab "prove_let_peel104" : tactic => withMainContext do
+  let goal ← getMainGoal
+  let tgt ← instantiateMVars (← goal.getType)
+  let some (_, lhs, rhs) := tgt.eq? | throwError "not eq"
+  let prf ← buildLetPeel104 lhs rhs
+  goal.assign prf
+
+private def shrVecSeq (mK bK kpK adK : Nat) (v : Vec104) : Vec104 :=
+  let r_0_0 := (((((((v.b0.a0 &&& mK) + bK) &&& mK) >>> 32) &&& kpK) + adK) &&& mK)
+  let r_0_1 := (((((((v.b0.a1 &&& mK) + bK) &&& mK) >>> 32) &&& kpK) + adK) &&& mK)
+  let r_0_2 := (((((((v.b0.a2 &&& mK) + bK) &&& mK) >>> 32) &&& kpK) + adK) &&& mK)
+  let r_0_3 := (((((((v.b0.a3 &&& mK) + bK) &&& mK) >>> 32) &&& kpK) + adK) &&& mK)
+  let r_0_4 := (((((((v.b0.a4 &&& mK) + bK) &&& mK) >>> 32) &&& kpK) + adK) &&& mK)
+  let r_0_5 := (((((((v.b0.a5 &&& mK) + bK) &&& mK) >>> 32) &&& kpK) + adK) &&& mK)
+  let r_0_6 := (((((((v.b0.a6 &&& mK) + bK) &&& mK) >>> 32) &&& kpK) + adK) &&& mK)
+  let r_0_7 := (((((((v.b0.a7 &&& mK) + bK) &&& mK) >>> 32) &&& kpK) + adK) &&& mK)
+  let nb0 := Block8.mk r_0_0 r_0_1 r_0_2 r_0_3 r_0_4 r_0_5 r_0_6 r_0_7
+  let r_1_0 := (((((((v.b1.a0 &&& mK) + bK) &&& mK) >>> 32) &&& kpK) + adK) &&& mK)
+  let r_1_1 := (((((((v.b1.a1 &&& mK) + bK) &&& mK) >>> 32) &&& kpK) + adK) &&& mK)
+  let r_1_2 := (((((((v.b1.a2 &&& mK) + bK) &&& mK) >>> 32) &&& kpK) + adK) &&& mK)
+  let r_1_3 := (((((((v.b1.a3 &&& mK) + bK) &&& mK) >>> 32) &&& kpK) + adK) &&& mK)
+  let r_1_4 := (((((((v.b1.a4 &&& mK) + bK) &&& mK) >>> 32) &&& kpK) + adK) &&& mK)
+  let r_1_5 := (((((((v.b1.a5 &&& mK) + bK) &&& mK) >>> 32) &&& kpK) + adK) &&& mK)
+  let r_1_6 := (((((((v.b1.a6 &&& mK) + bK) &&& mK) >>> 32) &&& kpK) + adK) &&& mK)
+  let r_1_7 := (((((((v.b1.a7 &&& mK) + bK) &&& mK) >>> 32) &&& kpK) + adK) &&& mK)
+  let nb1 := Block8.mk r_1_0 r_1_1 r_1_2 r_1_3 r_1_4 r_1_5 r_1_6 r_1_7
+  let r_2_0 := (((((((v.b2.a0 &&& mK) + bK) &&& mK) >>> 32) &&& kpK) + adK) &&& mK)
+  let r_2_1 := (((((((v.b2.a1 &&& mK) + bK) &&& mK) >>> 32) &&& kpK) + adK) &&& mK)
+  let r_2_2 := (((((((v.b2.a2 &&& mK) + bK) &&& mK) >>> 32) &&& kpK) + adK) &&& mK)
+  let r_2_3 := (((((((v.b2.a3 &&& mK) + bK) &&& mK) >>> 32) &&& kpK) + adK) &&& mK)
+  let r_2_4 := (((((((v.b2.a4 &&& mK) + bK) &&& mK) >>> 32) &&& kpK) + adK) &&& mK)
+  let r_2_5 := (((((((v.b2.a5 &&& mK) + bK) &&& mK) >>> 32) &&& kpK) + adK) &&& mK)
+  let r_2_6 := (((((((v.b2.a6 &&& mK) + bK) &&& mK) >>> 32) &&& kpK) + adK) &&& mK)
+  let r_2_7 := (((((((v.b2.a7 &&& mK) + bK) &&& mK) >>> 32) &&& kpK) + adK) &&& mK)
+  let nb2 := Block8.mk r_2_0 r_2_1 r_2_2 r_2_3 r_2_4 r_2_5 r_2_6 r_2_7
+  let r_3_0 := (((((((v.b3.a0 &&& mK) + bK) &&& mK) >>> 32) &&& kpK) + adK) &&& mK)
+  let r_3_1 := (((((((v.b3.a1 &&& mK) + bK) &&& mK) >>> 32) &&& kpK) + adK) &&& mK)
+  let r_3_2 := (((((((v.b3.a2 &&& mK) + bK) &&& mK) >>> 32) &&& kpK) + adK) &&& mK)
+  let r_3_3 := (((((((v.b3.a3 &&& mK) + bK) &&& mK) >>> 32) &&& kpK) + adK) &&& mK)
+  let r_3_4 := (((((((v.b3.a4 &&& mK) + bK) &&& mK) >>> 32) &&& kpK) + adK) &&& mK)
+  let r_3_5 := (((((((v.b3.a5 &&& mK) + bK) &&& mK) >>> 32) &&& kpK) + adK) &&& mK)
+  let r_3_6 := (((((((v.b3.a6 &&& mK) + bK) &&& mK) >>> 32) &&& kpK) + adK) &&& mK)
+  let r_3_7 := (((((((v.b3.a7 &&& mK) + bK) &&& mK) >>> 32) &&& kpK) + adK) &&& mK)
+  let nb3 := Block8.mk r_3_0 r_3_1 r_3_2 r_3_3 r_3_4 r_3_5 r_3_6 r_3_7
+  let r_4_0 := (((((((v.b4.a0 &&& mK) + bK) &&& mK) >>> 32) &&& kpK) + adK) &&& mK)
+  let r_4_1 := (((((((v.b4.a1 &&& mK) + bK) &&& mK) >>> 32) &&& kpK) + adK) &&& mK)
+  let r_4_2 := (((((((v.b4.a2 &&& mK) + bK) &&& mK) >>> 32) &&& kpK) + adK) &&& mK)
+  let r_4_3 := (((((((v.b4.a3 &&& mK) + bK) &&& mK) >>> 32) &&& kpK) + adK) &&& mK)
+  let r_4_4 := (((((((v.b4.a4 &&& mK) + bK) &&& mK) >>> 32) &&& kpK) + adK) &&& mK)
+  let r_4_5 := (((((((v.b4.a5 &&& mK) + bK) &&& mK) >>> 32) &&& kpK) + adK) &&& mK)
+  let r_4_6 := (((((((v.b4.a6 &&& mK) + bK) &&& mK) >>> 32) &&& kpK) + adK) &&& mK)
+  let r_4_7 := (((((((v.b4.a7 &&& mK) + bK) &&& mK) >>> 32) &&& kpK) + adK) &&& mK)
+  let nb4 := Block8.mk r_4_0 r_4_1 r_4_2 r_4_3 r_4_4 r_4_5 r_4_6 r_4_7
+  let r_5_0 := (((((((v.b5.a0 &&& mK) + bK) &&& mK) >>> 32) &&& kpK) + adK) &&& mK)
+  let r_5_1 := (((((((v.b5.a1 &&& mK) + bK) &&& mK) >>> 32) &&& kpK) + adK) &&& mK)
+  let r_5_2 := (((((((v.b5.a2 &&& mK) + bK) &&& mK) >>> 32) &&& kpK) + adK) &&& mK)
+  let r_5_3 := (((((((v.b5.a3 &&& mK) + bK) &&& mK) >>> 32) &&& kpK) + adK) &&& mK)
+  let r_5_4 := (((((((v.b5.a4 &&& mK) + bK) &&& mK) >>> 32) &&& kpK) + adK) &&& mK)
+  let r_5_5 := (((((((v.b5.a5 &&& mK) + bK) &&& mK) >>> 32) &&& kpK) + adK) &&& mK)
+  let r_5_6 := (((((((v.b5.a6 &&& mK) + bK) &&& mK) >>> 32) &&& kpK) + adK) &&& mK)
+  let r_5_7 := (((((((v.b5.a7 &&& mK) + bK) &&& mK) >>> 32) &&& kpK) + adK) &&& mK)
+  let nb5 := Block8.mk r_5_0 r_5_1 r_5_2 r_5_3 r_5_4 r_5_5 r_5_6 r_5_7
+  let r_6_0 := (((((((v.b6.a0 &&& mK) + bK) &&& mK) >>> 32) &&& kpK) + adK) &&& mK)
+  let r_6_1 := (((((((v.b6.a1 &&& mK) + bK) &&& mK) >>> 32) &&& kpK) + adK) &&& mK)
+  let r_6_2 := (((((((v.b6.a2 &&& mK) + bK) &&& mK) >>> 32) &&& kpK) + adK) &&& mK)
+  let r_6_3 := (((((((v.b6.a3 &&& mK) + bK) &&& mK) >>> 32) &&& kpK) + adK) &&& mK)
+  let r_6_4 := (((((((v.b6.a4 &&& mK) + bK) &&& mK) >>> 32) &&& kpK) + adK) &&& mK)
+  let r_6_5 := (((((((v.b6.a5 &&& mK) + bK) &&& mK) >>> 32) &&& kpK) + adK) &&& mK)
+  let r_6_6 := (((((((v.b6.a6 &&& mK) + bK) &&& mK) >>> 32) &&& kpK) + adK) &&& mK)
+  let r_6_7 := (((((((v.b6.a7 &&& mK) + bK) &&& mK) >>> 32) &&& kpK) + adK) &&& mK)
+  let nb6 := Block8.mk r_6_0 r_6_1 r_6_2 r_6_3 r_6_4 r_6_5 r_6_6 r_6_7
+  let r_7_0 := (((((((v.b7.a0 &&& mK) + bK) &&& mK) >>> 32) &&& kpK) + adK) &&& mK)
+  let r_7_1 := (((((((v.b7.a1 &&& mK) + bK) &&& mK) >>> 32) &&& kpK) + adK) &&& mK)
+  let r_7_2 := (((((((v.b7.a2 &&& mK) + bK) &&& mK) >>> 32) &&& kpK) + adK) &&& mK)
+  let r_7_3 := (((((((v.b7.a3 &&& mK) + bK) &&& mK) >>> 32) &&& kpK) + adK) &&& mK)
+  let r_7_4 := (((((((v.b7.a4 &&& mK) + bK) &&& mK) >>> 32) &&& kpK) + adK) &&& mK)
+  let r_7_5 := (((((((v.b7.a5 &&& mK) + bK) &&& mK) >>> 32) &&& kpK) + adK) &&& mK)
+  let r_7_6 := (((((((v.b7.a6 &&& mK) + bK) &&& mK) >>> 32) &&& kpK) + adK) &&& mK)
+  let r_7_7 := (((((((v.b7.a7 &&& mK) + bK) &&& mK) >>> 32) &&& kpK) + adK) &&& mK)
+  let nb7 := Block8.mk r_7_0 r_7_1 r_7_2 r_7_3 r_7_4 r_7_5 r_7_6 r_7_7
+  let r_8_0 := (((((((v.b8.a0 &&& mK) + bK) &&& mK) >>> 32) &&& kpK) + adK) &&& mK)
+  let r_8_1 := (((((((v.b8.a1 &&& mK) + bK) &&& mK) >>> 32) &&& kpK) + adK) &&& mK)
+  let r_8_2 := (((((((v.b8.a2 &&& mK) + bK) &&& mK) >>> 32) &&& kpK) + adK) &&& mK)
+  let r_8_3 := (((((((v.b8.a3 &&& mK) + bK) &&& mK) >>> 32) &&& kpK) + adK) &&& mK)
+  let r_8_4 := (((((((v.b8.a4 &&& mK) + bK) &&& mK) >>> 32) &&& kpK) + adK) &&& mK)
+  let r_8_5 := (((((((v.b8.a5 &&& mK) + bK) &&& mK) >>> 32) &&& kpK) + adK) &&& mK)
+  let r_8_6 := (((((((v.b8.a6 &&& mK) + bK) &&& mK) >>> 32) &&& kpK) + adK) &&& mK)
+  let r_8_7 := (((((((v.b8.a7 &&& mK) + bK) &&& mK) >>> 32) &&& kpK) + adK) &&& mK)
+  let nb8 := Block8.mk r_8_0 r_8_1 r_8_2 r_8_3 r_8_4 r_8_5 r_8_6 r_8_7
+  let r_9_0 := (((((((v.b9.a0 &&& mK) + bK) &&& mK) >>> 32) &&& kpK) + adK) &&& mK)
+  let r_9_1 := (((((((v.b9.a1 &&& mK) + bK) &&& mK) >>> 32) &&& kpK) + adK) &&& mK)
+  let r_9_2 := (((((((v.b9.a2 &&& mK) + bK) &&& mK) >>> 32) &&& kpK) + adK) &&& mK)
+  let r_9_3 := (((((((v.b9.a3 &&& mK) + bK) &&& mK) >>> 32) &&& kpK) + adK) &&& mK)
+  let r_9_4 := (((((((v.b9.a4 &&& mK) + bK) &&& mK) >>> 32) &&& kpK) + adK) &&& mK)
+  let r_9_5 := (((((((v.b9.a5 &&& mK) + bK) &&& mK) >>> 32) &&& kpK) + adK) &&& mK)
+  let r_9_6 := (((((((v.b9.a6 &&& mK) + bK) &&& mK) >>> 32) &&& kpK) + adK) &&& mK)
+  let r_9_7 := (((((((v.b9.a7 &&& mK) + bK) &&& mK) >>> 32) &&& kpK) + adK) &&& mK)
+  let nb9 := Block8.mk r_9_0 r_9_1 r_9_2 r_9_3 r_9_4 r_9_5 r_9_6 r_9_7
+  let r_10_0 := (((((((v.b10.a0 &&& mK) + bK) &&& mK) >>> 32) &&& kpK) + adK) &&& mK)
+  let r_10_1 := (((((((v.b10.a1 &&& mK) + bK) &&& mK) >>> 32) &&& kpK) + adK) &&& mK)
+  let r_10_2 := (((((((v.b10.a2 &&& mK) + bK) &&& mK) >>> 32) &&& kpK) + adK) &&& mK)
+  let r_10_3 := (((((((v.b10.a3 &&& mK) + bK) &&& mK) >>> 32) &&& kpK) + adK) &&& mK)
+  let r_10_4 := (((((((v.b10.a4 &&& mK) + bK) &&& mK) >>> 32) &&& kpK) + adK) &&& mK)
+  let r_10_5 := (((((((v.b10.a5 &&& mK) + bK) &&& mK) >>> 32) &&& kpK) + adK) &&& mK)
+  let r_10_6 := (((((((v.b10.a6 &&& mK) + bK) &&& mK) >>> 32) &&& kpK) + adK) &&& mK)
+  let r_10_7 := (((((((v.b10.a7 &&& mK) + bK) &&& mK) >>> 32) &&& kpK) + adK) &&& mK)
+  let nb10 := Block8.mk r_10_0 r_10_1 r_10_2 r_10_3 r_10_4 r_10_5 r_10_6 r_10_7
+  let r_11_0 := (((((((v.b11.a0 &&& mK) + bK) &&& mK) >>> 32) &&& kpK) + adK) &&& mK)
+  let r_11_1 := (((((((v.b11.a1 &&& mK) + bK) &&& mK) >>> 32) &&& kpK) + adK) &&& mK)
+  let r_11_2 := (((((((v.b11.a2 &&& mK) + bK) &&& mK) >>> 32) &&& kpK) + adK) &&& mK)
+  let r_11_3 := (((((((v.b11.a3 &&& mK) + bK) &&& mK) >>> 32) &&& kpK) + adK) &&& mK)
+  let r_11_4 := (((((((v.b11.a4 &&& mK) + bK) &&& mK) >>> 32) &&& kpK) + adK) &&& mK)
+  let r_11_5 := (((((((v.b11.a5 &&& mK) + bK) &&& mK) >>> 32) &&& kpK) + adK) &&& mK)
+  let r_11_6 := (((((((v.b11.a6 &&& mK) + bK) &&& mK) >>> 32) &&& kpK) + adK) &&& mK)
+  let r_11_7 := (((((((v.b11.a7 &&& mK) + bK) &&& mK) >>> 32) &&& kpK) + adK) &&& mK)
+  let nb11 := Block8.mk r_11_0 r_11_1 r_11_2 r_11_3 r_11_4 r_11_5 r_11_6 r_11_7
+  let r_12_0 := (((((((v.b12.a0 &&& mK) + bK) &&& mK) >>> 32) &&& kpK) + adK) &&& mK)
+  let r_12_1 := (((((((v.b12.a1 &&& mK) + bK) &&& mK) >>> 32) &&& kpK) + adK) &&& mK)
+  let r_12_2 := (((((((v.b12.a2 &&& mK) + bK) &&& mK) >>> 32) &&& kpK) + adK) &&& mK)
+  let r_12_3 := (((((((v.b12.a3 &&& mK) + bK) &&& mK) >>> 32) &&& kpK) + adK) &&& mK)
+  let r_12_4 := (((((((v.b12.a4 &&& mK) + bK) &&& mK) >>> 32) &&& kpK) + adK) &&& mK)
+  let r_12_5 := (((((((v.b12.a5 &&& mK) + bK) &&& mK) >>> 32) &&& kpK) + adK) &&& mK)
+  let r_12_6 := (((((((v.b12.a6 &&& mK) + bK) &&& mK) >>> 32) &&& kpK) + adK) &&& mK)
+  let r_12_7 := (((((((v.b12.a7 &&& mK) + bK) &&& mK) >>> 32) &&& kpK) + adK) &&& mK)
+  let nb12 := Block8.mk r_12_0 r_12_1 r_12_2 r_12_3 r_12_4 r_12_5 r_12_6 r_12_7
+  Vec104.mk nb0 nb1 nb2 nb3 nb4 nb5 nb6 nb7 nb8 nb9 nb10 nb11 nb12
+
+private def maskVecSeq (mKeep : Nat) (v : Vec104) : Vec104 :=
+  let r_0_0 := v.b0.a0 &&& mKeep
+  let r_0_1 := v.b0.a1 &&& mKeep
+  let r_0_2 := v.b0.a2 &&& mKeep
+  let r_0_3 := v.b0.a3 &&& mKeep
+  let r_0_4 := v.b0.a4 &&& mKeep
+  let r_0_5 := v.b0.a5 &&& mKeep
+  let r_0_6 := v.b0.a6 &&& mKeep
+  let r_0_7 := v.b0.a7 &&& mKeep
+  let nb0 := Block8.mk r_0_0 r_0_1 r_0_2 r_0_3 r_0_4 r_0_5 r_0_6 r_0_7
+  let r_1_0 := v.b1.a0 &&& mKeep
+  let r_1_1 := v.b1.a1 &&& mKeep
+  let r_1_2 := v.b1.a2 &&& mKeep
+  let r_1_3 := v.b1.a3 &&& mKeep
+  let r_1_4 := v.b1.a4 &&& mKeep
+  let r_1_5 := v.b1.a5 &&& mKeep
+  let r_1_6 := v.b1.a6 &&& mKeep
+  let r_1_7 := v.b1.a7 &&& mKeep
+  let nb1 := Block8.mk r_1_0 r_1_1 r_1_2 r_1_3 r_1_4 r_1_5 r_1_6 r_1_7
+  let r_2_0 := v.b2.a0 &&& mKeep
+  let r_2_1 := v.b2.a1 &&& mKeep
+  let r_2_2 := v.b2.a2 &&& mKeep
+  let r_2_3 := v.b2.a3 &&& mKeep
+  let r_2_4 := v.b2.a4 &&& mKeep
+  let r_2_5 := v.b2.a5 &&& mKeep
+  let r_2_6 := v.b2.a6 &&& mKeep
+  let r_2_7 := v.b2.a7 &&& mKeep
+  let nb2 := Block8.mk r_2_0 r_2_1 r_2_2 r_2_3 r_2_4 r_2_5 r_2_6 r_2_7
+  let r_3_0 := v.b3.a0 &&& mKeep
+  let r_3_1 := v.b3.a1 &&& mKeep
+  let r_3_2 := v.b3.a2 &&& mKeep
+  let r_3_3 := v.b3.a3 &&& mKeep
+  let r_3_4 := v.b3.a4 &&& mKeep
+  let r_3_5 := v.b3.a5 &&& mKeep
+  let r_3_6 := v.b3.a6 &&& mKeep
+  let r_3_7 := v.b3.a7 &&& mKeep
+  let nb3 := Block8.mk r_3_0 r_3_1 r_3_2 r_3_3 r_3_4 r_3_5 r_3_6 r_3_7
+  let r_4_0 := v.b4.a0 &&& mKeep
+  let r_4_1 := v.b4.a1 &&& mKeep
+  let r_4_2 := v.b4.a2 &&& mKeep
+  let r_4_3 := v.b4.a3 &&& mKeep
+  let r_4_4 := v.b4.a4 &&& mKeep
+  let r_4_5 := v.b4.a5 &&& mKeep
+  let r_4_6 := v.b4.a6 &&& mKeep
+  let r_4_7 := v.b4.a7 &&& mKeep
+  let nb4 := Block8.mk r_4_0 r_4_1 r_4_2 r_4_3 r_4_4 r_4_5 r_4_6 r_4_7
+  let r_5_0 := v.b5.a0 &&& mKeep
+  let r_5_1 := v.b5.a1 &&& mKeep
+  let r_5_2 := v.b5.a2 &&& mKeep
+  let r_5_3 := v.b5.a3 &&& mKeep
+  let r_5_4 := v.b5.a4 &&& mKeep
+  let r_5_5 := v.b5.a5 &&& mKeep
+  let r_5_6 := v.b5.a6 &&& mKeep
+  let r_5_7 := v.b5.a7 &&& mKeep
+  let nb5 := Block8.mk r_5_0 r_5_1 r_5_2 r_5_3 r_5_4 r_5_5 r_5_6 r_5_7
+  let r_6_0 := v.b6.a0 &&& mKeep
+  let r_6_1 := v.b6.a1 &&& mKeep
+  let r_6_2 := v.b6.a2 &&& mKeep
+  let r_6_3 := v.b6.a3 &&& mKeep
+  let r_6_4 := v.b6.a4 &&& mKeep
+  let r_6_5 := v.b6.a5 &&& mKeep
+  let r_6_6 := v.b6.a6 &&& mKeep
+  let r_6_7 := v.b6.a7 &&& mKeep
+  let nb6 := Block8.mk r_6_0 r_6_1 r_6_2 r_6_3 r_6_4 r_6_5 r_6_6 r_6_7
+  let r_7_0 := v.b7.a0 &&& mKeep
+  let r_7_1 := v.b7.a1 &&& mKeep
+  let r_7_2 := v.b7.a2 &&& mKeep
+  let r_7_3 := v.b7.a3 &&& mKeep
+  let r_7_4 := v.b7.a4 &&& mKeep
+  let r_7_5 := v.b7.a5 &&& mKeep
+  let r_7_6 := v.b7.a6 &&& mKeep
+  let r_7_7 := v.b7.a7 &&& mKeep
+  let nb7 := Block8.mk r_7_0 r_7_1 r_7_2 r_7_3 r_7_4 r_7_5 r_7_6 r_7_7
+  let r_8_0 := v.b8.a0 &&& mKeep
+  let r_8_1 := v.b8.a1 &&& mKeep
+  let r_8_2 := v.b8.a2 &&& mKeep
+  let r_8_3 := v.b8.a3 &&& mKeep
+  let r_8_4 := v.b8.a4 &&& mKeep
+  let r_8_5 := v.b8.a5 &&& mKeep
+  let r_8_6 := v.b8.a6 &&& mKeep
+  let r_8_7 := v.b8.a7 &&& mKeep
+  let nb8 := Block8.mk r_8_0 r_8_1 r_8_2 r_8_3 r_8_4 r_8_5 r_8_6 r_8_7
+  let r_9_0 := v.b9.a0 &&& mKeep
+  let r_9_1 := v.b9.a1 &&& mKeep
+  let r_9_2 := v.b9.a2 &&& mKeep
+  let r_9_3 := v.b9.a3 &&& mKeep
+  let r_9_4 := v.b9.a4 &&& mKeep
+  let r_9_5 := v.b9.a5 &&& mKeep
+  let r_9_6 := v.b9.a6 &&& mKeep
+  let r_9_7 := v.b9.a7 &&& mKeep
+  let nb9 := Block8.mk r_9_0 r_9_1 r_9_2 r_9_3 r_9_4 r_9_5 r_9_6 r_9_7
+  let r_10_0 := v.b10.a0 &&& mKeep
+  let r_10_1 := v.b10.a1 &&& mKeep
+  let r_10_2 := v.b10.a2 &&& mKeep
+  let r_10_3 := v.b10.a3 &&& mKeep
+  let r_10_4 := v.b10.a4 &&& mKeep
+  let r_10_5 := v.b10.a5 &&& mKeep
+  let r_10_6 := v.b10.a6 &&& mKeep
+  let r_10_7 := v.b10.a7 &&& mKeep
+  let nb10 := Block8.mk r_10_0 r_10_1 r_10_2 r_10_3 r_10_4 r_10_5 r_10_6 r_10_7
+  let r_11_0 := v.b11.a0 &&& mKeep
+  let r_11_1 := v.b11.a1 &&& mKeep
+  let r_11_2 := v.b11.a2 &&& mKeep
+  let r_11_3 := v.b11.a3 &&& mKeep
+  let r_11_4 := v.b11.a4 &&& mKeep
+  let r_11_5 := v.b11.a5 &&& mKeep
+  let r_11_6 := v.b11.a6 &&& mKeep
+  let r_11_7 := v.b11.a7 &&& mKeep
+  let nb11 := Block8.mk r_11_0 r_11_1 r_11_2 r_11_3 r_11_4 r_11_5 r_11_6 r_11_7
+  let r_12_0 := v.b12.a0 &&& mKeep
+  let r_12_1 := v.b12.a1 &&& mKeep
+  let r_12_2 := v.b12.a2 &&& mKeep
+  let r_12_3 := v.b12.a3 &&& mKeep
+  let r_12_4 := v.b12.a4 &&& mKeep
+  let r_12_5 := v.b12.a5 &&& mKeep
+  let r_12_6 := v.b12.a6 &&& mKeep
+  let r_12_7 := v.b12.a7 &&& mKeep
+  let nb12 := Block8.mk r_12_0 r_12_1 r_12_2 r_12_3 r_12_4 r_12_5 r_12_6 r_12_7
+  Vec104.mk nb0 nb1 nb2 nb3 nb4 nb5 nb6 nb7 nb8 nb9 nb10 nb11 nb12
+
+
 theorem shrVec_bounded (mK bK kpK adK : Nat) (v : Vec104) :
     VecBounded mK (shr32Vec128 mK bK kpK adK v) := by
-  have hdef : shr32Vec128 mK bK kpK adK v =
+  have h1 : shr32Vec128 mK bK kpK adK v = shrVecSeq mK bK kpK adK v := by
+    rcases v with ⟨⟨⟩, ⟨⟩, ⟨⟩, ⟨⟩, ⟨⟩, ⟨⟩, ⟨⟩, ⟨⟩, ⟨⟩, ⟨⟩, ⟨⟩, ⟨⟩, ⟨⟩⟩
+    delta shr32Vec128 shrVecSeq
+    prove_let_peel104
+  have h2 : shrVecSeq mK bK kpK adK v =
       Vec104.mk (shrBlockVal mK bK kpK adK v.b0) (shrBlockVal mK bK kpK adK v.b1)
                 (shrBlockVal mK bK kpK adK v.b2) (shrBlockVal mK bK kpK adK v.b3)
                 (shrBlockVal mK bK kpK adK v.b4) (shrBlockVal mK bK kpK adK v.b5)
                 (shrBlockVal mK bK kpK adK v.b6) (shrBlockVal mK bK kpK adK v.b7)
                 (shrBlockVal mK bK kpK adK v.b8) (shrBlockVal mK bK kpK adK v.b9)
                 (shrBlockVal mK bK kpK adK v.b10) (shrBlockVal mK bK kpK adK v.b11)
-                (shrBlockVal mK bK kpK adK v.b12) := by
-    unfold shr32Vec128
-    elim_nat_strict
-    iterate 13 rw [shrBlock_cases_elim]
-  rw [hdef]
+                (shrBlockVal mK bK kpK adK v.b12) := rfl
+  rw [h1, h2]
   exact ⟨shrBlockVal_bounded _ _ _ _ _, shrBlockVal_bounded _ _ _ _ _,
          shrBlockVal_bounded _ _ _ _ _, shrBlockVal_bounded _ _ _ _ _,
          shrBlockVal_bounded _ _ _ _ _, shrBlockVal_bounded _ _ _ _ _,
@@ -521,29 +880,9 @@ theorem shrVec_bounded (mK bK kpK adK : Nat) (v : Vec104) :
          shrBlockVal_bounded _ _ _ _ _, shrBlockVal_bounded _ _ _ _ _,
          shrBlockVal_bounded _ _ _ _ _⟩
 
-private def maskBlockCPS {α : Type} (mKeep : Nat) (b : Block8) (k : Block8 → α) : α :=
-  match b with
-  | .mk aA aB aC aD aE aF aG aH =>
-  letStrict rA := aA &&& mKeep ;
-  letStrict rB := aB &&& mKeep ;
-  letStrict rC := aC &&& mKeep ;
-  letStrict rD := aD &&& mKeep ;
-  letStrict rE := aE &&& mKeep ;
-  letStrict rF := aF &&& mKeep ;
-  letStrict rG := aG &&& mKeep ;
-  letStrict rH := aH &&& mKeep ;
-  k (.mk rA rB rC rD rE rF rG rH)
-
 private def maskBlockVal (mKeep : Nat) (b : Block8) : Block8 :=
   .mk (b.a0 &&& mKeep) (b.a1 &&& mKeep) (b.a2 &&& mKeep) (b.a3 &&& mKeep)
       (b.a4 &&& mKeep) (b.a5 &&& mKeep) (b.a6 &&& mKeep) (b.a7 &&& mKeep)
-
-private theorem maskBlockCPS_eq {α : Type} (mKeep : Nat) (b : Block8) (k : Block8 → α) :
-    maskBlockCPS mKeep b k = k (maskBlockVal mKeep b) := by
-  cases b
-  unfold maskBlockCPS maskBlockVal
-  elim_nat_strict
-  simp only [natRec_const_zero, natRec_const_lit, letPrimNat_eval, letStrict_eval]
 
 private theorem maskBlock_bounded {cap : Nat} (mKeep : Nat) {b : Block8} (hb : BlockBounded cap b) :
     BlockBounded cap (maskBlockVal mKeep b) := by
@@ -553,27 +892,21 @@ private theorem maskBlock_bounded {cap : Nat} (mKeep : Nat) {b : Block8} (hb : B
          Nat.le_trans Nat.and_le_left hE, Nat.le_trans Nat.and_le_left hF,
          Nat.le_trans Nat.and_le_left hG, Nat.le_trans Nat.and_le_left hH⟩
 
-private theorem maskBlock_cases_elim {α : Type} (mKeep : Nat) (b : Block8) (cont : Block8 → α) :
-    Block8.casesOn (motive := fun _ => α) b (fun a0 a1 a2 a3 a4 a5 a6 a7 =>
-      cont (Block8.mk (a0 &&& mKeep) (a1 &&& mKeep) (a2 &&& mKeep) (a3 &&& mKeep)
-                      (a4 &&& mKeep) (a5 &&& mKeep) (a6 &&& mKeep) (a7 &&& mKeep))) =
-    cont (maskBlockVal mKeep b) := by
-  cases b; rfl
-
 private theorem maskVec_bounded {cap : Nat} (mKeep : Nat) {v : Vec104} (hv : VecBounded cap v) :
     VecBounded cap (maskVec128 mKeep v) := by
-  have hdef : maskVec128 mKeep v =
+  have h1 : maskVec128 mKeep v = maskVecSeq mKeep v := by
+    rcases v with ⟨⟨⟩, ⟨⟩, ⟨⟩, ⟨⟩, ⟨⟩, ⟨⟩, ⟨⟩, ⟨⟩, ⟨⟩, ⟨⟩, ⟨⟩, ⟨⟩, ⟨⟩⟩
+    delta maskVec128 maskVecSeq
+    prove_let_peel104
+  have h2 : maskVecSeq mKeep v =
       Vec104.mk (maskBlockVal mKeep v.b0) (maskBlockVal mKeep v.b1)
                 (maskBlockVal mKeep v.b2) (maskBlockVal mKeep v.b3)
                 (maskBlockVal mKeep v.b4) (maskBlockVal mKeep v.b5)
                 (maskBlockVal mKeep v.b6) (maskBlockVal mKeep v.b7)
                 (maskBlockVal mKeep v.b8) (maskBlockVal mKeep v.b9)
                 (maskBlockVal mKeep v.b10) (maskBlockVal mKeep v.b11)
-                (maskBlockVal mKeep v.b12) := by
-    unfold maskVec128
-    elim_nat_strict
-    iterate 13 rw [maskBlock_cases_elim]
-  rw [hdef]
+                (maskBlockVal mKeep v.b12) := rfl
+  rw [h1, h2]
   rcases hv with ⟨hZero, hOne, hTwo, hThree, hFour, hFive, hSix, hSeven, hEight, hNine, hTen, hEleven, hTwelve⟩
   exact ⟨maskBlock_bounded mKeep hZero, maskBlock_bounded mKeep hOne,
          maskBlock_bounded mKeep hTwo, maskBlock_bounded mKeep hThree,
@@ -657,7 +990,7 @@ private def dotOctetStrictCPS {α : Type} (w : Weight8) (b : Block8) (acc : Nat)
 private theorem dotOctetStrictCPS_eq {α : Type} (w : Weight8) (b : Block8) (acc : Nat) (k : Nat → α) :
     dotOctetStrictCPS w b acc k = k (dotOctetSeq w b acc) := by
   cases w; cases b
-  unfold dotOctetStrictCPS dotOctetSeq stepSignedVal
+  delta dotOctetStrictCPS dotOctetSeq stepSignedVal
   elim_nat_strict
   simp only [natRec_const_zero, natRec_const_lit, letPrimNat_eval, letStrict_eval]
 
@@ -740,6 +1073,175 @@ private theorem dotOctetSeq_eq {cap : Nat} (u base : Nat) {b : Block8} (hb : Blo
     (negSlot_mul_le (1 <<< 35) _ b.a6 cap hG)
     (negSlot_mul_le (1 <<< 35) _ b.a7 cap hH)
 
+@[irreducible] private def stepSV (s : Bool) (m x acc : Nat) : Nat :=
+  stepSignedVal s m x acc
+
+private theorem stepSV_def (s : Bool) (m x acc : Nat) :
+    Nat.casesOn m acc (fun _ => Bool.casesOn s (acc + m * x) (acc - m * x)) = stepSV s m x acc := by
+  unfold stepSV stepSignedVal; rfl
+
+private theorem letStrict_peel_sv {α : Type} (e1 e2 : Nat) (k1 k2 : Nat → α)
+    (he : e1 = e2) (hk : ∀ x, k1 x = k2 x) :
+    @Nat.casesOn (fun _ => α) e1 (k1 0) (fun p => k1 (Nat.succ p)) = k2 e2 := by
+  cases e1
+  · subst he; exact hk 0
+  · subst he; exact hk _
+
+private def dotOctetSeqSV (w : Weight8) (b : Block8) (acc : Nat) : Nat :=
+  let acc := stepSV w.s0 w.v0 b.a0 acc
+  let acc := stepSV w.s1 w.v1 b.a1 acc
+  let acc := stepSV w.s2 w.v2 b.a2 acc
+  let acc := stepSV w.s3 w.v3 b.a3 acc
+  let acc := stepSV w.s4 w.v4 b.a4 acc
+  let acc := stepSV w.s5 w.v5 b.a5 acc
+  let acc := stepSV w.s6 w.v6 b.a6 acc
+  stepSV w.s7 w.v7 b.a7 acc
+
+private theorem dotOctetSeqSV_eq (w : Weight8) (b : Block8) (acc : Nat) :
+    dotOctetSeqSV w b acc = dotOctetSeq w b acc := by
+  unfold dotOctetSeqSV dotOctetSeq stepSV; rfl
+
+private def dotPolyVecSeq104 (initSlack maskKeep : Nat) (w : Weight104) (v : Vec104) : Nat :=
+  let acc := initSlack
+  let acc := stepSV w.w0.s0 w.w0.v0 v.b0.a0 acc
+  let acc := stepSV w.w0.s1 w.w0.v1 v.b0.a1 acc
+  let acc := stepSV w.w0.s2 w.w0.v2 v.b0.a2 acc
+  let acc := stepSV w.w0.s3 w.w0.v3 v.b0.a3 acc
+  let acc := stepSV w.w0.s4 w.w0.v4 v.b0.a4 acc
+  let acc := stepSV w.w0.s5 w.w0.v5 v.b0.a5 acc
+  let acc := stepSV w.w0.s6 w.w0.v6 v.b0.a6 acc
+  let acc := stepSV w.w0.s7 w.w0.v7 v.b0.a7 acc
+  let acc := stepSV w.w1.s0 w.w1.v0 v.b1.a0 acc
+  let acc := stepSV w.w1.s1 w.w1.v1 v.b1.a1 acc
+  let acc := stepSV w.w1.s2 w.w1.v2 v.b1.a2 acc
+  let acc := stepSV w.w1.s3 w.w1.v3 v.b1.a3 acc
+  let acc := stepSV w.w1.s4 w.w1.v4 v.b1.a4 acc
+  let acc := stepSV w.w1.s5 w.w1.v5 v.b1.a5 acc
+  let acc := stepSV w.w1.s6 w.w1.v6 v.b1.a6 acc
+  let acc := stepSV w.w1.s7 w.w1.v7 v.b1.a7 acc
+  let acc := stepSV w.w2.s0 w.w2.v0 v.b2.a0 acc
+  let acc := stepSV w.w2.s1 w.w2.v1 v.b2.a1 acc
+  let acc := stepSV w.w2.s2 w.w2.v2 v.b2.a2 acc
+  let acc := stepSV w.w2.s3 w.w2.v3 v.b2.a3 acc
+  let acc := stepSV w.w2.s4 w.w2.v4 v.b2.a4 acc
+  let acc := stepSV w.w2.s5 w.w2.v5 v.b2.a5 acc
+  let acc := stepSV w.w2.s6 w.w2.v6 v.b2.a6 acc
+  let acc := stepSV w.w2.s7 w.w2.v7 v.b2.a7 acc
+  let acc := stepSV w.w3.s0 w.w3.v0 v.b3.a0 acc
+  let acc := stepSV w.w3.s1 w.w3.v1 v.b3.a1 acc
+  let acc := stepSV w.w3.s2 w.w3.v2 v.b3.a2 acc
+  let acc := stepSV w.w3.s3 w.w3.v3 v.b3.a3 acc
+  let acc := stepSV w.w3.s4 w.w3.v4 v.b3.a4 acc
+  let acc := stepSV w.w3.s5 w.w3.v5 v.b3.a5 acc
+  let acc := stepSV w.w3.s6 w.w3.v6 v.b3.a6 acc
+  let acc := stepSV w.w3.s7 w.w3.v7 v.b3.a7 acc
+  let acc := stepSV w.w4.s0 w.w4.v0 v.b4.a0 acc
+  let acc := stepSV w.w4.s1 w.w4.v1 v.b4.a1 acc
+  let acc := stepSV w.w4.s2 w.w4.v2 v.b4.a2 acc
+  let acc := stepSV w.w4.s3 w.w4.v3 v.b4.a3 acc
+  let acc := stepSV w.w4.s4 w.w4.v4 v.b4.a4 acc
+  let acc := stepSV w.w4.s5 w.w4.v5 v.b4.a5 acc
+  let acc := stepSV w.w4.s6 w.w4.v6 v.b4.a6 acc
+  let acc := stepSV w.w4.s7 w.w4.v7 v.b4.a7 acc
+  let acc := stepSV w.w5.s0 w.w5.v0 v.b5.a0 acc
+  let acc := stepSV w.w5.s1 w.w5.v1 v.b5.a1 acc
+  let acc := stepSV w.w5.s2 w.w5.v2 v.b5.a2 acc
+  let acc := stepSV w.w5.s3 w.w5.v3 v.b5.a3 acc
+  let acc := stepSV w.w5.s4 w.w5.v4 v.b5.a4 acc
+  let acc := stepSV w.w5.s5 w.w5.v5 v.b5.a5 acc
+  let acc := stepSV w.w5.s6 w.w5.v6 v.b5.a6 acc
+  let acc := stepSV w.w5.s7 w.w5.v7 v.b5.a7 acc
+  let acc := stepSV w.w6.s0 w.w6.v0 v.b6.a0 acc
+  let acc := stepSV w.w6.s1 w.w6.v1 v.b6.a1 acc
+  let acc := stepSV w.w6.s2 w.w6.v2 v.b6.a2 acc
+  let acc := stepSV w.w6.s3 w.w6.v3 v.b6.a3 acc
+  let acc := stepSV w.w6.s4 w.w6.v4 v.b6.a4 acc
+  let acc := stepSV w.w6.s5 w.w6.v5 v.b6.a5 acc
+  let acc := stepSV w.w6.s6 w.w6.v6 v.b6.a6 acc
+  let acc := stepSV w.w6.s7 w.w6.v7 v.b6.a7 acc
+  let acc := stepSV w.w7.s0 w.w7.v0 v.b7.a0 acc
+  let acc := stepSV w.w7.s1 w.w7.v1 v.b7.a1 acc
+  let acc := stepSV w.w7.s2 w.w7.v2 v.b7.a2 acc
+  let acc := stepSV w.w7.s3 w.w7.v3 v.b7.a3 acc
+  let acc := stepSV w.w7.s4 w.w7.v4 v.b7.a4 acc
+  let acc := stepSV w.w7.s5 w.w7.v5 v.b7.a5 acc
+  let acc := stepSV w.w7.s6 w.w7.v6 v.b7.a6 acc
+  let acc := stepSV w.w7.s7 w.w7.v7 v.b7.a7 acc
+  let acc := stepSV w.w8.s0 w.w8.v0 v.b8.a0 acc
+  let acc := stepSV w.w8.s1 w.w8.v1 v.b8.a1 acc
+  let acc := stepSV w.w8.s2 w.w8.v2 v.b8.a2 acc
+  let acc := stepSV w.w8.s3 w.w8.v3 v.b8.a3 acc
+  let acc := stepSV w.w8.s4 w.w8.v4 v.b8.a4 acc
+  let acc := stepSV w.w8.s5 w.w8.v5 v.b8.a5 acc
+  let acc := stepSV w.w8.s6 w.w8.v6 v.b8.a6 acc
+  let acc := stepSV w.w8.s7 w.w8.v7 v.b8.a7 acc
+  let acc := stepSV w.w9.s0 w.w9.v0 v.b9.a0 acc
+  let acc := stepSV w.w9.s1 w.w9.v1 v.b9.a1 acc
+  let acc := stepSV w.w9.s2 w.w9.v2 v.b9.a2 acc
+  let acc := stepSV w.w9.s3 w.w9.v3 v.b9.a3 acc
+  let acc := stepSV w.w9.s4 w.w9.v4 v.b9.a4 acc
+  let acc := stepSV w.w9.s5 w.w9.v5 v.b9.a5 acc
+  let acc := stepSV w.w9.s6 w.w9.v6 v.b9.a6 acc
+  let acc := stepSV w.w9.s7 w.w9.v7 v.b9.a7 acc
+  let acc := stepSV w.w10.s0 w.w10.v0 v.b10.a0 acc
+  let acc := stepSV w.w10.s1 w.w10.v1 v.b10.a1 acc
+  let acc := stepSV w.w10.s2 w.w10.v2 v.b10.a2 acc
+  let acc := stepSV w.w10.s3 w.w10.v3 v.b10.a3 acc
+  let acc := stepSV w.w10.s4 w.w10.v4 v.b10.a4 acc
+  let acc := stepSV w.w10.s5 w.w10.v5 v.b10.a5 acc
+  let acc := stepSV w.w10.s6 w.w10.v6 v.b10.a6 acc
+  let acc := stepSV w.w10.s7 w.w10.v7 v.b10.a7 acc
+  let acc := stepSV w.w11.s0 w.w11.v0 v.b11.a0 acc
+  let acc := stepSV w.w11.s1 w.w11.v1 v.b11.a1 acc
+  let acc := stepSV w.w11.s2 w.w11.v2 v.b11.a2 acc
+  let acc := stepSV w.w11.s3 w.w11.v3 v.b11.a3 acc
+  let acc := stepSV w.w11.s4 w.w11.v4 v.b11.a4 acc
+  let acc := stepSV w.w11.s5 w.w11.v5 v.b11.a5 acc
+  let acc := stepSV w.w11.s6 w.w11.v6 v.b11.a6 acc
+  let acc := stepSV w.w11.s7 w.w11.v7 v.b11.a7 acc
+  let acc := stepSV w.w12.s0 w.w12.v0 v.b12.a0 acc
+  let acc := stepSV w.w12.s1 w.w12.v1 v.b12.a1 acc
+  let acc := stepSV w.w12.s2 w.w12.v2 v.b12.a2 acc
+  let acc := stepSV w.w12.s3 w.w12.v3 v.b12.a3 acc
+  let acc := stepSV w.w12.s4 w.w12.v4 v.b12.a4 acc
+  let acc := stepSV w.w12.s5 w.w12.v5 v.b12.a5 acc
+  let acc := stepSV w.w12.s6 w.w12.v6 v.b12.a6 acc
+  let acc := stepSV w.w12.s7 w.w12.v7 v.b12.a7 acc
+  acc &&& maskKeep
+
+open Lean Meta Elab Tactic in
+private partial def buildPolyPeelSV (lhs rhs : Expr) : MetaM Expr := do
+  let lhs ← stepNoZeta lhs
+  let rhs ← stepNoZeta rhs
+  match lhs, rhs with
+  | Expr.letE _ _ v1 b1 _, Expr.letE nm ty v2 b2 _ =>
+    let fn1 := b1.getAppFn
+    let args1 := b1.getAppArgs
+    if fn1.isConstOf ``Nat.casesOn && args1.size == 4 then
+      let α ← match args1[0]! with | Expr.lam _ _ dom _ => pure dom | _ => throwError "bad motive"
+      let e1 := args1[1]!
+      let e2 := v2
+      let svArgs := e2.getAppArgs
+      let he := mkApp4 (mkConst ``stepSV_def) svArgs[0]! svArgs[1]! svArgs[2]! svArgs[3]!
+      let k1 := v1
+      let k2 := Expr.lam nm ty b2 .default
+      let hk ← withLocalDeclD `x (mkConst ``Nat) fun x => do
+        let sub ← buildPolyPeelSV (k1.beta #[x]) (k2.beta #[x])
+        mkLambdaFVars #[x] sub
+      return mkApp7 (mkConst ``letStrict_peel_sv) α e1 e2 k1 k2 he hk
+    else
+      buildPolyPeelSV (b1.instantiate1 v1) (b2.instantiate1 v2)
+  | _, _ =>
+    mkEqRefl lhs
+
+open Lean Meta Elab Tactic in
+elab "prove_dotPolyVec_peel_sv" : tactic => withMainContext do
+  let goal ← getMainGoal
+  let tgt ← instantiateMVars (← goal.getType)
+  let some (_, lhs, rhs) := tgt.eq? | throwError "not eq"
+  let prf ← buildPolyPeelSV lhs rhs
+  goal.assign prf
+
 private theorem dotPolyVec_as_octets (initSlack maskKeep : Nat) (w : Weight104) (v : Vec104) :
     dotPolyVec104 initSlack maskKeep w v =
       (dotOctetSeq w.w12 v.b12
@@ -755,23 +1257,27 @@ private theorem dotPolyVec_as_octets (initSlack maskKeep : Nat) (w : Weight104) 
                           (dotOctetSeq w.w2 v.b2
                             (dotOctetSeq w.w1 v.b1
                               (dotOctetSeq w.w0 v.b0 initSlack))))))))))))) &&& maskKeep := by
-  have hStep : ∀ {α : Type} (wb : Weight8) (b : Block8) (acc : Nat) (cont : Nat → α),
-      (match wb, b with
-       | .mk sA vA sB vB sC vC sD vD sE vE sF vF sG vG sH vH,
-         .mk aA aB aC aD aE aF aG aH =>
-         let acc := Nat.casesOn vA acc (fun _ => Bool.casesOn sA (acc + vA * aA) (acc - vA * aA))
-         let acc := Nat.casesOn vB acc (fun _ => Bool.casesOn sB (acc + vB * aB) (acc - vB * aB))
-         let acc := Nat.casesOn vC acc (fun _ => Bool.casesOn sC (acc + vC * aC) (acc - vC * aC))
-         let acc := Nat.casesOn vD acc (fun _ => Bool.casesOn sD (acc + vD * aD) (acc - vD * aD))
-         let acc := Nat.casesOn vE acc (fun _ => Bool.casesOn sE (acc + vE * aE) (acc - vE * aE))
-         let acc := Nat.casesOn vF acc (fun _ => Bool.casesOn sF (acc + vF * aF) (acc - vF * aF))
-         let acc := Nat.casesOn vG acc (fun _ => Bool.casesOn sG (acc + vG * aG) (acc - vG * aG))
-         let acc := Nat.casesOn vH acc (fun _ => Bool.casesOn sH (acc + vH * aH) (acc - vH * aH))
-         cont acc) = cont (dotOctetSeq wb b acc) := by
-    intro α wb b acc cont; cases wb; cases b; rfl
-  unfold dotPolyVec104
-  elim_nat_strict
-  iterate 13 rw [hStep]
+  have h1 : dotPolyVec104 initSlack maskKeep w v = dotPolyVecSeq104 initSlack maskKeep w v := by
+    rcases w with ⟨⟨⟩, ⟨⟩, ⟨⟩, ⟨⟩, ⟨⟩, ⟨⟩, ⟨⟩, ⟨⟩, ⟨⟩, ⟨⟩, ⟨⟩, ⟨⟩, ⟨⟩⟩
+    rcases v with ⟨⟨⟩, ⟨⟩, ⟨⟩, ⟨⟩, ⟨⟩, ⟨⟩, ⟨⟩, ⟨⟩, ⟨⟩, ⟨⟩, ⟨⟩, ⟨⟩, ⟨⟩⟩
+    delta dotPolyVec104 dotPolyVecSeq104
+    prove_dotPolyVec_peel_sv
+  have h2 : dotPolyVecSeq104 initSlack maskKeep w v =
+      (dotOctetSeqSV w.w12 v.b12
+        (dotOctetSeqSV w.w11 v.b11
+          (dotOctetSeqSV w.w10 v.b10
+            (dotOctetSeqSV w.w9 v.b9
+              (dotOctetSeqSV w.w8 v.b8
+                (dotOctetSeqSV w.w7 v.b7
+                  (dotOctetSeqSV w.w6 v.b6
+                    (dotOctetSeqSV w.w5 v.b5
+                      (dotOctetSeqSV w.w4 v.b4
+                        (dotOctetSeqSV w.w3 v.b3
+                          (dotOctetSeqSV w.w2 v.b2
+                            (dotOctetSeqSV w.w1 v.b1
+                              (dotOctetSeqSV w.w0 v.b0 initSlack))))))))))))) &&& maskKeep := rfl
+  rw [h1, h2]
+  simp only [dotOctetSeqSV_eq]
 
 private def treeOctetZeroCPS {α : Type} (ueP : Nat) (b : Block8) (k : Nat → Nat → α) : α :=
   let bHalf := Nat.shiftLeft 1 35
@@ -801,7 +1307,6 @@ private theorem treeOctetZeroCPS_eq {α : Type} (ueP : Nat) (b : Block8) (k : Na
   unfold treeOctetZeroCPS octetPosVal octetNegVal
   have hsh : Nat.shiftRight ueP 0 = ueP := Nat.shiftRight_zero
   simp only [Nat.zero_add, hsh]
-  rfl
 
 private def treeOctetShiftCPS {α : Type} (ueP : Nat)
     (sA sB sC sD sE sF sG sH : Nat) (b : Block8) (k : Nat → Nat → α) : α :=
@@ -954,7 +1459,7 @@ private theorem quadEv_eq {cap : Nat} (qShift : Nat)
     foldCoordEvOne (1 <<< 35) ((1 <<< 36) - 1) qShift (pA :: pB :: pC :: pD :: rest) acc =
       foldCoordEvOne (1 <<< 35) ((1 <<< 36) - 1) qShift rest
         ((acc + quadPosEv qShift pA pB pC pD) - quadNegEv qShift pA pB pC pD) := by
-  unfold foldCoordEvOne; unfold foldCoordEvOne; unfold foldCoordEvOne; unfold foldCoordEvOne
+  conv_lhs => unfold foldCoordEvOne; unfold foldCoordEvOne; unfold foldCoordEvOne; unfold foldCoordEvOne
   elim_nat_strict
   simp only [ natRec_const_zero, letPrimNat_eval, prim_add, prim_sub, prim_mul, prim_zero]
   change foldCoordEvOne (1 <<< 35) ((1 <<< 36) - 1) qShift rest
@@ -967,7 +1472,7 @@ private theorem quadEv_eq {cap : Nat} (qShift : Nat)
           (stepSignedVal (mkSlotSign (1 <<< 35) ((1 <<< 36) - 1) pA.veRaw qShift)
             (mkSlotMag (1 <<< 35) ((1 <<< 36) - 1) pA.veRaw qShift) pA.evVal acc)))) = _
   rw [stepSignedVal_slot_eq, stepSignedVal_slot_eq, stepSignedVal_slot_eq, stepSignedVal_slot_eq]
-  congr 1
+  apply congrArg (foldCoordEvOne (1 <<< 35) ((1 <<< 36) - 1) qShift rest)
   unfold quadPosEv quadNegEv
   refine add_sub_chain_four _ _ _ _ _ _ _ _ _ (Nat.le_trans ?_ hacc)
   exact sum_four_flat_le
@@ -983,7 +1488,7 @@ private theorem quadOd_eq {cap : Nat} (qShift : Nat)
     foldCoordOdOne (1 <<< 35) ((1 <<< 36) - 1) qShift (pA :: pB :: pC :: pD :: rest) acc =
       foldCoordOdOne (1 <<< 35) ((1 <<< 36) - 1) qShift rest
         ((acc + quadPosOd qShift pA pB pC pD) - quadNegOd qShift pA pB pC pD) := by
-  unfold foldCoordOdOne; unfold foldCoordOdOne; unfold foldCoordOdOne; unfold foldCoordOdOne
+  conv_lhs => unfold foldCoordOdOne; unfold foldCoordOdOne; unfold foldCoordOdOne; unfold foldCoordOdOne
   elim_nat_strict
   simp only [ natRec_const_zero, letPrimNat_eval, prim_add, prim_sub, prim_mul, prim_zero]
   change foldCoordOdOne (1 <<< 35) ((1 <<< 36) - 1) qShift rest
@@ -996,7 +1501,7 @@ private theorem quadOd_eq {cap : Nat} (qShift : Nat)
           (stepSignedVal (mkSlotSign (1 <<< 35) ((1 <<< 36) - 1) pA.voRaw qShift)
             (mkSlotMag (1 <<< 35) ((1 <<< 36) - 1) pA.voRaw qShift) pA.odVal acc)))) = _
   rw [stepSignedVal_slot_eq, stepSignedVal_slot_eq, stepSignedVal_slot_eq, stepSignedVal_slot_eq]
-  congr 1
+  apply congrArg (foldCoordOdOne (1 <<< 35) ((1 <<< 36) - 1) qShift rest)
   unfold quadPosOd quadNegOd
   refine add_sub_chain_four _ _ _ _ _ _ _ _ _ (Nat.le_trans ?_ hacc)
   exact sum_four_flat_le
@@ -1037,11 +1542,16 @@ private theorem foldCoordEvChunked_step (fuel qShift : Nat)
           quadPosEv qShift pCA pCB pCC pCD) + quadPosEv qShift pDA pDB pDC pDD)) -
        (((quadNegEv qShift pAA pAB pAC pAD + quadNegEv qShift pBA pBB pBC pBD) +
           quadNegEv qShift pCA pCB pCC pCD) + quadNegEv qShift pDA pDB pDC pDD)) := by
-  conv_lhs => delta foldCoordEvChunked foldCoordEvChunkedMatch withQuadStagePairs; dsimp only []
+  change foldCoordEvChunkedMatch (1 <<< 35) ((1 <<< 36) - 1) qShift
+    (foldCoordEvChunked fuel (1 <<< 35) ((1 <<< 36) - 1) qShift)
+    (foldCoordEvOne (1 <<< 35) ((1 <<< 36) - 1) qShift)
+    (pAA :: pAB :: pAC :: pAD :: pBA :: pBB :: pBC :: pBD ::
+     pCA :: pCB :: pCC :: pCD :: pDA :: pDB :: pDC :: pDD :: rest) acc = _
+  conv_lhs => delta foldCoordEvChunkedMatch withQuadStagePairs; dsimp only []
   elim_nat_strict
-  congr 1
+  apply congrArg (foldCoordEvChunked fuel (1 <<< 35) ((1 <<< 36) - 1) qShift rest)
   unfold quadPosEv quadNegEv
-  simp only [prim_add, prim_sub, prim_mul]
+  simp only [prim_add, prim_sub, prim_mul, prim_land, prim_shl, prim_shr]
 
 private theorem foldCoordOdChunked_step (fuel qShift : Nat)
     (pAA pAB pAC pAD pBA pBB pBC pBD pCA pCB pCC pCD pDA pDB pDC pDD : StagePairRecord)
@@ -1055,11 +1565,16 @@ private theorem foldCoordOdChunked_step (fuel qShift : Nat)
           quadPosOd qShift pCA pCB pCC pCD) + quadPosOd qShift pDA pDB pDC pDD)) -
        (((quadNegOd qShift pAA pAB pAC pAD + quadNegOd qShift pBA pBB pBC pBD) +
           quadNegOd qShift pCA pCB pCC pCD) + quadNegOd qShift pDA pDB pDC pDD)) := by
-  conv_lhs => delta foldCoordOdChunked foldCoordOdChunkedMatch withQuadStagePairs; dsimp only []
+  change foldCoordOdChunkedMatch (1 <<< 35) ((1 <<< 36) - 1) qShift
+    (foldCoordOdChunked fuel (1 <<< 35) ((1 <<< 36) - 1) qShift)
+    (foldCoordOdOne (1 <<< 35) ((1 <<< 36) - 1) qShift)
+    (pAA :: pAB :: pAC :: pAD :: pBA :: pBB :: pBC :: pBD ::
+     pCA :: pCB :: pCC :: pCD :: pDA :: pDB :: pDC :: pDD :: rest) acc = _
+  conv_lhs => delta foldCoordOdChunkedMatch withQuadStagePairs; dsimp only []
   elim_nat_strict
-  congr 1
+  apply congrArg (foldCoordOdChunked fuel (1 <<< 35) ((1 <<< 36) - 1) qShift rest)
   unfold quadPosOd quadNegOd
-  simp only [prim_add, prim_sub, prim_mul]
+  simp only [prim_add, prim_sub, prim_mul, prim_land, prim_shl, prim_shr]
 
 private theorem foldCoordEvChunkedMatch_short (bHalf mSlot qShift : Nat)
     (onChunk onShort : List StagePairRecord → Nat → Nat)

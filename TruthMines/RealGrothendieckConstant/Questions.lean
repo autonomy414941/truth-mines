@@ -5,9 +5,8 @@ import TruthMines.RealGrothendieckConstant.CubicHyperplaneMixtureUpperBound
 /-!
 # Named Questions and Frontier for the Real Grothendieck Constant
 
-Registers the settled unconditional upper bounds
-`realGrothendieckConstant < 1779685 / 1000000` (`= 1.779685`) and
-`realGrothendieckConstant < 1779688 / 1000000` (`= 1.779688`), strictly improving Ali Uyar's 2026
+Registers the settled unconditional upper bound
+`realGrothendieckConstant < 1779685 / 1000000` (`= 1.779685`), strictly improving Ali Uyar's 2026
 numerical certificate (`1779706143292 / 1000000000000 = 1.779706143292`) and Bo Peng's October 2026
 bound (`44496791 / 25000000 = 1.77987164`), alongside open follow-up questions in `#frontier`.
 -/
@@ -18,38 +17,16 @@ namespace TruthMines.RealGrothendieckConstant
 
 /-! ## Settled questions -/
 
-/-- **Unconditional `1779688 / 1000000 = 1.779688` Upper Bound on `K_G^ℝ`**:
-The real Grothendieck constant `realGrothendieckConstant` is strictly less than
-`1779688 / 1000000 = 1.779688`. -/
-@[open_question, search_keys "real Grothendieck constant upper bound" "K_G^R < 1.779688" "1779688/1000000" "Grothendieck's constant"]
-def RealGrothendieckConstantMilestoneUpperBound : Prop :=
-  realGrothendieckConstant < 1779688 / 1000000
-
-theorem realGrothendieckConstantMilestoneUpperBound_proved :
-    RealGrothendieckConstantMilestoneUpperBound :=
-  realGrothendieckConstant_lt_1779688_div_1000000
-
-/-- **Sharpened Unconditional `1779685 / 1000000 = 1.779685` Upper Bound on `K_G^ℝ`**:
+/-- **Unconditional `1779685 / 1000000 = 1.779685` Upper Bound on `K_G^ℝ`**:
 The real Grothendieck constant `realGrothendieckConstant` is strictly less than
 `1779685 / 1000000 = 1.779685`, strictly improving Uyar's `1.779706143292` and Peng's `1.77987164`. -/
-@[open_question, search_keys "real Grothendieck constant" "K_G^R < 1.779685" "1779685/1000000" "1.779706143292"]
+@[open_question, search_keys "real Grothendieck constant" "K_G^R < 1.779685" "1779685/1000000" "Grothendieck's constant"]
 def RealGrothendieckConstantDoublyPeriodicUpperBound : Prop :=
   realGrothendieckConstant < 1779685 / 1000000
 
 theorem realGrothendieckConstantDoublyPeriodicUpperBound_proved :
     RealGrothendieckConstantDoublyPeriodicUpperBound :=
   realGrothendieckConstant_lt_1779685_div_1000000
-
-/-- **Strict Improvement over Uyar's Outward-Rounded Certificate (`K_G^ℝ < 1.779706143292`)**:
-The real Grothendieck constant `realGrothendieckConstant` is strictly less than
-`1779706143292 / 1000000000000 = 1.779706143292`. -/
-@[open_question, search_keys "real Grothendieck constant" "Ali Uyar" "1.779706143292" "24852153"]
-def RealGrothendieckConstantBelowUyarCertificate : Prop :=
-  realGrothendieckConstant < 1779706143292 / 1000000000000
-
-theorem realGrothendieckConstantBelowUyarCertificate_proved :
-    RealGrothendieckConstantBelowUyarCertificate :=
-  realGrothendieckConstant_lt_uyar
 
 /-! ## Open next questions in the vein -/
 

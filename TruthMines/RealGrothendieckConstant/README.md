@@ -1,11 +1,16 @@
 # Strict Upper Bound on the Real Grothendieck Constant (`TruthMines.RealGrothendieckConstant`)
 
-Let $K_G^{\mathbb{R}}$ (`realGrothendieckConstant`) denote the real Grothendieck constant — the least
-constant $K \ge 0$ such that for every finite scalar matrix $M \in \mathbb{R}^{m \times n}$ and all
-unit vectors $u_1, \dots, u_m, v_1, \dots, v_n$ in a real Hilbert space,
+Let $K_G^{\mathbb{R}}$ (`realGrothendieckConstant`) denote the real Grothendieck constant — the infimum
+of all $K \in \mathbb{R}$ (`IsRealGrothendieckBound K`) such that for every finite real matrix
+$M \in \mathbb{R}^{m \times n}$, every finite-dimensional real Euclidean space `EuclideanSpace ℝ ι`
+(`[Fintype ι]`, equivalently any real Hilbert space by finite-dimensional span), and all unit vectors
+$x_1, \dots, x_m, y_1, \dots, y_n$ (`‖x i‖ = ‖y j‖ = 1`),
 
-$$\sum_{i=1}^m \sum_{j=1}^n M_{i,j}\,\langle u_i, v_j\rangle
-  \;\le\; K \sup_{x \in [-1,1]^m,\, y \in [-1,1]^n} \sum_{i=1}^m \sum_{j=1}^n M_{i,j}\,x_i\,y_j.$$
+$$\left|\sum_{i=1}^m \sum_{j=1}^n M_{i,j}\,\langle x_i, y_j\rangle\right|
+  \;\le\; K \sup_{|\varepsilon_i| = |\delta_j| = 1} \left|\sum_{i=1}^m \sum_{j=1}^n M_{i,j}\,\varepsilon_i\,\delta_j\right|$$
+
+(where the right-hand sign supremum `signOpt M` coincides with the multilinear box supremum over
+$[-1,1]^m \times [-1,1]^n$ by `abs_sum_le_signOpt_of_abs_le_one`).
 
 This package establishes an unconditional, pure-kernel Lean 4 proof (`0 sorry`, `0 native_decide`,
 standard 3 axioms `[propext, Classical.choice, Quot.sound]` only) across 100 modules that
@@ -128,14 +133,15 @@ $\pi < 2 \times \frac{1779685}{1000000} \times \Gamma_0$.
 - **Mark Braverman, Konstantin Makarychev, Yury Makarychev, and Assaf Naor**,
   *The Grothendieck constant is strictly smaller than Krivine's bound*, *Forum of Mathematics, Pi*
   **1** (2013), e4.
-- **Steven Heilman, Christopher Jones, and Gecia Malavolta**, *Improved lower bounds on the real
-  Grothendieck constant*, [arXiv:2610.10477](https://arxiv.org/abs/2610.10477) (2026):
-  $K_G^{\mathbb{R}} \ge 1.773$.
-- **Bo Peng**, *An improved upper bound on the real Grothendieck constant*,
+- **Steven Heilman, Chris Jones, and Giulio Malavolta**, *Primal/Dual Method for the Grothendieck
+  Constant*, [arXiv:2610.10477](https://arxiv.org/abs/2610.10477) (2026):
+  $1.773 \le K_G^{\mathbb{R}} \le 1.7799$.
+- **Bo Peng**, *Certified Fourier rounding for the real Grothendieck inequality*,
   [arXiv:2610.24417](https://arxiv.org/abs/2610.24417) (Oct 17, 2026):
   $K_G^{\mathbb{R}} < \frac{44496791}{25000000} = 1.77987164$.
-- **Ali Uyar**, *Real Grothendieck constant bounds: outward-rounded Arb and rational certificates*,
-  Zenodo (2026), [doi:10.5281/zenodo.24852153](https://doi.org/10.5281/zenodo.24852153) and
+- **Ali Uyar**, *Certified Two-Sided Bounds for the Real Grothendieck Constant: A Perturbed Degree-21
+  Hermite Game, Localized High-Order Tail Estimates, and an Independent Radial Rounding Scheme*,
+  Zenodo (Dec 2026), [doi:10.5281/zenodo.24852153](https://doi.org/10.5281/zenodo.24852153) and
   [project overview](https://aliuyar.dev/math/real-grothendieck-constant-bounds/):
-  numerical outward-rounded certificate $K_G^{\mathbb{R}} < 1.779706143292$ and lower bound
-  $K_G^{\mathbb{R}} > 1.77321150574$.
+  outward-rounded 384-bit Arb and rational certificate
+  $1.77321150574 < \frac{100000000000000}{56394851756937} \le K_G^{\mathbb{R}} < 1.779706143292$.
