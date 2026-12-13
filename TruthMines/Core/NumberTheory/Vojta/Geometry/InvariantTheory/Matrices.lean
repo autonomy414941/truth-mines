@@ -1,6 +1,7 @@
 -- SPDX-License-Identifier: Apache-2.0
 -- Adapted from openai/math (commit 0a7d702b) for TruthMines.Core.
 -- Modified for Truth Mines. Update module paths and namespaces for Lean and Mathlib 4.35.0.
+-- Omit lemmas outside the relative Jacobian proof.
 module
 
 public import TruthMines.Core.NumberTheory.Vojta.Geometry.InvariantTheory.TensorInvariants
@@ -200,15 +201,9 @@ def changeMatrix (e b : Basis (Fin n) K E) : Gn n K :=
     by rw [Basis.toMatrix_mul_toMatrix, Basis.toMatrix_self],
     by rw [Basis.toMatrix_mul_toMatrix, Basis.toMatrix_self]⟩
 
-lemma changeMatrix_apply (e b : Basis (Fin n) K E) (i j) :
-    changeMatrix e b i j = e.repr (b j) i := rfl
-
 lemma changeMatrix_mul (a b c : Basis (Fin n) K E) :
     changeMatrix a b * changeMatrix b c = changeMatrix a c :=
   Units.ext (Basis.toMatrix_mul_toMatrix ..)
-
-lemma changeMatrix_inv (a b : Basis (Fin n) K E) :
-    (changeMatrix a b)⁻¹ = changeMatrix b a := rfl
 
 lemma changeMatrix_surj (e : Basis (Fin n) K E) (g : Gn n K) :
     ∃ b, changeMatrix e b = g := by

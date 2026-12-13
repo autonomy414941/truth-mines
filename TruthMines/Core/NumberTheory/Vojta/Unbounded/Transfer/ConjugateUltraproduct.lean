@@ -1,6 +1,7 @@
 -- SPDX-License-Identifier: Apache-2.0
 -- Adapted from openai/math (commit 0a7d702b) for TruthMines.Core.
 -- Modified for Truth Mines. Update module paths and namespaces for Lean and Mathlib 4.35.0.
+-- Include the componentwise action from Geometry/ArithmeticJacobian/GaloisUltraproduct.
 module
 
 public import Mathlib.FieldTheory.Galois.Basic
@@ -8,7 +9,6 @@ public import Mathlib.NumberTheory.NumberField.Basic
 public import TruthMines.Core.NumberTheory.Vojta.Geometry.Ultrafield.Basic
 import TruthMines.Core.NumberTheory.Arith.AlgHeight.Roots
 import Mathlib.FieldTheory.Normal.Closure
-import all TruthMines.Core.NumberTheory.Vojta.Geometry.ArithmeticJacobian.GaloisUltraproduct
 
 /-!
 # Galois action on ultraproducts
@@ -31,6 +31,61 @@ suffices (`test_fixing`).
 Also record the bound on the degree of a normal closure
 that we will use to obtain N in the first place.
 -/
+
+namespace TruthMines.Core.NumberTheory.Vojta.Geometry.ArithmeticJacobian
+
+open Filter Module
+
+variable {ι : Type} (u : Ultrafilter ι) (N : ι → Type)
+  [∀ i, Field (N i)] [∀ i, NumberField (N i)]
+local notation "U" => Ultrafield u N
+
+noncomputable section
+
+private abbrev galPi := ∀ i, N i ≃ₐ[ℚ] N i
+local notation "P" => galPi N
+
+private def pointwise (f : P) : U →+* U :=
+  Ultrafield.map fun i => (f i).toAlgHom.toRingHom
+
+private def hom : P →* (U ≃+* U) :=
+  letI : MulSemiringAction P U := {
+    smul := fun f => pointwise u N f
+    one_smul := by
+      rintro x
+      obtain ⟨y, rfl⟩ := Ultrafield.mk_surjective x
+      change pointwise _ _ 1 _ = _
+      rw [pointwise, Ultrafield.map_mk]
+      rfl
+    mul_smul := by
+      intro f g x
+      obtain ⟨y, rfl⟩ := Ultrafield.mk_surjective x
+      change pointwise u N _ _ = pointwise u N f (pointwise u N g _)
+      simp only [pointwise, Ultrafield.map_mk]
+      rfl
+    smul_zero := fun f => map_zero (pointwise u N f)
+    smul_add := fun f => map_add (pointwise u N f)
+    smul_one := fun f => map_one (pointwise u N f)
+    smul_mul := fun f => map_mul (pointwise u N f)
+  }
+  MulSemiringAction.toRingAut P _
+
+private lemma hom_apply (f : P) (x) :
+    hom u N f (Ultrafield.mk x) = Ultrafield.mk (fun i => f i (x i)) :=
+  Ultrafield.map_mk _ _
+
+local notation "Raw" => MonoidHom.range (hom u N)
+
+private lemma hom_congr {f g : P} (h : ∀ᶠ i in u, f i = g i) :
+    hom u N f = hom u N g := by
+  ext x
+  obtain ⟨y, rfl⟩ := Ultrafield.mk_surjective x
+  rw [hom_apply, hom_apply]
+  exact Ultrafield.mk_eq_mk.mpr (h.mono fun i hi => by rw [hi])
+
+end
+
+end TruthMines.Core.NumberTheory.Vojta.Geometry.ArithmeticJacobian
 
 namespace TruthMines.Core.NumberTheory.Vojta.Unbounded.Transfer
 

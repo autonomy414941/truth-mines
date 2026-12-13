@@ -1,6 +1,7 @@
 -- SPDX-License-Identifier: Apache-2.0
 -- Adapted from openai/math (commit 0a7d702b) for TruthMines.Core.
 -- Modified for Truth Mines. Update module paths and namespaces for Lean and Mathlib 4.35.0.
+-- Omit lemmas outside the relative Jacobian proof.
 module
 
 public import TruthMines.Core.NumberTheory.Vojta.Geometry.InvariantTheory.Matrices
@@ -53,8 +54,6 @@ variable {R S : Type} [CommRing R] [CommRing S]
 def mats : GLs n R →* Matrices n R :=
   MonoidHom.piMap fun _ => Units.coeHom _
 
-lemma mats_apply (g : GLs n R) (i : ι) : mats g i = (g i).val := rfl
-
 def permG (R : Type) [CommRing R] : Perms n →* GLs n R :=
   MonoidHom.piMap fun _ => Gn.perm R
 
@@ -63,16 +62,11 @@ lemma permG_apply (p : Perms n) (i : ι) : permG R p i = Gn.perm R (p i) := rfl
 def mapG (f : R →+* S) : GLs n R →* GLs n S :=
   MonoidHom.piMap fun _ => Gn.map f
 
-lemma mapG_apply (f : R →+* S) (g : GLs n R) (i : ι) :
-    mapG f g i = Gn.map f (g i) := rfl
-
 def diagG (u : Cell n → Rˣ) : GLs n R :=
   fun i => Gn.diag (slot u i)
 
 def trG (g : GLs n R) : GLs n R :=
   fun i => Gn.tinv ((g i)⁻¹)
-
-lemma trG_val (g : GLs n R) (i : ι) : (trG g i).val = (g i).valᵀ := rfl
 
 def subgroups (H : ∀ i, Subgroup (Gn (n i) R)) : Subgroup (GLs n R) :=
   (Subgroup.pi Set.univ H).copy {g | ∀ i, g i ∈ H i} (by ext; simp [Subgroup.mem_pi])
@@ -175,11 +169,6 @@ end
 /-! ## Group action on tensors -/
 
 def kron (g : GLs n R) : Matrix (Tup n) (Tup n) R := piKronecker (mats g)
-
-lemma kron_apply (g : GLs n R) (j k : Tup n) :
-    kron g j k = ∏ i, g i (j i) (k i) := rfl
-
-lemma kron_trG (g : GLs n R) : kron (trG g) = (kron g)ᵀ := rfl
 
 lemma kron_mapG (f : R →+* S) (g : GLs n R) :
     kron (mapG f g) = (kron g).map f :=

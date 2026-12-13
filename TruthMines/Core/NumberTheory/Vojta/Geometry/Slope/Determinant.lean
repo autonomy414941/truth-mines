@@ -1,6 +1,7 @@
 -- SPDX-License-Identifier: Apache-2.0
 -- Adapted from openai/math (commit 0a7d702b) for TruthMines.Core.
 -- Modified for Truth Mines. Update module paths and namespaces for Lean and Mathlib 4.35.0.
+-- Omit lemmas outside the relative Jacobian proof.
 module
 
 public import Mathlib.LinearAlgebra.Dual.Lemmas
@@ -26,20 +27,6 @@ variable {ι κ : Type} {v : AbsoluteValue K ℝ}
 namespace UltrametricSeminorm
 
 lemma nonarch (p : UltrametricSeminorm v E) : IsNonarchimedean p := p.add_le
-
-lemma neg (p : UltrametricSeminorm v E) (x : E) : p (-x) = p x := by
-  rw [← neg_one_smul K x, p.smul, AbsoluteValue.map_neg, map_one, one_mul]
-
-lemma sub_le (p : UltrametricSeminorm v E) (x y : E) : p (x - y) ≤ max (p x) (p y) := by
-  simpa only [sub_eq_add_neg, p.neg] using p.add_le x (-y)
-
-lemma sum_le (p : UltrametricSeminorm v E) {s : Finset ι} {x : ι → E} {r : ℝ}
-    (hr : 0 ≤ r) (h : ∀ i ∈ s, p (x i) ≤ r) : p (∑ i ∈ s, x i) ≤ r := by
-  rcases s.eq_empty_or_nonempty with hs|hs
-  · simpa [hs] using hr
-  · exact (p.nonarch.apply_sum_le_sup hs).trans (Finset.sup'_le _ _ h)
-
-lemma comp_apply (p : UltrametricSeminorm v E) (f : F →ₗ[K] E) (y) : p.comp f y = p (f y) := rfl
 
 variable [Fintype ι]
 
@@ -196,20 +183,6 @@ lemma nd_of_lower (p : UltrametricSeminorm v E) (b : Basis ι K E)
   refine Finset.sum_le_sum fun i _ => ?_
   rw [map_smul, smul_eq_mul, map_mul, mul_comm, mul_assoc]
   exact mul_le_mul_of_nonneg_left (hC i x) (v.nonneg _)
-
-lemma coord_det_le [DecidableEq ι] (p : UltrametricSeminorm v E) (b : Basis ι K E) (x : E) (i : ι) :
-    v (b.repr x i) * p.det b ≤ p x * ∏ j ∈ Finset.univ \ {i}, p (b j) := by
-  rw [← TruthMines.Core.NumberTheory.Arith.Gauge.det_update, ← p.det_eq]
-  refine (p.det_le_prod _).trans_eq ?_
-  rw [← Finset.prod_update_of_mem (Finset.mem_univ i) (fun j => p (b j)) (p x)]
-  exact Finset.prod_congr rfl fun j _ => by by_cases h : j = i <;> simp [h]
-
-lemma nd_of_det_pos (p : UltrametricSeminorm v E) (b : Basis ι K E) (h : 0 < p.det b) : p.Nondegenerate := by
-  classical
-  refine p.nd_of_lower b fun i => ⟨(∏ j ∈ Finset.univ \ {i}, p (b j)) / p.det b,
-    fun x => ?_⟩
-  rw [mul_comm, ← mul_div_assoc]
-  exact (le_div_iff₀ h).mpr (p.coord_det_le b x i)
 
 lemma det_eq_prod (p : UltrametricSeminorm v E) (hv : IsNonarchimedean v)
     (b : Basis ι K E) (h : ∀ x i, v (b.repr x i) * p (b i) ≤ p x) :

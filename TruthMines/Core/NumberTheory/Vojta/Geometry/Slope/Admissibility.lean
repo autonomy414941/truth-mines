@@ -1,6 +1,7 @@
 -- SPDX-License-Identifier: Apache-2.0
 -- Adapted from openai/math (commit 0a7d702b) for TruthMines.Core.
 -- Modified for Truth Mines. Update module paths and namespaces for Lean and Mathlib 4.35.0.
+-- Omit lemmas outside the relative Jacobian proof.
 module
 
 public import TruthMines.Core.NumberTheory.Vojta.Geometry.Slope.QuotientSeminorm
@@ -31,25 +32,6 @@ lemma aemeasurable (G : GloballyValuedField K V) (x : K) : AEMeasurable (fun v =
   by_cases hx : x = 0
   · simp [hx]
   · simpa only [Real.exp_log (AbsoluteValue.pos _ hx)] using (G.integrable x).aemeasurable.exp
-
-lemma ae_int (G : GloballyValuedField K V) :
-    ∀ᵐ v ∂G.μ, ∀ n : ℤ, (n : K) ≠ 0 → G.abs v n = 1 := by
-  refine ae_all_iff.mpr fun n => ae_all_iff.mpr fun hn => ?_
-  have h : 0 ≤ -(fun v => Real.log (G.abs v n)) := fun v =>
-    neg_nonneg.mpr <| Real.log_nonpos ((G.abs v).nonneg _)
-      ((G.nonarch v).apply_intCast_le_one (map_zero_le _ 1) (map_one _) (map_neg_eq_map _))
-  have h0 := (integral_eq_zero_iff_of_nonneg h (G.integrable n).neg).mp
-    (by simp [integral_neg, G.prod_eq])
-  filter_upwards [h0] with v hv
-  apply Real.log_injOn_pos ((G.abs v).pos hn) (by simp)
-  simpa using hv
-
-lemma ae_rat [CharZero K] (G : GloballyValuedField K V) :
-    ∀ᵐ v ∂G.μ, ∀ r : ℚ, r ≠ 0 → G.abs v (r : K) = 1 := by
-  filter_upwards [G.ae_int] with v hv r hr
-  rw [Rat.cast_def, map_div₀]
-  rw [hv _ (by exact_mod_cast Rat.num_ne_zero.mpr hr)]
-  simpa using hv r.den (by exact_mod_cast Rat.den_ne_zero r)
 
 lemma aemeasurable_of_countable (G : GloballyValuedField K V) {f : V → ℝ}
     (h : Countable K → AEMeasurable f G.μ) : AEMeasurable f G.μ := by
@@ -206,20 +188,6 @@ lemma deg_eq_of_equiv [FiniteDimensional K F] {n : AdelicMetric G F}
 lemma deg_sub_top (hm : m.Good) : (m.sub ⊤).deg = m.deg :=
   hm.deg_comp (Submodule.topEquiv ..)
 
-lemma deg_zero [Subsingleton E] (hm : m.Good) : m.deg = 0 := by
-  have : IsEmpty (Fin (finrank K E)) := by
-    rw [finrank_zero_of_subsingleton]
-    infer_instance
-  let b := finBasis K E
-  rw [hm.deg_eq b]
-  have h (v) : (m v).det b = 1 := by
-    rw [(m v).det_eq_prod (G.nonarch v) b (fun _ i => isEmptyElim i)]
-    simp
-  simp [h]
-
-omit [FiniteDimensional K E] in
-lemma deg_sub_bot (hm : m.Good) : (m.sub ⊥).deg = 0 := (hm.sub _).deg_zero
-
 open TruthMines.Core.NumberTheory.Arith
 
 lemma deg_exact {A : Type} [AddCommGroup A] [Module K A] [FiniteDimensional K A]
@@ -239,10 +207,6 @@ lemma deg_ker_quotient [FiniteDimensional K F] (hm : m.Good)
     (f : E →ₗ[K] F) (hf : Function.Surjective f) :
     m.deg = (m.sub (LinearMap.ker f)).deg + (m.quotient f hf).deg :=
   hm.deg_exact _ _ (LinearMap.ker f).injective_subtype hf (fun x => by simp)
-
-lemma deg_sub_quotient (hm : m.Good) (S : Submodule K E) :
-    m.deg = (m.sub S).deg + (m.quotient S.mkQ S.mkQ_surjective).deg := by
-  exact hm.deg_exact _ _ S.injective_subtype _ (fun x => by simp)
 
 end AdelicMetric.Good
 end TruthMines.Core.NumberTheory.Vojta.Geometry
