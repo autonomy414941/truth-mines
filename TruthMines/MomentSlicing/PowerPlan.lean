@@ -29,7 +29,7 @@ lemma powers_order {x y a b : ℝ} (hx : 0 ≤ x) (hxy : x ≤ y) (ha : 0 < a) (
   rwa [← mul_assoc,← Real.rpow_add hx,sub_add_cancel,mul_comm (x^a) (y^a),
     ← mul_assoc,← Real.rpow_add hy,sub_add_cancel] at he
 
-def powerGauge (hs : 1 < s) : Gauge where
+def powerGauge (hs : 1 ≤ s) : Gauge where
   cost r := r^s
   continuous := by have : 0 ≤ s := by linarith
                    fun_prop
@@ -39,11 +39,11 @@ def powerGauge (hs : 1 < s) : Gauge where
   hp := Nat.ceil_pos.mpr (by linarith)
   lower := by
     intro x y hx hy
-    simpa only [Real.rpow_one] using powers_order hx hy zero_lt_one hs.le
+    simpa only [Real.rpow_one] using powers_order hx hy zero_lt_one hs
   upper := by
     intro x y hx hy
     simpa only [Real.rpow_natCast,mul_comm] using
-      powers_order hx hy (zero_lt_one.trans hs) (Nat.le_ceil s)
+      powers_order hx hy (zero_lt_one.trans_le hs) (Nat.le_ceil s)
   slope r := 272^⌈s⌉₊ * (r^s) / r
   normalize hr := div_mul_cancel₀ _ hr.ne'
 
@@ -70,7 +70,7 @@ open Finset
 variable {A : Convolver d} {μ ν : Measure (Disk d)} [IsProbabilityMeasure μ]
   [IsProbabilityMeasure ν] {w : ℕ → ℝ} {B : ℝ}
 
-theorem ScaleBounds.dual (h : ScaleBounds A μ ν w) (hs : 1 < s)
+theorem ScaleBounds.dual (h : ScaleBounds A μ ν w) (hs : 1 ≤ s)
     (hb : ∀ N : ℕ, (∑ i ∈ range (N+1), w i * scale (i+1)^s) ≤ B) :
     (powerCone d s (powerFactor s * B)).Dual μ ν := by
   rintro F _ ⟨c,hc,hcF,rfl⟩ u v huv
@@ -94,7 +94,7 @@ theorem ScaleBounds.dual (h : ScaleBounds A μ ν w) (hs : 1 < s)
   rw [Finset.mul_sum]
   exact sum_congr rfl fun i _ => by simp only [cap,powerGauge]; ring
 
-theorem ScaleBounds.plan [NeZero d] (h : ScaleBounds A μ ν w) (hs : 1 < s)
+theorem ScaleBounds.plan [NeZero d] (h : ScaleBounds A μ ν w) (hs : 1 ≤ s)
     (hb : ∀ N : ℕ, (∑ i ∈ range (N+1), w i * scale (i+1)^s) ≤ B) :
     ∃ γ : Measure (Disk d × Disk d), IsProbabilityMeasure γ ∧
       γ.fst = μ ∧ γ.snd = ν ∧

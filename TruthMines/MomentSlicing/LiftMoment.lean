@@ -34,17 +34,18 @@ lemma resumed_cost (hL : 0 < L) (s : ℝ) (z : Batch d) :
     Real.mul_rpow hL.le dist_nonneg]
   rfl
 
-theorem lift_moment (hL : 0 < L) (hs : 0 < s) (hq : s < q)
-    (hμ : Tails μ q 1) (hν : Tails ν q 1)
-    (hl : γ.fst = trunc μ L) (hr : γ.snd = trunc ν L) :
+theorem lift_from_resampling {C : ℝ} (hL : 0 < L) (hs : 0 < s)
+    (hcost : let ρ := γ.prod ((revive μ L).prod (revive ν L))
+      Integrable (fun z => resampled L z ^ s) ρ ∧
+        ∫ z, resampled L z ^ s ∂ρ ≤ C) :
     Integrable (fun z => dist z.1 z.2 ^ s) (liftPlan μ ν L γ) ∧
     ∫ z, dist z.1 z.2 ^ s ∂liftPlan μ ν L γ ≤
-      L^s * (∫ z, dist z.1 z.2 ^ s ∂γ) + tailFactor s q * L^(s-q) := by
+      L^s * (∫ z, dist z.1 z.2 ^ s ∂γ) + C := by
   let ρ := (revive μ L).prod (revive ν L)
   have hc : Continuous (fun z : Disk d × Disk d => dist z.1 z.2 ^ s) := by fun_prop
   have hi := (hc.integrable_of_hasCompactSupport (μ := γ)
     (HasCompactSupport.of_compactSpace _)).comp_fst ρ
-  obtain ⟨hj,hb⟩ := resampled_cost hL hs hq hμ hν hl hr
+  obtain ⟨hj,hb⟩ := hcost
   have ha := (hi.const_mul (L^s)).add hj
   have hm : Integrable (fun z => dist (resume L z).1 (resume L z).2 ^ s) (γ.prod ρ) := by
     refine ha.mono' (by fun_prop) (ae_of_all _ fun z => ?_)
@@ -57,5 +58,13 @@ theorem lift_moment (hL : 0 < L) (hs : 0 < s) (hq : s < q)
   rw [integral_add (hi.const_mul (L^s)) hj,integral_const_mul,
     integral_fun_fst (fun z : Disk d × Disk d => dist z.1 z.2 ^ s),probReal_univ,one_smul]
   exact add_le_add le_rfl hb
+
+theorem lift_moment (hL : 0 < L) (hs : 0 < s) (hq : s < q)
+    (hμ : Tails μ q 1) (hν : Tails ν q 1)
+    (hl : γ.fst = trunc μ L) (hr : γ.snd = trunc ν L) :
+    Integrable (fun z => dist z.1 z.2 ^ s) (liftPlan μ ν L γ) ∧
+    ∫ z, dist z.1 z.2 ^ s ∂liftPlan μ ν L γ ≤
+      L^s * (∫ z, dist z.1 z.2 ^ s ∂γ) + tailFactor s q * L^(s-q) := by
+  exact lift_from_resampling hL hs (resampled_cost hL hs hq hμ hν hl hr)
 
 end TruthMines.MomentSlicing

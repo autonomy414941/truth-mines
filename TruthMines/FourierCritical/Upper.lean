@@ -65,7 +65,7 @@ theorem upper (d : ℕ) [NeZero d] (hp : 1 ≤ p) (hq : p < q) :
   intro D B h μ ν _ _ hμ hν hd
   let L := splitAt p q D B
   have hL : 0 < L := h.split_pos p q
-  obtain ⟨γ,hγ,hl,hr,he⟩ := (scale_prices A hd hJ hK hL).plan hs
+  obtain ⟨γ,hγ,hl,hr,he⟩ := (scale_prices A hd hJ hK hL).plan hs.le
     (fun N => sum_prices A h hμ hν hk (N+1))
   rw [← mul_assoc] at he
   refine ⟨_,lift_prob ..,lift_left μ ν L γ hl,lift_right μ ν L γ hr,?_⟩

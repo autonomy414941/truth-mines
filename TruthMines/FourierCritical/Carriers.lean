@@ -38,14 +38,8 @@ lemma target_full (U : ℕ → Pair d) (N : ℕ) :
   intro j hj
   filter_upwards [(move j (U j).r).full] with y hy using Or.inr ⟨j,hj,hy⟩
 
-namespace Packed
-
-variable (h : Packed U p q E N)
-
-include h
-
-lemma away {i : ℕ} (hi : i < N) {x : Space d} (hx : x ∈ (move i (U i).l).region) :
-    Sharp.spacing d ⌈p⌉₊ * physical p (loss d) q E i ≤ infDist x (targetSet U N) := by
+lemma Pattern.away {r : ℕ → ℝ} (h : Pattern U p r N) {i : ℕ} (hi : i < N) {x : Space d} (hx : x ∈ (move i (U i).l).region) :
+    Sharp.spacing d ⌈p⌉₊ * (radius i * r i) ≤ infDist x (targetSet U N) := by
   have ha := annulus (h.left i hi) hx
   have hs := h.separation_le hi
   refine (le_infDist ⟨0,zero_target U N⟩).mpr ?_
@@ -60,10 +54,20 @@ lemma away {i : ℕ} (hi : i < N) {x : Space d} (hx : x ∈ (move i (U i).l).reg
   · subst j
     obtain ⟨x,hxx,rfl⟩ := moved hx
     obtain ⟨y,hyy,rfl⟩ := moved hy
-    rw [shift,shift,dist_smul₀,Real.norm_of_nonneg (radius_pos' i).le,dist_add_right,physical,
+    rw [shift,shift,dist_smul₀,Real.norm_of_nonneg (radius_pos' i).le,dist_add_right,
       mul_left_comm]
     exact mul_le_mul_of_nonneg_left ((h.placed i hi).apart x hxx y hyy) (radius_pos' i).le
   linarith [(abs_le.mp hc).2,ha.1,hb.2,radius_sep hij]
+
+namespace Packed
+
+variable (h : Packed U p q E N)
+
+include h
+
+lemma away {i : ℕ} (hi : i < N) {x : Space d} (hx : x ∈ (move i (U i).l).region) :
+    Sharp.spacing d ⌈p⌉₊ * physical p (loss d) q E i ≤ infDist x (targetSet U N) :=
+  h.pattern.away hi hx
 
 lemma source_lower {s A : ℝ} (ht : t ∈ Icc (0:ℝ) 1) (hs : 0 < s)
     (hm : ∀ i < N, A ≤ mass q i * physical p (loss d) q E i ^ s) :

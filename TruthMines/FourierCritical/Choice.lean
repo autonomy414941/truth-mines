@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.FourierCritical.Assembly
+public import TruthMines.FourierCritical.Pattern
 
 /-!
 # Simultaneous choice of the pairs in the layers
@@ -34,12 +34,8 @@ structure Packed (U : ℕ → Pair d) (p q E : ℝ) (N : ℕ) : Prop
     min 1 ((meshSize p (loss d) q E i * ‖ξ‖)^(⌈p⌉₊+1))
 
 theorem pack (G : Grid p (loss d) q E N) : ∃ U : ℕ → Pair d, Packed U p q E N := by
-  have he (i : ℕ) := Sharp.mesh d ⌈p⌉₊
-    (lt_min (G.size_pos i) one_pos) (min_le_right ..)
-  choose U hU hF using he
-  refine ⟨U,G,fun i hi => ?_,fun i hi => ?_⟩
-  · simpa only [min_eq_left (G.size_le hi)] using hU i
-  simpa only [min_eq_left (G.size_le hi)] using hF i
+  obtain ⟨U,h⟩ := choose_pattern d G.hp G.size_pos (fun _ hi => G.size_le hi) G.grow
+  exact ⟨U,G,h.placed,h.fourier⟩
 
 namespace Packed
 
@@ -47,18 +43,18 @@ variable (h : Packed U p q E N)
 include h
 
 omit [NeZero d] in
-lemma left : Bounded (fun i => (U i).l) N := fun i hi => (h.placed i hi).left
+lemma pattern : Pattern U p (meshSize p (loss d) q E) N :=
+  ⟨h.hp,h.size_pos,fun _ hi => h.size_le hi,h.grow,h.placed,h.fourier⟩
 
 omit [NeZero d] in
-lemma right : Bounded (fun i => (U i).r) N := fun i hi => (h.placed i hi).right
+lemma left : Bounded (fun i => (U i).l) N := h.pattern.left
+
+omit [NeZero d] in
+lemma right : Bounded (fun i => (U i).r) N := h.pattern.right
 
 lemma separation_le {i : ℕ} (hi : i < N) :
-    Sharp.spacing d ⌈p⌉₊ * physical p (loss d) q E i ≤ radius i := by
-  have he : Sharp.spacing d ⌈p⌉₊ ≤ 1 :=
-    (le_mul_of_one_le_left (Sharp.spacing_pos d ⌈p⌉₊).le (one_le_pow₀ (by norm_num))).trans
-      (Sharp.spacing_small d ⌈p⌉₊)
-  exact (mul_le_of_le_one_left (h.physical_pos i).le he).trans
-    (mul_le_of_le_one_right (radius_pos' _).le (h.size_le hi))
+    Sharp.spacing d ⌈p⌉₊ * physical p (loss d) q E i ≤ radius i :=
+  h.pattern.separation_le hi
 
 end Packed
 
