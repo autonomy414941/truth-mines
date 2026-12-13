@@ -2,14 +2,13 @@
 
 Let $N(B)$ count ordered positive integer triples $a+b=c\le B$ with
 $\gcd(a,b)=1$ in which every prime divisor of any entry divides that entry
-at least twice. For every $0<\delta<1/288$ we prove
+at least twice. For every $\varepsilon>0$ we prove
 
 $$
-N(B)= C\sqrt B + O_\delta(B^{1/2-\delta}),\qquad C>0.
+N(B)= C\sqrt B + O_\varepsilon(B^{5/12+\varepsilon}),\qquad C>0.
 $$
 
-See [`browning_van_valckenborgh`](BrowningVanValckenborgh.lean),
-[`power_saving`](Asymptotic.lean) and [the precise count](Triples.lean).
+See [`predicted_count`](SharpVariation.lean) and [the precise count](Triples.lean).
 This settles the asymptotic question in
 [Browning and Verzobio, p. 2](https://arxiv.org/pdf/2608.24512#page=2).
 They record the previous upper bound
@@ -29,13 +28,23 @@ that the moments $\sum_d T^\sigma C_d$ converge for
 $0\le\sigma<1/2$, and, more strongly, that
 
 $$
-\sum_d T^\sigma\left|N_d(B)-C_d\sqrt B\right|
-\ll_{\delta,\sigma} B^{1/2-\delta}
-\qquad(\sigma\ge0,\ \delta>0,\ \sigma+144\delta<1/2).
+\frac{3}{8\pi}\frac{B^{5/12+\sigma/6}}{\log B}
+\le E_\sigma(B):=\sum_d T^\sigma\left|N_d(B)-C_d\sqrt B\right|
+\ll_{\varepsilon,\sigma} B^{5/12+\sigma/6+\varepsilon}
 $$
 
-Thus [`variation`](Variation.lean) allows even a height-dependent
-selection of labels. Labels with non-squarefree or non-coprime parts
+for all sufficiently large $B$. The [lower](LowerVariation.lean) and
+[upper](SharpVariation.lean) bounds give the exact exponent
+[`error_exponent`](ErrorExponent.lean),
+
+$$
+\lim_{B\to\infty}\frac{\log E_\sigma(B)}{\log B}=\frac5{12}+\frac{\sigma}{6}.
+$$
+
+The upper bound allows a height-dependent selection of labels. The
+absolute values in the lower bound matter. Cancellation could reduce
+the signed error in $N(B)$.
+Labels with non-squarefree or non-coprime parts
 contribute zero. The triple $9+16=25$ witnesses positive mass.
 
 ## The constant in Conjecture 1
@@ -64,7 +73,7 @@ signed coefficients among $d_0,d_1,-d_2$ sum to zero modulo eight,
 and zero otherwise. The proof uses the convergent series $C=\sum_d C_d$.
 Its numerical evaluation is outside the result.
 
-## Proof
+## First power saving and control of the tails
 
 * **Large labels.** Write $R=\operatorname{rad}(abc)$. Since
   $\operatorname{rad}(d_ix_i^2)\le x_i$, we have $R^2T\le abc\le c^3$.
@@ -91,7 +100,8 @@ Its numerical evaluation is outside the result.
   $(2D)^{144}$. The single-conic estimate now applies to the whole
   block, while the ratio estimate controls the counts at both heights.
   Summing [the weighted estimates](Weighted.lean) over dyadic blocks
-  proves the asserted range of exponents.
+  gives [a first estimate](Variation.lean) of order $B^{1/2-\delta}$
+  whenever $\sigma+144\delta<1/2$ and $\delta>0$.
 
 ## Evaluating the conic densities
 
@@ -124,3 +134,35 @@ divided by $T^3$ is integral and unimodular.
   [modulo four obstruction](OddObstruction.lean) forces the root count
   to vanish in the exceptional case. For even $T$ the four unit square
   roots of one modulo eight combine with the parity factor $1/2$.
+
+## The optimal exponent in total variation
+
+* **Uniform lattice estimate.** At radius $X=B^{1/4}$, first count
+  all points of any finite-index subgroup of the slope plane.
+  Suppose every integral solution of the cubic-coefficient conic with
+  $z>0$ has height at least $R^4$. On a [reduced basis](QuadraticReduction.lean)
+  the ellipse meets $O(1+X/R)$ rows and columns. Along each row
+  the points alternate in parity with at most one unmatched point.
+  Applying this twice compares the whole ellipse at $2X$ to its
+  even-even part, an exact copy of the ellipse at $X$. This gives
+  [a doubling error](DiskDoubling.lean) at most $24X/R+3$.
+* **Transfer to positive points.** Inclusion-exclusion over
+  [forbidden lines](ForbiddenLines.lean) costs at most a factor two
+  per prime. The number of root choices is also $O_\varepsilon(T^\varepsilon)$.
+  Below the first point the admissible count vanishes, absorbing the
+  additive constant. [Möbius inversion](SlopeMobius.lean) to primitive
+  slopes costs a harmonic sum. [Telescope](Telescope.lean) to the
+  known limiting density and remove the axes to obtain
+  [a uniform estimate](FiberError.lean)
+  $$|N_d(X^4)-C_d X^2|\ll_\varepsilon T^\varepsilon X^{1+\varepsilon}/R.$$
+* **Balance.** Take $R=1$. Below $D=B^{1/6}$ the
+  [number of labels](LabelGrowth.lean) is $O_\varepsilon(D^{1+\varepsilon})$.
+  Above $D$, apply the first estimate with weight just below $1/2$,
+  gaining a factor $D^{\sigma-1/2+\varepsilon}$.
+  [Both bounds](WeightedCut.lean) give the claimed exponent.
+* **Lower bound.** For odd primes $2B^{1/6}<p\le 4B^{1/6}$ the label
+  $(p,1,1)$ has [no positive points](PrimeGap.lean). Indeed $p^3$
+  divides one of $z-y,z+y$, and both are at most $2\sqrt B$.
+  Yet [its coefficient](PrimeMass.lean) is at least $1/(2\pi p^{3/2})$.
+  Summing these missing terms by the prime number theorem proves the
+  lower bound.
