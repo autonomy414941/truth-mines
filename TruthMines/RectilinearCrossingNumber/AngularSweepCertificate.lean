@@ -1,17 +1,27 @@
+import TruthMines.Core.PureKernelStreamSoundness
 import TruthMines.RectilinearCrossingNumber.PlanarCrossingFoundations
 
 /-!
 # Certified Pure-Kernel Angular-Sweep Verifier for Rectilinear Crossing Bounds
 
 This module implements an `O(n^2 log n)` pure-kernel certificate checker `verifyNatSweepCert`
-using `Nat`-shifted integer coordinates and binary lookup/coverage trees (`PTree`), and proves
-that `verifyNatSweepCert t pts ords c = true` implies `RectilinearCrossingUpperBound pts.length c`
-directly from `eight_mul_cr_eq_sum_imbalance_sq`.
+using `Nat`-shifted integer coordinates and the shared binary lookup/coverage trees (`PTree` from
+`TruthMines.Core.PureKernelStreamEngine`), and proves that `verifyNatSweepCert t pts ords c = true`
+implies `RectilinearCrossingUpperBound pts.length c` directly from
+`eight_mul_cr_eq_sum_imbalance_sq`.
 -/
 
 namespace TruthMines.RectilinearCrossingNumber
 
 open scoped BigOperators
+
+export TruthMines.PureKernelStream (
+  PTree natLt natLt_eq_true natLt_eq_false lookup_mapFalse lookup_markTrue
+)
+
+namespace PTree
+export TruthMines.PureKernelStream.PTree (empty leaf node lookup mapFalse markTrue ofList)
+end PTree
 
 abbrev NatPt := ℕ × ℕ
 
@@ -27,47 +37,12 @@ lemma natToIntPt_injective : Function.Injective natToIntPt := by
 lemma natToRealPt_injective : Function.Injective natToRealPt :=
   intPoint_injective.comp natToIntPt_injective
 
-/-- Even-odd radix binary tree for `O(log n)` pure-kernel point lookup and duplicate checking. -/
-inductive PTree (α : Type) where
-  | empty : PTree α
-  | leaf  : α → PTree α
-  | node  : PTree α → PTree α → PTree α
-
-def PTree.lookup {α : Type} : PTree α → ℕ → Option α
-  | .empty, _ => none
-  | .leaf a, 0 => some a
-  | .leaf _, _ => none
-  | .node l r, j =>
-    if Nat.beq (j % 2) 0 then l.lookup (j / 2)
-    else r.lookup (j / 2)
-
-def PTree.mapFalse {α : Type} : PTree α → PTree Bool
-  | .empty => .empty
-  | .leaf _ => .leaf false
-  | .node l r => .node l.mapFalse r.mapFalse
-
-def PTree.markTrue : PTree Bool → ℕ → Option (PTree Bool)
-  | .empty, _ => none
-  | .leaf false, 0 => some (.leaf true)
-  | .leaf _, _ => none
-  | .node l r, j =>
-    if Nat.beq (j % 2) 0 then
-      match l.markTrue (j / 2) with
-      | some l' => some (.node l' r)
-      | none => none
-    else
-      match r.markTrue (j / 2) with
-      | some r' => some (.node l r')
-      | none => none
-
 /-- Upper-half-plane signed ray representation in pure `Nat` arithmetic. -/
 structure NatRay where
   negX : Bool
   adx  : ℕ
   dy   : ℕ
   pos  : Bool
-
-@[inline] def natLt (a b : ℕ) : Bool := !Nat.ble b a
 
 def rayLt (u w : NatRay) : Bool :=
   match u.negX, w.negX with
@@ -174,107 +149,6 @@ def verifyNatSweepCert (t : PTree NatPt) (pts : List NatPt) (ords : List (ℕ ×
   | some sqSum => Nat.ble sqSum (8 * c + n * (n - 1) * (n - 2))
 
 /-! ### Soundness of Binary Lookup/Coverage Trees and Lexicographic Distinctness -/
-
-lemma natLt_eq_true {a b : ℕ} : natLt a b = true ↔ a < b := by
-  cases h : Nat.ble b a
-  · have hle : ¬ (b ≤ a) := by rw [← Nat.ble_eq, h]; decide
-    simp [natLt, h]
-    omega
-  · have hle : b ≤ a := Nat.ble_eq.mp h
-    simp [natLt, h]
-    omega
-
-lemma natLt_eq_false {a b : ℕ} : natLt a b = false ↔ b ≤ a := by
-  simp only [natLt, Bool.not_eq_false', Nat.ble_eq]
-
-lemma lookup_mapFalse {α : Type} (t : PTree α) (j : ℕ) :
-    t.mapFalse.lookup j = (t.lookup j).map (fun _ => false) := by
-  induction t generalizing j with
-  | empty => rfl
-  | leaf a =>
-    cases j with
-    | zero => rfl
-    | succ k => rfl
-  | node l r ihl ihr =>
-    simp only [PTree.mapFalse, PTree.lookup]
-    split_ifs
-    · exact ihl (j / 2)
-    · exact ihr (j / 2)
-
-lemma lookup_markTrue {s s' : PTree Bool} {j : ℕ} (h : s.markTrue j = some s') :
-    s.lookup j = some false ∧
-      ∀ k, s'.lookup k = if k = j then some true else s.lookup k := by
-  induction s generalizing s' j with
-  | empty => simp [PTree.markTrue] at h
-  | leaf b =>
-    cases b with
-    | false =>
-      cases j with
-      | zero =>
-        simp only [PTree.markTrue, Option.some.injEq] at h
-        subst h
-        refine ⟨rfl, fun k => ?_⟩
-        cases k <;> rfl
-      | succ j' => simp [PTree.markTrue] at h
-    | true =>
-      cases j <;> simp [PTree.markTrue] at h
-  | node l r ihl ihr =>
-    simp only [PTree.markTrue] at h
-    by_cases hje : Nat.beq (j % 2) 0 = true
-    · simp only [hje, ↓reduceIte] at h
-      cases hm : l.markTrue (j / 2) with
-      | none => rw [hm] at h; simp at h
-      | some l' =>
-        rw [hm] at h
-        simp only [Option.some.injEq] at h
-        subst h
-        rcases ihl hm with ⟨hlj, hlk⟩
-        have hjmod : j % 2 = 0 := Nat.beq_eq.mp hje
-        refine ⟨?_, fun k => ?_⟩
-        · simp [PTree.lookup, hje, hlj]
-        · simp only [PTree.lookup]
-          by_cases hke : Nat.beq (k % 2) 0 = true
-          · have hkmod : k % 2 = 0 := Nat.beq_eq.mp hke
-            simp only [hke, ↓reduceIte, hlk (k / 2)]
-            have hiff : (k / 2 = j / 2) ↔ (k = j) := by omega
-            by_cases hkj : k = j
-            · subst hkj; simp
-            · have hne : k / 2 ≠ j / 2 := fun hh => hkj (hiff.mp hh)
-              simp [hkj, hne]
-          · have hkmod : k % 2 ≠ 0 := by
-              intro hh; exact hke (Nat.beq_eq.mpr hh)
-            have hkj : k ≠ j := by omega
-            simp [hke, hkj]
-    · have hjne : Nat.beq (j % 2) 0 = false := Bool.eq_false_iff.mpr hje
-      rw [hjne] at h
-      simp only [Bool.false_eq_true, ↓reduceIte] at h
-      cases hm : r.markTrue (j / 2) with
-      | none => rw [hm] at h; simp at h
-      | some r' =>
-        rw [hm] at h
-        simp only [Option.some.injEq] at h
-        subst h
-        rcases ihr hm with ⟨hrj, hrk⟩
-        have hjmod : j % 2 = 1 := by
-          have : j % 2 ≠ 0 := fun hh => hje (Nat.beq_eq.mpr hh)
-          omega
-        refine ⟨?_, fun k => ?_⟩
-        · simp [PTree.lookup, hjne, hrj]
-        · simp only [PTree.lookup]
-          by_cases hke : Nat.beq (k % 2) 0 = true
-          · have hkmod : k % 2 = 0 := Nat.beq_eq.mp hke
-            have hkj : k ≠ j := by omega
-            simp [hke, hkj]
-          · have hkmod : k % 2 = 1 := by
-              have : k % 2 ≠ 0 := fun hh => hke (Nat.beq_eq.mpr hh)
-              omega
-            have hkne : Nat.beq (k % 2) 0 = false := Bool.eq_false_iff.mpr hke
-            simp only [hkne, Bool.false_eq_true, ↓reduceIte, hrk (k / 2)]
-            have hiff : (k / 2 = j / 2) ↔ (k = j) := by omega
-            by_cases hkj : k = j
-            · subst hkj; simp
-            · have hne : k / 2 ≠ j / 2 := fun hh => hkj (hiff.mp hh)
-              simp [hkj, hne]
 
 lemma verifyTreeLookup_spec {t : PTree NatPt} :
     ∀ (ps : List NatPt) (start : ℕ),
