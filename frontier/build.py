@@ -95,6 +95,8 @@ MISSED_CASES_PATH = HERE / "missed-cases.csv"
 EVIDENCE_PATH = HERE / "evidence.jsonl"
 QUESTION = re.compile(r'(?:/--(?P<doc>(?:(?!-/).)*)-/\s*)?@\[(?P<attributes>[^\]]*\bopen_question\b[^\]]*)\]\s*'
                       r'(?:def|abbrev)\s+(?P<name>[^\s:]+)\s*:\s*Prop\b', re.S)
+_SETTLED_THEOREM_RE = re.compile(r"^\s*theorem\s+\S+\s*:\s*(¬\s*)?([^\s:]+)\s*:=", re.M)
+_NAMESPACE_RE = re.compile(r"^namespace\s+(\S+)", re.M)
 REGISTRY = "lefttosolve2/open-math-agents"
 OMA_UPSTREAM = f"https://github.com/{REGISTRY}.git"
 OMA_SPARSE_PATHS = (
@@ -541,27 +543,37 @@ def registry_figures():
 
 def questions():
     """Read the library's named questions from the Lean sources, with whether a theorem settles each."""
-    sources = {path: path.read_text(encoding="utf-8") for path in sorted((ROOT / "TruthMines").rglob("*.lean"))}
-    everything = "\n".join(sources.values())
     settled_map = {}
-    for m in re.finditer(r"^\s*theorem\s+\S+\s*:\s*(¬\s*)?([^\s:]+)\s*:=", everything, re.M):
-        settled_map.setdefault(m.group(2), bool(m.group(1)))
-    found = []
-    for path, text in sources.items():
-        rel_path = path.relative_to(ROOT).as_posix()
-        for match in QUESTION.finditer(text):
-            name = match["name"]
-            spaces = re.findall(r"^namespace\s+(\S+)", text[:match.start()], re.M)
-            statement = re.sub(r"\s+", " ", (match["doc"] or "").strip().split("\n\n")[0]).replace("`", "")
-            status = "Open" if name not in settled_map else ("Refuted" if settled_map[name] else "Proved")
-            keys = re.findall(r'"([^"]*)"', match["attributes"].split("search_keys", 1)[1]) if "search_keys" in match["attributes"] else []
-            found.append({
-                "question": ".".join(spaces[-1:] + [name]),
-                "statement": statement,
-                "in_library": status,
-                "keys": keys,
-                "path": rel_path,
-            })
+    pending = []
+    for path in sorted((ROOT / "TruthMines").rglob("*.lean")):
+        text = path.read_text(encoding="utf-8")
+        if "theorem" in text:
+            for m in _SETTLED_THEOREM_RE.finditer(text):
+                settled_map.setdefault(m.group(2), bool(m.group(1)))
+        if "open_question" in text:
+            rel_path = path.relative_to(ROOT).as_posix()
+            for match in QUESTION.finditer(text):
+                name = match["name"]
+                spaces = _NAMESPACE_RE.findall(text[:match.start()])
+                statement = re.sub(r"\s+", " ", (match["doc"] or "").strip().split("\n\n")[0]).replace("`", "")
+                keys = re.findall(r'"([^"]*)"', match["attributes"].split("search_keys", 1)[1]) if "search_keys" in match["attributes"] else []
+                pending.append((
+                    name,
+                    ".".join(spaces[-1:] + [name]),
+                    statement,
+                    keys,
+                    rel_path,
+                ))
+    found = [
+        {
+            "question": question,
+            "statement": statement,
+            "in_library": "Open" if name not in settled_map else ("Refuted" if settled_map[name] else "Proved"),
+            "keys": keys,
+            "path": rel_path,
+        }
+        for name, question, statement, keys, rel_path in pending
+    ]
     return sorted(found, key=lambda q: q["question"])
 
 
