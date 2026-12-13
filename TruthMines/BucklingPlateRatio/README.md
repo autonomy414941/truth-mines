@@ -31,6 +31,26 @@ the clamped plate problem ($\Delta^2 u = \Gamma u$ in $H^2_0(\Omega)$):
    planar buckling, $< 1.873$ for $3\mathrm{D}$ buckling, and $427/107 < 3.991$ for $3\mathrm{D}$
    clamped plate, together with `plate_ratio_bound_of_disc` yielding $\approx 5.640119$ in $n = 2$
    and $\approx 3.987621$ in $n = 3$).
+3. **Higher-dimensional $O(n)$-invariant 31-moment SDP bounds over $H^2_0(\Omega)$ for $3 \le n \le 10$**
+   (`HigherDimSobolev.lean`, `HigherDimNormalFormBridge.lean`, `HigherDimMomentSystem.lean`,
+   `HigherDimMomentSoundness.lean`, `HigherDimBucklingCertificates.lean`,
+   `HigherDimClampedPlateCertificates.lean`, `HigherDimRatioBounds.lean`): end-to-end concrete
+   Sobolev $H^2_0(\Omega)$ proofs over arbitrary bounded domains $\Omega \subset \mathbb{R}^n$
+   admitting a weak spectral datum `WeakEigenSystemNd` (incorporating the $O(n)$-invariant
+   traceless-Hessian $6 \times 6$ Gram block `gramNT_psd` and orthogonalized radial quadratic trial
+   $w_\perp = |x|^2 u - \kappa u$), sharpening both Hile–Yeh (1984) and the closed-form bounds of
+   `AllDimensions.lean` in every dimension $3 \le n \le 10$:
+
+   | $n$ | Buckling $\Lambda_2/\Lambda_1 <$ | Decimal | `AllDimensions` | Clamped plate $\Gamma_2/\Gamma_1 <$ | Decimal | `AllDimensions` |
+   | --- | --- | --- | --- | --- | --- | --- |
+   | $3$ | $16/9$ | $1.7778$ | $1.8729$ | $3631/1000$ | $3.6310$ | $3.9907$ |
+   | $4$ | $823/500$ | $1.6460$ | $1.7145$ | $74/25$ | $2.9600$ | $3.1943$ |
+   | $5$ | $777/500$ | $1.5540$ | $1.6053$ | $641/250$ | $2.5640$ | $2.7297$ |
+   | $6$ | $743/500$ | $1.4860$ | $1.5253$ | $23/10$ | $2.3000$ | $2.4262$ |
+   | $7$ | $179/125$ | $1.4320$ | $1.4640$ | $53/25$ | $2.1200$ | $2.2126$ |
+   | $8$ | $174/125$ | $1.3920$ | $1.4156$ | $989/500$ | $1.9780$ | $2.0544$ |
+   | $9$ | $1357/1000$ | $1.3570$ | $1.3764$ | $1869/1000$ | $1.8690$ | $1.9325$ |
+   | $10$ | $166/125$ | $1.3280$ | $1.3439$ | $897/500$ | $1.7940$ | $1.8357$ |
 
 ## Modules
 
@@ -75,10 +95,14 @@ the clamped plate problem ($\Delta^2 u = \Gamma u$ in $H^2_0(\Omega)$):
   - Concrete planar domain theorems `planar_buckling_eigenvalue_ratio_lt` / `_le`,
     `planar_buckling_open_domain_ratio_lt`, `planar_clamped_plate_eigenvalue_ratio_lt` / `_le`, and
     `planar_clamped_plate_open_domain_ratio_lt` over `H2Zero Ω`.
-- `Questions.lean`: `@[open_question]` frontier registration for the settled planar bounds
-  (`PlanarBucklingEigenvalueRatioBound`, `PlanarClampedPlateEigenvalueRatioBound`) and the open
-  planar supremum-attainment questions of Dai, Sun, and Zhang
-  (`PlanarBucklingSupremumAttainedQuestion`, `PlanarClampedPlateSupremumAttainedQuestion`).
+- `Questions.lean`: `@[open_question]` frontier registration for the settled planar and higher-dimensional ($3 \le n \le 10$) bounds (`PlanarBucklingEigenvalueRatioBound`, `PlanarClampedPlateEigenvalueRatioBound`, `Dim3..Dim10` buckling and clamped plate bounds) and the open planar supremum-attainment questions of Dai, Sun, and Zhang (`PlanarBucklingSupremumAttainedQuestion`, `PlanarClampedPlateSupremumAttainedQuestion`).
+- `HigherDimMomentSystem.lean`: Dimension-parametric (`n : ℕ`) pure Lean 4 (`Init`-only) formalization of the $O(n)$-invariant 31-moment system, 20 kinematic integration-by-parts identities, 4 PDE normal-form identities, 4 Gram PSD blocks ($S, V, A, N_T$), affine linear/radial Rayleigh–Ritz trial forms, and integer SDP-Farkas certificate checker `checkAllCellsNd`.
+- `HigherDimMomentSoundness.lean`: Real-valued soundness theorem `checkAllCellsNd_sound` proving that any `NormalFormMomentsNd` realization is refuted across every interval cell when $\lambda_2 \ge (t_{\mathrm{num}} / t_{\mathrm{den}}) \lambda_1$.
+- `HigherDimBucklingCertificates.lean`: Kernel-checked (`decide +kernel`) integer certificate covers establishing `bucklingDim3Certificates_valid` through `bucklingDim10Certificates_valid` ($\Lambda_2/\Lambda_1 < 16/9, 823/500, 777/500, 743/500, 179/125, 174/125, 1357/1000, 166/125$).
+- `HigherDimClampedPlateCertificates.lean`: Kernel-checked (`decide +kernel`) integer certificate covers establishing `clampedPlateDim3Certificates_valid` through `clampedPlateDim10Certificates_valid` ($\Gamma_2/\Gamma_1 < 3631/1000, 74/25, 641/250, 23/10, 53/25, 989/500, 1869/1000, 897/500$).
+- `HigherDimSobolev.lean`: Concrete $n$-dimensional calculus and functional-analytic foundation over arbitrary sets $\Omega \subseteq \mathbb{R}^n$: $C^\infty_c(\Omega)$ test space `SmoothCompactSupportNd n Ω`, concrete Sobolev space `H2ZeroNd n Ω` as the $L^2(\Omega)$ 2-jet closure, `ContDiffBump` nontriviality on nonempty open sets, norm equivalence, and positivity of $a_\Omega, b_{\mathrm{B}}, b_{\mathrm{P}}$.
+- `HigherDimNormalFormBridge.lean`: Minimal weak spectral datum `WeakEigenSystemNd` over `H2ZeroNd n Ω` and the complete proof of `WeakEigenSystemNd.exists_normalFormMomentsNd` (31-moment evaluation, 20 kinematic identities, 4 Gram PSD blocks including the traceless-Hessian $6\times 6$ $O(n)$-invariant Gram block `gramNT_psd`, scale/translation gauges, and linear/radial Rayleigh–Ritz admissibility).
+- `HigherDimRatioBounds.lean`: End-to-end $3 \le n \le 10$ ratio theorems (`buckling_dim{3..10}_eigenvalue_ratio_lt` / `_le` / `_second_eigenvalue_le` / `_open_domain_ratio_lt`, and `clamped_plate_dim{3..10}_eigenvalue_ratio_lt` / `_le` / `_second_eigenvalue_le` / `_open_domain_ratio_lt`).
 
 ## Verification
 
