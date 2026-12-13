@@ -501,6 +501,17 @@ theorem cGen_sq :
   rw [sq]
   ext <;> simp [cGen]
 
+/-- **Sharpness of Discriminant Inversion for Étaleness**:
+whereas `SingleBarChart R a b t` is strictly free of rank `4` over *any* commutative ring `R`,
+at `t = 0` the generator `cGen a b 0 ≠ 0` satisfies `(cGen a b 0)² = 0`, producing a non-reduced
+(hence non-étale) nilpotent fiber when `t` is not inverted. -/
+theorem cGen_nilpotent_at_zero [Nontrivial R] (a b : R) :
+    cGen a b (0 : R) ≠ 0 ∧ (cGen a b (0 : R)) ^ 2 = 0 := by
+  refine ⟨?_, ?_⟩
+  · intro h0
+    exact one_ne_zero (congrArg SingleBarChart.c1 h0)
+  · rw [cGen_sq, map_zero]
+
 theorem zGen_quad :
     (zGen a b t) ^ 2 - ofBase R a b t (a * b) * zGen a b t +
       ofBase R a b t (a * b) * (ofBase R a b t (a + b - 2) - cGen a b t) = 0 := by
@@ -767,18 +778,23 @@ theorem rational_global_matching_chart_witness :
   · norm_num [barMatchingDiscriminant]
   · norm_num [barMatchingDiscriminant]
 
-/-- **Global Three-Bar Pin Field Existence Theorem (Ren Definition 4.3 & Lemma 4.2(2))**:
-Over any field `F` with `(16 : F) ≠ 0` (in particular every characteristic-zero field), there exists
-a field extension `L / F`, four polygon squared-trace coordinates `t : Fin 4 → L`, and three bar
-product-loop coordinates `P_ab03, P_ab12, P_ab45 : L` such that:
-1. `AlgebraicIndependent F t` (all four polygon traces are jointly algebraically independent over `F`),
-2. All three product bars simultaneously satisfy Eq. (9):
-   `FrickeEq9 (t 0) (t 1) (t 0) P_ab03`, `FrickeEq9 (t 2) (t 3) (t 1) P_ab12`, and
-   `FrickeEq9 (t 2) (t 0) (t 3) P_ab45`,
-3. Every single-leg discriminant `t_i (t_i - 4)`, every pants irreducibility value
-   `pantsReducibilityPoly (t i₁) (t i₂) (t i₃)`, and all three bar matching discriminants are
-   nonzero in `L`. -/
-theorem exists_global_three_bar_pin_field (F : Type u) [Field F] (h16 : (16 : F) ≠ 0) :
+/-- **Universal Maximal-Ideal Pin Theorem on `GlobalThreeBarChart` (Ren Lemma 4.2(2))**:
+Over `K = FractionRing (MvPolynomial (Fin 4) F)` (`(16 : F) ≠ 0`), **every** maximal ideal `M` of
+the rank-`64` global 3-bar algebra `B₃ = GlobalThreeBarChart K (X₀) (X₁) (X₂) (X₃)` has residue
+field `L = B₃ ⧸ M` keeping all four polygon traces `(t₀, t₁, t₂, t₃)` jointly algebraically
+independent over `F`, satisfying `FrickeEq9` on all three product bars `03, 12, 45`, and keeping
+all leg, pants, and bar discriminants nonzero. -/
+theorem global_three_bar_maximal_ideal_pin (F : Type u) [Field F] (h16 : (16 : F) ≠ 0)
+    (M : Ideal (GlobalThreeBarChart (FractionRing (MvPolynomial (Fin 4) F))
+      (algebraMap (MvPolynomial (Fin 4) F) (FractionRing (MvPolynomial (Fin 4) F))
+        (MvPolynomial.X 0))
+      (algebraMap (MvPolynomial (Fin 4) F) (FractionRing (MvPolynomial (Fin 4) F))
+        (MvPolynomial.X 1))
+      (algebraMap (MvPolynomial (Fin 4) F) (FractionRing (MvPolynomial (Fin 4) F))
+        (MvPolynomial.X 2))
+      (algebraMap (MvPolynomial (Fin 4) F) (FractionRing (MvPolynomial (Fin 4) F))
+        (MvPolynomial.X 3))))
+    (hM : M.IsMaximal) :
     ∃ (L : Type u) (_ : Field L) (_ : Algebra F L)
       (t : Fin 4 → L) (P_ab03 P_ab12 P_ab45 : L),
       AlgebraicIndependent F t ∧
@@ -802,7 +818,6 @@ theorem exists_global_three_bar_pin_field (F : Type u) [Field F] (h16 : (16 : F)
   let ι₂ : K →+* B₂ := twoBarOfBase K (kT 0) (kT 1) (kT 2) (kT 3)
   let B₃ := GlobalThreeBarChart K (kT 0) (kT 1) (kT 2) (kT 3)
   let h₂₃ : B₂ →+* B₃ := SingleBarChart.ofBase B₂ (ι₂ (kT 2)) (ι₂ (kT 0)) (ι₂ (kT 3))
-  obtain ⟨M, hM, _⟩ := Ideal.exists_le_maximal (⊥ : Ideal B₃) bot_ne_top
   let L := B₃ ⧸ M
   let fL : Field L := Ideal.Quotient.field M
   let q : B₃ →+* L := Ideal.Quotient.mk M
@@ -893,6 +908,29 @@ theorem exists_global_three_bar_pin_field (F : Type u) [Field F] (h16 : (16 : F)
     divL ((φ₂ (SingleBarChart.zGen (ι₁ (kT 2)) (ι₁ (kT 3)) (ι₁ (kT 1)))) ^ 2) (t 2 * t 3),
     divL ((φ₃ (SingleBarChart.zGen (ι₂ (kT 2)) (ι₂ (kT 0)) (ι₂ (kT 3)))) ^ 2) (t 2 * t 0),
     hind, hbar03, hbar12, hbar45, hleg, hpants, hdisc0, hdisc1, hdisc2⟩
+
+/-- **Global Three-Bar Pin Field Existence Theorem (Ren Definition 4.3 & Lemma 4.2(2))**:
+Over any field `F` with `(16 : F) ≠ 0`, choosing any maximal ideal `M` of the nontrivial rank-`64`
+global 3-bar algebra `GlobalThreeBarChart` yields an extension `L / F` satisfying joint 4-variable
+algebraic independence, all three `FrickeEq9` bar equations, and non-vanishing of all leg, pants,
+and bar discriminants. -/
+theorem exists_global_three_bar_pin_field (F : Type u) [Field F] (h16 : (16 : F) ≠ 0) :
+    ∃ (L : Type u) (_ : Field L) (_ : Algebra F L)
+      (t : Fin 4 → L) (P_ab03 P_ab12 P_ab45 : L),
+      AlgebraicIndependent F t ∧
+      FrickeEq9 (t 0) (t 1) (t 0) P_ab03 ∧
+      FrickeEq9 (t 2) (t 3) (t 1) P_ab12 ∧
+      FrickeEq9 (t 2) (t 0) (t 3) P_ab45 ∧
+      (∀ i : Fin 4, t i ≠ 0 ∧ t i * (t i - 4) ≠ 0) ∧
+      (∀ i₁ i₂ i₃ : Fin 4, pantsReducibilityPoly (t i₁) (t i₂) (t i₃) ≠ 0) ∧
+      barMatchingDiscriminant (t 0) (t 1) (t 0) ≠ 0 ∧
+      barMatchingDiscriminant (t 2) (t 3) (t 1) ≠ 0 ∧
+      barMatchingDiscriminant (t 2) (t 0) (t 3) ≠ 0 := by
+  let K := FractionRing (MvPolynomial (Fin 4) F)
+  let kT : Fin 4 → K := fun i => algebraMap (MvPolynomial (Fin 4) F) K (MvPolynomial.X i)
+  let B₃ := GlobalThreeBarChart K (kT 0) (kT 1) (kT 2) (kT 3)
+  obtain ⟨M, hM, _⟩ := Ideal.exists_le_maximal (⊥ : Ideal B₃) bot_ne_top
+  exact global_three_bar_maximal_ideal_pin F h16 M hM
 
 end GlobalThreeBarMatchingChart
 

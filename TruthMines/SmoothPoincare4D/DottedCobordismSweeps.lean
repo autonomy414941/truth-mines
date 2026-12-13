@@ -30,12 +30,14 @@ categorified `gl₂` skein lasagna sweep machinery underlying both December 2026
      antisymmetrizer vanishes identically:
      `1 - s₁ - s₂ - s₁ s₂ s₁ + s₁ s₂ + s₂ s₁ = 0` (`tl3_six_term_crossing_alternator_eq_zero`).
 
-2. **From the 6-Term Sweep Trace Algebra to Multiplicative Determinants and `PGL₂` Fricke Eq. (9)**:
+2. **From the 6-Term Sweep Trace Algebra to Cyclic Invariance, Multiplicative Determinants, and
+   `PGL₂` Fricke Eq. (9)**:
    * Defines `SweepTraceAlgebra G A` over an arbitrary group `G` and commutative ring `A` with `2`
-     invertible (`T(1) = 2`, `T(u v) = T(v u)`, and the 6-term trace law of `F-sweep.tex`
-     Theorem `eval:sweeps`, explicitly recording that cyclic invariance `T(u v) = T(v u)` is an
-     independent topological input from free-homotopy invariance because specializing the 6-term
-     law at `w = 1` reduces to `0 = 0`).
+     invertible (`T(1) = 2` and the 6-term trace law of `F-sweep.tex` Theorem `eval:sweeps`), and
+     proves that cyclic invariance `T(u v) = T(v u)` follows **algebraically** from the left-unit
+     specialization `u = 1` of the 6-term law (`trace_comm_of_six_term`), contrasting this with the
+     right-unit specialization `w = 1` which collapses identically to `0 = 0`
+     (`six_term_at_right_one_vanishes`).
    * Proves the intrinsic sweep determinant `d(b) := (T(b)² - T(b²)) / 2` satisfies `d(1) = 1`,
      `T(a b²) = T(b) T(a b) - d(b) T(a)`, `T(x b) = T(x) T(b) - d(b) T(x b⁻¹)`,
      `d(b) T(b⁻¹) = T(b)`, **exact multiplicativity `d(a b) = d(a) d(b)`** (`det_mul`, hence
@@ -228,32 +230,49 @@ section SweepTraceToFricke
 
 /-- **Abstract `gl₂` Sweep Trace Algebra (`F-sweep.tex` Theorem `eval:sweeps`, `F-local.tex` §1.3)**:
 a trace functional `T : G → A` on a group `G` valued in a commutative ring `A` with an inverse
-`half` of `2`, satisfying `T(1) = 2`, free-homotopy cyclic invariance `T(u v) = T(v u)`, and the
-6-term `gl₂` crossing-alternator trace identity. -/
+`half` of `2`, satisfying `T(1) = 2` and the 6-term `gl₂` crossing-alternator trace identity
+(from which cyclic invariance `T(u v) = T(v u)` is derived algebraically at `u = 1`). -/
 structure SweepTraceAlgebra (G : Type*) [Group G] (A : Type*) [CommRing A] where
   T : G → A
   half : A
   two_mul_half : (2 : A) * half = 1
   trace_one : T 1 = 2
-  trace_comm : ∀ u v : G, T (u * v) = T (v * u)
   six_term : ∀ u v w : G,
     T u * T v * T w - T u * T (v * w) - T v * T (w * u) - T w * T (u * v) +
       T (u * v * w) + T (u * w * v) = 0
 
-/-- **Audit Lemma on the Independence of Cyclic Invariance (`F-local.tex` §1.3)**:
-specializing the 6-term expression at `w = 1` with `T(1) = 2` collapses algebraically to `0`
-for *any* function `T : G → A` with `T(1) = 2`, proving that `T(u v) = T(v u)` cannot be deduced
-from `six_term` at `1` alone and genuinely relies on free-homotopy invariance of `S¹` sweeps. -/
-theorem six_term_at_one_vanishes_without_comm {G A : Type*} [Group G] [CommRing A]
+/-- **Slot Asymmetry of Unit Specializations in the 6-Term Law**:
+specializing the 6-term expression at the **right** slot `w = 1` with `T(1) = 2` collapses
+identically to `0 = 0` for *any* function `T : G → A` with `T(1) = 2`. -/
+theorem six_term_at_right_one_vanishes {G A : Type*} [Group G] [CommRing A]
     (T : G → A) (h1 : T 1 = 2) (u v : G) :
     T u * T v * T 1 - T u * T (v * 1) - T v * T (1 * u) - T 1 * T (u * v) +
       T (u * v * 1) + T (u * 1 * v) = 0 := by
   simp only [mul_one, one_mul, h1]
   ring
 
+/-- **Algebraic Derivation of Cyclic Trace Invariance from the Left-Unit 6-Term Law**:
+specializing the 6-term expression at the **left** slot `u = 1` with `T(1) = 2` yields
+`T(u v) = T(v u)` over *any* commutative ring `A` (even without inverting `2`). -/
+theorem trace_comm_of_six_term {G A : Type*} [Group G] [CommRing A]
+    (T : G → A) (h1 : T 1 = 2)
+    (h6 : ∀ u v w : G,
+      T u * T v * T w - T u * T (v * w) - T v * T (w * u) - T w * T (u * v) +
+        T (u * v * w) + T (u * w * v) = 0)
+    (u v : G) :
+    T (u * v) = T (v * u) := by
+  have h := h6 1 v u
+  simp only [one_mul, mul_one, h1] at h
+  linear_combination h
+
 namespace SweepTraceAlgebra
 
 variable {G A : Type*} [Group G] [CommRing A] (S : SweepTraceAlgebra G A)
+
+/-- Cyclic trace invariance `T(u v) = T(v u)`, proved as a theorem from `six_term` at `(1, v, u)`
+and `trace_one`. -/
+theorem trace_comm (u v : G) : S.T (u * v) = S.T (v * u) :=
+  trace_comm_of_six_term S.T S.trace_one S.six_term u v
 
 /-- Intrinsic sweep determinant `d(b) := (T(b)² - T(b²)) / 2` (`F-sweep.tex` Section 4.3). -/
 def det (b : G) : A :=
@@ -995,6 +1014,204 @@ theorem global_four_polygon_rescaled_laurent_no_poles
     coeff_zero_of_deg0 hd3 hT₃ hk,
     coeff_zero_of_deg0 hd03 hP03 hk,
     coeff_zero_of_deg0 hd12 hP12 hk⟩
+
+theorem hahnMapRingHom_injective {R S : Type*} [CommRing R] [CommRing S]
+    {f : R →+* S} (hf : Function.Injective f) :
+    Function.Injective (hahnMapRingHom f) := by
+  intro x y hxy
+  ext n
+  exact hf (congrArg (fun s => s.coeff n) hxy)
+
+/-- Rational valuation-rescaling bridge `(K, 𝒪, L)` for formal Laurent series `K⟦ℤ⟧`:
+`𝒪` embeds injectively into `K` via `ι`, projects to the residue field `L` via `π`, and for every
+positive rational slope `β > 0` admits a ramified uniformizer `unif β hβ ∈ Kˣ` shifting nonzero
+coefficients `x ∈ K` of valuation `val x` into `𝒪` whenever `0 ≤ val x + n · β` (into `ker π`
+when `0 < val x + n · β`, and into `𝒪 \ ker π` when `val x + n · β = 0`). -/
+structure ValuedLaurentBridge (K 𝒪 L : Type*) [CommRing K] [CommRing 𝒪] [Field L] where
+  ι : 𝒪 →+* K
+  ι_injective : Function.Injective ι
+  π : 𝒪 →+* L
+  val : K → ℚ
+  unif : ∀ (β : ℚ), 0 < β → Kˣ
+  rescale_mem :
+    ∀ {β : ℚ} (hβ : 0 < β) (n : ℤ) {x : K},
+      x ≠ 0 → 0 ≤ val x + (n : ℚ) * β →
+      ∃ r : 𝒪,
+        ι r = (↑((unif β hβ) ^ n) : K) * x ∧
+        (0 < val x + (n : ℚ) * β → π r = 0) ∧
+        (val x + (n : ℚ) * β = 0 → π r ≠ 0)
+
+/-- **Full Unrescaled Valued-Laurent Holomorphicity Theorem (Ren Lemma 8.6 End-to-End)**:
+let `B : ValuedLaurentBridge K 𝒪 L` over an `F`-algebra residue field `L` (`CharZero F`), and let
+`g : Fin 6 → HahnSeries ℤ K` (`(gT₀, gT₁, gT₂, gT₃, gP03, gP12)`) satisfy:
+1. `FrickeEq9 (g 0) (g 1) (g 0) (g 4)` on Bar `03` and `FrickeEq9 (g 2) (g 3) (g 1) (g 5)` on
+   Bar `12` in `K⟦ℤ⟧`,
+2. Non-negative valuations `0 ≤ B.val ((g j).coeff m)` on nonzero coefficients of order `m ≥ 0`,
+   with `m = 0` coefficients `B.ι (c₀ j)` whose residue reductions `(π(c₀ 0), ..., π(c₀ 3))` are
+   algebraically independent over `F`, and
+3. Strictly positive valuations `0 < B.val ((g j).coeff (-(k : ℤ)))` on every nonzero negative-order
+   pole coefficient (`k ≥ 1`) at the pin.
+Then **all six unrescaled Laurent series are strictly holomorphic in `K⟦ℤ⟧`**:
+`∀ (j : Fin 6) (m : ℤ), m < 0 → (g j).coeff m = 0` in `K` itself. -/
+theorem global_four_polygon_valued_laurent_no_poles
+    {F K 𝒪 L : Type*} [Field F] [CharZero F] [CommRing K] [CommRing 𝒪] [Field L] [Algebra F L]
+    (B : ValuedLaurentBridge K 𝒪 L)
+    (g : Fin 6 → HahnSeries ℤ K)
+    (c₀ : Fin 6 → 𝒪)
+    (hbar03 : FrickeEq9 (g 0) (g 1) (g 0) (g 4))
+    (hbar12 : FrickeEq9 (g 2) (g 3) (g 1) (g 5))
+    (hc₀ : ∀ j : Fin 6, B.ι (c₀ j) = (g j).coeff 0)
+    (hnonneg : ∀ (j : Fin 6) (m : ℤ), 0 ≤ m → (g j).coeff m ≠ 0 → 0 ≤ B.val ((g j).coeff m))
+    (hpole_pos : ∀ (j : Fin 6) (k : ℕ), 1 ≤ k →
+      (g j).coeff (-(k : ℤ)) ≠ 0 → 0 < B.val ((g j).coeff (-(k : ℤ))))
+    (hind4 : AlgebraicIndependent F
+      ![B.π (c₀ 0), B.π (c₀ 1), B.π (c₀ 2), B.π (c₀ 3)]) :
+    ∀ (j : Fin 6) (m : ℤ), m < 0 → (g j).coeff m = 0 := by
+  classical
+  intro j₀ m₀ hm₀
+  by_contra hne₀
+  let kMax : ℕ := ∑ j : Fin 6, (g j).order.natAbs
+  have hk_bound : ∀ (j : Fin 6) (k : ℕ), (g j).coeff (-(k : ℤ)) ≠ 0 → k ≤ kMax := by
+    intro j k hne
+    have hord : (g j).order ≤ -(k : ℤ) := HahnSeries.order_le_of_coeff_ne_zero hne
+    have hj_le : (g j).order.natAbs ≤ kMax :=
+      Finset.single_le_sum (f := fun i : Fin 6 => (g i).order.natAbs)
+        (fun _ _ => Nat.zero_le _) (Finset.mem_univ j)
+    omega
+  let S : Finset (Fin 6 × ℕ) :=
+    (Finset.univ ×ˢ Finset.range (kMax + 1)).filter
+      (fun p => 1 ≤ p.2 ∧ (g p.1).coeff (-(p.2 : ℤ)) ≠ 0)
+  let k₀ : ℕ := (-m₀).toNat
+  have hk₀_ge : 1 ≤ k₀ := by omega
+  have hm₀_eq : (-(k₀ : ℤ)) = m₀ := by omega
+  have hk₀_ne : (g j₀).coeff (-(k₀ : ℤ)) ≠ 0 := by rwa [hm₀_eq]
+  have hmem₀ : (j₀, k₀) ∈ S := by
+    refine Finset.mem_filter.mpr ⟨Finset.mem_product.mpr ⟨Finset.mem_univ _, ?_⟩, hk₀_ge, hk₀_ne⟩
+    rw [Finset.mem_range]
+    exact Nat.lt_succ_of_le (hk_bound j₀ k₀ hk₀_ne)
+  obtain ⟨pMin, β, hpMin, hβ, hslopes, hmin_zero, hpos_shift⟩ :=
+    exists_newton_slope_minimizer S ⟨(j₀, k₀), hmem₀⟩
+      (fun p => p.2)
+      (fun p => B.val ((g p.1).coeff (-(p.2 : ℤ))))
+      (fun p hp => (Finset.mem_filter.mp hp).2.1)
+      (fun p hp => hpole_pos p.1 p.2 (Finset.mem_filter.mp hp).2.1 (Finset.mem_filter.mp hp).2.2)
+  let ϖ : Kˣ := B.unif β hβ
+  have hmem_all : ∀ (j : Fin 6) (n : ℤ),
+      ∃ r : 𝒪, B.ι r = (rescaleLaurentRingHom ϖ (g j)).coeff n ∧
+        (0 < n → B.π r = 0) ∧
+        (n = 0 → r = c₀ j) ∧
+        (j = pMin.1 ∧ n = -(pMin.2 : ℤ) → B.π r ≠ 0) := by
+    intro j n
+    by_cases hn0 : n = 0
+    · subst hn0
+      refine ⟨c₀ j, ?_, fun h => absurd h (lt_irrefl 0), fun _ => rfl, ?_⟩
+      · change B.ι (c₀ j) = (↑(ϖ ^ (0 : ℤ)) : K) * (g j).coeff 0
+        rw [zpow_zero, Units.val_one, one_mul, hc₀ j]
+      · rintro ⟨_, h0eq⟩
+        have hp1 : 1 ≤ pMin.2 := (Finset.mem_filter.mp hpMin).2.1
+        omega
+    · by_cases hx0 : (g j).coeff n = 0
+      · refine ⟨0, ?_, fun _ => map_zero B.π, fun h => absurd h hn0, ?_⟩
+        · change B.ι 0 = (↑(ϖ ^ n) : K) * (g j).coeff n
+          rw [map_zero, hx0, mul_zero]
+        · rintro ⟨rfl, rfl⟩
+          exact absurd hx0 (Finset.mem_filter.mp hpMin).2.2
+      · by_cases hnpos : 0 < n
+        · let mNat : ℕ := n.toNat
+          have hmNat_ge : 1 ≤ mNat := by omega
+          have hmNat_eq : (mNat : ℚ) = (n : ℚ) := by
+            have : (mNat : ℤ) = n := by omega
+            exact_mod_cast this
+          have hval_pos : 0 < B.val ((g j).coeff n) + (n : ℚ) * β := by
+            rw [← hmNat_eq]
+            exact hpos_shift mNat (B.val ((g j).coeff n)) hmNat_ge
+              (hnonneg j n (le_of_lt hnpos) hx0)
+          obtain ⟨r, hr, hr_pos, _⟩ := B.rescale_mem hβ n hx0 (le_of_lt hval_pos)
+          refine ⟨r, hr, fun _ => hr_pos hval_pos, fun h => absurd h hn0, ?_⟩
+          rintro ⟨_, hneq⟩
+          omega
+        · have hnneg : n < 0 := lt_of_le_of_ne (le_of_not_gt hnpos) hn0
+          let k : ℕ := (-n).toNat
+          have hk_ge : 1 ≤ k := by omega
+          have hn_eq : n = -(k : ℤ) := by omega
+          have hjk_mem : (j, k) ∈ S := by
+            have hx_neg : (g j).coeff (-(k : ℤ)) ≠ 0 := by rwa [← hn_eq]
+            refine Finset.mem_filter.mpr
+              ⟨Finset.mem_product.mpr ⟨Finset.mem_univ _, ?_⟩, hk_ge, hx_neg⟩
+            rw [Finset.mem_range]
+            exact Nat.lt_succ_of_le (hk_bound j k hx_neg)
+          have hval_nonneg : 0 ≤ B.val ((g j).coeff n) + (n : ℚ) * β := by
+            have hs := hslopes (j, k) hjk_mem
+            dsimp only at hs
+            rw [hn_eq]
+            push_cast
+            linarith
+          obtain ⟨r, hr, _, hr_unit⟩ := B.rescale_mem hβ n hx0 hval_nonneg
+          refine ⟨r, hr, fun h => absurd h hnpos, fun h => absurd h hn0, ?_⟩
+          rintro ⟨rfl, hneq⟩
+          apply hr_unit
+          rw [hneq]
+          push_cast
+          linarith [hmin_zero]
+  let f : Fin 6 → HahnSeries ℤ 𝒪 := fun j =>
+    { coeff := fun n => Classical.choose (hmem_all j n)
+      isPWO_support' := (rescaleLaurentRingHom ϖ (g j)).isPWO_support.mono (fun n hn => by
+        simp only [Function.mem_support, ne_eq] at hn ⊢
+        intro hzero
+        have hspec := (Classical.choose_spec (hmem_all j n)).1
+        exact hn (B.ι_injective ((hspec.trans hzero).trans (map_zero B.ι).symm))) }
+  have hf_map : ∀ j : Fin 6, hahnMapRingHom B.ι (f j) = rescaleLaurentRingHom ϖ (g j) := by
+    intro j
+    ext n
+    exact (Classical.choose_spec (hmem_all j n)).1
+  have pull_ι : ∀ {x y z w : HahnSeries ℤ 𝒪},
+      FrickeEq9 (hahnMapRingHom B.ι x) (hahnMapRingHom B.ι y)
+        (hahnMapRingHom B.ι z) (hahnMapRingHom B.ι w) →
+      FrickeEq9 x y z w := by
+    intro x y z w hf
+    unfold FrickeEq9 at hf ⊢
+    dsimp only at hf ⊢
+    apply hahnMapRingHom_injective B.ι_injective
+    simpa only [map_pow, map_add, map_sub, map_mul, map_ofNat] using hf
+  have hf_bar03 : FrickeEq9 (f 0) (f 1) (f 0) (f 4) := by
+    apply pull_ι
+    rw [hf_map 0, hf_map 1, hf_map 4]
+    exact hbar03.map (rescaleLaurentRingHom ϖ)
+  have hf_bar12 : FrickeEq9 (f 2) (f 3) (f 1) (f 5) := by
+    apply pull_ι
+    rw [hf_map 2, hf_map 3, hf_map 1, hf_map 5]
+    exact hbar12.map (rescaleLaurentRingHom ϖ)
+  have hf_pos : ∀ m : ℤ, 0 < m →
+      B.π ((f 0).coeff m) = 0 ∧ B.π ((f 1).coeff m) = 0 ∧ B.π ((f 2).coeff m) = 0 ∧
+        B.π ((f 3).coeff m) = 0 ∧ B.π ((f 4).coeff m) = 0 ∧ B.π ((f 5).coeff m) = 0 :=
+    fun m hm =>
+      ⟨(Classical.choose_spec (hmem_all 0 m)).2.1 hm,
+       (Classical.choose_spec (hmem_all 1 m)).2.1 hm,
+       (Classical.choose_spec (hmem_all 2 m)).2.1 hm,
+       (Classical.choose_spec (hmem_all 3 m)).2.1 hm,
+       (Classical.choose_spec (hmem_all 4 m)).2.1 hm,
+       (Classical.choose_spec (hmem_all 5 m)).2.1 hm⟩
+  have hf_c0 : ∀ j : Fin 6, (f j).coeff 0 = c₀ j :=
+    fun j => (Classical.choose_spec (hmem_all j 0)).2.2.1 rfl
+  have hf_ind4 : AlgebraicIndependent F
+      ![B.π ((f 0).coeff 0), B.π ((f 1).coeff 0),
+        B.π ((f 2).coeff 0), B.π ((f 3).coeff 0)] := by
+    simpa only [hf_c0 0, hf_c0 1, hf_c0 2, hf_c0 3] using hind4
+  have hno_poles :=
+    global_four_polygon_rescaled_laurent_no_poles B.π hf_bar03 hf_bar12 hf_pos hf_ind4
+      pMin.2 (Finset.mem_filter.mp hpMin).2.1
+  have hmin_ne : B.π ((f pMin.1).coeff (-(pMin.2 : ℤ))) ≠ 0 :=
+    (Classical.choose_spec (hmem_all pMin.1 (-(pMin.2 : ℤ)))).2.2.2 ⟨rfl, rfl⟩
+  have hmin_zero_res : B.π ((f pMin.1).coeff (-(pMin.2 : ℤ))) = 0 := by
+    rcases pMin with ⟨jMin, kMin⟩
+    fin_cases jMin
+    · exact hno_poles.1
+    · exact hno_poles.2.1
+    · exact hno_poles.2.2.1
+    · exact hno_poles.2.2.2.1
+    · exact hno_poles.2.2.2.2.1
+    · exact hno_poles.2.2.2.2.2
+  exact hmin_ne hmin_zero_res
 
 end LaurentPoleRescaling
 

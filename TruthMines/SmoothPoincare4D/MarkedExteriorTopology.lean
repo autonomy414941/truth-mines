@@ -1050,4 +1050,231 @@ theorem polygon_meridians_trivial_iff {G : Type*} [Group G] (t03 t12 t45 t67 : G
   · rintro ⟨rfl, rfl, rfl, rfl⟩
     simp
 
+/-! ## Section 5: Unimodular `12 × 12` Handle-Bar Presentation and Full `26 × 18` Mayer–Vietoris
+Integer Homology Trivialization -/
+
+section IntegerHomologyPresentation
+
+/-- The `3 × 3` reduced integer homology matrix on `H₁(O; ℤ) ≅ ℤ⟨x, y, b⟩` obtained after
+eliminating the product/knot-bar fiber and handle generators from the seam attaching equations:
+* `3 x + y - 2 b = 0` (`A₃ : x₃` minus `A₀ : x₀`),
+* `4 x + y = 0` (`A₀ : x₃ + A₀ : x₆ - 2 (A₀ : x₀)`), and
+* `-3 x - y + b = 0` (`A₂ : x₄ + A₂ : x₅`). -/
+def capReducedHomologyMatrix : Matrix (Fin 3) (Fin 3) ℤ :=
+  !![
+    3, 1, -2;
+    4, 1, 0;
+    -3, -1, 1
+  ]
+
+theorem det_capReducedHomologyMatrix : capReducedHomologyMatrix.det = 1 := by
+  decide
+
+/-- The `4 × 4` integer meridian presentation matrix of the four polygon `T² × D²` 2-handle/cap
+fillings `(m₀, m₁, m₂, m₃) = (g₀₃ + g₆₇, -g₁₂, -g₆₇, -g₄₅)` on the four bar-transport loops
+`ℤ⟨g₀₃, g₁₂, g₄₅, g₆₇⟩ = ker(H₀(A) → H₀(O) ⊕ H₀(B))`. -/
+def polygonCapMeridianMatrix : Matrix (Fin 4) (Fin 4) ℤ :=
+  !![
+    1, 0, 0, 1;
+    0, -1, 0, 0;
+    0, 0, 0, -1;
+    0, 0, -1, 0
+  ]
+
+theorem det_polygonCapMeridianMatrix : polygonCapMeridianMatrix.det = 1 := by
+  decide
+
+/-- The `12 × 12` integer presentation submatrix on
+`H₁(O; ℤ) ⊕ H₁(Bar₀₃; ℤ) ⊕ H₁(Bar₁₂; ℤ) ⊕ H₁(Bar₄₅; ℤ) ≅ ℤ¹²`
+(columns `(x, y, b, f₀₃, u₀₃, v₀₃, f₁₂, u₁₂, v₁₂, f₄₅, u₄₅, v₄₅)`, independent of the knot pair
+`(K₀, K₁)` since `H₁(S¹ × H(K); ℤ) ≅ ℤ³` for every knot `K` in `S³`) extracted from the twelve
+independent seam-attaching equations `(A₀:x₀, A₀:x₃, A₀:x₆, A₃:x₃, A₃:x₈, A₁:x₁, A₁:x₄, A₂:x₄,
+A₂:x₅, A₄:x₄, A₄:x₁, A₅:x₀)`. -/
+def capAndHandleBarsMatrix : Matrix (Fin 12) (Fin 12) ℤ :=
+  !![
+    1, 0, 0, -1, 0, 0, 0, 0, 0, 0, 0, 0;
+    4, 1, -2, -1, -1, 0, 0, 0, 0, 0, 0, 0;
+    2, 0, 2, -1, 1, 0, 0, 0, 0, 0, 0, 0;
+    4, 1, -2, -1, 0, 0, 0, 0, 0, 0, 0, 0;
+    2, 1, -1, -1, 0, -1, 0, 0, 0, 0, 0, 0;
+    0, 1, 0, 0, 0, 0, -1, 0, 0, 0, 0, 0;
+    0, 0, 1, 0, 0, 0, -1, -1, 0, 0, 0, 0;
+    0, 0, 1, 0, 0, 0, 0, 0, -1, 0, 0, 0;
+    -3, -1, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0;
+    0, 0, 1, 0, 0, 0, 0, 0, 0, -1, 0, 0;
+    0, 1, 0, 0, 0, 0, 0, 0, 0, -1, -1, 0;
+    1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, -1
+  ]
+
+/-- Exact two-sided `12 × 12` integer inverse of `capAndHandleBarsMatrix`. -/
+def capAndHandleBarsInv : Matrix (Fin 12) (Fin 12) ℤ :=
+  !![
+    -3, 1, 1, 1, 0, 0, 0, 2, 2, 0, 0, 0;
+    10, -3, -3, -4, 0, 0, 0, -8, -8, 0, 0, 0;
+    1, 0, 0, -1, 0, 0, 0, -1, -1, 0, 0, 0;
+    -4, 1, 1, 1, 0, 0, 0, 2, 2, 0, 0, 0;
+    0, -1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0;
+    7, -2, -2, -2, -1, 0, 0, -5, -5, 0, 0, 0;
+    10, -3, -3, -4, 0, -1, 0, -8, -8, 0, 0, 0;
+    -9, 3, 3, 3, 0, 1, -1, 7, 7, 0, 0, 0;
+    1, 0, 0, -1, 0, 0, 0, -2, -1, 0, 0, 0;
+    1, 0, 0, -1, 0, 0, 0, -1, -1, -1, 0, 0;
+    9, -3, -3, -3, 0, 0, 0, -7, -7, 1, -1, 0;
+    -2, 1, 1, 0, 0, 0, 0, 1, 1, -1, 0, -1
+  ]
+
+theorem capAndHandleBarsMatrix_mul_inv :
+    capAndHandleBarsMatrix * capAndHandleBarsInv = 1 := by
+  decide
+
+theorem capAndHandleBarsInv_mul_matrix :
+    capAndHandleBarsInv * capAndHandleBarsMatrix = 1 := by
+  decide
+
+/-- **Unimodularity (`det = ±1`) of the `12 × 12` Handle-Bar Homology Presentation Matrix**:
+`capAndHandleBarsMatrix ∈ GL₁₂(ℤ)` has unit determinant (`det = 1 ∨ det = -1`). -/
+theorem isUnit_det_capAndHandleBarsMatrix :
+    IsUnit capAndHandleBarsMatrix.det ∧
+      (capAndHandleBarsMatrix.det = 1 ∨ capAndHandleBarsMatrix.det = -1) := by
+  have hrev : capAndHandleBarsInv.det * capAndHandleBarsMatrix.det = 1 := by
+    rw [← Matrix.det_mul, capAndHandleBarsInv_mul_matrix, Matrix.det_one]
+  have hdet : capAndHandleBarsMatrix.det * capAndHandleBarsInv.det = 1 := by
+    rw [← Matrix.det_mul, capAndHandleBarsMatrix_mul_inv, Matrix.det_one]
+  have hu : IsUnit capAndHandleBarsMatrix.det :=
+    ⟨⟨capAndHandleBarsMatrix.det, capAndHandleBarsInv.det, hdet, hrev⟩, rfl⟩
+  exact ⟨hu, Int.isUnit_iff.mp hu⟩
+
+/-- Full `26 × 18` Mayer–Vietoris and 4-polygon-cap integer homology presentation matrix of
+`X(K₀, K₁)` across all `18` generators:
+* cols `0..2`: `(x, y, b) ∈ H₁(O; ℤ) ≅ ℤ³`,
+* cols `3..11`: `(f_m, u_m, v_m) ∈ H₁(Bar_m; ℤ) ≅ ℤ³` for `m ∈ {03, 12, 45}`,
+* cols `12..13`: `(c₀, c₁₀) ∈ H₁(Bar₆₇; ℤ) ≅ ℤ²` (with `2 c₁₀ = x₆` and `x₄ = c₁₀ - c₀`),
+* cols `14..17`: `(g₀₃, g₁₂, g₄₅, g₆₇) ∈ ker(H₀(A) → H₀(O) ⊕ H₀(B)) ≅ ℤ⁴`,
+and all `26` Mayer–Vietoris / 2-handle attaching relations (`6 + 6 + 6 = 18` handle-seam relations,
+`4` cable-seam relations, and `4` polygon cap meridian relations). -/
+def fullMayerVietorisMatrix : Matrix (Fin 26) (Fin 18) ℤ := fun r c =>
+  match r.val with
+  | 0 => match c.val with | 0 => 1 | 3 => -1 | _ => 0 -- A0:x0
+  | 1 => match c.val with | 0 => 4 | 1 => 1 | 2 => -2 | 3 => -1 | 4 => -1 | _ => 0 -- A0:x3
+  | 2 => match c.val with | 0 => 2 | 2 => 2 | 3 => -1 | 4 => 1 | _ => 0 -- A0:x6
+  | 3 => match c.val with | 0 => 4 | 1 => 1 | 2 => -2 | 3 => -1 | _ => 0 -- A3:x3
+  | 4 => match c.val with | 0 => 2 | 1 => 1 | 2 => -1 | 3 => -1 | 5 => -1 | _ => 0 -- A3:x8
+  | 5 => match c.val with | 0 => 1 | 2 => -1 | 5 => 1 | _ => 0 -- A3:x9
+  | 6 => match c.val with | 1 => 1 | 6 => -1 | _ => 0 -- A1:x1
+  | 7 => match c.val with | 2 => 1 | 6 => -1 | 7 => -1 | _ => 0 -- A1:x4
+  | 8 => match c.val with | 0 => -2 | 7 => 1 | _ => 0 -- A1:x7
+  | 9 => match c.val with | 0 => -2 | 1 => -1 | 6 => 1 | _ => 0 -- A2:x2
+  | 10 => match c.val with | 2 => 1 | 8 => -1 | _ => 0 -- A2:x4
+  | 11 => match c.val with | 0 => -3 | 1 => -1 | 8 => 1 | _ => 0 -- A2:x5
+  | 12 => match c.val with | 2 => 1 | 9 => -1 | _ => 0 -- A4:x4
+  | 13 => match c.val with | 1 => 1 | 9 => -1 | 10 => -1 | _ => 0 -- A4:x1
+  | 14 => match c.val with | 0 => 2 | 2 => 2 | 10 => 1 | _ => 0 -- A4:x6
+  | 15 => match c.val with | 0 => -3 | 1 => -1 | 9 => 1 | _ => 0 -- A5:x5
+  | 16 => match c.val with | 0 => 1 | 9 => 1 | 11 => -1 | _ => 0 -- A5:x0
+  | 17 => match c.val with | 0 => -2 | 9 => 1 | 11 => 1 | _ => 0 -- A5:x7
+  | 18 => match c.val with | 0 => 1 | 12 => -1 | _ => 0 -- A6:x0
+  | 19 => match c.val with | 0 => 1 | 2 => 1 | 13 => -1 | _ => 0 -- A6:x10
+  | 20 => match c.val with | 0 => -3 | 1 => -1 | 12 => -1 | 13 => 2 | _ => 0 -- A7:x5
+  | 21 => match c.val with | 0 => -1 | 13 => 1 | _ => 0 -- A7:x11
+  | 22 => match c.val with | 14 => 1 | 17 => 1 | _ => 0 -- Cap:m0
+  | 23 => match c.val with | 15 => -1 | _ => 0 -- Cap:m1
+  | 24 => match c.val with | 17 => -1 | _ => 0 -- Cap:m2
+  | 25 => match c.val with | 16 => -1 | _ => 0 -- Cap:m3
+  | _ => 0
+
+/-- Explicit `18 × 26` integer left inverse of `fullMayerVietorisMatrix`, certifying that all `18`
+Smith Normal Form invariant factors of `fullMayerVietorisMatrix` over `ℤ` are `±1`. -/
+def fullMayerVietorisLeftInv : Matrix (Fin 18) (Fin 26) ℤ := fun r c =>
+  match r.val with
+  | 0 => match c.val with | 0 => -3 | 1 => 1 | 2 => 1 | 3 => 1 | 10 => 2 | 11 => 2 | _ => 0
+  | 1 => match c.val with | 0 => 10 | 1 => -3 | 2 => -3 | 3 => -4 | 10 => -8 | 11 => -8 | _ => 0
+  | 2 => match c.val with | 0 => 1 | 3 => -1 | 10 => -1 | 11 => -1 | _ => 0
+  | 3 => match c.val with | 0 => -4 | 1 => 1 | 2 => 1 | 3 => 1 | 10 => 2 | 11 => 2 | _ => 0
+  | 4 => match c.val with | 1 => -1 | 3 => 1 | _ => 0
+  | 5 => match c.val with | 0 => 7 | 1 => -2 | 2 => -2 | 3 => -2 | 4 => -1 | 10 => -5 | 11 => -5 | _ => 0
+  | 6 => match c.val with | 0 => 10 | 1 => -3 | 2 => -3 | 3 => -4 | 6 => -1 | 10 => -8 | 11 => -8 | _ => 0
+  | 7 => match c.val with | 0 => -9 | 1 => 3 | 2 => 3 | 3 => 3 | 6 => 1 | 7 => -1 | 10 => 7 | 11 => 7 | _ => 0
+  | 8 => match c.val with | 0 => 1 | 3 => -1 | 10 => -2 | 11 => -1 | _ => 0
+  | 9 => match c.val with | 0 => 1 | 3 => -1 | 10 => -1 | 11 => -1 | 12 => -1 | _ => 0
+  | 10 => match c.val with | 0 => 9 | 1 => -3 | 2 => -3 | 3 => -3 | 10 => -7 | 11 => -7 | 12 => 1 | 13 => -1 | _ => 0
+  | 11 => match c.val with | 0 => -2 | 1 => 1 | 2 => 1 | 10 => 1 | 11 => 1 | 12 => -1 | 16 => -1 | _ => 0
+  | 12 => match c.val with | 0 => -3 | 1 => 1 | 2 => 1 | 3 => 1 | 10 => 2 | 11 => 2 | 18 => -1 | _ => 0
+  | 13 => match c.val with | 0 => -2 | 1 => 1 | 2 => 1 | 10 => 1 | 11 => 1 | 19 => -1 | _ => 0
+  | 14 => match c.val with | 22 => 1 | 24 => 1 | _ => 0
+  | 15 => match c.val with | 23 => -1 | _ => 0
+  | 16 => match c.val with | 25 => -1 | _ => 0
+  | 17 => match c.val with | 24 => -1 | _ => 0
+  | _ => 0
+
+theorem fullMayerVietorisLeftInv_mul_matrix :
+    (fullMayerVietorisLeftInv : Matrix (Fin 18) (Fin 26) ℤ) *
+      (fullMayerVietorisMatrix : Matrix (Fin 26) (Fin 18) ℤ) = 1 := by
+  decide
+
+/-- **Universal Ring-Coefficient First-Homology Trivialization (`H₁(X(K₀, K₁); R) = 0`)**:
+over *every* commutative ring `R` (in particular `ℤ`, `ℚ`, and `ZMod p` for every prime `p`,
+certifying zero torsion), every `18`-tuple `v : Fin 18 → R` annihilated by the Mayer–Vietoris and
+2-handle presentation matrix `fullMayerVietorisMatrix` vanishes identically (`v = 0`), and every
+target vector `w : Fin 18 → R` lies in the `R`-row span of `fullMayerVietorisMatrix`. -/
+theorem fullMayerVietoris_trivial_over_any_ring {R : Type*} [CommRing R] :
+    (∀ v : Fin 18 → R,
+      (∀ r : Fin 26, ∑ c : Fin 18, (fullMayerVietorisMatrix r c : R) * v c = 0) →
+      v = 0) ∧
+    (∀ w : Fin 18 → R, ∃ u : Fin 26 → R,
+      ∀ c : Fin 18, ∑ r : Fin 26, u r * (fullMayerVietorisMatrix r c : R) = w c) := by
+  have hentry : ∀ i j : Fin 18,
+      ∑ r : Fin 26, (fullMayerVietorisLeftInv i r : R) * (fullMayerVietorisMatrix r j : R) =
+        if i = j then 1 else 0 := by
+    intro i j
+    have hZ := congrFun (congrFun fullMayerVietorisLeftInv_mul_matrix i) j
+    simp only [Matrix.mul_apply, Matrix.one_apply] at hZ
+    have hR := congrArg (Int.castRingHom R) hZ
+    by_cases hij : i = j <;> simp [hij] at hR ⊢ <;> exact hR
+  refine ⟨?_, ?_⟩
+  · intro v hv
+    ext i
+    have h0 : ∑ r : Fin 26, (fullMayerVietorisLeftInv i r : R) *
+        (∑ c : Fin 18, (fullMayerVietorisMatrix r c : R) * v c) = 0 := by
+      simp [hv]
+    have hswap : ∑ r : Fin 26, (fullMayerVietorisLeftInv i r : R) *
+        (∑ c : Fin 18, (fullMayerVietorisMatrix r c : R) * v c) = v i := by
+      calc
+        ∑ r : Fin 26, (fullMayerVietorisLeftInv i r : R) *
+            (∑ c : Fin 18, (fullMayerVietorisMatrix r c : R) * v c)
+          = ∑ r : Fin 26, ∑ c : Fin 18,
+              ((fullMayerVietorisLeftInv i r : R) * (fullMayerVietorisMatrix r c : R)) * v c := by
+            refine Finset.sum_congr rfl (fun r _ => ?_)
+            rw [Finset.mul_sum]
+            refine Finset.sum_congr rfl (fun c _ => by ring)
+        _ = ∑ c : Fin 18,
+              (∑ r : Fin 26, (fullMayerVietorisLeftInv i r : R) *
+                (fullMayerVietorisMatrix r c : R)) * v c := by
+            rw [Finset.sum_comm]
+            refine Finset.sum_congr rfl (fun c _ => (Finset.sum_mul _ _ _).symm)
+        _ = ∑ c : Fin 18, (if i = c then (1 : R) else 0) * v c := by
+            refine Finset.sum_congr rfl (fun c _ => by rw [hentry i c])
+        _ = v i := by simp
+    exact hswap.symm.trans h0
+  · intro w
+    refine ⟨fun r => ∑ i : Fin 18, w i * (fullMayerVietorisLeftInv i r : R), ?_⟩
+    intro c
+    calc
+      ∑ r : Fin 26, (∑ i : Fin 18, w i * (fullMayerVietorisLeftInv i r : R)) *
+          (fullMayerVietorisMatrix r c : R)
+        = ∑ r : Fin 26, ∑ i : Fin 18,
+            w i * ((fullMayerVietorisLeftInv i r : R) * (fullMayerVietorisMatrix r c : R)) := by
+          refine Finset.sum_congr rfl (fun r _ => ?_)
+          rw [Finset.sum_mul]
+          refine Finset.sum_congr rfl (fun i _ => by ring)
+      _ = ∑ i : Fin 18,
+            w i * (∑ r : Fin 26, (fullMayerVietorisLeftInv i r : R) *
+              (fullMayerVietorisMatrix r c : R)) := by
+          rw [Finset.sum_comm]
+          refine Finset.sum_congr rfl (fun i _ => (Finset.mul_sum _ _ _).symm)
+      _ = ∑ i : Fin 18, w i * (if i = c then (1 : R) else 0) := by
+          refine Finset.sum_congr rfl (fun i _ => by rw [hentry i c])
+      _ = w c := by simp
+
+end IntegerHomologyPresentation
+
 end TruthMines.SmoothPoincare4D

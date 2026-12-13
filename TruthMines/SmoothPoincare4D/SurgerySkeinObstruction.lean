@@ -293,6 +293,39 @@ theorem no_torsion_connected_sum_of_lasagna_ge_two {Ball4 : Type*}
     omega
   omega
 
+/-- **Unconditional Strict Monotonicity of Iterated Connected-Sum Lasagna Dimension**:
+from supermultiplicativity `dim(U ♮ V) ≥ dim U · dim V` and `2 ≤ lasagnaDim X₀` alone (without
+assuming exact Künneth multiplicativity), the sequence `m ↦ lasagnaDim (X₀^{♮ m})` satisfies
+`a_{m+1} ≥ 2 a_m > a_m` (since `a_m ≥ 2^m ≥ 1`) and is therefore strictly increasing. -/
+theorem lasagnaDim_iterBdySum_strictMono {Ball4 : Type*}
+    (sys : SkeinLasagnaSystem Ball4) {X₀ : Ball4} (hX : 2 ≤ sys.lasagnaDim X₀) :
+    StrictMono (fun m => sys.lasagnaDim (iterBdySum sys m X₀)) := by
+  refine strictMono_nat_of_lt_succ (fun m => ?_)
+  have hpos : 1 ≤ sys.lasagnaDim (iterBdySum sys m X₀) := by
+    have hpow := lasagnaDim_iterBdySum_ge_pow sys X₀ hX m
+    have h1 : 1 ≤ 2 ^ m := Nat.one_le_pow m 2 (by decide)
+    omega
+  have hstep : 2 * sys.lasagnaDim (iterBdySum sys m X₀) ≤
+      sys.lasagnaDim (iterBdySum sys (m + 1) X₀) := by
+    calc
+      2 * sys.lasagnaDim (iterBdySum sys m X₀) ≤
+          sys.lasagnaDim X₀ * sys.lasagnaDim (iterBdySum sys m X₀) :=
+        Nat.mul_le_mul_right _ hX
+      _ ≤ sys.lasagnaDim (iterBdySum sys (m + 1) X₀) :=
+        sys.dim_bdySum_ge X₀ (iterBdySum sys m X₀)
+  omega
+
+/-- **Unconditional Infinite Family of Pairwise Non-Diffeomorphic Connected-Sum Powers**:
+in *any* `SkeinLasagnaSystem` (using only supermultiplicativity `dim(U ♮ V) ≥ dim U · dim V`, with
+no extra multiplicativity assumption), `2 ≤ lasagnaDim X₀` implies that `(m₁ X)^\circ` and
+`(m₂ X)^\circ` have distinct skein lasagna dimensions and are non-diffeomorphic for all `m₁ ≠ m₂`. -/
+theorem infinitely_many_pairwise_non_diffeomorph_powers_of_ge_two {Ball4 : Type*}
+    (sys : SkeinLasagnaSystem Ball4) {X₀ : Ball4} (hX : 2 ≤ sys.lasagnaDim X₀)
+    {m₁ m₂ : ℕ} (hne : m₁ ≠ m₂) :
+    ¬ sys.Diffeo (iterBdySum sys m₁ X₀) (iterBdySum sys m₂ X₀) := by
+  intro hdiff
+  exact hne ((lasagnaDim_iterBdySum_strictMono sys hX).injective (sys.diffeo_invariant hdiff))
+
 /-- Exact power formula `lasagnaDim (U^{♮ m}) = (lasagnaDim U)^m` under corner-supported Künneth
 multiplicativity (`lasagnaDim (U ♮ V) = lasagnaDim U * lasagnaDim V`). -/
 theorem lasagnaDim_iterBdySum_eq_pow {Ball4 : Type*} (sys : SkeinLasagnaSystem Ball4)
