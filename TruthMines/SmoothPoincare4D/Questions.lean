@@ -8,31 +8,42 @@ import TruthMines.Frontier
 import TruthMines.SmoothPoincare4D.MarkedExteriorTopology
 import TruthMines.SmoothPoincare4D.FrickeMatchingRigidity
 import TruthMines.SmoothPoincare4D.SurgerySkeinObstruction
+import TruthMines.SmoothPoincare4D.GlobalMatchingElimination
+import TruthMines.SmoothPoincare4D.DottedCobordismSweeps
 
 /-!
 # Settled Theorems and Open Frontier Questions for the 4D Smooth Poincaré Conjecture Campaign
 
-Records the machine-checked advances of `TruthMines.SmoothPoincare4D` (Pillars I–III) together
+Records the machine-checked advances of `TruthMines.SmoothPoincare4D` (Pillars I–V) together
 with the flagship open frontier question (`SmoothPoincareConjecture4DQuestion`) directly bound to
 Mathlib's `ContinuousMap.HomotopyEquiv.NonemptyDiffeomorphSphere M 4`:
 
-* `MarkedExteriorFundamentalGroupCollapse` (settled): non-abelian `S₄` witness on the marked
-  surface exterior `O` paired with complete fundamental-group trivialization under both OpenAI's
-  (`X-geometry.tex` Theorem 2.2) and Ren's (Proposition 2.5) 2-handle cap systems, plus the
-  rank-`4` free-group meridian basis automorphism (`MarkedExteriorTopology.lean`).
-* `MarkoffCubicAffineRigidity` (settled): Vieta degree-descent and transcendence-matroid
+* `MarkedExteriorMeridianBasisAndWitness` (settled, Pillar I): non-abelian `S₄` witness on the
+  marked surface exterior `O` paired with the rank-`4` free-group meridian basis automorphism
+  (`MarkedExteriorTopology.lean`).
+* `MarkoffCubicAffineRigidity` (settled, Pillar II): Vieta degree-descent and transcendence-matroid
   `𝔸¹`-rigidity theorem on Markoff-type affine cubic surfaces
-  `x² + y² + z² + x y z = A x + B y + C₀ z + D` (`FrickeMatchingRigidity.lean`, Ren Lemma 8.5),
-  proving every polynomial curve passing through a basepoint of transcendence rank `≥ 2` is
-  constant.
-* `SkeinLasagnaObstructionConsequences` (settled): bigraded Künneth connected-sum non-torsion
-  (`m X # N ≇ S⁴`), infinitely many pairwise non-diffeomorphic powers `{m X}_{m ∈ ℕ}` under
-  corner-supported multiplicativity, and non-embeddability of `X^\circ` in `S⁴`
+  `x² + y² + z² + x y z = A x + B y + C₀ z + D` (`FrickeMatchingRigidity.lean`, Ren Lemma 8.5).
+* `SkeinLasagnaObstructionConsequences` (settled, Pillar III): bigraded Künneth connected-sum
+  non-torsion (`m X # N ≇ S⁴`), infinitely many pairwise non-diffeomorphic powers `{m X}_{m ∈ ℕ}`
+  under corner-supported multiplicativity, and non-embeddability of `X^\circ` in `S⁴`
   (`SurgerySkeinObstruction.lean`).
-* `YamabeManuscriptLeanGapAudit` (settled): exact logical separation proving that the existential
-  upper bound `-8√2 π ≤ Y ≤ -c` (`c > 0`) formalized in external December 2026 Lean code strictly
-  fails to determine the manuscript's claimed exact Yamabe value `-8√2 π` without the unformalized
-  monopole degree upper bound `Y ≤ -8√2 π`.
+* `YamabeManuscriptLeanGapAudit` (settled, Pillar III): exact logical separation proving that the
+  existential upper bound `-8√2 π ≤ Y ≤ -c` (`c > 0`) formalized in external December 2026 Lean
+  code strictly fails to determine the manuscript's claimed exact Yamabe value `-8√2 π` without the
+  unformalized monopole degree upper bound `Y ≤ -8√2 π`.
+* `GlobalThreeBarPinAndDegenerateRulingAudit` (settled, Pillar IV): sharpness audit exhibiting
+  explicit non-constant `𝔸¹`-rulings `(4, X, 4, X)` and `(0, X, 0, 2 - X)` on Bar `03` at the
+  degenerate roots `t₀ ∈ {0, 4}`, paired with the rank-`64` global three-bar matching chart and
+  maximal-ideal residue pin field theorem keeping all four polygon traces `(t₀, t₁, t₂, t₃)`
+  jointly algebraically independent and all leg, pants, and bar discriminants nonzero
+  (`GlobalMatchingElimination.lean`, Ren Lemma 4.2 & Definition 4.3).
+* `UniversalSweepFrickeAndGlobalLaurentPoleElimination` (settled, Pillar V): matrix-free universal
+  derivation of determinant multiplicativity `d(a b) = d(a) d(b)` and `PGL₂` Fricke Eq. (9)
+  `FrickeEq9 (P a) (P b) (P [a, b]) (P (a b))` from the 6-term `gl₂` sweep trace law, monic
+  total-residue principal-part uniqueness, and end-to-end two-stage global `HahnSeries ℤ`
+  Newton-rescaled Laurent pole elimination (`DottedCobordismSweeps.lean`, `F-sweep.tex` §4 &
+  Ren Lemma 8.6).
 * `SmoothPoincareConjecture4DQuestion` (open): the 4-dimensional smooth Poincaré conjecture
   `∀ (M : Type) [TopologicalSpace M] [T2Space M], NonemptyDiffeomorphSphere M 4`.
 -/
@@ -114,6 +125,77 @@ def YamabeManuscriptLeanGapAudit : Prop :=
 theorem yamabeManuscriptLeanGapAudit_proved : YamabeManuscriptLeanGapAudit :=
   ⟨fun hlo hhi => exact_yamabe_of_kahler_and_monopole hlo hhi,
    weak_yamabe_does_not_determine_exact_value⟩
+
+/-- **Global Three-Bar Matching Pin Field Existence and Degenerate `𝔸¹`-Ruling Sharpness Audit**
+(`GlobalMatchingElimination.lean`, Ren Lemma 4.2 & Definition 4.3): Bar `03` contains explicit
+degree-`1` polynomial `𝔸¹`-rulings at both degenerate leg roots `t₀ ∈ {0, 4}`, while the rank-`64`
+global three-bar matching algebra produces a field extension `L / F` where `(t₀, t₁, t₂, t₃)` remain
+jointly algebraically independent over `F`, all three product bars satisfy `FrickeEq9`, and every
+leg, pants, and bar matching discriminant is nonzero. -/
+@[open_question, search_keys "global Fricke matching variety" "etale rank-64 chart"
+  "degenerate A1 ruling" "algebraically independent pin" "skein lasagna"]
+def GlobalThreeBarPinAndDegenerateRulingAudit : Prop :=
+  (∀ (R : Type) [CommRing R] [Nontrivial R],
+    FrickeEq9 (4 : Polynomial R) Polynomial.X 4 Polynomial.X ∧
+      FrickeEq9 (0 : Polynomial R) Polynomial.X 0 (2 - Polynomial.X) ∧
+      (Polynomial.X : Polynomial R).natDegree = 1) ∧
+  (∀ (F : Type) [Field F], (16 : F) ≠ 0 →
+    ∃ (L : Type) (_ : Field L) (_ : Algebra F L)
+      (t : Fin 4 → L) (P_ab03 P_ab12 P_ab45 : L),
+      AlgebraicIndependent F t ∧
+      FrickeEq9 (t 0) (t 1) (t 0) P_ab03 ∧
+      FrickeEq9 (t 2) (t 3) (t 1) P_ab12 ∧
+      FrickeEq9 (t 2) (t 0) (t 3) P_ab45 ∧
+      (∀ i : Fin 4, t i ≠ 0 ∧ t i * (t i - 4) ≠ 0) ∧
+      (∀ i₁ i₂ i₃ : Fin 4, pantsReducibilityPoly (t i₁) (t i₂) (t i₃) ≠ 0) ∧
+      barMatchingDiscriminant (t 0) (t 1) (t 0) ≠ 0 ∧
+      barMatchingDiscriminant (t 2) (t 3) (t 1) ≠ 0 ∧
+      barMatchingDiscriminant (t 2) (t 0) (t 3) ≠ 0)
+
+theorem globalThreeBarPinAndDegenerateRulingAudit_proved :
+    GlobalThreeBarPinAndDegenerateRulingAudit :=
+  ⟨fun R _ _ =>
+    ⟨(bar03_parabolic_A1_ruling R).1,
+     (bar03_zero_trace_A1_ruling R).1,
+     (bar03_parabolic_A1_ruling R).2.2⟩,
+   fun F _ h16 => exists_global_three_bar_pin_field F h16⟩
+
+/-- **Universal 6-Term Sweep Trace `PGL₂` Fricke Theorem, Monic Total-Residue Principal-Part
+Uniqueness, and Global `HahnSeries ℤ` Laurent Pole Elimination**
+(`DottedCobordismSweeps.lean`, `F-sweep.tex` §4 & Ren Lemma 8.6). -/
+@[open_question, search_keys "sweep trace algebra" "dotted gl2 cobordism"
+  "total residue principal part" "HahnSeries Laurent pole rescaling" "skein lasagna"]
+def UniversalSweepFrickeAndGlobalLaurentPoleElimination : Prop :=
+  (∀ (G A : Type) [Group G] [CommRing A] (S : SweepTraceAlgebra G A) (a b : G),
+    S.det (a * b) = S.det a * S.det b ∧
+      FrickeEq9 (S.paired a) (S.paired b)
+        (S.paired (a * b * a⁻¹ * b⁻¹)) (S.paired (a * b))) ∧
+  (∀ (R : Type) [CommRing R] (D : Polynomial R), D.Monic →
+    ∀ (a : ℕ) (F₁ F₂ : Polynomial R),
+      (∀ k : ℕ, k < a * D.natDegree →
+        totalResidue D a (Polynomial.X ^ k * F₁) =
+          totalResidue D a (Polynomial.X ^ k * F₂)) →
+      F₁ %ₘ (D ^ a) = F₂ %ₘ (D ^ a)) ∧
+  (∀ (F 𝒪 L : Type) [Field F] [CharZero F] [CommRing 𝒪] [Field L] [Algebra F L]
+    (π : 𝒪 →+* L) (fT₀ fT₁ fT₂ fT₃ fP03 fP12 : HahnSeries ℤ 𝒪),
+    FrickeEq9 fT₀ fT₁ fT₀ fP03 →
+    FrickeEq9 fT₂ fT₃ fT₁ fP12 →
+    (∀ m : ℤ, 0 < m →
+      π (fT₀.coeff m) = 0 ∧ π (fT₁.coeff m) = 0 ∧ π (fT₂.coeff m) = 0 ∧
+        π (fT₃.coeff m) = 0 ∧ π (fP03.coeff m) = 0 ∧ π (fP12.coeff m) = 0) →
+    AlgebraicIndependent F
+      ![π (fT₀.coeff 0), π (fT₁.coeff 0), π (fT₂.coeff 0), π (fT₃.coeff 0)] →
+    ∀ k : ℕ, 1 ≤ k →
+      π (fT₀.coeff (-(k : ℤ))) = 0 ∧ π (fT₁.coeff (-(k : ℤ))) = 0 ∧
+      π (fT₂.coeff (-(k : ℤ))) = 0 ∧ π (fT₃.coeff (-(k : ℤ))) = 0 ∧
+      π (fP03.coeff (-(k : ℤ))) = 0 ∧ π (fP12.coeff (-(k : ℤ))) = 0)
+
+theorem universalSweepFrickeAndGlobalLaurentPoleElimination_proved :
+    UniversalSweepFrickeAndGlobalLaurentPoleElimination :=
+  ⟨fun _ _ _ _ S a b => ⟨S.det_mul a b, S.paired_commutator_frickeEq9 a b⟩,
+   fun _ _ _ hD _ _ _ hmom => principal_part_eq_of_totalResidue_mul_pow_eq hD hmom,
+   fun _ _ _ _ _ _ _ _ π _ _ _ _ _ _ h03 h12 hpos hind =>
+     global_four_polygon_rescaled_laurent_no_poles π h03 h12 hpos hind⟩
 
 /-- **The 4-Dimensional Smooth Poincaré Conjecture (SPC4)**:
 every Hausdorff topological 4-manifold `M` equipped with a `C^∞` smooth structure that is homotopy
