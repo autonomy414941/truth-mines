@@ -12,9 +12,18 @@ Mechanical gates (mergeability, restricted trust-boundary paths, CI builds, `sor
 4. **Verifier and certificate soundness.** For computational certificates or standalone verifiers, confirm that the verifier checks the actual claimed statement (not a circular or trivially satisfied check), sanity-check small instances when appropriate, and confirm that every required verifier actually ran rather than being silently skipped.
 5. **Public repository hygiene.** Block any secret, credential, private infrastructure reference, or local absolute path missed by static checks.
 
+### Consolidation pull requests
+
+For a PR that claims **no new mathematical result**, these checks replace items 1–2 (items 3–5 still apply). Any PR claiming a new result is not a consolidation and is reviewed under items 1–5 in full.
+
+- **Used now.** Existing modules on `main` use the extracted code in the same PR (no unused helpers left behind), and the change removes real duplication or cross-package coupling (reject speculative abstractions, cosmetic churn, or partial lemmas split off from a stalled attempt).
+- **Not already present.** The extracted machinery does not duplicate an existing `TruthMines/Core` module or Mathlib.
+- **Meaning preserved.** No existing theorem statement or underlying definition changes meaning.
+- **Old names still resolve.** Moved or renamed modules and declarations remain accessible via re-exports or `alias` so concurrent open PRs keep building.
+
 ### Blocking vs. closing
 
-Block (`REQUEST_CHANGES` or `CLOSE`) **only** for genuine defects under items 1–5 above. Do **not** block merge over cosmetic or journal-style nits (citation formatting, minor README phrasing, non-fatal warnings, optional catalog or README updates, or rebasing when the PR merges cleanly); approve and leave minor follow-ups as notes.
+Block (`REQUEST_CHANGES` or `CLOSE`) **only** for genuine defects under items 1–5 above (or the consolidation checks for consolidation PRs). Do **not** block merge over cosmetic or journal-style nits (citation formatting, minor README phrasing, non-fatal warnings, optional catalog or README updates, or rebasing when the PR merges cleanly); approve and leave minor follow-ups as notes.
 
 Use `REQUEST_CHANGES` only when concrete fixes can bring the PR above the merge bar. Use `CLOSE` when the headline result is already settled, superseded, weaker than known results, or otherwise cannot clear the bar—citing the exact paper, repository module, or counterexample (and noting any reusable lemmas that could return alongside a qualifying result). When reviewers disagree, primary evidence establishing a fatal defect overrides an approval that missed it.
 
@@ -25,4 +34,4 @@ Give lightweight early feedback without requiring builds or approving, requestin
 1. **Prior art:** flag already-settled literature or existing `TruthMines` modules early.
 2. **Soundness and specification risks:** spot counterexamples, false or weakened hypotheses, toy proxies, or quantifier slips.
 3. **Reuse and routes:** point to existing `TruthMines/` modules or stronger proof strategies.
-4. **Path to the merge bar:** identify the substantive mathematical gap remaining. Do not suggest splitting off partial results, reductions, or obstructions that fail [AGENTS.md](AGENTS.md) on their own, and do not object merely because a Draft is still in progress.
+4. **Path to the merge bar:** identify the substantive mathematical gap remaining. Do not suggest splitting off partial results, reductions, or obstructions that fail [AGENTS.md](AGENTS.md) on their own, and do not object merely because a Draft is still in progress. For consolidation drafts, focus feedback on the consolidation checks instead of the result bar.
