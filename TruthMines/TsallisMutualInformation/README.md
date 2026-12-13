@@ -1,58 +1,23 @@
-# Order-1/2 Tsallis Mutual Information and Unbalanced Courtade–Kumar Campaign
+# Order-1/2 Tsallis Mutual Information Campaign (`Conjecture 3.11` of `arXiv:2612.11578`)
 
-## Target Problem
+## Problem Statement and Prior-Art Boundary
 
-**Conjecture 3.11** of Javanmard, Mirrokni, and Woodruff (*q-Stability and Tsallis Entropy Bounds for Boolean Functions*, `arXiv:2612.11578`, December 2026):
+**Conjecture 3.11** of Javanmard, Mirrokni, and Woodruff (*A Proof of the Symmetric q-Stability Conjecture for Boolean Functions on [1/2, 9]*, `arXiv:2612.11578`, December 2026):
 
-Let $\iota$ be any finite coordinate set, $\rho \in [-1, 1]$, $d(\rho) := \frac{1 - |\rho|}{2}$, and $b(p) := 2(\sqrt{p} + \sqrt{1 - p} - 1)$ be the binary order-$1/2$ Tsallis entropy on $[0, 1]$. For every arbitrary-bias Boolean function $g : (\iota \to \mathrm{Bool}) \to \{0, 1\}$,
+For any finite coordinate set $\iota$, correlation $\rho \in [-1, 1]$, crossover probability $d(\rho) := \frac{1 - |\rho|}{2}$, binary order-$1/2$ Tsallis entropy $b(p) := 2(\sqrt{p} + \sqrt{1 - p} - 1)$, and arbitrary-bias Boolean function $g : (\iota \to \mathrm{Bool}) \to \{0, 1\}$ ($f = 2g - 1 \in \{-1, 1\}$),
 
-$$I_{1/2}^{\mathrm{Tsallis}}(g(X); Y) := b(\mathbb{E}[g]) - \mathbb{E}[b(T_\rho g)] \le b(1/2) - b(d(\rho)),$$
+$$I_{1/2}^{\mathrm{Tsallis}}(g(X); Y) := b(\mathbb{E}[g]) - \mathbb{E}[b(T_\rho g)] \le b(1/2) - b(d(\rho)) \iff D(\mathbb{E}[f]) - \mathbb{E}[D(T_\rho f)] \le \sqrt{2} - D(\rho),$$
 
-with equality for $0 < |\rho| < 1$ if and only if $g$ is a coordinate dictator or anti-dictator. Equivalently, for $f = 2g - 1 \in \{-1, 1\}$ and $D(t) := \sqrt{1 + \sqrt{1 - t^2}}$,
+with **strict equality for $0 < |\rho| < 1$ if and only if $g$ is a coordinate dictator or anti-dictator**.
 
-$$D(\mathbb{E}[f]) - \mathbb{E}[D(T_\rho f)] \le \sqrt{2} - D(\rho).$$
+### Prior Literature vs. New Mathematical Advances in This Campaign
+* **Known prior art**:
+  1. The General Unbalanced Courtade–Kumar inequality $I(g(X); Y) \le \ln 2 - h_2(d(\rho))$ is known in the literature (Samorodnitsky `[26]`; Eldan–Mikulincer–Raghavendra; cited as Theorem 3.3 of `arXiv:2612.11578`). Here it appears solely as a machine-checked corollary of our relative-convexity factorization $h_2 = \Psi \circ s_1$ (Lemma 3.8).
+  2. Theorem 3.10 of `arXiv:2612.11578` proved Conjecture 3.11 only in the high-correlation regime **$|\rho| \ge 9/10$** via the Gaussian isoperimetric lower profile $S_{\mathrm{iso}}$.
+* **Genuinely open target & Phase 2 advance**:
+  Conjecture 3.11 is **open in the literature for all $0 < |\rho| < 9/10$**. In Phase 2, we break below the $|\rho| = 9/10$ barrier all the way down to **$|\rho| = 5/7 \approx 0.714285 < 3/4 = 0.75$** (`HighCorrelation/{Cells,ClosureCerts,BaseCerts}.lean` + `HighCorrelation.lean`) by subdividing bands `3` and `4` ($D(|\rho|) \in [1.2000, 1.3050]$) into five sub-cells (`hcCell 3 .. hcCell 8`) with refitted degree-14 asymmetric profiles whose dual-symmetrized even parts $S_{\mathrm{even}}(c, m)$ simultaneously satisfy `(S2)` profile positivity, `(S3)` Bernstein closure on $\Omega$, `(S4)` 3-coordinate interval base positivity, and the Proposition A.1 cap $(r_1 - 1)(1 - S_{\mathrm{even}}(c, m)) \le \sqrt{2} - D(m)$ (`certCap_0..8`), while tracking **full strict order-$1/2$ Tsallis dictator uniqueness** via `strict_profile_criterion_implies_conjecture` and `DDeficit_lt_of_anchor_and_dissipation` in `Reductions.lean`.
 
-By **Lemma 3.8** of `arXiv:2612.11578`, binary Shannon entropy $h_2(p) = -p \ln p - (1 - p) \ln(1 - p)$ factors as $h_2(p) = \Psi(s_1(p))$ for a strictly increasing and strictly convex function $\Psi : [0, \sqrt{2} - 1] \to [0, \ln 2]$, where $s_1(p) = b(p)/2$. Consequently, Conjecture 3.11 strictly dominates the **General Unbalanced Courtade–Kumar Theorem**
+## Remaining Relay Roadmap (Phase 3)
 
-$$I(g(X); Y) := h_2(\mathbb{E}[g]) - \mathbb{E}[h_2(T_\rho g)] \le \ln 2 - h_2(d(\rho))$$
-
-across all biases and correlations $\rho \in [-1, 1]$ and yields a self-contained pure-kernel Lean 4 proof of unbalanced Courtade–Kumar with strict dictator uniqueness.
-
-## Phase 1 Machine-Checked Architecture (`0 sorry`, `0 native_decide`)
-
-### Shared Discrete Harmonic Analysis Core (`TruthMines/Core/BooleanAnalysis/`)
-Distilled from `google-research/symmetric-q-stability-lean` (commit `d891d0d792fc`, Apache-2.0; see `TruthMines/Core/NOTICE` and `TruthMines/Core/LICENSE-APACHE`) into pure-Mathlib Lean 4.35.0 modules:
-* `Basic.lean`: Bonami–Beckner noise operator `T`, Walsh–Fourier expansion, Plancherel identity, strict interior contraction `abs_T_lt_one_of_not_isConst`, and Parseval second-moment characterization of signed dictators `isDictator_of_E_T_sq_eq`.
-* `HalfStability.lean`: Algebraic and analytic properties of `D`, `s1`, `tsallisHalf`, `phi`, and `omega`, including strict concavity `D_strictConcaveOn`, degree-6 polynomial enclosures `phi_ge_partial` / `phi_le_partial_add_tail`, and quadratic minorant `omega_quadratic_minorant`.
-* `MonotoneCompression.lean`: Arbitrary-bias coordinate polarization `compress`, `compressList`, and reflection rigidity `compression_main`.
-* `ActiveCoordinates.lean`: Active-coordinate set `activeSet`, influence cap `bcap`, domain `InOmega`, and `exists_active_coord_le_bcap` for functions with at least $4$ active coordinates.
-* `Hypercontractivity.lean`: Finite-type hypercube induction `HC.cube_induction`, semigroup law `T_T`, Bonami $L^4$/$L^6$ hypercontractivity, and Rademacher sub-Gaussian double-factorial bounds `E_radSum_pow_le`.
-
-### Campaign Modules (`TruthMines/TsallisMutualInformation/`)
-* `Basic.lean`:
-  * Trusted statements `OrderHalfTsallisMIConjecture`, `SignedOrderHalfTsallisConjecture`, and `UnbalancedCourtadeKumar`, together with the $\{0, 1\} \leftrightarrow \{-1, 1\}$ equivalence `orderHalfTsallisMIConjecture_iff_signed`.
-  * Data-processing nonnegativity `tsallisMI_nonneg`, boundary correlations ($\rho \in \{0, \pm 1\}$), dictator sharpness `tsallisMI_of_isZeroOneDictator`, antipodal/bias/dual symmetries, and the arbitrary-bias monotone nonnegative-mean reduction with strict dictator rigidity `monotone_nonneg_mean_reduction`.
-  * Unconditional extreme-bias theorem `tsallisMI_lt_of_extreme_bias` ($s_1(\mathbb{E}[g]) \le s_1(1/2) - s_1(d(\rho))$) and dimension $\le 1$ theorem `DDeficit_of_card_le_one`.
-* `RelativeConvexity.lean`:
-  * Full Lean 4 proof of **Lemma 3.8** (`binEntropy_eq_Psi_s1`, `Psi_strictMonoOn`, `Psi_strictConvexOn`) via the $D$-coordinate bridge $\Gamma(u) = h_2\bigl(\frac{1 - u\sqrt{2 - u^2}}{2}\bigr)$ on $[1, \sqrt{2}]$ and the strong convexity lower bound $\Gamma''(u) > 2(u^2 - 1) > 0$ (`two_mul_sq_sub_one_lt_GammaDeriv2`).
-  * Pointwise and global deduction of Unbalanced Courtade–Kumar **with automatic strict dictator uniqueness** from the *nonstrict* order-$1/2$ Tsallis bound (`shannonMI_le_and_dictator_of_tsallisMI_le`, `unbalanced_courtade_kumar_of_tsallisMI`), plus unconditional extreme-bias Courtade–Kumar `shannonMI_lt_of_extreme_bias`.
-* `Reductions.lean`:
-  * **High-correlation profile & active-coordinate engine**: `isConst_of_activeSet_empty`, `eq_sgn_of_monotone_card_activeSet_eq_one`, `DDeficit_of_monotone_card_activeSet_le_one`, `monotone_active_split_step`, and Proposition A.1(1) (`profile_criterion_implies_tsallis_and_shannon`).
-  * **Differential Tsallis dissipation engine**: exact correlation derivative `hasDerivAt_E_D_T`, semigroup integration bridge `DDeficit_le_of_differential_dissipation` / `tsallisMI_and_shannonMI_of_differential_dissipation`, unconditional parity bounds `DDeficit_chi_lt`, and strict degree-2 parity dissipation across $r \in (0, 3/4]$ (`parity_two_differential_dissipation`).
-  * **Biased hypercontractivity**: centered $L^4$/$L^6$ noise bounds `centered_T_pow_four_le`, `centered_T_pow_six_le`, and the Sub-Gaussian Level-1 Weight Inequality `level_one_pow_le_of_isZeroOne` ($W_1(2g - 1)^m \le 4^m (2m - 1)!! \, p^{2m - 1}$), eliminating the $p \to 0$ boundary curvature blow-up $-D''(2p - 1) \sim p^{-3/2}$.
-
-## Multi-Turn Relay Roadmap to Ready PR
-
-1. **Phase 2 — High-Correlation Closure $|\rho| \in [3/4, 1]$ via Engine 1**:
-   * Close $|\rho| \in [9/10, 1]$ using the geometric-mean lower profile induction on monotone Boolean functions (`ActiveCoordinates` base $|\mathrm{activeSet}(f)| \le 3$ + inductive split `monotone_active_split_step`) feeding into `profile_criterion_implies_tsallis_and_shannon`.
-   * Close the upper-moderate band $|\rho| \in [3/4, 9/10]$ via asymmetric/dual concave polynomial lower profiles $L_\rho(m)$ satisfying $D(m) - L_\rho(m) \le \sqrt{2} - D(\rho)$ on $m \in [0, 1]$.
-2. **Phase 3 — Low- and Moderate-Correlation Closure $|\rho| \in (0, 3/4]$ via Engine 2**:
-   * Prove the Differential Order-$1/2$ Tsallis Entropy Dissipation Inequality $-\frac{d}{dr}\mathbb{E}[D(T_r f)] \le -D'(r)$ on $r \in (0, 3/4]$ (or direct biased Taylor–hypercontractive deficit closure combining `centered_T_pow_four_le`, `centered_T_pow_six_le`, `level_one_pow_le_of_isZeroOne`, and near-dictator local expansion), then integrate via `DDeficit_le_of_differential_dissipation` and assemble `OrderHalfTsallisMIConjecture` and `UnbalancedCourtadeKumar` unconditionally across all $\rho \in [-1, 1]$.
-
-## Verification
-
-```sh
-lake build TruthMines.TsallisMutualInformation.Basic TruthMines.TsallisMutualInformation.RelativeConvexity TruthMines.TsallisMutualInformation.Reductions
-python3 -E -B tools/verify_lean.py --compiled --require-compiled \
-  $(find TruthMines/Core/BooleanAnalysis TruthMines/TsallisMutualInformation -name '*.lean' | sort)
-```
+1. **Cap-bridge assembly & near-1 tail $|\rho| \in [31/32, 1)$**: connect `certCap_0..8` via `checkPT_sound` and `phi_facts` ($m^2 = 4 w(2-w)(1-w)^2$ on $w = \phi(m) \in [0, 3/10]$) to `strict_profile_criterion_implies_conjecture` on $|\rho| \in [5/7, R_{\mathrm{upper}}]$, and close the near-1 tail $|\rho| \in [31/32, 1)$ via our degree-14 polynomial geometric-mean profile replacing the transcendental $S_{\mathrm{iso}}$ lookup table.
+2. **Moderate and low correlation $|\rho| \in (0, 5/7]$**: combine biased differential continuation / asymmetric profile extensions across $[1/\sqrt{3}, 5/7]$ with hypercontractive $L^4$/$L^6$ and sub-Gaussian level-1 moment dissipation (`centered_T_pow_four_le`, `centered_T_pow_six_le`, `level_one_pow_le_of_isZeroOne`, `DDeficit_lt_of_anchor_and_dissipation`) on $(0, 1/\sqrt{3}]$ (`1/√3 ≈ 0.5773`, `1/√5 ≈ 0.4472`).

@@ -258,6 +258,62 @@ theorem profile_criterion_implies_tsallis_and_shannon {ρ : ℝ} (hρ0 : 0 < |ρ
   obtain ⟨hsh, hdict⟩ := shannonMI_le_and_dictator_of_tsallisMI_le hρ1.le hg hts
   exact ⟨hts, hsh, hdict hρ0 hρ1⟩
 
+
+/-- **Strict Proposition A.1(1) Profile-to-Conjecture-3.11 Criterion with Full Tsallis and Shannon
+Dictator Uniqueness**:
+if at correlation `ρ` (`0 < |ρ| < 1`), a lower profile `L : ℝ → ℝ` satisfies
+1. `L(E[h]) ≤ E[D(T_|ρ| h)]` for every monotone Boolean `h` with `0 ≤ E[h]`,
+2. strict inequality `L(E[h]) < E[D(T_|ρ| h)]` whenever `h` is neither constant nor a dictator, and
+3. the profile cap `D(m) - L(m) ≤ √2 - D(ρ)` for all `m ∈ [0, 1]`,
+then *every* `{0, 1}` Boolean function `g` satisfies Conjecture 3.11 **with strict order-1/2 Tsallis
+dictator/anti-dictator equality characterization** as well as the Unbalanced Courtade–Kumar Theorem
+with strict Shannon dictator/anti-dictator equality characterization. -/
+theorem strict_profile_criterion_implies_conjecture {ρ : ℝ} (hρ0 : 0 < |ρ|) (hρ1 : |ρ| < 1)
+    {L : ℝ → ℝ}
+    (hL_bound : ∀ {h : (ι → Bool) → ℝ}, IsBoolean h → Monotone h → 0 ≤ E h →
+      L (E h) ≤ E (fun x => D (T |ρ| h x)) ∧
+      (¬ IsConst h → ¬ IsDictator h → L (E h) < E (fun x => D (T |ρ| h x))))
+    (hL_cap : ∀ m ∈ Set.Icc (0 : ℝ) 1, D m - L m ≤ Real.sqrt 2 - D ρ)
+    {g : (ι → Bool) → ℝ} (hg : IsZeroOne g) :
+    tsallisMI ρ g ≤ tsallisHalf (1 / 2) - tsallisHalf (bscCrossover ρ) ∧
+    (tsallisMI ρ g = tsallisHalf (1 / 2) - tsallisHalf (bscCrossover ρ) ↔ IsZeroOneDictator g) ∧
+    shannonMI ρ g ≤ Real.log 2 - binEntropy (bscCrossover ρ) ∧
+    (shannonMI ρ g = Real.log 2 - binEntropy (bscCrossover ρ) → IsZeroOneDictator g) := by
+  let f := signedOfZeroOne g
+  have hf : IsBoolean f := isBoolean_signedOfZeroOne_iff.mpr hg
+  have hred := monotone_nonneg_mean_reduction (ρ := ρ) hρ0 hρ1
+    (fun {h} hhB hhM hh0 => by
+      have hh1 : E h ≤ 1 :=
+        (abs_le.mp (abs_E_le_one_of_isBounded (TruthMines.Core.BooleanAnalysis.isBounded_of_isBoolean hhB))).2
+      have hcap := hL_cap (E h) ⟨hh0, hh1⟩
+      rw [← D_abs ρ] at hcap
+      obtain ⟨hbd, hstr⟩ := hL_bound hhB hhM hh0
+      have hle : DDeficit |ρ| h ≤ Real.sqrt 2 - D |ρ| := by
+        unfold DDeficit; linarith
+      refine ⟨hle, fun heq => ?_⟩
+      by_cases hc : IsConst h
+      · exfalso
+        rw [DDeficit_of_isConst |ρ| hc] at heq
+        have hlt : D |ρ| < Real.sqrt 2 := D_lt_sqrt_two (by rwa [abs_abs]) (by rw [abs_abs]; exact hρ1.le)
+        linarith
+      · by_contra hnd
+        have hlt := hstr hc hnd
+        unfold DDeficit at heq
+        linarith) hf
+  have hgU := isUnitBounded_of_isZeroOne hg
+  have hts : tsallisMI ρ g ≤ tsallisHalf (1 / 2) - tsallisHalf (bscCrossover ρ) := by
+    rw [tsallisMI_eq_two_mul_DDeficit hρ1.le hgU, tsallisHalf_half_sub_bscCrossover hρ1.le]
+    linarith [hred.1]
+  have hts_eq : tsallisMI ρ g = tsallisHalf (1 / 2) - tsallisHalf (bscCrossover ρ) ↔
+      IsZeroOneDictator g := by
+    constructor
+    · intro heq
+      rw [tsallisMI_eq_two_mul_DDeficit hρ1.le hgU, tsallisHalf_half_sub_bscCrossover hρ1.le] at heq
+      exact isDictator_signedOfZeroOne_iff.mp (hred.2 (by linarith))
+    · exact tsallisMI_of_isZeroOneDictator hρ1.le
+  obtain ⟨hsh, hsh_dict⟩ := shannonMI_le_and_dictator_of_tsallisMI_le hρ1.le hg hts
+  exact ⟨hts, hts_eq, hsh, hsh_dict hρ0 hρ1⟩
+
 end ActiveCoordinateEngine
 
 /-! ## Part II: Differential Order-1/2 Tsallis Entropy Dissipation Engine -/
@@ -429,6 +485,44 @@ theorem tsallisMI_and_shannonMI_of_differential_dissipation {ρ : ℝ} (hρ0 : 0
   · rwa [abs_of_pos hs0]
 
 /-! ### Unconditional Higher-Degree Parity Bounds and the `r ≤ 3/4` Parity Dissipation Threshold -/
+
+
+/-- **Strict Anchored Differential Dissipation Bridge (Signed Form)**:
+if a non-constant Boolean function `f` satisfies the *strict* order-1/2 Tsallis deficit bound
+`DDeficit r₀ f < √2 - D r₀` at an anchor `0 < r₀ ≤ ρ ≤ 1` together with nonstrict differential
+dissipation `derivD r ≤ E[derivD(T_r f) * TDeriv r f]` on `r ∈ (r₀, ρ)`, then strict inequality
+`DDeficit s f < √2 - D s` persists across all `s ∈ [r₀, ρ]`. -/
+theorem DDeficit_lt_of_anchor_and_dissipation {r₀ ρ : ℝ} (hr₀ : 0 < r₀) (hr₀ρ : r₀ ≤ ρ) (hρ1 : ρ ≤ 1)
+    {f : (ι → Bool) → ℝ} (hf : IsBoolean f) (hnc : ¬ IsConst f)
+    (hanchor : DDeficit r₀ f < Real.sqrt 2 - D r₀)
+    (hdiss : ∀ r ∈ Set.Ioo r₀ ρ, derivD r ≤ E (fun x => derivD (T r f x) * TDeriv r f x))
+    {s : ℝ} (hs : s ∈ Set.Icc r₀ ρ) :
+    DDeficit s f < Real.sqrt 2 - D s := by
+  let G : ℝ → ℝ := fun z => E (fun x => D (T z f x)) - D z
+  have hcontE : Continuous (fun z : ℝ => E (fun x => D (T z f x))) := by
+    unfold E
+    exact (continuous_finsetSum _ fun x _ =>
+      continuous_D.comp (continuous_T_corr f x)).div_const _
+  have hG_cont : ContinuousOn G (Set.Icc r₀ ρ) :=
+    (hcontE.sub continuous_D).continuousOn
+  have hG_deriv : ∀ r ∈ interior (Set.Icc r₀ ρ),
+      HasDerivWithinAt G
+        (E (fun x => derivD (T r f x) * TDeriv r f x) - derivD r)
+        (interior (Set.Icc r₀ ρ)) r := by
+    rw [interior_Icc]
+    intro r hr
+    have hr_abs : |r| < 1 := abs_lt.mpr ⟨by linarith [hr.1], lt_of_lt_of_le hr.2 hρ1⟩
+    exact ((hasDerivAt_E_D_T hr_abs hf hnc).sub (hasDerivAt_D hr_abs)).hasDerivWithinAt
+  have hG_nonneg : ∀ r ∈ interior (Set.Icc r₀ ρ),
+      0 ≤ E (fun x => derivD (T r f x) * TDeriv r f x) - derivD r := by
+    rw [interior_Icc]
+    intro r hr
+    linarith [hdiss r hr]
+  have hmono := monotoneOn_of_hasDerivWithinAt_nonneg (convex_Icc r₀ ρ) hG_cont hG_deriv hG_nonneg
+  have hle := hmono ⟨le_rfl, hr₀ρ⟩ hs hs.1
+  dsimp only [G] at hle
+  unfold DDeficit at hanchor ⊢
+  linarith
 
 omit [Fintype ι] [DecidableEq ι] in
 theorem isBoolean_chi (S : Finset ι) : IsBoolean (chi S) := by
