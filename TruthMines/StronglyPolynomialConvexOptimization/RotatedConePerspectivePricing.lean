@@ -387,6 +387,160 @@ theorem rotatedCone_perspective_iff {N : Nat}
     obtain ⟨_, hcone, hbox⟩ := rotatedCone_perspective_backward ATilde g hH hε hp
     exact ⟨s⁻¹ • ξBar, hcone, hbox⟩
 
+
+/-! ## Full Box-and-Threshold Calibrated Label Test and Bounded-Polyhedron Perspective QP -/
+
+/-- Row-combination linear map `ξ = (v, λ) ↦ ξ B` from `K^N × K` into paired slots `Fin N ⊕ Fin N → K`. -/
+def rowComb {N : Nat} (B : Matrix (Fin (N + 1)) (Fin N ⊕ Fin N) K) :
+    ((Fin N → K) × K) →ₗ[K] (Fin N ⊕ Fin N → K) where
+  toFun ξ s := (∑ r : Fin N, ξ.1 r * B r.castSucc s) + ξ.2 * B (Fin.last N) s
+  map_add' ξ₁ ξ₂ := by
+    funext s
+    simp only [Prod.fst_add, Prod.snd_add, Pi.add_apply, add_mul, Finset.sum_add_distrib]
+    ring
+  map_smul' c ξ := by
+    funext s
+    simp only [Prod.smul_fst, Prod.smul_snd, Pi.smul_apply, smul_eq_mul, RingHom.id_apply,
+      mul_add, Finset.mul_sum, mul_assoc]
+
+/-- Complete rational-basis label-test candidate set (`\eqref{eq:box}` + `\eqref{eq:rot}` +
+positive-slot threshold `y_{i+} ≥ 1/4` from `quadratic.tex` §6.2):
+`‖ξ‖_∞ ≤ H`, `-ε ≤ (ξ B)_s ≤ 2` for all slots `s`, `(ξ B)_{i+} ≥ 1/4`, and
+`InShiftedRotatedCone ATilde g ε ξ`. -/
+def InLabelTestCandidate {N : Nat} (B : Matrix (Fin (N + 1)) (Fin N ⊕ Fin N) K)
+    (ATilde : Matrix (Fin N) (Fin N) K) (g : ((Fin N → K) × K) →ₗ[K] K)
+    (H ε : K) (i : Fin N) (ξ : (Fin N → K) × K) : Prop :=
+  (∀ r : Fin N, -H ≤ ξ.1 r ∧ ξ.1 r ≤ H) ∧ ξ.2 ≤ H ∧
+    (∀ s : Fin N ⊕ Fin N, -ε ≤ rowComb B ξ s ∧ rowComb B ξ s ≤ 2) ∧
+    (1 / 4 : K) ≤ rowComb B ξ (.inl i) ∧
+    InShiftedRotatedCone ATilde g ε ξ
+
+/-- Perspective-transformed bounded-polyhedron convex-QP label test (`quadratic.tex` §6.2):
+all linear box and threshold inequalities are homogenized by `s = (λ + ε)⁻¹`, leaving a single
+convex quadratic inequality on an explicitly bounded polyhedron. -/
+def InLabelTestPerspectiveQP {N : Nat} (B : Matrix (Fin (N + 1)) (Fin N ⊕ Fin N) K)
+    (ATilde : Matrix (Fin N) (Fin N) K) (g : ((Fin N → K) × K) →ₗ[K] K)
+    (H ε : K) (i : Fin N) (ξBar : (Fin N → K) × K) (s : K) : Prop :=
+  (∀ r : Fin N, -(H * s) ≤ ξBar.1 r ∧ ξBar.1 r ≤ H * s) ∧
+    (∀ sl : Fin N ⊕ Fin N, -(ε * s) ≤ rowComb B ξBar sl ∧ rowComb B ξBar sl ≤ 2 * s) ∧
+    (1 / 4 : K) * s ≤ rowComb B ξBar (.inl i) ∧
+    InPerspectiveRotatedQP ATilde g H ε ξBar s
+
+/-- Non-triviality: because of the label threshold `(ξ B)_{i+} ≥ 1/4`, `ξ = 0` is never a label-test
+candidate. -/
+theorem zero_not_inLabelTestCandidate {N : Nat} (B : Matrix (Fin (N + 1)) (Fin N ⊕ Fin N) K)
+    (ATilde : Matrix (Fin N) (Fin N) K) (g : ((Fin N → K) × K) →ₗ[K] K)
+    (H ε : K) (i : Fin N) :
+    ¬ InLabelTestCandidate B ATilde g H ε i (0 : (Fin N → K) × K) := by
+  intro h
+  have hthresh := h.2.2.2.1
+  rw [map_zero] at hthresh
+  change (1 / 4 : K) ≤ 0 at hthresh
+  norm_num at hthresh
+
+/-- Convexity of the complete box-and-threshold label-test candidate set over `K`. -/
+theorem inLabelTestCandidate_convex_comb {N : Nat}
+    (B : Matrix (Fin (N + 1)) (Fin N ⊕ Fin N) K)
+    {ATilde : Matrix (Fin N) (Fin N) K} (hSymm : ATilde.IsSymm) (hPSD : IsMonotoneMatrix ATilde)
+    (g : ((Fin N → K) × K) →ₗ[K] K) {H ε : K} (hε : 0 ≤ ε) (i : Fin N)
+    {ξ₁ ξ₂ : (Fin N → K) × K}
+    (h₁ : InLabelTestCandidate B ATilde g H ε i ξ₁)
+    (h₂ : InLabelTestCandidate B ATilde g H ε i ξ₂)
+    {t s : K} (ht : 0 ≤ t) (hs : 0 ≤ s) (hts : t + s = 1) :
+    InLabelTestCandidate B ATilde g H ε i (t • ξ₁ + s • ξ₂) := by
+  rcases h₁ with ⟨hv₁, hlamH₁, hbox₁, hthr₁, hcone₁⟩
+  rcases h₂ with ⟨hv₂, hlamH₂, hbox₂, hthr₂, hcone₂⟩
+  refine ⟨fun r => ?_, ?_, fun sl => ?_, ?_,
+    inShiftedRotatedCone_convex_comb hSymm hPSD g hε hcone₁ hcone₂ ht hs hts⟩
+  · obtain ⟨hl₁, hu₁⟩ := hv₁ r
+    obtain ⟨hl₂, hu₂⟩ := hv₂ r
+    simp only [Prod.fst_add, Prod.smul_fst, Pi.add_apply, Pi.smul_apply, smul_eq_mul]
+    exact ⟨by nlinarith, by nlinarith⟩
+  · simp only [Prod.snd_add, Prod.smul_snd, smul_eq_mul]
+    have hH0 : 0 ≤ H := hcone₁.1.trans hlamH₁
+    nlinarith
+  · obtain ⟨hl₁, hu₁⟩ := hbox₁ sl
+    obtain ⟨hl₂, hu₂⟩ := hbox₂ sl
+    rw [map_add, map_smul, map_smul]
+    simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul]
+    exact ⟨by nlinarith, by nlinarith⟩
+  · rw [map_add, map_smul, map_smul]
+    simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul]
+    nlinarith
+
+/-- Explicit polyhedral boundedness of `(ξBar, s)` in `InLabelTestPerspectiveQP`:
+`(H + ε)⁻¹ ≤ s ≤ ε⁻¹`, `0 ≤ λBar ≤ 1`, and `|vBar_r| ≤ H * ε⁻¹` for all `r`. -/
+theorem inLabelTestPerspectiveQP_bounded {N : Nat}
+    (B : Matrix (Fin (N + 1)) (Fin N ⊕ Fin N) K)
+    (ATilde : Matrix (Fin N) (Fin N) K) (g : ((Fin N → K) × K) →ₗ[K] K)
+    {H ε : K} (hH : 0 ≤ H) (hε : 0 < ε) {i : Fin N}
+    {ξBar : (Fin N → K) × K} {s : K}
+    (hp : InLabelTestPerspectiveQP B ATilde g H ε i ξBar s) :
+    (H + ε)⁻¹ ≤ s ∧ s ≤ ε⁻¹ ∧ (0 ≤ ξBar.2 ∧ ξBar.2 ≤ 1) ∧
+      ∀ r : Fin N, -(H * ε⁻¹) ≤ ξBar.1 r ∧ ξBar.1 r ≤ H * ε⁻¹ := by
+  rcases hp with ⟨hvBar, _, _, hs_ge, hlam0, hnorm, _, _⟩
+  have hs_pos : 0 < s := (inv_pos.mpr (by linarith)).trans_le hs_ge
+  have hs_le : s ≤ ε⁻¹ := by
+    calc
+      s = ε⁻¹ * (ε * s) := by field_simp [hε.ne']
+      _ ≤ ε⁻¹ * 1 := mul_le_mul_of_nonneg_left (by linarith) (inv_nonneg.mpr hε.le)
+      _ = ε⁻¹ := mul_one _
+  have hHs_le : H * s ≤ H * ε⁻¹ := mul_le_mul_of_nonneg_left hs_le hH
+  refine ⟨hs_ge, hs_le, ⟨hlam0, by nlinarith⟩, fun r => ?_⟩
+  obtain ⟨hl, hu⟩ := hvBar r
+  exact ⟨by linarith, by linarith⟩
+
+/-- **Complete Constrained Label-Test Perspective Equivalence (`quadratic.tex`, §6.2)**:
+For `0 ≤ H` and `0 < ε`, the rational-basis label test `InLabelTestCandidate B ATilde g H ε i` is
+satisfiable if and only if the bounded-polyhedron single-quadratic-inequality convex QP
+`InLabelTestPerspectiveQP B ATilde g H ε i` is satisfiable. -/
+theorem labelTestCandidate_perspective_iff {N : Nat}
+    (B : Matrix (Fin (N + 1)) (Fin N ⊕ Fin N) K)
+    (ATilde : Matrix (Fin N) (Fin N) K) (g : ((Fin N → K) × K) →ₗ[K] K)
+    {H ε : K} (hH : 0 ≤ H) (hε : 0 < ε) (i : Fin N) :
+    (∃ ξ : (Fin N → K) × K, InLabelTestCandidate B ATilde g H ε i ξ) ↔
+      ∃ (ξBar : (Fin N → K) × K) (s : K),
+        InLabelTestPerspectiveQP B ATilde g H ε i ξBar s := by
+  constructor
+  · rintro ⟨ξ, hv, hlamH, hbox, hthr, hcone⟩
+    let s : K := (ξ.2 + ε)⁻¹
+    have hs_pos : 0 < s := inv_pos.mpr (by linarith [hcone.1])
+    have hp := (rotatedCone_perspective_forward ATilde g hH hε hcone hlamH).1
+    refine ⟨s • ξ, s, fun r => ?_, fun sl => ?_, ?_, hp⟩
+    · obtain ⟨hl, hu⟩ := hv r
+      simp only [Prod.smul_fst, Pi.smul_apply, smul_eq_mul]
+      exact ⟨by nlinarith, by nlinarith⟩
+    · obtain ⟨hl, hu⟩ := hbox sl
+      rw [map_smul]
+      simp only [Pi.smul_apply, smul_eq_mul]
+      exact ⟨by nlinarith, by nlinarith⟩
+    · rw [map_smul]
+      simp only [Pi.smul_apply, smul_eq_mul]
+      nlinarith
+  · rintro ⟨ξBar, s, hvBar, hboxBar, hthrBar, hp⟩
+    obtain ⟨hs_pos, hcone, hlamH⟩ := rotatedCone_perspective_backward ATilde g hH hε hp
+    have hsinv_pos : 0 < s⁻¹ := inv_pos.mpr hs_pos
+    refine ⟨s⁻¹ • ξBar, fun r => ?_, hlamH, fun sl => ?_, ?_, hcone⟩
+    · obtain ⟨hl, hu⟩ := hvBar r
+      simp only [Prod.smul_fst, Pi.smul_apply, smul_eq_mul]
+      have hl' := mul_le_mul_of_nonneg_left hl hsinv_pos.le
+      have hu' := mul_le_mul_of_nonneg_left hu hsinv_pos.le
+      have hHs : s⁻¹ * (H * s) = H := by field_simp [hs_pos.ne']
+      exact ⟨by linarith, by linarith⟩
+    · obtain ⟨hl, hu⟩ := hboxBar sl
+      rw [map_smul]
+      simp only [Pi.smul_apply, smul_eq_mul]
+      have hl' := mul_le_mul_of_nonneg_left hl hsinv_pos.le
+      have hu' := mul_le_mul_of_nonneg_left hu hsinv_pos.le
+      have hεs : s⁻¹ * (ε * s) = ε := by field_simp [hs_pos.ne']
+      have h2s : s⁻¹ * (2 * s) = 2 := by field_simp [hs_pos.ne']
+      exact ⟨by linarith, by linarith⟩
+    · rw [map_smul]
+      simp only [Pi.smul_apply, smul_eq_mul]
+      have h' := mul_le_mul_of_nonneg_left hthrBar hsinv_pos.le
+      have hqs : s⁻¹ * ((1 / 4 : K) * s) = (1 / 4 : K) := by field_simp [hs_pos.ne']
+      linarith
+
 end OrderedField
 
 end TruthMines.StronglyPolynomialConvexOptimization

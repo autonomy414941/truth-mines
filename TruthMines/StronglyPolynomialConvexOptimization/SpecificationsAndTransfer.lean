@@ -654,77 +654,77 @@ theorem orderedFieldLP_descent_of_extension (f : K →+* L) (hf : StrictMono f)
   rw [← hmap (Fin.last k), normalizedLPFeasibilityOutput_map_iff f hf] at hout
   exact ⟨t, ht, hout⟩
 
-/-- **Ordered-Field Monotone LCP Descent (`quadratic.tex` §6.3, using `isMonotoneMatrix_map_iff`)**:
+/-- **Ordered-Field Monotone LCP Descent (`quadratic.tex` §6.3, preserving step bound `k ≤ B`)**:
 Matrix monotonicity of `M` over `K` automatically persists to `M.map f` over `L`, and any `k`-step
-execution of a uniform LCP solver over `L` descends to a `k`-step execution over `K` producing a
-valid `MonotoneLCPOutput M q` in `K`. -/
+execution (`k ≤ B`) of a uniform LCP solver over `L` descends to an identical-length `k`-step
+execution (`k ≤ B`) over `K` producing a valid `MonotoneLCPOutput M q` in `K`. -/
 theorem orderedFieldMonotoneLCP_descent_of_extension (f : K →+* L) (hf : StrictMono f)
-    (p : Program) {N : Nat} {M : Matrix (Fin N) (Fin N) K} (hM : IsMonotoneMatrix M)
+    (p : Program) {N B : Nat} {M : Matrix (Fin N) (Fin N) K} (hM : IsMonotoneMatrix M)
     (q : Fin N → K)
     (hL : IsMonotoneMatrix (M.map f) →
       ∃ (k : Nat) (u : Fin (k + 1) → State L),
-        Trace p (start [N] (lcpInput (M.map f) (f ∘ q))) k u ∧
+        Trace p (start [N] (lcpInput (M.map f) (f ∘ q))) k u ∧ k ≤ B ∧
         MonotoneLCPOutput (M.map f) (f ∘ q) (u (Fin.last k))) :
     ∃ (k : Nat) (t : Fin (k + 1) → State K),
-      Trace p (start [N] (lcpInput M q)) k t ∧
+      Trace p (start [N] (lcpInput M q)) k t ∧ k ≤ B ∧
       MonotoneLCPOutput M q (t (Fin.last k)) := by
-  obtain ⟨k, u, htrace, hout⟩ := hL ((isMonotoneMatrix_map_iff f hf M).mpr hM)
+  obtain ⟨k, u, htrace, hkB, hout⟩ := hL ((isMonotoneMatrix_map_iff f hf M).mpr hM)
   have hstart : start [N] (lcpInput (M.map f) (f ∘ q)) =
       mapState f (start [N] (lcpInput M q)) := by
     rw [mapState_start, lcpInput_map]
   rw [hstart] at htrace
   obtain ⟨t, ht, hmap⟩ := descends_trace f hf p (start [N] (lcpInput M q)) htrace
   rw [← hmap (Fin.last k), monotoneLCPOutput_map_iff f hf] at hout
-  exact ⟨k, t, ht, hout⟩
+  exact ⟨k, t, ht, hkB, hout⟩
 
-/-- **Ordered-Field Affine VI Descent (`quadratic.tex` §6.3)**:
-Monotonicity of `G` persists to `G.map f`, and any `k`-step execution of a uniform AVI solver over
-`L` descends identically to `K`. -/
+/-- **Ordered-Field Affine VI Descent (`quadratic.tex` §6.3, preserving step bound `k ≤ B`)**:
+Monotonicity of `G` persists to `G.map f`, and any `k`-step execution (`k ≤ B`) of a uniform AVI
+solver over `L` descends with identical step count `k ≤ B` to `K`. -/
 theorem orderedFieldAffineVI_descent_of_extension (f : K →+* L) (hf : StrictMono f)
-    (p : Program) {m d : Nat} (A : Matrix (Fin m) (Fin d) K) (b : Fin m → K)
+    (p : Program) {m d B : Nat} (A : Matrix (Fin m) (Fin d) K) (b : Fin m → K)
     {G : Matrix (Fin d) (Fin d) K} (hG : IsMonotoneMatrix G) (c : Fin d → K)
     (hL : IsMonotoneMatrix (G.map f) →
       ∃ (k : Nat) (u : Fin (k + 1) → State L),
-        Trace p (start [m, d] (qpInput (A.map f) (f ∘ b) (G.map f) (f ∘ c))) k u ∧
+        Trace p (start [m, d] (qpInput (A.map f) (f ∘ b) (G.map f) (f ∘ c))) k u ∧ k ≤ B ∧
         AffineVIOutput (A.map f) (f ∘ b) (G.map f) (f ∘ c) (u (Fin.last k))) :
     ∃ (k : Nat) (t : Fin (k + 1) → State K),
-      Trace p (start [m, d] (qpInput A b G c)) k t ∧
+      Trace p (start [m, d] (qpInput A b G c)) k t ∧ k ≤ B ∧
       AffineVIOutput A b G c (t (Fin.last k)) := by
-  obtain ⟨k, u, htrace, hout⟩ := hL ((isMonotoneMatrix_map_iff f hf G).mpr hG)
+  obtain ⟨k, u, htrace, hkB, hout⟩ := hL ((isMonotoneMatrix_map_iff f hf G).mpr hG)
   have hstart : start [m, d] (qpInput (A.map f) (f ∘ b) (G.map f) (f ∘ c)) =
       mapState f (start [m, d] (qpInput A b G c)) := by
     rw [mapState_start, qpInput_map]
   rw [hstart] at htrace
   obtain ⟨t, ht, hmap⟩ := descends_trace f hf p (start [m, d] (qpInput A b G c)) htrace
   rw [← hmap (Fin.last k), affineVIOutput_map_iff f hf] at hout
-  exact ⟨k, t, ht, hout⟩
+  exact ⟨k, t, ht, hkB, hout⟩
 
-/-- **Ordered-Field Convex QP Descent (`quadratic.tex` §6.3)**:
-Symmetry and positive semidefiniteness of `G` persist to `G.map f`, and any `k`-step execution of a
-uniform Convex QP solver over `L` descends identically to `K`. -/
+/-- **Ordered-Field Convex QP Descent (`quadratic.tex` §6.3, preserving step bound `k ≤ B`)**:
+Symmetry and positive semidefiniteness of `G` persist to `G.map f`, and any `k`-step execution
+(`k ≤ B`) of a uniform Convex QP solver over `L` descends with identical step count `k ≤ B` to `K`. -/
 theorem orderedFieldConvexQP_descent_of_extension (f : K →+* L) (hf : StrictMono f)
-    (p : Program) {m d : Nat} (A : Matrix (Fin m) (Fin d) K) (b : Fin m → K)
+    (p : Program) {m d B : Nat} (A : Matrix (Fin m) (Fin d) K) (b : Fin m → K)
     {G : Matrix (Fin d) (Fin d) K} (hSymm : G.IsSymm) (hPSD : IsMonotoneMatrix G)
     (c : Fin d → K)
     (hL : (G.map f).IsSymm → IsMonotoneMatrix (G.map f) →
       ∃ (k : Nat) (u : Fin (k + 1) → State L),
-        Trace p (start [m, d] (qpInput (A.map f) (f ∘ b) (G.map f) (f ∘ c))) k u ∧
+        Trace p (start [m, d] (qpInput (A.map f) (f ∘ b) (G.map f) (f ∘ c))) k u ∧ k ≤ B ∧
         ConvexQPOutput (A.map f) (f ∘ b) (G.map f) (f ∘ c) (u (Fin.last k))) :
     ∃ (k : Nat) (t : Fin (k + 1) → State K),
-      Trace p (start [m, d] (qpInput A b G c)) k t ∧
+      Trace p (start [m, d] (qpInput A b G c)) k t ∧ k ≤ B ∧
       ConvexQPOutput A b G c (t (Fin.last k)) := by
   have hSymmL : (G.map f).IsSymm := by
     ext i j
     have := congrFun (congrFun hSymm.eq i) j
     exact congrArg f (by simpa [Matrix.transpose_apply] using this)
-  obtain ⟨k, u, htrace, hout⟩ := hL hSymmL ((isMonotoneMatrix_map_iff f hf G).mpr hPSD)
+  obtain ⟨k, u, htrace, hkB, hout⟩ := hL hSymmL ((isMonotoneMatrix_map_iff f hf G).mpr hPSD)
   have hstart : start [m, d] (qpInput (A.map f) (f ∘ b) (G.map f) (f ∘ c)) =
       mapState f (start [m, d] (qpInput A b G c)) := by
     rw [mapState_start, qpInput_map]
   rw [hstart] at htrace
   obtain ⟨t, ht, hmap⟩ := descends_trace f hf p (start [m, d] (qpInput A b G c)) htrace
   rw [← hmap (Fin.last k), convexQPOutput_map_iff f hf] at hout
-  exact ⟨k, t, ht, hout⟩
+  exact ⟨k, t, ht, hkB, hout⟩
 
 end FieldDescent
 
@@ -1105,5 +1105,79 @@ theorem stronglyPolynomialRealMonotoneLCP_of_orderedField
     StronglyPolynomialRealMonotoneLCP := by
   obtain ⟨p, c, e, hp⟩ := h
   exact ⟨p, c, e, hp ℝ⟩
+
+
+/-- **Strongly Polynomial Rational Linear Feasibility (`Theorem 1.1` over `ℚ`)**:
+One uniform `OrderedFieldRAM` program decides rational linear feasibility `A x ≤ b` in `poly(m + d)`
+steps and polynomial bit size. -/
+def StronglyPolynomialRationalLPFeasibility : Prop :=
+  ∃ (p : Program) (c e bC bE : Nat),
+    ∀ (m d : Nat), 0 < m → 0 < d →
+      ∀ (A : Matrix (Fin m) (Fin d) ℚ) (b : Fin m → ℚ),
+        ∃ (k : Nat) (t : Fin (k + 1) → State ℚ),
+          Trace p (start [m, d] (lpInput A b)) k t ∧
+          k ≤ polyBound c e (m + d) ∧
+          (∀ i, scalarBound (polyBound bC bE (totalBits (lpInput A b))) (t i)) ∧
+          LPFeasibilityOutput A b (t (Fin.last k))
+
+/-- **Strongly Polynomial Ordered-Field Linear Optimization (`Corollary 1.2` over ordered fields)**:
+One uniform `OrderedFieldRAM` program solves linear optimization `max {cᵀ x : A x ≤ b}` in
+`poly(m + d)` steps over every ordered field `K : Type`. -/
+def StronglyPolynomialOrderedFieldLPOptimization : Prop :=
+  ∃ (p : Program) (c e : Nat),
+    ∀ (K : Type) [Field K] [LinearOrder K] [IsStrictOrderedRing K],
+      ∀ (m d : Nat), 0 < m → 0 < d →
+        ∀ (A : Matrix (Fin m) (Fin d) K) (b : Fin m → K) (obj : Fin d → K),
+          ∃ (k : Nat) (t : Fin (k + 1) → State K),
+            Trace p (start [m, d] (lpOptInput A b obj)) k t ∧
+            k ≤ polyBound c e (m + d) ∧
+            LPOptimizationOutput A b obj (t (Fin.last k))
+
+/-- **Strongly Polynomial Rational Monotone Affine Variational Inequalities (`Corollary 6.2(1)` over `ℚ`)**:
+One uniform `OrderedFieldRAM` program solves rational monotone AVIs on `P = {x ∈ ℚ^d : A x ≤ b}` in
+`poly(m + d)` steps and polynomial bit size. -/
+def StronglyPolynomialRationalAffineVI : Prop :=
+  ∃ (p : Program) (c e bC bE : Nat),
+    ∀ (m d : Nat), 0 < m → 0 < d →
+      ∀ (A : Matrix (Fin m) (Fin d) ℚ) (b : Fin m → ℚ)
+        (G : Matrix (Fin d) (Fin d) ℚ) (cVec : Fin d → ℚ),
+        IsMonotoneMatrix G →
+        ∃ (k : Nat) (t : Fin (k + 1) → State ℚ),
+          Trace p (start [m, d] (qpInput A b G cVec)) k t ∧
+          k ≤ polyBound c e (m + d) ∧
+          (∀ i, scalarBound (polyBound bC bE (totalBits (qpInput A b G cVec))) (t i)) ∧
+          AffineVIOutput A b G cVec (t (Fin.last k))
+
+/-- **Strongly Polynomial Ordered-Field Monotone Affine Variational Inequalities
+(`Corollary 6.2(1)` + `§6.3` Ordered-Field Transfer)**:
+One uniform `OrderedFieldRAM` program solves every monotone AVI on `P = {x ∈ K^d : A x ≤ b}` in
+`poly(m + d)` steps over every ordered field `K : Type`. -/
+def StronglyPolynomialOrderedFieldAffineVI : Prop :=
+  ∃ (p : Program) (c e : Nat),
+    ∀ (K : Type) [Field K] [LinearOrder K] [IsStrictOrderedRing K],
+      ∀ (m d : Nat), 0 < m → 0 < d →
+        ∀ (A : Matrix (Fin m) (Fin d) K) (b : Fin m → K)
+          (G : Matrix (Fin d) (Fin d) K) (cVec : Fin d → K),
+          IsMonotoneMatrix G →
+          ∃ (k : Nat) (t : Fin (k + 1) → State K),
+            Trace p (start [m, d] (qpInput A b G cVec)) k t ∧
+            k ≤ polyBound c e (m + d) ∧
+            AffineVIOutput A b G cVec (t (Fin.last k))
+
+/-- **Strongly Polynomial Ordered-Field Convex Quadratic Programming
+(`Corollary 6.2(2)` + `§6.3` Ordered-Field Transfer)**:
+One uniform `OrderedFieldRAM` program solves general convex quadratic programming
+`min {(1/2) xᵀ G x + cᵀ x : A x ≤ b}` in `poly(m + d)` steps over every ordered field `K : Type`. -/
+def StronglyPolynomialOrderedFieldConvexQP : Prop :=
+  ∃ (p : Program) (c e : Nat),
+    ∀ (K : Type) [Field K] [LinearOrder K] [IsStrictOrderedRing K],
+      ∀ (m d : Nat), 0 < m → 0 < d →
+        ∀ (A : Matrix (Fin m) (Fin d) K) (b : Fin m → K)
+          (G : Matrix (Fin d) (Fin d) K) (cVec : Fin d → K),
+          G.IsSymm → IsMonotoneMatrix G →
+          ∃ (k : Nat) (t : Fin (k + 1) → State K),
+            Trace p (start [m, d] (qpInput A b G cVec)) k t ∧
+            k ≤ polyBound c e (m + d) ∧
+            ConvexQPOutput A b G cVec (t (Fin.last k))
 
 end TruthMines.StronglyPolynomialConvexOptimization

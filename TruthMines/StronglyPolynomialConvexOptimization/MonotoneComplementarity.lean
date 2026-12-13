@@ -360,11 +360,28 @@ theorem minimalSupport_monotoneLCP_homogeneous_zero {N : Nat}
   rw [← hsupp_eq] at hp_in₀
   exact hp_not_in' hp_in₀
 
+omit [LinearOrder K] [IsStrictOrderedRing K] in
+/-- Whenever `q ≠ 0` and `α ≠ 0`, the homogenized LCP vector `(z, M z + α q)` is nonzero
+(`quadratic.tex` §6.2 handles `q = 0` separately via `z = w = 0`). -/
+theorem lcpPair_ne_zero_of_q_ne_zero {N : Nat} (M : Matrix (Fin N) (Fin N) K)
+    {q : Fin N → K} (hq : q ≠ 0) (z : Fin N → K) {α : K} (hα : α ≠ 0) :
+    lcpPair (K := K) M q (z, α) ≠ 0 := by
+  intro hzero
+  have hz0 : z = 0 := funext fun i => by
+    have := congrFun hzero (.inl i)
+    simpa [lcpPair] using this
+  apply hq
+  funext i
+  have hr := congrFun hzero (.inr i)
+  rw [hz0] at hr
+  have hmul : α * q i = 0 := by simpa [lcpPair] using hr
+  exact (mul_eq_zero.mp hmul).resolve_left hα
+
 /-- **Minimal-Support LCP Circuit Uniqueness (`quadratic.tex`, §6.2)**:
-If `z₀` is a minimal-combined-support solution of `MonotoneLCPSolution M q`, then the slice of the
-homogenized LCP subspace `W = {(z, M z + α q)}` supported on `supp(z₀, M z₀ + q)` is the
-1-dimensional line spanned by `(z₀, M z₀ + q)`: every `(z, α)` whose image lies in that support
-satisfies `z = α • z₀`. -/
+If `z₀` is a minimal-combined-support solution of `MonotoneLCPSolution M q`, then every `(z, α)`
+whose homogenized image `lcpPair M q (z, α)` is supported inside `supp(z₀, M z₀ + q)` satisfies
+`z = α • z₀` (and when `q ≠ 0`, `lcpPair M q (z₀, 1) ≠ 0` spans a nonzero 1-dimensional circuit
+line on that support; see `minimalSupport_monotoneLCP_circuit_line`). -/
 theorem minimalSupport_monotoneLCP_circuit_unique {N : Nat}
     {M : Matrix (Fin N) (Fin N) K} {q z₀ : Fin N → K}
     (hmin : IsMinimalSupportMonotoneLCPSolution M q z₀)
@@ -386,6 +403,23 @@ theorem minimalSupport_monotoneLCP_circuit_unique {N : Nat}
     simp [hzs, hy₀s]
   have hd0 := minimalSupport_monotoneLCP_homogeneous_zero hmin hdiff_supp
   exact sub_eq_zero.mp hd0
+
+/-- **Nonzero 1D Circuit Line for `q ≠ 0` (`quadratic.tex`, §6.2)**:
+When `q ≠ 0` and `z₀` is a minimal-combined-support LCP solution, `lcpPair M q (z₀, 1)` is nonzero
+and generates every vector `lcpPair M q (z, α)` supported inside `supp(z₀, M z₀ + q)`. -/
+theorem minimalSupport_monotoneLCP_circuit_line {N : Nat}
+    {M : Matrix (Fin N) (Fin N) K} {q z₀ : Fin N → K} (hq : q ≠ 0)
+    (hmin : IsMinimalSupportMonotoneLCPSolution M q z₀) :
+    lcpPair (K := K) M q (z₀, 1) ≠ 0 ∧
+      ∀ (z : Fin N → K) (α : K),
+        Function.support (lcpPair (K := K) M q (z, α)) ⊆
+          Function.support (lcpPair (K := K) M q (z₀, 1)) →
+        z = α • z₀ ∧ lcpPair (K := K) M q (z, α) = α • lcpPair (K := K) M q (z₀, 1) := by
+  refine ⟨lcpPair_ne_zero_of_q_ne_zero M hq z₀ one_ne_zero, fun z α hsupp => ?_⟩
+  have hz : z = α • z₀ := minimalSupport_monotoneLCP_circuit_unique hmin hsupp
+  refine ⟨hz, ?_⟩
+  have hp : (z, α) = α • (z₀, (1 : K)) := by ext <;> simp [hz]
+  rw [hp, map_smul]
 
 /-! ## Mangasarian's Polyhedral Characterization of the Monotone LCP Solution Set -/
 

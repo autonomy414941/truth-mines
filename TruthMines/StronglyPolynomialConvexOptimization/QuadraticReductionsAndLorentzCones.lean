@@ -710,6 +710,306 @@ theorem lorentz_positive_perspective_iff {m k d : Nat} (A : Matrix (Fin m) (Fin 
       have hmul := mul_le_mul_of_nonneg_left hquad (sq_nonneg s⁻¹)
       nlinarith
 
+/-- **Ordered-Field Block-LCP Certificate Exclusion and Linear Feasibility under Frank–Wolfe
+Hypotheses (`Corollary 6.2(2)` compiler invariant)**:
+For symmetric positive semidefinite `G`, whenever `P = {x | A x ≤ b}` contains a feasible point `x₀`
+and admits no quadratic recession ray (`¬ ∃ dir, IsQPRecessionRay A G c dir`), the block monotone
+LCP `(aviBlockMatrix A G, aviBlockVec c b)` has **no** `MonotoneLCPCertificate` (and is therefore
+linearly feasible over `K`). -/
+theorem aviBlockLCP_no_certificate_of_feasible_no_recessionRay {m d : Nat}
+    {A : Matrix (Fin m) (Fin d) K} {b : Fin m → K}
+    {G : Matrix (Fin d) (Fin d) K} (hSymm : G.IsSymm) (hPSD : IsMonotoneMatrix G)
+    {c x₀ : Fin d → K} (hx₀ : A *ᵥ x₀ ≤ b)
+    (hno_ray : ¬ ∃ dir : Fin d → K, IsQPRecessionRay A G c dir) :
+    (¬ ∃ u : Fin (d + (d + m)) → K,
+        MonotoneLCPCertificate (aviBlockMatrix A G) (aviBlockVec c b) u) ∧
+      (∃ z : Fin (d + (d + m)) → K,
+        MonotoneLCPLinearFeasible (aviBlockMatrix A G) (aviBlockVec c b) z) := by
+  classical
+  have hno_cert :
+      ¬ ∃ u : Fin (d + (d + m)) → K,
+        MonotoneLCPCertificate (aviBlockMatrix A G) (aviBlockVec c b) u := by
+    rintro ⟨u, hu0, hMu, hqu⟩
+    let wPos : Fin d → K := unpackPos u
+    let wNeg : Fin d → K := unpackNeg u
+    let ν : Fin m → K := unpackMul u
+    let dir : Fin d → K := wPos - wNeg
+    have hν0 (i : Fin m) : 0 ≤ ν i := hu0 (Fin.natAdd d (Fin.natAdd d i))
+    have hpair (p n : Fin d → K) (lam : Fin m → K)
+        (hp0 : 0 ≤ p) (hn0 : 0 ≤ n) (hlam0 : 0 ≤ lam) :
+        (G *ᵥ dir - A.transpose *ᵥ ν) ⬝ᵥ (p - n) + (A *ᵥ dir) ⬝ᵥ lam ≤ 0 := by
+      let v := packAVI p n lam
+      have hv0 : 0 ≤ v := by
+        intro r
+        change 0 ≤ packAVI p n lam r
+        unfold packAVI
+        refine Fin.addCases (fun i => by simpa using hp0 i)
+          (fun r' => Fin.addCases (fun i => by simpa using hn0 i) (fun k => by simpa using hlam0 k) r') r
+      have hle : v ⬝ᵥ ((aviBlockMatrix A G).transpose *ᵥ u) ≤ 0 := by
+        have hnonpos : ∀ r, v r * ((aviBlockMatrix A G).transpose *ᵥ u) r ≤ 0 := fun r =>
+          mul_nonpos_of_nonneg_of_nonpos (hv0 r) (hMu r)
+        exact Finset.sum_nonpos fun r _ => hnonpos r
+      have hadj : v ⬝ᵥ ((aviBlockMatrix A G).transpose *ᵥ u) = u ⬝ᵥ (aviBlockMatrix A G *ᵥ v) := by
+        rw [Matrix.dotProduct_mulVec, Matrix.vecMul_transpose, dotProduct_comm]
+      have hup : unpackPos v = p := by funext i; simp [v, packAVI, unpackPos]
+      have hun : unpackNeg v = n := by funext i; simp [v, packAVI, unpackNeg]
+      have hum : unpackMul v = lam := by funext k; simp [v, packAVI, unpackMul]
+      rw [hadj, aviBlockMatrix_mulVec, hup, hun, hum] at hle
+      conv_lhs at hle => arg 1; rw [← packAVI_eta u]
+      rw [dotProduct_packAVI] at hle
+      change wPos ⬝ᵥ (G *ᵥ (p - n) + A.transpose *ᵥ lam) +
+          wNeg ⬝ᵥ -(G *ᵥ (p - n) + A.transpose *ᵥ lam) + ν ⬝ᵥ -(A *ᵥ (p - n)) ≤ 0 at hle
+      have h1 :
+          wPos ⬝ᵥ (G *ᵥ (p - n) + A.transpose *ᵥ lam) +
+            wNeg ⬝ᵥ -(G *ᵥ (p - n) + A.transpose *ᵥ lam) =
+            dir ⬝ᵥ (G *ᵥ (p - n)) + dir ⬝ᵥ (A.transpose *ᵥ lam) := by
+        rw [dotProduct_neg, ← sub_eq_add_neg, ← sub_dotProduct, dotProduct_add]
+      have h2 : dir ⬝ᵥ (G *ᵥ (p - n)) = (G *ᵥ dir) ⬝ᵥ (p - n) := by
+        rw [symm_dotProduct_mulVec_comm hSymm dir (p - n), dotProduct_comm]
+      have h3 : dir ⬝ᵥ (A.transpose *ᵥ lam) = (A *ᵥ dir) ⬝ᵥ lam := by
+        rw [Matrix.dotProduct_mulVec, Matrix.vecMul_transpose]
+      have h4 : ν ⬝ᵥ -(A *ᵥ (p - n)) = -((A.transpose *ᵥ ν) ⬝ᵥ (p - n)) := by
+        rw [dotProduct_neg, Matrix.dotProduct_mulVec, ← Matrix.mulVec_transpose]
+      rw [sub_dotProduct]
+      linarith
+    have hGdir_eq : G *ᵥ dir = A.transpose *ᵥ ν := by
+      funext j
+      have he0 : (0 : Fin d → K) ≤ Pi.single j (1 : K) := Pi.single_nonneg.mpr zero_le_one
+      have hpos := hpair (Pi.single j 1) 0 0 he0 le_rfl le_rfl
+      have hneg := hpair 0 (Pi.single j 1) 0 le_rfl he0 le_rfl
+      simp only [sub_zero, zero_sub, dotProduct_zero, add_zero, dotProduct_neg,
+        dotProduct_single, mul_one] at hpos hneg
+      have h1 : (G *ᵥ dir) j - (A.transpose *ᵥ ν) j ≤ 0 := hpos
+      have h2 : -((G *ᵥ dir) j - (A.transpose *ᵥ ν) j) ≤ 0 := hneg
+      linarith
+    have hAdir_le : A *ᵥ dir ≤ 0 := by
+      intro k
+      have he0 : (0 : Fin m → K) ≤ Pi.single k (1 : K) := Pi.single_nonneg.mpr zero_le_one
+      have hk := hpair 0 0 (Pi.single k 1) le_rfl le_rfl he0
+      simpa [dotProduct_single] using hk
+    have hquad_le : dir ⬝ᵥ (G *ᵥ dir) ≤ 0 := by
+      rw [hGdir_eq, Matrix.dotProduct_mulVec, Matrix.vecMul_transpose]
+      exact Finset.sum_nonpos fun k _ => mul_nonpos_of_nonpos_of_nonneg (hAdir_le k) (hν0 k)
+    have hquad0 : dir ⬝ᵥ (G *ᵥ dir) = 0 := le_antisymm hquad_le (hPSD dir)
+    have hGdir0 : G *ᵥ dir = 0 := (symm_quadForm_eq_zero_iff hSymm hPSD dir).mp hquad0
+    have hAν0 : A.transpose *ᵥ ν = 0 := by rw [← hGdir_eq, hGdir0]
+    have hbν_nonneg : 0 ≤ b ⬝ᵥ ν := by
+      have : 0 ≤ (b - A *ᵥ x₀) ⬝ᵥ ν :=
+        dotProduct_nonneg_of_nonneg (fun k => sub_nonneg.mpr (hx₀ k)) hν0
+      have hAxν : (A *ᵥ x₀) ⬝ᵥ ν = 0 := by
+        rw [dotProduct_comm, Matrix.dotProduct_mulVec, ← Matrix.mulVec_transpose, hAν0,
+          zero_dotProduct]
+      rw [sub_dotProduct, hAxν, sub_zero] at this
+      exact this
+    have hqu_decomp : aviBlockVec c b ⬝ᵥ u = c ⬝ᵥ dir + b ⬝ᵥ ν := by
+      conv_lhs => arg 2; rw [← packAVI_eta u]
+      unfold aviBlockVec
+      rw [dotProduct_packAVI, neg_dotProduct]
+      change c ⬝ᵥ wPos + -(c ⬝ᵥ wNeg) + b ⬝ᵥ ν = c ⬝ᵥ (wPos - wNeg) + b ⬝ᵥ ν
+      rw [dotProduct_sub]
+      ring
+    have hcdir_neg : c ⬝ᵥ dir < 0 := by linarith
+    exact hno_ray ⟨dir, hAdir_le, hGdir0, hcdir_neg⟩
+  refine ⟨hno_cert, ?_⟩
+  rcases monotoneLCP_linearFeasible_or_certificate (aviBlockMatrix A G) (aviBlockVec c b) with
+    hfeas | ⟨u, hu, _⟩
+  · exact hfeas
+  · exact False.elim (hno_cert ⟨u, hu⟩)
+
+/-! ### Closed-Polyhedron Three-Regime Single-Lorentz Reduction (`Corollary 6.3` Boundary Case) -/
+
+/-- Closed homogenized polyhedral slice `Q = {(y, s) : 0 ≤ s ∧ A y ≤ s • b ∧ hᵀ y + s h₀ = 1}`
+obtained by relaxing `s > 0` to `s ≥ 0` in `lorentz_positive_perspective_iff`. -/
+def InClosedLorentzSlice {m d : Nat} (A : Matrix (Fin m) (Fin d) K) (b : Fin m → K)
+    (h : Fin d → K) (h₀ : K) (y : Fin d → K) (s : K) : Prop :=
+  0 ≤ s ∧ A *ᵥ y ≤ s • b ∧ h ⬝ᵥ y + s * h₀ = 1
+
+/-- Homogenized squared Euclidean norm `f(y, s) = ‖F y + s • f₀‖₂²` on `InClosedLorentzSlice`. -/
+def lorentzSliceNormSq {k d : Nat} (F : Matrix (Fin k) (Fin d) K) (f₀ : Fin k → K)
+    (y : Fin d → K) (s : K) : K :=
+  (F *ᵥ y + s • f₀) ⬝ᵥ (F *ᵥ y + s • f₀)
+
+private theorem inClosedLorentzSlice_convex {m d : Nat} {A : Matrix (Fin m) (Fin d) K}
+    {b : Fin m → K} {h : Fin d → K} {h₀ : K}
+    {y₁ y₂ : Fin d → K} {s₁ s₂ α β : K}
+    (h₁ : InClosedLorentzSlice A b h h₀ y₁ s₁)
+    (h₂ : InClosedLorentzSlice A b h h₀ y₂ s₂)
+    (hα : 0 ≤ α) (hβ : 0 ≤ β) (hαβ : α + β = 1) :
+    InClosedLorentzSlice A b h h₀ (α • y₁ + β • y₂) (α * s₁ + β * s₂) := by
+  rcases h₁ with ⟨hs₁, hAy₁, hh₁⟩
+  rcases h₂ with ⟨hs₂, hAy₂, hh₂⟩
+  refine ⟨by nlinarith, fun i => ?_, ?_⟩
+  · rw [Matrix.mulVec_add, Matrix.mulVec_smul, Matrix.mulVec_smul]
+    simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul]
+    have hi₁ := mul_le_mul_of_nonneg_left (hAy₁ i) hα
+    have hi₂ := mul_le_mul_of_nonneg_left (hAy₂ i) hβ
+    simp only [Pi.smul_apply, smul_eq_mul] at hi₁ hi₂
+    linarith
+  · rw [dotProduct_add, dotProduct_smul, dotProduct_smul, smul_eq_mul, smul_eq_mul]
+    nlinarith
+
+private theorem lorentzSliceNormSq_convex {k d : Nat} (F : Matrix (Fin k) (Fin d) K)
+    (f₀ : Fin k → K) (y₁ y₂ : Fin d → K) (s₁ s₂ α β : K)
+    (hα : 0 ≤ α) (hβ : 0 ≤ β) (hαβ : α + β = 1) :
+    lorentzSliceNormSq F f₀ (α • y₁ + β • y₂) (α * s₁ + β * s₂) ≤
+      α * lorentzSliceNormSq F f₀ y₁ s₁ + β * lorentzSliceNormSq F f₀ y₂ s₂ := by
+  unfold lorentzSliceNormSq
+  let u₁ := F *ᵥ y₁ + s₁ • f₀
+  let u₂ := F *ᵥ y₂ + s₂ • f₀
+  have hlin : F *ᵥ (α • y₁ + β • y₂) + (α * s₁ + β * s₂) • f₀ = α • u₁ + β • u₂ := by
+    funext i
+    simp only [u₁, u₂, Matrix.mulVec_add, Matrix.mulVec_smul, Pi.add_apply, Pi.smul_apply,
+      smul_eq_mul]
+    ring
+  rw [hlin]
+  have hdiff :
+      α * (u₁ ⬝ᵥ u₁) + β * (u₂ ⬝ᵥ u₂) - (α • u₁ + β • u₂) ⬝ᵥ (α • u₁ + β • u₂) =
+        α * β * ((u₁ - u₂) ⬝ᵥ (u₁ - u₂)) := by
+    have hβ' : β = 1 - α := by linarith
+    subst hβ'
+    simp only [add_dotProduct, sub_dotProduct, dotProduct_add, dotProduct_sub,
+      smul_dotProduct, dotProduct_smul, smul_eq_mul, dotProduct_comm u₂ u₁]
+    ring
+  have hsq_nonneg : 0 ≤ (u₁ - u₂) ⬝ᵥ (u₁ - u₂) :=
+    Finset.sum_nonneg fun i _ => mul_self_nonneg _
+  have hprod : 0 ≤ α * β * ((u₁ - u₂) ⬝ᵥ (u₁ - u₂)) :=
+    mul_nonneg (mul_nonneg hα hβ) hsq_nonneg
+  linarith
+
+/-- **Sub-Unit Minimum Interpolation (`Corollary 6.3`, Regime `min_Q f < 1`)**:
+If `InClosedLorentzSlice` contains a point `(yStar, sStar)` (possibly with `sStar = 0`) with
+`lorentzSliceNormSq F f₀ yStar sStar < 1` AND a strictly-positive-`s` point `(y₁, s₁)` (`0 < s₁`),
+convex interpolation constructs a point `(y, s)` with `0 < s` and `lorentzSliceNormSq F f₀ y s ≤ 1`
+(and hence an exact primal witness `x` for `SingleLorentzFeasible`). -/
+theorem lorentz_strictly_below_one_interpolate {m k d : Nat}
+    {A : Matrix (Fin m) (Fin d) K} {b : Fin m → K}
+    {F : Matrix (Fin k) (Fin d) K} {f₀ : Fin k → K} {h : Fin d → K} {h₀ : K}
+    {yStar y₁ : Fin d → K} {sStar s₁ : K}
+    (hStar : InClosedLorentzSlice A b h h₀ yStar sStar)
+    (hlt1 : lorentzSliceNormSq F f₀ yStar sStar < 1)
+    (h₁ : InClosedLorentzSlice A b h h₀ y₁ s₁) (hs₁ : 0 < s₁) :
+    ∃ x : Fin d → K, SingleLorentzFeasible A b F f₀ h h₀ x ∧ 0 < h ⬝ᵥ x + h₀ := by
+  rw [lorentz_positive_perspective_iff]
+  let vStar := lorentzSliceNormSq F f₀ yStar sStar
+  let v₁ := lorentzSliceNormSq F f₀ y₁ s₁
+  rcases le_or_gt v₁ 1 with hv₁_le | hv₁_gt
+  · exact ⟨y₁, s₁, hs₁, h₁.2.1, h₁.2.2, hv₁_le⟩
+  · have hden : 0 < v₁ - vStar := by dsimp [vStar]; linarith
+    let θ : K := (1 - vStar) / (v₁ - vStar)
+    have hθ_pos : 0 < θ := div_pos (by dsimp [vStar]; linarith) hden
+    have hθ_lt : θ < 1 := (div_lt_one hden).mpr (by linarith)
+    let α : K := 1 - θ
+    have hα_pos : 0 < α := by dsimp [α]; linarith
+    have hαθ : α + θ = 1 := by dsimp [α]; ring
+    have hslice := inClosedLorentzSlice_convex hStar h₁ hα_pos.le hθ_pos.le hαθ
+    have hconv := lorentzSliceNormSq_convex F f₀ yStar y₁ sStar s₁ α θ hα_pos.le hθ_pos.le hαθ
+    have hval_eq : α * vStar + θ * v₁ = 1 := by
+      dsimp [α, θ]
+      field_simp [hden.ne']
+      ring
+    have hs_pos : 0 < α * sStar + θ * s₁ :=
+      add_pos_of_nonneg_of_pos (mul_nonneg hα_pos.le hStar.1) (mul_pos hθ_pos hs₁)
+    exact ⟨α • yStar + θ • y₁, α * sStar + θ * s₁, hs_pos, hslice.2.1, hslice.2.2,
+      hconv.trans_eq hval_eq⟩
+
+/-- **Boundary Image Uniqueness (`Corollary 6.3`, Regime `min_Q f = 1`)**:
+When `(yStar, sStar)` minimizes `lorentzSliceNormSq F f₀` over `InClosedLorentzSlice A b h h₀` with
+minimum value `1`, strict convexity of the squared Euclidean norm forces every `(y, s)` in
+`InClosedLorentzSlice` with `lorentzSliceNormSq F f₀ y s ≤ 1` to share the exact image vector
+`F *ᵥ y + s • f₀ = F *ᵥ yStar + sStar • f₀`. -/
+theorem lorentz_boundary_unique_image {m k d : Nat}
+    {A : Matrix (Fin m) (Fin d) K} {b : Fin m → K}
+    {F : Matrix (Fin k) (Fin d) K} {f₀ : Fin k → K} {h : Fin d → K} {h₀ : K}
+    {yStar y : Fin d → K} {sStar s : K}
+    (hStar : InClosedLorentzSlice A b h h₀ yStar sStar)
+    (hmin : ∀ y' s', InClosedLorentzSlice A b h h₀ y' s' →
+      lorentzSliceNormSq F f₀ yStar sStar ≤ lorentzSliceNormSq F f₀ y' s')
+    (hval1 : lorentzSliceNormSq F f₀ yStar sStar = 1)
+    (hy : InClosedLorentzSlice A b h h₀ y s)
+    (hle1 : lorentzSliceNormSq F f₀ y s ≤ 1) :
+    F *ᵥ y + s • f₀ = F *ᵥ yStar + sStar • f₀ := by
+  have hmid_slice :
+      InClosedLorentzSlice A b h h₀
+        ((1 / 2 : K) • yStar + (1 / 2 : K) • y)
+        ((1 / 2 : K) * sStar + (1 / 2 : K) * s) :=
+    inClosedLorentzSlice_convex hStar hy (by norm_num) (by norm_num) (by norm_num)
+  have hmid_ge : 1 ≤ lorentzSliceNormSq F f₀
+      ((1 / 2 : K) • yStar + (1 / 2 : K) • y)
+      ((1 / 2 : K) * sStar + (1 / 2 : K) * s) :=
+    calc
+      1 = lorentzSliceNormSq F f₀ yStar sStar := hval1.symm
+      _ ≤ _ := hmin _ _ hmid_slice
+  let uStar := F *ᵥ yStar + sStar • f₀
+  let u := F *ᵥ y + s • f₀
+  have hmid_u :
+      F *ᵥ ((1 / 2 : K) • yStar + (1 / 2 : K) • y) +
+        ((1 / 2 : K) * sStar + (1 / 2 : K) * s) • f₀ =
+        (1 / 2 : K) • uStar + (1 / 2 : K) • u := by
+    funext i
+    simp only [uStar, u, Matrix.mulVec_add, Matrix.mulVec_smul, Pi.add_apply, Pi.smul_apply,
+      smul_eq_mul]
+    ring
+  have hpara :
+      ((1 / 2 : K) • uStar + (1 / 2 : K) • u) ⬝ᵥ ((1 / 2 : K) • uStar + (1 / 2 : K) • u) +
+        (1 / 4 : K) * ((u - uStar) ⬝ᵥ (u - uStar)) =
+        (1 / 2 : K) * (uStar ⬝ᵥ uStar) + (1 / 2 : K) * (u ⬝ᵥ u) := by
+    have h2ne : (2 : K) ≠ 0 := two_ne_zero
+    simp only [add_dotProduct, sub_dotProduct, dotProduct_add, dotProduct_sub,
+      smul_dotProduct, dotProduct_smul, smul_eq_mul, dotProduct_comm u uStar]
+    field_simp [h2ne]
+    ring
+  unfold lorentzSliceNormSq at hmid_ge hval1 hle1
+  rw [hmid_u] at hmid_ge
+  change uStar ⬝ᵥ uStar = 1 at hval1
+  change u ⬝ᵥ u ≤ 1 at hle1
+  have hdiff_le0 : (u - uStar) ⬝ᵥ (u - uStar) ≤ 0 := by linarith
+  funext i
+  have hterm : (u - uStar) i * (u - uStar) i ≤ (u - uStar) ⬝ᵥ (u - uStar) :=
+    Finset.single_le_sum (fun j _ => mul_self_nonneg _) (Finset.mem_univ i)
+  have h0 : (u - uStar) i = 0 :=
+    mul_self_eq_zero.mp (le_antisymm (hterm.trans hdiff_le0) (mul_self_nonneg _))
+  exact sub_eq_zero.mp h0
+
+/-- **Complete Closed-Polyhedron Three-Regime Single-Lorentz Reduction (`Corollary 6.3`)**:
+Given a global minimizer `(yStar, sStar)` of `lorentzSliceNormSq F f₀` on the closed polyhedron
+`InClosedLorentzSlice A b h h₀` and a strictly-positive-`s` point `(y₁, s₁)` (`0 < s₁`) in that
+slice, positive-RHS Lorentz feasibility holds if and only if either
+`lorentzSliceNormSq F f₀ yStar sStar < 1`, or `lorentzSliceNormSq F f₀ yStar sStar = 1` and the
+linear system `0 < s ∧ InClosedLorentzSlice A b h h₀ y s ∧ F y + s f₀ = F yStar + sStar f₀` is
+feasible. -/
+theorem lorentz_closedPolyhedron_reduction_iff {m k d : Nat}
+    {A : Matrix (Fin m) (Fin d) K} {b : Fin m → K}
+    {F : Matrix (Fin k) (Fin d) K} {f₀ : Fin k → K} {h : Fin d → K} {h₀ : K}
+    {yStar y₁ : Fin d → K} {sStar s₁ : K}
+    (hStar : InClosedLorentzSlice A b h h₀ yStar sStar)
+    (hmin : ∀ y' s', InClosedLorentzSlice A b h h₀ y' s' →
+      lorentzSliceNormSq F f₀ yStar sStar ≤ lorentzSliceNormSq F f₀ y' s')
+    (h₁ : InClosedLorentzSlice A b h h₀ y₁ s₁) (hs₁ : 0 < s₁) :
+    (∃ x : Fin d → K, SingleLorentzFeasible A b F f₀ h h₀ x ∧ 0 < h ⬝ᵥ x + h₀) ↔
+      (lorentzSliceNormSq F f₀ yStar sStar < 1 ∨
+        (lorentzSliceNormSq F f₀ yStar sStar = 1 ∧
+          ∃ (y : Fin d → K) (s : K),
+            0 < s ∧ InClosedLorentzSlice A b h h₀ y s ∧
+              F *ᵥ y + s • f₀ = F *ᵥ yStar + sStar • f₀)) := by
+  constructor
+  · intro hfeas
+    obtain ⟨y, s, hs_pos, hAy, hh, hquad⟩ :=
+      (lorentz_positive_perspective_iff A b F f₀ h h₀).mp hfeas
+    have hy_slice : InClosedLorentzSlice A b h h₀ y s := ⟨hs_pos.le, hAy, hh⟩
+    have hStar_le1 : lorentzSliceNormSq F f₀ yStar sStar ≤ 1 :=
+      (hmin y s hy_slice).trans hquad
+    rcases lt_or_eq_of_le hStar_le1 with hlt | heq
+    · exact Or.inl hlt
+    · exact Or.inr ⟨heq, y, s, hs_pos, hy_slice,
+        lorentz_boundary_unique_image hStar hmin heq hy_slice hquad⟩
+  · rintro (hlt | ⟨heq, y, s, hs_pos, hy_slice, himg⟩)
+    · exact lorentz_strictly_below_one_interpolate hStar hlt h₁ hs₁
+    · rw [lorentz_positive_perspective_iff]
+      refine ⟨y, s, hs_pos, hy_slice.2.1, hy_slice.2.2, ?_⟩
+      change lorentzSliceNormSq F f₀ y s ≤ 1
+      unfold lorentzSliceNormSq at heq ⊢
+      rw [himg, heq]
+
 end OrderedField
 
 /-! ## Radical Witness Necessity for Two Proportional-Hessian Lorentz Constraints -/

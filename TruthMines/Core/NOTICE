@@ -518,3 +518,15 @@ slack duality library under namespace `TruthMines.Core.Optimization`, used by
 * `FarkasAndSlackDuality.lean` consolidates `Farkas/{Sparse,Basic,Subspace}.lean`
   (dropping unused wrappers and adding `conic_farkas_alternative`) under
   `TruthMines.Core.Optimization.Farkas` with a per-file SPDX header.
+* `StructuredRAMCompiler.lean` consolidates `RAM/{Execution,Code,Loops,Layout,CallMemory,Call,TapeBits}.lean`
+  and the reduced-rational `ratBits` inequalities from `PrimalDual/Bits.lean`
+  (adding `polyBound` composition lemmas) under
+  `TruthMines.Core.Optimization.StructuredRAM` with a per-file SPDX header.
+
+Audit command (pinned Lean 4.35.0 and Mathlib):
+
+```sh
+lake build TruthMines.StronglyPolynomialConvexOptimization.Questions
+python3 -E -B tools/verify_lean.py --compiled --require-compiled --allow-no-theorems \
+  $(find TruthMines/Core/Optimization TruthMines/StronglyPolynomialConvexOptimization -name '*.lean' | sort)
+```
