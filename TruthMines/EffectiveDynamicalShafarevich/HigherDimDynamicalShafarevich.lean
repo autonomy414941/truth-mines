@@ -30,21 +30,24 @@ forward-invariance $f(X) \subseteq X$) not contained in any hypersurface of degr
    $F : \mathbb{P}^N \to \mathbb{P}^N$ (`F.HasNoBasepointsOver Ω`, `[IsAlgClosed Ω]`) mapping
    $Y_r \mapsto Z_r$ where $Y$ satisfies `NotContainedInDegreeHypersurface (2 * d) Y`,
    `F.coeffVec ≠ 0` and `collinMatrix Y Z` has corank $1$.
-3. **Effective $K$-Model Bounds (Coprime Case), Unconditional Galois-Field $L$-Model Bounds &
-   Unconditional $\mathrm{PGL}_{N+1}(K)$ Finiteness**:
+3. **Explicit-Constant $K$-Model Bounds (Coprime Case), Northcott Finiteness & Unconditional
+   Galois-Field $L$-Model Bounds**:
    - Under the Brauer-trivializing coprimality hypothesis
-     $\gcd(d - 1, N + 1) = 1 \vee \exists O, \gcd(|O|, N + 1) = 1$, proves explicit polynomial
-     $\mathcal{O}_K$-integral $K$-rational model height bounds
+     $\gcd(d - 1, N + 1) = 1 \vee \exists O, \gcd(|O|, N + 1) = 1$, proves explicit closed-form
+     polynomial $\mathcal{O}_K$-integral $K$-rational model height bounds
      (`higher_dim_effective_dynamical_shafarevich`,
-     `jklm_higher_dim_effective_dynamical_shafarevich_coprime`) and finite $K$-integral
-     representative sets (`finite_pgl_conjugacy_classes_higher_dim_dynamical_shafarevich`).
-   - With **no** parity or coprimality hypothesis, proves an unconditional polynomial height bound
-     over the Galois field of definition $L / K$ ($[L : K] \le n!$, unramified outside $S$)
-     (`unconditional_galois_field_jklm_dynamical_shafarevich`), an effective JKLM Lemma 2.5
-     Galois-cocycle fiber descent (`jklm_same_fiber_pgl_conjugate_over_K`) via $\mathrm{GL}_1$
-     Hilbert's Theorem 90, and unconditional finiteness of $\mathrm{PGL}_{N+1}(K)$-conjugacy
-     classes over $K$ (`unconditional_finite_pgl_conjugacy_classes_jklm`), removing JKLM's
-     `Assumption PID`.
+     `jklm_higher_dim_effective_dynamical_shafarevich_coprime`) and constructive Northcott finite
+     $K$-integral representative sets
+     (`finite_pgl_conjugacy_classes_higher_dim_dynamical_shafarevich`). Whereas JKLM
+     (*Proc. Amer. Math. Soc.* **153**(8), 2025, pp. 3–4 & Lemma 2.4, p. 7) establishes qualitative
+     finiteness modulo $\mathrm{PL}_{N+1}(\mathcal{O}_S) = \mathrm{GL}_{N+1}(\mathcal{O}_S)/\mathcal{O}_S^\times$
+     (which coincides with $\mathrm{PGL}_{N+1}(\mathcal{O}_S)$ only when $\mathrm{Pic}(\mathcal{O}_S) = 0$),
+     Minkowski global projective scaling (`exists_integral_projective_scale_height_le`) produces a
+     globally $\mathcal{O}_K$-integral $\mathrm{PGL}_{N+1}(K)$-conjugate model without enlarging $S$
+     to trivialize $\mathrm{Pic}(\mathcal{O}_S)$.
+   - With **no** parity or coprimality hypothesis, proves an unconditional explicit-constant
+     polynomial height bound over the Galois field of definition $L / K$ ($[L : K] \le n!$,
+     unramified outside $S$) (`unconditional_galois_field_jklm_dynamical_shafarevich`).
 -/
 
 set_option autoImplicit false
@@ -103,11 +106,6 @@ lemma map_map {T : Type*} [CommRing T] (ψ : S →+* T) (φ : R →+* S) (F : Ho
 noncomputable def smul (c : R) (F : HomogEndo R N d) : HomogEndo R N d where
   coords := fun i => MvPolynomial.C c * F.coords i
   isHomog := fun i => (F.isHomog i).C_mul c
-
-lemma eval_smul (c : R) (F : HomogEndo R N d) (x : Fin (N + 1) → R) :
-    (F.smul c).eval x = c • F.eval x := by
-  ext i
-  simp [eval, smul]
 
 /-- Projective equivalence of homogeneous endomorphisms: `G = c • F` for a unit `c : Rˣ`. -/
 def ProjEquiv (F G : HomogEndo R N d) : Prop :=
@@ -1951,11 +1949,88 @@ def HomogEndo.PGLConjEquiv {K : Type*} [Field K] {N d : ℕ}
   ∃ (A : Matrix (Fin (N + 1)) (Fin (N + 1)) K) (hA : IsUnit A.det),
     HomogEndo.ProjEquiv (F₁.conj A hA) F₂
 
+/-- **Explicit Closed-Form Elementary Constant for Higher-Dimensional Effective Dynamical
+Shafarevich on $\mathbb{P}^N_K$ (Coprime Case)**:
+Built directly from `explicitFrameHeightConst n d_max ε`, `Nat.gcdA` / `Nat.gcdB` Bézout
+coefficients, Speiser–Hilbert 90 Vandermonde bounds, and Minkowski projective scaling, with zero
+non-constructive choice and zero dependence on $h_K$, $R_K$, or $|S|$. -/
+noncomputable def explicitHigherDimDynamicalConst (N d n d_max : ℕ) (ε : ℝ) : ℝ :=
+  let C_HP : ℝ := explicitFrameHeightConst n d_max ε
+  let nL_max : ℕ := n.factorial * max d_max 1
+  let M_dim : ℕ := (N + 1) * (d + 1) ^ (N + 1)
+  let K_bez : ℝ :=
+    1 + ∑ k ∈ Finset.range (max d n + 1),
+      (((Nat.gcdA k (N + 1)).natAbs : ℝ) + ((Nat.gcdB k (N + 1)).natAbs : ℝ))
+  let A_M : ℝ := ((N + 1).factorial : ℝ) * ((N + 1 : ℕ) : ℝ) + 1
+  let B_M : ℝ := Real.log ((N + 1).factorial : ℝ)
+  let A_G : ℝ := ((M_dim.factorial : ℝ) * (M_dim : ℝ)) * ((d : ℝ) + 1)
+  let B_G : ℝ := Real.log (M_dim.factorial : ℝ)
+  let K_conj1 : ℝ := ((N : ℝ) + 1) * ((d : ℝ) + 1) ^ (N + 1)
+  let K_conjB : ℝ :=
+    2 * ((N + 1).factorial : ℝ) * ((N + 1 : ℕ) : ℝ) + (2 * ((N : ℝ) + 1)) ^ d
+  let K_conj0 : ℝ :=
+    K_conj1 * (2 * Real.log ((N + 1).factorial : ℝ) +
+      (2 * ((N : ℝ) + 1)) ^ d * Real.log ((N : ℝ) + 1)) +
+    ((N : ℝ) + 1) * Real.log (((d : ℝ) + 1) ^ (N + 1)) + Real.log ((N : ℝ) + 1)
+  let C_M : ℝ := A_M * C_HP + B_M
+  let C_G : ℝ := A_G * C_HP + B_G
+  let C_β1 : ℝ := K_conj1 * (C_G + K_conjB * C_M) + K_conj0 + 2 * (nL_max : ℝ) * C_G
+  let C_β2 : ℝ :=
+    (n : ℝ) * (Real.log ((N : ℝ) + 1) + ((N : ℝ) + 1) * (C_M + 2 * (nL_max : ℝ) * C_HP) + C_HP)
+  let C_β : ℝ := C_β1 + C_β2
+  let C_Hc : ℝ :=
+    K_bez * C_β + K_bez * (((N + 1).factorial : ℝ) * ((N + 1 : ℕ) : ℝ) * C_M + B_M) + C_M
+  let P_serre_log : ℝ :=
+    Real.log (4 * ((nL_max : ℝ) + 2) * (6 : ℝ) ^ nL_max + 4) +
+    ((n.factorial : ℝ) * (nL_max : ℝ) ^ 2 * Real.log (n.factorial : ℝ) +
+      (n.factorial : ℝ) + (n.factorial : ℝ))
+  let C_B : ℝ :=
+    (nL_max : ℝ) ^ 3 * P_serre_log + (nL_max : ℝ) * C_Hc +
+    (nL_max : ℝ) ^ 2 * Real.log ((N : ℝ) + 2) +
+    ((nL_max : ℝ) + 1) * Real.log (nL_max : ℝ) + 2
+  let C_Hconj : ℝ := K_conj1 * (C_G + K_conjB * C_B) + K_conj0
+  Real.log 3 + 1 + 8 * (M_dim : ℝ) * (nL_max : ℝ) * C_Hconj + 1
+
+lemma explicitHigherDimDynamicalConst_pos (N d n d_max : ℕ) (ε : ℝ) :
+    0 < explicitHigherDimDynamicalConst N d n d_max ε := by
+  have hC_frame_pos : 0 < explicitFrameHeightConst n d_max ε :=
+    explicitFrameHeightConst_pos n d_max ε
+  let nL_max : ℕ := n.factorial * max d_max 1
+  have hnL_max_pos : 1 ≤ nL_max :=
+    Nat.mul_pos (Nat.factorial_pos n) (Nat.lt_of_lt_of_le Nat.zero_lt_one (le_max_right _ _))
+  let M_dim : ℕ := (N + 1) * (d + 1) ^ (N + 1)
+  have hK_bez_pos :
+      0 < 1 + ∑ k ∈ Finset.range (max d n + 1),
+        (((Nat.gcdA k (N + 1)).natAbs : ℝ) + ((Nat.gcdB k (N + 1)).natAbs : ℝ)) := by
+    have hsum_nn : 0 ≤ ∑ k ∈ Finset.range (max d n + 1),
+        (((Nat.gcdA k (N + 1)).natAbs : ℝ) + ((Nat.gcdB k (N + 1)).natAbs : ℝ)) :=
+      Finset.sum_nonneg fun _ _ => by positivity
+    linarith
+  have hBM_nn : 0 ≤ Real.log ((N + 1).factorial : ℝ) :=
+    Real.log_nonneg (by exact_mod_cast Nat.factorial_pos (N + 1))
+  have hBG_nn : 0 ≤ Real.log (M_dim.factorial : ℝ) :=
+    Real.log_nonneg (by exact_mod_cast Nat.factorial_pos M_dim)
+  have hlN1 : 0 ≤ Real.log ((N : ℝ) + 1) := Real.log_nonneg (by linarith)
+  have hldN : 0 ≤ Real.log (((d : ℝ) + 1) ^ (N + 1)) :=
+    Real.log_nonneg (one_le_pow₀ (by linarith))
+  have hl_arch : 0 ≤ Real.log (4 * ((nL_max : ℝ) + 2) * (6 : ℝ) ^ nL_max + 4) :=
+    Real.log_nonneg (by
+      have h0 : 0 ≤ 4 * ((nL_max : ℝ) + 2) * (6 : ℝ) ^ nL_max := by positivity
+      linarith)
+  have hlnfac : 0 ≤ Real.log (n.factorial : ℝ) :=
+    Real.log_nonneg (by exact_mod_cast Nat.factorial_pos n)
+  have hlN2 : 0 ≤ Real.log ((N : ℝ) + 2) := Real.log_nonneg (by linarith)
+  have hlnL : 0 ≤ Real.log (nL_max : ℝ) :=
+    Real.log_nonneg (by exact_mod_cast hnL_max_pos)
+  have hl3 : 0 < Real.log (3 : ℝ) := Real.log_pos (by norm_num)
+  dsimp only [explicitHigherDimDynamicalConst]
+  positivity
+
 set_option maxHeartbeats 1200000 in
 /-- **Higher-Dimensional Effective Dynamical Shafarevich on $\mathbb{P}^N_K$ (Coprime Case)**:
-Let $N \ge 1$, $d \ge 2$, $n \ge N + 2$, $d_{\max} \ge 0$, and $\varepsilon > 0$. There exists an
-explicit positive constant $C_{\mathrm{dyn}}(N, d, n, d_{\max}, \varepsilon) > 0$, independent of
-the class number and regulator, such that for every algebraic number field $K$ of degree
+Let $N \ge 1$, $d \ge 2$, $n \ge N + 2$, $d_{\max} \ge 0$, and $\varepsilon > 0$. With the explicit
+closed-form positive constant `explicitHigherDimDynamicalConst N d n d_max ε` (independent of the
+class number, regulator, and $|S|$), for every algebraic number field $K$ of degree
 $[K : \mathbb{Q}] \le d_{\max}$, every finite set of finite places $S$ of $K$, every finite Galois
 extension $E / K$, every nonzero degree-$d$ homogeneous endomorphism $F$ of $\mathbb{P}^N_K$, and
 every Galois-invariant configuration $Q : \mathrm{Fin}\, n \to \mathrm{Fin}(N + 1) \to E$ in
@@ -1974,44 +2049,45 @@ forward-invariance $f(X) \subseteq X$) such that:
 there exist an invertible matrix $A_K \in \mathrm{GL}_{N+1}(K)$ and a nonzero
 $\mathcal{O}_K$-integral homogeneous model $F_{\mathrm{int}}$ of $\mathbb{P}^N_K$ projectively
 equivalent to $A_K^{-1} \circ F \circ A_K$ whose coefficients all satisfy
-$$h(F_{\mathrm{int}, p}) \le C_{\mathrm{dyn}} \cdot |\mathrm{discr}(K)|^{n! + \varepsilon}
+$$h(F_{\mathrm{int}, p}) \le \mathrm{explicitHigherDimDynamicalConst}(N, d, n, d_{\max}, \varepsilon)
+  \cdot |\mathrm{discr}(K)|^{n! + \varepsilon}
   \cdot \left(\prod_{v \in S} N(v)\right)^{n! - 1 + \varepsilon}.$$ -/
 theorem higher_dim_effective_dynamical_shafarevich
     {N d n : ℕ} (hN : 1 ≤ N) (hd : 2 ≤ d) (hn : N + 2 ≤ n) (d_max : ℕ) {ε : ℝ} (hε : 0 < ε) :
-    ∃ C_dyn : ℝ, 0 < C_dyn ∧
-      ∀ {K E : Type*} [Field K] [NumberField K] [Field E] [NumberField E]
-        [Algebra K E] [IsGalois K E],
-        Module.finrank ℚ K ≤ d_max →
-        ∀ (S : Finset (FinitePlace K)) (F : HomogEndo K N d)
-          (_hF_ne : F.coeffVec ≠ 0)
-          (Q : Fin n → Fin (N + 1) → E)
-          {m : ℕ} (src tgt : Fin m → Fin n)
-          (hQ_glp : FamilyInGeneralLinearPosition Q)
-          (hQ_gal : IsGaloisInvariantProjectiveFamily K Q)
-          (_hQ_good : HasLinearGoodReductionOutside K S Q)
-          (_hF_map : ∀ r : Fin m,
-            ProjEquiv ((F.map (algebraMap K E)).eval (Q (src r))) (Q (tgt r)))
-          (_hF_corank : ∀ w : Fin (N + 1) × MonomIdx N d → E,
-            collinMatrix (fun r => Q (src r)) (fun r => Q (tgt r)) *ᵥ w = 0 →
-              ∃ c : E, w = c • (F.map (algebraMap K E)).coeffVec)
-          (_h_bezout : Nat.Coprime (d - 1) (N + 1) ∨
-            ∃ O : Finset (Fin n),
-              (∀ σ_E : Gal(E/K), ∀ r ∈ O,
-                galPermHom hN (by omega) hQ_glp hQ_gal σ_E r ∈ O) ∧
-              Nat.Coprime O.card (N + 1)),
-          ∃ (A_K : Matrix (Fin (N + 1)) (Fin (N + 1)) K) (hAK : IsUnit A_K.det)
-            (F_int : HomogEndo K N d),
-            F_int.coeffVec ≠ 0 ∧
-            HomogEndo.ProjEquiv (F.conj A_K hAK) F_int ∧
-            (∀ p : Fin (N + 1) × MonomIdx N d, ∀ v : FinitePlace K,
-              v (F_int.coeffVec p) ≤ 1) ∧
-            (∀ p : Fin (N + 1) × MonomIdx N d,
-              absoluteLogHeight (F_int.coeffVec p) ≤
-                C_dyn * |(NumberField.discr K : ℝ)| ^ ((n.factorial : ℝ) + ε) *
-                  (∏ v ∈ S, (Ideal.absNorm v.maximalIdeal.asIdeal : ℝ)) ^
-                    (((n.factorial - 1 : ℕ) : ℝ) + ε)) := by
-  obtain ⟨C_frame, hC_frame_pos, hframe⟩ :=
-    exists_galois_field_of_definition_and_normalized_frame_bound hN hn d_max hε
+    ∀ {K E : Type*} [Field K] [NumberField K] [Field E] [NumberField E]
+      [Algebra K E] [IsGalois K E],
+      Module.finrank ℚ K ≤ d_max →
+      ∀ (S : Finset (FinitePlace K)) (F : HomogEndo K N d)
+        (_hF_ne : F.coeffVec ≠ 0)
+        (Q : Fin n → Fin (N + 1) → E)
+        {m : ℕ} (src tgt : Fin m → Fin n)
+        (hQ_glp : FamilyInGeneralLinearPosition Q)
+        (hQ_gal : IsGaloisInvariantProjectiveFamily K Q)
+        (_hQ_good : HasLinearGoodReductionOutside K S Q)
+        (_hF_map : ∀ r : Fin m,
+          ProjEquiv ((F.map (algebraMap K E)).eval (Q (src r))) (Q (tgt r)))
+        (_hF_corank : ∀ w : Fin (N + 1) × MonomIdx N d → E,
+          collinMatrix (fun r => Q (src r)) (fun r => Q (tgt r)) *ᵥ w = 0 →
+            ∃ c : E, w = c • (F.map (algebraMap K E)).coeffVec)
+        (_h_bezout : Nat.Coprime (d - 1) (N + 1) ∨
+          ∃ O : Finset (Fin n),
+            (∀ σ_E : Gal(E/K), ∀ r ∈ O,
+              galPermHom hN (by omega) hQ_glp hQ_gal σ_E r ∈ O) ∧
+            Nat.Coprime O.card (N + 1)),
+        ∃ (A_K : Matrix (Fin (N + 1)) (Fin (N + 1)) K) (hAK : IsUnit A_K.det)
+          (F_int : HomogEndo K N d),
+          F_int.coeffVec ≠ 0 ∧
+          HomogEndo.ProjEquiv (F.conj A_K hAK) F_int ∧
+          (∀ p : Fin (N + 1) × MonomIdx N d, ∀ v : FinitePlace K,
+            v (F_int.coeffVec p) ≤ 1) ∧
+          (∀ p : Fin (N + 1) × MonomIdx N d,
+            absoluteLogHeight (F_int.coeffVec p) ≤
+              explicitHigherDimDynamicalConst N d n d_max ε *
+                |(NumberField.discr K : ℝ)| ^ ((n.factorial : ℝ) + ε) *
+                (∏ v ∈ S, (Ideal.absNorm v.maximalIdeal.asIdeal : ℝ)) ^
+                  (((n.factorial - 1 : ℕ) : ℝ) + ε)) := by
+  let C_frame : ℝ := explicitFrameHeightConst n d_max ε
+  have hC_frame_pos : 0 < C_frame := explicitFrameHeightConst_pos n d_max ε
   -- Explicit upper constants depending only on `(N, d, n, d_max, ε)`
   let nL_max : ℕ := n.factorial * max d_max 1
   have hnL_max_pos : 1 ≤ nL_max :=
@@ -2036,8 +2112,6 @@ theorem higher_dim_effective_dynamical_shafarevich
     K_conj1 * (2 * Real.log ((N + 1).factorial : ℝ) +
       (2 * ((N : ℝ) + 1)) ^ d * Real.log ((N : ℝ) + 1)) +
     ((N : ℝ) + 1) * Real.log (((d : ℝ) + 1) ^ (N + 1)) + Real.log ((N : ℝ) + 1)
-  -- Uniform linear envelopes `H_M ≤ C_M * X`, `H_G0 ≤ C_G * X`, `H_β ≤ C_β * X`, `H_B ≤ C_B * X`,
-  -- where `X = D_K ^ (n! + ε) * N_S ^ (n! - 1 + ε) ≥ 1`.
   let C_HP : ℝ := C_frame
   let C_M : ℝ := A_M * C_HP + B_M
   let C_G : ℝ := A_G * C_HP + B_G
@@ -2056,7 +2130,7 @@ theorem higher_dim_effective_dynamical_shafarevich
     (nL_max : ℝ) ^ 2 * Real.log ((N : ℝ) + 2) +
     ((nL_max : ℝ) + 1) * Real.log (nL_max : ℝ) + 2
   let C_Hconj : ℝ := K_conj1 * (C_G + K_conjB * C_B) + K_conj0
-  let C_dyn : ℝ := Real.log 3 + 1 + 8 * (M_dim : ℝ) * (nL_max : ℝ) * C_Hconj + 1
+  let C_dyn : ℝ := explicitHigherDimDynamicalConst N d n d_max ε
   have hBM_nn : 0 ≤ B_M := Real.log_nonneg (by exact_mod_cast Nat.factorial_pos (N + 1))
   have hBG_nn : 0 ≤ B_G := Real.log_nonneg (by exact_mod_cast Nat.factorial_pos M_dim)
   have hKconj0_nn : 0 ≤ K_conj0 := by
@@ -2089,11 +2163,6 @@ theorem higher_dim_effective_dynamical_shafarevich
     have h2 : 0 ≤ Real.log (nL_max : ℝ) := Real.log_nonneg (by exact_mod_cast hnL_max_pos)
     positivity
   have hCHconj_nn : 0 ≤ C_Hconj := by dsimp only [C_Hconj, K_conj1, K_conjB]; positivity
-  have hCdyn_pos : 0 < C_dyn := by
-    dsimp only [C_dyn]
-    have h1 : 0 < Real.log 3 := Real.log_pos (by norm_num)
-    positivity
-  refine ⟨C_dyn, hCdyn_pos, ?_⟩
   intro K E _ _ _ _ _ _ hdeg_K S F hF_ne Q m src tgt hQ_glp hQ_gal hQ_good hF_map hF_corank h_bezout
   have hn1 : N + 1 ≤ n := by omega
   have hd1 : 1 ≤ d := by omega
@@ -2102,7 +2171,8 @@ theorem higher_dim_effective_dynamical_shafarevich
   let L := IntermediateField.fixedField H
   let _ : IsGalois K L := IsGalois.of_fixedField_normal_subgroup H
   obtain ⟨hdeg_KL, hdiscr_L, Ψ, P_norm, hΨ_unit, hP_glp, hP_frame, hP_proj_E, hP_galL, hP_ht⟩ :=
-    hframe hdeg_K S Q hQ_glp hQ_gal hQ_good
+    exists_galois_field_of_definition_and_normalized_frame_bound hN hn d_max hε
+      hdeg_K S Q hQ_glp hQ_gal hQ_good
   let D_K : ℝ := |(NumberField.discr K : ℝ)|
   have hDK_ge1 : (1 : ℝ) ≤ D_K := by
     have h1 : (1 : ℤ) ≤ |NumberField.discr K| := Int.one_le_abs (NumberField.discr_ne_zero K)
@@ -3341,11 +3411,13 @@ theorem higher_dim_effective_dynamical_shafarevich
         Real.log 3 + X_bnd +
           2 * ((M_dim : ℝ) * (4 * (nL_max : ℝ) * (C_Hconj * X_bnd))) ≤
           C_dyn * X_bnd := by
+      have hC_dyn_def :
+          C_dyn = Real.log 3 + 1 + 8 * (M_dim : ℝ) * (nL_max : ℝ) * C_Hconj + 1 := rfl
       have hring :
           C_dyn * X_bnd =
             Real.log 3 * X_bnd + X_bnd +
               2 * ((M_dim : ℝ) * (4 * (nL_max : ℝ) * (C_Hconj * X_bnd))) + X_bnd := by
-        dsimp only [C_dyn]; ring
+        rw [hC_dyn_def]; ring
       rw [hring]
       exact le_add_of_le_of_nonneg
         (add_le_add (add_le_add hlog3_X le_rfl) le_rfl) hX_pos.le
@@ -3362,7 +3434,8 @@ theorem higher_dim_effective_dynamical_shafarevich
 /-- **Northcott Finiteness of $\mathrm{PGL}_{N+1}(K)$-Conjugacy Classes on $\mathbb{P}^N_K$ (Coprime Case)**:
 For every fixed number field $K$ (`[K : ℚ] ≤ d_max`) and finite set of places $S$ of $K$, there
 exists a finite set `RepSet : Finset (HomogEndo K N d)` of $\mathcal{O}_K$-integral homogeneous
-models such that every degree-$d$ endomorphism $F$ satisfying the hypotheses of
+models bounded in Weil height by `explicitHigherDimDynamicalConst N d n d_max ε * |discr K|^{n! + ε} * N_S^{n! - 1 + ε}`
+such that every degree-$d$ endomorphism $F$ satisfying the hypotheses of
 `higher_dim_effective_dynamical_shafarevich` is $\mathrm{PGL}_{N+1}(K)$-conjugate
 (`HomogEndo.PGLConjEquiv F F_int`) to an element `F_int ∈ RepSet`. -/
 theorem finite_pgl_conjugacy_classes_higher_dim_dynamical_shafarevich
@@ -3372,7 +3445,13 @@ theorem finite_pgl_conjugacy_classes_higher_dim_dynamical_shafarevich
     ∃ RepSet : Finset (HomogEndo K N d),
       (∀ F_int ∈ RepSet,
         F_int.coeffVec ≠ 0 ∧
-        ∀ p : Fin (N + 1) × MonomIdx N d, ∀ v : FinitePlace K, v (F_int.coeffVec p) ≤ 1) ∧
+        (∀ p : Fin (N + 1) × MonomIdx N d, ∀ v : FinitePlace K, v (F_int.coeffVec p) ≤ 1) ∧
+        (∀ p : Fin (N + 1) × MonomIdx N d,
+          absoluteLogHeight (F_int.coeffVec p) ≤
+            explicitHigherDimDynamicalConst N d n d_max ε *
+              |(NumberField.discr K : ℝ)| ^ ((n.factorial : ℝ) + ε) *
+              (∏ v ∈ S, (Ideal.absNorm v.maximalIdeal.asIdeal : ℝ)) ^
+                (((n.factorial - 1 : ℕ) : ℝ) + ε))) ∧
       ∀ {E : Type*} [Field E] [NumberField E] [Algebra K E] [IsGalois K E]
         (F : HomogEndo K N d) (_hF_ne : F.coeffVec ≠ 0)
         (Q : Fin n → Fin (N + 1) → E)
@@ -3391,8 +3470,7 @@ theorem finite_pgl_conjugacy_classes_higher_dim_dynamical_shafarevich
               galPermHom hN (by omega) hQ_glp hQ_gal σ_E r ∈ O) ∧
             Nat.Coprime O.card (N + 1)),
         ∃ F_int ∈ RepSet, HomogEndo.PGLConjEquiv F F_int := by
-  obtain ⟨C_dyn, _, hdyn⟩ :=
-    higher_dim_effective_dynamical_shafarevich hN hd hn d_max hε
+  let C_dyn : ℝ := explicitHigherDimDynamicalConst N d n d_max ε
   let B_ht : ℝ :=
     C_dyn * |(NumberField.discr K : ℝ)| ^ ((n.factorial : ℝ) + ε) *
       (∏ v ∈ S, (Ideal.absNorm v.maximalIdeal.asIdeal : ℝ)) ^
@@ -3424,11 +3502,11 @@ theorem finite_pgl_conjugacy_classes_higher_dim_dynamical_shafarevich
     exact ⟨F_int.coeffVec, hF.2.2, F_int.ofCoeffVec_coeffVec⟩
   refine ⟨hS_endo.toFinset, ?_, ?_⟩
   · intro F_int hmem
-    have h := hS_endo.mem_toFinset.mp hmem
-    exact ⟨h.1, h.2.1⟩
+    exact hS_endo.mem_toFinset.mp hmem
   · intro E _ _ _ _ F hF_ne Q m src tgt hQ_glp hQ_gal hQ_good hF_map hF_corank h_bezout
     obtain ⟨A_K, hAK, F_int, hFint_ne, hproj, hint, hht⟩ :=
-      hdyn hdeg_K S F hF_ne Q src tgt hQ_glp hQ_gal hQ_good hF_map hF_corank h_bezout
+      higher_dim_effective_dynamical_shafarevich hN hd hn d_max hε
+        hdeg_K S F hF_ne Q src tgt hQ_glp hQ_gal hQ_good hF_map hF_corank h_bezout
     refine ⟨F_int, hS_endo.mem_toFinset.mpr ⟨hFint_ne, hint, hht⟩, ⟨A_K, hAK, hproj⟩⟩
 
 /-- **Effective Dynamical Shafarevich under JKLM Degree-$2d$ Hypersurface Non-Containment (Coprime Case)**:
@@ -3437,42 +3515,40 @@ triples $(F, X, Y)$ (*Proc. Amer. Math. Soc.* **153**(8), May 2025, Definition 1
 where $F$ defines a basepoint-free projective morphism (`(F.map (algebraMap K E)).HasNoBasepointsOver Ω`,
 `[IsAlgClosed Ω]`) and $Y = \{Q_{\mathrm{src}(r)}\}$ is not contained in any hypersurface of
 degree $2d$ (`NotContainedInDegreeHypersurface (2 * d) (fun r => Q (src r))`), deriving corank-1
-collinearity automatically via `jklm_hypersurface_noncontainment_corank_one`. -/
+collinearity automatically via `jklm_hypersurface_noncontainment_corank_one` with the explicit
+closed-form constant `explicitHigherDimDynamicalConst N d n d_max ε`. -/
 theorem jklm_higher_dim_effective_dynamical_shafarevich_coprime
     {N d n : ℕ} (hN : 1 ≤ N) (hd : 2 ≤ d) (hn : N + 2 ≤ n) (d_max : ℕ) {ε : ℝ} (hε : 0 < ε) :
-    ∃ C_dyn : ℝ, 0 < C_dyn ∧
-      ∀ {K E : Type*} [Field K] [NumberField K] [Field E] [NumberField E]
-        [Algebra K E] [IsGalois K E],
-        Module.finrank ℚ K ≤ d_max →
-        ∀ (S : Finset (FinitePlace K)) (F : HomogEndo K N d)
-          (_hF_morph : (F.map (algebraMap K E)).HasNoBasepointsOver (AlgebraicClosure E))
-          (Q : Fin n → Fin (N + 1) → E)
-          {m : ℕ} (src tgt : Fin m → Fin n)
-          (hQ_glp : FamilyInGeneralLinearPosition Q)
-          (hQ_gal : IsGaloisInvariantProjectiveFamily K Q)
-          (_hQ_good : HasLinearGoodReductionOutside K S Q)
-          (_hF_map : ∀ r : Fin m,
-            ProjEquiv ((F.map (algebraMap K E)).eval (Q (src r))) (Q (tgt r)))
-          (_hY_hyp : NotContainedInDegreeHypersurface (2 * d) (fun r => Q (src r)))
-          (_h_bezout : Nat.Coprime (d - 1) (N + 1) ∨
-            ∃ O : Finset (Fin n),
-              (∀ σ_E : Gal(E/K), ∀ r ∈ O,
-                galPermHom hN (by omega) hQ_glp hQ_gal σ_E r ∈ O) ∧
-              Nat.Coprime O.card (N + 1)),
-          ∃ (A_K : Matrix (Fin (N + 1)) (Fin (N + 1)) K) (hAK : IsUnit A_K.det)
-            (F_int : HomogEndo K N d),
-            F_int.coeffVec ≠ 0 ∧
-            HomogEndo.ProjEquiv (F.conj A_K hAK) F_int ∧
-            (∀ p : Fin (N + 1) × MonomIdx N d, ∀ v : FinitePlace K,
-              v (F_int.coeffVec p) ≤ 1) ∧
-            (∀ p : Fin (N + 1) × MonomIdx N d,
-              absoluteLogHeight (F_int.coeffVec p) ≤
-                C_dyn * |(NumberField.discr K : ℝ)| ^ ((n.factorial : ℝ) + ε) *
-                  (∏ v ∈ S, (Ideal.absNorm v.maximalIdeal.asIdeal : ℝ)) ^
-                    (((n.factorial - 1 : ℕ) : ℝ) + ε)) := by
-  obtain ⟨C_dyn, hCdyn_pos, hdyn⟩ :=
-    higher_dim_effective_dynamical_shafarevich hN hd hn d_max hε
-  refine ⟨C_dyn, hCdyn_pos, ?_⟩
+    ∀ {K E : Type*} [Field K] [NumberField K] [Field E] [NumberField E]
+      [Algebra K E] [IsGalois K E],
+      Module.finrank ℚ K ≤ d_max →
+      ∀ (S : Finset (FinitePlace K)) (F : HomogEndo K N d)
+        (_hF_morph : (F.map (algebraMap K E)).HasNoBasepointsOver (AlgebraicClosure E))
+        (Q : Fin n → Fin (N + 1) → E)
+        {m : ℕ} (src tgt : Fin m → Fin n)
+        (hQ_glp : FamilyInGeneralLinearPosition Q)
+        (hQ_gal : IsGaloisInvariantProjectiveFamily K Q)
+        (_hQ_good : HasLinearGoodReductionOutside K S Q)
+        (_hF_map : ∀ r : Fin m,
+          ProjEquiv ((F.map (algebraMap K E)).eval (Q (src r))) (Q (tgt r)))
+        (_hY_hyp : NotContainedInDegreeHypersurface (2 * d) (fun r => Q (src r)))
+        (_h_bezout : Nat.Coprime (d - 1) (N + 1) ∨
+          ∃ O : Finset (Fin n),
+            (∀ σ_E : Gal(E/K), ∀ r ∈ O,
+              galPermHom hN (by omega) hQ_glp hQ_gal σ_E r ∈ O) ∧
+            Nat.Coprime O.card (N + 1)),
+        ∃ (A_K : Matrix (Fin (N + 1)) (Fin (N + 1)) K) (hAK : IsUnit A_K.det)
+          (F_int : HomogEndo K N d),
+          F_int.coeffVec ≠ 0 ∧
+          HomogEndo.ProjEquiv (F.conj A_K hAK) F_int ∧
+          (∀ p : Fin (N + 1) × MonomIdx N d, ∀ v : FinitePlace K,
+            v (F_int.coeffVec p) ≤ 1) ∧
+          (∀ p : Fin (N + 1) × MonomIdx N d,
+            absoluteLogHeight (F_int.coeffVec p) ≤
+              explicitHigherDimDynamicalConst N d n d_max ε *
+                |(NumberField.discr K : ℝ)| ^ ((n.factorial : ℝ) + ε) *
+                (∏ v ∈ S, (Ideal.absNorm v.maximalIdeal.asIdeal : ℝ)) ^
+                  (((n.factorial - 1 : ℕ) : ℝ) + ε)) := by
   intro K E _ _ _ _ _ _ hdeg_K S F hF_morph Q m src tgt hQ_glp hQ_gal hQ_good hF_map hY_hyp h_bezout
   obtain ⟨hFE_ne, hF_corank⟩ :=
     jklm_hypersurface_noncontainment_corank_one (Ω := AlgebraicClosure E) hN
@@ -3485,50 +3561,15 @@ theorem jklm_higher_dim_effective_dynamical_shafarevich_coprime
     rw [HomogEndo.coeffVec_map]
     change algebraMap K E (F.coeffVec p) = 0
     rw [hp, map_zero]
-  exact hdyn hdeg_K S F hF_ne Q src tgt hQ_glp hQ_gal hQ_good hF_map hF_corank h_bezout
+  exact higher_dim_effective_dynamical_shafarevich hN hd hn d_max hε
+    hdeg_K S F hF_ne Q src tgt hQ_glp hQ_gal hQ_good hF_map hF_corank h_bezout
 
-set_option maxHeartbeats 800000 in
-/-- **Unconditional Galois-Field Effective Dynamical Shafarevich for JKLM Triples (All $N \ge 1, d \ge 2$)**:
-With **no** parity or coprimality hypothesis on $(d, N)$ or orbit sizes, for every JKLM triple
-$(F, X, Y)$ ($F$ basepoint-free over `AlgebraicClosure E`, $Y = \{Q_{\mathrm{src}(r)}\}$ not
-contained in any hypersurface of degree $2d$), over the minimal Galois field of definition
-$L = E^{\ker \mathrm{galPermHom}}$ ($[L : K] \le n!$, unramified outside $S$), $F$ is
-$\mathrm{PGL}_{N+1}(L)$-conjugate to a nonzero $\mathcal{O}_L$-integral model $G_{\mathrm{int}}$
-whose coefficients satisfy the class-number-free and regulator-free polynomial Weil height bound
-$$h(G_{\mathrm{int}, p}) \le C_{\mathrm{gal}} \cdot |\mathrm{discr}(K)|^{n! + \varepsilon}
-  \cdot \left(\prod_{v \in S} N(v)\right)^{n! - 1 + \varepsilon}.$$ -/
-theorem unconditional_galois_field_jklm_dynamical_shafarevich
-    {N d n : ℕ} (hN : 1 ≤ N) (_hd : 2 ≤ d) (hn : N + 2 ≤ n) (d_max : ℕ) {ε : ℝ} (hε : 0 < ε) :
-    ∃ C_gal : ℝ, 0 < C_gal ∧
-      ∀ {K E : Type*} [Field K] [NumberField K] [Field E] [NumberField E]
-        [Algebra K E] [IsGalois K E],
-        Module.finrank ℚ K ≤ d_max →
-        ∀ (S : Finset (FinitePlace K)) (F : HomogEndo K N d)
-          (_hF_morph : (F.map (algebraMap K E)).HasNoBasepointsOver (AlgebraicClosure E))
-          (Q : Fin n → Fin (N + 1) → E)
-          {m : ℕ} (src tgt : Fin m → Fin n)
-          (hQ_glp : FamilyInGeneralLinearPosition Q)
-          (hQ_gal : IsGaloisInvariantProjectiveFamily K Q)
-          (_hQ_good : HasLinearGoodReductionOutside K S Q)
-          (_hF_map : ∀ r : Fin m,
-            ProjEquiv ((F.map (algebraMap K E)).eval (Q (src r))) (Q (tgt r)))
-          (_hY_hyp : NotContainedInDegreeHypersurface (2 * d) (fun r => Q (src r))),
-          let L := IntermediateField.fixedField
-            (galPermHom hN (by omega : N + 1 ≤ n) hQ_glp hQ_gal).ker
-          Module.finrank K L ≤ n.factorial ∧
-          ∃ (Ψ : Matrix (Fin (N + 1)) (Fin (N + 1)) L) (hΨ : IsUnit Ψ.det)
-            (G_int : HomogEndo L N d),
-            G_int.coeffVec ≠ 0 ∧
-            HomogEndo.ProjEquiv ((F.map (algebraMap K L)).conj Ψ hΨ) G_int ∧
-            (∀ p : Fin (N + 1) × MonomIdx N d, ∀ v : FinitePlace L,
-              v (G_int.coeffVec p) ≤ 1) ∧
-            (∀ p : Fin (N + 1) × MonomIdx N d,
-              absoluteLogHeight (G_int.coeffVec p) ≤
-                C_gal * |(NumberField.discr K : ℝ)| ^ ((n.factorial : ℝ) + ε) *
-                  (∏ v ∈ S, (Ideal.absNorm v.maximalIdeal.asIdeal : ℝ)) ^
-                    (((n.factorial - 1 : ℕ) : ℝ) + ε)) := by
-  obtain ⟨C_frame, hC_frame_pos, hframe⟩ :=
-    exists_galois_field_of_definition_and_normalized_frame_bound hN hn d_max hε
+/-- **Explicit Closed-Form Elementary Constant for Unconditional Galois-Field JKLM Shafarevich**:
+Closed-form elementary constant bounding the $\mathcal{O}_L$-integral model height over the minimal
+Galois field of definition $L = E^{\ker \mathrm{galPermHom}}$ ($[L : K] \le n!$) with no parity or
+coprimality assumptions and zero non-constructive choice. -/
+noncomputable def explicitGaloisFieldJKLMConst (N d n d_max : ℕ) (ε : ℝ) : ℝ :=
+  let C_frame : ℝ := explicitFrameHeightConst n d_max ε
   let nL_max : ℕ := n.factorial * max d_max 1
   let M_dim : ℕ := (N + 1) * (d + 1) ^ (N + 1)
   let A_G : ℝ := ((M_dim.factorial : ℝ) * (M_dim : ℝ)) * ((d : ℝ) + 1)
@@ -3537,7 +3578,75 @@ theorem unconditional_galois_field_jklm_dynamical_shafarevich
   let C_DL : ℝ :=
     (n.factorial : ℝ) * (nL_max : ℝ) ^ 2 * Real.log (n.factorial : ℝ) +
       (n.factorial : ℝ) + (n.factorial : ℝ)
-  let C_gal : ℝ := Real.log 3 + C_DL + 2 * (M_dim : ℝ) * C_G + 1
+  Real.log 3 + C_DL + 2 * (M_dim : ℝ) * C_G + 1
+
+lemma explicitGaloisFieldJKLMConst_pos (N d n d_max : ℕ) (ε : ℝ) :
+    0 < explicitGaloisFieldJKLMConst N d n d_max ε := by
+  have hC_frame_pos : 0 < explicitFrameHeightConst n d_max ε :=
+    explicitFrameHeightConst_pos n d_max ε
+  let M_dim : ℕ := (N + 1) * (d + 1) ^ (N + 1)
+  have hBG_nn : 0 ≤ Real.log (M_dim.factorial : ℝ) :=
+    Real.log_nonneg (by exact_mod_cast Nat.factorial_pos M_dim)
+  have hln : 0 ≤ Real.log (n.factorial : ℝ) :=
+    Real.log_nonneg (by exact_mod_cast Nat.factorial_pos n)
+  have hl3 : 0 < Real.log (3 : ℝ) := Real.log_pos (by norm_num)
+  dsimp only [explicitGaloisFieldJKLMConst]
+  positivity
+
+set_option maxHeartbeats 800000 in
+/-- **Unconditional Galois-Field Effective Dynamical Shafarevich for JKLM Triples (All $N \ge 1, d \ge 2$)**:
+With **no** parity or coprimality hypothesis on $(d, N)$ or orbit sizes, for every JKLM triple
+$(F, X, Y)$ ($F$ basepoint-free over `AlgebraicClosure E`, $Y = \{Q_{\mathrm{src}(r)}\}$ not
+contained in any hypersurface of degree $2d$), over the minimal Galois field of definition
+$L = E^{\ker \mathrm{galPermHom}}$ ($[L : K] \le n!$, unramified outside $S$), $F$ is
+$\mathrm{PGL}_{N+1}(L)$-conjugate to a nonzero $\mathcal{O}_L$-integral model $G_{\mathrm{int}}$
+whose coefficients satisfy the explicit class-number-free and regulator-free polynomial Weil height
+bound
+$$h(G_{\mathrm{int}, p}) \le \mathrm{explicitGaloisFieldJKLMConst}(N, d, n, d_{\max}, \varepsilon)
+  \cdot |\mathrm{discr}(K)|^{n! + \varepsilon}
+  \cdot \left(\prod_{v \in S} N(v)\right)^{n! - 1 + \varepsilon}.$$ -/
+theorem unconditional_galois_field_jklm_dynamical_shafarevich
+    {N d n : ℕ} (hN : 1 ≤ N) (_hd : 2 ≤ d) (hn : N + 2 ≤ n) (d_max : ℕ) {ε : ℝ} (hε : 0 < ε) :
+    ∀ {K E : Type*} [Field K] [NumberField K] [Field E] [NumberField E]
+      [Algebra K E] [IsGalois K E],
+      Module.finrank ℚ K ≤ d_max →
+      ∀ (S : Finset (FinitePlace K)) (F : HomogEndo K N d)
+        (_hF_morph : (F.map (algebraMap K E)).HasNoBasepointsOver (AlgebraicClosure E))
+        (Q : Fin n → Fin (N + 1) → E)
+        {m : ℕ} (src tgt : Fin m → Fin n)
+        (hQ_glp : FamilyInGeneralLinearPosition Q)
+        (hQ_gal : IsGaloisInvariantProjectiveFamily K Q)
+        (_hQ_good : HasLinearGoodReductionOutside K S Q)
+        (_hF_map : ∀ r : Fin m,
+          ProjEquiv ((F.map (algebraMap K E)).eval (Q (src r))) (Q (tgt r)))
+        (_hY_hyp : NotContainedInDegreeHypersurface (2 * d) (fun r => Q (src r))),
+        let L := IntermediateField.fixedField
+          (galPermHom hN (by omega : N + 1 ≤ n) hQ_glp hQ_gal).ker
+        Module.finrank K L ≤ n.factorial ∧
+        ∃ (Ψ : Matrix (Fin (N + 1)) (Fin (N + 1)) L) (hΨ : IsUnit Ψ.det)
+          (G_int : HomogEndo L N d),
+          G_int.coeffVec ≠ 0 ∧
+          HomogEndo.ProjEquiv ((F.map (algebraMap K L)).conj Ψ hΨ) G_int ∧
+          (∀ p : Fin (N + 1) × MonomIdx N d, ∀ v : FinitePlace L,
+            v (G_int.coeffVec p) ≤ 1) ∧
+          (∀ p : Fin (N + 1) × MonomIdx N d,
+            absoluteLogHeight (G_int.coeffVec p) ≤
+              explicitGaloisFieldJKLMConst N d n d_max ε *
+                |(NumberField.discr K : ℝ)| ^ ((n.factorial : ℝ) + ε) *
+                (∏ v ∈ S, (Ideal.absNorm v.maximalIdeal.asIdeal : ℝ)) ^
+                  (((n.factorial - 1 : ℕ) : ℝ) + ε)) := by
+  let C_frame : ℝ := explicitFrameHeightConst n d_max ε
+  have hC_frame_pos : 0 < C_frame := explicitFrameHeightConst_pos n d_max ε
+  let nL_max : ℕ := n.factorial * max d_max 1
+  let M_dim : ℕ := (N + 1) * (d + 1) ^ (N + 1)
+  let A_G : ℝ := ((M_dim.factorial : ℝ) * (M_dim : ℝ)) * ((d : ℝ) + 1)
+  let B_G : ℝ := Real.log (M_dim.factorial : ℝ)
+  let C_G : ℝ := A_G * C_frame + B_G
+  let C_DL : ℝ :=
+    (n.factorial : ℝ) * (nL_max : ℝ) ^ 2 * Real.log (n.factorial : ℝ) +
+      (n.factorial : ℝ) + (n.factorial : ℝ)
+  let C_gal : ℝ := explicitGaloisFieldJKLMConst N d n d_max ε
+  have hC_gal_def : C_gal = Real.log 3 + C_DL + 2 * (M_dim : ℝ) * C_G + 1 := rfl
   have hBG_nn : 0 ≤ B_G := Real.log_nonneg (by exact_mod_cast Nat.factorial_pos M_dim)
   have hCG_nn : 0 ≤ C_G := by dsimp only [C_G, A_G]; positivity
   have hCDL_nn : 0 ≤ C_DL := by
@@ -3545,18 +3654,14 @@ theorem unconditional_galois_field_jklm_dynamical_shafarevich
     have h1 : 0 ≤ Real.log (n.factorial : ℝ) :=
       Real.log_nonneg (by exact_mod_cast Nat.factorial_pos n)
     positivity
-  have hCgal_pos : 0 < C_gal := by
-    dsimp only [C_gal]
-    have h1 : 0 < Real.log 3 := Real.log_pos (by norm_num)
-    positivity
-  refine ⟨C_gal, hCgal_pos, ?_⟩
   intro K E _ _ _ _ _ _ hdeg_K S F hF_morph Q m src tgt hQ_glp hQ_gal hQ_good hF_map hY_hyp L
   have hn1 : N + 1 ≤ n := by omega
   obtain ⟨hFE_ne, hF_corank⟩ :=
     jklm_hypersurface_noncontainment_corank_one (Ω := AlgebraicClosure E) hN
       (F.map (algebraMap K E)) hF_morph (fun r => Q (src r)) (fun r => Q (tgt r)) hF_map hY_hyp
   obtain ⟨hdeg_KL, hdiscr_L, Ψ, P_norm, hΨ_unit, hP_glp, _, hP_proj_E, _, hP_ht⟩ :=
-    hframe hdeg_K S Q hQ_glp hQ_gal hQ_good
+    exists_galois_field_of_definition_and_normalized_frame_bound hN hn d_max hε
+      hdeg_K S Q hQ_glp hQ_gal hQ_good
   let D_K : ℝ := |(NumberField.discr K : ℝ)|
   have hDK_ge1 : (1 : ℝ) ≤ D_K := by
     have h1 : (1 : ℤ) ≤ |NumberField.discr K| := Int.one_le_abs (NumberField.discr_ne_zero K)
@@ -4086,340 +4191,10 @@ theorem unconditional_galois_field_jklm_dynamical_shafarevich
           C_gal * X_bnd =
             Real.log 3 * X_bnd + C_DL * X_bnd +
               2 * ((M_dim : ℝ) * (C_G * X_bnd)) + X_bnd := by
-        dsimp only [C_gal]; ring
+        rw [hC_gal_def]; ring
       rw [hring_gal]
       linarith only [h1, hlog3_X, hlogDL_div, hsum_G0, hX_pos]
     simpa only [X_bnd, D_K, N_S, mul_assoc] using hstep
-
-/-- **Parity-Free JKLM Lemma 2.5 Galois-Cocycle Fiber Descent over $K$**:
-With **no** parity or coprimality assumption on $(d, N)$ or orbit sizes, if two $K$-rational
-degree-$d$ endomorphisms $F_1, F_2$ of $\mathbb{P}^N_K$ ($N \ge 1, d \ge 1$) admit invertible frame
-matrices $\Psi_1, \Psi_2 \in \mathrm{GL}_{N+1}(E)$ over a finite Galois extension $E / K$ and a
-common normalized configuration $P_{\mathrm{norm}} : \mathrm{Fin}\, n \to \mathrm{Fin}(N + 1) \to E$
-($n \ge N + 2$) whose first $N + 2$ points are `standardFrameVec E N` such that:
-1. $\Psi_1 *ᵥ P_{\mathrm{norm}}$ and $\Psi_2 *ᵥ P_{\mathrm{norm}}$ transform under $\mathrm{Gal}(E/K)$
-   by the **same** index permutation $\rho : \mathrm{Gal}(E/K) \to S_n$, and
-2. the frame-normalized conjugates $(F_1)_E.\mathrm{conj}\; \Psi_1$ and
-   $(F_2)_E.\mathrm{conj}\; \Psi_2$ are projectively equivalent over $E$,
-
-then the Brauer 2-cocycles of $\Psi_1$ and $\Psi_2$ cancel identically in $B = \Psi_1 \Psi_2^{-1}$,
-yielding a $\mathrm{GL}_1(E)$ 1-cocycle trivialized by `effective_hilbert90_gl` (`N = 0`) so that
-$F_1$ and $F_2$ are $\mathrm{PGL}_{N+1}(K)$-conjugate over the base field $K$ itself
-(`HomogEndo.PGLConjEquiv F₁ F₂`). -/
-theorem jklm_same_fiber_pgl_conjugate_over_K
-    {K E : Type*} [Field K] [NumberField K] [Field E] [NumberField E]
-    [Algebra K E] [IsGalois K E]
-    {N d n : ℕ} (_hN : 1 ≤ N) (hd : 1 ≤ d) (hn : N + 2 ≤ n)
-    (F₁ F₂ : HomogEndo K N d)
-    (Ψ₁ Ψ₂ : Matrix (Fin (N + 1)) (Fin (N + 1)) E)
-    (hΨ₁ : IsUnit Ψ₁.det) (hΨ₂ : IsUnit Ψ₂.det)
-    (P_norm : Fin n → Fin (N + 1) → E)
-    (hP_frame : ∀ k : Fin (N + 2), P_norm (Fin.castLE hn k) = standardFrameVec E N k)
-    (ρ : Gal(E/K) → Equiv.Perm (Fin n))
-    (hρ₁ : ∀ (σ : Gal(E/K)) (r : Fin n),
-      ProjEquiv (fun j => σ ((Ψ₁ *ᵥ P_norm r) j)) (Ψ₁ *ᵥ P_norm (ρ σ r)))
-    (hρ₂ : ∀ (σ : Gal(E/K)) (r : Fin n),
-      ProjEquiv (fun j => σ ((Ψ₂ *ᵥ P_norm r) j)) (Ψ₂ *ᵥ P_norm (ρ σ r)))
-    (hG_equiv : HomogEndo.ProjEquiv
-      ((F₁.map (algebraMap K E)).conj Ψ₁ hΨ₁)
-      ((F₂.map (algebraMap K E)).conj Ψ₂ hΨ₂)) :
-    HomogEndo.PGLConjEquiv F₁ F₂ := by
-  have hΨ₁_inv : IsUnit (Ψ₁⁻¹).det := by
-    have h1 : Ψ₁.det * (Ψ₁⁻¹).det = 1 := by
-      rw [← Matrix.det_mul, Matrix.mul_nonsing_inv _ hΨ₁, Matrix.det_one]
-    exact IsUnit.of_mul_eq_one_right _ h1
-  have hΨ₂_inv : IsUnit (Ψ₂⁻¹).det := by
-    have h1 : Ψ₂.det * (Ψ₂⁻¹).det = 1 := by
-      rw [← Matrix.det_mul, Matrix.mul_nonsing_inv _ hΨ₂, Matrix.det_one]
-    exact IsUnit.of_mul_eq_one_right _ h1
-  let B : Matrix (Fin (N + 1)) (Fin (N + 1)) E := Ψ₁ * Ψ₂⁻¹
-  have hB_unit : IsUnit B.det := by
-    dsimp only [B]; rw [Matrix.det_mul]; exact hΨ₁.mul hΨ₂_inv
-  -- Standard frame vectors have entries `0` and `1`, so `σ` fixes them coordinatewise
-  have hstd_fixed : ∀ (σ : Gal(E/K)) (k : Fin (N + 2)) (j : Fin (N + 1)),
-      σ (standardFrameVec E N k j) = standardFrameVec E N k j := by
-    intro σ k
-    refine Fin.lastCases ?_ ?_ k
-    · intro j; rw [standardFrameVec_last]; exact map_one σ
-    · intro i j
-      rw [standardFrameVec_castSucc]
-      by_cases hij : j = i
-      · subst hij; simp [Pi.single_eq_same]
-      · simp [Pi.single_eq_of_ne hij]
-  have hmap_mulVec_std : ∀ (σ : Gal(E/K)) (M : Matrix (Fin (N + 1)) (Fin (N + 1)) E)
-      (k : Fin (N + 2)),
-      (fun j => σ ((M *ᵥ standardFrameVec E N k) j)) =
-        (σ.toRingHom.mapMatrix M) *ᵥ standardFrameVec E N k := by
-    intro σ M k
-    ext j
-    simp only [Matrix.mulVec, dotProduct, RingHom.mapMatrix_apply, Matrix.map_apply,
-      map_sum, map_mul, hstd_fixed σ k]
-    rfl
-  -- Extract the 1-cocycle `c_val σ ∈ Eˣ` such that `c_val σ • σ(B) = B`
-  have hex_c : ∀ σ : Gal(E/K), ∃ c : Eˣ, c.1 • σ.toRingHom.mapMatrix B = B := by
-    intro σ
-    have hΨ₂σ_unit : IsUnit (σ.toRingHom.mapMatrix Ψ₂).det := by
-      rw [← RingHom.map_det]; exact hΨ₂.map σ.toRingHom
-    have hstd_equiv : ∀ k : Fin (N + 2),
-        ProjEquiv
-          ((σ.toRingHom.mapMatrix Ψ₂) *ᵥ standardFrameVec E N k)
-          ((Ψ₂ * Ψ₁⁻¹ * σ.toRingHom.mapMatrix Ψ₁) *ᵥ standardFrameVec E N k) := by
-      intro k
-      let r₀ : Fin n := Fin.castLE hn k
-      have hr₀ : P_norm r₀ = standardFrameVec E N k := hP_frame k
-      have h1 : ProjEquiv ((σ.toRingHom.mapMatrix Ψ₁) *ᵥ standardFrameVec E N k)
-          (Ψ₁ *ᵥ P_norm (ρ σ r₀)) := by
-        rw [← hmap_mulVec_std σ Ψ₁ k, ← hr₀]
-        exact hρ₁ σ r₀
-      have h2 : ProjEquiv ((σ.toRingHom.mapMatrix Ψ₂) *ᵥ standardFrameVec E N k)
-          (Ψ₂ *ᵥ P_norm (ρ σ r₀)) := by
-        rw [← hmap_mulVec_std σ Ψ₂ k, ← hr₀]
-        exact hρ₂ σ r₀
-      have h3 := ProjEquiv.mulVec (Ψ₂ * Ψ₁⁻¹) h1
-      have hlhs3 :
-          (Ψ₂ * Ψ₁⁻¹) *ᵥ ((σ.toRingHom.mapMatrix Ψ₁) *ᵥ standardFrameVec E N k) =
-            (Ψ₂ * Ψ₁⁻¹ * σ.toRingHom.mapMatrix Ψ₁) *ᵥ standardFrameVec E N k :=
-        Matrix.mulVec_mulVec _ _ _
-      have hrhs3 :
-          (Ψ₂ * Ψ₁⁻¹) *ᵥ (Ψ₁ *ᵥ P_norm (ρ σ r₀)) = Ψ₂ *ᵥ P_norm (ρ σ r₀) := by
-        rw [Matrix.mulVec_mulVec, mul_assoc Ψ₂ Ψ₁⁻¹ Ψ₁, Matrix.nonsing_inv_mul _ hΨ₁, mul_one]
-      rw [hlhs3, hrhs3] at h3
-      exact h2.trans h3.symm
-    obtain ⟨c, hc⟩ := eq_smul_of_mulVec_standardFrameVec_projEquiv hΨ₂σ_unit hstd_equiv
-    have hσΨ₂_inv_det : IsUnit ((σ.toRingHom.mapMatrix Ψ₂)⁻¹).det := by
-      have h1 : (σ.toRingHom.mapMatrix Ψ₂).det * ((σ.toRingHom.mapMatrix Ψ₂)⁻¹).det = 1 := by
-        rw [← Matrix.det_mul, Matrix.mul_nonsing_inv _ hΨ₂σ_unit, Matrix.det_one]
-      exact IsUnit.of_mul_eq_one_right _ h1
-    have hmap_inv : σ.toRingHom.mapMatrix (Ψ₂⁻¹) = (σ.toRingHom.mapMatrix Ψ₂)⁻¹ := by
-      have hu : IsUnit (σ.toRingHom.mapMatrix Ψ₂) :=
-        (Matrix.isUnit_iff_isUnit_det _).mpr hΨ₂σ_unit
-      apply hu.mul_left_cancel
-      rw [← map_mul, Matrix.mul_nonsing_inv _ hΨ₂, map_one,
-        Matrix.mul_nonsing_inv _ hΨ₂σ_unit]
-    refine ⟨c⁻¹, ?_⟩
-    -- From `Ψ₂ * Ψ₁⁻¹ * σ(Ψ₁) = c • σ(Ψ₂)`, invert/rearrange to `c⁻¹ • σ(Ψ₁ * Ψ₂⁻¹) = Ψ₁ * Ψ₂⁻¹`
-    have hmul_r :
-        (Ψ₂ * Ψ₁⁻¹ * σ.toRingHom.mapMatrix Ψ₁) * (σ.toRingHom.mapMatrix Ψ₂)⁻¹ =
-          c.1 • (1 : Matrix (Fin (N + 1)) (Fin (N + 1)) E) := by
-      rw [hc, Matrix.smul_mul, Matrix.mul_nonsing_inv _ hΨ₂σ_unit]
-    have hσB :
-        σ.toRingHom.mapMatrix B =
-          (σ.toRingHom.mapMatrix Ψ₁) * (σ.toRingHom.mapMatrix Ψ₂)⁻¹ := by
-      dsimp only [B]; rw [map_mul, hmap_inv]
-    have hB_inv_mul :
-        (Ψ₂ * Ψ₁⁻¹) * σ.toRingHom.mapMatrix B =
-          c.1 • (1 : Matrix (Fin (N + 1)) (Fin (N + 1)) E) := by
-      rw [hσB, ← mul_assoc]
-      exact hmul_r
-    calc
-      c⁻¹.1 • σ.toRingHom.mapMatrix B
-        = c⁻¹.1 • (B * ((Ψ₂ * Ψ₁⁻¹) * σ.toRingHom.mapMatrix B)) := by
-          have hBB : B * (Ψ₂ * Ψ₁⁻¹) = 1 := by
-            dsimp only [B]
-            rw [← mul_assoc, mul_assoc Ψ₁ Ψ₂⁻¹ Ψ₂, Matrix.nonsing_inv_mul _ hΨ₂, mul_one,
-              Matrix.mul_nonsing_inv _ hΨ₁]
-          rw [← mul_assoc B, hBB, one_mul]
-      _ = c⁻¹.1 • (B * (c.1 • (1 : Matrix (Fin (N + 1)) (Fin (N + 1)) E))) := by
-          rw [hB_inv_mul]
-      _ = B := by
-          rw [Matrix.mul_smul, mul_one, smul_smul, Units.inv_mul, one_smul]
-  choose c_u hc_u using hex_c
-  -- `B ≠ 0` since `IsUnit B.det` on `Fin (N + 1)`
-  have hB_ne_zero : ∃ i₀ j₀ : Fin (N + 1), B i₀ j₀ ≠ 0 := by
-    by_contra hall
-    push Not at hall
-    have hB0 : B = 0 := Matrix.ext hall
-    have hd0 : B.det = 0 := by simp [hB0]
-    exact hB_unit.ne_zero hd0
-  obtain ⟨i₀, j₀, hBij₀⟩ := hB_ne_zero
-  -- Verify the 1-cocycle law `c_u (σ * τ) = c_u σ * σ (c_u τ)`
-  let c_mat : Gal(E/K) → Matrix (Fin 1) (Fin 1) E :=
-    fun σ => Matrix.of fun _ _ => (c_u σ).1
-  have hc_det : ∀ σ, (c_mat σ).det ≠ 0 := by
-    intro σ
-    rw [Matrix.det_fin_one]
-    exact (c_u σ).ne_zero
-  have hc_cocycle : ∀ σ τ : Gal(E/K),
-      c_mat (σ * τ) = c_mat σ * σ.toRingHom.mapMatrix (c_mat τ) := by
-    intro σ τ
-    have hστ_B : (c_u (σ * τ)).1 • (σ * τ).toRingHom.mapMatrix B = B := hc_u (σ * τ)
-    have hstep :
-        ((c_u σ).1 * σ (c_u τ).1) • (σ * τ).toRingHom.mapMatrix B = B := by
-      have hmap_comp :
-          (σ * τ).toRingHom.mapMatrix B =
-            σ.toRingHom.mapMatrix (τ.toRingHom.mapMatrix B) := by
-        ext i j; simp
-      calc
-        ((c_u σ).1 * σ (c_u τ).1) • (σ * τ).toRingHom.mapMatrix B
-          = (c_u σ).1 • ((σ (c_u τ).1) • σ.toRingHom.mapMatrix (τ.toRingHom.mapMatrix B)) := by
-            rw [hmap_comp, smul_smul]
-        _ = (c_u σ).1 • σ.toRingHom.mapMatrix ((c_u τ).1 • τ.toRingHom.mapMatrix B) := by
-            congr 1; ext i j; simp
-        _ = (c_u σ).1 • σ.toRingHom.mapMatrix B := by rw [hc_u τ]
-        _ = B := hc_u σ
-    have hB_στ_ne : ((σ * τ).toRingHom.mapMatrix B) i₀ j₀ ≠ 0 :=
-      (map_ne_zero (σ * τ).toRingHom).mpr hBij₀
-    have hentry := congrFun (congrFun (hστ_B.trans hstep.symm) i₀) j₀
-    simp only [Matrix.smul_apply, smul_eq_mul] at hentry
-    have hscalar_eq : (c_u (σ * τ)).1 = (c_u σ).1 * σ (c_u τ).1 :=
-      mul_right_cancel₀ hB_στ_ne hentry
-    ext a b
-    fin_cases a; fin_cases b
-    simp [c_mat, Matrix.mul_apply, hscalar_eq]
-  -- Trivialize `c_mat` via 1-dimensional `effective_hilbert90_gl`
-  let H_c : ℝ := ∑ σ : Gal(E/K), absoluteLogHeight (c_u σ).1
-  have hHc_nn : 0 ≤ H_c := Finset.sum_nonneg fun σ _ => absoluteLogHeight_nonneg _
-  have hc_ht : ∀ (σ : Gal(E/K)) (i j : Fin 1), absoluteLogHeight (c_mat σ i j) ≤ H_c := by
-    intro σ i j
-    dsimp only [c_mat, Matrix.of_apply, H_c]
-    exact Finset.single_le_sum (fun τ _ => absoluteLogHeight_nonneg (c_u τ).1) (Finset.mem_univ σ)
-  obtain ⟨B₁, hB₁_det, hB₁_cocycle, _⟩ :=
-    effective_hilbert90_gl K E c_mat hc_det hc_cocycle hHc_nn hc_ht
-  let α : E := B₁ 0 0
-  have hα_ne : α ≠ 0 := by rwa [Matrix.det_fin_one] at hB₁_det
-  have hα_cocycle : ∀ σ : Gal(E/K), (c_u σ).1 * σ α = α := by
-    intro σ
-    have h00 := congrFun (congrFun (hB₁_cocycle σ) 0) 0
-    simpa [c_mat, α, Matrix.mul_apply] using h00
-  -- Descend `D := α⁻¹ • B` to `A_K ∈ GL_{N+1}(K)`
-  let D : Matrix (Fin (N + 1)) (Fin (N + 1)) E := α⁻¹ • B
-  have hD_fixed : ∀ (i j : Fin (N + 1)) (σ : Gal(E/K)), σ (D i j) = D i j := by
-    intro i j σ
-    have hσα_ne : σ α ≠ 0 := (map_ne_zero σ.toRingHom).mpr hα_ne
-    have hα_inv_σ : σ (α⁻¹) = (c_u σ).1 * α⁻¹ := by
-      rw [map_inv₀]
-      apply mul_left_cancel₀ hσα_ne
-      rw [mul_inv_cancel₀ hσα_ne]
-      calc
-        1 = α * α⁻¹ := (mul_inv_cancel₀ hα_ne).symm
-        _ = ((c_u σ).1 * σ α) * α⁻¹ := by rw [hα_cocycle σ]
-        _ = σ α * ((c_u σ).1 * α⁻¹) := by ring
-    dsimp only [D]
-    simp only [Matrix.smul_apply, smul_eq_mul, map_mul, hα_inv_σ]
-    have hB_ij : (c_u σ).1 * σ (B i j) = B i j := congrFun (congrFun (hc_u σ) i) j
-    calc
-      (c_u σ).1 * α⁻¹ * σ (B i j) = α⁻¹ * ((c_u σ).1 * σ (B i j)) := by ring
-      _ = α⁻¹ * B i j := by rw [hB_ij]
-  have hAK_exists : ∀ i j : Fin (N + 1), ∃ a : K, algebraMap K E a = D i j :=
-    fun i j => (InfiniteGalois.mem_range_algebraMap_iff_fixed (D i j)).mpr (hD_fixed i j)
-  let A_K : Matrix (Fin (N + 1)) (Fin (N + 1)) K :=
-    Matrix.of fun i j => (hAK_exists i j).choose
-  have hAK_map : (algebraMap K E).mapMatrix A_K = D := by
-    ext i j; exact (hAK_exists i j).choose_spec
-  have hD_unit : IsUnit D.det := by
-    dsimp only [D]
-    rw [Matrix.det_smul, Fintype.card_fin]
-    exact (IsUnit.pow _ (Ne.isUnit (inv_ne_zero hα_ne))).mul hB_unit
-  have hAK_unit : IsUnit A_K.det := by
-    have hmap_det : algebraMap K E A_K.det = D.det := by
-      rw [RingHom.map_det, hAK_map]
-    exact Ne.isUnit fun h0 => hD_unit.ne_zero (by rw [← hmap_det, h0, map_zero])
-  -- Verify `ProjEquiv (F₁.conj A_K hAK_unit) F₂` by descending from `E` to `K`
-  rcases hG_equiv with ⟨u_E, hu_E⟩
-  have hG₁_eq : (F₂.map (algebraMap K E)).conj Ψ₂ hΨ₂ =
-      ((F₁.map (algebraMap K E)).conj Ψ₁ hΨ₁).smul u_E.1 := by
-    apply HomogEndo.ext; intro i; exact hu_E i
-  have hF₂E_eq :
-      F₂.map (algebraMap K E) =
-        ((F₁.map (algebraMap K E)).conj B hB_unit).smul u_E.1 := by
-    have h1 := congrArg (fun H : HomogEndo E N d => H.conj Ψ₂⁻¹ hΨ₂_inv) hG₁_eq
-    have hlhs : ((F₂.map (algebraMap K E)).conj Ψ₂ hΨ₂).conj Ψ₂⁻¹ hΨ₂_inv =
-        F₂.map (algebraMap K E) := by
-      rw [HomogEndo.conj_conj]
-      have hmul1 : Ψ₂ * Ψ₂⁻¹ = 1 := Matrix.mul_nonsing_inv _ hΨ₂
-      have hc1 :
-          (F₂.map (algebraMap K E)).conj (Ψ₂ * Ψ₂⁻¹)
-            (by rw [Matrix.det_mul]; exact hΨ₂.mul hΨ₂_inv) =
-          (F₂.map (algebraMap K E)).conj 1 (by simp) := by congr 1
-      rw [hc1]
-      apply HomogEndo.ext; intro i
-      dsimp only [HomogEndo.conj]
-      have hlin1 :
-          (fun k : Fin (N + 1) =>
-            ∑ l : Fin (N + 1),
-              MvPolynomial.C ((1 : Matrix (Fin (N + 1)) (Fin (N + 1)) E) k l) *
-                MvPolynomial.X l) = MvPolynomial.X := by
-        ext k; simp [Matrix.one_apply]
-      have hinv1 : (1 : Matrix (Fin (N + 1)) (Fin (N + 1)) E)⁻¹ = 1 := by simp
-      simp_rw [hinv1, hlin1, MvPolynomial.bind₁_X_left, AlgHom.id_apply, Matrix.one_apply,
-        apply_ite MvPolynomial.C, MvPolynomial.C_1, MvPolynomial.C_0, ite_mul, one_mul, zero_mul]
-      simp
-    have hrhs : (((F₁.map (algebraMap K E)).conj Ψ₁ hΨ₁).smul u_E.1).conj Ψ₂⁻¹ hΨ₂_inv =
-        ((F₁.map (algebraMap K E)).conj B hB_unit).smul u_E.1 := by
-      rw [HomogEndo.smul_conj, HomogEndo.conj_conj]
-    exact hlhs ▸ (h1.trans hrhs)
-  have hconj_AK_E :
-      (F₁.conj A_K hAK_unit).map (algebraMap K E) =
-        ((F₁.map (algebraMap K E)).conj B hB_unit).smul ((α⁻¹) ^ (d - 1)) := by
-    rw [HomogEndo.map_conj]
-    have hcD :
-        (F₁.map (algebraMap K E)).conj ((algebraMap K E).mapMatrix A_K)
-          (by rw [← RingHom.map_det]; exact hAK_unit.map (algebraMap K E)) =
-        (F₁.map (algebraMap K E)).conj D hD_unit := by
-      congr 1
-    rw [hcD]
-    exact HomogEndo.conj_smul_matrix (inv_ne_zero hα_ne) B hB_unit hd (F₁.map (algebraMap K E))
-  let s_E : E := u_E.1 * (α ^ (d - 1))
-  have hs_E_ne : s_E ≠ 0 := mul_ne_zero u_E.ne_zero (pow_ne_zero _ hα_ne)
-  have hprop_E :
-      F₂.map (algebraMap K E) = ((F₁.conj A_K hAK_unit).map (algebraMap K E)).smul s_E := by
-    rw [hconj_AK_E, hF₂E_eq]
-    apply HomogEndo.ext; intro i
-    dsimp only [HomogEndo.smul, s_E]
-    rw [← mul_assoc, ← MvPolynomial.C_mul]
-    have hcancel : (u_E.1 * α ^ (d - 1)) * (α⁻¹) ^ (d - 1) = u_E.1 := by
-      rw [mul_assoc, ← mul_pow, mul_inv_cancel₀ hα_ne, one_pow, mul_one]
-    rw [hcancel]
-  by_cases hF₂_zero : F₂.coeffVec = 0
-  · have hF₁_conj_zero : (F₁.conj A_K hAK_unit).coeffVec = 0 := by
-      ext p
-      have hp := congrFun (congrArg HomogEndo.coeffVec hprop_E) p
-      simp only [HomogEndo.coeffVec_map, HomogEndo.coeffVec_smul, Pi.smul_apply,
-        smul_eq_mul, congrFun hF₂_zero p, Pi.zero_apply, map_zero] at hp
-      have hm0 := (mul_eq_zero.mp hp.symm).resolve_left hs_E_ne
-      exact (algebraMap K E).injective (hm0.trans (map_zero _).symm)
-    refine ⟨A_K, hAK_unit, 1, fun i => ?_⟩
-    have h1 : (F₁.conj A_K hAK_unit).coords i = 0 := by
-      have heq : F₁.conj A_K hAK_unit = HomogEndo.ofCoeffVec 0 := by
-        rw [← hF₁_conj_zero, HomogEndo.ofCoeffVec_coeffVec]
-      rw [heq]; dsimp only [HomogEndo.ofCoeffVec]; simp
-    have h2 : F₂.coords i = 0 := by
-      have heq : F₂ = HomogEndo.ofCoeffVec 0 := by
-        rw [← hF₂_zero, HomogEndo.ofCoeffVec_coeffVec]
-      rw [heq]; dsimp only [HomogEndo.ofCoeffVec]; simp
-    simp [h1, h2]
-  · have hex_p0 : ∃ p₀, F₂.coeffVec p₀ ≠ 0 := by
-      by_contra hall; push Not at hall; exact hF₂_zero (funext hall)
-    obtain ⟨p₀, hp₀⟩ := hex_p0
-    have hF₁c_p0 : (F₁.conj A_K hAK_unit).coeffVec p₀ ≠ 0 := by
-      intro h0
-      have hp := congrFun (congrArg HomogEndo.coeffVec hprop_E) p₀
-      simp only [HomogEndo.coeffVec_map, HomogEndo.coeffVec_smul, Pi.smul_apply,
-        smul_eq_mul, h0, map_zero, mul_zero] at hp
-      exact hp₀ ((algebraMap K E).injective (hp.trans (map_zero _).symm))
-    let s_K : K := F₂.coeffVec p₀ / (F₁.conj A_K hAK_unit).coeffVec p₀
-    have hs_K_ne : s_K ≠ 0 := div_ne_zero hp₀ hF₁c_p0
-    have hs_K_map : algebraMap K E s_K = s_E := by
-      dsimp only [s_K]; rw [map_div₀]
-      have hp := congrFun (congrArg HomogEndo.coeffVec hprop_E) p₀
-      simp only [HomogEndo.coeffVec_map, HomogEndo.coeffVec_smul, Pi.smul_apply,
-        smul_eq_mul] at hp
-      have hm_ne : algebraMap K E ((F₁.conj A_K hAK_unit).coeffVec p₀) ≠ 0 :=
-        (map_ne_zero (algebraMap K E)).mpr hF₁c_p0
-      rw [hp, mul_div_cancel_right₀ _ hm_ne]
-    refine ⟨A_K, hAK_unit, Units.mk0 s_K hs_K_ne, fun i => ?_⟩
-    have hcoeff_eq : F₂.coeffVec = s_K • (F₁.conj A_K hAK_unit).coeffVec := by
-      ext p
-      apply (algebraMap K E).injective
-      have hp := congrFun (congrArg HomogEndo.coeffVec hprop_E) p
-      simp only [HomogEndo.coeffVec_map, HomogEndo.coeffVec_smul, Pi.smul_apply,
-        smul_eq_mul, map_mul, hs_K_map] at hp ⊢
-      exact hp
-    have hF₂_eq : F₂ = (F₁.conj A_K hAK_unit).smul s_K := by
-      rw [← F₂.ofCoeffVec_coeffVec, hcoeff_eq, HomogEndo.ofCoeffVec_smul,
-        HomogEndo.ofCoeffVec_coeffVec]
-    rw [hF₂_eq]
-    rfl
 
 end EffectiveDynamicalShafarevich
 

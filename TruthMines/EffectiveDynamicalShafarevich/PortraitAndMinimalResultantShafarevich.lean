@@ -3,13 +3,19 @@ import Mathlib.RingTheory.Polynomial.Resultant.Basic
 import TruthMines.EffectiveDynamicalShafarevich.HigherDimDynamicalShafarevich
 
 /-!
-# Effective Portrait & Differential Good Reduction Shafarevich and Minimal Dynamical Resultant on $\mathbb{P}^1_K$
+# Effective Portrait and Joint Critical-Union-Branch Good Reduction Shafarevich and Minimal Dynamical Resultant on $\mathbb{P}^1_K$
 
 This module specializes and strengthens the higher-dimensional effective Dynamical Shafarevich
 machinery on $\mathbb{P}^1_K$ ($N = 1$, $d \ge 2$) for rational maps with portrait good reduction
 (Silverman, *Pacific J. Math.* **295**(1), 2018, Theorem 1(a); Szpiro–West, *J. Number Theory*
-**170**, 2017, Theorem 1.8) or critical+branch good reduction (Szpiro–Tucker, *Pure Appl. Math. Q.*
-**4**(3), 2008, §6.1 & §6.4):
+**170**, 2017, Theorem 1.8) or **joint critical-union-branch good reduction** (requiring the
+combined configuration $\mathrm{Crit}(F) \cup F(\mathrm{Crit}(F))$ to have pairwise-distinct
+reduction modulo every $v \notin S$; as noted by Silverman, *Pacific J. Math.* **295**(1), 2018,
+p. 8, `arXiv:1703.00823`, this joint non-collision hypothesis is strictly stronger than
+Szpiro–Tucker's separate good reduction of $\mathrm{Crit}(F)$ and $F(\mathrm{Crit}(F))$ in
+*Pure Appl. Math. Q.* **4**(3), 2008 — for instance $f(x) = x^3 - 3x + 7$ at $p = 5$ has
+$\mathrm{Crit}(f) = \{-1, 1, \infty\}$ and $f(\mathrm{Crit}(f)) = \{5, 9, \infty\}$ each reducing
+injectively mod $5$ while $9 \equiv -1 \pmod 5$ collides in their union):
 
 1. **Homogeneous Sylvester Resultant & $\mathrm{PGL}_2$-Invariance (`homogResultant`)**:
    Defines the degree-$(d, d)$ Sylvester matrix `homogSylvesterMatrix F` and resultant
@@ -33,15 +39,15 @@ machinery on $\mathbb{P}^1_K$ ($N = 1$, $d \ge 2$) for rational maps with portra
    \mid (Q_{\mathrm{tgt}(a),1} F_0 - Q_{\mathrm{tgt}(a),0} F_1)$, and proves that whenever
    $\sum_a e_a \ge 2d + 1$ and $\mathrm{homogResultant}(F) \ne 0$, the jet linear system has
    corank $1$. By Riemann–Hurwitz ($\sum_{c \in \mathrm{Crit}(F)} (e_F(c) - 1) = 2d - 2$), this
-   holds both for any $(2d + 1)$-point portrait ($e_a = 1$) and for critical+branch configurations
-   with $|\mathrm{Crit}(F)| \ge 3$ ($\sum_{c \in \mathrm{Crit}(F)} e_F(c) \ge 2d + 1$).
-4. **Effective Portrait & Critical+Branch Shafarevich and Minimal Resultant Bounds**:
-   Establishes explicit class-number-free and regulator-free polynomial bounds on both the
-   $\mathcal{O}_K$-integral $\mathrm{PGL}_2(K)$-conjugate model height and
+   holds both for any $(2d + 1)$-point portrait ($e_a = 1$) and for joint critical-union-branch
+   configurations with $|\mathrm{Crit}(F)| \ge 3$ ($\sum_{c \in \mathrm{Crit}(F)} e_F(c) \ge 2d + 1$).
+4. **Explicit-Constant Portrait & Joint Critical-Union-Branch Shafarevich and Minimal Resultant Bounds**:
+   Establishes explicit closed-form class-number-free and regulator-free polynomial bounds on both
+   the $\mathcal{O}_K$-integral $\mathrm{PGL}_2(K)$-conjugate model height and
    `dynamicalLogMinResultant F` in $|\mathrm{discr}(K)|$ and $\prod_{v \in S} N(v)$ whenever
    $2 \mid d$ or an odd-cardinality Galois-stable sub-configuration exists, deduces Northcott
    finiteness of $\mathrm{PGL}_2(K)$-conjugacy classes, and proves an unconditional (all-$d \ge 2$)
-   Galois-field bound over $L = E^{\ker \mathrm{galPermHom}}$ ($[L : K] \le n!$).
+   explicit-constant Galois-field bound over $L = E^{\ker \mathrm{galPermHom}}$ ($[L : K] \le n!$).
 -/
 
 set_option autoImplicit false
@@ -465,27 +471,6 @@ theorem homogResultant_ne_zero_iff_no_common_root {K : Type*} [Field K] {d : ℕ
       have hcoeff1 : f₁.coeff f₁.natDegree = f₁.coeff d := by rw [hdeg1]
       rw [hgoal_eq, hpad, hcoeff1]
       exact mul_ne_zero (mul_ne_zero (pow_ne_zero _ (by norm_num)) (pow_ne_zero _ hc1)) hres_nat
-
-lemma homogResultant_ne_zero_imp_eval_ne_zero {K E : Type*} [Field K] [Field E] [Algebra K E]
-    {d : ℕ} (hd : 1 ≤ d) {F : HomogEndo K 1 d} (hF : homogResultant F ≠ 0)
-    {v : Fin 2 → E} (hv : v ≠ 0) :
-    (F.map (algebraMap K E)).eval v ≠ 0 := by
-  intro hev0
-  have hFE_res : homogResultant (F.map (algebraMap K E)) ≠ 0 := by
-    rw [homogResultant_map]
-    exact (map_ne_zero (algebraMap K E)).mpr hF
-  let Ebar := AlgebraicClosure E
-  have hev_bar :
-      ((F.map (algebraMap K E)).map (algebraMap E Ebar)).eval
-        (fun i => algebraMap E Ebar (v i)) = 0 := by
-    rw [HomogEndo.eval_map, hev0]
-    ext i; simp
-  have hv_bar0 :=
-    (homogResultant_ne_zero_iff_no_common_root hd (F.map (algebraMap K E))).mp hFE_res
-      (fun i => algebraMap E Ebar (v i)) hev_bar
-  apply hv
-  ext i
-  exact (algebraMap E Ebar).injective ((congrFun hv_bar0 i).trans (map_zero _).symm)
 
 theorem homogResultant_conj_ne_zero_iff {K : Type*} [Field K] {d : ℕ} (hd : 1 ≤ d)
     (F : HomogEndo K 1 d) (A : Matrix (Fin 2) (Fin 2) K) (hA : IsUnit A.det) :
@@ -931,24 +916,6 @@ def HasLocalMultiplicityAt {R : Type*} [CommRing R] {d : ℕ}
     (H : HomogEndo R 1 d) (q w : Fin 2 → R) (e : ℕ) : Prop :=
   (pointLinForm q) ^ e ∣ pullbackLinForm H w
 
-lemma pointLinForm_map {R S : Type*} [CommRing R] [CommRing S] (φ : R →+* S) (q : Fin 2 → R) :
-    MvPolynomial.map φ (pointLinForm q) = pointLinForm (fun i => φ (q i)) := by
-  simp [pointLinForm]
-
-lemma pullbackLinForm_map {R S : Type*} [CommRing R] [CommRing S] {d : ℕ}
-    (φ : R →+* S) (H : HomogEndo R 1 d) (w : Fin 2 → R) :
-    MvPolynomial.map φ (pullbackLinForm H w) =
-      pullbackLinForm (H.map φ) (fun i => φ (w i)) := by
-  simp [pullbackLinForm, HomogEndo.map]
-
-lemma hasLocalMultiplicityAt_map {R S : Type*} [CommRing R] [CommRing S] {d : ℕ}
-    (φ : R →+* S) {H : HomogEndo R 1 d} {q w : Fin 2 → R} {e : ℕ}
-    (h : HasLocalMultiplicityAt H q w e) :
-    HasLocalMultiplicityAt (H.map φ) (fun i => φ (q i)) (fun i => φ (w i)) e := by
-  rcases h with ⟨g, hg⟩
-  refine ⟨MvPolynomial.map φ g, ?_⟩
-  rw [← pullbackLinForm_map, hg, map_mul, map_pow, pointLinForm_map]
-
 lemma pointLinForm_smul {R : Type*} [CommRing R] (c : R) (q : Fin 2 → R) :
     pointLinForm (c • q) = MvPolynomial.C c * pointLinForm q := by
   dsimp only [pointLinForm]
@@ -1367,78 +1334,6 @@ theorem pointLinForm_pow_dvd_iff_jetEvalHom_coeff_eq_zero {F_fld : Type*} [Field
         _ = MvPolynomial.C (((q 0) ^ d)⁻¹) * (MvPolynomial.C ((q 0) ^ d) * g) := by ring
         _ = MvPolynomial.C (((q 0) ^ d)⁻¹) * ((pointLinForm q) ^ e * P) := by rw [hP]
         _ = (pointLinForm q) ^ e * (MvPolynomial.C (((q 0) ^ d)⁻¹) * P) := by ring
-
-/-- Equivalence between `ProjEquiv (H.eval q) w` and `HasLocalMultiplicityAt H q w 1` whenever
-`q ≠ 0`, `w ≠ 0`, and `H.eval q ≠ 0`. -/
-lemma projEquiv_eval_iff_hasLocalMultiplicityAt_one {F_fld : Type*} [Field F_fld] {d : ℕ}
-    (H : HomogEndo F_fld 1 d) {q w : Fin 2 → F_fld}
-    (hq : q ≠ 0) (hw : w ≠ 0) (hHev : H.eval q ≠ 0) :
-    ProjEquiv (H.eval q) w ↔ HasLocalMultiplicityAt H q w 1 := by
-  have h10 : (1 : Fin 2) ≠ 0 := by decide
-  have hev_jet : ∀ b : Fin 2,
-      (jetEvalHom q b (pullbackLinForm H w)).coeff 0 =
-        w 1 * H.eval q 0 - w 0 * H.eval q 1 := by
-    intro b
-    rw [Polynomial.coeff_zero_eq_eval_zero]
-    have hcomp : ∀ p : MvPolynomial (Fin 2) F_fld,
-        (jetEvalHom q b p).eval 0 = MvPolynomial.eval q p := by
-      intro p
-      induction p using MvPolynomial.induction_on with
-      | C a =>
-          rcases fin2_cases b with rfl | rfl <;> simp [jetEvalHom, h10]
-      | add p₁ p₂ hp₁ hp₂ => simp [map_add, hp₁, hp₂]
-      | mul_X p i hp =>
-          rw [map_mul, Polynomial.eval_mul, hp, map_mul]
-          congr 1
-          rcases fin2_cases b with rfl | rfl <;>
-            rcases fin2_cases i with rfl | rfl <;>
-            simp [jetEvalHom, h10]
-    rw [hcomp]
-    simp [pullbackLinForm, HomogEndo.eval]
-  rw [HasLocalMultiplicityAt,
-    pointLinForm_pow_dvd_iff_jetEvalHom_coeff_eq_zero hq (isHomogeneous_pullbackLinForm H w) 1]
-  have hmin : min 1 (d + 1) = 1 := Nat.min_eq_left (by omega)
-  rw [hmin]
-  constructor
-  · rintro ⟨c, hc⟩ b j hj
-    have hj0 : j = 0 := by omega
-    subst hj0
-    rw [hev_jet b, hc]
-    simp only [Pi.smul_apply, smul_eq_mul]
-    ring
-  · intro hvan
-    have h0 := hvan 0 0 Nat.zero_lt_one
-    rw [hev_jet 0] at h0
-    have hHev_nz : H.eval q 0 ≠ 0 ∨ H.eval q 1 ≠ 0 := by
-      by_contra hall; push Not at hall
-      apply hHev; ext i; rcases fin2_cases i with rfl | rfl <;> simp [hall.1, hall.2]
-    rcases hHev_nz with he0 | he1
-    · have hc_ne : w 0 / H.eval q 0 ≠ 0 := by
-        intro hc0
-        have hw0 : w 0 = 0 := (div_eq_zero_iff.mp hc0).resolve_right he0
-        have hw1 : w 1 = 0 := by
-          rw [hw0, zero_mul, sub_zero] at h0
-          exact (mul_eq_zero.mp h0).resolve_right he0
-        apply hw; ext i; rcases fin2_cases i with rfl | rfl <;> simp [hw0, hw1]
-      refine ⟨Units.mk0 (w 0 / H.eval q 0) hc_ne, ?_⟩
-      ext i; rcases fin2_cases i with rfl | rfl
-      · simp [div_mul_cancel₀ _ he0]
-      · simp only [Pi.smul_apply, smul_eq_mul, Units.val_mk0]
-        rw [div_mul_eq_mul_div, eq_div_iff he0]
-        linear_combination h0
-    · have hc_ne : w 1 / H.eval q 1 ≠ 0 := by
-        intro hc0
-        have hw1 : w 1 = 0 := (div_eq_zero_iff.mp hc0).resolve_right he1
-        have hw0 : w 0 = 0 := by
-          rw [hw1, zero_mul, zero_sub, neg_eq_zero] at h0
-          exact (mul_eq_zero.mp h0).resolve_right he1
-        apply hw; ext i; rcases fin2_cases i with rfl | rfl <;> simp [hw0, hw1]
-      refine ⟨Units.mk0 (w 1 / H.eval q 1) hc_ne, ?_⟩
-      ext i; rcases fin2_cases i with rfl | rfl
-      · simp only [Pi.smul_apply, smul_eq_mul, Units.val_mk0]
-        rw [div_mul_eq_mul_div, eq_div_iff he1]
-        linear_combination -h0
-      · simp [div_mul_cancel₀ _ he1]
 
 /-- $\mathrm{GL}_2$-conjugation invariance of `HasLocalMultiplicityAt`. -/
 lemma hasLocalMultiplicityAt_conj_iff {F_fld : Type*} [Field F_fld] {d : ℕ}
@@ -2261,112 +2156,7 @@ theorem p1_ramified_jet_corank_one {E : Type*} [Field E] [CharZero E]
   refine ⟨c, ?_⟩
   rw [hw_H, hH_back, HomogEndo.coeffVec_smul]
 
-/-- **Unramified $(2d + 1)$-Point Portrait Corank-1 Rigidity on $\mathbb{P}^1$**:
-Any genuine degree-$d$ rational map $F_E$ (`homogResultant F_E ≠ 0`, $d \ge 1$) mapping $n \ge 2d + 1$
-points $Q_0, \dots, Q_{n-1} \in \mathbb{P}^1(E)$ in general linear position according to
-$F_E(Q_r) \sim Q_{\pi(r)}$ has a $1$-dimensional collinearity kernel spanned by `F_E.coeffVec`. -/
-theorem p1_portrait_collinMatrix_corank_one {E : Type*} [Field E] [CharZero E]
-    {d n : ℕ} (hd : 1 ≤ d) (hn : 2 * d + 1 ≤ n)
-    (F_E : HomogEndo E 1 d) (hF_res : homogResultant F_E ≠ 0)
-    (Q : Fin n → Fin 2 → E) (π : Fin n → Fin n)
-    (hQ_glp : FamilyInGeneralLinearPosition Q)
-    (hF_map : ∀ r : Fin n, ProjEquiv (F_E.eval (Q r)) (Q (π r))) :
-    ∀ w : Fin 2 × MonomIdx 1 d → E,
-      collinMatrix Q (fun r => Q (π r)) *ᵥ w = 0 → ∃ c : E, w = c • F_E.coeffVec := by
-  have hn2 : 2 ≤ n := by omega
-  have hQ_ne : ∀ r : Fin n, Q r ≠ 0 :=
-    ne_zero_of_generalLinearPosition (by omega : 1 + 1 ≤ n) hQ_glp
-  have hF_ev_ne : ∀ r : Fin n, F_E.eval (Q r) ≠ 0 := by
-    intro r
-    have h1 := homogResultant_ne_zero_imp_eval_ne_zero (E := E) hd hF_res (hQ_ne r)
-    have hmap_id : F_E.map (algebraMap E E) = F_E := by
-      apply HomogEndo.ext; intro i
-      change MvPolynomial.map (RingHom.id E) (F_E.coords i) = F_E.coords i
-      exact MvPolynomial.map_id (F_E.coords i)
-    rwa [hmap_id] at h1
-  have hF_mult : ∀ r : Fin n,
-      HasLocalMultiplicityAt F_E (Q r) (Q (π r)) 1 := fun r =>
-    (projEquiv_eval_iff_hasLocalMultiplicityAt_one F_E (hQ_ne r) (hQ_ne (π r)) (hF_ev_ne r)).mp
-      (hF_map r)
-  intro w hw
-  have hjet_z :
-      ramifiedJetMatrix Q (Function.Embedding.refl (Fin n)) π (fun _ => 1) *ᵥ w = 0 := by
-    let H : HomogEndo E 1 d := HomogEndo.ofCoeffVec w
-    have hw_H : w = H.coeffVec := (HomogEndo.coeffVec_ofCoeffVec w).symm
-    rw [hw_H]
-    ext ⟨r, b, j⟩
-    rw [ramifiedJetMatrix_mulVec_coeffVec_apply, Pi.zero_apply]
-    split_ifs with hj
-    · have h10 : (1 : Fin 2) ≠ 0 := by decide
-      have hj0 : j.1 = 0 := by omega
-      rw [hj0, Polynomial.coeff_zero_eq_eval_zero]
-      have hcomp : ∀ p : MvPolynomial (Fin 2) E,
-          (jetEvalHom (Q r) b p).eval 0 = MvPolynomial.eval (Q r) p := by
-        intro p
-        induction p using MvPolynomial.induction_on with
-        | C a => rcases fin2_cases b with rfl | rfl <;> simp [jetEvalHom, h10]
-        | add p₁ p₂ hp₁ hp₂ => simp [map_add, hp₁, hp₂]
-        | mul_X p i hp =>
-            rw [map_mul, Polynomial.eval_mul, hp, map_mul]
-            congr 1
-            rcases fin2_cases b with rfl | rfl <;>
-              rcases fin2_cases i with rfl | rfl <;>
-              simp [jetEvalHom, h10]
-      change (jetEvalHom (Q r) b (pullbackLinForm H (Q (π r)))).eval 0 = 0
-      rw [hcomp]
-      simp only [pullbackLinForm, map_sub, map_mul, MvPolynomial.eval_C]
-      have hrow := congrFun hw (r, 0, 1)
-      rw [hw_H] at hrow
-      have heval : ∀ i : Fin 2,
-          ∑ e : MonomIdx 1 d, H.coeffVec (i, e) * (∏ l : Fin 2, (Q r l) ^ (e.1 l)) =
-            H.eval (Q r) i := by
-        intro i
-        dsimp only [HomogEndo.eval]
-        conv_rhs => rw [H.coords_eq_sum_coeffVec i]
-        rw [map_sum]
-        refine Finset.sum_congr rfl fun e _ => by
-          rw [MvPolynomial.eval_monomial, Finsupp.prod_pow]
-      simp only [Matrix.mulVec, dotProduct, collinMatrix, Matrix.of_apply, Pi.zero_apply,
-        Fintype.sum_prod_type] at hrow
-      rw [Fin.sum_univ_two] at hrow
-      simp only [↓reduceIte, h10, zero_ne_one, sub_zero, zero_sub, neg_mul,
-        Finset.sum_neg_distrib] at hrow
-      have hm0 :
-          (∑ x : MonomIdx 1 d, Q (π r) 1 * (∏ l : Fin 2, Q r l ^ x.1 l) * H.coeffVec (0, x)) =
-            Q (π r) 1 * ∑ x : MonomIdx 1 d, H.coeffVec (0, x) * ∏ l : Fin 2, Q r l ^ x.1 l := by
-        rw [Finset.mul_sum]; refine Finset.sum_congr rfl fun x _ => by ring
-      have hm1 :
-          (∑ x : MonomIdx 1 d, Q (π r) 0 * (∏ l : Fin 2, Q r l ^ x.1 l) * H.coeffVec (1, x)) =
-            Q (π r) 0 * ∑ x : MonomIdx 1 d, H.coeffVec (1, x) * ∏ l : Fin 2, Q r l ^ x.1 l := by
-        rw [Finset.mul_sum]; refine Finset.sum_congr rfl fun x _ => by ring
-      rw [hm0, hm1, heval 0, heval 1] at hrow
-      dsimp only [HomogEndo.eval] at hrow
-      linear_combination hrow
-    · rfl
-  exact p1_ramified_jet_corank_one hd hn2 F_E hF_res Q hQ_glp
-    (Function.Embedding.refl (Fin n)) π (fun _ => 1)
-    (by simpa using hn) hF_mult w hjet_z
-
-/-! ## Section 4: Effective Portrait & Differential Good Reduction Shafarevich and Minimal Dynamical Resultant Bound -/
-
-/-- **Riemann–Hurwitz Multiplicity Threshold for Differential Good Reduction**:
-If a degree-$d$ rational map ($d \ge 2$) on $\mathbb{P}^1$ has $m \ge 3$ distinct critical points
-with ramification indices $\mathrm{mult}(a) \ge 1$ satisfying the Riemann–Hurwitz identity
-$\sum_{a : \mathrm{Fin}\, m} (\mathrm{mult}(a) - 1) = 2d - 2$, then
-$\sum_{a : \mathrm{Fin}\, m} \mathrm{mult}(a) \ge 2d + 1$. -/
-lemma differential_good_reduction_riemann_hurwitz_sum_ge
-    {d m : ℕ} (hd : 2 ≤ d) (hm : 3 ≤ m) (mult : Fin m → ℕ)
-    (hpos : ∀ a : Fin m, 1 ≤ mult a)
-    (hrh : ∑ a : Fin m, (mult a - 1) = 2 * d - 2) :
-    2 * d + 1 ≤ ∑ a : Fin m, mult a := by
-  have hadd : (∑ a : Fin m, (mult a - 1)) + m = ∑ a : Fin m, mult a := by
-    calc
-      (∑ a : Fin m, (mult a - 1)) + m
-        = (∑ a : Fin m, (mult a - 1)) + ∑ _a : Fin m, 1 := by simp
-      _ = ∑ a : Fin m, (mult a - 1 + 1) := (Finset.sum_add_distrib).symm
-      _ = ∑ a : Fin m, mult a :=
-          Finset.sum_congr rfl fun a _ => Nat.sub_add_cancel (hpos a)
-  omega
+/-! ## Section 4: Explicit-Constant Portrait & Joint Critical-Union-Branch Shafarevich and Minimal Dynamical Resultant Bound -/
 
 lemma card_fin_two_prod_monomIdx_one (d : ℕ) :
     Fintype.card (Fin 2 × MonomIdx 1 d) = 2 * d + 2 := by
@@ -2579,60 +2369,144 @@ private lemma exists_nat_linForm_p1_ne_zero {L : Type*} [Field L] [CharZero L]
   rw [Polynomial.eval_prod]
   exact Finset.prod_eq_zero hr (by rw [hp_eval, h0])
 
+/-- **Explicit Closed-Form Elementary Descent Constant on $\mathbb{P}^1$** as a function of an
+upper bound `C_frame` on normalized frame coordinates. -/
+noncomputable def explicitPortraitDescentConst (d n d_max : ℕ) (C_frame : ℝ) : ℝ :=
+  let nL_max : ℕ := n.factorial * max d_max 1
+  let M_dim : ℕ := 2 * d + 2
+  let K_bez : ℝ :=
+    1 + ∑ k ∈ Finset.range (max d n + 1),
+      (((Nat.gcdA k 2).natAbs : ℝ) + ((Nat.gcdB k 2).natAbs : ℝ))
+  let A_M : ℝ := ((2).factorial : ℝ) * (2 : ℝ) + 1
+  let B_M : ℝ := Real.log ((2).factorial : ℝ)
+  let C_M : ℝ := A_M * C_frame + B_M
+  let A_G : ℝ := ((2 * d + 1).factorial : ℝ) * ((2 * d + 1 : ℕ) : ℝ)
+  let C_G : ℝ := A_G * (((d : ℝ) + 1) * C_frame + (d : ℝ) * Real.log 2) +
+    Real.log ((2 * d + 1).factorial : ℝ)
+  let K_conj1 : ℝ := (2 : ℝ) * ((d : ℝ) + 1) ^ 2
+  let K_conjB : ℝ := 2 * ((2).factorial : ℝ) * (2 : ℝ) + (4 : ℝ) ^ d
+  let K_conj0 : ℝ :=
+    K_conj1 * (2 * Real.log ((2).factorial : ℝ) + (4 : ℝ) ^ d * Real.log 2) +
+    2 * Real.log (((d : ℝ) + 1) ^ 2) + Real.log 2
+  let C_β1 : ℝ := K_conj1 * (C_G + K_conjB * C_M) + K_conj0 + 2 * (nL_max : ℝ) * C_G
+  let C_β2 : ℝ :=
+    (n : ℝ) * (Real.log 2 + 2 * (C_M + 2 * (nL_max : ℝ) * C_frame) + C_frame)
+  let C_β : ℝ := C_β1 + C_β2
+  let C_Hc : ℝ :=
+    K_bez * C_β + K_bez * (((2).factorial : ℝ) * (2 : ℝ) * C_M + B_M) + C_M
+  let P_serre_log : ℝ :=
+    Real.log (4 * ((nL_max : ℝ) + 2) * (6 : ℝ) ^ nL_max + 4) +
+    ((n.factorial : ℝ) * (nL_max : ℝ) ^ 2 * Real.log (n.factorial : ℝ) +
+      (n.factorial : ℝ) + (n.factorial : ℝ))
+  let C_B : ℝ :=
+    (nL_max : ℝ) ^ 3 * P_serre_log + (nL_max : ℝ) * C_Hc +
+    (nL_max : ℝ) ^ 2 * Real.log 3 +
+    ((nL_max : ℝ) + 1) * Real.log (nL_max : ℝ) + 2
+  let C_Hconj : ℝ := K_conj1 * (C_G + K_conjB * C_B) + K_conj0
+  let C_coeff : ℝ := Real.log 3 + 1 + 8 * (M_dim : ℝ) * (nL_max : ℝ) * C_Hconj + 1
+  C_coeff + (((2 * d).factorial : ℝ) * ((2 * d : ℕ) : ℝ) * C_coeff +
+    Real.log ((2 * d).factorial : ℝ)) + 1
+
+/-- **Explicit Closed-Form Elementary Constant for Portrait & Joint Critical-Union-Branch
+Shafarevich and Minimal Dynamical Resultant on $\mathbb{P}^1_K$**:
+Built directly from `explicitFrameHeightConst n d_max ε` with zero non-constructive choice and zero
+dependence on $h_K$, $R_K$, or $|S|$. -/
+noncomputable def explicitPortraitResultantConst (d n d_max : ℕ) (ε : ℝ) : ℝ :=
+  explicitPortraitDescentConst d n d_max (explicitFrameHeightConst n d_max ε)
+
+lemma explicitPortraitDescentConst_pos (d n d_max : ℕ) {C_frame : ℝ} (hC_frame_pos : 0 < C_frame) :
+    0 < explicitPortraitDescentConst d n d_max C_frame := by
+  let nL_max : ℕ := n.factorial * max d_max 1
+  have hnL_max_pos : 1 ≤ nL_max :=
+    Nat.mul_pos (Nat.factorial_pos n) (Nat.lt_of_lt_of_le Nat.zero_lt_one (le_max_right _ _))
+  have hK_bez_pos :
+      0 < 1 + ∑ k ∈ Finset.range (max d n + 1),
+        (((Nat.gcdA k 2).natAbs : ℝ) + ((Nat.gcdB k 2).natAbs : ℝ)) := by
+    have hsum_nn : 0 ≤ ∑ k ∈ Finset.range (max d n + 1),
+        (((Nat.gcdA k 2).natAbs : ℝ) + ((Nat.gcdB k 2).natAbs : ℝ)) :=
+      Finset.sum_nonneg fun _ _ => by positivity
+    linarith
+  have hBM_nn : 0 ≤ Real.log ((2).factorial : ℝ) :=
+    Real.log_nonneg (by exact_mod_cast Nat.factorial_pos 2)
+  have hl2 : 0 ≤ Real.log (2 : ℝ) := Real.log_nonneg (by norm_num)
+  have hl2d1 : 0 ≤ Real.log ((2 * d + 1).factorial : ℝ) :=
+    Real.log_nonneg (by exact_mod_cast Nat.factorial_pos _)
+  have hld1 : 0 ≤ Real.log (((d : ℝ) + 1) ^ 2) :=
+    Real.log_nonneg (one_le_pow₀ (by linarith))
+  have hl_arch : 0 ≤ Real.log (4 * ((nL_max : ℝ) + 2) * (6 : ℝ) ^ nL_max + 4) :=
+    Real.log_nonneg (by
+      have h0 : 0 ≤ 4 * ((nL_max : ℝ) + 2) * (6 : ℝ) ^ nL_max := by positivity
+      linarith)
+  have hlnfac : 0 ≤ Real.log (n.factorial : ℝ) :=
+    Real.log_nonneg (by exact_mod_cast Nat.factorial_pos n)
+  have hl3 : 0 < Real.log (3 : ℝ) := Real.log_pos (by norm_num)
+  have hlnL : 0 ≤ Real.log (nL_max : ℝ) :=
+    Real.log_nonneg (by exact_mod_cast hnL_max_pos)
+  have hl2d : 0 ≤ Real.log ((2 * d).factorial : ℝ) :=
+    Real.log_nonneg (by exact_mod_cast Nat.factorial_pos _)
+  dsimp only [explicitPortraitDescentConst]
+  positivity
+
+lemma explicitPortraitResultantConst_pos (d n d_max : ℕ) (ε : ℝ) :
+    0 < explicitPortraitResultantConst d n d_max ε :=
+  explicitPortraitDescentConst_pos d n d_max (explicitFrameHeightConst_pos n d_max ε)
+
 set_option maxHeartbeats 800000 in
-/-- Abstract Galois-field Bézout + $\mathrm{GL}_2$ Hilbert 90 descent from $L$ to $K$ on $\mathbb{P}^1$,
-isolated over an abstract type `L` so no `IntermediateField.fixedField` unfolding occurs. -/
+/-- Abstract Galois-field Bézout + $\mathrm{GL}_2$ Hilbert 90 descent from $L$ to $K$ on $\mathbb{P}^1$
+with the explicit closed-form constant `explicitPortraitDescentConst d n d_max C_frame`, isolated
+over an abstract type `L` so no `IntermediateField.fixedField` unfolding occurs. -/
 lemma p1_ramified_jet_galois_descent
     {d n : ℕ} (hd : 2 ≤ d) (hn : 3 ≤ n) (d_max : ℕ) {ε : ℝ} (hε : 0 < ε)
     {C_frame : ℝ} (hC_frame_pos : 0 < C_frame) :
-    ∃ C_res : ℝ, 0 < C_res ∧
-      ∀ {K L : Type*} [Field K] [NumberField K] [Field L] [NumberField L]
-        [Algebra K L] [IsGalois K L],
-        Module.finrank ℚ K ≤ d_max →
-        Module.finrank K L ≤ n.factorial →
-        ∀ {D_K N_S : ℝ} (_hDK_ge1 : 1 ≤ D_K) (_hNS_ge1 : 1 ≤ N_S)
-          (_hDK_eq : D_K = |(NumberField.discr K : ℝ)|)
-          (_hdiscr_L :
-            |(NumberField.discr L : ℝ)| ≤
-              (Module.finrank K L : ℝ) ^ (Module.finrank K L * (Module.finrank ℚ L) ^ 2) *
-                D_K ^ (Module.finrank K L) * N_S ^ (Module.finrank K L - 1))
-          (F : HomogEndo K 1 d) (hF_res : homogResultant F ≠ 0)
-          (Ψ : Matrix (Fin 2) (Fin 2) L) (hΨ_unit : IsUnit Ψ.det)
-          (P_norm : Fin n → Fin 2 → L) (_hP_glp : FamilyInGeneralLinearPosition P_norm)
-          (_hP_frame : ∀ k : Fin 3, P_norm (Fin.castLEEmb hn k) = standardFrameVec L 1 k)
-          (ρ : Gal(L/K) → Equiv.Perm (Fin n))
-          (_hρ_proj : ∀ (σ : Gal(L/K)) (r : Fin n),
-            ProjEquiv (fun j => σ ((Ψ *ᵥ P_norm r) j)) (Ψ *ᵥ P_norm (ρ σ r)))
-          (_hP_ht : ∀ r i,
-            absoluteLogHeight (P_norm r i) ≤
-              C_frame * (D_K ^ ((n.factorial : ℝ) + ε) *
-                N_S ^ (((n.factorial - 1 : ℕ) : ℝ) + ε)))
-          (G₀ : HomogEndo L 1 d) (μ : L)
-          (_hG₀_ne : G₀.coeffVec ≠ 0) (_hμ_ne : μ ≠ 0)
-          (_hG₀_eq : G₀ = ((F.map (algebraMap K L)).conj Ψ hΨ_unit).smul μ)
-          (_hG₀_ht : ∀ p : Fin 2 × MonomIdx 1 d,
-            absoluteLogHeight (G₀.coeffVec p) ≤
-              (((2 * d + 1).factorial : ℝ) * ((2 * d + 1 : ℕ) : ℝ)) *
-                (((d : ℝ) + 1) *
-                  (C_frame * (D_K ^ ((n.factorial : ℝ) + ε) *
-                    N_S ^ (((n.factorial - 1 : ℕ) : ℝ) + ε))) +
-                  (d : ℝ) * Real.log 2) +
-              Real.log ((2 * d + 1).factorial : ℝ))
-          (_h_bezout : Nat.Coprime (d - 1) 2 ∨
-            ∃ O : Finset (Fin n),
-              (∀ σ : Gal(L/K), ∀ r ∈ O, ρ σ r ∈ O) ∧
-              Nat.Coprime O.card 2),
-          ∃ (A_K : Matrix (Fin 2) (Fin 2) K) (hAK : IsUnit A_K.det)
-            (F_int : HomogEndo K 1 d),
-            homogResultant F_int ≠ 0 ∧
-            HomogEndo.ProjEquiv (F.conj A_K hAK) F_int ∧
-            (∀ p : Fin 2 × MonomIdx 1 d, ∀ v : FinitePlace K, v (F_int.coeffVec p) ≤ 1) ∧
-            (∀ p : Fin 2 × MonomIdx 1 d,
-              absoluteLogHeight (F_int.coeffVec p) ≤
-                C_res * (D_K ^ ((n.factorial : ℝ) + ε) *
+    ∀ {K L : Type*} [Field K] [NumberField K] [Field L] [NumberField L]
+      [Algebra K L] [IsGalois K L],
+      Module.finrank ℚ K ≤ d_max →
+      Module.finrank K L ≤ n.factorial →
+      ∀ {D_K N_S : ℝ} (_hDK_ge1 : 1 ≤ D_K) (_hNS_ge1 : 1 ≤ N_S)
+        (_hDK_eq : D_K = |(NumberField.discr K : ℝ)|)
+        (_hdiscr_L :
+          |(NumberField.discr L : ℝ)| ≤
+            (Module.finrank K L : ℝ) ^ (Module.finrank K L * (Module.finrank ℚ L) ^ 2) *
+              D_K ^ (Module.finrank K L) * N_S ^ (Module.finrank K L - 1))
+        (F : HomogEndo K 1 d) (hF_res : homogResultant F ≠ 0)
+        (Ψ : Matrix (Fin 2) (Fin 2) L) (hΨ_unit : IsUnit Ψ.det)
+        (P_norm : Fin n → Fin 2 → L) (_hP_glp : FamilyInGeneralLinearPosition P_norm)
+        (_hP_frame : ∀ k : Fin 3, P_norm (Fin.castLEEmb hn k) = standardFrameVec L 1 k)
+        (ρ : Gal(L/K) → Equiv.Perm (Fin n))
+        (_hρ_proj : ∀ (σ : Gal(L/K)) (r : Fin n),
+          ProjEquiv (fun j => σ ((Ψ *ᵥ P_norm r) j)) (Ψ *ᵥ P_norm (ρ σ r)))
+        (_hP_ht : ∀ r i,
+          absoluteLogHeight (P_norm r i) ≤
+            C_frame * (D_K ^ ((n.factorial : ℝ) + ε) *
+              N_S ^ (((n.factorial - 1 : ℕ) : ℝ) + ε)))
+        (G₀ : HomogEndo L 1 d) (μ : L)
+        (_hG₀_ne : G₀.coeffVec ≠ 0) (_hμ_ne : μ ≠ 0)
+        (_hG₀_eq : G₀ = ((F.map (algebraMap K L)).conj Ψ hΨ_unit).smul μ)
+        (_hG₀_ht : ∀ p : Fin 2 × MonomIdx 1 d,
+          absoluteLogHeight (G₀.coeffVec p) ≤
+            (((2 * d + 1).factorial : ℝ) * ((2 * d + 1 : ℕ) : ℝ)) *
+              (((d : ℝ) + 1) *
+                (C_frame * (D_K ^ ((n.factorial : ℝ) + ε) *
+                  N_S ^ (((n.factorial - 1 : ℕ) : ℝ) + ε))) +
+                (d : ℝ) * Real.log 2) +
+            Real.log ((2 * d + 1).factorial : ℝ))
+        (_h_bezout : Nat.Coprime (d - 1) 2 ∨
+          ∃ O : Finset (Fin n),
+            (∀ σ : Gal(L/K), ∀ r ∈ O, ρ σ r ∈ O) ∧
+            Nat.Coprime O.card 2),
+        ∃ (A_K : Matrix (Fin 2) (Fin 2) K) (hAK : IsUnit A_K.det)
+          (F_int : HomogEndo K 1 d),
+          homogResultant F_int ≠ 0 ∧
+          HomogEndo.ProjEquiv (F.conj A_K hAK) F_int ∧
+          (∀ p : Fin 2 × MonomIdx 1 d, ∀ v : FinitePlace K, v (F_int.coeffVec p) ≤ 1) ∧
+          (∀ p : Fin 2 × MonomIdx 1 d,
+            absoluteLogHeight (F_int.coeffVec p) ≤
+              explicitPortraitDescentConst d n d_max C_frame *
+                (D_K ^ ((n.factorial : ℝ) + ε) *
                   N_S ^ (((n.factorial - 1 : ℕ) : ℝ) + ε))) ∧
-            dynamicalLogMinResultant (by omega) F hF_res ≤
-              C_res * (D_K ^ ((n.factorial : ℝ) + ε) *
+          dynamicalLogMinResultant (by omega) F hF_res ≤
+            explicitPortraitDescentConst d n d_max C_frame *
+              (D_K ^ ((n.factorial : ℝ) + ε) *
                 N_S ^ (((n.factorial - 1 : ℕ) : ℝ) + ε)) := by
   let nL_max : ℕ := n.factorial * max d_max 1
   have hnL_max_pos : 1 ≤ nL_max :=
@@ -2673,9 +2547,10 @@ lemma p1_ramified_jet_galois_descent
     ((nL_max : ℝ) + 1) * Real.log (nL_max : ℝ) + 2
   let C_Hconj : ℝ := K_conj1 * (C_G + K_conjB * C_B) + K_conj0
   let C_coeff : ℝ := Real.log 3 + 1 + 8 * (M_dim : ℝ) * (nL_max : ℝ) * C_Hconj + 1
-  let C_res : ℝ :=
-    C_coeff + (((2 * d).factorial : ℝ) * ((2 * d : ℕ) : ℝ) * C_coeff +
-      Real.log ((2 * d).factorial : ℝ)) + 1
+  let C_res : ℝ := explicitPortraitDescentConst d n d_max C_frame
+  have hC_res_def :
+      C_res = C_coeff + (((2 * d).factorial : ℝ) * ((2 * d : ℕ) : ℝ) * C_coeff +
+        Real.log ((2 * d).factorial : ℝ)) + 1 := rfl
   have hBM_nn : 0 ≤ B_M := Real.log_nonneg (by exact_mod_cast Nat.factorial_pos 2)
   have hCM_nn : 0 ≤ C_M := by dsimp only [C_M, A_M]; positivity
   have hCG_nn : 0 ≤ C_G := by
@@ -2712,12 +2587,6 @@ lemma p1_ramified_jet_galois_descent
     dsimp only [C_coeff]
     have h1 : 0 < Real.log 3 := Real.log_pos (by norm_num)
     positivity
-  have hCres_pos : 0 < C_res := by
-    dsimp only [C_res]
-    have h1 : 0 ≤ Real.log ((2 * d).factorial : ℝ) :=
-      Real.log_nonneg (by exact_mod_cast Nat.factorial_pos _)
-    positivity
-  refine ⟨C_res, hCres_pos, ?_⟩
   intro K L _ _ _ _ _ _ hdeg_K hdeg_KL D_K N_S hDK_ge1 hNS_ge1 hDK_eq hdiscr_L
     F hF_res Ψ hΨ_unit P_norm hP_glp hP_frame ρ hρ_proj hP_ht
     G₀ μ hG₀_ne hμ_ne hG₀_eq hG₀_ht h_bezout
@@ -3421,9 +3290,7 @@ lemma p1_ramified_jet_galois_descent
     have hprod_nn : 0 ≤ ((2 * d).factorial : ℝ) * ((2 * d : ℕ) : ℝ) * C_coeff :=
       mul_nonneg (by positivity) hCcoeff_pos.le
     refine mul_le_mul_of_nonneg_right ?_ hX_pos.le
-    change C_coeff ≤
-      C_coeff + (((2 * d).factorial : ℝ) * ((2 * d : ℕ) : ℝ) * C_coeff +
-        Real.log ((2 * d).factorial : ℝ)) + 1
+    rw [hC_res_def]
     linarith only [hlog_2d_nn, hprod_nn]
   have hmin_res_le :
       dynamicalLogMinResultant hd1 F hF_res ≤ C_res * X_bnd := by
@@ -3440,25 +3307,29 @@ lemma p1_ramified_jet_galois_descent
         C_coeff * X_bnd +
           (Real.log ((2 * d).factorial : ℝ) * X_bnd - Real.log ((2 * d).factorial : ℝ)) +
           X_bnd := by
-      dsimp only [C_res]; ring
+      rw [hC_res_def]; ring
     linarith only [h1, h2, hring, hCcoeff_X_nn, hlog_X, hX_pos]
   exact ⟨A_K, hAK_unit, F_int, hFint_res, hproj, hint_all,
     fun p => (hcoeff_ht p).trans hCres_ge_coeff, hmin_res_le⟩
 
-/-- **Effective Portrait & Differential Good Reduction Shafarevich and Minimal Dynamical Resultant Bound on $\mathbb{P}^1_K$**:
-Let $d \ge 2$, $n \ge 3$, $d_{\max} \ge 0$, and $\varepsilon > 0$. There exists an explicit
-positive constant $C_{\mathrm{res}}(d, n, d_{\max}, \varepsilon) > 0$, independent of the class
-number, regulator, and auxiliary ramified source count $m$, such that for every number field $K$
-of degree $[K : \mathbb{Q}] \le d_{\max}$, every finite set of places $S$ of $K$, every finite
-Galois extension $E / K$, every genuine degree-$d$ rational map $F$ on $\mathbb{P}^1_K$
+/-- **Effective Portrait & Joint Critical-Union-Branch Good Reduction Shafarevich and Minimal
+Dynamical Resultant Bound on $\mathbb{P}^1_K$**:
+Let $d \ge 2$, $n \ge 3$, $d_{\max} \ge 0$, and $\varepsilon > 0$. With the explicit closed-form
+positive constant `explicitPortraitResultantConst d n d_max ε` (independent of the class number,
+regulator, $|S|$, and auxiliary ramified source count $m$), for every number field $K$ of degree
+$[K : \mathbb{Q}] \le d_{\max}$, every finite set of places $S$ of $K$, every finite Galois
+extension $E / K$, every genuine degree-$d$ rational map $F$ on $\mathbb{P}^1_K$
 (`homogResultant F ≠ 0`), and every Galois-invariant configuration
 $Q : \mathrm{Fin}\, n \to \mathrm{Fin}\, 2 \to E$ in general linear position with linear good
 reduction outside $S$:
 - if $F$ maps $Q_{\mathrm{src}(a)}$ to $Q_{\mathrm{tgt}(a)}$ with local multiplicity at least
   $\mathrm{mult}(a)$ for $a : \mathrm{Fin}\, m$ and $\sum_{a : \mathrm{Fin}\, m} \mathrm{mult}(a) \ge 2d + 1$
-  (which holds automatically both for any $(2d + 1)$-point portrait with $\mathrm{mult}(a) = 1$
-  and for Differential Good Reduction outside $S$ with $m = |\mathrm{Crit}(F)| \ge 3$ and
-  $n = |\mathcal{R}(F)| \le 4d - 4$ by Riemann–Hurwitz), and
+  (covering both $(2d + 1)$-point portrait good reduction as in Silverman 2018 Theorem 1(a) and
+  Szpiro–West 2017 Theorem 1.8 with $\mathrm{mult}(a) = 1$, and **joint critical-union-branch good
+  reduction** where the combined set $Q = \mathrm{Crit}(F) \cup F(\mathrm{Crit}(F))$ has
+  pairwise-distinct reduction mod $v \notin S$ and $|\mathrm{Crit}(F)| \ge 3$; note that joint
+  reduction of $\mathrm{Crit}(F) \cup F(\mathrm{Crit}(F))$ is strictly stronger than Szpiro–Tucker's
+  separate reduction of $\mathrm{Crit}(F)$ and $F(\mathrm{Crit}(F))$), and
 - either $2 \mid d$ (`Nat.Coprime (d - 1) 2`) or $Q$ admits an odd-cardinality Galois-stable
   sub-configuration $O$ (`Nat.Coprime O.card 2`),
 
@@ -3467,48 +3338,47 @@ projectively equivalent to $A_K^{-1} \circ F \circ A_K$ with `homogResultant F_i
 both every coefficient height $h(F_{\mathrm{int}, p})$ and Silverman's logarithmic minimal
 dynamical resultant `dynamicalLogMinResultant` satisfy
 $$\max\!\big(h(F_{\mathrm{int}, p}),\; \mathrm{dynamicalLogMinResultant}(F)\big) \le
-  C_{\mathrm{res}} \cdot |\mathrm{discr}(K)|^{n! + \varepsilon}
+  \mathrm{explicitPortraitResultantConst}(d, n, d_{\max}, \varepsilon)
+    \cdot |\mathrm{discr}(K)|^{n! + \varepsilon}
     \cdot \left(\prod_{v \in S} N(v)\right)^{n! - 1 + \varepsilon}.$$ -/
-theorem portrait_and_differential_good_reduction_effective_shafarevich_and_minimal_resultant
+theorem portrait_and_joint_crit_branch_effective_shafarevich_and_minimal_resultant
     {d n : ℕ} (hd : 2 ≤ d) (hn : 3 ≤ n) (d_max : ℕ) {ε : ℝ} (hε : 0 < ε) :
-    ∃ C_res : ℝ, 0 < C_res ∧
-      ∀ {K E : Type*} [Field K] [NumberField K] [Field E] [NumberField E]
-        [Algebra K E] [IsGalois K E],
-        Module.finrank ℚ K ≤ d_max →
-        ∀ (S : Finset (FinitePlace K)) (F : HomogEndo K 1 d)
-          (hF_res : homogResultant F ≠ 0)
-          (Q : Fin n → Fin 2 → E)
-          (hQ_glp : FamilyInGeneralLinearPosition Q)
-          (hQ_gal : IsGaloisInvariantProjectiveFamily K Q)
-          (_hQ_good : HasLinearGoodReductionOutside K S Q)
-          {m : ℕ} (src : Fin m ↪ Fin n) (tgt : Fin m → Fin n) (mult : Fin m → ℕ)
-          (_hmult_sum : 2 * d + 1 ≤ ∑ a : Fin m, mult a)
-          (_hF_mult : ∀ a : Fin m,
-            HasLocalMultiplicityAt (F.map (algebraMap K E)) (Q (src a)) (Q (tgt a)) (mult a))
-          (_h_bezout : Nat.Coprime (d - 1) 2 ∨
-            ∃ O : Finset (Fin n),
-              (∀ σ_E : Gal(E/K), ∀ r ∈ O,
-                galPermHom le_rfl (by omega) hQ_glp hQ_gal σ_E r ∈ O) ∧
-              Nat.Coprime O.card 2),
-          ∃ (A_K : Matrix (Fin 2) (Fin 2) K) (hAK : IsUnit A_K.det)
-            (F_int : HomogEndo K 1 d),
-            homogResultant F_int ≠ 0 ∧
-            HomogEndo.ProjEquiv (F.conj A_K hAK) F_int ∧
-            (∀ p : Fin 2 × MonomIdx 1 d, ∀ v : FinitePlace K, v (F_int.coeffVec p) ≤ 1) ∧
-            (∀ p : Fin 2 × MonomIdx 1 d,
-              absoluteLogHeight (F_int.coeffVec p) ≤
-                C_res * |(NumberField.discr K : ℝ)| ^ ((n.factorial : ℝ) + ε) *
-                  (∏ v ∈ S, (Ideal.absNorm v.maximalIdeal.asIdeal : ℝ)) ^
-                    (((n.factorial - 1 : ℕ) : ℝ) + ε)) ∧
-            dynamicalLogMinResultant (by omega) F hF_res ≤
-              C_res * |(NumberField.discr K : ℝ)| ^ ((n.factorial : ℝ) + ε) *
+    ∀ {K E : Type*} [Field K] [NumberField K] [Field E] [NumberField E]
+      [Algebra K E] [IsGalois K E],
+      Module.finrank ℚ K ≤ d_max →
+      ∀ (S : Finset (FinitePlace K)) (F : HomogEndo K 1 d)
+        (hF_res : homogResultant F ≠ 0)
+        (Q : Fin n → Fin 2 → E)
+        (hQ_glp : FamilyInGeneralLinearPosition Q)
+        (hQ_gal : IsGaloisInvariantProjectiveFamily K Q)
+        (_hQ_good : HasLinearGoodReductionOutside K S Q)
+        {m : ℕ} (src : Fin m ↪ Fin n) (tgt : Fin m → Fin n) (mult : Fin m → ℕ)
+        (_hmult_sum : 2 * d + 1 ≤ ∑ a : Fin m, mult a)
+        (_hF_mult : ∀ a : Fin m,
+          HasLocalMultiplicityAt (F.map (algebraMap K E)) (Q (src a)) (Q (tgt a)) (mult a))
+        (_h_bezout : Nat.Coprime (d - 1) 2 ∨
+          ∃ O : Finset (Fin n),
+            (∀ σ_E : Gal(E/K), ∀ r ∈ O,
+              galPermHom le_rfl (by omega) hQ_glp hQ_gal σ_E r ∈ O) ∧
+            Nat.Coprime O.card 2),
+        ∃ (A_K : Matrix (Fin 2) (Fin 2) K) (hAK : IsUnit A_K.det)
+          (F_int : HomogEndo K 1 d),
+          homogResultant F_int ≠ 0 ∧
+          HomogEndo.ProjEquiv (F.conj A_K hAK) F_int ∧
+          (∀ p : Fin 2 × MonomIdx 1 d, ∀ v : FinitePlace K, v (F_int.coeffVec p) ≤ 1) ∧
+          (∀ p : Fin 2 × MonomIdx 1 d,
+            absoluteLogHeight (F_int.coeffVec p) ≤
+              explicitPortraitResultantConst d n d_max ε *
+                |(NumberField.discr K : ℝ)| ^ ((n.factorial : ℝ) + ε) *
                 (∏ v ∈ S, (Ideal.absNorm v.maximalIdeal.asIdeal : ℝ)) ^
-                  (((n.factorial - 1 : ℕ) : ℝ) + ε) := by
-  obtain ⟨C_frame, hC_frame_pos, hframe⟩ :=
-    exists_galois_field_of_definition_and_normalized_frame_bound (N := 1) le_rfl hn d_max hε
-  obtain ⟨C_res, hCres_pos, hdescent⟩ :=
-    p1_ramified_jet_galois_descent hd hn d_max hε hC_frame_pos
-  refine ⟨C_res, hCres_pos, ?_⟩
+                  (((n.factorial - 1 : ℕ) : ℝ) + ε)) ∧
+          dynamicalLogMinResultant (by omega) F hF_res ≤
+            explicitPortraitResultantConst d n d_max ε *
+              |(NumberField.discr K : ℝ)| ^ ((n.factorial : ℝ) + ε) *
+              (∏ v ∈ S, (Ideal.absNorm v.maximalIdeal.asIdeal : ℝ)) ^
+                (((n.factorial - 1 : ℕ) : ℝ) + ε) := by
+  let C_frame : ℝ := explicitFrameHeightConst n d_max ε
+  have hC_frame_pos : 0 < C_frame := explicitFrameHeightConst_pos n d_max ε
   intro K E _ _ _ _ _ _ hdeg_K S F hF_res Q hQ_glp hQ_gal hQ_good
     m src tgt mult hmult_sum hF_mult h_bezout
   let φ_perm := galPermHom le_rfl (by omega : 1 + 1 ≤ n) hQ_glp hQ_gal
@@ -3516,7 +3386,8 @@ theorem portrait_and_differential_good_reduction_effective_shafarevich_and_minim
   let L := IntermediateField.fixedField H
   let _ : IsGalois K L := IsGalois.of_fixedField_normal_subgroup H
   obtain ⟨hdeg_KL, hdiscr_L, Ψ, P_norm, hΨ_unit, hP_glp, hP_frame, hP_proj_E, hP_galL, hP_ht⟩ :=
-    hframe hdeg_K S Q hQ_glp hQ_gal hQ_good
+    exists_galois_field_of_definition_and_normalized_frame_bound (N := 1) le_rfl hn d_max hε
+      hdeg_K S Q hQ_glp hQ_gal hQ_good
   let D_K : ℝ := |(NumberField.discr K : ℝ)|
   have hDK_ge1 : 1 ≤ D_K := by
     have h1 : (1 : ℤ) ≤ |NumberField.discr K| := Int.one_le_abs (NumberField.discr_ne_zero K)
@@ -3535,7 +3406,7 @@ theorem portrait_and_differential_good_reduction_effective_shafarevich_and_minim
       (mul_nonneg (Real.rpow_nonneg (zero_le_one.trans hDK_ge1) _)
         (Real.rpow_nonneg (zero_le_one.trans hNS_ge1) _))
   have hP_ht' : ∀ r i, absoluteLogHeight (P_norm r i) ≤ C_frame * X_bnd := by
-    intro r i; simpa only [X_bnd, D_K, N_S, mul_assoc] using hP_ht r i
+    intro r i; simpa only [C_frame, X_bnd, D_K, N_S, mul_assoc] using hP_ht r i
   obtain ⟨G₀, μ, hG₀_ne, hμ_ne, hG₀_eq, hG₀_ht⟩ :=
     p1_ramified_jet_cramer_over_L (L := L) (by omega) (by omega) F hF_res Q hQ_glp
       Ψ hΨ_unit P_norm hP_glp hP_proj_E hHP_nn hP_ht' src tgt mult hmult_sum hF_mult
@@ -3551,27 +3422,38 @@ theorem portrait_and_differential_good_reduction_effective_shafarevich_and_minim
     · exact Or.inl h1
     · exact Or.inr ⟨O, fun σ r hr => hO (hP_galL σ).choose r hr, h2⟩
   obtain ⟨A_K, hAK, F_int, hres_int, hproj, hint, hht, hmin_res⟩ :=
-    hdescent (L := L) hdeg_K hdeg_KL hDK_ge1 hNS_ge1 rfl hdiscr_L
+    p1_ramified_jet_galois_descent hd hn d_max hε hC_frame_pos
+      (L := L) hdeg_K hdeg_KL hDK_ge1 hNS_ge1 rfl hdiscr_L
       F hF_res Ψ hΨ_unit P_norm hP_glp hP_frame ρ hρ_proj hP_ht'
       G₀ μ hG₀_ne hμ_ne hG₀_eq hG₀_ht h_bezout_L
   refine ⟨A_K, hAK, F_int, hres_int, hproj, hint, ?_, ?_⟩
-  · intro p; simpa only [X_bnd, D_K, N_S, mul_assoc] using hht p
-  · simpa only [X_bnd, D_K, N_S, mul_assoc] using hmin_res
+  · intro p
+    simpa only [explicitPortraitResultantConst, C_frame, X_bnd, D_K, N_S, mul_assoc] using hht p
+  · simpa only [explicitPortraitResultantConst, C_frame, X_bnd, D_K, N_S, mul_assoc] using hmin_res
 
-/-- **Northcott Finiteness of $\mathrm{PGL}_2(K)$-Conjugacy Classes for Portrait & Differential Good Reduction**:
+/-- **Northcott Finiteness of $\mathrm{PGL}_2(K)$-Conjugacy Classes for Portrait & Joint
+Critical-Union-Branch Good Reduction**:
 For every fixed number field $K$ (`[K : ℚ] ≤ d_max`) and finite set of places $S$ of $K$, there
 exists a finite set `RepSet : Finset (HomogEndo K 1 d)` of $\mathcal{O}_K$-integral models with
-non-vanishing resultant such that every genuine degree-$d$ rational map $F$ satisfying the
-hypotheses of `portrait_and_differential_good_reduction_effective_shafarevich_and_minimal_resultant`
-is $\mathrm{PGL}_2(K)$-conjugate to an element of `RepSet`. -/
-theorem finite_pgl2_conjugacy_classes_portrait_and_differential_good_reduction
+non-vanishing resultant and explicit Weil height bound
+`explicitPortraitResultantConst d n d_max ε * |discr K|^{n! + ε} * N_S^{n! - 1 + ε}` such that
+every genuine degree-$d$ rational map $F$ satisfying the hypotheses of
+`portrait_and_joint_crit_branch_effective_shafarevich_and_minimal_resultant` is
+$\mathrm{PGL}_2(K)$-conjugate to an element of `RepSet`. -/
+theorem finite_pgl2_conjugacy_classes_portrait_and_joint_crit_branch
     {d n : ℕ} (hd : 2 ≤ d) (hn : 3 ≤ n) (d_max : ℕ) {ε : ℝ} (hε : 0 < ε)
     (K : Type*) [Field K] [NumberField K] (hdeg_K : Module.finrank ℚ K ≤ d_max)
     (S : Finset (FinitePlace K)) :
     ∃ RepSet : Finset (HomogEndo K 1 d),
       (∀ F_int ∈ RepSet,
         homogResultant F_int ≠ 0 ∧
-        ∀ p : Fin 2 × MonomIdx 1 d, ∀ v : FinitePlace K, v (F_int.coeffVec p) ≤ 1) ∧
+        (∀ p : Fin 2 × MonomIdx 1 d, ∀ v : FinitePlace K, v (F_int.coeffVec p) ≤ 1) ∧
+        (∀ p : Fin 2 × MonomIdx 1 d,
+          absoluteLogHeight (F_int.coeffVec p) ≤
+            explicitPortraitResultantConst d n d_max ε *
+              |(NumberField.discr K : ℝ)| ^ ((n.factorial : ℝ) + ε) *
+              (∏ v ∈ S, (Ideal.absNorm v.maximalIdeal.asIdeal : ℝ)) ^
+                (((n.factorial - 1 : ℕ) : ℝ) + ε))) ∧
       ∀ {E : Type*} [Field E] [NumberField E] [Algebra K E] [IsGalois K E]
         (F : HomogEndo K 1 d) (_hF_res : homogResultant F ≠ 0)
         (Q : Fin n → Fin 2 → E)
@@ -3588,9 +3470,7 @@ theorem finite_pgl2_conjugacy_classes_portrait_and_differential_good_reduction
               galPermHom le_rfl (by omega) hQ_glp hQ_gal σ_E r ∈ O) ∧
             Nat.Coprime O.card 2),
         ∃ F_int ∈ RepSet, HomogEndo.PGLConjEquiv F F_int := by
-  obtain ⟨C_res, _, hthm⟩ :=
-    portrait_and_differential_good_reduction_effective_shafarevich_and_minimal_resultant
-      hd hn d_max hε
+  let C_res : ℝ := explicitPortraitResultantConst d n d_max ε
   let B_ht : ℝ :=
     C_res * |(NumberField.discr K : ℝ)| ^ ((n.factorial : ℝ) + ε) *
       (∏ v ∈ S, (Ideal.absNorm v.maximalIdeal.asIdeal : ℝ)) ^
@@ -3622,11 +3502,11 @@ theorem finite_pgl2_conjugacy_classes_portrait_and_differential_good_reduction
     exact ⟨F_int.coeffVec, hF.2.2, F_int.ofCoeffVec_coeffVec⟩
   refine ⟨hS_endo.toFinset, ?_, ?_⟩
   · intro F_int hmem
-    have h := hS_endo.mem_toFinset.mp hmem
-    exact ⟨h.1, h.2.1⟩
+    exact hS_endo.mem_toFinset.mp hmem
   · intro E _ _ _ _ F hF_res Q hQ_glp hQ_gal hQ_good m src tgt mult hmult hF_mult h_bezout
     obtain ⟨A_K, hAK, F_int, hres_int, hproj, hint, hht, _⟩ :=
-      hthm hdeg_K S F hF_res Q hQ_glp hQ_gal hQ_good src tgt mult hmult hF_mult h_bezout
+      portrait_and_joint_crit_branch_effective_shafarevich_and_minimal_resultant hd hn d_max hε
+        hdeg_K S F hF_res Q hQ_glp hQ_gal hQ_good src tgt mult hmult hF_mult h_bezout
     exact ⟨F_int, hS_endo.mem_toFinset.mpr ⟨hres_int, hint, hht⟩, ⟨A_K, hAK, hproj⟩⟩
 
 private lemma p1_minkowski_scale_over_L
@@ -3866,49 +3746,13 @@ private lemma p1_minkowski_scale_over_L
   exact ⟨F_L_int, hFLint_res, hproj, hint_all,
     fun p => (hcoeff_ht p).trans hCmod_ge, hmin_res⟩
 
-/-- **Unconditional Parity-Free Galois-Field Shafarevich & Minimal Dynamical Resultant Bound (All Degrees $d \ge 2$)**:
-Without *any* parity restriction on $d$ or odd-orbit assumption (covering twists of odd-degree maps
-obstructed in $\mathrm{Br}_2(K)$), over the minimal Galois portrait field
-$L = E^{\ker \mathrm{galPermHom}}$ ($[L : K] \le n!$, unramified outside $S$), $F$ is
-$\mathrm{PGL}_2(L)$-conjugate to an $\mathcal{O}_L$-integral model $F_{L,\mathrm{int}}$ whose
-coefficient heights and minimal dynamical resultant over $L$ satisfy the same polynomial bound
-$\le C_{\mathrm{mod}} |\mathrm{discr}(K)|^{n! + \varepsilon} (\prod_{v \in S} N(v))^{n! - 1 + \varepsilon}$. -/
-theorem unconditional_galois_field_portrait_and_differential_shafarevich
-    {d n : ℕ} (hd : 2 ≤ d) (hn : 3 ≤ n) (d_max : ℕ) {ε : ℝ} (hε : 0 < ε) :
-    ∃ C_mod : ℝ, 0 < C_mod ∧
-      ∀ {K E : Type*} [Field K] [NumberField K] [Field E] [NumberField E]
-        [Algebra K E] [IsGalois K E],
-        Module.finrank ℚ K ≤ d_max →
-        ∀ (S : Finset (FinitePlace K)) (F : HomogEndo K 1 d)
-          (hF_res : homogResultant F ≠ 0)
-          (Q : Fin n → Fin 2 → E)
-          (hQ_glp : FamilyInGeneralLinearPosition Q)
-          (hQ_gal : IsGaloisInvariantProjectiveFamily K Q)
-          (_hQ_good : HasLinearGoodReductionOutside K S Q)
-          {m : ℕ} (src : Fin m ↪ Fin n) (tgt : Fin m → Fin n) (mult : Fin m → ℕ)
-          (_hmult_sum : 2 * d + 1 ≤ ∑ a : Fin m, mult a)
-          (_hF_mult : ∀ a : Fin m,
-            HasLocalMultiplicityAt (F.map (algebraMap K E)) (Q (src a)) (Q (tgt a)) (mult a)),
-          let L := IntermediateField.fixedField
-            (galPermHom le_rfl (by omega : 1 + 1 ≤ n) hQ_glp hQ_gal).ker
-          Module.finrank K L ≤ n.factorial ∧
-          ∃ (Ψ : Matrix (Fin 2) (Fin 2) L) (hΨ : IsUnit Ψ.det)
-            (F_L_int : HomogEndo L 1 d),
-            homogResultant F_L_int ≠ 0 ∧
-            HomogEndo.ProjEquiv ((F.map (algebraMap K L)).conj Ψ hΨ) F_L_int ∧
-            (∀ p : Fin 2 × MonomIdx 1 d, ∀ v : FinitePlace L, v (F_L_int.coeffVec p) ≤ 1) ∧
-            (∀ p : Fin 2 × MonomIdx 1 d,
-              absoluteLogHeight (F_L_int.coeffVec p) ≤
-                C_mod * |(NumberField.discr K : ℝ)| ^ ((n.factorial : ℝ) + ε) *
-                  (∏ v ∈ S, (Ideal.absNorm v.maximalIdeal.asIdeal : ℝ)) ^
-                    (((n.factorial - 1 : ℕ) : ℝ) + ε)) ∧
-            dynamicalLogMinResultant (by omega) (F.map (algebraMap K L))
-              (by rw [homogResultant_map]; exact (map_ne_zero (algebraMap K L)).mpr hF_res) ≤
-              C_mod * |(NumberField.discr K : ℝ)| ^ ((n.factorial : ℝ) + ε) *
-                (∏ v ∈ S, (Ideal.absNorm v.maximalIdeal.asIdeal : ℝ)) ^
-                  (((n.factorial - 1 : ℕ) : ℝ) + ε) := by
-  obtain ⟨C_frame, hC_frame_pos, hframe⟩ :=
-    exists_galois_field_of_definition_and_normalized_frame_bound (N := 1) le_rfl hn d_max hε
+/-- **Explicit Closed-Form Elementary Constant for Unconditional Galois-Field Portrait & Joint
+Critical-Union-Branch Shafarevich on $\mathbb{P}^1$**:
+Closed-form elementary constant bounding both the $\mathcal{O}_L$-integral model height and
+`dynamicalLogMinResultant` over the minimal Galois portrait field $L = E^{\ker \mathrm{galPermHom}}$
+($[L : K] \le n!$) for all degrees $d \ge 2$ with zero non-constructive choice. -/
+noncomputable def explicitGaloisFieldPortraitConst (d n d_max : ℕ) (ε : ℝ) : ℝ :=
+  let C_frame : ℝ := explicitFrameHeightConst n d_max ε
   let nL_max : ℕ := n.factorial * max d_max 1
   let A_G : ℝ := ((2 * d + 1).factorial : ℝ) * ((2 * d + 1 : ℕ) : ℝ)
   let C_G : ℝ := A_G * (((d : ℝ) + 1) * C_frame + (d : ℝ) * Real.log 2) +
@@ -3917,34 +3761,74 @@ theorem unconditional_galois_field_portrait_and_differential_shafarevich
     (n.factorial : ℝ) * (nL_max : ℝ) ^ 2 * Real.log (n.factorial : ℝ) +
     (n.factorial : ℝ) + (n.factorial : ℝ)
   let C_coeff : ℝ := Real.log 3 + C_DL + 2 * ((2 * d + 2 : ℕ) : ℝ) * C_G + 1
-  let C_mod : ℝ :=
-    C_coeff + (((2 * d).factorial : ℝ) * ((2 * d : ℕ) : ℝ) * C_coeff +
-      Real.log ((2 * d).factorial : ℝ)) + 1
-  have hCG_nn : 0 ≤ C_G := by
-    dsimp only [C_G, A_G]
-    have h1 : 0 ≤ Real.log 2 := Real.log_nonneg (by norm_num)
-    have h2 : 0 ≤ Real.log ((2 * d + 1).factorial : ℝ) :=
-      Real.log_nonneg (by exact_mod_cast Nat.factorial_pos _)
-    positivity
-  have hCDL_nn : 0 ≤ C_DL := by
-    dsimp only [C_DL]
-    have h1 : 0 ≤ Real.log (n.factorial : ℝ) :=
-      Real.log_nonneg (by exact_mod_cast Nat.factorial_pos n)
-    positivity
-  have hCcoeff_pos : 0 < C_coeff := by
-    dsimp only [C_coeff]
-    have h1 : 0 < Real.log 3 := Real.log_pos (by norm_num)
-    positivity
-  have hCmod_pos : 0 < C_mod := by
-    dsimp only [C_mod]
-    have h1 : 0 ≤ Real.log ((2 * d).factorial : ℝ) :=
-      Real.log_nonneg (by exact_mod_cast Nat.factorial_pos _)
-    positivity
-  refine ⟨C_mod, hCmod_pos, ?_⟩
+  C_coeff + (((2 * d).factorial : ℝ) * ((2 * d : ℕ) : ℝ) * C_coeff +
+    Real.log ((2 * d).factorial : ℝ)) + 1
+
+lemma explicitGaloisFieldPortraitConst_pos (d n d_max : ℕ) (ε : ℝ) :
+    0 < explicitGaloisFieldPortraitConst d n d_max ε := by
+  have hC_frame_pos : 0 < explicitFrameHeightConst n d_max ε :=
+    explicitFrameHeightConst_pos n d_max ε
+  have hl2 : 0 ≤ Real.log (2 : ℝ) := Real.log_nonneg (by norm_num)
+  have hl2d1 : 0 ≤ Real.log ((2 * d + 1).factorial : ℝ) :=
+    Real.log_nonneg (by exact_mod_cast Nat.factorial_pos _)
+  have hln : 0 ≤ Real.log (n.factorial : ℝ) :=
+    Real.log_nonneg (by exact_mod_cast Nat.factorial_pos n)
+  have hl3 : 0 < Real.log (3 : ℝ) := Real.log_pos (by norm_num)
+  have hl2d : 0 ≤ Real.log ((2 * d).factorial : ℝ) :=
+    Real.log_nonneg (by exact_mod_cast Nat.factorial_pos _)
+  dsimp only [explicitGaloisFieldPortraitConst]
+  positivity
+
+/-- **Unconditional Parity-Free Galois-Field Shafarevich & Minimal Dynamical Resultant Bound (All Degrees $d \ge 2$)**:
+Without *any* parity restriction on $d$ or odd-orbit assumption (covering twists of odd-degree maps
+obstructed in $\mathrm{Br}_2(K)$), over the minimal Galois portrait field
+$L = E^{\ker \mathrm{galPermHom}}$ ($[L : K] \le n!$, unramified outside $S$), $F$ is
+$\mathrm{PGL}_2(L)$-conjugate to an $\mathcal{O}_L$-integral model $F_{L,\mathrm{int}}$ whose
+coefficient heights and minimal dynamical resultant over $L$ satisfy the explicit closed-form
+polynomial bound
+$\le \mathrm{explicitGaloisFieldPortraitConst}(d, n, d_{\max}, \varepsilon) \cdot |\mathrm{discr}(K)|^{n! + \varepsilon} \cdot (\prod_{v \in S} N(v))^{n! - 1 + \varepsilon}$. -/
+theorem unconditional_galois_field_portrait_and_joint_crit_branch_shafarevich
+    {d n : ℕ} (hd : 2 ≤ d) (hn : 3 ≤ n) (d_max : ℕ) {ε : ℝ} (hε : 0 < ε) :
+    ∀ {K E : Type*} [Field K] [NumberField K] [Field E] [NumberField E]
+      [Algebra K E] [IsGalois K E],
+      Module.finrank ℚ K ≤ d_max →
+      ∀ (S : Finset (FinitePlace K)) (F : HomogEndo K 1 d)
+        (hF_res : homogResultant F ≠ 0)
+        (Q : Fin n → Fin 2 → E)
+        (hQ_glp : FamilyInGeneralLinearPosition Q)
+        (hQ_gal : IsGaloisInvariantProjectiveFamily K Q)
+        (_hQ_good : HasLinearGoodReductionOutside K S Q)
+        {m : ℕ} (src : Fin m ↪ Fin n) (tgt : Fin m → Fin n) (mult : Fin m → ℕ)
+        (_hmult_sum : 2 * d + 1 ≤ ∑ a : Fin m, mult a)
+        (_hF_mult : ∀ a : Fin m,
+          HasLocalMultiplicityAt (F.map (algebraMap K E)) (Q (src a)) (Q (tgt a)) (mult a)),
+        let L := IntermediateField.fixedField
+          (galPermHom le_rfl (by omega : 1 + 1 ≤ n) hQ_glp hQ_gal).ker
+        Module.finrank K L ≤ n.factorial ∧
+        ∃ (Ψ : Matrix (Fin 2) (Fin 2) L) (hΨ : IsUnit Ψ.det)
+          (F_L_int : HomogEndo L 1 d),
+          homogResultant F_L_int ≠ 0 ∧
+          HomogEndo.ProjEquiv ((F.map (algebraMap K L)).conj Ψ hΨ) F_L_int ∧
+          (∀ p : Fin 2 × MonomIdx 1 d, ∀ v : FinitePlace L, v (F_L_int.coeffVec p) ≤ 1) ∧
+          (∀ p : Fin 2 × MonomIdx 1 d,
+            absoluteLogHeight (F_L_int.coeffVec p) ≤
+              explicitGaloisFieldPortraitConst d n d_max ε *
+                |(NumberField.discr K : ℝ)| ^ ((n.factorial : ℝ) + ε) *
+                (∏ v ∈ S, (Ideal.absNorm v.maximalIdeal.asIdeal : ℝ)) ^
+                  (((n.factorial - 1 : ℕ) : ℝ) + ε)) ∧
+          dynamicalLogMinResultant (by omega) (F.map (algebraMap K L))
+            (by rw [homogResultant_map]; exact (map_ne_zero (algebraMap K L)).mpr hF_res) ≤
+            explicitGaloisFieldPortraitConst d n d_max ε *
+              |(NumberField.discr K : ℝ)| ^ ((n.factorial : ℝ) + ε) *
+              (∏ v ∈ S, (Ideal.absNorm v.maximalIdeal.asIdeal : ℝ)) ^
+                (((n.factorial - 1 : ℕ) : ℝ) + ε) := by
+  let C_frame : ℝ := explicitFrameHeightConst n d_max ε
+  have hC_frame_pos : 0 < C_frame := explicitFrameHeightConst_pos n d_max ε
   intro K E _ _ _ _ _ _ hdeg_K S F hF_res Q hQ_glp hQ_gal hQ_good
     m src tgt mult hmult_sum hF_mult L
   obtain ⟨hdeg_KL, hdiscr_L, Ψ, P_norm, hΨ_unit, hP_glp, _, hP_proj_E, _, hP_ht⟩ :=
-    hframe hdeg_K S Q hQ_glp hQ_gal hQ_good
+    exists_galois_field_of_definition_and_normalized_frame_bound (N := 1) le_rfl hn d_max hε
+      hdeg_K S Q hQ_glp hQ_gal hQ_good
   let D_K : ℝ := |(NumberField.discr K : ℝ)|
   have hDK_ge1 : 1 ≤ D_K := by
     have h1 : (1 : ℤ) ≤ |NumberField.discr K| := Int.one_le_abs (NumberField.discr_ne_zero K)
@@ -3963,7 +3847,7 @@ theorem unconditional_galois_field_portrait_and_differential_shafarevich
       (mul_nonneg (Real.rpow_nonneg (zero_le_one.trans hDK_ge1) _)
         (Real.rpow_nonneg (zero_le_one.trans hNS_ge1) _))
   have hP_ht' : ∀ r i, absoluteLogHeight (P_norm r i) ≤ C_frame * X_bnd := by
-    intro r i; simpa only [X_bnd, D_K, N_S, mul_assoc] using hP_ht r i
+    intro r i; simpa only [C_frame, X_bnd, D_K, N_S, mul_assoc] using hP_ht r i
   obtain ⟨G₀, μ, hG₀_ne, hμ_ne, hG₀_eq, hG₀_ht⟩ :=
     p1_ramified_jet_cramer_over_L (L := L) (by omega) (by omega) F hF_res Q hQ_glp
       Ψ hΨ_unit P_norm hP_glp hP_proj_E hHP_nn hP_ht' src tgt mult hmult_sum hF_mult
@@ -3972,7 +3856,8 @@ theorem unconditional_galois_field_portrait_and_differential_shafarevich
       hDK_ge1 hNS_ge1 hdiscr_L F hF_res Ψ hΨ_unit G₀ μ hG₀_ne hμ_ne hG₀_eq hG₀_ht
   refine ⟨hdeg_KL, Ψ, hΨ_unit, F_L_int, hFLint_res, hproj, hint, ?_, ?_⟩
   · intro p
-    simpa only [C_mod, C_coeff, C_DL, C_G, A_G, nL_max, X_bnd, D_K, N_S, mul_assoc] using hht p
-  · simpa only [C_mod, C_coeff, C_DL, C_G, A_G, nL_max, X_bnd, D_K, N_S, mul_assoc] using hmin_res
+    simpa only [explicitGaloisFieldPortraitConst, C_frame, X_bnd, D_K, N_S, mul_assoc] using hht p
+  · simpa only [explicitGaloisFieldPortraitConst, C_frame, X_bnd, D_K, N_S, mul_assoc] using
+      hmin_res
 
 end TruthMines.EffectiveDynamicalShafarevich

@@ -74,11 +74,6 @@ lemma ProjEquiv.trans {R : Type*} [CommRing R] {N : ℕ} {x y z : Fin (N + 1) �
   rcases hyz with ⟨c₂, rfl⟩
   exact ⟨c₂ * c₁, by ext j; simp [Units.val_mul, mul_assoc]⟩
 
-lemma ProjEquiv.ne_zero_iff {F : Type*} [Field F] {N : ℕ} {x y : Fin (N + 1) → F}
-    (h : ProjEquiv x y) : x ≠ 0 ↔ y ≠ 0 := by
-  rcases h with ⟨c, rfl⟩
-  simp [Units.ne_zero]
-
 lemma ProjEquiv.mulVec {R : Type*} [CommRing R] {N : ℕ}
     (A : Matrix (Fin (N + 1)) (Fin (N + 1)) R) {x y : Fin (N + 1) → R}
     (h : ProjEquiv x y) : ProjEquiv (A *ᵥ x) (A *ᵥ y) := by
@@ -1273,66 +1268,222 @@ private lemma isSUnit_of_baseChange {K L E : Type*} [Field K] [NumberField K]
   have hw_eq1 : w_E (algebraMap L E u) = 1 := hu.2 w_E hw_not_lift
   rwa [finitePlace_algebraMap_eq_one_iff, hrest_L] at hw_eq1
 
-/-- **Minimal Galois Field of Definition, Unramifiedness & Polynomial Cross-Ratio Frame Bound**:
-Given `N ≥ 1`, `n ≥ N + 2`, `d_max : ℕ`, and `ε > 0`, there exists an explicit constant
-`C_frame > 0` (class-number-free, regulator-free, independent of `|S|`) such that for every
-number field `K` (`[K : ℚ] ≤ d_max`), every finite place set `S`, every finite Galois extension
-`E / K`, and every `n`-point projective configuration `Q` over `E` in general linear position
-that is Galois-invariant over `K` and has linear good reduction outside `S`, the minimal Galois
-field of definition `L = fixedField (ker galPermHom) ⊆ E` satisfies `[L : K] ≤ n!`, Serre's
-discriminant bound `|discr L| ≤ m^{m n_L^2} |discr K|^m N_S^{m - 1}`, and admits an `L`-rational
-invertible frame matrix `Ψ ∈ GL_{N + 1}(L)` and normalized configuration `P_norm : Fin n → Fin (N + 1) → L`
+/-- **Explicit Closed-Form Elementary Constant for Two-Parameter `(1 + ε₁, ε₂)` Field-Uniform
+Sub-Exponential `abc`**:
+Defined directly from `linearUniformAbcConst d_max ε₁` by
+`exp (κ * max 16 (exp ((2 * κ / ε₂)^2 + 1)))` with `κ = linearUniformAbcConst d_max ε₁`, using only
+elementary real operations and zero non-constructive choice. -/
+noncomputable def explicitSubexpAbcConst (d_max : ℕ) (ε₁ ε₂ : ℝ) : ℝ :=
+  let κ : ℝ := linearUniformAbcConst d_max ε₁
+  let W_ε : ℝ := max 16 (Real.exp ((2 * κ / ε₂) ^ 2 + 1))
+  Real.exp (κ * W_ε)
+
+lemma explicitSubexpAbcConst_pos (d_max : ℕ) (ε₁ ε₂ : ℝ) :
+    0 < explicitSubexpAbcConst d_max ε₁ ε₂ :=
+  Real.exp_pos _
+
+/-- **Explicit-Constant Two-Parameter `(1 + ε₁, ε₂)` Field-Uniform Sub-Exponential `abc` Bound**:
+Upgrades `linear_discriminant_uniform_abc_bound` by exhibiting the closed-form elementary constant
+`explicitSubexpAbcConst d_max ε₁ ε₂` directly in the statement (with no existential quantifier). -/
+theorem explicit_linear_discriminant_uniform_abc_eps_subexponential (d_max : ℕ)
+    {ε₁ ε₂ : ℝ} (hε₁ : 0 < ε₁) (hε₂ : 0 < ε₂)
+    {F : Type*} [Field F] [NumberField F] (hdeg : Module.finrank ℚ F ≤ d_max)
+    {x : F} (hx0 : x ≠ 0) (hx1 : x ≠ 1) :
+    (Module.finrank ℚ F : ℝ) * absoluteLogHeight x ≤
+      explicitSubexpAbcConst d_max ε₁ ε₂ * |(NumberField.discr F : ℝ)| ^ (1 + ε₁) *
+        Real.exp (ε₂ * logarithmicRadical x) := by
+  let κ : ℝ := linearUniformAbcConst d_max ε₁
+  have hκ_pos : 0 < κ := linearUniformAbcConst_pos d_max hε₁
+  let W_ε : ℝ := max 16 (Real.exp ((2 * κ / ε₂) ^ 2 + 1))
+  have hWε_ge16 : 16 ≤ W_ε := le_max_left _ _
+  let C : ℝ := explicitSubexpAbcConst d_max ε₁ ε₂
+  have hC_def : C = Real.exp (κ * W_ε) := rfl
+  have hpoly := linear_discriminant_uniform_abc_bound d_max hε₁ hdeg hx0 hx1
+  dsimp only at hpoly
+  set R_0 : ℝ := max (logarithmicRadical x) 16
+  have hrad_nn : 0 ≤ logarithmicRadical x := logarithmicRadical_nonneg x
+  have hpow_nn : 0 ≤ |(NumberField.discr F : ℝ)| ^ (1 + ε₁) :=
+    Real.rpow_nonneg (abs_nonneg _) _
+  rcases le_or_gt (logarithmicRadical x) W_ε with hsmall | hlarge
+  · have hR0_le : R_0 ≤ W_ε := max_le hsmall hWε_ge16
+    have hR0_ge16 : 16 ≤ R_0 := le_max_right _ _
+    have hlogR0_ge2 : 2 ≤ Real.log R_0 := by
+      have hexp2_le16 : Real.exp 2 ≤ 16 := by
+        have h4 : Real.exp 2 = (Real.exp (1 / 2 : ℝ)) ^ 4 := by
+          rw [← Real.exp_nat_mul]; norm_num
+        rw [h4]
+        exact (pow_le_pow_left₀ (Real.exp_pos _).le exp_half_le_two 4).trans (by norm_num)
+      rw [Real.le_log_iff_exp_le (by linarith)]
+      exact hexp2_le16.trans hR0_ge16
+    have hratio_le1 : Real.log (Real.log R_0) / Real.log R_0 ≤ 1 := by
+      rw [div_le_one (by linarith)]
+      have h := self_le_exp (Real.log (Real.log R_0))
+      rwa [Real.exp_log (by linarith)] at h
+    have hΨ_le_Wε : R_0 * Real.log (Real.log R_0) / Real.log R_0 ≤ W_ε := by
+      rw [mul_div_assoc]
+      calc
+        R_0 * (Real.log (Real.log R_0) / Real.log R_0)
+          ≤ R_0 * 1 := mul_le_mul_of_nonneg_left hratio_le1 (by linarith)
+        _ = R_0 := mul_one R_0
+        _ ≤ W_ε := hR0_le
+    have hexp_le_C :
+        Real.exp (κ * (R_0 * Real.log (Real.log R_0) / Real.log R_0)) ≤ C := by
+      rw [hC_def]
+      exact Real.exp_le_exp.mpr (mul_le_mul_of_nonneg_left hΨ_le_Wε hκ_pos.le)
+    calc
+      (Module.finrank ℚ F : ℝ) * absoluteLogHeight x
+        ≤ |(NumberField.discr F : ℝ)| ^ (1 + ε₁) * C :=
+          hpoly.trans (mul_le_mul_of_nonneg_left hexp_le_C hpow_nn)
+      _ = C * |(NumberField.discr F : ℝ)| ^ (1 + ε₁) * 1 := by ring
+      _ ≤ C * |(NumberField.discr F : ℝ)| ^ (1 + ε₁) *
+            Real.exp (ε₂ * logarithmicRadical x) :=
+          mul_le_mul_of_nonneg_left
+            (Real.one_le_exp (mul_nonneg hε₂.le hrad_nn))
+            (mul_nonneg (explicitSubexpAbcConst_pos d_max ε₁ ε₂).le hpow_nn)
+  · have hR0_eq : R_0 = logarithmicRadical x := max_eq_left (hWε_ge16.trans hlarge.le)
+    have hexp_le_rad : Real.exp ((2 * κ / ε₂) ^ 2 + 1) ≤ R_0 := by
+      rw [hR0_eq]; exact (le_max_right 16 _).trans hlarge.le
+    have hlogR0_ge : (2 * κ / ε₂) ^ 2 + 1 ≤ Real.log R_0 := by
+      have h := Real.log_le_log (Real.exp_pos _) hexp_le_rad
+      rwa [Real.log_exp] at h
+    have hlogR0_ge1 : 1 ≤ Real.log R_0 := by
+      have : 0 ≤ (2 * κ / ε₂) ^ 2 := sq_nonneg _
+      linarith
+    have hsqrt_log_ge : 2 * κ / ε₂ ≤ Real.sqrt (Real.log R_0) := by
+      have h1 : (2 * κ / ε₂) ^ 2 ≤ Real.log R_0 := by linarith
+      have h2 := Real.sqrt_le_sqrt h1
+      rwa [Real.sqrt_sq (by positivity)] at h2
+    have hloglog_div : Real.log (Real.log R_0) / Real.log R_0 ≤ 1 / Real.sqrt (Real.log R_0) := by
+      have hsq := log_le_sqrt_of_one_le hlogR0_ge1
+      have hsr_pos : 0 < Real.sqrt (Real.log R_0) := Real.sqrt_pos.mpr (by linarith)
+      rw [div_le_div_iff₀ (by linarith) hsr_pos, one_mul]
+      calc
+        Real.log (Real.log R_0) * Real.sqrt (Real.log R_0)
+          ≤ Real.sqrt (Real.log R_0) * Real.sqrt (Real.log R_0) :=
+            mul_le_mul_of_nonneg_right hsq hsr_pos.le
+        _ = Real.log R_0 := Real.mul_self_sqrt (by linarith)
+    have hκ_ratio_le : κ * (Real.log (Real.log R_0) / Real.log R_0) ≤ ε₂ := by
+      have hsr_pos : 0 < Real.sqrt (Real.log R_0) := Real.sqrt_pos.mpr (by linarith)
+      have h1 : 1 / Real.sqrt (Real.log R_0) ≤ ε₂ / (2 * κ) := by
+        rw [div_le_div_iff₀ hsr_pos (by positivity), one_mul]
+        have h2 := (div_le_iff₀ hε₂).mp hsqrt_log_ge
+        linarith
+      calc
+        κ * (Real.log (Real.log R_0) / Real.log R_0)
+          ≤ κ * (1 / Real.sqrt (Real.log R_0)) := mul_le_mul_of_nonneg_left hloglog_div hκ_pos.le
+        _ ≤ κ * (ε₂ / (2 * κ)) := mul_le_mul_of_nonneg_left h1 hκ_pos.le
+        _ = ε₂ / 2 := by field_simp [hκ_pos.ne']
+        _ ≤ ε₂ := by linarith
+    have hexp_le_ε :
+        Real.exp (κ * (R_0 * Real.log (Real.log R_0) / Real.log R_0)) ≤
+          Real.exp (ε₂ * logarithmicRadical x) := by
+      apply Real.exp_le_exp.mpr
+      have hrw :
+          κ * (R_0 * Real.log (Real.log R_0) / Real.log R_0) =
+            (κ * (Real.log (Real.log R_0) / Real.log R_0)) * logarithmicRadical x := by
+        rw [hR0_eq]; ring
+      rw [hrw]
+      exact mul_le_mul_of_nonneg_right hκ_ratio_le hrad_nn
+    have hC_ge1 : 1 ≤ C := by
+      rw [hC_def]
+      exact Real.one_le_exp (mul_nonneg hκ_pos.le (by linarith))
+    calc
+      (Module.finrank ℚ F : ℝ) * absoluteLogHeight x
+        ≤ |(NumberField.discr F : ℝ)| ^ (1 + ε₁) *
+            Real.exp (ε₂ * logarithmicRadical x) :=
+          hpoly.trans (mul_le_mul_of_nonneg_left hexp_le_ε hpow_nn)
+      _ = 1 * |(NumberField.discr F : ℝ)| ^ (1 + ε₁) *
+            Real.exp (ε₂ * logarithmicRadical x) := by ring
+      _ ≤ C * |(NumberField.discr F : ℝ)| ^ (1 + ε₁) *
+            Real.exp (ε₂ * logarithmicRadical x) :=
+          mul_le_mul_of_nonneg_right
+            (mul_le_mul_of_nonneg_right hC_ge1 hpow_nn)
+            (Real.exp_pos _).le
+
+/-- **Explicit Closed-Form Elementary Constant for Normalized Projective Frame Coordinates**:
+Bounds `absoluteLogHeight (P_norm r i)` over the minimal Galois field of definition `L = K(Q)`
+purely in terms of `(n, d_max, ε)`, with zero class-number, regulator, or `|S|` dependence. -/
+noncomputable def explicitFrameHeightConst (n d_max : ℕ) (ε : ℝ) : ℝ :=
+  let ε₁ : ℝ := ε / (2 * (n.factorial : ℝ))
+  let ε₂ : ℝ := ε / 2
+  let C_abc : ℝ := explicitSubexpAbcConst (n.factorial * d_max) ε₁ ε₂
+  let P_serre : ℝ :=
+    ((n.factorial : ℝ) ^ (n.factorial * (n.factorial * max d_max 1) ^ 2)) ^ (1 + ε₁)
+  C_abc * P_serre + 1
+
+lemma explicitFrameHeightConst_pos (n d_max : ℕ) (ε : ℝ) :
+    0 < explicitFrameHeightConst n d_max ε := by
+  have hnfac_pos : (0 : ℝ) < (n.factorial : ℝ) := by exact_mod_cast Nat.factorial_pos n
+  have hC_pos :
+      0 < explicitSubexpAbcConst (n.factorial * d_max) (ε / (2 * (n.factorial : ℝ))) (ε / 2) :=
+    explicitSubexpAbcConst_pos _ _ _
+  have hP_pos :
+      0 < (((n.factorial : ℝ) ^ (n.factorial * (n.factorial * max d_max 1) ^ 2)) ^
+        (1 + ε / (2 * (n.factorial : ℝ)))) :=
+    Real.rpow_pos_of_pos (pow_pos hnfac_pos _) _
+  dsimp only [explicitFrameHeightConst]
+  positivity
+
+/-- **Minimal Galois Field of Definition, Unramifiedness & Explicit-Constant Cross-Ratio Frame Bound**:
+Given `N ≥ 1`, `n ≥ N + 2`, `d_max : ℕ`, and `ε > 0`, for every number field `K`
+(`[K : ℚ] ≤ d_max`), every finite place set `S`, every finite Galois extension `E / K`, and every
+`n`-point projective configuration `Q` over `E` in general linear position that is Galois-invariant
+over `K` and has linear good reduction outside `S`, the minimal Galois field of definition
+`L = fixedField (ker galPermHom) ⊆ E` satisfies `[L : K] ≤ n!`, Serre's discriminant bound
+`|discr L| ≤ m^{m n_L^2} |discr K|^m N_S^{m - 1}`, and admits an `L`-rational invertible frame
+matrix `Ψ ∈ GL_{N + 1}(L)` and normalized configuration `P_norm : Fin n → Fin (N + 1) → L`
 projectively equivalent to `Q` over `E` with
-`h_L(P_norm r i) ≤ C_frame * |discr K|^{n! + ε} * N_S^{n! - 1 + ε}`. -/
+`h_L(P_norm r i) ≤ explicitFrameHeightConst n d_max ε * |discr K|^{n! + ε} * N_S^{n! - 1 + ε}`. -/
 theorem exists_galois_field_of_definition_and_normalized_frame_bound
     {N n : ℕ} (hN : 1 ≤ N) (hn : N + 2 ≤ n) (d_max : ℕ) {ε : ℝ} (hε : 0 < ε) :
-    ∃ C_frame : ℝ, 0 < C_frame ∧
-      ∀ {K E : Type*} [Field K] [NumberField K] [Field E] [NumberField E]
-        [Algebra K E] [IsGalois K E],
-        Module.finrank ℚ K ≤ d_max →
-        ∀ (S : Finset (FinitePlace K)) (Q : Fin n → Fin (N + 1) → E)
-          (hQ : FamilyInGeneralLinearPosition Q)
-          (hgal : IsGaloisInvariantProjectiveFamily K Q),
-          HasLinearGoodReductionOutside K S Q →
-          let H : Subgroup Gal(E/K) := (galPermHom hN (by omega) hQ hgal).ker
-          let L := IntermediateField.fixedField H
-          letI : IsGalois K L := IsGalois.of_fixedField_normal_subgroup H
-          Module.finrank K L ≤ n.factorial ∧
-          |(NumberField.discr L : ℝ)| ≤
-            (Module.finrank K L : ℝ) ^ (Module.finrank K L * (Module.finrank ℚ L) ^ 2) *
-              |(NumberField.discr K : ℝ)| ^ (Module.finrank K L) *
-              (∏ v ∈ S, (Ideal.absNorm v.maximalIdeal.asIdeal : ℝ)) ^
-                (Module.finrank K L - 1) ∧
-          ∃ (Ψ : Matrix (Fin (N + 1)) (Fin (N + 1)) L)
-            (P_norm : Fin n → Fin (N + 1) → L),
-            IsUnit Ψ.det ∧
-            FamilyInGeneralLinearPosition P_norm ∧
-            (∀ k : Fin (N + 2), P_norm (Fin.castLEEmb hn k) = standardFrameVec L N k) ∧
-            (∀ r : Fin n,
-              ProjEquiv (Q r) (fun j => algebraMap L E ((Ψ *ᵥ P_norm r) j))) ∧
-            (∀ σ : Gal(L/K), ∃ σ_E : Gal(E/K),
-              IsGalois.normalAutEquivQuotient H (QuotientGroup.mk σ_E) = σ ∧
-              ∀ r : Fin n,
-                ProjEquiv (fun j => σ ((Ψ *ᵥ P_norm r) j))
-                  (Ψ *ᵥ P_norm (galPermHom hN (by omega) hQ hgal σ_E r))) ∧
-            (∀ (r : Fin n) (i : Fin (N + 1)),
-              absoluteLogHeight (P_norm r i) ≤
-                C_frame * |(NumberField.discr K : ℝ)| ^ ((n.factorial : ℝ) + ε) *
-                  (∏ v ∈ S, (Ideal.absNorm v.maximalIdeal.asIdeal : ℝ)) ^
-                    (((n.factorial - 1 : ℕ) : ℝ) + ε)) := by
+    ∀ {K E : Type*} [Field K] [NumberField K] [Field E] [NumberField E]
+      [Algebra K E] [IsGalois K E],
+      Module.finrank ℚ K ≤ d_max →
+      ∀ (S : Finset (FinitePlace K)) (Q : Fin n → Fin (N + 1) → E)
+        (hQ : FamilyInGeneralLinearPosition Q)
+        (hgal : IsGaloisInvariantProjectiveFamily K Q),
+        HasLinearGoodReductionOutside K S Q →
+        let H : Subgroup Gal(E/K) := (galPermHom hN (by omega) hQ hgal).ker
+        let L := IntermediateField.fixedField H
+        letI : IsGalois K L := IsGalois.of_fixedField_normal_subgroup H
+        Module.finrank K L ≤ n.factorial ∧
+        |(NumberField.discr L : ℝ)| ≤
+          (Module.finrank K L : ℝ) ^ (Module.finrank K L * (Module.finrank ℚ L) ^ 2) *
+            |(NumberField.discr K : ℝ)| ^ (Module.finrank K L) *
+            (∏ v ∈ S, (Ideal.absNorm v.maximalIdeal.asIdeal : ℝ)) ^
+              (Module.finrank K L - 1) ∧
+        ∃ (Ψ : Matrix (Fin (N + 1)) (Fin (N + 1)) L)
+          (P_norm : Fin n → Fin (N + 1) → L),
+          IsUnit Ψ.det ∧
+          FamilyInGeneralLinearPosition P_norm ∧
+          (∀ k : Fin (N + 2), P_norm (Fin.castLEEmb hn k) = standardFrameVec L N k) ∧
+          (∀ r : Fin n,
+            ProjEquiv (Q r) (fun j => algebraMap L E ((Ψ *ᵥ P_norm r) j))) ∧
+          (∀ σ : Gal(L/K), ∃ σ_E : Gal(E/K),
+            IsGalois.normalAutEquivQuotient H (QuotientGroup.mk σ_E) = σ ∧
+            ∀ r : Fin n,
+              ProjEquiv (fun j => σ ((Ψ *ᵥ P_norm r) j))
+                (Ψ *ᵥ P_norm (galPermHom hN (by omega) hQ hgal σ_E r))) ∧
+          (∀ (r : Fin n) (i : Fin (N + 1)),
+            absoluteLogHeight (P_norm r i) ≤
+              explicitFrameHeightConst n d_max ε *
+                |(NumberField.discr K : ℝ)| ^ ((n.factorial : ℝ) + ε) *
+                (∏ v ∈ S, (Ideal.absNorm v.maximalIdeal.asIdeal : ℝ)) ^
+                  (((n.factorial - 1 : ℕ) : ℝ) + ε)) := by
   have hnfac_pos : 1 ≤ n.factorial := Nat.factorial_pos n
   let ε₁ : ℝ := ε / (2 * (n.factorial : ℝ))
   have hε₁_pos : 0 < ε₁ := div_pos hε (by positivity)
   let ε₂ : ℝ := ε / 2
   have hε₂_pos : 0 < ε₂ := half_pos hε
-  obtain ⟨C_abc, hC_abc_pos, habc⟩ :=
-    linear_discriminant_uniform_abc_eps_subexponential (n.factorial * d_max) hε₁_pos hε₂_pos
+  let C_abc : ℝ := explicitSubexpAbcConst (n.factorial * d_max) ε₁ ε₂
+  have hC_abc_pos : 0 < C_abc := explicitSubexpAbcConst_pos _ _ _
   let P_serre : ℝ :=
     ((n.factorial : ℝ) ^ (n.factorial * (n.factorial * max d_max 1) ^ 2)) ^ (1 + ε₁)
   have hP_serre_pos : 0 < P_serre := Real.rpow_pos_of_pos (by positivity) _
-  let C_frame : ℝ := C_abc * P_serre + 1
-  have hC_frame_pos : 0 < C_frame := by positivity
-  refine ⟨C_frame, hC_frame_pos, ?_⟩
+  let C_frame : ℝ := explicitFrameHeightConst n d_max ε
+  have hC_frame_pos : 0 < explicitFrameHeightConst n d_max ε :=
+    explicitFrameHeightConst_pos n d_max ε
+  have hC_frame_def : C_frame = C_abc * P_serre + 1 := rfl
   intro K E _ _ _ _ _ _ hdeg_K S Q hQ hgal hgood H L
   let _ : IsGalois K L := IsGalois.of_fixedField_normal_subgroup H
   have hn1 : N + 1 ≤ n := by omega
@@ -1713,11 +1864,16 @@ theorem exists_galois_field_of_definition_and_normalized_frame_bound
             exact_mod_cast (NumberField.HeightOneSpectrum.one_lt_absNorm v.maximalIdeal).le
           linarith]
       linarith
-    -- Apply `linear_discriminant_uniform_abc_eps_subexponential` to `L`
+    -- Apply `explicit_linear_discriminant_uniform_abc_eps_subexponential` to `L`
     have hdeg_QL : Module.finrank ℚ L ≤ n.factorial * d_max := by
       rw [← Module.finrank_mul_finrank ℚ K L, mul_comm]
       exact Nat.mul_le_mul hdeg_KL hdeg_K
-    have habc_u := habc L hdeg_QL (P_norm r i) hu0_L hu1_L
+    have habc_u :
+        (Module.finrank ℚ L : ℝ) * absoluteLogHeight (P_norm r i) ≤
+          C_abc * |(NumberField.discr L : ℝ)| ^ (1 + ε₁) *
+            Real.exp (ε₂ * logarithmicRadical (P_norm r i)) :=
+      explicit_linear_discriminant_uniform_abc_eps_subexponential
+        (n.factorial * d_max) hε₁_pos hε₂_pos hdeg_QL hu0_L hu1_L
     have hnL_ge1 : (1 : ℝ) ≤ (Module.finrank ℚ L : ℝ) :=
       Nat.one_le_cast.mpr (finrank_rat_pos L)
     have h_u_le :
@@ -1826,7 +1982,7 @@ theorem exists_galois_field_of_definition_and_normalized_frame_bound
           ring_nf
       _ ≤ C_frame * D_K ^ ((n.factorial : ℝ) + ε) *
             N_S ^ (((n.factorial - 1 : ℕ) : ℝ) + ε) := by
-          dsimp only [C_frame]
+          rw [hC_frame_def]
           nlinarith [hrhs_ge1]
 
 /-! ## Section 3: Small-Height Primitive Elements, Effective `GL_{N+1}` Hilbert 90 & Minkowski Scaling -/

@@ -41,16 +41,21 @@ minimal critical discriminant bound:
    model $\phi_{\mathrm{std}}$ over $K$ with $(A_{\mathrm{std}}, \lambda^{-1} B_{\mathrm{std}}) \in
    \mathcal{O}_K[X]^2$ (hence $v$-integral at every $v \notin S_\lambda$) without Borel class-group
    coset representatives or critical-value hypotheses.
-4. **Effective Petsche Theorem 1 & Polynomial Minimal Critical Discriminant Bound Toward Conjecture 1
-   (`petsche_cubic_effective_shafarevich`, `finite_autInf_isom_classes_petsche_cubic`,
-   `petsche_cubic_logMinCritDiscr_bound`)**:
-   Feeding $f_1$ into the $n = 4$ ($m_4 = 24$) 3-root sub-exponential $abc$ invariant bound
-   `depressed_projective_invariants_height_bound` establishes explicit polynomial bounds in
-   $|\mathrm{discr}(K)|^{24 + \varepsilon}$, $\exp((48 + 2\varepsilon) d_{\max} h(\lambda))$, and
-   $(\prod_{v \in S} N(v))^{23 + \varepsilon}$ on the model height and `petscheLogMinCritDiscr φ`,
-   yields an effective Northcott proof of Petsche's Theorem 1 for $d = 3$, and bounds
+4. **Explicit-Constant Petsche Theorem 1 & Intrinsic Radical-Norm Bound on `petscheLogMinCritDiscr`
+   (`explicitPetscheCubicConst`, `petsche_cubic_effective_shafarevich`,
+   `finite_autInf_isom_classes_petsche_cubic`, `petsche_cubic_logMinCritDiscr_bound`)**:
+   Feeding $f_1$ into the $n = 4$ ($m_4 = 24$) explicit-constant 3-root sub-exponential $abc$
+   invariant bound `explicit_depressed_projective_invariants_height_bound` establishes explicit
+   closed-form polynomial bounds in $|\mathrm{discr}(K)|^{24 + \varepsilon}$,
+   $\exp((46 + 2\varepsilon) d_{\max} h(\lambda))$, and $(\prod_{v \in S} N(v))^{23 + \varepsilon}$
+   on the model height and `petscheLogMinCritDiscr φ`, yields a constructive Northcott proof of
+   Petsche's Theorem 1 for $d = 3$ with explicit height bounds, and bounds
    $\frac{1}{[K : \mathbb{Q}]} \log \mathfrak{N}_{K/\mathbb{Q}}(\Delta(\phi))$ unconditionally in
-   terms of $\phi$'s own radical norm $\mathfrak{N}_{K/\mathbb{Q}}(\mathfrak{R}(\Delta(\phi)))^{23 + \varepsilon}$.
+   terms of $\phi$'s own radical norm $\mathfrak{N}_{K/\mathbb{Q}}(\mathfrak{R}(\Delta(\phi)))^{23 + \varepsilon}$
+   (an exponential bound on $\mathfrak{N}_{K/\mathbb{Q}}(\Delta(\phi))$, analogous to von Känel's
+   2014 hyperelliptic minimal-discriminant bound, whereas Petsche's open Conjecture 1 asks for a
+   bound on `petscheLogMinCritDiscr φ` linear in
+   $\log \mathfrak{N}_{K/\mathbb{Q}}(\mathfrak{R}(\Delta(\phi)))$).
 -/
 
 set_option autoImplicit false
@@ -388,14 +393,6 @@ lemma critDiscr_eq_lam_pow_six_mul {K : Type*} [Field K] [CharZero K]
   conv_lhs => rw [φ.wronskianPoly_eq_C_lam_mul]
   exact discr_C_mul_quartic φ.monicWronskian_monic φ.monicWronskian_natDegree φ.hlam
 
-lemma monicWronskian_discr_ne_zero {K : Type*} [Field K] [CharZero K]
-    {lam : K} (φ : PetscheCubicMap K lam) :
-    φ.monicWronskian.discr ≠ 0 := by
-  intro h0
-  apply φ.critDiscr_ne_zero
-  change φ.critDiscr = 0
-  rw [φ.critDiscr_eq_lam_pow_six_mul, h0, mul_zero]
-
 end PetscheCubicMap
 
 namespace PetscheCubicMap
@@ -723,12 +720,15 @@ lemma finitePlace_critDiscr_le_one {K : Type*} [Field K] [NumberField K] {lam : 
   finitePlace_poly_discr_le_one v (finitePlace_wronskianPoly_coeff_le_one hint)
 
 /-- **Petsche's Critically Separable Good Reduction at $v$**
-(Petsche, *Compos. Math.* **148**(6), 2012, §2.1, p. 4 & Proposition 4(a)):
+(Petsche, *Compos. Math.* **148**(6), 2012, §2.1, pp. 4–5 & Proposition 4(a)):
 $\phi \in \mathcal{F}_{3,\lambda}(K)$ has critically separable good reduction at $v$ iff there
-exists $\sigma \in \mathrm{Aut}^\infty(\mathbb{P}^1_K)$ such that $(A^\sigma, B^\sigma)$ has
-coefficients in $\mathcal{O}_v$ (including $\lambda \in \mathcal{O}_v$) and
-$v(\Delta_{A^\sigma, B^\sigma}) = 1$. Critically, this imposes **no** condition on the critical
-values of $\phi$. -/
+exists a global $K$-automorphism $\sigma \in \mathrm{Aut}^\infty(\mathbb{P}^1_K)$ such that
+$(A^\sigma, B^\sigma)$ has coefficients in $\mathcal{O}_v$ (including $\lambda \in \mathcal{O}_v$)
+and $v(\Delta_{A^\sigma, B^\sigma}) = 1$. (Following Petsche §2.1, $\sigma$ is taken in
+$\mathrm{Aut}^\infty(\mathbb{P}^1_K)$; by $v$-adic density of $K^\times \times K$ in
+$K_v^\times \times K_v$ and $\Delta_{A^\sigma, B^\sigma} = \alpha^{12} \Delta_{A,B}$, this is
+equivalent to the corresponding condition over $\mathrm{Aut}^\infty(\mathbb{P}^1_{K_v})$.)
+Critically, this imposes **no** condition on the critical values of $\phi$. -/
 def HasCriticallySeparableGoodReductionAt {K : Type*} [Field K] [NumberField K] {lam : K}
     (φ : PetscheCubicMap K lam) (v : FinitePlace K) : Prop :=
   ∃ σ : AutInf K, (σ • φ).IsIntegralAtPlace v ∧ v (σ • φ).critDiscr = 1
@@ -737,17 +737,6 @@ def HasCriticallySeparableGoodReductionAt {K : Type*} [Field K] [NumberField K] 
 def HasCriticallySeparableGoodReductionOutside {K : Type*} [Field K] [NumberField K] {lam : K}
     (φ : PetscheCubicMap K lam) (S : Finset (FinitePlace K)) : Prop :=
   ∀ v : FinitePlace K, v ∉ S → φ.HasCriticallySeparableGoodReductionAt v
-
-lemma HasCriticallySeparableGoodReductionAt.of_autInfIsom
-    {K : Type*} [Field K] [NumberField K] {lam : K}
-    {φ ψ : PetscheCubicMap K lam} (hiso : AutInfIsom φ ψ) {v : FinitePlace K}
-    (h : φ.HasCriticallySeparableGoodReductionAt v) :
-    ψ.HasCriticallySeparableGoodReductionAt v := by
-  rcases hiso with ⟨τ, rfl⟩
-  rcases h with ⟨σ, hint, hunit⟩
-  refine ⟨σ * τ⁻¹, ?_⟩
-  rw [mul_smul, inv_smul_smul]
-  exact ⟨hint, hunit⟩
 
 /-- Petsche's polar place set $S_\lambda := \{v \mid \lambda \notin \mathcal{O}_v\} =
 \{v \mid v(\lambda) > 1\}$ (Petsche 2012, §6, p. 19). -/
@@ -819,8 +808,11 @@ private lemma exists_nat_critDiscr_ord {K : Type*} [Field K] [NumberField K]
 /-- **Petsche's Local Minimal Critical Discriminant Valuation $\delta_v(\phi)$**
 (Petsche, *Compos. Math.* **148**(6), 2012, §6, p. 19):
 For $v \notin S_\lambda$ (`v lam ≤ 1`), the minimum of $\mathrm{ord}_v(\Delta_{A^\sigma, B^\sigma})$
-over all $\mathcal{O}_v$-integral $\mathrm{Aut}^\infty(\mathbb{P}^1_K)$-conjugates
-$(A^\sigma, B^\sigma)$ of $\phi$ (and $0$ for $v \in S_\lambda$). -/
+over all $\mathcal{O}_v$-integral global conjugates $\sigma \in \mathrm{Aut}^\infty(\mathbb{P}^1_K)$
+of $\phi$ (and $0$ for $v \in S_\lambda$; as in Petsche §6, minimizing over
+$\mathrm{Aut}^\infty(\mathbb{P}^1_K)$ coincides with minimizing over
+$\mathrm{Aut}^\infty(\mathbb{P}^1_{K_v})$ by $v$-adic density of $K^\times \times K$ in
+$K_v^\times \times K_v$ and $\Delta_{A^\sigma, B^\sigma} = \alpha^{12} \Delta_{A,B}$). -/
 def petscheLocalMinCritDiscrOrd {K : Type*} [Field K] [NumberField K]
     {lam : K} (φ : PetscheCubicMap K lam) (v : FinitePlace K) : ℕ :=
   if hv : v lam ≤ 1 then Nat.find (φ.exists_nat_critDiscr_ord hv) else 0
@@ -929,18 +921,6 @@ lemma mem_petscheCritSepBadPlaces_iff {K : Type*} [Field K] [NumberField K]
   by_cases hv_lam : v lam ≤ 1
   · simp only [hv_lam, true_and, ne_eq, φ.petscheLocalMinCritDiscrOrd_eq_zero_iff hv_lam]
   · simp [petscheLocalMinCritDiscrOrd, hv_lam]
-
-lemma hasCriticallySeparableGoodReductionOutside_bad_union_polar
-    {K : Type*} [Field K] [NumberField K] {lam : K} (φ : PetscheCubicMap K lam) :
-    φ.HasCriticallySeparableGoodReductionOutside
-      (φ.petscheCritSepBadPlaces ∪ petschePolarPlaces lam φ.hlam) := by
-  intro v hv_not
-  have hv_not_bad : v ∉ φ.petscheCritSepBadPlaces :=
-    fun h => hv_not (Finset.mem_union_left _ h)
-  have hv_not_pol : v ∉ petschePolarPlaces lam φ.hlam :=
-    fun h => hv_not (Finset.mem_union_right _ h)
-  by_contra hbad
-  exact hv_not_bad ((φ.mem_petscheCritSepBadPlaces_iff v).mpr ⟨hv_not_pol, hbad⟩)
 
 /-- **Petsche's Degree-Normalized Logarithmic Minimal Critical Discriminant**
 `petscheLogMinCritDiscr φ = (1 / [K : ℚ]) * ∑_{v ∉ S_λ} δ_v(φ) * log N(v) = (1 / [K : ℚ]) * log N_{K/ℚ}(Δ(φ))`
@@ -2248,34 +2228,694 @@ lemma coordVec_injective {K : Type*} [Field K] {lam : K} :
     (congrFun h 0) (congrFun h 1) (congrFun h 2) (congrFun h 3) (congrFun h 4)
 
 end PetscheCubicMap
+
+private lemma petsche_multiset_map_prod_of_nodup {α β : Type*} [DecidableEq α] [CommMonoid β]
+    {s : Multiset α} (hs : s.Nodup) (f : α → β) :
+    (s.map f).prod = ∏ x ∈ s.toFinset, f x := by
+  induction s using Multiset.induction_on with
+  | empty => simp
+  | cons a t ih =>
+    obtain ⟨ha_not, ht_nodup⟩ := Multiset.nodup_cons.mp hs
+    have ha_not_fin : a ∉ t.toFinset := by simpa using ha_not
+    rw [Multiset.map_cons, Multiset.prod_cons, Multiset.toFinset_cons,
+      Finset.prod_insert ha_not_fin, ih ht_nodup]
+
+private lemma petsche_prod_X_sub_C_monic_deg_subleading {G ι : Type*} [Field G]
+    (T : Finset ι) (g : ι → G) :
+    (∏ x ∈ T, (X - C (g x) : G[X])).Monic ∧
+      (∏ x ∈ T, (X - C (g x) : G[X])).natDegree = T.card ∧
+      (1 ≤ T.card →
+        (∏ x ∈ T, (X - C (g x) : G[X])).coeff (T.card - 1) = -∑ x ∈ T, g x) := by
+  induction T using Finset.cons_induction with
+  | empty =>
+    refine ⟨?_, ?_, fun h => by simp at h⟩
+    · rw [Finset.prod_empty]; exact Polynomial.monic_one
+    · rw [Finset.prod_empty, Finset.card_empty, Polynomial.natDegree_one]
+  | cons a U ha ih =>
+    obtain ⟨hmonU, hdegU, hsubU⟩ := ih
+    have hmon : (∏ x ∈ Finset.cons a U ha, (X - C (g x) : G[X])).Monic := by
+      rw [Finset.prod_cons]
+      exact (Polynomial.monic_X_sub_C (g a)).mul hmonU
+    have hdeg :
+        (∏ x ∈ Finset.cons a U ha, (X - C (g x) : G[X])).natDegree =
+          (Finset.cons a U ha).card := by
+      rw [Finset.prod_cons, Finset.card_cons,
+        Polynomial.natDegree_mul (Polynomial.monic_X_sub_C _).ne_zero hmonU.ne_zero,
+        Polynomial.natDegree_X_sub_C, hdegU, Nat.add_comm]
+    refine ⟨hmon, hdeg, fun _ => ?_⟩
+    rw [Finset.prod_cons, Finset.sum_cons, Finset.card_cons, Nat.add_sub_cancel]
+    by_cases hU0 : U.card = 0
+    · have hU_emp : U = ∅ := Finset.card_eq_zero.mp hU0
+      subst hU_emp
+      simp
+    · have hU1 : 1 ≤ U.card := Nat.pos_of_ne_zero hU0
+      set P_U := ∏ x ∈ U, (X - C (g x) : G[X])
+      have hlc_U : P_U.coeff U.card = 1 := by
+        have := hmonU.leadingCoeff
+        rwa [Polynomial.leadingCoeff, hdegU] at this
+      have hX_coeff : (X * P_U).coeff U.card = P_U.coeff (U.card - 1) := by
+        have hpos : U.card = (U.card - 1) + 1 := (Nat.sub_add_cancel hU1).symm
+        conv_lhs => rw [hpos, mul_comm X P_U, Polynomial.coeff_mul_X]
+      rw [sub_mul, Polynomial.coeff_sub, hX_coeff, Polynomial.coeff_C_mul, hlc_U, mul_one,
+        hsubU hU1]
+      ring
+
+private lemma petsche_coeff_prod_X_sub_C_height_le {G ι : Type*} [Field G] [NumberField G]
+    (T : Finset ι) (g : ι → G) {B : ℝ} (hB_nn : 0 ≤ B)
+    (hg : ∀ x ∈ T, absoluteLogHeight (g x) ≤ B) :
+    ∀ i : ℕ,
+      absoluteLogHeight ((∏ x ∈ T, (X - C (g x) : G[X])).coeff i) ≤
+        ((3 : ℝ) ^ T.card - 1) * (Real.log 2 + B) := by
+  induction T using Finset.cons_induction with
+  | empty =>
+    intro i
+    rw [Finset.prod_empty, Finset.card_empty, pow_zero, sub_self, zero_mul, Polynomial.coeff_one]
+    split_ifs
+    · rw [absoluteLogHeight_one]
+    · rw [absoluteLogHeight_zero]
+  | cons a U ha ih =>
+    intro i
+    rw [Finset.prod_cons, Finset.card_cons]
+    set P_U := ∏ x ∈ U, (X - C (g x) : G[X])
+    have ihU :
+        ∀ j : ℕ, absoluteLogHeight (P_U.coeff j) ≤ ((3 : ℝ) ^ U.card - 1) * (Real.log 2 + B) :=
+      ih fun x hx => hg x (Finset.mem_cons_of_mem hx)
+    have hX_le :
+        absoluteLogHeight ((X * P_U).coeff i) ≤ ((3 : ℝ) ^ U.card - 1) * (Real.log 2 + B) := by
+      cases i with
+      | zero =>
+        rw [mul_comm, Polynomial.coeff_mul_X_zero, absoluteLogHeight_zero]
+        have hpow_ge1 : (1 : ℝ) ≤ (3 : ℝ) ^ U.card := one_le_pow₀ (by norm_num)
+        have hlog2_nn : 0 ≤ Real.log 2 := Real.log_nonneg (by norm_num)
+        nlinarith
+      | succ k =>
+        rw [mul_comm, Polynomial.coeff_mul_X]
+        exact ihU k
+    rw [sub_mul, Polynomial.coeff_sub, Polynomial.coeff_C_mul]
+    have hsub_h := absoluteLogHeight_sub_le ((X * P_U).coeff i) (g a * P_U.coeff i)
+    have hmul_h := absoluteLogHeight_mul_le (g a) (P_U.coeff i)
+    have hga_h : absoluteLogHeight (g a) ≤ B := hg a (Finset.mem_cons_self a U)
+    have hPU_i := ihU i
+    have hpow_succ : (3 : ℝ) ^ (U.card + 1) = 3 * (3 : ℝ) ^ U.card := pow_succ' 3 U.card
+    have hpow_ge1 : (1 : ℝ) ≤ (3 : ℝ) ^ U.card := one_le_pow₀ (by norm_num)
+    have hlog2_nn : 0 ≤ Real.log 2 := Real.log_nonneg (by norm_num)
+    nlinarith
+
+/-- **Explicit Closed-Form Elementary Constant for Projective Root Invariants (`∑_{k=2}ⁿ h_K(𝒥_k)`)**:
+Built directly from `explicitSubexpAbcConst` using only elementary real arithmetic and zero
+non-constructive choice. -/
+noncomputable def explicitDepressedInvConst (n d_max : ℕ) (C_extra ε : ℝ) : ℝ :=
+  let m_n : ℕ := n * (n - 1) * (n - 2)
+  let ε₁ : ℝ := ε / (2 * (m_n : ℝ))
+  let C_abc : ℝ := explicitSubexpAbcConst (m_n * d_max) ε₁ ε₁
+  let P_rat : ℝ :=
+    2 * C_abc * (((m_n : ℝ) ^ (m_n * (m_n * d_max) ^ 2)) ^ (1 + ε₁)) *
+      Real.exp (ε₁ * (d_max : ℝ) * C_extra)
+  let N_pairs : ℕ := n * (n - 1)
+  let K_poly : ℝ :=
+    2 * ((d_max * n.factorial : ℕ) : ℝ) *
+      ((N_pairs : ℝ) * ((3 : ℝ) ^ n - 1) * (Real.log 2 + 2 * Real.log (n : ℝ) + 1) + 1)
+  let K_slope : ℝ :=
+    2 * ((d_max * n.factorial : ℕ) : ℝ) *
+      ((N_pairs : ℝ) * ((3 : ℝ) ^ n - 1) * (2 * (n : ℝ)) + 2 * (n : ℝ) * (N_pairs : ℝ))
+  (n : ℝ) * (K_poly + K_slope * P_rat) + 1
+
+lemma explicitDepressedInvConst_pos {n : ℕ} (hn3 : 3 ≤ n) (d_max : ℕ) (C_extra ε : ℝ) :
+    0 < explicitDepressedInvConst n d_max C_extra ε := by
+  let m_n : ℕ := n * (n - 1) * (n - 2)
+  have hm_n_ge6 : 6 ≤ m_n := by
+    dsimp only [m_n]
+    calc
+      6 = 3 * 2 * 1 := rfl
+      _ ≤ n * (n - 1) * (n - 2) :=
+        Nat.mul_le_mul (Nat.mul_le_mul hn3 (by omega)) (by omega)
+  have hm_n_rpos : (0 : ℝ) < (m_n : ℝ) := by exact_mod_cast (show 0 < m_n by omega)
+  let ε₁ : ℝ := ε / (2 * (m_n : ℝ))
+  have hC_abc_pos : 0 < explicitSubexpAbcConst (m_n * d_max) ε₁ ε₁ :=
+    explicitSubexpAbcConst_pos _ _ _
+  have hP_rat_pos :
+      0 < 2 * explicitSubexpAbcConst (m_n * d_max) ε₁ ε₁ *
+        (((m_n : ℝ) ^ (m_n * (m_n * d_max) ^ 2)) ^ (1 + ε₁)) *
+        Real.exp (ε₁ * (d_max : ℝ) * C_extra) :=
+    mul_pos (mul_pos (by positivity) (Real.rpow_pos_of_pos (pow_pos hm_n_rpos _) _))
+      (Real.exp_pos _)
+  have hpow3 : (1 : ℝ) ≤ (3 : ℝ) ^ n := one_le_pow₀ (by norm_num)
+  have hpow3_sub : 0 ≤ (3 : ℝ) ^ n - 1 := sub_nonneg.mpr hpow3
+  have hlog2 : 0 ≤ Real.log (2 : ℝ) := Real.log_nonneg (by norm_num)
+  have hlogn : 0 ≤ Real.log (n : ℝ) := Real.log_nonneg (by exact_mod_cast (show 1 ≤ n by omega))
+  let N_pairs : ℕ := n * (n - 1)
+  have hKp_nn :
+      0 ≤ 2 * ((d_max * n.factorial : ℕ) : ℝ) *
+        ((N_pairs : ℝ) * ((3 : ℝ) ^ n - 1) * (Real.log 2 + 2 * Real.log (n : ℝ) + 1) + 1) :=
+    mul_nonneg (by positivity)
+      (add_nonneg (mul_nonneg (mul_nonneg (Nat.cast_nonneg _) hpow3_sub) (by linarith))
+        zero_le_one)
+  have hKs_nn :
+      0 ≤ 2 * ((d_max * n.factorial : ℕ) : ℝ) *
+        ((N_pairs : ℝ) * ((3 : ℝ) ^ n - 1) * (2 * (n : ℝ)) + 2 * (n : ℝ) * (N_pairs : ℝ)) :=
+    mul_nonneg (by positivity)
+      (add_nonneg (mul_nonneg (mul_nonneg (Nat.cast_nonneg _) hpow3_sub) (by positivity))
+        (by positivity))
+  have hterm_nn : 0 ≤ (n : ℝ) *
+      ((2 * ((d_max * n.factorial : ℕ) : ℝ) *
+        ((N_pairs : ℝ) * ((3 : ℝ) ^ n - 1) * (Real.log 2 + 2 * Real.log (n : ℝ) + 1) + 1)) +
+      (2 * ((d_max * n.factorial : ℕ) : ℝ) *
+        ((N_pairs : ℝ) * ((3 : ℝ) ^ n - 1) * (2 * (n : ℝ)) + 2 * (n : ℝ) * (N_pairs : ℝ))) *
+        (2 * explicitSubexpAbcConst (m_n * d_max) ε₁ ε₁ *
+          (((m_n : ℝ) ^ (m_n * (m_n * d_max) ^ 2)) ^ (1 + ε₁)) *
+          Real.exp (ε₁ * (d_max : ℝ) * C_extra))) :=
+    mul_nonneg (Nat.cast_nonneg n) (add_nonneg hKp_nn (mul_nonneg hKs_nn hP_rat_pos.le))
+  dsimp only [explicitDepressedInvConst]
+  linarith
+
 set_option linter.style.haveILetI false in
 set_option maxHeartbeats 800000 in
-/-- Core class-number-free and regulator-free Petsche cubic Shafarevich theorem requiring local
-critically separable good reduction only at non-polar places outside $S$ with $v(\lambda) = 1$. -/
-theorem petsche_cubic_effective_shafarevich_core
-    (d_max : ℕ) {ε : ℝ} (hε : 0 < ε) :
-    ∃ C_pet : ℝ, 0 < C_pet ∧
-      ∀ {K : Type u} [Field K] [NumberField K],
-        Module.finrank ℚ K ≤ d_max →
-        ∀ (S : Finset (FinitePlace K)) {lam : K} (φ : PetscheCubicMap K lam),
-          (∀ v : FinitePlace K, v ∉ S → v lam = 1 →
-            φ.HasCriticallySeparableGoodReductionAt v) →
-          ∃ φ_std : PetscheCubicMap K lam,
-            PetscheCubicMap.AutInfIsom φ φ_std ∧
-            φ_std.a₂ = 0 ∧
-            φ_std.b₁ = 0 ∧
-            (∀ v : FinitePlace K,
-              v φ_std.a₁ ≤ 1 ∧ v φ_std.a₀ ≤ 1 ∧ v (lam⁻¹ * φ_std.b₀) ≤ 1) ∧
-            (∀ v : FinitePlace K, v lam ≤ 1 → φ_std.IsIntegralAtPlace v) ∧
-            max (max (absoluteLogHeight φ_std.a₁) (absoluteLogHeight φ_std.a₀))
-              (max (absoluteLogHeight φ_std.b₀) (absoluteLogHeight (lam⁻¹ * φ_std.b₀))) ≤
-              C_pet * |(NumberField.discr K : ℝ)| ^ ((24 : ℝ) + ε) *
-                Real.exp ((46 + 2 * ε) * (d_max : ℝ) * absoluteLogHeight lam) *
-                (∏ v ∈ S, (Ideal.absNorm v.maximalIdeal.asIdeal : ℝ)) ^ ((23 : ℝ) + ε) ∧
-            φ.petscheLogMinCritDiscr ≤
-              C_pet * |(NumberField.discr K : ℝ)| ^ ((24 : ℝ) + ε) *
-                Real.exp ((46 + 2 * ε) * (d_max : ℝ) * absoluteLogHeight lam) *
-                (∏ v ∈ S, (Ideal.absNorm v.maximalIdeal.asIdeal : ℝ)) ^ ((23 : ℝ) + ε) := by
+/-- **Explicit-Constant Polynomial Height Bound on Projective Root Invariants (`∑_{k=2}ⁿ h_K(𝒥_k)`)**:
+Exhibits `explicitDepressedInvConst n d_max C_extra ε` directly in the bound with no existential
+quantifier. -/
+theorem explicit_depressed_projective_invariants_height_bound
+    (n : ℕ) (hn3 : 3 ≤ n) (d_max : ℕ) {C_extra : ℝ} (hC_extra : 0 ≤ C_extra)
+    {ε : ℝ} (hε : 0 < ε) :
+    let m_n : ℕ := n * (n - 1) * (n - 2)
+    ∀ {K : Type u} [Field K] [NumberField K],
+      Module.finrank ℚ K ≤ d_max →
+      ∀ (f₁ : K[X]),
+        f₁.Monic →
+        f₁.Separable →
+        f₁.natDegree = n →
+        f₁.coeff (n - 1) = 0 →
+        ∀ (S S_rad : Finset (FinitePlace K)),
+          siegelLogConductor S_rad ≤ siegelLogConductor S + C_extra →
+          (∀ v : FinitePlace K, v ∉ S → v (2 : K) = 1 →
+            ∃ (a_v b_v : K), a_v ≠ 0 ∧
+              (∀ i : ℕ, v ((affineScalePoly f₁ a_v b_v).coeff i) ≤ 1) ∧
+              v (affineScalePoly f₁ a_v b_v).discr = 1) →
+          (∀ v : FinitePlace K, v ∉ S_rad →
+            ∃ (a_v b_v : K), a_v ≠ 0 ∧
+              (∀ i : ℕ, v ((affineScalePoly f₁ a_v b_v).coeff i) ≤ 1) ∧
+              v (affineScalePoly f₁ a_v b_v).discr = 1) →
+          (∑ k ∈ Finset.Icc 2 n, absoluteLogHeight (projectiveRootInvariant f₁ k)) ≤
+            explicitDepressedInvConst n d_max C_extra ε *
+              |(NumberField.discr K : ℝ)| ^ ((m_n : ℝ) + ε) *
+              (∏ v ∈ S, (Ideal.absNorm v.maximalIdeal.asIdeal : ℝ)) ^
+                (((m_n - 1 : ℕ) : ℝ) + ε) := by
+  intro m_n
+  have hm_n_ge6 : 6 ≤ m_n := by
+    dsimp only [m_n]
+    calc
+      6 = 3 * 2 * 1 := rfl
+      _ ≤ n * (n - 1) * (n - 2) :=
+        Nat.mul_le_mul (Nat.mul_le_mul hn3 (by omega)) (by omega)
+  have hm_n_rpos : (0 : ℝ) < (m_n : ℝ) := by exact_mod_cast (show 0 < m_n by omega)
+  let ε₁ : ℝ := ε / (2 * (m_n : ℝ))
+  have hε₁ : 0 < ε₁ := div_pos hε (by positivity)
+  let C_abc : ℝ := explicitSubexpAbcConst (m_n * d_max) ε₁ ε₁
+  have hC_abc_pos : 0 < C_abc := explicitSubexpAbcConst_pos _ _ _
+  let P_rat : ℝ :=
+    2 * C_abc * (((m_n : ℝ) ^ (m_n * (m_n * d_max) ^ 2)) ^ (1 + ε₁)) *
+      Real.exp (ε₁ * (d_max : ℝ) * C_extra)
+  have hP_rat_pos : 0 < P_rat := by
+    dsimp only [P_rat]
+    exact mul_pos (mul_pos (by positivity) (Real.rpow_pos_of_pos (by positivity) _))
+      (Real.exp_pos _)
+  let N_pairs : ℕ := n * (n - 1)
+  let K_poly : ℝ :=
+    2 * ((d_max * n.factorial : ℕ) : ℝ) *
+      ((N_pairs : ℝ) * ((3 : ℝ) ^ n - 1) * (Real.log 2 + 2 * Real.log (n : ℝ) + 1) + 1)
+  let K_slope : ℝ :=
+    2 * ((d_max * n.factorial : ℕ) : ℝ) *
+      ((N_pairs : ℝ) * ((3 : ℝ) ^ n - 1) * (2 * (n : ℝ)) + 2 * (n : ℝ) * (N_pairs : ℝ))
+  let C_inv : ℝ := explicitDepressedInvConst n d_max C_extra ε
+  have hC_inv_def : C_inv = (n : ℝ) * (K_poly + K_slope * P_rat) + 1 := rfl
+  intro K _ _ hdeg_K f₁ hmon hsep hdeg_n hcoeff_sub S S_rad hcond_rad hlocal_unram hlocal_rad
+  let G := f₁.SplittingField
+  letI : CharZero G := charZero_of_ringHom (algebraMap K G)
+  letI : IsScalarTower ℚ K G := IsScalarTower.of_algebraMap_eq' (RingHom.ext_rat _ _)
+  letI : FiniteDimensional ℚ G := Module.Finite.trans K G
+  letI : NumberField G := {}
+  let φ_KG := algebraMap K G
+  have hsp : (f₁.map φ_KG).Splits := Polynomial.SplittingField.splits f₁
+  have hdeg_GK : Module.finrank K G ≤ n.factorial :=
+    finrank_le_factorial_of_isSplittingField n f₁ hmon.ne_zero hdeg_n
+  have hdeg_G_rat : Module.finrank ℚ G ≤ d_max * n.factorial := by
+    rw [← Module.finrank_mul_finrank ℚ K G]
+    exact Nat.mul_le_mul hdeg_K hdeg_GK
+  let D_K : ℝ := |(NumberField.discr K : ℝ)|
+  have hDK_ge1 : (1 : ℝ) ≤ D_K := by
+    have h1 : (1 : ℤ) ≤ |NumberField.discr K| := Int.one_le_abs (NumberField.discr_ne_zero K)
+    dsimp only [D_K]; rw [← Int.cast_abs]; exact_mod_cast h1
+  have hDK_pos : 0 < D_K := zero_lt_one.trans_le hDK_ge1
+  let N_S : ℝ := ∏ v ∈ S, (Ideal.absNorm v.maximalIdeal.asIdeal : ℝ)
+  have hv_ge1 : ∀ v : FinitePlace K, (1 : ℝ) ≤ (Ideal.absNorm v.maximalIdeal.asIdeal : ℝ) :=
+    fun v => by exact_mod_cast (NumberField.HeightOneSpectrum.one_lt_absNorm v.maximalIdeal).le
+  have hNS_ge1 : (1 : ℝ) ≤ N_S := by
+    have hnat : 1 ≤ ∏ v ∈ S, Ideal.absNorm v.maximalIdeal.asIdeal :=
+      Finset.one_le_prod fun v _ =>
+        (NumberField.HeightOneSpectrum.one_lt_absNorm v.maximalIdeal).le
+    have hc : ((1 : ℕ) : ℝ) ≤ ((∏ v ∈ S, Ideal.absNorm v.maximalIdeal.asIdeal : ℕ) : ℝ) :=
+      Nat.cast_le.mpr hnat
+    simpa [N_S, Nat.cast_prod] using hc
+  have hNS_pos : 0 < N_S := zero_lt_one.trans_le hNS_ge1
+  let M_main : ℝ := D_K ^ ((m_n : ℝ) + ε) * N_S ^ (((m_n - 1 : ℕ) : ℝ) + ε)
+  have hM_main_ge1 : 1 ≤ M_main :=
+    one_le_mul_of_one_le_of_one_le
+      (Real.one_le_rpow hDK_ge1 (by positivity))
+      (Real.one_le_rpow hNS_ge1 (by positivity))
+  let R : Finset G := (f₁.map φ_KG).roots.toFinset
+  have hnodup : (f₁.map φ_KG).roots.Nodup := Polynomial.nodup_roots hsep.map
+  have hdeg_map : (f₁.map φ_KG).natDegree = n := by
+    rw [f₁.natDegree_map_eq_of_injective φ_KG.injective, hdeg_n]
+  have hcard_R : R.card = n := by
+    dsimp only [R]
+    rw [Multiset.toFinset_card_of_nodup hnodup, ← hsp.natDegree_eq_card_roots, hdeg_map]
+  let B_ratio : ℝ := P_rat * M_main
+  have hBratio_nn : 0 ≤ B_ratio := mul_nonneg hP_rat_pos.le (zero_le_one.trans hM_main_ge1)
+  have h3ratio :
+      ∀ {a b c : G}, a ∈ R → b ∈ R → c ∈ R → a ≠ b → a ≠ c → b ≠ c →
+        absoluteLogHeight ((a - c) / (b - c)) ≤ B_ratio := by
+    intro a b c ha hb hc hab hac hbc
+    have habc' :
+        ∀ (L : Type u) [Field L] [NumberField L],
+          Module.finrank ℚ L ≤
+            (f₁.natDegree * (f₁.natDegree - 1) * (f₁.natDegree - 2)) * d_max →
+          ∀ x : L, ∀ hx0 : x ≠ 0, ∀ hx1 : x ≠ 1,
+            (Module.finrank ℚ L : ℝ) * absoluteLogHeight x ≤
+              C_abc * |(NumberField.discr L : ℝ)| ^ (1 + ε₁) *
+                Real.exp (ε₁ * logarithmicRadical x) := by
+      rw [hdeg_n]
+      exact fun L _ _ hL x hx0 hx1 =>
+        explicit_linear_discriminant_uniform_abc_eps_subexponential.{u}
+          (m_n * d_max) hε₁ hε₁ hL hx0 hx1
+    have hraw := three_root_ratio_height_le_of_local_models
+      hC_abc_pos hε₁ hdeg_K hmon hsep (by rw [hdeg_n]; exact hn3) hsp habc'
+      S S_rad hlocal_unram hlocal_rad ha hb hc hab hac hbc
+    dsimp only at hraw
+    rw [hdeg_n] at hraw
+    have hnK_cond :
+        (Module.finrank ℚ K : ℝ) * siegelLogConductor S_rad ≤
+          Real.log N_S + (d_max : ℝ) * C_extra := by
+      have hnK_pos : (0 : ℝ) < (Module.finrank ℚ K : ℝ) := finrank_rat_cast_pos K
+      have hnK_le : (Module.finrank ℚ K : ℝ) ≤ (d_max : ℝ) := by exact_mod_cast hdeg_K
+      have hS_eq :
+          (Module.finrank ℚ K : ℝ) * siegelLogConductor S = Real.log N_S := by
+        unfold siegelLogConductor
+        rw [mul_div_cancel₀ _ hnK_pos.ne']
+        dsimp only [N_S]
+        exact (Real.log_prod fun v _ => (zero_lt_one.trans_le (hv_ge1 v)).ne').symm
+      calc
+        (Module.finrank ℚ K : ℝ) * siegelLogConductor S_rad
+          ≤ (Module.finrank ℚ K : ℝ) * (siegelLogConductor S + C_extra) :=
+            mul_le_mul_of_nonneg_left hcond_rad hnK_pos.le
+        _ = (Module.finrank ℚ K : ℝ) * siegelLogConductor S +
+              (Module.finrank ℚ K : ℝ) * C_extra := by ring
+        _ ≤ Real.log N_S + (d_max : ℝ) * C_extra := by
+            rw [hS_eq]
+            exact add_le_add_right (mul_le_mul_of_nonneg_right hnK_le hC_extra) (Real.log N_S)
+    have hexp_le :
+        Real.exp (ε₁ * (Module.finrank ℚ K : ℝ) * siegelLogConductor S_rad) ≤
+          Real.exp (ε₁ * (d_max : ℝ) * C_extra) * N_S ^ ε₁ := by
+      have h1 :
+          ε₁ * (Module.finrank ℚ K : ℝ) * siegelLogConductor S_rad ≤
+            ε₁ * (d_max : ℝ) * C_extra + ε₁ * Real.log N_S := by
+        nlinarith [hnK_cond, hε₁]
+      calc
+        Real.exp (ε₁ * (Module.finrank ℚ K : ℝ) * siegelLogConductor S_rad)
+          ≤ Real.exp (ε₁ * (d_max : ℝ) * C_extra + ε₁ * Real.log N_S) :=
+            Real.exp_le_exp.mpr h1
+        _ = Real.exp (ε₁ * (d_max : ℝ) * C_extra) * N_S ^ ε₁ := by
+            rw [Real.exp_add, Real.rpow_def_of_pos hNS_pos, mul_comm (Real.log N_S)]
+    have hexp_DK : (m_n : ℝ) * (1 + ε₁) ≤ (m_n : ℝ) + ε := by
+      dsimp only [ε₁]
+      have : (m_n : ℝ) * (1 + ε / (2 * (m_n : ℝ))) = (m_n : ℝ) + ε / 2 := by
+        field_simp [hm_n_rpos.ne']
+      linarith
+    have hexp_NS : (((m_n - 1 : ℕ) : ℝ) * (1 + ε₁)) + ε₁ ≤ ((m_n - 1 : ℕ) : ℝ) + ε := by
+      have hsub_eq : ((m_n - 1 : ℕ) : ℝ) + 1 = (m_n : ℝ) := by
+        exact_mod_cast Nat.sub_add_cancel (show 1 ≤ m_n by omega)
+      dsimp only [ε₁]
+      have hlin :
+          (((m_n - 1 : ℕ) : ℝ) * (1 + ε / (2 * (m_n : ℝ)))) + ε / (2 * (m_n : ℝ)) =
+            ((m_n - 1 : ℕ) : ℝ) + (((m_n - 1 : ℕ) : ℝ) + 1) * (ε / (2 * (m_n : ℝ))) := by ring
+      rw [hlin, hsub_eq]
+      have hr2 : (m_n : ℝ) * (ε / (2 * (m_n : ℝ))) = ε / 2 := by
+        field_simp [hm_n_rpos.ne']
+      linarith
+    calc
+      absoluteLogHeight ((a - c) / (b - c))
+        ≤ 2 * C_abc * (((m_n : ℝ) ^ (m_n * (m_n * d_max) ^ 2)) ^ (1 + ε₁)) *
+            D_K ^ ((m_n : ℝ) * (1 + ε₁)) *
+            N_S ^ (((m_n - 1 : ℕ) : ℝ) * (1 + ε₁)) *
+            (Real.exp (ε₁ * (d_max : ℝ) * C_extra) * N_S ^ ε₁) :=
+          hraw.trans (mul_le_mul_of_nonneg_left hexp_le (by positivity))
+      _ = P_rat * (D_K ^ ((m_n : ℝ) * (1 + ε₁)) *
+            (N_S ^ (((m_n - 1 : ℕ) : ℝ) * (1 + ε₁)) * N_S ^ ε₁)) := by
+          dsimp only [P_rat]; ring
+      _ = P_rat * (D_K ^ ((m_n : ℝ) * (1 + ε₁)) *
+            N_S ^ ((((m_n - 1 : ℕ) : ℝ) * (1 + ε₁)) + ε₁)) := by
+          rw [← Real.rpow_add hNS_pos]
+      _ ≤ P_rat * M_main :=
+          mul_le_mul_of_nonneg_left
+            (mul_le_mul
+              (Real.rpow_le_rpow_of_exponent_le hDK_ge1 hexp_DK)
+              (Real.rpow_le_rpow_of_exponent_le hNS_ge1 hexp_NS)
+              (Real.rpow_nonneg hNS_pos.le _)
+              (Real.rpow_nonneg hDK_pos.le _))
+            hP_rat_pos.le
+  have h3ratio_left :
+      ∀ {a b c : G}, a ∈ R → b ∈ R → c ∈ R → a ≠ b → a ≠ c → b ≠ c →
+        absoluteLogHeight ((a - c) / (a - b)) ≤ B_ratio := by
+    intro a b c ha hb hc hab hac hbc
+    have heq : (a - c) / (a - b) = (c - a) / (b - a) := by
+      rw [div_eq_div_iff (sub_ne_zero.mpr hab) (sub_ne_zero.mpr hab.symm)]
+      ring
+    rw [heq]
+    exact h3ratio hc hb ha hbc.symm hac.symm hab.symm
+  have hcard3 : 3 ≤ R.card := by omega
+  obtain ⟨T₃, hT₃_sub, hT₃_card⟩ := Finset.le_card_iff_exists_subset_card.mp hcard3
+  obtain ⟨α₁, α₂, α₃, h12, _, _, hT₃_eq⟩ := Finset.card_eq_three.mp hT₃_card
+  have hα₁_R : α₁ ∈ R := hT₃_sub (by rw [hT₃_eq]; simp)
+  have hα₂_R : α₂ ∈ R := hT₃_sub (by rw [hT₃_eq]; simp)
+  let δ₁₂ : G := α₁ - α₂
+  have hδ₁₂_ne : δ₁₂ ≠ 0 := sub_ne_zero.mpr h12
+  have hpair_ratio :
+      ∀ x ∈ R, ∀ y ∈ R, x ≠ y →
+        absoluteLogHeight ((x - y) / δ₁₂) ≤ 2 * B_ratio := by
+    intro x hx y hy hxy
+    dsimp only [δ₁₂]
+    by_cases hx1 : x = α₁
+    · by_cases hy2 : y = α₂
+      · rw [hx1, hy2, div_self hδ₁₂_ne, absoluteLogHeight_one]; linarith
+      · rw [hx1]
+        have hxy' : α₁ ≠ y := hx1 ▸ hxy
+        have := h3ratio_left hα₁_R hα₂_R hy h12 hxy' (Ne.symm hy2)
+        linarith
+    · by_cases hx2 : x = α₂
+      · by_cases hy1 : y = α₁
+        · rw [hx2, hy1]
+          have hneg : (α₂ - α₁) / (α₁ - α₂) = -1 := by rw [div_eq_iff hδ₁₂_ne]; ring
+          rw [hneg, absoluteLogHeight_neg, absoluteLogHeight_one]; linarith
+        · rw [hx2]
+          have hxy' : α₂ ≠ y := hx2 ▸ hxy
+          have hneg : (α₂ - y) / (α₁ - α₂) = -((α₂ - y) / (α₂ - α₁)) := by
+            rw [div_eq_iff hδ₁₂_ne]
+            have hba : -((α₂ - y) / (α₂ - α₁)) * (α₁ - α₂) =
+                ((α₂ - y) / (α₂ - α₁)) * (α₂ - α₁) := by ring
+            rw [hba, div_mul_cancel₀ _ (sub_ne_zero.mpr h12.symm)]
+          rw [hneg, absoluteLogHeight_neg]
+          have := h3ratio_left hα₂_R hα₁_R hy h12.symm hxy' (Ne.symm hy1)
+          linarith
+      · by_cases hy1 : y = α₁
+        · rw [hy1]
+          have hneg : (x - α₁) / (α₁ - α₂) = -((α₁ - x) / (α₁ - α₂)) := by
+            rw [div_eq_iff hδ₁₂_ne, neg_mul, div_mul_cancel₀ _ hδ₁₂_ne]; ring
+          rw [hneg, absoluteLogHeight_neg]
+          have := h3ratio_left hα₁_R hα₂_R hx h12 (Ne.symm hx1) (Ne.symm hx2)
+          linarith
+        · have hx1_ne : x - α₁ ≠ 0 := sub_ne_zero.mpr hx1
+          have hsplit :
+              (x - y) / (α₁ - α₂) = ((x - y) / (x - α₁)) * (-((α₁ - x) / (α₁ - α₂))) := by
+            rw [mul_neg, div_mul_div_comm, ← neg_div,
+              div_eq_div_iff hδ₁₂_ne (mul_ne_zero hx1_ne hδ₁₂_ne)]
+            ring
+          rw [hsplit]
+          have hm_le := absoluteLogHeight_mul_le ((x - y) / (x - α₁)) (-((α₁ - x) / (α₁ - α₂)))
+          rw [absoluteLogHeight_neg] at hm_le
+          have hr1 := h3ratio_left hx hα₁_R hy hx1 hxy (Ne.symm hy1)
+          have hr2 := h3ratio_left hα₁_R hα₂_R hx h12 (Ne.symm hx1) (Ne.symm hx2)
+          linarith
+  have hf₁G_prod : f₁.map φ_KG = ∏ β ∈ R, (X - C β) := by
+    have h1 := hsp.eq_prod_roots_of_monic (hmon.map φ_KG)
+    rw [petsche_multiset_map_prod_of_nodup hnodup] at h1
+    exact h1
+  have hsum_roots_zero : ∑ β ∈ R, β = 0 := by
+    obtain ⟨_, _, hsub_coeff⟩ := petsche_prod_X_sub_C_monic_deg_subleading R (fun β : G => β)
+    have h1 := hsub_coeff (by omega)
+    rw [hcard_R, ← hf₁G_prod, Polynomial.coeff_map, hcoeff_sub, map_zero] at h1
+    exact neg_eq_zero.mp h1.symm
+  let B_root : ℝ := 2 * Real.log (n : ℝ) + 2 * (n : ℝ) * B_ratio
+  have hBroot_nn : 0 ≤ B_root := by
+    dsimp only [B_root]
+    have hlogn : 0 ≤ Real.log (n : ℝ) := Real.log_nonneg (by exact_mod_cast (show 1 ≤ n by omega))
+    nlinarith
+  have hnorm_root_le : ∀ β ∈ R, absoluteLogHeight (δ₁₂⁻¹ * β) ≤ B_root := by
+    intro β hβ
+    have hn_ne : (n : G) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
+    have hβ_eq : δ₁₂⁻¹ * β = (∑ γ ∈ R, ((β - γ) / δ₁₂)) / (n : G) := by
+      have hsum_eq : (∑ γ ∈ R, ((β - γ) / δ₁₂)) = (n : G) * (δ₁₂⁻¹ * β) := by
+        have hpt : ∀ γ ∈ R, (β - γ) / δ₁₂ = δ₁₂⁻¹ * β - δ₁₂⁻¹ * γ := fun _ _ => by
+          rw [div_eq_mul_inv]; ring
+        rw [Finset.sum_congr rfl hpt, Finset.sum_sub_distrib, Finset.sum_const, hcard_R,
+          nsmul_eq_mul, ← Finset.mul_sum, hsum_roots_zero, mul_zero, sub_zero]
+      rw [hsum_eq, mul_div_cancel_left₀ _ hn_ne]
+    rw [hβ_eq]
+    have hd := absoluteLogHeight_div_le (∑ γ ∈ R, ((β - γ) / δ₁₂)) (n : G)
+    have hs := absoluteLogHeight_finset_sum_le R (fun γ => (β - γ) / δ₁₂)
+    rw [hcard_R] at hs
+    have hterm_le : ∀ γ ∈ R, absoluteLogHeight ((β - γ) / δ₁₂) ≤ 2 * B_ratio := by
+      intro γ hγ
+      by_cases hβγ : β = γ
+      · subst hβγ; rw [sub_self, zero_div, absoluteLogHeight_zero]; linarith
+      · exact hpair_ratio β hβ γ hγ hβγ
+    have hsum_le : (∑ γ ∈ R, absoluteLogHeight ((β - γ) / δ₁₂)) ≤ (n : ℝ) * (2 * B_ratio) := by
+      have h1 := Finset.sum_le_sum hterm_le
+      rw [Finset.sum_const, hcard_R, nsmul_eq_mul] at h1
+      exact h1
+    have hn_h := absoluteLogHeight_natCast_le (K := G) n
+    dsimp only [B_root]
+    linarith
+  let f_norm : G[X] := affineScalePoly (f₁.map φ_KG) δ₁₂ 0
+  have hfnorm_prod : f_norm = ∏ β ∈ R, (X - C (δ₁₂⁻¹ * β)) := by
+    have h1 := affineScalePoly_map_eq_prod_roots (F := G) (L := G) (hmon.map φ_KG) hsep.map
+      (by simpa using hsp) hδ₁₂_ne 0
+    simpa [f_norm, R] using h1
+  have hfnorm_coeff_h :
+      ∀ i : ℕ,
+        absoluteLogHeight (f_norm.coeff i) ≤
+          ((3 : ℝ) ^ n - 1) * (Real.log 2 + B_root) := by
+    intro i
+    rw [hfnorm_prod, ← hcard_R]
+    exact petsche_coeff_prod_X_sub_C_height_le R (fun β => δ₁₂⁻¹ * β) hBroot_nn hnorm_root_le i
+  have hcomp_poly_G : ∀ (P : G[X]) (j : ℕ),
+      (P.comp (C δ₁₂ * X)).coeff j = P.coeff j * δ₁₂ ^ j := by
+    intro P j
+    induction P using Polynomial.induction_on' with
+    | add p q hp hq =>
+      rw [Polynomial.add_comp, Polynomial.coeff_add, Polynomial.coeff_add, hp, hq, add_mul]
+    | monomial m c =>
+      rw [Polynomial.monomial_comp, mul_pow, ← Polynomial.C_pow, ← mul_assoc, ← Polynomial.C_mul,
+        Polynomial.coeff_C_mul_X_pow, Polynomial.coeff_monomial]
+      by_cases hmj : m = j
+      · subst hmj; simp
+      · simp [hmj, Ne.symm hmj]
+  have hfnorm_coeff_eq :
+      ∀ k : ℕ, k ≤ n →
+        f_norm.coeff (n - k) = (δ₁₂⁻¹) ^ k * φ_KG (f₁.coeff (n - k)) := by
+    intro k hk
+    dsimp only [f_norm, affineScalePoly]
+    rw [hdeg_map, Polynomial.C_0, add_zero, Polynomial.coeff_C_mul,
+      hcomp_poly_G (f₁.map φ_KG) (n - k), Polynomial.coeff_map]
+    have hsplit : (δ₁₂⁻¹) ^ n = (δ₁₂⁻¹) ^ k * (δ₁₂⁻¹) ^ (n - k) := by
+      rw [← pow_add, Nat.add_sub_of_le hk]
+    rw [hsplit, mul_comm (φ_KG _), mul_assoc ((δ₁₂⁻¹) ^ k), ← mul_assoc ((δ₁₂⁻¹) ^ (n - k)),
+      ← mul_pow, inv_mul_cancel₀ hδ₁₂_ne, one_pow, one_mul]
+  let prodRat : G := ∏ x ∈ R, ∏ y ∈ R.erase x, (δ₁₂ / (x - y))
+  have hdiscr_mul_prodRat :
+      ((-1 : G) ^ (n * (n - 1) / 2) * φ_KG f₁.discr) * prodRat = δ₁₂ ^ N_pairs := by
+    have hprod_d := prod_root_diffs_eq_sign_mul_discr hmon hsep (by rw [hdeg_n]; omega) hsp
+    dsimp only at hprod_d
+    rw [hdeg_n] at hprod_d
+    rw [← hprod_d]
+    dsimp only [prodRat]
+    rw [← Finset.prod_mul_distrib]
+    have hinner :
+        ∀ x ∈ R,
+          (∏ y ∈ R.erase x, (x - y)) * (∏ y ∈ R.erase x, (δ₁₂ / (x - y))) =
+            δ₁₂ ^ (n - 1) := by
+      intro x hx
+      rw [← Finset.prod_mul_distrib]
+      have h1 : ∀ y ∈ R.erase x, (x - y) * (δ₁₂ / (x - y)) = δ₁₂ := fun y hy =>
+        mul_div_cancel₀ _ (sub_ne_zero.mpr (Finset.mem_erase.mp hy).1.symm)
+      rw [Finset.prod_congr rfl h1, Finset.prod_const, Finset.card_erase_of_mem hx, hcard_R]
+    rw [Finset.prod_congr rfl hinner, Finset.prod_const, hcard_R, ← pow_mul, Nat.mul_comm (n - 1) n]
+  have hprodRat_height :
+      absoluteLogHeight prodRat ≤ (N_pairs : ℝ) * (2 * B_ratio) := by
+    dsimp only [prodRat]
+    have houter := absoluteLogHeight_finset_prod_le R
+      (fun x => ∏ y ∈ R.erase x, (δ₁₂ / (x - y)))
+    have hper_x :
+        ∀ x ∈ R,
+          absoluteLogHeight (∏ y ∈ R.erase x, (δ₁₂ / (x - y))) ≤
+            ((n - 1 : ℕ) : ℝ) * (2 * B_ratio) := by
+      intro x hx
+      have hi := (absoluteLogHeight_finset_prod_le (R.erase x) (fun y => δ₁₂ / (x - y))).trans
+        (Finset.sum_le_sum (g := fun _ => 2 * B_ratio) fun y hy => by
+          have hxy : x ≠ y := (Finset.mem_erase.mp hy).1.symm
+          rw [← absoluteLogHeight_inv (δ₁₂ / (x - y)), inv_div]
+          exact hpair_ratio x hx y (Finset.mem_of_mem_erase hy) hxy)
+      rw [Finset.sum_const, Finset.card_erase_of_mem hx, hcard_R, nsmul_eq_mul] at hi
+      exact hi
+    have hsum := houter.trans (Finset.sum_le_sum hper_x)
+    rw [Finset.sum_const, hcard_R, nsmul_eq_mul] at hsum
+    have hrw : (n : ℝ) * (((n - 1 : ℕ) : ℝ) * (2 * B_ratio)) = (N_pairs : ℝ) * (2 * B_ratio) := by
+      dsimp only [N_pairs]; push_cast; ring
+    rwa [hrw] at hsum
+  have hJk_le :
+      ∀ k ∈ Finset.Icc 2 n,
+        absoluteLogHeight (projectiveRootInvariant f₁ k) ≤
+          (K_poly + K_slope * P_rat) * M_main := by
+    intro k hk
+    have hk_le_n : k ≤ n := (Finset.mem_Icc.mp hk).2
+    have hdiscr_ne : f₁.discr ≠ 0 := by
+      intro h0
+      rw [h0, map_zero, mul_zero, zero_mul] at hdiscr_mul_prodRat
+      exact pow_ne_zero N_pairs hδ₁₂_ne hdiscr_mul_prodRat.symm
+    have hJk_G :
+        φ_KG (projectiveRootInvariant f₁ k) =
+          (((-1 : G) ^ (n * (n - 1) / 2)) ^ k) *
+            ((f_norm.coeff (n - k)) ^ N_pairs * prodRat ^ k) := by
+      unfold projectiveRootInvariant
+      rw [hdeg_n, map_div₀, map_pow, map_pow, hfnorm_coeff_eq k hk_le_n, mul_pow]
+      have hdiscrG_ne : φ_KG f₁.discr ≠ 0 := (map_ne_zero φ_KG).mpr hdiscr_ne
+      have hprodRat_eq :
+          ((-1 : G) ^ (n * (n - 1) / 2)) ^ k * prodRat ^ k =
+            (δ₁₂ ^ N_pairs) ^ k / (φ_KG f₁.discr) ^ k := by
+        rw [eq_div_iff (pow_ne_zero k hdiscrG_ne)]
+        have h1 :
+            (((-1 : G) ^ (n * (n - 1) / 2)) ^ k * prodRat ^ k) * (φ_KG f₁.discr) ^ k =
+              (((-1 : G) ^ (n * (n - 1) / 2) * φ_KG f₁.discr) * prodRat) ^ k := by ring
+        rw [h1, hdiscr_mul_prodRat]
+      have hcancel_δ :
+          ((δ₁₂⁻¹) ^ k) ^ N_pairs * (δ₁₂ ^ N_pairs) ^ k = 1 := by
+        rw [← pow_mul, ← pow_mul, Nat.mul_comm N_pairs k, ← mul_pow,
+          inv_mul_cancel₀ hδ₁₂_ne, one_pow]
+      calc
+        φ_KG (f₁.coeff (n - k)) ^ N_pairs / φ_KG f₁.discr ^ k
+          = φ_KG (f₁.coeff (n - k)) ^ N_pairs * (((δ₁₂⁻¹) ^ k) ^ N_pairs * (δ₁₂ ^ N_pairs) ^ k) /
+              φ_KG f₁.discr ^ k := by rw [hcancel_δ, mul_one]
+        _ = ((δ₁₂⁻¹) ^ k) ^ N_pairs * φ_KG (f₁.coeff (n - k)) ^ N_pairs *
+              ((δ₁₂ ^ N_pairs) ^ k / φ_KG f₁.discr ^ k) := by ring
+        _ = ((-1 : G) ^ (n * (n - 1) / 2)) ^ k *
+              ((((δ₁₂⁻¹) ^ k) ^ N_pairs * φ_KG (f₁.coeff (n - k)) ^ N_pairs) * prodRat ^ k) := by
+              rw [← hprodRat_eq]; ring
+    have hJk_hG :
+        absoluteLogHeight (φ_KG (projectiveRootInvariant f₁ k)) ≤
+          (N_pairs : ℝ) * (((3 : ℝ) ^ n - 1) * (Real.log 2 + B_root)) +
+            (n : ℝ) * ((N_pairs : ℝ) * (2 * B_ratio)) := by
+      rw [hJk_G]
+      have h1 := absoluteLogHeight_mul_le
+        (((-1 : G) ^ (n * (n - 1) / 2)) ^ k)
+        ((f_norm.coeff (n - k)) ^ N_pairs * prodRat ^ k)
+      rw [absoluteLogHeight_pow, absoluteLogHeight_pow, absoluteLogHeight_neg,
+        absoluteLogHeight_one, mul_zero, mul_zero, zero_add] at h1
+      have h2 := absoluteLogHeight_mul_le ((f_norm.coeff (n - k)) ^ N_pairs) (prodRat ^ k)
+      rw [absoluteLogHeight_pow, absoluteLogHeight_pow] at h2
+      have h3 := mul_le_mul_of_nonneg_left (hfnorm_coeff_h (n - k)) (Nat.cast_nonneg N_pairs)
+      have hk_cast_le : (k : ℝ) ≤ (n : ℝ) := by exact_mod_cast hk_le_n
+      have hprodRat_nn : 0 ≤ (N_pairs : ℝ) * (2 * B_ratio) := by positivity
+      have h4 : (k : ℝ) * absoluteLogHeight prodRat ≤ (n : ℝ) * ((N_pairs : ℝ) * (2 * B_ratio)) :=
+        (mul_le_mul_of_nonneg_left hprodRat_height (Nat.cast_nonneg k)).trans
+          (mul_le_mul_of_nonneg_right hk_cast_le hprodRat_nn)
+      linarith
+    have hdesc := absoluteLogHeight_le_baseChange (L := G) (projectiveRootInvariant f₁ k)
+    have hnG_le : (Module.finrank ℚ G : ℝ) ≤ ((d_max * n.factorial : ℕ) : ℝ) := by
+      exact_mod_cast hdeg_G_rat
+    have hstep1 :
+        absoluteLogHeight (projectiveRootInvariant f₁ k) ≤
+          2 * ((d_max * n.factorial : ℕ) : ℝ) *
+            ((N_pairs : ℝ) * (((3 : ℝ) ^ n - 1) * (Real.log 2 + B_root)) +
+              (n : ℝ) * ((N_pairs : ℝ) * (2 * B_ratio))) := by
+      have ha :
+          2 * (Module.finrank ℚ G : ℝ) *
+              absoluteLogHeight (φ_KG (projectiveRootInvariant f₁ k)) ≤
+            2 * ((d_max * n.factorial : ℕ) : ℝ) *
+              absoluteLogHeight (φ_KG (projectiveRootInvariant f₁ k)) :=
+        mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hnG_le zero_le_two)
+          (absoluteLogHeight_nonneg _)
+      exact (hdesc.trans ha).trans (mul_le_mul_of_nonneg_left hJk_hG (by positivity))
+    have hregroup :
+        2 * ((d_max * n.factorial : ℕ) : ℝ) *
+            ((N_pairs : ℝ) * (((3 : ℝ) ^ n - 1) * (Real.log 2 + B_root)) +
+              (n : ℝ) * ((N_pairs : ℝ) * (2 * B_ratio))) ≤
+          K_poly + K_slope * B_ratio := by
+      have hpow3 : (1 : ℝ) ≤ (3 : ℝ) ^ n := one_le_pow₀ (by norm_num)
+      have hdiff_eq :
+          (K_poly + K_slope * B_ratio) -
+            (2 * ((d_max * n.factorial : ℕ) : ℝ) *
+              ((N_pairs : ℝ) * (((3 : ℝ) ^ n - 1) * (Real.log 2 + B_root)) +
+                (n : ℝ) * ((N_pairs : ℝ) * (2 * B_ratio)))) =
+            2 * ((d_max * n.factorial : ℕ) : ℝ) *
+              ((N_pairs : ℝ) * ((3 : ℝ) ^ n - 1) + 1) := by
+        dsimp only [K_poly, K_slope, B_root]; ring
+      have hdiff_nn :
+          0 ≤ 2 * ((d_max * n.factorial : ℕ) : ℝ) *
+              ((N_pairs : ℝ) * ((3 : ℝ) ^ n - 1) + 1) :=
+        mul_nonneg (by positivity)
+          (add_nonneg (mul_nonneg (Nat.cast_nonneg _) (sub_nonneg.mpr hpow3)) zero_le_one)
+      linarith
+    have hM_absorb : K_poly ≤ K_poly * M_main := by
+      have hpow3 : (1 : ℝ) ≤ (3 : ℝ) ^ n := one_le_pow₀ (by norm_num)
+      have hlog2 : 0 ≤ Real.log (2 : ℝ) := Real.log_nonneg (by norm_num)
+      have hlogn : 0 ≤ Real.log (n : ℝ) :=
+        Real.log_nonneg (by exact_mod_cast (show 1 ≤ n by omega))
+      have hKp_nn : 0 ≤ K_poly := by
+        dsimp only [K_poly]
+        exact mul_nonneg (by positivity)
+          (add_nonneg
+            (mul_nonneg (mul_nonneg (Nat.cast_nonneg _) (sub_nonneg.mpr hpow3)) (by linarith))
+            zero_le_one)
+      exact le_mul_of_one_le_right hKp_nn hM_main_ge1
+    dsimp only [B_ratio] at hregroup
+    linarith [hstep1, hregroup, hM_absorb]
+  have hsum_Jk := Finset.sum_le_sum hJk_le
+  rw [Finset.sum_const, nsmul_eq_mul] at hsum_Jk
+  have hcard_le : ((Finset.Icc 2 n).card : ℝ) ≤ (n : ℝ) := by
+    rw [Nat.card_Icc]
+    exact_mod_cast (show n + 1 - 2 ≤ n by omega)
+  have hval_nn : 0 ≤ (K_poly + K_slope * P_rat) * M_main := by
+    have hpow3 : (1 : ℝ) ≤ (3 : ℝ) ^ n := one_le_pow₀ (by norm_num)
+    have hlog2 : 0 ≤ Real.log (2 : ℝ) := Real.log_nonneg (by norm_num)
+    have hlogn : 0 ≤ Real.log (n : ℝ) :=
+      Real.log_nonneg (by exact_mod_cast (show 1 ≤ n by omega))
+    have hKp_nn : 0 ≤ K_poly := by
+      dsimp only [K_poly]
+      exact mul_nonneg (by positivity)
+        (add_nonneg
+          (mul_nonneg (mul_nonneg (Nat.cast_nonneg _) (sub_nonneg.mpr hpow3)) (by linarith))
+          zero_le_one)
+    have hKs_nn : 0 ≤ K_slope := by
+      dsimp only [K_slope]
+      exact mul_nonneg (by positivity)
+        (add_nonneg
+          (mul_nonneg (mul_nonneg (Nat.cast_nonneg _) (sub_nonneg.mpr hpow3)) (by positivity))
+          (by positivity))
+    exact mul_nonneg (add_nonneg hKp_nn (mul_nonneg hKs_nn hP_rat_pos.le))
+      (zero_le_one.trans hM_main_ge1)
+  have htot :
+      (∑ k ∈ Finset.Icc 2 n, absoluteLogHeight (projectiveRootInvariant f₁ k)) ≤
+        (n : ℝ) * ((K_poly + K_slope * P_rat) * M_main) :=
+    hsum_Jk.trans (mul_le_mul_of_nonneg_right hcard_le hval_nn)
+  have hC_eq :
+      C_inv * M_main =
+        C_inv * |(NumberField.discr K : ℝ)| ^ ((m_n : ℝ) + ε) *
+          (∏ v ∈ S, (Ideal.absNorm v.maximalIdeal.asIdeal : ℝ)) ^ (((m_n - 1 : ℕ) : ℝ) + ε) := by
+    dsimp only [M_main, D_K, N_S]; ring
+  rw [← hC_eq, hC_inv_def]
+  nlinarith [htot, hM_main_ge1]
+
+/-- **Explicit Closed-Form Elementary Constant for Petsche's Cubic Shafarevich and Minimal
+Critical Discriminant Theorem (`d = 3`, `m_4 = 24`)**:
+Built directly from `explicitDepressedInvConst 4 d_max (Real.log 2) ε` using only elementary real
+arithmetic and zero non-constructive choice, with zero dependence on $h_K$, $h_S$, $R_K$, or $|S|$. -/
+noncomputable def explicitPetscheCubicConst (d_max : ℕ) (ε : ℝ) : ℝ :=
+  let C_inv : ℝ := explicitDepressedInvConst 4 d_max (Real.log 2) ε
+  let C_fu : ℝ := 4 * (Real.log 3 + 1 + 1 + Real.log 2 + (1 / 6 : ℝ) * C_inv)
+  let C_coeff : ℝ := Real.log 108 + Real.log 36 + Real.log 24 + Real.log 4 + 3 * C_fu + 1
+  35280 * (Real.log 48 + 3 * C_coeff) + Real.log 5040 + C_coeff
+
+lemma explicitPetscheCubicConst_pos (d_max : ℕ) (ε : ℝ) :
+    0 < explicitPetscheCubicConst d_max ε := by
+  have hC_inv_pos : 0 < explicitDepressedInvConst 4 d_max (Real.log 2) ε :=
+    explicitDepressedInvConst_pos (by omega) d_max (Real.log 2) ε
   have hl2 : 0 ≤ Real.log (2 : ℝ) := Real.log_nonneg (by norm_num)
   have hl3 : 0 ≤ Real.log (3 : ℝ) := Real.log_nonneg (by norm_num)
   have hl4 : 0 ≤ Real.log (4 : ℝ) := Real.log_nonneg (by norm_num)
@@ -2284,15 +2924,55 @@ theorem petsche_cubic_effective_shafarevich_core
   have hl48 : 0 ≤ Real.log (48 : ℝ) := Real.log_nonneg (by norm_num)
   have hl108 : 0 ≤ Real.log (108 : ℝ) := Real.log_nonneg (by norm_num)
   have hl5040 : 0 ≤ Real.log (5040 : ℝ) := Real.log_nonneg (by norm_num)
-  obtain ⟨C_inv, hC_inv_pos, hinv_bound⟩ :=
-    depressed_projective_invariants_height_bound.{u} 4 (by omega) d_max hl2 hε
+  dsimp only [explicitPetscheCubicConst]
+  positivity
+
+set_option linter.style.haveILetI false in
+set_option maxHeartbeats 800000 in
+/-- Core explicit-constant class-number-free and regulator-free Petsche cubic Shafarevich theorem
+requiring local critically separable good reduction only at non-polar places outside $S$ with
+$v(\lambda) = 1$. -/
+theorem petsche_cubic_effective_shafarevich_core
+    (d_max : ℕ) {ε : ℝ} (hε : 0 < ε) :
+    ∀ {K : Type u} [Field K] [NumberField K],
+      Module.finrank ℚ K ≤ d_max →
+      ∀ (S : Finset (FinitePlace K)) {lam : K} (φ : PetscheCubicMap K lam),
+        (∀ v : FinitePlace K, v ∉ S → v lam = 1 →
+          φ.HasCriticallySeparableGoodReductionAt v) →
+        ∃ φ_std : PetscheCubicMap K lam,
+          PetscheCubicMap.AutInfIsom φ φ_std ∧
+          φ_std.a₂ = 0 ∧
+          φ_std.b₁ = 0 ∧
+          (∀ v : FinitePlace K,
+            v φ_std.a₁ ≤ 1 ∧ v φ_std.a₀ ≤ 1 ∧ v (lam⁻¹ * φ_std.b₀) ≤ 1) ∧
+          (∀ v : FinitePlace K, v lam ≤ 1 → φ_std.IsIntegralAtPlace v) ∧
+          max (max (absoluteLogHeight φ_std.a₁) (absoluteLogHeight φ_std.a₀))
+            (max (absoluteLogHeight φ_std.b₀) (absoluteLogHeight (lam⁻¹ * φ_std.b₀))) ≤
+            explicitPetscheCubicConst d_max ε *
+              |(NumberField.discr K : ℝ)| ^ ((24 : ℝ) + ε) *
+              Real.exp ((46 + 2 * ε) * (d_max : ℝ) * absoluteLogHeight lam) *
+              (∏ v ∈ S, (Ideal.absNorm v.maximalIdeal.asIdeal : ℝ)) ^ ((23 : ℝ) + ε) ∧
+          φ.petscheLogMinCritDiscr ≤
+            explicitPetscheCubicConst d_max ε *
+              |(NumberField.discr K : ℝ)| ^ ((24 : ℝ) + ε) *
+              Real.exp ((46 + 2 * ε) * (d_max : ℝ) * absoluteLogHeight lam) *
+              (∏ v ∈ S, (Ideal.absNorm v.maximalIdeal.asIdeal : ℝ)) ^ ((23 : ℝ) + ε) := by
+  have hl2 : 0 ≤ Real.log (2 : ℝ) := Real.log_nonneg (by norm_num)
+  have hl3 : 0 ≤ Real.log (3 : ℝ) := Real.log_nonneg (by norm_num)
+  have hl4 : 0 ≤ Real.log (4 : ℝ) := Real.log_nonneg (by norm_num)
+  have hl24 : 0 ≤ Real.log (24 : ℝ) := Real.log_nonneg (by norm_num)
+  have hl36 : 0 ≤ Real.log (36 : ℝ) := Real.log_nonneg (by norm_num)
+  have hl48 : 0 ≤ Real.log (48 : ℝ) := Real.log_nonneg (by norm_num)
+  have hl108 : 0 ≤ Real.log (108 : ℝ) := Real.log_nonneg (by norm_num)
+  have hl5040 : 0 ≤ Real.log (5040 : ℝ) := Real.log_nonneg (by norm_num)
+  let C_inv : ℝ := explicitDepressedInvConst 4 d_max (Real.log 2) ε
+  have hC_inv_pos : 0 < C_inv := explicitDepressedInvConst_pos (by omega) d_max (Real.log 2) ε
   let C_fu : ℝ := 4 * (Real.log 3 + 1 + 1 + Real.log 2 + (1 / 6 : ℝ) * C_inv)
   have hC_fu_pos : 0 < C_fu := by dsimp only [C_fu]; positivity
   let C_coeff : ℝ := Real.log 108 + Real.log 36 + Real.log 24 + Real.log 4 + 3 * C_fu + 1
   have hC_coeff_pos : 0 < C_coeff := by dsimp only [C_coeff]; positivity
-  let C_pet : ℝ := 35280 * (Real.log 48 + 3 * C_coeff) + Real.log 5040 + C_coeff
-  have hC_pet_pos : 0 < C_pet := by dsimp only [C_pet]; positivity
-  refine ⟨C_pet, hC_pet_pos, ?_⟩
+  let C_pet : ℝ := explicitPetscheCubicConst d_max ε
+  have hC_pet_def : C_pet = 35280 * (Real.log 48 + 3 * C_coeff) + Real.log 5040 + C_coeff := rfl
   intro K _ _ hdeg_K S lam φ hgood_np
   have hd_pos : 0 < Module.finrank ℚ K := Module.finrank_pos
   have hd_rpos : (0 : ℝ) < (Module.finrank ℚ K : ℝ) := finrank_rat_cast_pos K
@@ -2349,7 +3029,8 @@ theorem petsche_cubic_effective_shafarevich_core
     norm_num at h2
     dsimp only [S_rad]; linarith
   have hinv_le :=
-    hinv_bound hdeg_K f₁ hf₁_mon hf₁_sep hf₁_deg (by simpa using hf₁_sub)
+    explicit_depressed_projective_invariants_height_bound.{u} 4 (by omega) d_max hl2 hε
+      hdeg_K f₁ hf₁_mon hf₁_sep hf₁_deg (by simpa using hf₁_sub)
       S_eff S_rad hcond_rad
       (fun v hv _ => hlocal_eff v hv)
       (fun v hv => hlocal_eff v fun h => hv (Finset.mem_union_left _ h))
@@ -2651,7 +3332,7 @@ theorem petsche_cubic_effective_shafarevich_core
     have hextra :
         0 ≤ (35280 * (Real.log 48 + 3 * C_coeff) + Real.log 5040) * M_pet :=
       mul_nonneg (by positivity) (zero_le_one.trans hM_ge1)
-    dsimp only [C_pet]; linarith
+    rw [hC_pet_def]; linarith
   have hmin_crit_M : φ.petscheLogMinCritDiscr ≤ C_pet * M_pet := by
     have h1 := PetscheCubicMap.petscheLogMinCritDiscr_le_height_of_nonpolar_integral
       hiso hstd_nonpolar
@@ -2662,7 +3343,7 @@ theorem petsche_cubic_effective_shafarevich_core
     have hl5040_M : Real.log 5040 ≤ Real.log 5040 * M_pet :=
       le_mul_of_one_le_right hl5040 hM_ge1
     have hcm_nn : 0 ≤ C_coeff * M_pet := mul_nonneg hC_coeff_pos.le (zero_le_one.trans hM_ge1)
-    dsimp only [C_pet]
+    rw [hC_pet_def]
     linarith
   have hCpet_eq :
       C_pet * M_pet =
@@ -2678,13 +3359,13 @@ theorem petsche_cubic_effective_shafarevich_core
   · rw [← hCpet_eq]
     exact hmin_crit_M
 
-/-- **Effective Petsche Cubic Shafarevich Theorem on $\mathcal{F}_{3,\lambda}(K)$**
+/-- **Explicit-Constant Petsche Cubic Shafarevich Theorem on $\mathcal{F}_{3,\lambda}(K)$**
 (effective, class-number-free and regulator-free refinement of Clayton Petsche, *Compos. Math.*
 **148**(6), 2012, Theorem 1 for $d = 3$):
-For every degree bound `d_max : ℕ` and `ε > 0`, there exists an explicit constant `C_pet > 0`
-(independent of the class number $h_K$, $S$-class number $h_S$, unit regulator $R_K$, and $|S|$)
-such that every cubic rational map $\phi \in \mathcal{F}_{3,\lambda}(K)$ (`[K : ℚ] ≤ d_max`,
-$\lambda \in K^\times$) having **critically separable good reduction outside $S$**
+For every degree bound `d_max : ℕ` and `ε > 0`, with the explicit closed-form elementary constant
+`explicitPetscheCubicConst d_max ε > 0` (independent of the class number $h_K$, $S$-class number
+$h_S$, unit regulator $R_K$, and $|S|$), every cubic rational map $\phi \in \mathcal{F}_{3,\lambda}(K)$
+(`[K : ℚ] ≤ d_max`, $\lambda \in K^\times$) having **critically separable good reduction outside $S$**
 (`φ.HasCriticallySeparableGoodReductionOutside S`, requiring separability of critical points
 **only**, with **no** assumption on critical values) is $\mathrm{Aut}^\infty(\mathbb{P}^1_K)$-isomorphic
 to a centered standard-form model $\phi_{\mathrm{std}} \in \mathcal{F}_{3,\lambda}(K)$
@@ -2694,49 +3375,57 @@ $|\mathrm{discr}(K)|^{24 + \varepsilon}$, $\exp((46 + 2\varepsilon) d_{\max} h(\
 $(\prod_{v \in S} N(v))^{23 + \varepsilon}$. -/
 theorem petsche_cubic_effective_shafarevich
     (d_max : ℕ) {ε : ℝ} (hε : 0 < ε) :
-    ∃ C_pet : ℝ, 0 < C_pet ∧
-      ∀ {K : Type u} [Field K] [NumberField K],
-        Module.finrank ℚ K ≤ d_max →
-        ∀ (S : Finset (FinitePlace K)) {lam : K} (φ : PetscheCubicMap K lam),
-          φ.HasCriticallySeparableGoodReductionOutside S →
-          ∃ φ_std : PetscheCubicMap K lam,
-            PetscheCubicMap.AutInfIsom φ φ_std ∧
-            φ_std.a₂ = 0 ∧
-            φ_std.b₁ = 0 ∧
-            (∀ v : FinitePlace K,
-              v φ_std.a₁ ≤ 1 ∧ v φ_std.a₀ ≤ 1 ∧ v (lam⁻¹ * φ_std.b₀) ≤ 1) ∧
-            (∀ v : FinitePlace K, v lam ≤ 1 → φ_std.IsIntegralAtPlace v) ∧
-            max (max (absoluteLogHeight φ_std.a₁) (absoluteLogHeight φ_std.a₀))
-              (max (absoluteLogHeight φ_std.b₀) (absoluteLogHeight (lam⁻¹ * φ_std.b₀))) ≤
-              C_pet * |(NumberField.discr K : ℝ)| ^ ((24 : ℝ) + ε) *
-                Real.exp ((46 + 2 * ε) * (d_max : ℝ) * absoluteLogHeight lam) *
-                (∏ v ∈ S, (Ideal.absNorm v.maximalIdeal.asIdeal : ℝ)) ^ ((23 : ℝ) + ε) ∧
-            φ.petscheLogMinCritDiscr ≤
-              C_pet * |(NumberField.discr K : ℝ)| ^ ((24 : ℝ) + ε) *
-                Real.exp ((46 + 2 * ε) * (d_max : ℝ) * absoluteLogHeight lam) *
-                (∏ v ∈ S, (Ideal.absNorm v.maximalIdeal.asIdeal : ℝ)) ^ ((23 : ℝ) + ε) := by
-  obtain ⟨C_pet, hC, hcore⟩ := petsche_cubic_effective_shafarevich_core.{u} d_max hε
-  exact ⟨C_pet, hC, fun {K} _ _ hdeg S {lam} φ hgood =>
-    hcore hdeg S φ fun v hv _ => hgood v hv⟩
+    ∀ {K : Type u} [Field K] [NumberField K],
+      Module.finrank ℚ K ≤ d_max →
+      ∀ (S : Finset (FinitePlace K)) {lam : K} (φ : PetscheCubicMap K lam),
+        φ.HasCriticallySeparableGoodReductionOutside S →
+        ∃ φ_std : PetscheCubicMap K lam,
+          PetscheCubicMap.AutInfIsom φ φ_std ∧
+          φ_std.a₂ = 0 ∧
+          φ_std.b₁ = 0 ∧
+          (∀ v : FinitePlace K,
+            v φ_std.a₁ ≤ 1 ∧ v φ_std.a₀ ≤ 1 ∧ v (lam⁻¹ * φ_std.b₀) ≤ 1) ∧
+          (∀ v : FinitePlace K, v lam ≤ 1 → φ_std.IsIntegralAtPlace v) ∧
+          max (max (absoluteLogHeight φ_std.a₁) (absoluteLogHeight φ_std.a₀))
+            (max (absoluteLogHeight φ_std.b₀) (absoluteLogHeight (lam⁻¹ * φ_std.b₀))) ≤
+            explicitPetscheCubicConst d_max ε *
+              |(NumberField.discr K : ℝ)| ^ ((24 : ℝ) + ε) *
+              Real.exp ((46 + 2 * ε) * (d_max : ℝ) * absoluteLogHeight lam) *
+              (∏ v ∈ S, (Ideal.absNorm v.maximalIdeal.asIdeal : ℝ)) ^ ((23 : ℝ) + ε) ∧
+          φ.petscheLogMinCritDiscr ≤
+            explicitPetscheCubicConst d_max ε *
+              |(NumberField.discr K : ℝ)| ^ ((24 : ℝ) + ε) *
+              Real.exp ((46 + 2 * ε) * (d_max : ℝ) * absoluteLogHeight lam) *
+              (∏ v ∈ S, (Ideal.absNorm v.maximalIdeal.asIdeal : ℝ)) ^ ((23 : ℝ) + ε) :=
+  fun {_} _ _ hdeg S {_} φ hgood =>
+    petsche_cubic_effective_shafarevich_core.{u} d_max hε hdeg S φ fun v hv _ => hgood v hv
 
-/-- **Petsche's Theorem 1 for $d = 3$: Northcott Finiteness of $\mathrm{Aut}^\infty(\mathbb{P}^1_K)$-Isomorphism
-Classes on $\mathcal{F}_{3,\lambda}(K)$**
+/-- **Petsche's Theorem 1 for $d = 3$: Constructive Northcott Finiteness of
+$\mathrm{Aut}^\infty(\mathbb{P}^1_K)$-Isomorphism Classes on $\mathcal{F}_{3,\lambda}(K)$**
 (Petsche, *Compos. Math.* **148**(6), 2012, Theorem 1, p. 4):
 For every number field $K$, finite set of places $S$ of $K$, and nonzero multiplier $\lambda \in K^\times$,
 there exists a finite set `RepSet : Finset (PetscheCubicMap K lam)` of centered standard-form
-representatives such that every $\phi \in \mathcal{F}_{3,\lambda}(K)$ with critically separable
-good reduction outside $S$ is $\mathrm{Aut}^\infty(\mathbb{P}^1_K)$-isomorphic to a representative
-in `RepSet`. -/
+representatives bounded in coordinate Weil height by `explicitPetscheCubicConst [K : ℚ] 1 * ...`
+such that every $\phi \in \mathcal{F}_{3,\lambda}(K)$ with critically separable good reduction
+outside $S$ is $\mathrm{Aut}^\infty(\mathbb{P}^1_K)$-isomorphic to a representative in `RepSet`. -/
 theorem finite_autInf_isom_classes_petsche_cubic
     (K : Type u) [Field K] [NumberField K]
     (S : Finset (FinitePlace K)) (lam : K) :
     ∃ RepSet : Finset (PetscheCubicMap K lam),
-      (∀ ψ ∈ RepSet, ψ.a₂ = 0 ∧ ψ.b₁ = 0) ∧
+      (∀ ψ ∈ RepSet,
+        ψ.a₂ = 0 ∧
+        ψ.b₁ = 0 ∧
+        ∀ i : Fin 5,
+          absoluteLogHeight (ψ.coordVec i) ≤
+            explicitPetscheCubicConst (Module.finrank ℚ K) 1 *
+              |(NumberField.discr K : ℝ)| ^ ((24 : ℝ) + 1) *
+              Real.exp ((46 + 2 * (1 : ℝ)) * (Module.finrank ℚ K : ℝ) * absoluteLogHeight lam) *
+              (∏ v ∈ S, (Ideal.absNorm v.maximalIdeal.asIdeal : ℝ)) ^ ((23 : ℝ) + 1)) ∧
       ∀ φ : PetscheCubicMap K lam,
         φ.HasCriticallySeparableGoodReductionOutside S →
         ∃ φ_std ∈ RepSet, PetscheCubicMap.AutInfIsom φ φ_std := by
-  obtain ⟨C_pet, hC_pos, hthm⟩ :=
-    petsche_cubic_effective_shafarevich.{u} (Module.finrank ℚ K) (ε := 1) zero_lt_one
+  let C_pet : ℝ := explicitPetscheCubicConst (Module.finrank ℚ K) 1
+  have hC_pos : 0 < C_pet := explicitPetscheCubicConst_pos (Module.finrank ℚ K) 1
   let B_ht : ℝ :=
     C_pet * |(NumberField.discr K : ℝ)| ^ ((24 : ℝ) + 1) *
       Real.exp ((46 + 2 * (1 : ℝ)) * (Module.finrank ℚ K : ℝ) * absoluteLogHeight lam) *
@@ -2778,10 +3467,11 @@ theorem finite_autInf_isom_classes_petsche_cubic
     exact hψ.2.2
   refine ⟨hCand_fin.toFinset, ?_, ?_⟩
   · intro ψ hmem
-    have h := hCand_fin.mem_toFinset.mp hmem
-    exact ⟨h.1, h.2.1⟩
+    exact hCand_fin.mem_toFinset.mp hmem
   · intro φ hgood
-    obtain ⟨φ_std, hiso, ha2, hb1, _, _, hmax_le, _⟩ := hthm le_rfl S φ hgood
+    obtain ⟨φ_std, hiso, ha2, hb1, _, _, hmax_le, _⟩ :=
+      petsche_cubic_effective_shafarevich.{u} (Module.finrank ℚ K) (ε := 1) zero_lt_one
+        le_rfl S φ hgood
     refine ⟨φ_std, hCand_fin.mem_toFinset.mpr ⟨ha2, hb1, fun i => ?_⟩, hiso⟩
     fin_cases i
     · simp only [PetscheCubicMap.coordVec, Fin.zero_eta, Fin.isValue, Matrix.cons_val_zero, ha2,
@@ -2799,33 +3489,35 @@ theorem finite_autInf_isom_classes_petsche_cubic
       exact ((le_max_left _ _).trans (le_max_right _ _)).trans hmax_le
 
 /-- **Unconditional Intrinsic Radical-Norm Bound on `petscheLogMinCritDiscr`**
-(compare Clayton Petsche, *Compos. Math.* **148**(6), 2012, Conjecture 1, p. 19):
-For every degree bound `d_max : ℕ` and `ε > 0`, there exists an explicit constant `C_pet > 0`
-(class-number-free and regulator-free) such that for **every** number field $K$ (`[K : ℚ] ≤ d_max`),
-**every** nonzero multiplier $\lambda \in K^\times$, and **every** cubic rational map
-$\phi \in \mathcal{F}_{3,\lambda}(K)$, the degree-normalized **logarithmic** minimal critical
-discriminant $\frac{1}{[K : \mathbb{Q}]} \log \mathfrak{N}_{K/\mathbb{Q}}(\Delta(\phi))$ is bounded
-polynomially in terms of $\phi$'s **intrinsic** radical norm
+(contrast with Clayton Petsche, *Compos. Math.* **148**(6), 2012, Conjecture 1, p. 19):
+For every degree bound `d_max : ℕ` and `ε > 0`, with the explicit closed-form elementary constant
+`explicitPetscheCubicConst d_max ε > 0` (class-number-free and regulator-free), for **every**
+number field $K$ (`[K : ℚ] ≤ d_max`), **every** nonzero multiplier $\lambda \in K^\times$, and
+**every** cubic rational map $\phi \in \mathcal{F}_{3,\lambda}(K)$, the degree-normalized
+**logarithmic** minimal critical discriminant
+$\frac{1}{[K : \mathbb{Q}]} \log \mathfrak{N}_{K/\mathbb{Q}}(\Delta(\phi))$ is bounded polynomially
+in terms of $\phi$'s **intrinsic** radical norm
 $\mathfrak{N}_{K/\mathbb{Q}}(\mathfrak{R}(\Delta(\phi))) =
 \prod_{v \in \mathrm{petscheCritSepBadPlaces}(\phi)} N(v)$
-(whereas Petsche Conjecture 1 asks for a linear-in-log bound on this logarithmic quantity,
-equivalently a polynomial bound on non-logarithmic $\mathfrak{N}_{K/\mathbb{Q}}(\Delta(\phi))$):
-$$\mathrm{petscheLogMinCritDiscr}(\phi) \le C_{\mathrm{pet}} \cdot |\mathrm{discr}(K)|^{24 + \varepsilon}
+(yielding an exponential bound on non-logarithmic $\mathfrak{N}_{K/\mathbb{Q}}(\Delta(\phi))$,
+analogous to von Känel's 2014 hyperelliptic minimal-discriminant bound, whereas Petsche's open
+Conjecture 1 asks for a linear-in-log bound on `petscheLogMinCritDiscr φ`):
+$$\mathrm{petscheLogMinCritDiscr}(\phi) \le \mathrm{explicitPetscheCubicConst}(d_{\max}, \varepsilon)
+  \cdot |\mathrm{discr}(K)|^{24 + \varepsilon}
   \cdot \exp((46 + 2\varepsilon) d_{\max} h(\lambda)) \cdot
   \left(\prod_{v \in \mathrm{petscheCritSepBadPlaces}(\phi)} N(v)\right)^{23 + \varepsilon}.$$ -/
 theorem petsche_cubic_logMinCritDiscr_bound
     (d_max : ℕ) {ε : ℝ} (hε : 0 < ε) :
-    ∃ C_pet : ℝ, 0 < C_pet ∧
-      ∀ {K : Type u} [Field K] [NumberField K],
-        Module.finrank ℚ K ≤ d_max →
-        ∀ {lam : K} (φ : PetscheCubicMap K lam),
-          φ.petscheLogMinCritDiscr ≤
-            C_pet * |(NumberField.discr K : ℝ)| ^ ((24 : ℝ) + ε) *
-              Real.exp ((46 + 2 * ε) * (d_max : ℝ) * absoluteLogHeight lam) *
-              (∏ v ∈ φ.petscheCritSepBadPlaces,
-                (Ideal.absNorm v.maximalIdeal.asIdeal : ℝ)) ^ ((23 : ℝ) + ε) := by
-  obtain ⟨C_pet, hC, hcore⟩ := petsche_cubic_effective_shafarevich_core.{u} d_max hε
-  refine ⟨C_pet, hC, fun {K} _ _ hdeg {lam} φ => ?_⟩
+    ∀ {K : Type u} [Field K] [NumberField K],
+      Module.finrank ℚ K ≤ d_max →
+      ∀ {lam : K} (φ : PetscheCubicMap K lam),
+        φ.petscheLogMinCritDiscr ≤
+          explicitPetscheCubicConst d_max ε *
+            |(NumberField.discr K : ℝ)| ^ ((24 : ℝ) + ε) *
+            Real.exp ((46 + 2 * ε) * (d_max : ℝ) * absoluteLogHeight lam) *
+            (∏ v ∈ φ.petscheCritSepBadPlaces,
+              (Ideal.absNorm v.maximalIdeal.asIdeal : ℝ)) ^ ((23 : ℝ) + ε) := by
+  intro K _ _ hdeg lam φ
   have hnp :
       ∀ v : FinitePlace K, v ∉ φ.petscheCritSepBadPlaces → v lam = 1 →
         φ.HasCriticallySeparableGoodReductionAt v := by
@@ -2835,7 +3527,7 @@ theorem petsche_cubic_logMinCritDiscr_bound
     by_contra hbad
     exact hv_not_bad ((φ.mem_petscheCritSepBadPlaces_iff v).mpr ⟨hv_not_pol, hbad⟩)
   obtain ⟨_, _, _, _, _, _, _, hcrit_le⟩ :=
-    hcore hdeg φ.petscheCritSepBadPlaces φ hnp
+    petsche_cubic_effective_shafarevich_core.{u} d_max hε hdeg φ.petscheCritSepBadPlaces φ hnp
   exact hcrit_le
 
 end TruthMines.EffectiveDynamicalShafarevich
