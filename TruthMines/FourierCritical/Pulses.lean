@@ -63,20 +63,24 @@ lemma pulse_sum (u : ℕ → ℝ) (hu : ∀ i, 0 ≤ u i) (hg : ∀ i, 2 * u i �
   have he : 0 ≤ step (u 0) := div_nonneg (hu 0) (by linarith [hu 0])
   linarith
 
+lemma pulse_power {b : ℝ} (hx : 0 ≤ x) (hb : 0 < b) (hp : b ≤ p) (hk : p+b ≤ k+1) :
+    min 1 (x^(k+1)) ≤ x^p * pulse (x^b) := by
+  rcases hx.eq_or_lt with rfl|hx
+  · simp [pulse,Real.zero_rpow hb.ne']
+  have he := Real.rpow_pos_of_pos hx b
+  rcases le_total x 1 with h|h
+  · have hh := Real.rpow_le_one hx.le h hb.le
+    rw [pulse,min_eq_left (hh.trans ((one_le_inv₀ he).mpr hh)),← Real.rpow_add hx]
+    refine (min_le_right ..).trans ?_
+    rw [← Real.rpow_natCast,Nat.cast_succ]
+    exact Real.rpow_le_rpow_of_exponent_ge hx h hk
+  have hh := Real.one_le_rpow h hb.le
+  rw [pulse,min_eq_right ((inv_le_one_of_one_le₀ hh).trans hh),← div_eq_mul_inv]
+  exact (min_le_left ..).trans ((one_le_div he).mpr (Real.rpow_le_rpow_of_exponent_le h hp))
+
 lemma pulse_bound (hx : 0 ≤ x) (hp : 1 ≤ p) (hk : p ≤ k) :
     min 1 (x^(k+1)) ≤ x^p * pulse x := by
-  rcases hx.eq_or_lt with rfl|hx
-  · simp [pulse]
-  rcases le_total x 1 with h|h
-  · have hh : x ≤ x⁻¹ := h.trans (one_le_inv₀ hx |>.mpr h)
-    rw [pulse,min_eq_left hh]
-    refine (min_le_right ..).trans ?_
-    rw [pow_succ,← Real.rpow_natCast]
-    exact mul_le_mul_of_nonneg_right (Real.rpow_le_rpow_of_exponent_ge hx h hk) hx.le
-  have hh : x⁻¹ ≤ x := (inv_le_one_of_one_le₀ h).trans h
-  rw [pulse,min_eq_right hh,← div_eq_mul_inv]
-  refine (min_le_left ..).trans ((one_le_div hx).mpr ?_)
-  simpa only [Real.rpow_one] using Real.rpow_le_rpow_of_exponent_le h hp
+  simpa only [Real.rpow_one] using pulse_power hx zero_lt_one hp (add_le_add_left hk 1)
 
 end Examples
 

@@ -27,43 +27,65 @@ open Sharp Finset
 
 variable {d N : ℕ} [NeZero d] {p q E t : ℝ} {U : ℕ → Pair d}
 
-lemma blend_char (M : ℕ → Law d) (N : ℕ) (hq : 0 < q) (ht : 0 ≤ t) (ξ : Space d) :
-    charFun (blend M q t N) ξ =
-      t • ((∑ i ∈ range N, mass q i • charFun (move i (M i)).μ ξ) + residue q N • (1:ℂ)) +
+omit [NeZero d] in
+lemma mixed_char (M : ℕ → Measure (Space d)) [∀ i, IsProbabilityMeasure (M i)]
+    (N : ℕ) (hq : 0 < q) (ht : 0 ≤ t) (ξ : Space d) :
+    charFun (adjust (layers M q N) t) ξ =
+      t • ((∑ i ∈ range N, mass q i • charFun (M i) ξ) + residue q N • (1:ℂ)) +
       (ENNReal.ofReal (1-t)).toReal • (1:ℂ) := by
-  let A (i : ℕ) := (move i (M i)).μ
-  have := layers_prob A hq N
-  simp only [charFun_apply,blend]
-  rw [adjust_integral (exp_int (layers A q N) ξ) ht,
-    layers_integral A (N := N) hq (fun i _ => exp_int (A i) ξ)]
+  have := layers_prob M hq N
+  simp only [charFun_apply]
+  rw [adjust_integral (exp_int (layers M q N) ξ) ht,
+    layers_integral M (N := N) hq (fun i _ => exp_int (M i) ξ)]
   simp only [inner_zero_left,Complex.ofReal_zero,zero_mul,Complex.exp_zero]
-  rfl
 
-lemma blend_error (M P : ℕ → Law d) (N : ℕ) (hq : 0 < q) (ht : 0 ≤ t) (ξ : Space d) :
-    error (blend M q t N) (blend P q t N) ξ ≤ t *
+omit [NeZero d] in
+lemma mixed_error (M P : ℕ → Measure (Space d)) [∀ i, IsProbabilityMeasure (M i)]
+    [∀ i, IsProbabilityMeasure (P i)]
+    (N : ℕ) (hq : 0 < q) (ht : 0 ≤ t) (ξ : Space d) :
+    error (adjust (layers M q N) t) (adjust (layers P q N) t) ξ ≤ t *
       ∑ i ∈ range N, mass q i *
-        ‖charFun (move i (M i)).μ ξ - charFun (move i (P i)).μ ξ‖ := by
-  rw [error,blend_char M N hq ht,blend_char P N hq ht,add_sub_add_right_eq_sub,
+        ‖charFun (M i) ξ - charFun (P i) ξ‖ := by
+  rw [error,mixed_char M N hq ht,mixed_char P N hq ht,add_sub_add_right_eq_sub,
     ← smul_sub,add_sub_add_right_eq_sub,← sum_sub_distrib,norm_smul,Real.norm_of_nonneg ht]
   apply mul_le_mul_of_nonneg_left _ ht
   refine (norm_sum_le ..).trans_eq (sum_congr rfl fun i _ => ?_)
   rw [← smul_sub,norm_smul,Real.norm_of_nonneg (mass_pos_of_pos hq i).le]
+
+lemma blend_char (M : ℕ → Law d) (N : ℕ) (hq : 0 < q) (ht : 0 ≤ t) (ξ : Space d) :
+    charFun (blend M q t N) ξ =
+      t • ((∑ i ∈ range N, mass q i • charFun (move i (M i)).μ ξ) + residue q N • (1:ℂ)) +
+      (ENNReal.ofReal (1-t)).toReal • (1:ℂ) :=
+  mixed_char (fun i => (move i (M i)).μ) N hq ht ξ
+
+lemma blend_error (M P : ℕ → Law d) (N : ℕ) (hq : 0 < q) (ht : 0 ≤ t) (ξ : Space d) :
+    error (blend M q t N) (blend P q t N) ξ ≤ t *
+      ∑ i ∈ range N, mass q i *
+        ‖charFun (move i (M i)).μ ξ - charFun (move i (P i)).μ ξ‖ :=
+  mixed_error (fun i => (move i (M i)).μ) (fun i => (move i (P i)).μ) N hq ht ξ
+
+omit [NeZero d] in
+lemma Pattern.scaled_frequency {r : ℕ → ℝ} (h : Pattern U p r N) {i : ℕ} (hi : i < N)
+    {a b s L : ℝ} (ha : 0 ≤ a) (hb : 0 < b) (hs : b ≤ s) (hk : s+b ≤ ⌈p⌉₊+1)
+    (hL : 0 < L) (he : a * (r i ^ loss d * (L * r i)^s) = E) (ξ : Space d) :
+    a * ‖(U i).diff (L • ξ)‖ ≤ 4 * E * ‖ξ‖^s * pulse ((L * r i * ‖ξ‖)^b) := by
+  have hx := h.fourier i hi (L • ξ)
+  rw [norm_smul,Real.norm_of_nonneg hL.le,← mul_assoc (r i),mul_comm _ L] at hx
+  have hr := h.pos i
+  have hp := mul_pos hL hr
+  have hv := pulse_power (mul_nonneg hp.le (norm_nonneg ξ)) hb hs hk
+  refine (mul_le_mul_of_nonneg_left (hx.trans
+    (mul_le_mul_of_nonneg_left hv (by positivity))) ha).trans_eq ?_
+  rw [Real.mul_rpow hp.le (norm_nonneg ξ),← he]
+  ring
 
 lemma Pattern.at_frequency {r : ℕ → ℝ} (h : Pattern U p r N) {i : ℕ} (hi : i < N)
     {a : ℝ} (ha : 0 ≤ a) (hb : a * (r i ^ loss d * (radius i * r i)^p) = E) (ξ : Space d) :
     a * ‖charFun (move i (U i).l).μ ξ - charFun (move i (U i).r).μ ξ‖ ≤
       4 * E * ‖ξ‖^p * pulse (radius i * r i * ‖ξ‖) := by
   rw [moved_error]
-  have hx := h.fourier i hi (radius i • ξ)
-  rw [norm_smul,Real.norm_of_nonneg (radius_pos' i).le,← mul_assoc
-    (r i),mul_comm _ (radius i)] at hx
-  have hr := h.pos i
-  have hp := h.physical_pos i
-  have he := pulse_bound (mul_nonneg hp.le (norm_nonneg ξ)) h.hp (Nat.le_ceil p)
-  refine (mul_le_mul_of_nonneg_left (hx.trans
-    (mul_le_mul_of_nonneg_left he (by positivity))) ha).trans_eq ?_
-  rw [Real.mul_rpow hp.le (norm_nonneg ξ),← hb]
-  ring
+  simpa only [Real.rpow_one] using h.scaled_frequency hi ha zero_lt_one h.hp
+    (add_le_add_left (Nat.le_ceil p) 1) (radius_pos' _) hb ξ
 
 omit [NeZero d] in
 lemma sum_frequencies (v A : ℕ → ℝ) (hv : ∀ i, 0 < v i)
