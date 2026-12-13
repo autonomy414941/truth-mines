@@ -44,6 +44,40 @@ $\theta$-difference identities (`ChebyshevEffective.lean`) under namespace
   `TruthMines.Core.NumberTheory.ExplicitPrimeBounds` with a per-file SPDX
   header.
 
+## `TruthMines/Core/NumberTheory/ExtendedRiemannHypothesis/` and arithmetic foundations (Apache-2.0)
+
+The additional files under `NumberTheory/Arith/`,
+`NumberTheory/ExtendedRiemannHypothesis/` and `NumberTheory/Transcendence/`
+carrying the openai/math header are adapted from
+[OpenAI, *Math*, commit 0a7d702b](https://github.com/openai/math/tree/0a7d702ba75db81ba09de7600adeefcd637588c1/lean)
+under the [Apache License 2.0](LICENSE-APACHE). The revision and license
+are identified in each adapted source file.
+
+These files include the arithmetic of local and global fields, Tate's
+thesis, the prime ideal theorem, class field theory, Artin formalism and
+the critical line for Dedekind zeta functions. The arithmetic modules
+share the place and height library described above. Module paths and
+namespaces follow the subject tree in Truth Mines. Adaptations for Lean
+and Mathlib 4.35.0 include targeted imports, changes to valuation and
+topology proofs, and grouping interface definitions with their proofs.
+The definitions concerning odd characters, upper norm bounds and
+reflection symmetry are now in `Arith/Artin/Galois`,
+`Arith/CFT/NormCharacter` and `Zeta/Uniqueness`, respectively. `Main`
+and `FormalConjectures` retain the Dedekind zeta statements, including
+the existence and uniqueness of the continuation off the pole.
+
+The critical-line proof includes the tensor and price estimates,
+prime labels, clocks, resonance, activation and reflection arguments
+used in `ExtendedRiemannHypothesis/FormalConjectures`. It reuses the
+transcendence library's tensor estimates and diagonal price bounds in
+`Transcendence/TensorRate`. The spectral comparison and sensor
+interfaces share the same definitions across both applications.
+Additional adaptations include replacing the aggregate Mathlib import
+with individual imports, updating finite generation and order proofs
+for Mathlib 4.35.0, and combining short definition and re-export
+modules with the results that use them. The Apache license and
+attribution above apply to all of these adaptations.
+
 ## `TruthMines/Core/NumberTheory/Sieve/` (Apache-2.0)
 
 Adapted from [Alex Kontorovich et al., *PrimeNumberTheoremAnd*, commit 471f10c816](https://github.com/AlexKontorovich/PrimeNumberTheoremAnd/tree/471f10c8164d59ed782680c5cd5d884e632e43c9/PrimeNumberTheoremAnd/Mathlib/NumberTheory/Sieve)
