@@ -66,7 +66,7 @@ open Lean Meta Elab Tactic in
 private def isBigClosedExpExpr (exp : Expr) : Bool :=
   if exp.hasFVar || exp.hasMVar then false
   else match evalSmallClosedNatOpt exp with
-  | some n => decide (256 ≤ n)
+  | some n => decide (512 ≤ n)
   | none => true
 
 open Lean Meta Elab Tactic in
@@ -263,8 +263,8 @@ lemma sum_sq_norm_innerExactComplex_le_one (n : ℕ) :
       (measurable_const.mul measurable_innerPeriodicWave)).mul_const Complex.I
   have hb := sum_sq_normHermite_complex_sub_le hF_meas measurable_const
     (M := 1) (η := 1)
-    (fun y => by dsimp [F]; rw [Complex.norm_exp_ofReal_mul_I])
-    (fun y => by dsimp [F]; rw [sub_zero, Complex.norm_exp_ofReal_mul_I])
+    (fun y => by dsimp only [F]; rw [Complex.norm_exp_ofReal_mul_I])
+    (fun y => by dsimp only [F]; rw [sub_zero, Complex.norm_exp_ofReal_mul_I])
     (Finset.range 2944)
   simpa [innerExactComplex, hermiteComplexCoeff, F] using hb
 
@@ -537,7 +537,7 @@ private lemma swarSumSqRowInnerCPS_sound (u36 : ℕ) :
   have ha_coeff : ∀ i < 1472,
       (((natLimb 36 u36 i : ℤ) - ((2 ^ 35 : ℕ) : ℤ)).natAbs) = a i := by
     intro i hi
-    dsimp [a]; rw [if_pos hi, packedCoeff_eq_natLimb_inner]; rfl
+    dsimp only [a]; rw [if_pos hi, packedCoeff_eq_natLimb_inner]; rfl
   have habs_a : absP = ∑ i ∈ Finset.range 1472, a i * (2 ^ 36) ^ i := by
     rw [habs_eq]
     exact Finset.sum_congr rfl fun i hi => by rw [ha_coeff i (Finset.mem_range.mp hi)]
@@ -555,30 +555,30 @@ private lemma swarSumSqRowInnerCPS_sound (u36 : ℕ) :
   have ha_lt33_all : ∀ i, a i < 2 ^ 33 := by
     intro i; by_cases hi : i < 1472
     · exact ha_lt33 i hi
-    · dsimp [a]; rw [if_neg hi]; decide
+    · dsimp only [a]; rw [if_neg hi]; decide
   have habs_2048 : absP = ∑ i ∈ Finset.range (2 ^ 11), a i * (2 ^ 36) ^ i := by
     rw [habs_a]
     have h2048 : (2 ^ 11 : ℕ) = 1472 + 576 := by decide
     rw [h2048, Finset.sum_range_add]
     have htail : ∑ x ∈ Finset.range 576, a (1472 + x) * (2 ^ 36) ^ (1472 + x) = 0 :=
-      Finset.sum_eq_zero fun x _ => by dsimp [a]; rw [if_neg (by omega_safe), zero_mul]
+      Finset.sum_eq_zero fun x _ => by dsimp only [a]; rw [if_neg (by omega_safe), zero_mul]
     rw [htail, add_zero]
   set u80 := applyStrideSteps exp36To80 absP
   have hu80_eq : u80 = ∑ i ∈ Finset.range 1472, a i * (2 ^ 80) ^ i := by
-    dsimp [u80, exp36To80]
+    dsimp only [u80, exp36To80]
     rw [habs_2048, applyStrideSteps_mkExpandStrideSteps_eq 11 36 80 (by decide) (by decide)
       (by decide) a (fun i _ => lt_trans (ha_lt33_all i) (by decide))]
     have h2048 : (2 ^ 11 : ℕ) = 1472 + 576 := by decide
     rw [h2048, Finset.sum_range_add]
     have htail : ∑ x ∈ Finset.range 576, a (1472 + x) * (2 ^ 80) ^ (1472 + x) = 0 :=
-      Finset.sum_eq_zero fun x _ => by dsimp [a]; rw [if_neg (by omega_safe), zero_mul]
+      Finset.sum_eq_zero fun x _ => by dsimp only [a]; rw [if_neg (by omega_safe), zero_mul]
     rw [htail, add_zero]
   have hplane : ∀ b < 33,
       u80 &&& ((((u80 >>> b) &&& one80) * limbMask80)) =
         ∑ i ∈ Finset.range 1472, (((a i / 2 ^ b) % 2) * a i) * (2 ^ 80) ^ i := by
     intro b hb
     have hone_eq : one80 = ∑ i ∈ Finset.range 1472, 1 * (2 ^ 80) ^ i := by
-      dsimp [one80]; rw [repLimbMaskStrict_eq]
+      dsimp only [one80]; rw [repLimbMaskStrict_eq]
       exact repLimbMask_eq_sum 1472 80 1 (by decide) (by decide)
     have hshr_one : ((u80 >>> b) &&& one80) =
         ∑ i ∈ Finset.range 1472, ((a i / 2 ^ b) % 2) * (2 ^ 80) ^ i := by
@@ -644,7 +644,7 @@ private lemma swarSumSqRowInnerCPS_sound (u36 : ℕ) :
         ((16 * c i + 8 * ((a i / 2 ^ (sh + 3)) % 2) + 4 * ((a i / 2 ^ (sh + 2)) % 2) +
           2 * ((a i / 2 ^ (sh + 1)) % 2) + ((a i / 2 ^ sh) % 2)) * a i) * (2 ^ 80) ^ i := by
     intro sh c hsh
-    dsimp [mkPlane]
+    dsimp only [mkPlane]
     rw [hplane (sh + 3) (by omega_safe), hplane (sh + 2) (by omega_safe),
         hplane (sh + 1) (by omega_safe), hplane sh (by omega_safe)]
     simp only [Nat.shiftLeft_eq]
@@ -663,7 +663,7 @@ private lemma swarSumSqRowInnerCPS_sound (u36 : ℕ) :
     omega_safe
   have hinit32 : u80 &&& mkPlane 32 =
       ∑ i ∈ Finset.range 1472, ((a i / 2 ^ 32) * a i) * (2 ^ 80) ^ i := by
-    dsimp [mkPlane]
+    dsimp only [mkPlane]
     rw [hplane 32 (by decide)]
     refine Finset.sum_congr rfl fun i _ => ?_
     have hlt2 : a i / 2 ^ 32 < 2 := by
@@ -674,7 +674,7 @@ private lemma swarSumSqRowInnerCPS_sound (u36 : ℕ) :
       swarSumSqRow36CPS.buildQuads one80 limbMask80 u80 8 [] (fun quads =>
         swarBitSlice4Sq quads u80 (u80 &&& mkPlane 32)) =
       ∑ i ∈ Finset.range 1472, (a i ^ 2) * (2 ^ 80) ^ i := by
-    dsimp [swarSumSqRow36CPS.buildQuads, swarBitSlice4Sq]
+    dsimp only [swarSumSqRow36CPS.buildQuads, swarBitSlice4Sq]
     simp only [withStrictNat_eq]
     change swarBitSlice4Sq
       [(mkPlane 31, mkPlane 30, mkPlane 29, mkPlane 28),
@@ -685,7 +685,7 @@ private lemma swarSumSqRowInnerCPS_sound (u36 : ℕ) :
        (mkPlane 11, mkPlane 10, mkPlane 9, mkPlane 8),
        (mkPlane 7, mkPlane 6, mkPlane 5, mkPlane 4),
        (mkPlane 3, mkPlane 2, mkPlane 1, mkPlane 0)] u80 (u80 &&& mkPlane 32) = _
-    dsimp [swarBitSlice4Sq]
+    dsimp only [swarBitSlice4Sq]
     simp only [withStrictNat_eq]
     rw [hinit32]
     rw [hnibble 28 (fun i => a i / 2 ^ 32) (by decide)]; simp_rw [hstep_div _ 28]
@@ -710,7 +710,7 @@ private lemma swarSumSqRowInnerCPS_sound (u36 : ℕ) :
     have h2048 : (2 ^ 11 : ℕ) = 1472 + 576 := by decide
     rw [h2048, Finset.sum_range_add]
     have htail : ∑ x ∈ Finset.range 576, sqPad (1472 + x) * (2 ^ 80) ^ (1472 + x) = 0 :=
-      Finset.sum_eq_zero fun x _ => by dsimp [sqPad, a]; rw [if_neg (by omega_safe)]; simp
+      Finset.sum_eq_zero fun x _ => by dsimp only [sqPad, a]; rw [if_neg (by omega_safe)]; simp
     rw [htail, add_zero]
   rw [hsq_2048]
   have hfold_11 : ∀ (d : ℕ), d ≤ 11 → ∀ (f : ℕ → ℕ),
@@ -757,17 +757,17 @@ private lemma swarSumSqRowInnerCPS_sound (u36 : ℕ) :
           have hexp : 66 + (11 - d) = (66 + (11 - (d + 1))) + 1 := by omega_safe
           rw [hexp, pow_succ]
           omega_safe
-  dsimp [mkSwarSumSpec]
+  dsimp only [mkSwarSumSpec]
   rw [hfold_11 11 (le_refl 11) sqPad]
   · have h2048 : (2 ^ 11 : ℕ) = 1472 + 576 := by decide
     rw [h2048, Finset.sum_range_add]
     have htail : ∑ x ∈ Finset.range 576, sqPad (1472 + x) = 0 :=
-      Finset.sum_eq_zero fun x _ => by dsimp [sqPad, a]; rw [if_neg (by omega_safe)]; simp
+      Finset.sum_eq_zero fun x _ => by dsimp only [sqPad, a]; rw [if_neg (by omega_safe)]; simp
     rw [htail, add_zero]
     refine Finset.sum_congr rfl fun r hr => ?_
-    dsimp [sqPad, a]; rw [if_pos (Finset.mem_range.mp hr)]
+    dsimp only [sqPad, a]; rw [if_pos (Finset.mem_range.mp hr)]
   · intro i _
-    dsimp [sqPad]
+    dsimp only [sqPad]
     have h33 := ha_lt33_all i
     have h66 : (2 ^ 33 : ℕ) ^ 2 = 2 ^ (66 + (11 - 11)) := by decide
     rw [← h66]
@@ -1014,12 +1014,12 @@ lemma le_mulMantHiStrict (m1 : ℕ) (s1 : ℤ) (m2 : ℕ) (s2 : ℤ)
     rw [nat_shiftRight_eq_div_pow, nat_shiftRight_eq_div_pow, hm63] at hq1 ⊢
     set q := (m1 * m2 + 2 ^ 63 - 1) / 2 ^ 63
     have hceil : m1 * m2 ≤ ((q + 1) / 2) * 2 ^ 64 := by
-      have h1 : m1 * m2 ≤ q * 2 ^ 63 := by dsimp [q]; omega_safe
+      have h1 : m1 * m2 ≤ q * 2 ^ 63 := by dsimp only [q]; omega_safe
       have h2 : q ≤ ((q + 1) / 2) * 2 := by omega_safe
       calc m1 * m2 ≤ q * 2 ^ 63 := h1
         _ ≤ (((q + 1) / 2) * 2) * 2 ^ 63 := Nat.mul_le_mul_right _ h2
         _ = ((q + 1) / 2) * 2 ^ 64 := by ring
-    have hq_bd : (q + 1) / 2 ≤ 2 ^ 63 := by dsimp [q]; omega_safe
+    have hq_bd : (q + 1) / 2 ≤ 2 ^ 63 := by dsimp only [q]; omega_safe
     refine ⟨?_, hq_bd⟩
     have hz : (2 : ℝ) ^ (-(s1 + s2 - 64)) = (2 : ℝ) ^ (64 : ℕ) * (2 : ℝ) ^ (-(s1 + s2)) := by
       have hexp : -(s1 + s2 - 64) = (64 : ℤ) + -(s1 + s2) := by ring
@@ -1029,7 +1029,7 @@ lemma le_mulMantHiStrict (m1 : ℕ) (s1 : ℤ) (m2 : ℕ) (s2 : ℤ)
   · dsimp only
     rw [nat_shiftRight_eq_div_pow, hm63] at hq1 ⊢
     set q := (m1 * m2 + 2 ^ 63 - 1) / 2 ^ 63
-    have hceil : m1 * m2 ≤ q * 2 ^ 63 := by dsimp [q]; omega_safe
+    have hceil : m1 * m2 ≤ q * 2 ^ 63 := by dsimp only [q]; omega_safe
     refine ⟨?_, by omega_safe⟩
     have hz : (2 : ℝ) ^ (-(s1 + s2 - 63)) = (2 : ℝ) ^ (63 : ℕ) * (2 : ℝ) ^ (-(s1 + s2)) := by
       have hexp : -(s1 + s2 - 63) = (63 : ℤ) + -(s1 + s2) := by ring
@@ -1041,12 +1041,12 @@ lemma le_mulMantHiStrict (m1 : ℕ) (s1 : ℤ) (m2 : ℕ) (s2 : ℤ)
     rw [nat_shiftRight_eq_div_pow, nat_shiftRight_eq_div_pow, hm62, hm63] at hq2 ⊢
     set q := (m1 * m2 + 2 ^ 62 - 1) / 2 ^ 62
     have hceil : m1 * m2 ≤ ((q + 1) / 2) * 2 ^ 63 := by
-      have h1 : m1 * m2 ≤ q * 2 ^ 62 := by dsimp [q]; omega_safe
+      have h1 : m1 * m2 ≤ q * 2 ^ 62 := by dsimp only [q]; omega_safe
       have h2 : q ≤ ((q + 1) / 2) * 2 := by omega_safe
       calc m1 * m2 ≤ q * 2 ^ 62 := h1
         _ ≤ (((q + 1) / 2) * 2) * 2 ^ 62 := Nat.mul_le_mul_right _ h2
         _ = ((q + 1) / 2) * 2 ^ 63 := by ring
-    have hq_bd : (q + 1) / 2 ≤ 2 ^ 63 := by dsimp [q]; omega_safe
+    have hq_bd : (q + 1) / 2 ≤ 2 ^ 63 := by dsimp only [q]; omega_safe
     refine ⟨?_, hq_bd⟩
     have hz : (2 : ℝ) ^ (-(s1 + s2 - 63)) = (2 : ℝ) ^ (63 : ℕ) * (2 : ℝ) ^ (-(s1 + s2)) := by
       have hexp : -(s1 + s2 - 63) = (63 : ℤ) + -(s1 + s2) := by ring
@@ -1056,7 +1056,7 @@ lemma le_mulMantHiStrict (m1 : ℕ) (s1 : ℤ) (m2 : ℕ) (s2 : ℤ)
   · dsimp only
     rw [nat_shiftRight_eq_div_pow, hm62, hm63] at hq2 ⊢
     set q := (m1 * m2 + 2 ^ 62 - 1) / 2 ^ 62
-    have hceil : m1 * m2 ≤ q * 2 ^ 62 := by dsimp [q]; omega_safe
+    have hceil : m1 * m2 ≤ q * 2 ^ 62 := by dsimp only [q]; omega_safe
     refine ⟨?_, by omega_safe⟩
     have hz : (2 : ℝ) ^ (-(s1 + s2 - 62)) = (2 : ℝ) ^ (62 : ℕ) * (2 : ℝ) ^ (-(s1 + s2)) := by
       have hexp : -(s1 + s2 - 62) = (62 : ℤ) + -(s1 + s2) := by ring
@@ -1299,11 +1299,11 @@ lemma exp_neg_step_bounds :
   rw [abs_le] at habs
   set S : ℝ := ∑ j ∈ Finset.range 11, (-1 / 128 : ℝ) ^ j / (j.factorial : ℝ)
   have hlo : valMant innerExpNeg128Lo63 63 ≤ S - 1 / 10 ^ 25 := by
-    dsimp [valMant, S, innerExpNeg128Lo63]
+    dsimp only [valMant, S, innerExpNeg128Lo63]
     simp only [Finset.sum_range_succ, Finset.range_zero, Finset.sum_empty, Nat.factorial]
     norm_num
   have hhi : S + 1 / 10 ^ 25 ≤ valMant innerExpNeg128Hi63 63 := by
-    dsimp [valMant, S, innerExpNeg128Hi63]
+    dsimp only [valMant, S, innerExpNeg128Hi63]
     simp only [Finset.sum_range_succ, Finset.range_zero, Finset.sum_empty, Nat.factorial]
     norm_num
   exact ⟨by linarith [habs.1], by linarith [habs.2], by decide⟩
@@ -1676,7 +1676,7 @@ private lemma midpointScale_sound {glo ghi : ℕ} {x : ℝ}
     mid < 2 ^ 65 ∧ |((mid : ℝ) / (2 : ℝ) ^ 64) - x| ≤ 65535 / (2 : ℝ) ^ 64 := by
   intro mid
   have hmid_div : mid = (glo + ghi) / 2 := by
-    dsimp [mid]; rw [nat_shiftRight_eq_div_pow, pow_one]
+    dsimp only [mid]; rw [nat_shiftRight_eq_div_pow, pow_one]
   have hglo_le_ghi : glo ≤ ghi := by
     have h1 : (glo : ℝ) ≤ (ghi : ℝ) := by
       have := hlo.trans hhi
@@ -1855,7 +1855,7 @@ private lemma runActiveWindow_sound (m : ℕ) (hm : m ≤ 511) :
         -- Bounds for step `2 * rCur + 1 -> 2 * (rCur + 1)`
         have h2r1_lt : 2 * rCur + 1 < innerInv8SqrtNorm.length := by omega_safe
         have hp1_def : innerInv8SqrtNorm.getD (2 * rCur + 1) (0, 0, 0) = (ilo1, ihi1, ish1) := by
-          dsimp [p1] at hp1; rwa [if_pos h2r1_lt] at hp1
+          dsimp only [p1] at hp1; rwa [if_pos h2r1_lt] at hp1
         have hinv1 := invEightSqrtNorm_bounds (k := 2 * rCur + 1) (by omega_safe)
         rw [hp1_def] at hinv1; dsimp only at hinv1
         rcases hinv1 with ⟨hilo1, hihi1, hihi1_cap⟩
@@ -1937,8 +1937,10 @@ private lemma hermiteGaussMode_mono_left {m K : ℕ} (hK : 64 * K ≤ m * m) :
       subst this; exact le_rfl
   | succ K ih =>
       intro k hk
-      rcases Nat.of_le_succ hk with hle | rfl
-      · refine (ih (by omega_safe) k hle).trans ?_
+      by_cases hkeq : k = K + 1
+      · subst hkeq; exact le_rfl
+      · have hle : k ≤ K := by omega_safe
+        refine (ih (by omega_safe) k hle).trans ?_
         rw [hermiteGaussMode_succ]
         have hg_nn := hermiteGaussMode_nonneg_of_nonneg (by positivity : (0 : ℝ) ≤ (m : ℝ) / 8) K
         have hge1 : 1 ≤ ((m : ℝ) / 8) / √((K + 1 : ℕ) : ℝ) := by
@@ -1951,7 +1953,6 @@ private lemma hermiteGaussMode_mono_left {m K : ℕ} (hK : 64 * K ≤ m * m) :
               ← Real.sqrt_sq (Nat.cast_nonneg m)]
           exact Real.sqrt_le_sqrt hsq
         exact le_mul_of_one_le_left hg_nn hge1
-      · exact le_rfl
 
 private lemma hermiteGaussMode_antitone_right {m K : ℕ} (hK : m * m ≤ 64 * (K + 1)) :
     ∀ d : ℕ, hermiteGaussMode ((m : ℝ) / 8) (K + d) ≤ hermiteGaussMode ((m : ℝ) / 8) K
@@ -2654,7 +2655,7 @@ lemma roundDivBiasedInner_sound (uLimb denom : ℕ) (hdenom : 0 < denom) (hu : u
       omega_safe
     have hcast : ((2 ^ 158 + qMag : ℕ) : ℤ) - (2 ^ 158 : ℤ) = (qMag : ℤ) := by push_cast; ring
     have hmcast : ((uLimb : ℤ) - (2 ^ 158 : ℤ)) = (mag : ℤ) := by
-      dsimp [mag]; rw [Nat.cast_sub hge]; push_cast; rfl
+      dsimp only [mag]; rw [Nat.cast_sub hge]; push_cast; rfl
     by_cases hqm : mag ≥ qMag * denom
     · rw [if_pos hqm]; dsimp only
       refine ⟨h1, ?_, ?_, by omega_safe⟩
@@ -2691,7 +2692,7 @@ lemma roundDivBiasedInner_sound (uLimb denom : ℕ) (hdenom : 0 < denom) (hu : u
       rw [Nat.cast_sub hq_le158]; push_cast; ring
     have hmcast : ((uLimb : ℤ) - (2 ^ 158 : ℤ)) = -(mag : ℤ) := by
       have : (mag : ℤ) = (2 ^ 158 : ℤ) - (uLimb : ℤ) := by
-        dsimp [mag]; rw [Nat.cast_sub hle158]; push_cast; rfl
+        dsimp only [mag]; rw [Nat.cast_sub hle158]; push_cast; rfl
       linarith
     by_cases hqm : mag ≥ qMag * denom
     · rw [if_pos hqm]; dsimp only
@@ -2769,15 +2770,15 @@ lemma roundWindowInner_sound (denom : ℕ) (hdenom : 0 < denom) :
         set uHi := u >>> halfBits
         have huLo_eq : ∀ i < half, natLimb 160 uLo i = natLimb 160 u i := by
           intro i hi
-          dsimp [uLo, natLimb]
+          dsimp only [uLo, natLimb]
           rw [hhb_mask, nat_and_two_pow_sub_one]
           have hdvd : 2 ^ (i * 160 + 160) ∣ 2 ^ halfBits := by
-            refine Nat.pow_dvd_pow 2 ?_; dsimp [halfBits]; omega_safe
+            refine Nat.pow_dvd_pow 2 ?_; dsimp only [halfBits]; omega_safe
           rw [nat_div_mod_eq_mod_mul_div, ← pow_add, Nat.mod_mod_of_dvd _ hdvd,
             pow_add, ← nat_div_mod_eq_mod_mul_div]
         have huHi_eq : ∀ i, natLimb 160 uHi i = natLimb 160 u (half + i) := by
           intro i
-          dsimp [uHi, natLimb, halfBits]
+          dsimp only [uHi, natLimb, halfBits]
           rw [nat_shiftRight_eq_div_pow, Nat.div_div_eq_div_mul, ← pow_add]
           congr 2; ring
         have hlo_limbs : ∀ i < half, natLimb 160 uLo i < 2 ^ 159 := by
@@ -2800,7 +2801,7 @@ lemma roundWindowInner_sound (denom : ℕ) (hdenom : 0 < denom) :
         have hmerged_lt : outLo + (outHi <<< halfBits) < 2 ^ (count * 160) := by
           rw [Nat.shiftLeft_eq]
           have hc : count * 160 = halfBits + (count - half) * 160 := by
-            dsimp [halfBits]; rw [← Nat.add_mul]; congr 1; omega_safe
+            dsimp only [halfBits]; rw [← Nat.add_mul]; congr 1; omega_safe
           rw [hc, pow_add]
           nlinarith [hlo_lt, hhi_lt]
         have hmerged_limb : ∀ i < count,
@@ -2810,16 +2811,16 @@ lemma roundWindowInner_sound (denom : ℕ) (hdenom : 0 < denom) :
           rw [Nat.shiftLeft_eq]
           by_cases hih : i < half
           · simp only [hih, ↓reduceIte]
-            dsimp [natLimb]
+            dsimp only [natLimb]
             have hhb : 2 ^ halfBits = 2 ^ (i * 160) * (2 ^ 160 * 2 ^ (halfBits - (i * 160 + 160))) := by
-              rw [← pow_add, ← pow_add, Nat.add_sub_of_le (by dsimp [halfBits]; omega_safe)]
+              rw [← pow_add, ← pow_add, Nat.add_sub_of_le (by dsimp only [halfBits]; omega_safe)]
             rw [hhb, show outHi * (2 ^ (i * 160) * (2 ^ 160 * 2 ^ (halfBits - (i * 160 + 160)))) =
                 2 ^ (i * 160) * ((outHi * 2 ^ (halfBits - (i * 160 + 160))) * 2 ^ 160) by ring,
               Nat.add_mul_div_left _ _ (by positivity), Nat.add_mul_mod_self_right]
           · simp only [hih, ↓reduceIte]
-            dsimp [natLimb]
+            dsimp only [natLimb]
             have hi_eq : i * 160 = halfBits + (i - half) * 160 := by
-              dsimp [halfBits]; rw [← Nat.add_mul]; congr 1; omega_safe
+              dsimp only [halfBits]; rw [← Nat.add_mul]; congr 1; omega_safe
             rw [hi_eq, pow_add, ← Nat.div_div_eq_div_mul,
               Nat.add_mul_div_right _ _ (by positivity),
               Nat.div_eq_of_lt hlo_lt, zero_add]
@@ -2865,7 +2866,7 @@ lemma sumAbsTwosInner_norm_le {m polyTwos : ℕ} (hm : 2 * m + 1 < 65536) (hm_po
   gcongr
   push_cast
   refine Finset.sum_le_sum fun idx _ => ?_
-  dsimp [biasedLimbInner]
+  dsimp only [biasedLimbInner]
   rw [← Int.cast_abs, Int.abs_eq_natAbs]
   exact le_rfl
 
@@ -2879,7 +2880,7 @@ lemma unbiasTwosInner_sub_bias_dvd (m lc xTwos : ℕ) (hle : 2 * m + 1 ≤ lc) (
       ((pOut : ℤ) - ∑ i ∈ Finset.range l, biasedLimbInner (unbiasTwosInner m xTwos) i * ((2 ^ 160 : ℕ) : ℤ) ^ i) := by
   intro l modC maskC bias pOut
   have hu_lt : unbiasTwosInner m xTwos < 2 ^ (l * 160) := by
-    dsimp [unbiasTwosInner, l]
+    dsimp only [unbiasTwosInner, l]
     rw [Nat.shiftLeft_eq, one_mul, nat_and_two_pow_sub_one]
     exact Nat.mod_lt _ (by positivity)
   have hpow_le : 2 ^ (l * 160) ≤ 2 ^ (lc * 160) :=
@@ -2888,7 +2889,7 @@ lemma unbiasTwosInner_sub_bias_dvd (m lc xTwos : ℕ) (hle : 2 * m + 1 ≤ lc) (
       ∑ i ∈ Finset.range l, (natLimb 160 (unbiasTwosInner m xTwos) i : ℤ) * ((2 ^ 160 : ℕ) : ℤ) ^ i := by
     exact_mod_cast nat_eq_sum_natLimb 160 l (unbiasTwosInner m xTwos) hu_lt
   have hbias_eq : bias = ∑ i ∈ Finset.range l, (2 ^ 158) * (2 ^ 160) ^ i := by
-    dsimp [bias]
+    dsimp only [bias]
     rw [repLimbMaskStrict_eq, show (1 <<< 158 : ℕ) = 2 ^ 158 from by decide]
     exact repLimbMask_eq_sum l 160 (2 ^ 158) hl (by decide)
   have hbias_lt : bias < 2 ^ (l * 160) := by
@@ -2896,7 +2897,7 @@ lemma unbiasTwosInner_sub_bias_dvd (m lc xTwos : ℕ) (hle : 2 * m + 1 ≤ lc) (
     exact sum_lt_pow_mul 160 l (fun _ => 2 ^ 158) (fun _ _ => by decide)
   have hsub_le : bias ≤ unbiasTwosInner m xTwos + 2 ^ (lc * 160) := by omega_safe
   have hp_eq : pOut = (unbiasTwosInner m xTwos + 2 ^ (lc * 160) - bias) % 2 ^ (lc * 160) := by
-    dsimp [pOut, maskC, modC]
+    dsimp only [pOut, maskC, modC]
     simp only [Nat.shiftLeft_eq, one_mul, nat_and_two_pow_sub_one]
   rw [hp_eq, Int.natCast_emod]
   have hcast_sub :
@@ -2908,12 +2909,16 @@ lemma unbiasTwosInner_sub_bias_dvd (m lc xTwos : ℕ) (hle : 2 * m + 1 ≤ lc) (
         ∑ i ∈ Finset.range l, biasedLimbInner (unbiasTwosInner m xTwos) i * ((2 ^ 160 : ℕ) : ℤ) ^ i := by
     rw [hu_eq, hbias_eq, Nat.cast_sum, ← Finset.sum_sub_distrib]
     refine Finset.sum_congr rfl fun i _ => ?_
-    dsimp [biasedLimbInner]; push_cast; ring
+    dsimp only [biasedLimbInner]; push_cast; ring
   rw [← hdiff_eq]
-  refine Int.dvd_sub_of_emod_eq ?_
-  rw [show (unbiasTwosInner m xTwos : ℤ) + ((2 ^ (lc * 160) : ℕ) : ℤ) - (bias : ℤ) =
-      ((unbiasTwosInner m xTwos : ℤ) - (bias : ℤ)) + ((2 ^ (lc * 160) : ℕ) : ℤ) by ring,
-    Int.add_emod_self]
+  have hmod_eq :
+      (((unbiasTwosInner m xTwos : ℤ) + ((2 ^ (lc * 160) : ℕ) : ℤ) - (bias : ℤ)) %
+        ((2 ^ (lc * 160) : ℕ) : ℤ)) =
+      (((unbiasTwosInner m xTwos : ℤ) - (bias : ℤ)) % ((2 ^ (lc * 160) : ℕ) : ℤ)) := by
+    rw [show (unbiasTwosInner m xTwos : ℤ) + ((2 ^ (lc * 160) : ℕ) : ℤ) - (bias : ℤ) =
+        ((unbiasTwosInner m xTwos : ℤ) - (bias : ℤ)) + ((2 ^ (lc * 160) : ℕ) : ℤ) by ring,
+      Int.add_emod_right]
+  exact Int.modEq_iff_dvd.mp (show _ ≡ _ [ZMOD _] from hmod_eq.symm)
 
 lemma convInnerSeed_eval_bound (aTwos ma bTwos mb mkeep extraDiv : ℕ)
     (hma : 2 * ma + 1 < 32768) (hmb : 2 * mb + 1 < 32768) (hdiv : 0 < extraDiv)
@@ -2939,11 +2944,11 @@ lemma convInnerSeed_eval_bound (aTwos ma bTwos mb mkeep extraDiv : ℕ)
   set mc := ma + mb
   set loIdx := mc - mout
   set winLen := 2 * mout + 1
-  have hlc_eq : lc = 2 * mc + 1 := by dsimp [lc, la, lb, mc]; omega_safe
-  have hlc_lt : lc < 65536 := by dsimp [lc, la, lb]; omega_safe
-  have hla_pos : 0 < la := by dsimp [la]; omega_safe
-  have hlb_pos : 0 < lb := by dsimp [lb]; omega_safe
-  have hsf_pos : 0 < sf := by dsimp [sf]; positivity
+  have hlc_eq : lc = 2 * mc + 1 := by dsimp only [lc, la, lb, mc]; omega_safe
+  have hlc_lt : lc < 65536 := by dsimp only [lc, la, lb]; omega_safe
+  have hla_pos : 0 < la := by dsimp only [la]; omega_safe
+  have hlb_pos : 0 < lb := by dsimp only [lb]; omega_safe
+  have hsf_pos : 0 < sf := by dsimp only [sf]; decide
   have hdenom_pos : 0 < extraDiv * sf := Nat.mul_pos hdiv hsf_pos
   set modC := 1 <<< (lc * 160)
   set maskC := modC - 1
@@ -2953,11 +2958,11 @@ lemma convInnerSeed_eval_bound (aTwos ma bTwos mb mkeep extraDiv : ℕ)
   have hpa_dvd : (((2 ^ (lc * 160) : ℕ) : ℤ)) ∣
       ((pa : ℤ) - ∑ i ∈ Finset.range la,
         biasedLimbInner (unbiasTwosInner ma aTwos) i * ((2 ^ 160 : ℕ) : ℤ) ^ i) :=
-    unbiasTwosInner_sub_bias_dvd ma lc aTwos (by dsimp [lc, lb]; omega_safe) (by omega_safe)
+    unbiasTwosInner_sub_bias_dvd ma lc aTwos (by dsimp only [lc, lb]; omega_safe) (by omega_safe)
   have hpb_dvd : (((2 ^ (lc * 160) : ℕ) : ℤ)) ∣
       ((pb : ℤ) - ∑ j ∈ Finset.range lb,
         biasedLimbInner (unbiasTwosInner mb bTwos) j * ((2 ^ 160 : ℕ) : ℤ) ^ j) :=
-    unbiasTwosInner_sub_bias_dvd mb lc bTwos (by dsimp [lc, la]; omega_safe) (by omega_safe)
+    unbiasTwosInner_sub_bias_dvd mb lc bTwos (by dsimp only [lc, la]; omega_safe) (by omega_safe)
   have huProd_limb : ∀ k < lc,
       biasedLimbInner uProd k =
         ∑ ij ∈ (Finset.range la ×ˢ Finset.range lb).filter (fun ij => ij.1 + ij.2 = k),
@@ -2969,7 +2974,7 @@ lemma convInnerSeed_eval_bound (aTwos ma bTwos mb mkeep extraDiv : ℕ)
       (fun i => biasedLimbInner (unbiasTwosInner ma aTwos) i)
       (fun j => biasedLimbInner (unbiasTwosInner mb bTwos) j)
       hpa_dvd hpb_dvd hca_bd k hk
-    dsimp [uProd, maskC, modC]
+    dsimp only [uProd, maskC, modC]
     simp only [repLimbMaskStrict_eq, Nat.shiftLeft_eq, one_mul] at hmul ⊢
     exact hmul
   have hprod_eq :
@@ -3000,7 +3005,7 @@ lemma convInnerSeed_eval_bound (aTwos ma bTwos mb mkeep extraDiv : ℕ)
           Complex.exp ((((((i + j : ℕ) : ℤ) - (mc : ℤ) : ℤ) : ℝ) / 8 * y : ℝ) * Complex.I) := by
         rw [← Complex.exp_add]
         congr 1
-        have hmc_z : (mc : ℤ) = (ma : ℤ) + (mb : ℤ) := by dsimp [mc]; push_cast; ring
+        have hmc_z : (mc : ℤ) = (ma : ℤ) + (mb : ℤ) := by dsimp only [mc]; push_cast; ring
         push_cast [hmc_z]; ring
       have h2p : (2 : ℂ) ^ 64 ≠ 0 := by positivity
       push_cast; field_simp [h2p]
@@ -3010,7 +3015,7 @@ lemma convInnerSeed_eval_bound (aTwos ma bTwos mb mkeep extraDiv : ℕ)
     rw [hprod_sum, ← Finset.sum_fiberwise_of_maps_to (t := Finset.range lc)
       (f := fun ij : ℕ × ℕ => ij.1 + ij.2) (fun ij hij => by
         rw [Finset.mem_product, Finset.mem_range, Finset.mem_range] at hij
-        rw [Finset.mem_range]; dsimp [lc]; omega_safe)]
+        rw [Finset.mem_range]; dsimp only [lc]; omega_safe)]
     rw [← hlc_eq]
     refine Finset.sum_congr rfl fun k hk => ?_
     rw [Finset.mem_range] at hk
@@ -3030,30 +3035,30 @@ lemma convInnerSeed_eval_bound (aTwos ma bTwos mb mkeep extraDiv : ℕ)
     have hk_bd := huProd_limb k hk
     have hlt := hca_bd k hk
     rw [← hk_bd, abs_lt] at hlt
-    dsimp [biasedLimbInner] at hlt
+    dsimp only [biasedLimbInner] at hlt
     omega_safe
   set uWin := (uProd >>> (loIdx * 160)) &&& ((1 <<< (winLen * 160)) - 1)
   have huWin_limbs : ∀ i < winLen, natLimb 160 uWin i < 2 ^ 159 := by
     intro i hi
     have heq : natLimb 160 uWin i = natLimb 160 uProd (loIdx + i) := by
-      dsimp [uWin, natLimb]
+      dsimp only [uWin, natLimb]
       rw [Nat.shiftLeft_eq, one_mul, nat_and_two_pow_sub_one, nat_div_mod_eq_mod_mul_div,
         Nat.mod_mod_of_dvd _ (Nat.pow_dvd_pow 2 (by omega_safe : i * 160 + 160 ≤ winLen * 160)),
         ← nat_div_mod_eq_mod_mul_div, nat_shiftRight_eq_div_pow, Nat.div_div_eq_div_mul,
         ← pow_add]
       congr 2; ring
-    rw [heq]; exact huProd_limbs_lt (loIdx + i) (by dsimp [loIdx, winLen, lc]; omega_safe)
+    rw [heq]; exact huProd_limbs_lt (loIdx + i) (by dsimp only [loIdx, winLen, lc]; omega_safe)
   obtain ⟨hwin_lt, hwin_limbs, hwin_eq, hwin_rem⟩ :=
     roundWindowInner_sound (extraDiv * sf) hdenom_pos 10 winLen uWin hmc_pow huWin_limbs
   set rWin := roundWindow160 (extraDiv * sf) ((1 <<< 160) - 1) 10 winLen uWin
   have hunbias_rWin : unbiasTwosInner mout
       (((rWin.1 + (1 <<< (winLen * 160)) - repLimbMaskStrict winLen 160 (1 <<< 158)) &&&
         ((1 <<< (winLen * 160)) - 1))) = rWin.1 := by
-    dsimp [unbiasTwosInner]
+    dsimp only [unbiasTwosInner]
     rw [show 2 * mout + 1 = winLen from rfl]
     simp only [repLimbMaskStrict_eq, Nat.shiftLeft_eq, one_mul, nat_and_two_pow_sub_one]
     have hbias_lt : repLimbMask winLen 160 (2 ^ 158) < 2 ^ (winLen * 160) := by
-      rw [repLimbMask_eq_sum winLen 160 (2 ^ 158) (by dsimp [winLen]; omega_safe) (by decide)]
+      rw [repLimbMask_eq_sum winLen 160 (2 ^ 158) (by dsimp only [winLen]; omega_safe) (by decide)]
       exact sum_lt_pow_mul 160 winLen (fun _ => 2 ^ 158) (fun _ _ => by decide)
     have hmod : (rWin.1 + 2 ^ (winLen * 160) - repLimbMask winLen 160 (2 ^ 158)) % 2 ^ (winLen * 160) +
         repLimbMask winLen 160 (2 ^ 158) ≡ rWin.1 [MOD 2 ^ (winLen * 160)] := by
@@ -3062,11 +3067,11 @@ lemma convInnerSeed_eval_bound (aTwos ma bTwos mb mkeep extraDiv : ℕ)
         Nat.add_mod_right, Nat.mod_eq_of_lt hwin_lt]
     rw [Nat.ModEq] at hmod
     rwa [Nat.mod_eq_of_lt hwin_lt] at hmod
-  dsimp [res] at hg ⊢
+  dsimp only [res] at hg ⊢
   simp only [convInnerSeedCPS, withStrictNat_eq, withStrictBool_eq, swarSumAbsCPS,
     mkSwarSumSpecStrict_eq, swarAbsPackedStrict_eq, swarFoldDownStrict_eq] at hg ⊢
   have hdenom_r : (0 : ℝ) < ((extraDiv * sf : ℕ) : ℝ) := by exact_mod_cast hdenom_pos
-  have hsf_r : (sf : ℝ) = (2 : ℝ) ^ 64 := by dsimp [sf]; norm_num [Nat.shiftLeft_eq]
+  have hsf_r : (sf : ℝ) = (2 : ℝ) ^ 64 := by dsimp only [sf]; norm_num [Nat.shiftLeft_eq]
   have hwin_err :
       (∑ i ∈ Finset.range winLen,
         |(biasedLimbInner rWin.1 i : ℝ) -
@@ -3076,14 +3081,14 @@ lemma convInnerSeed_eval_bound (aTwos ma bTwos mb mkeep extraDiv : ℕ)
     refine Finset.sum_le_sum fun i hi => ?_
     rw [Finset.mem_range] at hi
     have hu_eq_i : natLimb 160 uWin i = natLimb 160 uProd (loIdx + i) := by
-      dsimp [uWin, natLimb]
+      dsimp only [uWin, natLimb]
       rw [Nat.shiftLeft_eq, one_mul, nat_and_two_pow_sub_one, nat_div_mod_eq_mod_mul_div,
         Nat.mod_mod_of_dvd _ (Nat.pow_dvd_pow 2 (by omega_safe : i * 160 + 160 ≤ winLen * 160)),
         ← nat_div_mod_eq_mod_mul_div, nat_shiftRight_eq_div_pow, Nat.div_div_eq_div_mul,
         ← pow_add]
       congr 2; ring
     have hrb := roundDivBiasedInner_sound (natLimb 160 uProd (loIdx + i)) (extraDiv * sf)
-      hdenom_pos (huProd_limbs_lt (loIdx + i) (by dsimp [loIdx, winLen, lc]; omega_safe))
+      hdenom_pos (huProd_limbs_lt (loIdx + i) (by dsimp only [loIdx, winLen, lc]; omega_safe))
     rw [← hu_eq_i, hwin_eq i hi] at hrb
     rcases hrb with ⟨_, h1, h2, _⟩
     rw [hu_eq_i] at h1 h2
@@ -3102,7 +3107,7 @@ lemma convInnerSeed_eval_bound (aTwos ma bTwos mb mkeep extraDiv : ℕ)
     dsimp only at hg ⊢
     simp only [Bool.and_eq_true, Bool.true_and] at hg
     have hlo_z : loIdx = 0 := beq_iff_eq.mp hlo0
-    have hm_eq : mout = mc := by dsimp [loIdx] at hlo_z; omega_safe
+    have hm_eq : mout = mc := by dsimp only [loIdx] at hlo_z; omega_safe
     change ‖evalLaurentInnerC mout
       (unbiasTwosInner mout
         (((rWin.1 + (1 <<< (winLen * 160)) - repLimbMaskStrict winLen 160 (1 <<< 158)) &&&
@@ -3146,7 +3151,7 @@ lemma convInnerSeed_eval_bound (aTwos ma bTwos mb mkeep extraDiv : ℕ)
     dsimp only at hg ⊢
     simp only [Bool.and_eq_true] at hg
     rcases hg with ⟨⟨⟨_, _⟩, _⟩, hg1, hg2⟩
-    have hlo_lt : loIdx < 65536 := by dsimp [loIdx]; omega_safe
+    have hlo_lt : loIdx < 65536 := by dsimp only [loIdx]; omega_safe
     obtain ⟨_, hs1⟩ := swarSumAbs_sound loIdx 160 158 9
       (uProd &&& ((1 <<< (loIdx * 160)) - 1)) (by decide) hlo_lt hlo_pow (by decide) (by decide) hg1
     obtain ⟨_, hs2⟩ := swarSumAbs_sound loIdx 160 158 9
@@ -3156,7 +3161,7 @@ lemma convInnerSeed_eval_bound (aTwos ma bTwos mb mkeep extraDiv : ℕ)
         (((rWin.1 + (1 <<< (winLen * 160)) - repLimbMaskStrict winLen 160 (1 <<< 158)) &&&
           ((1 <<< (winLen * 160)) - 1)))) y - _‖ ≤ _
     rw [hunbias_rWin]
-    have hmc_split : 2 * mc + 1 = (loIdx + winLen) + loIdx := by dsimp [loIdx, winLen]; omega_safe
+    have hmc_split : 2 * mc + 1 = (loIdx + winLen) + loIdx := by dsimp only [loIdx, winLen]; omega_safe
     set sLo := swarSumAbs (mkSwarSumSpec loIdx 160 158 9) (uProd &&& ((1 <<< (loIdx * 160)) - 1))
     set sHi := swarSumAbs (mkSwarSumSpec loIdx 160 158 9) (uProd >>> ((loIdx + winLen) * 160))
     have hsplit_all :
@@ -3180,7 +3185,7 @@ lemma convInnerSeed_eval_bound (aTwos ma bTwos mb mkeep extraDiv : ℕ)
         rw [Finset.sum_div]
         refine Finset.sum_le_sum fun i _ => ?_
         have hsh : (((loIdx + i : ℕ) : ℤ) - (mc : ℤ) : ℤ) = (i : ℤ) - (mout : ℤ) := by
-          dsimp [loIdx]; omega_safe
+          dsimp only [loIdx]; omega_safe
         rw [hsh]
         have heq_t :
             ((biasedLimbInner rWin.1 i : ℝ) / (2 : ℝ) ^ 64 : ℂ) *
@@ -3201,8 +3206,8 @@ lemma convInnerSeed_eval_bound (aTwos ma bTwos mb mkeep extraDiv : ℕ)
                 Complex.exp (((((i : ℤ) - (mc : ℤ) : ℤ) : ℝ) / 8 * y : ℝ) * Complex.I)) /
               ((extraDiv : ℂ) * (2 : ℂ) ^ 64)‖ ≤
           (sLo : ℝ) / ((extraDiv * sf : ℕ) : ℝ) / (2 : ℝ) ^ 64 := by
-        dsimp [sLo]
-        rw [hs1, Finset.sum_div, norm_div]
+        dsimp only [sLo]
+        rw [hs1, div_right_comm _ ((extraDiv * sf : ℕ) : ℝ) ((2 : ℝ) ^ 64), norm_div]
         have hnorm_den : ‖((extraDiv : ℂ) * (2 : ℂ) ^ 64)‖ = ((extraDiv * sf : ℕ) : ℝ) := by
           rw [norm_mul, Complex.norm_natCast, norm_pow, Complex.norm_ofNat]
           push_cast [hsf_r]; rfl
@@ -3215,19 +3220,19 @@ lemma convInnerSeed_eval_bound (aTwos ma bTwos mb mkeep extraDiv : ℕ)
           Real.norm_eq_abs, norm_pow, Complex.norm_ofNat]
         refine div_le_div_of_nonneg_right ?_ (by positivity)
         have hlimb : natLimb 160 (uProd &&& ((1 <<< (loIdx * 160)) - 1)) i = natLimb 160 uProd i := by
-          dsimp [natLimb]
+          dsimp only [natLimb]
           rw [Nat.shiftLeft_eq, one_mul, nat_and_two_pow_sub_one, nat_div_mod_eq_mod_mul_div,
             Nat.mod_mod_of_dvd _ (Nat.pow_dvd_pow 2 (by omega_safe : i * 160 + 160 ≤ loIdx * 160)),
             ← nat_div_mod_eq_mod_mul_div]
-        rw [hlimb]; dsimp [biasedLimbInner]; rw [← Int.cast_abs, Int.abs_eq_natAbs]; exact le_rfl
+        rw [hlimb]; dsimp only [biasedLimbInner]; rw [← Int.cast_abs, Int.abs_eq_natAbs]; exact le_rfl
       have hterm_hi :
           ‖(∑ i ∈ Finset.range loIdx,
               ((biasedLimbInner uProd (loIdx + winLen + i) : ℝ) / (2 : ℝ) ^ 64 : ℂ) *
                 Complex.exp (((((loIdx + winLen + i : ℕ) : ℤ) - (mc : ℤ) : ℤ) : ℝ) / 8 * y : ℝ) * Complex.I) /
               ((extraDiv : ℂ) * (2 : ℂ) ^ 64)‖ ≤
           (sHi : ℝ) / ((extraDiv * sf : ℕ) : ℝ) / (2 : ℝ) ^ 64 := by
-        dsimp [sHi]
-        rw [hs2, Finset.sum_div, norm_div]
+        dsimp only [sHi]
+        rw [hs2, div_right_comm _ ((extraDiv * sf : ℕ) : ℝ) ((2 : ℝ) ^ 64), norm_div]
         have hnorm_den : ‖((extraDiv : ℂ) * (2 : ℂ) ^ 64)‖ = ((extraDiv * sf : ℕ) : ℝ) := by
           rw [norm_mul, Complex.norm_natCast, norm_pow, Complex.norm_ofNat]
           push_cast [hsf_r]; rfl
@@ -3241,10 +3246,10 @@ lemma convInnerSeed_eval_bound (aTwos ma bTwos mb mkeep extraDiv : ℕ)
         refine div_le_div_of_nonneg_right ?_ (by positivity)
         have hlimb : natLimb 160 (uProd >>> ((loIdx + winLen) * 160)) i =
             natLimb 160 uProd (loIdx + winLen + i) := by
-          dsimp [natLimb]
+          dsimp only [natLimb]
           rw [nat_shiftRight_eq_div_pow, Nat.div_div_eq_div_mul, ← pow_add]
           congr 2; ring
-        rw [hlimb]; dsimp [biasedLimbInner]; rw [← Int.cast_abs, Int.abs_eq_natAbs]; exact le_rfl
+        rw [hlimb]; dsimp only [biasedLimbInner]; rw [← Int.cast_abs, Int.abs_eq_natAbs]; exact le_rfl
       have hrearr :
           (∑ i ∈ Finset.range winLen,
               ((biasedLimbInner rWin.1 i : ℝ) / (2 : ℝ) ^ 64 : ℂ) *
@@ -3317,7 +3322,7 @@ lemma addCenteredTwosInner_eval (fkeep mnt accTwos ntTwos : ℕ) (hle : mnt ≤ 
   set lkeep := 2 * fkeep + 1
   set pad := fkeep - mnt
   have hacc_lt : unbiasTwosInner fkeep accTwos < 2 ^ (lkeep * 160) := by
-    dsimp [unbiasTwosInner, lkeep]
+    dsimp only [unbiasTwosInner, lkeep]
     rw [Nat.shiftLeft_eq, one_mul, nat_and_two_pow_sub_one]
     exact Nat.mod_lt _ (by positivity)
   have hacc_eq :
@@ -3326,7 +3331,7 @@ lemma addCenteredTwosInner_eval (fkeep mnt accTwos ntTwos : ℕ) (hle : mnt ≤ 
           (natLimb 160 (unbiasTwosInner fkeep accTwos) idx : ℤ) * ((2 ^ 160 : ℕ) : ℤ) ^ idx := by
     exact_mod_cast nat_eq_sum_natLimb 160 lkeep (unbiasTwosInner fkeep accTwos) hacc_lt
   have hnt_lt_pow : unbiasTwosInner mnt ntTwos < 2 ^ (lnt * 160) := by
-    dsimp [unbiasTwosInner, lnt]
+    dsimp only [unbiasTwosInner, lnt]
     rw [Nat.shiftLeft_eq, one_mul, nat_and_two_pow_sub_one]
     exact Nat.mod_lt _ (by positivity)
   have hlimb_res : ∀ idx < lkeep,
@@ -3341,20 +3346,20 @@ lemma addCenteredTwosInner_eval (fkeep mnt accTwos ntTwos : ℕ) (hle : mnt ≤ 
         (natLimb 160 (unbiasTwosInner fkeep accTwos) k : ℤ) +
         (if pad ≤ k ∧ k < pad + lnt then biasedLimbInner (unbiasTwosInner mnt ntTwos) (k - pad) else 0) := by
       intro k hk
-      dsimp [cVal, biasedLimbInner]
+      dsimp only [cVal, biasedLimbInner]
       split_ifs with hk_in
-      · have hs := (abs_lt.mp (hsum_bd (k - pad) (by dsimp [lnt]; omega_safe))).1
-        rw [show fkeep - mnt + (k - pad) = k from by dsimp [pad]; omega_safe] at hs
-        dsimp [biasedLimbInner] at hs
+      · have hs := (abs_lt.mp (hsum_bd (k - pad) (by dsimp only [lnt]; omega_safe))).1
+        rw [show fkeep - mnt + (k - pad) = k from by dsimp only [pad]; omega_safe] at hs
+        dsimp only [biasedLimbInner] at hs
         omega_safe
       · omega_safe
     have hc_lt : ∀ k < lkeep, cVal k < 2 ^ 160 := by
       intro k hk
       have hc := hc_cast k hk
       split_ifs at hc with hk_in
-      · have hs := (abs_lt.mp (hsum_bd (k - pad) (by dsimp [lnt]; omega_safe))).2
-        rw [show fkeep - mnt + (k - pad) = k from by dsimp [pad]; omega_safe] at hs
-        dsimp [biasedLimbInner] at hs
+      · have hs := (abs_lt.mp (hsum_bd (k - pad) (by dsimp only [lnt]; omega_safe))).2
+        rw [show fkeep - mnt + (k - pad) = k from by dsimp only [pad]; omega_safe] at hs
+        dsimp only [biasedLimbInner] at hs
         omega_safe
       · have hlt := hacc_bd k hk
         omega_safe
@@ -3362,13 +3367,13 @@ lemma addCenteredTwosInner_eval (fkeep mnt accTwos ntTwos : ℕ) (hle : mnt ≤ 
     set M := 2 ^ (lkeep * 160)
     have htarget_lt : target < 2 ^ (lkeep * 160) := sum_lt_pow_mul 160 lkeep cVal hc_lt
     have hu_res_lt : unbiasTwosInner fkeep res.2 < 2 ^ (lkeep * 160) := by
-      dsimp [unbiasTwosInner, lkeep]
+      dsimp only [unbiasTwosInner, lkeep]
       rw [Nat.shiftLeft_eq, one_mul, nat_and_two_pow_sub_one]
       exact Nat.mod_lt _ (by positivity)
     have hmod_eq : (unbiasTwosInner fkeep res.2 : ℤ) ≡ (target : ℤ) [ZMOD ((2 ^ (lkeep * 160) : ℕ) : ℤ)] := by
       rw [← hres]
       simp only [addCenteredTwos160CPS, withStrictNat_eq, withStrictBool_eq]
-      dsimp [unbiasTwosInner]
+      dsimp only [unbiasTwosInner]
       simp only [repLimbMaskStrict_eq, Nat.shiftLeft_eq, one_mul, nat_and_two_pow_sub_one]
       have hbias_nt : repLimbMask lnt 160 (2 ^ 158) =
           ∑ k ∈ Finset.range lnt, (2 ^ 158) * (2 ^ 160) ^ k :=
@@ -3380,7 +3385,7 @@ lemma addCenteredTwosInner_eval (fkeep mnt accTwos ntTwos : ℕ) (hle : mnt ≤ 
           (unbiasTwosInner fkeep accTwos : ℤ) +
             ((unbiasTwosInner mnt ntTwos : ℤ) - (repLimbMask lnt 160 (2 ^ 158) : ℤ)) *
               ((2 ^ (pad * 160) : ℕ) : ℤ) := by
-        dsimp [target]
+        dsimp only [target]
         rw [Nat.cast_sum]
         have h1 : (∑ k ∈ Finset.range lkeep, (cVal k : ℤ) * ((2 ^ 160 : ℕ) : ℤ) ^ k) =
             (∑ k ∈ Finset.range lkeep,
@@ -3412,7 +3417,7 @@ lemma addCenteredTwosInner_eval (fkeep mnt accTwos ntTwos : ℕ) (hle : mnt ≤ 
               simp only [hk.2, ↓reduceIte, Nat.add_sub_cancel' hk.2.1])
         rw [hfilt, hnt_eq, hbias_nt, Nat.cast_sum, ← Finset.sum_sub_distrib, Finset.sum_mul]
         refine Finset.sum_congr rfl fun i _ => ?_
-        dsimp [biasedLimbInner]
+        dsimp only [biasedLimbInner]
         have hpow_p : ((2 ^ (pad * 160) : ℕ) : ℤ) = ((2 ^ 160 : ℕ) : ℤ) ^ pad := by
           rw [← pow_mul, mul_comm 160 pad]; push_cast; rfl
         rw [hpow_p, pow_add]; push_cast; ring
@@ -3424,7 +3429,7 @@ lemma addCenteredTwosInner_eval (fkeep mnt accTwos ntTwos : ℕ) (hle : mnt ≤ 
       have hpow_le_M : 2 ^ (lnt * 160) * 2 ^ (pad * 160) ≤ M := by
         rw [← pow_add, ← Nat.add_mul]
         refine Nat.pow_le_pow_right (by decide) ?_
-        dsimp [lnt, pad, lkeep]; omega_safe
+        dsimp only [lnt, pad, lkeep]; omega_safe
       have hsub_le_acc : repLimbMask lnt 160 (2 ^ 158) * 2 ^ (pad * 160) ≤
           accTwos + uNt * 2 ^ (pad * 160) + M :=
         calc repLimbMask lnt 160 (2 ^ 158) * 2 ^ (pad * 160)
@@ -3438,7 +3443,7 @@ lemma addCenteredTwosInner_eval (fkeep mnt accTwos ntTwos : ℕ) (hle : mnt ≤ 
             (target : ℤ) [ZMOD (M : ℤ)] := by
         rw [htarget_z]
         have huAcc_def : (uAcc : ℤ) ≡ (accTwos : ℤ) + (repLimbMask lkeep 160 (2 ^ 158) : ℤ) [ZMOD (M : ℤ)] := by
-          dsimp [uAcc, unbiasTwosInner]
+          dsimp only [uAcc, unbiasTwosInner]
           simp only [repLimbMaskStrict_eq, Nat.shiftLeft_eq, one_mul, nat_and_two_pow_sub_one, Int.natCast_emod]
           exact Int.mod_modEq _ _
         have h1 :
@@ -3504,7 +3509,7 @@ lemma addCenteredTwosInner_eval (fkeep mnt accTwos ntTwos : ℕ) (hle : mnt ≤ 
       rw [Finset.mem_filter] at hk
       simp only [hk.2, ↓reduceIte]
       have hidx_eq : ((k : ℤ) - (fkeep : ℤ)) = ((k - pad : ℕ) : ℤ) - (mnt : ℤ) := by
-        dsimp [pad]; omega_safe
+        dsimp only [pad]; omega_safe
       rw [hidx_eq])
 
 private lemma cauchyBound_of_lOne (aTwos ma bTwos mb : ℕ)
@@ -3541,12 +3546,12 @@ private lemma cauchyBound_of_lOne (aTwos ma bTwos mb : ℕ)
       (swarSumAbs (mkSwarSumSpec (2 * ma + 1) 160 158 10) (unbiasTwosInner ma aTwos) : ℤ) := by
     rw [ha_sum]; push_cast
     refine Finset.sum_congr rfl fun i _ => ?_
-    dsimp [biasedLimbInner]; rw [Int.abs_eq_natAbs]; norm_cast; omega_safe
+    dsimp only [biasedLimbInner]; rw [Int.abs_eq_natAbs]; norm_cast; omega_safe
   have hb_eq : (∑ j ∈ Finset.range (2 * mb + 1), |biasedLimbInner (unbiasTwosInner mb bTwos) j|) =
       (swarSumAbs (mkSwarSumSpec (2 * mb + 1) 160 158 10) (unbiasTwosInner mb bTwos) : ℤ) := by
     rw [hb_sum]; push_cast
     refine Finset.sum_congr rfl fun j _ => ?_
-    dsimp [biasedLimbInner]; rw [Int.abs_eq_natAbs]; norm_cast; omega_safe
+    dsimp only [biasedLimbInner]; rw [Int.abs_eq_natAbs]; norm_cast; omega_safe
   rw [ha_eq, hb_eq]
   exact_mod_cast hmul_lt
 
@@ -3632,7 +3637,7 @@ private lemma innerSeedWave_eval (y : ℝ) :
     unfold innerPeriodicWave sinePolyDeriv
     simp only [pow_zero, mul_one, trigPhase, Finset.sum_range_succ, Finset.range_zero,
       Finset.sum_empty, zero_add]
-    dsimp [innerHarmonicFreq]
+    dsimp only [innerHarmonicFreq]
     ring_nf
   rw [hmodes, ← mul_sub, norm_mul, Complex.norm_I, one_mul, ← Complex.ofReal_sub,
     Complex.norm_real, Real.norm_eq_abs]
@@ -3674,7 +3679,7 @@ private lemma innerSeedWave_eval (y : ℝ) :
       exact this n (Finset.mem_Icc.mpr hn) hnot
     rw [← Finset.sum_subset (s₁ := activeModes) (by decide)
       (fun n hn hnot => by simp [hzero n hn hnot])]
-    dsimp [activeModes, exactAmp]
+    dsimp only [activeModes, exactAmp]
     simp only [Finset.sum_insert, Finset.mem_insert, Finset.mem_singleton, Finset.sum_singleton,
       Nat.reduceEqDiff, or_self, not_false_eq_true, ↓reduceIte, Nat.cast_one, Nat.cast_ofNat]
     ring
@@ -3690,7 +3695,7 @@ private lemma innerSeedWave_eval (y : ℝ) :
       hlim (36 + n) (by fin_cases hn <;> decide)
     rw [hval]
     fin_cases hn <;>
-      dsimp [exactAmp, innerHarmonicAmp, pengLinearCoeff, ramp8PiCoeff, pengInnerAmp] <;>
+      dsimp only [exactAmp, innerHarmonicAmp, pengLinearCoeff, ramp8PiCoeff, pengInnerAmp] <;>
       norm_num [innerZSpec, setAtIntList, roundDivSigned]
   have h10 : (∑ _n ∈ activeModes, (1 : ℝ) / (2 : ℝ) ^ 64) = 10 / (2 : ℝ) ^ 64 := by
     simp [activeModes]
@@ -3773,7 +3778,7 @@ theorem innerSeedFirst_certified (y : ℝ) :
   rcases hpure with ⟨⟨hrun_ok, he1_eq⟩, herr_eq⟩
   rw [← he1_eq, ← herr_eq]
   set sfNat : ℕ := 1 <<< 64
-  have hsf_eq : (sfNat : ℝ) = (2 : ℝ) ^ 64 := by dsimp [sfNat]; norm_num [Nat.shiftLeft_eq]
+  have hsf_eq : (sfNat : ℝ) = (2 : ℝ) ^ 64 := by dsimp only [sfNat]; norm_num [Nat.shiftLeft_eq]
   set z0 : ℂ := Complex.I * ((innerPeriodicWave y / 256 : ℝ) : ℂ)
   set Z0 : ℂ := evalLaurentInnerC 36 (unbiasTwosInner 36 innerZTwos) y
   obtain ⟨hz_err, hz_norm⟩ := innerSeedWave_eval y
@@ -3829,7 +3834,7 @@ theorem innerSeedFirst_certified (y : ℝ) :
           set F : ℂ := Complex.exp ((θ : ℂ) * Complex.I)
           set E : ℂ := evalLaurentInnerC 160 (unbiasTwosInner 160 eC) y
           have hF_sq : F * F = Complex.exp ((((2 : ℝ) * θ : ℝ) : ℂ) * Complex.I) := by
-            dsimp [F]; rw [← Complex.exp_add]; congr 1; push_cast; ring
+            dsimp only [F]; rw [← Complex.exp_add]; congr 1; push_cast; ring
           have hF_norm : ‖F‖ = 1 := Complex.norm_exp_ofReal_mul_I θ
           have hid : evalLaurentInnerC 160 (unbiasTwosInner 160 eNext) y - F * F =
               (evalLaurentInnerC 160 (unbiasTwosInner 160 eNext) y - (E * E) / (1 : ℂ)) +
@@ -3863,7 +3868,7 @@ theorem innerSeedFirst_certified (y : ℝ) :
                     exact_mod_cast hle
                   linarith [hsf_eq]
           refine (add_le_add hconv hprod).trans ?_
-          dsimp [errNext]; push_cast; rw [add_div, add_comm]
+          dsimp only [errNext]; push_cast; rw [add_div, add_comm]
         have hstep := ih eNext errNext _ (2 * θ) hsq_ok heNext_err
         have hpow_θ : (2 : ℝ) ^ r * (2 * θ) = (2 : ℝ) ^ (r + 1) * θ := by rw [pow_succ]; ring
         simpa [hpow_θ] using hstep
@@ -3890,7 +3895,7 @@ theorem innerSeedFirst_certified (y : ℝ) :
         simp only [Bool.and_eq_true, decide_eq_true_eq] at hf
         have hsum_le : sumErrT + 185 ≤ errTe + 1000 := hf.2
         have hz0_norm : ‖z0‖ ≤ 1 / 20 := by
-          dsimp [z0]
+          dsimp only [z0]
           rw [norm_mul, Complex.norm_I, one_mul, Complex.norm_real, Real.norm_eq_abs,
             abs_div, abs_of_pos (by norm_num : (0 : ℝ) < 256)]
           have hb := abs_innerPeriodicWave_le y
@@ -3899,7 +3904,7 @@ theorem innerSeedFirst_certified (y : ℝ) :
         have h185 : (1 : ℝ) / 10 ^ 17 ≤ (185 : ℝ) / (2 : ℝ) ^ 64 := by norm_num
         have hz0_exp : Complex.exp z0 =
             Complex.exp (((innerPeriodicWave y / 256 : ℝ) : ℂ) * Complex.I) := by
-          dsimp [z0]; rw [mul_comm]
+          dsimp only [z0]; rw [mul_comm]
         have hacc_cexp :
             ‖evalLaurentInnerC 160 (unbiasTwosInner 160 acc) y -
               Complex.exp (((innerPeriodicWave y / 256 : ℝ) : ℂ) * Complex.I)‖ ≤
@@ -3937,7 +3942,7 @@ theorem innerSeedFirst_certified (y : ℝ) :
         simp only [Bool.and_eq_true, decide_eq_true_eq] at hflags
         rcases hflags with ⟨_, ⟨⟨⟨⟨⟨⟨⟨hgTW, hw1_mul⟩, hgC⟩, hgA⟩, hw1A_lt⟩, hgN⟩, hw1N_lt⟩, hgAdd⟩
         have hmNt_le : mNt ≤ 160 := by
-          dsimp [mNt, cRes, convInnerSeedCPS]; split_ifs <;> omega_safe
+          dsimp only [mNt, cRes, convInnerSeedCPS]; split_ifs <;> omega_safe
         have hgTW_pair : swarGuardOk (mkSwarSumSpec (2 * mTerm + 1) 160 158 10)
             (unbiasTwosInner mTerm term) = true ∧
             swarSumAbs (mkSwarSumSpec (2 * mTerm + 1) 160 158 10)
@@ -3951,7 +3956,7 @@ theorem innerSeedFirst_certified (y : ℝ) :
           simpa [hgTW_pair.2] using sumAbsTwosInner_norm_le (m := mTerm) (polyTwos := term)
             (by omega_safe) (by omega_safe) hgTW_pair.1 y
         have hconv := convInnerSeed_eval_bound term mTerm innerZTwos 36 160 m
-          (by omega_safe) (by decide) (by omega_safe) (by dsimp [mNt] at hmNt_le; split_ifs <;> omega_safe)
+          (by omega_safe) (by decide) (by omega_safe) (by dsimp only [mNt] at hmNt_le; split_ifs <;> omega_safe)
           (by split_ifs <;> omega_safe)
           (cauchyBound_of_lOne term mTerm innerZTwos 36 (by omega_safe) (by decide) hgTW_pair.1 hgZ_pair.1
             (by rw [hgTW_pair.2, hgZ_pair.2]; exact hw1_mul))
@@ -3968,7 +3973,7 @@ theorem innerSeedFirst_certified (y : ℝ) :
               Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero _)
             have hne2 : ((m : ℂ)) ≠ 0 := Nat.cast_ne_zero.mpr (by omega_safe)
             have hm_cast : ((((m - 1) + 1 : ℕ) : ℂ)) = (m : ℂ) := by congr 1; omega_safe
-            dsimp [T]; push_cast; rw [hm_cast]; field_simp [hne1, hne2]
+            dsimp only [T]; push_cast; rw [hm_cast]; field_simp [hne1, hne2]
           rw [hpow_m]
           have hid : evalLaurentInnerC mNt (unbiasTwosInner mNt nt) y - (T * z0) / (m : ℂ) =
               (evalLaurentInnerC mNt (unbiasTwosInner mNt nt) y - (Eterm * Z0) / (m : ℂ)) +
@@ -4030,7 +4035,7 @@ theorem innerSeedFirst_certified (y : ℝ) :
               (eS : ℝ) / (2 : ℝ) ^ 64 := by
             simpa [nt, mNt, eS, cRes] using hconv
           refine (add_le_add hconv' hrem_bd).trans ?_
-          dsimp [errT']; push_cast; rw [add_div, add_comm]
+          dsimp only [errT']; push_cast; rw [add_div, add_comm]
         -- Centered addition `acc' = acc + nt`:
         have hgA_pair : swarGuardOk (mkSwarSumSpec 321 160 158 10) (unbiasTwosInner 160 acc) = true ∧
             swarSumAbs (mkSwarSumSpec 321 160 158 10) (unbiasTwosInner 160 acc) = w1A := by
@@ -4055,12 +4060,12 @@ theorem innerSeedFirst_certified (y : ℝ) :
               rw [← hgA_pair.2, hacc_abs]
               have hmem : 160 - mNt + i ∈ Finset.range 321 := Finset.mem_range.mpr (by omega_safe)
               have hle := Finset.single_le_sum (fun _ _ => Nat.zero_le _) hmem
-              dsimp [biasedLimbInner]; omega_safe
+              dsimp only [biasedLimbInner]; omega_safe
             have h2 : (biasedLimbInner (unbiasTwosInner mNt nt) i).natAbs ≤ w1N := by
               rw [← hgN_pair.2, hnt_abs]
               have hmem : i ∈ Finset.range (2 * mNt + 1) := Finset.mem_range.mpr hi
               have hle := Finset.single_le_sum (fun _ _ => Nat.zero_le _) hmem
-              dsimp [biasedLimbInner]; omega_safe
+              dsimp only [biasedLimbInner]; omega_safe
             have htri_z := abs_add_le
               (biasedLimbInner (unbiasTwosInner 160 acc) (160 - mNt + i))
               (biasedLimbInner (unbiasTwosInner mNt nt) i)
@@ -4101,7 +4106,7 @@ theorem innerSeedFirst_certified (y : ℝ) :
       refine Finset.sum_eq_zero fun idx hidx => ?_
       rw [Finset.mem_range] at hidx
       have hlimb : biasedLimbInner (unbiasTwosInner 160 0) idx = 0 := by
-        dsimp [unbiasTwosInner, biasedLimbInner]
+        dsimp only [unbiasTwosInner, biasedLimbInner]
         simp only [zero_add, repLimbMaskStrict_eq, Nat.shiftLeft_eq, one_mul, nat_and_two_pow_sub_one]
         have hbias_eq := repLimbMask_eq_sum 321 160 (2 ^ 158) (by decide) (by decide)
         have hbias_lt : repLimbMask 321 160 (2 ^ 158) < 2 ^ (321 * 160) := by
@@ -4112,7 +4117,7 @@ theorem innerSeedFirst_certified (y : ℝ) :
       rw [hlimb]; simp
     have h0_limbs : ∀ idx < 321, natLimb 160 (unbiasTwosInner 160 0) idx < 2 ^ 159 := by
       intro idx hidx
-      dsimp [unbiasTwosInner]
+      dsimp only [unbiasTwosInner]
       simp only [zero_add, repLimbMaskStrict_eq, Nat.shiftLeft_eq, one_mul, nat_and_two_pow_sub_one]
       have hbias_eq := repLimbMask_eq_sum 321 160 (2 ^ 158) (by decide) (by decide)
       have hbias_lt : repLimbMask 321 160 (2 ^ 158) < 2 ^ (321 * 160) := by
@@ -4166,21 +4171,21 @@ private lemma testBit_repLimbMask_rev (E w d b : ℕ) (hw : 0 < w) (hE : E ≤ 1
   set blockW := 2 * hbBits
   set mHalf := (1 <<< hbBits) - 1
   have hhalf_pos : 0 < halfLimbs := by
-    dsimp [halfLimbs]; rw [Nat.shiftLeft_eq, one_mul]; positivity
+    dsimp only [halfLimbs]; rw [Nat.shiftLeft_eq, one_mul]; positivity
   have hhb_pos : 0 < hbBits := Nat.mul_pos hhalf_pos hw
-  have hbw_pos : 0 < blockW := by dsimp [blockW]; omega_safe
+  have hbw_pos : 0 < blockW := by dsimp only [blockW]; omega_safe
   have hcnt : numBlocks < 65536 := by
-    dsimp [numBlocks]; rw [Nat.shiftLeft_eq, one_mul]
+    dsimp only [numBlocks]; rw [Nat.shiftLeft_eq, one_mul]
     exact lt_of_le_of_lt (Nat.pow_le_pow_right (by decide) (by omega_safe)) (by decide)
   have hm_lt : mHalf < 2 ^ blockW := by
-    dsimp [mHalf, blockW]; rw [Nat.shiftLeft_eq, one_mul]
+    dsimp only [mHalf, blockW]; rw [Nat.shiftLeft_eq, one_mul]
     have h1 : 1 ≤ 2 ^ hbBits := Nat.one_le_pow _ _ (by decide)
     have h2 : 2 ^ hbBits < 2 ^ (2 * hbBits) := Nat.pow_lt_pow_right (by decide) (by omega_safe)
     omega_safe
   rw [repLimbMaskStrict_eq, repLimbMask_eq_sum numBlocks blockW mHalf hcnt hm_lt,
     sum_mul_pow_testBit blockW hbw_pos numBlocks _ (fun _ _ => hm_lt)]
   have hmul : numBlocks * blockW = 2 ^ (E + 1) * w := by
-    dsimp [numBlocks, blockW, hbBits, halfLimbs]
+    dsimp only [numBlocks, blockW, hbBits, halfLimbs]
     rw [Nat.shiftLeft_eq, Nat.shiftLeft_eq, one_mul, one_mul]
     calc 2 ^ (E - d) * (2 * (2 ^ d * w))
         = (2 ^ (E - d) * 2 ^ d * 2) * w := by ring
@@ -4190,13 +4195,13 @@ private lemma testBit_repLimbMask_rev (E w d b : ℕ) (hw : 0 < w) (hE : E ≤ 1
     rw [Nat.div_lt_iff_lt_mul hbw_pos]; linarith
   simp only [hdiv_lt, decide_true, Bool.true_and]
   have hm_tb : mHalf.testBit (b % blockW) = decide (b % blockW < hbBits) := by
-    dsimp [mHalf]; rw [Nat.shiftLeft_eq, one_mul, Nat.testBit_two_pow_sub_one]
+    dsimp only [mHalf]; rw [Nat.shiftLeft_eq, one_mul, Nat.testBit_two_pow_sub_one]
   rw [hm_tb]
   have hw_rem : b % w < w := Nat.mod_lt b hw
-  have hbw_eq : blockW = (2 * halfLimbs) * w := by dsimp [blockW, hbBits]; ring
+  have hbw_eq : blockW = (2 * halfLimbs) * w := by dsimp only [blockW, hbBits]; ring
   have hdiv_mod : b % blockW = ((b / w) % (2 * halfLimbs)) * w + b % w := by
     have hhalf_pos' : 0 < 2 * halfLimbs := by
-      dsimp [halfLimbs]; rw [Nat.shiftLeft_eq, one_mul]; positivity
+      dsimp only [halfLimbs]; rw [Nat.shiftLeft_eq, one_mul]; positivity
     have hbw : b = (b / w) * w + b % w := (Nat.div_add_mod b w).symm
     have hdm := (Nat.div_add_mod (b / w) (2 * halfLimbs)).symm
     have hlt_mod : ((b / w) % (2 * halfLimbs)) * w + b % w < (2 * halfLimbs) * w := by
@@ -4206,7 +4211,7 @@ private lemma testBit_repLimbMask_rev (E w d b : ℕ) (hw : 0 < w) (hE : E ≤ 1
         (((b / w) % (2 * halfLimbs)) * w + b % w) + ((b / w) / (2 * halfLimbs)) * ((2 * halfLimbs) * w) by ring,
       Nat.add_mul_mod_self_right, Nat.mod_eq_of_lt hlt_mod]
   have hlt_iff : b % blockW < hbBits ↔ (b / w) % (2 * halfLimbs) < halfLimbs := by
-    rw [hdiv_mod]; dsimp [hbBits]
+    rw [hdiv_mod]; dsimp only [hbBits]
     constructor <;> intro h
     · by_contra hge
       have hle : halfLimbs ≤ (b / w) % (2 * halfLimbs) := Nat.le_of_not_lt hge
@@ -4215,7 +4220,7 @@ private lemma testBit_repLimbMask_rev (E w d b : ℕ) (hw : 0 < w) (hE : E ≤ 1
       nlinarith [Nat.mul_le_mul_right w hle]
   have htb_d : (b / w).testBit d = decide (halfLimbs ≤ (b / w) % (2 * halfLimbs)) := by
     rw [Nat.testBit_eq_decide_div_mod_eq, show 2 ^ d = halfLimbs from by
-      dsimp [halfLimbs]; rw [Nat.shiftLeft_eq, one_mul]]
+      dsimp only [halfLimbs]; rw [Nat.shiftLeft_eq, one_mul]]
     have hmod2 : (b / w) % (2 * halfLimbs) =
         ((b / w) / halfLimbs % 2) * halfLimbs + (b / w) % halfLimbs := by
       calc (b / w) % (2 * halfLimbs)
@@ -4252,9 +4257,9 @@ private lemma revButterflyOne_sound (E w d u : ℕ) (hw : 0 < w) (hE : E ≤ 12)
   intro hb comb out
   set N := 2 ^ (E + 1)
   have hpow : 1 <<< d = 2 ^ d := by rw [Nat.shiftLeft_eq, one_mul]
-  have hhb_pos : 0 < hb := by dsimp [hb]; rw [hpow]; positivity
+  have hhb_pos : 0 < hb := by dsimp only [hb]; rw [hpow]; positivity
   have hcomb_lt : comb < 2 ^ (N * w) := by
-    dsimp [comb]
+    dsimp only [comb]
     have hcnt : 1 <<< (E - d) < 65536 := by
       rw [Nat.shiftLeft_eq, one_mul]
       exact lt_of_le_of_lt (Nat.pow_le_pow_right (by decide) (by omega_safe)) (by decide)
@@ -4267,7 +4272,7 @@ private lemma revButterflyOne_sound (E w d u : ℕ) (hw : 0 < w) (hE : E ≤ 12)
     have hsum_lt := sum_lt_pow_mul (2 * hb) (1 <<< (E - d)) (fun _ => (1 <<< hb) - 1)
       (fun _ _ => hval_lt)
     have hmul : (1 <<< (E - d)) * (2 * hb) = N * w := by
-      dsimp [hb, N]; rw [Nat.shiftLeft_eq, hpow, one_mul]
+      dsimp only [hb, N]; rw [Nat.shiftLeft_eq, hpow, one_mul]
       calc 2 ^ (E - d) * (2 * (2 ^ d * w))
           = 2 ^ (E - d + d + 1) * w := by rw [← pow_add, ← pow_succ]; ring
         _ = 2 ^ (E + 1) * w := by congr 2; omega_safe
@@ -4302,7 +4307,7 @@ private lemma revButterflyOne_sound (E w d u : ℕ) (hw : 0 < w) (hE : E ≤ 12)
       · have h1 := testBit_repLimbMask_rev E w d b hw hE hd hlt
         have h2 := testBit_repLimbMask_rev E w d (b - hb) hw hE hd (by omega_safe)
         have hdiv : (b - hb) / w = b / w - 2 ^ d := by
-          dsimp [hb]; rw [hpow, mul_comm (2 ^ d) w, Nat.sub_mul_div]
+          dsimp only [hb]; rw [hpow, mul_comm (2 ^ d) w, Nat.sub_mul_div]
         have hle : 2 ^ d ≤ b / w := by
           rw [Nat.le_div_iff_mul_le hw]; simpa [hb, hpow] using hge
         rw [h1, h2, hdiv, testBit_sub_pow_two_self d (b / w) hle]
@@ -4312,7 +4317,7 @@ private lemma revButterflyOne_sound (E w d u : ℕ) (hw : 0 < w) (hE : E ≤ 12)
         Nat.testBit_lt_two_pow (lt_of_lt_of_le hcomb_lt (Nat.pow_le_pow_right (by decide) (by omega_safe)))
       simp [hcomb_b]
   have hout_eq : out = (((u &&& comb) <<< hb) ||| ((u >>> hb) &&& comb)) :=
-    (Nat.add_eq_or_of_and_eq_zero hdisj).symm
+    nat_add_eq_or_of_and_eq_zero hdisj
   have hbit_ge : ∀ b, N * w ≤ b → out.testBit b = false := by
     intro b hb_ge
     rw [hout_eq, Nat.testBit_or, Nat.testBit_shiftLeft, Nat.testBit_and, Nat.testBit_and]
@@ -4323,7 +4328,7 @@ private lemma revButterflyOne_sound (E w d u : ℕ) (hw : 0 < w) (hE : E ≤ 12)
       · have hcomb_sub := testBit_repLimbMask_rev E w d (b - hb) hw hE hd hsub_lt
         have hdiv_ge : N - 2 ^ d ≤ (b - hb) / w := by
           rw [Nat.le_div_iff_mul_le hw, Nat.sub_mul]
-          dsimp [hb] at hge ⊢; rw [← hpow]; omega_safe
+          dsimp only [hb] at hge ⊢; rw [← hpow]; omega_safe
         have hdiv_lt : (b - hb) / w < N := (Nat.div_lt_iff_lt_mul hw).mpr hsub_lt
         rw [hcomb_sub, hhigh_tb _ hdiv_ge hdiv_lt]
         simp [hge, hcomb_b]
@@ -4347,15 +4352,15 @@ private lemma revButterflyOne_sound (E w d u : ℕ) (hw : 0 < w) (hE : E ≤ 12)
   have hcomb_b := testBit_repLimbMask_rev E w d b hw hE hd hb_lt
   cases htb : (b / w).testBit d
   · have hxor : (b / w) ^^^ (1 <<< d) = b / w + (1 <<< d) := by
-      rw [hpow, Nat.xor_eq_add_of_testBit_eq_false htb]
+      rw [hpow, nat_xor_two_pow_eq_add htb]
     have hidx_eq : (((b / w) ^^^ (1 <<< d)) * w + b % w) = b + hb := by
-      rw [hxor, Nat.add_mul]; have := Nat.div_add_mod b w; dsimp [hb]; omega_safe
+      rw [hxor, Nat.add_mul]; have := Nat.div_add_mod b w; dsimp only [hb]; omega_safe
     rw [hidx_eq, hcomb_b, htb]
     simp only [Bool.not_false, Bool.and_true, decide_eq_true_eq]
     by_cases hge : hb ≤ b
     · have hcomb_sub := testBit_repLimbMask_rev E w d (b - hb) hw hE hd (by omega_safe)
       have hdiv_sub : (b - hb) / w = b / w - 2 ^ d := by
-        dsimp [hb]; rw [hpow, mul_comm (2 ^ d) w, Nat.sub_mul_div]
+        dsimp only [hb]; rw [hpow, mul_comm (2 ^ d) w, Nat.sub_mul_div]
       have hle : 2 ^ d ≤ b / w := by
         rw [Nat.le_div_iff_mul_le hw]; simpa [hb, hpow] using hge
       rw [hcomb_sub, hdiv_sub, testBit_sub_pow_two_self d (b / w) hle, htb]
@@ -4366,21 +4371,24 @@ private lemma revButterflyOne_sound (E w d u : ℕ) (hw : 0 < w) (hE : E ≤ 12)
       have htb_f : (b / w).testBit d = false := Nat.testBit_lt_two_pow (by omega_safe)
       rw [htb_f] at htb; cases htb
     have hge : hb ≤ b := by
-      dsimp [hb]; rw [hpow]; exact (Nat.le_div_iff_mul_le hw).mp hge_div
+      dsimp only [hb]; rw [hpow]; exact (Nat.le_div_iff_mul_le hw).mp hge_div
     have htb_sub : (b / w - 2 ^ d).testBit d = false := by
       rw [testBit_sub_pow_two_self d (b / w) hge_div, htb]; rfl
     have hxor : (b / w) ^^^ (1 <<< d) = b / w - (1 <<< d) := by
       rw [hpow]
-      have hadd := Nat.xor_eq_add_of_testBit_eq_false htb_sub
+      have hadd := nat_xor_two_pow_eq_add htb_sub
+      have hxc : ∀ (x y : ℕ), (x ^^^ y) ^^^ y = x := fun x y => by
+        apply Nat.eq_of_testBit_eq; intro i
+        rw [Nat.testBit_xor, Nat.testBit_xor]; cases x.testBit i <;> cases y.testBit i <;> rfl
       have h1 : ((b / w - 2 ^ d) ^^^ 2 ^ d) ^^^ 2 ^ d = (b / w - 2 ^ d + 2 ^ d) ^^^ 2 ^ d := by
         rw [hadd]
-      rw [Nat.xor_cancel_right, Nat.sub_add_cancel hge_div] at h1
+      rw [hxc, Nat.sub_add_cancel hge_div] at h1
       exact h1.symm
     have hidx_eq : (((b / w) ^^^ (1 <<< d)) * w + b % w) = b - hb := by
-      rw [hxor, Nat.sub_mul]; have := Nat.div_add_mod b w; dsimp [hb]; omega_safe
+      rw [hxor, Nat.sub_mul]; have := Nat.div_add_mod b w; dsimp only [hb]; omega_safe
     have hcomb_sub := testBit_repLimbMask_rev E w d (b - hb) hw hE hd (by omega_safe)
     have hdiv_sub : (b - hb) / w = b / w - 2 ^ d := by
-      dsimp [hb]; rw [hpow, mul_comm (2 ^ d) w, Nat.sub_mul_div]
+      dsimp only [hb]; rw [hpow, mul_comm (2 ^ d) w, Nat.sub_mul_div]
     rw [hidx_eq, hcomb_b, htb, hcomb_sub, hdiv_sub, htb_sub]
     simp [hge]
 
@@ -4462,7 +4470,7 @@ lemma applyRevInnerModes_eq (u i : ℕ) (hu : u < 2 ^ (512 * 160)) (hi : i < 512
             congr 1
             have h1 : 2 ^ rem - 1 + 2 ^ rem = 2 ^ (rem + 1) - 1 := by rw [pow_succ]; omega_safe
             rw [← h1]
-            exact (Nat.xor_eq_add_of_testBit_eq_false
+            exact (nat_xor_two_pow_eq_add
               (Nat.testBit_lt_two_pow (Nat.sub_lt (by positivity) (by decide)))).symm
           rw [hxor_eq]
         · have hr1 : natLimb 160 _ (j ^^^ (2 ^ rem - 1)) < 2 ^ r :=
@@ -4487,7 +4495,7 @@ lemma applyRevInnerHermite_eq (u i : ℕ) (hu : u < 2 ^ (1472 * 192)) (hi : i < 
         intro v _ _ j _
         simp only [mkRev2048Steps192.go, applyRev2048To1472_192, Nat.pow_zero, Nat.sub_self,
           Nat.xor_zero]
-        dsimp [natLimb]
+        dsimp only [natLimb]
         rw [nat_shiftRight_eq_div_pow, Nat.div_div_eq_div_mul, ← pow_add]
         congr 2; ring
     | succ rem ih =>
@@ -4521,7 +4529,7 @@ lemma applyRevInnerHermite_eq (u i : ℕ) (hu : u < 2 ^ (1472 * 192)) (hi : i < 
             congr 1
             have h1 : 2 ^ rem - 1 + 2 ^ rem = 2 ^ (rem + 1) - 1 := by rw [pow_succ]; omega_safe
             rw [← h1]
-            exact (Nat.xor_eq_add_of_testBit_eq_false
+            exact (nat_xor_two_pow_eq_add
               (Nat.testBit_lt_two_pow (Nat.sub_lt (by positivity) (by decide)))).symm
           rw [hxor_eq]
         · have hr1 : natLimb 192 _ _ < 2 ^ r :=
@@ -4717,7 +4725,7 @@ private lemma comb_extract_quad_stream (pAl c : ℕ) (hc : c < 4) :
     have hq_lt : q' < 368 := (Nat.div_lt_iff_lt_mul (by decide)).mpr hb
     have hr_lt : r < 272 := Nat.mod_lt b (by decide)
     have hb_eq : b = q' * 272 + r := by
-      dsimp [q', r]; rw [Nat.mul_comm]; exact (Nat.div_add_mod b 272).symm
+      dsimp only [q', r]; rw [Nat.mul_comm]; exact (Nat.div_add_mod b 272).symm
     rw [hb_eq,
       sum_mul_pow_testBit 272 (by decide) 368 _ (fun _ _ => by decide) q' r hr_lt,
       sum_mul_pow_testBit 272 (by decide) 368 _ hlimb_lt q' r hr_lt]
@@ -4785,7 +4793,7 @@ private lemma splitRow_quad_sound (qMin : ℕ) (hqMin : qMin ≤ 368) (row : ℕ
     set qLo := rLo / 4
     set rem4 := rLo % 4
     have hqMin_le : qMin ≤ qLo := by rwa [hqLo_eq] at hok
-    have hqLo_le : qLo ≤ 368 := by dsimp [qLo]; omega_safe
+    have hqLo_le : qLo ≤ 368 := by dsimp only [qLo]; omega_safe
     set pAl := p68 <<< (68 * rem4)
     have hstream_raw :
         quadStreamNat c
@@ -4802,7 +4810,7 @@ private lemma splitRow_quad_sound (qMin : ℕ) (hqMin : qMin ≤ 368) (row : ℕ
     have hpAl_limb : ∀ q' < 368,
         natLimb 68 pAl (4 * q' + c) = lookupGaussRowPacked (rLo, p68) (4 * (qLo + q') + c) := by
       intro q' _
-      have hrLo_split : rLo = 4 * qLo + rem4 := by dsimp [qLo, rem4]; omega_safe
+      have hrLo_split : rLo = 4 * qLo + rem4 := by dsimp only [qLo, rem4]; omega_safe
       unfold lookupGaussRowPacked
       dsimp only
       by_cases hlt : 4 * (qLo + q') + c < rLo
@@ -4812,7 +4820,7 @@ private lemma splitRow_quad_sound (qMin : ℕ) (hqMin : qMin ≤ 368) (row : ℕ
         intro r
         by_cases hr : r < 68
         · rw [natLimb_testBit_gen 68 pAl _ r hr]
-          dsimp [pAl]; rw [Nat.testBit_shiftLeft]
+          dsimp only [pAl]; rw [Nat.testBit_shiftLeft]
           have hbit_lt : (4 * q' + c) * 68 + r < 68 * rem4 := by nlinarith
           simp [Nat.not_le.mpr hbit_lt]
         · rw [Nat.testBit_lt_two_pow
@@ -4824,7 +4832,7 @@ private lemma splitRow_quad_sound (qMin : ℕ) (hqMin : qMin ≤ 368) (row : ℕ
         intro r
         by_cases hr : r < 68
         · rw [natLimb_testBit_gen 68 pAl _ r hr, natLimb_testBit_gen 68 p68 _ r hr]
-          dsimp [pAl]; rw [Nat.testBit_shiftLeft]
+          dsimp only [pAl]; rw [Nat.testBit_shiftLeft]
           have hge_bit : 68 * rem4 ≤ (4 * q' + c) * 68 + r := by nlinarith
           simp only [hge_bit, decide_true, Bool.true_and]
           congr 1; omega_safe
@@ -4862,7 +4870,7 @@ private lemma splitRow_quad_sound (qMin : ℕ) (hqMin : qMin ≤ 368) (row : ℕ
             lookupGaussRowPacked (rLo, p68) (4 * (qMin + j) + c) * (2 ^ 272) ^ j = 0 := by
         refine Finset.sum_eq_zero fun j hj => ?_
         have hj_lt := Finset.mem_range.mp hj
-        have hlt_rLo : 4 * (qMin + j) + c < rLo := by dsimp [qLo] at hj_lt ⊢; omega_safe
+        have hlt_rLo : 4 * (qMin + j) + c < rLo := by dsimp only [qLo] at hj_lt ⊢; omega_safe
         unfold lookupGaussRowPacked; simp [hlt_rLo]
       rw [hzero_lo, zero_add, Finset.sum_mul]
       refine Finset.sum_congr rfl fun q' _ => ?_
@@ -4878,7 +4886,7 @@ private lemma splitRow_quad_sound (qMin : ℕ) (hqMin : qMin ≤ 368) (row : ℕ
         ∑ q ∈ Finset.range qMin, lookupGaussRowPacked (rLo, p68) (4 * q + c) * (2 ^ 272) ^ q = 0 := by
       refine Finset.sum_eq_zero fun q hq => ?_
       have hq_lt := Finset.mem_range.mp hq
-      have hlt_rLo : 4 * q + c < rLo := by dsimp [qLo] at hqMin_le; omega_safe
+      have hlt_rLo : 4 * q + c < rLo := by dsimp only [qLo] at hqMin_le; omega_safe
       unfold lookupGaussRowPacked; simp [hlt_rLo]
     rw [hzero_pre, zero_add, Finset.sum_mul]
     refine Finset.sum_congr rfl fun j _ => ?_
@@ -5169,7 +5177,7 @@ private lemma popGroup_sound (lookupFn : ℕ → ℕ × ℕ) (xs : List (ℕ × 
   have hsh_pow : ∀ s : ℕ, (s <<< (qMin * 272)) = s * (2 ^ 272) ^ qMin := by
     intro s; rw [Nat.shiftLeft_eq, mul_comm qMin 272, pow_mul]
   have hcap_eq : cap = 2 ^ ((chLen - 2) * 272 + 68) := by
-    dsimp [cap]; rw [Nat.shiftLeft_eq, one_mul]
+    dsimp only [cap]; rw [Nat.shiftLeft_eq, one_mul]
   refine ⟨?_, ?_, ?_, ?_, ?_⟩
   · refine ⟨qMin, chLen, hqMin, hchLen_ge, hqsum_le, rfl, rfl, rfl,
       by simp [Nat.shiftLeft_eq], fun c hcIdx => ?_⟩
@@ -5385,7 +5393,7 @@ private lemma mkInnerFastStage_tiles_sound (mBuf depthL e1Twos321 : ℕ) :
   have hmk_eq : ∀ {α : Type} (f : InnerPowerStage → α),
       mkInnerPowerStageCPS mBuf depthL e1Twos321 f = f base0 := by
     intro α f
-    dsimp [base0, mkInnerPowerStageCPS]
+    dsimp only [base0, mkInnerPowerStageCPS]
     simp only [withStrictNat_eq]
   rw [hmk_eq]
   simp only [withStrictNat_eq, withStrictBool_eq, withStrictSwarSumSpec_eq,
@@ -5691,7 +5699,7 @@ private lemma peelRevTree_sound (eChBits oChBits : ℕ) (he : 0 < eChBits) (ho :
           biasedLimbInner uHiMid t = biasedLimbInner uHi (2 ^ d + t) ∧
           biasedLimbInner uLoMid t = biasedLimbInner uLo (2 ^ d + t) := by
         intro t
-        dsimp [biasedLimbInner]
+        dsimp only [biasedLimbInner]
         rw [hHiM, hLoM, natLimb_div_pow_mul, natLimb_div_pow_mul]
         exact ⟨rfl, rfl⟩
       have h2 := ih uHiMid uLoMid (fun t ht => by
@@ -5712,7 +5720,7 @@ private lemma peelRevTree_sound (eChBits oChBits : ℕ) (he : 0 < eChBits) (ho :
       · let cArr : ℕ → ℕ := fun t => if t < 2 ^ d then cArr1 t else cArr2 (t - 2 ^ d)
         let sArr : ℕ → ℕ := fun t => if t < 2 ^ d then sArr1 t else sArr2 (t - 2 ^ d)
         refine ⟨cArr, sArr, fun t ht => ?_, ?_, ?_⟩
-        · dsimp [cArr, sArr]
+        · dsimp only [cArr, sArr]
           by_cases hlt : t < 2 ^ d
           · simp only [hlt, ↓reduceIte]; exact hArr1 t hlt
           · simp only [hlt, ↓reduceIte]
@@ -5727,12 +5735,12 @@ private lemma peelRevTree_sound (eChBits oChBits : ℕ) (he : 0 < eChBits) (ho :
           congr 1
           · refine Finset.sum_congr rfl fun i hi => ?_
             have hi_lt := Finset.mem_range.mp hi
-            dsimp [cArr]
+            dsimp only [cArr]
             have hge : ¬(2 ^ d + 2 ^ d - 1 - i < 2 ^ d) := by omega_safe
             simp only [hge, ↓reduceIte, show 2 ^ d + 2 ^ d - 1 - i - 2 ^ d = 2 ^ d - 1 - i by omega_safe]
           · refine Finset.sum_congr rfl fun i hi => ?_
             have hi_lt := Finset.mem_range.mp hi
-            dsimp [cArr]
+            dsimp only [cArr]
             have hlt : 2 ^ d + 2 ^ d - 1 - (2 ^ d + i) < 2 ^ d := by omega_safe
             simp only [hlt, ↓reduceIte, show 2 ^ d + 2 ^ d - 1 - (2 ^ d + i) = 2 ^ d - 1 - i by omega_safe]
             rw [mul_assoc, ← pow_add, add_comm i (2 ^ d)]
@@ -5742,12 +5750,12 @@ private lemma peelRevTree_sound (eChBits oChBits : ℕ) (he : 0 < eChBits) (ho :
           congr 1
           · refine Finset.sum_congr rfl fun i hi => ?_
             have hi_lt := Finset.mem_range.mp hi
-            dsimp [sArr]
+            dsimp only [sArr]
             have hge : ¬(2 ^ d + 2 ^ d - 1 - i < 2 ^ d) := by omega_safe
             simp only [hge, ↓reduceIte, show 2 ^ d + 2 ^ d - 1 - i - 2 ^ d = 2 ^ d - 1 - i by omega_safe]
           · refine Finset.sum_congr rfl fun i hi => ?_
             have hi_lt := Finset.mem_range.mp hi
-            dsimp [sArr]
+            dsimp only [sArr]
             have hlt : 2 ^ d + 2 ^ d - 1 - (2 ^ d + i) < 2 ^ d := by omega_safe
             simp only [hlt, ↓reduceIte, show 2 ^ d + 2 ^ d - 1 - (2 ^ d + i) = 2 ^ d - 1 - i by omega_safe]
             rw [mul_assoc, ← pow_add, add_comm i (2 ^ d)]
@@ -5796,7 +5804,7 @@ private lemma addSuperProdShifted_sound (lookupFn : ℕ → ℕ × ℕ) (base : 
         (f := fun t => B t * (2 ^ grp.chBits) ^ t)
       rw [← hmat_eq] at hle
       have hpos : 0 < (2 ^ grp.chBits) ^ t := by positivity
-      exact Nat.eq_zero_of_mul_eq_zero (Nat.eq_zero_of_le_zero hle) (ne_of_gt hpos)
+      exact (mul_eq_zero.mp (Nat.eq_zero_of_le_zero hle)).resolve_right (ne_of_gt hpos)
     have hdot_zero : ∑ t ∈ Finset.range 32, A t * B t = 0 :=
       Finset.sum_eq_zero fun t ht => by rw [hB_zero t (Finset.mem_range.mp ht), mul_zero]
     rw [hdot_zero, zero_mul, add_zero]
@@ -5896,7 +5904,7 @@ private lemma contractSuperTiles_sound :
               biasedLimbInner uHi t = biasedLimbInner uHiOrig (32 * bBase + t) ∧
               biasedLimbInner uLo t = biasedLimbInner uLoOrig (32 * bBase + t) := by
             intro t
-            dsimp [biasedLimbInner]
+            dsimp only [biasedLimbInner]
             rw [huH, huL, natLimb_div_pow_mul, natLimb_div_pow_mul]
             exact ⟨rfl, rfl⟩
           have hpeel := peelRevTree_sound grpE.chBits grpO.chBits hech_pos hoch_pos 5 uHi uLo
@@ -6083,7 +6091,7 @@ private lemma mergeStreams_sound (st : InnerPowerStage)
               (∑ idx ∈ Finset.range 512, 2 ^ 72 * lookupGaussRowPacked (lookupFn idx) (4 * q + c)) : ℕ) : ℤ) := by
           push_cast
           rw [Int.toNat_of_nonneg hV_nonneg]
-          dsimp [V]
+          dsimp only [V]
           have hW_pos : ∀ idx ∈ Finset.range 512,
               ((W idx + 2 ^ 72).toNat : ℤ) = W idx + 2 ^ 72 := by
             intro idx hidx
@@ -6118,7 +6126,7 @@ private lemma mergeStreams_sound (st : InnerPowerStage)
     let fPad : ℕ → ℕ := fun q => if q < 368 then (V (4 * q + c) + 2 ^ 190).toNat else 0
     have hf_lt : ∀ q < 2 ^ 9, fPad q < 2 ^ 272 := by
       intro q _
-      dsimp [fPad]
+      dsimp only [fPad]
       split_ifs with hq
       · have hv := hV_bd (4 * q + c) (by omega_safe)
         have hlt_z : V (4 * q + c) + 2 ^ 190 < (2 ^ 272 : ℤ) := by
@@ -6132,10 +6140,10 @@ private lemma mergeStreams_sound (st : InnerPowerStage)
       have h512 : 2 ^ 9 = 368 + 144 := by decide
       rw [h512, Finset.sum_range_add]
       have hz_hi : ∑ x ∈ Finset.range 144, fPad (368 + x) * (2 ^ w) ^ (368 + x) = 0 :=
-        Finset.sum_eq_zero fun x _ => by dsimp [fPad]; simp [show ¬(368 + x < 368) by omega_safe]
+        Finset.sum_eq_zero fun x _ => by dsimp only [fPad]; simp [show ¬(368 + x < 368) by omega_safe]
       rw [hz_hi, add_zero]
       refine Finset.sum_congr rfl fun q hq => by
-        dsimp [fPad]; simp [Finset.mem_range.mp hq]
+        dsimp only [fPad]; simp [Finset.mem_range.mp hq]
     rw [hpad_sum 272,
       applyStrideSteps_mkExpandStrideSteps_eq 9 272 768 (by decide) (by decide) (by decide) fPad hf_lt,
       ← hpad_sum 768]
@@ -6211,7 +6219,7 @@ private lemma mergeStreams_sound (st : InnerPowerStage)
     have hu_minus_b :
         (uAll : ℤ) - (repLimbMaskStrict 1472 192 (1 <<< 190) : ℤ) =
           ∑ r ∈ Finset.range 1472, V r * ((2 ^ 192 : ℕ) : ℤ) ^ r := by
-      dsimp [uAll]
+      dsimp only [uAll]
       rw [hbias_sum]
       push_cast
       rw [← Finset.sum_sub_distrib]
@@ -6281,7 +6289,7 @@ private lemma expandAlt_sound (st : InnerPowerStage)
       have hr_lt : r < 1472 := (Nat.div_lt_iff_lt_mul (by decide)).mpr hb
       have hk_lt : k < 192 := Nat.mod_lt b (by decide)
       have hb_eq : b = r * 192 + k := by
-        dsimp [r, k]; rw [Nat.mul_comm]; exact (Nat.div_add_mod b 192).symm
+        dsimp only [r, k]; rw [Nat.mul_comm]; exact (Nat.div_add_mod b 192).symm
       have hb_384 : r * 192 + k = (r / 2) * 384 + ((r % 2) * 192 + k) := by
         have := Nat.div_add_mod r 2; omega_safe
       rw [hb_eq,
@@ -6307,7 +6315,7 @@ private lemma expandAlt_sound (st : InnerPowerStage)
       ∑ r ∈ Finset.range 1472, (if r % 2 = 0 then 0 else natLimb 36 row36 r) * (2 ^ 192) ^ r := by
     have hsplit_u : u192 =
         (∑ r ∈ Finset.range 1472, (if r % 2 = 0 then 0 else natLimb 36 row36 r) * (2 ^ 192) ^ r) + uEven := by
-      dsimp [u192, uEven]; rw [← Finset.sum_add_distrib]
+      dsimp only [u192, uEven]; rw [← Finset.sum_add_distrib]
       refine Finset.sum_congr rfl fun r _ => by split_ifs <;> ring
     rw [hsplit_u, Nat.add_sub_cancel]
   have hodd36_eq : ((repLimbMaskStrict 736 384 (1 <<< 36)) <<< 192) =
@@ -6344,7 +6352,7 @@ private lemma expandAlt_sound (st : InnerPowerStage)
       have hlt := natLimb_lt 36 row36 r
       split_ifs <;> [ring; (rw [← add_mul, Nat.sub_add_cancel (le_of_lt hlt)])]
     rw [hdiff_sum, Nat.add_sub_cancel]
-    dsimp [uEven]
+    dsimp only [uEven]
     rw [← Finset.sum_add_distrib]
     refine Finset.sum_congr rfl fun r _ => by split_ifs <;> ring
   rw [huAlt_eq, nat_and_two_pow_sub_one]
@@ -6363,7 +6371,7 @@ private lemma expandAlt_sound (st : InnerPowerStage)
       (raw : ℤ) - ((2 ^ (1472 * 192) : ℕ) : ℤ) =
         ∑ r ∈ Finset.range 1472,
           ((-1 : ℤ) ^ r * packed36Coeff row36 r * (2 ^ 96 : ℤ)) * ((2 ^ 192 : ℕ) : ℤ) ^ r := by
-    dsimp [raw, uAlt]
+    dsimp only [raw, uAlt]
     rw [Nat.cast_sub hrep_le, Nat.cast_add, Nat.shiftLeft_eq, hrep131_sum]
     push_cast
     rw [Finset.sum_mul, ← sub_eq_add_neg]
@@ -6426,7 +6434,7 @@ private lemma sumSqCeilDiffFast_sound (fst : InnerFastStage)
       fst.base.rep1472_192_mask120 = repLimbMaskStrict 1472 192 ((1 <<< 120) - 1) ∧
       fst.base.rep1472_192_1 = repLimbMaskStrict 1472 192 1 := by
     rcases hbase with h1 | h2
-    · rw [h1]; dsimp [mkInnerPowerStageCPS]
+    · rw [h1]; dsimp only [mkInnerPowerStageCPS]
       simp [withStrictNat_eq, mkSwarSumSpecStrict_eq, Nat.shiftLeft_eq]
     · exact h2
   rcases hst_props with ⟨hmod, hmask, hbias, hspec, hsfM1, hmask120, hrep1⟩
@@ -6459,7 +6467,7 @@ private lemma sumSqCeilDiffFast_sound (fst : InnerFastStage)
           (target : ℤ) =
             (∑ r ∈ Finset.range 1472, D r * ((2 ^ 192 : ℕ) : ℤ) ^ r) +
               (repLimbMaskStrict 1472 192 (1 <<< 190) : ℤ) := by
-        dsimp [target]; rw [hbias_sum]; push_cast; rw [← Finset.sum_add_distrib]
+        dsimp only [target]; rw [hbias_sum]; push_cast; rw [← Finset.sum_add_distrib]
         refine Finset.sum_congr rfl fun r hr => ?_
         have hd := hD_bd r (Finset.mem_range.mp hr)
         have := neg_abs_le (D r)
@@ -6552,7 +6560,7 @@ private lemma sumSqCeilDiffFast_sound (fst : InnerFastStage)
           have hr_lt : r < 1472 := (Nat.div_lt_iff_lt_mul (by decide)).mpr hb
           have hk_lt : k < 192 := Nat.mod_lt b (by decide)
           have hb_eq : b = r * 192 + k := by
-            dsimp [r, k]; rw [Nat.mul_comm]; exact (Nat.div_add_mod b 192).symm
+            dsimp only [r, k]; rw [Nat.mul_comm]; exact (Nat.div_add_mod b 192).symm
           rw [hb_eq,
             sum_mul_pow_testBit 192 (by decide) 1472 _ (fun _ _ => by decide) r k hk_lt,
             sum_mul_pow_testBit 192 (by decide) 1472 _ (fun _ _ => by decide) r k hk_lt]
@@ -6583,7 +6591,7 @@ private lemma sumSqCeilDiffFast_sound (fst : InnerFastStage)
         have hr_lt : r < 1472 := (Nat.div_lt_iff_lt_mul (by decide)).mpr hb
         have hk_lt : k < 192 := Nat.mod_lt b (by decide)
         have hb_eq : b = r * 192 + k := by
-          dsimp [r, k]; rw [Nat.mul_comm]; exact (Nat.div_add_mod b 192).symm
+          dsimp only [r, k]; rw [Nat.mul_comm]; exact (Nat.div_add_mod b 192).symm
         rw [hb_eq,
           sum_mul_pow_testBit 192 (by decide) 1472 _ hq_192 r k hk_lt,
           sum_mul_pow_testBit 192 (by decide) 1472 _ (fun _ _ => by decide) r k hk_lt]
@@ -6606,7 +6614,7 @@ private lemma sumSqCeilDiffFast_sound (fst : InnerFastStage)
   set d64P := ∑ r ∈ Finset.range 1472, d64 r * (2 ^ 192) ^ r
   have hd64_lt192 : ∀ r < 1472, d64 r < 2 ^ 192 := by
     intro r hr
-    dsimp [d64]
+    dsimp only [d64]
     have hd := hD_bd r hr
     rw [← Int.natCast_natAbs] at hd
     have hna : (D r).natAbs < 2 ^ 180 := by exact_mod_cast hd
@@ -6624,9 +6632,9 @@ private lemma sumSqCeilDiffFast_sound (fst : InnerFastStage)
     let k := Nat.log2 (natLimb 192 d64P r)
     have hne : natLimb 192 d64P r ≠ 0 := by omega_safe
     have hk_ge : 40 ≤ k := by
-      dsimp [k]; rw [Nat.le_log2 hne]; exact hge'
+      dsimp only [k]; rw [Nat.le_log2 hne]; exact hge'
     have hk_lt : k < 192 := by
-      dsimp [k]
+      dsimp only [k]
       by_contra hk192
       have h192 : 2 ^ 192 ≤ natLimb 192 d64P r :=
         le_trans (Nat.pow_le_pow_right (by decide) (Nat.le_of_not_lt hk192)) (Nat.log2_self_le hne)
@@ -6690,7 +6698,7 @@ private lemma sumSqCeilDiffFast_sound (fst : InnerFastStage)
   refine Finset.sum_le_sum fun r hr => ?_
   have hceil_le : |(D r : ℝ)| / (2 : ℝ) ^ 128 + (radCoord64 : ℝ) / (2 : ℝ) ^ 64 ≤
       (d64 r : ℝ) / (2 : ℝ) ^ 64 := by
-    dsimp [d64]
+    dsimp only [d64]
     have hna_eq : |(D r : ℝ)| = ((D r).natAbs : ℝ) := by
       rw [← Int.cast_abs, Int.abs_eq_natAbs, Int.cast_natCast]
     have hdiv_ceil : (D r).natAbs ≤ (((D r).natAbs + (2 ^ 64 - 1)) / 2 ^ 64) * 2 ^ 64 := by
@@ -6716,7 +6724,12 @@ private lemma sumSqCeilDiffFast_sound (fst : InnerFastStage)
 
 private lemma headD_drop_eq_getD (xs : List ℕ) (k : ℕ) :
     (xs.drop k).headD 0 = xs.getD k 0 := by
-  rw [List.headD_eq_getElem?_getD, List.getD_eq_getElem?_getD, List.getElem?_drop, Nat.add_zero]
+  induction xs generalizing k with
+  | nil => simp [List.getD]
+  | cons x xs ih =>
+      cases k with
+      | zero => simp [List.getD]
+      | succ k => simpa [List.getD] using ih k
 
 lemma allInnerRows_lt_pow {n : ℕ} (hn : n < 633) :
     allInnerEvenRows36.getD n 0 < 2 ^ (1472 * 36) ∧
@@ -6757,7 +6770,7 @@ lemma allInnerRows_lt_pow {n : ℕ} (hn : n < 633) :
       rw [hqs] at hg
       simp only [withStrictNat_eq, Bool.and_eq_true, beq_iff_eq] at hg
       have hmask : absSpec.lowMaskK = 2 ^ (1472 * 36) - 1 := by
-        dsimp [absSpec]; rw [mkSwarSumSpecStrict_eq]; dsimp [mkSwarSumSpec]
+        dsimp only [absSpec]; rw [mkSwarSumSpecStrict_eq]; dsimp only [mkSwarSumSpec]
         rw [repLimbMask_eq_sum 1472 36 ((1 <<< 36) - 1) (by decide) (by decide)]
         have h36 : (1 <<< 36) - 1 = 2 ^ 36 - 1 := by decide
         rw [h36]
@@ -6833,7 +6846,7 @@ private lemma liftInnerStageMod_sound (curMod mOld mNew depthL : ℕ)
       stNew.modL = 2 ^ ((2 * mNew + 1) * 160) ∧
       stNew.maskL = 2 ^ ((2 * mNew + 1) * 160) - 1 ∧
       stNew.biasL = repLimbMaskStrict (2 * mNew + 1) 160 (1 <<< 158) := by
-    dsimp [stNew, mkInnerPowerStageCPS]
+    dsimp only [stNew, mkInnerPowerStageCPS]
     simp [withStrictNat_eq, Nat.shiftLeft_eq]
   rcases hst_fields with ⟨hmBuf, hmodL, hmaskL, hbiasL⟩
   unfold liftInnerStageMod
@@ -6850,15 +6863,15 @@ private lemma liftInnerStageMod_sound (curMod mOld mNew depthL : ℕ)
         ((1 <<< (lOld * 160)) - 1)) = uOld := rfl
     rw [huOld_def]
     have huOld_lt : uOld < 2 ^ (lOld * 160) := by
-      dsimp [uOld, unbiasTwosInner]
+      dsimp only [uOld, unbiasTwosInner]
       rw [show (1 <<< ((2 * mOld + 1) * 160)) - 1 = 2 ^ (lOld * 160) - 1 by
-        dsimp [lOld]; simp [Nat.shiftLeft_eq], nat_and_two_pow_sub_one]
+        dsimp only [lOld]; simp [Nat.shiftLeft_eq], nat_and_two_pow_sub_one]
       exact Nat.mod_lt _ (by positivity)
     set padBias := repLimbMaskStrict pad 160 (1 <<< 158)
     have hpad_sum : padBias = ∑ i ∈ Finset.range pad, 2 ^ 158 * (2 ^ 160) ^ i := by
-      dsimp [padBias]
+      dsimp only [padBias]
       rw [repLimbMaskStrict_eq, show (1 <<< 158 : ℕ) = 2 ^ 158 by simp [Nat.shiftLeft_eq],
-        repLimbMask_eq_sum pad 160 (2 ^ 158) (by dsimp [pad]; omega_safe) (by decide)]
+        repLimbMask_eq_sum pad 160 (2 ^ 158) (by dsimp only [pad]; omega_safe) (by decide)]
     have hpad_lt : padBias < 2 ^ (pad * 160) := by
       rw [hpad_sum]; exact sum_lt_pow_mul 160 pad _ (fun _ _ => by decide)
     set uNew := padBias + (uOld <<< (pad * 160)) + (padBias <<< ((pad + lOld) * 160))
@@ -6867,28 +6880,28 @@ private lemma liftInnerStageMod_sound (curMod mOld mNew depthL : ℕ)
       else if idx < pad + lOld then natLimb 160 uOld (idx - pad)
       else 2 ^ 158
     have hfNew_lt : ∀ idx < lNew, fNew idx < 2 ^ 160 := by
-      intro idx _; dsimp [fNew]; split_ifs
+      intro idx _; dsimp only [fNew]; split_ifs
       · decide
       · exact natLimb_lt 160 uOld _
       · decide
     have huNew_sum : uNew = ∑ idx ∈ Finset.range lNew, fNew idx * (2 ^ 160) ^ idx := by
-      have hlNew_split : lNew = (pad + lOld) + pad := by dsimp [lNew, lOld, pad]; omega_safe
+      have hlNew_split : lNew = (pad + lOld) + pad := by dsimp only [lNew, lOld, pad]; omega_safe
       rw [hlNew_split, Finset.sum_range_add, Finset.sum_range_add]
-      dsimp [uNew]
+      dsimp only [uNew]
       rw [Nat.shiftLeft_eq, Nat.shiftLeft_eq, hpad_sum, nat_eq_sum_natLimb 160 lOld uOld huOld_lt]
       congr 1; congr 1
       · refine Finset.sum_congr rfl fun i hi => by
-          dsimp [fNew]; simp [Finset.mem_range.mp hi]
+          dsimp only [fNew]; simp [Finset.mem_range.mp hi]
       · rw [Finset.sum_mul]
         refine Finset.sum_congr rfl fun i hi => ?_
         have hi_lt := Finset.mem_range.mp hi
-        dsimp [fNew]
+        dsimp only [fNew]
         simp only [show ¬(pad + i < pad) by omega_safe, show pad + i < pad + lOld by omega_safe,
           ↓reduceIte, Nat.add_sub_cancel_left]
         rw [mul_assoc, mul_comm pad 160, pow_mul, ← pow_add, add_comm i pad]
       · rw [Finset.sum_mul]
         refine Finset.sum_congr rfl fun i hi => ?_
-        dsimp [fNew]
+        dsimp only [fNew]
         simp only [show ¬(pad + lOld + i < pad) by omega_safe,
           show ¬(pad + lOld + i < pad + lOld) by omega_safe, ↓reduceIte]
         rw [mul_assoc, mul_comm (pad + lOld) 160, pow_mul, ← pow_add, add_comm i (pad + lOld)]
@@ -6900,11 +6913,11 @@ private lemma liftInnerStageMod_sound (curMod mOld mNew depthL : ℕ)
             (2 ^ (lNew * 160) - 1))) = uNew := by
       unfold unbiasTwosInner
       rw [show (1 <<< ((2 * mNew + 1) * 160)) - 1 = 2 ^ (lNew * 160) - 1 by
-        dsimp [lNew]; simp [Nat.shiftLeft_eq]]
+        dsimp only [lNew]; simp [Nat.shiftLeft_eq]]
       rw [nat_and_two_pow_sub_one, nat_and_two_pow_sub_one]
       have hbias_lt : repLimbMaskStrict lNew 160 (1 <<< 158) < 2 ^ (lNew * 160) := by
         rw [repLimbMaskStrict_eq, show (1 <<< 158 : ℕ) = 2 ^ 158 by simp [Nat.shiftLeft_eq],
-          repLimbMask_eq_sum lNew 160 (2 ^ 158) (by dsimp [lNew]; omega_safe) (by decide)]
+          repLimbMask_eq_sum lNew 160 (2 ^ 158) (by dsimp only [lNew]; omega_safe) (by decide)]
         exact sum_lt_pow_mul 160 lNew _ (fun _ _ => by decide)
       have hmod_add :
           ((uNew + 2 ^ (lNew * 160) - repLimbMaskStrict lNew 160 (1 <<< 158)) % 2 ^ (lNew * 160) +
@@ -6916,7 +6929,7 @@ private lemma liftInnerStageMod_sound (curMod mOld mNew depthL : ℕ)
       rw [hmod_add, Nat.add_mod_right, Nat.mod_eq_of_lt huNew_lt]
     rw [hunbias_eq]
     unfold evalLaurentInnerC
-    have hlNew_split : 2 * mNew + 1 = (pad + lOld) + pad := by dsimp [lOld, pad]; omega_safe
+    have hlNew_split : 2 * mNew + 1 = (pad + lOld) + pad := by dsimp only [lOld, pad]; omega_safe
     rw [hlNew_split, Finset.sum_range_add, Finset.sum_range_add]
     have hlimb_uNew : ∀ idx < lNew, natLimb 160 uNew idx = fNew idx := by
       rw [huNew_sum]; exact natLimb_sum_pow_eq 160 lNew (by decide) fNew hfNew_lt
@@ -6925,28 +6938,28 @@ private lemma liftInnerStageMod_sound (curMod mOld mNew depthL : ℕ)
           Complex.exp ((((((idx : ℤ) - (mNew : ℤ) : ℤ) : ℝ) / 8) * y : ℝ) * Complex.I) = 0 := by
       refine Finset.sum_eq_zero fun idx hidx => ?_
       have hi := Finset.mem_range.mp hidx
-      dsimp [biasedLimbInner]
-      rw [hlimb_uNew idx (by dsimp [lNew, pad] at hi ⊢; omega_safe)]
-      dsimp [fNew]; simp [hi]
+      dsimp only [biasedLimbInner]
+      rw [hlimb_uNew idx (by dsimp only [lNew, pad] at hi ⊢; omega_safe)]
+      dsimp only [fNew]; simp [hi]
     have hz_hi : ∑ i ∈ Finset.range pad,
         ((biasedLimbInner uNew (pad + lOld + i) : ℝ) / (2 : ℝ) ^ 64 : ℂ) *
           Complex.exp (((((((pad + lOld + i : ℕ) : ℤ) - (mNew : ℤ) : ℤ) : ℝ) / 8) * y : ℝ) * Complex.I) = 0 := by
       refine Finset.sum_eq_zero fun i hi => ?_
       have hi_lt := Finset.mem_range.mp hi
-      dsimp [biasedLimbInner]
-      rw [hlimb_uNew (pad + lOld + i) (by dsimp [lNew, lOld, pad] at hi_lt ⊢; omega_safe)]
-      dsimp [fNew]
+      dsimp only [biasedLimbInner]
+      rw [hlimb_uNew (pad + lOld + i) (by dsimp only [lNew, lOld, pad] at hi_lt ⊢; omega_safe)]
+      dsimp only [fNew]
       simp [show ¬(pad + lOld + i < pad) by omega_safe, show ¬(pad + lOld + i < pad + lOld) by omega_safe]
     rw [hz_lo, zero_add, hz_hi, add_zero]
     refine Finset.sum_congr rfl fun i hi => ?_
     have hi_lt := Finset.mem_range.mp hi
     have hlimb_mid : biasedLimbInner uNew (pad + i) = biasedLimbInner uOld i := by
-      dsimp [biasedLimbInner]
-      rw [hlimb_uNew (pad + i) (by dsimp [lNew, lOld, pad] at hi_lt ⊢; omega_safe)]
-      dsimp [fNew]
+      dsimp only [biasedLimbInner]
+      rw [hlimb_uNew (pad + i) (by dsimp only [lNew, lOld, pad] at hi_lt ⊢; omega_safe)]
+      dsimp only [fNew]
       simp [show ¬(pad + i < pad) by omega_safe, show pad + i < pad + lOld by omega_safe]
     have hmode_eq : (((pad + i : ℕ) : ℤ) - (mNew : ℤ)) = ((i : ℤ) - (mOld : ℤ)) := by
-      dsimp [pad]; omega_safe
+      dsimp only [pad]; omega_safe
     rw [hlimb_mid, hmode_eq]
 
 private lemma finset_complex_sq_triangle {ι : Type*} (S : Finset ι) (F G H : ι → ℂ)
@@ -7024,7 +7037,7 @@ private lemma four_factor_complex_sq_bound (u v : ℕ → ℂ) {η : ℝ} (hη :
         ‖u (β 0) - v (β 0)‖ ^ 2 * ‖u (β 1)‖ ^ 2 * ‖u (β 2)‖ ^ 2 * ‖u (β 3)‖ ^ 2 := by
       intro β
       have : F0 β - F1 β = (u (β 0) - v (β 0)) * u (β 1) * u (β 2) * u (β 3) := by
-        dsimp [F0, F1]; ring
+        dsimp only [F0, F1]; ring
       rw [this, norm_mul, norm_mul, norm_mul]; ring
     simp_rw [heq]
     rw [hbox_prod]
@@ -7044,7 +7057,7 @@ private lemma four_factor_complex_sq_bound (u v : ℕ → ℂ) {η : ℝ} (hη :
         ‖v (β 0)‖ ^ 2 * ‖u (β 1) - v (β 1)‖ ^ 2 * ‖u (β 2)‖ ^ 2 * ‖u (β 3)‖ ^ 2 := by
       intro β
       have : F1 β - F2 β = v (β 0) * (u (β 1) - v (β 1)) * u (β 2) * u (β 3) := by
-        dsimp [F1, F2]; ring
+        dsimp only [F1, F2]; ring
       rw [this, norm_mul, norm_mul, norm_mul]; ring
     simp_rw [heq]; rw [hbox_prod]
     have hnn_u : 0 ≤ ∑ k ∈ Finset.range 2944, ‖u k‖ ^ 2 := Finset.sum_nonneg fun _ _ => sq_nonneg _
@@ -7061,7 +7074,7 @@ private lemma four_factor_complex_sq_bound (u v : ℕ → ℂ) {η : ℝ} (hη :
         ‖v (β 0)‖ ^ 2 * ‖v (β 1)‖ ^ 2 * ‖u (β 2) - v (β 2)‖ ^ 2 * ‖u (β 3)‖ ^ 2 := by
       intro β
       have : F2 β - F3 β = v (β 0) * v (β 1) * (u (β 2) - v (β 2)) * u (β 3) := by
-        dsimp [F2, F3]; ring
+        dsimp only [F2, F3]; ring
       rw [this, norm_mul, norm_mul, norm_mul]; ring
     simp_rw [heq]; rw [hbox_prod]
     have hnn_u : 0 ≤ ∑ k ∈ Finset.range 2944, ‖u k‖ ^ 2 := Finset.sum_nonneg fun _ _ => sq_nonneg _
@@ -7078,7 +7091,7 @@ private lemma four_factor_complex_sq_bound (u v : ℕ → ℂ) {η : ℝ} (hη :
         ‖v (β 0)‖ ^ 2 * ‖v (β 1)‖ ^ 2 * ‖v (β 2)‖ ^ 2 * ‖u (β 3) - v (β 3)‖ ^ 2 := by
       intro β
       have : F3 β - F4 β = v (β 0) * v (β 1) * v (β 2) * (u (β 3) - v (β 3)) := by
-        dsimp [F3, F4]; ring
+        dsimp only [F3, F4]; ring
       rw [this, norm_mul, norm_mul, norm_mul]; ring
     simp_rw [heq]; rw [hbox_prod]
     have hnn_v : 0 ≤ ∑ k ∈ Finset.range 2944, ‖v k‖ ^ 2 := Finset.sum_nonneg fun _ _ => sq_nonneg _
@@ -7126,74 +7139,74 @@ private lemma innerFast_extract_modes (mBuf uAll : ℕ) (hm : 511 ≤ mBuf) :
   intro m160 bias160 uFromM511 uLo511 c0U uHi511 uHi512 uLoFwd512
   have hfrom_limb : ∀ j : ℕ, natLimb 160 uFromM511 j = natLimb 160 uAll (mBuf - 511 + j) := by
     intro j
-    dsimp [uFromM511]
+    dsimp only [uFromM511]
     rw [nat_shiftRight_eq_div_pow, mul_comm (mBuf - 511) 160, pow_mul, natLimb_div_pow_mul]
   have hc0 : c0U = natLimb 160 uAll mBuf := by
     have : c0U = natLimb 160 uFromM511 511 := by
-      dsimp [c0U, m160, natLimb]
+      dsimp only [c0U, m160, natLimb]
       rw [show (1 <<< 160) - 1 = 2 ^ 160 - 1 by decide, nat_and_two_pow_sub_one,
         nat_shiftRight_eq_div_pow]
     rw [this, hfrom_limb 511, show mBuf - 511 + 511 = mBuf by omega_safe]
   have huHi511_lt : uHi511 < 2 ^ (511 * 160) := by
-    dsimp [uHi511]
+    dsimp only [uHi511]
     rw [show (1 <<< (511 * 160)) - 1 = 2 ^ (511 * 160) - 1 by simp [Nat.shiftLeft_eq],
       nat_and_two_pow_sub_one]
     exact Nat.mod_lt _ (by positivity)
   have huHi511_limb : ∀ idx < 511, natLimb 160 uHi511 idx = natLimb 160 uAll (mBuf + 1 + idx) := by
     intro idx hidx
-    dsimp [uHi511]
+    dsimp only [uHi511]
     rw [show (1 <<< (511 * 160)) - 1 = 2 ^ (511 * 160) - 1 by simp [Nat.shiftLeft_eq],
       nat_and_two_pow_sub_one, natLimb_mod_pow 160 511 _ idx (by decide) hidx,
       nat_shiftRight_eq_div_pow, mul_comm 512 160, pow_mul, natLimb_div_pow_mul,
       hfrom_limb, show mBuf - 511 + (512 + idx) = mBuf + 1 + idx by omega_safe]
   let fHi : ℕ → ℕ := fun idx => if idx < 511 then natLimb 160 uHi511 idx else 2 ^ 158
   have hfHi_lt : ∀ idx < 512, fHi idx < 2 ^ 160 := by
-    intro idx _; dsimp [fHi]; split_ifs; · exact natLimb_lt 160 uHi511 idx; · decide
+    intro idx _; dsimp only [fHi]; split_ifs; · exact natLimb_lt 160 uHi511 idx; · decide
   have huHi512_sum : uHi512 = ∑ idx ∈ Finset.range 512, fHi idx * (2 ^ 160) ^ idx := by
-    dsimp [uHi512, bias160]
+    dsimp only [uHi512, bias160]
     rw [Finset.sum_range_succ, nat_eq_sum_natLimb 160 511 uHi511 huHi511_lt]
     congr 1
     · refine Finset.sum_congr rfl fun idx hidx => by
-        dsimp [fHi]; simp [Finset.mem_range.mp hidx]
-    · dsimp [fHi]; simp [Nat.shiftLeft_eq, pow_mul]
+        dsimp only [fHi]; simp [Finset.mem_range.mp hidx]
+    · dsimp only [fHi]; simp [Nat.shiftLeft_eq, pow_mul]
   have huLo511_lt : uLo511 < 2 ^ (511 * 160) := by
-    dsimp [uLo511]
+    dsimp only [uLo511]
     rw [show (1 <<< (511 * 160)) - 1 = 2 ^ (511 * 160) - 1 by simp [Nat.shiftLeft_eq],
       nat_and_two_pow_sub_one]
     exact Nat.mod_lt _ (by positivity)
   have huLo511_limb : ∀ j < 511, natLimb 160 uLo511 j = natLimb 160 uAll (mBuf - 511 + j) := by
     intro j hj
-    dsimp [uLo511]
+    dsimp only [uLo511]
     rw [show (1 <<< (511 * 160)) - 1 = 2 ^ (511 * 160) - 1 by simp [Nat.shiftLeft_eq],
       nat_and_two_pow_sub_one, natLimb_mod_pow 160 511 _ j (by decide) hj, hfrom_limb]
   let fLoPad : ℕ → ℕ := fun k => if k = 0 then 2 ^ 158 else natLimb 160 uLo511 (k - 1)
   have hfLoPad_lt : ∀ k < 512, fLoPad k < 2 ^ 160 := by
-    intro k _; dsimp [fLoPad]; split_ifs; · decide; · exact natLimb_lt 160 uLo511 _
+    intro k _; dsimp only [fLoPad]; split_ifs; · decide; · exact natLimb_lt 160 uLo511 _
   have huLoPad_sum : bias160 + (uLo511 <<< 160) =
       ∑ k ∈ Finset.range 512, fLoPad k * (2 ^ 160) ^ k := by
-    dsimp [bias160]
+    dsimp only [bias160]
     rw [Finset.sum_range_succ', nat_eq_sum_natLimb 160 511 uLo511 huLo511_lt,
       Nat.shiftLeft_eq, one_mul, Finset.sum_mul, add_comm]
     congr 1
     refine Finset.sum_congr rfl fun j _ => by
-      dsimp [fLoPad]; simp [mul_assoc, ← pow_succ]
+      dsimp only [fLoPad]; simp [mul_assoc, ← pow_succ]
   have huLoPad_lt : bias160 + (uLo511 <<< 160) < 2 ^ (512 * 160) := by
     rw [huLoPad_sum]; exact sum_lt_pow_mul 160 512 fLoPad hfLoPad_lt
   refine ⟨hc0, ?_, ?_, fun idx hidx => ⟨?_, ?_⟩⟩
-  · dsimp [biasedLimbInner]
+  · dsimp only [biasedLimbInner]
     rw [huHi512_sum, natLimb_sum_pow_eq 160 512 (by decide) fHi hfHi_lt 511 (by decide)]
-    dsimp [fHi]; simp
-  · dsimp [biasedLimbInner, uLoFwd512]
+    dsimp only [fHi]; simp
+  · dsimp only [biasedLimbInner, uLoFwd512]
     rw [applyRevInnerModes_eq _ 511 huLoPad_lt (by decide), Nat.sub_self,
       huLoPad_sum, natLimb_sum_pow_eq 160 512 (by decide) fLoPad hfLoPad_lt 0 (by decide)]
-    dsimp [fLoPad]; simp
-  · dsimp [biasedLimbInner]
+    dsimp only [fLoPad]; simp
+  · dsimp only [biasedLimbInner]
     rw [huHi512_sum, natLimb_sum_pow_eq 160 512 (by decide) fHi hfHi_lt idx (by omega_safe)]
-    dsimp [fHi]; simp [hidx, huHi511_limb idx hidx]
-  · dsimp [biasedLimbInner, uLoFwd512]
+    dsimp only [fHi]; simp [hidx, huHi511_limb idx hidx]
+  · dsimp only [biasedLimbInner, uLoFwd512]
     rw [applyRevInnerModes_eq _ idx huLoPad_lt (by omega_safe),
       huLoPad_sum, natLimb_sum_pow_eq 160 512 (by decide) fLoPad hfLoPad_lt (511 - idx) (by omega_safe)]
-    dsimp [fLoPad]
+    dsimp only [fLoPad]
     have hne0 : 511 - idx ≠ 0 := by omega_safe
     simp only [hne0, ↓reduceIte, huLo511_limb (511 - idx - 1) (by omega_safe),
       show mBuf - 511 + (511 - idx - 1) = mBuf - 1 - idx by omega_safe]
@@ -7248,7 +7261,7 @@ private lemma innerFast_next_poly_sound (mBuf depthL : ℕ)
       st.biasP = repLimbMaskStrict lProd 160 (1 <<< 158) ∧
       st.specTail = mkSwarSumSpec 160 160 158 8 ∧
       st.maskTail = 2 ^ (160 * 160) - 1 := by
-    rw [hst_eq]; dsimp [mkInnerPowerStageCPS, lBuf, lProd]
+    rw [hst_eq]; dsimp only [mkInnerPowerStageCPS, lBuf, lProd]
     simp [withStrictNat_eq, mkSwarSumSpecStrict_eq, Nat.shiftLeft_eq]
   rcases hst_fields with ⟨_, hlBuf_eq, hmodL, hmaskL, hbiasL, hrHalfL, hkShiftL, hbAfterL,
     hmodP, hmaskP, hbiasP, hspecTail, hmaskTail⟩
@@ -7264,28 +7277,28 @@ private lemma innerFast_next_poly_sound (mBuf depthL : ℕ)
   have huAll_poly : (uAll : ℤ) - (st.biasL : ℤ) =
       ∑ i ∈ Finset.range lBuf, A i * ((2 ^ 160 : ℕ) : ℤ) ^ i := by
     rw [hbiasL, repLimbMaskStrict_eq, show (1 <<< 158 : ℕ) = 2 ^ 158 by simp [Nat.shiftLeft_eq],
-      repLimbMask_eq_sum lBuf 160 (2 ^ 158) (by dsimp [lBuf]; omega_safe) (by decide)]
+      repLimbMask_eq_sum lBuf 160 (2 ^ 158) (by dsimp only [lBuf]; omega_safe) (by decide)]
     conv_lhs => rw [nat_eq_sum_natLimb 160 lBuf uAll huAll_lt]
     push_cast; rw [← Finset.sum_sub_distrib]
-    refine Finset.sum_congr rfl fun i _ => by dsimp [A, biasedLimbInner]; ring
+    refine Finset.sum_congr rfl fun i _ => by dsimp only [A, biasedLimbInner]; ring
   set bias321 := repLimbMaskStrict 321 160 (1 <<< 158)
   have huE1_poly : (uE1 : ℤ) - (bias321 : ℤ) =
       ∑ j ∈ Finset.range 321, B j * ((2 ^ 160 : ℕ) : ℤ) ^ j := by
-    dsimp [bias321]
+    dsimp only [bias321]
     rw [repLimbMaskStrict_eq, show (1 <<< 158 : ℕ) = 2 ^ 158 by simp [Nat.shiftLeft_eq],
       repLimbMask_eq_sum 321 160 (2 ^ 158) (by decide) (by decide)]
     conv_lhs => rw [nat_eq_sum_natLimb 160 321 uE1 huE1_lt]
     push_cast; rw [← Finset.sum_sub_distrib]
-    refine Finset.sum_congr rfl fun j _ => by dsimp [B, biasedLimbInner]; ring
+    refine Finset.sum_congr rfl fun j _ => by dsimp only [B, biasedLimbInner]; ring
   have he1_sign :
       (if fst.e1Neg then -(fst.e1Mag : ℤ) else (fst.e1Mag : ℤ)) = (uE1 : ℤ) - (bias321 : ℤ) := by
     have hpair : (fst.e1Neg, fst.e1Mag) =
         (decide (uE1 < bias321), if uE1 < bias321 then bias321 - uE1 else uE1 - bias321) := by
-      dsimp [fst, mkInnerFastStageVal, mkInnerFastStageCPS]
+      dsimp only [fst, mkInnerFastStageVal, mkInnerFastStageCPS]
       set b0 := mkInnerPowerStageCPS mBuf depthL innerSeedE1Twos321 id
       have hmk : ∀ {α : Type} (f : InnerPowerStage → α),
           mkInnerPowerStageCPS mBuf depthL innerSeedE1Twos321 f = f b0 := by
-        intro α f; dsimp [b0, mkInnerPowerStageCPS]; simp only [withStrictNat_eq]
+        intro α f; dsimp only [b0, mkInnerPowerStageCPS]; simp only [withStrictNat_eq]
       rw [hmk]
       simp only [withStrictNat_eq, withStrictBool_eq, withStrictSwarSumSpec_eq,
         withStrictTripleList_eq, withStrictPairList_eq]
@@ -7321,7 +7334,7 @@ private lemma innerFast_next_poly_sound (mBuf depthL : ℕ)
     · simp [hlt]; omega_safe
   have hcur_sign :
       (if curNeg then -(curMag : ℤ) else (curMag : ℤ)) = (uAll : ℤ) - (st.biasL : ℤ) := by
-    dsimp [curNeg, curMag]
+    dsimp only [curNeg, curMag]
     by_cases hlt : uAll < st.biasL
     · simp [hlt]; omega_safe
     · simp [hlt]; omega_safe
@@ -7332,7 +7345,7 @@ private lemma innerFast_next_poly_sound (mBuf depthL : ℕ)
   have hP_bd : ∀ k < lProd, |P k| < 2 ^ 136 := by
     intro k _
     have hle : |P k| ≤ (w1N : ℤ) * (w1E1 : ℤ) := by
-      dsimp [P]
+      dsimp only [P]
       calc |∑ ij ∈ (Finset.range lBuf ×ˢ Finset.range 321).filter (fun ij => ij.1 + ij.2 = k),
               A ij.1 * B ij.2|
           ≤ ∑ ij ∈ (Finset.range lBuf ×ˢ Finset.range 321).filter (fun ij => ij.1 + ij.2 = k),
@@ -7347,7 +7360,7 @@ private lemma innerFast_next_poly_sound (mBuf depthL : ℕ)
         _ = (w1N : ℤ) * (w1E1 : ℤ) := by
             rw [hw1_eq, hw1E1_eq]; push_cast
             congr 1 <;> (refine Finset.sum_congr rfl fun idx _ => ?_;
-              dsimp [A, B, biasedLimbInner]; rw [Int.abs_eq_natAbs, Int.cast_natCast])
+              dsimp only [A, B, biasedLimbInner]; rw [Int.abs_eq_natAbs, Int.cast_natCast])
     calc |P k| ≤ (w1N : ℤ) * (w1E1 : ℤ) := hle
       _ < (2 ^ 71 : ℤ) * (2 ^ 65 : ℤ) :=
           mul_lt_mul'' (by exact_mod_cast hw1_lt) (by exact_mod_cast hw1E1_lt)
@@ -7356,14 +7369,14 @@ private lemma innerFast_next_poly_sound (mBuf depthL : ℕ)
   have hrawP_mod : (((2 ^ (lProd * 160) : ℕ) : ℤ)) ∣
       ((rawP : ℤ) - ∑ k ∈ Finset.range lProd, P k * ((2 ^ 160 : ℕ) : ℤ) ^ k) := by
     have hcauchy := sum_radix_mul_eq_cauchy ((2 ^ 160 : ℕ) : ℤ) lBuf 321 A B
-      (by dsimp [lBuf]; omega_safe) (by decide)
-    have hlProd_eq : lBuf + 321 - 1 = lProd := by dsimp [lProd]; omega_safe
+      (by dsimp only [lBuf]; omega_safe) (by decide)
+    have hlProd_eq : lBuf + 321 - 1 = lProd := by dsimp only [lProd]; omega_safe
     rw [hlProd_eq] at hcauchy
     have hprod_eq : ((uAll : ℤ) - (st.biasL : ℤ)) * ((uE1 : ℤ) - (bias321 : ℤ)) =
         ∑ k ∈ Finset.range lProd, P k * ((2 ^ 160 : ℕ) : ℤ) ^ k := by
       rw [huAll_poly, huE1_poly]; exact hcauchy
     rw [← hprod_eq, ← hcur_sign, ← he1_sign]
-    dsimp [rawP, magProd]
+    dsimp only [rawP, magProd]
     rw [hmodP, hmaskP, nat_and_two_pow_sub_one]
     set M := ((2 ^ (lProd * 160) : ℕ) : ℤ)
     set prodNat := curMag * fst.e1Mag
@@ -7380,8 +7393,8 @@ private lemma innerFast_next_poly_sound (mBuf depthL : ℕ)
       have h2 := Int.emod_def (prodNat : ℤ) M
       refine ⟨1 - (prodNat : ℤ) / M - (M - (prodNat : ℤ) % M) / M, ?_⟩
       push_cast at h1 h2 ⊢; linarith
-    · simp only [bne_iff_ne, ne_eq, Bool.true_ne_false, not_false_eq_true, decide_true,
-        ↓reduceIte, nat_and_two_pow_sub_one, Int.natCast_mod,
+    · rw [show (true != false) = true from rfl]
+      simp only [↓reduceIte, nat_and_two_pow_sub_one, Int.natCast_mod,
         Nat.cast_sub (le_of_lt hrem_lt), Int.natCast_mod]
       have h1 := Int.emod_def (M - (prodNat : ℤ) % M) M
       have h2 := Int.emod_def (prodNat : ℤ) M
@@ -7391,12 +7404,12 @@ private lemma innerFast_next_poly_sound (mBuf depthL : ℕ)
       have := Int.emod_def (prodNat : ℤ) M
       refine ⟨-((prodNat : ℤ) / M), ?_⟩; push_cast at this ⊢; linarith
   have huP_eq : uP = ∑ k ∈ Finset.range lProd, (P k + 2 ^ 158).toNat * (2 ^ 160) ^ k := by
-    dsimp [uP]
+    dsimp only [uP]
     rw [hmaskP, hbiasP, nat_and_two_pow_sub_one]
     have hbiasP_sum : repLimbMaskStrict lProd 160 (1 <<< 158) =
         ∑ k ∈ Finset.range lProd, 2 ^ 158 * (2 ^ 160) ^ k := by
       rw [repLimbMaskStrict_eq, show (1 <<< 158 : ℕ) = 2 ^ 158 by simp [Nat.shiftLeft_eq],
-        repLimbMask_eq_sum lProd 160 (2 ^ 158) (by dsimp [lProd, lBuf]; omega_safe) (by decide)]
+        repLimbMask_eq_sum lProd 160 (2 ^ 158) (by dsimp only [lProd, lBuf]; omega_safe) (by decide)]
     set target := ∑ k ∈ Finset.range lProd, (P k + 2 ^ 158).toNat * (2 ^ 160) ^ k
     have htarget_lt : target < 2 ^ (lProd * 160) := by
       refine sum_lt_pow_mul 160 lProd _ fun k hk => ?_
@@ -7406,7 +7419,7 @@ private lemma innerFast_next_poly_sound (mBuf depthL : ℕ)
     have htarget_z : (target : ℤ) =
         (∑ k ∈ Finset.range lProd, P k * ((2 ^ 160 : ℕ) : ℤ) ^ k) +
           (repLimbMaskStrict lProd 160 (1 <<< 158) : ℤ) := by
-      dsimp [target]; rw [hbiasP_sum]; push_cast; rw [← Finset.sum_add_distrib]
+      dsimp only [target]; rw [hbiasP_sum]; push_cast; rw [← Finset.sum_add_distrib]
       refine Finset.sum_congr rfl fun k hk => ?_
       have hp := hP_bd k (Finset.mem_range.mp hk); have := neg_abs_le (P k)
       rw [Int.toNat_of_nonneg (by linarith), add_mul]
@@ -7428,7 +7441,7 @@ private lemma innerFast_next_poly_sound (mBuf depthL : ℕ)
     omega_safe
   -- Extract `tailLo` and `tailHi` via `swarSumAbs_sound`:
   have htailLo_eq : tailLo = ∑ k ∈ Finset.range 160, (P k).natAbs := by
-    dsimp [tailLo, gTLo, swarSumAbsCPS] at hgTail ⊢
+    dsimp only [tailLo, gTLo, swarSumAbsCPS] at hgTail ⊢
     simp only [withStrictNat_eq, withStrictBool_eq, swarAbsPackedStrict_eq,
       swarFoldDownStrict_eq, hspecTail] at hgTail ⊢
     obtain ⟨_, hsum⟩ := swarSumAbs_sound 160 160 158 8 uTLo
@@ -7436,14 +7449,14 @@ private lemma innerFast_next_poly_sound (mBuf depthL : ℕ)
     rw [hsum]
     refine Finset.sum_congr rfl fun k hk => ?_
     have hk_lt := Finset.mem_range.mp hk
-    dsimp [uTLo]
+    dsimp only [uTLo]
     rw [hmaskTail, nat_and_two_pow_sub_one, natLimb_mod_pow 160 160 uP k (by decide) hk_lt,
-      huP_limb k (by dsimp [lProd, lBuf]; omega_safe)]
-    have hp := hP_bd k (by dsimp [lProd, lBuf]; omega_safe); have := neg_abs_le (P k)
+      huP_limb k (by dsimp only [lProd, lBuf]; omega_safe)]
+    have hp := hP_bd k (by dsimp only [lProd, lBuf]; omega_safe); have := neg_abs_le (P k)
     rw [Int.toNat_of_nonneg (by linarith), show ((2 ^ 158 : ℕ) : ℤ) = 2 ^ 158 by rfl,
       add_sub_cancel_right]
   have htailHi_eq : tailHi = ∑ k ∈ Finset.range 160, (P (160 + lBuf + k)).natAbs := by
-    dsimp [tailHi, gTHi, swarSumAbsCPS] at hgTail ⊢
+    dsimp only [tailHi, gTHi, swarSumAbsCPS] at hgTail ⊢
     simp only [withStrictNat_eq, withStrictBool_eq, swarAbsPackedStrict_eq,
       swarFoldDownStrict_eq, hspecTail] at hgTail ⊢
     obtain ⟨_, hsum⟩ := swarSumAbs_sound 160 160 158 8 uTHi
@@ -7451,44 +7464,44 @@ private lemma innerFast_next_poly_sound (mBuf depthL : ℕ)
     rw [hsum]
     refine Finset.sum_congr rfl fun k hk => ?_
     have hk_lt := Finset.mem_range.mp hk
-    dsimp [uTHi]
+    dsimp only [uTHi]
     rw [hlBuf_eq, nat_shiftRight_eq_div_pow, mul_comm (160 + lBuf) 160, pow_mul,
-      natLimb_div_pow_mul, huP_limb (160 + lBuf + k) (by dsimp [lProd, lBuf]; omega_safe)]
-    have hp := hP_bd (160 + lBuf + k) (by dsimp [lProd, lBuf]; omega_safe); have := neg_abs_le (P (160 + lBuf + k))
+      natLimb_div_pow_mul, huP_limb (160 + lBuf + k) (by dsimp only [lProd, lBuf]; omega_safe)]
+    have hp := hP_bd (160 + lBuf + k) (by dsimp only [lProd, lBuf]; omega_safe); have := neg_abs_le (P (160 + lBuf + k))
     rw [Int.toNat_of_nonneg (by linarith), show ((2 ^ 158 : ℕ) : ℤ) = 2 ^ 158 by rfl,
       add_sub_cancel_right]
   -- Extract `centralU` and `unbiasTwosInner mBuf nxtM`:
   have hcentralU_eq : centralU =
       ∑ i ∈ Finset.range lBuf, (P (160 + i) + 2 ^ 158).toNat * (2 ^ 160) ^ i := by
-    dsimp [centralU]
+    dsimp only [centralU]
     rw [hmaskL, nat_and_two_pow_sub_one]
     have hlt_c : centralU < 2 ^ (lBuf * 160) := by
-      dsimp [centralU]; rw [hmaskL, nat_and_two_pow_sub_one]; exact Nat.mod_lt _ (by positivity)
+      dsimp only [centralU]; rw [hmaskL, nat_and_two_pow_sub_one]; exact Nat.mod_lt _ (by positivity)
     conv_lhs => rw [← hmaskL, ← nat_and_two_pow_sub_one]; rw [hmaskL]
     change centralU = _
     rw [nat_eq_sum_natLimb 160 lBuf centralU hlt_c]
     refine Finset.sum_congr rfl fun i hi => ?_
     have hi_lt := Finset.mem_range.mp hi
-    dsimp [centralU]
+    dsimp only [centralU]
     rw [hmaskL, nat_and_two_pow_sub_one, natLimb_mod_pow 160 lBuf _ i (by decide) hi_lt,
       nat_shiftRight_eq_div_pow, pow_mul, natLimb_div_pow_mul,
-      huP_limb (160 + i) (by dsimp [lProd, lBuf] at hi_lt ⊢; omega_safe)]
+      huP_limb (160 + i) (by dsimp only [lProd, lBuf] at hi_lt ⊢; omega_safe)]
   let Q : ℕ → ℤ := fun i =>
     ((((P (160 + i) + 2 ^ 158).toNat + 2 ^ 63) / 2 ^ 64 : ℕ) : ℤ) - 2 ^ 94
   have hQ_round : ∀ i < lBuf, |Q i * 2 ^ 64 - P (160 + i)| ≤ 2 ^ 63 ∧ |Q i| < 2 ^ 80 := by
     intro i hi
-    have hp := hP_bd (160 + i) (by dsimp [lProd, lBuf] at hi ⊢; omega_safe)
+    have hp := hP_bd (160 + i) (by dsimp only [lProd, lBuf] at hi ⊢; omega_safe)
     have h1 := neg_abs_le (P (160 + i)); have h2 := le_abs_self (P (160 + i))
     set X := (P (160 + i) + 2 ^ 158).toNat + 2 ^ 63
     have hX_z : (X : ℤ) = P (160 + i) + 2 ^ 158 + 2 ^ 63 := by
-      dsimp [X]; push_cast; rw [Int.toNat_of_nonneg (by linarith)]
+      dsimp only [X]; push_cast; rw [Int.toNat_of_nonneg (by linarith)]
     have hdm := Nat.div_add_mod X (2 ^ 64)
     have hrem := Nat.mod_lt X (by positivity : 0 < 2 ^ 64)
     have hdm_z : ((X / 2 ^ 64 : ℕ) : ℤ) * 2 ^ 64 + ((X % 2 ^ 64 : ℕ) : ℤ) = (X : ℤ) := by
       exact_mod_cast hdm
     have hrem_z : 0 ≤ ((X % 2 ^ 64 : ℕ) : ℤ) ∧ ((X % 2 ^ 64 : ℕ) : ℤ) < 2 ^ 64 :=
       ⟨Nat.cast_nonneg _, by exact_mod_cast hrem⟩
-    dsimp [Q]
+    dsimp only [Q]
     constructor
     · rw [abs_le]; constructor <;> linarith
     · rw [abs_lt]; constructor <;> linarith
@@ -7497,11 +7510,11 @@ private lemma innerFast_next_poly_sound (mBuf depthL : ℕ)
     have hnxtSh_eq : nxtSh =
         ∑ i ∈ Finset.range lBuf,
           (((P (160 + i) + 2 ^ 158).toNat + 2 ^ 63) / 2 ^ 64) * (2 ^ 160) ^ i := by
-      dsimp [nxtSh]
+      dsimp only [nxtSh]
       rw [hcentralU_eq, hrHalfL, hkShiftL, repLimbMaskStrict_eq, repLimbMaskStrict_eq,
         show (1 <<< 63 : ℕ) = 2 ^ 63 by simp [Nat.shiftLeft_eq],
         show (1 <<< 96) - 1 = 2 ^ (160 - 64) - 1 by decide,
-        repLimbMask_eq_sum lBuf 160 (2 ^ 63) (by dsimp [lBuf]; omega_safe) (by decide),
+        repLimbMask_eq_sum lBuf 160 (2 ^ 63) (by dsimp only [lBuf]; omega_safe) (by decide),
         ← Finset.sum_add_distrib]
       have hadd_in :
           (∑ x ∈ Finset.range lBuf,
@@ -7510,17 +7523,17 @@ private lemma innerFast_next_poly_sound (mBuf depthL : ℕ)
             ((P (160 + x) + 2 ^ 158).toNat + 2 ^ 63) * (2 ^ 160) ^ x :=
         Finset.sum_congr rfl fun x _ => (add_mul _ _ _).symm
       rw [hadd_in]
-      exact swarParallelShr_eq_sum lBuf 160 64 (by dsimp [lBuf]; omega_safe) (by decide) _
+      exact swarParallelShr_eq_sum lBuf 160 64 (by dsimp only [lBuf]; omega_safe) (by decide) _
         (fun i hi => by
-          have hp := hP_bd (160 + i) (by dsimp [lProd, lBuf] at hi ⊢; omega_safe)
+          have hp := hP_bd (160 + i) (by dsimp only [lProd, lBuf] at hi ⊢; omega_safe)
           have := le_abs_self (P (160 + i))
           have hlt_z : P (160 + i) + 2 ^ 158 + 2 ^ 63 < (2 ^ 160 : ℤ) := by linarith
           omega_safe)
     unfold unbiasTwosInner
-    dsimp [nxtM]
+    dsimp only [nxtM]
     rw [hnxtSh_eq, hmodL, hmaskL, hbAfterL,
       show (1 <<< ((2 * mBuf + 1) * 160)) - 1 = 2 ^ (lBuf * 160) - 1 by
-        dsimp [lBuf]; simp [Nat.shiftLeft_eq],
+        dsimp only [lBuf]; simp [Nat.shiftLeft_eq],
       nat_and_two_pow_sub_one, nat_and_two_pow_sub_one]
     set target := ∑ i ∈ Finset.range lBuf, (Q i + 2 ^ 158).toNat * (2 ^ 160) ^ i
     have htarget_lt : target < 2 ^ (lBuf * 160) := by
@@ -7531,10 +7544,10 @@ private lemma innerFast_next_poly_sound (mBuf depthL : ℕ)
     have hbAfter_sum : repLimbMaskStrict lBuf 160 (1 <<< 94) =
         ∑ i ∈ Finset.range lBuf, 2 ^ 94 * (2 ^ 160) ^ i := by
       rw [repLimbMaskStrict_eq, show (1 <<< 94 : ℕ) = 2 ^ 94 by simp [Nat.shiftLeft_eq],
-        repLimbMask_eq_sum lBuf 160 (2 ^ 94) (by dsimp [lBuf]; omega_safe) (by decide)]
+        repLimbMask_eq_sum lBuf 160 (2 ^ 94) (by dsimp only [lBuf]; omega_safe) (by decide)]
     have hbiasL_sum : repLimbMaskStrict (2 * mBuf + 1) 160 (1 <<< 158) =
         ∑ i ∈ Finset.range lBuf, 2 ^ 158 * (2 ^ 160) ^ i := by
-      dsimp [lBuf]
+      dsimp only [lBuf]
       rw [repLimbMaskStrict_eq, show (1 <<< 158 : ℕ) = 2 ^ 158 by simp [Nat.shiftLeft_eq],
         repLimbMask_eq_sum (2 * mBuf + 1) 160 (2 ^ 158) (by omega_safe) (by decide)]
     have hbAfter_lt : repLimbMaskStrict lBuf 160 (1 <<< 94) < 2 ^ (lBuf * 160) := by
@@ -7560,7 +7573,7 @@ private lemma innerFast_next_poly_sound (mBuf depthL : ℕ)
           ((target + 2 ^ (lBuf * 160) : ℕ) : ℤ) := by
         rw [Nat.cast_add, Nat.cast_sub (le_trans (le_of_lt hbAfter_lt) (Nat.le_add_left _ _)),
           Nat.cast_add, Nat.cast_add]
-        dsimp [sSh, target]
+        dsimp only [sSh, target]
         rw [hbAfter_sum, hbiasL_sum]; push_cast
         have hsum_eq :
             (∑ x ∈ Finset.range lBuf,
@@ -7571,7 +7584,7 @@ private lemma innerFast_next_poly_sound (mBuf depthL : ℕ)
           rw [← Finset.sum_sub_distrib, ← Finset.sum_add_distrib]
           refine Finset.sum_congr rfl fun i hi => ?_
           have hq := (hQ_round i (Finset.mem_range.mp hi)).2; have := neg_abs_le (Q i)
-          rw [Int.toNat_of_nonneg (by linarith)]; dsimp [Q]; ring
+          rw [Int.toNat_of_nonneg (by linarith)]; dsimp only [Q]; ring
         linarith
       exact_mod_cast hz
     rw [hexact_eq, Nat.add_mod_right, Nat.mod_eq_of_lt htarget_lt]
@@ -7579,7 +7592,7 @@ private lemma innerFast_next_poly_sound (mBuf depthL : ℕ)
   let E_mode : ℕ → ℂ := fun k =>
     Complex.exp ((((((k : ℤ) - ((mBuf + 160 : ℕ) : ℤ) : ℤ) : ℝ) / 8) * y : ℝ) * Complex.I)
   have hE_norm : ∀ k, ‖E_mode k‖ = 1 := fun k => by
-    dsimp [E_mode]; exact Complex.norm_exp_ofReal_mul_I _
+    dsimp only [E_mode]; exact Complex.norm_exp_ofReal_mul_I _
   have hprod_laurent :
       evalLaurentInnerC mBuf uAll y * evalLaurentInnerC 160 uE1 y =
         ∑ k ∈ Finset.range lProd, (((P k : ℝ) / (2 : ℝ) ^ 128 : ℝ) : ℂ) * E_mode k := by
@@ -7601,7 +7614,7 @@ private lemma innerFast_next_poly_sound (mBuf depthL : ℕ)
           Complex.exp ((((((i : ℤ) - (mBuf : ℤ) : ℤ) : ℝ) / 8) * y : ℝ) * Complex.I) *
             Complex.exp ((((((j : ℤ) - (160 : ℤ) : ℤ) : ℝ) / 8) * y : ℝ) * Complex.I) =
           E_mode (i + j) := by
-        dsimp [E_mode]
+        dsimp only [E_mode]
         rw [← Complex.exp_add]
         congr 1; push_cast; ring
       calc ((((A i : ℝ) / (2 : ℝ) ^ 64 : ℝ) : ℂ) * _) * ((((B j : ℝ) / (2 : ℝ) ^ 64 : ℝ) : ℂ) * _)
@@ -7625,10 +7638,10 @@ private lemma innerFast_next_poly_sound (mBuf depthL : ℕ)
       intro ij hij
       have hp := Finset.mem_product.mp hij
       have h1' := Finset.mem_range.mp hp.1; have h2' := Finset.mem_range.mp hp.2
-      exact Finset.mem_range.mpr (by dsimp [lProd]; omega_safe)
+      exact Finset.mem_range.mpr (by dsimp only [lProd]; omega_safe)
     rw [← Finset.sum_fiberwise_of_maps_to hmaps]
     refine Finset.sum_congr rfl fun k _ => ?_
-    dsimp [P]
+    dsimp only [P]
     push_cast
     rw [Finset.sum_div, Complex.ofReal_sum, Finset.sum_mul]
     refine Finset.sum_congr rfl fun ij hij => ?_
@@ -7639,7 +7652,7 @@ private lemma innerFast_next_poly_sound (mBuf depthL : ℕ)
     unfold evalLaurentInnerC
     have hlimb_q : ∀ i < lBuf, biasedLimbInner (unbiasTwosInner mBuf nxtM) i = Q i := by
       intro i hi
-      dsimp [biasedLimbInner]
+      dsimp only [biasedLimbInner]
       rw [hnxt_unbias, natLimb_sum_pow_eq 160 lBuf (by decide) _
         (fun j hj => by
           have hq := (hQ_round j hj).2; have := le_abs_self (Q j)
@@ -7649,9 +7662,9 @@ private lemma innerFast_next_poly_sound (mBuf depthL : ℕ)
       rw [Int.toNat_of_nonneg (by linarith), add_sub_cancel_right]
     refine Finset.sum_congr rfl fun i hi => ?_
     rw [hlimb_q i (Finset.mem_range.mp hi)]
-    congr 1; dsimp [E_mode]; congr 1; push_cast; ring
+    congr 1; dsimp only [E_mode]; congr 1; push_cast; ring
   rw [hprod_laurent, hnxt_laurent]
-  have hlProd_split : lProd = (160 + lBuf) + 160 := by dsimp [lProd]; omega_safe
+  have hlProd_split : lProd = (160 + lBuf) + 160 := by dsimp only [lProd]; omega_safe
   conv_lhs => rw [hlProd_split, Finset.sum_range_add, Finset.sum_range_add]
   have hdiff_split :
       ((∑ k ∈ Finset.range 160, (((P k : ℝ) / (2 : ℝ) ^ 128 : ℝ) : ℂ) * E_mode k +
@@ -7713,9 +7726,9 @@ private lemma innerFast_next_poly_sound (mBuf depthL : ℕ)
         _ = (1 / 2 : ℝ) / (2 : ℝ) ^ 64 := by norm_num
     refine (Finset.sum_le_sum hterm).trans ?_
     rw [Finset.sum_const, Finset.card_range, nsmul_eq_mul]
-    dsimp [lBuf]; push_cast; linarith [show (0 : ℝ) < (2 : ℝ) ^ 64 by positivity]
+    dsimp only [lBuf]; push_cast; linarith [show (0 : ℝ) < (2 : ℝ) ^ 64 by positivity]
   have heTail_ge : ((tailLo + tailHi : ℝ) / (2 : ℝ) ^ 128) ≤ (eTail : ℝ) / (2 : ℝ) ^ 64 := by
-    dsimp [eTail]
+    dsimp only [eTail]
     rw [nat_shiftRight_eq_div_pow, show (1 <<< 64 : ℕ) = 2 ^ 64 by decide]
     have hceil_nat : tailLo + tailHi ≤ ((tailLo + tailHi + 2 ^ 64 - 1) / 2 ^ 64) * 2 ^ 64 := by
       have hdm := Nat.div_add_mod (tailLo + tailHi + (2 ^ 64 - 1)) (2 ^ 64)
@@ -7779,7 +7792,7 @@ private lemma innerFastOneStep_sound (mBuf depthL : ℕ)
       st.rep1472_192_sfMinus1 = repLimbMaskStrict 1472 192 ((1 <<< 64) - 1) ∧
       st.rep1472_192_mask120 = repLimbMaskStrict 1472 192 ((1 <<< 120) - 1) ∧
       st.rep1472_192_1 = repLimbMaskStrict 1472 192 1 := by
-    rw [hst_eq]; dsimp [mkInnerPowerStageCPS, lBuf]
+    rw [hst_eq]; dsimp only [mkInnerPowerStageCPS, lBuf]
     simp [withStrictNat_eq, mkSwarSumSpecStrict_eq, Nat.shiftLeft_eq]
   rcases hst_fields with ⟨hmBuf, hlBuf_eq, hmodL, hmaskL, hbiasL, hspecL,
     hmod192, hmask192, hbias192, hspec192, hexp36, heven192, hodd192, hrep131,
@@ -7795,7 +7808,7 @@ private lemma innerFastOneStep_sound (mBuf depthL : ℕ)
     have huAll_def : ((state.curMod + st.biasL) &&& st.maskL) = uAll := by
       unfold unbiasTwosInner
       rw [hbiasL, hmaskL, show (1 <<< ((2 * mBuf + 1) * 160)) - 1 = 2 ^ (lBuf * 160) - 1 by
-        dsimp [lBuf]; simp [Nat.shiftLeft_eq]]
+        dsimp only [lBuf]; simp [Nat.shiftLeft_eq]]
     -- Expand CPS wrappers in `innerFastOneStep`:
     have hswarL_eta : ∀ {α : Type} (k : Bool → ℕ → α),
         swarSumAbsCPS st.specL uAll k =
@@ -7917,7 +7930,7 @@ private lemma innerFastOneStep_sound (mBuf depthL : ℕ)
         intro β u f; unfold swarSumAbsCPS; simp only [withStrictNat_eq, withStrictBool_eq]
       split_ifs <;> simp [hswT]
     obtain ⟨huAll_lt, hw1N_eq⟩ := swarSumAbs_sound lBuf 160 158 depthL uAll
-      (by decide) (by dsimp [lBuf]; omega_safe) hpow (by decide) (by omega_safe) hgOkL
+      (by decide) (by dsimp only [lBuf]; omega_safe) hpow (by decide) (by omega_safe) hgOkL
     have hlimb_le_w1N : ∀ idx < lBuf, (biasedLimbInner uAll idx).natAbs ≤ w1N := by
       intro idx hidx
       rw [hw1N_eq]
@@ -7931,8 +7944,8 @@ private lemma innerFastOneStep_sound (mBuf depthL : ℕ)
       intro idx hidx
       by_cases h511 : idx < 511
       · rw [(hmodes511 idx h511).1, (hmodes511 idx h511).2]
-        exact ⟨lt_of_le_of_lt (hlimb_le_w1N _ (by dsimp [lBuf]; omega_safe)) hw1N_lt,
-          lt_of_le_of_lt (hlimb_le_w1N _ (by dsimp [lBuf]; omega_safe)) hw1N_lt⟩
+        exact ⟨lt_of_le_of_lt (hlimb_le_w1N _ (by dsimp only [lBuf]; omega_safe)) hw1N_lt,
+          lt_of_le_of_lt (hlimb_le_w1N _ (by dsimp only [lBuf]; omega_safe)) hw1N_lt⟩
       · have h511_eq : idx = 511 := by omega_safe
         subst h511_eq; rw [hHi511, hLo511]; exact ⟨by decide, by decide⟩
     have hcon_sound := contractSuperTiles_sound 16 0 fst.tiles16 uHi512 uLoFwd512
@@ -7965,7 +7978,7 @@ private lemma innerFastOneStep_sound (mBuf depthL : ℕ)
     have hWev_bd : ∀ idx < 512, |Wev idx| < 2 ^ 72 := by
       intro idx hidx
       obtain ⟨h1, h2⟩ := hmodes_bd idx hidx
-      dsimp [Wev]
+      dsimp only [Wev]
       have htri := abs_add_le (biasedLimbInner uHi512 idx) (biasedLimbInner uLoFwd512 idx)
       rw [Int.abs_eq_natAbs, Int.abs_eq_natAbs] at htri
       have h1z : ((biasedLimbInner uHi512 idx).natAbs : ℤ) < 2 ^ 71 := by exact_mod_cast h1
@@ -7974,7 +7987,7 @@ private lemma innerFastOneStep_sound (mBuf depthL : ℕ)
     have hWod_bd : ∀ idx < 512, |Wod idx| < 2 ^ 72 := by
       intro idx hidx
       obtain ⟨h1, h2⟩ := hmodes_bd idx hidx
-      dsimp [Wod]
+      dsimp only [Wod]
       have htri := abs_sub (biasedLimbInner uHi512 idx) (biasedLimbInner uLoFwd512 idx)
       rw [Int.abs_eq_natAbs, Int.abs_eq_natAbs] at htri
       have h1z : ((biasedLimbInner uHi512 idx).natAbs : ℤ) < 2 ^ 71 := by exact_mod_cast h1
@@ -8032,11 +8045,11 @@ private lemma innerFastOneStep_sound (mBuf depthL : ℕ)
         · intro r _ hr; simp [hr]
         · intro h; exfalso; exact h (Finset.mem_range.mpr (by decide))
       rw [hsum_0]
-      dsimp [c0Mod, biasedLimbInner]
+      dsimp only [c0Mod, biasedLimbInner]
       rw [hc0_eq, hg0P, hmod192, hmask192, show (1 <<< 158 : ℕ) = 2 ^ 158 by simp [Nat.shiftLeft_eq]]
       set v0 := natLimb 160 uAll mBuf
       have hv0_bd : ((v0 : ℤ) - 2 ^ 158).natAbs < 2 ^ 71 :=
-        lt_of_le_of_lt (hlimb_le_w1N mBuf (by dsimp [lBuf]; omega_safe)) hw1N_lt
+        lt_of_le_of_lt (hlimb_le_w1N mBuf (by dsimp only [lBuf]; omega_safe)) hw1N_lt
       by_cases hgt : v0 > 2 ^ 158
       · simp only [hgt, ↓reduceIte, Nat.cast_mul, Nat.cast_sub (le_of_lt hgt)]; push_cast; simp
       · simp only [hgt, ↓reduceIte]
@@ -8063,12 +8076,12 @@ private lemma innerFastOneStep_sound (mBuf depthL : ℕ)
       ((-1 : ℤ) ^ r * packed36Coeff (allInnerOddRows36.getD n 0) r * (2 ^ 96 : ℤ))
     have hDev_bd : ∀ r < 1472, |Dev r| < 2 ^ 180 := by
       intro r hr
-      dsimp [Dev]
+      dsimp only [Dev]
       have h1 : |(if r = 0 then biasedLimbInner uAll mBuf * (2 ^ 64 : ℤ) else 0)| < 2 ^ 136 := by
         split_ifs
         · rw [abs_mul, Int.abs_eq_natAbs]
           have hc0_lt : ((biasedLimbInner uAll mBuf).natAbs : ℤ) < 2 ^ 71 :=
-            by exact_mod_cast lt_of_le_of_lt (hlimb_le_w1N mBuf (by dsimp [lBuf]; omega_safe)) hw1N_lt
+            by exact_mod_cast lt_of_le_of_lt (hlimb_le_w1N mBuf (by dsimp only [lBuf]; omega_safe)) hw1N_lt
           have : |(2 ^ 64 : ℤ)| = 2 ^ 64 := by norm_num
           rw [this]; linarith
         · norm_num
@@ -8103,7 +8116,7 @@ private lemma innerFastOneStep_sound (mBuf depthL : ℕ)
       linarith
     have hDod_bd : ∀ r < 1472, |Dod r| < 2 ^ 180 := by
       intro r hr
-      dsimp [Dod]
+      dsimp only [Dod]
       have h2 : |∑ idx ∈ Finset.range 511, Wod idx * (lookupGaussRowPacked (lookupCarrierOdd idx) r : ℤ)| < 2 ^ 147 := by
         calc |∑ idx ∈ Finset.range 511, Wod idx * (lookupGaussRowPacked (lookupCarrierOdd idx) r : ℤ)|
             ≤ ∑ idx ∈ Finset.range 511, |Wod idx * (lookupGaussRowPacked (lookupCarrierOdd idx) r : ℤ)| :=
@@ -8132,10 +8145,10 @@ private lemma innerFastOneStep_sound (mBuf depthL : ℕ)
     have hdiffEv_dvd :
         (((2 ^ (1472 * 192) : ℕ) : ℤ)) ∣
           ((diffEvMod : ℤ) - ∑ r ∈ Finset.range 1472, Dev r * ((2 ^ 192 : ℕ) : ℤ) ^ r) := by
-      dsimp [diffEvMod]
+      dsimp only [diffEvMod]
       rw [hmod192, hmask192, nat_and_two_pow_sub_one, Int.natCast_mod]
       have htEv_lt : tEvP < 2 ^ (1472 * 192) := by
-        dsimp [tEvP]; unfold expandAlt36To192; simp only [withStrictNat_eq, hmask192, nat_and_two_pow_sub_one]
+        dsimp only [tEvP]; unfold expandAlt36To192; simp only [withStrictNat_eq, hmask192, nat_and_two_pow_sub_one]
         exact Nat.mod_lt _ (by positivity)
       set M := ((2 ^ (1472 * 192) : ℕ) : ℤ)
       set raw := c0Mod + evModesMod + (2 ^ (1472 * 192) - tEvP)
@@ -8143,7 +8156,7 @@ private lemma innerFastOneStep_sound (mBuf depthL : ℕ)
         have := Int.emod_def (raw : ℤ) M
         exact ⟨-((raw : ℤ) / M), by linarith⟩
       have hraw_sub : M ∣ ((raw : ℤ) - ∑ r ∈ Finset.range 1472, Dev r * ((2 ^ 192 : ℕ) : ℤ) ^ r) := by
-        dsimp [raw, Dev]
+        dsimp only [raw, Dev]
         rw [Nat.cast_add, Nat.cast_add, Nat.cast_sub (le_of_lt htEv_lt)]
         have hlin :
             (c0Mod : ℤ) + (evModesMod : ℤ) + (M - (tEvP : ℤ)) -
@@ -8169,10 +8182,10 @@ private lemma innerFastOneStep_sound (mBuf depthL : ℕ)
     have hdiffOd_dvd :
         (((2 ^ (1472 * 192) : ℕ) : ℤ)) ∣
           ((diffOdMod : ℤ) - ∑ r ∈ Finset.range 1472, Dod r * ((2 ^ 192 : ℕ) : ℤ) ^ r) := by
-      dsimp [diffOdMod]
+      dsimp only [diffOdMod]
       rw [hmod192, hmask192, nat_and_two_pow_sub_one, Int.natCast_mod]
       have htOd_lt : tOdP < 2 ^ (1472 * 192) := by
-        dsimp [tOdP]; unfold expandAlt36To192; simp only [withStrictNat_eq, hmask192, nat_and_two_pow_sub_one]
+        dsimp only [tOdP]; unfold expandAlt36To192; simp only [withStrictNat_eq, hmask192, nat_and_two_pow_sub_one]
         exact Nat.mod_lt _ (by positivity)
       set M := ((2 ^ (1472 * 192) : ℕ) : ℤ)
       set raw := odModesMod + (2 ^ (1472 * 192) - tOdP)
@@ -8180,7 +8193,7 @@ private lemma innerFastOneStep_sound (mBuf depthL : ℕ)
         have := Int.emod_def (raw : ℤ) M
         exact ⟨-((raw : ℤ) / M), by linarith⟩
       have hraw_sub : M ∣ ((raw : ℤ) - ∑ r ∈ Finset.range 1472, Dod r * ((2 ^ 192 : ℕ) : ℤ) ^ r) := by
-        dsimp [raw, Dod]
+        dsimp only [raw, Dod]
         rw [Nat.cast_add, Nat.cast_sub (le_of_lt htOd_lt)]
         have hlin :
             (odModesMod : ℤ) + (M - (tOdP : ℤ)) -
@@ -8235,7 +8248,7 @@ private lemma innerFastOneStep_sound (mBuf depthL : ℕ)
           (η := (state.errCur : ℝ) / (2 : ℝ) ^ 64)
           (fun y => by
             have h1 := hcur y
-            have h2 : ‖F_ex y‖ = 1 := by dsimp [F_ex]; exact Complex.norm_exp_ofReal_mul_I _
+            have h2 : ‖F_ex y‖ = 1 := by dsimp only [F_ex]; exact Complex.norm_exp_ofReal_mul_I _
             have h3 := norm_sub_norm_le (evalLaurentInnerC mBuf uAll y) (F_ex y)
             linarith [norm_nonneg (F_ex y)])
           (fun y => by rw [norm_sub_rev]; exact hcur y)
@@ -8247,7 +8260,7 @@ private lemma innerFastOneStep_sound (mBuf depthL : ℕ)
         have hcoord : ∀ k ∈ Finset.range 2944, ‖H_laur k - T_trunc k‖ ≤ 128 / 10 ^ 30 := by
           intro k hk
           have hk_le : k ≤ 2943 := by have := Finset.mem_range.mp hk; omega_safe
-          dsimp [H_laur, T_trunc]
+          dsimp only [H_laur, T_trunc]
           rw [hermiteComplexCoeff_evalLaurentInnerC, ← mul_sub, norm_mul, norm_pow,
             Complex.norm_I, one_pow, one_mul, ← Complex.ofReal_sub, Complex.norm_real,
             Real.norm_eq_abs]
@@ -8317,7 +8330,7 @@ private lemma innerFastOneStep_sound (mBuf depthL : ℕ)
                 have : (((mBuf + 1 + j : ℕ) : ℤ) - (mBuf : ℤ)) = ((j + 1 : ℕ) : ℤ) := by omega_safe
                 rw [this]
               rw [hm_neg, hm_pos, hermiteGaussMode_neg, ← hLo_j, ← hHi_j]
-              dsimp [Wev, Wod]
+              dsimp only [Wev, Wod]
               have hdiv2 : k = 2 * (k / 2) + k % 2 := (Nat.div_add_mod k 2).symm
               rcases Nat.mod_two_eq_zero_or_one k with hm2 | hm2
               · conv_lhs => rw [hdiv2, hm2, add_zero, pow_mul, neg_one_sq, one_pow]
@@ -8374,7 +8387,7 @@ private lemma innerFastOneStep_sound (mBuf depthL : ℕ)
               (radCoord64 : ℝ) / (2 : ℝ) ^ 64 := by
           have hcs_le :
               ∑ idx ∈ Finset.range 511, (|(Wev idx : ℝ)| + |(Wod idx : ℝ)|) ≤ (sumAbsCS : ℝ) := by
-            dsimp [sumAbsCS]
+            dsimp only [sumAbsCS]
             rw [htreeCS_eq, Finset.sum_range_succ]
             push_cast
             have hterm_eq :
@@ -8383,11 +8396,11 @@ private lemma innerFastOneStep_sound (mBuf depthL : ℕ)
                     ((biasedLimbInner uHi512 x - biasedLimbInner uLoFwd512 x).natAbs : ℝ)))) =
                 ∑ idx ∈ Finset.range 511, (|(Wev idx : ℝ)| + |(Wod idx : ℝ)|) := by
               refine Finset.sum_congr rfl fun idx _ => ?_
-              dsimp [Wev, Wod]
+              dsimp only [Wev, Wod]
               rw [← Int.cast_abs, ← Int.cast_abs, Int.abs_eq_natAbs, Int.abs_eq_natAbs,
                 Int.cast_natCast, Int.cast_natCast]
             rw [hterm_eq]; linarith [Nat.cast_nonneg c0Abs]
-          dsimp [radCoord64]
+          dsimp only [radCoord64]
           rw [nat_shiftRight_eq_div_pow, show (1 <<< 64 : ℕ) = 2 ^ 64 by decide]
           have hceil_nat : sumAbsCS * 65536 ≤ ((sumAbsCS * 65536 + 2 ^ 64 - 1) / 2 ^ 64) * 2 ^ 64 := by
             have hdm := Nat.div_add_mod (sumAbsCS * 65536 + (2 ^ 64 - 1)) (2 ^ 64)
@@ -8425,7 +8438,7 @@ private lemma innerFastOneStep_sound (mBuf depthL : ℕ)
               |(Dev r : ℝ)| / (2 : ℝ) ^ 128 + (radCoord64 : ℝ) / (2 : ℝ) ^ 64 := by
           intro r hr
           have hr_lt := Finset.mem_range.mp hr
-          dsimp [T_trunc, innerQuantComplex, innerQuantEven]
+          dsimp only [T_trunc, innerQuantComplex, innerQuantEven]
           have hev_mod : (2 * r) % 2 = 0 := by omega_safe
           have hdiv2 : (2 * r) / 2 = r := by omega_safe
           have h2r0 : (2 * r = 0) ↔ (r = 0) := by omega_safe
@@ -8466,7 +8479,7 @@ private lemma innerFastOneStep_sound (mBuf depthL : ℕ)
                   ((Wev idx : ℝ) / (2 : ℝ) ^ 64) *
                     (hermiteGaussMode (((idx + 1 : ℕ) : ℝ) / 8) (2 * r) -
                       (lookupGaussRowPacked (lookupCarrierEven idx) r : ℝ) / (2 : ℝ) ^ 64) := by
-            dsimp [Dev]; push_cast
+            dsimp only [Dev]; push_cast
             have hc0_r :
                 (if r = 0 then (biasedLimbInner uAll mBuf : ℝ) * (2 : ℝ) ^ 64 else 0) / (2 : ℝ) ^ 128 =
                 (if r = 0 then (biasedLimbInner uAll mBuf : ℝ) / (2 : ℝ) ^ 64 else 0) := by
@@ -8510,7 +8523,7 @@ private lemma innerFastOneStep_sound (mBuf depthL : ℕ)
               |(Dod r : ℝ)| / (2 : ℝ) ^ 128 + (radCoord64 : ℝ) / (2 : ℝ) ^ 64 := by
           intro r hr
           have hr_lt := Finset.mem_range.mp hr
-          dsimp [T_trunc, innerQuantComplex, innerQuantOdd]
+          dsimp only [T_trunc, innerQuantComplex, innerQuantOdd]
           have hod_mod : (2 * r + 1) % 2 ≠ 0 := by omega_safe
           have hdiv2 : (2 * r + 1) / 2 = r := by omega_safe
           have hne0 : 2 * r + 1 ≠ 0 := by omega_safe
@@ -8548,7 +8561,7 @@ private lemma innerFastOneStep_sound (mBuf depthL : ℕ)
                   ((Wod idx : ℝ) / (2 : ℝ) ^ 64) *
                     (hermiteGaussMode (((idx + 1 : ℕ) : ℝ) / 8) (2 * r + 1) -
                       (lookupGaussRowPacked (lookupCarrierOdd idx) r : ℝ) / (2 : ℝ) ^ 64) := by
-            dsimp [Dod]; push_cast
+            dsimp only [Dod]; push_cast
             have hsum_r :
                 (∑ idx ∈ Finset.range 511,
                   (Wod idx : ℝ) * (lookupGaussRowPacked (lookupCarrierOdd idx) r : ℝ)) / (2 : ℝ) ^ 128 +
@@ -8633,7 +8646,7 @@ private lemma innerFastOneStep_sound (mBuf depthL : ℕ)
     set F1 := Complex.exp ((((innerPeriodicWave y / 4 : ℝ)) : ℂ) * Complex.I)
     have hFn1 : Complex.exp ((((((n + 1 : ℕ) : ℝ) / 4) * innerPeriodicWave y : ℝ) : ℂ) * Complex.I) =
         Fn * F1 := by
-      dsimp [Fn, F1]; rw [← Complex.exp_add]; congr 1; push_cast; ring
+      dsimp only [Fn, F1]; rw [← Complex.exp_add]; congr 1; push_cast; ring
     rw [hFn1]
     set Enext := evalLaurentInnerC mBuf
       (unbiasTwosInner mBuf
@@ -8645,7 +8658,7 @@ private lemma innerFastOneStep_sound (mBuf depthL : ℕ)
       rw [← Finset.sum_div, hw1N_eq]; push_cast
       gcongr; refine Finset.sum_le_sum fun idx _ => ?_
       rw [← Int.cast_abs, Int.abs_eq_natAbs, Int.cast_natCast]
-    have hF1_norm : ‖F1‖ = 1 := by dsimp [F1]; exact Complex.norm_exp_ofReal_mul_I _
+    have hF1_norm : ‖F1‖ = 1 := by dsimp only [F1]; exact Complex.norm_exp_ofReal_mul_I _
     have hid : Enext - Fn * F1 = -(En * E1 - Enext) + En * (E1 - F1) + (En - Fn) * F1 := by ring
     rw [hid]
     have h1 := norm_neg (En * E1 - Enext) ▸ hnext_poly
@@ -9082,13 +9095,13 @@ private lemma sum_sq_midHermiteApprox_sub_tableHermiteApprox_le :
           outerEvenMatrix (jb.1 / 2) 0 * (∏ r : Fin 4, innerQuantComplex 0 (jb.2 r)).im = 0 := by
         rw [hprod0, sub_self]
       rw [hz0, zero_add]
-      refine Finset.sum_congr rfl fun n _ => by dsimp [X]; simp [hj, mul_sub]
+      refine Finset.sum_congr rfl fun n _ => by dsimp only [X]; simp [hj, mul_sub]
     · rw [← Finset.sum_sub_distrib, hrange_split, Finset.sum_insert h0_not]
       have hz0 : outerOddMatrix (jb.1 / 2) 0 * (∏ r : Fin 4, innerExactComplex 0 (jb.2 r)).re -
           outerOddMatrix (jb.1 / 2) 0 * (∏ r : Fin 4, innerQuantComplex 0 (jb.2 r)).re = 0 := by
         rw [hprod0, sub_self]
       rw [hz0, zero_add]
-      refine Finset.sum_congr rfl fun n _ => by dsimp [X]; simp [hj, mul_sub]
+      refine Finset.sum_congr rfl fun n _ => by dsimp only [X]; simp [hj, mul_sub]
   have hsum_rew :
       (∑ jb ∈ headFullBox, (midHermiteApprox jb - tableHermiteApprox jb) ^ 2) =
         ∑ jb ∈ headFullBox, (∑ n ∈ Finset.Icc 1 632, X n jb) ^ 2 :=
@@ -9136,7 +9149,7 @@ private lemma sum_sq_midHermiteApprox_sub_tableHermiteApprox_le :
                   (∏ r : Fin 4, innerQuantComplex n (β r))‖ ^ 2) := by
         rw [Finset.mul_sum]
         refine Finset.sum_le_sum fun β _ => ?_
-        dsimp [X]
+        dsimp only [X]
         have hev : (2 * a) % 2 = 0 := by omega_safe
         have hd : (2 * a) / 2 = a := by omega_safe
         simp only [hev, hd, ↓reduceIte, mul_pow, ← Complex.sub_im]
@@ -9152,7 +9165,7 @@ private lemma sum_sq_midHermiteApprox_sub_tableHermiteApprox_le :
                   (∏ r : Fin 4, innerQuantComplex n (β r))‖ ^ 2) := by
         rw [Finset.mul_sum]
         refine Finset.sum_le_sum fun β _ => ?_
-        dsimp [X]
+        dsimp only [X]
         have hod : (2 * a + 1) % 2 ≠ 0 := by omega_safe
         have hd : (2 * a + 1) / 2 = a := by omega_safe
         simp only [hod, hd, ↓reduceIte, mul_pow, ← Complex.sub_re]
@@ -9178,12 +9191,12 @@ private lemma sum_sq_midHermiteApprox_sub_tableHermiteApprox_le :
         ≤ ((outerGershColNormHi32.getD n 0 : ℝ) / (2 : ℝ) ^ 32) ^ 2 *
             (4 * ((innerEtaHi64.getD (n - 1) 0 : ℝ) / (2 : ℝ) ^ 64)) ^ 2 :=
           mul_le_mul_of_nonneg_right hcol (sq_nonneg _)
-      _ = (b n) ^ 2 := by dsimp [b]; push_cast; ring
+      _ = (b n) ^ 2 := by dsimp only [b]; push_cast; ring
   have hmink := finset_sum_sq_triangle (Finset.Icc 1 632) headFullBox X b
-    (fun _ _ => by dsimp [b]; positivity) hX_n
+    (fun _ _ => by dsimp only [b]; positivity) hX_n
   refine hmink.trans ?_
   have hb_sum_le : (∑ n ∈ Finset.Icc 1 632, b n) ≤ 11 / 100000000 := by
-    dsimp [b]
+    dsimp only [b]
     rw [← Finset.sum_div, ← Nat.cast_sum, div_le_div_iff₀ (by positivity) (by positivity)]
     have hcast :
         (((∑ n ∈ Finset.Icc 1 632,
@@ -9192,7 +9205,7 @@ private lemma sum_sq_midHermiteApprox_sub_tableHermiteApprox_le :
       exact_mod_cast hprop_bd
     simpa using hcast
   exact pow_le_pow_left₀
-    (Finset.sum_nonneg fun _ _ => by dsimp [b]; positivity) hb_sum_le 2
+    (Finset.sum_nonneg fun _ _ => by dsimp only [b]; positivity) hb_sum_le 2
 
 /-- **Certified 5D Odd-Parity Hermite–Fourier Table `ℓ²` Perturbation Bound**:
 `(∑ jb ∈ headOddIndexSet, (hermiteSignCoeff doublyPeriodicShift jb - tableHermiteApprox jb) ^ 2)`

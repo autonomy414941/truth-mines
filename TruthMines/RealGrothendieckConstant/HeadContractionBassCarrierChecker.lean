@@ -1,4 +1,4 @@
-import TruthMines.RealGrothendieckConstant.HeadContractionSuperRankEngine
+import TruthMines.RealGrothendieckConstant.HeadContractionInfrasonicChecker
 
 /-!
 # BassCarrier Spectral Band Head Contraction Pure-Kernel Certificate (`90 ≤ n₁ ≤ 119`)

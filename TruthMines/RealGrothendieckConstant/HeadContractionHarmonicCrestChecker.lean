@@ -1,4 +1,4 @@
-import TruthMines.RealGrothendieckConstant.HeadContractionSuperRankEngine
+import TruthMines.RealGrothendieckConstant.HeadContractionUpperCarrierChecker
 
 /-!
 # HarmonicCrest Spectral Band Head Contraction Pure-Kernel Certificate (`270 ≤ n₁ ≤ 299`)

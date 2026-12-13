@@ -317,7 +317,7 @@ lemma hadCombinedPoly_pow_four_eq (nA nB : ℕ) :
   have hF_split :
       (hadEvenPoly nA nB).comp (Polynomial.X ^ 2) +
         Polynomial.X * (hadOddPoly nA nB).comp (Polynomial.X ^ 2) = F := by
-    dsimp [F, hadEvenPoly, hadOddPoly]
+    dsimp only [F, hadEvenPoly, hadOddPoly]
     have hrange : ∀ g : ℕ → Polynomial ℝ,
         (∑ m ∈ Finset.range 2944, g m) =
           (∑ i ∈ Finset.range 1472, g (2 * i)) + ∑ i ∈ Finset.range 1472, g (2 * i + 1) := by
@@ -356,7 +356,7 @@ lemma hadCombinedPoly_pow_four_eq (nA nB : ℕ) :
   have hpowFour : F ^ 4 = ∏ _r : Fin 4, F := by
     rw [Finset.prod_const, Finset.card_univ, Fintype.card_fin]
   rw [hpowFour]
-  dsimp [F, auxDegreeBox]
+  dsimp only [F, auxDegreeBox]
   rw [Finset.prod_sum]
   refine Finset.sum_congr rfl fun β _ => ?_
   simp only [Fin.prod_univ_four, Fin.sum_univ_four, Polynomial.monomial_mul_monomial]
@@ -381,7 +381,7 @@ lemma auxDegreeBox_quartic_coeffs (nA nB d : ℕ) :
   have hring :
       (A.comp (Polynomial.X ^ 2) + Polynomial.X * D.comp (Polynomial.X ^ 2)) ^ 4 =
         Po.comp (Polynomial.X ^ 2) + Polynomial.X * Pe.comp (Polynomial.X ^ 2) := by
-    dsimp [Pe, Po]
+    dsimp only [Pe, Po]
     simp only [Polynomial.add_comp, Polynomial.mul_comp, Polynomial.pow_comp,
       Polynomial.X_comp, Polynomial.C_comp]
     ring
@@ -554,7 +554,7 @@ lemma sum_auxDegreeBox_tableHermiteApprox_sq_even (a d : ℕ) :
   rw [hpull, (auxDegreeBox_quartic_coeffs nA nB d).1]
   congr 1
   unfold quarticEvenPoly
-  rw [Polynomial.coeff_C_mul, Polynomial.mul_C, Polynomial.coeff_C_mul]
+  rw [Polynomial.coeff_C_mul, mul_comm _ (Polynomial.C (4 : ℝ)), Polynomial.coeff_C_mul]
   split_ifs <;> ring
 
 lemma sum_auxDegreeBox_tableHermiteApprox_sq_odd (a d : ℕ) :
@@ -843,7 +843,7 @@ open Lean Meta Elab Tactic in
 private def isBigClosedExpExpr (exp : Expr) : Bool :=
   if exp.hasFVar || exp.hasMVar then false
   else match evalSmallClosedNatOpt exp with
-  | some n => decide (256 ≤ n)
+  | some n => decide (512 ≤ n)
   | none => true
 
 open Lean Meta Elab Tactic in
@@ -1051,7 +1051,7 @@ lemma intShrFloor_unique (sh : ℕ) (c q : ℤ)
     intShrFloor sh c = q := by
   obtain ⟨hflo, hfhi⟩ := intShrFloor_bounds sh c
   set S : ℤ := ((2 ^ sh : ℕ) : ℤ)
-  have hS_pos : 0 < S := by dsimp [S]; positivity
+  have hS_pos : 0 < S := by dsimp only [S]; positivity
   by_contra hne
   rcases lt_or_gt_of_ne hne with hlt | hgt
   · have hle : intShrFloor sh c + 1 ≤ q := by omega_safe
@@ -1076,7 +1076,7 @@ lemma intShrFloor_mul_abs_le (sh : ℕ) (c : ℤ) :
     ((2 ^ sh : ℕ) : ℤ) * |intShrFloor sh c| ≤ |c| + (((2 ^ sh : ℕ) : ℤ) - 1) := by
   obtain ⟨hlo, hhi⟩ := intShrFloor_bounds sh c
   set S : ℤ := ((2 ^ sh : ℕ) : ℤ)
-  have hS_pos : 0 < S := by dsimp [S]; positivity
+  have hS_pos : 0 < S := by dsimp only [S]; positivity
   have hS_abs : |S| = S := abs_of_pos hS_pos
   rw [← hS_abs, ← abs_mul]
   rcases le_or_gt 0 (S * intShrFloor sh c) with hnn | hneg
@@ -1466,7 +1466,7 @@ lemma packedMod_mul {K zA zB : ℕ} {cA cB : ℕ → ℤ}
       refine Finset.dvd_sum fun k hk => ?_
       have hk_ge : K ≤ k := (Finset.mem_Ico.mp hk).1
       have hpow : B ^ k = M * B ^ (k - K) := by
-        dsimp [B, M]
+        dsimp only [B, M]
         rw [← Nat.cast_pow, ← pow_mul, ← Nat.cast_pow, ← pow_mul, ← Nat.cast_mul, ← pow_add]
         congr 2; omega_safe
       rw [hpow, ← mul_assoc, mul_comm _ M, mul_assoc]
@@ -1476,7 +1476,7 @@ lemma packedMod_mul {K zA zB : ℕ} {cA cB : ℕ → ℤ}
         (∑ k ∈ Finset.Ico K (K + K - 1),
           (∑ ij ∈ (Finset.range K ×ˢ Finset.range K).filter (fun ij => ij.1 + ij.2 = k),
             cA ij.1 * cB ij.2) * B ^ k) := by
-      dsimp [SA, SB]; rw [hcauchy]; ring
+      dsimp only [SA, SB]; rw [hcauchy]; ring
     rw [heq]
     exact dvd_add hdvd_prod hhigh
 
@@ -1542,7 +1542,7 @@ lemma packedMod_shrGeneral {K sh rHalfVal x : ℕ} {c : ℕ → ℤ}
   set targetU : ℕ := ∑ k ∈ Finset.range K, dBase k * (2 ^ 128) ^ k
   have htargetU_lt : targetU < M := sum_lt_pow_mul 128 K dBase hdBase_lt
   have hu_lt : u < M := by
-    dsimp [u, mK, M]
+    dsimp only [u, mK, M]
     rw [nat_and_two_pow_sub_one]
     exact Nat.mod_lt _ (by positivity)
   have hbK_eq : bK = ∑ k ∈ Finset.range K, (2 ^ 126) * (2 ^ 128) ^ k :=
@@ -1559,7 +1559,7 @@ lemma packedMod_shrGeneral {K sh rHalfVal x : ℕ} {c : ℕ → ℤ}
       unfold PackedMod at h1
       have ht_cast : (targetU : ℤ) =
           ∑ k ∈ Finset.range K, (((2 ^ 126 : ℕ) : ℤ) + c k) * ((2 ^ 128 : ℕ) : ℤ) ^ k := by
-        dsimp [targetU]
+        dsimp only [targetU]
         rw [Nat.cast_sum]
         refine Finset.sum_congr rfl fun k hk => ?_
         rw [Nat.cast_mul, Nat.cast_pow, hdBase_cast k (Finset.mem_range.mp hk)]
@@ -1591,14 +1591,14 @@ lemma packedMod_shrGeneral {K sh rHalfVal x : ℕ} {c : ℕ → ℤ}
     intro k hk
     have hhi := (hbd k hk).2
     have hlt_z : (dFull k : ℤ) < ((2 ^ 128 : ℕ) : ℤ) := by
-      dsimp [dFull]
+      dsimp only [dFull]
       rw [Nat.cast_add, hdBase_cast k hk]
       have h2 : (2 : ℤ) * ((2 ^ 126 : ℕ) : ℤ) < ((2 ^ 128 : ℕ) : ℤ) := by norm_num
       linarith
     exact_mod_cast hlt_z
   have hur_eq : u + rK = ∑ k ∈ Finset.range K, dFull k * (2 ^ 128) ^ k := by
     rw [hu_eq, hrK_eq]
-    dsimp [targetU, dFull]
+    dsimp only [targetU, dFull]
     rw [← Finset.sum_add_distrib]
     refine Finset.sum_congr rfl fun k _ => (Nat.add_mul _ _ _).symm
   -- Step 3: Apply `swarParallelShr_eq_sum K 128 sh`:
@@ -1619,7 +1619,7 @@ lemma packedMod_shrGeneral {K sh rHalfVal x : ℕ} {c : ℕ → ℤ}
       exact_mod_cast hdiv
     have hcast_full : (dFull k : ℤ) =
         ((2 ^ sh : ℕ) : ℤ) * ((2 ^ (126 - sh) : ℕ) : ℤ) + (c k + (rHalfVal : ℤ)) := by
-      dsimp [dFull]
+      dsimp only [dFull]
       rw [Nat.cast_add, hdBase_cast k hk]
       have hpow : 2 ^ sh * 2 ^ (126 - sh) = 2 ^ 126 := by
         rw [← pow_add]; congr 1; omega_safe
@@ -1921,21 +1921,21 @@ lemma quarticIntSeq_headroom_and_bounds {nA nB : ℕ} (hA : nA < 633) (hB : nB <
   have had_sum : (∑ k ∈ Finset.range 1472, |cauchySeq aS dS k|) ≤ B1 * B1 :=
     (sum_abs_cauchySeq_le 1472 aS dS).trans
       (mul_le_mul haS_sum hdS_sum (Finset.sum_nonneg fun _ _ => abs_nonneg _) (by positivity))
-  have hB1_sq_lt : B1 * B1 < ((2 ^ 110 : ℕ) : ℤ) := by dsimp [B1]; norm_num
+  have hB1_sq_lt : B1 * B1 < ((2 ^ 110 : ℕ) : ℤ) := by dsimp only [B1]; norm_num
   have haSq_sum : (∑ k ∈ Finset.range 1472, |aSq k|) < ((2 ^ 55 : ℕ) : ℤ) := by
     have h := sum_abs_intShrFloor_seq_le 1472 54 (cauchySeq aS aS) haa_sum
     have hnum : B1 * B1 + 1472 * (((2 ^ 54 : ℕ) : ℤ) - 1) <
-        ((2 ^ 54 : ℕ) : ℤ) * ((2 ^ 55 : ℕ) : ℤ) := by dsimp [B1]; norm_num
+        ((2 ^ 54 : ℕ) : ℤ) * ((2 ^ 55 : ℕ) : ℤ) := by dsimp only [B1]; norm_num
     nlinarith
   have hdSq_sum : (∑ k ∈ Finset.range 1472, |dSq k|) < ((2 ^ 55 : ℕ) : ℤ) := by
     have h := sum_abs_intShrFloor_seq_le 1472 54 (cauchySeq dS dS) hdd_sum
     have hnum : B1 * B1 + 1472 * (((2 ^ 54 : ℕ) : ℤ) - 1) <
-        ((2 ^ 54 : ℕ) : ℤ) * ((2 ^ 55 : ℕ) : ℤ) := by dsimp [B1]; norm_num
+        ((2 ^ 54 : ℕ) : ℤ) * ((2 ^ 55 : ℕ) : ℤ) := by dsimp only [B1]; norm_num
     nlinarith
   have hadPr_sum : (∑ k ∈ Finset.range 1472, |adPr k|) < ((2 ^ 55 : ℕ) : ℤ) := by
     have h := sum_abs_intShrFloor_seq_le 1472 54 (cauchySeq aS dS) had_sum
     have hnum : B1 * B1 + 1472 * (((2 ^ 54 : ℕ) : ℤ) - 1) <
-        ((2 ^ 54 : ℕ) : ℤ) * ((2 ^ 55 : ℕ) : ℤ) := by dsimp [B1]; norm_num
+        ((2 ^ 54 : ℕ) : ℤ) * ((2 ^ 55 : ℕ) : ℤ) := by dsimp only [B1]; norm_num
     nlinarith
   have hsh_dSq_sum : (∑ k ∈ Finset.range 1472, |shiftSeq 1 dSq k|) < ((2 ^ 55 : ℕ) : ℤ) :=
     lt_of_le_of_lt (sum_abs_shiftSeq_one_le 1472 dSq) hdSq_sum
@@ -1967,8 +1967,8 @@ lemma quarticIntSeq_headroom_and_bounds {nA nB : ℕ} (hA : nA < 633) (hB : nB <
       Finset.sum_nonneg fun _ _ => abs_nonneg _
     have hpow : ((2 ^ 55 : ℕ) : ℤ) * ((2 ^ 55 : ℕ) : ℤ) = ((2 ^ 110 : ℕ) : ℤ) := by norm_num
     nlinarith
-  have hwtEv : |wtEv| ≤ 8 := by dsimp [wtEv]; split_ifs <;> norm_num
-  have hwtOd : |wtOd| ≤ 2 := by dsimp [wtOd]; split_ifs <;> norm_num
+  have hwtEv : |wtEv| ≤ 8 := by dsimp only [wtEv]; split_ifs <;> norm_num
+  have hwtOd : |wtOd| ≤ 2 := by dsimp only [wtOd]; split_ifs <;> norm_num
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · intro k hk
     exact lt_of_le_of_lt ((abs_term_le_sum_range _ hk).trans haa_sum)
@@ -2296,7 +2296,7 @@ lemma sum_abs_quantPengPowSeq_le :
                   cauchySeq (quantPengPowSeq j) pengQuantSeq k) := by ring
           conv_lhs => rw [hid]
           exact abs_add_le _ _
-        rw [abs_mul, abs_of_pos (by dsimp [S]; positivity)] at htri
+        rw [abs_mul, abs_of_pos (by dsimp only [S]; positivity)] at htri
         exact htri.trans (add_le_add_left hr _)
       have hsum_sc : S * (∑ k ∈ Finset.range 1472, |quantPengPowSeq (j + 1) k|) ≤
           (∑ k ∈ Finset.range 1472, |cauchySeq (quantPengPowSeq j) pengQuantSeq k|) +
@@ -2308,8 +2308,8 @@ lemma sum_abs_quantPengPowSeq_le :
       have hcau := (sum_abs_cauchySeq_le 1472 (quantPengPowSeq j) pengQuantSeq).trans
         (mul_le_mul ih (sum_abs_pengQuantSeq_le 1472)
           (Finset.sum_nonneg fun _ _ => abs_nonneg _) (by positivity))
-      have h1472H : (1472 : ℤ) * H = 736 * S := by dsimp [H, S]; norm_num
-      have hS_pos : 0 < S := by dsimp [S]; positivity
+      have h1472H : (1472 : ℤ) * H = 736 * S := by dsimp only [H, S]; norm_num
+      have hS_pos : 0 < S := by dsimp only [S]; positivity
       push_cast
       nlinarith
 
@@ -2440,12 +2440,12 @@ lemma decodeOneSlot_sound (u idx : ℕ) :
   have hm36 : (1 <<< 36) - 1 = 2 ^ 36 - 1 := by decide
   have hb35 : (1 <<< 35 : ℕ) = 2 ^ 35 := by decide
   have hv_lt : v < 2 ^ 36 := by
-    dsimp [v]; rw [hm36, nat_and_two_pow_sub_one]; exact Nat.mod_lt _ (by positivity)
+    dsimp only [v]; rw [hm36, nat_and_two_pow_sub_one]; exact Nat.mod_lt _ (by positivity)
   have hp_eq : packed36Coeff u idx = (v : ℤ) - ((2 ^ 35 : ℕ) : ℤ) := by
-    unfold packed36Coeff; dsimp [v]; rw [hb35]
+    unfold packed36Coeff; dsimp only [v]; rw [hb35]
   by_cases hlt : v + 1 ≤ 2 ^ 35
-  · have hs : s = true := by dsimp [s]; rw [hb35]; exact Nat.ble_eq.mpr hlt
-    have hm : m = 2 ^ 35 - v := by dsimp [m]; rw [hs, hb35]
+  · have hs : s = true := by dsimp only [s]; rw [hb35]; exact Nat.ble_eq.mpr hlt
+    have hm : m = 2 ^ 35 - v := by dsimp only [m]; rw [hs, hb35]
     rw [hs, hm, hp_eq]
     have hv_le : v ≤ 2 ^ 35 := by omega_safe
     refine ⟨?_, ?_, by omega_safe⟩
@@ -2453,11 +2453,11 @@ lemma decodeOneSlot_sound (u idx : ℕ) :
     · omega_safe
   · have hge : 2 ^ 35 ≤ v := by omega_safe
     have hs : s = false := by
-      dsimp [s]; rw [hb35]
+      dsimp only [s]; rw [hb35]
       cases hB : Nat.ble (v + 1) (2 ^ 35) with
       | false => rfl
       | true => exact absurd (Nat.ble_eq.mp hB) hlt
-    have hm : m = v - 2 ^ 35 := by dsimp [m]; rw [hs, hb35]
+    have hm : m = v - 2 ^ 35 := by dsimp only [m]; rw [hs, hb35]
     rw [hs, hm, hp_eq]
     refine ⟨?_, ?_, by omega_safe⟩
     · simp [Nat.cast_sub hge]
@@ -2824,7 +2824,7 @@ lemma dotWeightFull_sound (u v : Weight104) :
         (.mk true (((n - p) + ((1 <<< 10) - 1)) >>> 10))
         (.mk false ((p - n) >>> 10)) ∧
       ((p : ℤ) - (n : ℤ)) = ∑ q ∈ Finset.range 104, weightSigned u q * weightSigned v q := by
-    dsimp [res]
+    dsimp only [res]
     unfold dotWeight104Shr10
     iterate 13 rw [match_dotWeightBlock_elim]
     refine ⟨_, _, rfl, ?_⟩
@@ -2874,9 +2874,9 @@ lemma dotWeightFull_sound (u v : Weight104) :
     rw [hres, hble]
     simp only [↓reduceIte, h10, nat_shiftRight_eq_div_pow]
     set m : ℕ := n - p
-    have hm_pos : 0 < m := by dsimp [m]; omega_safe
+    have hm_pos : 0 < m := by dsimp only [m]; omega_safe
     have hD_eq : D = -(m : ℤ) := by
-      dsimp [m]; rw [← hdiff, Nat.cast_sub (le_of_lt hgt)]; ring
+      dsimp only [m]; rw [← hdiff, Nat.cast_sub (le_of_lt hgt)]; ring
     set j : ℕ := (m - 1) / 1024
     set s : ℕ := (m - 1) % 1024
     have hs_lt : s < 1024 := Nat.mod_lt (m - 1) (by decide)
@@ -2987,7 +2987,7 @@ lemma dotPolyFull_sound {K : ℕ} (hK : K ≤ 1472) (w : Weight104) (v : Vec104)
   set M : ℕ := 2 ^ (1472 * 128)
   set initSl : ℕ := (1 <<< (1472 * 128)) <<< 68
   have hinit_eq : initSl = 2 ^ 68 * M := by
-    dsimp [initSl, M]; rw [Nat.shiftLeft_eq, Nat.shiftLeft_eq, one_mul, mul_comm]
+    dsimp only [initSl, M]; rw [Nat.shiftLeft_eq, Nat.shiftLeft_eq, one_mul, mul_comm]
   have hblk : ∀ (bi : ℕ), bi < 13 →
       (∀ j < 8, PackedMod K (blockSlot (vecBlock v bi) j) (cVec (8 * bi + j))) ∧
       (∀ j < 8, weightBlockMag (weightBlock w bi) j ≤ 2 ^ 35) ∧
@@ -3100,7 +3100,7 @@ lemma bitPlaneMul_eq_sum (uA uB : ℕ → ℕ)
       ∑ r ∈ Finset.range 1472, ((uA r / 2 ^ b) % 2) * (2 ^ 128) ^ r := by
     rw [repLimbMask_one_and_keep b (by omega_safe), ← Nat.and_assoc]
     have hshr := swarParallelShr_eq_sum 1472 128 b (by decide) (by omega_safe) uA hA128
-    dsimp [heA]
+    dsimp only [heA]
     rw [hshr, repLimbMask_eq_sum 1472 128 1 (by decide) (by decide)]
     rw [radix_and_eq 128 (by decide) 1472
       (fun r => uA r / 2 ^ b) (fun _ => 1)
@@ -3113,7 +3113,7 @@ lemma bitPlaneMul_eq_sum (uA uB : ℕ → ℕ)
     rw [hm1]
   have hplane : plane =
       ∑ r ∈ Finset.range 1472, (((uA r / 2 ^ b) % 2) * (2 ^ 128 - 1)) * (2 ^ 128) ^ r := by
-    dsimp [plane]
+    dsimp only [plane]
     rw [hbit, Finset.sum_mul]
     refine Finset.sum_congr rfl fun r _ => by ring
   rw [hplane, radix_and_eq 128 (by decide) 1472 uB
@@ -3167,18 +3167,18 @@ lemma bitSliceNibble_eq_sum (uA uB : ℕ → ℕ)
       bitPlaneMul_eq_sum uA uB hA hB (b := bShift + 2) (by omega_safe),
       bitPlaneMul_eq_sum uA uB hA hB (b := bShift + 1) (by omega_safe),
       bitPlaneMul_eq_sum uA uB hA hB (b := bShift) (by omega_safe)]
-  dsimp [acc]
+  dsimp only [acc]
   simp only [Nat.shiftLeft_eq, Finset.sum_mul, ← Finset.sum_add_distrib]
   refine Finset.sum_congr rfl fun r _ => ?_
   set X : ℕ := uA r / 2 ^ bShift
   have hd4 : uA r / 2 ^ (bShift + 4) = X / 16 := by
-    dsimp [X]; rw [pow_add, Nat.div_div_eq_div_mul]; rfl
+    dsimp only [X]; rw [pow_add, Nat.div_div_eq_div_mul]; rfl
   have hd3 : uA r / 2 ^ (bShift + 3) = X / 8 := by
-    dsimp [X]; rw [pow_add, Nat.div_div_eq_div_mul]; rfl
+    dsimp only [X]; rw [pow_add, Nat.div_div_eq_div_mul]; rfl
   have hd2 : uA r / 2 ^ (bShift + 2) = X / 4 := by
-    dsimp [X]; rw [pow_add, Nat.div_div_eq_div_mul]; rfl
+    dsimp only [X]; rw [pow_add, Nat.div_div_eq_div_mul]; rfl
   have hd1 : uA r / 2 ^ (bShift + 1) = X / 2 := by
-    dsimp [X]; rw [pow_add, Nat.div_div_eq_div_mul]; rfl
+    dsimp only [X]; rw [pow_add, Nat.div_div_eq_div_mul]; rfl
   rw [hd4, hd3, hd2, hd1]
   have hnib : 16 * (X / 16) + 8 * ((X / 8) % 2) + 4 * ((X / 4) % 2) +
       2 * ((X / 2) % 2) + (X % 2) = X := by omega_safe
@@ -3212,11 +3212,11 @@ lemma hadamardBitSlice_sound (hA hB : ℕ → ℤ)
         (fun r => intShrFloor 10 (hA r * hB r))) := by
   intro uA uB heA heB one lm hadOff kp118 negB116 m128
   have huA_cast : ∀ r < 1472, (uA r : ℤ) = ((2 ^ 33 : ℕ) : ℤ) + hA r := by
-    intro r hr; dsimp [uA]
+    intro r hr; dsimp only [uA]
     have := (abs_le.mp (hAbd r hr)).1
     exact Int.toNat_of_nonneg (by linarith)
   have huB_cast : ∀ r < 1472, (uB r : ℤ) = ((2 ^ 33 : ℕ) : ℤ) + hB r := by
-    intro r hr; dsimp [uB]
+    intro r hr; dsimp only [uB]
     have := (abs_le.mp (hBbd r hr)).1
     exact Int.toNat_of_nonneg (by linarith)
   have huA_lt : ∀ r < 1472, uA r < 2 ^ 34 := by
@@ -3298,7 +3298,7 @@ lemma hadamardBitSlice_sound (hA hB : ℕ → ℤ)
         (∑ r ∈ Finset.range 1472, (uA r * uB r) * (2 ^ 128) ^ r) + hadOff =
         (∑ r ∈ Finset.range 1472, dHad r * (2 ^ 128) ^ r) + ((heA + heB) <<< 33) := by
       rw [hhadOff_eq, Nat.shiftLeft_eq]
-      dsimp [heA, heB]
+      dsimp only [heA, heB]
       rw [← Finset.sum_add_distrib, Finset.sum_mul, ← Finset.sum_add_distrib,
           ← Finset.sum_add_distrib]
       refine Finset.sum_congr rfl fun r hr => ?_
@@ -3312,7 +3312,7 @@ lemma hadamardBitSlice_sound (hA hB : ℕ → ℤ)
   rw [hcomb_sum]
   -- Apply `swarParallelShr_eq_sum 1472 128 10`:
   have hshr := swarParallelShr_eq_sum 1472 128 10 (by decide) (by decide) dHad hdHad_lt
-  dsimp [kp118] at hshr ⊢
+  dsimp only [kp118] at hshr ⊢
   rw [hshr]
   have hquot : ∀ r < 1472,
       ((dHad r / 2 ^ 10 : ℕ) : ℤ) = ((2 ^ 116 : ℕ) : ℤ) + intShrFloor 10 (hA r * hB r) := by
@@ -3370,7 +3370,7 @@ lemma prepOneInnerRow_eq_sum (row : ℕ)
     if r < 1472 then ((((2 ^ 33 : ℕ) : ℤ) + packed36Coeff row r)).toNat else 0
   have hu_lt36 : ∀ r < 2 ^ 11, u r < 2 ^ 36 := by
     intro r _
-    dsimp [u]
+    dsimp only [u]
     split_ifs with hr
     · have hhi := (abs_le.mp (hslot_bd r hr)).2
       have hlo := (abs_le.mp (hslot_bd r hr)).1
@@ -3399,7 +3399,7 @@ lemma prepOneInnerRow_eq_sum (row : ℕ)
       rw [hsub_sum, ← Finset.sum_add_distrib]
       refine Finset.sum_congr rfl fun r hr => ?_
       have hr_lt := Finset.mem_range.mp hr
-      dsimp [u]
+      dsimp only [u]
       simp only [hr_lt, ↓reduceIte]
       have hlo := (abs_le.mp (hslot_bd r hr_lt)).1
       have hcast : (((((2 ^ 33 : ℕ) : ℤ) + packed36Coeff row r)).toNat : ℤ) =
@@ -3432,7 +3432,7 @@ lemma prepOneInnerRow_eq_sum (row : ℕ)
   rw [htail, add_zero]
   refine Finset.sum_congr rfl fun r hr => ?_
   have hr_lt := Finset.mem_range.mp hr
-  dsimp [u]; simp [hr_lt]
+  dsimp only [u]; simp [hr_lt]
 
 /-! ### Context Characterization, Row Builder, and `computeMiniBandAll128` Soundness -/
 
@@ -3730,12 +3730,12 @@ lemma prepCols_sound {nStart : ℕ} (hn : nStart ≤ 633) (acc : List Col128)
         rcases i with _ | i'
         · refine ⟨colHere, rfl, hlt, ?_, ?_, ?_, ?_⟩
           · rw [Nat.add_zero]
-            dsimp [colHere]
+            dsimp only [colHere]
             rw [canonicalCtx_fields.1]
             exact prepOneInnerRow_eq_sum _ (allInnerRows_lt_pow hlt).1
               (fun r hr => (abs_innerInt_le hlt hr).1)
           · rw [Nat.add_zero]
-            dsimp [colHere]
+            dsimp only [colHere]
             rw [canonicalCtx_fields.1]
             exact prepOneInnerRow_eq_sum _ (allInnerRows_lt_pow hlt).2
               (fun r hr => (abs_innerInt_le hlt hr).2)
@@ -3896,9 +3896,9 @@ lemma innerPairs_sound {nA : ℕ} {colA : Col128} (hcolA : ColSpec nA colA) :
         repLimbMask 1472 128 (2 ^ 74 - 1)) +
         (2 ^ (1472 * 128) - repLimbMask 1472 128 (2 ^ 72))) &&& (2 ^ (1472 * 128) - 1)
       have hmEv_le : mEv_val ≤ 2 ^ (1472 * 128) := by
-        dsimp [mEv_val]; rw [nat_and_two_pow_sub_one]; exact le_of_lt (Nat.mod_lt _ (by positivity))
+        dsimp only [mEv_val]; rw [nat_and_two_pow_sub_one]; exact le_of_lt (Nat.mod_lt _ (by positivity))
       have hmOd_le : mOd_val ≤ 2 ^ (1472 * 128) := by
-        dsimp [mOd_val]; rw [nat_and_two_pow_sub_one]; exact le_of_lt (Nat.mod_lt _ (by positivity))
+        dsimp only [mOd_val]; rw [nat_and_two_pow_sub_one]; exact le_of_lt (Nat.mod_lt _ (by positivity))
       -- 3) Advance `tE` and `tO` via `addVec104`:
       have htE_next : ∀ q < 104,
           PackedMod 1472 (vecSlot (addVec104 mEv_val veWB tE) q)
@@ -4024,7 +4024,7 @@ lemma buildRows_sound {nLo count : ℕ} (hcnt : nLo + count ≤ 633)
           canonicalCtx.keep96_128 canonicalCtx.addAfter32_128 pairOut.tO
         have hrowHere : RowSpec 1472 nLo (.mk veA voA tE54 tO54) := by
           refine ⟨hnLo_lt, hcolA.2.2.2.1, hcolA.2.2.2.2, fun q hq => ?_, fun q hq => ?_⟩
-          · dsimp [tE54]
+          · dsimp only [tE54]
             rw [vecSlot_shrVec _ _ _ _ _ hq, hMask, hBias, hKp96, hAd32]
             have hpE_q : PackedMod 1472 (vecSlot pairOut.tE q)
                 (fun k => ∑ nB ∈ Finset.Ico nLo 633, outerVeInt q nB * quarticEvenIntSeq nLo nB k) :=
@@ -4039,7 +4039,7 @@ lemma buildRows_sound {nLo count : ℕ} (hcnt : nLo + count ≤ 633)
                 (2 ^ (1472 * 128) - 1)) ≤ 2 ^ (1472 * 128) := by
               rw [nat_and_two_pow_sub_one]; exact le_of_lt (Nat.mod_lt _ (by positivity))
             exact ⟨hmod, hle⟩
-          · dsimp [tO54]
+          · dsimp only [tO54]
             rw [vecSlot_shrVec _ _ _ _ _ hq, hMask, hBias, hKp96, hAd32]
             have hpO_q : PackedMod 1472 (vecSlot pairOut.tO q)
                 (fun k => ∑ nB ∈ Finset.Ico nLo 633, outerVoInt q nB * quarticOddIntSeq nLo nB k) :=
@@ -4110,13 +4110,13 @@ lemma maskRowResults_sound {β : Type} {K K' nLo count : ℕ}
             .mk veW voW (maskVec128 (2 ^ (K' * 128) - 1) tE) (maskVec128 (2 ^ (K' * 128) - 1) tO)
           have hrwShrunk_sp : RowSpec K' pos rwShrunk := by
             refine ⟨hr0_sp.1, hr0_sp.2.1, hr0_sp.2.2.1, fun q hq => ?_, fun q hq => ?_⟩
-            · dsimp [rwShrunk]
+            · dsimp only [rwShrunk]
               rw [vecSlot_maskVec _ _ hq]
               refine ⟨packedMod_shrink hle (hr0_sp.2.2.2.1 q hq).1, ?_⟩
               rw [nat_and_two_pow_sub_one]
               exact le_trans (le_of_lt (Nat.mod_lt _ (by positivity)))
                 (Nat.pow_le_pow_right (by decide) (by omega_safe))
-            · dsimp [rwShrunk]
+            · dsimp only [rwShrunk]
               rw [vecSlot_maskVec _ _ hq]
               refine ⟨packedMod_shrink hle (hr0_sp.2.2.2.2 q hq).1, ?_⟩
               rw [nat_and_two_pow_sub_one]
@@ -4174,7 +4174,7 @@ lemma sumRowsAtA_sound {K nLo count aIdx : ℕ}
   rw [had32_eq, had54_eq]
   set M : ℕ := 2 ^ (1472 * 128)
   have hinit_eq : initSl = 2 ^ 68 * M := by
-    dsimp [initSl, M]; rw [Nat.shiftLeft_eq, Nat.shiftLeft_eq, one_mul, mul_comm]
+    dsimp only [initSl, M]; rw [Nat.shiftLeft_eq, Nat.shiftLeft_eq, one_mul, mul_comm]
   -- Bound each row's `geMag54 ≤ 2^58` and `goMag54 ≤ 2^58` using `∑ |outerUeInt| < 2^33` and `|ve| ≤ 2^35`:
   have hmag_row_le : ∀ nA < 633,
       |outerMatEvenInt aIdx nA|.toNat ≤ 2 ^ 58 ∧ |outerMatOddInt aIdx nA|.toNat ≤ 2 ^ 58 := by
@@ -4330,12 +4330,12 @@ lemma sumRowsAtA_sound {K nLo count aIdx : ℕ}
             (packedMod_shrFloor hK_pos hK_le (sh := 32) (by decide) (by decide) hpOd86_mod
               (fun k hk => (rowDotIntSeq_headroom_and_bounds ha hpos_lt (lt_of_lt_of_le hk hK_le)).2.1)).1
           have hpEv54_le : pEv54 ≤ M := by
-            dsimp [pEv54, mK, M]
+            dsimp only [pEv54, mK, M]
             rw [nat_and_two_pow_sub_one]
             exact le_trans (le_of_lt (Nat.mod_lt _ (by positivity)))
               (Nat.pow_le_pow_right (by decide) (by omega_safe))
           have hpOd54_le : pOd54 ≤ M := by
-            dsimp [pOd54, mK, M]
+            dsimp only [pOd54, mK, M]
             rw [nat_and_two_pow_sub_one]
             exact le_trans (le_of_lt (Nat.mod_lt _ (by positivity)))
               (Nat.pow_le_pow_right (by decide) (by omega_safe))
@@ -4497,13 +4497,13 @@ lemma outerALoopStep_body_sound {K nLo count aIdx : ℕ}
     · rw [h]; exact sub_repLimbMask_and_eq K 72 hK_pos hK_hi (by decide)
   have hq1K_mod : PackedMod K q1K pengQuantSeq := packedMod_shrink hK_hi hQ1
   have hcurOd_mod : PackedMod K curOd (quantPengPowSeq (2 * aIdx + 1)) := by
-    dsimp [curOd, u1]
+    dsimp only [curOd, u1]
     rw [had54_eq]
     have hmul1 := packedMod_mul hcurEv hq1K_mod
     exact (packedMod_shrRound hK_pos hK_hi hmul1
       (fun k hk => quantPengPowSeq_step_headroom (by omega_safe) (lt_of_lt_of_le hk hK_hi))).1
   have hnextEv_mod : PackedMod K nextEv (quantPengPowSeq (2 * (aIdx + 1))) := by
-    dsimp [nextEv, u2]
+    dsimp only [nextEv, u2]
     rw [had54_eq]
     have hmul2 := packedMod_mul hcurOd_mod hq1K_mod
     have hr := (packedMod_shrRound hK_pos hK_hi hmul2
@@ -4614,12 +4614,12 @@ lemma outerALoop_sound {nLo count : ℕ} (hcnt : nLo + count ≤ 633) :
         have hmod64 : aIdx % 64 = 0 := by
           rcases aIdx with _ | p
           · omega_safe
-          · dsimp [doShrink] at hsh
+          · dsimp only [doShrink] at hsh
             rw [Nat.beq_eq] at hsh
             rw [← hand63]; exact hsh
         have hK_eq : 1472 - aIdx = activeKeep aIdx := by unfold activeKeep; omega_safe
         have hK_le_KIn : activeKeep aIdx ≤ KIn := by
-          dsimp [KIn]; unfold activeKeep; split_ifs <;> omega_safe
+          dsimp only [KIn]; unfold activeKeep; split_ifs <;> omega_safe
         simp only [hsh]
         elim_nat_strict_sound
         have hpow_nk : (1 <<< ((1472 - aIdx) * 128) : ℕ) = 2 ^ ((activeKeep aIdx) * 128) := by
@@ -4667,7 +4667,7 @@ lemma outerALoop_sound {nLo count : ℕ} (hcnt : nLo + count ≤ 633) :
           rw [hKNext] at hih
           refine packedMod_congr hih (fun k _ => ?_)
           rw [Finset.sum_eq_sum_Ico_succ_bot ha_lt]; ring
-        · dsimp [KIn]; unfold activeKeep; split_ifs <;> omega_safe
+        · dsimp only [KIn]; unfold activeKeep; split_ifs <;> omega_safe
       · -- `doShrink = false`: `KIn = activeKeep aIdx`!
         have hsh_f : doShrink = false := by
           cases hd : doShrink with
@@ -4676,12 +4676,12 @@ lemma outerALoop_sound {nLo count : ℕ} (hcnt : nLo + count ≤ 633) :
         have hKIn_eq : KIn = activeKeep aIdx := by
           rcases aIdx with _ | p
           · rfl
-          · dsimp [doShrink] at hsh_f
+          · dsimp only [doShrink] at hsh_f
             have hne0 : (p + 1) % 64 ≠ 0 := by
               intro hz
               rw [hand63, hz] at hsh_f
               simp at hsh_f
-            dsimp [KIn]; simp only [Nat.add_eq_zero_iff, one_ne_zero, and_false, ↓reduceIte,
+            dsimp only [KIn]; simp only [Nat.add_eq_zero_iff, one_ne_zero, and_false, ↓reduceIte,
               Nat.add_sub_cancel]
             unfold activeKeep; omega_safe
         simp only [hsh_f]
@@ -4749,7 +4749,7 @@ theorem computeMiniBandAll_packedMod {nLo count : ℕ} (hcnt : nLo + count ≤ 6
     (1 <<< 54) 0 (fun _ => 0) rfl
     hrows_sp hcur0 (packedMod_zero 1472) (Or.inl rfl) (Or.inl rfl)
   refine packedMod_congr hloop (fun k _ => ?_)
-  rw [zero_add, Finset.Ico_zero_eq_range]
+  rw [zero_add, Nat.Ico_zero_eq_range]
   rfl
 
 /-! ## Section C: Truncated `ℓ¹` Perturbation Calculus and `SF = 2^54` Mini-Band Error Bound -/
@@ -5001,7 +5001,7 @@ lemma hadIntSeq_err_and_norm {nA nB : ℕ} (hA : nA < 633) (hB : nB < 633) :
     seqTruncNorm 1472 (fun k => (hadEvenIntSeq nA nB k : ℝ) / SF) ≤ 1 + 1472 / SF ∧
     seqTruncNorm 1472 (fun k => (hadOddIntSeq nA nB k : ℝ) / SF) ≤ 1 + 1472 / SF := by
   intro SF
-  have hSF : 0 < SF := by dsimp [SF]; positivity
+  have hSF : 0 < SF := by dsimp only [SF]; positivity
   have hsum1 := hadPoly_sum_truncNorm_le_one hA hB
   have hnnE := seqTruncNorm_nonneg 1472 (fun k => (hadEvenPoly nA nB).coeff k)
   have hnnO := seqTruncNorm_nonneg 1472 (fun k => (hadOddPoly nA nB).coeff k)
@@ -5021,7 +5021,7 @@ lemma hadIntSeq_err_and_norm {nA nB : ℕ} (hA : nA < 633) (hB : nB < 633) :
       rw [Finset.sum_eq_single k]
       · simp only [Polynomial.coeff_monomial, ↓reduceIte, Int.cast_mul]
         congr 1
-        have h64 : ((2 ^ 10 : ℕ) : ℝ) * SF = (2 : ℝ) ^ 64 := by dsimp [SF]; norm_num
+        have h64 : ((2 ^ 10 : ℕ) : ℝ) * SF = (2 : ℝ) ^ 64 := by dsimp only [SF]; norm_num
         rw [h64]; ring
       · intro i _ hne; simp [Polynomial.coeff_monomial, hne]
       · intro hm; exact absurd hk hm
@@ -5043,7 +5043,7 @@ lemma hadIntSeq_err_and_norm {nA nB : ℕ} (hA : nA < 633) (hB : nB < 633) :
       rw [Finset.sum_eq_single k]
       · simp only [Polynomial.coeff_monomial, ↓reduceIte, Int.cast_mul]
         congr 1
-        have h64 : ((2 ^ 10 : ℕ) : ℝ) * SF = (2 : ℝ) ^ 64 := by dsimp [SF]; norm_num
+        have h64 : ((2 ^ 10 : ℕ) : ℝ) * SF = (2 : ℝ) ^ 64 := by dsimp only [SF]; norm_num
         rw [h64]; ring
       · intro i _ hne; simp [Polynomial.coeff_monomial, hne]
       · intro hm; exact absurd hk hm
@@ -5166,8 +5166,8 @@ lemma quarticIntSeq_err_le {nA nB : ℕ} (hA : nA < 633) (hB : nB < 633) :
       (fun k => (quarticOddIntSeq nA nB k : ℝ) / SF - (quarticOddPoly nA nB).coeff k) ≤
       120000 / SF := by
   intro SF
-  have hSF : 0 < SF := by dsimp [SF]; positivity
-  have hSFSF : ((2 ^ 54 : ℕ) : ℝ) * SF = SF * SF := by dsimp [SF]; norm_num
+  have hSF : 0 < SF := by dsimp only [SF]; positivity
+  have hSFSF : ((2 ^ 54 : ℕ) : ℝ) * SF = SF * SF := by dsimp only [SF]; norm_num
   obtain ⟨herrA, herrD, hnormAq, hnormDq⟩ := hadIntSeq_err_and_norm hA hB
   have hsumAD_ex := hadPoly_sum_truncNorm_le_one hA hB
   set A := hadEvenPoly nA nB
@@ -5223,7 +5223,7 @@ lemma quarticIntSeq_err_le {nA nB : ℕ} (hA : nA < 633) (hB : nB < 633) :
         (realCauchySeq (fun i => (x i : ℝ) / SF) (fun j => (y j : ℝ) / SF))
         (fun k => (P * Q).coeff k)
       have hnum : 1472 / SF + ((1472 / SF) * (1 + 1472 / SF) + 1 * (1472 / SF)) ≤ 4500 / SF := by
-        dsimp [SF]; norm_num
+        dsimp only [SF]; norm_num
       linarith
     have hPQ : seqTruncNorm 1472 (fun k => (P * Q).coeff k) ≤ 1 := by
       simp_rw [poly_mul_coeff_eq_realCauchySeq]
@@ -5265,7 +5265,7 @@ lemma quarticIntSeq_err_le {nA nB : ℕ} (hA : nA < 633) (hB : nB < 633) :
     have hid : ∀ k, (sumAD k : ℝ) / SF - (A ^ 2 + Polynomial.X * D ^ 2).coeff k =
         ((aSq k : ℝ) / SF - (A ^ 2).coeff k) +
           (((shiftSeq 1 dSq k : ℤ) : ℝ) / SF - (Polynomial.X * D ^ 2).coeff k) := by
-      intro k; dsimp [sumAD]; rw [Int.cast_add, Polynomial.coeff_add]; ring
+      intro k; dsimp only [sumAD]; rw [Int.cast_add, Polynomial.coeff_add]; ring
     simp_rw [hid]
     have h := (seqTruncNorm_add_le 1472 _ _).trans (add_le_add haSq_err hsh_err)
     linarith
@@ -5307,8 +5307,8 @@ lemma quarticIntSeq_err_le {nA nB : ℕ} (hA : nA < 633) (hB : nB < 633) :
     unfold quarticEvenIntSeq quarticEvenPoly
     set wtZ : ℤ := if nB = nA then 4 else 8
     set wtR : ℝ := if nB = nA then 4 else 8
-    have hwt_cast : (wtZ : ℝ) = wtR := by dsimp [wtZ, wtR]; split_ifs <;> norm_num
-    have hwt_abs : |wtR| ≤ 8 := by dsimp [wtR]; split_ifs <;> norm_num
+    have hwt_cast : (wtZ : ℝ) = wtR := by dsimp only [wtZ, wtR]; split_ifs <;> norm_num
+    have hwt_abs : |wtR| ≤ 8 := by dsimp only [wtR]; split_ifs <;> norm_num
     have hfl := seqTruncNorm_intShrFloor_div_sub_le 1472 54
       (fun k => wtZ * cauchySeq adPr sumAD k) SF hSF
     have hpre_eq : ∀ k, ((wtZ * cauchySeq adPr sumAD k : ℤ) : ℝ) / (((2 ^ 54 : ℕ) : ℝ) * SF) -
@@ -5333,7 +5333,7 @@ lemma quarticIntSeq_err_le {nA nB : ℕ} (hA : nA < 633) (hB : nB < 633) :
     simp_rw [hpre_eq] at ht
     rw [seqTruncNorm_const_mul] at ht
     have hnum : 1472 / SF + 8 * ((4500 / SF) * (1 + 9000 / SF) + 1 * (9000 / SF)) ≤ 120000 / SF := by
-      dsimp [SF]; norm_num
+      dsimp only [SF]; norm_num
     nlinarith [seqTruncNorm_nonneg 1472
       (fun k => realCauchySeq (fun i => (adPr i : ℝ) / SF) (fun j => (sumAD j : ℝ) / SF) k -
         (A * D * (A ^ 2 + Polynomial.X * D ^ 2)).coeff k)]
@@ -5341,8 +5341,8 @@ lemma quarticIntSeq_err_le {nA nB : ℕ} (hA : nA < 633) (hB : nB < 633) :
     unfold quarticOddIntSeq quarticOddPoly
     set wtZ : ℤ := if nB = nA then 1 else 2
     set wtR : ℝ := if nB = nA then 1 else 2
-    have hwt_cast : (wtZ : ℝ) = wtR := by dsimp [wtZ, wtR]; split_ifs <;> norm_num
-    have hwt_abs : |wtR| ≤ 2 := by dsimp [wtR]; split_ifs <;> norm_num
+    have hwt_cast : (wtZ : ℝ) = wtR := by dsimp only [wtZ, wtR]; split_ifs <;> norm_num
+    have hwt_abs : |wtR| ≤ 2 := by dsimp only [wtR]; split_ifs <;> norm_num
     have hfl := seqTruncNorm_intShrFloor_div_sub_le 1472 54
       (fun k => wtZ * (cauchySeq sumAD sumAD k + 4 * cauchySeq aSq (shiftSeq 1 dSq) k)) SF hSF
     have hsSq_bil : seqTruncNorm 1472
@@ -5408,7 +5408,7 @@ lemma quarticIntSeq_err_le {nA nB : ℕ} (hA : nA < 633) (hB : nB < 633) :
     rw [seqTruncNorm_const_mul, show |(4 : ℝ)| = 4 by norm_num] at hsum_in
     have hnum : 1472 / SF + 2 * (((9000 / SF) * (1 + 9000 / SF) + 1 * (9000 / SF)) +
         4 * ((4500 / SF) * (1 + 4500 / SF) + 1 * (4500 / SF))) ≤ 120000 / SF := by
-      dsimp [SF]; norm_num
+      dsimp only [SF]; norm_num
     nlinarith [seqTruncNorm_nonneg 1472
       (fun k => (realCauchySeq (fun i => (sumAD i : ℝ) / SF) (fun j => (sumAD j : ℝ) / SF) k -
         ((A ^ 2 + Polynomial.X * D ^ 2) ^ 2).coeff k) +
@@ -5427,7 +5427,7 @@ lemma rowVecIntSeq_err_and_norm {nA q : ℕ} (hnA : nA < 633) (hq : q < 104) :
       (fun k => (rowVecOddIntSeq nA q k : ℝ) / SF - (exactRowVecOdd nA q).coeff k) ≤
       250000 / SF := by
   intro SF
-  have hSF : 0 < SF := by dsimp [SF]; positivity
+  have hSF : 0 < SF := by dsimp only [SF]; positivity
   have hVe_sub : (∑ nB ∈ Finset.Ico nA 633, |outerVeCoeff q nB|) ≤ 2 :=
     (Finset.sum_le_sum_of_subset_of_nonneg
       (fun x hx => Finset.mem_range.mpr (Finset.mem_Ico.mp hx).2)
@@ -5501,7 +5501,7 @@ lemma rowVecIntSeq_err_and_norm {nA q : ℕ} (hnA : nA < 633) (hq : q < 104) :
       (fun k => ((∑ nB ∈ Finset.Ico nA 633, outerVeInt q nB * quarticEvenIntSeq nA nB k : ℤ) : ℝ) /
         (((2 ^ 32 : ℕ) : ℝ) * SF))
       (fun k => (exactRowVecEven nA q).coeff k)
-    have hnum : 1472 / SF + 2 * (120000 / SF) ≤ 250000 / SF := by dsimp [SF]; norm_num
+    have hnum : 1472 / SF + 2 * (120000 / SF) ≤ 250000 / SF := by dsimp only [SF]; norm_num
     linarith
   have herrO : seqTruncNorm 1472
       (fun k => (rowVecOddIntSeq nA q k : ℝ) / SF - (exactRowVecOdd nA q).coeff k) ≤
@@ -5544,7 +5544,7 @@ lemma rowVecIntSeq_err_and_norm {nA q : ℕ} (hnA : nA < 633) (hq : q < 104) :
       (fun k => ((∑ nB ∈ Finset.Ico nA 633, outerVoInt q nB * quarticOddIntSeq nA nB k : ℤ) : ℝ) /
         (((2 ^ 32 : ℕ) : ℝ) * SF))
       (fun k => (exactRowVecOdd nA q).coeff k)
-    have hnum : 1472 / SF + 2 * (120000 / SF) ≤ 250000 / SF := by dsimp [SF]; norm_num
+    have hnum : 1472 / SF + 2 * (120000 / SF) ≤ 250000 / SF := by dsimp only [SF]; norm_num
     linarith
   exact ⟨hnormE, hnormO, herrE, herrO⟩
 
@@ -5563,7 +5563,7 @@ lemma outerMat_err_and_sum_le (a : ℕ) :
     (∑ nA ∈ Finset.range 633, |outerEvenMatrix a nA|) ≤ 2 * outerRowNormEven a ∧
     (∑ nA ∈ Finset.range 633, |outerOddMatrix a nA|) ≤ 2 * outerRowNormOdd a := by
   intro SF
-  have hSF : 0 < SF := by dsimp [SF]; positivity
+  have hSF : 0 < SF := by dsimp only [SF]; positivity
   refine ⟨fun nA => ?_, fun nA => ?_, ?_, ?_⟩
   · unfold outerMatEvenInt
     have heq : outerEvenMatrix a nA =
@@ -5573,7 +5573,7 @@ lemma outerMat_err_and_sum_le (a : ℕ) :
       rw [Int.cast_sum, Finset.sum_div]
       refine Finset.sum_congr rfl fun q _ => ?_
       rw [Int.cast_mul]
-      have : ((2 ^ 10 : ℕ) : ℝ) * SF = (2 : ℝ) ^ 32 * (2 : ℝ) ^ 32 := by dsimp [SF]; norm_num
+      have : ((2 ^ 10 : ℕ) : ℝ) * SF = (2 : ℝ) ^ 32 * (2 : ℝ) ^ 32 := by dsimp only [SF]; norm_num
       rw [this]; ring
     rw [heq]
     exact abs_intShrFloor_div_sub_le 10 _ SF hSF
@@ -5585,7 +5585,7 @@ lemma outerMat_err_and_sum_le (a : ℕ) :
       rw [Int.cast_sum, Finset.sum_div]
       refine Finset.sum_congr rfl fun q _ => ?_
       rw [Int.cast_mul]
-      have : ((2 ^ 10 : ℕ) : ℝ) * SF = (2 : ℝ) ^ 32 * (2 : ℝ) ^ 32 := by dsimp [SF]; norm_num
+      have : ((2 ^ 10 : ℕ) : ℝ) * SF = (2 : ℝ) ^ 32 * (2 : ℝ) ^ 32 := by dsimp only [SF]; norm_num
       rw [this]; ring
     rw [heq]
     exact abs_intShrFloor_div_sub_le 10 _ SF hSF
@@ -5621,9 +5621,9 @@ lemma rowDotIntSeq_err_and_norm {a nA : ℕ} (hnA : nA < 633) :
     seqTruncNorm 1472 (fun k => (rowDotOddIntSeq a nA k : ℝ) / SF - POd.coeff k) ≤
       (250000 * outerRowNormOdd a + 1472) / SF := by
   intro SF PEv POd
-  have hSF : 0 < SF := by dsimp [SF]; positivity
+  have hSF : 0 < SF := by dsimp only [SF]; positivity
   have hnE : seqTruncNorm 1472 (fun k => PEv.coeff k) ≤ 4 * outerRowNormEven a := by
-    dsimp [PEv]; simp_rw [Polynomial.finsetSum_coeff, Polynomial.coeff_C_mul]
+    dsimp only [PEv]; simp_rw [Polynomial.finsetSum_coeff, Polynomial.coeff_C_mul]
     refine (seqTruncNorm_finset_sum_le _ 1472 _).trans ?_
     simp_rw [seqTruncNorm_const_mul]
     have hpt : ∀ q ∈ Finset.range 104,
@@ -5634,7 +5634,7 @@ lemma rowDotIntSeq_err_and_norm {a nA : ℕ} (hnA : nA < 633) :
     refine (Finset.sum_le_sum hpt).trans ?_
     unfold outerRowNormEven; rw [← Finset.sum_mul]; linarith
   have hnO : seqTruncNorm 1472 (fun k => POd.coeff k) ≤ 4 * outerRowNormOdd a := by
-    dsimp [POd]; simp_rw [Polynomial.finsetSum_coeff, Polynomial.coeff_C_mul]
+    dsimp only [POd]; simp_rw [Polynomial.finsetSum_coeff, Polynomial.coeff_C_mul]
     refine (seqTruncNorm_finset_sum_le _ 1472 _).trans ?_
     simp_rw [seqTruncNorm_const_mul]
     have hpt : ∀ q ∈ Finset.range 104,
@@ -5659,7 +5659,7 @@ lemma rowDotIntSeq_err_and_norm {a nA : ℕ} (hnA : nA < 633) :
           ∑ q ∈ Finset.range 104,
             outerUeCoeff a q * ((rowVecEvenIntSeq nA q k : ℝ) / SF - (exactRowVecEven nA q).coeff k) := by
         intro k
-        dsimp [PEv]; unfold outerUeCoeff outerUeInt
+        dsimp only [PEv]; unfold outerUeCoeff outerUeInt
         rw [Polynomial.finsetSum_coeff, Int.cast_sum, Finset.sum_div, ← Finset.sum_sub_distrib]
         refine Finset.sum_congr rfl fun q _ => ?_
         rw [Polynomial.coeff_C_mul, Int.cast_mul]
@@ -5700,7 +5700,7 @@ lemma rowDotIntSeq_err_and_norm {a nA : ℕ} (hnA : nA < 633) :
           ∑ q ∈ Finset.range 104,
             outerUoCoeff a q * ((rowVecOddIntSeq nA q k : ℝ) / SF - (exactRowVecOdd nA q).coeff k) := by
         intro k
-        dsimp [POd]; unfold outerUoCoeff outerUoInt
+        dsimp only [POd]; unfold outerUoCoeff outerUoInt
         rw [Polynomial.finsetSum_coeff, Int.cast_sum, Finset.sum_div, ← Finset.sum_sub_distrib]
         refine Finset.sum_congr rfl fun q _ => ?_
         rw [Polynomial.coeff_C_mul, Int.cast_mul]
@@ -5836,7 +5836,7 @@ lemma quantPengPowSeq_err_le :
       rw [hz]; simp
   | j + 1, hj1 => by
       set SF : ℝ := (2 : ℝ) ^ 54
-      have hSF : 0 < SF := by dsimp [SF]; positivity
+      have hSF : 0 < SF := by dsimp only [SF]; positivity
       have ih := quantPengPowSeq_err_le j (by omega_safe)
       have hnorm_j := quantPengPowSeq_norm_le (j := j) (by omega_safe)
       -- Rounding step error (`≤ 736 / SF` across `1472` limbs):
@@ -5858,7 +5858,7 @@ lemma quantPengPowSeq_err_le :
               (2 : ℝ) ^ 53 := by
             have hc : ((|((2 ^ 54 : ℕ) : ℤ) * intShrFloor 54 (C + ((2 ^ 53 : ℕ) : ℤ)) - C| : ℤ) : ℝ) ≤
                 (((2 ^ 53 : ℕ) : ℤ) : ℝ) := by exact_mod_cast hr_z
-            have h54 : (((2 ^ 54 : ℕ) : ℤ) : ℝ) = SF := by dsimp [SF]; norm_num
+            have h54 : (((2 ^ 54 : ℕ) : ℤ) : ℝ) = SF := by dsimp only [SF]; norm_num
             have h53 : (((2 ^ 53 : ℕ) : ℤ) : ℝ) = (2 : ℝ) ^ 53 := by norm_num
             push_cast at hc
             rwa [h54, h53] at hc
@@ -5868,9 +5868,9 @@ lemma quantPengPowSeq_err_le :
                 (SF * SF) := by field_simp
           rw [hfrac, abs_div, abs_of_pos (mul_pos hSF hSF),
               div_le_div_iff₀ (mul_pos hSF hSF) hSF]
-          dsimp [SF] at hr_r ⊢; linarith
+          dsimp only [SF] at hr_r ⊢; linarith
         refine (Finset.sum_le_sum hpt).trans ?_
-        simp; dsimp [SF]; norm_num
+        simp; dsimp only [SF]; norm_num
       -- Bilinear convolution perturbation:
       have hbil : seqTruncNorm 1472
           (fun k => realCauchySeq (fun i => (quantPengPowSeq j i : ℝ) / SF)
@@ -5900,7 +5900,7 @@ lemma quantPengPowSeq_err_le :
           rw [heq, div_le_one hSF]
           have hc : ((∑ m ∈ Finset.range 1472, |pengQuantSeq m| : ℤ) : ℝ) ≤
               (((2 ^ 54 : ℕ) : ℤ) : ℝ) := by exact_mod_cast hz
-          refine hc.trans (le_of_eq ?_); dsimp [SF]; norm_num
+          refine hc.trans (le_of_eq ?_); dsimp only [SF]; norm_num
         -- Wait: note `seqTruncNorm_realCauchySeq_sub_le` puts `seqTruncNorm g` (`pengQuantSeq / SF <= 1`)
         -- on the first term and `seqTruncNorm f'` (`Q^j <= 1`) on the second term!
         have hQj : seqTruncNorm 1472 (fun i => (pengCompressedPoly ^ j).coeff i) ≤ 1 :=
@@ -5922,7 +5922,7 @@ lemma quantPengPowSeq_err_le :
       push_cast
       have hstep_num : 736 / SF + ((758 * (j : ℝ)) / SF + (1001 / 1000) * (21 / SF)) ≤
           (758 * ((j : ℝ) + 1)) / SF := by
-        dsimp [SF]; linarith
+        dsimp only [SF]; linarith
       linarith
 
 /-! ### Certified Weighted `L(a)²` Totals for `Ue` and `Uo` -/
@@ -6084,9 +6084,9 @@ lemma bandIntSeq_err_and_norm {nLo count a : ℕ} (hcnt : nLo + count ≤ 633) (
           (|outerOddMatrix a (nLo + r)| * (250000 * outerRowNormOdd a + 1472) +
            (4 * outerRowNormOdd a + 1))) / SF := by
   intro SF Ka
-  have hSF : 0 < SF := by dsimp [SF]; positivity
-  have hSF_nat : ((2 ^ 54 : ℕ) : ℝ) = SF := by dsimp [SF]; norm_num
-  have hKa_le : Ka ≤ 1472 := by dsimp [Ka]; omega_safe
+  have hSF : 0 < SF := by dsimp only [SF]; positivity
+  have hSF_nat : ((2 ^ 54 : ℕ) : ℝ) = SF := by dsimp only [SF]; norm_num
+  have hKa_le : Ka ≤ 1472 := by dsimp only [Ka]; omega_safe
   obtain ⟨hLE_hi, hLO_hi⟩ := outerRowNorm_each_le ha
   obtain ⟨hLE_nn, hLO_nn⟩ := outerRowNorm_nonneg a
   obtain ⟨hMatE_err, hMatO_err, _, _⟩ := outerMat_err_and_sum_le a
@@ -6144,7 +6144,7 @@ lemma bandIntSeq_err_and_norm {nLo count a : ℕ} (hcnt : nLo + count ≤ 633) (
               (PEv r).coeff k) := by
         intro k
         unfold exactBandPolyEven
-        dsimp [PEv]
+        dsimp only [PEv]
         rw [hSF_nat, Polynomial.finsetSum_coeff, Int.cast_sum, Finset.sum_div,
             ← Finset.sum_sub_distrib]
         refine Finset.sum_congr rfl fun r _ => ?_
@@ -6174,7 +6174,7 @@ lemma bandIntSeq_err_and_norm {nLo count a : ℕ} (hcnt : nLo + count ≤ 633) (
             (fun k => (rowDotEvenIntSeq a (nLo + r) k : ℝ) / SF - (PEv r).coeff k) ≤ 1 := by
         refine hDr_err.trans ?_
         rw [div_le_one hSF]
-        dsimp [SF]; linarith
+        dsimp only [SF]; linarith
       have h1 : |(outerMatEvenInt a (nLo + r) : ℝ) / SF| *
           seqTruncNorm 1472
             (fun k => (rowDotEvenIntSeq a (nLo + r) k : ℝ) / SF - (PEv r).coeff k) ≤
@@ -6210,7 +6210,7 @@ lemma bandIntSeq_err_and_norm {nLo count a : ℕ} (hcnt : nLo + count ≤ 633) (
           outerMatEvenInt a (nLo + r) * rowDotEvenIntSeq a (nLo + r) k : ℤ) : ℝ) /
         (((2 ^ 54 : ℕ) : ℝ) * SF))
       (fun k => (exactBandPolyEven nLo count a).coeff k)
-    dsimp [Ka] at hfl ht ⊢
+    dsimp only [Ka] at hfl ht ⊢
     rw [add_div]
     linarith
   have heO : seqTruncNorm Ka
@@ -6243,7 +6243,7 @@ lemma bandIntSeq_err_and_norm {nLo count a : ℕ} (hcnt : nLo + count ≤ 633) (
               (POd r).coeff k) := by
         intro k
         unfold exactBandPolyOdd
-        dsimp [POd]
+        dsimp only [POd]
         rw [hSF_nat, Polynomial.finsetSum_coeff, Int.cast_sum, Finset.sum_div,
             ← Finset.sum_sub_distrib]
         refine Finset.sum_congr rfl fun r _ => ?_
@@ -6273,7 +6273,7 @@ lemma bandIntSeq_err_and_norm {nLo count a : ℕ} (hcnt : nLo + count ≤ 633) (
             (fun k => (rowDotOddIntSeq a (nLo + r) k : ℝ) / SF - (POd r).coeff k) ≤ 1 := by
         refine hDr_err.trans ?_
         rw [div_le_one hSF]
-        dsimp [SF]; linarith
+        dsimp only [SF]; linarith
       have h1 : |(outerMatOddInt a (nLo + r) : ℝ) / SF| *
           seqTruncNorm 1472
             (fun k => (rowDotOddIntSeq a (nLo + r) k : ℝ) / SF - (POd r).coeff k) ≤
@@ -6309,7 +6309,7 @@ lemma bandIntSeq_err_and_norm {nLo count a : ℕ} (hcnt : nLo + count ≤ 633) (
           outerMatOddInt a (nLo + r) * rowDotOddIntSeq a (nLo + r) k : ℤ) : ℝ) /
         (((2 ^ 54 : ℕ) : ℝ) * SF))
       (fun k => (exactBandPolyOdd nLo count a).coeff k)
-    dsimp [Ka] at hfl ht ⊢
+    dsimp only [Ka] at hfl ht ⊢
     rw [add_div]
     linarith
   exact ⟨hnE, hnO, heE, heO⟩
@@ -6336,8 +6336,8 @@ lemma miniBand_truncNorm_err_le {nLo count : ℕ} (hcnt : nLo + count ≤ 633) :
         (exactMiniBandPoly nLo count).coeff k) ≤
       (2171000 + ∑ r ∈ Finset.range count, rowErrCharge (nLo + r)) / (2 : ℝ) ^ 54 := by
   set SF : ℝ := (2 : ℝ) ^ 54
-  have hSF : 0 < SF := by dsimp [SF]; positivity
-  have h108 : (2 : ℝ) ^ 108 = SF * SF := by dsimp [SF]; norm_num
+  have hSF : 0 < SF := by dsimp only [SF]; positivity
+  have h108 : (2 : ℝ) ^ 108 = SF * SF := by dsimp only [SF]; norm_num
   have hid : ∀ k,
       (miniBandIntSeq nLo count k : ℝ) / (2 : ℝ) ^ 108 -
         (exactMiniBandPoly nLo count).coeff k =
@@ -6407,7 +6407,7 @@ lemma miniBand_truncNorm_err_le {nLo count : ℕ} (hcnt : nLo + count ≤ 633) :
     have ha : a < 1472 := Finset.mem_range.mp ha_mem
     have ha_le : a ≤ 1472 := le_of_lt ha
     set Ka : ℕ := 1472 - a
-    have hKa_le : Ka ≤ 1472 := by dsimp [Ka]; omega_safe
+    have hKa_le : Ka ≤ 1472 := by dsimp only [Ka]; omega_safe
     obtain ⟨hnBE, hnBO, heBE, heBO⟩ := bandIntSeq_err_and_norm hcnt ha
     refine (seqTruncNorm_sub_le 1472 _ _).trans ?_
     rw [seqTruncNorm_realShiftSeq_eq ha_le, seqTruncNorm_realShiftSeq_eq ha_le]
@@ -6626,7 +6626,7 @@ lemma exactMiniBandPoly_full_truncNorm_le :
     have ha : a < 1472 := Finset.mem_range.mp ha_mem
     have ha_le : a ≤ 1472 := le_of_lt ha
     set Ka : ℕ := 1472 - a
-    have hKa_le : Ka ≤ 1472 := by dsimp [Ka]; omega_safe
+    have hKa_le : Ka ≤ 1472 := by dsimp only [Ka]; omega_safe
     obtain ⟨hnBE, hnBO, _, _⟩ := bandIntSeq_err_and_norm (nLo := 0) (count := 633) (by decide) ha
     simp only [zero_add] at hnBE hnBO
     obtain ⟨_, _, hMatE_sum, hMatO_sum⟩ := outerMat_err_and_sum_le a
@@ -7870,7 +7870,7 @@ lemma exactMiniBandPoly_sum_specs :
     rw [list_sum_range_of_isContiguousSpecs
       (fun nA => Polynomial.C (outerOddMatrix a nA) *
         ∑ q ∈ Finset.range 104, Polynomial.C (outerUoCoeff a q) * exactRowVecOdd nA q)
-      miniBandSpecs 0 633 miniBandSpecs_contiguous, Finset.Ico_zero_eq_range]
+      miniBandSpecs 0 633 miniBandSpecs_contiguous, Nat.Ico_zero_eq_range]
     simp only [zero_add]
   have hBandE : ∀ a : ℕ,
       (miniBandSpecs.map (fun sc => exactBandPolyEven sc.1 sc.2 a)).sum =
@@ -7880,7 +7880,7 @@ lemma exactMiniBandPoly_sum_specs :
     rw [list_sum_range_of_isContiguousSpecs
       (fun nA => Polynomial.C (outerEvenMatrix a nA) *
         ∑ q ∈ Finset.range 104, Polynomial.C (outerUeCoeff a q) * exactRowVecEven nA q)
-      miniBandSpecs 0 633 miniBandSpecs_contiguous, Finset.Ico_zero_eq_range]
+      miniBandSpecs 0 633 miniBandSpecs_contiguous, Nat.Ico_zero_eq_range]
     simp only [zero_add]
   unfold exactMiniBandPoly
   rw [list_sum_finset_sum]
@@ -7922,7 +7922,7 @@ lemma totalMiniBand_truncNorm_err_le :
   refine (list_sum_le_sum miniBandSpecs _ _ hper_band).trans ?_
   rw [list_sum_map_div, list_sum_map_add, list_sum_map_const, miniBandSpecs_length,
       list_sum_range_of_isContiguousSpecs rowErrCharge miniBandSpecs 0 633 miniBandSpecs_contiguous,
-      Finset.Ico_zero_eq_range]
+      Nat.Ico_zero_eq_range]
   have hrow := sum_rowErrCharge_le
   have hdiv : (0 : ℝ) < (2 : ℝ) ^ 54 := by positivity
   rw [div_le_div_iff_of_pos_right hdiv]
@@ -8040,7 +8040,7 @@ lemma totalMiniBandIntSeq_surplus_ge :
       targetList =
         totalMiniBandIntSeq 0 ::
           (List.range 1471).map (fun j => totalMiniBandIntSeq (j + 1)) := by
-    dsimp [targetList]
+    dsimp only [targetList]
     rw [show (1472 : ℕ) = 1471 + 1 from rfl, list_range_succ_eq_zero_cons 1471,
         List.map_cons, List.map_map]
     rfl
@@ -8094,7 +8094,7 @@ theorem cTableApprox_head_surplus_ge :
     have hdiv_pos : (0 : ℝ) < (2 : ℝ) ^ 108 := by positivity
     have hdiv := div_le_div_of_nonneg_right hc (le_of_lt hdiv_pos)
     refine hdiv.trans (le_of_eq ?_)
-    dsimp [A]
+    dsimp only [A]
     push_cast
     rw [sub_div, Finset.sum_div]
     congr 1

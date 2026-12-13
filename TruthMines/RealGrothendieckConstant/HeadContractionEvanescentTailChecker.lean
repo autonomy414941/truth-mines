@@ -1,4 +1,4 @@
-import TruthMines.RealGrothendieckConstant.HeadContractionSuperRankEngine
+import TruthMines.RealGrothendieckConstant.HeadContractionNearCutoffChecker
 
 /-!
 # EvanescentTail Spectral Band Head Contraction Pure-Kernel Certificate (`472 ≤ n₁ ≤ 632`)

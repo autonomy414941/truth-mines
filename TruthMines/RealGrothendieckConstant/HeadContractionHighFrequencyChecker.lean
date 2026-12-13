@@ -1,4 +1,4 @@
-import TruthMines.RealGrothendieckConstant.HeadContractionSuperRankEngine
+import TruthMines.RealGrothendieckConstant.HeadContractionOvertoneShelfChecker
 
 /-!
 # HighFrequency Spectral Band Head Contraction Pure-Kernel Certificate (`337 ≤ n₁ ≤ 396`)

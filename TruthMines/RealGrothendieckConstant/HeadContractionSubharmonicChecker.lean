@@ -1,4 +1,4 @@
-import TruthMines.RealGrothendieckConstant.HeadContractionSuperRankEngine
+import TruthMines.RealGrothendieckConstant.HeadContractionFundamentalChecker
 
 /-!
 # Subharmonic Spectral Band Head Contraction Pure-Kernel Certificate (`30 ≤ n₁ ≤ 59`)

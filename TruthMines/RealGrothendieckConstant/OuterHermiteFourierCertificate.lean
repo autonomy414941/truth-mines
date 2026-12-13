@@ -1,3 +1,4 @@
+import Lean
 import TruthMines.RealGrothendieckConstant.OuterHermiteFactorSoundness
 import TruthMines.RealGrothendieckConstant.OuterHermiteSymmetryChecker
 import Mathlib.Analysis.Real.Pi.Bounds
@@ -18,12 +19,160 @@ Connects the pure-kernel SWAR certificates in `OuterHermiteFundamentalChecker`,
 set_option autoImplicit false
 set_option linter.unusedSimpArgs false
 set_option maxRecDepth 200000
+set_option maxHeartbeats 400000
 
 open scoped BigOperators Real
 
 namespace TruthMines.RealGrothendieckConstant
 
+open Lean Meta Elab Tactic in
+private partial def evalSmallClosedNatOpt (e : Expr) : Option Nat :=
+  if e.hasFVar || e.hasMVar then none
+  else match (e.rawNatLit? <|> e.nat?) with
+  | some n => some n
+  | none =>
+    let fn := e.getAppFn
+    let args := e.getAppArgs
+    if fn.isConstOf ``Nat.zero && args.isEmpty then some 0
+    else if fn.isConstOf ``Nat.succ && args.size == 1 then
+      (· + 1) <$> evalSmallClosedNatOpt args[0]!
+    else if (fn.isConstOf ``HAdd.hAdd && args.size == 6) then do
+      let a ← evalSmallClosedNatOpt args[4]!
+      let b ← evalSmallClosedNatOpt args[5]!
+      some (a + b)
+    else if (fn.isConstOf ``Nat.add && args.size == 2) then do
+      let a ← evalSmallClosedNatOpt args[0]!
+      let b ← evalSmallClosedNatOpt args[1]!
+      some (a + b)
+    else if (fn.isConstOf ``HSub.hSub && args.size == 6) then do
+      let a ← evalSmallClosedNatOpt args[4]!
+      let b ← evalSmallClosedNatOpt args[5]!
+      some (a - b)
+    else if (fn.isConstOf ``Nat.sub && args.size == 2) then do
+      let a ← evalSmallClosedNatOpt args[0]!
+      let b ← evalSmallClosedNatOpt args[1]!
+      some (a - b)
+    else if (fn.isConstOf ``HMul.hMul && args.size == 6) then do
+      let a ← evalSmallClosedNatOpt args[4]!
+      let b ← evalSmallClosedNatOpt args[5]!
+      some (a * b)
+    else if (fn.isConstOf ``Nat.mul && args.size == 2) then do
+      let a ← evalSmallClosedNatOpt args[0]!
+      let b ← evalSmallClosedNatOpt args[1]!
+      some (a * b)
+    else none
+
+open Lean Meta Elab Tactic in
+private def isBigClosedExpExpr (exp : Expr) : Bool :=
+  if exp.hasFVar || exp.hasMVar then false
+  else match evalSmallClosedNatOpt exp with
+  | some n => decide (512 ≤ n)
+  | none => true
+
+open Lean Meta Elab Tactic in
+private partial def exprHasBigPowOrShift (e : Expr) : Bool :=
+  let hit : Bool :=
+    let fn := e.getAppFn
+    let args := e.getAppArgs
+    if fn.isConstOf ``HPow.hPow && args.size == 6 then isBigClosedExpExpr args[5]!
+    else if fn.isConstOf ``Nat.pow && args.size == 2 then isBigClosedExpExpr args[1]!
+    else if fn.isConstOf ``HShiftLeft.hShiftLeft && args.size == 6 then isBigClosedExpExpr args[5]!
+    else if fn.isConstOf ``Nat.shiftLeft && args.size == 2 then isBigClosedExpExpr args[1]!
+    else false
+  if hit then true
+  else match e with
+  | .app f a => exprHasBigPowOrShift f || exprHasBigPowOrShift a
+  | .lam _ t b _ => exprHasBigPowOrShift t || exprHasBigPowOrShift b
+  | .forallE _ t b _ => exprHasBigPowOrShift t || exprHasBigPowOrShift b
+  | .letE _ t v b _ => exprHasBigPowOrShift t || exprHasBigPowOrShift v || exprHasBigPowOrShift b
+  | .mdata _ b => exprHasBigPowOrShift b
+  | .proj _ _ b => exprHasBigPowOrShift b
+  | _ => false
+
+open Lean Meta Elab Tactic in
+elab "omega_safe" : tactic => withMainContext do
+  let mut goal ← getMainGoal
+  let mdeclInit ← goal.getDecl
+  for ldeclOpt in mdeclInit.lctx.decls.toList.reverse do
+    if let some ldecl := ldeclOpt then
+      if !ldecl.isImplementationDetail && ldecl.isLet then
+        if let some v := ldecl.value? then
+          if exprHasBigPowOrShift v then
+            let gBefore := goal
+            goal ← goal.tryClear ldecl.fvarId
+            if goal == gBefore then
+              try
+                goal ← goal.clearValue ldecl.fvarId
+              catch _ => pure ()
+  let mdeclCur ← goal.getDecl
+  for ldeclOpt in mdeclCur.lctx.decls.toList.reverse do
+    if let some ldecl := ldeclOpt then
+      if !ldecl.isImplementationDetail && !ldecl.isLet then
+        if exprHasBigPowOrShift ldecl.type then
+          goal ← goal.tryClear ldecl.fvarId
+  replaceMainGoal [goal]
+  evalTactic (← `(tactic| omega))
+
 noncomputable section
+
+private lemma nat_xor_cancel_right (a b : ℕ) : (a ^^^ b) ^^^ b = a := by
+  apply Nat.eq_of_testBit_eq; intro i
+  rw [Nat.testBit_xor, Nat.testBit_xor]
+  cases a.testBit i <;> cases b.testBit i <;> rfl
+
+private lemma int_dvd_sub_of_emod_eq {a b n : ℤ} (h : a % n = b % n) : n ∣ a - b :=
+  Int.modEq_iff_dvd.mp (show b ≡ a [ZMOD n] from h.symm)
+
+private lemma nat_lor_eq_xor_of_and_eq_zero {a b : ℕ} (h : a &&& b = 0) : a ||| b = a ^^^ b := by
+  apply Nat.eq_of_testBit_eq; intro i
+  have hi : (a &&& b).testBit i = false := by rw [h]; simp
+  rw [Nat.testBit_and] at hi
+  rw [Nat.testBit_or, Nat.testBit_xor]
+  cases ha : a.testBit i <;> cases hb : b.testBit i <;> simp_all
+
+lemma nat_add_eq_or_of_and_eq_zero {a b : ℕ} : a &&& b = 0 → a + b = a ||| b := by
+  induction a using Nat.strong_induction_on generalizing b with
+  | h a ih =>
+    intro hand
+    by_cases ha0 : a = 0
+    · subst ha0; simp
+    · have h0 : a % 2 = 0 ∨ b % 2 = 0 := by
+        have htb := congrArg (fun x => x.testBit 0) hand
+        simp [Nat.testBit_zero] at htb
+        omega
+      have hand2 : (a / 2) &&& (b / 2) = 0 := by
+        apply Nat.eq_of_testBit_eq; intro i
+        have htb := congrArg (fun x => x.testBit (i + 1)) hand
+        simpa [Nat.testBit_and, Nat.testBit_div_two] using htb
+      have ih2 := ih (a / 2) (Nat.div_lt_self (Nat.pos_of_ne_zero ha0) (by decide)) hand2
+      apply Nat.eq_of_testBit_eq; intro i
+      cases i with
+      | zero =>
+        simp only [Nat.testBit_zero, Nat.testBit_or]
+        rcases h0 with h | h <;> simp [Nat.add_mod, h]
+      | succ i =>
+        have hdiv : (a + b) / 2 = a / 2 + b / 2 := by rcases h0 with h | h <;> omega
+        rw [Nat.testBit_succ, hdiv, ih2, Nat.testBit_or, Nat.testBit_div_two,
+            Nat.testBit_div_two, ← Nat.testBit_or]
+
+lemma nat_xor_two_pow_eq_add {x d : ℕ} (htb : x.testBit d = false) :
+    x ^^^ 2 ^ d = x + 2 ^ d := by
+  have hand : x &&& 2 ^ d = 0 := by
+    apply Nat.eq_of_testBit_eq; intro i
+    rw [Nat.testBit_and, Nat.zero_testBit, Nat.testBit_two_pow]
+    by_cases h : d = i
+    · subst h; simp [htb]
+    · simp [h]
+  rw [nat_add_eq_or_of_and_eq_zero hand, nat_lor_eq_xor_of_and_eq_zero hand]
+
+private lemma list_getD_drop {α : Type*} (l : List α) (k i : ℕ) (d : α) :
+    (l.drop k).getD i d = l.getD (k + i) d := by
+  induction k generalizing l with
+  | zero => simp
+  | succ k _ =>
+    cases l with
+    | nil => simp
+    | cons _ _ => simp [List.drop_succ_cons, Nat.succ_add]
 
 /-! ## 1. `256`-Bit Biased Laurent Polynomials and Window Rounding Soundness -/
 
@@ -44,8 +193,11 @@ private lemma natLimb_sum_of_lt (w L : ℕ) (d : ℕ → ℕ) (hd : ∀ i < L, d
     (k : ℕ) (hk : k < L) :
     natLimb w (∑ i ∈ Finset.range L, d i * (2 ^ w) ^ i) k = d k := by
   rcases Nat.eq_zero_or_pos w with rfl | hw
-  · have h0 : d k = 0 := by have := hd k hk; omega
-    simp [natLimb, h0]
+  · have h0 : ∀ i < L, d i = 0 := fun i hi => by have := hd i hi; omega
+    have hsum0 : ∑ i ∈ Finset.range L, d i * (2 ^ 0) ^ i = 0 :=
+      Finset.sum_eq_zero fun i hi => by simp [h0 i (Finset.mem_range.mp hi)]
+    rw [hsum0]
+    simp [natLimb, h0 k hk]
   · exact natLimb_sum_pow_eq w L hw d hd k hk
 
 private lemma applyStrideSteps_mkExpandStrideSteps_natLimb
@@ -101,7 +253,7 @@ lemma norm_evalLaurentOuterC_le (m u : ℕ) (s : ℝ) :
   unfold evalLaurentOuterC
   refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun idx _ => ?_)
   rw [norm_mul, Complex.norm_exp_ofReal_mul_I, mul_one, norm_div, Complex.norm_real,
-    Real.norm_eq_abs, norm_pow, Complex.norm_ofNat]
+    Real.norm_eq_abs, norm_pow, Complex.norm_real, Real.norm_ofNat]
 
 lemma evalLaurentOuterC_sym_even {m u : ℕ}
     (hsym : ∀ n ≤ m, biasedLimbOuter u (m - n) = biasedLimbOuter u (m + n)) (s : ℝ) :
@@ -161,9 +313,9 @@ lemma evalLaurentOuterC_sym_even {m u : ℕ}
         push_cast at hmul ⊢
         linear_combination hmul
       · intro a ha b hb hab
-        rw [Finset.mem_coe, Finset.mem_Icc] at ha hb; omega
+        dsimp only at hab; simp at ha hb; omega
       · intro a ha b hb hab
-        rw [Finset.mem_coe, Finset.mem_Icc] at ha hb; omega
+        dsimp only at hab; simp at ha hb; omega
     · simp only [Finset.mem_union, Finset.mem_image, Finset.mem_Icc]
       rintro (⟨n, hn, h⟩ | ⟨n, hn, h⟩) <;> omega
   rw [hsum]
@@ -215,8 +367,8 @@ lemma evalLaurentOuterC_sym_odd {m u : ℕ}
         rw [Finset.mem_Icc] at hn1 hn2
         omega
       rw [Finset.sum_union hdisj, Finset.sum_image, Finset.sum_image]
-      · rw [h0_zero]; push_cast; rw [zero_div, zero_mul, zero_add,
-          ← Finset.sum_add_distrib, Finset.mul_sum]
+      · simp only [h0_zero, Int.cast_zero, zero_div, Complex.ofReal_zero, zero_mul, zero_add]
+        rw [← Finset.sum_add_distrib, Finset.mul_sum]
         refine Finset.sum_congr rfl fun n hn => ?_
         rw [Finset.mem_Icc] at hn
         rw [hsym n hn.2]
@@ -234,9 +386,9 @@ lemma evalLaurentOuterC_sym_odd {m u : ℕ}
         push_cast at hmul ⊢
         linear_combination hmul
       · intro a ha b hb hab
-        rw [Finset.mem_coe, Finset.mem_Icc] at ha hb; omega
+        dsimp only at hab; simp at ha hb; omega
       · intro a ha b hb hab
-        rw [Finset.mem_coe, Finset.mem_Icc] at ha hb; omega
+        dsimp only at hab; simp at ha hb; omega
     · simp only [Finset.mem_union, Finset.mem_image, Finset.mem_Icc]
       rintro (⟨n, hn, h⟩ | ⟨n, hn, h⟩) <;> omega
   rw [hsum]
@@ -266,6 +418,14 @@ private lemma sumAbsTwosOuterCPS_eta {α : Type} (m polyTwos : ℕ) (k : Bool �
         (sumAbsTwos256CPS m polyTwos (fun _ w => w)) := by
   unfold sumAbsTwos256CPS
   simp only [withStrictNat_eq, swarSumAbsCPS_eq]
+
+private lemma addCenteredTwosOuterCPS_eta {α : Type} (fkeep mnt accTwos ntTwos : ℕ)
+    (k : Bool → ℕ → α) :
+    addCenteredTwos256CPS fkeep mnt accTwos ntTwos k =
+      let p := addCenteredTwos256CPS fkeep mnt accTwos ntTwos (fun g r => (g, r))
+      k p.1 p.2 := by
+  unfold addCenteredTwos256CPS
+  simp only [withStrictNat_eq, withStrictBool_eq]
 
 private lemma convOuterSeedCPS_eta {α : Type}
     (aTwos ma bTwos mb mkeep : ℕ) (negate : Bool) (extraDiv : ℕ)
@@ -299,12 +459,12 @@ lemma roundDivBiasedOuter_sound (uLimb denom : ℕ) (hdenom : 0 < denom) (hu : u
       have hm_le : m ≤ m * denom := Nat.le_mul_of_pos_right m hdenom
       omega
     exact Nat.lt_succ_iff.mp ((Nat.div_lt_iff_lt_mul hdenom).mpr hlt_mul)
-  dsimp only
+  try dsimp only
   unfold roundDivBiased256
   simp only [Nat.shiftLeft_eq, one_mul, withStrictNat_eq]
   by_cases hge : uLimb ≥ 2 ^ 254
   · rw [if_pos hge]
-    dsimp only
+    try dsimp only
     set mag := uLimb - 2 ^ 254
     set qMag := (mag + denom / 2) / denom
     have hq_le : qMag ≤ mag := hq_le_helper mag
@@ -315,21 +475,21 @@ lemma roundDivBiasedOuter_sound (uLimb denom : ℕ) (hdenom : 0 < denom) (hu : u
     have hlt : mag + denom / 2 < qMag * denom + denom := by
       have hdm := Nat.div_add_mod (mag + denom / 2) denom
       have hml := Nat.mod_lt (mag + denom / 2) hdenom
-      have hmc : qMag * denom = denom * qMag := mul_comm _ _
+      have hmc : qMag * denom = denom * ((mag + denom / 2) / denom) := mul_comm _ _
       rw [hmc]
       omega
     have hcast : ((2 ^ 254 + qMag : ℕ) : ℤ) - (2 ^ 254 : ℤ) = (qMag : ℤ) := by push_cast; ring
     have hmcast : ((uLimb : ℤ) - (2 ^ 254 : ℤ)) = (mag : ℤ) := by
-      dsimp [mag]; rw [Nat.cast_sub hge]; push_cast; rfl
+      dsimp only [mag]; rw [Nat.cast_sub hge]; push_cast; rfl
     by_cases hqm : mag ≥ qMag * denom
-    · rw [if_pos hqm]; dsimp only
+    · rw [if_pos hqm]; try dsimp only
       refine ⟨h1, ?_, ?_, by omega⟩
       · rw [hcast, hmcast]
         have : (qMag : ℤ) * (denom : ℤ) ≤ (mag : ℤ) := by exact_mod_cast hqm
         have : (0 : ℤ) ≤ ((mag - qMag * denom : ℕ) : ℤ) := Nat.cast_nonneg _
         linarith
       · rw [hcast, hmcast, Nat.cast_sub hqm]; push_cast; exact le_rfl
-    · rw [if_neg hqm]; dsimp only
+    · rw [if_neg hqm]; try dsimp only
       have hqm_le : mag ≤ qMag * denom := Nat.le_of_not_ge hqm
       refine ⟨h1, ?_, ?_, by omega⟩
       · rw [hcast, hmcast, Nat.cast_sub hqm_le]; push_cast; exact le_rfl
@@ -338,7 +498,7 @@ lemma roundDivBiasedOuter_sound (uLimb denom : ℕ) (hdenom : 0 < denom) (hu : u
         have : (0 : ℤ) ≤ ((qMag * denom - mag : ℕ) : ℤ) := Nat.cast_nonneg _
         linarith
   · rw [if_neg hge]
-    dsimp only
+    try dsimp only
     have hle254 : uLimb ≤ 2 ^ 254 := Nat.le_of_not_ge hge
     set mag := 2 ^ 254 - uLimb
     set qMag := (mag + denom / 2) / denom
@@ -350,24 +510,24 @@ lemma roundDivBiasedOuter_sound (uLimb denom : ℕ) (hdenom : 0 < denom) (hu : u
     have hlt : mag + denom / 2 < qMag * denom + denom := by
       have hdm := Nat.div_add_mod (mag + denom / 2) denom
       have hml := Nat.mod_lt (mag + denom / 2) hdenom
-      have hmc : qMag * denom = denom * qMag := mul_comm _ _
+      have hmc : qMag * denom = denom * ((mag + denom / 2) / denom) := mul_comm _ _
       rw [hmc]
       omega
     have hcast : ((2 ^ 254 - qMag : ℕ) : ℤ) - (2 ^ 254 : ℤ) = -(qMag : ℤ) := by
       rw [Nat.cast_sub hq_le254]; push_cast; ring
     have hmcast : ((uLimb : ℤ) - (2 ^ 254 : ℤ)) = -(mag : ℤ) := by
       have : (mag : ℤ) = (2 ^ 254 : ℤ) - (uLimb : ℤ) := by
-        dsimp [mag]; rw [Nat.cast_sub hle254]; push_cast; rfl
+        dsimp only [mag]; rw [Nat.cast_sub hle254]; push_cast; rfl
       linarith
     by_cases hqm : mag ≥ qMag * denom
-    · rw [if_pos hqm]; dsimp only
+    · rw [if_pos hqm]; try dsimp only
       refine ⟨h1, ?_, ?_, by omega⟩
       · rw [hcast, hmcast, Nat.cast_sub hqm]; push_cast; linarith
       · rw [hcast, hmcast]
         have : (qMag : ℤ) * (denom : ℤ) ≤ (mag : ℤ) := by exact_mod_cast hqm
         have : (0 : ℤ) ≤ ((mag - qMag * denom : ℕ) : ℤ) := Nat.cast_nonneg _
         linarith
-    · rw [if_neg hqm]; dsimp only
+    · rw [if_neg hqm]; try dsimp only
       have hqm_le : mag ≤ qMag * denom := Nat.le_of_not_ge hqm
       refine ⟨h1, ?_, ?_, by omega⟩
       · rw [hcast, hmcast]
@@ -390,11 +550,10 @@ lemma roundWindowOuter_sound (denom : ℕ) (hdenom : 0 < denom) :
   induction d with
   | zero =>
       intro count u hcnt hlimbs
-      dsimp only
+      try dsimp only
       rcases count with _ | _ | count
-      · rw [roundWindow256]; simp
-      · rw [roundWindow256]
-        dsimp only
+      · simp [roundWindow256]
+      · simp only [roundWindow256]
         have hu0 : u &&& ((1 <<< 256) - 1) = natLimb 256 u 0 := by
           rw [hm256, nat_and_two_pow_sub_one]; simp [natLimb]
         rw [hu0]
@@ -405,113 +564,113 @@ lemma roundWindowOuter_sound (denom : ℕ) (hdenom : 0 < denom) :
         refine ⟨hlt256, ?_, ?_, by simp⟩
         · intro i hi
           rcases Nat.lt_one_iff.mp hi with rfl
-          rw [natLimb, Nat.mul_zero, pow_zero, Nat.div_one,
+          rw [natLimb, Nat.zero_mul, pow_zero, Nat.div_one,
               Nat.mod_eq_of_lt (by simpa [one_mul] using hlt256)]
           exact hrb.1
         · intro i hi
           rcases Nat.lt_one_iff.mp hi with rfl
-          rw [natLimb, Nat.mul_zero, pow_zero, Nat.div_one,
-              Nat.mod_eq_of_lt (by simpa [one_mul] using hlt256)]
+          conv_rhs =>
+            rw [natLimb, Nat.zero_mul, pow_zero, Nat.div_one,
+                Nat.mod_eq_of_lt (by simpa [one_mul] using hlt256)]
       · omega
   | succ d ih =>
       intro count u hcnt hlimbs
-      dsimp only
-      have hsh : (1 <<< d) = 2 ^ d := by rw [Nat.shiftLeft_eq, one_mul]
-      by_cases hle : count ≤ 2 ^ d
-      · rw [roundWindow256]
-        dsimp only
-        rw [hsh, if_pos hle]
-        exact ih count u hle hlimbs
-      · have hgt : 2 ^ d < count := Nat.lt_of_not_le hle
-        rw [roundWindow256]
-        dsimp only
-        rw [hsh, if_neg hle]
-        simp only [withStrictNat_eq]
-        set half := 2 ^ d
-        set halfBits := half * 256
-        have hhb_mask : (1 <<< halfBits) - 1 = 2 ^ halfBits - 1 := by
-          rw [Nat.shiftLeft_eq, one_mul]
-        set uLo := u &&& ((1 <<< halfBits) - 1)
-        set uHi := u >>> halfBits
-        have huLo_eq : ∀ i < half, natLimb 256 uLo i = natLimb 256 u i := by
-          intro i hi
-          dsimp [uLo, natLimb]
-          rw [hhb_mask, nat_and_two_pow_sub_one]
-          exact mod_pow_div_mod_pow u (i * 256) 256 halfBits (by dsimp [halfBits]; omega)
-        have huHi_eq : ∀ i, natLimb 256 uHi i = natLimb 256 u (half + i) := by
-          intro i
-          dsimp [uHi, natLimb, halfBits]
-          rw [Nat.shiftRight_eq_div_pow, Nat.div_div_eq_div_mul, ← pow_add]
-          congr 2; ring
-        have hlo_limbs : ∀ i < half, natLimb 256 uLo i < 2 ^ 255 := by
-          intro i hi; rw [huLo_eq i hi]; exact hlimbs i (lt_trans hi hgt)
-        have hhi_limbs : ∀ i < count - half, natLimb 256 uHi i < 2 ^ 255 := by
-          intro i hi; rw [huHi_eq i]; exact hlimbs (half + i) (by omega)
-        have ihLo := ih half uLo le_rfl hlo_limbs
-        dsimp only at ihLo
-        rcases ihLo with ⟨hlo_lt, hlo_l, hlo_eq, hlo_rem⟩
-        have ihHi := ih (count - half) uHi (by rw [pow_succ] at hcnt; omega) hhi_limbs
-        dsimp only at ihHi
-        rcases ihHi with ⟨hhi_lt, hhi_l, hhi_eq, hhi_rem⟩
-        set resLo := roundWindow256 denom ((1 <<< 256) - 1) d half uLo
-        set resHi := roundWindow256 denom ((1 <<< 256) - 1) d (count - half) uHi
-        rcases hresLo : resLo with ⟨outLo, errLo⟩
-        rcases hresHi : resHi with ⟨outHi, errHi⟩
-        rw [hresLo] at hlo_lt hlo_l hlo_eq hlo_rem
-        rw [hresHi] at hhi_lt hhi_l hhi_eq hhi_rem
-        dsimp only at hlo_lt hlo_l hlo_eq hlo_rem hhi_lt hhi_l hhi_eq hhi_rem ⊢
-        have hmerged_lt : outLo + (outHi <<< halfBits) < 2 ^ (count * 256) := by
-          rw [Nat.shiftLeft_eq]
-          have hc : count * 256 = halfBits + (count - half) * 256 := by
-            dsimp [halfBits]; rw [← Nat.add_mul]; congr 1; omega
-          rw [hc, pow_add, mul_comm outHi (2 ^ halfBits)]
-          have h1 : 2 ^ halfBits * outHi + outLo < 2 ^ halfBits * outHi + 2 ^ halfBits :=
-            Nat.add_lt_add_left hlo_lt _
-          have h2 : 2 ^ halfBits * (outHi + 1) ≤ 2 ^ halfBits * 2 ^ ((count - half) * 256) :=
-            Nat.mul_le_mul_left _ hhi_lt
-          linarith
-        have hmerged_limb : ∀ i < count,
-            natLimb 256 (outLo + (outHi <<< halfBits)) i =
-              if i < half then natLimb 256 outLo i else natLimb 256 outHi (i - half) := by
-          intro i hi
-          rw [Nat.shiftLeft_eq]
-          by_cases hih : i < half
-          · rw [if_pos hih]
-            unfold natLimb
-            have hhb : 2 ^ halfBits = 2 ^ (i * 256) * (2 ^ 256 * 2 ^ (halfBits - (i * 256 + 256))) := by
-              rw [← pow_add, ← pow_add, ← add_assoc, Nat.add_sub_of_le (by dsimp [halfBits]; omega)]
-            rw [hhb, show outHi * (2 ^ (i * 256) * (2 ^ 256 * 2 ^ (halfBits - (i * 256 + 256)))) =
-                2 ^ (i * 256) * ((outHi * 2 ^ (halfBits - (i * 256 + 256))) * 2 ^ 256) by ring,
-              Nat.add_mul_div_left _ _ (by positivity), Nat.add_mul_mod_self_right]
-          · rw [if_neg hih]
-            unfold natLimb
-            have hge : half ≤ i := Nat.le_of_not_lt hih
-            have hi_eq : i * 256 = halfBits + (i - half) * 256 := by
-              dsimp [halfBits]; rw [← Nat.add_mul]; congr 1; omega
-            rw [hi_eq, pow_add, ← Nat.div_div_eq_div_mul,
-              Nat.add_mul_div_right _ _ (by positivity),
-              Nat.div_eq_of_lt hlo_lt, zero_add]
-        refine ⟨hmerged_lt, ?_, ?_, ?_⟩
-        · intro i hi
-          rw [hmerged_limb i hi]
-          split_ifs with hih
-          · exact hlo_l i hih
-          · exact hhi_l (i - half) (by omega)
-        · intro i hi
-          rw [hmerged_limb i hi]
-          split_ifs with hih
-          · rw [← hlo_eq i hih, huLo_eq i hih]
-          · rw [← hhi_eq (i - half) (by omega), huHi_eq (i - half)]
-            congr 2; omega
-        · rw [hlo_rem, hhi_rem]
-          have hrange : count = half + (count - half) := by omega
-          conv_rhs => rw [hrange, Finset.sum_range_add]
-          congr 1
-          · refine Finset.sum_congr rfl fun j hj => ?_
-            rw [Finset.mem_range] at hj
-            rw [huLo_eq j hj]
-          · refine Finset.sum_congr rfl fun j _ => ?_
-            rw [huHi_eq j]
+      try dsimp only
+      rcases count with _ | count
+      · simp [roundWindow256]
+      · simp only [roundWindow256, withStrictNat_eq]
+        set c := count + 1
+        have hsh : (1 <<< d) = 2 ^ d := by rw [Nat.shiftLeft_eq, one_mul]
+        by_cases hle : c ≤ 2 ^ d
+        · simp only [hsh, hle, ↓reduceIte]
+          exact ih c u hle hlimbs
+        · have hgt : 2 ^ d < c := Nat.lt_of_not_le hle
+          simp only [hsh, hle, ↓reduceIte]
+          set half := 2 ^ d
+          set halfBits := half * 256
+          have hhb_mask : (1 <<< halfBits) - 1 = 2 ^ halfBits - 1 := by
+            rw [Nat.shiftLeft_eq, one_mul]
+          set uLo := u &&& ((1 <<< halfBits) - 1)
+          set uHi := u >>> halfBits
+          have huLo_eq : ∀ i < half, natLimb 256 uLo i = natLimb 256 u i := by
+            intro i hi
+            dsimp only [uLo, natLimb]
+            rw [hhb_mask, nat_and_two_pow_sub_one]
+            exact mod_pow_div_mod_pow u (i * 256) 256 halfBits (by dsimp only [halfBits]; omega)
+          have huHi_eq : ∀ i, natLimb 256 uHi i = natLimb 256 u (half + i) := by
+            intro i
+            dsimp only [uHi, natLimb, halfBits]
+            rw [Nat.shiftRight_eq_div_pow, Nat.div_div_eq_div_mul, ← pow_add]
+            congr 2; ring
+          have hlo_limbs : ∀ i < half, natLimb 256 uLo i < 2 ^ 255 := by
+            intro i hi; rw [huLo_eq i hi]; exact hlimbs i (lt_trans hi hgt)
+          have hhi_limbs : ∀ i < c - half, natLimb 256 uHi i < 2 ^ 255 := by
+            intro i hi; rw [huHi_eq i]; exact hlimbs (half + i) (by omega)
+          have ihLo := ih half uLo le_rfl hlo_limbs
+          dsimp only at ihLo
+          rcases ihLo with ⟨hlo_lt, hlo_l, hlo_eq, hlo_rem⟩
+          have ihHi := ih (c - half) uHi (by rw [pow_succ] at hcnt; omega) hhi_limbs
+          dsimp only at ihHi
+          rcases ihHi with ⟨hhi_lt, hhi_l, hhi_eq, hhi_rem⟩
+          set resLo := roundWindow256 denom ((1 <<< 256) - 1) d half uLo
+          set resHi := roundWindow256 denom ((1 <<< 256) - 1) d (c - half) uHi
+          rcases hresLo : resLo with ⟨outLo, errLo⟩
+          rcases hresHi : resHi with ⟨outHi, errHi⟩
+          rw [hresLo] at hlo_lt hlo_l hlo_eq hlo_rem
+          rw [hresHi] at hhi_lt hhi_l hhi_eq hhi_rem
+          dsimp only at hlo_lt hlo_l hlo_eq hlo_rem hhi_lt hhi_l hhi_eq hhi_rem ⊢
+          have hmerged_lt : outLo + (outHi <<< halfBits) < 2 ^ (c * 256) := by
+            rw [Nat.shiftLeft_eq]
+            have hc : c * 256 = halfBits + (c - half) * 256 := by
+              dsimp only [halfBits]; rw [← Nat.add_mul]; congr 1; omega
+            rw [hc, pow_add, mul_comm outHi (2 ^ halfBits)]
+            have h1 : 2 ^ halfBits * outHi + outLo < 2 ^ halfBits * outHi + 2 ^ halfBits :=
+              Nat.add_lt_add_left hlo_lt _
+            have h2 : 2 ^ halfBits * (outHi + 1) ≤ 2 ^ halfBits * 2 ^ ((c - half) * 256) :=
+              Nat.mul_le_mul_left _ hhi_lt
+            linarith
+          have hmerged_limb : ∀ i < c,
+              natLimb 256 (outLo + (outHi <<< halfBits)) i =
+                if i < half then natLimb 256 outLo i else natLimb 256 outHi (i - half) := by
+            intro i hi
+            rw [Nat.shiftLeft_eq]
+            by_cases hih : i < half
+            · rw [if_pos hih]
+              unfold natLimb
+              have hhb : 2 ^ halfBits = 2 ^ (i * 256) * (2 ^ 256 * 2 ^ (halfBits - (i * 256 + 256))) := by
+                rw [← pow_add, ← pow_add, ← add_assoc, Nat.add_sub_of_le (by dsimp only [halfBits]; omega)]
+              rw [hhb, show outHi * (2 ^ (i * 256) * (2 ^ 256 * 2 ^ (halfBits - (i * 256 + 256)))) =
+                  2 ^ (i * 256) * ((outHi * 2 ^ (halfBits - (i * 256 + 256))) * 2 ^ 256) by ring,
+                Nat.add_mul_div_left _ _ (by positivity), Nat.add_mul_mod_self_right]
+            · rw [if_neg hih]
+              unfold natLimb
+              have hge : half ≤ i := Nat.le_of_not_lt hih
+              have hi_eq : i * 256 = halfBits + (i - half) * 256 := by
+                dsimp only [halfBits]; rw [← Nat.add_mul]; congr 1; omega
+              rw [hi_eq, pow_add, ← Nat.div_div_eq_div_mul,
+                Nat.add_mul_div_right _ _ (by positivity),
+                Nat.div_eq_of_lt hlo_lt, zero_add]
+          refine ⟨hmerged_lt, ?_, ?_, ?_⟩
+          · intro i hi
+            rw [hmerged_limb i hi]
+            split_ifs with hih
+            · exact hlo_l i hih
+            · exact hhi_l (i - half) (by omega)
+          · intro i hi
+            rw [hmerged_limb i hi]
+            split_ifs with hih
+            · rw [← hlo_eq i hih, huLo_eq i hih]
+            · rw [← hhi_eq (i - half) (by omega), huHi_eq (i - half),
+                Nat.add_sub_of_le (by omega)]
+          · rw [hlo_rem, hhi_rem]
+            have hrange : c = half + (c - half) := by omega
+            conv_rhs => rw [hrange, Finset.sum_range_add]
+            congr 1
+            · refine Finset.sum_congr rfl fun j hj => ?_
+              rw [Finset.mem_range] at hj
+              rw [huLo_eq j hj]
+            · refine Finset.sum_congr rfl fun j _ => ?_
+              rw [huHi_eq j]
 
 lemma sumAbsTwosOuter_sound {α : Type} (m polyTwos : ℕ) (_hm : 2 * m + 1 < 65536) (_hm_pow : 2 * m + 1 ≤ 2 ^ 11)
     (k : Bool → ℕ → α) :
@@ -534,7 +693,7 @@ lemma sumAbsTwosOuter_norm_le {m polyTwos : ℕ} (hm : 2 * m + 1 < 65536) (hm_po
   gcongr
   push_cast
   refine Finset.sum_le_sum fun idx _ => ?_
-  dsimp [biasedLimbOuter]
+  dsimp only [biasedLimbOuter]
   rw [← Int.cast_abs, Int.abs_eq_natAbs]
   exact le_rfl
 
@@ -548,7 +707,7 @@ lemma unbiasTwosOuter_sub_bias_dvd (m lc xTwos : ℕ) (hle : 2 * m + 1 ≤ lc) (
       ((p0 : ℤ) - ∑ i ∈ Finset.range l, biasedLimbOuter (unbiasTwosOuter m xTwos) i * ((2 ^ 256 : ℕ) : ℤ) ^ i) := by
   intro l modC maskC bias p0
   have hu_lt : unbiasTwosOuter m xTwos < 2 ^ (l * 256) := by
-    dsimp [unbiasTwosOuter, l]
+    dsimp only [unbiasTwosOuter, l]
     rw [Nat.shiftLeft_eq, one_mul, nat_and_two_pow_sub_one]
     exact Nat.mod_lt _ (by positivity)
   have hpow_le : 2 ^ (l * 256) ≤ 2 ^ (lc * 256) :=
@@ -564,21 +723,21 @@ lemma unbiasTwosOuter_sub_bias_dvd (m lc xTwos : ℕ) (hle : 2 * m + 1 ≤ lc) (
   have hbias_lt : bias < 2 ^ (l * 256) := by
     rw [hbias_eq]
     exact sum_lt_pow_mul 256 l (fun _ => 2 ^ 254) (fun _ _ => by decide)
-  have hsub_le : bias ≤ unbiasTwosOuter m xTwos + 2 ^ (lc * 256) := by omega
+  have hsub_le : bias ≤ unbiasTwosOuter m xTwos + 2 ^ (lc * 256) := by omega_safe
   have hp0_eq : p0 = (unbiasTwosOuter m xTwos + 2 ^ (lc * 256) - bias) % 2 ^ (lc * 256) := by
-    dsimp [p0, maskC, modC]
+    dsimp only [p0, maskC, modC]
     simp only [Nat.shiftLeft_eq, one_mul, nat_and_two_pow_sub_one]
   rw [hp0_eq, Int.natCast_emod]
   have hcast_sub :
       ((unbiasTwosOuter m xTwos + 2 ^ (lc * 256) - bias : ℕ) : ℤ) =
-      (unbiasTwosOuter m xTwos : ℤ) + ((2 ^ (lc * 256) : ℕ) : ℤ) - (bias : ℤ) := by omega
+      (unbiasTwosOuter m xTwos : ℤ) + ((2 ^ (lc * 256) : ℕ) : ℤ) - (bias : ℤ) := by omega_safe
   rw [hcast_sub]
   have hdiff_eq :
       (unbiasTwosOuter m xTwos : ℤ) - (bias : ℤ) =
         ∑ i ∈ Finset.range l, biasedLimbOuter (unbiasTwosOuter m xTwos) i * ((2 ^ 256 : ℕ) : ℤ) ^ i := by
     rw [hu_eq, hbias_eq, Nat.cast_sum, ← Finset.sum_sub_distrib]
     refine Finset.sum_congr rfl fun i _ => ?_
-    dsimp [biasedLimbOuter]; push_cast; ring
+    dsimp only [biasedLimbOuter]; push_cast; ring
   rw [← hdiff_eq]
   have heq_mod :
       ((unbiasTwosOuter m xTwos : ℤ) + ((2 ^ (lc * 256) : ℕ) : ℤ) - (bias : ℤ)) % ((2 ^ (lc * 256) : ℕ) : ℤ) =
@@ -587,7 +746,7 @@ lemma unbiasTwosOuter_sub_bias_dvd (m lc xTwos : ℕ) (hle : 2 * m + 1 ≤ lc) (
         ((unbiasTwosOuter m xTwos : ℤ) - (bias : ℤ)) + ((2 ^ (lc * 256) : ℕ) : ℤ) := by ring
     rw [h1, Int.add_emod_right]
   rw [heq_mod]
-  exact Int.dvd_sub_of_emod_eq (Int.emod_emod _ _)
+  exact int_dvd_sub_of_emod_eq (Int.emod_emod _ _)
 
 lemma convOuterSeed_eval_bound (aTwos ma bTwos mb mkeep : ℕ) (negate : Bool) (extraDiv : ℕ)
     (hma : 2 * ma + 1 < 32768) (hmb : 2 * mb + 1 < 32768) (hdiv : 0 < extraDiv)
@@ -615,11 +774,11 @@ lemma convOuterSeed_eval_bound (aTwos ma bTwos mb mkeep : ℕ) (negate : Bool) (
   set mc := ma + mb
   set loIdx := mc - mout
   set winLen := 2 * mout + 1
-  have hlc_eq : lc = 2 * mc + 1 := by dsimp [lc, la, lb, mc]; omega
-  have hlc_lt : lc < 65536 := by dsimp [lc, la, lb]; omega
-  have hla_pos : 0 < la := by dsimp [la]; omega
-  have hlb_pos : 0 < lb := by dsimp [lb]; omega
-  have hsf_pos : 0 < sf := by dsimp [sf]; positivity
+  have hlc_eq : lc = 2 * mc + 1 := by dsimp only [lc, la, lb, mc]; omega
+  have hlc_lt : lc < 65536 := by dsimp only [lc, la, lb]; omega
+  have hla_pos : 0 < la := by dsimp only [la]; omega
+  have hlb_pos : 0 < lb := by dsimp only [lb]; omega
+  have hsf_pos : 0 < sf := by dsimp only [sf]; positivity
   have hdenom_pos : 0 < extraDiv * sf := Nat.mul_pos hdiv hsf_pos
   set modC := 1 <<< (lc * 256)
   set maskC := modC - 1
@@ -631,17 +790,17 @@ lemma convOuterSeed_eval_bound (aTwos ma bTwos mb mkeep : ℕ) (negate : Bool) (
       ((pa : ℤ) - ∑ i ∈ Finset.range la,
         ((if negate then -1 else 1) * biasedLimbOuter (unbiasTwosOuter ma aTwos) i) *
           ((2 ^ 256 : ℕ) : ℤ) ^ i) := by
-    have h0 := unbiasTwosOuter_sub_bias_dvd ma lc aTwos (by dsimp [lc, lb]; omega) (by omega)
-    dsimp [pa]
+    have h0 := unbiasTwosOuter_sub_bias_dvd ma lc aTwos (by dsimp only [lc, lb]; omega_safe) (by omega_safe)
+    dsimp only [pa]
     split_ifs with hneg
     · have hpa0_lt : pa0 < 2 ^ (lc * 256) := by
-        dsimp [pa0, maskC, modC]
+        dsimp only [pa0, maskC, modC]
         rw [Nat.shiftLeft_eq, one_mul, nat_and_two_pow_sub_one]
         exact Nat.mod_lt _ (by positivity)
       have hneg_mod : (((modC - pa0) &&& maskC : ℕ) : ℤ) ≡ -(pa0 : ℤ) [ZMOD ((2 ^ (lc * 256) : ℕ) : ℤ)] := by
-        dsimp [maskC, modC]
+        dsimp only [maskC, modC]
         rw [Nat.shiftLeft_eq, one_mul, nat_and_two_pow_sub_one, Int.natCast_emod, Nat.cast_sub hpa0_lt.le]
-        rw [Int.modEq_iff_dvd]; exact ⟨-1, by ring⟩
+        exact (Int.mod_modEq _ _).trans (Int.modEq_iff_dvd.mpr ⟨-1, by ring⟩)
       have hsum_neg :
           (∑ i ∈ Finset.range la, (-1 * biasedLimbOuter (unbiasTwosOuter ma aTwos) i) *
             ((2 ^ 256 : ℕ) : ℤ) ^ i) =
@@ -657,14 +816,17 @@ lemma convOuterSeed_eval_bound (aTwos ma bTwos mb mkeep : ℕ) (negate : Bool) (
         convert h1 using 1; ring
       have hcomb := dvd_sub hdvd_neg hdvd_pa0
       convert hcomb using 1; ring
-    · have hdvd_pa0 : (((2 ^ (lc * 256) : ℕ) : ℤ)) ∣
-          ((pa0 : ℤ) - ∑ i ∈ Finset.range la, biasedLimbOuter (unbiasTwosOuter ma aTwos) i * ((2 ^ 256 : ℕ) : ℤ) ^ i) := h0
-      convert hdvd_pa0 using 2
-      refine Finset.sum_congr rfl fun i _ => by ring
+    · have h1 :
+          (∑ i ∈ Finset.range la,
+            (1 * biasedLimbOuter (unbiasTwosOuter ma aTwos) i) * ((2 ^ 256 : ℕ) : ℤ) ^ i) =
+          ∑ i ∈ Finset.range la,
+            biasedLimbOuter (unbiasTwosOuter ma aTwos) i * ((2 ^ 256 : ℕ) : ℤ) ^ i :=
+        Finset.sum_congr rfl fun _ _ => by ring
+      rw [h1]; exact h0
   have hpb_dvd : (((2 ^ (lc * 256) : ℕ) : ℤ)) ∣
       ((pb : ℤ) - ∑ j ∈ Finset.range lb,
         biasedLimbOuter (unbiasTwosOuter mb bTwos) j * ((2 ^ 256 : ℕ) : ℤ) ^ j) :=
-    unbiasTwosOuter_sub_bias_dvd mb lc bTwos (by dsimp [lc, la]; omega) (by omega)
+    unbiasTwosOuter_sub_bias_dvd mb lc bTwos (by dsimp only [lc, la]; omega_safe) (by omega_safe)
   have huProd_limb : ∀ k < lc,
       biasedLimbOuter uProd k =
         ∑ ij ∈ (Finset.range la ×ˢ Finset.range lb).filter (fun ij => ij.1 + ij.2 = k),
@@ -676,16 +838,13 @@ lemma convOuterSeed_eval_bound (aTwos ma bTwos mb mkeep : ℕ) (negate : Bool) (
       (by decide) pa pb
       (fun i => (if negate then -1 else 1) * biasedLimbOuter (unbiasTwosOuter ma aTwos) i)
       (fun j => biasedLimbOuter (unbiasTwosOuter mb bTwos) j)
-      hpa_dvd hpb_dvd (by
-        intro m hm
-        refine (le_of_eq ?_).trans_lt (hca_bd m hm)
-        congr 1; refine Finset.sum_congr rfl fun ij _ => by ring) k hk
+      hpa_dvd hpb_dvd hca_bd k hk
     have huProd_def : uProd = (((pa * pb) &&& (2 ^ (lc * 256) - 1)) +
         repLimbMask lc 256 (2 ^ 254)) &&& (2 ^ (lc * 256) - 1) := by
-      dsimp [uProd, maskC, modC]
+      dsimp only [uProd, maskC, modC]
       rw [repLimbMaskStrict_eq, Nat.shiftLeft_eq, one_mul, Nat.shiftLeft_eq, one_mul]
+    push_cast at hmul
     rw [biasedLimbOuter, huProd_def, hmul]
-    refine Finset.sum_congr rfl fun ij _ => by ring
   have hprod_eq :
       evalLaurentOuterC mc uProd s =
         ((if negate then (-1 : ℂ) else 1) *
@@ -695,7 +854,12 @@ lemma convOuterSeed_eval_bound (aTwos ma bTwos mb mkeep : ℕ) (negate : Bool) (
     change ∑ idx ∈ Finset.range (2 * mc + 1), _ =
       ((if negate then (-1 : ℂ) else 1) *
         (∑ i ∈ Finset.range la, _) * (∑ j ∈ Finset.range lb, _)) * ((2 : ℂ) ^ 112)
-    rw [mul_assoc ((if negate then (-1 : ℂ) else 1)), mul_assoc, Finset.sum_mul, Finset.mul_sum]
+    rw [mul_assoc ((if negate then (-1 : ℂ) else 1)),
+        mul_assoc ((if negate then (-1 : ℂ) else 1)),
+        mul_assoc (∑ i ∈ Finset.range la, _),
+        Finset.sum_mul (Finset.range lb),
+        Finset.sum_mul (Finset.range la),
+        Finset.mul_sum]
     have hprod_sum :
         (∑ i ∈ Finset.range la,
           (if negate then (-1 : ℂ) else 1) *
@@ -720,22 +884,22 @@ lemma convOuterSeed_eval_bound (aTwos ma bTwos mb mkeep : ℕ) (negate : Bool) (
           Complex.exp ((((((i + j : ℕ) : ℤ) - (mc : ℤ) : ℤ) : ℝ) / 4 * s : ℝ) * Complex.I) := by
         rw [← Complex.exp_add]
         congr 1
-        have hmc_z : (mc : ℤ) = (ma : ℤ) + (mb : ℤ) := by dsimp [mc]; push_cast; ring
+        have hmc_z : (mc : ℤ) = (ma : ℤ) + (mb : ℤ) := by dsimp only [mc]; push_cast; ring
         rw [hmc_z]; push_cast; ring
       have h2p : (2 : ℂ) ^ 112 ≠ 0 := by norm_num
       by_cases hneg : negate = true
       · simp only [hneg, ↓reduceIte]
         push_cast
-        rw [div_mul_div_comm, mul_assoc (Complex.exp _), ← mul_assoc _ (Complex.exp _), hexp]
+        rw [← hexp]
         field_simp [h2p]; ring
       · simp only [hneg, Bool.false_eq_true, ↓reduceIte]
         push_cast
-        rw [div_mul_div_comm, mul_assoc (Complex.exp _), ← mul_assoc _ (Complex.exp _), hexp]
+        rw [← hexp]
         field_simp [h2p]; ring
     rw [hprod_sum, ← Finset.sum_fiberwise_of_maps_to (t := Finset.range lc)
       (f := fun ij : ℕ × ℕ => ij.1 + ij.2) (fun ij hij => by
         rw [Finset.mem_product, Finset.mem_range, Finset.mem_range] at hij
-        rw [Finset.mem_range]; dsimp [lc]; omega)]
+        rw [Finset.mem_range]; dsimp only [lc]; omega_safe)]
     rw [← hlc_eq]
     refine Finset.sum_congr rfl fun k hk => ?_
     rw [Finset.mem_range] at hk
@@ -757,22 +921,22 @@ lemma convOuterSeed_eval_bound (aTwos ma bTwos mb mkeep : ℕ) (negate : Bool) (
     have hk_bd := huProd_limb k hk
     have hlt := hca_bd k hk
     rw [← hk_bd, abs_lt] at hlt
-    dsimp [biasedLimbOuter] at hlt
-    omega
+    dsimp only [biasedLimbOuter] at hlt
+    omega_safe
   set uWin := (uProd >>> (loIdx * 256)) &&& ((1 <<< (winLen * 256)) - 1)
-  have hmout_le_mc : mout ≤ mc := by dsimp [mout, mc]; split_ifs with h <;> omega
+  have hmout_le_mc : mout ≤ mc := by dsimp only [mout, mc]; split_ifs with h <;> omega_safe
   have huWin_eq : ∀ i < winLen, natLimb 256 uWin i = natLimb 256 uProd (loIdx + i) := by
     intro i hi
     unfold natLimb
     change (((uProd >>> (loIdx * 256)) &&& ((1 <<< (winLen * 256)) - 1)) / 2 ^ (i * 256)) % 2 ^ 256 = _
     rw [Nat.shiftLeft_eq, one_mul, nat_and_two_pow_sub_one,
-      mod_pow_div_mod_pow _ (i * 256) 256 (winLen * 256) (by omega),
+      mod_pow_div_mod_pow _ (i * 256) 256 (winLen * 256) (by omega_safe),
       Nat.shiftRight_eq_div_pow, Nat.div_div_eq_div_mul, ← pow_add]
     congr 2; ring
   have huWin_limbs : ∀ i < winLen, natLimb 256 uWin i < 2 ^ 255 := by
     intro i hi
     rw [huWin_eq i hi]
-    exact huProd_limbs_lt (loIdx + i) (by dsimp [loIdx, winLen] at hi ⊢; rw [hlc_eq]; omega)
+    exact huProd_limbs_lt (loIdx + i) (by dsimp only [loIdx, winLen] at hi ⊢; rw [hlc_eq]; omega_safe)
   have hrw_all := roundWindowOuter_sound (extraDiv * sf) hdenom_pos 11 winLen uWin hmc_pow huWin_limbs
   dsimp only at hrw_all
   rcases hrw_all with ⟨hwin_lt, hwin_limbs, hwin_eq, hwin_rem⟩
@@ -780,15 +944,15 @@ lemma convOuterSeed_eval_bound (aTwos ma bTwos mb mkeep : ℕ) (negate : Bool) (
   have hunbias_rWin : unbiasTwosOuter mout
       (((rWin.1 + (1 <<< (winLen * 256)) - repLimbMaskStrict winLen 256 (1 <<< 254)) &&&
         ((1 <<< (winLen * 256)) - 1))) = rWin.1 := by
-    dsimp [unbiasTwosOuter]
+    dsimp only [unbiasTwosOuter]
     rw [show 2 * mout + 1 = winLen from rfl]
     simp only [Nat.shiftLeft_eq, one_mul, nat_and_two_pow_sub_one]
     have hbias_lt : repLimbMaskStrict winLen 256 (2 ^ 254) < 2 ^ (winLen * 256) := by
-      rw [repLimbMaskStrict_eq_sum winLen 256 (2 ^ 254) (by dsimp [winLen]; omega) (by decide)]
+      rw [repLimbMaskStrict_eq_sum winLen 256 (2 ^ 254) (by dsimp only [winLen]; omega_safe) (by decide)]
       exact sum_lt_pow_mul 256 winLen (fun _ => 2 ^ 254) (fun _ _ => by decide)
     have hmod : (rWin.1 + 2 ^ (winLen * 256) - repLimbMaskStrict winLen 256 (2 ^ 254)) % 2 ^ (winLen * 256) +
         repLimbMaskStrict winLen 256 (2 ^ 254) ≡ rWin.1 [MOD 2 ^ (winLen * 256)] := by
-      have hle : repLimbMaskStrict winLen 256 (2 ^ 254) ≤ rWin.1 + 2 ^ (winLen * 256) := by omega
+      have hle : repLimbMaskStrict winLen 256 (2 ^ 254) ≤ rWin.1 + 2 ^ (winLen * 256) := by omega_safe
       rw [Nat.ModEq]
       rw [Nat.add_mod, Nat.mod_mod, ← Nat.add_mod, Nat.sub_add_cancel hle,
         Nat.add_mod_right, Nat.mod_eq_of_lt hwin_lt]
@@ -817,7 +981,7 @@ lemma convOuterSeed_eval_bound (aTwos ma bTwos mb mkeep : ℕ) (negate : Bool) (
   rw [hres_eq] at hg ⊢
   dsimp only at hg ⊢
   have hdenom_r : (0 : ℝ) < ((extraDiv * sf : ℕ) : ℝ) := by exact_mod_cast hdenom_pos
-  have hsf_r : (sf : ℝ) = (2 : ℝ) ^ 112 := by dsimp [sf]; norm_num [Nat.shiftLeft_eq]
+  have hsf_r : (sf : ℝ) = (2 : ℝ) ^ 112 := by dsimp only [sf]; norm_num [Nat.shiftLeft_eq]
   -- Window error bound:
   have hwin_err :
       (∑ i ∈ Finset.range winLen,
@@ -834,21 +998,37 @@ lemma convOuterSeed_eval_bound (aTwos ma bTwos mb mkeep : ℕ) (negate : Bool) (
     rw [hwin_eq i hi] at hrb
     rcases hrb with ⟨_, h1, h2, _⟩
     rw [hu_eq_i] at h1 h2
-    rw [abs_le, sub_le_iff_le_add, le_sub_iff_add_le]
+    have hmul_abs :
+        |(biasedLimbOuter rWin.1 i : ℝ) -
+          (biasedLimbOuter uProd (loIdx + i) : ℝ) / ((extraDiv * sf : ℕ) : ℝ)| *
+          ((extraDiv * sf : ℕ) : ℝ) =
+        |(biasedLimbOuter rWin.1 i : ℝ) * ((extraDiv * sf : ℕ) : ℝ) -
+          (biasedLimbOuter uProd (loIdx + i) : ℝ)| := by
+      calc |(biasedLimbOuter rWin.1 i : ℝ) -
+              (biasedLimbOuter uProd (loIdx + i) : ℝ) / ((extraDiv * sf : ℕ) : ℝ)| *
+              ((extraDiv * sf : ℕ) : ℝ)
+          = |(biasedLimbOuter rWin.1 i : ℝ) -
+              (biasedLimbOuter uProd (loIdx + i) : ℝ) / ((extraDiv * sf : ℕ) : ℝ)| *
+              |((extraDiv * sf : ℕ) : ℝ)| := by rw [abs_of_pos hdenom_r]
+        _ = |((biasedLimbOuter rWin.1 i : ℝ) -
+              (biasedLimbOuter uProd (loIdx + i) : ℝ) / ((extraDiv * sf : ℕ) : ℝ)) *
+              ((extraDiv * sf : ℕ) : ℝ)| := (abs_mul _ _).symm
+        _ = _ := by rw [sub_mul, div_mul_cancel₀ _ hdenom_r.ne']
+    rw [div_le_iff₀ hdenom_r, hmul_abs, hu_eq_i, abs_le]
     have hd1 : ((biasedLimbOuter rWin.1 i : ℝ) * ((extraDiv * sf : ℕ) : ℝ) -
         (biasedLimbOuter uProd (loIdx + i) : ℝ)) ≤
         ((roundDivBiased256 (natLimb 256 uProd (loIdx + i)) (extraDiv * sf)).2 : ℝ) := by
-      exact_mod_cast h1
+      dsimp only [biasedLimbOuter]; exact_mod_cast h1
     have hd2 : ((biasedLimbOuter uProd (loIdx + i) : ℝ) -
         (biasedLimbOuter rWin.1 i : ℝ) * ((extraDiv * sf : ℕ) : ℝ)) ≤
         ((roundDivBiased256 (natLimb 256 uProd (loIdx + i)) (extraDiv * sf)).2 : ℝ) := by
-      exact_mod_cast h2
-    constructor <;> rw [div_le_div_iff₀ (by positivity) (by positivity)] <;> nlinarith [hdenom_r]
+      dsimp only [biasedLimbOuter]; exact_mod_cast h2
+    constructor <;> linarith
   -- Finish both `loIdx == 0` and `loIdx ≠ 0` branches:
   by_cases hlo0 : (loIdx == 0) = true
   · simp only [hlo0, ↓reduceIte] at hg ⊢
     have hlo_z : loIdx = 0 := beq_iff_eq.mp hlo0
-    have hm_eq : mout = mc := by have := hmout_le_mc; dsimp [loIdx] at hlo_z; omega
+    have hm_eq : mout = mc := by have := hmout_le_mc; dsimp only [loIdx] at hlo_z; omega_safe
     rw [hunbias_rWin]
     have hsplit_0 :
         ‖evalLaurentOuterC mout rWin.1 s -
@@ -869,12 +1049,13 @@ lemma convOuterSeed_eval_bound (aTwos ma bTwos mb mkeep : ℕ) (negate : Bool) (
           ((biasedLimbOuter uProd i : ℝ) / (2 : ℝ) ^ 112 : ℂ) *
             Complex.exp (((((i : ℤ) - (mc : ℤ) : ℤ) : ℝ) / 4 * s : ℝ) * Complex.I) /
             ((extraDiv : ℂ) * (2 : ℂ) ^ 112) =
-          (((biasedLimbOuter rWin.1 i : ℝ) -
-            (biasedLimbOuter uProd i : ℝ) / ((extraDiv * sf : ℕ) : ℝ)) / (2 : ℝ) ^ 112 : ℂ) *
+          (((((biasedLimbOuter rWin.1 i : ℝ) -
+            (biasedLimbOuter uProd i : ℝ) / ((extraDiv * sf : ℕ) : ℝ)) : ℝ) : ℂ) /
+            (((2 : ℝ) : ℂ) ^ 112)) *
             Complex.exp (((((i : ℤ) - (mc : ℤ) : ℤ) : ℝ) / 4 * s : ℝ) * Complex.I) := by
         push_cast [hsf_r]; ring
       rw [heq_t, norm_mul, Complex.norm_exp_ofReal_mul_I, mul_one, norm_div, Complex.norm_real,
-        Real.norm_eq_abs, norm_pow, Complex.norm_ofNat]
+        Real.norm_eq_abs, norm_pow, Complex.norm_real, Real.norm_ofNat]
     refine hsplit_0.trans (div_le_div_of_nonneg_right (hwin_err.trans ?_) (by positivity))
     rw [div_le_iff₀ hdenom_r]
     have hnat : rWin.2 ≤ ((0 + rWin.2 + extraDiv * sf - 1) / (extraDiv * sf)) * (extraDiv * sf) := by
@@ -884,14 +1065,14 @@ lemma convOuterSeed_eval_bound (aTwos ma bTwos mb mkeep : ℕ) (negate : Bool) (
     simp only [Bool.and_eq_true] at hg
     rcases hg with ⟨⟨⟨_, _⟩, _⟩, hg1, hg2⟩
     have hlo_pos : 0 < loIdx := Nat.pos_of_ne_zero (fun h => hlo0 (beq_iff_eq.mpr h))
-    have hlo_lt : loIdx < 65536 := by dsimp [loIdx]; omega
+    have hlo_lt : loIdx < 65536 := by dsimp only [loIdx]; omega_safe
     obtain ⟨_, hs1⟩ := swarSumAbs_sound loIdx 256 254 10
       (uProd &&& ((1 <<< (loIdx * 256)) - 1)) (by decide) hlo_lt hlo_pow (by decide) (by decide) hg1
     obtain ⟨_, hs2⟩ := swarSumAbs_sound loIdx 256 254 10
       (uProd >>> ((loIdx + winLen) * 256)) (by decide) hlo_lt hlo_pow (by decide) (by decide) hg2
     rw [hunbias_rWin]
     -- Split `evalLaurentOuterC mc uProd s` into `[0..loIdx-1]`, `[loIdx..loIdx+winLen-1]`, `[loIdx+winLen..lc-1]`:
-    have hmc_split : 2 * mc + 1 = (loIdx + winLen) + loIdx := by dsimp [loIdx, winLen]; omega
+    have hmc_split : 2 * mc + 1 = (loIdx + winLen) + loIdx := by dsimp only [loIdx, winLen]; omega_safe
     have hsplit_all :
         ‖evalLaurentOuterC mout rWin.1 s -
           evalLaurentOuterC mc uProd s / ((extraDiv : ℂ) * (2 : ℂ) ^ 112)‖ ≤
@@ -900,7 +1081,8 @@ lemma convOuterSeed_eval_bound (aTwos ma bTwos mb mkeep : ℕ) (negate : Bool) (
           (swarSumAbs (mkSwarSumSpec loIdx 256 254 10) (uProd >>> ((loIdx + winLen) * 256)) : ℝ)) /
           ((extraDiv * sf : ℕ) : ℝ) / (2 : ℝ) ^ 112 := by
       unfold evalLaurentOuterC
-      rw [hmc_split, Finset.sum_range_add, Finset.sum_range_add, add_div, add_div]
+      rw [show 2 * mout + 1 = winLen from rfl, hmc_split, Finset.sum_range_add, Finset.sum_range_add,
+        add_div, add_div]
       -- Triangle inequality across the 3 chunks:
       have hterm_win :
           ‖(∑ i ∈ Finset.range winLen,
@@ -908,7 +1090,7 @@ lemma convOuterSeed_eval_bound (aTwos ma bTwos mb mkeep : ℕ) (negate : Bool) (
                 Complex.exp (((((i : ℤ) - (mout : ℤ) : ℤ) : ℝ) / 4 * s : ℝ) * Complex.I)) -
             (∑ i ∈ Finset.range winLen,
               ((biasedLimbOuter uProd (loIdx + i) : ℝ) / (2 : ℝ) ^ 112 : ℂ) *
-                Complex.exp (((((loIdx + i : ℕ) : ℤ) - (mc : ℤ) : ℤ) : ℝ) / 4 * s : ℝ) * Complex.I) /
+                Complex.exp ((((((loIdx + i : ℕ) : ℤ) - (mc : ℤ) : ℤ) : ℝ) / 4 * s : ℝ) * Complex.I)) /
                 ((extraDiv : ℂ) * (2 : ℂ) ^ 112)‖ ≤
           (rWin.2 : ℝ) / ((extraDiv * sf : ℕ) : ℝ) / (2 : ℝ) ^ 112 := by
         rw [Finset.sum_div, ← Finset.sum_sub_distrib]
@@ -916,7 +1098,7 @@ lemma convOuterSeed_eval_bound (aTwos ma bTwos mb mkeep : ℕ) (negate : Bool) (
         rw [Finset.sum_div]
         refine Finset.sum_le_sum fun i _ => ?_
         have hsh : (((loIdx + i : ℕ) : ℤ) - (mc : ℤ) : ℤ) = (i : ℤ) - (mout : ℤ) := by
-          dsimp [loIdx]; omega
+          dsimp only [loIdx]; omega_safe
         rw [hsh]
         have heq_t :
             ((biasedLimbOuter rWin.1 i : ℝ) / (2 : ℝ) ^ 112 : ℂ) *
@@ -924,13 +1106,13 @@ lemma convOuterSeed_eval_bound (aTwos ma bTwos mb mkeep : ℕ) (negate : Bool) (
             ((biasedLimbOuter uProd (loIdx + i) : ℝ) / (2 : ℝ) ^ 112 : ℂ) *
               Complex.exp (((((i : ℤ) - (mout : ℤ) : ℤ) : ℝ) / 4 * s : ℝ) * Complex.I) /
               ((extraDiv : ℂ) * (2 : ℂ) ^ 112) =
-            (((biasedLimbOuter rWin.1 i : ℝ) -
-              (biasedLimbOuter uProd (loIdx + i) : ℝ) / ((extraDiv * sf : ℕ) : ℝ)) /
-                (2 : ℝ) ^ 112 : ℂ) *
+            (((((biasedLimbOuter rWin.1 i : ℝ) -
+              (biasedLimbOuter uProd (loIdx + i) : ℝ) / ((extraDiv * sf : ℕ) : ℝ)) : ℝ) : ℂ) /
+                (((2 : ℝ) : ℂ) ^ 112)) *
               Complex.exp (((((i : ℤ) - (mout : ℤ) : ℤ) : ℝ) / 4 * s : ℝ) * Complex.I) := by
           push_cast [hsf_r]; ring
         rw [heq_t, norm_mul, Complex.norm_exp_ofReal_mul_I, mul_one, norm_div, Complex.norm_real,
-          Real.norm_eq_abs, norm_pow, Complex.norm_ofNat]
+          Real.norm_eq_abs, norm_pow, Complex.norm_real, Real.norm_ofNat]
       have hterm_lo :
           ‖(∑ i ∈ Finset.range loIdx,
               ((biasedLimbOuter uProd i : ℝ) / (2 : ℝ) ^ 112 : ℂ) *
@@ -938,7 +1120,7 @@ lemma convOuterSeed_eval_bound (aTwos ma bTwos mb mkeep : ℕ) (negate : Bool) (
               ((extraDiv : ℂ) * (2 : ℂ) ^ 112)‖ ≤
           (swarSumAbs (mkSwarSumSpec loIdx 256 254 10) (uProd &&& ((1 <<< (loIdx * 256)) - 1)) : ℝ) /
             ((extraDiv * sf : ℕ) : ℝ) / (2 : ℝ) ^ 112 := by
-        rw [hs1, Finset.sum_div, norm_div]
+        rw [hs1, norm_div]
         have hnorm_den : ‖((extraDiv : ℂ) * (2 : ℂ) ^ 112)‖ = ((extraDiv * sf : ℕ) : ℝ) := by
           rw [norm_mul, Complex.norm_natCast, norm_pow, Complex.norm_ofNat]
           push_cast [hsf_r]; rfl
@@ -948,21 +1130,21 @@ lemma convOuterSeed_eval_bound (aTwos ma bTwos mb mkeep : ℕ) (negate : Bool) (
         refine Finset.sum_le_sum fun i hi => ?_
         rw [Finset.mem_range] at hi
         rw [norm_mul, Complex.norm_exp_ofReal_mul_I, mul_one, norm_div, Complex.norm_real,
-          Real.norm_eq_abs, norm_pow, Complex.norm_ofNat]
+          Real.norm_eq_abs, norm_pow, Complex.norm_real, Real.norm_ofNat]
         refine div_le_div_of_nonneg_right ?_ (by positivity)
         have hlimb : natLimb 256 (uProd &&& ((1 <<< (loIdx * 256)) - 1)) i = natLimb 256 uProd i := by
-          dsimp [natLimb]
+          dsimp only [natLimb]
           rw [Nat.shiftLeft_eq, one_mul, nat_and_two_pow_sub_one]
-          exact mod_pow_div_mod_pow uProd (i * 256) 256 (loIdx * 256) (by omega)
-        rw [hlimb]; dsimp [biasedLimbOuter]; rw [← Int.cast_abs, Int.abs_eq_natAbs]; exact le_rfl
+          exact mod_pow_div_mod_pow uProd (i * 256) 256 (loIdx * 256) (by omega_safe)
+        rw [hlimb]; dsimp only [biasedLimbOuter]; rw [← Int.cast_abs, Int.abs_eq_natAbs]; exact le_rfl
       have hterm_hi :
           ‖(∑ i ∈ Finset.range loIdx,
               ((biasedLimbOuter uProd (loIdx + winLen + i) : ℝ) / (2 : ℝ) ^ 112 : ℂ) *
-                Complex.exp (((((loIdx + winLen + i : ℕ) : ℤ) - (mc : ℤ) : ℤ) : ℝ) / 4 * s : ℝ) * Complex.I) /
+                Complex.exp ((((((loIdx + winLen + i : ℕ) : ℤ) - (mc : ℤ) : ℤ) : ℝ) / 4 * s : ℝ) * Complex.I)) /
               ((extraDiv : ℂ) * (2 : ℂ) ^ 112)‖ ≤
           (swarSumAbs (mkSwarSumSpec loIdx 256 254 10) (uProd >>> ((loIdx + winLen) * 256)) : ℝ) /
             ((extraDiv * sf : ℕ) : ℝ) / (2 : ℝ) ^ 112 := by
-        rw [hs2, Finset.sum_div, norm_div]
+        rw [hs2, norm_div]
         have hnorm_den : ‖((extraDiv : ℂ) * (2 : ℂ) ^ 112)‖ = ((extraDiv * sf : ℕ) : ℝ) := by
           rw [norm_mul, Complex.norm_natCast, norm_pow, Complex.norm_ofNat]
           push_cast [hsf_r]; rfl
@@ -972,14 +1154,14 @@ lemma convOuterSeed_eval_bound (aTwos ma bTwos mb mkeep : ℕ) (negate : Bool) (
         refine Finset.sum_le_sum fun i hi => ?_
         rw [Finset.mem_range] at hi
         rw [norm_mul, Complex.norm_exp_ofReal_mul_I, mul_one, norm_div, Complex.norm_real,
-          Real.norm_eq_abs, norm_pow, Complex.norm_ofNat]
+          Real.norm_eq_abs, norm_pow, Complex.norm_real, Real.norm_ofNat]
         refine div_le_div_of_nonneg_right ?_ (by positivity)
         have hlimb : natLimb 256 (uProd >>> ((loIdx + winLen) * 256)) i =
             natLimb 256 uProd (loIdx + winLen + i) := by
-          dsimp [natLimb]
+          dsimp only [natLimb]
           rw [Nat.shiftRight_eq_div_pow, Nat.div_div_eq_div_mul, ← pow_add]
           congr 2; ring
-        rw [hlimb]; dsimp [biasedLimbOuter]; rw [← Int.cast_abs, Int.abs_eq_natAbs]; exact le_rfl
+        rw [hlimb]; dsimp only [biasedLimbOuter]; rw [← Int.cast_abs, Int.abs_eq_natAbs]; exact le_rfl
       have hrearr :
           (∑ i ∈ Finset.range winLen,
               ((biasedLimbOuter rWin.1 i : ℝ) / (2 : ℝ) ^ 112 : ℂ) *
@@ -990,18 +1172,18 @@ lemma convOuterSeed_eval_bound (aTwos ma bTwos mb mkeep : ℕ) (negate : Bool) (
                 ((extraDiv : ℂ) * (2 : ℂ) ^ 112) +
               (∑ i ∈ Finset.range winLen,
                 ((biasedLimbOuter uProd (loIdx + i) : ℝ) / (2 : ℝ) ^ 112 : ℂ) *
-                  Complex.exp (((((loIdx + i : ℕ) : ℤ) - (mc : ℤ) : ℤ) : ℝ) / 4 * s : ℝ) * Complex.I) /
+                  Complex.exp ((((((loIdx + i : ℕ) : ℤ) - (mc : ℤ) : ℤ) : ℝ) / 4 * s : ℝ) * Complex.I)) /
                 ((extraDiv : ℂ) * (2 : ℂ) ^ 112) +
               (∑ i ∈ Finset.range loIdx,
                 ((biasedLimbOuter uProd (loIdx + winLen + i) : ℝ) / (2 : ℝ) ^ 112 : ℂ) *
-                  Complex.exp (((((loIdx + winLen + i : ℕ) : ℤ) - (mc : ℤ) : ℤ) : ℝ) / 4 * s : ℝ) * Complex.I) /
+                  Complex.exp ((((((loIdx + winLen + i : ℕ) : ℤ) - (mc : ℤ) : ℤ) : ℝ) / 4 * s : ℝ) * Complex.I)) /
                 ((extraDiv : ℂ) * (2 : ℂ) ^ 112)) =
           ((∑ i ∈ Finset.range winLen,
               ((biasedLimbOuter rWin.1 i : ℝ) / (2 : ℝ) ^ 112 : ℂ) *
                 Complex.exp (((((i : ℤ) - (mout : ℤ) : ℤ) : ℝ) / 4 * s : ℝ) * Complex.I)) -
             (∑ i ∈ Finset.range winLen,
               ((biasedLimbOuter uProd (loIdx + i) : ℝ) / (2 : ℝ) ^ 112 : ℂ) *
-                Complex.exp (((((loIdx + i : ℕ) : ℤ) - (mc : ℤ) : ℤ) : ℝ) / 4 * s : ℝ) * Complex.I) /
+                Complex.exp ((((((loIdx + i : ℕ) : ℤ) - (mc : ℤ) : ℤ) : ℝ) / 4 * s : ℝ) * Complex.I)) /
               ((extraDiv : ℂ) * (2 : ℂ) ^ 112)) -
           ((∑ i ∈ Finset.range loIdx,
               ((biasedLimbOuter uProd i : ℝ) / (2 : ℝ) ^ 112 : ℂ) *
@@ -1009,7 +1191,7 @@ lemma convOuterSeed_eval_bound (aTwos ma bTwos mb mkeep : ℕ) (negate : Bool) (
               ((extraDiv : ℂ) * (2 : ℂ) ^ 112)) -
           ((∑ i ∈ Finset.range loIdx,
               ((biasedLimbOuter uProd (loIdx + winLen + i) : ℝ) / (2 : ℝ) ^ 112 : ℂ) *
-                Complex.exp (((((loIdx + winLen + i : ℕ) : ℤ) - (mc : ℤ) : ℤ) : ℝ) / 4 * s : ℝ) * Complex.I) /
+                Complex.exp ((((((loIdx + winLen + i : ℕ) : ℤ) - (mc : ℤ) : ℤ) : ℝ) / 4 * s : ℝ) * Complex.I)) /
               ((extraDiv : ℂ) * (2 : ℂ) ^ 112)) := by ring
       rw [hrearr]
       refine ((norm_sub_le _ _).trans (add_le_add (norm_sub_le _ _) le_rfl)).trans ?_
@@ -1055,7 +1237,7 @@ lemma addCenteredTwosOuter_eval (fkeep mnt accTwos ntTwos : ℕ) (hle : mnt ≤ 
   set lkeep := 2 * fkeep + 1
   set pad := fkeep - mnt
   have hacc_lt : unbiasTwosOuter fkeep accTwos < 2 ^ (lkeep * 256) := by
-    dsimp [unbiasTwosOuter, lkeep]
+    dsimp only [unbiasTwosOuter, lkeep]
     rw [Nat.shiftLeft_eq, one_mul, nat_and_two_pow_sub_one]
     exact Nat.mod_lt _ (by positivity)
   have hacc_eq :
@@ -1064,7 +1246,7 @@ lemma addCenteredTwosOuter_eval (fkeep mnt accTwos ntTwos : ℕ) (hle : mnt ≤ 
           (natLimb 256 (unbiasTwosOuter fkeep accTwos) idx : ℤ) * ((2 ^ 256 : ℕ) : ℤ) ^ idx := by
     exact_mod_cast nat_eq_sum_natLimb 256 lkeep (unbiasTwosOuter fkeep accTwos) hacc_lt
   have hnt_lt_pow : unbiasTwosOuter mnt ntTwos < 2 ^ (lnt * 256) := by
-    dsimp [unbiasTwosOuter, lnt]
+    dsimp only [unbiasTwosOuter, lnt]
     rw [Nat.shiftLeft_eq, one_mul, nat_and_two_pow_sub_one]
     exact Nat.mod_lt _ (by positivity)
   have hlimb_res : ∀ idx < lkeep,
@@ -1081,12 +1263,12 @@ lemma addCenteredTwosOuter_eval (fkeep mnt accTwos ntTwos : ℕ) (hle : mnt ≤ 
         (natLimb 256 (unbiasTwosOuter fkeep accTwos) k : ℤ) +
         (if pad ≤ k ∧ k < pad + lnt then biasedLimbOuter (unbiasTwosOuter mnt ntTwos) (k - pad) else 0) := by
       intro k hk
-      dsimp [cVal, biasedLimbOuter]
+      dsimp only [cVal, biasedLimbOuter]
       split_ifs with hk_in
-      · have hs1 := (abs_lt.mp (hsum_bd (k - pad) (by dsimp [lnt]; omega))).1
-        have hk_eq : fkeep - mnt + (k - pad) = k := by dsimp [pad]; omega
+      · have hs1 := (abs_lt.mp (hsum_bd (k - pad) (by dsimp only [lnt]; omega_safe))).1
+        have hk_eq : fkeep - mnt + (k - pad) = k := by dsimp only [pad]; omega_safe
         rw [hk_eq] at hs1
-        dsimp [biasedLimbOuter] at hs1
+        dsimp only [biasedLimbOuter] at hs1
         have hnn : 0 ≤ (natLimb 256 (unbiasTwosOuter fkeep accTwos) k : ℤ) - (2 ^ 254 : ℤ) + (2 ^ 254 : ℤ) +
             ((natLimb 256 (unbiasTwosOuter mnt ntTwos) (k - pad) : ℤ) - (2 ^ 254 : ℤ)) := by
           push_cast at hs1 ⊢; linarith
@@ -1099,10 +1281,10 @@ lemma addCenteredTwosOuter_eval (fkeep mnt accTwos ntTwos : ℕ) (hle : mnt ≤ 
       have hc := hc_cast k hk
       by_cases hk_in : pad ≤ k ∧ k < pad + lnt
       · simp only [hk_in, and_self, ↓reduceIte] at hc
-        have hs2 := (abs_lt.mp (hsum_bd (k - pad) (by dsimp [lnt]; omega))).2
-        have hk_eq : fkeep - mnt + (k - pad) = k := by dsimp [pad]; omega
+        have hs2 := (abs_lt.mp (hsum_bd (k - pad) (by dsimp only [lnt]; omega_safe))).2
+        have hk_eq : fkeep - mnt + (k - pad) = k := by dsimp only [pad]; omega_safe
         rw [hk_eq] at hs2
-        dsimp [biasedLimbOuter] at hs2
+        dsimp only [biasedLimbOuter] at hs2
         have hcz : (cVal k : ℤ) < ((2 ^ 256 : ℕ) : ℤ) := by
           have : (2 : ℤ) ^ 254 + (2 : ℤ) ^ 254 < ((2 ^ 256 : ℕ) : ℤ) := by norm_num
           push_cast at hs2 hc ⊢; linarith
@@ -1118,13 +1300,13 @@ lemma addCenteredTwosOuter_eval (fkeep mnt accTwos ntTwos : ℕ) (hle : mnt ≤ 
     have htarget_lt : target < 2 ^ (lkeep * 256) := sum_lt_pow_mul 256 lkeep cVal hc_lt
     -- Show `unbiasTwosOuter fkeep res.2 ≡ target [MOD 2^(lkeep*256)]`, hence `= target`:
     have hu_res_lt : unbiasTwosOuter fkeep res.2 < 2 ^ (lkeep * 256) := by
-      dsimp [unbiasTwosOuter, lkeep]
+      dsimp only [unbiasTwosOuter, lkeep]
       rw [Nat.shiftLeft_eq, one_mul, nat_and_two_pow_sub_one]
       exact Nat.mod_lt _ (by positivity)
     have hmod_eq : (unbiasTwosOuter fkeep res.2 : ℤ) ≡ (target : ℤ) [ZMOD ((2 ^ (lkeep * 256) : ℕ) : ℤ)] := by
       rw [← hres]
       simp only [addCenteredTwos256CPS, withStrictNat_eq, withStrictBool_eq]
-      dsimp [unbiasTwosOuter]
+      dsimp only [unbiasTwosOuter]
       simp only [Nat.shiftLeft_eq, one_mul, nat_and_two_pow_sub_one]
       have hbias_keep : repLimbMaskStrict lkeep 256 (2 ^ 254) =
           ∑ k ∈ Finset.range lkeep, (2 ^ 254) * (2 ^ 256) ^ k :=
@@ -1156,7 +1338,7 @@ lemma addCenteredTwosOuter_eval (fkeep mnt accTwos ntTwos : ℕ) (hle : mnt ≤ 
           rw [hc_cast k hk]; ring
         rw [h1, ← hacc_eq]
         congr 1
-        have hpad_le : pad + lnt ≤ lkeep := by dsimp [pad, lnt, lkeep]; omega
+        have hpad_le : pad + lnt ≤ lkeep := by dsimp only [pad, lnt, lkeep]; omega_safe
         have hfilt :
             (∑ k ∈ Finset.range lkeep,
               (if pad ≤ k ∧ k < pad + lnt then biasedLimbOuter (unbiasTwosOuter mnt ntTwos) (k - pad) else 0) *
@@ -1164,21 +1346,22 @@ lemma addCenteredTwosOuter_eval (fkeep mnt accTwos ntTwos : ℕ) (hle : mnt ≤ 
             ∑ i ∈ Finset.range lnt,
               biasedLimbOuter (unbiasTwosOuter mnt ntTwos) i * ((2 ^ 256 : ℕ) : ℤ) ^ (pad + i) := by
           rw [← Finset.sum_filter_of_ne (p := fun k => pad ≤ k ∧ k < pad + lnt)
-            (fun k _ hk => by simp [hk])]
+            (fun k _ hk => by by_contra hnot; apply hk; simp [hnot])]
           refine Finset.sum_bij (fun k hk => k - pad)
-            (fun k hk => by rw [Finset.mem_filter] at hk; rw [Finset.mem_range]; omega)
+            (fun k hk => by rw [Finset.mem_filter] at hk; rw [Finset.mem_range]; omega_safe)
             (fun a ha b hb hab => by
-              rw [Finset.mem_filter] at ha hb; omega)
+              rw [Finset.mem_filter] at ha hb; omega_safe)
             (fun i hi => ⟨pad + i, Finset.mem_filter.mpr
-              ⟨Finset.mem_range.mpr (by rw [Finset.mem_range] at hi; omega), by omega⟩, by omega⟩)
+              ⟨Finset.mem_range.mpr (by rw [Finset.mem_range] at hi; omega_safe),
+                by rw [Finset.mem_range] at hi; omega_safe⟩, by omega_safe⟩)
             (fun k hk => by
               rw [Finset.mem_filter] at hk
-              simp only [hk.2, ↓reduceIte, Nat.add_sub_cancel' hk.2.1])
+              simp only [hk.2, and_self, ↓reduceIte, Nat.add_sub_cancel' hk.2.1])
         rw [hfilt, hnt_eq, hbias_nt, Nat.cast_sum, ← Finset.sum_sub_distrib, Finset.sum_mul]
         refine Finset.sum_congr rfl fun i _ => ?_
-        dsimp [biasedLimbOuter]
+        dsimp only [biasedLimbOuter]
         have hpow_p : ((2 ^ (pad * 256) : ℕ) : ℤ) = ((2 ^ 256 : ℕ) : ℤ) ^ pad := by
-          rw [← pow_mul, mul_comm 256 pad]; push_cast; rfl
+          rw [mul_comm pad 256, pow_mul, Nat.cast_pow]
         rw [hpow_p, pow_add]; push_cast; ring
       set uAcc := unbiasTwosOuter fkeep accTwos
       set uNt := unbiasTwosOuter mnt ntTwos
@@ -1189,7 +1372,7 @@ lemma addCenteredTwosOuter_eval (fkeep mnt accTwos ntTwos : ℕ) (hle : mnt ≤ 
       have hpow_le_M : 2 ^ (lnt * 256) * 2 ^ (pad * 256) ≤ M := by
         rw [← pow_add, ← Nat.add_mul]
         refine Nat.pow_le_pow_right (by decide) ?_
-        dsimp [lnt, pad, lkeep]; omega
+        dsimp only [lnt, pad, lkeep]; omega_safe
       have hsub_le_acc : repLimbMaskStrict lnt 256 (2 ^ 254) * 2 ^ (pad * 256) ≤
           accTwos + uNt * 2 ^ (pad * 256) + M := by
         have hm1 : repLimbMaskStrict lnt 256 (2 ^ 254) * 2 ^ (pad * 256) ≤
@@ -1204,7 +1387,7 @@ lemma addCenteredTwosOuter_eval (fkeep mnt accTwos ntTwos : ℕ) (hle : mnt ≤ 
             (target : ℤ) [ZMOD (M : ℤ)] := by
         rw [htarget_z]
         have huAcc_def : (uAcc : ℤ) ≡ (accTwos : ℤ) + (repLimbMaskStrict lkeep 256 (2 ^ 254) : ℤ) [ZMOD (M : ℤ)] := by
-          dsimp [uAcc, unbiasTwosOuter]
+          dsimp only [uAcc, unbiasTwosOuter]
           simp only [Nat.shiftLeft_eq, one_mul, nat_and_two_pow_sub_one, Int.natCast_emod]
           exact Int.mod_modEq _ _
         have h1 :
@@ -1227,7 +1410,7 @@ lemma addCenteredTwosOuter_eval (fkeep mnt accTwos ntTwos : ℕ) (hle : mnt ≤ 
           huAcc_def.add_right _
         refine (?_ : _ ≡ _ [ZMOD (M : ℤ)]).trans h2.symm
         rw [Int.modEq_iff_dvd]
-        exact ⟨1, by ring⟩
+        exact ⟨-1, by ring⟩
       have hsh254 : (1 <<< 254 : ℕ) = 2 ^ 254 := by rw [Nat.shiftLeft_eq, one_mul]
       dsimp only [M, pad, uNt] at hres_mod
       rw [hsh254]; exact hres_mod
@@ -1258,24 +1441,24 @@ lemma addCenteredTwosOuter_eval (fkeep mnt accTwos ntTwos : ℕ) (hle : mnt ≤ 
     push_cast; ring
   rw [h1]
   congr 1
-  have hpad_le : pad + lnt ≤ lkeep := by dsimp [pad, lnt, lkeep]; omega
+  have hpad_le : pad + lnt ≤ lkeep := by dsimp only [pad, lnt, lkeep]; omega_safe
   rw [← Finset.sum_filter_of_ne (p := fun k => pad ≤ k ∧ k < pad + lnt)
     (fun k _ hne => by
       by_cases hk : pad ≤ k ∧ k < pad + lnt
       · exact hk
       · exfalso; apply hne; simp only [hk, false_and, and_false, ↓reduceIte]; push_cast; simp)]
   refine Finset.sum_bij (fun k hk => k - pad)
-    (fun k hk => by rw [Finset.mem_filter] at hk; rw [Finset.mem_range]; omega)
-    (fun a ha b hb hab => by rw [Finset.mem_filter] at ha hb; omega)
+    (fun k hk => by rw [Finset.mem_filter] at hk; rw [Finset.mem_range]; omega_safe)
+    (fun a ha b hb hab => by rw [Finset.mem_filter] at ha hb; omega_safe)
     (fun i hi => ⟨pad + i, Finset.mem_filter.mpr
-      ⟨Finset.mem_range.mpr (by rw [Finset.mem_range] at hi; omega),
-        ⟨Nat.le_add_right _ _, by rw [Finset.mem_range] at hi; omega⟩⟩,
+      ⟨Finset.mem_range.mpr (by rw [Finset.mem_range] at hi; omega_safe),
+        ⟨Nat.le_add_right _ _, by rw [Finset.mem_range] at hi; omega_safe⟩⟩,
       Nat.add_sub_cancel_left _ _⟩)
     (fun k hk => by
       rw [Finset.mem_filter] at hk
       rw [if_pos hk.2]
       have hidx_eq : ((k : ℤ) - (fkeep : ℤ)) = ((k - pad : ℕ) : ℤ) - (mnt : ℤ) := by
-        dsimp [pad] at hk ⊢; omega
+        dsimp only [pad] at hk ⊢; omega_safe
       rw [hidx_eq])
 
 
@@ -1299,46 +1482,50 @@ private lemma testBit_repLimbMaskStrict_outer (d b : ℕ) (hd : d ≤ 10) (hb : 
   set blockW := 2 * hbBits
   set mHalf := (1 <<< hbBits) - 1
   have hcnt : numBlocks < 65536 := by
-    dsimp [numBlocks]
+    dsimp only [numBlocks]
     rw [Nat.shiftLeft_eq, one_mul]
     exact lt_of_le_of_lt (Nat.pow_le_pow_right (by decide) (Nat.sub_le 10 d)) (by decide)
   have hm_lt : mHalf < 2 ^ blockW := by
-    dsimp [mHalf, blockW]
+    dsimp only [mHalf, blockW]
     rw [Nat.shiftLeft_eq, one_mul]
     have h1 : 1 ≤ 2 ^ hbBits := Nat.one_le_pow _ _ (by decide)
     have hhb_pos : 0 < hbBits := by
-      dsimp [hbBits, halfLimbs]; rw [Nat.shiftLeft_eq, one_mul]; positivity
+      dsimp only [hbBits, halfLimbs]; rw [Nat.shiftLeft_eq, one_mul]; positivity
     have h2 : 2 ^ hbBits < 2 ^ (2 * hbBits) :=
-      Nat.pow_lt_pow_right (by decide) (by omega)
-    omega
+      Nat.pow_lt_pow_right (by decide) (by omega_safe)
+    omega_safe
   have hbw_pos : 0 < blockW := by
-    dsimp [blockW, hbBits, halfLimbs]; rw [Nat.shiftLeft_eq, one_mul]; positivity
+    dsimp only [blockW, hbBits, halfLimbs]; rw [Nat.shiftLeft_eq, one_mul]; positivity
   rw [repLimbMaskStrict_eq_sum numBlocks blockW mHalf hcnt hm_lt]
   have hdigit : ∀ i < numBlocks, mHalf < 2 ^ blockW := fun _ _ => hm_lt
-  rw [sum_mul_pow_testBit blockW hbw_pos numBlocks _ hdigit]
+  have hb_split : b = (b / blockW) * blockW + b % blockW := by
+    rw [mul_comm, Nat.div_add_mod]
+  conv_lhs => rw [hb_split]
+  rw [sum_mul_pow_testBit blockW hbw_pos numBlocks _ hdigit (b / blockW) (b % blockW)
+    (Nat.mod_lt b hbw_pos)]
   have hdiv_lt : b / blockW < numBlocks := by
     have hmul : numBlocks * blockW = 2048 * 256 := by
-      dsimp [numBlocks, blockW, hbBits, halfLimbs]
+      dsimp only [numBlocks, blockW, hbBits, halfLimbs]
       rw [Nat.shiftLeft_eq, Nat.shiftLeft_eq, one_mul, one_mul]
       calc 2 ^ (10 - d) * (2 * (2 ^ d * 256))
           = (2 ^ (10 - d) * 2 ^ d * 2) * 256 := by ring
-        _ = 2 ^ (10 - d + d + 1) * 256 := by rw [← pow_add, ← pow_succ]; ring
+        _ = 2 ^ (10 - d + d + 1) * 256 := by rw [← pow_add, ← pow_succ]
         _ = 2 ^ 11 * 256 := by congr 2; omega
         _ = 2048 * 256 := by norm_num
     rw [Nat.div_lt_iff_lt_mul hbw_pos]
     linarith
-  simp only [hdiv_lt, decide_true, Bool.true_and]
+  simp only [hdiv_lt, ↓reduceIte]
   have hm_tb : mHalf.testBit (b % blockW) = decide (b % blockW < hbBits) := by
-    dsimp [mHalf]
+    dsimp only [mHalf]
     rw [Nat.shiftLeft_eq, one_mul, Nat.testBit_two_pow_sub_one]
   rw [hm_tb]
   -- Relate `b % blockW < hbBits` to `!(b / 256).testBit d`
   have hb_eq : b = (b / 256) * 256 + b % 256 := (Nat.div_add_mod b 256).symm
   have h256 : b % 256 < 256 := Nat.mod_lt b (by decide)
-  have hbw_eq : blockW = (2 * halfLimbs) * 256 := by dsimp [blockW, hbBits]; ring
+  have hbw_eq : blockW = (2 * halfLimbs) * 256 := by dsimp only [blockW, hbBits]; ring
   have hdiv_mod : b % blockW = ((b / 256) % (2 * halfLimbs)) * 256 + b % 256 := by
     have hhalf_pos' : 0 < 2 * halfLimbs := by
-      dsimp [halfLimbs]; rw [Nat.shiftLeft_eq, one_mul]; positivity
+      dsimp only [halfLimbs]; rw [Nat.shiftLeft_eq, one_mul]; positivity
     have hdm := (Nat.div_add_mod (b / 256) (2 * halfLimbs)).symm
     have hlt_mod : ((b / 256) % (2 * halfLimbs)) * 256 + b % 256 < (2 * halfLimbs) * 256 := by
       have := Nat.mod_lt (b / 256) hhalf_pos'; nlinarith
@@ -1346,24 +1533,21 @@ private lemma testBit_repLimbMaskStrict_outer (d b : ℕ) (hd : d ≤ 10) (hb : 
     rw [show ((2 * halfLimbs) * ((b / 256) / (2 * halfLimbs)) + (b / 256) % (2 * halfLimbs)) * 256 + b % 256 =
         (((b / 256) % (2 * halfLimbs)) * 256 + b % 256) + ((b / 256) / (2 * halfLimbs)) * ((2 * halfLimbs) * 256) by ring,
       Nat.add_mul_mod_self_right, Nat.mod_eq_of_lt hlt_mod]
-  have hhalf_pos : 0 < halfLimbs := by dsimp [halfLimbs]; rw [Nat.shiftLeft_eq, one_mul]; positivity
+  have hhalf_pos : 0 < halfLimbs := by dsimp only [halfLimbs]; rw [Nat.shiftLeft_eq, one_mul]; positivity
   have hlt_iff : b % blockW < hbBits ↔ (b / 256) % (2 * halfLimbs) < halfLimbs := by
     rw [hdiv_mod]
-    dsimp [hbBits]
-    omega
+    dsimp only [hbBits]
+    omega_safe
   have htb_d : (b / 256).testBit d = decide (halfLimbs ≤ (b / 256) % (2 * halfLimbs)) := by
     rw [Nat.testBit_eq_decide_div_mod_eq, show 2 ^ d = halfLimbs from by
-      dsimp [halfLimbs]; rw [Nat.shiftLeft_eq, one_mul]]
+      dsimp only [halfLimbs]; rw [Nat.shiftLeft_eq, one_mul]]
     have hmod2 : (b / 256) % (2 * halfLimbs) =
         ((b / 256) / halfLimbs % 2) * halfLimbs + (b / 256) % halfLimbs := by
-      have := Nat.div_add_mod ((b / 256) / halfLimbs) 2
-      rw [Nat.div_div_eq_div_mul] at this
-      have h1 : (b / 256) = ((b / 256) / halfLimbs) * halfLimbs + (b / 256) % halfLimbs :=
-        (Nat.div_add_mod _ _).symm
       calc (b / 256) % (2 * halfLimbs)
           = ((((b / 256) / halfLimbs / 2 * 2 + (b / 256) / halfLimbs % 2) * halfLimbs +
               (b / 256) % halfLimbs)) % (2 * halfLimbs) := by
-                rw [← Nat.div_add_mod ((b / 256) / halfLimbs) 2]; ring_nf
+                rw [Nat.div_add_mod ((b / 256) / halfLimbs) 2,
+                    mul_comm ((b / 256) / halfLimbs) halfLimbs, Nat.div_add_mod]
         _ = (((b / 256) / halfLimbs % 2) * halfLimbs + (b / 256) % halfLimbs +
               ((b / 256) / halfLimbs / 2) * (2 * halfLimbs)) % (2 * halfLimbs) := by ring_nf
         _ = ((b / 256) / halfLimbs % 2) * halfLimbs + (b / 256) % halfLimbs := by
@@ -1371,17 +1555,30 @@ private lemma testBit_repLimbMaskStrict_outer (d b : ℕ) (hd : d ≤ 10) (hb : 
               have hm1 : (b / 256) / halfLimbs % 2 < 2 := Nat.mod_lt _ (by decide)
               have hm2 : (b / 256) % halfLimbs < halfLimbs := Nat.mod_lt _ hhalf_pos
               nlinarith
-    have hm1 : (b / 256) / halfLimbs % 2 = 0 ∨ (b / 256) / halfLimbs % 2 = 1 := by omega
     have hm2 : (b / 256) % halfLimbs < halfLimbs := Nat.mod_lt _ hhalf_pos
-    rcases hm1 with h0 | h1 <;> simp [hmod2, h0, h1] <;> omega
+    rcases Nat.mod_two_eq_zero_or_one ((b / 256) / halfLimbs) with h0 | h1
+    · rw [hmod2, h0, zero_mul, zero_add]
+      simp [not_le.mpr hm2]
+    · rw [hmod2, h1, one_mul]
+      simp
   by_cases hlt : b % blockW < hbBits
   · have hlt' : (b / 256) % (2 * halfLimbs) < halfLimbs := hlt_iff.mp hlt
-    have htb : (b / 256).testBit d = false := by rw [htb_d]; simp; omega
+    have htb : (b / 256).testBit d = false := by rw [htb_d]; simp [not_le.mpr hlt']
     simp [hlt, htb]
   · have hge' : halfLimbs ≤ (b / 256) % (2 * halfLimbs) := by
-      have := hlt_iff.mt hlt; omega
+      have := hlt_iff.mt hlt; omega_safe
     have htb : (b / 256).testBit d = true := by rw [htb_d]; simp [hge']
     simp [hlt, htb]
+
+private lemma testBit_sub_two_pow_self {x d : ℕ} (hx : 2 ^ d ≤ x) :
+    (x - 2 ^ d).testBit d = !(x.testBit d) := by
+  rw [Nat.testBit_eq_decide_div_mod_eq, Nat.testBit_eq_decide_div_mod_eq]
+  have hxd : x / 2 ^ d = (x - 2 ^ d) / 2 ^ d + 1 := by
+    conv_lhs => rw [← Nat.sub_add_cancel hx]
+    exact Nat.add_div_right _ (by positivity)
+  rw [hxd]
+  rcases Nat.mod_two_eq_zero_or_one ((x - 2 ^ d) / 2 ^ d) with hmod | hmod <;>
+    simp [Nat.add_mod, hmod]
 
 private def outerButterflyCap : ℕ := 2 ^ (2048 * 256)
 
@@ -1393,22 +1590,24 @@ private lemma applyRevStepOuter_one_cap (d u : ℕ) (hd : d ≤ 10) (hu : u < ou
       ∀ b < 2048 * 256,
         out.testBit b = u.testBit (((b / 256) ^^^ (1 <<< d)) * 256 + b % 256) := by
   intro hb comb out
-  have hhb_pos : 0 < hb := by dsimp [hb]; rw [Nat.shiftLeft_eq, one_mul]; positivity
+  have hhb_pos : 0 < hb := by dsimp only [hb]; rw [Nat.shiftLeft_eq, one_mul]; positivity
+  have hpow11 : 2 ^ (11 - d) * 2 ^ d = 2048 := by
+    rw [← pow_add, show 11 - d + d = 11 by omega]; norm_num
   have hcomb_lt : comb < outerButterflyCap := by
-    dsimp [comb]
+    dsimp only [comb]
     have hcnt : 1 <<< (10 - d) < 65536 := by
       rw [Nat.shiftLeft_eq, one_mul]
       exact lt_of_le_of_lt (Nat.pow_le_pow_right (by decide) (Nat.sub_le 10 d)) (by decide)
     have hval_lt : (1 <<< hb) - 1 < 2 ^ (2 * hb) := by
       rw [Nat.shiftLeft_eq, one_mul]
       have h1 : 1 ≤ 2 ^ hb := Nat.one_le_pow _ _ (by decide)
-      have h2 : 2 ^ hb < 2 ^ (2 * hb) := Nat.pow_lt_pow_right (by decide) (by omega)
-      omega
+      have h2 : 2 ^ hb < 2 ^ (2 * hb) := Nat.pow_lt_pow_right (by decide) (by omega_safe)
+      omega_safe
     rw [repLimbMaskStrict_eq_sum _ _ _ hcnt hval_lt]
     have hsum_lt := sum_lt_pow_mul (2 * hb) (1 <<< (10 - d)) (fun _ => (1 <<< hb) - 1)
       (fun _ _ => hval_lt)
     have hmul : (1 <<< (10 - d)) * (2 * hb) = 2048 * 256 := by
-      dsimp [hb]
+      dsimp only [hb]
       rw [Nat.shiftLeft_eq, Nat.shiftLeft_eq, one_mul, one_mul]
       calc 2 ^ (10 - d) * (2 * (2 ^ d * 256))
           = (2 ^ (10 - d) * 2 ^ d * 2) * 256 := by ring
@@ -1425,42 +1624,16 @@ private lemma applyRevStepOuter_one_cap (d u : ℕ) (hd : d ≤ 10) (hu : u < ou
       · have h1 : comb.testBit b = !((b / 256).testBit d) :=
           testBit_repLimbMaskStrict_outer d b hd hlt
         have h2 : comb.testBit (b - hb) = !(((b - hb) / 256).testBit d) :=
-          testBit_repLimbMaskStrict_outer d (b - hb) hd (by omega)
+          testBit_repLimbMaskStrict_outer d (b - hb) hd (by omega_safe)
         have hdiv : (b - hb) / 256 = b / 256 - (1 <<< d) := by
-          dsimp [hb]
+          dsimp only [hb]
           rw [mul_comm (1 <<< d) 256, Nat.sub_mul_div]
-          have : 1 <<< d ≤ b / 256 := by
-            rw [Nat.le_div_iff_mul_le (by decide)]; exact hge
-          omega
         have htb_sub : (b / 256 - (1 <<< d)).testBit d = !((b / 256).testBit d) := by
           have hpow : 1 <<< d = 2 ^ d := by rw [Nat.shiftLeft_eq, one_mul]
           rw [hpow]
           have hle : 2 ^ d ≤ b / 256 := by
-            rw [Nat.le_div_iff_mul_le (by decide)]; simpa [hb, hpow] using hge
-          have hadd : b / 256 = (b / 256 - 2 ^ d) + 2 ^ d := (Nat.sub_add_cancel hle).symm
-          -- Either way, `comb.testBit b` and `comb.testBit (b - hb)` cannot both be true!
-          have hmod_le : (b / 256) % (2 * 2 ^ d) < 2 * 2 ^ d := Nat.mod_lt _ (by positivity)
-          have hb1 : (b / 256).testBit d = decide (2 ^ d ≤ (b / 256) % (2 * 2 ^ d)) := by
-            rw [Nat.testBit_eq_decide_div_mod_eq]
-            have := Nat.div_add_mod (b / 256) (2 * 2 ^ d)
-            omega
-          -- Simpler: `b / 256` has bit `d` flipped when subtracting `2^d` if bit `d` was 1,
-          -- and if bit `d` was 0 then `comb.testBit (b - hb)` doesn't even matter if `comb.testBit b` is true?
-          -- Wait: if `(b/256).testBit d = false`, then `2^d` is 0 in `b/256`, so subtracting `2^d` borrows from bit `d+1`, setting bit `d` to 1!
-          have : ∀ x : ℕ, 2 ^ d ≤ x → (x - 2 ^ d).testBit d = !(x.testBit d) := by
-            intro x hx
-            rw [Nat.testBit_eq_decide_div_mod_eq, Nat.testBit_eq_decide_div_mod_eq]
-            have hxd : x / 2 ^ d = (x - 2 ^ d) / 2 ^ d + 1 := by
-              have h1 := Nat.div_add_mod x (2 ^ d)
-              have h2 := Nat.div_add_mod (x - 2 ^ d) (2 ^ d)
-              omega
-            rw [hxd]
-            cases hmod : ((x - 2 ^ d) / 2 ^ d) % 2 with
-            | zero => simp [Nat.add_mod, hmod]
-            | succ k =>
-              have hk : k = 0 := by omega
-              subst hk; simp [Nat.add_mod, hmod]
-          exact this (b / 256) (by simpa [hpow] using hle)
+            rw [Nat.le_div_iff_mul_le (by decide)]; dsimp only [hb] at hge; rwa [← hpow]
+          exact testBit_sub_two_pow_self hle
         rw [h1, h2, hdiv, htb_sub]
         cases (b / 256).testBit d <;> simp
       · simp [hge]
@@ -1469,60 +1642,47 @@ private lemma applyRevStepOuter_one_cap (d u : ℕ) (hd : d ≤ 10) (hu : u < ou
         Nat.testBit_lt_two_pow (lt_of_lt_of_le (show comb < 2 ^ (2048 * 256) from hcomb_lt) (Nat.pow_le_pow_right (by decide) hb_ge))
       simp [hcomb_b]
   have hout_eq : out = (((u &&& comb) <<< hb) ||| ((u >>> hb) &&& comb)) :=
-    (Nat.add_eq_or_of_and_eq_zero hdisj).symm
+    nat_add_eq_or_of_and_eq_zero hdisj
   have hbit_ge : ∀ b, 2048 * 256 ≤ b → out.testBit b = false := by
     intro b hb_ge
     rw [hout_eq, Nat.testBit_or, Nat.testBit_shiftLeft, Nat.testBit_and, Nat.testBit_and]
     have hcomb_b : comb.testBit b = false :=
       Nat.testBit_lt_two_pow (lt_of_lt_of_le (show comb < 2 ^ (2048 * 256) from hcomb_lt) (Nat.pow_le_pow_right (by decide) hb_ge))
     by_cases hge : hb ≤ b
-    · have hle_sub : 2048 * 256 - hb ≤ b - hb := by omega
+    · have hle_sub : 2048 * 256 - hb ≤ b - hb := by omega_safe
       by_cases hsub_lt : b - hb < 2048 * 256
       · have hcomb_sub : comb.testBit (b - hb) = !(((b - hb) / 256).testBit d) :=
           testBit_repLimbMaskStrict_outer d (b - hb) hd hsub_lt
         have hdiv_ge : 2048 - (1 <<< d) ≤ (b - hb) / 256 := by
-          dsimp [hb]
-          have : 2048 * 256 - (1 <<< d) * 256 = (2048 - (1 <<< d)) * 256 := by
-            rw [Nat.sub_mul]
-          rw [this] at hle_sub
-          exact (Nat.le_div_iff_mul_le (by decide)).mpr (by omega)
+          dsimp only [hb] at hle_sub
+          rw [← Nat.sub_mul] at hle_sub
+          exact (Nat.le_div_iff_mul_le (by decide)).mpr hle_sub
         have hdiv_lt : (b - hb) / 256 < 2048 := by
           rw [Nat.div_lt_iff_lt_mul (by decide)]; exact hsub_lt
         have htb_true : ((b - hb) / 256).testBit d = true := by
           have hpow : 1 <<< d = 2 ^ d := by rw [Nat.shiftLeft_eq, one_mul]
           rw [hpow] at hdiv_ge
           rw [Nat.testBit_eq_decide_div_mod_eq]
-          -- `(b - hb) / 256` is in `[2048 - 2^d, 2048)`, and `2048 = 2^11` is a multiple of `2^(d+1)`,
-          -- so `((b - hb) / 256) / 2^d = 2^(11 - d) - 1`, which is odd!
-          have hdvd : 2 ^ d ∣ 2048 := by
-            have : 2048 = 2 ^ 11 := by norm_num
-            rw [this]
-            exact Nat.pow_dvd_pow 2 (by omega)
-          have h2048_div : 2048 / 2 ^ d = 2 ^ (11 - d) := by
-            have : 2048 = 2 ^ d * 2 ^ (11 - d) := by
-              rw [← pow_add]; norm_num; congr 1; omega
-            rw [this, Nat.mul_div_right _ (by positivity)]
           have hq : ((b - hb) / 256) / 2 ^ d = 2 ^ (11 - d) - 1 := by
             have h1 : 2048 - 2 ^ d = (2 ^ (11 - d) - 1) * 2 ^ d := by
-              rw [Nat.sub_mul, one_mul, ← pow_add]; norm_num; congr 1; omega
-            have h2 : (2 ^ (11 - d) - 1) * 2 ^ d ≤ (b - hb) / 256 := by omega
-            have h3 : (b - hb) / 256 < (2 ^ (11 - d)) * 2 ^ d := by
-              have : 2 ^ (11 - d) * 2 ^ d = 2048 := by
-                rw [← pow_add]; norm_num; congr 1; omega
-              omega
+              rw [Nat.sub_mul, one_mul, hpow11]
+            have h2 : (2 ^ (11 - d) - 1) * 2 ^ d ≤ (b - hb) / 256 := by
+              rw [← h1]; exact hdiv_ge
+            have h3 : (b - hb) / 256 < 2 ^ (11 - d) * 2 ^ d := by
+              rw [hpow11]; exact hdiv_lt
             have hq_ge := Nat.div_le_div_right h2 (c := 2 ^ d)
             rw [Nat.mul_div_cancel _ (by positivity)] at hq_ge
             have hq_lt : ((b - hb) / 256) / 2 ^ d < 2 ^ (11 - d) :=
               (Nat.div_lt_iff_lt_mul (by positivity)).mpr h3
-            omega
+            omega_safe
           rw [hq]
           have hpow_pos : 1 ≤ 2 ^ (11 - d) := Nat.one_le_pow _ _ (by decide)
           have heven : 2 ∣ 2 ^ (11 - d) := by
             have : 11 - d = (10 - d) + 1 := by omega
             rw [this, pow_succ]; exact dvd_mul_left 2 _
           obtain ⟨m, hm⟩ := heven
-          have hm_pos : 1 ≤ m := by omega
-          have : 2 ^ (11 - d) - 1 = 2 * (m - 1) + 1 := by omega
+          have hm_pos : 1 ≤ m := by omega_safe
+          have : 2 ^ (11 - d) - 1 = 2 * (m - 1) + 1 := by omega_safe
           rw [this, Nat.mul_add_mod, Nat.mod_eq_of_lt (by decide)]
           rfl
         simp [hge, hcomb_sub, htb_true, hcomb_b]
@@ -1539,7 +1699,7 @@ private lemma applyRevStepOuter_one_cap (d u : ℕ) (hd : d ≤ 10) (hu : u < ou
       rw [Nat.testBit_and, Nat.testBit_two_pow_sub_one]
       by_cases hlt : b < 2048 * 256
       · simp [hlt]
-      · have hb_ge : 2048 * 256 ≤ b := by omega
+      · have hb_ge : 2048 * 256 ≤ b := Nat.le_of_not_lt hlt
         simp [hlt, hbit_ge b hb_ge]
     rw [hmask]
     exact lt_of_le_of_lt Nat.and_le_right (Nat.sub_lt (by positivity) (by decide))
@@ -1550,25 +1710,22 @@ private lemma applyRevStepOuter_one_cap (d u : ℕ) (hd : d ≤ 10) (hu : u < ou
     testBit_repLimbMaskStrict_outer d b hd hb_lt
   have hpow : 1 <<< d = 2 ^ d := by rw [Nat.shiftLeft_eq, one_mul]
   cases htb : (b / 256).testBit d
-  · -- `(b / 256).testBit d = false`, so `(b / 256) ^^^ 2^d = b / 256 + 2^d` and `b + hb < 2048 * 256`
-    have hxor : (b / 256) ^^^ (1 <<< d) = b / 256 + (1 <<< d) := by
-      rw [hpow, Nat.xor_eq_add_of_testBit_eq_false htb]
+  · have hxor : (b / 256) ^^^ (1 <<< d) = b / 256 + (1 <<< d) := by
+      rw [hpow, nat_xor_two_pow_eq_add htb]
     have hadd_lt : b + hb < 2048 * 256 := by
-      -- Since `b / 256 < 2048` and bit `d` is `0`, `b / 256 + 2^d < 2048`
       have hdiv_lt : b / 256 < 2048 := (Nat.div_lt_iff_lt_mul (by decide)).mpr hb_lt
       have : b / 256 + 2 ^ d < 2048 := by
         by_contra hge
-        have h1 : 2048 - 2 ^ d ≤ b / 256 := by omega
-        -- As above, this forces `(b / 256).testBit d = true`, contradiction!
+        have h1 : 2048 - 2 ^ d ≤ b / 256 := by omega_safe
         have hq : (b / 256) / 2 ^ d = 2 ^ (11 - d) - 1 := by
           have h2 : (2 ^ (11 - d) - 1) * 2 ^ d ≤ b / 256 := by
-            rw [Nat.sub_mul, one_mul, ← pow_add]; norm_num; have : 11 - d + d = 11 := by omega; rw [this]; omega
+            rw [Nat.sub_mul, one_mul, hpow11]; exact h1
           have h3 : b / 256 < 2 ^ (11 - d) * 2 ^ d := by
-            rw [← pow_add]; have : 11 - d + d = 11 := by omega; rw [this]; exact hdiv_lt
-          have := Nat.div_le_div_right h2 (c := 2 ^ d)
-          rw [Nat.mul_div_cancel _ (by positivity)] at this
+            rw [hpow11]; exact hdiv_lt
+          have hge_q := Nat.div_le_div_right h2 (c := 2 ^ d)
+          rw [Nat.mul_div_cancel _ (by positivity)] at hge_q
           have hlt := (Nat.div_lt_iff_lt_mul (by positivity)).mpr h3
-          omega
+          omega_safe
         have htb_t : (b / 256).testBit d = true := by
           rw [Nat.testBit_eq_decide_div_mod_eq, hq]
           have heven : 2 ∣ 2 ^ (11 - d) := by
@@ -1576,105 +1733,56 @@ private lemma applyRevStepOuter_one_cap (d u : ℕ) (hd : d ≤ 10) (hu : u < ou
             rw [this, pow_succ]; exact dvd_mul_left 2 _
           obtain ⟨m, hm⟩ := heven
           have hm_pos : 1 ≤ m := by
-            have : 1 ≤ 2 ^ (11 - d) := Nat.one_le_pow _ _ (by decide); omega
-          rw [show 2 ^ (11 - d) - 1 = 2 * (m - 1) + 1 by omega, Nat.mul_add_mod]
+            have : 1 ≤ 2 ^ (11 - d) := Nat.one_le_pow _ _ (by decide); omega_safe
+          rw [show 2 ^ (11 - d) - 1 = 2 * (m - 1) + 1 by omega_safe, Nat.mul_add_mod]
           rfl
         rw [htb_t] at htb; cases htb
-      dsimp [hb]; rw [hpow]; omega
+      have hmod256 : b % 256 < 256 := Nat.mod_lt b (by decide)
+      have hdm256 := Nat.div_add_mod b 256
+      dsimp only [hb]; rw [hpow]; omega_safe
     have hidx_eq : (((b / 256) ^^^ (1 <<< d)) * 256 + b % 256) = b + hb := by
       rw [hxor, Nat.add_mul]
       have := Nat.div_add_mod b 256
-      dsimp [hb]; omega
+      dsimp only [hb]; omega_safe
     rw [hidx_eq, hcomb_b, htb]
     simp only [Bool.not_false, Bool.and_true, decide_eq_true_eq]
     by_cases hge : hb ≤ b
     · have hcomb_sub : comb.testBit (b - hb) = !(((b - hb) / 256).testBit d) :=
-        testBit_repLimbMaskStrict_outer d (b - hb) hd (by omega)
+        testBit_repLimbMaskStrict_outer d (b - hb) hd (by omega_safe)
       have hdiv_sub : (b - hb) / 256 = b / 256 - 2 ^ d := by
-        dsimp [hb]; rw [hpow, mul_comm (2 ^ d) 256, Nat.sub_mul_div]
+        dsimp only [hb]; rw [hpow, mul_comm (2 ^ d) 256, Nat.sub_mul_div]
       have htb_sub : (b / 256 - 2 ^ d).testBit d = true := by
         have hle : 2 ^ d ≤ b / 256 := by
-          rw [Nat.le_div_iff_mul_le (by decide)]; dsimp [hb] at hge; rw [← hpow]; exact hge
-        have : ∀ x : ℕ, 2 ^ d ≤ x → (x - 2 ^ d).testBit d = !(x.testBit d) := by
-          intro x hx
-          rw [Nat.testBit_eq_decide_div_mod_eq, Nat.testBit_eq_decide_div_mod_eq]
-          have hxd : x / 2 ^ d = (x - 2 ^ d) / 2 ^ d + 1 := by
-            have h1 := Nat.div_add_mod x (2 ^ d)
-            have h2 := Nat.div_add_mod (x - 2 ^ d) (2 ^ d)
-            omega
-          rw [hxd]
-          cases hmod : ((x - 2 ^ d) / 2 ^ d) % 2 with
-          | zero => simp [Nat.add_mod, hmod]
-          | succ k =>
-            have hk : k = 0 := by omega
-            subst hk; simp [Nat.add_mod, hmod]
-        rw [this (b / 256) hle, htb]; rfl
+          rw [Nat.le_div_iff_mul_le (by decide)]; dsimp only [hb] at hge; rwa [← hpow]
+        rw [testBit_sub_two_pow_self hle, htb]; rfl
       rw [hcomb_sub, hdiv_sub, htb_sub]
       simp [hge, Nat.add_comm]
     · simp [hge, Nat.add_comm]
-  · -- `(b / 256).testBit d = true`, so `hb ≤ b` and `(b / 256) ^^^ 2^d = b / 256 - 2^d`
-    have hge_div : 2 ^ d ≤ b / 256 := by
+  · have hge_div : 2 ^ d ≤ b / 256 := by
       by_contra hlt
-      have htb_f : (b / 256).testBit d = false := Nat.testBit_lt_two_pow (by omega)
+      have htb_f : (b / 256).testBit d = false := Nat.testBit_lt_two_pow (Nat.lt_of_not_ge hlt)
       rw [htb_f] at htb; cases htb
     have hge : hb ≤ b := by
-      dsimp [hb]; rw [hpow]; exact (Nat.le_div_iff_mul_le (by decide)).mp hge_div
+      dsimp only [hb]; rw [hpow]; exact (Nat.le_div_iff_mul_le (by decide)).mp hge_div
+    have htb_sub : (b / 256 - 2 ^ d).testBit d = false := by
+      rw [testBit_sub_two_pow_self hge_div, htb]; rfl
     have hxor : (b / 256) ^^^ (1 <<< d) = b / 256 - (1 <<< d) := by
       rw [hpow]
-      have htb_sub : (b / 256 - 2 ^ d).testBit d = false := by
-        have : ∀ x : ℕ, 2 ^ d ≤ x → (x - 2 ^ d).testBit d = !(x.testBit d) := by
-          intro x hx
-          rw [Nat.testBit_eq_decide_div_mod_eq, Nat.testBit_eq_decide_div_mod_eq]
-          have hxd : x / 2 ^ d = (x - 2 ^ d) / 2 ^ d + 1 := by
-            have h1 := Nat.div_add_mod x (2 ^ d)
-            have h2 := Nat.div_add_mod (x - 2 ^ d) (2 ^ d)
-            omega
-          rw [hxd]
-          cases hmod : ((x - 2 ^ d) / 2 ^ d) % 2 with
-          | zero => simp [Nat.add_mod, hmod]
-          | succ k =>
-            have hk : k = 0 := by omega
-            subst hk; simp [Nat.add_mod, hmod]
-        rw [this (b / 256) hge_div, htb]; rfl
-      have hadd := Nat.xor_eq_add_of_testBit_eq_false htb_sub
+      have hadd := nat_xor_two_pow_eq_add htb_sub
       have h1 : ((b / 256 - 2 ^ d) ^^^ 2 ^ d) ^^^ 2 ^ d = (b / 256 - 2 ^ d + 2 ^ d) ^^^ 2 ^ d := by
         rw [hadd]
-      rw [Nat.xor_cancel_right, Nat.sub_add_cancel hge_div] at h1
+      rw [nat_xor_cancel_right, Nat.sub_add_cancel hge_div] at h1
       exact h1.symm
     have hidx_eq : (((b / 256) ^^^ (1 <<< d)) * 256 + b % 256) = b - hb := by
       rw [hxor, Nat.sub_mul]
       have := Nat.div_add_mod b 256
-      dsimp [hb]; omega
+      dsimp only [hb]; omega_safe
     have hcomb_sub : comb.testBit (b - hb) = !(((b - hb) / 256).testBit d) :=
-      testBit_repLimbMaskStrict_outer d (b - hb) hd (by omega)
+      testBit_repLimbMaskStrict_outer d (b - hb) hd (by omega_safe)
     have hdiv_sub : (b - hb) / 256 = b / 256 - 2 ^ d := by
-      dsimp [hb]; rw [hpow, mul_comm (2 ^ d) 256, Nat.sub_mul_div]
-    have htb_sub : (b / 256 - 2 ^ d).testBit d = false := by
-      have : ∀ x : ℕ, 2 ^ d ≤ x → (x - 2 ^ d).testBit d = !(x.testBit d) := by
-        intro x hx
-        rw [Nat.testBit_eq_decide_div_mod_eq, Nat.testBit_eq_decide_div_mod_eq]
-        have hxd : x / 2 ^ d = (x - 2 ^ d) / 2 ^ d + 1 := by
-          have h1 := Nat.div_add_mod x (2 ^ d)
-          have h2 := Nat.div_add_mod (x - 2 ^ d) (2 ^ d)
-          omega
-        rw [hxd]
-        cases hmod : ((x - 2 ^ d) / 2 ^ d) % 2 with
-        | zero => simp [Nat.add_mod, hmod]
-        | succ k =>
-          have hk : k = 0 := by omega
-          subst hk; simp [Nat.add_mod, hmod]
-      rw [this (b / 256) hge_div, htb]; rfl
+      dsimp only [hb]; rw [hpow, mul_comm (2 ^ d) 256, Nat.sub_mul_div]
     rw [hidx_eq, hcomb_b, htb, hcomb_sub, hdiv_sub, htb_sub]
     simp [hge]
-
-private lemma applyRevStepOuter_one (d u : ℕ) (hd : d ≤ 10) (hu : u < 2 ^ (2048 * 256)) :
-    let hb := (1 <<< d) * 256
-    let comb := repLimbMaskStrict (1 <<< (10 - d)) (2 * hb) ((1 <<< hb) - 1)
-    let out := ((u &&& comb) <<< hb) + ((u >>> hb) &&& comb)
-    out < 2 ^ (2048 * 256) ∧
-      ∀ b < 2048 * 256,
-        out.testBit b = u.testBit (((b / 256) ^^^ (1 <<< d)) * 256 + b % 256) :=
-  applyRevStepOuter_one_cap d u hd hu
 
 private lemma applyRevStepsOuter_go (k u : ℕ) (hk : k ≤ 11) (hu : u < outerButterflyCap) :
     ∀ i < 1441,
@@ -1708,31 +1816,33 @@ private lemma applyRevStepsOuter_go (k u : ℕ) (hk : k ≤ 11) (hu : u < outerB
       · rw [natLimb_testBit _ _ _ r hr, natLimb_testBit _ _ _ r hr]
         have hb_lt : (((i + 607) ^^^ (2 ^ rem - 1)) * 256 + r) < 2048 * 256 := by
           have hj_lt : (i + 607) ^^^ (2 ^ rem - 1) < 2048 := by
-            refine Nat.xor_lt_two_pow (by omega) ?_
+            change _ < 2 ^ 11
+            refine Nat.xor_lt_two_pow (n := 11) (by omega) ?_
             exact lt_of_le_of_lt (Nat.sub_le _ _) (Nat.pow_lt_pow_right (by decide) (by omega))
           nlinarith
         rw [hstep.2 _ hb_lt]
         have hdiv : (((i + 607) ^^^ (2 ^ rem - 1)) * 256 + r) / 256 =
             (i + 607) ^^^ (2 ^ rem - 1) := by
-          rw [Nat.mul_add_div (by decide), Nat.div_eq_of_lt hr, add_zero]
+          rw [mul_comm _ 256, Nat.mul_add_div (by decide), Nat.div_eq_of_lt hr, add_zero]
         have hmod : (((i + 607) ^^^ (2 ^ rem - 1)) * 256 + r) % 256 = r := by
-          rw [Nat.mul_add_mod, Nat.mod_eq_of_lt hr]
+          rw [mul_comm _ 256, Nat.mul_add_mod, Nat.mod_eq_of_lt hr]
         rw [hdiv, hmod]
         have hpow : 1 <<< rem = 2 ^ rem := by rw [Nat.shiftLeft_eq, one_mul]
         have hxor_eq : ((i + 607) ^^^ (2 ^ rem - 1)) ^^^ (2 ^ rem) =
             (i + 607) ^^^ (2 ^ (rem + 1) - 1) := by
           rw [Nat.xor_assoc]
           congr 1
+          have hpos_rem : 0 < 2 ^ rem := Nat.two_pow_pos rem
           have h1 : 2 ^ rem - 1 + 2 ^ rem = 2 ^ (rem + 1) - 1 := by
             rw [pow_succ]; omega
           rw [← h1]
-          exact (Nat.xor_eq_add_of_testBit_eq_false
-            (Nat.testBit_lt_two_pow (Nat.sub_lt (by positivity) (by decide)))).symm
+          exact (nat_xor_two_pow_eq_add
+            (Nat.testBit_lt_two_pow (Nat.sub_lt hpos_rem (by decide)))).symm
         rw [hpow, hxor_eq]
       · have hr1 : natLimb 256 _ i < 2 ^ 256 := natLimb_lt _ _ _
         have hr2 : natLimb 256 u ((i + 607) ^^^ (2 ^ (rem + 1) - 1)) < 2 ^ 256 := natLimb_lt _ _ _
-        rw [Nat.testBit_lt_two_pow (lt_of_lt_of_le hr1 (Nat.pow_le_pow_right (by decide) (by omega))),
-            Nat.testBit_lt_two_pow (lt_of_lt_of_le hr2 (Nat.pow_le_pow_right (by decide) (by omega)))]
+        rw [Nat.testBit_lt_two_pow (lt_of_lt_of_le hr1 (Nat.pow_le_pow_right (by decide) (Nat.le_of_not_lt hr))),
+            Nat.testBit_lt_two_pow (lt_of_lt_of_le hr2 (Nat.pow_le_pow_right (by decide) (Nat.le_of_not_lt hr)))]
 
 lemma applyRevStepsOuter_mkRevSteps (u i : ℕ) (hu : u < 2 ^ (1441 * 256)) (hi : i < 1441) :
     natLimb 256 (applyRevSteps256 mkRev2048Steps256 u) i = natLimb 256 u (1440 - i) := by
@@ -1744,10 +1854,7 @@ lemma applyRevStepsOuter_mkRevSteps (u i : ℕ) (hu : u < 2 ^ (1441 * 256)) (hi 
   congr 1
   have h1 : 2 ^ 11 - 1 = 2047 := by norm_num
   rw [h1]
-  -- For `x < 2048`, `x ^^^ 2047 = 2047 - x`
-  have hx_lt : i + 607 < 2048 := by omega
-  have hsub_add : (2047 - (i + 607)) + (i + 607) = 2047 := by omega
-  -- `x ^^^ (2^11 - 1) = 2047 - x` via `Nat.eq_of_testBit_eq`:
+  have hx_lt : i + 607 < 2 ^ 11 := by omega
   have hxor : (i + 607) ^^^ 2047 = 2047 - (i + 607) := by
     apply Nat.eq_of_testBit_eq
     intro b
@@ -1755,7 +1862,6 @@ lemma applyRevStepsOuter_mkRevSteps (u i : ℕ) (hu : u < 2 ^ (1441 * 256)) (hi 
     · rw [Nat.testBit_xor, show (2047 : ℕ) = 2 ^ 11 - 1 from by norm_num,
           Nat.testBit_two_pow_sub_one]
       simp only [hb, decide_true, Bool.xor_true]
-      -- Prove `∀ N x b, x < 2 ^ N → b < N → (2 ^ N - 1 - x).testBit b = !(x.testBit b)`
       have hcomp : ∀ N x b : ℕ, x < 2 ^ N → b < N →
           (2 ^ N - 1 - x).testBit b = !(x.testBit b) := by
         intro N
@@ -1769,8 +1875,8 @@ lemma applyRevStepsOuter_mkRevSteps (u i : ℕ) (hu : u < 2 ^ (1441 * 256)) (hi 
             cases b with
             | zero =>
                 rw [h2N, Nat.testBit_zero, Nat.testBit_zero]
-                have hm : x % 2 = 0 ∨ x % 2 = 1 := by omega
-                rcases hm with h0 | h1 <;> simp [Nat.mul_add_mod, h0, h1] <;> omega
+                rcases Nat.mod_two_eq_zero_or_one x with h | h <;>
+                  simp [Nat.mul_add_mod, h]
             | succ b =>
                 rw [h2N, Nat.testBit_succ, Nat.testBit_succ]
                 have hdiv : (2 * (2 ^ N - 1 - x / 2) + (1 - x % 2)) / 2 = 2 ^ N - 1 - x / 2 := by
@@ -1778,11 +1884,13 @@ lemma applyRevStepsOuter_mkRevSteps (u i : ℕ) (hu : u < 2 ^ (1441 * 256)) (hi 
                 rw [hdiv]
                 exact ih (x / 2) b (by rw [pow_succ] at hx; omega) (by omega)
       exact (hcomp 11 (i + 607) b hx_lt hb).symm
-    · have hge : 11 ≤ b := by omega
+    · have hge : 11 ≤ b := Nat.le_of_not_lt hb
+      have hpow_le : 2 ^ 11 ≤ 2 ^ b := Nat.pow_le_pow_right (by decide) hge
       have h1' : ((i + 607) ^^^ 2047).testBit b = false :=
-        Nat.testBit_lt_two_pow (Nat.xor_lt_two_pow (by omega) (by norm_num))
+        Nat.testBit_lt_two_pow (lt_of_lt_of_le
+          (Nat.xor_lt_two_pow (n := 11) hx_lt (by decide)) hpow_le)
       have h2' : (2047 - (i + 607)).testBit b = false :=
-        Nat.testBit_lt_two_pow (by omega)
+        Nat.testBit_lt_two_pow (lt_of_lt_of_le (by omega : 2047 - (i + 607) < 2 ^ 11) hpow_le)
       rw [h1', h2']
   rw [hxor]; omega
 
@@ -1835,7 +1943,8 @@ lemma symOk_odd_evalLaurentOuterC {u low255L twoBiasL : ℕ}
     have htwo_lt : twoBiasL < 2 ^ (1441 * 256) := by
       rw [htwo_def, repLimbMaskStrict_eq_sum 1441 256 (1 <<< 255) (by decide) (by decide)]
       exact sum_lt_pow_mul 256 1441 _ (fun _ _ => by decide)
-    have hrev_lt : applyRevSteps256 mkRev2048Steps256 u < 2 ^ (1441 * 256) := by omega
+    have hrev_lt : applyRevSteps256 mkRev2048Steps256 u < 2 ^ (1441 * 256) :=
+      lt_of_le_of_lt (by rw [← hsym]; exact Nat.le_add_left _ _) htwo_lt
     have htwo_sum : twoBiasL = ∑ j ∈ Finset.range 1441, (2 ^ 255 : ℕ) * (2 ^ 256) ^ j := by
       rw [htwo_def, repLimbMaskStrict_eq_sum 1441 256 (1 <<< 255) (by decide)
         (by rw [Nat.shiftLeft_eq, one_mul]; exact Nat.pow_lt_pow_right (by decide) (by decide))]
@@ -1844,34 +1953,34 @@ lemma symOk_odd_evalLaurentOuterC {u low255L twoBiasL : ℕ}
         ∑ j ∈ Finset.range 1441,
           (natLimb 256 u j + natLimb 256 (applyRevSteps256 mkRev2048Steps256 u) j) *
             (2 ^ 256) ^ j := by
-      rw [nat_eq_sum_natLimb 256 1441 u hu_lt,
-          nat_eq_sum_natLimb 256 1441 (applyRevSteps256 mkRev2048Steps256 u) hrev_lt,
-          ← Finset.sum_add_distrib]
+      refine (congrArg₂ (· + ·) (nat_eq_sum_natLimb 256 1441 u hu_lt)
+        (nat_eq_sum_natLimb 256 1441 (applyRevSteps256 mkRev2048Steps256 u) hrev_lt)).trans ?_
+      rw [← Finset.sum_add_distrib]
       refine Finset.sum_congr rfl fun j _ => by ring
     have hdigit_lt : ∀ j < 1441,
         natLimb 256 u j + natLimb 256 (applyRevSteps256 mkRev2048Steps256 u) j < 2 ^ 256 := by
       intro j hj
       rw [applyRevStepsOuter_mkRevSteps u j hu_lt hj]
       have h1 := hlow_lt j hj
-      have h2 := hlow_lt (1440 - j) (by omega)
-      have : 2 ^ 255 + 2 ^ 255 = 2 ^ 256 := by ring
-      omega
+      have h2 := hlow_lt (1440 - j) (by omega_safe)
+      have : 2 ^ 255 + 2 ^ 255 = 2 ^ 256 := by norm_num
+      omega_safe
     have h_limb := natLimb_sum_of_lt 256 1441
       (fun j => natLimb 256 u j + natLimb 256 (applyRevSteps256 mkRev2048Steps256 u) j)
       hdigit_lt i hi
     have h_two := natLimb_sum_of_lt 256 1441 (fun _ => 2 ^ 255)
       (fun _ _ => Nat.pow_lt_pow_right (by decide) (by decide)) i hi
-    rw [← hsum_eq, hsym, ← htwo_sum] at h_limb
+    rw [← hsum_eq, hsym, htwo_sum] at h_limb
     rw [h_two, applyRevStepsOuter_mkRevSteps u i hu_lt hi] at h_limb
-    exact h_limb
+    exact h_limb.symm
   have hsym' : ∀ n ≤ 720, biasedLimbOuter u (720 - n) = -biasedLimbOuter u (720 + n) := by
     intro n hn
-    have h := hlimb_add (720 + n) (by omega)
-    have hsub : 1440 - (720 + n) = 720 - n := by omega
+    have h := hlimb_add (720 + n) (by omega_safe)
+    have hsub : 1440 - (720 + n) = 720 - n := by omega_safe
     rw [hsub] at h
     simp only [biasedLimbOuter]
     have hpow : (2 ^ 255 : ℤ) = 2 * (2 ^ 254 : ℤ) := by norm_num
-    omega
+    omega_safe
   rw [evalLaurentOuterC_sym_odd hsym' s]
   unfold evalSin8Pi
   congr 1
@@ -1879,6 +1988,46 @@ lemma symOk_odd_evalLaurentOuterC {u low255L twoBiasL : ℕ}
   refine Finset.sum_congr rfl fun n hn => ?_
   have hn_ne : n ≠ 0 := by have := (Finset.mem_Icc.mp hn).1; omega
   simp only [hn_ne, ↓reduceIte, mul_div_assoc']
+
+private lemma extractColSlots36_length (q0 mask : ℕ) (cs : List ℕ) :
+    (extractColSlots36 q0 mask cs).length = cs.length := by
+  induction cs with
+  | nil => rfl
+  | cons _ _ ih => simp only [extractColSlots36, withStrictNat_eq, List.length_cons, ih]
+
+private lemma extractColSlots36_mem_lt (q0 : ℕ) (cs : List ℕ) :
+    ∀ x ∈ extractColSlots36 q0 ((1 <<< 36) - 1) cs, x < 2 ^ 36 := by
+  induction cs with
+  | nil => intro x hx; simp [extractColSlots36] at hx
+  | cons c cs ih =>
+      intro x hx
+      simp only [extractColSlots36, withStrictNat_eq, List.mem_cons] at hx
+      rcases hx with rfl | hx
+      · rw [Nat.shiftLeft_eq, one_mul, nat_and_two_pow_sub_one]
+        exact Nat.mod_lt _ (by positivity)
+      · exact ih x hx
+
+private lemma extractColSlots36_getD (q0 mask : ℕ) (cs : List ℕ) (j : ℕ) (hj : j < cs.length) :
+    (extractColSlots36 q0 mask cs).getD j 0 = ((cs.getD j 0) >>> q0) &&& mask := by
+  induction cs generalizing j with
+  | nil => simp at hj
+  | cons c cs ih =>
+      cases j with
+      | zero => simp only [extractColSlots36, withStrictNat_eq, List.getD_cons_zero]
+      | succ j =>
+          simp only [extractColSlots36, withStrictNat_eq, List.getD_cons_succ]
+          exact ih j (by simp at hj; omega)
+
+private lemma list_getD_mem {α : Type*} (xs : List α) (i : ℕ) (d : α) (hi : i < xs.length) :
+    xs.getD i d ∈ xs := by
+  induction xs generalizing i with
+  | nil => simp at hi
+  | cons x xs ih =>
+      cases i with
+      | zero => simp [List.getD_cons_zero]
+      | succ i =>
+          simp only [List.getD_cons_succ]
+          exact List.mem_cons_of_mem x (ih i (by simp at hi; omega))
 
 lemma checkRowsMatchCols_coeff (rows cols : List ℕ)
     (hok : checkRows36MatchCols rows cols = true) :
@@ -1903,59 +2052,18 @@ lemma checkRowsMatchCols_coeff (rows cols : List ℕ)
         | zero =>
             simp only [buildPackedRows104Aux, withStrictNat_eq, List.getD_cons_zero, Nat.add_zero]
             have hpack := packSlotsTree_eq_sum 36 11
-              (extractColSlots36 q0 ((1 <<< 36) - 1) cols') (by
-                have hlen : (extractColSlots36 q0 ((1 <<< 36) - 1) cols').length = cols'.length := by
-                  clear ih hq' hdvd hbuilt hr_len hc_len
-                  induction cols' with
-                  | nil => rfl
-                  | cons _ _ ihc => simp [extractColSlots36, ihc]
-                rw [hlen, hc']; decide)
-              (fun j hj => by
-                have hlen : (extractColSlots36 q0 ((1 <<< 36) - 1) cols').length = cols'.length := by
-                  clear ih hq' hdvd hbuilt hr_len hc_len
-                  induction cols' with
-                  | nil => rfl
-                  | cons _ _ ihc => simp [extractColSlots36, ihc]
-                have hj' : j < cols'.length := by omega
-                clear ih hq' hdvd hbuilt hr_len hc_len hlen
-                induction cols' generalizing j with
-                | nil => simp at hj'
-                | cons c cs ihc =>
-                    cases j with
-                    | zero =>
-                        simp only [extractColSlots36, withStrictNat_eq, List.getD_cons_zero]
-                        rw [Nat.shiftLeft_eq, one_mul, nat_and_two_pow_sub_one]
-                        exact Nat.mod_lt _ (by positivity)
-                    | succ j =>
-                        simp only [extractColSlots36, withStrictNat_eq, List.getD_cons_succ]
-                        exact ihc j (by simp at hj'; omega))
-            rw [hpack]
-            have hlen : (extractColSlots36 q0 ((1 <<< 36) - 1) cols').length = 633 := by
-              rw [← hc']
-              clear ih hq' hdvd hbuilt hr_len hc_len hpack
-              induction cols' with
-              | nil => rfl
-              | cons _ _ ihc => simp [extractColSlots36, ihc]
-            rw [hlen]
+              (extractColSlots36 q0 ((1 <<< 36) - 1) cols')
+              (by rw [extractColSlots36_length, hc']; decide)
+              (extractColSlots36_mem_lt q0 cols')
+            rw [hpack, extractColSlots36_length, hc']
             refine Finset.sum_congr rfl fun m hm => ?_
             rw [Finset.mem_range] at hm
             congr 1
-            clear ih hq' hdvd hbuilt hr_len hc_len hpack hlen
             rcases hdvd with ⟨k, rfl⟩
-            have hdiv : 36 * k / 36 = k := Nat.mul_div_right k (by decide)
-            rw [hdiv]
-            have hm' : m < cols'.length := by omega
-            induction cols' generalizing m with
-            | nil => simp at hm'
-            | cons c cs ihc =>
-                cases m with
-                | zero =>
-                    simp only [extractColSlots36, withStrictNat_eq, List.getD_cons_zero, natLimb]
-                    rw [Nat.shiftLeft_eq, one_mul, nat_and_two_pow_sub_one,
-                        Nat.shiftRight_eq_div_pow, mul_comm 36 k]
-                | succ m =>
-                    simp only [extractColSlots36, withStrictNat_eq, List.getD_cons_succ]
-                    exact ihc m (by simp at hm'; omega)
+            rw [Nat.mul_div_right k (by decide),
+                extractColSlots36_getD _ _ cols' m (by omega), natLimb,
+                Nat.shiftLeft_eq, one_mul, nat_and_two_pow_sub_one,
+                Nat.shiftRight_eq_div_pow, mul_comm 36 k]
         | succ qIdx =>
             simp only [buildPackedRows104Aux, withStrictNat_eq, List.getD_cons_succ]
             rw [ih (q0 + 36) qIdx cols' hc' (by omega) (dvd_add hdvd (dvd_refl 36))]
@@ -1993,9 +2101,6 @@ lemma dotRowToScaledOuter_coeff (uRow36 : ℕ) (rows cols : List ℕ)
   have hrow_sum : ∀ r < 104,
       rows.getD r 0 = ∑ m ∈ Finset.range 633, natLimb 36 (cols.getD m 0) r * (2 ^ 36) ^ m := by
     intro r hr
-    have hlt : ∀ m < 633, natLimb 36 (cols.getD m 0) r < 2 ^ 36 := fun _ _ => natLimb_lt _ _ _
-    -- `rows.getD r 0` has `natLimb 36 (rows.getD r 0) m = natLimb 36 (cols.getD m 0) r` for `m < 633`
-    -- and `rows.getD r 0 < 2^(633*36)` because `rows` is `buildPackedRows104Aux 36 10 ...`
     have hok := hrows
     simp only [checkRows36MatchCols, checkRows36MatchColsSlice, Bool.and_eq_true, beq_iff_eq] at hok
     have htake : (rows.drop 0).take 104 = rows := by
@@ -2010,57 +2115,17 @@ lemma dotRowToScaledOuter_coeff (uRow36 : ℕ) (rows cols : List ℕ)
           intro q0 hc' x hx
           simp only [buildPackedRows104Aux, withStrictNat_eq, List.mem_cons] at hx
           rcases hx with rfl | hx
-          · rw [packSlotsTree_eq_sum 36 11 (extractColSlots36 q0 ((1 <<< 36) - 1) cols')]
-            · have hlen : (extractColSlots36 q0 ((1 <<< 36) - 1) cols').length = 633 := by
-                rw [← hc']
-                clear ihr hc' hok hrows hr_len hc_len hcoeff
-                induction cols' with | nil => rfl | cons _ _ ihc => simp [extractColSlots36, ihc]
-              rw [hlen]
-              exact sum_lt_pow_mul 36 633 _ (fun j hj => by
-                have hlen2 : (extractColSlots36 q0 ((1 <<< 36) - 1) cols').length = cols'.length := by
-                  clear ihr hc' hok hrows hr_len hc_len hcoeff hlen
-                  induction cols' with | nil => rfl | cons _ _ ihc => simp [extractColSlots36, ihc]
-                have hj' : j < cols'.length := by omega
-                clear ihr hc' hok hrows hr_len hc_len hcoeff hlen hlen2
-                induction cols' generalizing j with
-                | nil => simp at hj'
-                | cons c cs ihc =>
-                    cases j with
-                    | zero =>
-                        simp only [extractColSlots36, withStrictNat_eq, List.getD_cons_zero]
-                        rw [Nat.shiftLeft_eq, one_mul, nat_and_two_pow_sub_one]
-                        exact Nat.mod_lt _ (by positivity)
-                    | succ j =>
-                        simp only [extractColSlots36, withStrictNat_eq, List.getD_cons_succ]
-                        exact ihc j (by simp at hj'; omega))
-            · have hlen : (extractColSlots36 q0 ((1 <<< 36) - 1) cols').length = 633 := by
-                rw [← hc']
-                clear ihr hc' hok hrows hr_len hc_len hcoeff
-                induction cols' with | nil => rfl | cons _ _ ihc => simp [extractColSlots36, ihc]
-              rw [hlen]; decide
-            · intro j hj
-              have hlen2 : (extractColSlots36 q0 ((1 <<< 36) - 1) cols').length = cols'.length := by
-                clear ihr hc' hok hrows hr_len hc_len hcoeff
-                induction cols' with | nil => rfl | cons _ _ ihc => simp [extractColSlots36, ihc]
-              have hj' : j < cols'.length := by omega
-              clear ihr hc' hok hrows hr_len hc_len hcoeff hlen2
-              induction cols' generalizing j with
-              | nil => simp at hj'
-              | cons c cs ihc =>
-                  cases j with
-                  | zero =>
-                      simp only [extractColSlots36, withStrictNat_eq, List.getD_cons_zero]
-                      rw [Nat.shiftLeft_eq, one_mul, nat_and_two_pow_sub_one]
-                      exact Nat.mod_lt _ (by positivity)
-                  | succ j =>
-                      simp only [extractColSlots36, withStrictNat_eq, List.getD_cons_succ]
-                      exact ihc j (by simp at hj'; omega)
+          · rw [packSlotsTree_eq_sum 36 11 (extractColSlots36 q0 ((1 <<< 36) - 1) cols')
+                  (by rw [extractColSlots36_length, hc']; decide)
+                  (extractColSlots36_mem_lt q0 cols'),
+                extractColSlots36_length, hc']
+            exact sum_lt_pow_mul 36 633 _ (fun j hj =>
+              extractColSlots36_mem_lt q0 cols' _
+                (list_getD_mem _ j 0 (by rw [extractColSlots36_length, hc']; exact hj)))
           · exact ihr (q0 + 36) hc' x hx
     have hmem : rows.getD r 0 ∈ buildPackedRows104Aux 36 10 ((1 <<< 36) - 1) 104 0 cols := by
       rw [hok.2]
-      have hrlen2 : (buildPackedRows104Aux 36 10 ((1 <<< 36) - 1) 104 0 cols).length = 104 := by
-        rw [← hok.2, hr_len]
-      simpa [List.getD_eq_getElem?_getD] using List.getElem_mem (by omega : r < (buildPackedRows104Aux 36 10 ((1 <<< 36) - 1) 104 0 cols).length)
+      exact list_getD_mem _ r 0 (by rw [← hok.2, hr_len]; exact hr)
     have hrow_lt : rows.getD r 0 < 2 ^ (633 * 36) := hpack_lt cols 104 0 hc_len _ hmem
     rw [nat_eq_sum_natLimb 36 633 (rows.getD r 0) hrow_lt]
     refine Finset.sum_congr rfl fun m hm => ?_
@@ -2071,7 +2136,10 @@ lemma dotRowToScaledOuter_coeff (uRow36 : ℕ) (rows cols : List ℕ)
     simp only [withStrictListNat_eq, id_eq]
     have hlen : ∀ (steps : List (ℕ × ℕ × ℕ)) (xs : List ℕ),
         (expandRows36To80Aux steps xs).length = xs.length := by
-      intro steps xs; induction xs with | nil => rfl | cons _ _ ih => simp [expandRows36To80Aux, ih]
+      intro steps xs
+      induction xs with
+      | nil => rfl
+      | cons _ _ ih => simp only [expandRows36To80Aux, withStrictNat_eq, List.length_cons, ih]
     rw [hlen, hr_len]
   have hv_eq : ∀ q < 104,
       (buildPackedVRowsBiased80 rows).getD q 0 =
@@ -2090,8 +2158,10 @@ lemma dotRowToScaledOuter_coeff (uRow36 : ℕ) (rows cols : List ℕ)
         | cons x xs ih =>
             intro h
             cases q with
-            | zero => simp [expandRows36To80Aux]
-            | succ q => simpa [expandRows36To80Aux] using ih q (by simp at h; omega)
+            | zero => simp only [expandRows36To80Aux, withStrictNat_eq, List.getD_cons_zero]
+            | succ q =>
+                simp only [expandRows36To80Aux, withStrictNat_eq, List.getD_cons_succ]
+                exact ih q (by simp at h; omega)
       exact hlen _ rows (by omega)
     have hrow_lt : rows.getD q 0 < 2 ^ (2 ^ 10 * 36) := by
       rw [hrow_sum q hq]
@@ -2102,7 +2172,7 @@ lemma dotRowToScaledOuter_coeff (uRow36 : ℕ) (rows cols : List ℕ)
         (∑ m ∈ Finset.range (2 ^ 10),
           natLimb 36 (rows.getD q 0) m * (2 ^ 80) ^ m) =
         ∑ m ∈ Finset.range 633, natLimb 36 (rows.getD q 0) m * (2 ^ 80) ^ m := by
-      rw [← Finset.sum_subset (Finset.range_subset.mpr (by decide : 633 ≤ 2 ^ 10))]
+      rw [← Finset.sum_subset (Finset.range_mono (by decide : 633 ≤ 2 ^ 10))]
       intro m hm hnot
       rw [Finset.mem_range] at hm hnot
       have hlt : rows.getD q 0 < 2 ^ (633 * 36) := by
@@ -2110,8 +2180,8 @@ lemma dotRowToScaledOuter_coeff (uRow36 : ℕ) (rows cols : List ℕ)
         exact sum_lt_pow_mul 36 633 _ (fun _ _ => natLimb_lt _ _ _)
       have hlim_zero : natLimb 36 (rows.getD q 0) m = 0 := by
         rw [natLimb, Nat.div_eq_of_lt (hlt.trans_le
-          (Nat.pow_le_pow_right (by decide) (by omega))), Nat.zero_mod]
-      simp [hlim_zero]
+          (Nat.pow_le_pow_right (by decide) (by omega_safe))), Nat.zero_mod]
+      simp only [hlim_zero, zero_mul]
     rw [hsum_split]
     refine Finset.sum_congr rfl fun m hm => ?_
     rw [Finset.mem_range] at hm
@@ -2152,17 +2222,19 @@ lemma dotRowToScaledOuter_coeff (uRow36 : ℕ) (rows cols : List ℕ)
         subst hk104
         simp only [Finset.Ico_self, Finset.sum_empty, add_zero]
         simp only [loopFn, dotRow80ToScaled721CPS.loop, withStrictNat_eq] at hgL ⊢
-        have hok : sP + sN < 1 <<< 40 := by
-          by_contra hnot
-          simp [hnot] at hgL
-        rw [if_neg (by simp [hok])] at hgL ⊢
-        exact ⟨pA, nA, sP, sN, rfl, rfl, rfl, rfl, by simpa [Nat.shiftLeft_eq] using hok, rfl⟩
+        by_cases hok : sP + sN < 1 <<< 40
+        · have hnot : ¬ (1 <<< 40 ≤ sP + sN) := not_le.mpr hok
+          simp only [hnot, decide_false, Bool.false_eq_true, ↓reduceIte] at hgL ⊢
+          exact ⟨pA, nA, sP, sN, rfl, rfl, rfl, rfl, by simpa [Nat.shiftLeft_eq] using hok, rfl⟩
+        · have hge : 1 <<< 40 ≤ sP + sN := Nat.le_of_not_lt hok
+          simp only [hge, decide_true, ↓reduceIte] at hgL
+          cases hgL
     | cons vRow vs' ih =>
         intro k0 pA nA sP sN hlen hdrop hgL
         have hk_lt : k0 < 104 := by simp at hlen; omega
         have hvRow_eq : vRow = (buildPackedVRowsBiased80 rows).getD k0 0 := by
           have hget := congrArg (fun l => l.getD 0 0) hdrop
-          simpa [List.getD_drop] using hget
+          simpa only [List.getD_cons_zero, list_getD_drop, Nat.add_zero] using hget
         have hdrop' : vs' = (buildPackedVRowsBiased80 rows).drop (k0 + 1) := by
           have htl := congrArg List.tail hdrop
           simpa [List.tail_drop] using htl
@@ -2233,13 +2305,13 @@ lemma dotRowToScaledOuter_coeff (uRow36 : ℕ) (rows cols : List ℕ)
   have hres_start : loopFn (uRow36 >>> (0 * 36)) (buildPackedVRowsBiased80 rows) 0 0 0 0 = res := by
     rw [← hres]
     unfold dotRow80ToScaled721CPS
-    simp [loopFn]
+    simp only [loopFn, withStrictNat_eq, Nat.zero_mul, Nat.shiftRight_zero]
   have hloop0 := hloop_spec (buildPackedVRowsBiased80 rows) 0 0 0 0 0 hv_len rfl (by rw [hres_start]; exact hg)
   rcases hloop0 with ⟨pF, nF, sPF, sNF, hpF, hnF, hsPF, hsNF, hsum_lt, hres_eq⟩
-  have hpF_eq : pF = posF := by simpa [Nat.Ico_zero_eq_range] using hpF
-  have hnF_eq : nF = negF := by simpa [Nat.Ico_zero_eq_range] using hnF
-  have hsPF_eq : sPF = sPosF := by simpa [Nat.Ico_zero_eq_range] using hsPF
-  have hsNF_eq : sNF = sNegF := by simpa [Nat.Ico_zero_eq_range] using hsNF
+  have hpF_eq : pF = posF := by simpa only [Nat.Ico_zero_eq_range, zero_add] using hpF
+  have hnF_eq : nF = negF := by simpa only [Nat.Ico_zero_eq_range, zero_add] using hnF
+  have hsPF_eq : sPF = sPosF := by simpa only [Nat.Ico_zero_eq_range, zero_add] using hsPF
+  have hsNF_eq : sNF = sNegF := by simpa only [Nat.Ico_zero_eq_range, zero_add] using hsNF
   have hgScaled : res.2 =
       ((applyStrideSteps mkOuterRecContext.exp80To256
           ((posF + mkOuterRecContext.rep633_80_1 * ((1 <<< 78) + (sNegF <<< 35))) -
@@ -2261,22 +2333,29 @@ lemma dotRowToScaledOuter_coeff (uRow36 : ℕ) (rows cols : List ℕ)
         intro q _
         rw [abs_mul]
         have hv : |packed36Coeff (cols.getD m 0) q| ≤ (2 ^ 35 : ℤ) := by
-          rw [packedCoeff_eq_natLimb, abs_le]; have := natLimb_lt 36 (cols.getD m 0) q; omega
+          rw [packedCoeff_eq_natLimb, abs_le]; have := natLimb_lt 36 (cols.getD m 0) q; omega_safe
         refine (mul_le_mul_of_nonneg_left hv (abs_nonneg _)).trans ?_
         gcongr
-        rw [Int.abs_eq_natAbs]; rcases lt_trichotomy (packed36Coeff uRow36 q) 0 with hlt | heq | hgt <;> simp [hlt, heq, hgt] <;> omega
+        rw [Int.abs_eq_natAbs]
+        rcases lt_trichotomy (packed36Coeff uRow36 q) 0 with hlt | heq | hgt
+        · have hn1 : ¬ 0 < packed36Coeff uRow36 q := by omega_safe
+          simp only [hn1, hlt, ↓reduceIte, Nat.cast_zero, zero_add]; exact le_rfl
+        · simp only [heq, lt_self_iff_false, ↓reduceIte, Int.natAbs_zero, Nat.cast_zero, add_zero]; exact le_rfl
+        · have hn1 : ¬ packed36Coeff uRow36 q < 0 := by omega_safe
+          simp only [hgt, hn1, ↓reduceIte, Nat.cast_zero, add_zero]; exact le_rfl
       refine (Finset.sum_le_sum h1).trans ?_
       rw [← Finset.sum_mul, Finset.sum_add_distrib]
-      simp [hsPosF, hsNegF]
-    have hlt_pow : (sPosF + sNegF : ℤ) < 2 ^ 40 := by omega
+      push_cast
+      rw [← Nat.cast_sum, ← Nat.cast_sum, ← hsPosF, ← hsNegF]
+    have hlt_pow : (sPosF + sNegF : ℤ) < 2 ^ 40 := by omega_safe
     have hbd : |∑ q ∈ Finset.range 104, packed36Coeff uRow36 q * packed36Coeff (cols.getD m 0) q| < 2 ^ 75 := by
       calc |∑ q ∈ Finset.range 104, packed36Coeff uRow36 q * packed36Coeff (cols.getD m 0) q|
           ≤ (sPosF + sNegF : ℤ) * 2 ^ 35 := hsum_abs
         _ < 2 ^ 40 * 2 ^ 35 := by gcongr
         _ = 2 ^ 75 := by norm_num
-    dsimp [D]
+    dsimp only [D]
     have := abs_lt.mp hbd
-    omega
+    omega_safe
   let cVal : ℕ → ℕ := fun j =>
     if j < 633 then
       ((∑ q ∈ Finset.range 104, packed36Coeff uRow36 q * packed36Coeff (cols.getD j 0) q) * (2 ^ 112 : ℤ) +
@@ -2284,16 +2363,16 @@ lemma dotRowToScaledOuter_coeff (uRow36 : ℕ) (rows cols : List ℕ)
     else 2 ^ 254
   have hc_lt : ∀ j < 721, cVal j < 2 ^ 256 := by
     intro j _
-    dsimp [cVal]
+    dsimp only [cVal]
     split_ifs with hj
-    · have := hD_bounds j hj; dsimp [D] at this; omega
+    · have := hD_bounds j hj; dsimp only [D] at this; omega_safe
     · norm_num
   have hgBiased_eq :
       (posF + mkOuterRecContext.rep633_80_1 * ((1 <<< 78) + (sNegF <<< 35))) -
         (negF + mkOuterRecContext.rep633_80_1 * (sPosF <<< 35)) =
       ∑ m ∈ Finset.range 633, (D m).toNat * (2 ^ 80) ^ m := by
     have hrep80 : mkOuterRecContext.rep633_80_1 = ∑ n ∈ Finset.range 633, (1 : ℕ) * (2 ^ 80) ^ n := by
-      dsimp [mkOuterRecContext]
+      dsimp only [mkOuterRecContext]
       exact repLimbMaskStrict_eq_sum 633 80 1 (by decide) (by decide)
     have hz :
         ((posF : ℤ) + (mkOuterRecContext.rep633_80_1 : ℤ) * ((2 ^ 78 : ℤ) + (sNegF : ℤ) * 2 ^ 35)) -
@@ -2368,9 +2447,9 @@ lemma dotRowToScaledOuter_coeff (uRow36 : ℕ) (rows cols : List ℕ)
       rw [hposZ, hnegZ, hrep80]; push_cast
       simp_rw [one_mul, Finset.sum_mul, ← Finset.sum_add_distrib, ← Finset.sum_sub_distrib]
       refine Finset.sum_congr rfl fun n _ => ?_
-      rw [← Finset.add_mul, ← Finset.sub_mul]
+      rw [← add_mul, ← sub_mul]
       congr 1
-      dsimp [D]
+      dsimp only [D]
       rw [hsPosZ, hsNegZ, Finset.sum_mul, Finset.sum_mul,
           ← Finset.sum_add_distrib, ← Finset.sum_sub_distrib, ← Finset.sum_sub_distrib]
       have hterm : (∑ q ∈ Finset.range 104,
@@ -2383,10 +2462,10 @@ lemma dotRowToScaledOuter_coeff (uRow36 : ℕ) (rows cols : List ℕ)
           ∑ q ∈ Finset.range 104, packed36Coeff uRow36 q * packed36Coeff (cols.getD n 0) q := by
         refine Finset.sum_congr rfl fun q _ => ?_
         rcases lt_trichotomy (packed36Coeff uRow36 q) 0 with hlt | heq | hgt
-        · have hn1 : ¬ 0 < packed36Coeff uRow36 q := by omega
+        · have hn1 : ¬ 0 < packed36Coeff uRow36 q := by omega_safe
           simp only [hn1, hlt, ↓reduceIte]; ring
         · simp [heq]
-        · have hn1 : ¬ packed36Coeff uRow36 q < 0 := by omega
+        · have hn1 : ¬ packed36Coeff uRow36 q < 0 := by omega_safe
           simp only [hgt, hn1, ↓reduceIte]; ring
       linarith
     have hnn : 0 ≤ ∑ n ∈ Finset.range 633, D n * ((2 ^ 80 : ℤ) ^ n) :=
@@ -2418,13 +2497,13 @@ lemma dotRowToScaledOuter_coeff (uRow36 : ℕ) (rows cols : List ℕ)
         (negF + mkOuterRecContext.rep633_80_1 * (sPosF <<< 35)) < 2 ^ (633 * 80) := by
     rw [hgBiased_eq]
     exact sum_lt_pow_mul 80 633 _ (fun n hn => by
-      have := hD_bounds n hn; omega)
+      have := hD_bounds n hn; omega_safe)
   have hexp256 :
       applyStrideSteps mkOuterRecContext.exp80To256
         ((posF + mkOuterRecContext.rep633_80_1 * ((1 <<< 78) + (sNegF <<< 35))) -
          (negF + mkOuterRecContext.rep633_80_1 * (sPosF <<< 35))) =
       ∑ n ∈ Finset.range 633, (D n).toNat * (2 ^ 256) ^ n := by
-    dsimp [mkOuterRecContext]
+    dsimp only [mkOuterRecContext]
     rw [applyStrideSteps_mkExpandStrideSteps_natLimb 10 80 256 _ (by decide) (by decide) (by decide)
       (lt_of_lt_of_le hgBiased_lt (Nat.pow_le_pow_right (by decide) (by decide)))]
     rw [hgBiased_eq]
@@ -2433,29 +2512,29 @@ lemma dotRowToScaledOuter_coeff (uRow36 : ℕ) (rows cols : List ℕ)
           natLimb 80 (∑ m ∈ Finset.range 633, (D m).toNat * (2 ^ 80) ^ m) n * (2 ^ 256) ^ n) =
         ∑ n ∈ Finset.range 633,
           natLimb 80 (∑ m ∈ Finset.range 633, (D m).toNat * (2 ^ 80) ^ m) n * (2 ^ 256) ^ n := by
-      rw [← Finset.sum_subset (Finset.range_subset.mpr (by decide : 633 ≤ 2 ^ 10))]
+      rw [← Finset.sum_subset (Finset.range_mono (by decide : 633 ≤ 2 ^ 10))]
       intro n hn hnot
       rw [Finset.mem_range] at hn hnot
       have hdiv0 : (∑ m ∈ Finset.range 633, (D m).toNat * (2 ^ 80) ^ m) / 2 ^ (n * 80) = 0 :=
         Nat.div_eq_of_lt (lt_of_lt_of_le (sum_lt_pow_mul 80 633 _ (fun m hm => by
-          have := hD_bounds m hm; omega)) (Nat.pow_le_pow_right (by decide) (by omega)))
-      simp [natLimb, hdiv0]
+          have := hD_bounds m hm; omega_safe)) (Nat.pow_le_pow_right (by decide) (by omega_safe)))
+      simp only [natLimb, hdiv0, Nat.zero_mod, zero_mul]
     rw [hsum_split]
     refine Finset.sum_congr rfl fun n hn => ?_
     rw [Finset.mem_range] at hn
-    rw [natLimb_sum_of_lt 80 633 _ (fun m hm => by have := hD_bounds m hm; omega) n hn]
+    rw [natLimb_sum_of_lt 80 633 _ (fun m hm => by have := hD_bounds m hm; omega_safe) n hn]
   -- Now finish `biasedLimbOuter`
   have htarget_lt : (∑ j ∈ Finset.range 721, cVal j * (2 ^ 256) ^ j) < 2 ^ (721 * 256) :=
     sum_lt_pow_mul 256 721 cVal hc_lt
   have hrep190 : mkOuterRecContext.rep633_256_190 =
       ∑ j ∈ Finset.range 633, (2 ^ 190 : ℕ) * (2 ^ 256) ^ j := by
-    dsimp [mkOuterRecContext]
+    dsimp only [mkOuterRecContext]
     simpa [Nat.shiftLeft_eq, one_mul] using
       repLimbMaskStrict_eq_sum 633 256 (1 <<< 190) (by decide)
         (by rw [Nat.shiftLeft_eq, one_mul]; exact Nat.pow_lt_pow_right (by decide) (by decide))
   have hbias721 : mkOuterRecContext.bias721 =
       ∑ j ∈ Finset.range 721, (2 ^ 254 : ℕ) * (2 ^ 256) ^ j := by
-    dsimp [mkOuterRecContext]
+    dsimp only [mkOuterRecContext]
     simpa [Nat.shiftLeft_eq, one_mul] using
       repLimbMaskStrict_eq_sum 721 256 (1 <<< 254) (by decide)
         (by rw [Nat.shiftLeft_eq, one_mul]; exact Nat.pow_lt_pow_right (by decide) (by decide))
@@ -2468,17 +2547,17 @@ lemma dotRowToScaledOuter_coeff (uRow36 : ℕ) (rows cols : List ℕ)
       rw [hrep190]
       exact sum_lt_pow_mul 256 633 _ (fun _ _ => Nat.pow_lt_pow_right (by decide) (by decide))
     have h2 : 2 ^ (633 * 256) ≤ mkOuterRecContext.mod721 := by
-      dsimp [mkOuterRecContext]
+      dsimp only [mkOuterRecContext]
       rw [Nat.shiftLeft_eq, one_mul]
-      exact Nat.pow_le_pow_right (by decide) (by omega)
-    omega
+      exact Nat.pow_le_pow_right (by decide) (by decide)
+    omega_safe
   have hmod_eq :
       ((((gScaled + mkOuterRecContext.bias721) &&& mkOuterRecContext.mask721 : ℕ) : ℤ)) ≡
         ((∑ j ∈ Finset.range 721, cVal j * (2 ^ 256) ^ j : ℕ) : ℤ) [ZMOD ((2 ^ (721 * 256) : ℕ) : ℤ)] := by
     have hmask : mkOuterRecContext.mask721 = 2 ^ (721 * 256) - 1 := by
-      dsimp [mkOuterRecContext]; rw [Nat.shiftLeft_eq, one_mul]
+      dsimp only [mkOuterRecContext]; rw [Nat.shiftLeft_eq, one_mul]
     have hmodL : mkOuterRecContext.mod721 = 2 ^ (721 * 256) := by
-      dsimp [mkOuterRecContext]; rw [Nat.shiftLeft_eq, one_mul]
+      dsimp only [mkOuterRecContext]; rw [Nat.shiftLeft_eq, one_mul]
     rw [hmask, nat_and_two_pow_sub_one, Int.natCast_emod]
     refine (Int.mod_modEq _ _).trans ?_
     rw [hgScaled, hmask, nat_and_two_pow_sub_one, Nat.cast_add, Int.natCast_emod,
@@ -2510,10 +2589,10 @@ lemma dotRowToScaledOuter_coeff (uRow36 : ℕ) (rows cols : List ℕ)
         ∑ j ∈ Finset.Ico 633 721, ((2 ^ 254 : ℤ) * ((2 ^ 256 : ℤ) ^ j)) := by
       refine Finset.sum_congr rfl fun j hj => ?_
       rw [Finset.mem_Ico] at hj
-      have hnot : ¬ j < 633 := by omega
-      simp [cVal, hnot]
+      have hnot : ¬ j < 633 := by omega_safe
+      simp only [cVal, hnot, ↓reduceIte]; push_cast; rfl
     rw [hsplit, hbias_split, hico, Int.modEq_iff_dvd]
-    refine ⟨1, ?_⟩
+    refine ⟨-1, ?_⟩
     have h633 :
         (∑ x ∈ Finset.range 633, ((D x).toNat : ℤ) * ((2 ^ 256 : ℤ) ^ x)) * (2 ^ 112 : ℤ) -
           (∑ j ∈ Finset.range 633, (2 ^ 190 : ℤ) * ((2 ^ 256 : ℤ) ^ j)) +
@@ -2528,29 +2607,29 @@ lemma dotRowToScaledOuter_coeff (uRow36 : ℕ) (rows cols : List ℕ)
           (∑ q ∈ Finset.range 104,
             packed36Coeff uRow36 q * packed36Coeff (cols.getD j 0) q) * (2 ^ 112 : ℤ) +
           (2 ^ 254 : ℤ) := by
-        dsimp [cVal]
+        dsimp only [cVal]
         rw [if_pos hj, Int.toNat_of_nonneg]
-        dsimp [D] at hDnn; linarith
+        dsimp only [D] at hDnn; linarith
       rw [hcv]
-      dsimp [D]
+      dsimp only [D]
       ring
     linarith
   have hval_eq : ((gScaled + mkOuterRecContext.bias721) &&& mkOuterRecContext.mask721) =
       ∑ j ∈ Finset.range 721, cVal j * (2 ^ 256) ^ j := by
     have h1 : (gScaled + mkOuterRecContext.bias721) &&& mkOuterRecContext.mask721 < 2 ^ (721 * 256) := by
       have hmask : mkOuterRecContext.mask721 = 2 ^ (721 * 256) - 1 := by
-        dsimp [mkOuterRecContext]; rw [Nat.shiftLeft_eq, one_mul]
+        dsimp only [mkOuterRecContext]; rw [Nat.shiftLeft_eq, one_mul]
       rw [hmask, nat_and_two_pow_sub_one]; exact Nat.mod_lt _ (by positivity)
     exact nat_eq_of_zmodEq_lt hmod_eq h1 htarget_lt
   rw [biasedLimbOuter, hval_eq, natLimb_sum_of_lt 256 721 cVal hc_lt n hn]
-  dsimp [cVal]
+  dsimp only [cVal]
   split_ifs with hlt
   · have hnn : 0 ≤ (∑ q ∈ Finset.range 104,
         packed36Coeff uRow36 q * packed36Coeff (cols.getD n 0) q) * (2 ^ 112 : ℤ) +
         (2 ^ 254 : ℤ) := by
-      have := (hD_bounds n hlt).1; dsimp [D] at this; linarith
+      have := (hD_bounds n hlt).1; dsimp only [D] at this; linarith
     rw [Int.toNat_of_nonneg hnn]; ring
-  · ring
+  · push_cast; ring
 
 private lemma dotRowToScaledOuterCPS_lt (uRow36 : ℕ) (vRows80 : List ℕ) :
     let ctx := mkOuterRecContext
@@ -2558,7 +2637,7 @@ private lemma dotRowToScaledOuterCPS_lt (uRow36 : ℕ) (vRows80 : List ℕ) :
       ctx.exp80To256 uRow36 vRows80 (fun g r => (g, r))).2 < 2 ^ (721 * 256) := by
   intro ctx
   have hmask : ctx.mask721 = 2 ^ (721 * 256) - 1 := by
-    dsimp [ctx, mkOuterRecContext]; rw [Nat.shiftLeft_eq, one_mul]
+    dsimp only [ctx, mkOuterRecContext]; rw [Nat.shiftLeft_eq, one_mul]
   unfold dotRow80ToScaled721CPS
   simp only [withStrictNat_eq]
   suffices hloop : ∀ (uRem : ℕ) (vs : List ℕ) (pA nA sP sN : ℕ),
@@ -2572,7 +2651,7 @@ private lemma dotRowToScaledOuterCPS_lt (uRow36 : ℕ) (vRows80 : List ℕ) :
       simp only [dotRow80ToScaled721CPS.loop, withStrictNat_eq]
       split_ifs
       · positivity
-      · dsimp; rw [hmask, nat_and_two_pow_sub_one]; exact Nat.mod_lt _ (by positivity)
+      · dsimp only; rw [hmask, nat_and_two_pow_sub_one]; exact Nat.mod_lt _ (by positivity)
   | cons vRow vs ih =>
       intro pA nA sP sN
       simp only [dotRow80ToScaled721CPS.loop, withStrictNat_eq]
@@ -2620,7 +2699,7 @@ lemma outerDUSpec_eval (s : ℝ) :
   have hw1 : ctx.w1DU = sumNatAbs buildOuterDUSpec.1 := rfl
   have hnorm_le : ‖evalLaurentOuterC 32 uDU65 s‖ ≤ (ctx.w1DU : ℝ) / (2 : ℝ) ^ 112 := by
     refine (norm_evalLaurentOuterC_le 32 uDU65 s).trans ?_
-    rw [div_le_div_iff_of_pos_right (by positivity)]
+    rw [← Finset.sum_div, div_le_div_iff_of_pos_right (by positivity)]
     have hlim : ∀ idx < 65, biasedLimbOuter uDU65 idx = buildOuterDUSpec.1.getD idx 0 := by
       intro idx hidx
       -- `buildOuterDUSpec.1` is static (`decide` or `packIntListPow2_sub_dvd`)
@@ -2657,7 +2736,7 @@ lemma outerDUSpec_eval (s : ℝ) :
     rw [outerPeriodicShift_eq_ramp_add]
     unfold ramp8Pi
     simp only [Finset.sum_range_succ, Finset.range_zero, Finset.sum_empty, zero_add]
-    dsimp [pengOuterAmp]
+    dsimp only [pengOuterAmp]
     push_cast
     congr 1
     ring_nf
@@ -2695,7 +2774,7 @@ lemma outerDUSpec_eval (s : ℝ) :
     have hn_ne : n ≠ 0 := by have := (Finset.mem_Icc.mp hn).1; omega
     simp only [hn_ne, ↓reduceIte, mul_div_assoc']
   rw [heval_du, hmodes, ← mul_sub]
-  rw [norm_mul, Complex.norm_I, one_mul, Complex.norm_real, Real.norm_eq_abs]
+  rw [norm_mul, Complex.norm_I, one_mul, ← Complex.ofReal_sub, Complex.norm_real, Real.norm_eq_abs]
   -- Now compare `2 * biasedLimbOuter uDU65 (32 + m) / 2^112` against the exact rational coefficients!
   have heval_sum :
       (∑ n ∈ Finset.Icc 1 32,
@@ -2792,25 +2871,34 @@ private lemma ca_bd_of_swar_sum (aTwos ma bTwos mb : ℕ) (negate : Bool)
           biasedLimbOuter (unbiasTwosOuter mb bTwos) ij.2|) ≤
       (∑ i ∈ Finset.range (2 * ma + 1), |biasedLimbOuter (unbiasTwosOuter ma aTwos) i|) *
       (∑ j ∈ Finset.range (2 * mb + 1), |biasedLimbOuter (unbiasTwosOuter mb bTwos) j|) := by
-    rw [Finset.sum_mul]
+    have hrew :
+        (∑ ij ∈ (Finset.range (2 * ma + 1) ×ˢ Finset.range (2 * mb + 1)).filter (fun ij => ij.1 + ij.2 = k),
+          |(if negate then -1 else 1) *
+            biasedLimbOuter (unbiasTwosOuter ma aTwos) ij.1 *
+            biasedLimbOuter (unbiasTwosOuter mb bTwos) ij.2|) =
+        ∑ ij ∈ (Finset.range (2 * ma + 1) ×ˢ Finset.range (2 * mb + 1)).filter (fun ij => ij.1 + ij.2 = k),
+          |biasedLimbOuter (unbiasTwosOuter ma aTwos) ij.1| *
+            |biasedLimbOuter (unbiasTwosOuter mb bTwos) ij.2| := by
+      refine Finset.sum_congr rfl fun ij _ => ?_
+      rw [abs_mul, abs_mul]
+      have hsign : |(if negate then (-1 : ℤ) else 1)| = 1 := by cases negate <;> simp
+      rw [hsign, one_mul]
+    rw [hrew, Finset.sum_mul]
     simp_rw [Finset.mul_sum]
     rw [← Finset.sum_product']
-    refine Finset.sum_le_sum_of_subset_of_nonneg (Finset.filter_subset _ _) (fun _ _ _ => abs_nonneg _) |>.trans_eq' ?_
-    refine Finset.sum_congr rfl fun ij _ => ?_
-    rw [abs_mul, abs_mul]
-    have hsign : |(if negate then (-1 : ℤ) else 1)| = 1 := by cases negate <;> simp
-    rw [hsign, one_mul]
+    exact Finset.sum_le_sum_of_subset_of_nonneg (Finset.filter_subset _ _)
+      (fun _ _ _ => mul_nonneg (abs_nonneg _) (abs_nonneg _))
   refine hle_prod.trans_lt ?_
   have ha_eq : (∑ i ∈ Finset.range (2 * ma + 1), |biasedLimbOuter (unbiasTwosOuter ma aTwos) i|) =
       (swarSumAbs (mkSwarSumSpec (2 * ma + 1) 256 254 11) (unbiasTwosOuter ma aTwos) : ℤ) := by
     rw [ha_sum]; push_cast
     refine Finset.sum_congr rfl fun i _ => ?_
-    dsimp [biasedLimbOuter]; rw [Int.abs_eq_natAbs]
+    dsimp only [biasedLimbOuter]; rw [Int.abs_eq_natAbs]; push_cast; rfl
   have hb_eq : (∑ j ∈ Finset.range (2 * mb + 1), |biasedLimbOuter (unbiasTwosOuter mb bTwos) j|) =
       (swarSumAbs (mkSwarSumSpec (2 * mb + 1) 256 254 11) (unbiasTwosOuter mb bTwos) : ℤ) := by
     rw [hb_sum]; push_cast
     refine Finset.sum_congr rfl fun j _ => ?_
-    dsimp [biasedLimbOuter]; rw [Int.abs_eq_natAbs]
+    dsimp only [biasedLimbOuter]; rw [Int.abs_eq_natAbs]; push_cast; rfl
   rw [ha_eq, hb_eq]
   exact_mod_cast hmul_lt
 
@@ -2853,6 +2941,86 @@ private def checkOuterSeedPhiSteps : Bool :=
 private theorem outerSeedPhiSteps_ok : checkOuterSeedPhiSteps = true := by
   decide +kernel
 
+private lemma sqLoop_eta {α : Type} (sf rem eCur errCur : ℕ) (gAcc : Bool)
+    (k : Bool → ℕ → ℕ → α) :
+    computeOuterSeedPhi.sqLoop sf rem eCur errCur gAcc k =
+      let p := computeOuterSeedPhi.sqLoop sf rem eCur errCur gAcc (fun g p e => (g, p, e))
+      k p.1 p.2.1 p.2.2 := by
+  induction rem generalizing eCur errCur gAcc with
+  | zero => simp [computeOuterSeedPhi.sqLoop]
+  | succ rem ih =>
+      simp only [computeOuterSeedPhi.sqLoop]
+      rw [sumAbsTwosOuterCPS_eta]
+      dsimp only
+      rw [convOuterSeedCPS_eta]
+      conv_rhs =>
+        rw [sumAbsTwosOuterCPS_eta]
+        dsimp only
+        rw [convOuterSeedCPS_eta]
+      simp only [withStrictNat_eq, withStrictBool_eq]
+      exact ih _ _ _
+
+private lemma taylorLoop_eta {α : Type} (sf w0Twos mw0 w1W0 rem m term mTerm acc errT : ℕ)
+    (gAcc : Bool) (k : Bool → ℕ → ℕ → α) :
+    computeOuterSeedPhi.taylorLoop sf w0Twos mw0 w1W0 rem m term mTerm acc errT gAcc k =
+      let p := computeOuterSeedPhi.taylorLoop sf w0Twos mw0 w1W0 rem m term mTerm acc errT gAcc
+        (fun g a e => (g, a, e))
+      k p.1 p.2.1 p.2.2 := by
+  induction rem generalizing m term mTerm acc errT gAcc with
+  | zero => simp [computeOuterSeedPhi.taylorLoop]
+  | succ rem ih =>
+      simp only [computeOuterSeedPhi.taylorLoop]
+      rw [convOuterSeedCPS_eta]
+      dsimp only [withStrictNat_eq]
+      rw [addCenteredTwosOuterCPS_eta]
+      conv_rhs =>
+        rw [convOuterSeedCPS_eta]
+        dsimp only [withStrictNat_eq]
+        rw [addCenteredTwosOuterCPS_eta]
+      simp only [withStrictNat_eq, withStrictBool_eq]
+      exact ih _ _ _ _ _ _
+
+private lemma computeOuterSeedPhi_eq (ctx : OuterRecContext) :
+    computeOuterSeedPhi ctx =
+      let sf := 1 <<< 112
+      let w0Res := convOuterSeedCPS ctx.dU65 32 ctx.dU65 32 64 false 2048 (fun g o m e => (g, o, m, e))
+      let errU2In := (ctx.uQErr * (2 * ctx.w1DU + ctx.uQErr) + sf - 1) / sf
+      let errW0 := (errU2In + 2047) / 2048 + w0Res.2.2.2
+      let w0Abs := sumAbsTwos256CPS w0Res.2.2.1 w0Res.2.1 (fun g w => (g, w))
+      let tayRem := (sf + 1000000000000000000000000 - 1) / 1000000000000000000000000
+      let acc0 := addCenteredTwos256CPS 720 0 0 sf (fun g r => (g, r))
+      let phiRes := computeOuterSeedPhi.taylorLoop sf w0Res.2.1 w0Res.2.2.1 w0Abs.2
+        10 1 sf 0 acc0.2 0 (w0Res.1 && w0Abs.1)
+        (fun g e err =>
+          computeOuterSeedPhi.sqLoop sf 10 e (2 * errW0 + err + tayRem) g
+            (fun g2 p2 e2 => (g2, p2, e2)))
+      let u2Res := convOuterSeedCPS ctx.dU65 32 ctx.dU65 32 64 true 1 (fun g o m e => (g, o, m, e))
+      let errU2 := errU2In + u2Res.2.2.2
+      let u2Abs := sumAbsTwos256CPS u2Res.2.2.1 u2Res.2.1 (fun g w => (g, w))
+      { phi0Twos := phiRes.2.1
+        errPhi0 := phiRes.2.2
+        u2Twos := u2Res.2.1
+        mu2 := u2Res.2.2.1
+        errU2 := errU2
+        w1U2 := u2Abs.2
+        guardOk := phiRes.1 && u2Res.1 && u2Abs.1 } := by
+  unfold computeOuterSeedPhi
+  rw [convOuterSeedCPS_eta]
+  dsimp only
+  rw [sumAbsTwosOuterCPS_eta]
+  dsimp only
+  rw [addCenteredTwosOuterCPS_eta]
+  dsimp only
+  rw [taylorLoop_eta]
+  conv_rhs => dsimp only; rw [taylorLoop_eta]
+  dsimp only
+  rw [sqLoop_eta]
+  dsimp only
+  rw [convOuterSeedCPS_eta]
+  dsimp only [withStrictNat_eq]
+  rw [sumAbsTwosOuterCPS_eta]
+  rfl
+
 lemma computeOuterSeedPhi_sound (s : ℝ) :
     let ctx := mkOuterRecContext
     let ps := computeOuterSeedPhi ctx
@@ -2893,15 +3061,15 @@ lemma computeOuterSeedPhi_sound (s : ℝ) :
     set Iu : ℂ := Complex.I * (outerPeriodicShift s : ℂ)
     have hmul_id : ((-1 : ℂ) * E * E) / (1 : ℂ) - ((outerPeriodicShift s) ^ 2 : ℂ) =
         -(E - Iu) * (E + Iu) := by
-      dsimp [Iu]; ring_nf; simp [Complex.I_sq]; ring
+      dsimp only [Iu]; ring_nf; simp [Complex.I_sq]; ring
     have hprod_bd : ‖-(E - Iu) * (E + Iu)‖ ≤
         ((ctx.uQErr : ℝ) * (2 * (ctx.w1DU : ℝ) + (ctx.uQErr : ℝ)) / (2 : ℝ) ^ 112) / (2 : ℝ) ^ 112 := by
       rw [norm_mul, norm_neg]
       have h1 : ‖E - Iu‖ ≤ (ctx.uQErr : ℝ) / (2 : ℝ) ^ 112 := hdu.1
       have h2 : ‖E + Iu‖ ≤ (2 * (ctx.w1DU : ℝ) + (ctx.uQErr : ℝ)) / (2 : ℝ) ^ 112 := by
-        calc ‖E + Iu‖ = ‖2 • E - (E - Iu)‖ := by congr 1; simp [two_smul]; ring
-          _ ≤ ‖2 • E‖ + ‖E - Iu‖ := norm_sub_le _ _
-          _ = 2 * ‖E‖ + ‖E - Iu‖ := by simp [two_smul, norm_add_le]
+        calc ‖E + Iu‖ = ‖(2 : ℂ) * E - (E - Iu)‖ := by congr 1; ring
+          _ ≤ ‖(2 : ℂ) * E‖ + ‖E - Iu‖ := norm_sub_le _ _
+          _ = 2 * ‖E‖ + ‖E - Iu‖ := by rw [norm_mul, Complex.norm_ofNat]
           _ ≤ 2 * ((ctx.w1DU : ℝ) / (2 : ℝ) ^ 112) + (ctx.uQErr : ℝ) / (2 : ℝ) ^ 112 := by
               linarith [hdu.2, hdu.1]
           _ = _ := by ring
@@ -2911,30 +3079,34 @@ lemma computeOuterSeedPhi_sound (s : ℝ) :
         _ = _ := by ring
     have hu2_eq : outerSeedPhiCheckpoint.u2Twos =
         (convOuterSeedCPS ctx.dU65 32 ctx.dU65 32 64 true 1 (fun g out _ err => (g, out, err))).2.1 := by
-      rw [← hps_eq]; rfl
+      rw [← hps_eq, computeOuterSeedPhi_eq]
+      dsimp only [ctx]
+      conv_rhs => rw [convOuterSeedCPS_eta]
     have heu2_eq : outerSeedPhiCheckpoint.errU2 =
         (ctx.uQErr * (2 * ctx.w1DU + ctx.uQErr) + (1 <<< 112) - 1) / (1 <<< 112) +
           (convOuterSeedCPS ctx.dU65 32 ctx.dU65 32 64 true 1 (fun g out _ err => (g, out, err))).2.2 := by
-      rw [← hps_eq]; rfl
+      rw [← hps_eq, computeOuterSeedPhi_eq]
+      dsimp only [ctx]
+      conv_rhs => rw [convOuterSeedCPS_eta]
     rw [hu2_eq, heu2_eq]
     have hsub_eq : evalLaurentOuterC 64 (unbiasTwosOuter 64 (convOuterSeedCPS ctx.dU65 32 ctx.dU65 32 64 true 1 (fun g out _ err => (g, out, err))).2.1) s -
         ((outerPeriodicShift s) ^ 2 : ℂ) =
         (evalLaurentOuterC 64 (unbiasTwosOuter 64 (convOuterSeedCPS ctx.dU65 32 ctx.dU65 32 64 true 1 (fun g out _ err => (g, out, err))).2.1) s -
           ((-1 : ℂ) * E * E) / (1 : ℂ)) +
         (((-1 : ℂ) * E * E) / (1 : ℂ) - ((outerPeriodicShift s) ^ 2 : ℂ)) := by ring
-    have htri2 := (norm_add_le _ _).trans (add_le_add hu2_conv (by rw [hmul_id]; exact hprod_bd))
-    rw [← hsub_eq] at htri2
-    refine htri2.trans ?_
+    rw [hsub_eq]
+    refine ((norm_add_le _ _).trans (add_le_add hu2_conv (by rw [hmul_id]; exact hprod_bd))).trans ?_
     push_cast
-    rw [add_div]
-    refine add_le_add_right ?_ _
+    rw [add_div, add_comm]
+    refine add_le_add_left ?_ _
     rw [div_le_div_iff_of_pos_right (by positivity)]
     have hceil : ∀ a b : ℕ, 0 < b → (a : ℝ) / (b : ℝ) ≤ (((a + b - 1) / b : ℕ) : ℝ) := by
       intro a b hb
       rw [div_le_iff₀ (Nat.cast_pos.mpr hb)]
       have hdiv := Nat.div_add_mod (a + b - 1) b
       have hmod := Nat.mod_lt (a + b - 1) hb
-      have : a ≤ (a + b - 1) / b * b := by omega
+      have : a ≤ (a + b - 1) / b * b := by
+        rw [mul_comm]; omega
       exact_mod_cast this
     simpa [Nat.shiftLeft_eq] using hceil (ctx.uQErr * (2 * ctx.w1DU + ctx.uQErr)) (2 ^ 112) (by positivity)
   have hw1U2_le : ‖evalLaurentOuterC 64 (unbiasTwosOuter 64 outerSeedPhiCheckpoint.u2Twos) s‖ ≤
@@ -2950,7 +3122,13 @@ lemma computeOuterSeedPhi_sound (s : ℝ) :
   refine ⟨by rw [hps_eq]; exact hguard, ?_, by rw [hps_eq]; exact hu2_err, by rw [hps_eq]; exact hw1U2_le⟩
   -- `phi0Twos`: degree-10 Taylor + 10 iterated squarings of `exp(-(outerPeriodicShift s)^2 / 2048)`
   have hsteps := outerSeedPhiSteps_ok
-  dsimp [checkOuterSeedPhiSteps] at hsteps
+  unfold checkOuterSeedPhiSteps at hsteps
+  rw [convOuterSeedCPS_eta] at hsteps
+  dsimp only at hsteps
+  rw [sumAbsTwosOuterCPS_eta] at hsteps
+  dsimp only at hsteps
+  rw [addCenteredTwosOuterCPS_eta] at hsteps
+  dsimp only at hsteps
   set sf : ℕ := 1 <<< 112
   have hsf_eq : (sf : ℝ) = (2 : ℝ) ^ 112 := by norm_num [sf, Nat.shiftLeft_eq]
   set w0Res := convOuterSeedCPS ctx.dU65 32 ctx.dU65 32 64 false 2048 (fun g out m e => (g, out, m, e))
@@ -2965,13 +3143,6 @@ lemma computeOuterSeedPhi_sound (s : ℝ) :
   set w1W0 := w0Abs.2
   set tayRem := (sf + 1000000000000000000000000 - 1) / 1000000000000000000000000
   set acc0Twos := (addCenteredTwos256CPS 720 0 0 sf (fun g r => (g, r))).2
-  -- Extract `hw0_eval` (`‖W0 - (-u^2/2048)‖ ≤ errW0 / 2^112`) and `hw0_norm` (`‖W0‖ ≤ w1W0 / 2^112`)
-  -- and prove `taylorCheck` + `sqCheck` invariants by induction on `rem`!
-  have hphi_eq : (computeOuterSeedPhi mkOuterRecContext).phi0Twos =
-      (computeOuterSeedPhi ctx).phi0Twos := rfl
-  have herrPhi_eq : (computeOuterSeedPhi mkOuterRecContext).errPhi0 =
-      (computeOuterSeedPhi ctx).errPhi0 := rfl
-  -- Note `w0Res` matches `convOuterSeedCPS ...`:
   have hmw0 : mw0 = 64 := by decide
   have hgW0_ok : gW0 = true := by decide
   have hgW0Abs_ok : gW0Abs = true := by decide
@@ -2980,7 +3151,13 @@ lemma computeOuterSeedPhi_sound (s : ℝ) :
     (by decide) (by decide) (by decide) (by decide) (by decide)
     (ca_bd_of_swar_sum ctx.dU65 32 ctx.dU65 32 false (by decide) (by decide) hu2_l1.1 hu2_l1.1
       (by have := hu2_l1.2; nlinarith))
-    hgW0_ok s
+    (by
+      have hg : gW0 = (convOuterSeedCPS ctx.dU65 32 ctx.dU65 32 64 false 2048
+        (fun g out _ e => (g, out, e))).1 := by
+        dsimp only [gW0, w0Res]
+        rw [convOuterSeedCPS_eta]
+        conv_rhs => rw [convOuterSeedCPS_eta]
+      rwa [← hg]) s
   have hw0_norm : ‖evalLaurentOuterC 64 (unbiasTwosOuter 64 w0Twos) s‖ ≤ (w1W0 : ℝ) / (2 : ℝ) ^ 112 := by
     have hsum : sumAbsTwos256CPS 64 w0Twos (fun g w => (g, w)) = (true, w1W0) := by
       have : w0Abs = (gW0Abs, w1W0) := rfl
@@ -2996,15 +3173,15 @@ lemma computeOuterSeedPhi_sound (s : ℝ) :
     set Iu : ℂ := Complex.I * (outerPeriodicShift s : ℂ)
     have hmul_id : ((1 : ℂ) * E * E) / (2048 : ℂ) - (-(outerPeriodicShift s) ^ 2 / 2048 : ℂ) =
         ((E - Iu) * (E + Iu)) / (2048 : ℂ) := by
-      dsimp [Iu]; ring_nf; simp [Complex.I_sq]; ring
+      dsimp only [Iu]; ring_nf; simp [Complex.I_sq]; ring
     have hprod_bd : ‖((E - Iu) * (E + Iu)) / (2048 : ℂ)‖ ≤
         (((errU2In + 2047) / 2048 : ℕ) : ℝ) / (2 : ℝ) ^ 112 := by
       rw [norm_div, norm_mul, show ‖(2048 : ℂ)‖ = (2048 : ℝ) by norm_num]
       have h1 : ‖E - Iu‖ ≤ (ctx.uQErr : ℝ) / (2 : ℝ) ^ 112 := hdu.1
       have h2 : ‖E + Iu‖ ≤ (2 * (ctx.w1DU : ℝ) + (ctx.uQErr : ℝ)) / (2 : ℝ) ^ 112 := by
-        calc ‖E + Iu‖ = ‖2 • E - (E - Iu)‖ := by congr 1; simp [two_smul]; ring
-          _ ≤ ‖2 • E‖ + ‖E - Iu‖ := norm_sub_le _ _
-          _ = 2 * ‖E‖ + ‖E - Iu‖ := by simp [two_smul]
+        calc ‖E + Iu‖ = ‖(2 : ℂ) * E - (E - Iu)‖ := by congr 1; ring
+          _ ≤ ‖(2 : ℂ) * E‖ + ‖E - Iu‖ := norm_sub_le _ _
+          _ = 2 * ‖E‖ + ‖E - Iu‖ := by rw [norm_mul, Complex.norm_ofNat]
           _ ≤ 2 * ((ctx.w1DU : ℝ) / (2 : ℝ) ^ 112) + (ctx.uQErr : ℝ) / (2 : ℝ) ^ 112 := by
               linarith [hdu.2, hdu.1]
           _ = _ := by ring
@@ -3016,12 +3193,9 @@ lemma computeOuterSeedPhi_sound (s : ℝ) :
               push_cast; ring
           _ ≤ (errU2In : ℝ) / (2 : ℝ) ^ 112 := by
               gcongr
-              dsimp [errU2In]
+              dsimp only [errU2In]
               rw [div_le_iff₀ (by positivity)]
-              have := Nat.div_add_mod (ctx.uQErr * (2 * ctx.w1DU + ctx.uQErr) + sf - 1) sf
-              have := Nat.mod_lt (ctx.uQErr * (2 * ctx.w1DU + ctx.uQErr) + sf - 1) (by positivity : 0 < sf)
-              have hle : ctx.uQErr * (2 * ctx.w1DU + ctx.uQErr) ≤
-                  ((ctx.uQErr * (2 * ctx.w1DU + ctx.uQErr) + sf - 1) / sf) * sf := by omega
+              have hle := le_div_ceil_mul (ctx.uQErr * (2 * ctx.w1DU + ctx.uQErr)) sf (by positivity : 0 < sf)
               have : ((ctx.uQErr * (2 * ctx.w1DU + ctx.uQErr) : ℕ) : ℝ) ≤
                   (((ctx.uQErr * (2 * ctx.w1DU + ctx.uQErr) + sf - 1) / sf : ℕ) : ℝ) * (sf : ℝ) := by
                 exact_mod_cast hle
@@ -3034,32 +3208,42 @@ lemma computeOuterSeedPhi_sound (s : ℝ) :
             rw [div_le_iff₀ (by positivity)]
             have hle : errU2In ≤ ((errU2In + 2047) / 2048) * 2048 := by omega
             exact_mod_cast hle
+    have hw0_conv' :
+        ‖evalLaurentOuterC 64 (unbiasTwosOuter 64 w0Twos) s - ((1 : ℂ) * E * E) / (2048 : ℂ)‖ ≤
+          (ew0c : ℝ) / (2 : ℝ) ^ 112 := by
+      have ho : w0Twos = (convOuterSeedCPS ctx.dU65 32 ctx.dU65 32 64 false 2048
+          (fun g out _ e => (g, out, e))).2.1 := by
+        dsimp only [w0Twos, w0Res]; rw [convOuterSeedCPS_eta]; conv_rhs => rw [convOuterSeedCPS_eta]
+      have he : ew0c = (convOuterSeedCPS ctx.dU65 32 ctx.dU65 32 64 false 2048
+          (fun g out _ e => (g, out, e))).2.2 := by
+        dsimp only [ew0c, w0Res]; rw [convOuterSeedCPS_eta]; conv_rhs => rw [convOuterSeedCPS_eta]
+      rw [ho, he]; exact hw0_conv
     have htri := (norm_add_le
       (evalLaurentOuterC 64 (unbiasTwosOuter 64 w0Twos) s - ((1 : ℂ) * E * E) / (2048 : ℂ))
       (((1 : ℂ) * E * E) / (2048 : ℂ) - (-(outerPeriodicShift s) ^ 2 / 2048 : ℂ))).trans
-      (add_le_add (by simpa [w0Twos, ew0c, hmw0] using hw0_conv) (by rw [hmul_id]; exact hprod_bd))
+      (add_le_add hw0_conv' (by rw [hmul_id]; exact hprod_bd))
     have hsub : evalLaurentOuterC 64 (unbiasTwosOuter 64 w0Twos) s - (-(outerPeriodicShift s) ^ 2 / 2048 : ℂ) =
         (evalLaurentOuterC 64 (unbiasTwosOuter 64 w0Twos) s - ((1 : ℂ) * E * E) / (2048 : ℂ)) +
         (((1 : ℂ) * E * E) / (2048 : ℂ) - (-(outerPeriodicShift s) ^ 2 / 2048 : ℂ)) := by ring
     rw [← hsub] at htri
     refine htri.trans ?_
-    dsimp [errW0]
+    dsimp only [errW0]
     push_cast
     rw [add_div, add_comm]
   -- Induction on `taylorCheck` and `sqCheck`
   set W0 : ℂ := evalLaurentOuterC 64 (unbiasTwosOuter 64 w0Twos) s
-  have htay_inv : ∀ (rem m term mTerm acc errT sumErrT : ℕ) (gAcc : Bool),
+  have htay_inv : ∀ (rem m term mTerm acc errT sumErrT : ℕ) (gChk gRun : Bool),
       rem + m = 11 → 1 ≤ m →
       mTerm ≤ 720 →
       outerSeedTaylorCheck sf w0Twos mw0 w1W0 errW0 tayRem
-        rem m term mTerm acc errT sumErrT gAcc = true →
+        rem m term mTerm acc errT sumErrT gChk = true →
       ‖evalLaurentOuterC mTerm (unbiasTwosOuter mTerm term) s - W0 ^ (m - 1) / ((m - 1).factorial : ℂ)‖ ≤
         (errT : ℝ) / (2 : ℝ) ^ 112 →
       ‖evalLaurentOuterC 720 (unbiasTwosOuter 720 acc) s -
         ∑ j ∈ Finset.range m, W0 ^ j / (j.factorial : ℂ)‖ ≤
         (sumErrT : ℝ) / (2 : ℝ) ^ 112 →
       let res := computeOuterSeedPhi.taylorLoop sf w0Twos mw0 w1W0
-        rem m term mTerm acc errT gAcc
+        rem m term mTerm acc errT gRun
         (fun g e err =>
           computeOuterSeedPhi.sqLoop sf 10 e (2 * errW0 + err + tayRem) g (fun g2 p2 e2 => (g2, p2, e2)))
       ‖evalLaurentOuterC 720 (unbiasTwosOuter 720 res.2.1) s -
@@ -3068,13 +3252,11 @@ lemma computeOuterSeedPhi_sound (s : ℝ) :
     intro rem
     induction rem with
     | zero =>
-        intro m term mTerm acc errTay sumErrT gAcc hm_sum hm1 hmTerm hchk hterm hacc
+        intro m term mTerm acc errTay sumErrT gChk gRun hm_sum hm1 hmTerm hchk hterm hacc
         have hm11 : m = 11 := by omega
         subst hm11
-        -- Now `outerSeedTaylorCheck ... 0 ...` runs `sqCheck 10 acc (2 * errW0 + errTay + tayRem)`!
-        simp only [outerSeedTaylorCheck, Bool.and_eq_true] at hchk
+        simp only [outerSeedTaylorCheck] at hchk
         have hsum_le : sumErrT ≤ errTay + tayRem / 2 := by
-          -- extract from `sqCheck` returning true!
           have : ∀ (r eC errC : ℕ) (gS : Bool),
               outerSeedSqCheck sf r eC errC gS = true → gS = true := by
             intro r; induction r with
@@ -3082,26 +3264,32 @@ lemma computeOuterSeedPhi_sound (s : ℝ) :
             | succ r ih =>
                 intro eC errC gS hg
                 simp only [outerSeedSqCheck] at hg
+                rw [sumAbsTwosOuterCPS_eta] at hg; dsimp only at hg
+                rw [convOuterSeedCPS_eta] at hg; dsimp only at hg
                 have := ih _ _ _ hg
                 simp only [Bool.and_eq_true] at this
                 exact this.1.1.1
-          exact decide_eq_true_iff.mp (this 10 acc (2 * errW0 + errTay + tayRem)
-            (gAcc && (sumErrT <= errTay + tayRem / 2)) hchk |>.2)
+          have hboth := this 10 acc (2 * errW0 + errTay + tayRem)
+            (gChk && decide (sumErrT ≤ errTay + tayRem / 2)) hchk
+          simp only [Bool.and_eq_true, decide_eq_true_eq] at hboth
+          exact hboth.2
         have hacc_exp : ‖evalLaurentOuterC 720 (unbiasTwosOuter 720 acc) s -
             (Real.exp (-(outerPeriodicShift s) ^ 2 / 2048) : ℂ)‖ ≤
             ((2 * errW0 + errTay + tayRem : ℕ) : ℝ) / (2 : ℝ) ^ 112 := by
           set w : ℝ := -(outerPeriodicShift s) ^ 2 / 2048
           have hw_abs : |w| ≤ 15 / 1000 := by
-            dsimp [w]
+            dsimp only [w]
             rw [abs_div, abs_neg, abs_sq, abs_of_pos (by norm_num : (0 : ℝ) < 2048)]
             have hu := abs_outerPeriodicShift_le s
             nlinarith [abs_nonneg (outerPeriodicShift s)]
           have hexp_tay : |Real.exp w - ∑ j ∈ Finset.range 11, w ^ j / (j.factorial : ℝ)| ≤
-              (tayRem / 2 : ℝ) / (2 : ℝ) ^ 112 := by
+              (tayRem : ℝ) / 2 / (2 : ℝ) ^ 112 := by
             have hb := Real.exp_bound (hw_abs.trans (by norm_num)) (n := 11) (by decide)
             refine hb.trans ?_
             have hpow : |w| ^ 11 ≤ (15 / 1000 : ℝ) ^ 11 := pow_le_pow_left₀ (abs_nonneg w) hw_abs 11
-            have htay_ge : (5192296858 : ℕ) ≤ tayRem := by decide
+            have htay_ge : ((5192296858 : ℕ) : ℝ) ≤ (tayRem : ℝ) := by
+              have : (5192296858 : ℕ) ≤ tayRem := by decide
+              exact_mod_cast this
             calc |w| ^ 11 * ((Nat.succ 11 : ℝ) / ((Nat.factorial 11 : ℝ) * (11 : ℝ)))
                 ≤ (15 / 1000 : ℝ) ^ 11 * ((Nat.succ 11 : ℝ) / ((Nat.factorial 11 : ℝ) * (11 : ℝ))) :=
                   mul_le_mul_of_nonneg_right hpow (by positivity)
@@ -3130,7 +3318,6 @@ lemma computeOuterSeedPhi_sound (s : ℝ) :
                   rw [← sub_div, norm_div, Complex.norm_natCast]
                   have hpow_sub : ‖W0 ^ (j + 1) - (w : ℂ) ^ (j + 1)‖ ≤
                       ((j + 1 : ℕ) : ℝ) * (2 / 100 : ℝ) ^ j * ‖W0 - (w : ℂ)‖ := by
-                    -- `a^(j+1) - b^(j+1) = (a - b) * ∑ i < j+1, a^i * b^(j-i)`
                     have hid : W0 ^ (j + 1) - (w : ℂ) ^ (j + 1) =
                         (W0 - (w : ℂ)) * ∑ i ∈ Finset.range (j + 1), W0 ^ i * (w : ℂ) ^ (j - i) :=
                       (geom_sum₂_mul W0 (w : ℂ) (j + 1)).symm
@@ -3178,30 +3365,32 @@ lemma computeOuterSeedPhi_sound (s : ℝ) :
           rw [← hsub_eq] at htri2
           refine htri2.trans ?_
           have hsum_real : (sumErrT : ℝ) ≤ (errTay : ℝ) + (tayRem : ℝ) / 2 := by
-            have : sumErrT * 2 ≤ errTay * 2 + tayRem := by omega
+            have : sumErrT * 2 ≤ errTay * 2 + tayRem := by omega_safe
             have : (sumErrT : ℝ) * 2 ≤ (errTay : ℝ) * 2 + (tayRem : ℝ) := by exact_mod_cast this
             linarith
           push_cast
           linarith
         -- Now prove `sqLoop` invariant by induction on `r`!
-        have hsq_inv : ∀ (r eC errC : ℕ) (gS : Bool) (x : ℝ),
-            outerSeedSqCheck sf r eC errC gS = true →
+        have hsq_inv : ∀ (r eC errC : ℕ) (gSc gSr : Bool) (x : ℝ),
+            outerSeedSqCheck sf r eC errC gSc = true →
             ‖evalLaurentOuterC 720 (unbiasTwosOuter 720 eC) s - (x : ℂ)‖ ≤ (errC : ℝ) / (2 : ℝ) ^ 112 →
-            let sq := computeOuterSeedPhi.sqLoop sf r eC errC gS (fun g2 p2 e2 => (g2, p2, e2))
+            let sq := computeOuterSeedPhi.sqLoop sf r eC errC gSr (fun g2 p2 e2 => (g2, p2, e2))
             ‖evalLaurentOuterC 720 (unbiasTwosOuter 720 sq.2.1) s - ((x ^ (2 ^ r) : ℝ) : ℂ)‖ ≤
               (sq.2.2 : ℝ) / (2 : ℝ) ^ 112 := by
           intro r
           induction r with
           | zero =>
-              intro eC errC gS x _ heC
+              intro eC errC gSc gSr x _ heC
               simpa [pow_zero, pow_one, computeOuterSeedPhi.sqLoop] using heC
           | succ r ih =>
-              intro eC errC gS x hsq_chk heC
+              intro eC errC gSc gSr x hsq_chk heC
               simp only [outerSeedSqCheck] at hsq_chk
+              rw [sumAbsTwosOuterCPS_eta] at hsq_chk; dsimp only at hsq_chk
+              rw [convOuterSeedCPS_eta] at hsq_chk; dsimp only at hsq_chk
               set eSum := sumAbsTwos256CPS 720 eC (fun g w => (g, w))
               set gE := eSum.1; set w1E := eSum.2
-              set sqRes := convOuterSeedCPS eC 720 eC 720 720 false 1 (fun g o _ e => (g, o, e))
-              set gSq := sqRes.1; set eNext := sqRes.2.1; set eSq := sqRes.2.2
+              set sqRes := convOuterSeedCPS eC 720 eC 720 720 false 1 (fun g o m e => (g, o, m, e))
+              set gSq := sqRes.1; set eNext := sqRes.2.1; set eSq := sqRes.2.2.2
               set errNext := (errC * (2 * w1E + errC) + sf - 1) / sf + eSq
               have hrest_true : ∀ (r' eC' errC' : ℕ) (gS' : Bool),
                   outerSeedSqCheck sf r' eC' errC' gS' = true → gS' = true := by
@@ -3209,10 +3398,13 @@ lemma computeOuterSeedPhi_sound (s : ℝ) :
                 | zero => intro _ _ g' h; exact h
                 | succ r' ihr' =>
                     intro _ _ g' h
+                    simp only [outerSeedSqCheck] at h
+                    rw [sumAbsTwosOuterCPS_eta] at h; dsimp only at h
+                    rw [convOuterSeedCPS_eta] at h; dsimp only at h
                     have := ihr' _ _ _ h
                     simp only [Bool.and_eq_true] at this
                     exact this.1.1.1
-              have hflags := hrest_true r eNext errNext (gS && gE && gSq && (w1E < 1 <<< 120)) hsq_chk
+              have hflags := hrest_true r eNext errNext (gSc && gE && gSq && decide (w1E < 1 <<< 120)) hsq_chk
               simp only [Bool.and_eq_true, decide_eq_true_eq] at hflags
               rcases hflags with ⟨⟨⟨_, hgE⟩, hgSq⟩, hw1E_lt⟩
               have he_norm : ‖evalLaurentOuterC 720 (unbiasTwosOuter 720 eC) s‖ ≤ (w1E : ℝ) / (2 : ℝ) ^ 112 := by
@@ -3233,11 +3425,13 @@ lemma computeOuterSeedPhi_sound (s : ℝ) :
                   have : eSum = (gE, w1E) := rfl; rw [hgE] at this; exact this
                 rw [sumAbsTwosOuter_sound 720 _ (by decide) (by decide)] at hsum
                 exact (Prod.mk.injEq _ _ _ _ |>.mp hsum).2
+              have hgSq3 : (convOuterSeedCPS eC 720 eC 720 720 false 1 (fun g o _ e => (g, o, e))).1 = true := by
+                rw [convOuterSeedCPS_eta]; exact hgSq
               have hconv := convOuterSeed_eval_bound eC 720 eC 720 720 false 1
                 (by decide) (by decide) (by decide) (by decide) (by decide)
                 (ca_bd_of_swar_sum eC 720 eC 720 false (by decide) (by decide) hgE_guard hgE_guard
                   (by rw [hw1E_sum]; have := hw1E_lt; rw [Nat.shiftLeft_eq, one_mul] at this; nlinarith))
-                hgSq s
+                hgSq3 s
               have heNext_err : ‖evalLaurentOuterC 720 (unbiasTwosOuter 720 eNext) s - ((x ^ 2 : ℝ) : ℂ)‖ ≤
                   (errNext : ℝ) / (2 : ℝ) ^ 112 := by
                 set F := evalLaurentOuterC 720 (unbiasTwosOuter 720 eC) s
@@ -3247,9 +3441,9 @@ lemma computeOuterSeedPhi_sound (s : ℝ) :
                     (((errC * (2 * w1E + errC) + sf - 1) / sf : ℕ) : ℝ) / (2 : ℝ) ^ 112 := by
                   rw [norm_mul]
                   have hFplus : ‖F + (x : ℂ)‖ ≤ (2 * (w1E : ℝ) + (errC : ℝ)) / (2 : ℝ) ^ 112 := by
-                    calc ‖F + (x : ℂ)‖ = ‖2 • F - (F - (x : ℂ))‖ := by congr 1; simp [two_smul]; ring
-                      _ ≤ ‖2 • F‖ + ‖F - (x : ℂ)‖ := norm_sub_le _ _
-                      _ = 2 * ‖F‖ + ‖F - (x : ℂ)‖ := by simp [two_smul]
+                    calc ‖F + (x : ℂ)‖ = ‖(2 : ℂ) * F - (F - (x : ℂ))‖ := by congr 1; ring
+                      _ ≤ ‖(2 : ℂ) * F‖ + ‖F - (x : ℂ)‖ := norm_sub_le _ _
+                      _ = 2 * ‖F‖ + ‖F - (x : ℂ)‖ := by rw [norm_mul, Complex.norm_ofNat]
                       _ ≤ 2 * ((w1E : ℝ) / (2 : ℝ) ^ 112) + (errC : ℝ) / (2 : ℝ) ^ 112 := by
                           linarith [he_norm, heC]
                       _ = _ := by ring
@@ -3261,43 +3455,66 @@ lemma computeOuterSeedPhi_sound (s : ℝ) :
                     _ ≤ (((errC * (2 * w1E + errC) + sf - 1) / sf : ℕ) : ℝ) / (2 : ℝ) ^ 112 := by
                         gcongr
                         rw [div_le_iff₀ (by positivity)]
-                        have hle : errC * (2 * w1E + errC) ≤
-                            ((errC * (2 * w1E + errC) + sf - 1) / sf) * sf := by
-                          have := Nat.div_add_mod (errC * (2 * w1E + errC) + sf - 1) sf
-                          have := Nat.mod_lt (errC * (2 * w1E + errC) + sf - 1) (by positivity : 0 < sf)
-                          omega
+                        have hle := le_div_ceil_mul (errC * (2 * w1E + errC)) sf (by positivity : 0 < sf)
                         have : ((errC * (2 * w1E + errC) : ℕ) : ℝ) ≤
                             (((errC * (2 * w1E + errC) + sf - 1) / sf : ℕ) : ℝ) * (sf : ℝ) := by
                           exact_mod_cast hle
                         linarith [hsf_eq]
+                have hconv' :
+                    ‖evalLaurentOuterC 720 (unbiasTwosOuter 720 eNext) s - ((1 : ℂ) * F * F) / (1 : ℂ)‖ ≤
+                      (eSq : ℝ) / (2 : ℝ) ^ 112 := by
+                  have ho : eNext = (convOuterSeedCPS eC 720 eC 720 720 false 1 (fun g o _ e => (g, o, e))).2.1 := by
+                    dsimp only [eNext, sqRes]; conv_rhs => rw [convOuterSeedCPS_eta]
+                  have he : eSq = (convOuterSeedCPS eC 720 eC 720 720 false 1 (fun g o _ e => (g, o, e))).2.2 := by
+                    dsimp only [eSq, sqRes]; conv_rhs => rw [convOuterSeedCPS_eta]
+                  rw [ho, he]; exact hconv
                 have htri := (norm_add_le
                   (evalLaurentOuterC 720 (unbiasTwosOuter 720 eNext) s - ((1 : ℂ) * F * F) / (1 : ℂ))
                   (((1 : ℂ) * F * F) / (1 : ℂ) - ((x ^ 2 : ℝ) : ℂ))).trans
-                  (add_le_add hconv (by rw [hsq_id]; exact hprod_bd))
+                  (add_le_add hconv' (by rw [hsq_id]; exact hprod_bd))
                 have hsub : evalLaurentOuterC 720 (unbiasTwosOuter 720 eNext) s - ((x ^ 2 : ℝ) : ℂ) =
                     (evalLaurentOuterC 720 (unbiasTwosOuter 720 eNext) s - ((1 : ℂ) * F * F) / (1 : ℂ)) +
                     (((1 : ℂ) * F * F) / (1 : ℂ) - ((x ^ 2 : ℝ) : ℂ)) := by ring
                 rw [← hsub] at htri
                 refine htri.trans ?_
-                dsimp [errNext]
+                dsimp only [errNext]
                 push_cast
                 rw [add_div, add_comm]
-              have hres := ih eNext errNext (gS && gE && gSq) (x ^ 2) hsq_chk heNext_err
+              have hres := ih eNext errNext (gSc && gE && gSq && decide (w1E < 1 <<< 120))
+                (gSr && gE && gSq) (x ^ 2) hsq_chk heNext_err
               have hxpow : (x ^ 2) ^ (2 ^ r) = x ^ (2 ^ (r + 1)) := by
                 rw [← pow_mul, pow_succ]
               rw [hxpow] at hres
+              have hsq_step :
+                  computeOuterSeedPhi.sqLoop sf (r + 1) eC errC gSr (fun g2 p2 e2 => (g2, p2, e2)) =
+                  computeOuterSeedPhi.sqLoop sf r eNext errNext (gSr && gE && gSq)
+                    (fun g2 p2 e2 => (g2, p2, e2)) := by
+                simp only [computeOuterSeedPhi.sqLoop]
+                rw [sumAbsTwosOuterCPS_eta]
+                dsimp only
+                rw [convOuterSeedCPS_eta]
+                simp only [withStrictNat_eq, withStrictBool_eq]
+                rfl
+              dsimp only at hres ⊢
+              rw [hsq_step]
               exact hres
-        have hsq10 := hsq_inv 10 acc (2 * errW0 + errTay + tayRem) gTay
+        have hsq10 := hsq_inv 10 acc (2 * errW0 + errTay + tayRem)
+          (gChk && decide (sumErrT ≤ errTay + tayRem / 2)) gRun
           (Real.exp (-(outerPeriodicShift s) ^ 2 / 2048)) hchk hacc_exp
         have hexp_pow : (Real.exp (-(outerPeriodicShift s) ^ 2 / 2048)) ^ (2 ^ 10) =
             Real.exp (-(outerPeriodicShift s) ^ 2 / 2) := by
           rw [← Real.exp_nat_mul]
           congr 1; norm_num; ring
         rw [hexp_pow] at hsq10
-        exact hsq10
+        simpa [computeOuterSeedPhi.taylorLoop] using hsq10
     | succ rem ih =>
-        intro m term mTerm acc errT sumErrT gAcc hm_sum hm1 hmTerm hchk hterm hacc
+        intro m term mTerm acc errT sumErrT gChk gRun hm_sum hm1 hmTerm hchk hterm hacc
         simp only [outerSeedTaylorCheck] at hchk
+        rw [sumAbsTwosOuterCPS_eta] at hchk; dsimp only at hchk
+        rw [convOuterSeedCPS_eta] at hchk; dsimp only at hchk
+        rw [sumAbsTwosOuterCPS_eta] at hchk; dsimp only at hchk
+        rw [sumAbsTwosOuterCPS_eta] at hchk; dsimp only at hchk
+        rw [addCenteredTwosOuterCPS_eta] at hchk; dsimp only at hchk
         set tSum := sumAbsTwos256CPS mTerm term (fun g w => (g, w))
         set gTerm := tSum.1; set w1Term := tSum.2
         set cRes := convOuterSeedCPS term mTerm w0Twos mw0 720 false m (fun g o mO e => (g, o, mO, e))
@@ -3322,6 +3539,9 @@ lemma computeOuterSeedPhi_sound (s : ℝ) :
                 | zero => intro _ _ g2 h2; exact h2
                 | succ r2 ihr2 =>
                     intro _ _ g2 h2
+                    simp only [outerSeedSqCheck] at h2
+                    rw [sumAbsTwosOuterCPS_eta] at h2; dsimp only at h2
+                    rw [convOuterSeedCPS_eta] at h2; dsimp only at h2
                     have := ihr2 _ _ _ h2
                     simp only [Bool.and_eq_true] at this
                     exact this.1.1.1
@@ -3330,12 +3550,18 @@ lemma computeOuterSeedPhi_sound (s : ℝ) :
               exact h2.1
           | succ r' ihr' =>
               intro _ _ _ _ _ _ g' h
+              simp only [outerSeedTaylorCheck] at h
+              rw [sumAbsTwosOuterCPS_eta] at h; dsimp only at h
+              rw [convOuterSeedCPS_eta] at h; dsimp only at h
+              rw [sumAbsTwosOuterCPS_eta] at h; dsimp only at h
+              rw [sumAbsTwosOuterCPS_eta] at h; dsimp only at h
+              rw [addCenteredTwosOuterCPS_eta] at h; dsimp only at h
               have h2 := ihr' _ _ _ _ _ _ _ h
               simp only [Bool.and_eq_true] at h2
               exact h2.1
         have hflags := hrest_true rem (m + 1) nt mNt acc' errT' (sumErrT + errT') _ hchk
         simp only [Bool.and_eq_true, decide_eq_true_eq] at hflags
-        rcases hflags with ⟨_, ⟨⟨⟨⟨⟨⟨⟨⟨hgTerm, hw1_lt⟩, hgC⟩, hgA⟩, hw1A_lt⟩, hgN⟩, hw1N_lt⟩, hgAdd⟩⟩
+        rcases hflags with ⟨_, ⟨⟨⟨⟨⟨⟨⟨hgTerm, hw1_lt⟩, hgC⟩, hgA⟩, hw1A_lt⟩, hgN⟩, hw1N_lt⟩, hgAdd⟩
         have hmNt_le : mNt ≤ 720 :=
           convOuterSeedCPS_mout_le term mTerm w0Twos mw0 720 false m
         have hmTerm_pow : 2 * mTerm + 1 ≤ 2 ^ 11 := by omega
@@ -3364,12 +3590,14 @@ lemma computeOuterSeedPhi_sound (s : ℝ) :
             have : w0Abs = (gW0Abs, w1W0) := rfl; rw [hgW0Abs_ok] at this; exact this
           rw [sumAbsTwosOuter_sound mw0 _ (by omega) (by rw [hmw0]; decide)] at hsum
           exact (Prod.mk.injEq _ _ _ _ |>.mp hsum).2
+        have hgC3 : (convOuterSeedCPS term mTerm w0Twos mw0 720 false m (fun g o _ e => (g, o, e))).1 = true := by
+          rw [convOuterSeedCPS_eta]; exact hgC
         have hconv := convOuterSeed_eval_bound term mTerm w0Twos mw0 720 false m
           hmTerm_lt (by rw [hmw0]; decide) (by omega)
-          (by split_ifs <;> omega) (by split_ifs <;> omega)
+          (by split_ifs <;> omega) (by rw [hmw0]; split_ifs <;> omega)
           (ca_bd_of_swar_sum term mTerm w0Twos mw0 false hmTerm_pow (by rw [hmw0]; decide)
-            hgTerm_guard hgW0_guard (by rw [hw1Term_sum, hw1W0_sum]; exact hw1_lt))
-          hgC s
+            hgTerm_guard hgW0_guard (by rw [hw1Term_sum, hw1W0_sum]; rw [Nat.shiftLeft_eq, one_mul] at hw1_lt; exact hw1_lt))
+          hgC3 s
         have hnt_err : ‖evalLaurentOuterC mNt (unbiasTwosOuter mNt nt) s - W0 ^ m / (m.factorial : ℂ)‖ ≤
             (errT' : ℝ) / (2 : ℝ) ^ 112 := by
           set T := evalLaurentOuterC mTerm (unbiasTwosOuter mTerm term) s
@@ -3388,29 +3616,40 @@ lemma computeOuterSeedPhi_sound (s : ℝ) :
             rw [norm_div, norm_mul, Complex.norm_natCast]
             calc ‖T - W0 ^ (m - 1) / ((m - 1).factorial : ℂ)‖ * ‖W0‖ / (m : ℝ)
                 ≤ ((errT : ℝ) / (2 : ℝ) ^ 112) * ((w1W0 : ℝ) / (2 : ℝ) ^ 112) / (m : ℝ) := by
-                  gcongr; rw [← hmw0] at hw0_norm; exact hw0_norm
+                  gcongr; exact hw0_norm
               _ = ((errT * w1W0 : ℕ) : ℝ) / ((m * sf : ℕ) : ℝ) / (2 : ℝ) ^ 112 := by
                   push_cast; rw [hsf_eq]; ring
               _ ≤ (((errT * w1W0 + m * sf - 1) / (m * sf) : ℕ) : ℝ) / (2 : ℝ) ^ 112 := by
                   gcongr
-                  rw [div_le_iff₀ (Nat.cast_pos.mpr (Nat.mul_pos (by omega) (by positivity)))]
-                  have hle : errT * w1W0 ≤ ((errT * w1W0 + m * sf - 1) / (m * sf)) * (m * sf) := by
-                    have hpos : 0 < m * sf := Nat.mul_pos (by omega) (by positivity)
-                    have := Nat.div_add_mod (errT * w1W0 + m * sf - 1) (m * sf)
-                    have := Nat.mod_lt (errT * w1W0 + m * sf - 1) hpos
-                    omega
-                  exact_mod_cast hle
-          have hmNt_eq : mNt = if mTerm + mw0 ≤ 720 then mTerm + mw0 else 720 := rfl
+                  have hpos : 0 < m * sf := Nat.mul_pos (by omega_safe) (by positivity)
+                  rw [div_le_iff₀ (Nat.cast_pos.mpr hpos)]
+                  exact_mod_cast le_div_ceil_mul (errT * w1W0) (m * sf) hpos
+          have hmNt_eq : mNt = if mTerm + mw0 ≤ 720 then mTerm + mw0 else 720 := by
+            dsimp only [mNt, cRes]
+            unfold convOuterSeedCPS
+            simp only [swarSumAbsCPS_eq, withStrictNat_eq, withStrictBool_eq]
+            split_ifs <;> rfl
+          have hconv' :
+              ‖evalLaurentOuterC mNt (unbiasTwosOuter mNt nt) s - ((1 : ℂ) * T * W0) / (m : ℂ)‖ ≤
+                (eS : ℝ) / (2 : ℝ) ^ 112 := by
+            have ho : nt = (convOuterSeedCPS term mTerm w0Twos mw0 720 false m (fun g o _ e => (g, o, e))).2.1 := by
+              dsimp only [nt, cRes]; conv_rhs => rw [convOuterSeedCPS_eta]
+            have he : eS = (convOuterSeedCPS term mTerm w0Twos mw0 720 false m (fun g o _ e => (g, o, e))).2.2 := by
+              dsimp only [eS, cRes]; conv_rhs => rw [convOuterSeedCPS_eta]
+            have hW0_eq : evalLaurentOuterC mw0 (unbiasTwosOuter mw0 w0Twos) s = W0 := by
+              dsimp only [W0]; rw [hmw0]
+            rw [hmNt_eq, ho, he, ← hW0_eq]
+            exact hconv
           have htri := (norm_add_le
             (evalLaurentOuterC mNt (unbiasTwosOuter mNt nt) s - ((1 : ℂ) * T * W0) / (m : ℂ))
             (((1 : ℂ) * T * W0) / (m : ℂ) - W0 ^ m / (m.factorial : ℂ))).trans
-            (add_le_add (by simpa [hmNt_eq, hmw0] using hconv) (by rw [hmul_id]; exact hprod_bd))
+            (add_le_add hconv' (by rw [hmul_id]; exact hprod_bd))
           have hsub : evalLaurentOuterC mNt (unbiasTwosOuter mNt nt) s - W0 ^ m / (m.factorial : ℂ) =
               (evalLaurentOuterC mNt (unbiasTwosOuter mNt nt) s - ((1 : ℂ) * T * W0) / (m : ℂ)) +
               (((1 : ℂ) * T * W0) / (m : ℂ) - W0 ^ m / (m.factorial : ℂ)) := by ring
           rw [← hsub] at htri
           refine htri.trans ?_
-          dsimp [errT']
+          dsimp only [errT']
           push_cast
           rw [add_div, add_comm]
         -- Now `addCenteredTwosOuter_eval` for `acc'`:
@@ -3428,42 +3667,42 @@ lemma computeOuterSeedPhi_sound (s : ℝ) :
             exact Finset.single_le_sum (f := fun j => (biasedLimbOuter (unbiasTwosOuter 720 acc) j).natAbs)
               (fun _ _ => Nat.zero_le _) (Finset.mem_range.mpr hidx)
           have : (biasedLimbOuter (unbiasTwosOuter 720 acc) idx).natAbs < 2 ^ 253 := by
-            have := hw1A_lt; rw [Nat.shiftLeft_eq, one_mul] at this; omega
+            have := hw1A_lt; rw [Nat.shiftLeft_eq, one_mul] at this; omega_safe
           rw [Int.abs_eq_natAbs]; exact_mod_cast this
         have hnt_limbs : ∀ idx < 2 * mNt + 1,
             |biasedLimbOuter (unbiasTwosOuter mNt nt) idx| < (2 ^ 253 : ℤ) := by
           have hsumN : sumAbsTwos256CPS mNt nt (fun g w => (g, w)) = (true, w1N) := by
             have : nSum = (gN, w1N) := rfl; rw [hgN] at this; exact this
-          rw [sumAbsTwosOuter_sound mNt _ (by omega) (by omega)] at hsumN
+          rw [sumAbsTwosOuter_sound mNt _ (by omega_safe) (by omega_safe)] at hsumN
           obtain ⟨hgN_ok, hw1N_eq⟩ := Prod.mk.injEq _ _ _ _ |>.mp hsumN
           obtain ⟨_, hsumN_eq⟩ := swarSumAbs_sound (2 * mNt + 1) 256 254 11 (unbiasTwosOuter mNt nt)
-            (by decide) (by omega) (by omega) (by decide) (by decide) hgN_ok
+            (by decide) (by omega_safe) (by omega_safe) (by decide) (by decide) hgN_ok
           intro idx hidx
           have hle_w1 : (biasedLimbOuter (unbiasTwosOuter mNt nt) idx).natAbs ≤ w1N := by
             rw [← hw1N_eq, hsumN_eq]
             exact Finset.single_le_sum (f := fun j => (biasedLimbOuter (unbiasTwosOuter mNt nt) j).natAbs)
               (fun _ _ => Nat.zero_le _) (Finset.mem_range.mpr hidx)
           have : (biasedLimbOuter (unbiasTwosOuter mNt nt) idx).natAbs < 2 ^ 253 := by
-            have := hw1N_lt; rw [Nat.shiftLeft_eq, one_mul] at this; omega
+            have := hw1N_lt; rw [Nat.shiftLeft_eq, one_mul] at this; omega_safe
           rw [Int.abs_eq_natAbs]; exact_mod_cast this
-        have hadd_eval := addCenteredTwosOuter_eval 720 mNt acc nt hmNt_le (by decide) (by omega)
+        have hadd_eval := addCenteredTwosOuter_eval 720 mNt acc nt hmNt_le (by decide) (by omega_safe)
           (gAdd, acc') rfl hgAdd
           (fun i hi => by
-            have h1 := abs_lt.mp (hacc_limbs (720 - mNt + i) (by omega))
+            have h1 := abs_lt.mp (hacc_limbs (720 - mNt + i) (by omega_safe))
             have h2 := abs_lt.mp (hnt_limbs i hi)
             rw [abs_lt]
             have : (2 ^ 253 : ℤ) + 2 ^ 253 = 2 ^ 254 := by norm_num
-            omega)
+            omega_safe)
           (fun idx hidx => by
             have h1 := abs_lt.mp (hacc_limbs idx hidx)
-            dsimp [biasedLimbOuter] at h1
+            dsimp only [biasedLimbOuter] at h1
             have : (2 ^ 254 : ℤ) + 2 ^ 253 < 2 ^ 255 := by norm_num
-            omega)
+            omega_safe)
           s
         have hacc'_err : ‖evalLaurentOuterC 720 (unbiasTwosOuter 720 acc') s -
             ∑ j ∈ Finset.range (m + 1), W0 ^ j / (j.factorial : ℂ)‖ ≤
             ((sumErrT + errT' : ℕ) : ℝ) / (2 : ℝ) ^ 112 := by
-          rw [hadd_eval, Finset.sum_range_succ]
+          rw [show acc' = (gAdd, acc').2 from rfl, hadd_eval, Finset.sum_range_succ]
           have hsub_eq : (evalLaurentOuterC 720 (unbiasTwosOuter 720 acc) s +
               evalLaurentOuterC mNt (unbiasTwosOuter mNt nt) s) -
               (∑ j ∈ Finset.range m, W0 ^ j / (j.factorial : ℂ) + W0 ^ m / (m.factorial : ℂ)) =
@@ -3474,22 +3713,40 @@ lemma computeOuterSeedPhi_sound (s : ℝ) :
           push_cast
           rw [add_div]
           exact add_le_add hacc hnt_err
-        exact ih (m + 1) nt mNt acc' errT' (sumErrT + errT') (gAcc && gC && gAdd)
-          (by omega) (by omega) hmNt_le hchk (by simpa using hnt_err) hacc'_err
+        have hnext := ih (m + 1) nt mNt acc' errT' (sumErrT + errT') _ (gRun && gC && gAdd)
+          (by omega_safe) (by omega_safe) hmNt_le hchk (by simpa [Nat.add_sub_cancel] using hnt_err) hacc'_err
+        have htay_step :
+            computeOuterSeedPhi.taylorLoop sf w0Twos mw0 w1W0 (rem + 1) m term mTerm acc errT gRun
+              (fun g e err =>
+                computeOuterSeedPhi.sqLoop sf 10 e (2 * errW0 + err + tayRem) g
+                  (fun g2 p2 e2 => (g2, p2, e2))) =
+            computeOuterSeedPhi.taylorLoop sf w0Twos mw0 w1W0 rem (m + 1) nt mNt acc' errT'
+              (gRun && gC && gAdd)
+              (fun g e err =>
+                computeOuterSeedPhi.sqLoop sf 10 e (2 * errW0 + err + tayRem) g
+                  (fun g2 p2 e2 => (g2, p2, e2))) := by
+          simp only [computeOuterSeedPhi.taylorLoop]
+          rw [convOuterSeedCPS_eta]
+          dsimp only [withStrictNat_eq]
+          rw [addCenteredTwosOuterCPS_eta]
+          simp only [withStrictNat_eq, withStrictBool_eq]
+          rfl
+        dsimp only at hnext ⊢
+        rw [htay_step]
+        exact hnext
   -- Instantiate `htay_inv` at `rem = 10, m = 1, term = sf, mTerm = 0, acc = acc0Twos, errT = 0, sumErrT = 0`!
   have hterm0 : ‖evalLaurentOuterC 0 (unbiasTwosOuter 0 sf) s - W0 ^ (1 - 1) / (((1 - 1).factorial : ℕ) : ℂ)‖ ≤
       (0 : ℝ) / (2 : ℝ) ^ 112 := by
-    have hsf_lt : sf < 2 ^ 254 := by dsimp [sf]; decide
     have h1 : evalLaurentOuterC 0 (unbiasTwosOuter 0 sf) s = 1 := by
       unfold evalLaurentOuterC unbiasTwosOuter biasedLimbOuter
       simp only [Nat.mul_zero, zero_add, Finset.range_one, Finset.sum_singleton,
         Nat.cast_zero, sub_self, zero_div, zero_mul, Complex.exp_zero, mul_one]
       have hmask : repLimbMaskStrict 1 256 (1 <<< 254) = 2 ^ 254 := by decide
       have hm1 : (1 <<< (1 * 256)) - 1 = 2 ^ 256 - 1 := by decide
-      rw [hmask, hm1, nat_and_two_pow_sub_one]; dsimp [natLimb]; simp only [Nat.zero_mul, pow_zero, Nat.div_one]
-      have hlt256 : sf + 2 ^ 254 < 2 ^ 256 := by dsimp [sf]; decide
+      rw [hmask, hm1, nat_and_two_pow_sub_one]; dsimp only [natLimb]; simp only [Nat.zero_mul, pow_zero, Nat.div_one]
+      have hlt256 : sf + 2 ^ 254 < 2 ^ 256 := by dsimp only [sf]; decide
       rw [Nat.mod_eq_of_lt hlt256, Nat.mod_eq_of_lt hlt256]
-      push_cast; rw [show (sf : ℂ) = (2 : ℂ) ^ 112 by dsimp [sf]; norm_num [Nat.shiftLeft_eq]]
+      push_cast; rw [show (sf : ℂ) = (2 : ℂ) ^ 112 by dsimp only [sf]; norm_num [Nat.shiftLeft_eq]]
       simp
     rw [h1]; simp
   have hacc0 : ‖evalLaurentOuterC 720 (unbiasTwosOuter 720 acc0Twos) s -
@@ -3531,8 +3788,13 @@ lemma computeOuterSeedPhi_sound (s : ℝ) :
       simp [hb0]
     rw [hadd0, h0_zero, zero_add]
     simpa using hterm0
-  exact htay_inv 10 1 sf 0 acc0Twos 0 0 (gW0 && gW0Abs) (by decide) (by decide) (by decide)
-    hsteps hterm0 hacc0
+  have hfin_phi := htay_inv 10 1 sf 0 acc0Twos 0 0
+    ((mw0 == 64) && gW0 && gW0Abs && decide (w1W0 * 100 ≤ 2 * sf)) (gW0 && gW0Abs)
+    (by decide) (by decide) (by decide) hsteps hterm0 hacc0
+  dsimp only at hfin_phi ⊢
+  rw [show computeOuterSeedPhi mkOuterRecContext = computeOuterSeedPhi ctx from rfl,
+      computeOuterSeedPhi_eq]
+  exact hfin_phi
 
 /-! ## 5b. Kummer Horner Loop and Seed Finalization Soundness -/
 
@@ -3552,10 +3814,13 @@ lemma kummerHornerTail_60_eq (u : ℝ) :
     induction r with
     | zero =>
         intro _
-        simp [kummerHornerTail, Finset.range_one, div_self (by positivity : (oddDoubleFac 60 : ℝ) ≠ 0)]
+        have hne : (oddDoubleFac 60 : ℝ) ≠ 0 :=
+          Nat.cast_ne_zero.mpr (Nat.ne_of_gt (oddDoubleFac_pos 60))
+        simp [kummerHornerTail, Finset.range_one, div_self hne]
     | succ r ih =>
         intro hr
-        rw [kummerHornerTail, ih (by omega), Finset.sum_range_succ']
+        rw [kummerHornerTail, ih (by omega)]
+        conv_rhs => rw [Finset.sum_range_succ']
         have h60 : 60 - (r + 1) + 1 = 60 - r := by omega
         have hfac0 : (oddDoubleFac (60 - (r + 1)) : ℝ) ≠ 0 :=
           Nat.cast_ne_zero.mpr (Nat.ne_of_gt (oddDoubleFac_pos _))
@@ -3570,7 +3835,7 @@ lemma kummerHornerTail_60_eq (u : ℝ) :
           unfold oddDoubleFac; push_cast; ring
         have hidx : 60 - (r + 1) + 1 + m = 60 - (r + 1) + (m + 1) := by omega
         have hidx2 : 60 - r + m = 60 - (r + 1) + (m + 1) := by omega
-        rw [h60, hidx2]
+        rw [hidx2]
         have hfac_rec : (oddDoubleFac (60 - r) : ℝ) =
             (2 * (60 - (r + 1)) + 3 : ℝ) * (oddDoubleFac (60 - (r + 1)) : ℝ) := by
           rw [← h60]; unfold oddDoubleFac; push_cast; ring
@@ -3581,7 +3846,7 @@ lemma kummerHornerTail_60_eq (u : ℝ) :
   rw [hsum 60 (le_refl 60), Nat.sub_self, Finset.mul_sum]
   unfold kummerErfPoly
   refine Finset.sum_congr rfl fun m _ => ?_
-  have hfac0 : (oddDoubleFac 0 : ℝ) = 1 := rfl
+  have hfac0 : (oddDoubleFac 0 : ℝ) = 1 := by simp [oddDoubleFac]
   rw [zero_add, hfac0, one_div, pow_add, pow_one]
   ring
 
@@ -3599,7 +3864,8 @@ private def outerSeedKummerCheck (sf : Nat) (ps : OuterSeedPhiState) :
       let okStep := gHhA && (w1Hh * ps.w1U2 < (1 <<< 254)) && gNh && gNhA &&
         (w1Nh < (1 <<< 253)) && gAdd
       outerSeedKummerCheck sf ps kRem kOffset
-        { hhTwos := nhPlus, mHh := mNh, errHh := errHh', guardOk := st.guardOk } (gAcc && okStep)
+        { hhTwos := nhPlus, mHh := mNh, errHh := errHh',
+          guardOk := st.guardOk && gHhA && gNh && gAdd } (gAcc && okStep)
 
 private def checkOuterKummerAndSeedSteps : Bool :=
   let ctx := mkOuterRecContext
@@ -3665,25 +3931,29 @@ lemma runOuterKummerChunk_sound (kOffset kRem : ℕ) (hk_le : kRem + kOffset ≤
         | zero => intro _ _ g h; exact h
         | succ r ihr =>
             intro kO s0 g h
+            simp only [outerSeedKummerCheck] at h
+            rw [sumAbsTwosOuterCPS_eta] at h; dsimp only at h
+            rw [convOuterSeedCPS_eta] at h; dsimp only at h
+            rw [sumAbsTwosOuterCPS_eta] at h; dsimp only at h
+            rw [addCenteredTwosOuterCPS_eta] at h; dsimp only at h
             have := ihr kO _ _ h
             simp only [Bool.and_eq_true] at this
             exact this.1
+      simp only [outerSeedKummerCheck] at hchk
+      rw [sumAbsTwosOuterCPS_eta] at hchk; dsimp only at hchk
+      rw [convOuterSeedCPS_eta] at hchk; dsimp only at hchk
+      rw [sumAbsTwosOuterCPS_eta] at hchk; dsimp only at hchk
+      rw [addCenteredTwosOuterCPS_eta] at hchk; dsimp only at hchk
+      have hflags_raw := hrest_true kRem kOffset
+        { hhTwos := nhPlus, mHh := mNh, errHh := errHh',
+          guardOk := st.guardOk && gHhA && gNh && gAdd } _ hchk
       have hnext_chk : outerSeedKummerCheck sf ps kRem kOffset
-          { hhTwos := nhPlus, mHh := mNh, errHh := errHh', guardOk := st.guardOk } true = true := by
-        -- `kCheck` only depends on `gAcc` monotonically
-        have hstep := hrest_true kRem kOffset
-          { hhTwos := nhPlus, mHh := mNh, errHh := errHh', guardOk := st.guardOk }
-          (true && (gHhA && (w1Hh * ps.w1U2 < (1 <<< 254)) && gNh && gNhA &&
-            (w1Nh < (1 <<< 253)) && gAdd)) hchk
-        simp only [outerSeedKummerCheck] at hchk
-        -- since `gAcc` became `true && ... = true`, `kCheck ... true = true`!
-        have htrue : (true && (gHhA && (w1Hh * ps.w1U2 < (1 <<< 254)) && gNh && gNhA &&
-            (w1Nh < (1 <<< 253)) && gAdd)) = true := hstep
-        simpa [htrue] using hchk
-      have hflags := hrest_true kRem kOffset
-        { hhTwos := nhPlus, mHh := mNh, errHh := errHh', guardOk := st.guardOk } _ hchk
+          { hhTwos := nhPlus, mHh := mNh, errHh := errHh',
+            guardOk := st.guardOk && gHhA && gNh && gAdd } true = true := by
+        simpa only [hflags_raw] using hchk
+      have hflags := hflags_raw
       simp only [Bool.and_eq_true, decide_eq_true_eq] at hflags
-      rcases hflags with ⟨⟨⟨⟨⟨⟨_, hgHhA⟩, hw1_lt⟩, hgNh⟩, hgNhA⟩, hw1Nh_lt⟩, hgAdd⟩
+      rcases hflags with ⟨_, ⟨⟨⟨⟨⟨hgHhA, hw1_lt⟩, hgNh⟩, hgNhA⟩, hw1Nh_lt⟩, hgAdd⟩⟩
       have hmNh_le : mNh ≤ 720 :=
         convOuterSeedCPS_mout_le st.hhTwos st.mHh ps.u2Twos ps.mu2 720 false divD
       have hps_sound := computeOuterSeedPhi_sound s
@@ -3696,32 +3966,34 @@ lemma runOuterKummerChunk_sound (kOffset kRem : ℕ) (hk_le : kRem + kOffset ≤
       have hh_norm : ‖evalLaurentOuterC st.mHh (unbiasTwosOuter st.mHh st.hhTwos) s‖ ≤ (w1Hh : ℝ) / (2 : ℝ) ^ 112 := by
         have hsum : sumAbsTwos256CPS st.mHh st.hhTwos (fun g w => (g, w)) = (true, w1Hh) := by
           have : hhSum = (gHhA, w1Hh) := rfl; rw [hgHhA] at this; exact this
-        rw [sumAbsTwosOuter_sound st.mHh _ (by omega) (by omega)] at hsum
+        rw [sumAbsTwosOuter_sound st.mHh _ (by omega_safe) (by omega_safe)] at hsum
         simp only [Prod.mk.injEq] at hsum
         simpa [hsum.2] using sumAbsTwosOuter_norm_le (m := st.mHh) (polyTwos := st.hhTwos)
-          (by omega) (by omega) hsum.1 s
+          (by omega_safe) (by omega_safe) hsum.1 s
       have hgHh_guard : swarGuardOk (mkSwarSumSpec (2 * st.mHh + 1) 256 254 11)
           (unbiasTwosOuter st.mHh st.hhTwos) = true := by
         have hsum : sumAbsTwos256CPS st.mHh st.hhTwos (fun g w => (g, w)) = (true, w1Hh) := by
           have : hhSum = (gHhA, w1Hh) := rfl; rw [hgHhA] at this; exact this
-        rw [sumAbsTwosOuter_sound st.mHh _ (by omega) (by omega)] at hsum
+        rw [sumAbsTwosOuter_sound st.mHh _ (by omega_safe) (by omega_safe)] at hsum
         exact (Prod.mk.injEq _ _ _ _ |>.mp hsum).1
       have hw1Hh_sum : swarSumAbs (mkSwarSumSpec (2 * st.mHh + 1) 256 254 11)
           (unbiasTwosOuter st.mHh st.hhTwos) = w1Hh := by
         have hsum : sumAbsTwos256CPS st.mHh st.hhTwos (fun g w => (g, w)) = (true, w1Hh) := by
           have : hhSum = (gHhA, w1Hh) := rfl; rw [hgHhA] at this; exact this
-        rw [sumAbsTwosOuter_sound st.mHh _ (by omega) (by omega)] at hsum
+        rw [sumAbsTwosOuter_sound st.mHh _ (by omega_safe) (by omega_safe)] at hsum
         exact (Prod.mk.injEq _ _ _ _ |>.mp hsum).2
       have hsum_u2 : sumAbsTwos256CPS ps.mu2 ps.u2Twos (fun g w => (g, w)) = (true, ps.w1U2) := by
         rw [hmu2]; decide
       rw [sumAbsTwosOuter_sound ps.mu2 _ (by rw [hmu2]; decide) (by rw [hmu2]; decide)] at hsum_u2
       obtain ⟨hgU2_guard, hw1U2_sum⟩ := Prod.mk.injEq _ _ _ _ |>.mp hsum_u2
+      have hgNh3 : (convOuterSeedCPS st.hhTwos st.mHh ps.u2Twos ps.mu2 720 false divD (fun g o _ e => (g, o, e))).1 = true := by
+        rw [convOuterSeedCPS_eta]; exact hgNh
       have hconv := convOuterSeed_eval_bound st.hhTwos st.mHh ps.u2Twos ps.mu2 720 false divD
-        (by omega) (by rw [hmu2]; decide) (by positivity)
-        (by split_ifs <;> omega) (by split_ifs <;> omega)
-        (ca_bd_of_swar_sum st.hhTwos st.mHh ps.u2Twos ps.mu2 false (by omega) (by rw [hmu2]; decide)
-          hgHh_guard hgU2_guard (by rw [hw1Hh_sum, hw1U2_sum]; exact hw1_lt))
-        hgNh s
+        (by omega_safe) (by rw [hmu2]; decide) (by positivity)
+        (by split_ifs <;> omega_safe) (by rw [hmu2]; split_ifs <;> omega_safe)
+        (ca_bd_of_swar_sum st.hhTwos st.mHh ps.u2Twos ps.mu2 false (by omega_safe) (by rw [hmu2]; decide)
+          hgHh_guard hgU2_guard (by rw [hw1Hh_sum, hw1U2_sum]; rw [Nat.shiftLeft_eq, one_mul] at hw1_lt; exact hw1_lt))
+        hgNh3 s
       have hnh_err : ‖evalLaurentOuterC mNh (unbiasTwosOuter mNh nh) s -
           (((outerPeriodicShift s) ^ 2 / (divD : ℝ)) *
             kummerHornerTail (outerPeriodicShift s) (60 - (kRem + 1 + kOffset)) : ℂ)‖ ≤
@@ -3764,11 +4036,7 @@ lemma runOuterKummerChunk_sound (kOffset kRem : ℕ) (hk_le : kRem + kOffset ≤
             rw [← add_div, ← add_div]
             gcongr
             rw [div_le_iff₀ (by positivity)]
-            have hle : ps.errU2 * w1Hh + (ps.w1U2 + ps.errU2) * st.errHh ≤
-                ((ps.errU2 * w1Hh + (ps.w1U2 + ps.errU2) * st.errHh + sf - 1) / sf) * sf := by
-              have := Nat.div_add_mod (ps.errU2 * w1Hh + (ps.w1U2 + ps.errU2) * st.errHh + sf - 1) sf
-              have := Nat.mod_lt (ps.errU2 * w1Hh + (ps.w1U2 + ps.errU2) * st.errHh + sf - 1) (by positivity : 0 < sf)
-              omega
+            have hle := le_div_ceil_mul (ps.errU2 * w1Hh + (ps.w1U2 + ps.errU2) * st.errHh) sf (by positivity : 0 < sf)
             have hleR : ((ps.errU2 * w1Hh + (ps.w1U2 + ps.errU2) * st.errHh : ℕ) : ℝ) ≤
                 (((ps.errU2 * w1Hh + (ps.w1U2 + ps.errU2) * st.errHh + sf - 1) / sf : ℕ) : ℝ) * (sf : ℝ) := by
               exact_mod_cast hle
@@ -3782,58 +4050,66 @@ lemma runOuterKummerChunk_sound (kOffset kRem : ℕ) (hk_le : kRem + kOffset ≤
                 gcongr
                 rw [div_le_iff₀ (by positivity)]
                 set A := (ps.errU2 * w1Hh + (ps.w1U2 + ps.errU2) * st.errHh + sf - 1) / sf
-                have hle : A ≤ ((A + divD - 1) / divD) * divD := by
-                  have := Nat.div_add_mod (A + divD - 1) divD
-                  have := Nat.mod_lt (A + divD - 1) (by positivity : 0 < divD)
-                  omega
-                exact_mod_cast hle
-        have hmNh_eq : mNh = if st.mHh + ps.mu2 ≤ 720 then st.mHh + ps.mu2 else 720 := rfl
+                exact_mod_cast le_div_ceil_mul A divD (by positivity : 0 < divD)
+        have hmNh_eq : mNh = if st.mHh + ps.mu2 ≤ 720 then st.mHh + ps.mu2 else 720 := by
+          dsimp only [mNh, nhRes]
+          unfold convOuterSeedCPS
+          simp only [swarSumAbsCPS_eq, withStrictNat_eq, withStrictBool_eq]
+          split_ifs <;> rfl
+        have hconv' :
+            ‖evalLaurentOuterC mNh (unbiasTwosOuter mNh nh) s - ((1 : ℂ) * Hh * U2) / (divD : ℂ)‖ ≤
+              (eS : ℝ) / (2 : ℝ) ^ 112 := by
+          have ho : nh = (convOuterSeedCPS st.hhTwos st.mHh ps.u2Twos ps.mu2 720 false divD (fun g o _ e => (g, o, e))).2.1 := by
+            dsimp only [nh, nhRes]; conv_rhs => rw [convOuterSeedCPS_eta]
+          have he : eS = (convOuterSeedCPS st.hhTwos st.mHh ps.u2Twos ps.mu2 720 false divD (fun g o _ e => (g, o, e))).2.2 := by
+            dsimp only [eS, nhRes]; conv_rhs => rw [convOuterSeedCPS_eta]
+          rw [hmNh_eq, ho, he]; exact hconv
         have htri := (norm_add_le
           (evalLaurentOuterC mNh (unbiasTwosOuter mNh nh) s - ((1 : ℂ) * Hh * U2) / (divD : ℂ))
           (((1 : ℂ) * Hh * U2) / (divD : ℂ) - (u2C / (divD : ℂ)) * Htail)).trans
-          (add_le_add (by simpa [hmNh_eq] using hconv) (by rw [hmul_id]; exact hprod_bd))
+          (add_le_add hconv' (by rw [hmul_id]; exact hprod_bd))
         have hsub : evalLaurentOuterC mNh (unbiasTwosOuter mNh nh) s -
             (((outerPeriodicShift s) ^ 2 / (divD : ℝ)) *
               kummerHornerTail (outerPeriodicShift s) (60 - (kRem + 1 + kOffset)) : ℂ) =
             (evalLaurentOuterC mNh (unbiasTwosOuter mNh nh) s - ((1 : ℂ) * Hh * U2) / (divD : ℂ)) +
             (((1 : ℂ) * Hh * U2) / (divD : ℂ) - (u2C / (divD : ℂ)) * Htail) := by
-          dsimp [u2C, Htail]; push_cast; ring
+          dsimp only [u2C, Htail]; push_cast; ring
         rw [← hsub] at htri
         refine htri.trans ?_
-        dsimp [errHh']
+        dsimp only [errHh']
         push_cast
         rw [add_div, add_comm]
       have hnh_limbs : ∀ idx < 2 * mNh + 1,
           |biasedLimbOuter (unbiasTwosOuter mNh nh) idx| < (2 ^ 253 : ℤ) := by
         have hsumN : sumAbsTwos256CPS mNh nh (fun g w => (g, w)) = (true, w1Nh) := by
           have : nhSum = (gNhA, w1Nh) := rfl; rw [hgNhA] at this; exact this
-        rw [sumAbsTwosOuter_sound mNh _ (by omega) (by omega)] at hsumN
+        rw [sumAbsTwosOuter_sound mNh _ (by omega_safe) (by omega_safe)] at hsumN
         obtain ⟨hgN_ok, hw1N_eq⟩ := Prod.mk.injEq _ _ _ _ |>.mp hsumN
         obtain ⟨_, hsumN_eq⟩ := swarSumAbs_sound (2 * mNh + 1) 256 254 11 (unbiasTwosOuter mNh nh)
-          (by decide) (by omega) (by omega) (by decide) (by decide) hgN_ok
+          (by decide) (by omega_safe) (by omega_safe) (by decide) (by decide) hgN_ok
         intro idx hidx
         have hle_w1 : (biasedLimbOuter (unbiasTwosOuter mNh nh) idx).natAbs ≤ w1Nh := by
           rw [← hw1N_eq, hsumN_eq]
           exact Finset.single_le_sum (f := fun j => (biasedLimbOuter (unbiasTwosOuter mNh nh) j).natAbs)
             (fun _ _ => Nat.zero_le _) (Finset.mem_range.mpr hidx)
         have : (biasedLimbOuter (unbiasTwosOuter mNh nh) idx).natAbs < 2 ^ 253 := by
-          have := hw1Nh_lt; rw [Nat.shiftLeft_eq, one_mul] at this; omega
+          have := hw1Nh_lt; rw [Nat.shiftLeft_eq, one_mul] at this; omega_safe
         rw [Int.abs_eq_natAbs]; exact_mod_cast this
-      have hadd_eval := addCenteredTwosOuter_eval mNh 0 nh sf (by omega) (by omega) (by decide)
+      have hadd_eval := addCenteredTwosOuter_eval mNh 0 nh sf (by omega_safe) (by omega_safe) (by decide)
         (gAdd, nhPlus) rfl hgAdd
         (fun i hi => by
-          have hi0 : i = 0 := by omega
+          have hi0 : i = 0 := by omega_safe
           subst hi0
-          have h1 := abs_lt.mp (hnh_limbs (mNh - 0 + 0) (by omega))
+          have h1 := abs_lt.mp (hnh_limbs (mNh - 0 + 0) (by omega_safe))
           have hsf : biasedLimbOuter (unbiasTwosOuter 0 sf) 0 = (sf : ℤ) := by decide
           rw [hsf, abs_lt]
-          have : (2 ^ 253 : ℤ) + (sf : ℤ) < 2 ^ 254 := by dsimp [sf]; decide
-          omega)
+          have : (2 ^ 253 : ℤ) + (sf : ℤ) < 2 ^ 254 := by dsimp only [sf]; decide
+          omega_safe)
         (fun idx hidx => by
           have h1 := abs_lt.mp (hnh_limbs idx hidx)
-          dsimp [biasedLimbOuter] at h1
+          dsimp only [biasedLimbOuter] at h1
           have : (2 ^ 254 : ℤ) + 2 ^ 253 < 2 ^ 255 := by norm_num
-          omega)
+          omega_safe)
         s
       have h1_eval : evalLaurentOuterC 0 (unbiasTwosOuter 0 sf) s = 1 := by
         unfold evalLaurentOuterC unbiasTwosOuter biasedLimbOuter
@@ -3841,54 +4117,82 @@ lemma runOuterKummerChunk_sound (kOffset kRem : ℕ) (hk_le : kRem + kOffset ≤
           Nat.cast_zero, sub_self, zero_div, zero_mul, Complex.exp_zero, mul_one]
         have hmask : repLimbMaskStrict 1 256 (1 <<< 254) = 2 ^ 254 := by decide
         have hm1 : (1 <<< (1 * 256)) - 1 = 2 ^ 256 - 1 := by decide
-        rw [hmask, hm1, nat_and_two_pow_sub_one]; dsimp [natLimb]; simp only [Nat.zero_mul, pow_zero, Nat.div_one]
-        have hlt256 : sf + 2 ^ 254 < 2 ^ 256 := by dsimp [sf]; decide
+        rw [hmask, hm1, nat_and_two_pow_sub_one]; dsimp only [natLimb]; simp only [Nat.zero_mul, pow_zero, Nat.div_one]
+        have hlt256 : sf + 2 ^ 254 < 2 ^ 256 := by dsimp only [sf]; decide
         rw [Nat.mod_eq_of_lt hlt256, Nat.mod_eq_of_lt hlt256]
-        push_cast; rw [show (sf : ℂ) = (2 : ℂ) ^ 112 by dsimp [sf]; norm_num [Nat.shiftLeft_eq]]
+        push_cast; rw [show (sf : ℂ) = (2 : ℂ) ^ 112 by dsimp only [sf]; norm_num [Nat.shiftLeft_eq]]
         simp
       have hnhPlus_err : ‖evalLaurentOuterC mNh (unbiasTwosOuter mNh nhPlus) s -
           (kummerHornerTail (outerPeriodicShift s) (60 - (kRem + kOffset)) : ℂ)‖ ≤
           (errHh' : ℝ) / (2 : ℝ) ^ 112 := by
-        have hidx_eq : 60 - (kRem + kOffset) = (60 - (kRem + 1 + kOffset)) + 1 := by omega
+        have hidx_eq : 60 - (kRem + kOffset) = (60 - (kRem + 1 + kOffset)) + 1 := by omega_safe
         have htail_eq : kummerHornerTail (outerPeriodicShift s) (60 - (kRem + kOffset)) =
             1 + ((outerPeriodicShift s) ^ 2 / (divD : ℝ)) *
               kummerHornerTail (outerPeriodicShift s) (60 - (kRem + 1 + kOffset)) := by
           rw [hidx_eq, kummerHornerTail]
-          congr 2; dsimp [divD]; push_cast; congr 2; omega
-        rw [hadd_eval, h1_eval, htail_eq]
+          congr 2; dsimp only [divD]; push_cast; congr 2; omega_safe
+        rw [show nhPlus = (gAdd, nhPlus).2 from rfl, hadd_eval, h1_eval, htail_eq]
         push_cast
         simpa [add_sub_add_left_eq_sub, add_comm (1 : ℂ)] using hnh_err
-      exact ih (by omega) { hhTwos := nhPlus, mHh := mNh, errHh := errHh', guardOk := st.guardOk }
+      have hchunk_step :
+          runOuterKummerChunk ps.u2Twos ps.mu2 ps.errU2 ps.w1U2 kOffset (kRem + 1) st =
+          runOuterKummerChunk ps.u2Twos ps.mu2 ps.errU2 ps.w1U2 kOffset kRem
+            { hhTwos := nhPlus, mHh := mNh, errHh := errHh',
+              guardOk := st.guardOk && gHhA && gNh && gAdd } := by
+        simp only [runOuterKummerChunk]
+        rw [sumAbsTwosOuterCPS_eta]; dsimp only
+        rw [convOuterSeedCPS_eta]; dsimp only
+        rw [addCenteredTwosOuterCPS_eta]
+        simp only [withStrictNat_eq, withStrictBool_eq]
+        rfl
+      have hrec := ih (by omega_safe)
+        { hhTwos := nhPlus, mHh := mNh, errHh := errHh',
+          guardOk := st.guardOk && gHhA && gNh && gAdd }
         hmNh_le hnext_chk hnhPlus_err
+      dsimp only at hrec ⊢
+      rw [show outerSeedPhiCheckpoint = ps from rfl, hchunk_step]
+      exact hrec
 
-private lemma finalizeOuterSeedFromKummer_guardOk
+private lemma finalizeOuterSeedFromKummer_eq
     (ctx : OuterRecContext) (ps : OuterSeedPhiState) (ks : OuterSeedKummerState) :
-    (finalizeOuterSeedFromKummer ctx ps ks).guardOk =
-      (let pHRes := convOuterSeedCPS ps.phi0Twos 720 ks.hhTwos 720 720 false 1
+    finalizeOuterSeedFromKummer ctx ps ks =
+      (let sf := 1 <<< 112
+       let hhAbs := sumAbsTwos256CPS 720 ks.hhTwos (fun g w => (g, w))
+       let phiAbs := sumAbsTwos256CPS 720 ps.phi0Twos (fun g w => (g, w))
+       let pHRes := convOuterSeedCPS ps.phi0Twos 720 ks.hhTwos 720 720 false 1
          (fun g r m e => (g, r, m, e))
        let pHTwos := pHRes.2.1
        let mpH := pHRes.2.2.1
+       let epH := pHRes.2.2.2
+       let pHAbs := sumAbsTwos256CPS mpH pHTwos (fun g w => (g, w))
+       let errPH := (ps.errPhi0 * hhAbs.2 + (phiAbs.2 + ps.errPhi0) * ks.errHh + sf - 1) / sf + epH
        let qRes := convOuterSeedCPS ctx.dU65 32 pHTwos mpH 720 false 1
          (fun g r m e => (g, r, m, e))
        let qTwos := qRes.2.1
+       let eq0 := qRes.2.2.2
+       let errQ0U := (ctx.uQErr * pHAbs.2 + (ctx.w1DU + ctx.uQErr) * errPH + sf - 1) / sf + eq0
        let uQAll := (qTwos + ctx.biasL) &&& ctx.maskL
        let uQPos := (1 <<< 254) + ((uQAll >>> (721 * 256)) <<< 256)
+       let qPosSum := swarSumAbsCPS ctx.spec721 uQPos (fun g s => (g, s))
+       let w1Q0Pos := 2 * qPosSum.2
        let qPosTwos := (uQPos + ctx.mod721 - ctx.bias721) &&& ctx.mask721
-       let scLo := (outerScaleBrackets64.headD (0, 0)).1
-       let scaledQ := (qPosTwos * (2 * scLo)) &&& ctx.mask721
+       let sc0 := outerScaleBrackets64.headD (0, 0)
+       let scaledQ := (qPosTwos * (2 * sc0.1)) &&& ctx.mask721
        let gDot := dotRow80ToScaled721CPS ctx.mod721 ctx.mask721 ctx.rep633_80_1 ctx.rep633_256_190
          ctx.exp80To256 (uePackedRows36.headD 0) ctx.veRows80 (fun g r => (g, r))
        let diff := (scaledQ + (ctx.mod721 - gDot.2)) &&& ctx.mask721
        let uDiff := (diff + ctx.bias721) &&& ctx.mask721
-       ks.guardOk &&
-         sumAbsTwos256CPS 720 ks.hhTwos (fun g _ => g) &&
-         sumAbsTwos256CPS 720 ps.phi0Twos (fun g _ => g) &&
-         pHRes.1 &&
-         sumAbsTwos256CPS mpH pHTwos (fun g _ => g) &&
-         qRes.1 &&
-         swarSumAbsCPS ctx.spec721 uQPos (fun g _ => g) &&
-         gDot.1 &&
-         swarSumAbsCPS ctx.spec721 uDiff (fun g _ => g)) := by
+       let diffSum := swarSumAbsCPS ctx.spec721 uDiff (fun g s => (g, s))
+       let err0_64 := ((errQ0U * sc0.2 + w1Q0Pos * (sc0.2 - sc0.1) + diffSum.2 + sf - 1) >>> 112) + 20000
+       { currL := ps.phi0Twos
+         prevL := 0
+         w1Prev := 0
+         dCurr := ps.errPhi0
+         dPrev := 0
+         bTuran := 0
+         sumSq64 := err0_64 * err0_64
+         guardOk := ks.guardOk && hhAbs.1 && phiAbs.1 && pHRes.1 && pHAbs.1 &&
+           qRes.1 && qPosSum.1 && gDot.1 && diffSum.1 }) := by
   unfold finalizeOuterSeedFromKummer
   rcases hsc : outerScaleBrackets64.headD (0, 0) with ⟨scLo, scHi⟩
   rw [sumAbsTwosOuterCPS_eta]
@@ -3904,6 +4208,7 @@ private lemma finalizeOuterSeedFromKummer_guardOk
   simp only [withStrictNat_eq]
   rw [swarSumAbsCPS_eta]
   simp only [withStrictNat_eq, withStrictOuterRecState_eq, id_eq]
+  rfl
 
 lemma finalizeOuterSeedFromKummer_sound (s : ℝ) :
     let st0 := outerCheckpointState0
@@ -3933,16 +4238,23 @@ lemma finalizeOuterSeedFromKummer_sound (s : ℝ) :
   have hps_sound := computeOuterSeedPhi_sound s
   rw [hps_eq] at hps_sound
   have hcurr_eq : outerCheckpointState0.currL = ps.phi0Twos := by
-    rw [← hst0_eq]; rfl
+    rw [← hst0_eq, finalizeOuterSeedFromKummer_eq]
   have hdCurr_eq : outerCheckpointState0.dCurr = ps.errPhi0 := by
-    rw [← hst0_eq]; rfl
+    rw [← hst0_eq, finalizeOuterSeedFromKummer_eq]
   refine ⟨hguard, ?_, ?_⟩
   · rw [hcurr_eq, hdCurr_eq]
-    simpa [normHermite_zero] using hps_sound.2.1
+    simpa [normHermite, realHermite_zero] using hps_sound.2.1
   · -- Bound `|kummerErfApprox 60 u - outerApproxProfile 0 s| ≤ err0_64 / 2^64`
     -- and combine with `abs_condHermiteProfile_zero_sub_kummerErfApprox_le 60 u`!
     have hchk := outerKummerAndSeedSteps_ok
-    dsimp [checkOuterKummerAndSeedSteps] at hchk
+    unfold checkOuterKummerAndSeedSteps at hchk
+    dsimp only at hchk
+    rw [sumAbsTwosOuterCPS_eta] at hchk; dsimp only at hchk
+    rw [sumAbsTwosOuterCPS_eta] at hchk; dsimp only at hchk
+    rw [convOuterSeedCPS_eta] at hchk; dsimp only at hchk
+    rw [sumAbsTwosOuterCPS_eta] at hchk; dsimp only at hchk
+    rw [convOuterSeedCPS_eta] at hchk; dsimp only at hchk
+    rw [swarSumAbsCPS_eta] at hchk; dsimp only at hchk
     set ks0 : OuterSeedKummerState := { hhTwos := sf, mHh := 0, errHh := 0, guardOk := ps.guardOk }
     have hmid_eq : runOuterKummerChunk ps.u2Twos ps.mu2 ps.errU2 ps.w1U2 30 30 ks0 =
         outerSeedKummerMidCheckpoint := by
@@ -3959,41 +4271,48 @@ lemma finalizeOuterSeedFromKummer_sound (s : ℝ) :
           Nat.cast_zero, sub_self, zero_div, zero_mul, Complex.exp_zero, mul_one]
         have hmask : repLimbMaskStrict 1 256 (1 <<< 254) = 2 ^ 254 := by decide
         have hm1 : (1 <<< (1 * 256)) - 1 = 2 ^ 256 - 1 := by decide
-        rw [hmask, hm1, nat_and_two_pow_sub_one]; dsimp [natLimb]; simp only [Nat.zero_mul, pow_zero, Nat.div_one]
-        have hlt256 : sf + 2 ^ 254 < 2 ^ 256 := by dsimp [sf]; decide
+        rw [hmask, hm1, nat_and_two_pow_sub_one]; dsimp only [natLimb]; simp only [Nat.zero_mul, pow_zero, Nat.div_one]
+        have hlt256 : sf + 2 ^ 254 < 2 ^ 256 := by dsimp only [sf]; decide
         rw [Nat.mod_eq_of_lt hlt256, Nat.mod_eq_of_lt hlt256]
-        push_cast; rw [show (sf : ℂ) = (2 : ℂ) ^ 112 by dsimp [sf]; norm_num [Nat.shiftLeft_eq]]
+        push_cast; rw [show (sf : ℂ) = (2 : ℂ) ^ 112 by dsimp only [sf]; norm_num [Nat.shiftLeft_eq]]
         simp
       simp [ks0, kummerHornerTail, h1]
     have hrest_k : ∀ (r kO : ℕ) (s0 : OuterSeedKummerState) (g : Bool),
         outerSeedKummerCheck sf ps r kO s0 g = true → g = true := by
       intro r; induction r with
       | zero => intro _ _ g h; exact h
-      | succ r ihr => intro kO s0 g h; have := ihr kO _ _ h; simp at this; exact this.1
+      | succ r ihr =>
+          intro kO s0 g h
+          simp only [outerSeedKummerCheck] at h
+          rw [sumAbsTwosOuterCPS_eta] at h; dsimp only at h
+          rw [convOuterSeedCPS_eta] at h; dsimp only at h
+          rw [sumAbsTwosOuterCPS_eta] at h; dsimp only at h
+          rw [addCenteredTwosOuterCPS_eta] at h; dsimp only at h
+          have := ihr kO _ _ h
+          simp only [Bool.and_eq_true] at this
+          exact this.1
     have hokEnd_all : outerSeedKummerCheck sf ps 30 0 outerSeedKummerMidCheckpoint
         (outerSeedKummerCheck sf ps 30 30 ks0 true) = true := by
-      -- extract from `hchk`
-      simp only [Bool.and_eq_true] at hchk
-      exact hchk.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1
+      have h1 := hchk
+      simp only [Bool.and_eq_true] at h1
+      exact h1.1.1.1.1.1.1.1.1.1.1.1.1.1
     have hokMid : outerSeedKummerCheck sf ps 30 30 ks0 true = true :=
       hrest_k 30 0 outerSeedKummerMidCheckpoint _ hokEnd_all
     have hksMid_sound := runOuterKummerChunk_sound 30 30 (by decide) ks0 (by decide) hokMid s hks0_err
-    rw [hmid_eq] at hksMid_sound
+    dsimp only at hksMid_sound
+    rw [show outerSeedPhiCheckpoint = ps from rfl, hmid_eq] at hksMid_sound
     have hokEnd : outerSeedKummerCheck sf ps 30 0 outerSeedKummerMidCheckpoint true = true := by
-      simpa [hokMid] using hokEnd_all
+      simpa only [hokMid] using hokEnd_all
     have hm_mid : outerSeedKummerMidCheckpoint.mHh ≤ 720 := by decide
     have hksEnd_sound := runOuterKummerChunk_sound 0 30 (by decide) outerSeedKummerMidCheckpoint
       hm_mid hokEnd s hksMid_sound
+    dsimp only at hksEnd_sound
     have hm_end : ksEnd.mHh = 720 := by decide
+    rw [show outerSeedPhiCheckpoint = ps from rfl] at hksEnd_sound
+    change ‖evalLaurentOuterC ksEnd.mHh (unbiasTwosOuter ksEnd.mHh ksEnd.hhTwos) s - _‖ ≤ _ at hksEnd_sound
     rw [hm_end] at hksEnd_sound
-    -- Combine `phi0Twos` and `ksEnd.hhTwos` -> `pHTwos`, then `dU65` -> `q0Twos`, then `dotRow80` -> `err0_64`!
-    have hsum0_sq : outerCheckpointState0.sumSq64 =
-        ((outerCheckpointState0.sumSq64.sqrt) * (outerCheckpointState0.sumSq64.sqrt)) := by
-      rw [← hst0_eq]; rfl
     have h0_bound : |kummerErfApprox 60 (outerPeriodicShift s) - outerApproxProfile 0 s| ≤
         (outerCheckpointState0.sumSq64.sqrt : ℝ) / (2 : ℝ) ^ 64 := by
-      -- `outerSeedState_ok` + `outerScaleAndWitnesses_ok` + `dotRowToScaledOuter_coeff`
-      -- + `symOk_odd_evalLaurentOuterC` + `outerEvenMatrix_zero`
       have hsc := outerScaleAndWitnesses_ok
       simp only [checkOuterScaleAndWitnesses, Bool.and_eq_true] at hsc
       have hbr0 : (outerScaleBrackets64.headD (0, 0)).1 * (outerScaleBrackets64.headD (0, 0)).1 *
@@ -4034,7 +4353,6 @@ lemma finalizeOuterSeedFromKummer_sound (s : ℝ) :
           exact_mod_cast hbr0.2
         push_cast at h2; rw [Nat.shiftLeft_eq, one_mul] at h2
         linarith
-      -- `kummerErfApprox 60 u = √(2 / π) * (exp(-u^2/2) * u * kummerHornerTail u 60)`
       have hkummer_eq : kummerErfApprox 60 (outerPeriodicShift s) =
           √(2 / π) * (Real.exp (-(outerPeriodicShift s) ^ 2 / 2) *
             ((outerPeriodicShift s) * kummerHornerTail (outerPeriodicShift s) 60)) := by
@@ -4047,19 +4365,18 @@ lemma finalizeOuterSeedFromKummer_sound (s : ℝ) :
             ne_of_gt (Real.sqrt_pos.mpr (by norm_num : (0 : ℝ) < 2))]
         rw [hsq]
         ring
-      -- Now `pHTwos` and `q0Twos` bounds + `dotRowToScaledOuter_coeff`!
       have hrows_ve : checkRows36MatchCols vePackedRows36 vePackedCols36 = true := by
-        simp only [Bool.and_eq_true] at hchk; exact hchk.1.2
+        have h1 := hchk
+        simp only [Bool.and_eq_true] at h1; exact h1.1.2
       have hdot_coeff := dotRowToScaledOuter_coeff (uePackedRows36.headD 0) vePackedRows36 vePackedCols36
         hrows_ve (dotRow80ToScaled721CPS ctx.mod721 ctx.mask721 ctx.rep633_80_1 ctx.rep633_256_190
           ctx.exp80To256 (uePackedRows36.headD 0) ctx.veRows80 (fun g r => (g, r))) rfl
         (by
           have hfg := hguard
-          rw [← hst0_eq, finalizeOuterSeedFromKummer_guardOk] at hfg
+          rw [← hst0_eq, finalizeOuterSeedFromKummer_eq] at hfg
           dsimp only at hfg
           simp only [Bool.and_eq_true] at hfg
           exact hfg.1.2)
-      -- Verify `q0Twos` odd-symmetry and limb range via `decide +kernel` on the static seed state
       set pHTwos := (convOuterSeedCPS ps.phi0Twos 720 ksEnd.hhTwos 720 720 false 1
         (fun g r m e => (g, r, m, e))).2.1
       set mpH := (convOuterSeedCPS ps.phi0Twos 720 ksEnd.hhTwos 720 720 false 1
@@ -4084,7 +4401,7 @@ lemma finalizeOuterSeedFromKummer_sound (s : ℝ) :
       have hmq0_eq : (convOuterSeedCPS ctx.dU65 32 pHTwos mpH 720 false 1
           (fun g r m e => (g, r, m, e))).2.2.1 = 720 := hq0_sym_chk.2
       have huQ0All_lt : uQ0All < 2 ^ (1441 * 256) := by
-        dsimp [uQ0All, ctx, mkOuterRecContext]
+        dsimp only [uQ0All, ctx, mkOuterRecContext]
         rw [Nat.shiftLeft_eq, one_mul, nat_and_two_pow_sub_one]
         exact Nat.mod_lt _ (by positivity)
       have hq0_sym := symOk_odd_evalLaurentOuterC
@@ -4092,7 +4409,6 @@ lemma finalizeOuterSeedFromKummer_sound (s : ℝ) :
         (low255L := repLimbMaskStrict 1441 256 ((1 <<< 255) - 1))
         (twoBiasL := repLimbMaskStrict 1441 256 (1 <<< 255))
         rfl rfl huQ0All_lt hq0_sym_chk.1.1.1 hq0_sym_chk.1.1.2 s
-      -- Bound `pHTwos` error and `q0Twos` error
       have hgKum_ok :
           (sumAbsTwos256CPS 720 ksEnd.hhTwos (fun g _ => g)) = true ∧
           (sumAbsTwos256CPS 720 ps.phi0Twos (fun g _ => g)) = true ∧
@@ -4109,18 +4425,32 @@ lemma finalizeOuterSeedFromKummer_sound (s : ℝ) :
            let uDiff0 := (diff0 + ctx.bias721) &&& ctx.mask721
            swarSumAbsCPS ctx.spec721 uDiff0 (fun g _ => g)) = true := by
         have hfg := hguard
-        rw [← hst0_eq, finalizeOuterSeedFromKummer_guardOk] at hfg
+        rw [← hst0_eq, finalizeOuterSeedFromKummer_eq] at hfg
         dsimp only at hfg
         simp only [Bool.and_eq_true] at hfg
-        exact ⟨hfg.1.1.1.1.1.1.1.2, hfg.1.1.1.1.1.1.2, hfg.1.1.1.1.1.2, hfg.1.1.1.1.2,
-          hfg.1.1.1.2, hfg.1.1.2, hfg.2⟩
+        refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+        · rw [sumAbsTwosOuterCPS_eta]; exact hfg.1.1.1.1.1.1.1.2
+        · rw [sumAbsTwosOuterCPS_eta]; exact hfg.1.1.1.1.1.1.2
+        · rw [convOuterSeedCPS_eta]; exact hfg.1.1.1.1.1.2
+        · rw [sumAbsTwosOuterCPS_eta]; exact hfg.1.1.1.1.2
+        · rw [convOuterSeedCPS_eta]; exact hfg.1.1.1.2
+        · rw [swarSumAbsCPS_eta]; exact hfg.1.1.2
+        · dsimp only
+          have hdot_r : dotRow80ToScaled721CPS ctx.mod721 ctx.mask721 ctx.rep633_80_1 ctx.rep633_256_190
+              ctx.exp80To256 (uePackedRows36.headD 0) ctx.veRows80 (fun _ r => r) =
+              (dotRow80ToScaled721CPS ctx.mod721 ctx.mask721 ctx.rep633_80_1 ctx.rep633_256_190
+                ctx.exp80To256 (uePackedRows36.headD 0) ctx.veRows80 (fun g r => (g, r))).2 := by
+            rw [dotRowOuterCPS_eta]
+          rw [hdot_r, swarSumAbsCPS_eta]
+          exact hfg.2
       set w1HhFinal := sumAbsTwos256CPS 720 ksEnd.hhTwos (fun _ w => w)
       set w1Phi0 := sumAbsTwos256CPS 720 ps.phi0Twos (fun _ w => w)
       set w1PH := sumAbsTwos256CPS mpH pHTwos (fun _ w => w)
       have hsum_hh : sumAbsTwos256CPS 720 ksEnd.hhTwos (fun g w => (g, w)) = (true, w1HhFinal) := by
         have h := hgKum_ok.1
         have : sumAbsTwos256CPS 720 ksEnd.hhTwos (fun g w => (g, w)) =
-            (sumAbsTwos256CPS 720 ksEnd.hhTwos (fun g _ => g), w1HhFinal) := rfl
+            (sumAbsTwos256CPS 720 ksEnd.hhTwos (fun g _ => g), w1HhFinal) := by
+          rw [sumAbsTwosOuterCPS_eta]
         rw [h] at this; exact this
       rw [sumAbsTwosOuter_sound 720 _ (by decide) (by decide)] at hsum_hh
       obtain ⟨hgHh_tot, hw1Hh_tot⟩ := Prod.mk.injEq _ _ _ _ |>.mp hsum_hh
@@ -4131,7 +4461,8 @@ lemma finalizeOuterSeedFromKummer_sound (s : ℝ) :
       have hsum_phi0 : sumAbsTwos256CPS 720 ps.phi0Twos (fun g w => (g, w)) = (true, w1Phi0) := by
         have h := hgKum_ok.2.1
         have : sumAbsTwos256CPS 720 ps.phi0Twos (fun g w => (g, w)) =
-            (sumAbsTwos256CPS 720 ps.phi0Twos (fun g _ => g), w1Phi0) := rfl
+            (sumAbsTwos256CPS 720 ps.phi0Twos (fun g _ => g), w1Phi0) := by
+          rw [sumAbsTwosOuterCPS_eta]
         rw [h] at this; exact this
       rw [sumAbsTwosOuter_sound 720 _ (by decide) (by decide)] at hsum_phi0
       obtain ⟨hgPhi0_tot, hw1Phi0_tot⟩ := Prod.mk.injEq _ _ _ _ |>.mp hsum_phi0
@@ -4142,13 +4473,20 @@ lemma finalizeOuterSeedFromKummer_sound (s : ℝ) :
       have hw1PH_prod_lt : w1Phi0 * w1HhFinal < 2 ^ 254 := by
         have h1 := hchk
         simp only [Bool.and_eq_true, decide_eq_true_eq] at h1
-        have h2 := h1.1.1.1.1.1.1.1.1.2
-        simpa [Nat.shiftLeft_eq] using h2
+        have h2 := h1.1.1.1.1.1.1.1.2
+        have hw1Phi0_eq : (sumAbsTwos256CPS 720 ps.phi0Twos (fun g w => (g, w))).2 = w1Phi0 := by
+          dsimp only [w1Phi0]; rw [sumAbsTwosOuterCPS_eta]
+        have hw1Hh_eq : (sumAbsTwos256CPS 720 ksEnd.hhTwos (fun g w => (g, w))).2 = w1HhFinal := by
+          dsimp only [w1HhFinal]; rw [sumAbsTwosOuterCPS_eta]
+        rw [hw1Phi0_eq, hw1Hh_eq, Nat.shiftLeft_eq, one_mul] at h2
+        exact h2
       have hconvPH := convOuterSeed_eval_bound ps.phi0Twos 720 ksEnd.hhTwos 720 720 false 1
         (by decide) (by decide) (by decide) (by decide) (by decide)
         (ca_bd_of_swar_sum ps.phi0Twos 720 ksEnd.hhTwos 720 false (by decide) (by decide)
           hgPhi0_tot hgHh_tot (by rwa [hw1Phi0_tot, hw1Hh_tot]))
-        hgKum_ok.2.2.1 s
+        (by
+          have h := hgKum_ok.2.2.1
+          rw [convOuterSeedCPS_eta] at h ⊢; exact h) s
       have hphi_err : ‖evalLaurentOuterC 720 (unbiasTwosOuter 720 ps.phi0Twos) s -
             (Real.exp (-(outerPeriodicShift s) ^ 2 / 2) : ℂ)‖ ≤ (ps.errPhi0 : ℝ) / (2 : ℝ) ^ 112 :=
         hps_sound.2.1
@@ -4160,7 +4498,12 @@ lemma finalizeOuterSeedFromKummer_sound (s : ℝ) :
         have hconv_err : ‖evalLaurentOuterC 720 (unbiasTwosOuter 720 pHTwos) s -
               evalLaurentOuterC 720 (unbiasTwosOuter 720 ps.phi0Twos) s *
                 evalLaurentOuterC 720 (unbiasTwosOuter 720 ksEnd.hhTwos) s‖ ≤ (epH : ℝ) / (2 : ℝ) ^ 112 := by
-          simpa [pHTwos, epH] using hconvPH
+          have ho : pHTwos = (convOuterSeedCPS ps.phi0Twos 720 ksEnd.hhTwos 720 720 false 1 (fun g o _ e => (g, o, e))).2.1 := by
+            dsimp only [pHTwos]; conv_rhs => rw [convOuterSeedCPS_eta]
+          have he : epH = (convOuterSeedCPS ps.phi0Twos 720 ksEnd.hhTwos 720 720 false 1 (fun g o _ e => (g, o, e))).2.2 := by
+            dsimp only [epH]; conv_rhs => rw [convOuterSeedCPS_eta]
+          rw [ho, he]
+          simpa using hconvPH
         have hprod : ‖evalLaurentOuterC 720 (unbiasTwosOuter 720 ps.phi0Twos) s *
               evalLaurentOuterC 720 (unbiasTwosOuter 720 ksEnd.hhTwos) s -
               ((Real.exp (-(outerPeriodicShift s) ^ 2 / 2) *
@@ -4205,8 +4548,8 @@ lemma finalizeOuterSeedFromKummer_sound (s : ℝ) :
           have hdiv : ((ps.errPhi0 * w1HhFinal + (w1Phi0 + ps.errPhi0) * ksEnd.errHh : ℕ) : ℝ) / (sf : ℝ) ≤
               (((ps.errPhi0 * w1HhFinal + (w1Phi0 + ps.errPhi0) * ksEnd.errHh + sf - 1) / sf : ℕ) : ℝ) := by
             rw [div_le_iff₀ (by positivity : (0 : ℝ) < (sf : ℝ))]
-            exact_mod_cast le_div_ceil_mul _ sf (by dsimp [sf]; positivity)
-          dsimp [errPH]
+            exact_mod_cast le_div_ceil_mul _ sf (by dsimp only [sf]; positivity)
+          dsimp only [errPH]
           push_cast at hdiv ⊢
           rw [← hsf_eq]
           linarith
@@ -4215,7 +4558,8 @@ lemma finalizeOuterSeedFromKummer_sound (s : ℝ) :
       have hsum_ph : sumAbsTwos256CPS 720 pHTwos (fun g w => (g, w)) = (true, w1PH) := by
         have h := hgKum_ok.2.2.2.1
         have : sumAbsTwos256CPS 720 pHTwos (fun g w => (g, w)) =
-            (sumAbsTwos256CPS mpH pHTwos (fun g _ => g), w1PH) := by simp [w1PH, hmpH_eq]
+            (sumAbsTwos256CPS mpH pHTwos (fun g _ => g), w1PH) := by
+          dsimp only [w1PH]; rw [← hmpH_eq, sumAbsTwosOuterCPS_eta]
         rw [h] at this; exact this
       rw [sumAbsTwosOuter_sound 720 _ (by decide) (by decide)] at hsum_ph
       obtain ⟨hgPH_tot, hw1PH_tot⟩ := Prod.mk.injEq _ _ _ _ |>.mp hsum_ph
@@ -4229,15 +4573,20 @@ lemma finalizeOuterSeedFromKummer_sound (s : ℝ) :
       have hw1Q0_prod_lt : ctx.w1DU * w1PH < 2 ^ 254 := by
         have h1 := hchk
         simp only [Bool.and_eq_true, decide_eq_true_eq] at h1
-        have h2 := h1.1.1.1.1.1.1.2
-        simpa [Nat.shiftLeft_eq] using h2
+        have h2 := h1.1.1.1.1.1.2
+        have hw1PH_eq : (sumAbsTwos256CPS mpH pHTwos (fun g w => (g, w))).2 = w1PH := by
+          dsimp only [w1PH]; rw [sumAbsTwosOuterCPS_eta]
+        rw [hw1PH_eq, Nat.shiftLeft_eq, one_mul] at h2
+        exact h2
       have hconvQ0 := convOuterSeed_eval_bound ctx.dU65 32 pHTwos mpH 720 false 1
         (by decide) (by rw [hmpH_eq]; decide) (by decide)
         (by rw [hmpH_eq]; decide) (by rw [hmpH_eq]; decide)
         (ca_bd_of_swar_sum ctx.dU65 32 pHTwos mpH false (by decide) (by rw [hmpH_eq]; decide)
           hdu_guard.1 (by simpa [hmpH_eq] using hgPH_tot)
           (by rw [hdu_guard.2]; simpa [hmpH_eq, hw1PH_tot] using hw1Q0_prod_lt))
-        hgKum_ok.2.2.2.2.1 s
+        (by
+          have h := hgKum_ok.2.2.2.2.1
+          rw [convOuterSeedCPS_eta] at h ⊢; exact h) s
       have hdu := outerDUSpec_eval s
       set errQ0U := (ctx.uQErr * w1PH + (ctx.w1DU + ctx.uQErr) * errPH + sf - 1) / sf + eq0
       have hq0_err : ‖evalLaurentOuterC 720 uQ0All s -
@@ -4247,7 +4596,14 @@ lemma finalizeOuterSeedFromKummer_sound (s : ℝ) :
         have hconv_err : ‖evalLaurentOuterC 720 uQ0All s -
               evalLaurentOuterC 32 (unbiasTwosOuter 32 ctx.dU65) s *
                 evalLaurentOuterC 720 (unbiasTwosOuter 720 pHTwos) s‖ ≤ (eq0 : ℝ) / (2 : ℝ) ^ 112 := by
-          simpa [uQ0All, q0Twos, eq0, unbiasTwosOuter, ctx, mkOuterRecContext, hmpH_eq] using hconvQ0
+          have ho : q0Twos = (convOuterSeedCPS ctx.dU65 32 pHTwos mpH 720 false 1 (fun g o _ e => (g, o, e))).2.1 := by
+            dsimp only [q0Twos]; conv_rhs => rw [convOuterSeedCPS_eta]
+          have he : eq0 = (convOuterSeedCPS ctx.dU65 32 pHTwos mpH 720 false 1 (fun g o _ e => (g, o, e))).2.2 := by
+            dsimp only [eq0]; conv_rhs => rw [convOuterSeedCPS_eta]
+          have huQ_eq : uQ0All = unbiasTwosOuter 720 q0Twos := by
+            dsimp only [uQ0All, unbiasTwosOuter, ctx, mkOuterRecContext]; rfl
+          rw [huQ_eq, ho, he]
+          simpa [hmpH_eq] using hconvQ0
         have hdu_unb : unbiasTwosOuter 32 ctx.dU65 =
             (ctx.dU65 + repLimbMaskStrict 65 256 (1 <<< 254)) &&& ((1 <<< (65 * 256)) - 1) := rfl
         rw [hdu_unb] at hconv_err
@@ -4270,7 +4626,7 @@ lemma finalizeOuterSeedFromKummer_sound (s : ℝ) :
           have hsub : A * B - a * b = (A - a) * B + a * (B - b) := by ring
           have hab_eq : Complex.I * ((outerPeriodicShift s * (Real.exp (-(outerPeriodicShift s) ^ 2 / 2) *
               kummerHornerTail (outerPeriodicShift s) 60) : ℝ) : ℂ) = a * b := by
-            dsimp [a, b]; push_cast; ring
+            dsimp only [a, b]; push_cast; ring
           rw [hab_eq, hsub]
           refine (norm_add_le _ _).trans (add_le_add ?_ ?_)
           · rw [norm_mul]
@@ -4298,9 +4654,9 @@ lemma finalizeOuterSeedFromKummer_sound (s : ℝ) :
               (eq0 : ℝ) / (2 : ℝ) ^ 112 ≤ (errQ0U : ℝ) / (2 : ℝ) ^ 112 := by
           have hdiv : ((ctx.uQErr * w1PH + (ctx.w1DU + ctx.uQErr) * errPH : ℕ) : ℝ) / (sf : ℝ) ≤
               (((ctx.uQErr * w1PH + (ctx.w1DU + ctx.uQErr) * errPH + sf - 1) / sf : ℕ) : ℝ) := by
-            rw [div_le_iff₀ (by positivity : (0 : ℝ) < (sf : ℝ))]
-            exact_mod_cast le_div_ceil_mul _ sf (by dsimp [sf]; positivity)
-          dsimp [errQ0U]
+            rw [div_le_iff₀ (by rw [hsf_eq]; positivity : (0 : ℝ) < (sf : ℝ))]
+            exact_mod_cast le_div_ceil_mul _ sf (by dsimp only [sf]; decide)
+          dsimp only [errQ0U]
           push_cast at hdiv ⊢
           rw [← hsf_eq]
           linarith
@@ -4350,11 +4706,12 @@ lemma finalizeOuterSeedFromKummer_sound (s : ℝ) :
                 rw [show (m + 1) * 256 = 256 + m * 256 by ring, pow_add,
                   ← Nat.div_div_eq_div_mul,
                   show (2 ^ 254 + 2 ^ 256 * (uQ0All / 2 ^ (721 * 256))) / 2 ^ 256 =
-                    uQ0All / 2 ^ (721 * 256) by omega],
+                    uQ0All / 2 ^ (721 * 256) by
+                    rw [Nat.add_mul_div_left _ _ (by positivity), Nat.div_eq_of_lt (by decide), zero_add]],
               Nat.div_div_eq_div_mul, ← pow_add,
               show 721 * 256 + m * 256 = (720 + (m + 1)) * 256 by ring]
       have hQ0Sin_le : |Q0Sin| ≤ (w1Q0Pos : ℝ) / (2 : ℝ) ^ 112 := by
-        dsimp [Q0Sin, w1Q0Pos]
+        dsimp only [Q0Sin, w1Q0Pos]
         refine (Finset.abs_sum_le_sum_abs _ _).trans ?_
         have h1 : ∀ n ∈ Finset.Icc 1 720,
             |(2 * (biasedLimbOuter uQ0All (720 + n) : ℝ) / (2 : ℝ) ^ 112) * Real.sin ((n : ℝ) * (s / 4))| ≤
@@ -4364,14 +4721,14 @@ lemma finalizeOuterSeedFromKummer_sound (s : ℝ) :
           rw [abs_mul, abs_div, abs_mul, abs_of_nonneg (by positivity : (0 : ℝ) ≤ (2 : ℝ) ^ 112),
             abs_of_nonneg (by norm_num : (0 : ℝ) ≤ 2)]
           have hsin : |Real.sin ((n : ℝ) * (s / 4))| ≤ 1 := Real.abs_sin_le_one _
-          have hlimb := hsumQ0Pos_eq.2 n (by omega)
-          rw [if_neg (by omega)] at hlimb
+          have hlimb := hsumQ0Pos_eq.2 n (by omega_safe)
+          rw [if_neg (by omega_safe)] at hlimb
           rw [← hlimb, ← Int.cast_abs, Int.abs_eq_natAbs]
           exact mul_le_of_le_one_right (by positivity) hsin
         refine (Finset.sum_le_sum h1).trans ?_
         rw [← Finset.sum_div, ← Finset.mul_sum]
         have hsub : Finset.Icc 1 720 ⊆ Finset.range 721 := by
-          intro n hn; rw [Finset.mem_Icc] at hn; rw [Finset.mem_range]; omega
+          intro n hn; rw [Finset.mem_Icc] at hn; rw [Finset.mem_range]; omega_safe
         have hsum_le : (∑ n ∈ Finset.Icc 1 720, ((biasedLimbOuter uQ0Pos n).natAbs : ℝ)) ≤
             (sumQ0Pos : ℝ) := by
           rw [hsumQ0Pos_eq.1, Nat.cast_sum]
@@ -4400,10 +4757,10 @@ lemma finalizeOuterSeedFromKummer_sound (s : ℝ) :
             exact h)
         -- `uQ0Pos < 2^(721*256)`
         have huQ0Pos_lt : uQ0Pos < 2 ^ (721 * 256) := by
-          dsimp [uQ0Pos]
+          dsimp only [uQ0Pos]
           have h1 : uQ0All >>> (721 * 256) < 2 ^ (720 * 256) := by
             rw [Nat.shiftRight_eq_div_pow, Nat.div_lt_iff_lt_mul (by positivity)]
-            exact lt_of_lt_of_le huQ0All_lt (by rw [← pow_add]; exact Nat.pow_le_pow_right (by decide) (by omega))
+            exact lt_of_lt_of_le huQ0All_lt (by rw [← pow_add]; exact Nat.pow_le_pow_right (by decide) (by omega_safe))
           rw [Nat.shiftLeft_eq, one_mul, Nat.shiftLeft_eq]
           calc 2 ^ 254 + (uQ0All >>> (721 * 256)) * 2 ^ 256
               < 2 ^ 256 + (2 ^ (720 * 256) - 1) * 2 ^ 256 := by
@@ -4411,40 +4768,41 @@ lemma finalizeOuterSeedFromKummer_sound (s : ℝ) :
                 nlinarith [show (2 ^ 254 : ℕ) < 2 ^ 256 by decide]
             _ = 2 ^ (721 * 256) := by
                 rw [Nat.sub_mul, one_mul, ← pow_add, show 720 * 256 + 256 = 721 * 256 by ring]
-                omega
+                exact Nat.add_sub_of_le (Nat.pow_le_pow_right (by decide) (by decide))
         have huQ0Pos_eq : (uQ0Pos : ℤ) =
             ∑ n ∈ Finset.range 721, (natLimb 256 uQ0Pos n : ℤ) * ((2 ^ 256 : ℕ) : ℤ) ^ n := by
           exact_mod_cast nat_eq_sum_natLimb 256 721 uQ0Pos huQ0Pos_lt
         have hbias721_eq : ctx.bias721 = ∑ n ∈ Finset.range 721, (2 ^ 254) * (2 ^ 256) ^ n := by
-          dsimp [ctx, mkOuterRecContext]
+          dsimp only [ctx, mkOuterRecContext]
           rw [show (1 <<< 254 : ℕ) = 2 ^ 254 by decide]
           exact repLimbMaskStrict_eq_sum 721 256 (2 ^ 254) (by decide) (by decide)
         have hbias721_lt : ctx.bias721 < 2 ^ (721 * 256) := by
           rw [hbias721_eq]
           exact sum_lt_pow_mul 256 721 _ (fun _ _ => by decide)
         have hmod721_eq : ctx.mod721 = 2 ^ (721 * 256) := by
-          dsimp [ctx, mkOuterRecContext]; rw [Nat.shiftLeft_eq, one_mul]
+          dsimp only [ctx, mkOuterRecContext]; rw [Nat.shiftLeft_eq, one_mul]
         have hmask721_eq : ctx.mask721 = 2 ^ (721 * 256) - 1 := by
-          dsimp [ctx, mkOuterRecContext]; rw [Nat.shiftLeft_eq, one_mul]
+          dsimp only [ctx, mkOuterRecContext]; rw [Nat.shiftLeft_eq, one_mul]
         have hq0Pos_dvd : ((2 ^ (721 * 256) : ℕ) : ℤ) ∣
             ((q0PosTwos : ℤ) - ∑ n ∈ Finset.range 721,
               biasedLimbOuter uQ0Pos n * ((2 ^ 256 : ℕ) : ℤ) ^ n) := by
           have hsub : q0PosTwos = (uQ0Pos + 2 ^ (721 * 256) - ctx.bias721) % 2 ^ (721 * 256) := by
-            dsimp [q0PosTwos]; rw [hmod721_eq, hmask721_eq, nat_and_two_pow_sub_one]
+            dsimp only [q0PosTwos]; rw [hmod721_eq, hmask721_eq, nat_and_two_pow_sub_one]
           rw [hsub, Int.natCast_emod]
           have h1 : ((uQ0Pos + 2 ^ (721 * 256) - ctx.bias721 : ℕ) : ℤ) =
-              (uQ0Pos : ℤ) + ((2 ^ (721 * 256) : ℕ) : ℤ) - (ctx.bias721 : ℤ) := by omega
+              (uQ0Pos : ℤ) + ((2 ^ (721 * 256) : ℕ) : ℤ) - (ctx.bias721 : ℤ) := by
+            rw [Nat.cast_sub (le_trans (le_of_lt hbias721_lt) (Nat.le_add_left _ _)), Nat.cast_add]
           rw [h1]
           have h2 : (uQ0Pos : ℤ) - (ctx.bias721 : ℤ) =
               ∑ n ∈ Finset.range 721, biasedLimbOuter uQ0Pos n * ((2 ^ 256 : ℕ) : ℤ) ^ n := by
             rw [huQ0Pos_eq, hbias721_eq, Nat.cast_sum, ← Finset.sum_sub_distrib]
             refine Finset.sum_congr rfl fun n _ => ?_
-            dsimp [biasedLimbOuter]; push_cast; ring
+            dsimp only [biasedLimbOuter]; push_cast; ring
           rw [← h2]
-          refine Int.dvd_sub_of_emod_eq ?_
+          refine int_dvd_sub_of_emod_eq ?_
           rw [show (uQ0Pos : ℤ) + ((2 ^ (721 * 256) : ℕ) : ℤ) - (ctx.bias721 : ℤ) =
               ((uQ0Pos : ℤ) - (ctx.bias721 : ℤ)) + ((2 ^ (721 * 256) : ℕ) : ℤ) by ring,
-            Int.add_emod_self]
+            Int.add_emod_right]
         -- Define target signed limbs `dLimb n` of `uDiff0`
         set gCoeff : ℕ → ℤ := fun n =>
           if n < 633 then (∑ q ∈ Finset.range 104,
@@ -4461,10 +4819,8 @@ lemma finalizeOuterSeedFromKummer_sound (s : ℝ) :
             have hmod : ((g0Scaled + ctx.bias721) &&& ctx.mask721) =
                 (g0Scaled + ctx.bias721) % 2 ^ (721 * 256) := by
               rw [hmask721_eq, nat_and_two_pow_sub_one]
-            rw [hmod, Int.natCast_emod]
-            refine Int.dvd_sub_of_emod_eq ?_
-            have := Int.emod_self (2 ^ (721 * 256) : ℤ)
-            omega
+            rw [hmod, Int.natCast_emod, sub_sub, ← Nat.cast_add]
+            exact int_dvd_sub_of_emod_eq (Int.emod_emod _ _)
           have hg0_sum : (((g0Scaled + ctx.bias721) &&& ctx.mask721 : ℕ) : ℤ) - (ctx.bias721 : ℤ) =
               ∑ n ∈ Finset.range 721, gCoeff n * ((2 ^ 256 : ℕ) : ℤ) ^ n := by
             have hlt : (g0Scaled + ctx.bias721) &&& ctx.mask721 < 2 ^ (721 * 256) := by
@@ -4477,7 +4833,7 @@ lemma finalizeOuterSeedFromKummer_sound (s : ℝ) :
             refine Finset.sum_congr rfl fun n hn => ?_
             rw [Finset.mem_range] at hn
             have hc := hdot_coeff n hn
-            dsimp [biasedLimbOuter, gCoeff] at hc ⊢
+            dsimp only [biasedLimbOuter, gCoeff] at hc ⊢
             push_cast at hc ⊢
             linear_combination ((2 ^ 256 : ℕ) : ℤ) ^ n * hc
           have hsub_eq : (g0Scaled : ℤ) - ∑ n ∈ Finset.range 721, gCoeff n * ((2 ^ 256 : ℕ) : ℤ) ^ n =
@@ -4495,7 +4851,7 @@ lemma finalizeOuterSeedFromKummer_sound (s : ℝ) :
                 (fun _ _ => Nat.zero_le _) (Finset.mem_range.mpr hn)
             rw [Int.abs_eq_natAbs]; exact_mod_cast h1
           have hg_le : |gCoeff n| ≤ 104 * (2 ^ 35 * 2 ^ 35) * 2 ^ 112 := by
-            dsimp [gCoeff]
+            dsimp only [gCoeff]
             split_ifs
             · rw [abs_mul, abs_of_nonneg (by positivity)]
               have hsum : |∑ q ∈ Finset.range 104,
@@ -4510,11 +4866,11 @@ lemma finalizeOuterSeedFromKummer_sound (s : ℝ) :
                   have hb1 : |packed36Coeff (uePackedRows36.headD 0) q| ≤ (2 ^ 35 : ℤ) := by
                     rw [packedCoeff_eq_natLimb, abs_le]
                     have := natLimb_lt 36 (uePackedRows36.headD 0) q
-                    omega
+                    omega_safe
                   have hb2 : |packed36Coeff (vePackedCols36.getD n 0) q| ≤ (2 ^ 35 : ℤ) := by
                     rw [packedCoeff_eq_natLimb, abs_le]
                     have := natLimb_lt 36 (vePackedCols36.getD n 0) q
-                    omega
+                    omega_safe
                   exact mul_le_mul hb1 hb2 (abs_nonneg _) (by positivity)
                 exact (Finset.sum_le_sum hterm).trans (by simp)
               gcongr
@@ -4527,13 +4883,13 @@ lemma finalizeOuterSeedFromKummer_sound (s : ℝ) :
               have := hsv_ok.2; rw [Nat.shiftLeft_eq, one_mul] at this; exact_mod_cast this
             nlinarith
           have h2 := abs_sub (2 * (sc0Lo : ℤ) * biasedLimbOuter uQ0Pos n) (gCoeff n)
-          dsimp [dLimb]
+          dsimp only [dLimb]
           linarith [show (2 * (2 ^ 65 : ℤ) * 2 ^ 120 + 104 * (2 ^ 35 * 2 ^ 35) * 2 ^ 112 : ℤ) < 2 ^ 254 by norm_num]
         -- Hence `uDiff0` has exact limbs `dLimb n + 2^254`
         have huDiff0_limbs : ∀ n < 721, biasedLimbOuter uDiff0 n = dLimb n := by
           set cVal : ℕ → ℕ := fun n => (dLimb n + (2 ^ 254 : ℤ)).toNat
           have hc_lt : ∀ n < 721, cVal n < 2 ^ 256 := by
-            intro n hn; have := abs_lt.mp (hd_bound n hn); dsimp [cVal]; omega
+            intro n hn; have := abs_lt.mp (hd_bound n hn); dsimp only [cVal]; omega_safe
           have htarget_lt : ∑ n ∈ Finset.range 721, cVal n * (2 ^ 256) ^ n < 2 ^ (721 * 256) :=
             sum_lt_pow_mul 256 721 cVal hc_lt
           have hsum_eq : (∑ n ∈ Finset.range 721, (cVal n : ℤ) * ((2 ^ 256 : ℕ) : ℤ) ^ n) =
@@ -4542,8 +4898,8 @@ lemma finalizeOuterSeedFromKummer_sound (s : ℝ) :
             refine Finset.sum_congr rfl fun n hn => ?_
             rw [Finset.mem_range] at hn
             have := abs_lt.mp (hd_bound n hn)
-            dsimp [cVal]
-            rw [Int.toNat_of_nonneg (by omega)]
+            dsimp only [cVal]
+            rw [Int.toNat_of_nonneg (by omega_safe)]
             push_cast; ring
           have huDiff0_mod : ((uDiff0 : ℤ)) ≡
               ∑ n ∈ Finset.range 721, (cVal n : ℤ) * ((2 ^ 256 : ℕ) : ℤ) ^ n
@@ -4552,7 +4908,7 @@ lemma finalizeOuterSeedFromKummer_sound (s : ℝ) :
                 ((scaledQ0 : ℤ) + (ctx.mod721 : ℤ) - (g0Scaled : ℤ) + (ctx.bias721 : ℤ))
                 [ZMOD ((2 ^ (721 * 256) : ℕ) : ℤ)] := by
               have h1 : uDiff0 = ((scaledQ0 + (ctx.mod721 - g0Scaled)) % 2 ^ (721 * 256) + ctx.bias721) % 2 ^ (721 * 256) := by
-                dsimp [uDiff0, diff0]; rw [hmask721_eq, nat_and_two_pow_sub_one, nat_and_two_pow_sub_one]
+                dsimp only [uDiff0, diff0]; rw [hmask721_eq, nat_and_two_pow_sub_one, nat_and_two_pow_sub_one]
               have hg_lt : g0Scaled ≤ ctx.mod721 := by
                 rw [hmod721_eq]
                 exact le_of_lt (dotRowToScaledOuterCPS_lt (uePackedRows36.headD 0) ctx.veRows80)
@@ -4564,7 +4920,7 @@ lemma finalizeOuterSeedFromKummer_sound (s : ℝ) :
                   biasedLimbOuter uQ0Pos n * ((2 ^ 256 : ℕ) : ℤ) ^ n
                 [ZMOD ((2 ^ (721 * 256) : ℕ) : ℤ)] := by
               have h1 : scaledQ0 = (q0PosTwos * (2 * sc0Lo)) % 2 ^ (721 * 256) := by
-                dsimp [scaledQ0]; rw [hmask721_eq, nat_and_two_pow_sub_one]
+                dsimp only [scaledQ0]; rw [hmask721_eq, nat_and_two_pow_sub_one]
               rw [h1, Int.natCast_emod]
               refine Int.ModEq.trans (Int.mod_modEq _ _) ?_
               push_cast
@@ -4588,15 +4944,15 @@ lemma finalizeOuterSeedFromKummer_sound (s : ℝ) :
             refine hu_eq.trans (h0.trans ?_)
             rw [hsum_eq, Finset.mul_sum, ← Finset.sum_sub_distrib]
             refine Int.ModEq.of_eq ?_
-            congr 1; refine Finset.sum_congr rfl fun n _ => ?_; dsimp [dLimb]; ring
+            congr 1; refine Finset.sum_congr rfl fun n _ => ?_; dsimp only [dLimb]; ring
           have huDiff0_lt : uDiff0 < 2 ^ (721 * 256) := by
-            dsimp [uDiff0]; rw [hmask721_eq, nat_and_two_pow_sub_one]; exact Nat.mod_lt _ (by positivity)
+            dsimp only [uDiff0]; rw [hmask721_eq, nat_and_two_pow_sub_one]; exact Nat.mod_lt _ (by positivity)
           have huDiff0_eq : uDiff0 = ∑ n ∈ Finset.range 721, cVal n * (2 ^ 256) ^ n :=
             nat_eq_of_zmodEq_lt huDiff0_mod huDiff0_lt htarget_lt
           intro n hn
           rw [biasedLimbOuter, huDiff0_eq, natLimb_sum_of_lt 256 721 cVal hc_lt n hn]
           have := abs_lt.mp (hd_bound n hn)
-          dsimp [cVal]; rw [Int.toNat_of_nonneg (by omega)]; ring
+          dsimp only [cVal]; rw [Int.toNat_of_nonneg (by omega_safe)]; ring
         -- Now compute `(sc0Lo / 2^64) * Q0Sin - outerApproxProfile 0 s`
         have houter0 : outerApproxProfile 0 s =
             ∑ n ∈ Finset.Icc 1 632, outerEvenMatrix 0 n * Real.sin ((n : ℝ) * (s / 4)) := by
@@ -4604,7 +4960,7 @@ lemma finalizeOuterSeedFromKummer_sound (s : ℝ) :
           simp
         have hgCoeff_eq : ∀ n < 633, (gCoeff n : ℝ) / (2 : ℝ) ^ 176 = outerEvenMatrix 0 n := by
           intro n hn
-          dsimp [gCoeff, outerEvenMatrix, outerUeCoeff, outerVeCoeff]
+          dsimp only [gCoeff, outerEvenMatrix, outerUeCoeff, outerVeCoeff]
           rw [if_pos hn]
           have hhead : uePackedRows36.getD 0 0 = uePackedRows36.headD 0 := by cases uePackedRows36 <;> rfl
           rw [hhead]
@@ -4617,21 +4973,21 @@ lemma finalizeOuterSeedFromKummer_sound (s : ℝ) :
             ∑ n ∈ Finset.Icc 1 720, ((dLimb n : ℝ) / (2 : ℝ) ^ 176) * Real.sin ((n : ℝ) * (s / 4)) := by
           rw [houter0]
           have hsplit : Finset.Icc 1 720 = Finset.Icc 1 632 ∪ Finset.Icc 633 720 := by
-            ext x; simp only [Finset.mem_Icc, Finset.mem_union]; omega
+            ext x; simp only [Finset.mem_Icc, Finset.mem_union]; omega_safe
           have hdisj : Disjoint (Finset.Icc 1 632) (Finset.Icc 633 720) := by
-            rw [Finset.disjoint_left]; intro x h1 h2; rw [Finset.mem_Icc] at h1 h2; omega
+            rw [Finset.disjoint_left]; intro x h1 h2; rw [Finset.mem_Icc] at h1 h2; omega_safe
           rw [hsplit, Finset.sum_union hdisj]
-          dsimp [Q0Sin]
+          dsimp only [Q0Sin]
           rw [Finset.mul_sum, hsplit, Finset.sum_union hdisj]
           have h1 : ∀ n ∈ Finset.Icc 1 632,
               (sc0Lo : ℝ) / (2 : ℝ) ^ 64 * ((2 * (biasedLimbOuter uQ0All (720 + n) : ℝ) / (2 : ℝ) ^ 112) *
                 Real.sin ((n : ℝ) * (s / 4))) - outerEvenMatrix 0 n * Real.sin ((n : ℝ) * (s / 4)) =
               ((dLimb n : ℝ) / (2 : ℝ) ^ 176) * Real.sin ((n : ℝ) * (s / 4)) := by
             intro n hn; rw [Finset.mem_Icc] at hn
-            have hlimb := hsumQ0Pos_eq.2 n (by omega)
-            rw [if_neg (by omega)] at hlimb
-            rw [← hlimb, ← hgCoeff_eq n (by omega)]
-            dsimp [dLimb]; push_cast
+            have hlimb := hsumQ0Pos_eq.2 n (by omega_safe)
+            rw [if_neg (by omega_safe)] at hlimb
+            rw [← hlimb, ← hgCoeff_eq n (by omega_safe)]
+            dsimp only [dLimb]; push_cast
             have h176 : (2 : ℝ) ^ 176 = (2 : ℝ) ^ 64 * (2 : ℝ) ^ 112 := by norm_num
             rw [h176]; ring
           have h2 : ∀ n ∈ Finset.Icc 633 720,
@@ -4639,10 +4995,10 @@ lemma finalizeOuterSeedFromKummer_sound (s : ℝ) :
                 Real.sin ((n : ℝ) * (s / 4))) =
               ((dLimb n : ℝ) / (2 : ℝ) ^ 176) * Real.sin ((n : ℝ) * (s / 4)) := by
             intro n hn; rw [Finset.mem_Icc] at hn
-            have hlimb := hsumQ0Pos_eq.2 n (by omega)
-            rw [if_neg (by omega)] at hlimb
+            have hlimb := hsumQ0Pos_eq.2 n (by omega_safe)
+            rw [if_neg (by omega_safe)] at hlimb
             rw [← hlimb]
-            dsimp [dLimb, gCoeff]; rw [if_neg (by omega)]; push_cast
+            dsimp only [dLimb, gCoeff]; rw [if_neg (by omega_safe)]; push_cast
             have h176 : (2 : ℝ) ^ 176 = (2 : ℝ) ^ 64 * (2 : ℝ) ^ 112 := by norm_num
             rw [h176]; ring
           have heq1 : (∑ n ∈ Finset.Icc 1 632,
@@ -4664,12 +5020,12 @@ lemma finalizeOuterSeedFromKummer_sound (s : ℝ) :
               ((biasedLimbOuter uDiff0 n).natAbs : ℝ) / (2 : ℝ) ^ 176 := by
           intro n hn; rw [Finset.mem_Icc] at hn
           rw [abs_mul, abs_div, abs_of_nonneg (by positivity : (0 : ℝ) ≤ (2 : ℝ) ^ 176)]
-          rw [huDiff0_limbs n (by omega), ← Int.cast_abs, Int.abs_eq_natAbs]
+          rw [huDiff0_limbs n (by omega_safe), ← Int.cast_abs, Int.abs_eq_natAbs]
           exact mul_le_of_le_one_right (by positivity) (Real.abs_sin_le_one _)
         refine (Finset.sum_le_sum hterm).trans ?_
         rw [← Finset.sum_div]
         have hsub : Finset.Icc 1 720 ⊆ Finset.range 721 := by
-          intro n hn; rw [Finset.mem_Icc] at hn; rw [Finset.mem_range]; omega
+          intro n hn; rw [Finset.mem_Icc] at hn; rw [Finset.mem_range]; omega_safe
         have hsum_le : (∑ n ∈ Finset.Icc 1 720, ((biasedLimbOuter uDiff0 n).natAbs : ℝ)) ≤
             (svdTail0 : ℝ) := by
           rw [← hsvd_sum, Nat.cast_sum]
@@ -4705,7 +5061,33 @@ lemma finalizeOuterSeedFromKummer_sound (s : ℝ) :
         have h1 : outerCheckpointState0.sumSq64 =
             (((errQ0U * sc0Hi + w1Q0Pos * (sc0Hi - sc0Lo) + svdTail0 + sf - 1) >>> 112) + 20000) *
             (((errQ0U * sc0Hi + w1Q0Pos * (sc0Hi - sc0Lo) + svdTail0 + sf - 1) >>> 112) + 20000) := by
-          rw [← hst0_eq]; rfl
+          rw [← hst0_eq, finalizeOuterSeedFromKummer_eq]
+          dsimp only [errQ0U, w1PH, errPH, w1HhFinal, w1Phi0, epH, eq0, w1Q0Pos, sumQ0Pos,
+            uQ0Pos, uQ0All, q0Twos, pHTwos, mpH, svdTail0, uDiff0, diff0, scaledQ0, q0PosTwos,
+            g0Scaled, sc0Lo, sc0Hi, sf, ctx, ps, ksEnd]
+          have h1' : (sumAbsTwos256CPS 720 ksEnd.hhTwos (fun g w => (g, w))).2 =
+              sumAbsTwos256CPS 720 ksEnd.hhTwos (fun _ w => w) := by rw [sumAbsTwosOuterCPS_eta]
+          have h2' : (sumAbsTwos256CPS 720 ps.phi0Twos (fun g w => (g, w))).2 =
+              sumAbsTwos256CPS 720 ps.phi0Twos (fun _ w => w) := by rw [sumAbsTwosOuterCPS_eta]
+          have h3' : (sumAbsTwos256CPS (convOuterSeedCPS ps.phi0Twos 720 ksEnd.hhTwos 720 720 false 1
+              (fun g r m e => (g, r, m, e))).2.2.1
+              (convOuterSeedCPS ps.phi0Twos 720 ksEnd.hhTwos 720 720 false 1
+              (fun g r m e => (g, r, m, e))).2.1 (fun g w => (g, w))).2 =
+              sumAbsTwos256CPS (convOuterSeedCPS ps.phi0Twos 720 ksEnd.hhTwos 720 720 false 1
+              (fun g r m e => (g, r, m, e))).2.2.1
+              (convOuterSeedCPS ps.phi0Twos 720 ksEnd.hhTwos 720 720 false 1
+              (fun g r m e => (g, r, m, e))).2.1 (fun _ w => w) := by rw [sumAbsTwosOuterCPS_eta]
+          have h4' : ∀ sp u, (swarSumAbsCPS sp u (fun g s => (g, s))).2 =
+              swarSumAbsCPS sp u (fun _ s => s) := fun sp u => by rw [swarSumAbsCPS_eta]
+          have h5' : (dotRow80ToScaled721CPS mkOuterRecContext.mod721 mkOuterRecContext.mask721
+              mkOuterRecContext.rep633_80_1 mkOuterRecContext.rep633_256_190
+              mkOuterRecContext.exp80To256 (uePackedRows36.headD 0) mkOuterRecContext.veRows80
+              (fun g r => (g, r))).2 =
+              dotRow80ToScaled721CPS mkOuterRecContext.mod721 mkOuterRecContext.mask721
+              mkOuterRecContext.rep633_80_1 mkOuterRecContext.rep633_256_190
+              mkOuterRecContext.exp80To256 (uePackedRows36.headD 0) mkOuterRecContext.veRows80
+              (fun _ r => r) := by rw [dotRowOuterCPS_eta]
+          rw [h1', h2', h3', h4', h5', h4']
         rw [h1, Nat.sqrt_eq]
       rw [herr0_eq]
       have hdiv_le : ((errQ0U * sc0Hi + w1Q0Pos * (sc0Hi - sc0Lo) + svdTail0 : ℕ) : ℝ) / (2 : ℝ) ^ 176 ≤
@@ -4862,9 +5244,9 @@ lemma outerScaleBrackets_bounds {j : ℕ} (hj : j < 2944) :
                 push_cast at h2; rw [Nat.shiftLeft_eq, one_mul] at h2; linarith
         | succ i' =>
             simp only [List.length_cons] at hi_lt
-            have h := ih (idx + 1) hver_xs.2 i' (by omega)
+            have h := ih (idx + 1) hver_xs.2 i' (by omega_safe)
             simpa [List.drop_succ_cons, Nat.add_assoc, Nat.add_comm 1 i'] using h
-  simpa using hmem 0 outerScaleBrackets64 hver j (by omega)
+  simpa using hmem 0 outerScaleBrackets64 hver j (by omega_safe)
 
 lemma outerRecStepWitnesses_bounds {k : ℕ} (hk : k < 2942) :
     let (invKp1, cPrev, sqrtKp1Hi, aux1, aux2) := (outerRecStepWitnesses.drop k).headD (0, 0, 0, 0, 0)
@@ -4967,9 +5349,9 @@ lemma outerRecStepWitnesses_bounds {k : ℕ} (hk : k < 2942) :
                 nlinarith [show (2 : ℝ) ^ 40 = ((2 : ℝ) ^ 20) ^ 2 by norm_num]
         | succ i' =>
             simp only [List.length_cons] at hi_lt
-            have h := ih (idx + 1) hver_xs.2 i' (by omega)
+            have h := ih (idx + 1) hver_xs.2 i' (by omega_safe)
             simpa [List.drop_succ_cons, Nat.add_assoc, Nat.add_comm 1 i'] using h
-  simpa using hmem 0 outerRecStepWitnesses hver k (by omega)
+  simpa using hmem 0 outerRecStepWitnesses hver k (by omega_safe)
 
 private lemma list_drop_headD_eq_getD {α : Type} (xs : List α) (idx : ℕ) (d : α) :
     (xs.drop idx).headD d = xs.getD idx d := by
@@ -5000,13 +5382,13 @@ private lemma swarRoundOuter_sound (u : ℕ) (hu_lt : u < 2 ^ (1441 * 256))
   have hu_limbs_lt : ∀ i < 1441, natLimb 256 u i < 2 ^ 255 := by
     intro i hi
     have h := hlimb_bd i hi
-    dsimp [biasedLimbOuter] at h
+    dsimp only [biasedLimbOuter] at h
     rw [abs_lt] at h
-    omega
+    omega_safe
   have hd_lt : ∀ i < 1441, natLimb 256 u i + 2 ^ 111 < 2 ^ 256 := by
-    intro i hi; have := hu_limbs_lt i hi; omega
+    intro i hi; have := hu_limbs_lt i hi; omega_safe
   have hrHalf_eq : ctx.rHalfL = ∑ i ∈ Finset.range 1441, 2 ^ 111 * (2 ^ 256) ^ i := by
-    dsimp [ctx, mkOuterRecContext]
+    dsimp only [ctx, mkOuterRecContext]
     rw [repLimbMaskStrict_eq, show (1 <<< 111 : ℕ) = 2 ^ 111 by decide]
     exact repLimbMask_eq_sum 1441 256 (2 ^ 111) (by decide) (by decide)
   have hu_add : u + ctx.rHalfL =
@@ -5014,44 +5396,44 @@ private lemma swarRoundOuter_sound (u : ℕ) (hu_lt : u < 2 ^ (1441 * 256))
     rw [nat_eq_sum_natLimb 256 1441 u hu_lt, hrHalf_eq, ← Finset.sum_add_distrib]
     refine Finset.sum_congr rfl fun i _ => by ring
   have hkShift_eq : ctx.kShiftL = repLimbMask 1441 256 (2 ^ (256 - 112) - 1) := by
-    dsimp [ctx, mkOuterRecContext]
+    dsimp only [ctx, mkOuterRecContext]
     rw [repLimbMaskStrict_eq, show ((1 <<< 144) - 1 : ℕ) = 2 ^ (256 - 112) - 1 by decide]
   have hsh_eq : sh =
       ∑ i ∈ Finset.range 1441, ((natLimb 256 u i + 2 ^ 111) / 2 ^ 112) * (2 ^ 256) ^ i := by
-    dsimp [sh]
+    dsimp only [sh]
     rw [hu_add, hkShift_eq]
     exact swarParallelShr_eq_sum 1441 256 112 (by decide) (by decide) _ hd_lt
   set q : ℕ → ℕ := fun i => (natLimb 256 u i + 2 ^ 111) / 2 ^ 112
   have hq_lt : ∀ i < 1441, q i < 2 ^ 144 := by
     intro i hi
-    dsimp [q]
+    dsimp only [q]
     rw [Nat.div_lt_iff_lt_mul (by positivity)]
     exact lt_of_lt_of_le (hd_lt i hi) (by decide)
   set cOut : ℕ → ℕ := fun i => q i + (2 ^ 254 - 2 ^ 142)
   have hcOut_lt : ∀ i < 1441, cOut i < 2 ^ 256 := by
-    intro i hi; have := hq_lt i hi; dsimp [cOut]; omega
+    intro i hi; have := hq_lt i hi; dsimp only [cOut]; omega_safe
   have htarget_lt : ∑ i ∈ Finset.range 1441, cOut i * (2 ^ 256) ^ i < 2 ^ (1441 * 256) :=
     sum_lt_pow_mul 256 1441 cOut hcOut_lt
   have hbAfter_eq : ctx.bAfterL = ∑ i ∈ Finset.range 1441, 2 ^ 142 * (2 ^ 256) ^ i := by
-    dsimp [ctx, mkOuterRecContext]
+    dsimp only [ctx, mkOuterRecContext]
     rw [repLimbMaskStrict_eq, show (1 <<< 142 : ℕ) = 2 ^ 142 by decide]
     exact repLimbMask_eq_sum 1441 256 (2 ^ 142) (by decide) (by decide)
   have hbiasL_eq : ctx.biasL = ∑ i ∈ Finset.range 1441, 2 ^ 254 * (2 ^ 256) ^ i := by
-    dsimp [ctx, mkOuterRecContext]
+    dsimp only [ctx, mkOuterRecContext]
     rw [repLimbMaskStrict_eq, show (1 <<< 254 : ℕ) = 2 ^ 254 by decide]
     exact repLimbMask_eq_sum 1441 256 (2 ^ 254) (by decide) (by decide)
   have hbAfter_lt : ctx.bAfterL < 2 ^ (1441 * 256) := by
     rw [hbAfter_eq]; exact sum_lt_pow_mul 256 1441 _ (fun _ _ => by decide)
   have huOut_eq : uOut = ∑ i ∈ Finset.range 1441, cOut i * (2 ^ 256) ^ i := by
     have hmodL : ctx.modL = 2 ^ (1441 * 256) := by
-      dsimp [ctx, mkOuterRecContext]; rw [Nat.shiftLeft_eq, one_mul]
+      dsimp only [ctx, mkOuterRecContext]; rw [Nat.shiftLeft_eq, one_mul]
     have hmaskL : ctx.maskL = 2 ^ (1441 * 256) - 1 := by
-      dsimp [ctx, mkOuterRecContext]; rw [Nat.shiftLeft_eq, one_mul]
+      dsimp only [ctx, mkOuterRecContext]; rw [Nat.shiftLeft_eq, one_mul]
     have huOut_def : uOut = (outTwos + ctx.biasL) % 2 ^ (1441 * 256) := by
-      dsimp [uOut, unbiasTwosOuter, ctx, mkOuterRecContext]
+      dsimp only [uOut, unbiasTwosOuter, ctx, mkOuterRecContext]
       rw [show 2 * 720 + 1 = 1441 from rfl, Nat.shiftLeft_eq, one_mul, nat_and_two_pow_sub_one]
     have hout_def : outTwos = (sh + 2 ^ (1441 * 256) - ctx.bAfterL) % 2 ^ (1441 * 256) := by
-      dsimp [outTwos]; rw [hmodL, hmaskL, nat_and_two_pow_sub_one]
+      dsimp only [outTwos]; rw [hmodL, hmaskL, nat_and_two_pow_sub_one]
     have hbias_split : ctx.biasL = ctx.bAfterL +
         ∑ i ∈ Finset.range 1441, (2 ^ 254 - 2 ^ 142) * (2 ^ 256) ^ i := by
       rw [hbiasL_eq, hbAfter_eq, ← Finset.sum_add_distrib]
@@ -5061,11 +5443,12 @@ private lemma swarRoundOuter_sound (u : ℕ) (hu_lt : u < 2 ^ (1441 * 256))
     have hsum_cOut : sh + ∑ i ∈ Finset.range 1441, (2 ^ 254 - 2 ^ 142) * (2 ^ 256) ^ i =
         ∑ i ∈ Finset.range 1441, cOut i * (2 ^ 256) ^ i := by
       rw [hsh_eq, ← Finset.sum_add_distrib]
-      refine Finset.sum_congr rfl fun i _ => by dsimp [cOut]; ring
+      refine Finset.sum_congr rfl fun i _ => by dsimp only [cOut]; ring
     rw [huOut_def, hout_def, Nat.mod_add_mod]
     have hcancel : sh + 2 ^ (1441 * 256) - ctx.bAfterL + ctx.biasL =
         (∑ i ∈ Finset.range 1441, cOut i * (2 ^ 256) ^ i) + 2 ^ (1441 * 256) := by
-      rw [hbias_split, ← hsum_cOut]; omega
+      generalize 2 ^ (1441 * 256) = M at hbAfter_lt ⊢
+      rw [hbias_split, ← hsum_cOut]; omega_safe
     rw [hcancel, Nat.add_mod_right, Nat.mod_eq_of_lt htarget_lt]
   have huOut_lt : uOut < 2 ^ (1441 * 256) := huOut_eq ▸ htarget_lt
   have hlimb_err : ∀ i < 1441,
@@ -5074,7 +5457,7 @@ private lemma swarRoundOuter_sound (u : ℕ) (hu_lt : u < 2 ^ (1441 * 256))
     have hnat_i : natLimb 256 uOut i = cOut i := by
       rw [huOut_eq]; exact natLimb_sum_of_lt 256 1441 cOut hcOut_lt i hi
     have hbiased_out : (biasedLimbOuter uOut i : ℝ) = (q i : ℝ) - (2 : ℝ) ^ 142 := by
-      dsimp [biasedLimbOuter]; rw [hnat_i]; dsimp [cOut]
+      dsimp only [biasedLimbOuter]; rw [hnat_i]; dsimp only [cOut]
       have hsub : (2 ^ 254 - 2 ^ 142 : ℕ) + 2 ^ 142 = 2 ^ 254 := by decide
       push_cast
       have hsub_r : (((2 ^ 254 - 2 ^ 142 : ℕ) : ℝ)) = (2 : ℝ) ^ 254 - (2 : ℝ) ^ 142 := by norm_num
@@ -5090,7 +5473,7 @@ private lemma swarRoundOuter_sound (u : ℕ) (hu_lt : u < 2 ^ (1441 * 256))
         exact_mod_cast hdm
       push_cast at hdm_r; linarith
     have hbiased_in : (biasedLimbOuter u i : ℝ) = (natLimb 256 u i : ℝ) - (2 : ℝ) ^ 254 := by
-      dsimp [biasedLimbOuter]; push_cast; ring
+      dsimp only [biasedLimbOuter]; push_cast; ring
     rw [hbiased_out, hbiased_in, abs_le]
     have h254 : (2 : ℝ) ^ 254 = (2 : ℝ) ^ 142 * (2 : ℝ) ^ 112 := by norm_num
     have h112 : (2 : ℝ) ^ 112 = 2 * (2 : ℝ) ^ 111 := by norm_num
@@ -5296,13 +5679,13 @@ private lemma outerRecStep_invariant (k : ℕ) (hk : k < 2942)
   have hw1C_lt : w1C < 2 ^ 121 := by
     have hraw := hsym_ok.2.2.1
     rw [Nat.shiftLeft_eq, one_mul] at hraw
-    dsimp [w1C]; omega
+    dsimp only [w1C]; omega_safe
   have huAll_lt : uAll < 2 ^ (1441 * 256) := by
-    dsimp [uAll, ctx, mkOuterRecContext]
+    dsimp only [uAll, ctx, mkOuterRecContext]
     rw [Nat.shiftLeft_eq, one_mul, nat_and_two_pow_sub_one]; exact Nat.mod_lt _ (by positivity)
   have hpos_limb : ∀ j < 721, biasedLimbOuter uPos j = biasedLimbOuter uAll (720 + j) := by
     intro j _
-    dsimp [biasedLimbOuter, uPos, natLimb]
+    dsimp only [biasedLimbOuter, uPos, natLimb]
     rw [Nat.shiftRight_eq_div_pow, Nat.div_div_eq_div_mul, ← pow_add, show 720 * 256 + j * 256 = (720 + j) * 256 by ring]
   obtain ⟨_, hsum_pos⟩ := swarSumAbs_sound 721 256 254 10 uPos (by decide) (by decide)
     (by decide) (by decide) (by decide) (by
@@ -5311,28 +5694,28 @@ private lemma outerRecStep_invariant (k : ℕ) (hk : k < 2942)
       exact h)
   have hc0_natAbs : (biasedLimbOuter uAll 720).natAbs = c0Abs := by
     have h720 : natLimb 256 uAll 720 = c0U := by
-      dsimp [c0U, uPos, natLimb]
+      dsimp only [c0U, uPos, natLimb]
       rw [Nat.shiftRight_eq_div_pow, Nat.shiftLeft_eq, one_mul, nat_and_two_pow_sub_one]
-    dsimp [c0Abs, biasedLimbOuter]; rw [h720]
+    dsimp only [c0Abs, biasedLimbOuter]; rw [h720]
     split_ifs with hlt
-    · simp only [decide_eq_true_eq, Nat.shiftLeft_eq, one_mul] at hlt ⊢; omega
-    · simp only [decide_eq_true_eq, not_lt, Nat.shiftLeft_eq, one_mul] at hlt ⊢; omega
+    · simp only [decide_eq_true_eq, Nat.shiftLeft_eq, one_mul] at hlt ⊢; omega_safe
+    · simp only [decide_eq_true_eq, not_lt, Nat.shiftLeft_eq, one_mul] at hlt ⊢; omega_safe
   have hw1_uAll : (∑ i ∈ Finset.range 1441, (biasedLimbOuter uAll i).natAbs) = w1C := by
     have hraw_split : rawPosSum =
         (∑ j ∈ Finset.range 720, (biasedLimbOuter uAll (721 + j)).natAbs) + c0Abs := by
       rw [← hsum_pos, Finset.sum_range_succ', hpos_limb 0 (by decide), Nat.add_zero, hc0_natAbs]
       congr 1; refine Finset.sum_congr rfl fun j hj => ?_
       rw [Finset.mem_range] at hj
-      rw [hpos_limb (j + 1) (by omega), show 720 + (j + 1) = 721 + j by omega]
+      rw [hpos_limb (j + 1) (by omega_safe), show 720 + (j + 1) = 721 + j by omega_safe]
     have hsym_abs : ∀ j < 720,
         (biasedLimbOuter uAll (719 - j)).natAbs = (biasedLimbOuter uAll (721 + j)).natAbs := by
       intro j hj
       have hsym_c := hsym_ok.2.2.2
       rcases Nat.mod_two_eq_zero_or_one k with hp | hp
       · simp only [hp, beq_self_eq_true, ↓reduceIte, beq_iff_eq] at hsym_c
-        have hrev := applyRevStepsOuter_mkRevSteps uAll (721 + j) huAll_lt (by omega)
-        rw [hsym_c, show 1440 - (721 + j) = 719 - j by omega] at hrev
-        dsimp [biasedLimbOuter]; rw [hrev]
+        have hrev := applyRevStepsOuter_mkRevSteps uAll (721 + j) huAll_lt (by omega_safe)
+        rw [hsym_c, show 1440 - (721 + j) = 719 - j by omega_safe] at hrev
+        dsimp only [biasedLimbOuter]; rw [hrev]
       · simp only [hp, show (1 == 0) = false from rfl, ↓reduceIte, beq_iff_eq] at hsym_c
         have hlow_lt : ∀ m < 1441, natLimb 256 uAll m < 2 ^ 255 :=
           (and_repLimbMask_eq_self_imp 1441 256 255 uAll (by decide) (by decide) (by decide)
@@ -5347,31 +5730,35 @@ private lemma outerRecStep_invariant (k : ℕ) (hk : k < 2942)
           simp only [Nat.shiftLeft_eq, one_mul]
         have htwo_lt : repLimbMaskStrict 1441 256 (1 <<< 255) < 2 ^ (1441 * 256) := by
           rw [htwo_sum]; exact sum_lt_pow_mul 256 1441 _ (fun _ _ => by decide)
-        have hrev_lt : applyRevSteps256 mkRev2048Steps256 uAll < 2 ^ (1441 * 256) := by omega
+        have hrev_lt : applyRevSteps256 mkRev2048Steps256 uAll < 2 ^ (1441 * 256) :=
+          lt_of_le_of_lt (by rw [← hsym_c]; exact Nat.le_add_left _ _) htwo_lt
         have hsum_eq : uAll + applyRevSteps256 mkRev2048Steps256 uAll =
             ∑ m ∈ Finset.range 1441,
               (natLimb 256 uAll m + natLimb 256 (applyRevSteps256 mkRev2048Steps256 uAll) m) *
                 (2 ^ 256) ^ m := by
-          rw [nat_eq_sum_natLimb 256 1441 uAll huAll_lt,
-              nat_eq_sum_natLimb 256 1441 (applyRevSteps256 mkRev2048Steps256 uAll) hrev_lt,
-              ← Finset.sum_add_distrib]
+          refine (congrArg₂ (· + ·) (nat_eq_sum_natLimb 256 1441 uAll huAll_lt)
+            (nat_eq_sum_natLimb 256 1441 (applyRevSteps256 mkRev2048Steps256 uAll) hrev_lt)).trans ?_
+          rw [← Finset.sum_add_distrib]
           refine Finset.sum_congr rfl fun m _ => by ring
         have hdigit_lt : ∀ m < 1441,
             natLimb 256 uAll m + natLimb 256 (applyRevSteps256 mkRev2048Steps256 uAll) m < 2 ^ 256 := by
           intro m hm
           rw [applyRevStepsOuter_mkRevSteps uAll m huAll_lt hm]
           have h1 := hlow_lt m hm
-          have h2 := hlow_lt (1440 - m) (by omega)
-          omega
+          have h2 := hlow_lt (1440 - m) (by omega_safe)
+          have : 2 ^ 255 + 2 ^ 255 = 2 ^ 256 := by norm_num
+          omega_safe
         have h_limb := natLimb_sum_of_lt 256 1441
           (fun m => natLimb 256 uAll m + natLimb 256 (applyRevSteps256 mkRev2048Steps256 uAll) m)
-          hdigit_lt (721 + j) (by omega)
+          hdigit_lt (721 + j) (by omega_safe)
         have h_two := natLimb_sum_of_lt 256 1441 (fun _ => 2 ^ 255) (fun _ _ => by decide)
-          (721 + j) (by omega)
+          (721 + j) (by omega_safe)
         rw [← hsum_eq, hsym_c, htwo_sum] at h_limb
-        rw [h_two, applyRevStepsOuter_mkRevSteps uAll (721 + j) huAll_lt (by omega),
-          show 1440 - (721 + j) = 719 - j by omega] at h_limb
-        dsimp [biasedLimbOuter]; omega
+        rw [h_two, applyRevStepsOuter_mkRevSteps uAll (721 + j) huAll_lt (by omega_safe),
+          show 1440 - (721 + j) = 719 - j by omega_safe] at h_limb
+        dsimp only [biasedLimbOuter]
+        have h255 : (2 ^ 255 : ℤ) = 2 * (2 ^ 254 : ℤ) := by norm_num
+        omega_safe
     rw [show (1441 : ℕ) = (720 + 1) + 720 from rfl, Finset.sum_range_add, Finset.sum_range_succ,
       hc0_natAbs, ← Finset.sum_flip]
     have hflip_eq :
@@ -5380,7 +5767,7 @@ private lemma outerRecStep_invariant (k : ℕ) (hk : k < 2942)
       Finset.sum_congr rfl fun j hj => by
         rw [Finset.mem_range] at hj
         simpa using hsym_abs j hj
-    rw [hflip_eq]; dsimp [w1C]; omega
+    rw [hflip_eq]; dsimp only [w1C]; omega_safe
   have hwit_b :
       (invKp1 : ℝ) / (2 : ℝ) ^ 112 ≤ 1 / √((k + 1 : ℕ) : ℝ) ∧
       1 / √((k + 1 : ℕ) : ℝ) ≤ ((invKp1 + 1 : ℕ) : ℝ) / (2 : ℝ) ^ 112 ∧
@@ -5392,20 +5779,20 @@ private lemma outerRecStep_invariant (k : ℕ) (hk : k < 2942)
        else √(2 / ((k + 1 : ℕ) : ℝ)) ≤ (aux1 : ℝ) / (2 : ℝ) ^ 20) := by
     have hb := outerRecStepWitnesses_bounds hk
     rcases hw : (outerRecStepWitnesses.drop k).headD (0, 0, 0, 0, 0) with ⟨i1, c1, s1, a1, a2⟩
-    have hi1 : invKp1 = i1 := by dsimp [invKp1, wit]; rw [hw]
-    have hc1 : cPrev = c1 := by dsimp [cPrev, wit]; rw [hw]
-    have hs1 : sqrtKp1Hi = s1 := by dsimp [sqrtKp1Hi, wit]; rw [hw]
-    have ha1 : aux1 = a1 := by dsimp [aux1, wit]; rw [hw]
-    have ha2 : aux2 = a2 := by dsimp [aux2, wit]; rw [hw]
+    have hi1 : invKp1 = i1 := by dsimp only [invKp1, wit]; rw [hw]
+    have hc1 : cPrev = c1 := by dsimp only [cPrev, wit]; rw [hw]
+    have hs1 : sqrtKp1Hi = s1 := by dsimp only [sqrtKp1Hi, wit]; rw [hw]
+    have ha1 : aux1 = a1 := by dsimp only [aux1, wit]; rw [hw]
+    have ha2 : aux2 = a2 := by dsimp only [aux2, wit]; rw [hw]
     rw [hw] at hb; simpa [hi1, hc1, hs1, ha1, ha2] using hb
   have hdNext_ge2 : 36 ≤ k + 1 ∨ 2 ≤ st'.dCurr := by
     by_cases h36 : 36 ≤ k + 1
     · exact Or.inl h36
     · right
       rw [hst'_def]; dsimp
-      have hk_lt36 : k < 36 := by omega
-      have hkp1_le36 : k + 1 ≤ 36 := by omega
-      have hdCurr2 : 2 ≤ st.dCurr := (hinv.2.2.1).resolve_left (by omega)
+      have hk_lt36 : k < 36 := by omega_safe
+      have hkp1_le36 : k + 1 ≤ 36 := by omega_safe
+      have hdCurr2 : 2 ≤ st.dCurr := (hinv.2.2.1).resolve_left (by omega_safe)
       have haux2_bd : 1 / √((k + 1 : ℕ) : ℝ) ≤ (aux2 : ℝ) / (2 : ℝ) ^ 20 := by
         have h := hwit_b.2.2.2.2.2; rw [if_pos hkp1_le36] at h; exact h.2
       have hsqrt_le6 : √((k + 1 : ℕ) : ℝ) ≤ 6 := by
@@ -5418,13 +5805,13 @@ private lemma outerRecStep_invariant (k : ℕ) (hk : k < 2942)
           have := h1.trans haux2_bd
           rw [div_le_div_iff₀ (by norm_num) (by positivity)] at this; linarith
         exact_mod_cast h2
-      dsimp [dNext]; rw [if_pos hkp1_le36, Nat.shiftRight_eq_div_pow]
+      dsimp only [dNext]; rw [if_pos hkp1_le36, Nat.shiftRight_eq_div_pow]
       have hmul_ge : 2 * 2 ^ 20 ≤
           (6 * st.dCurr + ((aux1 * st.dPrev) >>> 20) + rk) * aux2 + (1 <<< 20) - 1 := by
         have : 2 * 2 ^ 20 ≤ 6 * st.dCurr * aux2 := by nlinarith
         have : 6 * st.dCurr * aux2 ≤ (6 * st.dCurr + ((aux1 * st.dPrev) >>> 20) + rk) * aux2 := by
           nlinarith
-        omega
+        omega_safe
       exact (Nat.le_div_iff_mul_le (by positivity)).mpr hmul_ge
   -- Prove the 1505-limb Cauchy product & window truncation `uP -> uphiL` and linear combination `uComb -> nxtL`
   set uDU65 := unbiasTwosOuter 32 ctx.dU65
@@ -5443,7 +5830,7 @@ private lemma outerRecStep_invariant (k : ℕ) (hk : k < 2942)
     have hmultU_dvd : (((2 ^ (1505 * 256) : ℕ) : ℤ)) ∣
         ((multU : ℤ) - ∑ i ∈ Finset.range 65,
           ((if k % 2 == 1 then -1 else 1) * biasedLimbOuter uDU65 i) * ((2 ^ 256 : ℕ) : ℤ) ^ i) := by
-      dsimp [multU]
+      dsimp only [multU]
       have hdUP_eq : ctx.dUP =
           (uDU65 + (1 <<< (1505 * 256)) - repLimbMaskStrict 65 256 (1 <<< 254)) &&&
             ((1 <<< (1505 * 256)) - 1) := rfl
@@ -5452,18 +5839,22 @@ private lemma outerRecStep_invariant (k : ℕ) (hk : k < 2942)
           rw [hdUP_eq, Nat.shiftLeft_eq, one_mul, nat_and_two_pow_sub_one]
           exact Nat.mod_lt _ (by positivity)
         have hneg_mod : ((ctx.negDUP : ℤ)) ≡ -(ctx.dUP : ℤ) [ZMOD ((2 ^ (1505 * 256) : ℕ) : ℤ)] := by
-          dsimp [ctx, mkOuterRecContext]
+          dsimp only [ctx, mkOuterRecContext]
           rw [Nat.shiftLeft_eq, one_mul, nat_and_two_pow_sub_one, Int.natCast_emod, Nat.cast_sub hdUP_lt.le]
-          rw [Int.modEq_iff_dvd]; exact ⟨-1, by ring⟩
+          exact (Int.mod_modEq _ _).trans (Int.modEq_iff_dvd.mpr ⟨-1, by ring⟩)
         have hsum_neg :
             (∑ i ∈ Finset.range 65, ((-1 : ℤ) * biasedLimbOuter uDU65 i) *
               ((2 ^ 256 : ℕ) : ℤ) ^ i) =
             -(∑ i ∈ Finset.range 65, biasedLimbOuter uDU65 i * ((2 ^ 256 : ℕ) : ℤ) ^ i) := by
           rw [← Finset.sum_neg_distrib]; refine Finset.sum_congr rfl fun i _ => by ring
         rw [hsum_neg, sub_neg_eq_add]
-        exact by simpa [sub_eq_add_neg, add_assoc] using
-          dvd_add (Int.modEq_iff_dvd.mp hneg_mod.symm) hpa0_dvd
-      · simpa [one_mul] using hpa0_dvd
+        have hcomb := dvd_sub (Int.modEq_iff_dvd.mp hneg_mod.symm) hpa0_dvd
+        convert hcomb using 1; ring
+      · have h1 :
+            (∑ i ∈ Finset.range 65, (1 * biasedLimbOuter uDU65 i) * ((2 ^ 256 : ℕ) : ℤ) ^ i) =
+            ∑ i ∈ Finset.range 65, biasedLimbOuter uDU65 i * ((2 ^ 256 : ℕ) : ℤ) ^ i :=
+          Finset.sum_congr rfl fun _ _ => by ring
+        rw [h1]; exact hpa0_dvd
     have hcurrP_dvd : (((2 ^ (1505 * 256) : ℕ) : ℤ)) ∣
         ((currP : ℤ) - ∑ j ∈ Finset.range 1441,
           biasedLimbOuter uAll j * ((2 ^ 256 : ℕ) : ℤ) ^ j) :=
@@ -5495,7 +5886,7 @@ private lemma outerRecStep_invariant (k : ℕ) (hk : k < 2942)
       (by decide) (by decide) multU currP
       (fun i => (if k % 2 == 1 then -1 else 1) * biasedLimbOuter uDU65 i)
       (fun j => biasedLimbOuter uAll j) hmultU_dvd hcurrP_dvd hca_lt m hm
-    dsimp [uP, rawP, ctx, mkOuterRecContext, biasedLimbOuter]
+    dsimp only [uP, rawP, ctx, mkOuterRecContext, biasedLimbOuter]
     rw [repLimbMaskStrict_eq]
     simp only [Nat.shiftLeft_eq, one_mul] at hmul ⊢
     rw [hmul]
@@ -5532,24 +5923,24 @@ private lemma outerRecStep_invariant (k : ℕ) (hk : k < 2942)
       refine (Finset.sum_le_sum hterm).trans_eq ?_
       rw [Finset.sum_fiberwise_of_maps_to (fun ij hij => by
         rw [Finset.mem_product, Finset.mem_range, Finset.mem_range] at hij
-        rw [Finset.mem_range]; omega)]
+        rw [Finset.mem_range]; omega_safe)]
       rw [Nat.cast_mul, ← hw1DU_eq, ← hw1_uAll, Nat.cast_sum, Nat.cast_sum, Finset.sum_mul]
       simp_rw [Finset.mul_sum]; rw [← Finset.sum_product']
     exact_mod_cast h1
   have hcentralU_lt : centralU < 2 ^ (1441 * 256) := by
-    dsimp [centralU, ctx, mkOuterRecContext]
+    dsimp only [centralU, ctx, mkOuterRecContext]
     rw [Nat.shiftLeft_eq, one_mul, nat_and_two_pow_sub_one]; exact Nat.mod_lt _ (by positivity)
   have hcentralU_limb : ∀ i < 1441, biasedLimbOuter centralU i = biasedLimbOuter uP (32 + i) := by
     intro i hi
-    dsimp [biasedLimbOuter, centralU, natLimb, ctx, mkOuterRecContext]
+    dsimp only [biasedLimbOuter, centralU, natLimb, ctx, mkOuterRecContext]
     rw [Nat.shiftLeft_eq, one_mul, nat_and_two_pow_sub_one,
-      mod_pow_div_mod_pow _ (i * 256) 256 (1441 * 256) (by omega),
+      mod_pow_div_mod_pow _ (i * 256) 256 (1441 * 256) (by omega_safe),
       Nat.shiftRight_eq_div_pow, Nat.div_div_eq_div_mul, ← pow_add,
       show 32 * 256 + i * 256 = (32 + i) * 256 by ring]
   have hcentralU_bd : ∀ i < 1441, |biasedLimbOuter centralU i| < (2 ^ 254 : ℤ) := by
     intro i hi
     rw [hcentralU_limb i hi, Int.abs_eq_natAbs]
-    have := (huP_abs_le (32 + i) (by omega)).trans_lt hprod_bound
+    have := (huP_abs_le (32 + i) (by omega_safe)).trans_lt hprod_bound
     exact_mod_cast this.trans (by decide : 2 ^ 237 < 2 ^ 254)
   have hcentralU_sum : (∑ i ∈ Finset.range 1441, (biasedLimbOuter centralU i).natAbs) ≤
       ctx.w1DU * w1C := by
@@ -5560,13 +5951,13 @@ private lemma outerRecStep_invariant (k : ℕ) (hk : k < 2942)
         rw [Finset.mem_range] at hi; rw [hcentralU_limb i hi]
     rw [h1]
     refine (Finset.sum_le_sum_of_subset (fun m hm => ?_)).trans huP_sum_le
-    rw [Finset.mem_Ico] at hm; rw [Finset.mem_range]; omega
+    rw [Finset.mem_Ico] at hm; rw [Finset.mem_range]; omega_safe
   obtain ⟨huUphi_lt, _, hround_uphi, hw1_uphi_bd⟩ :=
     swarRoundOuter_sound centralU hcentralU_lt hcentralU_bd
   set uUphi := unbiasTwosOuter 720 uphiL
   have hw1Uphi_sum : (∑ i ∈ Finset.range 1441, (biasedLimbOuter uUphi i).natAbs) ≤ w1Uphi := by
     have h1 := hw1_uphi_bd (ctx.w1DU * w1C) hcentralU_sum
-    dsimp [w1Uphi, eMul, sf]; omega
+    dsimp only [w1Uphi, eMul, sf]; omega_safe
   obtain ⟨_, hsTL_eq⟩ := swarSumAbs_sound 32 256 254 5 uTailLo (by decide) (by decide)
     (by decide) (by decide) (by decide) (by
       have h := hg_tails.1
@@ -5579,40 +5970,40 @@ private lemma outerRecStep_invariant (k : ℕ) (hk : k < 2942)
       exact h)
   have huTailLo_limb : ∀ i < 32, biasedLimbOuter uTailLo i = biasedLimbOuter uP i := by
     intro i hi
-    dsimp [biasedLimbOuter, uTailLo, natLimb, ctx, mkOuterRecContext]
+    dsimp only [biasedLimbOuter, uTailLo, natLimb, ctx, mkOuterRecContext]
     rw [Nat.shiftLeft_eq, one_mul, nat_and_two_pow_sub_one]
-    exact mod_pow_div_mod_pow uP (i * 256) 256 (32 * 256) (by omega)
+    exact mod_pow_div_mod_pow uP (i * 256) 256 (32 * 256) (by omega_safe)
   have huTailHi_limb : ∀ i < 32, biasedLimbOuter uTailHi i = biasedLimbOuter uP (1473 + i) := by
     intro i _
-    dsimp [biasedLimbOuter, uTailHi, natLimb]
+    dsimp only [biasedLimbOuter, uTailHi, natLimb]
     rw [Nat.shiftRight_eq_div_pow,
       Nat.div_div_eq_div_mul, ← pow_add, show (32 + 1441) * 256 + i * 256 = (1473 + i) * 256 by ring]
   have hsTL_lt : sTL < 32 * 2 ^ 237 := by
     rw [← hsTL_eq]
     calc ∑ i ∈ Finset.range 32, (biasedLimbOuter uTailLo i).natAbs
         ≤ ∑ _i ∈ Finset.range 32, (ctx.w1DU * w1C) := Finset.sum_le_sum fun i hi => by
-          rw [Finset.mem_range] at hi; rw [huTailLo_limb i hi]; exact huP_abs_le i (by omega)
+          rw [Finset.mem_range] at hi; rw [huTailLo_limb i hi]; exact huP_abs_le i (by omega_safe)
       _ = 32 * (ctx.w1DU * w1C) := by simp
       _ < 32 * 2 ^ 237 := Nat.mul_lt_mul_of_pos_left hprod_bound (by decide)
   have hsTH_lt : sTH < 32 * 2 ^ 237 := by
     rw [← hsTH_eq]
     calc ∑ i ∈ Finset.range 32, (biasedLimbOuter uTailHi i).natAbs
         ≤ ∑ _i ∈ Finset.range 32, (ctx.w1DU * w1C) := Finset.sum_le_sum fun i hi => by
-          rw [Finset.mem_range] at hi; rw [huTailHi_limb i hi]; exact huP_abs_le (1473 + i) (by omega)
+          rw [Finset.mem_range] at hi; rw [huTailHi_limb i hi]; exact huP_abs_le (1473 + i) (by omega_safe)
       _ = 32 * (ctx.w1DU * w1C) := by simp
       _ < 32 * 2 ^ 237 := Nat.mul_lt_mul_of_pos_left hprod_bound (by decide)
   have hw1Uphi_lt : w1Uphi < 2 ^ 133 := by
-    dsimp [w1Uphi, eMul, tailErrSf, sf]
+    dsimp only [w1Uphi, eMul, tailErrSf, sf]
     rw [Nat.shiftRight_eq_div_pow, Nat.shiftRight_eq_div_pow, Nat.shiftLeft_eq, one_mul]
     have h1 : (ctx.w1DU * w1C + 2 ^ 112 - 1) / 2 ^ 112 < 2 ^ 126 := by
       rw [Nat.div_lt_iff_lt_mul (by positivity)]
-      calc ctx.w1DU * w1C + 2 ^ 112 - 1 < 2 ^ 237 + 2 ^ 112 := by omega
+      calc ctx.w1DU * w1C + 2 ^ 112 - 1 < 2 ^ 237 + 2 ^ 112 := by omega_safe
         _ < 2 ^ 126 * 2 ^ 112 := by decide
     have h2 : (sTL + sTH + 2 ^ 112 - 1) / 2 ^ 112 < 2 ^ 132 := by
       rw [Nat.div_lt_iff_lt_mul (by positivity)]
-      calc sTL + sTH + 2 ^ 112 - 1 < 64 * 2 ^ 237 + 2 ^ 112 := by omega
+      calc sTL + sTH + 2 ^ 112 - 1 < 64 * 2 ^ 237 + 2 ^ 112 := by omega_safe
         _ < 2 ^ 132 * 2 ^ 112 := by decide
-    omega
+    omega_safe
   -- Linear combination `uComb -> nxtL`
   set uPrev := unbiasTwosOuter 720 st.prevL
   have hinvKp1_le : invKp1 ≤ 2 ^ 112 := by
@@ -5637,7 +6028,7 @@ private lemma outerRecStep_invariant (k : ℕ) (hk : k < 2942)
     simp only [Nat.cast_zero, zero_div, Real.sqrt_zero, div_le_iff₀ (by positivity : (0 : ℝ) < (2 : ℝ) ^ 112),
       zero_mul] at h1
     have : cPrev ≤ 0 := by exact_mod_cast h1
-    omega
+    omega_safe
   set combLimb : ℕ → ℤ := fun i =>
     biasedLimbOuter uUphi i * (invKp1 : ℤ) - biasedLimbOuter uPrev i * (cPrev : ℤ)
   have hcomb_bd : ∀ i < 1441, |combLimb i| < (2 ^ 254 : ℤ) := by
@@ -5662,25 +6053,25 @@ private lemma outerRecStep_invariant (k : ℕ) (hk : k < 2942)
       have hw : (st.w1Prev : ℤ) < 2 ^ 121 := by exact_mod_cast hinv.2.1
       have hc_z : (cPrev : ℤ) ≤ 2 ^ 112 := by exact_mod_cast hcPrev_le
       nlinarith [abs_nonneg (biasedLimbOuter uPrev i)]
-    dsimp [combLimb]
+    dsimp only [combLimb]
     have hsub := abs_sub (biasedLimbOuter uUphi i * (invKp1 : ℤ))
       (biasedLimbOuter uPrev i * (cPrev : ℤ))
     linarith [show ((2 ^ 133 : ℤ) * 2 ^ 112 + (2 ^ 121 : ℤ) * 2 ^ 112) < 2 ^ 254 by norm_num]
   have huComb_lt : uComb < 2 ^ (1441 * 256) := by
-    dsimp [uComb, ctx, mkOuterRecContext]
+    dsimp only [uComb, ctx, mkOuterRecContext]
     rw [Nat.shiftLeft_eq, one_mul, nat_and_two_pow_sub_one]; exact Nat.mod_lt _ (by positivity)
   have huComb_limbs : ∀ i < 1441, biasedLimbOuter uComb i = combLimb i := by
     set cVal : ℕ → ℕ := fun i => (combLimb i + (2 ^ 254 : ℤ)).toNat
     have hc_lt : ∀ i < 1441, cVal i < 2 ^ 256 := by
-      intro i hi; have := abs_lt.mp (hcomb_bd i hi); dsimp [cVal]; omega
+      intro i hi; have := abs_lt.mp (hcomb_bd i hi); dsimp only [cVal]; omega_safe
     have htarget_lt : ∑ i ∈ Finset.range 1441, cVal i * (2 ^ 256) ^ i < 2 ^ (1441 * 256) :=
       sum_lt_pow_mul 256 1441 cVal hc_lt
     have hmodL_eq : ctx.modL = 2 ^ (1441 * 256) := by
-      dsimp [ctx, mkOuterRecContext]; rw [Nat.shiftLeft_eq, one_mul]
+      dsimp only [ctx, mkOuterRecContext]; rw [Nat.shiftLeft_eq, one_mul]
     have hmaskL_eq : ctx.maskL = 2 ^ (1441 * 256) - 1 := by
-      dsimp [ctx, mkOuterRecContext]; rw [Nat.shiftLeft_eq, one_mul]
+      dsimp only [ctx, mkOuterRecContext]; rw [Nat.shiftLeft_eq, one_mul]
     have hbiasL_eq : ctx.biasL = ∑ i ∈ Finset.range 1441, (2 ^ 254) * (2 ^ 256) ^ i := by
-      dsimp [ctx, mkOuterRecContext]
+      dsimp only [ctx, mkOuterRecContext]
       rw [repLimbMaskStrict_eq, show (1 <<< 254 : ℕ) = 2 ^ 254 by decide]
       exact repLimbMask_eq_sum 1441 256 (2 ^ 254) (by decide) (by decide)
     have huphi_mod : ((uphiL : ℤ)) ≡
@@ -5696,7 +6087,7 @@ private lemma outerRecStep_invariant (k : ℕ) (hk : k < 2942)
         [ZMOD ((2 ^ (1441 * 256) : ℕ) : ℤ)] := by
       have h1 : uComb = ((uphiL * invKp1 + (2 ^ (1441 * 256) - (st.prevL * cPrev) % 2 ^ (1441 * 256))) %
           2 ^ (1441 * 256) + ctx.biasL) % 2 ^ (1441 * 256) := by
-        dsimp [uComb, combMod]
+        dsimp only [uComb, combMod]
         rw [hmodL_eq, hmaskL_eq, nat_and_two_pow_sub_one, nat_and_two_pow_sub_one, nat_and_two_pow_sub_one]
       have hlt_p : (st.prevL * cPrev) % 2 ^ (1441 * 256) < 2 ^ (1441 * 256) :=
         Nat.mod_lt _ (by positivity)
@@ -5722,12 +6113,12 @@ private lemma outerRecStep_invariant (k : ℕ) (hk : k < 2942)
         ← Finset.sum_sub_distrib, ← Finset.sum_add_distrib]
       refine Finset.sum_congr rfl fun i hi => ?_
       rw [Finset.mem_range] at hi; have := abs_lt.mp (hcomb_bd i hi)
-      dsimp [cVal, combLimb]; rw [Int.toNat_of_nonneg (by omega)]; push_cast; ring
+      dsimp only [cVal, combLimb]; rw [Int.toNat_of_nonneg (by omega_safe)]; push_cast; ring
     have huComb_eq : uComb = ∑ i ∈ Finset.range 1441, cVal i * (2 ^ 256) ^ i :=
       nat_eq_of_zmodEq_lt huComb_mod huComb_lt htarget_lt
     intro i hi
     rw [biasedLimbOuter, huComb_eq, natLimb_sum_of_lt 256 1441 cVal hc_lt i hi]
-    have := abs_lt.mp (hcomb_bd i hi); dsimp [cVal]; rw [Int.toNat_of_nonneg (by omega)]; ring
+    have := abs_lt.mp (hcomb_bd i hi); dsimp only [cVal]; rw [Int.toNat_of_nonneg (by omega_safe)]; ring
   obtain ⟨_, _, hround_nxt, _⟩ :=
     swarRoundOuter_sound uComb huComb_lt (fun i hi => huComb_limbs i hi ▸ hcomb_bd i hi)
   -- Assemble `outerRecInvariant (k + 1) st'`
@@ -5743,7 +6134,12 @@ private lemma outerRecStep_invariant (k : ℕ) (hk : k < 2942)
         ((if k % 2 == 1 then (-1 : ℂ) else 1) *
           evalLaurentOuterC 32 uDU65 s * evalLaurentOuterC 720 uAll s) * ((2 : ℂ) ^ 112) := by
       unfold evalLaurentOuterC
-      rw [mul_assoc, Finset.sum_mul, Finset.mul_sum, Finset.mul_sum]
+      rw [mul_assoc ((if k % 2 == 1 then (-1 : ℂ) else 1)),
+          mul_assoc ((if k % 2 == 1 then (-1 : ℂ) else 1)),
+          mul_assoc (∑ i ∈ Finset.range (2 * 32 + 1), _),
+          Finset.sum_mul (Finset.range (2 * 720 + 1)),
+          Finset.sum_mul (Finset.range (2 * 32 + 1)),
+          Finset.mul_sum]
       have hprod_sum :
           (∑ i ∈ Finset.range (2 * 32 + 1),
             (if k % 2 == 1 then (-1 : ℂ) else 1) *
@@ -5767,13 +6163,12 @@ private lemma outerRecStep_invariant (k : ℕ) (hk : k < 2942)
               Complex.exp (((((j : ℤ) - (720 : ℤ) : ℤ) : ℝ) / 4 * s : ℝ) * Complex.I) =
             Complex.exp ((((((i + j : ℕ) : ℤ) - (752 : ℤ) : ℤ) : ℝ) / 4 * s : ℝ) * Complex.I) := by
           rw [← Complex.exp_add]; congr 1; push_cast; ring
-        have h2p : (2 : ℂ) ^ 112 ≠ 0 := by positivity
-        split_ifs <;> push_cast <;> field_simp [h2p] <;> linear_combination
-          (biasedLimbOuter uDU65 i : ℂ) * (biasedLimbOuter uAll j : ℂ) * hexp
+        have h2p : (2 : ℂ) ^ 112 ≠ 0 := by norm_num
+        split_ifs <;> (push_cast; rw [← hexp]; field_simp [h2p]; ring)
       rw [hprod_sum, ← Finset.sum_fiberwise_of_maps_to (t := Finset.range 1505)
         (f := fun ij : ℕ × ℕ => ij.1 + ij.2) (fun ij hij => by
           rw [Finset.mem_product, Finset.mem_range, Finset.mem_range] at hij
-          rw [Finset.mem_range]; omega)]
+          rw [Finset.mem_range]; omega_safe)]
       rw [show 2 * 752 + 1 = 1505 from rfl]
       refine Finset.sum_congr rfl fun m hm => ?_
       rw [Finset.mem_range] at hm
@@ -5809,7 +6204,7 @@ private lemma outerRecStep_invariant (k : ℕ) (hk : k < 2942)
       have hsub_div : evalLaurentOuterC 720 centralU s / ((2 : ℂ) ^ 112) -
           evalLaurentOuterC 752 uP s / ((2 : ℂ) ^ 112) =
           -((evalLaurentOuterC 752 uP s - evalLaurentOuterC 720 centralU s) / ((2 : ℂ) ^ 112)) := by ring
-      rw [hsub_div, norm_neg, norm_div, Complex.norm_pow, Complex.norm_two, hsplit]
+      rw [hsub_div, norm_neg, norm_div, norm_pow, Complex.norm_ofNat, hsplit]
       have hlo :
           ‖∑ i ∈ Finset.range 32,
             ((biasedLimbOuter uP i : ℝ) / (2 : ℝ) ^ 112 : ℂ) *
@@ -5819,8 +6214,8 @@ private lemma outerRecStep_invariant (k : ℕ) (hk : k < 2942)
         refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun i hi => ?_)
         rw [Finset.mem_range] at hi
         rw [norm_mul, Complex.norm_exp_ofReal_mul_I, mul_one, ← huTailLo_limb i hi,
-          Complex.norm_div, Complex.norm_real, Real.norm_eq_abs, ← Int.cast_abs, Int.abs_eq_natAbs,
-          Complex.norm_pow, Complex.norm_two]
+          norm_div, Complex.norm_real, Real.norm_eq_abs, ← Int.cast_abs, Int.abs_eq_natAbs,
+          norm_pow, Complex.norm_real, Real.norm_ofNat]
         exact le_of_eq (by push_cast; rfl)
       have hhi :
           ‖∑ i ∈ Finset.range 32,
@@ -5831,12 +6226,12 @@ private lemma outerRecStep_invariant (k : ℕ) (hk : k < 2942)
         refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun i hi => ?_)
         rw [Finset.mem_range] at hi
         rw [norm_mul, Complex.norm_exp_ofReal_mul_I, mul_one, ← huTailHi_limb i hi,
-          Complex.norm_div, Complex.norm_real, Real.norm_eq_abs, ← Int.cast_abs, Int.abs_eq_natAbs,
-          Complex.norm_pow, Complex.norm_two]
+          norm_div, Complex.norm_real, Real.norm_eq_abs, ← Int.cast_abs, Int.abs_eq_natAbs,
+          norm_pow, Complex.norm_real, Real.norm_ofNat]
         exact le_of_eq (by push_cast; rfl)
       have hsum_lh := ((norm_add_le _ _).trans (add_le_add hlo hhi))
       refine (div_le_div_of_nonneg_right hsum_lh (by positivity)).trans ?_
-      dsimp [tailErrSf]; rw [Nat.shiftRight_eq_div_pow]
+      dsimp only [tailErrSf]; rw [Nat.shiftRight_eq_div_pow]
       have hceil : sTL + sTH ≤ ((sTL + sTH + sf - 1) / 2 ^ 112) * 2 ^ 112 := by
         have := le_div_ceil_mul (sTL + sTH) (2 ^ 112) (by positivity)
         simpa [sf, Nat.shiftLeft_eq, one_mul, mul_comm] using this
@@ -5859,7 +6254,7 @@ private lemma outerRecStep_invariant (k : ℕ) (hk : k < 2942)
       rw [← h1]
       refine ((norm_sub_le _ (evalLaurentOuterC 720 centralU s / ((2 : ℂ) ^ 112)) _).trans
         (add_le_add (hround_uphi s) htail_diff)).trans ?_
-      dsimp [eMul]; push_cast; linarith
+      dsimp only [eMul]; push_cast; linarith
     have huUphi_norm : ‖evalLaurentOuterC 720 uUphi s‖ ≤ (w1Uphi : ℝ) / (2 : ℝ) ^ 112 := by
       refine (norm_evalLaurentOuterC_le 720 uUphi s).trans ?_
       rw [show 2 * 720 + 1 = 1441 from rfl, ← Finset.sum_div]
@@ -5877,7 +6272,7 @@ private lemma outerRecStep_invariant (k : ℕ) (hk : k < 2942)
     have huAll_symC : evalLaurentOuterC 720 uAll s =
         if k % 2 = 0 then (Wk : ℂ) else Complex.I * (Wk : ℂ) := by
       have hsym_c := hsym_ok.2.2.2
-      dsimp [Wk, outerWaveVal, projWave]
+      dsimp only [Wk, outerWaveVal, projWave]
       have huAll_def : unbiasTwosOuter 720 st.currL = uAll := rfl
       rw [huAll_def]
       rcases Nat.mod_two_eq_zero_or_one k with hp | hp
@@ -5909,13 +6304,13 @@ private lemma outerRecStep_invariant (k : ℕ) (hk : k < 2942)
           (if k % 2 == 1 then (-1 : ℂ) else 1) *
             (evalLaurentOuterC 32 uDU65 s - Complex.I * (outerPeriodicShift s : ℂ)) *
             evalLaurentOuterC 720 uAll s := by
-        rw [huAll_symC]; dsimp [targetProdC]
+        rw [huAll_symC]; dsimp only [targetProdC]
         rcases Nat.mod_two_eq_zero_or_one k with hp | hp
-        · have hkp1 : (k + 1) % 2 = 1 := by omega
+        · have hkp1 : (k + 1) % 2 = 1 := by omega_safe
           have hp_b : (k % 2 == 1) = false := by simp [hp]
           simp only [hp, hkp1, hp_b, one_ne_zero, Bool.false_eq_true, ↓reduceIte]
           push_cast; ring
-        · have hkp1 : (k + 1) % 2 = 0 := by omega
+        · have hkp1 : (k + 1) % 2 = 0 := by omega_safe
           have hp_b : (k % 2 == 1) = true := by simp [hp]
           simp only [hp, hkp1, hp_b, one_ne_zero, ↓reduceIte]
           push_cast; ring_nf; rw [Complex.I_sq]; ring
@@ -5931,7 +6326,7 @@ private lemma outerRecStep_invariant (k : ℕ) (hk : k < 2942)
       exact_mod_cast (by nlinarith : (ctx.uQErr * w1C) * 2 ^ 112 ≤
         ((ctx.uQErr * w1C + sf - 1) / 2 ^ 112) * (2 ^ 112 * 2 ^ 112))
     have hproj_target : projWave (k + 1) targetProdC = outerPeriodicShift s * Wk := by
-      dsimp [projWave, targetProdC]; split_ifs <;> simp
+      dsimp only [projWave, targetProdC]; split_ifs <;> simp
     have hUphiR_err : |UphiR - outerPeriodicShift s * Wk| ≤
         ((((ctx.uQErr * w1C + sf - 1) >>> 112) + eMul : ℕ) : ℝ) / (2 : ℝ) ^ 112 := by
       rw [← hproj_target, ← projWave_sub]
@@ -5950,15 +6345,15 @@ private lemma outerRecStep_invariant (k : ℕ) (hk : k < 2942)
       refine Finset.sum_congr rfl fun i hi => ?_
       rw [Finset.mem_range] at hi
       rw [huComb_limbs i hi]
-      dsimp [combLimb]; push_cast; ring
+      dsimp only [combLimb]; push_cast; ring
     have hproj_prev_mul : ((cPrev : ℝ) / (2 : ℝ) ^ 112) *
         projWave (k + 1) (evalLaurentOuterC 720 uPrev s) =
         ((cPrev : ℝ) / (2 : ℝ) ^ 112) * Wprev := by
       by_cases hk0 : k = 0
       · rw [hcPrev_zero_of_k0 hk0]; simp
       · congr 1
-        dsimp [Wprev, outerWaveVal, projWave, uPrev]
-        have hpar : (k + 1) % 2 = (k - 1) % 2 := by omega
+        dsimp only [Wprev, outerWaveVal, projWave, uPrev]
+        have hpar : (k + 1) % 2 = (k - 1) % 2 := by omega_safe
         rw [hpar]
     have hnxt_comb_err :
         |outerWaveVal (k + 1) nxtL s -
@@ -5967,7 +6362,7 @@ private lemma outerRecStep_invariant (k : ℕ) (hk : k < 2942)
       have h1 : ((invKp1 : ℝ) / (2 : ℝ) ^ 112) * UphiR - ((cPrev : ℝ) / (2 : ℝ) ^ 112) * Wprev =
           projWave (k + 1) (evalLaurentOuterC 720 uComb s / ((2 : ℂ) ^ 112)) := by
         rw [huComb_eval, projWave_sub, projWave_ofReal_mul, projWave_ofReal_mul, hproj_prev_mul]
-      rw [h1]; dsimp [outerWaveVal]
+      rw [h1]; dsimp only [outerWaveVal]
       rw [← projWave_sub]
       exact (abs_projWave_le (k + 1) _).trans (hround_nxt s)
     -- Bound total step error `|outerWaveVal (k + 1) nxtL s - ((u * Wk) / √(k + 1) - √(k / (k + 1)) * Wprev)|`
@@ -6030,7 +6425,7 @@ private lemma outerRecStep_invariant (k : ℕ) (hk : k < 2942)
       ((1 / √((k + 1 : ℕ) : ℝ)) * (outerPeriodicShift s * Wk) -
         √((k : ℝ) / ((k + 1 : ℕ) : ℝ)) * Wprev)
     have heStep_bd : |eStep| ≤ (eStepPhi : ℝ) / (2 : ℝ) ^ 112 := by
-      dsimp [eStep]
+      dsimp only [eStep]
       have h1 := (abs_sub_le (outerWaveVal (k + 1) nxtL s)
         (((invKp1 : ℝ) / (2 : ℝ) ^ 112) * UphiR - ((cPrev : ℝ) / (2 : ℝ) ^ 112) * Wprev) _).trans
         (add_le_add hnxt_comb_err
@@ -6038,7 +6433,7 @@ private lemma outerRecStep_invariant (k : ℕ) (hk : k < 2942)
             √((k : ℝ) / ((k + 1 : ℕ) : ℝ)) * Wprev) _).trans
             (add_le_add hcoeff_err huphi_scaled_err)))
       refine h1.trans ?_
-      dsimp [eStepPhi]; push_cast; linarith
+      dsimp only [eStepPhi]; push_cast; linarith
     -- Exact Hermite wave recurrence for `outerSignedErr (k + 1) nxtL s`
     set u := outerPeriodicShift s
     set dk := outerSignedErr k st.currL s
@@ -6069,16 +6464,16 @@ private lemma outerRecStep_invariant (k : ℕ) (hk : k < 2942)
         have h1 : outerWaveVal (k + 1) nxtL s =
             (1 / √((k + 1 : ℕ) : ℝ)) * (u * Wk) -
               √((k : ℝ) / ((k + 1 : ℕ) : ℝ)) * Wprev + eStep := by
-          dsimp [eStep, u]; ring
+          dsimp only [eStep, u]; ring
         rw [h1, mul_add, mul_sub, ← mul_assoc, mul_one_div_cancel hsqrt_ne, one_mul,
           ← mul_assoc, hsqrt_div]
-      dsimp [dnext, dk, dprev, outerSignedErr, Wk, Wprev, u] at hwave_step hexp_rec ⊢
+      dsimp only [dnext, dk, dprev, outerSignedErr, Wk, Wprev, u] at hwave_step hexp_rec ⊢
       linarith
     have hrStep_bd : |rStep| ≤ (rk : ℝ) / (2 : ℝ) ^ 112 := by
-      dsimp [rStep]; rw [abs_mul, abs_of_nonneg (Real.sqrt_nonneg _)]
+      dsimp only [rStep]; rw [abs_mul, abs_of_nonneg (Real.sqrt_nonneg _)]
       have hmul := mul_le_mul hwit_b.2.2.2.2.1 heStep_bd (abs_nonneg _) (by positivity)
       refine hmul.trans ?_
-      dsimp [rk]; rw [Nat.shiftRight_eq_div_pow, div_mul_div_comm,
+      dsimp only [rk]; rw [Nat.shiftRight_eq_div_pow, div_mul_div_comm,
         div_le_div_iff₀ (by positivity) (by positivity)]
       have hceil : sqrtKp1Hi * eStepPhi ≤ ((sqrtKp1Hi * eStepPhi + (1 <<< 20) - 1) / 2 ^ 20) * 2 ^ 20 := by
         have := le_div_ceil_mul (sqrtKp1Hi * eStepPhi) (2 ^ 20) (by positivity)
@@ -6086,7 +6481,7 @@ private lemma outerRecStep_invariant (k : ℕ) (hk : k < 2942)
       exact_mod_cast (by nlinarith : (sqrtKp1Hi * eStepPhi) * 2 ^ 112 ≤
         ((sqrtKp1Hi * eStepPhi + (1 <<< 20) - 1) / 2 ^ 20) * (2 ^ 20 * 2 ^ 112))
     have hWk_abs : |Wk| ≤ (w1C : ℝ) / (2 : ℝ) ^ 112 := by
-      dsimp [Wk, outerWaveVal]
+      dsimp only [Wk, outerWaveVal]
       have huAll_def : unbiasTwosOuter 720 st.currL = uAll := rfl
       rw [huAll_def]
       exact (abs_projWave_le k _).trans (hnorm_uAll s)
@@ -6095,8 +6490,8 @@ private lemma outerRecStep_invariant (k : ℕ) (hk : k < 2942)
     refine ⟨?_, Or.inr ⟨by simpa [Nat.add_sub_cancel] using hinv_s.1,
       by simpa [Nat.add_sub_cancel] using hWk_abs⟩, ?_⟩
     · by_cases h36 : k + 1 ≤ 36
-      · dsimp [dNext]; rw [if_pos h36]
-        have hdCurr2 : 2 ≤ st.dCurr := (hinv.2.2.1).resolve_left (by omega)
+      · dsimp only [dNext]; rw [if_pos h36]
+        have hdCurr2 : 2 ≤ st.dCurr := (hinv.2.2.1).resolve_left (by omega_safe)
         have haux := hwit_b.2.2.2.2.2; rw [if_pos h36] at haux
         have hu_543 : |u| ≤ 543 / 100 := abs_outerPeriodicShift_le s
         have hdprev_bd : √(k : ℝ) * |dprev| ≤
@@ -6141,9 +6536,9 @@ private lemma outerRecStep_invariant (k : ℕ) (hk : k < 2942)
           simpa [Nat.shiftLeft_eq, one_mul, mul_comm] using this
         exact_mod_cast (by nlinarith : (M * aux2) * 2 ^ 112 ≤
           ((M * aux2 + (1 <<< 20) - 1) / 2 ^ 20) * (2 ^ 112 * 2 ^ 20))
-      · dsimp [dNext]; rw [if_neg h36]
-        have hk36 : 36 ≤ k := by omega
-        have hW := (hinv_s.2.2).resolve_left (by omega)
+      · dsimp only [dNext]; rw [if_neg h36]
+        have hk36 : 36 ≤ k := by omega_safe
+        have hW := (hinv_s.2.2).resolve_left (by omega_safe)
         have haux := hwit_b.2.2.2.2.2; rw [if_neg h36] at haux
         have hturan := (turanHermiteEnergy_rational_step hk36 (abs_outerPeriodicShift_le_six s)
           (by positivity : (0 : ℝ) ≤ (st.bTuran : ℝ) / (2 : ℝ) ^ 112)
@@ -6172,11 +6567,11 @@ private lemma outerRecStep_invariant (k : ℕ) (hk : k < 2942)
         by_cases heq36 : k + 1 = 36
         · have hle36 : k + 1 ≤ 36 := le_of_eq heq36
           have heq36_b : (k + 1 == 36) = true := beq_iff_eq.mpr heq36
-          dsimp [bTuran']; rw [if_pos hle36, heq36_b, ↓reduceIte]
+          dsimp only [bTuran']; rw [if_pos hle36, heq36_b, ↓reduceIte]
           -- Note `|dnext| ≤ dNext / 2^112` (just proved above in the `k + 1 ≤ 36` case!) and `|dk| ≤ st.dCurr / 2^112`
           have hdnext_le : |dnext| ≤ (dNext : ℝ) / (2 : ℝ) ^ 112 := by
-            dsimp [dNext]; rw [if_pos hle36]
-            have hdCurr2 : 2 ≤ st.dCurr := (hinv.2.2.1).resolve_left (by omega)
+            dsimp only [dNext]; rw [if_pos hle36]
+            have hdCurr2 : 2 ≤ st.dCurr := (hinv.2.2.1).resolve_left (by omega_safe)
             have haux := hwit_b.2.2.2.2.2; rw [if_pos hle36] at haux
             have hu_543 : |u| ≤ 543 / 100 := abs_outerPeriodicShift_le s
             have hdprev_bd : √(k : ℝ) * |dprev| ≤
@@ -6247,10 +6642,10 @@ private lemma outerRecStep_invariant (k : ℕ) (hk : k < 2942)
           nlinarith [sq_nonneg ((dNext : ℝ) / (2 : ℝ) ^ 112),
             mul_nonneg (by positivity : (0 : ℝ) ≤ (dNext : ℝ) / (2 : ℝ) ^ 112)
               (by positivity : (0 : ℝ) ≤ (st.dCurr : ℝ) / (2 : ℝ) ^ 112)]
-        · have hnot36 : ¬ (k + 1 ≤ 36) := by omega
-          have hk36 : 36 ≤ k := by omega
-          dsimp [bTuran']; rw [if_neg hnot36]
-          have hW := (hinv_s.2.2).resolve_left (by omega)
+        · have hnot36 : ¬ (k + 1 ≤ 36) := by omega_safe
+          have hk36 : 36 ≤ k := by omega_safe
+          dsimp only [bTuran']; rw [if_neg hnot36]
+          have hW := (hinv_s.2.2).resolve_left (by omega_safe)
           have hturan2 := (turanHermiteEnergy_rational_step hk36 (abs_outerPeriodicShift_le_six s)
             (by positivity : (0 : ℝ) ≤ (st.bTuran : ℝ) / (2 : ℝ) ^ 112)
             (by positivity : (0 : ℝ) ≤ (rk : ℝ) / (2 : ℝ) ^ 112)
@@ -6264,7 +6659,7 @@ private lemma outerRecStep_invariant (k : ℕ) (hk : k < 2942)
           have h1 : (((k + 2 : ℝ)) / ((k + 1 : ℝ))) *
               ((st.bTuran : ℝ) / (2 : ℝ) ^ 112 + 3 * ((rk : ℝ) / (2 : ℝ) ^ 112)) =
               (((k + 2) * bP : ℕ) : ℝ) / (((k + 1 : ℕ) : ℝ) * (2 : ℝ) ^ 112) := by
-            dsimp [bP]; push_cast; field_simp; ring
+            dsimp only [bP]; push_cast; field_simp; ring
           rw [h1, div_le_div_iff₀ (by positivity) (by positivity)]
           exact_mod_cast (by nlinarith : ((k + 2) * bP) * 2 ^ 112 ≤
             (((k + 2) * bP + k) / (k + 1)) * ((k + 1) * 2 ^ 112))
@@ -6322,7 +6717,7 @@ private lemma runOuterRecSteps_guardOk_mono (ctx : OuterRecContext) :
         rw [swarSumAbsCPS_eta] at h
         simp only [withStrictNat_eq] at h
         by_cases hk' : k' = 2942
-        · omega
+        · omega_safe
         · have hk_b : (k' == 2942) = false := beq_false_of_ne hk'
           rw [hk_b] at h
           simp only [Bool.false_eq_true, ↓reduceIte] at h
@@ -6375,7 +6770,7 @@ lemma runOuterRecSteps_sound {stEnd : OuterRecState} (steps k : ℕ) (hk_end : k
       set posTwos := (uPos + ctx.mod721 - ctx.bias721) &&& ctx.mask721
       set scLo := ((outerScaleBrackets64.drop (k + 1)).headD (0, 0)).1
       set scHi := ((outerScaleBrackets64.drop (k + 1)).headD (0, 0)).2
-      have hsc_b := outerScaleBrackets_bounds (j := k + 1) (by omega)
+      have hsc_b := outerScaleBrackets_bounds (j := k + 1) (by omega_safe)
       -- From `hsym`, `uAll` has `okLow`, `gPos`, `sumPos < 2^120`, and `symOk` (`even` or `odd`)
       have hsym_step := hsym
       unfold runSymSlice mkOuterSymCtxCPS at hsym_step
@@ -6401,7 +6796,9 @@ lemma runOuterRecSteps_sound {stEnd : OuterRecState} (steps k : ℕ) (hk_end : k
           simp only [Bool.and_eq_false_iff, Bool.not_eq_true, decide_eq_false_iff_not]
           tauto
         -- Contradicts `hsym_step = true`
-        simp_all [ctx, mkOuterRecContext, mkOuterSymCtxCPS, uAll, uPos, rawPosSum]
+        dsimp only [ctx, mkOuterRecContext, mkOuterSymCtxCPS, id_eq, uAll, uPos, rawPosSum] at hfalse hsym_step
+        rw [hfalse] at hsym_step
+        simp at hsym_step
       -- Bound `‖evalLaurentOuterC 720 uAll s‖ ≤ w1C / 2^112` and `errJ64` for `j = k + 1`
       have hnorm_uAll : ∀ s : ℝ, ‖evalLaurentOuterC 720 uAll s‖ ≤ (w1C : ℝ) / (2 : ℝ) ^ 112 := by
         intro s
@@ -6411,13 +6808,13 @@ lemma runOuterRecSteps_sound {stEnd : OuterRecState} (steps k : ℕ) (hk_end : k
             change (swarSumAbsCPS ctx.spec721 uPos (fun g s => (g, s))).1 = true at h
             exact h)
         have huAll_lt : uAll < 2 ^ (1441 * 256) := by
-          dsimp [uAll, ctx, mkOuterRecContext]
+          dsimp only [uAll, ctx, mkOuterRecContext]
           rw [Nat.shiftLeft_eq, one_mul, nat_and_two_pow_sub_one]; exact Nat.mod_lt _ (by positivity)
         have hc0_eq : (c0Abs : ℝ) = |(biasedLimbOuter uAll 720 : ℝ)| := by
           have h720 : natLimb 256 uAll 720 = c0U := by
-            dsimp [c0U, uPos, natLimb]
+            dsimp only [c0U, uPos, natLimb]
             rw [Nat.shiftRight_eq_div_pow, Nat.shiftLeft_eq, one_mul, nat_and_two_pow_sub_one]
-          dsimp [c0Abs, s0Neg, biasedLimbOuter]
+          dsimp only [c0Abs, s0Neg, biasedLimbOuter]
           rw [h720]
           split_ifs with hlt
           · simp only [decide_eq_true_eq] at hlt
@@ -6430,7 +6827,7 @@ lemma runOuterRecSteps_sound {stEnd : OuterRecState} (steps k : ℕ) (hk_end : k
             push_cast; ring
         have hpos_limb : ∀ j < 721, biasedLimbOuter uPos j = biasedLimbOuter uAll (720 + j) := by
           intro j _
-          dsimp [biasedLimbOuter, uPos, natLimb]
+          dsimp only [biasedLimbOuter, uPos, natLimb]
           rw [Nat.shiftRight_eq_div_pow, Nat.div_div_eq_div_mul, ← pow_add, show 720 * 256 + j * 256 = (720 + j) * 256 by ring]
         -- By symmetry, `|evalLaurentOuterC 720 uAll s| ≤ w1C / 2^112`
         have hsym_c := hsym_ok.2.2.2
@@ -6452,7 +6849,7 @@ lemma runOuterRecSteps_sound {stEnd : OuterRecState} (steps k : ℕ) (hk_end : k
             refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun n hn => ?_)
             rw [Finset.mem_Icc] at hn
             rw [abs_mul, abs_div, abs_mul, abs_of_nonneg (by positivity), abs_of_nonneg (by norm_num),
-              ← hpos_limb n (by omega), ← Int.cast_abs, Int.abs_eq_natAbs]
+              ← hpos_limb n (by omega_safe), ← Int.cast_abs, Int.abs_eq_natAbs]
             exact mul_le_of_le_one_right (by positivity) (Real.abs_cos_le_one _)
           have hsum_split : (rawPosSum : ℝ) =
               (c0Abs : ℝ) + ∑ n ∈ Finset.Icc 1 720, ((biasedLimbOuter uPos n).natAbs : ℝ) := by
@@ -6461,9 +6858,9 @@ lemma runOuterRecSteps_sound {stEnd : OuterRecState} (steps k : ℕ) (hk_end : k
             · rw [hpos_limb 0 (by decide), Nat.add_zero, ← Int.cast_abs, Int.abs_eq_natAbs] at hc0_eq
               exact_mod_cast (Nat.cast_injective (α := ℝ) hc0_eq.symm)
             · refine Finset.sum_bij (fun n _ => n + 1) ?_ ?_ ?_ ?_
-              · intro n hn; rw [Finset.mem_range] at hn; rw [Finset.mem_Icc]; omega
-              · intro a _ b _ h; omega
-              · intro b hb; rw [Finset.mem_Icc] at hb; exact ⟨b - 1, Finset.mem_range.mpr (by omega), by omega⟩
+              · intro n hn; rw [Finset.mem_range] at hn; rw [Finset.mem_Icc]; omega_safe
+              · intro a _ b _ h; omega_safe
+              · intro b hb; rw [Finset.mem_Icc] at hb; exact ⟨b - 1, Finset.mem_range.mpr (by omega_safe), by omega_safe⟩
               · intro n _; rfl
           have hw1C_eq : (w1C : ℝ) =
               (c0Abs : ℝ) + 2 * ∑ n ∈ Finset.Icc 1 720, ((biasedLimbOuter uPos n).natAbs : ℝ) := by
@@ -6472,8 +6869,8 @@ lemma runOuterRecSteps_sound {stEnd : OuterRecState} (steps k : ℕ) (hk_end : k
                 rw [hsum_split]; linarith [Finset.sum_nonneg (fun n (_ : n ∈ Finset.Icc 1 720) =>
                   (by positivity : (0 : ℝ) ≤ ((biasedLimbOuter uPos n).natAbs : ℝ)))]
               exact_mod_cast this
-            dsimp [w1C]
-            rw [Nat.cast_sub (by omega : c0Abs ≤ 2 * rawPosSum)]
+            dsimp only [w1C]
+            rw [Nat.cast_sub (by omega_safe : c0Abs ≤ 2 * rawPosSum)]
             linarith
           rw [h0]; linarith [htail, hw1C_eq, show (∑ n ∈ Finset.Icc 1 720,
             2 * ((biasedLimbOuter uPos n).natAbs : ℝ) / (2 : ℝ) ^ 112) =
@@ -6493,7 +6890,7 @@ lemma runOuterRecSteps_sound {stEnd : OuterRecState} (steps k : ℕ) (hk_end : k
             refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun n hn => ?_)
             rw [Finset.mem_Icc] at hn
             rw [abs_mul, abs_div, abs_mul, abs_of_nonneg (by positivity), abs_of_nonneg (by norm_num),
-              ← hpos_limb n (by omega), ← Int.cast_abs, Int.abs_eq_natAbs]
+              ← hpos_limb n (by omega_safe), ← Int.cast_abs, Int.abs_eq_natAbs]
             exact mul_le_of_le_one_right (by positivity) (Real.abs_sin_le_one _)
           have hsum_le : (2 * ∑ n ∈ Finset.Icc 1 720, ((biasedLimbOuter uPos n).natAbs : ℝ)) ≤
               (w1C : ℝ) := by
@@ -6504,16 +6901,16 @@ lemma runOuterRecSteps_sound {stEnd : OuterRecState} (steps k : ℕ) (hk_end : k
               · rw [hpos_limb 0 (by decide), Nat.add_zero, ← Int.cast_abs, Int.abs_eq_natAbs] at hc0_eq
                 exact_mod_cast (Nat.cast_injective (α := ℝ) hc0_eq.symm)
               · refine Finset.sum_bij (fun n _ => n + 1) ?_ ?_ ?_ ?_
-                · intro n hn; rw [Finset.mem_range] at hn; rw [Finset.mem_Icc]; omega
-                · intro a _ b _ h; omega
-                · intro b hb; rw [Finset.mem_Icc] at hb; exact ⟨b - 1, Finset.mem_range.mpr (by omega), by omega⟩
+                · intro n hn; rw [Finset.mem_range] at hn; rw [Finset.mem_Icc]; omega_safe
+                · intro a _ b _ h; omega_safe
+                · intro b hb; rw [Finset.mem_Icc] at hb; exact ⟨b - 1, Finset.mem_range.mpr (by omega_safe), by omega_safe⟩
                 · intro n _; rfl
             have hc0_le : c0Abs ≤ rawPosSum := by
               have : (c0Abs : ℝ) ≤ (rawPosSum : ℝ) := by
                 rw [hsum_split]; linarith [Finset.sum_nonneg (fun n (_ : n ∈ Finset.Icc 1 720) =>
                   (by positivity : (0 : ℝ) ≤ ((biasedLimbOuter uPos n).natAbs : ℝ)))]
               exact_mod_cast this
-            dsimp [w1C]; rw [Nat.cast_sub (by omega : c0Abs ≤ 2 * rawPosSum)]; linarith
+            dsimp only [w1C]; rw [Nat.cast_sub (by omega_safe : c0Abs ≤ 2 * rawPosSum)]; linarith
           calc _ ≤ _ := htail
             _ = (2 * ∑ n ∈ Finset.Icc 1 720, ((biasedLimbOuter uPos n).natAbs : ℝ)) / (2 : ℝ) ^ 112 := by
                 rw [← Finset.sum_div, ← Finset.mul_sum]
@@ -6580,16 +6977,20 @@ lemma runOuterRecSteps_sound {stEnd : OuterRecState} (steps k : ℕ) (hk_end : k
             simp only [withStrictNat_eq] at h1
             by_cases hk2942' : k = 2942
             · subst hk2942'
-              have hsteps0' : steps = 0 := by omega
+              have hsteps0' : steps = 0 := by omega_safe
               subst hsteps0'
               simp only [beq_self_eq_true, ↓reduceIte, withStrictOuterRecState_eq, id_eq] at h1
               have hg_end := hguard_end
               rw [← h1] at hg_end
               simp only [Bool.and_eq_true] at hg_end
               refine ⟨?_, ?_⟩
-              · simpa [gDotRes, uRow36, vRows80] using hg_end.1.2
-              · simpa [uDiff, diffTwos, gScaled, gDotRes, uRow36, vRows80, scaledPos,
-                  posTwos, w1C, c0Abs, s0Neg, c0U, rawPosSum, uPos, uAll, ctx] using hg_end.2
+              · dsimp only [gDotRes, uRow36, vRows80, ctx]
+                simp only [hp_b, ↓reduceIte]
+                exact hg_end.1.2
+              · dsimp only [uDiff, diffTwos, gScaled, gDotRes, uRow36, vRows80, scaledPos,
+                  posTwos, w1C, c0Abs, s0Neg, c0U, rawPosSum, uPos, uAll, ctx]
+                simp only [hp_b, decide_eq_true_eq, ↓reduceIte]
+                exact hg_end.2
             · have hk_b : (k == 2942) = false := beq_false_of_ne hk2942'
               rw [hk_b] at h1
               simp only [Bool.false_eq_true, ↓reduceIte] at h1
@@ -6604,9 +7005,13 @@ lemma runOuterRecSteps_sound {stEnd : OuterRecState} (steps k : ℕ) (hk_end : k
                   (by rw [h1]; exact hguard_end)
                 simp only [Bool.and_eq_true] at hst'
                 refine ⟨?_, ?_⟩
-                · simpa [gDotRes, uRow36, vRows80, hp_b] using hst'.1.1.2
-                · simpa [uDiff, diffTwos, gScaled, gDotRes, uRow36, vRows80, scaledPos,
-                    posTwos, w1C, c0Abs, s0Neg, c0U, rawPosSum, uPos, uAll, ctx, hp_b] using hst'.1.2
+                · dsimp only [gDotRes, uRow36, vRows80, ctx]
+                  simp only [hp_b, ↓reduceIte]
+                  exact hst'.1.1.2
+                · dsimp only [uDiff, diffTwos, gScaled, gDotRes, uRow36, vRows80, scaledPos,
+                    posTwos, w1C, c0Abs, s0Neg, c0U, rawPosSum, uPos, uAll, ctx]
+                  simp only [hp_b, decide_eq_true_eq, ↓reduceIte]
+                  exact hst'.1.2
           · have hp_b : (k % 2 == 0) = false := by simp [hp]
             rw [hp_b] at h1
             simp only [Bool.false_eq_true, ↓reduceIte, withStrictNat_eq] at h1
@@ -6615,7 +7020,7 @@ lemma runOuterRecSteps_sound {stEnd : OuterRecState} (steps k : ℕ) (hk_end : k
             simp only [withStrictNat_eq] at h1
             rw [swarSumAbsCPS_eta] at h1
             simp only [withStrictNat_eq] at h1
-            have hk2942' : k ≠ 2942 := by omega
+            have hk2942' : k ≠ 2942 := by omega_safe
             have hk_b : (k == 2942) = false := beq_false_of_ne hk2942'
             rw [hk_b] at h1
             simp only [Bool.false_eq_true, ↓reduceIte] at h1
@@ -6630,16 +7035,20 @@ lemma runOuterRecSteps_sound {stEnd : OuterRecState} (steps k : ℕ) (hk_end : k
                 (by rw [h1]; exact hguard_end)
               simp only [Bool.and_eq_true] at hst'
               refine ⟨?_, ?_⟩
-              · simpa [gDotRes, uRow36, vRows80, hp_b] using hst'.1.1.2
-              · simpa [uDiff, diffTwos, gScaled, gDotRes, uRow36, vRows80, scaledPos,
-                  posTwos, w1C, c0Abs, s0Neg, c0U, rawPosSum, uPos, uAll, ctx, hp_b] using hst'.1.2
+              · dsimp only [gDotRes, uRow36, vRows80, ctx]
+                simp only [hp_b, Bool.false_eq_true, ↓reduceIte]
+                exact hst'.1.1.2
+              · dsimp only [uDiff, diffTwos, gScaled, gDotRes, uRow36, vRows80, scaledPos,
+                  posTwos, w1C, c0Abs, s0Neg, c0U, rawPosSum, uPos, uAll, ctx]
+                simp only [hp_b, decide_eq_true_eq, Bool.false_eq_true, ↓reduceIte]
+                exact hst'.1.2
         -- Apply `dotRowToScaledOuter_coeff` and `swarSumAbs_sound` + `symOk_even/odd`
         have huAll_lt : uAll < 2 ^ (1441 * 256) := by
-          dsimp [uAll, ctx, mkOuterRecContext]
+          dsimp only [uAll, ctx, mkOuterRecContext]
           rw [Nat.shiftLeft_eq, one_mul, nat_and_two_pow_sub_one]; exact Nat.mod_lt _ (by positivity)
         have hpos_limb : ∀ j < 721, biasedLimbOuter uPos j = biasedLimbOuter uAll (720 + j) := by
           intro j _
-          dsimp [biasedLimbOuter, uPos, natLimb]
+          dsimp only [biasedLimbOuter, uPos, natLimb]
           rw [Nat.shiftRight_eq_div_pow, Nat.div_div_eq_div_mul, ← pow_add, show 720 * 256 + j * 256 = (720 + j) * 256 by ring]
         have hsc_diff : |√(2 / (π * ((k + 1 : ℕ) : ℝ))) - (scLo : ℝ) / (2 : ℝ) ^ 64| ≤
             ((scHi - scLo : ℕ) : ℝ) / (2 : ℝ) ^ 64 := by
@@ -6693,15 +7102,15 @@ lemma runOuterRecSteps_sound {stEnd : OuterRecState} (steps k : ℕ) (hk_end : k
               change (swarSumAbsCPS ctx.spec721 uPos (fun g s => (g, s))).1 = true at h
               exact h)
           have huPos_lt : uPos < 2 ^ (721 * 256) := by
-            dsimp [uPos]
+            dsimp only [uPos]
             rw [Nat.shiftRight_eq_div_pow, Nat.div_lt_iff_lt_mul (by positivity), ← pow_add]
             exact huAll_lt
           have hmod721_eq : ctx.mod721 = 2 ^ (721 * 256) := by
-            dsimp [ctx, mkOuterRecContext]; rw [Nat.shiftLeft_eq, one_mul]
+            dsimp only [ctx, mkOuterRecContext]; rw [Nat.shiftLeft_eq, one_mul]
           have hmask721_eq : ctx.mask721 = 2 ^ (721 * 256) - 1 := by
-            dsimp [ctx, mkOuterRecContext]; rw [Nat.shiftLeft_eq, one_mul]
+            dsimp only [ctx, mkOuterRecContext]; rw [Nat.shiftLeft_eq, one_mul]
           have hbias721_eq : ctx.bias721 = ∑ n ∈ Finset.range 721, (2 ^ 254) * (2 ^ 256) ^ n := by
-            dsimp [ctx, mkOuterRecContext]
+            dsimp only [ctx, mkOuterRecContext]
             rw [repLimbMaskStrict_eq, show (1 <<< 254 : ℕ) = 2 ^ 254 by decide]
             exact repLimbMask_eq_sum 721 256 (2 ^ 254) (by decide) (by decide)
           have hbias721_lt : ctx.bias721 < 2 ^ (721 * 256) := by
@@ -6710,11 +7119,12 @@ lemma runOuterRecSteps_sound {stEnd : OuterRecState} (steps k : ℕ) (hk_end : k
               ∑ n ∈ Finset.range 721, biasedLimbOuter uPos n * ((2 ^ 256 : ℕ) : ℤ) ^ n
               [ZMOD ((2 ^ (721 * 256) : ℕ) : ℤ)] := by
             have hsub : posTwos = (uPos + 2 ^ (721 * 256) - ctx.bias721) % 2 ^ (721 * 256) := by
-              dsimp [posTwos]; rw [hmod721_eq, hmask721_eq, nat_and_two_pow_sub_one]
+              dsimp only [posTwos]; rw [hmod721_eq, hmask721_eq, nat_and_two_pow_sub_one]
             rw [hsub, Int.natCast_emod]
             refine Int.ModEq.trans (Int.mod_modEq _ _) ?_
             have h1 : ((uPos + 2 ^ (721 * 256) - ctx.bias721 : ℕ) : ℤ) =
-                ((uPos : ℤ) - (ctx.bias721 : ℤ)) + ((2 ^ (721 * 256) : ℕ) : ℤ) := by omega
+                ((uPos : ℤ) - (ctx.bias721 : ℤ)) + ((2 ^ (721 * 256) : ℕ) : ℤ) := by
+              rw [Nat.cast_sub (le_trans (le_of_lt hbias721_lt) (Nat.le_add_left _ _)), Nat.cast_add]; ring
             rw [h1]
             have h2 : (uPos : ℤ) - (ctx.bias721 : ℤ) =
                 ∑ n ∈ Finset.range 721, biasedLimbOuter uPos n * ((2 ^ 256 : ℕ) : ℤ) ^ n := by
@@ -6722,16 +7132,16 @@ lemma runOuterRecSteps_sound {stEnd : OuterRecState} (steps k : ℕ) (hk_end : k
                   ∑ n ∈ Finset.range 721, (natLimb 256 uPos n : ℤ) * ((2 ^ 256 : ℕ) : ℤ) ^ n := by
                 exact_mod_cast nat_eq_sum_natLimb 256 721 uPos huPos_lt
               rw [hu_eq, hbias721_eq, Nat.cast_sum, ← Finset.sum_sub_distrib]
-              refine Finset.sum_congr rfl fun n _ => by dsimp [biasedLimbOuter]; push_cast; ring
+              refine Finset.sum_congr rfl fun n _ => by dsimp only [biasedLimbOuter]; push_cast; ring
             rw [h2]
             exact Int.modEq_iff_dvd.mpr ⟨-1, by ring⟩
           have hc0_signed : biasedLimbOuter uPos 0 = if s0Neg then -(c0Abs : ℤ) else (c0Abs : ℤ) := by
             have h0 : natLimb 256 uPos 0 = c0U := by
-              dsimp [c0U, natLimb]; simp [Nat.shiftLeft_eq]
-            dsimp [biasedLimbOuter, c0Abs, s0Neg]; rw [h0]
+              dsimp only [c0U, natLimb]; simp [Nat.shiftLeft_eq]
+            dsimp only [biasedLimbOuter, c0Abs, s0Neg]; rw [h0]
             split_ifs with hlt
-            · simp only [decide_eq_true_eq, Nat.shiftLeft_eq, one_mul] at hlt ⊢; omega
-            · simp only [decide_eq_true_eq, not_lt, Nat.shiftLeft_eq, one_mul] at hlt ⊢; omega
+            · simp only [decide_eq_true_eq, Nat.shiftLeft_eq, one_mul] at hlt ⊢; omega_safe
+            · simp only [decide_eq_true_eq, not_lt, Nat.shiftLeft_eq, one_mul] at hlt ⊢; omega_safe
           have hscLo_lt : scLo < 2 ^ 65 := by
             have h2 := hsc_b.2.1
             simp only [Nat.add_eq_zero_iff, one_ne_zero, and_false, ↓reduceIte] at h2
@@ -6764,7 +7174,7 @@ lemma runOuterRecSteps_sound {stEnd : OuterRecState} (steps k : ℕ) (hk_end : k
               [ZMOD ((2 ^ (721 * 256) : ℕ) : ℤ)] := by
             rcases Nat.mod_two_eq_zero_or_one k with hp | hp
             · have hp_b : (k % 2 == 0) = true := by simp [hp]
-              dsimp [scaledPos]; rw [hp_b, if_pos rfl, hmask721_eq, nat_and_two_pow_sub_one, Int.natCast_emod]
+              dsimp only [scaledPos]; rw [hp_b, if_pos rfl, hmask721_eq, nat_and_two_pow_sub_one, Int.natCast_emod]
               refine Int.ModEq.trans (Int.mod_modEq _ _) ?_
               push_cast
               have hadj : ((if s0Neg = true then c0Abs * scLo
@@ -6797,7 +7207,7 @@ lemma runOuterRecSteps_sound {stEnd : OuterRecState} (steps k : ℕ) (hk_end : k
                 Finset.sum_congr rfl fun x _ => by ring
               rw [add_mul, htail_eq]; ring
             · have hp_b : (k % 2 == 0) = false := by simp [hp]
-              dsimp [scaledPos]; rw [hp_b]; simp only [Bool.false_eq_true, ↓reduceIte]
+              dsimp only [scaledPos]; rw [hp_b]; simp only [Bool.false_eq_true, ↓reduceIte]
               rw [hmask721_eq, nat_and_two_pow_sub_one, Int.natCast_emod]
               refine Int.ModEq.trans (Int.mod_modEq _ _) ?_
               rw [Nat.cast_add]
@@ -6844,13 +7254,13 @@ lemma runOuterRecSteps_sound {stEnd : OuterRecState} (steps k : ℕ) (hk_end : k
               [ZMOD ((2 ^ (721 * 256) : ℕ) : ℤ)] := by
             have hvRows_eq : vRows80 =
                 buildPackedVRowsBiased80 (if k % 2 == 0 then voPackedRows36 else vePackedRows36) := by
-              dsimp [vRows80, ctx, mkOuterRecContext]; split_ifs <;> rfl
+              dsimp only [vRows80, ctx, mkOuterRecContext]; split_ifs <;> rfl
             have hdot' : ∀ n < 721,
                 biasedLimbOuter ((gScaled + ctx.bias721) &&& ctx.mask721) n = gCoeff n := by
               intro n hn
               have hd := dotRowToScaledOuter_coeff uRow36
                 (if k % 2 == 0 then voPackedRows36 else vePackedRows36) cols
-                htranspose gDotRes (by dsimp [gDotRes]; rw [← hvRows_eq]) hg_step.1 n hn
+                htranspose gDotRes (by dsimp only [gDotRes]; rw [← hvRows_eq]) hg_step.1 n hn
               exact hd
             have hlt : (gScaled + ctx.bias721) &&& ctx.mask721 < 2 ^ (721 * 256) := by
               rw [hmask721_eq, nat_and_two_pow_sub_one]; exact Nat.mod_lt _ (by positivity)
@@ -6865,7 +7275,7 @@ lemma runOuterRecSteps_sound {stEnd : OuterRecState} (steps k : ℕ) (hk_end : k
               refine Finset.sum_congr rfl fun n hn => ?_
               rw [Finset.mem_range] at hn
               have hc := hdot' n hn
-              dsimp [biasedLimbOuter] at hc; push_cast at hc ⊢
+              dsimp only [biasedLimbOuter] at hc; push_cast at hc ⊢
               linear_combination ((2 ^ 256 : ℕ) : ℤ) ^ n * hc
             rw [← h1]
             have h2 : (((gScaled + ctx.bias721) &&& ctx.mask721 : ℕ) : ℤ) ≡
@@ -6887,7 +7297,7 @@ lemma runOuterRecSteps_sound {stEnd : OuterRecState} (steps k : ℕ) (hk_end : k
               have hraw_lt : (rawPosSum : ℤ) < 2 ^ 120 := by
                 have := hsym_ok.2.2.1; rw [Nat.shiftLeft_eq, one_mul] at this; exact_mod_cast this
               have hsc_z : (scLo : ℤ) < 2 ^ 65 := by exact_mod_cast hscLo_lt
-              dsimp [sLimb]
+              dsimp only [sLimb]
               split_ifs <;> simp only [abs_zero, abs_neg, abs_mul]
               · rw [abs_of_nonneg (by positivity)]; nlinarith [abs_nonneg (biasedLimbOuter uPos 0)]
               · rw [abs_of_nonneg (by norm_num), abs_of_nonneg (by positivity)]
@@ -6896,7 +7306,7 @@ lemma runOuterRecSteps_sound {stEnd : OuterRecState} (steps k : ℕ) (hk_end : k
               · rw [abs_of_nonneg (by norm_num), abs_of_nonneg (by positivity)]
                 nlinarith [abs_nonneg (biasedLimbOuter uPos n)]
             have hg_le : |gCoeff n| ≤ 104 * (2 ^ 35 * 2 ^ 35) * 2 ^ 112 := by
-              dsimp [gCoeff]
+              dsimp only [gCoeff]
               split_ifs
               · rw [abs_mul, abs_of_nonneg (by positivity)]
                 have hsum : |∑ q ∈ Finset.range 104,
@@ -6909,21 +7319,21 @@ lemma runOuterRecSteps_sound {stEnd : OuterRecState} (steps k : ℕ) (hk_end : k
                     intro q _
                     rw [abs_mul]
                     have hb1 : |packed36Coeff uRow36 q| ≤ (2 ^ 35 : ℤ) := by
-                      rw [packedCoeff_eq_natLimb, abs_le]; have := natLimb_lt 36 uRow36 q; omega
+                      rw [packedCoeff_eq_natLimb, abs_le]; have := natLimb_lt 36 uRow36 q; omega_safe
                     have hb2 : |packed36Coeff (cols.getD n 0) q| ≤ (2 ^ 35 : ℤ) := by
-                      rw [packedCoeff_eq_natLimb, abs_le]; have := natLimb_lt 36 (cols.getD n 0) q; omega
+                      rw [packedCoeff_eq_natLimb, abs_le]; have := natLimb_lt 36 (cols.getD n 0) q; omega_safe
                     exact mul_le_mul hb1 hb2 (abs_nonneg _) (by positivity)
                   exact (Finset.sum_le_sum hterm).trans (by simp)
                 gcongr
               · simp; positivity
             have h2 := abs_sub (sLimb n) (gCoeff n)
-            dsimp [dLimb]
+            dsimp only [dLimb]
             linarith [show (2 * (2 ^ 65 : ℤ) * 2 ^ 120 + 104 * (2 ^ 35 * 2 ^ 35) * 2 ^ 112 : ℤ) <
               2 ^ 254 by norm_num]
           have huDiff_limbs : ∀ n < 721, biasedLimbOuter uDiff n = dLimb n := by
             set cVal : ℕ → ℕ := fun n => (dLimb n + (2 ^ 254 : ℤ)).toNat
             have hc_lt : ∀ n < 721, cVal n < 2 ^ 256 := by
-              intro n hn; have := abs_lt.mp (hd_bound n hn); dsimp [cVal]; omega
+              intro n hn; have := abs_lt.mp (hd_bound n hn); dsimp only [cVal]; omega_safe
             have htarget_lt : ∑ n ∈ Finset.range 721, cVal n * (2 ^ 256) ^ n < 2 ^ (721 * 256) :=
               sum_lt_pow_mul 256 721 cVal hc_lt
             have hsum_eq : (∑ n ∈ Finset.range 721, (cVal n : ℤ) * ((2 ^ 256 : ℕ) : ℤ) ^ n) =
@@ -6931,7 +7341,7 @@ lemma runOuterRecSteps_sound {stEnd : OuterRecState} (steps k : ℕ) (hk_end : k
               rw [hbias721_eq, Nat.cast_sum, ← Finset.sum_add_distrib]
               refine Finset.sum_congr rfl fun n hn => ?_
               rw [Finset.mem_range] at hn; have := abs_lt.mp (hd_bound n hn)
-              dsimp [cVal]; rw [Int.toNat_of_nonneg (by omega)]; push_cast; ring
+              dsimp only [cVal]; rw [Int.toNat_of_nonneg (by omega_safe)]; push_cast; ring
             have hg_lt : gScaled ≤ ctx.mod721 := by
               rw [hmod721_eq]; exact le_of_lt (dotRowToScaledOuterCPS_lt uRow36 vRows80)
             have huDiff_mod : ((uDiff : ℤ)) ≡
@@ -6942,7 +7352,7 @@ lemma runOuterRecSteps_sound {stEnd : OuterRecState} (steps k : ℕ) (hk_end : k
                   [ZMOD ((2 ^ (721 * 256) : ℕ) : ℤ)] := by
                 have h1 : uDiff = ((scaledPos + (ctx.mod721 - gScaled)) % 2 ^ (721 * 256) + ctx.bias721) %
                     2 ^ (721 * 256) := by
-                  dsimp [uDiff, diffTwos]; rw [hmask721_eq, nat_and_two_pow_sub_one, nat_and_two_pow_sub_one]
+                  dsimp only [uDiff, diffTwos]; rw [hmask721_eq, nat_and_two_pow_sub_one, nat_and_two_pow_sub_one]
                 rw [h1, Int.natCast_emod, Nat.cast_add, Int.natCast_emod, Nat.cast_add, Nat.cast_sub hg_lt]
                 exact Int.ModEq.trans (Int.mod_modEq _ _) (Int.ModEq.add_right _ (Int.mod_modEq _ _))
               have hmod_zero : ((ctx.mod721 : ℤ)) ≡ 0 [ZMOD ((2 ^ (721 * 256) : ℕ) : ℤ)] := by
@@ -6957,17 +7367,17 @@ lemma runOuterRecSteps_sound {stEnd : OuterRecState} (steps k : ℕ) (hk_end : k
               rw [hsum_eq, ← Finset.sum_sub_distrib]
               exact Int.ModEq.of_eq (by rfl)
             have huDiff_lt : uDiff < 2 ^ (721 * 256) := by
-              dsimp [uDiff]; rw [hmask721_eq, nat_and_two_pow_sub_one]; exact Nat.mod_lt _ (by positivity)
+              dsimp only [uDiff]; rw [hmask721_eq, nat_and_two_pow_sub_one]; exact Nat.mod_lt _ (by positivity)
             have huDiff_eq : uDiff = ∑ n ∈ Finset.range 721, cVal n * (2 ^ 256) ^ n :=
               nat_eq_of_zmodEq_lt huDiff_mod huDiff_lt htarget_lt
             intro n hn
             rw [biasedLimbOuter, huDiff_eq, natLimb_sum_of_lt 256 721 cVal hc_lt n hn]
-            have := abs_lt.mp (hd_bound n hn); dsimp [cVal]; rw [Int.toNat_of_nonneg (by omega)]; ring
+            have := abs_lt.mp (hd_bound n hn); dsimp only [cVal]; rw [Int.toNat_of_nonneg (by omega_safe)]; ring
           -- Now evaluate `(scLo / 2^64) * ((-1)^k * wave) - outerApproxProfile (k + 1) s` by parity of `k`
           have hsym_c := hsym_ok.2.2.2
           rcases Nat.mod_two_eq_zero_or_one k with hp | hp
           · have hp_b : (k % 2 == 0) = true := by simp [hp]
-            have hkp1_mod : (k + 1) % 2 = 1 := by omega
+            have hkp1_mod : (k + 1) % 2 = 1 := by omega_safe
             have hpow_even : (-1 : ℝ) ^ k = 1 := by
               obtain ⟨m, rfl⟩ : 2 ∣ k := Nat.dvd_of_mod_eq_zero hp
               rw [pow_mul]; norm_num
@@ -6983,7 +7393,7 @@ lemma runOuterRecSteps_sound {stEnd : OuterRecState} (steps k : ℕ) (hk_end : k
                     Real.cos ((n : ℝ) * (s / 4)) := by
               rw [hev, Complex.ofReal_re, ← hpos_limb 0 (by decide)]
               congr 1; refine Finset.sum_congr rfl fun n hn => ?_
-              rw [Finset.mem_Icc] at hn; rw [hpos_limb n (by omega)]
+              rw [Finset.mem_Icc] at hn; rw [hpos_limb n (by omega_safe)]
             have houter_eq : outerApproxProfile (k + 1) s =
                 outerOddMatrix ((k + 1) / 2) 0 +
                 ∑ n ∈ Finset.Icc 1 632,
@@ -6993,7 +7403,7 @@ lemma runOuterRecSteps_sound {stEnd : OuterRecState} (steps k : ℕ) (hk_end : k
             have hgCoeff_eq : ∀ n < 633,
                 (gCoeff n : ℝ) / (2 : ℝ) ^ 176 = outerOddMatrix ((k + 1) / 2) n := by
               intro n hn
-              dsimp [gCoeff, outerOddMatrix, outerUoCoeff, outerVoCoeff, uRow36, cols]
+              dsimp only [gCoeff, outerOddMatrix, outerUoCoeff, outerVoCoeff, uRow36, cols]
               rw [hp_b, if_pos rfl, if_pos rfl, if_pos hn, list_drop_headD_eq_getD]
               push_cast; rw [Finset.sum_mul, Finset.sum_div]
               refine Finset.sum_congr rfl fun q _ => ?_
@@ -7006,14 +7416,14 @@ lemma runOuterRecSteps_sound {stEnd : OuterRecState} (steps k : ℕ) (hk_end : k
                   ((dLimb n : ℝ) / (2 : ℝ) ^ 176) * Real.cos ((n : ℝ) * (s / 4)) := by
               rw [hre, houter_eq, mul_add, Finset.mul_sum]
               have hsplit : Finset.Icc 1 720 = Finset.Icc 1 632 ∪ Finset.Icc 633 720 := by
-                ext x; simp only [Finset.mem_Icc, Finset.mem_union]; omega
+                ext x; simp only [Finset.mem_Icc, Finset.mem_union]; omega_safe
               have hdisj : Disjoint (Finset.Icc 1 632) (Finset.Icc 633 720) := by
-                rw [Finset.disjoint_left]; intro x h1 h2; rw [Finset.mem_Icc] at h1 h2; omega
+                rw [Finset.disjoint_left]; intro x h1 h2; rw [Finset.mem_Icc] at h1 h2; omega_safe
               rw [hsplit, Finset.sum_union hdisj, Finset.sum_union hdisj]
               have h0 : (scLo : ℝ) / (2 : ℝ) ^ 64 * ((biasedLimbOuter uPos 0 : ℝ) / (2 : ℝ) ^ 112) -
                   outerOddMatrix ((k + 1) / 2) 0 = (dLimb 0 : ℝ) / (2 : ℝ) ^ 176 := by
                 rw [← hgCoeff_eq 0 (by decide)]
-                dsimp [dLimb, sLimb]; rw [hp_b, if_pos rfl, if_pos rfl]; push_cast
+                dsimp only [dLimb, sLimb]; rw [hp_b, if_pos rfl, if_pos rfl]; push_cast
                 have h176 : (2 : ℝ) ^ 176 = (2 : ℝ) ^ 64 * (2 : ℝ) ^ 112 := by norm_num
                 rw [h176]; ring
               have h1 : (∑ n ∈ Finset.Icc 1 632,
@@ -7027,8 +7437,8 @@ lemma runOuterRecSteps_sound {stEnd : OuterRecState} (steps k : ℕ) (hk_end : k
                 rw [← Finset.sum_sub_distrib]
                 refine Finset.sum_congr rfl fun n hn => ?_
                 rw [Finset.mem_Icc] at hn
-                rw [← hgCoeff_eq n (by omega)]
-                dsimp [dLimb, sLimb]; rw [hp_b, if_pos rfl, if_neg (by omega)]; push_cast
+                rw [← hgCoeff_eq n (by omega_safe)]
+                dsimp only [dLimb, sLimb]; rw [hp_b, if_pos rfl, if_neg (by omega_safe)]; push_cast
                 have h176 : (2 : ℝ) ^ 176 = (2 : ℝ) ^ 64 * (2 : ℝ) ^ 112 := by norm_num
                 rw [h176]; ring
               have h2 : ∑ n ∈ Finset.Icc 633 720,
@@ -7039,8 +7449,8 @@ lemma runOuterRecSteps_sound {stEnd : OuterRecState} (steps k : ℕ) (hk_end : k
                     ((dLimb n : ℝ) / (2 : ℝ) ^ 176) * Real.cos ((n : ℝ) * (s / 4)) := by
                 refine Finset.sum_congr rfl fun n hn => ?_
                 rw [Finset.mem_Icc] at hn
-                dsimp [dLimb, sLimb, gCoeff]
-                rw [hp_b, if_pos rfl, if_neg (by omega), if_neg (by omega)]; push_cast
+                dsimp only [dLimb, sLimb, gCoeff]
+                rw [hp_b, if_pos rfl, if_neg (by omega_safe), if_neg (by omega_safe)]; push_cast
                 have h176 : (2 : ℝ) ^ 176 = (2 : ℝ) ^ 64 * (2 : ℝ) ^ 112 := by norm_num
                 rw [h176]; ring
               linarith
@@ -7058,7 +7468,7 @@ lemma runOuterRecSteps_sound {stEnd : OuterRecState} (steps k : ℕ) (hk_end : k
               refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun n hn => ?_)
               rw [Finset.mem_Icc] at hn
               rw [abs_mul, abs_div, abs_of_pos (by positivity : (0 : ℝ) < (2 : ℝ) ^ 176),
-                ← huDiff_limbs n (by omega), ← Int.cast_abs, Int.abs_eq_natAbs]
+                ← huDiff_limbs n (by omega_safe), ← Int.cast_abs, Int.abs_eq_natAbs]
               exact mul_le_of_le_one_right (by positivity) (Real.abs_cos_le_one _)
             have htot_eq : (svdTail176 : ℝ) =
                 ((biasedLimbOuter uDiff 0).natAbs : ℝ) +
@@ -7066,9 +7476,9 @@ lemma runOuterRecSteps_sound {stEnd : OuterRecState} (steps k : ℕ) (hk_end : k
               rw [← hsvd_sum, Finset.sum_range_succ', Nat.cast_add, Nat.cast_sum, add_comm]
               congr 1
               refine Finset.sum_bij (fun n _ => n + 1) ?_ ?_ ?_ ?_
-              · intro n hn; rw [Finset.mem_range] at hn; rw [Finset.mem_Icc]; omega
-              · intro a _ b _ h; omega
-              · intro b hb; rw [Finset.mem_Icc] at hb; exact ⟨b - 1, Finset.mem_range.mpr (by omega), by omega⟩
+              · intro n hn; rw [Finset.mem_range] at hn; rw [Finset.mem_Icc]; omega_safe
+              · intro a _ b _ h; omega_safe
+              · intro b hb; rw [Finset.mem_Icc] at hb; exact ⟨b - 1, Finset.mem_range.mpr (by omega_safe), by omega_safe⟩
               · intro n _; rfl
             rw [h0_abs]
             calc ((biasedLimbOuter uDiff 0).natAbs : ℝ) / (2 : ℝ) ^ 176 +
@@ -7081,9 +7491,9 @@ lemma runOuterRecSteps_sound {stEnd : OuterRecState} (steps k : ℕ) (hk_end : k
               _ = (svdTail176 : ℝ) / (2 : ℝ) ^ 176 := by
                   rw [← Finset.sum_div, ← add_div, htot_eq]
           · have hp_b : (k % 2 == 0) = false := by simp [hp]
-            have hkp1_mod : (k + 1) % 2 = 0 := by omega
+            have hkp1_mod : (k + 1) % 2 = 0 := by omega_safe
             have hpow_odd : (-1 : ℝ) ^ k = -1 := by
-              have hk_eq : k = 2 * (k / 2) + 1 := by omega
+              have hk_eq : k = 2 * (k / 2) + 1 := by omega_safe
               rw [hk_eq, pow_add, pow_mul]; norm_num
             simp only [hp, hp_b, one_ne_zero, Bool.false_eq_true, ↓reduceIte, beq_iff_eq] at hsym_c ⊢
             rw [hpow_odd]
@@ -7097,7 +7507,7 @@ lemma runOuterRecSteps_sound {stEnd : OuterRecState} (steps k : ℕ) (hk_end : k
                     Real.sin ((n : ℝ) * (s / 4)) := by
               rw [hod, Complex.I_mul_im, Complex.ofReal_re]
               refine Finset.sum_congr rfl fun n hn => ?_
-              rw [Finset.mem_Icc] at hn; rw [hpos_limb n (by omega)]
+              rw [Finset.mem_Icc] at hn; rw [hpos_limb n (by omega_safe)]
             have houter_eq : outerApproxProfile (k + 1) s =
                 ∑ n ∈ Finset.Icc 1 632,
                   outerEvenMatrix ((k + 1) / 2) n * Real.sin ((n : ℝ) * (s / 4)) := by
@@ -7106,8 +7516,8 @@ lemma runOuterRecSteps_sound {stEnd : OuterRecState} (steps k : ℕ) (hk_end : k
             have hgCoeff_eq : ∀ n < 633,
                 (gCoeff n : ℝ) / (2 : ℝ) ^ 176 = outerEvenMatrix ((k + 1) / 2) n := by
               intro n hn
-              have hdiv_eq : (k + 2) / 2 = (k + 1) / 2 := by omega
-              dsimp [gCoeff, outerEvenMatrix, outerUeCoeff, outerVeCoeff, uRow36, cols]
+              have hdiv_eq : (k + 2) / 2 = (k + 1) / 2 := by omega_safe
+              dsimp only [gCoeff, outerEvenMatrix, outerUeCoeff, outerVeCoeff, uRow36, cols]
               rw [hp_b]; simp only [Bool.false_eq_true, ↓reduceIte]
               rw [if_pos hn, list_drop_headD_eq_getD, hdiv_eq]
               push_cast; rw [Finset.sum_mul, Finset.sum_div]
@@ -7120,9 +7530,9 @@ lemma runOuterRecSteps_sound {stEnd : OuterRecState} (steps k : ℕ) (hk_end : k
                   ((dLimb n : ℝ) / (2 : ℝ) ^ 176) * Real.sin ((n : ℝ) * (s / 4)) := by
               rw [him, houter_eq, neg_one_mul, mul_neg, ← neg_eq_iff_eq_neg.mpr rfl, Finset.mul_sum]
               have hsplit : Finset.Icc 1 720 = Finset.Icc 1 632 ∪ Finset.Icc 633 720 := by
-                ext x; simp only [Finset.mem_Icc, Finset.mem_union]; omega
+                ext x; simp only [Finset.mem_Icc, Finset.mem_union]; omega_safe
               have hdisj : Disjoint (Finset.Icc 1 632) (Finset.Icc 633 720) := by
-                rw [Finset.disjoint_left]; intro x h1 h2; rw [Finset.mem_Icc] at h1 h2; omega
+                rw [Finset.disjoint_left]; intro x h1 h2; rw [Finset.mem_Icc] at h1 h2; omega_safe
               rw [hsplit, Finset.sum_union hdisj, Finset.sum_union hdisj]
               have h1 : -(∑ n ∈ Finset.Icc 1 632,
                   (scLo : ℝ) / (2 : ℝ) ^ 64 *
@@ -7135,9 +7545,9 @@ lemma runOuterRecSteps_sound {stEnd : OuterRecState} (steps k : ℕ) (hk_end : k
                 rw [← Finset.sum_neg_distrib, ← Finset.sum_sub_distrib]
                 refine Finset.sum_congr rfl fun n hn => ?_
                 rw [Finset.mem_Icc] at hn
-                rw [← hgCoeff_eq n (by omega)]
-                dsimp [dLimb, sLimb]; rw [hp_b]; simp only [Bool.false_eq_true, ↓reduceIte]
-                rw [if_neg (by omega)]; push_cast
+                rw [← hgCoeff_eq n (by omega_safe)]
+                dsimp only [dLimb, sLimb]; rw [hp_b]; simp only [Bool.false_eq_true, ↓reduceIte]
+                rw [if_neg (by omega_safe)]; push_cast
                 have h176 : (2 : ℝ) ^ 176 = (2 : ℝ) ^ 64 * (2 : ℝ) ^ 112 := by norm_num
                 rw [h176]; ring
               have h2 : -(∑ n ∈ Finset.Icc 633 720,
@@ -7149,8 +7559,8 @@ lemma runOuterRecSteps_sound {stEnd : OuterRecState} (steps k : ℕ) (hk_end : k
                 rw [← Finset.sum_neg_distrib]
                 refine Finset.sum_congr rfl fun n hn => ?_
                 rw [Finset.mem_Icc] at hn
-                dsimp [dLimb, sLimb, gCoeff]; rw [hp_b]; simp only [Bool.false_eq_true, ↓reduceIte]
-                rw [if_neg (by omega), if_neg (by omega)]; push_cast
+                dsimp only [dLimb, sLimb, gCoeff]; rw [hp_b]; simp only [Bool.false_eq_true, ↓reduceIte]
+                rw [if_neg (by omega_safe), if_neg (by omega_safe)]; push_cast
                 have h176 : (2 : ℝ) ^ 176 = (2 : ℝ) ^ 64 * (2 : ℝ) ^ 112 := by norm_num
                 rw [h176]; ring
               linarith
@@ -7161,12 +7571,12 @@ lemma runOuterRecSteps_sound {stEnd : OuterRecState} (steps k : ℕ) (hk_end : k
                   ((biasedLimbOuter uDiff n).natAbs : ℝ) / (2 : ℝ) ^ 176 := by
               intro n hn; rw [Finset.mem_Icc] at hn
               rw [abs_mul, abs_div, abs_of_pos (by positivity : (0 : ℝ) < (2 : ℝ) ^ 176),
-                ← huDiff_limbs n (by omega), ← Int.cast_abs, Int.abs_eq_natAbs]
+                ← huDiff_limbs n (by omega_safe), ← Int.cast_abs, Int.abs_eq_natAbs]
               exact mul_le_of_le_one_right (by positivity) (Real.abs_sin_le_one _)
             refine (Finset.sum_le_sum hterm).trans ?_
             rw [← Finset.sum_div]
             have hsub : Finset.Icc 1 720 ⊆ Finset.range 721 := by
-              intro n hn; rw [Finset.mem_Icc] at hn; rw [Finset.mem_range]; omega
+              intro n hn; rw [Finset.mem_Icc] at hn; rw [Finset.mem_range]; omega_safe
             have hsum_le : (∑ n ∈ Finset.Icc 1 720, ((biasedLimbOuter uDiff n).natAbs : ℝ)) ≤
                 (svdTail176 : ℝ) := by
               rw [← hsvd_sum, Nat.cast_sum]
@@ -7174,7 +7584,7 @@ lemma runOuterRecSteps_sound {stEnd : OuterRecState} (steps k : ℕ) (hk_end : k
             gcongr
         have herrJ_div : ((st.dCurr * scHi + w1C * (scHi - scLo) + svdTail176 : ℕ) : ℝ) / (2 : ℝ) ^ 176 ≤
             (errJ64 : ℝ) / (2 : ℝ) ^ 64 := by
-          dsimp [errJ64]
+          dsimp only [errJ64]
           rw [Nat.shiftRight_eq_div_pow]
           have h1 : st.dCurr * scHi + w1C * (scHi - scLo) + svdTail176 ≤
               ((st.dCurr * scHi + w1C * (scHi - scLo) + svdTail176 + sf - 1) / 2 ^ 112) * 2 ^ 112 := by
@@ -7220,22 +7630,36 @@ lemma runOuterRecSteps_sound {stEnd : OuterRecState} (steps k : ℕ) (hk_end : k
           _ ≤ (errJ64 : ℝ) / (2 : ℝ) ^ 64 := herrJ_div
       by_cases hk2942 : k = 2942
       · subst hk2942
-        have hsteps0 : steps = 0 := by omega
+        have hsteps0 : steps = 0 := by omega_safe
         subst hsteps0
         have hsumSq_end : stEnd.sumSq64 = st.sumSq64 + errJ64 * errJ64 := by
-          rw [← hres]
-          rcases Nat.mod_two_eq_zero_or_one 2942 with hp | hp <;>
-            simp [runOuterRecSteps, hp, errJ64, svdTail176, uDiff, diffTwos, scaledPos,
-              gScaled, gDotRes, uRow36, vRows80, scLo, scHi, posTwos, w1C, c0Abs, s0Neg, c0U,
-              rawPosSum, uPos, uAll, ctx]
+          have h1 := hres
+          have hsc_hd : (outerScaleBrackets64.drop (2942 + 1)).headD (0, 0) = (scLo, scHi) :=
+            (Prod.mk.eta).symm
+          have hp_b : (2942 % 2 == 0) = true := by decide
+          unfold runOuterRecSteps at h1
+          simp only [withStrictNat_eq, withStrictBool_eq] at h1
+          rw [swarSumAbsCPS_eta] at h1
+          simp only [hsc_hd, withStrictNat_eq, hp_b, ↓reduceIte] at h1
+          rw [dotRowOuterCPS_eta] at h1
+          dsimp only at h1
+          simp only [withStrictNat_eq] at h1
+          rw [swarSumAbsCPS_eta] at h1
+          simp only [withStrictNat_eq, beq_self_eq_true, ↓reduceIte,
+            withStrictOuterRecState_eq, id_eq] at h1
+          rw [← h1]
+          dsimp only [errJ64, svdTail176, uDiff, diffTwos, scaledPos,
+            gScaled, gDotRes, uRow36, vRows80, scLo, scHi, posTwos, w1C, c0Abs, s0Neg, c0U,
+            rawPosSum, uPos, uAll, ctx, sf]
+          simp only [hp_b, decide_eq_true_eq, ↓reduceIte]
         refine ⟨fun _ => (errJ64 : ℝ) / (2 : ℝ) ^ 64, fun _ _ => by positivity,
-          fun i hi s => by have hi0 : i = 0 := by omega; subst hi0; exact herrJ_bound s, ?_, Or.inl rfl⟩
+          fun i hi s => by have hi0 : i = 0 := by omega_safe; subst hi0; exact herrJ_bound s, ?_, Or.inl rfl⟩
         rw [Finset.range_one, Finset.sum_singleton, hsumSq_end, Nat.cast_add, Nat.cast_mul]
         have hsq : (((errJ64 : ℝ) / (2 : ℝ) ^ 64) * (2 : ℝ) ^ 64) ^ 2 = (errJ64 : ℝ) * (errJ64 : ℝ) := by
           field_simp; ring
         linarith
       · -- Recursive step `k < 2942`
-        have hk_lt : k < 2942 := by omega
+        have hk_lt : k < 2942 := by omega_safe
         set sumSq' := st.sumSq64 + errJ64 * errJ64
         set wit := (outerRecStepWitnesses.drop k).headD (0, 0, 0, 0, 0)
         set invKp1 := wit.1
@@ -7301,7 +7725,7 @@ lemma runOuterRecSteps_sound {stEnd : OuterRecState} (steps k : ℕ) (hk_end : k
           have hwit_hd : (outerRecStepWitnesses.drop k).headD (0, 0, 0, 0, 0) =
               (invKp1, cPrev, sqrtKp1Hi, aux1, aux2) := by
             rcases hw : (outerRecStepWitnesses.drop k).headD (0, 0, 0, 0, 0) with ⟨a, b, c, d, e⟩
-            dsimp [invKp1, cPrev, sqrtKp1Hi, aux1, aux2, wit]; rw [hw]
+            dsimp only [invKp1, cPrev, sqrtKp1Hi, aux1, aux2, wit]; rw [hw]
           have hdot_cps : ∀ {β : Type} (f : Bool → ℕ → β) (uR : ℕ) (vR : List ℕ),
               dotRow80ToScaled721CPS ctx.mod721 ctx.mask721 ctx.rep633_80_1 ctx.rep633_256_190
                 ctx.exp80To256 uR vR f =
@@ -7331,8 +7755,8 @@ lemma runOuterRecSteps_sound {stEnd : OuterRecState} (steps k : ℕ) (hk_end : k
           rcases Nat.mod_two_eq_zero_or_one k with hp | hp
           · have hp_b : (k % 2 == 0) = true := by simp [hp]
             have hp_o : (k % 2 == 1) = false := by simp [hp]
-            have hd1 : (k + 2) / 2 = (k + 3) / 2 := by omega
-            have hd2 : (k + 1) / 2 + 1 = (k + 2) / 2 := by omega
+            have hd1 : (k + 2) / 2 = (k + 3) / 2 := by omega_safe
+            have hd2 : (k + 1) / 2 + 1 = (k + 2) / 2 := by omega_safe
             rw [hswar_cps ctx.spec721] at h1
             simp only [hsc_hd, withStrictNat_eq, hp_b, ↓reduceIte] at h1
             rw [hdot_cps] at h1
@@ -7343,18 +7767,18 @@ lemma runOuterRecSteps_sound {stEnd : OuterRecState} (steps k : ℕ) (hk_end : k
             rw [hswar_cps ctx.spec32, hswar_cps ctx.spec32] at h1
             simp only [withStrictNat_eq, List.drop_drop, hd1, hd2] at h1
             convert h1 using 2
-            · omega
-            · dsimp [st', dNext, bTuran', rk, eStepPhi, w1Uphi, nxtL, nxtSh, uComb, combMod,
+            · omega_safe
+            · dsimp only [st', dNext, bTuran', rk, eStepPhi, w1Uphi, nxtL, nxtSh, uComb, combMod,
                 eMul, uphiL, uphiSh, centralU, tailErrSf, gTL, sTL, gTH, sTH, uTailHi, uTailLo,
                 uP, rawP, multU, currP, sumSq', errJ64, svdTail176, gOkDiff, uDiff, diffTwos,
                 gScaled, gDotRes, uRow36, vRows80, scaledPos, scLo, scHi, posTwos, w1C, c0Abs,
                 s0Neg, c0U, rawPosSum, gOkPos, uPos, uAll, ctx, sf]
-              simp only [hp_b, hp_o, Bool.false_eq_true, ↓reduceIte]
+              simp only [hp_b, hp_o, decide_eq_true_eq, Bool.false_eq_true, ↓reduceIte]
               split_ifs <;> rfl
           · have hp_b : (k % 2 == 0) = false := by simp [hp]
             have hp_o : (k % 2 == 1) = true := by simp [hp]
-            have hd1 : (k + 2) / 2 + 1 = (k + 3) / 2 := by omega
-            have hd2 : (k + 1) / 2 = (k + 2) / 2 := by omega
+            have hd1 : (k + 2) / 2 + 1 = (k + 3) / 2 := by omega_safe
+            have hd2 : (k + 1) / 2 = (k + 2) / 2 := by omega_safe
             rw [hswar_cps ctx.spec721] at h1
             simp only [hsc_hd, withStrictNat_eq, hp_b, Bool.false_eq_true, ↓reduceIte] at h1
             rw [hdot_cps] at h1
@@ -7365,13 +7789,13 @@ lemma runOuterRecSteps_sound {stEnd : OuterRecState} (steps k : ℕ) (hk_end : k
             rw [hswar_cps ctx.spec32, hswar_cps ctx.spec32] at h1
             simp only [withStrictNat_eq, List.drop_drop, hd1, hd2] at h1
             convert h1 using 2
-            · omega
-            · dsimp [st', dNext, bTuran', rk, eStepPhi, w1Uphi, nxtL, nxtSh, uComb, combMod,
+            · omega_safe
+            · dsimp only [st', dNext, bTuran', rk, eStepPhi, w1Uphi, nxtL, nxtSh, uComb, combMod,
                 eMul, uphiL, uphiSh, centralU, tailErrSf, gTL, sTL, gTH, sTH, uTailHi, uTailLo,
                 uP, rawP, multU, currP, sumSq', errJ64, svdTail176, gOkDiff, uDiff, diffTwos,
                 gScaled, gDotRes, uRow36, vRows80, scaledPos, scLo, scHi, posTwos, w1C, c0Abs,
                 s0Neg, c0U, rawPosSum, gOkPos, uPos, uAll, ctx, sf]
-              simp only [hp_b, hp_o, Bool.false_eq_true, ↓reduceIte]
+              simp only [hp_b, hp_o, decide_eq_true_eq, Bool.false_eq_true, ↓reduceIte]
               split_ifs <;> rfl
         have hst'_guard : st'.guardOk = true :=
           runOuterRecSteps_guardOk_mono mkOuterRecContext steps (k + 1) _ _ _ _ st'
@@ -7397,7 +7821,7 @@ lemma runOuterRecSteps_sound {stEnd : OuterRecState} (steps k : ℕ) (hk_end : k
           have hwit_hd : (outerRecStepWitnesses.drop k).headD (0, 0, 0, 0, 0) =
               (invKp1, cPrev, sqrtKp1Hi, aux1, aux2) := by
             rcases hw : (outerRecStepWitnesses.drop k).headD (0, 0, 0, 0, 0) with ⟨a, b, c, d, e⟩
-            dsimp [invKp1, cPrev, sqrtKp1Hi, aux1, aux2, wit]; rw [hw]
+            dsimp only [invKp1, cPrev, sqrtKp1Hi, aux1, aux2, wit]; rw [hw]
           change _ at hs
           simp only [hcond_true, Bool.not_true, Bool.false_eq_true, ↓reduceIte, hk_beq,
             hwit_hd, List.drop_drop] at hs
@@ -7406,28 +7830,28 @@ lemma runOuterRecSteps_sound {stEnd : OuterRecState} (steps k : ℕ) (hk_end : k
           outerRecStep_invariant k hk_lt st hinv hsym_ok hnorm_uAll sumSq'
             gOkPos gDotRes.1 gOkDiff st' rfl hst'_guard
         obtain ⟨errRest, herrRest_nn, herrRest_bd, hsumRest, hend⟩ :=
-          ih (k + 1) (by omega) st' hinv' hsym_next (by
-            simpa [show (k + 1) + 1 = k + 2 by omega, show (k + 1) + 2 = k + 3 by omega] using hres_next)
+          ih (k + 1) (by omega_safe) st' hinv' hsym_next (by
+            simpa [show (k + 1) + 1 = k + 2 by omega_safe, show (k + 1) + 2 = k + 3 by omega_safe] using hres_next)
         refine ⟨fun i => if i = 0 then (errJ64 : ℝ) / (2 : ℝ) ^ 64 else errRest (i - 1),
           ?_, ?_, ?_, ?_⟩
         · intro i hi
           split_ifs with hi0
           · positivity
-          · exact herrRest_nn (i - 1) (by omega)
+          · exact herrRest_nn (i - 1) (by omega_safe)
         · intro i hi s
           split_ifs with hi0
           · subst hi0; simpa using herrJ_bound s
-          · have hidx : k + i + 1 = (k + 1) + (i - 1) + 1 := by omega
-            rw [hidx]; exact herrRest_bd (i - 1) (by omega) s
+          · have hidx : k + i + 1 = (k + 1) + (i - 1) + 1 := by omega_safe
+            rw [hidx]; exact herrRest_bd (i - 1) (by omega_safe) s
         · rw [Finset.sum_range_succ']
           simp only [↓reduceIte, Nat.succ_ne_zero, Nat.add_sub_cancel]
           have hsq0 : (((errJ64 : ℝ) / (2 : ℝ) ^ 64) * (2 : ℝ) ^ 64) ^ 2 =
               ((errJ64 * errJ64 : ℕ) : ℝ) := by
             push_cast; field_simp; ring
           have hst'_sq : (st'.sumSq64 : ℝ) = (st.sumSq64 : ℝ) + ((errJ64 * errJ64 : ℕ) : ℝ) := by
-            dsimp [st', sumSq']; push_cast; rfl
+            dsimp only [st', sumSq']; push_cast; rfl
           linarith
-        · simpa [show (k + 1) + steps = k + (steps + 1) by omega] using hend
+        · simpa [show (k + 1) + steps = k + (steps + 1) by omega_safe] using hend
 
 private def checkOuterHighDegreeFinalTight : Bool :=
   withStrictOuterRecContext mkOuterRecContext fun ctx =>
@@ -7463,7 +7887,7 @@ private lemma chainOuterSlice (steps k : ℕ) (hk_end : k + steps ≤ 2943)
   obtain ⟨err0, herr0_nn, herr0_bd, herr0_sq, hinv0⟩ := hpre
   have hinv : outerRecInvariant k st := by
     rcases hinv0 with h2944 | hinv
-    · omega
+    · omega_safe
     · simpa [Nat.add_sub_cancel] using hinv
   obtain ⟨errS, herrS_nn, herrS_bd, herrS_sq, hend⟩ :=
     runOuterRecSteps_sound steps k hk_end st hinv hsym hres hguard
@@ -7471,12 +7895,12 @@ private lemma chainOuterSlice (steps k : ℕ) (hk_end : k + steps ≤ 2943)
   · intro j hj
     split_ifs with hlt
     · exact herr0_nn j hlt
-    · exact herrS_nn (j - (k + 1)) (by omega)
+    · exact herrS_nn (j - (k + 1)) (by omega_safe)
   · intro j hj s
     split_ifs with hlt
     · exact herr0_bd j hlt s
-    · have hj_eq : j = k + (j - (k + 1)) + 1 := by omega
-      rw [hj_eq]; exact herrS_bd (j - (k + 1)) (by omega) s
+    · have hj_eq : j = k + (j - (k + 1)) + 1 := by omega_safe
+      rw [hj_eq]; exact herrS_bd (j - (k + 1)) (by omega_safe) s
   · rw [Finset.sum_range_add]
     have h1 : (∑ j ∈ Finset.range (k + 1),
         (if j < k + 1 then err0 j else errS (j - (k + 1))) ^ 2) =
@@ -7487,7 +7911,7 @@ private lemma chainOuterSlice (steps k : ℕ) (hk_end : k + steps ≤ 2943)
         (∑ i ∈ Finset.range steps, (errS i * (2 : ℝ) ^ 64) ^ 2) / (2 : ℝ) ^ 128 := by
       rw [Finset.sum_div]
       refine Finset.sum_congr rfl fun i _ => ?_
-      rw [if_neg (by omega), Nat.add_sub_cancel_left]
+      rw [if_neg (by omega_safe), Nat.add_sub_cancel_left]
       have h128 : (2 : ℝ) ^ 128 = ((2 : ℝ) ^ 64) ^ 2 := by norm_num
       rw [h128]; field_simp; ring
     rw [h1, h2]
@@ -7497,8 +7921,8 @@ private lemma chainOuterSlice (steps k : ℕ) (hk_end : k + steps ≤ 2943)
       rw [← add_div]; exact div_le_div_of_nonneg_right herrS_sq (by positivity)
     linarith
   · rcases hend with h2943 | hinv_next
-    · left; omega
-    · right; simpa [show k + 1 + steps - 1 = k + steps by omega] using hinv_next
+    · left; omega_safe
+    · right; simpa [show k + 1 + steps - 1 = k + steps by omega_safe] using hinv_next
 
 theorem exists_outerProfile_err_sq_le :
     ∃ err : ℕ → ℝ,
@@ -7510,7 +7934,7 @@ theorem exists_outerProfile_err_sq_le :
     set e0 := (outerCheckpointState0.sumSq64.sqrt : ℝ) / (2 : ℝ) ^ 64 + tail
     refine ⟨fun _ => e0, fun _ _ => by positivity, ?_, ?_, Or.inr ?_⟩
     · intro j hj s
-      have hj0 : j = 0 := by omega
+      have hj0 : j = 0 := by omega_safe
       subst hj0
       exact (finalizeOuterSeedFromKummer_sound s).2.2
     · rw [Finset.range_one, Finset.sum_singleton]
@@ -7521,7 +7945,7 @@ theorem exists_outerProfile_err_sq_le :
       have hexp : e0 ^ 2 =
           ((outerCheckpointState0.sumSq64.sqrt : ℝ) ^ 2) / (2 : ℝ) ^ 128 +
             2 * ((outerCheckpointState0.sumSq64.sqrt : ℝ) / (2 : ℝ) ^ 64) * tail + tail ^ 2 := by
-        dsimp [e0]; have : (2 : ℝ) ^ 128 = ((2 : ℝ) ^ 64) ^ 2 := by norm_num
+        dsimp only [e0]; have : (2 : ℝ) ^ 128 = ((2 : ℝ) ^ 64) ^ 2 := by norm_num
         rw [this]; ring
       rw [hexp]
       linarith [div_le_div_of_nonneg_right hsq_le (by positivity : (0 : ℝ) ≤ (2 : ℝ) ^ 128)]
@@ -7534,7 +7958,7 @@ theorem exists_outerProfile_err_sq_le :
           rw [hpz]
           have hunb : unbiasTwosOuter 720 0 =
               ∑ j ∈ Finset.range 1441, (2 ^ 254) * (2 ^ 256) ^ j := by
-            dsimp [unbiasTwosOuter]
+            dsimp only [unbiasTwosOuter]
             rw [Nat.zero_add, show 2 * 720 + 1 = 1441 from rfl, Nat.shiftLeft_eq, one_mul,
               nat_and_two_pow_sub_one, repLimbMaskStrict_eq,
               show (1 <<< 254 : ℕ) = 2 ^ 254 by decide,
@@ -7546,7 +7970,7 @@ theorem exists_outerProfile_err_sq_le :
       · intro s
         refine ⟨?_, Or.inl rfl, Or.inl (by decide)⟩
         have h0 := (finalizeOuterSeedFromKummer_sound s).2.1
-        dsimp [outerSignedErr, outerWaveVal, projWave]
+        dsimp only [outerSignedErr, outerWaveVal, projWave]
         simp only [Nat.zero_mod, ↓reduceIte]
         have hre : ((evalLaurentOuterC 720 (unbiasTwosOuter 720 outerCheckpointState0.currL) s -
             ((Real.exp (-(outerPeriodicShift s) ^ 2 / 2) *

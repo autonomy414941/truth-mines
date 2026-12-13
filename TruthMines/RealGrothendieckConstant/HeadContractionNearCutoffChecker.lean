@@ -1,4 +1,4 @@
-import TruthMines.RealGrothendieckConstant.HeadContractionSuperRankEngine
+import TruthMines.RealGrothendieckConstant.HeadContractionHighFrequencyChecker
 
 /-!
 # NearCutoff Spectral Band Head Contraction Pure-Kernel Certificate (`397 ≤ n₁ ≤ 471`)
