@@ -4,6 +4,7 @@
 -- Modified for Truth Mines under mathematical subject namespace TruthMines.Core.BooleanAnalysis for Lean and Mathlib v4.35.0.
 module
 
+public import Mathlib.Analysis.Calculus.MeanValue
 public import TruthMines.Core.BooleanAnalysis.AsymmetricSplitting.Cert.Pair.JetSound
 public import TruthMines.Core.BooleanAnalysis.AsymmetricSplitting.Cert.Pair.Leaf
 

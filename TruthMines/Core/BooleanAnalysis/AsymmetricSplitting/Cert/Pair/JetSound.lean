@@ -7,6 +7,7 @@ module
 public import TruthMines.Core.BooleanAnalysis.AsymmetricSplitting.Cert.Pair.Jet
 public import TruthMines.Core.BooleanAnalysis.AsymmetricSplitting.Cert.Pair.BallSound
 public import Mathlib.Analysis.SpecialFunctions.Sqrt
+public import Mathlib.Analysis.Calculus.Deriv.Add
 public import Mathlib.Analysis.Calculus.Deriv.Inv
 public import Mathlib.Analysis.Calculus.Deriv.Mul
 

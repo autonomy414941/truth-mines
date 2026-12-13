@@ -5,7 +5,6 @@ public import TruthMines.Core.BooleanAnalysis.AsymmetricSplitting.Linkage
 public import TruthMines.Core.BooleanAnalysis.AsymmetricSplitting.Cert.ClosureBridge
 public import TruthMines.Core.BooleanAnalysis.AsymmetricSplitting.Cert.BaseSound
 public import TruthMines.Core.BooleanAnalysis.AsymmetricSplitting.Cert.BaseBridge
-public import TruthMines.Core.BooleanAnalysis.AsymmetricSplitting.Cert.Pair.Assembly
 
 /-!
 # Nine-Cell Asymmetric Profile Partition Covering `|ρ| ∈ [5/7, 31/32]` (`D(|ρ|) ∈ [1.1139, 1.3050]`)
