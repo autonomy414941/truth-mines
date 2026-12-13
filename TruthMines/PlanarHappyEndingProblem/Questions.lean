@@ -1,5 +1,7 @@
 import TruthMines.Frontier
 import TruthMines.PlanarHappyEndingProblem.OverlappingShiftResidualBounds
+import TruthMines.PlanarHappyEndingProblem.HereditaryNonagonBound
+import TruthMines.PlanarHappyEndingProblem.HereditaryDecagonBound
 
 /-!
 # Named Questions and Frontier for the Planar Happy Ending Problem
@@ -8,24 +10,27 @@ This module registers our unconditional pure-kernel upper-bound advances on the 
 Erdős–Szekeres convex polygon problem ("Happy Ending Problem", OEIS A001197) alongside the
 sharpest remaining open frontier conjectures:
 
-* **Direct projective `4`-cap block-compression records (`9 ≤ n ≤ 14`)**:
-  - `NonagonErdosSzekeresUpperBound1384` (`erdos_szekeres_9_le_1384`): proves **`ES(9) ≤ 1384`**
-    via a `1575`-block integer-weighted LP dual certificate directly over the `1716`-state
-    projective profile universe `antitoneProfiles 6 7` (`Q_9 ≤ 1382`), improving Nassajian
-    Mojarrad & Vlachos (*Discrete Comput. Geom.* 56 (2016), 165–180, Theorem 1.1; Aichholzer et al.,
-    `arXiv:2603.05339`, March 2026, Lemma 10, p. 13: `1508`) by `124` points and sharpening
-    `NonagonErdosSzekeresUpperBound1443` (`1443`) by a further `59` points.
-  - `DecagonErdosSzekeresUpperBound5325` (`erdos_szekeres_10_le_5325`),
-    `HendecagonErdosSzekeresUpperBound20409` (`erdos_szekeres_11_le_20409`),
+* **Hereditary cyclic Ferrers + `4`-cap block dual LP records (`n = 9, 10`)**:
+  - `NonagonErdosSzekeresUpperBound1278` (`erdos_szekeres_9_le_1278`): proves **`ES(9) ≤ 1278`**
+    (`C_9 ≤ 787`, `D_9 ≤ 489`) via pure-kernel integer-weighted dual LP certificates over
+    hereditary convex Ferrers cycles and horizontal `4`-cap block threshold maps, improving
+    Nassajian Mojarrad & Vlachos (*Discrete Comput. Geom.* 56 (2016), 165–180, Theorem 1.1;
+    Aichholzer et al., `arXiv:2603.05339`, March 2026, Lemma 10, p. 13: `1508`) by **`230` points**
+    and sharpening `NonagonErdosSzekeresUpperBound1384` (`1384`) by a further **`106` points**.
+  - `DecagonErdosSzekeresUpperBound5144` (`erdos_szekeres_10_le_5144`): proves **`ES(10) ≤ 5144`**
+    (`C_10 ≤ 3200`, `D_10 ≤ 1942`) via pure-kernel integer-weighted dual LP certificates over
+    hereditary convex Ferrers cycles and horizontal `4`-cap block threshold maps, improving
+    Nassajian Mojarrad & Vlachos (2016, Theorem 1.1: `5645`) by **`501` points** and sharpening
+    `DecagonErdosSzekeresUpperBound5325` (`5325`) by a further **`181` points**.
+* **Direct projective `4`-cap block-compression records (`11 ≤ n ≤ 14`, plus retained `n = 9, 10`)**:
+  - `HendecagonErdosSzekeresUpperBound20409` (`erdos_szekeres_11_le_20409`),
     `DodecagonErdosSzekeresUpperBound78561` (`erdos_szekeres_12_le_78561`),
     `TridecagonErdosSzekeresUpperBound303296` (`erdos_szekeres_13_le_303296`),
     `TetradecagonErdosSzekeresUpperBound1174542` (`erdos_szekeres_14_le_1174542`): certified via the
     three-interval threshold bijection and subset-mask quotient reduction on projective shift blocks
-    (`verifyMaskShift_sound`), proving **`ES(10) ≤ 5325`** (`-320` below `5645`, `-248` below
-    `5573`), **`ES(11) ≤ 20409`** (`-900` below `21309`, `-810` below `21219`),
-    **`ES(12) ≤ 78561`** (`-2379` below `80940`, `-2269` below `80830`),
-    **`ES(13) ≤ 303296`** (`-5664` below `308960`, `-4806` below `308102`), and
-    **`ES(14) ≤ 1174542`** (`-9578` below `1184120`).
+    (`verifyMaskShift_sound`), proving **`ES(11) ≤ 20409`** (`-900` below `21309`),
+    **`ES(12) ≤ 78561`** (`-2379` below `80940`), **`ES(13) ≤ 303296`** (`-5664` below `308960`),
+    and **`ES(14) ≤ 1174542`** (`-9578` below `1184120`).
 * **Closed-form overlapping shift-block general upper bound (`n ≥ 8`)**:
   - `OverlappingShiftGeneralErdosSzekeresUpperBound`
     (`erdos_szekeres_overlapping_shift_upper_bound`): proves for every `n ≥ 8` that
@@ -47,9 +52,32 @@ namespace TruthMines.PlanarHappyEndingProblem
 
 /-! ## Settled explicit Erdős–Szekeres upper-bound advances -/
 
-/-- **Sharpened Explicit Nonagon Upper Bound (`ES(9) ≤ 1384`)**:
-every general-position set of `1384` points in `ℝ²` contains `9` points in convex position
-(improving Nassajian Mojarrad & Vlachos 2016's `1508` by `124` points and `1443` by `59` points). -/
+/-- **Hereditary-Cycle Sharpened Explicit Nonagon Upper Bound (`ES(9) ≤ 1278`)**:
+every general-position set of `1278` points in `ℝ²` contains `9` points in convex position
+(improving Nassajian Mojarrad & Vlachos 2016's `1508` by `230` points and `1384` by `106`
+points). -/
+@[open_question, search_keys "Erdos-Szekeres" "Happy Ending" "ES(9) <= 1278" "OEIS A001197" "Mojarrad Vlachos 1508"]
+def NonagonErdosSzekeresUpperBound1278 : Prop :=
+  ErdosSzekeresForcing 9 1278
+
+theorem nonagonErdosSzekeresUpperBound1278_proved :
+    NonagonErdosSzekeresUpperBound1278 :=
+  erdos_szekeres_9_le_1278
+
+/-- **Hereditary-Cycle Sharpened Explicit Decagon Upper Bound (`ES(10) ≤ 5144`)**:
+every general-position set of `5144` points in `ℝ²` contains `10` points in convex position
+(improving Nassajian Mojarrad & Vlachos 2016's `5645` by `501` points and `5325` by `181`
+points). -/
+@[open_question, search_keys "Erdos-Szekeres" "Happy Ending" "ES(10) <= 5144" "OEIS A001197" "Mojarrad Vlachos 5645"]
+def DecagonErdosSzekeresUpperBound5144 : Prop :=
+  ErdosSzekeresForcing 10 5144
+
+theorem decagonErdosSzekeresUpperBound5144_proved :
+    DecagonErdosSzekeresUpperBound5144 :=
+  erdos_szekeres_10_le_5144
+
+/-- **Direct-Projective Nonagon Upper Bound (`ES(9) ≤ 1384`)** (retained catalog entry; sharpened
+further to `1278` by `NonagonErdosSzekeresUpperBound1278`). -/
 @[open_question, search_keys "Erdos-Szekeres" "Happy Ending" "ES(9) <= 1384" "OEIS A001197" "Mojarrad Vlachos 1508"]
 def NonagonErdosSzekeresUpperBound1384 : Prop :=
   ErdosSzekeresForcing 9 1384
@@ -58,9 +86,8 @@ theorem nonagonErdosSzekeresUpperBound1384_proved :
     NonagonErdosSzekeresUpperBound1384 :=
   erdos_szekeres_9_le_1384
 
-/-- **Explicit Decagon Upper Bound (`ES(10) ≤ 5325`)**:
-every general-position set of `5325` points in `ℝ²` contains `10` points in convex position
-(improving Nassajian Mojarrad & Vlachos 2016's `5645` by `320` points and `5573` by `248` points). -/
+/-- **Direct-Projective Decagon Upper Bound (`ES(10) ≤ 5325`)** (retained catalog entry; sharpened
+further to `5144` by `DecagonErdosSzekeresUpperBound5144`). -/
 @[open_question, search_keys "Erdos-Szekeres" "Happy Ending" "ES(10) <= 5325" "OEIS A001197" "Mojarrad Vlachos 5645"]
 def DecagonErdosSzekeresUpperBound5325 : Prop :=
   ErdosSzekeresForcing 10 5325
