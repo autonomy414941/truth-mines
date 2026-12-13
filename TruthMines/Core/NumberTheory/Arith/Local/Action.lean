@@ -26,6 +26,8 @@ but not at instances transparency; you may want to coerce to the ambient group f
 @[expose] public section
 noncomputable section
 
+open TruthMines.Core.NumberTheory.Transcendence
+
 namespace TruthMines.Core.NumberTheory.Arith.Local
 
 open Filter IsLocalRing

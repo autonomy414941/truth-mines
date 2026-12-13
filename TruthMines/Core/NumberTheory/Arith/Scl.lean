@@ -1,5 +1,6 @@
 -- SPDX-License-Identifier: Apache-2.0
 -- Adapted from openai/math (commit 0a7d702b) for TruthMines.Core.
+-- Modified for Truth Mines to resolve names after the arithmetic namespace move.
 module
 
 public import TruthMines.Core.NumberTheory.Arith.Scl.Cuts
@@ -295,7 +296,7 @@ satisfying all used constraints simultaneously.
 
 public meta section
 namespace TruthMines.Core.NumberTheory.Arith.Scl.Input
-open Lean Meta Shared.GenericPoint
+open Lean Meta TruthMines.Core.NumberTheory.Transcendence.Shared.GenericPoint
 
 structure Reduction where
   zetaDelta : Bool := false
@@ -766,7 +767,7 @@ end
 
 public meta section
 namespace TruthMines.Core.NumberTheory.Arith.Scl
-open Lean Meta Shared.GenericPoint
+open Lean Meta TruthMines.Core.NumberTheory.Transcendence.Shared.GenericPoint
 
 /-- Options for `scl` (see module doc). -/
 structure Config where

@@ -18,6 +18,8 @@ An explicit bound suitable for effective enumeration. Also the qualitative
 form over number fields.
 -/
 
+open TruthMines.Core.NumberTheory.Transcendence
+
 @[expose] public section
 
 namespace TruthMines.Core.NumberTheory.Arith

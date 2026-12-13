@@ -1,5 +1,6 @@
 -- SPDX-License-Identifier: Apache-2.0
 -- Adapted from openai/math (commit 0a7d702b) for TruthMines.Core.
+-- Modified for Truth Mines to resolve names after the arithmetic namespace move.
 module
 
 public import TruthMines.Core.NumberTheory.Transcendence.Basic
@@ -28,6 +29,8 @@ import TruthMines.Core.NumberTheory.Transcendence.Shared.MvPolynomial.CoeffsSubr
 
 @[expose] public section
 noncomputable section
+
+open TruthMines.Core.NumberTheory.Transcendence
 
 namespace TruthMines.Core.NumberTheory.Arith
 
