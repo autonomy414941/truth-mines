@@ -1,1 +1,0 @@
-import TruthMines.HeilbronnTriangle.Questions

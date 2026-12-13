@@ -102,7 +102,7 @@ $p^e \mathbb{Z} \subseteq S_0(G)$.
 ## Verification
 
 ```bash
-lake build TruthMines.MixedAbelianGroupDeterminants
-python3 -E -B tools/verify_lean.py --compiled --allow-no-theorems TruthMines/MixedAbelianGroupDeterminants.lean TruthMines/MixedAbelianGroupDeterminants/*.lean
+lake build TruthMines.MixedAbelianGroupDeterminants.Questions
+python3 -E -B tools/verify_lean.py --compiled TruthMines/MixedAbelianGroupDeterminants/*.lean
 python3 -E -B -O tools/check_submission.py --diff upstream/main --run-verifiers
 ```

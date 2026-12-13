@@ -1,4 +1,4 @@
-import Mathlib.Algebra.MonoidAlgebra.Basic
+import TruthMines.Core.GroupRingFrobenius
 import Mathlib.FieldTheory.Finite.Basic
 import Mathlib.Tactic.Linarith
 
@@ -6,13 +6,14 @@ import Mathlib.Tactic.Linarith
 # Prime-order multiplier
 
 For a difference set of prime order `n = k - l`, with `l < n`, the classical multiplier
-argument is particularly short. Compute the mixed difference counts in the group
-algebra of characteristic `n`, then use their average to detect a translate.
+argument is particularly short. Compute the mixed difference counts in Mathlib's group
+algebra `AddMonoidAlgebra (ZMod n) G` of characteristic `n`, then use their average to
+detect a translate.
 -/
 
 namespace TruthMines.CyclicDifferenceSets
 
-open Finset
+open Finset AddMonoidAlgebra TruthMines.Core
 variable {G : Type*} [AddCommGroup G] [DecidableEq G] {D : Finset G} {k l n : ℕ}
 
 /-- The number of ordered pairs `(x,y)` of elements of `D` with `f x - y = t`.
@@ -40,48 +41,35 @@ private lemma total [Fintype G] (D : Finset G) (f : G → G) :
     simp
   simp only [h, sum_const, smul_eq_mul, sq]
 
-open AddMonoidAlgebra
-
-private lemma coefficient (n : ℕ) (D : Finset G) (f : G → G) (t : G) :
-    ((∑ x ∈ D, single (f x) (1 : ZMod n)) *
-      ∑ y ∈ D, single (-y) (1 : ZMod n)).coeff t = (mixed D f t : ZMod n) := by
-  have swap (x y : G) : (f x + -y = t) ↔ f x - t = y := by
-    rw [← sub_eq_add_neg, sub_eq_iff_eq_add, sub_eq_iff_eq_add, add_comm t]
-  simp only [mixed, card_filter, Nat.cast_sum, Nat.cast_ite, Nat.cast_one, Nat.cast_zero,
-    sum_mul, mul_sum, single_mul_single, one_mul, coeff_sum, Finsupp.finsetSum_apply,
-    coeff_single, Finsupp.single_apply, swap]
-  rw [sum_comm]
-  simp only [sum_ite_eq]
-
 private lemma mixed_mod [Fact n.Prime] (hd : IsDifferenceSet D k l)
     (hk : k = n + l) (t : G) :
     (mixed D (fun x => n • x) t : ZMod n) = (l : ZMod n) := by
-  let : CharP (AddMonoidAlgebra (ZMod n) G) n :=
-    ⟨fun m => by simp [AddMonoidAlgebra.natCast_def, CharP.cast_eq_zero_iff (ZMod n) n]⟩
   let A := ∑ x ∈ D, single x (1 : ZMod n)
   let B := ∑ y ∈ D, single (-y) (1 : ZMod n)
-  have hc (j : ℕ) (u : G) : (A ^ (j+1) * B).coeff u = (l : ZMod n) ^ (j+1) := by
+  have hc (j : ℕ) (u : G) : (A ^ (j + 1) * B).coeff u = (l : ZMod n) ^ (j + 1) := by
     induction j generalizing u with
     | zero =>
       rw [pow_one, pow_one]
       change ((∑ x ∈ D, single (id x) (1 : ZMod n)) * B).coeff u = _
       unfold B
-      rw [coefficient, hd.count]
+      rw [addMonoidAlgebra_sum_single_mul_neg_coeff]
+      change (mixed D id u : ZMod n) = _
+      rw [hd.count]
       split <;> simp [hk]
     | succ j ih =>
       rw [pow_succ' A, mul_assoc]
       have step (X : AddMonoidAlgebra (ZMod n) G) :
-          (A * X).coeff u = ∑ x ∈ D, X.coeff (-x + u) := by
-        simp [A, sum_mul, coeff_sum, Finsupp.finsetSum_apply]
+          (A * X).coeff u = ∑ x ∈ D, X.coeff (u - x) :=
+        addMonoidAlgebra_sum_single_one_mul_coeff D X u
       simp only [step, ih, sum_const, nsmul_eq_mul, hd.card, hk, Nat.cast_add, ZMod.natCast_self,
         zero_add]
-      rw [pow_succ' _ (j+1)]
+      rw [pow_succ' _ (j + 1)]
   have hn : n - 1 + 1 = n := Nat.sub_add_cancel (Nat.Prime.pos Fact.out)
-  have he := hc (n-1) t
+  have he := hc (n - 1) t
   rw [hn, ZMod.pow_card] at he
   unfold A B at he
-  rw [sum_pow_char n] at he
-  simpa only [single_pow, one_pow, coefficient] using he
+  rw [addMonoidAlgebra_sum_single_pow_charP n D, addMonoidAlgebra_sum_single_mul_neg_coeff] at he
+  exact he
 
 /-- The first multiplier argument for prime order, in any finite abelian group. -/
 theorem IsDifferenceSet.prime_multiplier [Fintype G] (hd : IsDifferenceSet D k l)

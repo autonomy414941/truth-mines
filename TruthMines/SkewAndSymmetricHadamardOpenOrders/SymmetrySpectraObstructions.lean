@@ -10,6 +10,7 @@ import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
+import TruthMines.Core.ModPow
 import TruthMines.SkewAndSymmetricHadamardOpenOrders.Defs
 
 /-!
@@ -101,34 +102,12 @@ theorem even_cycle_count_of_comm_sq_zmod {c ℓ : ℕ} {d : ℤ}
   exact hne_one_neg hfermat.symm
 
 /-- Structurally recursive binary modular exponentiation over `ℕ` for fast pure-kernel reduction. -/
-def modPowFuel : ℕ → ℕ → ℕ → ℕ → ℕ
-  | 0, _, _, m => 1 % m
-  | fuel + 1, b, e, m =>
-    if e = 0 then 1 % m
-    else
-      let half := modPowFuel fuel b (e / 2) m
-      let sq := (half * half) % m
-      if e % 2 = 0 then sq else (sq * b) % m
+abbrev modPowFuel (fuel b e m : ℕ) : ℕ :=
+  TruthMines.Core.modPowNat m b fuel e
 
 lemma modPowFuel_cast_zmod (fuel b e m : ℕ) (hfuel : e < 2 ^ fuel) :
-    (modPowFuel fuel b e m : ZMod m) = (b : ZMod m) ^ e := by
-  induction fuel generalizing e with
-  | zero =>
-    have he0 : e = 0 := by omega
-    subst he0
-    simp [modPowFuel, ZMod.natCast_mod]
-  | succ fuel ih =>
-    unfold modPowFuel
-    split_ifs with he0 he2
-    · subst he0; simp [ZMod.natCast_mod]
-    · have hlt : e / 2 < 2 ^ fuel := by rw [pow_succ] at hfuel; omega
-      rw [ZMod.natCast_mod, Nat.cast_mul, ih (e / 2) hlt]
-      have heq : e = e / 2 + e / 2 := by omega
-      conv_rhs => rw [heq, pow_add]
-    · have hlt : e / 2 < 2 ^ fuel := by rw [pow_succ] at hfuel; omega
-      rw [ZMod.natCast_mod, Nat.cast_mul, ZMod.natCast_mod, Nat.cast_mul, ih (e / 2) hlt]
-      have heq : e = (e / 2 + e / 2) + 1 := by omega
-      conv_rhs => rw [heq, pow_add, pow_add, pow_one]
+    (modPowFuel fuel b e m : ZMod m) = (b : ZMod m) ^ e :=
+  TruthMines.Core.modPowNat_cast_zmod m b fuel e hfuel
 
 /-- Structural trial-division check avoiding `WellFounded.fix` memory blowup in kernel reduction. -/
 def noDivisorFuel : ℕ → ℕ → ℕ → Bool

@@ -1,4 +1,0 @@
-import TruthMines.ThreeGroupDeterminants.Cyclotomic9Fourier
-import TruthMines.ThreeGroupDeterminants.WitnessesAndQuotientPullback
-import TruthMines.ThreeGroupDeterminants.HigherRankThreeGroupBounds
-import TruthMines.ThreeGroupDeterminants.Questions

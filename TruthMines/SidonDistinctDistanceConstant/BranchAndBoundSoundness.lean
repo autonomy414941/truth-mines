@@ -4,6 +4,7 @@ public import Mathlib.Data.Nat.Bitwise
 public import Mathlib.Tactic.Linarith
 public import Mathlib.Tactic.NormNum
 public import Mathlib.Tactic.Ring
+public import TruthMines.Core.PureKernelStreamSoundness
 public import TruthMines.SidonDistinctDistanceConstant.CertificateChecker
 public import TruthMines.SidonDistinctDistanceConstant.LindstromDifferenceBound
 
@@ -33,130 +34,24 @@ namespace TruthMines.SidonDistinctDistanceConstant
 
 /-! ## Fixed-Point, Bitmask, and Table Soundness -/
 
-theorem withNat_eq (x : ℕ) (k : ℕ → Bool) : withNat x k = k x := rfl
-
-theorem maxNat_eq_max (a b : ℕ) : maxNat a b = max a b := by
-  unfold maxNat
-  by_cases h : a ≤ b
-  · simp [Nat.ble_eq.mpr h, Nat.max_eq_right h]
-  · have hnb : Nat.ble a b = false :=
-      Bool.eq_false_iff.mpr fun hb => h (Nat.ble_eq.mp hb)
-    rw [hnb]
-    simp [Nat.max_eq_left (le_of_lt (Nat.lt_of_not_ge h))]
+export TruthMines.PureKernelStream (
+  withNat_eq withVal_eq maxNat_eq_max
+  bitIsSet_iff_testBit allBitsSet_sound skipOnes_ge_and_set
+  addNewDiffs_testBit shiftOrList_testBit
+)
 
 theorem one_div_le_recipUpper_div_scale {x : ℕ} (hx : 1 ≤ x) :
-    (1 : ℝ) / (x : ℝ) ≤ (recipUpper x : ℝ) / (certScale : ℝ) := by
-  have hmod := Nat.div_add_mod (certScale + x - 1) x
-  have hlt : (certScale + x - 1) % x < x := Nat.mod_lt _ (by omega)
-  have hmul_nat : certScale ≤ recipUpper x * x := by
-    unfold recipUpper
-    rw [Nat.mul_comm]
-    omega
-  have hx_real : (0 : ℝ) < (x : ℝ) := by exact_mod_cast hx
-  have hscale_real : (0 : ℝ) < (certScale : ℝ) := by unfold certScale; norm_num
-  rw [div_le_div_iff₀ hx_real hscale_real, one_mul]
-  exact_mod_cast hmul_nat
+    (1 : ℝ) / (x : ℝ) ≤ (recipUpper x : ℝ) / (certScale : ℝ) :=
+  TruthMines.PureKernelStream.one_div_le_recipUpperScale_div_scale (by unfold certScale; decide) hx
 
 theorem one_div_le_recipUpper_of_le {lb x : ℕ} (hlb : 1 ≤ lb) (hle : lb ≤ x) :
-    (1 : ℝ) / (x : ℝ) ≤ (recipUpper lb : ℝ) / (certScale : ℝ) := by
-  have hlb_real : (0 : ℝ) < (lb : ℝ) := by exact_mod_cast hlb
-  have hle_real : (lb : ℝ) ≤ (x : ℝ) := by exact_mod_cast hle
-  exact le_trans (one_div_le_one_div_of_le hlb_real hle_real) (one_div_le_recipUpper_div_scale hlb)
+    (1 : ℝ) / (x : ℝ) ≤ (recipUpper lb : ℝ) / (certScale : ℝ) :=
+  TruthMines.PureKernelStream.one_div_le_recipUpperScale_of_le
+    (by unfold certScale; decide) hlb hle
 
 private theorem sum_div_const {ι : Type*} (s : Finset ι) (f : ι → ℝ) (c : ℝ) :
     (∑ i ∈ s, f i / c) = (∑ i ∈ s, f i) / c := by
   simp only [div_eq_mul_inv, ← Finset.sum_mul]
-
-theorem bitIsSet_iff_testBit (mask z : ℕ) :
-    bitIsSet mask z = true ↔ mask.testBit z = true := by
-  unfold bitIsSet
-  have h1 : Nat.land (Nat.shiftRight mask z) 1 = (mask >>> z) % 2 :=
-    Nat.and_one_is_mod (mask >>> z)
-  have h2 : (1 &&& (mask >>> z)) = (mask >>> z) % 2 := by
-    rw [Nat.and_comm]
-    exact Nat.and_one_is_mod (mask >>> z)
-  rw [Nat.beq_eq, h1, Nat.testBit, h2]
-  have hlt : (mask >>> z) % 2 < 2 := Nat.mod_lt _ (by omega)
-  simp only [bne_iff_ne, ne_eq]
-  omega
-
-theorem allBitsSet_sound {mask lo hi : ℕ} (h : allBitsSet mask lo hi = true) :
-    ∀ z : ℕ, lo ≤ z → z < hi → mask.testBit z = true := by
-  intro z hlo hhi
-  unfold allBitsSet at h
-  have hnot : Nat.ble hi lo = false := Bool.eq_false_iff.mpr fun hle => by
-    have := Nat.ble_eq.mp hle; omega
-  rw [hnot] at h
-  simp only [Bool.false_eq_true, ↓reduceIte, Nat.beq_eq] at h
-  have h1 : (1 : ℕ) <<< (hi - lo) - 1 = 2 ^ (hi - lo) - 1 := by
-    rw [Nat.shiftLeft_eq, one_mul]
-  have hbit := congrArg (fun n => n.testBit (z - lo)) h
-  change (((mask >>> lo) &&& (1 <<< (hi - lo) - 1)).testBit (z - lo) =
-    (1 <<< (hi - lo) - 1).testBit (z - lo)) at hbit
-  rw [h1, Nat.testBit_and, Nat.testBit_shiftRight, Nat.testBit_two_pow_sub_one] at hbit
-  have hsub : lo + (z - lo) = z := by omega
-  have hlt : decide (z - lo < hi - lo) = true := decide_eq_true (by omega)
-  rw [hsub, hlt, Bool.and_true] at hbit
-  exact hbit
-
-theorem skipOnes_ge_and_set (mask limit : ℕ) :
-    ∀ (fuel cur : ℕ), cur ≤ skipOnes mask limit fuel cur ∧
-      ∀ z : ℕ, cur ≤ z → z < skipOnes mask limit fuel cur → mask.testBit z = true
-  | 0, cur => ⟨le_rfl, fun _ hlo hhi => absurd hhi (not_lt_of_ge hlo)⟩
-  | fuel + 1, cur => by
-    unfold skipOnes
-    split_ifs with h
-    · simp only [Bool.and_eq_true, bitIsSet_iff_testBit] at h
-      obtain ⟨hle, hset⟩ := skipOnes_ge_and_set mask limit fuel (cur + 1)
-      refine ⟨by omega, fun z hlo hhi => ?_⟩
-      rcases eq_or_lt_of_le hlo with rfl | hgt
-      · exact h.2
-      · exact hset z (by omega) hhi
-    · exact ⟨le_rfl, fun _ hlo hhi => absurd hhi (not_lt_of_ge hlo)⟩
-
-theorem addNewDiffs_testBit (cand : ℕ) :
-    ∀ (xs : List ℕ) (acc d : ℕ),
-      (addNewDiffs cand xs acc).testBit d = true ↔
-        acc.testBit d = true ∨ ∃ s ∈ xs, cand - s = d
-  | [], acc, d => by simp [addNewDiffs]
-  | s :: ss, acc, d => by
-    simp only [addNewDiffs, addNewDiffs_testBit cand ss, List.mem_cons]
-    have hor : (Nat.lor acc (Nat.shiftLeft 1 (cand - s))).testBit d =
-        (acc.testBit d || ((1 : ℕ) <<< (cand - s)).testBit d) := Nat.testBit_or _ _ _
-    have hsh : ((1 : ℕ) <<< (cand - s)).testBit d = decide (cand - s = d) := by
-      rw [Nat.shiftLeft_eq, one_mul, Nat.testBit_two_pow]
-    rw [hor, hsh]
-    simp only [Bool.or_eq_true, decide_eq_true_eq]
-    constructor
-    · rintro ((h | h) | ⟨u, hu, rfl⟩)
-      · exact Or.inl h
-      · exact Or.inr ⟨s, Or.inl rfl, h⟩
-      · exact Or.inr ⟨u, Or.inr hu, rfl⟩
-    · rintro (h | ⟨u, rfl | hu, rfl⟩)
-      · exact Or.inl (Or.inl h)
-      · exact Or.inl (Or.inr rfl)
-      · exact Or.inr ⟨u, hu, rfl⟩
-
-theorem shiftOrList_testBit (mask : ℕ) :
-    ∀ (xs : List ℕ) (acc z : ℕ),
-      (shiftOrList mask xs acc).testBit z = true ↔
-        acc.testBit z = true ∨ ∃ s ∈ xs, s ≤ z ∧ mask.testBit (z - s) = true
-  | [], acc, z => by simp [shiftOrList]
-  | s :: ss, acc, z => by
-    simp only [shiftOrList, shiftOrList_testBit mask ss, List.mem_cons]
-    have hor : (Nat.lor acc (Nat.shiftLeft mask s)).testBit z =
-        (acc.testBit z || (mask <<< s).testBit z) := Nat.testBit_or _ _ _
-    rw [hor, Nat.testBit_shiftLeft]
-    simp only [Bool.or_eq_true, Bool.and_eq_true, decide_eq_true_eq, ge_iff_le]
-    constructor
-    · rintro ((h | ⟨hle, hm⟩) | ⟨u, hu, hle, hm⟩)
-      · exact Or.inl h
-      · exact Or.inr ⟨s, Or.inl rfl, hle, hm⟩
-      · exact Or.inr ⟨u, Or.inr hu, hle, hm⟩
-    · rintro (h | ⟨u, rfl | hu, hle, hm⟩)
-      · exact Or.inl (Or.inl h)
-      · exact Or.inl (Or.inr ⟨hle, hm⟩)
-      · exact Or.inr ⟨u, hu, hle, hm⟩
 
 /-- Verifies `lindList` against `lindstromLower (k + 1)`. -/
 def checkLindList : ℕ → List ℕ → Bool
@@ -178,13 +73,6 @@ theorem checkLindList_sound :
 /-- Scaled upper bound (`⌈(100/99)*(24000/(7950*31950))*10^{12}⌉ + ⌈(300/299)*(1/31850)*10^{12}⌉`)
 on the two-block telescoping tail for `0`-indexed positions `i ≥ 8000`. -/
 def asymptoticTailScaled : ℕ := 126943858
-
-def withVal (x : Nat) (f : Nat → Nat) : Nat :=
-  match Nat.add x 1 with
-  | 0 => 0
-  | v + 1 => f v
-
-private theorem withVal_eq (x : ℕ) (f : ℕ → ℕ) : withVal x f = f x := rfl
 
 def fastStepBound (k r : Nat) : Nat :=
   if Nat.ble 1 r && Nat.blt r k then

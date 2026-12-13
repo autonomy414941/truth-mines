@@ -42,6 +42,15 @@ def Polychromatic (q h : Nat) (k : Nat := 17) : Prop :=
   ∃ m : Nat → Fin h, (∀ a, m a = m (a%q)) ∧
     ∀ a d, d % q ≠ 0 → ∀ c : Fin h, ∃ i < k, m (a+i*d) = c
 
+/-- A periodic labelling meeting every colour within `j` steps also meets every colour within
+`k ≥ j` steps. -/
+theorem Polychromatic.mono {q h j k : Nat} (poly : Polychromatic q h j) (hjk : j ≤ k) :
+    Polychromatic q h k := by
+  obtain ⟨m, hm, hit⟩ := poly
+  refine ⟨m, hm, fun a d hd c => ?_⟩
+  obtain ⟨i, hi, e⟩ := hit a d hd c
+  exact ⟨i, Nat.lt_of_lt_of_le hi hjk, e⟩
+
 private def skip (width group x : Nat) : Nat :=
   if x < group*width then x else x+width
 

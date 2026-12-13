@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.RamseyMultiplicity
+public import TruthMines.RamseyMultiplicity.Main
 public import TruthMines.RamseyMultiplicity.Punctured
 public import TruthMines.RamseyMultiplicity.WeightedSampling
 

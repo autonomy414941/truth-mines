@@ -37,6 +37,8 @@ For an example, see the [12D profile](UnitDistanceDensity12D/SphericalTwelveProf
 
 | Module | Role |
 | --- | --- |
+| [Core/PureKernelStreamEngine.lean](Core/PureKernelStreamEngine.lean) | Zero-Mathlib strict WHNF forcing combinators, pure `Nat` order/reciprocal/list helpers, even-odd binary radix lookup/coverage trees (`PTree`), and `O(1)` bitmask range/sieve primitives |
+| [Core/PureKernelStreamSoundness.lean](Core/PureKernelStreamSoundness.lean) | Mathematical soundness proofs for `PureKernelStreamEngine` covering `PTree` indexing and duplicate-free coverage, `Nat.testBit` bitmask operations, and scaled ceiling reciprocals |
 | [Core/KernelFixedPoint.lean](Core/KernelFixedPoint.lean) | Zero-Mathlib sign-magnitude fixed-point arithmetic (`SInt`), interval predicates, and range-reduced `2^31`-scale `(sin, cos)` Horner evaluator for fast kernel reduction (`decide +kernel`) |
 | [Core/TrigHornerSoundness.lean](Core/TrigHornerSoundness.lean) | Real-analytic proofs for `KernelFixedPoint` covering `SInt` semantics, Lagrange Taylor remainders, and certified `evalSinCosNat` Horner enclosures |
 | [KroneckerSDP](KroneckerSDP/README.md) | Rational Kronecker-product PSD certificate engine |
@@ -56,10 +58,13 @@ For an example, see the [12D profile](UnitDistanceDensity12D/SphericalTwelveProf
 
 | Module | Role |
 | --- | --- |
+| [Core/PureKernelGraphCert.lean](Core/PureKernelGraphCert.lean) | Zero-Mathlib pure-kernel simple-graph degree/symmetry slice verifier, pairwise-coprime vertex-weight checker, and product-divisibility reachability slice evaluator |
+| [Core/DegreeDiameterCertificate.lean](Core/DegreeDiameterCertificate.lean) | Multi-slice `SimpleGraph` soundness bridge (`G.Connected`, `G.degree v ≤ Δ`, `G.edist u v ≤ D`, `G.dist u v ≤ D`) and diameter-3 two-slice soundness theorem `degreeDiameterLowerBound_of_twoSlices` |
 | [Core/BipartiteListColoring.lean](Core/BipartiteListColoring.lean) | König edge coloring and Galvin list edge coloring for finite bipartite multigraphs |
 | [Core/ChvatalHanson.lean](Core/ChvatalHanson.lean) | Edge bound for a graph with bounded maximum degree and matching number |
 | [Core/AntipodalShattering.lean](Core/AntipodalShattering.lean) | Counting antipodal sign families via VC-shattering (Cover's bound $2 V(n - 1, d)$) and Hamming-ball avoidance |
 | [Core/TolerantPartition.lean](Core/TolerantPartition.lean) | Tolerant Tverberg partitions of finite point sets in $\mathbb{R}^d$ and exact `ENat` threshold definitions |
+| [Core/OrderStatisticTuran.lean](Core/OrderStatisticTuran.lean) | Hypergraph Turán $(n, s, r)$-systems, Katona–Nemetz–Simonovits monotonicity, order-statistic segment surgery, and calibrated bipartite double-counting |
 
 ### Analysis, probability and algebra
 
@@ -69,6 +74,9 @@ For an example, see the [12D profile](UnitDistanceDensity12D/SphericalTwelveProf
 | [Core/NeymanPearson.lean](Core/NeymanPearson.lean) | Randomized likelihood-ratio threshold tests attaining Neyman–Pearson oracle power and pointwise monotonicity across levels |
 | [Core/WeightedVariance.lean](Core/WeightedVariance.lean) | Weighted Cauchy–Schwarz inequality and weighted-mean equality characterization on finite sets |
 | [Core/FiniteAbelianTwoTorsion.lean](Core/FiniteAbelianTwoTorsion.lean) | Two-torsion and the sum of all elements in finite abelian groups |
+| [Core/AbelianCharacterFourier.lean](Core/AbelianCharacterFourier.lean) | `Matrix.circulant` row sums and `AddEquiv` determinant invariance, rank-1 constant-shift determinant identities, general `N > 0` cyclotomic root identities, orthogonal character pairings, and fraction-free Dedekind–Frobenius determinant diagonalization |
+| [Core/GroupRingFrobenius.lean](Core/GroupRingFrobenius.lean) | Group-ring Frobenius powers, difference-set correlation coefficients, finite-group convolution, and integral `p`-adic Witt linearization on Mathlib's `AddMonoidAlgebra` |
+| [Core/ModPow.lean](Core/ModPow.lean) | Fuel-bounded `O(log e)` binary modular exponentiation `modPowNat` and `ZMod m` cast bridge |
 
 ### Frontier metadata
 

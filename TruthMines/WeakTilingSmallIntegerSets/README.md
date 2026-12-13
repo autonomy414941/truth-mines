@@ -43,7 +43,7 @@ via an elementary cyclotomic tower reduction to $\mu_7$ and $\mu_{30}$.
 Run both checks from the repository root.
 
 ```sh
-lake build TruthMines.WeakTilingSmallIntegerSets
+lake build TruthMines.WeakTilingSmallIntegerSets.Questions
 python3 tools/verify_lean.py --compiled --jobs 2 --timeout 900 --json \
   TruthMines/WeakTilingSmallIntegerSets/*.lean
 ```

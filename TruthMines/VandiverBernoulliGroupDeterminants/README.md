@@ -107,7 +107,7 @@ advancing the Section 4 and Section 9 theory of:
 ## Verification
 
 ```bash
-LEAN_NUM_THREADS=4 lake build TruthMines.VandiverBernoulliGroupDeterminants
-python3 -E -B tools/verify_lean.py --compiled --allow-no-theorems TruthMines/VandiverBernoulliGroupDeterminants.lean TruthMines/VandiverBernoulliGroupDeterminants/*.lean
+LEAN_NUM_THREADS=4 lake build TruthMines.VandiverBernoulliGroupDeterminants.Questions
+python3 -E -B tools/verify_lean.py --compiled TruthMines/VandiverBernoulliGroupDeterminants/*.lean
 python3 -E -B -O tools/check_submission.py --diff upstream/main --run-verifiers
 ```

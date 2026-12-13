@@ -1,13 +1,17 @@
 module
 
+public import TruthMines.Core.PureKernelStreamEngine
+
 /-!
 # Mathlib-Free Bitmask and Trie Certificate Verifiers for the Sidon Reciprocal Sum
 
 Defines pure Lean `Init` (`Nat`, `Bool`, `List`, `MaskTree`, `BitTrie`) certificate structures and
-boolean verifiers for both the upper-bound branch-and-bound witness tree (`verifyMaskTree`) and
-the `130`-element Kleinwaks positive Sidon lower-bound prefix (`checkPositiveSidonTrie`,
-`sumFloorRecipScaled`). Keeping these data structures and `rfl` reductions independent of Mathlib
-avoids `OfNat` typeclass synthesis overhead while preserving standard pure-kernel reduction.
+boolean verifiers for both the upper-bound branch-and-bound witness tree (`verifyMaskTree`, built
+on the shared pure-kernel bitmask and WHNF-forcing primitives in
+`TruthMines.Core.PureKernelStreamEngine`) and the `130`-element Kleinwaks positive Sidon
+lower-bound prefix (`checkPositiveSidonTrie`, `sumFloorRecipScaled`). Keeping these data structures
+and `rfl` reductions independent of Mathlib avoids `OfNat` typeclass synthesis overhead while
+preserving standard pure-kernel reduction.
 -/
 
 @[expose] public section
@@ -15,6 +19,10 @@ avoids `OfNat` typeclass synthesis overhead while preserving standard pure-kerne
 set_option autoImplicit false
 
 namespace TruthMines.SidonDistinctDistanceConstant
+
+export TruthMines.PureKernelStream (
+  maxNat withNat withVal bitIsSet allBitsSet addNewDiffs shiftOrList skipOnes
+)
 
 /-- Compact branch-and-bound witness tree with deterministic bitmask leaf closure. -/
 inductive MaskTree where
@@ -34,45 +42,8 @@ def explicitTailCutoff : Nat := 8000
 def midBlockCutoff : Nat := 32000
 
 /-- Ceiling fixed-point reciprocal `⌈certScale / x⌉`. -/
-def recipUpper (x : Nat) : Nat := (certScale + x - 1) / x
-
-/-- Primitive boolean maximum on `Nat` using `Nat.ble`. -/
-def maxNat (a b : Nat) : Nat := if Nat.ble a b then b else a
-
-/-- Strict call-by-value normalizer forcing `x` to a `Nat` literal in kernel WHNF. -/
-def withNat (x : Nat) (k : Nat → Bool) : Bool :=
-  match Nat.add x 1 with
-  | 0 => false
-  | v + 1 => k v
-
-/-- Primitive single-bit test `((mask >>> z) &&& 1) == 1`. -/
-def bitIsSet (mask z : Nat) : Bool :=
-  Nat.beq (Nat.land (Nat.shiftRight mask z) 1) 1
-
-/-- Certifies in `O(1)` bit-operations that every bit in `[lo, hi - 1]` of `mask` is `1`. -/
-def allBitsSet (mask lo hi : Nat) : Bool :=
-  if Nat.ble hi lo then true
-  else
-    let ones := Nat.shiftLeft 1 (hi - lo) - 1
-    Nat.beq (Nat.land (Nat.shiftRight mask lo) ones) ones
-
-/-- Accumulates `⋁_{s ∈ chosen} 2^{cand - s}` onto `acc`. -/
-def addNewDiffs (cand : Nat) : List Nat → Nat → Nat
-  | [], acc => acc
-  | s :: ss, acc => addNewDiffs cand ss (Nat.lor acc (Nat.shiftLeft 1 (cand - s)))
-
-/-- Accumulates `⋁_{s ∈ chosen} (mask <<< s)` onto `acc`. -/
-def shiftOrList (mask : Nat) : List Nat → Nat → Nat
-  | [], acc => acc
-  | s :: ss, acc => shiftOrList mask ss (Nat.lor acc (Nat.shiftLeft mask s))
-
-/-- Advances `cur` past consecutive set bits of `mask` up to `limit` (`≤ fuel` steps). -/
-def skipOnes (mask limit : Nat) : Nat → Nat → Nat
-  | 0, cur => cur
-  | fuel + 1, cur =>
-    if Nat.ble cur limit && bitIsSet mask cur then
-      skipOnes mask limit fuel (cur + 1)
-    else cur
+abbrev recipUpper (x : Nat) : Nat :=
+  TruthMines.PureKernelStream.recipUpperScale certScale x
 
 /-- Deterministic greedy lower-bound extension loop at a leaf for steps `m ≥ 2`. -/
 def leafLoop (conflictMask usedMask lastChosen target aFirst g : Nat)

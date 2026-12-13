@@ -146,5 +146,5 @@ freeness. Equal weights instead yield the simpler square-root estimate above.
 ## Verification
 
 ```sh
-lake build TruthMines.Core.ChvatalHanson TruthMines.SunflowerBounds
+lake build TruthMines.Core.ChvatalHanson TruthMines.SunflowerBounds.Questions
 ```

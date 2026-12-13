@@ -1,3 +1,4 @@
+import TruthMines.Core.GroupRingFrobenius
 import Mathlib.Data.Nat.Choose.Dvd
 import Mathlib.Data.Nat.Choose.Lucas
 import TruthMines.MixedAbelianGroupDeterminants.MixedQuotientFourierReduction
@@ -118,6 +119,29 @@ instance {p : ℕ} [NeZero p] : CommRing (CycGroupRing p) where
     ext t
     simp only [mul_fn, cycMul_comm]
 
+/-- Ring isomorphism between `CycGroupRing p` and Mathlib's `AddMonoidAlgebra ℤ (ZMod p)`. -/
+private noncomputable def toAddMonoidAlgebra {p : ℕ} [NeZero p] :
+    CycGroupRing p ≃+* AddMonoidAlgebra ℤ (ZMod p) :=
+  have hcoeff : ∀ (f : ZMod p → ℤ) (z : ZMod p),
+      (∑ y : ZMod p, AddMonoidAlgebra.single y (f y)).coeff z = f z := fun f z => by
+    simp only [AddMonoidAlgebra.coeff_sum, Finsupp.finsetSum_apply,
+      AddMonoidAlgebra.coeff_single, Finsupp.single_apply,
+      Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte]
+  { toFun := fun a => ∑ z : ZMod p, AddMonoidAlgebra.single z (a.fn z)
+    invFun := fun x => ⟨x.coeff⟩
+    left_inv := fun a => by ext z; exact hcoeff a.fn z
+    right_inv := fun x => by ext z; exact hcoeff x.coeff z
+    map_mul' := fun a b => by
+      ext z
+      change (∑ y : ZMod p, AddMonoidAlgebra.single y ((a * b).fn y)).coeff z =
+        ((∑ y : ZMod p, AddMonoidAlgebra.single y (a.fn y)) *
+         (∑ y : ZMod p, AddMonoidAlgebra.single y (b.fn y))).coeff z
+      rw [hcoeff (a * b).fn z, TruthMines.Core.addMonoidAlgebra_coeff_mul_fintype]
+      simp_rw [hcoeff]
+      rfl
+    map_add' := fun a b => by
+      simp [add_fn, AddMonoidAlgebra.single_add, Finset.sum_add_distrib] }
+
 @[simp]
 theorem pow_fn {p : ℕ} [NeZero p] (a : CycGroupRing p) :
     ∀ m : ℕ, (a ^ m).fn = cycPow a.fn m
@@ -148,8 +172,7 @@ theorem natCast_fn {p : ℕ} [NeZero p] :
 theorem intCast_fn {p : ℕ} [NeZero p] (n : ℤ) (z : ZMod p) :
     ((n : CycGroupRing p)).fn z = n * cycOne z := by
   cases n with
-  | ofNat k =>
-    simp
+  | ofNat k => simp
   | negSucc k =>
     rw [Int.cast_negSucc, neg_fn, natCast_fn (k + 1) z, Int.negSucc_eq]
     push_cast
@@ -161,9 +184,9 @@ theorem intCast_mul_fn {p : ℕ} [NeZero p] (n : ℤ) (a : CycGroupRing p) (z : 
   rw [mul_fn]
   unfold cycMul
   rw [Finset.sum_eq_single (0 : ZMod p)]
-  · simp [intCast_fn, cycOne]
+  · simp [cycOne]
   · intro x _ hx0
-    simp [intCast_fn, cycOne, hx0]
+    simp [cycOne, hx0]
   · intro hmem; exact False.elim (hmem (Finset.mem_univ 0))
 
 /-- Frobenius `p`-th power congruence step in `CycGroupRing p`: for any odd prime `p ≥ 3` and
@@ -174,99 +197,18 @@ theorem frobenius_pow_step {p : ℕ} [NeZero p] (hp : p.Prime) (hp_odd : 3 ≤ p
       (1 + (((p : ℤ) ^ m : ℤ) : CycGroupRing p) * d) ^ p =
         1 + (((p : ℤ) ^ (m + 1) : ℤ) : CycGroupRing p) * d' ∧
       ∀ z : ZMod p, (d'.fn z : ZMod p) = (d.fn z : ZMod p) := by
-  have hexp : (1 + (((p : ℤ) ^ m : ℤ) : CycGroupRing p) * d) ^ p =
-      ∑ k ∈ Finset.range (p + 1),
-        (((p.choose k : ℕ) : ℤ) : CycGroupRing p) *
-          ((((p : ℤ) ^ m : ℤ) : CycGroupRing p) * d) ^ k := by
-    rw [add_comm, add_pow]
-    refine Finset.sum_congr rfl fun k _ => ?_
-    simp [one_pow, mul_one, mul_comm]
-  have hsplit_range : Finset.range (p + 1) =
-      insert 0 (insert 1 (Finset.Ico 2 (p + 1))) := by
-    ext k
-    simp only [Finset.mem_range, Finset.mem_insert, Finset.mem_Ico]
-    omega
-  rw [hsplit_range, Finset.sum_insert (by simp), Finset.sum_insert (by simp)] at hexp
-  have hk0 : (((p.choose 0 : ℕ) : ℤ) : CycGroupRing p) *
-      ((((p : ℤ) ^ m : ℤ) : CycGroupRing p) * d) ^ 0 = 1 := by simp
-  have hk1 : (((p.choose 1 : ℕ) : ℤ) : CycGroupRing p) *
-      ((((p : ℤ) ^ m : ℤ) : CycGroupRing p) * d) ^ 1 =
-      (((p : ℤ) ^ (m + 1) : ℤ) : CycGroupRing p) * d := by
-    rw [Nat.choose_one_right, pow_one, ← mul_assoc, ← Int.cast_mul, pow_succ']
-  have htail : ∀ k ∈ Finset.Ico 2 (p + 1), ∃ rk : CycGroupRing p,
-      (((p.choose k : ℕ) : ℤ) : CycGroupRing p) *
-        ((((p : ℤ) ^ m : ℤ) : CycGroupRing p) * d) ^ k =
-        (((p : ℤ) ^ (m + 2) : ℤ) : CycGroupRing p) * rk := by
-    intro k hk
-    have hk_in := Finset.mem_Ico.mp hk
-    have hpow_term : ((((p : ℤ) ^ m : ℤ) : CycGroupRing p) * d) ^ k =
-        (((p : ℤ) ^ (m * k) : ℤ) : CycGroupRing p) * d ^ k := by
-      rw [mul_pow, ← Int.cast_pow, ← pow_mul]
-    rw [hpow_term]
-    by_cases hkp : k = p
-    · rw [hkp]
-      have hge : m + 2 ≤ m * p := by
-        have h1 : 2 ≤ (p - 1) * m := by
-          calc
-            2 = 2 * 1 := by ring
-            _ ≤ (p - 1) * m := Nat.mul_le_mul (by omega) hm
-        have h2 : m + (p - 1) * m = m * p := by
-          calc
-            m + (p - 1) * m = (1 + (p - 1)) * m := by ring
-            _ = p * m := by rw [show 1 + (p - 1) = p by omega]
-            _ = m * p := mul_comm p m
-        omega
-      refine ⟨(((p : ℤ) ^ (m * p - (m + 2)) : ℤ) : CycGroupRing p) * d ^ p, ?_⟩
-      rw [Nat.choose_self, Nat.cast_one, Int.cast_one, one_mul, ← mul_assoc, ← Int.cast_mul,
-        ← pow_add, Nat.add_sub_of_le hge]
-    · have hk_lt : k < p := by omega
-      obtain ⟨c, hc⟩ := Nat.Prime.dvd_choose_self hp (by omega) hk_lt
-      have hge : m + 2 ≤ 1 + m * k := by
-        have h2m : 2 * m ≤ m * k := by
-          rw [mul_comm 2 m]
-          exact Nat.mul_le_mul_left m (by omega)
-        omega
-      refine ⟨((c : ℤ) : CycGroupRing p) *
-        ((((p : ℤ) ^ (1 + m * k - (m + 2)) : ℤ) : CycGroupRing p) * d ^ k), ?_⟩
-      have hcoeff : (((p.choose k : ℕ) : ℤ) * (p : ℤ) ^ (m * k)) =
-          (p : ℤ) ^ (m + 2) * ((c : ℤ) * (p : ℤ) ^ (1 + m * k - (m + 2))) := by
-        rw [hc, Nat.cast_mul]
-        calc
-          ((p : ℤ) * (c : ℤ)) * (p : ℤ) ^ (m * k)
-            = ((p : ℤ) ^ 1 * (p : ℤ) ^ (m * k)) * (c : ℤ) := by rw [pow_one]; ring
-          _ = (p : ℤ) ^ (1 + m * k) * (c : ℤ) := by rw [← pow_add]
-          _ = ((p : ℤ) ^ (m + 2) * (p : ℤ) ^ (1 + m * k - (m + 2))) * (c : ℤ) := by
-              rw [← pow_add, Nat.add_sub_of_le hge]
-          _ = (p : ℤ) ^ (m + 2) * ((c : ℤ) * (p : ℤ) ^ (1 + m * k - (m + 2))) := by ring
-      rw [← mul_assoc, ← Int.cast_mul, hcoeff, Int.cast_mul, Int.cast_mul]
-      ring
-  choose r_fn hr_fn using htail
-  let R_sum : CycGroupRing p :=
-    ∑ k ∈ Finset.Ico 2 (p + 1),
-      if hk : k ∈ Finset.Ico 2 (p + 1) then r_fn k hk else 0
-  have hsum_eq : (∑ k ∈ Finset.Ico 2 (p + 1),
-      (((p.choose k : ℕ) : ℤ) : CycGroupRing p) *
-        ((((p : ℤ) ^ m : ℤ) : CycGroupRing p) * d) ^ k) =
-      (((p : ℤ) ^ (m + 2) : ℤ) : CycGroupRing p) * R_sum := by
-    dsimp only [R_sum]
-    rw [Finset.mul_sum]
-    refine Finset.sum_congr rfl fun k hk => ?_
-    simp only [hk, ↓reduceDIte]
-    exact hr_fn k hk
-  let d' : CycGroupRing p := d + ((p : ℤ) : CycGroupRing p) * R_sum
-  refine ⟨d', ?_, ?_⟩
-  · rw [hk0, hk1, hsum_eq] at hexp
-    rw [hexp]
-    dsimp only [d']
-    have hp_split : (((p : ℤ) ^ (m + 2) : ℤ) : CycGroupRing p) =
-        (((p : ℤ) ^ (m + 1) : ℤ) : CycGroupRing p) * ((p : ℤ) : CycGroupRing p) := by
-      rw [← Int.cast_mul, pow_succ]
-    rw [hp_split]
-    ring
-  · intro z
-    dsimp only [d']
-    rw [add_fn, intCast_mul_fn, Int.cast_add, Int.cast_mul, Int.cast_natCast,
-      ZMod.natCast_self, zero_mul, add_zero]
+  let e := toAddMonoidAlgebra (p := p)
+  obtain ⟨dA', hpowA, hmodA⟩ :=
+    TruthMines.Core.addMonoidAlgebra_frobenius_pow_step hp hp_odd hm (e d)
+  refine ⟨e.symm dA', ?_, fun z => ?_⟩
+  · apply e.injective
+    simpa [map_pow, map_add, map_mul, map_one] using hpowA
+  · have hsymm : (e.symm dA').fn z = dA'.coeff z := rfl
+    have hdz : (e d).coeff z = d.fn z := by
+      change (e.symm (e d)).fn z = d.fn z
+      rw [e.symm_apply_apply]
+    rw [hsymm, ← hdz]
+    exact hmodA z
 
 /-- Iterating `frobenius_pow_step` `s` times from `1 + p * d₀`. -/
 theorem frobenius_pow_iter {p : ℕ} [NeZero p] (hp : p.Prime) (hp_odd : 3 ≤ p)
@@ -275,12 +217,19 @@ theorem frobenius_pow_iter {p : ℕ} [NeZero p] (hp : p.Prime) (hp_odd : 3 ≤ p
       (1 + ((p : ℤ) : CycGroupRing p) * d₀) ^ (p ^ s) =
         1 + (((p : ℤ) ^ (s + 1) : ℤ) : CycGroupRing p) * ds ∧
       ∀ z : ZMod p, (ds.fn z : ZMod p) = (d₀.fn z : ZMod p)
-  | 0 => ⟨d₀, by simp, fun _ => rfl⟩
-  | s + 1 => by
-    obtain ⟨ds, hds_eq, hds_mod⟩ := frobenius_pow_iter hp hp_odd d₀ s
-    obtain ⟨ds', hds'_eq, hds'_mod⟩ := frobenius_pow_step hp hp_odd (Nat.succ_pos s) ds
-    refine ⟨ds', ?_, fun z => (hds'_mod z).trans (hds_mod z)⟩
-    rw [pow_succ, pow_mul, hds_eq, hds'_eq]
+  | s => by
+    let e := toAddMonoidAlgebra (p := p)
+    obtain ⟨dsA, hpowA, hmodA⟩ :=
+      TruthMines.Core.addMonoidAlgebra_frobenius_pow_iter hp hp_odd s (e d₀)
+    refine ⟨e.symm dsA, ?_, fun z => ?_⟩
+    · apply e.injective
+      simpa [map_pow, map_add, map_mul, map_one] using hpowA
+    · have hsymm : (e.symm dsA).fn z = dsA.coeff z := rfl
+      have hdz : (e d₀).coeff z = d₀.fn z := by
+        change (e.symm (e d₀)).fn z = d₀.fn z
+        rw [e.symm_apply_apply]
+      rw [hsymm, ← hdz]
+      exact hmodA z
 
 /-- Linearization of `(1 + p^{t - 1} * d)^e` for `t ≥ 2`. -/
 theorem linearize_pow_exp {p : ℕ} [NeZero p] {t : ℕ} (ht : 2 ≤ t)

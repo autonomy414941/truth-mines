@@ -1,3 +1,4 @@
+import TruthMines.Core.AbelianCharacterFourier
 import Mathlib.Data.ZMod.Basic
 import Mathlib.Algebra.Polynomial.Roots
 import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
@@ -56,33 +57,17 @@ abbrev ElemAbelianGroup (p n : ℕ) : Type := Fin n → ZMod p
 determinant. -/
 theorem groupDet_comp_addEquiv {G H : Type*} [AddGroup G] [Fintype G] [DecidableEq G]
     [AddGroup H] [Fintype H] [DecidableEq H] (e : G ≃+ H) (v : H → ℤ) :
-    groupDet (v ∘ e) = groupDet v := by
-  unfold groupDet
-  have hmat : groupMatrix (v ∘ e) = Matrix.reindex e.toEquiv.symm e.toEquiv.symm (groupMatrix v) := by
-    ext g h
-    simp [groupMatrix, Function.comp_apply, map_sub]
-  rw [hmat, Matrix.det_reindex_self]
+    groupDet (v ∘ e) = groupDet v :=
+  TruthMines.Core.det_circulant_comp_addEquiv e v
 
 /-- Every row of `groupMatrix v` has sum `∑ x : G, v x`. -/
 theorem groupMatrix_row_sum {G : Type*} [AddGroup G] [Fintype G] (v : G → ℤ) (g : G) :
-    ∑ h : G, groupMatrix v g h = ∑ x : G, v x := by
-  unfold groupMatrix
-  refine Fintype.sum_equiv (Equiv.subLeft g) (fun h => v (g - h)) v (fun h => rfl)
+    ∑ h : G, groupMatrix v g h = ∑ x : G, v x :=
+  TruthMines.Core.circulant_row_sum v g
 
 /-! ## Rank-1 constant-shift determinant identity for constant-row-sum matrices -/
 
 section ConstantRowSumShift
-
-private def zeroComplEquiv (G : Type*) [Zero G] [DecidableEq G] :
-    Unit ⊕ {g : G // g ≠ 0} ≃ G where
-  toFun
-    | Sum.inl () => 0
-    | Sum.inr g => g.1
-  invFun g := if h : g = 0 then Sum.inl () else Sum.inr ⟨g, h⟩
-  left_inv
-    | Sum.inl () => by simp
-    | Sum.inr ⟨g, hg⟩ => by simp [hg]
-  right_inv g := by by_cases h : g = 0 <;> simp [h]
 
 /-- Adding a uniform constant `c` to every entry of a `|G| × |G|` matrix `M` with constant row
 sum `s` scales its determinant according to `s * det(M + c • J) = (s + |G| * c) * det M`. -/
@@ -90,162 +75,16 @@ theorem mul_det_add_const_of_row_sum {G R : Type*} [Zero G] [Fintype G] [Decidab
     [CommRing R] (M : Matrix G G R) (s c : R)
     (hrow : ∀ g : G, ∑ h : G, M g h = s) :
     s * (Matrix.of (fun g h : G => M g h + c)).det =
-      (s + (Fintype.card G : R) * c) * M.det := by
-  let e := zeroComplEquiv G
-  let P : Matrix G G R := Matrix.of fun g h =>
-    if h = 0 then 1 else if g = h then 1 else 0
-  let Q : Matrix G G R := Matrix.of fun g x =>
-    if g = 0 then (if x = 0 then 1 else 0)
-    else (if x = g then 1 else if x = 0 then -1 else 0)
-  have hP_det : P.det = 1 := by
-    rw [← Matrix.det_reindex_self e.symm P]
-    have hblk : Matrix.reindex e.symm e.symm P =
-        Matrix.fromBlocks (1 : Matrix Unit Unit R) (0 : Matrix Unit {g : G // g ≠ 0} R)
-          (Matrix.of fun (_ : {g : G // g ≠ 0}) (_ : Unit) => (1 : R))
-          (1 : Matrix {g : G // g ≠ 0} {g : G // g ≠ 0} R) := by
-      ext i j
-      cases i with
-      | inl u =>
-        cases u; cases j with
-        | inl v => cases v; simp [P, e, zeroComplEquiv]
-        | inr h =>
-          have h0h : (0 : G) ≠ h.1 := Ne.symm h.2
-          simp [P, e, zeroComplEquiv, h.2, h0h]
-      | inr g =>
-        cases j with
-        | inl v => cases v; simp [P, e, zeroComplEquiv]
-        | inr h =>
-          by_cases hgh : g.1 = h.1
-          · have hsub : g = h := Subtype.ext hgh
-            subst hsub; simp [P, e, zeroComplEquiv, g.2]
-          · have hsub : g ≠ h := fun heq => hgh (congrArg Subtype.val heq)
-            simp [P, e, zeroComplEquiv, h.2, hgh, Matrix.one_apply_ne hsub]
-    rw [hblk, Matrix.det_fromBlocks_zero₁₂, Matrix.det_one, Matrix.det_one, mul_one]
-  have hQ_det : Q.det = 1 := by
-    rw [← Matrix.det_reindex_self e.symm Q]
-    have hblk : Matrix.reindex e.symm e.symm Q =
-        Matrix.fromBlocks (1 : Matrix Unit Unit R) (0 : Matrix Unit {g : G // g ≠ 0} R)
-          (Matrix.of fun (_ : {g : G // g ≠ 0}) (_ : Unit) => (-1 : R))
-          (1 : Matrix {g : G // g ≠ 0} {g : G // g ≠ 0} R) := by
-      ext i j
-      cases i with
-      | inl u =>
-        cases u; cases j with
-        | inl v => cases v; simp [Q, e, zeroComplEquiv]
-        | inr h => simp [Q, e, zeroComplEquiv, h.2]
-      | inr g =>
-        cases j with
-        | inl v =>
-          cases v
-          have h0g : (0 : G) ≠ g.1 := Ne.symm g.2
-          simp [Q, e, zeroComplEquiv, g.2, h0g]
-        | inr h =>
-          by_cases hgh : g.1 = h.1
-          · have hsub : g = h := Subtype.ext hgh
-            subst hsub; simp [Q, e, zeroComplEquiv, g.2]
-          · have hsub : g ≠ h := fun heq => hgh (congrArg Subtype.val heq)
-            have hhg : h.1 ≠ g.1 := Ne.symm hgh
-            simp [Q, e, zeroComplEquiv, g.2, h.2, hhg, Matrix.one_apply_ne hsub]
-    rw [hblk, Matrix.det_fromBlocks_zero₁₂, Matrix.det_one, Matrix.det_one, mul_one]
-  let Ac : R → Matrix G G R := fun b => Matrix.of fun g h => M g h + b
-  have hAc_row : ∀ (b : R) (g : G), ∑ h : G, Ac b g h = s + (Fintype.card G : R) * b := by
-    intro b g
-    simp [Ac, Finset.sum_add_distrib, hrow g]
-  have hAcP : ∀ (b : R) (g h : G),
-      (Ac b * P) g h = if h = 0 then s + (Fintype.card G : R) * b else M g h + b := by
-    intro b g h
-    rw [Matrix.mul_apply]
-    by_cases hh : h = 0
-    · subst hh
-      simp [P, hAc_row b g]
-    · simp only [hh, ↓reduceIte, P, Matrix.of_apply]
-      rw [Finset.sum_eq_single h]
-      · simp [Ac]
-      · intro x _ hxh; simp [hxh]
-      · intro hmem; exact False.elim (hmem (Finset.mem_univ h))
-  have hQAcP : ∀ (b : R) (g h : G),
-      (Q * (Ac b * P)) g h =
-        if g = 0 then (if h = 0 then s + (Fintype.card G : R) * b else M 0 h + b)
-        else (if h = 0 then 0 else M g h - M 0 h) := by
-    intro b g h
-    rw [Matrix.mul_apply]
-    by_cases hg : g = 0
-    · subst hg
-      rw [Finset.sum_eq_single 0]
-      · simp [Q, hAcP b 0 h]
-      · intro x _ hx0; simp [Q, hx0]
-      · intro hmem; exact False.elim (hmem (Finset.mem_univ 0))
-    · simp only [hg, ↓reduceIte]
-      have hsp1 := Finset.add_sum_erase (Finset.univ : Finset G)
-        (fun x => Q g x * (Ac b * P) x h) (Finset.mem_univ (0 : G))
-      have hsp2 := Finset.add_sum_erase ((Finset.univ : Finset G).erase 0)
-        (fun x => Q g x * (Ac b * P) x h) (Finset.mem_erase.mpr ⟨hg, Finset.mem_univ g⟩)
-      have hsplit : ∑ x : G, Q g x * (Ac b * P) x h =
-          Q g 0 * (Ac b * P) 0 h + Q g g * (Ac b * P) g h +
-            ∑ x ∈ (Finset.univ.erase 0).erase g, Q g x * (Ac b * P) x h := by
-        rw [← hsp1, ← hsp2, add_assoc]
-      rw [hsplit]
-      have hrest : ∑ x ∈ (Finset.univ.erase 0).erase g, Q g x * (Ac b * P) x h = 0 := by
-        refine Finset.sum_eq_zero fun x hx => ?_
-        have hxg : x ≠ g := (Finset.mem_erase.mp hx).1
-        have hx0 : x ≠ 0 := (Finset.mem_erase.mp (Finset.mem_erase.mp hx).2).1
-        simp [Q, hg, hxg, hx0]
-      rw [hrest, add_zero]
-      have hQ0 : Q g 0 = -1 := by
-        have h0g : (0 : G) ≠ g := Ne.symm hg
-        simp [Q, hg, h0g]
-      have hQg : Q g g = 1 := by simp [Q, hg]
-      rw [hQ0, hQg, hAcP b 0 h, hAcP b g h]
-      by_cases hh : h = 0
-      · simp [hh]
-      · simp [hh]; ring
-  let Dsub : Matrix {g : G // g ≠ 0} {g : G // g ≠ 0} R :=
-    Matrix.of fun g h => M g.1 h.1 - M 0 h.1
-  have hdet_formula : ∀ b : R, (Ac b).det = (s + (Fintype.card G : R) * b) * Dsub.det := by
-    intro b
-    have hmul : (Q * (Ac b * P)).det = (Ac b).det := by
-      rw [Matrix.det_mul, Matrix.det_mul, hQ_det, hP_det, one_mul, mul_one]
-    rw [← hmul, ← Matrix.det_reindex_self e.symm (Q * (Ac b * P))]
-    have hblk : Matrix.reindex e.symm e.symm (Q * (Ac b * P)) =
-        Matrix.fromBlocks
-          (Matrix.of fun (_ _ : Unit) => s + (Fintype.card G : R) * b)
-          (Matrix.of fun (_ : Unit) (h : {g : G // g ≠ 0}) => M 0 h.1 + b)
-          (0 : Matrix {g : G // g ≠ 0} Unit R)
-          Dsub := by
-      ext i j
-      cases i with
-      | inl u =>
-        cases u; cases j with
-        | inl v => cases v; simp [e, zeroComplEquiv, hQAcP b 0 0]
-        | inr h => simp [e, zeroComplEquiv, hQAcP b 0 h.1, h.2]
-      | inr g =>
-        cases j with
-        | inl v => cases v; simp [e, zeroComplEquiv, hQAcP b g.1 0, g.2]
-        | inr h => simp [e, zeroComplEquiv, Dsub, hQAcP b g.1 h.1, g.2, h.2]
-    rw [hblk, Matrix.det_fromBlocks_zero₂₁, Matrix.det_unique]
-    rfl
-  have h0 : Ac 0 = M := by ext g h; simp [Ac]
-  have hdet_M : M.det = s * Dsub.det := by
-    have h := hdet_formula 0
-    rw [h0, mul_zero, add_zero] at h
-    exact h
-  rw [show (Matrix.of fun g h : G => M g h + c) = Ac c from rfl, hdet_formula c, hdet_M]
-  ring
+      (s + (Fintype.card G : R) * c) * M.det :=
+  TruthMines.Core.mul_det_add_const_of_row_sum M s c hrow
 
 /-- When every row of `M : Matrix G G K` over an integral domain of characteristic zero sums to
 `|G|`, shifting every entry by `c` scales the determinant by `1 + c`. -/
 theorem det_add_const_of_row_sum_eq_card {G K : Type*} [Zero G] [Fintype G] [DecidableEq G]
     [CommRing K] [IsDomain K] [CharZero K] (M : Matrix G G K) (c : K)
     (hrow : ∀ g : G, ∑ h : G, M g h = (Fintype.card G : K)) :
-    (Matrix.of (fun g h : G => M g h + c)).det = (1 + c) * M.det := by
-  have hcard_pos : 0 < Fintype.card G := Fintype.card_pos_iff.mpr ⟨0⟩
-  have hcard_ne : (Fintype.card G : K) ≠ 0 := Nat.cast_ne_zero.mpr hcard_pos.ne'
-  apply mul_left_cancel₀ hcard_ne
-  have h := mul_det_add_const_of_row_sum M (Fintype.card G : K) c hrow
-  calc
-    (Fintype.card G : K) * (Matrix.of (fun g h : G => M g h + c)).det
-      = ((Fintype.card G : K) + (Fintype.card G : K) * c) * M.det := h
-    _ = (Fintype.card G : K) * ((1 + c) * M.det) := by ring
+    (Matrix.of (fun g h : G => M g h + c)).det = (1 + c) * M.det :=
+  TruthMines.Core.det_add_const_of_row_sum_eq_card M c hrow
 
 end ConstantRowSumShift
 
@@ -256,77 +95,7 @@ end ConstantRowSumShift
 theorem prod_one_sub_pow_primitiveRoot {K : Type*} [Field K] {p : ℕ} [NeZero p]
     (hp : p.Prime) {ζ : K} (hζ : IsPrimitiveRoot ζ p) :
     (∏ b ∈ Finset.univ.erase (0 : ZMod p), (1 - ζ ^ b.val)) = (p : K) := by
-  classical
-  let P₁ : K[X] := X ^ p - 1
-  let P₂ : K[X] := ∏ c ∈ Finset.range p, (X - C (ζ ^ c))
-  have hmon₁ : P₁.Monic := by
-    simpa [P₁] using Polynomial.monic_X_pow_sub_C (1 : K) hp.ne_zero
-  have hdeg₁ : P₁.natDegree = p := by
-    simpa [P₁] using Polynomial.natDegree_X_pow_sub_C (n := p) (r := (1 : K))
-  have hmon₂ : P₂.Monic :=
-    Polynomial.monic_prod_of_monic _ _ fun c _ => Polynomial.monic_X_sub_C (ζ ^ c)
-  have hdeg₂ : P₂.natDegree = p := by
-    rw [Polynomial.natDegree_prod_of_monic _ _ (fun c _ => Polynomial.monic_X_sub_C _)]
-    have hterm : ∀ c ∈ Finset.range p, (X - C (ζ ^ c)).natDegree = 1 :=
-      fun c _ => Polynomial.natDegree_X_sub_C (ζ ^ c)
-    rw [Finset.sum_congr rfl hterm]
-    simp
-  have hP_eq : P₁ = P₂ := by
-    by_contra hne
-    have hsub_ne : P₁ - P₂ ≠ 0 := sub_ne_zero.mpr hne
-    have hdeg_lt : (P₁ - P₂).natDegree < p := by
-      refine (Polynomial.natDegree_lt_iff_degree_lt hsub_ne).mpr ?_
-      rw [Polynomial.degree_lt_iff_coeff_zero]
-      intro m hm
-      rw [Polynomial.coeff_sub, sub_eq_zero]
-      rcases lt_or_eq_of_le hm with hgt | rfl
-      · rw [Polynomial.coeff_eq_zero_of_natDegree_lt (by omega),
-          Polynomial.coeff_eq_zero_of_natDegree_lt (by omega)]
-      · have hc1 : P₁.coeff p = P₁.leadingCoeff := by rw [← hdeg₁]; rfl
-        have hc2 : P₂.coeff p = P₂.leadingCoeff := by rw [← hdeg₂]; rfl
-        rw [hc1, hc2, hmon₁.leadingCoeff, hmon₂.leadingCoeff]
-    let S : Finset K := (Finset.range p).image (fun c => ζ ^ c)
-    have hS_card : S.card = p := by
-      dsimp only [S]
-      rw [Finset.card_image_of_injOn]
-      · exact Finset.card_range p
-      · intro a ha b hb hab
-        exact hζ.pow_inj (Finset.mem_range.mp ha) (Finset.mem_range.mp hb) hab
-    have hS_roots : S.val ≤ (P₁ - P₂).roots := by
-      rw [Multiset.le_iff_subset S.nodup]
-      intro z hz
-      have hz_mem : z ∈ S := hz
-      rw [Polynomial.mem_roots hsub_ne, Polynomial.IsRoot, Polynomial.eval_sub, sub_eq_zero]
-      rcases Finset.mem_image.mp hz_mem with ⟨c, hc, rfl⟩
-      have hev₁ : P₁.eval (ζ ^ c) = 0 := by
-        simp only [P₁, Polynomial.eval_sub, Polynomial.eval_pow, Polynomial.eval_X,
-          Polynomial.eval_one]
-        rw [← pow_mul, mul_comm c p, pow_mul, hζ.pow_eq_one, one_pow, sub_self]
-      have hev₂ : P₂.eval (ζ ^ c) = 0 := by
-        rw [Polynomial.eval_prod]
-        exact Finset.prod_eq_zero hc (by simp)
-      rw [hev₁, hev₂]
-    have hcard_le : S.card ≤ (P₁ - P₂).natDegree :=
-      le_trans (Multiset.card_le_card hS_roots) (Polynomial.card_roots' _)
-    omega
-  have h0_mem : 0 ∈ Finset.range p := Finset.mem_range.mpr hp.pos
-  have hP₂_split : P₂ = (X - 1) * ∏ c ∈ (Finset.range p).erase 0, (X - C (ζ ^ c)) := by
-    dsimp only [P₂]
-    rw [← Finset.mul_prod_erase _ _ h0_mem]
-    simp
-  have hP₁_split : P₁ = (X - 1) * (∑ j ∈ Finset.range p, X ^ j) := by
-    dsimp only [P₁]
-    rw [mul_comm, geom_sum_mul]
-  have hXm1_ne : (X - 1 : K[X]) ≠ 0 := Polynomial.X_sub_C_ne_zero 1
-  have hquot : (∏ c ∈ (Finset.range p).erase 0, (X - C (ζ ^ c))) =
-      ∑ j ∈ Finset.range p, X ^ j := by
-    apply mul_left_cancel₀ hXm1_ne
-    rw [← hP₂_split, ← hP₁_split, hP_eq]
-  have heval := congrArg (Polynomial.eval (1 : K)) hquot
-  rw [Polynomial.eval_prod, Polynomial.eval_finsetSum] at heval
-  simp only [Polynomial.eval_sub, Polynomial.eval_X, Polynomial.eval_C, Polynomial.eval_pow,
-    one_pow, Finset.sum_const, Finset.card_range, nsmul_eq_mul, mul_one] at heval
-  rw [← heval]
+  rw [← TruthMines.Core.prod_one_sub_pow_isPrimitiveRoot hp.pos hζ]
   refine Finset.prod_bij (fun (b : ZMod p) _ => b.val) ?_ ?_ ?_ ?_
   · intro b hb
     have hb0 : b ≠ 0 := (Finset.mem_erase.mp hb).1
@@ -349,15 +118,11 @@ theorem prod_one_sub_pow_primitiveRoot {K : Type*} [Field K] {p : ℕ} [NeZero p
 theorem sum_zmod_pow_primitiveRoot_eq_zero {K : Type*} [Field K] {p : ℕ} [NeZero p]
     (hp : p.Prime) {η : K} (hη : IsPrimitiveRoot η p) :
     (∑ d : ZMod p, η ^ d.val) = 0 := by
-  have hbij : (∑ d : ZMod p, η ^ d.val) = ∑ j ∈ Finset.range p, η ^ j := by
-    refine Finset.sum_bij (fun (d : ZMod p) _ => d.val) ?_ ?_ ?_ ?_
-    · intro d _; exact Finset.mem_range.mpr d.val_lt
-    · intro d₁ _ d₂ _ h; exact ZMod.val_injective p h
-    · intro j hj
-      exact ⟨(j : ZMod p), Finset.mem_univ _, ZMod.val_natCast_of_lt (Finset.mem_range.mp hj)⟩
-    · intro _ _; rfl
-  rw [hbij]
-  exact hη.geom_sum_eq_zero hp.one_lt
+  have h := TruthMines.Core.sum_zmod_pow_isPrimitiveRoot hη 1
+  have : Fact (1 < p) := ⟨hp.one_lt⟩
+  have h1 : (1 : ZMod p) ≠ 0 := one_ne_zero
+  simp only [one_mul, h1, ↓reduceIte] at h
+  exact h
 
 /-! ## Augmentation-matched block-circulant transfer vector and exact determinant theorem -/
 
