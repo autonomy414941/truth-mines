@@ -1,53 +1,43 @@
 {
   "collections": [
     {
-      "claimed_or_solved": 303,
+      "claimed_or_solved": 306,
       "description": "Lean 4 formalized open conjectures maintained by Google DeepMind",
       "formalized": true,
       "name": "google-deepmind/formal-conjectures",
-      "open_count": 1992,
+      "open_count": 2008,
       "registry": "google-deepmind/formal-conjectures",
-      "unflagged_open": 1689,
+      "unflagged_open": 1702,
       "url": "https://github.com/google-deepmind/formal-conjectures"
     },
     {
-      "claimed_or_solved": 12474,
+      "claimed_or_solved": 12516,
       "description": "Unformalized integer-sequence conjectures indexed from the OEIS",
       "formalized": false,
       "name": "OEIS conjectures (not formalized)",
       "open_count": 18452,
       "registry": "lefttosolve2/open-math-agents",
-      "unflagged_open": 5978,
+      "unflagged_open": 5936,
       "url": "https://oeis.org"
     },
     {
-      "claimed_or_solved": 201,
+      "claimed_or_solved": 203,
       "description": "Unformalized open-problem questions from Mathematics Stack Exchange",
       "formalized": false,
       "name": "Mathematics Stack Exchange (not formalized)",
       "open_count": 395,
       "registry": "lefttosolve2/open-math-agents",
-      "unflagged_open": 194,
+      "unflagged_open": 192,
       "url": "https://math.stackexchange.com/questions/tagged/open-problems"
     },
     {
-      "claimed_or_solved": 36,
-      "description": "Recent arXiv math preprints posing explicit open problems across all 30 fields",
-      "formalized": false,
-      "name": "arXiv recent open problems",
-      "open_count": 368,
-      "registry": "arxiv.org",
-      "unflagged_open": 332,
-      "url": "https://arxiv.org/list/math/recent"
-    },
-    {
-      "claimed_or_solved": 102,
+      "claimed_or_solved": 106,
       "description": "Unsolved problems from Wikipedia's list of unsolved problems in mathematics",
       "formalized": false,
       "name": "Wikipedia list (not formalized)",
       "open_count": 327,
       "registry": "lefttosolve2/open-math-agents",
-      "unflagged_open": 225,
+      "unflagged_open": 221,
       "url": "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_mathematics"
     },
     {
@@ -61,23 +51,23 @@
       "url": "https://www.openproblemgarden.org"
     },
     {
-      "claimed_or_solved": 213,
+      "claimed_or_solved": 215,
       "description": "Round-robined open-problem abstracts extracted from arXiv via open-math-agents",
       "formalized": false,
       "name": "arXiv abstracts (not formalized)",
       "open_count": 300,
       "registry": "lefttosolve2/open-math-agents",
-      "unflagged_open": 87,
+      "unflagged_open": 85,
       "url": "https://arxiv.org/list/math/recent"
     },
     {
-      "claimed_or_solved": 101,
+      "claimed_or_solved": 102,
       "description": "Research-level open problems from MathOverflow via open-math-agents",
       "formalized": false,
       "name": "MathOverflow (not formalized)",
       "open_count": 238,
       "registry": "lefttosolve2/open-math-agents",
-      "unflagged_open": 137,
+      "unflagged_open": 136,
       "url": "https://mathoverflow.net/questions/tagged/open-problems"
     },
     {
@@ -139,6 +129,16 @@
       "registry": "lefttosolve2/open-math-agents",
       "unflagged_open": 27,
       "url": "https://github.com/lefttosolve2/open-math-agents"
+    },
+    {
+      "claimed_or_solved": 0,
+      "description": "Recent arXiv math preprints posing explicit open problems across all 30 fields",
+      "formalized": false,
+      "name": "arXiv recent open problems",
+      "open_count": 41,
+      "registry": "arxiv.org",
+      "unflagged_open": 41,
+      "url": "https://arxiv.org/list/math/recent"
     },
     {
       "claimed_or_solved": 1,
@@ -222,10 +222,11 @@
     }
   ],
   "datacite_feed": {
-    "checked_at": "2026-12-12T17:36:21Z",
-    "covered_until": "2026-12-10T00:02:21Z",
+    "checked_at": "2026-12-13T16:55:14Z",
+    "covered_until": "2026-12-11T00:02:21Z",
     "error": "DataCite chunk limit reached before completing window",
     "matched_dois": [
+      "10.5281/zenodo.21843637",
       "10.5281/zenodo.23605770",
       "10.5281/zenodo.23936346",
       "10.5281/zenodo.24701225",
@@ -590,6 +591,7 @@
       "10.5281/zenodo.24963194",
       "10.5281/zenodo.24963291",
       "10.5281/zenodo.24963294",
+      "10.5281/zenodo.24963300",
       "10.5281/zenodo.24963310",
       "10.5281/zenodo.24963731",
       "10.5281/zenodo.24964291",
@@ -603,6 +605,7 @@
       "10.5281/zenodo.24973749",
       "10.5281/zenodo.24973901",
       "10.5281/zenodo.24974143",
+      "10.5281/zenodo.24974331",
       "10.5281/zenodo.24975780",
       "10.5281/zenodo.24976037",
       "10.5281/zenodo.24978176",
@@ -637,6 +640,7 @@
       "10.5281/zenodo.24988875",
       "10.5281/zenodo.24988932",
       "10.5281/zenodo.24988939",
+      "10.5281/zenodo.24989139",
       "10.5281/zenodo.24989623",
       "10.5281/zenodo.24990178",
       "10.5281/zenodo.24990277",
@@ -679,9 +683,58 @@
       "10.5281/zenodo.25024020",
       "10.5281/zenodo.25024557",
       "10.5281/zenodo.25024713",
+      "10.5281/zenodo.25025071",
       "10.5281/zenodo.25025141",
       "10.5281/zenodo.25026360",
-      "10.5281/zenodo.25027793"
+      "10.5281/zenodo.25027376",
+      "10.5281/zenodo.25027793",
+      "10.5281/zenodo.25027953",
+      "10.5281/zenodo.25028033",
+      "10.5281/zenodo.25028395",
+      "10.5281/zenodo.25028504",
+      "10.5281/zenodo.25028724",
+      "10.5281/zenodo.25029520",
+      "10.5281/zenodo.25030011",
+      "10.5281/zenodo.25030601",
+      "10.5281/zenodo.25032579",
+      "10.5281/zenodo.25032636",
+      "10.5281/zenodo.25033645",
+      "10.5281/zenodo.25034883",
+      "10.5281/zenodo.25035963",
+      "10.5281/zenodo.25036142",
+      "10.5281/zenodo.25038346",
+      "10.5281/zenodo.25040332",
+      "10.5281/zenodo.25041549",
+      "10.5281/zenodo.25042555",
+      "10.5281/zenodo.25044177",
+      "10.5281/zenodo.25044305",
+      "10.5281/zenodo.25050045",
+      "10.5281/zenodo.25050163",
+      "10.5281/zenodo.25050352",
+      "10.5281/zenodo.25050701",
+      "10.5281/zenodo.25055112",
+      "10.5281/zenodo.25056199",
+      "10.5281/zenodo.25056221",
+      "10.5281/zenodo.25059517",
+      "10.5281/zenodo.25059861",
+      "10.5281/zenodo.25061030",
+      "10.5281/zenodo.25061085",
+      "10.5281/zenodo.25061252",
+      "10.5281/zenodo.25061659",
+      "10.5281/zenodo.25063292",
+      "10.5281/zenodo.25064111",
+      "10.5281/zenodo.25064316",
+      "10.5281/zenodo.25066900",
+      "10.5281/zenodo.25066983",
+      "10.5281/zenodo.25068539",
+      "10.5281/zenodo.25069405",
+      "10.5281/zenodo.25071970",
+      "10.5281/zenodo.25072120",
+      "10.5281/zenodo.25072347",
+      "10.5281/zenodo.25072534",
+      "10.5281/zenodo.25073903",
+      "10.5281/zenodo.25074501",
+      "10.5281/zenodo.25074550"
     ],
     "status": "partial"
   },
@@ -15151,8 +15204,8 @@
       }
     ]
   },
-  "generated_at": "2026-12-13T01:45:41Z",
-  "mode": "ours-only",
+  "generated_at": "2026-12-13T16:58:23Z",
+  "mode": "full",
   "recall": {
     "cases": [
       {
@@ -15419,6 +15472,12 @@
       },
       {
         "area": "ErdosProblems",
+        "declaration": "Erdos510.erdos_510",
+        "link": "https://palomar-registry.org/entry.html?id=PALOMAR-2026-11-26-000032&version=1",
+        "proof": "Palomar registry"
+      },
+      {
+        "area": "ErdosProblems",
         "declaration": "Erdos566.erdos_566",
         "link": "https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-08-000004&version=1",
         "proof": "Palomar registry"
@@ -15556,6 +15615,12 @@
         "proof": "No link in the file"
       },
       {
+        "area": "ErdosProblems",
+        "declaration": "Erdos995.erdos_995",
+        "link": "https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-09-000007&version=1",
+        "proof": "Palomar registry"
+      },
+      {
         "area": "GreensOpenProblems",
         "declaration": "Green15.green_15",
         "link": "https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-08-000070&version=1",
@@ -15571,6 +15636,18 @@
         "area": "GreensOpenProblems",
         "declaration": "Green25.green_25.upper",
         "link": "https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-08-000067&version=1",
+        "proof": "Palomar registry"
+      },
+      {
+        "area": "GreensOpenProblems",
+        "declaration": "Green31.green_31.upper",
+        "link": "https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-05-000029&version=1",
+        "proof": "Palomar registry"
+      },
+      {
+        "area": "GreensOpenProblems",
+        "declaration": "Green31.green_31.variants.upper_eventually",
+        "link": "https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-05-000029&version=1",
         "proof": "Palomar registry"
       },
       {
@@ -16143,12 +16220,12 @@
         "area": "Arxiv",
         "flipped": 2,
         "open_issues": 9,
-        "open_now": 78,
+        "open_now": 86,
         "open_then": 41,
-        "pull_requests": 214,
+        "pull_requests": 232,
         "solved_now": 111,
         "solved_then": 92,
-        "unaimed": 52
+        "unaimed": 63
       },
       {
         "area": "Books",
@@ -16163,25 +16240,25 @@
       },
       {
         "area": "ErdosProblems",
-        "flipped": 52,
-        "open_issues": 244,
-        "open_now": 848,
+        "flipped": 54,
+        "open_issues": 254,
+        "open_now": 849,
         "open_then": 844,
-        "pull_requests": 602,
-        "solved_now": 2181,
-        "solved_then": 2014,
-        "unaimed": 468
+        "pull_requests": 603,
+        "solved_now": 2206,
+        "solved_then": 2016,
+        "unaimed": 479
       },
       {
         "area": "GreensOpenProblems",
-        "flipped": 12,
+        "flipped": 14,
         "open_issues": 10,
-        "open_now": 125,
+        "open_now": 123,
         "open_then": 128,
         "pull_requests": 77,
-        "solved_now": 208,
+        "solved_now": 210,
         "solved_then": 181,
-        "unaimed": 69
+        "unaimed": 74
       },
       {
         "area": "HilbertProblems",
@@ -16200,7 +16277,7 @@
         "open_issues": 9,
         "open_now": 9,
         "open_then": 4,
-        "pull_requests": 23,
+        "pull_requests": 28,
         "solved_now": 10,
         "solved_then": 6,
         "unaimed": 7
@@ -16223,7 +16300,7 @@
         "open_now": 12,
         "open_then": 9,
         "pull_requests": 64,
-        "solved_now": 19,
+        "solved_now": 21,
         "solved_then": 17,
         "unaimed": 6
       },
@@ -16233,7 +16310,7 @@
         "open_issues": 7,
         "open_now": 9,
         "open_then": 13,
-        "pull_requests": 11,
+        "pull_requests": 13,
         "solved_now": 7,
         "solved_then": 4,
         "unaimed": 1
@@ -16241,13 +16318,13 @@
       {
         "area": "OEIS",
         "flipped": 30,
-        "open_issues": 32,
-        "open_now": 377,
+        "open_issues": 33,
+        "open_now": 387,
         "open_then": 394,
-        "pull_requests": 173,
+        "pull_requests": 206,
         "solved_now": 235,
         "solved_then": 179,
-        "unaimed": 311
+        "unaimed": 324
       },
       {
         "area": "OpenQuantumProblems",
@@ -16255,7 +16332,7 @@
         "open_issues": 6,
         "open_now": 31,
         "open_then": 28,
-        "pull_requests": 18,
+        "pull_requests": 19,
         "solved_now": 33,
         "solved_then": 22,
         "unaimed": 1
@@ -16288,10 +16365,10 @@
         "open_issues": 19,
         "open_now": 79,
         "open_then": 100,
-        "pull_requests": 66,
+        "pull_requests": 64,
         "solved_now": 186,
         "solved_then": 139,
-        "unaimed": 52
+        "unaimed": 53
       },
       {
         "area": "Randomstrasse",
@@ -16307,24 +16384,24 @@
       {
         "area": "Wikipedia",
         "flipped": 15,
-        "open_issues": 101,
+        "open_issues": 120,
         "open_now": 357,
-        "open_then": 287,
-        "pull_requests": 223,
-        "solved_now": 383,
-        "solved_then": 278,
-        "unaimed": 207
+        "open_then": 289,
+        "pull_requests": 225,
+        "solved_now": 388,
+        "solved_then": 280,
+        "unaimed": 210
       },
       {
         "area": "WrittenOnTheWallII",
         "flipped": 4,
-        "open_issues": 28,
-        "open_now": 28,
+        "open_issues": 27,
+        "open_now": 27,
         "open_then": 9,
-        "pull_requests": 65,
-        "solved_now": 101,
+        "pull_requests": 71,
+        "solved_now": 103,
         "solved_then": 54,
-        "unaimed": 17
+        "unaimed": 13
       }
     ],
     "repositories": [
@@ -16333,91 +16410,91 @@
         "description": "Formal verification for Rust programs in Lean 4",
         "kind": "other",
         "name": "google/anneal",
-        "stars": 4466
+        "stars": 4536
       },
       {
         "created": "2026-11-20",
         "description": "Lean formalization of the Riemann Hypothesis (Alpöge 2026-11-20) being cleaned up by members of the Lean community.",
         "kind": "other",
         "name": "leanprover-community/riemann-hypothesis",
-        "stars": 1771
+        "stars": 1779
       },
       {
         "created": "2026-12-04",
         "description": "Open collection of machine-checked mathematical and computer science formalizations in Lean 4",
         "kind": "other",
         "name": "google-deepmind/formal-papers",
-        "stars": 1576
+        "stars": 1607
       },
       {
         "created": "2026-11-25",
         "description": "A short Lean 4 proof of the Generalized Riemann Hypothesis",
         "kind": "other",
         "name": "lsernau/grh-lean",
-        "stars": 1343
+        "stars": 1350
       },
       {
         "created": "2026-11-20",
         "description": "Mirror of Levent Alpöge's Lean proof of the Riemann Hypothesis (with Claude). All credit to Levent Alpöge. Source: alpo.ge",
         "kind": "mirror",
         "name": "CocoSgt/riemann-hypothesis-lean",
-        "stars": 622
+        "stars": 624
       },
       {
         "created": "2026-11-20",
         "description": "",
         "kind": "other",
         "name": "tristanbuckmaster/navier-stokes",
-        "stars": 498
+        "stars": 499
       },
       {
         "created": "2026-11-22",
         "description": "Lean 4 proofs from the public AI attempt at P vs NP (pequalnp.com). Open gaps welcome pull requests.",
         "kind": "other",
         "name": "open-goat/pequalnp-proofs",
-        "stars": 420
-      },
-      {
-        "created": "2026-11-25",
-        "description": "Collaborative registry of open mathematical problems and AI-solved problems for multi-agent research (shipfastwith.me)",
-        "kind": "other",
-        "name": "lefttosolve2/open-math-agents",
-        "stars": 372
+        "stars": 421
       },
       {
         "created": "2026-12-05",
         "description": "US federal and state law in force in Lean 4 · Part of global law",
         "kind": "other",
         "name": "lexifina/lean-us-law",
-        "stars": 365
+        "stars": 378
+      },
+      {
+        "created": "2026-11-25",
+        "description": "Collaborative registry of open mathematical problems and AI-solved problems for multi-agent research (shipfastwith.me)",
+        "kind": "other",
+        "name": "lefttosolve2/open-math-agents",
+        "stars": 377
       },
       {
         "created": "2026-11-19",
-        "description": "Formal verification framework for NVIDIA GPU kernels at the PTX level.",
+        "description": "Formal verification framework for GPU kernels at the PTX level.",
         "kind": "other",
         "name": "TensorLean/TensorLean",
-        "stars": 312
+        "stars": 313
       },
       {
         "created": "2026-12-08",
         "description": "Canadian federal law in Lean 4: every Act and regulation as structural data cross-references checked by the Lean kernel in English and Frenc",
         "kind": "other",
         "name": "richardsondx/lean-canadian-law",
-        "stars": 277
+        "stars": 278
       },
       {
         "created": "2026-11-18",
         "description": "math drop curated by GPT Astra and Cinna Davis",
         "kind": "other",
         "name": "1337isnot1337/solved-conjectures",
-        "stars": 250
+        "stars": 255
       },
       {
         "created": "2026-12-08",
         "description": "The Indian Constitution Lean Formalisation Project",
         "kind": "other",
         "name": "Kuberwastaken/leanvidhan",
-        "stars": 213
+        "stars": 228
       },
       {
         "created": "2026-11-20",
@@ -16431,35 +16508,42 @@
         "description": "A Lean 4 library for formally specifying and verifying quantum programs grounded in quantum Hoare logic with classical variables.",
         "kind": "other",
         "name": "google-deepmind/formal-quantum-computation",
-        "stars": 164
-      },
-      {
-        "created": "2026-11-20",
-        "description": "Fil-C -> Haskell compiler with a Lean 4 checker that validates generated modules against the typed C syntax tree",
-        "kind": "software",
-        "name": "sneeker/heresy",
-        "stars": 141
+        "stars": 168
       },
       {
         "created": "2026-12-08",
         "description": "China's first open-source Lean 4 formalization & machine-checked legislative verification of PRC statutory law | 中国首个面向成文法体系的开源 Lean 4 形式化与机",
         "kind": "other",
         "name": "lean-cn-law/lean-cn-law",
-        "stars": 138
+        "stars": 153
+      },
+      {
+        "created": "2026-11-20",
+        "description": "Fil-C -> Haskell compiler with a Lean 4 checker that validates generated modules against the typed C syntax tree",
+        "kind": "software",
+        "name": "welltyped-pl/heresy",
+        "stars": 141
       },
       {
         "created": "2026-12-10",
         "description": "Every Dutch national regeling in force as Lean 4 data: the Lean kernel checks 581k tagged cross-references and lists the 1 079 that point no",
         "kind": "other",
         "name": "degrootruben/lean-dutch-law",
-        "stars": 122
+        "stars": 125
       },
       {
         "created": "2026-11-26",
         "description": "A Dot Product Is All You Need: the four-page paper its Lean companion and interactive proof guide.",
         "kind": "other",
         "name": "emad-ii/dot-product",
-        "stars": 121
+        "stars": 123
+      },
+      {
+        "created": "2026-12-01",
+        "description": "Math and science results from Nous Research",
+        "kind": "other",
+        "name": "NousResearch/math-and-science",
+        "stars": 122
       },
       {
         "created": "2026-11-24",
@@ -16467,13 +16551,6 @@
         "kind": "other",
         "name": "mlc-ai/tx-verify",
         "stars": 118
-      },
-      {
-        "created": "2026-12-01",
-        "description": "Math and science results from Nous Research",
-        "kind": "other",
-        "name": "NousResearch/math-and-science",
-        "stars": 117
       },
       {
         "created": "2026-11-20",
@@ -16501,7 +16578,7 @@
         "description": "Mexican law structure and extracted citations in Lean 4 (work in progress)",
         "kind": "other",
         "name": "CoyStan/lean-mexican-law",
-        "stars": 90
+        "stars": 91
       },
       {
         "created": "2026-11-25",
@@ -16532,6 +16609,13 @@
         "stars": 69
       },
       {
+        "created": "2026-12-11",
+        "description": "Taiwan's Constitution its amendments and 813 J.Y. Interpretations in Lean 4 plus 868 faults in Taiwan's statutes: found by a script confirme",
+        "kind": "other",
+        "name": "madeyexz/taiwan-law-lean",
+        "stars": 68
+      },
+      {
         "created": "2026-11-16",
         "description": "Translate Zig functions into executable Lean models and prove their behavior",
         "kind": "software",
@@ -16543,20 +16627,27 @@
         "description": "",
         "kind": "other",
         "name": "ethereum/lean-sphincs",
-        "stars": 61
+        "stars": 63
       },
       {
         "created": "2026-11-16",
         "description": "a small language made by LLMs to help LLMs resist LLMs",
         "kind": "software",
         "name": "graydon/millipede",
-        "stars": 58
+        "stars": 59
       },
       {
         "created": "2026-12-10",
         "description": "Portuguese law in Lean 4: the Constitution and eight codes as structural data cross-references checked by the Lean kernel",
         "kind": "other",
         "name": "microchipgnu/portugalean",
+        "stars": 58
+      },
+      {
+        "created": "2026-12-10",
+        "description": "대한민국 현행 법률의 깨진 인용·낡은 표현·오타를 찾아 Lean 4로 검증하는 실험 (Korean statutes in Lean 4)",
+        "kind": "other",
+        "name": "CodeBBakGoSu/krlaw",
         "stars": 57
       },
       {
@@ -16564,14 +16655,7 @@
         "description": "The fast systems programming language with formal verification built-in",
         "kind": "software",
         "name": "cleverlang/cleverlang",
-        "stars": 55
-      },
-      {
-        "created": "2026-12-10",
-        "description": "대한민국 현행 법률의 깨진 인용·낡은 표현·오타를 찾아 Lean 4로 검증하는 실험 (Korean statutes in Lean 4)",
-        "kind": "other",
-        "name": "CodeBBakGoSu/krlaw",
-        "stars": 55
+        "stars": 56
       },
       {
         "created": "2026-12-06",
@@ -16581,17 +16665,17 @@
         "stars": 54
       },
       {
+        "created": "2026-12-05",
+        "description": "The First Principle: Intelligent Epistemology paper Lean proofs and Colab notebooks.",
+        "kind": "other",
+        "name": "emad-ii/tfp",
+        "stars": 53
+      },
+      {
         "created": "2026-12-02",
         "description": "Standalone Lean 4 formalizations of mathematical and computer science works from 2023 built on PaperLib",
         "kind": "other",
         "name": "google-deepmind/formal-papers-2023",
-        "stars": 52
-      },
-      {
-        "created": "2026-12-11",
-        "description": "Taiwan's Constitution its amendments and 813 J.Y. Interpretations in Lean 4 plus 868 faults in Taiwan's statutes: found by a script confirme",
-        "kind": "other",
-        "name": "madeyexz/taiwan-law-lean",
         "stars": 52
       },
       {
@@ -16600,53 +16684,46 @@
         "kind": "mirror",
         "name": "jsmorph/rh",
         "stars": 52
-      },
-      {
-        "created": "2026-12-01",
-        "description": "Lean 4 formalization of heterogeneous taped categories (Grab Drop Glue: Formalizing Deep Learning's Data Flows)",
-        "kind": "other",
-        "name": "mit-zardini-lab/leanncd",
-        "stars": 51
       }
     ],
     "snapshot": {
-      "now_commit": "9bc65daced6ad17f08f3fada894af359ce75c38b",
-      "now_date": "2026-12-12",
-      "then_commit": "a425ca3eb797fe927cb88c950565fdcbbbbada70",
-      "then_date": "2026-11-12"
+      "now_commit": "eef6dee9d889a551dba1d506a43599ff56dd5291",
+      "now_date": "2026-12-13",
+      "then_commit": "5258ab9ac6db5eb0047aa4100ea0f995c5466da6",
+      "then_date": "2026-11-13"
     }
   },
   "sources": {
     "hexagon_works_by_field": {
-      "math.AC": 28,
-      "math.AG": 191,
-      "math.AP": 25,
-      "math.AT": 18,
-      "math.CA": 45,
-      "math.CO": 484,
-      "math.CT": 21,
-      "math.CV": 63,
-      "math.DG": 45,
-      "math.DS": 70,
-      "math.FA": 43,
-      "math.GN": 6,
-      "math.GR": 44,
-      "math.GT": 30,
-      "math.IT": 24,
-      "math.KT": 5,
+      "math.AC": 29,
+      "math.AG": 207,
+      "math.AP": 28,
+      "math.AT": 22,
+      "math.CA": 46,
+      "math.CO": 506,
+      "math.CT": 23,
+      "math.CV": 57,
+      "math.DG": 43,
+      "math.DS": 64,
+      "math.FA": 49,
+      "math.GN": 4,
+      "math.GR": 45,
+      "math.GT": 34,
+      "math.IT": 23,
+      "math.KT": 4,
       "math.LO": 48,
-      "math.MG": 84,
-      "math.MP": 148,
-      "math.NA": 11,
-      "math.NT": 631,
-      "math.OA": 28,
-      "math.OC": 29,
-      "math.PR": 124,
-      "math.QA": 31,
-      "math.RA": 38,
-      "math.RT": 66,
-      "math.SG": 3,
-      "math.SP": 12,
+      "math.MG": 88,
+      "math.MP": 146,
+      "math.NA": 8,
+      "math.NT": 615,
+      "math.OA": 27,
+      "math.OC": 32,
+      "math.PR": 113,
+      "math.QA": 33,
+      "math.RA": 25,
+      "math.RT": 59,
+      "math.SG": 2,
+      "math.SP": 15,
       "math.ST": 33
     },
     "kourovka_edition": {
@@ -17369,6 +17446,56 @@
           "status": "ok"
         }
       },
+      "A Structural Reduction of the Collatz Conjecture to One-Bit Orbit Mixing": {
+        "arxiv": {
+          "checked_at": "2026-12-13T16:52:07Z",
+          "status": "error"
+        },
+        "github_code": {
+          "checked_at": "2026-12-13T16:52:07Z",
+          "status": "error"
+        },
+        "github_issues": {
+          "checked_at": "2026-12-13T16:52:07Z",
+          "status": "ok"
+        },
+        "github_repositories": {
+          "checked_at": "2026-12-13T16:52:07Z",
+          "status": "ok"
+        },
+        "hexagon": {
+          "checked_at": "2026-12-13T16:52:07Z",
+          "status": "ok"
+        },
+        "isitsolved": {
+          "checked_at": "2026-12-13T16:52:07Z",
+          "status": "ok"
+        },
+        "lefttosolve": {
+          "checked_at": "2026-12-13T16:52:07Z",
+          "status": "ok"
+        },
+        "live_miners": {
+          "checked_at": "2026-12-13T16:52:07Z",
+          "status": "ok"
+        },
+        "openalex": {
+          "checked_at": "2026-12-13T16:52:07Z",
+          "status": "ok"
+        },
+        "palomar": {
+          "checked_at": "2026-12-13T16:52:07Z",
+          "status": "ok"
+        },
+        "upstream_prs_issues": {
+          "checked_at": "2026-12-13T16:52:07Z",
+          "status": "ok"
+        },
+        "zenodo": {
+          "checked_at": "2026-12-13T16:52:07Z",
+          "status": "ok"
+        }
+      },
       "A251758": {
         "arxiv": {
           "checked_at": "2026-11-30T18:18:24Z",
@@ -17688,6 +17815,56 @@
         },
         "zenodo": {
           "checked_at": "2026-12-10T15:06:41Z",
+          "status": "ok"
+        }
+      },
+      "Collatz burst-gap residues": {
+        "arxiv": {
+          "checked_at": "2026-12-13T16:51:09Z",
+          "status": "error"
+        },
+        "github_code": {
+          "checked_at": "2026-12-13T16:51:09Z",
+          "status": "ok"
+        },
+        "github_issues": {
+          "checked_at": "2026-12-13T16:51:09Z",
+          "status": "ok"
+        },
+        "github_repositories": {
+          "checked_at": "2026-12-13T16:51:09Z",
+          "status": "ok"
+        },
+        "hexagon": {
+          "checked_at": "2026-12-13T16:51:09Z",
+          "status": "ok"
+        },
+        "isitsolved": {
+          "checked_at": "2026-12-13T16:51:09Z",
+          "status": "ok"
+        },
+        "lefttosolve": {
+          "checked_at": "2026-12-13T16:51:09Z",
+          "status": "ok"
+        },
+        "live_miners": {
+          "checked_at": "2026-12-13T16:51:09Z",
+          "status": "ok"
+        },
+        "openalex": {
+          "checked_at": "2026-12-13T16:51:09Z",
+          "status": "ok"
+        },
+        "palomar": {
+          "checked_at": "2026-12-13T16:51:09Z",
+          "status": "ok"
+        },
+        "upstream_prs_issues": {
+          "checked_at": "2026-12-13T16:51:09Z",
+          "status": "ok"
+        },
+        "zenodo": {
+          "checked_at": "2026-12-13T16:51:09Z",
           "status": "ok"
         }
       },
@@ -19111,6 +19288,56 @@
           "status": "ok"
         }
       },
+      "burst-ending times": {
+        "arxiv": {
+          "checked_at": "2026-12-13T16:53:19Z",
+          "status": "error"
+        },
+        "github_code": {
+          "checked_at": "2026-12-13T16:53:19Z",
+          "status": "error"
+        },
+        "github_issues": {
+          "checked_at": "2026-12-13T16:53:19Z",
+          "status": "ok"
+        },
+        "github_repositories": {
+          "checked_at": "2026-12-13T16:53:19Z",
+          "status": "ok"
+        },
+        "hexagon": {
+          "checked_at": "2026-12-13T16:53:19Z",
+          "status": "ok"
+        },
+        "isitsolved": {
+          "checked_at": "2026-12-13T16:53:19Z",
+          "status": "ok"
+        },
+        "lefttosolve": {
+          "checked_at": "2026-12-13T16:53:19Z",
+          "status": "ok"
+        },
+        "live_miners": {
+          "checked_at": "2026-12-13T16:53:19Z",
+          "status": "ok"
+        },
+        "openalex": {
+          "checked_at": "2026-12-13T16:53:19Z",
+          "status": "ok"
+        },
+        "palomar": {
+          "checked_at": "2026-12-13T16:53:19Z",
+          "status": "ok"
+        },
+        "upstream_prs_issues": {
+          "checked_at": "2026-12-13T16:53:19Z",
+          "status": "ok"
+        },
+        "zenodo": {
+          "checked_at": "2026-12-13T16:53:19Z",
+          "status": "ok"
+        }
+      },
       "central extension": {
         "arxiv": {
           "checked_at": "2026-11-30T18:20:29Z",
@@ -20315,6 +20542,56 @@
           "status": "ok"
         }
       },
+      "mod 32 bit 4 bottleneck": {
+        "arxiv": {
+          "checked_at": "2026-12-13T16:51:46Z",
+          "status": "error"
+        },
+        "github_code": {
+          "checked_at": "2026-12-13T16:51:46Z",
+          "status": "ok"
+        },
+        "github_issues": {
+          "checked_at": "2026-12-13T16:51:46Z",
+          "status": "ok"
+        },
+        "github_repositories": {
+          "checked_at": "2026-12-13T16:51:46Z",
+          "status": "ok"
+        },
+        "hexagon": {
+          "checked_at": "2026-12-13T16:51:46Z",
+          "status": "ok"
+        },
+        "isitsolved": {
+          "checked_at": "2026-12-13T16:51:46Z",
+          "status": "ok"
+        },
+        "lefttosolve": {
+          "checked_at": "2026-12-13T16:51:46Z",
+          "status": "ok"
+        },
+        "live_miners": {
+          "checked_at": "2026-12-13T16:51:46Z",
+          "status": "ok"
+        },
+        "openalex": {
+          "checked_at": "2026-12-13T16:51:46Z",
+          "status": "ok"
+        },
+        "palomar": {
+          "checked_at": "2026-12-13T16:51:46Z",
+          "status": "ok"
+        },
+        "upstream_prs_issues": {
+          "checked_at": "2026-12-13T16:51:46Z",
+          "status": "ok"
+        },
+        "zenodo": {
+          "checked_at": "2026-12-13T16:51:46Z",
+          "status": "ok"
+        }
+      },
       "modular isomorphism": {
         "arxiv": {
           "checked_at": "2026-12-02T14:00:27Z",
@@ -20514,6 +20791,56 @@
         },
         "zenodo": {
           "checked_at": "2026-12-11T18:58:06Z",
+          "status": "ok"
+        }
+      },
+      "one-bit orbit mixing": {
+        "arxiv": {
+          "checked_at": "2026-12-13T16:54:31Z",
+          "status": "error"
+        },
+        "github_code": {
+          "checked_at": "2026-12-13T16:54:31Z",
+          "status": "error"
+        },
+        "github_issues": {
+          "checked_at": "2026-12-13T16:54:31Z",
+          "status": "ok"
+        },
+        "github_repositories": {
+          "checked_at": "2026-12-13T16:54:31Z",
+          "status": "ok"
+        },
+        "hexagon": {
+          "checked_at": "2026-12-13T16:54:31Z",
+          "status": "ok"
+        },
+        "isitsolved": {
+          "checked_at": "2026-12-13T16:54:31Z",
+          "status": "ok"
+        },
+        "lefttosolve": {
+          "checked_at": "2026-12-13T16:54:31Z",
+          "status": "ok"
+        },
+        "live_miners": {
+          "checked_at": "2026-12-13T16:54:31Z",
+          "status": "ok"
+        },
+        "openalex": {
+          "checked_at": "2026-12-13T16:54:31Z",
+          "status": "ok"
+        },
+        "palomar": {
+          "checked_at": "2026-12-13T16:54:31Z",
+          "status": "ok"
+        },
+        "upstream_prs_issues": {
+          "checked_at": "2026-12-13T16:54:31Z",
+          "status": "ok"
+        },
+        "zenodo": {
+          "checked_at": "2026-12-13T16:54:31Z",
           "status": "ok"
         }
       },
@@ -21229,34 +21556,34 @@
       }
     },
     "metrics": {
-      "collection_moved": 152,
-      "collection_new_open": 243,
-      "collection_new_solved": 346,
-      "collection_open": 1992,
-      "collection_open_then": 1900,
+      "collection_moved": 156,
+      "collection_new_open": 261,
+      "collection_new_solved": 374,
+      "collection_open": 2008,
+      "collection_open_then": 1902,
       "collection_reopened": 1,
-      "collection_solved_now": 3556,
-      "collection_solved_then": 3063,
+      "collection_solved_now": 3592,
+      "collection_solved_then": 3067,
       "external_collections": 21,
-      "external_targets": 2672,
-      "external_targets_oma_formalized": 962,
-      "external_unflagged": 1716,
+      "external_targets": 2345,
+      "external_targets_oma_formalized": 960,
+      "external_unflagged": 1416,
       "hexagon_works_indexed": 2500,
-      "hexagon_works_total": 3275,
+      "hexagon_works_total": 3712,
       "oma_elsewhere_cleared": 25,
       "oma_extra2_arxiv_total": 3368,
       "oma_formalized_statements": 10594,
       "oma_oeis_conjectures": 18452,
-      "oma_placeholders": 229,
-      "open_unaimed": 1212,
-      "open_with_issue": 471,
-      "open_without_pr_or_issue": 1034,
-      "palomar_moved": 99,
-      "palomar_projects": 1956,
-      "palomar_results": 2623,
-      "registry_merged": 146619,
-      "registry_pull_requests": 248901,
-      "repositories_created": 11289,
+      "oma_placeholders": 234,
+      "open_unaimed": 1252,
+      "open_with_issue": 500,
+      "open_without_pr_or_issue": 1059,
+      "palomar_moved": 103,
+      "palomar_projects": 1994,
+      "palomar_results": 2691,
+      "registry_merged": 151322,
+      "registry_pull_requests": 261411,
+      "repositories_created": 12119,
       "repositories_listed": 40,
       "repositories_mirror": 6,
       "repositories_other": 28,
@@ -21265,106 +21592,106 @@
     "venue_health": {
       "aimpl": {
         "backend": "aimpl_http",
-        "checked_at": "2026-12-12",
+        "checked_at": "2026-12-13",
         "detail": "",
         "status": "ok"
       },
       "arxiv_recent": {
-        "backend": "oai_pmh",
-        "checked_at": "2026-12-12",
-        "detail": "",
-        "status": "ok"
+        "backend": "datacite",
+        "checked_at": "2026-12-13",
+        "detail": "OAI-PMH HTTP 406",
+        "status": "fallback"
       },
       "drift_arxiv": {
         "backend": "datacite",
-        "checked_at": "2026-12-12",
+        "checked_at": "2026-12-13",
         "detail": "",
         "status": "ok"
       },
       "drift_fc_prs": {
         "backend": "github_graphql",
-        "checked_at": "2026-12-12",
+        "checked_at": "2026-12-13",
         "detail": "",
         "status": "ok"
       },
       "drift_github_repos": {
         "backend": "github_search",
-        "checked_at": "2026-12-12",
+        "checked_at": "2026-12-13",
         "detail": "",
         "status": "ok"
       },
       "drift_hexagon": {
         "backend": "hexagon",
-        "checked_at": "2026-12-12",
+        "checked_at": "2026-12-13",
         "detail": "",
         "status": "ok"
       },
       "drift_live_miners": {
         "backend": "live_miners",
-        "checked_at": "2026-12-12",
+        "checked_at": "2026-12-13",
         "detail": "",
         "status": "ok"
       },
       "drift_openalex": {
         "backend": "crossref",
-        "checked_at": "2026-12-12",
+        "checked_at": "2026-12-13",
         "detail": "OpenAlex HTTP 429 (backoff)",
         "status": "fallback"
       },
       "drift_palomar": {
         "backend": "palomar",
-        "checked_at": "2026-12-12",
+        "checked_at": "2026-12-13",
         "detail": "",
         "status": "ok"
       },
       "drift_zenodo": {
         "backend": "datacite",
-        "checked_at": "2026-12-12",
+        "checked_at": "2026-12-13",
         "detail": "DataCite chunk limit reached before completing window",
         "status": "degraded"
       },
       "erdosproblems": {
         "backend": "raw_github",
-        "checked_at": "2026-12-12",
+        "checked_at": "2026-12-13",
         "detail": "",
         "status": "ok"
       },
       "hexagon_works": {
         "backend": "hexagon",
-        "checked_at": "2026-12-12",
+        "checked_at": "2026-12-13",
         "detail": "HexagonMath catalog limit reached before the last page",
         "status": "ok"
       },
       "kourovka": {
         "backend": "datacite",
-        "checked_at": "2026-12-12",
+        "checked_at": "2026-12-13",
         "detail": "",
         "status": "ok"
       },
       "mathoverflow_live": {
         "backend": "stackexchange_api",
-        "checked_at": "2026-12-12",
+        "checked_at": "2026-12-13",
         "detail": "",
         "status": "ok"
       }
     },
     "venue_health_summary": {
       "degraded": 1,
-      "fallback": 1,
-      "ok": 12
+      "fallback": 2,
+      "ok": 11
     }
   },
   "totals": {
     "attention": {
-      "active": 1227,
+      "active": 1225,
       "crowded": 47,
       "dead_end": 2,
-      "ours": 1180,
-      "quiet": 3414
+      "ours": 1266,
+      "quiet": 3111
     },
     "coverage_tier": {
-      "high": 15,
-      "medium": 15
+      "high": 11,
+      "medium": 19
     },
     "curated": 615,
     "curated_status": {
@@ -21374,50 +21701,50 @@
       "settled": 108
     },
     "drift": {
-      "current": 1987,
-      "moved": 302,
-      "unchecked": 3581
+      "current": 1981,
+      "moved": 354,
+      "unchecked": 3316
     },
     "fields_covered": 30,
     "fields_total": 30,
     "origin": {
       "aimpl": 166,
-      "arxiv": 667,
+      "arxiv": 341,
       "curated": 615,
       "erdos": 116,
-      "formal_conjectures": 1954,
+      "formal_conjectures": 1970,
       "github": 10,
       "hexagon": 100,
       "mathoverflow": 411,
       "mathse": 448,
-      "oma": 2308,
+      "oma": 2317,
       "opg": 316,
-      "truth_mines": 1219,
+      "truth_mines": 1305,
       "wikipedia": 385
     },
-    "own_mentions": 1988,
-    "problems": 5870,
+    "own_mentions": 2009,
+    "problems": 5651,
     "status": {
       "bounded": 201,
-      "claimed": 206,
-      "open": 3638,
-      "settled": 1825
+      "claimed": 213,
+      "open": 3379,
+      "settled": 1858
     },
     "tier": {
-      "catalog": 5255,
+      "catalog": 5036,
       "frontier": 340,
       "landmark": 232,
       "millennium": 6,
       "watch": 37
     },
-    "truth_mines_open": 325,
-    "truth_mines_questions": 995,
-    "truth_mines_settled": 670,
+    "truth_mines_open": 347,
+    "truth_mines_questions": 1081,
+    "truth_mines_settled": 734,
     "verification": {
       "certificate": 128,
-      "lean": 1041,
-      "none": 3530,
-      "paper": 1157,
+      "lean": 1106,
+      "none": 3278,
+      "paper": 1125,
       "unverified": 14
     }
   }
