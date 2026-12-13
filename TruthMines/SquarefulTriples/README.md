@@ -8,8 +8,8 @@ $$
 N(B)= C\sqrt B + O_\delta(B^{1/2-\delta}),\qquad C>0.
 $$
 
-See [`power_saving` and `asymptotic`](Asymptotic.lean),
-[`constant_pos`](Constant.lean) and [the precise count](Triples.lean).
+See [`browning_van_valckenborgh`](BrowningVanValckenborgh.lean),
+[`power_saving`](Asymptotic.lean) and [the precise count](Triples.lean).
 This settles the asymptotic question in
 [Browning and Verzobio, p. 2](https://arxiv.org/pdf/2608.24512#page=2).
 They record the previous upper bound
@@ -38,15 +38,31 @@ Thus [`variation`](Variation.lean) allows even a height-dependent
 selection of labels. Labels with non-squarefree or non-coprime parts
 contribute zero. The triple $9+16=25$ witnesses positive mass.
 
-[Browning and Van Valckenborgh, Conjecture 1 and (2)–(3)](https://arxiv.org/pdf/1106.4472)
-predict the asymptotic with a specific constant. In their coordinates
-each label gives the conic $d_0^3u_0^2+d_1^3u_1^2=d_2^3u_2^2$ with
-$\gcd(d_0u_0,d_1u_1,d_2u_2)=1$. Taking $u_2>0$ fixes the projective sign.
-The four sign choices on the first two nonzero coordinates account for
-their factor $1/4$. The axes have bounded count for each conic.
-The limit above gives the fixed-conic interpretation of their sum.
-The local formula (13) and its numerical evaluation require separate
-verification.
+## The constant in Conjecture 1
+
+[Browning and Van Valckenborgh, Conjecture 1 and equation (13)](https://arxiv.org/pdf/1106.4472#page=5)
+predict a specific constant. We prove their formula term by term in
+[`coefficient_predicted`](BrowningVanValckenborgh.lean).
+Only labels for which $T$ is squarefree contribute. Write
+
+$$
+P(d,r)=\prod_{\substack{p\mid d\\p>2}}
+\frac{1+\left(\frac{r}{p}\right)}{1+1/p}
+$$
+
+using the Legendre symbol. Then
+
+$$
+C_d=\frac{\sigma_2(d)}{\pi\sqrt{T^3}}
+  P(d_0,d_1d_2)P(d_1,d_0d_2)P(d_2,-d_0d_1).
+$$
+
+The [factor at two](DyadicFactor.lean) is as in their Lemma 2.
+For odd $T$ it is one except when $d_0\equiv d_1\equiv-d_2\bmod 4$,
+when it vanishes. For even $T$ it equals two if the two remaining
+signed coefficients among $d_0,d_1,-d_2$ sum to zero modulo eight,
+and zero otherwise. The proof uses the convergent series $C=\sum_d C_d$.
+Its numerical evaluation is outside the result.
 
 ## Proof
 
@@ -76,3 +92,35 @@ verification.
   block, while the ratio estimate controls the counts at both heights.
   Summing [the weighted estimates](Weighted.lean) over dyadic blocks
   proves the asserted range of exponents.
+
+## Evaluating the conic densities
+
+Put $A=d_0^3$, $D=d_1^3$, $E=d_2^3$. For a label with $T$ squarefree,
+the conic in the authors' variables is $Ax^2+Dy^2=Ez^2$.
+The primitivity condition is $\gcd(d_0 x,d_1 y,d_2 z)=1$. At each
+coefficient the ratio of the two remaining coordinates is a root of a
+quadratic congruence. A [triple of local roots](RootLattice.lean)
+defines a lattice of index $T^3$ on which the signed diagonal pairing
+divided by $T^3$ is integral and unimodular.
+
+* A [short basis argument](ShortFrame.lean) for the corresponding
+  positive definite form gives a nonzero vector of signed norm $0$ or
+  $\pm1$. The [integral reduction](StandardFrame.lean) produces a frame
+  for the standard form $u^2+v^2-w^2$. No rational point is assumed.
+* In this frame use both Pythagorean charts. Each primitive solution
+  with $z>0$ has [two primitive preimages](Slopes.lean), differing by
+  sign. The four choices of signs for nonzero $x,y$ and the negligible
+  axes give a combined factor of eight. Summing over the common divisor
+  of the two slope coordinates introduces
+  [the part of $\zeta(2)$ coprime to $2T$](CoprimeZeta.lean).
+* The height in each chart cuts out an [ellipse](ChartDisk.lean) of
+  area $\pi\sqrt{B/T^3}$. At each odd prime dividing $T$, the unit
+  condition excludes [a single line](Tangent.lean) modulo $p$.
+  If $2\mid T$ [one chart survives](AtTwo.lean).
+  Comparing the two evaluations of the slope count gives a
+  [finite root formula](RootFormula.lean).
+* [Prime-cube lifting](LiftRoot.lean) and [the Chinese remainder
+  theorem](RootCRT.lean) give the odd Legendre factors. For odd $T$ a
+  [modulo four obstruction](OddObstruction.lean) forces the root count
+  to vanish in the exceptional case. For even $T$ the four unit square
+  roots of one modulo eight combine with the parity factor $1/2$.
