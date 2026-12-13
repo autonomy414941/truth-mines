@@ -334,3 +334,53 @@ The namespace follows the mathematical subject under `TruthMines.Core`.
 The extraction ends with `exists_belyi`, the polynomial divisibility
 theorem used for the power-free value estimate. It omits the subsequent
 height refinement.
+
+## `TruthMines/Core/OperatorTheory/CoupledBlocks/` (Apache-2.0)
+
+Adapted from [Anthropic, *formal-math* (`isp-hilbert-spaces`), commit 6bb031d7ec](https://github.com/anthropics/formal-math/tree/6bb031d7ecd6f25331359cd20e5d4333f389da9b/isp-hilbert-spaces)
+(Copyright 2026 Anthropic, PBC) under the [Apache License 2.0](LICENSE-APACHE).
+
+Provides reusable Hilbert-space coupled-block infrastructure
+(`Blocks.lean`, `Slots.lean`, `Multipliers.lean`, `Step.lean`, and `Tower.lean`)
+under namespace `TruthMines.Core.OperatorTheory.CoupledBlocks`, used across
+`TruthMines/PowerTransitiveOperators/`:
+
+* Replaces broad `import Mathlib` with targeted Lean and Mathlib v4.35.0 module
+  imports and per-file SPDX headers under the mathematical subject path
+  `TruthMines/Core/OperatorTheory/CoupledBlocks/`.
+* Generalizes `Blocks.lean` from `X ^ 2` polynomial ideals to arbitrary
+  vanishing orders `AlgK m` (`X ^ m * ℂ[X]`) and `I1K m`.
+* Generalizes `Multipliers.lean` and `Step.lean` to both 2-root (`(-1, 1)`) and
+  3-root (`(ω₃, ω₃², 1)`) discrete-Fourier coupled-block splitting in `I1K 3`
+  with prescribed slot-count divisibility `M ∣ (d + 1)`, decoupled
+  post-dimension `ε` bounds, and quadratic/cubic boundary power-persistence
+  estimates (`step_two_root`, `step_three_root`).
+* Generalizes `Tower.lean` to `I1K 3` and proves joint `(T^2, T^3)`-transitivity
+  (`Tower.no_invariant_subspace_of_sq_and_cube`).
+* Retains all upstream Mathlib proof-tracking sub-attributions inline:
+  * `Slots.lean` (`le_of_sq_le`, tracking `Mathlib/Algebra/Order/Ring/Abs.lean`,
+    Copyright (c) 2016 Jeremy Avigad; Authors: Jeremy Avigad, Leonardo de Moura,
+    Mario Carneiro);
+  * `Multipliers.lean` (`descPochhammer_smeval_eq_prod`, tracking
+    `Mathlib/RingTheory/Polynomial/Pochhammer.lean`, Copyright (c) 2020
+    Kim Morrison, and `Mathlib/RingTheory/Binomial.lean`, Copyright (c) 2023
+    Scott Carnahan);
+  * `Step.lean` (`norm_mul_le_of_le`, tracking
+    `Mathlib/Analysis/Normed/Ring/Basic.lean`, Copyright (c) 2018
+    Patrick Massot; Authors: Patrick Massot, Johannes Hölzl);
+  * `Tower.lean` (`embed_e_orthonormal`, `embed_single`, `ℓ2_separable`, and
+    `ℓ2_not_finiteDimensional`, tracking
+    `Mathlib/Analysis/InnerProductSpace/l2Space.lean`, Copyright (c) 2022
+    Heather Macbeth).
+
+These adaptations under `TruthMines/Core/OperatorTheory/CoupledBlocks/` remain
+under Apache-2.0. The new modules in `TruthMines/PowerTransitiveOperators/` use
+the repository MIT license.
+
+Audit command (pinned Lean 4.35.0 and Mathlib):
+
+```sh
+lake build TruthMines.PowerTransitiveOperators.Main
+python3 -E -B tools/verify_lean.py --compiled --require-compiled \
+  $(find TruthMines/Core/OperatorTheory/CoupledBlocks TruthMines/PowerTransitiveOperators -name '*.lean' | sort)
+```
