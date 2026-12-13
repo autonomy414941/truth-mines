@@ -242,13 +242,19 @@ theorem unpackFullPrimCPS_eq {α : Type} (packed : Nat) (k : Weight104 → α) :
   dsimp only
   simp only [prim_sub, prim_shl, unpackOctetPrimCPS_eq]
 
+private theorem elim_strict_0 {α : Type} (e : Nat) (k : Nat → α) :
+    (let f := k; @Nat.casesOn (fun _ => α) e (f 0) (fun p => f (Nat.succ p))) = k e := by
+  cases e <;> rfl
+
+private theorem elim_prim_0 {α : Type} (e : Nat) (k : Nat → α) :
+    (let f := k; @Nat.casesOn (fun _ => α) e (f Nat.zero) (fun p => f (Nat.succ p))) = k e := by
+  cases e <;> rfl
+
 private theorem letPrimNat_congr {α : Type} (e1 e2 : Nat) (k1 k2 : Nat → α)
     (he : e1 = e2) (hk : ∀ x, k1 x = k2 x) :
-    @Nat.casesOn (fun _ => α) e1 (k1 Nat.zero) (fun p => k1 (Nat.succ p)) =
-      @Nat.casesOn (fun _ => α) e2 (k2 0) (fun p => k2 (Nat.succ p)) := by
-  cases e1
-  · subst he; exact hk 0
-  · subst he; exact hk _
+    (let f := k1; @Nat.casesOn (fun _ => α) e1 (f Nat.zero) (fun p => f (Nat.succ p))) =
+      (let f := k2; @Nat.casesOn (fun _ => α) e2 (f 0) (fun p => f (Nat.succ p))) := by
+  subst he; cases e1 <;> exact hk _
 
 open Lean Meta Elab Tactic in
 private partial def stepNoZeta (e : Expr) : MetaM Expr :=
@@ -265,6 +271,43 @@ private partial def stepNoZeta (e : Expr) : MetaM Expr :=
             return ← stepNoZeta (val.beta e.getAppArgs)
     let e' ← whnfCore e
     if e' != e then stepNoZeta e' else return e'
+
+open Lean Meta Elab Tactic in
+private partial def buildElimLets (e : Expr) : MetaM (Expr × Expr) := do
+  let e ← stepNoZeta e
+  match e with
+  | Expr.letE _ _ v b _ =>
+    let fn := b.getAppFn
+    let args := b.getAppArgs
+    if fn.isConstOf ``Nat.casesOn && args.size == 4 then
+      let α ← match args[0]! with | Expr.lam _ _ dom _ => pure dom | _ => throwError "bad motive"
+      let target := args[1]!
+      let zBranch := args[2]!
+      let lem := match zBranch with
+        | Expr.app _ zArg => if zArg.isConstOf ``Nat.zero then ``elim_prim_0 else ``elim_strict_0
+        | _ => ``elim_strict_0
+      let step1 := mkApp3 (mkConst lem) α target v
+      let nextE := v.beta #[target]
+      let (finalE, step2) ← buildElimLets nextE
+      return (finalE, ← mkEqTrans step1 step2)
+    else
+      buildElimLets (b.instantiate1 v)
+  | _ =>
+    return (e, ← mkEqRefl e)
+
+open Lean Meta Elab Tactic in
+elab "elim_all_lets_unfold" : tactic => withMainContext do
+  let goal ← getMainGoal
+  let tgt ← instantiateMVars (← goal.getType)
+  let some (_, lhs, rhs) := tgt.eq? | throwError "not eq"
+  let fn := lhs.getAppFn
+  let args := lhs.getAppArgs
+  let some ci := (← getEnv).find? fn.constName! | throwError "no const"
+  let unfolded := ci.instantiateValueLevelParams! fn.constLevels! |>.beta args
+  let (lhs', prf) ← buildElimLets unfolded
+  if !(← isDefEq lhs' rhs) then
+    throwError m!"mismatch:\n{lhs'}\nvs\n{rhs}"
+  goal.assign prf
 
 open Lean Meta Elab Tactic in
 private partial def buildWeightCongr (lhs rhs : Expr) : MetaM Expr := do
@@ -297,26 +340,23 @@ elab "prove_prim104_eq" : tactic => withMainContext do
   let goal ← getMainGoal
   let tgt ← instantiateMVars (← goal.getType)
   let some (_, lhs, rhs) := tgt.eq? | throwError "not eq"
-  let prf ← buildWeightCongr lhs rhs
+  let fn1 := lhs.getAppFn; let args1 := lhs.getAppArgs
+  let fn2 := rhs.getAppFn; let args2 := rhs.getAppArgs
+  let some ci1 := (← getEnv).find? fn1.constName! | throwError "no ci1"
+  let some ci2 := (← getEnv).find? fn2.constName! | throwError "no ci2"
+  let prf ← buildWeightCongr (ci1.value!.beta args1) (ci2.value!.beta args2)
   goal.assign prf
 
 theorem shrVecPrim_eq (mK bK keepK addK : Nat) (v : Vec104) :
     shrVecPrim mK bK keepK addK v = shr32Vec128 mK bK keepK addK v := by
-  rcases v with ⟨⟨⟩, ⟨⟩, ⟨⟩, ⟨⟩, ⟨⟩, ⟨⟩, ⟨⟩, ⟨⟩, ⟨⟩, ⟨⟩, ⟨⟩, ⟨⟩, ⟨⟩⟩
-  delta shrVecPrim shr32Vec128
   prove_prim104_eq
 
 private theorem maskVecPrim_eq (mKeep : Nat) (v : Vec104) :
     maskVecPrim mKeep v = maskVec128 mKeep v := by
-  rcases v with ⟨⟨⟩, ⟨⟩, ⟨⟩, ⟨⟩, ⟨⟩, ⟨⟩, ⟨⟩, ⟨⟩, ⟨⟩, ⟨⟩, ⟨⟩, ⟨⟩, ⟨⟩⟩
-  delta maskVecPrim maskVec128
   prove_prim104_eq
 
 theorem dotWeightPrim_eq (u v : Weight104) :
     dotWeightPrim u v = dotWeight104Shr10 u v := by
-  rcases u with ⟨⟨⟩, ⟨⟩, ⟨⟩, ⟨⟩, ⟨⟩, ⟨⟩, ⟨⟩, ⟨⟩, ⟨⟩, ⟨⟩, ⟨⟩, ⟨⟩, ⟨⟩⟩
-  rcases v with ⟨⟨⟩, ⟨⟩, ⟨⟩, ⟨⟩, ⟨⟩, ⟨⟩, ⟨⟩, ⟨⟩, ⟨⟩, ⟨⟩, ⟨⟩, ⟨⟩, ⟨⟩⟩
-  delta dotWeightPrim dotWeight104Shr10
   prove_prim104_eq
 
 theorem strictRevRowsPrim_eq {β : Type} (xs acc : List RowResult128) (k : List RowResult128 → β) :
@@ -577,301 +617,18 @@ private theorem shrBlock_cases_elim {α : Type} (mK bK kpK adK : Nat) (b : Block
     cont (shrBlockVal mK bK kpK adK b) := by
   cases b; rfl
 
-private theorem letStrict_peel_let {α : Type} (e1 e2 : Nat) (k1 k2 : Nat → α)
-    (he : e1 = e2) (hk : ∀ x, k1 x = k2 x) :
-    @Nat.casesOn (fun _ => α) e1 (k1 0) (fun p => k1 (Nat.succ p)) = k2 e2 := by
-  cases e1
-  · subst he; exact hk 0
-  · subst he; exact hk _
-
-open Lean Meta Elab Tactic in
-private partial def buildLetPeel104 (lhs rhs : Expr) : MetaM Expr := do
-  let lhs ← stepNoZeta lhs
-  let rhs ← stepNoZeta rhs
-  match lhs, rhs with
-  | Expr.letE _ _ v1 b1 _, Expr.letE nm ty v2 b2 _ =>
-    let fn1 := b1.getAppFn
-    let args1 := b1.getAppArgs
-    if fn1.isConstOf ``Nat.casesOn && args1.size == 4 then
-      let α ← match args1[0]! with | Expr.lam _ _ dom _ => pure dom | _ => throwError "bad motive"
-      let e1 := args1[1]!
-      let e2 := v2
-      let he ← mkEqRefl e1
-      let k1 := v1
-      let k2 := Expr.lam nm ty b2 .default
-      let hk ← withLocalDeclD `x (mkConst ``Nat) fun x => do
-        let sub ← buildLetPeel104 (k1.beta #[x]) (k2.beta #[x])
-        mkLambdaFVars #[x] sub
-      return mkApp7 (mkConst ``letStrict_peel_let) α e1 e2 k1 k2 he hk
-    else
-      buildLetPeel104 (b1.instantiate1 v1) (b2.instantiate1 v2)
-  | _, _ =>
-    mkEqRefl lhs
-
-open Lean Meta Elab Tactic in
-elab "prove_let_peel104" : tactic => withMainContext do
-  let goal ← getMainGoal
-  let tgt ← instantiateMVars (← goal.getType)
-  let some (_, lhs, rhs) := tgt.eq? | throwError "not eq"
-  let prf ← buildLetPeel104 lhs rhs
-  goal.assign prf
-
-private def shrVecSeq (mK bK kpK adK : Nat) (v : Vec104) : Vec104 :=
-  let r_0_0 := (((((((v.b0.a0 &&& mK) + bK) &&& mK) >>> 32) &&& kpK) + adK) &&& mK)
-  let r_0_1 := (((((((v.b0.a1 &&& mK) + bK) &&& mK) >>> 32) &&& kpK) + adK) &&& mK)
-  let r_0_2 := (((((((v.b0.a2 &&& mK) + bK) &&& mK) >>> 32) &&& kpK) + adK) &&& mK)
-  let r_0_3 := (((((((v.b0.a3 &&& mK) + bK) &&& mK) >>> 32) &&& kpK) + adK) &&& mK)
-  let r_0_4 := (((((((v.b0.a4 &&& mK) + bK) &&& mK) >>> 32) &&& kpK) + adK) &&& mK)
-  let r_0_5 := (((((((v.b0.a5 &&& mK) + bK) &&& mK) >>> 32) &&& kpK) + adK) &&& mK)
-  let r_0_6 := (((((((v.b0.a6 &&& mK) + bK) &&& mK) >>> 32) &&& kpK) + adK) &&& mK)
-  let r_0_7 := (((((((v.b0.a7 &&& mK) + bK) &&& mK) >>> 32) &&& kpK) + adK) &&& mK)
-  let nb0 := Block8.mk r_0_0 r_0_1 r_0_2 r_0_3 r_0_4 r_0_5 r_0_6 r_0_7
-  let r_1_0 := (((((((v.b1.a0 &&& mK) + bK) &&& mK) >>> 32) &&& kpK) + adK) &&& mK)
-  let r_1_1 := (((((((v.b1.a1 &&& mK) + bK) &&& mK) >>> 32) &&& kpK) + adK) &&& mK)
-  let r_1_2 := (((((((v.b1.a2 &&& mK) + bK) &&& mK) >>> 32) &&& kpK) + adK) &&& mK)
-  let r_1_3 := (((((((v.b1.a3 &&& mK) + bK) &&& mK) >>> 32) &&& kpK) + adK) &&& mK)
-  let r_1_4 := (((((((v.b1.a4 &&& mK) + bK) &&& mK) >>> 32) &&& kpK) + adK) &&& mK)
-  let r_1_5 := (((((((v.b1.a5 &&& mK) + bK) &&& mK) >>> 32) &&& kpK) + adK) &&& mK)
-  let r_1_6 := (((((((v.b1.a6 &&& mK) + bK) &&& mK) >>> 32) &&& kpK) + adK) &&& mK)
-  let r_1_7 := (((((((v.b1.a7 &&& mK) + bK) &&& mK) >>> 32) &&& kpK) + adK) &&& mK)
-  let nb1 := Block8.mk r_1_0 r_1_1 r_1_2 r_1_3 r_1_4 r_1_5 r_1_6 r_1_7
-  let r_2_0 := (((((((v.b2.a0 &&& mK) + bK) &&& mK) >>> 32) &&& kpK) + adK) &&& mK)
-  let r_2_1 := (((((((v.b2.a1 &&& mK) + bK) &&& mK) >>> 32) &&& kpK) + adK) &&& mK)
-  let r_2_2 := (((((((v.b2.a2 &&& mK) + bK) &&& mK) >>> 32) &&& kpK) + adK) &&& mK)
-  let r_2_3 := (((((((v.b2.a3 &&& mK) + bK) &&& mK) >>> 32) &&& kpK) + adK) &&& mK)
-  let r_2_4 := (((((((v.b2.a4 &&& mK) + bK) &&& mK) >>> 32) &&& kpK) + adK) &&& mK)
-  let r_2_5 := (((((((v.b2.a5 &&& mK) + bK) &&& mK) >>> 32) &&& kpK) + adK) &&& mK)
-  let r_2_6 := (((((((v.b2.a6 &&& mK) + bK) &&& mK) >>> 32) &&& kpK) + adK) &&& mK)
-  let r_2_7 := (((((((v.b2.a7 &&& mK) + bK) &&& mK) >>> 32) &&& kpK) + adK) &&& mK)
-  let nb2 := Block8.mk r_2_0 r_2_1 r_2_2 r_2_3 r_2_4 r_2_5 r_2_6 r_2_7
-  let r_3_0 := (((((((v.b3.a0 &&& mK) + bK) &&& mK) >>> 32) &&& kpK) + adK) &&& mK)
-  let r_3_1 := (((((((v.b3.a1 &&& mK) + bK) &&& mK) >>> 32) &&& kpK) + adK) &&& mK)
-  let r_3_2 := (((((((v.b3.a2 &&& mK) + bK) &&& mK) >>> 32) &&& kpK) + adK) &&& mK)
-  let r_3_3 := (((((((v.b3.a3 &&& mK) + bK) &&& mK) >>> 32) &&& kpK) + adK) &&& mK)
-  let r_3_4 := (((((((v.b3.a4 &&& mK) + bK) &&& mK) >>> 32) &&& kpK) + adK) &&& mK)
-  let r_3_5 := (((((((v.b3.a5 &&& mK) + bK) &&& mK) >>> 32) &&& kpK) + adK) &&& mK)
-  let r_3_6 := (((((((v.b3.a6 &&& mK) + bK) &&& mK) >>> 32) &&& kpK) + adK) &&& mK)
-  let r_3_7 := (((((((v.b3.a7 &&& mK) + bK) &&& mK) >>> 32) &&& kpK) + adK) &&& mK)
-  let nb3 := Block8.mk r_3_0 r_3_1 r_3_2 r_3_3 r_3_4 r_3_5 r_3_6 r_3_7
-  let r_4_0 := (((((((v.b4.a0 &&& mK) + bK) &&& mK) >>> 32) &&& kpK) + adK) &&& mK)
-  let r_4_1 := (((((((v.b4.a1 &&& mK) + bK) &&& mK) >>> 32) &&& kpK) + adK) &&& mK)
-  let r_4_2 := (((((((v.b4.a2 &&& mK) + bK) &&& mK) >>> 32) &&& kpK) + adK) &&& mK)
-  let r_4_3 := (((((((v.b4.a3 &&& mK) + bK) &&& mK) >>> 32) &&& kpK) + adK) &&& mK)
-  let r_4_4 := (((((((v.b4.a4 &&& mK) + bK) &&& mK) >>> 32) &&& kpK) + adK) &&& mK)
-  let r_4_5 := (((((((v.b4.a5 &&& mK) + bK) &&& mK) >>> 32) &&& kpK) + adK) &&& mK)
-  let r_4_6 := (((((((v.b4.a6 &&& mK) + bK) &&& mK) >>> 32) &&& kpK) + adK) &&& mK)
-  let r_4_7 := (((((((v.b4.a7 &&& mK) + bK) &&& mK) >>> 32) &&& kpK) + adK) &&& mK)
-  let nb4 := Block8.mk r_4_0 r_4_1 r_4_2 r_4_3 r_4_4 r_4_5 r_4_6 r_4_7
-  let r_5_0 := (((((((v.b5.a0 &&& mK) + bK) &&& mK) >>> 32) &&& kpK) + adK) &&& mK)
-  let r_5_1 := (((((((v.b5.a1 &&& mK) + bK) &&& mK) >>> 32) &&& kpK) + adK) &&& mK)
-  let r_5_2 := (((((((v.b5.a2 &&& mK) + bK) &&& mK) >>> 32) &&& kpK) + adK) &&& mK)
-  let r_5_3 := (((((((v.b5.a3 &&& mK) + bK) &&& mK) >>> 32) &&& kpK) + adK) &&& mK)
-  let r_5_4 := (((((((v.b5.a4 &&& mK) + bK) &&& mK) >>> 32) &&& kpK) + adK) &&& mK)
-  let r_5_5 := (((((((v.b5.a5 &&& mK) + bK) &&& mK) >>> 32) &&& kpK) + adK) &&& mK)
-  let r_5_6 := (((((((v.b5.a6 &&& mK) + bK) &&& mK) >>> 32) &&& kpK) + adK) &&& mK)
-  let r_5_7 := (((((((v.b5.a7 &&& mK) + bK) &&& mK) >>> 32) &&& kpK) + adK) &&& mK)
-  let nb5 := Block8.mk r_5_0 r_5_1 r_5_2 r_5_3 r_5_4 r_5_5 r_5_6 r_5_7
-  let r_6_0 := (((((((v.b6.a0 &&& mK) + bK) &&& mK) >>> 32) &&& kpK) + adK) &&& mK)
-  let r_6_1 := (((((((v.b6.a1 &&& mK) + bK) &&& mK) >>> 32) &&& kpK) + adK) &&& mK)
-  let r_6_2 := (((((((v.b6.a2 &&& mK) + bK) &&& mK) >>> 32) &&& kpK) + adK) &&& mK)
-  let r_6_3 := (((((((v.b6.a3 &&& mK) + bK) &&& mK) >>> 32) &&& kpK) + adK) &&& mK)
-  let r_6_4 := (((((((v.b6.a4 &&& mK) + bK) &&& mK) >>> 32) &&& kpK) + adK) &&& mK)
-  let r_6_5 := (((((((v.b6.a5 &&& mK) + bK) &&& mK) >>> 32) &&& kpK) + adK) &&& mK)
-  let r_6_6 := (((((((v.b6.a6 &&& mK) + bK) &&& mK) >>> 32) &&& kpK) + adK) &&& mK)
-  let r_6_7 := (((((((v.b6.a7 &&& mK) + bK) &&& mK) >>> 32) &&& kpK) + adK) &&& mK)
-  let nb6 := Block8.mk r_6_0 r_6_1 r_6_2 r_6_3 r_6_4 r_6_5 r_6_6 r_6_7
-  let r_7_0 := (((((((v.b7.a0 &&& mK) + bK) &&& mK) >>> 32) &&& kpK) + adK) &&& mK)
-  let r_7_1 := (((((((v.b7.a1 &&& mK) + bK) &&& mK) >>> 32) &&& kpK) + adK) &&& mK)
-  let r_7_2 := (((((((v.b7.a2 &&& mK) + bK) &&& mK) >>> 32) &&& kpK) + adK) &&& mK)
-  let r_7_3 := (((((((v.b7.a3 &&& mK) + bK) &&& mK) >>> 32) &&& kpK) + adK) &&& mK)
-  let r_7_4 := (((((((v.b7.a4 &&& mK) + bK) &&& mK) >>> 32) &&& kpK) + adK) &&& mK)
-  let r_7_5 := (((((((v.b7.a5 &&& mK) + bK) &&& mK) >>> 32) &&& kpK) + adK) &&& mK)
-  let r_7_6 := (((((((v.b7.a6 &&& mK) + bK) &&& mK) >>> 32) &&& kpK) + adK) &&& mK)
-  let r_7_7 := (((((((v.b7.a7 &&& mK) + bK) &&& mK) >>> 32) &&& kpK) + adK) &&& mK)
-  let nb7 := Block8.mk r_7_0 r_7_1 r_7_2 r_7_3 r_7_4 r_7_5 r_7_6 r_7_7
-  let r_8_0 := (((((((v.b8.a0 &&& mK) + bK) &&& mK) >>> 32) &&& kpK) + adK) &&& mK)
-  let r_8_1 := (((((((v.b8.a1 &&& mK) + bK) &&& mK) >>> 32) &&& kpK) + adK) &&& mK)
-  let r_8_2 := (((((((v.b8.a2 &&& mK) + bK) &&& mK) >>> 32) &&& kpK) + adK) &&& mK)
-  let r_8_3 := (((((((v.b8.a3 &&& mK) + bK) &&& mK) >>> 32) &&& kpK) + adK) &&& mK)
-  let r_8_4 := (((((((v.b8.a4 &&& mK) + bK) &&& mK) >>> 32) &&& kpK) + adK) &&& mK)
-  let r_8_5 := (((((((v.b8.a5 &&& mK) + bK) &&& mK) >>> 32) &&& kpK) + adK) &&& mK)
-  let r_8_6 := (((((((v.b8.a6 &&& mK) + bK) &&& mK) >>> 32) &&& kpK) + adK) &&& mK)
-  let r_8_7 := (((((((v.b8.a7 &&& mK) + bK) &&& mK) >>> 32) &&& kpK) + adK) &&& mK)
-  let nb8 := Block8.mk r_8_0 r_8_1 r_8_2 r_8_3 r_8_4 r_8_5 r_8_6 r_8_7
-  let r_9_0 := (((((((v.b9.a0 &&& mK) + bK) &&& mK) >>> 32) &&& kpK) + adK) &&& mK)
-  let r_9_1 := (((((((v.b9.a1 &&& mK) + bK) &&& mK) >>> 32) &&& kpK) + adK) &&& mK)
-  let r_9_2 := (((((((v.b9.a2 &&& mK) + bK) &&& mK) >>> 32) &&& kpK) + adK) &&& mK)
-  let r_9_3 := (((((((v.b9.a3 &&& mK) + bK) &&& mK) >>> 32) &&& kpK) + adK) &&& mK)
-  let r_9_4 := (((((((v.b9.a4 &&& mK) + bK) &&& mK) >>> 32) &&& kpK) + adK) &&& mK)
-  let r_9_5 := (((((((v.b9.a5 &&& mK) + bK) &&& mK) >>> 32) &&& kpK) + adK) &&& mK)
-  let r_9_6 := (((((((v.b9.a6 &&& mK) + bK) &&& mK) >>> 32) &&& kpK) + adK) &&& mK)
-  let r_9_7 := (((((((v.b9.a7 &&& mK) + bK) &&& mK) >>> 32) &&& kpK) + adK) &&& mK)
-  let nb9 := Block8.mk r_9_0 r_9_1 r_9_2 r_9_3 r_9_4 r_9_5 r_9_6 r_9_7
-  let r_10_0 := (((((((v.b10.a0 &&& mK) + bK) &&& mK) >>> 32) &&& kpK) + adK) &&& mK)
-  let r_10_1 := (((((((v.b10.a1 &&& mK) + bK) &&& mK) >>> 32) &&& kpK) + adK) &&& mK)
-  let r_10_2 := (((((((v.b10.a2 &&& mK) + bK) &&& mK) >>> 32) &&& kpK) + adK) &&& mK)
-  let r_10_3 := (((((((v.b10.a3 &&& mK) + bK) &&& mK) >>> 32) &&& kpK) + adK) &&& mK)
-  let r_10_4 := (((((((v.b10.a4 &&& mK) + bK) &&& mK) >>> 32) &&& kpK) + adK) &&& mK)
-  let r_10_5 := (((((((v.b10.a5 &&& mK) + bK) &&& mK) >>> 32) &&& kpK) + adK) &&& mK)
-  let r_10_6 := (((((((v.b10.a6 &&& mK) + bK) &&& mK) >>> 32) &&& kpK) + adK) &&& mK)
-  let r_10_7 := (((((((v.b10.a7 &&& mK) + bK) &&& mK) >>> 32) &&& kpK) + adK) &&& mK)
-  let nb10 := Block8.mk r_10_0 r_10_1 r_10_2 r_10_3 r_10_4 r_10_5 r_10_6 r_10_7
-  let r_11_0 := (((((((v.b11.a0 &&& mK) + bK) &&& mK) >>> 32) &&& kpK) + adK) &&& mK)
-  let r_11_1 := (((((((v.b11.a1 &&& mK) + bK) &&& mK) >>> 32) &&& kpK) + adK) &&& mK)
-  let r_11_2 := (((((((v.b11.a2 &&& mK) + bK) &&& mK) >>> 32) &&& kpK) + adK) &&& mK)
-  let r_11_3 := (((((((v.b11.a3 &&& mK) + bK) &&& mK) >>> 32) &&& kpK) + adK) &&& mK)
-  let r_11_4 := (((((((v.b11.a4 &&& mK) + bK) &&& mK) >>> 32) &&& kpK) + adK) &&& mK)
-  let r_11_5 := (((((((v.b11.a5 &&& mK) + bK) &&& mK) >>> 32) &&& kpK) + adK) &&& mK)
-  let r_11_6 := (((((((v.b11.a6 &&& mK) + bK) &&& mK) >>> 32) &&& kpK) + adK) &&& mK)
-  let r_11_7 := (((((((v.b11.a7 &&& mK) + bK) &&& mK) >>> 32) &&& kpK) + adK) &&& mK)
-  let nb11 := Block8.mk r_11_0 r_11_1 r_11_2 r_11_3 r_11_4 r_11_5 r_11_6 r_11_7
-  let r_12_0 := (((((((v.b12.a0 &&& mK) + bK) &&& mK) >>> 32) &&& kpK) + adK) &&& mK)
-  let r_12_1 := (((((((v.b12.a1 &&& mK) + bK) &&& mK) >>> 32) &&& kpK) + adK) &&& mK)
-  let r_12_2 := (((((((v.b12.a2 &&& mK) + bK) &&& mK) >>> 32) &&& kpK) + adK) &&& mK)
-  let r_12_3 := (((((((v.b12.a3 &&& mK) + bK) &&& mK) >>> 32) &&& kpK) + adK) &&& mK)
-  let r_12_4 := (((((((v.b12.a4 &&& mK) + bK) &&& mK) >>> 32) &&& kpK) + adK) &&& mK)
-  let r_12_5 := (((((((v.b12.a5 &&& mK) + bK) &&& mK) >>> 32) &&& kpK) + adK) &&& mK)
-  let r_12_6 := (((((((v.b12.a6 &&& mK) + bK) &&& mK) >>> 32) &&& kpK) + adK) &&& mK)
-  let r_12_7 := (((((((v.b12.a7 &&& mK) + bK) &&& mK) >>> 32) &&& kpK) + adK) &&& mK)
-  let nb12 := Block8.mk r_12_0 r_12_1 r_12_2 r_12_3 r_12_4 r_12_5 r_12_6 r_12_7
-  Vec104.mk nb0 nb1 nb2 nb3 nb4 nb5 nb6 nb7 nb8 nb9 nb10 nb11 nb12
-
-private def maskVecSeq (mKeep : Nat) (v : Vec104) : Vec104 :=
-  let r_0_0 := v.b0.a0 &&& mKeep
-  let r_0_1 := v.b0.a1 &&& mKeep
-  let r_0_2 := v.b0.a2 &&& mKeep
-  let r_0_3 := v.b0.a3 &&& mKeep
-  let r_0_4 := v.b0.a4 &&& mKeep
-  let r_0_5 := v.b0.a5 &&& mKeep
-  let r_0_6 := v.b0.a6 &&& mKeep
-  let r_0_7 := v.b0.a7 &&& mKeep
-  let nb0 := Block8.mk r_0_0 r_0_1 r_0_2 r_0_3 r_0_4 r_0_5 r_0_6 r_0_7
-  let r_1_0 := v.b1.a0 &&& mKeep
-  let r_1_1 := v.b1.a1 &&& mKeep
-  let r_1_2 := v.b1.a2 &&& mKeep
-  let r_1_3 := v.b1.a3 &&& mKeep
-  let r_1_4 := v.b1.a4 &&& mKeep
-  let r_1_5 := v.b1.a5 &&& mKeep
-  let r_1_6 := v.b1.a6 &&& mKeep
-  let r_1_7 := v.b1.a7 &&& mKeep
-  let nb1 := Block8.mk r_1_0 r_1_1 r_1_2 r_1_3 r_1_4 r_1_5 r_1_6 r_1_7
-  let r_2_0 := v.b2.a0 &&& mKeep
-  let r_2_1 := v.b2.a1 &&& mKeep
-  let r_2_2 := v.b2.a2 &&& mKeep
-  let r_2_3 := v.b2.a3 &&& mKeep
-  let r_2_4 := v.b2.a4 &&& mKeep
-  let r_2_5 := v.b2.a5 &&& mKeep
-  let r_2_6 := v.b2.a6 &&& mKeep
-  let r_2_7 := v.b2.a7 &&& mKeep
-  let nb2 := Block8.mk r_2_0 r_2_1 r_2_2 r_2_3 r_2_4 r_2_5 r_2_6 r_2_7
-  let r_3_0 := v.b3.a0 &&& mKeep
-  let r_3_1 := v.b3.a1 &&& mKeep
-  let r_3_2 := v.b3.a2 &&& mKeep
-  let r_3_3 := v.b3.a3 &&& mKeep
-  let r_3_4 := v.b3.a4 &&& mKeep
-  let r_3_5 := v.b3.a5 &&& mKeep
-  let r_3_6 := v.b3.a6 &&& mKeep
-  let r_3_7 := v.b3.a7 &&& mKeep
-  let nb3 := Block8.mk r_3_0 r_3_1 r_3_2 r_3_3 r_3_4 r_3_5 r_3_6 r_3_7
-  let r_4_0 := v.b4.a0 &&& mKeep
-  let r_4_1 := v.b4.a1 &&& mKeep
-  let r_4_2 := v.b4.a2 &&& mKeep
-  let r_4_3 := v.b4.a3 &&& mKeep
-  let r_4_4 := v.b4.a4 &&& mKeep
-  let r_4_5 := v.b4.a5 &&& mKeep
-  let r_4_6 := v.b4.a6 &&& mKeep
-  let r_4_7 := v.b4.a7 &&& mKeep
-  let nb4 := Block8.mk r_4_0 r_4_1 r_4_2 r_4_3 r_4_4 r_4_5 r_4_6 r_4_7
-  let r_5_0 := v.b5.a0 &&& mKeep
-  let r_5_1 := v.b5.a1 &&& mKeep
-  let r_5_2 := v.b5.a2 &&& mKeep
-  let r_5_3 := v.b5.a3 &&& mKeep
-  let r_5_4 := v.b5.a4 &&& mKeep
-  let r_5_5 := v.b5.a5 &&& mKeep
-  let r_5_6 := v.b5.a6 &&& mKeep
-  let r_5_7 := v.b5.a7 &&& mKeep
-  let nb5 := Block8.mk r_5_0 r_5_1 r_5_2 r_5_3 r_5_4 r_5_5 r_5_6 r_5_7
-  let r_6_0 := v.b6.a0 &&& mKeep
-  let r_6_1 := v.b6.a1 &&& mKeep
-  let r_6_2 := v.b6.a2 &&& mKeep
-  let r_6_3 := v.b6.a3 &&& mKeep
-  let r_6_4 := v.b6.a4 &&& mKeep
-  let r_6_5 := v.b6.a5 &&& mKeep
-  let r_6_6 := v.b6.a6 &&& mKeep
-  let r_6_7 := v.b6.a7 &&& mKeep
-  let nb6 := Block8.mk r_6_0 r_6_1 r_6_2 r_6_3 r_6_4 r_6_5 r_6_6 r_6_7
-  let r_7_0 := v.b7.a0 &&& mKeep
-  let r_7_1 := v.b7.a1 &&& mKeep
-  let r_7_2 := v.b7.a2 &&& mKeep
-  let r_7_3 := v.b7.a3 &&& mKeep
-  let r_7_4 := v.b7.a4 &&& mKeep
-  let r_7_5 := v.b7.a5 &&& mKeep
-  let r_7_6 := v.b7.a6 &&& mKeep
-  let r_7_7 := v.b7.a7 &&& mKeep
-  let nb7 := Block8.mk r_7_0 r_7_1 r_7_2 r_7_3 r_7_4 r_7_5 r_7_6 r_7_7
-  let r_8_0 := v.b8.a0 &&& mKeep
-  let r_8_1 := v.b8.a1 &&& mKeep
-  let r_8_2 := v.b8.a2 &&& mKeep
-  let r_8_3 := v.b8.a3 &&& mKeep
-  let r_8_4 := v.b8.a4 &&& mKeep
-  let r_8_5 := v.b8.a5 &&& mKeep
-  let r_8_6 := v.b8.a6 &&& mKeep
-  let r_8_7 := v.b8.a7 &&& mKeep
-  let nb8 := Block8.mk r_8_0 r_8_1 r_8_2 r_8_3 r_8_4 r_8_5 r_8_6 r_8_7
-  let r_9_0 := v.b9.a0 &&& mKeep
-  let r_9_1 := v.b9.a1 &&& mKeep
-  let r_9_2 := v.b9.a2 &&& mKeep
-  let r_9_3 := v.b9.a3 &&& mKeep
-  let r_9_4 := v.b9.a4 &&& mKeep
-  let r_9_5 := v.b9.a5 &&& mKeep
-  let r_9_6 := v.b9.a6 &&& mKeep
-  let r_9_7 := v.b9.a7 &&& mKeep
-  let nb9 := Block8.mk r_9_0 r_9_1 r_9_2 r_9_3 r_9_4 r_9_5 r_9_6 r_9_7
-  let r_10_0 := v.b10.a0 &&& mKeep
-  let r_10_1 := v.b10.a1 &&& mKeep
-  let r_10_2 := v.b10.a2 &&& mKeep
-  let r_10_3 := v.b10.a3 &&& mKeep
-  let r_10_4 := v.b10.a4 &&& mKeep
-  let r_10_5 := v.b10.a5 &&& mKeep
-  let r_10_6 := v.b10.a6 &&& mKeep
-  let r_10_7 := v.b10.a7 &&& mKeep
-  let nb10 := Block8.mk r_10_0 r_10_1 r_10_2 r_10_3 r_10_4 r_10_5 r_10_6 r_10_7
-  let r_11_0 := v.b11.a0 &&& mKeep
-  let r_11_1 := v.b11.a1 &&& mKeep
-  let r_11_2 := v.b11.a2 &&& mKeep
-  let r_11_3 := v.b11.a3 &&& mKeep
-  let r_11_4 := v.b11.a4 &&& mKeep
-  let r_11_5 := v.b11.a5 &&& mKeep
-  let r_11_6 := v.b11.a6 &&& mKeep
-  let r_11_7 := v.b11.a7 &&& mKeep
-  let nb11 := Block8.mk r_11_0 r_11_1 r_11_2 r_11_3 r_11_4 r_11_5 r_11_6 r_11_7
-  let r_12_0 := v.b12.a0 &&& mKeep
-  let r_12_1 := v.b12.a1 &&& mKeep
-  let r_12_2 := v.b12.a2 &&& mKeep
-  let r_12_3 := v.b12.a3 &&& mKeep
-  let r_12_4 := v.b12.a4 &&& mKeep
-  let r_12_5 := v.b12.a5 &&& mKeep
-  let r_12_6 := v.b12.a6 &&& mKeep
-  let r_12_7 := v.b12.a7 &&& mKeep
-  let nb12 := Block8.mk r_12_0 r_12_1 r_12_2 r_12_3 r_12_4 r_12_5 r_12_6 r_12_7
-  Vec104.mk nb0 nb1 nb2 nb3 nb4 nb5 nb6 nb7 nb8 nb9 nb10 nb11 nb12
-
-
 theorem shrVec_bounded (mK bK kpK adK : Nat) (v : Vec104) :
     VecBounded mK (shr32Vec128 mK bK kpK adK v) := by
-  have h1 : shr32Vec128 mK bK kpK adK v = shrVecSeq mK bK kpK adK v := by
-    rcases v with ⟨⟨⟩, ⟨⟩, ⟨⟩, ⟨⟩, ⟨⟩, ⟨⟩, ⟨⟩, ⟨⟩, ⟨⟩, ⟨⟩, ⟨⟩, ⟨⟩, ⟨⟩⟩
-    delta shr32Vec128 shrVecSeq
-    prove_let_peel104
-  have h2 : shrVecSeq mK bK kpK adK v =
+  have h1 : shr32Vec128 mK bK kpK adK v =
       Vec104.mk (shrBlockVal mK bK kpK adK v.b0) (shrBlockVal mK bK kpK adK v.b1)
                 (shrBlockVal mK bK kpK adK v.b2) (shrBlockVal mK bK kpK adK v.b3)
                 (shrBlockVal mK bK kpK adK v.b4) (shrBlockVal mK bK kpK adK v.b5)
                 (shrBlockVal mK bK kpK adK v.b6) (shrBlockVal mK bK kpK adK v.b7)
                 (shrBlockVal mK bK kpK adK v.b8) (shrBlockVal mK bK kpK adK v.b9)
                 (shrBlockVal mK bK kpK adK v.b10) (shrBlockVal mK bK kpK adK v.b11)
-                (shrBlockVal mK bK kpK adK v.b12) := rfl
-  rw [h1, h2]
+                (shrBlockVal mK bK kpK adK v.b12) := by
+    elim_all_lets_unfold
+  rw [h1]
   exact ⟨shrBlockVal_bounded _ _ _ _ _, shrBlockVal_bounded _ _ _ _ _,
          shrBlockVal_bounded _ _ _ _ _, shrBlockVal_bounded _ _ _ _ _,
          shrBlockVal_bounded _ _ _ _ _, shrBlockVal_bounded _ _ _ _ _,
@@ -894,19 +651,16 @@ private theorem maskBlock_bounded {cap : Nat} (mKeep : Nat) {b : Block8} (hb : B
 
 private theorem maskVec_bounded {cap : Nat} (mKeep : Nat) {v : Vec104} (hv : VecBounded cap v) :
     VecBounded cap (maskVec128 mKeep v) := by
-  have h1 : maskVec128 mKeep v = maskVecSeq mKeep v := by
-    rcases v with ⟨⟨⟩, ⟨⟩, ⟨⟩, ⟨⟩, ⟨⟩, ⟨⟩, ⟨⟩, ⟨⟩, ⟨⟩, ⟨⟩, ⟨⟩, ⟨⟩, ⟨⟩⟩
-    delta maskVec128 maskVecSeq
-    prove_let_peel104
-  have h2 : maskVecSeq mKeep v =
+  have h1 : maskVec128 mKeep v =
       Vec104.mk (maskBlockVal mKeep v.b0) (maskBlockVal mKeep v.b1)
                 (maskBlockVal mKeep v.b2) (maskBlockVal mKeep v.b3)
                 (maskBlockVal mKeep v.b4) (maskBlockVal mKeep v.b5)
                 (maskBlockVal mKeep v.b6) (maskBlockVal mKeep v.b7)
                 (maskBlockVal mKeep v.b8) (maskBlockVal mKeep v.b9)
                 (maskBlockVal mKeep v.b10) (maskBlockVal mKeep v.b11)
-                (maskBlockVal mKeep v.b12) := rfl
-  rw [h1, h2]
+                (maskBlockVal mKeep v.b12) := by
+    elim_all_lets_unfold
+  rw [h1]
   rcases hv with ⟨hZero, hOne, hTwo, hThree, hFour, hFive, hSix, hSeven, hEight, hNine, hTen, hEleven, hTwelve⟩
   exact ⟨maskBlock_bounded mKeep hZero, maskBlock_bounded mKeep hOne,
          maskBlock_bounded mKeep hTwo, maskBlock_bounded mKeep hThree,
@@ -1082,10 +836,9 @@ private theorem stepSV_def (s : Bool) (m x acc : Nat) :
 
 private theorem letStrict_peel_sv {α : Type} (e1 e2 : Nat) (k1 k2 : Nat → α)
     (he : e1 = e2) (hk : ∀ x, k1 x = k2 x) :
-    @Nat.casesOn (fun _ => α) e1 (k1 0) (fun p => k1 (Nat.succ p)) = k2 e2 := by
-  cases e1
-  · subst he; exact hk 0
-  · subst he; exact hk _
+    (let f := k1; @Nat.casesOn (fun _ => α) e1 (f 0) (fun p => f (Nat.succ p))) =
+      (let x := e2; k2 x) := by
+  subst he; cases e1 <;> exact hk _
 
 private def dotOctetSeqSV (w : Weight8) (b : Block8) (acc : Nat) : Nat :=
   let acc := stepSV w.s0 w.v0 b.a0 acc
@@ -1239,7 +992,11 @@ elab "prove_dotPolyVec_peel_sv" : tactic => withMainContext do
   let goal ← getMainGoal
   let tgt ← instantiateMVars (← goal.getType)
   let some (_, lhs, rhs) := tgt.eq? | throwError "not eq"
-  let prf ← buildPolyPeelSV lhs rhs
+  let fn1 := lhs.getAppFn; let args1 := lhs.getAppArgs
+  let fn2 := rhs.getAppFn; let args2 := rhs.getAppArgs
+  let some ci1 := (← getEnv).find? fn1.constName! | throwError "no ci1"
+  let some ci2 := (← getEnv).find? fn2.constName! | throwError "no ci2"
+  let prf ← buildPolyPeelSV (ci1.value!.beta args1) (ci2.value!.beta args2)
   goal.assign prf
 
 private theorem dotPolyVec_as_octets (initSlack maskKeep : Nat) (w : Weight104) (v : Vec104) :
@@ -1258,9 +1015,6 @@ private theorem dotPolyVec_as_octets (initSlack maskKeep : Nat) (w : Weight104) 
                             (dotOctetSeq w.w1 v.b1
                               (dotOctetSeq w.w0 v.b0 initSlack))))))))))))) &&& maskKeep := by
   have h1 : dotPolyVec104 initSlack maskKeep w v = dotPolyVecSeq104 initSlack maskKeep w v := by
-    rcases w with ⟨⟨⟩, ⟨⟩, ⟨⟩, ⟨⟩, ⟨⟩, ⟨⟩, ⟨⟩, ⟨⟩, ⟨⟩, ⟨⟩, ⟨⟩, ⟨⟩, ⟨⟩⟩
-    rcases v with ⟨⟨⟩, ⟨⟩, ⟨⟩, ⟨⟩, ⟨⟩, ⟨⟩, ⟨⟩, ⟨⟩, ⟨⟩, ⟨⟩, ⟨⟩, ⟨⟩, ⟨⟩⟩
-    delta dotPolyVec104 dotPolyVecSeq104
     prove_dotPolyVec_peel_sv
   have h2 : dotPolyVecSeq104 initSlack maskKeep w v =
       (dotOctetSeqSV w.w12 v.b12
@@ -1307,6 +1061,7 @@ private theorem treeOctetZeroCPS_eq {α : Type} (ueP : Nat) (b : Block8) (k : Na
   unfold treeOctetZeroCPS octetPosVal octetNegVal
   have hsh : Nat.shiftRight ueP 0 = ueP := Nat.shiftRight_zero
   simp only [Nat.zero_add, hsh]
+  rfl
 
 private def treeOctetShiftCPS {α : Type} (ueP : Nat)
     (sA sB sC sD sE sF sG sH : Nat) (b : Block8) (k : Nat → Nat → α) : α :=
@@ -1420,161 +1175,155 @@ private theorem withinPairCap_imp :
   | 0, _ :: _, h => by cases h
   | k + 1, _ :: rest, h => Nat.succ_le_succ (withinPairCap_imp k rest h)
 
-private def quadPosEv (qShift : Nat) (pA pB pC pD : StagePairRecord) : Nat :=
-  let bHalf := 1 <<< 35
-  let mSlot := (1 <<< 36) - 1
+private def quadPosEv (bHalf mSlot qShift : Nat) (pA pB pC pD : StagePairRecord) : Nat :=
   ((Nat.sub (Nat.land (Nat.shiftRight pA.veRaw qShift) mSlot) bHalf) * pA.evVal +
    (Nat.sub (Nat.land (Nat.shiftRight pB.veRaw qShift) mSlot) bHalf) * pB.evVal) +
   ((Nat.sub (Nat.land (Nat.shiftRight pC.veRaw qShift) mSlot) bHalf) * pC.evVal +
    (Nat.sub (Nat.land (Nat.shiftRight pD.veRaw qShift) mSlot) bHalf) * pD.evVal)
 
-private def quadNegEv (qShift : Nat) (pA pB pC pD : StagePairRecord) : Nat :=
-  let bHalf := 1 <<< 35
-  let mSlot := (1 <<< 36) - 1
+private def quadNegEv (bHalf mSlot qShift : Nat) (pA pB pC pD : StagePairRecord) : Nat :=
   ((Nat.sub bHalf (Nat.land (Nat.shiftRight pA.veRaw qShift) mSlot)) * pA.evVal +
    (Nat.sub bHalf (Nat.land (Nat.shiftRight pB.veRaw qShift) mSlot)) * pB.evVal) +
   ((Nat.sub bHalf (Nat.land (Nat.shiftRight pC.veRaw qShift) mSlot)) * pC.evVal +
    (Nat.sub bHalf (Nat.land (Nat.shiftRight pD.veRaw qShift) mSlot)) * pD.evVal)
 
-private def quadPosOd (qShift : Nat) (pA pB pC pD : StagePairRecord) : Nat :=
-  let bHalf := 1 <<< 35
-  let mSlot := (1 <<< 36) - 1
+private def quadPosOd (bHalf mSlot qShift : Nat) (pA pB pC pD : StagePairRecord) : Nat :=
   ((Nat.sub (Nat.land (Nat.shiftRight pA.voRaw qShift) mSlot) bHalf) * pA.odVal +
    (Nat.sub (Nat.land (Nat.shiftRight pB.voRaw qShift) mSlot) bHalf) * pB.odVal) +
   ((Nat.sub (Nat.land (Nat.shiftRight pC.voRaw qShift) mSlot) bHalf) * pC.odVal +
    (Nat.sub (Nat.land (Nat.shiftRight pD.voRaw qShift) mSlot) bHalf) * pD.odVal)
 
-private def quadNegOd (qShift : Nat) (pA pB pC pD : StagePairRecord) : Nat :=
-  let bHalf := 1 <<< 35
-  let mSlot := (1 <<< 36) - 1
+private def quadNegOd (bHalf mSlot qShift : Nat) (pA pB pC pD : StagePairRecord) : Nat :=
   ((Nat.sub bHalf (Nat.land (Nat.shiftRight pA.voRaw qShift) mSlot)) * pA.odVal +
    (Nat.sub bHalf (Nat.land (Nat.shiftRight pB.voRaw qShift) mSlot)) * pB.odVal) +
   ((Nat.sub bHalf (Nat.land (Nat.shiftRight pC.voRaw qShift) mSlot)) * pC.odVal +
    (Nat.sub bHalf (Nat.land (Nat.shiftRight pD.voRaw qShift) mSlot)) * pD.odVal)
 
-private theorem quadEv_eq {cap : Nat} (qShift : Nat)
+private theorem singleEv_eq (bHalf mSlot qShift : Nat) (p : StagePairRecord)
+    (rest : List StagePairRecord) (acc : Nat) :
+    foldCoordEvOne bHalf mSlot qShift (p :: rest) acc =
+      foldCoordEvOne bHalf mSlot qShift rest
+        ((acc + (Nat.sub (Nat.land (Nat.shiftRight p.veRaw qShift) mSlot) bHalf) * p.evVal) -
+          (Nat.sub bHalf (Nat.land (Nat.shiftRight p.veRaw qShift) mSlot)) * p.evVal) := by
+  conv_lhs => unfold foldCoordEvOne; dsimp only []
+  rw [natRec_const_zero]
+  apply congrArg (foldCoordEvOne bHalf mSlot qShift rest)
+  change stepSignedVal (mkSlotSign bHalf mSlot p.veRaw qShift)
+    (mkSlotMag bHalf mSlot p.veRaw qShift) p.evVal acc = _
+  exact stepSignedVal_slot_eq bHalf mSlot p.veRaw qShift p.evVal acc
+
+private theorem singleOd_eq (bHalf mSlot qShift : Nat) (p : StagePairRecord)
+    (rest : List StagePairRecord) (acc : Nat) :
+    foldCoordOdOne bHalf mSlot qShift (p :: rest) acc =
+      foldCoordOdOne bHalf mSlot qShift rest
+        ((acc + (Nat.sub (Nat.land (Nat.shiftRight p.voRaw qShift) mSlot) bHalf) * p.odVal) -
+          (Nat.sub bHalf (Nat.land (Nat.shiftRight p.voRaw qShift) mSlot)) * p.odVal) := by
+  conv_lhs => unfold foldCoordOdOne; dsimp only []
+  rw [natRec_const_zero]
+  apply congrArg (foldCoordOdOne bHalf mSlot qShift rest)
+  change stepSignedVal (mkSlotSign bHalf mSlot p.voRaw qShift)
+    (mkSlotMag bHalf mSlot p.voRaw qShift) p.odVal acc = _
+  exact stepSignedVal_slot_eq bHalf mSlot p.voRaw qShift p.odVal acc
+
+private theorem quadEv_eq {cap : Nat} (bHalf mSlot qShift : Nat)
     (pA pB pC pD : StagePairRecord) (rest : List StagePairRecord) (acc : Nat)
     (hA : pA.evVal ≤ cap) (hB : pB.evVal ≤ cap) (hC : pC.evVal ≤ cap) (hD : pD.evVal ≤ cap)
-    (hacc : 4 * ((1 <<< 35) * cap) ≤ acc) :
-    foldCoordEvOne (1 <<< 35) ((1 <<< 36) - 1) qShift (pA :: pB :: pC :: pD :: rest) acc =
-      foldCoordEvOne (1 <<< 35) ((1 <<< 36) - 1) qShift rest
-        ((acc + quadPosEv qShift pA pB pC pD) - quadNegEv qShift pA pB pC pD) := by
-  conv_lhs => unfold foldCoordEvOne; unfold foldCoordEvOne; unfold foldCoordEvOne; unfold foldCoordEvOne
-  elim_nat_strict
-  simp only [ natRec_const_zero, letPrimNat_eval, prim_add, prim_sub, prim_mul, prim_zero]
-  change foldCoordEvOne (1 <<< 35) ((1 <<< 36) - 1) qShift rest
-    (stepSignedVal (mkSlotSign (1 <<< 35) ((1 <<< 36) - 1) pD.veRaw qShift)
-      (mkSlotMag (1 <<< 35) ((1 <<< 36) - 1) pD.veRaw qShift) pD.evVal
-      (stepSignedVal (mkSlotSign (1 <<< 35) ((1 <<< 36) - 1) pC.veRaw qShift)
-        (mkSlotMag (1 <<< 35) ((1 <<< 36) - 1) pC.veRaw qShift) pC.evVal
-        (stepSignedVal (mkSlotSign (1 <<< 35) ((1 <<< 36) - 1) pB.veRaw qShift)
-          (mkSlotMag (1 <<< 35) ((1 <<< 36) - 1) pB.veRaw qShift) pB.evVal
-          (stepSignedVal (mkSlotSign (1 <<< 35) ((1 <<< 36) - 1) pA.veRaw qShift)
-            (mkSlotMag (1 <<< 35) ((1 <<< 36) - 1) pA.veRaw qShift) pA.evVal acc)))) = _
-  rw [stepSignedVal_slot_eq, stepSignedVal_slot_eq, stepSignedVal_slot_eq, stepSignedVal_slot_eq]
-  apply congrArg (foldCoordEvOne (1 <<< 35) ((1 <<< 36) - 1) qShift rest)
+    (hacc : 4 * (bHalf * cap) ≤ acc) :
+    foldCoordEvOne bHalf mSlot qShift (pA :: pB :: pC :: pD :: rest) acc =
+      foldCoordEvOne bHalf mSlot qShift rest
+        ((acc + quadPosEv bHalf mSlot qShift pA pB pC pD) - quadNegEv bHalf mSlot qShift pA pB pC pD) := by
+  rw [singleEv_eq, singleEv_eq, singleEv_eq, singleEv_eq]
+  apply congrArg (foldCoordEvOne bHalf mSlot qShift rest)
   unfold quadPosEv quadNegEv
   refine add_sub_chain_four _ _ _ _ _ _ _ _ _ (Nat.le_trans ?_ hacc)
   exact sum_four_flat_le
-    (negSlot_mul_le (1 <<< 35) _ pA.evVal cap hA)
-    (negSlot_mul_le (1 <<< 35) _ pB.evVal cap hB)
-    (negSlot_mul_le (1 <<< 35) _ pC.evVal cap hC)
-    (negSlot_mul_le (1 <<< 35) _ pD.evVal cap hD)
+    (negSlot_mul_le bHalf _ pA.evVal cap hA)
+    (negSlot_mul_le bHalf _ pB.evVal cap hB)
+    (negSlot_mul_le bHalf _ pC.evVal cap hC)
+    (negSlot_mul_le bHalf _ pD.evVal cap hD)
 
-private theorem quadOd_eq {cap : Nat} (qShift : Nat)
+private theorem quadOd_eq {cap : Nat} (bHalf mSlot qShift : Nat)
     (pA pB pC pD : StagePairRecord) (rest : List StagePairRecord) (acc : Nat)
     (hA : pA.odVal ≤ cap) (hB : pB.odVal ≤ cap) (hC : pC.odVal ≤ cap) (hD : pD.odVal ≤ cap)
-    (hacc : 4 * ((1 <<< 35) * cap) ≤ acc) :
-    foldCoordOdOne (1 <<< 35) ((1 <<< 36) - 1) qShift (pA :: pB :: pC :: pD :: rest) acc =
-      foldCoordOdOne (1 <<< 35) ((1 <<< 36) - 1) qShift rest
-        ((acc + quadPosOd qShift pA pB pC pD) - quadNegOd qShift pA pB pC pD) := by
-  conv_lhs => unfold foldCoordOdOne; unfold foldCoordOdOne; unfold foldCoordOdOne; unfold foldCoordOdOne
-  elim_nat_strict
-  simp only [ natRec_const_zero, letPrimNat_eval, prim_add, prim_sub, prim_mul, prim_zero]
-  change foldCoordOdOne (1 <<< 35) ((1 <<< 36) - 1) qShift rest
-    (stepSignedVal (mkSlotSign (1 <<< 35) ((1 <<< 36) - 1) pD.voRaw qShift)
-      (mkSlotMag (1 <<< 35) ((1 <<< 36) - 1) pD.voRaw qShift) pD.odVal
-      (stepSignedVal (mkSlotSign (1 <<< 35) ((1 <<< 36) - 1) pC.voRaw qShift)
-        (mkSlotMag (1 <<< 35) ((1 <<< 36) - 1) pC.voRaw qShift) pC.odVal
-        (stepSignedVal (mkSlotSign (1 <<< 35) ((1 <<< 36) - 1) pB.voRaw qShift)
-          (mkSlotMag (1 <<< 35) ((1 <<< 36) - 1) pB.voRaw qShift) pB.odVal
-          (stepSignedVal (mkSlotSign (1 <<< 35) ((1 <<< 36) - 1) pA.voRaw qShift)
-            (mkSlotMag (1 <<< 35) ((1 <<< 36) - 1) pA.voRaw qShift) pA.odVal acc)))) = _
-  rw [stepSignedVal_slot_eq, stepSignedVal_slot_eq, stepSignedVal_slot_eq, stepSignedVal_slot_eq]
-  apply congrArg (foldCoordOdOne (1 <<< 35) ((1 <<< 36) - 1) qShift rest)
+    (hacc : 4 * (bHalf * cap) ≤ acc) :
+    foldCoordOdOne bHalf mSlot qShift (pA :: pB :: pC :: pD :: rest) acc =
+      foldCoordOdOne bHalf mSlot qShift rest
+        ((acc + quadPosOd bHalf mSlot qShift pA pB pC pD) - quadNegOd bHalf mSlot qShift pA pB pC pD) := by
+  rw [singleOd_eq, singleOd_eq, singleOd_eq, singleOd_eq]
+  apply congrArg (foldCoordOdOne bHalf mSlot qShift rest)
   unfold quadPosOd quadNegOd
   refine add_sub_chain_four _ _ _ _ _ _ _ _ _ (Nat.le_trans ?_ hacc)
   exact sum_four_flat_le
-    (negSlot_mul_le (1 <<< 35) _ pA.odVal cap hA)
-    (negSlot_mul_le (1 <<< 35) _ pB.odVal cap hB)
-    (negSlot_mul_le (1 <<< 35) _ pC.odVal cap hC)
-    (negSlot_mul_le (1 <<< 35) _ pD.odVal cap hD)
+    (negSlot_mul_le bHalf _ pA.odVal cap hA)
+    (negSlot_mul_le bHalf _ pB.odVal cap hB)
+    (negSlot_mul_le bHalf _ pC.odVal cap hC)
+    (negSlot_mul_le bHalf _ pD.odVal cap hD)
 
-private theorem quadNegEv_le {cap : Nat} (qShift : Nat)
+private theorem quadNegEv_le {cap : Nat} (bHalf mSlot qShift : Nat)
     (pA pB pC pD : StagePairRecord)
     (hA : pA.evVal ≤ cap) (hB : pB.evVal ≤ cap) (hC : pC.evVal ≤ cap) (hD : pD.evVal ≤ cap) :
-    quadNegEv qShift pA pB pC pD ≤ 4 * ((1 <<< 35) * cap) :=
+    quadNegEv bHalf mSlot qShift pA pB pC pD ≤ 4 * (bHalf * cap) :=
   sum_four_le
-    (negSlot_mul_le (1 <<< 35) _ pA.evVal cap hA)
-    (negSlot_mul_le (1 <<< 35) _ pB.evVal cap hB)
-    (negSlot_mul_le (1 <<< 35) _ pC.evVal cap hC)
-    (negSlot_mul_le (1 <<< 35) _ pD.evVal cap hD)
+    (negSlot_mul_le bHalf _ pA.evVal cap hA)
+    (negSlot_mul_le bHalf _ pB.evVal cap hB)
+    (negSlot_mul_le bHalf _ pC.evVal cap hC)
+    (negSlot_mul_le bHalf _ pD.evVal cap hD)
 
-private theorem quadNegOd_le {cap : Nat} (qShift : Nat)
+private theorem quadNegOd_le {cap : Nat} (bHalf mSlot qShift : Nat)
     (pA pB pC pD : StagePairRecord)
     (hA : pA.odVal ≤ cap) (hB : pB.odVal ≤ cap) (hC : pC.odVal ≤ cap) (hD : pD.odVal ≤ cap) :
-    quadNegOd qShift pA pB pC pD ≤ 4 * ((1 <<< 35) * cap) :=
+    quadNegOd bHalf mSlot qShift pA pB pC pD ≤ 4 * (bHalf * cap) :=
   sum_four_le
-    (negSlot_mul_le (1 <<< 35) _ pA.odVal cap hA)
-    (negSlot_mul_le (1 <<< 35) _ pB.odVal cap hB)
-    (negSlot_mul_le (1 <<< 35) _ pC.odVal cap hC)
-    (negSlot_mul_le (1 <<< 35) _ pD.odVal cap hD)
+    (negSlot_mul_le bHalf _ pA.odVal cap hA)
+    (negSlot_mul_le bHalf _ pB.odVal cap hB)
+    (negSlot_mul_le bHalf _ pC.odVal cap hC)
+    (negSlot_mul_le bHalf _ pD.odVal cap hD)
 
-private theorem foldCoordEvChunked_step (fuel qShift : Nat)
+private theorem foldCoordEvChunked_step (fuel bHalf mSlot qShift : Nat)
     (pAA pAB pAC pAD pBA pBB pBC pBD pCA pCB pCC pCD pDA pDB pDC pDD : StagePairRecord)
     (rest : List StagePairRecord) (acc : Nat) :
-    foldCoordEvChunked (fuel + 1) (1 <<< 35) ((1 <<< 36) - 1) qShift
+    foldCoordEvChunked (fuel + 1) bHalf mSlot qShift
       (pAA :: pAB :: pAC :: pAD :: pBA :: pBB :: pBC :: pBD ::
        pCA :: pCB :: pCC :: pCD :: pDA :: pDB :: pDC :: pDD :: rest) acc =
-    foldCoordEvChunked fuel (1 <<< 35) ((1 <<< 36) - 1) qShift rest
+    foldCoordEvChunked fuel bHalf mSlot qShift rest
       ((acc +
-        (((quadPosEv qShift pAA pAB pAC pAD + quadPosEv qShift pBA pBB pBC pBD) +
-          quadPosEv qShift pCA pCB pCC pCD) + quadPosEv qShift pDA pDB pDC pDD)) -
-       (((quadNegEv qShift pAA pAB pAC pAD + quadNegEv qShift pBA pBB pBC pBD) +
-          quadNegEv qShift pCA pCB pCC pCD) + quadNegEv qShift pDA pDB pDC pDD)) := by
-  change foldCoordEvChunkedMatch (1 <<< 35) ((1 <<< 36) - 1) qShift
-    (foldCoordEvChunked fuel (1 <<< 35) ((1 <<< 36) - 1) qShift)
-    (foldCoordEvOne (1 <<< 35) ((1 <<< 36) - 1) qShift)
+        (((quadPosEv bHalf mSlot qShift pAA pAB pAC pAD + quadPosEv bHalf mSlot qShift pBA pBB pBC pBD) +
+          quadPosEv bHalf mSlot qShift pCA pCB pCC pCD) + quadPosEv bHalf mSlot qShift pDA pDB pDC pDD)) -
+       (((quadNegEv bHalf mSlot qShift pAA pAB pAC pAD + quadNegEv bHalf mSlot qShift pBA pBB pBC pBD) +
+          quadNegEv bHalf mSlot qShift pCA pCB pCC pCD) + quadNegEv bHalf mSlot qShift pDA pDB pDC pDD)) := by
+  change foldCoordEvChunkedMatch bHalf mSlot qShift
+    (foldCoordEvChunked fuel bHalf mSlot qShift)
+    (foldCoordEvOne bHalf mSlot qShift)
     (pAA :: pAB :: pAC :: pAD :: pBA :: pBB :: pBC :: pBD ::
      pCA :: pCB :: pCC :: pCD :: pDA :: pDB :: pDC :: pDD :: rest) acc = _
   conv_lhs => delta foldCoordEvChunkedMatch withQuadStagePairs; dsimp only []
-  elim_nat_strict
-  apply congrArg (foldCoordEvChunked fuel (1 <<< 35) ((1 <<< 36) - 1) qShift rest)
+  rw [natRec_const_zero]
+  apply congrArg (foldCoordEvChunked fuel bHalf mSlot qShift rest)
   unfold quadPosEv quadNegEv
-  simp only [prim_add, prim_sub, prim_mul, prim_land, prim_shl, prim_shr]
+  simp only [prim_add, prim_sub, prim_mul]
 
-private theorem foldCoordOdChunked_step (fuel qShift : Nat)
+private theorem foldCoordOdChunked_step (fuel bHalf mSlot qShift : Nat)
     (pAA pAB pAC pAD pBA pBB pBC pBD pCA pCB pCC pCD pDA pDB pDC pDD : StagePairRecord)
     (rest : List StagePairRecord) (acc : Nat) :
-    foldCoordOdChunked (fuel + 1) (1 <<< 35) ((1 <<< 36) - 1) qShift
+    foldCoordOdChunked (fuel + 1) bHalf mSlot qShift
       (pAA :: pAB :: pAC :: pAD :: pBA :: pBB :: pBC :: pBD ::
        pCA :: pCB :: pCC :: pCD :: pDA :: pDB :: pDC :: pDD :: rest) acc =
-    foldCoordOdChunked fuel (1 <<< 35) ((1 <<< 36) - 1) qShift rest
+    foldCoordOdChunked fuel bHalf mSlot qShift rest
       ((acc +
-        (((quadPosOd qShift pAA pAB pAC pAD + quadPosOd qShift pBA pBB pBC pBD) +
-          quadPosOd qShift pCA pCB pCC pCD) + quadPosOd qShift pDA pDB pDC pDD)) -
-       (((quadNegOd qShift pAA pAB pAC pAD + quadNegOd qShift pBA pBB pBC pBD) +
-          quadNegOd qShift pCA pCB pCC pCD) + quadNegOd qShift pDA pDB pDC pDD)) := by
-  change foldCoordOdChunkedMatch (1 <<< 35) ((1 <<< 36) - 1) qShift
-    (foldCoordOdChunked fuel (1 <<< 35) ((1 <<< 36) - 1) qShift)
-    (foldCoordOdOne (1 <<< 35) ((1 <<< 36) - 1) qShift)
+        (((quadPosOd bHalf mSlot qShift pAA pAB pAC pAD + quadPosOd bHalf mSlot qShift pBA pBB pBC pBD) +
+          quadPosOd bHalf mSlot qShift pCA pCB pCC pCD) + quadPosOd bHalf mSlot qShift pDA pDB pDC pDD)) -
+       (((quadNegOd bHalf mSlot qShift pAA pAB pAC pAD + quadNegOd bHalf mSlot qShift pBA pBB pBC pBD) +
+          quadNegOd bHalf mSlot qShift pCA pCB pCC pCD) + quadNegOd bHalf mSlot qShift pDA pDB pDC pDD)) := by
+  change foldCoordOdChunkedMatch bHalf mSlot qShift
+    (foldCoordOdChunked fuel bHalf mSlot qShift)
+    (foldCoordOdOne bHalf mSlot qShift)
     (pAA :: pAB :: pAC :: pAD :: pBA :: pBB :: pBC :: pBD ::
      pCA :: pCB :: pCC :: pCD :: pDA :: pDB :: pDC :: pDD :: rest) acc = _
   conv_lhs => delta foldCoordOdChunkedMatch withQuadStagePairs; dsimp only []
-  elim_nat_strict
-  apply congrArg (foldCoordOdChunked fuel (1 <<< 35) ((1 <<< 36) - 1) qShift rest)
+  rw [natRec_const_zero]
+  apply congrArg (foldCoordOdChunked fuel bHalf mSlot qShift rest)
   unfold quadPosOd quadNegOd
-  simp only [prim_add, prim_sub, prim_mul, prim_land, prim_shl, prim_shr]
+  simp only [prim_add, prim_sub, prim_mul]
 
 private theorem foldCoordEvChunkedMatch_short (bHalf mSlot qShift : Nat)
     (onChunk onShort : List StagePairRecord → Nat → Nat)
@@ -1651,12 +1400,12 @@ private theorem pop16_or_lt (xs : List StagePairRecord) :
   | cons a16 rest =>
       exact Or.inr ⟨a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11, a12, a13, a14, a15, a16, rest, rfl⟩
 
-private theorem foldCoordEvChunked_eq {cap : Nat} (qShift : Nat) :
+private theorem foldCoordEvChunked_eq {cap : Nat} (bHalf mSlot qShift : Nat) :
     ∀ (fuel : Nat) (ps : List StagePairRecord) (acc : Nat),
       PairsBounded cap ps →
-      ps.length * ((1 <<< 35) * cap) ≤ acc →
-      foldCoordEvChunked fuel (1 <<< 35) ((1 <<< 36) - 1) qShift ps acc =
-        foldCoordEvOne (1 <<< 35) ((1 <<< 36) - 1) qShift ps acc := by
+      ps.length * (bHalf * cap) ≤ acc →
+      foldCoordEvChunked fuel bHalf mSlot qShift ps acc =
+        foldCoordEvOne bHalf mSlot qShift ps acc := by
   intro fuel
   induction fuel with
   | zero =>
@@ -1665,9 +1414,9 @@ private theorem foldCoordEvChunked_eq {cap : Nat} (qShift : Nat) :
   | succ fuel ih =>
       intro ps acc hbd hacc
       rcases pop16_or_lt ps with hlt | ⟨pAA, pAB, pAC, pAD, pBA, pBB, pBC, pBD, pCA, pCB, pCC, pCD, pDA, pDB, pDC, pDD, rest, rfl⟩
-      · exact foldCoordEvChunkedMatch_short (1 <<< 35) ((1 <<< 36) - 1) qShift
-          (foldCoordEvChunked fuel (1 <<< 35) ((1 <<< 36) - 1) qShift)
-          (foldCoordEvOne (1 <<< 35) ((1 <<< 36) - 1) qShift) ps acc hlt
+      · exact foldCoordEvChunkedMatch_short bHalf mSlot qShift
+          (foldCoordEvChunked fuel bHalf mSlot qShift)
+          (foldCoordEvOne bHalf mSlot qShift) ps acc hlt
       · rcases hbd with ⟨hAA, _, hbd⟩; rcases hbd with ⟨hAB, _, hbd⟩
         rcases hbd with ⟨hAC, _, hbd⟩; rcases hbd with ⟨hAD, _, hbd⟩
         rcases hbd with ⟨hBA, _, hbd⟩; rcases hbd with ⟨hBB, _, hbd⟩
@@ -1676,28 +1425,28 @@ private theorem foldCoordEvChunked_eq {cap : Nat} (qShift : Nat) :
         rcases hbd with ⟨hCC, _, hbd⟩; rcases hbd with ⟨hCD, _, hbd⟩
         rcases hbd with ⟨hDA, _, hbd⟩; rcases hbd with ⟨hDB, _, hbd⟩
         rcases hbd with ⟨hDC, _, hbd⟩; rcases hbd with ⟨hDD, _, hrest⟩
-        have hmulChunk : rest.length * ((1 <<< 35) * cap) + 16 * ((1 <<< 35) * cap) ≤ acc := by
+        have hmulChunk : rest.length * (bHalf * cap) + 16 * (bHalf * cap) ≤ acc := by
           rw [← Nat.add_mul]; simpa [List.length_cons] using hacc
-        have nQZero := quadNegEv_le qShift pAA pAB pAC pAD hAA hAB hAC hAD
-        have nQOne := quadNegEv_le qShift pBA pBB pBC pBD hBA hBB hBC hBD
-        have nQTwo := quadNegEv_le qShift pCA pCB pCC pCD hCA hCB hCC hCD
-        have nQThree := quadNegEv_le qShift pDA pDB pDC pDD hDA hDB hDC hDD
+        have nQZero := quadNegEv_le bHalf mSlot qShift pAA pAB pAC pAD hAA hAB hAC hAD
+        have nQOne := quadNegEv_le bHalf mSlot qShift pBA pBB pBC pBD hBA hBB hBC hBD
+        have nQTwo := quadNegEv_le bHalf mSlot qShift pCA pCB pCC pCD hCA hCB hCC hCD
+        have nQThree := quadNegEv_le bHalf mSlot qShift pDA pDB pDC pDD hDA hDB hDC hDD
         rw [foldCoordEvChunked_step]
-        rw [quadEv_eq qShift pAA pAB pAC pAD _ acc hAA hAB hAC hAD (by omega)]
-        rw [quadEv_eq qShift pBA pBB pBC pBD _ _ hBA hBB hBC hBD (by omega),
+        rw [quadEv_eq bHalf mSlot qShift pAA pAB pAC pAD _ acc hAA hAB hAC hAD (by omega)]
+        rw [quadEv_eq bHalf mSlot qShift pBA pBB pBC pBD _ _ hBA hBB hBC hBD (by omega),
             add_sub_chain_two _ _ _ _ _ (by omega)]
-        rw [quadEv_eq qShift pCA pCB pCC pCD _ _ hCA hCB hCC hCD (by omega),
+        rw [quadEv_eq bHalf mSlot qShift pCA pCB pCC pCD _ _ hCA hCB hCC hCD (by omega),
             add_sub_chain_two _ _ _ _ _ (by omega)]
-        rw [quadEv_eq qShift pDA pDB pDC pDD rest _ hDA hDB hDC hDD (by omega),
+        rw [quadEv_eq bHalf mSlot qShift pDA pDB pDC pDD rest _ hDA hDB hDC hDD (by omega),
             add_sub_chain_two _ _ _ _ _ (by omega)]
         exact ih rest _ hrest (by omega)
 
-private theorem foldCoordOdChunked_eq {cap : Nat} (qShift : Nat) :
+private theorem foldCoordOdChunked_eq {cap : Nat} (bHalf mSlot qShift : Nat) :
     ∀ (fuel : Nat) (ps : List StagePairRecord) (acc : Nat),
       PairsBounded cap ps →
-      ps.length * ((1 <<< 35) * cap) ≤ acc →
-      foldCoordOdChunked fuel (1 <<< 35) ((1 <<< 36) - 1) qShift ps acc =
-        foldCoordOdOne (1 <<< 35) ((1 <<< 36) - 1) qShift ps acc := by
+      ps.length * (bHalf * cap) ≤ acc →
+      foldCoordOdChunked fuel bHalf mSlot qShift ps acc =
+        foldCoordOdOne bHalf mSlot qShift ps acc := by
   intro fuel
   induction fuel with
   | zero =>
@@ -1706,9 +1455,9 @@ private theorem foldCoordOdChunked_eq {cap : Nat} (qShift : Nat) :
   | succ fuel ih =>
       intro ps acc hbd hacc
       rcases pop16_or_lt ps with hlt | ⟨pAA, pAB, pAC, pAD, pBA, pBB, pBC, pBD, pCA, pCB, pCC, pCD, pDA, pDB, pDC, pDD, rest, rfl⟩
-      · exact foldCoordOdChunkedMatch_short (1 <<< 35) ((1 <<< 36) - 1) qShift
-          (foldCoordOdChunked fuel (1 <<< 35) ((1 <<< 36) - 1) qShift)
-          (foldCoordOdOne (1 <<< 35) ((1 <<< 36) - 1) qShift) ps acc hlt
+      · exact foldCoordOdChunkedMatch_short bHalf mSlot qShift
+          (foldCoordOdChunked fuel bHalf mSlot qShift)
+          (foldCoordOdOne bHalf mSlot qShift) ps acc hlt
       · rcases hbd with ⟨_, hAA, hbd⟩; rcases hbd with ⟨_, hAB, hbd⟩
         rcases hbd with ⟨_, hAC, hbd⟩; rcases hbd with ⟨_, hAD, hbd⟩
         rcases hbd with ⟨_, hBA, hbd⟩; rcases hbd with ⟨_, hBB, hbd⟩
@@ -1717,19 +1466,19 @@ private theorem foldCoordOdChunked_eq {cap : Nat} (qShift : Nat) :
         rcases hbd with ⟨_, hCC, hbd⟩; rcases hbd with ⟨_, hCD, hbd⟩
         rcases hbd with ⟨_, hDA, hbd⟩; rcases hbd with ⟨_, hDB, hbd⟩
         rcases hbd with ⟨_, hDC, hbd⟩; rcases hbd with ⟨_, hDD, hrest⟩
-        have hmulChunk : rest.length * ((1 <<< 35) * cap) + 16 * ((1 <<< 35) * cap) ≤ acc := by
+        have hmulChunk : rest.length * (bHalf * cap) + 16 * (bHalf * cap) ≤ acc := by
           rw [← Nat.add_mul]; simpa [List.length_cons] using hacc
-        have nQZero := quadNegOd_le qShift pAA pAB pAC pAD hAA hAB hAC hAD
-        have nQOne := quadNegOd_le qShift pBA pBB pBC pBD hBA hBB hBC hBD
-        have nQTwo := quadNegOd_le qShift pCA pCB pCC pCD hCA hCB hCC hCD
-        have nQThree := quadNegOd_le qShift pDA pDB pDC pDD hDA hDB hDC hDD
+        have nQZero := quadNegOd_le bHalf mSlot qShift pAA pAB pAC pAD hAA hAB hAC hAD
+        have nQOne := quadNegOd_le bHalf mSlot qShift pBA pBB pBC pBD hBA hBB hBC hBD
+        have nQTwo := quadNegOd_le bHalf mSlot qShift pCA pCB pCC pCD hCA hCB hCC hCD
+        have nQThree := quadNegOd_le bHalf mSlot qShift pDA pDB pDC pDD hDA hDB hDC hDD
         rw [foldCoordOdChunked_step]
-        rw [quadOd_eq qShift pAA pAB pAC pAD _ acc hAA hAB hAC hAD (by omega)]
-        rw [quadOd_eq qShift pBA pBB pBC pBD _ _ hBA hBB hBC hBD (by omega),
+        rw [quadOd_eq bHalf mSlot qShift pAA pAB pAC pAD _ acc hAA hAB hAC hAD (by omega)]
+        rw [quadOd_eq bHalf mSlot qShift pBA pBB pBC pBD _ _ hBA hBB hBC hBD (by omega),
             add_sub_chain_two _ _ _ _ _ (by omega)]
-        rw [quadOd_eq qShift pCA pCB pCC pCD _ _ hCA hCB hCC hCD (by omega),
+        rw [quadOd_eq bHalf mSlot qShift pCA pCB pCC pCD _ _ hCA hCB hCC hCD (by omega),
             add_sub_chain_two _ _ _ _ _ (by omega)]
-        rw [quadOd_eq qShift pDA pDB pDC pDD rest _ hDA hDB hDC hDD (by omega),
+        rw [quadOd_eq bHalf mSlot qShift pDA pDB pDC pDD rest _ hDA hDB hDC hDD (by omega),
             add_sub_chain_two _ _ _ _ _ (by omega)]
         exact ih rest _ hrest (by omega)
 
@@ -1744,7 +1493,7 @@ theorem foldCoordEvChecked_eq {cap : Nat} (qShift initSlack : Nat)
   · have hlen : ps.length ≤ 1024 := withinPairCap_imp 1024 ps hcap
     have hmul : ps.length * ((1 <<< 35) * cap) ≤ initSlack :=
       Nat.le_trans (Nat.mul_le_mul_right ((1 <<< 35) * cap) hlen) hslack
-    exact foldCoordEvChunked_eq qShift 64 ps initSlack hbd hmul
+    exact foldCoordEvChunked_eq (1 <<< 35) ((1 <<< 36) - 1) qShift 64 ps initSlack hbd hmul
 
 theorem foldCoordOdChecked_eq {cap : Nat} (qShift initSlack : Nat)
     (ps : List StagePairRecord) (hbd : PairsBounded cap ps)
@@ -1757,6 +1506,6 @@ theorem foldCoordOdChecked_eq {cap : Nat} (qShift initSlack : Nat)
   · have hlen : ps.length ≤ 1024 := withinPairCap_imp 1024 ps hcap
     have hmul : ps.length * ((1 <<< 35) * cap) ≤ initSlack :=
       Nat.le_trans (Nat.mul_le_mul_right ((1 <<< 35) * cap) hlen) hslack
-    exact foldCoordOdChunked_eq qShift 64 ps initSlack hbd hmul
+    exact foldCoordOdChunked_eq (1 <<< 35) ((1 <<< 36) - 1) qShift 64 ps initSlack hbd hmul
 
 end TruthMines.RealGrothendieckConstant

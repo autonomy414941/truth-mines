@@ -3502,7 +3502,7 @@ lemma mkMiniBandCtx_eq {α : Type} (k : MiniBandCtx128 → α) :
   generalize repLimbMaskStrict 1472 128 ((1 <<< 96) - 1) = keepHi
   generalize repLimbMaskStrict 1472 128 (1 <<< 94) = bHi
   generalize repLimbMaskStrict 41 128 (1 <<< 126) = bPeng
-  rcases packTreeConsume 128 (1 <<< 126) 6 mkPengQ1Scaled54 with ⟨uPeng, _, _⟩
+  generalize ((1 <<< 128) - 1) = lMask; generalize (packTreeConsume 128 (1 <<< 126) 6 mkPengQ1Scaled54).1 = uPeng
   elim_nat_strict_sound
   rfl
 
@@ -3558,7 +3558,7 @@ lemma canonicalCtx_fields :
     generalize repLimbMaskStrict 1472 128 ((1 <<< 96) - 1) = keepHi
     generalize repLimbMaskStrict 1472 128 (1 <<< 94) = bHi
     generalize repLimbMaskStrict 41 128 (1 <<< 126) = bPeng
-    rcases packTreeConsume 128 (1 <<< 126) 6 mkPengQ1Scaled54 with ⟨uPeng, _, _⟩
+    generalize ((1 <<< 128) - 1) = lMask; generalize (packTreeConsume 128 (1 <<< 126) 6 mkPengQ1Scaled54).1 = uPeng
     elim_nat_strict_sound
     rfl
   rw [hctx_def]
@@ -3786,7 +3786,6 @@ lemma innerPairs_sound {nA : ℕ} {colA : Col128} (hcolA : ColSpec nA colA) :
         canonicalCtx_fields
       unfold innerPairs128
       elim_nat_strict_sound
-      simp only [vecEta_eq]
       -- 1) `aS` and `dS` pack `hadEvenIntSeq nA nStart` and `hadOddIntSeq nA nStart`:
       have haS_raw := hadamardBitSlice_sound (innerEvenInt nA) (innerEvenInt nStart)
         (fun r hr => (abs_innerInt_le hnA_lt hr).1)

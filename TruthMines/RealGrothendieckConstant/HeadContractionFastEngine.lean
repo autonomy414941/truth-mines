@@ -1288,7 +1288,7 @@ def mkMiniBandCtx128CPS {α : Type} (k : MiniBandCtx128 → α) : α :=
   letStrict addAfter54_128 := mod128 - repLimbMaskStrict 1472 128 (1 <<< 72) ;
   letStrict keep96_128 := repLimbMaskStrict 1472 128 ((1 <<< 96) - 1) ;
   letStrict addAfter32_128 := mod128 - repLimbMaskStrict 1472 128 (1 <<< 94) ;
-  let (u41, _, _) := packTreeConsume 128 (1 <<< 126) 6 mkPengQ1Scaled54
+  let u41 := (packTreeConsume 128 (1 <<< 126) 6 mkPengQ1Scaled54).1
   letStrict q1Packed41_128 := (u41 + mod128 - repLimbMaskStrict 41 128 (1 <<< 126)) &&& mask128 ;
   k { sub35To33 := sub35To33, one128 := one128, limbMask128 := limbMask128,
       mod128 := mod128, mask128 := mask128, initSlack128 := initSlack128,
@@ -1319,31 +1319,27 @@ def innerPairs128 (ctx : MiniBandCtx128) :
       let b128 := ctx.bias128Full
       let kp74 := ctx.keep74_128
       let ad54 := ctx.addAfter54_128
-      letStrict accUe0 := ((he2 &&& me33) <<< 1) + (he2 &&& me32) ;
+      let accUe0 := ((he2 &&& me33) <<< 1) + (he2 &&& me32)
       let prodUe := bitSlice4Strict meQ he2 accUe0
-      letStrict aS := (((((prodUe + ctx.hadOffset128 - ((he1 + he2) <<< 33)) >>> 10) &&& ctx.keep118_128) + ctx.negBias116_128) &&& m128) ;
-      letStrict accUo0 := ((ho2 &&& mo33) <<< 1) + (ho2 &&& mo32) ;
+      let aS := (((((prodUe + ctx.hadOffset128 - ((he1 + he2) <<< 33)) >>> 10) &&& ctx.keep118_128) + ctx.negBias116_128) &&& m128)
+      let accUo0 := ((ho2 &&& mo33) <<< 1) + (ho2 &&& mo32)
       let prodUo := bitSlice4Strict moQ ho2 accUo0
-      letStrict dS := (((((prodUo + ctx.hadOffset128 - ((ho1 + ho2) <<< 33)) >>> 10) &&& ctx.keep118_128) + ctx.negBias116_128) &&& m128) ;
-      letStrict a2 := (((((((aS * aS) &&& m128) + b128) &&& m128) >>> 54) &&& kp74) + ad54) &&& m128 ;
-      letStrict d2 := (((((((dS * dS) &&& m128) + b128) &&& m128) >>> 54) &&& kp74) + ad54) &&& m128 ;
-      letStrict ad := (((((((aS * dS) &&& m128) + b128) &&& m128) >>> 54) &&& kp74) + ad54) &&& m128 ;
-      letStrict uD2 := (d2 <<< 128) &&& m128 ;
-      letStrict sumAD := (a2 + uD2) &&& m128 ;
+      let dS := (((((prodUo + ctx.hadOffset128 - ((ho1 + ho2) <<< 33)) >>> 10) &&& ctx.keep118_128) + ctx.negBias116_128) &&& m128)
+      let a2 := (((((((aS * aS) &&& m128) + b128) &&& m128) >>> 54) &&& kp74) + ad54) &&& m128
+      let d2 := (((((((dS * dS) &&& m128) + b128) &&& m128) >>> 54) &&& kp74) + ad54) &&& m128
+      let ad := (((((((aS * dS) &&& m128) + b128) &&& m128) >>> 54) &&& kp74) + ad54) &&& m128
+      let uD2 := (d2 <<< 128) &&& m128
+      let sumAD := (a2 + uD2) &&& m128
       let shFactor := ifB isDiag then 2 else 3
       let adSumShift := ((ad * sumAD) &&& m128) <<< shFactor
-      letStrict mEv := ((((((adSumShift &&& m128) + b128) &&& m128) >>> 54) &&& kp74) + ad54) &&& m128 ;
+      let mEv := ((((((adSumShift &&& m128) + b128) &&& m128) >>> 54) &&& kp74) + ad54) &&& m128
       let s2 := (sumAD * sumAD) &&& m128
       let p2 := (a2 * uD2) &&& m128
       let modRaw := ifB isDiag then (s2 + (p2 <<< 2)) else ((s2 <<< 1) + (p2 <<< 3))
-      letStrict mOd := ((((((modRaw &&& m128) + b128) &&& m128) >>> 54) &&& kp74) + ad54) &&& m128 ;
-      match addVec104 mEv veW2 tE with
-      | .mk e0 e1 e2 e3 e4 e5 e6 e7 e8 e9 e10 e11 e12 =>
-        match addVec104 mOd voW2 tO with
-        | .mk o0 o1 o2 o3 o4 o5 o6 o7 o8 o9 o10 o11 o12 =>
-          innerPairs128 ctx false he1 me33 me32 meQ ho1 mo33 mo32 moQ rest
-            (.mk e0 e1 e2 e3 e4 e5 e6 e7 e8 e9 e10 e11 e12)
-            (.mk o0 o1 o2 o3 o4 o5 o6 o7 o8 o9 o10 o11 o12)
+      let mOd := ((((((modRaw &&& m128) + b128) &&& m128) >>> 54) &&& kp74) + ad54) &&& m128
+      innerPairs128 ctx false he1 me33 me32 meQ ho1 mo33 mo32 moQ rest
+        (addVec104 mEv veW2 tE)
+        (addVec104 mOd voW2 tO)
 
 def buildRows128 (ctx : MiniBandCtx128) :
     Nat → List Col128 → List RowResult128 → (List RowResult128 → Nat) → Nat
