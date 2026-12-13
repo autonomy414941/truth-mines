@@ -1,0 +1,76 @@
+module
+
+public import TruthMines.SumFreeSequenceReciprocalSum.GlobalSliceChecker
+public import TruthMines.SumFreeSequenceReciprocalSum.GlobalTemplates1
+public import TruthMines.SumFreeSequenceReciprocalSum.GlobalTemplates2
+public import TruthMines.SumFreeSequenceReciprocalSum.GlobalTemplates3
+public import TruthMines.SumFreeSequenceReciprocalSum.GlobalTemplates4
+public import TruthMines.SumFreeSequenceReciprocalSum.GlobalTemplates5
+public import TruthMines.SumFreeSequenceReciprocalSum.GlobalTemplates6
+public import TruthMines.SumFreeSequenceReciprocalSum.GlobalTemplates7
+public import TruthMines.SumFreeSequenceReciprocalSum.GlobalTemplates8
+public import TruthMines.SumFreeSequenceReciprocalSum.GlobalTemplates9
+public import TruthMines.SumFreeSequenceReciprocalSum.GlobalTemplates10
+public import TruthMines.SumFreeSequenceReciprocalSum.GlobalTemplates11
+public import TruthMines.SumFreeSequenceReciprocalSum.GlobalTemplates12
+public import TruthMines.SumFreeSequenceReciprocalSum.GlobalTemplates13
+public import TruthMines.SumFreeSequenceReciprocalSum.GlobalTemplates14
+public import TruthMines.SumFreeSequenceReciprocalSum.GlobalTemplates15
+public import TruthMines.SumFreeSequenceReciprocalSum.GlobalTemplates16
+public import TruthMines.SumFreeSequenceReciprocalSum.GlobalTemplates17
+public import TruthMines.SumFreeSequenceReciprocalSum.GlobalTemplates18
+public import TruthMines.SumFreeSequenceReciprocalSum.GlobalTemplates19
+public import TruthMines.SumFreeSequenceReciprocalSum.GlobalTemplates20
+public import TruthMines.SumFreeSequenceReciprocalSum.GlobalTemplates21
+public import TruthMines.SumFreeSequenceReciprocalSum.GlobalTemplates22
+public import TruthMines.SumFreeSequenceReciprocalSum.GlobalTemplates23
+public import TruthMines.SumFreeSequenceReciprocalSum.GlobalTemplates24
+public import TruthMines.SumFreeSequenceReciprocalSum.GlobalTemplates25
+public import TruthMines.SumFreeSequenceReciprocalSum.GlobalTemplates26
+public import TruthMines.SumFreeSequenceReciprocalSum.GlobalTemplates27
+public import TruthMines.SumFreeSequenceReciprocalSum.GlobalTemplates28
+public import TruthMines.SumFreeSequenceReciprocalSum.GlobalTemplates29
+public import TruthMines.SumFreeSequenceReciprocalSum.GlobalTemplates30
+public import TruthMines.SumFreeSequenceReciprocalSum.GlobalTemplates31
+public import TruthMines.SumFreeSequenceReciprocalSum.GlobalTemplates32
+public import TruthMines.SumFreeSequenceReciprocalSum.GlobalTemplates33
+public import TruthMines.SumFreeSequenceReciprocalSum.GlobalTemplates34
+public import TruthMines.SumFreeSequenceReciprocalSum.GlobalTemplates35
+public import TruthMines.SumFreeSequenceReciprocalSum.GlobalTemplates36
+public import TruthMines.SumFreeSequenceReciprocalSum.GlobalTemplates37
+public import TruthMines.SumFreeSequenceReciprocalSum.GlobalTemplates38
+public import TruthMines.SumFreeSequenceReciprocalSum.GlobalTemplates39
+public import TruthMines.SumFreeSequenceReciprocalSum.GlobalTemplates40
+public import TruthMines.SumFreeSequenceReciprocalSum.GlobalTemplates41
+public import TruthMines.SumFreeSequenceReciprocalSum.GlobalTemplates42
+public import TruthMines.SumFreeSequenceReciprocalSum.GlobalTemplates43
+public import TruthMines.SumFreeSequenceReciprocalSum.GlobalTemplates44
+public import TruthMines.SumFreeSequenceReciprocalSum.GlobalTemplates45
+public import TruthMines.SumFreeSequenceReciprocalSum.GlobalTemplates46
+public import TruthMines.SumFreeSequenceReciprocalSum.GlobalTemplates47
+public import TruthMines.SumFreeSequenceReciprocalSum.GlobalTemplates48
+
+/-!
+# Combined Global Pareto Template Table (`2170` Verified Templates)
+-/
+
+@[expose] public section
+
+set_option autoImplicit false
+set_option maxRecDepth 100000
+
+namespace TruthMines.SumFreeSequenceReciprocalSum
+
+/-- Combined Pareto template specification table for Global (`2170` templates). -/
+def globalAllTmplSpecs : List TmplSpec :=
+  globalTmplSpecs1 ++ globalTmplSpecs2 ++ globalTmplSpecs3 ++ globalTmplSpecs4 ++ globalTmplSpecs5 ++ globalTmplSpecs6 ++ globalTmplSpecs7 ++ globalTmplSpecs8 ++ globalTmplSpecs9 ++ globalTmplSpecs10 ++ globalTmplSpecs11 ++ globalTmplSpecs12 ++ globalTmplSpecs13 ++ globalTmplSpecs14 ++ globalTmplSpecs15 ++ globalTmplSpecs16 ++ globalTmplSpecs17 ++ globalTmplSpecs18 ++ globalTmplSpecs19 ++ globalTmplSpecs20 ++ globalTmplSpecs21 ++ globalTmplSpecs22 ++ globalTmplSpecs23 ++ globalTmplSpecs24 ++ globalTmplSpecs25 ++ globalTmplSpecs26 ++ globalTmplSpecs27 ++ globalTmplSpecs28 ++ globalTmplSpecs29 ++ globalTmplSpecs30 ++ globalTmplSpecs31 ++ globalTmplSpecs32 ++ globalTmplSpecs33 ++ globalTmplSpecs34 ++ globalTmplSpecs35 ++ globalTmplSpecs36 ++ globalTmplSpecs37 ++ globalTmplSpecs38 ++ globalTmplSpecs39 ++ globalTmplSpecs40 ++ globalTmplSpecs41 ++ globalTmplSpecs42 ++ globalTmplSpecs43 ++ globalTmplSpecs44 ++ globalTmplSpecs45 ++ globalTmplSpecs46 ++ globalTmplSpecs47 ++ globalTmplSpecs48
+
+/-- Combined pure-kernel verification of all `2170` Global Pareto templates. -/
+theorem globalAllTmplSpecs_verified : AllTemplatesVerified globalAllTmplSpecs :=
+  (allTemplatesVerified_append (allTemplatesVerified_append (allTemplatesVerified_append (allTemplatesVerified_append (allTemplatesVerified_append (allTemplatesVerified_append (allTemplatesVerified_append (allTemplatesVerified_append (allTemplatesVerified_append (allTemplatesVerified_append (allTemplatesVerified_append (allTemplatesVerified_append (allTemplatesVerified_append (allTemplatesVerified_append (allTemplatesVerified_append (allTemplatesVerified_append (allTemplatesVerified_append (allTemplatesVerified_append (allTemplatesVerified_append (allTemplatesVerified_append (allTemplatesVerified_append (allTemplatesVerified_append (allTemplatesVerified_append (allTemplatesVerified_append (allTemplatesVerified_append (allTemplatesVerified_append (allTemplatesVerified_append (allTemplatesVerified_append (allTemplatesVerified_append (allTemplatesVerified_append (allTemplatesVerified_append (allTemplatesVerified_append (allTemplatesVerified_append (allTemplatesVerified_append (allTemplatesVerified_append (allTemplatesVerified_append (allTemplatesVerified_append (allTemplatesVerified_append (allTemplatesVerified_append (allTemplatesVerified_append (allTemplatesVerified_append (allTemplatesVerified_append (allTemplatesVerified_append (allTemplatesVerified_append (allTemplatesVerified_append (allTemplatesVerified_append (allTemplatesVerified_append globalTmplSpecs1_verified globalTmplSpecs2_verified) globalTmplSpecs3_verified) globalTmplSpecs4_verified) globalTmplSpecs5_verified) globalTmplSpecs6_verified) globalTmplSpecs7_verified) globalTmplSpecs8_verified) globalTmplSpecs9_verified) globalTmplSpecs10_verified) globalTmplSpecs11_verified) globalTmplSpecs12_verified) globalTmplSpecs13_verified) globalTmplSpecs14_verified) globalTmplSpecs15_verified) globalTmplSpecs16_verified) globalTmplSpecs17_verified) globalTmplSpecs18_verified) globalTmplSpecs19_verified) globalTmplSpecs20_verified) globalTmplSpecs21_verified) globalTmplSpecs22_verified) globalTmplSpecs23_verified) globalTmplSpecs24_verified) globalTmplSpecs25_verified) globalTmplSpecs26_verified) globalTmplSpecs27_verified) globalTmplSpecs28_verified) globalTmplSpecs29_verified) globalTmplSpecs30_verified) globalTmplSpecs31_verified) globalTmplSpecs32_verified) globalTmplSpecs33_verified) globalTmplSpecs34_verified) globalTmplSpecs35_verified) globalTmplSpecs36_verified) globalTmplSpecs37_verified) globalTmplSpecs38_verified) globalTmplSpecs39_verified) globalTmplSpecs40_verified) globalTmplSpecs41_verified) globalTmplSpecs42_verified) globalTmplSpecs43_verified) globalTmplSpecs44_verified) globalTmplSpecs45_verified) globalTmplSpecs46_verified) globalTmplSpecs47_verified) globalTmplSpecs48_verified)
+
+/-- Pre-built balanced binary lookup tree of all `2170` Global templates. -/
+def globalTmplBTree : TmplBTree :=
+  buildTmplBTree treeFuel16 globalAllTmplSpecs
+
+end TruthMines.SumFreeSequenceReciprocalSum
