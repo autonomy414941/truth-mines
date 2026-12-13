@@ -91,22 +91,28 @@ def massBeyond (μ : Measure (Space d)) (a : ℝ) := μ.real {x | a ≤ ‖x‖}
 
 def gap (μ ν : Measure (Space d)) (f : Space d → ℝ) := (∫ x, f x ∂μ) - ∫ x, f x ∂ν
 
+lemma integral_massBeyond (μ : Measure (Space d)) [IsProbabilityMeasure μ]
+    {M : ℝ} (hi : Integrable f μ)
+    (he : ∀ x, |f x| ≤ M) (hz : ∀ x, ‖x‖ < a → f x = 0) :
+    |∫ x, f x ∂μ| ≤ M * massBeyond μ a := by
+  let s := {x : Space d | a ≤ ‖x‖}
+  have hs : MeasurableSet s := measurableSet_le measurable_const (by fun_prop)
+  have h (x : Space d) : |f x| ≤ s.indicator (fun _ => M) x := by
+    by_cases hx : x ∈ s
+    · rw [indicator_of_mem hx]
+      exact he x
+    rw [indicator_of_notMem hx,hz _ (lt_of_not_ge hx),abs_zero]
+  refine (abs_integral_le_integral_abs ..).trans
+    ((integral_mono hi.abs ((integrable_const _).indicator hs) h).trans_eq ?_)
+  rw [integral_indicator_const _ hs,smul_eq_mul,mul_comm]
+  rfl
+
 private lemma error (μ : Measure (Space d)) [IsProbabilityMeasure μ]
     {G : Space d → ℝ} {M : ℝ} (hi : Integrable f μ) (hj : Integrable G μ)
     (he : ∀ x, |f x - G x| ≤ M) (hz : ∀ x, ‖x‖ < a → f x = G x) :
     |(∫ x, f x ∂μ) - ∫ x, G x ∂μ| ≤ M * massBeyond μ a := by
-  let s := {x : Space d | a ≤ ‖x‖}
-  have hs : MeasurableSet s := measurableSet_le measurable_const (by fun_prop)
-  have h (x : Space d) : |f x - G x| ≤ s.indicator (fun _ => M) x := by
-    by_cases hx : x ∈ s
-    · rw [indicator_of_mem hx]
-      exact he x
-    rw [indicator_of_notMem hx,hz _ (lt_of_not_ge hx),sub_self,abs_zero]
   rw [← integral_sub hi hj]
-  refine (abs_integral_le_integral_abs ..).trans
-    ((integral_mono (hi.sub hj).abs ((integrable_const _).indicator hs) h).trans_eq ?_)
-  rw [integral_indicator_const _ hs,smul_eq_mul,mul_comm]
-  rfl
+  exact integral_massBeyond μ (hi.sub hj) he fun x hx => sub_eq_zero.mpr (hz x hx)
 
 theorem Patch.price (h : Patch a R f) (hs : Spectral μ ν D) (hR : 0 < R) (hu : 0 < u) :
     |gap μ ν f| ≤ 32 * u^2 * R * (massBeyond μ a + massBeyond ν a) + 8 * (12/u)^d * D := by
