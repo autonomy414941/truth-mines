@@ -501,11 +501,64 @@ sum and local height estimates from
 under the [Apache License 2.0](LICENSE-APACHE). The extraction uses the
 normalized places of a number field and separates a constant term.
 
-## Relative exponential decay (Apache-2.0)
+## `TruthMines/Core/BooleanAnalysis/` (Apache-2.0)
 
-[ExponentialGap](Analysis/ExponentialGap.lean) adapts the arithmetic of
-power bounds from
-[OpenAI Math, PadicSchanuel/GrowthScale/PowerBounds](https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/OAI/NumberTheory/Transcendence/PadicSchanuel/GrowthScale/PowerBounds.lean)
-under the [Apache License 2.0](LICENSE-APACHE). The extraction uses
-arbitrary absolute values, a varying reference sequence and a strict
-gap for the exponential scale.
+Adapted from [Google Research, *symmetric-q-stability-lean*, commit d891d0d792fc](https://github.com/google-research/symmetric-q-stability-lean/tree/d891d0d792fccc54fb9d4cd7a61ac6756678141d/browse/QStab)
+under the [Apache License 2.0](LICENSE-APACHE).
+
+Provides reusable discrete-hypercube harmonic-analysis foundations on
+`ι → Bool` under namespace `TruthMines.Core.BooleanAnalysis`, used across
+`TruthMines/TsallisMutualInformation/`:
+
+* `Basic.lean` adapts `QStab/Basic/Defs.lean` and `QStab/Fourier/Basic.lean`
+  to Lean and Mathlib v4.35.0 (`module` / `@[expose] public section`), adding
+  strict interior contraction `abs_T_lt_one_of_not_isConst` and the Parseval
+  second-moment characterization of signed dictators `isDictator_of_E_T_sq_eq`.
+* `HalfStability.lean` adapts `QStab/Analysis/DFun.lean` and the Taylor/minorant
+  enclosures of `D(t) = √(1 + √(1 - t²))` and `s₁(p) = √p + √(1 - p) - 1`,
+  migrating square-root strict concavity to `Real.strictConcaveOn_rpow`.
+* `MonotoneCompression.lean` adapts `QStab/Stage1/Compression.lean`, providing
+  coordinate polarization `compress`, `compressList`, and strict dictator
+  rigidity `compression_main` for arbitrary-bias Boolean functions.
+* `ActiveCoordinates.lean` adapts the active-coordinate pigeonhole split from
+  `QStab/Stage2/Coordinate.lean` (`activeSet`, `InOmega`, `bcap`,
+  `card_activeSet_sec_lt`, `exists_active_coord_le_bcap`).
+* `Hypercontractivity.lean` adapts `QStab/Fourier/HCAux.lean` and
+  `QStab/Fourier/Hypercontractive.lean`, providing cube induction, semigroup
+  composition `T_T`, Bonami `L⁴`/`L⁶` hypercontractivity, and Rademacher
+  moment identities and sub-Gaussian double-factorial bounds.
+
+Audit command (pinned Lean 4.35.0 and Mathlib):
+
+```sh
+lake build TruthMines.TsallisMutualInformation.Basic TruthMines.TsallisMutualInformation.RelativeConvexity TruthMines.TsallisMutualInformation.Reductions
+python3 -E -B tools/verify_lean.py --compiled --require-compiled \
+  $(find TruthMines/Core/BooleanAnalysis TruthMines/TsallisMutualInformation -name '*.lean' | sort)
+```
+
+### `TruthMines/Core/BooleanAnalysis/AsymmetricSplitting/` (Apache-2.0)
+
+Adapted from [Google Research, *symmetric-q-stability-lean*, commit d891d0d792fc](https://github.com/google-research/symmetric-q-stability-lean/tree/d891d0d792fccc54fb9d4cd7a61ac6756678141d/browse/QStab)
+under the [Apache License 2.0](LICENSE-APACHE).
+
+Provides the cell-parameterized asymmetric rational-kernel splitting and
+degree-14 polynomial lower-profile dimension induction engine on arbitrary
+finite Boolean hypercubes (`PairExpr`, `Defs`, `Splitting`, `Conditions`,
+`Induction`, `PairReduction`, `Linkage`), together with its pure-kernel
+Bernstein trapezoid evaluator (`Cert/{ClosureDefs,ClosureSound,ClosureBridge}`),
+64-bit fixed-point interval evaluator (`Cert/{Interval64,Interval64Sound,BaseExpr,BaseIv,BaseSound,BaseBridge}`),
+and 64-bit ball/jet two-point pair certificate engine for bands `0..4`
+(`Cert/Pair/`), generalized with `even_profile_monotone_bound` for arbitrary-bias
+monotone Boolean functions under namespace
+`TruthMines.Core.BooleanAnalysis.AsymmetricSplitting`.
+
+- `TruthMines/Core/BooleanAnalysis/LowCorrelation/` (`Defs.lean`, `LowInfluence.lean`,
+  `FourierFacts.lean`, `NearDictator.lean`, `Bulk.lean`, `Hull.lean`, `Quarter.lean`, and
+  `Cert/{NatRatCore,NatRat,BB,Bernstein,BulkCheck,BulkData,BulkCert}.lean`):
+  Low-correlation (`|ρ| ≤ 1/4`) Boolean and unit-bounded order-`1/2` noise-stability engine
+  (moment hull, low-influence/near-dictator split, and pure-kernel rational Bernstein bulk
+  certificates), adapted from `QStab/Stage1/*` and `QStab/Cert/{NatRatCore,NatRat,BB,Bernstein,Bulk*}`
+  of `https://github.com/google-research/symmetric-q-stability-lean`
+  (commit `d891d0d792fccc54fb9d4cd7a61ac6756678141d`, Copyright 2026 Google LLC, Apache-2.0)
+  under mathematical subject namespace `TruthMines.Core.BooleanAnalysis.LowCorrelation` for Lean
+  and Mathlib `v4.35.0`.
