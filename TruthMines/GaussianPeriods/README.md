@@ -69,21 +69,25 @@ numerical one does.
 
 [Deligne, Theorem 6.1](https://numdam.org/item/10.1007/s10240-010-0027-6.pdf#page=30)
 takes $N=4$, $M=1$ and allows $\eta_1=i$ with all subsequent
-$\eta_j=1$. Deligne proves spanning for the general level-four sums
-and derives numerical independence of (6.1.2) under Conjecture 5.6.
+$\eta_j=1$. Deligne proves spanning and motivic independence for the general
+level-four sums and derives numerical independence of (6.1.2) under Conjecture 5.6.
 The linear theorem here proves that independence directly, allowing
 algebraic coefficients and all weights together. Replacing $\pi^p$ by
 $(2\pi i)^p$ only scales the entries by nonzero algebraic numbers.
 The general spanning assertion is outside this formalization.
 
-In the [pinned Family 382 sources](../Core/NOTICE),
-`MixedTate.DirichletOverOne.assembled` in `Proofs/CommonPeriodFields.lean`
-(lines 413–416) already treats opposite-parity values, including the
-Catalan series identified by `catalan_val_eq` in
-`MixedTate/Dirichlet/Index.lean` (lines 152–156).
+In the [pinned upstream OpenAI *Math* sources](../Core/NOTICE) (commit `0a7d702b`),
+`MixedTate.DirichletOverOne.assembled` in
+[`Proofs/CommonPeriodFields.lean`](https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/OAI/NumberTheory/Transcendence/Proofs/CommonPeriodFields.lean#L413-L416)
+already treats opposite-parity values, including the Catalan series identified
+by `catalan_val_eq` in
+[`MixedTate/Dirichlet/Index.lean`](https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/OAI/NumberTheory/Transcendence/MixedTate/Dirichlet/Index.lean#L152-L156).
 The new part is simultaneous independence with all the indicated
 higher-depth values and separation of arbitrary strings. Neither
 the Dirichlet theorem nor Deligne's conjecture enters the Lean proof.
+Compare also the unrefereed, unformalized preprint
+[Goel (`hexagon:2612.01575v1`)](https://hexagonmath.org/papers/2612.01575),
+which defers level-two and level-four independence applications.
 
 ## Proof map
 
@@ -123,8 +127,9 @@ the Dirichlet theorem nor Deligne's conjecture enters the Lean proof.
 
 ## Verification
 
-The [Apache-2.0 library](../Core/NOTICE) contains the period
-comparison. This directory and [DeligneEulerSums](../DeligneEulerSums/)
+The [Apache-2.0 library](../Core/NOTICE) (including the six modified
+`MixedTate/` modules itemized in [NOTICE](../Core/NOTICE#L167-L176)) contains
+the period comparison. This directory and [DeligneEulerSums](../DeligneEulerSums/)
 contain the MIT proofs. From the repository root run
 
 ```sh

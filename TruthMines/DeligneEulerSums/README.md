@@ -39,8 +39,10 @@ In the namespace `TruthMines.DeligneEulerSums`,
 
 [Deligne, *Le groupe fondamental unipotent motivique de*
 $\mathbb G_m-\mu_N$, §7, Theorem 7.2](https://numdam.org/item/10.1007/s10240-010-0027-6.pdf#page=31)
-proves a spanning assertion for general level-two values. The numerical
-independence of the monomials (7.2.2) is there conditional on Conjecture 5.6.
+proves spanning and motivic independence for general level-two values (see also
+Glanois 2016 and Brown 2012 on the motivic theory, and Broadhurst 1996 on the
+numerical conjectures). Numerical independence of the monomials (7.2.2) is
+there conditional on Conjecture 5.6.
 The algebraic theorem proves that independence directly, allowing arbitrary
 powers of $\pi$ and algebraic coefficients. The linear theorem indexes
 individual sums by every odd string. For instance, $(3,1)$ is Lyndon
@@ -52,18 +54,22 @@ strings, the proof uses ordered finite differences on the orbit.
 The proof uses neither Deligne's spanning result nor a period conjecture.
 Spanning for arbitrary sign patterns lies outside these statements.
 
-## Comparison with Family 382
+## Relation to upstream OpenAI assemblies and prior preprints
 
 The [Hoffman assembly](../Core/NumberTheory/Transcendence/Proofs/HoffmanBasis.lean)
-treats ordinary multiple zeta values. In the [pinned upstream
-sources](../Core/NOTICE), the separate theorem
+treats ordinary multiple zeta values. In the [pinned upstream OpenAI *Math*
+sources](../Core/NOTICE) (commit `0a7d702b`), the separate theorem
 `MixedTate.DirichletOverOne.assembled` in
-`Proofs/CommonPeriodFields.lean` (lines 413–416) covers opposite-parity
-Dirichlet values. The identity `catalan_val_eq` in
-`MixedTate/Dirichlet/Index.lean` (lines 152–156) identifies the Catalan
-coordinate. We treat both assemblies as prior work. The advance here
-concerns higher-depth alternating sums. The Dirichlet assembly is outside
-the proof dependencies.
+[`Proofs/CommonPeriodFields.lean`](https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/OAI/NumberTheory/Transcendence/Proofs/CommonPeriodFields.lean#L413-L416)
+covers opposite-parity Dirichlet values, and `catalan_val_eq` in
+[`MixedTate/Dirichlet/Index.lean`](https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/OAI/NumberTheory/Transcendence/MixedTate/Dirichlet/Index.lean#L152-L156)
+identifies the Catalan coordinate. We treat both assemblies as prior work.
+The advance here concerns higher-depth alternating sums; the Dirichlet assembly
+is outside the proof dependencies. Compare also the unrefereed, unformalized
+preprint [Goel (`hexagon:2612.01575v1`)](https://hexagonmath.org/papers/2612.01575),
+which outlines a period-comparison framework building on OpenAI's monodromy
+manuscript while explicitly deferring level-two and level-four independence
+applications.
 
 ## Proof map
 
@@ -77,13 +83,13 @@ the proof dependencies.
    [Specialization](Specialization.lean#L51-L58). For each group element
    a **single graph** contains the images of the Tate period, every
    coefficient of the associator and the endpoint path, and every
-   auxiliary entry. [`Mark.motion`](Arithmetic.lean#L60-L103) obtains it
+   auxiliary entry. [`Mark.motion`](Arithmetic.lean#L60-L107) obtains it
    from [`Middle.ordinary_paths`](../Core/NumberTheory/Transcendence/MixedTate/Actor/Proof.lean#L413-L429),
    [`LoopModel.Attached`](../Core/NumberTheory/Transcendence/MixedTate/Actor/Transfer.lean#L399-L412)
    and [`joint_of_attached`](Specialization.lean#L161-L168).
    [`log_arrows`](LogArrows.lean#L137-L149) supplies the logarithm and
    the diagonal of the coefficient field in that same graph.
-   In [`levelTwo`](Results.lean#L23-L62) the logarithm is $\log 2$.
+   In [`levelTwo`](Results.lean#L40-L62) the logarithm is $\log 2$.
    For a finite set of algebraic coefficients,
    [`parameter_field`](Parameters.lean#L27-L43) chooses a number field
    containing them and $i$. Its stabilizer fixes the coefficients,
@@ -110,8 +116,9 @@ the proof dependencies.
 
 ## Verification
 
-The [Apache-2.0 comparison library](../Core/NOTICE) is separate
-from the MIT proofs in this directory. From the repository root run
+The [Apache-2.0 comparison library](../Core/NOTICE) (including the six modified
+`MixedTate/` modules itemized in [NOTICE](../Core/NOTICE#L167-L176)) is
+separate from the MIT proofs in this directory. From the repository root run
 
 ```sh
 lake build TruthMines.DeligneEulerSums.Results

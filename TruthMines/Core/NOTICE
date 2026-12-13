@@ -283,8 +283,9 @@ Audit command (pinned Lean 4.35.0 and Mathlib):
 
 ```sh
 lake build TruthMines.AbcCounting.Results TruthMines.SquarefreeBoxes.Results
-python3 -E -B tools/verify_lean.py --compiled --require-compiled \
-  $(git diff --name-only --diff-filter=AM upstream/main -- '*.lean')
+python3 -E -B tools/verify_lean.py --compiled --require-compiled --allow-no-theorems \
+  $(find TruthMines/Core/NumberTheory/Vojta TruthMines/AbcCounting TruthMines/SquarefreeBoxes \
+    -name '*.lean' | sort)
 ```
 
 ## `TruthMines/Core/NumberTheory/Vojta/Unbounded/BelyiPolynomial.lean` (Apache-2.0)

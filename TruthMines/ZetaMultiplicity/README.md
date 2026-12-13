@@ -50,18 +50,22 @@ $\mathrm{PSL}_2$ action alone falls outside their scope.
 asks for infinitely many nontrivial zeros of order at least $m$ when a
 Galois group has an irreducible representation of degree $m$. In this
 even characteristic family $\mathrm{SL}_2=\mathrm{PSL}_2$ and $q+1$ is
-the largest irreducible degree. The Borel subgroup used in their
-Lemma 5.5 gives the threshold $q-1$. The argument below exploits
+the largest irreducible degree. In their paper, Lemma 5.4(3) embeds the Borel
+subgroup $\mathrm{AGL}_1(q)\le\mathrm{PSL}_2(\mathbf F_q)$ (and Lemma 5.5
+treats odd $q$, citing Browkin's degree $q-1$ bound for $\mathrm{AGL}_1(q)$),
+giving the threshold $q-1$. The argument below exploits
 the normalizer of the split torus as well. It requires neither
 Artin holomorphy on the critical line nor a zero location hypothesis.
 
 [Transport.lean](Transport.lean) passes to the field fixed by the given
 action. The ground field may vary, and the full automorphism group can
 be larger. [Continuation.lean](Continuation.lean) identifies the orders
-in the proof with those of the canonical meromorphic continuation of
-the ideal-counting series. The uniqueness theorem in
+in the proof with those of the canonical meromorphic continuation `zeta` of
+the ideal-counting series (used by `Split.density`, `Split.high_zeros`, and
+`Split.constituent_density`). For the critical-line frequency theorems
+(`Frequent`), the uniqueness theorem in
 [FormalConjectures.lean](../Core/NumberTheory/ExtendedRiemannHypothesis/FormalConjectures.lean)
-then transfers the conclusions to every continuation holomorphic off the pole.
+transfers the conclusions to every continuation satisfying `IsDedekindZeta`.
 
 More generally, [AllMultiplicities.lean](AllMultiplicities.lean) treats
 **every intermediate field** $M^H$ and every complex irreducible $V$
@@ -153,15 +157,21 @@ $m_H$ and use the field degrees to get the bound, as in
 ## Odd projective general linear groups
 
 Suppose now that $M$ has a faithful action of $\mathrm{PGL}_2(\mathbf F_q)$,
-where $q>3$ is odd. [ProjectiveZeros.lean](ProjectiveZeros.lean) gives
-the following lower proportions at **order at least $q+1$**.
+where $q>3$ is odd. [SquareOrders.lean](SquareOrders.lean) and
+[TernaryOrders.lean](TernaryOrders.lean) prove the ERH-free certified
+density bounds (`square_certificate` and `ternary_certificate`, which yield
+weighted lower proportions via `certified_le` in [Certified.lean](Certified.lean))
+at **order at least $q+1$**; [ProjectiveZeros.lean](ProjectiveZeros.lean)
+bundles each weighted proportion with the ERH-dependent critical-line
+`Frequent` conclusion (`projective_square` and `projective_ternary`):
 
-| Hypothesis | Weighted lower proportion |
+| Hypothesis | Weighted lower proportion (ERH-free) |
 | --- | --- |
 | $q\equiv1\pmod4$ | $1/q$ |
 | $q$ a power of three | $(q-3)/(q(q-1))$ |
 
-Both hypotheses give the separated count and short-interval mass stated
+Combined with ERH in [ProjectiveZeros.lean](ProjectiveZeros.lean), both
+hypotheses also give the separated count and short-interval mass stated
 above, now for $M$. The proof of `Odd.frequent_irreducible` treats
 every irreducible degree. The larger group matters here. For instance,
 the argument uses the conjugacy of all nonidentity translations in
