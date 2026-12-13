@@ -23,51 +23,66 @@ namespace Profile
 
 private def level (t r : ℝ) := min (r/t) 1 - min (t/r) 1
 
-private lemma level_change {r s t : ℝ} (hs : 0 < s) (ht : 0 < t) (h : 2*s ≤ r) :
-    min (t/r) (r/t) ≤ 2 * (level t r - level t s) := by
-  have hr : 0 < r := by linarith
-  have he : 2*(s/t) ≤ r/t := by rw [← mul_div_assoc]; gcongr
-  have he' : 2*(t/r) ≤ t/s := by
+private lemma level_change {r s t a : ℝ} (hs : 0 < s) (ht : 0 < t)
+    (ha : 0 < a) (h : (1+a)*s ≤ r) :
+    a/(1+a) * min (t/r) (r/t) ≤ level t r - level t s := by
+  have hr : 0 < r := (by positivity : 0 < (1+a)*s).trans_le h
+  have he : (1+a)*(s/t) ≤ r/t := by rw [← mul_div_assoc]; gcongr
+  have he' : (1+a)*(t/r) ≤ t/s := by
     rw [← mul_div_assoc,div_le_div_iff₀ hr hs]
     linarith [mul_le_mul_of_nonneg_left h ht.le]
   rcases le_total r t with hrt|htr
-  · have hst : s ≤ t := by linarith
+  · have hst : s ≤ t := (le_mul_of_one_le_left hs.le (by linarith : 1 ≤ 1+a)).trans
+      (h.trans hrt)
+    refine (mul_le_mul_of_nonneg_left (min_le_right ..) (by positivity : 0 ≤ a/(1+a))).trans ?_
     simp only [level, min_eq_left ((div_le_one ht).mpr hrt),
       min_eq_left ((div_le_one ht).mpr hst), min_eq_right ((one_le_div hr).mpr hrt),
       min_eq_right ((one_le_div hs).mpr hst)]
-    linarith [min_le_right (t/r) (r/t)]
+    rw [div_mul_eq_mul_div,div_le_iff₀ (by positivity)]
+    linarith
   rcases le_total t s with hts|hst
-  · simp only [level, min_eq_right ((one_le_div ht).mpr htr),
+  · refine (mul_le_mul_of_nonneg_left (min_le_left ..) (by positivity : 0 ≤ a/(1+a))).trans ?_
+    simp only [level, min_eq_right ((one_le_div ht).mpr htr),
       min_eq_right ((one_le_div ht).mpr hts), min_eq_left ((div_le_one hr).mpr htr),
       min_eq_left ((div_le_one hs).mpr hts)]
-    linarith [min_le_left (t/r) (r/t),show 0 ≤ t/r by positivity]
+    have he : a/(1+a) ≤ a := div_le_self ha.le (by linarith)
+    refine (mul_le_mul_of_nonneg_right he (by positivity : 0 ≤ t/r)).trans ?_
+    linarith
   simp only [level, min_eq_right ((one_le_div ht).mpr htr),
     min_eq_left ((div_le_one ht).mpr hst), min_eq_left ((div_le_one hr).mpr htr),
     min_eq_right ((one_le_div hs).mpr hst)]
-  have a : t/r ≤ 1 := (div_le_one hr).mpr htr
-  have b : s/t ≤ 1 := (div_le_one ht).mpr hst
-  have c : t/r + s/t ≤ 3/2 := by
-    have e : (t/r)*(s/t) ≤ 1/2 := by
-      field_simp
-      linarith
-    nlinarith [mul_nonneg (sub_nonneg.mpr a) (sub_nonneg.mpr b)]
-  linarith [min_le_left (t/r) (r/t)]
+  have u : t/r ≤ 1 := (div_le_one hr).mpr htr
+  have v : s/t ≤ 1 := (div_le_one ht).mpr hst
+  have e : (t/r)*(s/t) ≤ 1/(1+a) := by
+    field_simp
+    linarith
+  have q : a/(1+a) + 1/(1+a) = 1 := by rw [← add_div,add_comm a,div_self (by positivity)]
+  refine (mul_le_of_le_one_right (by positivity : 0 ≤ a/(1+a)) ((min_le_left ..).trans u)).trans ?_
+  linarith [mul_nonneg (sub_nonneg.mpr u) (sub_nonneg.mpr v)]
+
+lemma geometric_total {t a : ℝ} (ht : 0 < t) (ha : 0 < a)
+    (u : ℕ → ℝ) (hu : ∀ i, 0 < u i) (h : ∀ i, (1+a)*u (i+1) ≤ u i) (N : ℕ) :
+    (∑ i ∈ range (N+1), min (t/u i) (u i/t)) ≤ 2 * (1+a) / a := by
+  apply le_of_mul_le_mul_left _ (by positivity : 0 < a/(1+a))
+  rw [Finset.mul_sum]
+  refine (sum_le_sum (s := range (N+1)) (fun i _ =>
+    level_change (hu (i+1)) ht ha (h i))).trans ?_
+  rw [Finset.sum_range_sub' (fun i => level t (u i))]
+  have hi := hu 0
+  have hk := hu (N+1)
+  have he : level t (u 0) ≤ 1 :=
+    (sub_le_self _ (by positivity)).trans (min_le_right ..)
+  have hl : -1 ≤ level t (u (N+1)) := by
+    unfold level
+    linarith [min_le_right (t / u (N+1)) 1,
+      le_min (by positivity : 0 ≤ u (N+1) /t) (zero_le_one' ℝ)]
+  rw [show a/(1+a)*(2*(1+a)/a) = 2 by field_simp]
+  linarith
 
 private lemma total_level {t : ℝ} (ht : 0 < t) (N : ℕ) :
     (∑ i ∈ range (N+1), min (t/scale i) (scale i/t)) ≤ 4 := by
-  refine (sum_le_sum (s := range (N+1)) (fun i _ =>
-    level_change (scale_pos (i+1)) ht (by linarith [scale_pos (i+1),scale_step i] :
-      2 * scale (i+1) ≤ scale i))).trans ?_
-  rw [← Finset.mul_sum, Finset.sum_range_sub' (fun i => level t (scale i))]
-  have hi := scale_pos 0
-  have hk := scale_pos (N+1)
-  have he : level t (scale 0) ≤ 1 :=
-    (sub_le_self _ (by have := hi; unfold scale; positivity)).trans (min_le_right ..)
-  have hl : -1 ≤ level t (scale (N+1)) := by
-    unfold level
-    linarith [min_le_right (t / scale (N+1)) 1,
-      le_min (by positivity : 0 ≤ scale (N+1) /t) (zero_le_one' ℝ)]
-  linarith
+  refine (geometric_total ht zero_lt_one scale scale_pos (fun i => ?_) N).trans (by norm_num)
+  linarith [scale_pos (i+1),scale_step i]
 
 def fare (m : ℕ) (t r : ℝ) := min (t * r^m) (r^(m+2) / t)
 

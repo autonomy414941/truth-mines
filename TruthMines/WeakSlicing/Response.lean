@@ -41,26 +41,28 @@ lemma sliced_nn (V : Submodule ℝ (Space d)) : 0 ≤ sliced μ ν V :=
 
 namespace Slab
 
-variable (A : Slab d n)
+variable {l : ℕ} (A : Slab d n l) (K R : ℝ)
 
 def response (f : Test d) (s : ℝ) :=
-  (∫ x, A.shifted f s x ∂μ) - ∫ x, A.shifted f s x ∂ν
+  (∫ x, A.shifted K R f s x ∂μ) - ∫ x, A.shifted K R f s x ∂ν
 
-lemma response_cont (f : Test d) : Continuous (A.response μ ν f) := by
+lemma response_cont (f : Test d) : Continuous (A.response μ ν K R f) := by
   apply Continuous.sub <;> apply average_cont <;> unfold Function.uncurry <;> fun_prop
 
-omit [IsProbabilityMeasure μ] [IsProbabilityMeasure ν] in
-lemma response_high {f : Test d} (hf : vanishes f 4) (s : ℝ) (hs : 25 < s) :
-    A.response μ ν f s = 0 := by
-  simp [response,A.shifted_high hf hs]
+variable {K R}
 
-private lemma response_upper {f : Test d} {L : ℝ} (hL : 0 < L)
+omit [IsProbabilityMeasure μ] [IsProbabilityMeasure ν] in
+lemma response_high {f : Test d} (hK : 0 < K) (hf : vanishes f (5*R)) (s : ℝ) (hs : (5*R+K)^2 < s) :
+    A.response μ ν K R f s = 0 := by
+  simp [response,A.shifted_high hK hf hs]
+
+private lemma response_upper (hK : 0 < K) (hR : 0 < R) {f : Test d} {L : ℝ} (hL : 0 < L)
     (h : ∀ x y, |f x - f y| ≤ L * dist x y) (s : ℝ) :
-    A.response μ ν f s ≤ 5^(2*n+1) * unitVolume A.V * L * sliced μ ν A.V := by
-  let G (g : Orth d) (x : Disk d) := A.test f s g (proj A.V g x)
+    A.response μ ν K R f s ≤ (5*R)^(2*n+l) * unitVolume A.V * (L*K) * sliced μ ν A.V := by
+  let G (g : Orth d) (x : Disk d) := A.test K R f s g (proj A.V g x)
   have hc : Continuous (Function.uncurry G) := by unfold G Function.uncurry; fun_prop
   have he (ρ : Measure (Disk d)) [IsProbabilityMeasure ρ] :
-      (∫ x, A.shifted f s x ∂ρ) = ∫ g, ∫ x, G g x ∂ρ ∂orthHaar d :=
+      (∫ x, A.shifted K R f s x ∂ρ) = ∫ g, ∫ x, G g x ∂ρ ∂orthHaar d :=
     (integral_integral_swap (f := G) (compact_int hc)).symm
   have hv := unitVolume_pos A.V
   rw [response,he μ,he ν,
@@ -68,16 +70,16 @@ private lemma response_upper {f : Test d} {L : ℝ} (hL : 0 < L)
     sliced, ← integral_const_mul]
   exact integral_mono ((compact_int (average_cont hc)).sub (compact_int (average_cont hc)))
     ((projected_int μ ν A.V).const_mul _) fun g =>
-      projected_test μ ν A.V g (f := A.test f s g) (by fun_prop)
-        (by positivity) (A.test_lip h s g)
+      projected_test μ ν A.V g (f := A.test K R f s g) (by fun_prop)
+        (by positivity) (A.test_lip hK hR h s g)
 
-lemma response_bound {f : Test d} {L : ℝ} (hL : 0 < L)
+lemma response_bound (hK : 0 < K) (hR : 0 < R) {f : Test d} {L : ℝ} (hL : 0 < L)
     (h : ∀ x y, |f x - f y| ≤ L * dist x y) (s : ℝ) :
-    |A.response μ ν f s| ≤ 5^(2*n+1) * unitVolume A.V * L * sliced μ ν A.V := by
-  refine abs_le.mpr ⟨?_,A.response_upper μ ν hL h s⟩
-  have e := A.response_upper μ ν (f := -f) hL (fun x y => by
+    |A.response μ ν K R f s| ≤ (5*R)^(2*n+l) * unitVolume A.V * (L*K) * sliced μ ν A.V := by
+  refine abs_le.mpr ⟨?_,A.response_upper μ ν hK hR hL h s⟩
+  have e := A.response_upper μ ν hK hR (f := -f) hL (fun x y => by
     simpa only [ContinuousMap.neg_apply,neg_sub_neg,abs_sub_comm (f y) (f x)] using h x y) s
-  have hn (x : Disk d) : A.shifted (-f) s x = - A.shifted f s x := by
+  have hn (x : Disk d) : A.shifted K R (-f) s x = - A.shifted K R f s x := by
     simp only [shifted,test,ContinuousMap.neg_apply,integral_neg]
   simp only [response,hn,integral_neg] at e
   unfold response
