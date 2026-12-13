@@ -7,4 +7,8 @@ import TruthMines.NonOverlappingCodes.SkewedAndThresholdLowerBound
 import TruthMines.NonOverlappingCodes.ExactAlphabetThreshold
 import TruthMines.NonOverlappingCodes.SmallLengthClassifications
 import TruthMines.NonOverlappingCodes.BinaryUpperBounds
+import TruthMines.NonOverlappingCodes.SubThresholdBands
+import TruthMines.NonOverlappingCodes.HalfHorizonDuality
+import TruthMines.NonOverlappingCodes.Length9Classifications
+import TruthMines.NonOverlappingCodes.Length10Classifications
 import TruthMines.NonOverlappingCodes.Questions
