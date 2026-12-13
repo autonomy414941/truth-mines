@@ -27,14 +27,14 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 
 local notation "γ" => stdGaussian E
 
-private def bell (x : E) := exp (-(1 / 2) * ‖x‖ ^ 2)
+def bell (x : E) := exp (-(1 / 2) * ‖x‖ ^ 2)
 
-private lemma bell_pos : 0 < ∫ x : E, bell x := by
+lemma bell_pos : 0 < ∫ x : E, bell x := by
   unfold bell
   rw [integral_rexp_neg_mul_sq_norm (by norm_num : (0 : ℝ) < 1 / 2)]
   positivity
 
-private lemma bell_dist :
+lemma bell_dist :
     volume.withDensity (fun x : E => ENNReal.ofReal (bell x)) =
       ENNReal.ofReal (∫ x : E, bell x) • γ := by
   have hp := bell_pos (E := E)
@@ -187,6 +187,14 @@ theorem homogeneous_eq {u : E} (hu : u ≠ 0) {n : ℕ} {f g : E → ℝ}
   apply mul_right_cancel₀ (radial_ne hu n)
   rw [← polar hf h₁, ← polar hg h₂, he]
 
+/-- Lebesgue measure has no mass on Gaussian null sets. -/
+lemma volume_ac_gaussian : (volume : Measure E) ≪ γ := by
+  have hm : Measurable (fun x : E => ENNReal.ofReal (bell x)) := by unfold bell; fun_prop
+  have hac := withDensity_absolutelyContinuous' (μ := volume) hm.aemeasurable
+    (ae_of_all _ fun x => (ENNReal.ofReal_pos.mpr (exp_pos _)).ne')
+  rw [bell_dist] at hac
+  exact hac.trans Measure.smul_absolutelyContinuous
+
 /-- Almost sure homogeneous identities hold almost everywhere for Lebesgue
 measure, under either choice of sampling measure. -/
 lemma volume_ae_of_conical {u : E} (hu : u ≠ 0) {μ : Measure E}
@@ -194,11 +202,7 @@ lemma volume_ae_of_conical {u : E} (hu : u ≠ 0) {μ : Measure E}
     (hh : ∀ x : E, ∀ r : ℝ, 0 < r → (p (r • x) ↔ p x)) (h : ∀ᵐ x ∂μ, p x) :
     ∀ᵐ x ∂(volume : Measure E), p x := by
   have := nontrivial_of_ne u (0 : E) hu
-  have hm : Measurable (fun x : E => ENNReal.ofReal (bell x)) := by unfold bell; fun_prop
-  have hac := withDensity_absolutelyContinuous' (μ := volume) hm.aemeasurable
-    (ae_of_all _ fun x => (ENNReal.ofReal_pos.mpr (exp_pos _)).ne')
-  rw [bell_dist] at hac
-  apply (hac.trans Measure.smul_absolutelyContinuous).ae_le
+  apply volume_ac_gaussian.ae_le
   rcases hμ with rfl | rfl
   · exact h
   · let s := {x | ¬ p x}

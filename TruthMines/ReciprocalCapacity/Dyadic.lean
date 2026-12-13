@@ -119,16 +119,22 @@ lemma factor_radius (d n : ℕ) :
     ENNReal.ofReal_pow (by norm_num), ENNReal.ofReal_ofNat, ← mul_pow,
     ENNReal.mul_inv_cancel (by positivity) (by finiteness), one_pow]
 
-lemma inverse_compare {μ : Measure X} {f g : X → ℝ} {a : ℝ} (ha : 0 < a)
-    (h : ∀ x, f x ≤ a * g x) (hi : (∫⁻ x, inverse (f x) ∂μ) < ∞) :
+lemma inverse_compare_ae {μ : Measure X} {f g : X → ℝ} {a : ℝ} (ha : 0 < a)
+    (h : ∀ᵐ x ∂μ, f x ≤ a * g x) (hi : (∫⁻ x, inverse (f x) ∂μ) < ∞) :
     (∫⁻ x, inverse (g x) ∂μ) < ∞ := by
   have ha' := (ENNReal.ofReal_pos.mpr ha).ne'
   apply lt_of_le_of_lt _ (ENNReal.mul_lt_top ENNReal.ofReal_lt_top hi (a := ENNReal.ofReal a))
   rw [← lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
-  refine lintegral_mono fun x => ?_
+  apply lintegral_mono_ae
+  filter_upwards [h] with x hx
   rw [← ENNReal.inv_mul_le_iff ha' ENNReal.ofReal_ne_top, inverse, inverse,
     ← ENNReal.mul_inv (Or.inl ha') (Or.inl ENNReal.ofReal_ne_top),
     ← ENNReal.ofReal_mul ha.le, ENNReal.inv_le_inv]
-  exact ENNReal.ofReal_le_ofReal (h x)
+  exact ENNReal.ofReal_le_ofReal hx
+
+lemma inverse_compare {μ : Measure X} {f g : X → ℝ} {a : ℝ} (ha : 0 < a)
+    (h : ∀ x, f x ≤ a * g x) (hi : (∫⁻ x, inverse (f x) ∂μ) < ∞) :
+    (∫⁻ x, inverse (g x) ∂μ) < ∞ :=
+  inverse_compare_ae ha (ae_of_all _ h) hi
 
 end TruthMines.ReciprocalCapacity
