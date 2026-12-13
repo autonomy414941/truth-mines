@@ -145,6 +145,26 @@ theorem Fiber.density (hw : ∀ i, 0 < w i) (h : Fiber w a t x) :
   field_simp
   ring
 
+/-- On each level, every individual cotangent has the same weighted mean. -/
+theorem Fiber.cotangent (hw : ∀ i, 0 < w i) (h : Fiber w a t x) (j : ι) :
+    (∑ i, (cot (x i - a j) + t / mass w) / slope w a (x i)) = 0 := by
+  classical
+  have hc := (mass_pos hw).ne'
+  have hj := (hw j).ne'
+  have H := h.apply_parseval hw (extend 1 (fun _ => 0))
+    (extend 0 (fun k => if k = j then 1 else 0))
+  simp [Fintype.sum_option, augmented, extend, mul_ite, ite_mul, mul_div_cancel₀ _ hc] at H
+  simp_rw [add_div, ← mul_one_div (t / mass w), sum_add_distrib, ← mul_sum, h.density hw]
+  apply mul_left_cancel₀ (mul_ne_zero hc hj)
+  rw [mul_zero, mul_add, mul_sum]
+  simp_rw [← mul_div_assoc]
+  have hsum : ∀ i, mass w * w j * cot (x i - a j) =
+      mass w * (w j * cot (x i - a j)) := fun i => mul_assoc _ _ _
+  simp_rw [hsum]
+  rw [← H]
+  field_simp
+  ring
+
 omit [Nonempty ι] in
 private lemma Fiber.force_row (ha : Separated a) (h : Fiber w a t x) (i : ι) :
     (∑ j, w j * force w a j * cot (x i - a j)) =
