@@ -2,46 +2,52 @@ import TruthMines.Frontier
 import TruthMines.EffectiveDynamicalShafarevich.PetscheCubicCriticalDiscriminant
 
 /-!
-# Named Questions, Non-Vacuity Witness, and Frontier for Effective Dynamical Shafarevich and Minimal Resultant / Critical Discriminant Bounds
+# Named Questions, Non-Vacuity Witnesses, and Frontier for Effective Dynamical Shafarevich and Minimal Resultant / Critical Discriminant Bounds
 
 This module registers the settled theorems of `TruthMines.EffectiveDynamicalShafarevich`, provides
-a complete pure-kernel non-vacuity witness instantiating every geometric and arithmetic reduction
-predicate on a concrete cubic rational map over $\mathbb{Q}$, and records the open uniform
-linear-exponent conjectures in arithmetic dynamics.
+complete pure-kernel non-vacuity witnesses over $\mathbb{Q}$ instantiating both Petsche's
+**(F3)**-compliant cubic standard-form family $\mathcal{F}_{3,\lambda}(\mathbb{Q})$ and a genuinely
+non-forward-invariant Juul–Krieger–Looper–Mavraki triple $(F, X, Y)$ ($F(Y) \subseteq X$ with
+$F(X) \not\subseteq X$), and records Petsche's open linear-exponent minimal critical discriminant
+conjecture.
 
 ## Settled Questions
 
 * `HigherDimEffectiveDynamicalShafarevich`:
-  Unconditional class-number-free and regulator-free polynomial Dynamical Shafarevich height bound
+  Effective, class-number-free and regulator-free polynomial Dynamical Shafarevich height bound
   $C_{\mathrm{dyn}} \cdot |\mathrm{discr}(K)|^{n! + \varepsilon} \cdot (\prod_{v \in S} N(v))^{n! - 1 + \varepsilon}$
-  for degree-$d$ homogeneous endomorphisms of $\mathbb{P}^N_K$ ($N \ge 1$, $d \ge 2$) over
-  bounded-degree algebraic number fields $[K : \mathbb{Q}] \le d_{\max}$ stabilized on a rigid
-  Galois-invariant $n$-point projective configuration with linear good reduction outside $S$,
-  making Juul–Krieger–Looper–Mavraki (*Proc. Amer. Math. Soc.* **153**(8), May 2025, Theorem 1.9)
-  effective in arbitrary projective dimension $N \ge 1$.
+  over $K$ for basepoint-free degree-$d$ morphisms of $\mathbb{P}^N_K$ ($N \ge 1$, $d \ge 2$)
+  admitting a Juul–Krieger–Looper–Mavraki triple $(F, X, Y)$ ($F(Y) \subseteq X$, $Y$ not contained
+  in any degree-$2d$ hypersurface, $X$ with linear good reduction outside $S$) under the Brauer
+  coprimality condition $\gcd(d - 1, N + 1) = 1$ or an $(N + 1)$-coprime Galois-stable orbit
+  (Juul–Krieger–Looper–Mavraki, *Proc. Amer. Math. Soc.* **153**(8), May 2025, Definition 1.8 &
+  Theorem 1.9).
+* `UnconditionalGaloisFieldJKLMDynamicalShafarevich`:
+  Unconditional, parity-free and coprimality-free polynomial Dynamical Shafarevich height bound
+  for all $N \ge 1, d \ge 2$ over the canonical Galois field of definition $L = K(X)$
+  ($[L : K] \le n!$, unramified outside $S$) for general JKLM triples $(F, X, Y)$.
 * `PortraitAndDifferentialEffectiveShafarevichAndMinimalResultant`:
-  Unconditional class-number-free and regulator-free polynomial height and minimal dynamical
-  resultant bound (`dynamicalLogMinResultant`) on $\mathbb{P}^1_K$ ($d \ge 2$) under either a
-  $(2d + 1)$-point portrait or Differential Good Reduction ($\sum_a e_a \ge 2d + 1$), making
-  Silverman (*Pacific J. Math.* **295**(1), 2018, Theorem 1(a)), Szpiro–West (2017, Theorem 1.8),
-  and Szpiro–Tucker (*Pure Appl. Math. Q.* **4**(3), 2008, §6.1 & §6.4) effective and establishing
-  a polynomial bound toward Szpiro–Tepper–Williams (*Publ. Mat.* **58**(2), 2014, Conjecture 6.2).
+  Effective, class-number-free and regulator-free polynomial $\mathrm{PGL}_2(K)$-model height and
+  Silverman minimal dynamical resultant bound (`dynamicalLogMinResultant`) on $\mathbb{P}^1_K$
+  ($d \ge 2$) under portrait or ramified critical+branch good reduction outside $S$
+  ($\sum_a e_a \ge 2d + 1$), making Silverman (*Pacific J. Math.* **295**(1), 2018, Theorem 1(a)),
+  Szpiro–West (*J. Number Theory* **170**, 2017, Theorem 1.8), and Szpiro–Tucker (*Pure Appl. Math.
+  Q.* **4**(3), 2008, §6.1 & §6.4) effective in the coprime/odd-orbit regime.
 * `PetscheCubicEffectiveShafarevichAndMinimalCritDiscr`:
-  Unconditional parity-free, class-number-free, and regulator-free polynomial height and minimal
-  critical discriminant bound (`petscheLogMinCritDiscr`) on Petsche's cubic locus
-  $\mathcal{F}_{3,\lambda}(K)$ modulo $\mathrm{Stab}_0(\mathrm{PGL}_2(K))$, making Petsche
-  (*Compos. Math.* **148**(6), 2012, Theorem 1) effective and establishing a polynomial bound
+  Unconditional, class-number-free and regulator-free polynomial height and minimal critical
+  discriminant bound (`petscheLogMinCritDiscr`) on Clayton Petsche's exact standard-form cubic
+  family $\mathcal{F}_{3,\lambda}(K)$ ($\lambda \in K^\times$, conditions **(F1)–(F4)**) modulo
+  $\mathrm{Aut}^\infty(\mathbb{P}^1_K)$ under critically separable good reduction (critical points
+  **only**, with no critical-value assumptions), making Petsche (*Compos. Math.* **148**(6), 2012,
+  Theorem 1) effective for $d = 3$ and establishing an unconditional polynomial bound in
+  $\phi$'s own radical norm $\mathfrak{N}_{K/\mathbb{Q}}(\mathfrak{R}(\Delta(\phi)))^{23 + \varepsilon}$
   toward Petsche (*Compos. Math.* **148**(6), 2012, Conjecture 1).
 
 ## Open Next Questions in the Vein
 
-* `SzpiroTepperWilliamsLinearMinimalResultantConjecture`:
-  The uniform linear-exponent dynamical Szpiro conjecture for `dynamicalLogMinResultant` across
-  bounded-degree number fields (Silverman 2007, Conjecture 4.99; Szpiro–Tepper–Williams 2014,
-  Conjecture 6.2).
 * `PetscheCubicLinearCriticalDiscriminantConjecture`:
   Petsche's uniform linear-exponent minimal critical discriminant conjecture for
-  `petscheLogMinCritDiscr` on $\mathcal{F}_{3,\lambda}(K)$ (Petsche 2012, Conjecture 1).
+  `petscheLogMinCritDiscr` on $\mathcal{F}_{3,\lambda}(K)$ (Petsche 2012, Conjecture 1, p. 19).
 -/
 
 set_option autoImplicit false
@@ -50,23 +56,24 @@ namespace TruthMines.EffectiveDynamicalShafarevich
 
 private lemma fin2_one_ne_zero : (1 : Fin 2) ≠ 0 := by decide
 
-open scoped Classical BigOperators Matrix NumberField
-open NumberField MvPolynomial
+open scoped Classical BigOperators Matrix NumberField Polynomial
+open NumberField MvPolynomial Polynomial
 open TruthMines.NumberFieldSubexponentialAbc
 open TruthMines.UniformAbcAndHyperbolicSiegelSubexponential
 open TruthMines.SzpiroAndEffectiveShafarevich
 
 /-! ## Settled questions -/
 
-/-- **Higher-Dimensional Effective Dynamical Shafarevich Theorem on $\mathbb{P}^N_K$**:
+/-- **Higher-Dimensional Effective Dynamical Shafarevich Theorem for JKLM Triples (Coprime Case)**:
 For every $N \ge 1$, $d \ge 2$, $n \ge N + 2$, $d_{\max} \in \mathbb{N}$, and $\varepsilon > 0$,
 there exists $C_{\mathrm{dyn}} > 0$ (independent of class number $h_K$, unit regulator $R_K$, and
-$|S|$) such that every nonzero degree-$d$ homogeneous endomorphism $F$ of $\mathbb{P}^N_K$
-($[K : \mathbb{Q}] \le d_{\max}$) rigidified by an $n$-point Galois-invariant projective
-configuration $Q$ in general linear position with linear good reduction outside $S$ (and satisfying
-$\gcd(d - 1, N + 1) = 1$ or possessing an odd-coprime Galois-stable sub-configuration) is
-$\mathrm{PGL}_{N+1}(K)$-conjugate to a global $\mathcal{O}_K$-integral model $F_{\mathrm{int}}$
-with $h(F_{\mathrm{int}, p}) \le C_{\mathrm{dyn}} |\mathrm{discr}(K)|^{n! + \varepsilon} (\prod_{v \in S} N(v))^{n! - 1 + \varepsilon}$. -/
+$|S|$) such that every basepoint-free degree-$d$ morphism $F$ of $\mathbb{P}^N_K$
+($[K : \mathbb{Q}] \le d_{\max}$) admitting a JKLM triple $(F, X, Y)$ ($X$ in general linear
+position with linear good reduction outside $S$, $F(Y) \subseteq X$, $Y$ not contained in any
+degree-$2d$ hypersurface) and satisfying $\gcd(d - 1, N + 1) = 1$ or possessing an
+$(N + 1)$-coprime Galois-stable sub-configuration is $\mathrm{PGL}_{N+1}(K)$-conjugate to a global
+$\mathcal{O}_K$-integral model $F_{\mathrm{int}}$ of polynomial Weil height in $|\mathrm{discr}(K)|$
+and $\prod_{v \in S} N(v)$. -/
 @[open_question, search_keys "dynamical Shafarevich" "projective space" "Juul Krieger Looper Mavraki 2025" "good reduction" "rational maps"]
 def HigherDimEffectiveDynamicalShafarevich : Prop :=
   ∀ {N d n : ℕ} (hN : 1 ≤ N), 2 ≤ d → ∀ (hn : N + 2 ≤ n),
@@ -76,15 +83,15 @@ def HigherDimEffectiveDynamicalShafarevich : Prop :=
           [Algebra K E] [IsGalois K E],
           Module.finrank ℚ K ≤ d_max →
           ∀ (S : Finset (FinitePlace K)) (F : HomogEndo K N d),
-            F.coeffVec ≠ 0 →
-            ∀ (Q : Fin n → Fin (N + 1) → E) (π : Fin n → Fin n)
+            (F.map (algebraMap K E)).HasNoBasepointsOver (AlgebraicClosure E) →
+            ∀ (Q : Fin n → Fin (N + 1) → E)
+              {m : ℕ} (src tgt : Fin m → Fin n)
               (hQ_glp : FamilyInGeneralLinearPosition Q)
               (hQ_gal : IsGaloisInvariantProjectiveFamily K Q),
               HasLinearGoodReductionOutside K S Q →
-              (∀ r : Fin n, ProjEquiv ((F.map (algebraMap K E)).eval (Q r)) (Q (π r))) →
-              (∀ w : Fin (N + 1) × MonomIdx N d → E,
-                collinMatrix Q (fun r => Q (π r)) *ᵥ w = 0 →
-                  ∃ c : E, w = c • (F.map (algebraMap K E)).coeffVec) →
+              (∀ r : Fin m,
+                ProjEquiv ((F.map (algebraMap K E)).eval (Q (src r))) (Q (tgt r))) →
+              NotContainedInDegreeHypersurface (2 * d) (fun r => Q (src r)) →
               (Nat.Coprime (d - 1) (N + 1) ∨
                 ∃ O : Finset (Fin n),
                   (∀ σ_E : Gal(E/K), ∀ r ∈ O,
@@ -103,21 +110,68 @@ def HigherDimEffectiveDynamicalShafarevich : Prop :=
                         (((n.factorial - 1 : ℕ) : ℝ) + ε))
 
 /-- Proof of `HigherDimEffectiveDynamicalShafarevich` from
-`higher_dim_effective_dynamical_shafarevich`. -/
+`jklm_higher_dim_effective_dynamical_shafarevich_coprime`. -/
 theorem higherDimEffectiveDynamicalShafarevich_proved :
     HigherDimEffectiveDynamicalShafarevich := by
   intro N d n hN hd hn d_max ε hε
   obtain ⟨C_dyn, hC, hthm⟩ :=
-    higher_dim_effective_dynamical_shafarevich.{0, 0} hN hd hn d_max hε
+    jklm_higher_dim_effective_dynamical_shafarevich_coprime.{0, 0} hN hd hn d_max hε
   exact ⟨C_dyn, hC, fun K E _ _ _ _ _ _ => hthm (K := K) (E := E)⟩
+
+/-- **Unconditional Galois-Field Effective Dynamical Shafarevich Theorem for JKLM Triples**:
+Parity-free and coprimality-free polynomial Weil height bound over the canonical Galois field of
+definition $L = E^{\ker \mathrm{galPermHom}}$ ($[L : K] \le n!$) for all $N \ge 1, d \ge 2$ and all
+JKLM triples $(F, X, Y)$. -/
+@[open_question, search_keys "unconditional dynamical Shafarevich" "Juul Krieger Looper Mavraki" "Galois field of definition" "degree 2d hypersurface"]
+def UnconditionalGaloisFieldJKLMDynamicalShafarevich : Prop :=
+  ∀ {N d n : ℕ} (hN : 1 ≤ N), 2 ≤ d → ∀ (hn : N + 2 ≤ n),
+    ∀ (d_max : ℕ) {ε : ℝ}, 0 < ε →
+      ∃ C_gal : ℝ, 0 < C_gal ∧
+        ∀ (K E : Type) [Field K] [NumberField K] [Field E] [NumberField E]
+          [Algebra K E] [IsGalois K E],
+          Module.finrank ℚ K ≤ d_max →
+          ∀ (S : Finset (FinitePlace K)) (F : HomogEndo K N d),
+            (F.map (algebraMap K E)).HasNoBasepointsOver (AlgebraicClosure E) →
+            ∀ (Q : Fin n → Fin (N + 1) → E)
+              {m : ℕ} (src tgt : Fin m → Fin n)
+              (hQ_glp : FamilyInGeneralLinearPosition Q)
+              (hQ_gal : IsGaloisInvariantProjectiveFamily K Q),
+              HasLinearGoodReductionOutside K S Q →
+              (∀ r : Fin m,
+                ProjEquiv ((F.map (algebraMap K E)).eval (Q (src r))) (Q (tgt r))) →
+              NotContainedInDegreeHypersurface (2 * d) (fun r => Q (src r)) →
+              let L := IntermediateField.fixedField
+                (galPermHom hN (Nat.le_of_succ_le hn) hQ_glp hQ_gal).ker
+              Module.finrank K L ≤ n.factorial ∧
+              ∃ (Ψ : Matrix (Fin (N + 1)) (Fin (N + 1)) L) (hΨ : IsUnit Ψ.det)
+                (G_int : HomogEndo L N d),
+                G_int.coeffVec ≠ 0 ∧
+                HomogEndo.ProjEquiv ((F.map (algebraMap K L)).conj Ψ hΨ) G_int ∧
+                (∀ p : Fin (N + 1) × MonomIdx N d, ∀ v : FinitePlace L,
+                  v (G_int.coeffVec p) ≤ 1) ∧
+                (∀ p : Fin (N + 1) × MonomIdx N d,
+                  absoluteLogHeight (G_int.coeffVec p) ≤
+                    C_gal * |(NumberField.discr K : ℝ)| ^ ((n.factorial : ℝ) + ε) *
+                      (∏ v ∈ S, (Ideal.absNorm v.maximalIdeal.asIdeal : ℝ)) ^
+                        (((n.factorial - 1 : ℕ) : ℝ) + ε))
+
+/-- Proof of `UnconditionalGaloisFieldJKLMDynamicalShafarevich` from
+`unconditional_galois_field_jklm_dynamical_shafarevich`. -/
+theorem unconditionalGaloisFieldJKLMDynamicalShafarevich_proved :
+    UnconditionalGaloisFieldJKLMDynamicalShafarevich := by
+  intro N d n hN hd hn d_max ε hε
+  obtain ⟨C_gal, hC, hthm⟩ :=
+    unconditional_galois_field_jklm_dynamical_shafarevich.{0, 0} hN hd hn d_max hε
+  exact ⟨C_gal, hC, fun K E _ _ _ _ _ _ => hthm (K := K) (E := E)⟩
 
 /-- **Effective Portrait & Differential Good Reduction Shafarevich and Minimal Dynamical Resultant Theorem**:
 For every $d \ge 2$, $n \ge 3$, $d_{\max} \in \mathbb{N}$, and $\varepsilon > 0$, there exists
 $C_{\mathrm{res}} > 0$ (class-number-free and regulator-free) bounding both the global
-$\mathcal{O}_K$-integral $\mathrm{PGL}_2(K)$-model height and Silverman / Szpiro–Tepper–Williams'
+$\mathcal{O}_K$-integral $\mathrm{PGL}_2(K)$-model height and Silverman's
 `dynamicalLogMinResultant F` polynomially in $|\mathrm{discr}(K)|$ and $\prod_{v \in S} N(v)$
-whenever $\sum_a e_a \ge 2d + 1$. -/
-@[open_question, search_keys "minimal dynamical resultant" "Szpiro Tepper Williams" "Silverman 2018" "Szpiro West" "differential good reduction"]
+whenever $F$ has portrait or critical+branch good reduction outside $S$ ($\sum_a e_a \ge 2d + 1$)
+and $\gcd(d - 1, 2) = 1$ or an odd Galois-stable orbit exists. -/
+@[open_question, search_keys "minimal dynamical resultant" "Silverman 2018" "Szpiro West 2017" "Szpiro Tucker 2008" "portrait good reduction"]
 def PortraitAndDifferentialEffectiveShafarevichAndMinimalResultant : Prop :=
   ∀ {d n : ℕ} (hd : 2 ≤ d) (hn : 3 ≤ n),
     ∀ (d_max : ℕ) {ε : ℝ}, 0 < ε →
@@ -165,116 +219,144 @@ theorem portraitAndDifferentialEffectiveShafarevichAndMinimalResultant_proved :
       hd hn d_max hε
   exact ⟨C_res, hC, fun K E _ _ _ _ _ _ => hthm (K := K) (E := E)⟩
 
-/-- **Effective Petsche Cubic Shafarevich and Minimal Critical Discriminant Theorem**:
-Unconditional parity-free, class-number-free, and regulator-free polynomial height and minimal
-critical discriminant bound on Petsche's cubic locus $\mathcal{F}_{3,\lambda}(K)$ modulo
-$\mathrm{Stab}_0(\mathrm{PGL}_2(K))$, advancing Petsche (*Compos. Math.* **148**(6), 2012,
-Theorem 1 and Conjecture 1). -/
-@[open_question, search_keys "Petsche 2012" "critically good reduction" "minimal critical discriminant" "cubic rational maps" "dynamical Shafarevich"]
+/-- **Effective Petsche Cubic Shafarevich and Intrinsic Logarithmic Minimal Critical Discriminant Bound**:
+Unconditional, class-number-free and regulator-free polynomial $\mathrm{Aut}^\infty(\mathbb{P}^1_K)$-model
+height bound under critically separable good reduction outside $S$ (critical points **only**, with
+no critical-value hypotheses) and unconditional polynomial bound on the degree-normalized
+**logarithmic** minimal critical discriminant `petscheLogMinCritDiscr φ` in terms of $\phi$'s own
+intrinsic radical norm $\prod_{v \in \mathrm{petscheCritSepBadPlaces}(\phi)} N(v)$ on Petsche's
+standard-form family $\mathcal{F}_{3,\lambda}(K)$ (Petsche, *Compos. Math.* **148**(6), 2012,
+Theorem 1; compare Conjecture 1, which asks for a linear-in-log bound on `petscheLogMinCritDiscr φ`). -/
+@[open_question, search_keys "Petsche 2012" "critically separable good reduction" "minimal critical discriminant" "cubic rational maps" "dynamical Shafarevich"]
 def PetscheCubicEffectiveShafarevichAndMinimalCritDiscr : Prop :=
-  ∀ {n : ℕ}, 5 ≤ n →
-    ∀ (d_max : ℕ) {ε : ℝ}, 0 < ε →
-      ∃ C_petsche : ℝ, 0 < C_petsche ∧
-        ∀ (K E : Type) [Field K] [NumberField K] [Field E] [NumberField E]
-          [Algebra K E] [IsGalois K E],
-          Module.finrank ℚ K ≤ d_max →
-          ∀ (S : Finset (FinitePlace K)) (lam : K) (F : HomogEndo K 1 3)
-            (hF_res : homogResultant F ≠ 0)
-            (hF_crit : homogCritDiscr F ≠ 0),
-            FixesZeroWithMultiplier F lam →
-            ∀ (Q : Fin n → Fin 2 → E),
-              FamilyInGeneralLinearPosition Q →
-              IsGaloisInvariantProjectiveFamily K Q →
-              HasLinearGoodReductionOutside K S Q →
-              ∀ (r₀ : Fin n), ProjEquiv (Q r₀) (![0, 1] : Fin 2 → E) →
-                ∀ (crit : Fin 4 ↪ Fin n) (val : Fin 4 → Fin n),
-                  (∀ a : Fin 4,
-                    MvPolynomial.eval (Q (crit a))
-                      (homogWronskian (F.map (algebraMap K E))) = 0) →
-                  (∀ a : Fin 4,
-                    ProjEquiv ((F.map (algebraMap K E)).eval (Q (crit a))) (Q (val a))) →
-                  ∃ F_int : HomogEndo K 1 3,
-                    StabZeroConjEquiv F F_int ∧
-                    FixesZeroWithMultiplier F_int lam ∧
-                    homogResultant F_int ≠ 0 ∧
-                    homogCritDiscr F_int ≠ 0 ∧
-                    (∀ p : Fin 2 × MonomIdx 1 3, ∀ v : FinitePlace K,
-                      v (F_int.coeffVec p) ≤ 1) ∧
-                    (∀ p : Fin 2 × MonomIdx 1 3,
-                      absoluteLogHeight (F_int.coeffVec p) ≤
-                        C_petsche * |(NumberField.discr K : ℝ)| ^ ((n.factorial : ℝ) + ε) *
-                          (∏ v ∈ S, (Ideal.absNorm v.maximalIdeal.asIdeal : ℝ)) ^
-                            (((n.factorial - 1 : ℕ) : ℝ) + ε)) ∧
-                    petscheLogMinCritDiscr F hF_res hF_crit ≤
-                      C_petsche * |(NumberField.discr K : ℝ)| ^ ((n.factorial : ℝ) + ε) *
-                        (∏ v ∈ S, (Ideal.absNorm v.maximalIdeal.asIdeal : ℝ)) ^
-                          (((n.factorial - 1 : ℕ) : ℝ) + ε) ∧
-                    dynamicalLogMinResultant (by omega) F hF_res ≤
-                      C_petsche * |(NumberField.discr K : ℝ)| ^ ((n.factorial : ℝ) + ε) *
-                        (∏ v ∈ S, (Ideal.absNorm v.maximalIdeal.asIdeal : ℝ)) ^
-                          (((n.factorial - 1 : ℕ) : ℝ) + ε)
+  ∀ (d_max : ℕ) {ε : ℝ}, 0 < ε →
+    ∃ C_pet : ℝ, 0 < C_pet ∧
+      (∀ (K : Type) [Field K] [NumberField K],
+        Module.finrank ℚ K ≤ d_max →
+        ∀ (S : Finset (FinitePlace K)) {lam : K} (φ : PetscheCubicMap K lam),
+          φ.HasCriticallySeparableGoodReductionOutside S →
+          ∃ φ_std : PetscheCubicMap K lam,
+            PetscheCubicMap.AutInfIsom φ φ_std ∧
+            φ_std.a₂ = 0 ∧
+            φ_std.b₁ = 0 ∧
+            (∀ v : FinitePlace K,
+              v φ_std.a₁ ≤ 1 ∧ v φ_std.a₀ ≤ 1 ∧ v (lam⁻¹ * φ_std.b₀) ≤ 1) ∧
+            (∀ v : FinitePlace K, v lam ≤ 1 → φ_std.IsIntegralAtPlace v) ∧
+            max (max (absoluteLogHeight φ_std.a₁) (absoluteLogHeight φ_std.a₀))
+              (max (absoluteLogHeight φ_std.b₀) (absoluteLogHeight (lam⁻¹ * φ_std.b₀))) ≤
+              C_pet * |(NumberField.discr K : ℝ)| ^ ((24 : ℝ) + ε) *
+                Real.exp ((46 + 2 * ε) * (d_max : ℝ) * absoluteLogHeight lam) *
+                (∏ v ∈ S, (Ideal.absNorm v.maximalIdeal.asIdeal : ℝ)) ^ ((23 : ℝ) + ε) ∧
+            φ.petscheLogMinCritDiscr ≤
+              C_pet * |(NumberField.discr K : ℝ)| ^ ((24 : ℝ) + ε) *
+                Real.exp ((46 + 2 * ε) * (d_max : ℝ) * absoluteLogHeight lam) *
+                (∏ v ∈ S, (Ideal.absNorm v.maximalIdeal.asIdeal : ℝ)) ^ ((23 : ℝ) + ε)) ∧
+      (∀ (K : Type) [Field K] [NumberField K],
+        Module.finrank ℚ K ≤ d_max →
+        ∀ {lam : K} (φ : PetscheCubicMap K lam),
+          φ.petscheLogMinCritDiscr ≤
+            C_pet * |(NumberField.discr K : ℝ)| ^ ((24 : ℝ) + ε) *
+              Real.exp ((46 + 2 * ε) * (d_max : ℝ) * absoluteLogHeight lam) *
+              (∏ v ∈ φ.petscheCritSepBadPlaces,
+                (Ideal.absNorm v.maximalIdeal.asIdeal : ℝ)) ^ ((23 : ℝ) + ε))
 
 /-- Proof of `PetscheCubicEffectiveShafarevichAndMinimalCritDiscr` from
-`petsche_cubic_effective_shafarevich_and_minimal_critical_discriminant`. -/
+`petsche_cubic_effective_shafarevich` and `petsche_cubic_logMinCritDiscr_bound`. -/
 theorem petscheCubicEffectiveShafarevichAndMinimalCritDiscr_proved :
     PetscheCubicEffectiveShafarevichAndMinimalCritDiscr := by
-  intro n hn d_max ε hε
-  obtain ⟨C_pet, hC, hthm⟩ :=
-    petsche_cubic_effective_shafarevich_and_minimal_critical_discriminant.{0, 0} hn d_max hε
-  exact ⟨C_pet, hC, fun K E _ _ _ _ _ _ => hthm (K := K) (E := E)⟩
+  intro d_max ε hε
+  obtain ⟨C₁, hC₁, hthm₁⟩ := petsche_cubic_effective_shafarevich.{0} d_max hε
+  obtain ⟨C₂, _, hthm₂⟩ := petsche_cubic_logMinCritDiscr_bound.{0} d_max hε
+  refine ⟨max C₁ C₂, lt_of_lt_of_le hC₁ (le_max_left _ _), ?_, ?_⟩
+  · intro K _ _ hdeg S lam φ hgood
+    obtain ⟨φ_std, hiso, ha2, hb1, hglob, hnp, hht, hcrit⟩ := hthm₁ hdeg S φ hgood
+    have hM_nn :
+        0 ≤ |(NumberField.discr K : ℝ)| ^ ((24 : ℝ) + ε) *
+            Real.exp ((46 + 2 * ε) * (d_max : ℝ) * absoluteLogHeight lam) *
+            (∏ v ∈ S, (Ideal.absNorm v.maximalIdeal.asIdeal : ℝ)) ^ ((23 : ℝ) + ε) :=
+      mul_nonneg
+        (mul_nonneg (Real.rpow_nonneg (abs_nonneg _) _) (Real.exp_pos _).le)
+        (Real.rpow_nonneg (Finset.prod_nonneg fun _ _ => Nat.cast_nonneg _) _)
+    have hle :
+        C₁ * |(NumberField.discr K : ℝ)| ^ ((24 : ℝ) + ε) *
+            Real.exp ((46 + 2 * ε) * (d_max : ℝ) * absoluteLogHeight lam) *
+            (∏ v ∈ S, (Ideal.absNorm v.maximalIdeal.asIdeal : ℝ)) ^ ((23 : ℝ) + ε) ≤
+          max C₁ C₂ * |(NumberField.discr K : ℝ)| ^ ((24 : ℝ) + ε) *
+            Real.exp ((46 + 2 * ε) * (d_max : ℝ) * absoluteLogHeight lam) *
+            (∏ v ∈ S, (Ideal.absNorm v.maximalIdeal.asIdeal : ℝ)) ^ ((23 : ℝ) + ε) := by
+      have hm := mul_le_mul_of_nonneg_right (le_max_left C₁ C₂) hM_nn
+      linarith
+    exact ⟨φ_std, hiso, ha2, hb1, hglob, hnp, hht.trans hle, hcrit.trans hle⟩
+  · intro K _ _ hdeg lam φ
+    have hcrit := hthm₂ hdeg φ
+    have hM_nn :
+        0 ≤ |(NumberField.discr K : ℝ)| ^ ((24 : ℝ) + ε) *
+            Real.exp ((46 + 2 * ε) * (d_max : ℝ) * absoluteLogHeight lam) *
+            (∏ v ∈ φ.petscheCritSepBadPlaces,
+              (Ideal.absNorm v.maximalIdeal.asIdeal : ℝ)) ^ ((23 : ℝ) + ε) :=
+      mul_nonneg
+        (mul_nonneg (Real.rpow_nonneg (abs_nonneg _) _) (Real.exp_pos _).le)
+        (Real.rpow_nonneg (Finset.prod_nonneg fun _ _ => Nat.cast_nonneg _) _)
+    have hm := mul_le_mul_of_nonneg_right (le_max_right C₁ C₂) hM_nn
+    linarith
+/-! ## Concrete Machine-Checked Non-Vacuity Witnesses Over $\mathbb{Q}$ -/
 
-/-! ## Concrete Non-Vacuity Witness Over $\mathbb{Q}$ -/
+private lemma petscheWitnessWronskian_eq :
+    (Polynomial.C (2 : ℚ) * Polynomial.X ^ 2 + Polynomial.C (0 : ℚ) * Polynomial.X +
+          Polynomial.C (1 : ℚ)) *
+        (Polynomial.X ^ 3 + Polynomial.C (0 : ℚ) * Polynomial.X ^ 2 +
+          Polynomial.C (-3 : ℚ) * Polynomial.X + Polynomial.C (0 : ℚ)).derivative -
+      (Polynomial.X ^ 3 + Polynomial.C (0 : ℚ) * Polynomial.X ^ 2 +
+          Polynomial.C (-3 : ℚ) * Polynomial.X + Polynomial.C (0 : ℚ)) *
+        (Polynomial.C (2 : ℚ) * Polynomial.X ^ 2 + Polynomial.C (0 : ℚ) * Polynomial.X +
+          Polynomial.C (1 : ℚ)).derivative =
+      Polynomial.C (2 : ℚ) * Polynomial.X ^ 4 + Polynomial.C (9 : ℚ) * Polynomial.X ^ 2 +
+        Polynomial.C (-3 : ℚ) := by
+  apply Polynomial.funext
+  intro x
+  simp only [Polynomial.derivative_add, Polynomial.derivative_mul, Polynomial.derivative_pow,
+    Polynomial.derivative_X, Polynomial.derivative_C, Nat.cast_ofNat,
+    Polynomial.eval_sub, Polynomial.eval_add, Polynomial.eval_mul, Polynomial.eval_pow,
+    Polynomial.eval_X, Polynomial.eval_C, Polynomial.eval_one, Polynomial.eval_zero]
+  ring
 
-/-- Explicit degree-$3$ homogeneous rational map
-`F_wit(X_0, X_1) = (7 X_0^3 - 108 X_0 X_1^2, 21 X_0 X_1^2 - 98 X_1^3)` over `ℚ`, fixing `[0 : 1]`
-with multiplier `54 / 49` and having four distinct simple `ℚ`-rational critical points
-`[3 : 1]`, `[6 : 1]`, `[-2 : 1]`, and `[1 : 0]` with critical values
-`[27 : 7]`, `[216 : 7]`, `[-8 : 7]`, and `[1 : 0]`. -/
-noncomputable def petscheCubicWitness : HomogEndo ℚ 1 3 where
-  coords i :=
-    if i = 0 then
-      MvPolynomial.C (7 : ℚ) * MvPolynomial.X 0 ^ 3 +
-        MvPolynomial.C (-108 : ℚ) * MvPolynomial.X 0 * MvPolynomial.X 1 ^ 2
-    else
-      MvPolynomial.C (21 : ℚ) * MvPolynomial.X 0 * MvPolynomial.X 1 ^ 2 +
-        MvPolynomial.C (-98 : ℚ) * MvPolynomial.X 1 ^ 3
-  isHomog i := by
-    have hX0 : (MvPolynomial.X (0 : Fin 2) : MvPolynomial (Fin 2) ℚ).IsHomogeneous 1 :=
-      MvPolynomial.isHomogeneous_X ℚ 0
-    have hX1 : (MvPolynomial.X (1 : Fin 2) : MvPolynomial (Fin 2) ℚ).IsHomogeneous 1 :=
-      MvPolynomial.isHomogeneous_X ℚ 1
-    fin_cases i
-    · dsimp only [↓reduceIte]
-      have h1 : (MvPolynomial.C (7 : ℚ) * MvPolynomial.X (0 : Fin 2) ^ 3).IsHomogeneous 3 := by
-        simpa using (hX0.pow 3).C_mul (7 : ℚ)
-      have h2 : (MvPolynomial.C (-108 : ℚ) * MvPolynomial.X (0 : Fin 2) *
-          MvPolynomial.X (1 : Fin 2) ^ 2).IsHomogeneous 3 := by
-        simpa using (hX0.C_mul (-108 : ℚ)).mul (hX1.pow 2)
-      exact h1.add h2
-    · dsimp only [fin2_one_ne_zero, ↓reduceIte]
-      have h1 : (MvPolynomial.C (21 : ℚ) * MvPolynomial.X (0 : Fin 2) *
-          MvPolynomial.X (1 : Fin 2) ^ 2).IsHomogeneous 3 := by
-        simpa using (hX0.C_mul (21 : ℚ)).mul (hX1.pow 2)
-      have h2 : (MvPolynomial.C (-98 : ℚ) * MvPolynomial.X (1 : Fin 2) ^ 3).IsHomogeneous 3 := by
-        simpa using (hX1.pow 3).C_mul (-98 : ℚ)
-      exact h1.add h2
+private lemma petscheWitnessWronskian_separable :
+    (Polynomial.C (2 : ℚ) * Polynomial.X ^ 4 + Polynomial.C (9 : ℚ) * Polynomial.X ^ 2 +
+      Polynomial.C (-3 : ℚ)).Separable := by
+  refine ⟨Polynomial.C (-4 / 35 : ℚ) * Polynomial.X ^ 2 + Polynomial.C (-1 / 3 : ℚ),
+    Polynomial.C (1 / 35 : ℚ) * Polynomial.X ^ 3 + Polynomial.C (31 / 210 : ℚ) * Polynomial.X, ?_⟩
+  apply Polynomial.funext
+  intro x
+  simp only [Polynomial.derivative_add, Polynomial.derivative_mul, Polynomial.derivative_pow,
+    Polynomial.derivative_X, Polynomial.derivative_C, Nat.cast_ofNat,
+    Polynomial.eval_add, Polynomial.eval_mul, Polynomial.eval_pow,
+    Polynomial.eval_X, Polynomial.eval_C, Polynomial.eval_one, Polynomial.eval_zero]
+  ring
 
-/-- Integer coordinates of the $8$-point primitive configuration on $\mathbb{P}^1(\mathbb{Q})$. -/
-def petscheCubicWitnessIntPts (r : Fin 8) (j : Fin 2) : ℤ :=
-  if r.val = 0 then (if j.val = 0 then 0 else 1)
-  else if r.val = 1 then (if j.val = 0 then 3 else 1)
-  else if r.val = 2 then (if j.val = 0 then 6 else 1)
-  else if r.val = 3 then (if j.val = 0 then -2 else 1)
-  else if r.val = 4 then (if j.val = 0 then 1 else 0)
-  else if r.val = 5 then (if j.val = 0 then 27 else 7)
-  else if r.val = 6 then (if j.val = 0 then 216 else 7)
-  else (if j.val = 0 then -8 else 7)
+private lemma petscheWitnessWronskian_natDegree :
+    (Polynomial.C (2 : ℚ) * Polynomial.X ^ 4 + Polynomial.C (9 : ℚ) * Polynomial.X ^ 2 +
+      Polynomial.C (-3 : ℚ)).natDegree = 4 := by
+  compute_degree!
 
-/-- Explicit $8$-point primitive integer configuration on $\mathbb{P}^1(\mathbb{Q})$ enumerating
-the basepoint `[0 : 1]`, the four critical points `[3 : 1], [6 : 1], [-2 : 1], [1 : 0]`, and
-their remaining distinct critical values `[27 : 7], [216 : 7], [-8 : 7]`. -/
-def petscheCubicWitnessPts (r : Fin 8) (j : Fin 2) : ℚ :=
-  (petscheCubicWitnessIntPts r j : ℚ)
+/-- Concrete **(F3)**-compliant cubic rational map
+$\phi_{\mathrm{wit}}(X) = \frac{X^3 - 3X}{2X^2 + 1} \in \mathcal{F}_{3, 2}(\mathbb{Q})$
+($\lambda = 2$, $a_2 = b_1 = 0$, $2 \cdot 2 \cdot 0 = (3 - 2) \cdot 0$,
+$W_{A,B}(X) = 2X^4 + 9X^2 - 3$, $\Delta_{A,B} \ne 0$, $\gcd(A, B) = 1$). -/
+noncomputable def petscheCubicWitness : PetscheCubicMap ℚ 2 where
+  hlam := by norm_num
+  a₂ := 0
+  a₁ := -3
+  a₀ := 0
+  b₁ := 0
+  b₀ := 1
+  coprime :=
+    isCoprime_of_wronskian_separable
+      (petscheWitnessWronskian_eq.symm ▸ petscheWitnessWronskian_separable)
+  f3_cond := by norm_num
+  critDiscr_ne_zero := by
+    rw [petscheWitnessWronskian_eq]
+    exact (quartic_discr_ne_zero_iff_separable petscheWitnessWronskian_natDegree).mpr
+      petscheWitnessWronskian_separable
 
 private lemma finitePlace_intCast_le_one_rat (v : FinitePlace ℚ) (z : ℤ) :
     v (z : ℚ) ≤ 1 := by
@@ -293,145 +375,162 @@ private lemma finitePlace_intCast_le_one_rat (v : FinitePlace ℚ) (z : ℤ) :
           push_cast
           exact (FinitePlace.add_le v (m : ℚ) 1).trans (max_le ih (by simp)))
 
-private lemma vecPlaceSup_petscheCubicWitnessPts (v : FinitePlace ℚ) (r : Fin 8) :
-    vecPlaceSup v (petscheCubicWitnessPts r) = 1 := by
-  have hle : vecPlaceSup v (petscheCubicWitnessPts r) ≤ 1 :=
+/-- **Machine-Checked Non-Vacuity of Petsche's $\mathcal{F}_{3,\lambda}(\mathbb{Q})$ Shafarevich Theorem**:
+Verifies that `petscheCubicWitness` ($\lambda = 2$, $A(X) = X^3 - 3X$, $B(X) = 2X^2 + 1$) satisfies
+Petsche's conditions **(F1)–(F4)** and `HasCriticallySeparableGoodReductionOutside S` over $\mathbb{Q}$,
+and instantiates `petsche_cubic_effective_shafarevich` to produce an
+$\mathrm{Aut}^\infty(\mathbb{P}^1_\mathbb{Q})$-conjugate centered integral standard-form model. -/
+theorem petscheCubicWitness_nonvacuous :
+    ∃ S : Finset (FinitePlace ℚ),
+      2 * (2 : ℚ) * petscheCubicWitness.a₂ = (3 - (2 : ℚ)) * petscheCubicWitness.b₁ ∧
+      petscheCubicWitness.HasCriticallySeparableGoodReductionOutside S ∧
+      ∃ φ_std : PetscheCubicMap ℚ 2,
+        PetscheCubicMap.AutInfIsom petscheCubicWitness φ_std ∧
+        φ_std.a₂ = 0 ∧
+        φ_std.b₁ = 0 ∧
+        (∀ v : FinitePlace ℚ, φ_std.IsIntegralAtPlace v) := by
+  let S : Finset (FinitePlace ℚ) :=
+    sUnitSupport petscheCubicWitness.critDiscr petscheCubicWitness.critDiscr_ne_zero
+  have hint_all : ∀ v : FinitePlace ℚ, petscheCubicWitness.IsIntegralAtPlace v := by
+    intro v
+    refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
+    · simpa using finitePlace_intCast_le_one_rat v 2
+    · simp [petscheCubicWitness]
+    · simpa [petscheCubicWitness] using finitePlace_intCast_le_one_rat v (-3)
+    · simp [petscheCubicWitness]
+    · simp [petscheCubicWitness]
+    · simp [petscheCubicWitness]
+  have hgood : petscheCubicWitness.HasCriticallySeparableGoodReductionOutside S := by
+    intro v hv_not
+    refine ⟨1, ?_, ?_⟩
+    · rw [one_smul]; exact hint_all v
+    · rw [one_smul]
+      have hord0 : ordPlace v petscheCubicWitness.critDiscr = 0 :=
+        ordPlace_eq_zero_of_notMem_sUnitSupport petscheCubicWitness.critDiscr_ne_zero hv_not
+      exact (finitePlace_eq_one_iff_ordPlace_eq_zero v petscheCubicWitness.critDiscr_ne_zero).mpr
+        hord0
+  obtain ⟨_, _, hthm⟩ := petsche_cubic_effective_shafarevich.{0} 1 (ε := 1) zero_lt_one
+  have hdeg_Q : Module.finrank ℚ ℚ ≤ 1 := by simp
+  obtain ⟨φ_std, hiso, ha2, hb1, _, hnp, _, _⟩ := hthm hdeg_Q S petscheCubicWitness hgood
+  refine ⟨S, petscheCubicWitness.f3_cond, hgood, φ_std, hiso, ha2, hb1, fun v => ?_⟩
+  exact hnp v (by simpa using finitePlace_intCast_le_one_rat v 2)
+
+/-- Concrete degree-$2$ homogeneous morphism $F_{\mathrm{JKLM}}(X_0, X_1) = (X_0^2, X_1^2)$ on
+$\mathbb{P}^1_\mathbb{Q}$. -/
+noncomputable def jklmQuadraticWitness : HomogEndo ℚ 1 2 where
+  coords i := if i = 0 then MvPolynomial.X 0 ^ 2 else MvPolynomial.X 1 ^ 2
+  isHomog i := by
+    fin_cases i
+    · dsimp only [↓reduceIte]; exact (MvPolynomial.isHomogeneous_X ℚ 0).pow 2
+    · dsimp only [fin2_one_ne_zero, ↓reduceIte]; exact (MvPolynomial.isHomogeneous_X ℚ 1).pow 2
+
+/-- Primitive integer coordinates of the $6$-point configuration
+$X = \{[1:0], [0:1], [1:1], [-1:1], [2:1], [4:1]\} \subset \mathbb{P}^1(\mathbb{Q})$. -/
+def jklmWitnessIntPts (r : Fin 6) (j : Fin 2) : ℤ :=
+  if r.val = 0 then (if j.val = 0 then 1 else 0)
+  else if r.val = 1 then (if j.val = 0 then 0 else 1)
+  else if r.val = 2 then 1
+  else if r.val = 3 then (if j.val = 0 then -1 else 1)
+  else if r.val = 4 then (if j.val = 0 then 2 else 1)
+  else (if j.val = 0 then 4 else 1)
+
+def jklmWitnessPts (r : Fin 6) (j : Fin 2) : ℚ :=
+  (jklmWitnessIntPts r j : ℚ)
+
+def jklmSrc (r : Fin 5) : Fin 6 := ⟨r.val, by omega⟩
+
+def jklmTgt (r : Fin 5) : Fin 6 :=
+  if r.val = 0 then 0
+  else if r.val = 1 then 1
+  else if r.val = 2 then 2
+  else if r.val = 3 then 2
+  else 5
+
+private lemma vecPlaceSup_jklmWitnessPts (v : FinitePlace ℚ) (r : Fin 6) :
+    vecPlaceSup v (jklmWitnessPts r) = 1 := by
+  have hle : vecPlaceSup v (jklmWitnessPts r) ≤ 1 :=
     Finset.sup'_le Finset.univ_nonempty _ fun j _ =>
-      finitePlace_intCast_le_one_rat v (petscheCubicWitnessIntPts r j)
+      finitePlace_intCast_le_one_rat v (jklmWitnessIntPts r j)
   refine le_antisymm hle ?_
-  -- Every point `(x, y)` has integer Bézout relation `u * x + w * y = 1`
-  have hbez : ∃ u w : ℤ, (u : ℚ) * petscheCubicWitnessPts r 0 +
-      (w : ℚ) * petscheCubicWitnessPts r 1 = 1 := by
+  have hbez : ∃ u w : ℤ,
+      (u : ℚ) * jklmWitnessPts r 0 + (w : ℚ) * jklmWitnessPts r 1 = 1 := by
     rcases r with ⟨rv, hrv⟩
     interval_cases rv
-    · exact ⟨0, 1, by norm_num [petscheCubicWitnessPts, petscheCubicWitnessIntPts]⟩
-    · exact ⟨0, 1, by norm_num [petscheCubicWitnessPts, petscheCubicWitnessIntPts]⟩
-    · exact ⟨0, 1, by norm_num [petscheCubicWitnessPts, petscheCubicWitnessIntPts]⟩
-    · exact ⟨0, 1, by norm_num [petscheCubicWitnessPts, petscheCubicWitnessIntPts]⟩
-    · exact ⟨1, 0, by norm_num [petscheCubicWitnessPts, petscheCubicWitnessIntPts]⟩
-    · exact ⟨-1, 4, by norm_num [petscheCubicWitnessPts, petscheCubicWitnessIntPts]⟩
-    · exact ⟨-1, 31, by norm_num [petscheCubicWitnessPts, petscheCubicWitnessIntPts]⟩
-    · exact ⟨-1, -1, by norm_num [petscheCubicWitnessPts, petscheCubicWitnessIntPts]⟩
+    · exact ⟨1, 0, by norm_num [jklmWitnessPts, jklmWitnessIntPts]⟩
+    · exact ⟨0, 1, by norm_num [jklmWitnessPts, jklmWitnessIntPts]⟩
+    · exact ⟨0, 1, by norm_num [jklmWitnessPts, jklmWitnessIntPts]⟩
+    · exact ⟨0, 1, by norm_num [jklmWitnessPts, jklmWitnessIntPts]⟩
+    · exact ⟨0, 1, by norm_num [jklmWitnessPts, jklmWitnessIntPts]⟩
+    · exact ⟨0, 1, by norm_num [jklmWitnessPts, jklmWitnessIntPts]⟩
   obtain ⟨u, w, huw⟩ := hbez
-  have h1 : (1 : ℝ) = v ((u : ℚ) * petscheCubicWitnessPts r 0 +
-      (w : ℚ) * petscheCubicWitnessPts r 1) := by
+  have h1 : (1 : ℝ) = v ((u : ℚ) * jklmWitnessPts r 0 + (w : ℚ) * jklmWitnessPts r 1) := by
     rw [huw, map_one]
   rw [h1]
   refine (FinitePlace.add_le v _ _).trans (max_le ?_ ?_)
   · rw [map_mul]
     calc
-      v (u : ℚ) * v (petscheCubicWitnessPts r 0)
-        ≤ 1 * vecPlaceSup v (petscheCubicWitnessPts r) :=
+      v (u : ℚ) * v (jklmWitnessPts r 0)
+        ≤ 1 * vecPlaceSup v (jklmWitnessPts r) :=
           mul_le_mul (finitePlace_intCast_le_one_rat v u)
-            (Finset.le_sup' (fun k => v (petscheCubicWitnessPts r k)) (Finset.mem_univ 0))
+            (Finset.le_sup' (fun k => v (jklmWitnessPts r k)) (Finset.mem_univ 0))
             (apply_nonneg v _) zero_le_one
-      _ = vecPlaceSup v (petscheCubicWitnessPts r) := one_mul _
+      _ = vecPlaceSup v (jklmWitnessPts r) := one_mul _
   · rw [map_mul]
     calc
-      v (w : ℚ) * v (petscheCubicWitnessPts r 1)
-        ≤ 1 * vecPlaceSup v (petscheCubicWitnessPts r) :=
+      v (w : ℚ) * v (jklmWitnessPts r 1)
+        ≤ 1 * vecPlaceSup v (jklmWitnessPts r) :=
           mul_le_mul (finitePlace_intCast_le_one_rat v w)
-            (Finset.le_sup' (fun k => v (petscheCubicWitnessPts r k)) (Finset.mem_univ 1))
+            (Finset.le_sup' (fun k => v (jklmWitnessPts r k)) (Finset.mem_univ 1))
             (apply_nonneg v _) zero_le_one
-      _ = vecPlaceSup v (petscheCubicWitnessPts r) := one_mul _
+      _ = vecPlaceSup v (jklmWitnessPts r) := one_mul _
 
-/-- **Machine-Checked Non-Vacuity Theorem**:
-Verifies that `petscheCubicWitness` and `petscheCubicWitnessPts` over $K = E = \mathbb{Q}$ satisfy
-every hypothesis of `petsche_cubic_effective_shafarevich_and_minimal_critical_discriminant` (and
-`portrait_and_differential_good_reduction_effective_shafarevich_and_minimal_resultant`) and hence
-instantiate an explicit $\mathcal{O}_{\mathbb{Q}}$-integral $\mathrm{Stab}_0(\mathrm{PGL}_2(\mathbb{Q}))$-model
-satisfying all height, minimal critical discriminant, and minimal resultant conclusions. -/
-theorem petscheCubicWitness_nonvacuous :
-    ∃ (S : Finset (FinitePlace ℚ))
-      (hres : homogResultant petscheCubicWitness ≠ 0)
-      (hcrit : homogCritDiscr petscheCubicWitness ≠ 0),
-      FixesZeroWithMultiplier petscheCubicWitness ((54 : ℚ) / 49) ∧
-      FamilyInGeneralLinearPosition petscheCubicWitnessPts ∧
-      IsGaloisInvariantProjectiveFamily ℚ petscheCubicWitnessPts ∧
-      HasLinearGoodReductionOutside ℚ S petscheCubicWitnessPts ∧
-      ∃ F_int : HomogEndo ℚ 1 3,
-        StabZeroConjEquiv petscheCubicWitness F_int ∧
-        FixesZeroWithMultiplier F_int ((54 : ℚ) / 49) ∧
-        homogResultant F_int ≠ 0 ∧
-        homogCritDiscr F_int ≠ 0 ∧
-        (∀ p : Fin 2 × MonomIdx 1 3, ∀ v : FinitePlace ℚ, v (F_int.coeffVec p) ≤ 1) := by
-  have hres : homogResultant petscheCubicWitness ≠ 0 := by
-    rw [homogResultant_ne_zero_iff_no_common_root (by omega : 1 ≤ 3)]
-    intro x hev
-    have h0 : 7 * (x 0) ^ 3 + (-108) * x 0 * (x 1) ^ 2 = 0 := by
-      have h0' : (petscheCubicWitness.map (algebraMap ℚ (AlgebraicClosure ℚ))).eval x 0 = 0 :=
-        congrFun hev 0
-      dsimp only [HomogEndo.eval, HomogEndo.map, petscheCubicWitness, ↓reduceIte] at h0'
-      simp [map_add, map_mul, map_pow] at h0'
-      linear_combination h0'
-    have h1 : 21 * x 0 * (x 1) ^ 2 + (-98) * (x 1) ^ 3 = 0 := by
-      have h1' : (petscheCubicWitness.map (algebraMap ℚ (AlgebraicClosure ℚ))).eval x 1 = 0 :=
-        congrFun hev 1
-      dsimp only [HomogEndo.eval, HomogEndo.map, petscheCubicWitness, fin2_one_ne_zero,
-        ↓reduceIte] at h1'
-      simp [map_add, map_mul, map_pow] at h1'
-      linear_combination h1'
-    by_cases hx1 : x 1 = 0
-    · rw [hx1] at h0
-      simp only [ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow, mul_zero, add_zero] at h0
-      have hx0 : x 0 = 0 := by
-        have h7 : (7 : AlgebraicClosure ℚ) ≠ 0 := by norm_num
-        by_contra hx0_ne
-        exact pow_ne_zero 3 hx0_ne ((mul_eq_zero.mp h0).resolve_left h7)
-      ext i; fin_cases i
-      · exact hx0
-      · exact hx1
-    · exfalso
-      have hlin : 21 * x 0 - 98 * x 1 = 0 := by
-        have hsq : (x 1) ^ 2 ≠ 0 := pow_ne_zero 2 hx1
-        apply mul_right_cancel₀ hsq
-        linear_combination h1
-      have hx0_eq : x 0 = (14 / 3 : AlgebraicClosure ℚ) * x 1 := by
-        have h21 : (21 : AlgebraicClosure ℚ) ≠ 0 := by norm_num
-        apply mul_left_cancel₀ h21
-        linear_combination hlin
-      rw [hx0_eq] at h0
-      have hcube : ((5600 / 27 : AlgebraicClosure ℚ)) * (x 1) ^ 3 = 0 := by
-        linear_combination h0
-      have hc_ne : (5600 / 27 : AlgebraicClosure ℚ) ≠ 0 := by norm_num
-      exact pow_ne_zero 3 hx1 ((mul_eq_zero.mp hcube).resolve_left hc_ne)
-  have hdehom0 :
-      dehomogHom ℚ (petscheCubicWitness.coords 0) =
-        Polynomial.C (7 : ℚ) * Polynomial.X ^ 3 + Polynomial.C (-108 : ℚ) * Polynomial.X := by
-    dsimp only [petscheCubicWitness, ↓reduceIte]
-    simp [map_add, map_mul, map_pow]
-  have hdehom1 :
-      dehomogHom ℚ (petscheCubicWitness.coords 1) =
-        Polynomial.C (21 : ℚ) * Polynomial.X + Polynomial.C (-98 : ℚ) := by
-    dsimp only [petscheCubicWitness, fin2_one_ne_zero, ↓reduceIte]
-    simp [map_add, map_mul, map_pow]
-  have hcrit : homogCritDiscr petscheCubicWitness ≠ 0 := by
-    have hW :
-        dehomogHom ℚ (homogWronskian petscheCubicWitness) =
-          Polynomial.C (882 : ℚ) * Polynomial.X ^ 3 +
-          Polynomial.C (-6174 : ℚ) * Polynomial.X ^ 2 +
-          Polynomial.C (31752 : ℚ) := by
-      rw [homogWronskian_three_eq petscheCubicWitness, hdehom0, hdehom1]
-      simp [dehomogHom_C, dehomogHom_X_zero, dehomogHom_X_one, map_add, map_mul, map_pow]
-      simp only [map_ofNat]
-      ring
-    dsimp only [homogCritDiscr, binaryQuarticDiscr]
-    rw [hW]
-    simp only [Polynomial.coeff_add, Polynomial.coeff_C_mul, Polynomial.coeff_X_pow,
-      Polynomial.coeff_C]
-    norm_num
-  have hfix : FixesZeroWithMultiplier petscheCubicWitness ((54 : ℚ) / 49) := by
-    dsimp only [FixesZeroWithMultiplier]
-    rw [hdehom0, hdehom1]
-    simp only [Polynomial.coeff_add, Polynomial.coeff_C_mul, Polynomial.coeff_X_pow,
-      Polynomial.coeff_X, Polynomial.coeff_C]
-    norm_num
-  have hglp : FamilyInGeneralLinearPosition petscheCubicWitnessPts := by
+/-- **Machine-Checked Non-Vacuity of Non-Forward-Invariant JKLM Triples $(F, X, Y)$**:
+Verifies that $F(X_0, X_1) = (X_0^2, X_1^2)$, $X = \{[1:0], [0:1], [1:1], [-1:1], [2:1], [4:1]\}$,
+and $Y = \{[1:0], [0:1], [1:1], [-1:1], [2:1]\}$ satisfy $F(Y) \subseteq X$ while $X$ is **not**
+forward-invariant ($F([4:1]) = [16:1] \notin X$), satisfy `HasNoBasepointsOver`,
+`NotContainedInDegreeHypersurface 4 Y`, and `HasLinearGoodReductionOutside`, and instantiate
+`jklm_higher_dim_effective_dynamical_shafarevich_coprime`. -/
+theorem jklmWitness_nonvacuous :
+    ∃ S : Finset (FinitePlace ℚ),
+      (jklmQuadraticWitness.map (algebraMap ℚ ℚ)).HasNoBasepointsOver (AlgebraicClosure ℚ) ∧
+      FamilyInGeneralLinearPosition jklmWitnessPts ∧
+      IsGaloisInvariantProjectiveFamily ℚ jklmWitnessPts ∧
+      HasLinearGoodReductionOutside ℚ S jklmWitnessPts ∧
+      (∀ r : Fin 5,
+        ProjEquiv
+          ((jklmQuadraticWitness.map (algebraMap ℚ ℚ)).eval (jklmWitnessPts (jklmSrc r)))
+          (jklmWitnessPts (jklmTgt r))) ∧
+      (¬ ∃ r : Fin 6, ProjEquiv (jklmQuadraticWitness.eval (jklmWitnessPts 5)) (jklmWitnessPts r)) ∧
+      NotContainedInDegreeHypersurface (2 * 2) (fun r => jklmWitnessPts (jklmSrc r)) ∧
+      ∃ (A_K : Matrix (Fin 2) (Fin 2) ℚ) (hAK : IsUnit A_K.det) (F_int : HomogEndo ℚ 1 2),
+        F_int.coeffVec ≠ 0 ∧
+        HomogEndo.ProjEquiv (jklmQuadraticWitness.conj A_K hAK) F_int ∧
+        (∀ p : Fin 2 × MonomIdx 1 2, ∀ v : FinitePlace ℚ, v (F_int.coeffVec p) ≤ 1) := by
+  have hmap_id : jklmQuadraticWitness.map (algebraMap ℚ ℚ) = jklmQuadraticWitness := by
+    apply HomogEndo.ext; intro i
+    change MvPolynomial.map (RingHom.id ℚ) (jklmQuadraticWitness.coords i) = _
+    exact MvPolynomial.map_id _
+  have hnobp :
+      (jklmQuadraticWitness.map (algebraMap ℚ ℚ)).HasNoBasepointsOver (AlgebraicClosure ℚ) := by
+    rw [hmap_id]
+    intro x hx_ne hev
+    apply hx_ne
+    have h0 : (x 0) ^ 2 = 0 := by
+      have h := congrFun hev 0
+      simpa [HomogEndo.eval, HomogEndo.map, jklmQuadraticWitness] using h
+    have h1 : (x 1) ^ 2 = 0 := by
+      have h := congrFun hev 1
+      simpa [HomogEndo.eval, HomogEndo.map, jklmQuadraticWitness, fin2_one_ne_zero] using h
+    ext j; fin_cases j
+    · change x 0 = 0
+      exact mul_self_eq_zero.mp (by linear_combination h0)
+    · change x 1 = 0
+      exact mul_self_eq_zero.mp (by linear_combination h1)
+  have hglp : FamilyInGeneralLinearPosition jklmWitnessPts := by
     intro f
-    have hne : (f 0).val ≠ (f 1).val := fun h => by
-      have h01 : f 0 = f 1 := Fin.ext h
-      exact absurd (f.injective h01) (by decide)
-    have hdet_ne : (tupleColMatrix petscheCubicWitnessPts f).det ≠ 0 := by
+    have hne : (f 0).val ≠ (f 1).val := fun h =>
+      absurd (f.injective (Fin.ext h)) (by decide)
+    have hdet_ne : (tupleColMatrix jklmWitnessPts f).det ≠ 0 := by
       rw [Matrix.det_fin_two]
       dsimp only [tupleColMatrix, Matrix.of_apply]
       rcases h0 : f 0 with ⟨av, hav⟩
@@ -441,158 +540,138 @@ theorem petscheCubicWitness_nonvacuous :
       interval_cases av <;> interval_cases bv <;>
         first
         | exact absurd rfl hne
-        | norm_num [petscheCubicWitnessPts, petscheCubicWitnessIntPts]
+        | norm_num [jklmWitnessPts, jklmWitnessIntPts]
     exact Ne.isUnit hdet_ne
-  have hgal : IsGaloisInvariantProjectiveFamily ℚ petscheCubicWitnessPts := by
+  have hgal : IsGaloisInvariantProjectiveFamily ℚ jklmWitnessPts := by
     intro σ
-    refine ⟨Equiv.refl (Fin 8), fun k => ?_⟩
+    refine ⟨Equiv.refl (Fin 6), fun k => ⟨1, ?_⟩⟩
     have hσ_rat : ∀ q : ℚ, σ q = q := AlgEquiv.commutes σ
-    refine ⟨1, ?_⟩
     ext j; simp [hσ_rat]
   let S : Finset (FinitePlace ℚ) :=
-    Finset.univ.biUnion (fun f : Fin 2 ↪ Fin 8 =>
-      sUnitSupport (tupleColMatrix petscheCubicWitnessPts f).det (hglp f).ne_zero)
-  have hgood : HasLinearGoodReductionOutside ℚ S petscheCubicWitnessPts := by
+    Finset.univ.biUnion (fun f : Fin 2 ↪ Fin 6 =>
+      sUnitSupport (tupleColMatrix jklmWitnessPts f).det (hglp f).ne_zero)
+  have hgood : HasLinearGoodReductionOutside ℚ S jklmWitnessPts := by
     intro w hw f
-    have hdet_ne : (tupleColMatrix petscheCubicWitnessPts f).det ≠ 0 := (hglp f).ne_zero
+    have hdet_ne : (tupleColMatrix jklmWitnessPts f).det ≠ 0 := (hglp f).ne_zero
     have hnot_supp :
         restrictFinitePlace ℚ w ∉
-          sUnitSupport (tupleColMatrix petscheCubicWitnessPts f).det hdet_ne := by
-      intro hmem
-      exact hw (Finset.mem_biUnion.mpr ⟨f, Finset.mem_univ f, hmem⟩)
+          sUnitSupport (tupleColMatrix jklmWitnessPts f).det hdet_ne :=
+      fun hmem => hw (Finset.mem_biUnion.mpr ⟨f, Finset.mem_univ f, hmem⟩)
     have hord0 :
-        ordPlace (restrictFinitePlace ℚ w) (tupleColMatrix petscheCubicWitnessPts f).det = 0 :=
+        ordPlace (restrictFinitePlace ℚ w) (tupleColMatrix jklmWitnessPts f).det = 0 :=
       ordPlace_eq_zero_of_notMem_sUnitSupport hdet_ne hnot_supp
-    have hv_rest :
-        (restrictFinitePlace ℚ w) (tupleColMatrix petscheCubicWitnessPts f).det = 1 := by
+    have hv_rest : (restrictFinitePlace ℚ w) (tupleColMatrix jklmWitnessPts f).det = 1 := by
       rw [finitePlace_eq_absNorm_zpow_neg_ordPlace _ hdet_ne, hord0, neg_zero, zpow_zero]
     have halg :
-        algebraMap ℚ ℚ (tupleColMatrix petscheCubicWitnessPts f).det =
-          (tupleColMatrix petscheCubicWitnessPts f).det :=
-      RingHom.id_apply _
-    have hw_det : w (tupleColMatrix petscheCubicWitnessPts f).det = 1 := by
-      rw [← halg, finitePlace_algebraMap_eq_pow_restrict (K := ℚ) (L := ℚ) w,
-        hv_rest, one_pow]
+        algebraMap ℚ ℚ (tupleColMatrix jklmWitnessPts f).det =
+          (tupleColMatrix jklmWitnessPts f).det := RingHom.id_apply _
+    have hw_det : w (tupleColMatrix jklmWitnessPts f).det = 1 := by
+      rw [← halg, finitePlace_algebraMap_eq_pow_restrict (K := ℚ) (L := ℚ) w, hv_rest, one_pow]
     rw [hw_det, Fin.prod_univ_two,
-      vecPlaceSup_petscheCubicWitnessPts w (f 0),
-      vecPlaceSup_petscheCubicWitnessPts w (f 1), mul_one]
-  -- Instantiate `petsche_cubic_effective_shafarevich_and_minimal_critical_discriminant`
-  let crit : Fin 4 ↪ Fin 8 :=
-    ⟨fun a => ⟨a.val + 1, by omega⟩, fun a b hab =>
-      Fin.ext (Nat.add_right_cancel (congrArg Fin.val hab))⟩
-  let val : Fin 4 → Fin 8 :=
-    fun a => if a.val = 0 then 5 else if a.val = 1 then 6 else if a.val = 2 then 7 else 4
-  have hmap_id : petscheCubicWitness.map (algebraMap ℚ ℚ) = petscheCubicWitness := by
-    apply HomogEndo.ext; intro i
-    change MvPolynomial.map (RingHom.id ℚ) (petscheCubicWitness.coords i) = _
-    exact MvPolynomial.map_id _
-  have hcrit0 : crit ⟨0, by omega⟩ = 1 := Fin.ext rfl
-  have hcrit1 : crit ⟨1, by omega⟩ = 2 := Fin.ext rfl
-  have hcrit2 : crit ⟨2, by omega⟩ = 3 := Fin.ext rfl
-  have hcrit3 : crit ⟨3, by omega⟩ = 4 := Fin.ext rfl
-  have hval0 : val ⟨0, by omega⟩ = 5 := Fin.ext rfl
-  have hval1 : val ⟨1, by omega⟩ = 6 := Fin.ext rfl
-  have hval2 : val ⟨2, by omega⟩ = 7 := Fin.ext rfl
-  have hval3 : val ⟨3, by omega⟩ = 4 := Fin.ext rfl
-  have hcrit_W : ∀ a : Fin 4,
-      MvPolynomial.eval (petscheCubicWitnessPts (crit a))
-        (homogWronskian (petscheCubicWitness.map (algebraMap ℚ ℚ))) = 0 := by
+      vecPlaceSup_jklmWitnessPts w (f 0), vecPlaceSup_jklmWitnessPts w (f 1), mul_one]
+  have hmap_pts :
+      ∀ r : Fin 5,
+        ProjEquiv
+          ((jklmQuadraticWitness.map (algebraMap ℚ ℚ)).eval (jklmWitnessPts (jklmSrc r)))
+          (jklmWitnessPts (jklmTgt r)) := by
     rw [hmap_id]
-    rintro ⟨av, hav⟩
-    rw [homogWronskian_three_eq petscheCubicWitness, hdehom0, hdehom1]
-    interval_cases av
-    · rw [hcrit0]; simp [petscheCubicWitnessPts, petscheCubicWitnessIntPts, map_add, map_mul, map_pow]; norm_num
-    · rw [hcrit1]; simp [petscheCubicWitnessPts, petscheCubicWitnessIntPts, map_add, map_mul, map_pow]; norm_num
-    · rw [hcrit2]; simp [petscheCubicWitnessPts, petscheCubicWitnessIntPts, map_add, map_mul, map_pow]; norm_num
-    · rw [hcrit3]; simp [petscheCubicWitnessPts, petscheCubicWitnessIntPts, map_add, map_mul, map_pow]
-  have hcrit_val : ∀ a : Fin 4,
-      ProjEquiv ((petscheCubicWitness.map (algebraMap ℚ ℚ)).eval
-        (petscheCubicWitnessPts (crit a))) (petscheCubicWitnessPts (val a)) := by
-    rw [hmap_id]
-    rintro ⟨av, hav⟩
-    interval_cases av
-    · rw [hcrit0, hval0]
-      refine ⟨Units.mk0 (-1 / 5 : ℚ) (by norm_num), ?_⟩
-      ext i; fin_cases i <;>
-        (simp [HomogEndo.eval, petscheCubicWitness, petscheCubicWitnessPts,
-          petscheCubicWitnessIntPts]; norm_num)
-    · rw [hcrit1, hval1]
-      refine ⟨Units.mk0 (1 / 4 : ℚ) (by norm_num), ?_⟩
-      ext i; fin_cases i <;>
-        (simp [HomogEndo.eval, petscheCubicWitness, petscheCubicWitnessPts,
-          petscheCubicWitnessIntPts]; norm_num)
-    · rw [hcrit2, hval2]
-      refine ⟨Units.mk0 (-1 / 20 : ℚ) (by norm_num), ?_⟩
-      ext i; fin_cases i <;>
-        (simp [HomogEndo.eval, petscheCubicWitness, petscheCubicWitnessPts,
-          petscheCubicWitnessIntPts]; norm_num)
-    · rw [hcrit3, hval3]
-      refine ⟨Units.mk0 (1 / 7 : ℚ) (by norm_num), ?_⟩
-      ext i; fin_cases i <;>
-        simp [HomogEndo.eval, petscheCubicWitness, petscheCubicWitnessPts,
-          petscheCubicWitnessIntPts]
+    rintro ⟨rv, hrv⟩
+    interval_cases rv <;>
+      refine ⟨1, ?_⟩ <;>
+      (ext j; fin_cases j <;>
+        (simp [HomogEndo.eval, jklmQuadraticWitness, jklmWitnessPts, jklmWitnessIntPts,
+          jklmSrc, jklmTgt]; try norm_num))
+  have hnot_fwd :
+      ¬ ∃ r : Fin 6, ProjEquiv (jklmQuadraticWitness.eval (jklmWitnessPts 5)) (jklmWitnessPts r) := by
+    rintro ⟨⟨rv, hrv⟩, u, hu⟩
+    have h0 := congrFun hu 0
+    have h1 := congrFun hu 1
+    simp only [Pi.smul_apply, smul_eq_mul, HomogEndo.eval, jklmQuadraticWitness,
+      ↓reduceIte] at h0 h1
+    interval_cases rv <;>
+      (simp [jklmWitnessPts, jklmWitnessIntPts] at h0 h1; try linarith)
+  have hhyp : NotContainedInDegreeHypersurface (2 * 2) (fun r => jklmWitnessPts (jklmSrc r)) := by
+    intro P hP hev
+    let e4 : ℕ → (Fin 2 →₀ ℕ) := fun k => Finsupp.single 0 k + Finsupp.single 1 (4 - k)
+    have he4_0 : ∀ k, (e4 k) 0 = k := fun k => by simp [e4]
+    have he4_1 : ∀ k, (e4 k) 1 = 4 - k := fun k => by simp [e4]
+    have hsub_supp : P.support ⊆ (Finset.range 5).image e4 := by
+      intro s hs
+      have hs_deg : (s.sum fun _ c => c) = 4 := by
+        change s.degree = 4
+        rw [Finsupp.degree_eq_weight_one]
+        exact hP (MvPolynomial.mem_support_iff.mp hs)
+      have hs_sum : s 0 + s 1 = 4 := by
+        unfold Finsupp.sum at hs_deg
+        have h1 : (∑ i ∈ s.support, s i) = ∑ i : Fin 2, s i :=
+          Finset.sum_subset (Finset.subset_univ s.support)
+            (fun i _ hi => Finsupp.notMem_support_iff.mp hi)
+        rw [h1, Fin.sum_univ_two] at hs_deg
+        exact hs_deg
+      refine Finset.mem_image.mpr ⟨s 0, Finset.mem_range.mpr (by omega), ?_⟩
+      ext j; fin_cases j
+      · simp [he4_0]
+      · change (e4 (s 0)) 1 = s 1; rw [he4_1]; omega
+    have hP_sum :
+        P = ∑ k ∈ Finset.range 5, MvPolynomial.monomial (e4 k) (P.coeff (e4 k)) := by
+      conv_lhs => rw [P.as_sum]
+      rw [Finset.sum_subset hsub_supp
+        (fun s _ hs => by rw [MvPolynomial.notMem_support_iff.mp hs, MvPolynomial.monomial_zero])]
+      exact Finset.sum_image fun a _ b _ hab => by
+        have h := congrArg (fun f : Fin 2 →₀ ℕ => f 0) hab
+        simpa [he4_0] using h
+    rw [hP_sum] at hev ⊢
+    simp only [Finset.sum_range_succ, Finset.range_zero, Finset.sum_empty, zero_add] at hev ⊢
+    have h0 := hev 0
+    have h1 := hev 1
+    have h2 := hev 2
+    have h3 := hev 3
+    have h4 := hev 4
+    have h1_idx : (Fin.succ (0 : Fin 1) : Fin 2) = 1 := rfl
+    simp only [map_add, MvPolynomial.eval_monomial, Finsupp.prod_pow,
+      Fin.prod_univ_succ, Fin.prod_univ_zero, h1_idx, he4_0, he4_1,
+      jklmWitnessPts, jklmWitnessIntPts, jklmSrc] at h0 h1 h2 h3 h4
+    norm_num at h0 h1 h2 h3 h4
+    have hc0 : P.coeff (e4 0) = 0 := by linarith
+    have hc4 : P.coeff (e4 4) = 0 := by linarith
+    have hc1 : P.coeff (e4 1) = 0 := by linarith
+    have hc2 : P.coeff (e4 2) = 0 := by linarith
+    have hc3 : P.coeff (e4 3) = 0 := by linarith
+    simp [hc0, hc1, hc2, hc3, hc4]
   obtain ⟨_, _, hthm⟩ :=
-    petsche_cubic_effective_shafarevich_and_minimal_critical_discriminant
-      (n := 8) (by omega) 1 (ε := 1) zero_lt_one
+    jklm_higher_dim_effective_dynamical_shafarevich_coprime.{0, 0}
+      (N := 1) (d := 2) (n := 6) le_rfl le_rfl (by omega) 1 (ε := 1) zero_lt_one
   have hdeg_Q : Module.finrank ℚ ℚ ≤ 1 := by simp
-  have hr₀ : ProjEquiv (petscheCubicWitnessPts 0) (![0, 1] : Fin 2 → ℚ) :=
-    ⟨1, by ext i; fin_cases i <;> simp [petscheCubicWitnessPts, petscheCubicWitnessIntPts]⟩
-  obtain ⟨F_int, hstab, hfix_int, hres_int, hcrit_int, hint_int, _, _, _⟩ :=
-    hthm (K := ℚ) (E := ℚ) hdeg_Q S ((54 : ℚ) / 49) petscheCubicWitness hres hcrit hfix
-      petscheCubicWitnessPts hglp hgal hgood 0 hr₀ crit val hcrit_W hcrit_val
-  exact ⟨S, hres, hcrit, hfix, hglp, hgal, hgood,
-    F_int, hstab, hfix_int, hres_int, hcrit_int, hint_int⟩
+  obtain ⟨A_K, hAK, F_int, hF_ne, hproj, hint, _⟩ :=
+    hthm (K := ℚ) (E := ℚ) hdeg_Q S jklmQuadraticWitness hnobp jklmWitnessPts
+      jklmSrc jklmTgt hglp hgal hgood hmap_pts hhyp (Or.inl (by decide))
+  exact ⟨S, hnobp, hglp, hgal, hgood, hmap_pts, hnot_fwd, hhyp, A_K, hAK, F_int, hF_ne, hproj, hint⟩
 
 /-! ## Open next questions in the vein -/
 
-/-- **Szpiro–Tepper–Williams & Silverman Uniform Linear Minimal Dynamical Resultant Conjecture**:
-Asks whether for every degree $d \ge 2$ and every base-field degree bound $d_{\max} \in \mathbb{N}$,
-there exist constants $\kappa, C > 0$ depending only on $(d, d_{\max})$ such that for every
-algebraic number field $K$ (`[K : ℚ] ≤ d_max`) and every genuine degree-$d$ rational map
-$F : \mathbb{P}^1_K \to \mathbb{P}^1_K$ (`homogResultant F ≠ 0`),
-$$\mathrm{dynamicalLogMinResultant}(F) \le
-  \kappa \cdot \left(\frac{1}{[K : \mathbb{Q}]} \sum_{v \in \mathrm{dynamicalBadPlaces}(F)} \log N(v)
-    + \frac{\log |\mathrm{discr}(K)|}{[K : \mathbb{Q}]}\right) + C$$
-(Silverman, *The Arithmetic of Dynamical Systems*, GTM 241, 2007, Conjecture 4.99;
-Szpiro–Tepper–Williams, *Publ. Mat.* **58**(2), 2014, Conjecture 6.2). -/
-@[open_question, search_keys "dynamical Szpiro conjecture" "Szpiro Tepper Williams Conjecture 6.2" "Silverman Conjecture 4.99" "minimal resultant"]
-def SzpiroTepperWilliamsLinearMinimalResultantConjecture : Prop :=
-  ∀ {d : ℕ} (hd : 2 ≤ d) (d_max : ℕ),
-    ∃ (κ C : ℝ), 0 < κ ∧ 0 < C ∧
-      ∀ (K : Type) [Field K] [NumberField K],
-        Module.finrank ℚ K ≤ d_max →
-        ∀ (F : HomogEndo K 1 d) (hF : homogResultant F ≠ 0),
-          dynamicalLogMinResultant (by omega) F hF ≤
-            κ * ((∑ v ∈ dynamicalBadPlaces (by omega) F hF,
-                    Real.log (Ideal.absNorm v.maximalIdeal.asIdeal : ℝ)) /
-                  (Module.finrank ℚ K : ℝ) +
-                Real.log |(NumberField.discr K : ℝ)| / (Module.finrank ℚ K : ℝ)) + C
-
 /-- **Petsche's Linear Minimal Critical Discriminant Conjecture on $\mathcal{F}_{3,\lambda}(K)$**:
-Asks whether for every base-field degree bound $d_{\max} \in \mathbb{N}$, there exist constants
-$\kappa, C > 0$ such that for every algebraic number field $K$ (`[K : ℚ] ≤ d_max`), every nonzero
-multiplier $\lambda \in K^\times$, and every cubic rational map $F \in \mathcal{F}_{3,\lambda}(K)$
-with four distinct simple critical points (`homogResultant F ≠ 0`, `homogCritDiscr F ≠ 0`,
-`FixesZeroWithMultiplier F lam`),
-$$\mathrm{petscheLogMinCritDiscr}(F) \le
-  \kappa \cdot \left(\frac{1}{[K : \mathbb{Q}]} \sum_{v \in \mathrm{petscheCritBadPlaces}(F)} \log N(v)
-    + h(\lambda) + \frac{\log |\mathrm{discr}(K)|}{[K : \mathbb{Q}]}\right) + C$$
-(Petsche, *Compos. Math.* **148**(6), 2012, Conjecture 1). -/
-@[open_question, search_keys "Petsche Conjecture 1" "minimal critical discriminant conjecture" "critically good reduction" "cubic rational maps"]
+Asks whether for every base-field degree bound $d_{\max} \in \mathbb{N}$ and $\varepsilon > 0$,
+there exist constants $\kappa, C > 0$ such that for every algebraic number field $K$
+(`[K : ℚ] ≤ d_max`), every nonzero multiplier $\lambda \in K^\times$, and every cubic rational map
+$\phi \in \mathcal{F}_{3,\lambda}(K)$ (`PetscheCubicMap K lam`),
+$$\mathrm{petscheLogMinCritDiscr}(\phi) \le
+  (12 + \varepsilon) \cdot \left(\frac{1}{[K : \mathbb{Q}]}
+    \sum_{v \in \mathrm{petscheCritSepBadPlaces}(\phi)} \log N(v)\right)
+  + \kappa \cdot \left(h(\lambda) + \frac{\log |\mathrm{discr}(K)|}{[K : \mathbb{Q}]}\right) + C$$
+(Petsche, *Compos. Math.* **148**(6), 2012, Conjecture 1, p. 19, where $(2d - 2)(2d - 3) = 12$ for
+$d = 3$; compare our unconditional polynomial bound `petsche_cubic_logMinCritDiscr_bound`). -/
+@[open_question, search_keys "Petsche Conjecture 1" "minimal critical discriminant conjecture" "critically separable good reduction" "cubic rational maps"]
 def PetscheCubicLinearCriticalDiscriminantConjecture : Prop :=
-  ∀ (d_max : ℕ),
+  ∀ (d_max : ℕ) {ε : ℝ}, 0 < ε →
     ∃ (κ C : ℝ), 0 < κ ∧ 0 < C ∧
       ∀ (K : Type) [Field K] [NumberField K],
         Module.finrank ℚ K ≤ d_max →
-        ∀ {lam : K}, lam ≠ 0 →
-          ∀ (F : HomogEndo K 1 3)
-            (hres : homogResultant F ≠ 0) (hcrit : homogCritDiscr F ≠ 0),
-            FixesZeroWithMultiplier F lam →
-            petscheLogMinCritDiscr F hres hcrit ≤
-              κ * ((∑ v ∈ petscheCritBadPlaces F hres hcrit,
-                      Real.log (Ideal.absNorm v.maximalIdeal.asIdeal : ℝ)) /
-                    (Module.finrank ℚ K : ℝ) +
-                  absoluteLogHeight lam +
+        ∀ {lam : K} (φ : PetscheCubicMap K lam),
+          φ.petscheLogMinCritDiscr ≤
+            (12 + ε) * ((∑ v ∈ φ.petscheCritSepBadPlaces,
+                    Real.log (Ideal.absNorm v.maximalIdeal.asIdeal : ℝ)) /
+                  (Module.finrank ℚ K : ℝ)) +
+              κ * (absoluteLogHeight lam +
                   Real.log |(NumberField.discr K : ℝ)| / (Module.finrank ℚ K : ℝ)) + C
 
 end TruthMines.EffectiveDynamicalShafarevich

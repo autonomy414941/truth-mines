@@ -1,34 +1,50 @@
+import Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
+import Mathlib.FieldTheory.SplittingField.Construction
 import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 import Mathlib.RingTheory.MvPolynomial.Homogeneous
+import Mathlib.RingTheory.Polynomial.UniqueFactorization
+import Mathlib.RingTheory.UniqueFactorizationDomain.GCDMonoid
 import TruthMines.EffectiveDynamicalShafarevich.ProjectiveGoodReductionAndHilbert90
 
 /-!
 # Higher-Dimensional Effective Dynamical Shafarevich on $\mathbb{P}^N_K$
 
-This module establishes the effective, class-number-free and regulator-free Dynamical Shafarevich
-theorem for degree-$d$ homogeneous endomorphisms of $\mathbb{P}^N_K$ ($N \ge 1$, $d \ge 2$)
-admitting a Galois-invariant configuration of $n \ge N + 2$ points in general linear position with
-linear good reduction outside $S$ that determines the morphism up to projective scaling (corank-1
-collinearity linear system) and satisfies the Bézout Brauer-obstruction elimination condition
-($\gcd(d - 1, N + 1) = 1$ or a Galois-stable sub-configuration $O$ with $\gcd(|O|, N + 1) = 1$):
+This module establishes effective, class-number-free and regulator-free Dynamical Shafarevich
+bounds and unconditional $\mathrm{PGL}_{N+1}(K)$-conjugacy finiteness for degree-$d$ morphisms of
+$\mathbb{P}^N_K$ ($N \ge 1$, $d \ge 2$) admitting a Juul–Krieger–Looper–Mavraki triple $(f, X, Y)$
+(*Proc. Amer. Math. Soc.* **153**(8), May 2025, Definition 1.8 & Theorem 1.9): a Galois-invariant
+finite set $X \subset \mathbb{P}^N(\overline{K})$ of $n \ge N + 2$ points in general linear
+position with linear good reduction outside $S$, and a subset $Y \subseteq X$ with
+$f(Y) \subseteq X$ (encoded by `{m : ℕ} (src tgt : Fin m → Fin n)`, without requiring
+forward-invariance $f(X) \subseteq X$) not contained in any hypersurface of degree $2d$:
 
 1. **Homogeneous Endomorphisms & $\mathrm{GL}_{N+1}$ Conjugation (`HomogEndo`)**:
    Defines degree-$d$ homogeneous endomorphisms $F = (F_0, \dots, F_N)$ over any commutative ring
    $R$, base change `HomogEndo.map`, projective equivalence `HomogEndo.ProjEquiv`, and conjugation
    `HomogEndo.conj A hA F` ($A^{-1} \circ F \circ A$), together with functoriality, composition,
    scalar homogeneity, and evaluation identities.
-2. **Collinearity Linear System & Corank-1 Cramer Reconstruction**:
-   Constructs the finite homogeneous monomial basis `MonomIdx N d` and the collinearity matrix
-   `collinMatrix P R_pts` encoding $F(P_r) \sim R_r$, proves that any corank-1 linear system over a
-   number field $L$ admits a nonzero Cramer minor representative with explicit Weil height bound,
-   and bounds `absoluteLogHeight` of matrix determinants and conjugates.
-3. **Bézout 2-Cocycle Elimination, Effective $\mathbb{P}^N_K$ Shafarevich & Northcott Finiteness**:
-   Combines `exists_galois_field_of_definition_and_normalized_frame_bound`, unified Bézout
-   1-cocycle normalization, `effective_hilbert90_gl`, and `exists_integral_projective_scale_height_le`
-   to construct an $\mathcal{O}_K$-integral $\mathrm{GL}_{N+1}(K)$-conjugate model with explicit
-   polynomial Weil height bound in $|\mathrm{discr}(K)|$ and $N_S = \prod_{v \in S} N(v)$, and
-   deduces Northcott finiteness of $\mathrm{PGL}_{N+1}(K)$-conjugacy classes.
+2. **Collinearity Linear System, Corank-1 Cramer Reconstruction & JKLM Degree-$2d$ Rigidity**:
+   Constructs `collinMatrix P R_pts`, proves `exists_cramer_rep_of_corank_one`, and proves
+   `jklm_hypersurface_noncontainment_corank_one`: for any basepoint-free projective morphism
+   $F : \mathbb{P}^N \to \mathbb{P}^N$ (`F.HasNoBasepointsOver Ω`, `[IsAlgClosed Ω]`) mapping
+   $Y_r \mapsto Z_r$ where $Y$ satisfies `NotContainedInDegreeHypersurface (2 * d) Y`,
+   `F.coeffVec ≠ 0` and `collinMatrix Y Z` has corank $1$.
+3. **Effective $K$-Model Bounds (Coprime Case), Unconditional Galois-Field $L$-Model Bounds &
+   Unconditional $\mathrm{PGL}_{N+1}(K)$ Finiteness**:
+   - Under the Brauer-trivializing coprimality hypothesis
+     $\gcd(d - 1, N + 1) = 1 \vee \exists O, \gcd(|O|, N + 1) = 1$, proves explicit polynomial
+     $\mathcal{O}_K$-integral $K$-rational model height bounds
+     (`higher_dim_effective_dynamical_shafarevich`,
+     `jklm_higher_dim_effective_dynamical_shafarevich_coprime`) and finite $K$-integral
+     representative sets (`finite_pgl_conjugacy_classes_higher_dim_dynamical_shafarevich`).
+   - With **no** parity or coprimality hypothesis, proves an unconditional polynomial height bound
+     over the Galois field of definition $L / K$ ($[L : K] \le n!$, unramified outside $S$)
+     (`unconditional_galois_field_jklm_dynamical_shafarevich`), an effective JKLM Lemma 2.5
+     Galois-cocycle fiber descent (`jklm_same_fiber_pgl_conjugate_over_K`) via $\mathrm{GL}_1$
+     Hilbert's Theorem 90, and unconditional finiteness of $\mathrm{PGL}_{N+1}(K)$-conjugacy
+     classes over $K$ (`unconditional_finite_pgl_conjugacy_classes_jklm`), removing JKLM's
+     `Assumption PID`.
 -/
 
 set_option autoImplicit false
@@ -794,6 +810,401 @@ lemma exists_cramer_rep_of_corank_one {L : Type*} [Field L] [NumberField L]
           exact hM_ht (row_idx i) (e' l).1
       simpa [hm'_eq, mul_assoc] using absoluteLogHeight_det_le (A_sq.updateCol k b) hHM hU_ht
 
+/-- `F : HomogEndo R N d` has no nontrivial common homogeneous zeroes over `Ω`
+(i.e. defines a basepoint-free projective morphism $\mathbb{P}^N_\Omega \to \mathbb{P}^N_\Omega$). -/
+def HomogEndo.HasNoBasepointsOver {R : Type*} [CommRing R] {N d : ℕ}
+    (F : HomogEndo R N d) (Ω : Type*) [CommRing Ω] [Algebra R Ω] : Prop :=
+  ∀ x : Fin (N + 1) → Ω, x ≠ 0 → (F.map (algebraMap R Ω)).eval x ≠ 0
+
+/-- A finite family of points `Y : Fin m → Fin (N + 1) → E` in $\mathbb{P}^N(E)$ is not contained
+in any hypersurface of degree `D` if no nonzero homogeneous polynomial of degree `D` vanishes at
+every point of `Y` (Juul–Krieger–Looper–Mavraki 2025, Definition 1.8). -/
+def NotContainedInDegreeHypersurface {E : Type*} [CommRing E] {N : ℕ}
+    (D : ℕ) {m : ℕ} (Y : Fin m → Fin (N + 1) → E) : Prop :=
+  ∀ P : MvPolynomial (Fin (N + 1)) E, P.IsHomogeneous D →
+    (∀ r : Fin m, MvPolynomial.eval (Y r) P = 0) → P = 0
+
+private lemma exists_nonzero_coords_eval_ne_zero {Ω : Type*} [Field Ω] [Infinite Ω] :
+    ∀ (M : ℕ) (L : MvPolynomial (Fin M) Ω), L ≠ 0 →
+      ∃ s : Fin M → Ω, (∀ j : Fin M, s j ≠ 0) ∧ MvPolynomial.eval s L ≠ 0
+  | 0, L, hL => by
+    have hL_eq : L = MvPolynomial.C (L.coeff 0) := by
+      ext m
+      obtain rfl : m = 0 := by ext j; exact Fin.elim0 j
+      simp
+    have hc_ne : L.coeff 0 ≠ 0 := by
+      intro h0; exact hL (by rw [hL_eq, h0, map_zero])
+    refine ⟨Fin.elim0, fun j => Fin.elim0 j, ?_⟩
+    rw [hL_eq, MvPolynomial.eval_C]
+    exact hc_ne
+  | M + 1, L, hL => by
+    let P : Polynomial (MvPolynomial (Fin M) Ω) := MvPolynomial.finSuccEquiv Ω M L
+    have hP_ne : P ≠ 0 := fun h0 =>
+      hL ((MvPolynomial.finSuccEquiv Ω M).injective (h0.trans (map_zero _).symm))
+    have hlc_ne : P.leadingCoeff ≠ 0 := Polynomial.leadingCoeff_ne_zero.mpr hP_ne
+    obtain ⟨s, hs_ne, hs_eval⟩ := exists_nonzero_coords_eval_ne_zero M P.leadingCoeff hlc_ne
+    let g : Polynomial Ω := Polynomial.map (MvPolynomial.eval s) P
+    have hg_coeff : g.coeff P.natDegree ≠ 0 := by
+      dsimp only [g]
+      rw [Polynomial.coeff_map]
+      exact hs_eval
+    have hg_ne : g ≠ 0 := fun h0 => hg_coeff (by rw [h0, Polynomial.coeff_zero])
+    obtain ⟨y₀, hy₀_not⟩ := Infinite.exists_notMem_finset (g.roots.toFinset ∪ {0})
+    have hy₀_ne : y₀ ≠ 0 := fun h0 =>
+      hy₀_not (Finset.mem_union_right _ (Finset.mem_singleton.mpr h0))
+    have hy₀_eval : Polynomial.eval y₀ g ≠ 0 := by
+      intro hev
+      apply hy₀_not
+      refine Finset.mem_union_left _ ?_
+      rw [Multiset.mem_toFinset, Polynomial.mem_roots hg_ne, Polynomial.IsRoot.def]
+      exact hev
+    refine ⟨Fin.cons y₀ s, ?_, ?_⟩
+    · intro j; refine Fin.cases hy₀_ne hs_ne j
+    · rw [MvPolynomial.eval_eq_eval_mv_eval']
+      exact hy₀_eval
+
+private lemma exists_nonzero_zero_of_totalDegree_pos {Ω : Type*} [Field Ω] [IsAlgClosed Ω]
+    {N : ℕ} (hN : 1 ≤ N) {q : MvPolynomial (Fin (N + 1)) Ω} (hq : 1 ≤ q.totalDegree) :
+    ∃ x : Fin (N + 1) → Ω, x ≠ 0 ∧ MvPolynomial.eval x q = 0 := by
+  have hex_s : ∃ s₀ ∈ q.support, 1 ≤ (s₀.sum fun _ e => e) := by
+    by_contra hall
+    push Not at hall
+    unfold MvPolynomial.totalDegree at hq
+    have hle0 : (q.support.sup fun s => s.sum fun _ e => e) ≤ 0 :=
+      Finset.sup_le fun s hs => (Nat.lt_one_iff.mp (hall s hs)).le
+    omega
+  obtain ⟨s₀, hs₀_supp, hs₀_deg⟩ := hex_s
+  have hex_k : ∃ k₀ : Fin (N + 1), 1 ≤ s₀ k₀ := by
+    by_contra hall
+    push Not at hall
+    have hsum0 : (s₀.sum fun _ e => e) = 0 := by
+      unfold Finsupp.sum
+      exact Finset.sum_eq_zero fun k _ => Nat.lt_one_iff.mp (hall k)
+    omega
+  obtain ⟨k₀, hk₀⟩ := hex_k
+  let σ : Fin (N + 1) ≃ Fin (N + 1) := Equiv.swap k₀ 0
+  let q₁ : MvPolynomial (Fin (N + 1)) Ω := MvPolynomial.renameEquiv Ω σ q
+  let s₁ : Fin (N + 1) →₀ ℕ := s₀.mapDomain σ
+  have hs₁_0 : 1 ≤ s₁ 0 := by
+    have hswap : σ k₀ = 0 := Equiv.swap_apply_left k₀ 0
+    have hmap : s₁ (σ k₀) = s₀ k₀ := Finsupp.mapDomain_apply_of_injective σ.injective s₀ k₀
+    rw [hswap] at hmap
+    rwa [hmap]
+  have hq₁_coeff : q₁.coeff s₁ ≠ 0 := by
+    dsimp only [q₁, s₁]
+    change (MvPolynomial.rename σ q).coeff (s₀.mapDomain σ) ≠ 0
+    rw [MvPolynomial.coeff_rename_mapDomain σ σ.injective]
+    exact MvPolynomial.mem_support_iff.mp hs₀_supp
+  let P₁ : Polynomial (MvPolynomial (Fin N) Ω) := MvPolynomial.finSuccEquiv Ω N q₁
+  have hP₁_coeff_ne : P₁.coeff (s₁ 0) ≠ 0 := by
+    intro h0
+    apply hq₁_coeff
+    have hcons : (s₁.tail).cons (s₁ 0) = s₁ := Finsupp.cons_tail s₁
+    rw [← hcons, ← MvPolynomial.finSuccEquiv_coeff_coeff s₁.tail q₁ (s₁ 0), h0]
+    simp
+  have hP₁_deg : 1 ≤ P₁.natDegree :=
+    hs₁_0.trans (Polynomial.le_natDegree_of_ne_zero hP₁_coeff_ne)
+  have hP₁_ne : P₁ ≠ 0 := fun h0 => hP₁_coeff_ne (by rw [h0, Polynomial.coeff_zero])
+  have hlc_ne : P₁.leadingCoeff ≠ 0 := Polynomial.leadingCoeff_ne_zero.mpr hP₁_ne
+  obtain ⟨s, hs_ne, hs_eval⟩ := exists_nonzero_coords_eval_ne_zero N P₁.leadingCoeff hlc_ne
+  let g : Polynomial Ω := Polynomial.map (MvPolynomial.eval s) P₁
+  have hg_coeff : g.coeff P₁.natDegree ≠ 0 := by
+    dsimp only [g]
+    rw [Polynomial.coeff_map]
+    exact hs_eval
+  have hg_deg_pos : 1 ≤ g.natDegree :=
+    hP₁_deg.trans (Polynomial.le_natDegree_of_ne_zero hg_coeff)
+  have hg_deg_ne : g.degree ≠ 0 := by
+    rw [Polynomial.degree_eq_natDegree (fun h0 => by simp [h0] at hg_deg_pos)]
+    exact_mod_cast (show g.natDegree ≠ 0 by omega)
+  obtain ⟨y₀, hy₀_root⟩ := IsAlgClosed.exists_root g hg_deg_ne
+  let u : Fin (N + 1) → Ω := Fin.cons y₀ s
+  have hu_eval : MvPolynomial.eval u q₁ = 0 := by
+    rw [MvPolynomial.eval_eq_eval_mv_eval']
+    exact hy₀_root
+  let x : Fin (N + 1) → Ω := u ∘ σ
+  have hx_ne : x ≠ 0 := by
+    intro h0
+    let j₁ : Fin (N + 1) := ⟨1, Nat.succ_lt_succ hN⟩
+    have hj : x (σ.symm j₁) = 0 := congrFun h0 (σ.symm j₁)
+    dsimp only [x] at hj
+    rw [Function.comp_apply, Equiv.apply_symm_apply] at hj
+    exact hs_ne ⟨0, hN⟩ hj
+  have hx_eval : MvPolynomial.eval x q = 0 := by
+    have hren : MvPolynomial.eval u (MvPolynomial.rename σ q) = MvPolynomial.eval (u ∘ σ) q :=
+      MvPolynomial.eval_rename σ u q
+    exact hren.symm.trans hu_eval
+  exact ⟨x, hx_ne, hx_eval⟩
+
+private lemma eq_C_mul_of_homog_mul {E : Type*} [Field E] {N d : ℕ}
+    {F₀ H₀ Q₀ : MvPolynomial (Fin (N + 1)) E}
+    (hF₀_hom : F₀.IsHomogeneous d) (hH₀_hom : H₀.IsHomogeneous d)
+    (hF₀_ne : F₀ ≠ 0) (hmul : H₀ = F₀ * Q₀) :
+    Q₀ = MvPolynomial.C (Q₀.coeff 0) := by
+  let Φ : MvPolynomial (Fin (N + 1)) E →+* Polynomial (MvPolynomial (Fin (N + 1)) E) :=
+    MvPolynomial.eval₂Hom (Polynomial.C.comp MvPolynomial.C)
+      (fun k => Polynomial.C (MvPolynomial.X k) * Polynomial.X)
+  have hΦ_mon : ∀ (s : Fin (N + 1) →₀ ℕ) (a : E),
+      Φ (MvPolynomial.monomial s a) =
+        Polynomial.C (MvPolynomial.monomial s a) * Polynomial.X ^ (s.sum fun _ e => e) := by
+    intro s a
+    dsimp only [Φ]
+    rw [MvPolynomial.coe_eval₂Hom, MvPolynomial.eval₂_monomial, RingHom.comp_apply]
+    have hprod :
+        (s.prod fun k e => (Polynomial.C (MvPolynomial.X k) * Polynomial.X) ^ e) =
+          Polynomial.C (s.prod fun k e => (MvPolynomial.X k : MvPolynomial (Fin (N + 1)) E) ^ e) *
+            Polynomial.X ^ (s.sum fun _ e => e) := by
+      unfold Finsupp.prod Finsupp.sum
+      simp_rw [mul_pow, ← Polynomial.C_pow]
+      rw [Finset.prod_mul_distrib, ← map_prod Polynomial.C, Finset.prod_pow_eq_pow_sum]
+    rw [hprod, ← mul_assoc, ← Polynomial.C_mul, ← MvPolynomial.monomial_eq]
+  have hΦ_hom : ∀ (P : MvPolynomial (Fin (N + 1)) E), P.IsHomogeneous d →
+      Φ P = Polynomial.C P * Polynomial.X ^ d := by
+    intro P hP
+    conv_lhs => rw [P.as_sum]
+    rw [map_sum]
+    have hterm : ∀ s ∈ P.support,
+        Φ (MvPolynomial.monomial s (P.coeff s)) =
+          Polynomial.C (MvPolynomial.monomial s (P.coeff s)) * Polynomial.X ^ d := by
+      intro s hs
+      rw [hΦ_mon]
+      have hd_s : (s.sum fun _ e => e) = d := by
+        change s.degree = d
+        rw [Finsupp.degree_eq_weight_one]
+        exact hP (MvPolynomial.mem_support_iff.mp hs)
+      rw [hd_s]
+    rw [Finset.sum_congr rfl hterm, ← Finset.sum_mul, ← map_sum Polynomial.C, ← P.as_sum]
+  have hΦ_zero : (Φ Q₀).coeff 0 = MvPolynomial.C (Q₀.coeff 0) := by
+    conv_lhs => rw [Q₀.as_sum]
+    rw [map_sum, Polynomial.finsetSum_coeff]
+    have hterm : ∀ s ∈ Q₀.support,
+        (Φ (MvPolynomial.monomial s (Q₀.coeff s))).coeff 0 =
+          if s = 0 then MvPolynomial.C (Q₀.coeff 0) else 0 := by
+      intro s _
+      rw [hΦ_mon, Polynomial.coeff_C_mul_X_pow]
+      by_cases hs : s = 0
+      · subst hs
+        simp [MvPolynomial.monomial_zero']
+      · have hdeg_ne : (s.sum fun _ e => e) ≠ 0 := by
+          intro h0
+          apply hs
+          ext k
+          change s k = 0
+          by_cases hk : k ∈ s.support
+          · have hle : s k ≤ (s.sum fun _ e => e) := by
+              unfold Finsupp.sum
+              exact Finset.single_le_sum (f := fun j => s j) (fun _ _ => Nat.zero_le _) hk
+            omega
+          · exact Finsupp.notMem_support_iff.mp hk
+        simp [hs, Ne.symm hdeg_ne]
+    rw [Finset.sum_congr rfl hterm]
+    by_cases h0_mem : (0 : Fin (N + 1) →₀ ℕ) ∈ Q₀.support
+    · simp [Finset.sum_ite_eq', h0_mem]
+    · simp [MvPolynomial.notMem_support_iff.mp h0_mem]
+  have hΦ_eq := congrArg Φ hmul
+  rw [map_mul, hΦ_hom H₀ hH₀_hom, hΦ_hom F₀ hF₀_hom] at hΦ_eq
+  have hcoeff_d := congrArg (fun p => Polynomial.coeff p d) hΦ_eq
+  have hlhs : (Polynomial.C H₀ * Polynomial.X ^ d).coeff d = H₀ := by
+    simp
+  have hrhs : (Polynomial.C F₀ * Polynomial.X ^ d * Φ Q₀).coeff d =
+      F₀ * MvPolynomial.C (Q₀.coeff 0) := by
+    have hcomm : Polynomial.C F₀ * Polynomial.X ^ d * Φ Q₀ =
+        Polynomial.X ^ d * (Polynomial.C F₀ * Φ Q₀) := by ring
+    have h0d : (Polynomial.X ^ d * (Polynomial.C F₀ * Φ Q₀)).coeff d =
+        (Polynomial.X ^ d * (Polynomial.C F₀ * Φ Q₀)).coeff (0 + d) := by
+      rw [zero_add]
+    rw [hcomm, h0d, Polynomial.coeff_X_pow_mul, Polynomial.coeff_C_mul, hΦ_zero]
+  rw [hlhs, hrhs] at hcoeff_d
+  exact mul_left_cancel₀ hF₀_ne (hmul.symm.trans hcoeff_d)
+
+/-- **JKLM Degree-$2d$ Hypersurface Non-Containment Implies Collinearity Corank $1$**:
+If `F : HomogEndo E N d` ($N \ge 1$) defines a basepoint-free morphism over an algebraically closed
+extension $\Omega / E$ (`F.HasNoBasepointsOver Ω`), maps $Y_r \mapsto Z_r$ projectively for all
+$r : \mathrm{Fin}\; m$, and $Y$ is not contained in any hypersurface of degree $2d$
+(`NotContainedInDegreeHypersurface (2 * d) Y`, Juul–Krieger–Looper–Mavraki 2025, Definition 1.8),
+then `F.coeffVec ≠ 0` and `collinMatrix Y Z` has corank $1$
+(`∀ w, collinMatrix Y Z *ᵥ w = 0 → ∃ c : E, w = c • F.coeffVec`). -/
+theorem jklm_hypersurface_noncontainment_corank_one
+    {E Ω : Type*} [Field E] [Field Ω] [IsAlgClosed Ω] [Algebra E Ω]
+    {N d m : ℕ} (hN : 1 ≤ N)
+    (F : HomogEndo E N d) (hF_morph : F.HasNoBasepointsOver Ω)
+    (Y Z : Fin m → Fin (N + 1) → E)
+    (hF_map : ∀ r : Fin m, ProjEquiv (F.eval (Y r)) (Z r))
+    (hY_hyp : NotContainedInDegreeHypersurface (2 * d) Y) :
+    F.coeffVec ≠ 0 ∧
+      ∀ w : Fin (N + 1) × MonomIdx N d → E,
+        collinMatrix Y Z *ᵥ w = 0 → ∃ c : E, w = c • F.coeffVec := by
+  have hex_i0 : ∃ i₀ : Fin (N + 1), F.coords i₀ ≠ 0 := by
+    let x₀ : Fin (N + 1) → Ω := fun i => if i = 0 then 1 else 0
+    have hx₀_ne : x₀ ≠ 0 := by
+      intro h0
+      have h1 : x₀ 0 = 0 := congrFun h0 0
+      simp [x₀] at h1
+    have hfev := hF_morph x₀ hx₀_ne
+    by_contra hall
+    push Not at hall
+    apply hfev
+    ext i
+    dsimp only [HomogEndo.eval, HomogEndo.map]
+    rw [hall i, map_zero, map_zero, Pi.zero_apply]
+  obtain ⟨i₀, hi₀⟩ := hex_i0
+  have hF_ne : F.coeffVec ≠ 0 := by
+    intro h0
+    have hF_zero : F = HomogEndo.ofCoeffVec 0 := by
+      rw [← h0, HomogEndo.ofCoeffVec_coeffVec]
+    have hi : F.coords i₀ = 0 := by
+      rw [hF_zero]; dsimp only [HomogEndo.ofCoeffVec]; simp
+    exact hi₀ hi
+  refine ⟨hF_ne, fun w hw => ?_⟩
+  let H : HomogEndo E N d := HomogEndo.ofCoeffVec w
+  have hw_eq : H.coeffVec = w := HomogEndo.coeffVec_ofCoeffVec w
+  -- 1. Cross-ratios `F_i H_j - F_j H_i` have degree `2 * d` and vanish on `Y`, hence vanish
+  have hcross : ∀ i j : Fin (N + 1), F.coords i * H.coords j = F.coords j * H.coords i := by
+    intro i j
+    let P : MvPolynomial (Fin (N + 1)) E := F.coords i * H.coords j - F.coords j * H.coords i
+    have hdd : d + d = 2 * d := (two_mul d).symm
+    have hP_hom : P.IsHomogeneous (2 * d) := by
+      have h1 : (F.coords i * H.coords j).IsHomogeneous (2 * d) := by
+        rw [← hdd]; exact (F.isHomog i).mul (H.isHomog j)
+      have h2 : (-(F.coords j * H.coords i)).IsHomogeneous (2 * d) := by
+        rw [← hdd]
+        intro s hs
+        rw [MvPolynomial.coeff_neg, neg_ne_zero] at hs
+        exact ((F.isHomog j).mul (H.isHomog i)) hs
+      simpa [P, sub_eq_add_neg] using h1.add h2
+    have hP_van : ∀ r : Fin m, MvPolynomial.eval (Y r) P = 0 := by
+      intro r
+      rcases hF_map r with ⟨u_r, hu_r⟩
+      have hZr_i : Z r i = u_r.1 * F.eval (Y r) i := congrFun hu_r i
+      have hZr_j : Z r j = u_r.1 * F.eval (Y r) j := congrFun hu_r j
+      have hrow := congrFun hw (r, i, j)
+      have heval_H : ∀ k : Fin (N + 1),
+          ∑ e : MonomIdx N d, w (k, e) * (∏ l : Fin (N + 1), (Y r l) ^ (e.1 l)) =
+            H.eval (Y r) k := by
+        intro k
+        rw [← hw_eq]
+        dsimp only [HomogEndo.eval]
+        conv_rhs => rw [H.coords_eq_sum_coeffVec k]
+        rw [map_sum]
+        refine Finset.sum_congr rfl fun e _ => by
+          rw [MvPolynomial.eval_monomial, Finsupp.prod_pow]
+      simp only [Matrix.mulVec, dotProduct, collinMatrix, Matrix.of_apply, Pi.zero_apply,
+        Fintype.sum_prod_type] at hrow
+      simp_rw [sub_mul, Finset.sum_sub_distrib] at hrow
+      have haux : ∀ (a b : Fin (N + 1)),
+          (∑ x : Fin (N + 1), ∑ y : MonomIdx N d,
+            (if x = a then Z r b * ∏ l, Y r l ^ y.1 l else 0) * w (x, y)) =
+            Z r b * H.eval (Y r) a := by
+        intro a b
+        have hite : ∀ x : Fin (N + 1),
+            (∑ y : MonomIdx N d,
+              (if x = a then Z r b * ∏ l, Y r l ^ y.1 l else 0) * w (x, y)) =
+              if x = a then ∑ y : MonomIdx N d, (Z r b * ∏ l, Y r l ^ y.1 l) * w (a, y)
+              else 0 := by
+          intro x; by_cases hx : x = a <;> simp [hx]
+        simp_rw [hite]
+        rw [Finset.sum_ite_eq' Finset.univ a]
+        simp only [Finset.mem_univ, ↓reduceIte]
+        have hmul :
+            (∑ y : MonomIdx N d, (Z r b * ∏ l, Y r l ^ y.1 l) * w (a, y)) =
+              Z r b * ∑ y : MonomIdx N d, w (a, y) * ∏ l, Y r l ^ y.1 l := by
+          rw [Finset.mul_sum]; refine Finset.sum_congr rfl fun y _ => by ring
+        rw [hmul, heval_H a]
+      rw [haux i j, haux j i, hZr_i, hZr_j] at hrow
+      have hfactor :
+          u_r.1 * (F.eval (Y r) j * H.eval (Y r) i - F.eval (Y r) i * H.eval (Y r) j) = 0 := by
+        linear_combination hrow
+      have hdiff := (mul_eq_zero.mp hfactor).resolve_left u_r.ne_zero
+      dsimp only [P, HomogEndo.eval] at hdiff ⊢
+      rw [map_sub, map_mul, map_mul]
+      linear_combination -hdiff
+    exact sub_eq_zero.mp (hY_hyp P hP_hom hP_van)
+  -- 2. Deduce `H.coords i = C c * F.coords i` via UFD GCD and basepoint-freeness of `F`
+  by_cases hH_i0 : H.coords i₀ = 0
+  · refine ⟨0, ?_⟩
+    rw [zero_smul, ← hw_eq]
+    have hH_all : ∀ i : Fin (N + 1), H.coords i = 0 := by
+      intro i
+      have hc := hcross i₀ i
+      rw [hH_i0, mul_zero] at hc
+      exact (mul_eq_zero.mp hc).resolve_left hi₀
+    ext ⟨i, e⟩
+    simp [HomogEndo.coeffVec, hH_all i]
+  · let _ : GCDMonoid (MvPolynomial (Fin (N + 1)) E) :=
+      UniqueFactorizationMonoid.toGCDMonoid (MvPolynomial (Fin (N + 1)) E)
+    obtain ⟨A', B', hA_eq, hB_eq, hcop⟩ := extract_gcd (F.coords i₀) (H.coords i₀)
+    let G := gcd (F.coords i₀) (H.coords i₀)
+    have hG_ne : G ≠ 0 := by
+      intro h0
+      rw [show gcd (F.coords i₀) (H.coords i₀) = 0 from h0, zero_mul] at hA_eq
+      exact hi₀ hA_eq
+    have hA'_ne : A' ≠ 0 := fun h0 => hi₀ (by rw [hA_eq, h0, mul_zero])
+    have hrel_all : ∀ i : Fin (N + 1), F.coords i * B' = H.coords i * A' := by
+      intro i
+      have hc := hcross i i₀
+      have hmulG : G * (F.coords i * B') = G * (H.coords i * A') := by
+        calc
+          G * (F.coords i * B') = F.coords i * (G * B') := by ring
+          _ = F.coords i * H.coords i₀ := by rw [← hB_eq]
+          _ = F.coords i₀ * H.coords i := hc
+          _ = (G * A') * H.coords i := by rw [← hA_eq]
+          _ = G * (H.coords i * A') := by ring
+      exact mul_left_cancel₀ hG_ne hmulG
+    have hA'_dvd_all : ∀ i : Fin (N + 1), A' ∣ F.coords i := by
+      intro i
+      have hdvd_mul : A' ∣ B' * F.coords i := ⟨H.coords i, by rw [mul_comm B', hrel_all i, mul_comm]⟩
+      have hdvd_gcd : A' ∣ gcd A' B' * F.coords i := dvd_gcd_mul_of_dvd_mul hdvd_mul
+      rcases hcop with ⟨u_g, hu_g⟩
+      rw [← hu_g] at hdvd_gcd
+      rcases hdvd_gcd with ⟨Q_i, hQi⟩
+      refine ⟨(↑(u_g⁻¹) : MvPolynomial (Fin (N + 1)) E) * Q_i, ?_⟩
+      calc
+        F.coords i = (↑(u_g⁻¹) : MvPolynomial (Fin (N + 1)) E) * ((↑u_g) * F.coords i) := by
+          rw [← mul_assoc, Units.inv_mul, one_mul]
+        _ = A' * ((↑(u_g⁻¹) : MvPolynomial (Fin (N + 1)) E) * Q_i) := by
+          rw [hQi]; ring
+    have hA'_deg0 : A'.totalDegree = 0 := by
+      by_contra hdeg_ne
+      have hdeg_pos : 1 ≤ A'.totalDegree := Nat.pos_of_ne_zero hdeg_ne
+      let q : MvPolynomial (Fin (N + 1)) Ω := MvPolynomial.map (algebraMap E Ω) A'
+      have hsupp_eq : q.support = A'.support :=
+        MvPolynomial.support_map_of_injective A' (algebraMap E Ω).injective
+      have hq_deg : 1 ≤ q.totalDegree := by
+        unfold MvPolynomial.totalDegree at hdeg_pos ⊢
+        rwa [hsupp_eq]
+      obtain ⟨x, hx_ne, hx_zero⟩ := exists_nonzero_zero_of_totalDegree_pos hN hq_deg
+      apply hF_morph x hx_ne
+      ext i
+      rcases hA'_dvd_all i with ⟨Q_i, hQi⟩
+      dsimp only [HomogEndo.eval, HomogEndo.map]
+      rw [hQi, map_mul, map_mul, show MvPolynomial.eval x q = 0 from hx_zero, zero_mul,
+        Pi.zero_apply]
+    have hA'_C : A' = MvPolynomial.C (A'.coeff 0) :=
+      MvPolynomial.totalDegree_eq_zero_iff_eq_C.mp hA'_deg0
+    have hu_ne : A'.coeff 0 ≠ 0 := fun h0 =>
+      hA'_ne (by rw [hA'_C, h0, map_zero])
+    let Q₀ : MvPolynomial (Fin (N + 1)) E := MvPolynomial.C ((A'.coeff 0)⁻¹) * B'
+    have hHi_eq : ∀ i : Fin (N + 1), H.coords i = F.coords i * Q₀ := by
+      intro i
+      have hr := hrel_all i
+      rw [hA'_C] at hr
+      calc
+        H.coords i
+          = (H.coords i * MvPolynomial.C (A'.coeff 0)) *
+              MvPolynomial.C ((A'.coeff 0)⁻¹) := by
+            rw [mul_assoc, ← MvPolynomial.C_mul, mul_inv_cancel₀ hu_ne, MvPolynomial.C_1, mul_one]
+        _ = (F.coords i * B') * MvPolynomial.C ((A'.coeff 0)⁻¹) := by rw [hr]
+        _ = F.coords i * Q₀ := by dsimp only [Q₀]; ring
+    have hQ₀_C : Q₀ = MvPolynomial.C (Q₀.coeff 0) :=
+      eq_C_mul_of_homog_mul (F.isHomog i₀) (H.isHomog i₀) hi₀ (hHi_eq i₀)
+    let c : E := Q₀.coeff 0
+    refine ⟨c, ?_⟩
+    rw [← hw_eq]
+    funext ⟨i, e⟩
+    have hi_c : H.coords i = MvPolynomial.C c * F.coords i := by
+      rw [hHi_eq i, hQ₀_C, mul_comm]
+    simp only [Pi.smul_apply, smul_eq_mul, HomogEndo.coeffVec, hi_c, MvPolynomial.coeff_C_mul]
+
 end CollinearityAndCramer
 
 /-! ## Section 3: Bézout 2-Cocycle Elimination, Effective $\mathbb{P}^N_K$ Shafarevich & Northcott Finiteness -/
@@ -1541,20 +1952,24 @@ def HomogEndo.PGLConjEquiv {K : Type*} [Field K] {N d : ℕ}
     HomogEndo.ProjEquiv (F₁.conj A hA) F₂
 
 set_option maxHeartbeats 1200000 in
-/-- **Higher-Dimensional Effective Dynamical Shafarevich on $\mathbb{P}^N_K$**:
+/-- **Higher-Dimensional Effective Dynamical Shafarevich on $\mathbb{P}^N_K$ (Coprime Case)**:
 Let $N \ge 1$, $d \ge 2$, $n \ge N + 2$, $d_{\max} \ge 0$, and $\varepsilon > 0$. There exists an
 explicit positive constant $C_{\mathrm{dyn}}(N, d, n, d_{\max}, \varepsilon) > 0$, independent of
 the class number and regulator, such that for every algebraic number field $K$ of degree
 $[K : \mathbb{Q}] \le d_{\max}$, every finite set of finite places $S$ of $K$, every finite Galois
 extension $E / K$, every nonzero degree-$d$ homogeneous endomorphism $F$ of $\mathbb{P}^N_K$, and
 every Galois-invariant configuration $Q : \mathrm{Fin}\, n \to \mathrm{Fin}(N + 1) \to E$ in
-general linear position with linear good reduction outside $S$ and portrait map
-$\pi : \mathrm{Fin}\, n \to \mathrm{Fin}\, n$ such that:
-1. $F(Q_r) \sim Q_{\pi(r)}$ for all $r$,
-2. the collinearity system $F(Q_r) \sim Q_{\pi(r)}$ has corank $1$ (determining $F$ up to
-   projective scaling), and
-3. either $\gcd(d - 1, N + 1) = 1$ or $(Q)$ admits a Galois-stable sub-configuration $O$ with
-   $\gcd(|O|, N + 1) = 1$,
+general linear position with linear good reduction outside $S$ and source/target maps
+$\mathrm{src}, \mathrm{tgt} : \mathrm{Fin}\, m \to \mathrm{Fin}\, n$ (encoding $f(Y) \subseteq X$
+for $Y = \{Q_{\mathrm{src}(r)}\} \subseteq X = \{Q_0, \dots, Q_{n-1}\}$, without requiring
+forward-invariance $f(X) \subseteq X$) such that:
+1. $F(Q_{\mathrm{src}(r)}) \sim Q_{\mathrm{tgt}(r)}$ for all $r : \mathrm{Fin}\, m$,
+2. the collinearity system $F(Q_{\mathrm{src}(r)}) \sim Q_{\mathrm{tgt}(r)}$ has corank $1$
+   (which holds automatically under JKLM's degree-$2d$ hypersurface non-containment by
+   `jklm_hypersurface_noncontainment_corank_one`), and
+3. either $\gcd(d - 1, N + 1) = 1$ or $Q$ admits a Galois-stable sub-configuration $O$ with
+   $\gcd(|O|, N + 1) = 1$ (trivializing the Brauer 2-cocycle obstruction in
+   $H^2(\mathrm{Gal}(L/K), L^\times)[N + 1]$),
 
 there exist an invertible matrix $A_K \in \mathrm{GL}_{N+1}(K)$ and a nonzero
 $\mathcal{O}_K$-integral homogeneous model $F_{\mathrm{int}}$ of $\mathbb{P}^N_K$ projectively
@@ -1569,13 +1984,15 @@ theorem higher_dim_effective_dynamical_shafarevich
         Module.finrank ℚ K ≤ d_max →
         ∀ (S : Finset (FinitePlace K)) (F : HomogEndo K N d)
           (_hF_ne : F.coeffVec ≠ 0)
-          (Q : Fin n → Fin (N + 1) → E) (π : Fin n → Fin n)
+          (Q : Fin n → Fin (N + 1) → E)
+          {m : ℕ} (src tgt : Fin m → Fin n)
           (hQ_glp : FamilyInGeneralLinearPosition Q)
           (hQ_gal : IsGaloisInvariantProjectiveFamily K Q)
           (_hQ_good : HasLinearGoodReductionOutside K S Q)
-          (_hF_map : ∀ r : Fin n, ProjEquiv ((F.map (algebraMap K E)).eval (Q r)) (Q (π r)))
+          (_hF_map : ∀ r : Fin m,
+            ProjEquiv ((F.map (algebraMap K E)).eval (Q (src r))) (Q (tgt r)))
           (_hF_corank : ∀ w : Fin (N + 1) × MonomIdx N d → E,
-            collinMatrix Q (fun r => Q (π r)) *ᵥ w = 0 →
+            collinMatrix (fun r => Q (src r)) (fun r => Q (tgt r)) *ᵥ w = 0 →
               ∃ c : E, w = c • (F.map (algebraMap K E)).coeffVec)
           (_h_bezout : Nat.Coprime (d - 1) (N + 1) ∨
             ∃ O : Finset (Fin n),
@@ -1677,7 +2094,7 @@ theorem higher_dim_effective_dynamical_shafarevich
     have h1 : 0 < Real.log 3 := Real.log_pos (by norm_num)
     positivity
   refine ⟨C_dyn, hCdyn_pos, ?_⟩
-  intro K E _ _ _ _ _ _ hdeg_K S F hF_ne Q π hQ_glp hQ_gal hQ_good hF_map hF_corank h_bezout
+  intro K E _ _ _ _ _ _ hdeg_K S F hF_ne Q m src tgt hQ_glp hQ_gal hQ_good hF_map hF_corank h_bezout
   have hn1 : N + 1 ≤ n := by omega
   have hd1 : 1 ≤ d := by omega
   let φ_perm := galPermHom hN hn1 hQ_glp hQ_gal
@@ -1827,7 +2244,7 @@ theorem higher_dim_effective_dynamical_shafarevich
   -- Compatibility `IsScalarTower K L E` since `L = fixedField H ⊆ E`
   have hcomp_KLE : (algebraMap L E).comp (algebraMap K L) = algebraMap K E := by
     ext x; rfl
-  have hG_eval_proj : ∀ r : Fin n, ProjEquiv (G.eval (P_norm r)) (P_norm (π r)) := by
+  have hG_eval_proj : ∀ r : Fin m, ProjEquiv (G.eval (P_norm (src r))) (P_norm (tgt r)) := by
     intro r
     -- Check projective equivalence in `E` via `algebraMap L E`, then descend to `L`
     have hΨE_unit : IsUnit ((algebraMap L E).mapMatrix Ψ).det := by
@@ -1837,51 +2254,51 @@ theorem higher_dim_effective_dynamical_shafarevich
           (F.map (algebraMap K E)).conj ((algebraMap L E).mapMatrix Ψ) hΨE_unit := by
       dsimp only [G, F_L]
       rw [HomogEndo.map_conj, HomogEndo.map_map, hcomp_KLE]
-    rcases hP_proj_E r with ⟨cr, hcr⟩
-    rcases hP_proj_E (π r) with ⟨cπ, hcπ⟩
+    rcases hP_proj_E (src r) with ⟨cr, hcr⟩
+    rcases hP_proj_E (tgt r) with ⟨cπ, hcπ⟩
     have hFE_eval :
         ProjEquiv
-          ((F.map (algebraMap K E)).eval (fun j => algebraMap L E ((Ψ *ᵥ P_norm r) j)))
-          (fun j => algebraMap L E ((Ψ *ᵥ P_norm (π r)) j)) := by
+          ((F.map (algebraMap K E)).eval (fun j => algebraMap L E ((Ψ *ᵥ P_norm (src r)) j)))
+          (fun j => algebraMap L E ((Ψ *ᵥ P_norm (tgt r)) j)) := by
       rw [hcr, HomogEndo.eval_smul_vec]
       have hu_d : IsUnit (cr.1 ^ d) := IsUnit.pow d cr.isUnit
       have h1 :
-          ProjEquiv ((F.map (algebraMap K E)).eval (Q r))
-            ((cr.1 ^ d) • (F.map (algebraMap K E)).eval (Q r)) :=
+          ProjEquiv ((F.map (algebraMap K E)).eval (Q (src r)))
+            ((cr.1 ^ d) • (F.map (algebraMap K E)).eval (Q (src r))) :=
         ⟨hu_d.unit, rfl⟩
       exact h1.symm.trans ((hF_map r).trans ⟨cπ, hcπ⟩)
     have hmul_map :
-        ((algebraMap L E).mapMatrix Ψ) *ᵥ (fun j => algebraMap L E (P_norm r j)) =
-          fun j => algebraMap L E ((Ψ *ᵥ P_norm r) j) := by
+        ((algebraMap L E).mapMatrix Ψ) *ᵥ (fun j => algebraMap L E (P_norm (src r) j)) =
+          fun j => algebraMap L E ((Ψ *ᵥ P_norm (src r)) j) := by
       ext j; simp [Matrix.mulVec, dotProduct, map_sum, map_mul]
     have hmul_map_π :
-        ((algebraMap L E).mapMatrix Ψ) *ᵥ (fun j => algebraMap L E (P_norm (π r) j)) =
-          fun j => algebraMap L E ((Ψ *ᵥ P_norm (π r)) j) := by
+        ((algebraMap L E).mapMatrix Ψ) *ᵥ (fun j => algebraMap L E (P_norm (tgt r) j)) =
+          fun j => algebraMap L E ((Ψ *ᵥ P_norm (tgt r)) j) := by
       ext j; simp [Matrix.mulVec, dotProduct, map_sum, map_mul]
     have hE_proj :
-        ProjEquiv (fun j => algebraMap L E (G.eval (P_norm r) j))
-          (fun j => algebraMap L E (P_norm (π r) j)) := by
+        ProjEquiv (fun j => algebraMap L E (G.eval (P_norm (src r)) j))
+          (fun j => algebraMap L E (P_norm (tgt r) j)) := by
       rw [← HomogEndo.eval_map, hG_mapE, HomogEndo.eval_conj, hmul_map]
       have h2 := ProjEquiv.mulVec ((algebraMap L E).mapMatrix Ψ)⁻¹ hFE_eval
       rw [← hmul_map_π, Matrix.mulVec_mulVec, Matrix.nonsing_inv_mul _ hΨE_unit,
         Matrix.one_mulVec] at h2
       exact h2
     rcases hE_proj with ⟨cE, hcE⟩
-    have hPπ_ne : P_norm (π r) ≠ 0 := ne_zero_of_generalLinearPosition hn1 hP_glp (π r)
-    have hex_j : ∃ j₀ : Fin (N + 1), P_norm (π r) j₀ ≠ 0 := by
+    have hPπ_ne : P_norm (tgt r) ≠ 0 := ne_zero_of_generalLinearPosition hn1 hP_glp (tgt r)
+    have hex_j : ∃ j₀ : Fin (N + 1), P_norm (tgt r) j₀ ≠ 0 := by
       by_contra hall; push Not at hall; exact hPπ_ne (funext hall)
     obtain ⟨j₀, hj₀⟩ := hex_j
-    have hGe_ne : G.eval (P_norm r) j₀ ≠ 0 := by
+    have hGe_ne : G.eval (P_norm (src r)) j₀ ≠ 0 := by
       intro h0
       have hj := congrFun hcE j₀
       simp only [Pi.smul_apply, smul_eq_mul, h0, map_zero, mul_zero] at hj
       exact hj₀ ((algebraMap L E).injective (hj.trans (map_zero _).symm))
-    let cL : L := P_norm (π r) j₀ / G.eval (P_norm r) j₀
+    let cL : L := P_norm (tgt r) j₀ / G.eval (P_norm (src r)) j₀
     have hcL_map : algebraMap L E cL = cE.1 := by
       dsimp only [cL]; rw [map_div₀]
       have hj := congrFun hcE j₀
       simp only [Pi.smul_apply, smul_eq_mul] at hj
-      have hm_ne : algebraMap L E (G.eval (P_norm r) j₀) ≠ 0 :=
+      have hm_ne : algebraMap L E (G.eval (P_norm (src r)) j₀) ≠ 0 :=
         (map_ne_zero (algebraMap L E)).mpr hGe_ne
       rw [hj, mul_div_cancel_right₀ _ hm_ne]
     have hcL_ne : cL ≠ 0 := by
@@ -1895,30 +2312,33 @@ theorem higher_dim_effective_dynamical_shafarevich
     have hj := congrFun hcE j
     simp only [Pi.smul_apply, smul_eq_mul, map_mul, Units.val_mk0, hcL_map] at hj ⊢
     exact hj
-  have hG_ker : collinMatrix P_norm (fun r => P_norm (π r)) *ᵥ G.coeffVec = 0 :=
-    collinMatrix_mulVec_coeffVec P_norm (fun r => P_norm (π r)) G hG_eval_proj
+  have hG_ker :
+      collinMatrix (fun r => P_norm (src r)) (fun r => P_norm (tgt r)) *ᵥ G.coeffVec = 0 :=
+    collinMatrix_mulVec_coeffVec
+      (fun r => P_norm (src r)) (fun r => P_norm (tgt r)) G hG_eval_proj
   have hG_corank : ∀ w : Fin (N + 1) × MonomIdx N d → L,
-      collinMatrix P_norm (fun r => P_norm (π r)) *ᵥ w = 0 → ∃ c : L, w = c • G.coeffVec := by
+      collinMatrix (fun r => P_norm (src r)) (fun r => P_norm (tgt r)) *ᵥ w = 0 →
+        ∃ c : L, w = c • G.coeffVec := by
     intro w hw
     let Hw : HomogEndo L N d := HomogEndo.ofCoeffVec w
-    -- From `collinMatrix *ᵥ w = 0`, `Hw.eval (P_norm r)` is a scalar multiple of `P_norm (π r)`
-    have hHw_par : ∀ r : Fin n, ∃ t : L, Hw.eval (P_norm r) = t • P_norm (π r) := by
+    -- From `collinMatrix *ᵥ w = 0`, `Hw.eval (P_norm (src r))` is parallel to `P_norm (tgt r)`
+    have hHw_par : ∀ r : Fin m, ∃ t : L, Hw.eval (P_norm (src r)) = t • P_norm (tgt r) := by
       intro r
-      have hPπ_ne : P_norm (π r) ≠ 0 := ne_zero_of_generalLinearPosition hn1 hP_glp (π r)
-      have hex_k : ∃ k₀ : Fin (N + 1), P_norm (π r) k₀ ≠ 0 := by
+      have hPπ_ne : P_norm (tgt r) ≠ 0 := ne_zero_of_generalLinearPosition hn1 hP_glp (tgt r)
+      have hex_k : ∃ k₀ : Fin (N + 1), P_norm (tgt r) k₀ ≠ 0 := by
         by_contra hall; push Not at hall; exact hPπ_ne (funext hall)
       obtain ⟨k₀, hk₀⟩ := hex_k
-      refine ⟨Hw.eval (P_norm r) k₀ / P_norm (π r) k₀, ?_⟩
+      refine ⟨Hw.eval (P_norm (src r)) k₀ / P_norm (tgt r) k₀, ?_⟩
       funext j
       have hrow := congrFun hw (r, j, k₀)
-      have heval_w : ∀ m : Fin (N + 1),
-          ∑ e : MonomIdx N d, w (m, e) * (∏ l : Fin (N + 1), (P_norm r l) ^ (e.1 l)) =
-            Hw.eval (P_norm r) m := by
-        intro m
+      have heval_w : ∀ a : Fin (N + 1),
+          ∑ e : MonomIdx N d, w (a, e) * (∏ l : Fin (N + 1), (P_norm (src r) l) ^ (e.1 l)) =
+            Hw.eval (P_norm (src r)) a := by
+        intro a
         have hw_eq : w = Hw.coeffVec := (HomogEndo.coeffVec_ofCoeffVec w).symm
         rw [hw_eq]
         dsimp only [HomogEndo.eval]
-        conv_rhs => rw [Hw.coords_eq_sum_coeffVec m]
+        conv_rhs => rw [Hw.coords_eq_sum_coeffVec a]
         rw [map_sum]
         refine Finset.sum_congr rfl fun e _ => by
           rw [MvPolynomial.eval_monomial, Finsupp.prod_pow]
@@ -1927,35 +2347,36 @@ theorem higher_dim_effective_dynamical_shafarevich
       simp_rw [sub_mul, Finset.sum_sub_distrib] at hrow
       have haux : ∀ (a b : Fin (N + 1)),
           (∑ x : Fin (N + 1), ∑ y : MonomIdx N d,
-            (if x = a then P_norm (π r) b * ∏ l, P_norm r l ^ y.1 l else 0) * w (x, y)) =
-            P_norm (π r) b * Hw.eval (P_norm r) a := by
+            (if x = a then P_norm (tgt r) b * ∏ l, P_norm (src r) l ^ y.1 l else 0) * w (x, y)) =
+            P_norm (tgt r) b * Hw.eval (P_norm (src r)) a := by
         intro a b
         have hite : ∀ x : Fin (N + 1),
             (∑ y : MonomIdx N d,
-              (if x = a then P_norm (π r) b * ∏ l, P_norm r l ^ y.1 l else 0) * w (x, y)) =
-              if x = a then ∑ y : MonomIdx N d, (P_norm (π r) b * ∏ l, P_norm r l ^ y.1 l) * w (a, y)
+              (if x = a then P_norm (tgt r) b * ∏ l, P_norm (src r) l ^ y.1 l else 0) * w (x, y)) =
+              if x = a then
+                ∑ y : MonomIdx N d, (P_norm (tgt r) b * ∏ l, P_norm (src r) l ^ y.1 l) * w (a, y)
               else 0 := by
           intro x; by_cases hx : x = a <;> simp [hx]
         simp_rw [hite]
         rw [Finset.sum_ite_eq' Finset.univ a]
         simp only [Finset.mem_univ, ↓reduceIte]
         have hmul :
-            (∑ y : MonomIdx N d, (P_norm (π r) b * ∏ l, P_norm r l ^ y.1 l) * w (a, y)) =
-              P_norm (π r) b * ∑ y : MonomIdx N d, w (a, y) * ∏ l, P_norm r l ^ y.1 l := by
+            (∑ y : MonomIdx N d, (P_norm (tgt r) b * ∏ l, P_norm (src r) l ^ y.1 l) * w (a, y)) =
+              P_norm (tgt r) b * ∑ y : MonomIdx N d, w (a, y) * ∏ l, P_norm (src r) l ^ y.1 l := by
           rw [Finset.mul_sum]; refine Finset.sum_congr rfl fun y _ => by ring
         rw [hmul, heval_w a]
       rw [haux j k₀, haux k₀ j] at hrow
       simp only [Pi.smul_apply, smul_eq_mul]
       field_simp [hk₀]
       linear_combination hrow
-    -- Conjugate `Hw` by `Ψ⁻¹` and map to `E`: it lies in `ker (collinMatrix Q (Q ∘ π))`
+    -- Conjugate `Hw` by `Ψ⁻¹` and map to `E`: it lies in `ker (collinMatrix (Q ∘ src) (Q ∘ tgt))`
     let HE : HomogEndo E N d := (Hw.conj Ψ⁻¹ hΨ_inv_unit).map (algebraMap L E)
-    have hHE_par : ∀ r : Fin n, ∃ s : E, HE.eval (Q r) = s • Q (π r) := by
+    have hHE_par : ∀ r : Fin m, ∃ s : E, HE.eval (Q (src r)) = s • Q (tgt r) := by
       intro r
-      rcases hP_proj_E r with ⟨cr, hcr⟩
-      rcases hP_proj_E (π r) with ⟨cπ, hcπ⟩
+      rcases hP_proj_E (src r) with ⟨cr, hcr⟩
+      rcases hP_proj_E (tgt r) with ⟨cπ, hcπ⟩
       obtain ⟨tr, htr⟩ := hHw_par r
-      have hQr : Q r = cr⁻¹.1 • (fun j => algebraMap L E ((Ψ *ᵥ P_norm r) j)) := by
+      have hQr : Q (src r) = cr⁻¹.1 • (fun j => algebraMap L E ((Ψ *ᵥ P_norm (src r)) j)) := by
         ext j; have hj := congrFun hcr j
         simp only [Pi.smul_apply, smul_eq_mul] at hj ⊢
         rw [hj, ← mul_assoc, Units.inv_mul, one_mul]
@@ -1964,8 +2385,8 @@ theorem higher_dim_effective_dynamical_shafarevich
         apply hu.mul_left_cancel
         rw [Matrix.mul_nonsing_inv _ hΨ_inv_unit, Matrix.nonsing_inv_mul _ hΨ_unit]
       have hHE_eval :
-          HE.eval (fun j => algebraMap L E ((Ψ *ᵥ P_norm r) j)) =
-            (algebraMap L E tr * cπ.1) • Q (π r) := by
+          HE.eval (fun j => algebraMap L E ((Ψ *ᵥ P_norm (src r)) j)) =
+            (algebraMap L E tr * cπ.1) • Q (tgt r) := by
         dsimp only [HE]
         rw [HomogEndo.eval_map, HomogEndo.eval_conj, hΨ_inv_inv, Matrix.mulVec_mulVec,
           Matrix.nonsing_inv_mul _ hΨ_unit, Matrix.one_mulVec, htr, Matrix.mulVec_smul]
@@ -1976,17 +2397,17 @@ theorem higher_dim_effective_dynamical_shafarevich
         ring
       refine ⟨(cr⁻¹.1 ^ d) * (algebraMap L E tr * cπ.1), ?_⟩
       rw [hQr, HomogEndo.eval_smul_vec, hHE_eval, smul_smul]
-    have hHE_ker : collinMatrix Q (fun r => Q (π r)) *ᵥ HE.coeffVec = 0 := by
+    have hHE_ker : collinMatrix (fun r => Q (src r)) (fun r => Q (tgt r)) *ᵥ HE.coeffVec = 0 := by
       ext ⟨r, j, k⟩
       obtain ⟨sr, hsr⟩ := hHE_par r
-      have hHEj : HE.eval (Q r) j = sr * Q (π r) j := congrFun hsr j
-      have hHEk : HE.eval (Q r) k = sr * Q (π r) k := congrFun hsr k
-      have heval : ∀ m : Fin (N + 1),
-          ∑ e : MonomIdx N d, HE.coeffVec (m, e) * (∏ l : Fin (N + 1), (Q r l) ^ (e.1 l)) =
-            HE.eval (Q r) m := by
-        intro m
+      have hHEj : HE.eval (Q (src r)) j = sr * Q (tgt r) j := congrFun hsr j
+      have hHEk : HE.eval (Q (src r)) k = sr * Q (tgt r) k := congrFun hsr k
+      have heval : ∀ a : Fin (N + 1),
+          ∑ e : MonomIdx N d, HE.coeffVec (a, e) * (∏ l : Fin (N + 1), (Q (src r) l) ^ (e.1 l)) =
+            HE.eval (Q (src r)) a := by
+        intro a
         dsimp only [HomogEndo.eval]
-        conv_rhs => rw [HE.coords_eq_sum_coeffVec m]
+        conv_rhs => rw [HE.coords_eq_sum_coeffVec a]
         rw [map_sum]
         refine Finset.sum_congr rfl fun e _ => by
           rw [MvPolynomial.eval_monomial, Finsupp.prod_pow]
@@ -1995,21 +2416,22 @@ theorem higher_dim_effective_dynamical_shafarevich
       simp_rw [sub_mul, Finset.sum_sub_distrib]
       have haux : ∀ (a b : Fin (N + 1)),
           (∑ x : Fin (N + 1), ∑ y : MonomIdx N d,
-            (if x = a then Q (π r) b * ∏ l, Q r l ^ y.1 l else 0) * HE.coeffVec (x, y)) =
-            Q (π r) b * HE.eval (Q r) a := by
+            (if x = a then Q (tgt r) b * ∏ l, Q (src r) l ^ y.1 l else 0) * HE.coeffVec (x, y)) =
+            Q (tgt r) b * HE.eval (Q (src r)) a := by
         intro a b
         have hite : ∀ x : Fin (N + 1),
             (∑ y : MonomIdx N d,
-              (if x = a then Q (π r) b * ∏ l, Q r l ^ y.1 l else 0) * HE.coeffVec (x, y)) =
-              if x = a then ∑ y : MonomIdx N d, (Q (π r) b * ∏ l, Q r l ^ y.1 l) * HE.coeffVec (a, y)
+              (if x = a then Q (tgt r) b * ∏ l, Q (src r) l ^ y.1 l else 0) * HE.coeffVec (x, y)) =
+              if x = a then
+                ∑ y : MonomIdx N d, (Q (tgt r) b * ∏ l, Q (src r) l ^ y.1 l) * HE.coeffVec (a, y)
               else 0 := by
           intro x; by_cases hx : x = a <;> simp [hx]
         simp_rw [hite]
         rw [Finset.sum_ite_eq' Finset.univ a]
         simp only [Finset.mem_univ, ↓reduceIte]
         have hmul :
-            (∑ y : MonomIdx N d, (Q (π r) b * ∏ l, Q r l ^ y.1 l) * HE.coeffVec (a, y)) =
-              Q (π r) b * ∑ y : MonomIdx N d, HE.coeffVec (a, y) * ∏ l, Q r l ^ y.1 l := by
+            (∑ y : MonomIdx N d, (Q (tgt r) b * ∏ l, Q (src r) l ^ y.1 l) * HE.coeffVec (a, y)) =
+              Q (tgt r) b * ∑ y : MonomIdx N d, HE.coeffVec (a, y) * ∏ l, Q (src r) l ^ y.1 l := by
           rw [Finset.mul_sum]; refine Finset.sum_congr rfl fun y _ => by ring
         rw [hmul, heval a]
       rw [haux j k, haux k j, hHEj, hHEk]
@@ -2080,11 +2502,14 @@ theorem higher_dim_effective_dynamical_shafarevich
   let H_col : ℝ := ((d : ℝ) + 1) * H_P
   have hHcol_nn : 0 ≤ H_col := by dsimp only [H_col]; positivity
   have hcol_ht : ∀ row col,
-      absoluteLogHeight (collinMatrix P_norm (fun r => P_norm (π r)) row col) ≤ H_col :=
-    absoluteLogHeight_collinMatrix_le P_norm (fun r => P_norm (π r)) hHP_nn hP_ht'
-      (fun r i => hP_ht' (π r) i)
+      absoluteLogHeight
+        (collinMatrix (fun r => P_norm (src r)) (fun r => P_norm (tgt r)) row col) ≤ H_col :=
+    absoluteLogHeight_collinMatrix_le
+      (fun r => P_norm (src r)) (fun r => P_norm (tgt r)) hHP_nn
+      (fun r i => hP_ht' (src r) i) (fun r i => hP_ht' (tgt r) i)
   obtain ⟨w₀, hw₀_ne, ⟨μ, hμ_ne, hw₀_eq⟩, hw₀_ht⟩ :=
-    exists_cramer_rep_of_corank_one (collinMatrix P_norm (fun r => P_norm (π r)))
+    exists_cramer_rep_of_corank_one
+      (collinMatrix (fun r => P_norm (src r)) (fun r => P_norm (tgt r)))
       G.coeffVec hG_ne hG_ker hG_corank hHcol_nn hcol_ht
   let G₀ : HomogEndo L N d := HomogEndo.ofCoeffVec w₀
   have hG₀_eq : G₀ = G.smul μ := by
@@ -2934,7 +3359,7 @@ theorem higher_dim_effective_dynamical_shafarevich
       rw [mul_assoc]
     exact hstep3 ▸ (hstep1.trans hstep2)
 
-/-- **Northcott Finiteness of $\mathrm{PGL}_{N+1}(K)$-Conjugacy Classes on $\mathbb{P}^N_K$**:
+/-- **Northcott Finiteness of $\mathrm{PGL}_{N+1}(K)$-Conjugacy Classes on $\mathbb{P}^N_K$ (Coprime Case)**:
 For every fixed number field $K$ (`[K : ℚ] ≤ d_max`) and finite set of places $S$ of $K$, there
 exists a finite set `RepSet : Finset (HomogEndo K N d)` of $\mathcal{O}_K$-integral homogeneous
 models such that every degree-$d$ endomorphism $F$ satisfying the hypotheses of
@@ -2950,13 +3375,15 @@ theorem finite_pgl_conjugacy_classes_higher_dim_dynamical_shafarevich
         ∀ p : Fin (N + 1) × MonomIdx N d, ∀ v : FinitePlace K, v (F_int.coeffVec p) ≤ 1) ∧
       ∀ {E : Type*} [Field E] [NumberField E] [Algebra K E] [IsGalois K E]
         (F : HomogEndo K N d) (_hF_ne : F.coeffVec ≠ 0)
-        (Q : Fin n → Fin (N + 1) → E) (π : Fin n → Fin n)
+        (Q : Fin n → Fin (N + 1) → E)
+        {m : ℕ} (src tgt : Fin m → Fin n)
         (hQ_glp : FamilyInGeneralLinearPosition Q)
         (hQ_gal : IsGaloisInvariantProjectiveFamily K Q)
         (_hQ_good : HasLinearGoodReductionOutside K S Q)
-        (_hF_map : ∀ r : Fin n, ProjEquiv ((F.map (algebraMap K E)).eval (Q r)) (Q (π r)))
+        (_hF_map : ∀ r : Fin m,
+          ProjEquiv ((F.map (algebraMap K E)).eval (Q (src r))) (Q (tgt r)))
         (_hF_corank : ∀ w : Fin (N + 1) × MonomIdx N d → E,
-          collinMatrix Q (fun r => Q (π r)) *ᵥ w = 0 →
+          collinMatrix (fun r => Q (src r)) (fun r => Q (tgt r)) *ᵥ w = 0 →
             ∃ c : E, w = c • (F.map (algebraMap K E)).coeffVec)
         (_h_bezout : Nat.Coprime (d - 1) (N + 1) ∨
           ∃ O : Finset (Fin n),
@@ -2999,10 +3426,1000 @@ theorem finite_pgl_conjugacy_classes_higher_dim_dynamical_shafarevich
   · intro F_int hmem
     have h := hS_endo.mem_toFinset.mp hmem
     exact ⟨h.1, h.2.1⟩
-  · intro E _ _ _ _ F hF_ne Q π hQ_glp hQ_gal hQ_good hF_map hF_corank h_bezout
+  · intro E _ _ _ _ F hF_ne Q m src tgt hQ_glp hQ_gal hQ_good hF_map hF_corank h_bezout
     obtain ⟨A_K, hAK, F_int, hFint_ne, hproj, hint, hht⟩ :=
-      hdyn hdeg_K S F hF_ne Q π hQ_glp hQ_gal hQ_good hF_map hF_corank h_bezout
+      hdyn hdeg_K S F hF_ne Q src tgt hQ_glp hQ_gal hQ_good hF_map hF_corank h_bezout
     refine ⟨F_int, hS_endo.mem_toFinset.mpr ⟨hFint_ne, hint, hht⟩, ⟨A_K, hAK, hproj⟩⟩
+
+/-- **Effective Dynamical Shafarevich under JKLM Degree-$2d$ Hypersurface Non-Containment (Coprime Case)**:
+Specializes `higher_dim_effective_dynamical_shafarevich` directly to Juul–Krieger–Looper–Mavraki
+triples $(F, X, Y)$ (*Proc. Amer. Math. Soc.* **153**(8), May 2025, Definition 1.8 & Theorem 1.9),
+where $F$ defines a basepoint-free projective morphism (`(F.map (algebraMap K E)).HasNoBasepointsOver Ω`,
+`[IsAlgClosed Ω]`) and $Y = \{Q_{\mathrm{src}(r)}\}$ is not contained in any hypersurface of
+degree $2d$ (`NotContainedInDegreeHypersurface (2 * d) (fun r => Q (src r))`), deriving corank-1
+collinearity automatically via `jklm_hypersurface_noncontainment_corank_one`. -/
+theorem jklm_higher_dim_effective_dynamical_shafarevich_coprime
+    {N d n : ℕ} (hN : 1 ≤ N) (hd : 2 ≤ d) (hn : N + 2 ≤ n) (d_max : ℕ) {ε : ℝ} (hε : 0 < ε) :
+    ∃ C_dyn : ℝ, 0 < C_dyn ∧
+      ∀ {K E : Type*} [Field K] [NumberField K] [Field E] [NumberField E]
+        [Algebra K E] [IsGalois K E],
+        Module.finrank ℚ K ≤ d_max →
+        ∀ (S : Finset (FinitePlace K)) (F : HomogEndo K N d)
+          (_hF_morph : (F.map (algebraMap K E)).HasNoBasepointsOver (AlgebraicClosure E))
+          (Q : Fin n → Fin (N + 1) → E)
+          {m : ℕ} (src tgt : Fin m → Fin n)
+          (hQ_glp : FamilyInGeneralLinearPosition Q)
+          (hQ_gal : IsGaloisInvariantProjectiveFamily K Q)
+          (_hQ_good : HasLinearGoodReductionOutside K S Q)
+          (_hF_map : ∀ r : Fin m,
+            ProjEquiv ((F.map (algebraMap K E)).eval (Q (src r))) (Q (tgt r)))
+          (_hY_hyp : NotContainedInDegreeHypersurface (2 * d) (fun r => Q (src r)))
+          (_h_bezout : Nat.Coprime (d - 1) (N + 1) ∨
+            ∃ O : Finset (Fin n),
+              (∀ σ_E : Gal(E/K), ∀ r ∈ O,
+                galPermHom hN (by omega) hQ_glp hQ_gal σ_E r ∈ O) ∧
+              Nat.Coprime O.card (N + 1)),
+          ∃ (A_K : Matrix (Fin (N + 1)) (Fin (N + 1)) K) (hAK : IsUnit A_K.det)
+            (F_int : HomogEndo K N d),
+            F_int.coeffVec ≠ 0 ∧
+            HomogEndo.ProjEquiv (F.conj A_K hAK) F_int ∧
+            (∀ p : Fin (N + 1) × MonomIdx N d, ∀ v : FinitePlace K,
+              v (F_int.coeffVec p) ≤ 1) ∧
+            (∀ p : Fin (N + 1) × MonomIdx N d,
+              absoluteLogHeight (F_int.coeffVec p) ≤
+                C_dyn * |(NumberField.discr K : ℝ)| ^ ((n.factorial : ℝ) + ε) *
+                  (∏ v ∈ S, (Ideal.absNorm v.maximalIdeal.asIdeal : ℝ)) ^
+                    (((n.factorial - 1 : ℕ) : ℝ) + ε)) := by
+  obtain ⟨C_dyn, hCdyn_pos, hdyn⟩ :=
+    higher_dim_effective_dynamical_shafarevich hN hd hn d_max hε
+  refine ⟨C_dyn, hCdyn_pos, ?_⟩
+  intro K E _ _ _ _ _ _ hdeg_K S F hF_morph Q m src tgt hQ_glp hQ_gal hQ_good hF_map hY_hyp h_bezout
+  obtain ⟨hFE_ne, hF_corank⟩ :=
+    jklm_hypersurface_noncontainment_corank_one (Ω := AlgebraicClosure E) hN
+      (F.map (algebraMap K E)) hF_morph (fun r => Q (src r)) (fun r => Q (tgt r)) hF_map hY_hyp
+  have hF_ne : F.coeffVec ≠ 0 := by
+    intro h0
+    apply hFE_ne
+    ext p
+    have hp : F.coeffVec p = 0 := congrFun h0 p
+    rw [HomogEndo.coeffVec_map]
+    change algebraMap K E (F.coeffVec p) = 0
+    rw [hp, map_zero]
+  exact hdyn hdeg_K S F hF_ne Q src tgt hQ_glp hQ_gal hQ_good hF_map hF_corank h_bezout
+
+set_option maxHeartbeats 800000 in
+/-- **Unconditional Galois-Field Effective Dynamical Shafarevich for JKLM Triples (All $N \ge 1, d \ge 2$)**:
+With **no** parity or coprimality hypothesis on $(d, N)$ or orbit sizes, for every JKLM triple
+$(F, X, Y)$ ($F$ basepoint-free over `AlgebraicClosure E`, $Y = \{Q_{\mathrm{src}(r)}\}$ not
+contained in any hypersurface of degree $2d$), over the minimal Galois field of definition
+$L = E^{\ker \mathrm{galPermHom}}$ ($[L : K] \le n!$, unramified outside $S$), $F$ is
+$\mathrm{PGL}_{N+1}(L)$-conjugate to a nonzero $\mathcal{O}_L$-integral model $G_{\mathrm{int}}$
+whose coefficients satisfy the class-number-free and regulator-free polynomial Weil height bound
+$$h(G_{\mathrm{int}, p}) \le C_{\mathrm{gal}} \cdot |\mathrm{discr}(K)|^{n! + \varepsilon}
+  \cdot \left(\prod_{v \in S} N(v)\right)^{n! - 1 + \varepsilon}.$$ -/
+theorem unconditional_galois_field_jklm_dynamical_shafarevich
+    {N d n : ℕ} (hN : 1 ≤ N) (_hd : 2 ≤ d) (hn : N + 2 ≤ n) (d_max : ℕ) {ε : ℝ} (hε : 0 < ε) :
+    ∃ C_gal : ℝ, 0 < C_gal ∧
+      ∀ {K E : Type*} [Field K] [NumberField K] [Field E] [NumberField E]
+        [Algebra K E] [IsGalois K E],
+        Module.finrank ℚ K ≤ d_max →
+        ∀ (S : Finset (FinitePlace K)) (F : HomogEndo K N d)
+          (_hF_morph : (F.map (algebraMap K E)).HasNoBasepointsOver (AlgebraicClosure E))
+          (Q : Fin n → Fin (N + 1) → E)
+          {m : ℕ} (src tgt : Fin m → Fin n)
+          (hQ_glp : FamilyInGeneralLinearPosition Q)
+          (hQ_gal : IsGaloisInvariantProjectiveFamily K Q)
+          (_hQ_good : HasLinearGoodReductionOutside K S Q)
+          (_hF_map : ∀ r : Fin m,
+            ProjEquiv ((F.map (algebraMap K E)).eval (Q (src r))) (Q (tgt r)))
+          (_hY_hyp : NotContainedInDegreeHypersurface (2 * d) (fun r => Q (src r))),
+          let L := IntermediateField.fixedField
+            (galPermHom hN (by omega : N + 1 ≤ n) hQ_glp hQ_gal).ker
+          Module.finrank K L ≤ n.factorial ∧
+          ∃ (Ψ : Matrix (Fin (N + 1)) (Fin (N + 1)) L) (hΨ : IsUnit Ψ.det)
+            (G_int : HomogEndo L N d),
+            G_int.coeffVec ≠ 0 ∧
+            HomogEndo.ProjEquiv ((F.map (algebraMap K L)).conj Ψ hΨ) G_int ∧
+            (∀ p : Fin (N + 1) × MonomIdx N d, ∀ v : FinitePlace L,
+              v (G_int.coeffVec p) ≤ 1) ∧
+            (∀ p : Fin (N + 1) × MonomIdx N d,
+              absoluteLogHeight (G_int.coeffVec p) ≤
+                C_gal * |(NumberField.discr K : ℝ)| ^ ((n.factorial : ℝ) + ε) *
+                  (∏ v ∈ S, (Ideal.absNorm v.maximalIdeal.asIdeal : ℝ)) ^
+                    (((n.factorial - 1 : ℕ) : ℝ) + ε)) := by
+  obtain ⟨C_frame, hC_frame_pos, hframe⟩ :=
+    exists_galois_field_of_definition_and_normalized_frame_bound hN hn d_max hε
+  let nL_max : ℕ := n.factorial * max d_max 1
+  let M_dim : ℕ := (N + 1) * (d + 1) ^ (N + 1)
+  let A_G : ℝ := ((M_dim.factorial : ℝ) * (M_dim : ℝ)) * ((d : ℝ) + 1)
+  let B_G : ℝ := Real.log (M_dim.factorial : ℝ)
+  let C_G : ℝ := A_G * C_frame + B_G
+  let C_DL : ℝ :=
+    (n.factorial : ℝ) * (nL_max : ℝ) ^ 2 * Real.log (n.factorial : ℝ) +
+      (n.factorial : ℝ) + (n.factorial : ℝ)
+  let C_gal : ℝ := Real.log 3 + C_DL + 2 * (M_dim : ℝ) * C_G + 1
+  have hBG_nn : 0 ≤ B_G := Real.log_nonneg (by exact_mod_cast Nat.factorial_pos M_dim)
+  have hCG_nn : 0 ≤ C_G := by dsimp only [C_G, A_G]; positivity
+  have hCDL_nn : 0 ≤ C_DL := by
+    dsimp only [C_DL]
+    have h1 : 0 ≤ Real.log (n.factorial : ℝ) :=
+      Real.log_nonneg (by exact_mod_cast Nat.factorial_pos n)
+    positivity
+  have hCgal_pos : 0 < C_gal := by
+    dsimp only [C_gal]
+    have h1 : 0 < Real.log 3 := Real.log_pos (by norm_num)
+    positivity
+  refine ⟨C_gal, hCgal_pos, ?_⟩
+  intro K E _ _ _ _ _ _ hdeg_K S F hF_morph Q m src tgt hQ_glp hQ_gal hQ_good hF_map hY_hyp L
+  have hn1 : N + 1 ≤ n := by omega
+  obtain ⟨hFE_ne, hF_corank⟩ :=
+    jklm_hypersurface_noncontainment_corank_one (Ω := AlgebraicClosure E) hN
+      (F.map (algebraMap K E)) hF_morph (fun r => Q (src r)) (fun r => Q (tgt r)) hF_map hY_hyp
+  obtain ⟨hdeg_KL, hdiscr_L, Ψ, P_norm, hΨ_unit, hP_glp, _, hP_proj_E, _, hP_ht⟩ :=
+    hframe hdeg_K S Q hQ_glp hQ_gal hQ_good
+  let D_K : ℝ := |(NumberField.discr K : ℝ)|
+  have hDK_ge1 : (1 : ℝ) ≤ D_K := by
+    have h1 : (1 : ℤ) ≤ |NumberField.discr K| := Int.one_le_abs (NumberField.discr_ne_zero K)
+    dsimp only [D_K]; rw [← Int.cast_abs]; exact_mod_cast h1
+  have hDK_pos : 0 < D_K := zero_lt_one.trans_le hDK_ge1
+  let N_S : ℝ := ∏ v ∈ S, (Ideal.absNorm v.maximalIdeal.asIdeal : ℝ)
+  have hNS_ge1 : (1 : ℝ) ≤ N_S := by
+    have hnat : 1 ≤ ∏ v ∈ S, Ideal.absNorm v.maximalIdeal.asIdeal :=
+      Finset.one_le_prod fun v _ =>
+        (NumberField.HeightOneSpectrum.one_lt_absNorm v.maximalIdeal).le
+    have hcast : ((1 : ℕ) : ℝ) ≤ ((∏ v ∈ S, Ideal.absNorm v.maximalIdeal.asIdeal : ℕ) : ℝ) :=
+      Nat.cast_le.mpr hnat
+    simpa [N_S, Nat.cast_prod] using hcast
+  let X_bnd : ℝ := D_K ^ ((n.factorial : ℝ) + ε) * N_S ^ (((n.factorial - 1 : ℕ) : ℝ) + ε)
+  have hX_ge1 : (1 : ℝ) ≤ X_bnd :=
+    one_le_mul_of_one_le_of_one_le
+      (Real.one_le_rpow hDK_ge1 (add_nonneg (Nat.cast_nonneg _) hε.le))
+      (Real.one_le_rpow hNS_ge1 (add_nonneg (Nat.cast_nonneg _) hε.le))
+  have hX_pos : 0 < X_bnd := zero_lt_one.trans_le hX_ge1
+  let H_P : ℝ := C_frame * X_bnd
+  have hHP_nn : 0 ≤ H_P := mul_nonneg hC_frame_pos.le hX_pos.le
+  have hP_ht' : ∀ r i, absoluteLogHeight (P_norm r i) ≤ H_P := by
+    intro r i; simpa only [H_P, X_bnd, D_K, N_S, mul_assoc] using hP_ht r i
+  let F_L : HomogEndo L N d := F.map (algebraMap K L)
+  let G : HomogEndo L N d := F_L.conj Ψ hΨ_unit
+  have hΨ_inv_unit : IsUnit (Ψ⁻¹).det := by
+    have h1 : Ψ.det * (Ψ⁻¹).det = 1 := by
+      rw [← Matrix.det_mul, Matrix.mul_nonsing_inv _ hΨ_unit, Matrix.det_one]
+    exact IsUnit.of_mul_eq_one_right _ h1
+  have hcomp_KLE : (algebraMap L E).comp (algebraMap K L) = algebraMap K E := by
+    ext x; rfl
+  have hG_ne : G.coeffVec ≠ 0 := by
+    intro h0
+    have hG_coords0 : ∀ i, G.coords i = 0 := by
+      intro i
+      have hG_eq : G = HomogEndo.ofCoeffVec 0 := by
+        rw [← h0, HomogEndo.ofCoeffVec_coeffVec]
+      rw [hG_eq]; dsimp only [HomogEndo.ofCoeffVec]; simp
+    have hFL_eq : G.conj Ψ⁻¹ hΨ_inv_unit = F_L := by
+      dsimp only [G]
+      rw [HomogEndo.conj_conj]
+      have hmul1 : Ψ * Ψ⁻¹ = 1 := Matrix.mul_nonsing_inv _ hΨ_unit
+      have h1 : F_L.conj (Ψ * Ψ⁻¹) (by rw [Matrix.det_mul]; exact hΨ_unit.mul hΨ_inv_unit) =
+          F_L.conj 1 (by simp) := by congr 1
+      rw [h1]
+      apply HomogEndo.ext; intro i
+      dsimp only [HomogEndo.conj]
+      have hlin1 :
+          (fun k : Fin (N + 1) =>
+            ∑ l : Fin (N + 1),
+              MvPolynomial.C ((1 : Matrix (Fin (N + 1)) (Fin (N + 1)) L) k l) *
+                MvPolynomial.X l) = MvPolynomial.X := by
+        ext k; simp [Matrix.one_apply]
+      have hinv1 : (1 : Matrix (Fin (N + 1)) (Fin (N + 1)) L)⁻¹ = 1 := by simp
+      simp_rw [hinv1, hlin1, MvPolynomial.bind₁_X_left, AlgHom.id_apply, Matrix.one_apply,
+        apply_ite MvPolynomial.C, MvPolynomial.C_1, MvPolynomial.C_0, ite_mul, one_mul, zero_mul]
+      simp
+    have hFL_coords0 : ∀ i, F_L.coords i = 0 := by
+      intro i; rw [← hFL_eq]; simp [HomogEndo.conj, hG_coords0]
+    apply hFE_ne
+    ext ⟨i, e⟩
+    have hFE_map : F.map (algebraMap K E) = F_L.map (algebraMap L E) := by
+      dsimp only [F_L]; rw [HomogEndo.map_map, hcomp_KLE]
+    rw [hFE_map, HomogEndo.coeffVec_map]
+    change algebraMap L E (F_L.coeffVec (i, e)) = 0
+    have h1 : F_L.coeffVec (i, e) = 0 := by
+      dsimp only [HomogEndo.coeffVec]; rw [hFL_coords0 i]; simp
+    rw [h1, map_zero]
+  have hG_eval_proj : ∀ r : Fin m, ProjEquiv (G.eval (P_norm (src r))) (P_norm (tgt r)) := by
+    intro r
+    have hΨE_unit : IsUnit ((algebraMap L E).mapMatrix Ψ).det := by
+      rw [← RingHom.map_det]; exact hΨ_unit.map (algebraMap L E)
+    have hG_mapE :
+        G.map (algebraMap L E) =
+          (F.map (algebraMap K E)).conj ((algebraMap L E).mapMatrix Ψ) hΨE_unit := by
+      dsimp only [G, F_L]
+      rw [HomogEndo.map_conj, HomogEndo.map_map, hcomp_KLE]
+    rcases hP_proj_E (src r) with ⟨cr, hcr⟩
+    rcases hP_proj_E (tgt r) with ⟨cπ, hcπ⟩
+    have hFE_eval :
+        ProjEquiv
+          ((F.map (algebraMap K E)).eval (fun j => algebraMap L E ((Ψ *ᵥ P_norm (src r)) j)))
+          (fun j => algebraMap L E ((Ψ *ᵥ P_norm (tgt r)) j)) := by
+      rw [hcr, HomogEndo.eval_smul_vec]
+      have hu_d : IsUnit (cr.1 ^ d) := IsUnit.pow d cr.isUnit
+      have h1 :
+          ProjEquiv ((F.map (algebraMap K E)).eval (Q (src r)))
+            ((cr.1 ^ d) • (F.map (algebraMap K E)).eval (Q (src r))) :=
+        ⟨hu_d.unit, rfl⟩
+      exact h1.symm.trans ((hF_map r).trans ⟨cπ, hcπ⟩)
+    have hmul_map :
+        ((algebraMap L E).mapMatrix Ψ) *ᵥ (fun j => algebraMap L E (P_norm (src r) j)) =
+          fun j => algebraMap L E ((Ψ *ᵥ P_norm (src r)) j) := by
+      ext j; simp [Matrix.mulVec, dotProduct, map_sum, map_mul]
+    have hmul_map_π :
+        ((algebraMap L E).mapMatrix Ψ) *ᵥ (fun j => algebraMap L E (P_norm (tgt r) j)) =
+          fun j => algebraMap L E ((Ψ *ᵥ P_norm (tgt r)) j) := by
+      ext j; simp [Matrix.mulVec, dotProduct, map_sum, map_mul]
+    have hE_proj :
+        ProjEquiv (fun j => algebraMap L E (G.eval (P_norm (src r)) j))
+          (fun j => algebraMap L E (P_norm (tgt r) j)) := by
+      rw [← HomogEndo.eval_map, hG_mapE, HomogEndo.eval_conj, hmul_map]
+      have h2 := ProjEquiv.mulVec ((algebraMap L E).mapMatrix Ψ)⁻¹ hFE_eval
+      rw [← hmul_map_π, Matrix.mulVec_mulVec, Matrix.nonsing_inv_mul _ hΨE_unit,
+        Matrix.one_mulVec] at h2
+      exact h2
+    rcases hE_proj with ⟨cE, hcE⟩
+    have hPπ_ne : P_norm (tgt r) ≠ 0 := ne_zero_of_generalLinearPosition hn1 hP_glp (tgt r)
+    have hex_j : ∃ j₀ : Fin (N + 1), P_norm (tgt r) j₀ ≠ 0 := by
+      by_contra hall; push Not at hall; exact hPπ_ne (funext hall)
+    obtain ⟨j₀, hj₀⟩ := hex_j
+    have hGe_ne : G.eval (P_norm (src r)) j₀ ≠ 0 := by
+      intro h0
+      have hj := congrFun hcE j₀
+      simp only [Pi.smul_apply, smul_eq_mul, h0, map_zero, mul_zero] at hj
+      exact hj₀ ((algebraMap L E).injective (hj.trans (map_zero _).symm))
+    let cL : L := P_norm (tgt r) j₀ / G.eval (P_norm (src r)) j₀
+    have hcL_map : algebraMap L E cL = cE.1 := by
+      dsimp only [cL]; rw [map_div₀]
+      have hj := congrFun hcE j₀
+      simp only [Pi.smul_apply, smul_eq_mul] at hj
+      have hm_ne : algebraMap L E (G.eval (P_norm (src r)) j₀) ≠ 0 :=
+        (map_ne_zero (algebraMap L E)).mpr hGe_ne
+      rw [hj, mul_div_cancel_right₀ _ hm_ne]
+    have hcL_ne : cL ≠ 0 := by
+      intro h0
+      have hm : algebraMap L E cL = 0 := by rw [h0, map_zero]
+      rw [hcL_map] at hm
+      exact cE.ne_zero hm
+    refine ⟨Units.mk0 cL hcL_ne, ?_⟩
+    funext j
+    apply (algebraMap L E).injective
+    have hj := congrFun hcE j
+    simp only [Pi.smul_apply, smul_eq_mul, map_mul, Units.val_mk0, hcL_map] at hj ⊢
+    exact hj
+  have hG_ker :
+      collinMatrix (fun r => P_norm (src r)) (fun r => P_norm (tgt r)) *ᵥ G.coeffVec = 0 :=
+    collinMatrix_mulVec_coeffVec
+      (fun r => P_norm (src r)) (fun r => P_norm (tgt r)) G hG_eval_proj
+  have hG_corank : ∀ w : Fin (N + 1) × MonomIdx N d → L,
+      collinMatrix (fun r => P_norm (src r)) (fun r => P_norm (tgt r)) *ᵥ w = 0 →
+        ∃ c : L, w = c • G.coeffVec := by
+    intro w hw
+    let Hw : HomogEndo L N d := HomogEndo.ofCoeffVec w
+    have hHw_par : ∀ r : Fin m, ∃ t : L, Hw.eval (P_norm (src r)) = t • P_norm (tgt r) := by
+      intro r
+      have hPπ_ne : P_norm (tgt r) ≠ 0 := ne_zero_of_generalLinearPosition hn1 hP_glp (tgt r)
+      have hex_k : ∃ k₀ : Fin (N + 1), P_norm (tgt r) k₀ ≠ 0 := by
+        by_contra hall; push Not at hall; exact hPπ_ne (funext hall)
+      obtain ⟨k₀, hk₀⟩ := hex_k
+      refine ⟨Hw.eval (P_norm (src r)) k₀ / P_norm (tgt r) k₀, ?_⟩
+      funext j
+      have hrow := congrFun hw (r, j, k₀)
+      have heval_w : ∀ a : Fin (N + 1),
+          ∑ e : MonomIdx N d, w (a, e) * (∏ l : Fin (N + 1), (P_norm (src r) l) ^ (e.1 l)) =
+            Hw.eval (P_norm (src r)) a := by
+        intro a
+        have hw_eq : w = Hw.coeffVec := (HomogEndo.coeffVec_ofCoeffVec w).symm
+        rw [hw_eq]
+        dsimp only [HomogEndo.eval]
+        conv_rhs => rw [Hw.coords_eq_sum_coeffVec a]
+        rw [map_sum]
+        refine Finset.sum_congr rfl fun e _ => by
+          rw [MvPolynomial.eval_monomial, Finsupp.prod_pow]
+      simp only [Matrix.mulVec, dotProduct, collinMatrix, Matrix.of_apply, Pi.zero_apply,
+        Fintype.sum_prod_type] at hrow
+      simp_rw [sub_mul, Finset.sum_sub_distrib] at hrow
+      have haux : ∀ (a b : Fin (N + 1)),
+          (∑ x : Fin (N + 1), ∑ y : MonomIdx N d,
+            (if x = a then P_norm (tgt r) b * ∏ l, P_norm (src r) l ^ y.1 l else 0) * w (x, y)) =
+            P_norm (tgt r) b * Hw.eval (P_norm (src r)) a := by
+        intro a b
+        have hite : ∀ x : Fin (N + 1),
+            (∑ y : MonomIdx N d,
+              (if x = a then P_norm (tgt r) b * ∏ l, P_norm (src r) l ^ y.1 l else 0) * w (x, y)) =
+              if x = a then
+                ∑ y : MonomIdx N d, (P_norm (tgt r) b * ∏ l, P_norm (src r) l ^ y.1 l) * w (a, y)
+              else 0 := by
+          intro x; by_cases hx : x = a <;> simp [hx]
+        simp_rw [hite]
+        rw [Finset.sum_ite_eq' Finset.univ a]
+        simp only [Finset.mem_univ, ↓reduceIte]
+        have hmul :
+            (∑ y : MonomIdx N d, (P_norm (tgt r) b * ∏ l, P_norm (src r) l ^ y.1 l) * w (a, y)) =
+              P_norm (tgt r) b * ∑ y : MonomIdx N d, w (a, y) * ∏ l, P_norm (src r) l ^ y.1 l := by
+          rw [Finset.mul_sum]; refine Finset.sum_congr rfl fun y _ => by ring
+        rw [hmul, heval_w a]
+      rw [haux j k₀, haux k₀ j] at hrow
+      simp only [Pi.smul_apply, smul_eq_mul]
+      field_simp [hk₀]
+      linear_combination hrow
+    let HE : HomogEndo E N d := (Hw.conj Ψ⁻¹ hΨ_inv_unit).map (algebraMap L E)
+    have hHE_par : ∀ r : Fin m, ∃ s : E, HE.eval (Q (src r)) = s • Q (tgt r) := by
+      intro r
+      rcases hP_proj_E (src r) with ⟨cr, hcr⟩
+      rcases hP_proj_E (tgt r) with ⟨cπ, hcπ⟩
+      obtain ⟨tr, htr⟩ := hHw_par r
+      have hQr : Q (src r) = cr⁻¹.1 • (fun j => algebraMap L E ((Ψ *ᵥ P_norm (src r)) j)) := by
+        ext j; have hj := congrFun hcr j
+        simp only [Pi.smul_apply, smul_eq_mul] at hj ⊢
+        rw [hj, ← mul_assoc, Units.inv_mul, one_mul]
+      have hΨ_inv_inv : (Ψ⁻¹)⁻¹ = Ψ := by
+        have hu : IsUnit Ψ⁻¹ := (Matrix.isUnit_iff_isUnit_det _).mpr hΨ_inv_unit
+        apply hu.mul_left_cancel
+        rw [Matrix.mul_nonsing_inv _ hΨ_inv_unit, Matrix.nonsing_inv_mul _ hΨ_unit]
+      have hHE_eval :
+          HE.eval (fun j => algebraMap L E ((Ψ *ᵥ P_norm (src r)) j)) =
+            (algebraMap L E tr * cπ.1) • Q (tgt r) := by
+        dsimp only [HE]
+        rw [HomogEndo.eval_map, HomogEndo.eval_conj, hΨ_inv_inv, Matrix.mulVec_mulVec,
+          Matrix.nonsing_inv_mul _ hΨ_unit, Matrix.one_mulVec, htr, Matrix.mulVec_smul]
+        ext j
+        have hj := congrFun hcπ j
+        simp only [Pi.smul_apply, smul_eq_mul, map_mul] at hj ⊢
+        rw [hj]
+        ring
+      refine ⟨(cr⁻¹.1 ^ d) * (algebraMap L E tr * cπ.1), ?_⟩
+      rw [hQr, HomogEndo.eval_smul_vec, hHE_eval, smul_smul]
+    have hHE_ker : collinMatrix (fun r => Q (src r)) (fun r => Q (tgt r)) *ᵥ HE.coeffVec = 0 := by
+      ext ⟨r, j, k⟩
+      obtain ⟨sr, hsr⟩ := hHE_par r
+      have hHEj : HE.eval (Q (src r)) j = sr * Q (tgt r) j := congrFun hsr j
+      have hHEk : HE.eval (Q (src r)) k = sr * Q (tgt r) k := congrFun hsr k
+      have heval : ∀ a : Fin (N + 1),
+          ∑ e : MonomIdx N d, HE.coeffVec (a, e) * (∏ l : Fin (N + 1), (Q (src r) l) ^ (e.1 l)) =
+            HE.eval (Q (src r)) a := by
+        intro a
+        dsimp only [HomogEndo.eval]
+        conv_rhs => rw [HE.coords_eq_sum_coeffVec a]
+        rw [map_sum]
+        refine Finset.sum_congr rfl fun e _ => by
+          rw [MvPolynomial.eval_monomial, Finsupp.prod_pow]
+      simp only [Matrix.mulVec, dotProduct, collinMatrix, Matrix.of_apply, Pi.zero_apply,
+        Fintype.sum_prod_type]
+      simp_rw [sub_mul, Finset.sum_sub_distrib]
+      have haux : ∀ (a b : Fin (N + 1)),
+          (∑ x : Fin (N + 1), ∑ y : MonomIdx N d,
+            (if x = a then Q (tgt r) b * ∏ l, Q (src r) l ^ y.1 l else 0) * HE.coeffVec (x, y)) =
+            Q (tgt r) b * HE.eval (Q (src r)) a := by
+        intro a b
+        have hite : ∀ x : Fin (N + 1),
+            (∑ y : MonomIdx N d,
+              (if x = a then Q (tgt r) b * ∏ l, Q (src r) l ^ y.1 l else 0) * HE.coeffVec (x, y)) =
+              if x = a then
+                ∑ y : MonomIdx N d, (Q (tgt r) b * ∏ l, Q (src r) l ^ y.1 l) * HE.coeffVec (a, y)
+              else 0 := by
+          intro x; by_cases hx : x = a <;> simp [hx]
+        simp_rw [hite]
+        rw [Finset.sum_ite_eq' Finset.univ a]
+        simp only [Finset.mem_univ, ↓reduceIte]
+        have hmul :
+            (∑ y : MonomIdx N d, (Q (tgt r) b * ∏ l, Q (src r) l ^ y.1 l) * HE.coeffVec (a, y)) =
+              Q (tgt r) b * ∑ y : MonomIdx N d, HE.coeffVec (a, y) * ∏ l, Q (src r) l ^ y.1 l := by
+          rw [Finset.mul_sum]; refine Finset.sum_congr rfl fun y _ => by ring
+        rw [hmul, heval a]
+      rw [haux j k, haux k j, hHEj, hHEk]
+      ring
+    obtain ⟨cE, hcE⟩ := hF_corank HE.coeffVec hHE_ker
+    have hHE_eq : HE = (F.map (algebraMap K E)).smul cE := by
+      rw [← HE.ofCoeffVec_coeffVec, hcE, HomogEndo.ofCoeffVec_smul,
+        HomogEndo.ofCoeffVec_coeffVec]
+    have hΨE_unit : IsUnit ((algebraMap L E).mapMatrix Ψ).det := by
+      rw [← RingHom.map_det]; exact hΨ_unit.map (algebraMap L E)
+    have hconj_back :
+        HE.conj ((algebraMap L E).mapMatrix Ψ) hΨE_unit = Hw.map (algebraMap L E) := by
+      dsimp only [HE]
+      have hΨ_invE_unit : IsUnit ((algebraMap L E).mapMatrix Ψ⁻¹).det := by
+        rw [← RingHom.map_det]; exact hΨ_inv_unit.map (algebraMap L E)
+      rw [HomogEndo.map_conj, HomogEndo.conj_conj]
+      have hprod1 : ((algebraMap L E).mapMatrix Ψ⁻¹) * ((algebraMap L E).mapMatrix Ψ) = 1 := by
+        rw [← map_mul, Matrix.nonsing_inv_mul _ hΨ_unit, map_one]
+      have hconj1 : ∀ H_e : HomogEndo E N d,
+          H_e.conj (1 : Matrix (Fin (N + 1)) (Fin (N + 1)) E) (by simp) = H_e := by
+        intro H_e
+        apply HomogEndo.ext; intro i
+        dsimp only [HomogEndo.conj]
+        have hlin1 :
+            (fun k : Fin (N + 1) =>
+              ∑ l : Fin (N + 1),
+                MvPolynomial.C ((1 : Matrix (Fin (N + 1)) (Fin (N + 1)) E) k l) *
+                  MvPolynomial.X l) = MvPolynomial.X := by
+          ext k; simp [Matrix.one_apply]
+        have hinv1 : (1 : Matrix (Fin (N + 1)) (Fin (N + 1)) E)⁻¹ = 1 := by simp
+        simp_rw [hinv1, hlin1, MvPolynomial.bind₁_X_left, AlgHom.id_apply, Matrix.one_apply,
+          apply_ite MvPolynomial.C, MvPolynomial.C_1, MvPolynomial.C_0, ite_mul, one_mul, zero_mul]
+        simp
+      have hcongr :
+          (Hw.map (algebraMap L E)).conj
+            (((algebraMap L E).mapMatrix Ψ⁻¹) * ((algebraMap L E).mapMatrix Ψ))
+            (by rw [Matrix.det_mul]; exact hΨ_invE_unit.mul hΨE_unit) =
+          (Hw.map (algebraMap L E)).conj 1 (by simp) := by
+        congr 1
+      rw [hcongr, hconj1]
+    have hG_mapE :
+        G.map (algebraMap L E) =
+          (F.map (algebraMap K E)).conj ((algebraMap L E).mapMatrix Ψ) hΨE_unit := by
+      dsimp only [G, F_L]
+      rw [HomogEndo.map_conj, HomogEndo.map_map, hcomp_KLE]
+    have hHw_mapE : Hw.map (algebraMap L E) = (G.map (algebraMap L E)).smul cE := by
+      rw [← hconj_back, hHE_eq, HomogEndo.smul_conj, ← hG_mapE]
+    have hex_p0 : ∃ p₀, G.coeffVec p₀ ≠ 0 := by
+      by_contra hall; push Not at hall; exact hG_ne (funext hall)
+    obtain ⟨p₀, hp₀⟩ := hex_p0
+    let cL : L := w p₀ / G.coeffVec p₀
+    have hw_Hw : w = Hw.coeffVec := (HomogEndo.coeffVec_ofCoeffVec w).symm
+    have hcL_map : algebraMap L E cL = cE := by
+      dsimp only [cL]; rw [map_div₀]
+      have hp := congrFun (congrArg HomogEndo.coeffVec hHw_mapE) p₀
+      simp only [HomogEndo.coeffVec_map, HomogEndo.coeffVec_smul, Pi.smul_apply,
+        smul_eq_mul, ← hw_Hw] at hp
+      have hm_ne : algebraMap L E (G.coeffVec p₀) ≠ 0 :=
+        (map_ne_zero (algebraMap L E)).mpr hp₀
+      rw [hp, mul_div_cancel_right₀ _ hm_ne]
+    refine ⟨cL, ?_⟩
+    funext p
+    apply (algebraMap L E).injective
+    have hp := congrFun (congrArg HomogEndo.coeffVec hHw_mapE) p
+    simp only [HomogEndo.coeffVec_map, HomogEndo.coeffVec_smul, Pi.smul_apply,
+      smul_eq_mul, ← hw_Hw, ← hcL_map] at hp
+    simpa [map_mul] using hp
+  let H_col : ℝ := ((d : ℝ) + 1) * H_P
+  have hHcol_nn : 0 ≤ H_col := by dsimp only [H_col]; positivity
+  have hcol_ht : ∀ row col,
+      absoluteLogHeight
+        (collinMatrix (fun r => P_norm (src r)) (fun r => P_norm (tgt r)) row col) ≤ H_col :=
+    absoluteLogHeight_collinMatrix_le
+      (fun r => P_norm (src r)) (fun r => P_norm (tgt r)) hHP_nn
+      (fun r i => hP_ht' (src r) i) (fun r i => hP_ht' (tgt r) i)
+  obtain ⟨w₀, hw₀_ne, ⟨μ, hμ_ne, hw₀_eq⟩, hw₀_ht⟩ :=
+    exists_cramer_rep_of_corank_one
+      (collinMatrix (fun r => P_norm (src r)) (fun r => P_norm (tgt r)))
+      G.coeffVec hG_ne hG_ker hG_corank hHcol_nn hcol_ht
+  let G₀ : HomogEndo L N d := HomogEndo.ofCoeffVec w₀
+  have hG₀_eq : G₀ = G.smul μ := by
+    dsimp only [G₀]; rw [hw₀_eq, HomogEndo.ofCoeffVec_smul, HomogEndo.ofCoeffVec_coeffVec]
+  have hG₀_coeff : G₀.coeffVec = w₀ := HomogEndo.coeffVec_ofCoeffVec w₀
+  have hcard_c_le : Fintype.card (Fin (N + 1) × MonomIdx N d) - 1 ≤ M_dim := by
+    have h1 : Fintype.card (Fin (N + 1) × MonomIdx N d) ≤ M_dim := by
+      rw [Fintype.card_prod, Fintype.card_fin]
+      exact Nat.mul_le_mul_left (N + 1) (card_monomIdx_le N d)
+    omega
+  have hG₀_ht : ∀ p, absoluteLogHeight (G₀.coeffVec p) ≤ C_G * X_bnd := by
+    intro p
+    rw [hG₀_coeff]
+    have h1 := hw₀_ht p
+    have hfac_le :
+        ((Fintype.card (Fin (N + 1) × MonomIdx N d) - 1).factorial : ℝ) ≤
+          (M_dim.factorial : ℝ) := by
+      exact_mod_cast Nat.factorial_le hcard_c_le
+    have hdim_le :
+        ((Fintype.card (Fin (N + 1) × MonomIdx N d) - 1 : ℕ) : ℝ) ≤ (M_dim : ℝ) := by
+      exact_mod_cast hcard_c_le
+    have hmul_le :
+        (((Fintype.card (Fin (N + 1) × MonomIdx N d) - 1).factorial : ℝ) *
+            ((Fintype.card (Fin (N + 1) × MonomIdx N d) - 1 : ℕ) : ℝ)) * H_col ≤
+          A_G * C_frame * X_bnd := by
+      have ha :
+          ((Fintype.card (Fin (N + 1) × MonomIdx N d) - 1).factorial : ℝ) *
+              ((Fintype.card (Fin (N + 1) × MonomIdx N d) - 1 : ℕ) : ℝ) ≤
+            (M_dim.factorial : ℝ) * (M_dim : ℝ) :=
+        mul_le_mul hfac_le hdim_le (Nat.cast_nonneg _) (Nat.cast_nonneg _)
+      have hb := mul_le_mul_of_nonneg_right ha hHcol_nn
+      dsimp only [A_G, H_col, H_P] at hb ⊢
+      linarith only [hb]
+    have hlog_le :
+        Real.log ((Fintype.card (Fin (N + 1) × MonomIdx N d) - 1).factorial : ℝ) ≤
+          B_G * X_bnd := by
+      have hpos : (0 : ℝ) < ((Fintype.card (Fin (N + 1) × MonomIdx N d) - 1).factorial : ℝ) := by
+        exact_mod_cast Nat.factorial_pos _
+      have hl : Real.log ((Fintype.card (Fin (N + 1) × MonomIdx N d) - 1).factorial : ℝ) ≤ B_G :=
+        Real.log_le_log hpos hfac_le
+      exact hl.trans (le_mul_of_one_le_right hBG_nn hX_ge1)
+    dsimp only [C_G]
+    linarith only [h1, hmul_le, hlog_le]
+  -- Minkowski class-number-free projective scaling over `L`
+  have : Nonempty (Fin (N + 1) × MonomIdx N d) :=
+    ⟨(0, ⟨Finsupp.single 0 d, by simp [Finsupp.degree_single]⟩)⟩
+  obtain ⟨lam, hlam_ne, hlam_int, hlam_ht⟩ :=
+    exists_integral_projective_scale_height_le G₀.coeffVec
+  let G_int : HomogEndo L N d := G₀.smul lam
+  have hGint_coeff : ∀ p, G_int.coeffVec p = lam * G₀.coeffVec p := by
+    intro p; rw [HomogEndo.coeffVec_smul, Pi.smul_apply, smul_eq_mul]
+  have hGint_ne : G_int.coeffVec ≠ 0 := by
+    intro h0
+    apply hw₀_ne
+    funext p
+    have hp := congrFun h0 p
+    rw [hGint_coeff p, hG₀_coeff, Pi.zero_apply] at hp
+    exact (mul_eq_zero.mp hp).resolve_left hlam_ne
+  have hGint_proj : HomogEndo.ProjEquiv G G_int := by
+    have hμlam_ne : μ * lam ≠ 0 := mul_ne_zero hμ_ne hlam_ne
+    refine ⟨Units.mk0 (μ * lam) hμlam_ne, fun i => ?_⟩
+    dsimp only [G_int, HomogEndo.smul]
+    rw [hG₀_eq]; dsimp only [HomogEndo.smul]
+    rw [← mul_assoc, ← MvPolynomial.C_mul, mul_comm lam μ]
+    rfl
+  -- Bound `Real.log |discr L| / (2 * [L : ℚ]) ≤ C_DL * X_bnd`
+  have hnL_ge1 : (1 : ℝ) ≤ (Module.finrank ℚ L : ℝ) := by exact_mod_cast finrank_rat_pos L
+  have hdiscrL_ge1 : (1 : ℝ) ≤ |(NumberField.discr L : ℝ)| := by
+    have h1 : (1 : ℤ) ≤ |NumberField.discr L| := Int.one_le_abs (NumberField.discr_ne_zero L)
+    rw [← Int.cast_abs]; exact_mod_cast h1
+  have hdiscrL_pos : 0 < |(NumberField.discr L : ℝ)| := zero_lt_one.trans_le hdiscrL_ge1
+  have hnK_le_max : Module.finrank ℚ K ≤ max d_max 1 := hdeg_K.trans (le_max_left _ _)
+  have hnL_le_max : Module.finrank ℚ L ≤ nL_max := by
+    rw [← Module.finrank_mul_finrank ℚ K L, Nat.mul_comm]
+    exact Nat.mul_le_mul hdeg_KL hnK_le_max
+  have hlogDL_div :
+      Real.log |(NumberField.discr L : ℝ)| / (2 * (Module.finrank ℚ L : ℝ)) ≤ C_DL * X_bnd := by
+    have hdiv_le :
+        Real.log |(NumberField.discr L : ℝ)| / (2 * (Module.finrank ℚ L : ℝ)) ≤
+          Real.log |(NumberField.discr L : ℝ)| :=
+      div_le_self (Real.log_nonneg hdiscrL_ge1) (by linarith only [hnL_ge1])
+    have hNS_pos : 0 < N_S := zero_lt_one.trans_le hNS_ge1
+    have hfac_pos : (0 : ℝ) < (n.factorial : ℝ) := by exact_mod_cast Nat.factorial_pos n
+    have hpow1_pos : (0 : ℝ) < (n.factorial : ℝ) ^ (n.factorial * nL_max ^ 2) :=
+      pow_pos hfac_pos _
+    have hpow2_pos : (0 : ℝ) < D_K ^ n.factorial := pow_pos hDK_pos _
+    have hpow3_pos : (0 : ℝ) < N_S ^ n.factorial := pow_pos hNS_pos _
+    have hDL_bound :
+        |(NumberField.discr L : ℝ)| ≤
+          (n.factorial : ℝ) ^ (n.factorial * nL_max ^ 2) *
+            D_K ^ n.factorial * N_S ^ n.factorial := by
+      have h1 :
+          (Module.finrank K L : ℝ) ^ (Module.finrank K L * (Module.finrank ℚ L) ^ 2) ≤
+            (n.factorial : ℝ) ^ (n.factorial * nL_max ^ 2) := by
+        calc
+          (Module.finrank K L : ℝ) ^ (Module.finrank K L * (Module.finrank ℚ L) ^ 2)
+            ≤ (n.factorial : ℝ) ^ (Module.finrank K L * (Module.finrank ℚ L) ^ 2) :=
+              pow_le_pow_left₀ (Nat.cast_nonneg _) (by exact_mod_cast hdeg_KL) _
+          _ ≤ (n.factorial : ℝ) ^ (n.factorial * nL_max ^ 2) :=
+              pow_le_pow_right₀ (by exact_mod_cast Nat.factorial_pos n)
+                (Nat.mul_le_mul hdeg_KL (Nat.pow_le_pow_left hnL_le_max 2))
+      have h2 : D_K ^ (Module.finrank K L) ≤ D_K ^ n.factorial :=
+        pow_le_pow_right₀ hDK_ge1 hdeg_KL
+      have h3 : N_S ^ (Module.finrank K L - 1) ≤ N_S ^ n.factorial :=
+        pow_le_pow_right₀ hNS_ge1 ((Nat.sub_le _ 1).trans hdeg_KL)
+      refine hdiscr_L.trans ?_
+      have h12 :
+          (Module.finrank K L : ℝ) ^ (Module.finrank K L * (Module.finrank ℚ L) ^ 2) *
+            D_K ^ (Module.finrank K L) ≤
+          (n.factorial : ℝ) ^ (n.factorial * nL_max ^ 2) * D_K ^ n.factorial :=
+        mul_le_mul h1 h2 (pow_nonneg hDK_pos.le _) hpow1_pos.le
+      exact mul_le_mul h12 h3 (pow_nonneg hNS_pos.le _)
+        (mul_nonneg hpow1_pos.le hpow2_pos.le)
+    have hlog_le := Real.log_le_log hdiscrL_pos hDL_bound
+    rw [Real.log_mul (mul_pos hpow1_pos hpow2_pos).ne' hpow3_pos.ne',
+      Real.log_mul hpow1_pos.ne' hpow2_pos.ne',
+      Real.log_pow, Real.log_pow, Real.log_pow] at hlog_le
+    have hterm1 :
+        ((n.factorial * nL_max ^ 2 : ℕ) : ℝ) * Real.log (n.factorial : ℝ) ≤
+          ((n.factorial : ℝ) * (nL_max : ℝ) ^ 2 * Real.log (n.factorial : ℝ)) * X_bnd := by
+      have ha : ((n.factorial * nL_max ^ 2 : ℕ) : ℝ) =
+          (n.factorial : ℝ) * (nL_max : ℝ) ^ 2 := by push_cast; ring
+      rw [ha]
+      have hlog_nn : 0 ≤ Real.log (n.factorial : ℝ) :=
+        Real.log_nonneg (by exact_mod_cast Nat.factorial_pos n)
+      exact le_mul_of_one_le_right (by positivity) hX_ge1
+    have hDK_le_X : Real.log D_K ≤ X_bnd := by
+      have ha : Real.log D_K ≤ D_K := by
+        have hs := Real.log_le_sub_one_of_pos hDK_pos; linarith only [hs]
+      have hb : D_K ≤ D_K ^ ((n.factorial : ℝ) + ε) := by
+        conv_lhs => rw [← Real.rpow_one D_K]
+        refine Real.rpow_le_rpow_of_exponent_le hDK_ge1 ?_
+        have hfac1 : (1 : ℝ) ≤ (n.factorial : ℝ) := by exact_mod_cast Nat.factorial_pos n
+        linarith only [hfac1, hε]
+      have hc : D_K ^ ((n.factorial : ℝ) + ε) ≤ X_bnd :=
+        le_mul_of_one_le_right (Real.rpow_nonneg hDK_pos.le _)
+          (Real.one_le_rpow hNS_ge1 (add_nonneg (Nat.cast_nonneg _) hε.le))
+      linarith only [ha, hb, hc]
+    have hNS_le_X : Real.log N_S ≤ X_bnd := by
+      have ha : Real.log N_S ≤ N_S := by
+        have hs := Real.log_le_sub_one_of_pos hNS_pos; linarith only [hs]
+      have hfac_ge2 : 2 ≤ n.factorial := by
+        have hn2 : 2 ≤ n := by omega
+        exact (show 2 = Nat.factorial 2 from rfl) ▸ Nat.factorial_le hn2
+      have hb : N_S ≤ N_S ^ (((n.factorial - 1 : ℕ) : ℝ) + ε) := by
+        conv_lhs => rw [← Real.rpow_one N_S]
+        refine Real.rpow_le_rpow_of_exponent_le hNS_ge1 ?_
+        have h1 : (1 : ℝ) ≤ ((n.factorial - 1 : ℕ) : ℝ) := by exact_mod_cast (by omega : 1 ≤ n.factorial - 1)
+        linarith only [h1, hε]
+      have hc : N_S ^ (((n.factorial - 1 : ℕ) : ℝ) + ε) ≤ X_bnd :=
+        le_mul_of_one_le_left (Real.rpow_nonneg hNS_pos.le _)
+          (Real.one_le_rpow hDK_ge1 (add_nonneg (Nat.cast_nonneg _) hε.le))
+      linarith only [ha, hb, hc]
+    have hterm2 : (n.factorial : ℝ) * Real.log D_K ≤ (n.factorial : ℝ) * X_bnd :=
+      mul_le_mul_of_nonneg_left hDK_le_X (Nat.cast_nonneg _)
+    have hterm3 : (n.factorial : ℝ) * Real.log N_S ≤ (n.factorial : ℝ) * X_bnd :=
+      mul_le_mul_of_nonneg_left hNS_le_X (Nat.cast_nonneg _)
+    have hring_DL :
+        C_DL * X_bnd =
+          ((n.factorial : ℝ) * (nL_max : ℝ) ^ 2 * Real.log (n.factorial : ℝ)) * X_bnd +
+            (n.factorial : ℝ) * X_bnd + (n.factorial : ℝ) * X_bnd := by
+      dsimp only [C_DL]; ring
+    rw [hring_DL]
+    linarith only [hdiv_le, hlog_le, hterm1, hterm2, hterm3]
+  refine ⟨hdeg_KL, Ψ, hΨ_unit, G_int, hGint_ne, hGint_proj, ?_, ?_⟩
+  · intro p v
+    rw [hGint_coeff p]
+    exact hlam_int p v
+  · intro p
+    rw [hGint_coeff p]
+    have h1 := hlam_ht p
+    have hcard_p : (Fintype.card (Fin (N + 1) × MonomIdx N d) : ℝ) ≤ (M_dim : ℝ) := by
+      have hc : Fintype.card (Fin (N + 1) × MonomIdx N d) ≤ M_dim := by
+        rw [Fintype.card_prod, Fintype.card_fin]
+        exact Nat.mul_le_mul_left (N + 1) (card_monomIdx_le N d)
+      exact_mod_cast hc
+    have hsum_G0 :
+        (∑ j : Fin (N + 1) × MonomIdx N d, absoluteLogHeight (G₀.coeffVec j)) ≤
+          (M_dim : ℝ) * (C_G * X_bnd) := by
+      calc
+        (∑ j : Fin (N + 1) × MonomIdx N d, absoluteLogHeight (G₀.coeffVec j))
+          ≤ ∑ _j : Fin (N + 1) × MonomIdx N d, (C_G * X_bnd) :=
+            Finset.sum_le_sum fun j _ => hG₀_ht j
+        _ = (Fintype.card (Fin (N + 1) × MonomIdx N d) : ℝ) * (C_G * X_bnd) := by
+            simp [Finset.sum_const, nsmul_eq_mul]
+        _ ≤ (M_dim : ℝ) * (C_G * X_bnd) :=
+            mul_le_mul_of_nonneg_right hcard_p (mul_nonneg hCG_nn hX_pos.le)
+    have hlog3_X : Real.log 3 ≤ Real.log 3 * X_bnd :=
+      le_mul_of_one_le_right (Real.log_nonneg (by norm_num)) hX_ge1
+    change absoluteLogHeight (lam * G₀.coeffVec p) ≤
+      Real.log 3 + Real.log |(NumberField.discr L : ℝ)| / (2 * (Module.finrank ℚ L : ℝ)) +
+        2 * ∑ j, absoluteLogHeight (G₀.coeffVec j) at h1
+    have hstep :
+        absoluteLogHeight (lam * G₀.coeffVec p) ≤ C_gal * X_bnd := by
+      have hring_gal :
+          C_gal * X_bnd =
+            Real.log 3 * X_bnd + C_DL * X_bnd +
+              2 * ((M_dim : ℝ) * (C_G * X_bnd)) + X_bnd := by
+        dsimp only [C_gal]; ring
+      rw [hring_gal]
+      linarith only [h1, hlog3_X, hlogDL_div, hsum_G0, hX_pos]
+    simpa only [X_bnd, D_K, N_S, mul_assoc] using hstep
+
+/-- **Parity-Free JKLM Lemma 2.5 Galois-Cocycle Fiber Descent over $K$**:
+With **no** parity or coprimality assumption on $(d, N)$ or orbit sizes, if two $K$-rational
+degree-$d$ endomorphisms $F_1, F_2$ of $\mathbb{P}^N_K$ ($N \ge 1, d \ge 1$) admit invertible frame
+matrices $\Psi_1, \Psi_2 \in \mathrm{GL}_{N+1}(E)$ over a finite Galois extension $E / K$ and a
+common normalized configuration $P_{\mathrm{norm}} : \mathrm{Fin}\, n \to \mathrm{Fin}(N + 1) \to E$
+($n \ge N + 2$) whose first $N + 2$ points are `standardFrameVec E N` such that:
+1. $\Psi_1 *ᵥ P_{\mathrm{norm}}$ and $\Psi_2 *ᵥ P_{\mathrm{norm}}$ transform under $\mathrm{Gal}(E/K)$
+   by the **same** index permutation $\rho : \mathrm{Gal}(E/K) \to S_n$, and
+2. the frame-normalized conjugates $(F_1)_E.\mathrm{conj}\; \Psi_1$ and
+   $(F_2)_E.\mathrm{conj}\; \Psi_2$ are projectively equivalent over $E$,
+
+then the Brauer 2-cocycles of $\Psi_1$ and $\Psi_2$ cancel identically in $B = \Psi_1 \Psi_2^{-1}$,
+yielding a $\mathrm{GL}_1(E)$ 1-cocycle trivialized by `effective_hilbert90_gl` (`N = 0`) so that
+$F_1$ and $F_2$ are $\mathrm{PGL}_{N+1}(K)$-conjugate over the base field $K$ itself
+(`HomogEndo.PGLConjEquiv F₁ F₂`). -/
+theorem jklm_same_fiber_pgl_conjugate_over_K
+    {K E : Type*} [Field K] [NumberField K] [Field E] [NumberField E]
+    [Algebra K E] [IsGalois K E]
+    {N d n : ℕ} (_hN : 1 ≤ N) (hd : 1 ≤ d) (hn : N + 2 ≤ n)
+    (F₁ F₂ : HomogEndo K N d)
+    (Ψ₁ Ψ₂ : Matrix (Fin (N + 1)) (Fin (N + 1)) E)
+    (hΨ₁ : IsUnit Ψ₁.det) (hΨ₂ : IsUnit Ψ₂.det)
+    (P_norm : Fin n → Fin (N + 1) → E)
+    (hP_frame : ∀ k : Fin (N + 2), P_norm (Fin.castLE hn k) = standardFrameVec E N k)
+    (ρ : Gal(E/K) → Equiv.Perm (Fin n))
+    (hρ₁ : ∀ (σ : Gal(E/K)) (r : Fin n),
+      ProjEquiv (fun j => σ ((Ψ₁ *ᵥ P_norm r) j)) (Ψ₁ *ᵥ P_norm (ρ σ r)))
+    (hρ₂ : ∀ (σ : Gal(E/K)) (r : Fin n),
+      ProjEquiv (fun j => σ ((Ψ₂ *ᵥ P_norm r) j)) (Ψ₂ *ᵥ P_norm (ρ σ r)))
+    (hG_equiv : HomogEndo.ProjEquiv
+      ((F₁.map (algebraMap K E)).conj Ψ₁ hΨ₁)
+      ((F₂.map (algebraMap K E)).conj Ψ₂ hΨ₂)) :
+    HomogEndo.PGLConjEquiv F₁ F₂ := by
+  have hΨ₁_inv : IsUnit (Ψ₁⁻¹).det := by
+    have h1 : Ψ₁.det * (Ψ₁⁻¹).det = 1 := by
+      rw [← Matrix.det_mul, Matrix.mul_nonsing_inv _ hΨ₁, Matrix.det_one]
+    exact IsUnit.of_mul_eq_one_right _ h1
+  have hΨ₂_inv : IsUnit (Ψ₂⁻¹).det := by
+    have h1 : Ψ₂.det * (Ψ₂⁻¹).det = 1 := by
+      rw [← Matrix.det_mul, Matrix.mul_nonsing_inv _ hΨ₂, Matrix.det_one]
+    exact IsUnit.of_mul_eq_one_right _ h1
+  let B : Matrix (Fin (N + 1)) (Fin (N + 1)) E := Ψ₁ * Ψ₂⁻¹
+  have hB_unit : IsUnit B.det := by
+    dsimp only [B]; rw [Matrix.det_mul]; exact hΨ₁.mul hΨ₂_inv
+  -- Standard frame vectors have entries `0` and `1`, so `σ` fixes them coordinatewise
+  have hstd_fixed : ∀ (σ : Gal(E/K)) (k : Fin (N + 2)) (j : Fin (N + 1)),
+      σ (standardFrameVec E N k j) = standardFrameVec E N k j := by
+    intro σ k
+    refine Fin.lastCases ?_ ?_ k
+    · intro j; rw [standardFrameVec_last]; exact map_one σ
+    · intro i j
+      rw [standardFrameVec_castSucc]
+      by_cases hij : j = i
+      · subst hij; simp [Pi.single_eq_same]
+      · simp [Pi.single_eq_of_ne hij]
+  have hmap_mulVec_std : ∀ (σ : Gal(E/K)) (M : Matrix (Fin (N + 1)) (Fin (N + 1)) E)
+      (k : Fin (N + 2)),
+      (fun j => σ ((M *ᵥ standardFrameVec E N k) j)) =
+        (σ.toRingHom.mapMatrix M) *ᵥ standardFrameVec E N k := by
+    intro σ M k
+    ext j
+    simp only [Matrix.mulVec, dotProduct, RingHom.mapMatrix_apply, Matrix.map_apply,
+      map_sum, map_mul, hstd_fixed σ k]
+    rfl
+  -- Extract the 1-cocycle `c_val σ ∈ Eˣ` such that `c_val σ • σ(B) = B`
+  have hex_c : ∀ σ : Gal(E/K), ∃ c : Eˣ, c.1 • σ.toRingHom.mapMatrix B = B := by
+    intro σ
+    have hΨ₂σ_unit : IsUnit (σ.toRingHom.mapMatrix Ψ₂).det := by
+      rw [← RingHom.map_det]; exact hΨ₂.map σ.toRingHom
+    have hstd_equiv : ∀ k : Fin (N + 2),
+        ProjEquiv
+          ((σ.toRingHom.mapMatrix Ψ₂) *ᵥ standardFrameVec E N k)
+          ((Ψ₂ * Ψ₁⁻¹ * σ.toRingHom.mapMatrix Ψ₁) *ᵥ standardFrameVec E N k) := by
+      intro k
+      let r₀ : Fin n := Fin.castLE hn k
+      have hr₀ : P_norm r₀ = standardFrameVec E N k := hP_frame k
+      have h1 : ProjEquiv ((σ.toRingHom.mapMatrix Ψ₁) *ᵥ standardFrameVec E N k)
+          (Ψ₁ *ᵥ P_norm (ρ σ r₀)) := by
+        rw [← hmap_mulVec_std σ Ψ₁ k, ← hr₀]
+        exact hρ₁ σ r₀
+      have h2 : ProjEquiv ((σ.toRingHom.mapMatrix Ψ₂) *ᵥ standardFrameVec E N k)
+          (Ψ₂ *ᵥ P_norm (ρ σ r₀)) := by
+        rw [← hmap_mulVec_std σ Ψ₂ k, ← hr₀]
+        exact hρ₂ σ r₀
+      have h3 := ProjEquiv.mulVec (Ψ₂ * Ψ₁⁻¹) h1
+      have hlhs3 :
+          (Ψ₂ * Ψ₁⁻¹) *ᵥ ((σ.toRingHom.mapMatrix Ψ₁) *ᵥ standardFrameVec E N k) =
+            (Ψ₂ * Ψ₁⁻¹ * σ.toRingHom.mapMatrix Ψ₁) *ᵥ standardFrameVec E N k :=
+        Matrix.mulVec_mulVec _ _ _
+      have hrhs3 :
+          (Ψ₂ * Ψ₁⁻¹) *ᵥ (Ψ₁ *ᵥ P_norm (ρ σ r₀)) = Ψ₂ *ᵥ P_norm (ρ σ r₀) := by
+        rw [Matrix.mulVec_mulVec, mul_assoc Ψ₂ Ψ₁⁻¹ Ψ₁, Matrix.nonsing_inv_mul _ hΨ₁, mul_one]
+      rw [hlhs3, hrhs3] at h3
+      exact h2.trans h3.symm
+    obtain ⟨c, hc⟩ := eq_smul_of_mulVec_standardFrameVec_projEquiv hΨ₂σ_unit hstd_equiv
+    have hσΨ₂_inv_det : IsUnit ((σ.toRingHom.mapMatrix Ψ₂)⁻¹).det := by
+      have h1 : (σ.toRingHom.mapMatrix Ψ₂).det * ((σ.toRingHom.mapMatrix Ψ₂)⁻¹).det = 1 := by
+        rw [← Matrix.det_mul, Matrix.mul_nonsing_inv _ hΨ₂σ_unit, Matrix.det_one]
+      exact IsUnit.of_mul_eq_one_right _ h1
+    have hmap_inv : σ.toRingHom.mapMatrix (Ψ₂⁻¹) = (σ.toRingHom.mapMatrix Ψ₂)⁻¹ := by
+      have hu : IsUnit (σ.toRingHom.mapMatrix Ψ₂) :=
+        (Matrix.isUnit_iff_isUnit_det _).mpr hΨ₂σ_unit
+      apply hu.mul_left_cancel
+      rw [← map_mul, Matrix.mul_nonsing_inv _ hΨ₂, map_one,
+        Matrix.mul_nonsing_inv _ hΨ₂σ_unit]
+    refine ⟨c⁻¹, ?_⟩
+    -- From `Ψ₂ * Ψ₁⁻¹ * σ(Ψ₁) = c • σ(Ψ₂)`, invert/rearrange to `c⁻¹ • σ(Ψ₁ * Ψ₂⁻¹) = Ψ₁ * Ψ₂⁻¹`
+    have hmul_r :
+        (Ψ₂ * Ψ₁⁻¹ * σ.toRingHom.mapMatrix Ψ₁) * (σ.toRingHom.mapMatrix Ψ₂)⁻¹ =
+          c.1 • (1 : Matrix (Fin (N + 1)) (Fin (N + 1)) E) := by
+      rw [hc, Matrix.smul_mul, Matrix.mul_nonsing_inv _ hΨ₂σ_unit]
+    have hσB :
+        σ.toRingHom.mapMatrix B =
+          (σ.toRingHom.mapMatrix Ψ₁) * (σ.toRingHom.mapMatrix Ψ₂)⁻¹ := by
+      dsimp only [B]; rw [map_mul, hmap_inv]
+    have hB_inv_mul :
+        (Ψ₂ * Ψ₁⁻¹) * σ.toRingHom.mapMatrix B =
+          c.1 • (1 : Matrix (Fin (N + 1)) (Fin (N + 1)) E) := by
+      rw [hσB, ← mul_assoc]
+      exact hmul_r
+    calc
+      c⁻¹.1 • σ.toRingHom.mapMatrix B
+        = c⁻¹.1 • (B * ((Ψ₂ * Ψ₁⁻¹) * σ.toRingHom.mapMatrix B)) := by
+          have hBB : B * (Ψ₂ * Ψ₁⁻¹) = 1 := by
+            dsimp only [B]
+            rw [← mul_assoc, mul_assoc Ψ₁ Ψ₂⁻¹ Ψ₂, Matrix.nonsing_inv_mul _ hΨ₂, mul_one,
+              Matrix.mul_nonsing_inv _ hΨ₁]
+          rw [← mul_assoc B, hBB, one_mul]
+      _ = c⁻¹.1 • (B * (c.1 • (1 : Matrix (Fin (N + 1)) (Fin (N + 1)) E))) := by
+          rw [hB_inv_mul]
+      _ = B := by
+          rw [Matrix.mul_smul, mul_one, smul_smul, Units.inv_mul, one_smul]
+  choose c_u hc_u using hex_c
+  -- `B ≠ 0` since `IsUnit B.det` on `Fin (N + 1)`
+  have hB_ne_zero : ∃ i₀ j₀ : Fin (N + 1), B i₀ j₀ ≠ 0 := by
+    by_contra hall
+    push Not at hall
+    have hB0 : B = 0 := Matrix.ext hall
+    have hd0 : B.det = 0 := by simp [hB0]
+    exact hB_unit.ne_zero hd0
+  obtain ⟨i₀, j₀, hBij₀⟩ := hB_ne_zero
+  -- Verify the 1-cocycle law `c_u (σ * τ) = c_u σ * σ (c_u τ)`
+  let c_mat : Gal(E/K) → Matrix (Fin 1) (Fin 1) E :=
+    fun σ => Matrix.of fun _ _ => (c_u σ).1
+  have hc_det : ∀ σ, (c_mat σ).det ≠ 0 := by
+    intro σ
+    rw [Matrix.det_fin_one]
+    exact (c_u σ).ne_zero
+  have hc_cocycle : ∀ σ τ : Gal(E/K),
+      c_mat (σ * τ) = c_mat σ * σ.toRingHom.mapMatrix (c_mat τ) := by
+    intro σ τ
+    have hστ_B : (c_u (σ * τ)).1 • (σ * τ).toRingHom.mapMatrix B = B := hc_u (σ * τ)
+    have hstep :
+        ((c_u σ).1 * σ (c_u τ).1) • (σ * τ).toRingHom.mapMatrix B = B := by
+      have hmap_comp :
+          (σ * τ).toRingHom.mapMatrix B =
+            σ.toRingHom.mapMatrix (τ.toRingHom.mapMatrix B) := by
+        ext i j; simp
+      calc
+        ((c_u σ).1 * σ (c_u τ).1) • (σ * τ).toRingHom.mapMatrix B
+          = (c_u σ).1 • ((σ (c_u τ).1) • σ.toRingHom.mapMatrix (τ.toRingHom.mapMatrix B)) := by
+            rw [hmap_comp, smul_smul]
+        _ = (c_u σ).1 • σ.toRingHom.mapMatrix ((c_u τ).1 • τ.toRingHom.mapMatrix B) := by
+            congr 1; ext i j; simp
+        _ = (c_u σ).1 • σ.toRingHom.mapMatrix B := by rw [hc_u τ]
+        _ = B := hc_u σ
+    have hB_στ_ne : ((σ * τ).toRingHom.mapMatrix B) i₀ j₀ ≠ 0 :=
+      (map_ne_zero (σ * τ).toRingHom).mpr hBij₀
+    have hentry := congrFun (congrFun (hστ_B.trans hstep.symm) i₀) j₀
+    simp only [Matrix.smul_apply, smul_eq_mul] at hentry
+    have hscalar_eq : (c_u (σ * τ)).1 = (c_u σ).1 * σ (c_u τ).1 :=
+      mul_right_cancel₀ hB_στ_ne hentry
+    ext a b
+    fin_cases a; fin_cases b
+    simp [c_mat, Matrix.mul_apply, hscalar_eq]
+  -- Trivialize `c_mat` via 1-dimensional `effective_hilbert90_gl`
+  let H_c : ℝ := ∑ σ : Gal(E/K), absoluteLogHeight (c_u σ).1
+  have hHc_nn : 0 ≤ H_c := Finset.sum_nonneg fun σ _ => absoluteLogHeight_nonneg _
+  have hc_ht : ∀ (σ : Gal(E/K)) (i j : Fin 1), absoluteLogHeight (c_mat σ i j) ≤ H_c := by
+    intro σ i j
+    dsimp only [c_mat, Matrix.of_apply, H_c]
+    exact Finset.single_le_sum (fun τ _ => absoluteLogHeight_nonneg (c_u τ).1) (Finset.mem_univ σ)
+  obtain ⟨B₁, hB₁_det, hB₁_cocycle, _⟩ :=
+    effective_hilbert90_gl K E c_mat hc_det hc_cocycle hHc_nn hc_ht
+  let α : E := B₁ 0 0
+  have hα_ne : α ≠ 0 := by rwa [Matrix.det_fin_one] at hB₁_det
+  have hα_cocycle : ∀ σ : Gal(E/K), (c_u σ).1 * σ α = α := by
+    intro σ
+    have h00 := congrFun (congrFun (hB₁_cocycle σ) 0) 0
+    simpa [c_mat, α, Matrix.mul_apply] using h00
+  -- Descend `D := α⁻¹ • B` to `A_K ∈ GL_{N+1}(K)`
+  let D : Matrix (Fin (N + 1)) (Fin (N + 1)) E := α⁻¹ • B
+  have hD_fixed : ∀ (i j : Fin (N + 1)) (σ : Gal(E/K)), σ (D i j) = D i j := by
+    intro i j σ
+    have hσα_ne : σ α ≠ 0 := (map_ne_zero σ.toRingHom).mpr hα_ne
+    have hα_inv_σ : σ (α⁻¹) = (c_u σ).1 * α⁻¹ := by
+      rw [map_inv₀]
+      apply mul_left_cancel₀ hσα_ne
+      rw [mul_inv_cancel₀ hσα_ne]
+      calc
+        1 = α * α⁻¹ := (mul_inv_cancel₀ hα_ne).symm
+        _ = ((c_u σ).1 * σ α) * α⁻¹ := by rw [hα_cocycle σ]
+        _ = σ α * ((c_u σ).1 * α⁻¹) := by ring
+    dsimp only [D]
+    simp only [Matrix.smul_apply, smul_eq_mul, map_mul, hα_inv_σ]
+    have hB_ij : (c_u σ).1 * σ (B i j) = B i j := congrFun (congrFun (hc_u σ) i) j
+    calc
+      (c_u σ).1 * α⁻¹ * σ (B i j) = α⁻¹ * ((c_u σ).1 * σ (B i j)) := by ring
+      _ = α⁻¹ * B i j := by rw [hB_ij]
+  have hAK_exists : ∀ i j : Fin (N + 1), ∃ a : K, algebraMap K E a = D i j :=
+    fun i j => (InfiniteGalois.mem_range_algebraMap_iff_fixed (D i j)).mpr (hD_fixed i j)
+  let A_K : Matrix (Fin (N + 1)) (Fin (N + 1)) K :=
+    Matrix.of fun i j => (hAK_exists i j).choose
+  have hAK_map : (algebraMap K E).mapMatrix A_K = D := by
+    ext i j; exact (hAK_exists i j).choose_spec
+  have hD_unit : IsUnit D.det := by
+    dsimp only [D]
+    rw [Matrix.det_smul, Fintype.card_fin]
+    exact (IsUnit.pow _ (Ne.isUnit (inv_ne_zero hα_ne))).mul hB_unit
+  have hAK_unit : IsUnit A_K.det := by
+    have hmap_det : algebraMap K E A_K.det = D.det := by
+      rw [RingHom.map_det, hAK_map]
+    exact Ne.isUnit fun h0 => hD_unit.ne_zero (by rw [← hmap_det, h0, map_zero])
+  -- Verify `ProjEquiv (F₁.conj A_K hAK_unit) F₂` by descending from `E` to `K`
+  rcases hG_equiv with ⟨u_E, hu_E⟩
+  have hG₁_eq : (F₂.map (algebraMap K E)).conj Ψ₂ hΨ₂ =
+      ((F₁.map (algebraMap K E)).conj Ψ₁ hΨ₁).smul u_E.1 := by
+    apply HomogEndo.ext; intro i; exact hu_E i
+  have hF₂E_eq :
+      F₂.map (algebraMap K E) =
+        ((F₁.map (algebraMap K E)).conj B hB_unit).smul u_E.1 := by
+    have h1 := congrArg (fun H : HomogEndo E N d => H.conj Ψ₂⁻¹ hΨ₂_inv) hG₁_eq
+    have hlhs : ((F₂.map (algebraMap K E)).conj Ψ₂ hΨ₂).conj Ψ₂⁻¹ hΨ₂_inv =
+        F₂.map (algebraMap K E) := by
+      rw [HomogEndo.conj_conj]
+      have hmul1 : Ψ₂ * Ψ₂⁻¹ = 1 := Matrix.mul_nonsing_inv _ hΨ₂
+      have hc1 :
+          (F₂.map (algebraMap K E)).conj (Ψ₂ * Ψ₂⁻¹)
+            (by rw [Matrix.det_mul]; exact hΨ₂.mul hΨ₂_inv) =
+          (F₂.map (algebraMap K E)).conj 1 (by simp) := by congr 1
+      rw [hc1]
+      apply HomogEndo.ext; intro i
+      dsimp only [HomogEndo.conj]
+      have hlin1 :
+          (fun k : Fin (N + 1) =>
+            ∑ l : Fin (N + 1),
+              MvPolynomial.C ((1 : Matrix (Fin (N + 1)) (Fin (N + 1)) E) k l) *
+                MvPolynomial.X l) = MvPolynomial.X := by
+        ext k; simp [Matrix.one_apply]
+      have hinv1 : (1 : Matrix (Fin (N + 1)) (Fin (N + 1)) E)⁻¹ = 1 := by simp
+      simp_rw [hinv1, hlin1, MvPolynomial.bind₁_X_left, AlgHom.id_apply, Matrix.one_apply,
+        apply_ite MvPolynomial.C, MvPolynomial.C_1, MvPolynomial.C_0, ite_mul, one_mul, zero_mul]
+      simp
+    have hrhs : (((F₁.map (algebraMap K E)).conj Ψ₁ hΨ₁).smul u_E.1).conj Ψ₂⁻¹ hΨ₂_inv =
+        ((F₁.map (algebraMap K E)).conj B hB_unit).smul u_E.1 := by
+      rw [HomogEndo.smul_conj, HomogEndo.conj_conj]
+    exact hlhs ▸ (h1.trans hrhs)
+  have hconj_AK_E :
+      (F₁.conj A_K hAK_unit).map (algebraMap K E) =
+        ((F₁.map (algebraMap K E)).conj B hB_unit).smul ((α⁻¹) ^ (d - 1)) := by
+    rw [HomogEndo.map_conj]
+    have hcD :
+        (F₁.map (algebraMap K E)).conj ((algebraMap K E).mapMatrix A_K)
+          (by rw [← RingHom.map_det]; exact hAK_unit.map (algebraMap K E)) =
+        (F₁.map (algebraMap K E)).conj D hD_unit := by
+      congr 1
+    rw [hcD]
+    exact HomogEndo.conj_smul_matrix (inv_ne_zero hα_ne) B hB_unit hd (F₁.map (algebraMap K E))
+  let s_E : E := u_E.1 * (α ^ (d - 1))
+  have hs_E_ne : s_E ≠ 0 := mul_ne_zero u_E.ne_zero (pow_ne_zero _ hα_ne)
+  have hprop_E :
+      F₂.map (algebraMap K E) = ((F₁.conj A_K hAK_unit).map (algebraMap K E)).smul s_E := by
+    rw [hconj_AK_E, hF₂E_eq]
+    apply HomogEndo.ext; intro i
+    dsimp only [HomogEndo.smul, s_E]
+    rw [← mul_assoc, ← MvPolynomial.C_mul]
+    have hcancel : (u_E.1 * α ^ (d - 1)) * (α⁻¹) ^ (d - 1) = u_E.1 := by
+      rw [mul_assoc, ← mul_pow, mul_inv_cancel₀ hα_ne, one_pow, mul_one]
+    rw [hcancel]
+  by_cases hF₂_zero : F₂.coeffVec = 0
+  · have hF₁_conj_zero : (F₁.conj A_K hAK_unit).coeffVec = 0 := by
+      ext p
+      have hp := congrFun (congrArg HomogEndo.coeffVec hprop_E) p
+      simp only [HomogEndo.coeffVec_map, HomogEndo.coeffVec_smul, Pi.smul_apply,
+        smul_eq_mul, congrFun hF₂_zero p, Pi.zero_apply, map_zero] at hp
+      have hm0 := (mul_eq_zero.mp hp.symm).resolve_left hs_E_ne
+      exact (algebraMap K E).injective (hm0.trans (map_zero _).symm)
+    refine ⟨A_K, hAK_unit, 1, fun i => ?_⟩
+    have h1 : (F₁.conj A_K hAK_unit).coords i = 0 := by
+      have heq : F₁.conj A_K hAK_unit = HomogEndo.ofCoeffVec 0 := by
+        rw [← hF₁_conj_zero, HomogEndo.ofCoeffVec_coeffVec]
+      rw [heq]; dsimp only [HomogEndo.ofCoeffVec]; simp
+    have h2 : F₂.coords i = 0 := by
+      have heq : F₂ = HomogEndo.ofCoeffVec 0 := by
+        rw [← hF₂_zero, HomogEndo.ofCoeffVec_coeffVec]
+      rw [heq]; dsimp only [HomogEndo.ofCoeffVec]; simp
+    simp [h1, h2]
+  · have hex_p0 : ∃ p₀, F₂.coeffVec p₀ ≠ 0 := by
+      by_contra hall; push Not at hall; exact hF₂_zero (funext hall)
+    obtain ⟨p₀, hp₀⟩ := hex_p0
+    have hF₁c_p0 : (F₁.conj A_K hAK_unit).coeffVec p₀ ≠ 0 := by
+      intro h0
+      have hp := congrFun (congrArg HomogEndo.coeffVec hprop_E) p₀
+      simp only [HomogEndo.coeffVec_map, HomogEndo.coeffVec_smul, Pi.smul_apply,
+        smul_eq_mul, h0, map_zero, mul_zero] at hp
+      exact hp₀ ((algebraMap K E).injective (hp.trans (map_zero _).symm))
+    let s_K : K := F₂.coeffVec p₀ / (F₁.conj A_K hAK_unit).coeffVec p₀
+    have hs_K_ne : s_K ≠ 0 := div_ne_zero hp₀ hF₁c_p0
+    have hs_K_map : algebraMap K E s_K = s_E := by
+      dsimp only [s_K]; rw [map_div₀]
+      have hp := congrFun (congrArg HomogEndo.coeffVec hprop_E) p₀
+      simp only [HomogEndo.coeffVec_map, HomogEndo.coeffVec_smul, Pi.smul_apply,
+        smul_eq_mul] at hp
+      have hm_ne : algebraMap K E ((F₁.conj A_K hAK_unit).coeffVec p₀) ≠ 0 :=
+        (map_ne_zero (algebraMap K E)).mpr hF₁c_p0
+      rw [hp, mul_div_cancel_right₀ _ hm_ne]
+    refine ⟨A_K, hAK_unit, Units.mk0 s_K hs_K_ne, fun i => ?_⟩
+    have hcoeff_eq : F₂.coeffVec = s_K • (F₁.conj A_K hAK_unit).coeffVec := by
+      ext p
+      apply (algebraMap K E).injective
+      have hp := congrFun (congrArg HomogEndo.coeffVec hprop_E) p
+      simp only [HomogEndo.coeffVec_map, HomogEndo.coeffVec_smul, Pi.smul_apply,
+        smul_eq_mul, map_mul, hs_K_map] at hp ⊢
+      exact hp
+    have hF₂_eq : F₂ = (F₁.conj A_K hAK_unit).smul s_K := by
+      rw [← F₂.ofCoeffVec_coeffVec, hcoeff_eq, HomogEndo.ofCoeffVec_smul,
+        HomogEndo.ofCoeffVec_coeffVec]
+    rw [hF₂_eq]
+    rfl
 
 end EffectiveDynamicalShafarevich
 

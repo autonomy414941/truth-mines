@@ -6,10 +6,10 @@ import TruthMines.EffectiveDynamicalShafarevich.HigherDimDynamicalShafarevich
 # Effective Portrait & Differential Good Reduction Shafarevich and Minimal Dynamical Resultant on $\mathbb{P}^1_K$
 
 This module specializes and strengthens the higher-dimensional effective Dynamical Shafarevich
-machinery on $\mathbb{P}^1_K$ ($N = 1$, $d \ge 2$) in three directions advancing Silverman
-(*Pacific J. Math.* **295**(1), 2018, Theorem 1(a)), Szpiro–West (2017, Theorem 1.8),
-Szpiro–Tucker (*Pure Appl. Math. Q.* **4**(3), 2008, §6.1 & §6.4), and Szpiro–Tepper–Williams
-(*Publ. Mat.* **58**(2), 2014, Conjecture 6.2):
+machinery on $\mathbb{P}^1_K$ ($N = 1$, $d \ge 2$) for rational maps with portrait good reduction
+(Silverman, *Pacific J. Math.* **295**(1), 2018, Theorem 1(a); Szpiro–West, *J. Number Theory*
+**170**, 2017, Theorem 1.8) or critical+branch good reduction (Szpiro–Tucker, *Pure Appl. Math. Q.*
+**4**(3), 2008, §6.1 & §6.4):
 
 1. **Homogeneous Sylvester Resultant & $\mathrm{PGL}_2$-Invariance (`homogResultant`)**:
    Defines the degree-$(d, d)$ Sylvester matrix `homogSylvesterMatrix F` and resultant
@@ -17,30 +17,31 @@ Szpiro–Tucker (*Pure Appl. Math. Q.* **4**(3), 2008, §6.1 & §6.4), and Szpir
    proves the algebraic non-vanishing criterion over `AlgebraicClosure K` (no nontrivial common
    homogeneous root), and establishes $\mathrm{PGL}_2(K)$-conjugacy invariance of
    `homogResultant F ≠ 0`.
-2. **Silverman & Szpiro–Tepper–Williams Minimal Dynamical Resultant (`dynamicalLogMinResultant`)**:
+2. **Silverman's Minimal Dynamical Resultant (`dynamicalLogMinResultant`)**:
    Defines the local minimal resultant valuation `localMinResultantOrd v F` over $\mathcal{O}_{K,v}$-integral
-   $\mathrm{PGL}_2(K)$-conjugate models at every finite place $v$, the finite bad-reduction support
-   `dynamicalBadPlaces F`, and the degree-normalized logarithmic minimal resultant
-   `dynamicalLogMinResultant F = (1 / [K : ℚ]) ∑_v ord_v(ℜ_F) log N(v)`, proving
-   $\mathrm{PGL}_2(K)$-conjugacy invariance, nonnegativity, and comparison with the Weil height of
-   any global $\mathcal{O}_K$-integral model.
-3. **Unconditional Ramified Multiplicity Rigidity on $\mathbb{P}^1$ (`p1_ramified_jet_corank_one`)**:
+   $\mathrm{PGL}_2(K)$-conjugate models at every finite place $v$, the finite ordinary bad-reduction
+   support `dynamicalBadPlaces F`, and the degree-normalized logarithmic minimal resultant
+   `dynamicalLogMinResultant F = (1 / [K : ℚ]) ∑_v ord_v(ℜ_F) log N(v)` (Silverman, *The Arithmetic
+   of Dynamical Systems*, 2007, §4.11), proving $\mathrm{PGL}_2(K)$-conjugacy invariance,
+   nonnegativity, and comparison with the Weil height of any global $\mathcal{O}_K$-integral model.
+   (As shown by Szpiro–Tepper–Williams, *Publ. Mat.* **58**(2), 2014, Example 5.11, bounding
+   `dynamicalLogMinResultant` requires portrait or critical-locus reduction data outside $S$ rather
+   than ordinary good reduction outside `dynamicalBadPlaces F` alone.)
+3. **Ramified Multiplicity Rigidity on $\mathbb{P}^1$ (`p1_ramified_jet_corank_one`)**:
    Constructs the ring-theoretic directional jet evaluation matrix `ramifiedJetMatrix` encoding
    local ramification multiplicities $(Q_{\mathrm{src}(a),1} X_0 - Q_{\mathrm{src}(a),0} X_1)^{e_a}
-   \mid (Q_{\mathrm{tgt}(a),1} F_0 - Q_{\mathrm{tgt}(a),0} F_1)$ without derivatives or UFD
-   hypotheses on bivariate polynomials, and proves unconditionally that whenever
+   \mid (Q_{\mathrm{tgt}(a),1} F_0 - Q_{\mathrm{tgt}(a),0} F_1)$, and proves that whenever
    $\sum_a e_a \ge 2d + 1$ and $\mathrm{homogResultant}(F) \ne 0$, the jet linear system has
    corank $1$. By Riemann–Hurwitz ($\sum_{c \in \mathrm{Crit}(F)} (e_F(c) - 1) = 2d - 2$), this
-   holds automatically both for any $(2d + 1)$-point portrait ($e_a = 1$) and for Differential
-   Good Reduction with $|\mathrm{Crit}(F)| \ge 3$ ($\sum_{c \in \mathrm{Crit}(F)} e_F(c) \ge 2d + 1$).
-4. **Effective Portrait & Differential Shafarevich, Minimal Resultant Bound & Parity-Free Point Field**:
+   holds both for any $(2d + 1)$-point portrait ($e_a = 1$) and for critical+branch configurations
+   with $|\mathrm{Crit}(F)| \ge 3$ ($\sum_{c \in \mathrm{Crit}(F)} e_F(c) \ge 2d + 1$).
+4. **Effective Portrait & Critical+Branch Shafarevich and Minimal Resultant Bounds**:
    Establishes explicit class-number-free and regulator-free polynomial bounds on both the
    $\mathcal{O}_K$-integral $\mathrm{PGL}_2(K)$-conjugate model height and
    `dynamicalLogMinResultant F` in $|\mathrm{discr}(K)|$ and $\prod_{v \in S} N(v)$ whenever
    $2 \mid d$ or an odd-cardinality Galois-stable sub-configuration exists, deduces Northcott
-   finiteness of $\mathrm{PGL}_2(K)$-conjugacy classes, and proves an unconditional parity-free
-   bound for all degrees $d \ge 2$ over a point-stabilizer extension $K_1 / K$ of degree
-   $[K_1 : K] \le n$ unramified outside $S$.
+   finiteness of $\mathrm{PGL}_2(K)$-conjugacy classes, and proves an unconditional (all-$d \ge 2$)
+   Galois-field bound over $L = E^{\ker \mathrm{galPermHom}}$ ($[L : K] \le n!$).
 -/
 
 set_option autoImplicit false
@@ -554,7 +555,7 @@ lemma coeffVec_ne_zero_of_homogResultant_ne_zero {K : Type*} [Field K] {d : ℕ}
     ![(1 : AlgebraicClosure K), 0] hev
   exact one_ne_zero (congrFun h10 0)
 
-/-! ## Section 2: Silverman & Szpiro–Tepper–Williams Minimal Dynamical Resultant -/
+/-! ## Section 2: Silverman's Minimal Dynamical Resultant -/
 
 lemma homogSylvesterMatrix_entry_eq_zero_or_coeffVec {R : Type*} [CommRing R] {d : ℕ}
     (F : HomogEndo R 1 d) (i j : Fin (d + d)) :
@@ -796,10 +797,9 @@ lemma mem_dynamicalBadPlaces_iff {K : Type*} [Field K] [NumberField K] {d : ℕ}
     (fun p => hspec.2.2 p v)
   omega
 
-/-- **Silverman & Szpiro–Tepper–Williams Logarithmic Minimal Dynamical Resultant**:
+/-- **Silverman's Logarithmic Minimal Dynamical Resultant**:
 `dynamicalLogMinResultant hd F hF = (1 / [K : ℚ]) * ∑_{v ∈ dynamicalBadPlaces} ord_v(ℜ_F) * log N(v)`
-(Silverman, *The Arithmetic of Dynamical Systems*, §4.11; Szpiro–Tepper–Williams,
-*Publ. Mat.* **58**(2), 2014, Conjecture 6.2). -/
+(Silverman, *The Arithmetic of Dynamical Systems*, 2007, §4.11). -/
 noncomputable def dynamicalLogMinResultant {K : Type*} [Field K] [NumberField K] {d : ℕ}
     (hd : 1 ≤ d) (F : HomogEndo K 1 d) (hF : homogResultant F ≠ 0) : ℝ :=
   (∑ v ∈ dynamicalBadPlaces hd F hF,
@@ -1168,7 +1168,7 @@ lemma homog_expansion_along_pointLinForm {R : Type*} [CommRing R] {d : ℕ}
           simp only [Matrix.cons_val_zero, map_add, map_mul,
             MvPolynomial.bind₁_C_right, MvPolynomial.bind₁_X_right,
             Matrix.cons_val_one]
-          abel
+          abel_nf
         · simp [f₀]
       rw [hcomp]
       have hmon : ∀ (s : Fin 2 →₀ ℕ) (r : R),
@@ -1246,7 +1246,7 @@ lemma homog_expansion_along_pointLinForm {R : Type*} [CommRing R] {d : ℕ}
           simp only [Matrix.cons_val_one, map_sub, map_mul,
             MvPolynomial.bind₁_C_right, MvPolynomial.bind₁_X_right,
             Matrix.cons_val_zero]
-          abel
+          abel_nf
       rw [hcomp]
       have hmon : ∀ (s : Fin 2 →₀ ℕ) (r : R),
           MvPolynomial.bind₁ (fun i : Fin 2 => MvPolynomial.C (q 0) * MvPolynomial.X i)
@@ -2382,7 +2382,7 @@ lemma p1_ramified_jet_cramer_over_L
     [Field E] [NumberField E] [Algebra K L] [Algebra K E] [Algebra L E] [IsScalarTower K L E]
     {d n m : ℕ} (hd : 1 ≤ d) (hn : 2 ≤ n)
     (F : HomogEndo K 1 d) (hF_res : homogResultant F ≠ 0)
-    (Q : Fin n → Fin 2 → E) (hQ_glp : FamilyInGeneralLinearPosition Q)
+    (Q : Fin n → Fin 2 → E) (_hQ_glp : FamilyInGeneralLinearPosition Q)
     (Ψ : Matrix (Fin 2) (Fin 2) L) (hΨ_unit : IsUnit Ψ.det)
     (P_norm : Fin n → Fin 2 → L) (hP_glp : FamilyInGeneralLinearPosition P_norm)
     (hP_proj_E : ∀ r : Fin n, ProjEquiv (Q r) (fun j => algebraMap L E ((Ψ *ᵥ P_norm r) j)))
@@ -3464,8 +3464,8 @@ reduction outside $S$:
 
 then there exist $A_K \in \mathrm{GL}_2(K)$ and an $\mathcal{O}_K$-integral model $F_{\mathrm{int}}$
 projectively equivalent to $A_K^{-1} \circ F \circ A_K$ with `homogResultant F_int ≠ 0` such that
-both every coefficient height $h(F_{\mathrm{int}, p})$ and Silverman & Szpiro–Tepper–Williams'
-logarithmic minimal dynamical resultant `dynamicalLogMinResultant` satisfy
+both every coefficient height $h(F_{\mathrm{int}, p})$ and Silverman's logarithmic minimal
+dynamical resultant `dynamicalLogMinResultant` satisfy
 $$\max\!\big(h(F_{\mathrm{int}, p}),\; \mathrm{dynamicalLogMinResultant}(F)\big) \le
   C_{\mathrm{res}} \cdot |\mathrm{discr}(K)|^{n! + \varepsilon}
     \cdot \left(\prod_{v \in S} N(v)\right)^{n! - 1 + \varepsilon}.$$ -/
