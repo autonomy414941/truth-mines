@@ -11,12 +11,13 @@ import TruthMines.SmoothPoincare4D.SurgerySkeinObstruction
 import TruthMines.SmoothPoincare4D.GlobalMatchingElimination
 import TruthMines.SmoothPoincare4D.DottedCobordismSweeps
 import TruthMines.SmoothPoincare4D.WidthZeroAndExactTriangle
+import TruthMines.SmoothPoincare4D.FirstJetAndHorizontalKernel
 
 /-!
 # Settled Theorems and Open Frontier Questions for the 4D Smooth Poincaré Conjecture Campaign
 
 Records the machine-checked algebraic, combinatorial, and conditional-invariant theorems of
-`TruthMines.SmoothPoincare4D` (Pillars I–VI) together with the flagship open frontier question
+`TruthMines.SmoothPoincare4D` (Pillars I–VII) together with the flagship open frontier question
 (`SmoothPoincareConjecture4DQuestion`) bound directly to Mathlib's
 `ContinuousMap.HomotopyEquiv.NonemptyDiffeomorphSphere M 4`.
 
@@ -59,6 +60,15 @@ Scope separation between Lean-verified statements and remaining geometric bridge
   centrality `L_u = R_u`, arbitrary-rank linear independence of core-torus polynomial powers, and
   filling-ball bidegree / `δ`-grading audit (`MarkedExteriorTopology.lean`,
   `WidthZeroAndExactTriangle.lean`).
+* `FirstJetHandleAndHorizontalProfileAudit` (settled, Pillar VII): iterated jet-trace derivation
+  `(∂^[n])(t₀) = n! · t_n`, cuff torus-weight norm polynomials `cuffWeightNorm a` (`natDegree = a`,
+  leading coefficient `-1` in every characteristic, and simultaneous non-vanishing across all four
+  polygon traces and all `a ≥ 1` on `GlobalThreeBarChart` maximal-ideal pins), non-commutative
+  `SL₂(ℤ)` band-shear odd-sector decomposition, complete first-jet horizontal pole removal
+  `y = s^m • y₀` (`∂ y₀ = 0`), and `2^m`-dimensional cable sign-profile horizontal kernel splitting
+  `((Fin m → Bool) → k) ≃ₗ[k] ker ∂` (`FirstJetAndHorizontalKernel.lean`). Instantiating the
+  localized skein modules `S^* → S^#` and `W(K(p₁), K(p₂))` on smooth link cobordisms remains part
+  of the unformalized geometric/categorical layer.
 * `SmoothPoincareConjecture4DQuestion` (open): the 4-dimensional smooth Poincaré conjecture
   `∀ (M : Type) [TopologicalSpace M] [T2Space M], NonemptyDiffeomorphSphere M 4`.
 -/
@@ -253,6 +263,58 @@ theorem homologyWidthZeroAndSeamSplittingAudit_proved :
    fun _ _ L_u R_u hL hR hLR hno2 hnil =>
      commuting_involutions_eq_of_nilpotent_sub L_u R_u hL hR hLR hno2 hnil,
    fun _ _ _ _ _ Φ hΦ d => polynomial_core_torus_monomials_linearIndependent Φ hΦ d⟩
+
+/-- **First-Jet Handle Cuff-Denominator Non-Vanishing, `SL₂(ℤ)` Band-Shear Decomposition,
+Horizontal First-Jet Pole Removal, and `2^m` Cable-Profile Horizontal Kernel Splitting**
+(`FirstJetAndHorizontalKernel.lean`, `X-jets.tex` §8, `X-positive.tex` §10 & `X-close.tex` §12). -/
+@[open_question, search_keys "first-jet handle comparison" "cuff torus weight denominator"
+  "SL2 band shear nilpotent" "horizontal translation derivation" "cable sign profile 2^m kernel"]
+def FirstJetHandleAndHorizontalProfileAudit : Prop :=
+  (∀ (R : Type) [CommRing R] [Nontrivial R] (n a : ℕ), 1 ≤ a →
+    ((jetTraceDerivation R : MvPolynomial ℕ R → MvPolynomial ℕ R)^[n]) (MvPolynomial.X 0) =
+        (Nat.factorial n : MvPolynomial ℕ R) * MvPolynomial.X n ∧
+      (cuffWeightNorm (R := R) a).natDegree = a ∧
+      (cuffWeightNorm (R := R) a).coeff a = -1) ∧
+  (∀ (F L : Type) [Field F] [Field L] [Algebra F L] (t : Fin 4 → L),
+    AlgebraicIndependent F t →
+    ∀ (i : Fin 4) (a : ℕ), 1 ≤ a →
+      Polynomial.aeval (t i) (cuffWeightNorm (R := F) a) ≠ 0) ∧
+  (∀ (E : Type) [Ring E] (half U₀ V₀ : E),
+    half + half = 1 → U₀ * U₀ = 0 → V₀ * V₀ = 0 →
+    (1 + U₀) * (1 + V₀) * (1 + U₀) = (1 + V₀) * (1 + U₀) * (1 + V₀) →
+    ((1 + U₀) * (1 + V₀) * (1 + U₀)) * ((1 + U₀) * (1 + V₀) * (1 + U₀)) = -1 →
+    U₀ + U₀ * V₀ * U₀ = 0 ∧ (-(U₀ * V₀)) + (-(V₀ * U₀)) = 1) ∧
+  (∀ (A L : Type) [CommRing A] [AddCommGroup L] [Module A L]
+    (dA : A →+ A) (dL : L →+ L) (s : A),
+    (∀ (a : A) (y : L), dL (a • y) = (dA a) • y + a • dL y) →
+    (∀ y : L, s • y = 0 → y = 0) →
+    (∀ y : L, (∃ z : L, (dA s) • y = s • z) → (∃ w : L, y = s • w)) →
+    (∀ (m : ℕ) (y : L), 1 ≤ m → (∃ z : L, (m : A) • y = s • z) → (∃ w : L, y = s • w)) →
+    ∀ (m : ℕ) (y : L), s • dL y = ((m : A) * dA s) • y →
+      ∃ y₀ : L, y = (s ^ m) • y₀ ∧ dL y₀ = 0) ∧
+  (∀ (k A₀₀ : Type) [Field k] [CommRing A₀₀] [Nontrivial A₀₀] [Algebra k A₀₀]
+    (dA : A₀₀ →ₗ[k] A₀₀),
+    (∀ a : A₀₀, dA a = 0 ↔ ∃ c : k, algebraMap k A₀₀ c = a) →
+    ∀ m : ℕ,
+      Nonempty (((Fin m → Bool) → k) ≃ₗ[k] LinearMap.ker (profileCoordDerivation dA m)) ∧
+        Fintype.card (Fin m → Bool) = 2 ^ m)
+
+theorem firstJetHandleAndHorizontalProfileAudit_proved :
+    FirstJetHandleAndHorizontalProfileAudit :=
+  ⟨fun R _ _ n _ ha =>
+    ⟨iterated_jetTraceDerivation_X_zero R n,
+     (cuffWeightNorm_natDegree_and_coeff ha).1,
+     (cuffWeightNorm_natDegree_and_coeff ha).2.1⟩,
+   fun _ _ _ _ _ _ hind i _ ha =>
+     cuffWeightNorm_ne_zero_of_transcendental
+       (transcendental_of_algebraicIndependent hind i) ha,
+   fun _ _ _ _ _ h2 hU hV hbr hodd =>
+     let h := sl2_shear_odd_sector_decomposition h2 hU hV hbr hodd
+     ⟨h.1, h.2.2.2.2.2.2.1⟩,
+   fun _ _ _ _ _ dA dL _ hLeib hsinj hds hch m _ hhor =>
+     horizontal_first_jet_pole_complete_removal dA dL hLeib hsinj hds hch m hhor,
+   fun _ _ _ _ _ _ dA hconst m =>
+     ⟨⟨horizontalKernelSignEquiv dA hconst m⟩, card_signProfiles_eq_two_pow m⟩⟩
 
 /-- **The 4-Dimensional Smooth Poincaré Conjecture (SPC4)**:
 every Hausdorff topological 4-manifold `M` equipped with a `C^∞` smooth structure that is homotopy
