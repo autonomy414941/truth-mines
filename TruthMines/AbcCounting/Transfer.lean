@@ -3,7 +3,7 @@ import TruthMines.AbcCounting.Interval
 /-!
 # Uniform counting even below the hit threshold
 
-Use the least abc multiplier to remove the restriction that the defect
+Use an abc multiplier to remove the restriction that the defect
 cap is nonnegative. This step will allow summation over large common
 divisors when constructing a lower bound. Keeping an additive 1 in the
 count for every divisor would be too expensive.
@@ -20,42 +20,41 @@ def FullBound (ε : ℝ) : Prop :=
     ∀ s : Finset RawTriple, (∀ t ∈ s, Admissible t ∧ log t.2.2 ≤ H ∧ defect t ≤ Z) →
     (#s : ℝ) ≤ C * exp (Z + ε * H)
 
-lemma compensate (hABC : EffectiveBound) {δ H Z : ℝ} (hd : 0 < δ) (hH : 0 ≤ H)
-    {t : RawTriple} (ht : Admissible t) (hc : log t.2.2 ≤ H) (hz : defect t ≤ Z) :
-    exp (max Z 0) ≤ (1 + optimum δ) * exp (Z + δ * H) := by
-  obtain ⟨_,ho,hm,_⟩ := hABC.optimal δ hd
+lemma compensate {δ H Z K : ℝ} (ho : 0 < K) (hd : 0 < δ) (hH : 0 ≤ H)
+    {t : RawTriple} (ht : Admissible t) (hc : log t.2.2 ≤ H) (hz : defect t ≤ Z)
+    (he : (t.2.2 : ℝ) ≤ K * (rad t : ℝ) ^ (1 + δ)) :
+    exp (max Z 0) ≤ (1 + K) * exp (Z + δ * H) := by
   rcases le_total 0 Z with hZ | hZ
   · rw [max_eq_left hZ, exp_add]
     conv_lhs => rw [← mul_one (exp Z), ← one_mul (exp Z * 1)]
     exact mul_le_mul (le_add_of_nonneg_right ho.le)
       (mul_le_mul_of_nonneg_left (one_le_exp_iff.mpr (mul_nonneg hd.le hH)) (exp_pos _).le)
       (by positivity) (by positivity)
-  have he : (t.2.2 : ℝ) ≤ optimum δ * (rad t : ℝ) ^ (1 + δ) := hm.1 _ _ _ ht
   have hr : 0 < (rad t : ℝ) := Nat.cast_pos.mpr (rad_pos _)
   have hl := log_le_log (Nat.cast_pos.mpr (sum_pos ht)) he
   rw [log_mul ho.ne' (rpow_pos_of_pos hr _).ne', log_rpow hr] at hl
   unfold defect at hz
   have h₁ : log (rad t) ≤ H := by linarith
-  have h₂ : 0 ≤ log (optimum δ) + (Z + δ * H) := by
+  have h₂ : 0 ≤ log (K) + (Z + δ * H) := by
     linarith only [hl, hz, mul_le_mul_of_nonneg_left h₁ hd.le]
   rw [max_eq_right hZ, exp_zero]
   have h₃ := one_le_exp_iff.mpr h₂
   rw [exp_add, exp_log ho] at h₃
   exact h₃.trans (mul_le_mul_of_nonneg_right (le_add_of_nonneg_left zero_le_one) (exp_pos _).le)
 
-theorem DefectBound.transfer {ε : ℝ} (hu : DefectBound (ε / 2)) (hABC : EffectiveBound)
-    (he : 0 < ε) :
+theorem DefectBound.transfer {ε : ℝ} (hu : DefectBound (ε / 2)) {K : ℝ}
+    (hp : 0 < K) (hm : ∀ t : RawTriple, Admissible t →
+      (t.2.2 : ℝ) ≤ K * (rad t : ℝ) ^ (1 + ε / 2)) (he : 0 < ε) :
     FullBound ε := by
   obtain ⟨C,hC,h⟩ := hu
   have hδ : 0 < ε / 2 := by positivity
-  have hp := (hABC.optimal _ hδ).2.1
-  refine ⟨C * (1 + optimum (ε / 2)), by positivity, ?_⟩
+  refine ⟨C * (1 + K), by positivity, ?_⟩
   intro H Z hH s hs
   rcases s.eq_empty_or_nonempty with rfl | ⟨t,ht⟩
   · rw [card_empty, Nat.cast_zero]
     positivity
   obtain ⟨ha,hb,hc⟩ := hs t ht
-  have hu' := compensate hABC hδ hH ha hb hc
+  have hu' := compensate hp hδ hH ha hb hc (hm t ha)
   refine (h H (max Z 0) hH (le_max_right _ _) s (fun i hi =>
     ⟨(hs i hi).1,(hs i hi).2.1,(hs i hi).2.2.trans (le_max_left _ _)⟩)).trans ?_
   rw [exp_add (max _ _)]

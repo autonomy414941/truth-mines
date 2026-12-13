@@ -1,14 +1,14 @@
 import TruthMines.AbcCounting.Cluster
 import TruthMines.AbcCounting.PowerCount
 import TruthMines.AbcCounting.Powered
-import TruthMines.AbcSpectrum.Optimum
+import TruthMines.Core.NumberTheory.ABC.Main
 import TruthMines.Core.NumberTheory.Vojta.Unbounded.LinearForms.Bounds
 
 /-!
 # Sharp exponents for counts of abc triples
 
-The arithmetic inputs are the uniform linear forms bound, the ordinary
-abc theorem, and the effective abc theorem. The counting argument uses
+The arithmetic inputs are the uniform linear forms bound and the ordinary
+abc theorem. The counting argument uses
 the freedom to select a different unimodular frame at every place.
 -/
 
@@ -25,9 +25,15 @@ theorem local_count {ε : ℝ} (he : 0 < ε) : IntervalBound ε :=
 
 /-- For every positive ratio cap A and every X ≥ 1, the number of ordered
 primitive triples with c ≤ X and rad(abc) ≤ A c is at most C(ε) X^ε A. -/
-theorem ratio_count {ε : ℝ} (he : 0 < ε) : RatioBound ε :=
-  (((local_count (half_pos (half_pos he))).global (half_pos he)).transfer
-    effective_abc he).ratios
+theorem ratio_count {ε : ℝ} (he : 0 < ε) : RatioBound ε := by
+  obtain ⟨K,hK⟩ := ABC.abc.variants.lt_constant_mul _ (half_pos he)
+  have hk : 0 < 1 + |K| := by positivity
+  apply FullBound.ratios
+  refine ((local_count (half_pos (half_pos he))).global (half_pos he)).transfer hk ?_ he
+  rintro ⟨a,b,c⟩ ht
+  have h := hK a b c ht.1 ht.2.1 (sum_pos ht) (AbcSpectrum.triple_pairwise ht) ht.2.2.1
+  exact h.le.trans (mul_le_mul_of_nonneg_right
+    ((le_abs_self K).trans (le_add_of_nonneg_left zero_le_one)) (by positivity))
 
 theorem signed_count (ε : ℝ) (he : 0 < ε) : SignedBound ε :=
   (ratio_count he).signed
@@ -46,16 +52,6 @@ theorem powered_count {a b c ε : ℝ} (ha : 1 ≤ a) (hb : 1 ≤ b) (hc : 1 ≤
     ∀ᶠ X : ℝ in atTop, X ^ (a⁻¹+b⁻¹+c⁻¹-1-ε) < ((poweredTriples a b c X).ncard : ℝ) ∧
       ((poweredTriples a b c X).ncard : ℝ) < X ^ (a⁻¹+b⁻¹+c⁻¹-1+ε) :=
   powered_of_signed signed_count ha hb hc hd he
-
-/-- Below exponent one even the set with no height cutoff is finite. -/
-theorem hits_finite {r : ℝ} (hr : r < 1) : (hits r).Finite := by
-  obtain ⟨s,hs,hs'⟩ := exists_between (max_lt hr zero_lt_one)
-  have h : 0 < s := (le_max_right ..).trans_lt hs
-  have hd : 0 < s⁻¹ - 1 := sub_pos.mpr (one_lt_inv₀ h |>.mpr hs')
-  have hf : (hits s).Finite := by
-    rw [hits_eq_tail h]
-    exact AbcSpectrum.tail_finite hd le_rfl
-  exact hf.subset (hits_mono ((le_max_left ..).trans hs.le))
 
 /-- The upper bound for the strict product-radical condition. -/
 theorem power_upper {r ε : ℝ} (hr : 1 ≤ r) (he : 0 < ε) :

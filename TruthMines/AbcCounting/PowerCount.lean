@@ -32,10 +32,6 @@ lemma height_gt_one {t : RawTriple} (ht : Admissible t) : 1 < (t.2.2 : ℝ) := b
   obtain ⟨ha,hb,hc,_⟩ := ht
   exact_mod_cast (show 1 < t.2.2 by omega)
 
-lemma hits_mono {r s : ℝ} (h : r ≤ s) : hits r ⊆ hits s := by
-  rintro t ⟨ht,hr⟩
-  exact ⟨ht, hr.trans_le (rpow_le_rpow_of_exponent_le (height_gt_one ht).le h)⟩
-
 lemma cube {t : RawTriple} (ht : Admissible t) : (rad t : ℝ) < (t.2.2 : ℝ) ^ (3:ℝ) := by
   obtain ⟨ha,hb,hs,_⟩ := ht
   have hc : 0 < t.2.2 := by omega
@@ -106,20 +102,6 @@ theorem box_lower {r ε : ℝ} (h : ∀ δ : ℝ, 0 < δ → SignedBound δ)
   have hu : ((mazur (s/3) (s/3) (s/3) X).ncard : ℝ) ≤ 6 * (box r X).ncard := by
     exact_mod_cast count_image ha.le ha.le ha.le hr'
   exact lt_of_mul_lt_mul_left ((hg.trans hl).trans_le hu) (by norm_num)
-
-/-- For positive exponents the strict power count is precisely a tail of
-the multiplier distribution. -/
-theorem hits_eq_tail {r : ℝ} (hr : 0 < r) : hits r = AbcSpectrum.tail (r⁻¹ - 1) 0 := by
-  ext t
-  change Admissible t ∧ (rad t : ℝ) < (t.2.2 : ℝ) ^ r ↔
-    Admissible t ∧ exp 0 < (t.2.2 : ℝ) / (rad t : ℝ) ^ (1 + (r⁻¹ - 1))
-  apply and_congr_right
-  intro ht
-  have hp := Nat.cast_pos (α := ℝ) |>.mpr (rad_pos t)
-  have hh := Nat.cast_pos (α := ℝ) |>.mpr (sum_pos ht)
-  rw [exp_zero, show (1:ℝ) + (r⁻¹ - 1) = r⁻¹ by ring, one_lt_div (by positivity),
-    ← rpow_lt_rpow_iff (by positivity : 0 ≤ (rad t : ℝ) ^ r⁻¹) hh.le hr,
-    ← rpow_mul hp.le, inv_mul_cancel₀ hr.ne', rpow_one]
 
 /-- At the transition `r = 1` we retain the lower bound on the number of
 new hits between `√X` and `X`, hence also on the cumulative count. -/

@@ -61,8 +61,6 @@ The [results here](Results.lean) include
     <N_1(X)<X^\epsilon .
   $$
   The lower bound comes from the [simultaneous construction](../AbcSpectrum/README.md).
-* `hits_finite` records the consequence of the qualitative abc theorem
-  for $\lambda<1$, even with the height cutoff removed.
 
 These are exponent estimates. They give neither a leading asymptotic
 constant nor an effective value for the implied constant in the upper bound.
@@ -102,7 +100,7 @@ We use it over $\mathbb Q$. Its exceptional equation need not be known explicitl
    the centre distinct from each satellite. Consequently the number
    of triples in each short interval is bounded. [Partition](Partition.lean)
    and [Interval](Interval.lean) sum over intervals. For $T<1$,
-   [Transfer](Transfer.lean) uses the effective abc bound to absorb
+   [Transfer](Transfer.lean) uses the qualitative abc bound to absorb
    the remaining power of $X$.
 
 For the lower bound in `mazur_count`, prescribe divisibilities by
