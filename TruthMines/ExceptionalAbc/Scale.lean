@@ -22,7 +22,7 @@ lemma log_scale (ε : ℝ) (hx : 0 < X) : log (scale ε X) + 1 - ε = log X + 3 
   rw [scale, log_mul (exp_pos _).ne' hx.ne', log_exp]
   ring
 
-private lemma eventually_log_cube (hε : 0 < ε) (he : ε < 1 / 4) :
+lemma eventually_log_cube (hε : 0 < ε) (he : ε < 1 / 4) :
     ∀ᶠ X : ℝ in atTop, 5 * (log X)^3 < ε * (1 - ε) * X := by
   have h : Tendsto (fun X : ℝ => log X ^ 3 / X) atTop (nhds 0) := by
     simpa using tendsto_pow_log_div_mul_add_atTop 1 0 3 one_ne_zero
@@ -31,7 +31,7 @@ private lemma eventually_log_cube (hε : 0 < ε) (he : ε < 1 / 4) :
     eventually_gt_atTop (0 : ℝ)] with X hX hpos
   linarith only [(div_lt_iff₀ hpos).mp hX]
 
-private lemma eventually_log_log (hε : 0 < ε) (c : ℝ) :
+lemma eventually_log_log (hε : 0 < ε) (c : ℝ) :
     ∀ᶠ X : ℝ in atTop, log (log X) - c ≤ ε * log X := by
   have h : Tendsto (fun X : ℝ => log X / X) atTop (nhds 0) := by
     simpa using tendsto_pow_log_div_mul_add_atTop 1 0 1 one_ne_zero

@@ -15,7 +15,7 @@ namespace ExceptionalAbc
 
 variable {ι : Type*} [Fintype ι] {d : ℕ} {s ε X : ℝ}
 
-private lemma choose_power {u : ℝ} (hu : 0 ≤ u) :
+lemma choose_power {u : ℝ} (hu : 0 ≤ u) :
     ∃ m : ℕ, 1 ≤ m ∧ u + log 2 ≤ m * log 2 ∧ ((2 : ℝ)^m) ≤ 4 * exp u := by
   have hp : 0 < log 2 := log_pos (by norm_num)
   refine ⟨⌈u / log 2⌉₊ + 1, Nat.succ_pos _, ?_, ?_⟩

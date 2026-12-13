@@ -64,41 +64,39 @@ lemma factor_pos (hε : 0 < ε) : 0 < factor ε := by
   unfold factor
   positivity
 
-private lemma height_log_lower (hε : 0 < ε) (he : ε < 1 / 4) (hx : 0 < X)
+private lemma height_log_lower {F : ℝ} (hf : 0 < F) (hε : 0 < ε) (he : ε < 1 / 4) (hx : 0 < X)
     (hl : 0 < log X) (hn : (1 - ε) * X ≤ n * (log X)^2)
-    (hk : ε * n ≤ K) (hB : 0 < B) (e : B = factor ε * X * K * log X)
-    (hj : log (log X) - log (factor ε * ε * (1 - ε)) ≤ ε * log X) :
+    (hk : ε * n ≤ K) (hB : 0 < B) (e : B = F * X * K * log X)
+    (hj : log (log X) - log (F * ε * (1 - ε)) ≤ ε * log X) :
     (2 - ε) * log X ≤ log B := by
   have hθ : 0 < 1 - ε := by linarith
-  have hf := factor_pos hε
-  have hq : 0 < factor ε * ε * (1 - ε) := by positivity
-  have h : factor ε * ε * (1 - ε) * X^2 ≤ B * log X := by
+  have hq : 0 < F * ε * (1 - ε) := by positivity
+  have h : F * ε * (1 - ε) * X^2 ≤ B * log X := by
     rw [e]
     calc
-      _ = factor ε * X * ε * ((1 - ε) * X) := by ring
-      _ ≤ factor ε * X * ε * (n * (log X)^2) := by gcongr
-      _ = factor ε * X * (ε * n) * (log X)^2 := by ring
-      _ ≤ factor ε * X * K * (log X)^2 := by gcongr
+      _ = F * X * ε * ((1 - ε) * X) := by ring
+      _ ≤ F * X * ε * (n * (log X)^2) := by gcongr
+      _ = F * X * (ε * n) * (log X)^2 := by ring
+      _ ≤ F * X * K * (log X)^2 := by gcongr
       _ = _ := by ring
   have h' := log_le_log (by positivity) h
   rw [log_mul hq.ne' (by positivity), log_pow, log_mul hB.ne' hl.ne'] at h'
   push_cast at h'
   linarith only [h', hj]
 
-private lemma compare_squares (hε : 0 < ε) (he : ε < 1 / 4)
-    (hc : κ^2 * factor ε < 4 * (2 - ε)^2 * (1 - ε))
+private lemma compare_squares {F : ℝ} (hf : 0 < F) (he : ε < 1 / 4)
+    (hc : κ^2 * F < 4 * (2 - ε)^2 * (1 - ε))
     (hx : 0 < X) (hl : 0 < log X) (hG : (1 - ε) * X < G * log X)
-    (hk : 0 < K) (e : B = factor ε * X * K * log X)
+    (hk : 0 < K) (e : B = F * X * K * log X)
     (hlog : (2 - ε) * log X ≤ log B) :
     (κ * √B)^2 < ((G + K) * log B)^2 := by
-  have hf := factor_pos hε
   have hb : 0 < B := by rw [e]; positivity
   have he' : 0 < 2 - ε := by linarith
   have hg : 0 < G := pos_of_mul_pos_left
     (lt_trans (mul_pos (by linarith : 0 < 1 - ε) hx) hG) hl.le
   rw [mul_pow, sq_sqrt hb.le, mul_pow]
   calc
-    _ = (κ^2 * factor ε) * (X * K * log X) := by rw [e]; ring
+    _ = (κ^2 * F) * (X * K * log X) := by rw [e]; ring
     _ < (4 * (2 - ε)^2 * (1 - ε)) * (X * K * log X) :=
       mul_lt_mul_of_pos_right hc (by positivity)
     _ = 4 * (2 - ε)^2 * ((1 - ε) * X) * (K * log X) := by ring
@@ -108,6 +106,27 @@ private lemma compare_squares (hε : 0 < ε) (he : ε < 1 / 4)
       have hm : 4 * G * K ≤ (G + K)^2 := by nlinarith [sq_nonneg (G - K)]
       gcongr
 
+/-- Convert the cost and prime bounds for any positive height prefactor. -/
+theorem compare_saving_with_factor {F : ℝ} (hf : 0 < F) (hκ : 0 < κ) (hε : 0 < ε) (he : ε < 1 / 4)
+    (hc : κ^2 * F < 4 * (2 - ε)^2 * (1 - ε))
+    (hx : 0 < X) (hl : 0 < log X) (hG : (1 - ε) * X < G * log X)
+    (hn : (1 - ε) * X ≤ n * (log X)^2) (hk : ε * n ≤ K) (hK : 0 < K)
+    (hj : log (log X) - log (F * ε * (1 - ε)) ≤ ε * log X)
+    (hH : 0 < H) (hlog : 2 ≤ log H) (hB : H ≤ F * X * K * log X) :
+    κ * √H / log H < G + K := by
+  let B := F * X * K * log X
+  have hb := hH.trans_le hB
+  have hlB : 0 < log B := by linarith [log_le_log hH hB]
+  have hg : 0 < G := pos_of_mul_pos_left
+    (lt_trans (mul_pos (by linarith : 0 < 1 - ε) hx) hG) hl.le
+  have he₁ := height_log_lower hf hε he hx hl hn hk hb rfl hj
+  have hs := compare_squares hf he hc hx hl hG hK rfl he₁
+  rw [mul_div_assoc]
+  refine lt_of_le_of_lt (mul_le_mul_of_nonneg_left (correction_mono hH hlog hB) hκ.le) ?_
+  rw [← mul_div_assoc, div_lt_iff₀ hlB]
+  by_contra! h
+  exact (not_le_of_gt hs) (pow_le_pow_left₀ (by positivity) h _)
+
 /-- Convert the cost and prime bounds to the exceptional-triple constant. -/
 theorem compare_saving (hκ : 0 < κ) (hε : 0 < ε) (he : ε < 1 / 4)
     (hc : κ^2 * factor ε < 4 * (2 - ε)^2 * (1 - ε))
@@ -115,18 +134,7 @@ theorem compare_saving (hκ : 0 < κ) (hε : 0 < ε) (he : ε < 1 / 4)
     (hn : (1 - ε) * X ≤ n * (log X)^2) (hk : ε * n ≤ K) (hK : 0 < K)
     (hj : log (log X) - log (factor ε * ε * (1 - ε)) ≤ ε * log X)
     (hH : 0 < H) (hlog : 2 ≤ log H) (hB : H ≤ factor ε * X * K * log X) :
-    κ * √H / log H < G + K := by
-  let B := factor ε * X * K * log X
-  have hb := hH.trans_le hB
-  have hlB : 0 < log B := by linarith [log_le_log hH hB]
-  have hg : 0 < G := pos_of_mul_pos_left
-    (lt_trans (mul_pos (by linarith : 0 < 1 - ε) hx) hG) hl.le
-  have he₁ := height_log_lower hε he hx hl hn hk hb rfl hj
-  have hs := compare_squares hε he hc hx hl hG hK rfl he₁
-  rw [mul_div_assoc]
-  refine lt_of_le_of_lt (mul_le_mul_of_nonneg_left (correction_mono hH hlog hB) hκ.le) ?_
-  rw [← mul_div_assoc, div_lt_iff₀ hlB]
-  by_contra! h
-  exact (not_le_of_gt hs) (pow_le_pow_left₀ (by positivity) h _)
+    κ * √H / log H < G + K :=
+  compare_saving_with_factor (factor_pos hε) hκ hε he hc hx hl hG hn hk hK hj hH hlog hB
 
 end ExceptionalAbc

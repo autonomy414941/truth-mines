@@ -22,7 +22,7 @@ namespace ExceptionalAbc
 
 variable {κ ε X : ℝ}
 
-private lemma prime_card {S : Finset ℕ} (he : ε < 1 / 4) (hx : 2 < X)
+lemma prime_card {S : Finset ℕ} (he : ε < 1 / 4) (hx : 2 < X)
     (hp : ∀ p ∈ S, p.Prime ∧ 2 < p ∧ (p : ℝ) ≤ X)
     (hm : (1 - ε) * X < (∑ p ∈ S, (log X - log p)) * log X) :
     1 ≤ (#S : ℝ) ∧ (1 - ε) * X ≤ #S * (log X)^2 ∧ (#S : ℝ) ≤ X := by
