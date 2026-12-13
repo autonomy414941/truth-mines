@@ -1,5 +1,6 @@
 module
 
+public import TruthMines.Core.RadialDecay
 public import TruthMines.SphericalSlicing.NormalShift
 
 /-!
@@ -58,12 +59,7 @@ lemma smooth_far {r : ℝ} (hr : 0 < r) (hh : 0 ≤ h) (hm : Measurable f)
   rw [he, show 2 * (h/a) = 2 * √(k:ℝ) * (h/r) by unfold a; field_simp] at H
   exact H
 
-def cap (n : ℕ) (ε r : ℝ) := ((1+(r/ε)^2)^n)⁻¹
-
-lemma cap_nonneg (n : ℕ) (ε r : ℝ) : 0 ≤ cap n ε r := by unfold cap; positivity
-
-lemma cap_le_one (n : ℕ) (ε r : ℝ) : cap n ε r ≤ 1 :=
-  inv_le_one_of_one_le₀ (one_le_pow₀ (le_add_of_nonneg_right (sq_nonneg _)))
+export TruthMines.Core.RadialDecay (cap cap_nonneg cap_le_one)
 
 def capCost (n : ℕ) := (8 * (2*(n:ℝ)+1))^n
 
