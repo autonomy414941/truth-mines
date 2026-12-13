@@ -64,6 +64,19 @@ lemma place_dist (v : Space d) (hL : 0 < L) {x : Space d} (hx : ‖x‖ ≤ 1) :
   rw [place,dist_eq_norm,add_sub_cancel_right,norm_smul,Real.norm_of_nonneg hL.le]
   exact mul_le_of_le_one_right hL.le hx
 
+lemma placed_dist (v : Space d) (hL : 0 < L) (x y : Space d) :
+    dist (place v L x) (place v L y) = L * dist x y := by
+  rw [place,place,dist_add_right,dist_smul₀,Real.norm_of_nonneg hL.le]
+
+lemma copy_separated {v w : Space d} {R : ℝ} (hL : 0 < L) (hR : 0 < R)
+    {x y : Space d} (hx : ‖x‖ ≤ 1) (hy : ‖y‖ ≤ 1)
+    (hl : 4 * L ≤ dist v w) (hr : 4 * R ≤ dist v w) :
+    L ≤ dist (place v L x) (place w R y) := by
+  have ha := dist_triangle v (place v L x) w
+  rw [dist_comm v (place v L x)] at ha
+  have hb := dist_triangle (place v L x) (place w R y) w
+  linarith [place_dist v hL hx,place_dist w hR hy]
+
 def mixture (c : ℕ → Space d) (M : ℕ → Law d) (N : ℕ) (q t : ℝ) :=
   adjust (layers (fun i => copy (c i) (side d N) (M i)) q N) t
 

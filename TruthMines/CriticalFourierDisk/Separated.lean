@@ -84,13 +84,10 @@ lemma away (C : Cells c N) (H : Pattern U p (pitch b N) N) (hi : i < N)
     linarith [C.away i hi]
   by_cases hij : i = j
   · subst j
-    rw [place,place,dist_add_right,dist_smul₀,Real.norm_of_nonneg hL.le,distance,mul_left_comm]
+    rw [placed_dist _ hL,distance,mul_left_comm]
     exact mul_le_mul_of_nonneg_left ((H.placed i hi).apart u hu v hv) hL.le
-  have hr := place_dist (c j) hL (H.right j hj v hv)
-  have ha := dist_triangle (c i) (place (c i) (side d N) u) (c j)
-  rw [dist_comm (c i) (place (c i) (side d N) u)] at ha
-  have hb := dist_triangle (place (c i) (side d N) u) (place (c j) (side d N) v) (c j)
-  linarith [C.apart i hi j hj hij]
+  exact he.trans (copy_separated hL hL (H.left i hi u hu) (H.right j hj v hv)
+    (C.apart i hi j hj hij) (C.apart i hi j hj hij))
 
 end Examples
 

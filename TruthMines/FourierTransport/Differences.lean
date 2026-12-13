@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.FourierTransport.Boxes
+public import TruthMines.FourierTransport.Alignment
 
 /-!
 # Finite differences with geometrically increasing steps
@@ -46,13 +47,13 @@ lemma next_order (P : Pair d) (v ξ : Space d) :
 variable (d : ℕ) [NeZero d]
 
 theorem differences (hh : 0 < h) (k : ℕ) :
-    ∃ P : Pair d, Good P h (fun _ => 2^(k+1) * h) ∧
+    ∃ P : Pair d, Aligned P h ∧ Good P h (fun _ => 2^(k+1) * h) ∧
       ∀ ξ, ‖P.diff ξ‖ ≤ (2^(k+1) * h * ‖ξ‖)^(k+1) := by
   induction k with
   | zero =>
     let v := step (fun _ => h) (0:Fin d)
     have hv : ‖v‖ = h := by simp [v,step,abs_of_pos hh]
-    refine ⟨⟨atom 0,atom v⟩,⟨?_,?_,?_⟩,?_⟩
+    refine ⟨⟨atom 0,atom v⟩,aligned_atom hv,⟨?_,?_,?_⟩,?_⟩
     · intro x hx i
       obtain rfl : x = 0 := hx
       simp
@@ -75,14 +76,14 @@ theorem differences (hh : 0 < h) (k : ℕ) :
     rw [hv]
     nlinarith [norm_nonneg ξ]
   | succ k ih =>
-    obtain ⟨P,hP,hF⟩ := ih
+    obtain ⟨P,hm,hP,hF⟩ := ih
     let R : ℝ := 2^(k+1) * h
     let b : Fin d → ℝ := fun _ => R
     let i : Fin d := 0
     have hr : 0 < R := by unfold R; positivity
     have he : 2^(k+1+1)*h = 2*R := by unfold R; rw [pow_succ]; ring
     rw [he]
-    refine ⟨attach P P.flip (step b i), (hP.attach hP.flip hh.le i).mono ?_,?_⟩
+    refine ⟨attach P P.flip (step b i),hm.attach hm.flip _, (hP.attach hP.flip hh.le i).mono ?_,?_⟩
     · intro j
       change expand b i j ≤ 2*R
       unfold expand b

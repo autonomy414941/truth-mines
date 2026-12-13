@@ -22,7 +22,6 @@ open TruthMines.CramerWold
 open TruthMines.Core.TransportDual TruthMines.WeakSlicing TruthMines.FourierTransport
 open Finset
 
-
 namespace Budget
 
 variable {a b x y r : ℝ} {M : Budget a b}

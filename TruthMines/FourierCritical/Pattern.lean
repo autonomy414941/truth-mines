@@ -64,8 +64,7 @@ lemma physical_pos (i : ℕ) : 0 < radius i * r i := mul_pos (radius_pos' _) (h.
 lemma separation_le {i : ℕ} (hi : i < N) :
     Sharp.spacing d ⌈p⌉₊ * (radius i * r i) ≤ radius i := by
   have he : Sharp.spacing d ⌈p⌉₊ ≤ 1 :=
-    (le_mul_of_one_le_left (Sharp.spacing_pos d ⌈p⌉₊).le (one_le_pow₀ (by norm_num))).trans
-      (Sharp.spacing_small d ⌈p⌉₊)
+    Sharp.spacing_le d ⌈p⌉₊
   exact (mul_le_of_le_one_left (h.physical_pos i).le he).trans
     (mul_le_of_le_one_right (radius_pos' _).le (h.bound i hi))
 

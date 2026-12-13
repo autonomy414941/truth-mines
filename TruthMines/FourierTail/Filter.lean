@@ -22,7 +22,6 @@ open TruthMines.CramerWold
 open TruthMines.Core.TransportDual TruthMines.WeakSlicing TruthMines.FourierTransport
 open Finset
 
-
 variable {d : ℕ} {a b D r B : ℝ} {M : Budget a b}
   {μ ν : Measure (Space d)} [IsProbabilityMeasure μ] [IsProbabilityMeasure ν]
 
