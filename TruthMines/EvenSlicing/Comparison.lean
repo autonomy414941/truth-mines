@@ -45,7 +45,7 @@ lemma observed_cost (V : Submodule ℝ (Space d)) {f : Test d} {K : ℝ} (hK : 0
     ((projected_int μ ν V).const_mul _) fun g =>
       projected_test μ ν V g (by fun_prop) hK (h g)
 
-private lemma integrated_bound (u v : C(Disk d, ℝ)) {F : Disk d → ℝ} (hc : Continuous F)
+lemma integrated_bound (u v : C(Disk d, ℝ)) {F : Disk d → ℝ} (hc : Continuous F)
     {r B : ℝ} (h : (∫ x, F x ∂μ) - (∫ x, F x ∂ν) ≤ B)
     (hl : ∀ x, u x - r ≤ F x) (hu : ∀ x, F x ≤ v x + r) :
     (∫ x, u x ∂μ) - (∫ x, v x ∂ν) ≤ B + 2 * r := by

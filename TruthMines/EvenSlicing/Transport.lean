@@ -50,24 +50,29 @@ lemma projected_int (V : Submodule ℝ (Space d)) :
   rw [Real.norm_eq_abs, abs_of_nonneg (projected_nonneg ..)]
   exact cost_le μ ν (by fun_prop) (fun _ _ => disk_diam ..)
 
-lemma normalize (p : Potentials (Disk d) (power (m+1))) :
-    ∃ E : Envelope d m,
-      payoff μ ν id p = (∫ x, E.u x ∂μ) - ∫ x, E.v x ∂ν := by
+lemma normalize_cost (m : ℕ) (P : Gauge) (u v : C(Disk d, ℝ))
+    (hf : ∀ x y, u x + v y ≤ P.cost (dist x y)) :
+    ∃ E : Envelope d m P,
+      (∫ x, u x ∂μ) + (∫ x, v x ∂ν) = (∫ x, E.u x ∂μ) - ∫ x, E.v x ∂ν := by
   obtain ⟨b,_,h⟩ := isCompact_univ.exists_isMaxOn (disk_nonempty d)
-    p.right.continuous.continuousOn
-  have hf (x y : Disk d) : p.left x + p.right y ≤ dist x y ^ (m+1) := p.feasible x y
-  let E : Envelope d m := {
-    u := ⟨fun x => p.left x + p.right b, by fun_prop⟩
-    v := ⟨fun y => p.right b - p.right y, by fun_prop⟩
+    v.continuous.continuousOn
+  let E : Envelope d m P := {
+    u := ⟨fun x => u x + v b, by fun_prop⟩
+    v := ⟨fun y => v b - v y, by fun_prop⟩
     feasible := fun x y => by simp only [ContinuousMap.coe_mk]; linarith [hf x y]
-    top := fun x => (hf x b).trans (pow_le_pow_left₀ dist_nonneg (disk_diam ..) _)
+    top := fun x => (hf x b).trans (P.mono dist_nonneg (disk_diam ..))
     bot := fun y => sub_nonneg.mpr (h (mem_univ y)) }
   refine ⟨E,?_⟩
-  simp only [payoff, id_eq, E, ContinuousMap.coe_mk]
-  rw [integral_add (compact_int p.left.continuous) (integrable_const _),
-    integral_sub (integrable_const _) (compact_int p.right.continuous)]
+  simp only [E, ContinuousMap.coe_mk]
+  rw [integral_add (compact_int u.continuous) (integrable_const _),
+    integral_sub (integrable_const _) (compact_int v.continuous)]
   simp only [integral_const,probReal_univ,one_smul]
   ring
+
+lemma normalize (p : Potentials (Disk d) (power (m+1))) :
+    ∃ E : Envelope d m,
+      payoff μ ν id p = (∫ x, E.u x ∂μ) - ∫ x, E.v x ∂ν :=
+  normalize_cost μ ν m (monomial m) p.left p.right p.feasible
 
 lemma projected_test (V : Submodule ℝ (Space d)) (g : Orth d)
     {f : Disk d → ℝ} (hf : Continuous f) {K : ℝ} (hK : 0 < K)

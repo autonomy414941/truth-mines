@@ -79,13 +79,8 @@ lemma near_gap {N i : ℕ} (hi : i ≤ N) {x : Space d} (a : A.Near E N i x) :
     (by unfold factorLength; linarith [scale_step i]) _
 
 lemma large_gap {N i : ℕ} (hi : i < N) {x : Space d} (h : A.weight E N i x ≠ 0) :
-    (8*scale (i+1))^(2*j+1) ≤ E.gap x := by
-  by_contra! hc
-  apply (A.weight_witness E hi.le h).1
-  rw [show 8 * scale (i+1) = 2 * (4 * scale (i+1)) by ring] at hc
-  apply A.quiet E hi (scale_pos _) (mul_nonneg (by norm_num) (scale_pos _).le) hc.le
-  rw [dist_self]
-  linarith [scale_anti (by omega : i+1 ≤ i+2),scale_pos (i+1)]
+    (8*scale (i+1))^(2*j+1) ≤ E.gap x :=
+  A.averages.large_gap E hi h
 
 end Slice
 
