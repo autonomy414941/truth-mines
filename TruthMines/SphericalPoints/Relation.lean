@@ -16,7 +16,7 @@ namespace SphericalPoints
 variable {K : Type*} [Field K] [CharZero K] {s : Signature}
 variable {A : Slot → K} {F : Slot → K[X]}
 
-def Relation (s : Signature) (A x : Slot → K) : Prop :=
+def Relation {R : Type*} [CommRing R] (s : Signature) (A x : Slot → R) : Prop :=
   A .a*x .a^s.p .a + A .b*x .b^s.p .b + A .c*x .c^s.p .c = 0
 
 def coords (s : Signature) (F : Slot → K[X]) (u : K × K) (i : Slot) :=
@@ -25,8 +25,7 @@ def coords (s : Signature) (F : Slot → K[X]) (u : K × K) (i : Slot) :=
 def slopes (s : Signature) (F : Slot → K[X]) (u v : K × K) (i : Slot) :=
   eval 0 (derivative (change s F u v i)) / (s.n i : K)
 
-omit [CharZero K] in
-lemma tangent_relation {x y : Slot → K} (h : Tangent s A x y) : Relation s A x := by
+lemma tangent_relation {R : Type*} [CommRing R] {A x y : Slot → R} (h : Tangent s A x y) : Relation s A x := by
   have he (i : Slot) : A i*x i^s.p i = x i*cross x y i := by
     rw [h, Gradient, mul_left_comm, ← pow_succ', Nat.sub_add_cancel (s.ppos i)]
   rw [Relation, he, he, he]
