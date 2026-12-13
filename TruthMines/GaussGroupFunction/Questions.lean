@@ -26,6 +26,12 @@ remaining open frontier questions surrounding the group-theoretical Gauss functi
 * `EvenNonabelianSimpleGaussFunGeThree` (**proved**): every finite group containing an
   even-order non-abelian simple subgroup (in particular every even-order finite non-abelian
   simple group) satisfies `3 ≤ gaussFun G`.
+* `SupersolvableAbelianOddSylowGaussFunLtThreeClassification` (**proved**): complete `↔`
+  Problem 7.2 classification (`gaussFun G < 3 ↔ IsBelowThreeGroup G`) and value-set inclusion
+  into `{1, 2} ∪ {3 - 2 ^ (-k) | k ≥ 1}` below `3` for all finite supersolvable groups with
+  abelian odd Sylow subgroups (and in particular all finite supersolvable groups whose odd part
+  of `|G|` is cube-free), together with converse verification that all four Problem 7.2 families
+  are supersolvable with abelian odd Sylow subgroups.
 
 ## Open next questions
 * `AllFiniteGroupsGaussFunLtThreeClassification`: complete classification of all finite groups
@@ -177,6 +183,37 @@ def EvenNonabelianSimpleGaussFunGeThree : Prop :=
 theorem evenNonabelianSimpleGaussFunGeThree_proved : EvenNonabelianSimpleGaussFunGeThree :=
   ⟨fun _ _ _ T _ _ hnonab heven => even_simple_subgroup_ge_three T hnonab heven,
    fun _ _ _ _ hnonab heven => even_nonabelian_simple_ge_three hnonab heven⟩
+
+/-- Complete Problem 7.2 and Conjecture 7.1 (`< 3`) classification for finite supersolvable
+groups with abelian odd Sylow subgroups (and in particular all finite supersolvable groups whose
+odd part of `|G|` is cube-free), together with converse verification that all four Problem 7.2
+families are supersolvable with abelian odd Sylow subgroups (so combining the value-inclusion
+conjunct with `Z_1`, `witness_gaussFun_eq_two`, and `witness_abelian_gaussFun_eq_three_sub_inv_two_pow`
+gives exact image `{1, 2} ∪ {3 - 2 ^ (-k) | k ≥ 1}` below `3` on this class). -/
+@[open_question, search_keys "2611.36760" "group-theoretical Gauss function"
+  "gauss-group-function-lean"]
+def SupersolvableAbelianOddSylowGaussFunLtThreeClassification : Prop :=
+  (∀ (G : Type) [Group G] [Fintype G], IsSupersolvable G →
+    (∀ (p : ℕ) [Fact p.Prime], Odd p → ∀ Q : Sylow p G, IsMulCommutative Q) →
+      (gaussFun G < 3 ↔ IsBelowThreeGroup G) ∧
+      (gaussFun G < 3 →
+        gaussFun G = 1 ∨ gaussFun G = 2 ∨ ∃ k ≥ 1, gaussFun G = 3 - 1 / (2 : ℚ) ^ k)) ∧
+  (∀ (G : Type) [Group G] [Fintype G], IsSupersolvable G →
+    (∀ p : ℕ, p.Prime → Odd p → ¬ p ^ 3 ∣ Fintype.card G) →
+      (gaussFun G < 3 ↔ IsBelowThreeGroup G)) ∧
+  (∀ (G : Type) [Group G] [Fintype G],
+    (IsSupersolvable G ∧
+      (∀ (p : ℕ) [Fact p.Prime], Odd p → ∀ Q : Sylow p G, IsMulCommutative Q) ∧
+      gaussFun G < 3) ↔ IsBelowThreeGroup G)
+
+/-- Proof of `SupersolvableAbelianOddSylowGaussFunLtThreeClassification`. -/
+theorem supersolvableAbelianOddSylowGaussFunLtThreeClassification_proved :
+    SupersolvableAbelianOddSylowGaussFunLtThreeClassification :=
+  ⟨fun _ _ _ hG hAb =>
+     ⟨supersolvable_abelianOddSylow_gaussFun_lt_three_classification hG hAb,
+      supersolvable_abelianOddSylow_gaussFun_values_below_three hG hAb⟩,
+   fun _ _ _ hG hCF => supersolvable_cubeFreeOdd_gaussFun_lt_three_classification hG hCF,
+   fun _ _ _ => supersolvable_and_abelianOddSylow_and_gaussFun_lt_three_characterization⟩
 
 /-! ## Open next questions -/
 
