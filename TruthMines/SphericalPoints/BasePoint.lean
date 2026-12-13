@@ -1,3 +1,4 @@
+import TruthMines.SphericalPoints.Frame
 import TruthMines.SphericalPoints.Orders
 
 /-!
@@ -59,22 +60,7 @@ theorem no_base [Infinite K] (h : Identities s A F) (ha : ∀ i, A i ≠ 0)
     ¬∀ i, hom (s.n i) (F i) u = 0 := by
   intro hz
   apply (h.reframe hu).at_zero ha _ (fun i => (slice_zero _ _ _ _).trans (hz i))
-  intro i hi
-  let x := (v.2,-u.2)
-  let y := (-v.1,u.1)
-  have hx : act u v x = (1,0) := by
-    ext <;> simp only [act,x]
-    · rw [← hu]; unfold det; ring
-    · ring
-  have hy : act u v y = (0,1) := by
-    ext <;> simp only [act,y]
-    · ring
-    · rw [← hu]; unfold det; ring
-  have hh := congrFun (change_act s F u v x y) i
-  rw [hx,hy,h.change_base] at hh
-  apply hf i
-  rw [← hh, change, hi]
-  simp [slice]
+  exact h.change_ne hf hu
 
 end Identities
 
