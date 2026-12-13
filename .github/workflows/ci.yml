@@ -17,8 +17,8 @@ on:
 permissions: {}
 
 concurrency:
-  group: ci-${{ (github.event_name == 'pull_request' && format('pr-{0}', github.event.pull_request.number)) || (github.event_name == 'push' && format('push-{0}', github.sha)) || format('dispatch-{0}', inputs.pr_number || github.run_id) }}
-  cancel-in-progress: ${{ github.event_name != 'push' }}
+  group: ci-${{ (github.event_name == 'pull_request' && (github.event.pull_request.draft && format('pr-{0}-draft-{1}', github.event.pull_request.number, github.run_id) || format('pr-{0}', github.event.pull_request.number))) || (github.event_name == 'push' && format('push-{0}', github.sha)) || format('dispatch-{0}', inputs.pr_number || github.run_id) }}
+  cancel-in-progress: ${{ github.event_name != 'push' && !(github.event_name == 'pull_request' && github.event.pull_request.draft) }}
 
 jobs:
   static-checks:
@@ -42,6 +42,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
+          filter: blob:none
           persist-credentials: false
 
       - name: Set up Python
@@ -145,9 +146,11 @@ jobs:
 
           lean_tools = {"tools/verify_lean.py", "tools/audit_env.lean", "tools/test_tools.py"}
           changed_lean = [p for p in acmr_paths if p.endswith(".lean") and p != "lakefile.lean" and not p.startswith("tools/") and os.path.isfile(p)]
+          run_certificates = any(p.startswith("certificates/") for p in all_paths)
           flags = {
               "has_acmr": bool(acmr_paths),
-              "install_verifier_deps": any(p.startswith("experiments/") or p == "tools/verifier-requirements.txt" for p in acmr_paths),
+              "run_certificates": run_certificates,
+              "install_verifier_deps": run_certificates or any(p.startswith("experiments/") or p == "tools/verifier-requirements.txt" for p in acmr_paths),
               "run_tools_tests": any(p.startswith("tools/") for p in all_paths),
               # frontier/notes/*.md is already checked by audit_curated.py --strict inside check_submission.py.
               "run_frontier_tests": any(p.startswith("frontier/") and not (p.startswith("frontier/notes/") and p.endswith(".md")) for p in all_paths),
@@ -184,6 +187,12 @@ jobs:
           BASE_SHA: ${{ steps.resolve.outputs.base_sha }}
         run: python3 -E -B -O tools/check_submission.py --diff "$BASE_SHA" --run-verifiers --verifier-timeout 60
 
+      - name: Verify changed certificate families
+        if: steps.classify.outputs.run_certificates == 'true'
+        env:
+          BASE_SHA: ${{ steps.resolve.outputs.base_sha }}
+        run: python3 -E -B -O tools/verify_certificates.py --diff "$BASE_SHA" --tier standard
+
       - name: Check open-question records
         run: python3 -E -B tools/check_records.py
 
@@ -219,11 +228,7 @@ jobs:
     permissions:
       contents: read
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          fetch-depth: 0
-          persist-credentials: false
+      - *checkout
 
       - name: Resolve target commit
         id: resolve
@@ -421,6 +426,42 @@ jobs:
       - name: Run real-Lean verifier unit tests
         if: needs.static-checks.outputs.run_real_lean_tool_tests == 'true'
         run: python3 -B -m unittest discover -s tools -p 'test_*.py' -v
+
+  ci-gate:
+    name: CI Gate
+    needs: [static-checks, lean-verify]
+    if: always() && !cancelled() && (github.event_name != 'pull_request' || !github.event.pull_request.draft)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - name: Verify required CI results
+        env:
+          STATIC_RESULT: ${{ needs.static-checks.result }}
+          RUN_LEAN: ${{ needs.static-checks.outputs.run_lean }}
+          LEAN_RESULT: ${{ needs.lean-verify.result }}
+        run: |
+          set -euo pipefail
+          echo "static-checks=${STATIC_RESULT} run_lean=${RUN_LEAN} lean-verify=${LEAN_RESULT}"
+          if [ "$STATIC_RESULT" != "success" ]; then
+            echo "ERROR: static-checks did not succeed (${STATIC_RESULT})."
+            exit 1
+          fi
+          if [ "$RUN_LEAN" = "true" ]; then
+            if [ "$LEAN_RESULT" != "success" ]; then
+              echo "ERROR: lean-verify was required (run_lean=true) but ended with '${LEAN_RESULT}'."
+              exit 1
+            fi
+          elif [ "$RUN_LEAN" = "false" ]; then
+            if [ "$LEAN_RESULT" != "skipped" ] && [ "$LEAN_RESULT" != "success" ]; then
+              echo "ERROR: unexpected lean-verify result '${LEAN_RESULT}'."
+              exit 1
+            fi
+          else
+            echo "ERROR: unexpected run_lean output '${RUN_LEAN}' (expected 'true' or 'false')."
+            exit 1
+          fi
+          echo "CI Gate passed."
 
   warm-lean:
     name: Warm shared Lean dependencies
