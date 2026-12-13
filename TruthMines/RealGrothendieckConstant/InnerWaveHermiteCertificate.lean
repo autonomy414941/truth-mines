@@ -17,7 +17,9 @@ certificates through `InnerWaveStageFastEngine` to prove
 -/
 
 set_option autoImplicit false
+set_option linter.unusedSimpArgs false
 set_option maxRecDepth 200000
+set_option maxHeartbeats 1600000
 set_option exponentiation.threshold 20000
 
 open scoped BigOperators Real

@@ -19,7 +19,7 @@ Connects the pure-kernel SWAR certificates in `OuterHermiteFundamentalChecker`,
 set_option autoImplicit false
 set_option linter.unusedSimpArgs false
 set_option maxRecDepth 200000
-set_option maxHeartbeats 400000
+set_option maxHeartbeats 1600000
 
 open scoped BigOperators Real
 
