@@ -1,8 +1,5 @@
 import Mathlib.Analysis.Real.Pi.Bounds
-import TruthMines.RadoDiskCovering.Defs
-import TruthMines.RadoDiskCovering.ConflictGraph
-import TruthMines.RadoDiskCovering.VoronoiShell
-import TruthMines.RadoDiskCovering.LatticeCounting
+import TruthMines.Core.RadoBallCovering
 import TruthMines.RadoBallCovering.Defs
 import TruthMines.RadoBallCovering.QuaternionRotation
 import TruthMines.RadoBallCovering.FCCLattice
@@ -36,7 +33,7 @@ noncomputable section
 namespace TruthMines.RadoBallCovering
 
 open MeasureTheory Set Finset Function
-open TruthMines.RadoDiskCovering
+open TruthMines.RadoCovering
   (unionClosedBalls voronoiCell mem_voronoiCell_iff dist_le_of_mem_voronoiCell
     measurableSet_voronoiCell pairwise_disjoint_voronoiCell iUnion_voronoiCell_eq
     exists_indep_card_add_edges_ge intVec fundCell measurableSet_fundCell
@@ -733,7 +730,7 @@ theorem unitBallCoveringRatio_3_of_spacing {s : ℝ} (hs3 : 3 < s) (hs4 : s < 4)
     -- Convert to `ℝ` (finite volumes!) to rearrange cleanly.
     refine ⟨Ymax, hYmax_sub, hYmax_disj, ?_⟩
     have hU_ne_top : volume (unionClosedBalls X 1) ≠ ⊤ :=
-      (TruthMines.RadoDiskCovering.volume_unionClosedBalls_lt_top X 1).ne
+      (TruthMines.RadoCovering.volume_unionClosedBalls_lt_top X 1).ne
     have hYvol : volume (unionClosedBalls Ymax 1) =
         (Ymax.card : ENNReal) * ENNReal.ofReal (4 / 3 * Real.pi) := by
       rw [volume_unionClosedBalls_pairwiseDisjoint Ymax hYmax_disj, volume_closedBall_three_one]

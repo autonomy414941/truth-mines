@@ -5,7 +5,6 @@ import Mathlib.MeasureTheory.Measure.Haar.Basic
 import Mathlib.MeasureTheory.Measure.Lebesgue.VolumeOfBalls
 import Mathlib.MeasureTheory.Integral.Prod
 import Mathlib.Topology.Instances.Matrix
-import TruthMines.RadoBallCovering.Defs
 
 /-!
 # Orthogonal Group Haar Averaging and Exact Spherical-Cap Identity in `ℝ^d`

@@ -25,8 +25,7 @@ set_option autoImplicit false
 
 namespace TruthMines.RadoLatticeCovering
 
-open TruthMines.RadoDiskCovering (intVec)
-open TruthMines.RadoBallCovering (UnitBallCoveringRatio radoUnitBallConstant)
+open TruthMines.RadoCovering (intVec UnitBallCoveringRatio radoUnitBallConstant)
 
 /-! ## Settling the existing 4D `#frontier` question -/
 

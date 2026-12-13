@@ -32,7 +32,7 @@ set_option autoImplicit false
 
 namespace TruthMines.WellCoveredProductPowers
 
-open TruthMines.WellCoveredCartesianSquares
+open TruthMines.WellCoveredGraphs
 
 /-! ## Settled questions -/
 

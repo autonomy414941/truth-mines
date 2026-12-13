@@ -1,6 +1,6 @@
 import TruthMines.BorsukLowDimension.EquilateralCylinderCoverCertificate
 import TruthMines.BorsukLowDimension.SimplePolytopeCert
-import TruthMines.RadoBallCovering.QuaternionRotation
+import TruthMines.Core.QuaternionRotation
 
 /-!
 # Five-Part Borsuk Cover of the Equilateral 3-Contact Cylinder `H₃(1/3) ∩ {|v| ≤ 43/100}`
@@ -27,7 +27,7 @@ set_option autoImplicit false
 
 namespace TruthMines.BorsukLowDimension
 
-open TruthMines.RadoBallCovering (mk4 mk4_0 mk4_1 mk4_2 mk4_3 norm_sq_eq_four)
+open TruthMines.QuaternionRotation (mk4 mk4_0 mk4_1 mk4_2 mk4_3 norm_sq_eq_four)
 open TruthMines.BorsukLowDimension.SimplePolytopeCert
 open TruthMines.BorsukLowDimension.EquilateralCylinderCoverCertificate
 

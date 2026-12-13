@@ -1,4 +1,4 @@
-import TruthMines.RadoBallCovering.QuaternionRotation
+import TruthMines.Core.QuaternionRotation
 
 /-!
 # The two contact triangles at equality in the planar Jung bound
@@ -27,7 +27,7 @@ set_option autoImplicit false
 namespace TruthMines.BorsukLowDimension.DoubleTriangleSectors
 
 open Set
-open TruthMines.RadoBallCovering (mk4 mk4_0 mk4_1 mk4_2 mk4_3)
+open TruthMines.QuaternionRotation (mk4 mk4_0 mk4_1 mk4_2 mk4_3)
 
 private abbrev E := EuclideanSpace ℝ (Fin 4)
 
