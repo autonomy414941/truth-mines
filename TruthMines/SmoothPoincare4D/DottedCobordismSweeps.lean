@@ -1213,6 +1213,483 @@ theorem global_four_polygon_valued_laurent_no_poles
     · exact hno_poles.2.2.2.2.2
   exact hmin_ne hmin_zero_res
 
+/-- Monic Eisenstein-type root-extraction polynomial `X^q - π ∈ R[X]` adjoining a `q`-th root of a
+uniformizer `π` to realize rational Newton slopes `p / q` over an ordinary `ℤ`-valued DVR. -/
+def ramifiedPoly (R : Type*) [CommRing R] (π : R) (q : ℕ) : R[X] :=
+  Polynomial.X ^ q - Polynomial.C π
+
+theorem ramifiedPoly_monic_and_degree {R : Type*} [CommRing R] [Nontrivial R]
+    (π : R) {q : ℕ} (hq : 1 ≤ q) :
+    (ramifiedPoly R π q).Monic ∧
+      (ramifiedPoly R π q).natDegree = q ∧
+      (ramifiedPoly R π q).degree = (q : WithBot ℕ) := by
+  have hcq : (ramifiedPoly R π q).coeff q = 1 := by
+    unfold ramifiedPoly
+    rw [Polynomial.coeff_sub, Polynomial.coeff_X_pow,
+      Polynomial.coeff_C_of_ne_zero (by omega), sub_zero]
+    simp
+  have hgt : ∀ k : ℕ, q < k → (ramifiedPoly R π q).coeff k = 0 := by
+    intro k hk
+    have hne : k ≠ q := by omega
+    unfold ramifiedPoly
+    rw [Polynomial.coeff_sub, Polynomial.coeff_X_pow,
+      Polynomial.coeff_C_of_ne_zero (by omega), sub_zero]
+    simp [hne]
+  have hle : (ramifiedPoly R π q).natDegree ≤ q :=
+    Polynomial.natDegree_le_iff_coeff_eq_zero.mpr hgt
+  have hge : q ≤ (ramifiedPoly R π q).natDegree :=
+    Polynomial.le_natDegree_of_ne_zero (by rw [hcq]; exact one_ne_zero)
+  have hnd : (ramifiedPoly R π q).natDegree = q := le_antisymm hle hge
+  have hmon : (ramifiedPoly R π q).Monic := by
+    rw [Polynomial.Monic, Polynomial.leadingCoeff, hnd, hcq]
+  have hdeg : (ramifiedPoly R π q).degree = (q : WithBot ℕ) := by
+    rw [Polynomial.degree_eq_natDegree hmon.ne_zero, hnd]
+  exact ⟨hmon, hnd, hdeg⟩
+
+/-- Explicit rank-`q` ramified uniformizer extension `R[ϖ] / (ϖ^q - π)` over any commutative ring
+`R`. -/
+abbrev RamifiedUniformizerExt (R : Type*) [CommRing R] (π : R) (q : ℕ) : Type _ :=
+  R[X] ⧸ Ideal.span ({ramifiedPoly R π q} : Set R[X])
+
+/-- Base embedding `R →+* R[ϖ] / (ϖ^q - π)`. -/
+def ramifiedOfBase (R : Type*) [CommRing R] (π : R) (q : ℕ) :
+    R →+* RamifiedUniformizerExt R π q :=
+  (Ideal.Quotient.mk _).comp Polynomial.C
+
+/-- Extracted `q`-th root uniformizer `ϖ ∈ R[ϖ] / (ϖ^q - π)`. -/
+def ramifiedVarpi (R : Type*) [CommRing R] (π : R) (q : ℕ) :
+    RamifiedUniformizerExt R π q :=
+  Ideal.Quotient.mk _ Polynomial.X
+
+theorem ramifiedVarpi_pow_eq {R : Type*} [CommRing R] (π : R) (q : ℕ) :
+    (ramifiedVarpi R π q) ^ q = ramifiedOfBase R π q π := by
+  have hmem : ramifiedPoly R π q ∈ Ideal.span ({ramifiedPoly R π q} : Set R[X]) :=
+    Ideal.subset_span (Set.mem_singleton _)
+  have hzero : Ideal.Quotient.mk (Ideal.span ({ramifiedPoly R π q} : Set R[X]))
+      (ramifiedPoly R π q) = 0 :=
+    Ideal.Quotient.eq_zero_iff_mem.mpr hmem
+  unfold ramifiedPoly at hzero
+  rw [map_sub, map_pow] at hzero
+  exact sub_eq_zero.mp hzero
+
+/-- Strict injectivity of `R →+* R[ϖ] / (ϖ^q - π)` for every `q ≥ 1`. -/
+theorem ramifiedOfBase_injective {R : Type*} [CommRing R] [Nontrivial R]
+    (π : R) {q : ℕ} (hq : 1 ≤ q) :
+    Function.Injective (ramifiedOfBase R π q) := by
+  obtain ⟨hmon, _, hdeg⟩ := ramifiedPoly_monic_and_degree π hq
+  intro r₁ r₂ hr
+  have hsub : Ideal.Quotient.mk (Ideal.span ({ramifiedPoly R π q} : Set R[X]))
+      (Polynomial.C (r₁ - r₂)) = 0 := by
+    rw [map_sub, map_sub]
+    change ramifiedOfBase R π q r₁ - ramifiedOfBase R π q r₂ = 0
+    rw [hr, sub_self]
+  have hdvd : ramifiedPoly R π q ∣ Polynomial.C (r₁ - r₂) :=
+    Ideal.mem_span_singleton.mp (Ideal.Quotient.eq_zero_iff_mem.mp hsub)
+  have hrem0 : Polynomial.C (r₁ - r₂) %ₘ ramifiedPoly R π q = 0 :=
+    (Polynomial.modByMonic_eq_zero_iff_dvd hmon).mpr hdvd
+  have hrem_self : Polynomial.C (r₁ - r₂) %ₘ ramifiedPoly R π q = Polynomial.C (r₁ - r₂) := by
+    refine (Polynomial.div_modByMonic_unique 0 (Polynomial.C (r₁ - r₂)) hmon ⟨?_, ?_⟩).2
+    · simp
+    · rw [hdeg]
+      have h0q : ((0 : ℕ) : WithBot ℕ) < (q : WithBot ℕ) :=
+        WithBot.coe_lt_coe.mpr (Nat.lt_of_lt_of_le Nat.zero_lt_one hq)
+      exact lt_of_le_of_lt Polynomial.degree_C_le h0q
+  have hC0 : Polynomial.C (r₁ - r₂) = 0 := hrem_self.symm.trans hrem0
+  have hc := congrArg (fun p : R[X] => p.coeff 0) hC0
+  simp only [Polynomial.coeff_C_zero, Polynomial.coeff_zero] at hc
+  exact sub_eq_zero.mp hc
+
+/-- Functorial ring homomorphism `V[ϖ]/(ϖ^q - πV) →+* K[ϖ]/(ϖ^q - ι πV)` induced by `ι : V →+* K`. -/
+def ramifiedMapExt {V K : Type*} [CommRing V] [CommRing K] (ι : V →+* K)
+    (πV : V) (q : ℕ) :
+    RamifiedUniformizerExt V πV q →+* RamifiedUniformizerExt K (ι πV) q :=
+  Ideal.Quotient.lift (Ideal.span ({ramifiedPoly V πV q} : Set V[X]))
+    ((Ideal.Quotient.mk (Ideal.span ({ramifiedPoly K (ι πV) q} : Set K[X]))).comp
+      (Polynomial.mapRingHom ι))
+    (fun p hp => by
+      obtain ⟨g, rfl⟩ := Ideal.mem_span_singleton.mp hp
+      simp only [RingHom.comp_apply, map_mul]
+      have hpoly : Polynomial.mapRingHom ι (ramifiedPoly V πV q) = ramifiedPoly K (ι πV) q := by
+        simp [ramifiedPoly]
+      rw [hpoly]
+      have hz : Ideal.Quotient.mk (Ideal.span ({ramifiedPoly K (ι πV) q} : Set K[X]))
+          (ramifiedPoly K (ι πV) q) = 0 :=
+        Ideal.Quotient.eq_zero_iff_mem.mpr (Ideal.subset_span (Set.mem_singleton _))
+      rw [hz, zero_mul])
+
+/-- When `ι : V →+* K` is injective and `q ≥ 1`, `ramifiedMapExt ι πV q` is injective. -/
+theorem ramifiedMapExt_injective {V K : Type*} [CommRing V] [Nontrivial V]
+    [CommRing K] {ι : V →+* K} (hι : Function.Injective ι) (πV : V) {q : ℕ} (hq : 1 ≤ q) :
+    Function.Injective (ramifiedMapExt ι πV q) := by
+  have : Nontrivial K :=
+    ⟨⟨0, 1, fun h => zero_ne_one (hι ((map_zero ι).trans (h.trans (map_one ι).symm)))⟩⟩
+  obtain ⟨hmonV, _, hdegV⟩ := ramifiedPoly_monic_and_degree πV hq
+  obtain ⟨hmonK, _, hdegK⟩ := ramifiedPoly_monic_and_degree (ι πV) hq
+  have hker : ∀ x : RamifiedUniformizerExt V πV q, ramifiedMapExt ι πV q x = 0 → x = 0 := by
+    intro x hx
+    obtain ⟨f, rfl⟩ := Ideal.Quotient.mk_surjective x
+    have hmk0 : Ideal.Quotient.mk (Ideal.span ({ramifiedPoly K (ι πV) q} : Set K[X]))
+        (Polynomial.map ι f) = 0 := hx
+    have hdvdK : ramifiedPoly K (ι πV) q ∣ Polynomial.map ι f :=
+      Ideal.mem_span_singleton.mp (Ideal.Quotient.eq_zero_iff_mem.mp hmk0)
+    have hremK0 : Polynomial.map ι f %ₘ ramifiedPoly K (ι πV) q = 0 :=
+      (Polynomial.modByMonic_eq_zero_iff_dvd hmonK).mpr hdvdK
+    have hmap_rem : Polynomial.map ι f %ₘ ramifiedPoly K (ι πV) q =
+        Polynomial.map ι (f %ₘ ramifiedPoly V πV q) := by
+      refine (Polynomial.div_modByMonic_unique
+        (Polynomial.map ι (f /ₘ ramifiedPoly V πV q))
+        (Polynomial.map ι (f %ₘ ramifiedPoly V πV q)) hmonK ⟨?_, ?_⟩).2
+      · have hdiv := Polynomial.modByMonic_add_div f (ramifiedPoly V πV q)
+        have hm := congrArg (Polynomial.map ι) hdiv
+        have hpoly : Polynomial.map ι (ramifiedPoly V πV q) = ramifiedPoly K (ι πV) q := by
+          simp [ramifiedPoly]
+        simpa only [Polynomial.map_add, Polynomial.map_mul, hpoly] using hm
+      · rw [hdegK]
+        exact lt_of_le_of_lt Polynomial.degree_map_le
+          (hdegV ▸ Polynomial.degree_modByMonic_lt f hmonV)
+    have hremV0 : f %ₘ ramifiedPoly V πV q = 0 :=
+      Polynomial.map_injective ι hι
+        ((hmap_rem.symm.trans hremK0).trans (Polynomial.map_zero ι).symm)
+    have hdvdV : ramifiedPoly V πV q ∣ f :=
+      (Polynomial.modByMonic_eq_zero_iff_dvd hmonV).mp hremV0
+    exact Ideal.Quotient.eq_zero_iff_mem.mpr (Ideal.mem_span_singleton.mpr hdvdV)
+  intro x y hxy
+  have h0 : ramifiedMapExt ι πV q (x - y) = 0 := by rw [map_sub, hxy, sub_self]
+  exact sub_eq_zero.mp (hker (x - y) h0)
+
+/-- Whenever `π` is invertible in `K`, the extracted `q`-th root `ϖ` (`q ≥ 1`) is an explicit unit
+in `RamifiedUniformizerExt K π q` satisfying `ϖ^q = ofBase π`. -/
+def ramifiedVarpiUnit {K : Type*} [CommRing K] (πK : Kˣ) {q : ℕ} (hq : 1 ≤ q) :
+    (RamifiedUniformizerExt K (↑πK) q)ˣ where
+  val := ramifiedVarpi K (↑πK) q
+  inv := ramifiedOfBase K (↑πK) q (↑(πK⁻¹)) * (ramifiedVarpi K (↑πK) q) ^ (q - 1)
+  val_inv := by
+    have hsub : 1 + (q - 1) = q := by omega
+    calc
+      ramifiedVarpi K (↑πK) q *
+          (ramifiedOfBase K (↑πK) q (↑(πK⁻¹)) * (ramifiedVarpi K (↑πK) q) ^ (q - 1))
+        = ramifiedOfBase K (↑πK) q (↑(πK⁻¹)) *
+            ((ramifiedVarpi K (↑πK) q) ^ 1 * (ramifiedVarpi K (↑πK) q) ^ (q - 1)) := by
+          rw [pow_one]; ring
+      _ = ramifiedOfBase K (↑πK) q (↑(πK⁻¹)) * (ramifiedVarpi K (↑πK) q) ^ q := by
+          rw [← pow_add, hsub]
+      _ = ramifiedOfBase K (↑πK) q (↑(πK⁻¹) * ↑πK) := by
+          rw [ramifiedVarpi_pow_eq, map_mul]
+      _ = 1 := by rw [← Units.val_mul, inv_mul_cancel, Units.val_one, map_one]
+  inv_val := by
+    have hsub : (q - 1) + 1 = q := by omega
+    calc
+      (ramifiedOfBase K (↑πK) q (↑(πK⁻¹)) * (ramifiedVarpi K (↑πK) q) ^ (q - 1)) *
+          ramifiedVarpi K (↑πK) q
+        = ramifiedOfBase K (↑πK) q (↑(πK⁻¹)) *
+            ((ramifiedVarpi K (↑πK) q) ^ (q - 1) * (ramifiedVarpi K (↑πK) q) ^ 1) := by
+          rw [pow_one, mul_assoc]
+      _ = ramifiedOfBase K (↑πK) q (↑(πK⁻¹)) * (ramifiedVarpi K (↑πK) q) ^ q := by
+          rw [← pow_add, hsub]
+      _ = ramifiedOfBase K (↑πK) q (↑(πK⁻¹) * ↑πK) := by
+          rw [ramifiedVarpi_pow_eq, map_mul]
+      _ = 1 := by rw [← Units.val_mul, inv_mul_cancel, Units.val_one, map_one]
+
+/-- Canonical residue extension `V[ϖ] / (ϖ^q - πV) →+* L` (`q ≥ 1`) sending `ϖ ↦ 0` and
+restricting to `res : V →+* L` on `V` whenever `res πV = 0` (leaving the residue field `L`
+unchanged!). -/
+def ramifiedResidueLift {V L : Type*} [CommRing V] [CommRing L]
+    (res : V →+* L) {πV : V} (hres_pi : res πV = 0) {q : ℕ} (hq : 1 ≤ q) :
+    RamifiedUniformizerExt V πV q →+* L :=
+  Ideal.Quotient.lift (Ideal.span ({ramifiedPoly V πV q} : Set V[X]))
+    (Polynomial.eval₂RingHom res 0)
+    (fun p hp => by
+      obtain ⟨g, rfl⟩ := Ideal.mem_span_singleton.mp hp
+      rw [map_mul]
+      have hz : Polynomial.eval₂RingHom res 0 (ramifiedPoly V πV q) = 0 := by
+        unfold ramifiedPoly
+        simp [zero_pow (by omega : q ≠ 0), hres_pi]
+      rw [hz, zero_mul])
+
+/-- Standard `ℤ`-valued discrete valuation bridge `(V ↪ K, πV, res : V →+* L, ord : K → ℤ)`
+requiring **no pre-existing fractional-slope uniformizers** in `K`: every nonzero `x ∈ K` factors
+as `πK^(ord x) * ι u` with `u ∈ V` and `res u ≠ 0`. -/
+structure IntDVRBridge (K V L : Type*) [CommRing K] [CommRing V] [Field L] where
+  ι : V →+* K
+  ι_injective : Function.Injective ι
+  res : V →+* L
+  πV : V
+  res_πV : res πV = 0
+  πK : Kˣ
+  val_πK : (↑πK : K) = ι πV
+  ord : K → ℤ
+  factor_unit : ∀ {x : K}, x ≠ 0 →
+    ∃ u : V, x = (↑(πK ^ (ord x)) : K) * ι u ∧ res u ≠ 0
+
+/-- **Unramified `ℤ`-Valued DVR Four-Polygon Laurent Pole Elimination (Discharging Fractional
+Slopes Constructively)**:
+over any standard `ℤ`-valued discrete valuation bridge `IntDVRBridge K V L` (with *no* rational-slope
+uniformizers assumed in `K`), for any six Laurent series `g₀, ..., g₅ ∈ K⟦ℤ⟧` satisfying Bar `03`
+and Bar `12` `FrickeEq9`, `ℤ`-nonnegative valuations on `m ≥ 0`, strictly positive `ℤ`-valuations
+`1 ≤ ord` on any negative-order pole terms, and 4-variable `F`-algebraic independence of
+`(res(c₀ 0), ..., res(c₀ 3))`, constructing `RamifiedUniformizerExt K (↑πK) kMin` at the exact
+minimizing pole denominator `q = kMin ≥ 1` eliminates all poles in `K` itself
+(`∀ j : Fin 6, ∀ m < 0, (g j).coeff m = 0`). -/
+theorem int_dvr_four_polygon_laurent_no_poles
+    {F K V L : Type*} [Field F] [CharZero F] [CommRing K] [CommRing V]
+    [Field L] [Algebra F L]
+    (D : IntDVRBridge K V L)
+    (g : Fin 6 → HahnSeries ℤ K)
+    (c₀ : Fin 6 → V)
+    (hbar03 : FrickeEq9 (g 0) (g 1) (g 0) (g 4))
+    (hbar12 : FrickeEq9 (g 2) (g 3) (g 1) (g 5))
+    (hc₀ : ∀ j : Fin 6, D.ι (c₀ j) = (g j).coeff 0)
+    (hnonneg : ∀ (j : Fin 6) (m : ℤ), 0 ≤ m → (g j).coeff m ≠ 0 → 0 ≤ D.ord ((g j).coeff m))
+    (hpole_pos : ∀ (j : Fin 6) (k : ℕ), 1 ≤ k →
+      (g j).coeff (-(k : ℤ)) ≠ 0 → 1 ≤ D.ord ((g j).coeff (-(k : ℤ))))
+    (hind4 : AlgebraicIndependent F
+      ![D.res (c₀ 0), D.res (c₀ 1), D.res (c₀ 2), D.res (c₀ 3)]) :
+    ∀ (j : Fin 6) (m : ℤ), m < 0 → (g j).coeff m = 0 := by
+  classical
+  have : Nontrivial V :=
+    ⟨⟨0, 1, fun h => zero_ne_one ((map_zero D.res).symm.trans ((congrArg D.res h).trans (map_one D.res)))⟩⟩
+  have : Nontrivial K :=
+    ⟨⟨0, 1, fun h => zero_ne_one (D.ι_injective ((map_zero D.ι).trans (h.trans (map_one D.ι).symm)))⟩⟩
+  intro j₀ m₀ hm₀_neg
+  by_contra hm₀_ne
+  let k₀ : ℕ := (-m₀).toNat
+  have hk₀_ge : 1 ≤ k₀ := by omega
+  have hm₀_eq : m₀ = -(k₀ : ℤ) := by omega
+  have hk₀_ne : (g j₀).coeff (-(k₀ : ℤ)) ≠ 0 := by rwa [← hm₀_eq]
+  let Kmax : ℕ := Finset.univ.sup (fun j : Fin 6 => (-(g j).order).toNat)
+  have hk_bound : ∀ (j : Fin 6) (k : ℕ), (g j).coeff (-(k : ℤ)) ≠ 0 → k ≤ Kmax := by
+    intro j k hne
+    have hord_le : (g j).order ≤ -(k : ℤ) := HahnSeries.order_le_of_coeff_ne_zero hne
+    have hk_le_j : k ≤ (-(g j).order).toNat := by omega
+    exact le_trans hk_le_j (Finset.le_sup (f := fun i : Fin 6 => (-(g i).order).toNat)
+      (Finset.mem_univ j))
+  let S : Finset (Fin 6 × ℕ) :=
+    (Finset.univ ×ˢ Finset.range (Kmax + 1)).filter
+      (fun p => 1 ≤ p.2 ∧ (g p.1).coeff (-(p.2 : ℤ)) ≠ 0)
+  have hmem₀ : (j₀, k₀) ∈ S := by
+    refine Finset.mem_filter.mpr
+      ⟨Finset.mem_product.mpr ⟨Finset.mem_univ _, ?_⟩, hk₀_ge, hk₀_ne⟩
+    rw [Finset.mem_range]
+    exact Nat.lt_succ_of_le (hk_bound j₀ k₀ hk₀_ne)
+  obtain ⟨pMin, β, hpMin, hβ, hslopes, hmin_zero, hpos_shift⟩ :=
+    exists_newton_slope_minimizer S ⟨(j₀, k₀), hmem₀⟩
+      (fun p => p.2)
+      (fun p => (D.ord ((g p.1).coeff (-(p.2 : ℤ))) : ℚ))
+      (fun p hp => (Finset.mem_filter.mp hp).2.1)
+      (fun p hp => by
+        have h1 := hpole_pos p.1 p.2 (Finset.mem_filter.mp hp).2.1 (Finset.mem_filter.mp hp).2.2
+        exact_mod_cast lt_of_lt_of_le Int.zero_lt_one h1)
+  let q : ℕ := pMin.2
+  have hq : 1 ≤ q := (Finset.mem_filter.mp hpMin).2.1
+  let pNum : ℤ := D.ord ((g pMin.1).coeff (-(q : ℤ)))
+  have hpNum_pos : 1 ≤ pNum :=
+    hpole_pos pMin.1 q hq (Finset.mem_filter.mp hpMin).2.2
+  have hβ_eq : (q : ℚ) * β = (pNum : ℚ) := by
+    change (pMin.2 : ℚ) * β = (D.ord ((g pMin.1).coeff (-(pMin.2 : ℤ))) : ℚ)
+    linarith [hmin_zero]
+  let Vq := RamifiedUniformizerExt V D.πV q
+  let Kq := RamifiedUniformizerExt K (D.ι D.πV) q
+  let ιq : Vq →+* Kq := ramifiedMapExt D.ι D.πV q
+  have hιq_inj : Function.Injective ιq := ramifiedMapExt_injective D.ι_injective D.πV hq
+  let resq : Vq →+* L := ramifiedResidueLift D.res D.res_πV hq
+  let ofK : K →+* Kq := ramifiedOfBase K (D.ι D.πV) q
+  let πKq_unit : Kˣ := Units.copy D.πK (D.ι D.πV) D.val_πK.symm _ rfl
+  let ϖ₁ : Kqˣ := ramifiedVarpiUnit πKq_unit hq
+  let ϖ : Kqˣ := ϖ₁ ^ pNum
+  have hϖ₁_q : ϖ₁ ^ (q : ℤ) = Units.map ofK.toMonoidHom πKq_unit := by
+    apply Units.ext
+    change (ramifiedVarpi K (D.ι D.πV) q) ^ q = ofK (D.ι D.πV)
+    exact ramifiedVarpi_pow_eq (D.ι D.πV) q
+  have hιq_base : ∀ v : V, ιq (ramifiedOfBase V D.πV q v) = ofK (D.ι v) := by
+    intro v
+    dsimp only [ιq, ofK, ramifiedMapExt, ramifiedOfBase, RingHom.comp_apply]
+    rw [Ideal.Quotient.lift_mk]
+    simp
+  have hιq_varpi : ιq (ramifiedVarpi V D.πV q) = (↑ϖ₁ : Kq) := by
+    dsimp only [ιq, ϖ₁, πKq_unit, ramifiedVarpiUnit, ramifiedMapExt, ramifiedVarpi]
+    rw [Ideal.Quotient.lift_mk]
+    simp; rfl
+  let gq : Fin 6 → HahnSeries ℤ Kq := fun j => hahnMapRingHom ofK (g j)
+  have hmem_all : ∀ (j : Fin 6) (n : ℤ),
+      ∃ r : Vq, ιq r = (rescaleLaurentRingHom ϖ (gq j)).coeff n ∧
+        (0 < n → resq r = 0) ∧
+        (n = 0 → r = ramifiedOfBase V D.πV q (c₀ j)) ∧
+        (j = pMin.1 ∧ n = -(q : ℤ) → resq r ≠ 0) := by
+    intro j n
+    by_cases hn0 : n = 0
+    · subst hn0
+      refine ⟨ramifiedOfBase V D.πV q (c₀ j), ?_, fun h => absurd h (lt_irrefl 0),
+        fun _ => rfl, ?_⟩
+      · change ιq (ramifiedOfBase V D.πV q (c₀ j)) =
+          (↑(ϖ ^ (0 : ℤ)) : Kq) * ofK ((g j).coeff 0)
+        rw [zpow_zero, Units.val_one, one_mul, ← hc₀ j]
+        exact hιq_base (c₀ j)
+      · rintro ⟨_, h0eq⟩
+        omega
+    · by_cases hx0 : (g j).coeff n = 0
+      · refine ⟨0, ?_, fun _ => map_zero resq, fun h => absurd h hn0, ?_⟩
+        · change ιq 0 = (↑(ϖ ^ n) : Kq) * ofK ((g j).coeff n)
+          rw [map_zero, hx0, map_zero, mul_zero]
+        · rintro ⟨rfl, rfl⟩
+          exact absurd hx0 (Finset.mem_filter.mp hpMin).2.2
+      · obtain ⟨u, hu_eq, hu_res⟩ := D.factor_unit hx0
+        let E : ℤ := (q : ℤ) * D.ord ((g j).coeff n) + n * pNum
+        have hE_rat : (E : ℚ) =
+            (q : ℚ) * ((D.ord ((g j).coeff n) : ℚ) + (n : ℚ) * β) := by
+          dsimp only [E]
+          push_cast
+          rw [← hβ_eq]
+          ring
+        have hE_nonneg : 0 ≤ E := by
+          have hq_pos : (0 : ℚ) < (q : ℚ) := by exact_mod_cast (by omega : 0 < q)
+          have hsum_nonneg : 0 ≤ (D.ord ((g j).coeff n) : ℚ) + (n : ℚ) * β := by
+            by_cases hnpos : 0 < n
+            · let mNat : ℕ := n.toNat
+              have hmNat_ge : 1 ≤ mNat := by omega
+              have hmNat_eq : (mNat : ℚ) = (n : ℚ) := by
+                have : (mNat : ℤ) = n := by omega
+                exact_mod_cast this
+              rw [← hmNat_eq]
+              exact le_of_lt (hpos_shift mNat (D.ord ((g j).coeff n) : ℚ) hmNat_ge
+                (by exact_mod_cast hnonneg j n (le_of_lt hnpos) hx0))
+            · have hnneg : n < 0 := lt_of_le_of_ne (le_of_not_gt hnpos) hn0
+              let k : ℕ := (-n).toNat
+              have hk_ge : 1 ≤ k := by omega
+              have hn_eq : n = -(k : ℤ) := by omega
+              have hjk_mem : (j, k) ∈ S := by
+                have hx_neg : (g j).coeff (-(k : ℤ)) ≠ 0 := by rwa [← hn_eq]
+                refine Finset.mem_filter.mpr
+                  ⟨Finset.mem_product.mpr ⟨Finset.mem_univ _, ?_⟩, hk_ge, hx_neg⟩
+                rw [Finset.mem_range]
+                exact Nat.lt_succ_of_le (hk_bound j k hx_neg)
+              have hs := hslopes (j, k) hjk_mem
+              dsimp only at hs
+              rw [hn_eq]
+              push_cast
+              linarith
+          have hEq_nonneg : (0 : ℚ) ≤ (E : ℚ) := by
+            rw [hE_rat]
+            exact mul_nonneg (le_of_lt hq_pos) hsum_nonneg
+          exact_mod_cast hEq_nonneg
+        let eNat : ℕ := E.toNat
+        have heNat_eq : (eNat : ℤ) = E := Int.toNat_of_nonneg hE_nonneg
+        let r : Vq := (ramifiedVarpi V D.πV q) ^ eNat * ramifiedOfBase V D.πV q u
+        refine ⟨r, ?_, ?_, fun h => absurd h hn0, ?_⟩
+        · change ιq ((ramifiedVarpi V D.πV q) ^ eNat * ramifiedOfBase V D.πV q u) =
+            (↑(ϖ ^ n) : Kq) * ofK ((g j).coeff n)
+          have hmap_r : ιq ((ramifiedVarpi V D.πV q) ^ eNat * ramifiedOfBase V D.πV q u) =
+              (↑(ϖ₁ ^ (eNat : ℤ)) : Kq) * ofK (D.ι u) := by
+            rw [map_mul, map_pow, zpow_natCast, Units.val_pow_eq_pow_val, hιq_varpi, hιq_base]
+          rw [hmap_r, heNat_eq, hu_eq, map_mul]
+          have hpow_pi : ofK (↑(D.πK ^ D.ord ((g j).coeff n)) : K) =
+              (↑((ϖ₁ ^ (q : ℤ)) ^ D.ord ((g j).coeff n)) : Kq) := by
+            rw [hϖ₁_q]
+            have h1 : ofK (↑(D.πK ^ D.ord ((g j).coeff n)) : K) =
+                ((Units.map ofK.toMonoidHom (D.πK ^ D.ord ((g j).coeff n)) : Kqˣ) : Kq) := rfl
+            rw [h1, map_zpow]
+            have hunit_eq : Units.map ofK.toMonoidHom D.πK =
+                Units.map ofK.toMonoidHom πKq_unit := by
+              apply Units.ext
+              change ofK (↑D.πK) = ofK (D.ι D.πV)
+              rw [D.val_πK]
+            rw [hunit_eq]
+          have hexp_eq : (↑(ϖ ^ n) : Kq) *
+              (↑((ϖ₁ ^ (q : ℤ)) ^ D.ord ((g j).coeff n)) : Kq) =
+              (↑(ϖ₁ ^ E) : Kq) := by
+            dsimp only [ϖ, E]
+            rw [← zpow_mul, ← zpow_mul, ← Units.val_mul, ← zpow_add]
+            congr 2
+            ring
+          rw [hpow_pi, ← mul_assoc, hexp_eq]
+        · intro hnpos
+          have he_pos : 1 ≤ eNat := by
+            have h1 : 1 ≤ n := hnpos
+            have hord0 : 0 ≤ D.ord ((g j).coeff n) := hnonneg j n (le_of_lt hnpos) hx0
+            have hq0 : (0 : ℤ) ≤ (q : ℤ) := by omega
+            have hnp : 1 ≤ n * pNum := by nlinarith
+            have hqord : 0 ≤ (q : ℤ) * D.ord ((g j).coeff n) := mul_nonneg hq0 hord0
+            have hE1 : 1 ≤ E := by dsimp only [E]; linarith
+            omega
+          dsimp only [r]
+          rw [map_mul, map_pow]
+          have hres_varpi : resq (ramifiedVarpi V D.πV q) = 0 := by
+            change Polynomial.eval₂RingHom D.res 0 Polynomial.X = 0
+            simp
+          rw [hres_varpi, zero_pow (by omega : eNat ≠ 0), zero_mul]
+        · rintro ⟨rfl, rfl⟩
+          have hE0 : E = 0 := by
+            dsimp only [E, pNum]
+            ring
+          have he0 : eNat = 0 := by omega
+          dsimp only [r]
+          rw [he0, pow_zero, one_mul]
+          have hres_u : resq (ramifiedOfBase V D.πV q u) = D.res u := by
+            change Polynomial.eval₂RingHom D.res 0 (Polynomial.C u) = D.res u
+            simp
+          rw [hres_u]
+          exact hu_res
+  let f : Fin 6 → HahnSeries ℤ Vq := fun j =>
+    { coeff := fun n => Classical.choose (hmem_all j n)
+      isPWO_support' := (rescaleLaurentRingHom ϖ (gq j)).isPWO_support.mono (fun n hn => by
+        simp only [Function.mem_support, ne_eq] at hn ⊢
+        intro hzero
+        have hspec := (Classical.choose_spec (hmem_all j n)).1
+        exact hn (hιq_inj ((hspec.trans hzero).trans (map_zero ιq).symm))) }
+  have hf_map : ∀ j : Fin 6, hahnMapRingHom ιq (f j) = rescaleLaurentRingHom ϖ (gq j) := by
+    intro j; ext n; exact (Classical.choose_spec (hmem_all j n)).1
+  have pull_ιq : ∀ {x y z w : HahnSeries ℤ Vq},
+      FrickeEq9 (hahnMapRingHom ιq x) (hahnMapRingHom ιq y)
+        (hahnMapRingHom ιq z) (hahnMapRingHom ιq w) →
+      FrickeEq9 x y z w := by
+    intro x y z w hf
+    unfold FrickeEq9 at hf ⊢
+    dsimp only at hf ⊢
+    apply hahnMapRingHom_injective hιq_inj
+    simpa only [map_pow, map_add, map_sub, map_mul, map_ofNat] using hf
+  have hf_bar03 : FrickeEq9 (f 0) (f 1) (f 0) (f 4) := by
+    apply pull_ιq
+    rw [hf_map 0, hf_map 1, hf_map 4]
+    exact (hbar03.map (hahnMapRingHom ofK)).map (rescaleLaurentRingHom ϖ)
+  have hf_bar12 : FrickeEq9 (f 2) (f 3) (f 1) (f 5) := by
+    apply pull_ιq
+    rw [hf_map 2, hf_map 3, hf_map 1, hf_map 5]
+    exact (hbar12.map (hahnMapRingHom ofK)).map (rescaleLaurentRingHom ϖ)
+  have hf_pos : ∀ m : ℤ, 0 < m →
+      resq ((f 0).coeff m) = 0 ∧ resq ((f 1).coeff m) = 0 ∧ resq ((f 2).coeff m) = 0 ∧
+        resq ((f 3).coeff m) = 0 ∧ resq ((f 4).coeff m) = 0 ∧ resq ((f 5).coeff m) = 0 :=
+    fun m hm =>
+      ⟨(Classical.choose_spec (hmem_all 0 m)).2.1 hm,
+       (Classical.choose_spec (hmem_all 1 m)).2.1 hm,
+       (Classical.choose_spec (hmem_all 2 m)).2.1 hm,
+       (Classical.choose_spec (hmem_all 3 m)).2.1 hm,
+       (Classical.choose_spec (hmem_all 4 m)).2.1 hm,
+       (Classical.choose_spec (hmem_all 5 m)).2.1 hm⟩
+  have hf_c0 : ∀ j : Fin 6, resq ((f j).coeff 0) = D.res (c₀ j) := by
+    intro j
+    have hfj0 : (f j).coeff 0 = ramifiedOfBase V D.πV q (c₀ j) :=
+      (Classical.choose_spec (hmem_all j 0)).2.2.1 rfl
+    rw [hfj0]
+    change Polynomial.eval₂RingHom D.res 0 (Polynomial.C (c₀ j)) = D.res (c₀ j)
+    simp
+  have hf_ind4 : AlgebraicIndependent F
+      ![resq ((f 0).coeff 0), resq ((f 1).coeff 0),
+        resq ((f 2).coeff 0), resq ((f 3).coeff 0)] := by
+    simpa only [hf_c0 0, hf_c0 1, hf_c0 2, hf_c0 3] using hind4
+  have hno_poles :=
+    global_four_polygon_rescaled_laurent_no_poles resq hf_bar03 hf_bar12 hf_pos hf_ind4 q hq
+  have hmin_ne : resq ((f pMin.1).coeff (-(q : ℤ))) ≠ 0 :=
+    (Classical.choose_spec (hmem_all pMin.1 (-(q : ℤ)))).2.2.2 ⟨rfl, rfl⟩
+  have hmin_zero_res : resq ((f pMin.1).coeff (-(q : ℤ))) = 0 := by
+    rcases pMin with ⟨jMin, kMin⟩
+    fin_cases jMin
+    · exact hno_poles.1
+    · exact hno_poles.2.1
+    · exact hno_poles.2.2.1
+    · exact hno_poles.2.2.2.1
+    · exact hno_poles.2.2.2.2.1
+    · exact hno_poles.2.2.2.2.2
+  exact hmin_ne hmin_zero_res
+
 end LaurentPoleRescaling
 
 end TruthMines.SmoothPoincare4D

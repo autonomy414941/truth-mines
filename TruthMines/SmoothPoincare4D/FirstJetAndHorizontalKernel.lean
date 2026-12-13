@@ -367,6 +367,23 @@ theorem global_three_bar_pin_cuffWeightNorms_ne_zero.{u} (F : Type u) [Field F]
   exact @cuffWeightNorm_ne_zero_of_transcendental F L _ fL algFL (t i)
     (@transcendental_of_algebraicIndependent (Fin 4) F L _ fL.toCommRing algFL t hind i) a ha
 
+/-- **Explicit Quotient-Typed Cuff Torus-Weight Non-Vanishing on `GlobalThreeBarGeneric F ⧸ M`**:
+for every maximal ideal `M` of `GlobalThreeBarGeneric F` (`(16 : F) ≠ 0`), every canonical polygon
+residue trace `t i = globalThreeBarQuotientTrace F M i` (`i : Fin 4`) satisfies
+`aeval (t i) (cuffWeightNorm a) ≠ 0` in `GlobalThreeBarGeneric F ⧸ M` for all `a ≥ 1`. -/
+theorem global_three_bar_quotient_cuffWeightNorms_ne_zero.{u} (F : Type u) [Field F]
+    (h16 : (16 : F) ≠ 0) (M : Ideal (GlobalThreeBarGeneric F)) (hM : M.IsMaximal)
+    (i : Fin 4) {a : ℕ} (ha : 1 ≤ a) :
+    @Polynomial.aeval F (GlobalThreeBarGeneric F ⧸ M) _ _ (globalThreeBarQuotientAlgebra F M)
+      (globalThreeBarQuotientTrace F M i) (cuffWeightNorm (R := F) a) ≠ 0 := by
+  have hind := (global_three_bar_quotient_pin F h16 M hM).1
+  let fL : Field (GlobalThreeBarGeneric F ⧸ M) := Ideal.Quotient.field M
+  let algFL : Algebra F (GlobalThreeBarGeneric F ⧸ M) := globalThreeBarQuotientAlgebra F M
+  exact @cuffWeightNorm_ne_zero_of_transcendental F (GlobalThreeBarGeneric F ⧸ M) _ fL algFL
+    (globalThreeBarQuotientTrace F M i)
+    (@transcendental_of_algebraicIndependent (Fin 4) F (GlobalThreeBarGeneric F ⧸ M) _ _
+      algFL (globalThreeBarQuotientTrace F M) hind i) a ha
+
 /-- **Non-Commutative `SL₂(ℤ)` Band Shear Decomposition on the `(-I = -1)` Eigenspace
 (`X-jets.tex` lines 1094–1112, Strictness of `S^* → S^#`)**:
 in any (not necessarily commutative) ring `E` admitting `half ∈ E` with `half + half = 1`, let

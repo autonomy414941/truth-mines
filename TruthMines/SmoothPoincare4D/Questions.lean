@@ -12,12 +12,13 @@ import TruthMines.SmoothPoincare4D.GlobalMatchingElimination
 import TruthMines.SmoothPoincare4D.DottedCobordismSweeps
 import TruthMines.SmoothPoincare4D.WidthZeroAndExactTriangle
 import TruthMines.SmoothPoincare4D.FirstJetAndHorizontalKernel
+import TruthMines.SmoothPoincare4D.ParameterIntegralityAndDiskIntegration
 
 /-!
 # Settled Theorems and Open Frontier Questions for the 4D Smooth Poincaré Conjecture Campaign
 
 Records the machine-checked algebraic, combinatorial, and conditional-invariant theorems of
-`TruthMines.SmoothPoincare4D` (Pillars I–VII) together with the flagship open frontier question
+`TruthMines.SmoothPoincare4D` (Pillars I–VIII) together with the flagship open frontier question
 (`SmoothPoincareConjecture4DQuestion`) bound directly to Mathlib's
 `ContinuousMap.HomotopyEquiv.NonemptyDiffeomorphSphere M 4`.
 
@@ -69,6 +70,14 @@ Scope separation between Lean-verified statements and remaining geometric bridge
   `((Fin m → Bool) → k) ≃ₗ[k] ker ∂` (`FirstJetAndHorizontalKernel.lean`). Instantiating the
   localized skein modules `S^* → S^#` and `W(K(p₁), K(p₂))` on smooth link cobordisms remains part
   of the unformalized geometric/categorical layer.
+* `MatchRingIntegralityConstantsAndPrismFiltrationAudit` (settled, Pillar VIII): knot-bar
+  commutator conic parameterizations (`X-param.tex` §3.3), exact non-square domain criterion for
+  quadratic double covers `QuadExt R 0 F`, rational-function quotient-derivative constants and
+  exact derivation constants `ker(D̃) = k` across geometrically integral double covers (discharging
+  hypothesis `hconst` of `horizontalKernelSignEquiv`, paired with a reducible-cover counterexample
+  when `F = r₀²`), all-order block lower-triangular jet Jacobian surjectivity, and simplicial prism
+  word-insertion injectivity & skeletal/bar filtration horizontal elimination
+  (`ParameterIntegralityAndDiskIntegration.lean`).
 * `SmoothPoincareConjecture4DQuestion` (open): the 4-dimensional smooth Poincaré conjecture
   `∀ (M : Type) [TopologicalSpace M] [T2Space M], NonemptyDiffeomorphSphere M 4`.
 -/
@@ -161,19 +170,25 @@ def GlobalThreeBarPinAndDegenerateRulingAudit : Prop :=
       (∀ u v : R,
         FrickeEq9 (0 : Polynomial R) (Polynomial.C v + Polynomial.X)
           (Polynomial.C (u ^ 2)) (Polynomial.C (2 + u - v) - Polynomial.X)) ∧
+      (∀ u v : R,
+        let P_a : Polynomial R := Polynomial.C v + Polynomial.X
+        let P_b : Polynomial R := Polynomial.C (2 + u - v) - Polynomial.X
+        FrickeEq9 P_a P_b (Polynomial.C (u ^ 2)) (P_a * P_b)) ∧
       (Polynomial.X : Polynomial R).natDegree = 1) ∧
   (∀ (F : Type) [Field F], (16 : F) ≠ 0 →
-    ∃ (L : Type) (_ : Field L) (_ : Algebra F L)
-      (t : Fin 4 → L) (P_ab03 P_ab12 P_ab45 : L),
-      AlgebraicIndependent F t ∧
-      FrickeEq9 (t 0) (t 1) (t 0) P_ab03 ∧
-      FrickeEq9 (t 2) (t 3) (t 1) P_ab12 ∧
-      FrickeEq9 (t 2) (t 0) (t 3) P_ab45 ∧
-      (∀ i : Fin 4, t i ≠ 0 ∧ t i * (t i - 4) ≠ 0) ∧
-      (∀ i₁ i₂ i₃ : Fin 4, pantsReducibilityPoly (t i₁) (t i₂) (t i₃) ≠ 0) ∧
-      barMatchingDiscriminant (t 0) (t 1) (t 0) ≠ 0 ∧
-      barMatchingDiscriminant (t 2) (t 3) (t 1) ≠ 0 ∧
-      barMatchingDiscriminant (t 2) (t 0) (t 3) ≠ 0)
+    ∀ (M : Ideal (GlobalThreeBarGeneric F)), M.IsMaximal →
+      let t := globalThreeBarQuotientTrace F M
+      @AlgebraicIndependent (Fin 4) F (GlobalThreeBarGeneric F ⧸ M) t _ _
+          (globalThreeBarQuotientAlgebra F M) ∧
+        (∃ P_ab03 P_ab12 P_ab45 : GlobalThreeBarGeneric F ⧸ M,
+          FrickeEq9 (t 0) (t 1) (t 0) P_ab03 ∧
+          FrickeEq9 (t 2) (t 3) (t 1) P_ab12 ∧
+          FrickeEq9 (t 2) (t 0) (t 3) P_ab45) ∧
+        (∀ i : Fin 4, t i ≠ 0 ∧ t i * (t i - 4) ≠ 0) ∧
+        (∀ i₁ i₂ i₃ : Fin 4, pantsReducibilityPoly (t i₁) (t i₂) (t i₃) ≠ 0) ∧
+        barMatchingDiscriminant (t 0) (t 1) (t 0) ≠ 0 ∧
+        barMatchingDiscriminant (t 2) (t 3) (t 1) ≠ 0 ∧
+        barMatchingDiscriminant (t 2) (t 0) (t 3) ≠ 0)
 
 theorem globalThreeBarPinAndDegenerateRulingAudit_proved :
     GlobalThreeBarPinAndDegenerateRulingAudit :=
@@ -181,8 +196,9 @@ theorem globalThreeBarPinAndDegenerateRulingAudit_proved :
     ⟨(bar03_parabolic_A1_ruling R).1,
      (bar03_zero_trace_A1_ruling R).1,
      fun u v => (bar12_rank2_zero_leg_A1_ruling R u v).1,
+     fun u v => (bar12_nondegenerate_etale_rank2_A1_ruling R u v).1,
      (bar03_parabolic_A1_ruling R).2.2⟩,
-   fun F _ h16 => exists_global_three_bar_pin_field F h16⟩
+   fun F _ h16 M hM => global_three_bar_quotient_pin F h16 M hM⟩
 
 /-- **Universal 6-Term Sweep Trace `PGL₂` Fricke Theorem, Monic Total-Residue Principal-Part
 Uniqueness, and Unrescaled Valued-Laurent Holomorphicity**
@@ -210,6 +226,16 @@ def UniversalSweepFrickeAndGlobalLaurentPoleElimination : Prop :=
     (∀ (j : Fin 6) (k : ℕ), 1 ≤ k →
       (g j).coeff (-(k : ℤ)) ≠ 0 → 0 < B.val ((g j).coeff (-(k : ℤ)))) →
     AlgebraicIndependent F ![B.π (c₀ 0), B.π (c₀ 1), B.π (c₀ 2), B.π (c₀ 3)] →
+    ∀ (j : Fin 6) (m : ℤ), m < 0 → (g j).coeff m = 0) ∧
+  (∀ (F K V L : Type) [Field F] [CharZero F] [CommRing K] [CommRing V] [Field L] [Algebra F L]
+    (D : IntDVRBridge K V L) (g : Fin 6 → HahnSeries ℤ K) (c₀ : Fin 6 → V),
+    FrickeEq9 (g 0) (g 1) (g 0) (g 4) →
+    FrickeEq9 (g 2) (g 3) (g 1) (g 5) →
+    (∀ j : Fin 6, D.ι (c₀ j) = (g j).coeff 0) →
+    (∀ (j : Fin 6) (m : ℤ), 0 ≤ m → (g j).coeff m ≠ 0 → 0 ≤ D.ord ((g j).coeff m)) →
+    (∀ (j : Fin 6) (k : ℕ), 1 ≤ k →
+      (g j).coeff (-(k : ℤ)) ≠ 0 → 1 ≤ D.ord ((g j).coeff (-(k : ℤ)))) →
+    AlgebraicIndependent F ![D.res (c₀ 0), D.res (c₀ 1), D.res (c₀ 2), D.res (c₀ 3)] →
     ∀ (j : Fin 6) (m : ℤ), m < 0 → (g j).coeff m = 0)
 
 theorem universalSweepFrickeAndGlobalLaurentPoleElimination_proved :
@@ -217,7 +243,9 @@ theorem universalSweepFrickeAndGlobalLaurentPoleElimination_proved :
   ⟨fun _ _ _ _ S a b => ⟨S.trace_comm a b, S.det_mul a b, S.paired_commutator_frickeEq9 a b⟩,
    fun _ _ _ hD _ _ _ hmom => principal_part_eq_of_totalResidue_mul_pow_eq hD hmom,
    fun _ _ _ _ _ _ _ _ _ _ B g c₀ h03 h12 hc₀ hnn hp hind =>
-     global_four_polygon_valued_laurent_no_poles B g c₀ h03 h12 hc₀ hnn hp hind⟩
+     global_four_polygon_valued_laurent_no_poles B g c₀ h03 h12 hc₀ hnn hp hind,
+   fun _ _ _ _ _ _ _ _ _ _ D g c₀ h03 h12 hc₀ hnn hp hind =>
+     int_dvr_four_polygon_laurent_no_poles D g c₀ h03 h12 hc₀ hnn hp hind⟩
 
 /-- **Mayer–Vietoris Homology Trivialization, Width-Zero Cofiber Vanishing, Seam-Slot Sign
 Centrality, and Core-Torus Polynomial Independence**
@@ -315,6 +343,47 @@ theorem firstJetHandleAndHorizontalProfileAudit_proved :
      horizontal_first_jet_pole_complete_removal dA dL hLeib hsinj hds hch m hhor,
    fun _ _ _ _ _ _ dA hconst m =>
      ⟨⟨horizontalKernelSignEquiv dA hconst m⟩, card_signProfiles_eq_two_pow m⟩⟩
+
+/-- **Matched Surface Conic/Double-Cover Geometric Integrality, Exact Derivation Constants
+`ker(∂|_{A^{0,0}}) = k`, All-Order Jet Jacobian Surjectivity, and Simplicial Prism Filtration
+Horizontal Elimination**
+(`ParameterIntegralityAndDiskIntegration.lean`, `X-param.tex` §3.3, `X-positive.tex` §10,
+`X-sew.tex` §11 & `X-close.tex` §12). -/
+@[open_question, search_keys "knot-bar conic parametrization" "quadratic double cover integrality"
+  "derivation constants ker = k" "all-order jet Jacobian" "simplicial prism word insertion"]
+def MatchRingIntegralityConstantsAndPrismFiltrationAudit : Prop :=
+  (∀ (R : Type) [CommRing R] [IsDomain R] (F : R),
+    (∀ w₁ w₂ : QuadExt R 0 F, w₁ * w₂ = 0 → w₁ = 0 ∨ w₂ = 0) ↔
+      (∀ a b : R, b ≠ 0 → a ^ 2 ≠ F * b ^ 2)) ∧
+  (∀ (K : Type) [Field K] [CharZero K] (f s : Polynomial K), s ≠ 0 →
+    (s * f.derivative = f * s.derivative ↔ ∃ c : K, f = Polynomial.C c * s)) ∧
+  (∀ (ι k R : Type) [Field k] [CommRing R] [IsDomain R] [Algebra k R]
+    (half : R) (F : Rˣ) (D : ι → (R →ₗ[k] R)),
+    (2 : R) * half = 1 →
+    (∀ (i : ι) (x y : R), D i (x * y) = D i x * y + x * D i y) →
+    (∀ r : R, (∀ i : ι, D i r = 0) ↔ ∃ c : k, algebraMap k R c = r) →
+    (∀ c : k, ∃ γ : k, γ ^ 2 = c) →
+    (∀ (b : R) (γ : k), b ^ 2 * (↑F : R) = algebraMap k R (γ ^ 2) → b = 0) →
+    ∀ w : QuadExt R 0 (↑F),
+      (∀ i : ι, quadCoverDerivation half F (D i) w = 0) ↔
+        ∃ c : k, @algebraMap k (QuadExt R 0 (↑F)) _ _ (quadCoverAlgebra k R (↑F)) c = w) ∧
+  (∀ (A W E : Type) [CommRing A] [AddCommGroup W] [AddCommGroup E] [Module A W] [Module A E]
+    (J₀ : W →ₗ[A] E) (R₀ : E →ₗ[A] W),
+    (∀ e : E, J₀ (R₀ e) = e) →
+    ∀ (L : ℕ → ℕ → (W →ₗ[A] E)) (N : ℕ),
+      Function.Surjective (blockLowerTriJetMap J₀ L N)) ∧
+  (∀ (r : ℕ), 1 ≤ r → ∀ (V : Type) [AddCommGroup V],
+    (∀ (n : ℕ) (v : V), 1 ≤ n → n • v = 0 → v = 0) →
+    Function.Injective (prismInsertionOp r V))
+
+theorem matchRingIntegralityConstantsAndPrismFiltrationAudit_proved :
+    MatchRingIntegralityConstantsAndPrismFiltrationAudit :=
+  ⟨fun _ _ _ F => quadCover_noZeroDivisors_iff_no_square_ratio F,
+   fun _ _ _ f s hs => ratFunc_quotient_derivative_eq_zero_iff f s hs,
+   fun _ _ _ _ _ _ _ _ F D h2 hLeib hRc hqc hnsq w =>
+     quadCover_joint_derivation_ker_eq_constants h2 F D hLeib hRc hqc hnsq w,
+   fun _ _ _ _ _ _ _ _ J₀ R₀ hR₀ L N => blockLowerTriJetMap_surjective J₀ R₀ hR₀ L N,
+   fun _ hr _ _ htf => prismInsertionOp_injective hr htf⟩
 
 /-- **The 4-Dimensional Smooth Poincaré Conjecture (SPC4)**:
 every Hausdorff topological 4-manifold `M` equipped with a `C^∞` smooth structure that is homotopy

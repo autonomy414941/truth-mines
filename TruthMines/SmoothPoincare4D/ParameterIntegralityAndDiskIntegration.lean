@@ -1,0 +1,1061 @@
+/-
+Copyright (c) 2026 Truth Mines. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+-/
+import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+import Mathlib.Algebra.MvPolynomial.PDeriv
+import Mathlib.Algebra.Polynomial.Derivative
+import Mathlib.Algebra.Polynomial.Div
+import Mathlib.Data.Finsupp.Basic
+import Mathlib.Data.Fintype.BigOperators
+import Mathlib.Tactic.Abel
+import Mathlib.Tactic.FinCases
+import Mathlib.Tactic.LinearCombination
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Ring
+import TruthMines.SmoothPoincare4D.FirstJetAndHorizontalKernel
+
+/-!
+# Matched Surface Geometric Integrality, Derivation Constants `ker(∂) = k`, and Disk Integration Bounds
+
+Formalizes Pillar VIII of the `TruthMines.SmoothPoincare4D` verification and gap-audit campaign,
+machine-checking the order-zero matched-surface geometry, all-order jet transversality, exact
+derivation-constant criterion `ker(∂|_{A^{0,0}}) = k` (discharging hypothesis `hconst` of
+`horizontalKernelSignEquiv`), and the spatial disk / four-holed page prism-filtration horizontal
+elimination theorems of OpenAI's December 4, 2026 preprints (*Exotic four-spheres detected by
+Khovanov homology*, `X-param.tex` §3.3, `X-positive.tex` §§10.1–10.2, `X-sew.tex` §§11.2–11.4,
+`X-close.tex` §§12.1–12.4, and *Gluing, sweep operators, and skein width in dimension four*,
+`F-integrate.tex` §1):
+
+1. **Knot-Bar Conic Parametrizations & Quadratic Double-Cover Domain Criterion (`X-param.tex` §3.3)**:
+   * Machine-checks `firstKnotBarConic_parametrization` and `secondKnotBarConic_parametrization`
+     (`X-param.tex` Proposition `prop:matched-pins`, Eq. `(eq:param-conics)`): for split meridian
+     eigenvalues `c = q + q⁻¹` and `C₀ = Q + Q⁻¹`, the multiplicative coordinates `(T, U) ∈ (Rˣ)²`
+     via `M(q)⁻¹ (T, b T⁻¹)^T` and `M(Q)⁻¹ (U, B U⁻¹)^T` satisfy
+     `x - 2 = h (x² + y² + c² - c x y - 4)` and `y - 2 = H' (X² + Y² + C₀² - C₀ X Y - 4)`
+     identically over every commutative ring.
+   * Proves `quadCover_noZeroDivisors_iff_no_square_ratio`: for any integral domain `R` and
+     discriminant polynomial `F ∈ R`, the Bar-`45` quadratic cover `QuadExt R 0 F` (`Z² = F`) has
+     no zero divisors (`IsDomain`) **if and only if** `F` is not a square in `FractionRing R`
+     (`∀ a b : R, b ≠ 0 → a² ≠ F b²`).
+
+2. **Exact Constants `ker(∂|_{A^{0,0}}) = k` on Localized Charts & Quadratic Double Covers, plus
+   All-Order Jet Jacobian Surjectivity (`X-positive.tex` Lemma `lem:positive-match`)**:
+   * Proves `mvPolynomial_joint_pderiv_eq_zero_iff_const` (`(∀ i, ∂_i P = 0) ↔ P ∈ k` in
+     `MvPolynomial ι k` over `[Field k] [CharZero k]`) and `ratFunc_quotient_derivative_eq_zero_iff`
+     (`s · f' = f · s' ↔ ∃ c ∈ K, f = C c · s` in `K[X]` over `[Field K] [CharZero K]`, via monic
+     Euclidean descent with zero UFD/gcd overhead).
+   * Constructs the unique `k`-derivation lift `quadCoverDerivation half F D` across any unbranched
+     quadratic double cover `QuadExt R 0 (↑F)` (`2 F ∈ Rˣ`), proves the Leibniz rule, and proves
+     `quadCover_joint_derivation_ker_eq_constants`: over a quadratically closed field `k` of
+     characteristic zero, if `(D_i)` has joint kernel `k` on `R` and `F` is geometrically
+     non-square (`b² F = γ² ⇒ b = 0`), then the joint kernel on `QuadExt R 0 (↑F)` is **strictly
+     `k`**, plugging directly into `horizontalKernelSignEquiv` (`quadCover_horizontalKernelSignEquiv`
+     of dimension `2^m`), paired with the sharpness counterexample
+     `reducible_quadCover_extra_horizontal_constant` when `F = r₀²`.
+   * Proves `blockLowerTriJetMap_surjective` and `blockLowerTriJetKerEquiv`: full row rank of the
+     order-zero matching Jacobian `J₀` propagates inductively to split surjectivity and free kernel
+     `((Fin (N + 1)) → ker J₀)` at every finite jet truncation order `N ∈ ℕ`.
+
+3. **Spatial Disk Integration Shift Audit, Simplicial Prism Word-Insertion Injectivity, and
+   Bar-Filtration Horizontal Survival (`F-integrate.tex` §1, `X-sew.tex` §§11.2–11.4,
+   `X-close.tex` §12.1)**:
+   * Verifies band-adjoint quantum-shift reversal, stacking additivity, and exact cancellation of
+     the product-cap shift `{-|p|/2}` against the 3-face coend pasting shift `{+|p|/2}`
+     (`spatial_disk_cap_pasting_shift_audit`).
+   * Formalizes the simplicial prism word-insertion operator `prismInsertionOp`
+     (`e_c ↦ ∑_{j=0}^{r-1} (c_j + 1) e_{c + e_j}`) of `X-sew.tex` Lemma `sew:elimination` and proves
+     strict injectivity `prismInsertionOp_injective` on `((Fin r → ℕ) →₀ V)` (`1 ≤ r`, torsion-free
+     `V`).
+   * Proves `skeletal_filtration_horizontal_in_vacuum` (`X-sew.tex` Theorem `sew:page`),
+     `normalized_bar_layer_delta_nonneg` (`X-close.tex` Theorem `sew:inj`), and
+     `filtered_positive_layers_horizontal_in_vacuum` (`X-close.tex` Lemma `sew:step`), establishing
+     that positive bar lengths add zero horizontal classes in `q ≤ 0`.
+-/
+
+open scoped Polynomial
+
+noncomputable section
+
+namespace TruthMines.SmoothPoincare4D
+
+/-! ## Section 1: Knot-Bar Conic Parametrizations and Double-Cover Domain Criterion -/
+
+section KnotBarConicsAndCoverDomain
+
+/-- **First Knot-Bar Commutator Conic Parametrization (`X-param.tex` Prop. `prop:matched-pins`,
+Eq. `(eq:param-conics)(1)`)**:
+for `c = q + q⁻¹`, center `(x₀, y₀) = (2 / (h (4 - c²)), c x₀ / 2)`, and multiplicative coordinate
+`T ∈ Rˣ`, `(x, y)^T = (x₀, y₀)^T + M(q)⁻¹ (T, b T⁻¹)^T` satisfies the linear eigen-projections
+`(x - x₀) - q (y - y₀) = T`, `(x - x₀) - q⁻¹ (y - y₀) = b T⁻¹` and solves
+`x - 2 = h (x² + y² + c² - c x y - 4)` identically over any commutative ring `R`. -/
+theorem firstKnotBarConic_parametrization {R : Type*} [CommRing R]
+    {half invDisc invDiff : R} (q h T : Rˣ)
+    (h2 : (2 : R) * half = 1)
+    (hdisc : (4 - ((↑q : R) + (↑(q⁻¹) : R)) ^ 2) * invDisc = 1)
+    (hdiff : ((↑q : R) - (↑(q⁻¹) : R)) * invDiff = 1) :
+    let c : R := (↑q : R) + (↑(q⁻¹) : R)
+    let x₀ : R := 2 * (↑(h⁻¹) : R) * invDisc
+    let y₀ : R := c * x₀ * half
+    let b : R := (x₀ - 2) * (↑(h⁻¹) : R) - (x₀ ^ 2 + y₀ ^ 2 + c ^ 2 - c * x₀ * y₀ - 4)
+    let x : R := x₀ + (-(↑(q⁻¹) : R) * (↑T : R) + (↑q : R) * b * (↑(T⁻¹) : R)) * invDiff
+    let y : R := y₀ + (-(↑T : R) + b * (↑(T⁻¹) : R)) * invDiff
+    (x - x₀) - (↑q : R) * (y - y₀) = (↑T : R) ∧
+      (x - x₀) - (↑(q⁻¹) : R) * (y - y₀) = b * (↑(T⁻¹) : R) ∧
+      x - 2 = (↑h : R) * (x ^ 2 + y ^ 2 + c ^ 2 - c * x * y - 4) := by
+  dsimp only
+  set c : R := (↑q : R) + (↑(q⁻¹) : R)
+  set x₀ : R := 2 * (↑(h⁻¹) : R) * invDisc
+  set y₀ : R := c * x₀ * half
+  set b : R := (x₀ - 2) * (↑(h⁻¹) : R) - (x₀ ^ 2 + y₀ ^ 2 + c ^ 2 - c * x₀ * y₀ - 4)
+  set dx : R := (-(↑(q⁻¹) : R) * (↑T : R) + (↑q : R) * b * (↑(T⁻¹) : R)) * invDiff
+  set dy : R := (-(↑T : R) + b * (↑(T⁻¹) : R)) * invDiff
+  have hq : (↑q : R) * (↑(q⁻¹) : R) = 1 := by
+    rw [← Units.val_mul, mul_inv_cancel, Units.val_one]
+  have hh : (↑h : R) * (↑(h⁻¹) : R) = 1 := by
+    rw [← Units.val_mul, mul_inv_cancel, Units.val_one]
+  have hT : (↑T : R) * (↑(T⁻¹) : R) = 1 := by
+    rw [← Units.val_mul, mul_inv_cancel, Units.val_one]
+  have hproj1 : dx - (↑q : R) * dy = (↑T : R) := by
+    dsimp only [dx, dy]
+    linear_combination (↑T : R) * hdiff
+  have hproj2 : dx - (↑(q⁻¹) : R) * dy = b * (↑(T⁻¹) : R) := by
+    dsimp only [dx, dy]
+    linear_combination b * (↑(T⁻¹) : R) * hdiff
+  have hquad_d : dx ^ 2 + dy ^ 2 - c * dx * dy = b := by
+    have hfac : (dx - (↑q : R) * dy) * (dx - (↑(q⁻¹) : R) * dy) =
+        dx ^ 2 + dy ^ 2 - c * dx * dy := by
+      dsimp only [c]
+      linear_combination dy ^ 2 * hq
+    rw [← hfac, hproj1, hproj2]
+    linear_combination b * hT
+  have hgrad_y : 2 * y₀ - c * x₀ = 0 := by
+    dsimp only [y₀]
+    linear_combination c * x₀ * h2
+  have hgrad_x : 2 * x₀ - c * y₀ = (↑(h⁻¹) : R) := by
+    have h1 : 2 * x₀ - c * y₀ =
+        (↑(h⁻¹) : R) * ((4 - c ^ 2) * invDisc) * ((2 : R) * half) +
+          2 * x₀ * (1 - (2 : R) * half) := by
+      dsimp only [x₀, y₀]
+      ring
+    rw [h1, hdisc, h2]
+    ring
+  have htaylor : (x₀ + dx) ^ 2 + (y₀ + dy) ^ 2 + c ^ 2 - c * (x₀ + dx) * (y₀ + dy) - 4 =
+      (x₀ + dx - 2) * (↑(h⁻¹) : R) := by
+    have hexp : (x₀ + dx) ^ 2 + (y₀ + dy) ^ 2 + c ^ 2 - c * (x₀ + dx) * (y₀ + dy) - 4 =
+        (x₀ ^ 2 + y₀ ^ 2 + c ^ 2 - c * x₀ * y₀ - 4) +
+          (2 * x₀ - c * y₀) * dx + (2 * y₀ - c * x₀) * dy +
+          (dx ^ 2 + dy ^ 2 - c * dx * dy) := by
+      ring
+    rw [hexp, hgrad_x, hgrad_y, hquad_d]
+    dsimp only [b]
+    ring
+  refine ⟨by simpa only [add_sub_cancel_left] using hproj1,
+          by simpa only [add_sub_cancel_left] using hproj2, ?_⟩
+  rw [htaylor]
+  linear_combination -(x₀ + dx - 2) * hh
+
+/-- **Second Knot-Bar Commutator Conic Parametrization (`X-param.tex` Prop. `prop:matched-pins`,
+Eq. `(eq:param-conics)(2)`)**:
+for `C₀ = Q + Q⁻¹`, `B = (y - 2) (H')⁻¹ - C₀² + 4`, and multiplicative coordinate `U ∈ Rˣ`,
+`(X, Y)^T = M(Q)⁻¹ (U, B U⁻¹)^T` satisfies `X - Q Y = U`, `X - Q⁻¹ Y = B U⁻¹`, and solves
+`y - 2 = H' (X² + Y² + C₀² - C₀ X Y - 4)` identically over any commutative ring `R`. -/
+theorem secondKnotBarConic_parametrization {R : Type*} [CommRing R]
+    {invDiffQ : R} (Q H' U : Rˣ) (y : R)
+    (hdiffQ : ((↑Q : R) - (↑(Q⁻¹) : R)) * invDiffQ = 1) :
+    let C₀ : R := (↑Q : R) + (↑(Q⁻¹) : R)
+    let B : R := (y - 2) * (↑(H'⁻¹) : R) - C₀ ^ 2 + 4
+    let X : R := (-(↑(Q⁻¹) : R) * (↑U : R) + (↑Q : R) * B * (↑(U⁻¹) : R)) * invDiffQ
+    let Y : R := (-(↑U : R) + B * (↑(U⁻¹) : R)) * invDiffQ
+    X - (↑Q : R) * Y = (↑U : R) ∧
+      X - (↑(Q⁻¹) : R) * Y = B * (↑(U⁻¹) : R) ∧
+      y - 2 = (↑H' : R) * (X ^ 2 + Y ^ 2 + C₀ ^ 2 - C₀ * X * Y - 4) := by
+  dsimp only
+  set C₀ : R := (↑Q : R) + (↑(Q⁻¹) : R)
+  set B : R := (y - 2) * (↑(H'⁻¹) : R) - C₀ ^ 2 + 4
+  set X : R := (-(↑(Q⁻¹) : R) * (↑U : R) + (↑Q : R) * B * (↑(U⁻¹) : R)) * invDiffQ
+  set Y : R := (-(↑U : R) + B * (↑(U⁻¹) : R)) * invDiffQ
+  have hQ : (↑Q : R) * (↑(Q⁻¹) : R) = 1 := by
+    rw [← Units.val_mul, mul_inv_cancel, Units.val_one]
+  have hH : (↑H' : R) * (↑(H'⁻¹) : R) = 1 := by
+    rw [← Units.val_mul, mul_inv_cancel, Units.val_one]
+  have hU : (↑U : R) * (↑(U⁻¹) : R) = 1 := by
+    rw [← Units.val_mul, mul_inv_cancel, Units.val_one]
+  have hp1 : X - (↑Q : R) * Y = (↑U : R) := by
+    dsimp only [X, Y]
+    linear_combination (↑U : R) * hdiffQ
+  have hp2 : X - (↑(Q⁻¹) : R) * Y = B * (↑(U⁻¹) : R) := by
+    dsimp only [X, Y]
+    linear_combination B * (↑(U⁻¹) : R) * hdiffQ
+  have hquad : X ^ 2 + Y ^ 2 - C₀ * X * Y = B := by
+    have hfac : (X - (↑Q : R) * Y) * (X - (↑(Q⁻¹) : R) * Y) = X ^ 2 + Y ^ 2 - C₀ * X * Y := by
+      dsimp only [C₀]
+      linear_combination Y ^ 2 * hQ
+    rw [← hfac, hp1, hp2]
+    linear_combination B * hU
+  refine ⟨hp1, hp2, ?_⟩
+  have hsum : X ^ 2 + Y ^ 2 + C₀ ^ 2 - C₀ * X * Y - 4 = (y - 2) * (↑(H'⁻¹) : R) := by
+    have h1 : X ^ 2 + Y ^ 2 + C₀ ^ 2 - C₀ * X * Y - 4 =
+        (X ^ 2 + Y ^ 2 - C₀ * X * Y) + C₀ ^ 2 - 4 := by ring
+    rw [h1, hquad]
+    dsimp only [B]
+    ring
+  rw [hsum]
+  linear_combination -(y - 2) * hH
+
+/-- **Necessary and Sufficient Domain Criterion for the Bar-`45` Quadratic Double Cover
+(`X-param.tex` Eq. `(eq:param-cover)` & `X-positive.tex` Lemma `lem:positive-match`)**:
+over any integral domain `R`, the quadratic cover `QuadExt R 0 F` (`Z² = F`) has no zero divisors
+if and only if `F` is not a square in `FractionRing R` (`∀ a b : R, b ≠ 0 → a² ≠ F b²`). -/
+theorem quadCover_noZeroDivisors_iff_no_square_ratio {R : Type*} [CommRing R] [IsDomain R]
+    (F : R) :
+    (∀ w₁ w₂ : QuadExt R 0 F, w₁ * w₂ = 0 → w₁ = 0 ∨ w₂ = 0) ↔
+      (∀ a b : R, b ≠ 0 → a ^ 2 ≠ F * b ^ 2) := by
+  constructor
+  · intro hdom a b hb hsq
+    have hmul : (⟨a, b⟩ : QuadExt R 0 F) * ⟨a, -b⟩ = 0 := by
+      ext
+      · dsimp only [QuadExt.mul_re, QuadExt.zero_re]
+        linear_combination hsq
+      · dsimp only [QuadExt.mul_im, QuadExt.zero_im]
+        ring
+    rcases hdom ⟨a, b⟩ ⟨a, -b⟩ hmul with h1 | h2
+    · exact hb (congrArg QuadExt.im h1)
+    · exact hb (neg_eq_zero.mp (congrArg QuadExt.im h2))
+  · intro hnosq w₁ w₂ hmul
+    have hre : w₁.re * w₂.re + F * w₁.im * w₂.im = 0 := congrArg QuadExt.re hmul
+    have him : w₁.re * w₂.im + w₁.im * w₂.re = 0 := by
+      have h0 := congrArg QuadExt.im hmul
+      dsimp only [QuadExt.mul_im, QuadExt.zero_im] at h0
+      linear_combination h0
+    have hnorm : (w₁.re ^ 2 - F * w₁.im ^ 2) * (w₂.re ^ 2 - F * w₂.im ^ 2) = 0 := by
+      calc
+        (w₁.re ^ 2 - F * w₁.im ^ 2) * (w₂.re ^ 2 - F * w₂.im ^ 2)
+          = (w₁.re * w₂.re + F * w₁.im * w₂.im) ^ 2 -
+              F * (w₁.re * w₂.im + w₁.im * w₂.re) ^ 2 := by ring
+        _ = 0 := by rw [hre, him]; ring
+    rcases mul_eq_zero.mp hnorm with h1 | h2
+    · left
+      by_cases hb1 : w₁.im = 0
+      · rw [hb1] at h1
+        have hsq1 : w₁.re * w₁.re = 0 := by linear_combination h1
+        have ha1 : w₁.re = 0 := by
+          rcases mul_eq_zero.mp hsq1 with h0 | h0 <;> exact h0
+        ext <;> simp [ha1, hb1]
+      · exfalso
+        exact hnosq w₁.re w₁.im hb1 (sub_eq_zero.mp h1)
+    · right
+      by_cases hb2 : w₂.im = 0
+      · rw [hb2] at h2
+        have hsq2 : w₂.re * w₂.re = 0 := by linear_combination h2
+        have ha2 : w₂.re = 0 := by
+          rcases mul_eq_zero.mp hsq2 with h0 | h0 <;> exact h0
+        ext <;> simp [ha2, hb2]
+      · exfalso
+        exact hnosq w₂.re w₂.im hb2 (sub_eq_zero.mp h2)
+
+end KnotBarConicsAndCoverDomain
+
+/-! ## Section 2: Exact Constants `ker(∂|_{A^{0,0}}) = k` and All-Order Jet Jacobian Surjectivity -/
+
+section MatchRingConstantsAndAllOrderJets
+
+/-- **Exact Multivariate Polynomial Constants in Characteristic Zero**:
+over any characteristic-zero field `k`, a polynomial `P ∈ MvPolynomial ι k` has vanishing partial
+derivatives in every variable (`∀ i, pderiv i P = 0`) if and only if `P ∈ k`. -/
+theorem mvPolynomial_joint_pderiv_eq_zero_iff_const {ι k : Type*} [Field k] [CharZero k]
+    (P : MvPolynomial ι k) :
+    (∀ i : ι, MvPolynomial.pderiv i P = 0) ↔ ∃ c : k, MvPolynomial.C c = P := by
+  classical
+  constructor
+  · intro hp
+    refine ⟨P.coeff 0, ?_⟩
+    ext d
+    by_cases hd : d = 0
+    · subst hd
+      simp
+    · have h0d : (0 : ι →₀ ℕ) ≠ d := Ne.symm hd
+      rw [MvPolynomial.coeff_C]
+      simp only [h0d, ↓reduceIte]
+      have hsupp : d.support.Nonempty := Finsupp.support_nonempty_iff.mpr hd
+      obtain ⟨i, hi_mem⟩ := hsupp
+      have hdi : d i ≠ 0 := Finsupp.mem_support_iff.mp hi_mem
+      let m : ι →₀ ℕ := d - Finsupp.single i 1
+      have hm_add : m + Finsupp.single i 1 = d := by
+        ext j
+        by_cases hji : j = i
+        · subst hji
+          simp only [m, Finsupp.coe_add, Finsupp.coe_tsub, Pi.add_apply, Pi.sub_apply,
+            Finsupp.single_eq_same]
+          omega
+        · have hs0 : (Finsupp.single i 1 : ι →₀ ℕ) j = 0 :=
+            Finsupp.single_eq_of_ne hji
+          simp only [m, Finsupp.coe_add, Finsupp.coe_tsub, Pi.add_apply, Pi.sub_apply,
+            hs0, Nat.sub_zero, add_zero]
+      have hc0 : (MvPolynomial.pderiv i P).coeff m = 0 := by
+        rw [hp i]
+        rfl
+      rw [MvPolynomial.coeff_pderiv, hm_add] at hc0
+      have hnat_ne : ((m i + 1 : ℕ) : k) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
+      have hmul0 : P.coeff d * ((m i + 1 : ℕ) : k) = 0 := by
+        simpa only [Nat.cast_add, Nat.cast_one] using hc0
+      exact ((mul_eq_zero.mp hmul0).resolve_right hnat_ne).symm
+  · rintro ⟨c, rfl⟩ i
+    simp
+
+/-- Univariate polynomial in `K[X]` (`[Field K] [CharZero K]`) with zero derivative is constant. -/
+theorem polynomial_eq_C_of_derivative_eq_zero {K : Type*} [Field K] [CharZero K]
+    {p : K[X]} (hp : p.derivative = 0) :
+    p = Polynomial.C (p.coeff 0) := by
+  ext n
+  rcases n with _ | m
+  · simp
+  · rw [Polynomial.coeff_C_of_ne_zero (by omega)]
+    have hc := congrArg (fun q : K[X] => q.coeff m) hp
+    rw [Polynomial.coeff_derivative, Polynomial.coeff_zero] at hc
+    have hne : ((m + 1 : ℕ) : K) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
+    have hm0 : p.coeff (m + 1) * ((m + 1 : ℕ) : K) = 0 := by
+      simpa only [Nat.cast_add, Nat.cast_one] using hc
+    exact (mul_eq_zero.mp hm0).resolve_right hne
+
+private theorem ratFunc_quotient_derivative_aux {K : Type*} [Field K] [CharZero K] :
+    ∀ (d : ℕ) {f s : K[X]}, s ≠ 0 → s.natDegree ≤ d →
+      s * f.derivative = f * s.derivative →
+      ∃ c : K, f = Polynomial.C c * s := by
+  intro d
+  induction d with
+  | zero =>
+    intro f s hs hdeg hquot
+    have hs0 : s.natDegree = 0 := Nat.eq_zero_of_le_zero hdeg
+    have hsC : s = Polynomial.C (s.coeff 0) := Polynomial.eq_C_of_natDegree_eq_zero hs0
+    have hc0_ne : s.coeff 0 ≠ 0 := by
+      intro h0
+      apply hs
+      rw [hsC, h0, map_zero]
+    have hds : s.derivative = 0 := by rw [hsC, Polynomial.derivative_C]
+    rw [hds, mul_zero] at hquot
+    have hdf : f.derivative = 0 := (mul_eq_zero.mp hquot).resolve_left hs
+    have hfC : f = Polynomial.C (f.coeff 0) := polynomial_eq_C_of_derivative_eq_zero hdf
+    let cf : K := f.coeff 0
+    let cs : K := s.coeff 0
+    change s = Polynomial.C cs at hsC
+    change cs ≠ 0 at hc0_ne
+    change f = Polynomial.C cf at hfC
+    refine ⟨cf * cs⁻¹, ?_⟩
+    rw [hfC, hsC, ← map_mul, mul_assoc, inv_mul_cancel₀ hc0_ne, mul_one]
+  | succ d ih =>
+    intro f s hs hdeg hquot
+    by_cases hle : s.natDegree ≤ d
+    · exact ih hs hle hquot
+    · have hs_deg : s.natDegree = d + 1 := by omega
+      let a : K := s.leadingCoeff
+      have ha_ne : a ≠ 0 := Polynomial.leadingCoeff_ne_zero.mpr hs
+      let s₁ : K[X] := Polynomial.C a⁻¹ * s
+      have hs₁_monic : s₁.Monic := by
+        rw [Polynomial.Monic, Polynomial.leadingCoeff_mul, Polynomial.leadingCoeff_C]
+        exact inv_mul_cancel₀ ha_ne
+      have hs₁_ne : s₁ ≠ 0 := hs₁_monic.ne_zero
+      have hs₁_deg : s₁.natDegree = d + 1 := by
+        rw [Polynomial.natDegree_C_mul (inv_ne_zero ha_ne), hs_deg]
+      have hs₁_quot : s₁ * f.derivative = f * s₁.derivative := by
+        dsimp only [s₁]
+        rw [Polynomial.derivative_C_mul]
+        linear_combination Polynomial.C a⁻¹ * hquot
+      let q : K[X] := f /ₘ s₁
+      let r : K[X] := f %ₘ s₁
+      have hf_div : r + s₁ * q = f := Polynomial.modByMonic_add_div f s₁
+      have hr_lt : r.degree < s₁.degree := Polynomial.degree_modByMonic_lt f hs₁_monic
+      have hdf_eq : f.derivative = r.derivative + (s₁.derivative * q + s₁ * q.derivative) := by
+        rw [← hf_div, Polynomial.derivative_add, Polynomial.derivative_mul]
+      have hrel : s₁ * s₁ * q.derivative = r * s₁.derivative - s₁ * r.derivative := by
+        have hsub := hs₁_quot
+        rw [hdf_eq] at hsub
+        rw [← hf_div] at hsub
+        linear_combination hsub
+      have hqd_zero : q.derivative = 0 := by
+        by_contra hqd_ne
+        have hlhs_deg : 2 * (d + 1) ≤ (s₁ * s₁ * q.derivative).natDegree := by
+          rw [Polynomial.natDegree_mul (mul_ne_zero hs₁_ne hs₁_ne) hqd_ne,
+            Polynomial.natDegree_mul hs₁_ne hs₁_ne, hs₁_deg]
+          omega
+        have hrhs_lt : (r * s₁.derivative - s₁ * r.derivative).degree <
+            ((2 * (d + 1) : ℕ) : WithBot ℕ) := by
+          refine lt_of_le_of_lt (Polynomial.degree_sub_le _ _) (max_lt ?_ ?_)
+          · by_cases hr0 : r = 0
+            · rw [hr0, zero_mul, Polynomial.degree_zero]
+              exact WithBot.bot_lt_coe _
+            · by_cases hsd0 : s₁.derivative = 0
+              · rw [hsd0, mul_zero, Polynomial.degree_zero]
+                exact WithBot.bot_lt_coe _
+              · have hr_nd : r.natDegree < d + 1 := by
+                  rw [Polynomial.degree_eq_natDegree hr0,
+                    Polynomial.degree_eq_natDegree hs₁_ne, hs₁_deg, Nat.cast_lt] at hr_lt
+                  exact hr_lt
+                have hsd_nd : s₁.derivative.natDegree ≤ d := by
+                  have h1 := Polynomial.natDegree_derivative_le s₁
+                  omega
+                rw [Polynomial.degree_eq_natDegree (mul_ne_zero hr0 hsd0),
+                  Polynomial.natDegree_mul hr0 hsd0, Nat.cast_lt]
+                omega
+          · by_cases hrd0 : r.derivative = 0
+            · rw [hrd0, mul_zero, Polynomial.degree_zero]
+              exact WithBot.bot_lt_coe _
+            · have hr0 : r ≠ 0 := by
+                intro h0; apply hrd0; rw [h0, Polynomial.derivative_zero]
+              have hr_nd : r.natDegree < d + 1 := by
+                rw [Polynomial.degree_eq_natDegree hr0,
+                  Polynomial.degree_eq_natDegree hs₁_ne, hs₁_deg, Nat.cast_lt] at hr_lt
+                exact hr_lt
+              have hrd_nd : r.derivative.natDegree ≤ d := by
+                have h1 := Polynomial.natDegree_derivative_le r
+                omega
+              rw [Polynomial.degree_eq_natDegree (mul_ne_zero hs₁_ne hrd0),
+                Polynomial.natDegree_mul hs₁_ne hrd0, hs₁_deg, Nat.cast_lt]
+              omega
+        rw [← hrel,
+          Polynomial.degree_eq_natDegree (mul_ne_zero (mul_ne_zero hs₁_ne hs₁_ne) hqd_ne),
+          Nat.cast_lt] at hrhs_lt
+        omega
+      rw [hqd_zero, mul_zero] at hrel
+      have hr_quot : r * s₁.derivative = s₁ * r.derivative :=
+        (sub_eq_zero.mp hrel.symm)
+      have hr_zero : r = 0 := by
+        by_contra hr_ne
+        have hr_nd : r.natDegree ≤ d := by
+          rw [Polynomial.degree_eq_natDegree hr_ne,
+            Polynomial.degree_eq_natDegree hs₁_ne, hs₁_deg, Nat.cast_lt] at hr_lt
+          omega
+        obtain ⟨c₁, hc₁⟩ := ih hr_ne hr_nd hr_quot
+        have hc₁_ne : c₁ ≠ 0 := by
+          intro h0; apply hs₁_ne; rw [hc₁, h0, map_zero, zero_mul]
+        have heq_deg := congrArg Polynomial.natDegree hc₁
+        rw [hs₁_deg, Polynomial.natDegree_C_mul hc₁_ne] at heq_deg
+        omega
+      have hqC : q = Polynomial.C (q.coeff 0) :=
+        polynomial_eq_C_of_derivative_eq_zero hqd_zero
+      let cq : K := q.coeff 0
+      change q = Polynomial.C cq at hqC
+      refine ⟨cq * a⁻¹, ?_⟩
+      rw [← hf_div, hr_zero, zero_add, hqC]
+      dsimp only [s₁]
+      rw [map_mul]
+      ring
+
+/-- **Exact Rational-Function Constants in Characteristic Zero**:
+over any characteristic-zero field `K`, a fraction `f / s` (`f, s ∈ K[X]`, `s ≠ 0`) has zero
+quotient-rule derivative (`s · f' - f · s' = 0`) if and only if `f = C c · s` for some constant
+`c ∈ K` (discharging localized rational/Laurent base charts by induction on variables). -/
+theorem ratFunc_quotient_derivative_eq_zero_iff {K : Type*} [Field K] [CharZero K]
+    (f s : K[X]) (hs : s ≠ 0) :
+    s * f.derivative = f * s.derivative ↔ ∃ c : K, f = Polynomial.C c * s := by
+  constructor
+  · intro hquot
+    exact ratFunc_quotient_derivative_aux s.natDegree hs (le_refl _) hquot
+  · rintro ⟨c, rfl⟩
+    rw [Polynomial.derivative_C_mul]
+    ring
+
+/-- Canonical `k`-algebra structure on `QuadExt R 0 β` induced by `[Algebra k R]`. -/
+abbrev quadCoverAlgebra (k R : Type*) [CommRing k] [CommRing R] [Algebra k R] (β : R) :
+    Algebra k (QuadExt R 0 β) :=
+  (QuadExt.ofBase.comp (algebraMap k R)).toAlgebra
+
+attribute [local instance] quadCoverAlgebra
+
+/-- Canonical `k`-linear derivation lift `D̃(a + b Z) = D a + (D b + b · half · F⁻¹ · D F) Z`
+across an unbranched quadratic double cover `QuadExt R 0 (↑F)` (`2 * half = 1`, `F ∈ Rˣ`). -/
+def quadCoverDerivation {k R : Type*} [CommRing k] [CommRing R] [Algebra k R]
+    (half : R) (F : Rˣ) (D : R →ₗ[k] R) :
+    QuadExt R 0 (↑F) →ₗ[k] QuadExt R 0 (↑F) where
+  toFun w :=
+    ⟨D w.re, D w.im + w.im * half * (↑(F⁻¹) : R) * D (↑F)⟩
+  map_add' w₁ w₂ := by
+    ext
+    · exact map_add D w₁.re w₂.re
+    · dsimp only [QuadExt.add_im]
+      rw [map_add]
+      ring
+  map_smul' c w := by
+    rw [RingHom.id_apply, Algebra.smul_def, Algebra.smul_def]
+    have hc_re : (@algebraMap k (QuadExt R 0 (↑F)) _ _ (quadCoverAlgebra k R (↑F)) c).re =
+        algebraMap k R c := rfl
+    have hc_im : (@algebraMap k (QuadExt R 0 (↑F)) _ _ (quadCoverAlgebra k R (↑F)) c).im = 0 := rfl
+    ext
+    · dsimp only [QuadExt.mul_re]
+      rw [hc_re, hc_im]
+      simp only [mul_zero, zero_mul, add_zero]
+      rw [← Algebra.smul_def c w.re, map_smul, Algebra.smul_def]
+    · dsimp only [QuadExt.mul_im]
+      rw [hc_re, hc_im]
+      simp only [mul_zero, zero_mul, add_zero]
+      rw [← Algebra.smul_def c w.im, map_smul]
+      simp only [Algebra.smul_def]
+      ring
+
+/-- **Leibniz Rule for `quadCoverDerivation` on `QuadExt R 0 (↑F)`**:
+whenever `(2 : R) * half = 1` and `D` satisfies the Leibniz rule on `R`, `quadCoverDerivation`
+satisfies `D̃(w₁ w₂) = (D̃ w₁) w₂ + w₁ (D̃ w₂)`. -/
+theorem quadCoverDerivation_leibniz {k R : Type*} [CommRing k] [CommRing R] [Algebra k R]
+    {half : R} (h2 : (2 : R) * half = 1) (F : Rˣ) (D : R →ₗ[k] R)
+    (hLeib : ∀ x y : R, D (x * y) = D x * y + x * D y)
+    (w₁ w₂ : QuadExt R 0 (↑F)) :
+    quadCoverDerivation half F D (w₁ * w₂) =
+      quadCoverDerivation half F D w₁ * w₂ + w₁ * quadCoverDerivation half F D w₂ := by
+  have hF : (↑F : R) * (↑(F⁻¹) : R) = 1 := by
+    rw [← Units.val_mul, mul_inv_cancel, Units.val_one]
+  ext
+  · dsimp only [quadCoverDerivation, LinearMap.coe_mk, AddHom.coe_mk, QuadExt.mul_re,
+      QuadExt.add_re]
+    rw [map_add, hLeib w₁.re w₂.re, hLeib ((↑F : R) * w₁.im) w₂.im, hLeib (↑F : R) w₁.im]
+    linear_combination -w₁.im * w₂.im * D (↑F) * ((2 : R) * half * hF + h2)
+  · dsimp only [quadCoverDerivation, LinearMap.coe_mk, AddHom.coe_mk, QuadExt.mul_im,
+      QuadExt.add_im]
+    simp only [zero_mul, add_zero]
+    rw [map_add, hLeib w₁.re w₂.im, hLeib w₁.im w₂.re]
+    ring
+
+/-- **Discharging `hconst` (`ker(∂|_{A^{0,0}}) = k`) on Geometrically Integral Double Covers
+(`X-positive.tex` Lemma `lem:positive-match` & Theorem `thm:positive-profiles`)**:
+let `R` be a commutative domain over a quadratically closed field `k` (`∀ c : k, ∃ γ : k, γ² = c`)
+with `(2 : R) * half = 1`, let `(D i)_{i : ι}` be `k`-derivations on `R` whose joint kernel on `R`
+is `k`, and let `F ∈ Rˣ` be geometrically non-square (`∀ (b : R) (γ : k), b² F = γ² → b = 0`,
+verified on the Bar-`45` cover by `4 I³ - J₄² ≠ 0` in `FrickeMatchingRigidity.lean`). Then the
+joint kernel of `quadCoverDerivation half F (D i)` on `QuadExt R 0 (↑F)` is **strictly `k`**. -/
+theorem quadCover_joint_derivation_ker_eq_constants
+    {ι k R : Type*} [Field k] [CommRing R] [IsDomain R] [Algebra k R]
+    {half : R} (h2 : (2 : R) * half = 1) (F : Rˣ)
+    (D : ι → (R →ₗ[k] R))
+    (hLeib : ∀ (i : ι) (x y : R), D i (x * y) = D i x * y + x * D i y)
+    (hR_const : ∀ r : R, (∀ i : ι, D i r = 0) ↔ ∃ c : k, algebraMap k R c = r)
+    (hquad_closed : ∀ c : k, ∃ γ : k, γ ^ 2 = c)
+    (hnon_sq : ∀ (b : R) (γ : k), b ^ 2 * (↑F : R) = algebraMap k R (γ ^ 2) → b = 0)
+    (w : QuadExt R 0 (↑F)) :
+    (∀ i : ι, quadCoverDerivation half F (D i) w = 0) ↔
+      ∃ c : k, @algebraMap k (QuadExt R 0 (↑F)) _ _ (quadCoverAlgebra k R (↑F)) c = w := by
+  have hF : (↑F : R) * (↑(F⁻¹) : R) = 1 := by
+    rw [← Units.val_mul, mul_inv_cancel, Units.val_one]
+  have hd1 : ∀ i : ι, D i 1 = 0 := by
+    intro i
+    have h := hLeib i 1 1
+    simp only [mul_one, one_mul] at h
+    have h0 : D i 1 + 0 = D i 1 + D i 1 := by rw [add_zero]; exact h
+    exact add_left_cancel h0.symm
+  constructor
+  · intro hw
+    have hre : ∀ i : ι, D i w.re = 0 := fun i => congrArg QuadExt.re (hw i)
+    obtain ⟨c, hc⟩ := (hR_const w.re).mp hre
+    have him_const : ∀ i : ι, D i (w.im ^ 2 * (↑F : R)) = 0 := by
+      intro i
+      have hi := congrArg QuadExt.im (hw i)
+      dsimp only [quadCoverDerivation, LinearMap.coe_mk, AddHom.coe_mk, QuadExt.zero_im] at hi
+      rw [hLeib i (w.im ^ 2) (↑F), sq, hLeib i w.im w.im]
+      calc
+        (D i w.im * w.im + w.im * D i w.im) * (↑F : R) + w.im * w.im * D i (↑F)
+          = 2 * w.im * (↑F : R) * (D i w.im + w.im * half * (↑(F⁻¹) : R) * D i (↑F)) +
+              w.im * w.im * D i (↑F) * (1 - ((2 : R) * half) * ((↑F : R) * (↑(F⁻¹) : R))) := by
+            ring
+        _ = 0 := by
+            rw [hi, h2, hF]
+            ring
+    obtain ⟨c₂, hc₂⟩ := (hR_const (w.im ^ 2 * (↑F : R))).mp him_const
+    obtain ⟨γ, hγ⟩ := hquad_closed c₂
+    have hsq_eq : w.im ^ 2 * (↑F : R) = algebraMap k R (γ ^ 2) := by
+      rw [hγ, hc₂]
+    have him0 : w.im = 0 := hnon_sq w.im γ hsq_eq
+    refine ⟨c, ?_⟩
+    ext
+    · exact hc
+    · exact him0.symm
+  · rintro ⟨c, rfl⟩ i
+    have hdc : D i (algebraMap k R c) = 0 := by
+      have hsmul : algebraMap k R c = c • (1 : R) := by rw [Algebra.smul_def, mul_one]
+      rw [hsmul, map_smul, hd1 i, smul_zero]
+    ext
+    · exact hdc
+    · change D i 0 + (0 : R) * half * (↑(F⁻¹) : R) * D i (↑F) = 0
+      simp
+
+/-- **End-to-End `2^m` Horizontal Kernel Splitting on Geometrically Integral Quadratic Covers**:
+specializing `quadCover_joint_derivation_ker_eq_constants` to a single total arc/horizontal
+derivation `D : R →ₗ[k] R` (`ker D = k`) directly discharges hypothesis `hconst` of
+`horizontalKernelSignEquiv` (`FirstJetAndHorizontalKernel.lean`), yielding an explicit `k`-linear
+isomorphism `((Fin m → Bool) → k) ≃ₗ[k] ker(profileCoordDerivation D̃ m)` of dimension `2^m`. -/
+def quadCover_horizontalKernelSignEquiv
+    {k R : Type*} [Field k] [CommRing R] [IsDomain R] [Algebra k R]
+    {half : R} (h2 : (2 : R) * half = 1) (F : Rˣ)
+    (D : R →ₗ[k] R)
+    (hLeib : ∀ x y : R, D (x * y) = D x * y + x * D y)
+    (hR_const : ∀ r : R, D r = 0 ↔ ∃ c : k, algebraMap k R c = r)
+    (hquad_closed : ∀ c : k, ∃ γ : k, γ ^ 2 = c)
+    (hnon_sq : ∀ (b : R) (γ : k), b ^ 2 * (↑F : R) = algebraMap k R (γ ^ 2) → b = 0)
+    (m : ℕ) :
+    ((Fin m → Bool) → k) ≃ₗ[k]
+      LinearMap.ker (profileCoordDerivation (quadCoverDerivation half F D) m) := by
+  refine horizontalKernelSignEquiv (quadCoverDerivation half F D) (fun w => ?_) m
+  have hunit := quadCover_joint_derivation_ker_eq_constants (ι := Unit) h2 F
+    (fun _ => D) (fun _ => hLeib) (fun r => by simpa using hR_const r)
+    hquad_closed hnon_sq w
+  simpa using hunit
+
+/-- **Sharpness Ruling — Reducible Double Covers (`F = r₀²`) Acquire Extra Non-Scalar Horizontal
+Constants**:
+when `F = r₀²` (`r₀ ∈ Rˣ`), the non-scalar involution `w = r₀⁻¹ Z ∈ QuadExt R 0 (↑(r₀²))`
+satisfies `w² = 1`, `w.im ≠ 0` (so `w ∉ k`), and `quadCoverDerivation half (r₀²) D w = 0` for
+*every* `k`-derivation `D` on `R`. Thus geometric integrality of the Bar-`45` cover is strictly
+necessary for `ker(∂|_{A^{0,0}}) = k` and for `dim_k H^{0,0}(W_k)^\partial = 2^m`. -/
+theorem reducible_quadCover_extra_horizontal_constant
+    {k R : Type*} [CommRing k] [CommRing R] [Nontrivial R] [Algebra k R]
+    {half : R} (h2 : (2 : R) * half = 1) (r₀ : Rˣ)
+    (D : R →ₗ[k] R) (hLeib : ∀ x y : R, D (x * y) = D x * y + x * D y) :
+    let w : QuadExt R 0 (↑(r₀ ^ 2)) := ⟨0, (↑(r₀⁻¹) : R)⟩
+    w ^ 2 = 1 ∧
+      w.im ≠ 0 ∧
+      quadCoverDerivation half (r₀ ^ 2) D w = 0 := by
+  have hr₀ : (↑r₀ : R) * (↑(r₀⁻¹) : R) = 1 := by
+    rw [← Units.val_mul, mul_inv_cancel, Units.val_one]
+  have hd_inv : D (↑(r₀⁻¹) : R) + (↑(r₀⁻¹) : R) * (↑(r₀⁻¹) : R) * D (↑r₀ : R) = 0 := by
+    have hd1 : D 1 = 0 := by
+      have h := hLeib 1 1
+      simp only [mul_one, one_mul] at h
+      have h0 : D 1 + 0 = D 1 + D 1 := by rw [add_zero]; exact h
+      exact add_left_cancel h0.symm
+    have hprod := hLeib (↑r₀ : R) (↑(r₀⁻¹) : R)
+    rw [hr₀, hd1] at hprod
+    linear_combination -(↑(r₀⁻¹) : R) * hprod - D (↑(r₀⁻¹) : R) * hr₀
+  intro w
+  refine ⟨?_, Units.ne_zero (r₀⁻¹), ?_⟩
+  · rw [sq w]
+    ext
+    · dsimp only [w, QuadExt.mul_re, QuadExt.one_re]
+      rw [Units.val_pow_eq_pow_val]
+      linear_combination ((↑r₀ : R) * (↑(r₀⁻¹) : R) + 1) * hr₀
+    · dsimp only [w, QuadExt.mul_im, QuadExt.one_im]
+      ring
+  · ext
+    · exact map_zero D
+    · dsimp only [w, quadCoverDerivation, LinearMap.coe_mk, AddHom.coe_mk, QuadExt.zero_im]
+      have hval_sq : (↑(r₀ ^ 2) : R) = (↑r₀ : R) * (↑r₀ : R) := by
+        rw [Units.val_pow_eq_pow_val, sq]
+      have hval_inv_sq : (↑((r₀ ^ 2)⁻¹) : R) = (↑(r₀⁻¹) : R) * (↑(r₀⁻¹) : R) := by
+        have hu : (r₀ ^ 2)⁻¹ = r₀⁻¹ * r₀⁻¹ := by rw [sq, mul_inv_rev]
+        rw [hu, Units.val_mul]
+      rw [hval_sq, hval_inv_sq, hLeib (↑r₀ : R) (↑r₀ : R)]
+      linear_combination hd_inv +
+        (↑(r₀⁻¹) : R) ^ 2 * D (↑r₀ : R) * ((↑r₀ : R) * (↑(r₀⁻¹) : R)) * h2 +
+        (↑(r₀⁻¹) : R) ^ 2 * D (↑r₀ : R) * hr₀
+
+/-- Block lower-triangular jet-order-`N` Jacobian map
+`((Fin (N + 1) → W) →ₗ[A] (Fin (N + 1) → E))` sending `(w_0, ..., w_N)` to
+`m ↦ J₀(w_m) + ∑_{r < m} L_{m, r}(w_r)` (`X-positive.tex` Lemma `lem:positive-match`,
+"Matching to all orders"). -/
+def blockLowerTriJetMap {A W E : Type*} [CommRing A] [AddCommGroup W] [AddCommGroup E]
+    [Module A W] [Module A E]
+    (J₀ : W →ₗ[A] E) (L : ℕ → ℕ → (W →ₗ[A] E)) (N : ℕ) :
+    (Fin (N + 1) → W) →ₗ[A] (Fin (N + 1) → E) where
+  toFun w m :=
+    J₀ (w m) + ∑ r : Fin (N + 1), if r.1 < m.1 then L m.1 r.1 (w r) else 0
+  map_add' w₁ w₂ := by
+    ext m
+    dsimp only [Pi.add_apply]
+    rw [map_add J₀]
+    have hsum : (∑ r : Fin (N + 1), if r.1 < m.1 then L m.1 r.1 (w₁ r + w₂ r) else 0) =
+        (∑ r : Fin (N + 1), if r.1 < m.1 then L m.1 r.1 (w₁ r) else 0) +
+          (∑ r : Fin (N + 1), if r.1 < m.1 then L m.1 r.1 (w₂ r) else 0) := by
+      rw [← Finset.sum_add_distrib]
+      refine Finset.sum_congr rfl (fun r _ => ?_)
+      split_ifs
+      · exact map_add (L m.1 r.1) (w₁ r) (w₂ r)
+      · exact (add_zero 0).symm
+    rw [hsum]
+    abel
+  map_smul' a w := by
+    ext m
+    dsimp only [Pi.smul_apply]
+    rw [RingHom.id_apply, smul_add, map_smul J₀]
+    congr 1
+    rw [Finset.smul_sum]
+    refine Finset.sum_congr rfl (fun r _ => ?_)
+    split_ifs
+    · exact map_smul (L m.1 r.1) a (w r)
+    · exact (smul_zero a).symm
+
+/-- **All-Order Jet Jacobian Surjectivity (`X-positive.tex` Lemma `lem:positive-match`)**:
+whenever the order-zero matching Jacobian `J₀ : W →ₗ[A] E` admits a right inverse `R₀ : E →ₗ[A] W`
+(`∀ e, J₀ (R₀ e) = e`, e.g. rank `11` in `15` variables), `blockLowerTriJetMap J₀ L N` is
+surjective at **every** finite jet order `N ∈ ℕ`. -/
+theorem blockLowerTriJetMap_surjective {A W E : Type*} [CommRing A]
+    [AddCommGroup W] [AddCommGroup E] [Module A W] [Module A E]
+    (J₀ : W →ₗ[A] E) (R₀ : E →ₗ[A] W) (hR₀ : ∀ e : E, J₀ (R₀ e) = e)
+    (L : ℕ → ℕ → (W →ₗ[A] E)) (N : ℕ) :
+    Function.Surjective (blockLowerTriJetMap J₀ L N) := by
+  intro target
+  have hstep : ∀ k : ℕ, k ≤ N + 1 →
+      ∃ w : Fin (N + 1) → W, ∀ m : Fin (N + 1), m.1 < k →
+        blockLowerTriJetMap J₀ L N w m = target m := by
+    intro k
+    induction k with
+    | zero =>
+      intro _
+      exact ⟨0, fun m hm => absurd hm (Nat.not_lt_zero _)⟩
+    | succ k ih =>
+      intro hk
+      obtain ⟨wPrev, hwPrev⟩ := ih (by omega)
+      let mkFin : Fin (N + 1) := ⟨k, hk⟩
+      let corr : E := ∑ r : Fin (N + 1), if r.1 < k then L k r.1 (wPrev r) else 0
+      let wNew : Fin (N + 1) → W := Function.update wPrev mkFin (R₀ (target mkFin - corr))
+      refine ⟨wNew, fun m hm => ?_⟩
+      by_cases hmk : m.1 < k
+      · have hm_ne : m ≠ mkFin := fun h => by
+          have : m.1 = k := congrArg Fin.val h
+          omega
+        have heq_row : blockLowerTriJetMap J₀ L N wNew m =
+            blockLowerTriJetMap J₀ L N wPrev m := by
+          dsimp only [blockLowerTriJetMap, LinearMap.coe_mk, AddHom.coe_mk, wNew]
+          rw [Function.update_of_ne hm_ne]
+          congr 1
+          refine Finset.sum_congr rfl (fun r _ => ?_)
+          split_ifs with hrm
+          · have hr_ne : r ≠ mkFin := fun h => by
+              have : r.1 = k := congrArg Fin.val h
+              omega
+            rw [Function.update_of_ne hr_ne]
+          · rfl
+        rw [heq_row]
+        exact hwPrev m hmk
+      · have hm_val : m.1 = k := by omega
+        have hm_eq : m = mkFin := Fin.ext hm_val
+        subst hm_eq
+        dsimp only [blockLowerTriJetMap, LinearMap.coe_mk, AddHom.coe_mk, wNew]
+        rw [Function.update_self, hR₀]
+        have hsum_eq :
+            (∑ r : Fin (N + 1),
+              if r.1 < k then
+                L k r.1 (Function.update wPrev mkFin (R₀ (target mkFin - corr)) r)
+              else 0) = corr := by
+          dsimp only [corr]
+          refine Finset.sum_congr rfl (fun r _ => ?_)
+          split_ifs with hrk
+          · have hr_ne : r ≠ mkFin := fun h => by
+              have : r.1 = k := congrArg Fin.val h
+              omega
+            rw [Function.update_of_ne hr_ne]
+          · rfl
+        change target mkFin - corr +
+            (∑ r : Fin (N + 1),
+              if r.1 < k then
+                L k r.1 (Function.update wPrev mkFin (R₀ (target mkFin - corr)) r)
+              else 0) = target mkFin
+        rw [hsum_eq, sub_add_cancel]
+  obtain ⟨w, hw⟩ := hstep (N + 1) (le_refl _)
+  refine ⟨w, ?_⟩
+  ext m
+  exact hw m m.2
+
+/-- **Explicit Kernel Isomorphism `ker(blockLowerTriJetMap J₀ L N) ≃ₗ[A] (Fin (N + 1) → ker J₀)`**:
+given a right inverse `R₀` of `J₀` (`J₀ ∘ R₀ = id`), the tangent jet kernel at truncation order `N`
+is canonically `A`-linearly isomorphic to `(N + 1)` copies of `ker J₀` (giving rank `4 (N + 1)` for
+the smooth matched fourfold of `X-positive.tex` Lemma `lem:positive-match`). -/
+def blockLowerTriJetKerEquiv {A W E : Type*} [CommRing A]
+    [AddCommGroup W] [AddCommGroup E] [Module A W] [Module A E]
+    (J₀ : W →ₗ[A] E) (R₀ : E →ₗ[A] W) (hR₀ : ∀ e : E, J₀ (R₀ e) = e)
+    (L : ℕ → ℕ → (W →ₗ[A] E)) (N : ℕ) :
+    LinearMap.ker (blockLowerTriJetMap J₀ L N) ≃ₗ[A] (Fin (N + 1) → LinearMap.ker J₀) := by
+  let projKer : W →ₗ[A] LinearMap.ker J₀ :=
+    { toFun := fun x => ⟨x - R₀ (J₀ x), by rw [LinearMap.mem_ker, map_sub, hR₀, sub_self]⟩
+      map_add' := fun x y => by
+        apply Subtype.ext
+        change (x + y) - R₀ (J₀ (x + y)) = (x - R₀ (J₀ x)) + (y - R₀ (J₀ y))
+        rw [map_add, map_add]
+        abel
+      map_smul' := fun a x => by
+        apply Subtype.ext
+        change (a • x - R₀ (J₀ (a • x))) = a • (x - R₀ (J₀ x))
+        rw [map_smul, map_smul, smul_sub] }
+  let buildRec : ((Fin (N + 1) → LinearMap.ker J₀)) → ℕ → (Fin (N + 1) → W) :=
+    fun u => Nat.rec (fun _ => 0) (fun k wPrev =>
+      if hk : k < N + 1 then
+        let mkFin : Fin (N + 1) := ⟨k, hk⟩
+        let corr : E := ∑ r : Fin (N + 1), if r.1 < k then L k r.1 (wPrev r) else 0
+        Function.update wPrev mkFin ((u mkFin).1 - R₀ corr)
+      else wPrev)
+  have hbuild_stable : ∀ (u : Fin (N + 1) → LinearMap.ker J₀) (k : ℕ) (m : Fin (N + 1)),
+      m.1 < k → buildRec u k m =
+        (u m).1 - R₀ (∑ r : Fin (N + 1), if r.1 < m.1 then L m.1 r.1 (buildRec u m.1 r) else 0) ∧
+      ∀ s : ℕ, m.1 < s → buildRec u s m = buildRec u (m.1 + 1) m := by
+    intro u
+    have hstab : ∀ (s : ℕ) (m : Fin (N + 1)), m.1 < s →
+        buildRec u s m = buildRec u (m.1 + 1) m := by
+      intro s
+      induction s with
+      | zero => intro m hm; exact absurd hm (Nat.not_lt_zero _)
+      | succ s ih =>
+        intro m hm
+        by_cases hms : m.1 < s
+        · have hstep_s : buildRec u (s + 1) m = buildRec u s m := by
+            dsimp only [buildRec]
+            split_ifs with hsN
+            · have hne : m ≠ ⟨s, hsN⟩ := fun h => by
+                have : m.1 = s := congrArg Fin.val h
+                omega
+              exact Function.update_of_ne hne _ _
+            · rfl
+          rw [hstep_s, ih m hms]
+        · have heq : s = m.1 := by omega
+          subst heq
+          rfl
+    intro k m hmk
+    refine ⟨?_, fun s hs => hstab s m hs⟩
+    rw [hstab k m hmk]
+    dsimp only [buildRec]
+    simp only [m.2, ↓reduceDIte]
+    have hm_eta : (⟨m.1, m.2⟩ : Fin (N + 1)) = m := Fin.ext rfl
+    rw [hm_eta, Function.update_self]
+  have hbuild_ker : ∀ u : Fin (N + 1) → LinearMap.ker J₀,
+      buildRec u (N + 1) ∈ LinearMap.ker (blockLowerTriJetMap J₀ L N) := by
+    intro u
+    rw [LinearMap.mem_ker]
+    ext m
+    obtain ⟨hform, _⟩ := hbuild_stable u (N + 1) m m.2
+    dsimp only [blockLowerTriJetMap, LinearMap.coe_mk, AddHom.coe_mk, Pi.zero_apply]
+    have hsum_eq : (∑ r : Fin (N + 1), if r.1 < m.1 then L m.1 r.1 (buildRec u (N + 1) r) else 0) =
+        (∑ r : Fin (N + 1), if r.1 < m.1 then L m.1 r.1 (buildRec u m.1 r) else 0) := by
+      refine Finset.sum_congr rfl (fun r _ => ?_)
+      split_ifs with hrm
+      · have hsr := (hbuild_stable u (N + 1) r r.2).2
+        rw [hsr (N + 1) r.2, (hsr m.1 hrm).symm]
+      · rfl
+    rw [hform, hsum_eq, map_sub, LinearMap.mem_ker.mp (u m).2, hR₀, zero_sub, neg_add_cancel]
+  have huniq : ∀ w₁ w₂ : Fin (N + 1) → W,
+      w₁ ∈ LinearMap.ker (blockLowerTriJetMap J₀ L N) →
+      w₂ ∈ LinearMap.ker (blockLowerTriJetMap J₀ L N) →
+      (fun m => projKer (w₁ m)) = (fun m => projKer (w₂ m)) →
+      w₁ = w₂ := by
+    intro w₁ w₂ hw₁ hw₂ hproj
+    have hind : ∀ k : ℕ, ∀ m : Fin (N + 1), m.1 < k → w₁ m = w₂ m := by
+      intro k
+      induction k with
+      | zero => intro m hm; exact absurd hm (Nat.not_lt_zero _)
+      | succ k ih =>
+        intro m hm
+        by_cases hmk : m.1 < k
+        · exact ih m hmk
+        · have hm_val : m.1 = k := by omega
+          have hsum_eq : (∑ r : Fin (N + 1), if r.1 < m.1 then L m.1 r.1 (w₁ r) else 0) =
+              (∑ r : Fin (N + 1), if r.1 < m.1 then L m.1 r.1 (w₂ r) else 0) := by
+            refine Finset.sum_congr rfl (fun r _ => ?_)
+            split_ifs with hrm
+            · rw [ih r (by omega)]
+            · rfl
+          have hJ₁ : J₀ (w₁ m) = -(∑ r : Fin (N + 1), if r.1 < m.1 then L m.1 r.1 (w₁ r) else 0) := by
+            have h0 := congrFun (LinearMap.mem_ker.mp hw₁) m
+            dsimp only [blockLowerTriJetMap, LinearMap.coe_mk, AddHom.coe_mk, Pi.zero_apply] at h0
+            exact eq_neg_of_add_eq_zero_left h0
+          have hJ₂ : J₀ (w₂ m) = -(∑ r : Fin (N + 1), if r.1 < m.1 then L m.1 r.1 (w₂ r) else 0) := by
+            have h0 := congrFun (LinearMap.mem_ker.mp hw₂) m
+            dsimp only [blockLowerTriJetMap, LinearMap.coe_mk, AddHom.coe_mk, Pi.zero_apply] at h0
+            exact eq_neg_of_add_eq_zero_left h0
+          have hJ_eq : J₀ (w₁ m) = J₀ (w₂ m) := by rw [hJ₁, hJ₂, hsum_eq]
+          have hp_eq : (projKer (w₁ m)).1 = (projKer (w₂ m)).1 :=
+            congrArg Subtype.val (congrFun hproj m)
+          dsimp only [projKer, LinearMap.coe_mk, AddHom.coe_mk] at hp_eq
+          rw [hJ_eq] at hp_eq
+          exact sub_left_inj.mp hp_eq
+    ext m
+    exact hind (N + 1) m m.2
+  have hright : ∀ u : Fin (N + 1) → LinearMap.ker J₀,
+      (fun m => projKer (buildRec u (N + 1) m)) = u := by
+    intro u
+    funext m
+    apply Subtype.ext
+    obtain ⟨hform, _⟩ := hbuild_stable u (N + 1) m m.2
+    change buildRec u (N + 1) m - R₀ (J₀ (buildRec u (N + 1) m)) = (u m).1
+    rw [hform, map_sub, LinearMap.mem_ker.mp (u m).2, hR₀, zero_sub, map_neg]
+    abel
+  refine
+    { toFun := fun w m => projKer (w.1 m)
+      map_add' := fun w₁ w₂ => funext (fun m => map_add projKer (w₁.1 m) (w₂.1 m))
+      map_smul' := fun a w => funext (fun m => map_smul projKer a (w.1 m))
+      invFun := fun u => ⟨buildRec u (N + 1), hbuild_ker u⟩
+      left_inv := fun w =>
+        Subtype.ext (huniq _ _ (hbuild_ker (fun m => projKer (w.1 m))) w.2
+          (hright (fun m => projKer (w.1 m))))
+      right_inv := hright }
+
+end MatchRingConstantsAndAllOrderJets
+
+/-! ## Section 3: Spatial Disk Integration Shifts, Simplicial Prism Insertion, and Bar Survival -/
+
+section SpatialDiskAndPrismFiltration
+
+/-- Band right-adjoint twice-quantum-shift `2 d(p → p') = |p| - |p'|` (`F-integrate.tex`
+Theorem `thm:integration`(2)). -/
+def bandTwiceQuantumShift (p p' : ℤ) : ℤ :=
+  p - p'
+
+/-- **Spatial Disk Integration Cap & Pasting Quantum-Shift Audit (`F-integrate.tex` Thm 1.1)**:
+1. Band reversal negates `bandTwiceQuantumShift`,
+2. Stacking bands `p → p' → p''` adds shifts (`d(p → p') + d(p' → p'') = d(p → p'')`), and
+3. The product-cap shift `-|p|` (`M × I` evaluation `{-|p|/2}`) cancels the 3-face pasting shift
+   `+|p|` (`{+|p|/2}`), preserving `(h, q) = (0, 0)` and `δ = h + q = 0` on transverse length-zero
+   fillings. -/
+theorem spatial_disk_cap_pasting_shift_audit (p p' p'' : ℤ) :
+    bandTwiceQuantumShift p' p = -bandTwiceQuantumShift p p' ∧
+      bandTwiceQuantumShift p p' + bandTwiceQuantumShift p' p'' =
+        bandTwiceQuantumShift p p'' ∧
+      (-p) + p = 0 := by
+  unfold bandTwiceQuantumShift
+  refine ⟨by ring, by ring, by ring⟩
+
+/-- Single basis-term action of the simplicial prism word-insertion operator
+`e_c ↦ ∑_{j=0}^{r-1} (c_j + 1) e_{c + e_j}` (`X-sew.tex` Lemma `sew:elimination`, Eq. `(499)`). -/
+def prismSingleInsert (r : ℕ) {V : Type*} [AddCommGroup V]
+    (c : Fin r → ℕ) (v : V) : (Fin r → ℕ) →₀ V :=
+  ∑ j : Fin r, Finsupp.single (Function.update c j (c j + 1)) ((c j + 1) • v)
+
+/-- The simplicial prism word-insertion additive operator on `((Fin r → ℕ) →₀ V)`
+(`X-sew.tex` Lemmas `sew:prism` & `sew:elimination`). -/
+def prismInsertionOp (r : ℕ) (V : Type*) [AddCommGroup V] :
+    ((Fin r → ℕ) →₀ V) →+ ((Fin r → ℕ) →₀ V) :=
+  Finsupp.liftAddHom (fun c =>
+    { toFun := fun v => prismSingleInsert r c v
+      map_zero' := by simp [prismSingleInsert]
+      map_add' := fun v₁ v₂ => by
+        dsimp only [prismSingleInsert]
+        rw [← Finset.sum_add_distrib]
+        refine Finset.sum_congr rfl (fun j _ => ?_)
+        rw [smul_add, Finsupp.single_add] })
+
+/-- **Injectivity of the Simplicial Prism Word-Insertion Operator (`X-sew.tex` Lemma 11.5)**:
+for `r ≥ 1` nonzero block visits and any `ℕ`-torsion-free abelian group `V` (in particular any
+characteristic-zero vector space), `prismInsertionOp r V` is strictly injective. -/
+theorem prismInsertionOp_injective {r : ℕ} (hr : 1 ≤ r) {V : Type*} [AddCommGroup V]
+    (htorsionFree : ∀ (n : ℕ) (v : V), 1 ≤ n → n • v = 0 → v = 0) :
+    Function.Injective (prismInsertionOp r V) := by
+  have hker : ∀ f : (Fin r → ℕ) →₀ V, prismInsertionOp r V f = 0 → f = 0 := by
+    intro f hf
+    by_contra hf_ne
+    have hsupp : f.support.Nonempty := Finsupp.support_nonempty_iff.mpr hf_ne
+    let j₀ : Fin r := ⟨0, hr⟩
+    obtain ⟨cMax, hcMax_mem, hcMax_ge⟩ :=
+      Finset.exists_max_image f.support (fun c => c j₀) hsupp
+    let cTarget : Fin r → ℕ := Function.update cMax j₀ (cMax j₀ + 1)
+    have hev0 : (prismInsertionOp r V f) cTarget = 0 := by
+      rw [hf, Finsupp.zero_apply]
+    have hexpand : (prismInsertionOp r V f) cTarget =
+        ∑ c ∈ f.support, ∑ j : Fin r,
+          (Finsupp.single (Function.update c j (c j + 1)) ((c j + 1) • f c)) cTarget := by
+      change (f.sum (fun c v => prismSingleInsert r c v)) cTarget = _
+      rw [Finsupp.sum, Finsupp.finsetSum_apply]
+      refine Finset.sum_congr rfl (fun c _ => ?_)
+      dsimp only [prismSingleInsert]
+      rw [Finsupp.finsetSum_apply]
+    rw [hexpand] at hev0
+    have hcollapse_outer :
+        (∑ c ∈ f.support, ∑ j : Fin r,
+          (Finsupp.single (Function.update c j (c j + 1)) ((c j + 1) • f c)) cTarget) =
+        (cMax j₀ + 1) • f cMax := by
+      rw [Finset.sum_eq_single cMax]
+      · rw [Finset.sum_eq_single j₀]
+        · simp [cTarget]
+        · intro j _ hne_j
+          rw [Finsupp.single_eq_of_ne]
+          intro heq
+          have hj0 := congrFun heq j₀
+          simp only [cTarget, Function.update_self, Function.update_of_ne (Ne.symm hne_j)] at hj0
+          omega
+        · intro hnot
+          exact absurd (Finset.mem_univ j₀) hnot
+      · intro c hc_mem hc_ne
+        refine Finset.sum_eq_zero (fun j _ => ?_)
+        rw [Finsupp.single_eq_of_ne]
+        intro heq
+        by_cases hj : j = j₀
+        · subst hj
+          apply hc_ne
+          ext i
+          by_cases hi : i = j₀
+          · subst hi
+            have hi0 := congrFun heq j₀
+            simp only [cTarget, Function.update_self] at hi0
+            omega
+          · have hii := congrFun heq i
+            simp only [cTarget, Function.update_of_ne hi] at hii
+            omega
+        · have hj0 := congrFun heq j₀
+          have hle := hcMax_ge c hc_mem
+          simp only [cTarget, Function.update_self, Function.update_of_ne (Ne.symm hj)] at hj0
+          omega
+      · intro hnot
+        exact absurd hcMax_mem hnot
+    rw [hcollapse_outer] at hev0
+    have hfc_zero : f cMax = 0 := htorsionFree (cMax j₀ + 1) (f cMax) (by omega) hev0
+    exact (Finsupp.mem_support_iff.mp hcMax_mem) hfc_zero
+  intro f₁ f₂ h12
+  have h0 : prismInsertionOp r V (f₁ - f₂) = 0 := by rw [map_sub, h12, sub_self]
+  exact sub_eq_zero.mp (hker (f₁ - f₂) h0)
+
+/-- **Skeletal-Filtration Horizontal Elimination at the Four-Holed Page
+(`X-sew.tex` Theorem `sew:page` & `X-positive.tex` Def. `def:positive-modules(2)`)**:
+if `P` is exhausted by an increasing filtration `F 0 ≤ F 1 ≤ ...` (`∀ x, ∃ n, x ∈ F n`) with
+vacuum subgroup `Xvac ≤ F 0` and derivative `dP : P →+ P` whose leading prism action is injective
+on `F (n + 1) / F n` (`x ∈ F (n + 1) → dP x ∈ F (n + 1) → x ∈ F n`) and on `F 0 / Xvac`
+(`x ∈ F 0 → dP x ∈ F 0 → x ∈ Xvac`), then **every horizontal element `x ∈ P` (`dP x = 0`) lies in
+the length-zero vacuum subgroup `Xvac`**. -/
+theorem skeletal_filtration_horizontal_in_vacuum {P : Type*} [AddCommGroup P]
+    (F : ℕ → AddSubgroup P) (Xvac : AddSubgroup P) (dP : P →+ P)
+    (hexh : ∀ x : P, ∃ n : ℕ, x ∈ F n)
+    (hpos : ∀ (n : ℕ) (x : P), x ∈ F (n + 1) → dP x ∈ F (n + 1) → x ∈ F n)
+    (hzero : ∀ x : P, x ∈ F 0 → dP x ∈ F 0 → x ∈ Xvac)
+    {x : P} (hx_hor : dP x = 0) :
+    x ∈ Xvac := by
+  obtain ⟨n, hn⟩ := hexh x
+  have hdesc : ∀ k : ℕ, x ∈ F k → x ∈ F 0 := by
+    intro k
+    induction k with
+    | zero => exact id
+    | succ k ih =>
+      intro hxk
+      refine ih (hpos k x hxk ?_)
+      rw [hx_hor]
+      exact (F (k + 1)).zero_mem
+  have hx0 : x ∈ F 0 := hdesc n hn
+  refine hzero x hx0 ?_
+  rw [hx_hor]
+  exact (F 0).zero_mem
+
+/-- **Normalized Bar-Layer Nonnegativity Under Strict Algebra Changes
+(`X-close.tex` Theorem `sew:inj`)**:
+when `M` has `δ`-lower-bound `bM ≥ 0`, `D = cofib(F' → R^χ)` has relative `δ`-bound `bD ≥ 1`, `K^χ`
+has relative `δ`-bound `bK ≥ 0`, and simplicial shift `[n]` lowers `δ` by `n`, the `n`-th
+normalized bar layer `(M ⊗_{F'} D^{⊗ n} ⊗_{F'} K^χ)[n]` has `δ`-lower-bound
+`bM + n · bD + bK - n ≥ 0` for every bar length `n ∈ ℕ`. -/
+theorem normalized_bar_layer_delta_nonneg {bM bD bK : ℤ}
+    (hM : 0 ≤ bM) (hD : 1 ≤ bD) (hK : 0 ≤ bK) (n : ℕ) :
+    0 ≤ bM + (n : ℤ) * bD + bK - (n : ℤ) := by
+  have hn : (n : ℤ) ≤ (n : ℤ) * bD := by
+    have h0 : (0 : ℤ) ≤ (n : ℤ) := Nat.cast_nonneg n
+    nlinarith
+  linarith
+
+/-- **Closed Bar-Filtration Horizontal Survival (`X-close.tex` Lemma `sew:step` & Thm `X:profile`)**:
+for a `∂`-preserved bar filtration `G 0 ≤ G 1 ≤ ... ≤ G N` (`dW (G k) ⊆ G k`, where `G 0` is the
+length-zero vacuum summand and every positive-length quotient `G (k + 1) / G k` is positive in
+`q ≤ 0`, hence has zero horizontal classes: `x ∈ G (k + 1) → dW x ∈ G k → x ∈ G k`), every
+horizontal class `x ∈ G N` (`dW x = 0`) lies in the length-zero summand `G 0`. -/
+theorem filtered_positive_layers_horizontal_in_vacuum {W : Type*} [AddCommGroup W]
+    (G : ℕ → AddSubgroup W) (dW : W →+ W)
+    (hpos_layers : ∀ (k : ℕ) (x : W), x ∈ G (k + 1) → dW x ∈ G k → x ∈ G k)
+    (N : ℕ) {x : W} (hx : x ∈ G N) (hhor : dW x = 0) :
+    x ∈ G 0 := by
+  induction N with
+  | zero => exact hx
+  | succ k ih =>
+    refine ih (hpos_layers k x hx ?_)
+    rw [hhor]
+    exact (G k).zero_mem
+
+end SpatialDiskAndPrismFiltration
+
+end TruthMines.SmoothPoincare4D
+
+end

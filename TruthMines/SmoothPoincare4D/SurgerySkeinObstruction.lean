@@ -449,6 +449,110 @@ theorem homotopy_sphere_requires_one_and_three_handles {Ball4 : Type*}
     omega
   exact ⟨hc1, hc3, by omega⟩
 
+/-- Extended `ℕ∞`-valued (`ENat`) skein lasagna invariant system allowing infinite-dimensional
+bidegree-`(0, 0)` homology (such as Ren's total `H^{0,0}(X^\circ) ⊇ k[t₀]` of dimension `⊤`, in
+contrast to OpenAI's finite-dimensional horizontal kernel `dim_k H^0_δ(W_k)^\partial = 2^m ∈ ℕ`
+modeled by `SkeinLasagnaSystem`). -/
+structure ENatSkeinLasagnaSystem (Ball4 : Type*) where
+  B4 : Ball4
+  bdySum : Ball4 → Ball4 → Ball4
+  Diffeo : Ball4 → Ball4 → Prop
+  diffeo_refl : ∀ U, Diffeo U U
+  diffeo_symm : ∀ {U V}, Diffeo U V → Diffeo V U
+  lasagnaDim : Ball4 → ℕ∞
+  diffeo_invariant : ∀ {U V}, Diffeo U V → lasagnaDim U = lasagnaDim V
+  dim_B4 : lasagnaDim B4 = 1
+  dim_bdySum_ge : ∀ U V, lasagnaDim U * lasagnaDim V ≤ lasagnaDim (bdySum U V)
+
+/-- Iterated boundary connected sum in an `ENatSkeinLasagnaSystem`. -/
+def iterENatBdySum {Ball4 : Type*} (sys : ENatSkeinLasagnaSystem Ball4) : ℕ → Ball4 → Ball4
+  | 0, _ => sys.B4
+  | m + 1, U => sys.bdySum U (iterENatBdySum sys m U)
+
+/-- **Infinite-Dimensional (`ℕ∞`) Connected-Sum Non-Torsion and Ball-Complement Exclusion**:
+even when `lasagnaDim X₀ = ⊤` (infinite-dimensional `H^{0,0}(X^\circ)`), the lower bound
+`2 ≤ lasagnaDim X₀` still implies `(2 : ℕ∞) ^ m ≤ lasagnaDim (X₀^{♮ m} ♮ N₀)` (`1 ≤ m`,
+`1 ≤ lasagnaDim N₀`), refutes `(X₀^{♮ m} ♮ N₀) ≅ B⁴`, and excludes `X₀ ♮ C ≅ B⁴` (`1 ≤ dim C`). -/
+theorem enat_no_torsion_and_no_complement_of_ge_two {Ball4 : Type*}
+    (sys : ENatSkeinLasagnaSystem Ball4) {X₀ : Ball4} (hX : (2 : ℕ∞) ≤ sys.lasagnaDim X₀) :
+    (∀ {N₀ : Ball4}, (1 : ℕ∞) ≤ sys.lasagnaDim N₀ → ∀ {m : ℕ}, 1 ≤ m →
+      (2 : ℕ∞) ^ m ≤ sys.lasagnaDim (sys.bdySum (iterENatBdySum sys m X₀) N₀) ∧
+        ¬ sys.Diffeo (sys.bdySum (iterENatBdySum sys m X₀) N₀) sys.B4) ∧
+      ¬ ∃ C : Ball4, (1 : ℕ∞) ≤ sys.lasagnaDim C ∧ sys.Diffeo (sys.bdySum X₀ C) sys.B4 := by
+  have hiter : ∀ k : ℕ, (2 : ℕ∞) ^ k ≤ sys.lasagnaDim (iterENatBdySum sys k X₀) := by
+    intro k
+    induction k with
+    | zero => simp [iterENatBdySum, sys.dim_B4]
+    | succ k ih =>
+      dsimp only [iterENatBdySum]
+      rw [pow_succ']
+      exact le_trans (mul_le_mul' hX ih) (sys.dim_bdySum_ge X₀ (iterENatBdySum sys k X₀))
+  have htwo_pow_ge : ∀ {m : ℕ}, 1 ≤ m → (2 : ℕ∞) ≤ (2 : ℕ∞) ^ m := by
+    intro m hm
+    have hnat : 2 ≤ 2 ^ m := by
+      have h1 : 2 ^ 1 ≤ 2 ^ m := Nat.pow_le_pow_right (by decide) hm
+      simpa using h1
+    exact_mod_cast hnat
+  refine ⟨?_, ?_⟩
+  · intro N₀ hN m hm
+    have hge : (2 : ℕ∞) ^ m ≤ sys.lasagnaDim (sys.bdySum (iterENatBdySum sys m X₀) N₀) := by
+      calc
+        (2 : ℕ∞) ^ m = (2 : ℕ∞) ^ m * 1 := (mul_one _).symm
+        _ ≤ sys.lasagnaDim (iterENatBdySum sys m X₀) * sys.lasagnaDim N₀ :=
+          mul_le_mul' (hiter m) hN
+        _ ≤ sys.lasagnaDim (sys.bdySum (iterENatBdySum sys m X₀) N₀) :=
+          sys.dim_bdySum_ge _ _
+    refine ⟨hge, ?_⟩
+    intro hdiff
+    have heq := sys.diffeo_invariant hdiff
+    rw [sys.dim_B4] at heq
+    have h21 : (2 : ℕ∞) ≤ 1 := le_trans (htwo_pow_ge hm) (heq ▸ hge)
+    exact absurd h21 (by decide)
+  · rintro ⟨C, hC, hdiff⟩
+    have heq := sys.diffeo_invariant hdiff
+    rw [sys.dim_B4] at heq
+    have h21 : (2 : ℕ∞) ≤ 1 := by
+      calc
+        (2 : ℕ∞) = 2 * 1 := (mul_one _).symm
+        _ ≤ sys.lasagnaDim X₀ * sys.lasagnaDim C := mul_le_mul' hX hC
+        _ ≤ sys.lasagnaDim (sys.bdySum X₀ C) := sys.dim_bdySum_ge X₀ C
+        _ = 1 := heq
+    exact absurd h21 (by decide)
+
+/-- **Sharpness Ruling — Infinite-Dimensional (`⊤`) Supermultiplicativity Cannot Separate
+Positive Powers**:
+because `⊤ * ⊤ = ⊤` in `ℕ∞`, there exists an explicit `ENatSkeinLasagnaSystem` model with
+`lasagnaDim X₀ = ⊤ ≥ 2` in which *all* positive iterated boundary sums `X₀^{♮ m₁}` and
+`X₀^{♮ m₂}` (`1 ≤ m₁, m₂`) are `Diffeo`-equivalent. Thus separating `m₁ X` from `m₂ X` for
+`1 ≤ m₁ < m₂` strictly requires a **finite-dimensional** (`ℕ`-valued) invariant or filtered
+piece (such as OpenAI's horizontal kernel `dim_k H^0_δ(W_k)^\partial = 2^m < ∞`). -/
+theorem enat_infinite_dim_cannot_separate_positive_powers :
+    ∃ (sys : ENatSkeinLasagnaSystem Bool) (X₀ : Bool),
+      sys.lasagnaDim X₀ = ⊤ ∧
+      (2 : ℕ∞) ≤ sys.lasagnaDim X₀ ∧
+      ∀ {m₁ m₂ : ℕ}, 1 ≤ m₁ → 1 ≤ m₂ →
+        sys.Diffeo (iterENatBdySum sys m₁ X₀) (iterENatBdySum sys m₂ X₀) := by
+  let sys : ENatSkeinLasagnaSystem Bool :=
+    { B4 := false
+      bdySum := Bool.or
+      Diffeo := Eq
+      diffeo_refl := fun _ => rfl
+      diffeo_symm := fun h => h.symm
+      lasagnaDim := fun b => if b then ⊤ else 1
+      diffeo_invariant := fun h => by rw [h]
+      dim_B4 := rfl
+      dim_bdySum_ge := fun u v => by
+        cases u <;> cases v <;> simp }
+  have hpos : ∀ {m : ℕ}, 1 ≤ m → iterENatBdySum sys m true = true := by
+    intro m hm
+    rcases m with _ | k
+    · omega
+    · rfl
+  refine ⟨sys, true, rfl, le_top, ?_⟩
+  intro m₁ m₂ hm₁ hm₂
+  change iterENatBdySum sys m₁ true = iterENatBdySum sys m₂ true
+  rw [hpos hm₁, hpos hm₂]
+
 end SkeinLasagnaObstructions
 
 /-! ## Section 3: Audit of the Yamabe Invariant Manuscript-vs-Lean Gap -/

@@ -205,6 +205,234 @@ theorem bar12_rank2_zero_leg_A1_ruling (R : Type*) [CommRing R] [Nontrivial R] (
   · compute_degree!
   · simp
 
+/-- **Non-Degenerate Étale Rank-`2` `𝔸¹`-Ruling on Single Bar `12`**:
+Even when *all* four traces, *all* three single-leg discriminants, and `barMatchingDiscriminant` are
+nonzero at the basepoint, transcendence rank `2` of `(P_d(0), P_a(0), P_b(0))` does **not** force
+constancy on an isolated Bar `12`: along the slice `P_a + P_b - 2 = u = √P_d`, setting
+`P_a(X) = v + X`, `P_b(X) = 2 + u - v - X`, `P_d(X) = u²`, `P_ab(X) = P_a(X) · P_b(X)`
+gives `σ = u + P_a P_b` and satisfies `FrickeEq9 P_a P_b P_d P_ab` over every commutative ring `R`,
+with `P_d` constant, `P_a` of degree `1`, `P_ab` of degree `2` (over domains), and basepoint
+`barMatchingDiscriminant (P_a(0)) (P_b(0)) (P_d(0)) = v (2 + u - v) (v (2 + u - v) - 8 u)`. -/
+theorem bar12_nondegenerate_etale_rank2_A1_ruling (R : Type*) [CommRing R] [Nontrivial R]
+    (u v : R) :
+    let P_a : R[X] := Polynomial.C v + Polynomial.X
+    let P_b : R[X] := Polynomial.C (2 + u - v) - Polynomial.X
+    let P_d : R[X] := Polynomial.C (u ^ 2)
+    let P_ab : R[X] := P_a * P_b
+    FrickeEq9 P_a P_b P_d P_ab ∧
+      P_d.natDegree = 0 ∧
+      P_a.natDegree = 1 ∧
+      P_a.eval 0 = v ∧
+      P_b.eval 0 = 2 + u - v ∧
+      P_d.eval 0 = u ^ 2 ∧
+      P_ab.eval 0 = v * (2 + u - v) ∧
+      barMatchingDiscriminant (P_a.eval 0) (P_b.eval 0) (P_d.eval 0) =
+        v * (2 + u - v) * (v * (2 + u - v) - 8 * u) := by
+  dsimp only
+  have hev_a : (Polynomial.C v + Polynomial.X : R[X]).eval 0 = v := by simp
+  have hev_b : (Polynomial.C (2 + u - v) - Polynomial.X : R[X]).eval 0 = 2 + u - v := by simp
+  have hev_d : (Polynomial.C (u ^ 2) : R[X]).eval 0 = u ^ 2 := Polynomial.eval_C
+  have hev_ab :
+      ((Polynomial.C v + Polynomial.X) * (Polynomial.C (2 + u - v) - Polynomial.X) : R[X]).eval 0 =
+        v * (2 + u - v) := by
+    rw [Polynomial.eval_mul, hev_a, hev_b]
+  refine ⟨?_, Polynomial.natDegree_C _, by compute_degree!, hev_a, hev_b, hev_d, hev_ab, ?_⟩
+  · unfold FrickeEq9
+    dsimp only
+    have hsum :
+        (Polynomial.C v + Polynomial.X : R[X]) +
+          (Polynomial.C (2 + u - v) - Polynomial.X) - 2 = Polynomial.C u := by
+      have h1 :
+          (Polynomial.C v + Polynomial.X : R[X]) +
+            (Polynomial.C (2 + u - v) - Polynomial.X) - 2 =
+          Polynomial.C v + Polynomial.C (2 + u - v) - Polynomial.C 2 := by
+        change (Polynomial.C v + Polynomial.X : R[X]) +
+            (Polynomial.C (2 + u - v) - Polynomial.X) - Polynomial.C 2 =
+          Polynomial.C v + Polynomial.C (2 + u - v) - Polynomial.C 2
+        ring
+      rw [h1, ← map_add, ← map_sub]
+      congr 1
+      ring
+    have hsigma :
+        (Polynomial.C v + Polynomial.X : R[X]) +
+          (Polynomial.C (2 + u - v) - Polynomial.X) +
+          (Polynomial.C v + Polynomial.X) * (Polynomial.C (2 + u - v) - Polynomial.X) - 2 =
+        Polynomial.C u +
+          (Polynomial.C v + Polynomial.X) * (Polynomial.C (2 + u - v) - Polynomial.X) := by
+      linear_combination hsum
+    rw [hsigma, map_pow]
+    ring
+  · rw [hev_a, hev_b, hev_d]
+    unfold barMatchingDiscriminant
+    ring
+
+/-- **Generic Rank-`2` Étale Witness for Single Bar `12`**:
+Over *every* field `F`, in the rank-`2` rational function field
+`L = FractionRing (MvPolynomial (Fin 2) F)` with independent parameters `u = X₀, v = X₁`, the
+non-constant ruling of `bar12_nondegenerate_etale_rank2_A1_ruling` has:
+1. `AlgebraicIndependent F ![u, v]` while `(P_d(0), P_a(0), P_b(0))` satisfies
+   `(P_a(0) + P_b(0) - 2)² = P_d(0)` (hence is **not** `F`-algebraically independent of rank `3`),
+2. All four basepoint traces `P_a(0), P_b(0), P_d(0), P_ab(0)` nonzero,
+3. All three basepoint leg discriminants `P(0)(P(0) - 4)` nonzero, and
+4. Basepoint `barMatchingDiscriminant (P_a(0)) (P_b(0)) (P_d(0)) ≠ 0`.
+Thus 3-variable algebraic independence in `bar12_sweep_polynomial_family_constant` is **strictly
+sharp even on the full non-degenerate étale locus of a single Bar `12`** (whereas on the simultaneous
+3-bar system, joint 4-variable independence of `(t₀, t₁, t₂, t₃)` supplies rank `3` on
+`(t₁, t₂, t₃)` and excludes `(t₂ + t₃ - 2)² = t₁`). -/
+theorem bar12_nondegenerate_etale_rank2_witness (F : Type*) [Field F] :
+    let R₀ := MvPolynomial (Fin 2) F
+    let L := FractionRing R₀
+    let u : L := algebraMap R₀ L (MvPolynomial.X 0)
+    let v : L := algebraMap R₀ L (MvPolynomial.X 1)
+    let P_a : L[X] := Polynomial.C v + Polynomial.X
+    let P_b : L[X] := Polynomial.C (2 + u - v) - Polynomial.X
+    let P_d : L[X] := Polynomial.C (u ^ 2)
+    let P_ab : L[X] := P_a * P_b
+    AlgebraicIndependent F ![u, v] ∧
+      ¬ AlgebraicIndependent F ![P_d.eval 0, P_a.eval 0, P_b.eval 0] ∧
+      FrickeEq9 P_a P_b P_d P_ab ∧
+      P_d.natDegree = 0 ∧
+      P_a.natDegree = 1 ∧
+      P_a.eval 0 ≠ 0 ∧ P_b.eval 0 ≠ 0 ∧ P_d.eval 0 ≠ 0 ∧ P_ab.eval 0 ≠ 0 ∧
+      P_a.eval 0 * (P_a.eval 0 - 4) ≠ 0 ∧
+      P_b.eval 0 * (P_b.eval 0 - 4) ≠ 0 ∧
+      P_d.eval 0 * (P_d.eval 0 - 4) ≠ 0 ∧
+      barMatchingDiscriminant (P_a.eval 0) (P_b.eval 0) (P_d.eval 0) ≠ 0 := by
+  let R₀ := MvPolynomial (Fin 2) F
+  let L := FractionRing R₀
+  let ι : R₀ →+* L := algebraMap R₀ L
+  have hι_inj : Function.Injective ι := IsFractionRing.injective R₀ L
+  have hι_ne : ∀ P : R₀, P ≠ 0 → ι P ≠ 0 :=
+    fun P hP h0 => hP (hι_inj (h0.trans (map_zero ι).symm))
+  let u : L := ι (MvPolynomial.X 0)
+  let v : L := ι (MvPolynomial.X 1)
+  let P_a : L[X] := Polynomial.C v + Polynomial.X
+  let P_b : L[X] := Polynomial.C (2 + u - v) - Polynomial.X
+  let P_d : L[X] := Polynomial.C (u ^ 2)
+  let P_ab : L[X] := P_a * P_b
+  change AlgebraicIndependent F ![u, v] ∧
+      ¬ AlgebraicIndependent F ![P_d.eval 0, P_a.eval 0, P_b.eval 0] ∧
+      FrickeEq9 P_a P_b P_d P_ab ∧
+      P_d.natDegree = 0 ∧
+      P_a.natDegree = 1 ∧
+      P_a.eval 0 ≠ 0 ∧ P_b.eval 0 ≠ 0 ∧ P_d.eval 0 ≠ 0 ∧ P_ab.eval 0 ≠ 0 ∧
+      P_a.eval 0 * (P_a.eval 0 - 4) ≠ 0 ∧
+      P_b.eval 0 * (P_b.eval 0 - 4) ≠ 0 ∧
+      P_d.eval 0 * (P_d.eval 0 - 4) ≠ 0 ∧
+      barMatchingDiscriminant (P_a.eval 0) (P_b.eval 0) (P_d.eval 0) ≠ 0
+  have hrul := bar12_nondegenerate_etale_rank2_A1_ruling L u v
+  dsimp only at hrul
+  obtain ⟨hfr, hdeg_d, hdeg_a, hev_a, hev_b, hev_d, hev_ab, hdisc_eq⟩ := hrul
+  have hind_uv : AlgebraicIndependent F ![u, v] := by
+    have hX := MvPolynomial.algebraicIndependent_X (Fin 2) F
+    have hmap := @AlgebraicIndependent.map' (Fin 2) F R₀ L MvPolynomial.X _ _ _ _ _
+      hX (IsScalarTower.toAlgHom F R₀ L) hι_inj
+    have heq : (IsScalarTower.toAlgHom F R₀ L ∘ MvPolynomial.X) = ![u, v] := by
+      ext i; fin_cases i <;> rfl
+    rwa [heq] at hmap
+  have hnot_ind3 : ¬ AlgebraicIndependent F ![P_d.eval 0, P_a.eval 0, P_b.eval 0] := by
+    rw [hev_d, hev_a, hev_b]
+    intro hind3
+    let Q : MvPolynomial (Fin 3) F :=
+      (MvPolynomial.X 1 + MvPolynomial.X 2 - 2) ^ 2 - MvPolynomial.X 0
+    have hQ0 : MvPolynomial.aeval ![u ^ 2, v, 2 + u - v] Q = 0 := by
+      simp only [Q, map_sub, map_add, map_pow, map_ofNat, MvPolynomial.aeval_X]
+      change (v + (2 + u - v) - 2) ^ 2 - u ^ 2 = 0
+      ring
+    have hQz : Q = 0 := (algebraicIndependent_iff.mp hind3) Q hQ0
+    have hev := congrArg (MvPolynomial.eval ![(1 : F), 1, 1]) hQz
+    simp only [Q, map_sub, map_add, map_pow, map_ofNat, MvPolynomial.eval_X, map_zero] at hev
+    norm_num at hev
+  have hv_ne : v ≠ 0 := by
+    refine hι_ne (MvPolynomial.X 1) (fun h => ?_)
+    have hev := congrArg (MvPolynomial.eval ![(0 : F), 1]) h
+    simp at hev
+  have hb_ne : 2 + u - v ≠ 0 := by
+    have himg : 2 + u - v = ι (2 + MvPolynomial.X 0 - MvPolynomial.X 1) := by
+      simp only [u, v, map_sub, map_add, map_ofNat]
+    rw [himg]
+    refine hι_ne _ (fun h => ?_)
+    have hev := congrArg (MvPolynomial.eval ![(0 : F), 1]) h
+    simp only [map_sub, map_add, map_ofNat, MvPolynomial.eval_X, map_zero] at hev
+    norm_num at hev
+  have hd_ne : u ^ 2 ≠ 0 := by
+    have himg : u ^ 2 = ι (MvPolynomial.X 0 ^ 2) := by simp [u]
+    rw [himg]
+    refine hι_ne _ (fun h => ?_)
+    have hev := congrArg (MvPolynomial.eval ![(1 : F), 0]) h
+    simp at hev
+  have hab_ne : v * (2 + u - v) ≠ 0 := mul_ne_zero hv_ne hb_ne
+  have hleg_a : v * (v - 4) ≠ 0 := by
+    have himg : v * (v - 4) = ι (MvPolynomial.X 1 * (MvPolynomial.X 1 - 4)) := by
+      simp only [v, map_mul, map_sub, map_ofNat]
+    rw [himg]
+    refine hι_ne _ (fun h => ?_)
+    have hp := congrArg (fun p : F[X] => p.coeff 2)
+      (congrArg (MvPolynomial.aeval ![(0 : F[X]), Polynomial.X]) h)
+    simp only [map_mul, map_sub, map_ofNat, MvPolynomial.aeval_X,
+      Matrix.cons_val_one, Matrix.cons_val_zero, map_zero, Polynomial.coeff_zero] at hp
+    have hexp : (Polynomial.X * (Polynomial.X - 4) : F[X]) =
+        Polynomial.X ^ 2 - Polynomial.C 4 * Polynomial.X := by
+      change Polynomial.X * (Polynomial.X - Polynomial.C 4) =
+        Polynomial.X ^ 2 - Polynomial.C 4 * Polynomial.X
+      ring
+    rw [hexp, Polynomial.coeff_sub, Polynomial.coeff_X_pow, Polynomial.coeff_C_mul,
+      Polynomial.coeff_X] at hp
+    norm_num at hp
+  have hleg_b : (2 + u - v) * ((2 + u - v) - 4) ≠ 0 := by
+    have himg : (2 + u - v) * ((2 + u - v) - 4) =
+        ι ((2 + MvPolynomial.X 0 - MvPolynomial.X 1) *
+          ((2 + MvPolynomial.X 0 - MvPolynomial.X 1) - 4)) := by
+      simp only [u, v, map_mul, map_sub, map_add, map_ofNat]
+    rw [himg]
+    refine hι_ne _ (fun h => ?_)
+    have hp := congrArg (fun p : F[X] => p.coeff 2)
+      (congrArg (MvPolynomial.aeval ![Polynomial.X, (0 : F[X])]) h)
+    simp only [map_mul, map_sub, map_add, map_ofNat, MvPolynomial.aeval_X,
+      Matrix.cons_val_zero, Matrix.cons_val_one, map_zero,
+      Polynomial.coeff_zero] at hp
+    have hexp : ((2 + Polynomial.X - 0) * ((2 + Polynomial.X - 0) - 4) : F[X]) =
+        Polynomial.X ^ 2 - Polynomial.C 4 := by
+      have h1 : ((2 + Polynomial.X - 0) * ((2 + Polynomial.X - 0) - 4) : F[X]) =
+          Polynomial.X ^ 2 - 4 := by ring
+      exact h1
+    rw [hexp, Polynomial.coeff_sub, Polynomial.coeff_X_pow,
+      Polynomial.coeff_C_of_ne_zero (by decide)] at hp
+    norm_num at hp
+  have hleg_d : u ^ 2 * (u ^ 2 - 4) ≠ 0 := by
+    have himg : u ^ 2 * (u ^ 2 - 4) =
+        ι (MvPolynomial.X 0 ^ 2 * (MvPolynomial.X 0 ^ 2 - 4)) := by
+      simp only [u, map_mul, map_sub, map_pow, map_ofNat]
+    rw [himg]
+    refine hι_ne _ (fun h => ?_)
+    have hp := congrArg (fun p : F[X] => p.coeff 4)
+      (congrArg (MvPolynomial.aeval ![Polynomial.X, (0 : F[X])]) h)
+    simp only [map_mul, map_sub, map_pow, map_ofNat, MvPolynomial.aeval_X,
+      Matrix.cons_val_zero, map_zero, Polynomial.coeff_zero] at hp
+    have hexp : (Polynomial.X ^ 2 * (Polynomial.X ^ 2 - 4) : F[X]) =
+        Polynomial.X ^ 4 - Polynomial.C 4 * Polynomial.X ^ 2 := by
+      change Polynomial.X ^ 2 * (Polynomial.X ^ 2 - Polynomial.C 4) =
+        Polynomial.X ^ 4 - Polynomial.C 4 * Polynomial.X ^ 2
+      ring
+    rw [hexp, Polynomial.coeff_sub, Polynomial.coeff_X_pow, Polynomial.coeff_C_mul,
+      Polynomial.coeff_X_pow] at hp
+    norm_num at hp
+  have hdisc_ne : v * (2 + u - v) * (v * (2 + u - v) - 8 * u) ≠ 0 := by
+    have himg : v * (2 + u - v) * (v * (2 + u - v) - 8 * u) =
+        ι (MvPolynomial.X 1 * (2 + MvPolynomial.X 0 - MvPolynomial.X 1) *
+          (MvPolynomial.X 1 * (2 + MvPolynomial.X 0 - MvPolynomial.X 1) -
+            8 * MvPolynomial.X 0)) := by
+      simp only [u, v, map_mul, map_sub, map_add, map_ofNat]
+    rw [himg]
+    refine hι_ne _ (fun h => ?_)
+    have hev := congrArg (MvPolynomial.eval ![(0 : F), 1]) h
+    simp only [map_mul, map_sub, map_add, map_ofNat, MvPolynomial.eval_X, map_zero] at hev
+    norm_num at hev
+  refine ⟨hind_uv, hnot_ind3, hfr, hdeg_d, hdeg_a, ?_⟩
+  dsimp only [P_a, P_b, P_d, P_ab]
+  rw [hdisc_eq, hev_a, hev_b, hev_d, hev_ab]
+  exact ⟨hv_ne, hb_ne, hd_ne, hab_ne, hleg_a, hleg_b, hleg_d, hdisc_ne⟩
+
 end DegenerateRulingAudit
 
 /-! ## Section 2: Monic Quadratic Extension Tower and Rank-4 Single-Bar Matching Chart -/
@@ -778,14 +1006,25 @@ theorem rational_global_matching_chart_witness :
   · norm_num [barMatchingDiscriminant]
   · norm_num [barMatchingDiscriminant]
 
-/-- **Universal Maximal-Ideal Pin Theorem on `GlobalThreeBarChart` (Ren Lemma 4.2(2))**:
-Over `K = FractionRing (MvPolynomial (Fin 4) F)` (`(16 : F) ≠ 0`), **every** maximal ideal `M` of
-the rank-`64` global 3-bar algebra `B₃ = GlobalThreeBarChart K (X₀) (X₁) (X₂) (X₃)` has residue
-field `L = B₃ ⧸ M` keeping all four polygon traces `(t₀, t₁, t₂, t₃)` jointly algebraically
-independent over `F`, satisfying `FrickeEq9` on all three product bars `03, 12, 45`, and keeping
-all leg, pants, and bar discriminants nonzero. -/
-theorem global_three_bar_maximal_ideal_pin (F : Type u) [Field F] (h16 : (16 : F) ≠ 0)
-    (M : Ideal (GlobalThreeBarChart (FractionRing (MvPolynomial (Fin 4) F))
+/-- Canonical generic rank-`64` three-bar matching algebra over
+`FractionRing (MvPolynomial (Fin 4) F)`. -/
+abbrev GlobalThreeBarGeneric (F : Type u) [Field F] : Type u :=
+  GlobalThreeBarChart (FractionRing (MvPolynomial (Fin 4) F))
+    (algebraMap (MvPolynomial (Fin 4) F) (FractionRing (MvPolynomial (Fin 4) F))
+      (MvPolynomial.X 0))
+    (algebraMap (MvPolynomial (Fin 4) F) (FractionRing (MvPolynomial (Fin 4) F))
+      (MvPolynomial.X 1))
+    (algebraMap (MvPolynomial (Fin 4) F) (FractionRing (MvPolynomial (Fin 4) F))
+      (MvPolynomial.X 2))
+    (algebraMap (MvPolynomial (Fin 4) F) (FractionRing (MvPolynomial (Fin 4) F))
+      (MvPolynomial.X 3))
+
+/-- Canonical `F`-algebra structure on the residue quotient `GlobalThreeBarGeneric F ⧸ M`. -/
+abbrev globalThreeBarQuotientAlgebra (F : Type u) [Field F]
+    (M : Ideal (GlobalThreeBarGeneric F)) :
+    Algebra F (GlobalThreeBarGeneric F ⧸ M) :=
+  (((Ideal.Quotient.mk M).comp
+    (globalThreeBarOfBase (FractionRing (MvPolynomial (Fin 4) F))
       (algebraMap (MvPolynomial (Fin 4) F) (FractionRing (MvPolynomial (Fin 4) F))
         (MvPolynomial.X 0))
       (algebraMap (MvPolynomial (Fin 4) F) (FractionRing (MvPolynomial (Fin 4) F))
@@ -793,14 +1032,43 @@ theorem global_three_bar_maximal_ideal_pin (F : Type u) [Field F] (h16 : (16 : F
       (algebraMap (MvPolynomial (Fin 4) F) (FractionRing (MvPolynomial (Fin 4) F))
         (MvPolynomial.X 2))
       (algebraMap (MvPolynomial (Fin 4) F) (FractionRing (MvPolynomial (Fin 4) F))
-        (MvPolynomial.X 3))))
-    (hM : M.IsMaximal) :
-    ∃ (L : Type u) (_ : Field L) (_ : Algebra F L)
-      (t : Fin 4 → L) (P_ab03 P_ab12 P_ab45 : L),
-      AlgebraicIndependent F t ∧
-      FrickeEq9 (t 0) (t 1) (t 0) P_ab03 ∧
-      FrickeEq9 (t 2) (t 3) (t 1) P_ab12 ∧
-      FrickeEq9 (t 2) (t 0) (t 3) P_ab45 ∧
+        (MvPolynomial.X 3)))).comp
+    ((algebraMap (MvPolynomial (Fin 4) F) (FractionRing (MvPolynomial (Fin 4) F))).comp
+      MvPolynomial.C)).toAlgebra
+
+/-- Canonical polygon trace tuple `t : Fin 4 → (GlobalThreeBarGeneric F ⧸ M)` sending `i` to the
+quotient image of `X i` in `GlobalThreeBarGeneric F ⧸ M`. -/
+def globalThreeBarQuotientTrace (F : Type u) [Field F]
+    (M : Ideal (GlobalThreeBarGeneric F)) (i : Fin 4) :
+    GlobalThreeBarGeneric F ⧸ M :=
+  Ideal.Quotient.mk M
+    (globalThreeBarOfBase (FractionRing (MvPolynomial (Fin 4) F))
+      (algebraMap (MvPolynomial (Fin 4) F) (FractionRing (MvPolynomial (Fin 4) F))
+        (MvPolynomial.X 0))
+      (algebraMap (MvPolynomial (Fin 4) F) (FractionRing (MvPolynomial (Fin 4) F))
+        (MvPolynomial.X 1))
+      (algebraMap (MvPolynomial (Fin 4) F) (FractionRing (MvPolynomial (Fin 4) F))
+        (MvPolynomial.X 2))
+      (algebraMap (MvPolynomial (Fin 4) F) (FractionRing (MvPolynomial (Fin 4) F))
+        (MvPolynomial.X 3))
+      (algebraMap (MvPolynomial (Fin 4) F) (FractionRing (MvPolynomial (Fin 4) F))
+        (MvPolynomial.X i)))
+
+/-- **Explicit Residue-Field Pin Theorem Typed Directly on `GlobalThreeBarGeneric F ⧸ M`**:
+for **every** maximal ideal `M` of `GlobalThreeBarGeneric F` (`(16 : F) ≠ 0`), the canonical trace
+tuple `t = globalThreeBarQuotientTrace F M : Fin 4 → (GlobalThreeBarGeneric F ⧸ M)` directly in the
+residue field `GlobalThreeBarGeneric F ⧸ M` is jointly `F`-algebraically independent, satisfies
+`FrickeEq9` on all three product bars `03, 12, 45`, and keeps all leg, pants, and bar discriminants
+nonzero. -/
+theorem global_three_bar_quotient_pin (F : Type u) [Field F] (h16 : (16 : F) ≠ 0)
+    (M : Ideal (GlobalThreeBarGeneric F)) (hM : M.IsMaximal) :
+    let t := globalThreeBarQuotientTrace F M
+    @AlgebraicIndependent (Fin 4) F (GlobalThreeBarGeneric F ⧸ M) t _ _
+        (globalThreeBarQuotientAlgebra F M) ∧
+      (∃ P_ab03 P_ab12 P_ab45 : GlobalThreeBarGeneric F ⧸ M,
+        FrickeEq9 (t 0) (t 1) (t 0) P_ab03 ∧
+        FrickeEq9 (t 2) (t 3) (t 1) P_ab12 ∧
+        FrickeEq9 (t 2) (t 0) (t 3) P_ab45) ∧
       (∀ i : Fin 4, t i ≠ 0 ∧ t i * (t i - 4) ≠ 0) ∧
       (∀ i₁ i₂ i₃ : Fin 4, pantsReducibilityPoly (t i₁) (t i₂) (t i₃) ≠ 0) ∧
       barMatchingDiscriminant (t 0) (t 1) (t 0) ≠ 0 ∧
@@ -816,7 +1084,7 @@ theorem global_three_bar_maximal_ideal_pin (F : Type u) [Field F] (h16 : (16 : F
   let B₂ := TwoBarChart K (kT 0) (kT 1) (kT 2) (kT 3)
   let h₁₂ : B₁ →+* B₂ := SingleBarChart.ofBase B₁ (ι₁ (kT 2)) (ι₁ (kT 3)) (ι₁ (kT 1))
   let ι₂ : K →+* B₂ := twoBarOfBase K (kT 0) (kT 1) (kT 2) (kT 3)
-  let B₃ := GlobalThreeBarChart K (kT 0) (kT 1) (kT 2) (kT 3)
+  let B₃ := GlobalThreeBarGeneric F
   let h₂₃ : B₂ →+* B₃ := SingleBarChart.ofBase B₂ (ι₂ (kT 2)) (ι₂ (kT 0)) (ι₂ (kT 3))
   let L := B₃ ⧸ M
   let fL : Field L := Ideal.Quotient.field M
@@ -837,13 +1105,13 @@ theorem global_three_bar_maximal_ideal_pin (F : Type u) [Field F] (h16 : (16 : F
     exact h1_ne hmul
   let ψRing : R₀ →+* L := κ.comp ιK
   have hψ_inj : Function.Injective ψRing := hκ_inj.comp hιK_inj
-  let algFL : Algebra F L := (ψRing.comp MvPolynomial.C).toAlgebra
+  let algFL : Algebra F L := globalThreeBarQuotientAlgebra F M
   let ψAlg : @AlgHom F R₀ L _ _ _ _ algFL :=
     { ψRing with
       commutes' := fun _ => rfl }
-  let t : Fin 4 → L := fun i => ψRing (MvPolynomial.X i)
-  have hind : @AlgebraicIndependent (Fin 4) F L t _ fL.toCommRing algFL :=
-    @AlgebraicIndependent.map' (Fin 4) F R₀ L (MvPolynomial.X) _ _ fL.toCommRing _ algFL
+  let t : Fin 4 → L := globalThreeBarQuotientTrace F M
+  have hind : @AlgebraicIndependent (Fin 4) F L t _ _ algFL :=
+    @AlgebraicIndependent.map' (Fin 4) F R₀ L (MvPolynomial.X) _ _ _ _ algFL
       (MvPolynomial.algebraicIndependent_X (Fin 4) F) ψAlg hψ_inj
   have hψ_ne : ∀ P : R₀, P ≠ 0 → ψRing P ≠ 0 :=
     fun P hP h0 => hP (hψ_inj (h0.trans (map_zero ψRing).symm))
@@ -873,7 +1141,9 @@ theorem global_three_bar_maximal_ideal_pin (F : Type u) [Field F] (h16 : (16 : F
         linear_combination (-4 : F) * hev
       exact h16 h16_zero
     have himg : t i * (t i - 4) = ψRing (MvPolynomial.X i * (MvPolynomial.X i - 4)) := by
-      simp only [t, map_mul, map_sub, map_ofNat]
+      change ψRing (MvPolynomial.X i) * (ψRing (MvPolynomial.X i) - 4) =
+        ψRing (MvPolynomial.X i * (MvPolynomial.X i - 4))
+      simp only [map_mul, map_sub, map_ofNat]
     rw [himg]
     exact hψ_ne _ hpoly_ne
   have hpants : ∀ i₁ i₂ i₃ : Fin 4, pantsReducibilityPoly (t i₁) (t i₂) (t i₃) ≠ 0 := by
@@ -881,7 +1151,11 @@ theorem global_three_bar_maximal_ideal_pin (F : Type u) [Field F] (h16 : (16 : F
     have himg : pantsReducibilityPoly (t i₁) (t i₂) (t i₃) =
         ψRing (pantsReducibilityPoly (MvPolynomial.X i₁) (MvPolynomial.X i₂)
           (MvPolynomial.X i₃)) := by
-      simp only [pantsReducibilityPoly, t, map_sub, map_add, map_mul, map_pow, map_ofNat]
+      change pantsReducibilityPoly (ψRing (MvPolynomial.X i₁)) (ψRing (MvPolynomial.X i₂))
+          (ψRing (MvPolynomial.X i₃)) =
+        ψRing (pantsReducibilityPoly (MvPolynomial.X i₁) (MvPolynomial.X i₂)
+          (MvPolynomial.X i₃))
+      simp only [pantsReducibilityPoly, map_sub, map_add, map_mul, map_pow, map_ofNat]
     rw [himg]
     exact hψ_ne _ (pants_reducibility_ne_zero h16 i₁ i₂ i₃)
   obtain ⟨hd0, hd1, hd2⟩ := three_bar_discriminants_ne_zero (R := F) h16
@@ -889,25 +1163,60 @@ theorem global_three_bar_maximal_ideal_pin (F : Type u) [Field F] (h16 : (16 : F
     have himg : barMatchingDiscriminant (t 0) (t 1) (t 0) =
         ψRing (barMatchingDiscriminant (MvPolynomial.X 0) (MvPolynomial.X 1)
           (MvPolynomial.X 0)) := by
-      simp only [barMatchingDiscriminant, t, map_sub, map_mul, map_pow, map_ofNat]
+      change barMatchingDiscriminant (ψRing (MvPolynomial.X 0)) (ψRing (MvPolynomial.X 1))
+          (ψRing (MvPolynomial.X 0)) =
+        ψRing (barMatchingDiscriminant (MvPolynomial.X 0) (MvPolynomial.X 1)
+          (MvPolynomial.X 0))
+      simp only [barMatchingDiscriminant, map_sub, map_mul, map_pow, map_ofNat]
     rw [himg]; exact hψ_ne _ hd0
   have hdisc1 : barMatchingDiscriminant (t 2) (t 3) (t 1) ≠ 0 := by
     have himg : barMatchingDiscriminant (t 2) (t 3) (t 1) =
         ψRing (barMatchingDiscriminant (MvPolynomial.X 2) (MvPolynomial.X 3)
           (MvPolynomial.X 1)) := by
-      simp only [barMatchingDiscriminant, t, map_sub, map_mul, map_pow, map_ofNat]
+      change barMatchingDiscriminant (ψRing (MvPolynomial.X 2)) (ψRing (MvPolynomial.X 3))
+          (ψRing (MvPolynomial.X 1)) =
+        ψRing (barMatchingDiscriminant (MvPolynomial.X 2) (MvPolynomial.X 3)
+          (MvPolynomial.X 1))
+      simp only [barMatchingDiscriminant, map_sub, map_mul, map_pow, map_ofNat]
     rw [himg]; exact hψ_ne _ hd1
   have hdisc2 : barMatchingDiscriminant (t 2) (t 0) (t 3) ≠ 0 := by
     have himg : barMatchingDiscriminant (t 2) (t 0) (t 3) =
         ψRing (barMatchingDiscriminant (MvPolynomial.X 2) (MvPolynomial.X 0)
           (MvPolynomial.X 3)) := by
-      simp only [barMatchingDiscriminant, t, map_sub, map_mul, map_pow, map_ofNat]
+      change barMatchingDiscriminant (ψRing (MvPolynomial.X 2)) (ψRing (MvPolynomial.X 0))
+          (ψRing (MvPolynomial.X 3)) =
+        ψRing (barMatchingDiscriminant (MvPolynomial.X 2) (MvPolynomial.X 0)
+          (MvPolynomial.X 3))
+      simp only [barMatchingDiscriminant, map_sub, map_mul, map_pow, map_ofNat]
     rw [himg]; exact hψ_ne _ hd2
-  exact ⟨L, fL, algFL, t,
-    divL ((φ₁ (SingleBarChart.zGen (kT 0) (kT 1) (kT 0))) ^ 2) (t 0 * t 1),
-    divL ((φ₂ (SingleBarChart.zGen (ι₁ (kT 2)) (ι₁ (kT 3)) (ι₁ (kT 1)))) ^ 2) (t 2 * t 3),
-    divL ((φ₃ (SingleBarChart.zGen (ι₂ (kT 2)) (ι₂ (kT 0)) (ι₂ (kT 3)))) ^ 2) (t 2 * t 0),
-    hind, hbar03, hbar12, hbar45, hleg, hpants, hdisc0, hdisc1, hdisc2⟩
+  exact ⟨hind,
+    ⟨divL ((φ₁ (SingleBarChart.zGen (kT 0) (kT 1) (kT 0))) ^ 2) (t 0 * t 1),
+     divL ((φ₂ (SingleBarChart.zGen (ι₁ (kT 2)) (ι₁ (kT 3)) (ι₁ (kT 1)))) ^ 2) (t 2 * t 3),
+     divL ((φ₃ (SingleBarChart.zGen (ι₂ (kT 2)) (ι₂ (kT 0)) (ι₂ (kT 3)))) ^ 2) (t 2 * t 0),
+     hbar03, hbar12, hbar45⟩,
+    hleg, hpants, hdisc0, hdisc1, hdisc2⟩
+
+/-- **Universal Maximal-Ideal Pin Theorem on `GlobalThreeBarChart` (Ren Lemma 4.2(2))**:
+existential packaging of `global_three_bar_quotient_pin` for every maximal ideal `M` of
+`GlobalThreeBarGeneric F`. -/
+theorem global_three_bar_maximal_ideal_pin (F : Type u) [Field F] (h16 : (16 : F) ≠ 0)
+    (M : Ideal (GlobalThreeBarGeneric F)) (hM : M.IsMaximal) :
+    ∃ (L : Type u) (_ : Field L) (_ : Algebra F L)
+      (t : Fin 4 → L) (P_ab03 P_ab12 P_ab45 : L),
+      AlgebraicIndependent F t ∧
+      FrickeEq9 (t 0) (t 1) (t 0) P_ab03 ∧
+      FrickeEq9 (t 2) (t 3) (t 1) P_ab12 ∧
+      FrickeEq9 (t 2) (t 0) (t 3) P_ab45 ∧
+      (∀ i : Fin 4, t i ≠ 0 ∧ t i * (t i - 4) ≠ 0) ∧
+      (∀ i₁ i₂ i₃ : Fin 4, pantsReducibilityPoly (t i₁) (t i₂) (t i₃) ≠ 0) ∧
+      barMatchingDiscriminant (t 0) (t 1) (t 0) ≠ 0 ∧
+      barMatchingDiscriminant (t 2) (t 3) (t 1) ≠ 0 ∧
+      barMatchingDiscriminant (t 2) (t 0) (t 3) ≠ 0 := by
+  obtain ⟨hind, ⟨P03, P12, P45, h03, h12, h45⟩, hleg, hpants, hd0, hd1, hd2⟩ :=
+    global_three_bar_quotient_pin F h16 M hM
+  exact ⟨GlobalThreeBarGeneric F ⧸ M, Ideal.Quotient.field M,
+    globalThreeBarQuotientAlgebra F M, globalThreeBarQuotientTrace F M,
+    P03, P12, P45, hind, h03, h12, h45, hleg, hpants, hd0, hd1, hd2⟩
 
 /-- **Global Three-Bar Pin Field Existence Theorem (Ren Definition 4.3 & Lemma 4.2(2))**:
 Over any field `F` with `(16 : F) ≠ 0`, choosing any maximal ideal `M` of the nontrivial rank-`64`
