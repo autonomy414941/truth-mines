@@ -2,10 +2,10 @@ module
 
 public import TruthMines.OddTensorRank.Format
 public import TruthMines.OddTensorRank.Spread
-public import TruthMines.Core.OAI.NumberTheory.Transcendence.TensorRate.PriceImage
-public import TruthMines.Core.OAI.NumberTheory.Transcendence.TensorRate.Copy.Cost
-public import TruthMines.Core.OAI.NumberTheory.Transcendence.TensorRate.FlatLaw
-public import TruthMines.Core.OAI.NumberTheory.Transcendence.TensorRate.Triangle
+public import TruthMines.Core.NumberTheory.Transcendence.TensorRate.PriceImage
+public import TruthMines.Core.NumberTheory.Transcendence.TensorRate.Copy.Cost
+public import TruthMines.Core.NumberTheory.Transcendence.TensorRate.FlatLaw
+public import TruthMines.Core.NumberTheory.Transcendence.TensorRate.Triangle
 
 /-!
 # From a geometric median to asymptotic tensor rank
@@ -19,7 +19,7 @@ field, including in positive characteristic.
 
 @[expose] public noncomputable section
 
-open OAI.NumberTheory.Transcendence
+open TruthMines.Core.NumberTheory.Transcendence
 open Schanuel CAT TensorPrice TensorRate Tensor
 open TensorRate.TensorClass Filter
 open scoped Topology

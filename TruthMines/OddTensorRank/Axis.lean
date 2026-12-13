@@ -12,7 +12,7 @@ public import Mathlib.Analysis.Calculus.Deriv.Slope
 
 @[expose] public noncomputable section
 
-open OAI.NumberTheory.Transcendence.Schanuel.CAT
+open TruthMines.Core.NumberTheory.Transcendence.Schanuel.CAT
 open Filter Set MeasureTheory
 open scoped unitInterval Topology
 

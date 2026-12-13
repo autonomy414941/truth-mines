@@ -1,0 +1,38 @@
+# Third-party attributions under `TruthMines/Core/`
+
+Most of Truth Mines is licensed under the MIT license (see repository root
+[LICENSE](../../LICENSE)). External mathematical libraries adapted under
+`TruthMines/Core/` retain their upstream license as documented below and in
+per-file SPDX headers.
+
+## `TruthMines/Core/NumberTheory/Transcendence/` (Apache-2.0)
+
+Adapted from [OpenAI, *Math*, commit 0a7d702b](https://github.com/openai/math/tree/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/OAI)
+under the [Apache License 2.0](LICENSE-APACHE).
+
+Modules are organized by mathematical subject under
+`TruthMines/Core/NumberTheory/` with matching `TruthMines.Core.NumberTheory.*`
+namespaces (dropping upstream vendor prefixes). Starting from the Lean 4.34.1
+pure-Mathlib solution tree, the arithmetic tensor geometry subset used by
+`TruthMines/OddTensorRank/` (price, entropy, comparison, and CAT(0) results; no
+dependency on the extended Riemann hypothesis or comparator challenges) was
+adapted to Lean 4.35.0 as follows:
+
+* All module imports and Lean namespaces were moved to
+  `TruthMines.Core.NumberTheory.Transcendence.*` with per-file SPDX headers.
+* `Arith/Place/Defs.lean` drops two obsolete local instances in proofs of
+  positivity of the ramification index and inertia degree.
+* `Schanuel/ExteriorCost/Sphere.lean` imports the analytic uniqueness API
+  explicitly.
+* `TensorRate/Entropy.lean` comes from
+  `OAI/NumberTheory/ExtendedRiemannHypothesis/TensorRate/` and uses the
+  parallel `Transcendence.TensorRate` implementation so only one copy of the
+  price infrastructure is needed.
+
+Audit command (pinned Lean 4.35.0 and Mathlib):
+
+```sh
+lake build TruthMines.OddTensorRank.OddSpecialization
+python3 -E -B tools/verify_lean.py --compiled --require-compiled --allow-no-theorems \
+  $(find TruthMines/Core/NumberTheory/Transcendence TruthMines/OddTensorRank -name '*.lean' | sort)
+```

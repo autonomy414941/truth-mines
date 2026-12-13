@@ -1,8 +1,8 @@
 module
 
-public import TruthMines.Core.OAI.NumberTheory.Transcendence.TensorRate.Entropy
-public import TruthMines.Core.OAI.NumberTheory.Transcendence.TensorRate.Copy.Cost
-public import TruthMines.Core.OAI.NumberTheory.Transcendence.TensorRate.BaseChange
+public import TruthMines.Core.NumberTheory.Transcendence.TensorRate.Entropy
+public import TruthMines.Core.NumberTheory.Transcendence.TensorRate.Copy.Cost
+public import TruthMines.Core.NumberTheory.Transcendence.TensorRate.BaseChange
 
 /-!
 # Entropy for triangular blocks
@@ -16,7 +16,7 @@ polynomial multiplication argument over every field.
 
 @[expose] public noncomputable section
 
-open OAI.NumberTheory.Transcendence
+open TruthMines.Core.NumberTheory.Transcendence
 open Schanuel TensorPrice TensorRate Tensor
 open Filter
 open scoped Topology

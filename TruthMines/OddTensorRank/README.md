@@ -108,7 +108,7 @@ field, including finite fields. All price hypotheses are discharged in
 
 The imported arithmetic tensor geometry and entropy sources, including
 the Apache 2.0 license and port details, are documented
-[in the provenance note](../Core/OAI/OddTensorRank.md).
+[in the provenance note](../Core/NOTICE).
 
 ## Verification
 
@@ -117,5 +117,5 @@ Run the following from the repository root.
 ```sh
 lake build TruthMines.OddTensorRank.OddSpecialization
 python3 -B tools/verify_lean.py --compiled --require-compiled --allow-no-theorems \
-  $(find TruthMines/Core/OAI TruthMines/OddTensorRank -name '*.lean' | sort)
+  $(find TruthMines/Core/NumberTheory/Transcendence TruthMines/OddTensorRank -name '*.lean' | sort)
 ```

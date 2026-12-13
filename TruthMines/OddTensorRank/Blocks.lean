@@ -12,7 +12,7 @@ block estimate allows relabelling and restriction inside each diagonal block.
 
 @[expose] public noncomputable section
 
-open OAI.NumberTheory.Transcendence
+open TruthMines.Core.NumberTheory.Transcendence
 open Schanuel TensorPrice TensorRate Tensor
 
 namespace TruthMines.OddTensorRank

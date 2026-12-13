@@ -105,11 +105,11 @@ minimizer, $s\le t$ and $r_i(t)^2=t^2-2ts+a^2$.
 
 ## Verification
 
-The [Apache 2.0 provenance note](../Core/OAI/OddTensorRank.md) covers the
+The [Apache 2.0 provenance note](../Core/NOTICE) covers the
 existing comparison and geometry library.
 
 ```sh
 lake build TruthMines.OddTensorRank.OddSpecialization
 python3 -B tools/verify_lean.py --compiled --require-compiled --allow-no-theorems \
-  $(find TruthMines/Core/OAI TruthMines/OddTensorRank -name '*.lean' | sort)
+  $(find TruthMines/Core/NumberTheory/Transcendence TruthMines/OddTensorRank -name '*.lean' | sort)
 ```

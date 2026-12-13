@@ -13,7 +13,7 @@ diameter.
 
 @[expose] public noncomputable section
 
-open OAI.NumberTheory.Transcendence
+open TruthMines.Core.NumberTheory.Transcendence
 open Schanuel CAT TensorPrice TensorRate
 open Set
 

@@ -1,11 +1,11 @@
 module
 
 public import TruthMines.OddTensorRank.Ellipse
-public import TruthMines.Core.OAI.NumberTheory.Transcendence.TensorRate.Convexity
-public import TruthMines.Core.OAI.NumberTheory.Transcendence.TensorRate.BaseChange
-public import TruthMines.Core.OAI.NumberTheory.Transcendence.TensorRate.Distance
-public import TruthMines.Core.OAI.NumberTheory.Transcendence.TensorRate.MeanWidth
-public import TruthMines.Core.OAI.NumberTheory.Transcendence.TensorRate.Patch
+public import TruthMines.Core.NumberTheory.Transcendence.TensorRate.Convexity
+public import TruthMines.Core.NumberTheory.Transcendence.TensorRate.BaseChange
+public import TruthMines.Core.NumberTheory.Transcendence.TensorRate.Distance
+public import TruthMines.Core.NumberTheory.Transcendence.TensorRate.MeanWidth
+public import TruthMines.Core.NumberTheory.Transcendence.TensorRate.Patch
 
 /-!
 # An ellipse at almost every point of a diameter
@@ -19,7 +19,7 @@ law on the resulting fan then controls the sum of the two focal distances.
 
 @[expose] public noncomputable section
 
-open OAI.NumberTheory.Transcendence
+open TruthMines.Core.NumberTheory.Transcendence
 open Schanuel CAT TensorPrice TensorRate
 open Filter Set
 open scoped unitInterval Topology

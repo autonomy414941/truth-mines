@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Core.OAI.NumberTheory.Transcendence.TensorRate.Rank
+public import TruthMines.Core.NumberTheory.Transcendence.TensorRate.Rank
 
 /-!
 # Ordinary tensor rank in coordinates
@@ -13,7 +13,7 @@ notion with rank by restriction from diagonal tensors.
 
 @[expose] public noncomputable section
 
-open OAI.NumberTheory.Transcendence
+open TruthMines.Core.NumberTheory.Transcendence
 open Schanuel TensorPrice TensorRate Tensor
 
 namespace TruthMines.OddTensorRank

@@ -13,7 +13,7 @@ distance. Swapping the two leaves every expected shift price unchanged.
 
 @[expose] public noncomputable section
 
-open OAI.NumberTheory.Transcendence
+open TruthMines.Core.NumberTheory.Transcendence
 open Schanuel TensorPrice TensorRate Tensor
 
 namespace TruthMines.OddTensorRank

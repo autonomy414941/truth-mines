@@ -14,7 +14,7 @@ vanishing cost per copy. This allows an arbitrary real upper bound `U`.
 
 @[expose] public noncomputable section
 
-open OAI.NumberTheory.Transcendence
+open TruthMines.Core.NumberTheory.Transcendence
 open Schanuel CAT TensorPrice TensorRate Tensor
 open TensorRate.TensorClass Filter
 open scoped Topology Classical

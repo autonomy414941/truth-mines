@@ -14,7 +14,7 @@ All computations use integer coefficients and also work in characteristic two.
 
 @[expose] public noncomputable section
 
-open OAI.NumberTheory.Transcendence
+open TruthMines.Core.NumberTheory.Transcendence
 open Schanuel TensorPrice TensorRate Tensor
 
 namespace TruthMines.OddTensorRank.Window

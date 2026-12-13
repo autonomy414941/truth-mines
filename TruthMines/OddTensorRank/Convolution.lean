@@ -15,7 +15,7 @@ bound, with the full set of sites allowed to share labels.
 
 @[expose] public noncomputable section
 
-open OAI.NumberTheory.Transcendence
+open TruthMines.Core.NumberTheory.Transcendence
 open Schanuel TensorPrice TensorRate Tensor
 
 namespace TruthMines.OddTensorRank.Convolution

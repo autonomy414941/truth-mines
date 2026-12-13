@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Core.OAI.NumberTheory.Transcendence.Schanuel.CAT.Basic
+public import TruthMines.Core.NumberTheory.Transcendence.Schanuel.CAT.Basic
 public import Mathlib.Analysis.Complex.Basic
 public import Mathlib.Analysis.Convex.Join
 
@@ -15,7 +15,7 @@ the initial space only contains a bounded segment.
 
 @[expose] public noncomputable section
 
-open OAI.NumberTheory.Transcendence.Schanuel.CAT
+open TruthMines.Core.NumberTheory.Transcendence.Schanuel.CAT
 open scoped unitInterval
 
 namespace TruthMines.OddTensorRank

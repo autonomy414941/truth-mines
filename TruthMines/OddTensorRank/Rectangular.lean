@@ -18,7 +18,7 @@ format size is one, the upper bound is one as well.
 
 @[expose] public noncomputable section
 
-open OAI.NumberTheory.Transcendence
+open TruthMines.Core.NumberTheory.Transcendence
 open Schanuel CAT TensorPrice TensorRate Tensor
 
 namespace TruthMines.OddTensorRank

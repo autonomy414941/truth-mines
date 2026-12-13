@@ -15,7 +15,7 @@ Interpolation bounds the coefficient by one. The number of inputs is arbitrary.
 
 @[expose] public noncomputable section
 
-open OAI.NumberTheory.Transcendence
+open TruthMines.Core.NumberTheory.Transcendence
 open Schanuel TensorPrice TensorRate Tensor
 
 namespace TruthMines.OddTensorRank
