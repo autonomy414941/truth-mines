@@ -10,6 +10,18 @@ import TruthMines.JacobianConjecture.CaseTwoExclusion
 import TruthMines.JacobianConjecture.LaurentWeightedAlgebra
 import TruthMines.JacobianConjecture.JosephCentralTheorem
 import TruthMines.JacobianConjecture.Proposition43LaurentReduction
+import TruthMines.JacobianConjecture.CaseOneDiagonalNormalization
+import TruthMines.JacobianConjecture.CaseOneRightEdgePuiseux
+import TruthMines.JacobianConjecture.CaseOneQwPoly3
+import TruthMines.JacobianConjecture.CaseOneGridP
+import TruthMines.JacobianConjecture.CaseOneGridQ
+import TruthMines.JacobianConjecture.CaseOneRhsA
+import TruthMines.JacobianConjecture.CaseOneRhsB
+import TruthMines.JacobianConjecture.CaseOneRhsC
+import TruthMines.JacobianConjecture.CaseOneLeftInversesA
+import TruthMines.JacobianConjecture.CaseOneLeftInversesB
+import TruthMines.JacobianConjecture.CaseOneNullstellensatzCertificates
+import TruthMines.JacobianConjecture.CaseOneExclusion
 
 /-!
 # Frontier Questions for `[GGV1]` Central Algebra and the `(72, 108)` Planar Jacobian Conjecture
@@ -49,10 +61,12 @@ remained open in the external machine-checked literature as of McCrary (2026-11-
   Proposition 4.3 reduction (`R14`, `φ₃` top-edge cut, unconditional `k = 1` & `((-1, 0), (2, 1))`
   parallel-edge determination, `Φ_4` normal-form equivalence, and unconditional exclusion of
   pre-inversion and pre-`φ₃` Cases (a)/(b) Laurent Keller pairs in `L^{(1)}`);
-- `PlanarJacobianDegree72And108TwoCornerCaseOneExclusion` (open): exclusion of two-corner Case 1
-  polynomial pairs (and equivalently pre-inversion Case (c) Laurent Keller pairs in `L^{(1)}`)
-  assuming only the `φ₃`-forced right-edge corners `p_{8, 14} ≠ 0` and `p_{8, 16} ≠ 0` (without the
-  unforced `(0, 0), (0, 8), (0, 12)` vertex assumptions of `NewtonNFc`);
+- `PlanarJacobianDegree72And108TwoCornerCaseOneExclusion` (settled): unconditional exclusion of
+  two-corner Case 1 polynomial pairs (and equivalently pre-inversion Case (c) and pre-`φ₃`
+  Case (c) Laurent Keller pairs in `L^{(1)}`, unifying all three Proposition 4.3 pre-inversion
+  cases `(a)`, `(b)`, and `(c)`) assuming only the `φ₃`-forced right-edge corners `p_{8, 14} ≠ 0`
+  and `p_{8, 16} ≠ 0` (without the unforced `(0, 0), (0, 8), (0, 12)` vertex assumptions of
+  `NewtonNFc`);
 - `PlanarJacobianConjectureDegree72And108Unconditional` (open): full unconditional planar Jacobian
   Conjecture at total-degree pair `(72, 108)`.
 -/
@@ -227,6 +241,10 @@ def PlanarJacobianDegree72And108TwoCornerCaseOneExclusion : Prop :=
         coeffXY P 8 14 ≠ 0 ∧
         coeffXY P 8 16 ≠ 0 ∧
         jacobianBracket P Q = MvPolynomial.C κ * MvPolynomial.X 0 ^ 2
+
+theorem planarJacobianDegree72And108TwoCornerCaseOneExclusion_proved :
+    PlanarJacobianDegree72And108TwoCornerCaseOneExclusion :=
+  fun _ _ _ => not_exists_caseOne_twoCorner_jacobian_counterexample
 
 /-- **Full unconditional planar Jacobian Conjecture at total-degree pair `(72, 108)`**
 (Keller 1939; Guccione–Guccione–Horruitiner–Valqui, `arXiv:2204.14178`): over any field `K` of
