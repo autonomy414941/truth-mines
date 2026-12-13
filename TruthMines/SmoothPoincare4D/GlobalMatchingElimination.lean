@@ -162,6 +162,49 @@ theorem bar12_singular_locus_excluded_at_generic_pin
   have hev := congrArg (MvPolynomial.eval ![(1 : F), 0, 0]) hQ_zero
   simp [Q] at hev
 
+/-- **Sharpness of 3-Variable Algebraic Independence on Bar `12` (`bar12_rank2_zero_leg_A1_ruling`)**:
+On Bar `12` (`P_d` constant, not constrained to equal `P_a`), transcendence rank `2` of the
+basepoint `(P_d(0), P_a(0), P_b(0))` is **not** sufficient for polynomial constancy when a leg
+vanishes (`P_a = 0`): for *any* `u, v ∈ R`, the family
+`P_a(t) = 0`, `P_b(t) = v + t`, `P_d(t) = u²`, `P_ab(t) = 2 + u - v - t`
+satisfies `FrickeEq9 P_a P_b P_d P_ab` with `P_d.natDegree = 0` and `(P_b + P_a + P_ab - 2) = u`,
+yet `P_b` has degree `1` even when `(u, v)` are algebraically independent over `F`. Hence the full
+3-variable algebraic independence `AlgebraicIndependent F ![P_d(0), P_a(0), P_b(0)]` supplied by
+`exists_global_three_bar_pin_field` is strictly necessary for Stage 2 of the constancy cascade. -/
+theorem bar12_rank2_zero_leg_A1_ruling (R : Type*) [CommRing R] [Nontrivial R] (u v : R) :
+    let P_a : R[X] := 0
+    let P_b : R[X] := Polynomial.C v + Polynomial.X
+    let P_d : R[X] := Polynomial.C (u ^ 2)
+    let P_ab : R[X] := Polynomial.C (2 + u - v) - Polynomial.X
+    FrickeEq9 P_a P_b P_d P_ab ∧
+      P_d.natDegree = 0 ∧
+      P_b.natDegree = 1 ∧
+      P_d.eval 0 = u ^ 2 ∧
+      P_a.eval 0 = 0 ∧
+      P_b.eval 0 = v := by
+  dsimp only
+  refine ⟨?_, Polynomial.natDegree_C _, ?_, Polynomial.eval_C, Polynomial.eval_zero, ?_⟩
+  · unfold FrickeEq9
+    dsimp only
+    have hsum :
+        (0 : R[X]) + (Polynomial.C v + Polynomial.X) +
+          (Polynomial.C (2 + u - v) - Polynomial.X) - 2 = Polynomial.C u := by
+      have h1 :
+          (0 : R[X]) + (Polynomial.C v + Polynomial.X) +
+            (Polynomial.C (2 + u - v) - Polynomial.X) - 2 =
+          Polynomial.C v + Polynomial.C (2 + u - v) - Polynomial.C 2 := by
+        change (0 : R[X]) + (Polynomial.C v + Polynomial.X) +
+            (Polynomial.C (2 + u - v) - Polynomial.X) - Polynomial.C 2 =
+          Polynomial.C v + Polynomial.C (2 + u - v) - Polynomial.C 2
+        ring
+      rw [h1, ← map_add, ← map_sub]
+      congr 1
+      ring
+    rw [hsum, ← map_pow]
+    ring
+  · compute_degree!
+  · simp
+
 end DegenerateRulingAudit
 
 /-! ## Section 2: Monic Quadratic Extension Tower and Rank-4 Single-Bar Matching Chart -/
