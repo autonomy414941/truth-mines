@@ -58,4 +58,3 @@ lemma triangular_undo [Infinite K] (s : Signature) (F : Slot → K[X]) {r : K} (
   · ext <;> simp only [act] <;> field_simp <;> ring
 
 end SphericalPoints
-

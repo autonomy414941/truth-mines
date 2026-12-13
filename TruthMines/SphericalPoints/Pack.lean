@@ -41,4 +41,3 @@ lemma pack_slice (n : ℕ) (f : ι → R[X]) (hf : ∀ i, (fun t => (f t).coeff 
   exact h
 
 end SphericalPoints
-

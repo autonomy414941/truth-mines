@@ -44,4 +44,3 @@ lemma Chart.toSmall (f : Chart s e) : ∃ (M : Frame) (g : Small s e), f.move M 
   exact ⟨M,⟨_,hM⟩,rfl⟩
 
 end SphericalPoints
-

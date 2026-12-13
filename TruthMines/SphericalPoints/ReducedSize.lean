@@ -77,4 +77,3 @@ theorem uniform :
     exact pow_nonneg t.N.e.pos.le _
 
 end SphericalPoints.Reduction
-

@@ -87,4 +87,3 @@ lemma H_move (M : Frame) (u : ℤ × ℤ) :
 end Chart
 
 end SphericalPoints
-

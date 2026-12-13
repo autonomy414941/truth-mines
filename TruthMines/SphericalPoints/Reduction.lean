@@ -72,4 +72,3 @@ theorem reduce :
 end Chart
 
 end SphericalPoints
-

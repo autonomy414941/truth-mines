@@ -74,4 +74,3 @@ lemma H_ge {u : ℤ × ℤ} (hu : u ≠ 0) :
 end Chart
 
 end SphericalPoints
-

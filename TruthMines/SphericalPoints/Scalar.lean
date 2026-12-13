@@ -55,4 +55,3 @@ lemma hom_model {d : ℕ} {f : ℚ[X]} {G : ℤ[X]}
   rfl
 
 end SphericalPoints
-

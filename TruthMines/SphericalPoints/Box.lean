@@ -65,4 +65,3 @@ theorem card_le (s : Signature) (e : Equation) :
 end Small
 
 end SphericalPoints
-

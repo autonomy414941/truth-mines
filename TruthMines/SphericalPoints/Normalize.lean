@@ -71,4 +71,3 @@ lemma normalize {r : ℝ} (hr : 0 < r) (he : r^s.m = f.H (1,0)) :
 end Chart
 
 end SphericalPoints
-

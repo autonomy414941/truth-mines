@@ -110,4 +110,3 @@ lemma Identities.change_ne {K : Type*} [Field K] [Infinite K] {s : Signature}
   simp [slice]
 
 end SphericalPoints
-
