@@ -1,6 +1,6 @@
 # Truth Mines
 
-Truth Mines is the canonical living repository for machine-checked Lean 4 proofs, independently verified computational certificates, and a frontier map of open problems across mathematics.
+Truth Mines is the canonical living repository for machine-checked Lean 4 proofs and independently verified computational certificates across mathematics.
 
 ## Selected results
 
@@ -45,25 +45,22 @@ Browse Lean 4 packages under [`TruthMines/`](TruthMines/) (shared foundations in
 
 | Path | Contents |
 | --- | --- |
-| `TruthMines/` | Lean 4 formalizations built on Mathlib (`lean-toolchain`), discovered automatically via `lakefile.toml` globs, including shared foundations (`Core/`, `KroneckerSDP`), `@[open_question]` declarations, proofs, and refutations. See [TruthMines/README.md](TruthMines/README.md). |
-| `experiments/` | Computational certificates, standalone verifiers, and unit tests. |
+| `TruthMines/` | Lean 4 formalizations built on Mathlib (`lean-toolchain`), discovered automatically via `lakefile.toml` globs, including shared foundations (`Core/`, `KroneckerSDP`), proofs, and refutations. See [TruthMines/README.md](TruthMines/README.md). |
+| `certificates/` | Declarative computational proof certificates and manifest-driven independent verifiers (`manifest.toml`). |
+| `experiments/` | Legacy computational certificates, standalone verifiers, and unit tests. |
 | `papers/` | Standalone LaTeX manuscripts built from verified results in this repository. See [papers/README.md](papers/README.md). |
-| `frontier/` | Unified open-problem frontier: curated catalog across all 30 arXiv `math.*` subjects, structured evidence ledger, living research notes and testable hypotheses (`notes/`), pre-flight checks, and Lean `@[open_question]` inspection (`python3 -B -m frontier`). See [frontier/README.md](frontier/README.md). |
-| `tools/` | Kernel-level Lean axiom auditor (`verify_lean.py`), external prior-art checker (`check_prior_art.py`), open-question record checker (`check_records.py`), pre-merge submission gate (`check_submission.py`), clean weekly release auditor (`weekly_release.py`), and Formal Conjectures indexer (`index_formal_conjectures.py`). See [tools/README.md](tools/README.md). |
+| `tools/` | Kernel-level Lean axiom auditor (`verify_lean.py`), declarative certificate verifier (`verify_certificates.py`), external prior-art checker (`check_prior_art.py`), pre-merge submission gate (`check_submission.py`), clean weekly release auditor (`weekly_release.py`), and Formal Conjectures indexer (`index_formal_conjectures.py`). See [tools/README.md](tools/README.md). |
 
 ## Verification
 
-Incoming pull requests are verified in GitHub Actions ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)), which runs `tools/check_submission.py --run-verifiers` under `python3 -E -B -O`, `tools/check_records.py`, changed test suites, and PR-scoped Lean 4 verification (`lake build` and `tools/verify_lean.py --compiled` for zero `sorry` warnings and standard axioms only: `propext`, `Classical.choice`, and `Quot.sound`). Substantive review criteria are documented in [REVIEW.md](REVIEW.md). Weekly releases are cut from a pinned `main` commit only after a clean, cache-free full build and full `tools/verify_lean.py` audit pass (`tools/weekly_release.py`), with the machine-generated `verify_report.json` attached to each GitHub Release. Selected results packaged as standalone repositories under [github.com/truth-mines](https://github.com/truth-mines) also undergo independent third-party Lean 4 kernel verification on [Palomar Registry](https://palomar-registry.org/).
+Incoming pull requests are verified in GitHub Actions ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)), which runs `tools/check_submission.py --run-verifiers` under `python3 -E -B -O`, `tools/verify_certificates.py --tier standard` on changed `certificates/` families, changed test suites, and PR-scoped Lean 4 verification (`lake build` and `tools/verify_lean.py --compiled` for zero `sorry` warnings and standard axioms only: `propext`, `Classical.choice`, and `Quot.sound`). Substantive review criteria are documented in [REVIEW.md](REVIEW.md). Weekly releases are cut from a pinned `main` commit only after a clean, cache-free full build and full `tools/verify_lean.py` audit pass (`tools/weekly_release.py`), with the machine-generated `verify_report.json` attached to each GitHub Release. Selected results packaged as standalone repositories under [github.com/truth-mines](https://github.com/truth-mines) also undergo independent third-party Lean 4 kernel verification on [Palomar Registry](https://palomar-registry.org/).
 
 Anyone can independently re-verify any commit from the repository root:
 
 ```sh
 lake build
-python3 -B -m frontier
-python3 -B -m frontier --lean
-python3 -B tools/check_records.py
+python3 -E -B -O tools/verify_certificates.py --all --tier standard
 python3 -B -m unittest discover -s tools -p 'test_*.py' -v
-python3 -B -m unittest discover -s frontier -p 'test_*.py' -v
 ```
 
 To run the pre-merge submission gate on a branch or directory:

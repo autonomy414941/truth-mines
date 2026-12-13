@@ -152,8 +152,6 @@ jobs:
               "run_certificates": run_certificates,
               "install_verifier_deps": run_certificates or any(p.startswith("experiments/") or p == "tools/verifier-requirements.txt" for p in acmr_paths),
               "run_tools_tests": any(p.startswith("tools/") for p in all_paths),
-              # frontier/notes/*.md is already checked by audit_curated.py --strict inside check_submission.py.
-              "run_frontier_tests": any(p.startswith("frontier/") and not (p.startswith("frontier/notes/") and p.endswith(".md")) for p in all_paths),
               "run_real_lean_tool_tests": any(p in lean_tools for p in all_paths),
               "lean_config_changed": bool(changed_lean_configs),
           }
@@ -193,16 +191,9 @@ jobs:
           BASE_SHA: ${{ steps.resolve.outputs.base_sha }}
         run: python3 -E -B -O tools/verify_certificates.py --diff "$BASE_SHA" --tier standard
 
-      - name: Check open-question records
-        run: python3 -E -B tools/check_records.py
-
       - name: Run tools unit tests
         if: steps.classify.outputs.run_tools_tests == 'true'
         run: python3 -B -m unittest discover -s tools -p 'test_*.py' -v
-
-      - name: Run frontier unit tests
-        if: steps.classify.outputs.run_frontier_tests == 'true'
-        run: python3 -B -m unittest discover -s frontier -p 'test_*.py' -v
 
       # Leaf-only edits and non-Lean pushes need no new snapshot.
       - name: Identify shared sources on main

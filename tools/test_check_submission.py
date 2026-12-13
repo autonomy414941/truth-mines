@@ -431,32 +431,11 @@ class LeanStaticCheckTest(unittest.TestCase):
         self.assertIn("TruthMines/Pkg/MissingTransitive.lean", payload["findings"][0]["message"])
 
 
-class OpenQuestionsAndVerifiersIntegrationTest(unittest.TestCase):
+class VerifiersIntegrationTest(unittest.TestCase):
     def setUp(self) -> None:
         self.root = Path(self.enterContext(tempfile.TemporaryDirectory()))
         self.exp_dir = self.root / "experiments" / "demo-bound"
         self.exp_dir.mkdir(parents=True)
-
-    def test_checks_open_question_search_keys_on_lean_targets(self) -> None:
-        lean_file = self.root / "TruthMines" / "Sample" / "Questions.lean"
-        lean_file.parent.mkdir(parents=True)
-        lean_file.write_text("@[open_question]\ndef Q : Prop := True\n", encoding="utf-8")
-
-        code, out, _ = run_cli(["--root", str(self.root), "--json", "TruthMines/Sample/Questions.lean"])
-        self.assertEqual(code, 1)
-        payload = json.loads(out)
-        self.assertEqual([f["check"] for f in payload["findings"]], ["open_questions"])
-        self.assertIn("search_keys", payload["findings"][0]["message"])
-
-        lean_file.write_text(
-            '@[open_question, search_keys "sample source"]\ndef Q : Prop := True\n',
-            encoding="utf-8",
-        )
-        code_ok, out_ok, _ = run_cli(
-            ["--root", str(self.root), "--json", "TruthMines/Sample/Questions.lean"]
-        )
-        self.assertEqual(code_ok, 0, out_ok)
-        self.assertTrue(json.loads(out_ok)["passed"])
 
     def test_run_verifiers_executes_under_dash_O_and_catches_failures_and_timeouts(self) -> None:
         good = self.exp_dir / "verify_ok.py"
@@ -502,33 +481,6 @@ class OpenQuestionsAndVerifiersIntegrationTest(unittest.TestCase):
         )
         self.assertEqual(code_to, 1)
         self.assertIn("timed out", json.loads(out_to)["findings"][0]["message"])
-
-    def test_frontier_auto_runs_and_respects_skip_flag(self) -> None:
-        fm = self.root / "frontier"
-        fm.mkdir()
-        (fm / "curated.csv").write_text("id,title\nx,Example\n", encoding="utf-8")
-        (fm / "audit_curated.py").write_text("import sys\nsys.exit(1)\n", encoding="utf-8")
-        (fm / "test_evidence.py").write_text(
-            "import unittest\nclass T(unittest.TestCase):\n    def test_ok(self): pass\n",
-            encoding="utf-8",
-        )
-
-        code_fail, out_fail, _ = run_cli(["--root", str(self.root), "--json", "frontier/curated.csv"])
-        self.assertEqual(code_fail, 1)
-        payload = json.loads(out_fail)
-        self.assertIn("frontier", payload["checks_run"])
-        self.assertEqual(payload["findings"][0]["check"], "frontier")
-
-        code_skip, out_skip, _ = run_cli(
-            ["--root", str(self.root), "--skip-frontier", "--json", "frontier/curated.csv"]
-        )
-        self.assertEqual(code_skip, 0)
-        self.assertNotIn("frontier", json.loads(out_skip)["checks_run"])
-
-        (fm / "audit_curated.py").write_text("import sys\nsys.exit(0)\n", encoding="utf-8")
-        code_ok, out_ok, _ = run_cli(["--root", str(self.root), "--json", "frontier/curated.csv"])
-        self.assertEqual(code_ok, 0, out_ok)
-        self.assertIn("frontier", json.loads(out_ok)["checks_run"])
 
 
 class GitDiffAndCliTest(unittest.TestCase):

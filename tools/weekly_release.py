@@ -35,12 +35,8 @@ PALOMAR_ID_RE = re.compile(r"PALOMAR-\d{4}-\d{2}-\d{2}-\d{6}")
 SORRY_MARKERS = ("uses 'sorry'", "uses `sorry`")
 REQUIRED_CHECKS = (
     "no_tracked_lake",
-    "frontier_unit_tests",
     "tools_unit_tests",
-    "check_records",
-    "frontier_audit",
     "lake_build",
-    "frontier_lean",
     "verify_lean",
 )
 SANITIZED_RESULT_KEYS = (
@@ -343,24 +339,12 @@ def run_audit(
         checks = {name: False for name in REQUIRED_CHECKS}
         checks["no_tracked_lake"] = True
 
-        print("Running frontier unit tests...")
-        _run_checked([python_bin, "-B", "-m", "unittest", "discover", "-s", "frontier", "-v"], cwd=workdir)
-        checks["frontier_unit_tests"] = True
-
         print("Running tools unit tests...")
         _run_checked(
             [python_bin, "-B", "-m", "unittest", "discover", "-s", "tools", "-p", "test_*.py", "-v"],
             cwd=workdir,
         )
         checks["tools_unit_tests"] = True
-
-        print("Checking open-question records...")
-        _run_checked([python_bin, "-B", "tools/check_records.py"], cwd=workdir)
-        checks["check_records"] = True
-
-        print("Running strict frontier audit...")
-        _run_checked([python_bin, "-E", "-B", "-O", "frontier/audit_curated.py", "--strict"], cwd=workdir)
-        checks["frontier_audit"] = True
 
         expected_files = list_tracked_lean_files(workdir, commit_sha)
         if not expected_files:
@@ -387,10 +371,6 @@ def run_audit(
             checks["lake_build"] = True
         else:
             raise ReleaseError("Expected lakefile.toml or lakefile.lean in clean checkout.")
-
-        print("Checking Lean frontier extraction...")
-        _run_checked([python_bin, "-B", "-m", "frontier", "--lean"], cwd=workdir)
-        checks["frontier_lean"] = True
 
         print(f"Auditing {len(expected_files)} tracked Lean file(s) with tools/verify_lean.py...")
         verify_cmd = [
@@ -583,20 +563,6 @@ def build_release_notes(
     lean_toolchain = report.get("lean_toolchain") or "unknown"
     audited_at = report.get("audited_at_utc") or "unknown"
 
-    meta_line = None
-    meta_raw = _git_show_optional(repo, commit_sha, "frontier/data/meta.json")
-    if meta_raw:
-        try:
-            totals = json.loads(meta_raw).get("totals", {})
-            meta_line = (
-                f"Frontier map totals: {totals.get('problems', '?')} problems, "
-                f"{totals.get('curated', '?')} curated entries, "
-                f"{totals.get('truth_mines_settled', '?')}/{totals.get('truth_mines_questions', '?')} "
-                "settled Truth Mines Lean questions."
-            )
-        except json.JSONDecodeError:
-            meta_line = None
-
     readme_text = _git_show_optional(repo, commit_sha, "README.md") or ""
     palomar_ids = sorted(set(PALOMAR_ID_RE.findall(readme_text)))
 
@@ -625,8 +591,6 @@ def build_release_notes(
         lines.append(f"- Total commits: {commit_count}.")
     if palomar_ids:
         lines.append(f"- Registered Palomar entries recorded in `README.md`: {len(palomar_ids)}.")
-    if meta_line:
-        lines.append(f"- {meta_line}")
 
     for heading, items, root in (
         ("New or expanded Lean 4 modules (`TruthMines/`)", new_lean, "TruthMines"),

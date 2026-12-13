@@ -2,7 +2,7 @@
 
 Every Lean 4 module under `TruthMines/` is discovered automatically by `lakefile.toml` (`globs = ["TruthMines.+"]`) and audited in CI by `tools/verify_lean.py` for zero `sorry` warnings, zero `native_decide`, and standard axioms only (`propext`, `Classical.choice`, `Quot.sound`).
 
-Each problem lives in its own topic-named directory (`TruthMines/<Topic>/`) with its own `README.md` and optional `Questions.lean` (`@[open_question]` declarations inspected via `python3 -B -m frontier --lean`). No central package list or root import file is maintained manually.
+Each problem lives in its own topic-named directory (`TruthMines/<Topic>/`) with its own `README.md`. No central package list or root import file is maintained manually.
 
 ## Shared theory foundations
 

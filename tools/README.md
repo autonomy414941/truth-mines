@@ -82,14 +82,13 @@ a free key allows about 1,000 searches a day. The key is never written to the re
 
 ## Run the pre-merge submission gate
 
-`check_submission.py` audits explicit file or directory targets, a git diff (`--diff BASE`, including untracked files), or both. It runs six checks:
+`check_submission.py` audits explicit file or directory targets, a git diff (`--diff BASE`, including untracked files), or both. It runs five checks:
 
 - Privacy scan across text files up to 2 MiB for personal home directory paths, private key headers, standard token prefixes, inline credential assignments, and raw non-documentation IPv4 addresses in SSH or URL contexts. Pass `--extra-deny-file PATH` or set `CHECK_SUBMISSION_DENY_PATTERNS` to enforce operator-local regex rules at runtime.
 - AST check for bare `assert` statements in non-test Python files under `experiments/`, because `python3 -E -B -O` skips bare assertions.
-- `search_keys` coverage on Lean `@[open_question]` declarations.
+- Unsound LRAT checker scan blocking `drat-trim` `lrat-check` / `c VERIFIED` in experiment scripts.
 - Static Lean hygiene check on in-scope `.lean` files outside `tools/`, blocking raw suppression directives (`warn.sorry`, `guard_msgs`, `skipKernelTC`) and comment-stripped broad imports, bare `sorry`, `native_decide`, and local `axiom` declarations.
 - Optional execution of discovered experiment verifiers (`verify*.py`, `independent*.py`, `check*.py`, excluding test files) under `python3 -E -B -O` when you pass `--run-verifiers`. Runs fail closed on missing Python dependencies, non-zero exit codes, or timeouts; install pinned third-party verifier packages from `tools/verifier-requirements.txt` before running verifiers that depend on them. Control the per-script limit with `--verifier-timeout SEC`.
-- Automatic `frontier/` verification (`audit_curated.py --strict` and `test_evidence.py`) whenever a target touches `frontier/` or you pass `--check-frontier`. Pass `--skip-frontier` to disable it.
 
 The command exits with code 0 when every check passes, code 1 when any check reports an error, and code 2 when arguments are invalid or no targets resolve. Pass `--json` for machine-readable output.
 
@@ -137,15 +136,11 @@ After disk reclamation and external dependencies, restoration requires 5 GiB fre
 python3 -m unittest discover -s tools -p 'test_*.py'
 ```
 
-## Open-question records
-
-`check_records.py` fails when any Lean proposition under `TruthMines/` marked `@[open_question]` omits `search_keys`. Every `@[open_question]` declaration carries `search_keys` so frontier tools can index and search for it externally.
-
 ## Clean weekly release audit and publication
 
 `weekly_release.py` audits a pinned `main` commit in a clean, cache-free temporary checkout and publishes a dated GitHub Release (`vYYYY.MM.DD`) only when every check passes:
 
-- `audit` checks out `--sha` cleanly (no `.lake/build` reuse), runs Python unit tests (`tools/` and `frontier/`), `tools/check_records.py`, `frontier/audit_curated.py --strict`, `lake exe cache get`, full sequential per-package `lake build` (failing on any `sorry` warning), `python3 -B -m frontier --lean`, and `tools/verify_lean.py --compiled` across every tracked `.lean` file outside `lakefile.lean` and `tools/`, writing a SHA-stamped JSON audit report.
+- `audit` checks out `--sha` cleanly (no `.lake/build` reuse), runs `tools/` Python unit tests, `lake exe cache get`, full sequential per-package `lake build` (failing on any `sorry` warning), and `tools/verify_lean.py --compiled` across every tracked `.lean` file outside `lakefile.lean` and `tools/`, writing a SHA-stamped JSON audit report.
 - `publish` validates that the JSON report passed, matches the exact `commit_sha` and complete tracked `.lean` file set of a commit in `main`, checks tag/new-commit guards, creates and pushes an annotated tag at that exact SHA, and runs `gh release create --verify-tag` attaching `verify_report.json` (pass `--dry-run` to preview release notes and guards without tagging or publishing).
 
 Splitting `audit` and `publish` allows a credential-less build server to run Lean compilation and return `verify_report.json` while a separate host with GitHub credentials validates the report and publishes the release.

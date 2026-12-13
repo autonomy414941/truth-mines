@@ -47,11 +47,6 @@ def _init_sample_repo(base: Path) -> tuple[Path, Path, str, str]:
     (repo / "lakefile.toml").write_text('name = "sample"\n', encoding="utf-8")
     (repo / "TruthMines" / "Alpha").mkdir(parents=True)
     (repo / "TruthMines" / "Alpha" / "Basic.lean").write_text("theorem alpha_ok : True := trivial\n", encoding="utf-8")
-    (repo / "frontier" / "data").mkdir(parents=True)
-    (repo / "frontier" / "data" / "meta.json").write_text(
-        json.dumps({"totals": {"problems": 10, "curated": 5, "truth_mines_settled": 2, "truth_mines_questions": 4}}),
-        encoding="utf-8",
-    )
     _git(repo, "add", ".")
     _git(repo, "commit", "-m", "Initial commit")
     first_sha = _git(repo, "rev-parse", "HEAD")

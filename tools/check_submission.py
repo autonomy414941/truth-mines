@@ -5,10 +5,8 @@ Runs deterministic local checks over explicit targets or a git diff:
 - Privacy and public-repository leak scan (generic rules plus optional operator deny rules)
 - Experiment Python verifier AST check (blocks bare `assert` that `-O` would strip)
 - Unsound LRAT checker scan (blocks `drat-trim` `lrat-check` / `c VERIFIED` in experiment scripts)
-- Lean `@[open_question]` search-key checks
 - Lean static hygiene scan (missing local `TruthMines.*` imports, broad imports, suppression directives, `sorry`, `native_decide`, `axiom`)
 - Optional execution of experiment verifiers under `python3 -E -B -O`
-- Optional or automatic `frontier/` audit when `frontier/` is touched
 
 Usage:
     python3 tools/check_submission.py experiments/robbins-rank-stopping
@@ -33,10 +31,9 @@ from pathlib import Path
 from typing import Literal
 
 if __package__:
-    from . import check_records, verify_lean
+    from . import verify_lean
 else:
     sys.path.insert(0, str(Path(__file__).resolve().parent))
-    import check_records  # noqa: E402
     import verify_lean  # noqa: E402
 
 Severity = Literal["error", "warning"]
@@ -164,7 +161,6 @@ class ResolvedTargets:
     files: tuple[Path, ...]
     experiment_dirs: tuple[Path, ...]
     lean_files: tuple[Path, ...]
-    touches_frontier_map: bool
     target_labels: tuple[str, ...]
 
 
@@ -990,37 +986,6 @@ def _sanitize_root_prefix(root: Path, message: str) -> str:
     return message.replace(prefix, "")
 
 
-def check_open_questions(root: Path, lean_files: Sequence[Path]) -> list[Finding]:
-    """Verify `@[open_question]` search keys on in-scope Lean files."""
-    findings: list[Finding] = []
-    for lean_file in lean_files:
-        if not lean_file.is_file():
-            continue
-        rel_posix = _rel_posix(root, lean_file)
-        try:
-            problems = check_records.question_problems(lean_file)
-        except (OSError, UnicodeDecodeError) as exc:
-            findings.append(
-                Finding(
-                    check="open_questions",
-                    severity="error",
-                    path=rel_posix,
-                    message=f"Could not read Lean file for open-question check: {exc}",
-                )
-            )
-            continue
-        for problem in problems:
-            findings.append(
-                Finding(
-                    check="open_questions",
-                    severity="error",
-                    path=rel_posix,
-                    message=_sanitize_root_prefix(root, problem),
-                )
-            )
-    return findings
-
-
 def check_lean_static(root: Path, lean_files: Sequence[Path]) -> list[Finding]:
     """Run static Lean hygiene checks and transitive local import validation outside `tools/`."""
     findings: list[Finding] = []
@@ -1169,117 +1134,6 @@ def run_python_verifiers(
     return findings
 
 
-def check_frontier(root: Path, *, timeout: int = 60) -> list[Finding]:
-    """Run strict curated audit and evidence tests when `frontier/` exists."""
-    fm_dir = root / "frontier"
-    if not fm_dir.is_dir():
-        return []
-
-    findings: list[Finding] = []
-    audit_script = fm_dir / "audit_curated.py"
-    if not audit_script.is_file():
-        findings.append(
-            Finding(
-                check="frontier",
-                severity="error",
-                path="frontier/audit_curated.py",
-                message="Missing `frontier/audit_curated.py`.",
-            )
-        )
-    else:
-        try:
-            proc = subprocess.run(
-                [sys.executable, "-E", "-B", "frontier/audit_curated.py", "--strict"],
-                cwd=root,
-                capture_output=True,
-                text=True,
-                timeout=timeout,
-                check=False,
-            )
-        except subprocess.TimeoutExpired:
-            findings.append(
-                Finding(
-                    check="frontier",
-                    severity="error",
-                    path="frontier/audit_curated.py",
-                    message=f"`audit_curated.py --strict` timed out after {timeout}s.",
-                )
-            )
-        except OSError as exc:
-            findings.append(
-                Finding(
-                    check="frontier",
-                    severity="error",
-                    path="frontier/audit_curated.py",
-                    message=f"Failed to launch `audit_curated.py --strict`: {exc}",
-                )
-            )
-        else:
-            if proc.returncode != 0:
-                detail = _sanitize_root_prefix(root, _summarize_output(proc.stdout, proc.stderr))
-                findings.append(
-                    Finding(
-                        check="frontier",
-                        severity="error",
-                        path="frontier/audit_curated.py",
-                        message=f"`audit_curated.py --strict` failed (exit {proc.returncode}): {detail}",
-                    )
-                )
-
-    test_evidence = fm_dir / "test_evidence.py"
-    if test_evidence.is_file():
-        try:
-            proc = subprocess.run(
-                [
-                    sys.executable,
-                    "-E",
-                    "-B",
-                    "-m",
-                    "unittest",
-                    "discover",
-                    "-s",
-                    "frontier",
-                    "-p",
-                    "test_evidence.py",
-                ],
-                cwd=root,
-                capture_output=True,
-                text=True,
-                timeout=timeout,
-                check=False,
-            )
-        except subprocess.TimeoutExpired:
-            findings.append(
-                Finding(
-                    check="frontier",
-                    severity="error",
-                    path="frontier/test_evidence.py",
-                    message=f"`test_evidence.py` timed out after {timeout}s.",
-                )
-            )
-        except OSError as exc:
-            findings.append(
-                Finding(
-                    check="frontier",
-                    severity="error",
-                    path="frontier/test_evidence.py",
-                    message=f"Failed to launch `test_evidence.py`: {exc}",
-                )
-            )
-        else:
-            if proc.returncode != 0:
-                detail = _sanitize_root_prefix(root, _summarize_output(proc.stdout, proc.stderr))
-                findings.append(
-                    Finding(
-                        check="frontier",
-                        severity="error",
-                        path="frontier/test_evidence.py",
-                        message=f"`test_evidence.py` failed (exit {proc.returncode}): {detail}",
-                    )
-                )
-    return findings
-
-
 def _walk_directory_files(directory: Path) -> list[Path]:
     collected: list[Path] = []
     for dirpath, dirnames, filenames in os.walk(directory):
@@ -1341,15 +1195,11 @@ def resolve_targets(
     files: set[Path] = set()
     experiment_dirs: set[Path] = set()
     labels: list[str] = []
-    touches_frontier_map = False
 
     def register_path(path: Path) -> None:
-        nonlocal touches_frontier_map
         rel = _rel_path(resolved_root, path)
         if rel is None or not rel.parts:
             return
-        if rel.parts[0] == "frontier":
-            touches_frontier_map = True
         if rel.parts[0] == "experiments":
             if len(rel.parts) >= 2:
                 exp_dir = (resolved_root / "experiments" / rel.parts[1]).resolve()
@@ -1386,7 +1236,6 @@ def resolve_targets(
         files=sorted_files,
         experiment_dirs=tuple(sorted(experiment_dirs)),
         lean_files=lean_files,
-        touches_frontier_map=touches_frontier_map,
         target_labels=tuple(dict.fromkeys(labels)),
     )
 
@@ -1397,16 +1246,10 @@ def run_submission_checks(
     *,
     run_verifiers: bool = False,
     verifier_timeout: int = 120,
-    check_frontier_map_flag: bool = False,
-    skip_frontier_map: bool = False,
-    frontier_map_timeout: int = 60,
     extra_deny_patterns: Sequence[re.Pattern[str]] = (),
 ) -> SubmissionReport:
     """Run all applicable submission gate checks and return a structured report."""
     resolved_root = root.resolve()
-    should_check_frontier_map = (
-        (check_frontier_map_flag or resolved.touches_frontier_map) and not skip_frontier_map
-    )
 
     checks_run: list[str] = []
     findings: list[Finding] = []
@@ -1428,11 +1271,6 @@ def run_submission_checks(
             lambda: check_lrat_checker(resolved_root, resolved.files),
         ),
         (
-            "open_questions",
-            True,
-            lambda: check_open_questions(resolved_root, resolved.lean_files),
-        ),
-        (
             "lean_static",
             True,
             lambda: check_lean_static(resolved_root, resolved.lean_files),
@@ -1443,11 +1281,6 @@ def run_submission_checks(
             lambda: run_python_verifiers(
                 resolved_root, resolved.experiment_dirs, timeout=verifier_timeout
             ),
-        ),
-        (
-            "frontier",
-            should_check_frontier_map,
-            lambda: check_frontier(resolved_root, timeout=frontier_map_timeout),
         ),
     ]
 
@@ -1524,18 +1357,6 @@ def build_parser() -> argparse.ArgumentParser:
         help="Per-verifier timeout in seconds when --run-verifiers is set (default: 120).",
     )
     parser.add_argument(
-        "--check-frontier",
-        dest="check_frontier",
-        action="store_true",
-        help="Run frontier strict audit and evidence tests even if frontier/ was not targeted.",
-    )
-    parser.add_argument(
-        "--skip-frontier",
-        dest="skip_frontier",
-        action="store_true",
-        help="Skip automatic frontier checks even when frontier/ files are in scope.",
-    )
-    parser.add_argument(
         "--extra-deny-file",
         dest="extra_deny_files",
         action="append",
@@ -1561,9 +1382,9 @@ def main(argv: Sequence[str] | None = None) -> int:
         print("Error: --verifier-timeout must be a positive integer.", file=sys.stderr)
         return 2
 
-    if not args.targets and args.diff_base is None and not args.check_frontier:
+    if not args.targets and args.diff_base is None:
         print(
-            "Error: specify at least one target path, --diff BASE, or --check-frontier.",
+            "Error: specify at least one target path or --diff BASE.",
             file=sys.stderr,
         )
         return 2
@@ -1580,15 +1401,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         print(f"Error: {exc}", file=sys.stderr)
         return 2
 
-    will_run_frontier_map = (
-        (args.check_frontier or resolved.touches_frontier_map) and not args.skip_frontier
-    )
-    if (
-        not resolved.files
-        and not resolved.experiment_dirs
-        and not resolved.lean_files
-        and not will_run_frontier_map
-    ):
+    if not resolved.files and not resolved.experiment_dirs and not resolved.lean_files:
         print("Error: no targets resolved to check.", file=sys.stderr)
         return 2
 
@@ -1597,8 +1410,6 @@ def main(argv: Sequence[str] | None = None) -> int:
         resolved,
         run_verifiers=args.run_verifiers,
         verifier_timeout=args.verifier_timeout,
-        check_frontier_map_flag=args.check_frontier,
-        skip_frontier_map=args.skip_frontier,
         extra_deny_patterns=extra_deny,
     )
 
