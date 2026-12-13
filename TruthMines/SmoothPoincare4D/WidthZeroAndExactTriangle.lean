@@ -421,6 +421,24 @@ theorem commuting_involutions_eq_of_nilpotent_sub {M : Type*} [AddCommGroup M]
   have hDx : D x = 0 := hno_pow2 (2 * n) (D x) h2pow
   exact sub_eq_zero.mp hDx
 
+/-- **Sharpness of `2`-Torsion-Freeness in `commuting_involutions_eq_of_nilpotent_sub`**:
+on `M = ZMod 4` (which has `2`-torsion `(2 : ZMod 4) + 2 = 0`), `L_u = id` and `R_u = -id` are
+commuting involutions whose difference `D = L_u - R_u` is nilpotent of index `2`
+(`(D^[2]) x = 0` for all `x : ZMod 4`), yet `L_u 1 ≠ R_u 1`. Thus the `2`-torsion-free hypothesis
+`hno2` is strictly necessary for centrality `L_u = R_u`. -/
+theorem commuting_involutions_nilpotent_sub_ne_on_zmod4 :
+    let L_u : ZMod 4 →+ ZMod 4 := AddMonoidHom.id (ZMod 4)
+    let R_u : ZMod 4 →+ ZMod 4 := -AddMonoidHom.id (ZMod 4)
+    (∀ x : ZMod 4, L_u (L_u x) = x) ∧
+      (∀ x : ZMod 4, R_u (R_u x) = x) ∧
+      (∀ x : ZMod 4, L_u (R_u x) = R_u (L_u x)) ∧
+      (∀ x : ZMod 4, (((L_u - R_u) : ZMod 4 →+ ZMod 4)^[2]) x = 0) ∧
+      L_u 1 ≠ R_u 1 := by
+  dsimp only
+  refine ⟨fun _ => rfl, fun x => by simp, fun x => by simp, ?_, by decide⟩
+  intro x
+  fin_cases x <;> decide
+
 /-- **Central Involution Orthogonal Idempotent Splitting (`X-close.tex` §1.1, Ren Lemma 13.8)**:
 in any commutative ring `A` with `2 * half = 1` and involution `ς² = 1`, the elements
 `e₊ = half * (1 + ς)` and `e₋ = half * (1 - ς)` form a complete orthogonal pair of idempotents

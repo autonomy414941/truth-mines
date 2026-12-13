@@ -9,9 +9,11 @@ import Mathlib.Algebra.Polynomial.Div
 import Mathlib.Data.Finsupp.Basic
 import Mathlib.Data.Fintype.BigOperators
 import Mathlib.Tactic.Abel
+import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
 import TruthMines.SmoothPoincare4D.FirstJetAndHorizontalKernel
 
@@ -253,6 +255,233 @@ theorem quadCover_noZeroDivisors_iff_no_square_ratio {R : Type*} [CommRing R] [I
         ext <;> simp [ha2, hb2]
       · exfalso
         exact hnosq w₂.re w₂.im hb2 (sub_eq_zero.mp h2)
+
+/-- Univariate degree-`≤ 4` polynomial `a₄ X⁴ + a₃ X³ + a₂ X² + a₁ X + a₀ ∈ R[X]` representing the
+Bar-`45` double-cover quartic `F(U)` (`X-param.tex` §3.3). -/
+noncomputable def quarticPoly {R : Type*} [CommRing R] (a₄ a₃ a₂ a₁ a₀ : R) : R[X] :=
+  Polynomial.C a₄ * Polynomial.X ^ 4 + Polynomial.C a₃ * Polynomial.X ^ 3 +
+    Polynomial.C a₂ * Polynomial.X ^ 2 + Polynomial.C a₁ * Polynomial.X + Polynomial.C a₀
+
+/-- Classical weight-`2` binary quartic invariant `I = 12 a₄ a₀ - 3 a₃ a₁ + a₂²`
+(`X-param.tex` §3.3). -/
+def quarticInvI {R : Type*} [CommRing R] (a₄ a₃ a₂ a₁ a₀ : R) : R :=
+  12 * a₄ * a₀ - 3 * a₃ * a₁ + a₂ ^ 2
+
+/-- Classical weight-`3` binary quartic invariant
+`J₄ = 72 a₄ a₂ a₀ + 9 a₃ a₂ a₁ - 27 a₄ a₁² - 27 a₃² a₀ - 2 a₂³` (`X-param.tex` §3.3). -/
+def quarticInvJ4 {R : Type*} [CommRing R] (a₄ a₃ a₂ a₁ a₀ : R) : R :=
+  72 * a₄ * a₂ * a₀ + 9 * a₃ * a₂ * a₁ - 27 * a₄ * a₁ ^ 2 - 27 * a₃ ^ 2 * a₀ - 2 * a₂ ^ 3
+
+private theorem quarticPoly_coeffs {R : Type*} [CommRing R] (a₄ a₃ a₂ a₁ a₀ : R) :
+    (quarticPoly a₄ a₃ a₂ a₁ a₀).coeff 0 = a₀ ∧
+      (quarticPoly a₄ a₃ a₂ a₁ a₀).coeff 1 = a₁ ∧
+      (quarticPoly a₄ a₃ a₂ a₁ a₀).coeff 2 = a₂ ∧
+      (quarticPoly a₄ a₃ a₂ a₁ a₀).coeff 3 = a₃ ∧
+      (quarticPoly a₄ a₃ a₂ a₁ a₀).coeff 4 = a₄ := by
+  unfold quarticPoly
+  refine ⟨?_, ?_, ?_, ?_, ?_⟩ <;>
+    simp [Polynomial.coeff_X_pow, Polynomial.coeff_X]
+
+/-- **Universal Square-Quartic Discriminant Syzygy**:
+over any commutative ring `R`, if `quarticPoly a₄ a₃ a₂ a₁ a₀` is the square of a degree-`≤ 2`
+polynomial `q₂ X² + q₁ X + q₀`, then its quartic discriminant invariant `4 I³ - J₄²` vanishes
+identically (`I = (q₁² - 4 q₂ q₀)²`, `J₄ = -2 (q₁² - 4 q₂ q₀)³`). -/
+theorem quartic_discriminant_eq_zero_of_eq_sq_quad {R : Type*} [CommRing R]
+    {a₄ a₃ a₂ a₁ a₀ q₂ q₁ q₀ : R}
+    (hsq : quarticPoly a₄ a₃ a₂ a₁ a₀ =
+      (Polynomial.C q₂ * Polynomial.X ^ 2 + Polynomial.C q₁ * Polynomial.X +
+        Polynomial.C q₀) ^ 2) :
+    4 * (quarticInvI a₄ a₃ a₂ a₁ a₀) ^ 3 - (quarticInvJ4 a₄ a₃ a₂ a₁ a₀) ^ 2 = 0 := by
+  have hrhs : (Polynomial.C q₂ * Polynomial.X ^ 2 + Polynomial.C q₁ * Polynomial.X +
+      Polynomial.C q₀) ^ 2 =
+      quarticPoly (q₂ ^ 2) (2 * q₂ * q₁) (2 * q₂ * q₀ + q₁ ^ 2) (2 * q₁ * q₀) (q₀ ^ 2) := by
+    unfold quarticPoly
+    simp only [map_add, map_mul, map_pow, map_ofNat]
+    ring
+  rw [hrhs] at hsq
+  have hL := quarticPoly_coeffs a₄ a₃ a₂ a₁ a₀
+  have hR := quarticPoly_coeffs (q₂ ^ 2) (2 * q₂ * q₁) (2 * q₂ * q₀ + q₁ ^ 2)
+    (2 * q₁ * q₀) (q₀ ^ 2)
+  have ha₀ : a₀ = q₀ ^ 2 := by rw [← hL.1, hsq, hR.1]
+  have ha₁ : a₁ = 2 * q₁ * q₀ := by rw [← hL.2.1, hsq, hR.2.1]
+  have ha₂ : a₂ = 2 * q₂ * q₀ + q₁ ^ 2 := by rw [← hL.2.2.1, hsq, hR.2.2.1]
+  have ha₃ : a₃ = 2 * q₂ * q₁ := by rw [← hL.2.2.2.1, hsq, hR.2.2.2.1]
+  have ha₄ : a₄ = q₂ ^ 2 := by rw [← hL.2.2.2.2, hsq, hR.2.2.2.2]
+  rw [ha₀, ha₁, ha₂, ha₃, ha₄]
+  unfold quarticInvI quarticInvJ4
+  ring
+
+/-- Over any integral domain `D`, if `quarticPoly a₄ a₃ a₂ a₁ a₀ = Q²` for *any* polynomial
+`Q ∈ D[X]`, then `4 I³ - J₄² = 0`. -/
+theorem quartic_discriminant_eq_zero_of_eq_sq {D : Type*} [CommRing D] [IsDomain D]
+    {a₄ a₃ a₂ a₁ a₀ : D} {Q : D[X]}
+    (hsq : quarticPoly a₄ a₃ a₂ a₁ a₀ = Q ^ 2) :
+    4 * (quarticInvI a₄ a₃ a₂ a₁ a₀) ^ 3 - (quarticInvJ4 a₄ a₃ a₂ a₁ a₀) ^ 2 = 0 := by
+  by_cases hQ0 : Q = 0
+  · subst hQ0
+    rw [zero_pow (by omega)] at hsq
+    have hq0 : (0 : D[X]) =
+        (Polynomial.C (0 : D) * Polynomial.X ^ 2 + Polynomial.C 0 * Polynomial.X +
+          Polynomial.C 0) ^ 2 := by simp
+    exact quartic_discriminant_eq_zero_of_eq_sq_quad (hsq.trans hq0)
+  · have hdeg_le4 : (quarticPoly a₄ a₃ a₂ a₁ a₀).natDegree ≤ 4 := by
+      refine Polynomial.natDegree_le_iff_coeff_eq_zero.mpr (fun n hn => ?_)
+      unfold quarticPoly
+      simp only [Polynomial.coeff_add, Polynomial.coeff_C_mul, Polynomial.coeff_X_pow,
+        Polynomial.coeff_X, Polynomial.coeff_C_of_ne_zero (by omega : n ≠ 0),
+        show ¬ (n = 4) by omega, show ¬ (n = 3) by omega, show ¬ (n = 2) by omega,
+        show ¬ (1 = n) by omega, ↓reduceIte, mul_zero, add_zero]
+    have hdeg_Q2 : (Q ^ 2).natDegree = 2 * Q.natDegree := by
+      rw [sq, Polynomial.natDegree_mul hQ0 hQ0]; omega
+    have hdeg_Q : Q.natDegree ≤ 2 := by
+      rw [hsq, hdeg_Q2] at hdeg_le4
+      omega
+    have hQ_expand : Q = Polynomial.C (Q.coeff 2) * Polynomial.X ^ 2 +
+        Polynomial.C (Q.coeff 1) * Polynomial.X + Polynomial.C (Q.coeff 0) := by
+      ext n
+      rcases n with _ | _ | _ | m
+      · simp [Polynomial.coeff_X_pow]
+      · simp [Polynomial.coeff_X_pow]
+      · simp [Polynomial.coeff_X_pow]
+      · rw [Polynomial.coeff_eq_zero_of_natDegree_lt (by omega)]
+        simp only [Polynomial.coeff_add, Polynomial.coeff_C_mul, Polynomial.coeff_X_pow,
+          Polynomial.coeff_X, Polynomial.coeff_C_of_ne_zero (by omega : m + 3 ≠ 0),
+          show ¬ (m + 3 = 2) by omega, show ¬ (1 = m + 3) by omega, ↓reduceIte,
+          mul_zero, add_zero]
+    rw [hQ_expand] at hsq
+    exact quartic_discriminant_eq_zero_of_eq_sq_quad hsq
+
+/-- **Quartic Double-Cover Domain & Non-Squareness Theorem from `4 I³ - J₄² ≠ 0`**:
+over any field `K`, whenever `4 I³ - J₄² ≠ 0`, `F = quarticPoly a₄ a₃ a₂ a₁ a₀ ∈ K[X]` has no
+square ratio in `K(X)`, `QuadExt K[X] 0 F` is an integral domain (`NoZeroDivisors`), and
+`B² F = C(γ²) → B = 0` for all `B ∈ K[X]` and `γ ∈ K`. -/
+theorem quarticPoly_domain_and_nonsquare_of_discriminant_ne_zero {K : Type*} [Field K]
+    {a₄ a₃ a₂ a₁ a₀ : K}
+    (hdisc : 4 * (quarticInvI a₄ a₃ a₂ a₁ a₀) ^ 3 - (quarticInvJ4 a₄ a₃ a₂ a₁ a₀) ^ 2 ≠ 0) :
+    let F := quarticPoly a₄ a₃ a₂ a₁ a₀
+    (∀ A B : K[X], B ≠ 0 → A ^ 2 ≠ F * B ^ 2) ∧
+      (∀ w₁ w₂ : QuadExt K[X] 0 F, w₁ * w₂ = 0 → w₁ = 0 ∨ w₂ = 0) ∧
+      (∀ (B : K[X]) (γ : K), B ^ 2 * F = Polynomial.C (γ ^ 2) → B = 0) := by
+  intro F
+  have hno_ratio : ∀ A B : K[X], B ≠ 0 → A ^ 2 ≠ F * B ^ 2 := by
+    intro A B hB hAB
+    have hAB' : A ^ 2 = B ^ 2 * F := by rw [mul_comm]; exact hAB
+    obtain ⟨Q, _, hQ2⟩ := exists_eq_mul_and_sq_eq_of_sq_eq_mul_sq hB hAB'
+    exact hdisc (quartic_discriminant_eq_zero_of_eq_sq hQ2.symm)
+  refine ⟨hno_ratio, (quadCover_noZeroDivisors_iff_no_square_ratio F).mpr hno_ratio, ?_⟩
+  intro B γ hBγ
+  by_contra hB_ne
+  have hC_sq : (Polynomial.C γ : K[X]) ^ 2 = F * B ^ 2 := by
+    rw [← map_pow, mul_comm]
+    exact hBγ.symm
+  exact hno_ratio (Polynomial.C γ) B hB_ne hC_sq
+
+/-- **Characteristic-Zero Non-Vanishing of the Knot-Bar Quartic Discriminant
+`4 i(T)³ - j₄(T)² ≠ 0`**:
+for *every* field `k` of characteristic zero (including algebraically closed `k`), the cleared
+Bar-`45` quartic discriminant polynomial at `(q, Q, h, H') = (2, 3, 1, 2)` is nonzero in `k[X]`
+(verified unconditionally by evaluating at `T = 1`). -/
+theorem knotBarQuartic_charZero_discriminant_ne_zero (k : Type*) [Field k] [CharZero k] :
+    let i_poly := knotBarQuarticI (2 : k) 3 1 2
+    let j4_poly := knotBarQuarticJ4 (2 : k) 3 1 2
+    4 * i_poly ^ 3 - j4_poly ^ 2 ≠ 0 := by
+  dsimp only
+  intro hzero
+  have hev := congrArg (Polynomial.eval (1 : k)) hzero
+  simp only [knotBarQuarticI, knotBarQuarticJ4, knotBarAT, knotBarBT, knotBarXT, knotBarYT,
+    knotBarB, knotBarY0, knotBarX0, Polynomial.eval_sub, Polynomial.eval_add,
+    Polynomial.eval_mul, Polynomial.eval_pow, Polynomial.eval_C, Polynomial.eval_X,
+    Polynomial.eval_ofNat, Polynomial.eval_zero] at hev
+  norm_num at hev
+
+/-- Exact generic-fiber Bar-`45` quartic polynomial `F(U) ∈ k(T)[U]` (`(U Z)² = F(U)` over
+`k(T) = FractionRing k[X]`, `X-param.tex` §3.3 lines 490–498). -/
+noncomputable def knotBar45FiberQuartic {k : Type*} [Field k] (q Q h Hp : k) :
+    (FractionRing k[X])[X] :=
+  let ι : k[X] →+* FractionRing k[X] := algebraMap k[X] (FractionRing k[X])
+  let ι₀ : k →+* FractionRing k[X] := ι.comp Polynomial.C
+  let T : FractionRing k[X] := ι Polynomial.X
+  let dQ_inv : FractionRing k[X] := ι₀ ((Q - Q⁻¹)⁻¹)
+  let α : FractionRing k[X] := ι₀ (-Q⁻¹) * dQ_inv
+  let β : FractionRing k[X] := ι₀ Q * dQ_inv
+  let γ : FractionRing k[X] := -dQ_inv
+  let ε : FractionRing k[X] := dQ_inv
+  let A : FractionRing k[X] := ι (knotBarAT q h) * (T ^ 2)⁻¹
+  let B : FractionRing k[X] := ι (knotBarBT q Q h Hp) * T⁻¹
+  quarticPoly (α ^ 2 * A) (4 * γ) (2 * α * β * A * B - 4 * A - 8)
+    (4 * ε * B) (β ^ 2 * A * B ^ 2)
+
+/-- **Unconditional Characteristic-Zero Geometric Integrality & Non-Squareness of the Concrete
+Bar-`45` Double Cover (`X-param.tex` §3.3 Proposition `prop:matched-pins`)**:
+for *every* field `k` of characteristic zero (in particular for `k` algebraically closed, proving
+geometric non-squareness), the concrete Bar-`45` generic-fiber double cover
+`QuadExt (FractionRing k[X])[X] 0 (knotBar45FiberQuartic (2 : k) 3 1 2)` at
+`(q, Q, h, H') = (2, 3, 1, 2)` is an integral domain (`NoZeroDivisors`) and satisfies the exact
+non-square hypothesis `hnon_sq` (`B² F = C(γ²) → B = 0`). -/
+theorem knotBar45_charZero_cover_domain_and_nonsquare (k : Type*) [Field k] [CharZero k] :
+    let F := knotBar45FiberQuartic (2 : k) 3 1 2
+    (∀ A B : (FractionRing k[X])[X], B ≠ 0 → A ^ 2 ≠ F * B ^ 2) ∧
+      (∀ w₁ w₂ : QuadExt (FractionRing k[X])[X] 0 F, w₁ * w₂ = 0 → w₁ = 0 ∨ w₂ = 0) ∧
+      (∀ (B : (FractionRing k[X])[X]) (γ : FractionRing k[X]),
+        B ^ 2 * F = Polynomial.C (γ ^ 2) → B = 0) := by
+  let ι : k[X] →+* FractionRing k[X] := algebraMap k[X] (FractionRing k[X])
+  let ι₀ : k →+* FractionRing k[X] := ι.comp Polynomial.C
+  have hι_inj : Function.Injective ι := IsFractionRing.injective k[X] (FractionRing k[X])
+  let T : FractionRing k[X] := ι Polynomial.X
+  have hT_ne : ι Polynomial.X ≠ 0 := fun h0 =>
+    Polynomial.X_ne_zero (hι_inj (h0.trans (map_zero ι).symm))
+  let q : k := 2
+  let Q : k := 3
+  let h : k := 1
+  let Hp : k := 2
+  let dQ_inv_k : k := (Q - Q⁻¹)⁻¹
+  let dQ_inv : FractionRing k[X] := ι₀ dQ_inv_k
+  let α : FractionRing k[X] := ι₀ (-Q⁻¹) * dQ_inv
+  let β : FractionRing k[X] := ι₀ Q * dQ_inv
+  let γ : FractionRing k[X] := -dQ_inv
+  let ε : FractionRing k[X] := dQ_inv
+  let AT : FractionRing k[X] := ι (knotBarAT q h)
+  let BT : FractionRing k[X] := ι (knotBarBT q Q h Hp)
+  let A : FractionRing k[X] := AT * (T ^ 2)⁻¹
+  let B : FractionRing k[X] := BT * T⁻¹
+  have hI_rel : T ^ 6 * quarticInvI (α ^ 2 * A) (4 * γ)
+      (2 * α * β * A * B - 4 * A - 8) (4 * ε * B) (β ^ 2 * A * B ^ 2) =
+      ι (knotBarQuarticI q Q h Hp) := by
+    unfold quarticInvI knotBarQuarticI
+    have hT2_def : (T ^ 2)⁻¹ = T⁻¹ * T⁻¹ := by
+      rw [sq, mul_inv_rev]
+    dsimp only [A, B]
+    rw [hT2_def]
+    dsimp only [ι₀, RingHom.comp_apply, AT, BT, T, α, β, γ, ε, dQ_inv, dQ_inv_k]
+    simp only [map_add, map_sub, map_mul, map_pow, map_neg, map_ofNat]
+    field_simp [hT_ne]
+  have hJ_rel : T ^ 9 * quarticInvJ4 (α ^ 2 * A) (4 * γ)
+      (2 * α * β * A * B - 4 * A - 8) (4 * ε * B) (β ^ 2 * A * B ^ 2) =
+      ι (knotBarQuarticJ4 q Q h Hp) := by
+    unfold quarticInvJ4 knotBarQuarticJ4
+    have hT2_def : (T ^ 2)⁻¹ = T⁻¹ * T⁻¹ := by
+      rw [sq, mul_inv_rev]
+    dsimp only [A, B]
+    rw [hT2_def]
+    dsimp only [ι₀, RingHom.comp_apply, AT, BT, T, α, β, γ, ε, dQ_inv, dQ_inv_k]
+    simp only [map_add, map_sub, map_mul, map_pow, map_neg, map_ofNat]
+    field_simp [hT_ne]
+  have hdisc_rel : T ^ 18 * (4 * (quarticInvI (α ^ 2 * A) (4 * γ)
+        (2 * α * β * A * B - 4 * A - 8) (4 * ε * B) (β ^ 2 * A * B ^ 2)) ^ 3 -
+      (quarticInvJ4 (α ^ 2 * A) (4 * γ)
+        (2 * α * β * A * B - 4 * A - 8) (4 * ε * B) (β ^ 2 * A * B ^ 2)) ^ 2) =
+      ι (4 * (knotBarQuarticI q Q h Hp) ^ 3 - (knotBarQuarticJ4 q Q h Hp) ^ 2) := by
+    rw [map_sub, map_mul, map_ofNat, map_pow, map_pow, ← hI_rel, ← hJ_rel]
+    ring
+  have hdisc_ne : 4 * (quarticInvI (α ^ 2 * A) (4 * γ)
+        (2 * α * β * A * B - 4 * A - 8) (4 * ε * B) (β ^ 2 * A * B ^ 2)) ^ 3 -
+      (quarticInvJ4 (α ^ 2 * A) (4 * γ)
+        (2 * α * β * A * B - 4 * A - 8) (4 * ε * B) (β ^ 2 * A * B ^ 2)) ^ 2 ≠ 0 := by
+    intro h0
+    rw [h0, mul_zero] at hdisc_rel
+    have hpoly0 := hι_inj ((map_zero ι).trans hdisc_rel)
+    exact knotBarQuartic_charZero_discriminant_ne_zero k hpoly0.symm
+  exact quarticPoly_domain_and_nonsquare_of_discriminant_ne_zero hdisc_ne
 
 end KnotBarConicsAndCoverDomain
 
@@ -519,8 +748,9 @@ theorem quadCoverDerivation_leibniz {k R : Type*} [CommRing k] [CommRing R] [Alg
 let `R` be a commutative domain over a quadratically closed field `k` (`∀ c : k, ∃ γ : k, γ² = c`)
 with `(2 : R) * half = 1`, let `(D i)_{i : ι}` be `k`-derivations on `R` whose joint kernel on `R`
 is `k`, and let `F ∈ Rˣ` be geometrically non-square (`∀ (b : R) (γ : k), b² F = γ² → b = 0`,
-verified on the Bar-`45` cover by `4 I³ - J₄² ≠ 0` in `FrickeMatchingRigidity.lean`). Then the
-joint kernel of `quadCoverDerivation half F (D i)` on `QuadExt R 0 (↑F)` is **strictly `k`**. -/
+verified unconditionally in characteristic zero on the concrete Bar-`45` generic fiber at
+`(q, Q, h, H') = (2, 3, 1, 2)` by `knotBar45_charZero_cover_domain_and_nonsquare`). Then the joint
+kernel of `quadCoverDerivation half F (D i)` on `QuadExt R 0 (↑F)` is **strictly `k`**. -/
 theorem quadCover_joint_derivation_ker_eq_constants
     {ι k R : Type*} [Field k] [CommRing R] [IsDomain R] [Algebra k R]
     {half : R} (h2 : (2 : R) * half = 1) (F : Rˣ)
@@ -575,10 +805,155 @@ theorem quadCover_joint_derivation_ker_eq_constants
     · change D i 0 + (0 : R) * half * (↑(F⁻¹) : R) * D i (↑F) = 0
       simp
 
-/-- **End-to-End `2^m` Horizontal Kernel Splitting on Geometrically Integral Quadratic Covers**:
-specializing `quadCover_joint_derivation_ker_eq_constants` to a single total arc/horizontal
-derivation `D : R →ₗ[k] R` (`ker D = k`) directly discharges hypothesis `hconst` of
-`horizontalKernelSignEquiv` (`FirstJetAndHorizontalKernel.lean`), yielding an explicit `k`-linear
+/-- **Sharpness — Single Coordinate Derivation vs. Total First-Jet Differential**:
+on `MvPolynomial (Fin 2) k` (`[CommRing k] [Nontrivial k]`), the single partial derivative
+`pderiv 0` annihilates `X 1`, even though `X 1` is not in the scalar subring `k`. By contrast,
+the arc-translation operator `∂ : A_{0, 0} → A_{0, 2}` in `X-positive.tex` Theorem
+`thm:positive-profiles` maps into the degree-`2` first-jet module `A_{0, 2}` and tests *all*
+coordinate partials jointly (`mvPolynomial_joint_pderiv_eq_zero_iff_const`). -/
+theorem single_pderiv_ker_strictly_larger_than_constants (k : Type*) [CommRing k] [Nontrivial k] :
+    MvPolynomial.pderiv (0 : Fin 2) (MvPolynomial.X (1 : Fin 2) : MvPolynomial (Fin 2) k) = 0 ∧
+      ¬ ∃ c : k, MvPolynomial.C c = (MvPolynomial.X (1 : Fin 2) : MvPolynomial (Fin 2) k) := by
+  refine ⟨?_, ?_⟩
+  · simp [MvPolynomial.pderiv_X]
+  · rintro ⟨c, hc⟩
+    have h1 := congrArg (fun P : MvPolynomial (Fin 2) k => P.coeff (Finsupp.single 1 1)) hc
+    have hne : (0 : Fin 2 →₀ ℕ) ≠ Finsupp.single (1 : Fin 2) 1 := by
+      intro h0
+      have := congrFun (congrArg DFunLike.coe h0) 1
+      simp at this
+    rw [MvPolynomial.coeff_C, MvPolynomial.coeff_X] at h1
+    simp only [hne, ↓reduceIte] at h1
+    exact zero_ne_one h1
+
+/-- Total first-jet differential `QuadExt R 0 (↑F) →ₗ[k] (ι → QuadExt R 0 (↑F))` modeling the
+arc-algebra translation `∂|_{A_{0, 0}} : A_{0, 0} → A_{0, 2} ≅ ⨁_{i ∈ ι} A_{0, 0} · x_i^{(1)}`
+across all local étale coordinate partials `(D i)_{i : ι}` (`X-positive.tex` lines 726–734). -/
+def quadCoverFirstJetDifferential {ι k R : Type*} [CommRing k] [CommRing R] [Algebra k R]
+    (half : R) (F : Rˣ) (D : ι → (R →ₗ[k] R)) :
+    QuadExt R 0 (↑F) →ₗ[k] (ι → QuadExt R 0 (↑F)) where
+  toFun w i := quadCoverDerivation half F (D i) w
+  map_add' w₁ w₂ := by funext i; exact map_add (quadCoverDerivation half F (D i)) w₁ w₂
+  map_smul' c w := by funext i; exact map_smul (quadCoverDerivation half F (D i)) c w
+
+/-- **Multi-Derivation First-Jet `2^m` Horizontal Kernel Isomorphism
+(`X-positive.tex` Theorem `thm:positive-profiles`)**:
+composing `quadCover_joint_derivation_ker_eq_constants` directly with
+`horizontalKernelMapSignEquiv` yields the `2^m`-dimensional horizontal kernel isomorphism for the
+full first-jet differential `quadCoverFirstJetDifferential half F D` (requiring only that the
+*joint* kernel `⋂_i ker(D i)` on `R` is `k`, with zero single-derivation quantifier gap). -/
+def quadCoverFirstJet_horizontalKernelSignEquiv
+    {ι k R : Type*} [Field k] [CommRing R] [IsDomain R] [Algebra k R]
+    {half : R} (h2 : (2 : R) * half = 1) (F : Rˣ)
+    (D : ι → (R →ₗ[k] R))
+    (hLeib : ∀ (i : ι) (x y : R), D i (x * y) = D i x * y + x * D i y)
+    (hR_const : ∀ r : R, (∀ i : ι, D i r = 0) ↔ ∃ c : k, algebraMap k R c = r)
+    (hquad_closed : ∀ c : k, ∃ γ : k, γ ^ 2 = c)
+    (hnon_sq : ∀ (b : R) (γ : k), b ^ 2 * (↑F : R) = algebraMap k R (γ ^ 2) → b = 0)
+    (m : ℕ) :
+    ((Fin m → Bool) → k) ≃ₗ[k]
+      LinearMap.ker (profileCoordMap (quadCoverFirstJetDifferential half F D) m) := by
+  refine horizontalKernelMapSignEquiv (quadCoverFirstJetDifferential half F D) (fun w => ?_) m
+  have hfun : quadCoverFirstJetDifferential half F D w = 0 ↔
+      (∀ i : ι, quadCoverDerivation half F (D i) w = 0) :=
+    ⟨fun h0 i => congrFun h0 i, fun hall => funext hall⟩
+  rw [hfun]
+  exact quadCover_joint_derivation_ker_eq_constants h2 F D hLeib hR_const hquad_closed hnon_sq w
+
+/-- Denominator-cleared first-jet differential `F · ∂` on `QuadExt R 0 F` (`a + b Z ↦
+(F · D_i a) + (F · D_i b + b · half · D_i F) Z`), defined for *any* `F ∈ R` without requiring
+`F` to be invertible in `R`. -/
+def scaledQuadCoverFirstJetDifferential {ι k R : Type*} [CommRing k] [CommRing R] [Algebra k R]
+    (half F : R) (D : ι → (R →ₗ[k] R)) :
+    QuadExt R 0 F →ₗ[k] (ι → QuadExt R 0 F) where
+  toFun w i := ⟨F * D i w.re, F * D i w.im + w.im * half * D i F⟩
+  map_add' w₁ w₂ := by
+    funext i
+    dsimp only [Pi.add_apply]
+    ext
+    · dsimp only [QuadExt.add_re]; rw [map_add]; ring
+    · dsimp only [QuadExt.add_im]; rw [map_add]; ring
+  map_smul' c w := by
+    funext i
+    rw [RingHom.id_apply, Pi.smul_apply, Algebra.smul_def, Algebra.smul_def]
+    have hc_re : (@algebraMap k (QuadExt R 0 F) _ _ (quadCoverAlgebra k R F) c).re =
+        algebraMap k R c := rfl
+    have hc_im : (@algebraMap k (QuadExt R 0 F) _ _ (quadCoverAlgebra k R F) c).im = 0 := rfl
+    ext
+    · dsimp only [QuadExt.mul_re]
+      rw [hc_re, hc_im]
+      simp only [mul_zero, zero_mul, add_zero]
+      rw [← Algebra.smul_def c w.re, map_smul, Algebra.smul_def]
+      ring
+    · dsimp only [QuadExt.mul_im]
+      rw [hc_re, hc_im]
+      simp only [mul_zero, zero_mul, add_zero]
+      rw [← Algebra.smul_def c w.im, map_smul]
+      simp only [Algebra.smul_def]
+      ring
+
+/-- **Concrete Polynomial-Base End-to-End `2^m` Horizontal Kernel Isomorphism Discharging
+`hR_const` Unconditionally**:
+over any quadratically closed characteristic-zero field `k`, for the polynomial base
+`R = MvPolynomial ι k` (`D i = pderiv i`) and any nonzero non-square polynomial `F ∈ R` (`F ≠ 0`),
+`mvPolynomial_joint_pderiv_eq_zero_iff_const` discharges `hR_const` unconditionally, proving that
+`ker(profileCoordMap (scaledQuadCoverFirstJetDifferential (C 2⁻¹) F pderiv) m)` is `k`-linearly
+isomorphic to `((Fin m → Bool) → k)` of dimension `2^m`. -/
+noncomputable def mvPolynomial_scaledQuadCover_horizontalKernelSignEquiv
+    {ι k : Type*} [Field k] [CharZero k]
+    (hquad_closed : ∀ c : k, ∃ γ : k, γ ^ 2 = c)
+    {F : MvPolynomial ι k} (hF_ne : F ≠ 0)
+    (hnon_sq : ∀ (b : MvPolynomial ι k) (γ : k),
+      b ^ 2 * F = MvPolynomial.C (γ ^ 2) → b = 0)
+    (m : ℕ) :
+    ((Fin m → Bool) → k) ≃ₗ[k]
+      LinearMap.ker (profileCoordMap
+        (scaledQuadCoverFirstJetDifferential (MvPolynomial.C (2⁻¹ : k)) F
+          (fun i => (MvPolynomial.pderiv i).toLinearMap)) m) := by
+  have h2 : (2 : MvPolynomial ι k) * MvPolynomial.C (2⁻¹ : k) = 1 := by
+    have h2ne : (2 : k) ≠ 0 := two_ne_zero
+    rw [← map_ofNat MvPolynomial.C 2, ← map_mul, mul_inv_cancel₀ h2ne, map_one]
+  refine horizontalKernelMapSignEquiv _ (fun w => ?_) m
+  constructor
+  · intro hw
+    have hre : ∀ i : ι, MvPolynomial.pderiv i w.re = 0 := by
+      intro i
+      have h0 : F * MvPolynomial.pderiv i w.re = 0 := congrArg QuadExt.re (congrFun hw i)
+      exact (mul_eq_zero.mp h0).resolve_left hF_ne
+    obtain ⟨c, hc⟩ := (mvPolynomial_joint_pderiv_eq_zero_iff_const w.re).mp hre
+    have him_const : ∀ i : ι, MvPolynomial.pderiv i (w.im ^ 2 * F) = 0 := by
+      intro i
+      have hi : F * MvPolynomial.pderiv i w.im +
+          w.im * MvPolynomial.C (2⁻¹ : k) * MvPolynomial.pderiv i F = 0 :=
+        congrArg QuadExt.im (congrFun hw i)
+      rw [Derivation.leibniz (MvPolynomial.pderiv i) (w.im ^ 2) F, sq,
+        Derivation.leibniz (MvPolynomial.pderiv i) w.im w.im]
+      simp only [smul_eq_mul]
+      linear_combination 2 * w.im * hi - w.im * w.im * (MvPolynomial.pderiv i F) * h2
+    obtain ⟨c₂, hc₂⟩ := (mvPolynomial_joint_pderiv_eq_zero_iff_const (w.im ^ 2 * F)).mp him_const
+    obtain ⟨γ, hγ⟩ := hquad_closed c₂
+    have hsq_eq : w.im ^ 2 * F = MvPolynomial.C (γ ^ 2) := by rw [hγ, hc₂]
+    have him0 : w.im = 0 := hnon_sq w.im γ hsq_eq
+    refine ⟨c, ?_⟩
+    apply QuadExt.ext
+    · exact hc
+    · exact him0.symm
+  · rintro ⟨c, rfl⟩
+    funext i
+    have hdc : MvPolynomial.pderiv i (MvPolynomial.C c : MvPolynomial ι k) = 0 :=
+      MvPolynomial.pderiv_C
+    apply QuadExt.ext
+    · change F * MvPolynomial.pderiv i (MvPolynomial.C c) = 0
+      rw [hdc, mul_zero]
+    · change F * MvPolynomial.pderiv i 0 +
+          0 * MvPolynomial.C (2⁻¹ : k) * MvPolynomial.pderiv i F = 0
+      simp
+
+/-- **End-to-End `2^m` Horizontal Kernel Splitting on Geometrically Integral Quadratic Covers
+(Single-Derivation Specialization)**:
+specializing `quadCover_joint_derivation_ker_eq_constants` to a single derivation `D : R →ₗ[k] R`
+with `ker D = k` directly discharges hypothesis `hconst` of `horizontalKernelSignEquiv`
+(`FirstJetAndHorizontalKernel.lean`), yielding an explicit `k`-linear
 isomorphism `((Fin m → Bool) → k) ≃ₗ[k] ker(profileCoordDerivation D̃ m)` of dimension `2^m`. -/
 def quadCover_horizontalKernelSignEquiv
     {k R : Type*} [Field k] [CommRing R] [IsDomain R] [Algebra k R]
@@ -1022,6 +1397,49 @@ theorem skeletal_filtration_horizontal_in_vacuum {P : Type*} [AddCommGroup P]
   refine hzero x hx0 ?_
   rw [hx_hor]
   exact (F 0).zero_mem
+
+/-- **Graded-Quotient Prism-Action Bridge to `skeletal_filtration_horizontal_in_vacuum`
+(`X-sew.tex` Lemma `sew:elimination` + Theorem `sew:page`)**:
+whenever each positive filtration step `F (n + 1) / F n` carries a graded-word projection
+`πPos n : F (n + 1) →+ ((Fin (r n) → ℕ) →₀ V n)` (`1 ≤ r n`, `V n` torsion-free,
+`ker (πPos n) = F n`) and a next-stage graded projection
+`σPos n : P →+ ((Fin (r n) → ℕ) →₀ V n)` vanishing on `F (n + 1)` such that
+`σPos n (dP x.1) = prismInsertionOp (r n) (V n) (πPos n x)` (and likewise at stage `0` with
+`πZero : F 0 →+ ((Fin r₀ → ℕ) →₀ V₀)` having kernel `Xvac` and `σZero` vanishing on `F 0` with
+`σZero (dP x.1) = prismInsertionOp r₀ V₀ (πZero x)`), `prismInsertionOp_injective` automatically
+derives hypotheses `hpos` and `hzero`, forcing every horizontal element `dP x = 0` into `Xvac`. -/
+theorem prism_graded_filtration_horizontal_in_vacuum
+    {P : Type*} [AddCommGroup P]
+    (F : ℕ → AddSubgroup P) (Xvac : AddSubgroup P) (dP : P →+ P)
+    (hexh : ∀ x : P, ∃ n : ℕ, x ∈ F n)
+    (r : ℕ → ℕ) (hr : ∀ n : ℕ, 1 ≤ r n)
+    (V : ℕ → Type*) [∀ n : ℕ, AddCommGroup (V n)]
+    (htf : ∀ (n k : ℕ) (v : V n), 1 ≤ k → k • v = 0 → v = 0)
+    (πPos : ∀ n : ℕ, F (n + 1) →+ ((Fin (r n) → ℕ) →₀ V n))
+    (σPos : ∀ n : ℕ, P →+ ((Fin (r n) → ℕ) →₀ V n))
+    (hkerPos : ∀ (n : ℕ) (x : F (n + 1)), πPos n x = 0 → x.1 ∈ F n)
+    (hvanPos : ∀ (n : ℕ) (y : P), y ∈ F (n + 1) → σPos n y = 0)
+    (hleadPos : ∀ (n : ℕ) (x : F (n + 1)),
+      σPos n (dP x.1) = prismInsertionOp (r n) (V n) (πPos n x))
+    {r₀ : ℕ} (hr₀ : 1 ≤ r₀)
+    {V₀ : Type*} [AddCommGroup V₀]
+    (htf₀ : ∀ (k : ℕ) (v : V₀), 1 ≤ k → k • v = 0 → v = 0)
+    (πZero : F 0 →+ ((Fin r₀ → ℕ) →₀ V₀))
+    (σZero : P →+ ((Fin r₀ → ℕ) →₀ V₀))
+    (hkerZero : ∀ x : F 0, πZero x = 0 → x.1 ∈ Xvac)
+    (hvanZero : ∀ y : P, y ∈ F 0 → σZero y = 0)
+    (hleadZero : ∀ x : F 0, σZero (dP x.1) = prismInsertionOp r₀ V₀ (πZero x))
+    {x : P} (hx_hor : dP x = 0) :
+    x ∈ Xvac := by
+  refine skeletal_filtration_horizontal_in_vacuum F Xvac dP hexh ?_ ?_ hx_hor
+  · intro n y hy hdy
+    apply hkerPos n ⟨y, hy⟩
+    apply prismInsertionOp_injective (hr n) (htf n)
+    rw [← hleadPos n ⟨y, hy⟩, hvanPos n (dP y) hdy, map_zero]
+  · intro y hy hdy
+    apply hkerZero ⟨y, hy⟩
+    apply prismInsertionOp_injective hr₀ htf₀
+    rw [← hleadZero ⟨y, hy⟩, hvanZero (dP y) hdy, map_zero]
 
 /-- **Normalized Bar-Layer Nonnegativity Under Strict Algebra Changes
 (`X-close.tex` Theorem `sew:inj`)**:

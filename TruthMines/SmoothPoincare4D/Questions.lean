@@ -13,12 +13,13 @@ import TruthMines.SmoothPoincare4D.DottedCobordismSweeps
 import TruthMines.SmoothPoincare4D.WidthZeroAndExactTriangle
 import TruthMines.SmoothPoincare4D.FirstJetAndHorizontalKernel
 import TruthMines.SmoothPoincare4D.ParameterIntegralityAndDiskIntegration
+import TruthMines.SmoothPoincare4D.SatelliteOrbitsAndRayReduction
 
 /-!
 # Settled Theorems and Open Frontier Questions for the 4D Smooth Poincaré Conjecture Campaign
 
 Records the machine-checked algebraic, combinatorial, and conditional-invariant theorems of
-`TruthMines.SmoothPoincare4D` (Pillars I–VIII) together with the flagship open frontier question
+`TruthMines.SmoothPoincare4D` (Pillars I–IX) together with the flagship open frontier question
 (`SmoothPoincareConjecture4DQuestion`) bound directly to Mathlib's
 `ContinuousMap.HomotopyEquiv.NonemptyDiffeomorphSphere M 4`.
 
@@ -72,12 +73,26 @@ Scope separation between Lean-verified statements and remaining geometric bridge
   of the unformalized geometric/categorical layer.
 * `MatchRingIntegralityConstantsAndPrismFiltrationAudit` (settled, Pillar VIII): knot-bar
   commutator conic parameterizations (`X-param.tex` §3.3), exact non-square domain criterion for
-  quadratic double covers `QuadExt R 0 F`, rational-function quotient-derivative constants and
-  exact derivation constants `ker(D̃) = k` across geometrically integral double covers (discharging
-  hypothesis `hconst` of `horizontalKernelSignEquiv`, paired with a reducible-cover counterexample
-  when `F = r₀²`), all-order block lower-triangular jet Jacobian surjectivity, and simplicial prism
-  word-insertion injectivity & skeletal/bar filtration horizontal elimination
+  quadratic double covers `QuadExt R 0 F` together with unconditional characteristic-zero domain &
+  geometric non-squareness on the concrete Bar-`45` fiber `knotBar45_charZero_cover_domain_and_nonsquare`,
+  rational-function quotient-derivative constants, exact first-jet derivation constants `ker(D̃) = k`
+  and concrete polynomial-base `2^m` horizontal kernel isomorphism
+  `mvPolynomial_scaledQuadCover_horizontalKernelSignEquiv` (modeling `∂ : A_{0,0} → A_{0,2}` via
+  `profileCoordMap`, paired with a reducible-cover counterexample when `F = r₀²`), all-order block
+  lower-triangular jet Jacobian surjectivity, and simplicial prism word-insertion injectivity wired
+  directly into skeletal filtration horizontal elimination via
+  `prism_graded_filtration_horizontal_in_vacuum`
   (`ParameterIntegralityAndDiskIntegration.lean`).
+* `SatelliteBraidAxisOrbitsDoubleTwistAndRayReductionAudit` (settled, Pillar IX): satellite
+  companion active braid-axis root-of-unity trace disjointness `((↑z : K) + ↑(z⁻¹))² ≠ 4`
+  (`X-param.tex` §3.1 Lemma `lem:active-marker`), universal `2 × 2` `SL₂` double-twist matrix word,
+  trace, and Chebyshev `S_n` relator theorem (`X-param.tex` §3.2 Eqs. `(eq:param-word)`–`(eq:param-cheb)`),
+  `ℓ`-adic Galois orbit divisibility `ℓ^i ∣ orbitSize` across cyclotomic composita and quadratic
+  towers (`X-param.tex` §3.4 Prop. `prop:prime-selection`), multiquadratic `{±1}` Galois character
+  linear independence for narrow Heegaard pants markings (`X-param.tex` §3.5 Prop.
+  `prop:narrow-marking`), and separated-ray `k[r]` (`|r| = (-2, 2)`) special-fiber `δ ≥ j`
+  relative-bound lifting (`X-positive.tex` §10.2 Lemma `lem:positive-ray`)
+  (`SatelliteOrbitsAndRayReduction.lean`).
 * `SmoothPoincareConjecture4DQuestion` (open): the 4-dimensional smooth Poincaré conjecture
   `∀ (M : Type) [TopologicalSpace M] [T2Space M], NonemptyDiffeomorphSphere M 4`.
 -/
@@ -374,7 +389,13 @@ def MatchRingIntegralityConstantsAndPrismFiltrationAudit : Prop :=
       Function.Surjective (blockLowerTriJetMap J₀ L N)) ∧
   (∀ (r : ℕ), 1 ≤ r → ∀ (V : Type) [AddCommGroup V],
     (∀ (n : ℕ) (v : V), 1 ≤ n → n • v = 0 → v = 0) →
-    Function.Injective (prismInsertionOp r V))
+    Function.Injective (prismInsertionOp r V)) ∧
+  (∀ (k : Type) [Field k] [CharZero k],
+    let F := knotBar45FiberQuartic (2 : k) 3 1 2
+    (∀ w₁ w₂ : QuadExt (Polynomial (FractionRing (Polynomial k))) 0 F,
+      w₁ * w₂ = 0 → w₁ = 0 ∨ w₂ = 0) ∧
+      (∀ (B : Polynomial (FractionRing (Polynomial k))) (γ : FractionRing (Polynomial k)),
+        B ^ 2 * F = Polynomial.C (γ ^ 2) → B = 0))
 
 theorem matchRingIntegralityConstantsAndPrismFiltrationAudit_proved :
     MatchRingIntegralityConstantsAndPrismFiltrationAudit :=
@@ -383,7 +404,67 @@ theorem matchRingIntegralityConstantsAndPrismFiltrationAudit_proved :
    fun _ _ _ _ _ _ _ _ F D h2 hLeib hRc hqc hnsq w =>
      quadCover_joint_derivation_ker_eq_constants h2 F D hLeib hRc hqc hnsq w,
    fun _ _ _ _ _ _ _ _ J₀ R₀ hR₀ L N => blockLowerTriJetMap_surjective J₀ R₀ hR₀ L N,
-   fun _ hr _ _ htf => prismInsertionOp_injective hr htf⟩
+   fun _ hr _ _ htf => prismInsertionOp_injective hr htf,
+   fun k _ _ =>
+     ⟨(knotBar45_charZero_cover_domain_and_nonsquare k).2.1,
+      (knotBar45_charZero_cover_domain_and_nonsquare k).2.2⟩⟩
+
+/-- **Satellite Active Braid-Axis Trace Disjointness, Double-Twist `SL₂` Chebyshev Relators,
+`ℓ`-adic Galois Orbit Survival, Narrow Pants Sign-Character Independence, and Separated-Ray
+Relative-Bound Lifting**
+(`SatelliteOrbitsAndRayReduction.lean`, `X-param.tex` §§3.1–3.2, 3.4–3.5 &
+`X-positive.tex` §10.2 Lemma `lem:positive-ray`). -/
+@[open_question, search_keys "satellite companion braid axis" "double-twist Chebyshev relator"
+  "prime selection Galois orbit" "narrow Heegaard pants marking" "separated ray relative bound"]
+def SatelliteBraidAxisOrbitsDoubleTwistAndRayReductionAudit : Prop :=
+  (∀ (K : Type) [CommRing K] [IsDomain K] (p : ℕ), Odd p →
+    ∀ (z : Kˣ), (↑z : K) ^ p = -1 → (↑z : K) ≠ -1 →
+      ((↑z : K) + ↑(z⁻¹)) ^ 2 ≠ 4) ∧
+  (∀ (R : Type) [CommRing R] (u v : Matrix (Fin 2) (Fin 2) R) (c : R),
+    u.det = 1 → v.det = 1 → u.trace = c → v.trace = c →
+    let t : R := (u * mat2Adj v).trace
+    let w : Matrix (Fin 2) (Fin 2) R := (v * mat2Adj u) ^ 2 * (mat2Adj v * u) ^ 2
+    w.trace = 2 + t ^ 2 * ((t - 2) * (t + 2 - c ^ 2)) ∧
+      (∀ m : ℕ,
+        w ^ (m + 2) * u - v * w ^ (m + 2) =
+          (Polynomial.eval w.trace (chebyshevS (R := R) (m + 1)) *
+              (1 - t * (t - 1) * (t + 2 - c ^ 2)) -
+            Polynomial.eval w.trace (chebyshevS (R := R) m)) • (u - v))) ∧
+  (∀ (ℓ p i d₀ r orbitSize shrinkFactor : ℕ),
+    Nat.Prime ℓ → ℓ ≠ 2 → Odd p → ℓ ^ i ∣ (p - 1) →
+    1 ≤ d₀ → d₀ < ℓ →
+    orbitSize * shrinkFactor = (p - 1) / 2 →
+    shrinkFactor ∣ d₀ * 2 ^ r →
+    ℓ ^ i ∣ orbitSize) ∧
+  (∀ (ι F V G : Type) [Field F], (2 : F) ≠ 0 →
+    ∀ [AddCommGroup V] [Module F V]
+      (act : G → (V →ₗ[F] V)) (χ : ι → G → Bool),
+      Function.Injective χ →
+      ∀ (v : ι → V), (∀ i : ι, v i ≠ 0) →
+        (∀ (g : G) (i : ι), act g (v i) = (boolSign (χ i g) : F) • v i) →
+        LinearIndependent F v) ∧
+  (∀ (Z Q : ℤ → ℤ → Type)
+    [∀ h q : ℤ, AddCommGroup (Z h q)] [∀ h q : ℤ, AddCommGroup (Q h q)]
+    (rMul : ∀ h q : ℤ, Z (h + 2) (q - 2) →+ Z h q)
+    (red : ∀ h q : ℤ, Z h q →+ Q h q),
+    (∀ (h q : ℤ) (z : Z h q), red h q z = 0 → ∃ y : Z (h + 2) (q - 2), rMul h q y = z) →
+    ∀ (j : ℤ),
+      (∀ h q : ℤ, h + q < j → ∀ w : Q h q, w = 0) →
+      (∀ δ : ℤ, δ < j → ∃ hMax : ℤ, ∀ h q : ℤ, h + q = δ → hMax < h → ∀ z : Z h q, z = 0) →
+      ∀ h q : ℤ, h + q < j → ∀ z : Z h q, z = 0)
+
+theorem satelliteBraidAxisOrbitsDoubleTwistAndRayReductionAudit_proved :
+    SatelliteBraidAxisOrbitsDoubleTwistAndRayReductionAudit :=
+  ⟨fun _ _ _ _ hp z hpow hne => (active_braid_axis_trace_ne_four hp z hpow hne).2.2.2.2,
+   fun _ _ u v _ hud hvd hut hvt =>
+     let h := sl2_doubleTwist_word_trace_and_commutator u v hud hvd hut hvt
+     ⟨h.2.2.1, h.2.2.2.2⟩,
+   fun _ _ _ _ _ _ _ hℓ h2 hp hv hd0 hlt hpr hsh =>
+     (ell_pow_dvd_orbit_across_compositum_and_quad_tower hℓ h2 hp hv hd0 hlt hpr hsh).1,
+   fun _ _ _ _ _ h2 _ _ act χ hχ v hv heig =>
+     distinct_sign_characters_linearIndependent h2 act χ hχ v hv heig,
+   fun Z Q _ _ rMul red hex _ hQb hZu =>
+     separated_ray_relative_bound_lift Z Q rMul red hex hQb hZu⟩
 
 /-- **The 4-Dimensional Smooth Poincaré Conjecture (SPC4)**:
 every Hausdorff topological 4-manifold `M` equipped with a `C^∞` smooth structure that is homotopy

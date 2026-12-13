@@ -801,6 +801,56 @@ def horizontalKernelSignEquiv {k A₀₀ : Type*} [Field k] [CommRing A₀₀] [
     exact Classical.choose_spec
       ((hconst (f.1 ε)).mp (congrFun (LinearMap.mem_ker.mp f.2) ε))
 
+/-- Coordinatewise `k`-linear differential/translation map `((Fin m → Bool) → A₀₀) →ₗ[k]
+((Fin m → Bool) → Ω)` into an arbitrary `k`-module codomain `Ω` (such as the degree-`2` first-jet
+space `A_{0, 2}` or cotangent/multi-derivation space `ι → A₀₀` of the arc algebra `A`, where the
+arc-translation operator `∂|_{A_{0, 0}} : A_{0, 0} → A_{0, 2}` lands in `X-positive.tex`
+Theorem `thm:positive-profiles`). -/
+def profileCoordMap {k A₀₀ Ω : Type*} [CommRing k] [AddCommGroup A₀₀] [AddCommGroup Ω]
+    [Module k A₀₀] [Module k Ω] (dA : A₀₀ →ₗ[k] Ω) (m : ℕ) :
+    ((Fin m → Bool) → A₀₀) →ₗ[k] ((Fin m → Bool) → Ω) where
+  toFun f ε := dA (f ε)
+  map_add' f g := by ext ε; simp
+  map_smul' c f := by ext ε; simp
+
+/-- **Generalized `2^m`-Dimensional Horizontal Kernel Isomorphism for First-Jet / Multi-Derivation
+Codomains (`X-positive.tex` Theorem `thm:positive-profiles`)**:
+because the arc-translation operator `∂ : A_{0, 0} → A_{0, 2}` raises quantum degree by `2` and
+tests the full first-jet differential (`dA : A₀₀ →ₗ[k] Ω`), whenever `ker(dA) = k`
+(`∀ a : A₀₀, dA a = 0 ↔ ∃ c : k, algebraMap k A₀₀ c = a`), the horizontal kernel
+`ker(profileCoordMap dA m)` is canonically `k`-linearly isomorphic to `((Fin m → Bool) → k)` of
+dimension `2^m`, with no assumption that `Ω = A₀₀`. -/
+def horizontalKernelMapSignEquiv {k A₀₀ Ω : Type*} [Field k] [CommRing A₀₀] [Nontrivial A₀₀]
+    [Algebra k A₀₀] [AddCommGroup Ω] [Module k Ω] (dA : A₀₀ →ₗ[k] Ω)
+    (hconst : ∀ a : A₀₀, dA a = 0 ↔ ∃ c : k, algebraMap k A₀₀ c = a)
+    (m : ℕ) :
+    ((Fin m → Bool) → k) ≃ₗ[k] LinearMap.ker (profileCoordMap dA m) where
+  toFun c :=
+    ⟨fun ε => algebraMap k A₀₀ (c ε), by
+      rw [LinearMap.mem_ker]
+      ext ε
+      exact (hconst (algebraMap k A₀₀ (c ε))).mpr ⟨c ε, rfl⟩⟩
+  map_add' c₁ c₂ := by
+    apply Subtype.ext
+    ext ε
+    simp
+  map_smul' r c := by
+    apply Subtype.ext
+    ext ε
+    simp [Algebra.smul_def]
+  invFun f ε :=
+    Classical.choose ((hconst (f.1 ε)).mp (congrFun (LinearMap.mem_ker.mp f.2) ε))
+  left_inv c := by
+    ext ε
+    apply (RingHom.injective (algebraMap k A₀₀))
+    exact Classical.choose_spec
+      ((hconst (algebraMap k A₀₀ (c ε))).mp ((hconst _).mpr ⟨c ε, rfl⟩))
+  right_inv f := by
+    apply Subtype.ext
+    ext ε
+    exact Classical.choose_spec
+      ((hconst (f.1 ε)).mp (congrFun (LinearMap.mem_ker.mp f.2) ε))
+
 /-- Exact cardinality `|{±1}^m| = 2^m` of the `m`-sphere sign-profile index set `Fin m → Bool`
 (`= 2` for a single knot-bar sphere `m = 1`). -/
 theorem card_signProfiles_eq_two_pow (m : ℕ) :
