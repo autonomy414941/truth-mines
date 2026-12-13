@@ -1,5 +1,8 @@
 # The order of the odd tensor exponent
 
+See [the general format theorem](WEIGHTED.md) for a quadratic bound in
+the subset-sum gap and an improved constant in equal odd dimensions.
+
 For every field $F$, integer $m≥1$, and tensor $T$ of order $2m+1$ with
 local dimensions at most $d≥1$, [Main.lean](Main.lean) proves
 
@@ -112,7 +115,7 @@ the Apache 2.0 license and port details, are documented
 Run the following from the repository root.
 
 ```sh
-lake build TruthMines.OddTensorRank.Main
+lake build TruthMines.OddTensorRank.OddSpecialization
 python3 -B tools/verify_lean.py --compiled --require-compiled --allow-no-theorems \
   $(find TruthMines/Core/OAI TruthMines/OddTensorRank -name '*.lean' | sort)
 ```
