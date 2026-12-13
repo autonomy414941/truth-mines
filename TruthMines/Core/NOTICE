@@ -27,6 +27,12 @@ height-budget library (`Adelic/Defs.lean` and
 * `Place/Defs.lean` drops two obsolete local instances in proofs of positivity
   of the ramification index and inertia degree for Lean and Mathlib v4.35.0.
 
+The period comparison below uses these six modules directly. Its 55 other
+arithmetic modules follow the same namespace and header convention.
+They include the local Galois action, algebraic height estimates, and
+the `scl` tactic. Where the source relied on the enclosing namespace,
+the port explicitly opens the relevant `Transcendence` names.
+
 ## `TruthMines/Core/NumberTheory/ExplicitPrimeBounds/` (Apache-2.0)
 
 Adapted from [Google DeepMind, *Formal Papers* (`PaperLib`), commit 6fbdced1be](https://github.com/google-deepmind/formal-papers/tree/6fbdced1be1cb1154052f19f5ca64052e32dc819/PaperLib/NumberTheory/PrimeCounting)
@@ -132,12 +138,60 @@ adapted to Lean 4.35.0 as follows:
   parallel `Transcendence.TensorRate` implementation so only one copy of the
   price infrastructure is needed.
 
+### Curve periods and the Hoffman basis
+
+The comparison used by [DeligneEulerSums](../DeligneEulerSums/) and
+[GaussianPeriods](../GaussianPeriods/) comes from the same Apache-2.0
+revision. The import closure of `Proofs/HoffmanBasis.lean` comprises
+704 modules, counting private and meta imports. It shares the existing
+arithmetic, spectral and tensor modules above. It includes the proof of
+`LoopD.DQual.assembled`, which transports polynomial relations. The
+upstream release wrapper and the separate Dirichlet assembly are outside
+this closure.
+
+The same import, namespace and header changes apply throughout. Source
+references in the adapted files are relative to the upstream Lean module
+root linked above. References in upstream comments to its license refer
+to [LICENSE-APACHE](LICENSE-APACHE).
+
+* The Lean 4.35.0 port adjusts imports, scoping, tactics and renamed
+  Mathlib lemmas. In particular, `Curves/Localization/CarrierSpec.lean`
+  imports `Batteries.Data.Fin.Fold` from Mathlib's existing dependencies.
+* The measurement structure in `MumfordTate/L/Space.lean` and the
+  obstruction in `Tensor/Sensor/GateAPI.lean` are named `MeasurementCore`
+  and `MultiplicityObstruction` to avoid repeating the `Core` namespace.
+* Interface lemmas are grouped with their definitions in `Arith/`,
+  `Curves/`, `Geo/`, `Lefschetz/`, `MixedTate/` and `PadicLogarithms/`.
+  The final power comparison in `Tensor/Diagonal/BoundCore.lean` moves
+  to `Tensor/Diagonal/Bound.lean` with the tactic that uses it.
+* `MixedTate/Actor/Transfer.lean` retains both path displacements and
+  the common specialization of the auxiliary coordinates.
+  `MixedTate/Actor/Proof.lean` carries these coordinates through the
+  frame construction at an ordinary point over a number field.
+  `MixedTate/Actor/Reflection.lean` identifies the scaling character
+  with the cyclotomic character.
+* `MixedTate/Hoffman/Actor.lean`, `Action.lean` and `Orbit.lean` separate
+  the conjugation laws from the filtered action. The original assembly
+  still uses those laws. The construction over the Gaussian field uses
+  the action without requiring complex conjugation to fix that field.
+
+These modifications remain under Apache-2.0. The numerical results in
+`TruthMines/DeligneEulerSums/` and `TruthMines/GaussianPeriods/` use the
+repository MIT license.
+
 Audit command (pinned Lean 4.35.0 and Mathlib):
 
 ```sh
-lake build TruthMines.OddTensorRank.OddSpecialization TruthMines.NumberFieldNonWieferich.Main TruthMines.NumberFieldLucasNonWieferich.Main
+lake build TruthMines.OddTensorRank.OddSpecialization TruthMines.NumberFieldNonWieferich.Main \
+  TruthMines.NumberFieldLucasNonWieferich.Main \
+  TruthMines.Core.NumberTheory.Transcendence.Arith.Place.Defs \
+  TruthMines.Core.NumberTheory.Transcendence.Arith.Adelic.Defs \
+  TruthMines.DeligneEulerSums.Results TruthMines.GaussianPeriods.Classical \
+  TruthMines.GaussianPeriods.Presentation
 python3 -E -B tools/verify_lean.py --compiled --require-compiled --allow-no-theorems \
-  $(find TruthMines/Core/NumberTheory/Arith TruthMines/Core/NumberTheory/Transcendence TruthMines/OddTensorRank -name '*.lean' | sort)
+  $(find TruthMines/Core/NumberTheory/Arith TruthMines/Core/NumberTheory/Transcendence \
+    TruthMines/OddTensorRank TruthMines/DeligneEulerSums TruthMines/GaussianPeriods \
+    -name '*.lean' | sort)
 ```
 
 ## `TruthMines/Core/NumberTheory/ABC/` (Apache-2.0)
