@@ -750,6 +750,26 @@
           "effective-roth-theorem:implied-by-effective-abc"
         ]
       },
+      "abc-conjecture:effective-cutoff": {
+        "checked_results": [
+          {
+            "case": "abc-conjecture:effective-cutoff",
+            "check": "none",
+            "checked": false,
+            "claim": "proof",
+            "id": "abc-conjecture:effective-cutoff:proof:openai-math-0a7d702ba7",
+            "locator": "Scope, paragraph 1",
+            "quote": "For every real $\\varepsilon>0$, Lean gives an explicit bound $c\\le K_\\varepsilon\\mathrm{rad}(abc)^{1+\\varepsilon}$ for coprime positive integers with $a+b=c$.",
+            "source": "https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/docs/383.md",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
       "abc-conjecture:effective-over-number-fields": {
         "checked_results": [],
         "flaws": [],
@@ -9464,6 +9484,26 @@
           "morton-silverman-uniform-boundedness:degree-bound-with-root-free-completion:via-completion-inclusion"
         ]
       },
+      "mumford-tate-conjecture:lean-comparator-exclusion": {
+        "checked_results": [
+          {
+            "case": "mumford-tate-conjecture:lean-comparator-exclusion",
+            "check": "none",
+            "checked": false,
+            "claim": "obstruction",
+            "id": "mumford-tate-conjecture:lean-comparator-exclusion:obstruction:openai-math-0a7d702ba7",
+            "locator": "Scope, paragraph 5 (explicit Comparator exclusion)",
+            "quote": "The Comparator statements do not cover the papers’ general tensor bounds, adelic comparison of Hodge filtrations, monodromy theorem for period relations, or the Mumford–Tate conjecture for abelian varieties.",
+            "source": "https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/docs/382.md",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
       "mumford-tate-conjecture:mumford-fourfold-frobenius-spectra": {
         "checked_results": [
           {
@@ -11107,6 +11147,26 @@
           "riemann-hypothesis-grh:cyclotomic-corrected-ideal-robin:from-all-dirichlet-characters"
         ]
       },
+      "riemann-hypothesis-grh:artin-off-critical-line": {
+        "checked_results": [
+          {
+            "case": "riemann-hypothesis-grh:artin-off-critical-line",
+            "check": "none",
+            "checked": false,
+            "claim": "proof",
+            "id": "riemann-hypothesis-grh:artin-off-critical-line:proof:openai-math-0a7d702ba7",
+            "locator": "Scope, paragraph 2",
+            "quote": "For finite-dimensional complex representations of finite Galois groups over number fields, the Artin $L$-functions have meromorphic continuations whose zeros and poles in the open strip all lie on the critical line.",
+            "source": "https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/docs/384.md",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
       "riemann-hypothesis-grh:cyclotomic-corrected-ideal-robin": {
         "checked_results": [],
         "flaws": [],
@@ -11116,6 +11176,26 @@
         "incoming_implications": [
           "riemann-hypothesis-grh:cyclotomic-corrected-ideal-robin:from-all-dirichlet-characters"
         ],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
+      "riemann-hypothesis-grh:erh-dedekind": {
+        "checked_results": [
+          {
+            "case": "riemann-hypothesis-grh:erh-dedekind",
+            "check": "none",
+            "checked": false,
+            "claim": "proof",
+            "id": "riemann-hypothesis-grh:erh-dedekind:proof:openai-math-0a7d702ba7",
+            "locator": "Scope, paragraph 1",
+            "quote": "For every number field $K$, every zero of the analytic continuation of $\\zeta_K(s)$ in $0<\\mathrm{Re}(s)<1$ has real part $1/2$. Lean also proves the classical Riemann hypothesis and the generalized Riemann hypothesis for primitive Dirichlet characters.",
+            "source": "https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/docs/384.md",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [],
+        "incoming_implications": [],
         "obstructions": [],
         "outgoing_implications": []
       },
@@ -11552,6 +11632,26 @@
           "schanuel-conjecture:shapiro-polynomial-coefficients:exact-common-zero-set"
         ]
       },
+      "schanuel-conjecture:complex-and-padic": {
+        "checked_results": [
+          {
+            "case": "schanuel-conjecture:complex-and-padic",
+            "check": "none",
+            "checked": false,
+            "claim": "proof",
+            "id": "schanuel-conjecture:complex-and-padic:proof:openai-math-0a7d702ba7",
+            "locator": "Scope, paragraph 1",
+            "quote": "Lean proves Schanuel’s conjecture over $\\mathbb C$ and, for every prime $p$, on the open disk of convergence of the $p$-adic exponential.",
+            "source": "https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/docs/382.md",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
       "schanuel-conjecture:galois-descent-for-exponential-quotients": {
         "checked_results": [
           {
@@ -11570,6 +11670,26 @@
         "grounded": [
           "proof"
         ],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
+      "schanuel-conjecture:odd-zeta-mzv": {
+        "checked_results": [
+          {
+            "case": "schanuel-conjecture:odd-zeta-mzv",
+            "check": "none",
+            "checked": false,
+            "claim": "proof",
+            "id": "schanuel-conjecture:odd-zeta-mzv:proof:openai-math-0a7d702ba7",
+            "locator": "Scope, paragraph 3",
+            "quote": "The numbers $\\pi,\\zeta(3),\\zeta(5),\\ldots$ are jointly algebraically independent over $\\overline{\\mathbb Q}$.",
+            "source": "https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/docs/382.md",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [],
         "incoming_implications": [],
         "obstructions": [],
         "outgoing_implications": []
@@ -13063,6 +13183,46 @@
         "outgoing_implications": [
           "abc-conjecture:implied-by-vojta-rational-points"
         ]
+      },
+      "vojta-conjecture:strong-bombieri-lang-uniform-mordell-exclusion": {
+        "checked_results": [
+          {
+            "case": "vojta-conjecture:strong-bombieri-lang-uniform-mordell-exclusion",
+            "check": "none",
+            "checked": false,
+            "claim": "proof",
+            "id": "vojta-conjecture:strong-bombieri-lang-uniform-mordell-exclusion:proof:openai-math-0a7d702ba7",
+            "locator": "Scope, paragraph 3",
+            "quote": "There are only finitely many rational points there over each finitely generated field of characteristic zero when the boundary is empty, and only finitely many integral sections there over finitely generated rings. The finiteness statement does not give a bound for curves in terms of the genus and number field alone.",
+            "source": "https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/docs/383.md",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": []
+      },
+      "vojta-conjecture:truncated-bounded-degree": {
+        "checked_results": [
+          {
+            "case": "vojta-conjecture:truncated-bounded-degree",
+            "check": "none",
+            "checked": false,
+            "claim": "proof",
+            "id": "vojta-conjecture:truncated-bounded-degree:proof:openai-math-0a7d702ba7",
+            "locator": "Scope, paragraph 2",
+            "quote": "Lean proves Vojta’s truncated height inequality for points of bounded degree on smooth proper integral varieties over number fields with a normal crossings boundary.",
+            "source": "https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/docs/383.md",
+            "type": "result"
+          }
+        ],
+        "flaws": [],
+        "grounded": [],
+        "incoming_implications": [],
+        "obstructions": [],
+        "outgoing_implications": []
       },
       "waring-six-positive-cubes:fixed-integer-cube-subtraction": {
         "checked_results": [
@@ -14991,7 +15151,7 @@
       }
     ]
   },
-  "generated_at": "2026-12-13T00:48:56Z",
+  "generated_at": "2026-12-13T01:45:41Z",
   "mode": "ours-only",
   "recall": {
     "cases": [
@@ -21199,7 +21359,7 @@
       "active": 1227,
       "crowded": 47,
       "dead_end": 2,
-      "ours": 1160,
+      "ours": 1180,
       "quiet": 3414
     },
     "coverage_tier": {
@@ -21214,9 +21374,9 @@
       "settled": 108
     },
     "drift": {
-      "current": 1974,
+      "current": 1987,
       "moved": 302,
-      "unchecked": 3574
+      "unchecked": 3581
     },
     "fields_covered": 30,
     "fields_total": 30,
@@ -21232,31 +21392,31 @@
       "mathse": 448,
       "oma": 2308,
       "opg": 316,
-      "truth_mines": 1199,
+      "truth_mines": 1219,
       "wikipedia": 385
     },
     "own_mentions": 1988,
-    "problems": 5850,
+    "problems": 5870,
     "status": {
       "bounded": 201,
       "claimed": 206,
-      "open": 3631,
-      "settled": 1812
+      "open": 3638,
+      "settled": 1825
     },
     "tier": {
-      "catalog": 5235,
+      "catalog": 5255,
       "frontier": 340,
       "landmark": 232,
       "millennium": 6,
       "watch": 37
     },
-    "truth_mines_open": 318,
-    "truth_mines_questions": 975,
-    "truth_mines_settled": 657,
+    "truth_mines_open": 325,
+    "truth_mines_questions": 995,
+    "truth_mines_settled": 670,
     "verification": {
       "certificate": 128,
-      "lean": 1028,
-      "none": 3523,
+      "lean": 1041,
+      "none": 3530,
       "paper": 1157,
       "unverified": 14
     }

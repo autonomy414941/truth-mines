@@ -161,3 +161,13 @@ class WorkflowTest(unittest.TestCase):
         self.assertLess(verify.index('"$GITHUB_REF" = refs/heads/main'), verify.index("git checkout --detach"))
         for action in re.findall(r"uses: (\S+)", ci):
             self.assertRegex(action, r"@[0-9a-f]{40}$")
+
+    def test_fork_pr_cannot_modify_lean_config(self):
+        ci = (Path(__file__).resolve().parents[1] / ".github/workflows/ci.yml").read_text()
+        static, lean_verify = ci.split("\n  lean-verify:\n")
+        self.assertIn("HEAD_REPO_FULL_NAME: ${{ github.event.pull_request.head.repo.full_name }}", static)
+        self.assertIn("REPO_FULL_NAME: ${{ github.repository }}", static)
+        for cfg in ("lean-toolchain", "lakefile.toml", "lakefile.lean", "lake-manifest.json"):
+            self.assertIn(cfg, static)
+        self.assertIn("fork pull requests may not modify Lean configuration files", static)
+        self.assertIn("needs: static-checks", lean_verify)

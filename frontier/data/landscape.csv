@@ -1,10 +1,10 @@
 field_code,field_name,total_problems,curated_count,curated_open,curated_bounded,curated_claimed,curated_settled,truth_mines_count,truth_mines_settled,formal_conjectures_open,external_open,arxiv_recent,aimpl_lists,hexagon_works,drift_moved,coverage_tier
 math.AC,Commutative Algebra,45,12,5,1,1,5,13,10,0,16,18,0,28,2,medium
 math.AG,Algebraic Geometry,114,23,4,10,7,2,11,4,2,73,42,23,191,12,high
-math.AP,Analysis of PDEs,67,12,4,3,5,0,17,7,0,35,34,3,25,7,high
+math.AP,Analysis of PDEs,70,12,4,3,5,0,20,7,0,35,34,3,25,7,high
 math.AT,Algebraic Topology,34,11,3,1,1,6,5,1,2,13,16,0,18,1,medium
 math.CA,Classical Analysis and ODEs,96,17,2,4,7,4,5,2,0,38,16,19,45,9,high
-math.CO,Combinatorics,1099,125,45,51,11,18,351,217,160,363,100,16,484,81,high
+math.CO,Combinatorics,1101,125,45,51,11,18,353,218,160,363,100,16,484,81,high
 math.CT,Category Theory,27,11,4,2,1,4,2,0,0,13,14,0,21,2,medium
 math.CV,Complex Variables,58,12,0,5,5,2,22,12,2,16,15,1,63,5,medium
 math.DG,Differential Geometry,57,16,8,4,3,1,4,0,0,36,31,0,45,9,high
@@ -16,10 +16,10 @@ math.GT,Geometric Topology,65,16,11,1,4,0,3,0,1,41,25,13,30,6,high
 math.IT,Information Theory,38,17,8,5,3,1,16,7,0,16,8,0,24,8,medium
 math.KT,K-Theory and Homology,14,11,6,2,0,3,4,0,0,6,3,0,5,3,medium
 math.LO,Logic,125,34,17,5,8,4,32,19,8,55,16,3,48,16,high
-math.MG,Metric Geometry,326,44,4,27,1,12,162,83,8,93,16,17,84,21,high
+math.MG,Metric Geometry,327,44,4,27,1,12,163,83,8,93,16,17,84,21,high
 math.MP,Mathematical Physics,57,11,5,1,4,1,7,2,15,19,9,0,148,4,medium
 math.NA,Numerical Analysis,19,10,3,4,0,3,4,0,0,3,13,0,11,3,medium
-math.NT,Number Theory,2224,45,29,9,6,1,156,97,1107,554,68,24,631,30,high
+math.NT,Number Theory,2227,45,29,9,6,1,159,99,1107,554,68,24,631,30,high
 math.OA,Operator Algebras,21,11,2,0,7,2,2,0,0,4,13,0,28,3,medium
 math.OC,Optimization and Control,52,13,7,4,1,1,12,5,6,15,17,0,29,3,medium
 math.PR,Probability,96,25,4,11,4,6,21,7,1,50,27,13,124,3,high

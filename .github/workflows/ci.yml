@@ -109,6 +109,9 @@ jobs:
         id: classify
         env:
           BASE_SHA: ${{ steps.resolve.outputs.base_sha }}
+          EVENT_NAME: ${{ github.event_name }}
+          HEAD_REPO_FULL_NAME: ${{ github.event.pull_request.head.repo.full_name }}
+          REPO_FULL_NAME: ${{ github.repository }}
         run: |
           set -euo pipefail
           python3 -B - <<'PY'
@@ -127,6 +130,19 @@ jobs:
           deleted_paths = git_paths("diff", "-z", "--name-only", "--no-renames", "--diff-filter=D", base_sha, "HEAD")
 
           lean_configs = {"lean-toolchain", "lakefile.toml", "lakefile.lean", "lake-manifest.json"}
+          changed_lean_configs = sorted(p for p in all_paths if p in lean_configs)
+          head_repo = os.environ.get("HEAD_REPO_FULL_NAME", "")
+          repo_name = os.environ.get("REPO_FULL_NAME", "")
+          if (
+              os.environ.get("EVENT_NAME") == "pull_request"
+              and (not head_repo or head_repo.lower() != repo_name.lower())
+              and changed_lean_configs
+          ):
+              sys.exit(
+                  "ERROR: fork pull requests may not modify Lean configuration files "
+                  f"({', '.join(changed_lean_configs)}); split them out for maintainer review on a same-repository branch."
+              )
+
           lean_tools = {"tools/verify_lean.py", "tools/audit_env.lean", "tools/test_tools.py"}
           changed_lean = [p for p in acmr_paths if p.endswith(".lean") and p != "lakefile.lean" and not p.startswith("tools/") and os.path.isfile(p)]
           flags = {
@@ -136,7 +152,7 @@ jobs:
               # frontier/notes/*.md is already checked by audit_curated.py --strict inside check_submission.py.
               "run_frontier_tests": any(p.startswith("frontier/") and not (p.startswith("frontier/notes/") and p.endswith(".md")) for p in all_paths),
               "run_real_lean_tool_tests": any(p in lean_tools for p in all_paths),
-              "lean_config_changed": any(p in lean_configs for p in all_paths),
+              "lean_config_changed": bool(changed_lean_configs),
           }
           flags["run_lean"] = bool(changed_lean) or flags["lean_config_changed"] or flags["run_real_lean_tool_tests"]
           print(f"Changed files: {len(all_paths)} (ACMR={len(acmr_paths)}, deleted={len(deleted_paths)}, lean={len(changed_lean)})")
