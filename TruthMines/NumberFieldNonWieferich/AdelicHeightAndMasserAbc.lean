@@ -8,7 +8,7 @@ import TruthMines.NumberFieldSubexponentialAbc.Questions
 # Adelic Product-Formula Height Bounds, Masser `abc` Equivalence, and Cyclotomic Unitary Mass
 
 For an arbitrary algebraic number field `K` (`[Field K] [NumberField K]`, with **no** Galois
-hypothesis), this module builds directly on the ported `TruthMines.NumberFieldNonWieferich.Arith`
+hypothesis), this module builds directly on the shared `TruthMines.Core.NumberTheory.Arith`
 place/product-formula/height-budget core (`FinPlace.abv`, `FinPlace.abv_eq_step`,
 `FinPlace.step_pow_deg`, `FinPlace.mem_pow_iff`, `Place.product_formula`, `Place.finsum_split`,
 `Place.logHeight_eq_finsum`) to establish four main components:
@@ -43,7 +43,7 @@ set_option autoImplicit false
 namespace TruthMines.NumberFieldNonWieferich
 
 open NumberField
-open TruthMines.NumberFieldNonWieferich.Arith
+open TruthMines.Core.NumberTheory.Arith
 open TruthMines.NumberFieldSubexponentialAbc
 open scoped Classical BigOperators ArithmeticFunction.Moebius
 

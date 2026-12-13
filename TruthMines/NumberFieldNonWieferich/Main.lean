@@ -21,7 +21,7 @@ set_option autoImplicit false
 namespace TruthMines.NumberFieldNonWieferich
 
 open NumberField
-open TruthMines.NumberFieldNonWieferich.Arith
+open TruthMines.Core.NumberTheory.Arith
 open TruthMines.NumberFieldSubexponentialAbc
 open scoped Classical BigOperators
 

@@ -2,7 +2,7 @@ import Mathlib.FieldTheory.Finite.Basic
 import Mathlib.GroupTheory.OrderOfElement
 import Mathlib.RingTheory.Ideal.Quotient.Operations
 import Mathlib.RingTheory.Polynomial.Cyclotomic.Basic
-import TruthMines.NumberFieldNonWieferich.Arith.Place.Budget
+import TruthMines.Core.NumberTheory.Arith.Place.Budget
 
 /-!
 # Cyclotomic Multiplicative Order and Non-Wieferich Places over Arbitrary Number Fields
@@ -36,7 +36,7 @@ set_option autoImplicit false
 namespace TruthMines.NumberFieldNonWieferich
 
 open NumberField Polynomial
-open TruthMines.NumberFieldNonWieferich.Arith
+open TruthMines.Core.NumberTheory.Arith
 open scoped Classical BigOperators
 
 section Definitions
