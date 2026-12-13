@@ -13,7 +13,7 @@ $$\left|\sum_{i=1}^m \sum_{j=1}^n M_{i,j}\,\langle x_i, y_j\rangle\right|
 $[-1,1]^m \times [-1,1]^n$ by `abs_sum_le_signOpt_of_abs_le_one`).
 
 This package establishes an unconditional, pure-kernel Lean 4 proof (`0 sorry`, `0 native_decide`,
-standard 3 axioms `[propext, Classical.choice, Quot.sound]` only) across 100 modules that
+standard 3 axioms `[propext, Classical.choice, Quot.sound]` only) across 104 modules that
 
 $$K_G^{\mathbb{R}} \;<\; \frac{1779685}{1000000} \;=\; 1.779685 \;<\; \frac{1779688}{1000000} \;=\; 1.779688.$$
 
@@ -95,8 +95,9 @@ $\pi < 2 \times \frac{1779685}{1000000} \times \Gamma_0$.
      (`biasedRadixMul_limb_eq`), and balanced signed radix-$2^w$ decoding
      (`signedDecodePow2_eq`, `signedDecodeTree_eq_signedDecodePow2`).
    - `OuterHermiteProfileBounds.lean`, `OuterHermiteProfileEngine.lean`,
-     `OuterHermiteWitnessTables.lean`, `OuterHermite*Checker.lean` (`8` checkers including
-     `OuterHermiteColNormChecker.lean`), `OuterHermiteFactorSoundness.lean`,
+     `OuterHermiteWitnessTables.lean`, `OuterHermiteSymmetryCore.lean`,
+     `OuterHermite*Checker.lean` (`11` checkers including `OuterHermiteColNormChecker.lean` and
+     the split symmetry checkers), `OuterHermiteFactorSoundness.lean`,
      `OuterHermiteFourierCertificate.lean`:
      Turán quadratic Lyapunov stability, Kummer `erf` tail bounds, direct `Nat` column/row $\ell^1$
      and Gershgorin Gram matrix certificates on the $633 \times 104$ factor tables, and full
@@ -110,7 +111,8 @@ $\pi < 2 \times \frac{1779685}{1000000} \times \Gamma_0$.
      ($\sum \|h - \tilde{h}\|_2^2 \le (39 \times 10^{-8})^2$).
 
 4. **Zero-Cache `128`-Bit `420`-Mini-Band Head Contraction and Final Synthesis**
-   - `HeadContractionFastEngine.lean`, `HeadContractionSuperRankCore.lean`, `HeadContractionSuperRankLemmas.lean`, `HeadContractionSuperRankEngine.lean`,
+   - `HeadContractionFastEngine.lean`, `HeadContractionSuperRankCore.lean`,
+     `HeadContractionSuperRankLemmas.lean`, `HeadContractionSuperRankEngine.lean`,
      `HeadContraction*Checker.lean` (`14` spectral carrier checkers covering `420` upper-triangle
      mini-bands), `HeadContractionAssemblyChecker.lean`, `HeadContractionSoundness.lean`:
      primitive `reduce_nat` unrolled `16`-pair Stage-Two accumulations and branch-free monus
