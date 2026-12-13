@@ -1,4 +1,5 @@
 import TruthMines.SzpiroAndEffectiveShafarevich.WeierstrassMinimalDiscriminantAndModel
+import TruthMines.Core.MinkowskiFractionalIdealAndCovering
 import TruthMines.HyperellipticEffectiveShafarevich.ThreeRootSplittingAndProjectiveInvariants
 
 /-!
@@ -45,21 +46,9 @@ open TruthMines.SzpiroAndEffectiveShafarevich
 
 namespace TruthMines.HyperellipticEffectiveShafarevich
 
-/-! ## Section 1: Conductor Subadditivity, Shift Subleading Coefficients & Ultrametric Composition -/
+export TruthMines.Core (siegelLogConductor_union_le)
 
-lemma siegelLogConductor_union_le {K : Type*} [Field K] [NumberField K]
-    (A B : Finset (FinitePlace K)) :
-    siegelLogConductor (A ∪ B) ≤ siegelLogConductor A + siegelLogConductor B := by
-  unfold siegelLogConductor
-  rw [← add_div]
-  refine div_le_div_of_nonneg_right ?_ (finrank_rat_cast_pos K).le
-  have h1 := Finset.sum_union_inter
-    (s₁ := A) (s₂ := B) (f := fun v => Real.log (Ideal.absNorm v.maximalIdeal.asIdeal : ℝ))
-  have h2 :
-      0 ≤ ∑ v ∈ A ∩ B, Real.log (Ideal.absNorm v.maximalIdeal.asIdeal : ℝ) :=
-    Finset.sum_nonneg fun v _ =>
-      Real.log_nonneg (by exact_mod_cast (NumberField.HeightOneSpectrum.one_lt_absNorm v.maximalIdeal).le)
-  linarith
+/-! ## Section 1: Conductor Subadditivity, Shift Subleading Coefficients & Ultrametric Composition -/
 
 lemma siegelLogConductor_sUnitSupport_natCast_le {K : Type*} [Field K] [NumberField K]
     {m : ℕ} (hm : m ≠ 0) :
@@ -646,8 +635,6 @@ theorem exists_integral_depressed_hyperelliptic_model_height_le
         (fun _ _ => Real.posLog_nonneg) hkv_Icc
     linarith
   -- 4. Fractional ideal `𝔘` and log-norm bound via the Product Formula on `Δ₁`
-  let 𝔘 : (FractionalIdeal (𝓞 K)⁰ K)ˣ :=
-    ∏ v ∈ S_supp, (primeUnitIdeal v) ^ (-m_exp v)
   let L_norm : ℝ :=
     ∑ v ∈ S_supp, ((-m_exp v : ℤ) : ℝ) * Real.log (Ideal.absNorm v.maximalIdeal.asIdeal : ℝ)
   have hL_norm_bound :
@@ -904,135 +891,17 @@ theorem exists_integral_depressed_hyperelliptic_model_height_le
     Real.log 3 + Real.log |(NumberField.discr K : ℝ)| / (2 * (d : ℝ)) +
       (L_norm + S_M) / (d : ℝ)
   let rad_real : InfinitePlace K → ℝ := fun w => Real.exp (B_scale - Real.log (M_arch w))
-  let rad_nn : InfinitePlace K → ℝ≥0 := fun w => ⟨rad_real w, (Real.exp_pos _).le⟩
-  have hrad_prod :
-      (∏ w : InfinitePlace K, (rad_real w) ^ w.mult) =
-        (3 : ℝ) ^ d * Real.sqrt |(NumberField.discr K : ℝ)| *
-          ((FractionalIdeal.absNorm 𝔘.1 : ℚ) : ℝ) := by
-    have hprod_exp :
-        (∏ w : InfinitePlace K, (rad_real w) ^ w.mult) =
-          Real.exp (∑ w : InfinitePlace K, (w.mult : ℝ) * (B_scale - Real.log (M_arch w))) := by
-      rw [Real.exp_sum]
-      refine Finset.prod_congr rfl fun w _ => ?_
-      dsimp only [rad_real]
-      rw [← Real.exp_nat_mul]
-    rw [hprod_exp]
-    have hsum_mult : (∑ w : InfinitePlace K, (w.mult : ℝ)) = (d : ℝ) := by
-      exact_mod_cast (InfinitePlace.sum_mult_eq (K := K))
-    have hsum_lin :
-        (∑ w : InfinitePlace K, (w.mult : ℝ) * (B_scale - Real.log (M_arch w))) =
-          (d : ℝ) * Real.log 3 + (1 / 2) * Real.log |(NumberField.discr K : ℝ)| + L_norm := by
-      have hexp : ∀ w : InfinitePlace K,
-          (w.mult : ℝ) * (B_scale - Real.log (M_arch w)) =
-            (w.mult : ℝ) * B_scale - (w.mult : ℝ) * Real.log (M_arch w) := fun _ => by ring
-      simp_rw [hexp]
-      rw [Finset.sum_sub_distrib, ← Finset.sum_mul, hsum_mult]
-      change (d : ℝ) * B_scale - S_M = _
-      dsimp only [B_scale]
-      field_simp [hd_rpos.ne']
-      ring
-    rw [hsum_lin, Real.exp_add, Real.exp_add]
-    have h3 : Real.exp ((d : ℝ) * Real.log 3) = (3 : ℝ) ^ d := by
-      rw [Real.exp_nat_mul, Real.exp_log (by norm_num)]
-    have hD : Real.exp ((1 / 2) * Real.log |(NumberField.discr K : ℝ)|) =
-        Real.sqrt |(NumberField.discr K : ℝ)| := by
-      rw [Real.sqrt_eq_rpow, Real.rpow_def_of_pos hdiscr_pos]; ring_nf
-    rw [h3, hD, absNorm_prod_primeUnitIdeal_zpow]
-  have hmink_lt :
-      mixedEmbedding.minkowskiBound K 𝔘 < volume (mixedEmbedding.convexBodyLT K rad_nn) := by
-    have hId_pos : 0 < ((FractionalIdeal.absNorm 𝔘.1 : ℚ) : ℝ) := by
-      rw [absNorm_prod_primeUnitIdeal_zpow]; exact Real.exp_pos _
-    have hlhs_le :
-        mixedEmbedding.minkowskiBound K 𝔘 ≤
-          ENNReal.ofReal
-            ((2 : ℝ) ^ d * Real.sqrt |(NumberField.discr K : ℝ)| *
-              ((FractionalIdeal.absNorm 𝔘.1 : ℚ) : ℝ)) := by
-      dsimp only [mixedEmbedding.minkowskiBound]
-      rw [mixedEmbedding.volume_fundamentalDomain_fractionalIdealLatticeBasis,
-        mixedEmbedding.volume_fundamentalDomain_latticeBasis]
-      have hfin_dim : Module.finrank ℝ (mixedEmbedding.mixedSpace K) = d :=
-        mixedEmbedding.finrank K
-      have hinv_le : ((2 : ℝ≥0∞)⁻¹ ^ InfinitePlace.nrComplexPlaces K) ≤ 1 :=
-        pow_le_one₀ (by positivity) (ENNReal.inv_le_one.mpr (by norm_num))
-      have hsq :
-          (↑(NNReal.sqrt ‖NumberField.discr K‖₊) : ℝ≥0∞) =
-            ENNReal.ofReal (Real.sqrt |(NumberField.discr K : ℝ)|) := by
-        rw [← ENNReal.ofReal_coe_nnreal, Real.coe_sqrt, coe_nnnorm, Int.norm_eq_abs]
-      have hpow2 : ((2 : ℝ≥0∞) ^ Module.finrank ℝ (mixedEmbedding.mixedSpace K)) =
-          ENNReal.ofReal ((2 : ℝ) ^ d) := by
-        rw [hfin_dim, ENNReal.ofReal_pow (by norm_num), ENNReal.ofReal_ofNat]
-      calc
-        ENNReal.ofReal ↑(FractionalIdeal.absNorm 𝔘.1) *
-            ((2 : ℝ≥0∞)⁻¹ ^ InfinitePlace.nrComplexPlaces K * ↑(NNReal.sqrt ‖NumberField.discr K‖₊)) *
-            (2 : ℝ≥0∞) ^ Module.finrank ℝ (mixedEmbedding.mixedSpace K)
-          ≤ ENNReal.ofReal ↑(FractionalIdeal.absNorm 𝔘.1) *
-              (1 * ENNReal.ofReal (Real.sqrt |(NumberField.discr K : ℝ)|)) *
-              ENNReal.ofReal ((2 : ℝ) ^ d) := by
-            rw [hsq, hpow2]; gcongr
-        _ = ENNReal.ofReal
-              ((2 : ℝ) ^ d * Real.sqrt |(NumberField.discr K : ℝ)| *
-                ((FractionalIdeal.absNorm 𝔘.1 : ℚ) : ℝ)) := by
-            rw [one_mul, ← ENNReal.ofReal_mul hId_pos.le,
-              ← ENNReal.ofReal_mul (mul_nonneg hId_pos.le (Real.sqrt_nonneg _))]
-            congr 1; ring
-    have hrhs_ge :
-        ENNReal.ofReal
-          ((3 : ℝ) ^ d * Real.sqrt |(NumberField.discr K : ℝ)| *
-            ((FractionalIdeal.absNorm 𝔘.1 : ℚ) : ℝ)) ≤
-          volume (mixedEmbedding.convexBodyLT K rad_nn) := by
-      rw [mixedEmbedding.convexBodyLT_volume]
-      have hfac : (1 : ℝ≥0∞) ≤ ↑(mixedEmbedding.convexBodyLTFactor K) := by
-        exact_mod_cast mixedEmbedding.one_le_convexBodyLTFactor K
-      have hprod_nn :
-          ((∏ w : InfinitePlace K, (rad_nn w) ^ w.mult : ℝ≥0) : ℝ≥0∞) =
-            ENNReal.ofReal
-              ((3 : ℝ) ^ d * Real.sqrt |(NumberField.discr K : ℝ)| *
-                ((FractionalIdeal.absNorm 𝔘.1 : ℚ) : ℝ)) := by
-        rw [← ENNReal.ofReal_coe_nnreal]; congr 1; push_cast; exact hrad_prod
-      rw [hprod_nn]
-      calc
-        ENNReal.ofReal
-            ((3 : ℝ) ^ d * Real.sqrt |(NumberField.discr K : ℝ)| *
-              ((FractionalIdeal.absNorm 𝔘.1 : ℚ) : ℝ))
-          = 1 * ENNReal.ofReal
-              ((3 : ℝ) ^ d * Real.sqrt |(NumberField.discr K : ℝ)| *
-                ((FractionalIdeal.absNorm 𝔘.1 : ℚ) : ℝ)) := (one_mul _).symm
-        _ ≤ ↑(mixedEmbedding.convexBodyLTFactor K) *
-              ENNReal.ofReal
-                ((3 : ℝ) ^ d * Real.sqrt |(NumberField.discr K : ℝ)| *
-                  ((FractionalIdeal.absNorm 𝔘.1 : ℚ) : ℝ)) := by gcongr
-    have h2lt3 : (2 : ℝ) ^ d < (3 : ℝ) ^ d :=
-      pow_lt_pow_left₀ (by norm_num) (by norm_num) hd_pos.ne'
-    have hstrict :
-        (2 : ℝ) ^ d * Real.sqrt |(NumberField.discr K : ℝ)| *
-            ((FractionalIdeal.absNorm 𝔘.1 : ℚ) : ℝ) <
-          (3 : ℝ) ^ d * Real.sqrt |(NumberField.discr K : ℝ)| *
-            ((FractionalIdeal.absNorm 𝔘.1 : ℚ) : ℝ) := by
-      have hpos : 0 < Real.sqrt |(NumberField.discr K : ℝ)| *
-          ((FractionalIdeal.absNorm 𝔘.1 : ℚ) : ℝ) :=
-        mul_pos (Real.sqrt_pos.mpr hdiscr_pos) hId_pos
-      nlinarith
-    exact (hlhs_le.trans_lt
-      ((ENNReal.ofReal_lt_ofReal_iff (by positivity)).mpr hstrict)).trans_le hrhs_ge
-  obtain ⟨u_tilde, hu_mem, hu_ne, hu_arch⟩ :=
-    mixedEmbedding.exists_ne_zero_mem_ideal_lt K 𝔘 hmink_lt
+  obtain ⟨u_tilde, hu_ne, hu_in, hu_out, hu_arch⟩ :=
+    TruthMines.Core.exists_minkowski_fractionalIdeal_generator S_supp m_exp M_arch hM_pos
   -- 7. Verify `W' := (toDepressedScale W hu_ne) • W` is depressed, `𝓞 K`-integral, and height-bounded
   let chg : OddHyperellipticChange K g := OddHyperellipticChange.toDepressedScale W hu_ne
   let W' : OddHyperellipticCurve K g := chg • W
   have hW'_dep : W'.IsDepressed := OddHyperellipticChange.toDepressedScale_isDepressed W hu_ne
-  have hord_u : ∀ v : FinitePlace K, -m_exp v ≤ ordPlace v u_tilde := by
-    intro v
-    have hle_sp : FractionalIdeal.spanSingleton (𝓞 K)⁰ u_tilde ≤ 𝔘.1 :=
-      FractionalIdeal.spanSingleton_le_iff_mem.mpr hu_mem
-    have hcnt := FractionalIdeal.count_mono K v.maximalIdeal
-      (FractionalIdeal.spanSingleton_ne_zero_iff.mpr hu_ne) hle_sp
-    rw [count_prod_primeUnitIdeal_zpow] at hcnt
-    change (if v ∈ S_supp then -m_exp v else 0) ≤ ordPlace v u_tilde at hcnt
+  have hord_u : ∀ v : FinitePlace K, -m_exp v ≤ ordPlace v u_tilde := fun v => by
     by_cases hv : v ∈ S_supp
-    · simpa [hv] using hcnt
-    · simp only [hv, ↓reduceIte] at hcnt
-      rw [hm_zero_outside v hv, neg_zero]
-      exact hcnt
+    · exact hu_in v hv
+    · rw [hm_zero_outside v hv, neg_zero]
+      exact hu_out v hv
   have hP_fin : ∀ (i : ℕ) (v : FinitePlace K), v (W'.P.coeff i) ≤ 1 := by
     intro i v
     by_cases hgt : n < i

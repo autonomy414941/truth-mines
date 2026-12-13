@@ -5,26 +5,40 @@ Released under Apache 2.0 license as described in the file LICENSE.
 import TruthMines.Frontier
 import TruthMines.NonOverlappingCodes.SmallLengthClassifications
 import TruthMines.NonOverlappingCodes.BinaryUpperBounds
+import TruthMines.NonOverlappingCodes.Length10Classifications
 
 /-!
 # Settled Theorems and Open Frontier Questions for Non-Overlapping Codes
 
-Records the three main machine-checked advances of `TruthMines.NonOverlappingCodes` together
-with two open frontier questions on binary non-overlapping codes:
+Records the five main machine-checked advances of `TruthMines.NonOverlappingCodes` together
+with three open frontier questions on non-overlapping codes:
 
 * `CheeExactBlackburnAlphabetThreshold` (settled): exact determination of the least alphabet
   threshold `q_0(n)` for Blackburn's conjecture on non-overlapping codes for every `n ≥ 2`
   (Chee, `arXiv:2611.28776`, Section IV, Open Problem 1), namely `q_0(n) = 2` for `2 ≤ n ≤ 4`
   and `q_0(n) = n * (⌊n/2⌋ - 2) + ⌈n/2⌉ + 1` for all `n ≥ 5`.
+* `CheeSubThresholdMultiBandDichotomy` (settled): general all-`n` multi-band sub-threshold
+  dichotomy for Chee's Open Problem 2 (`SubThresholdBands.lean`), establishing `⌊n/2⌋ - 1`
+  explicit disjoint bands of sub-threshold exceptional alphabets where `S_n(q) > B_n(q)`,
+  `⌊n/2⌋ - 2` explicit disjoint sub-threshold Blackburn-optimal plateaus where `q < q_0(n)` yet
+  `S_n(q) = B_n(q)`, and the two-sided quadratic sandwich
+  `n^2 / 8 + O(n) ≤ |ℰ_n| ≤ 7 n^2 / 24 + O(n)`.
 * `CheeLength7And8AllAlphabetClassification` (settled): exact formula for `S_7(q)` and `S_8(q)`
   for every alphabet size `q ≥ 2` and complete characterization of the exceptional sets
-  `{2, 3, 4, 5, 10, 11}` (`n = 7`) and `{2, 3, 4, 5, 6, 12, 13, 20}` (`n = 8`) where
-  `S_n(q) > B_n(q)` (Chee, `arXiv:2611.28776`, Section IV, Open Problem 2 at `n = 7, 8`).
+  `{2, 3, 4, 5, 10, 11}` (`n = 7`) and `{2, 3, 4, 5, 6, 12, 13, 20}` (`n = 8`).
+* `CheeLength9And10AllAlphabetClassification` (settled): exact formula for `S_9(q)` and `S_{10}(q)`
+  for every alphabet size `q ≥ 2` via half-horizon bilinear duality (`HalfHorizonDuality.lean`)
+  and complete characterization of the multi-band exceptional sets
+  `ℰ_9 = {2, 3, 4, 5, 6, 7, 13, 14, 15, 23}` (3 bands) and
+  `ℰ_{10} = {2, 3, 4, 5, 6, 7, 8, 14, 15, 16, 17, 25, 26, 35}` (4 bands).
 * `BinaryNonOverlappingLength30To35UpperBounds` (settled): six improved upper bounds on binary
   non-overlapping code sizes `S_{30}(2) ≤ 10,887,222`, `S_{31}(2) ≤ 21,060,859`,
   `S_{32}(2) ≤ 40,785,147`, `S_{33}(2) ≤ 79,061,627`, `S_{34}(2) ≤ 153,405,402`, and
   `S_{35}(2) ≤ 297,921,980` via the boundary-aware `K = 3` dyadic tail bound
   `T(ρ) ≥ (19/32) ρ (m ρ^n - b)`.
+* `CheeExceptionalAlphabetDensityQuestion` (open): whether the quadratic density
+  `lim_{n → ∞} |ℰ_n| / n^2` of Chee's Open Problem 2 exceptional set exists (the proved bounds
+  already force any limit into `[1/8, 7/24]`).
 * `BinaryNonOverlapping30ExactQuestion` (open): whether the Stanovnik–Moškon–Mraz construction
   of size `7,555,935` is optimal at the smallest unsettled binary block length `n = 30`.
 * `BinaryNonOverlappingScaledLimitQuestion` (open): Blackburn's question (`arXiv:2611.21913`)
@@ -32,6 +46,8 @@ with two open frontier questions on binary non-overlapping codes:
 -/
 
 namespace TruthMines.NonOverlappingCodes
+
+open scoped BigOperators
 
 /-- **Exact Alphabet Threshold `q_0(n)` for Blackburn's Conjecture (Chee Open Problem 1)**:
 for every block length `n ≥ 2`, `blackburnThreshold n` (`= 2` for `2 ≤ n ≤ 4`, and
@@ -47,6 +63,41 @@ def CheeExactBlackburnAlphabetThreshold : Prop :=
 theorem cheeExactBlackburnAlphabetThreshold_proved :
     CheeExactBlackburnAlphabetThreshold :=
   fun _ hn => isLeast_blackburnThreshold hn
+
+/-- **General All-`n` Sub-Threshold Multi-Band Dichotomy and Quadratic Bounds on `|ℰ_n|`
+(Chee Open Problem 2)**: for all `n ≥ 6`, `S_n(q) > B_n(q)` holds on the initial band
+`2 ≤ q ≤ n - 2` and on every higher window `[b n - ⌊n/2⌋, b(n - 1) - 1]` (`2 ≤ b ≤ ⌊n/2⌋ - 1`;
+note that the lower endpoint `b n - ⌊n/2⌋` is a sufficient general bound rather than always sharp,
+e.g. `q = 13` at `n = 9` and `q = 14` at `n = 10` are also exceptional), whereas
+`q < q_0(n)` and `S_n(q) = B_n(q)` hold on every plateau
+`[b(n - 1), min(b(n + 1), (b + 1)(n - 2) - 1)]` (`1 ≤ b ≤ ⌊n/2⌋ - 2`), sandwiching `|ℰ_n|`
+quadratically between `(n - 3) + (⌊n/2⌋ - 2)(⌊n/2⌋ - 1) / 2` and
+`q_0(n) - 2 - ∑_{b=1}^{⌊n/2⌋ - 2} min(2b + 1, n - b - 2)`. -/
+@[open_question, search_keys "non-overlapping codes" "cross-bifix-free codes"
+  "Blackburn's conjecture" "Yeow Meng Chee" "2611.28776" "Open Problem 2" "exceptional alphabets"]
+def CheeSubThresholdMultiBandDichotomy : Prop :=
+  (∀ n q : ℕ, 5 ≤ n → 2 ≤ q → q ≤ n - 2 →
+    blackburnBound n q < maxNonOverlappingCard q n) ∧
+  (∀ n b q : ℕ, 6 ≤ n → 2 ≤ b → b ≤ n / 2 - 1 →
+    b * n - n / 2 ≤ q → q ≤ b * (n - 1) - 1 →
+    blackburnBound n q < maxNonOverlappingCard q n) ∧
+  (∀ n b q : ℕ, 6 ≤ n → 1 ≤ b → b ≤ n / 2 - 2 →
+    b * (n - 1) ≤ q → q ≤ min (b * (n + 1)) ((b + 1) * (n - 2) - 1) →
+    q < blackburnThreshold n ∧ maxNonOverlappingCard q n = blackburnBound n q) ∧
+  (∀ n : ℕ, 6 ≤ n →
+    (n - 3) + (n / 2 - 2) * (n / 2 - 1) / 2 ≤ (exceptionalAlphabets n).card ∧
+    (exceptionalAlphabets n).card +
+      ∑ b ∈ Finset.Icc 1 (n / 2 - 2), min (2 * b + 1) (n - b - 2) ≤
+      blackburnThreshold n - 2)
+
+theorem cheeSubThresholdMultiBandDichotomy_proved :
+    CheeSubThresholdMultiBandDichotomy :=
+  ⟨fun _ _ hn hq2 hqn => maxNonOverlappingCard_gt_blackburnBound_of_le_sub_two hn hq2 hqn,
+   fun _ _ _ hn hb2 hb_hi hlo hhi =>
+     maxNonOverlappingCard_gt_blackburnBound_of_band hn hb2 hb_hi hlo hhi,
+   fun _ _ _ hn hb1 hb_hi hlo hhi =>
+     maxNonOverlappingCard_eq_blackburnBound_of_plateau hn hb1 hb_hi hlo hhi,
+   fun _ hn => card_exceptionalAlphabets_bounds hn⟩
 
 /-- **Complete All-Alphabet Classifications of `S_7(q)` and `S_8(q)` (Chee Open Problem 2 at
 `n = 7, 8`)**: exact values `S_7(q) = exactMaxCard7 q` and `S_8(q) = exactMaxCard8 q` for all
@@ -67,6 +118,32 @@ theorem cheeLength7And8AllAlphabetClassification_proved :
     CheeLength7And8AllAlphabetClassification :=
   ⟨fun _ hq => ⟨maxNonOverlappingCard_7_eq hq, maxNonOverlappingCard_7_gt_blackburnBound_iff hq⟩,
    fun _ hq => ⟨maxNonOverlappingCard_8_eq hq, maxNonOverlappingCard_8_gt_blackburnBound_iff hq⟩⟩
+
+/-- **Complete All-Alphabet Classifications of `S_9(q)` and `S_{10}(q)` (Chee Open Problem 2 at
+`n = 9, 10`)**: exact values `S_9(q) = exactMaxCard9 q` and `S_{10}(q) = exactMaxCard10 q` for
+every `q ≥ 2`, and complete characterization of the multi-band exceptional alphabet sets
+`ℰ_9 = {2, 3, 4, 5, 6, 7, 13, 14, 15, 23}` and
+`ℰ_{10} = {2, 3, 4, 5, 6, 7, 8, 14, 15, 16, 17, 25, 26, 35}`. -/
+@[open_question, search_keys "non-overlapping codes" "cross-bifix-free codes"
+  "Blackburn's conjecture" "2611.28776" "S_9(q)" "S_10(q)" "exceptional alphabets"]
+def CheeLength9And10AllAlphabetClassification : Prop :=
+  (∀ q : ℕ, 2 ≤ q →
+    maxNonOverlappingCard q 9 = exactMaxCard9 q ∧
+    (blackburnBound 9 q < maxNonOverlappingCard q 9 ↔
+      q ∈ ({2, 3, 4, 5, 6, 7, 13, 14, 15, 23} : Finset ℕ))) ∧
+  exceptionalAlphabets 9 = {2, 3, 4, 5, 6, 7, 13, 14, 15, 23} ∧
+  (∀ q : ℕ, 2 ≤ q →
+    maxNonOverlappingCard q 10 = exactMaxCard10 q ∧
+    (blackburnBound 10 q < maxNonOverlappingCard q 10 ↔
+      q ∈ ({2, 3, 4, 5, 6, 7, 8, 14, 15, 16, 17, 25, 26, 35} : Finset ℕ))) ∧
+  exceptionalAlphabets 10 = {2, 3, 4, 5, 6, 7, 8, 14, 15, 16, 17, 25, 26, 35}
+
+theorem cheeLength9And10AllAlphabetClassification_proved :
+    CheeLength9And10AllAlphabetClassification :=
+  ⟨fun _ hq => ⟨maxNonOverlappingCard_9_eq hq, maxNonOverlappingCard_9_gt_blackburnBound_iff hq⟩,
+   exceptionalAlphabets_9_eq,
+   fun _ hq => ⟨maxNonOverlappingCard_10_eq hq, maxNonOverlappingCard_10_gt_blackburnBound_iff hq⟩,
+   exceptionalAlphabets_10_eq⟩
 
 /-- **Six Improved Binary Non-Overlapping Code Upper Bounds (`30 ≤ n ≤ 35`)**:
 `S_{30}(2) ≤ 10,887,222`, `S_{31}(2) ≤ 21,060,859`, `S_{32}(2) ≤ 40,785,147`,
@@ -89,6 +166,19 @@ theorem binaryNonOverlappingLength30To35UpperBounds_proved :
    maxBinaryNonOverlapping_33_le,
    maxBinaryNonOverlapping_34_le,
    maxBinaryNonOverlapping_35_le⟩
+
+/-- **Asymptotic Quadratic Density of Exceptional Alphabets for Blackburn's Conjecture**
+(Chee Open Problem 2, `arXiv:2611.28776`, Section IV): `card_exceptionalAlphabets_bounds` implies
+`1/8 ≤ liminf |ℰ_n| / n^2` and `limsup |ℰ_n| / n^2 ≤ 7/24`, so any limit is already forced
+into `[1/8, 7/24]`; thus the open question is simply whether the limit `lim_{n → ∞} |ℰ_n| / n^2`
+exists. -/
+@[open_question, search_keys "non-overlapping codes" "Blackburn's conjecture"
+  "Yeow Meng Chee" "2611.28776" "Open Problem 2" "exceptional alphabet density"]
+def CheeExceptionalAlphabetDensityQuestion : Prop :=
+  ∃ c : ℝ,
+    Filter.Tendsto
+      (fun n : ℕ => ((exceptionalAlphabets n).card : ℝ) / (n : ℝ) ^ 2)
+      Filter.atTop (nhds c)
 
 /-- **Exact Maximum Size of a Binary Non-Overlapping Code of Length `30`**:
 Stanovnik, Moškon, and Mraz (2024) determined `S_n(2)` exactly for all `n ≤ 29` and constructed

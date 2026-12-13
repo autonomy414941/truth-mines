@@ -3,6 +3,7 @@ import Mathlib.NumberTheory.NumberField.ClassNumber
 import Mathlib.NumberTheory.NumberField.Units.Regulator
 import Mathlib.RingTheory.ClassGroup.Basic
 import Mathlib.RingTheory.Ideal.Quotient.Operations
+import TruthMines.Core.NumberFieldHeightsAndSUnits
 import TruthMines.NumberFieldSubexponentialAbc.AdelicDeterminantBound
 
 /-!
@@ -43,11 +44,8 @@ open scoped Classical Finset BigOperators NumberField
 
 /-! ## Section 1: Canonical Number-Field `abc` Invariants, Involution, and Prime-Ideal Count -/
 
-/-- Absolute logarithmic height `h_K(x) = logHeight₁(x) / [K : ℚ]` of an element `x` of a number
-field `K`, normalized by the field degree so that `h_ℚ(a / c) = log max(|a|, |c|)` for coprime
-integers `a, c`. -/
-noncomputable def absoluteLogHeight {K : Type*} [Field K] [NumberField K] (x : K) : ℝ :=
-  Height.logHeight₁ x / (Module.finrank ℚ K : ℝ)
+export TruthMines.Core (absoluteLogHeight finrank_rat_pos finrank_rat_cast_pos
+  absoluteLogHeight_nonneg logHeight₁_eq_finrank_mul_absoluteLogHeight)
 
 /-- Degree-normalized logarithmic radical `log rad_K(x, 1 - x, 1)` of an affine `abc` point
 `x ∈ K`, summing `log N_{K/ℚ}(𝔭)` over all nonzero prime ideals `𝔭` of `𝓞 K` at which `x` or
@@ -58,24 +56,6 @@ noncomputable def logarithmicRadical {K : Type*} [Field K] [NumberField K] (x : 
     if v.valuation K x ≠ 1 ∨ v.valuation K (1 - x) ≠ 1 then
       Real.log (Ideal.absNorm v.asIdeal : ℝ)
     else 0) / (Module.finrank ℚ K : ℝ)
-
-lemma finrank_rat_pos (K : Type*) [Field K] [NumberField K] :
-    0 < Module.finrank ℚ K := by
-  have h := NumberField.totalWeight_pos K
-  rwa [NumberField.totalWeight_eq_finrank] at h
-
-lemma finrank_rat_cast_pos (K : Type*) [Field K] [NumberField K] :
-    (0 : ℝ) < (Module.finrank ℚ K : ℝ) := by
-  exact_mod_cast finrank_rat_pos K
-
-lemma absoluteLogHeight_nonneg {K : Type*} [Field K] [NumberField K] (x : K) :
-    0 ≤ absoluteLogHeight x :=
-  div_nonneg (Height.zero_le_logHeight₁ x) (finrank_rat_cast_pos K).le
-
-lemma logHeight₁_eq_finrank_mul_absoluteLogHeight {K : Type*} [Field K] [NumberField K] (x : K) :
-    Height.logHeight₁ x = (Module.finrank ℚ K : ℝ) * absoluteLogHeight x := by
-  unfold absoluteLogHeight
-  exact (mul_div_cancel₀ _ (finrank_rat_cast_pos K).ne').symm
 
 /-- Equivalence between `HeightOneSpectrum.valuation K x = 1` and `(FinitePlace.mk v) x = 1`
 (valid for all `x : K`, including `x = 0` where both sides are `0 ≠ 1`). -/

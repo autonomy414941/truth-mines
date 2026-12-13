@@ -1,5 +1,6 @@
 import TruthMines.Core.SphericalRotationalAverage
 import TruthMines.Core.BesselIntervalSoundness
+import TruthMines.Core.SphericalBesselHorner
 
 /-!
 # Odd-Dimensional Spherical Bessel Profiles `Ω₃, Ω₅, Ω₇, Ω₉, Ω₁₁, Ω₁₃, Ω₁₅`
@@ -124,32 +125,12 @@ theorem sphericalOmega_15_eq {x : ℝ} (hx : x ≠ 0) :
 /-! ## Section 2: Near-Origin, Tail, Curvature, and Large-Argument Sensitivity Bounds -/
 
 theorem abs_sphericalOmega_sub_one_le {d : ℕ} (hd : 2 ≤ d) (x : ℝ) :
-    |sphericalOmega d x - 1| ≤ x ^ 2 / (2 * (d : ℝ)) := by
-  have h := abs_sphericalOmega_sub_series_le hd 1 x
-  have hs : sphericalOmegaSeries d 1 x = 1 := by
-    simp [sphericalOmegaSeries, sphericalOmegaCoeff]
-  have hc : sphericalOmegaCoeff d 1 = 1 / (2 * (d : ℝ)) := by
-    simp [sphericalOmegaCoeff]
-  rw [hs, hc] at h
-  simpa [div_eq_mul_inv, mul_comm, mul_left_comm] using h
+    |sphericalOmega d x - 1| ≤ x ^ 2 / (2 * (d : ℝ)) :=
+  TruthMines.Core.SphericalBesselHorner.abs_sphericalOmega_sub_one_le hd x
 
 theorem abs_sphericalOmegaDeriv2_le_sum {d : ℕ} (hd : 2 ≤ d) (x : ℝ) :
-    |sphericalOmegaDeriv2 d x| ≤ |sphericalOmega d x| + |sphericalOmega (d + 2) x| := by
-  rw [sphericalOmegaDeriv2_eq hd x]
-  have hd_pos : (0 : ℝ) < (d : ℝ) := by positivity
-  have hfrac_nn : 0 ≤ ((d - 1 : ℕ) : ℝ) / (d : ℝ) := by positivity
-  have hfrac_le : ((d - 1 : ℕ) : ℝ) / (d : ℝ) ≤ 1 := by
-    rw [div_le_one hd_pos]
-    exact_mod_cast Nat.sub_le d 1
-  calc |-sphericalOmega d x + (((d - 1 : ℕ) : ℝ) / (d : ℝ)) * sphericalOmega (d + 2) x|
-    _ ≤ |-sphericalOmega d x| +
-          |(((d - 1 : ℕ) : ℝ) / (d : ℝ)) * sphericalOmega (d + 2) x| := abs_add_le _ _
-    _ = |sphericalOmega d x| +
-          (((d - 1 : ℕ) : ℝ) / (d : ℝ)) * |sphericalOmega (d + 2) x| := by
-        rw [abs_neg, abs_mul, abs_of_nonneg hfrac_nn]
-    _ ≤ |sphericalOmega d x| + 1 * |sphericalOmega (d + 2) x| := by
-        gcongr
-    _ = |sphericalOmega d x| + |sphericalOmega (d + 2) x| := by rw [one_mul]
+    |sphericalOmegaDeriv2 d x| ≤ |sphericalOmega d x| + |sphericalOmega (d + 2) x| :=
+  TruthMines.Core.SphericalBesselHorner.abs_sphericalOmegaDeriv2_le_sum hd x
 
 theorem abs_sphericalOmega_17_le {x : ℝ} (hx : 0 < x) :
     |sphericalOmega 17 x| ≤
@@ -450,164 +431,25 @@ theorem homog_omega_15_sens_le {n dy : ℝ} (hdy : 0 < dy) (h11 : 11 * dy ≤ n)
 /-! ## Section 3: 30-Term Even/Odd Horner Decomposition and Series Truncation (`|y| ≤ 11`) -/
 
 /-- Recursive nested-ratio denominator generator for the even branch of `sphericalOmega d`. -/
-def omEvenDensFrom (d : Nat) : Nat → Nat → List Nat
-  | _, 0 => []
-  | m, n + 1 =>
-    ((2 * m + 1) * (2 * m + 2) * (4 * m + d) * (4 * m + 2 + d)) :: omEvenDensFrom d (m + 1) n
+abbrev omEvenDensFrom : Nat → Nat → Nat → List Nat :=
+  TruthMines.Core.SphericalBesselChecker.omEvenDensFrom
 
 /-- Recursive nested-ratio denominator generator for the odd branch of `sphericalOmega d`. -/
-def omOddDensFrom (d : Nat) : Nat → Nat → List Nat
-  | _, 0 => []
-  | m, n + 1 =>
-    ((2 * m + 2) * (2 * m + 3) * (4 * m + 2 + d) * (4 * m + 4 + d)) :: omOddDensFrom d (m + 1) n
-
-private theorem sphericalOmegaCoeff_step_even (d m : Nat) (hd : 1 ≤ d) (y : ℝ) :
-    sphericalOmegaCoeff d (2 * m) * y ^ (4 * m) *
-      (((y ^ 2 / 2) ^ 2) /
-        (((2 * m + 1) * (2 * m + 2) * (4 * m + d) * (4 * m + 2 + d) : Nat) : ℝ)) =
-    sphericalOmegaCoeff d (2 * (m + 1)) * y ^ (4 * (m + 1)) := by
-  have h1 : 2 * (m + 1) = (2 * m + 1) + 1 := by omega
-  conv_rhs => rw [h1, sphericalOmegaCoeff, sphericalOmegaCoeff]
-  have hden1 : ((2 * (2 * m + 1) + 2 : Nat) : ℝ) ≠ 0 := by positivity
-  have hden2 : ((2 * (2 * m + 1) + d : Nat) : ℝ) ≠ 0 := by
-    have : 1 ≤ 2 * (2 * m + 1) + d := by omega
-    positivity
-  have hden3 : ((2 * (2 * m) + 2 : Nat) : ℝ) ≠ 0 := by positivity
-  have hden4 : ((2 * (2 * m) + d : Nat) : ℝ) ≠ 0 := by
-    have : 1 ≤ 2 * (2 * m) + d := by omega
-    positivity
-  have hden_big : (((2 * m + 1) * (2 * m + 2) * (4 * m + d) * (4 * m + 2 + d) : Nat) : ℝ) ≠ 0 := by
-    have hp : 0 < (2 * m + 1) * (2 * m + 2) * (4 * m + d) * (4 * m + 2 + d) :=
-      Nat.mul_pos (Nat.mul_pos (Nat.mul_pos (by omega) (by omega)) (by omega)) (by omega)
-    exact Nat.cast_ne_zero.mpr hp.ne'
-  have hpow : y ^ (4 * (m + 1)) = y ^ (4 * m) * y ^ 4 := by ring
-  rw [hpow]
-  field_simp [hden1, hden2, hden3, hden4, hden_big]
-  push_cast
-  ring
-
-private theorem sphericalOmegaCoeff_step_odd (d m : Nat) (hd : 1 ≤ d) (y : ℝ) :
-    sphericalOmegaCoeff d (2 * m + 1) * y ^ (4 * m + 2) *
-      (((y ^ 2 / 2) ^ 2) /
-        (((2 * m + 2) * (2 * m + 3) * (4 * m + 2 + d) * (4 * m + 4 + d) : Nat) : ℝ)) =
-    sphericalOmegaCoeff d (2 * (m + 1) + 1) * y ^ (4 * (m + 1) + 2) := by
-  have h1 : 2 * (m + 1) + 1 = (2 * m + 2) + 1 := by omega
-  have h2 : 2 * m + 2 = (2 * m + 1) + 1 := by omega
-  conv_rhs => rw [h1, sphericalOmegaCoeff, h2, sphericalOmegaCoeff]
-  have hden1 : ((2 * (2 * m + 1 + 1) + 2 : Nat) : ℝ) ≠ 0 := by positivity
-  have hden2 : ((2 * (2 * m + 1 + 1) + d : Nat) : ℝ) ≠ 0 := by
-    have : 1 ≤ 2 * (2 * m + 1 + 1) + d := by omega
-    positivity
-  have hden3 : ((2 * (2 * m + 1) + 2 : Nat) : ℝ) ≠ 0 := by positivity
-  have hden4 : ((2 * (2 * m + 1) + d : Nat) : ℝ) ≠ 0 := by
-    have : 1 ≤ 2 * (2 * m + 1) + d := by omega
-    positivity
-  have hden_big : (((2 * m + 2) * (2 * m + 3) * (4 * m + 2 + d) * (4 * m + 4 + d) : Nat) : ℝ) ≠ 0 := by
-    have hp : 0 < (2 * m + 2) * (2 * m + 3) * (4 * m + 2 + d) * (4 * m + 4 + d) :=
-      Nat.mul_pos (Nat.mul_pos (Nat.mul_pos (by omega) (by omega)) (by omega)) (by omega)
-    exact Nat.cast_ne_zero.mpr hp.ne'
-  have hpow : y ^ (4 * (m + 1) + 2) = y ^ (4 * m + 2) * y ^ 4 := by ring
-  rw [hpow]
-  field_simp [hden1, hden2, hden3, hden4, hden_big]
-  push_cast
-  ring
-
-private theorem evenOddHornerFrom_eq_sum (d : Nat) (hd : 1 ≤ d) (y : ℝ) :
-    ∀ (N m : Nat),
-      sphericalOmegaCoeff d (2 * m) * y ^ (4 * m) *
-          realPosHorner ((y ^ 2 / 2) ^ 2) (omEvenDensFrom d m N) -
-        sphericalOmegaCoeff d (2 * m + 1) * y ^ (4 * m + 2) *
-          realPosHorner ((y ^ 2 / 2) ^ 2) (omOddDensFrom d m N) =
-      ∑ j ∈ Finset.range (2 * N + 2),
-        (-1 : ℝ) ^ (2 * m + j) * sphericalOmegaCoeff d (2 * m + j) * y ^ (2 * (2 * m + j))
-  | 0, m => by
-    simp only [omEvenDensFrom, omOddDensFrom, realPosHorner, mul_one,
-      Nat.mul_zero, Finset.sum_range_succ, Finset.range_zero, Finset.sum_empty,
-      add_zero, zero_add]
-    have hneg_ev : (-1 : ℝ) ^ (2 * m) = 1 := Even.neg_one_pow ⟨m, by omega⟩
-    have hneg_od : (-1 : ℝ) ^ (2 * m + 1) = -1 := Odd.neg_one_pow ⟨m, rfl⟩
-    have hp0 : 2 * (2 * m) = 4 * m := by omega
-    have hp1 : 2 * (2 * m + 1) = 4 * m + 2 := by omega
-    rw [hneg_ev, hneg_od, hp0, hp1]
-    ring
-  | N + 1, m => by
-    simp only [omEvenDensFrom, omOddDensFrom, realPosHorner]
-    have hstepE := sphericalOmegaCoeff_step_even d m hd y
-    have hstepO := sphericalOmegaCoeff_step_odd d m hd y
-    have ih := evenOddHornerFrom_eq_sum d hd y N (m + 1)
-    have hexp :
-        sphericalOmegaCoeff d (2 * m) * y ^ (4 * m) *
-          (1 + ((y ^ 2 / 2) ^ 2 /
-            (((2 * m + 1) * (2 * m + 2) * (4 * m + d) * (4 * m + 2 + d) : Nat) : ℝ)) *
-            realPosHorner ((y ^ 2 / 2) ^ 2) (omEvenDensFrom d (m + 1) N)) -
-        sphericalOmegaCoeff d (2 * m + 1) * y ^ (4 * m + 2) *
-          (1 + ((y ^ 2 / 2) ^ 2 /
-            (((2 * m + 2) * (2 * m + 3) * (4 * m + 2 + d) * (4 * m + 4 + d) : Nat) : ℝ)) *
-            realPosHorner ((y ^ 2 / 2) ^ 2) (omOddDensFrom d (m + 1) N)) =
-        (sphericalOmegaCoeff d (2 * m) * y ^ (4 * m) -
-          sphericalOmegaCoeff d (2 * m + 1) * y ^ (4 * m + 2)) +
-        (sphericalOmegaCoeff d (2 * (m + 1)) * y ^ (4 * (m + 1)) *
-          realPosHorner ((y ^ 2 / 2) ^ 2) (omEvenDensFrom d (m + 1) N) -
-        sphericalOmegaCoeff d (2 * (m + 1) + 1) * y ^ (4 * (m + 1) + 2) *
-          realPosHorner ((y ^ 2 / 2) ^ 2) (omOddDensFrom d (m + 1) N)) := by
-      calc _
-        _ = (sphericalOmegaCoeff d (2 * m) * y ^ (4 * m) -
-              sphericalOmegaCoeff d (2 * m + 1) * y ^ (4 * m + 2)) +
-            ((sphericalOmegaCoeff d (2 * m) * y ^ (4 * m) *
-                (((y ^ 2 / 2) ^ 2) /
-                  (((2 * m + 1) * (2 * m + 2) * (4 * m + d) * (4 * m + 2 + d) : Nat) : ℝ))) *
-              realPosHorner ((y ^ 2 / 2) ^ 2) (omEvenDensFrom d (m + 1) N) -
-             (sphericalOmegaCoeff d (2 * m + 1) * y ^ (4 * m + 2) *
-                (((y ^ 2 / 2) ^ 2) /
-                  (((2 * m + 2) * (2 * m + 3) * (4 * m + 2 + d) * (4 * m + 4 + d) : Nat) : ℝ))) *
-              realPosHorner ((y ^ 2 / 2) ^ 2) (omOddDensFrom d (m + 1) N)) := by ring
-        _ = _ := by rw [hstepE, hstepO]
-    rw [hexp, ih]
-    have hrng : 2 * (N + 1) + 2 = 2 + (2 * N + 2) := by omega
-    conv_rhs => rw [hrng, Finset.sum_range_add]
-    congr 1
-    · simp only [Finset.sum_range_succ, Finset.range_zero, Finset.sum_empty, zero_add, add_zero]
-      have hneg_ev : (-1 : ℝ) ^ (2 * m) = 1 := Even.neg_one_pow ⟨m, by omega⟩
-      have hneg_od : (-1 : ℝ) ^ (2 * m + 1) = -1 := Odd.neg_one_pow ⟨m, rfl⟩
-      have hp0 : 2 * (2 * m) = 4 * m := by omega
-      have hp1 : 2 * (2 * m + 1) = 4 * m + 2 := by omega
-      rw [hneg_ev, hneg_od, hp0, hp1]; ring
-    · refine Finset.sum_congr rfl fun j _ => ?_
-      have hidx : 2 * (m + 1) + j = 2 * m + (2 + j) := by omega
-      rw [hidx]
+abbrev omOddDensFrom : Nat → Nat → Nat → List Nat :=
+  TruthMines.Core.SphericalBesselChecker.omOddDensFrom
 
 theorem evenOddHorner_eq_sphericalOmegaSeries (d N : Nat) (hd : 1 ≤ d) (y : ℝ) :
     realPosHorner ((y ^ 2 / 2) ^ 2) (omEvenDensFrom d 0 N) -
       ((y ^ 2 / 2) / (d : ℝ)) * realPosHorner ((y ^ 2 / 2) ^ 2) (omOddDensFrom d 0 N) =
-    sphericalOmegaSeries d (2 * N + 2) y := by
-  have h := evenOddHornerFrom_eq_sum d hd y N 0
-  simp only [Nat.mul_zero, pow_zero, sphericalOmegaCoeff, one_mul, Nat.zero_add] at h
-  unfold sphericalOmegaSeries
-  rw [← h]
-  push_cast
-  ring
+    sphericalOmegaSeries d (2 * N + 2) y :=
+  TruthMines.Core.SphericalBesselHorner.evenOddHorner_eq_sphericalOmegaSeries d N hd y
 
-theorem sphericalOmegaCoeff_nonneg (d : Nat) : ∀ k : Nat, 0 ≤ sphericalOmegaCoeff d k
-  | 0 => by simp [sphericalOmegaCoeff]
-  | k + 1 => by
-    simp only [sphericalOmegaCoeff]
-    exact div_nonneg (sphericalOmegaCoeff_nonneg d k) (by positivity)
+theorem sphericalOmegaCoeff_nonneg (d k : Nat) : 0 ≤ sphericalOmegaCoeff d k :=
+  TruthMines.Core.SphericalBesselHorner.sphericalOmegaCoeff_nonneg d k
 
-theorem sphericalOmegaCoeff_anti {d1 d2 : Nat} (hd1 : 1 ≤ d1) (h12 : d1 ≤ d2) :
-    ∀ k : Nat, sphericalOmegaCoeff d2 k ≤ sphericalOmegaCoeff d1 k
-  | 0 => by simp [sphericalOmegaCoeff]
-  | k + 1 => by
-    simp only [sphericalOmegaCoeff]
-    have ih := sphericalOmegaCoeff_anti hd1 h12 k
-    have hnn := sphericalOmegaCoeff_nonneg d2 k
-    have hden1 : (0 : ℝ) < ((2 * k + 2 : Nat) : ℝ) * ((2 * k + d1 : Nat) : ℝ) := by
-      have : 1 ≤ 2 * k + d1 := by omega
-      positivity
-    have hden_le :
-        ((2 * k + 2 : Nat) : ℝ) * ((2 * k + d1 : Nat) : ℝ) ≤
-          ((2 * k + 2 : Nat) : ℝ) * ((2 * k + d2 : Nat) : ℝ) := by
-      gcongr
-    exact div_le_div₀ (sphericalOmegaCoeff_nonneg d1 k) ih hden1 hden_le
+theorem sphericalOmegaCoeff_anti {d1 d2 : Nat} (hd1 : 1 ≤ d1) (h12 : d1 ≤ d2) (k : Nat) :
+    sphericalOmegaCoeff d2 k ≤ sphericalOmegaCoeff d1 k :=
+  TruthMines.Core.SphericalBesselHorner.sphericalOmegaCoeff_anti hd1 h12 k
 
 theorem abs_sphericalOmega_sub_horner30_le {d : Nat} (hd : 3 ≤ d) {y : ℝ}
     (hy0 : 0 ≤ y) (hy11 : y ≤ 11) :
@@ -620,9 +462,7 @@ theorem abs_sphericalOmega_sub_horner30_le {d : Nat} (hd : 3 ≤ d) {y : ℝ}
   have hcoeff := sphericalOmegaCoeff_anti (d1 := 3) (d2 := d) (by omega) hd 30
   have hpow : y ^ 60 ≤ 11 ^ 60 := pow_le_pow_left₀ hy0 hy11 60
   have hc3 : sphericalOmegaCoeff 3 30 * 11 ^ 60 ≤ 1 / 2 ^ 60 := by
-    have h3_eq : sphericalOmegaCoeff 3 30 = 1 / ((61).factorial : ℝ) := by
-      norm_num [sphericalOmegaCoeff, Nat.factorial]
-    rw [h3_eq]
+    rw [TruthMines.Core.SphericalBesselHorner.sphericalOmegaCoeff_3_eq 30]
     norm_num [Nat.factorial]
   calc |sphericalOmega d y - sphericalOmegaSeries d 30 y|
     _ ≤ sphericalOmegaCoeff d 30 * y ^ 60 := hrem

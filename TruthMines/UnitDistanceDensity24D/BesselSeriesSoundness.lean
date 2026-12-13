@@ -1,5 +1,6 @@
 import TruthMines.UnitDistanceDensity24D.Spherical24DProfile
 import TruthMines.UnitDistanceDensity24D.IntervalChecker
+import TruthMines.Core.SphericalBesselHorner
 import TruthMines.Core.BesselIntervalSoundness
 
 set_option autoImplicit false
@@ -24,141 +25,53 @@ open TruthMines.KernelFixedPoint
 noncomputable section
 
 /-- Upper bound on `B_SER * realPosHorner ζ ds - evalPosHorner w ds` for `0 ≤ ζ ≤ 160000`
-and `0 ≤ B_SER * ζ - w ≤ 810`. -/
-def errPosHorner : List Nat → ℝ
-  | [] => 0
-  | d :: ds => 1 + (810 / (d : ℝ)) * realPosHorner 160000 ds + (160000 / (d : ℝ)) * errPosHorner ds
+and `0 ≤ B_SER * ζ - w ≤ 810`, specialized from `TruthMines.Core.SphericalBesselHorner.errPosHorner`. -/
+abbrev errPosHorner : List Nat → ℝ :=
+  TruthMines.Core.SphericalBesselHorner.errPosHorner 160000 810
 
-/-- Fast pure-`Nat` ceiling envelope on `realPosHorner 160000 ds`. -/
-def rphUbNat : List Nat → Nat
-  | [] => 1
-  | d :: ds => Nat.add 1 (cdivNat (Nat.mul 160000 (rphUbNat ds)) d)
+/-- Fast pure-`Nat` ceiling envelope on `realPosHorner 160000 ds`, specialized from `Core`. -/
+abbrev rphUbNat : List Nat → Nat :=
+  TruthMines.Core.SphericalBesselChecker.rphUbNat 160000
 
-/-- Fast pure-`Nat` ceiling envelope on `errPosHorner ds`. -/
-def errUbNat : List Nat → Nat
-  | [] => 0
-  | d :: ds =>
-    Nat.add 1 (cdivNat (Nat.add (Nat.mul 810 (rphUbNat ds)) (Nat.mul 160000 (errUbNat ds))) d)
+/-- Fast pure-`Nat` ceiling envelope on `errPosHorner ds`, specialized from `Core`. -/
+abbrev errUbNat : List Nat → Nat :=
+  TruthMines.Core.SphericalBesselChecker.errUbNat 160000 810
 
-theorem errPosHorner_nonneg : ∀ ds : List Nat, 0 ≤ errPosHorner ds
-  | [] => by simp [errPosHorner]
+theorem errPosHorner_nonneg (ds : List Nat) : 0 ≤ errPosHorner ds :=
+  TruthMines.Core.SphericalBesselHorner.errPosHorner_nonneg (by norm_num) (by norm_num) ds
+
+private theorem realPosHorner_le_rphUbNat (ds : List Nat) (hds : ∀ d ∈ ds, 1 ≤ d) :
+    realPosHorner 160000 ds ≤ (rphUbNat ds : ℝ) := by
+  simpa using TruthMines.Core.SphericalBesselHorner.realPosHorner_le_rphUbNat 160000 ds hds
+
+private theorem errPosHorner_le_errUbNat (ds : List Nat) (hds : ∀ d ∈ ds, 1 ≤ d) :
+    errPosHorner ds ≤ (errUbNat ds : ℝ) := by
+  simpa [errPosHorner] using
+    TruthMines.Core.SphericalBesselHorner.errPosHorner_le_errUbNat 160000 810 ds hds
+
+private theorem evalPosHorner_eq_core (w : Nat) :
+    ∀ ds : List Nat, evalPosHorner w ds = TruthMines.Core.SphericalBesselChecker.evalPosHorner w ds
+  | [] => rfl
   | d :: ds => by
-    simp only [errPosHorner]
-    have h1 : 0 ≤ realPosHorner 160000 ds := realPosHorner_nonneg (by norm_num) ds
-    have h2 : 0 ≤ errPosHorner ds := errPosHorner_nonneg ds
-    positivity
+    simp only [evalPosHorner, TruthMines.Core.SphericalBesselChecker.evalPosHorner,
+      evalPosHorner_eq_core w ds]
+    rfl
 
-private theorem realPosHorner_le_rphUbNat :
-    ∀ ds : List Nat, (∀ d ∈ ds, 1 ≤ d) → realPosHorner 160000 ds ≤ (rphUbNat ds : ℝ)
-  | [], _ => by simp [realPosHorner, rphUbNat]
-  | d :: ds, hds => by
-    have hd1 : 1 ≤ d := hds d (by simp)
-    have ih := realPosHorner_le_rphUbNat ds (fun d' hd' => hds d' (List.mem_cons_of_mem d hd'))
-    simp only [realPosHorner, rphUbNat, nat_add_def, nat_mul_def, Nat.cast_add, Nat.cast_one]
-    refine add_le_add le_rfl ?_
-    calc (160000 / (d : ℝ)) * realPosHorner 160000 ds
-      _ ≤ (160000 / (d : ℝ)) * (rphUbNat ds : ℝ) := mul_le_mul_of_nonneg_left ih (by positivity)
-      _ = ((160000 * rphUbNat ds : Nat) : ℝ) / (d : ℝ) := by push_cast; ring
-      _ ≤ (cdivNat (160000 * rphUbNat ds) d : ℝ) := div_le_cdivNat _ d hd1
-
-private theorem errPosHorner_le_errUbNat :
-    ∀ ds : List Nat, (∀ d ∈ ds, 1 ≤ d) → errPosHorner ds ≤ (errUbNat ds : ℝ)
-  | [], _ => by simp [errPosHorner, errUbNat]
-  | d :: ds, hds => by
-    have hd1 : 1 ≤ d := hds d (by simp)
-    have hrest : ∀ d' ∈ ds, 1 ≤ d' := fun d' hd' => hds d' (List.mem_cons_of_mem d hd')
-    have hrph := realPosHorner_le_rphUbNat ds hrest
-    have ih := errPosHorner_le_errUbNat ds hrest
-    simp only [errPosHorner, errUbNat, nat_add_def, nat_mul_def, Nat.cast_add, Nat.cast_one]
-    have h1 : (810 / (d : ℝ)) * realPosHorner 160000 ds ≤ (810 * (rphUbNat ds : ℝ)) / (d : ℝ) := by
-      calc (810 / (d : ℝ)) * realPosHorner 160000 ds
-        _ ≤ (810 / (d : ℝ)) * (rphUbNat ds : ℝ) := mul_le_mul_of_nonneg_left hrph (by positivity)
-        _ = (810 * (rphUbNat ds : ℝ)) / (d : ℝ) := by ring
-    have h2 : (160000 / (d : ℝ)) * errPosHorner ds ≤ (160000 * (errUbNat ds : ℝ)) / (d : ℝ) := by
-      calc (160000 / (d : ℝ)) * errPosHorner ds
-        _ ≤ (160000 / (d : ℝ)) * (errUbNat ds : ℝ) := mul_le_mul_of_nonneg_left ih (by positivity)
-        _ = (160000 * (errUbNat ds : ℝ)) / (d : ℝ) := by ring
-    have h3 : (810 * (rphUbNat ds : ℝ)) / (d : ℝ) + (160000 * (errUbNat ds : ℝ)) / (d : ℝ) ≤
-        (cdivNat (810 * rphUbNat ds + 160000 * errUbNat ds) d : ℝ) := by
-      rw [← add_div]
-      have hcast : 810 * (rphUbNat ds : ℝ) + 160000 * (errUbNat ds : ℝ) =
-          ((810 * rphUbNat ds + 160000 * errUbNat ds : Nat) : ℝ) := by push_cast; ring
-      rw [hcast]
-      exact div_le_cdivNat _ d hd1
-    linarith
+private theorem evalSeriesUW_eq_core (nuPlus1 : Nat) (evenDens oddDens : List Nat) (u w : Nat) :
+    evalSeriesUW nuPlus1 evenDens oddDens u w =
+      TruthMines.Core.SphericalBesselChecker.evalSeriesUW nuPlus1 evenDens oddDens u w := by
+  simp only [evalSeriesUW, TruthMines.Core.SphericalBesselChecker.evalSeriesUW,
+    evalPosHorner_eq_core]
+  rfl
 
 theorem evalPosHorner_sound {w : Nat} {ζ : ℝ} (hζ0 : 0 ≤ ζ) (hζ : ζ ≤ 160000)
-    (hw_hi : (w : ℝ) ≤ (B_SER : ℝ) * ζ) (hw_lo : (B_SER : ℝ) * ζ - (w : ℝ) ≤ 810) :
-    ∀ ds : List Nat, (∀ d ∈ ds, 1 ≤ d) →
-      (evalPosHorner w ds : ℝ) ≤ (B_SER : ℝ) * realPosHorner ζ ds ∧
-      (B_SER : ℝ) * realPosHorner ζ ds - (evalPosHorner w ds : ℝ) ≤ errPosHorner ds
-  | [], _ => by
-    simp [evalPosHorner, realPosHorner, errPosHorner]
-  | d :: ds, hds => by
-    have hd1 : 1 ≤ d := hds d (by simp)
-    have hds_rest : ∀ d' ∈ ds, 1 ≤ d' := fun d' hd' => hds d' (List.mem_cons_of_mem d hd')
-    rcases evalPosHorner_sound hζ0 hζ hw_hi hw_lo ds hds_rest with ⟨hacc_hi, hacc_lo⟩
-    generalize hacc_eq : evalPosHorner w ds = acc at hacc_hi hacc_lo
-    simp only [evalPosHorner, nat_add_def, nat_div_def, nat_mul_def, hacc_eq,
-      realPosHorner, errPosHorner, Nat.cast_add]
-    have hBS_pos : (0 : ℝ) < (B_SER : ℝ) := by unfold B_SER; positivity
-    have hd_pos : (0 : ℝ) < (d : ℝ) := by exact_mod_cast (Nat.succ_le_iff.mp hd1)
-    have hdBS_pos : (0 : ℝ) < (d : ℝ) * (B_SER : ℝ) := mul_pos hd_pos hBS_pos
-    have hdBS_nat : 1 ≤ d * B_SER := by unfold B_SER; omega
-    have hdiv := nat_div_sub_le_one (w * acc) (d * B_SER) hdBS_nat
-    simp only [Nat.cast_mul] at hdiv
-    have hR_nn : 0 ≤ realPosHorner ζ ds := realPosHorner_nonneg hζ0 ds
-    have hR_le : realPosHorner ζ ds ≤ realPosHorner 160000 ds := realPosHorner_mono hζ0 hζ ds
-    have hacc_nn : (0 : ℝ) ≤ (acc : ℝ) := Nat.cast_nonneg acc
-    have hprod_hi : (w : ℝ) * (acc : ℝ) ≤ ((B_SER : ℝ) * ζ) * ((B_SER : ℝ) * realPosHorner ζ ds) :=
-      mul_le_mul hw_hi hacc_hi hacc_nn (mul_nonneg hBS_pos.le hζ0)
-    have hquot_hi : ((w : ℝ) * (acc : ℝ)) / ((d : ℝ) * (B_SER : ℝ)) ≤
-        (B_SER : ℝ) * ((ζ / (d : ℝ)) * realPosHorner ζ ds) := by
-      calc ((w : ℝ) * (acc : ℝ)) / ((d : ℝ) * (B_SER : ℝ))
-        _ ≤ (((B_SER : ℝ) * ζ) * ((B_SER : ℝ) * realPosHorner ζ ds)) / ((d : ℝ) * (B_SER : ℝ)) :=
-            div_le_div_of_nonneg_right hprod_hi hdBS_pos.le
-        _ = (B_SER : ℝ) * ((ζ / (d : ℝ)) * realPosHorner ζ ds) := by
-            field_simp [hBS_pos.ne', hd_pos.ne']
-    have hprod_lo :
-        ((B_SER : ℝ) * ζ) * ((B_SER : ℝ) * realPosHorner ζ ds) - (w : ℝ) * (acc : ℝ) ≤
-          810 * ((B_SER : ℝ) * realPosHorner 160000 ds) +
-            ((B_SER : ℝ) * 160000) * errPosHorner ds := by
-      have hid :
-          ((B_SER : ℝ) * ζ) * ((B_SER : ℝ) * realPosHorner ζ ds) - (w : ℝ) * (acc : ℝ) =
-            ((B_SER : ℝ) * ζ - (w : ℝ)) * ((B_SER : ℝ) * realPosHorner ζ ds) +
-              (w : ℝ) * ((B_SER : ℝ) * realPosHorner ζ ds - (acc : ℝ)) := by ring
-      rw [hid]
-      have ht1 : ((B_SER : ℝ) * ζ - (w : ℝ)) * ((B_SER : ℝ) * realPosHorner ζ ds) ≤
-          810 * ((B_SER : ℝ) * realPosHorner 160000 ds) :=
-        mul_le_mul hw_lo (mul_le_mul_of_nonneg_left hR_le hBS_pos.le)
-          (mul_nonneg hBS_pos.le hR_nn) (by norm_num)
-      have hw_160000 : (w : ℝ) ≤ (B_SER : ℝ) * 160000 :=
-        hw_hi.trans (mul_le_mul_of_nonneg_left hζ hBS_pos.le)
-      have ht2 : (w : ℝ) * ((B_SER : ℝ) * realPosHorner ζ ds - (acc : ℝ)) ≤
-          ((B_SER : ℝ) * 160000) * errPosHorner ds :=
-        mul_le_mul hw_160000 hacc_lo (by linarith) (by positivity)
-      linarith
-    have hquot_lo :
-        (B_SER : ℝ) * ((ζ / (d : ℝ)) * realPosHorner ζ ds) -
-          ((w : ℝ) * (acc : ℝ)) / ((d : ℝ) * (B_SER : ℝ)) ≤
-          (810 / (d : ℝ)) * realPosHorner 160000 ds + (160000 / (d : ℝ)) * errPosHorner ds := by
-      have hrew :
-          (B_SER : ℝ) * ((ζ / (d : ℝ)) * realPosHorner ζ ds) -
-            ((w : ℝ) * (acc : ℝ)) / ((d : ℝ) * (B_SER : ℝ)) =
-          (((B_SER : ℝ) * ζ) * ((B_SER : ℝ) * realPosHorner ζ ds) - (w : ℝ) * (acc : ℝ)) /
-            ((d : ℝ) * (B_SER : ℝ)) := by
-        field_simp [hBS_pos.ne', hd_pos.ne']
-      rw [hrew]
-      calc (((B_SER : ℝ) * ζ) * ((B_SER : ℝ) * realPosHorner ζ ds) - (w : ℝ) * (acc : ℝ)) /
-              ((d : ℝ) * (B_SER : ℝ))
-        _ ≤ (810 * ((B_SER : ℝ) * realPosHorner 160000 ds) +
-              ((B_SER : ℝ) * 160000) * errPosHorner ds) / ((d : ℝ) * (B_SER : ℝ)) :=
-            div_le_div_of_nonneg_right hprod_lo hdBS_pos.le
-        _ = (810 / (d : ℝ)) * realPosHorner 160000 ds + (160000 / (d : ℝ)) * errPosHorner ds := by
-            field_simp [hBS_pos.ne', hd_pos.ne']
-    refine ⟨?_, ?_⟩
-    · linarith [hdiv.1, hquot_hi]
-    · linarith [hdiv.2, hquot_lo]
+    (hw_hi : (w : ℝ) ≤ (B_SER : ℝ) * ζ) (hw_lo : (B_SER : ℝ) * ζ - (w : ℝ) ≤ 810)
+    (ds : List Nat) (hds : ∀ d ∈ ds, 1 ≤ d) :
+    (evalPosHorner w ds : ℝ) ≤ (B_SER : ℝ) * realPosHorner ζ ds ∧
+    (B_SER : ℝ) * realPosHorner ζ ds - (evalPosHorner w ds : ℝ) ≤ errPosHorner ds := by
+  rw [evalPosHorner_eq_core]
+  exact TruthMines.Core.SphericalBesselHorner.evalPosHorner_sound
+    hζ0 hζ (by norm_num : (0 : ℝ) ≤ 810) hw_hi hw_lo ds hds
 
 theorem evalSeriesUW_sound {nuPlus1 u w : Nat} (hnu : 1 ≤ nuPlus1)
     {z : ℝ} (hz0 : 0 ≤ z) (hz : z ≤ 400)
@@ -172,129 +85,11 @@ theorem evalSeriesUW_sound {nuPlus1 u w : Nat} (hnu : 1 ≤ nuPlus1)
       1 + (errPosHorner evenDens + 1 +
             (realPosHorner 160000 oddDens + 400 * errPosHorner oddDens) / (nuPlus1 : ℝ)) /
           (SER_TO_EVAL : ℝ) := by
-  have hz2_0 : 0 ≤ z ^ 2 := sq_nonneg z
-  have hz2_le : z ^ 2 ≤ 160000 := by nlinarith
-  rcases evalPosHorner_sound hz2_0 hz2_le hw_hi hw_lo evenDens heven with ⟨hev_hi, hev_lo⟩
-  rcases evalPosHorner_sound hz2_0 hz2_le hw_hi hw_lo oddDens hodd with ⟨hod0_hi, hod0_lo⟩
-  unfold evalSeriesUW
-  dsimp only
-  generalize hev_eq : evalPosHorner w evenDens = ev at hev_hi hev_lo ⊢
-  generalize hod0_eq : evalPosHorner w oddDens = od0 at hod0_hi hod0_lo ⊢
-  simp only [nat_mul_def, nat_div_def, nat_sub_def]
-  generalize hod_eq : (u * od0) / (nuPlus1 * B_SER) = od
-  have hBS_pos : (0 : ℝ) < (B_SER : ℝ) := by unfold B_SER; positivity
-  have hnu_pos : (0 : ℝ) < (nuPlus1 : ℝ) := by exact_mod_cast (Nat.succ_le_iff.mp hnu)
-  have hnuBS_pos : (0 : ℝ) < (nuPlus1 : ℝ) * (B_SER : ℝ) := mul_pos hnu_pos hBS_pos
-  have hnuBS_nat : 1 ≤ nuPlus1 * B_SER := by unfold B_SER; omega
-  have hdiv_od := nat_div_sub_le_one (u * od0) (nuPlus1 * B_SER) hnuBS_nat
-  rw [hod_eq] at hdiv_od
-  simp only [Nat.cast_mul] at hdiv_od
-  have hRodd_nn : 0 ≤ realPosHorner (z ^ 2) oddDens := realPosHorner_nonneg hz2_0 oddDens
-  have hRodd_le : realPosHorner (z ^ 2) oddDens ≤ realPosHorner 160000 oddDens :=
-    realPosHorner_mono hz2_0 hz2_le oddDens
-  have hod_hi : (od : ℝ) ≤ (B_SER : ℝ) * ((z / (nuPlus1 : ℝ)) * realPosHorner (z ^ 2) oddDens) := by
-    have hprod : (u : ℝ) * (od0 : ℝ) ≤
-        ((B_SER : ℝ) * z) * ((B_SER : ℝ) * realPosHorner (z ^ 2) oddDens) :=
-      mul_le_mul hu_hi hod0_hi (Nat.cast_nonneg _) (mul_nonneg hBS_pos.le hz0)
-    have hq : ((u : ℝ) * (od0 : ℝ)) / ((nuPlus1 : ℝ) * (B_SER : ℝ)) ≤
-        (B_SER : ℝ) * ((z / (nuPlus1 : ℝ)) * realPosHorner (z ^ 2) oddDens) := by
-      calc ((u : ℝ) * (od0 : ℝ)) / ((nuPlus1 : ℝ) * (B_SER : ℝ))
-        _ ≤ (((B_SER : ℝ) * z) * ((B_SER : ℝ) * realPosHorner (z ^ 2) oddDens)) /
-              ((nuPlus1 : ℝ) * (B_SER : ℝ)) :=
-            div_le_div_of_nonneg_right hprod hnuBS_pos.le
-        _ = (B_SER : ℝ) * ((z / (nuPlus1 : ℝ)) * realPosHorner (z ^ 2) oddDens) := by
-            field_simp [hBS_pos.ne', hnu_pos.ne']
-    linarith [hdiv_od.1, hq]
-  have hod_lo :
-      (B_SER : ℝ) * ((z / (nuPlus1 : ℝ)) * realPosHorner (z ^ 2) oddDens) - (od : ℝ) ≤
-        1 + (realPosHorner 160000 oddDens + 400 * errPosHorner oddDens) / (nuPlus1 : ℝ) := by
-    have hprod_lo :
-        ((B_SER : ℝ) * z) * ((B_SER : ℝ) * realPosHorner (z ^ 2) oddDens) - (u : ℝ) * (od0 : ℝ) ≤
-          1 * ((B_SER : ℝ) * realPosHorner 160000 oddDens) +
-            ((B_SER : ℝ) * 400) * errPosHorner oddDens := by
-      have hid :
-          ((B_SER : ℝ) * z) * ((B_SER : ℝ) * realPosHorner (z ^ 2) oddDens) - (u : ℝ) * (od0 : ℝ) =
-          ((B_SER : ℝ) * z - (u : ℝ)) * ((B_SER : ℝ) * realPosHorner (z ^ 2) oddDens) +
-            (u : ℝ) * ((B_SER : ℝ) * realPosHorner (z ^ 2) oddDens - (od0 : ℝ)) := by ring
-      rw [hid]
-      have ht1 : ((B_SER : ℝ) * z - (u : ℝ)) * ((B_SER : ℝ) * realPosHorner (z ^ 2) oddDens) ≤
-          1 * ((B_SER : ℝ) * realPosHorner 160000 oddDens) :=
-        mul_le_mul hu_lo (mul_le_mul_of_nonneg_left hRodd_le hBS_pos.le)
-          (mul_nonneg hBS_pos.le hRodd_nn) zero_le_one
-      have hu_400 : (u : ℝ) ≤ (B_SER : ℝ) * 400 :=
-        hu_hi.trans (mul_le_mul_of_nonneg_left hz hBS_pos.le)
-      have ht2 : (u : ℝ) * ((B_SER : ℝ) * realPosHorner (z ^ 2) oddDens - (od0 : ℝ)) ≤
-          ((B_SER : ℝ) * 400) * errPosHorner oddDens :=
-        mul_le_mul hu_400 hod0_lo (by linarith) (by positivity)
-      linarith
-    have hq_lo :
-        (B_SER : ℝ) * ((z / (nuPlus1 : ℝ)) * realPosHorner (z ^ 2) oddDens) -
-          ((u : ℝ) * (od0 : ℝ)) / ((nuPlus1 : ℝ) * (B_SER : ℝ)) ≤
-        (realPosHorner 160000 oddDens + 400 * errPosHorner oddDens) / (nuPlus1 : ℝ) := by
-      have hrew :
-          (B_SER : ℝ) * ((z / (nuPlus1 : ℝ)) * realPosHorner (z ^ 2) oddDens) -
-            ((u : ℝ) * (od0 : ℝ)) / ((nuPlus1 : ℝ) * (B_SER : ℝ)) =
-          (((B_SER : ℝ) * z) * ((B_SER : ℝ) * realPosHorner (z ^ 2) oddDens) - (u : ℝ) * (od0 : ℝ)) /
-            ((nuPlus1 : ℝ) * (B_SER : ℝ)) := by
-        field_simp [hBS_pos.ne', hnu_pos.ne']
-      rw [hrew]
-      calc (((B_SER : ℝ) * z) * ((B_SER : ℝ) * realPosHorner (z ^ 2) oddDens) - (u : ℝ) * (od0 : ℝ)) /
-              ((nuPlus1 : ℝ) * (B_SER : ℝ))
-        _ ≤ (1 * ((B_SER : ℝ) * realPosHorner 160000 oddDens) +
-              ((B_SER : ℝ) * 400) * errPosHorner oddDens) / ((nuPlus1 : ℝ) * (B_SER : ℝ)) :=
-            div_le_div_of_nonneg_right hprod_lo hnuBS_pos.le
-        _ = (realPosHorner 160000 oddDens + 400 * errPosHorner oddDens) / (nuPlus1 : ℝ) := by
-            field_simp [hBS_pos.ne', hnu_pos.ne']
-    linarith [hdiv_od.2, hq_lo]
-  have hres_div :
-      |(if Nat.ble od ev then sOfNat ((ev - od) / SER_TO_EVAL)
-        else (⟨true, (od - ev) / SER_TO_EVAL⟩ : SInt)).toReal -
-        ((ev : ℝ) - (od : ℝ)) / (SER_TO_EVAL : ℝ)| ≤ 1 := by
-    have hSTL : 1 ≤ SER_TO_EVAL := by unfold SER_TO_EVAL; omega
-    by_cases hle : od ≤ ev
-    · have hble : Nat.ble od ev = true := Nat.ble_eq.mpr hle
-      simp only [hble, ↓reduceIte, sOfNat_toReal]
-      have hdiv := nat_div_sub_le_one (ev - od) SER_TO_EVAL hSTL
-      rw [Nat.cast_sub hle] at hdiv
-      rw [abs_le]
-      exact ⟨by linarith [hdiv.2], by linarith [hdiv.1]⟩
-    · have hble : Nat.ble od ev = false := Bool.eq_false_iff.mpr fun h => hle (Nat.ble_eq.mp h)
-      simp only [hble, Bool.false_eq_true, ↓reduceIte, SInt.toReal]
-      have hle' : ev ≤ od := Nat.le_of_lt (Nat.lt_of_not_le hle)
-      have hdiv := nat_div_sub_le_one (od - ev) SER_TO_EVAL hSTL
-      rw [Nat.cast_sub hle'] at hdiv
-      have hneg : ((ev : ℝ) - (od : ℝ)) / (SER_TO_EVAL : ℝ) =
-          -(((od : ℝ) - (ev : ℝ)) / (SER_TO_EVAL : ℝ)) := by ring
-      rw [hneg, abs_le]
-      exact ⟨by linarith [hdiv.1], by linarith [hdiv.2]⟩
-  have hscale : (B_SER : ℝ) / (SER_TO_EVAL : ℝ) = (B_EVAL : ℝ) := by
-    unfold B_SER SER_TO_EVAL B_EVAL; norm_num
-  have hSTL_pos : (0 : ℝ) < (SER_TO_EVAL : ℝ) := by unfold SER_TO_EVAL; positivity
-  have hdiff_err :
-      |((ev : ℝ) - (od : ℝ)) / (SER_TO_EVAL : ℝ) -
-        (B_EVAL : ℝ) * (realPosHorner (z ^ 2) evenDens -
-          (z / (nuPlus1 : ℝ)) * realPosHorner (z ^ 2) oddDens)| ≤
-      (errPosHorner evenDens + 1 +
-        (realPosHorner 160000 oddDens + 400 * errPosHorner oddDens) / (nuPlus1 : ℝ)) /
-        (SER_TO_EVAL : ℝ) := by
-    have hrew :
-        ((ev : ℝ) - (od : ℝ)) / (SER_TO_EVAL : ℝ) -
-          (B_EVAL : ℝ) * (realPosHorner (z ^ 2) evenDens -
-            (z / (nuPlus1 : ℝ)) * realPosHorner (z ^ 2) oddDens) =
-        (((ev : ℝ) - (B_SER : ℝ) * realPosHorner (z ^ 2) evenDens) -
-          ((od : ℝ) - (B_SER : ℝ) * ((z / (nuPlus1 : ℝ)) * realPosHorner (z ^ 2) oddDens))) /
-          (SER_TO_EVAL : ℝ) := by
-      rw [← hscale]; field_simp [hSTL_pos.ne', hnu_pos.ne']; ring
-    rw [hrew, abs_div, abs_of_pos hSTL_pos]
-    refine div_le_div_of_nonneg_right ?_ hSTL_pos.le
-    have hE1 : 0 ≤ errPosHorner evenDens := errPosHorner_nonneg evenDens
-    have hE2 : 0 ≤ (realPosHorner 160000 oddDens + 400 * errPosHorner oddDens) / (nuPlus1 : ℝ) := by
-      have h1 := realPosHorner_nonneg (by norm_num : (0 : ℝ) ≤ 160000) oddDens
-      have h2 := errPosHorner_nonneg oddDens
-      positivity
-    rw [abs_le]
-    exact ⟨by linarith, by linarith⟩
-  exact (abs_sub_le _ _ _).trans (add_le_add hres_div hdiff_err)
+  rw [evalSeriesUW_eq_core]
+  have hz2 : z ^ 2 ≤ 160000 := by nlinarith
+  exact TruthMines.Core.SphericalBesselHorner.evalSeriesUW_sound
+    hnu hz0 hz hz2 (by norm_num : (0 : ℝ) ≤ 810) hu_hi hu_lo hw_hi hw_lo
+    evenDens oddDens heven hodd
 
 private def checkSeriesErrUb (nuPlus1 : Nat) (evenDens oddDens : List Nat) : Bool :=
   Nat.ble
@@ -409,7 +204,6 @@ private theorem trunc90_bound {z : ℝ} (hz0 : 0 ≤ z) (hz : z ≤ 400) :
   calc (B_EVAL : ℝ) * z ^ 90
     _ ≤ (B_EVAL : ℝ) * (400 : ℝ) ^ 90 := mul_le_mul_of_nonneg_left hz90 hBLO_nn
     _ ≤ 3 * ((Nat.factorial 90 : ℝ) * (Nat.factorial 90 : ℝ)) := hnat
-
 
 private theorem small_series_sound (ν : Nat) (f : ℝ → ℝ) (c : ℝ)
     (hc : (ν.factorial : ℝ) = c)
