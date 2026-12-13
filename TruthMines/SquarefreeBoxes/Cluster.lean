@@ -55,7 +55,7 @@ theorem cluster_grid {P : MvPolynomial (Option τ ⊕ ι) ℚ} (hP : P ≠ 0) :
 def InClass (p : Poly τ) (t : τ → ℕ) (b : ℕ) (H Z : ℝ) (s : Finset ℕ) : Prop :=
   (∀ i ∈ s, 0 < i ∧ (i : ℝ) ≤ H) ∧
   (∀ i ∈ s, ∀ j ∈ s, (b : ℤ) ∣ (i : ℤ) - j) ∧
-  ∀ i ∈ s, ∃ g : ℕ, Hit (fibre p t) b g i ∧ Z < (b : ℝ) * g
+  ∀ i ∈ s, ∃ g : ℕ, Detection (fibre p t) b g i ∧ Z < (b : ℝ) * g
 
 variable [Nonempty ι]
 

@@ -39,19 +39,13 @@ omit [Fintype σ] [Fintype ι] in
 lemma Sample.test (h : Sample p c x b g) (v : FinPlace ℚ)
     (s : ι → Bool) (hs : ∀ i, s i = true ↔ v.abv (g i) ≠ 1) (j : ι) :
     let q := family p c (some s) j
-    2 * ord v.place (g j) ≤ ord v.place (value q (point x) j) -
+    ord v.place (g j) + (if s j then step v.place else 0) ≤ ord v.place (value q (point x) j) -
       ord v.place (value (Polynomial.derivative q) (point x) j) := by
   simp only [family, hs j]
   by_cases hn : v.abv (g j) = 1
   · simp [hn, point_X, Polynomial.derivative_X, value_one, ord_one, ord_unit hn, ord_nat]
-  · rw [ite_eq_left hn, point_value, point_deriv]
-    have hu := unit_coprime v (h.hit j).slope hn
-    have hu' : ord v.place
-        ((Polynomial.derivative (fibre p (x ∘ Sum.inl))).eval (x (.inr j) : ℤ) : ℤ) = 0 := by
-      unfold ord
-      rw [show v.place.abv = v.abv from rfl, hu, log_one, neg_zero]
-    rw [hu', sub_zero]
-    exact ord_square v (h.hit j).ne (h.hit j).dvd
+  · rw [ite_eq_left hn, ite_eq_left hn, point_value, point_deriv]
+    exact (h.hit j).excess v hn
 
 lemma Sample.private_gain (h : Sample p c x b g) (v : FinPlace ℚ) :
     ∃ a, ∑ j, ord v.place (g j) ≤ gain (family p c a) (point x) v.place := by
@@ -64,14 +58,15 @@ lemma Sample.private_gain (h : Sample p c x b g) (v : FinPlace ℚ) :
   obtain ⟨j, hj⟩ := hu
   let s (i : ι) := decide (v.abv (g i) ≠ 1)
   have hs : ∀ i, s i = true ↔ v.abv (g i) ≠ 1 := fun _ => decide_eq_true_iff
-  have he : step v.place ≤ ∑ i, ord v.place (g i) :=
-    (step_le_ord v (Nat.zero_lt_of_lt (h.hit j).large) hj).trans
-      (single_le_sum (f := fun i => ord v.place (g i)) (fun _ _ => ord_nat v _) (mem_univ j))
+  have he : step v.place ≤ ∑ i, if s i then step v.place else 0 := by
+    refine le_trans ?_ (single_le_sum (f := fun i => if s i then step v.place else 0)
+      (fun i _ => by split <;> first | exact step_nonneg _ | exact le_rfl) (mem_univ j))
+    rw [ite_eq_left ((hs j).mpr hj)]
   refine ⟨some s, ?_⟩
   rw [gain, (h.smooth (some s)).log_jac, le_sub_iff_add_le]
   apply le_add_of_nonneg_of_le (sum_nonneg fun i _ => ord_nat v _)
   refine (add_le_add le_rfl ((penalty_le _ _).trans he)).trans ?_
-  rw [← two_mul, mul_sum]
+  rw [← sum_add_distrib]
   exact sum_le_sum fun i _ => h.test v s hs i
 
 theorem Sample.bound (h : Sample p c x b g) {H R : ℝ} (hh : Inside H x)

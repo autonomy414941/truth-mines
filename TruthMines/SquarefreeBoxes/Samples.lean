@@ -9,7 +9,8 @@ from a centre. Elsewhere we can test the polynomial independently
 at any subset of the samples.
 -/
 
-open Polynomial
+open Polynomial TruthMines.Core.NumberTheory.Arith
+  TruthMines.Core.NumberTheory.Vojta.Geometry.ArithmeticJacobian
 noncomputable section
 namespace SquarefreeBoxes
 
@@ -66,12 +67,32 @@ lemma Hit.slope_ne {f : Polynomial ℤ} {b g n : ℕ} (h : Hit f b g n) :
   rw [he, Int.isCoprime_iff_gcd_eq_one, Int.gcd_zero_right, Int.natAbs_natCast] at hc
   exact h.large.ne hc.symm
 
+/-- The value divided by the derivative supplies the requested valuation
+and one additional step to cover truncation. The slope can be a nonunit. -/
+structure Detection (f : Polynomial ℤ) (b g n : ℕ) : Prop where
+  large : 1 < g
+  coprime : b.Coprime g
+  ne : f.eval (n : ℤ) ≠ 0
+  slope_ne : (derivative f).eval (n : ℤ) ≠ 0
+  excess : ∀ v : FinPlace ℚ, v.abv g ≠ 1 → ord v.place g + step v.place ≤
+    ord v.place (f.eval (n : ℤ) : ℤ) - ord v.place ((derivative f).eval (n : ℤ) : ℤ)
+
+lemma Hit.detect {f : Polynomial ℤ} {b g n : ℕ} (h : Hit f b g n) :
+    Detection f b g n := by
+  refine ⟨h.large,h.coprime,h.ne,h.slope_ne,fun v hv => ?_⟩
+  have he : ord v.place ((derivative f).eval (n : ℤ) : ℤ) = 0 := by
+    unfold ord
+    rw [show v.place.abv = v.abv from rfl, unit_coprime v h.slope hv, Real.log_one, neg_zero]
+  rw [he, sub_zero]
+  exact (add_le_add le_rfl (step_le_ord v (Nat.zero_lt_of_lt h.large) hv)).trans
+    (by rw [← two_mul]; exact ord_square v h.ne h.dvd)
+
 structure Sample (p : Poly σ) (c : σ) (x : σ ⊕ ι → ℕ) (b : ℕ) (g : ι → ℕ) : Prop where
   pos : ∀ i, 0 < x i
   mod_pos : 0 < b
   distinct : ∀ j, gap x c j ≠ 0
   shared : ∀ j, (b : ℤ) ∣ gap x c j
-  hit : ∀ j, Hit (fibre p (x ∘ Sum.inl)) b (g j) (x (.inr j))
+  hit : ∀ j, Detection (fibre p (x ∘ Sum.inl)) b (g j) (x (.inr j))
 
 variable {p : Poly σ} {c : σ} {x : σ ⊕ ι → ℕ} {b : ℕ} {g : ι → ℕ}
 
