@@ -4,6 +4,7 @@ import Mathlib.FieldTheory.IntermediateField.Adjoin.Basic
 import Mathlib.FieldTheory.Minpoly.IsIntegrallyClosed
 import Mathlib.FieldTheory.SplittingField.Construction
 import TruthMines.Core.DedekindIdealAndDiscriminantBounds
+import TruthMines.Core.MinkowskiFractionalIdealAndCovering
 import TruthMines.UniformAbcAndHyperbolicSiegelSubexponential.BaseChangeAndThueMahlerDiscriminant
 import TruthMines.UniformAbcAndHyperbolicSiegelSubexponential.HyperellipticAndSuperellipticSiegelSubexponential
 
@@ -72,23 +73,12 @@ instance instIsDiscreteValuationRingLocalRingAtPlace {K : Type*} [Field K] [Numb
     IsDiscreteValuationRing (localRingAtPlace v) :=
   Valuation.valuationSubring_isDiscreteValuationRing (v.maximalIdeal.valuation K)
 
-lemma finitePlace_mk_maximalIdeal {K : Type*} [Field K] [NumberField K] (v : FinitePlace K) :
-    FinitePlace.mk v.maximalIdeal = v := by
-  change FinitePlace.equivHeightOneSpectrum.symm (FinitePlace.equivHeightOneSpectrum v) = v
-  exact FinitePlace.equivHeightOneSpectrum.symm_apply_apply v
-
-lemma heightOne_valuation_le_one_iff_finitePlace_le_one {K : Type*} [Field K] [NumberField K]
-    (v : FinitePlace K) (x : K) :
-    v.maximalIdeal.valuation K x ≤ 1 ↔ v x ≤ 1 := by
-  have hnorm :
-      v x =
-        (WithZeroMulInt.toNNReal (NumberField.HeightOneSpectrum.absNorm_ne_zero v.maximalIdeal)
-          (v.maximalIdeal.valuation K x) : ℝ) := by
-    conv_lhs => rw [← finitePlace_mk_maximalIdeal v]
-    rw [FinitePlace.mk_apply, FinitePlace.norm_embedding']
-  rw [hnorm, ← (WithZeroMulInt.toNNReal_strictMono
-    (NumberField.HeightOneSpectrum.one_lt_absNorm_nnreal v.maximalIdeal)).le_iff_le,
-    map_one, ← NNReal.coe_le_coe, NNReal.coe_one]
+export TruthMines.Core (finitePlace_mk_maximalIdeal
+  heightOne_valuation_le_one_iff_finitePlace_le_one finitePlace_le_one_iff_ordPlace_nonneg
+  exists_place_uniformizer ordPlace_intCast_nonneg sum_posLog_finitePlace_le_logHeight₁
+  max_zero_neg_ordPlace_mul_log_eq_posLog exists_ringOfIntegers_of_forall_finitePlace_le_one
+  infinitePlace_natCast_le infinitePlace_neg_natCast_le
+  absoluteLogHeight_le_of_forall_finitePlace_le_one)
 
 lemma dvr_maximalIdeal_valuation_le_one_iff {K : Type*} [Field K] [NumberField K]
     (v : FinitePlace K) (x : K) :
@@ -168,15 +158,6 @@ lemma isIntegral_localRingAtPlace_iff {K : Type*} [Field K] [NumberField K]
       ((exists_lift_localRingAtPlace_iff v W.a₃).mpr h₃)
       ((exists_lift_localRingAtPlace_iff v W.a₄).mpr h₄)
       ((exists_lift_localRingAtPlace_iff v W.a₆).mpr h₆)
-
-lemma finitePlace_le_one_iff_ordPlace_nonneg {K : Type*} [Field K] [NumberField K]
-    (v : FinitePlace K) {x : K} (hx : x ≠ 0) :
-    v x ≤ 1 ↔ 0 ≤ ordPlace v x := by
-  rw [finitePlace_eq_absNorm_zpow_neg_ordPlace v hx]
-  have hgt : (1 : ℝ) < (Ideal.absNorm v.maximalIdeal.asIdeal : ℝ) := by
-    exact_mod_cast NumberField.HeightOneSpectrum.one_lt_absNorm v.maximalIdeal
-  rw [zpow_le_one_iff_right₀ hgt]
-  omega
 
 lemma finitePlace_le_iff_ordPlace_ge {K : Type*} [Field K] [NumberField K]
     (v : FinitePlace K) {x y : K} (hx : x ≠ 0) (hy : y ≠ 0) :
@@ -522,90 +503,6 @@ lemma shortModelOfScale_isElliptic {F : Type*} [Field F] [CharZero F]
   rw [← varChangeToShortScale_smul W hu]
   infer_instance
 
-lemma exists_place_uniformizer {K : Type*} [Field K] [NumberField K] (v : FinitePlace K) :
-    ∃ π : K, π ≠ 0 ∧ ordPlace v π = 1 := by
-  let π : K := (v.maximalIdeal.valuation_exists_uniformizer K).choose
-  have hπ : v.maximalIdeal.valuation K π = ↑(Multiplicative.ofAdd (-1 : ℤ)) :=
-    (v.maximalIdeal.valuation_exists_uniformizer K).choose_spec
-  have hπ_ne : π ≠ 0 := by
-    intro h0; rw [h0, Valuation.map_zero] at hπ; exact WithZero.coe_ne_zero hπ.symm
-  refine ⟨π, hπ_ne, ?_⟩
-  have hnorm :
-      v π =
-        (WithZeroMulInt.toNNReal (NumberField.HeightOneSpectrum.absNorm_ne_zero v.maximalIdeal)
-          (v.maximalIdeal.valuation K π) : ℝ) := by
-    conv_lhs => rw [← finitePlace_mk_maximalIdeal v]
-    rw [FinitePlace.mk_apply, FinitePlace.norm_embedding']
-  rw [hπ] at hnorm
-  have hto :
-      (WithZeroMulInt.toNNReal (NumberField.HeightOneSpectrum.absNorm_ne_zero v.maximalIdeal)
-        (↑(Multiplicative.ofAdd (-1 : ℤ)) : ℤᵐ⁰) : ℝ) =
-        ((Ideal.absNorm v.maximalIdeal.asIdeal : ℝ)) ^ (-1 : ℤ) := by
-    have hnn : (↑(Multiplicative.ofAdd (-1 : ℤ)) : ℤᵐ⁰) ≠ 0 := WithZero.coe_ne_zero
-    rw [WithZeroMulInt.toNNReal_neg_apply _ hnn]
-    push_cast
-    have hlog1 : WithZero.log (↑(Multiplicative.ofAdd (1 : ℤ)) : ℤᵐ⁰) = 1 := rfl
-    simp [hlog1]
-  rw [hto, finitePlace_eq_absNorm_zpow_neg_ordPlace v hπ_ne] at hnorm
-  have hgt : (1 : ℝ) < (Ideal.absNorm v.maximalIdeal.asIdeal : ℝ) := by
-    exact_mod_cast NumberField.HeightOneSpectrum.one_lt_absNorm v.maximalIdeal
-  have hinj := (zpow_right_inj₀ (zero_lt_one.trans hgt) hgt.ne').mp hnorm
-  omega
-
-lemma ordPlace_intCast_nonneg {K : Type*} [Field K] [NumberField K]
-    (v : FinitePlace K) {m : ℤ} (hm : m ≠ 0) :
-    0 ≤ ordPlace v (m : K) := by
-  have hmK : (m : K) ≠ 0 := Int.cast_ne_zero.mpr hm
-  rw [← finitePlace_le_one_iff_ordPlace_nonneg v hmK]
-  have hcoe : (m : K) = (((m : 𝓞 K) : K)) := by simp
-  rw [hcoe, ← FinitePlace.norm_embedding_eq, NumberField.RingOfIntegers.coe_eq_algebraMap]
-  exact FinitePlace.norm_le_one K v.maximalIdeal (m : 𝓞 K)
-
-lemma sum_posLog_finitePlace_le_logHeight₁ {K : Type*} [Field K] [NumberField K]
-    (S : Finset (FinitePlace K)) (y : K) :
-    (∑ v ∈ S, Real.posLog (v y)) ≤ Height.logHeight₁ y := by
-  by_cases hy : y = 0
-  · subst hy
-    have h0 : (∑ v ∈ S, Real.posLog (v (0 : K))) = 0 := by
-      refine Finset.sum_eq_zero fun v _ => ?_
-      rw [map_zero, Real.posLog_zero]
-    rw [h0]
-    exact Height.zero_le_logHeight₁ 0
-  · have hsupp : (fun v : FinitePlace K => Real.posLog (v y)).HasFiniteSupport := by
-      refine (FinitePlace.hasFiniteMulSupport hy).subset fun v hv => ?_
-      rw [Function.mem_support] at hv
-      rw [Function.mem_mulSupport]
-      intro h1; apply hv; rw [h1, Real.posLog_one]
-    let T := hsupp.toFinset
-    have hsub :
-        ∑ v ∈ S, Real.posLog (v y) ≤ ∑ v ∈ S ∪ T, Real.posLog (v y) :=
-      Finset.sum_le_sum_of_subset_of_nonneg Finset.subset_union_left
-        fun _ _ _ => Real.posLog_nonneg
-    have heq :
-        (∑ᶠ v : FinitePlace K, Real.posLog (v y)) = ∑ v ∈ S ∪ T, Real.posLog (v y) := by
-      refine finsum_eq_sum_of_support_subset _ fun v hv => ?_
-      exact Finset.mem_coe.mpr (Finset.mem_union_right S (hsupp.mem_toFinset.mpr hv))
-    have hinf_nn : 0 ≤ ∑ w : InfinitePlace K, (w.mult : ℝ) * Real.posLog (w y) :=
-      Finset.sum_nonneg fun _ _ => mul_nonneg (Nat.cast_nonneg _) Real.posLog_nonneg
-    rw [NumberField.logHeight₁_eq y, heq]
-    linarith
-
-lemma max_zero_neg_ordPlace_mul_log_eq_posLog {K : Type*} [Field K] [NumberField K]
-    (v : FinitePlace K) {y : K} (hy : y ≠ 0) :
-    ((max (0 : ℤ) (-ordPlace v y) : ℤ) : ℝ) *
-        Real.log (Ideal.absNorm v.maximalIdeal.asIdeal : ℝ) =
-      Real.posLog (v y) := by
-  have hlog_nn : 0 ≤ Real.log (Ideal.absNorm v.maximalIdeal.asIdeal : ℝ) :=
-    Real.log_nonneg (by exact_mod_cast (NumberField.HeightOneSpectrum.one_lt_absNorm v.maximalIdeal).le)
-  rw [Real.posLog_def, Pi.sup_apply, Pi.zero_apply,
-    finitePlace_eq_absNorm_zpow_neg_ordPlace v hy, Real.log_zpow]
-  rcases le_or_gt (0 : ℤ) (-ordPlace v y) with h | h
-  · have hr : (0 : ℝ) ≤ ((-ordPlace v y : ℤ) : ℝ) := by exact_mod_cast h
-    rw [max_eq_right h, max_eq_right (mul_nonneg hr hlog_nn)]
-  · have hr : ((-ordPlace v y : ℤ) : ℝ) ≤ 0 := by exact_mod_cast h.le
-    rw [max_eq_left h.le, max_eq_left (mul_nonpos_of_nonpos_of_nonneg hr hlog_nn)]
-    simp
-
 /-- Local minimal discriminant exponent bound at every finite place `v`:
 `ord_v(Δ_{min,v}(W)) ≤ 12 * ord_v(6) + 12 + (posLog v(W.j) + posLog v(W.j - 1728)) / log N(v)`. -/
 lemma local_minimal_discriminant_ordPlace_le {K : Type*} [Field K] [NumberField K]
@@ -889,67 +786,6 @@ theorem ellipticLogMinDiscr_le_j_add_conductor {K : Type*} [Field K] [NumberFiel
     div_mul_cancel₀ _ hn_pos.ne'
   nlinarith [hsum, h1, h2, h3, hlog6, hlog1728, hcond_eq]
 
-lemma exists_ringOfIntegers_of_forall_finitePlace_le_one {K : Type*} [Field K] [NumberField K]
-    {x : K} (h : ∀ v : FinitePlace K, v x ≤ 1) :
-    ∃ r : 𝓞 K, (algebraMap (𝓞 K) K r) = x := by
-  have hval : ∀ p : IsDedekindDomain.HeightOneSpectrum (𝓞 K), p.valuation K x ≤ 1 := by
-    intro p
-    have hv := h (FinitePlace.mk p)
-    have hmk : (FinitePlace.mk p).maximalIdeal = p := by
-      change FinitePlace.equivHeightOneSpectrum (FinitePlace.equivHeightOneSpectrum.symm p) = p
-      exact FinitePlace.equivHeightOneSpectrum.apply_symm_apply p
-    have hiff := heightOne_valuation_le_one_iff_finitePlace_le_one (FinitePlace.mk p) x
-    rw [hmk] at hiff
-    exact hiff.mpr hv
-  exact IsDedekindDomain.HeightOneSpectrum.mem_integers_of_valuation_le_one (R := 𝓞 K) K x hval
-
-lemma infinitePlace_natCast_le {K : Type*} [Field K] [NumberField K]
-    (w : InfinitePlace K) (m : ℕ) : w (m : K) ≤ (m : ℝ) := by
-  induction m with
-  | zero => simp
-  | succ k ih =>
-    push_cast
-    have htri : w ((k : K) + 1) ≤ w (k : K) + w (1 : K) := w.val.add_le _ _
-    rw [map_one] at htri
-    linarith
-
-lemma infinitePlace_neg_natCast_le {K : Type*} [Field K] [NumberField K]
-    (w : InfinitePlace K) (m : ℕ) : w (-(m : K)) ≤ (m : ℝ) := by
-  have hneg : w (-(m : K)) = w (m : K) := w.val.map_neg _
-  rw [hneg]
-  exact infinitePlace_natCast_le w m
-
-lemma absoluteLogHeight_le_of_forall_finitePlace_le_one {K : Type*} [Field K] [NumberField K]
-    {x : K} (hfin : ∀ v : FinitePlace K, v x ≤ 1)
-    {B : ℝ} (hB_nn : 0 ≤ B) (hinf : ∀ w : InfinitePlace K, w x ≤ Real.exp B) :
-    absoluteLogHeight x ≤ B := by
-  have hn_pos : (0 : ℝ) < (Module.finrank ℚ K : ℝ) := finrank_rat_cast_pos K
-  unfold absoluteLogHeight
-  rw [div_le_iff₀ hn_pos, NumberField.logHeight₁_eq x]
-  have hfin0 : (∑ᶠ v : FinitePlace K, Real.posLog (v x)) = 0 := by
-    refine finsum_eq_zero_of_forall_eq_zero fun v => ?_
-    rw [Real.posLog_eq_zero_iff, abs_of_nonneg (apply_nonneg v x)]
-    exact hfin v
-  rw [hfin0, add_zero]
-  have hpt : ∀ w : InfinitePlace K, Real.posLog (w x) ≤ B := by
-    intro w
-    simp only [Real.posLog_def, Pi.sup_apply, Pi.zero_apply]
-    refine max_le hB_nn ?_
-    by_cases hwx : w x = 0
-    · rw [hwx, Real.log_zero]; exact hB_nn
-    · have hpos : 0 < w x := lt_of_le_of_ne (apply_nonneg w x) (Ne.symm hwx)
-      have h := Real.log_le_log hpos (hinf w)
-      rwa [Real.log_exp] at h
-  calc
-    (∑ w : InfinitePlace K, (w.mult : ℝ) * Real.posLog (w x))
-      ≤ ∑ w : InfinitePlace K, (w.mult : ℝ) * B :=
-        Finset.sum_le_sum fun w _ => mul_le_mul_of_nonneg_left (hpt w) (Nat.cast_nonneg _)
-    _ = (∑ w : InfinitePlace K, (w.mult : ℝ)) * B := (Finset.sum_mul _ _ _).symm
-    _ = B * (Module.finrank ℚ K : ℝ) := by
-        have hmult : (∑ w : InfinitePlace K, (w.mult : ℝ)) = (Module.finrank ℚ K : ℝ) := by
-          exact_mod_cast (InfinitePlace.sum_mult_eq (K := K))
-        rw [hmult, mul_comm]
-
 /-- **Class-Number-Free Minkowski `𝓞 K`-Integral Short Weierstrass Model Theorem**:
 Every elliptic curve `W / K` over an algebraic number field `K` is `K`-isomorphic via an explicit
 `C : WeierstrassCurve.VariableChange K` to a short normal form curve `W' = C • W` with global
@@ -1107,8 +943,6 @@ theorem exists_integral_shortNF_model_height_le {K : Type*} [Field K] [NumberFie
     dsimp only [W_v, R_v] at hΔ_rel
     omega
   -- 2. Fractional ideal `𝔘` and its log norm bound via the Product Formula on `W.Δ`
-  let 𝔘 : (FractionalIdeal (𝓞 K)⁰ K)ˣ :=
-    ∏ v ∈ S_W, (primeUnitIdeal v) ^ (-m_exp v)
   have hlog_norm_𝔘_le :
       (∑ v ∈ S_W, ((-m_exp v : ℤ) : ℝ) * Real.log (Ideal.absNorm v.maximalIdeal.asIdeal : ℝ)) ≤
         ((n : ℝ) * ellipticLogMinDiscr W -
@@ -1270,134 +1104,16 @@ theorem exists_integral_shortNF_model_height_le {K : Type*} [Field K] [NumberFie
     Real.log 3 + Real.log |(NumberField.discr K : ℝ)| / (2 * (n : ℝ)) +
       (L_norm + S_M) / (n : ℝ)
   let rad_real : InfinitePlace K → ℝ := fun w => Real.exp (B_scale - Real.log (M_arch w))
-  let rad_nn : InfinitePlace K → ℝ≥0 := fun w => ⟨rad_real w, (Real.exp_pos _).le⟩
-  have hrad_prod :
-      (∏ w : InfinitePlace K, (rad_real w) ^ w.mult) =
-        (3 : ℝ) ^ n * Real.sqrt |(NumberField.discr K : ℝ)| *
-          ((FractionalIdeal.absNorm (𝔘.1) : ℚ) : ℝ) := by
-    have hprod_exp :
-        (∏ w : InfinitePlace K, (rad_real w) ^ w.mult) =
-          Real.exp (∑ w : InfinitePlace K, (w.mult : ℝ) * (B_scale - Real.log (M_arch w))) := by
-      rw [Real.exp_sum]
-      refine Finset.prod_congr rfl fun w _ => ?_
-      dsimp only [rad_real]
-      rw [← Real.exp_nat_mul]
-    rw [hprod_exp]
-    have hsum_mult : (∑ w : InfinitePlace K, (w.mult : ℝ)) = (n : ℝ) := by
-      exact_mod_cast (InfinitePlace.sum_mult_eq (K := K))
-    have hsum_lin :
-        (∑ w : InfinitePlace K, (w.mult : ℝ) * (B_scale - Real.log (M_arch w))) =
-          (n : ℝ) * Real.log 3 + (1 / 2) * Real.log |(NumberField.discr K : ℝ)| + L_norm := by
-      have hexp : ∀ w : InfinitePlace K,
-          (w.mult : ℝ) * (B_scale - Real.log (M_arch w)) =
-            (w.mult : ℝ) * B_scale - (w.mult : ℝ) * Real.log (M_arch w) := fun _ => by ring
-      simp_rw [hexp]
-      rw [Finset.sum_sub_distrib, ← Finset.sum_mul, hsum_mult]
-      change (n : ℝ) * B_scale - S_M = _
-      dsimp only [B_scale]
-      field_simp [hn_rpos.ne']
-      ring
-    rw [hsum_lin, Real.exp_add, Real.exp_add]
-    have h3 : Real.exp ((n : ℝ) * Real.log 3) = (3 : ℝ) ^ n := by
-      rw [Real.exp_nat_mul, Real.exp_log (by norm_num)]
-    have hD : Real.exp ((1 / 2) * Real.log |(NumberField.discr K : ℝ)|) =
-        Real.sqrt |(NumberField.discr K : ℝ)| := by
-      rw [Real.sqrt_eq_rpow, Real.rpow_def_of_pos hdiscr_pos]; ring_nf
-    rw [h3, hD, absNorm_prod_primeUnitIdeal_zpow]
-  have hmink_lt :
-      mixedEmbedding.minkowskiBound K 𝔘 < volume (mixedEmbedding.convexBodyLT K rad_nn) := by
-    have hId_pos : 0 < ((FractionalIdeal.absNorm 𝔘.1 : ℚ) : ℝ) := by
-      rw [absNorm_prod_primeUnitIdeal_zpow]; exact Real.exp_pos _
-    have hlhs_le :
-        mixedEmbedding.minkowskiBound K 𝔘 ≤
-          ENNReal.ofReal
-            ((2 : ℝ) ^ n * Real.sqrt |(NumberField.discr K : ℝ)| *
-              ((FractionalIdeal.absNorm 𝔘.1 : ℚ) : ℝ)) := by
-      dsimp only [mixedEmbedding.minkowskiBound]
-      rw [mixedEmbedding.volume_fundamentalDomain_fractionalIdealLatticeBasis,
-        mixedEmbedding.volume_fundamentalDomain_latticeBasis]
-      have hfin_dim : Module.finrank ℝ (mixedEmbedding.mixedSpace K) = n :=
-        mixedEmbedding.finrank K
-      have hinv_le : ((2 : ℝ≥0∞)⁻¹ ^ InfinitePlace.nrComplexPlaces K) ≤ 1 :=
-        pow_le_one₀ (by positivity) (ENNReal.inv_le_one.mpr (by norm_num))
-      have hsq :
-          (↑(NNReal.sqrt ‖NumberField.discr K‖₊) : ℝ≥0∞) =
-            ENNReal.ofReal (Real.sqrt |(NumberField.discr K : ℝ)|) := by
-        rw [← ENNReal.ofReal_coe_nnreal, Real.coe_sqrt, coe_nnnorm, Int.norm_eq_abs]
-      have hpow2 : ((2 : ℝ≥0∞) ^ Module.finrank ℝ (mixedEmbedding.mixedSpace K)) =
-          ENNReal.ofReal ((2 : ℝ) ^ n) := by
-        rw [hfin_dim, ENNReal.ofReal_pow (by norm_num), ENNReal.ofReal_ofNat]
-      calc
-        ENNReal.ofReal ↑(FractionalIdeal.absNorm 𝔘.1) *
-            ((2 : ℝ≥0∞)⁻¹ ^ InfinitePlace.nrComplexPlaces K * ↑(NNReal.sqrt ‖NumberField.discr K‖₊)) *
-            (2 : ℝ≥0∞) ^ Module.finrank ℝ (mixedEmbedding.mixedSpace K)
-          ≤ ENNReal.ofReal ↑(FractionalIdeal.absNorm 𝔘.1) *
-              (1 * ENNReal.ofReal (Real.sqrt |(NumberField.discr K : ℝ)|)) *
-              ENNReal.ofReal ((2 : ℝ) ^ n) := by
-            rw [hsq, hpow2]; gcongr
-        _ = ENNReal.ofReal
-              ((2 : ℝ) ^ n * Real.sqrt |(NumberField.discr K : ℝ)| *
-                ((FractionalIdeal.absNorm 𝔘.1 : ℚ) : ℝ)) := by
-            rw [one_mul, ← ENNReal.ofReal_mul hId_pos.le,
-              ← ENNReal.ofReal_mul (mul_nonneg hId_pos.le (Real.sqrt_nonneg _))]
-            congr 1; ring
-    have hrhs_ge :
-        ENNReal.ofReal
-          ((3 : ℝ) ^ n * Real.sqrt |(NumberField.discr K : ℝ)| *
-            ((FractionalIdeal.absNorm 𝔘.1 : ℚ) : ℝ)) ≤
-          volume (mixedEmbedding.convexBodyLT K rad_nn) := by
-      rw [mixedEmbedding.convexBodyLT_volume]
-      have hfac : (1 : ℝ≥0∞) ≤ ↑(mixedEmbedding.convexBodyLTFactor K) := by
-        exact_mod_cast mixedEmbedding.one_le_convexBodyLTFactor K
-      have hprod_nn :
-          ((∏ w : InfinitePlace K, (rad_nn w) ^ w.mult : ℝ≥0) : ℝ≥0∞) =
-            ENNReal.ofReal
-              ((3 : ℝ) ^ n * Real.sqrt |(NumberField.discr K : ℝ)| *
-                ((FractionalIdeal.absNorm 𝔘.1 : ℚ) : ℝ)) := by
-        rw [← ENNReal.ofReal_coe_nnreal]; congr 1; push_cast; exact hrad_prod
-      rw [hprod_nn]
-      calc
-        ENNReal.ofReal
-            ((3 : ℝ) ^ n * Real.sqrt |(NumberField.discr K : ℝ)| *
-              ((FractionalIdeal.absNorm 𝔘.1 : ℚ) : ℝ))
-          = 1 * ENNReal.ofReal
-              ((3 : ℝ) ^ n * Real.sqrt |(NumberField.discr K : ℝ)| *
-                ((FractionalIdeal.absNorm 𝔘.1 : ℚ) : ℝ)) := (one_mul _).symm
-        _ ≤ ↑(mixedEmbedding.convexBodyLTFactor K) *
-              ENNReal.ofReal
-                ((3 : ℝ) ^ n * Real.sqrt |(NumberField.discr K : ℝ)| *
-                  ((FractionalIdeal.absNorm 𝔘.1 : ℚ) : ℝ)) := by gcongr
-    have h2lt3 : (2 : ℝ) ^ n < (3 : ℝ) ^ n :=
-      pow_lt_pow_left₀ (by norm_num) (by norm_num) hn_pos.ne'
-    have hstrict :
-        (2 : ℝ) ^ n * Real.sqrt |(NumberField.discr K : ℝ)| *
-            ((FractionalIdeal.absNorm 𝔘.1 : ℚ) : ℝ) <
-          (3 : ℝ) ^ n * Real.sqrt |(NumberField.discr K : ℝ)| *
-            ((FractionalIdeal.absNorm 𝔘.1 : ℚ) : ℝ) := by
-      have hpos : 0 < Real.sqrt |(NumberField.discr K : ℝ)| *
-          ((FractionalIdeal.absNorm 𝔘.1 : ℚ) : ℝ) :=
-        mul_pos (Real.sqrt_pos.mpr hdiscr_pos) hId_pos
-      nlinarith
-    exact (hlhs_le.trans_lt
-      ((ENNReal.ofReal_lt_ofReal_iff (by positivity)).mpr hstrict)).trans_le hrhs_ge
-  obtain ⟨u, hu_mem, hu_ne, hu_arch⟩ :=
-    mixedEmbedding.exists_ne_zero_mem_ideal_lt K 𝔘 hmink_lt
+  obtain ⟨u, hu_ne, hu_in, hu_out, hu_arch⟩ :=
+    TruthMines.Core.exists_minkowski_fractionalIdeal_generator S_W m_exp M_arch hM_pos
   -- 5. Verify `W' = shortModelOfScale W u` is `𝓞 K`-integral and bound `h_K(W'.a₄), h_K(W'.a₆)`
   let W' : WeierstrassCurve K := shortModelOfScale W u
   let C : WeierstrassCurve.VariableChange K := varChangeToShortScale W hu_ne
-  have hord_u : ∀ v : FinitePlace K, -m_exp v ≤ ordPlace v u := by
-    intro v
-    have hle_sp : FractionalIdeal.spanSingleton (𝓞 K)⁰ u ≤ 𝔘.1 :=
-      FractionalIdeal.spanSingleton_le_iff_mem.mpr hu_mem
-    have hcnt := FractionalIdeal.count_mono K v.maximalIdeal
-      (FractionalIdeal.spanSingleton_ne_zero_iff.mpr hu_ne) hle_sp
-    rw [count_prod_primeUnitIdeal_zpow] at hcnt
-    change (if v ∈ S_W then -m_exp v else 0) ≤ ordPlace v u at hcnt
+  have hord_u : ∀ v : FinitePlace K, -m_exp v ≤ ordPlace v u := fun v => by
     by_cases hv : v ∈ S_W
-    · simpa [hv] using hcnt
-    · simp only [hv, ↓reduceIte] at hcnt
-      rw [hm_zero_outside v hv, neg_zero]
-      exact hcnt
+    · exact hu_in v hv
+    · rw [hm_zero_outside v hv, neg_zero]
+      exact hu_out v hv
   have ha4_fin : ∀ v : FinitePlace K, v W'.a₄ ≤ 1 := by
     intro v
     dsimp only [W', shortModelOfScale]

@@ -8,7 +8,7 @@ public import TruthMines.Core.NumberTheory.Transcendence.Shared.PolyAction.Basic
 import Mathlib.Combinatorics.Nullstellensatz
 import TruthMines.Core.NumberTheory.Transcendence.PolyAction.Span
 import TruthMines.Core.NumberTheory.Transcendence.Shared.Rank
-import TruthMines.Core.NumberTheory.Transcendence.Arith.AlgHeight.Mv
+import TruthMines.Core.NumberTheory.Arith.AlgHeight.Mv
 import TruthMines.Core.NumberTheory.Transcendence.Exponential.RR.FieldSpanningCost
 
 /-!
@@ -77,7 +77,7 @@ lemma specialize_evalMat {K : Type*} [Field K] [CharZero K]
       refine (totalDegree_monoEval_le (deg i) _).trans ?_
       rw [mul_one]
       exact (idx j).le
-    exact_mod_cast TruthMines.Core.NumberTheory.Transcendence.Arith.cast_totalDegree_det_le entry
+    exact_mod_cast TruthMines.Core.NumberTheory.Arith.cast_totalDegree_det_le entry
   have ev (x : ι × κ → K) :
       eval x f = (evalMat idx fun i t => ∑ j, A i j * x (t, j)).det := by
     unfold f

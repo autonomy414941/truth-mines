@@ -12,7 +12,7 @@ import TruthMines.Core.NumberTheory.ABC.Assembly.Split
 import TruthMines.Core.NumberTheory.ABC.Polar
 import TruthMines.Core.NumberTheory.ABC.Decoder.Main
 import TruthMines.Core.NumberTheory.ABC.Transport.Good
-import TruthMines.Core.NumberTheory.Transcendence.Arith.Scl
+import TruthMines.Core.NumberTheory.Arith.Scl
 
 noncomputable section
 

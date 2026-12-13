@@ -3,7 +3,7 @@ import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
 import Mathlib.Combinatorics.SimpleGraph.Prod
 import Mathlib.Data.Fintype.Card
 import Mathlib.Data.Fintype.Powerset
-import TruthMines.WellCoveredCartesianSquares.Classification
+import TruthMines.Core.WellCoveredGraphs
 
 /-!
 # Well-covered prisms of triangle-free graphs
@@ -30,7 +30,15 @@ statements and the lemma numbers below are the ones used there.
 
 namespace TruthMines.WellCoveredPrisms
 
-open TruthMines.WellCoveredCartesianSquares
+open TruthMines.WellCoveredGraphs
+
+export TruthMines.WellCoveredGraphs (
+  IsIsolatable Isolates isIsolatable_iff not_isWellCovered_of_leaves
+)
+
+namespace Isolates
+export TruthMines.WellCoveredGraphs.Isolates (not_mem not_adj ne dom)
+end Isolates
 
 variable {V : Type*}
 
@@ -42,79 +50,7 @@ theorem prism_adj {G : SimpleGraph V} {a b : V} {i j : Bool} :
     (prism G).Adj (a, i) (b, j) ↔ G.Adj a b ∧ i = j ∨ i ≠ j ∧ a = b := by
   rw [SimpleGraph.boxProd_adj, SimpleGraph.top_adj]
 
-/-- `x` is an isolatable vertex of `G`: some independent set `J` has `V \ N[J] = {x}`. -/
-def IsIsolatable (G : SimpleGraph V) (x : V) : Prop :=
-  ∃ J : Set V, G.IsIndepSet J ∧ {v | v ∉ J ∧ ∀ u ∈ J, ¬G.Adj v u} = {x}
-
-/-- `J` is an isolating set of `x`: `J` is independent, and the vertices in `J` or with a neighbour
-in `J` are exactly the vertices other than `x`. -/
-def Isolates (G : SimpleGraph V) (x : V) (J : Set V) : Prop :=
-  (∀ a ∈ J, ∀ b ∈ J, ¬G.Adj a b) ∧ ∀ v, (v ∈ J ∨ ∃ u ∈ J, G.Adj v u) ↔ v ≠ x
-
-theorem isIsolatable_iff {G : SimpleGraph V} {x : V} :
-    IsIsolatable G x ↔ ∃ J, Isolates G x J := by
-  constructor
-  · rintro ⟨J, hJ, hx⟩
-    refine ⟨J, fun a ha b hb hab => hJ ha hb (G.ne_of_adj hab) hab, fun v => ?_⟩
-    have hv : (v ∉ J ∧ ∀ u ∈ J, ¬G.Adj v u) ↔ v = x := by
-      have := Set.ext_iff.mp hx v
-      simpa using this
-    constructor
-    · rintro (h | ⟨u, hu, hvu⟩) hvx
-      · exact (hv.mpr hvx).1 h
-      · exact (hv.mpr hvx).2 u hu hvu
-    · intro hvx
-      by_contra hno
-      exact hvx (hv.mp ⟨fun h => hno (Or.inl h), fun u hu hvu => hno (Or.inr ⟨u, hu, hvu⟩)⟩)
-  · rintro ⟨J, hJ, hx⟩
-    refine ⟨J, fun a ha b hb _ hab => hJ a ha b hb hab, ?_⟩
-    ext v
-    simp only [Set.mem_ofPred_eq, Set.mem_singleton_iff]
-    constructor
-    · rintro ⟨h1, h2⟩
-      by_contra hvx
-      rcases (hx v).mpr hvx with h | ⟨u, hu, hvu⟩
-      · exact h1 h
-      · exact h2 u hu hvu
-    · rintro rfl
-      exact ⟨fun h => (hx v).mp (Or.inl h) rfl, fun u hu hvu => (hx v).mp (Or.inr ⟨u, hu, hvu⟩) rfl⟩
-
 section Certificates
-
-/-- Lemma 1 for a set of vertices: `S ∪ {p}` is independent, `q₁` and `q₂` are distinct
-nonadjacent neighbours of `p`, and every other neighbour of `q₁` or `q₂` has a neighbour in
-`S`. -/
-theorem not_isWellCovered_of_leaves {W : Type*} [Fintype W] {H : SimpleGraph W} (S : Set W)
-    (hS : ∀ a ∈ S, ∀ b ∈ S, ¬H.Adj a b) {p q₁ q₂ : W} (hpS : ∀ s ∈ S, ¬H.Adj p s)
-    (hq : q₁ ≠ q₂) (hqq : ¬H.Adj q₁ q₂) (hpq₁ : H.Adj p q₁) (hpq₂ : H.Adj p q₂)
-    (hcov₁ : ∀ n, H.Adj q₁ n → n = p ∨ ∃ b ∈ S, H.Adj n b)
-    (hcov₂ : ∀ n, H.Adj q₂ n → n = p ∨ ∃ b ∈ S, H.Adj n b) : ¬IsWellCovered H := by
-  classical
-  intro hwc
-  have hmem : ∀ a, a ∈ insert p (Finset.univ.filter (· ∈ S)) ↔ a = p ∨ a ∈ S := by
-    intro a
-    simp
-  refine not_wellCoveredIn_of_swap (U := Finset.univ)
-    (B := insert p (Finset.univ.filter (· ∈ S))) (Finset.subset_univ _) ?_
-    (Finset.mem_insert_self _ _) (Finset.mem_univ _) (Finset.mem_univ _) hq hqq hpq₁ hpq₂ ?_ ?_
-    (wellCoveredIn_univ_iff.mpr hwc)
-  · intro a ha b hb hab
-    rcases (hmem a).mp ha with ha | ha <;> rcases (hmem b).mp hb with hb | hb
-    · rw [ha, hb] at hab
-      exact H.irrefl hab
-    · rw [ha] at hab
-      exact hpS b hb hab
-    · rw [hb] at hab
-      exact hpS a ha hab.symm
-    · exact hS a ha b hb hab
-  · intro n _ hn
-    rcases hcov₁ n hn with h | ⟨b, hb, hnb⟩
-    · exact Or.inl h
-    · exact Or.inr ⟨b, (hmem b).mpr (Or.inr hb), hnb⟩
-  · intro n _ hn
-    rcases hcov₂ n hn with h | ⟨b, hb, hnb⟩
-    · exact Or.inl h
-    · exact Or.inr ⟨b, (hmem b).mpr (Or.inr hb), hnb⟩
 
 variable {G : SimpleGraph V}
 
@@ -312,31 +248,15 @@ def swap (G : SimpleGraph V) (x : V) (Q J : Set V) : Set V :=
   {v | v ∈ Q ∨ Remote G x Q v ∧ (v ∉ J ∨ ∀ b, Remote G x Q b → b ∉ J → ¬G.Adj v b)}
 
 omit [Fintype V] in
-theorem Isolates.not_mem {x : V} {J : Set V} (hJ : Isolates G x J) : x ∉ J :=
-  fun h => (hJ.2 x).mp (Or.inl h) rfl
-
-omit [Fintype V] in
-theorem Isolates.not_adj {x u : V} {J : Set V} (hJ : Isolates G x J) (hu : u ∈ J) : ¬G.Adj x u :=
-  fun h => (hJ.2 x).mp (Or.inr ⟨u, hu, h⟩) rfl
-
-omit [Fintype V] in
-theorem Isolates.ne {x u : V} {J : Set V} (hJ : Isolates G x J) (hu : u ∈ J) : u ≠ x := by
-  intro h
-  rw [h] at hu
-  exact hJ.not_mem hu
-
-omit [Fintype V] in
-theorem Isolates.dom {x v : V} {J : Set V} (hJ : Isolates G x J) (hv : v ≠ x) :
-    v ∈ J ∨ ∃ u ∈ J, G.Adj v u :=
-  (hJ.2 v).mpr hv
-
-omit [Fintype V] in
 /-- Every neighbour of `x` has a neighbour in the near part of an isolating set. -/
-theorem Isolates.exists_near {x y : V} {J : Set V} (hJ : Isolates G x J) (hy : G.Adj x y) :
+theorem _root_.TruthMines.WellCoveredGraphs.Isolates.exists_near
+    {x y : V} {J : Set V} (hJ : Isolates G x J) (hy : G.Adj x y) :
     ∃ t ∈ near G x J, G.Adj y t := by
   rcases hJ.dom (G.ne_of_adj hy).symm with h | ⟨t, ht, hyt⟩
   · exact absurd hy (hJ.not_adj h)
   · exact ⟨t, ⟨ht, y, hy, hyt⟩, hyt⟩
+
+alias Isolates.exists_near := _root_.TruthMines.WellCoveredGraphs.Isolates.exists_near
 
 omit [Fintype V] in
 theorem mem_near_of_not_mem_far {x t : V} {J : Set V} (ht : t ∈ J) (h : t ∉ far G x J) :

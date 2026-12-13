@@ -10,7 +10,7 @@ namespace TruthMines.Core.NumberTheory.Vojta.Unbounded.LinearForms.ProbePlan
 
 open Fintype (card)
 open Filter
-open TruthMines.Core.NumberTheory.Transcendence.Arith Gauge
+open TruthMines.Core.NumberTheory.Arith Gauge
 open Encode
 
 public theorem savingsBound : SavingsBound := by

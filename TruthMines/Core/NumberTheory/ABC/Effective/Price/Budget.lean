@@ -7,7 +7,7 @@ public import TruthMines.Core.NumberTheory.ABC.Effective.Params
 public import TruthMines.Core.NumberTheory.ABC.Cost.FinalNumbers
 import TruthMines.Core.NumberTheory.ABC.Effective.Bounds
 import TruthMines.Core.NumberTheory.ABC.Effective.Primes
-import TruthMines.Core.NumberTheory.Transcendence.Arith.Scl
+import TruthMines.Core.NumberTheory.Arith.Scl
 import TruthMines.Core.NumberTheory.ABC.ScaleLogs
 
 namespace TruthMines.Core.NumberTheory.ABC.Effective.Price

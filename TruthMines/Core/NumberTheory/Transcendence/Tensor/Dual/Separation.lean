@@ -2,7 +2,7 @@
 -- Adapted from openai/math (commit 0a7d702b) for TruthMines.Core.
 module
 
-public import TruthMines.Core.NumberTheory.Transcendence.Arith.Geometry.Transfer
+public import TruthMines.Core.NumberTheory.Arith.Geometry.Transfer
 public import TruthMines.Core.NumberTheory.Transcendence.Basic
 import Mathlib.NumberTheory.NumberField.House
 

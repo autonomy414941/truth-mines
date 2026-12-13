@@ -3,12 +3,12 @@
 -- Modified for Truth Mines. Import the consolidated definitions.
 module
 
-public import TruthMines.Core.NumberTheory.Transcendence.Arith.Gauge.NF
+public import TruthMines.Core.NumberTheory.Arith.Gauge.NF
 public import Mathlib.NumberTheory.NumberField.Discriminant.Basic
-import TruthMines.Core.NumberTheory.Transcendence.Arith.Geometry.Count
-import TruthMines.Core.NumberTheory.Transcendence.Arith.Geometry.Hermite
-import TruthMines.Core.NumberTheory.Transcendence.Arith.Local.Basic
-import TruthMines.Core.NumberTheory.Transcendence.Arith.Place.Padic
+import TruthMines.Core.NumberTheory.Arith.Geometry.Count
+import TruthMines.Core.NumberTheory.Arith.Geometry.Hermite
+import TruthMines.Core.NumberTheory.Arith.Local.Basic
+import TruthMines.Core.NumberTheory.Arith.Place.Padic
 import Mathlib.NumberTheory.NumberField.Discriminant.Different
 
 /-!

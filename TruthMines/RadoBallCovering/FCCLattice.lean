@@ -1,9 +1,7 @@
 import Mathlib.Analysis.InnerProductSpace.PiL2
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
-import TruthMines.RadoDiskCovering.Defs
-import TruthMines.RadoDiskCovering.VoronoiShell
-import TruthMines.RadoDiskCovering.LatticeCounting
+import TruthMines.Core.RadoBallCovering
 import TruthMines.RadoBallCovering.Defs
 import TruthMines.RadoBallCovering.QuaternionRotation
 
@@ -29,7 +27,7 @@ set_option autoImplicit false
 namespace TruthMines.RadoBallCovering
 
 open MeasureTheory Set Finset
-open TruthMines.RadoDiskCovering
+open TruthMines.RadoCovering
   (unionClosedBalls unionOpenBalls voronoiCell mem_voronoiCell_iff dist_le_of_mem_voronoiCell
     measurableSet_voronoiCell pairwise_disjoint_voronoiCell iUnion_voronoiCell_eq
     volume_outerShell_le intVec intVec_apply)
@@ -557,7 +555,7 @@ theorem sum_lintegral_voronoi_capPenalty_le {n : ℕ} {s : ℝ} (hs3 : 3 < s) (h
           ENNReal.ofReal (capPenaltyDeriv s r) * ENNReal.ofReal (1 - r ^ 3)) *
           volume (unionClosedBalls X 1) := by
           rw [lintegral_mul_const']
-          exact (TruthMines.RadoDiskCovering.volume_unionClosedBalls_lt_top X 1).ne
+          exact (TruthMines.RadoCovering.volume_unionClosedBalls_lt_top X 1).ne
     _ = ENNReal.ofReal (shellPenaltyIntegral s) * volume (unionClosedBalls X 1) := by
           rw [lintegral_capPenaltyDeriv_mul_shell hs3 hs4 hs10]
 

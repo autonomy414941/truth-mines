@@ -4,7 +4,7 @@
 module
 
 public import TruthMines.Core.NumberTheory.Transcendence.Schanuel.TensorHeight.Plane
-import TruthMines.Core.NumberTheory.Transcendence.Arith.Geometry.Transference
+import TruthMines.Core.NumberTheory.Arith.Geometry.Transference
 import TruthMines.Core.NumberTheory.Transcendence.Schanuel.TensorPrice.Square
 import TruthMines.Core.NumberTheory.Transcendence.Schanuel.TensorHeight.Existence
 import TruthMines.Core.NumberTheory.Transcendence.Schanuel.Cube.Amplification

@@ -16,15 +16,8 @@ noncomputable section
 namespace TruthMines.NikodymNeighborhoods
 
 lemma bracket (N : ℕ) {δ : ℝ} (hd : 0 < δ) (h : δ < dyad N) :
-    ∃ n ≥ N, dyad (n+1) ≤ δ ∧ δ < dyad n := by
-  have H := ((tendsto_nhdsWithin_iff.mp dyad_tendsto).1.eventually_le_const hd).exists
-  have hu := Nat.find_spec H
-  have hN : N < Nat.find H := by
-    by_contra! hle
-    exact h.not_ge ((dyad_strict.antitone hle).trans hu)
-  obtain ⟨n,hn⟩ := Nat.exists_eq_succ_of_ne_zero (show Nat.find H ≠ 0 by omega)
-  rw [hn] at hu
-  exact ⟨n,by omega,hu,lt_of_not_ge (Nat.find_min H (m := n) (by omega))⟩
+    ∃ n ≥ N, dyad (n+1) ≤ δ ∧ δ < dyad n :=
+  scale_bracket dyad_strict dyad_tendsto N hd h
 
 lemma between_scales {z : Plane → ℝ} {ε δ R : ℝ} {n : ℕ} (hR : 0 < R)
     (hn : 1 ≤ n) (h : dyad (n+1) ≤ δ) (h' : δ < dyad n)

@@ -22,7 +22,7 @@ namespace TruthMines.Core.NumberTheory.Vojta.Unbounded.LinearForms.ProbePlan.Enc
 
 open Fintype (card)
 open Real NumberField MvPolynomial
-open TruthMines.Core.NumberTheory.Transcendence.Arith Gauge
+open TruthMines.Core.NumberTheory.Arith Gauge
 open TruthMines.Core.NumberTheory.ABC.Rational.Probes.Digits
 
 variable {α β γ τ K : Type} [Fintype τ] {E k : ℕ}

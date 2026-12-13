@@ -8,7 +8,7 @@ public import TruthMines.Core.NumberTheory.Vojta.Unbounded.RamificationMean
 public import TruthMines.Core.NumberTheory.Transcendence.Shared.MvPolynomial.Norm
 public import TruthMines.Core.NumberTheory.Transcendence.Shared.MvPolynomial.Hasse
 public import TruthMines.Core.NumberTheory.Vojta.Unbounded.LinearForms.Encoding.SmallQuotient
-import TruthMines.Core.NumberTheory.Transcendence.Arith.Scl
+import TruthMines.Core.NumberTheory.Arith.Scl
 
 @[expose] public section
 

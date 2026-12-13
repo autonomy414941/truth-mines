@@ -5,11 +5,11 @@
 module
 
 public import Mathlib.NumberTheory.NumberField.Discriminant.Basic
-public import TruthMines.Core.NumberTheory.Transcendence.Arith.AlgHeight.Defs
-public import TruthMines.Core.NumberTheory.Transcendence.Arith.Place.Defs
-public import TruthMines.Core.NumberTheory.Transcendence.Arith.Place.Value
-import TruthMines.Core.NumberTheory.Transcendence.Arith.Place.Product
-import TruthMines.Core.NumberTheory.Transcendence.Arith.Place.Approx
+public import TruthMines.Core.NumberTheory.Arith.AlgHeight.Defs
+public import TruthMines.Core.NumberTheory.Arith.Place.Defs
+public import TruthMines.Core.NumberTheory.Arith.Place.Value
+import TruthMines.Core.NumberTheory.Arith.Place.Product
+import TruthMines.Core.NumberTheory.Arith.Place.Approx
 import Mathlib.NumberTheory.NumberField.Discriminant.Different
 
 /-!
@@ -25,7 +25,7 @@ noncomputable section
 
 namespace TruthMines.Core.NumberTheory.Vojta.Geometry.ArithmeticJacobian
 
-open TruthMines.Core.NumberTheory.Transcendence.Arith
+open TruthMines.Core.NumberTheory.Arith
 
 def step {K : Type} [Field K] [NumberField K] : Place K → ℝ
   | .fin v => Real.log (v.resPrime.val : ℝ) / v.e
@@ -52,7 +52,7 @@ noncomputable section
 
 namespace TruthMines.Core.NumberTheory.Vojta.Geometry.ArithmeticJacobian
 
-open TruthMines.Core.NumberTheory.Transcendence.Arith Filter Function Module
+open TruthMines.Core.NumberTheory.Arith Filter Function Module
 
 variable {K : Type} [Field K] [NumberField K]
 

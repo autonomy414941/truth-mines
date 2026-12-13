@@ -2,7 +2,7 @@
 -- The endpoint height calculation adapts openai/math (commit 0a7d702b),
 -- Vojta.Unbounded.LinearForms.JointRadicalBound, for rational clusters.
 import TruthMines.AbcCounting.Local
-import TruthMines.Core.NumberTheory.Transcendence.Arith.AlgHeight.Operations
+import TruthMines.Core.NumberTheory.Arith.AlgHeight.Operations
 import TruthMines.Core.NumberTheory.Vojta.Unbounded.LinearForms.UniformBound
 
 /-!
@@ -14,8 +14,8 @@ The augmented tuple has height at most a fixed multiple of the
 largest log denominator plus a constant.
 -/
 
-open Real TruthMines.Core.NumberTheory ABC.Effective Transcendence.Arith
-open Transcendence.Arith.Gauge hiding height
+open Real TruthMines.Core.NumberTheory ABC.Effective Arith
+open Arith.Gauge hiding height
 open Vojta.Unbounded.LinearForms Finset
 
 noncomputable section

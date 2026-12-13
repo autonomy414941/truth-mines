@@ -1,4 +1,5 @@
 import TruthMines.Core.BesselIntervalSoundness
+import TruthMines.Core.SphericalBesselHorner
 import TruthMines.UnitDistanceDensity21D.SpectralDual
 import TruthMines.UnitDistanceDensity21D.IntervalChecker
 
@@ -208,156 +209,34 @@ theorem abs_cos_sub_series3_le (x : ℝ) :
 
 /-! ## Section 4: Nested-Ratio Horner Decomposition and 110-Term Truncation on `[0, 60]` -/
 
-private theorem sphericalOmegaCoeff_step_even (d m : Nat) (hd : 1 ≤ d) (y : ℝ) :
-    sphericalOmegaCoeff d (2 * m) * y ^ (4 * m) *
-      (((y ^ 2 / 2) ^ 2) /
-        (((2 * m + 1) * (2 * m + 2) * (4 * m + d) * (4 * m + 2 + d) : Nat) : ℝ)) =
-    sphericalOmegaCoeff d (2 * (m + 1)) * y ^ (4 * (m + 1)) := by
-  have h1 : 2 * (m + 1) = (2 * m + 1) + 1 := by omega
-  conv_rhs => rw [h1, sphericalOmegaCoeff, sphericalOmegaCoeff]
-  have hden1 : ((2 * (2 * m + 1) + 2 : Nat) : ℝ) ≠ 0 := by positivity
-  have hden2 : ((2 * (2 * m + 1) + d : Nat) : ℝ) ≠ 0 := by
-    have : 1 ≤ 2 * (2 * m + 1) + d := by omega
-    positivity
-  have hden3 : ((2 * (2 * m) + 2 : Nat) : ℝ) ≠ 0 := by positivity
-  have hden4 : ((2 * (2 * m) + d : Nat) : ℝ) ≠ 0 := by
-    have : 1 ≤ 2 * (2 * m) + d := by omega
-    positivity
-  have hden_big : (((2 * m + 1) * (2 * m + 2) * (4 * m + d) * (4 * m + 2 + d) : Nat) : ℝ) ≠ 0 := by
-    have hp : 0 < (2 * m + 1) * (2 * m + 2) * (4 * m + d) * (4 * m + 2 + d) :=
-      Nat.mul_pos (Nat.mul_pos (Nat.mul_pos (by omega) (by omega)) (by omega)) (by omega)
-    exact Nat.cast_ne_zero.mpr hp.ne'
-  have hpow : y ^ (4 * (m + 1)) = y ^ (4 * m) * y ^ 4 := by ring
-  rw [hpow]
-  field_simp [hden1, hden2, hden3, hden4, hden_big]
-  push_cast
-  ring
+private theorem omEvenDensFrom_eq_core (d : Nat) :
+    ∀ (m n : Nat), omEvenDensFrom d m n = TruthMines.Core.SphericalBesselChecker.omEvenDensFrom d m n
+  | _, 0 => rfl
+  | m, n + 1 => by
+    simp only [omEvenDensFrom, TruthMines.Core.SphericalBesselChecker.omEvenDensFrom,
+      nat_mul_def, nat_add_def, omEvenDensFrom_eq_core d (m + 1) n]
 
-private theorem sphericalOmegaCoeff_step_odd (d m : Nat) (hd : 1 ≤ d) (y : ℝ) :
-    sphericalOmegaCoeff d (2 * m + 1) * y ^ (4 * m + 2) *
-      (((y ^ 2 / 2) ^ 2) /
-        (((2 * m + 2) * (2 * m + 3) * (4 * m + 2 + d) * (4 * m + 4 + d) : Nat) : ℝ)) =
-    sphericalOmegaCoeff d (2 * (m + 1) + 1) * y ^ (4 * (m + 1) + 2) := by
-  have h1 : 2 * (m + 1) + 1 = (2 * m + 2) + 1 := by omega
-  have h2 : 2 * m + 2 = (2 * m + 1) + 1 := by omega
-  conv_rhs => rw [h1, sphericalOmegaCoeff, h2, sphericalOmegaCoeff]
-  have hden1 : ((2 * (2 * m + 1 + 1) + 2 : Nat) : ℝ) ≠ 0 := by positivity
-  have hden2 : ((2 * (2 * m + 1 + 1) + d : Nat) : ℝ) ≠ 0 := by
-    have : 1 ≤ 2 * (2 * m + 1 + 1) + d := by omega
-    positivity
-  have hden3 : ((2 * (2 * m + 1) + 2 : Nat) : ℝ) ≠ 0 := by positivity
-  have hden4 : ((2 * (2 * m + 1) + d : Nat) : ℝ) ≠ 0 := by
-    have : 1 ≤ 2 * (2 * m + 1) + d := by omega
-    positivity
-  have hden_big : (((2 * m + 2) * (2 * m + 3) * (4 * m + 2 + d) * (4 * m + 4 + d) : Nat) : ℝ) ≠ 0 := by
-    have hp : 0 < (2 * m + 2) * (2 * m + 3) * (4 * m + 2 + d) * (4 * m + 4 + d) :=
-      Nat.mul_pos (Nat.mul_pos (Nat.mul_pos (by omega) (by omega)) (by omega)) (by omega)
-    exact Nat.cast_ne_zero.mpr hp.ne'
-  have hpow : y ^ (4 * (m + 1) + 2) = y ^ (4 * m + 2) * y ^ 4 := by ring
-  rw [hpow]
-  field_simp [hden1, hden2, hden3, hden4, hden_big]
-  push_cast
-  ring
-
-private theorem evenOddHornerFrom_eq_sum (d : Nat) (hd : 1 ≤ d) (y : ℝ) :
-    ∀ (N m : Nat),
-      sphericalOmegaCoeff d (2 * m) * y ^ (4 * m) *
-          realPosHorner ((y ^ 2 / 2) ^ 2) (omEvenDensFrom d m N) -
-        sphericalOmegaCoeff d (2 * m + 1) * y ^ (4 * m + 2) *
-          realPosHorner ((y ^ 2 / 2) ^ 2) (omOddDensFrom d m N) =
-      ∑ j ∈ Finset.range (2 * N + 2),
-        (-1 : ℝ) ^ (2 * m + j) * sphericalOmegaCoeff d (2 * m + j) * y ^ (2 * (2 * m + j))
-  | 0, m => by
-    simp only [omEvenDensFrom, omOddDensFrom, realPosHorner, mul_one,
-      Nat.mul_zero, Finset.sum_range_succ, Finset.range_zero, Finset.sum_empty,
-      add_zero, zero_add]
-    have hneg_ev : (-1 : ℝ) ^ (2 * m) = 1 := Even.neg_one_pow ⟨m, by omega⟩
-    have hneg_od : (-1 : ℝ) ^ (2 * m + 1) = -1 := Odd.neg_one_pow ⟨m, rfl⟩
-    have hp0 : 2 * (2 * m) = 4 * m := by omega
-    have hp1 : 2 * (2 * m + 1) = 4 * m + 2 := by omega
-    rw [hneg_ev, hneg_od, hp0, hp1]; ring
-  | N + 1, m => by
-    simp only [omEvenDensFrom, omOddDensFrom, realPosHorner, nat_mul_def, nat_add_def]
-    have hstepE := sphericalOmegaCoeff_step_even d m hd y
-    have hstepO := sphericalOmegaCoeff_step_odd d m hd y
-    have ih := evenOddHornerFrom_eq_sum d hd y N (m + 1)
-    have hexp :
-        sphericalOmegaCoeff d (2 * m) * y ^ (4 * m) *
-          (1 + ((y ^ 2 / 2) ^ 2 /
-            (((2 * m + 1) * (2 * m + 2) * (4 * m + d) * (4 * m + 2 + d) : Nat) : ℝ)) *
-            realPosHorner ((y ^ 2 / 2) ^ 2) (omEvenDensFrom d (m + 1) N)) -
-        sphericalOmegaCoeff d (2 * m + 1) * y ^ (4 * m + 2) *
-          (1 + ((y ^ 2 / 2) ^ 2 /
-            (((2 * m + 2) * (2 * m + 3) * (4 * m + 2 + d) * (4 * m + 4 + d) : Nat) : ℝ)) *
-            realPosHorner ((y ^ 2 / 2) ^ 2) (omOddDensFrom d (m + 1) N)) =
-        (sphericalOmegaCoeff d (2 * m) * y ^ (4 * m) -
-          sphericalOmegaCoeff d (2 * m + 1) * y ^ (4 * m + 2)) +
-        (sphericalOmegaCoeff d (2 * (m + 1)) * y ^ (4 * (m + 1)) *
-          realPosHorner ((y ^ 2 / 2) ^ 2) (omEvenDensFrom d (m + 1) N) -
-        sphericalOmegaCoeff d (2 * (m + 1) + 1) * y ^ (4 * (m + 1) + 2) *
-          realPosHorner ((y ^ 2 / 2) ^ 2) (omOddDensFrom d (m + 1) N)) := by
-      calc _
-        _ = (sphericalOmegaCoeff d (2 * m) * y ^ (4 * m) -
-              sphericalOmegaCoeff d (2 * m + 1) * y ^ (4 * m + 2)) +
-            ((sphericalOmegaCoeff d (2 * m) * y ^ (4 * m) *
-                (((y ^ 2 / 2) ^ 2) /
-                  (((2 * m + 1) * (2 * m + 2) * (4 * m + d) * (4 * m + 2 + d) : Nat) : ℝ))) *
-              realPosHorner ((y ^ 2 / 2) ^ 2) (omEvenDensFrom d (m + 1) N) -
-             (sphericalOmegaCoeff d (2 * m + 1) * y ^ (4 * m + 2) *
-                (((y ^ 2 / 2) ^ 2) /
-                  (((2 * m + 2) * (2 * m + 3) * (4 * m + 2 + d) * (4 * m + 4 + d) : Nat) : ℝ))) *
-              realPosHorner ((y ^ 2 / 2) ^ 2) (omOddDensFrom d (m + 1) N)) := by ring
-        _ = _ := by rw [hstepE, hstepO]
-    rw [hexp, ih]
-    have hrng : 2 * (N + 1) + 2 = 2 + (2 * N + 2) := by omega
-    conv_rhs => rw [hrng, Finset.sum_range_add]
-    congr 1
-    · simp only [Finset.sum_range_succ, Finset.range_zero, Finset.sum_empty, zero_add, add_zero]
-      have hneg_ev : (-1 : ℝ) ^ (2 * m) = 1 := Even.neg_one_pow ⟨m, by omega⟩
-      have hneg_od : (-1 : ℝ) ^ (2 * m + 1) = -1 := Odd.neg_one_pow ⟨m, rfl⟩
-      have hp0 : 2 * (2 * m) = 4 * m := by omega
-      have hp1 : 2 * (2 * m + 1) = 4 * m + 2 := by omega
-      rw [hneg_ev, hneg_od, hp0, hp1]; ring
-    · refine Finset.sum_congr rfl fun j _ => ?_
-      have hidx : 2 * (m + 1) + j = 2 * m + (2 + j) := by omega
-      rw [hidx]
+private theorem omOddDensFrom_eq_core (d : Nat) :
+    ∀ (m n : Nat), omOddDensFrom d m n = TruthMines.Core.SphericalBesselChecker.omOddDensFrom d m n
+  | _, 0 => rfl
+  | m, n + 1 => by
+    simp only [omOddDensFrom, TruthMines.Core.SphericalBesselChecker.omOddDensFrom,
+      nat_mul_def, nat_add_def, omOddDensFrom_eq_core d (m + 1) n]
 
 theorem evenOddHorner_eq_sphericalOmegaSeries (d N : Nat) (hd : 1 ≤ d) (y : ℝ) :
     realPosHorner ((y ^ 2 / 2) ^ 2) (omEvenDensFrom d 0 N) -
       ((y ^ 2 / 2) / (d : ℝ)) * realPosHorner ((y ^ 2 / 2) ^ 2) (omOddDensFrom d 0 N) =
     sphericalOmegaSeries d (2 * N + 2) y := by
-  have h := evenOddHornerFrom_eq_sum d hd y N 0
-  simp only [Nat.mul_zero, pow_zero, sphericalOmegaCoeff, one_mul, Nat.zero_add] at h
-  unfold sphericalOmegaSeries
-  rw [← h]
-  push_cast
-  ring
+  rw [omEvenDensFrom_eq_core, omOddDensFrom_eq_core]
+  exact TruthMines.Core.SphericalBesselHorner.evenOddHorner_eq_sphericalOmegaSeries d N hd y
 
-theorem sphericalOmegaCoeff_1_eq : ∀ k : Nat,
-    sphericalOmegaCoeff 1 k = 1 / (((2 * k).factorial : Nat) : ℝ)
-  | 0 => by simp [sphericalOmegaCoeff]
-  | k + 1 => by
-    rw [sphericalOmegaCoeff, sphericalOmegaCoeff_1_eq k]
-    have hfac : (2 * (k + 1)).factorial = (2 * k + 2) * ((2 * k + 1) * (2 * k).factorial) := by
-      have : 2 * (k + 1) = (2 * k + 1) + 1 := by omega
-      rw [this, Nat.factorial_succ, Nat.factorial_succ]
-    rw [hfac, Nat.cast_mul, Nat.cast_mul]
-    field_simp
+theorem sphericalOmegaCoeff_1_eq (k : Nat) :
+    sphericalOmegaCoeff 1 k = 1 / (((2 * k).factorial : Nat) : ℝ) :=
+  TruthMines.Core.SphericalBesselHorner.sphericalOmegaCoeff_1_eq k
 
-theorem sphericalOmegaCoeff_3_eq : ∀ k : Nat,
-    sphericalOmegaCoeff 3 k = 1 / (((2 * k + 1).factorial : Nat) : ℝ)
-  | 0 => by simp [sphericalOmegaCoeff]
-  | k + 1 => by
-    rw [sphericalOmegaCoeff, sphericalOmegaCoeff_3_eq k]
-    have hfac : (2 * (k + 1) + 1).factorial =
-        (2 * k + 3) * ((2 * k + 2) * (2 * k + 1).factorial) := by
-      have : 2 * (k + 1) + 1 = (2 * k + 2) + 1 := by omega
-      rw [this, Nat.factorial_succ, Nat.factorial_succ]
-    rw [hfac, Nat.cast_mul, Nat.cast_mul]
-    have h23 : ((2 * k + 2 : Nat) : ℝ) * ((2 * k + 3 : Nat) : ℝ) =
-        ((2 * k + 3 : Nat) : ℝ) * ((2 * k + 2 : Nat) : ℝ) := by ring
-    rw [h23]
-    field_simp
+theorem sphericalOmegaCoeff_3_eq (k : Nat) :
+    sphericalOmegaCoeff 3 k = 1 / (((2 * k + 1).factorial : Nat) : ℝ) :=
+  TruthMines.Core.SphericalBesselHorner.sphericalOmegaCoeff_3_eq k
 
 private theorem sinSeq_odd_zero (m : Nat) : sinSeq (2 * m + 1) 0 = (-1 : ℝ) ^ m := by
   rcases Nat.even_or_odd' m with ⟨q, rfl | rfl⟩

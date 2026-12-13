@@ -12,7 +12,7 @@ import TruthMines.Core.NumberTheory.Vojta.Unbounded.RamificationMean
 import TruthMines.Core.NumberTheory.Vojta.Unbounded.Transfer.NegligibleFieldCost
 import TruthMines.Core.NumberTheory.Vojta.Unbounded.RadicalProperties
 import TruthMines.Core.NumberTheory.ABC.Curve.HomogeneousEvaluation
-import TruthMines.Core.NumberTheory.Transcendence.Arith.AlgHeight.Basic
+import TruthMines.Core.NumberTheory.Arith.AlgHeight.Basic
 
 noncomputable section
 
@@ -20,7 +20,7 @@ namespace TruthMines.Core.NumberTheory.Vojta.Unbounded.LinearForms
 
 open Filter NumberField MvPolynomial
 open TruthMines.Core.NumberTheory.ABC TruthMines.Core.NumberTheory.ABC.Witt TruthMines.Core.NumberTheory.Transcendence.PolyAction
-open TruthMines.Core.NumberTheory.Transcendence.Arith
+open TruthMines.Core.NumberTheory.Arith
 open Fintype (card)
 open scoped Matrix
 

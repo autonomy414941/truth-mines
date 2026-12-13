@@ -3,10 +3,10 @@
 module
 
 public import TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis.Price.Height.Amp
-public import TruthMines.Core.NumberTheory.Transcendence.Arith.Gauge.NF
+public import TruthMines.Core.NumberTheory.Arith.Gauge.NF
 import TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis.Price.Arch
 import TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis.Price.Sum
-import TruthMines.Core.NumberTheory.Transcendence.Arith.Gauge.NFLaws
+import TruthMines.Core.NumberTheory.Arith.Gauge.NFLaws
 
 public section
 

@@ -11,8 +11,8 @@ repeated for all satellites. After summation the joint radical appears
 on **both** sides, leaving only the ordinary individual radicals.
 -/
 
-open Real TruthMines.Core.NumberTheory ABC.Effective Transcendence.Arith
-open Transcendence.Arith.Gauge hiding height
+open Real TruthMines.Core.NumberTheory ABC.Effective Arith
+open Arith.Gauge hiding height
 open Vojta.Unbounded Vojta.Unbounded.LinearForms Finset
 
 noncomputable section

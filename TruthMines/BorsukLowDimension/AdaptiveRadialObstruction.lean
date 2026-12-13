@@ -1,4 +1,4 @@
-import TruthMines.RadoBallCovering.QuaternionRotation
+import TruthMines.Core.QuaternionRotation
 
 /-!
 # A diametral pair outside every radial half-diameter ball
@@ -19,7 +19,7 @@ set_option autoImplicit false
 
 namespace TruthMines.BorsukLowDimension.AdaptiveRadialObstruction
 
-open TruthMines.RadoBallCovering (mk4 norm_sq_eq_four)
+open TruthMines.QuaternionRotation (mk4 norm_sq_eq_four)
 
 private abbrev E := EuclideanSpace ℝ (Fin 4)
 

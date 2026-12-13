@@ -2,9 +2,9 @@
 -- Adapted from openai/math (commit 0a7d702b) for TruthMines.Core.
 module
 
-public import TruthMines.Core.NumberTheory.Transcendence.Arith.Place.Value
-public import TruthMines.Core.NumberTheory.Transcendence.Arith.Gauge.NFLaws
-import TruthMines.Core.NumberTheory.Transcendence.Arith.Place.Product
+public import TruthMines.Core.NumberTheory.Arith.Place.Value
+public import TruthMines.Core.NumberTheory.Arith.Gauge.NFLaws
+import TruthMines.Core.NumberTheory.Arith.Place.Product
 
 /-! # Absolute values and weighted means under extension of number fields -/
 
@@ -13,7 +13,7 @@ public section
 namespace TruthMines.Core.NumberTheory.ABC
 
 open Real
-open TruthMines.Core.NumberTheory.Transcendence.Arith Gauge
+open TruthMines.Core.NumberTheory.Arith Gauge
 
 variable {K L : Type*} [Field K] [NumberField K] [Field L] [NumberField L]
 

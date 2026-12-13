@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.NikodymNeighborhoods.Choose
+public import TruthMines.NikodymNeighborhoods.Control
 
 /-!
 # One Borel slope field for all the selected scales
@@ -44,38 +45,27 @@ lemma chain_change (p : Plane) (k : ℕ) :
   rw [hs]
   exact Stage.velocity_step _ _ _
 
+lemma chain_control : Control (fun k => (chain hG k).velocity) (fun k => 2 * (chain hG k).A) where
+  measurable k := (chain hG k).meas.snd
+  positive k := mul_pos (by norm_num) (chain hG k).pos
+  zero := by simpa using ((tendsto_nhdsWithin_iff.mp (chain_zero hG)).1.const_mul 2)
+  step p k := by linarith only [chain_change hG p k,chain_half hG k]
+
 lemma chain_tail (p : Plane) {i j : ℕ} (h : i ≤ j) :
     |(chain hG j).velocity p - (chain hG i).velocity p| + 2*(chain hG j).A ≤
-      2*(chain hG i).A := by
-  induction j, h using Nat.le_induction with
-  | base => simp
-  | succ j _ ih =>
-    linarith only [ih,chain_change hG p j,chain_half hG j,
-      abs_sub_le ((chain hG (j+1)).velocity p) ((chain hG j).velocity p)
-        ((chain hG i).velocity p)]
+      2*(chain hG i).A := (chain_control hG).tail p h
 
 lemma chain_limit (p : Plane) :
-    ∃ a : ℝ, Tendsto (fun k => (chain hG k).velocity p) atTop (𝓝 a) := by
-  apply cauchySeq_tendsto_of_complete
-  apply cauchySeq_of_le_tendsto_0' (fun k => 2 * (chain hG k).A)
-  · intro i j h
-    rw [dist_comm, Real.dist_eq]
-    linarith only [chain_tail hG p h,(chain hG j).pos]
-  simpa using ((tendsto_nhdsWithin_iff.mp (chain_zero hG)).1.const_mul 2)
+    ∃ a : ℝ, Tendsto (fun k => (chain hG k).velocity p) atTop (𝓝 a) :=
+  (chain_control hG).converges p
 
 def slope (p : Plane) := (chain_limit hG p).choose
 
-lemma slope_measurable : Measurable (slope hG) := by
-  apply measurable_of_tendsto_metrizable (f := fun k => (chain hG k).velocity)
-  · exact fun k => (chain hG k).meas.snd
-  exact tendsto_pi_nhds.mpr fun p => (chain_limit hG p).choose_spec
+lemma slope_measurable : Measurable (slope hG) := (chain_control hG).measurable_limit
 
 lemma slope_close (p : Plane) (k : ℕ) :
-    |slope hG p - (chain hG k).velocity p| ≤ 2*(chain hG k).A := by
-  apply le_of_tendsto (((chain_limit hG p).choose_spec.sub_const
-    ((chain hG k).velocity p)).abs)
-  filter_upwards [eventually_ge_atTop k] with j hj
-  linarith only [chain_tail hG p hj,(chain hG j).pos]
+    |slope hG p - (chain hG k).velocity p| ≤ 2*(chain hG k).A :=
+  (chain_control hG).close p k
 
 lemma slope_bound (p : Plane) : |slope hG p| ≤ 2 := by
   simpa [chain,Stage.initial,Stage.velocity] using slope_close hG p 0

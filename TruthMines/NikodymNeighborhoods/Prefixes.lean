@@ -20,60 +20,34 @@ namespace TruthMines.NikodymNeighborhoods
 
 open scoped Classical
 
-def prefixes (S : Finset Plane) (A b : ℝ) (n : ℕ) : ℕ → Finset Plane
-  | 0 => S
-  | i+1 =>
-    let T := prefixes S A b n i
-    T ∪ T.image (· + increment A b n i)
+def prefixes (S : Finset Plane) (A b : ℝ) (n : ℕ) := Greedy.prefixes S (increment A b n)
 
 lemma prefixes_count (S : Finset Plane) (A b : ℝ) (n i : ℕ) :
-    (prefixes S A b n i).card ≤ S.card * 2^i := by
-  induction i with
-  | zero => simp [prefixes]
-  | succ i ih =>
-    rw [prefixes, pow_succ, ← mul_assoc, mul_two]
-    exact (Finset.card_union_le ..).trans (add_le_add ih (Finset.card_image_le.trans ih))
+    (prefixes S A b n i).card ≤ S.card * 2^i :=
+  Greedy.count S _ i
 
 lemma sweep_mem {S : Finset Plane} {l : Plane} (hl : l ∈ S)
     (A b : ℝ) (n : ℕ) (p : Plane) (i : ℕ) :
-    sweep A b n p l i ∈ prefixes S A b n i := by
-  induction i with
-  | zero => exact hl
-  | succ i ih =>
-    simp only [sweep, prefixes, Finset.mem_union]
-    split
-    · exact Or.inr (Finset.mem_image_of_mem _ ih)
-    · exact Or.inl ih
+    sweep A b n p l i ∈ prefixes S A b n i :=
+  Greedy.mem hl _ p i
 
 variable {A : ℝ}
-
-private lemma single_step (hA : 0 < A) (b y : ℝ) (n : ℕ) (p l : Plane) (i : ℕ) :
-    |eval (sweep A b n p l (i+1)) y - eval (sweep A b n p l i) y| ≤
-      A * dyad (i+1) * |meet b n i - y| := by
-  have := dyad_pos (i+1)
-  rw [sweep]
-  split
-  · rw [eval_step, add_sub_cancel_left, abs_mul, abs_of_pos (by positivity : 0 < A*dyad (i+1))]
-  · rw [sub_self, abs_zero]
-    positivity
 
 lemma tail_estimate (hA : 0 < A) (b y : ℝ) (n : ℕ) (p l : Plane)
     {i j : ℕ} (hij : i ≤ j) :
     |eval (sweep A b n p l j) y - eval (sweep A b n p l i) y| +
       A * dyad j * (|meet b n j-y| + 1/n) ≤
       A * dyad i * (|meet b n i-y| + 1/n) := by
-  induction j, hij using Nat.le_induction with
-  | base => simp
-  | succ j _ ih =>
-    have H := abs_sub_le (eval (sweep A b n p l (j+1)) y)
-      (eval (sweep A b n p l j) y) (eval (sweep A b n p l i) y)
-    have h1 := single_step hA b y n p l j
-    have h2 : |meet b n (j+1)-y| ≤ |meet b n j-y| + 1/n := by
-      rw [meet_succ, add_sub_right_comm]
-      simpa only [abs_of_nonneg (by positivity : 0 ≤ (1:ℝ)/n)] using
-        abs_add_le (meet b n j-y) (1/(n:ℝ))
-    rw [dyad_succ] at h1 ⊢
-    linarith only [ih,H,h1,mul_le_mul_of_nonneg_left h2 (mul_pos hA (dyad_pos j)).le]
+  apply Greedy.tail p l y hij hA (step := increment A b n)
+    (g := fun j => |meet b n j-y|) (D := 1/n)
+  · intro j _
+    have h : eval (increment A b n j) y = A * dyad (j+1) * (meet b n j - y) := by
+      simpa only [Greedy.eval_add,add_right_inj] using eval_step A b n j l y
+    rw [h,abs_mul,abs_of_pos (mul_pos hA (dyad_pos (j+1)))]
+  intro j _
+  rw [meet_succ,add_sub_right_comm]
+  simpa only [abs_of_nonneg (by positivity : 0 ≤ (1:ℝ)/n)] using
+    abs_add_le (meet b n j-y) (1/(n:ℝ))
 
 def index (b y : ℝ) (n : ℕ) := ⌊(y-b)*n⌋₊
 

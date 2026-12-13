@@ -17,7 +17,7 @@ together with the exact dichotomy: there are infinitely many base-$\alpha$ non-W
 
 | Module | Contents |
 | --- | --- |
-| [`Arith/`](Arith/) | Ported `openai/math` Apache-2.0 place, valuation, $p$-adic, adelic product formula, and height-budget core |
+| [`../Core/NumberTheory/Arith/`](../Core/NumberTheory/Arith/) | Shared `openai/math` Apache-2.0 place, valuation, $p$-adic, adelic product formula, and height-budget core (with backward-compatible re-export shims retained under [`Arith/`](Arith/)) |
 | [`CyclotomicPlaceOrder.lean`](CyclotomicPlaceOrder.lean) | Unconditional cyclotomic place-order theorem `unitary_cyclotomic_place_order_and_nonWieferich` (works at ramified places via `FinPlace.absNorm_eq` and maximal-ideal Bézout coprimality) and finiteness for zero/roots of unity |
 | [`AdelicHeightAndMasserAbc.lean`](AdelicHeightAndMasserAbc.lean) | Kronecker's theorem (`absoluteLogHeight_pos_iff`), Dedekind-different equivalence `numberFieldAbcOn_iff_masserNumberFieldAbcOn`, and Siegel-free cyclotomic unitary mass bound `sum_unitary_cyclotomicEval_ge` |
 | [`Main.lean`](Main.lean) | Multiplicative Markov density lemma `card_good_totient_sigmaOne_ge`, main theorems `numberField_nonWieferich_progression_lower_bound`, `numberField_nonWieferich_progression_lower_bound_of_masserAbc`, and `nonWieferichPlaces_progression_infinite_iff` |

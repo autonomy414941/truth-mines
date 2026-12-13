@@ -1,6 +1,6 @@
 import TruthMines.AbcCounting.Fractions
-import TruthMines.Core.NumberTheory.Transcendence.Arith.Gauge.NFLaws
-import TruthMines.Core.NumberTheory.Transcendence.Arith.Place.Value
+import TruthMines.Core.NumberTheory.Arith.Gauge.NFLaws
+import TruthMines.Core.NumberTheory.Arith.Place.Value
 
 /-!
 # Paying for primes in the individual radicals
@@ -11,7 +11,7 @@ triple, both of its complementary fractions are units.
 -/
 
 open Real NumberField TruthMines.Core.NumberTheory
-open ABC.Effective Transcendence.Arith Transcendence.Arith.Gauge
+open ABC.Effective Arith Arith.Gauge
 
 noncomputable section
 

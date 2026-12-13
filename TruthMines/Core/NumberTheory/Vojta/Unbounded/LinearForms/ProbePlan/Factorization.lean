@@ -9,7 +9,7 @@ import TruthMines.Core.NumberTheory.ABC.HeightNormalization
 noncomputable section
 namespace TruthMines.Core.NumberTheory.Vojta.Unbounded.LinearForms.ProbePlan.Encode
 
-open NumberField Real TruthMines.Core.NumberTheory.Transcendence.Arith Gauge
+open NumberField Real TruthMines.Core.NumberTheory.Arith Gauge
 open Fintype (card)
 
 variable {γ K : Type} [Fintype γ] [Field K] [NumberField K]

@@ -5,7 +5,7 @@ module
 public import TruthMines.Core.NumberTheory.ABC.Cost.UpperDefs
 import TruthMines.Core.NumberTheory.ABC.Cost.UpperCold
 import TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis.Price.Joint.Convex
-import TruthMines.Core.NumberTheory.Transcendence.Arith.Place.Value
+import TruthMines.Core.NumberTheory.Arith.Place.Value
 
 /-!
 # The one-sided residue upper price

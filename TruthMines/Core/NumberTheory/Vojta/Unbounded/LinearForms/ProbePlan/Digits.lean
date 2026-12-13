@@ -3,8 +3,8 @@
 module
 
 public import TruthMines.Core.NumberTheory.ABC.Rational.ProbesDigits
-public import TruthMines.Core.NumberTheory.Transcendence.Arith.Gauge.NF
-import TruthMines.Core.NumberTheory.Transcendence.Arith.Gauge.Minkowski
+public import TruthMines.Core.NumberTheory.Arith.Gauge.NF
+import TruthMines.Core.NumberTheory.Arith.Gauge.Minkowski
 
 /-!
 # Number field digits
@@ -17,7 +17,7 @@ noncomputable section
 
 namespace TruthMines.Core.NumberTheory.Vojta.Unbounded.LinearForms.ProbePlan.Encode
 
-open NumberField Real TruthMines.Core.NumberTheory.Transcendence.Arith.Gauge
+open NumberField Real TruthMines.Core.NumberTheory.Arith.Gauge
 open TruthMines.Core.NumberTheory.ABC.Rational.Probes.Digits
 
 variable {K : Type} [Field K] [NumberField K] {h : ℝ}

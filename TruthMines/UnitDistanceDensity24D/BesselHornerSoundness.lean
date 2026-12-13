@@ -1,5 +1,6 @@
 import TruthMines.UnitDistanceDensity24D.BesselSeriesSoundness
 import TruthMines.UnitDistanceDensity24D.BesselHankelEvalSoundness
+import TruthMines.Core.SphericalDualLP
 
 /-!
 # Top-Level Soundness of `evalUnitBessel24D` and `evalOm22Om24Nat`
@@ -326,6 +327,154 @@ theorem evalOm22Om24Nat_sound {rNum rDen rHi t0Num : Nat} {ok_o : Bool} {om22_o 
         B_SER) = om24_s at hom24 ⊢
     rw [hy_eq] at hom22 hom24
     exact ⟨hom22.trans (by norm_num), hom24.trans (by norm_num)⟩
+
+/-! ### Core `SphericalDualLP` Bridge for `RationalRadius` and `RawPlanarCut` -/
+
+/-- Projects a 24D `RationalRadius` to `TruthMines.Core.SphericalBesselChecker.RationalRadius`. -/
+abbrev RationalRadius.toCore (r : RationalRadius) :
+    TruthMines.Core.SphericalBesselChecker.RationalRadius :=
+  ⟨r.rNum, r.rDen, r.rHi, r.alpha⟩
+
+/-- Projects a 24D `RawPlanarCut` to `TruthMines.Core.SphericalBesselChecker.RawPlanarCut`. -/
+abbrev RawPlanarCut.toCore (c : RawPlanarCut) :
+    TruthMines.Core.SphericalBesselChecker.RawPlanarCut :=
+  ⟨c.arity, c.coordDen, c.pts, c.bs, c.weightNum, c.distIdxMat⟩
+
+theorem checkRationalRadius_eq_core (r : RationalRadius) :
+    checkRationalRadius r = TruthMines.Core.SphericalBesselChecker.checkRationalRadius r.toCore := rfl
+
+theorem checkAllRadii_eq_core :
+    ∀ rs : List RationalRadius,
+      checkAllRadii rs =
+        TruthMines.Core.SphericalBesselChecker.checkAllRadii (rs.map RationalRadius.toCore)
+  | [] => rfl
+  | r :: rs => by
+    simp only [checkAllRadii, List.map_cons,
+      TruthMines.Core.SphericalBesselChecker.checkAllRadii, checkRationalRadius_eq_core,
+      checkAllRadii_eq_core rs]
+
+theorem countUnitRadii_eq_core :
+    ∀ rs : List RationalRadius,
+      countUnitRadii rs =
+        TruthMines.Core.SphericalBesselChecker.countUnitRadii (rs.map RationalRadius.toCore)
+  | [] => rfl
+  | r :: rs => by
+    simp only [countUnitRadii, List.map_cons,
+      TruthMines.Core.SphericalBesselChecker.countUnitRadii, countUnitRadii_eq_core rs]
+
+private theorem listNthNat_map_toCore (rs : List RationalRadius) (idx : Nat) :
+    listNthNat (rs.map RationalRadius.toCore) 0 idx =
+      (listNthNat rs 0 idx).map RationalRadius.toCore := by
+  simp only [TruthMines.Core.BesselIntervalSoundness.listNthNat_zero, List.getElem?_map]
+
+theorem checkCutPairDist_eq_core (coordDen : Nat) (pi pj : SInt × SInt) (rIdx : Nat)
+    (rads : List RationalRadius) :
+    checkCutPairDist coordDen pi pj rIdx rads =
+      TruthMines.Core.SphericalBesselChecker.checkCutPairDist coordDen pi pj rIdx
+        (rads.map RationalRadius.toCore) := by
+  unfold checkCutPairDist TruthMines.Core.SphericalBesselChecker.checkCutPairDist
+  by_cases h0 : rIdx = 0
+  · simp [h0]
+  · simp only [listNthNat_map_toCore]
+    split_ifs
+    · rfl
+    · cases listNthNat rads 0 (rIdx.sub 1) with
+      | none => rfl
+      | some _ => rfl
+
+theorem checkCutRowGeom_eq_core (coordDen : Nat) (pi : SInt × SInt) (rads : List RationalRadius) :
+    ∀ (pts : List (SInt × SInt)) (idxs : List Nat),
+      checkCutRowGeom coordDen pi rads pts idxs =
+        TruthMines.Core.SphericalBesselChecker.checkCutRowGeom coordDen pi
+          (rads.map RationalRadius.toCore) pts idxs
+  | [], [] => rfl
+  | [], _ :: _ => rfl
+  | _ :: _, [] => rfl
+  | pj :: pRest, rIdx :: idxRest => by
+    simp only [checkCutRowGeom, TruthMines.Core.SphericalBesselChecker.checkCutRowGeom,
+      checkCutPairDist_eq_core, checkCutRowGeom_eq_core coordDen pi rads pRest idxRest]
+
+theorem checkCutMatGeom_eq_core (coordDen : Nat) (allPts : List (SInt × SInt))
+    (rads : List RationalRadius) :
+    ∀ (pts : List (SInt × SInt)) (mat : List (List Nat)),
+      checkCutMatGeom coordDen allPts rads pts mat =
+        TruthMines.Core.SphericalBesselChecker.checkCutMatGeom coordDen allPts
+          (rads.map RationalRadius.toCore) pts mat
+  | [], [] => rfl
+  | [], _ :: _ => rfl
+  | _ :: _, [] => rfl
+  | pi :: pRest, row :: mRest => by
+    simp only [checkCutMatGeom, TruthMines.Core.SphericalBesselChecker.checkCutMatGeom,
+      checkCutRowGeom_eq_core, checkCutMatGeom_eq_core coordDen allPts rads pRest mRest]
+
+theorem checkSinglePlanarCut_eq_core (rads : List RationalRadius) (c : RawPlanarCut) :
+    checkSinglePlanarCut rads c =
+      TruthMines.Core.SphericalBesselChecker.checkSinglePlanarCut
+        (rads.map RationalRadius.toCore) c.toCore := by
+  unfold checkSinglePlanarCut TruthMines.Core.SphericalBesselChecker.checkSinglePlanarCut
+  rw [← checkCutMatGeom_eq_core]
+
+theorem checkAllPlanarCuts_eq_core (rads : List RationalRadius) :
+    ∀ cuts : List RawPlanarCut,
+      checkAllPlanarCuts rads cuts =
+        TruthMines.Core.SphericalBesselChecker.checkAllPlanarCuts
+          (rads.map RationalRadius.toCore) (cuts.map RawPlanarCut.toCore)
+  | [] => rfl
+  | c :: cs => by
+    simp only [checkAllPlanarCuts, List.map_cons,
+      TruthMines.Core.SphericalBesselChecker.checkAllPlanarCuts, checkSinglePlanarCut_eq_core,
+      checkAllPlanarCuts_eq_core rads cs]
+
+private theorem cutRowSum_eq_core (weightNum i : Nat) (bi : SInt) (targetIdx : Nat) :
+    ∀ (j : Nat) (bs : List SInt) (idxs : List Nat),
+      cutRowSum weightNum i bi targetIdx j bs idxs =
+        TruthMines.Core.SphericalBesselChecker.cutRowSum weightNum i bi targetIdx j bs idxs
+  | _, [], _ => rfl
+  | _, _ :: _, [] => rfl
+  | j, bj :: bRest, rIdx :: rRest => by
+    simp only [cutRowSum, TruthMines.Core.SphericalBesselChecker.cutRowSum,
+      twoCoeffSInt, TruthMines.Core.SphericalBesselChecker.twoCoeffSInt,
+      cutRowSum_eq_core weightNum i bi targetIdx (Nat.add j 1) bRest rRest]
+
+private theorem cutMatSum_eq_core (weightNum : Nat) (allBs : List SInt) (targetIdx : Nat) :
+    ∀ (i : Nat) (bs : List SInt) (mat : List (List Nat)),
+      cutMatSum weightNum allBs targetIdx i bs mat =
+        TruthMines.Core.SphericalBesselChecker.cutMatSum weightNum allBs targetIdx i bs mat
+  | _, [], _ => rfl
+  | _, _ :: _, [] => rfl
+  | i, bi :: bRest, row :: mRest => by
+    simp only [cutMatSum, TruthMines.Core.SphericalBesselChecker.cutMatSum,
+      cutRowSum_eq_core, cutMatSum_eq_core weightNum allBs targetIdx (Nat.add i 1) bRest mRest]
+
+theorem allCutsSumAt_eq_core (targetIdx : Nat) :
+    ∀ cuts : List RawPlanarCut,
+      allCutsSumAt targetIdx cuts =
+        TruthMines.Core.SphericalBesselChecker.allCutsSumAt targetIdx (cuts.map RawPlanarCut.toCore)
+  | [] => rfl
+  | c :: cs => by
+    simp only [allCutsSumAt, List.map_cons,
+      TruthMines.Core.SphericalBesselChecker.allCutsSumAt, cutMatSum_eq_core,
+      allCutsSumAt_eq_core targetIdx cs]
+
+theorem checkRadiiAggregation_eq_core (cdScaled : SInt) (cuts : List RawPlanarCut) :
+    ∀ (idx : Nat) (rs : List RationalRadius),
+      checkRadiiAggregation cdScaled cuts idx rs =
+        TruthMines.Core.SphericalBesselChecker.checkRadiiAggregation cdScaled
+          (cuts.map RawPlanarCut.toCore) idx (rs.map RationalRadius.toCore)
+  | _, [] => rfl
+  | idx, r :: rs => by
+    simp only [checkRadiiAggregation, List.map_cons,
+      TruthMines.Core.SphericalBesselChecker.checkRadiiAggregation, allCutsSumAt_eq_core,
+      checkRadiiAggregation_eq_core cdScaled cuts (Nat.add idx 1) rs]
+
+theorem sumAlpha_eq_core :
+    ∀ rs : List RationalRadius,
+      sumAlpha rs =
+        TruthMines.Core.SphericalBesselChecker.sumAlpha (rs.map RationalRadius.toCore)
+  | [] => rfl
+  | r :: rs => by
+    simp only [sumAlpha, List.map_cons,
+      TruthMines.Core.SphericalBesselChecker.sumAlpha, sumAlpha_eq_core rs]
 
 end
 
