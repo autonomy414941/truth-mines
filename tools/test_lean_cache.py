@@ -22,13 +22,17 @@ class CacheTest(unittest.TestCase):
         self.root = Path(tmp.name)
         self.store = self.root / ".lake/lean-cache"
         self.build = self.root / cache.BUILD
+        self.helper = "TruthMines/Core/Helper.lean"
         self.base = "TruthMines/Core/Base.lean"
         self.mid = "TruthMines/Topic/Mid.lean"
+        self.topic_root = "TruthMines/Topic.lean"
         self.leaf = "TruthMines/Topic/Leaf.lean"
         self.other = "TruthMines/Other.lean"
         for path, text in {
-            self.base: "import Mathlib.Init",
+            self.helper: "import Mathlib.Init",
+            self.base: "import TruthMines.Core.Helper",
             self.mid: "import TruthMines.Core.Base",
+            self.topic_root: "import TruthMines.Topic.Mid",
             self.leaf: "import TruthMines.Topic.Mid",
             self.other: "import TruthMines.Core.Base",
         }.items():
@@ -50,7 +54,7 @@ class CacheTest(unittest.TestCase):
     def restore(self, *selected, warm=False):
         return cache.restore(self.root, self.store, cache.targets.local_import_graph(self.root), list(selected), warm)
 
-    def test_key_isolates_each_config_and_platform_but_reuses_leaf_edits(self):
+    def test_key_isolates_each_config_and_platform_but_reuses_private_package_edits(self):
         def key(platform="Linux-X64"):
             return cache.cache_key(self.root, platform, self.graph)
         prefix, exact = key()
@@ -67,13 +71,18 @@ class CacheTest(unittest.TestCase):
                 path.unlink()
         (self.root / self.leaf).write_text("-- edited")
         self.assertEqual(key(), (prefix, exact))
+        (self.root / self.mid).write_text("import TruthMines.Core.Base\n-- edited\n")
+        self.assertEqual(key(), (prefix, exact))
+        (self.root / self.helper).write_text("import Mathlib.Init\n-- edited\n")
+        self.assertEqual(key()[0], prefix)
+        self.assertNotEqual(key()[1], exact)
         (self.root / self.base).write_text("-- edited")
         self.assertEqual(key()[0], prefix)
         self.assertNotEqual(key()[1], exact)
 
-    def test_warm_only_imported_modules_and_restore_all_required_outputs(self):
+    def test_warm_only_cross_package_shared_modules_and_restore_all_required_outputs(self):
         plan = cache.warm_plan(self.root, self.graph)
-        self.assertEqual(plan.files, (self.base, self.mid))
+        self.assertEqual(plan.files, (self.base, self.helper))
         self.assertEqual(plan.upstream.cache_imports, ("Mathlib.Init",))
         self.assertEqual(self.snapshot(), 2)
         for path in self.graph:
@@ -81,23 +90,24 @@ class CacheTest(unittest.TestCase):
         self.assertEqual(self.restore(*plan.files, warm=True), 2)
         self.assertEqual(
             {p.relative_to(self.build).as_posix() for p in self.build.rglob("*") if p.is_file()},
-            {f"lib/lean/TruthMines/{name}.{suffix}" for name in ("Core/Base", "Topic/Mid")
+            {f"lib/lean/TruthMines/{name}.{suffix}" for name in ("Core/Base", "Core/Helper")
              for suffix in ("olean", "ilean", "trace", "olean.server", "olean.private", "ir", "ir.sig")}
-            | {f"ir/TruthMines/{name}.{suffix}" for name in ("Core/Base", "Topic/Mid") for suffix in ("c", "bc")},
+            | {f"ir/TruthMines/{name}.{suffix}" for name in ("Core/Base", "Core/Helper") for suffix in ("c", "bc")},
         )
 
     def test_never_restore_selected_or_unrelated_modules(self):
         self.snapshot()
-        self.assertEqual(self.restore(self.mid, self.leaf), 1)
+        self.assertEqual(self.restore(self.mid, self.leaf), 2)
         self.assertTrue((self.build / "lib/lean/TruthMines/Core/Base.olean").exists())
+        self.assertTrue((self.build / "lib/lean/TruthMines/Core/Helper.olean").exists())
         self.assertFalse((self.build / "lib/lean/TruthMines/Topic/Mid.olean").exists())
         shutil.rmtree(self.build)
-        self.assertEqual(self.restore(self.other), 1)
-        self.assertEqual(self.restore(self.base, self.mid, self.leaf), 0)
+        self.assertEqual(self.restore(self.other), 2)
+        self.assertEqual(self.restore(self.helper, self.base, self.mid, self.leaf), 0)
 
     def test_older_snapshot_invalidates_transitive_importers_even_with_old_mtime(self):
         self.snapshot()
-        source = self.root / self.base
+        source = self.root / self.helper
         source.write_text("import Mathlib.Init\n-- upstream changed\n")
         os.utime(source, (1, 1))
         self.assertEqual(self.restore(self.leaf), 0)
@@ -108,7 +118,7 @@ class CacheTest(unittest.TestCase):
     def test_incomplete_bundle_and_unexpected_members_are_ignored(self):
         (self.build / "ir/TruthMines/Core/Base.c").unlink()
         self.assertEqual(self.snapshot(), 1)
-        with ZipFile(self.store / (self.mid + ".zip"), "a") as archive:
+        with ZipFile(self.store / (self.helper + ".zip"), "a") as archive:
             archive.writestr("../escape", "bad")
         self.assertEqual(self.restore(self.leaf), 0)
         self.assertFalse(self.build.exists())
@@ -123,7 +133,7 @@ class CacheTest(unittest.TestCase):
         manifest.write_bytes(original)
         with mock.patch.object(cache.shutil, "disk_usage", return_value=mock.Mock(free=cache.RESERVE)):
             self.assertEqual(self.restore(self.leaf), 0)
-        (self.store / (self.mid + ".zip")).write_bytes(b"truncated")
+        (self.store / (self.base + ".zip")).write_bytes(b"truncated")
         self.assertEqual(self.restore(self.leaf), 1)
 
     def test_budgets_preserve_whole_high_fanout_modules(self):
