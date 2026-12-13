@@ -3,6 +3,8 @@ module
 public import TruthMines.ProuhetTarryEscottDivisibility.Dyadic
 public import TruthMines.ProuhetTarryEscottDivisibility.Sharpness
 public import TruthMines.ProuhetTarryEscottDivisibility.Primorial
+public import TruthMines.ProuhetTarryEscottDivisibility.LocalSharpness
+public import TruthMines.ProuhetTarryEscottDivisibility.AllSizes
 
 /-!
 # Simultaneous divisibility for ideal integer solutions

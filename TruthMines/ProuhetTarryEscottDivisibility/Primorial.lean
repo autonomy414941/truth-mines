@@ -23,7 +23,8 @@ open Finset Polynomial
 
 variable {k p : ℕ} {a b : Fin (k+1) → ℤ}
 
-private lemma product_identity (hm : Moments a b) :
+/-- The two monic root polynomials agree up to the signed product gap. -/
+theorem Moments.product_identity (hm : Moments a b) :
     (∏ i, (X - C (a i))) - (∏ i, (X - C (b i))) = C ((-1 : ℤ)^(k+1) * constant a b) := by
   apply Polynomial.funext
   intro z
@@ -37,7 +38,7 @@ private lemma product_identity (hm : Moments a b) :
 theorem Moments.balanced_prime (hm : Moments a b) (hp : p.Prime)
     (hd : (p : ℤ) ∣ constant a b) : Balanced a b p := by
   let : Fact p.Prime := ⟨hp⟩
-  have he := congrArg (Polynomial.map (Int.castRingHom (ZMod p))) (product_identity hm)
+  have he := congrArg (Polynomial.map (Int.castRingHom (ZMod p))) hm.product_identity
   simp only [Polynomial.map_sub, Polynomial.map_prod, map_X, map_C, Int.coe_castRingHom,
     Int.cast_mul, (ZMod.intCast_zmod_eq_zero_iff_dvd _ _).mpr hd, mul_zero, map_zero,
     sub_eq_zero] at he

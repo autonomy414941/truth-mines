@@ -8,7 +8,7 @@ public import TruthMines.ProuhetTarryEscottDivisibility.Thresholds
 At sizes eleven and twelve, discrepancies modulo eight are multiples of four.
 The discrepancy on a pair of classes two apart is a multiple of eight.
 Consequently any failure of matching modulo eight already forces a divisor
-of 2^12 by translating the products. Larger sizes use single classes.
+of 2^12 by translating the products.
 -/
 
 @[expose] public section
@@ -21,37 +21,14 @@ open Finset Function fwdDiff
 
 variable {n k : ℕ} {a b : Fin n → ℤ}
 
-private def pair (r x : ℤ) : ℤ := hit 8 r x + hit 8 r (x - 2)
-
-private lemma pair_periodic (r : ℤ) : Periodic (pair r) 8 := by
-  intro x
-  have h : Periodic (hit 8 r) 8 := hit_periodic 8 r
-  simp only [pair, h x, add_sub_right_comm x 8 2, h (x - 2)]
-
-private lemma pair_even (r x : ℤ) : (2 : ℤ) ∣ mixed 4 2 (pair r) x := by
-  have hp : hit 8 r (x + 6) = hit 8 r (x - 2) := by
-    rw [show x + 6 = x - 2 + ↑(8 : ℕ) by omega]
-    exact hit_periodic 8 r (x - 2)
-  refine ⟨hit 8 r (x+4) - hit 8 r x - (pair r (x+5) - pair r (x+1)), ?_⟩
-  simp only [mixed, iterate_succ_apply', iterate_zero_apply, fwdDiff, pair]
-  ring_nf at hp ⊢
-  rw [hp]
-  ring
-
 /-- A correlation between discrepancies two classes apart. -/
 theorem Moments.paired_gap (hm : Moments a b) (hb : Balanced a b 4) (hn : 10 < n) (r : ℤ) :
     (8 : ℤ) ∣ gap a b (hit 8 r) + gap a b (hit 8 (r+2)) := by
-  have he : gap a b (hit 8 r) + gap a b (hit 8 (r+2)) = gap a b (pair r) := by
-    have hs (x : ℤ) : hit 8 (r+2) x = hit 8 r (x-2) := by
-      simp only [hit, show x - (r+2) = x - 2 - r by ring]
-    simp only [gap, pair, sum_add_distrib, hs]
-    ring
-  rw [he]
+  have he := gap_pairTest_hit a b 1 8 r
+  norm_num only [pow_one, Nat.cast_ofNat] at he
+  rw [← he]
   apply hm.dvd_gap hb (by decide) hn
-  intro x
-  obtain ⟨g, hg, he⟩ := peel_period (p := 2) (pair_periodic r) (pair_even r) 8
-  rw [show 10 = 8 + 2 by decide, he, Pi.smul_apply, zsmul_eq_mul, Int.cast_id]
-  exact mul_dvd_mul_left (2 : ℤ) (prime_power_difference Nat.prime_two 2 2 g hg x)
+  exact pair_difference (s := 1) (hit_periodic _ r)
 
 private lemma paired_product (a : Fin n → ℤ) (r : ℤ)
     (hr : 4 ≤ count a 4 r) (hs : 4 ≤ count a 4 (r+2)) :
@@ -90,18 +67,6 @@ theorem Moments.mismatch_8 (hm : Moments a b) (hb : Balanced a b 4)
 symmetry or distinctness condition. -/
 theorem Moments.mul_8_factorial_dvd {a b : Fin (k+1) → ℤ} (hm : Moments a b) (hk : 10 ≤ k) :
     (8 : ℤ) * k.factorial ∣ constant a b := by
-  by_cases hl : 12 ≤ k
-  · exact hm.prime_power_threshold (s := 2) Nat.prime_two (by omega) (by decide)
-      (by norm_num; omega)
-  have hb : Balanced a b 4 :=
-    hm.balanced_pow (s := 1) (m := 5) Nat.prime_two (by norm_num; omega)
-      (by norm_num; omega)
-  by_cases he : ∀ r, gap a b (hit 8 r) = 0
-  · exact hm.factorial_mul_dvd (balanced_of_gap_hit (by decide) he) (by decide)
-  obtain ⟨r, hr⟩ := not_forall.mp he
-  have hd := hm.mismatch_8 hb (by omega) r hr
-  rw [show (8 : ℤ) = (↑(2 : ℕ) : ℤ) * ↑(4 : ℕ) by decide, mul_assoc]
-  apply raise_divisor Nat.prime_two (hm.factorial_mul_dvd hb (by decide)) _ hd
-  interval_cases k <;> decide +kernel
+  exact hm.threshold_factorial (t := 3) Nat.prime_two hk
 
 end TruthMines.ProuhetTarryEscottDivisibility

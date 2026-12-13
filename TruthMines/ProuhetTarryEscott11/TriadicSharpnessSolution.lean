@@ -330,29 +330,6 @@ theorem triadicSharpnessRoots_ne_neg (i j : Fin 11) :
       (triadicSharpnessSeeds a + triadicSharpnessSeeds b) % (3 ^ 6) ≠ 0 := by decide
   exact hne i j hmod
 
-private lemma prod_X_sub_C_dvd_of_injective_roots {R : Type*} [CommRing R] [IsDomain R]
-    {ι : Type*} [DecidableEq ι] (s : Finset ι) (r : ι → R) (P : R[X])
-    (hinj : Function.Injective r) (hroots : ∀ i ∈ s, P.IsRoot (r i)) :
-    (∏ i ∈ s, (X - C (r i))) ∣ P := by
-  induction s using Finset.induction_on with
-  | empty => simp
-  | @insert a s ha ih =>
-    rw [Finset.prod_insert ha]
-    obtain ⟨Q, hQ⟩ := ih (fun i hi => hroots i (Finset.mem_insert_of_mem hi))
-    have ha_root : P.eval (r a) = 0 := hroots a (Finset.mem_insert_self a s)
-    rw [hQ, Polynomial.eval_mul, Polynomial.eval_prod] at ha_root
-    have hprod_ne : (∏ i ∈ s, (X - C (r i)).eval (r a)) ≠ 0 := by
-      rw [Finset.prod_ne_zero_iff]
-      intro i hi
-      simp only [eval_sub, eval_X, eval_C]
-      intro hsub
-      exact ha (hinj (sub_eq_zero.mp hsub) ▸ hi)
-    have hQ_root : Q.IsRoot (r a) := (mul_eq_zero.mp ha_root).resolve_left hprod_ne
-    obtain ⟨Q', hQ'⟩ := Polynomial.dvd_iff_isRoot.mpr hQ_root
-    refine ⟨Q', ?_⟩
-    rw [hQ, hQ']
-    ring
-
 /-- **Full Degree-11 Factorization over `ℤ_[3]`**:
 `∏ i : Fin 11, (X - C (triadicSharpnessRoots i))` equals `triadicSharpnessPoly11.toPoly` in
 `(ℤ_[3])[X]`. -/
@@ -364,45 +341,14 @@ theorem monicTuplePoly_triadicSharpnessRoots :
   rw [hmap_eq]
   have hinj : Function.Injective triadicSharpnessRoots :=
     fun i j h => by_contra fun hij => triadicSharpnessRoots_pairwise_distinct hij h
-  have hroots : ∀ i ∈ (Finset.univ : Finset (Fin 11)), P3.IsRoot (triadicSharpnessRoots i) := by
-    intro i _
-    rw [Polynomial.IsRoot]
-    dsimp only [P3]
-    rw [Polynomial.eval_map_algebraMap]
-    exact triadicSharpnessRoots_aeval_zero i
-  obtain ⟨Q, hQ⟩ := prod_X_sub_C_dvd_of_injective_roots Finset.univ triadicSharpnessRoots P3
-    hinj hroots
-  change P3 = monicTuplePoly triadicSharpnessRoots * Q at hQ
-  have hM_prod : (monicTuplePoly triadicSharpnessRoots).Monic :=
-    Polynomial.monic_prod_of_monic _ _ fun i _ => Polynomial.monic_X_sub_C _
-  have hdeg_prod : (monicTuplePoly triadicSharpnessRoots).natDegree = 11 := by
-    unfold monicTuplePoly
-    rw [Polynomial.natDegree_prod_of_monic _ _ fun i _ => Polynomial.monic_X_sub_C _]
-    simp
-  have hM_P3 : P3.Monic := triadicSharpnessPoly11.toPoly_monic.map (algebraMap ℤ ℤ_[3])
-  have hdeg_P3 : P3.natDegree = 11 := by
+  have hm : P3.Monic := triadicSharpnessPoly11.toPoly_monic.map (algebraMap ℤ ℤ_[3])
+  have hd : P3.natDegree = 11 := by
     rw [triadicSharpnessPoly11.toPoly_monic.natDegree_map (algebraMap ℤ ℤ_[3]),
       triadicSharpnessPoly11.toPoly_natDegree]
-  have hQ_ne : Q ≠ 0 := by
-    intro h0
-    rw [h0, mul_zero] at hQ
-    exact hM_P3.ne_zero hQ
-  have hQ_deg : Q.natDegree = 0 := by
-    have hmul_deg := Polynomial.natDegree_mul hM_prod.ne_zero hQ_ne
-    rw [← hQ, hdeg_P3, hdeg_prod] at hmul_deg
-    omega
-  rw [Polynomial.eq_C_of_natDegree_eq_zero hQ_deg] at hQ
-  have hc11 := congrArg (fun P : (ℤ_[3])[X] => P.coeff 11) hQ
-  have hP3_c11 : P3.coeff 11 = 1 := by
-    rw [← hdeg_P3, ← Polynomial.leadingCoeff, hM_P3.leadingCoeff]
-  have hprod_c11 : (monicTuplePoly triadicSharpnessRoots).coeff 11 = 1 := by
-    calc
-      (monicTuplePoly triadicSharpnessRoots).coeff 11 =
-          (monicTuplePoly triadicSharpnessRoots).coeff
-            (monicTuplePoly triadicSharpnessRoots).natDegree := by rw [hdeg_prod]
-      _ = 1 := hM_prod.leadingCoeff
-  rw [hP3_c11, Polynomial.coeff_mul_C, hprod_c11, one_mul] at hc11
-  rw [hQ, ← hc11, map_one, mul_one]
+  refine Core.IdealPte.monicTuplePoly_eq_of_roots hm hd hinj fun i => ?_
+  dsimp only [P3]
+  rw [Polynomial.eval_map_algebraMap]
+  exact triadicSharpnessRoots_aeval_zero i
 
 /-- **Genuine Symmetric Size-11 Ideal PTE Solution over `ℤ_[3]` with `c = -178 * 3^6`**:
 `triadicSharpnessRoots` and `-triadicSharpnessRoots` satisfy `IsIdealPtePolyPair` over `ℤ_[3]` with

@@ -19,11 +19,16 @@ minimum-valuation sharpness problem for size-11 ideal Prouhet–Tarry–Escott (
   (along with $29, 47, 53, 67, 79, 97, 101, 107$ below $120$, all inert or ramified in both
   quadratic fields).
 
+The [uniform results](../ProuhetTarryEscottDivisibility/README.md) now give
+local existence at every prime and size without a symmetry assumption.
+The explicit symmetric 3-adic witness here remains useful for the sharper
+size-eleven question.
+
 ## Module Architecture & Main Results
 
 1. **`Defs.lean`** — *Ring-Polymorphic Ideal PTE Definitions and Division-Free Vieta–Newton
    Identities*:
-   - Defines `tuplePowerSum`, `HasEqualPowerSumsUpTo`, `HasVanishingOddMomentsUpTo`,
+   - Defines or re-exports from [Core](../Core/IdealPte.lean) `tuplePowerSum`, `HasEqualPowerSumsUpTo`, `HasVanishingOddMomentsUpTo`,
      `monicTuplePoly`, `IsIdealPtePolyPair`, `HasPointwisePolyDiff`, `IsIdealIntegerPte11`, and
      `IsSymmetricIdealIntegerPte11`.
    - Proves division-free Vieta–Newton identities over any `CommRing R`
@@ -33,8 +38,8 @@ minimum-valuation sharpness problem for size-11 ideal Prouhet–Tarry–Escott (
 2. **`TriadicLowerBound.lean`** — *Universal `(3 : ℤ_[3]) ^ 6` Lower Bound over `ℤ_[3]`*:
    - Proves `padic3_pow_6_dvd_of_isIdealPtePolyPair11`: for **every** size-11 ideal PTE pair
      `(x, y)` over `ℤ_[3]` (`IsIdealPtePolyPair x y c`, with **no** symmetry assumption),
-     `(3 : ℤ_[3]) ^ 6 ∣ c`, extending `TruthMines.ProuhetTarryEscottDivisibility` from `ℤ` to
-     `ℤ_[3]` via mod-$3^{80}$ mixed forward-difference tracking.
+     `(3 : ℤ_[3]) ^ 6 ∣ c`. Apply [the general p-adic bound](../ProuhetTarryEscottDivisibility/SmallPrimes.lean)
+     with $3^2 \le 10$ and use $v_3(10!)=4$.
 
 3. **`TriadicSharpnessSolution.lean`** — *Genuine `ℤ_[3]` Symmetric Size-11 Ideal Solution of
    Valuation `6`*:
