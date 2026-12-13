@@ -500,3 +500,21 @@ sum and local height estimates from
 [OpenAI Math, Schanuel/Places/Height](https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/OAI/NumberTheory/Transcendence/Schanuel/Places/Height.lean)
 under the [Apache License 2.0](LICENSE-APACHE). The extraction uses the
 normalized places of a number field and separates a constant term.
+
+## `TruthMines/Core/Optimization/` (Apache-2.0)
+
+Adapted from [OpenAI, *Math*, commit 0a7d702b](https://github.com/openai/math/tree/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/OAI/Optimization/LinearProgramming)
+under the [Apache License 2.0](LICENSE-APACHE).
+
+Provides the shared uniform ordered-field scalar/address machine, homomorphism
+trace transfer, and finite-dimensional ordered-field Farkas and homogeneous
+slack duality library under namespace `TruthMines.Core.Optimization`, used by
+`TruthMines/StronglyPolynomialConvexOptimization/`:
+
+* `OrderedFieldRAM.lean` consolidates `RAM/Basic.lean` and
+  `FieldTransfer/Execution.lean` (adding `readVector`, `matrixEntries`, and
+  their homomorphism lemmas) under
+  `TruthMines.Core.Optimization.OrderedFieldRAM` with a per-file SPDX header.
+* `FarkasAndSlackDuality.lean` consolidates `Farkas/{Sparse,Basic,Subspace}.lean`
+  (dropping unused wrappers and adding `conic_farkas_alternative`) under
+  `TruthMines.Core.Optimization.Farkas` with a per-file SPDX header.
