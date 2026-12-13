@@ -24,6 +24,25 @@ lemma union_bound {ι : Type*} (I : Finset ι) (cover : ι → Set ℝ)
     (fun i => volume (cover i)) (ENNReal.ofReal C) h).trans ?_)
   rw [nsmul_eq_mul, ENNReal.ofReal_mul (by positivity), ENNReal.ofReal_natCast]
 
+lemma ray_error {z : Plane → ℝ} {R t x y δ Z B E : ℝ} {p l : Plane}
+    (hδ : δ ≤ 1) (hz : |z p| ≤ Z) (hv : |z p - l.2| ≤ B)
+    (he : |p.1 - eval l p.2| ≤ E) (ht : |t| ≤ R)
+    (hd : dist (x,y) (ray z p t) < δ) :
+    |x - eval l y| ≤ δ + δ*Z + (R+1)*B + E := by
+  have hx : |x - (p.1+t*z p)| < δ := abs_fst hd
+  have hy : |y - (p.2+t)| < δ := abs_snd hd
+  have hu : |y-p.2| ≤ R+1 := by
+    rw [abs_lt] at hy
+    rw [abs_le] at ht ⊢
+    constructor <;> linarith
+  have ha := mul_le_mul hy.le hz (abs_nonneg _) (le_trans (abs_nonneg _) hy.le)
+  have hb := mul_le_mul hu hv (abs_nonneg _) ((abs_nonneg _).trans hu)
+  rw [← abs_mul, abs_le] at ha hb
+  rw [abs_le] at he ⊢
+  rw [abs_lt] at hx
+  unfold eval at he ⊢
+  constructor <;> linarith
+
 namespace Stage
 
 variable {k n : ℕ} (s : Stage k)
@@ -78,21 +97,9 @@ lemma horizontal_error (hn : s.Good n) (hp : p ∈ square) (hz : |z p| ≤ 2)
     (hv : |z p - (s.advance hn).velocity p| ≤ 2 * dyad (2*n))
     (ht : t ∈ Icc ε 1) (hε : 0 ≤ ε) (hd : dist (x,y) (ray z p t) < dyad (2*n)) :
     |x - eval (s.refineLine n p) y| ≤ 8 * dyad (2*n) := by
-  have hx : |x - (p.1+t*z p)| < dyad (2*n) := abs_fst hd
-  have hy : |y - (p.2+t)| < dyad (2*n) := abs_snd hd
-  have hu : |y-p.2| ≤ 2 := by
-    rw [abs_lt] at hy
-    rw [abs_le]
-    constructor <;> linarith [ht.1,ht.2,dyad_one (2*n)]
-  have he := s.fits_at_advance hn hp
-  change |z p - (s.refineLine n p).2| ≤ _ at hv
-  have ha := mul_le_mul hy.le hz (abs_nonneg _) (dyad_pos _).le
-  have hb := mul_le_mul hu hv (abs_nonneg _) (by norm_num)
-  rw [← abs_mul, abs_le] at ha hb
-  rw [abs_le] at he ⊢
-  rw [abs_lt] at hx
-  unfold eval at he ⊢
-  constructor <;> linarith
+  have ht' : |t| ≤ 1 := by rw [abs_of_nonneg (hε.trans ht.1)]; exact ht.2
+  have H := ray_error (dyad_one (2*n)) hz hv (s.fits_at_advance hn hp) ht' hd
+  exact H.trans (by linarith)
 
 theorem in_cover (hn : s.Good n) (hp : p ∈ square)
     (hy : y ∈ Icc (start k p) (start k p+1))

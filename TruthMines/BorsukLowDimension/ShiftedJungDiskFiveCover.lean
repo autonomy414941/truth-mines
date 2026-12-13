@@ -1,7 +1,7 @@
 import TruthMines.BorsukLowDimension.ShiftedJungDiskCoverCertificate
 import TruthMines.BorsukLowDimension.SimplePolytopeCert
 import TruthMines.BorsukLowDimension.EquilateralCylinderFiveCover
-import TruthMines.RadoBallCovering.QuaternionRotation
+import TruthMines.Core.QuaternionRotation
 
 /-!
 # Five-Part Borsuk Cover of Shifted 2D Jung Disks in `H₃(1/3)` (`‖c_V‖ ≥ 6/25`, `ρ_V ≤ 1/√3`)
@@ -29,7 +29,7 @@ set_option autoImplicit false
 
 namespace TruthMines.BorsukLowDimension
 
-open TruthMines.RadoBallCovering (mk4 mk4_0 mk4_1 mk4_2 mk4_3 norm_sq_eq_four)
+open TruthMines.QuaternionRotation (mk4 mk4_0 mk4_1 mk4_2 mk4_3 norm_sq_eq_four)
 open TruthMines.BorsukLowDimension.SimplePolytopeCert
 open TruthMines.BorsukLowDimension.ShiftedJungDiskCoverCertificate
 

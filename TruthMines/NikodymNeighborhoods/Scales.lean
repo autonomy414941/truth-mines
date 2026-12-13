@@ -42,4 +42,16 @@ theorem dyad_tendsto : Tendsto dyad atTop (𝓝[>] 0) := by
 lemma log_dyad (n : ℕ) : log (1/dyad n) = n * log 2 := by
   simp [dyad, Real.log_pow]
 
+lemma scale_bracket {r : ℕ → ℝ} (hm : StrictAnti r) (ht : Tendsto r atTop (𝓝[>] 0))
+    (N : ℕ) {δ : ℝ} (hd : 0 < δ) (h : δ < r N) :
+    ∃ n ≥ N, r (n+1) ≤ δ ∧ δ < r n := by
+  have H := ((tendsto_nhdsWithin_iff.mp ht).1.eventually_le_const hd).exists
+  have hu := Nat.find_spec H
+  have hN : N < Nat.find H := by
+    by_contra! hle
+    exact h.not_ge ((hm.antitone hle).trans hu)
+  obtain ⟨n,hn⟩ := Nat.exists_eq_succ_of_ne_zero (show Nat.find H ≠ 0 by omega)
+  rw [hn] at hu
+  exact ⟨n,by omega,hu,lt_of_not_ge (Nat.find_min H (m := n) (by omega))⟩
+
 end TruthMines.NikodymNeighborhoods

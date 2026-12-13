@@ -2,8 +2,7 @@ import Mathlib.Combinatorics.SimpleGraph.Prod
 import Mathlib.Data.Finset.Card
 import Mathlib.Data.Finset.Max
 import Mathlib.Data.Fintype.Prod
-import TruthMines.WellCoveredCartesianSquares.Classification
-import TruthMines.WellCoveredPrisms.Classification
+import TruthMines.Core.WellCoveredGraphs
 
 /-!
 # Hartnell–Rall Factor Inheritance for Well-Covered Cartesian Products
@@ -27,8 +26,7 @@ set_option autoImplicit false
 
 namespace TruthMines.WellCoveredProductPowers
 
-open TruthMines.WellCoveredCartesianSquares
-open TruthMines.WellCoveredPrisms
+open TruthMines.WellCoveredGraphs
 
 section IsolatableObstruction
 

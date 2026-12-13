@@ -2,7 +2,8 @@ import Mathlib.Analysis.Real.Pi.Bounds
 import Mathlib.LinearAlgebra.Matrix.Block
 import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 import Mathlib.MeasureTheory.Measure.Lebesgue.VolumeOfBalls
-import TruthMines.RadoBallCovering.Defs
+import TruthMines.Core.RadoBallCovering
+import TruthMines.Core.QuaternionRotation
 import TruthMines.RadoLatticeCovering.ConeVolume
 import TruthMines.RadoLatticeCovering.GeneralBound
 
@@ -41,10 +42,11 @@ namespace TruthMines.RadoLatticeCovering
 
 open MeasureTheory Set Finset
 open scoped Matrix BigOperators Nat
-open TruthMines.RadoDiskCovering (intVec)
-open TruthMines.RadoBallCovering
-  (UnitBallCoveringRatio radoUnitBallConstant unitBallCoveringRatio_mono
-    le_radoUnitBallConstant volume_closedBall_three_one volume_closedBall_four_one)
+open TruthMines.RadoCovering
+  (intVec UnitBallCoveringRatio radoUnitBallConstant unitBallCoveringRatio_mono
+    le_radoUnitBallConstant)
+open TruthMines.QuaternionRotation
+  (volume_closedBall_three_one volume_closedBall_four_one)
 
 /-! ## Exact unit-ball volumes in dimensions 3, 4, 7, 8 -/
 

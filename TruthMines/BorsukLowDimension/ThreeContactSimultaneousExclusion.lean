@@ -47,7 +47,7 @@ open SimplePolytopeCert
 open ThreeContactAdaptiveFrames
 open ThreeContactCellBounds
 open DoubleTriangleSectors (contact)
-open TruthMines.RadoBallCovering (mk4_0 mk4_1 mk4_2 mk4_3 norm_sq_eq_four)
+open TruthMines.QuaternionRotation (mk4_0 mk4_1 mk4_2 mk4_3 norm_sq_eq_four)
 
 private abbrev E := EuclideanSpace ℝ (Fin 4)
 

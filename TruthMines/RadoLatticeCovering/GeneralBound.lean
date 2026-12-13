@@ -1,9 +1,6 @@
 import Mathlib.Analysis.InnerProductSpace.PiL2
 import Mathlib.LinearAlgebra.Determinant
-import TruthMines.RadoDiskCovering.ConflictGraph
-import TruthMines.RadoDiskCovering.VoronoiShell
-import TruthMines.RadoDiskCovering.LatticeCounting
-import TruthMines.RadoBallCovering.Defs
+import TruthMines.Core.RadoBallCovering
 import TruthMines.RadoLatticeCovering.OrthogonalHaar
 import TruthMines.RadoLatticeCovering.ConeVolume
 
@@ -46,12 +43,12 @@ noncomputable section
 namespace TruthMines.RadoLatticeCovering
 
 open MeasureTheory Set Finset Function
-open TruthMines.RadoDiskCovering
+open TruthMines.RadoCovering
   (unionClosedBalls voronoiCell mem_voronoiCell_iff dist_le_of_mem_voronoiCell
     measurableSet_voronoiCell pairwise_disjoint_voronoiCell iUnion_voronoiCell_eq
     exists_indep_card_add_edges_ge intVec fundCell measurableSet_fundCell
     volume_fundCell_le exists_finset_box_covering lintegral_lattice_count_eq_volume)
-open TruthMines.RadoBallCovering
+open TruthMines.RadoCovering
   (UnitBallCoveringRatio radoUnitBallConstant disjoint_closedBall_one_iff
     volume_unionClosedBalls_pairwiseDisjoint le_radoUnitBallConstant)
 
@@ -621,7 +618,7 @@ theorem unitBallCoveringRatio_of_shrunkenLattice {d : ℕ} [NeZero d]
     -- Convert finite volumes to `ℝ` and rearrange to obtain the covering ratio.
     refine ⟨Ymax, hYmax_sub, hYmax_disj, ?_⟩
     have hU_ne_top : volume (unionClosedBalls X 1) ≠ ⊤ :=
-      (TruthMines.RadoDiskCovering.volume_unionClosedBalls_lt_top X 1).ne
+      (TruthMines.RadoCovering.volume_unionClosedBalls_lt_top X 1).ne
     have hYvol : volume (unionClosedBalls Ymax 1) =
         (Ymax.card : ENNReal) * ENNReal.ofReal (unitBallVol (d + 1)) := by
       rw [volume_unionClosedBalls_pairwiseDisjoint Ymax hYmax_disj, ofReal_unitBallVol]

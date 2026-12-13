@@ -57,6 +57,14 @@ structure IsNikodym (z : Plane → ℝ) : Prop where
   measurable : AEMeasurable z (volume.restrict square)
   null : volume (punctured z) = 0
 
+lemma punctured_null {z : Plane → ℝ} (h : ∀ ε > 0, volume (truncated z ε) = 0) :
+    volume (punctured z) = 0 := by
+  apply measure_mono_null (t := ⋃ k : ℕ, truncated z (1 / ((k:ℝ)+1)))
+  · rintro q ⟨p,hp,t,ht,rfl⟩
+    obtain ⟨k,hk⟩ := exists_nat_one_div_lt ht.1
+    exact mem_iUnion.mpr ⟨k,p,hp,t,⟨hk.le,ht.2⟩,rfl⟩
+  exact measure_iUnion_null fun k => h _ (by positivity)
+
 def area (z : Plane → ℝ) (ε δ : ℝ) := volume (thickening δ (truncated z ε))
 
 def weighted (z : Plane → ℝ) (ε δ : ℝ) :=

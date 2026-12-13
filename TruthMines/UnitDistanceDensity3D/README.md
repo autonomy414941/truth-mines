@@ -72,7 +72,7 @@ $m_1(\mathbb{R}^3) < 1/7$ stays open in `Questions.lean`.
 - `RotationalAverage.lean` — Proves the exact `SO(3)` rotational average
   `setIntegral_cos_inner_quatRotMap` over `quatBall = B⁴ \ {0}` (`cos ⟨ξ, quatRotMap q v⟩`
   integrates to `Real.sinc (‖ξ‖ * ‖v‖) * (volume quatBall).toReal` via Fubini and
-  `TruthMines.RadoBallCovering.volume_b4_cap_eq`), together with the scale-derivative formula
+  `TruthMines.QuaternionRotation.volume_b4_cap_eq`), together with the scale-derivative formula
   `hasDerivAt_sinc_scale` (`d/dρ sinc(ρ t) = (cos(ρ t) - sinc(ρ t)) / ρ`) and uniform difference
   quotient bound `abs_sinc_diff_quotient_le`.
 - `SpectralDual.lean` — Proves the multivariate torus Parseval autocorrelation formula

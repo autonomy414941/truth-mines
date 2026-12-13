@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.NikodymNeighborhoods.Scales
+public import TruthMines.NikodymNeighborhoods.Greedy
 
 /-!
 # A finite sweep of meeting heights
@@ -32,57 +32,39 @@ lemma eval_step (A b : ℝ) (n i : ℕ) (l : Plane) (y : ℝ) :
   simp only [eval, Prod.fst_add, Prod.snd_add, increment]
   ring
 
-def sweep (A b : ℝ) (n : ℕ) (p l : Plane) : ℕ → Plane
-  | 0 => l
-  | i+1 =>
-    let u := sweep A b n p l i
-    let v := u + increment A b n i
-    if eval v p.2 ≤ p.1 then v else u
+def sweep (A b : ℝ) (n : ℕ) (p l : Plane) := Greedy.sweep (increment A b n) p l
 
 lemma sweep_measurable (A : ℝ) {b : Plane → ℝ} (hb : Measurable b)
     {l : Plane → Plane} (hl : Measurable l) (n i : ℕ) :
     Measurable (fun p => sweep A (b p) n p (l p) i) := by
-  induction i with
-  | zero => simpa only [sweep] using hl
-  | succ i ih =>
-    simp only [sweep]
-    apply Measurable.ite
-    · apply measurableSet_le
-      · unfold eval increment meet
-        fun_prop
-      · exact measurable_fst
-    · unfold increment meet
-      fun_prop
-    · exact ih
+  apply Greedy.measurable (step := fun p => increment A (b p) n) _ hl
+  intro j
+  unfold increment meet
+  fun_prop
 
 variable {A b : ℝ} {n : ℕ} {p l : Plane}
 
-theorem sweep_approx (hA : 0 < A) (hb : p.2 ≤ b)
+theorem sweep_approx (hA : 0 < A) (_hb : p.2 ≤ b)
     (hl : 0 ≤ p.1 - eval l p.2 ∧ p.1 - eval l p.2 ≤ A*(b-p.2)) (i : ℕ) :
     0 ≤ p.1 - eval (sweep A b n p l i) p.2 ∧
     p.1 - eval (sweep A b n p l i) p.2 ≤ A * dyad i * (meet b n i - p.2) := by
-  induction i with
-  | zero => simpa [sweep, meet] using hl
-  | succ i ih =>
-    have hm : 0 ≤ meet b n i - p.2 :=
-      sub_nonneg.mpr (hb.trans (le_add_of_nonneg_right (by positivity)))
-    have hd := dyad_pos i
-    have H := mul_nonneg (show 0 ≤ A * dyad i by positivity) (show (0:ℝ) ≤ 1/n by positivity)
-    simp only [sweep, meet_succ, dyad_succ]
-    split <;> rename_i he <;> simp only [eval_step, dyad_succ] at he ⊢ <;>
-      constructor <;> linarith only [ih.1, ih.2, H, he]
+  have hm : Monotone (fun i => A * (meet b n i - p.2)) := by
+    apply monotone_nat_of_le_succ
+    intro i
+    rw [meet_succ]
+    exact mul_le_mul_of_nonneg_left (sub_le_sub (le_add_of_nonneg_right
+      (by positivity : 0 ≤ (1:ℝ)/n)) le_rfl) hA.le
+  rw [mul_comm A (dyad i),mul_assoc]
+  refine Greedy.approx (step := increment A b n) (p := p) (l := l) hm ?_
+    (by simpa [meet] using hl) i
+  intro j
+  simp only [eval,increment]
+  ring
 
 theorem sweep_slope (hA : 0 < A) (b : ℝ) (n : ℕ) (p l : Plane) (i : ℕ) :
     |(sweep A b n p l i).2 - l.2| ≤ A * (1-dyad i) := by
-  induction i with
-  | zero => simp [sweep]
-  | succ i ih =>
-    rw [abs_le] at ih
-    simp only [sweep, abs_le, increment, dyad_succ]
-    have H := mul_pos hA (dyad_pos i)
-    split
-    · simp only [Prod.snd_add]
-      constructor <;> linarith
-    · constructor <;> linarith
+  apply Greedy.slope hA
+  intro j
+  simp only [increment,abs_neg,abs_of_pos (mul_pos hA (dyad_pos (j+1))),le_refl]
 
 end TruthMines.NikodymNeighborhoods

@@ -40,7 +40,7 @@ open Set
 open DoubleTriangleSectors (contact)
 open ThreeContactAdaptiveFrames (Admissible)
 
-open TruthMines.RadoBallCovering (norm_sq_eq_four)
+open TruthMines.QuaternionRotation (norm_sq_eq_four)
 
 private abbrev E := EuclideanSpace ℝ (Fin 4)
 
