@@ -105,8 +105,6 @@ python3 -E -B -O frontier/audit_curated.py --strict
 python3 -B -m unittest discover -s frontier -p 'test_*.py' -v
 ```
 
-`.github/workflows/refresh-frontier.yml` runs `refresh.py` daily on a schedule and on `workflow_dispatch`, runs the unit tests, and commits changes only when `frontier/data/` differs.
-
 ## Cartographer responsibilities
 
 - **Truth and verification boundary.** Keep `status`, `verification`, `evidence_date`, and `verified_at` aligned with primary sources; audit moved, claimed, unverified, and stale landmark rows.
