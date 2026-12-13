@@ -1,0 +1,14 @@
+import TruthMines.ShannonCapacitySevenCycle.FiftyFiveRefinedMixedData
+import TruthMines.ShannonCapacitySevenCycle.HundredThirtyFiveChainData
+import TruthMines.ShannonCapacitySevenCycle.OctogesimalMixedData
+
+set_option autoImplicit false
+
+namespace TruthMines.ShannonCapacitySevenCycle
+
+theorem hundredThirtyFiveChain_direct_ok :
+    checkDirectProductShape 28 21 43 octogesimalMixedSizes fiftyFiveRefinedMixedSizes hundredThirtyFiveChainSizes
+      octogesimalMixedSepByA fiftyFiveRefinedMixedSepByA hundredThirtyFiveChainRowsPacked hundredThirtyFiveChainSepUpper hundredThirtyFiveChainSepByA = true := by
+  decide +kernel
+
+end TruthMines.ShannonCapacitySevenCycle
