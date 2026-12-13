@@ -74,6 +74,9 @@ For an example, see the [12D profile](UnitDistanceDensity12D/SphericalTwelveProf
 | [Core/NeymanPearson.lean](Core/NeymanPearson.lean) | Randomized likelihood-ratio threshold tests attaining Neyman–Pearson oracle power and pointwise monotonicity across levels |
 | [Core/WeightedVariance.lean](Core/WeightedVariance.lean) | Weighted Cauchy–Schwarz inequality and weighted-mean equality characterization on finite sets |
 | [Core/FiniteAbelianTwoTorsion.lean](Core/FiniteAbelianTwoTorsion.lean) | Two-torsion and the sum of all elements in finite abelian groups |
+| [Core/AbelianCharacterFourier.lean](Core/AbelianCharacterFourier.lean) | `Matrix.circulant` row sums and `AddEquiv` determinant invariance, rank-1 constant-shift determinant identities, general `N > 0` cyclotomic root identities, orthogonal character pairings, and fraction-free Dedekind–Frobenius determinant diagonalization |
+| [Core/GroupRingFrobenius.lean](Core/GroupRingFrobenius.lean) | Group-ring Frobenius powers, difference-set correlation coefficients, finite-group convolution, and integral `p`-adic Witt linearization on Mathlib's `AddMonoidAlgebra` |
+| [Core/ModPow.lean](Core/ModPow.lean) | Fuel-bounded `O(log e)` binary modular exponentiation `modPowNat` and `ZMod m` cast bridge |
 
 ### Frontier metadata
 

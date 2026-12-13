@@ -1,3 +1,4 @@
+import TruthMines.Core.AbelianCharacterFourier
 import TruthMines.MixedAbelianGroupDeterminants.CyclicPowerExtensionTransfer
 
 /-!
@@ -31,136 +32,11 @@ open Finset Matrix Polynomial TruthMines.VandiverBernoulliGroupDeterminants
 
 /-! ## General Cyclotomic Root Identities for Arbitrary Order `N ≥ 1` -/
 
-/-- Existence of a characteristic-zero field extension of `ℚ` containing a primitive `N`-th root
-of unity for any `N > 0`. -/
-theorem exists_charZero_primitiveRoot_pos (N : ℕ) (hN : 0 < N) :
-    ∃ ω : (Polynomial.cyclotomic N ℚ).SplittingField, IsPrimitiveRoot ω N := by
-  have : NeZero N := ⟨hN.ne'⟩
-  have : NeZero (N : (Polynomial.cyclotomic N ℚ).SplittingField) :=
-    ⟨Nat.cast_ne_zero.mpr hN.ne'⟩
-  have hdeg_ne : (Polynomial.cyclotomic N ℚ).degree ≠ 0 :=
-    (Polynomial.degree_cyclotomic_pos N ℚ hN).ne'
-  obtain ⟨ω, hω⟩ := Polynomial.Splits.exists_eval_eq_zero
-    (Polynomial.SplittingField.splits (Polynomial.cyclotomic N ℚ))
-    (by rwa [Polynomial.degree_map])
-  rw [Polynomial.eval_map, ← Polynomial.eval_map, ← Polynomial.IsRoot.def,
-    Polynomial.map_cyclotomic, Polynomial.isRoot_cyclotomic_iff] at hω
-  exact ⟨ω, hω⟩
-
-/-- For any `N > 0` and any primitive `N`-th root of unity `ω` in a field `K`,
-`∏_{j ∈ (range N).erase 0} (1 - ω^j) = N`. -/
-theorem prod_one_sub_pow_isPrimitiveRoot {K : Type*} [Field K] {N : ℕ} (hN : 0 < N)
-    {ω : K} (hω : IsPrimitiveRoot ω N) :
-    (∏ j ∈ (Finset.range N).erase 0, (1 - ω ^ j)) = (N : K) := by
-  classical
-  let P₁ : K[X] := X ^ N - 1
-  let P₂ : K[X] := ∏ c ∈ Finset.range N, (X - C (ω ^ c))
-  have hmon₁ : P₁.Monic := by
-    simpa [P₁] using Polynomial.monic_X_pow_sub_C (1 : K) hN.ne'
-  have hdeg₁ : P₁.natDegree = N := by
-    simpa [P₁] using Polynomial.natDegree_X_pow_sub_C (n := N) (r := (1 : K))
-  have hmon₂ : P₂.Monic :=
-    Polynomial.monic_prod_of_monic _ _ fun c _ => Polynomial.monic_X_sub_C (ω ^ c)
-  have hdeg₂ : P₂.natDegree = N := by
-    dsimp only [P₂]
-    rw [Polynomial.natDegree_prod_of_monic (h := fun c _ => Polynomial.monic_X_sub_C (ω ^ c))]
-    have hterm : ∀ c ∈ Finset.range N, (X - C (ω ^ c)).natDegree = 1 :=
-      fun c _ => Polynomial.natDegree_X_sub_C (ω ^ c)
-    rw [Finset.sum_congr rfl hterm]
-    simp
-  have hP_eq : P₁ = P₂ := by
-    by_contra hne
-    have hsub_ne : P₁ - P₂ ≠ 0 := sub_ne_zero.mpr hne
-    have hdeg_lt : (P₁ - P₂).natDegree < N := by
-      refine (Polynomial.natDegree_lt_iff_degree_lt hsub_ne).mpr ?_
-      rw [Polynomial.degree_lt_iff_coeff_zero]
-      intro m hm
-      rw [Polynomial.coeff_sub, sub_eq_zero]
-      rcases lt_or_eq_of_le hm with hgt | rfl
-      · rw [Polynomial.coeff_eq_zero_of_natDegree_lt (by omega),
-          Polynomial.coeff_eq_zero_of_natDegree_lt (by omega)]
-      · have hc1 : P₁.coeff N = P₁.leadingCoeff := by rw [← hdeg₁]; rfl
-        have hc2 : P₂.coeff N = P₂.leadingCoeff := by rw [← hdeg₂]; rfl
-        rw [hc1, hc2, hmon₁.leadingCoeff, hmon₂.leadingCoeff]
-    let S : Finset K := (Finset.range N).image (fun c => ω ^ c)
-    have hS_card : S.card = N := by
-      dsimp only [S]
-      rw [Finset.card_image_of_injOn]
-      · exact Finset.card_range N
-      · intro a ha b hb hab
-        exact hω.pow_inj (Finset.mem_range.mp ha) (Finset.mem_range.mp hb) hab
-    have hS_roots : S.val ≤ (P₁ - P₂).roots := by
-      rw [Multiset.le_iff_subset S.nodup]
-      intro z hz
-      have hz_mem : z ∈ S := hz
-      rw [Polynomial.mem_roots hsub_ne, Polynomial.IsRoot, Polynomial.eval_sub, sub_eq_zero]
-      rcases Finset.mem_image.mp hz_mem with ⟨c, hc, rfl⟩
-      have hev₁ : P₁.eval (ω ^ c) = 0 := by
-        simp only [P₁, Polynomial.eval_sub, Polynomial.eval_pow, Polynomial.eval_X,
-          Polynomial.eval_one]
-        rw [← pow_mul, mul_comm c N, pow_mul, hω.pow_eq_one, one_pow, sub_self]
-      have hev₂ : P₂.eval (ω ^ c) = 0 := by
-        rw [Polynomial.eval_prod]
-        exact Finset.prod_eq_zero hc (by simp)
-      rw [hev₁, hev₂]
-    have hcard_le : S.card ≤ (P₁ - P₂).natDegree :=
-      le_trans (Multiset.card_le_card hS_roots) (Polynomial.card_roots' _)
-    omega
-  have h0_mem : 0 ∈ Finset.range N := Finset.mem_range.mpr hN
-  have hP₂_split : P₂ = (X - 1) * ∏ c ∈ (Finset.range N).erase 0, (X - C (ω ^ c)) := by
-    dsimp only [P₂]
-    rw [← Finset.mul_prod_erase _ _ h0_mem]
-    simp
-  have hP₁_split : P₁ = (X - 1) * (∑ j ∈ Finset.range N, X ^ j) := by
-    dsimp only [P₁]
-    rw [mul_comm, geom_sum_mul]
-  have hXm1_ne : (X - 1 : K[X]) ≠ 0 := Polynomial.X_sub_C_ne_zero 1
-  have hquot : (∏ c ∈ (Finset.range N).erase 0, (X - C (ω ^ c))) =
-      ∑ j ∈ Finset.range N, X ^ j := by
-    apply mul_left_cancel₀ hXm1_ne
-    rw [← hP₂_split, ← hP₁_split, hP_eq]
-  have heval := congrArg (Polynomial.eval (1 : K)) hquot
-  rw [Polynomial.eval_prod, Polynomial.eval_finsetSum] at heval
-  simp only [Polynomial.eval_sub, Polynomial.eval_X, Polynomial.eval_C, Polynomial.eval_pow,
-    one_pow, Finset.sum_const, Finset.card_range, nsmul_eq_mul, mul_one] at heval
-  exact heval
-
-/-- 1D character orthogonality on `ZMod N` for any `N > 0` and primitive `N`-th root `ω`. -/
-theorem sum_zmod_pow_isPrimitiveRoot {K : Type*} [Field K] {N : ℕ} [NeZero N]
-    {ω : K} (hω : IsPrimitiveRoot ω N) (δ : ZMod N) :
-    (∑ x : ZMod N, ω ^ (δ * x).val) = if δ = 0 then (N : K) else 0 := by
-  have hN_pos : 0 < N := Nat.pos_of_ne_zero (NeZero.ne N)
-  have hpow_mod : ∀ n : ℕ, ω ^ (n % N) = ω ^ n := by
-    intro n
-    conv_rhs => rw [← Nat.div_add_mod n N, pow_add, pow_mul, hω.pow_eq_one, one_pow, one_mul]
-  by_cases hδ : δ = 0
-  · subst hδ
-    simp [ZMod.card]
-  · simp only [hδ, ↓reduceIte]
-    let ξ : K := ω ^ δ.val
-    have hξ_ne : ξ - 1 ≠ 0 := by
-      intro h0
-      have h1 : ω ^ δ.val = 1 := sub_eq_zero.mp h0
-      have hdvd : N ∣ δ.val := (hω.pow_eq_one_iff_dvd δ.val).mp h1
-      have hpos : 0 < δ.val := Nat.pos_of_ne_zero fun hz => hδ ((ZMod.val_eq_zero δ).mp hz)
-      have := Nat.le_of_dvd hpos hdvd
-      have := ZMod.val_lt δ
-      omega
-    have hξ_pow : ξ ^ N = 1 := by
-      dsimp only [ξ]
-      rw [← pow_mul, mul_comm δ.val N, pow_mul, hω.pow_eq_one, one_pow]
-    have hbij : (∑ x : ZMod N, ω ^ (δ * x).val) = ∑ j ∈ Finset.range N, ξ ^ j := by
-      refine Finset.sum_bij (fun (x : ZMod N) _ => x.val) ?_ ?_ ?_ ?_
-      · intro x _; exact Finset.mem_range.mpr (ZMod.val_lt x)
-      · intro x₁ _ x₂ _ h; exact ZMod.val_injective N h
-      · intro j hj
-        exact ⟨(j : ZMod N), Finset.mem_univ _, ZMod.val_natCast_of_lt (Finset.mem_range.mp hj)⟩
-      · intro x _
-        dsimp only [ξ]
-        rw [ZMod.val_mul, hpow_mod, pow_mul]
-    rw [hbij]
-    apply mul_right_cancel₀ hξ_ne
-    rw [geom_sum_mul, hξ_pow, sub_self, zero_mul]
+export TruthMines.Core (
+  exists_charZero_primitiveRoot_pos
+  prod_one_sub_pow_isPrimitiveRoot
+  sum_zmod_pow_isPrimitiveRoot
+)
 
 /-- 2D Fourier determinant diagonalization on `ZMod N × ZMod M` over any characteristic-zero field
 containing primitive `N`-th and `M`-th roots of unity `ω` and `ζ`. -/
@@ -172,96 +48,23 @@ theorem groupDet_prod_zmod_eq_prod_fourier {K : Type*} [Field K] [CharZero K]
       ∏ χ : ZMod N × ZMod M,
         ∑ g : ZMod N × ZMod M,
           (v g : K) * ω ^ (χ.1 * g.1).val * ζ ^ (χ.2 * g.2).val := by
-  classical
-  have hω_mod : ∀ n : ℕ, ω ^ (n % N) = ω ^ n := by
-    intro n
-    conv_rhs => rw [← Nat.div_add_mod n N, pow_add, pow_mul, hω.pow_eq_one, one_pow, one_mul]
-  have hζ_mod : ∀ n : ℕ, ζ ^ (n % M) = ζ ^ n := by
-    intro n
-    conv_rhs => rw [← Nat.div_add_mod n M, pow_add, pow_mul, hζ.pow_eq_one, one_pow, one_mul]
-  have hω_add : ∀ a b : ZMod N, ω ^ (a + b).val = ω ^ a.val * ω ^ b.val := by
-    intro a b; rw [ZMod.val_add, hω_mod, pow_add]
-  have hζ_add : ∀ a b : ZMod M, ζ ^ (a + b).val = ζ ^ a.val * ζ ^ b.val := by
-    intro a b; rw [ZMod.val_add, hζ_mod, pow_add]
-  let M_K : Matrix (ZMod N × ZMod M) (ZMod N × ZMod M) K :=
-    (groupMatrix v).map (Int.castRingHom K)
-  have hM_det : M_K.det = ((groupDet v : ℤ) : K) := by
-    simpa [M_K, groupDet] using (RingHom.map_det (Int.castRingHom K) (groupMatrix v)).symm
-  let F_neg : Matrix (ZMod N × ZMod M) (ZMod N × ZMod M) K :=
-    Matrix.of fun g χ => ω ^ (-(χ.1 * g.1)).val * ζ ^ (-(χ.2 * g.2)).val
-  let F_pos : Matrix (ZMod N × ZMod M) (ZMod N × ZMod M) K :=
-    Matrix.of fun χ g => ω ^ (χ.1 * g.1).val * ζ ^ (χ.2 * g.2).val
-  have hF_prod : F_pos * F_neg =
-      ((N : K) * (M : K)) • (1 : Matrix (ZMod N × ZMod M) (ZMod N × ZMod M) K) := by
-    ext χ₁ χ₂
-    rw [Matrix.mul_apply, Fintype.sum_prod_type]
-    have hsplit : ∀ x : ZMod N, ∀ y : ZMod M,
-        F_pos χ₁ (x, y) * F_neg (x, y) χ₂ =
-          ω ^ ((χ₁.1 - χ₂.1) * x).val * ζ ^ ((χ₁.2 - χ₂.2) * y).val := by
-      intro x y
-      dsimp only [F_pos, F_neg, Matrix.of_apply]
-      have h1 : ω ^ (χ₁.1 * x).val * ω ^ (-(χ₂.1 * x)).val = ω ^ ((χ₁.1 - χ₂.1) * x).val := by
-        rw [← hω_add]; congr 2; ring
-      have h2 : ζ ^ (χ₁.2 * y).val * ζ ^ (-(χ₂.2 * y)).val = ζ ^ ((χ₁.2 - χ₂.2) * y).val := by
-        rw [← hζ_add]; congr 2; ring
-      calc
-        (ω ^ (χ₁.1 * x).val * ζ ^ (χ₁.2 * y).val) *
-            (ω ^ (-(χ₂.1 * x)).val * ζ ^ (-(χ₂.2 * y)).val)
-          = (ω ^ (χ₁.1 * x).val * ω ^ (-(χ₂.1 * x)).val) *
-              (ζ ^ (χ₁.2 * y).val * ζ ^ (-(χ₂.2 * y)).val) := by ring
-        _ = ω ^ ((χ₁.1 - χ₂.1) * x).val * ζ ^ ((χ₁.2 - χ₂.2) * y).val := by rw [h1, h2]
-    simp_rw [hsplit, ← Finset.mul_sum, ← Finset.sum_mul,
-      sum_zmod_pow_isPrimitiveRoot hω (χ₁.1 - χ₂.1),
-      sum_zmod_pow_isPrimitiveRoot hζ (χ₁.2 - χ₂.2)]
-    by_cases h1 : χ₁.1 = χ₂.1 <;> by_cases h2 : χ₁.2 = χ₂.2
-    · have heq : χ₁ = χ₂ := Prod.ext h1 h2
-      subst heq; simp [sub_self]
-    · have hne : χ₁ ≠ χ₂ := fun h => h2 (congrArg Prod.snd h)
-      have hs2 : χ₁.2 - χ₂.2 ≠ 0 := sub_ne_zero.mpr h2
-      simp [hs2, Matrix.one_apply_ne hne]
-    · have hne : χ₁ ≠ χ₂ := fun h => h1 (congrArg Prod.fst h)
-      have hs1 : χ₁.1 - χ₂.1 ≠ 0 := sub_ne_zero.mpr h1
-      simp [hs1, Matrix.one_apply_ne hne]
-    · have hne : χ₁ ≠ χ₂ := fun h => h1 (congrArg Prod.fst h)
-      have hs1 : χ₁.1 - χ₂.1 ≠ 0 := sub_ne_zero.mpr h1
-      simp [hs1, Matrix.one_apply_ne hne]
-  have hF_det_ne : F_neg.det ≠ 0 := by
-    intro h0
-    have hm := congrArg Matrix.det hF_prod
-    rw [Matrix.det_mul, h0, mul_zero, Matrix.det_smul, Matrix.det_one, mul_one] at hm
-    have hN_ne : (N : K) ≠ 0 := Nat.cast_ne_zero.mpr (NeZero.ne N)
-    have hM_ne : (M : K) ≠ 0 := Nat.cast_ne_zero.mpr (NeZero.ne M)
-    exact pow_ne_zero _ (mul_ne_zero hN_ne hM_ne) hm.symm
-  let χ_val : ZMod N × ZMod M → K := fun χ =>
-    ∑ g : ZMod N × ZMod M, (v g : K) * ω ^ (χ.1 * g.1).val * ζ ^ (χ.2 * g.2).val
-  have hintertwine : M_K * F_neg = F_neg * Matrix.diagonal χ_val := by
-    ext u χ
-    rw [Matrix.mul_apply, Matrix.mul_diagonal]
-    dsimp only [M_K, groupMatrix, Matrix.map_apply, F_neg, Matrix.of_apply, χ_val]
-    rw [Finset.mul_sum]
-    refine Fintype.sum_equiv (Equiv.subLeft u)
-      (fun w => ((Int.castRingHom K) (v (u - w))) *
-        (ω ^ (-(χ.1 * w.1)).val * ζ ^ (-(χ.2 * w.2)).val))
-      (fun d => (ω ^ (-(χ.1 * u.1)).val * ζ ^ (-(χ.2 * u.2)).val) *
-        ((v d : K) * ω ^ (χ.1 * d.1).val * ζ ^ (χ.2 * d.2).val))
-      fun w => ?_
-    simp only [Equiv.subLeft_apply, eq_intCast]
-    have h1 : ω ^ (-(χ.1 * u.1)).val * ω ^ (χ.1 * (u - w).1).val = ω ^ (-(χ.1 * w.1)).val := by
-      rw [← hω_add]; congr 2; change -(χ.1 * u.1) + χ.1 * (u.1 - w.1) = -(χ.1 * w.1); ring
-    have h2 : ζ ^ (-(χ.2 * u.2)).val * ζ ^ (χ.2 * (u - w).2).val = ζ ^ (-(χ.2 * w.2)).val := by
-      rw [← hζ_add]; congr 2; change -(χ.2 * u.2) + χ.2 * (u.2 - w.2) = -(χ.2 * w.2); ring
-    calc
-      (v (u - w) : K) * (ω ^ (-(χ.1 * w.1)).val * ζ ^ (-(χ.2 * w.2)).val)
-        = (v (u - w) : K) *
-            ((ω ^ (-(χ.1 * u.1)).val * ω ^ (χ.1 * (u - w).1).val) *
-              (ζ ^ (-(χ.2 * u.2)).val * ζ ^ (χ.2 * (u - w).2).val)) := by rw [h1, h2]
-      _ = (ω ^ (-(χ.1 * u.1)).val * ζ ^ (-(χ.2 * u.2)).val) *
-            ((v (u - w) : K) * ω ^ (χ.1 * (u - w).1).val * ζ ^ (χ.2 * (u - w).2).val) := by ring
-  rw [← hM_det]
-  apply mul_right_cancel₀ hF_det_ne
-  have hd := congrArg Matrix.det hintertwine
-  rw [Matrix.det_mul, Matrix.det_mul, Matrix.det_diagonal] at hd
-  simpa [mul_comm] using hd
+  let P := (TruthMines.Core.OrthogonalCharacterPairing.ofZModPrimitiveRoot hω).prod
+    (TruthMines.Core.OrthogonalCharacterPairing.ofZModPrimitiveRoot hζ)
+  have hcard : (Fintype.card (ZMod N × ZMod M) : K) ≠ 0 := by
+    rw [Fintype.card_prod, ZMod.card, ZMod.card]
+    exact Nat.cast_ne_zero.mpr (mul_ne_zero (NeZero.ne N) (NeZero.ne M))
+  have hdet := P.det_circulant_eq_prod_fourier hcard (fun g => (v g : K))
+  have hmap : ((groupDet v : ℤ) : K) =
+      (Matrix.circulant (fun g => (v g : K))).det := by
+    change (Int.castRingHom K) (Matrix.circulant v).det = _
+    rw [RingHom.map_det]
+    rfl
+  rw [hmap, hdet]
+  refine Finset.prod_congr rfl fun χ _ => ?_
+  refine Finset.sum_congr rfl fun g _ => ?_
+  dsimp [P, TruthMines.Core.OrthogonalCharacterPairing.prod,
+    TruthMines.Core.OrthogonalCharacterPairing.ofZModPrimitiveRoot]
+  rw [mul_comm χ.1 g.1, mul_comm χ.2 g.2, mul_assoc]
 
 /-! ## Mixed Pullback Ansatz and Exact Rank-2 Companion Reduction -/
 

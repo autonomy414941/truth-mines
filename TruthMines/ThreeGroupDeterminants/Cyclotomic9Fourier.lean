@@ -1,3 +1,4 @@
+import TruthMines.Core.AbelianCharacterFourier
 import TruthMines.VandiverBernoulliGroupDeterminants.AugmentationMatchedTransfer
 
 /-!
@@ -255,88 +256,38 @@ theorem groupDet_eq_prod_fourier_cyc9 {G : Type*} [AddCommGroup G] [Fintype G] [
       (∑ g : G, zeta9Pow (pair g χ)) = if χ = 0 then (Fintype.card G : Cyc9) else 0)
     (v : G → ℤ) :
     groupDet v = (∏ χ : G, cyc9Fourier pair v χ).c0 := by
-  let N : ℕ := Fintype.card G
-  let M : Matrix G G Cyc9 := (groupMatrix v).map (Int.castRingHom Cyc9)
-  let F : Matrix G G Cyc9 := Matrix.of fun h χ => zeta9Pow (pair h χ)
-  let Fstar : Matrix G G Cyc9 := Matrix.of fun ψ g => zeta9Pow (-pair g ψ)
-  have hFstarF : Fstar * F = (N : Cyc9) • (1 : Matrix G G Cyc9) := by
-    ext ψ χ
-    simp only [Matrix.mul_apply, Fstar, F, Matrix.of_apply, ← zeta9Pow_add]
-    have hstep : ∀ g : G, -pair g ψ + pair g χ = pair g (χ - ψ) := by
-      intro g
-      rw [hsub_right, sub_eq_add_neg, add_comm]
-    simp_rw [hstep]
-    rw [horth (χ - ψ)]
-    by_cases h : ψ = χ
-    · subst h
-      simp [N]
-    · have hne : χ - ψ ≠ 0 := sub_ne_zero.mpr (Ne.symm h)
-      simp [h, hne]
-  have hMF : M * F = F * Matrix.diagonal (fun χ => cyc9Fourier pair v (-χ)) := by
-    ext g χ
-    rw [Matrix.mul_diagonal]
-    simp only [Matrix.mul_apply, M, F, Matrix.map_apply, groupMatrix, Matrix.of_apply,
-      eq_intCast]
-    have hsum : (∑ h : G, (v (g - h) : Cyc9) * zeta9Pow (pair h χ)) =
-        ∑ u : G, (⟨v u, 0, 0, 0, 0, 0⟩ : Cyc9) * zeta9Pow (pair (g - u) χ) := by
-      refine Fintype.sum_equiv (Equiv.subLeft g)
-        (fun h => (v (g - h) : Cyc9) * zeta9Pow (pair h χ))
-        (fun u => (⟨v u, 0, 0, 0, 0, 0⟩ : Cyc9) * zeta9Pow (pair (g - u) χ)) ?_
-      intro h
-      change (v (g - h) : Cyc9) * zeta9Pow (pair h χ) =
-        (⟨v (g - h), 0, 0, 0, 0, 0⟩ : Cyc9) * zeta9Pow (pair (g - (g - h)) χ)
-      rw [Cyc9.intCast_eq, sub_sub_cancel]
-    rw [hsum]
-    have hfactor : ∀ u : G,
-        (⟨v u, 0, 0, 0, 0, 0⟩ : Cyc9) * zeta9Pow (pair (g - u) χ) =
-          zeta9Pow (pair g χ) * ((⟨v u, 0, 0, 0, 0, 0⟩ : Cyc9) * zeta9Pow (pair u (-χ))) := by
-      intro u
-      rw [hsub_left, sub_eq_add_neg, ← hneg_right, zeta9Pow_add]
-      ring
-    simp_rw [hfactor]
-    rw [← Finset.mul_sum]
-    rfl
-  have hFull : Fstar * M * F = Matrix.diagonal (fun χ => (N : Cyc9) * cyc9Fourier pair v (-χ)) := by
-    calc
-      Fstar * M * F = Fstar * (M * F) := Matrix.mul_assoc Fstar M F
-      _ = Fstar * (F * Matrix.diagonal (fun χ => cyc9Fourier pair v (-χ))) := by rw [hMF]
-      _ = (Fstar * F) * Matrix.diagonal (fun χ => cyc9Fourier pair v (-χ)) :=
-        (Matrix.mul_assoc Fstar F _).symm
-      _ = ((N : Cyc9) • (1 : Matrix G G Cyc9)) *
-          Matrix.diagonal (fun χ => cyc9Fourier pair v (-χ)) := by rw [hFstarF]
-      _ = Matrix.diagonal (fun χ => (N : Cyc9) * cyc9Fourier pair v (-χ)) := by
-        ext ψ χ
-        rw [Matrix.mul_diagonal]
-        by_cases h : ψ = χ
-        · subst h; simp
-        · simp [h, Matrix.diagonal]
-  have hdet_lhs : (Fstar * M * F).det = (N : Cyc9) ^ N * (groupDet v : Cyc9) := by
-    calc
-      (Fstar * M * F).det = Fstar.det * M.det * F.det := by
-        rw [Matrix.det_mul, Matrix.det_mul]
-      _ = (Fstar.det * F.det) * M.det := by ring
-      _ = (Fstar * F).det * M.det := by rw [Matrix.det_mul]
-      _ = ((N : Cyc9) • (1 : Matrix G G Cyc9)).det * M.det := by rw [hFstarF]
-      _ = (N : Cyc9) ^ N * M.det := by
-        rw [Matrix.det_smul, Fintype.card_eq_nat_card]
-        simp [N]
-      _ = (N : Cyc9) ^ N * (groupDet v : Cyc9) := by
-        have hMdet : M.det = (groupDet v : Cyc9) := by
-          dsimp [M, groupDet]
-          simpa using (RingHom.map_det (Int.castRingHom Cyc9) (groupMatrix v)).symm
-        rw [hMdet]
-  have hdet_rhs : (Fstar * M * F).det = (N : Cyc9) ^ N * ∏ χ : G, cyc9Fourier pair v χ := by
-    rw [hFull, Matrix.det_diagonal, Finset.prod_mul_distrib, Finset.prod_const, Finset.card_univ]
-    congr 1
-    exact Equiv.prod_comp (Equiv.neg G) (fun χ => cyc9Fourier pair v χ)
-  have heq_cyc : (N : Cyc9) ^ N * (groupDet v : Cyc9) =
-      (N : Cyc9) ^ N * ∏ χ : G, cyc9Fourier pair v χ := by
-    rw [← hdet_lhs, hdet_rhs]
-  have heq_c0 := congrArg Cyc9.c0 heq_cyc
-  rw [Cyc9.natCast_pow_c0_mul, Cyc9.natCast_pow_c0_mul, Cyc9.intCast_c0] at heq_c0
-  have hN_pos : 0 < N := Fintype.card_pos
-  have hpow_ne : ((N : ℤ) ^ N) ≠ 0 := pow_ne_zero N (Nat.cast_ne_zero.mpr (Nat.ne_of_gt hN_pos))
-  exact mul_left_cancel₀ hpow_ne heq_c0
+  let P : TruthMines.Core.OrthogonalCharacterPairing G Cyc9 :=
+    { chi := fun g χ => zeta9Pow (pair g χ)
+      chi_zero_left := fun ψ => by
+        have h0 : pair 0 ψ = 0 := by simpa using hsub_left 0 0 ψ
+        rw [h0]; rfl
+      chi_zero_right := fun g => by
+        have h0 : pair g 0 = 0 := by simpa using hsub_right g 0 0
+        rw [h0]; rfl
+      chi_add_left := fun g₁ g₂ ψ => by
+        have h0 : pair 0 ψ = 0 := by simpa using hsub_left 0 0 ψ
+        have hneg : pair (-g₂) ψ = -pair g₂ ψ := by
+          have := hsub_left 0 g₂ ψ
+          simpa [h0] using this
+        have hadd : pair (g₁ + g₂) ψ = pair g₁ ψ + pair g₂ ψ := by
+          have := hsub_left g₁ (-g₂) ψ
+          simpa [sub_neg_eq_add, hneg, sub_eq_add_neg] using this
+        rw [hadd, zeta9Pow_add]
+      chi_add_right := fun g ψ₁ ψ₂ => by
+        have hadd : pair g (ψ₁ + ψ₂) = pair g ψ₁ + pair g ψ₂ := by
+          have := hsub_right g ψ₁ (-ψ₂)
+          simpa [sub_neg_eq_add, hneg_right, sub_eq_add_neg] using this
+        rw [hadd, zeta9Pow_add]
+      orth := horth }
+  let π : Cyc9 →+ ℤ := { toFun := Cyc9.c0, map_zero' := rfl, map_add' := fun _ _ => rfl }
+  have hdet := P.det_circulant_eq_of_retraction π Cyc9.intCast_c0 (Cyc9.natCast_pow_c0_mul (Fintype.card G) (Fintype.card G)) v
+  have hfour : ∀ χ : G, P.fourierEval (fun g => (v g : Cyc9)) χ = cyc9Fourier pair v χ := by
+    intro χ
+    dsimp [TruthMines.Core.OrthogonalCharacterPairing.fourierEval, cyc9Fourier, P]
+    refine Finset.sum_congr rfl fun g _ => ?_
+    rw [Cyc9.intCast_eq]
+  simp_rw [hfour] at hdet
+  exact hdet
 
 /-! ## Pairings for `ElemAbelianGroup 3 3`, `ZMod 9 × ZMod 3`, and `ZMod 9 × ZMod 9` -/
 
