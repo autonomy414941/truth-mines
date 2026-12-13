@@ -17,7 +17,7 @@ namespace TruthMines.MomentSlicing
 
 open TruthMines.EvenSlicing TruthMines.Core.OrthogonalHaar TruthMines.Core.TransportDual TruthMines.WeakSlicing
 
-variable {d n : ℕ} {R r H : ℝ} {f : Test d}
+variable {d : ℕ} {R r H : ℝ} {f : Test d}
 
 def window (d : ℕ) (R : ℝ) : Test d :=
   ⟨fun x => min 1 (max 0 ((3*R-‖x‖)/R)), by fun_prop⟩
@@ -57,12 +57,11 @@ lemma local_lip (hr : 0 < r) (hR : r ≤ R) (hH : 0 < H)
     (div_le_div_of_nonneg_left dist_nonneg hr hR) hH.le)).trans_eq ?_
   ring
 
-variable [NeZero d] (A : Slab d n)
+variable (A : Averages d)
 
 lemma average_size (hr : 0 < r) (hf : ∀ x, |f x| ≤ H) (x : Space d) :
     |A.smooth r f x| ≤ H := abs_le.mpr <| A.smooth_mem hr fun _ _ => abs_le.mp (hf _)
 
-omit [NeZero d] in
 lemma local_size (R : ℝ) (hf : ∀ x, |f x| ≤ H) (x : Space d) :
     |(window d R * f) x| ≤ H := by
   rw [ContinuousMap.mul_apply,abs_mul,abs_of_nonneg (window_bounds R x).1]
@@ -70,13 +69,13 @@ lemma local_size (R : ℝ) (hf : ∀ x, |f x| ≤ H) (x : Space d) :
 
 lemma local_eq (hr : 0 < r) (hR : r ≤ R) (f : Test d) {x : Space d} (hx : ‖x‖ ≤ R) :
     A.smooth r f x = A.smooth r (window d R * f) x := by
-  rw [Slab.smooth_apply,Slab.smooth_apply]
-  refine integral_congr_ae (ae_of_all _ fun a => ?_)
-  dsimp only
-  rw [ContinuousMap.mul_apply,window_one (hr.trans_le hR) (by
-    linarith [norm_add_le x (Slab.jump a),Slab.jump_le hr a]),one_mul]
+  have he (z : Space d) (hz : ‖z‖ ≤ r) : f (x+z) = (window d R * f) (x+z) := by
+    rw [ContinuousMap.mul_apply,window_one (hr.trans_le hR) (by
+      linarith [norm_add_le x z]),one_mul]
+  exact le_antisymm (A.smooth_mono hr fun z hz => (he z hz).le)
+    (A.smooth_mono hr fun z hz => (he z hz).ge)
 
-variable {L : ℝ}
+variable [NeZero d] {L : ℝ}
 
 lemma local_loss (μ : Measure (Space d)) [IsProbabilityMeasure μ] (hL : 0 < L)
     (hr : 0 < r) (hR : r ≤ R) (hu : R ≤ 1) (hf : ∀ x, |f x| ≤ H) :

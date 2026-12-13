@@ -60,6 +60,19 @@ lemma normalize_target (hs : 1 < s) (hq : 1 < q) (hD : 0 ≤ D) (ht : 0 < t) (T 
   unfold coefficient
   ring
 
+theorem AtScales.weak [NeZero d] {A : Convolver d} {μ ν : Measure (Disk d)}
+    [IsProbabilityMeasure μ] [IsProbabilityMeasure ν]
+    (hprice : AtScales A μ ν s D) (hs : 1 < s) (hq : 1 < q) (hloss : (q-1)/(q+1) ≤ s-1) :
+    ∃ γ : Measure (Disk d × Disk d), IsProbabilityMeasure γ ∧
+      γ.fst = μ ∧ γ.snd = ν ∧
+      Weak γ (fun z => dist z.1 z.2) s (localConstant ^ s * lossFactor q * D) := by
+  obtain ⟨γ,hγ,hl,hr,he⟩ := compact_plan hprice ⌈s⌉₊
+  refine ⟨γ,hγ,hl,hr,fun t ht => ?_⟩
+  have hk := Nat.ceil_pos.mpr (zero_lt_one.trans hs)
+  have hp := loss_ge hq
+  refine normalize_target hs hq hprice.nn ht _ ((target_integral hk ht γ).trans ?_)
+  exact he _ _ (by positivity) (target_funded hq hloss hk (Nat.le_ceil _) ht)
+
 variable [NeZero d] {V : Submodule ℝ (Space d)} {μ ν : Measure (Space d)}
   [IsProbabilityMeasure μ] [IsProbabilityMeasure ν] {M L : ℝ}
 
@@ -70,13 +83,9 @@ theorem compact_weak (hm : 0 < m) (hd : m < d) (hv : Module.finrank ℝ V = m)
       γ.fst = trunc μ L ∧ γ.snd = trunc ν L ∧
       Weak γ (fun z => dist z.1 z.2) (critical m q)
         (localConstant ^ critical m q * lossFactor q * (M/L^q)) := by
-  obtain ⟨γ,hγ,hl,hr,he⟩ := compact_plan hm hd hv hq hμ hν hL hB ⌈critical m q⌉₊
-  refine ⟨γ,hγ,hl,hr,fun t ht => ?_⟩
-  have hs := critical_gt hm hq
-  have hk := Nat.ceil_pos.mpr (zero_lt_one.trans hs)
-  have hp := loss_ge hq
-  refine normalize_target hs hq (div_nonneg (Weak.nonneg hμ) (by positivity)) ht _
-    ((target_integral hk ht γ).trans ?_)
-  exact he _ _ (by positivity) (target_funded hm hq hk (Nat.le_ceil _) ht)
+  obtain ⟨_,A,hinv⟩ := local_inverse hm hd V hv
+  have he : AtScales A.convolver (trunc μ L) (trunc ν L) (critical m q) (M/L^q) :=
+    ⟨div_nonneg (Weak.nonneg hμ) (by positivity),fun i _ _ => price hinv hq hμ hν hL hB i⟩
+  exact he.weak (critical_gt hm hq) hq (critical_gap hm hq)
 
 end TruthMines.MomentSlicing

@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.MomentSlicing.Localization
+public import TruthMines.MomentSlicing.Homogeneity
 
 /-!
 # Balancing spatial and transport scales
@@ -34,10 +34,11 @@ lemma radius_lt (m : ℕ) (hq : 1 < q) : radiusPower m q < 1 := by
   unfold radiusPower
   exact (div_lt_one (by linarith [Nat.cast_nonneg (α := ℝ) m])).mpr (by linarith)
 
-lemma critical_gt (hm : 0 < m) (hq : 1 < q) : 1 < critical m q := by
-  have h : (0:ℝ) < m := by exact_mod_cast hm
-  rw [critical,radiusPower,div_mul_eq_mul_div,one_lt_div (by linarith)]
-  nlinarith
+lemma slicing_order (hm : 0 < m) (hq : 1 < q) : Scaling 1 m q :=
+  ⟨le_rfl,by exact_mod_cast hm,hq⟩
+
+lemma critical_gt (hm : 0 < m) (hq : 1 < q) : 1 < critical m q :=
+  (slicing_order hm hq).point_gt
 
 lemma critical_lt (m : ℕ) (hq : 1 < q) : critical m q < q :=
   mul_lt_of_lt_one_left (by linarith) (radius_lt m hq)
@@ -61,9 +62,9 @@ lemma radius_range (m : ℕ) (hq : 1 < q) (hr : 0 < r) (hu : r ≤ 1) :
       Real.rpow_le_rpow_of_exponent_ge hr hu (radius_lt m hq).le
   exact Real.rpow_le_one hr.le hu (radius_pos m hq).le
 
-lemma tail_scale (m : ℕ) (q : ℝ) (hr : 0 < r) (hL : 0 < L) :
-    (L * r ^ radiusPower m q)^q = L^q * r ^ critical m q := by
-  rw [Real.mul_rpow hL.le (by positivity),← Real.rpow_mul hr.le,critical]
+lemma tail_scale (a q : ℝ) (hr : 0 < r) (hL : 0 < L) :
+    (L * r ^ a)^q = L^q * r ^ (a*q) := by
+  rw [Real.mul_rpow hL.le (by positivity),← Real.rpow_mul hr.le]
 
 lemma test_scale (m : ℕ) (hq : 1 < q) (hr : 0 < r) :
     r ^ critical m q * (r ^ radiusPower m q)^m = r^m * r := by

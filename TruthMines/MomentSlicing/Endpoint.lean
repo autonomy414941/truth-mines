@@ -34,12 +34,13 @@ theorem endpoint (hm : 0 < m) (hd : m < d) (hv : Module.finrank ℝ V = m)
   refine ⟨η,hη,hl,hr,he,fun p hp hpq hc => ?_⟩
   have hM := Weak.nonneg hμ
   have hS := average_nn V (hμ.first hq) (hν.first hq)
-  rcases hc.lt_or_gt with hu|hu
-  · rw [← lower_formula hm hq hu hM hS]
-    exact small_powers (by fun_prop) (fun _ => dist_nonneg) hp hu he
-  rw [← upper_formula hm hq hu hpq hM hS]
-  exact interpolate_powers (by fun_prop) (fun _ => dist_nonneg) hp hu hpq he
-    (distance_tail hμ hν hl hr)
+  have he' : Weak η (fun z => dist z.1 z.2) (Scaling.point 1 m q)
+      (Scaling.weakCost m q (absolute ^ critical m q * lossFactor q) M (average μ ν V)) := he
+  have := zero_le_one.trans absolute_ge
+  have := zero_le_one.trans (loss_ge hq)
+  simpa only [Scaling.momentCost,one_mul] using!
+    (slicing_order hm hq).strong (by fun_prop) (fun _ => dist_nonneg)
+      (by positivity) hM hS he' (distance_tail hμ hν hl hr) hp hpq hc
 
 /-- Under a genuine q-moment bound we recover the compact-support exponent 1/(m+1)
 for first distances. -/

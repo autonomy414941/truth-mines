@@ -55,19 +55,12 @@ def lossFactor (q : ℝ) := q/(q-1)
 
 lemma loss_ge (hq : 1 < q) : 1 ≤ lossFactor q := (one_le_div (by linarith : 0 < q-1)).mpr (by linarith)
 
-lemma target_funded (hm : 0 < m) (hq : 1 < q) (hk : 0 < k) (hc : critical m q ≤ k)
-    (ht : 0 < t) : Funded (critical m q) (t^(k+1)/t^critical m q * (4 * lossFactor q))
-      (target hk ht).cost := by
+lemma target_funded (hq : 1 < q) (hs : (q-1)/(q+1) ≤ s-1) (hk : 0 < k) (hc : s ≤ k)
+    (ht : 0 < t) : Funded s (t^(k+1)/t^s * (4 * lossFactor q)) (target hk ht).cost := by
   let a := (q-1)/(q+1)
   have ha : 0 < a := div_pos (by linarith) (by linarith)
   have hb : a ≤ 1 := (div_le_one (by linarith : 0 < q+1)).mpr (by linarith)
-  have hq' : 0 < q := by linarith
-  have hm' : (1:ℝ) ≤ m := by exact_mod_cast hm
-  have hs : a ≤ critical m q-1 := by
-    unfold a critical radiusPower
-    have : 0 < q+(m:ℝ) := by linarith
-    field_simp
-    linarith [mul_nonneg (sub_nonneg.mpr hm') (mul_nonneg hq'.le (sub_nonneg.mpr hq.le))]
+  change a ≤ s-1 at hs
   have hl : 2 * (1+a) / a = 4 * lossFactor q := by
     have := sub_pos.mpr hq
     unfold a lossFactor
@@ -80,5 +73,13 @@ lemma target_funded (hm : 0 < m) (hq : 1 < q) (hk : 0 < k) (hc : critical m q �
   exact mul_le_mul_of_nonneg_left (Profile.geometric_total (by positivity) ha
     (fun i => scale (i+1) ^ a) (fun i => Real.rpow_pos_of_pos (scale_pos _) _)
     (fun i => scale_decay ha (i+1)) N) (by positivity)
+
+lemma critical_gap (hm : 0 < m) (hq : 1 < q) : (q-1)/(q+1) ≤ critical m q-1 := by
+  have hq' : 0 < q := by linarith
+  have hm' : (1:ℝ) ≤ m := by exact_mod_cast hm
+  unfold critical radiusPower
+  have : 0 < q+(m:ℝ) := by linarith
+  field_simp
+  linarith [mul_nonneg (sub_nonneg.mpr hm') (mul_nonneg hq'.le (sub_nonneg.mpr hq.le))]
 
 end TruthMines.MomentSlicing

@@ -64,7 +64,7 @@ lemma pay_commutator (hp : 2*n+1+1 ≤ P.p) (N i : ℕ) {k : ℕ}
     |delta μ ν (A.smooth (scale (i+1)) (A.commutator E N k s))| ≤
       A.bill μ ν P (i+1) :=
   A.pay μ ν _ (A.commutator_vanishes E N k hs hu) hp (rate_pos ..)
-    (A.commutator_lip E N k hs hw) (rate_bound P ha hb)
+    (A.convolver.commutator_lip E N k hs hw) (rate_bound P ha hb)
 
 lemma pay_centered (hp : 2*n+1+1 ≤ P.p) (N i : ℕ) :
     delta μ ν (A.smooth (scale (i+1)) (A.centered E N i)) ≤
@@ -73,7 +73,7 @@ lemma pay_centered (hp : 2*n+1+1 ≤ P.p) (N i : ℕ) :
     (scale_unit _) (by unfold width; linarith [scale_pos i])
   have b := A.pay_commutator μ ν E hp N i (by omega : i ≤ i+1) le_rfl (scale_pos (i+2))
     (scale_unit _) (by rw [width_succ]; exact scale_anti (by omega))
-  rw [centered,map_sub,map_sub]
+  rw [centered,Convolver.centered,map_sub,map_sub]
   linarith [(abs_le.mp a).2,(abs_le.mp b).1]
 
 lemma pay_base (hp : 2*n+1+1 ≤ P.p) :

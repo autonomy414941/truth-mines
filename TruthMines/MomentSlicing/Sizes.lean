@@ -19,7 +19,7 @@ open TruthMines.EvenSlicing TruthMines.Core.OrthogonalHaar TruthMines.Core.Trans
 
 open EvenSlicing.Slice
 
-variable {d n k : ℕ} (P : Gauge)
+variable {d k : ℕ} (P : Gauge)
 
 def cap (i : ℕ) := inflation * rateConstant^P.p * P.cost (scale i)
 
@@ -56,19 +56,14 @@ lemma coarse_cap : P.cost 12 ≤ cap P 1 := by
       rw [mul_left_comm,cap,mul_assoc]
       exact mul_le_mul_of_nonneg_left (coarse_bound P) (zero_le_one.trans inflation_ge)
 
-variable {P} [NeZero d] (A : Slab d n) (E : Envelope d k P)
+variable {P} (A : Convolver d) (E : Envelope d k P)
 
 lemma commutator_size (N : ℕ) {i j : ℕ} (a : i ≤ j) (b : j ≤ i+1) {s : ℝ} (hs : 0 < s)
     (hw : s ≤ width j) (x : Space d) :
     |A.commutator E N j s x| ≤ cap P (i+1) := by
-  rw [A.commutator_apply]
-  have h : Continuous (fun t : Slab.Draw d s => increment E N j x (Slab.jump t)) := by
-    unfold increment
-    fun_prop
-  refine (abs_integral_le_integral_abs ..).trans ?_
-  have he := integral_mono (μ := A.samples s) (compact_int h.abs) (integrable_const (cap P (i+1)))
-    (fun t => (increment_size E N x ((Slab.jump_le hs t).trans hw)).trans (increment_cap P a b))
-  simpa only [integral_const,probReal_univ,one_smul] using! he
+  rw [A.commutator_apply E N j hs]
+  apply A.at_zero hs
+  exact fun z hz => (increment_size E N x (hz.trans hw)).trans (increment_cap P a b)
 
 lemma commutator_lip (N : ℕ) {i j : ℕ} (a : i ≤ j) (b : j ≤ i+1) {s : ℝ} (hs : 0 < s)
     (hw : s ≤ width j) (x y : Space d) :
@@ -78,12 +73,8 @@ lemma commutator_lip (N : ℕ) {i j : ℕ} (a : i ≤ j) (b : j ≤ i+1) {s : �
 
 lemma base_lip (x y : Space d) :
     |A.smooth (scale 0) E.mid x - A.smooth (scale 0) E.mid y| ≤ cap P 1 / scale 1 * dist x y := by
-  rw [Slab.smooth_apply,Slab.smooth_apply]
-  apply A.average_lip (by fun_prop) (by fun_prop)
-  intro t
-  have he := mid_global E (x+Slab.jump t) (y+Slab.jump t)
-  rw [dist_add_right] at he
-  exact he.trans <| mul_le_mul_of_nonneg_right
+  refine (A.contraction (scale_pos 0) (mid_global E) x y).trans ?_
+  exact mul_le_mul_of_nonneg_right
     ((le_div_iff₀ (scale_pos _)).mpr ((coarse_bound P).trans (cap_ge ..))) dist_nonneg
 
 end TruthMines.MomentSlicing

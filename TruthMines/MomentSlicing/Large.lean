@@ -66,11 +66,11 @@ lemma absorption (hs : 1 < s) (hq : 1 < q) :
 
 variable [NeZero d] {γ : Measure (Disk d × Disk d)} [IsProbabilityMeasure γ]
 
-lemma lift_weak (hq : 1 < q) (hs : 1 < s) (hsq : s < q) (hμ : Tails μ q M)
+lemma lift_weak {u : ℝ} (hq : 1 < u) (hs : 1 < s) (hsq : s < q) (hμ : Tails μ q M)
     (hν : Tails ν q M) (hL : 0 < L) (hl : γ.fst = trunc μ L) (hr : γ.snd = trunc ν L)
-    (he : Weak γ (fun z => dist z.1 z.2) s (localConstant ^ s * lossFactor q * (M/L^q))) :
+    (he : Weak γ (fun z => dist z.1 z.2) s (localConstant ^ s * lossFactor u * (M/L^q))) :
     Weak (liftPlan μ ν L γ) (fun z => dist z.1 z.2) s
-      (globalConstant^s * lossFactor q * M * L^(s-q)) := by
+      (globalConstant^s * lossFactor u * M * L^(s-q)) := by
   have hM := Weak.nonneg hμ
   intro t ht
   refine le_trans ?_ (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right
