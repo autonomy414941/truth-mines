@@ -8,6 +8,39 @@ C=0.85172\exp(-0.89510),\qquad
 K=4/\sqrt C=6.7807864\ldots
 $$
 
+## Counts inside the optimal multiplier search
+
+For each $\delta>0$ define
+
+$$
+N(\delta,L)=\#\{(a,b,c):c>e^L R^{1+\delta}\},
+\qquad M(\delta)=\sup_{(a,b,c)}\frac{c}{R^{1+\delta}} .
+$$
+
+Write $S(\delta)=1/(\delta\log^2(1/\delta))$.
+[AbcSpectrum.spectrum](Optimum.lean) proves that for every
+$0\le r<1/C=2.8736915\ldots$, for **all** sufficiently small $\delta>0$,
+simultaneously for all $L,U\ge0$ with $L+U\le r S(\delta)$,
+
+$$
+e^U<N(\delta,L)<\infty,\qquad e^L<M(\delta).
+$$
+
+[AbcSpectrum.endpoints](Optimum.lean) in particular gives
+$\min\{N(\delta,0),M(\delta)\}>\exp(2.87369 S(\delta))$.
+[AbcSpectrum.population_band](Population.lean) locates more than $e^U$
+witnesses in a single band $H/2<\log c\le H$ with
+$H=(d/(\delta \log(1/\delta)))^2$ for a fixed $d>0$ depending on $r$.
+This band works for every split of the budget.
+
+The [qualitative abc theorem](../Core/NumberTheory/ABC/Main.lean)
+gives the finiteness of the entire tail. The
+[effective theorem](../Core/NumberTheory/ABC/Effective/Main.lean)
+places all its members in the finite cutoff search and identifies its
+maximum ratio there with the least admissible multiplier. The lower
+bounds come from the construction below. They do not reduce the
+effective upper cutoff.
+
 ## Counts at a prescribed height
 
 [AbcSpectrum.height_count](Height.lean) proves that for each $0<r<K$

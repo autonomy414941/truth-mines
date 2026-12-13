@@ -36,3 +36,47 @@ lake build TruthMines.OddTensorRank.OddSpecialization
 python3 -E -B tools/verify_lean.py --compiled --require-compiled --allow-no-theorems \
   $(find TruthMines/Core/NumberTheory/Transcendence TruthMines/OddTensorRank -name '*.lean' | sort)
 ```
+
+## `TruthMines/Core/NumberTheory/ABC/` (Apache-2.0)
+
+Adapted from [OpenAI, *Math*, commit 0a7d702b](https://github.com/openai/math/tree/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/OAI)
+under the [Apache License 2.0](LICENSE-APACHE).
+
+The same attribution covers the dependencies added for the two abc proofs in
+`NumberTheory/Transcendence/`, `NumberTheory/ExtendedRiemannHypothesis/Price/`,
+`LinearAlgebra/` and `RingTheory/`. Original copyright notices, including
+those of the Formal Conjectures Authors, are retained. The source is the
+Lean 4.34.1 pure-Mathlib solution tree. The roots are `ABC.Main` and
+`ABC.Effective.Main`. Their dependencies include only the tensor price
+machinery of the extended Riemann hypothesis development. Neither proof
+uses the extended Riemann hypothesis or a comparator challenge.
+
+Adaptations for Lean 4.35.0 and Truth Mines:
+
+* Module imports and Lean namespaces follow the mathematical subject
+  under `TruthMines.Core.*`. All adapted files carry per-file SPDX headers.
+  Existing arithmetic tensor geometry modules are shared.
+* Standalone specifications and definitions are grouped with their
+  proofs. Pure re-exports of `Drive.AGL` and `Shared.PolyAction` are
+  replaced by direct imports. Files that combine source modules name
+  them in the modification header. This includes the two height
+  specifications now in `Price/ProductFormula.lean`.
+* `ABC/Basic.lean` identifies the radical with Mathlib's natural number
+  radical. `ABC/Count/Main.lean` imports the finite-dimensional kernel
+  lemmas explicitly. `ABC/Effective/Main.lean` imports the computability
+  API directly.
+* `Arith/Place/{Approx,Value}.lean`, `Arith/Scl/Rules.lean`,
+  `Shared/{Batcher,Rank}.lean`, `Schanuel/TensorHeight/{FiniteGeneration,Weights}.lean`
+  and `RingTheory/LogValuation/Extension.lean` update proofs for the
+  current Mathlib API and elaborator.
+* `Tensor/Diagonal/HostCargo.lean` imports finite-set maxima and
+  lexicographic order explicitly. The lemma `two_lt` is in
+  `Tensor/Diagonal/Bound.lean`.
+
+Audit command (pinned Lean 4.35.0 and Mathlib):
+
+```sh
+lake build TruthMines.AbcSpectrum.Optimum
+python3 -E -B tools/verify_lean.py --compiled --require-compiled \
+  $(git diff --name-only --diff-filter=AM upstream/main -- '*.lean')
+```
