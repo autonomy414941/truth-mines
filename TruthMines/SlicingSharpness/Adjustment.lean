@@ -37,15 +37,26 @@ lemma adjust_inside (hν : Inside ν M) (hM : 0 ≤ M) :
     Inside (adjust ν t) M :=
   adjust_ae hν (by rw [norm_zero]; exact hM)
 
-lemma adjust_tails (hν : Tails ν q M) (ht : t ∈ Icc (0:ℝ) 1) :
-    Tails (adjust ν t) q M := by
+lemma adjust_tails_scaled (hν : Tails ν q M) (ht : 0 ≤ t) :
+    Tails (adjust ν t) q (t * M) := by
   intro r hr
-  refine le_trans (mul_le_mul_of_nonneg_left ?_ (Real.rpow_nonneg hr.le q)) (hν r hr)
   have h0 : (0 : Space d) ∉ {x | r ≤ ‖x‖} := by simpa using hr.not_ge
   simp only [Measure.real_def,adjust,Measure.add_apply,Measure.smul_apply,smul_eq_mul,
     Measure.dirac_apply,indicator_of_notMem h0,mul_zero,add_zero,ENNReal.toReal_mul,
-    ENNReal.toReal_ofReal ht.1]
-  exact mul_le_of_le_one_left ENNReal.toReal_nonneg ht.2
+    ENNReal.toReal_ofReal ht]
+  rw [mul_left_comm]
+  exact mul_le_mul_of_nonneg_left (hν r hr) ht
+
+lemma adjust_tails (hν : Tails ν q M) (ht : t ∈ Icc (0:ℝ) 1) :
+    Tails (adjust ν t) q M :=
+  Weak.mono (adjust_tails_scaled hν ht.1) (mul_le_of_le_one_left (Weak.nonneg hν) ht.2)
+
+lemma adjust_integral {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] [CompleteSpace F]
+    {f : Space d → F} (hi : Integrable f ν) (ht : 0 ≤ t) :
+    (∫ x, f x ∂adjust ν t) = t • (∫ x, f x ∂ν) + (ENNReal.ofReal (1-t)).toReal • f 0 := by
+  rw [adjust,integral_add_measure (hi.smul_measure ENNReal.ofReal_ne_top)
+    ((integrable_dirac (by finiteness)).smul_measure ENNReal.ofReal_ne_top)]
+  simp only [integral_smul_measure,integral_dirac,ENNReal.toReal_ofReal ht]
 
 lemma adjust_first (hν : First ν) (t : ℝ) : First (adjust ν t) :=
   (Integrable.smul_measure hν ENNReal.ofReal_ne_top).add_measure
@@ -55,9 +66,8 @@ variable (V : Submodule ℝ (Space d))
 
 lemma adjust_mean (hν : First ν) (ht : 0 ≤ t) (p : Probe d) (g : Orth d) :
     mean (adjust ν t) V p g = t * mean ν V p g := by
-  rw [mean,adjust,integral_add_measure ((hν.probe V p g).smul_measure ENNReal.ofReal_ne_top)
-    ((integrable_dirac (by finiteness)).smul_measure ENNReal.ofReal_ne_top)]
-  simp [integral_smul_measure,ENNReal.toReal_ofReal ht,project,p.zero,mean]
+  rw [mean,adjust_integral (hν.probe V p g) ht]
+  simp [project,p.zero,mean]
 
 private lemma adjust_le (hμ : First μ) (hν : First ν) (ht : 0 ≤ t) (hu : 0 ≤ u) :
     average μ (adjust ν t) V - average μ (adjust ν u) V ≤

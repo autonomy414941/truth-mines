@@ -48,20 +48,27 @@ structure AtScales (A : Convolver d) (μ ν : Measure (Disk d)) [IsProbabilityMe
     (∀ x y, |f x - f y| ≤ H / scale i * dist x y) →
     |delta μ ν (A.smooth (scale i) f)| ≤ 6 * D * H / scale i ^ t
 
-variable (hprice : AtScales A μ ν t D) (E : Envelope d k P)
+/-- Allow an arbitrary sequence of bounds, one per positive scale index. -/
+def ScaleBounds (A : Convolver d) (μ ν : Measure (Disk d)) [IsProbabilityMeasure μ]
+    [IsProbabilityMeasure ν] (w : ℕ → ℝ) : Prop :=
+  ∀ (i : ℕ) {H : ℝ} {f : Test d}, 0 < H → (∀ x, |f x| ≤ H) →
+    (∀ x y, |f x - f y| ≤ H / scale (i+1) * dist x y) →
+    |delta μ ν (A.smooth (scale (i+1)) f)| ≤ w i * H
+
+variable {w : ℕ → ℝ} (hprice : ScaleBounds A μ ν w) (E : Envelope d k P)
 
 include hprice
 
 lemma price_commutator (N : ℕ) {i j : ℕ} (a : i ≤ j) (b : j ≤ i+1) {s : ℝ} (hs : 0 < s)
     (hw : s ≤ width j) :
     |delta μ ν (A.smooth (scale (i+1)) (A.commutator E N j s))| ≤
-      due P t D i :=
-  hprice.test _ (cap_pos ..)
+      (w i * cap P (i+1)) :=
+  hprice _ (cap_pos ..)
     (commutator_size A E N a b hs hw) (commutator_lip A E N a b hs hw)
 
 lemma price_centered (N i : ℕ) :
     delta μ ν (A.smooth (scale (i+1)) (A.centered E N i)) ≤
-      2 * due P t D i := by
+      2 * (w i * cap P (i+1)) := by
   have ha := price_commutator hprice E N (i := i) le_rfl (by omega)
     (scale_pos i) (by unfold width; linarith [scale_pos i])
   have hb := price_commutator hprice E N (by omega : i ≤ i+1) le_rfl
@@ -71,25 +78,27 @@ lemma price_centered (N i : ℕ) :
 
 lemma price_base :
     delta μ ν (A.smooth (scale 1) (A.smooth (scale 0) E.mid)) ≤
-      due P t D 0 :=
-  (le_abs_self _).trans <| hprice.test _ (cap_pos ..)
+      w 0 * cap P 1 :=
+  (le_abs_self _).trans <| hprice _ (cap_pos ..)
     (average_size A.toAverages (scale_pos 0) (fun x => (mid_abs E x).trans (coarse_cap P))) (base_lip A E)
 
-lemma price_interpolant (h : Funded t B P.cost) (N : ℕ) :
+variable (h : ∀ N : ℕ, (∑ i ∈ range (N+1), w i * cap P (i+1)) ≤ B)
+include h
+
+lemma price_interpolant (N : ℕ) :
     delta μ ν (A.toAverages.interpolant E N) ≤
-      3 * (coefficient P.p D * B) := by
-  have hd := hprice.nn
+      3 * B := by
   have he := Finset.sum_le_sum (s := range (N+1)) fun i _ =>
     price_centered hprice E N i
   rw [← Finset.mul_sum] at he
   rw [A.decompose, map_add,map_sum]
-  have ha := funded_sum (P := P) hd h 0
+  have ha := h 0
   simp only [zero_add,range_one,sum_singleton] at ha
-  linarith [funded_sum (P := P) hd h N, price_base hprice E]
+  linarith [h N, price_base hprice E]
 
-theorem price_envelope (h : Funded t B P.cost) :
+theorem ScaleBounds.envelope :
     (∫ x, E.u x ∂μ) - (∫ x, E.v x ∂ν) ≤
-      3 * (coefficient P.p D * B) := by
+      3 * B := by
   have he (N : ℕ) := integrated_bound μ ν E.u E.v
     (F := fun x => A.toAverages.interpolant E N x.val) (by fun_prop)
     (price_interpolant hprice E h N)
@@ -98,5 +107,16 @@ theorem price_envelope (h : Funded t B P.cost) :
     tendsto_const_nhds (tendsto_const_nhds.add ((Averages.error_limit P).const_mul 2))
       (Eventually.of_forall he)
   simpa only [mul_zero,add_zero] using hh
+
+omit hprice h in
+theorem price_envelope (hp : AtScales A μ ν t D) (E : Envelope d k P) (hb : Funded t B P.cost) :
+    (∫ x, E.u x ∂μ) - (∫ x, E.v x ∂ν) ≤
+      3 * (coefficient P.p D * B) := by
+  apply ScaleBounds.envelope (w := fun i => 6 * D / scale (i+1)^t) (A := A) _ E
+  · intro N
+    simpa only [due,div_mul_eq_mul_div] using funded_sum (P := P) hp.nn hb N
+  intro i H f hH hf hl
+  rw [div_mul_eq_mul_div]
+  exact hp.test _ hH hf hl
 
 end TruthMines.MomentSlicing
