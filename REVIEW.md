@@ -19,7 +19,6 @@ For a PR that claims **no new mathematical result**, these checks replace items 
 - **Used now.** Existing modules on `main` use the extracted code in the same PR (no unused helpers left behind), and the change removes real duplication or cross-package coupling (reject speculative abstractions, cosmetic churn, or partial lemmas split off from a stalled attempt).
 - **Not already present.** The extracted machinery does not duplicate an existing `TruthMines/Core` module or Mathlib.
 - **Meaning preserved.** No existing theorem statement or underlying definition changes meaning.
-- **Old names still resolve.** Moved or renamed modules and declarations remain accessible via re-exports or `alias` so concurrent open PRs keep building.
 
 ### Blocking vs. closing
 
