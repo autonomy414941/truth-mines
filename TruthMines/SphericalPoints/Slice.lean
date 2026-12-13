@@ -49,13 +49,6 @@ lemma slice_base (hf : f.natDegree ≤ n) : slice n f (1,0) (0,1) = f := by
     change eval t _ = eval t _
     rw [eval_slice, show act ((1:K),0) (0,1) (1,t) = (1,t) by simp [act], hom_eval hf]
 
-lemma slice_eq_of_hom {g : K[X]} (hf : f.natDegree ≤ n) (hg : g.natDegree ≤ n)
-    (h : ∀ x, hom n f x = hom n g x) : f = g := by
-  apply eq_of_infinite_eval_eq
-  exact Set.infinite_univ.mono fun t _ => by
-    change eval t _ = eval t _
-    rw [← hom_eval hf, ← hom_eval hg, h]
-
 lemma eq_of_line {u v : K × K} (h : det u v ≠ 0) {f g : K[X]}
     (he : ∀ t, u.1+t*v.1 ≠ 0 → eval t f = eval t g) : f = g := by
   apply eq_of_infinite_eval_eq

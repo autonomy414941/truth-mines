@@ -22,10 +22,6 @@ namespace Cuts
 
 variable {d n : ℕ} {P Q : ℝ → Prop}
 
-lemma mono (h : Cuts d P) (hd : d ≤ n) : Cuts n P := by
-  obtain ⟨S,hS,he⟩ := h
-  exact ⟨S,hS.trans hd,he⟩
-
 lemma and (hp : Cuts d P) (hq : Cuts n Q) : Cuts (d+n) (fun t => P t ∧ Q t) := by
   obtain ⟨S,hS,hs⟩ := hp
   obtain ⟨T,hT,ht⟩ := hq

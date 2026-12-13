@@ -39,10 +39,6 @@ lemma approximate (G : Grid S.R) : |S.mass G - S.area| ≤ S.err G.h := by
   rw [abs_le]
   constructor <;> linarith [S.area_le G,S.le_area G]
 
-lemma mass_nonneg (G : Grid S.R) : 0 ≤ S.mass G := by
-  unfold mass
-  positivity
-
 lemma mass_le (G : Grid S.R) : S.mass G ≤ (2*S.R+G.h)^2 := by
   classical
   have he := Nat.cast_le (α := ℝ) |>.mpr

@@ -30,8 +30,6 @@ lemma abs_real (i : Slot) : |e.real i| = (e.A i).natAbs := by simp [real]
 
 lemma real_ne (i : Slot) : e.real i ≠ 0 := Int.cast_ne_zero.mpr (e.nz i)
 
-lemma rat_ne (i : Slot) : cast e.A i ≠ 0 := Int.cast_ne_zero.mpr (e.nz i)
-
 lemma lower (i : Slot) : 1 ≤ |e.real i| := by
   rw [e.abs_real]
   exact_mod_cast Int.natAbs_pos.mpr (e.nz i)

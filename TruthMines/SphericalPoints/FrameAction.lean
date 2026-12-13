@@ -19,17 +19,10 @@ lemma mul_v : (M.mul N).v = M.apply N.v := rfl
 
 @[simp] lemma apply_left : M.apply (1,0) = M.u := act_left ..
 
-@[simp] lemma apply_right : M.apply (0,1) = M.v := act_right ..
-
-@[simp] lemma cancel : M.apply (M.inv.apply u) = u := by rw [← mul_apply, mul_inv, base_apply]
-
 @[simp] lemma inv_cancel : M.inv.apply (M.apply u) = u := by
   rw [← mul_apply, inv_mul, base_apply]
 
 @[simp] lemma cancel_mul : M.mul (M.inv.mul N) = N := by rw [← mul_assoc, mul_inv, base_mul]
-
-@[simp] lemma inv_cancel_mul : M.inv.mul (M.mul N) = N := by
-  rw [← mul_assoc, inv_mul, base_mul]
 
 lemma inj : Function.Injective M.apply := Function.LeftInverse.injective M.inv_cancel
 
