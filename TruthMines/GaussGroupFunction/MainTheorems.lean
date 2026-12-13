@@ -6,6 +6,7 @@ import TruthMines.GaussGroupFunction.ZGroupFormula
 import TruthMines.GaussGroupFunction.SemidirectMonotonicity
 import TruthMines.GaussGroupFunction.CenterlessSpectrum
 import TruthMines.GaussGroupFunction.CyclicMaximalSylowTwo
+import TruthMines.GaussGroupFunction.CyclicMaximalAndSupersolvable
 
 /-!
 # Headline Theorems for the Group-Theoretical Gauss Function
@@ -28,6 +29,9 @@ sharp boundary witness families for the group-theoretical Gauss function
 * Universal centerless-spectrum lower bound `1 + k ≤ gaussFun G` and `3 ≤ gaussFun G` for
   every finite group containing an even-order non-abelian simple subgroup (in particular every
   even-order finite non-abelian simple group).
+* Complete Problem 7.2 (`gaussFun G < 3 ↔ IsBelowThreeGroup G`) and Conjecture 7.1 (`< 3`)
+  classifications across all finite supersolvable groups with abelian odd Sylow subgroups (and in
+  particular all finite supersolvable groups with cube-free odd part of `|G|`).
 * Sharp infinite witness families attaining `2`, `3 - 2 ^ (-k)`, `3`, and `7 / 2`.
 -/
 
@@ -249,5 +253,45 @@ theorem witness_qeight_semidirect_gaussFun_eq_three {k : ℕ} (hk : 1 ≤ k) :
 theorem witness_vfour_semidirect_gaussFun_eq_seven_halves {k : ℕ} (hk : 1 ≤ k) :
     gaussFun (VFourSemidirectThreePow k) = 7 / 2 :=
   gaussFun_vfour_semidirect_three_pow hk
+
+/-! ### Finite supersolvable groups with abelian odd Sylow subgroups -/
+
+/-- Complete classification of `gaussFun G < 3` (Problem 7.2) for finite supersolvable groups
+with abelian odd Sylow subgroups. -/
+theorem supersolvable_abelianOddSylow_gaussFun_lt_three_classification {G : Type*}
+    [Group G] [Fintype G] (hG : IsSupersolvable G)
+    (hAb : ∀ (p : ℕ) [Fact p.Prime], Odd p → ∀ Q : Sylow p G, IsMulCommutative Q) :
+    gaussFun G < 3 ↔ IsBelowThreeGroup G :=
+  supersolvable_abelianOddSylow_gaussFun_lt_three_iff hG hAb
+
+/-- Value-set inclusion into `{1, 2} ∪ {3 - 2 ^ (-k) | k ≥ 1}` below `3` (Conjecture 7.1 below `3`)
+for finite supersolvable groups with abelian odd Sylow subgroups; reverse attainment of every value
+in `{1, 2} ∪ {3 - 2 ^ (-k) | k ≥ 1}` within this class follows by combining
+`supersolvable_and_abelianOddSylow_and_gaussFun_lt_three_characterization` with `Z_1`,
+`witness_gaussFun_eq_two`, and `witness_abelian_gaussFun_eq_three_sub_inv_two_pow`. -/
+theorem supersolvable_abelianOddSylow_gaussFun_values_below_three {G : Type*}
+    [Group G] [Fintype G] (hG : IsSupersolvable G)
+    (hAb : ∀ (p : ℕ) [Fact p.Prime], Odd p → ∀ Q : Sylow p G, IsMulCommutative Q)
+    (hlt : gaussFun G < 3) :
+    gaussFun G = 1 ∨ gaussFun G = 2 ∨ ∃ k ≥ 1, gaussFun G = 3 - 1 / (2 : ℚ) ^ k :=
+  supersolvable_abelianOddSylow_gaussFun_values_lt_three hG hAb hlt
+
+/-- Unconditional structural characterization of `IsBelowThreeGroup G` across all finite groups
+via supersolvability and abelian odd Sylow subgroups. -/
+theorem supersolvable_and_abelianOddSylow_and_gaussFun_lt_three_characterization {G : Type*}
+    [Group G] [Fintype G] :
+    (IsSupersolvable G ∧
+      (∀ (p : ℕ) [Fact p.Prime], Odd p → ∀ Q : Sylow p G, IsMulCommutative Q) ∧
+      gaussFun G < 3) ↔ IsBelowThreeGroup G :=
+  supersolvable_and_abelianOddSylow_and_gaussFun_lt_three_iff
+
+/-- Complete classification of `gaussFun G < 3` (Problem 7.2) for finite supersolvable groups
+whose odd part of `|G|` is cube-free (`p ^ 3 ∤ |G|` for all odd primes `p`, with `2`-power factors
+unrestricted). -/
+theorem supersolvable_cubeFreeOdd_gaussFun_lt_three_classification {G : Type*}
+    [Group G] [Fintype G] (hG : IsSupersolvable G)
+    (hCubeFree : ∀ p : ℕ, p.Prime → Odd p → ¬ p ^ 3 ∣ Fintype.card G) :
+    gaussFun G < 3 ↔ IsBelowThreeGroup G :=
+  supersolvable_cubeFreeOdd_gaussFun_lt_three_iff hG hCubeFree
 
 end GaussGroupFunction
