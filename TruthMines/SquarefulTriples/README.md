@@ -1,14 +1,16 @@
-# An asymptotic for squareful triples
+# A two-term asymptotic for squareful triples
 
 Let $N(B)$ count ordered positive integer triples $a+b=c\le B$ with
 $\gcd(a,b)=1$ in which every prime divisor of any entry divides that entry
-at least twice. For every $\varepsilon>0$ we prove
+at least twice. We prove
 
 $$
-N(B)= C\sqrt B + O_\varepsilon(B^{5/12+\varepsilon}),\qquad C>0.
+N(B)=C\sqrt B + K B^{5/12}+O(B^{7/20}),\qquad C>0>K.
 $$
 
-See [`predicted_count`](SharpVariation.lean) and [the precise count](Triples.lean).
+See [`signed_secondary`](SignedSecondary.lean) and [the precise count](Triples.lean).
+In particular $N(B)<C\sqrt B$ for all sufficiently large $B$, and the
+exponent $5/12$ for the error in the one-term estimate is optimal.
 This settles the asymptotic question in
 [Browning and Verzobio, p. 2](https://arxiv.org/pdf/2608.24512#page=2).
 They record the previous upper bound
@@ -209,3 +211,64 @@ in the total signed count can only come from the two excluded families.
   [local signs](RectangleSigns.lean) are all positive, and the
   expected count lies [between](IntegralGap.lean) $1/(262144\pi)$
   and $1/2$. Integrality forces an error at least this large.
+
+## Why the first correction is negative
+
+Let $H_0(t)$ count coprime positive pairs $(m,n)$ with $m+n\le t$
+where both entries are odd and squareful. Let $H_1(t)$ have the same
+conditions on $n$, with $2m$ squareful in place of the conditions on
+$m$. This forces $m$ even. For the axis count $A(B)$ with both the
+second summand and the sum square, [the exact identity](AxisBijection.lean) is
+
+$$
+2 A(B)+1=H_0(2\sqrt B)+2H_1(\sqrt B)\qquad (B\ge1).
+$$
+
+Indeed $z^2-y^2=(z-y)(z+y)$. For opposite parities the factors are
+odd and coprime. For odd $y,z$ divide each factor by two. The resulting
+numbers are coprime and of opposite parity. If the even number is
+$m$, squarefulness of $4mn$ is equivalent to squarefulness of $2m$
+and of $n$. The factor 2 on $H_1$ allows both orientations. The
+diagonal of the [symmetric count](OrderedFactors.lean) consists of
+$(1,1)$ alone.
+
+Here is the arithmetic estimate behind this identity.
+
+1. Let $F_d(t)$ count positive squareful multiples of a squarefree $d$ up
+   to $t$. Count $x^2 y^3$ by the [hyperbola method](HyperbolaGrid.lean)
+   and [sieve](GridMobius.lean) for squarefree $y$. This gives
+   $F_1(t)=a t^{1/2}+b t^{1/3}+O(t^{1/5})$. The
+   [signs](SievedEstimate.lean) $a>0>b$ follow from bounds on the
+   constant terms of the power sums with exponents $3/2$ and $2/3$.
+2. For $p\nmid d$ the [prime recurrence](PrimeRecurrence.lean) is
+   $F_{pd}(t)=F_d(t/p^2)+F_d(t/p^3)-F_{pd}(t/p^3)$.
+   Thus the multiplier for a term with exponent $r$ is
+   $w_r(p)=(p^{-2r}+p^{-3r})/(1+p^{-3r})$. For odd $d$, the counts
+   for the two parity classes come from $F_d(t)-F_{2d}(t)$ and
+   $F_{2d}(2t)$. The [uniform bounds](ParityEstimate.lean) allow a
+   factor of $2p^{-2/3}$ per prime in the main coefficients and the
+   crude counting bound, and $10p^{-2/5}$ in the error.
+3. For $p=2,3$ and a set of integers with counting function $F$,
+   the [moment identity](MomentSlices.lean) is
+   $\sum_{m\le t}(t-m)^{1/p}=t^{1/p}\int_0^1 F(t(1-u^p))\,du$,
+   with the sum over that set. Apply it to the two terms in the
+   count of possible second entries. The [pair estimate](PairEstimate.lean)
+   has a positive leading term of order $t$, two negative mixed
+   terms of order $t^{5/6}$ and an error of order $t^{7/10}$.
+   The mixed terms each contain one factor of $b$.
+4. To impose coprimality, sum with the Möbius function over odd common
+   divisors. The [error is summable](PairWeights.lean) because each
+   common prime costs at most $20p^{-16/15}$. Each mixed coefficient
+   acquires the same [strictly positive multiplier](JointMass.lean).
+   Excluding primes below an increasing cutoff leaves a series tending
+   to 1. Restoring one odd prime multiplies it by
+   $1-w_{1/2}(p)w_{1/3}(p)>0$.
+
+Consequently [each $H_e$](PrimitiveEstimate.lean) has a second coefficient
+$k_e<0$ at exponent $5/6$. The global
+[secondary coefficient](AxisExpansion.lean) is
+$K=2^{5/6}k_0+2k_1$. The two axes intersect in the Pythagorean
+label $(1,1,1)$. Its error and the [off-axis error](OutsideEstimate.lean)
+are both $O(B^{7/20})$. [Combining](CombinedEstimate.lean) the three
+estimates and using uniqueness of the leading coefficient gives the
+[claimed expansion and limit](SignedSecondary.lean).
