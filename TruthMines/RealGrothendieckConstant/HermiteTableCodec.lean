@@ -29,6 +29,24 @@ def decodeSlot36 (v : Nat) : Bool × Nat :=
   if v < bias then (true, bias - v)
   else (false, v - bias)
 
+/-- Zero-Mathlib strictness combinator for `Nat`: forces `x` to WHNF in the kernel
+before evaluating `f`, preventing call-by-name AST duplication across loop iterations. -/
+def withStrictNat {α : Type} (x : Nat) (f : Nat → α) : α :=
+  Nat.casesOn x (f 0) (fun n => f (n + 1))
+
+@[simp] theorem withStrictNat_eq {α : Type} (x : Nat) (f : Nat → α) :
+    withStrictNat x f = f x := by
+  cases x <;> rfl
+
+/-- Zero-Mathlib strictness combinator for `Bool`: forces `b` to WHNF in the kernel
+before evaluating `f`. -/
+def withStrictBool {α : Type} (b : Bool) (f : Bool → α) : α :=
+  Bool.casesOn b (f false) (f true)
+
+@[simp] theorem withStrictBool_eq {α : Type} (b : Bool) (f : Bool → α) :
+    withStrictBool b f = f b := by
+  cases b <;> rfl
+
 /-- Linear unpacker for short (`≤ 104`-entry) `36`-bit biased rows/columns. -/
 def unpackRow36Aux (mask36 : Nat) : Nat → Nat → List (Bool × Nat)
   | 0, _ => []
@@ -108,33 +126,48 @@ def sumSqPacked36Aux (m36 : Nat) : Nat → Nat → Nat → Nat
 def sumSqPacked36 (count packed : Nat) : Nat :=
   sumSqPacked36Aux ((1 <<< 36) - 1) 11 count packed
 
-/-- Parallel SWAR `ℓ¹` norm specification for `K` biased limbs of width `w` with sign bit
-at `biasBit` (`biasVal = 2^biasBit`). -/
+/-- Overflow-free parallel SWAR `ℓ¹` norm specification for `count` biased limbs of width `w`
+with bias `2^biasBit` (`biasBit < w`) and `depth` folding steps (`2^depth ≥ count`, `depth < w`). -/
 structure SwarSumSpec where
-  biasBit : Nat
-  oneK    : Nat
-  biasK   : Nat
-  mLow    : Nat
-  mLowK   : Nat
-  folds   : List (Nat × Nat)
+  biasBit  : Nat
+  oneK     : Nat
+  mLow     : Nat
+  lowMaskK : Nat
+  capMaskK : Nat
+  folds    : List (Nat × Nat)
 
-/-- Construct a `SwarSumSpec` for `count` limbs of width `w` and `biasBit` (`depth` folding steps,
-where `2^depth ≥ count`). -/
+/-- Construct a `SwarSumSpec` for `count` limbs of width `w`, `biasBit`, and `depth` folds. -/
 def mkSwarSumSpec (count w biasBit depth : Nat) : SwarSumSpec :=
-  let biasVal := 1 <<< biasBit
   let mLow := (1 <<< (biasBit + 1)) - 1
+  let capLimb := (1 <<< (w - depth)) - 1
   let rec buildFolds : Nat → List (Nat × Nat) → List (Nat × Nat)
     | 0, acc => acc
     | d + 1, acc =>
         let sh := (1 <<< d) * w
-        -- `acc` ordered from largest shift (`2^(depth-1) * w`) down to `1 * w`:
         buildFolds d (((1 <<< sh) - 1, sh) :: acc)
-  { biasBit := biasBit
-    oneK    := repLimbMask count w 1
-    biasK   := repLimbMask count w biasVal
-    mLow    := mLow
-    mLowK   := repLimbMask count w mLow
-    folds   := (buildFolds depth []).reverse }
+  { biasBit  := biasBit
+    oneK     := repLimbMask count w 1
+    mLow     := mLow
+    lowMaskK := repLimbMask count w mLow
+    capMaskK := repLimbMask count w capLimb
+    folds    := (buildFolds depth []).reverse }
+
+/-- Limbwise absolute difference `∑_{i=0}^{count-1} |u_i - 2^biasBit| * (2^w)^i` computed without XOR. -/
+def swarAbsPacked (spec : SwarSumSpec) (u : Nat) : Nat :=
+  let signBits := (u >>> spec.biasBit) &&& spec.oneK
+  let negBits := spec.oneK - signBits
+  let posMask := signBits * spec.mLow
+  let negMask := negBits * spec.mLow
+  let dPos := (u &&& posMask) - (signBits <<< spec.biasBit)
+  let dNeg := (negBits <<< spec.biasBit) - (u &&& negMask)
+  dPos + dNeg
+
+/-- Overflow guard verifying `u < (2^w)^count`, `∀ i < count, u_i < 2^(biasBit + 1)`, and
+`∀ i < count, |u_i - 2^biasBit| < 2^(w - depth)`, preventing any cross-limb carry during folding
+(in particular returning `false` on `mkSwarSumSpec 4 4 3 2` with `u = 0`). -/
+def swarGuardOk (spec : SwarSumSpec) (u : Nat) : Bool :=
+  let absP := swarAbsPacked spec u
+  ((u &&& spec.lowMaskK) == u) && ((absP &&& spec.capMaskK) == absP)
 
 /-- Fold non-negative `w`-bit limbs downward across `(mask, shift)` pairs. -/
 def swarFoldDown : List (Nat × Nat) → Nat → Nat
@@ -142,12 +175,13 @@ def swarFoldDown : List (Nat × Nat) → Nat → Nat
   | (fmask, fshift) :: rest, s =>
       swarFoldDown rest ((s &&& fmask) + (s >>> fshift))
 
-/-- Parallel SWAR exact sum `∑_{i=0}^{count-1} |x_i|` from unsigned biased `u` (`count` limbs). -/
+/-- Parallel SWAR exact sum `∑_{i=0}^{count-1} |u_i - 2^biasBit|` under `swarGuardOk spec u = true`. -/
 def swarSumAbs (spec : SwarSumSpec) (u : Nat) : Nat :=
-  let negBits := spec.oneK - ((u >>> spec.biasBit) &&& spec.oneK)
-  let negMask := negBits * spec.mLow
-  let absPacked := (((u &&& spec.mLowK) ^^^ negMask) + negBits) - spec.biasK
-  swarFoldDown spec.folds absPacked
+  swarFoldDown spec.folds (swarAbsPacked spec u)
+
+/-- Guarded `ℓ¹` sum returning `(swarGuardOk spec u, swarSumAbs spec u)`. -/
+def swarSumAbsChecked (spec : SwarSumSpec) (u : Nat) : Bool × Nat :=
+  (swarGuardOk spec u, swarSumAbs spec u)
 
 /-- All `633` inner even Hermite rows `n = 0 .. 632` (`1472` `36`-bit biased slots per row). -/
 def allInnerEvenRows36 : List Nat :=
