@@ -56,15 +56,27 @@ lemma centered_eval (N i : ℕ) (x y : Space d) :
   rw [centered, piece, ContinuousMap.sub_apply, ContinuousMap.mul_apply,
     ContinuousMap.smul_apply, smul_eq_mul, sub_mul]
 
-private lemma centered_bound {N i : ℕ} (hi : i ≤ N) {x u v : Space d}
+def localized (w : Test d) (x : Space d) : Test d := E.mid * w - E.mid x • w
+
+omit [NeZero d] in
+lemma localized_eval (w : Test d) (x y : Space d) :
+    localized E w x y = (E.mid y - E.mid x) * w y := by
+  rw [localized, ContinuousMap.sub_apply, ContinuousMap.mul_apply,
+    ContinuousMap.smul_apply, smul_eq_mul, sub_mul]
+
+private lemma centered_bound {N i : ℕ} (hi : i ≤ N)
+    {w : Test d} (hw : ∀ z, w z ∈ Icc (0:ℝ) (A.weight E N i z))
+    (hl : ∀ u v, |w u - w v| * scale (i+1) ≤ 544^(2*j+1) * dist u v) {x u v : Space d}
     (hu : dist x u ≤ scale (i+1)) (h : dist u v ≤ scale (i+1)) :
-    |A.centered E N i x u - A.centered E N i x v| ≤
+    |localized E w x u - localized E w x v| ≤
       scale (i+1)^(2*j) * (pieceCost^(2*j+1) * dist u v) := by
   have hs := scale_pos (i+1)
   have hc := pieceCost_pos
-  rw [centered_eval, centered_eval]
+  rw [localized_eval, localized_eval]
   by_cases e : A.weight E N i u = 0 ∧ A.weight E N i v = 0
-  · rw [e.1,e.2,mul_zero,mul_zero,sub_zero,abs_zero]
+  · have hw0 (z : Space d) (h0 : A.weight E N i z = 0) : w z = 0 :=
+      ((hw z).2.trans_eq h0).antisymm (hw z).1
+    rw [hw0 u e.1,hw0 v e.2,mul_zero,mul_zero,sub_zero,abs_zero]
     positivity
   have hnear : A.Near E N i x ∧ A.Near E N i u := by
     by_cases h0 : A.weight E N i u = 0
@@ -72,25 +84,35 @@ private lemma centered_bound {N i : ℕ} (hi : i ≤ N) {x u v : Space d}
       exact ⟨⟨v,by linarith [dist_triangle x u v],h1⟩,⟨v,by linarith,h1⟩⟩
     exact ⟨⟨u,by linarith,h0⟩,⟨u,by rw [dist_self]; linarith,h0⟩⟩
   have hb := A.weight_bounds E hi v
-  apply product_bound hs.le dist_nonneg _ _ (A.weight_lip E N i u v)
-    ((abs_of_nonneg hb.1).trans_le hb.2)
+  apply product_bound hs.le dist_nonneg _ _ (hl u v)
+    ((abs_of_nonneg (hw v).1).trans_le ((hw v).2.trans hb.2))
   · rw [abs_sub_comm]
     have := baseCost_pos
     exact (A.mid_local E hi hnear.1 (y := u) (by linarith)).trans
       (mul_le_mul_of_nonneg_left hu (by positivity))
   · exact A.mid_local E hi hnear.2 (by linarith)
 
-lemma piece_difference {N i : ℕ} (hi : i ≤ N) {x y : Space d}
+lemma local_difference {N i : ℕ} (hi : i ≤ N)
+    {w : Test d} (hw : ∀ z, w z ∈ Icc (0:ℝ) (A.weight E N i z))
+    (hl : ∀ u v, |w u - w v| * scale (i+1) ≤ 544^(2*j+1) * dist u v) {x y : Space d}
     (h : dist x y ≤ scale (i+1)) :
-    unitVolume A.V * |A.inverse (scale (i+1)) (A.centered E N i x) x -
-      A.inverse (scale (i+1)) (A.centered E N i x) y| ≤
+    unitVolume A.V * |A.inverse (scale (i+1)) (localized E w x) x -
+      A.inverse (scale (i+1)) (localized E w x) y| ≤
       64^(2*j+1) * (pieceCost^(2*j+1) * dist x y) := by
   have := pieceCost_pos
   apply A.inverse_difference (scale_pos _) _ _ _ (by positivity)
   intro z hz
   have he : dist (x+z) (y+z) = dist x y := dist_add_right _ _ _
   rw [← he]
-  exact A.centered_bound E hi ((add_dist _ _).trans_le hz) (he.trans_le h)
+  exact A.centered_bound E hi hw hl ((add_dist _ _).trans_le hz) (he.trans_le h)
+
+lemma piece_difference {N i : ℕ} (hi : i ≤ N) {x y : Space d}
+    (h : dist x y ≤ scale (i+1)) :
+    unitVolume A.V * |A.inverse (scale (i+1)) (A.centered E N i x) x -
+      A.inverse (scale (i+1)) (A.centered E N i x) y| ≤
+      64^(2*j+1) * (pieceCost^(2*j+1) * dist x y) :=
+  A.local_difference E hi (fun x => ⟨(A.weight_bounds E hi x).1,le_rfl⟩)
+    (A.weight_lip E N i) h
 
 end Slice
 

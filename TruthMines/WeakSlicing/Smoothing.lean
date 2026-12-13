@@ -116,6 +116,17 @@ def averages : Averages d where
   smooth_mono := A.smooth_mono
   smooth_comm := fun {r s} _ _ {f} _ _ => A.smooth_comm r s f
 
+lemma offset_zero {f : Test d} {B : ℝ} (hB : 0 ≤ B)
+    (hf : vanishes f B) (x : Space d) (s : ℝ) (hs : (B+‖x‖)^2 < s) :
+    orbit (offset x f) s = 0 := by
+  have hray : B + ‖x‖ < √s := (lt_sqrt (by positivity)).mpr hs
+  apply integral_eq_zero_of_ae
+  refine ae_of_all _ fun g => hf _ ?_
+  have h := norm_sub_le (x+ray s g) x
+  rw [add_sub_cancel_left, ray_norm] at h
+  change B < ‖x+ray s g‖
+  linarith
+
 lemma smooth_sum (i : ℕ) {f : Test d} {B : ℝ} (hB : 0 ≤ B)
     (hf : vanishes f B) (x : Space d) :
     radialFactor A.Wide (n+1) (scale i) * A.smooth (scale i) f x =
@@ -123,15 +134,7 @@ lemma smooth_sum (i : ℕ) {f : Test d} {B : ℝ} (hB : 0 ≤ B)
   have hi : Integrable (fun a : Draw d (scale i) => f (x+jump a)) (A.samples (scale i)) :=
     compact_int (by fun_prop)
   have he := (radial_law A.Wide (by omega : 0 < n+1) A.wide_rank (scale_pos i)).choose_spec.2
-    (orbit (offset x f)) (orbit_cont (offset x f).continuous) ((B+‖x‖)^2) (by
-      intro s hs
-      have hray : B + ‖x‖ < √s := (lt_sqrt (by positivity)).mpr hs
-      apply integral_eq_zero_of_ae
-      refine ae_of_all _ fun g => hf _ ?_
-      have h := norm_sub_le (x+ray s g) x
-      rw [add_sub_cancel_left, ray_norm] at h
-      change B < ‖x+ray s g‖
-      linarith)
+    (orbit (offset x f)) (orbit_cont (offset x f).continuous) ((B+‖x‖)^2) (offset_zero hB hf x)
   rw [he,smooth_apply,samples,integral_prod _ hi,law,dite_eq_left (scale_pos i)]
   rfl
 

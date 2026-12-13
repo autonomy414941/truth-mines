@@ -19,29 +19,63 @@ open TruthMines.EvenSlicing TruthMines.Core.OrthogonalHaar
 
 open TruthMines.Core.TransportDual
 
+namespace Profile
+
+variable {X : Type*} [MetricSpace X] [CompactSpace X] [MeasurableSpace X] [BorelSpace X]
+  (μ ν : Measure X) [IsProbabilityMeasure μ] [IsProbabilityMeasure ν] {m : ℕ}
+
+lemma zero_bound (hd : ∀ x y : X, dist x y ≤ 2)
+    (u v : C(X,ℝ)) (h : ∀ x y, u x + v y ≤ 0) :
+    (∫ x, u x ∂μ) + (∫ y, v y ∂ν) ≤ 0 := by
+  let c : Charge := ⟨fun _ => 0,by fun_prop,fun _ _ => le_rfl,0,fun _ _ _ => le_rfl⟩
+  let p : Potentials X c := ⟨u,v,h⟩
+  exact payoff_le μ ν (X := id) continuous_id hd p
+
+theorem dual_of_positive {K : ℝ} (hd : ∀ x y : X, dist x y ≤ 2)
+    (he : ∀ B : Profile m, 0 < B.budget → ∀ u v : C(X,ℝ),
+      (∀ x y, u x + v y ≤ B.cost (dist x y)) →
+      (∫ x, u x ∂μ) + (∫ y, v y ∂ν) ≤ B.budget * K) : (moments X m K).Dual μ ν := by
+  rintro _ _ ⟨B,rfl,rfl⟩ u v h
+  change ∀ x y, u x + v y ≤ B.cost (dist x y) at h
+  rcases B.nonneg.eq_or_lt with hB|hB
+  · rw [← hB,zero_mul]
+    refine zero_bound μ ν hd u v fun x y => (h x y).trans ?_
+    have hb := B.ceiling (dist_nonneg (x := x) (y := y))
+    rwa [← hB,zero_mul] at hb
+  exact he B hB u v h
+
+omit [CompactSpace X] [BorelSpace X] [IsProbabilityMeasure μ] [IsProbabilityMeasure ν] in
+theorem of_power {K : ℝ} (B : Profile m) (hb : 0 < B.budget)
+    (u v : C(X,ℝ)) (h : ∀ x y, u x + v y ≤ B.cost (dist x y))
+    (he : ∀ f g : C(X,ℝ), (∀ x y, f x + g y ≤ dist x y ^ (m+1)) →
+      (∫ x, f x ∂μ) + (∫ y, g y ∂ν) ≤ K) :
+    (∫ x, u x ∂μ) + (∫ y, v y ∂ν) ≤ B.budget * K := by
+  have e := he ⟨fun x => u x / B.budget,by fun_prop⟩ ⟨fun y => v y / B.budget,by fun_prop⟩
+    (fun x y => by
+      change u x / B.budget + v y / B.budget ≤ dist x y ^ (m+1)
+      rw [← add_div,div_le_iff₀ hb,mul_comm]
+      exact (h x y).trans (B.ceiling dist_nonneg))
+  simp only [ContinuousMap.coe_mk,integral_div,← add_div] at e
+  exact ((div_le_iff₀ hb).mp e).trans_eq (mul_comm ..)
+
+end Profile
+
 variable {d m : ℕ} (μ ν : Measure (Disk d)) [IsProbabilityMeasure μ] [IsProbabilityMeasure ν]
 
 lemma trivial_dual (u v : C(Disk d,ℝ)) (h : ∀ x y, u x + v y ≤ 0) :
-    (∫ x, u x ∂μ) + (∫ y, v y ∂ν) ≤ 0 := by
-  let c : Charge := ⟨fun _ => 0,by fun_prop,fun _ _ => le_rfl,0,fun _ _ _ => le_rfl⟩
-  let p : Potentials (Disk d) c := ⟨u,v,h⟩
-  exact payoff_le μ ν (X := id) continuous_id (fun _ _ => disk_diam ..) p
+    (∫ x, u x ∂μ) + (∫ y, v y ∂ν) ≤ 0 :=
+  Profile.zero_bound μ ν (fun _ _ => disk_diam ..) u v h
 
 lemma even_bound {j : ℕ} [NeZero d] (A : Slice d j) (B : Profile (2*j))
     (hb : 0 < B.budget) (u v : C(Disk d,ℝ)) (h : ∀ x y, u x + v y ≤ B.cost (dist x y)) :
     (∫ x, u x ∂μ) + (∫ y, v y ∂ν) ≤
       B.budget * (Slice.comparisonConstant^(2*j+1) * sliced μ ν A.V) := by
-  let p : Potentials (Disk d) (power (2*j+1)) := {
-    left := ⟨fun x => u x / B.budget,by fun_prop⟩
-    right := ⟨fun y => v y / B.budget,by fun_prop⟩
-    feasible := fun x y => by
-      change u x / B.budget + v y / B.budget ≤ dist x y ^ (2*j+1)
-      rw [← add_div,div_le_iff₀ hb,mul_comm]
-      exact (h x y).trans (B.ceiling dist_nonneg) }
+  apply B.of_power μ ν hb u v h
+  intro f g hg
+  let p : Potentials (Disk d) (power (2*j+1)) := ⟨f,g,hg⟩
   have e : payoff μ ν id p ≤ full μ ν (2*j+1) :=
     le_ciSup (payoff_bdd μ ν continuous_id (fun _ _ => disk_diam ..)) p
-  simp only [payoff,id_eq,p,ContinuousMap.coe_mk,integral_div,← add_div] at e
-  exact ((div_le_iff₀ hb).mp (e.trans (A.comparison μ ν))).trans_eq (mul_comm ..)
+  exact e.trans (A.comparison μ ν)
 
 lemma retained_unit (V : Submodule ℝ (Space d)) (hd : Module.finrank ℝ V < d) :
     ∃ e : Space d, e ∈ Vᗮ ∧ ‖e‖ = 1 := by
@@ -62,13 +96,8 @@ theorem dual (hm : 0 < m) (hd : m < d) (V : Submodule ℝ (Space d))
     (hv : Module.finrank ℝ V = m) :
     (Profile.constraints d m (constant^(m+1) * sliced μ ν V)).Dual μ ν := by
   have : NeZero d := ⟨by omega⟩
-  rintro _ _ ⟨B,rfl,rfl⟩ u v h
-  change ∀ x y, u x + v y ≤ B.cost (dist x y) at h
-  rcases B.nonneg.eq_or_lt with hB|hB
-  · rw [← hB,zero_mul]
-    refine trivial_dual μ ν u v fun x y => (h x y).trans ?_
-    have he := B.ceiling (dist_nonneg (x := x) (y := y))
-    rwa [← hB,zero_mul] at he
+  apply Profile.dual_of_positive μ ν (fun _ _ => disk_diam ..)
+  intro B hB u v h
   rcases Nat.even_or_odd m with ⟨j,hj⟩|⟨n,rfl⟩
   · have hmj : m = 2*j := by omega
     subst hmj

@@ -137,11 +137,18 @@ def gauge (h : 0 < B.budget) : Gauge where
   slope r := 272^(m+2) * B.cost r / r
   normalize hr := div_mul_cancel₀ _ hr.ne'
 
-def test (d : ℕ) : C(Disk d × Disk d, ℝ) :=
+lemma tail_sum (ho : Odd m) (N : ℕ) :
+    (∑ i ∈ range (N+1), B.cost (scale (i+1)) / scale (i+1)^(m+1)) ≤ B.budget := by
+  have he := B.total ho (N+1)
+  rw [sum_range_succ'] at he
+  exact (le_add_of_nonneg_right
+    (div_nonneg (B.cost_nn (scale_pos 0).le) (pow_nonneg (scale_pos _).le _))).trans he
+
+def distanceCost (X : Type*) [MetricSpace X] : C(X × X, ℝ) :=
   ⟨fun z => B.cost (dist z.1 z.2), B.continuous.comp (by fun_prop)⟩
 
-def constraints (d m : ℕ) (K : ℝ) : MomentCone (Disk d) where
-  admits F a := ∃ B : Profile m, F = B.test d ∧ a = B.budget * K
+def moments (X : Type*) [MetricSpace X] (m : ℕ) (K : ℝ) : MomentCone X where
+  admits F a := ∃ B : Profile m, F = B.distanceCost X ∧ a = B.budget * K
   zero := ⟨free m,rfl,(zero_mul K).symm⟩
   add := by
     rintro _ _ _ _ ⟨B,rfl,rfl⟩ ⟨D,rfl,rfl⟩
@@ -149,6 +156,10 @@ def constraints (d m : ℕ) (K : ℝ) : MomentCone (Disk d) where
   smul := by
     rintro _ _ c hc ⟨B,rfl,rfl⟩
     exact ⟨B.times c hc,rfl,(mul_assoc ..).symm⟩
+
+def test (d : ℕ) : C(Disk d × Disk d, ℝ) := B.distanceCost (Disk d)
+
+def constraints (d m : ℕ) (K : ℝ) : MomentCone (Disk d) := moments (Disk d) m K
 
 end Profile
 

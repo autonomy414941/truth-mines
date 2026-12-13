@@ -36,7 +36,7 @@ private lemma at_base {N i : ℕ} {x z : Space d} (hz : ‖z‖ ≤ width i)
   exact (small_change E (mask_shift E h hz).2 he).trans
     (mul_le_mul_of_nonneg_left he (slope_pos ..).le)
 
-private lemma size (N : ℕ) (x : Space d) {i : ℕ} {z : Space d} (hz : ‖z‖ ≤ width i) :
+lemma increment_size (N : ℕ) (x : Space d) {i : ℕ} {z : Space d} (hz : ‖z‖ ≤ width i) :
     |increment E N i x z| ≤ slope P i * width i := by
   rw [increment,abs_mul]
   by_cases h : mask E N i (x+z) = 0
@@ -76,7 +76,7 @@ theorem increment_lip (N : ℕ) (x y : Space d) {i : ℕ} {z : Space d} (hz : �
       rw [abs_sub_comm,dist_comm]
       exact near_change E hz (by rwa [dist_comm]) hy
     exact near_change E hz h hx
-  refine ((abs_sub _ _).trans (add_le_add (size E N x hz) (size E N y hz))).trans ?_
+  refine ((abs_sub _ _).trans (add_le_add (increment_size E N x hz) (increment_size E N y hz))).trans ?_
   unfold rate
   linarith [mul_le_mul_of_nonneg_left h he.le,
     show 0 ≤ 272^P.p * slope P i * dist x y by positivity]

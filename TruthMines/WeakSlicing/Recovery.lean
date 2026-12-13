@@ -31,15 +31,9 @@ theorem formula (i : ℕ) {f : Test d} (hf : vanishes f 4) (x : Disk d) :
       ∑ k ∈ range (n+1+1), signBin (n+1) k *
         ∫ a : ℝ, A.shifted f (k * step (n+1) (scale i) + a^2) x := by
   rw [A.smooth_sum i (by norm_num) hf, radialSum]
-  have hB : ∀ s, 25 < s → orbit (offset x.val f) s = 0 := by
-    intro s hs
-    have hray : 5 < √s := (lt_sqrt (by norm_num)).mpr (by linarith)
-    apply integral_eq_zero_of_ae
-    refine ae_of_all _ fun g => hf _ ?_
-    have h := norm_sub_le (x.val+ray s g) x.val
-    rw [add_sub_cancel_left,ray_norm] at h
-    change 4 < ‖x.val+ray s g‖
-    linarith [disk_bound x]
+  have hB (s : ℝ) (hs : 25 < s) : orbit (offset x.val f) s = 0 := by
+    apply offset_zero (by norm_num) hf
+    nlinarith [disk_bound x,norm_nonneg x.val]
   refine sum_congr rfl fun k _ => ?_
   rw [A.wide_integral (orbit_cont (offset x.val f).continuous) hB]
   refine congrArg _ (integral_congr_ae (ae_of_all _ fun a => ?_))

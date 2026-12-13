@@ -64,18 +64,22 @@ lemma translate_plane (V : Submodule ℝ (Space d)) (u : Space d) (F : Space d �
   congr 1
   abel
 
+omit [NeZero d] in
+lemma plane_int (V : Submodule ℝ (Space d)) {f : Test d} {B : ℝ} (hf : vanishes f B)
+    (x w : Space d) : Integrable (Function.uncurry
+    (fun (g : Orth d) (z : V) => f (x + turn g ((z:Space d)+w)))) (bundle V) := by
+  apply Continuous.integrable_of_hasCompactSupport (by unfold Function.uncurry; fun_prop)
+  refine HasCompactSupport.intro (isCompact_univ.prod
+    (isCompact_closedBall (0:V) (B + ‖x‖ + ‖w‖))) fun a ha => ?_
+  simp only [Set.mem_prod, mem_univ, mem_closedBall, dist_zero_right, true_and, not_le] at ha
+  simp only [map_add, ← add_assoc]
+  exact far_zero hf ((turn _).norm_map w).le (by rwa [LinearIsometryEquiv.norm_map])
+
 lemma orbit_plane (V : Submodule ℝ (Space d)) {f : Test d} {B : ℝ} (hf : vanishes f B)
     (x u : Space d) :
     (∫ a : Frames V, f (x + turn a.1 ((a.2:Space d)+u)) ∂bundle V) =
       ∫ z : V, orbit (offset x f) (‖Vᗮ.starProjection u‖^2 + ‖z‖^2) := by
-  have hi (w : Space d) : Integrable (Function.uncurry
-      (fun (g : Orth d) (z : V) => f (x + turn g ((z:Space d)+w)))) (bundle V) := by
-    apply Continuous.integrable_of_hasCompactSupport (by unfold Function.uncurry; fun_prop)
-    refine HasCompactSupport.intro (isCompact_univ.prod
-      (isCompact_closedBall (0:V) (B + ‖x‖ + ‖w‖))) fun a ha => ?_
-    simp only [Set.mem_prod, mem_univ, mem_closedBall, dist_zero_right, true_and, not_le] at ha
-    simp only [map_add, ← add_assoc]
-    exact far_zero hf ((turn _).norm_map w).le (by rwa [LinearIsometryEquiv.norm_map])
+  have hi := plane_int V hf x
   unfold bundle
   rw [← integral_integral (μ := orthHaar d) (ν := (volume : Measure V)) (hi u)]
   have trans (g : Orth d) := translate_plane V u (fun y => f (x + turn g y))

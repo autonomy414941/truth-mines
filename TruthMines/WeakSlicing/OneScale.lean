@@ -43,7 +43,7 @@ private lemma volume_ratio : unitVolume A.V ≤ 2^(2*n+1) * unitVolume A.Wide :=
     (by positivity : 0 ≤ (2:ℝ)^(2*n+1))
   rwa [← mul_assoc,← mul_pow,show (2:ℝ) * (1/2) = 1 by norm_num,one_pow,one_mul] at h
 
-private lemma normalize {r : ℝ} (hr : 0 < r) :
+lemma normalize {r : ℝ} (hr : 0 < r) :
     r^(2*n+1) * (2^n * (4 * √(step (n+1) r) * (5^(2*n+1) * unitVolume A.V))) ≤
       64^(2*n+1+1) * radialFactor A.Wide (n+1) r := by
   have hv := unitVolume_pos A.V

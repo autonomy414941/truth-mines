@@ -27,23 +27,34 @@ namespace Slab
 
 variable {d n m : ℕ} [NeZero d] {P : Gauge} (A : Slab d n) (E : Envelope d m P)
 
-def commutator (N i : ℕ) (s : ℝ) : Test d :=
-  E.mid * A.smooth s (mask E N i) - A.smooth s (E.mid * mask E N i)
+def exchange (w : Test d) (s : ℝ) : Test d :=
+  E.mid * A.smooth s w - A.smooth s (E.mid * w)
 
-lemma commutator_vanishes (N i : ℕ) {s : ℝ} (hs : 0 < s) (hs' : s ≤ 1) :
-    vanishes (A.commutator E N i s) 4 := by
-  have he : vanishes (E.mid * mask E N i) 3 := by
+lemma exchange_vanishes (w : Test d) {s : ℝ} (hs : 0 < s) (hs' : s ≤ 1) :
+    vanishes (A.exchange E w s) 4 := by
+  have he : vanishes (E.mid * w) 3 := by
     intro x hx
     rw [ContinuousMap.mul_apply,E.mid_vanishes x hx,zero_mul]
   intro x hx
-  rw [commutator, ContinuousMap.sub_apply, ContinuousMap.mul_apply, E.mid_vanishes x (by linarith),
+  rw [exchange, ContinuousMap.sub_apply, ContinuousMap.mul_apply, E.mid_vanishes x (by linarith),
     zero_mul, A.smooth_vanishes hs he x (by linarith), sub_zero]
+
+def commutator (N i : ℕ) (s : ℝ) : Test d := A.exchange E (mask E N i) s
+
+lemma commutator_vanishes (N i : ℕ) {s : ℝ} (hs : 0 < s) (hs' : s ≤ 1) :
+    vanishes (A.commutator E N i s) 4 :=
+  A.exchange_vanishes E _ hs hs'
+
+lemma exchange_apply (N i : ℕ) (w : Test d) (s : ℝ) (x : Space d) :
+    A.exchange E (mask E N i * w) s x =
+      ∫ a, increment E N i x (jump a) * w (x + jump a) ∂A.samples s := by
+  rw [exchange, ContinuousMap.sub_apply, ContinuousMap.mul_apply, smooth_apply, smooth_apply,
+    ← integral_const_mul, ← integral_sub (compact_int (by fun_prop)) (compact_int (by fun_prop))]
+  simp only [increment, sub_mul, ContinuousMap.mul_apply, mul_assoc]
 
 lemma commutator_apply (N i : ℕ) (s : ℝ) (x : Space d) :
     A.commutator E N i s x = ∫ a, increment E N i x (jump a) ∂A.samples s := by
-  rw [commutator, ContinuousMap.sub_apply, ContinuousMap.mul_apply, smooth_apply, smooth_apply,
-    ← integral_const_mul, ← integral_sub (compact_int (by fun_prop)) (compact_int (by fun_prop))]
-  simp only [increment, sub_mul, ContinuousMap.mul_apply]
+  simpa only [commutator,mul_one,ContinuousMap.one_apply] using A.exchange_apply E N i 1 s x
 
 omit [NeZero d] in
 lemma average_lip {s : ℝ} {f g : Draw d s → ℝ} {K : ℝ} (hf : Continuous f)
@@ -72,14 +83,23 @@ def centered (N i : ℕ) : Test d :=
 def boundary (N i : ℕ) : Test d :=
   A.smooth (scale (i+1)) (A.smooth (scale i) (E.mid * mask E N i))
 
+lemma split_exchange (i : ℕ) (u v : Test d) :
+    A.smooth (scale (i+1))
+        (E.mid * (A.smooth (scale i) u - A.smooth (scale (i+2)) v)) =
+      A.smooth (scale (i+1))
+        (A.exchange E u (scale i) - A.exchange E v (scale (i+2))) +
+      (A.smooth (scale (i+1)) (A.smooth (scale i) (E.mid * u)) -
+        A.smooth (scale (i+2)) (A.smooth (scale (i+1)) (E.mid * v))) := by
+  rw [mul_sub, exchange, exchange, A.smooth_comm (scale (i+2)) (scale (i+1))]
+  simp only [map_sub]
+  abel
+
 lemma split_piece (N i : ℕ) :
     A.smooth (scale (i+1)) (A.averages.piece E N i) =
       A.smooth (scale (i+1)) (A.centered E N i) +
         (A.boundary E N i - A.boundary E N (i+1)) := by
-  rw [Averages.piece, A.blocks, mul_sub, centered, commutator, commutator, boundary, boundary,
-    A.smooth_comm (scale (i+1+1)) (scale (i+1))]
-  simp only [map_sub]
-  abel
+  rw [Averages.piece, A.blocks]
+  exact A.split_exchange E i _ _
 
 theorem decompose (N : ℕ) :
     A.averages.interpolant E N =

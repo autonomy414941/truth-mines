@@ -63,26 +63,44 @@ private lemma mid_sandwich {N i : ℕ} (hi : i ≤ N) (b : Disk d) {x : Space d}
   rw [show 2*(4*scale (i+1)) = 8*scale (i+1) by ring] at he
   constructor <;> linarith [e.1,e.2,error_nn P N]
 
-private lemma weighted_sandwich {N i : ℕ} (hi : i ≤ N) (b : Disk d) :
-    (E.u b - errorTerm P N) * A.smooth (scale (i+1)) (A.weight E N i) b.val ≤
-      A.smooth (scale (i+1)) (A.piece E N i) b.val ∧
-    A.smooth (scale (i+1)) (A.piece E N i) b.val ≤
-      (E.v b + errorTerm P N) * A.smooth (scale (i+1)) (A.weight E N i) b.val := by
+private lemma weighted_sandwich {N i : ℕ} (hi : i ≤ N) (b : Disk d)
+    {w : Test d} (hw : ∀ x, w x ∈ Icc (0:ℝ) (A.weight E N i x)) :
+    (E.u b - errorTerm P N) * A.smooth (scale (i+1)) w b.val ≤
+      A.smooth (scale (i+1)) (E.mid * w) b.val ∧
+    A.smooth (scale (i+1)) (E.mid * w) b.val ≤
+      (E.v b + errorTerm P N) * A.smooth (scale (i+1)) w b.val := by
   have e (z : Space d) (hz : ‖z‖ ≤ scale (i+1)) :
-      ((E.u b - errorTerm P N) • A.weight E N i) (b.val+z) ≤ A.piece E N i (b.val+z) ∧
-      A.piece E N i (b.val+z) ≤ ((E.v b + errorTerm P N) • A.weight E N i) (b.val+z) := by
-    simp only [piece, ContinuousMap.mul_apply, ContinuousMap.smul_apply, smul_eq_mul]
-    by_cases hw : A.weight E N i (b.val+z) = 0
-    · simp [hw]
-    have h := A.mid_sandwich E hi b (by rw [dist_comm,add_dist]; exact hz) hw
-    have h0 := (A.weight_bounds E hi (b.val+z)).1
+      ((E.u b - errorTerm P N) • w) (b.val+z) ≤ (E.mid * w) (b.val+z) ∧
+      (E.mid * w) (b.val+z) ≤ ((E.v b + errorTerm P N) • w) (b.val+z) := by
+    simp only [ContinuousMap.mul_apply, ContinuousMap.smul_apply, smul_eq_mul]
+    by_cases hz0 : w (b.val+z) = 0
+    · simp [hz0]
+    have h := A.mid_sandwich E hi b (by rw [dist_comm,add_dist]; exact hz) (fun h0 =>
+      hz0 (((hw _).2.trans_eq h0).antisymm (hw _).1))
+    have h0 := (hw (b.val+z)).1
     exact ⟨mul_le_mul_of_nonneg_right h.1 h0,mul_le_mul_of_nonneg_right h.2 h0⟩
   have a := A.smooth_mono (scale_pos (i+1)) (x := b.val)
-    (f := (E.u b - errorTerm P N) • A.weight E N i) (k := A.piece E N i)
+    (f := (E.u b - errorTerm P N) • w) (k := E.mid * w)
     fun z hz => (e z hz).1
-  have c := A.smooth_mono (scale_pos (i+1)) (x := b.val) (f := A.piece E N i)
-    (k := (E.v b + errorTerm P N) • A.weight E N i) fun z hz => (e z hz).2
+  have c := A.smooth_mono (scale_pos (i+1)) (x := b.val) (f := E.mid * w)
+    (k := (E.v b + errorTerm P N) • w) fun z hz => (e z hz).2
   simpa only [map_smul, ContinuousMap.smul_apply, smul_eq_mul] using And.intro a c
+
+/-- A localized partition can replace the full partition term by term. -/
+theorem sandwich_sum (N : ℕ) (b : Disk d) (w : ℕ → Test d)
+    (hw : ∀ i, i ≤ N → ∀ x, w i x ∈ Icc (0:ℝ) (A.weight E N i x)) :
+    (E.u b - errorTerm P N) *
+        (∑ i ∈ range (N+1), A.smooth (scale (i+1)) (w i)) b.val ≤
+      (∑ i ∈ range (N+1), A.smooth (scale (i+1)) (E.mid * w i)) b.val ∧
+    (∑ i ∈ range (N+1), A.smooth (scale (i+1)) (E.mid * w i)) b.val ≤
+      (E.v b + errorTerm P N) *
+        (∑ i ∈ range (N+1), A.smooth (scale (i+1)) (w i)) b.val := by
+  simp only [ContinuousMap.sum_apply]
+  have he (i : ℕ) (hi : i ∈ range (N+1)) :=
+    let hi' := Nat.lt_succ_iff.mp (mem_range.mp hi)
+    A.weighted_sandwich E hi' b (hw i hi')
+  rw [Finset.mul_sum,Finset.mul_sum]
+  exact ⟨sum_le_sum fun i hi => (he i hi).1, sum_le_sum fun i hi => (he i hi).2⟩
 
 def interpolant (N : ℕ) :=
   ∑ i ∈ range (N+1), A.smooth (scale (i+1)) (A.piece E N i)
@@ -90,16 +108,10 @@ def interpolant (N : ℕ) :=
 theorem sandwich (N : ℕ) (b : Disk d) :
     E.u b - errorTerm P N ≤ A.interpolant E N b.val ∧
     A.interpolant E N b.val ≤ E.v b + errorTerm P N := by
-  have hs : ∑ i ∈ range (N+1), A.smooth (scale (i+1)) (A.weight E N i) b.val = 1 := by
-    rw [← ContinuousMap.sum_apply, A.partition]
-    rfl
-  simp only [interpolant, ContinuousMap.sum_apply]
-  have he := fun i (hi : i ∈ range (N+1)) =>
-    A.weighted_sandwich E (Nat.lt_succ_iff.mp (Finset.mem_range.mp hi)) b
-  have a := Finset.sum_le_sum fun i hi => (he i hi).1
-  have c := Finset.sum_le_sum fun i hi => (he i hi).2
-  rw [← Finset.mul_sum,hs,mul_one] at a c
-  exact ⟨a,c⟩
+  have h := A.sandwich_sum E N b (A.weight E N) fun _ hi x =>
+    ⟨(A.weight_bounds E hi x).1,le_rfl⟩
+  rw [A.partition, ContinuousMap.one_apply, mul_one, mul_one] at h
+  exact h
 
 end Averages
 

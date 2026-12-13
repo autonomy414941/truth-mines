@@ -32,10 +32,7 @@ lemma total (N : ℕ) :
       A.coefficient μ ν (B.gauge hb) * B.budget := by
   simp only [bill, ← Finset.mul_sum]
   apply mul_le_mul_of_nonneg_left _ (A.coefficient_nn ..)
-  have he := B.total ⟨n,rfl⟩ (N+1)
-  rw [sum_range_succ'] at he
-  exact (le_add_of_nonneg_right
-    (div_nonneg (B.cost_nn (scale_pos 0).le) (pow_nonneg (scale_pos _).le _))).trans he
+  exact B.tail_sum ⟨n,rfl⟩ N
 
 lemma total_bound (N : ℕ) :
     delta μ ν (A.averages.interpolant E N) ≤

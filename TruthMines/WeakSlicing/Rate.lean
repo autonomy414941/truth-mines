@@ -24,7 +24,7 @@ variable {d m : ℕ} {P : Gauge} (E : Envelope d m P)
 lemma grow_factor {a : ℝ} (ha : 1 ≤ a) (P : Gauge) : a ≤ a^P.p := by
   simpa only [pow_one] using pow_le_pow_right₀ ha P.hp
 
-private lemma mid_abs (x : Space d) : |E.mid x| ≤ P.cost 12 := by
+lemma mid_abs (x : Space d) : |E.mid x| ≤ P.cost 12 := by
   have a := E.le_L x none
   have b := E.U_le x none
   have h := E.gap_nn x
