@@ -72,19 +72,30 @@ lemma normalize {r : ℝ} (hr : 0 < r) :
 
 variable [NeZero d] (μ ν : Measure (Disk d)) [IsProbabilityMeasure μ] [IsProbabilityMeasure ν]
 
+theorem one_scale_radius (i : ℕ) {K R : ℝ} (hK : 0 < K) (hR : 0 < R)
+    {f : Test d} (hf : vanishes f (5*R)) {L : ℝ} (hL : 0 < L)
+    (h : ∀ x y, |f x - f y| ≤ L * dist x y) :
+    scale i^(2*n+1) * |delta μ ν (dilate K (A.smooth (scale i) f))| ≤
+      64^(2*n+1+1) * R^(2*n+1) * L * (K * sliced μ ν A.V) := by
+  have hp := radialFactor_pos A.Wide (by omega : 0 < n+1) (scale_pos i)
+  have he := A.basic μ ν i hK hR hf hL h
+  rw [abs_mul, abs_of_pos hp, mul_pow] at he
+  apply le_of_mul_le_mul_left _ hp
+  rw [mul_left_comm _ (scale i ^ _)]
+  refine (mul_le_mul_of_nonneg_left he (pow_nonneg (scale_pos _).le _)).trans ?_
+  have hS := sliced_nn μ ν A.V
+  have h' := mul_le_mul_of_nonneg_right (A.normalize (scale_pos i))
+    (by positivity : 0 ≤ R^(2*n+1) * L * (K * sliced μ ν A.V))
+  convert h' using 1 <;> ring
+
 theorem one_scale (i : ℕ) {f : Test d} (hf : vanishes f 4) {L : ℝ} (hL : 0 < L)
     (h : ∀ x y, |f x - f y| ≤ L * dist x y) :
     scale i^(2*n+1) * |delta μ ν (A.smooth (scale i) f)| ≤
       64^(2*n+1+1) * L * sliced μ ν A.V := by
-  have hp := radialFactor_pos A.Wide (by omega : 0 < n+1) (scale_pos i)
-  have he := A.basic μ ν i hf hL h
-  rw [abs_mul, abs_of_pos hp] at he
-  apply le_of_mul_le_mul_left _ hp
-  rw [mul_left_comm _ (scale i ^ _)]
-  refine (mul_le_mul_of_nonneg_left he (pow_nonneg (scale_pos _).le _)).trans ?_
-  have h' := mul_le_mul_of_nonneg_right (A.normalize (scale_pos i))
-    (mul_nonneg hL.le (sliced_nn μ ν A.V))
-  convert h' using 1 <;> ring
+  have he := A.one_scale_radius μ ν i (K := 1) (R := 1) zero_lt_one zero_lt_one
+    (f := f) (fun x hx => hf x (by linarith)) hL h
+  have hd : dilate 1 (A.smooth (scale i) f) = A.smooth (scale i) f := by ext; simp [dilate]
+  simpa only [hd,one_pow,mul_one,one_mul] using he
 
 end Slab
 

@@ -19,9 +19,9 @@ open TruthMines.EvenSlicing TruthMines.Core.OrthogonalHaar
 
 open scoped InnerProductSpace
 
-structure Slab (d n : ℕ) where
+structure Slab (d n : ℕ) (b : ℕ := 1) where
   V : Submodule ℝ (Space d)
-  hv : Module.finrank ℝ V = 2*n+1
+  hv : Module.finrank ℝ V = 2*n+b
   e : Space d
   he : e ∈ Vᗮ
   hu : ‖e‖ = 1

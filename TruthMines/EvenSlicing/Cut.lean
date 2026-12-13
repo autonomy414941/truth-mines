@@ -49,7 +49,7 @@ lemma cut_vanishes {t : ℝ} (ht : 0 < t) : vanishes (E.cut t) 3 := by
   intro x hx
   exact E.cut_zero ht (by rw [(E.zero_out hx.le).1]; exact (P.pos ht).le)
 
-private lemma clipped_change (s u : ℝ) :
+lemma clipped_change (s u : ℝ) :
     |min 1 (max 0 s) - min 1 (max 0 u)| ≤ |s-u| := by
   refine (abs_min_sub_min_le_max _ _ _ _).trans (max_le ?_ ?_)
   · simp

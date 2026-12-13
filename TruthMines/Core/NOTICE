@@ -105,3 +105,81 @@ lake build TruthMines.OddTensorRank.OddSpecialization TruthMines.NumberFieldNonW
 python3 -E -B tools/verify_lean.py --compiled --require-compiled --allow-no-theorems \
   $(find TruthMines/Core/NumberTheory/Arith TruthMines/Core/NumberTheory/Transcendence TruthMines/OddTensorRank -name '*.lean' | sort)
 ```
+
+## `TruthMines/Core/NumberTheory/ABC/` (Apache-2.0)
+
+Adapted from [OpenAI, *Math*, commit 0a7d702b](https://github.com/openai/math/tree/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/OAI)
+under the [Apache License 2.0](LICENSE-APACHE).
+
+The same attribution covers the dependencies added for the abc proof in
+`NumberTheory/Arith/`, `NumberTheory/Transcendence/`,
+`NumberTheory/ExtendedRiemannHypothesis/Price/` and
+`LinearAlgebra/`. Original copyright notices, including
+those of the Formal Conjectures Authors, are retained. The source is the
+Lean 4.34.1 pure-Mathlib solution tree. The proof root is `ABC.Main`. Its dependencies
+include only the tensor price machinery of the extended Riemann hypothesis
+development. This proof uses neither the extended Riemann hypothesis
+nor a comparator challenge.
+
+Adaptations for Lean 4.35.0 and Truth Mines:
+
+* Module imports and Lean namespaces follow the mathematical subject
+  under `TruthMines.Core.*`. All adapted files carry per-file SPDX headers.
+  The place and adelic APIs come from the six shared arithmetic modules
+  documented above. Further arithmetic geometry, height and local-field
+  modules use the same `TruthMines.Core.NumberTheory.Arith` namespace.
+  Existing arithmetic tensor geometry modules are shared.
+* Standalone specifications and definitions are grouped with their
+  proofs. Pure re-exports of `Drive.AGL` and `Shared.PolyAction` are
+  replaced by direct imports. Files that combine source modules name
+  them in the modification header. This includes the two height
+  specifications now in `Price/ProductFormula.lean`.
+* `ABC/Basic.lean` identifies the radical with Mathlib's natural number
+  radical. `ABC/Count/Main.lean` imports the finite-dimensional kernel
+  lemmas explicitly. `ABC/Effective/Statement.lean` retains the two domain
+  definitions `RawTriple` and `Admissible` and adds the pairwise coprimality
+  proof used to apply the abc theorem.
+* `Arith/Place/{Approx,Value}.lean`, `Arith/Scl/Rules.lean`,
+  `Shared/{Batcher,Rank}.lean` and `Schanuel/TensorHeight/{FiniteGeneration,Weights}.lean`
+  update proofs for the current Mathlib API and elaborator.
+* `Tensor/Diagonal/HostCargo.lean` imports finite-set maxima and
+  lexicographic order explicitly. The lemma `two_lt` is in
+  `Tensor/Diagonal/Bound.lean`.
+
+The audit command below covers both the abc and linear forms imports.
+
+## `TruthMines/Core/NumberTheory/Vojta/` (Apache-2.0)
+
+Adapted from [OpenAI, *Math*, commit 0a7d702b](https://github.com/openai/math/tree/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/OAI)
+under the [Apache License 2.0](LICENSE-APACHE).
+
+The same attribution covers auxiliary modules for this proof in
+`NumberTheory/ABC/` and `NumberTheory/Transcendence/`. The source is the
+Lean 4.34.1 solution, adapted to Lean and Mathlib 4.35.0 using the same
+namespace and header convention as the abc modules.
+
+* `Unbounded/LinearForms/Bounds.lean` retains the proof of
+  `uniformFormsBound`. The joint radical theorem and the global Vojta
+  statements are omitted. The exceptional equation and all the local
+  loss terms are those of the source theorem.
+* Files grouping definitions with proofs identify their source modules.
+  `Unbounded/RamificationMean.lean` includes the normalized logarithmic
+  discriminant from `Vojta.Statements`. The local step and penalty from
+  `HeightCriterion` are in `Geometry/ArithmeticJacobian/Ramification.lean`.
+  `Unbounded/Transfer/NegligibleFieldCost.lean` includes its definition
+  from `JacobianInequalities`.
+* `Transcendence/Exponential/Probe/Primes.lean` includes `Windows` from
+  `Probe.Numeric`, avoiding the unrelated circuit development.
+* Outside Core, the Apache-2.0 headers in
+  `TruthMines/AbcCounting/Mean.lean` and
+  `TruthMines/AbcCounting/Sampling.lean` identify adaptations of the
+  endpoint height calculation and the affine chart argument from
+  `Vojta.Unbounded.LinearForms.JointRadicalBound`.
+
+Audit command (pinned Lean 4.35.0 and Mathlib):
+
+```sh
+lake build TruthMines.AbcCounting.Results
+python3 -E -B tools/verify_lean.py --compiled --require-compiled \
+  $(git diff --name-only --diff-filter=AM upstream/main -- '*.lean')
+```
