@@ -68,6 +68,8 @@ def diagG (u : Cell n → Rˣ) : GLs n R :=
 def trG (g : GLs n R) : GLs n R :=
   fun i => Gn.tinv ((g i)⁻¹)
 
+lemma trG_val (g : GLs n R) (i : ι) : (trG g i).val = (g i).valᵀ := rfl
+
 def subgroups (H : ∀ i, Subgroup (Gn (n i) R)) : Subgroup (GLs n R) :=
   (Subgroup.pi Set.univ H).copy {g | ∀ i, g i ∈ H i} (by ext; simp [Subgroup.mem_pi])
 
@@ -169,6 +171,9 @@ end
 /-! ## Group action on tensors -/
 
 def kron (g : GLs n R) : Matrix (Tup n) (Tup n) R := piKronecker (mats g)
+
+lemma kron_apply (g : GLs n R) (j k : Tup n) :
+    kron g j k = ∏ i, g i (j i) (k i) := rfl
 
 lemma kron_mapG (f : R →+* S) (g : GLs n R) :
     kron (mapG f g) = (kron g).map f :=

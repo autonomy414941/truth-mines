@@ -28,6 +28,8 @@ namespace UltrametricSeminorm
 
 lemma nonarch (p : UltrametricSeminorm v E) : IsNonarchimedean p := p.add_le
 
+lemma comp_apply (p : UltrametricSeminorm v E) (f : F →ₗ[K] E) (y) : p.comp f y = p (f y) := rfl
+
 variable [Fintype ι]
 
 lemma det_def [d : DecidableEq ι] (p : UltrametricSeminorm v E) (x : ι → E) :
