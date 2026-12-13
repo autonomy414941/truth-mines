@@ -118,6 +118,23 @@ instance : IsProbabilityMeasure (law E) := by
   constructor
   rw [law, Measure.map_apply measurable_gram .univ, preimage_univ, measure_univ]
 
+lemma law_good (hd : 2 ≤ Module.finrank ℝ E) : ∀ᵐ p ∂law E, Good p := by
+  have hm : MeasurableSet {p : E × E | Good p} := by
+    unfold Good
+    exact (measurableSet_eq_fun (by fun_prop) measurable_const).inter
+      ((measurableSet_eq_fun (by fun_prop) measurable_const).inter
+        (measurableSet_eq_fun (by fun_prop) measurable_const))
+  obtain ⟨n, hn⟩ : ∃ n : ℕ, Module.finrank ℝ E = n+2 := ⟨Module.finrank ℝ E-2, by omega⟩
+  exact (ae_map_iff measurable_gram.aemeasurable hm).mpr (ae_good hn)
+
+lemma act_law (u : E ≃ₗᵢ[ℝ] E) : (law E).map (act u) = law E := by
+  have hu : MeasurePreserving (⇑u) (stdGaussian E) (stdGaussian E) :=
+    ⟨u.continuous.measurable, stdGaussian_map u⟩
+  have ht : MeasurePreserving (act u) G G := hu.prod hu
+  rw [law, Measure.map_map ht.measurable measurable_gram,
+    show act u ∘ gram = gram ∘ act u from funext (fun p => (gram_act u p).symm),
+    ← Measure.map_map measurable_gram ht.measurable, ht.map_eq]
+
 lemma swap {n : ℕ} (hd : Module.finrank ℝ E = n+2)
     {F : E × E → ℝ≥0∞} (hf : Measurable F) :
     (∫⁻ p, F p.swap ∂law E) = ∫⁻ p, F p ∂law E := by

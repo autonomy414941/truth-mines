@@ -67,15 +67,7 @@ lemma uniform_phase (hd : 0 < Module.finrank ℝ E) (a : S) {p : E × E} (hp : G
 theorem uniform_density (hd : 3 ≤ Module.finrank ℝ E) (a : S) :
     IsPhaseDensity (uniform a) (fun _ => 1) := by
   refine ⟨measurable_const, ?_⟩
-  have h : ∀ᵐ p ∂law E, Good p := by
-    have hm : MeasurableSet {p : E × E | Good p} := by
-      unfold Good
-      exact (measurableSet_eq_fun (by fun_prop) measurable_const).inter
-        ((measurableSet_eq_fun (by fun_prop) measurable_const).inter
-          (measurableSet_eq_fun (by fun_prop) measurable_const))
-    obtain ⟨n, hn⟩ : ∃ n : ℕ, Module.finrank ℝ E = n+2 := ⟨Module.finrank ℝ E-2, by omega⟩
-    exact (ae_map_iff measurable_gram.aemeasurable hm).mpr (ae_good hn)
-  filter_upwards [h] with p hp
+  filter_upwards [law_good (E := E) (by omega)] with p hp
   rw [uniform_phase (by omega) a hp]
   exact withDensity_one.symm
 
