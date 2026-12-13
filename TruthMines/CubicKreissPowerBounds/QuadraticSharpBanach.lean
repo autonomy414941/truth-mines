@@ -1331,7 +1331,7 @@ private theorem pow_le_of_midCS_bound {E : Type*} [NormedAddCommGroup E] [Normed
     _ ≤ K * 4 := mul_le_mul_of_nonneg_left hcomb hKpos.le
     _ = 4 * K := by ring
 
-set_option maxHeartbeats 1600000 in
+set_option maxHeartbeats 3200000 in
 /-- Soundness of `checkQuadLeafNat2` for `k = 2`. -/
 private theorem checkQuadLeafNat2_sound {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
     {A : E →L[ℂ] E} {a c : ℂ} {K : ℝ}
@@ -1553,38 +1553,52 @@ private theorem checkQuadLeafNat2_sound {E : Type*} [NormedAddCommGroup E] [Norm
       simp only [Bool.eq_false_iff.mpr ht3, Bool.false_eq_true, ↓reduceIte, hbox, Bool.not_true] at hchk
       by_cases ht4 : Nat.beq tag 4 = true
       · rw [ht4] at hchk; simp only [↓reduceIte] at hchk
+        set qfacHi : ℕ := ceilDivNat (yaHi * p3) S
+        set x1Hi : ℕ := ceilDivNat ((u1 + p1) * (p2 + p1)) p1
+        change (Nat.ble 1 p1 &&
+          Nat.ble (2 * (4 * S * S + (2 * S - v0) * (2 * S - v0))) (16 * p3 * p3 + d0 * d0) &&
+          Nat.ble ((2 * S + u1 + p1) * d1 * d1 + (u1 + p1) * (4 * S * v1 + 2 * S * (u1 + p1)))
+            (2 * S * p2 * p2 + (u1 + p1) * v0 * v0) &&
+          Nat.ble (ycHi * S + qfacHi * x1Hi) (4 * S * S)) = true at hchk
         simp only [Bool.and_eq_true, nat_ble_true_iff] at hchk
         rcases hchk with ⟨⟨⟨hsig, hm_ineq⟩, hzc_ineq⟩, hsum_ineq⟩
-        have hqf := hmHi_bound p3 hm_ineq
-        have hx1 := hx1Hi_bound p1 p2 hsig hzc_ineq
+        have hqf : (ρ / 2) * ‖dividedDiff a c 2‖ ≤ (qfacHi : ℝ) / (S : ℝ) := hmHi_bound p3 hm_ineq
+        have hx1 : ((2 : ℝ) / ρ) * (‖A - c • (1 : E →L[ℂ] E)‖ / K) ≤ (x1Hi : ℝ) / (S : ℝ) :=
+          hx1Hi_bound p1 p2 hsig hzc_ineq
+        clear_value yaHi ycHi qfacHi x1Hi
         have hsum_r : (ycHi : ℝ) / (S : ℝ) +
-            ((ceilDivNat (yaHi * p3) S : ℝ) / (S : ℝ)) *
-              ((ceilDivNat ((u1 + p1) * (p2 + p1)) p1 : ℝ) / (S : ℝ)) ≤ 4 := by
+            ((qfacHi : ℝ) / (S : ℝ)) * ((x1Hi : ℝ) / (S : ℝ)) ≤ 4 := by
           have hc := (by exact_mod_cast hsum_ineq :
-            ((ycHi * S + ceilDivNat (yaHi * p3) S * ceilDivNat ((u1 + p1) * (p2 + p1)) p1 : ℕ) : ℝ) ≤
-              ((4 * S * S : ℕ) : ℝ))
+            ((ycHi * S + qfacHi * x1Hi : ℕ) : ℝ) ≤ ((4 * S * S : ℕ) : ℝ))
           push_cast at hc
           rw [← sub_nonneg]
           have hrew : (4 : ℝ) - ((ycHi : ℝ) / (S : ℝ) +
-              ((ceilDivNat (yaHi * p3) S : ℝ) / (S : ℝ)) *
-                ((ceilDivNat ((u1 + p1) * (p2 + p1)) p1 : ℝ) / (S : ℝ))) =
+              ((qfacHi : ℝ) / (S : ℝ)) * ((x1Hi : ℝ) / (S : ℝ))) =
               (4 * (S : ℝ) * (S : ℝ) - ((ycHi : ℝ) * (S : ℝ) +
-                (ceilDivNat (yaHi * p3) S : ℝ) *
-                  (ceilDivNat ((u1 + p1) * (p2 + p1)) p1 : ℝ))) / ((S : ℝ) ^ 2) := by
+                (qfacHi : ℝ) * (x1Hi : ℝ))) / ((S : ℝ) ^ 2) := by
             field_simp [hS_pos.ne'] <;> ring
           rw [hrew]
           have hnum_nn : (0 : ℝ) ≤ 4 * (S : ℝ) * (S : ℝ) - ((ycHi : ℝ) * (S : ℝ) +
-              (ceilDivNat (yaHi * p3) S : ℝ) *
-                (ceilDivNat ((u1 + p1) * (p2 + p1)) p1 : ℝ)) := by linarith
+              (qfacHi : ℝ) * (x1Hi : ℝ)) := by linarith
           exact div_nonneg hnum_nn (by positivity)
         exact pow_le_of_radA_bound hfac hK1 hρpos (k := 2) (by norm_num)
           (by positivity) hyc_le (by simpa using hqf) (by simpa using hx1) hsum_r
       · rw [Bool.eq_false_iff.mpr ht4] at hchk; simp only [Bool.false_eq_true, ↓reduceIte] at hchk
         by_cases ht5 : Nat.beq tag 5 = true
         · rw [ht5] at hchk; simp only [↓reduceIte] at hchk
+          set betaHi : ℕ := ceilDivNat (S * (u1 + v1 + p3)) (2 * S - v1)
+          set x1Hi : ℕ := ceilDivNat ((u1 + p1) * (p2 + p1)) p1
+          set x2Hi : ℕ := ceilDivNat ((u1 + v1 + p3) * (p4 + p3)) p3
+          change (Nat.ble 1 d0 && Bool.not (Nat.ble (2 * S) v1) && Nat.ble 1 p1 && Nat.ble 1 p3 &&
+            Nat.ble ((2 * S + u1 + p1) * d1 * d1 + (u1 + p1) * (4 * S * v1 + 2 * S * (u1 + p1)))
+              (2 * S * p2 * p2 + (u1 + p1) * v0 * v0) &&
+            Nat.ble ((S + betaHi) * d1 * d1 + 2 * S * betaHi * ((u1 + p3) - v0)) (S * p4 * p4) &&
+            Nat.ble (yaHi * x1Hi + ycHi * x2Hi) (4 * S * d0)) = true at hchk
           simp only [Bool.and_eq_true, nat_ble_true_iff, bool_not_ble_true_iff] at hchk
           rcases hchk with ⟨⟨⟨⟨⟨⟨hd0_ge1, hv1_lt⟩, hsig1⟩, hsig2⟩, hzc_ineq⟩, hza_ineq⟩, hsum_ineq⟩
-          have hx1 := hx1Hi_bound p1 p2 hsig1 hzc_ineq
+          have hx1 : ((2 : ℝ) / ρ) * (‖A - c • (1 : E →L[ℂ] E)‖ / K) ≤ (x1Hi : ℝ) / (S : ℝ) :=
+            hx1Hi_bound p1 p2 hsig1 hzc_ineq
+          clear_value yaHi ycHi x1Hi
           have hv_lt2 : v < 2 := by
             have : (v1 : ℝ) / (S : ℝ) < 2 := by
               rw [div_lt_iff₀ hS_pos]; exact_mod_cast hv1_lt
@@ -1599,7 +1613,6 @@ private theorem checkQuadLeafNat2_sound {E : Type*} [NormedAddCommGroup E] [Norm
               (u + (p3 : ℝ) / (S : ℝ) - v) at hza_sq
           change ((2 : ℝ) / ρ) * (‖A - a • (1 : E →L[ℂ] E)‖ / K) ≤
             (u + v + (p3 : ℝ) / (S : ℝ)) * (zaS / ((p3 : ℝ) / (S : ℝ)) + 1) at hx2_le
-          set betaHi : ℕ := ceilDivNat (S * (u1 + v1 + p3)) (2 * S - v1)
           have hbeta_le : (u + v + (p3 : ℝ) / (S : ℝ)) / (2 - v) ≤ (betaHi : ℝ) / (S : ℝ) := by
             apply le_ceilDivNat_div_scale (by omega)
             have hden_pos : 0 < 2 - (v1 : ℝ) / (S : ℝ) := by
@@ -1667,7 +1680,7 @@ private theorem checkQuadLeafNat2_sound {E : Type*} [NormedAddCommGroup E] [Norm
               linarith
             nlinarith [show 0 ≤ (p4 : ℝ) / (S : ℝ) by positivity]
           have hx2 : ((2 : ℝ) / ρ) * (‖A - a • (1 : E →L[ℂ] E)‖ / K) ≤
-              (ceilDivNat ((u1 + v1 + p3) * (p4 + p3)) p3 : ℝ) / (S : ℝ) := by
+              (x2Hi : ℝ) / (S : ℝ) := by
             apply le_ceilDivNat_div_scale hsig2
             calc ((2 : ℝ) / ρ) * (‖A - a • (1 : E →L[ℂ] E)‖ / K)
                 ≤ (u + v + (p3 : ℝ) / (S : ℝ)) * (zaS / ((p3 : ℝ) / (S : ℝ)) + 1) := hx2_le
@@ -1680,31 +1693,23 @@ private theorem checkQuadLeafNat2_sound {E : Type*} [NormedAddCommGroup E] [Norm
                   push_cast
                   have hp3_ne : (p3 : ℝ) ≠ 0 := by exact_mod_cast (by omega : p3 ≠ 0)
                   field_simp [hS_pos.ne', hp3_ne] <;> ring
-          have hsum_r : ((yaHi : ℝ) / (S : ℝ)) *
-              ((ceilDivNat ((u1 + p1) * (p2 + p1)) p1 : ℝ) / (S : ℝ)) +
-              ((ycHi : ℝ) / (S : ℝ)) *
-                ((ceilDivNat ((u1 + v1 + p3) * (p4 + p3)) p3 : ℝ) / (S : ℝ)) ≤
+          clear_value betaHi x2Hi
+          have hsum_r : ((yaHi : ℝ) / (S : ℝ)) * ((x1Hi : ℝ) / (S : ℝ)) +
+              ((ycHi : ℝ) / (S : ℝ)) * ((x2Hi : ℝ) / (S : ℝ)) ≤
               4 * ((d0 : ℝ) / (S : ℝ)) := by
             have hc := (by exact_mod_cast hsum_ineq :
-              ((yaHi * ceilDivNat ((u1 + p1) * (p2 + p1)) p1 +
-                ycHi * ceilDivNat ((u1 + v1 + p3) * (p4 + p3)) p3 : ℕ) : ℝ) ≤
-                ((4 * S * d0 : ℕ) : ℝ))
+              ((yaHi * x1Hi + ycHi * x2Hi : ℕ) : ℝ) ≤ ((4 * S * d0 : ℕ) : ℝ))
             push_cast at hc
             rw [← sub_nonneg]
             have hrew : 4 * ((d0 : ℝ) / (S : ℝ)) -
-                (((yaHi : ℝ) / (S : ℝ)) *
-                  ((ceilDivNat ((u1 + p1) * (p2 + p1)) p1 : ℝ) / (S : ℝ)) +
-                ((ycHi : ℝ) / (S : ℝ)) *
-                  ((ceilDivNat ((u1 + v1 + p3) * (p4 + p3)) p3 : ℝ) / (S : ℝ))) =
+                (((yaHi : ℝ) / (S : ℝ)) * ((x1Hi : ℝ) / (S : ℝ)) +
+                ((ycHi : ℝ) / (S : ℝ)) * ((x2Hi : ℝ) / (S : ℝ))) =
                 (4 * (S : ℝ) * (d0 : ℝ) -
-                  ((yaHi : ℝ) * (ceilDivNat ((u1 + p1) * (p2 + p1)) p1 : ℝ) +
-                    (ycHi : ℝ) * (ceilDivNat ((u1 + v1 + p3) * (p4 + p3)) p3 : ℝ))) /
-                  ((S : ℝ) ^ 2) := by
+                  ((yaHi : ℝ) * (x1Hi : ℝ) + (ycHi : ℝ) * (x2Hi : ℝ))) / ((S : ℝ) ^ 2) := by
               field_simp [hS_pos.ne'] <;> ring
             rw [hrew]
             have hnum_nn : (0 : ℝ) ≤ 4 * (S : ℝ) * (d0 : ℝ) -
-                ((yaHi : ℝ) * (ceilDivNat ((u1 + p1) * (p2 + p1)) p1 : ℝ) +
-                  (ycHi : ℝ) * (ceilDivNat ((u1 + v1 + p3) * (p4 + p3)) p3 : ℝ)) := by linarith
+                ((yaHi : ℝ) * (x1Hi : ℝ) + (ycHi : ℝ) * (x2Hi : ℝ)) := by linarith
             exact div_nonneg hnum_nn (by positivity)
           exact pow_le_of_twoRay_bound hfac hK1 hρpos (k := 2) (by norm_num)
             (div_pos (by exact_mod_cast (by omega : 0 < d0)) hS_pos)
@@ -1714,9 +1719,24 @@ private theorem checkQuadLeafNat2_sound {E : Type*} [NormedAddCommGroup E] [Norm
           simp only [Bool.false_eq_true, ↓reduceIte] at hchk
           by_cases ht6 : Nat.beq tag 6 = true
           · rw [ht6] at hchk; simp only [↓reduceIte] at hchk
+            set qfacHi : ℕ := ceilDivNat (yaHi * p4) S
+            set numHm : ℕ := ceilDivNat (8 * S * v1 + d1 * d1 - 2 * v0 * v0) (8 * S)
+            set hmHi : ℕ := u1 + ceilDivNat (S * numHm) (S + p1) + p2
+            set mOpHi : ℕ := ceilDivNat (4 * hmHi * hmHi + d1 * d1) (4 * p2) + hmHi
+            set subHi : ℕ := ceilDivNat (qfacHi * (2 * S * mOpHi - d0 * p3)) (2 * S * S)
+            set remLo : ℕ := 4 * S - subHi
+            change (Nat.ble 1 p1 && Nat.ble 1 p2 &&
+              Nat.ble (2 * (4 * S * S + (2 * S - v0) * (2 * S - v0))) (16 * p4 * p4 + d0 * d0) &&
+              Nat.ble (16 * p1 * p1 + d1 * d1) (2 * (4 * S * S + (2 * S - v1) * (2 * S - v1))) &&
+              Nat.ble (d1 * p3) (2 * S * mOpHi) &&
+              Nat.ble subHi (4 * S) &&
+              Nat.ble ((yaHi * yaHi + ycHi * ycHi) * (S * S + p3 * p3))
+                (2 * S * S * remLo * remLo)) = true at hchk
             simp only [Bool.and_eq_true, nat_ble_true_iff] at hchk
             rcases hchk with ⟨⟨⟨⟨⟨⟨hmLo1, hsigm1⟩, hm_ineq⟩, hmlo_ineq⟩, htmax_ineq⟩, hsub_ineq⟩, hcs_ineq⟩
-            have hqf := hmHi_bound p4 hm_ineq
+            have hqf : (ρ / 2) * ‖dividedDiff a c 2‖ ≤ (qfacHi : ℝ) / (S : ℝ) :=
+              hmHi_bound p4 hm_ineq
+            clear_value yaHi ycHi qfacHi
             set m : ℂ := (a + c) / 2
             have hmlo_sq_bound : ((p1 : ℝ) / (S : ℝ)) ^ 2 ≤ (‖m‖ / ρ) ^ 2 := by
               have hpar := complex_parallelogram_sq a c
@@ -1779,12 +1799,6 @@ private theorem checkQuadLeafNat2_sound {E : Type*} [NormedAddCommGroup E] [Norm
               ((u + (2 : ℝ) * (1 - ‖m‖ / ρ) + (p2 : ℝ) / (S : ℝ)) ^ 2 + d ^ 2 / 4) /
                 ((p2 : ℝ) / (S : ℝ)) +
                 (u + (2 : ℝ) * (1 - ‖m‖ / ρ) + (p2 : ℝ) / (S : ℝ)) at hmOp_actual
-            set qfacHi : ℕ := ceilDivNat (yaHi * p4) S
-            set numHm : ℕ := ceilDivNat (8 * S * v1 + d1 * d1 - 2 * v0 * v0) (8 * S)
-            set hmHi : ℕ := u1 + ceilDivNat (S * numHm) (S + p1) + p2
-            set mOpHi : ℕ := ceilDivNat (4 * hmHi * hmHi + d1 * d1) (4 * p2) + hmHi
-            set subHi : ℕ := ceilDivNat (qfacHi * (2 * S * mOpHi - d0 * p3)) (2 * S * S)
-            set remLo : ℕ := 4 * S - subHi
             have hnumHm_le : (2 : ℝ) * (1 - (‖m‖ / ρ) ^ 2) ≤ (numHm : ℝ) / (S : ℝ) := by
               apply le_ceilDivNat_div_scale (Nat.succ_le_of_lt (by positivity))
               rw [hm_gap]
@@ -1792,9 +1806,7 @@ private theorem checkQuadLeafNat2_sound {E : Type*} [NormedAddCommGroup E] [Norm
                 nlinarith [show 0 ≤ (v0 : ℝ) / (S : ℝ) by positivity]
               have hd1_sq : d ^ 2 ≤ ((d1 : ℝ) / (S : ℝ)) ^ 2 := by
                 nlinarith [show 0 ≤ d by dsimp [d]; positivity]
-              have hsub_nat : 2 * v0 * v0 ≤ 8 * S * v1 + d1 * d1 := by
-                have : 2 * v0 * v0 ≤ 2 * (2 * S) * v1 := by nlinarith
-                omega
+              have hsub_nat : 2 * v0 * v0 ≤ 8 * S * v1 + d1 * d1 := by nlinarith
               have h1 : v - v ^ 2 / (2 * (2 : ℝ)) + d ^ 2 / (4 * (2 : ℝ)) ≤
                   (v1 : ℝ) / (S : ℝ) - ((v0 : ℝ) / (S : ℝ)) ^ 2 / 4 +
                     ((d1 : ℝ) / (S : ℝ)) ^ 2 / 8 := by linarith
@@ -1856,6 +1868,7 @@ private theorem checkQuadLeafNat2_sound {E : Type*} [NormedAddCommGroup E] [Norm
                     (hmHi : ℝ) / (S : ℝ) := by
                 dsimp [mOpHi]; push_cast; ring
               rw [hmOp_split]; linarith
+            clear_value numHm hmHi mOpHi
             have htmax_r : ((d1 : ℝ) / (S : ℝ)) * ((p3 : ℝ) / (S : ℝ)) ≤
                 2 * ((mOpHi : ℝ) / (S : ℝ)) := by
               have hc := (by exact_mod_cast htmax_ineq :
@@ -1885,6 +1898,7 @@ private theorem checkQuadLeafNat2_sound {E : Type*} [NormedAddCommGroup E] [Norm
                 dsimp [remLo]; push_cast [Nat.cast_sub hsub_ineq]
                 field_simp [hS_pos.ne'] <;> ring
               linarith
+            clear_value subHi remLo
             have hcs_r : ((((yaHi : ℝ) / (S : ℝ)) ^ 2 + ((ycHi : ℝ) / (S : ℝ)) ^ 2) / 2) *
                 (1 + ((p3 : ℝ) / (S : ℝ)) ^ 2) ≤ ((remLo : ℝ) / (S : ℝ)) ^ 2 := by
               have hc := (by exact_mod_cast hcs_ineq :
@@ -1913,11 +1927,9 @@ private theorem checkQuadLeafNat2_sound {E : Type*} [NormedAddCommGroup E] [Norm
           · rw [Bool.eq_false_iff.mpr ht6] at hchk; simp at hchk
     · unfold checkQuadLeafNat2 at hchk
       dsimp only [S] at hbox
-      simp only [Bool.eq_false_iff.mpr ht3, Bool.false_eq_true, ↓reduceIte,
-        Bool.eq_false_iff.mpr hbox, Bool.not_false] at hchk
-      exact Bool.noConfusion hchk
+      simp [Bool.eq_false_iff.mpr ht3, Bool.eq_false_iff.mpr hbox] at hchk
 
-set_option maxHeartbeats 1600000 in
+set_option maxHeartbeats 3200000 in
 /-- Soundness of `checkQuadLeafNat3` for all `k ≥ 3`. -/
 private theorem checkQuadLeafNat3_sound {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
     {A : E →L[ℂ] E} {a c : ℂ} {K : ℝ} {k : ℕ}
@@ -2144,42 +2156,56 @@ private theorem checkQuadLeafNat3_sound {E : Type*} [NormedAddCommGroup E] [Norm
       simp only [Bool.eq_false_iff.mpr ht3, Bool.false_eq_true, ↓reduceIte, hbox, Bool.not_true] at hchk
       by_cases ht4 : Nat.beq tag 4 = true
       · rw [ht4] at hchk; simp only [↓reduceIte] at hchk
+        set qfNat : ℕ := if Nat.beq fl 1 then ceilDivNat (2 * S * yaHi) d0
+          else ceilDivNat (yaHi * (3 * S + v0)) (3 * S + 2 * v0)
+        set x1Hi : ℕ := ceilDivNat ((u1 + p1) * (p2 + p1)) p1
+        change ((if Nat.beq fl 1 then Nat.ble 1 d0 else true) && Nat.ble 1 p1 &&
+          Nat.ble ((3 * S + u1 + p1) * d1 * d1 + 3 * S * (u1 + p1) * (2 * v1 + u1 + p1))
+            (3 * S * p2 * p2) &&
+          Nat.ble (ycHi * S + qfNat * x1Hi) (4 * S * S)) = true at hchk
         simp only [Bool.and_eq_true] at hchk
         rcases hchk with ⟨⟨⟨hdivOk, hsig_b⟩, hzc_b⟩, hsum_b⟩
         have hsig := nat_ble_true_iff.mp hsig_b
         have hzc_ineq := nat_ble_true_iff.mp hzc_b
         have hsum_ineq := nat_ble_true_iff.mp hsum_b
-        have hqf := hqf_bound (Nat.beq fl 1) hdivOk
-        have hx1 := hx1Hi_bound p1 p2 hsig hzc_ineq
-        set qfNat : ℕ := if Nat.beq fl 1 then ceilDivNat (2 * S * yaHi) d0
-          else ceilDivNat (yaHi * (3 * S + v0)) (3 * S + 2 * v0)
+        have hqf : (ρ / (k : ℝ)) * ‖dividedDiff a c k‖ ≤ (qfNat : ℝ) / (S : ℝ) :=
+          hqf_bound (Nat.beq fl 1) hdivOk
+        have hx1 : ((k : ℝ) / ρ) * (‖A - c • (1 : E →L[ℂ] E)‖ / K) ≤ (x1Hi : ℝ) / (S : ℝ) :=
+          hx1Hi_bound p1 p2 hsig hzc_ineq
+        clear_value yaHi ycHi qfNat x1Hi
         have hsum_r : (ycHi : ℝ) / (S : ℝ) +
-            ((qfNat : ℝ) / (S : ℝ)) *
-              ((ceilDivNat ((u1 + p1) * (p2 + p1)) p1 : ℝ) / (S : ℝ)) ≤ 4 := by
+            ((qfNat : ℝ) / (S : ℝ)) * ((x1Hi : ℝ) / (S : ℝ)) ≤ 4 := by
           have hc := (by exact_mod_cast hsum_ineq :
-            ((ycHi * S + qfNat * ceilDivNat ((u1 + p1) * (p2 + p1)) p1 : ℕ) : ℝ) ≤
-              ((4 * S * S : ℕ) : ℝ))
+            ((ycHi * S + qfNat * x1Hi : ℕ) : ℝ) ≤ ((4 * S * S : ℕ) : ℝ))
           push_cast at hc
           rw [← sub_nonneg]
           have hrew : (4 : ℝ) - ((ycHi : ℝ) / (S : ℝ) +
-              ((qfNat : ℝ) / (S : ℝ)) *
-                ((ceilDivNat ((u1 + p1) * (p2 + p1)) p1 : ℝ) / (S : ℝ))) =
+              ((qfNat : ℝ) / (S : ℝ)) * ((x1Hi : ℝ) / (S : ℝ))) =
               (4 * (S : ℝ) * (S : ℝ) - ((ycHi : ℝ) * (S : ℝ) +
-                (qfNat : ℝ) * (ceilDivNat ((u1 + p1) * (p2 + p1)) p1 : ℝ))) /
-                ((S : ℝ) ^ 2) := by
+                (qfNat : ℝ) * (x1Hi : ℝ))) / ((S : ℝ) ^ 2) := by
             field_simp [hS_pos.ne'] <;> ring
           rw [hrew]
           have hnum_nn : (0 : ℝ) ≤ 4 * (S : ℝ) * (S : ℝ) - ((ycHi : ℝ) * (S : ℝ) +
-              (qfNat : ℝ) * (ceilDivNat ((u1 + p1) * (p2 + p1)) p1 : ℝ)) := by linarith
+              (qfNat : ℝ) * (x1Hi : ℝ)) := by linarith
           exact div_nonneg hnum_nn (by positivity)
         exact pow_le_of_radA_bound hfac hK1 hρpos (by omega : 2 ≤ k)
-          (by positivity) hyc_le (by simpa [qfNat] using hqf) hx1 hsum_r
+          (by positivity) hyc_le hqf hx1 hsum_r
       · rw [Bool.eq_false_iff.mpr ht4] at hchk; simp only [Bool.false_eq_true, ↓reduceIte] at hchk
         by_cases ht5 : Nat.beq tag 5 = true
         · rw [ht5] at hchk; simp only [↓reduceIte] at hchk
+          set betaHi : ℕ := ceilDivNat (S * (u1 + v1 + p3)) (3 * S - v1)
+          set x1Hi : ℕ := ceilDivNat ((u1 + p1) * (p2 + p1)) p1
+          set x2Hi : ℕ := ceilDivNat ((u1 + v1 + p3) * (p4 + p3)) p3
+          change (Nat.ble 1 d0 && Bool.not (Nat.ble (3 * S) v1) && Nat.ble 1 p1 && Nat.ble 1 p3 &&
+            Nat.ble ((3 * S + u1 + p1) * d1 * d1 + 3 * S * (u1 + p1) * (2 * v1 + u1 + p1))
+              (3 * S * p2 * p2) &&
+            Nat.ble ((S + betaHi) * d1 * d1 + 3 * S * betaHi * ((u1 + p3) - v0)) (S * p4 * p4) &&
+            Nat.ble (yaHi * x1Hi + ycHi * x2Hi) (4 * S * d0)) = true at hchk
           simp only [Bool.and_eq_true, nat_ble_true_iff, bool_not_ble_true_iff] at hchk
           rcases hchk with ⟨⟨⟨⟨⟨⟨hd0_ge1, hv1_lt⟩, hsig1⟩, hsig2⟩, hzc_ineq⟩, hza_ineq⟩, hsum_ineq⟩
-          have hx1 := hx1Hi_bound p1 p2 hsig1 hzc_ineq
+          have hx1 : ((k : ℝ) / ρ) * (‖A - c • (1 : E →L[ℂ] E)‖ / K) ≤ (x1Hi : ℝ) / (S : ℝ) :=
+            hx1Hi_bound p1 p2 hsig1 hzc_ineq
+          clear_value yaHi ycHi x1Hi
           have hv1_lt3 : (v1 : ℝ) / (S : ℝ) < 3 := by
             rw [div_lt_iff₀ hS_pos]; exact_mod_cast hv1_lt
           have hv_lt_k : v < (k : ℝ) := by linarith
@@ -2193,7 +2219,6 @@ private theorem checkQuadLeafNat3_sound {E : Type*} [NormedAddCommGroup E] [Norm
               (u + (p3 : ℝ) / (S : ℝ) - v) at hza_sq
           change ((k : ℝ) / ρ) * (‖A - a • (1 : E →L[ℂ] E)‖ / K) ≤
             (u + v + (p3 : ℝ) / (S : ℝ)) * (zaS / ((p3 : ℝ) / (S : ℝ)) + 1) at hx2_le
-          set betaHi : ℕ := ceilDivNat (S * (u1 + v1 + p3)) (3 * S - v1)
           have hbeta_le : (u + v + (p3 : ℝ) / (S : ℝ)) / ((k : ℝ) - v) ≤
               (betaHi : ℝ) / (S : ℝ) := by
             apply le_ceilDivNat_div_scale (by omega)
@@ -2286,7 +2311,7 @@ private theorem checkQuadLeafNat3_sound {E : Type*} [NormedAddCommGroup E] [Norm
               linarith
             nlinarith [show 0 ≤ (p4 : ℝ) / (S : ℝ) by positivity]
           have hx2 : ((k : ℝ) / ρ) * (‖A - a • (1 : E →L[ℂ] E)‖ / K) ≤
-              (ceilDivNat ((u1 + v1 + p3) * (p4 + p3)) p3 : ℝ) / (S : ℝ) := by
+              (x2Hi : ℝ) / (S : ℝ) := by
             apply le_ceilDivNat_div_scale hsig2
             calc ((k : ℝ) / ρ) * (‖A - a • (1 : E →L[ℂ] E)‖ / K)
                 ≤ (u + v + (p3 : ℝ) / (S : ℝ)) * (zaS / ((p3 : ℝ) / (S : ℝ)) + 1) := hx2_le
@@ -2299,31 +2324,23 @@ private theorem checkQuadLeafNat3_sound {E : Type*} [NormedAddCommGroup E] [Norm
                   push_cast
                   have hp3_ne : (p3 : ℝ) ≠ 0 := by exact_mod_cast (by omega : p3 ≠ 0)
                   field_simp [hS_pos.ne', hp3_ne] <;> ring
-          have hsum_r : ((yaHi : ℝ) / (S : ℝ)) *
-              ((ceilDivNat ((u1 + p1) * (p2 + p1)) p1 : ℝ) / (S : ℝ)) +
-              ((ycHi : ℝ) / (S : ℝ)) *
-                ((ceilDivNat ((u1 + v1 + p3) * (p4 + p3)) p3 : ℝ) / (S : ℝ)) ≤
+          clear_value betaHi x2Hi
+          have hsum_r : ((yaHi : ℝ) / (S : ℝ)) * ((x1Hi : ℝ) / (S : ℝ)) +
+              ((ycHi : ℝ) / (S : ℝ)) * ((x2Hi : ℝ) / (S : ℝ)) ≤
               4 * ((d0 : ℝ) / (S : ℝ)) := by
             have hc := (by exact_mod_cast hsum_ineq :
-              ((yaHi * ceilDivNat ((u1 + p1) * (p2 + p1)) p1 +
-                ycHi * ceilDivNat ((u1 + v1 + p3) * (p4 + p3)) p3 : ℕ) : ℝ) ≤
-                ((4 * S * d0 : ℕ) : ℝ))
+              ((yaHi * x1Hi + ycHi * x2Hi : ℕ) : ℝ) ≤ ((4 * S * d0 : ℕ) : ℝ))
             push_cast at hc
             rw [← sub_nonneg]
             have hrew : 4 * ((d0 : ℝ) / (S : ℝ)) -
-                (((yaHi : ℝ) / (S : ℝ)) *
-                  ((ceilDivNat ((u1 + p1) * (p2 + p1)) p1 : ℝ) / (S : ℝ)) +
-                ((ycHi : ℝ) / (S : ℝ)) *
-                  ((ceilDivNat ((u1 + v1 + p3) * (p4 + p3)) p3 : ℝ) / (S : ℝ))) =
+                (((yaHi : ℝ) / (S : ℝ)) * ((x1Hi : ℝ) / (S : ℝ)) +
+                ((ycHi : ℝ) / (S : ℝ)) * ((x2Hi : ℝ) / (S : ℝ))) =
                 (4 * (S : ℝ) * (d0 : ℝ) -
-                  ((yaHi : ℝ) * (ceilDivNat ((u1 + p1) * (p2 + p1)) p1 : ℝ) +
-                    (ycHi : ℝ) * (ceilDivNat ((u1 + v1 + p3) * (p4 + p3)) p3 : ℝ))) /
-                  ((S : ℝ) ^ 2) := by
+                  ((yaHi : ℝ) * (x1Hi : ℝ) + (ycHi : ℝ) * (x2Hi : ℝ))) / ((S : ℝ) ^ 2) := by
               field_simp [hS_pos.ne'] <;> ring
             rw [hrew]
             have hnum_nn : (0 : ℝ) ≤ 4 * (S : ℝ) * (d0 : ℝ) -
-                ((yaHi : ℝ) * (ceilDivNat ((u1 + p1) * (p2 + p1)) p1 : ℝ) +
-                  (ycHi : ℝ) * (ceilDivNat ((u1 + v1 + p3) * (p4 + p3)) p3 : ℝ)) := by linarith
+                ((yaHi : ℝ) * (x1Hi : ℝ) + (ycHi : ℝ) * (x2Hi : ℝ)) := by linarith
             exact div_nonneg hnum_nn (by positivity)
           exact pow_le_of_twoRay_bound hfac hK1 hρpos (by omega : 2 ≤ k)
             (div_pos (by exact_mod_cast (by omega : 0 < d0)) hS_pos)
@@ -2333,6 +2350,20 @@ private theorem checkQuadLeafNat3_sound {E : Type*} [NormedAddCommGroup E] [Norm
           simp only [Bool.false_eq_true, ↓reduceIte] at hchk
           by_cases ht6 : Nat.beq tag 6 = true
           · rw [ht6] at hchk; simp only [↓reduceIte] at hchk
+            set qfNat : ℕ := if Nat.beq fl 1 then ceilDivNat (2 * S * yaHi) d0
+              else ceilDivNat (yaHi * (3 * S + v0)) (3 * S + 2 * v0)
+            set numHm : ℕ := ceilDivNat (12 * S * v1 + d1 * d1) (12 * S)
+            set hmHi : ℕ := u1 + ceilDivNat (S * numHm) (S + p1) + p2
+            set mOpHi : ℕ := ceilDivNat (4 * hmHi * hmHi + d1 * d1) (4 * p2) + hmHi
+            set subHi : ℕ := ceilDivNat (qfNat * (2 * S * mOpHi - d0 * p3)) (2 * S * S)
+            set remLo : ℕ := 4 * S - subHi
+            change ((if Nat.beq fl 1 then Nat.ble 1 d0 else true) &&
+              Nat.ble v1 (3 * S) && Nat.ble 1 p1 && Nat.ble 1 p2 &&
+              Nat.ble (36 * p1 * p1 + d1 * d1) (2 * (9 * S * S + (3 * S - v1) * (3 * S - v1))) &&
+              Nat.ble (d1 * p3) (2 * S * mOpHi) &&
+              Nat.ble subHi (4 * S) &&
+              Nat.ble ((yaHi * yaHi + ycHi * ycHi) * (S * S + p3 * p3))
+                (2 * S * S * remLo * remLo)) = true at hchk
             simp only [Bool.and_eq_true] at hchk
             rcases hchk with ⟨⟨⟨⟨⟨⟨⟨hdivOk, hv1_b⟩, hmLo_b⟩, hsigm_b⟩, hmlo_b⟩, htmax_b⟩, hsub_b⟩, hcs_b⟩
             have hv1_3S := nat_ble_true_iff.mp hv1_b
@@ -2342,7 +2373,9 @@ private theorem checkQuadLeafNat3_sound {E : Type*} [NormedAddCommGroup E] [Norm
             have htmax_ineq := nat_ble_true_iff.mp htmax_b
             have hsub_ineq := nat_ble_true_iff.mp hsub_b
             have hcs_ineq := nat_ble_true_iff.mp hcs_b
-            have hqf := hqf_bound (Nat.beq fl 1) hdivOk
+            have hqf : (ρ / (k : ℝ)) * ‖dividedDiff a c k‖ ≤ (qfNat : ℝ) / (S : ℝ) :=
+              hqf_bound (Nat.beq fl 1) hdivOk
+            clear_value yaHi ycHi qfNat
             set m : ℂ := (a + c) / 2
             have hmlo_sq_bound : ((p1 : ℝ) / (S : ℝ)) ^ 2 ≤ (‖m‖ / ρ) ^ 2 := by
               have hpar := complex_parallelogram_sq a c
@@ -2418,13 +2451,6 @@ private theorem checkQuadLeafNat3_sound {E : Type*} [NormedAddCommGroup E] [Norm
               ((u + (k : ℝ) * (1 - ‖m‖ / ρ) + (p2 : ℝ) / (S : ℝ)) ^ 2 + d ^ 2 / 4) /
                 ((p2 : ℝ) / (S : ℝ)) +
                 (u + (k : ℝ) * (1 - ‖m‖ / ρ) + (p2 : ℝ) / (S : ℝ)) at hmOp_actual
-            set qfNat : ℕ := if Nat.beq fl 1 then ceilDivNat (2 * S * yaHi) d0
-              else ceilDivNat (yaHi * (3 * S + v0)) (3 * S + 2 * v0)
-            set numHm : ℕ := ceilDivNat (12 * S * v1 + d1 * d1) (12 * S)
-            set hmHi : ℕ := u1 + ceilDivNat (S * numHm) (S + p1) + p2
-            set mOpHi : ℕ := ceilDivNat (4 * hmHi * hmHi + d1 * d1) (4 * p2) + hmHi
-            set subHi : ℕ := ceilDivNat (qfNat * (2 * S * mOpHi - d0 * p3)) (2 * S * S)
-            set remLo : ℕ := 4 * S - subHi
             have hnumHm_le : (k : ℝ) * (1 - (‖m‖ / ρ) ^ 2) ≤ (numHm : ℝ) / (S : ℝ) := by
               apply le_ceilDivNat_div_scale (Nat.succ_le_of_lt (by positivity))
               rw [hm_gap]
@@ -2489,6 +2515,7 @@ private theorem checkQuadLeafNat3_sound {E : Type*} [NormedAddCommGroup E] [Norm
                     (hmHi : ℝ) / (S : ℝ) := by
                 dsimp [mOpHi]; push_cast; ring
               rw [hmOp_split]; linarith
+            clear_value numHm hmHi mOpHi
             have htmax_r : ((d1 : ℝ) / (S : ℝ)) * ((p3 : ℝ) / (S : ℝ)) ≤
                 2 * ((mOpHi : ℝ) / (S : ℝ)) := by
               have hc := (by exact_mod_cast htmax_ineq :
@@ -2518,6 +2545,7 @@ private theorem checkQuadLeafNat3_sound {E : Type*} [NormedAddCommGroup E] [Norm
                 dsimp [remLo]; push_cast [Nat.cast_sub hsub_ineq]
                 field_simp [hS_pos.ne'] <;> ring
               linarith
+            clear_value subHi remLo
             have hcs_r : ((((yaHi : ℝ) / (S : ℝ)) ^ 2 + ((ycHi : ℝ) / (S : ℝ)) ^ 2) / 2) *
                 (1 + ((p3 : ℝ) / (S : ℝ)) ^ 2) ≤ ((remLo : ℝ) / (S : ℝ)) ^ 2 := by
               have hc := (by exact_mod_cast hcs_ineq :
@@ -2541,14 +2569,12 @@ private theorem checkQuadLeafNat3_sound {E : Type*} [NormedAddCommGroup E] [Norm
             exact pow_le_of_midCS_bound hfac hK1 hρpos (by omega : 2 ≤ k)
               (by simpa [d] using hd0) (by simpa [d] using hd1)
               (by positivity) (by positivity) (by positivity) (by positivity) (by positivity)
-              hya_le hyc_le (by simpa [qfNat] using hqf) (by simpa [m] using hmOp_le)
+              hya_le hyc_le hqf (by simpa [m] using hmOp_le)
               htmax_r hrem_le_r hcs_r
           · rw [Bool.eq_false_iff.mpr ht6] at hchk; simp at hchk
     · unfold checkQuadLeafNat3 at hchk
       dsimp only [S] at hbox
-      simp only [Bool.eq_false_iff.mpr ht3, Bool.false_eq_true, ↓reduceIte,
-        Bool.eq_false_iff.mpr hbox, Bool.not_false] at hchk
-      exact Bool.noConfusion hchk
+      simp [Bool.eq_false_iff.mpr ht3, Bool.eq_false_iff.mpr hbox] at hchk
 
 end CertificateSoundness
 
