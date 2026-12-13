@@ -108,12 +108,262 @@ theorem sum_mul_kroneckerReal {n : ℕ} (i : Fin n) (f : Fin n → ℝ) :
     rw [kroneckerReal_comm, mul_comm]
   rw [hcongr, sum_kroneckerReal_mul]
 
+/-- **Sharp Zero-Sum Cubic Skewness Inequality**:
+for any `n ≥ 3` and any real vector `v : Fin n → ℝ` with `∑ i, v i = 0`,
+`(∑ i, (v i) ^ 3) ^ 2 ≤ ((n - 2) ^ 2 / (n * (n - 1))) * (∑ i, (v i) ^ 2) ^ 3`.
+Proved purely algebraically via Cauchy–Schwarz on the rank-`(n - 2)` orthogonal projector
+`P_{ij} = δ_{ij} - 1 / n - v_i v_j / F` and compressed multiplication operator
+`B_{ij} = P_{ij} v_j - w_i v_j / F`. -/
+theorem sq_sum_cube_le_of_sum_zero {n : ℕ} (hn : 3 ≤ n) (v : Fin n → ℝ)
+    (hv0 : ∑ i : Fin n, v i = 0) :
+    (∑ i : Fin n, (v i) ^ 3) ^ 2 ≤
+      (((n : ℝ) - 2) ^ 2 / ((n : ℝ) * ((n : ℝ) - 1))) *
+        (∑ i : Fin n, (v i) ^ 2) ^ 3 := by
+  have hn3_r : (3 : ℝ) ≤ (n : ℝ) := by exact_mod_cast hn
+  have hn0 : (n : ℝ) ≠ 0 := by linarith
+  have hn1_pos : (0 : ℝ) < (n : ℝ) - 1 := by linarith
+  have hn1 : (n : ℝ) - 1 ≠ 0 := ne_of_gt hn1_pos
+  set F : ℝ := ∑ i : Fin n, (v i) ^ 2
+  set S3 : ℝ := ∑ i : Fin n, (v i) ^ 3
+  have hF_nn : 0 ≤ F := Finset.sum_nonneg fun _ _ => sq_nonneg _
+  rcases eq_or_lt_of_le hF_nn with hF0 | hF_pos
+  · have hv_zero : ∀ i : Fin n, v i = 0 := by
+      intro i
+      have hle : (v i) ^ 2 ≤ F :=
+        Finset.single_le_sum (f := fun j : Fin n => (v j) ^ 2)
+          (fun _ _ => sq_nonneg _) (Finset.mem_univ i)
+      rw [← hF0] at hle
+      exact sq_eq_zero_iff.mp (le_antisymm hle (sq_nonneg _))
+    have hS3_zero : S3 = 0 := by
+      dsimp only [S3]; simp [hv_zero]
+    rw [hS3_zero, ← hF0]
+    simp
+  · have hF_ne : F ≠ 0 := ne_of_gt hF_pos
+    let w : Fin n → ℝ := fun i => (v i) ^ 2 - F / (n : ℝ) - (S3 / F) * v i
+    have hw_sum : ∑ i : Fin n, w i = 0 := by
+      dsimp only [w]
+      simp only [Finset.sum_sub_distrib, ← Finset.mul_sum, hv0,
+        Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
+      change F - (n : ℝ) * (F / (n : ℝ)) - S3 / F * 0 = 0
+      field_simp [hn0]; ring
+    have hw_v : ∑ i : Fin n, v i * w i = 0 := by
+      have hexp :
+          (∑ i : Fin n, v i * w i) =
+            S3 - (F / (n : ℝ)) * (∑ i : Fin n, v i) - (S3 / F) * F := by
+        dsimp only [w, S3, F]
+        simp only [← Finset.sum_sub_distrib, Finset.mul_sum]
+        refine Finset.sum_congr rfl fun i _ => by ring
+      rw [hexp, hv0]
+      field_simp [hF_ne]; ring
+    have hv4_eq :
+        (∑ i : Fin n, (v i) ^ 4) =
+          F ^ 2 / (n : ℝ) + S3 ^ 2 / F + (∑ i : Fin n, (w i) ^ 2) := by
+      have hw_sq :
+          (∑ i : Fin n, (w i) ^ 2) =
+            (∑ i : Fin n, (v i) ^ 2 * w i) -
+              (F / (n : ℝ)) * (∑ i : Fin n, w i) -
+              (S3 / F) * (∑ i : Fin n, v i * w i) := by
+        simp only [sq (w _), ← Finset.sum_sub_distrib, Finset.mul_sum]
+        refine Finset.sum_congr rfl fun i _ => ?_
+        conv_lhs => rw [show w i * w i = ((v i) ^ 2 - F / (n : ℝ) - (S3 / F) * v i) * w i by rfl]
+        ring
+      have hv2_w :
+          (∑ i : Fin n, (v i) ^ 2 * w i) =
+            (∑ i : Fin n, (v i) ^ 4) - (F / (n : ℝ)) * F - (S3 / F) * S3 := by
+        dsimp only [w]
+        rw [show (F / (n : ℝ)) * F = (F / (n : ℝ)) * (∑ i : Fin n, (v i) ^ 2) by rfl]
+        rw [show (S3 / F) * S3 = (S3 / F) * (∑ i : Fin n, (v i) ^ 3) by rfl]
+        simp only [← Finset.sum_sub_distrib, Finset.mul_sum]
+        refine Finset.sum_congr rfl fun i _ => by ring
+      rw [hw_sum, hw_v, hv2_w] at hw_sq
+      have hrew : (F / (n : ℝ)) * F = F ^ 2 / (n : ℝ) ∧ (S3 / F) * S3 = S3 ^ 2 / F := by
+        constructor <;> ring
+      linarith [hw_sq, hrew.1, hrew.2]
+    let P : Fin n → Fin n → ℝ := fun i j =>
+      kroneckerReal i j - 1 / (n : ℝ) - (v i * v j) / F
+    have hP_symm : ∀ i j : Fin n, P i j = P j i := by
+      intro i j; dsimp only [P]; rw [kroneckerReal_comm]; ring
+    have hP_one : ∀ i : Fin n, (∑ k : Fin n, P i k) = 0 := by
+      intro i
+      have hx :
+          (∑ k : Fin n, P i k) =
+            (∑ k : Fin n, kroneckerReal i k) - (∑ _ : Fin n, (1 / (n : ℝ))) -
+              (v i / F) * (∑ k : Fin n, v k) := by
+        dsimp only [P]
+        simp only [← Finset.sum_sub_distrib, Finset.mul_sum]
+        refine Finset.sum_congr rfl fun k _ => by ring
+      have hkr : (∑ k : Fin n, kroneckerReal i k) = 1 := by
+        simpa using sum_kroneckerReal_mul i (fun _ => (1 : ℝ))
+      rw [hx, hkr, hv0]
+      simp [Finset.sum_const, nsmul_eq_mul, hn0]
+    have hP_v : ∀ i : Fin n, (∑ k : Fin n, P i k * v k) = 0 := by
+      intro i
+      have hx :
+          (∑ k : Fin n, P i k * v k) =
+            (∑ k : Fin n, kroneckerReal i k * v k) - (1 / (n : ℝ)) * (∑ k : Fin n, v k) -
+              (v i / F) * F := by
+        dsimp only [P]
+        rw [show (v i / F) * F = (v i / F) * (∑ k : Fin n, (v k) ^ 2) by rfl]
+        simp only [← Finset.sum_sub_distrib, Finset.mul_sum]
+        refine Finset.sum_congr rfl fun k _ => by ring
+      rw [hx, sum_kroneckerReal_mul, hv0]
+      field_simp [hF_ne]; ring
+    have hP_idem : ∀ i j : Fin n, (∑ k : Fin n, P i k * P k j) = P i j := by
+      intro i j
+      have hx :
+          (∑ k : Fin n, P i k * P k j) =
+            (∑ k : Fin n, P i k * kroneckerReal k j) - (1 / (n : ℝ)) * (∑ k : Fin n, P i k) -
+              (v j / F) * (∑ k : Fin n, P i k * v k) := by
+        simp only [← Finset.sum_sub_distrib, Finset.mul_sum]
+        refine Finset.sum_congr rfl fun k _ => by dsimp only [P]; ring
+      rw [hx, sum_mul_kroneckerReal, hP_one i, hP_v i]; ring
+    have hP_norm : (∑ i : Fin n, ∑ j : Fin n, (P i j) ^ 2) = (n : ℝ) - 2 := by
+      have hrow : ∀ i : Fin n, (∑ j : Fin n, (P i j) ^ 2) = P i i := by
+        intro i
+        calc
+          (∑ j : Fin n, (P i j) ^ 2) = ∑ j : Fin n, P i j * P j i := by
+            refine Finset.sum_congr rfl fun j _ => by rw [hP_symm j i, sq]
+          _ = P i i := hP_idem i i
+      simp_rw [hrow]
+      have hx :
+          (∑ i : Fin n, P i i) =
+            (∑ _ : Fin n, (1 : ℝ)) - (∑ _ : Fin n, (1 / (n : ℝ))) - (1 / F) * F := by
+        dsimp only [P]
+        rw [show (1 / F) * F = (1 / F) * (∑ i : Fin n, (v i) ^ 2) by rfl]
+        simp only [kroneckerReal_self, ← Finset.sum_sub_distrib, Finset.mul_sum]
+        refine Finset.sum_congr rfl fun i _ => by ring
+      rw [hx]
+      simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
+      field_simp [hn0, hF_ne]; ring
+    have hP_v2 : ∀ i : Fin n, (∑ k : Fin n, P i k * (v k) ^ 2) = w i := by
+      intro i
+      have hx :
+          (∑ k : Fin n, P i k * (v k) ^ 2) =
+            (∑ k : Fin n, kroneckerReal i k * (v k) ^ 2) - (1 / (n : ℝ)) * F -
+              (v i / F) * S3 := by
+        dsimp only [P]
+        rw [show (1 / (n : ℝ)) * F = (1 / (n : ℝ)) * (∑ k : Fin n, (v k) ^ 2) by rfl]
+        rw [show (v i / F) * S3 = (v i / F) * (∑ k : Fin n, (v k) ^ 3) by rfl]
+        simp only [← Finset.sum_sub_distrib, Finset.mul_sum]
+        refine Finset.sum_congr rfl fun k _ => by ring
+      rw [hx, sum_kroneckerReal_mul]
+      dsimp only [w]; ring
+    let B : Fin n → Fin n → ℝ := fun i j => P i j * v j - (w i * v j) / F
+    have hBP : (∑ i : Fin n, ∑ j : Fin n, B i j * P i j) = -S3 / F := by
+      have hexp :
+          (∑ i : Fin n, ∑ j : Fin n, B i j * P i j) =
+            (∑ i : Fin n, ∑ j : Fin n, (P i j) ^ 2 * v j) -
+              ∑ i : Fin n, (w i / F) * (∑ j : Fin n, P i j * v j) := by
+        dsimp only [B]
+        simp only [← Finset.sum_sub_distrib, Finset.mul_sum]
+        refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => by ring
+      simp_rw [hP_v, mul_zero, Finset.sum_const_zero, sub_zero] at hexp
+      rw [hexp, Finset.sum_comm]
+      have hcol : ∀ j : Fin n, (∑ i : Fin n, (P i j) ^ 2 * v j) = P j j * v j := by
+        intro j
+        rw [← Finset.sum_mul]
+        have hq : (∑ i : Fin n, (P i j) ^ 2) = P j j := by
+          calc
+            (∑ i : Fin n, (P i j) ^ 2) = ∑ i : Fin n, P j i * P i j := by
+              refine Finset.sum_congr rfl fun i _ => by rw [hP_symm i j, sq]
+            _ = P j j := hP_idem j j
+        rw [hq]
+      simp_rw [hcol]
+      have htr :
+          (∑ j : Fin n, P j j * v j) =
+            (1 - 1 / (n : ℝ)) * (∑ j : Fin n, v j) - (1 / F) * S3 := by
+        dsimp only [P]
+        rw [show (1 / F) * S3 = (1 / F) * (∑ j : Fin n, (v j) ^ 3) by rfl]
+        simp only [kroneckerReal_self, ← Finset.sum_sub_distrib, Finset.mul_sum]
+        refine Finset.sum_congr rfl fun j _ => by ring
+      rw [htr, hv0]; ring
+    have hB_norm :
+        (∑ i : Fin n, ∑ j : Fin n, (B i j) ^ 2) =
+          (((n : ℝ) - 2) / (n : ℝ)) * F - S3 ^ 2 / F ^ 2 -
+            (2 / F) * (∑ i : Fin n, (w i) ^ 2) := by
+      have hrow :
+          ∀ i : Fin n,
+            (∑ j : Fin n, (B i j) ^ 2) =
+              (∑ j : Fin n, (P i j) ^ 2 * (v j) ^ 2) - (w i) ^ 2 / F := by
+        intro i
+        dsimp only [B]
+        have hx :
+            (∑ j : Fin n, (P i j * v j - w i * v j / F) ^ 2) =
+              (∑ j : Fin n, (P i j) ^ 2 * (v j) ^ 2) -
+                (2 * w i / F) * (∑ j : Fin n, P i j * (v j) ^ 2) +
+                ((w i) ^ 2 / F ^ 2) * F := by
+          rw [show ((w i) ^ 2 / F ^ 2) * F =
+            ∑ j : Fin n, ((w i) ^ 2 / F ^ 2) * (v j) ^ 2 by rw [← Finset.mul_sum]]
+          simp only [← Finset.sum_add_distrib, ← Finset.sum_sub_distrib, Finset.mul_sum]
+          refine Finset.sum_congr rfl fun j _ => by ring
+        rw [hx, hP_v2 i]
+        field_simp [hF_ne]; ring
+      simp_rw [hrow, Finset.sum_sub_distrib, ← Finset.sum_div]
+      have hcol :
+          (∑ i : Fin n, ∑ j : Fin n, (P i j) ^ 2 * (v j) ^ 2) =
+            ∑ j : Fin n, (v j) ^ 2 * P j j := by
+        rw [Finset.sum_comm]
+        refine Finset.sum_congr rfl fun j _ => ?_
+        rw [← Finset.sum_mul]
+        have hq : (∑ i : Fin n, (P i j) ^ 2) = P j j := by
+          calc
+            (∑ i : Fin n, (P i j) ^ 2) = ∑ i : Fin n, P j i * P i j := by
+              refine Finset.sum_congr rfl fun i _ => by rw [hP_symm i j, sq]
+            _ = P j j := hP_idem j j
+        rw [hq]; ring
+      rw [hcol]
+      have hv2P :
+          (∑ j : Fin n, (v j) ^ 2 * P j j) =
+            F - (1 / (n : ℝ)) * F - (1 / F) * (∑ j : Fin n, (v j) ^ 4) := by
+        dsimp only [P]
+        rw [show F - (1 / (n : ℝ)) * F - (1 / F) * (∑ j : Fin n, (v j) ^ 4) =
+          (∑ j : Fin n, (v j) ^ 2) - (1 / (n : ℝ)) * (∑ j : Fin n, (v j) ^ 2) -
+            (1 / F) * (∑ j : Fin n, (v j) ^ 4) by rfl]
+        simp only [kroneckerReal_self, ← Finset.sum_sub_distrib, Finset.mul_sum]
+        refine Finset.sum_congr rfl fun j _ => by ring
+      rw [hv2P, hv4_eq]
+      field_simp [hn0, hF_ne]; ring
+    have hcs :=
+      sq_sum_mul_le_sum_sq_mul_sum_sq (Finset.univ : Finset (Fin n × Fin n))
+        (fun p => B p.1 p.2) (fun p => P p.1 p.2)
+    rw [Fintype.sum_prod_type, hBP, Fintype.sum_prod_type, hB_norm,
+      Fintype.sum_prod_type, hP_norm] at hcs
+    have hw_nn : 0 ≤ ((n : ℝ) - 2) * ((2 / F) * (∑ i : Fin n, (w i) ^ 2)) :=
+      mul_nonneg (by linarith)
+        (mul_nonneg (div_nonneg zero_le_two (le_of_lt hF_pos))
+          (Finset.sum_nonneg fun _ _ => sq_nonneg _))
+    have hcs2 :
+        (-S3 / F) ^ 2 ≤
+          ((((n : ℝ) - 2) / (n : ℝ)) * F - S3 ^ 2 / F ^ 2) * ((n : ℝ) - 2) := by
+      nlinarith [hcs, hw_nn]
+    have hmul := mul_le_mul_of_nonneg_left hcs2 (sq_nonneg F)
+    have hlhs : F ^ 2 * (-S3 / F) ^ 2 = S3 ^ 2 := by field_simp [hF_ne]
+    have hrhs :
+        F ^ 2 * (((((n : ℝ) - 2) / (n : ℝ)) * F - S3 ^ 2 / F ^ 2) * ((n : ℝ) - 2)) =
+          (((n : ℝ) - 2) ^ 2 / (n : ℝ)) * F ^ 3 - ((n : ℝ) - 2) * S3 ^ 2 := by
+      field_simp [hn0, hF_ne]
+    rw [hlhs, hrhs] at hmul
+    have hcomb : ((n : ℝ) - 1) * S3 ^ 2 ≤ (((n : ℝ) - 2) ^ 2 / (n : ℝ)) * F ^ 3 := by
+      linarith
+    have hdiv := (le_div_iff₀' hn1_pos).mpr hcomb
+    have hrw :
+        ((((n : ℝ) - 2) ^ 2 / (n : ℝ)) * F ^ 3) / ((n : ℝ) - 1) =
+          (((n : ℝ) - 2) ^ 2 / ((n : ℝ) * ((n : ℝ) - 1))) * F ^ 3 := by
+      field_simp [hn0, hn1]
+    rwa [hrw] at hdiv
+
+
 /-- **Pointwise 4-Jet of a Constant-Scalar-Curvature Minimal Hypersurface in `𝕊ⁿ⁺¹(1)`**:
 encodes the principal curvatures `lam i`, first covariant derivatives `h3 i j k = h_{ijk}`,
 and second covariant derivatives `h4 i j k l = h_{ijkl}` in a parallel-at-`p` principal
 orthonormal frame of an immersed minimal hypersurface `X : Mⁿ → 𝕊ⁿ⁺¹(1)` with constant squared
-norm `S = |h|²`, recording the Gauss–Codazzi–Ricci–Simons–Peng–Terng identities `(2.1)`, `(2.12)`,
-and `(2.13)`. -/
+norm `S = |h|²`, recording the Gauss–Codazzi–Ricci–Peng–Terng identities `(2.1)`, `(2.12)`,
+and `(2.13)`. Note that Simons's Laplacian identity `∑_k h_{ijkk} = (n - S) λ_i δ_{ij}` is
+**not** assumed as a structure field: it is proved below (`CSCMinimalHypersurfaceJet.simons_laplacian`)
+from `ricci_comm`, `h4_symm_base`, `h4_symm_codazzi`, `minimal_covariant_second`, `minimal_trace`,
+and `norm_sq` (and `peng_terng_grad_orth` and `peng_terng_fourth_norm` are themselves derived
+without any principal-frame assumption from the general-frame 5-jet `GaussCodazziCSCMinimalJet` in
+`GaussCodazziGeneralFrame5Jet.lean`). -/
 structure CSCMinimalHypersurfaceJet (n : ℕ) (S : ℝ) where
   lam : Fin n → ℝ
   h3 : Fin n → Fin n → Fin n → ℝ
@@ -133,8 +383,6 @@ structure CSCMinimalHypersurfaceJet (n : ℕ) (S : ℝ) where
   minimal_covariant_first : ∀ k : Fin n, ∑ i : Fin n, h3 i i k = 0
   const_scalar_first : ∀ k : Fin n, ∑ i : Fin n, lam i * h3 i i k = 0
   minimal_covariant_second : ∀ k l : Fin n, ∑ i : Fin n, h4 i i k l = 0
-  simons_laplacian :
-    ∀ i j : Fin n, ∑ k : Fin n, h4 i j k k = ((n : ℝ) - S) * (lam i * kroneckerReal i j)
   const_scalar_second :
     ∀ k l : Fin n,
       ∑ i : Fin n, lam i * h4 i i k l =
@@ -148,6 +396,51 @@ structure CSCMinimalHypersurfaceJet (n : ℕ) (S : ℝ) where
         3 * (n : ℝ) *
           ((∑ i : Fin n, ∑ j : Fin n, ∑ k : Fin n, (lam i) ^ 2 * (h3 i j k) ^ 2) -
             2 * (∑ i : Fin n, ∑ j : Fin n, ∑ k : Fin n, lam i * lam j * (h3 i j k) ^ 2))
+
+/-- **Simons Diagonal Laplacian Identity** derived directly from Gauss–Codazzi–Ricci commutation
+(`ricci_comm`, `h4_symm_base`, `h4_symm_codazzi`), `minimal_covariant_second`, `minimal_trace`,
+and `norm_sq` without assuming Simons's formula as a 4-jet field:
+`∑_k h_{ijkk} = (n - S) λ_i δ_{ij}`. -/
+theorem CSCMinimalHypersurfaceJet.simons_laplacian {n : ℕ} {S : ℝ}
+    (J : CSCMinimalHypersurfaceJet n S) (i j : Fin n) :
+    ∑ k : Fin n, J.h4 i j k k = ((n : ℝ) - S) * (J.lam i * kroneckerReal i j) := by
+  have hpt :
+      ∀ k : Fin n,
+        J.h4 i j k k =
+          J.h4 k k i j +
+            kroneckerReal i j *
+              (J.lam i - J.lam k + (J.lam i) ^ 2 * J.lam k - J.lam i * (J.lam k) ^ 2) := by
+    intro k
+    have h1 : J.h4 i j k k = J.h4 i k j k := J.h4_symm_codazzi i j k k
+    have h2 : J.h4 i k k j = J.h4 k k i j := by
+      rw [J.h4_symm_base i k k j, J.h4_symm_codazzi k i k j]
+    have hrc := J.ricci_comm i k j k
+    have hvan : (J.lam i - J.lam k) * (kroneckerReal i k * kroneckerReal k j) = 0 := by
+      by_cases hik : i = k
+      · subst hik; ring
+      · simp [kroneckerReal, hik]
+    rw [kroneckerReal_self] at hrc
+    have hrc2 :
+        J.h4 i k j k - J.h4 i k k j =
+          kroneckerReal i j * ((J.lam i - J.lam k) * (1 + J.lam i * J.lam k)) := by
+      linear_combination hrc - (1 + J.lam i * J.lam k) * hvan
+    rw [h1, ← h2]
+    linear_combination hrc2
+  simp_rw [hpt]
+  have hexp :
+      (∑ k : Fin n,
+          (J.h4 k k i j +
+            kroneckerReal i j *
+              (J.lam i - J.lam k + (J.lam i) ^ 2 * J.lam k - J.lam i * (J.lam k) ^ 2))) =
+        (∑ k : Fin n, J.h4 k k i j) +
+          kroneckerReal i j *
+            ((∑ _ : Fin n, J.lam i) - (∑ k : Fin n, J.lam k) +
+              (J.lam i) ^ 2 * (∑ k : Fin n, J.lam k) -
+              J.lam i * (∑ k : Fin n, (J.lam k) ^ 2)) := by
+    simp only [Finset.sum_add_distrib, Finset.sum_sub_distrib, ← Finset.mul_sum]
+  rw [hexp, J.minimal_covariant_second i j, J.minimal_trace, J.norm_sq]
+  simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
+  ring
 
 /-- First isoparametric witness: the totally geodesic equator `𝕊ⁿ(1) ⊂ 𝕊ⁿ⁺¹(1)` (`S = 0`). -/
 def equatorJet (n : ℕ) : CSCMinimalHypersurfaceJet n 0 where
@@ -164,7 +457,6 @@ def equatorJet (n : ℕ) : CSCMinimalHypersurfaceJet n 0 where
   minimal_covariant_first := fun _ => by simp
   const_scalar_first := fun _ => by simp
   minimal_covariant_second := fun _ _ => by simp
-  simons_laplacian := fun _ _ => by simp
   const_scalar_second := fun _ _ => by simp
   peng_terng_grad_orth := fun _ => by simp
   peng_terng_fourth_norm := by simp
@@ -215,7 +507,6 @@ def cliffordSymmetricJet (m : ℕ) :
   minimal_covariant_first := fun _ => by simp
   const_scalar_first := fun _ => by simp
   minimal_covariant_second := fun _ _ => by simp
-  simons_laplacian := fun _ _ => by simp
   const_scalar_second := fun _ _ => by simp
   peng_terng_grad_orth := fun _ => by simp
   peng_terng_fourth_norm := by simp
@@ -362,14 +653,6 @@ def cartanJetOfSq (r : ℝ) (hr : r * r = 3) : CSCMinimalHypersurfaceJet 3 6 :=
       have h0 : ((sum3Int (fun i => cartanH4Int i i k l) : ℤ) : ℝ) = 0 := by
         exact_mod_cast hc.2.2.2.2.2.2.2.2.2.1 k l
       rw [h0, zero_mul]
-    simons_laplacian := fun i j => by
-      rw [← Finset.sum_mul, sum3_cast]
-      have hid :
-          ((sum3Int (fun k => cartanH4Int i j k k) : ℤ) : ℝ) =
-            -3 * (cartanLamInt i : ℝ) * kroneckerReal i j := by
-        rw [← hkr i j]
-        exact_mod_cast hc.2.2.2.2.2.2.2.2.2.2.1 i j
-      rw [hid]; norm_num; ring
     const_scalar_second := fun k l => by
       have hl :
           (∑ i : Fin 3, ((cartanLamInt i : ℝ) * r) * ((cartanH4Int i i k l : ℝ) * r)) =
@@ -1858,6 +2141,179 @@ theorem coupled_phiStarMuSq_bound {n : ℕ} {S : ℝ} (J : CSCMinimalHypersurfac
           (div_nonneg (mul_nonneg (sq_nonneg V) (by linarith [hW])) (le_of_lt hVW_pos))
       have _ := hW_nn
       linarith
+
+/-- **Exact Cubic-Deviation Contraction Identity**:
+whenever `0 < J.fDev`, `S * J.fDev + J.aEff ^ 2 + J.wJac` admits the exact third-moment
+representation `S ^ 3 / n + J.f3 * J.aEff + (S ^ 2 / J.fDev) * ∑_i (J.aVec i) ^ 3`. -/
+theorem sum_lam_sq_aVec_sq_cubic_eq {n : ℕ} {S : ℝ} (J : CSCMinimalHypersurfaceJet n S)
+    (hn : 0 < n) (hS : 0 < S) (hf : 0 < J.fDev) :
+    S * J.fDev + J.aEff ^ 2 + J.wJac =
+      S ^ 3 / (n : ℝ) + J.f3 * J.aEff +
+        (S ^ 2 / J.fDev) * (∑ i : Fin n, (J.aVec i) ^ 3) := by
+  have hn0 : (n : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.pos_iff_ne_zero.mp hn)
+  have hS0 : S ≠ 0 := ne_of_gt hS
+  have hf0 : J.fDev ≠ 0 := ne_of_gt hf
+  have haEff : J.aEff = J.aTilde := by
+    unfold aEff uJac
+    simp only [hf0, ↓reduceIte]
+    ring
+  have hlhs := J.sum_lam_sq_aVec_sq_eq hn hS
+  have hrhs :
+      (∑ i : Fin n, (J.lam i) ^ 2 * (J.aVec i) ^ 2) =
+        (∑ i : Fin n, (J.aVec i) ^ 3) +
+          (J.f3 / S) * (∑ i : Fin n, J.lam i * (J.aVec i) ^ 2) +
+          (S / (n : ℝ)) * J.fDev := by
+    rw [show J.fDev = ∑ i : Fin n, (J.aVec i) ^ 2 by rfl]
+    simp only [← Finset.sum_add_distrib, Finset.mul_sum]
+    refine Finset.sum_congr rfl fun i _ => ?_
+    have ha : (J.lam i) ^ 2 = J.aVec i + (J.f3 / S) * J.lam i + S / (n : ℝ) := by
+      unfold aVec; ring
+    rw [ha]; ring
+  have hlam_a2 : (∑ i : Fin n, J.lam i * (J.aVec i) ^ 2) = (J.fDev / S) * J.aEff := by
+    rw [haEff]; unfold aTilde; field_simp [hS0, hf0]
+  rw [hlam_a2] at hrhs
+  have hcomb :
+      (J.fDev / S ^ 2) * (S * J.fDev + J.aEff ^ 2 + J.wJac) =
+        (∑ i : Fin n, (J.aVec i) ^ 3) +
+          (J.f3 / S) * ((J.fDev / S) * J.aEff) +
+          (S / (n : ℝ)) * J.fDev := by
+    linarith [hlhs, hrhs]
+  have hmul := congrArg ((S ^ 2 / J.fDev) * ·) hcomb
+  have hl :
+      (S ^ 2 / J.fDev) * ((J.fDev / S ^ 2) * (S * J.fDev + J.aEff ^ 2 + J.wJac)) =
+        S * J.fDev + J.aEff ^ 2 + J.wJac := by
+    field_simp [hS0, hf0]
+  have hr :
+      (S ^ 2 / J.fDev) *
+          ((∑ i : Fin n, (J.aVec i) ^ 3) +
+            (J.f3 / S) * ((J.fDev / S) * J.aEff) +
+            (S / (n : ℝ)) * J.fDev) =
+        S ^ 3 / (n : ℝ) + J.f3 * J.aEff +
+          (S ^ 2 / J.fDev) * (∑ i : Fin n, (J.aVec i) ^ 3) := by
+    field_simp [hn0, hS0, hf0]; ring
+  linarith [hmul, hl, hr]
+
+/-- **Unconditional Master Cubic-Deviation Bound (`n ≥ 4`, `S > 0`, all `fDev ≥ 0`)**:
+`S * J.fDev + J.aEff ^ 2 + J.wJac ≤ S ^ 3 / n + J.f3 * J.aEff + ((n - 2) / √(n (n - 1))) S ^ 2 √(J.fDev)`.
+Combines `sum_lam_sq_aVec_sq_cubic_eq` with the sharp zero-sum skewness inequality
+`sq_sum_cube_le_of_sum_zero` when `J.fDev > 0`, and follows from `jacobi_four_block_trace_bound`
+when `J.fDev = 0`. -/
+theorem cubic_deviation_master_bound {n : ℕ} {S : ℝ} (J : CSCMinimalHypersurfaceJet n S)
+    (hn : 4 ≤ n) (hS : 0 < S) :
+    S * J.fDev + J.aEff ^ 2 + J.wJac ≤
+      S ^ 3 / (n : ℝ) + J.f3 * J.aEff +
+        (((n : ℝ) - 2) / Real.sqrt ((n : ℝ) * ((n : ℝ) - 1))) * S ^ 2 * Real.sqrt J.fDev := by
+  have hn_pos : 0 < n := by omega
+  have hn3 : 3 ≤ n := by omega
+  have hn4_r : (4 : ℝ) ≤ (n : ℝ) := by exact_mod_cast hn
+  have hn0 : (n : ℝ) ≠ 0 := by linarith
+  have hn1_pos : (0 : ℝ) < (n : ℝ) - 1 := by linarith
+  have hn2_pos : (0 : ℝ) < (n : ℝ) - 2 := by linarith
+  have hn2 : (n : ℝ) - 2 ≠ 0 := ne_of_gt hn2_pos
+  rcases eq_or_lt_of_le J.fDev_nonneg with hf0 | hf_pos
+  · have hfz : J.fDev = 0 := hf0.symm
+    have hu0 : J.uJac = 0 := by unfold uJac; simp [hfz]
+    have hw0 : J.wJac = 0 := by unfold wJac; simp [hfz]
+    have ha0 : J.aEff = -J.f3 / ((n : ℝ) - 2) := by unfold aEff; rw [hu0]; ring
+    have htr := J.jacobi_four_block_trace_bound hn hS
+    rw [hfz] at htr
+    rw [hfz, hw0, ha0, Real.sqrt_zero, mul_zero]
+    have hid :
+        (S ^ 3 / (n : ℝ) + J.f3 * (-J.f3 / ((n : ℝ) - 2))) - (-J.f3 / ((n : ℝ) - 2)) ^ 2 =
+          (1 / ((n : ℝ) - 2)) *
+            ((1 - 2 / (n : ℝ)) * S ^ 3 - (((n : ℝ) - 1) / ((n : ℝ) - 2)) * J.f3 ^ 2) := by
+      field_simp [hn0, hn2]; ring
+    have hnn :
+        0 ≤ (1 / ((n : ℝ) - 2)) *
+            ((1 - 2 / (n : ℝ)) * S ^ 3 - (((n : ℝ) - 1) / ((n : ℝ) - 2)) * J.f3 ^ 2) :=
+      mul_nonneg (div_nonneg zero_le_one (le_of_lt hn2_pos)) (by linarith [htr])
+    linarith [hid, hnn]
+  · have hf_ne : J.fDev ≠ 0 := ne_of_gt hf_pos
+    rw [J.sum_lam_sq_aVec_sq_cubic_eq hn_pos hS hf_pos]
+    have hskew := sq_sum_cube_le_of_sum_zero hn3 J.aVec (J.sum_aVec_eq_zero hn_pos)
+    change (∑ i : Fin n, (J.aVec i) ^ 3) ^ 2 ≤
+      (((n : ℝ) - 2) ^ 2 / ((n : ℝ) * ((n : ℝ) - 1))) * J.fDev ^ 3 at hskew
+    have hnn1_pos : 0 < (n : ℝ) * ((n : ℝ) - 1) := mul_pos (by linarith) hn1_pos
+    set c : ℝ := ((n : ℝ) - 2) / Real.sqrt ((n : ℝ) * ((n : ℝ) - 1))
+    have hc_nn : 0 ≤ c :=
+      div_nonneg (le_of_lt hn2_pos) (Real.sqrt_nonneg _)
+    set B : ℝ := c * (J.fDev * Real.sqrt J.fDev)
+    have hB_nn : 0 ≤ B :=
+      mul_nonneg hc_nn (mul_nonneg (le_of_lt hf_pos) (Real.sqrt_nonneg _))
+    have hB_sq : B ^ 2 = (((n : ℝ) - 2) ^ 2 / ((n : ℝ) * ((n : ℝ) - 1))) * J.fDev ^ 3 := by
+      dsimp only [B, c]
+      have hrt1 : (Real.sqrt ((n : ℝ) * ((n : ℝ) - 1))) ^ 2 = (n : ℝ) * ((n : ℝ) - 1) :=
+        Real.sq_sqrt (le_of_lt hnn1_pos)
+      have hrt2 : (Real.sqrt J.fDev) ^ 2 = J.fDev := Real.sq_sqrt (le_of_lt hf_pos)
+      have hrt1_ne : Real.sqrt ((n : ℝ) * ((n : ℝ) - 1)) ≠ 0 :=
+        ne_of_gt (Real.sqrt_pos.mpr hnn1_pos)
+      calc
+        (((n : ℝ) - 2) / Real.sqrt ((n : ℝ) * ((n : ℝ) - 1)) *
+            (J.fDev * Real.sqrt J.fDev)) ^ 2
+            = (((n : ℝ) - 2) ^ 2 / (Real.sqrt ((n : ℝ) * ((n : ℝ) - 1))) ^ 2) *
+                (J.fDev ^ 2 * (Real.sqrt J.fDev) ^ 2) := by
+                field_simp [hrt1_ne]
+        _ = (((n : ℝ) - 2) ^ 2 / ((n : ℝ) * ((n : ℝ) - 1))) * J.fDev ^ 3 := by
+              rw [hrt1, hrt2]; ring
+    have hcube_le : (∑ i : Fin n, (J.aVec i) ^ 3) ≤ B := by
+      rw [← hB_sq] at hskew
+      by_contra hgt
+      push Not at hgt
+      have hp := mul_lt_mul' (le_of_lt hgt) hgt hB_nn (lt_of_le_of_lt hB_nn hgt)
+      linarith [show (∑ i : Fin n, (J.aVec i) ^ 3) * (∑ i : Fin n, (J.aVec i) ^ 3) =
+          (∑ i : Fin n, (J.aVec i) ^ 3) ^ 2 by ring,
+        show B * B = B ^ 2 by ring, hskew, hp]
+    have hmul := mul_le_mul_of_nonneg_left hcube_le
+      (div_nonneg (sq_nonneg S) (le_of_lt hf_pos))
+    have hr : (S ^ 2 / J.fDev) * B = c * S ^ 2 * Real.sqrt J.fDev := by
+      dsimp only [B]; field_simp [hf_ne]
+    linarith [hmul, hr]
+
+/-- Normalized cubic-deviation upper bound on `x + (aEff² + wJac) / S³` (controlling `‖Sym(X)‖²`):
+`J.fDev / S² + (J.aEff² + J.wJac) / S³ ≤ 1 / n + (J.f3 * J.aEff) / S³ + ((n - 2) / √(n (n - 1))) √(J.fDev / S²)`. -/
+theorem sx_cubic_deviation_bound {n : ℕ} {S : ℝ} (J : CSCMinimalHypersurfaceJet n S)
+    (hn : 4 ≤ n) (hS : 0 < S) :
+    J.fDev / S ^ 2 + (J.aEff ^ 2 + J.wJac) / S ^ 3 ≤
+      1 / (n : ℝ) + (J.f3 * J.aEff) / S ^ 3 +
+        (((n : ℝ) - 2) / Real.sqrt ((n : ℝ) * ((n : ℝ) - 1))) *
+          Real.sqrt (J.fDev / S ^ 2) := by
+  have hS0 : S ≠ 0 := ne_of_gt hS
+  have hS3 : 0 < S ^ 3 := pow_pos hS 3
+  have hm := div_le_div_of_nonneg_right (J.cubic_deviation_master_bound hn hS) (le_of_lt hS3)
+  have hrt : Real.sqrt (J.fDev / S ^ 2) = Real.sqrt J.fDev / S := by
+    rw [Real.sqrt_div J.fDev_nonneg (S ^ 2), Real.sqrt_sq (le_of_lt hS)]
+  rw [hrt]
+  have hl :
+      (S * J.fDev + J.aEff ^ 2 + J.wJac) / S ^ 3 =
+        J.fDev / S ^ 2 + (J.aEff ^ 2 + J.wJac) / S ^ 3 := by
+    field_simp [hS0]; ring
+  have hr :
+      (S ^ 3 / (n : ℝ) + J.f3 * J.aEff +
+          (((n : ℝ) - 2) / Real.sqrt ((n : ℝ) * ((n : ℝ) - 1))) * S ^ 2 * Real.sqrt J.fDev) /
+        S ^ 3 =
+      1 / (n : ℝ) + (J.f3 * J.aEff) / S ^ 3 +
+        (((n : ℝ) - 2) / Real.sqrt ((n : ℝ) * ((n : ℝ) - 1))) * (Real.sqrt J.fDev / S) := by
+    field_simp [hS0]
+  linarith [hm, hl, hr]
+
+/-- Normalized cubic-deviation upper bound on `wJac / S³` (sharpening `coupled_phiStarMuSq_bound`
+near `(x, s) = (0, 0)`):
+`J.wJac / S³ + (J.aEff - (1 / 2) * J.f3)² / S³ ≤ 1 / n - J.fDev / S² + (1 / 4) * (J.f3² / S³) + ((n - 2) / √(n (n - 1))) √(J.fDev / S²)`. -/
+theorem wJac_div_cube_cubic_bound {n : ℕ} {S : ℝ} (J : CSCMinimalHypersurfaceJet n S)
+    (hn : 4 ≤ n) (hS : 0 < S) :
+    J.wJac / S ^ 3 + (J.aEff - (1 / 2) * J.f3) ^ 2 / S ^ 3 ≤
+      1 / (n : ℝ) - J.fDev / S ^ 2 + (1 / 4) * (J.f3 ^ 2 / S ^ 3) +
+        (((n : ℝ) - 2) / Real.sqrt ((n : ℝ) * ((n : ℝ) - 1))) *
+          Real.sqrt (J.fDev / S ^ 2) := by
+  have hS0 : S ≠ 0 := ne_of_gt hS
+  have hsx := J.sx_cubic_deviation_bound hn hS
+  have hid :
+      (J.wJac / S ^ 3 + (J.aEff - (1 / 2) * J.f3) ^ 2 / S ^ 3) -
+        (1 / (n : ℝ) - J.fDev / S ^ 2 + (1 / 4) * (J.f3 ^ 2 / S ^ 3)) =
+      (J.fDev / S ^ 2 + (J.aEff ^ 2 + J.wJac) / S ^ 3) -
+        (1 / (n : ℝ) + (J.f3 * J.aEff) / S ^ 3) := by
+    field_simp [hS0]; ring
+  linarith [hsx, hid]
 
 end CSCMinimalHypersurfaceJet
 

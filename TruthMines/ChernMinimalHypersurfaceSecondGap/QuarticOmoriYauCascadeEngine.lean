@@ -447,6 +447,7 @@ def f8 : Frac := ⟨8, 1⟩
 def f15 : Frac := ⟨15, 1⟩
 def f24 : Frac := ⟨24, 1⟩
 def fhalf : Frac := ⟨1, 2⟩
+def fquar : Frac := ⟨1, 4⟩
 def f3_8 : Frac := ⟨3, 8⟩
 def f3_2 : Frac := ⟨3, 2⟩
 def fm3_2 : Frac := ⟨-3, 2⟩
@@ -599,6 +600,7 @@ theorem toReal_fmin {a b : Frac} (ha : 0 < a.den) (hb : 0 < b.den) :
 @[simp] theorem toReal_f15 : f15.toReal = 15 := by unfold f15 toReal; norm_num
 @[simp] theorem toReal_f24 : f24.toReal = 24 := by unfold f24 toReal; norm_num
 @[simp] theorem toReal_fhalf : fhalf.toReal = 1 / 2 := by unfold fhalf toReal; norm_num
+@[simp] theorem toReal_fquar : fquar.toReal = 1 / 4 := by unfold fquar toReal; norm_num
 @[simp] theorem toReal_f3_8 : f3_8.toReal = 3 / 8 := by unfold f3_8 toReal; norm_num
 @[simp] theorem toReal_f3_2 : f3_2.toReal = 3 / 2 := by unfold f3_2 toReal; norm_num
 @[simp] theorem toReal_fm3_2 : fm3_2.toReal = -(3 / 2) := by unfold fm3_2 toReal; norm_num
@@ -621,6 +623,7 @@ structure BandSpec where
   alphaLo : Frac
   rhoLo : Frac
   rhoHi : Frac
+  cCubHi : Frac
 
 /-- Verified sublevel upper bound `g_{μ0, μ1}(x, s) ≤ gCap` propagated from an earlier cascade step. -/
 structure PrevCap where
@@ -650,6 +653,7 @@ structure UBoxCert where
 structure XBoxCert where
   xa : Frac
   xb : Frac
+  rtXbHi : Frac
   uBoxes : List UBoxCert
 
 /-- Strip `[sa, sb] ⊆ [0, 1]` in `s = f₃² / S³` with rational square-root enclosure
@@ -678,7 +682,7 @@ def ivSqLo (a b : Frac) : Frac :=
 def checkBandSpec (bp : BandSpec) : Bool :=
   bp.sigA.posDen && bp.sigB.posDen &&
     bp.invN2Lo.posDen && bp.invN2Hi.posDen &&
-    bp.alphaLo.posDen && bp.rhoLo.posDen && bp.rhoHi.posDen
+    bp.alphaLo.posDen && bp.rhoLo.posDen && bp.rhoHi.posDen && bp.cCubHi.posDen
 
 def checkRhoEndpoint (rho tStar u vhat khat z0 wD Rub : Frac) : Bool :=
   let M_AB := fadd f5 (fmul f4_3 u)
@@ -735,7 +739,20 @@ def checkUBoxResidual (sa sb : Frac) (bp : BandSpec) (tStar mu0 mu1 : Frac) (ubx
     checkRhoEndpoint bp.rhoLo tStar ubx.u ubx.vhat ubx.khat ubx.z0 ubx.wD ubx.Rub &&
     checkRhoEndpoint bp.rhoHi tStar ubx.u ubx.vhat ubx.khat ubx.z0 ubx.wD ubx.Rub
 
-def checkUBoxProjAndSx (sa sb sigLo sigHi xb YMax : Frac) (bp : BandSpec) (mu0 mu1 : Frac)
+def wCubHiFrac (sb sigLo sigHi xa rtXbHi : Frac) (bp : BandSpec) (ubx : UBoxCert) : Frac :=
+  let remCubHi :=
+    fadd (fadd (fsub bp.sigB xa) (fmul fquar sb)) (fmul bp.cCubHi rtXbHi)
+  let dCubLo := fsub ubx.ua (fmul (fadd fhalf bp.invN2Hi) sigHi)
+  let dCubHi := fsub ubx.ub (fmul (fadd fhalf bp.invN2Lo) sigLo)
+  fsub remCubHi (ivSqLo dCubLo dCubHi)
+
+def sxCubHiFrac (sa sigLo sigHi rtXbHi : Frac) (bp : BandSpec) (ubx : UBoxCert) : Frac :=
+  let suHi := fmax (fmul sigLo ubx.ub) (fmul sigHi ubx.ub)
+  let awxCubHi :=
+    fadd (fsub (fadd bp.sigB (fmul bp.cCubHi rtXbHi)) (fmul bp.invN2Lo sa)) suHi
+  fadd f2_3 (fmul f8_3 awxCubHi)
+
+def checkUBoxProjAndSx (sa sb sigLo sigHi xb rtXbHi YMax : Frac) (bp : BandSpec) (mu0 mu1 : Frac)
     (wHi : Frac) (ubx : UBoxCert) : Bool :=
   let muLo := fadd mu0 (fmul mu1 sb)
   let muHi := fadd mu0 (fmul mu1 sa)
@@ -750,6 +767,7 @@ def checkUBoxProjAndSx (sa sb sigLo sigHi xb YMax : Frac) (bp : BandSpec) (mu0 m
   fle f0 ubx.thetaUb &&
     (feq ubx.thetaUb f1 || (flt f0 denTh && fle wHi (fmul ubx.thetaUb denTh))) &&
     (feq ubx.sxUb f2 ||
+      fle (sxCubHiFrac sa sigLo sigHi rtXbHi bp ubx) ubx.sxUb ||
       (fle (sxCornerFrac xb YMax bp.alphaLo ubx.ua cLo) ubx.sxUb &&
         fle (sxCornerFrac xb YMax bp.alphaLo ubx.ua cHi) ubx.sxUb &&
         fle (sxCornerFrac xb YMax bp.alphaLo ubx.ub cLo) ubx.sxUb &&
@@ -771,8 +789,8 @@ def checkUBoxMaster (sa sb sigLo sigHi xa xb : Frac) (bp : BandSpec) (tStar mu0 
     (fmul f4 (fmul ubx.u bp.sigA))
   let slopeX := fadd cxHi (fmul ubx.Rub ubx.thetaUb)
   let xTermHi := fmax (fmul slopeX xa) (fmul slopeX xb)
-  let dzLo := fmul f1_3 (fadd f1 (fmul f2 (fadd (fadd xa sa) bp.sigA)))
-  let dzHi := fmul f1_3 (fadd f1 (fmul f2 (fadd (fadd xb sb) bp.sigB)))
+  let dzLo := fmul f1_3 (fadd (fsub f2 bp.rhoHi) (fmul f2 (fadd xa sa)))
+  let dzHi := fmul f1_3 (fadd (fsub f2 bp.rhoLo) (fmul f2 (fadd xb sb)))
   let csHi := fmax (termAAtFrac gamma D tStar dzHi ubx.u muLo)
     (termAAtFrac gamma D tStar dzHi ubx.u muHi)
   let termAHi := if fle f0 csHi then fmul sb csHi else fmul sa csHi
@@ -794,37 +812,42 @@ def checkUBoxMaster (sa sb sigLo sigHi xa xb : Frac) (bp : BandSpec) (tStar mu0 
     fle (numBCornerFrac D_over_t ubx.c0Wit bHi cHi) ubx.numBHi &&
     flt (fadd (fadd c0Hi termAHi) (fadd termBHi xTermHi)) f0
 
-def checkUBox (sa sb sigLo sigHi xa xb YMax : Frac) (bp : BandSpec) (tStar mu0 mu1 : Frac)
+def checkUBox (sa sb sigLo sigHi xa xb rtXbHi YMax : Frac) (bp : BandSpec) (tStar mu0 mu1 : Frac)
     (ubx : UBoxCert) : Bool :=
   checkUBoxDomains bp ubx &&
-    let wHi := fmul fhalf (fsub YMax (fmul bp.alphaLo (ivSqLo ubx.ua ubx.ub)))
+    let wJacHi := fmul fhalf (fsub YMax (fmul bp.alphaLo (ivSqLo ubx.ua ubx.ub)))
+    let wCubHi := wCubHiFrac sb sigLo sigHi xa rtXbHi bp ubx
+    let wHi := fmin wJacHi wCubHi
     (flt wHi f0 ||
       (checkUBoxResidual sa sb bp tStar mu0 mu1 ubx &&
-        checkUBoxProjAndSx sa sb sigLo sigHi xb YMax bp mu0 mu1 wHi ubx &&
+        checkUBoxProjAndSx sa sb sigLo sigHi xb rtXbHi YMax bp mu0 mu1 wHi ubx &&
         checkUBoxMaster sa sb sigLo sigHi xa xb bp tStar mu0 mu1 ubx))
 
-def checkUBoxChain (sa sb sigLo sigHi xa xb YMax : Frac) (bp : BandSpec) (tStar mu0 mu1 : Frac)
-    (curU : Frac) : List UBoxCert → Bool
+def checkUBoxChain (sa sb sigLo sigHi xa xb rtXbHi YMax : Frac) (bp : BandSpec)
+    (tStar mu0 mu1 : Frac) (curU : Frac) : List UBoxCert → Bool
   | [] => false
   | [ubx] =>
       fle ubx.ua curU && fle f0 ubx.ub &&
         fle YMax (fmul bp.alphaLo (fmul ubx.ub ubx.ub)) &&
-        checkUBox sa sb sigLo sigHi xa xb YMax bp tStar mu0 mu1 ubx
+        checkUBox sa sb sigLo sigHi xa xb rtXbHi YMax bp tStar mu0 mu1 ubx
   | ubx :: rest =>
       fle ubx.ua curU &&
-        checkUBox sa sb sigLo sigHi xa xb YMax bp tStar mu0 mu1 ubx &&
-        checkUBoxChain sa sb sigLo sigHi xa xb YMax bp tStar mu0 mu1 ubx.ub rest
+        checkUBox sa sb sigLo sigHi xa xb rtXbHi YMax bp tStar mu0 mu1 ubx &&
+        checkUBoxChain sa sb sigLo sigHi xa xb rtXbHi YMax bp tStar mu0 mu1 ubx.ub rest
 
 def checkXBox (sa sb sigLo sigHi : Frac) (bp : BandSpec) (tStar mu0 mu1 : Frac)
     (box : XBoxCert) : Bool :=
-  box.xa.posDen && box.xb.posDen && fle f0 box.xa && fle box.xa box.xb &&
+  box.xa.posDen && box.xb.posDen && box.rtXbHi.posDen &&
+    fle f0 box.xa && fle box.xa box.xb &&
+    fle f0 box.rtXbHi && fle box.xb (fmul box.rtXbHi box.rtXbHi) &&
     let jacBase := fsub (fsub f1 (fmul f2 bp.sigA)) (fmul (fadd f1 bp.invN2Lo) sa)
     let YMax := fsub jacBase (fmul f2 box.xa)
     match box.uBoxes with
     | [] => flt YMax f0
     | u0 :: _ =>
         fle u0.ua f0 && fle YMax (fmul bp.alphaLo (fmul u0.ua u0.ua)) &&
-          checkUBoxChain sa sb sigLo sigHi box.xa box.xb YMax bp tStar mu0 mu1 u0.ua box.uBoxes
+          checkUBoxChain sa sb sigLo sigHi box.xa box.xb box.rtXbHi YMax bp tStar mu0 mu1
+            u0.ua box.uBoxes
 
 def applyPrevCapsHi (sa sb sMid : Frac) : List PrevCap → Frac → Frac
   | [], xHi => xHi
@@ -913,7 +936,8 @@ def BandValid (bp : BandSpec) (n : ℕ) : Prop :=
     1 ≤ bp.alphaLo.toReal ∧ bp.alphaLo.toReal ≤ ((n : ℝ) - 2) / ((n : ℝ) - 3) ∧
     bp.alphaLo.toReal ≤ 2 ∧
     0 < bp.rhoLo.toReal ∧ bp.rhoLo.toReal ≤ (n : ℝ) / ((n : ℝ) + 2) ∧
-    (n : ℝ) / ((n : ℝ) + 2) ≤ bp.rhoHi.toReal ∧ bp.rhoHi.toReal ≤ 1
+    (n : ℝ) / ((n : ℝ) + 2) ≤ bp.rhoHi.toReal ∧ bp.rhoHi.toReal ≤ 1 ∧
+    ((n : ℝ) - 2) / Real.sqrt ((n : ℝ) * ((n : ℝ) - 1)) ≤ bp.cCubHi.toReal
 
 /-- Semantic invariant for a list of previously certified sublevel caps on a hypersurface `M`. -/
 def PrevCapsHold {n : ℕ} {S : ℝ} (M : CompleteCSCMinimalHypersurfaceModel n S)
@@ -1319,36 +1343,218 @@ private theorem quad_C_split_sigmaNorm {n : ℕ} {S : ℝ} (J : CSCMinimalHypers
   field_simp [_hDdz_ne, hS3_ne, htStar0]
   ring
 
+private theorem f3_mul_aEff_div_cube {n : ℕ} {S : ℝ} (J : CSCMinimalHypersurfaceJet n S)
+    (hn : 4 ≤ n) (hS : 0 < S) :
+    (J.f3 * J.aEff) / S ^ 3 =
+      J.sigmaNorm * J.uTilde - (1 / ((n : ℝ) - 2)) * (J.f3 ^ 2 / S ^ 3) := by
+  rcases s32_pos_and_sq hS with ⟨hs32_pos, hs32_sq⟩
+  have hs32_ne : S * Real.sqrt S ≠ 0 := ne_of_gt hs32_pos
+  have hS3_ne : S ^ 3 ≠ 0 := ne_of_gt (pow_pos hS 3)
+  have hn4_r : (4 : ℝ) ≤ (n : ℝ) := by exact_mod_cast hn
+  have hn2_ne : (n : ℝ) - 2 ≠ 0 := by linarith only [hn4_r]
+  have hprod :
+      J.sigmaNorm * J.uTilde = (J.f3 * J.uJac) / S ^ 3 := by
+    unfold sigmaNorm uTilde
+    have hnum : (J.f3Sign * J.f3) * (J.f3Sign * J.uJac) = J.f3 * J.uJac := by
+      calc
+        (J.f3Sign * J.f3) * (J.f3Sign * J.uJac) =
+            (J.f3Sign * J.f3Sign) * (J.f3 * J.uJac) := by ring
+        _ = J.f3 * J.uJac := by rw [J.f3Sign_mul_self, one_mul]
+    rw [div_mul_div_comm, hnum, ← sq, hs32_sq]
+  rw [hprod]
+  unfold aEff
+  field_simp [hS3_ne, hn2_ne]
+
 end CSCMinimalHypersurfaceJet
 
+private theorem wCubHiFrac_sound {n : ℕ} {S : ℝ} (J : CSCMinimalHypersurfaceJet n S)
+    {sb sigLo sigHi xa rtXbHi : Frac} {bp : BandSpec} {ubx : UBoxCert}
+    (hBand : BandValid bp n) (hnS : (n : ℝ) < S)
+    (hsigB_d : 0 < bp.sigB.den) (hinvL_d : 0 < bp.invN2Lo.den) (hinvH_d : 0 < bp.invN2Hi.den)
+    (hcCub_d : 0 < bp.cCubHi.den)
+    (hsb_d : 0 < sb.den) (hsigLo_d : 0 < sigLo.den) (hsigHi_d : 0 < sigHi.den)
+    (hxa_d : 0 < xa.den) (hrt_d : 0 < rtXbHi.den)
+    (hua_d : 0 < ubx.ua.den) (hub_d : 0 < ubx.ub.den)
+    (hsb : J.f3 ^ 2 / S ^ 3 ≤ sb.toReal)
+    (hsigLo0 : 0 ≤ sigLo.toReal)
+    (hsigLo_le : sigLo.toReal ≤ J.sigmaNorm) (hsigHi_ge : J.sigmaNorm ≤ sigHi.toReal)
+    (hax : xa.toReal ≤ J.fDev / S ^ 2)
+    (hrt_ge : Real.sqrt (J.fDev / S ^ 2) ≤ rtXbHi.toReal)
+    (hua : ubx.ua.toReal ≤ J.uTilde) (hub : J.uTilde ≤ ubx.ub.toReal) :
+    0 < (wCubHiFrac sb sigLo sigHi xa rtXbHi bp ubx).den ∧
+      J.wJac / S ^ 3 ≤ (wCubHiFrac sb sigLo sigHi xa rtXbHi bp ubx).toReal := by
+  rcases hBand with ⟨hn4, _, _, hsigB_ge, hinvL0, hinvL_le, hinvH_ge, _, _, _, _, _, _, _, _, hcCub_ge⟩
+  have hn4_r : (4 : ℝ) ≤ (n : ℝ) := by exact_mod_cast hn4
+  have hS : 0 < S := lt_trans (by linarith only [hn4_r]) hnS
+  have hfh_d : (0 : ℤ) < fhalf.den := by decide
+  have hfq_d : (0 : ℤ) < fquar.den := by decide
+  unfold wCubHiFrac
+  set remf := fadd (fadd (fsub bp.sigB xa) (fmul fquar sb)) (fmul bp.cCubHi rtXbHi)
+  have hrem_d : 0 < remf.den :=
+    fadd_den_pos (fadd_den_pos (fsub_den_pos hsigB_d hxa_d) (fmul_den_pos hfq_d hsb_d))
+      (fmul_den_pos hcCub_d hrt_d)
+  set dLof := fsub ubx.ua (fmul (fadd fhalf bp.invN2Hi) sigHi)
+  have hdLo_d : 0 < dLof.den :=
+    fsub_den_pos hua_d (fmul_den_pos (fadd_den_pos hfh_d hinvH_d) hsigHi_d)
+  set dHif := fsub ubx.ub (fmul (fadd fhalf bp.invN2Lo) sigLo)
+  have hdHi_d : 0 < dHif.den :=
+    fsub_den_pos hub_d (fmul_den_pos (fadd_den_pos hfh_d hinvL_d) hsigLo_d)
+  set dVal : ℝ := J.uTilde - (1 / 2 + 1 / ((n : ℝ) - 2)) * J.sigmaNorm
+  have hd_lo : dLof.toReal ≤ dVal := by
+    dsimp only [dLof, dVal]
+    rw [toReal_fsub hua_d (fmul_den_pos (fadd_den_pos hfh_d hinvH_d) hsigHi_d),
+      toReal_fmul, toReal_fadd hfh_d hinvH_d, toReal_fhalf]
+    have hn2_nn : 0 ≤ 1 / 2 + 1 / ((n : ℝ) - 2) :=
+      add_nonneg (by norm_num) (div_nonneg zero_le_one (by linarith only [hn4_r]))
+    have hm : (1 / 2 + 1 / ((n : ℝ) - 2)) * J.sigmaNorm ≤
+        (1 / 2 + bp.invN2Hi.toReal) * sigHi.toReal :=
+      mul_le_mul (by linarith only [hinvH_ge]) hsigHi_ge
+        (le_trans hsigLo0 hsigLo_le) (by linarith only [hn2_nn, hinvH_ge])
+    linarith only [hua, hm]
+  have hd_hi : dVal ≤ dHif.toReal := by
+    dsimp only [dHif, dVal]
+    rw [toReal_fsub hub_d (fmul_den_pos (fadd_den_pos hfh_d hinvL_d) hsigLo_d),
+      toReal_fmul, toReal_fadd hfh_d hinvL_d, toReal_fhalf]
+    have hm : (1 / 2 + bp.invN2Lo.toReal) * sigLo.toReal ≤
+        (1 / 2 + 1 / ((n : ℝ) - 2)) * J.sigmaNorm :=
+      mul_le_mul (by linarith only [hinvL_le]) hsigLo_le hsigLo0
+        (add_nonneg (by norm_num) (div_nonneg zero_le_one (by linarith only [hn4_r])))
+    linarith only [hub, hm]
+  rcases ivSqLo_sound hdLo_d hdHi_d hd_lo hd_hi with ⟨hdSq_d, _, hdSq_le⟩
+  refine ⟨fsub_den_pos hrem_d hdSq_d, ?_⟩
+  rw [toReal_fsub hrem_d hdSq_d]
+  have hrem_eq :
+      remf.toReal =
+        bp.sigB.toReal - xa.toReal + (1 / 4) * sb.toReal + bp.cCubHi.toReal * rtXbHi.toReal := by
+    dsimp only [remf]
+    rw [toReal_fadd (fadd_den_pos (fsub_den_pos hsigB_d hxa_d) (fmul_den_pos hfq_d hsb_d))
+      (fmul_den_pos hcCub_d hrt_d),
+      toReal_fadd (fsub_den_pos hsigB_d hxa_d) (fmul_den_pos hfq_d hsb_d),
+      toReal_fsub hsigB_d hxa_d, toReal_fmul, toReal_fmul, toReal_fquar]
+  have hd2_eq : (J.aEff - (1 / 2) * J.f3) ^ 2 / S ^ 3 = dVal ^ 2 := by
+    have h0 := J.aEff_shift_sq_div_cube hn4 hS (-(1 / 2))
+    have hrw1 : J.aEff + (-(1 / 2)) * J.f3 = J.aEff - (1 / 2) * J.f3 := by ring
+    have hrw2 : J.uTilde + (-(1 / 2) - 1 / ((n : ℝ) - 2)) * J.sigmaNorm = dVal := by
+      dsimp only [dVal]; ring
+    rwa [hrw1, hrw2] at h0
+  have hwc := J.wJac_div_cube_cubic_bound hn4 hS
+  rw [hd2_eq] at hwc
+  have hc_nn : 0 ≤ ((n : ℝ) - 2) / Real.sqrt ((n : ℝ) * ((n : ℝ) - 1)) :=
+    div_nonneg (by linarith only [hn4_r]) (Real.sqrt_nonneg _)
+  have hrt_prod :
+      (((n : ℝ) - 2) / Real.sqrt ((n : ℝ) * ((n : ℝ) - 1))) * Real.sqrt (J.fDev / S ^ 2) ≤
+        bp.cCubHi.toReal * rtXbHi.toReal :=
+    mul_le_mul hcCub_ge hrt_ge (Real.sqrt_nonneg _) (le_trans hc_nn hcCub_ge)
+  rw [hrem_eq]
+  linarith only [hwc, hsigB_ge, hax, hsb, hrt_prod, hdSq_le]
+
+private theorem sxCubHiFrac_sound {n : ℕ} {S : ℝ} (J : CSCMinimalHypersurfaceJet n S)
+    {sa sigLo sigHi rtXbHi : Frac} {bp : BandSpec} {ubx : UBoxCert}
+    (hBand : BandValid bp n) (hnS : (n : ℝ) < S)
+    (hsigB_d : 0 < bp.sigB.den) (hinvL_d : 0 < bp.invN2Lo.den) (hcCub_d : 0 < bp.cCubHi.den)
+    (hsa_d : 0 < sa.den) (hsigLo_d : 0 < sigLo.den) (hsigHi_d : 0 < sigHi.den)
+    (hrt_d : 0 < rtXbHi.den) (hub_d : 0 < ubx.ub.den)
+    (hsa0 : 0 ≤ sa.toReal) (has : sa.toReal ≤ J.f3 ^ 2 / S ^ 3)
+    (hsigLo_le : sigLo.toReal ≤ J.sigmaNorm) (hsigHi_ge : J.sigmaNorm ≤ sigHi.toReal)
+    (hrt_ge : Real.sqrt (J.fDev / S ^ 2) ≤ rtXbHi.toReal)
+    (hub : J.uTilde ≤ ubx.ub.toReal) :
+    0 < (sxCubHiFrac sa sigLo sigHi rtXbHi bp ubx).den ∧
+      2 / 3 + (8 / 3) * (J.fDev / S ^ 2 + (J.aEff ^ 2 + J.wJac) / S ^ 3) ≤
+        (sxCubHiFrac sa sigLo sigHi rtXbHi bp ubx).toReal := by
+  rcases hBand with ⟨hn4, _, _, hsigB_ge, hinvL0, hinvL_le, _, _, _, _, _, _, _, _, _, hcCub_ge⟩
+  have hn4_r : (4 : ℝ) ≤ (n : ℝ) := by exact_mod_cast hn4
+  have hS : 0 < S := lt_trans (by linarith only [hn4_r]) hnS
+  have hf23_d : (0 : ℤ) < f2_3.den := by decide
+  have hf83_d : (0 : ℤ) < f8_3.den := by decide
+  unfold sxCubHiFrac
+  set suf := fmax (fmul sigLo ubx.ub) (fmul sigHi ubx.ub)
+  have hsu_d : 0 < suf.den :=
+    fmax_den_pos (fmul_den_pos hsigLo_d hub_d) (fmul_den_pos hsigHi_d hub_d)
+  set awxf := fadd (fsub (fadd bp.sigB (fmul bp.cCubHi rtXbHi)) (fmul bp.invN2Lo sa)) suf
+  have hawx_d : 0 < awxf.den :=
+    fadd_den_pos
+      (fsub_den_pos (fadd_den_pos hsigB_d (fmul_den_pos hcCub_d hrt_d))
+        (fmul_den_pos hinvL_d hsa_d))
+      hsu_d
+  refine ⟨fadd_den_pos hf23_d (fmul_den_pos hf83_d hawx_d), ?_⟩
+  rw [toReal_fadd hf23_d (fmul_den_pos hf83_d hawx_d), toReal_fmul, toReal_f2_3, toReal_f8_3]
+  have hawx_eq :
+      awxf.toReal =
+        bp.sigB.toReal + bp.cCubHi.toReal * rtXbHi.toReal -
+          bp.invN2Lo.toReal * sa.toReal +
+          max (sigLo.toReal * ubx.ub.toReal) (sigHi.toReal * ubx.ub.toReal) := by
+    dsimp only [awxf, suf]
+    rw [toReal_fadd
+      (fsub_den_pos (fadd_den_pos hsigB_d (fmul_den_pos hcCub_d hrt_d))
+        (fmul_den_pos hinvL_d hsa_d))
+      hsu_d,
+      toReal_fsub (fadd_den_pos hsigB_d (fmul_den_pos hcCub_d hrt_d))
+        (fmul_den_pos hinvL_d hsa_d),
+      toReal_fadd hsigB_d (fmul_den_pos hcCub_d hrt_d),
+      toReal_fmax (fmul_den_pos hsigLo_d hub_d) (fmul_den_pos hsigHi_d hub_d)]
+    simp only [toReal_fmul]
+  have hsxc := J.sx_cubic_deviation_bound hn4 hS
+  rw [J.f3_mul_aEff_div_cube hn4 hS] at hsxc
+  rcases J.sigmaNorm_nonneg_and_sq hS with ⟨hσ_nn, _⟩
+  have hsu_le :
+      J.sigmaNorm * J.uTilde ≤
+        max (sigLo.toReal * ubx.ub.toReal) (sigHi.toReal * ubx.ub.toReal) := by
+    have h1 : J.sigmaNorm * J.uTilde ≤ J.sigmaNorm * ubx.ub.toReal :=
+      mul_le_mul_of_nonneg_left hub hσ_nn
+    have h2 :
+        J.sigmaNorm * ubx.ub.toReal ≤
+          max (sigLo.toReal * ubx.ub.toReal) (sigHi.toReal * ubx.ub.toReal) := by
+      have haff := affine_le_of_endpoints (c0 := 0) (c1 := ubx.ub.toReal)
+        (B := max (sigLo.toReal * ubx.ub.toReal) (sigHi.toReal * ubx.ub.toReal))
+        hsigLo_le hsigHi_ge
+        (by simp [mul_comm])
+        (by simp [mul_comm])
+      simpa [mul_comm] using haff
+    exact le_trans h1 h2
+  have hinv_sa :
+      bp.invN2Lo.toReal * sa.toReal ≤ (1 / ((n : ℝ) - 2)) * (J.f3 ^ 2 / S ^ 3) :=
+    mul_le_mul hinvL_le has hsa0
+      (div_nonneg zero_le_one (by linarith only [hn4_r]))
+  have hc_nn : 0 ≤ ((n : ℝ) - 2) / Real.sqrt ((n : ℝ) * ((n : ℝ) - 1)) :=
+    div_nonneg (by linarith only [hn4_r]) (Real.sqrt_nonneg _)
+  have hrt_prod :
+      (((n : ℝ) - 2) / Real.sqrt ((n : ℝ) * ((n : ℝ) - 1))) * Real.sqrt (J.fDev / S ^ 2) ≤
+        bp.cCubHi.toReal * rtXbHi.toReal :=
+    mul_le_mul hcCub_ge hrt_ge (Real.sqrt_nonneg _) (le_trans hc_nn hcCub_ge)
+  rw [hawx_eq]
+  linarith only [hsxc, hsigB_ge, hrt_prod, hinv_sa, hsu_le]
+
 private theorem checkUBoxProjAndSx_sound {n : ℕ} {S : ℝ} (J : CSCMinimalHypersurfaceJet n S)
-    {sa sb sigLo sigHi xb YMax wHi : Frac} {bp : BandSpec} {mu0 mu1 : Frac} {ubx : UBoxCert}
+    {sa sb sigLo sigHi xb rtXbHi YMax wHi : Frac} {bp : BandSpec} {mu0 mu1 : Frac} {ubx : UBoxCert}
     (hBand : BandValid bp n) (hnS : (n : ℝ) < S)
     (hbp_chk : checkBandSpec bp = true)
     (hsa_d : 0 < sa.den) (hsb_d : 0 < sb.den)
     (hsigLo_d : 0 < sigLo.den) (hsigHi_d : 0 < sigHi.den)
-    (hxb_d : 0 < xb.den) (hYMax_d : 0 < YMax.den) (hwHi_d : 0 < wHi.den)
+    (hxb_d : 0 < xb.den) (hrt_d : 0 < rtXbHi.den) (hYMax_d : 0 < YMax.den) (hwHi_d : 0 < wHi.den)
     (hmu0_d : 0 < mu0.den) (hmu1_d : 0 < mu1.den) (hmu1_le : mu1.toReal ≤ 0)
     (hua_d : 0 < ubx.ua.den) (hub_d : 0 < ubx.ub.den)
     (hth_d : 0 < ubx.thetaUb.den) (hsx_d : 0 < ubx.sxUb.den)
     (hmuLo_ge1 : 1 ≤ mu0.toReal + mu1.toReal * sb.toReal)
+    (hsa0 : 0 ≤ sa.toReal)
     (has : sa.toReal ≤ J.f3 ^ 2 / S ^ 3) (hsb : J.f3 ^ 2 / S ^ 3 ≤ sb.toReal)
     (hsigLo0 : 0 ≤ sigLo.toReal)
     (hsigLo_le : sigLo.toReal ≤ J.sigmaNorm) (hsigHi_ge : J.sigmaNorm ≤ sigHi.toReal)
     (hx_nn : 0 ≤ J.fDev / S ^ 2) (hxb : J.fDev / S ^ 2 ≤ xb.toReal)
+    (hrt_ge : Real.sqrt (J.fDev / S ^ 2) ≤ rtXbHi.toReal)
     (hua : ubx.ua.toReal ≤ J.uTilde) (hub : J.uTilde ≤ ubx.ub.toReal)
     (hjac_Y : bp.alphaLo.toReal * J.uTilde ^ 2 + 2 * (J.wJac / S ^ 3) ≤ YMax.toReal)
     (hwHi_le : J.wJac / S ^ 3 ≤ wHi.toReal)
-    (hchk : checkUBoxProjAndSx sa sb sigLo sigHi xb YMax bp mu0 mu1 wHi ubx = true) :
+    (hchk : checkUBoxProjAndSx sa sb sigLo sigHi xb rtXbHi YMax bp mu0 mu1 wHi ubx = true) :
     let μ : ℝ := muEff mu0.toReal mu1.toReal (J.f3 ^ 2 / S ^ 3)
     0 ≤ ubx.thetaUb.toReal ∧
       J.phiStarMuSq μ ≤ ubx.thetaUb.toReal * (J.fDev / S ^ 2) ∧
       min 2 (2 / 3 + (8 / 3) * (J.fDev / S ^ 2 + (J.aEff ^ 2 + J.wJac) / S ^ 3)) ≤
         ubx.sxUb.toReal := by
   intro μ
+  have hBand_save := hBand
   unfold checkBandSpec at hbp_chk
   simp only [Bool.and_eq_true, posDen_iff, and_assoc] at hbp_chk
-  rcases hbp_chk with ⟨_, _, hinvL_d, hinvH_d, halpha_d, _, _⟩
+  rcases hbp_chk with ⟨_, hsigB_d, hinvL_d, hinvH_d, halpha_d, _, _, hcCub_d⟩
   rcases hBand with ⟨hn4, _, _, _, hinvL0, hinvL_le, hinvH_ge, _, _, _, halpha_le2, _⟩
   have hn4_r : (4 : ℝ) ≤ (n : ℝ) := by exact_mod_cast hn4
   have hS : 0 < S := lt_trans (by linarith only [hn4_r]) hnS
@@ -1468,9 +1674,13 @@ private theorem checkUBoxProjAndSx_sound {n : ℕ} {S : ℝ} (J : CSCMinimalHype
   have hsx_ub :
       min 2 (2 / 3 + (8 / 3) * (J.fDev / S ^ 2 + (J.aEff ^ 2 + J.wJac) / S ^ 3)) ≤
         ubx.sxUb.toReal := by
-    rcases hsx_cases with hsx2 | ⟨hc00, hc01, hc10, hc11⟩
+    rcases hsx_cases with (hsx2 | hsx_cub_b) | ⟨hc00, hc01, hc10, hc11⟩
     · rw [feq_imp hsx_d hf2_d hsx2, toReal_f2]
       exact min_le_left _ _
+    · refine le_trans (min_le_right _ _) ?_
+      rcases sxCubHiFrac_sound J hBand_save hnS hsigB_d hinvL_d hcCub_d hsa_d hsigLo_d hsigHi_d
+        hrt_d hub_d hsa0 has hsigLo_le hsigHi_ge hrt_ge hub with ⟨hsxCub_d, hsxCub_le⟩
+      exact le_trans hsxCub_le ((fle_iff hsxCub_d hsx_d).mp hsx_cub_b)
     · refine le_trans (min_le_right _ _) ?_
       set cLof := fmul sigLo bp.invN2Lo
       have hcLo_d : 0 < cLof.den := fmul_den_pos hsigLo_d hinvL_d
@@ -1590,7 +1800,7 @@ private theorem checkUBoxMaster_sound {n : ℕ} {S : ℝ} (J : CSCMinimalHypersu
     let μ : ℝ := muEff mu0.toReal mu1.toReal s
     let γ : ℝ := 4 + (8 / 3) * ubx.u.toReal
     let D : ℝ := 15 + 4 * ubx.u.toReal
-    let dz : ℝ := (1 + 2 * (x + s + 1 / (n : ℝ))) / 3
+    let dz : ℝ := (2 - (n : ℝ) / ((n : ℝ) + 2) + 2 * (x + s)) / 3
     let sxCoeff : ℝ := min 2 (2 / 3 + (8 / 3) * (x + (J.aEff ^ 2 + J.wJac) / S ^ 3))
     let B_C : ℝ := (γ * μ - 2 * ubx.u.toReal) * J.f3
     let cs_ts : ℝ :=
@@ -1606,8 +1816,9 @@ private theorem checkUBoxMaster_sound {n : ℕ} {S : ℝ} (J : CSCMinimalHypersu
   intro x s μ γ D dz sxCoeff B_C cs_ts
   unfold checkBandSpec at hbp_chk
   simp only [Bool.and_eq_true, posDen_iff, and_assoc] at hbp_chk
-  rcases hbp_chk with ⟨hsigA_d, hsigB_d, hinvL_d, hinvH_d, _, _, _⟩
-  rcases hBand with ⟨hn4, hsigA0, hsigA_le, hsigB_ge, hinvL0, hinvL_le, hinvH_ge, hinvH_le1, _⟩
+  rcases hbp_chk with ⟨hsigA_d, hsigB_d, hinvL_d, hinvH_d, _, hrhoL_d, hrhoH_d, _⟩
+  rcases hBand with ⟨hn4, _, hsigA_le, hsigB_ge, hinvL0, hinvL_le, hinvH_ge, hinvH_le1,
+    _, _, _, _, hrhoLo_le, hrhoHi_ge, hrhoHi_le1, _⟩
   have hn4_r : (4 : ℝ) ≤ (n : ℝ) := by exact_mod_cast hn4
   have hS : 0 < S := lt_trans (by linarith only [hn4_r]) hnS
   have htStar_pos : 0 < tStar.toReal :=
@@ -1826,30 +2037,28 @@ private theorem checkUBoxMaster_sound {n : ℕ} {S : ℝ} (J : CSCMinimalHypersu
     exact le_trans hstep1 hstep2
   clear_value cxHif slopeXf xTermHif
   -- 3. `dzLo`, `dzHi`, `termAHi`, and `termBHi` bounds:
-  set dzLof := fmul f1_3 (fadd f1 (fmul f2 (fadd (fadd xa sa) bp.sigA)))
+  set dzLof := fmul f1_3 (fadd (fsub f2 bp.rhoHi) (fmul f2 (fadd xa sa)))
   have hdzLo_d : 0 < dzLof.den :=
-    fmul_den_pos hf13_d (fadd_den_pos hf1_d (fmul_den_pos hf2_d
-      (fadd_den_pos (fadd_den_pos hxa_d hsa_d) hsigA_d)))
-  have hdzLo_eq : dzLof.toReal = (1 + 2 * (xa.toReal + sa.toReal + bp.sigA.toReal)) / 3 := by
+    fmul_den_pos hf13_d (fadd_den_pos (fsub_den_pos hf2_d hrhoH_d)
+      (fmul_den_pos hf2_d (fadd_den_pos hxa_d hsa_d)))
+  have hdzLo_eq : dzLof.toReal = (2 - bp.rhoHi.toReal + 2 * (xa.toReal + sa.toReal)) / 3 := by
     dsimp only [dzLof]
-    rw [toReal_fmul, toReal_fadd hf1_d (fmul_den_pos hf2_d (fadd_den_pos (fadd_den_pos hxa_d hsa_d) hsigA_d)),
-      toReal_fmul, toReal_fadd (fadd_den_pos hxa_d hsa_d) hsigA_d, toReal_fadd hxa_d hsa_d,
-      toReal_f1_3, toReal_f1, toReal_f2]; ring
-  set dzHif := fmul f1_3 (fadd f1 (fmul f2 (fadd (fadd xb sb) bp.sigB)))
+    rw [toReal_fmul, toReal_fadd (fsub_den_pos hf2_d hrhoH_d) (fmul_den_pos hf2_d (fadd_den_pos hxa_d hsa_d)),
+      toReal_fsub hf2_d hrhoH_d, toReal_fmul, toReal_fadd hxa_d hsa_d, toReal_f1_3, toReal_f2]; ring
+  set dzHif := fmul f1_3 (fadd (fsub f2 bp.rhoLo) (fmul f2 (fadd xb sb)))
   have hdzHi_d : 0 < dzHif.den :=
-    fmul_den_pos hf13_d (fadd_den_pos hf1_d (fmul_den_pos hf2_d
-      (fadd_den_pos (fadd_den_pos hxb_d hsb_d) hsigB_d)))
-  have hdzHi_eq : dzHif.toReal = (1 + 2 * (xb.toReal + sb.toReal + bp.sigB.toReal)) / 3 := by
+    fmul_den_pos hf13_d (fadd_den_pos (fsub_den_pos hf2_d hrhoL_d)
+      (fmul_den_pos hf2_d (fadd_den_pos hxb_d hsb_d)))
+  have hdzHi_eq : dzHif.toReal = (2 - bp.rhoLo.toReal + 2 * (xb.toReal + sb.toReal)) / 3 := by
     dsimp only [dzHif]
-    rw [toReal_fmul, toReal_fadd hf1_d (fmul_den_pos hf2_d (fadd_den_pos (fadd_den_pos hxb_d hsb_d) hsigB_d)),
-      toReal_fmul, toReal_fadd (fadd_den_pos hxb_d hsb_d) hsigB_d, toReal_fadd hxb_d hsb_d,
-      toReal_f1_3, toReal_f1, toReal_f2]; ring
+    rw [toReal_fmul, toReal_fadd (fsub_den_pos hf2_d hrhoL_d) (fmul_den_pos hf2_d (fadd_den_pos hxb_d hsb_d)),
+      toReal_fsub hf2_d hrhoL_d, toReal_fmul, toReal_fadd hxb_d hsb_d, toReal_f1_3, toReal_f2]; ring
   clear_value dzLof dzHif
-  have hdzLo_pos : 0 < dzLof.toReal := by rw [hdzLo_eq]; linarith only [hxa0, hsa0, hsigA0]
+  have hdzLo_pos : 0 < dzLof.toReal := by rw [hdzLo_eq]; linarith only [hxa0, hsa0, hrhoHi_le1]
   have hdz_ge_Lo : dzLof.toReal ≤ dz := by
-    rw [hdzLo_eq]; dsimp only [dz]; linarith only [hax, has, hsigA_le]
+    rw [hdzLo_eq]; dsimp only [dz]; linarith only [hax, has, hrhoHi_ge]
   have hdz_le_Hi : dz ≤ dzHif.toReal := by
-    rw [hdzHi_eq]; dsimp only [dz]; linarith only [hxb, hsb, hsigB_ge]
+    rw [hdzHi_eq]; dsimp only [dz]; linarith only [hxb, hsb, hrhoLo_le]
   have hdz_pos : 0 < dz := lt_of_lt_of_le hdzLo_pos hdz_ge_Lo
   have hdzHi_pos : 0 < dzHif.toReal := lt_of_lt_of_le hdz_pos hdz_le_Hi
   set denLof := fadd (fmul Df dzLof) tStar
@@ -2144,25 +2353,27 @@ private theorem checkUBoxMaster_sound {n : ℕ} {S : ℝ} (J : CSCMinimalHypersu
   linarith only [hc0_ub, htermA_ub, htermB_ub, hxTerm_ub, htot_lt]
 
 private theorem checkUBox_sound {n : ℕ} {S : ℝ} (J : CSCMinimalHypersurfaceJet n S)
-    {sa sb sigLo sigHi xa xb YMax : Frac} {bp : BandSpec} {tStar mu0 mu1 : Frac} {ubx : UBoxCert}
+    {sa sb sigLo sigHi xa xb rtXbHi YMax : Frac} {bp : BandSpec} {tStar mu0 mu1 : Frac}
+    {ubx : UBoxCert}
     (hBand : BandValid bp n) (hnS : (n : ℝ) < S)
     (htStar_le : (S - (n : ℝ)) / S ≤ tStar.toReal)
     (hbp_chk : checkBandSpec bp = true)
     (htStar_d : 0 < tStar.den) (htStar_num : 0 < tStar.num) (htStar_half : tStar.toReal ≤ 1 / 2)
     (hsa_d : 0 < sa.den) (hsb_d : 0 < sb.den)
     (hsigLo_d : 0 < sigLo.den) (hsigHi_d : 0 < sigHi.den)
-    (hxa_d : 0 < xa.den) (hxb_d : 0 < xb.den) (hYMax_d : 0 < YMax.den)
+    (hxa_d : 0 < xa.den) (hxb_d : 0 < xb.den) (hrt_d : 0 < rtXbHi.den) (hYMax_d : 0 < YMax.den)
     (hmu0_d : 0 < mu0.den) (hmu1_d : 0 < mu1.den)
     (hsa0 : 0 ≤ sa.toReal)
     (has : sa.toReal ≤ J.f3 ^ 2 / S ^ 3) (hsb : J.f3 ^ 2 / S ^ 3 ≤ sb.toReal)
     (hsigLo0 : 0 ≤ sigLo.toReal)
     (hsigLo_le : sigLo.toReal ≤ J.sigmaNorm) (hsigHi_ge : J.sigmaNorm ≤ sigHi.toReal)
     (hxa0 : 0 ≤ xa.toReal) (hax : xa.toReal ≤ J.fDev / S ^ 2) (hxb : J.fDev / S ^ 2 ≤ xb.toReal)
+    (hrt_ge : Real.sqrt (J.fDev / S ^ 2) ≤ rtXbHi.toReal)
     (hua : ubx.ua.toReal ≤ J.uTilde) (hub : J.uTilde ≤ ubx.ub.toReal)
     (hjac_Y : bp.alphaLo.toReal * J.uTilde ^ 2 + 2 * (J.wJac / S ^ 3) ≤ YMax.toReal)
     (hGrad : ∀ k : Fin n, quarticGrad S mu0.toReal mu1.toReal J k = 0)
     (hLap : quarticLaplacian S mu0.toReal mu1.toReal J ≤ 0)
-    (hchk : checkUBox sa sb sigLo sigHi xa xb YMax bp tStar mu0 mu1 ubx = true) :
+    (hchk : checkUBox sa sb sigLo sigHi xa xb rtXbHi YMax bp tStar mu0 mu1 ubx = true) :
     False := by
   unfold checkUBox at hchk
   simp only [Bool.and_eq_true, Bool.or_eq_true, and_assoc] at hchk
@@ -2170,7 +2381,7 @@ private theorem checkUBox_sound {n : ℕ} {S : ℝ} (J : CSCMinimalHypersurfaceJ
   have hbp_save := hbp_chk
   unfold checkBandSpec at hbp_chk
   simp only [Bool.and_eq_true, posDen_iff, and_assoc] at hbp_chk
-  rcases hbp_chk with ⟨_, _, _, _, halpha_d, hrhoL_d, hrhoH_d⟩
+  rcases hbp_chk with ⟨_, hsigB_d, hinvL_d, hinvH_d, halpha_d, hrhoL_d, hrhoH_d, hcCub_d⟩
   unfold checkUBoxDomains checkUBoxPosDen at hDom
   simp only [Bool.and_eq_true, posDen_iff, and_assoc] at hDom
   rcases hDom with ⟨hua_d, hub_d, hu_d, hv_d, hk_d, hz0_d, hwD_d, hRub_d, hth_d, hsx_d,
@@ -2195,17 +2406,24 @@ private theorem checkUBox_sound {n : ℕ} {S : ℝ} (J : CSCMinimalHypersurfaceJ
   have hS0 : S ≠ 0 := ne_of_gt hS
   have hS3 : 0 < S ^ 3 := pow_pos hS 3
   rcases ivSqLo_sound hua_d hub_d hua hub with ⟨huSq_d, _, huSq_le⟩
-  set wHif := fmul fhalf (fsub YMax (fmul bp.alphaLo (ivSqLo ubx.ua ubx.ub)))
-  have hwHi_d : 0 < wHif.den :=
+  set wJacHif := fmul fhalf (fsub YMax (fmul bp.alphaLo (ivSqLo ubx.ua ubx.ub)))
+  have hwJacHi_d : 0 < wJacHif.den :=
     fmul_den_pos hfh_d (fsub_den_pos hYMax_d (fmul_den_pos halpha_d huSq_d))
-  have hwHi_eq :
-      wHif.toReal = (1 / 2) * (YMax.toReal - bp.alphaLo.toReal * (ivSqLo ubx.ua ubx.ub).toReal) := by
-    dsimp only [wHif]
+  have hwJacHi_eq :
+      wJacHif.toReal = (1 / 2) * (YMax.toReal - bp.alphaLo.toReal * (ivSqLo ubx.ua ubx.ub).toReal) := by
+    dsimp only [wJacHif]
     rw [toReal_fmul, toReal_fsub hYMax_d (fmul_den_pos halpha_d huSq_d), toReal_fmul, toReal_fhalf]
-  have hwHi_le : J.wJac / S ^ 3 ≤ wHif.toReal := by
-    rw [hwHi_eq]
+  have hwJacHi_le : J.wJac / S ^ 3 ≤ wJacHif.toReal := by
+    rw [hwJacHi_eq]
     have hm := mul_le_mul_of_nonneg_left huSq_le (by linarith only [halpha_ge1] : 0 ≤ bp.alphaLo.toReal)
     linarith only [hjac_Y, hm]
+  rcases wCubHiFrac_sound J hBand_save hnS hsigB_d hinvL_d hinvH_d hcCub_d
+    hsb_d hsigLo_d hsigHi_d hxa_d hrt_d hua_d hub_d
+    hsb hsigLo0 hsigLo_le hsigHi_ge hax hrt_ge hua hub with ⟨hwCubHi_d, hwCubHi_le⟩
+  set wHif := fmin wJacHif (wCubHiFrac sb sigLo sigHi xa rtXbHi bp ubx)
+  have hwHi_d : 0 < wHif.den := fmin_den_pos hwJacHi_d hwCubHi_d
+  have hwHi_le : J.wJac / S ^ 3 ≤ wHif.toReal := by
+    dsimp only [wHif]; rw [toReal_fmin hwJacHi_d hwCubHi_d]; exact le_min hwJacHi_le hwCubHi_le
   rcases hCases with hwHi_neg_b | ⟨hRes, hProjSx, hMas⟩
   · have hwHi_lt0 : wHif.toReal < 0 := by simpa using (flt_iff hwHi_d hf0_d).mp hwHi_neg_b
     have hw_nn : 0 ≤ J.wJac / S ^ 3 := div_nonneg J.wJac_nonneg (le_of_lt hS3)
@@ -2363,9 +2581,9 @@ private theorem checkUBox_sound {n : ℕ} {S : ℝ} (J : CSCMinimalHypersurfaceJ
         htStar_le htStar_half hu0 hu32 hμ1 hμ2 hk0 hk1 hz0_lo hz0_hi
         hv_pos hv_hi hwD_nn hwD_hi hRub_nn hRub_z0 hRub_z1 hGrad_q hLap_q
     rcases checkUBoxProjAndSx_sound J hBand_save hnS hbp_save
-      hsa_d hsb_d hsigLo_d hsigHi_d hxb_d hYMax_d hwHi_d hmu0_d hmu1_d hmu1_le0
-      hua_d hub_d hth_d hsx_d hmuLo_ge1 has hsb hsigLo0 hsigLo_le hsigHi_ge
-      (le_trans hxa0 hax) hxb hua hub hjac_Y hwHi_le hProjSx with ⟨_, hphi_ub, hsx_ub⟩
+      hsa_d hsb_d hsigLo_d hsigHi_d hxb_d hrt_d hYMax_d hwHi_d hmu0_d hmu1_d hmu1_le0
+      hua_d hub_d hth_d hsx_d hmuLo_ge1 hsa0 has hsb hsigLo0 hsigLo_le hsigHi_ge
+      (le_trans hxa0 hax) hxb hrt_ge hua hub hjac_Y hwHi_le hProjSx with ⟨_, hphi_ub, hsx_ub⟩
     have hMas_lt := checkUBoxMaster_sound J hBand_save hnS hbp_save
       htStar_d htStar_num hsa_d hsb_d hsigLo_d hsigHi_d hxa_d hxb_d
       hmu0_d hmu1_d hmu1_le0 hua_d hub_d hu_d hRub_d hth_d hsx_d hc0W_d hnumB_d
@@ -2375,27 +2593,28 @@ private theorem checkUBox_sound {n : ℕ} {S : ℝ} (J : CSCMinimalHypersurfaceJ
     linarith only [hMaster, hMas_lt]
 
 private theorem checkUBoxChain_sound {n : ℕ} {S : ℝ} (J : CSCMinimalHypersurfaceJet n S)
-    {sa sb sigLo sigHi xa xb YMax : Frac} {bp : BandSpec} {tStar mu0 mu1 : Frac}
+    {sa sb sigLo sigHi xa xb rtXbHi YMax : Frac} {bp : BandSpec} {tStar mu0 mu1 : Frac}
     (hBand : BandValid bp n) (hnS : (n : ℝ) < S)
     (htStar_le : (S - (n : ℝ)) / S ≤ tStar.toReal)
     (hbp_chk : checkBandSpec bp = true)
     (htStar_d : 0 < tStar.den) (htStar_num : 0 < tStar.num) (htStar_half : tStar.toReal ≤ 1 / 2)
     (hsa_d : 0 < sa.den) (hsb_d : 0 < sb.den)
     (hsigLo_d : 0 < sigLo.den) (hsigHi_d : 0 < sigHi.den)
-    (hxa_d : 0 < xa.den) (hxb_d : 0 < xb.den) (hYMax_d : 0 < YMax.den)
+    (hxa_d : 0 < xa.den) (hxb_d : 0 < xb.den) (hrt_d : 0 < rtXbHi.den) (hYMax_d : 0 < YMax.den)
     (hmu0_d : 0 < mu0.den) (hmu1_d : 0 < mu1.den)
     (hsa0 : 0 ≤ sa.toReal)
     (has : sa.toReal ≤ J.f3 ^ 2 / S ^ 3) (hsb : J.f3 ^ 2 / S ^ 3 ≤ sb.toReal)
     (hsigLo0 : 0 ≤ sigLo.toReal)
     (hsigLo_le : sigLo.toReal ≤ J.sigmaNorm) (hsigHi_ge : J.sigmaNorm ≤ sigHi.toReal)
     (hxa0 : 0 ≤ xa.toReal) (hax : xa.toReal ≤ J.fDev / S ^ 2) (hxb : J.fDev / S ^ 2 ≤ xb.toReal)
+    (hrt_ge : Real.sqrt (J.fDev / S ^ 2) ≤ rtXbHi.toReal)
     (hjac_Y : bp.alphaLo.toReal * J.uTilde ^ 2 + 2 * (J.wJac / S ^ 3) ≤ YMax.toReal)
     (hGrad : ∀ k : Fin n, quarticGrad S mu0.toReal mu1.toReal J k = 0)
     (hLap : quarticLaplacian S mu0.toReal mu1.toReal J ≤ 0) :
     ∀ (uboxes : List UBoxCert) (curU : Frac),
       0 < curU.den →
       curU.toReal ≤ J.uTilde →
-      checkUBoxChain sa sb sigLo sigHi xa xb YMax bp tStar mu0 mu1 curU uboxes = true →
+      checkUBoxChain sa sb sigLo sigHi xa xb rtXbHi YMax bp tStar mu0 mu1 curU uboxes = true →
       False
   | [], _, _, _, hchk => by simp [checkUBoxChain] at hchk
   | [ubx], curU, hcur_d, hcur_le, hchk => by
@@ -2433,8 +2652,8 @@ private theorem checkUBoxChain_sound {n : ℕ} {S : ℝ} (J : CSCMinimalHypersur
         have hm := mul_lt_mul_of_pos_left hu2_gt hα_pos
         linarith only [hjac_Y, hw_nn, hY_ub, hm]
       exact checkUBox_sound J hBand hnS htStar_le hbp_save htStar_d htStar_num htStar_half
-        hsa_d hsb_d hsigLo_d hsigHi_d hxa_d hxb_d hYMax_d hmu0_d hmu1_d hsa0 has hsb
-        hsigLo0 hsigLo_le hsigHi_ge hxa0 hax hxb hua hub hjac_Y hGrad hLap hub_save
+        hsa_d hsb_d hsigLo_d hsigHi_d hxa_d hxb_d hrt_d hYMax_d hmu0_d hmu1_d hsa0 has hsb
+        hsigLo0 hsigLo_le hsigHi_ge hxa0 hax hxb hrt_ge hua hub hjac_Y hGrad hLap hub_save
   | ubx :: ubx2 :: rest, curU, hcur_d, hcur_le, hchk => by
       simp only [checkUBoxChain, Bool.and_eq_true, and_assoc] at hchk
       rcases hchk with ⟨hua_cur, hub_chk, hrest_chk⟩
@@ -2447,12 +2666,12 @@ private theorem checkUBoxChain_sound {n : ℕ} {S : ℝ} (J : CSCMinimalHypersur
       · have hua : ubx.ua.toReal ≤ J.uTilde :=
           le_trans ((fle_iff hua_d hcur_d).mp hua_cur) hcur_le
         exact checkUBox_sound J hBand hnS htStar_le hbp_chk htStar_d htStar_num htStar_half
-          hsa_d hsb_d hsigLo_d hsigHi_d hxa_d hxb_d hYMax_d hmu0_d hmu1_d hsa0 has hsb
-          hsigLo0 hsigLo_le hsigHi_ge hxa0 hax hxb hua hle_u hjac_Y hGrad hLap hub_save
+          hsa_d hsb_d hsigLo_d hsigHi_d hxa_d hxb_d hrt_d hYMax_d hmu0_d hmu1_d hsa0 has hsb
+          hsigLo0 hsigLo_le hsigHi_ge hxa0 hax hxb hrt_ge hua hle_u hjac_Y hGrad hLap hub_save
       · push Not at hle_u
         exact checkUBoxChain_sound J hBand hnS htStar_le hbp_chk htStar_d htStar_num htStar_half
-          hsa_d hsb_d hsigLo_d hsigHi_d hxa_d hxb_d hYMax_d hmu0_d hmu1_d hsa0 has hsb
-          hsigLo0 hsigLo_le hsigHi_ge hxa0 hax hxb hjac_Y hGrad hLap
+          hsa_d hsb_d hsigLo_d hsigHi_d hxa_d hxb_d hrt_d hYMax_d hmu0_d hmu1_d hsa0 has hsb
+          hsigLo0 hsigLo_le hsigHi_ge hxa0 hax hxb hrt_ge hjac_Y hGrad hLap
           (ubx2 :: rest) ubx.ub hub_d (le_of_lt hle_u) hrest_chk
 
 theorem checkXBox_sound {n : ℕ} {S : ℝ} (J : CSCMinimalHypersurfaceJet n S)
@@ -2475,12 +2694,21 @@ theorem checkXBox_sound {n : ℕ} {S : ℝ} (J : CSCMinimalHypersurfaceJet n S)
     False := by
   unfold checkXBox at hchk
   simp only [Bool.and_eq_true, posDen_iff, and_assoc] at hchk
-  rcases hchk with ⟨hxa_d, hxb_d, hxa0_b, hxab_b, hU_chk⟩
+  rcases hchk with ⟨hxa_d, hxb_d, hrt_d, hxa0_b, hxab_b, hrt0_b, hrt_sq_b, hU_chk⟩
   have _ := hxab_b
   have hf0_d : (0 : ℤ) < f0.den := by decide
   have hf1_d : (0 : ℤ) < f1.den := by decide
   have hf2_d : (0 : ℤ) < f2.den := by decide
   have hxa0 : 0 ≤ box.xa.toReal := by simpa using (fle_iff hf0_d hxa_d).mp hxa0_b
+  have hrt0 : 0 ≤ box.rtXbHi.toReal := by simpa using (fle_iff hf0_d hrt_d).mp hrt0_b
+  have hrt_ge : Real.sqrt (J.fDev / S ^ 2) ≤ box.rtXbHi.toReal := by
+    have hsq : box.xb.toReal ≤ box.rtXbHi.toReal ^ 2 := by
+      have hr := (fle_iff hxb_d (fmul_den_pos hrt_d hrt_d)).mp hrt_sq_b
+      rwa [toReal_fmul, ← sq] at hr
+    calc
+      Real.sqrt (J.fDev / S ^ 2) ≤ Real.sqrt (box.rtXbHi.toReal ^ 2) :=
+        Real.sqrt_le_sqrt (le_trans hxb hsq)
+      _ = box.rtXbHi.toReal := Real.sqrt_sq hrt0
   have hbp_save := hbp_chk
   unfold checkBandSpec at hbp_chk
   simp only [Bool.and_eq_true, posDen_iff, and_assoc] at hbp_chk
@@ -2570,8 +2798,8 @@ theorem checkXBox_sound {n : ℕ} {S : ℝ} (J : CSCMinimalHypersurfaceJet n S)
             linarith only [hjac_Y, hw_nn, hY_ua, hm]
           exact checkUBoxChain_sound J hBand_save hnS htStar_le hbp_save
             htStar_d htStar_num htStar_half hsa_d hsb_d hsigLo_d hsigHi_d
-            hxa_d hxb_d hYMax_d hmu0_d hmu1_d hsa0 has hsb hsigLo0 hsigLo_le hsigHi_ge
-            hxa0 hax hxb hjac_Y hGrad hLap [u0] u0.ua hua_d hua_le_u hchain_save
+            hxa_d hxb_d hrt_d hYMax_d hmu0_d hmu1_d hsa0 has hsb hsigLo0 hsigLo_le hsigHi_ge
+            hxa0 hax hxb hrt_ge hjac_Y hGrad hLap [u0] u0.ua hua_d hua_le_u hchain_save
       | cons u1 rest2 =>
           simp only [checkUBoxChain, Bool.and_eq_true, and_assoc] at hchain_chk
           have hu0_chk := hchain_chk.2.1
@@ -2597,8 +2825,8 @@ theorem checkXBox_sound {n : ℕ} {S : ℝ} (J : CSCMinimalHypersurfaceJet n S)
             linarith only [hjac_Y, hw_nn, hY_ua, hm]
           exact checkUBoxChain_sound J hBand_save hnS htStar_le hbp_save
             htStar_d htStar_num htStar_half hsa_d hsb_d hsigLo_d hsigHi_d
-            hxa_d hxb_d hYMax_d hmu0_d hmu1_d hsa0 has hsb hsigLo0 hsigLo_le hsigHi_ge
-            hxa0 hax hxb hjac_Y hGrad hLap (u0 :: u1 :: rest2) u0.ua hua_d hua_le_u hchain_save
+            hxa_d hxb_d hrt_d hYMax_d hmu0_d hmu1_d hsa0 has hsb hsigLo0 hsigLo_le hsigHi_ge
+            hxa0 hax hxb hrt_ge hjac_Y hGrad hLap (u0 :: u1 :: rest2) u0.ua hua_d hua_le_u hchain_save
 
 private theorem applyPrevCapsHi_sound {n : ℕ} {S : ℝ}
     (M : CompleteCSCMinimalHypersurfaceModel n S)
@@ -3120,8 +3348,9 @@ theorem checkCascade_sound {n : ℕ} {S : ℝ}
 
 /-! ## Dimension-Band Enclosure Helpers -/
 
-/-- Builds `BandSpec` for a finite dimension interval `[nLo, nHi]` (`4 ≤ nLo ≤ nHi`). -/
-def makeIntervalBand (nLo nHi : ℕ) : BandSpec where
+/-- Builds `BandSpec` for a finite dimension interval `[nLo, nHi]` (`4 ≤ nLo ≤ nHi`) with explicit
+cubic-deviation numerator `cCubNum` (`cCubHi = cCubNum / 10000`). -/
+def makeIntervalBand (nLo nHi cCubNum : ℕ) : BandSpec where
   sigA := ⟨1, nHi⟩
   sigB := ⟨1, nLo⟩
   invN2Lo := ⟨1, (nHi : ℤ) - 2⟩
@@ -3129,6 +3358,7 @@ def makeIntervalBand (nLo nHi : ℕ) : BandSpec where
   alphaLo := ⟨(nHi : ℤ) - 2, (nHi : ℤ) - 3⟩
   rhoLo := ⟨nLo, (nLo : ℤ) + 2⟩
   rhoHi := ⟨nHi, (nHi : ℤ) + 2⟩
+  cCubHi := ⟨cCubNum, 10000⟩
 
 /-- Builds `BandSpec` for an infinite dimension ray `[nLo, ∞)` (`4 ≤ nLo`). -/
 def makeRayBand (nLo : ℕ) : BandSpec where
@@ -3139,9 +3369,11 @@ def makeRayBand (nLo : ℕ) : BandSpec where
   alphaLo := ⟨1, 1⟩
   rhoLo := ⟨nLo, (nLo : ℤ) + 2⟩
   rhoHi := ⟨1, 1⟩
+  cCubHi := ⟨1, 1⟩
 
-theorem bandValid_interval (nLo nHi n : ℕ) (h4 : 4 ≤ nLo) (hlo : nLo ≤ n) (hhi : n ≤ nHi) :
-    BandValid (makeIntervalBand nLo nHi) n := by
+theorem bandValid_interval (nLo nHi cCubNum n : ℕ) (h4 : 4 ≤ nLo) (hlo : nLo ≤ n) (hhi : n ≤ nHi)
+    (hCub : (10000 * (nHi - 2)) ^ 2 ≤ (nHi * (nHi - 1)) * cCubNum ^ 2) :
+    BandValid (makeIntervalBand nLo nHi cCubNum) n := by
   have hn4 : 4 ≤ n := le_trans h4 hlo
   have hlo_r : (4 : ℝ) ≤ (nLo : ℝ) := by exact_mod_cast h4
   have hn_lo_r : (nLo : ℝ) ≤ (n : ℝ) := by exact_mod_cast hlo
@@ -3149,6 +3381,8 @@ theorem bandValid_interval (nLo nHi n : ℕ) (h4 : 4 ≤ nLo) (hlo : nLo ≤ n) 
   have hn_pos : (0 : ℝ) < (n : ℝ) := by linarith only [hlo_r, hn_lo_r]
   have hlo_pos : (0 : ℝ) < (nLo : ℝ) := by linarith only [hlo_r]
   have hhi_pos : (0 : ℝ) < (nHi : ℝ) := by linarith only [hn_pos, hn_hi_r]
+  have hn1_pos : (0 : ℝ) < (n : ℝ) - 1 := by linarith only [hlo_r, hn_lo_r]
+  have hhi1_pos : (0 : ℝ) < (nHi : ℝ) - 1 := by linarith only [hn1_pos, hn_hi_r]
   have hn2_pos : (0 : ℝ) < (n : ℝ) - 2 := by linarith only [hlo_r, hn_lo_r]
   have hlo2_pos : (0 : ℝ) < (nLo : ℝ) - 2 := by linarith only [hlo_r]
   have hhi2_pos : (0 : ℝ) < (nHi : ℝ) - 2 := by linarith only [hn2_pos, hn_hi_r]
@@ -3159,7 +3393,7 @@ theorem bandValid_interval (nLo nHi n : ℕ) (h4 : 4 ≤ nLo) (hlo : nLo ≤ n) 
   have hhi_p2 : (0 : ℝ) < (nHi : ℝ) + 2 := by linarith only [hhi_pos]
   unfold BandValid makeIntervalBand toReal
   push_cast
-  refine ⟨hn4, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  refine ⟨hn4, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · exact div_nonneg zero_le_one (le_of_lt hhi_pos)
   · exact one_div_le_one_div_of_le hn_pos hn_hi_r
   · exact one_div_le_one_div_of_le hlo_pos hn_lo_r
@@ -3174,6 +3408,72 @@ theorem bandValid_interval (nLo nHi n : ℕ) (h4 : 4 ≤ nLo) (hlo : nLo ≤ n) 
   · rw [div_le_div_iff₀ hlo_p2 hn_p2]; nlinarith only [hlo_r, hn_lo_r]
   · rw [div_le_div_iff₀ hn_p2 hhi_p2]; nlinarith only [hlo_r, hn_lo_r, hn_hi_r]
   · rw [div_le_iff₀ hhi_p2]; linarith only [hhi_pos]
+  · have hmono_sq :
+        ((n : ℝ) - 2) ^ 2 * ((nHi : ℝ) * ((nHi : ℝ) - 1)) ≤
+          ((nHi : ℝ) - 2) ^ 2 * ((n : ℝ) * ((n : ℝ) - 1)) := by
+      have hid :
+          ((nHi : ℝ) - 2) ^ 2 * ((n : ℝ) * ((n : ℝ) - 1)) -
+            ((n : ℝ) - 2) ^ 2 * ((nHi : ℝ) * ((nHi : ℝ) - 1)) =
+          ((nHi : ℝ) - (n : ℝ)) *
+            (3 * ((n : ℝ) - 4) * ((nHi : ℝ) - 4) +
+              8 * ((n : ℝ) - 4) + 8 * ((nHi : ℝ) - 4) + 20) := by
+        ring
+      have hnn :
+          0 ≤ ((nHi : ℝ) - (n : ℝ)) *
+            (3 * ((n : ℝ) - 4) * ((nHi : ℝ) - 4) +
+              8 * ((n : ℝ) - 4) + 8 * ((nHi : ℝ) - 4) + 20) :=
+        mul_nonneg (by linarith only [hn_hi_r])
+          (by nlinarith only [hlo_r, hn_lo_r, hn_hi_r])
+      linarith only [hid, hnn]
+    set A : ℕ := (10000 * (nHi - 2)) ^ 2
+    set B : ℕ := nHi * (nHi - 1)
+    set M : ℕ := cCubNum
+    have hA_le_BM2 : A ≤ B * M ^ 2 := hCub
+    have hA_le_r : (A : ℝ) ≤ (B : ℝ) * (M : ℝ) ^ 2 := by exact_mod_cast hA_le_BM2
+    have hA_eq : (A : ℝ) = 10000 ^ 2 * ((nHi : ℝ) - 2) ^ 2 := by
+      dsimp only [A]
+      push_cast
+      rw [Nat.cast_sub (by omega : 2 ≤ nHi)]
+      push_cast; ring
+    have hB_eq : (B : ℝ) = (nHi : ℝ) * ((nHi : ℝ) - 1) := by
+      dsimp only [B]
+      push_cast
+      rw [Nat.cast_sub (by omega : 1 ≤ nHi)]
+      push_cast; ring
+    rw [hA_eq, hB_eq] at hA_le_r
+    have hnn1_pos : 0 < (n : ℝ) * ((n : ℝ) - 1) := mul_pos hn_pos hn1_pos
+    have hrt_pos : 0 < Real.sqrt ((n : ℝ) * ((n : ℝ) - 1)) := Real.sqrt_pos.mpr hnn1_pos
+    rw [div_le_iff₀ hrt_pos]
+    set R : ℝ := ((M : ℝ) / 10000) * Real.sqrt ((n : ℝ) * ((n : ℝ) - 1))
+    have hR_nn : 0 ≤ R :=
+      mul_nonneg (div_nonneg (Nat.cast_nonneg M) (by norm_num)) (le_of_lt hrt_pos)
+    have hsq_le : ((n : ℝ) - 2) ^ 2 ≤ R ^ 2 := by
+      have hR2 : R ^ 2 = ((M : ℝ) ^ 2 / 10000 ^ 2) * ((n : ℝ) * ((n : ℝ) - 1)) := by
+        dsimp only [R]
+        rw [mul_pow, Real.sq_sqrt (le_of_lt hnn1_pos)]
+        ring
+      rw [hR2]
+      have hhi_prod_pos : 0 < (nHi : ℝ) * ((nHi : ℝ) - 1) := mul_pos hhi_pos hhi1_pos
+      have hm1 := mul_le_mul_of_nonneg_left hmono_sq (by norm_num : (0 : ℝ) ≤ 10000 ^ 2)
+      have hm2 := mul_le_mul_of_nonneg_right hA_le_r (le_of_lt hnn1_pos)
+      have hcomb :
+          (10000 ^ 2 * ((nHi : ℝ) * ((nHi : ℝ) - 1))) * ((n : ℝ) - 2) ^ 2 ≤
+            (10000 ^ 2 * ((nHi : ℝ) * ((nHi : ℝ) - 1))) *
+              (((M : ℝ) ^ 2 / 10000 ^ 2) * ((n : ℝ) * ((n : ℝ) - 1))) := by
+        linarith [show 10000 ^ 2 * (((n : ℝ) - 2) ^ 2 * ((nHi : ℝ) * ((nHi : ℝ) - 1))) =
+            (10000 ^ 2 * ((nHi : ℝ) * ((nHi : ℝ) - 1))) * ((n : ℝ) - 2) ^ 2 by ring,
+          show 10000 ^ 2 * (((nHi : ℝ) - 2) ^ 2 * ((n : ℝ) * ((n : ℝ) - 1))) =
+            (10000 ^ 2 * ((nHi : ℝ) - 2) ^ 2) * ((n : ℝ) * ((n : ℝ) - 1)) by ring,
+          show ((nHi : ℝ) * ((nHi : ℝ) - 1) * (M : ℝ) ^ 2) * ((n : ℝ) * ((n : ℝ) - 1)) =
+            (10000 ^ 2 * ((nHi : ℝ) * ((nHi : ℝ) - 1))) *
+              (((M : ℝ) ^ 2 / 10000 ^ 2) * ((n : ℝ) * ((n : ℝ) - 1))) by ring,
+          hm1, hm2]
+      exact le_of_mul_le_mul_left hcomb (mul_pos (by norm_num) hhi_prod_pos)
+    by_contra hgt
+    push Not at hgt
+    have hp := mul_lt_mul' (le_of_lt hgt) hgt hR_nn (lt_of_le_of_lt hR_nn hgt)
+    linarith [show ((n : ℝ) - 2) * ((n : ℝ) - 2) = ((n : ℝ) - 2) ^ 2 by ring,
+      show R * R = R ^ 2 by ring, hsq_le, hp]
 
 theorem bandValid_ray (nLo n : ℕ) (h4 : 4 ≤ nLo) (hlo : nLo ≤ n) :
     BandValid (makeRayBand nLo) n := by
@@ -3182,6 +3482,7 @@ theorem bandValid_ray (nLo n : ℕ) (h4 : 4 ≤ nLo) (hlo : nLo ≤ n) :
   have hn_lo_r : (nLo : ℝ) ≤ (n : ℝ) := by exact_mod_cast hlo
   have hn_pos : (0 : ℝ) < (n : ℝ) := by linarith only [hlo_r, hn_lo_r]
   have hlo_pos : (0 : ℝ) < (nLo : ℝ) := by linarith only [hlo_r]
+  have hn1_pos : (0 : ℝ) < (n : ℝ) - 1 := by linarith only [hlo_r, hn_lo_r]
   have hn2_pos : (0 : ℝ) < (n : ℝ) - 2 := by linarith only [hlo_r, hn_lo_r]
   have hlo2_pos : (0 : ℝ) < (nLo : ℝ) - 2 := by linarith only [hlo_r]
   have hn3_pos : (0 : ℝ) < (n : ℝ) - 3 := by linarith only [hlo_r, hn_lo_r]
@@ -3189,7 +3490,7 @@ theorem bandValid_ray (nLo n : ℕ) (h4 : 4 ≤ nLo) (hlo : nLo ≤ n) :
   have hlo_p2 : (0 : ℝ) < (nLo : ℝ) + 2 := by linarith only [hlo_pos]
   unfold BandValid makeRayBand toReal
   push_cast
-  refine ⟨hn4, by norm_num, ?_, ?_, by norm_num, ?_, ?_, ?_, by norm_num, ?_, by norm_num, ?_, ?_, ?_, by norm_num⟩
+  refine ⟨hn4, by norm_num, ?_, ?_, by norm_num, ?_, ?_, ?_, by norm_num, ?_, by norm_num, ?_, ?_, ?_, by norm_num, ?_⟩
   · simp
   · exact one_div_le_one_div_of_le hlo_pos hn_lo_r
   · simpa using div_nonneg zero_le_one (le_of_lt hn2_pos)
@@ -3199,6 +3500,19 @@ theorem bandValid_ray (nLo n : ℕ) (h4 : 4 ≤ nLo) (hlo : nLo ≤ n) :
   · exact div_pos hlo_pos hlo_p2
   · rw [div_le_div_iff₀ hlo_p2 hn_p2]; nlinarith only [hlo_r, hn_lo_r]
   · rw [div_le_iff₀ hn_p2]; linarith only [hn_pos]
+  · have hnn1_pos : 0 < (n : ℝ) * ((n : ℝ) - 1) := mul_pos hn_pos hn1_pos
+    have hrt_pos : 0 < Real.sqrt ((n : ℝ) * ((n : ℝ) - 1)) := Real.sqrt_pos.mpr hnn1_pos
+    rw [div_one, div_le_one hrt_pos]
+    have hsq : ((n : ℝ) - 2) ^ 2 ≤ (Real.sqrt ((n : ℝ) * ((n : ℝ) - 1))) ^ 2 := by
+      rw [Real.sq_sqrt (le_of_lt hnn1_pos)]
+      nlinarith only [hlo_r, hn_lo_r]
+    by_contra hgt
+    push Not at hgt
+    have hrt_nn := le_of_lt hrt_pos
+    have hp := mul_lt_mul' (le_of_lt hgt) hgt hrt_nn (lt_of_le_of_lt hrt_nn hgt)
+    linarith [show ((n : ℝ) - 2) * ((n : ℝ) - 2) = ((n : ℝ) - 2) ^ 2 by ring,
+      show Real.sqrt ((n : ℝ) * ((n : ℝ) - 1)) * Real.sqrt ((n : ℝ) * ((n : ℝ) - 1)) =
+        (Real.sqrt ((n : ℝ) * ((n : ℝ) - 1))) ^ 2 by ring, hsq, hp]
 
 theorem gt_21_div_13_of_t_gt {n : ℕ} {S : ℝ} (hS : 0 < S)
     (ht : (⟨8, 21⟩ : Frac).toReal < (S - (n : ℝ)) / S) :
@@ -3212,6 +3526,38 @@ theorem gt_5_div_3_of_t_gt {n : ℕ} {S : ℝ} (hS : 0 < S)
     (ht : (⟨2, 5⟩ : Frac).toReal < (S - (n : ℝ)) / S) :
     (5 / 3 : ℝ) * (n : ℝ) < S := by
   have hr : (2 / 5 : ℝ) < (S - (n : ℝ)) / S := by
+    simpa [Frac.toReal] using ht
+  rw [lt_div_iff₀ hS] at hr
+  linarith
+
+theorem gt_13_div_8_of_t_gt {n : ℕ} {S : ℝ} (hS : 0 < S)
+    (ht : (⟨5, 13⟩ : Frac).toReal < (S - (n : ℝ)) / S) :
+    (13 / 8 : ℝ) * (n : ℝ) < S := by
+  have hr : (5 / 13 : ℝ) < (S - (n : ℝ)) / S := by
+    simpa [Frac.toReal] using ht
+  rw [lt_div_iff₀ hS] at hr
+  linarith
+
+theorem gt_17_div_10_of_t_gt {n : ℕ} {S : ℝ} (hS : 0 < S)
+    (ht : (⟨7, 17⟩ : Frac).toReal < (S - (n : ℝ)) / S) :
+    (17 / 10 : ℝ) * (n : ℝ) < S := by
+  have hr : (7 / 17 : ℝ) < (S - (n : ℝ)) / S := by
+    simpa [Frac.toReal] using ht
+  rw [lt_div_iff₀ hS] at hr
+  linarith
+
+theorem gt_12_div_7_of_t_gt {n : ℕ} {S : ℝ} (hS : 0 < S)
+    (ht : (⟨5, 12⟩ : Frac).toReal < (S - (n : ℝ)) / S) :
+    (12 / 7 : ℝ) * (n : ℝ) < S := by
+  have hr : (5 / 12 : ℝ) < (S - (n : ℝ)) / S := by
+    simpa [Frac.toReal] using ht
+  rw [lt_div_iff₀ hS] at hr
+  linarith
+
+theorem gt_7_div_4_of_t_gt {n : ℕ} {S : ℝ} (hS : 0 < S)
+    (ht : (⟨3, 7⟩ : Frac).toReal < (S - (n : ℝ)) / S) :
+    (7 / 4 : ℝ) * (n : ℝ) < S := by
+  have hr : (3 / 7 : ℝ) < (S - (n : ℝ)) / S := by
     simpa [Frac.toReal] using ht
   rw [lt_div_iff₀ hS] at hr
   linarith
