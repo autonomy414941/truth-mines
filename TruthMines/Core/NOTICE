@@ -80,3 +80,39 @@ lake build TruthMines.AbcSpectrum.Optimum
 python3 -E -B tools/verify_lean.py --compiled --require-compiled \
   $(git diff --name-only --diff-filter=AM upstream/main -- '*.lean')
 ```
+
+## `TruthMines/Core/NumberTheory/Vojta/` (Apache-2.0)
+
+Adapted from [OpenAI, *Math*, commit 0a7d702b](https://github.com/openai/math/tree/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/OAI)
+under the [Apache License 2.0](LICENSE-APACHE).
+
+The same attribution covers auxiliary modules for this proof in
+`NumberTheory/ABC/` and `NumberTheory/Transcendence/`. The source is the
+Lean 4.34.1 solution, adapted to Lean and Mathlib 4.35.0 using the same
+namespace and header convention as the abc modules.
+
+* `Unbounded/LinearForms/Bounds.lean` retains the proof of
+  `uniformFormsBound`. The joint radical theorem and the global Vojta
+  statements are omitted. The exceptional equation and all the local
+  loss terms are those of the source theorem.
+* Files grouping definitions with proofs identify their source modules.
+  `Unbounded/RamificationMean.lean` includes the normalized logarithmic
+  discriminant from `Vojta.Statements`. The local step and penalty from
+  `HeightCriterion` are in `Geometry/ArithmeticJacobian/Ramification.lean`.
+  `Unbounded/Transfer/NegligibleFieldCost.lean` includes its definition
+  from `JacobianInequalities`.
+* `Transcendence/Exponential/Probe/Primes.lean` includes `Windows` from
+  `Probe.Numeric`, avoiding the unrelated circuit development.
+* Outside Core, the Apache-2.0 headers in
+  `TruthMines/AbcCounting/Mean.lean` and
+  `TruthMines/AbcCounting/Sampling.lean` identify adaptations of the
+  endpoint height calculation and the affine chart argument from
+  `Vojta.Unbounded.LinearForms.JointRadicalBound`.
+
+Audit command (pinned Lean 4.35.0 and Mathlib):
+
+```sh
+lake build TruthMines.AbcCounting.Results
+python3 -E -B tools/verify_lean.py --compiled --require-compiled \
+  $(git diff --name-only --diff-filter=AM upstream/main -- '*.lean')
+```
