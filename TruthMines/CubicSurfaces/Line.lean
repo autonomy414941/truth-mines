@@ -23,10 +23,6 @@ def restrictLine (u v : Vec R) : Form →+* Polynomial R :=
     restrictLine u v (X i) = Polynomial.C (u i) + Polynomial.X * Polynomial.C (v i) := by
   simp [restrictLine]
 
-@[simp] lemma line_C (u v : Vec R) (z : ℤ) :
-    restrictLine u v (C z) = Polynomial.C (z : R) := by
-  simp [restrictLine]
-
 lemma line_value (F : Form) (u v : Vec R) (t : R) :
     (restrictLine u v F).eval t = value F (along u v t) := by
   unfold value

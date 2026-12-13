@@ -5,7 +5,7 @@ module
 
 public import TruthMines.Core.NumberTheory.Vojta.Unbounded.Transfer.ConjugateSequences
 public import TruthMines.Core.NumberTheory.Vojta.Unbounded.RamificationMean
-public import TruthMines.Core.NumberTheory.Vojta.Geometry.ArithmeticJacobian.GlobalCost
+public import TruthMines.Core.NumberTheory.Vojta.Geometry.ArithmeticLimit.Density
 import TruthMines.Core.NumberTheory.Arith.Place.Product
 
 /-!

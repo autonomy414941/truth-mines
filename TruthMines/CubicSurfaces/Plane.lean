@@ -15,13 +15,6 @@ abbrev Grid (d : ℕ) := Fin 2 → Fin (d+1)
 def powerIndex {d : ℕ} (a : Grid d) : Fin 2 →₀ ℕ :=
   Finsupp.equivFunOnFinite.symm (fun i => (a i).val)
 
-lemma powerIndex_apply {d : ℕ} (a : Grid d) (i : Fin 2) : powerIndex a i = (a i).val :=
-  rfl
-
-lemma powerIndex_inj {d : ℕ} : Function.Injective (powerIndex (d := d)) := by
-  intro a b h
-  exact funext fun i => Fin.ext (congrArg (fun m : Fin 2 →₀ ℕ => m i) h)
-
 lemma grid_covers {d : ℕ} {p : Curve} (hd : p.totalDegree ≤ d)
     {m : Fin 2 →₀ ℕ} (hm : m ∈ p.support) :
     ∃ a : Grid d, powerIndex a = m := by

@@ -6,8 +6,6 @@ module
 public import TruthMines.Core.NumberTheory.Vojta.Geometry.ArithmeticJacobian.Evaluation
 public import TruthMines.Core.NumberTheory.Vojta.Geometry.ArithmeticLimit.Basic
 public import TruthMines.Core.NumberTheory.Vojta.Geometry.Slope.JacobianControl
-import TruthMines.Core.NumberTheory.Vojta.Geometry.ArithmeticJacobian.WitnessExistence
-import TruthMines.Core.NumberTheory.Vojta.Geometry.ArithmeticJacobian.LocalCost
 import Mathlib.FieldTheory.IntermediateField.Adjoin.Algebra
 public import TruthMines.Core.NumberTheory.Vojta.Unbounded.Transfer.LimitingCount
 import TruthMines.Core.NumberTheory.Vojta.Unbounded.Transfer.LocalRamification

@@ -25,10 +25,6 @@ def slice (z : R) : Form →+* MvPolynomial (Fin 2) R :=
     slice z (X i) = ![X 0,X 1,C z,1] i := by
   simp [slice]
 
-@[simp] lemma slice_C (z : R) (r : ℤ) :
-    slice z (C r) = C (r : R) := by
-  simp [slice]
-
 lemma deriv_slice (z : R) (i : Fin 2) (F : Form) :
     pderiv i (slice z F) = slice z (pderiv (ax i) F) := by
   induction F using MvPolynomial.induction_on with

@@ -297,7 +297,10 @@ namespace and header convention as the abc modules.
   relative inequality from `JacobianInequalities`. `Transfer/RelativeBound`
   includes just the dimension and selection lemmas from
   `Geometry/ArithmeticJacobian/BoundedDegree`. `Geometry/ArithmeticJacobian/Evaluation`
-  contains `IsEval` from `HeightCriterion`.
+  contains `IsEval` from `HeightCriterion`, `tests` from `ConjugateSequences`
+  and `income` from `GlobalCost`. `Transfer/ConjugateSequences` includes
+  `stable` and `ultrahom` from `Geometry/ArithmeticJacobian/WitnessExistence`.
+  Only the relative form of the witness and cost arguments is included.
 * `Geometry/ArithmeticLimit/Integration` contains the rest of the original
   `Construction` proof. It and `Density` reuse the common step and height
   lemmas in `Construction`. `Geometry/Slope/AdelicMetric` includes
