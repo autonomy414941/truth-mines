@@ -166,3 +166,46 @@ divided by $T^3$ is integral and unimodular.
   Yet [its coefficient](PrimeMass.lean) is at least $1/(2\pi p^{3/2})$.
   Summing these missing terms by the prime number theorem proves the
   lower bound.
+
+## The exact exponent away from the axes
+
+Remove the two families of labels $(a,1,1)$ and $(1,b,1)$. Write
+$E_\sigma^\circ(B)$ for the sum of absolute errors over the remaining
+labels, again weighted by $T^\sigma$. For $0\le\sigma<1/2$ we prove
+$$
+\frac{B^{1/3+\sigma/3}}{(\log B)^4}
+ \ll E_\sigma^\circ(B)
+ \ll_{\sigma,\varepsilon} B^{1/3+\sigma/3+\varepsilon}.
+$$
+[The limit of the logarithmic exponent](OffAxisExponent.lean) is therefore
+$1/3+\sigma/3$. In particular any secondary term of order $B^{5/12}$
+in the total signed count can only come from the two excluded families.
+
+* **Small integral points.** Away from the axes any solution of the
+  diagonal conic with $z>0$ has $xy\ne0$. Let $G$ be the common divisor
+  obtained by taking the gcd of the three summands, with largest summand
+  $H=c^3z^2$. The [content is a square](RawContent.lean) since a prime of
+  odd minimal valuation would divide at least two of the coprime labels.
+  Dividing by $G=g^2$ gives a primitive ABC triple $u+v=w$ with exactly
+  the original squarefree labels. If $u=a m^2$ then $gm=a|x|$, and
+  similarly for $v=b n^2$ and $w=c l^2$. Hence
+  $\operatorname{rad}(uvw)\mid gmnl$, giving the
+  [ratio bound](OffAxis.lean)
+  $\operatorname{rad}(uvw)/w\le\sqrt{H/T}$.
+* **Averaging the error.** On $D/16\le T\le D$ it follows by the ABC
+  ratio count that [at most](SmallPointCount.lean)
+  $O_\varepsilon(D^\varepsilon R^2/\sqrt D)$ labels have a point
+  of height below $R^4$ when $1\le R\le D^{3/4}$. At the endpoint
+  the estimate agrees with the trivial count of all labels.
+  [Summing inverse minima](MinimumSum.lean) in the uniform conic
+  estimate gives $O_\varepsilon(D^{1/4+\sigma+\varepsilon}X^{1+\varepsilon})$
+  for $B=X^4$. [Balance with the tail](OffAxisVariation.lean) at
+  $D=B^{1/3}$.
+* **Discreteness.** Put $B=X^{12}$. Colour an edge between primes
+  $2X<p\le4X$ and $4X<q\le8X$ by $p\bmod4$ and the Legendre symbols
+  in both directions. Two common-neighbour counts produce
+  $\gg(X/\log X)^4$ [monochromatic rectangles](FourPrimes.lean).
+  Each gives a distinct label $(p_1p_2,q_1q_2,1)$. Its
+  [local signs](RectangleSigns.lean) are all positive, and the
+  expected count lies [between](IntegralGap.lean) $1/(262144\pi)$
+  and $1/2$. Integrality forces an error at least this large.
