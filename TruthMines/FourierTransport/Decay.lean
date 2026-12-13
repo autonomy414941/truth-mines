@@ -53,18 +53,21 @@ lemma decay_bound (f : 𝓢(Space d,ℂ)) (p : ℝ) :
   exact (mul_le_mul ((mul_le_mul_of_nonneg_right hk (norm_nonneg _)).trans (hc _))
     (f.norm_le_seminorm ℝ _) (norm_nonneg _) hC).trans (le_add_of_nonneg_right zero_le_one)
 
-lemma decay_absorb (hp : 0 ≤ p) (ξ : Space d) :
-    decay p ξ * (freq ξ ^ p)^2 ≤ ((2*π)^p)^2 * decay 0 ξ := by
-  have ha := norm_nonneg ξ
+lemma decay_exact (p : ℝ) (ξ : Space d) :
+    decay p ξ * ((2*π)^p * (1+‖ξ‖)^p)^2 = ((2*π)^p)^2 * decay 0 ξ := by
   have he : 0 < 1+‖ξ‖ := by positivity
-  rw [freq, Real.mul_rpow (by positivity) ha, mul_pow]
   unfold decay
-  refine (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left
-    (pow_le_pow_left₀ (by positivity) (Real.rpow_le_rpow ha (le_add_of_nonneg_left zero_le_one) hp) 2)
-    (by positivity)) (by positivity)).trans_eq ?_
-  rw [mul_left_comm,← Real.rpow_mul_natCast he.le,← Real.rpow_add he]
+  rw [mul_pow,mul_left_comm,← Real.rpow_mul_natCast he.le,← Real.rpow_add he]
   congr 2
   push_cast
   ring
+
+lemma decay_absorb (hp : 0 ≤ p) (ξ : Space d) :
+    decay p ξ * (freq ξ ^ p)^2 ≤ ((2*π)^p)^2 * decay 0 ξ := by
+  have ha := norm_nonneg ξ
+  rw [freq, Real.mul_rpow (by positivity) ha,← decay_exact]
+  exact mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (by positivity)
+    (mul_le_mul_of_nonneg_left (Real.rpow_le_rpow ha (le_add_of_nonneg_left zero_le_one) hp)
+      (by positivity)) 2) (decay_nn ..)
 
 end TruthMines.FourierTransport

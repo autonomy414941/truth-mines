@@ -24,7 +24,7 @@ open TruthMines.SlicingSharpness hiding band level noise
 open TruthMines.WeightedFourier
 open Finset
 
-variable {p r s c : ℝ}
+variable {p q r s c : ℝ}
 
 lemma margin_pos (hp : 1 < p) : 0 < margin p := by unfold margin; linarith
 
@@ -33,17 +33,17 @@ lemma lower_power (p : ℝ) : 1 + margin p = p - margin p := by unfold margin; r
 lemma order_ge (hp : 1 < p) : 0 < order p :=
   Nat.ceil_pos.mpr (by linarith [margin_pos hp])
 
-structure Tariff (p : ℝ) where
+structure Tariff (p q : ℝ) where
   cost : ℝ → ℝ
   continuous : Continuous cost
   zero : cost 0 = 0
   nn : ∀ {r}, 0 ≤ r → 0 ≤ cost r
   lower : ∀ {r s : ℝ}, 0 ≤ r → r ≤ s → cost r * s^(1+margin p) ≤ cost s * r^(1+margin p)
-  upper : ∀ {r s : ℝ}, 0 ≤ r → r ≤ s → cost s * r^order p ≤ cost r * s^order p
+  upper : ∀ {r s : ℝ}, 0 ≤ r → r ≤ s → cost s * r^order q ≤ cost r * s^order q
 
 namespace Tariff
 
-def free (p : ℝ) : Tariff p where
+def free (p q : ℝ) : Tariff p q where
   cost := fun _ => 0
   continuous := continuous_const
   zero := rfl
@@ -51,9 +51,9 @@ def free (p : ℝ) : Tariff p where
   lower := by simp
   upper := by simp
 
-variable (U V : Tariff p)
+variable (U V : Tariff p q)
 
-def add : Tariff p where
+def add : Tariff p q where
   cost := fun r => U.cost r + V.cost r
   continuous := U.continuous.add V.continuous
   zero := by rw [U.zero,V.zero,zero_add]
@@ -67,7 +67,7 @@ def add : Tariff p where
     rw [add_mul,add_mul]
     exact add_le_add (U.upper hx hy) (V.upper hx hy)
 
-def times (hc : 0 ≤ c) : Tariff p where
+def times (hc : 0 ≤ c) : Tariff p q where
   cost := fun r => c * U.cost r
   continuous := continuous_const.mul U.continuous
   zero := by rw [U.zero,mul_zero]
@@ -106,19 +106,19 @@ lemma linear (hp : 1 < p) (hr : 0 ≤ r) (hs : r ≤ s) : U.cost r * s ≤ U.cos
   exact (mul_le_mul_of_nonneg_left (Real.rpow_le_rpow hr.le hs hm.le)
     (mul_nonneg (U.nn hr.le) (hr.trans_le hs).le)).trans he
 
-def gauge (hp : 1 < p) (hu : 0 < U.cost 1) : Gauge where
+def gauge (hp : 1 < p) (hq : 1 < q) (hu : 0 < U.cost 1) : Gauge where
   cost := U.cost
   continuous := U.continuous
   zero := U.zero
   pos := U.positive hu
-  p := order p
-  hp := order_ge hp
+  p := order q
+  hp := order_ge hq
   lower := U.linear hp
   upper := U.upper
-  slope r := 272^order p * U.cost r / r
+  slope r := 272^order q * U.cost r / r
   normalize h := div_mul_cancel₀ _ h.ne'
 
-lemma growth (hp : 1 < p) (hu : 0 < U.cost 1) : Growth (U.gauge hp hu) p :=
+lemma growth (hp : 1 < p) (hq : 1 < q) (hu : 0 < U.cost 1) : Growth (U.gauge hp hq hu) p q :=
   ⟨hp,rfl,fun hr => U.lower hr.le⟩
 
 end Tariff

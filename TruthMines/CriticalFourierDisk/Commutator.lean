@@ -25,7 +25,7 @@ open TruthMines.SlicingSharpness hiding band level noise
 open TruthMines.WeightedFourier
 open Finset
 
-variable {d m N i : ℕ} {p s : ℝ} {P : Gauge} (E : Envelope d m P)
+variable {d m N i : ℕ} {p q s : ℝ} {P : Gauge} (E : Envelope d m P)
 
 def offsetAt (s : ℝ) (z : Disk d × Disk d) :=
   (0 : Space d) - (s/2) • z.1.val - (s/2) • z.2.val
@@ -60,7 +60,7 @@ lemma comm_support (N i : ℕ) (hs : 0 < s) (hu : s ≤ 1) :
   simp [show ∀ z, increment E N i x (offsetAt s z) = 0 from
     fun z => inc_support E N i ((offset_le hs z).trans hu) x hx]
 
-theorem comm_norm (G : Growth P p) (hi : i ≤ N+1) (hs : 0 < s) (hu : s ≤ 1)
+theorem comm_norm (G : Growth P p q) (hi : i ≤ N+1) (hs : 0 < s) (hu : s ≤ 1)
     (hw : s ≤ width i) :
     (∫ x, (averaging d).commutator E N i s x ^ 2) ≤
       coefficient P i ^ 2 * amount E p N i := by

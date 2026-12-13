@@ -24,39 +24,39 @@ open TruthMines.SlicingSharpness hiding band level noise
 open TruthMines.WeightedFourier
 open Finset
 
-variable {d m N : ℕ} {p K B : ℝ} {μ ν : Measure (Disk d)}
+variable {d m N : ℕ} {p q K B : ℝ} {W : ℝ → ℝ} {μ ν : Measure (Disk d)}
   [IsProbabilityMeasure μ] [IsProbabilityMeasure ν] {P : Gauge}
 
-structure Bounded (f : ℝ → ℝ) (p B : ℝ) : Prop where
+structure Bounded (f W : ℝ → ℝ) (B : ℝ) : Prop where
   nn : 0 ≤ B
-  sq : ∀ N : ℕ, (∑ i ∈ range (N+1), ratio f p i ^ 2) ≤ B ^ 2
+  sq : ∀ N : ℕ, (∑ i ∈ range (N+1), ratio f W i ^ 2) ≤ B ^ 2
 
-def multiplier (d : ℕ) (p : ℝ) :=
-  surcharge p * (2 * √(budget d p) + √(volume.real (region d)) + 1)
+def multiplier (d : ℕ) (p q : ℝ) :=
+  surcharge q * (2 * √(budget d p) + √(volume.real (region d)) + 1)
 
-lemma multiplier_pos (d : ℕ) (p : ℝ) : 0 < multiplier d p :=
-  mul_pos (surcharge_pos p) (by positivity)
+lemma multiplier_pos (d : ℕ) (p q : ℝ) : 0 < multiplier d p q :=
+  mul_pos (surcharge_pos q) (by positivity)
 
-lemma Bounded.first {f : ℝ → ℝ} (hb : Bounded f p B) : ratio f p 0 ≤ B := by
+lemma Bounded.first {f : ℝ → ℝ} (hb : Bounded f W B) : ratio f W 0 ≤ B := by
   have he := hb.sq 0
   simp only [zero_add,range_one,sum_singleton] at he
   exact le_of_sq_le_sq he hb.nn
 
-lemma Bounded.sum {f : ℝ → ℝ} (hb : Bounded f p B)
+lemma Bounded.sum {f : ℝ → ℝ} (hb : Bounded f W B)
     {g : ℕ → ℝ} (hg : ∀ i, 0 ≤ g i) (hs : (∑ i ∈ range (N+1), g i) ≤ budget d p) :
-    (∑ i ∈ range (N+1), ratio f p i * √(g i)) ≤ B * √(budget d p) := by
-  refine (Real.sum_mul_le_sqrt_mul_sqrt (range (N+1)) (ratio f p) (fun i => √(g i))).trans ?_
+    (∑ i ∈ range (N+1), ratio f W i * √(g i)) ≤ B * √(budget d p) := by
+  refine (Real.sum_mul_le_sqrt_mul_sqrt (range (N+1)) (ratio f W) (fun i => √(g i))).trans ?_
   simp only [Real.sq_sqrt (hg _)]
   exact mul_le_mul (Real.sqrt_le_iff.mpr ⟨hb.nn,hb.sq N⟩) (Real.sqrt_le_sqrt hs)
     (Real.sqrt_nonneg _) hb.nn
 
-variable (Q : Estimate μ ν p K) (G : Growth P p) (E : Envelope d m P) (hb : Bounded P.cost p B)
+variable (Q : Estimate μ ν W K) (G : Growth P p q) (E : Envelope d m P) (hb : Bounded P.cost W B)
 include Q G hb
 
 lemma interpolant (N : ℕ) :
-    delta μ ν ((averaging d).toAverages.interpolant E N) ≤ K * multiplier d p * B := by
+    delta μ ν ((averaging d).toAverages.interpolant E N) ≤ K * multiplier d p q * B := by
   have hK := Q.nn
-  have hz := surcharge_pos p
+  have hz := surcharge_pos q
   have hh := mul_nonneg hK hz.le
   have ha := hb.sum (amount_nn E p N) (amount_sum E p G.gt N N)
   have he := amount_sum E p G.gt N (N+1)
@@ -90,7 +90,7 @@ theorem of_interpolants {L : ℝ}
   simpa only [mul_zero,add_zero] using hh
 
 theorem envelope_bound :
-    (∫ x, E.u x ∂μ) - (∫ x, E.v x ∂ν) ≤ K * multiplier d p * B :=
+    (∫ x, E.u x ∂μ) - (∫ x, E.v x ∂ν) ≤ K * multiplier d p q * B :=
   of_interpolants E (interpolant Q G E hb)
 
 end TruthMines.CriticalFourierDisk

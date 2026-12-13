@@ -24,7 +24,7 @@ open TruthMines.SlicingSharpness hiding band level
 open TruthMines.WeightedFourier
 open Finset
 
-variable {d m N i M j : ℕ} {p : ℝ} {P : Gauge} (E : Envelope d m P) (G : Growth P p)
+variable {d m N i M j : ℕ} {p q : ℝ} {P : Gauge} (E : Envelope d m P) (G : Growth P p q)
 
 def stepAt (M : ℕ) (z : Space d) (j : ℕ) := ((j:ℝ)/M) • z
 

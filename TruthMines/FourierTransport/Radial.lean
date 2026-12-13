@@ -38,7 +38,9 @@ def volumeFactor (d : ℕ) (p : ℝ) :=
 lemma volumeFactor_nn (d : ℕ) (p : ℝ) : 0 ≤ volumeFactor d p :=
   mul_nonneg (sq_nonneg _) (integral_nonneg (decay_nn _))
 
-theorem Angular.radial (h : Angular μ ν p D) (hp : 0 ≤ p) :
+theorem radial_of_majorant (hp : 0 ≤ p) (h : ∀ ξ,
+    decay p ξ * (∫ g, residual μ ν (turn g ξ)^2 ∂orthHaar d) ≤
+      ((2*π)^p)^2 * decay 0 ξ * D^2) :
     (∫ ξ, decay p ξ * residual μ ν ξ ^ 2) ≤ volumeFactor d p * D^2 := by
   let F (g : Orth d) (ξ : Space d) := decay p ξ * residual μ ν (turn g ξ)^2
   have hi : Integrable (Function.uncurry F) ((orthHaar d).prod volume) := by
@@ -59,13 +61,19 @@ theorem Angular.radial (h : Angular μ ν p D) (hp : 0 ≤ p) :
     _ ≤ ∫ ξ : Space d, ((2*π)^p)^2 * decay 0 ξ * D^2 := by
       apply integral_mono hi.integral_prod_right (((decay_int le_rfl).const_mul _).mul_const _)
       intro ξ
-      simp only [Function.uncurry,F,residual,integral_const_mul]
-      have hv := h.bound ((2*π) • ξ)
-      rw [norm_smul,Real.norm_of_nonneg (by positivity),mul_pow] at hv
-      simp only [map_smul] at hv
-      refine (mul_le_mul_of_nonneg_left hv (decay_nn p ξ)).trans ?_
-      rw [mul_comm (D^2),← mul_assoc]
-      exact mul_le_mul_of_nonneg_right (decay_absorb hp ξ) (sq_nonneg _)
+      simp only [Function.uncurry,F,integral_const_mul]
+      exact h ξ
     _ = _ := by rw [integral_mul_const,integral_const_mul,volumeFactor]
+
+theorem Angular.radial (h : Angular μ ν p D) (hp : 0 ≤ p) :
+    (∫ ξ, decay p ξ * residual μ ν ξ ^ 2) ≤ volumeFactor d p * D^2 := by
+  refine radial_of_majorant hp (fun ξ => ?_)
+  unfold residual
+  have hv := h.bound ((2*π) • ξ)
+  rw [norm_smul,Real.norm_of_nonneg (by positivity),mul_pow] at hv
+  simp only [map_smul] at hv
+  refine (mul_le_mul_of_nonneg_left hv (decay_nn p ξ)).trans ?_
+  rw [mul_comm (D^2),← mul_assoc]
+  exact mul_le_mul_of_nonneg_right (decay_absorb hp ξ) (sq_nonneg _)
 
 end TruthMines.FourierTransport

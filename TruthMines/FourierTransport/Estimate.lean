@@ -36,7 +36,8 @@ lemma density_int (μ ν : Measure (Space d)) [IsProbabilityMeasure μ] [IsProba
   rw [Real.norm_of_nonneg (mul_nonneg (decay_nn ..) (sq_nonneg _))]
   exact mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (norm_nonneg _) (error_le ..) 2) (decay_nn ..)
 
-lemma weighted (h : Angular μ ν p D) (hp : 0 ≤ p) (hB : 0 < B)
+lemma weighted_of_radial (h : (∫ ξ, decay p ξ * residual μ ν ξ ^ 2) ≤ volumeFactor d p * D^2)
+    (hp : 0 ≤ p) (hB : 0 < B)
     (hK : ∀ ξ, ‖𝓕 K ξ‖^2 ≤ B * decay p ξ) :
     let V := fun ξ => ‖𝓕 K ξ‖ * residual μ ν ξ
     Integrable (fun ξ => V ξ ^ 2) ∧ (∫ ξ, V ξ ^ 2) ≤ factor d p B * D^2 := by
@@ -51,7 +52,13 @@ lemma weighted (h : Angular μ ν p D) (hp : 0 ≤ p) (hB : 0 < B)
       (ae_of_all _ fun ξ => by rw [Real.norm_of_nonneg (sq_nonneg _)]; exact he _)
   refine ⟨hi,(integral_mono hi (hw.const_mul B) he).trans ?_⟩
   rw [integral_const_mul,factor,add_mul,one_mul,mul_assoc]
-  exact (mul_le_mul_of_nonneg_left (h.radial hp) hB.le).trans (le_add_of_nonneg_right (sq_nonneg _))
+  exact (mul_le_mul_of_nonneg_left h hB.le).trans (le_add_of_nonneg_right (sq_nonneg _))
+
+lemma weighted (h : Angular μ ν p D) (hp : 0 ≤ p) (hB : 0 < B)
+    (hK : ∀ ξ, ‖𝓕 K ξ‖^2 ≤ B * decay p ξ) :
+    let V := fun ξ => ‖𝓕 K ξ‖ * residual μ ν ξ
+    Integrable (fun ξ => V ξ ^ 2) ∧ (∫ ξ, V ξ ^ 2) ≤ factor d p B * D^2 := by
+  exact weighted_of_radial (h.radial hp) hp hB hK
 
 /-- Squared Fourier error seen by a single smoothing kernel. -/
 def Filtered (μ ν : Measure (Space d)) (A : ℝ) : Prop :=

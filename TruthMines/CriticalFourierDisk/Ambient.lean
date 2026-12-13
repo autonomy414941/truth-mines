@@ -43,6 +43,29 @@ lemma restrict_disk (hμ : Inside μ 1) :
   infer_instance
 
 omit [IsProbabilityMeasure μ] in
+lemma ambient_weighted {W : ℝ → ℝ} {γ : Measure (Disk d × Disk d)}
+    [IsProbabilityMeasure γ] (hl : realize γ.fst = μ) (hr : realize γ.snd = ν)
+    (ht : WeightedSquare γ W K) :
+    let f := fun z : Disk d × Disk d => (z.1.val,z.2.val)
+    IsProbabilityMeasure (γ.map f) ∧ (γ.map f).fst = μ ∧ (γ.map f).snd = ν ∧
+      WeightedSquare (γ.map f) W K := by
+  intro f
+  have hf : Measurable f := by unfold f; fun_prop
+  refine ⟨(Measure.isProbabilityMeasure_map_iff hf.aemeasurable).mpr inferInstance,?_,?_,?_⟩
+  · rw [Measure.fst,Measure.map_map measurable_fst hf]
+    rw [realize,Measure.fst,Measure.map_map (by fun_prop) measurable_fst] at hl
+    exact hl
+  · rw [Measure.snd,Measure.map_map measurable_snd hf]
+    rw [realize,Measure.snd,Measure.map_map (by fun_prop) measurable_snd] at hr
+    exact hr
+  intro t hpos hdec N
+  have he (r : ℝ) : weightedTail (γ.map f) W r = weightedTail γ W r := by
+    rw [weightedTail,Measure.real,Measure.map_apply hf (by measurability)]
+    rfl
+  simp_rw [he]
+  exact ht t hpos hdec N
+
+omit [IsProbabilityMeasure μ] in
 lemma ambient (hp : 1 < p) (hK : 0 < K) {γ : Measure (Disk d × Disk d)}
     [IsProbabilityMeasure γ] (hl : realize γ.fst = μ) (hr : realize γ.snd = ν)
     (ht : TailSquare γ p (K*D)) :
@@ -55,20 +78,8 @@ lemma ambient (hp : 1 < p) (hK : 0 < K) {γ : Measure (Disk d × Disk d)}
   have hg : Continuous (fun z : Space d × Space d => dist z.1 z.2 ^ p) := by
     have hu := zero_lt_one.trans hp
     fun_prop
-  refine ⟨γ.map f,(Measure.isProbabilityMeasure_map_iff hf.aemeasurable).mpr inferInstance,
-    ?_,?_,?_,?_,?_⟩
-  · rw [Measure.fst,Measure.map_map measurable_fst hf]
-    rw [realize,Measure.fst,Measure.map_map (by fun_prop) measurable_fst] at hl
-    exact hl
-  · rw [Measure.snd,Measure.map_map measurable_snd hf]
-    rw [realize,Measure.snd,Measure.map_map (by fun_prop) measurable_snd] at hr
-    exact hr
-  · have he (r : ℝ) : tail (γ.map f) p r = tail γ p r := by
-      rw [tail,Measure.real,Measure.map_apply hf (by measurability)]
-      rfl
-    intro t hpos hdec N
-    simp_rw [he]
-    exact ht t hpos hdec N
+  obtain ⟨hγ,h1,h2,h3⟩ := ambient_weighted (W := fun r => r^p) hl hr ht
+  refine ⟨γ.map f,hγ,h1,h2,h3,?_,?_⟩
   · rw [integrable_map_measure hg.aestronglyMeasurable hf.aemeasurable]
     exact (hg.comp (show Continuous f by unfold f; fun_prop)).integrable_of_hasCompactSupport
       (HasCompactSupport.of_compactSpace _)

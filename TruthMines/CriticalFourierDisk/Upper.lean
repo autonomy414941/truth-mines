@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.CriticalFourierDisk.Ambient
+public import TruthMines.FourierTail.Upper
 
 /-!
 # The critical Lorentz coupling and its logarithmic moment estimate
@@ -36,19 +36,18 @@ theorem upper (d : ℕ) [NeZero d] {h : ℝ} (hh : 0 < h) (hp : 1 < h + loss d) 
         TailSquare γ (h + loss d) (K*D) ∧ Integrable (fun z => dist z.1 z.2 ^ (h + loss d)) γ ∧
         (0 < D → 1 ≤ depth D →
           (∫ z, dist z.1 z.2 ^ (h + loss d) ∂γ) ≤ C * D * √(depth D)) := by
-  obtain ⟨B,hB,hk⟩ := decay_bound (𝓕 (kernel (bell d))) h
-  let p := h + loss d
-  let K := spectralCost d h B * multiplier d p * amplification p
-  have hK : 0 < K :=
-    mul_pos (mul_pos (spectral_pos d h hB) (multiplier_pos d p)) (amplification_pos hp)
-  refine ⟨K,strongFactor p K,hK,by unfold strongFactor; positivity,?_⟩
+  obtain ⟨K,hK,hs⟩ := FourierTail.disk d hh le_rfl hp
+  refine ⟨K,strongFactor (h+loss d) K,hK,by unfold strongFactor; positivity,?_⟩
   intro μ ν _ _ D hμ hν hA
   obtain ⟨α,hα,rfl⟩ := restrict_disk hμ
   obtain ⟨β,hβ,rfl⟩ := restrict_disk hν
-  obtain ⟨γ,hγ,hl,hr,he⟩ := plan hp (estimate hA hh.le hB hk)
+  let M := FourierTail.Budget.power hh
+  obtain ⟨γ,hγ,hl,hr,he⟩ := hs M α β D ⟨hA.nn,hA.bound⟩
   refine ambient hp hK (congrArg realize hl) (congrArg realize hr) ?_
-  have hT := he.tails hp
-  rwa [show K * D = spectralCost d h B * D * multiplier d p * amplification p by
-    unfold K; ring]
+  intro t ht hg N
+  have hw (j : ℕ) : M.weight d (t j) = t j ^ (h+loss d) := by
+    change t j ^ loss d / ((t j)⁻¹)^h = _
+    rw [Real.inv_rpow (ht j).le,div_inv_eq_mul,Real.rpow_add (ht j),mul_comm]
+  simpa only [weightedTail,hw,tail] using he t ht hg N
 
 end TruthMines.CriticalFourierDisk

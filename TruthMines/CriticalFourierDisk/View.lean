@@ -58,15 +58,15 @@ lemma spectral_pos (d : ℕ) (h : ℝ) {B : ℝ} (hB : 0 < B) :
   unfold spectralCost
   positivity
 
-lemma spectral_identity (d : ℕ) (h H D : ℝ) {B : ℝ} (hB : 0 < B) (hr : 0 < r) :
-    ((2/r)^d * H^2) * (factor d h B * (D*(2/(1*r))^h)^2) =
-      (spectralCost d h B * D * (H / r^(h+loss d)))^2 := by
+lemma spectral_identity (d : ℕ) (h H D : ℝ) (v : ℝ) {B : ℝ} (hB : 0 < B) (hr : 0 < r) :
+    ((2/r)^d * H^2) * (factor d h B * (D*v*2^h)^2) =
+      (spectralCost d h B * D * (H / (r^loss d / v)))^2 := by
   have he : ((2/r)^loss d)^2 = (2/r)^d := by
     rw [← Real.rpow_mul_natCast (by positivity),FourierTransport.loss]
     push_cast
     rw [div_mul_cancel₀ _ (by norm_num),Real.rpow_natCast]
-  rw [← he,one_mul,Real.div_rpow (by norm_num) hr.le,Real.div_rpow (by norm_num) hr.le,
-    spectralCost,Real.rpow_add (by norm_num : (0:ℝ) < 2),Real.rpow_add hr]
+  rw [← he,Real.div_rpow (by norm_num) hr.le,
+    spectralCost,Real.rpow_add (by norm_num : (0:ℝ) < 2),div_div_eq_mul_div]
   simp only [mul_pow,div_pow,Real.sq_sqrt (factor_pos d h hB).le]
   ring
 

@@ -28,13 +28,13 @@ def margin (p : ℝ) := (p-1)/2
 
 def order (p : ℝ) := ⌈p + margin p⌉₊
 
-structure Growth (P : Gauge) (p : ℝ) : Prop where
+structure Growth (P : Gauge) (p q : ℝ) : Prop where
   gt : 1 < p
-  order_eq : P.p = order p
+  order_eq : P.p = order q
   faster : ∀ {r s : ℝ}, 0 < r → r ≤ s →
     P.cost r * s^(1+margin p) ≤ P.cost s * r^(1+margin p)
 
-variable {d m N i : ℕ} {p : ℝ} {P : Gauge} (E : Envelope d m P) (G : Growth P p)
+variable {d m N i : ℕ} {p q : ℝ} {P : Gauge} (E : Envelope d m P) (G : Growth P p q)
 
 def coefficient (P : Gauge) (i : ℕ) := 272^P.p * P.cost (reach i)
 

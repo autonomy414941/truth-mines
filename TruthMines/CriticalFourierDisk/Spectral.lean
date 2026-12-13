@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.CriticalFourierDisk.View
+public import TruthMines.FourierTail.Filter
 
 /-!
 # A bound for each smoothed test in terms of its second moment
@@ -24,7 +25,7 @@ open TruthMines.SlicingSharpness hiding band level noise
 open TruthMines.WeightedFourier
 open Finset
 
-variable {d : ℕ} {h p K D B : ℝ} {μ ν : Measure (Disk d)}
+variable {d : ℕ} {a b K D B : ℝ} {M : FourierTail.Budget a b} {μ ν : Measure (Disk d)}
   [IsProbabilityMeasure μ] [IsProbabilityMeasure ν]
 
 def realize (μ : Measure (Disk d)) := μ.map Subtype.val
@@ -40,22 +41,25 @@ lemma realize_read (μ : Measure (Disk d)) (f : Test d) :
   exact integral_map (by fun_prop) f.continuous.aestronglyMeasurable
 
 structure Estimate (μ ν : Measure (Disk d)) [IsProbabilityMeasure μ] [IsProbabilityMeasure ν]
-    (p K : ℝ) : Prop where
+    (W : ℝ → ℝ) (K : ℝ) : Prop where
+  pos : ∀ {r : ℝ}, 0 < r → 0 < W r
   nn : 0 ≤ K
   bound : ∀ {r H : ℝ} {f : Test d}, 0 < r → r ≤ 1 → vanishes f 4 → 0 ≤ H →
     (∫ x, f x ^ 2) ≤ H^2 →
-    |delta μ ν ((averaging d).smooth r f)| ≤ K * (H / r^p)
+    |delta μ ν ((averaging d).smooth r f)| ≤ K * (H / W r)
 
-theorem estimate (ha : Angular (realize μ) (realize ν) h D)
-    (hh : 0 ≤ h) (hB : 0 < B) (hK : ∀ ξ, ‖𝓕 (kernel (bell d)) ξ‖^2 ≤ B * decay h ξ) :
-    Estimate μ ν (h+loss d) (spectralCost d h B * D) where
-  nn := mul_nonneg (spectral_pos d h hB).le ha.nn
+theorem estimate (ha : M.Spherical (realize μ) (realize ν) D)
+    (ha' : 0 < a) (hb : a ≤ b) (hB : 0 < B) (hK : ∀ ξ, ‖𝓕 (kernel (bell d)) ξ‖^2 ≤ B * decay b ξ) :
+    Estimate μ ν (M.weight d) (spectralCost d b B * D) where
+  pos := M.weight_pos d
+  nn := mul_nonneg (spectral_pos d b hB).le ha.nn
   bound := by
     intro r H f hr hu hs hH he
-    have hg := spectral_pos d h hB
-    have hf := factor_pos d h hB
+    have hg := spectral_pos d b hB
+    have hf := factor_pos d b hB
     have hd := ha.nn
-    have ht := smoothed (ha.dilate (by positivity : 0 < 2/(1*r))) hh hB hK (view_diff r f)
+    have hp := M.weight_pos d hr
+    have ht := (ha.filtered ha' hb hB hK hr).smoothed (view_diff r f)
       (view_compact hs hr hu)
     simp only [pack_eq,Complex.norm_real,Real.norm_eq_abs,sq_abs] at ht
     have hv := (view_square hs hr hu).trans (mul_le_mul_of_nonneg_left he
@@ -66,6 +70,6 @@ theorem estimate (ha : Angular (realize μ) (realize ν) h D)
     apply le_of_sq_le_sq _ (by positivity)
     rw [sq_abs]
     exact ht.trans ((mul_le_mul_of_nonneg_right hv (by positivity)).trans_eq
-      (spectral_identity d h H D hB hr))
+      (spectral_identity d b H D (M.value r⁻¹) hB hr))
 
 end TruthMines.CriticalFourierDisk

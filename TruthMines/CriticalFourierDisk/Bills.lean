@@ -25,20 +25,17 @@ open TruthMines.SlicingSharpness hiding band level noise
 open TruthMines.WeightedFourier
 open Finset
 
-variable {d m i j N : ℕ} {p K s : ℝ} {μ ν : Measure (Disk d)}
+variable {d m i j N : ℕ} {p q K s : ℝ} {W : ℝ → ℝ} {μ ν : Measure (Disk d)}
   [IsProbabilityMeasure μ] [IsProbabilityMeasure ν] {P : Gauge}
 
 def surcharge (p : ℝ) := (272 * (32*256*256:ℝ))^order p
 
 lemma surcharge_pos (p : ℝ) : 0 < surcharge p := by unfold surcharge; positivity
 
-def ratio (f : ℝ → ℝ) (p : ℝ) (i : ℕ) := f (scale (i+1)) / scale (i+1)^p
+def ratio (f W : ℝ → ℝ) (i : ℕ) := f (scale (i+1)) / W (scale (i+1))
 
-lemma ratio_pos (P : Gauge) (p : ℝ) (i : ℕ) : 0 < ratio P.cost p i :=
-  div_pos (P.pos (scale_pos _)) (Real.rpow_pos_of_pos (scale_pos _) _)
-
-lemma coeff_le (G : Growth P p) (h : i ≤ j) :
-    coefficient P j ≤ surcharge p * P.cost (scale (i+1)) := by
+lemma coeff_le (G : Growth P p q) (h : i ≤ j) :
+    coefficient P j ≤ surcharge q * P.cost (scale (i+1)) := by
   have he : reach j ≤ (32*256*256) * scale (i+1) := by
     rw [reach_eq,size]
     exact mul_le_mul_of_nonneg_left (scale_anti (by omega)) (by norm_num)
@@ -46,13 +43,13 @@ lemma coeff_le (G : Growth P p) (h : i ≤ j) :
   exact mul_le_mul_of_nonneg_left
     ((P.mono (reach_pos j).le he).trans (P.growth (scale_pos _) (by norm_num))) (by positivity)
 
-variable (Q : Estimate μ ν p K) (G : Growth P p) (E : Envelope d m P)
+variable (Q : Estimate μ ν W K) (G : Growth P p q) (E : Envelope d m P)
 include Q G
 
 lemma bill (h : i ≤ j) {f : Test d} {b : ℝ} (hb : 0 ≤ b)
     (hf : vanishes f 4) (he : (∫ x, f x ^ 2) ≤ coefficient P j ^ 2 * b) :
     |delta μ ν ((averaging d).smooth (scale (i+1)) f)| ≤
-      K * surcharge p * (ratio P.cost p i * √b) := by
+      K * surcharge q * (ratio P.cost W i * √b) := by
   have hn := coeff_pos P j
   refine (Q.bound (scale_pos _) (scale_unit _) hf
     (by positivity : 0 ≤ coefficient P j * √b)
@@ -61,19 +58,19 @@ lemma bill (h : i ≤ j) {f : Test d} {b : ℝ} (hb : 0 ≤ b)
   have := Q.nn
   refine (mul_le_mul_of_nonneg_left (div_le_div_of_nonneg_right
     (mul_le_mul_of_nonneg_right (coeff_le G h) (Real.sqrt_nonneg b))
-    (by positivity : 0 ≤ scale (i+1)^p)) this).trans_eq ?_
+    (Q.pos hi).le) this).trans_eq ?_
   unfold ratio
   ring
 
 lemma comm_bill (hi : i ≤ j) (hn : j ≤ N+1) (hs : 0 < s) (hu : s ≤ 1) (hw : s ≤ width j) :
     |delta μ ν ((averaging d).smooth (scale (i+1)) ((averaging d).commutator E N j s))| ≤
-      K * surcharge p * (ratio P.cost p i * √(amount E p N j)) :=
+      K * surcharge q * (ratio P.cost W i * √(amount E p N j)) :=
   bill Q G hi (amount_nn ..) (comm_support E _ _ hs hu) (comm_norm E G hn hs hu hw)
 
 lemma centered_bill (hi : i ≤ N) :
     delta μ ν ((averaging d).smooth (scale (i+1)) ((averaging d).centered E N i)) ≤
-      K * surcharge p * (ratio P.cost p i * √(amount E p N i)) +
-      K * surcharge p * (ratio P.cost p i * √(amount E p N (i+1))) := by
+      K * surcharge q * (ratio P.cost W i * √(amount E p N i)) +
+      K * surcharge q * (ratio P.cost W i * √(amount E p N (i+1))) := by
   have ha := comm_bill Q G E (le_refl i) (hi.trans (Nat.le_succ N)) (scale_pos i)
     (scale_unit i) (by unfold width; linarith [scale_pos i])
   have hb := comm_bill Q G E (Nat.le_succ i) (Nat.succ_le_succ hi) (scale_pos (i+2))
@@ -118,7 +115,7 @@ lemma coarse_test :
 
 lemma coarse_bill :
     delta μ ν ((averaging d).smooth (scale 1) ((averaging d).smooth (scale 0) E.mid)) ≤
-      K * surcharge p * (ratio P.cost p 0 * √(volume.real (region d))) := by
+      K * surcharge q * (ratio P.cost W 0 * √(volume.real (region d))) := by
   obtain ⟨hs,_,he⟩ := coarse_test E
   exact (le_abs_self _).trans (bill Q G (i := 0) (j := 0) le_rfl measureReal_nonneg hs he)
 
