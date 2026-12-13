@@ -53,16 +53,19 @@ lemma area_sum (s : Finset RawTriple) (hx : 1 ≤ log X) (hY : 0 ≤ Y) (hS : S 
 def modest (X : ℝ) : Finset RawTriple :=
   (cube ⌊X⌋₊).filter fun u => (volume u:ℝ) ≤ X
 
+lemma harmonic_cutoff (hx : 1 ≤ X) :
+    ∑ n ∈ Icc 1 ⌊X⌋₊, (n:ℝ)⁻¹ ≤ 1+log X := by
+  have hp : (0:ℝ) < ⌊X⌋₊ := by exact_mod_cast Nat.floor_pos.mpr hx
+  have hh := harmonic_le_one_add_log ⌊X⌋₊
+  simp only [harmonic_eq_sum_Icc,Rat.cast_sum,Rat.cast_inv,Rat.cast_natCast] at hh
+  exact hh.trans (add_le_add_right (log_le_log hp (Nat.floor_le (zero_le_one.trans hx))) _)
+
 lemma modest_card (hx : 1 ≤ X) :
     (#(modest X):ℝ) ≤ X*(1+log X)^3 := by
   have hx₀ := zero_lt_one.trans_le hx
   let N := ⌊X⌋₊
   let f (n : ℕ) := (n:ℝ)⁻¹
-  have hp : (0:ℝ) < N := by exact_mod_cast Nat.floor_pos.mpr hx
-  have he : ∑ n ∈ Icc 1 N, f n ≤ 1 + log X := by
-    have hh := harmonic_le_one_add_log N
-    simp only [harmonic_eq_sum_Icc,Rat.cast_sum,Rat.cast_inv,Rat.cast_natCast] at hh
-    exact hh.trans (add_le_add_right (log_le_log hp (Nat.floor_le hx₀.le)) _)
+  have he : ∑ n ∈ Icc 1 N, f n ≤ 1 + log X := harmonic_cutoff hx
   have hn : 0 ≤ ∑ n ∈ Icc 1 N, f n := sum_nonneg fun _ _ => by unfold f; positivity
   calc
     _ = ∑ _u ∈ modest X, (1:ℝ) := by simp

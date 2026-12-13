@@ -1,3 +1,4 @@
+import TruthMines.AbcDensity.Critical
 import TruthMines.AbcDensity.Results
 import TruthMines.AbcDensity.SignedUpper
 
@@ -40,23 +41,23 @@ lemma log_count_limit (hl : ∀ r < R, ∀ᶠ X in atTop, estimate D r X < f X)
 
 /-- Sharp secondary term in Kane's individual-radical formulation. -/
 theorem mazur_limit (ha : 0 < a) (ha' : a ≤ 1) (hb : 0 < b) (hb' : b ≤ 1)
-    (hc : 0 < c) (hc' : c ≤ 1) (hd : 2 < a+b+c) :
+    (hc : 0 < c) (hc' : c ≤ 1) (hd : 2 ≤ a+b+c) :
     Tendsto (fun X : ℝ => log (((mazur a b c X).ncard:ℝ) / X^(a+b+c-1)) /
       √(log X / log (log X))) atTop
       (𝓝 (2*(√(2*(1-a)) + √(2*(1-b)) + √(2*(1-c))))) :=
   log_count_limit (f := fun X => ((mazur a b c X).ncard:ℝ))
     (D := a+b+c-1) (R := exponent a b c)
     (fun _ hr => mazur_lower ha ha' hb hb' hc hc' (by linarith) hr)
-    (fun _ hr => signed_bound (coverage_above (by linarith)) ha ha' hb hb' hc hc'
+    (fun _ hr => signed_bound (coverage (by linarith)) ha ha' hb hb' hc hc'
       (by linarith) hr)
 
 /-- Sharp secondary term for positive primitive triples with
 rad(abc) strictly less than c^t. -/
-theorem product_limit (ht : 2 < t) (ht' : t ≤ 3) :
+theorem product_limit (ht : 2 ≤ t) (ht' : t ≤ 3) :
     Tendsto (fun X : ℝ => log (((box t X).ncard:ℝ) / X^(t-1)) /
       √(log X / log (log X))) atTop (𝓝 (2*√(6*(3-t)))) :=
   log_count_limit (f := fun X => ((box t X).ncard:ℝ)) (D := t-1)
     (fun _ hr => product_lower (by linarith) ht' hr)
-    (fun _ hr => product_bound (coverage_above (by linarith)) (by linarith) ht' hr)
+    (fun _ hr => product_bound (coverage (by linarith)) (by linarith) ht' hr)
 
 end AbcDensity

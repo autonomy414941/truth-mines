@@ -25,9 +25,6 @@ def area (t : RawTriple) : ℝ := (t.1:ℝ) * t.2.1
 
 def slope (t : RawTriple) : ℝ := log t.1 - log t.2.1
 
-lemma volume_pos (ht : Admissible t) : 0 < volume t :=
-  mul_pos (mul_pos ht.1 ht.2.1) (sum_pos ht)
-
 lemma divides.gap (ht : Admissible t) (hu : Admissible u)
     (h : divides m t) (h' : divides m u) :
     volume m ∣ t.1 * u.2.1 - u.1 * t.2.1 := by

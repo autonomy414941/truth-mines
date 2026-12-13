@@ -24,12 +24,6 @@ lemma estimate_pos (D r : ℝ) (hx : 0 < X) : 0 < estimate D r X := by
   unfold estimate
   positivity
 
-lemma estimate_mono (D : ℝ) (hr : r ≤ s) (hx' : 0 < X) (hx : 1 < log X) :
-    estimate D r X ≤ estimate D s X := by
-  unfold estimate
-  have hp := scale_pos hx
-  gcongr
-
 lemma area_le (ht : Admissible t) (hx : (t.2.2:ℝ) ≤ X) :
     area t ≤ X^2 := by
   have hh := ht.2.2.1

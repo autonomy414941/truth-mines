@@ -56,14 +56,21 @@ lemma radical_split (ht : Admissible t) :
   rw [UniqueFactorizationMonoid.radical_mul (Nat.coprime_iff_isRelPrime.mp (ha.mul_left hb)),
     UniqueFactorizationMonoid.radical_mul (Nat.coprime_iff_isRelPrime.mp ht.2.2.2)]
 
+def radicals (u : RawTriple) : RawTriple :=
+  (ABC.radical u.1, ABC.radical u.2.1, ABC.radical u.2.2)
+
+lemma repeat_split (u : RawTriple) :
+    volume (repeats u) * volume (radicals u) = volume u := by
+  simp only [volume,repeats,radicals]
+  rw [show excess u.1 * excess u.2.1 * excess u.2.2 *
+      (ABC.radical u.1 * ABC.radical u.2.1 * ABC.radical u.2.2) =
+    excess u.1 * ABC.radical u.1 * (excess u.2.1 * ABC.radical u.2.1) *
+      (excess u.2.2 * ABC.radical u.2.2) by ring]
+  simp only [excess_radical]
+
 lemma repeats_volume (ht : Admissible t) : volume (repeats t) * rad t = volume t := by
   rw [radical_split ht]
-  unfold repeats volume
-  dsimp
-  calc
-    _ = excess t.1 * ABC.radical t.1 * (excess t.2.1 * ABC.radical t.2.1) *
-        (excess t.2.2 * ABC.radical t.2.2) := by ring
-    _ = _ := by simp only [excess_radical]
+  exact repeat_split t
 
 lemma area_volume (ht : Admissible t) :
     area t * (t.2.2:ℝ) = (volume (repeats t):ℝ) * rad t := by
