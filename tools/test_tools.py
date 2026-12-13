@@ -3781,10 +3781,11 @@ class CheckPriorArtTests(unittest.TestCase):
                 '<strong>The secondary coefficient of a regular Stanley sequence</strong><br>'
                 '<a href="https://arxiv.org/abs/1408.1940v1">arXiv:1408.1940</a> · Proof</td></tr></table>\n'
             ),
-            ("openai/math", "README.md"): (
-                "| Family | Subject |\n"
-                "|---|---|\n"
-                "| 087 | [Symmetric and general Mahler conjectures](reasoning_traces/mahler.pdf) |\n"
+            ("openai/math", "CONTENTS.md"): (
+                "<table><tbody><tr><td>\n\n"
+                '<a name="family-087"></a>**087. Mahler conjectures.** '
+                "Symmetric and general Mahler conjectures. ([Lean](lean/docs/087.md))\n\n"
+                "</td></tr></tbody></table>\n"
             ),
             ("jaakkokulhia/game-theory-pack", "README.md"): (
                 "# Game Theory Pack\n\n"
@@ -3859,7 +3860,7 @@ class CheckPriorArtTests(unittest.TestCase):
                 {
                     "https://github.com/kolinhuang0427/open-math-results/blob/main/targets/ferrero-2511.16335-conj1.8/COUNTEREXAMPLE.md",
                     "https://github.com/jaakkokulhia/game-theory-pack/tree/main/von_neumann",
-                    "https://github.com/openai/math/blob/main/reasoning_traces/mahler.pdf",
+                    "https://github.com/openai/math/blob/main/lean/docs/087.md",
                     "https://github.com/kolinhuang0427/open-conjectures/blob/main/README.md",
                     "https://github.com/LuminaBench/solved-conjectures/blob/main/solves/stanley-beta/paper.pdf",
                     "https://github.com/DanielZagaynov/lean-open-problems/blob/main/proofs/arxiv-2609.01562.lean",
@@ -3899,7 +3900,7 @@ class CheckPriorArtTests(unittest.TestCase):
             self.assertEqual(len(miner_fetches), len(prior_art.WATCHED_MINER_REPOS))
 
             def partial_fail_transport(method: str, url: str, headers: dict[str, str], timeout: int) -> prior_art.HttpResponse:
-                if "openai/math/main/README.md" in url:
+                if "openai/math/main/CONTENTS.md" in url:
                     return prior_art.HttpResponse(404, "missing")
                 if "kolinhuang0427/open-conjectures/main/README.md" in url:
                     raise RuntimeError("network error (URLError)")

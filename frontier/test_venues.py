@@ -2498,6 +2498,7 @@ class LiveMinersDriftFeedTests(unittest.TestCase):
         self.assertFalse(any(venues._is_self_github_repo(repo) for repo, _ in venues.WATCHED_MINER_REPOS))
 
         watched_map = dict(venues.WATCHED_MINER_REPOS)
+        self.assertEqual(watched_map["openai/math"], "CONTENTS.md")
         self.assertEqual(watched_map["ObuchiYuki/small-open-problems"], "README.md")
         self.assertEqual(watched_map["xennygrimmato/math"], "README.md")
         self.assertEqual(watched_map["mxym/math"], "README.en.md")
@@ -2508,6 +2509,29 @@ class LiveMinersDriftFeedTests(unittest.TestCase):
         self.assertEqual(watched_map["Argus-AiTeam/argus-mathematics"], "open-problems/README.md")
         self.assertEqual(watched_map["1337isnot1337/solved-conjectures"], "CONTENTS.md")
         self.assertEqual(watched_map["elder-plinius/V3R1T4S"], "TROPHY_CASE.md")
+
+        openai_contents_md = (
+            "<table><tbody><tr><td>\n\n"
+            '<a name="family-382"></a>**382. Arithmetic tensor geometry, periods and transcendence.** '
+            "Proves Schanuel's conjecture over C and its p-adic analogue. ([Lean](lean/docs/382.md))\n\n"
+            "</td></tr></tbody><tbody><tr><td>\n\n"
+            "&emsp;[Schanuel's conjecture](preprints/Schanuels-conjecture-December-11-2026/paper.pdf)\n\n"
+            "We prove Schanuel's conjecture.\n\n"
+            "</td></tr></tbody></table>\n"
+        )
+        openai_entries = venues.parse_live_miner_index(openai_contents_md, "openai/math", "CONTENTS.md")
+        openai_urls = {entry["url"] for entry in openai_entries}
+        self.assertIn(
+            "https://github.com/openai/math/blob/main/lean/docs/382.md",
+            openai_urls,
+        )
+        self.assertIn(
+            "https://github.com/openai/math/blob/main/preprints/Schanuels-conjecture-December-11-2026/paper.pdf",
+            openai_urls,
+        )
+        self.assertTrue(
+            any("Schanuel's conjecture" in entry["text"] for entry in openai_entries)
+        )
 
         nested_md = "| # | Result |\n|---|---|\n| 1 | [Alon-Jaeger-Tarsi Conjecture in dim 8](3059/) |\n"
         nested_entries = venues.parse_live_miner_index(

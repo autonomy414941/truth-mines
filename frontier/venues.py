@@ -108,7 +108,7 @@ WATCHED_MINER_REPOS: tuple[tuple[str, str], ...] = (
     ("kolinhuang0427/open-math-results", "README.md"),
     ("kolinhuang0427/open-conjectures", "README.md"),
     ("LuminaBench/solved-conjectures", "README.md"),
-    ("openai/math", "README.md"),
+    ("openai/math", "CONTENTS.md"),
     ("jaakkokulhia/game-theory-pack", "README.md"),
     ("DanielZagaynov/lean-open-problems", "README.md"),
     ("ObuchiYuki/small-open-problems", "README.md"),

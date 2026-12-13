@@ -1346,7 +1346,7 @@ class UnifiedProblemsAndDriftTests(unittest.TestCase):
                     "checked_at": "2026-12-06T00:50:00Z",
                 }
             ],
-            error="openai/math/README.md HTTP 503",
+            error="openai/math/CONTENTS.md HTTP 503",
             fetched_at="2026-12-06T00:50:00Z",
             complete=False,
         )
