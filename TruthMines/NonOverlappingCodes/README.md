@@ -1,7 +1,7 @@
 # Non-Overlapping Codes (`TruthMines.NonOverlappingCodes`)
 
 Pure-kernel Lean 4 formalization of advances on **non-overlapping (cross-bifix-free) codes**
-over finite alphabets (`math.IT` / `math.CO`), organized into four main themes (`5` settled
+over finite alphabets (`math.IT` / `math.CO`), organized into five main themes (`6` settled
 `@[open_question]` records in `Questions.lean`):
 
 1. **Exact Least Alphabet Threshold $q_0(n)$ for Blackburn's Conjecture (Chee Open Problem 1)**:
@@ -44,7 +44,36 @@ over finite alphabets (`math.IT` / `math.CO`), organized into four main themes (
      for all $n \ge 6$ (`card_exceptionalAlphabets_bounds`), establishing
      $\frac{1}{8} n^2 + O(n) \le |\mathcal{E}_n| \le \frac{7}{24} n^2 + O(n)$.
 
-3. **Complete All-Alphabet Classifications of $S_7(q)$, $S_8(q)$, $S_9(q)$, and $S_{10}(q)$
+3. **Exact Asymptotic Exceptional Alphabet Density $\lim_{n \to \infty} |\mathcal{E}_n| / n^2 = 1 / 6$
+   (Settling `CheeExceptionalAlphabetDensityQuestion`)**:
+   Resolves the asymptotic density question for Chee's Open Problem 2
+   (`MultiWordShiftLowerBound.lean`, `ExceptionalDensity.lean`) by sharpening both the lower and
+   upper sub-threshold phase boundaries inside each period $[(b - 1)(n - 1),\, b(n - 1) - 1]$ to the
+   parabolic transition $(b - 1)(n - 1) + \sqrt{2 b n}$:
+   - **Wide multi-word-shift exceptional bands**: shifting
+     $k = \bigl\lfloor (b(n - 1) - q)(q - b) / n \bigr\rfloor$ length-$2$ words (`multiWordShiftProfile`)
+     and bounding the recurrence $r_i = a r_{i - 1} + k r_{i - 2}$ via a pure-rational Binet lower bound
+     proves $S_n(q) > B_n(q)$ for every $n \ge 6$, $\lfloor \sqrt{n} \rfloor + 2 \le b \le \lfloor n / 2 \rfloor - 1$,
+     and $(b - 1)(n - 1) + \lfloor \sqrt{2 b n} \rfloor + 3 \lfloor \sqrt{n} \rfloor \le q \le b(n - 1) - 1$
+     (`maxNonOverlappingCard_gt_blackburnBound_of_sqrtBand`).
+   - **Extended sub-threshold Blackburn plateaus**: a three-regime partition-profile upper bound
+     (skewed excess for $r_1 \le b - 1$, negative-definite multi-level `cumS`/`cumT` quadratic form
+     collapse for $r_1 = b$, and parameterized overlap-free root-tail bound at $\lambda = (q - b - 1) / q$
+     for $b + 1 \le r_1 \le l_1$) proves $q < q_0(n)$ and $S_n(q) = B_n(q)$ whenever $n \ge 6$,
+     $4 \lfloor \sqrt{n} \rfloor + 12 \le b \le \lfloor n / 2 \rfloor - 1$, $(b - 1)(n - 1) \le q$, and
+     $q + 3 \lfloor \sqrt{n \lfloor \sqrt{n} \rfloor + 1} \rfloor + 6 \le (b - 1)(n - 1) + \lfloor \sqrt{2 b n} \rfloor$
+     (`maxNonOverlappingCard_eq_blackburnBound_of_sqrtPlateau`).
+   - **Explicit two-sided $n^2 / 6$ bounds and exact $1 / 6$ limit**: pure-$\mathbb{N}$ Fubini lattice
+     summation of $\sum_{b = 1}^{\lfloor n / 2 \rfloor - 1} \lfloor \sqrt{2 b n} \rfloor$
+     (`three_mul_sum_sqrt_bounds`) yields
+     $$\frac{n^2}{6} - 5 n \bigl(\lfloor \sqrt{n} \rfloor + 1\bigr)
+       \;\le\; |\mathcal{E}_n|
+       \;\le\; \frac{n^2}{6} + 9 n \bigl(\lfloor \sqrt{n \lfloor \sqrt{n} \rfloor + 1} \rfloor + 1\bigr)$$
+     for all $n \ge 6$ (`card_exceptionalAlphabets_sixth_bounds`), whence
+     $\lim_{n \to \infty} |\mathcal{E}_n| / n^2 = 1 / 6$ (`tendsto_exceptionalAlphabets_density`,
+     `cheeExceptionalAlphabetDensityQuestion_proved`).
+
+4. **Complete All-Alphabet Classifications of $S_7(q)$, $S_8(q)$, $S_9(q)$, and $S_{10}(q)$
    (Chee Open Problem 2 for $n \le 10$)**:
    Determines $S_n(q)$ for every alphabet size $q \ge 2$ at $n \in \{7, 8, 9, 10\}$
    (`maxNonOverlappingCard_7_eq`, `maxNonOverlappingCard_8_eq`, `maxNonOverlappingCard_9_eq`,
@@ -76,7 +105,7 @@ over finite alphabets (`math.IT` / `math.CO`), organized into four main themes (
    (*"determine all pairs $(q, n)$ with $S_n(q) > B_n(q)$"*) without establishing general
    sub-threshold bands/plateaus or all-$q$ classifications for $n = 9, 10$.
 
-4. **Boundary-Aware $K = 3$ Dyadic Tail Bound and Six Improved Binary Upper Bounds ($30 \le n \le 35$)**:
+5. **Boundary-Aware $K = 3$ Dyadic Tail Bound and Six Improved Binary Upper Bounds ($30 \le n \le 35$)**:
    Establishes the $K = 3$ boundary-aware dyadic tail lower bound
    $$T(\rho) \ge \frac{19}{32}\,\rho\,(m \rho^n - b) \qquad (n \ge 10,\ \rho \ge 1/2)$$
    (`tail_ge_nineteen_thirtyseconds`), sharpening Lemma 11 of Simon R. Blackburn (*"An upper bound
@@ -119,6 +148,16 @@ over finite alphabets (`math.IT` / `math.CO`), organized into four main themes (
   `maxNonOverlappingCard_gt_blackburnBound_of_band`,
   `maxNonOverlappingCard_eq_blackburnBound_of_plateau`,
   `card_exceptionalAlphabets_bounds`).
+- `MultiWordShiftLowerBound.lean`: Multi-word level-2 shift construction (`multiWordShiftProfile`),
+  rational Binet lower bound (`multiWordShiftR_ge_rat_pow`), two-sided Bernoulli unimodality of
+  `blackburnBound`, and wide parabolic sub-threshold exceptional bands
+  (`maxNonOverlappingCard_gt_blackburnBound_of_sqrtBand`).
+- `ExceptionalDensity.lean`: Three-regime extended sub-threshold Blackburn plateaus
+  (`maxNonOverlappingCard_eq_blackburnBound_of_sqrtPlateau`), pure-`ℕ` Fubini lattice summation of
+  $\sum_{b = 1}^{\lfloor n / 2 \rfloor - 1} \lfloor \sqrt{2 b n} \rfloor$ (`three_mul_sum_sqrt_bounds`),
+  explicit two-sided $n^2 / 6$ bounds (`card_exceptionalAlphabets_sixth_bounds`), and exact
+  asymptotic limit $\lim_{n \to \infty} |\mathcal{E}_n| / n^2 = 1 / 6$
+  (`tendsto_exceptionalAlphabets_density`).
 - `HalfHorizonDuality.lean`: Supporting half-horizon bilinear duality infrastructure
   (`halfHorizon_duality_identity`, `profile_size_le_halfHorizonDP`) and shared concave-quadratic
   maximizer (`evalQuadInt`, `maxQuadRange`, `le_maxQuadRange`) for `n = 9, 10`.
@@ -128,8 +167,9 @@ over finite alphabets (`math.IT` / `math.CO`), organized into four main themes (
 - `Length10Classifications.lean`: Separable 1D-quadratic slope-cancelled 3D bisection verifier and
   complete all-alphabet classification of $S_{10}(q)$ (`maxNonOverlappingCard_10_eq`,
   `maxNonOverlappingCard_10_gt_blackburnBound_iff`, `exceptionalAlphabets_10_eq`).
-- `Questions.lean`: `@[open_question]` records for the five settled theorems and three open frontier
-  questions on $|\mathcal{E}_n| / n^2$, $S_{30}(2)$, and the scaled binary asymptotic constant.
+- `Questions.lean`: `@[open_question]` records for the six settled theorems (including
+  `cheeExceptionalAlphabetDensityQuestion_proved`) and two remaining open frontier questions on
+  $S_{30}(2)$ and the scaled binary asymptotic constant.
 
 ## References
 

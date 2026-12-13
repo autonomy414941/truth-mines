@@ -6,12 +6,13 @@ import TruthMines.Frontier
 import TruthMines.NonOverlappingCodes.SmallLengthClassifications
 import TruthMines.NonOverlappingCodes.BinaryUpperBounds
 import TruthMines.NonOverlappingCodes.Length10Classifications
+import TruthMines.NonOverlappingCodes.ExceptionalDensity
 
 /-!
 # Settled Theorems and Open Frontier Questions for Non-Overlapping Codes
 
-Records the five main machine-checked advances of `TruthMines.NonOverlappingCodes` together
-with three open frontier questions on non-overlapping codes:
+Records the six main machine-checked advances of `TruthMines.NonOverlappingCodes` together
+with two open frontier questions on non-overlapping codes:
 
 * `CheeExactBlackburnAlphabetThreshold` (settled): exact determination of the least alphabet
   threshold `q_0(n)` for Blackburn's conjecture on non-overlapping codes for every `n ≥ 2`
@@ -23,6 +24,11 @@ with three open frontier questions on non-overlapping codes:
   `⌊n/2⌋ - 2` explicit disjoint sub-threshold Blackburn-optimal plateaus where `q < q_0(n)` yet
   `S_n(q) = B_n(q)`, and the two-sided quadratic sandwich
   `n^2 / 8 + O(n) ≤ |ℰ_n| ≤ 7 n^2 / 24 + O(n)`.
+* `CheeExceptionalAlphabetDensityQuestion` (settled): exact determination of the asymptotic
+  quadratic density `lim_{n → ∞} |ℰ_n| / n^2 = 1 / 6` of Chee's Open Problem 2 exceptional
+  alphabet set (`MultiWordShiftLowerBound.lean`, `ExceptionalDensity.lean`), establishing the
+  explicit non-asymptotic bounds
+  `n^2 / 6 - 5 n (⌊√n⌋ + 1) ≤ |ℰ_n| ≤ n^2 / 6 + 9 n (⌊√(n ⌊√n⌋ + 1)⌋ + 1)` for all `n ≥ 6`.
 * `CheeLength7And8AllAlphabetClassification` (settled): exact formula for `S_7(q)` and `S_8(q)`
   for every alphabet size `q ≥ 2` and complete characterization of the exceptional sets
   `{2, 3, 4, 5, 10, 11}` (`n = 7`) and `{2, 3, 4, 5, 6, 12, 13, 20}` (`n = 8`).
@@ -36,9 +42,6 @@ with three open frontier questions on non-overlapping codes:
   `S_{32}(2) ≤ 40,785,147`, `S_{33}(2) ≤ 79,061,627`, `S_{34}(2) ≤ 153,405,402`, and
   `S_{35}(2) ≤ 297,921,980` via the boundary-aware `K = 3` dyadic tail bound
   `T(ρ) ≥ (19/32) ρ (m ρ^n - b)`.
-* `CheeExceptionalAlphabetDensityQuestion` (open): whether the quadratic density
-  `lim_{n → ∞} |ℰ_n| / n^2` of Chee's Open Problem 2 exceptional set exists (the proved bounds
-  already force any limit into `[1/8, 7/24]`).
 * `BinaryNonOverlapping30ExactQuestion` (open): whether the Stanovnik–Moškon–Mraz construction
   of size `7,555,935` is optimal at the smallest unsettled binary block length `n = 30`.
 * `BinaryNonOverlappingScaledLimitQuestion` (open): Blackburn's question (`arXiv:2611.21913`)
@@ -168,10 +171,10 @@ theorem binaryNonOverlappingLength30To35UpperBounds_proved :
    maxBinaryNonOverlapping_35_le⟩
 
 /-- **Asymptotic Quadratic Density of Exceptional Alphabets for Blackburn's Conjecture**
-(Chee Open Problem 2, `arXiv:2611.28776`, Section IV): `card_exceptionalAlphabets_bounds` implies
-`1/8 ≤ liminf |ℰ_n| / n^2` and `limsup |ℰ_n| / n^2 ≤ 7/24`, so any limit is already forced
-into `[1/8, 7/24]`; thus the open question is simply whether the limit `lim_{n → ∞} |ℰ_n| / n^2`
-exists. -/
+(Chee Open Problem 2, `arXiv:2611.28776`, Section IV): settled with exact limit
+`lim_{n → ∞} |ℰ_n| / n^2 = 1 / 6` (`tendsto_exceptionalAlphabets_density`), via wide multi-word
+level-2 shift exceptional bands (`MultiWordShiftLowerBound.lean`) and extended sub-threshold
+Blackburn plateaus (`ExceptionalDensity.lean`). -/
 @[open_question, search_keys "non-overlapping codes" "Blackburn's conjecture"
   "Yeow Meng Chee" "2611.28776" "Open Problem 2" "exceptional alphabet density"]
 def CheeExceptionalAlphabetDensityQuestion : Prop :=
@@ -179,6 +182,10 @@ def CheeExceptionalAlphabetDensityQuestion : Prop :=
     Filter.Tendsto
       (fun n : ℕ => ((exceptionalAlphabets n).card : ℝ) / (n : ℝ) ^ 2)
       Filter.atTop (nhds c)
+
+theorem cheeExceptionalAlphabetDensityQuestion_proved :
+    CheeExceptionalAlphabetDensityQuestion :=
+  ⟨(1 : ℝ) / 6, tendsto_exceptionalAlphabets_density⟩
 
 /-- **Exact Maximum Size of a Binary Non-Overlapping Code of Length `30`**:
 Stanovnik, Moškon, and Mraz (2024) determined `S_n(2)` exactly for all `n ≤ 29` and constructed
