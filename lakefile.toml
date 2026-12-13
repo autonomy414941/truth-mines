@@ -18,3 +18,8 @@ subDir = "lean"
 [[lean_lib]]
 name = "TruthMines"
 globs = ["TruthMines.+"]
+
+# Apache-2.0 companion, trimmed to imports of the arithmetic tensor proofs.
+[[lean_lib]]
+name = "OAI"
+globs = ["OAI.+"]
