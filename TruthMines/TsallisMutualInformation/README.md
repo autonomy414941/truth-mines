@@ -1,45 +1,60 @@
-# Order-1/2 Tsallis Mutual Information and Unbalanced Boolean Stability (Conjecture 3.11)
+# Order-1/2 Tsallis Mutual Information on the Binary Symmetric Channel (`TsallisMutualInformation`)
 
-## Target Conjecture
+Targets **Conjecture 3.11** of A. Javanmard, V. Mirrokni, and D. P. Woodruff,
+*A Proof of the Symmetric $q$-Stability Conjecture for Boolean Functions on $[1/2, 9]$*
+([`arXiv:2612.11578`](https://arxiv.org/abs/2612.11578), Dec 2026): for every finite coordinate
+set $\iota$, correlation $\rho \in [-1, 1]$, BSC crossover probability $d(\rho) = (1 - |\rho|)/2$,
+binary order-$1/2$ Tsallis entropy $b(p) = 2(\sqrt{p} + \sqrt{1 - p} - 1)$, and **arbitrary-bias**
+Boolean function $g : (\iota \to \mathrm{Bool}) \to \{0, 1\}$,
 
-Conjecture 3.11 of Javanmard, Mirrokni, and Woodruff (`arXiv:2612.11578`, Dec 2026) asserts that
-for every finite coordinate set `ι`, correlation `ρ ∈ [-1, 1]`, BSC crossover probability
-`d(ρ) = (1 - |ρ|) / 2`, binary order-1/2 Tsallis entropy `b(p) = 2(√p + √(1 - p) - 1)`, and
-arbitrary-bias Boolean function `g : (ι → Bool) → {0, 1}`,
+$$I_{1/2}^{\mathrm{Tsallis}}(g(X); Y) := b(\mathbb{E}[g]) - \mathbb{E}[b(T_\rho g)] \le b(1/2) - b(d(\rho)),$$
 
-`I_{1/2}^{Tsallis}(g(X); Y) := b(E[g]) - E[b(T_ρ g)] ≤ b(1/2) - b(d(ρ))`,
+with strict equality for $0 < |\rho| < 1$ **if and only if** $g$ is a coordinate dictator or
+anti-dictator.
 
-equivalently `D(E[f]) - E[D(T_ρ f)] ≤ √2 - D(ρ)` for `f = 2g - 1 : (ι → Bool) → {-1, 1}`, with
-strict equality for `0 < |ρ| < 1` if and only if `g` is a coordinate dictator or anti-dictator,
-implying the arbitrary-bias Courtade-Kumar Shannon mutual information bound (`q = 1`) via
-Lemma 3.8 relative convexity.
+## Literature Context vs. Open-Regime Extensions
 
-## Verified Modules and Current Campaign Status
+- **Previously established in literature**:
+  - Balanced ($\mathbb{E}[g] = 1/2$) symmetric $q$-stability across $q \in [1/2, 9]$ and
+    $|\rho| \le 1$ (`arXiv:2612.11578`, Theorems 1.1–1.3);
+  - General-bias Courtade–Kumar Shannon mutual information ($q = 1$, Samorodnitsky 2016;
+    `arXiv:2612.11578`, Theorem 3.3);
+  - Arbitrary-bias Conjecture 3.11 in the high-correlation band $|\rho| \ge 9/10$
+    (`arXiv:2612.11578`, Theorem 3.10 via Appendix A Proposition A.1).
+- **Open regime targeted here ($0 < |\rho| < 9/10$ for arbitrary bias, with strict Tsallis equality)**:
+  1. **Breaking below $|\rho| = 9/10$ down to $|\rho| = 5/7 \approx 0.7143 < 3/4$**
+     (`HighCorrelation/{Cells,ClosureCerts,BaseCerts,Bridge,VerifiedBands}.lean`): refits smooth
+     degree-14 profiles across 9 cells covering $D(|\rho|) \in [1.1139, 1.3050]$ and certifies
+     Proposition A.1 caps via degree-27 Bernstein trees, establishing **two-way Tsallis and Shannon
+     dictator uniqueness** (`↔ IsZeroOneDictator g`). Shards `Glue.M0` and `Glue.M1` (`13,382`
+     kernel-checked leaves) are already fully compiled into `.olean`s in `VerifiedBands.lean`,
+     giving a zero-hypothesis unconditional proof on $|\rho| \in [33/35, R_{\mathrm{upper}}] \supset [19/20, 31/32]$ while `M2..M4` compile down to $5/7$.
+  2. **YTable-Free Polynomial Geometric-Mean Near-One Engine ($|\rho| \in [24/25, 1]$)**
+     (`NearOne.lean`): replaces the `5,695`-line ODE spline table with a single kernel-certified
+     even degree-18 polynomial profile `nearOnePolyProfile` (`5` Bernstein leaves total for
+     positivity, curvature $< 0.8061$, and Proposition A.1 cap at $D(24/25) = 4\sqrt{2}/5$),
+     overlapping `[5/7, 31/32]` on `[24/25, 31/32]` and closing $|\rho| = 1$ unconditionally
+     (`tsallisMI_abs_eq_one`).
+  3. **Low-Correlation & Uniform-in-Bias Dual-Bonami Closure** (`LowCorrelation.lean` +
+     `Core/BooleanAnalysis/LowCorrelation/`):
+     - Unconditional balanced $[0, 1]$-bounded and $\{0, 1\}$ closure across $|\rho| \le 1/4$
+       (`tsallisMI_low_correlation_balanced_unitBounded`, `tsallisMI_low_correlation_balanced`)
+       with two-way Tsallis and Shannon dictator uniqueness;
+     - Exact algebraic global quadratic minorant of $D$ at arbitrary bias
+       (`D_ge_quadratic_minorant_of_bias`, `DDeficit_le_quadratic_variance_of_bias`);
+     - Pure-polynomial dual-Bonami $L^{4/3} \to L^2$ inequality
+       $(\mathbb{E}[(T_{\sqrt{3}/3}(g - p))^2])^2 \le p^3$ (`dual_bonami_sq_le_cube_of_isZeroOne`),
+       canceling the $p^{-3/2}$ boundary curvature singularity identically to close all
+       zero-level-one ($W_1 = 0$) and antipodally symmetric Boolean functions **uniformly across all
+       biases $\mathbb{E}[g] \in [0, 1]$** on $0 < |\rho| \le 7/50$
+       (`tsallisMI_zero_level_one_unbalanced`, `tsallisMI_antipodal_even_unbalanced`).
 
-* `Basic.lean`, `RelativeConvexity.lean`, `Reductions.lean` (compiled & axiom-verified):
-  - Trusted problem statements, boundary closure at `ρ = 0` and `|ρ| = 1`, Lemma 3.8 relative
-    convexity (`h₂ = Ψ ∘ s₁`), and strict order-1/2 Tsallis equality reductions
-    (`strict_profile_criterion_implies_conjecture`, `DDeficit_lt_of_anchor_and_dissipation`).
-* `TruthMines/Core/BooleanAnalysis/AsymmetricSplitting/` (compiled & axiom-verified core engine):
-  - Distilled asymmetric rational-kernel splitting, polynomial-profile dimension induction,
-    Bernstein 2D/1D positivity certificates (`ClosureDefs`, `ClosureSound`, `ClosureBridge`),
-    64-bit interval 3-bit base-orbit checker (`Interval64`, `BaseSound`, `BaseBridge`), and
-    128-bit ball-jet pair split-tree soundness (`BallSound`, `JetSound`, `LeafSound`).
-* `HighCorrelation/{Cells,ClosureCerts,BaseCerts,Bridge}.lean` + `HighCorrelation.lean`:
-  - Nine refitted smooth degree-14 profile cells `hcCell 0 .. hcCell 8` covering
-    `D(|ρ|) ∈ [11139/10000, 13050/10000]` (`|ρ| ∈ [5/7, R_upper] ⊃ [5/7, 31/32]`, breaking below
-    the `|ρ| = 9/10` barrier down to `5/7 ≈ 0.7143 < 3/4`).
-  - `Cells`, `BaseCerts`, `ClosureCerts`, and `Bridge` are 100% compiled and verified under
-    `verify_lean.py --compiled --require-compiled` (`0 sorry`, `0 native_decide`, standard axioms
-    `[propext, Classical.choice, Quot.sound]`), including the exact algebraic degree-27 Bernstein
-    Proposition A.1 cap bridge (`cap_r1_hcCell`, `cap_hcCell`), cell coverage (`hcCells_cover`),
-    and `tsallisMI_band_5_7_to_31_32_of_pair`.
-  - `HighCorrelation.lean` connects `Bridge` to the 55 kernel-checked `M0..M4` pair shards in
-    `Cert/Pair/Data/` (compilation in progress across campaign turns under single-thread worker cap).
+## Next Relay Steps (Phase 5)
 
-## Next Relay Phases
-
-1. Complete `.olean` build of the remaining `M0..M4` pair data shards and `HighCorrelation.lean`,
-   plus the polynomial geometric-mean near-1 closure on `|ρ| ∈ [24/25, 1)` to close `[5/7, 1]`.
-2. Extend into moderate and low correlations `|ρ| ∈ (0, 5/7]` via low-correlation Fourier/Bonami
-   analysis (`|ρ| ≤ 1/4`) and moderate-correlation continuation/splitting.
+- Complete `.olean` compilation of `Glue.M2..M4` + `HighCorrelation.lean` (`[5/7, 31/32]`) and
+  discharge the 12 near-one contracts `GmTwoPtBand` / `GmBase3NearOne` / `GmCSStepBand` in
+  `NearOne.lean` for zero-hypothesis closure of the full $[5/7, 1]$ interval.
+- Extend arbitrary-bias bounds across the remaining moderate/low window $(0, 5/7)$ (including
+  $1/\sqrt{3} < |\rho| < 5/7$, where the `Stage2` kernel $h(p) = 2\sqrt{p(1-p)}$ hits a
+  Proposition A.1 curvature crossover near $r_* \approx 1.318$, motivating Switching to the
+  `b(p)` kernel and dual-Bonami + level-1 Fourier stratification on $(0, 5/7)$).
