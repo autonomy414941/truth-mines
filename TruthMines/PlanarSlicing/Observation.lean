@@ -31,7 +31,7 @@ def penalty (h : ℝ) (g : ℂ → ℝ) (z : ℂ) (x : Disk) :=
 def regularized (h : ℝ) (g : ℂ → ℝ) (x : Disk) :=
   ∫ y, g y * log (shift h ((x:ℂ)-y)) ∂patch
 
-private lemma pullback {f : ℂ → ℝ → ℝ} (hf : Continuous (Function.uncurry f)) :
+lemma pullback {f : ℂ → ℝ → ℝ} (hf : Continuous (Function.uncurry f)) :
     Continuous (fun p : ℂ × Disk => f p.1 ⟪(p.2:ℂ),p.1⟫) :=
   hf.comp (show Continuous (fun p : ℂ × Disk => (p.1, ⟪(p.2:ℂ),p.1⟫)) by fun_prop)
 
@@ -43,13 +43,13 @@ lemma penalty_continuous (hh : 0 < h) (hg : Bounded g) :
     Continuous (Function.uncurry (penalty h g)) :=
   (pullback (field_continuous hh hg)).pow 2
 
-private lemma segment_continuous {f : ℂ → ℝ → ℝ} (hf : Continuous (Function.uncurry f))
+lemma segment_continuous {f : ℂ → ℝ → ℝ} (hf : Continuous (Function.uncurry f))
     (z : ℂ) : Continuous (fun t : Segment => f z t) :=
   hf.comp (show Continuous (fun x : Segment => (z,(x:ℝ))) by fun_prop)
 
 variable (μ ν : Measure Disk) [IsProbabilityMeasure μ] [IsProbabilityMeasure ν]
 
-private lemma section_int {f : ℂ → Disk → ℝ} (hf : Continuous (Function.uncurry f))
+lemma section_int {f : ℂ → Disk → ℝ} (hf : Continuous (Function.uncurry f))
     (z : ℂ) : Integrable (f z) ν := by
   apply disk_int
   exact hf.comp (show Continuous (fun x : Disk => (z,x)) by fun_prop)
@@ -64,7 +64,7 @@ lemma observed_test (hh : 0 < h) (hg : Bounded g) (hz : ‖z‖ = 1) :
     right := ⟨fun v => (-h * profile h g z v - h^2 * field h g z v ^ 2) / lineCost,
       by fun_prop⟩
     feasible := fun u v => by
-      simp only [ContinuousMap.coe_mk]
+      simp only [ContinuousMap.coe_mk, quadratic]
       rw [← add_div, div_le_iff₀ lineCost_pos, Subtype.dist_eq, Real.dist_eq, sq_abs]
       linarith only [line_test hh hg hz u v] }
   have hi : Integrable (observed h g z) ν :=

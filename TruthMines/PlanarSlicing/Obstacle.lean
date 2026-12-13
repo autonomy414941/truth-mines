@@ -68,7 +68,7 @@ theorem obstacle_of_pair (p : Potentials Disk) :
   split
   next hy =>
     have H := p.feasible x ⟨y,hy⟩
-    rw [Subtype.dist_eq, dist_eq_norm] at H
+    simp only [Subtype.dist_eq, dist_eq_norm, quadratic] at H
     rw [← sub_le_iff_le_add', le_min_iff]
     exact ⟨by linarith [hb x, sq_nonneg ‖(x:ℂ)-y‖], by linarith only [H]⟩
   next =>

@@ -30,8 +30,9 @@ lemma remainderCost_pos : 0 < remainderCost := by
   unfold remainderCost fieldCost
   positivity
 
-lemma payoff_estimate (hh : 0 < h) (h1 : h ≤ 1) (p : Potentials Disk) :
-    h * mass * payoff μ ν id p ≤ lineCost * sliced μ ν + h^2 * remainderCost := by
+lemma payoff_approximation (hh : 0 < h) (h1 : h ≤ 1) (p : Potentials Disk) :
+    ∃ g : ℂ → ℝ, Bounded g ∧ mass * payoff μ ν id p ≤
+      ((∫ x, regularized h g x ∂μ) - ∫ x, regularized h g x ∂ν) + 2*h*errorCost := by
   obtain ⟨c,b,hb⟩ := sandwich p
   let g := b.density h
   let u := regularized h g
@@ -52,10 +53,16 @@ lemma payoff_estimate (hh : 0 < h) (h1 : h ≤ 1) (p : Potentials Disk) :
     integral_const, probReal_univ, one_smul] at H
   rw [integral_const_mul, integral_add' hj.neg (integrable_const _),
     integral_neg', integral_const, probReal_univ, one_smul] at G
-  have I : h * ((∫ x, u x ∂μ) - ∫ x, u x ∂ν) ≤
-      lineCost * sliced μ ν + h^2 * fieldCost := regularized_estimate μ ν hh hg
-  simp only [payoff, id_eq, remainderCost]
-  linarith only [I, mul_le_mul_of_nonneg_left (add_le_add H G) hh.le]
+  refine ⟨g, hg, ?_⟩
+  change mass * ((∫ x, p.left x ∂μ) + ∫ x, p.right x ∂ν) ≤
+    ((∫ x, u x ∂μ) - ∫ x, u x ∂ν) + 2*h*errorCost
+  linarith only [H,G]
+
+lemma payoff_estimate (hh : 0 < h) (h1 : h ≤ 1) (p : Potentials Disk) :
+    h * mass * payoff μ ν id p ≤ lineCost * sliced μ ν + h^2 * remainderCost := by
+  obtain ⟨g,hg,H⟩ := payoff_approximation μ ν hh h1 p
+  unfold remainderCost
+  linarith only [regularized_estimate μ ν hh hg, mul_le_mul_of_nonneg_left H hh.le]
 
 theorem comparison (hh : 0 < h) (h1 : h ≤ 1) :
     h * mass * full μ ν ≤ lineCost * sliced μ ν + h^2 * remainderCost := by

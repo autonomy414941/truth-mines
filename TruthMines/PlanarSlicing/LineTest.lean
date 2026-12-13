@@ -53,9 +53,9 @@ def lineCost := 1 + 4*(π*10)
 
 lemma lineCost_pos : 0 < lineCost := by unfold lineCost; positivity
 
-theorem line_test (hh : 0 < h) (hg : Bounded g) (hz : ‖z‖ = 1) (u v : ℝ) :
-    h * (profile h g z u - profile h g z v) ≤
-      lineCost * (u-v)^2 + h^2 * (field h g z v)^2 := by
+lemma line_remainder (hh : 0 < h) (hg : Bounded g) (hz : ‖z‖ = 1) (u v : ℝ) :
+    h * (profile h g z u - profile h g z v - (u-v) * field h g z v) ≤
+      4 * (π * 10) * (u-v)^2 := by
   have hc := ridge_continuous hh
   have hs := slope_continuous hh
   have hm := hg.continuous
@@ -92,6 +92,12 @@ theorem line_test (hh : 0 < h) (hg : Bounded g) (hz : ‖z‖ = 1) (u v : ℝ) :
     (add_le_add (poisson_line hh hz u) (poisson_line hh hz v))
     (show 0 ≤ 2*(u-v)^2 by positivity)
   have h3 := h1.trans h2
+  linarith only [h3]
+
+theorem line_test (hh : 0 < h) (hg : Bounded g) (hz : ‖z‖ = 1) (u v : ℝ) :
+    h * (profile h g z u - profile h g z v) ≤
+      lineCost * (u-v)^2 + h^2 * (field h g z v)^2 := by
+  have h3 := line_remainder hh hg hz u v
   unfold lineCost
   nlinarith only [h3, sq_nonneg ((u-v)-h*field h g z v),
     sq_nonneg (u-v), sq_nonneg (h*field h g z v)]

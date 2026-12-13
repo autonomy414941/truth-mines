@@ -80,7 +80,7 @@ private lemma replace_slopes (hh : 0 < h) (hg : Bounded g) (x : ℂ) :
   refine integral_congr_ae (ae_of_all _ fun p => ?_)
   simp only [f, k, mul_mul_mul_comm (g p.1) _ (g p.2), integral_const_mul, square_identity hh]
 
-private lemma partner_bound (hh : 0 < h) (hg : Bounded g) (hz : ‖z‖ = 1) (x : ℂ) :
+lemma partner_bound (hh : 0 < h) (hg : Bounded g) (hz : ‖z‖ = 1) (x : ℂ) :
     |∫ y, g y * partner h (x-y) z ∂patch| ≤ 2 * (π * 10) := by
   have hi : Integrable (fun y => poisson h (⟪x,z⟫-⟪y,z⟫)) patch := by
     apply Integrable.of_bound (by unfold poisson; apply Measurable.aestronglyMeasurable; fun_prop)
