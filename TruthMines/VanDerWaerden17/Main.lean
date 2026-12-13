@@ -63,12 +63,10 @@ theorem three_colours : 773497340367 < W 3 :=
   lt_W_iff.mpr (cubic_inflation (r := 3) (by decide) binary_interval)
 
 theorem four_colours : 1006320039817467 < W 4 :=
-  lt_W_iff.mpr (quartic_block.inflate (lt_W_iff.mp three_colours) 1
-    (by decide) (by decide) (by decide) (by decide))
+  quartic_block.mul_lt_W (by decide) three_colours
 
 theorem five_colours : 61385522428865487 < W 5 :=
-  lt_W_iff.mpr (quintic_block.inflate (lt_W_iff.mp four_colours) 1
-    (by decide) (by decide) (by decide) (by decide))
+  quintic_block.mul_lt_W (by decide) four_colours
 
 theorem six_colours : 16776361383796992357 < W 6 :=
   lt_W_iff.mpr (cubic_inflation (r := 6) (by decide) (lt_W_iff.mp four_colours))

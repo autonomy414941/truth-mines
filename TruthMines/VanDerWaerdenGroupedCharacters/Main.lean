@@ -2,7 +2,7 @@ module
 
 public import TruthMines.VanDerWaerdenGroupedCharacters.Bases
 public import TruthMines.VanDerWaerdenGroupedCharacters.Blocks
-public import TruthMines.VanDerWaerdenJacobi
+public import TruthMines.VanDerWaerdenJacobi.Main
 
 /-!
 # Seven lower bounds for multicolour van der Waerden numbers
@@ -62,39 +62,27 @@ namespace TruthMines.VanDerWaerdenGroupedCharacters
 open VanDerWaerden17
 open VanDerWaerdenJacobi (quintic_20 sextic_27 four_colours_28)
 
-private theorem add_colour {r n k q j : ℕ} (base : Avoids r n k)
-    (block : Polychromatic q (r+1) j) (hq : 0 < q) (le : j ≤ k) :
-    q*n < W (r+1) k := by
-  obtain ⟨f, periodic, hit⟩ := block
-  have longer : Polychromatic q (r+1) k := by
-    refine ⟨f, periodic, ?_⟩
-    intro a d hd c
-    obtain ⟨i, hi, e⟩ := hit a d hd c
-    exact ⟨i, lt_of_lt_of_le hi le, e⟩
-  exact lt_W_iff.mpr (longer.inflate base 1 hq (by decide) (by omega) (by omega))
-
 theorem three_colours_22 : 298011037603378 < W 3 22 :=
-  add_colour binary_22 cubic_22 (by decide) (by decide)
+  cubic_22.mul_lt_W_of_avoids (by decide) binary_22
 
 theorem four_colours_22 : 1198302382203182938 < W 4 22 :=
-  add_colour (lt_W_iff.mp three_colours_22) quartic_22 (by decide) (by decide)
+  quartic_22.mul_lt_W (by decide) three_colours_22
 
 theorem five_colours_22 : 756128803170208433878 < W 5 22 :=
-  add_colour (lt_W_iff.mp four_colours_22) quintic_20 (by decide) (by decide)
+  (quintic_20.mono (by decide)).mul_lt_W (by decide) four_colours_22
 
 theorem six_colours_22 : 138304466046744765155146 < W 6 22 :=
-  lt_W_iff.mpr (cubic_22.inflate (lt_W_iff.mp four_colours_22) 2
-    (by decide) (by decide) (by decide) (by decide))
+  cubic_22.cubic_pair_lt_W (by decide) four_colours_22
 
 theorem five_colours_25 : 223445296843837892230847 < W 5 25 := by
-  have three := add_colour binary_25 cubic_25 (by decide) (by decide)
-  have four := add_colour (lt_W_iff.mp three) quartic_25 (by decide) (by decide)
-  exact add_colour (lt_W_iff.mp four) quintic_25 (by decide) (by decide)
+  have three := cubic_25.mul_lt_W_of_avoids (by decide) binary_25
+  have four := quartic_25.mul_lt_W (by decide) three
+  exact quintic_25.mul_lt_W (by decide) four
 
 theorem five_colours_28 : 94531283246329577883075920 < W 5 28 :=
-  add_colour (lt_W_iff.mp four_colours_28) quintic_28 (by decide) (by decide)
+  quintic_28.mul_lt_W (by decide) four_colours_28
 
 theorem six_colours_28 : 136786766857438899196810856240 < W 6 28 :=
-  add_colour (lt_W_iff.mp five_colours_28) sextic_27 (by decide) (by decide)
+  (sextic_27.mono (by decide)).mul_lt_W (by decide) five_colours_28
 
 end TruthMines.VanDerWaerdenGroupedCharacters

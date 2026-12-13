@@ -12,7 +12,7 @@ For a finite simple graph $G = (V, E)$ and positive vertex multiplicities $b : V
 Run checks from the repository root.
 
 ```sh
-lake build TruthMines.TotalColoringIndependentBlowups
+lake build TruthMines.TotalColoringIndependentBlowups.Questions
 python3 tools/verify_lean.py --compiled --jobs 2 --timeout 900 --json \
   TruthMines/TotalColoringIndependentBlowups/*.lean TruthMines/Core/BipartiteListColoring.lean \
   TruthMines/Core/RegularMatrixDecomposition.lean

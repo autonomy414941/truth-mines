@@ -68,7 +68,7 @@ for $S_0(G)$).
 ## Verification
 
 ```bash
-LEAN_NUM_THREADS=4 lake build TruthMines.ThreeGroupDeterminants
-python3 -E -B tools/verify_lean.py --compiled --allow-no-theorems TruthMines/ThreeGroupDeterminants.lean TruthMines/ThreeGroupDeterminants/*.lean
+LEAN_NUM_THREADS=4 lake build TruthMines.ThreeGroupDeterminants.Questions
+python3 -E -B tools/verify_lean.py --compiled TruthMines/ThreeGroupDeterminants/*.lean
 python3 -E -B -O tools/check_submission.py --diff upstream/main --run-verifiers
 ```

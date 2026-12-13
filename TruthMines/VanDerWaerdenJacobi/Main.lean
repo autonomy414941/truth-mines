@@ -74,83 +74,67 @@ open VanDerWaerden17
 open VanDerWaerdenFiveColours (cubic_block_14 quartic_block_14
   block_14 block_17)
 
-private theorem add_colour {r k n q : ℕ} (base : n < W r k)
-    (block : Polychromatic q (r+1) k) (hq : 0 < q) : q*n < W (r+1) k :=
-  lt_W_iff.mpr (block.inflate (lt_W_iff.mp base) 1 hq (by decide) (by omega) (by omega))
-
-private theorem add_pair {k n q : ℕ} (base : n < W 4 k)
-    (block : Polychromatic q 3 k) (hq : 0 < q) : q*n < W 6 k :=
-  lt_W_iff.mpr (block.inflate (lt_W_iff.mp base) 2 hq (by decide) (by decide) (by decide))
-
 theorem three_colours_14 : 9718519190 < W 3 14 :=
-  add_colour two_colours_14 cubic_block_14 (by decide)
+  cubic_block_14.mul_lt_W (by decide) two_colours_14
 
 theorem four_colours_14 : 2225540894510 < W 4 14 :=
-  add_colour three_colours_14 quartic_block_14 (by decide)
+  quartic_block_14.mul_lt_W (by decide) three_colours_14
 
 theorem five_colours_14 : 95698258463930 < W 5 14 :=
-  add_colour four_colours_14 block_14 (by decide)
+  block_14.mul_lt_W (by decide) four_colours_14
 
 theorem six_colours_14 : 5677354821895010 < W 6 14 :=
-  add_pair four_colours_14 cubic_block_14 (by decide)
+  cubic_block_14.cubic_pair_lt_W (by decide) four_colours_14
 
 theorem three_colours_17 : 795827944815 < W 3 17 :=
-  add_colour two_colours_17 cubic_block (by decide)
+  cubic_block.mul_lt_W (by decide) two_colours_17
 
 theorem four_colours_17 : 1035372156204315 < W 4 17 :=
-  add_colour three_colours_17 quartic_block (by decide)
+  quartic_block.mul_lt_W (by decide) three_colours_17
 
 theorem five_colours_17 : 143916729712399785 < W 5 17 :=
-  add_colour four_colours_17 block_17 (by decide)
+  block_17.mul_lt_W (by decide) four_colours_17
 
 theorem six_colours_17 : 17260689216082135365 < W 6 17 :=
-  add_pair four_colours_17 cubic_block (by decide)
+  cubic_block.cubic_pair_lt_W (by decide) four_colours_17
 
 theorem three_colours_20 : 42818782322129 < W 3 20 :=
-  add_colour two_colours_20 cubic_20 (by decide)
+  cubic_20.mul_lt_W (by decide) two_colours_20
 
 theorem four_colours_20 : 119421583896417781 < W 4 20 :=
-  add_colour three_colours_20 quartic_20 (by decide)
+  quartic_20.mul_lt_W (by decide) three_colours_20
 
 theorem five_colours_20 : 75355019438639619811 < W 5 20 :=
-  add_colour four_colours_20 quintic_20 (by decide)
+  quintic_20.mul_lt_W (by decide) four_colours_20
 
 theorem six_colours_20 : 9246932662683525200611 < W 6 20 :=
-  add_pair four_colours_20 cubic_20 (by decide)
+  cubic_20.cubic_pair_lt_W (by decide) four_colours_20
 
 theorem three_colours_24 : 2947470792964224 < W 3 24 :=
-  add_colour two_colours_24 cubic_24 (by decide)
+  cubic_24.mul_lt_W (by decide) two_colours_24
 
 theorem four_colours_24 : 32696293506352136832 < W 4 24 :=
-  add_colour three_colours_24 quartic_24 (by decide)
+  quartic_24.mul_lt_W (by decide) three_colours_24
 
 theorem five_colours_24 : 22920101747952847919232 < W 5 24 :=
-  add_colour four_colours_24 quintic_24 (by decide)
+  quintic_24.mul_lt_W (by decide) four_colours_24
 
 theorem six_colours_24 : 8049402409448313510259584 < W 6 24 :=
-  add_pair four_colours_24 cubic_24 (by decide)
+  cubic_24.cubic_pair_lt_W (by decide) four_colours_24
 
 theorem three_colours_28 : 341523290928562480 < W 3 28 :=
-  add_colour two_colours_28 cubic_28 (by decide)
+  cubic_28.mul_lt_W (by decide) two_colours_28
 
 theorem four_colours_28 : 12653096405612311321520 < W 4 28 :=
-  add_colour three_colours_28 quartic_28 (by decide)
-
-private theorem extend_block {q h j k : ℕ} (hj : j ≤ k) (p : Polychromatic q h j) :
-    Polychromatic q h k := by
-  obtain ⟨f, periodic, hit⟩ := p
-  refine ⟨f, periodic, ?_⟩
-  intro a d hd c
-  obtain ⟨i, hi, e⟩ := hit a d hd c
-  exact ⟨i, lt_of_lt_of_le hi hj, e⟩
+  quartic_28.mul_lt_W (by decide) three_colours_28
 
 theorem five_colours_of_four {n k : ℕ} (hk : 27 ≤ k) (base : n < W 4 k) :
     3155*n < W 5 k :=
-  add_colour base (extend_block hk quintic_27) (by decide)
+  (quintic_27.mono hk).mul_lt_W (by decide) base
 
 theorem six_colours_of_four {n k : ℕ} (hk : 27 ≤ k) (base : n < W 4 k) :
     1447*(3155*n) < W 6 k :=
-  add_colour (five_colours_of_four hk base) (extend_block hk sextic_27) (by decide)
+  (sextic_27.mono hk).mul_lt_W (by decide) (five_colours_of_four hk base)
 
 theorem five_colours_28 : 39920519159706842219395600 < W 5 28 :=
   five_colours_of_four (by decide) four_colours_28

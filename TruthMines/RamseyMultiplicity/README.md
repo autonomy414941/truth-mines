@@ -22,7 +22,7 @@ construction. The exact values of $c_t$ are a separate question.
 The general factor $0.835$ of Jagger, Šťovíček and Thomason is reported
 by [Parczyk, Pokutta, Spiegel and Szabó](https://doi.org/10.1007/s10208-024-09675-6)
 for $t\ge 7$ and by [Even-Zohar and Feinstein, Section 2.1](https://arxiv.org/abs/2612.16697)
-for $t\ge 6$. [The full-space construction](../RamseyMultiplicity.lean)
+for $t\ge 6$. [The full-space construction](Main.lean)
 in this repository gives a uniform factor of $0.776365$ for $t\ge 6$.
 Stronger bounds for individual small cliques remain applicable.
 
@@ -138,5 +138,5 @@ lake build TruthMines.RamseyMultiplicity.QuadraticSeparation \
   TruthMines.RamseyMultiplicity.QuadraticLimit \
   TruthMines.RamseyMultiplicity.QuadraticRigidity
 python3 -B tools/verify_lean.py --compiled --timeout 900 \
-  TruthMines/RamseyMultiplicity.lean TruthMines/RamseyMultiplicity/*.lean
+  TruthMines/RamseyMultiplicity/*.lean
 ```

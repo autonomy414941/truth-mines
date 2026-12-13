@@ -73,4 +73,20 @@ theorem lt_W_iff {n r k : ℕ} : n < W r k ↔ Avoids r n k := by
   rw [show a+1+i*d = a+i*d+1 by omega]
   exact same i hi
 
+/-- One-colour palette inflation from an avoiding witness at length `n` to a strict lower bound on
+`W (r + 1) k`. -/
+theorem Polychromatic.mul_lt_W_of_avoids {q r n k : ℕ} (block : Polychromatic q (r + 1) k)
+    (hq : 0 < q) (base : Avoids r n k) : q * n < W (r + 1) k :=
+  lt_W_iff.mpr (block.inflate base 1 hq (by decide) (by omega) (by omega))
+
+/-- One-colour palette inflation from a strict lower bound `n < W r k` to `q * n < W (r + 1) k`. -/
+theorem Polychromatic.mul_lt_W {q r n k : ℕ} (block : Polychromatic q (r + 1) k)
+    (hq : 0 < q) (base : n < W r k) : q * n < W (r + 1) k :=
+  block.mul_lt_W_of_avoids hq (lt_W_iff.mp base)
+
+/-- Two-colour cubic palette inflation from `n < W 4 k` to `q * n < W 6 k`. -/
+theorem Polychromatic.cubic_pair_lt_W {q n k : ℕ} (block : Polychromatic q 3 k)
+    (hq : 0 < q) (base : n < W 4 k) : q * n < W 6 k :=
+  lt_W_iff.mpr (block.inflate (lt_W_iff.mp base) 2 hq (by decide) (by decide) (by decide))
+
 end TruthMines.VanDerWaerden17

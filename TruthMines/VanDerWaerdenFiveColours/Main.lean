@@ -2,7 +2,7 @@ module
 
 public import TruthMines.VanDerWaerdenFiveColours.Blocks
 public import TruthMines.VanDerWaerdenFiveColours.Bases
-public import TruthMines.VanDerWaerden17
+public import TruthMines.VanDerWaerden17.Main
 
 /-!
 # Five-colour van der Waerden lower bounds at lengths 14 through 17
@@ -48,20 +48,16 @@ namespace TruthMines.VanDerWaerdenFiveColours
 
 open VanDerWaerden17
 
-private theorem lift_four {q n k : ℕ} (block : Polychromatic q 5 k) (hq : 0 < q)
-    (base : Avoids 4 n k) : q*n < W 5 k :=
-  lt_W_iff.mpr (block.inflate base 1 hq (by decide) (by decide) (by decide))
-
 theorem five_colours_14 : 78332007139950 < W 5 14 :=
-  lift_four block_14 (by decide) four_colours_14
+  block_14.mul_lt_W_of_avoids (by decide) four_colours_14
 
 theorem five_colours_15 : 532962194853595 < W 5 15 :=
-  lift_four block_15 (by decide) four_colours_15
+  block_15.mul_lt_W_of_avoids (by decide) four_colours_15
 
 theorem five_colours_16 : 11691699928439306 < W 5 16 :=
-  lift_four block_16 (by decide) four_colours_16
+  block_16.mul_lt_W_of_avoids (by decide) four_colours_16
 
 theorem five_colours_17 : 139878485534627913 < W 5 17 :=
-  lift_four block_17 (by decide) (lt_W_iff.mp four_colours)
+  block_17.mul_lt_W (by decide) four_colours
 
 end TruthMines.VanDerWaerdenFiveColours

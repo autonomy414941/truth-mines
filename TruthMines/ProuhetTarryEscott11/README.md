@@ -62,7 +62,7 @@ size-eleven question.
 ## Verification
 
 ```bash
-LEAN_NUM_THREADS=4 lake build TruthMines.ProuhetTarryEscott11
-python3 tools/verify_lean.py --compiled --allow-no-theorems TruthMines/ProuhetTarryEscott11.lean TruthMines/ProuhetTarryEscott11/*.lean
+LEAN_NUM_THREADS=4 lake build TruthMines.ProuhetTarryEscott11.Questions
+python3 tools/verify_lean.py --compiled TruthMines/ProuhetTarryEscott11/*.lean
 python3 tools/check_submission.py --diff upstream/main --skip-frontier
 ```
