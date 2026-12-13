@@ -34,9 +34,6 @@ structure Cluster (K j : ℕ) where
 
 variable {K j : ℕ}
 
-lemma Cluster.nonempty (c : Cluster K j) : c.pts.Nonempty :=
-  card_pos.mp ((Nat.zero_le _).trans_lt c.many)
-
 lemma clusters (h : ¬ Few K j) (M : ℕ) :
     ∃ c : Cluster K j, M ≤ c.X := by
   by_contra! hM
