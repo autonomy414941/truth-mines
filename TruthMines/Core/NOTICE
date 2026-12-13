@@ -114,6 +114,43 @@ python3 -E -B tools/verify_lean.py --compiled --require-compiled \
   $(find TruthMines/Core/NumberTheory/ExplicitPrimeBounds TruthMines/Core/NumberTheory/Sieve TruthMines/ErdosPrimePowerCofactorValues -name '*.lean' | sort)
 ```
 
+## Curve periods and algebraic independence of logarithms (Apache-2.0)
+
+The proof used in [MahlerPeriods](../MahlerPeriods/) is adapted from the
+[OpenAI Math transcendence library at 0a7d702b](https://github.com/openai/math/tree/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/OAI/NumberTheory/Transcendence)
+under the [Apache License 2.0](LICENSE-APACHE). The attribution includes
+the imported auxiliaries in `NumberTheory/Arith/`,
+`NumberTheory/Approximation/` and `NumberTheory/Transcendence/`. The
+ported proof uses the shared arithmetic, tensor and curve foundations.
+Upstream license references in comments refer to [LICENSE-APACHE](LICENSE-APACHE).
+
+* The port changes import paths and namespaces by subject, adds SPDX
+  and adaptation notices, and updates scopes, proof scripts and Mathlib
+  API calls for Lean 4.35.0.
+* `Transcendence/Proofs/CurvePeriodSubspace.lean` assembles the steps
+  from `Proofs/LogarithmIndependence` and `Proofs/PolynomialApproximation`
+  through the integer subspace theorem. `Tensor/Dual/Assembly.lean`
+  supplies its multiplicity step, using the tensor argument from
+  `PadicLogarithms/Theorems` and `Proofs/LogarithmIndependence`.
+* The extraction retains loop capture in `Curves/Capture`, the embedding
+  basis and dual action in `Exponential/CM/Basis`, quotient descent in
+  `Deep/PBC/AIC` and the group image, coordinate and indexed sum lemmas
+  used in the proof. `CurvePeriods/RootI` uses Mathlib for the
+  algebraicity of the imaginary unit.
+* `Transcendence/Proofs/IndependentLogarithms.lean` assembles the steps
+  leading to `LogAI` in `Proofs/ExponentialAndLogarithmIndependence` and
+  `Proofs/ZetaAndExponentials`. The selection uses the logarithm part of
+  `Exponential/Kummer/Numerical`, with definitions from `Headline` and
+  `LogScaled` and descent from `Numerical/Descend`.
+* The scale definitions, tensor transfer specifications and exponential
+  interfaces are grouped with their proofs. The affected file headers
+  identify the combined sources. The prime window statement comes from
+  the existing `Exponential/Probe/Primes` module.
+* Interface declarations are grouped with proofs in `Shared/Einstein`
+  and the `Projective`, `Bridge`, `Swap` and `Loop` directories under
+  `CurvePeriods`. The curve path quotient uses explicit conversions
+  between paths and their representatives.
+
 ## `TruthMines/Core/NumberTheory/Transcendence/` (Apache-2.0)
 
 Adapted from [OpenAI, *Math*, commit 0a7d702b](https://github.com/openai/math/tree/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/OAI)

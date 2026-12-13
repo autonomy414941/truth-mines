@@ -1,0 +1,116 @@
+module
+
+public import TruthMines.MahlerPeriods.PrefixErrors
+import Mathlib.FieldTheory.IntermediateField.Adjoin.Basic
+
+/-!
+# Disjointness for a class with logarithmic prefix errors
+
+The word approximating a number may change with the prefix length.
+Every finite set of generators lies in one approximation field. We
+can choose a different sampling for each such finite set.
+-/
+
+@[expose] public section
+noncomputable section
+
+namespace TruthMines.MahlerPeriods
+
+open Core.NumberTheory.Transcendence Filter Finset Module
+
+namespace Digits
+
+/-- At every sufficiently large prefix length N some word of linear
+complexity agrees with the digits up to at most R log N changes. -/
+def LogErrors (b : ℕ) (x : ℝ) (K R : ℕ) : Prop :=
+  ∀ᶠ N : ℕ in atTop, ∃ d : ℕ → ℤ, (∀ i < N, 0 ≤ d i ∧ d i < (b : ℤ)) ∧
+    PrefixBound d N K ∧ (distance b x d N : ℝ) ≤ R * Real.log N
+
+/-- A generator of the field allowing logarithmic changes. -/
+def approximated (z : ℂ) : Prop :=
+  ∃ (b K R : ℕ) (x : ℝ), 1 < b ∧ LogErrors b x K R ∧ (x : ℂ) = z
+
+theorem finite_sampling (s : Finset ℂ) (hs : ∀ z ∈ s, approximated z) :
+    ∃ _ : Sampling, ∀ z ∈ s, z ∈ approximationField := by
+  classical
+  have hh (i : s) := hs i.val i.property
+  unfold approximated at hh
+  choose b K R x hb h he using hh
+  have hg : ∃ᶠ N in atTop, ∃ y : s → ℝ, (∀ i, LinearBound (b i) (y i) (K i + 1)) ∧
+      ((∑ i, hamming (b i) (x i) (y i) N : ℕ) : ℝ) ≤ (∑ i, R i : ℕ) * Real.log N := by
+    apply Eventually.frequently
+    unfold LogErrors at h
+    filter_upwards [eventually_all.mpr h] with N hN
+    have ht (i : s) : ∃ y : ℝ, LinearBound (b i) y (K i + 1) ∧
+        (hamming (b i) (x i) y N : ℝ) ≤ R i * Real.log N := by
+      obtain ⟨d, hd, hc, he⟩ := hN i
+      obtain ⟨y, hy, he'⟩ := hc.realize (hb i) hd (x i)
+      exact ⟨y, hy, by rw [he']; exact he⟩
+    choose y hy hy' using ht
+    refine ⟨y, hy, ?_⟩
+    rw [Nat.cast_sum, Nat.cast_sum, sum_mul]
+    exact sum_le_sum fun i _ => hy' i
+  obtain ⟨σ, hσ⟩ := simultaneous (K := fun i => K i + 1) hb hg
+  refine ⟨σ, fun z hz => ?_⟩
+  let i : s := ⟨z, hz⟩
+  rw [← show (x i : ℂ) = z from he i]
+  exact (hσ i).1
+
+end Digits
+
+/-- Adjoin all expansions within logarithmic distance of linear
+complexity in at least one base. -/
+def logErrorsField : IntermediateField qbar ℂ :=
+  IntermediateField.adjoin qbar {z | Digits.approximated z}
+
+private theorem generators_sampling {A : IntermediateField qbar ℂ}
+    (hA : ∀ _ : Sampling, A ≤ approximationField)
+    (s : Finset ℂ) (hs : (s : Set ℂ) ⊆ (A : Set ℂ) ∪ {z | Digits.approximated z}) :
+    ∃ _ : Sampling, ∀ z ∈ s, z ∈ approximationField := by
+  classical
+  obtain ⟨σ, hσ⟩ := Digits.finite_sampling (s.filter Digits.approximated)
+    fun _ hz => (mem_filter.mp hz).2
+  refine ⟨σ, fun z hz => ?_⟩
+  rcases hs hz with h | h
+  · exact hA σ h
+  · exact hσ _ (mem_filter.mpr ⟨hz, h⟩)
+
+private theorem values_sampling {A : IntermediateField qbar ℂ}
+    (hA : ∀ _ : Sampling, A ≤ approximationField) {I : Type} [Fintype I] (v : I → ℂ)
+    (hv : ∀ i, v i ∈ A ⊔ logErrorsField) :
+    ∃ _ : Sampling, ∀ i, v i ∈ approximationField := by
+  classical
+  let S : Set ℂ := (A : Set ℂ) ∪ {z | Digits.approximated z}
+  have hl : A ⊔ logErrorsField = IntermediateField.adjoin qbar S := by
+    unfold S
+    rw [IntermediateField.adjoin_union, IntermediateField.adjoin_self]
+    rfl
+  simp only [hl] at hv
+  choose T hT he using fun i => IntermediateField.exists_finset_of_mem_adjoin (hv i)
+  let s := univ.biUnion T
+  have hs : (s : Set ℂ) ⊆ S := by
+    intro z hz
+    obtain ⟨i, -, hi⟩ := mem_biUnion.mp hz
+    exact hT i hi
+  obtain ⟨σ, hσ⟩ := generators_sampling hA s hs
+  refine ⟨σ, fun i => ?_⟩
+  apply IntermediateField.adjoin_le_iff.mpr _ (he i)
+  exact fun z hz => hσ _ (mem_biUnion.mpr ⟨i, mem_univ i, hz⟩)
+
+/-- The prefix-error field can be adjoined to any field lying in
+every approximation field, preserving disjointness from periods. -/
+theorem with_logErrorsField {A : IntermediateField qbar ℂ}
+    (hA : ∀ _ : Sampling, A ≤ approximationField) :
+    (A ⊔ logErrorsField).LinearDisjoint Curves.periodField := by
+  let L := A ⊔ logErrorsField
+  let e := Free.chooseBasis qbar L
+  apply IntermediateField.LinearDisjoint.of_basis_left e
+  rw [linearIndependent_iff_finset_linearIndependent]
+  intro s
+  let v (i : s) : ℂ := (e i.val : ℂ)
+  obtain ⟨σ, hσ⟩ := values_sampling hA v (fun i => (e i.val).property)
+  apply period_linearIndependent hσ
+  exact (e.linearIndependent.map' L.val.toLinearMap
+    (LinearMap.ker_eq_bot.mpr Subtype.val_injective)).comp (fun i : s => i.val) Subtype.val_injective
+
+end TruthMines.MahlerPeriods
