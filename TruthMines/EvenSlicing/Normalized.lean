@@ -65,7 +65,7 @@ private lemma factorial_bound (j : ℕ) :
       exact pow_le_pow_left₀ (exp_pos _).le (by linarith [Real.exp_one_lt_three]) _)
   exact (div_le_iff₀ (by positivity)).mp (h.trans e)
 
-private lemma scale_bound (hj : 0 < j) (r : ℝ) :
+lemma scale_bound (hj : 0 < j) (r : ℝ) :
     r^(2*j) ≤ (4:ℝ)^j * ((j.factorial:ℝ) * step j r ^ j) := by
   rw [pow_mul, ← step_eq hj r, mul_pow, ← mul_assoc]
   exact mul_le_mul_of_nonneg_right (factorial_bound _) (pow_nonneg (step_nn _ _) _)
