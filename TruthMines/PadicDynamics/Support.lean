@@ -48,6 +48,14 @@ private theorem decompose {s : Set (ℕ → K)} (h : atScale b ∈ span s) :
   obtain ⟨a,ha⟩ := U.write h'
   exact ⟨U.I, inferInstance, t ∘ U.idx, a, fun i => ht _, U.li, ha⟩
 
+omit [NumberField K] in
+/-- Express a germ in a span using an independent subfamily of the original generators. -/
+theorem independent_support {s : Set (ℕ → K)} (h : b ∈ Submodule.span K s) :
+    ∃ (I : Type) (_ : Fintype I) (u : I → ℕ → K) (a : I → K),
+      (∀ i, u i ∈ s) ∧ LinearIndependent K (atScale ∘ u) ∧
+        ∀ᶠ n in along, (∑ i, a i * u i n) = b n :=
+  decompose (to_span h)
+
 private theorem active_gap {u : I → ℕ → K} {a : I → K} (hu : ∀ i, u i ∈ shifts K)
     (hi : LinearIndependent K (atScale ∘ u)) (he : ∀ᶠ n in along, (∑ i, a i * u i n) = c n)
     (h : ExpGap w.abv along (x * c) y) {i : I} (ha : a i ≠ 0) :
@@ -90,7 +98,7 @@ private theorem gap_from_active {u : I → ℕ → K} {a : I → K}
 private theorem small_support (hc : c ∈ coeff K) (hg : ExpGap w.abv along (x * c) y)
     {s : Set (ℕ → K)} (hs : ∀ t ∈ shifts K, ExpGap w.abv along (x * t) y → t ∈ s) :
     atScale c ∈ span s := by
-  obtain ⟨I,hI,u,a,hu,hi,he⟩ := decompose (to_span hc)
+  obtain ⟨I,hI,u,a,hu,hi,he⟩ := independent_support hc
   have he' : atScale (∑ i, a i • u i) = atScale c := by
     apply atScale_eq.mpr
     filter_upwards [he] with n hn

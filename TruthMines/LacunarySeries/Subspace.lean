@@ -131,6 +131,41 @@ private theorem log_tests (w : S) {x : d → K} (hx : x ≠ 0) (hxj : ∀ j, x j
     Finset.sum_comm (f := fun v j => if v = w then e j else 0)]
   simp [e, Finset.sum_sub_distrib]
 
+/-- Joint logarithmic gain at a single place, retaining the exact
+projective contribution from unmarked places. -/
+theorem matrix_log (hd : 2 ≤ Fintype.card d) {l : Filter ℕ} {x : ℕ → d → K} (hx : Escapes K x l)
+    {t : ℕ → ℝ}
+    {B : ℝ} (hB : 0 < B) (hHt : ∀ᶠ n in l, projHt (x n) ≤ B * t n)
+    (w : S) (σ : K →+* closureAt w.val.base) (hσ : ∀ x, ‖σ x‖ = w.val.abv x)
+    (A : d → d → closureAt w.val.base) (hA : ∀ i j, A i j ∈ coeffFieldAt PeriodComplex w.val.base)
+    (hi : LinearIndependent (closureAt w.val.base) A) {δ : ℝ} (hδ : 0 < δ) :
+    ∀ᶠ n in l, (∀ i, 0 < ‖∑ j, A i j * σ (x n j)‖) ∧
+      -(δ * t n) ≤
+        (∑ i, (w.val.weight * log ‖∑ j, A i j * σ (x n j)‖ - vector S (x n i) w +
+          ∑ v, vector S (x n i) v)) +
+          Fintype.card d * (projHt (x n) -
+            ∑ v : S, v.val.weight * log (supNormAt v.val (x n))) := by
+  have : Nonempty d := Fintype.card_pos_iff.mp (by omega)
+  let F : (d → K) → d → ℝ := fun z i => ‖∑ j, A i j * σ (z j)‖
+  have hε := div_pos hδ hB
+  obtain ⟨U, hU, h⟩ := tests_conclusion hd w σ hσ A hA hi _ hε
+  filter_upwards [hx.avoids U hU, hx.eventually_ne, eventually_all.mpr hx.coord, hHt]
+    with n hn hn' hj ht'
+  have hlo : exp (-(Fintype.card d + δ / B) * projHt (x n)) ≤
+      normalizedProduct (tests w F) (x n) := by
+    by_contra! hlt
+    obtain ⟨W, hw, hw'⟩ := h (x n) hn' hlt
+    exact hn W hw hw'
+  obtain ⟨hf, he⟩ := log_tests w hn' hj F (fun _ => norm_nonneg _) ((exp_pos _).trans_le hlo)
+  have hl := log_le_log (exp_pos _) hlo
+  rw [log_exp, he, Finset.sum_sub_distrib] at hl
+  have hloss : δ / B * projHt (x n) ≤ δ * t n :=
+    (mul_le_mul_of_nonneg_left ht' hε.le).trans_eq (by field_simp)
+  refine ⟨hf, ?_⟩
+  rw [Finset.sum_add_distrib,Finset.sum_sub_distrib]
+  unfold F at hl
+  linarith only [hl,hloss]
+
 /-- Joint logarithmic gain at a single place. The projective contribution
 outside the marked set is charged to the distinct factors indexed by `ι`. -/
 theorem matrix_forms [Nonempty d] {l : Filter ℕ} {x : ℕ → d → K} (hx : Escapes K x l)
@@ -144,7 +179,6 @@ theorem matrix_forms [Nonempty d] {l : Filter ℕ} {x : ℕ → d → K} (hx : E
       ∀ (c : ι → K) (u : d → K), (∀ j, x n j = c (a j) * u j) → (∀ j, Supported S (u j)) →
       (∑ j, vector S (x n j) w) - (∑ i, w.val.weight * log ‖∑ j, A i j * σ (x n j)‖) ≤
         (∑ j, height (c (a j))) + Fintype.card d * (∑ k, height (c k)) + δ * t n := by
-  let F : (d → K) → d → ℝ := fun z i => ‖∑ j, A i j * σ (z j)‖
   by_cases hd : 2 ≤ Fintype.card d
   case neg =>
     have : Subsingleton d := Fintype.card_le_one_iff_subsingleton.mp (by omega)
@@ -168,18 +202,10 @@ theorem matrix_forms [Nonempty d] {l : Filter ℕ} {x : ℕ → d → K} (hx : E
     have hh : 0 ≤ (Fintype.card d : ℝ) * (∑ k, height (c k)) :=
       mul_nonneg (by positivity) (Finset.sum_nonneg fun _ _ => height_nonneg _)
     linarith only [(div_le_iff₀' hδ).mp ht', hh, height_nonneg (c (a i))]
-  have hε := div_pos hδ hB
-  obtain ⟨U, hU, h⟩ := tests_conclusion hd w σ hσ A hA hi _ hε
-  filter_upwards [hx.avoids U hU, hx.eventually_ne, eventually_all.mpr hx.coord, hHt]
-    with n hn hn' hj ht'
-  have hlo : exp (-(Fintype.card d + δ / B) * projHt (x n)) ≤
-      normalizedProduct (tests w F) (x n) := by
-    by_contra! hlt
-    obtain ⟨W, hw, hw'⟩ := h (x n) hn' hlt
-    exact hn W hw hw'
-  obtain ⟨hf, he⟩ := log_tests w hn' hj F (fun _ => norm_nonneg _) ((exp_pos _).trans_le hlo)
-  have hl := log_le_log (exp_pos _) hlo
-  rw [log_exp, he, Finset.sum_sub_distrib] at hl
+  filter_upwards [matrix_log hd hx hB hHt w σ hσ A hA hi hδ, hx.eventually_ne,
+    eventually_all.mpr hx.coord] with n hh hn' hj
+  obtain ⟨hf,hl⟩ := hh
+  rw [Finset.sum_add_distrib,Finset.sum_sub_distrib] at hl
   refine ⟨hf, fun c u hc hu => ?_⟩
   have heach : ∑ j, ∑ v, vector S (x n j) v ≤ ∑ j, height (c (a j)) := by
     refine Finset.sum_le_sum fun j _ => ?_
@@ -189,10 +215,7 @@ theorem matrix_forms [Nonempty d] {l : Filter ℕ} {x : ℕ → d → K} (hx : E
     exact sum_vector_le_height S _
   have hout := mul_le_mul_of_nonneg_left (projHt_outside_factors hn' a hc hu)
     (Nat.cast_nonneg (α := ℝ) (Fintype.card d))
-  have hloss : δ / B * projHt (x n) ≤ δ * t n :=
-    (mul_le_mul_of_nonneg_left ht' hε.le).trans_eq (by field_simp)
-  unfold F at hl
-  linarith only [hl, heach, hout, hloss]
+  linarith only [hl, heach, hout]
 
 /-- Along a sequence escaping all fixed proper subspaces, a nonzero
 linear form has essentially the size of every coordinate it uses,
