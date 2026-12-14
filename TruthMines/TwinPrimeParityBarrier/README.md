@@ -4,7 +4,7 @@
 
 This directory serves as the dedicated flagship campaign workspace targeting the **Twin Prime Conjecture** ($H_1 = 2$), the **Dickson–Hardy–Littlewood Prime $k$-Tuples Conjecture** ($\mathrm{DHL}[k, j]$), and **parity-barrier-breaking mechanisms** for unconditional prime-gap bounds surpassing both the classical Polymath8b benchmark ($H_1 \le 246$) and the December 2026 nonnegative-sieve preprint frontier ($H_1 \le 176$, `arXiv:2612.03693`; $H_1 \le 168$, `hexagon:2612.01611v1`).
 
-All six Lean 4 modules in this directory compile with zero `sorry`, zero `native_decide`, zero warnings, and only standard axioms (`propext`, `Classical.choice`, `Quot.sound`).
+All seven Lean 4 modules in this directory compile with zero `sorry`, zero `native_decide`, zero warnings, and only standard axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Module Architecture & Proved Theorems
 
@@ -35,6 +35,10 @@ All six Lean 4 modules in this directory compile with zero `sorry`, zero `native
 6. **`CriticalCollarParityElimination.lean` — Exact 3-Way Partition & Sub-Factor-of-2 Parity Elimination**
    - **`siftedTwinCandidates_card_eq_twins_add_medium_add_orderedCollar`**: Proves the exact 3-way disjoint cardinality identity on $(D, N]$ ($2 \le z \le D$, $N + 2 < (D + 1)^3$) decomposing $z$-rough shifted primes into twin primes, medium smallest-prime-factor slices $q \in [z, D]$, and ordered critical-collar semiprime slices $D < q \le k$.
    - **`exists_twinPrime_inWindow_of_subFactorTwo_collar`, `twinPrimeConjecture_of_subFactorTwo_collar`, & `boundedPrimeGapAtMost_one_two_of_subFactorTwo_collar`**: Connects `collarAntideriv_half_sub_eq` directly to the exact 3-way discrete partition, proving that any sub-factor-of-2 bound $(2 - \eta)\log(1/\alpha - 1) W + E_{\text{collar}}$ ($\eta > 0$) on the ordered critical-collar sum relative to the Jurkat–Richert net sifted density forces genuine twin primes in $(D, N]$ and implies `TwinPrimeConjecture` ($H_1 = 2$).
+
+7. **`QuarterRoughLiouvilleReduction.lean` — One-Quarter Roughness ($z^4$) Liouville–Triprime Reduction ($\theta > 1/2$)**
+   - **`quarterRough_partition_of_unity` & `two_mul_primeIndicator_add_two_mul_triprime_eq_one_sub_liouville`**: Proves $\mathbf{1}_{\mathbb{P}}(m) + \mathbf{1}_{\Omega=2}(m) + \mathbf{1}_{\Omega=3}(m) = 1$ and $2\,\mathbf{1}_{\mathbb{P}}(m) + 2\,\mathbf{1}_{\Omega=3}(m) = 1 - \lambda(m)$ on $z$-rough integers $m \in [2, z^4)$.
+   - **`two_mul_twinPrimes_eq_sifted_sub_two_triprimes_sub_liouville` & `twinPrimeConjecture_of_quarterRough_liouville_defect`**: In the unconditional fixed-shift $\theta > 1/2$ window $\beta \in (1/4, \theta / 2)$ ($N + 2 < z^4$, e.g. $\theta = 5/8, \beta = 0.29$ where $|\mathcal{S}| - 2|\mathcal{S}_{\Omega=3}| > 0$), proves $2|\mathcal{T}(D, N)| = |\mathcal{S}(z, D, N)| - 2|\mathcal{S}_{\Omega=3}(z, D, N)| - \sum_{p \in \mathcal{S}} \lambda(p + 2)$ and reduces `TwinPrimeConjecture` ($H_1 = 2$) to any strict Liouville defect below $|\mathcal{S}| - 2|\mathcal{S}_{\Omega=3}|$.
 
 ## Prior Art & Next Analytical Milestones
 
