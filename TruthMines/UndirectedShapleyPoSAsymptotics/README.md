@@ -37,7 +37,7 @@ Nash equilibrium (reachable or unreachable from $F^\star$) has social cost $\ome
 ## Machine-Checked Structural Results (Work in Progress toward Asymptotic Resolution)
 
 Building directly on `TruthMines.ShapleyNetworkDesignPoS.Defs` with zero model duplication, zero
-`sorry`, and zero `native_decide`, this package establishes twenty general structural modules:
+`sorry`, and zero `native_decide`, this package establishes twenty-three general structural modules:
 
 1. **`OptPruning.lean` — Payment Conservation and `OPT`-Cutoff Subgame Equilibrium Lifting**:
    * `sum_playerCost_eq_socialCost`: Exact Shapley payment conservation
@@ -393,6 +393,28 @@ Building directly on `TruthMines.ShapleyNetworkDesignPoS.Defs` with zero model d
       load $0$ even when $D_t$ includes outside-ball terminals, and guaranteeing strict potential
       drop $\Delta\Phi < -\frac{3}{8} M \cdot \operatorname{walkEdgeCost}(W_{\mathrm{mid}})$ for all
       $M = \sum_{t < K} |D_t| \ge K \ge 25$.
+
+23. **`SharedPaySteinerAbsorptionAndSpineFree.lean` — Discrete-Concavity Shared-Pay Steiner-Branch Absorption, Intermediate `IsEoptLocalMin` Arborescences, Coalesced-Spine Disjointness & `(L = 128, Factor 64)` Prefix Pruning**:
+    * `harmonicSum_concavity_ineq`, `sharedPay_le_of_walkEdgeCost_and_boundedLoad`,
+      `rosenthalPotential_steinerBranchSharedPayAbsorb_sub_le`,
+      `scheduled_steinerBranch_sharedPay_abandon_or_absorb`: Proves `H(L') - H(L) ≤ (s - r) / L`
+      for all `L' ≤ b + s`, `b + r ≤ L`, `0 < L`, replacing raw prefix walk cost by **Shapley shared
+      payment** `∑ e ∈ P_br_pre(t), cost e / edgeLoad σ_fr e ≤ (1 / 32) * walkEdgeCost W_mid` in
+      internal Steiner-branch full-ball absorption (`ΔΦ < -(3 / 8) M * walkEdgeCost W_mid`), and
+      proves that factor-`2` active-tree closeness (`≤ 2 C`) plus load-`≤ 128` prefix cost
+      (`≤ (1 / 64) C`) automatically implies shared payment `≤ (1 / 32) C`.
+    * `isEoptLocalMin_posCost_dropUntil_eq`,
+      `exists_isEoptLocalMin_posCost_enriched_superEdge_forest`,
+      `disjoint_superEdge_visitors_of_eopt_shortcut_min`,
+      `same_witness_close_superEdges_card_le_one_of_shortcut_min`: Lifts enriched degree-`2`
+      super-edge arborescence extraction to *every* intermediate `IsEoptLocalMin` state and proves
+      that any two distinct super-edges linked by an `E_opt`-safe witness connector below
+      `min (walkCost (W u₁)) (walkCost (W u₂))` have strictly disjoint visitor sets.
+    * `playerBoundedLoadCost`, `sum_playerBoundedLoadCost_le_mul_optSocialCost`,
+      `boundedLoad128Prefix_superEdges_walkCost_sum_le`, `surviving_core_witness_sharedPay_le`:
+      Eliminates all super-edges with `walkCost (W w) ≤ 64 * playerBoundedLoadCost 128 σ (wit w)`
+      at cost `≤ 35598307983360 * OPT` and proves that every surviving active-tree-close super-edge
+      automatically satisfies the `(1 / 32)` shared-payment bound.
 
 ## Remaining Gap to an Unconditional Headline Theorem
 
