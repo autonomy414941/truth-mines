@@ -1,0 +1,26 @@
+# Binary Strong Goldbach Conjecture (1742)
+
+Lean 4 campaign targeting Christian Goldbach's 1742 binary strong conjecture (`TruthMines.GoldbachConjecture.GoldbachStatement`):
+$$\forall n \in \mathbb{N},\; 2 < n \to \operatorname{Even}(n) \to \exists p, q \in \mathbb{N},\; \operatorname{Prime}(p) \land \operatorname{Prime}(q) \land n = p + q.$$
+
+## Compiled Module Architecture
+
+1. **`Foundations.lean`**: Real-spectrum midpoint circle-method decomposition, parity dichotomy, and proper-prime-power isolation.
+2. **`CoprimeAndParityMajorArc.lean`**: $W$-tricked coprime von Mangoldt weight $\Lambda_W$ and parity major-arc separation.
+3. **`SingularSeriesRamanujan.lean`**: Exact Ramanujan-sum multiplicativity (`ramanujanSum_mul_of_coprime`) and uniform truncated singular-series lower bound $\mathfrak{S}_{Q_0}(2m) \ge 5/4$ whenever $2 \mid Q_0$ (`truncatedSingularSeries_ge_five_fourths`).
+4. **`MinorArcDispersionAndSieve.lean`**: Exact sub-spectrum Bessel/Parseval identity (`parseval_sub_spectrum_l2`), unfiltered dyadic exceptional-set dispersion (`card_dyadicGoldbachFailures_mul_sq_le_minorArc_l4`), Cauchy–Schwarz $L^4 \implies L^2$ barrier (`minorArc_l2_lt_of_l4_lt_sq`), and unconditional Selberg $\Lambda^2$ prime-pair offset bound (`goldbachOffsetPrimeCount_le_selberg`).
+5. **`MajorArcSingularSeriesApprox.lean`**: Concrete disjoint major arcs `concreteMajorArcs M Q₀ H`, exact reduced-residue Ramanujan factorization, and exact Archimedean correlation $2K - 1 - M / (2H)$.
+6. **`SignedPhaseCancellationAndDyadic.lean`**: Signed midpoint sine-minus-cosine phase excess $\mathcal{D}_{\mathfrak{m}}(M, X, w, m)$ bypassing the Parseval $L^2$ barrier, plus unconditional dyadic stitching (`goldbachStatement_of_dyadic_zero_failures`).
+7. **`AbelSummationAndParitySymmetry.lean`**: Discrete Abel summation on major arcs (`norm_oddMajorArcPointError_le_of_primeCountAP`) and parity anti-periodicity half-spectrum folding (`signedMinorArcExcess_oddVonMangoldt_eq_half_spectrum`).
+8. **`UnconditionalSmallModuliMajorArc.lean`**:
+   - Exact unconditional AP prime counting and explicit two-sided Chebyshev bounds at $q \in \{1, 2\}$ (`oddPrimeCountAP_one_zero_bounds`, `oddPrimeCountAP_two_one_bounds`), eliminating $p = 2$ ramification loss ($\omega_{\mathrm{odd}}(q)$ in `oddNonCoprimeSum_le_oddPrimeFactors_mul_log`).
+   - $(q, h)$-resolved harmonic major-arc error summation (`abs_arcMainTerm_sub_singularSeries_mul_archimedean_le_harmonic`, `goldbachPartition_of_perModulusAP_and_halfSpectrumPhase`), cancelling $1/\varphi(q)$ against $\varphi(q)$ reduced residues (`norm_majorArcLocalModel_eq`) and cancelling $|h|$ in Abel summation against $M / (2|h|)$ in $\|U_{M, X}(h)\|$ via `DivisorHarmonicBounds.sum_inv_le_log`.
+   - Seamless small-range verification up to $1024$ (`goldbachPartition_of_even_le_1024`) matched with 100% unconditional dyadic parity major-arc positivity for every $X \ge 2048$ and every even $N \in (X/2, X]$ (`arcMainTerm_parity_dyadic_unconditional_margin`, margin $\ge X / 12$ with zero unproved AP hypotheses).
+9. **`HalfSpectrumVarianceAndSieveCoupling.lean`**:
+   - Exact half-spectrum mean-square variance equality (`sum_range_sq_signedMinorArcExcess_eq_halfSpectrum_l4`, `sum_range_sq_signedMinorArcExcess_concreteMajorArcs_eq_halfSpectrum_l4`): proves $\sum_{m < K} \mathcal{D}_{\mathfrak{m}}(2K, X, \Lambda_{\mathrm{odd}}, m)^2 = \frac{1}{K} \sum_{r \in \operatorname{range} K \setminus \mathfrak{M}} \|S_{2K}(r)\|^4$ whenever $2 \mid Q_0 \mid K$.
+   - Exact physical-space 4th-order correlation (`halfSpectrum_l4_eq_sum_even_truncatedConv_sq`) coupled with Selberg's $\Lambda^2$ sieve at $z = \lfloor X^{1/8} \rfloor$ (`weightedGoldbachConv_oddVonMangoldt_two_mul_le_selberg_linear`) and the linear 4th-moment singular-series bound $\sum_{m = 1}^N (2m / \varphi(2m))^4 \le \frac{452}{3} N$ (`sum_two_mul_div_totient_pow_four_le`), eliminating the $\log X$ factor of Parseval (`halfSpectrum_minorArc_l4_le_cubic`, `sum_range_sq_signedMinorArcExcess_le_cubic`, `card_dyadicGoldbachFailures_unconditional_linear_bound`).
+
+## Transparent Net-Margin Accounting & Literature Context
+
+- **Major-arc net margin**: At $Q_0 = 2$, $H = 0$ (`concreteMajorArcs (2 * X) 2 0 = {0, X}`), `arcMainTerm_parity_dyadic_unconditional_margin` gives an unconditional net positive margin $\ge X / 12$ after subtracting $2 \cdot \operatorname{oddProperPrimePowSum}(N) \log(N - 9)$ for every $X \ge 2048$. For $H \ge 1$ with $(q, h)$-harmonic summation, the main term $(5/4)(2m - 1 - K / H)$ exceeds the $(q, h)$-summed major-arc error + prime-power threshold once $X \ge 65536$ (and $X \ge 32768$ at $Q_0 = 2$ where $\mathfrak{S}_2(2m) = 2$).
+- **Dispersion & exceptional-set frontier** (cf. Gautami Bhowmik & Lasse Grimmelt 2026, `https://arxiv.org/abs/2607.27282`; Jörg Brüdern & Alberto Perelli, *Goldbach numbers and uniform distribution*): eliminating $\log X$ via Selberg's $\Lambda^2$ sieve yields scale-invariant $O(X^3)$ fourth-moment / variance bounds, whereas achieving $o(X)$ or power-saving exceptional-set bounds requires subtracting the major-arc fourth-moment main term `(1 / K) ∑_{r ∈ range K ∩ 𝓜} ‖S_{2K}(r)‖^4` in `sum_range_sq_signedMinorArcExcess_le_sum_weightedGoldbachConv_sq_sub_majorArc_l4` across enlarging moduli $Q_0(X) \to \infty$ so that the singular-series main terms cancel.
