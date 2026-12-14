@@ -58,24 +58,43 @@ theorem repeated_block (hd : (Set.range d).Finite) {N : ℕ} (hm : words d m ≤
 
 variable [Algebra K ℂ] [Sampling] {B : ℕ}
 
+omit [Sampling] in
+theorem contracting_height (ha : α ≠ 0) (hα : ‖algebraMap K ℂ α‖ < 1) :
+    0 < height α := by
+  let v : Place K := .inf (.mk (algebraMap K ℂ))
+  have hneg : localSize v α < 0 :=
+    mul_neg_of_pos_of_neg v.weight_pos (log_neg (v.abv.pos ha) hα)
+  exact neg_neg_iff_pos.mp ((localSize_height v α).1.trans_lt hneg)
+
+/-- The coincident pair may be constrained by any auxiliary condition
+as long as pairs occur at the sampled scales. -/
+theorem HasPrefixes.matching {R : ℕ → ℕ → Prop} {L : ℕ}
+    (ha : α ≠ 0) (hα : ‖algebraMap K ℂ α‖ < 1)
+    (hd : (Set.range d).Finite) (hw : HasPrefixes α f d 0)
+    (hz : series α f d = algebraMap K ℂ Z)
+    (hm : ∀ᶠ n in along, ∃ i j, i < j ∧ j + 4*n ≤ L*n ∧ R i j ∧
+      block d (4*n) i = block d (4*n) j) :
+    ∃ i j, i < j ∧ R i j ∧ remainder α f d Z i = remainder α f d Z j := by
+  have hp := contracting_height ha hα
+  obtain ⟨C,D,h⟩ := HasPrefixes.height_bound ha hα hd hw hz L
+  have hs := sublinear (2*log 2 + 4*C) (4*D) (a := 4 * height α) (by positivity)
+  obtain ⟨n,⟨i,j,hij,hj,hr,he⟩,hn',hn''⟩ := (hm.and (h.and hs)).exists
+  refine ⟨i,j,hij,hr,?_⟩
+  by_contra hne
+  have hl := cost ha he hne
+  rw [Nat.cast_mul, Nat.cast_ofNat] at hl
+  linarith only [hl,hn'',hn' i (by omega),hn' j (by omega),
+    hn' (i+4*n) (by omega),hn' (j+4*n) (by omega)]
+
 theorem coincidence (ha : α ≠ 0) (hα : ‖algebraMap K ℂ α‖ < 1)
     (hd : (Set.range d).Finite) (hw : ∀ᶠ n in along, words d (4*n) ≤ B*n)
     (hz : series α f d = algebraMap K ℂ Z) :
     ∃ i j, i < j ∧ remainder α f d Z i = remainder α f d Z j := by
-  let v : Place K := .inf (.mk (algebraMap K ℂ))
-  have hneg : localSize v α < 0 :=
-    mul_neg_of_pos_of_neg v.weight_pos (log_neg (v.abv.pos ha) hα)
-  have hp : 0 < height α := neg_neg_iff_pos.mp ((localSize_height v α).1.trans_lt hneg)
-  obtain ⟨C,D,h⟩ := height_bound ha hα hd hw hz (B+4)
-  have hs := sublinear (2*log 2 + 4*C) (4*D) (a := 4 * height α) (by positivity)
-  obtain ⟨n,hn,hn',hn''⟩ := (hw.and (h.and hs)).exists
-  obtain ⟨i,j,hij,hj,he⟩ := repeated_block hd hn
-  refine ⟨i,j,hij,?_⟩
-  by_contra hne
-  have hl := cost ha he hne
-  rw [Nat.cast_mul, Nat.cast_ofNat] at hl
-  rw [add_mul] at hn'
-  linarith only [hl,hn'',hn' i (by omega),hn' j (by omega),
-    hn' (i+4*n) (by omega),hn' (j+4*n) (by omega)]
+  obtain ⟨i,j,hij,-,he⟩ := HasPrefixes.matching (R := fun _ _ => True) (L := B+4)
+    ha hα hd (prefixes_of_words ha hα f hd hw) hz (by
+      filter_upwards [hw] with n hn
+      obtain ⟨i,j,hij,hj,he⟩ := repeated_block hd hn
+      exact ⟨i,j,hij,by rw [add_mul]; omega,trivial,he⟩)
+  exact ⟨i,j,hij,he⟩
 
 end TruthMines.BetaExpansions

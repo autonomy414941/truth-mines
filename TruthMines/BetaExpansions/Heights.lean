@@ -21,13 +21,13 @@ open scoped Classical Topology
 variable {K : Type} [Field K] [NumberField K] [Algebra K ℂ] [Sampling]
   {α Z : K} {f : ℤ → K} {d : ℕ → ℤ} {B : ℕ}
 
-theorem height_bound (ha : α ≠ 0) (hα : ‖algebraMap K ℂ α‖ < 1)
-    (hd : (Set.range d).Finite) (hw : ∀ᶠ n in along, Digits.words d (4*n) ≤ B*n)
+theorem HasPrefixes.height_bound (ha : α ≠ 0) (hα : ‖algebraMap K ℂ α‖ < 1)
+    (hd : (Set.range d).Finite) (hw : HasPrefixes α f d 0)
     (hz : series α f d = algebraMap K ℂ Z) (L : ℕ) :
     ∃ C D : ℝ, ∀ᶠ n in along, ∀ i ≤ L*n,
       height (remainder α f d Z i) ≤ C + D * log n := by
   obtain ⟨S,hS⟩ := outside ha hd f Z
-  choose c hc h using fun v : S => local_bound ha hα hd hw hz v.val L
+  choose c hc h using fun v : S => HasPrefixes.local_bound ha hα hd hw hz v.val L
   refine ⟨∑ v : S, v.val.weight * log (c v),S.mass,?_⟩
   filter_upwards [eventually_all.mpr h,(eventually_gt_atTop 0).filter_mono along_le]
     with n hn hn' i hi
@@ -40,6 +40,13 @@ theorem height_bound (ha : α ≠ 0) (hα : ‖algebraMap K ℂ α‖ < 1)
   refine mul_le_mul_of_nonneg_left (v.val.log_max_le
     (log_nonneg (one_le_mul_of_one_le_of_one_le (hc v) hn₁)) ?_) v.val.weight_pos.le
   exact (hn v i hi).trans (le_exp_log _)
+
+theorem height_bound (ha : α ≠ 0) (hα : ‖algebraMap K ℂ α‖ < 1)
+    (hd : (Set.range d).Finite) (hw : ∀ᶠ n in along, Digits.words d (4*n) ≤ B*n)
+    (hz : series α f d = algebraMap K ℂ Z) (L : ℕ) :
+    ∃ C D : ℝ, ∀ᶠ n in along, ∀ i ≤ L*n,
+      height (remainder α f d Z i) ≤ C + D * log n :=
+  HasPrefixes.height_bound ha hα hd (prefixes_of_words ha hα f hd hw) hz L
 
 theorem sublinear (C D : ℝ) {a : ℝ} (ha : 0 < a) :
     ∀ᶠ n : ℕ in along, C + D * log n < n * a := by

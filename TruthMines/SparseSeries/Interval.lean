@@ -24,9 +24,9 @@ open TruthMines.LacunarySeries (Small)
 variable {K I J : Type} [Field K] [NumberField K] [Fintype I] [Sampling]
     {d : ℕ → ℕ} {u : ℕ → I → ℕ} {c : ℕ → K} {A W : ℕ}
 
-theorem enumerate {S : ℕ → Finset ℕ} (h : ∃ B, ∀ᶠ n in along, #(S n) ≤ B) :
+theorem enumerate_sum (R : Type) [AddCommMonoid R] {S : ℕ → Finset ℕ} (h : ∃ B, ∀ᶠ n in along, #(S n) ≤ B) :
     ∃ (m : ℕ) (f : ℕ → Fin m → ℕ), ∀ᶠ n in along, (∀ j, f n j ∈ S n) ∧
-      ∀ z : ℕ → ℂ, ∑ j, z (f n j) = ∑ k ∈ S n, z k := by
+      ∀ z : ℕ → R, ∑ j, z (f n j) = ∑ k ∈ S n, z k := by
   obtain ⟨B,hB⟩ := h
   have he : ∃ m : Fin (B+1), ∀ᶠ n in along, #(S n) = m.val := by
     apply Ultrafilter.eventually_exists_iff.mp
@@ -34,7 +34,7 @@ theorem enumerate {S : ℕ → Finset ℕ} (h : ∃ B, ∀ᶠ n in along, #(S n)
     exact ⟨⟨_,Nat.lt_succ_of_le hn⟩,rfl⟩
   obtain ⟨m,hm⟩ := he
   have aux (n) (hn : #(S n) = m.val) : ∃ f : Fin m.val → ℕ, (∀ j, f j ∈ S n) ∧
-      ∀ z : ℕ → ℂ, ∑ j, z (f j) = ∑ k ∈ S n, z k := by
+      ∀ z : ℕ → R, ∑ j, z (f j) = ∑ k ∈ S n, z k := by
     let e := (equivFinOfCardEq hn).symm
     refine ⟨fun j => e j,fun j => (e j).property,fun z => ?_⟩
     exact (e.sum_comp fun k => z k).trans (sum_coe_sort _ _)
@@ -42,6 +42,11 @@ theorem enumerate {S : ℕ → Finset ℕ} (h : ∃ B, ∀ᶠ n in along, #(S n)
   refine ⟨m.val,f,?_⟩
   filter_upwards [hm] with n hn
   exact ⟨hf _ hn, hg _ hn⟩
+
+theorem enumerate {S : ℕ → Finset ℕ} (h : ∃ B, ∀ᶠ n in along, #(S n) ≤ B) :
+    ∃ (m : ℕ) (f : ℕ → Fin m → ℕ), ∀ᶠ n in along, (∀ j, f n j ∈ S n) ∧
+      ∀ z : ℕ → ℂ, ∑ j, z (f n j) = ∑ k ∈ S n, z k :=
+  enumerate_sum ℂ h
 
 theorem interval {T : ℕ → ℕ} {M : ℝ} (hd : Sparse d)
     (hw : Window (fun t => hd.pre (2^t)) (fun k => d k + 1) T M)

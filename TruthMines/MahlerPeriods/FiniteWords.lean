@@ -6,7 +6,7 @@ import Mathlib.Tactic.FieldSimp
 /-!
 # Finite comparison words
 
-Padding a length-N word by zeros introduces at most n further
+Padding a length-N word by a constant introduces at most n further
 factors of length n. Realize the padded word by a terminating
 expansion, so arbitrary finite competitors can be used.
 -/
@@ -60,15 +60,14 @@ private theorem terminating (hb : 1 < b) (hd : ∀ i < N, 0 ≤ d i ∧ d i < (b
     · simpa only [Nat.zero_lt_succ, ite_true] using hz₀
     · simp only [hz', he, Nat.succ_lt_succ_iff]
 
-theorem PrefixBound.extend (h : PrefixBound d N K) (hb : 1 < b)
-    (hd : ∀ i < N, 0 ≤ d i ∧ d i < (b : ℤ)) :
-    ∃ y : ℝ, LinearBound b y (K + 1) ∧ ∀ i < N, digit b y i = d i := by
-  obtain ⟨y, -, he⟩ := terminating hb hd
-  refine ⟨y, ?_, fun i hi => by rw [he, ite_eq_left hi]⟩
+/-- Padding adds at most one block for each possible overlap with the endpoint. -/
+theorem PrefixBound.padded (h : PrefixBound d N K) {e : ℕ → ℤ} {a : ℤ}
+    (he : ∀ i, e i = if i < N then d i else a) :
+    ∀ n : ℕ, 0 < n → words e n ≤ (K + 1) * n := by
   intro n hn
   let A := (range (N + 1 - n)).image (block d n)
-  let B := (Ico (N + 1 - n) (N + 1)).image (block (digit b y) n)
-  have hs : Set.range (block (digit b y) n) ⊆ ((A ∪ B : Finset _) : Set _) := by
+  let B := (Ico (N + 1 - n) (N + 1)).image (block e n)
+  have hs : Set.range (block e n) ⊆ ((A ∪ B : Finset _) : Set _) := by
     rintro _ ⟨i, rfl⟩
     apply mem_union.mpr
     by_cases hi : i + n ≤ N
@@ -87,5 +86,12 @@ theorem PrefixBound.extend (h : PrefixBound d N K) (hb : 1 < b)
   rw [Set.ncard_coe_finset, add_mul, one_mul]
   have hB : #B ≤ n := card_image_le.trans (by rw [Nat.card_Ico]; omega)
   exact (card_union_le A B).trans (Nat.add_le_add (h n hn) hB)
+
+theorem PrefixBound.extend (h : PrefixBound d N K) (hb : 1 < b)
+    (hd : ∀ i < N, 0 ≤ d i ∧ d i < (b : ℤ)) :
+    ∃ y : ℝ, LinearBound b y (K + 1) ∧ ∀ i < N, digit b y i = d i := by
+  obtain ⟨y, -, he⟩ := terminating hb hd
+  refine ⟨y, ?_, fun i hi => by rw [he, ite_eq_left hi]⟩
+  exact h.padded he
 
 end TruthMines.MahlerPeriods.Digits
