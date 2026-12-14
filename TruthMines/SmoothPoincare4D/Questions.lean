@@ -22,12 +22,13 @@ import TruthMines.SmoothPoincare4D.PlanarGraphCubeAndDVRUniversalCoefficients
 import TruthMines.SmoothPoincare4D.OuterR3WeldingAndIntegralDerivationSeamBridge
 import TruthMines.SmoothPoincare4D.GlobalSeamHandlebodyAndMultiOuterWelding
 import TruthMines.SmoothPoincare4D.SmoothDiffeomorphismAndLasagnaFunctoriality
+import TruthMines.SmoothPoincare4D.CylinderDehnTransportAndSubcubeSaddleGluing
 
 /-!
 # Settled Theorems and Open Frontier Questions for the 4D Smooth Poincaré Conjecture Campaign
 
 Records the machine-checked algebraic, combinatorial, and conditional-invariant theorems of
-`TruthMines.SmoothPoincare4D` (Pillars I–XVIII) together with the flagship open frontier question
+`TruthMines.SmoothPoincare4D` (Pillars I–XIX) together with the flagship open frontier question
 (`SmoothPoincareConjecture4DQuestion`) bound directly to Mathlib's
 `ContinuousMap.HomotopyEquiv.NonemptyDiffeomorphSphere M 4`.
 
@@ -1507,6 +1508,127 @@ theorem smoothDiffeomorphismAndLasagnaFunctorialityAudit_proved :
     exact ⟨h.1, h.2.1⟩
 
 end PillarXVIII
+
+/-! ## Pillar XIX: `T² × I` Cylinder Dehn-Twist Sign Audit, Unconditional Cellular Relative Cochains,
+Intrinsic Zero-Auxiliary-Factor Seam Gauss–Manin DVR `2^m` Package, and Multi-Crossing
+Circle-Reindexing Outer Saddle Hypercubes -/
+
+section PillarXIX
+
+/-- Umbrella audit bundle for Pillar XIX (`CylinderDehnTransportAndSubcubeSaddleGluing.lean`):
+1. `SL₂(ℤ)` Dehn-twist factorization `matchMatrix k 1 = T_a^{-k} S`, `matchMatrix k (-1) = (-I₂) · matchMatrix k 1`
+   across the `3` negative-fiber handlebody bars (`matchMatrix_dehnTwist_factorization`), Fricke torus cubic
+   Dehn-twist invariance & `-I₂` identity (`frickeDehn_preserves_cubic_and_halfTurn_id`), and Clark–Morrison–Walker
+   parallel-sheet `-I₂` cylinder transport dichotomy (`(+1)³ = +1` on `oppositeParallelPairClass` vs.
+   `(-1)³ = -1` on `coOrientedParallelPairClass`, `cylinderHalfTurn_eigenvalue_dichotomy_across_three_negative_bars`).
+2. Unconditional cellular relative cochain exactness `ker δ_O = im res_O⁰`, `ker δ_Z = im res_Z⁰ = ker d_Y⁰`,
+   vanishing on `1_Y`, and non-vacuity obstruction `δ_O(bar12SignFlipSeamCochain) ≠ 0` when `(2 : R) ≠ 0`
+   (`unconditional_cellular_relative_lift_exactness_and_obstruction`, zero `_hexO` / `_hexZ` hypotheses).
+3. Intrinsic zero-auxiliary-factor seam-gluing + Gauss–Manin DVR mod-`π` reduction & non-split sewing `2^m`
+   package over `DVRPolyAtZero k` (`concrete_dvr_intrinsicSeam_gaussManin_nonSplit_2pow_lower_bound`).
+4. Non-scalar `a ∈ QuadExt R h t` boundary-arc `0` equivariance of 4D 2-handle band-slide mapping cones
+   (`handleSlide_twoHandleCone_leftArc_equivariant`) and arbitrary `r`-crossing (`2^r`-vertex)
+   `ValidPlanarSaddleEdge`-backed circle-reindexing outer saddle hypercube chain-homotopy equivalences
+   across both 3-crossing deformed `(h, t)` Reidemeister III and 4D 2-handle slides
+   (`outerCubeEdgeValidPlanarSaddle`, `iteratedCircleReindexingOuterTangle_reidemeister3_chainHomotopyEquiv`,
+   `iteratedCircleReindexingOuterTangle_handleSlide_chainHomotopyEquiv`). -/
+def CylinderDehnTransportAndSubcubeSaddleGluingAudit : Prop :=
+  -- 1. SL2(Z) Dehn-twist factorization & CMW cylinder -I2 (+1)^3 vs (-1)^3 transport dichotomy
+  ((∀ k : ℤ, matchMatrix k 1 = dehnTwistANegPow k * sl2QuarterTurnWord) ∧
+    (∀ k : ℤ, matchMatrix k (-1) = sl2HalfTurnWord * matchMatrix k 1) ∧
+    sl2HalfTurnWord = -(1 : Matrix (Fin 2) (Fin 2) ℤ) ∧
+    (Finset.univ.filter (fun b : Fin 4 => canonicalBarFiberSigns b = false)).card = 3 ∧
+    derivedCylinderNegBarSign true = true ∧
+    derivedCylinderNegBarSign false = false) ∧
+  (∀ (R : Type) [CommRing R] (h t : R),
+    (cylinderHalfTurnPairTransport h t)^[3] (oppositeParallelPairClass h t) =
+        oppositeParallelPairClass h t ∧
+      (cylinderHalfTurnPairTransport h t)^[3] (coOrientedParallelPairClass h t) =
+        -coOrientedParallelPairClass h t) ∧
+  -- 2. Unconditional cellular relative cochain exactness & lift obstruction (zero _hexO/_hexZ)
+  (∀ (R : Type) [CommRing R],
+    LinearMap.ker (cellularLiftObstructionO R) = LinearMap.range (cellularResO0 R) ∧
+      LinearMap.ker (cellularLiftObstructionZ R) = LinearMap.range (cellularResZ0 R) ∧
+      LinearMap.range (cellularResZ0 R) = LinearMap.ker (cellularCoboundaryY0 R) ∧
+      cellularLiftObstructionO R (constantSeamCochainY R) = 0 ∧
+      cellularLiftObstructionZ R (constantSeamCochainY R) = 0 ∧
+      ((2 : R) ≠ 0 → cellularLiftObstructionO R (bar12SignFlipSeamCochain R) ≠ 0)) ∧
+  -- 3. Intrinsic zero-auxiliary-factor DVR seam + Gauss-Manin non-split 2^m package over DVRPolyAtZero k
+  (∀ (k : Type) [Field k] [CharZero k],
+    (∀ c : k, ∃ γ : k, γ ^ 2 = c) →
+    ∀ (m : ℕ),
+      let V := DVRPolyAtZero k
+      let resV := dvrEvalZeroRingHom k
+      let π : V := algebraMap (Polynomial k) V Polynomial.X
+      let ι_kV : k →+* V := (algebraMap (Polynomial k) V).comp Polynomial.C
+      let F45_k := knotBar45BivariatePoly (2 : k) 3 1 2
+      let F45_V : MvPolynomial (Fin 2) V :=
+        MvPolynomial.map ι_kV F45_k + MvPolynomial.C π * MvPolynomial.X 0
+      ∃ (w_V : Vˣ) (hFV_red : MvPolynomial.map resV F45_V = F45_k),
+        Nonempty (IntrinsicSeamGaussManinDVRPackage resV π ι_kV w_V F45_V F45_k hFV_red m)) ∧
+  -- 4. Non-scalar 2-handle slide boundary-arc equivariance & r-crossing circle-reindexing outer saddle cube
+  (∀ (R : Type) [CommRing R] (h t : R) (a : QuadExt R h t),
+    EquivariantChainHomotopyEquiv4
+      (slidBandMergeOuterEndo4 h t a)
+      (directBandMergeOuterEndo4 h t a)
+      (handleSlide_twoHandleCone_chainHomotopyEquiv h t).1) ∧
+  (∀ (c₀ r : ℕ) (polarity v : Fin r → Bool) (k : Fin r),
+    v k = false →
+    Nonempty (ValidPlanarSaddleEdge
+      (Fin (outerCubeVertexCircles c₀ polarity v))
+      (Fin (outerCubeVertexCircles c₀ polarity (Function.update v k true))))) ∧
+  (∀ (R : Type) [CommRing R] (h t : R) (r m : ℕ) (polarity : Fin r → Bool),
+    let xh : QuadExt R h t := QuadExt.gen - QuadExt.ofBase h
+    Nonempty (NatChainHomotopyEquiv
+      (iteratedCircleSaddleCube r polarity
+        (chainComplex4ToNat (reidemeister3LeftComplex4 R h t))
+        (chainEndo4ToNat (reidemeister3LeftOuterEndo4 h t QuadExt.gen 1))
+        (chainEndo4ToNat (reidemeister3LeftOuterEndo4 h t xh 1))
+        (reidemeister3LeftOuterEndo4_comm h t QuadExt.gen 1 xh 1))
+      (iteratedCircleSaddleCube r polarity
+        (chainComplex4ToNat (reidemeister3RightComplex4 R h t))
+        (chainEndo4ToNat (reidemeister3RightOuterEndo4 h t QuadExt.gen 1))
+        (chainEndo4ToNat (reidemeister3RightOuterEndo4 h t xh 1))
+        (reidemeister3RightOuterEndo4_comm h t QuadExt.gen 1 xh 1))) ∧
+    Nonempty (NatChainHomotopyEquiv
+      (indexedTensorNatComplex (Fin m → Bool)
+        (iteratedCircleSaddleCube r polarity
+          (chainComplex4ToNat (mappingConeComplex4 (slidBandMergeChainMap h t)))
+          (chainEndo4ToNat (slidBandMergeOuterEndo4 h t QuadExt.gen))
+          (chainEndo4ToNat (slidBandMergeOuterEndo4 h t xh))
+          (slidBandMergeOuterEndo4_comm h t QuadExt.gen xh)))
+      (indexedTensorNatComplex (Fin m → Bool)
+        (iteratedCircleSaddleCube r polarity
+          (chainComplex4ToNat (mappingConeComplex4 (directBandMergeChainMap h t)))
+          (chainEndo4ToNat (directBandMergeOuterEndo4 h t QuadExt.gen))
+          (chainEndo4ToNat (directBandMergeOuterEndo4 h t xh))
+          (directBandMergeOuterEndo4_comm h t QuadExt.gen xh)))))
+
+theorem cylinderDehnTransportAndSubcubeSaddleGluingAudit_proved :
+    CylinderDehnTransportAndSubcubeSaddleGluingAudit := by
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  · have h := matchMatrix_dehnTwist_factorization
+    have hd := derivedCylinderNegBarSign_eq
+    exact ⟨h.2.2.2.2.2.2.2.1, h.2.2.2.2.2.2.2.2.1, h.2.2.2.2.1, h.2.2.2.2.2.2.2.2.2, hd.1, hd.2⟩
+  · intro R _ h t
+    have hc := cylinderHalfTurn_eigenvalue_dichotomy_across_three_negative_bars (R := R) h t
+    exact ⟨hc.2.2.2.2.2.2.1, hc.2.2.2.2.2.2.2⟩
+  · intro R _
+    have hu := unconditional_cellular_relative_lift_exactness_and_obstruction R
+    exact ⟨hu.1, hu.2.1, hu.2.2.1, hu.2.2.2.2.1, hu.2.2.2.2.2.1, hu.2.2.2.2.2.2⟩
+  · intro k _ _ hqc m
+    obtain ⟨_, _, _, w_V, hFV_red, _, _, hpkg⟩ :=
+      concrete_dvr_intrinsicSeam_gaussManin_nonSplit_2pow_lower_bound hqc m
+    exact ⟨w_V, hFV_red, hpkg⟩
+  · intro R _ h t a
+    exact handleSlide_twoHandleCone_leftArc_equivariant h t a
+  · intro c₀ r polarity v k hvk
+    exact ⟨outerCubeEdgeValidPlanarSaddle c₀ polarity v k hvk⟩
+  · intro R _ h t r m polarity
+    exact ⟨⟨iteratedCircleReindexingOuterTangle_reidemeister3_chainHomotopyEquiv h t r polarity⟩,
+      ⟨(iteratedCircleReindexingOuterTangle_handleSlide_chainHomotopyEquiv h t r m polarity).2⟩⟩
+
+end PillarXIX
 
 /-- **The 4-Dimensional Smooth Poincaré Conjecture (SPC4)**:
 every Hausdorff topological 4-manifold `M` equipped with a `C^∞` smooth structure that is homotopy
