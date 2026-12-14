@@ -139,5 +139,30 @@ Dirichlet estimate `L(x, y) ≤ 1 / 2`.
   supremum across `Q ≥ 5`, verification of steps `1 ≤ r ≤ 3` of the odd-Fibonacci staircase,
   universal `L(x, y) ≤ 5 / 13` bound, `[0, 2 / (3 + √5)] ⊆ 𝕊_UL ⊆ [0, 5 / 13]`, `2 / 5 ∉ 𝕊_UL`,
   and Mathlib-primitive parity theorem.
-* `Questions.lean` — `@[open_question, search_keys ...]` registrations of the four settled
-  theorems and four open frontier questions.
+* `Questions.lean` — registrations of the four settled uniform-spectrum theorems and open
+  questions.
+* `HomogeneousReductions.lean` — reduction of `LittlewoodStatement` to `Bad(ℝ)²` and to
+  `ℚ`-linearly independent pairs (`littlewoodPair_of_rat_linear_dependent`,
+  `littlewoodStatement_iff_hard_core`), independent `Aff₁(ℚ) × Aff₁(ℚ)` rational affine invariance,
+  1D Dirichlet approximation, convergent/subsequence denominator criteria, and the universal
+  Einsiedler–Katok–Lindenstrauss Proposition 11.1 positive diagonal `SL₃(ℝ) / SL₃(ℤ)` cone
+  equivalence on all `(x, y) ∈ ℝ²`.
+* `PellToralDynamics.lean` — explicit `Bad(ℝ)` membership (`1 / (2 √d + 1)`) for all quadratic
+  surds `√d` (`¬ IsSquare d`), Pell unit towers `(P_k, Q_k)` and Chebyshev recurrences, invertible
+  `GL₂(ℤ)` hyperbolic toral companion dynamics, and the rational point closure criterion for
+  `(√d, β)` and `(√2, √3)`.
+* `Rank2PellWindow.lean` — uniform Diophantine bounds on the 2D Pell window
+  `q = |c₀ Q_k + c₁ Q_{k+1}|`, automatic divergence via `Bad(ℝ)`, 2D Dirichlet linear-form
+  pigeonhole attainment of `O(1)` simultaneous thresholds, and the singular covector decay
+  criterion for `(√d, β)` and `(√2, √3)`.
+* `QuadraticNormObstruction.lean` — exact Binet and Galois-norm asymptotic identities
+  `2 √d · q_k · (p_k - q_k √d) = (c₁² - d c₀²) - λ̄²ᵏ (c₁ - c₀ √d)²`, sequential compactness and
+  forward toral invariance of Pell `ω`-limit sets on `[0, 1]²`, exact norm-weighted obstruction
+  sets `QuadraticNormObstruction d ε₀`, infinite-rank commutative `ℤ[√d] \ {0}` toral endomorphism
+  semigroup scaling, 1D rational subtorus / hyperplane annihilation, and topological total
+  disconnectedness of any putative exception `(√d, β)` (including `(√2, √3)`).
+* `DualPellAndIsolation.lean` — global uniform cubic-product gap on `Bad(ℝ)²`, symmetric diagonal
+  null-sublattice escape `a(t, t) = diag(e⁻²ᵗ, eᵗ, eᵗ)`, uniform Mahler compactness systole bounds
+  and limit-lattice null-plane elimination, and the non-abelian `SO(2, 1)(ℤ)` dual-Pell arithmetic
+  stabilizer of `Q_{a,b}(q, p₁, p₂) = b p₁² + a p₂² - a b q²` together with strict `ℤ`- and
+  `ℚ`-anisotropy of `Q_{2,3} = 3 p₁² + 2 p₂² - 6 q²`.

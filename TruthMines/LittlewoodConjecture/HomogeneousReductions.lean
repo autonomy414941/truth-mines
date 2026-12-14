@@ -1,4 +1,5 @@
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
+import Mathlib.Data.Fintype.Pigeonhole
 import TruthMines.LittlewoodConjecture.Definitions
 
 /-!
@@ -8,21 +9,26 @@ This module establishes the foundational reductions for the classical 1930 homog
 Littlewood conjecture (`LittlewoodStatement : ∀ x y : ℝ, LittlewoodPair x y`, i.e.,
 `liminf_{q → ∞} q · ‖q x‖ · ‖q y‖ = 0`):
 
-1. **Reduction to `Bad(ℝ)²`** (`littlewoodStatement_iff_badlyApprox`): any `x ∉ Bad(ℝ)` forms
-   a `LittlewoodPair` with *every* `y ∈ ℝ`, so `LittlewoodStatement` on `ℝ²` is equivalent to
-   `LittlewoodPair x y` for all `x, y ∈ Bad(ℝ)`.
+1. **Reduction to `Bad(ℝ)²` and the `ℚ`-independent hard core**
+   (`littlewoodStatement_iff_badlyApprox`, `littlewoodPair_of_rat_linear_dependent`,
+   `littlewoodStatement_iff_hard_core`): proves that any `x ∉ Bad(ℝ)` forms a `LittlewoodPair`
+   with *every* `y ∈ ℝ`, resolves all `ℚ`-linearly dependent pairs `{1, x, y}`, and reduces
+   `LittlewoodStatement` to `ℚ`-linearly independent pairs `(x, y) ∈ Bad(ℝ)²`.
 2. **Independent `Aff₁(ℚ) × Aff₁(ℚ)` rational affine invariance**
    (`littlewoodPair_rat_affine_iff`): `LittlewoodPair (r₁ x + s₁) (r₂ y + s₂) ↔ LittlewoodPair x y`
    for all `r₁, r₂ ∈ ℚ \ {0}` and `s₁, s₂ ∈ ℚ`, reducing arbitrary pairs in `ℚ(√a) × ℚ(√b)` to
    `LittlewoodPair √a √b`.
-3. **Convergent / Pell cross-evaluation criterion** (`littlewoodPair_of_convergent_orbit`):
-   along any unbounded denominator sequence `q_k ≥ 1` with `q_k ‖q_k x‖ ≤ C`, accumulation of
-   `‖q_k y‖` at `0` implies `LittlewoodPair x y`.
-4. **Dani–Margulis positive diagonal `SL₃(ℝ) / SL₃(ℤ)` cone equivalence**
+3. **Convergent / Pell cross-evaluation criteria** (`littlewoodPair_of_convergent_orbit`,
+   `littlewoodPair_of_subseq_orbit`): along any diverging denominator sequence `q_k → ∞` (or
+   arbitrarily large subsequence denominators) with `q_k ‖q_k x‖ ≤ C`, accumulation of `‖q_k y‖`
+   at `0` implies `LittlewoodPair x y`.
+4. **Universal Dani–Margulis–EKL positive diagonal `SL₃(ℝ) / SL₃(ℤ)` cone equivalence**
    (`littlewoodPair_iff_sl3_positive_cone`, `littlewoodStatement_iff_sl3_positive_cone`):
-   full equivalence between `LittlewoodStatement` on `ℝ²` and the existence of arbitrarily short
-   nonzero `ℤ³`-covectors under the positive two-parameter diagonal semigroup
-   `diag(e^{-(t₁+t₂)}, e^{t₁}, e^{t₂}) u_{x,y}` (`t₁, t₂ ≥ 0`) for `(x, y) ∈ Bad(ℝ)²`.
+   unconditional equivalence on **all** `(x, y) ∈ ℝ²` (Einsiedler–Katok–Lindenstrauss,
+   *Ann. of Math.* **164** (2006), Proposition 11.1) between `LittlewoodPair x y` and the
+   existence of arbitrarily short nonzero integer column vectors `(q, p₁, p₂)ᵀ ∈ ℤ³ \ {0}`
+   under the positive two-parameter diagonal semigroup
+   `diag(e^{-(t₁+t₂)}, e^{t₁}, e^{t₂}) u_{x,y}` (`t₁, t₂ ≥ 0`).
 -/
 
 set_option autoImplicit false
@@ -30,14 +36,15 @@ set_option autoImplicit false
 namespace TruthMines.LittlewoodConjecture
 
 /-- A real number `x ∈ ℝ` is **badly approximable** (`x ∈ Bad(ℝ)`) if
-`inf_{q ≥ 1} q · ‖q x‖ > 0`. -/
+`inf_{q ≥ 1} q · ‖q x‖ > 0` (definitionally identical to
+`TruthMines.QuadraticLittlewood.IsBadlyApproximable`, kept decoupled from `CurvePeriodSubspace`). -/
 def IsBadlyApproxReal (x : ℝ) : Prop :=
   ∃ c : ℝ, 0 < c ∧ ∀ q : ℕ, 1 ≤ q → c ≤ (q : ℝ) * nearestIntDist ((q : ℝ) * x)
 
-/-- Positive two-parameter diagonal `SL₃(ℝ) / SL₃(ℤ)` short-covector property (Dani 1985;
-Margulis 2000; Einsiedler–Katok–Lindenstrauss 2006): for every `δ > 0`, there exist `t₁, t₂ ≥ 0`
-and `(q, p₁, p₂) ∈ ℤ³ \ {0}` such that `diag(e^{-(t₁+t₂)}, e^{t₁}, e^{t₂}) u_{x,y} (q, p₁, p₂)ᵀ`
-has supremum norm `< δ`. -/
+/-- Positive two-parameter diagonal `SL₃(ℝ) / SL₃(ℤ)` short-vector property (Dani 1985;
+Margulis 2000; Einsiedler–Katok–Lindenstrauss 2006, Proposition 11.1): for every `δ > 0`, there
+exist `t₁, t₂ ≥ 0` and a nonzero integer column vector `(q, p₁, p₂)ᵀ ∈ ℤ³ \ {0}` such that
+`diag(e^{-(t₁+t₂)}, e^{t₁}, e^{t₂}) u_{x,y} (q, p₁, p₂)ᵀ` has supremum norm `< δ`. -/
 def HasSL3PositiveConeShortVectors (x y : ℝ) : Prop :=
   ∀ δ : ℝ, 0 < δ →
     ∃ (t₁ t₂ : ℝ) (q p₁ p₂ : ℤ),
@@ -271,9 +278,220 @@ theorem littlewoodPair_rat_affine_iff {x y : ℝ}
     have h1 := littlewoodPair_rat_affine_left h hr₁ s₁
     exact littlewoodPair_comm (littlewoodPair_rat_affine_left (littlewoodPair_comm h1) hr₂ s₂)
 
-/-- **Convergent / Pell Orbit Accumulation Criterion**:
-If `(q_k)` is an unbounded sequence of positive integer denominators satisfying `q_k · ‖q_k x‖ ≤ C`
-and `inf_{k ≥ K} ‖q_k y‖ = 0` for every `K`, then `LittlewoodPair x y` holds. -/
+/-- **1D Dirichlet Approximation Lemma**:
+For every `θ ∈ ℝ` and integer cutoff `M ≥ 1`, there exists an integer `1 ≤ m ≤ M` such that
+`‖m θ‖ ≤ 1 / M`. -/
+theorem exists_one_form_dirichlet (θ : ℝ) {M : ℕ} (hM : 1 ≤ M) :
+    ∃ m : ℕ, 1 ≤ m ∧ m ≤ M ∧ nearestIntDist ((m : ℝ) * θ) ≤ 1 / (M : ℝ) := by
+  have hM_pos : (0 : ℝ) < (M : ℝ) := by exact_mod_cast hM
+  have hfloor_lt : ∀ k : ℕ, ⌊(M : ℝ) * Int.fract ((k : ℝ) * θ)⌋₊ < M := by
+    intro k
+    rw [Nat.floor_lt (mul_nonneg (Nat.cast_nonneg M) (Int.fract_nonneg _))]
+    calc (M : ℝ) * Int.fract ((k : ℝ) * θ)
+        < (M : ℝ) * 1 := mul_lt_mul_of_pos_left (Int.fract_lt_one _) hM_pos
+      _ = (M : ℝ) := mul_one _
+  let cell : Fin (M + 1) → Fin M := fun i =>
+    ⟨⌊(M : ℝ) * Int.fract ((i.val : ℝ) * θ)⌋₊, hfloor_lt i.val⟩
+  have hcard : Fintype.card (Fin M) < Fintype.card (Fin (M + 1)) := by simp
+  rcases Fintype.exists_ne_map_eq_of_card_lt cell hcard with ⟨i, j, hij, hcell⟩
+  have hij_val : i.val ≠ j.val := fun h => hij (Fin.ext h)
+  let a : ℕ := min i.val j.val
+  let b : ℕ := max i.val j.val
+  have hab_lt : a < b := by
+    dsimp only [a, b]
+    rcases lt_or_gt_of_ne hij_val with h | h
+    · rw [min_eq_left h.le, max_eq_right h.le]; exact h
+    · rw [min_eq_right h.le, max_eq_left h.le]; exact h
+  have hb_le : b ≤ M := by
+    have hi_le : i.val ≤ M := Nat.lt_succ_iff.mp i.isLt
+    have hj_le : j.val ≤ M := Nat.lt_succ_iff.mp j.isLt
+    exact max_le hi_le hj_le
+  let m : ℕ := b - a
+  have hm1 : 1 ≤ m := by omega
+  have hmM : m ≤ M := by omega
+  have hfloor_eq :
+      ⌊(M : ℝ) * Int.fract ((a : ℝ) * θ)⌋₊ = ⌊(M : ℝ) * Int.fract ((b : ℝ) * θ)⌋₊ := by
+    have hval : ⌊(M : ℝ) * Int.fract ((i.val : ℝ) * θ)⌋₊ =
+        ⌊(M : ℝ) * Int.fract ((j.val : ℝ) * θ)⌋₊ := congrArg Fin.val hcell
+    dsimp only [a, b]
+    rcases lt_or_gt_of_ne hij_val with h | h
+    · rw [min_eq_left h.le, max_eq_right h.le]; exact hval
+    · rw [min_eq_right h.le, max_eq_left h.le]; exact hval.symm
+  let c : ℕ := ⌊(M : ℝ) * Int.fract ((a : ℝ) * θ)⌋₊
+  have ha_lo : (c : ℝ) ≤ (M : ℝ) * Int.fract ((a : ℝ) * θ) :=
+    Nat.floor_le (mul_nonneg (Nat.cast_nonneg M) (Int.fract_nonneg _))
+  have ha_hi : (M : ℝ) * Int.fract ((a : ℝ) * θ) < (c : ℝ) + 1 :=
+    Nat.lt_floor_add_one _
+  have hb_lo : (c : ℝ) ≤ (M : ℝ) * Int.fract ((b : ℝ) * θ) := by
+    have : c = ⌊(M : ℝ) * Int.fract ((b : ℝ) * θ)⌋₊ := hfloor_eq
+    rw [this]
+    exact Nat.floor_le (mul_nonneg (Nat.cast_nonneg M) (Int.fract_nonneg _))
+  have hb_hi : (M : ℝ) * Int.fract ((b : ℝ) * θ) < (c : ℝ) + 1 := by
+    have : c = ⌊(M : ℝ) * Int.fract ((b : ℝ) * θ)⌋₊ := hfloor_eq
+    rw [this]
+    exact Nat.lt_floor_add_one _
+  have hdiff_mul : |(M : ℝ) * (Int.fract ((b : ℝ) * θ) - Int.fract ((a : ℝ) * θ))| ≤ 1 := by
+    rw [abs_le]
+    constructor <;> linarith
+  have hdiff_le : |Int.fract ((b : ℝ) * θ) - Int.fract ((a : ℝ) * θ)| ≤ 1 / (M : ℝ) := by
+    rw [abs_mul, abs_of_pos hM_pos] at hdiff_mul
+    exact (le_div_iff₀' hM_pos).mpr hdiff_mul
+  refine ⟨m, hm1, hmM, ?_⟩
+  let p : ℤ := ⌊(b : ℝ) * θ⌋ - ⌊(a : ℝ) * θ⌋
+  have hm_cast : (m : ℝ) = (b : ℝ) - (a : ℝ) := by
+    dsimp [m]
+    exact Nat.cast_sub hab_lt.le
+  have hfract_eq : (m : ℝ) * θ - (p : ℝ) =
+      Int.fract ((b : ℝ) * θ) - Int.fract ((a : ℝ) * θ) := by
+    dsimp only [p, Int.fract]
+    rw [hm_cast, Int.cast_sub]
+    ring
+  calc nearestIntDist ((m : ℝ) * θ)
+      ≤ |(m : ℝ) * θ - (p : ℝ)| := nearestIntDist_le_abs_sub_int ((m : ℝ) * θ) p
+    _ = |Int.fract ((b : ℝ) * θ) - Int.fract ((a : ℝ) * θ)| := by rw [hfract_eq]
+    _ ≤ 1 / (M : ℝ) := hdiff_le
+
+/-- Every real number `x ∈ ℝ` forms a `LittlewoodPair` with itself (`q ‖q x‖² → 0`). -/
+theorem littlewoodPair_self (x : ℝ) : LittlewoodPair x x := by
+  by_cases hx : IsBadlyApproxReal x
+  · intro ε hε N
+    let m_N : ℝ :=
+      if hN : 2 ≤ N then
+        (Finset.Ico 1 N).inf' (Finset.nonempty_Ico.mpr (by omega))
+          (fun m => nearestIntDist ((m : ℝ) * x))
+      else 1
+    have hm_pos : 0 < m_N := by
+      by_cases hN : 2 ≤ N
+      · simp only [m_N, hN, ↓reduceDIte, Finset.lt_inf'_iff]
+        intro m hm
+        have hm1 : 1 ≤ m := (Finset.mem_Ico.mp hm).1
+        exact lt_of_le_of_ne (nearestIntDist_nonneg _)
+          (Ne.symm (isBadlyApproxReal_nearestIntDist_ne_zero hx hm1))
+      · simp [m_N, hN]
+    let η : ℝ := min ε m_N
+    have hη_pos : 0 < η := lt_min hε hm_pos
+    rcases exists_nat_gt (1 / η) with ⟨M, hM⟩
+    have hM1 : 1 ≤ M := by
+      have : (0 : ℝ) < (M : ℝ) := lt_trans (one_div_pos.mpr hη_pos) hM
+      have h0 : 0 < M := by exact_mod_cast this
+      omega
+    have hM_pos : (0 : ℝ) < (M : ℝ) := by exact_mod_cast hM1
+    have hinv_lt : 1 / (M : ℝ) < η := (div_lt_iff₀ hM_pos).mpr ((div_lt_iff₀ hη_pos).mp hM |>.trans_eq (mul_comm _ _))
+    rcases exists_one_form_dirichlet x hM1 with ⟨q, hq1, hqM, hqx_le⟩
+    have hqx_lt_η : nearestIntDist ((q : ℝ) * x) < η := lt_of_le_of_lt hqx_le hinv_lt
+    have hqN : N ≤ q := by
+      by_contra hltN
+      have hN2 : 2 ≤ N := by omega
+      have hmem : q ∈ Finset.Ico 1 N := Finset.mem_Ico.mpr ⟨hq1, Nat.lt_of_not_le hltN⟩
+      have hm_le : m_N ≤ nearestIntDist ((q : ℝ) * x) := by
+        simp only [m_N, hN2, ↓reduceDIte]
+        exact Finset.inf'_le _ hmem
+      have hη_le : η ≤ m_N := min_le_right _ _
+      linarith
+    refine ⟨q, hqN, hq1, ?_⟩
+    have hq_le_M : (q : ℝ) ≤ (M : ℝ) := by exact_mod_cast hqM
+    have hq_dx_le_one : (q : ℝ) * nearestIntDist ((q : ℝ) * x) ≤ 1 := by
+      calc (q : ℝ) * nearestIntDist ((q : ℝ) * x)
+          ≤ (M : ℝ) * (1 / (M : ℝ)) :=
+            mul_le_mul hq_le_M hqx_le (nearestIntDist_nonneg _) hM_pos.le
+        _ = 1 := mul_one_div_cancel hM_pos.ne'
+    calc (q : ℝ) * nearestIntDist ((q : ℝ) * x) * nearestIntDist ((q : ℝ) * x)
+        ≤ 1 * nearestIntDist ((q : ℝ) * x) :=
+          mul_le_mul_of_nonneg_right hq_dx_le_one (nearestIntDist_nonneg _)
+      _ = nearestIntDist ((q : ℝ) * x) := one_mul _
+      _ < η := hqx_lt_η
+      _ ≤ ε := min_le_left _ _
+  · exact littlewoodPair_of_not_isBadlyApproxReal_left hx x
+
+private lemma not_isBadlyApproxReal_rat (r : ℚ) : ¬ IsBadlyApproxReal (r : ℝ) := by
+  intro ⟨c, hc, hbad⟩
+  have hden1 : 1 ≤ r.den := Nat.one_le_iff_ne_zero.mpr r.den_nz
+  have hle := hbad r.den hden1
+  have hmul : (r.den : ℝ) * (r : ℝ) = (r.num : ℝ) := by
+    rw [Rat.cast_def]
+    have hne : (r.den : ℝ) ≠ 0 := by exact_mod_cast r.den_nz
+    field_simp [hne]
+  have h0 : nearestIntDist ((r.den : ℝ) * (r : ℝ)) = 0 := by
+    apply le_antisymm _ (nearestIntDist_nonneg _)
+    calc nearestIntDist ((r.den : ℝ) * (r : ℝ))
+        ≤ |(r.den : ℝ) * (r : ℝ) - (r.num : ℝ)| := nearestIntDist_le_abs_sub_int _ r.num
+      _ = 0 := by rw [hmul, sub_self, abs_zero]
+  rw [h0, mul_zero] at hle
+  linarith
+
+/-- **Unconditional Resolution for `ℚ`-Linearly Dependent Triples `{1, x, y}`**:
+Whenever `a x + b y + c = 0` with `a, b, c ∈ ℚ` and `(a, b) ≠ (0, 0)`, `LittlewoodPair x y`
+holds unconditionally. -/
+theorem littlewoodPair_of_rat_linear_dependent {x y : ℝ} {a b c : ℚ}
+    (hab : a ≠ 0 ∨ b ≠ 0) (hrel : (a : ℝ) * x + (b : ℝ) * y + (c : ℝ) = 0) :
+    LittlewoodPair x y := by
+  by_cases ha : a = 0
+  · have hb : b ≠ 0 := by
+      rcases hab with h | h
+      · exact False.elim (h ha)
+      · exact h
+    have hy_eq : y = ((-c / b : ℚ) : ℝ) := by
+      subst ha
+      simp only [Rat.cast_zero, zero_mul, zero_add] at hrel
+      have hb_ne : (b : ℝ) ≠ 0 := by exact_mod_cast hb
+      have h1 : y * (b : ℝ) = -(c : ℝ) := by linarith
+      push_cast
+      exact (eq_div_iff hb_ne).mpr h1
+    rw [hy_eq]
+    exact littlewoodPair_of_not_isBadlyApproxReal_right x (not_isBadlyApproxReal_rat (-c / b))
+  · by_cases hb : b = 0
+    · have hx_eq : x = ((-c / a : ℚ) : ℝ) := by
+        subst hb
+        simp only [Rat.cast_zero, zero_mul, add_zero] at hrel
+        have ha_ne : (a : ℝ) ≠ 0 := by exact_mod_cast ha
+        have h1 : x * (a : ℝ) = -(c : ℝ) := by linarith
+        push_cast
+        exact (eq_div_iff ha_ne).mpr h1
+      rw [hx_eq]
+      exact littlewoodPair_of_not_isBadlyApproxReal_left (not_isBadlyApproxReal_rat (-c / a)) y
+    · have hself : LittlewoodPair (((-a : ℚ) : ℝ) * x + ((0 : ℚ) : ℝ))
+          (((-a : ℚ) : ℝ) * x + ((0 : ℚ) : ℝ)) :=
+        littlewoodPair_self _
+      have heq : ((-a : ℚ) : ℝ) * x + ((0 : ℚ) : ℝ) = (b : ℝ) * y + (c : ℝ) := by
+        push_cast
+        linarith
+      have hpair : LittlewoodPair (((-a : ℚ) : ℝ) * x + ((0 : ℚ) : ℝ))
+          ((b : ℝ) * y + (c : ℝ)) := by
+        rw [← heq]
+        exact hself
+      exact (littlewoodPair_rat_affine_iff (neg_ne_zero.mpr ha) hb 0 c).mp hpair
+
+/-- **Exact Hard-Core Reduction of Littlewood's 1930 Conjecture**:
+`LittlewoodStatement` holds on all of `ℝ²` if and only if `LittlewoodPair x y` holds for every
+pair `(x, y) ∈ Bad(ℝ)²` such that `1, x, y` are linearly independent over `ℚ`. -/
+theorem littlewoodStatement_iff_hard_core :
+    LittlewoodStatement ↔
+      ∀ x y : ℝ, IsBadlyApproxReal x → IsBadlyApproxReal y →
+        (∀ a b c : ℚ, (a : ℝ) * x + (b : ℝ) * y + (c : ℝ) = 0 → a = 0 ∧ b = 0 ∧ c = 0) →
+          LittlewoodPair x y := by
+  rw [littlewoodStatement_iff_badlyApprox]
+  constructor
+  · intro h x y hx hy _
+    exact h x y hx hy
+  · intro h x y hx hy
+    by_cases hind : ∀ a b c : ℚ, (a : ℝ) * x + (b : ℝ) * y + (c : ℝ) = 0 →
+        a = 0 ∧ b = 0 ∧ c = 0
+    · exact h x y hx hy hind
+    · by_contra hnot
+      apply hind
+      intro a b c hrel
+      by_cases ha : a = 0
+      · by_cases hb : b = 0
+        · subst ha; subst hb
+          simp only [Rat.cast_zero, zero_mul, zero_add] at hrel
+          exact ⟨rfl, rfl, by exact_mod_cast hrel⟩
+        · exact False.elim (hnot (littlewoodPair_of_rat_linear_dependent (Or.inr hb) hrel))
+      · exact False.elim (hnot (littlewoodPair_of_rat_linear_dependent (Or.inl ha) hrel))
+
+/-- **Convergent / Pell Orbit Accumulation Criterion (`q_k → ∞`)**:
+If `(q_k)` is a sequence of positive integer denominators diverging to `∞` and satisfying
+`q_k · ‖q_k x‖ ≤ C` together with `inf_{k ≥ K} ‖q_k y‖ = 0` for every `K`, then
+`LittlewoodPair x y` holds. -/
 theorem littlewoodPair_of_convergent_orbit {x y C : ℝ} {qSeq : ℕ → ℕ}
     (hC : 0 < C)
     (hq_pos : ∀ k : ℕ, 1 ≤ qSeq k)
@@ -286,6 +504,27 @@ theorem littlewoodPair_of_convergent_orbit {x y C : ℝ} {qSeq : ℕ → ℕ}
   rcases hq_unbounded N with ⟨K, hK⟩
   rcases hy_acc (ε / C) (div_pos hε hC) K with ⟨k, hkK, hy_lt⟩
   refine ⟨qSeq k, hK k hkK, hq_pos k, ?_⟩
+  have h1 : (qSeq k : ℝ) * nearestIntDist ((qSeq k : ℝ) * x) *
+      nearestIntDist ((qSeq k : ℝ) * y) ≤ C * nearestIntDist ((qSeq k : ℝ) * y) :=
+    mul_le_mul_of_nonneg_right (hx_conv k) (nearestIntDist_nonneg _)
+  calc (qSeq k : ℝ) * nearestIntDist ((qSeq k : ℝ) * x) * nearestIntDist ((qSeq k : ℝ) * y)
+      ≤ C * nearestIntDist ((qSeq k : ℝ) * y) := h1
+    _ < C * (ε / C) := mul_lt_mul_of_pos_left hy_lt hC
+    _ = ε := mul_div_cancel₀ ε hC.ne'
+
+/-- **Subsequence Orbit Accumulation Criterion (unbounded denominators along hits)**:
+If `(q_k)` satisfies `q_k ≥ 1` and `q_k · ‖q_k x‖ ≤ C`, and for every `δ > 0` and `N ∈ ℕ`
+there exists `k` with `N ≤ q_k` and `‖q_k y‖ < δ`, then `LittlewoodPair x y` holds. -/
+theorem littlewoodPair_of_subseq_orbit {x y C : ℝ} {qSeq : ℕ → ℕ}
+    (hC : 0 < C)
+    (hq_pos : ∀ k : ℕ, 1 ≤ qSeq k)
+    (hx_conv : ∀ k : ℕ, (qSeq k : ℝ) * nearestIntDist ((qSeq k : ℝ) * x) ≤ C)
+    (hy_subseq : ∀ δ : ℝ, 0 < δ → ∀ N : ℕ, ∃ k : ℕ, N ≤ qSeq k ∧
+      nearestIntDist ((qSeq k : ℝ) * y) < δ) :
+    LittlewoodPair x y := by
+  intro ε hε N
+  rcases hy_subseq (ε / C) (div_pos hε hC) N with ⟨k, hqN, hy_lt⟩
+  refine ⟨qSeq k, hqN, hq_pos k, ?_⟩
   have h1 : (qSeq k : ℝ) * nearestIntDist ((qSeq k : ℝ) * x) *
       nearestIntDist ((qSeq k : ℝ) * y) ≤ C * nearestIntDist ((qSeq k : ℝ) * y) :=
     mul_le_mul_of_nonneg_right (hx_conv k) (nearestIntDist_nonneg _)
@@ -433,118 +672,297 @@ theorem littlewoodPair_of_sl3_positive_cone {x y : ℝ}
       (mul_nonneg (abs_nonneg _) (abs_nonneg _))
   exact lt_of_le_of_lt hle_abs (lt_of_lt_of_le hprod_lt hδ3_le)
 
-/-- **Dani–Margulis Positive Cone Equivalence on `Bad(ℝ)²`**:
-For `x, y ∈ Bad(ℝ)`, `LittlewoodPair x y ↔ HasSL3PositiveConeShortVectors x y`. -/
-theorem littlewoodPair_iff_sl3_positive_cone {x y : ℝ}
-    (hx : IsBadlyApproxReal x) (hy : IsBadlyApproxReal y) :
+theorem hasSL3PositiveConeShortVectors_comm {x y : ℝ}
+    (h : HasSL3PositiveConeShortVectors x y) :
+    HasSL3PositiveConeShortVectors y x := by
+  intro δ hδ
+  rcases h δ hδ with ⟨t₁, t₂, q, p₁, p₂, ht₁, ht₂, hnz, h0, h1, h2⟩
+  refine ⟨t₂, t₁, q, p₂, p₁, ht₂, ht₁, ?_, ?_, h2, h1⟩
+  · rcases hnz with hq | hp₁ | hp₂
+    · exact Or.inl hq
+    · exact Or.inr (Or.inr hp₁)
+    · exact Or.inr (Or.inl hp₂)
+  · simpa [add_comm] using h0
+
+private lemma exists_sl3_cone_witness_of_small_triple {x y δ η : ℝ} {q : ℕ}
+    (hδ : 0 < δ) (hη_pos : 0 < η) (hη_lt_δ : η < δ) (hq1 : 1 ≤ q)
+    (hdx_le_η : nearestIntDist ((q : ℝ) * x) ≤ η)
+    (hdy_le_η : nearestIntDist ((q : ℝ) * y) ≤ η)
+    (hprod : (q : ℝ) * nearestIntDist ((q : ℝ) * x) * nearestIntDist ((q : ℝ) * y) < η ^ 3) :
+    ∃ (t₁ t₂ : ℝ) (q' p₁ p₂ : ℤ),
+      0 ≤ t₁ ∧ 0 ≤ t₂ ∧
+      (q' ≠ 0 ∨ p₁ ≠ 0 ∨ p₂ ≠ 0) ∧
+      Real.exp (-(t₁ + t₂)) * |(q' : ℝ)| < δ ∧
+      Real.exp t₁ * |(p₁ : ℝ) - (q' : ℝ) * x| < δ ∧
+      Real.exp t₂ * |(p₂ : ℝ) - (q' : ℝ) * y| < δ := by
+  let dx : ℝ := nearestIntDist ((q : ℝ) * x)
+  let dy : ℝ := nearestIntDist ((q : ℝ) * y)
+  let p₁ : ℤ := round ((q : ℝ) * x)
+  let p₂ : ℤ := round ((q : ℝ) * y)
+  have hq_abs : |((q : ℤ) : ℝ)| = (q : ℝ) := by
+    rw [Int.cast_natCast, abs_of_nonneg (Nat.cast_nonneg q)]
+  have habs₁ : |(p₁ : ℝ) - ((q : ℤ) : ℝ) * x| = dx := by
+    rw [Int.cast_natCast, abs_sub_comm]; rfl
+  have habs₂ : |(p₂ : ℝ) - ((q : ℤ) : ℝ) * y| = dy := by
+    rw [Int.cast_natCast, abs_sub_comm]; rfl
+  by_cases hdx0 : dx = 0
+  · let R : ℝ := ((q : ℝ) + 1) / η
+    have hR_pos : 0 < R := div_pos (by positivity) hη_pos
+    let t₁ : ℝ := max 0 (Real.log R)
+    have ht₁ : 0 ≤ t₁ := le_max_left 0 _
+    refine ⟨t₁, 0, (q : ℤ), p₁, p₂, ht₁, le_rfl, Or.inl (by omega), ?_, ?_, ?_⟩
+    · rw [add_zero, hq_abs]
+      have hlog_le : Real.log R ≤ t₁ := le_max_right 0 _
+      have hR_le_exp : R ≤ Real.exp t₁ := by
+        rw [← Real.exp_log hR_pos]
+        exact Real.exp_le_exp.mpr hlog_le
+      have hexp_neg_le : Real.exp (-t₁) ≤ 1 / R := by
+        rw [Real.exp_neg, one_div]
+        exact inv_anti₀ hR_pos hR_le_exp
+      calc Real.exp (-t₁) * (q : ℝ)
+          ≤ (1 / R) * (q : ℝ) := mul_le_mul_of_nonneg_right hexp_neg_le (Nat.cast_nonneg q)
+        _ = η * ((q : ℝ) / ((q : ℝ) + 1)) := by
+            dsimp [R]; field_simp [hη_pos.ne']
+        _ < η * 1 := by
+            apply mul_lt_mul_of_pos_left _ hη_pos
+            rw [div_lt_one (by positivity)]
+            linarith
+        _ = η := mul_one η
+        _ < δ := hη_lt_δ
+    · rw [habs₁, hdx0, mul_zero]; exact hδ
+    · rw [Real.exp_zero, one_mul, habs₂]
+      exact lt_of_le_of_lt hdy_le_η hη_lt_δ
+  · by_cases hdy0 : dy = 0
+    · let R : ℝ := ((q : ℝ) + 1) / η
+      have hR_pos : 0 < R := div_pos (by positivity) hη_pos
+      let t₂ : ℝ := max 0 (Real.log R)
+      have ht₂ : 0 ≤ t₂ := le_max_left 0 _
+      refine ⟨0, t₂, (q : ℤ), p₁, p₂, le_rfl, ht₂, Or.inl (by omega), ?_, ?_, ?_⟩
+      · rw [zero_add, hq_abs]
+        have hlog_le : Real.log R ≤ t₂ := le_max_right 0 _
+        have hR_le_exp : R ≤ Real.exp t₂ := by
+          rw [← Real.exp_log hR_pos]
+          exact Real.exp_le_exp.mpr hlog_le
+        have hexp_neg_le : Real.exp (-t₂) ≤ 1 / R := by
+          rw [Real.exp_neg, one_div]
+          exact inv_anti₀ hR_pos hR_le_exp
+        calc Real.exp (-t₂) * (q : ℝ)
+            ≤ (1 / R) * (q : ℝ) := mul_le_mul_of_nonneg_right hexp_neg_le (Nat.cast_nonneg q)
+          _ = η * ((q : ℝ) / ((q : ℝ) + 1)) := by
+              dsimp [R]; field_simp [hη_pos.ne']
+          _ < η * 1 := by
+              apply mul_lt_mul_of_pos_left _ hη_pos
+              rw [div_lt_one (by positivity)]
+              linarith
+          _ = η := mul_one η
+          _ < δ := hη_lt_δ
+      · rw [Real.exp_zero, one_mul, habs₁]
+        exact lt_of_le_of_lt hdx_le_η hη_lt_δ
+      · rw [habs₂, hdy0, mul_zero]; exact hδ
+    · have hdx_pos : 0 < dx := lt_of_le_of_ne (nearestIntDist_nonneg _) (Ne.symm hdx0)
+      have hdy_pos : 0 < dy := lt_of_le_of_ne (nearestIntDist_nonneg _) (Ne.symm hdy0)
+      let t₁ : ℝ := Real.log (η / dx)
+      let t₂ : ℝ := Real.log (η / dy)
+      have hr₁_pos : 0 < η / dx := div_pos hη_pos hdx_pos
+      have hr₂_pos : 0 < η / dy := div_pos hη_pos hdy_pos
+      have ht₁ : 0 ≤ t₁ := Real.log_nonneg ((one_le_div hdx_pos).mpr hdx_le_η)
+      have ht₂ : 0 ≤ t₂ := Real.log_nonneg ((one_le_div hdy_pos).mpr hdy_le_η)
+      refine ⟨t₁, t₂, (q : ℤ), p₁, p₂, ht₁, ht₂, Or.inl (by omega), ?_, ?_, ?_⟩
+      · have hexp_neg : Real.exp (-(t₁ + t₂)) = (dx * dy) / (η ^ 2) := by
+          rw [Real.exp_neg, Real.exp_add, Real.exp_log hr₁_pos, Real.exp_log hr₂_pos]
+          field_simp [hη_pos.ne', hdx_pos.ne', hdy_pos.ne']
+        rw [hexp_neg, hq_abs]
+        have hdiv_lt : ((dx * dy) / (η ^ 2)) * (q : ℝ) < η := by
+          have hrew : ((dx * dy) / (η ^ 2)) * (q : ℝ) = ((q : ℝ) * dx * dy) / (η ^ 2) := by ring
+          rw [hrew, div_lt_iff₀ (sq_pos_of_pos hη_pos)]
+          calc (q : ℝ) * dx * dy < η ^ 3 := hprod
+            _ = η * η ^ 2 := by ring
+        exact lt_trans hdiv_lt hη_lt_δ
+      · rw [Real.exp_log hr₁_pos, habs₁, div_mul_cancel₀ η hdx_pos.ne']
+        exact hη_lt_δ
+      · rw [Real.exp_log hr₂_pos, habs₂, div_mul_cancel₀ η hdy_pos.ne']
+        exact hη_lt_δ
+
+theorem hasSL3PositiveConeShortVectors_of_not_isBadlyApproxReal_left {x : ℝ}
+    (hx : ¬ IsBadlyApproxReal x) (y : ℝ) :
+    HasSL3PositiveConeShortVectors x y := by
+  intro δ hδ
+  let η : ℝ := min (δ / 2) 1
+  have hη_pos : 0 < η := lt_min (half_pos hδ) one_pos
+  have hη_lt_δ : η < δ := lt_of_le_of_lt (min_le_left _ _) (half_lt_self hδ)
+  have hη_le1 : η ≤ 1 := min_le_right _ _
+  rcases exists_nat_gt (1 / η) with ⟨M, hM⟩
+  have hM1 : 1 ≤ M := by
+    have : (0 : ℝ) < (M : ℝ) := lt_trans (one_div_pos.mpr hη_pos) hM
+    have h0 : 0 < M := by exact_mod_cast this
+    omega
+  have hM_pos : (0 : ℝ) < (M : ℝ) := by exact_mod_cast hM1
+  have hM_ge1 : (1 : ℝ) ≤ (M : ℝ) := by exact_mod_cast hM1
+  have hinv_le_η : 1 / (M : ℝ) ≤ η :=
+    ((div_lt_iff₀ hM_pos).mpr ((div_lt_iff₀ hη_pos).mp hM |>.trans_eq (mul_comm _ _))).le
+  have hex_q₀ : ∃ q₀ : ℕ, 1 ≤ q₀ ∧
+      (q₀ : ℝ) * nearestIntDist ((q₀ : ℝ) * x) < η ^ 3 / (M : ℝ) ^ 2 := by
+    by_contra hall
+    apply hx
+    refine ⟨η ^ 3 / (M : ℝ) ^ 2, div_pos (pow_pos hη_pos 3) (sq_pos_of_pos hM_pos), fun q₀ hq₀1 => ?_⟩
+    by_contra hlt
+    exact hall ⟨q₀, hq₀1, lt_of_not_ge hlt⟩
+  rcases hex_q₀ with ⟨q₀, hq₀1, hq₀_lt⟩
+  rcases exists_one_form_dirichlet ((q₀ : ℝ) * y) hM1 with ⟨m, hm1, hmM, hmy_le⟩
+  let q : ℕ := m * q₀
+  have hq1 : 1 ≤ q := Nat.mul_pos hm1 hq₀1
+  have hm_le_M : (m : ℝ) ≤ (M : ℝ) := by exact_mod_cast hmM
+  have hq₀_ge1 : (1 : ℝ) ≤ (q₀ : ℝ) := by exact_mod_cast hq₀1
+  have hη3_div_le_η : η ^ 3 / (M : ℝ) ≤ η := by
+    have h1 : η ^ 3 / (M : ℝ) ≤ η ^ 3 := div_le_self (pow_nonneg hη_pos.le 3) hM_ge1
+    have h2 : η ^ 3 ≤ η := by
+      have hsq : η ^ 2 ≤ 1 := by
+        calc η ^ 2 = η * η := by ring
+          _ ≤ 1 * 1 := mul_le_mul hη_le1 hη_le1 hη_pos.le zero_le_one
+          _ = 1 := one_mul 1
+      calc η ^ 3 = η ^ 2 * η := by ring
+        _ ≤ 1 * η := mul_le_mul_of_nonneg_right hsq hη_pos.le
+        _ = η := one_mul η
+    exact le_trans h1 h2
+  have hdx_lt : nearestIntDist ((q : ℝ) * x) < η ^ 3 / (M : ℝ) := by
+    have hcast : (q : ℝ) * x = (m : ℝ) * ((q₀ : ℝ) * x) := by
+      dsimp [q]; push_cast; ring
+    rw [hcast]
+    calc nearestIntDist ((m : ℝ) * ((q₀ : ℝ) * x))
+        ≤ (m : ℝ) * nearestIntDist ((q₀ : ℝ) * x) := nearestIntDist_nat_mul_le m _
+      _ ≤ (m : ℝ) * ((q₀ : ℝ) * nearestIntDist ((q₀ : ℝ) * x)) := by
+          apply mul_le_mul_of_nonneg_left _ (Nat.cast_nonneg m)
+          calc nearestIntDist ((q₀ : ℝ) * x)
+              = 1 * nearestIntDist ((q₀ : ℝ) * x) := (one_mul _).symm
+            _ ≤ (q₀ : ℝ) * nearestIntDist ((q₀ : ℝ) * x) :=
+                mul_le_mul_of_nonneg_right hq₀_ge1 (nearestIntDist_nonneg _)
+      _ ≤ (M : ℝ) * ((q₀ : ℝ) * nearestIntDist ((q₀ : ℝ) * x)) :=
+          mul_le_mul_of_nonneg_right hm_le_M
+            (mul_nonneg (Nat.cast_nonneg q₀) (nearestIntDist_nonneg _))
+      _ < (M : ℝ) * (η ^ 3 / (M : ℝ) ^ 2) := mul_lt_mul_of_pos_left hq₀_lt hM_pos
+      _ = η ^ 3 / (M : ℝ) := by field_simp [hM_pos.ne']
+  have hdy_le : nearestIntDist ((q : ℝ) * y) ≤ 1 / (M : ℝ) := by
+    have hcast : (q : ℝ) * y = (m : ℝ) * ((q₀ : ℝ) * y) := by
+      dsimp [q]; push_cast; ring
+    rw [hcast]
+    exact hmy_le
+  have hprod_lt :
+      (q : ℝ) * nearestIntDist ((q : ℝ) * x) * nearestIntDist ((q : ℝ) * y) < η ^ 3 := by
+    have hq_dx :
+        (q : ℝ) * nearestIntDist ((q : ℝ) * x) < η ^ 3 := by
+      have hcast : (q : ℝ) * x = (m : ℝ) * ((q₀ : ℝ) * x) := by
+        dsimp [q]; push_cast; ring
+      have hq_cast : (q : ℝ) = (m : ℝ) * (q₀ : ℝ) := by dsimp [q]; push_cast; ring
+      calc (q : ℝ) * nearestIntDist ((q : ℝ) * x)
+          ≤ ((m : ℝ) * (q₀ : ℝ)) * ((m : ℝ) * nearestIntDist ((q₀ : ℝ) * x)) := by
+            rw [hcast, hq_cast]
+            exact mul_le_mul_of_nonneg_left (nearestIntDist_nat_mul_le m _)
+              (mul_nonneg (Nat.cast_nonneg m) (Nat.cast_nonneg q₀))
+        _ = (m : ℝ) ^ 2 * ((q₀ : ℝ) * nearestIntDist ((q₀ : ℝ) * x)) := by ring
+        _ ≤ (M : ℝ) ^ 2 * ((q₀ : ℝ) * nearestIntDist ((q₀ : ℝ) * x)) := by
+            have hsq : (m : ℝ) ^ 2 ≤ (M : ℝ) ^ 2 :=
+              pow_le_pow_left₀ (Nat.cast_nonneg m) hm_le_M 2
+            exact mul_le_mul_of_nonneg_right hsq
+              (mul_nonneg (Nat.cast_nonneg q₀) (nearestIntDist_nonneg _))
+        _ < (M : ℝ) ^ 2 * (η ^ 3 / (M : ℝ) ^ 2) :=
+            mul_lt_mul_of_pos_left hq₀_lt (sq_pos_of_pos hM_pos)
+        _ = η ^ 3 := mul_div_cancel₀ _ (sq_pos_of_pos hM_pos).ne'
+    have hdy_le1 : nearestIntDist ((q : ℝ) * y) ≤ 1 :=
+      le_trans hdy_le (div_le_self zero_le_one hM_ge1)
+    calc (q : ℝ) * nearestIntDist ((q : ℝ) * x) * nearestIntDist ((q : ℝ) * y)
+        ≤ ((q : ℝ) * nearestIntDist ((q : ℝ) * x)) * 1 :=
+          mul_le_mul_of_nonneg_left hdy_le1
+            (mul_nonneg (Nat.cast_nonneg q) (nearestIntDist_nonneg _))
+      _ = (q : ℝ) * nearestIntDist ((q : ℝ) * x) := mul_one _
+      _ < η ^ 3 := hq_dx
+  exact exists_sl3_cone_witness_of_small_triple hδ hη_pos hη_lt_δ hq1
+    (le_trans hdx_lt.le hη3_div_le_η) (le_trans hdy_le hinv_le_η) hprod_lt
+
+/-- **Dani–Margulis–EKL Positive Cone Equivalence on All of `ℝ²`**
+(Manfred Einsiedler, Anatole Katok, and Elon Lindenstrauss, *Ann. of Math.* (2) **164** (2006),
+Proposition 11.1): for **every** pair `(x, y) ∈ ℝ²`,
+`LittlewoodPair x y ↔ HasSL3PositiveConeShortVectors x y`. -/
+theorem littlewoodPair_iff_sl3_positive_cone (x y : ℝ) :
     LittlewoodPair x y ↔ HasSL3PositiveConeShortVectors x y := by
-  constructor
-  · intro hxy δ hδ
-    rcases hx with ⟨c₁, hc₁, hbad₁⟩
-    rcases hy with ⟨c₂, hc₂, hbad₂⟩
-    let η : ℝ := min (δ / 2) (min 1 (min c₁ c₂))
-    have hη_pos : 0 < η :=
-      lt_min (half_pos hδ) (lt_min one_pos (lt_min hc₁ hc₂))
-    have hη_lt_δ : η < δ := lt_of_le_of_lt (min_le_left _ _) (half_lt_self hδ)
-    have hη_le1 : η ≤ 1 := le_trans (min_le_right _ _) (min_le_left _ _)
-    have hη_le_c₁ : η ≤ c₁ :=
-      le_trans (min_le_right _ _) (le_trans (min_le_right _ _) (min_le_left _ _))
-    have hη_le_c₂ : η ≤ c₂ :=
-      le_trans (min_le_right _ _) (le_trans (min_le_right _ _) (min_le_right _ _))
-    have hη2_c₁ : η ^ 2 ≤ c₁ := by
-      calc η ^ 2 = η * η := by ring
-        _ ≤ 1 * c₁ := mul_le_mul hη_le1 hη_le_c₁ hη_pos.le zero_le_one
-        _ = c₁ := one_mul c₁
-    have hη2_c₂ : η ^ 2 ≤ c₂ := by
-      calc η ^ 2 = η * η := by ring
-        _ ≤ 1 * c₂ := mul_le_mul hη_le1 hη_le_c₂ hη_pos.le zero_le_one
-        _ = c₂ := one_mul c₂
-    rcases hxy (η ^ 3) (pow_pos hη_pos 3) 1 with ⟨q, _, hq1, hprod⟩
-    let dx : ℝ := nearestIntDist ((q : ℝ) * x)
-    let dy : ℝ := nearestIntDist ((q : ℝ) * y)
-    have hq_pos : (0 : ℝ) < (q : ℝ) := by exact_mod_cast hq1
-    have hqdx : c₁ ≤ (q : ℝ) * dx := hbad₁ q hq1
-    have hqdy : c₂ ≤ (q : ℝ) * dy := hbad₂ q hq1
-    have hdx_pos : 0 < dx := by
-      by_contra hle
-      have h0 : dx ≤ 0 := le_of_not_gt hle
-      have : (q : ℝ) * dx ≤ 0 := mul_nonpos_of_nonneg_of_nonpos hq_pos.le h0
-      linarith
-    have hdy_pos : 0 < dy := by
-      by_contra hle
-      have h0 : dy ≤ 0 := le_of_not_gt hle
-      have : (q : ℝ) * dy ≤ 0 := mul_nonpos_of_nonneg_of_nonpos hq_pos.le h0
-      linarith
-    have hdy_le_η : dy ≤ η := by
-      by_contra hgt
-      have hη_lt : η < dy := lt_of_not_ge hgt
-      have h1 : c₁ * η < (q : ℝ) * dx * dy := by
-        calc c₁ * η ≤ ((q : ℝ) * dx) * η := mul_le_mul_of_nonneg_right hqdx hη_pos.le
-          _ < ((q : ℝ) * dx) * dy := mul_lt_mul_of_pos_left hη_lt (mul_pos hq_pos hdx_pos)
-      have h2 : η ^ 3 ≤ c₁ * η := by
-        calc η ^ 3 = η ^ 2 * η := by ring
-          _ ≤ c₁ * η := mul_le_mul_of_nonneg_right hη2_c₁ hη_pos.le
-      change (q : ℝ) * dx * dy < η ^ 3 at hprod
-      linarith
-    have hdx_le_η : dx ≤ η := by
-      by_contra hgt
-      have hη_lt : η < dx := lt_of_not_ge hgt
-      have h1 : c₂ * η < (q : ℝ) * dx * dy := by
-        calc c₂ * η ≤ ((q : ℝ) * dy) * η := mul_le_mul_of_nonneg_right hqdy hη_pos.le
-          _ < ((q : ℝ) * dy) * dx := mul_lt_mul_of_pos_left hη_lt (mul_pos hq_pos hdy_pos)
-          _ = (q : ℝ) * dx * dy := by ring
-      have h2 : η ^ 3 ≤ c₂ * η := by
-        calc η ^ 3 = η ^ 2 * η := by ring
-          _ ≤ c₂ * η := mul_le_mul_of_nonneg_right hη2_c₂ hη_pos.le
-      change (q : ℝ) * dx * dy < η ^ 3 at hprod
-      linarith
-    let t₁ : ℝ := Real.log (η / dx)
-    let t₂ : ℝ := Real.log (η / dy)
-    have hr₁_pos : 0 < η / dx := div_pos hη_pos hdx_pos
-    have hr₂_pos : 0 < η / dy := div_pos hη_pos hdy_pos
-    have ht₁ : 0 ≤ t₁ := Real.log_nonneg ((one_le_div hdx_pos).mpr hdx_le_η)
-    have ht₂ : 0 ≤ t₂ := Real.log_nonneg ((one_le_div hdy_pos).mpr hdy_le_η)
-    let p₁ : ℤ := round ((q : ℝ) * x)
-    let p₂ : ℤ := round ((q : ℝ) * y)
-    refine ⟨t₁, t₂, (q : ℤ), p₁, p₂, ht₁, ht₂,
-      Or.inl (by omega), ?_, ?_, ?_⟩
-    · have hexp_neg :
-          Real.exp (-(t₁ + t₂)) = (dx * dy) / (η ^ 2) := by
-        rw [Real.exp_neg, Real.exp_add, Real.exp_log hr₁_pos, Real.exp_log hr₂_pos]
-        field_simp [hη_pos.ne', hdx_pos.ne', hdy_pos.ne']
-      have hq_abs : |((q : ℤ) : ℝ)| = (q : ℝ) := by
-        rw [Int.cast_natCast, abs_of_nonneg (Nat.cast_nonneg q)]
-      rw [hexp_neg, hq_abs]
-      have hdiv_lt : ((dx * dy) / (η ^ 2)) * (q : ℝ) < η := by
-        have hrew : ((dx * dy) / (η ^ 2)) * (q : ℝ) = ((q : ℝ) * dx * dy) / (η ^ 2) := by ring
-        rw [hrew, div_lt_iff₀ (sq_pos_of_pos hη_pos)]
-        calc (q : ℝ) * dx * dy < η ^ 3 := hprod
-          _ = η * η ^ 2 := by ring
-      exact lt_trans hdiv_lt hη_lt_δ
-    · rw [Real.exp_log hr₁_pos]
-      have habs₁ : |(p₁ : ℝ) - ((q : ℤ) : ℝ) * x| = dx := by
-        rw [Int.cast_natCast, abs_sub_comm]
-        rfl
-      rw [habs₁, div_mul_cancel₀ η hdx_pos.ne']
-      exact hη_lt_δ
-    · rw [Real.exp_log hr₂_pos]
-      have habs₂ : |(p₂ : ℝ) - ((q : ℤ) : ℝ) * y| = dy := by
-        rw [Int.cast_natCast, abs_sub_comm]
-        rfl
-      rw [habs₂, div_mul_cancel₀ η hdy_pos.ne']
-      exact hη_lt_δ
-  · exact littlewoodPair_of_sl3_positive_cone (fun _ hq1 =>
-      isBadlyApproxReal_nearestIntDist_ne_zero hx hq1)
+  by_cases hx : IsBadlyApproxReal x
+  · by_cases hy : IsBadlyApproxReal y
+    · constructor
+      · intro hxy δ hδ
+        rcases hx with ⟨c₁, hc₁, hbad₁⟩
+        rcases hy with ⟨c₂, hc₂, hbad₂⟩
+        let η : ℝ := min (δ / 2) (min 1 (min c₁ c₂))
+        have hη_pos : 0 < η :=
+          lt_min (half_pos hδ) (lt_min one_pos (lt_min hc₁ hc₂))
+        have hη_lt_δ : η < δ := lt_of_le_of_lt (min_le_left _ _) (half_lt_self hδ)
+        have hη_le1 : η ≤ 1 := le_trans (min_le_right _ _) (min_le_left _ _)
+        have hη_le_c₁ : η ≤ c₁ :=
+          le_trans (min_le_right _ _) (le_trans (min_le_right _ _) (min_le_left _ _))
+        have hη_le_c₂ : η ≤ c₂ :=
+          le_trans (min_le_right _ _) (le_trans (min_le_right _ _) (min_le_right _ _))
+        have hη2_c₁ : η ^ 2 ≤ c₁ := by
+          calc η ^ 2 = η * η := by ring
+            _ ≤ 1 * c₁ := mul_le_mul hη_le1 hη_le_c₁ hη_pos.le zero_le_one
+            _ = c₁ := one_mul c₁
+        have hη2_c₂ : η ^ 2 ≤ c₂ := by
+          calc η ^ 2 = η * η := by ring
+            _ ≤ 1 * c₂ := mul_le_mul hη_le1 hη_le_c₂ hη_pos.le zero_le_one
+            _ = c₂ := one_mul c₂
+        rcases hxy (η ^ 3) (pow_pos hη_pos 3) 1 with ⟨q, _, hq1, hprod⟩
+        let dx : ℝ := nearestIntDist ((q : ℝ) * x)
+        let dy : ℝ := nearestIntDist ((q : ℝ) * y)
+        have hq_pos : (0 : ℝ) < (q : ℝ) := by exact_mod_cast hq1
+        have hqdx : c₁ ≤ (q : ℝ) * dx := hbad₁ q hq1
+        have hqdy : c₂ ≤ (q : ℝ) * dy := hbad₂ q hq1
+        have hdx_pos : 0 < dx := by
+          by_contra hle
+          have h0 : dx ≤ 0 := le_of_not_gt hle
+          have : (q : ℝ) * dx ≤ 0 := mul_nonpos_of_nonneg_of_nonpos hq_pos.le h0
+          linarith
+        have hdy_pos : 0 < dy := by
+          by_contra hle
+          have h0 : dy ≤ 0 := le_of_not_gt hle
+          have : (q : ℝ) * dy ≤ 0 := mul_nonpos_of_nonneg_of_nonpos hq_pos.le h0
+          linarith
+        have hdy_le_η : dy ≤ η := by
+          by_contra hgt
+          have hη_lt : η < dy := lt_of_not_ge hgt
+          have h1 : c₁ * η < (q : ℝ) * dx * dy := by
+            calc c₁ * η ≤ ((q : ℝ) * dx) * η := mul_le_mul_of_nonneg_right hqdx hη_pos.le
+              _ < ((q : ℝ) * dx) * dy := mul_lt_mul_of_pos_left hη_lt (mul_pos hq_pos hdx_pos)
+          have h2 : η ^ 3 ≤ c₁ * η := by
+            calc η ^ 3 = η ^ 2 * η := by ring
+              _ ≤ c₁ * η := mul_le_mul_of_nonneg_right hη2_c₁ hη_pos.le
+          change (q : ℝ) * dx * dy < η ^ 3 at hprod
+          linarith
+        have hdx_le_η : dx ≤ η := by
+          by_contra hgt
+          have hη_lt : η < dx := lt_of_not_ge hgt
+          have h1 : c₂ * η < (q : ℝ) * dx * dy := by
+            calc c₂ * η ≤ ((q : ℝ) * dy) * η := mul_le_mul_of_nonneg_right hqdy hη_pos.le
+              _ < ((q : ℝ) * dy) * dx := mul_lt_mul_of_pos_left hη_lt (mul_pos hq_pos hdy_pos)
+              _ = (q : ℝ) * dx * dy := by ring
+          have h2 : η ^ 3 ≤ c₂ * η := by
+            calc η ^ 3 = η ^ 2 * η := by ring
+              _ ≤ c₂ * η := mul_le_mul_of_nonneg_right hη2_c₂ hη_pos.le
+          change (q : ℝ) * dx * dy < η ^ 3 at hprod
+          linarith
+        exact exists_sl3_cone_witness_of_small_triple hδ hη_pos hη_lt_δ hq1
+          hdx_le_η hdy_le_η hprod
+      · exact littlewoodPair_of_sl3_positive_cone (fun _ hq1 =>
+          isBadlyApproxReal_nearestIntDist_ne_zero hx hq1)
+    · exact ⟨fun _ => hasSL3PositiveConeShortVectors_comm
+        (hasSL3PositiveConeShortVectors_of_not_isBadlyApproxReal_left hy x),
+        fun _ => littlewoodPair_of_not_isBadlyApproxReal_right x hy⟩
+  · exact ⟨fun _ => hasSL3PositiveConeShortVectors_of_not_isBadlyApproxReal_left hx y,
+      fun _ => littlewoodPair_of_not_isBadlyApproxReal_left hx y⟩
 
 /-- **Full Homogeneous-Dynamics Equivalence for Littlewood's 1930 Conjecture**:
-`LittlewoodStatement` holds on all of `ℝ²` if and only if every pair `(x, y) ∈ Bad(ℝ)²` admits
-arbitrarily short nonzero `ℤ³`-covectors along the positive diagonal semigroup in `SL₃(ℝ)`. -/
+`LittlewoodStatement` holds on all of `ℝ²` if and only if every pair `(x, y) ∈ ℝ²` admits
+arbitrarily short nonzero integer column vectors `(q, p₁, p₂)ᵀ ∈ ℤ³ \ {0}` along the positive
+diagonal semigroup in `SL₃(ℝ)`. -/
 theorem littlewoodStatement_iff_sl3_positive_cone :
-    LittlewoodStatement ↔
-      ∀ x y : ℝ, IsBadlyApproxReal x → IsBadlyApproxReal y →
-        HasSL3PositiveConeShortVectors x y := by
-  rw [littlewoodStatement_iff_badlyApprox]
-  exact ⟨fun h x y hx hy => (littlewoodPair_iff_sl3_positive_cone hx hy).mp (h x y hx hy),
-    fun h x y hx hy => (littlewoodPair_iff_sl3_positive_cone hx hy).mpr (h x y hx hy)⟩
+    LittlewoodStatement ↔ ∀ x y : ℝ, HasSL3PositiveConeShortVectors x y := by
+  exact ⟨fun h x y => (littlewoodPair_iff_sl3_positive_cone x y).mp (h x y),
+    fun h x y => (littlewoodPair_iff_sl3_positive_cone x y).mpr (h x y)⟩
 
 end TruthMines.LittlewoodConjecture

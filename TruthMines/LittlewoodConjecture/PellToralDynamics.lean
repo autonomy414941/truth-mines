@@ -179,7 +179,7 @@ theorem irrational_of_isBadlyApproxReal {x : ℝ} (hx : IsBadlyApproxReal x) :
 theorem littlewoodPair_sqrt2_sqrt3_iff_sl3_positive_cone :
     LittlewoodPair (Real.sqrt 2) (Real.sqrt 3) ↔
       HasSL3PositiveConeShortVectors (Real.sqrt 2) (Real.sqrt 3) :=
-  littlewoodPair_iff_sl3_positive_cone isBadlyApproxReal_sqrt2 isBadlyApproxReal_sqrt3
+  littlewoodPair_iff_sl3_positive_cone (Real.sqrt 2) (Real.sqrt 3)
 
 /-! ## Section 2: Pell Unit Towers and Chebyshev Denominator Recurrences -/
 
