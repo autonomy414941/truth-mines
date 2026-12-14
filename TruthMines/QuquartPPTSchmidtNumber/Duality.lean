@@ -516,4 +516,313 @@ theorem not_inSchmidtCone_of_range_orthog {m n : Type*} [Fintype m] [Fintype n] 
     rw [← h1, horth, star_zero]
   rw [pureProj_mulVec, hconj, zero_smul, dotProduct_zero]
 
+/-! ### Inverse Choi bijection and two-way `k`-positivity characterizations -/
+
+/-- Inverse of `choiMatrix`, sending `C : Matrix (m × n) (m × n) ℂ` to the linear map
+`X ↦ (fun j₁ j₂ => ∑ i₁, ∑ i₂, X i₁ i₂ * C (i₁, j₁) (i₂, j₂))`. -/
+def mapOfChoi {m n : Type*} [Fintype m]
+    (C : Matrix (m × n) (m × n) ℂ) : Matrix m m ℂ →ₗ[ℂ] Matrix n n ℂ where
+  toFun X := Matrix.of fun j₁ j₂ => ∑ i₁ : m, ∑ i₂ : m, X i₁ i₂ * C (i₁, j₁) (i₂, j₂)
+  map_add' X Y := by
+    ext j₁ j₂
+    simp [add_mul, Finset.sum_add_distrib]
+  map_smul' c X := by
+    ext j₁ j₂
+    simp [mul_assoc, Finset.mul_sum]
+
+@[simp]
+theorem choiMatrix_mapOfChoi {m n : Type*} [Fintype m] [DecidableEq m]
+    (C : Matrix (m × n) (m × n) ℂ) :
+    choiMatrix (mapOfChoi C) = C := by
+  ext ⟨i₁, j₁⟩ ⟨i₂, j₂⟩
+  change (∑ a : m, ∑ b : m, Matrix.single i₁ i₂ (1 : ℂ) a b * C (a, j₁) (b, j₂)) =
+    C (i₁, j₁) (i₂, j₂)
+  rw [Finset.sum_eq_single i₁]
+  · rw [Finset.sum_eq_single i₂]
+    · simp
+    · intro b _ hb; simp [hb.symm]
+    · intro h; exact absurd (Finset.mem_univ i₂) h
+  · intro a _ ha
+    refine Finset.sum_eq_zero fun b _ => ?_
+    simp [ha.symm]
+  · intro h; exact absurd (Finset.mem_univ i₁) h
+
+@[simp]
+theorem mapOfChoi_choiMatrix {m n : Type*} [Fintype m] [DecidableEq m]
+    (Φ : Matrix m m ℂ →ₗ[ℂ] Matrix n n ℂ) :
+    mapOfChoi (choiMatrix Φ) = Φ := by
+  ext X j₁ j₂
+  exact (apply_eq_sum_choiMatrix Φ X j₁ j₂).symm
+
+/-- Choi-matrix characterization of decomposable maps: `Φ` is decomposable if and only if
+`choiMatrix Φ = P + partialTransposeA Q` for positive semidefinite `P, Q`. -/
+theorem isDecomposableMap_iff_exists_posSemidef {m n : Type*}
+    [Fintype m] [Fintype n] [DecidableEq m]
+    (Φ : Matrix m m ℂ →ₗ[ℂ] Matrix n n ℂ) :
+    IsDecomposableMap Φ ↔
+      ∃ P Q : Matrix (m × n) (m × n) ℂ,
+        P.PosSemidef ∧ Q.PosSemidef ∧ choiMatrix Φ = P + partialTransposeA Q := by
+  constructor
+  · rintro ⟨Φ₁, Φ₂, hCP₁, hCP₂, rfl⟩
+    refine ⟨choiMatrix Φ₁, choiMatrix Φ₂,
+      (isCompletelyPositive_iff_choiMatrix_posSemidef Φ₁).mp hCP₁,
+      (isCompletelyPositive_iff_choiMatrix_posSemidef Φ₂).mp hCP₂, ?_⟩
+    rw [choiMatrix_add, choiMatrix_comp_transpose]
+  · rintro ⟨P, Q, hP, hQ, hC⟩
+    refine ⟨mapOfChoi P, mapOfChoi Q, ?_, ?_, ?_⟩
+    · rw [isCompletelyPositive_iff_choiMatrix_posSemidef, choiMatrix_mapOfChoi]; exact hP
+    · rw [isCompletelyPositive_iff_choiMatrix_posSemidef, choiMatrix_mapOfChoi]; exact hQ
+    · apply_fun choiMatrix using fun Ψ₁ Ψ₂ h => by
+        rw [← mapOfChoi_choiMatrix Ψ₁, ← mapOfChoi_choiMatrix Ψ₂, h]
+      rw [hC, choiMatrix_add, choiMatrix_comp_transpose, choiMatrix_mapOfChoi,
+        choiMatrix_mapOfChoi]
+
+/-- Complex polarization: if `⟨x, K x⟩ = 0` for all `x : α → ℂ`, then `K = 0`. -/
+theorem matrix_eq_zero_of_dotProduct_mulVec_eq_zero {α : Type*} [Fintype α]
+    {K : Matrix α α ℂ} (hKzero : ∀ x : α → ℂ, star x ⬝ᵥ K.mulVec x = 0) :
+    K = 0 := by
+  classical
+  have hsingle : ∀ a b : α,
+      star (Pi.single a (1 : ℂ)) ⬝ᵥ K.mulVec (Pi.single b 1) = K a b := by
+    intro a b
+    simp [dotProduct, Matrix.mulVec, Pi.single_apply]
+  have hKdiag : ∀ p : α, K p p = 0 := fun p => by
+    rw [← hsingle p p]; exact hKzero (Pi.single p 1)
+  ext p q
+  rw [Matrix.zero_apply]
+  by_cases hpq : p = q
+  · subst hpq; exact hKdiag p
+  · have h1 : K p q + K q p = 0 := by
+      have h := hKzero (Pi.single p 1 + Pi.single q 1)
+      rw [star_add, Matrix.mulVec_add, add_dotProduct, dotProduct_add, dotProduct_add,
+        hsingle, hsingle, hsingle, hsingle, hKdiag p, hKdiag q] at h
+      linear_combination h
+    have h2 : Complex.I * (K p q - K q p) = 0 := by
+      have h := hKzero (Pi.single p 1 + Complex.I • Pi.single q 1)
+      have hst : star (Complex.I • Pi.single q (1 : ℂ)) = (-Complex.I) • star (Pi.single q 1) := by
+        ext i; by_cases hiq : i = q <;> simp [hiq]
+      rw [star_add, hst, Matrix.mulVec_add, Matrix.mulVec_smul, add_dotProduct,
+        dotProduct_add, dotProduct_add, dotProduct_smul, dotProduct_smul,
+        smul_dotProduct, smul_dotProduct, hsingle, hsingle, hsingle, hsingle,
+        hKdiag p, hKdiag q] at h
+      simp only [smul_eq_mul] at h
+      linear_combination h
+    have hdiff : K p q - K q p = 0 :=
+      (mul_eq_zero.mp h2).resolve_left Complex.I_ne_zero
+    have htwo : (2 : ℂ) * K p q = 0 := by linear_combination h1 + hdiff
+    exact (mul_eq_zero.mp htwo).resolve_left (by norm_num)
+
+/-- Over `ℂ`, any finite-dimensional square matrix whose quadratic form `⟨x, M x⟩` is nonnegative
+(hence real) for every vector `x` is automatically Hermitian and positive semidefinite. -/
+theorem posSemidef_of_dotProduct_mulVec_nonneg {α : Type*} [Fintype α]
+    {M : Matrix α α ℂ} (hquad : ∀ x : α → ℂ, 0 ≤ star x ⬝ᵥ M.mulVec x) :
+    M.PosSemidef := by
+  have hK : M - Mᴴ = 0 := by
+    refine matrix_eq_zero_of_dotProduct_mulVec_eq_zero fun x => ?_
+    have hreal : star (star x ⬝ᵥ M.mulVec x) = star x ⬝ᵥ M.mulVec x := by
+      have hnn := Complex.nonneg_iff.mp (hquad x)
+      apply Complex.ext
+      · simp
+      · simp [hnn.2.symm]
+    have hstar : star (star x ⬝ᵥ M.mulVec x) = star x ⬝ᵥ Mᴴ.mulVec x := by
+      simp only [dotProduct, Matrix.mulVec, Matrix.conjTranspose_apply, Pi.star_apply,
+        star_sum, star_mul', star_star, Finset.mul_sum]
+      rw [Finset.sum_comm]
+      refine Finset.sum_congr rfl fun j _ => Finset.sum_congr rfl fun i _ => by ring
+    rw [Matrix.sub_mulVec, dotProduct_sub, ← hstar, hreal, sub_self]
+  have hHerm : M.IsHermitian := (sub_eq_zero.mp hK).symm
+  refine ⟨hHerm, fun x => ?_⟩
+  have hsum : (x.sum fun i xi => x.sum fun j xj => star xi * M i j * xj) =
+      star (⇑x) ⬝ᵥ M.mulVec (⇑x) := by
+    rw [Finsupp.sum_fintype _ _ (fun _ => by simp)]
+    simp only [dotProduct, Matrix.mulVec, Pi.star_apply]
+    refine Finset.sum_congr rfl fun i _ => ?_
+    rw [Finsupp.sum_fintype _ _ (fun _ => by simp), Finset.mul_sum]
+    refine Finset.sum_congr rfl fun j _ => by
+      change star (x i) * M i j * x j = star (x i) * (M i j * x j)
+      ring
+  rw [hsum]
+  exact hquad (⇑x)
+
+/-- **Two-Way Terhal–Horodecki Pure-State Duality**: `Φ` is `k`-positive if and only if
+`⟨ψ, C_Φ ψ⟩ ≥ 0` for every vector `ψ` of Schmidt rank at most `k`. -/
+theorem isKPositive_iff_choiMatrix_dotProduct_nonneg {m n : Type*}
+    [Fintype m] [Fintype n] [DecidableEq m] (k : ℕ)
+    (Φ : Matrix m m ℂ →ₗ[ℂ] Matrix n n ℂ) :
+    IsKPositive k Φ ↔
+      ∀ ψ : m × n → ℂ, HasSchmidtRankAtMost k ψ → 0 ≤ star ψ ⬝ᵥ (choiMatrix Φ).mulVec ψ := by
+  constructor
+  · exact fun hΦ _ hψ => choiMatrix_dotProduct_nonneg_of_isKPositive hΦ hψ
+  · intro hnonneg X hX
+    refine posSemidef_of_dotProduct_mulVec_nonneg fun ξ => ?_
+    obtain ⟨t, w, rfl⟩ := (posSemidef_iff_exists_sum_pureProj X).mp hX
+    rw [map_sum, Matrix.sum_mulVec, dotProduct_sum]
+    refine Finset.sum_nonneg fun a _ => ?_
+    let u : Fin k → m → ℂ := fun r i => star (w a (r, i))
+    let v : Fin k → n → ℂ := fun r j => ξ (r, j)
+    let ψ : m × n → ℂ := ∑ r : Fin k, vecTensor (u r) (v r)
+    have hSR : HasSchmidtRankAtMost k ψ := ⟨u, v, rfl⟩
+    have hEq : star ξ ⬝ᵥ (amplifiedMap k Φ (pureProj (w a))).mulVec ξ =
+        star ψ ⬝ᵥ (choiMatrix Φ).mulVec ψ := by
+      simp only [dotProduct, Matrix.mulVec, amplifiedMap_apply, Pi.star_apply, ψ,
+        Finset.sum_apply, vecTensor_apply, star_sum, star_mul']
+      have hL :
+          (∑ p : Fin k × n,
+            star (ξ p) *
+              ∑ q : Fin k × n, Φ (blockSlice (pureProj (w a)) p.1 q.1) p.2 q.2 * ξ q) =
+          ∑ r : Fin k, ∑ j₁ : n, ∑ s : Fin k, ∑ j₂ : n, ∑ i₁ : m, ∑ i₂ : m,
+            star (u r i₁) * star (v r j₁) * choiMatrix Φ (i₁, j₁) (i₂, j₂) *
+              (u s i₂ * v s j₂) := by
+        rw [Fintype.sum_prod_type]
+        refine Finset.sum_congr rfl fun r _ => Finset.sum_congr rfl fun j₁ _ => ?_
+        rw [Fintype.sum_prod_type, Finset.mul_sum]
+        refine Finset.sum_congr rfl fun s _ => ?_
+        rw [Finset.mul_sum]
+        refine Finset.sum_congr rfl fun j₂ _ => ?_
+        dsimp only
+        rw [apply_eq_sum_choiMatrix, Finset.sum_mul, Finset.mul_sum]
+        refine Finset.sum_congr rfl fun i₁ _ => ?_
+        rw [Finset.sum_mul, Finset.mul_sum]
+        refine Finset.sum_congr rfl fun i₂ _ => ?_
+        simp only [blockSlice, pureProj, u, v, star_star]
+        ring
+      have hR :
+          (∑ p : m × n,
+            (∑ r : Fin k, star (u r p.1) * star (v r p.2)) *
+              ∑ q : m × n, choiMatrix Φ p q * ∑ s : Fin k, u s q.1 * v s q.2) =
+          ∑ r : Fin k, ∑ j₁ : n, ∑ s : Fin k, ∑ j₂ : n, ∑ i₁ : m, ∑ i₂ : m,
+            star (u r i₁) * star (v r j₁) * choiMatrix Φ (i₁, j₁) (i₂, j₂) *
+              (u s i₂ * v s j₂) := by
+        calc
+          (∑ p : m × n,
+            (∑ r : Fin k, star (u r p.1) * star (v r p.2)) *
+              ∑ q : m × n, choiMatrix Φ p q * ∑ s : Fin k, u s q.1 * v s q.2)
+              = ∑ p : m × n, ∑ r : Fin k, ∑ q : m × n, ∑ s : Fin k,
+                  star (u r p.1) * star (v r p.2) * choiMatrix Φ p q * (u s q.1 * v s q.2) := by
+                refine Finset.sum_congr rfl fun p _ => ?_
+                rw [Finset.sum_mul]
+                refine Finset.sum_congr rfl fun r _ => ?_
+                rw [Finset.mul_sum]
+                refine Finset.sum_congr rfl fun q _ => ?_
+                rw [Finset.mul_sum, Finset.mul_sum]
+                refine Finset.sum_congr rfl fun s _ => by ring
+          _ = ∑ r : Fin k, ∑ s : Fin k, ∑ p : m × n, ∑ q : m × n,
+                star (u r p.1) * star (v r p.2) * choiMatrix Φ p q * (u s q.1 * v s q.2) := by
+                rw [Finset.sum_comm]
+                refine Finset.sum_congr rfl fun r _ => ?_
+                calc
+                  (∑ p : m × n, ∑ q : m × n, ∑ s : Fin k,
+                    star (u r p.1) * star (v r p.2) * choiMatrix Φ p q * (u s q.1 * v s q.2))
+                      = ∑ p : m × n, ∑ s : Fin k, ∑ q : m × n,
+                          star (u r p.1) * star (v r p.2) * choiMatrix Φ p q * (u s q.1 * v s q.2) :=
+                        Finset.sum_congr rfl fun p _ => Finset.sum_comm
+                  _ = ∑ s : Fin k, ∑ p : m × n, ∑ q : m × n,
+                        star (u r p.1) * star (v r p.2) * choiMatrix Φ p q * (u s q.1 * v s q.2) :=
+                        Finset.sum_comm
+          _ = ∑ r : Fin k, ∑ j₁ : n, ∑ s : Fin k, ∑ j₂ : n, ∑ i₁ : m, ∑ i₂ : m,
+                star (u r i₁) * star (v r j₁) * choiMatrix Φ (i₁, j₁) (i₂, j₂) *
+                  (u s i₂ * v s j₂) := by
+                refine Finset.sum_congr rfl fun r _ => ?_
+                calc
+                  (∑ s : Fin k, ∑ p : m × n, ∑ q : m × n,
+                    star (u r p.1) * star (v r p.2) * choiMatrix Φ p q * (u s q.1 * v s q.2))
+                      = ∑ s : Fin k, ∑ j₁ : n, ∑ i₁ : m, ∑ j₂ : n, ∑ i₂ : m,
+                          star (u r i₁) * star (v r j₁) * choiMatrix Φ (i₁, j₁) (i₂, j₂) *
+                            (u s i₂ * v s j₂) := by
+                        refine Finset.sum_congr rfl fun s _ => ?_
+                        rw [Fintype.sum_prod_type_right]
+                        refine Finset.sum_congr rfl fun j₁ _ =>
+                          Finset.sum_congr rfl fun i₁ _ => Fintype.sum_prod_type_right _
+                  _ = ∑ j₁ : n, ∑ s : Fin k, ∑ j₂ : n, ∑ i₁ : m, ∑ i₂ : m,
+                        star (u r i₁) * star (v r j₁) * choiMatrix Φ (i₁, j₁) (i₂, j₂) *
+                          (u s i₂ * v s j₂) := by
+                        rw [Finset.sum_comm]
+                        refine Finset.sum_congr rfl fun j₁ _ =>
+                          Finset.sum_congr rfl fun s _ => Finset.sum_comm
+      rw [hL, hR]
+    rw [hEq]
+    exact hnonneg ψ hSR
+
+/-- **Two-Way Terhal–Horodecki Mixed-State Duality**: `Φ` is `k`-positive if and only if
+`0 ≤ Tr(C_Φ ρ)` on every `ρ ∈ InSchmidtCone k`. -/
+theorem isKPositive_iff_trace_choiMatrix_mul_nonneg {m n : Type*}
+    [Fintype m] [Fintype n] [DecidableEq m] (k : ℕ)
+    (Φ : Matrix m m ℂ →ₗ[ℂ] Matrix n n ℂ) :
+    IsKPositive k Φ ↔
+      ∀ ρ : Matrix (m × n) (m × n) ℂ, InSchmidtCone k ρ → 0 ≤ (choiMatrix Φ * ρ).trace := by
+  constructor
+  · exact fun hΦ _ hρ => trace_choiMatrix_mul_nonneg_of_isKPositive hΦ hρ
+  · intro hall
+    rw [isKPositive_iff_choiMatrix_dotProduct_nonneg]
+    intro ψ hψ
+    rw [← trace_mul_pureProj]
+    exact hall (pureProj ψ) (inSchmidtCone_pureProj hψ)
+
+/-- Monotonicity of `k`-positivity: if `k₁ ≤ k₂`, every `k₂`-positive map is `k₁`-positive. -/
+theorem isKPositive_anti {m n : Type*} [Fintype m] [Fintype n] [DecidableEq m]
+    {k₁ k₂ : ℕ} (hk : k₁ ≤ k₂)
+    {Φ : Matrix m m ℂ →ₗ[ℂ] Matrix n n ℂ} (hΦ : IsKPositive k₂ Φ) :
+    IsKPositive k₁ Φ := by
+  rw [isKPositive_iff_choiMatrix_dotProduct_nonneg] at hΦ ⊢
+  exact fun ψ hψ => hΦ ψ (hasSchmidtRankAtMost_mono hk hψ)
+
+/-- Every `k`-positive linear map with `1 ≤ k` has a Hermitian Choi matrix. -/
+theorem isHermitian_choiMatrix_of_isKPositive {m n : Type*}
+    [Fintype m] [Fintype n] [DecidableEq m] {k : ℕ} (hk : 1 ≤ k)
+    {Φ : Matrix m m ℂ →ₗ[ℂ] Matrix n n ℂ} (hΦ : IsKPositive k Φ) :
+    (choiMatrix Φ).IsHermitian := by
+  classical
+  have h1 : IsKPositive 1 Φ := isKPositive_anti hk hΦ
+  have hquad := (isKPositive_iff_choiMatrix_dotProduct_nonneg 1 Φ).mp h1
+  let M : (m → ℂ) → Matrix n n ℂ := fun u j₁ j₂ =>
+    ∑ i₁ : m, ∑ i₂ : m, star (u i₁) * choiMatrix Φ (i₁, j₁) (i₂, j₂) * u i₂
+  have hMHerm : ∀ u : m → ℂ, (M u).IsHermitian := by
+    intro u
+    refine (posSemidef_of_dotProduct_mulVec_nonneg (M := M u) fun v => ?_).1
+    have hv : star v ⬝ᵥ (M u).mulVec v =
+        star (vecTensor u v) ⬝ᵥ (choiMatrix Φ).mulVec (vecTensor u v) := by
+      simp only [dotProduct, Matrix.mulVec, M, vecTensor_apply, Pi.star_apply, star_mul',
+        Fintype.sum_prod_type_right, Finset.mul_sum, Finset.sum_mul]
+      calc
+        (∑ j₁ : n, ∑ j₂ : n, ∑ i₁ : m, ∑ i₂ : m,
+          star (v j₁) * (star (u i₁) * choiMatrix Φ (i₁, j₁) (i₂, j₂) * u i₂ * v j₂))
+            = ∑ j₁ : n, ∑ i₁ : m, ∑ j₂ : n, ∑ i₂ : m,
+                star (u i₁) * star (v j₁) * (choiMatrix Φ (i₁, j₁) (i₂, j₂) * (u i₂ * v j₂)) := by
+              refine Finset.sum_congr rfl fun j₁ _ => ?_
+              rw [Finset.sum_comm]
+              refine Finset.sum_congr rfl fun i₁ _ =>
+                Finset.sum_congr rfl fun j₂ _ =>
+                  Finset.sum_congr rfl fun i₂ _ => by ring
+        _ = _ := rfl
+    rw [hv]
+    exact hquad (vecTensor u v) (hasSchmidtRankAtMost_vecTensor u v)
+  ext ⟨i₁, j₁⟩ ⟨i₂, j₂⟩
+  let N : Matrix m m ℂ := fun a b =>
+    choiMatrix Φ (a, j₁) (b, j₂) - star (choiMatrix Φ (b, j₂) (a, j₁))
+  have hN : N = 0 := by
+    refine matrix_eq_zero_of_dotProduct_mulVec_eq_zero fun u => ?_
+    have hMu : star (M u j₂ j₁) = M u j₁ j₂ := by
+      have := congr_fun (congr_fun (hMHerm u).eq j₁) j₂
+      simpa [Matrix.conjTranspose_apply] using this
+    have hexp : star u ⬝ᵥ N.mulVec u = M u j₁ j₂ - star (M u j₂ j₁) := by
+      have hL : star u ⬝ᵥ N.mulVec u =
+          (∑ a : m, ∑ b : m, star (u a) * choiMatrix Φ (a, j₁) (b, j₂) * u b) -
+          (∑ a : m, ∑ b : m, star (u a) * star (choiMatrix Φ (b, j₂) (a, j₁)) * u b) := by
+        simp only [dotProduct, Matrix.mulVec, N, Pi.star_apply, Finset.mul_sum]
+        rw [← Finset.sum_sub_distrib]
+        refine Finset.sum_congr rfl fun a _ => ?_
+        rw [← Finset.sum_sub_distrib]
+        refine Finset.sum_congr rfl fun b _ => by ring
+      have hR : star (M u j₂ j₁) =
+          ∑ a : m, ∑ b : m, star (u a) * star (choiMatrix Φ (b, j₂) (a, j₁)) * u b := by
+        simp only [M, star_sum, star_mul', star_star]
+        rw [Finset.sum_comm]
+        refine Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun b _ => by ring
+      rw [hL, hR]
+    rw [hexp, hMu, sub_self]
+  have h0 : N i₁ i₂ = 0 := by rw [hN]; rfl
+  dsimp [N] at h0
+  rw [Matrix.conjTranspose_apply]
+  exact (sub_eq_zero.mp h0).symm
+
 end TruthMines.QuquartPPTSchmidtNumber

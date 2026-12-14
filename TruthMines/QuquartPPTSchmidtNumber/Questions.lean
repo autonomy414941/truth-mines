@@ -1,45 +1,46 @@
 import TruthMines.Frontier
 import TruthMines.QuquartPPTSchmidtNumber.Basic
 import TruthMines.QuquartPPTSchmidtNumber.Duality
+import TruthMines.QuquartPPTSchmidtNumber.ConeSeparation
 import TruthMines.QuquartPPTSchmidtNumber.LocalProjection
 import TruthMines.QuquartPPTSchmidtNumber.Benchmarks
+import TruthMines.QuquartPPTSchmidtNumber.DirectAndMapReductions
 
 /-!
 # Open Quantum Problems E35: Schmidt Number of Two-Ququart PPT States and `2`-Positive Maps
 
-Formalizes the frontier statements and cross-dimensional structural reductions for
-**Open Quantum Problems E35** (`https://openquantumproblems.com/p/E35`: *"Smallest local dimensions
-for a PPT state of Schmidt number three"*):
+Formalizes the frontier statements, two-way biconjugate positive-map equivalences, and
+cross-dimensional structural reductions for **Open Quantum Problems E35**
+(`https://openquantumproblems.com/p/E35`: *"Smallest local dimensions for a PPT state of Schmidt
+number three"*):
 
 * **`QuquartPPTSchmidtNumberThree`** (`E35` primary state-side question): whether there exists a
-  normalized two-ququart (`ℂ⁴ ⊗ ℂ⁴`) PPT density state outside `InSchmidtCone 2` (i.e., whether
-  `M_PPT(4, 4) = 3` rather than `2`, given `twoQuquartSN2State_benchmark` proving `M_PPT(4, 4) ≥ 2`
-  and Lee `arXiv:2612.11228v2` bounding `M_PPT(4, 4) ≤ 3`).
+  normalized two-ququart (`ℂ⁴ ⊗ ℂ⁴`) PPT density state outside `InSchmidtCone 2` (certifying
+  `SN(ρ) ≥ 3`; combined with `twoQuquartSN2State_benchmark` proving `M_PPT(4, 4) ≥ 2` and Lee
+  `arXiv:2612.11228v2` bounding `M_PPT(4, 4) ≤ 3`, this asks whether `M_PPT(4, 4) = 3` vs. `2`).
 * **`QuquartTwoPositiveMapsDecomposable`** (`E35` dual operator-algebra question): whether every
   `2`-positive linear map `Φ : M_4(ℂ) →ₗ[ℂ] M_4(ℂ)` is decomposable (`Φ = Φ₁ + Φ₂ ∘ T`).
 * **`QutritQuquartPPTSchmidtNumberThree`** (Yang–Leung–Tang 2016, Question 3.9 / `E35` companion):
-  whether there exists a `3 ⊗ 4` PPT density state outside `InSchmidtCone 2`.
+  whether there exists a `3 ⊗ 4` PPT density state outside `InSchmidtCone 2` (certifying
+  `SN(ρ) = 3`, since `inSchmidtCone_min_of_posSemidef` bounds every `3 ⊗ 4` state by `min 3 4 = 3`).
 * **`FourByFivePPTSchmidtNumberAtMostThree`** (`E35` `4 ⊗ 5` exact-value question): whether every
   `4 ⊗ 5` PPT density state lies in `InSchmidtCone 3` (matching `grid4x5SN3State_benchmark` so that
   `M_PPT(4, 5) = 3` rather than `4`).
 
-## Machine-checked structural reductions in this module
-* `posSemidef_trace_eq_zero_iff`: `ρ ≥ 0 → (Tr ρ = 0 ↔ ρ = 0)`, linking normalized density-state
-  statements to unnormalized PPT-cone inclusions.
+## Machine-checked structural equivalences and reductions in this module
+* `ququartTwoPositiveMapsDecomposable_iff_not_ququartPPTSchmidtNumberThree`:
+  **full two-way (`↔`) equivalence** `QuquartTwoPositiveMapsDecomposable ↔ ¬ QuquartPPTSchmidtNumberThree`
+  via closed-cone Frobenius Moreau separation (`ConeSeparation.lean`).
+* `qutritQuquartTwoPositiveMaps_iff_not_qutritQuquartSN3`:
+  full two-way (`↔`) equivalence between decomposability of all `2`-positive maps
+  `M_3(ℂ) →ₗ[ℂ] M_4(ℂ)` and `¬ QutritQuquartPPTSchmidtNumberThree`.
 * `qutritQuquart_imp_ququart`: `QutritQuquartPPTSchmidtNumberThree → QuquartPPTSchmidtNumberThree`
   via isometric zero-padded `3 ⊗ 4 ↪ 4 ⊗ 4` embedding.
 * `not_ququartSN3_imp_fourByFive_atMostThree`:
   `¬ QuquartPPTSchmidtNumberThree → FourByFivePPTSchmidtNumberAtMostThree` via our mixed-state
-  local-projection peel-off bound `inSchmidtCone_of_localProjectionB` on `ℂ⁵`, showing that a
-  negative answer to `E35` (`M_PPT(4, 4) = 2`) simultaneously resolves the exact value
-  `M_PPT(4, 5) = 3` when combined with `grid4x5SN3State_benchmark`.
-* `hyperplaneProj` & `not_isSeparable_all_hyperplaneProj_of_ququartSN3`: every witness `ρ` for
-  `QuquartPPTSchmidtNumberThree` must remain strictly entangled (`¬ IsSeparable`) under every
-  rank-`(d - 1)` orthogonal hyperplane compression `hyperplaneProj v` (`v ≠ 0`) on both subsystem
-  `A` and subsystem `B`.
-* `ququart_witness_certifies_sn3_and_indecomposable`: any `2`-positive map `Φ` on `M_4(ℂ)` with
-  negative Choi trace pairing against a two-ququart PPT state simultaneously settles
-  `QuquartPPTSchmidtNumberThree` positively and `QuquartTwoPositiveMapsDecomposable` negatively.
+  local-projection peel-off bound `inSchmidtCone_of_localProjectionB` on `ℂ⁵`.
+* `not_isSeparable_all_hyperplaneProj_of_ququartSN3` and
+  `ququart_witness_certifies_sn3_and_indecomposable`.
 -/
 
 namespace TruthMines.QuquartPPTSchmidtNumber
@@ -48,9 +49,10 @@ open scoped ComplexOrder Matrix BigOperators
 
 /-! ### Frontier declarations (`@[open_question]`) -/
 
-/-- **Open Quantum Problems E35 (Primary Formulation: `M_PPT(4, 4) = 3` vs. `2`)**:
+/-- **Open Quantum Problems E35 (Primary Formulation: `M_PPT(4, 4) ≥ 3` vs. `2`)**:
 Does there exist a two-ququart (`ℂ⁴ ⊗ ℂ⁴`) quantum density state with positive partial transpose
-(`IsPPT`) whose Schmidt number exceeds `2` (`¬ InSchmidtCone 2 ρ`)? -/
+(`IsPPT`) whose Schmidt number exceeds `2` (`¬ InSchmidtCone 2 ρ`, i.e., `SN(ρ) ≥ 3`, which equals
+`3` under Lee's upper bound `M_PPT(4, 4) ≤ 3`)? -/
 @[open_question,
   search_keys "Open Quantum Problems E35" "two-ququart PPT Schmidt number" "M_PPT(4,4)"
     "smallest PPT state Schmidt number three"]
@@ -70,7 +72,8 @@ def QuquartTwoPositiveMapsDecomposable : Prop :=
 
 /-- **Yang–Leung–Tang Question 3.9 / Open Quantum Problems E35 (`3 ⊗ 4` Companion)**:
 Does there exist a qutrit–ququart (`ℂ³ ⊗ ℂ⁴`) PPT density state outside `InSchmidtCone 2`
-(equivalently, an indecomposable `2`-positive linear map `M_3(ℂ) → M_4(ℂ)`)? -/
+(hence of exact Schmidt number `3`, and by `qutritQuquartTwoPositiveMaps_iff_not_qutritQuquartSN3`
+equivalent to the existence of an indecomposable `2`-positive linear map `M_3(ℂ) → M_4(ℂ)`)? -/
 @[open_question,
   search_keys "Yang Leung Tang Question 3.9" "qutrit-ququart PPT Schmidt number" "M_PPT(3,4)"
     "2-positive linear maps M_3(C) to M_4(C)"]
@@ -87,7 +90,7 @@ def FourByFivePPTSchmidtNumberAtMostThree : Prop :=
   ∀ ρ : Matrix (Fin 4 × Fin 5) (Fin 4 × Fin 5) ℂ,
     IsDensityState ρ → IsPPT ρ → InSchmidtCone 3 ρ
 
-/-! ### Normalization bridge and cross-dimensional reductions -/
+/-! ### Normalization bridge, two-way biconjugate equivalences, and cross-dimensional reductions -/
 
 /-- A positive semidefinite complex matrix has trace zero if and only if it is the zero matrix. -/
 theorem posSemidef_trace_eq_zero_iff {α : Type*} [Fintype α]
@@ -136,15 +139,16 @@ private theorem posSemidef_complex_smul_of_nonneg {α : Type*} [Fintype α]
   rw [h]
   exact posSemidef_sum_pureProj Finset.univ _
 
-/-- Equivalence between `¬ QuquartPPTSchmidtNumberThree` on normalized density states and the
-unnormalized cone inclusion `IsPPT ρ → InSchmidtCone 2 ρ` on `ℂ⁴ ⊗ ℂ⁴`. -/
-theorem not_ququartPPTSchmidtNumberThree_iff_cone_inclusion :
-    ¬ QuquartPPTSchmidtNumberThree ↔
-      ∀ ρ : Matrix (Fin 4 × Fin 4) (Fin 4 × Fin 4) ℂ, IsPPT ρ → InSchmidtCone 2 ρ := by
+/-- General normalization bridge between density-state counterexamples and unnormalized PPT-cone
+inclusion into `InSchmidtCone k`. -/
+theorem not_exists_densityState_isPPT_not_inSchmidtCone_iff {m n : Type*}
+    [Fintype m] [Fintype n] (k : ℕ) :
+    (¬ ∃ ρ : Matrix (m × n) (m × n) ℂ, IsDensityState ρ ∧ IsPPT ρ ∧ ¬ InSchmidtCone k ρ) ↔
+      (∀ ρ : Matrix (m × n) (m × n) ℂ, IsPPT ρ → InSchmidtCone k ρ) := by
   constructor
   · intro hno ρ hPPT
     by_cases hzero : ρ = 0
-    · subst hzero; exact inSchmidtCone_zero 2
+    · subst hzero; exact inSchmidtCone_zero k
     · have htr_ne : ρ.trace ≠ 0 := fun h => hzero ((posSemidef_trace_eq_zero_iff hPPT.1).mp h)
       have htr_nn : 0 ≤ ρ.trace := hPPT.1.trace_nonneg
       have htr_im : ρ.trace.im = 0 := (Complex.nonneg_iff.mp htr_nn).2.symm
@@ -153,7 +157,7 @@ theorem not_ququartPPTSchmidtNumberThree_iff_cone_inclusion :
         (fun h => htr_ne (by rw [htr_eq, ← h]; simp))
       let tInv : ℝ := (ρ.trace.re)⁻¹
       let cInv : ℂ := (tInv : ℂ)
-      let ρNorm : Matrix (Fin 4 × Fin 4) (Fin 4 × Fin 4) ℂ := cInv • ρ
+      let ρNorm : Matrix (m × n) (m × n) ℂ := cInv • ρ
       have hposInv : 0 ≤ tInv := inv_nonneg.mpr (le_of_lt htr_re_pos)
       have hDens : IsDensityState ρNorm := by
         refine ⟨posSemidef_complex_smul_of_nonneg hposInv hPPT.1, ?_⟩
@@ -166,7 +170,7 @@ theorem not_ququartPPTSchmidtNumberThree_iff_cone_inclusion :
         change (partialTransposeB (cInv • ρ)).PosSemidef
         rw [partialTransposeB_smul]
         exact posSemidef_complex_smul_of_nonneg hposInv hPPT.2
-      have hS2Norm : InSchmidtCone 2 ρNorm := by
+      have hSkNorm : InSchmidtCone k ρNorm := by
         by_contra hnot
         exact hno ⟨ρNorm, hDens, hPPTNorm, hnot⟩
       have hrecover : ρ = (ρ.trace.re : ℂ) • ρNorm := by
@@ -177,9 +181,37 @@ theorem not_ququartPPTSchmidtNumberThree_iff_cone_inclusion :
           exact_mod_cast mul_inv_cancel₀ (ne_of_gt htr_re_pos)
         rw [hmul, one_smul]
       rw [hrecover]
-      exact inSchmidtCone_smul_of_nonneg (le_of_lt htr_re_pos) hS2Norm
+      exact inSchmidtCone_smul_of_nonneg (le_of_lt htr_re_pos) hSkNorm
   · rintro hall ⟨ρ, _, hPPT, hnot⟩
     exact hnot (hall ρ hPPT)
+
+/-- Equivalence between `¬ QuquartPPTSchmidtNumberThree` on normalized density states and the
+unnormalized cone inclusion `IsPPT ρ → InSchmidtCone 2 ρ` on `ℂ⁴ ⊗ ℂ⁴`. -/
+theorem not_ququartPPTSchmidtNumberThree_iff_cone_inclusion :
+    ¬ QuquartPPTSchmidtNumberThree ↔
+      ∀ ρ : Matrix (Fin 4 × Fin 4) (Fin 4 × Fin 4) ℂ, IsPPT ρ → InSchmidtCone 2 ρ :=
+  not_exists_densityState_isPPT_not_inSchmidtCone_iff 2
+
+/-- **Two-Way Biconjugate Equivalence of the Two `E35` Formulations**:
+every `2`-positive linear map `Φ : M_4(ℂ) →ₗ[ℂ] M_4(ℂ)` is decomposable
+(`QuquartTwoPositiveMapsDecomposable`) if and only if no two-ququart PPT density state has Schmidt
+number exceeding `2` (`¬ QuquartPPTSchmidtNumberThree`). -/
+theorem ququartTwoPositiveMapsDecomposable_iff_not_ququartPPTSchmidtNumberThree :
+    QuquartTwoPositiveMapsDecomposable ↔ ¬ QuquartPPTSchmidtNumberThree := by
+  unfold QuquartTwoPositiveMapsDecomposable
+  rw [forall_isKPositive_isDecomposableMap_iff_forall_isPPT_inSchmidtCone (by decide : 1 ≤ 2),
+    ← not_ququartPPTSchmidtNumberThree_iff_cone_inclusion]
+
+/-- **Two-Way Biconjugate Equivalence for Yang–Leung–Tang Question 3.9 (`3 ⊗ 4`)**:
+every `2`-positive linear map `Φ : M_3(ℂ) →ₗ[ℂ] M_4(ℂ)` is decomposable if and only if no
+`3 ⊗ 4` PPT density state has Schmidt number `3` (`¬ QutritQuquartPPTSchmidtNumberThree`). -/
+theorem qutritQuquartTwoPositiveMaps_iff_not_qutritQuquartSN3 :
+    (∀ Φ : Matrix (Fin 3) (Fin 3) ℂ →ₗ[ℂ] Matrix (Fin 4) (Fin 4) ℂ,
+      IsKPositive 2 Φ → IsDecomposableMap Φ) ↔
+      ¬ QutritQuquartPPTSchmidtNumberThree := by
+  unfold QutritQuquartPPTSchmidtNumberThree
+  rw [forall_isKPositive_isDecomposableMap_iff_forall_isPPT_inSchmidtCone (by decide : 1 ≤ 2),
+    ← not_exists_densityState_isPPT_not_inSchmidtCone_iff 2]
 
 /-- An affirmative solution to `QutritQuquartPPTSchmidtNumberThree` (`3 ⊗ 4`) immediately yields an
 affirmative solution to `QuquartPPTSchmidtNumberThree` (`4 ⊗ 4`) via zero-padded embedding. -/
