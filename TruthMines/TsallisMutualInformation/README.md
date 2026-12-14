@@ -60,3 +60,7 @@ anti-dictator.
   $1/\sqrt{3} < |\rho| < 5/7$, where the `Stage2` kernel $h(p) = 2\sqrt{p(1-p)}$ hits a
   Proposition A.1 curvature crossover near $r_* \approx 1.318$, motivating Switching to the
   `b(p)` kernel and dual-Bonami + level-1 Fourier stratification on $(0, 5/7)$).
+
+### Near-One Two-Point Kernel Certificates (`NearOneTwoPtCert*`)
+- Raised Case 3 low-`d` desingularization split threshold `dMaxLoNat` to `2^54` (`d <= 1/1024`) in `NearOneTwoPtCheck.lean` and generated all 8 dyadic split-tree shards (`36,524` leaves total) covering all 12 sub-bands across `[24/25, 1)`.
+- Kernel-compiled shards `NearOneTwoPtCert0`, `NearOneTwoPtCert3`, `NearOneTwoPtCert5`, `NearOneTwoPtCert6`, and `NearOneTwoPtCert7` (`21,957 / 36,524` leaves) via `decide +kernel`.
