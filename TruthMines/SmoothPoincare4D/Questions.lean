@@ -20,12 +20,13 @@ import TruthMines.SmoothPoincare4D.Reidemeister3AndPantsCurrents
 import TruthMines.SmoothPoincare4D.HandleSlideAndGlobalSewing
 import TruthMines.SmoothPoincare4D.OuterTangleGluingAndModularLowerBound
 import TruthMines.SmoothPoincare4D.PlanarGraphCubeAndDVRUniversalCoefficients
+import TruthMines.SmoothPoincare4D.OuterR3WeldingAndIntegralDerivationSeamBridge
 
 /-!
 # Settled Theorems and Open Frontier Questions for the 4D Smooth Poincaré Conjecture Campaign
 
 Records the machine-checked algebraic, combinatorial, and conditional-invariant theorems of
-`TruthMines.SmoothPoincare4D` (Pillars I–XV) together with the flagship open frontier question
+`TruthMines.SmoothPoincare4D` (Pillars I–XVI) together with the flagship open frontier question
 (`SmoothPoincareConjecture4DQuestion`) bound directly to Mathlib's
 `ContinuousMap.HomotopyEquiv.NonemptyDiffeomorphSphere M 4`.
 
@@ -170,6 +171,20 @@ Scope separation between Lean-verified statements and remaining geometric bridge
   `w₀ + w₁ = 1` (`twoCuffPants_residueBalanced_discharges_hdiv_and_cokernel_equiv`, contrasted with
   anti-diagonal cancellation `twoCuffPants_antidiagonal_weights_annihilated_by_fusion`,
   `PlanarGraphCubeAndDVRUniversalCoefficients.lean`).
+* `OuterR3WeldingAndIntegralDerivationSeamBridgeAudit` (settled, Pillar XVI): full all-degree
+  two-arc `(a, b)`-biequivariance of 3-crossing `reidemeister3_chainHomotopyEquiv` across all
+  differentials, chain maps, and homotopies (`reidemeister3_allDegree_twoArc_biequivariant`),
+  5-term Koszul outer-tangle R3 welding (`weldedOuterTangle_reidemeister3_chainHomotopyEquiv5`),
+  spectator-circle `MultiCircleState` saddle intertwining and arbitrary-spectator Reidemeister
+  I/II/III equivalences (`multiCircle_spectator_reidemeister123_equivalences`), derivation of
+  `Function.Injective dC` from translation injectivity on `ker Φ` paired with the zero-translation
+  direct-summand counterexample (`current_comparison_zero_translation_summand_breaks_dC_and_cokernel_injectivity`),
+  division-free cleared quadratic-cover derivation & exact mod-`π` Gauss–Manin connection
+  intertwining (`clearedBar45Derivation_ker_eq_constants`, `multiRecipientCableDifferential_map_comm`),
+  and explicit `8`-seam volume operators on `MultiRecipientCable` (`cableSeamVolumeOp`) with
+  joint `allPlusHorizontalSubmodule` (`dim_k = 2^m` vs. unpaired flip `= ⊥`) and concrete
+  `DVRPolyAtZero k` realization with nonzero integral derivation `dA_V`, nontrivial `2 + π` units,
+  vanishing Bockstein, and nontrivial 2-step filtration (`OuterR3WeldingAndIntegralDerivationSeamBridge.lean`).
 * `SmoothPoincareConjecture4DQuestion` (open): the 4-dimensional smooth Poincaré conjecture
   `∀ (M : Type) [TopologicalSpace M] [T2Space M], NonemptyDiffeomorphSphere M 4`.
 -/
@@ -1207,6 +1222,102 @@ theorem planarGraphCubeAndDVRUniversalCoefficientsAudit_proved :
       have hp := twoCuffPants_residueBalanced_discharges_hdiv_and_cokernel_equiv w₀ w₁ hw
       obtain ⟨_, _, hKM, _, _, _⟩ := hp.2.2.2
       exact ⟨hKM, hp.2.2.1⟩
+
+/-- **All-Degree Reidemeister-III Two-Arc Biequivariance & 5-Term Koszul Outer-Tangle Welding,
+Spectator-Circle `MultiCircleState` Reidemeister Lifting, Derived `ker Φ` Current Translation
+Injectivity & Zero-Translation Sharpness, Division-Free Cleared Integral Quadratic-Cover Derivation &
+Mod-`π` Gauss–Manin Intertwining, and Explicit `8`-Seam Glued Volume Eigenspace + Nonzero-Derivation
+`DVRPolyAtZero k` `2^m` Synthesis**
+(`OuterR3WeldingAndIntegralDerivationSeamBridge.lean`). -/
+@[open_question, search_keys "all-degree Reidemeister III biequivariant"
+  "5-term Koszul outer tangle welding" "MultiCircleState spectator Reidemeister"
+  "cleared quadratic cover derivation" "allPlusHorizontalSubmodule DVR Bockstein"]
+def OuterR3WeldingAndIntegralDerivationSeamBridgeAudit : Prop :=
+  -- 1. All-degree two-arc biequivariance of R3 & 5-term Koszul outer-tangle R3 welding
+  (∀ (R : Type) [CommRing R] (h t : R) (a b : QuadExt R h t),
+    Nonempty (EquivariantChainHomotopyEquiv4
+      (reidemeister3LeftOuterEndo4 h t a b)
+      (reidemeister3RightOuterEndo4 h t a b)
+      (reidemeister3_chainHomotopyEquiv h t))) ∧
+  (∀ (R : Type) [CommRing R] (h t : R) (I₀ I₁ : Type) [Fintype I₀] (matE : I₁ → I₀ → R),
+    Nonempty (ChainHomotopyEquiv5
+      (weldedOuterCrossingComplex5 (reidemeister3LeftComplex4 R h t) matE)
+      (weldedOuterCrossingComplex5 (reidemeister3RightComplex4 R h t) matE))) ∧
+  -- 2. Spectator-circle MultiCircleState saddle intertwining across arbitrary spectator types
+  (∀ (R : Type) [CommRing R] (h t : R) (I_spec : Type) [DecidableEq I_spec]
+    (f : MultiCircleState R (Fin 2 ⊕ I_spec)) (σ_spec : I_spec → Bool),
+    multiCircleFin1Equiv h t
+        (multiCircleSpectatorSplitEquiv R (Fin 1) I_spec
+          (multiCircleMerge h t (Sum.map (fun _ => (0 : Fin 1)) id)
+            (Sum.inl 0) (Sum.inl 1) (Sum.inl 0) f) σ_spec) =
+      planarMergeMap h t
+        (multiCircleFin2Equiv R
+          (multiCircleSpectatorSplitEquiv R (Fin 2) I_spec f σ_spec))) ∧
+  -- 3. Derived dC injectivity on TwoCuffPantsCurrentModule vs. zero-translation summand counterexample
+  ((∀ (w₀ w₁ : ℤ), w₀ + w₁ = 1 →
+      (∀ m : TwoCuffPantsCurrentModule,
+        twoCuffFusionHom m = 0 → twoCuffTranslation m = 0 → m = 0)) ∧
+    (let M_bad := PantsCurrentModule × ℤ
+     let dM_bad : M_bad →+ M_bad :=
+       { toFun := fun p => (pantsCurrentTranslation p.1, 0)
+         map_zero' := by apply Prod.ext; exact map_zero pantsCurrentTranslation; rfl
+         map_add' := fun x y => Prod.ext (map_add pantsCurrentTranslation x.1 y.1) rfl }
+     let dC_bad : (Sl2Gen → M_bad) →+ (Sl2Gen → M_bad) :=
+       { toFun := fun f g => dM_bad (f g)
+         map_zero' := by funext _; exact map_zero dM_bad
+         map_add' := fun x y => by funext g; exact map_add dM_bad (x g) (y g) }
+     ¬ Function.Injective dC_bad)) ∧
+  -- 4. Division-free cleared quadratic-cover derivation Leibniz, base-change intertwining, & Bar-45 constants
+  ((∀ (R : Type) [CommRing R] (F : MvPolynomial (Fin 2) R) (i : Fin 2)
+      (x y : QuadExt (MvPolynomial (Fin 2) R) 0 F),
+      clearedQuadCoverDerivation F (x * y) i =
+        clearedQuadCoverDerivation F x i * y + x * clearedQuadCoverDerivation F y i) ∧
+    (∀ (k : Type) [Field k] [CharZero k],
+      (∀ c : k, ∃ γ : k, γ ^ 2 = c) →
+      let F45 := knotBar45BivariatePoly (2 : k) 3 1 2
+      let D45 := clearedQuadCoverDerivation F45
+      D45 ⟨MvPolynomial.X 0, 0⟩ 0 ≠ 0 ∧
+        D45 ⟨MvPolynomial.X 1, 0⟩ 1 ≠ 0 ∧
+        (∀ x : QuadExt (MvPolynomial (Fin 2) k) 0 F45,
+          D45 x = 0 ↔ ∃ c : k, x = ⟨MvPolynomial.C c, 0⟩))) ∧
+  -- 5. Explicit 8-seam cable volume eigenspace sharpness & concrete DVRPolyAtZero k nonzero-derivation synthesis
+  (∀ (k : Type) [Field k] [CharZero k],
+    (∀ c : k, ∃ γ : k, γ ^ 2 = c) →
+    ∀ m : ℕ,
+      let resV := dvrEvalZeroRingHom k
+      let π : DVRPolyAtZero k := algebraMap (Polynomial k) (DVRPolyAtZero k) Polynomial.X
+      let ι_kV : k →+* DVRPolyAtZero k :=
+        (algebraMap (Polynomial k) (DVRPolyAtZero k)).comp Polynomial.C
+      let F45_k := knotBar45BivariatePoly (2 : k) 3 1 2
+      let F45_V : MvPolynomial (Fin 2) (DVRPolyAtZero k) :=
+        MvPolynomial.map ι_kV F45_k + MvPolynomial.C π * MvPolynomial.X 0
+      π ≠ 0 ∧
+        resV π = 0 ∧
+        ¬ IsUnit π ∧
+        ∃ (w_V : (DVRPolyAtZero k)ˣ)
+          (htf : ∀ v : DVRPolyAtZero k, π * v = 0 → v = 0)
+          (hFV_red : MvPolynomial.map resV F45_V = F45_k),
+          w_V.1 = ι_kV 2 + π ∧
+            resV w_V.1 = 2 ∧
+            NonzeroDerivationDVRSynthesisProp resV π ι_kV htf w_V F45_V hFV_red m)
+
+theorem outerR3WeldingAndIntegralDerivationSeamBridgeAudit_proved :
+    OuterR3WeldingAndIntegralDerivationSeamBridgeAudit := by
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
+  · intro _ _ h t a b
+    exact ⟨reidemeister3_allDegree_twoArc_biequivariant h t a b⟩
+  · intro _ _ h t _ _ _ matE
+    exact ⟨weldedOuterTangle_reidemeister3_chainHomotopyEquiv5 h t matE⟩
+  · intro _ _ h t I_spec _ f σ_spec
+    exact multiCircleMerge_spectator_intertwines_planarMerge h t I_spec f σ_spec
+  · refine ⟨fun w₀ w₁ hw => (twoCuffPants_ker_translation_derives_dC_and_cokernel_equiv w₀ w₁ hw).1, ?_⟩
+    obtain ⟨_, _, _, _, _, _, _, _, _, hnot_dC, _⟩ :=
+      current_comparison_zero_translation_summand_breaks_dC_and_cokernel_injectivity
+    exact hnot_dC
+  · exact ⟨fun _ _ F i x y => clearedQuadCoverDerivation_leibniz F i x y,
+      fun _ _ _ hqc => clearedBar45Derivation_ker_eq_constants hqc⟩
+  · intro _ _ _ hqc m
+    exact concrete_dvr_nonzero_derivation_nontrivial_units_sewed_bockstein_2pow_lower_bound hqc m
 
 /-- **The 4-Dimensional Smooth Poincaré Conjecture (SPC4)**:
 every Hausdorff topological 4-manifold `M` equipped with a `C^∞` smooth structure that is homotopy
