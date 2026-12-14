@@ -18,8 +18,8 @@ or grows superconstantly ($\omega(1)$) as $n \to \infty$:
 * **Quasi-bipartite multicast (no edges between Steiner nonterminals)**: Freeman, Haney, and
   Panigrahi (*WINE* 2016 / `arXiv:1610.06515`) proved $\operatorname{PoS} = O(1)$ via potential-decreasing
   terminal homogenization (`Lemma 3`, factor $4$) combined with close-vertex absorption (`Lemmas 4–10`,
-  valid in arbitrary graphs for $c(e_v) \ge 64\,\operatorname{dist}_G(v, V(T^\star))$) and
-  quasi-bipartite far-Steiner charging (`Lemma 11`).
+  for $c(e_v) \ge 64\,\operatorname{dist}_G(v, V(T^\star))$) and quasi-bipartite far-Steiner
+  charging (`Lemma 11`).
 * **General undirected multicast & multi-source games**: Huang and Yuan (`arXiv:2612.04364`,
   October 2026) and Mamageishvili (`arXiv:2612.09624`, December 2026) independently established
   $\operatorname{PoS} = O(\log\log n)$ for undirected multicast games via global potential
@@ -37,7 +37,7 @@ Nash equilibrium (reachable or unreachable from $F^\star$) has social cost $\ome
 ## Machine-Checked Structural Results (Work in Progress toward Asymptotic Resolution)
 
 Building directly on `TruthMines.ShapleyNetworkDesignPoS.Defs` with zero model duplication, zero
-`sorry`, and zero `native_decide`, this package establishes five general structural modules:
+`sorry`, and zero `native_decide`, this package establishes seven general structural modules:
 
 1. **`OptPruning.lean` — Payment Conservation and `OPT`-Cutoff Subgame Equilibrium Lifting**:
    * `sum_playerCost_eq_socialCost`: Exact Shapley payment conservation
@@ -69,42 +69,73 @@ Building directly on `TruthMines.ShapleyNetworkDesignPoS.Defs` with zero model d
    * `component_playerCost_sum_le_of_homogenized`: Bounds total Shapley payment within any connected
      component of an optimal Steiner forest $F^\star$ without requiring cross-component walks.
 
-4. **`GuardedDynamics.lean` — Reachable Priority Descent & Homogenized First-Activation Provenance**:
+4. **`GuardedDynamics.lean` — Reachable Priority Descent, Last-Activation Persistence & Pre-Activation Ball Exclusion**:
    * `PriorityStep`, `no_priorityStep_iff`, `exists_priority_trajectory_equilibrium`: Fixes the
      reference edge set $E_{\mathrm{opt}} = \operatorname{supp}(\sigma_0)$ and prioritizes
      $E_{\mathrm{opt}}$-confined potential-decreasing moves (Phase A, adding zero edges outside
      $E_{\mathrm{opt}}$), permitting single-player external deviations (Phase B) *only* when the
      current profile is already an $E_{\mathrm{opt}}$-confined local potential minimum
      (`IsEoptLocalMin`). Constructs an explicit finite trajectory `traj` from $\sigma_0$ to a
-     *single* witness $\sigma_\star$ that is simultaneously a full pure Nash equilibrium of $G$
-     (`G.IsPureNash`) and `IsEoptLocalMin` (hence constant-`1` homogenized along all
-     $\operatorname{supp}(\sigma_\star) \cup E_{\mathrm{opt}}$ chains and group-reroute stable on
-     $E_{\mathrm{opt}}$).
-   * `priority_chain_first_activation`: Every external edge $e \notin E_{\mathrm{opt}}$ used in
-     $\sigma_\star$ has an explicit load-`0 -> 1` first-activation step `traj[t] -> traj[t + 1]`
-     along `traj` from an already-homogenized profile `traj[t]` via a single-player deviation with
-     solo activation budget $< C_i(\text{traj}[t])$.
+     *single* witness $\sigma_\star$ satisfying `G.IsPureNash`, `IsEoptLocalMin`, and
+     $\Phi(\sigma_\star) \le \Phi(\sigma_0)$.
+   * `priority_chain_first_activation`, `priority_chain_last_activation`: Every surviving external
+     edge $e \in \operatorname{supp}(\sigma_\star) \setminus E_{\mathrm{opt}}$ has a *final*
+     load-`0 -> 1` Phase-B activation step `traj[t] -> traj[t + 1]` at an already-homogenized state
+     `traj[t]` ($\Phi(\text{traj}[t]) \le \Phi(\sigma_0)$) after which $\operatorname{load}(\text{traj}[s], e) \ge 1$
+     persists uninterruptedly for all $t + 1 \le s < |\text{traj}|$ — partitioning
+     $\operatorname{supp}(\sigma_\star) \setminus E_{\mathrm{opt}}$ by final activation step with
+     zero re-activation multiplicity.
+   * `isEoptLocalMin_playerCost_le_walkEdgeCost`, `priority_activation_homogenization_ball_bound`:
+     At every `IsEoptLocalMin` activation state $\sigma_t$, every player $i$'s pre-activation
+     payment is capped by $c(W)$ along any $\operatorname{supp}(\sigma_t) \cup E_{\mathrm{opt}}$
+     walk $W : \operatorname{src}(i) \to \operatorname{dst}(i)$, and if $K$ distinct players lie
+     within $E_{\mathrm{opt}}$-homogenization radius $\theta \, c_{\mathrm{new}}$ of the activating
+     player, then $K (1 - \theta) c_{\mathrm{new}} < \operatorname{socialCost}(\sigma_t) \le \Phi(\sigma_0)$.
 
 5. **`SteinerContraction.lean` — General-Graph Branching Steiner Contraction ($\gamma < 1$)**:
    * `distToVertexSet`, `distToVertexSet_le_add_walkCost`, `steiner_branching_contraction_bound`,
      `far_steiner_superEdges_le_nine_mul_close`: Eliminates the quasi-bipartite hypothesis of
      Freeman–Haney–Panigrahi (2016, Lemma 11) across the entire regime
      $c(E_v) \le \gamma\,\operatorname{dist}_G(v, U)$ ($0 \le \gamma < 1$) on arbitrary undirected
-     graphs by averaging the triangle inequality across $\ge 2$ children of each degree-2-contracted
-     branching Steiner vertex:
-     $$\sum_{v \in C} c(E_v) \le \frac{1 + \gamma}{1 - \gamma} \sum_{w \in B \setminus C} \bigl(\operatorname{dist}_G(w, U) + c(E_w)\bigr).$$
-     At $\gamma = 1/2$, every far-Steiner branching forest costs at most $9$ times its
-     $1/2$-close or terminal bottom boundary.
+     graphs:
+     $$\sum_{v \in C} c(E_v) \le \frac{1 + \gamma}{1 - \gamma} \sum_{w \in B \setminus C} \bigl(\operatorname{dist}_G(w, U) + c(E_w)\bigr)$$
+     (factor $9$ at $\gamma = 1/2$).
+
+6. **`CriticalEar.lean` — General-Graph Critical Ear Transfer, Follower Cascade & Load-`1` Ear Dichotomy**:
+   * `playerCost_update_eq_sum_marginalPrice`, `improving_deviation_transfer_at_shared_vertex`:
+     Generalizes critical-ear extraction (Freeman–Haney–Panigrahi 2016, Lemma 10) from
+     quasi-bipartite graphs to arbitrary undirected graphs with unrestricted Steiner–Steiner edges.
+   * `follower_cascade_at_shared_suffix`: Proves that any strictly improving outward suffix switch
+     at an active vertex $u$ immediately induces a strictly improving follow-move for every other
+     player sharing that suffix.
+   * `ear_cost_le_four_mul_connector_of_no_absorb_or_abandon`,
+     `load_one_ear_absorb_or_abandon_dichotomy`: Generalizes the load-`1` close-ear
+     absorption/deletion trigger (Freeman–Haney–Panigrahi 2016, Lemma 7) to arbitrary multi-edge
+     Steiner ears $E_v$, cancelling post-ear suffix payments identically to force either neighbor
+     absorption (`load 1 -> 2`) or ear abandonment (`load 1 -> 0`) whenever $c(E_v) > 4 c(Q)$.
+
+7. **`EulerTourCharging.lean` — Multi-Source Nash Load-Decay and Bounded-Load Charging**:
+   * `nash_chain_telescoping_bound`, `nash_active_edges_inv_load_sq_le` (extending
+     Fiat, Kaplan, Levy, and Olonetsky, *ICALP* 2006, and Lee and Ligett, *SODA* 2013, to general
+     multi-source connector chains): For *every* pure Nash equilibrium $\sigma$,
+     $$\sum_{e \in \bigcup_{j \le k} \sigma(a_j)} \frac{c(e)}{x_e(x_e + 1)} \le c(P_{\mathrm{last}}) + \sum_{j < k} \bigl(c(Q^{\mathrm{src}}_j) + c(Q^{\mathrm{dst}}_j)\bigr).$$
+   * `bounded_load_edges_cost_le_of_nash`, `potential_bounded_nash_socialCost_le`,
+     `exists_priority_equilibrium_with_load_split_bound`: Bounds all active edges of load $\le L$
+     across *all* Steiner regimes (including every bounded-load edge in the intermediate band
+     $\frac{1}{2}\,\delta(v) < c(E_v) \le 64\,\delta(v)$) by $L(L+1)$ times the connector-tour
+     cost, and combines this with $\Phi(\sigma_\star) \le \Phi(\sigma_0)$ on loads $> L$.
 
 ## Remaining Gap to the Headline Resolution
 
-Combining Freeman–Haney–Panigrahi's general-graph close-edge bound ($c(E_v) \ge 64\,\delta(v)$) with
-`far_steiner_superEdges_le_nine_mul_close` ($c(E_v) \le \frac{1}{2}\,\delta(v)$) isolates the entire
-general-multicast $O(1)$ vs. $\omega(1)$ question to branching Steiner super-edges in the bounded
-aspect-ratio window $\frac{1}{2}\,\delta(v) < c(E_v) \le 64\,\delta(v)$ (exemplified by dyadic-wave
-Steiner trees $T_{\mathrm{wave}}$, where global potential minimization picks $T_{\mathrm{wave}}$ at
-cost $\Theta(\log\log n)\,\operatorname{OPT}$). Closing a universal $O(1)$ upper bound requires
-charging the bounded-window edges activated along the `PriorityStep` trajectory
-(`exists_priority_trajectory_equilibrium` + `priority_chain_first_activation`, including any
-re-activations) against $\operatorname{OPT}$; conversely, an $\omega(1)$ lower bound requires an
-instance where *every* pure Nash equilibrium incurs superconstant cost in this window.
+With re-activation multiplicity eliminated via `priority_chain_last_activation`, far Steiner
+branching ($c(E_v) \le \frac{1}{2}\,\delta(v)$) bounded by `far_steiner_superEdges_le_nine_mul_close`,
+close load-`1` ears ($c(E_v) > 4\,c(Q)$) governed by `load_one_ear_absorb_or_abandon_dichotomy`,
+and all bounded-load edges ($x_e \le L$) across every regime bounded by
+`bounded_load_edges_cost_le_of_nash`, the general-multicast $O(1)$ vs. $\omega(1)$ question is
+narrowed strictly to **high-load ($x_e = \omega(1)$) branching Steiner super-edges in the
+intermediate window $\frac{1}{2}\,\delta(v) < c(E_v) \le 64\,\delta(v)$ on non-uniform optimal
+Steiner trees $T^\star$** (on uniform trees, `priority_activation_homogenization_ball_bound`
+restricts solo activation of dyadic-wave bands; on non-uniform $T^\star$ with heavy boundary cuts,
+closing $O(1)$ requires charging multiple intermediate-window ears against heavy $T^\star$ boundary
+edges without overlap, while an $\omega(1)$ lower bound requires trapping *every* pure Nash
+equilibrium in high-load intermediate-window cascades).
