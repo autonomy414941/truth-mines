@@ -192,7 +192,31 @@ literature hypotheses baked into definitions:
      cross-coherence annihilated by partial-transpose positivity, splits via a chordal Moore–Penrose
      Schur complement into $\rho = \rho_1 + \rho_2$ supported on $P \otimes I_n$ and $I_m \otimes Q$,
      and satisfies `InSchmidtCone (max k₁ k₂) ρ` unconditionally.
-10. **`Main.lean` — Target Propositions, Two-Way Biconjugate, Choi-Lifting, Pure-Image Rank & Canonical Schur-Lift Equivalences, and Cross-Dimensional Reductions**:
+10. **`CoCPAndRankThreeElimination.lean` — Exact Co-CP Peel-Off Decomposability, Complete Elimination of the Constant-Rank-`3` Bundle (`A = rankThreeProj4`) for `E35`, and Multi-Component `(1, 1)`-Compression / Grid Theorems**:
+   - **Co-CP peel-off decomposability equivalence** (`coCPPeeledMap`,
+     `choi_peelOff_completelyPositive_last`,
+     `isDecomposableMap_trivialLift_add_choiRankLift_iff`,
+     `isDecomposableMap_trivialLift_add_choiIdentityLift_iff`): characterizes exact decomposability
+     of `trivialLift Fin.castSuccEmb κ + choiRankLift A D` via an additive PSD splitting
+     $A_1 + A_2 = A$ and range-compatible block splitting $D_{1,i} + F_i^\dagger = D_i$ reducing to a
+     $d \times d$ decomposable map with transposed co-CP subtraction $-F_j A_2^+ F_i^\dagger$.
+   - **Complete elimination of the uniform constant-rank-$3$ projective-bundle branch for `4 ⊗ 4`**
+     (`swapChoiMap`, `isKPositive_swapChoiMap_iff`, `isDecomposableMap_swapChoiMap_iff`,
+     `isCompletelyPositive_fin3_of_apply_pureProj_mulVec_star_eq_zero`,
+     `rankThreeLift_kappa_factors_and_annihilates`,
+     `not_exists_constant_rankThree_schurLift_fin4_of_qutritQuquartDecomposable`,
+     `isDecomposableMap_of_isTwoPositive_fin4_all_pure_rankAtMost_three`,
+     `not_exists_constant_rankThree_schurLift_fin3_of_woronowicz`): proves via degree-$6$/degree-$4$
+     determinant identities, bipartite Choi-swap rank peeling, and $\Lambda^2(\mathbb{C}^3)$
+     cross-product complete positivity that modulo $3 \otimes 4$, *every* $2$-positive map
+     $\Phi : M_4(\mathbb{C}) \to M_4(\mathbb{C})$ whose pure-state outputs all have operator rank
+     $\le 3$ is decomposable.
+   - **Multi-component $(1, 1)$-compression unions and non-hook grid theorems**
+     (`isSeparable_of_isPPT_one_one_compression`, `orthProjSpan_spec`,
+     `inSchmidtCone_two_of_isPPT_two_one_one_compression_sum`,
+     `inSchmidtCone_of_isPPT_bipartite_grid_cover`, `isSeparable_of_isPPT_grid_matching`,
+     `inSchmidtCone_of_isPPT_grid_cover_with_isolated_cells`).
+11. **`Main.lean` — Target Propositions, Two-Way Biconjugate, Choi-Lifting, Pure-Image Rank, Single `I_4` Schur-Lift Equivalence, and Cross-Dimensional Reductions**:
    - Defines `QuquartPPTSchmidtNumberThree`, `QuquartTwoPositiveMapsDecomposable`,
      `QutritQuquartPPTSchmidtNumberThree`, and `FourByFivePPTSchmidtNumberAtMostThree`.
    - Proves `ququartTwoPositiveMapsDecomposable_iff_not_ququartPPTSchmidtNumberThree` (`↔`),
@@ -204,6 +228,8 @@ literature hypotheses baked into definitions:
      `ququartSN3_iff_qutritQuquartSN3_or_exists_twoPositive_indecomposable_all_pure_rank_gt_two` (`↔`),
      `qutritQuquartSN3_iff_exists_canonical_schurLift` (`↔`),
      `ququartSN3_iff_qutritQuquartSN3_or_exists_canonical_schurLift` (`↔`),
+     `ququart_twoPositive_decomposable_of_all_pure_rankAtMost_three_of_not_qutritQuquartSN3`,
+     `ququartSN3_iff_qutritQuquartSN3_or_exists_identity_schurLift` (`↔`),
      `qutritQuquart_isPPT_inSchmidtCone_two_of_hook_compression_union`,
      `ququart_isPPT_inSchmidtCone_two_of_hook_compression_union`,
      `qutritQuquart_imp_ququart`, `not_ququartSN3_imp_fourByFive_atMostThree`,
@@ -293,16 +319,21 @@ literature hypotheses baked into definitions:
     ($\lambda_{\min}(C_\Phi) \in [-0.415, -0.127] < 0$), yet every boundary-$2$-positive projection
     collapses to $\operatorname{dist}_{\mathrm{dec}}(C_\Phi) \le 1.2 \times 10^{-7}$ (decomposable
     via simultaneous $P + Q^{T_A}$ splitting).
+- **Co-CP peel-off decomposability, complete elimination of the constant-rank-$3$ bundle for `E35` (`4 ⊗ 4`), and multi-component $(1, 1)$-compression / non-hook grid theorems**:
+  - **Analytical elimination of the `A = rankThreeProj4` projective-bundle branch of `E35`**: via degree-$6$ and degree-$4$ determinant identities on $\Phi(\mathrm{pureProj}(u, t))$, bipartite Choi-swap rank peeling at $|e_3\rangle\langle e_3|$, and $\Lambda^2(\mathbb{C}^3)$ cross-product complete positivity, `not_exists_constant_rankThree_schurLift_fin4_of_qutritQuquartDecomposable` and `ququart_twoPositive_decomposable_of_all_pure_rankAtMost_three_of_not_qutritQuquartSN3` prove unconditionally (modulo $3 \otimes 4$) that *every* $2$-positive map $\Phi : M_4(\mathbb{C}) \to M_4(\mathbb{C})$ whose pure-state outputs all have operator rank $\le 3$ is decomposable—collapsing `E35` (`ququartSN3_iff_qutritQuquartSN3_or_exists_identity_schurLift`) to a single $I_4$-anchored branch.
+  - **Zero-shift $I_4$ co-CP peel-off phenomenon**: vectorized Grassmannian L-BFGS tests on zero-shift $I_4$-lifts of strictly indecomposable $1$-positive maps (Choi-1975 on $3 \times 4$ with $\operatorname{dist}_{\mathrm{dec}}(\kappa) = 0.3388$; Cho–Kye–Lee $(0.5, 0.1, 2.6)$ with $\operatorname{dist}_{\mathrm{dec}}(\kappa) = 0.1808$) reveal that splitting $D_i = D_{1,i} + F_i^\dagger$ in `coCPPeeledMap` cancels the negative Choi eigenvalue of $C_\kappa$ via the transposed co-CP subtraction $-F_j A_2^+ F_i^\dagger$ (`dist_dec(C_Φ) = 0.000000`) while $\mu_2(C_\Phi) \le -0.425 < 0$, long before the rank-$\le 2$ Grassmannian residual penalty can make $\Phi$ $2$-positive.
+  - **Multi-component $(1, 1)$-compression unions and non-hook grid configurations**: single oblique $(1, 1)$-compression spaces force separability (`isSeparable_of_isPPT_one_one_compression`), pairwise sums of $(1, 1)$-compression spaces force `InSchmidtCone 2` (`inSchmidtCone_two_of_isPPT_two_one_one_compression_sum`), and $(k_1, k_2)$-covered coordinate grids together with arbitrary row/column-isolated $(1, 1)$ matching components decouple into `InSchmidtCone (max (max k₁ k₂) 1)` (`inSchmidtCone_of_isPPT_grid_cover_with_isolated_cells`).
 - **Next campaign steps**:
-  1. **Simultaneous $2 \times 2$ Schur-complement decomposability certificates (`A = I_4` vs. `A = rankThreeProj4`)**:
-     exploit `qutritQuquartSN3_iff_exists_canonical_schurLift`,
-     `ququartSN3_iff_qutritQuquartSN3_or_exists_canonical_schurLift`, and
-     `isTwoPositive_choiIdentityLift_iff_orthonormal` to derive an explicit $P + Q^{T_A}$
-     splitting (or isolate the exact algebraic obstruction) for $I_4$-anchored and constant-rank-$3$
-     lifts of indecomposable $1$-positive maps $M_2(\mathbb{C}) \to M_4(\mathbb{C})$ and
-     $M_3(\mathbb{C}) \to M_4(\mathbb{C})$.
-  2. **Beyond hook-compression unions ($(1, 1)$-compression & multi-component $\Sigma_2$ schemes)**:
-     classify whether any non-hook reducible intersection $V \cap \Sigma_2$ involving $(1, 1)$
-     compression components or $\mathrm{Skew}_3(\mathbb{C})$ fibers in $3 \otimes 4$ or $4 \otimes 4$
-     can admit a PPT state with $\dim_{\mathbb{R}} \operatorname{HermSpan}(R(\rho) \cap \Sigma_2) < p^2$
-     outside `InSchmidtCone 2`.
+  1. **Single $I_4$-anchored Schur-complement vs. co-CP peel-off settlement (`A = I_4`)**:
+     exploit `ququartSN3_iff_qutritQuquartSN3_or_exists_identity_schurLift`,
+     `isTwoPositive_choiIdentityLift_iff_orthonormal`, and
+     `isDecomposableMap_trivialLift_add_choiIdentityLift_iff` to compare the Grassmannian
+     orthonormal Schur lower bound against the transposed co-CP peel-off splitting for
+     $I_4$-anchored lifts of indecomposable $1$-positive maps $M_2(\mathbb{C}) \to M_4(\mathbb{C})$
+     and $M_3(\mathbb{C}) \to M_4(\mathbb{C})$ (plus unconditional $3 \otimes 4$ elimination of
+     `rankThreeProj4` without Woronowicz).
+  2. **Overlapping oblique $(1, 1)$-compression & $\mathrm{Skew}_3(\mathbb{C})$ fiber configurations**:
+     classify whether any remaining overlapping multi-component reducible intersection
+     $V \cap \Sigma_2$ in $3 \otimes 4$ or $4 \otimes 4$ beyond hook unions, pairwise $(1, 1)$
+     sums, and covered-grid + isolated-matching schemes can admit a PPT state outside
+     `InSchmidtCone 2`.

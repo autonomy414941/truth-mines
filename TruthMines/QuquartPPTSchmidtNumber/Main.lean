@@ -7,6 +7,7 @@ import TruthMines.QuquartPPTSchmidtNumber.DirectAndMapReductions
 import TruthMines.QuquartPPTSchmidtNumber.ChoiPeelOff
 import TruthMines.QuquartPPTSchmidtNumber.RankBoundedPeelOff
 import TruthMines.QuquartPPTSchmidtNumber.SchurAndCompressionObstructions
+import TruthMines.QuquartPPTSchmidtNumber.CoCPAndRankThreeElimination
 
 /-!
 # Open Quantum Problems E35: Schmidt Number of Two-Ququart PPT States and `2`-Positive Maps
@@ -560,5 +561,57 @@ theorem ququart_witness_certifies_sn3_and_indecomposable
     QuquartPPTSchmidtNumberThree ∧ ¬ QuquartTwoPositiveMapsDecomposable := by
   obtain ⟨hnotS2, hnotDec⟩ := schmidtNumber_gt_and_not_decomposable_of_witness hΦ hPPT hwit
   exact ⟨⟨ρ, hDens, hPPT, hnotS2⟩, fun hall => hnotDec (hall Φ hΦ)⟩
+
+
+/-- **Collapsed Single-Branch `I_4` Schur & Co-CP Peel-Off Equivalence for Open Quantum Problems `E35` (`4 ⊗ 4`)**:
+eliminating the entire uniform constant-rank-`3` projective-bundle branch (`A = rankThreeProj4`) of
+`ququartSN3_iff_qutritQuquartSN3_or_exists_canonical_schurLift` via
+`not_exists_constant_rankThree_schurLift_fin4_of_qutritQuquartDecomposable`,
+`QuquartPPTSchmidtNumberThree` holds if and only if either `QutritQuquartPPTSchmidtNumberThree`
+holds (`3 ⊗ 4`) or there exist an **indecomposable `1`-positive** map `κ : M_3(ℂ) →ₗ[ℂ] M_4(ℂ)` and
+coupling blocks `D : Fin 3 → M_4(ℂ)` such that the **`I_4`-anchored** lift
+`Φ = trivialLift Fin.castSuccEmb κ + choiRankLift 1 D` satisfies the closed-form orthonormal Schur
+`2`-positivity condition (`isTwoPositive_choiIdentityLift_iff_orthonormal`), maps every nonzero pure
+state to rank `> 2`, and admits no co-CP peel-off decomposition
+(`isDecomposableMap_trivialLift_add_choiIdentityLift_iff`). -/
+theorem ququartSN3_iff_qutritQuquartSN3_or_exists_identity_schurLift :
+    QuquartPPTSchmidtNumberThree ↔
+      QutritQuquartPPTSchmidtNumberThree ∨
+        ∃ (κ : Matrix (Fin 3) (Fin 3) ℂ →ₗ[ℂ] Matrix (Fin 4) (Fin 4) ℂ)
+          (D : Fin 3 → Matrix (Fin 4) (Fin 4) ℂ),
+          IsKPositive 1 κ ∧ ¬ IsDecomposableMap κ ∧
+            let Φ := trivialLift Fin.castSuccEmb κ +
+              choiRankLift (1 : Matrix (Fin 4) (Fin 4) ℂ) D
+            IsKPositive 2 Φ ∧ ¬ IsDecomposableMap Φ ∧
+              ∀ v : Fin 4 → ℂ, v ≠ 0 → ¬ HasOperatorRankAtMost 2 (Φ (pureProj v)) := by
+  classical
+  rw [ququartSN3_iff_qutritQuquartSN3_or_exists_canonical_schurLift]
+  constructor
+  · rintro (h34 | ⟨κ, D, hκ1, hκ_nd, (hI4 | ⟨hDP, hΦ2, hΦ_nd, h3⟩)⟩)
+    · exact Or.inl h34
+    · exact Or.inr ⟨κ, D, hκ1, hκ_nd, hI4⟩
+    · by_cases h34 : QutritQuquartPPTSchmidtNumberThree
+      · exact Or.inl h34
+      · exfalso
+        have h34_dec := qutritQuquartTwoPositiveMaps_iff_not_qutritQuquartSN3.mpr h34
+        exact not_exists_constant_rankThree_schurLift_fin4_of_qutritQuquartDecomposable h34_dec
+          ⟨κ, D, hκ1, hκ_nd, hDP, hΦ2, hΦ_nd, fun v hv => (h3 v hv).1⟩
+  · rintro (h34 | ⟨κ, D, hκ1, hκ_nd, hI4⟩)
+    · exact Or.inl h34
+    · exact Or.inr ⟨κ, D, hκ1, hκ_nd, Or.inl hI4⟩
+
+/-- **Unconditional Rank-`≤ 3` Pure-Output Decomposability Theorem for `E35` (`4 ⊗ 4` modulo `3 ⊗ 4`)**:
+if `¬ QutritQuquartPPTSchmidtNumberThree`, then every `2`-positive linear map
+`Φ : M_4(ℂ) →ₗ[ℂ] M_4(ℂ)` whose pure-state outputs `Φ (pureProj v)` all have operator rank at most
+`3` is **decomposable**; consequently, any genuinely four-dimensional `E35` counterexample must achieve
+full output rank `4` on at least one rank-`1` projection `pureProj v`. -/
+theorem ququart_twoPositive_decomposable_of_all_pure_rankAtMost_three_of_not_qutritQuquartSN3
+    (hno34 : ¬ QutritQuquartPPTSchmidtNumberThree)
+    {Φ : Matrix (Fin 4) (Fin 4) ℂ →ₗ[ℂ] Matrix (Fin 4) (Fin 4) ℂ}
+    (hΦ : IsKPositive 2 Φ)
+    (hrank3 : ∀ v : Fin 4 → ℂ, HasOperatorRankAtMost 3 (Φ (pureProj v))) :
+    IsDecomposableMap Φ :=
+  isDecomposableMap_of_isTwoPositive_fin4_all_pure_rankAtMost_three
+    (qutritQuquartTwoPositiveMaps_iff_not_qutritQuquartSN3.mpr hno34) hΦ hrank3
 
 end TruthMines.QuquartPPTSchmidtNumber
