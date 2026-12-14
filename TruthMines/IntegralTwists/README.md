@@ -12,7 +12,7 @@ There is no bound on either solution coordinate. Each $d$ counts once.
 
 ## Results
 
-[§1, Conjecture 1(i) of Granville's preprint](https://dms.umontreal.ca/`andrew/PDF/hyperelliptics.pdf#page=3)
+[§1, Conjecture 1(i) of Granville's preprint](https://dms.umontreal.ca/~andrew/PDF/hyperelliptics.pdf#page=3)
 asks for a positive-constant asymptotic when $k=2$ and $n\ge 3$.
 Theorem 2 there proves it under abc for polynomials of degree at least
 seven split into distinct linear factors over $\mathbb Q$.
@@ -29,7 +29,7 @@ This includes irreducible cubics, with error exponent $2/7+\varepsilon$.
 The Lean statement uses Mathlib's `Squarefree` on $\mathbb Z$ directly.
 
 [`power_twists`](Results.lean) proves the integral-point prediction of
-[§11](https://dms.umontreal.ca/`andrew/PDF/hyperelliptics.pdf#page=18)
+[§11](https://dms.umontreal.ca/~andrew/PDF/hyperelliptics.pdf#page=18)
 in the separable setting, including every $k\ge3$ and $n\ge2$.
 For $n(k-1)>k$, put $r=k/n$ and $a=1+\max(1,r)$. Then
 
