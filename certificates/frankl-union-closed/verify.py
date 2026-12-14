@@ -1283,23 +1283,25 @@ def verify_universal_max_nonatom_witnesses() -> tuple[int, int]:
     #   (T1) {0} (|up| = |L| - 1),
     #   (T2) {0, c_0} (|up| = (2^t + 1)^k),
     #   (T3) {0, a_1, ..., a_m} for 1 <= m <= k (|up| = (k - m + 1) + 2^(m*t) * (2^t + 1)^(k - m),
-    #        strictly decreasing in m down to m = k: J* = {0, a_1..a_k} with |up(J*)| = 1 + 2^(k*t)),
+    #        strictly decreasing in m down to m = k: J* = {0, a_1..a_k} with |up(J*)| = 1 + 2^(k*t),
+    #        with runner-up m = k - 1 having |up| = 2 + 2^((k - 1)*t) * (2^t + 1)),
     #   (T4) {0, c_0, a_i} for 2 <= i <= k (|up| = 2^t * (2^t + 1)^(k - 1)), and
-    #   (T5) {0, c_0, a_i, u_{i,s}} for 1 <= i <= k, 1 <= s <= t (|up| = 2^(t - 1) * (2^t + 1)^(k - 1),
-    #        the unique second-smallest filter value outside J* whenever 1 + 2^(k*t) < 2^(t-1)*(2^t+1)^(k-1)).
-    # Cross-validate all 5 join-irreducible types & exact polynomials at (3,2), (4,2), and (5,2),
-    # then verify:
-    #   - (k=7, t=3) (n=30): strictly unique argmin J* (uj73 < uqu73) where |deficit| <= 1 + |nonBoundaryCompl|
-    #     still holds (823,543 <= 1 + 850,816) while first-moment avoidance and all multiplicity covers fail;
-    #   - (k=13, t=4) (n=67): strictly unique argmin J* (uj134 < uqu134) additionally refuting
-    #     |deficit(J*)| <= 1 + |nonBoundaryCompl(J*)| (15^13 >= 2 + |nonBoundaryCompl(J*)|), while
-    #     universal-removable sink closure two_mul_card_min_upperFilter_le_of_exists_universal_removable holds.
+    #   (T5) {0, c_0, a_i, u_{i,s}} for 1 <= i <= k, 1 <= s <= t (|up| = 2^(t - 1) * (2^t + 1)^(k - 1)).
+    # Thus min_{Q != J*} |up(Q)| = min(T3_{m=k-1}, T5) (e.g. at (6,2), T3_{m=5} = 5122 < 6250 = T5,
+    # whereas at (5,2), (7,3), and (13,4), T5 < T3_{m=k-1}; in all four, J* is strictly unique argmin).
+    # Symbolically for all k >= 3, t >= 1: T1..T4 have non-positive witness gain (<= 0), every T5 witness
+    # Q_{i,s} has exact gain (1 + 2^(k*t)) + 2^(t-1)*(2^t - 1)^(k-1) - 2*2^(k*t - 1) = M, and Q_{i,s} lies
+    # below y_r = pairFeasibleCore(E, a_r, a_{r+1}) iff i not in {r, r+1 mod k} (exactly k - 2 of k).
+    # Cross-validate all 5 join-irreducible types & exact polynomials at (3,2), (4,2), (5,2), and (6,2),
+    # then verify (7,3) (n=30) and (13,4) (n=67).
     def asymp_refuter_closed_form(
         k_ar: int, t_ar: int
     ) -> tuple[int, int, int, int, int, int, int, int]:
         p_ar = 1 << t_ar
         u_j_ar = 1 + (p_ar**k_ar)
-        u_qu_ar = (p_ar // 2) * ((p_ar + 1) ** (k_ar - 1))
+        u_t3_prev = 2 + (p_ar ** (k_ar - 1)) * (p_ar + 1)
+        u_t5 = (p_ar // 2) * ((p_ar + 1) ** (k_ar - 1))
+        u_runner_up_ar = min(u_t3_prev, u_t5)
         l_ar = (k_ar + 2) + ((p_ar + 1) ** k_ar)
         defs_ar = (p_ar - 1) ** k_ar
         bd_ar = 1 + k_ar * (p_ar ** (k_ar - 1))
@@ -1316,7 +1318,7 @@ def verify_universal_max_nonatom_witnesses() -> tuple[int, int]:
         return (
             l_ar,
             u_j_ar,
-            u_qu_ar,
+            u_runner_up_ar,
             bd_ar,
             defs_ar,
             surp_ar,
@@ -1426,6 +1428,28 @@ def verify_universal_max_nonatom_witnesses() -> tuple[int, int]:
             f"AsympRefuter({k_cv},{t_cv}): positive witnesses not covered k-2 times by Y",
         )
 
+    # Also cross-validate (k=6, t=2) (|L| = 15,633) in O(n * |L|) time, where T3_{m=5} = 5122 < 6250 = T5
+    # realizes the Type-3 runner-up branch while J* (|up| = 4097) remains strictly unique argmin:
+    rl62 = [[0], [1], [1]] + [[1 << (1 + idx62), 1 << 1] for idx62 in range(1, 6)]
+    for idx62 in range(6):
+        for _ in range(2):
+            rl62.append([(1 << 1) | (1 << (2 + idx62))])
+    el62_opt = generate_reachable_sets(20, rl62, cap=20000)
+    require(el62_opt is not None and len(el62_opt) == 15633, "AsympRefuter(6,2): unexpected |L|")
+    set62 = set(el62_opt if el62_opt is not None else [])
+    jis62 = [
+        x
+        for x in set62
+        if x != 0 and sum(1 for b62 in range(20) if ((x >> b62) & 1) and ((x ^ (1 << b62)) in set62)) == 1
+    ]
+    l62, uj62, urun62, _, _, _, _, _ = asymp_refuter_closed_form(6, 2)
+    j62 = 1 | sum(1 << (2 + idx62) for idx62 in range(6))
+    min_other62 = min(sum(1 for z in set62 if (z & q) == q) for q in jis62 if q != j62)
+    require(
+        len(jis62) == 25 and l62 == 15633 and uj62 == 4097 and urun62 == 5122 and min_other62 == 5122,
+        f"AsympRefuter(6,2): expected runner-up T3_{{m=5}} = 5122 > 4097, got {min_other62}",
+    )
+
     l73, uj73, uqu73, _, def73, surp73, nbc73, av73 = asymp_refuter_closed_form(7, 3)
     m73 = 1 + 4 * (7**6)
     require(
@@ -1525,11 +1549,18 @@ def verify_universal_max_nonatom_witnesses() -> tuple[int, int]:
         and sum(1 for k_b in range(6) if ((s >> k_b) & 1) and ((s ^ (1 << k_b)) in c_d2e)) == 1
     ]
     half_d2e = [s for s in jc_d2e if 2 * sum(1 for z in c_d2e if (z & s) == s) <= len(c_d2e)]
+    diff_d2e = sorted(c_d2e - b_d2e, key=lambda x: (x.bit_count(), x))
+    min_m_d2e = diff_d2e[0]
+    atoms_d2e = [b for b in range(6) if (1 << b) in set_d2e]
     require(
         len(set_d2e) == 18
         and len(c_d2e) == 10
         and len(b_d2e) == 8
-        and len(c_d2e - b_d2e) == 2
+        and len(diff_d2e) == 2
+        and len(atoms_d2e) == 2
+        and len(diff_d2e) <= (1 << len(atoms_d2e))
+        and len(diff_d2e) <= 2 * sum(1 for y in c_d2e if (y & min_m_d2e) != min_m_d2e)
+        and 2 * sum(1 for x in set_d2e if (x & (min_m_d2e | 1)) == (min_m_d2e | 1)) <= len(set_d2e)
         and len(half_d2e) >= 1
         and all(s in b_d2e for s in half_d2e)
         and any(
@@ -1537,7 +1568,7 @@ def verify_universal_max_nonatom_witnesses() -> tuple[int, int]:
             <= len(set_d2e)
             for s in half_d2e
         ),
-        "DiffTwoEven-18: expected even |contractDiff|=2 witness with all half-frequent J(C) inside B",
+        "DiffTwoEven-18: expected even |contractDiff|=2 witness verifying both non-inductive 2^r lift and hbal",
     )
 
     # (3) Coatom seesaw split verification:

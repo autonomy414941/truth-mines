@@ -16,7 +16,7 @@ lean_reduction = [
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "4e045044fc7ccd8b8b33459f8d2c5819970d7ff447dd0250ec566898a5c7114b"
+sha256 = "9232785850672d04555730faea12c935b0603d45d23775e6321161adf2ef8758"
 
 [[claims.checks]]
 name = "verify-boundary-cover-and-join-distributive-witnesses"

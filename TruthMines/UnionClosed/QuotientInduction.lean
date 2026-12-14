@@ -12,16 +12,22 @@ unconditional `1/2` closure across universally cyclically locked antimatroids (`
    finite antimatroid of cardinality `|↑_𝒜 S|`, and every join-irreducible `R' ∈ J(𝒜 / S)` lifts
    to a join-irreducible `Q ∈ J(𝒜)` satisfying `(S ⊔ Q).val = S ∪ R'` and
    `|↑_𝒜 (S ⊔ Q)| = |↑_{𝒜/S} R'|`.
-2. **Fixed-Atom Contraction Difference Decomposition, Converse Projection & Pinch Obstruction
+2. **Fixed-Atom Contraction Difference Decomposition, Non-Inductive `|contractDiff| ≤ 2^r`
+   Closure, Unique-Atom Reduction & Bilateral Pinch Obstruction
    (`supIrred_contract_of_minimal_notMem_avoid`, `supIrred_contract_erase_of_mem_atom`,
-   `exists_supIrred_two_mul_le_of_fixed_atom_card_contractDiff_le_one`,
-   `exists_supIrred_two_mul_le_of_fixed_atom_card_contractDiff_le_two`, &
+   `exists_supIrred_two_mul_le_of_contractDiff_le_two_mul_compl`,
+   `exists_supIrred_two_mul_le_of_card_contractDiff_le_two_pow_atoms`,
+   `exists_supIrred_two_mul_lt_of_unique_atom`,
+   `exists_supIrred_two_mul_le_of_fixed_atom_card_contractDiff_le_four`, &
    `fixed_atom_counterexample_obstruction`)**:
    For any fixed atom `{a} ∈ 𝒜`, proves that non-atomic `a`-containing join-irreducibles of `𝒜`
    biject onto `J(𝒜 / a) \ 𝒜_{\bar{a}}` via `Q ↦ Q.erase a`, decomposes `𝒜 / a` disjointly into
-   `𝒜_{\bar{a}} ⊔ contractDiff 𝒜 a`, closes the inductive step unconditionally from the black-box
-   `1/2` hypotheses on `𝒜 / a` and `𝒜_{\bar{a}}` whenever `|contractDiff 𝒜 a| ≤ 2`, and isolates
-   the exact bilateral difference-set pinch obstruction when `|contractDiff 𝒜 a| ≥ 3`.
+   `𝒜_{\bar{a}} ⊔ contractDiff 𝒜 a`, proves **with zero inductive hypotheses** that `2 |↑Q| ≤ |𝒜|`
+   holds whenever `|contractDiff 𝒜 a| ≤ 2 |{Y ∈ 𝒜 / a : M ⊈ Y}|` for a minimal `M ∈ contractDiff`
+   (closing `|contractDiff 𝒜 a| ≤ 2^r` where `r = |antimatroidAtoms 𝒜|`, hence `≤ 2` for all `r ≥ 1`
+   and `≤ 4` for all `r ≥ 2` without any inductive hypothesis), reduces `r = 1` for arbitrary
+   `|contractDiff|` to `𝒜 / a` alone (`𝒜_{\bar{a}} = {∅}`), and isolates the bilateral pinch
+   obstruction for `|contractDiff 𝒜 a| > 2^r` (`r ≥ 2`).
 3. **Top-Removable Coatom Degree `≤ 2` Specialization (Joshi–Waphare Theorem 1.3(A)), Non-Atom
    Coatom Existence & Coatom Seesaw (`exists_supIrred_two_mul_le_of_card_removable_top_le_two`,
    `exists_nonAtom_mem_removable_top_of_exists_not_singleton`, &
@@ -1067,6 +1073,296 @@ theorem exists_supIrred_two_mul_le_of_fixed_atom_card_contractDiff_le_two [h𝒜
               fun ⟨hY, hJ₀Y⟩ => ⟨⟨Y, hY⟩, hJ₀Y, rfl⟩⟩
           rw [← hf₀_img, Finset.card_image_of_injOn hf₀_inj]
         omega
+
+/-- **Non-Inductive Minimal-Difference Complement Lifting Theorem**:
+Let `{a} ∈ 𝒜` be a fixed atom of a finite antimatroid `𝒜`, and let `M ∈ contractDiff 𝒜 a` be
+inclusion-minimal in `contractDiff 𝒜 a` (`∀ Y' ∈ contractDiff 𝒜 a, ¬ Y' ⊂ M`). Whenever
+`(contractDiff 𝒜 a).card ≤ 2 * ((antimatroidContract 𝒜 a).filter (fun Y => ¬ M ⊆ Y)).card`,
+`insert a M` is join-irreducible in `𝒜` and satisfies `2 * (upperFilter Q).card ≤ 𝒜.card`
+directly—without *any* inductive hypothesis on `𝒜 / a` or `𝒜_{\bar{a}}`. -/
+theorem exists_supIrred_two_mul_le_of_contractDiff_le_two_mul_compl [h𝒜 : IsAntimatroid 𝒜]
+    {a : α} (ha : ({a} : Finset α) ∈ 𝒜)
+    {M : Finset α} (hM_mem : M ∈ contractDiff 𝒜 a)
+    (hM_min : ∀ Y' ∈ contractDiff 𝒜 a, ¬ Y' ⊂ M)
+    (hle :
+      (contractDiff 𝒜 a).card ≤
+        2 * ((antimatroidContract 𝒜 a).filter (fun Y => ¬ M ⊆ Y)).card) :
+    ∃ Q : AntimatroidLattice 𝒜,
+      SupIrred Q ∧ Q.val = insert a M ∧ 2 * (upperFilter Q).card ≤ 𝒜.card := by
+  rcases mem_contractDiff_iff.mp hM_mem with ⟨haM, hinsM, hM_not𝒜⟩
+  have hM_c : M ∈ antimatroidContract 𝒜 a := (Finset.mem_sdiff.mp hM_mem).1
+  have hM_min_c : ∀ Y' ∈ antimatroidContract 𝒜 a, Y' ⊂ M → Y' ∈ 𝒜 := by
+    intro Y' hY'c hY'ss
+    by_contra hY'not
+    have hY'D : Y' ∈ contractDiff 𝒜 a :=
+      Finset.mem_sdiff.mpr ⟨hY'c, fun hav => hY'not (mem_antimatroidAvoid.mp hav).1⟩
+    exact hM_min Y' hY'D hY'ss
+  have hM_irr : (removableElems (antimatroidContract 𝒜 a) M).card = 1 :=
+    supIrred_contract_of_minimal_notMem_avoid ha hM_c hM_not𝒜 hM_min_c
+  let Q : AntimatroidLattice 𝒜 := ⟨insert a M, hinsM⟩
+  have hrem_eq : removableElems 𝒜 Q.val = removableElems (antimatroidContract 𝒜 a) M := by
+    ext e
+    simp only [Q, removableElems, Finset.mem_filter, mem_antimatroidContract_iff]
+    by_cases hea : e = a
+    · subst hea
+      rw [Finset.erase_insert haM]
+      simp [haM, hM_not𝒜]
+    · have her_eq : (insert a M).erase e = insert a (M.erase e) := by
+        ext z
+        by_cases hza : z = a
+        · subst hza; simp [Ne.symm hea]
+        · simp [Finset.mem_erase, Finset.mem_insert, hza]
+      have ha_not_er : a ∉ M.erase e := fun h => haM (Finset.erase_subset e M h)
+      simp [hea, her_eq, ha_not_er]
+  have hQ_irr : SupIrred Q := by
+    rw [antimatroid_supIrred_iff, hrem_eq]
+    exact hM_irr
+  have hcard_up :
+      (upperFilter Q).card =
+        ((antimatroidContract 𝒜 a).filter (fun Z' => M ⊆ Z')).card := by
+    let S' := (antimatroidContract 𝒜 a).filter (fun Z' => M ⊆ Z')
+    let f : Finset α → AntimatroidLattice 𝒜 := fun Z' =>
+      if h : insert a Z' ∈ 𝒜 then ⟨insert a Z', h⟩ else Q
+    have hf_inj : Set.InjOn f (S' : Set (Finset α)) := by
+      intro Z₁ hZ₁ Z₂ hZ₂ heq
+      rw [Finset.mem_coe, Finset.mem_filter] at hZ₁ hZ₂
+      rcases mem_antimatroidContract_iff.mp hZ₁.1 with ⟨ha₁, hi₁⟩
+      rcases mem_antimatroidContract_iff.mp hZ₂.1 with ⟨ha₂, hi₂⟩
+      have hv : insert a Z₁ = insert a Z₂ := by
+        have := congrArg AntimatroidLattice.val heq
+        simpa [f, hi₁, hi₂] using this
+      rw [← Finset.erase_insert ha₁, hv, Finset.erase_insert ha₂]
+    have hf_img : S'.image f = upperFilter Q := by
+      ext Z
+      simp only [S', Finset.mem_image, Finset.mem_filter, mem_upperFilter]
+      constructor
+      · rintro ⟨Z', ⟨hZ'c, hMZ'⟩, rfl⟩
+        rcases mem_antimatroidContract_iff.mp hZ'c with ⟨_, hiZ'⟩
+        simp only [f, hiZ', ↓reduceDIte]
+        exact Finset.insert_subset_insert a hMZ'
+      · intro hQZ
+        have haZ : a ∈ Z.val := hQZ (Finset.mem_insert_self a M)
+        have hZ'c : Z.val.erase a ∈ antimatroidContract 𝒜 a :=
+          mem_antimatroidContract_iff.mpr
+            ⟨Finset.notMem_erase a Z.val, (Finset.insert_erase haZ).symm ▸ Z.property⟩
+        have hMer : M ⊆ Z.val.erase a := by
+          intro u hu
+          exact Finset.mem_erase.mpr
+            ⟨fun h => haM (h ▸ hu), hQZ (Finset.mem_insert_of_mem hu)⟩
+        have hi_er : insert a (Z.val.erase a) ∈ 𝒜 :=
+          (Finset.insert_erase haZ).symm ▸ Z.property
+        refine ⟨Z.val.erase a, ⟨hZ'c, hMer⟩, ?_⟩
+        simp only [f, hi_er, ↓reduceDIte]
+        exact AntimatroidLattice.ext (Finset.insert_erase haZ)
+    change _ = S'.card
+    rw [← hf_img, Finset.card_image_of_injOn hf_inj]
+  have hpart :=
+    Finset.card_filter_add_card_filter_not (s := antimatroidContract 𝒜 a)
+      (p := fun Y => M ⊆ Y)
+  rcases card_antimatroidContract_eq_avoid_add_contractDiff ha with ⟨hC_eq, hA_eq⟩
+  exact ⟨Q, hQ_irr, rfl, by omega⟩
+
+/-- The finset of singleton atoms `{b ∈ ⋃ 𝒜 : {b} ∈ 𝒜}` of a set family `𝒜`. -/
+noncomputable def antimatroidAtoms (𝒜 : Finset (Finset α)) : Finset α :=
+  (𝒜.biUnion id).filter (fun b => ({b} : Finset α) ∈ 𝒜)
+
+lemma subset_atoms_mem [IsAntimatroid 𝒜] {T : Finset α}
+    (hT : T ⊆ antimatroidAtoms 𝒜) : T ∈ 𝒜 := by
+  let S : Finset (Finset α) := T.image (fun b => ({b} : Finset α))
+  have hS_mem : ∀ C ∈ S, C ∈ 𝒜 := by
+    intro C hC
+    rcases Finset.mem_image.mp hC with ⟨b, hbT, rfl⟩
+    exact (Finset.mem_filter.mp (hT hbT)).2
+  have hbi : S.biUnion id = T := by
+    ext x
+    simp only [S, Finset.mem_biUnion, Finset.mem_image, id]
+    constructor
+    · rintro ⟨C, ⟨b, hbT, rfl⟩, hxC⟩
+      exact (Finset.mem_singleton.mp hxC) ▸ hbT
+    · intro hxT
+      exact ⟨{x}, ⟨x, hxT, rfl⟩, Finset.mem_singleton_self x⟩
+  exact hbi ▸ biUnion_mem_of_isAntimatroid S hS_mem
+
+/-- **Non-Inductive Exponential Atom-Count Bound (`|contractDiff 𝒜 a| ≤ 2^r`)**:
+In *any* finite antimatroid `𝒜` with `r = (antimatroidAtoms 𝒜).card` singleton atoms and *any*
+fixed atom `{a} ∈ 𝒜`, if `(contractDiff 𝒜 a).card ≤ 2 ^ (antimatroidAtoms 𝒜).card`, then there
+exists `Q ∈ J(𝒜)` satisfying `2 * (upperFilter Q).card ≤ 𝒜.card` unconditionally—with **zero**
+inductive hypotheses on `𝒜 / a` or `𝒜_{\bar{a}}` (because all `2^{r - 1}` subsets of the other
+`r - 1` atoms lie in `𝒜_{\bar{a}} ⊆ 𝒜 / a` and cannot contain any `M ∈ contractDiff 𝒜 a`). -/
+theorem exists_supIrred_two_mul_le_of_card_contractDiff_le_two_pow_atoms [IsAntimatroid 𝒜]
+    {a : α} (ha : ({a} : Finset α) ∈ 𝒜)
+    (hle_pow : (contractDiff 𝒜 a).card ≤ 2 ^ (antimatroidAtoms 𝒜).card) :
+    ∃ Q : AntimatroidLattice 𝒜, SupIrred Q ∧ 2 * (upperFilter Q).card ≤ 𝒜.card := by
+  by_cases hd0 : (contractDiff 𝒜 a).card = 0
+  · rcases card_antimatroidContract_eq_avoid_add_contractDiff ha with ⟨hC_eq, _⟩
+    exact exists_supIrred_two_mul_le_of_fixed_atom_bilateral_half ha (Or.inl (by omega))
+  · have hD_ne : (contractDiff 𝒜 a).Nonempty := Finset.card_pos.mp (by omega)
+    rcases Finset.exists_min_image (contractDiff 𝒜 a) Finset.card hD_ne with
+      ⟨M, hM_mem, hM_min_card⟩
+    have hM_min : ∀ Y' ∈ contractDiff 𝒜 a, ¬ Y' ⊂ M :=
+      fun Y' hY' hss => not_lt_of_ge (hM_min_card Y' hY') (Finset.card_lt_card hss)
+    have hM_not𝒜 : M ∉ 𝒜 := (mem_contractDiff_iff.mp hM_mem).2.2
+    have ha_atom : a ∈ antimatroidAtoms 𝒜 :=
+      Finset.mem_filter.mpr
+        ⟨Finset.mem_biUnion.mpr ⟨{a}, ha, Finset.mem_singleton_self a⟩, ha⟩
+    let A' := (antimatroidAtoms 𝒜).erase a
+    have hpow_sub :
+        A'.powerset ⊆ (antimatroidContract 𝒜 a).filter (fun Y => ¬ M ⊆ Y) := by
+      intro T hT
+      rw [Finset.mem_powerset] at hT
+      have hT_atoms : T ⊆ antimatroidAtoms 𝒜 :=
+        le_trans hT (Finset.erase_subset a (antimatroidAtoms 𝒜))
+      have hT_mem : T ∈ 𝒜 := subset_atoms_mem hT_atoms
+      have ha_notT : a ∉ T := fun haT => Finset.notMem_erase a _ (hT haT)
+      have hT_av : T ∈ antimatroidAvoid 𝒜 a := mem_antimatroidAvoid.mpr ⟨hT_mem, ha_notT⟩
+      have hT_c : T ∈ antimatroidContract 𝒜 a := antimatroidAvoid_subset_contract ha hT_av
+      have hnot_sub : ¬ M ⊆ T :=
+        fun hMT => hM_not𝒜 (subset_atoms_mem (le_trans hMT hT_atoms))
+      exact Finset.mem_filter.mpr ⟨hT_c, hnot_sub⟩
+    have hcard_pow :
+        2 ^ A'.card ≤ ((antimatroidContract 𝒜 a).filter (fun Y => ¬ M ⊆ Y)).card := by
+      rw [← Finset.card_powerset]
+      exact Finset.card_le_card hpow_sub
+    have hA'_card : A'.card + 1 = (antimatroidAtoms 𝒜).card :=
+      Finset.card_erase_add_one ha_atom
+    have hpow_eq : 2 ^ (antimatroidAtoms 𝒜).card = 2 * 2 ^ A'.card := by
+      rw [← hA'_card, pow_succ, Nat.mul_comm]
+    have hle_compl :
+        (contractDiff 𝒜 a).card ≤
+          2 * ((antimatroidContract 𝒜 a).filter (fun Y => ¬ M ⊆ Y)).card :=
+      le_trans hle_pow (hpow_eq ▸ Nat.mul_le_mul_left 2 hcard_pow)
+    rcases exists_supIrred_two_mul_le_of_contractDiff_le_two_mul_compl ha hM_mem hM_min
+        hle_compl with ⟨Q, hQi, _, hQle⟩
+    exact ⟨Q, hQi, hQle⟩
+
+/-- **Non-Inductive `|contractDiff 𝒜 a| ≤ 2` Exact `1/2` Theorem**:
+For *any* atom `{a} ∈ 𝒜` with `(contractDiff 𝒜 a).card ≤ 2`, `∃ Q ∈ J(𝒜)` with
+`2 * (upperFilter Q).card ≤ 𝒜.card` holds **unconditionally without any inductive hypotheses**. -/
+theorem exists_supIrred_two_mul_le_of_card_contractDiff_le_two_unconditional [IsAntimatroid 𝒜]
+    {a : α} (ha : ({a} : Finset α) ∈ 𝒜)
+    (hd2 : (contractDiff 𝒜 a).card ≤ 2) :
+    ∃ Q : AntimatroidLattice 𝒜, SupIrred Q ∧ 2 * (upperFilter Q).card ≤ 𝒜.card := by
+  have ha_atom : a ∈ antimatroidAtoms 𝒜 :=
+    Finset.mem_filter.mpr
+      ⟨Finset.mem_biUnion.mpr ⟨{a}, ha, Finset.mem_singleton_self a⟩, ha⟩
+  have hge1 : 1 ≤ (antimatroidAtoms 𝒜).card := Finset.card_pos.mpr ⟨a, ha_atom⟩
+  have h2le : 2 ≤ 2 ^ (antimatroidAtoms 𝒜).card := by
+    calc
+      2 = 2 ^ 1 := rfl
+      _ ≤ 2 ^ (antimatroidAtoms 𝒜).card := Nat.pow_le_pow_right (by omega) hge1
+  exact exists_supIrred_two_mul_le_of_card_contractDiff_le_two_pow_atoms ha (le_trans hd2 h2le)
+
+/-- In a finite antimatroid `𝒜` with at most one singleton atom `a`, *every* nonempty feasible
+set contains `a`, so `antimatroidAvoid 𝒜 a = {∅}`. -/
+lemma antimatroidAvoid_eq_singleton_empty_of_unique_atom [h𝒜 : IsAntimatroid 𝒜]
+    {a : α} (huniq : ∀ b ∈ antimatroidAtoms 𝒜, b = a) :
+    antimatroidAvoid 𝒜 a = {∅} := by
+  have hall_mem : ∀ n : ℕ, ∀ X ∈ 𝒜, X.card = n → X.Nonempty → a ∈ X := by
+    intro n
+    induction n with
+    | zero =>
+      intro X _ h0 hne
+      exact False.elim (Finset.card_ne_zero.mpr hne h0)
+    | succ k ih =>
+      intro X hX hk hne
+      by_cases hk0 : k = 0
+      · subst hk0
+        rcases Finset.card_eq_one.mp hk with ⟨b, rfl⟩
+        have hb_atom : b ∈ antimatroidAtoms 𝒜 :=
+          Finset.mem_filter.mpr
+            ⟨Finset.mem_biUnion.mpr ⟨{b}, hX, Finset.mem_singleton_self b⟩, hX⟩
+        rw [huniq b hb_atom]
+        exact Finset.mem_singleton_self a
+      · rcases h𝒜.accessible hX hne with ⟨e, heX, her_mem⟩
+        have her_card : (X.erase e).card = k := by
+          rw [Finset.card_erase_of_mem heX, hk]
+          rfl
+        have her_ne : (X.erase e).Nonempty :=
+          Finset.card_pos.mp (by omega)
+        exact Finset.erase_subset e X (ih (X.erase e) her_mem her_card her_ne)
+  ext Y
+  simp only [mem_antimatroidAvoid, Finset.mem_singleton]
+  constructor
+  · rintro ⟨hY, ha_notY⟩
+    by_contra hne_emp
+    have hne : Y.Nonempty := Finset.nonempty_iff_ne_empty.mpr hne_emp
+    exact ha_notY (hall_mem Y.card Y hY rfl hne)
+  · rintro rfl
+    exact ⟨h𝒜.empty_mem, Finset.notMem_empty a⟩
+
+/-- **Unique-Atom Contraction Reduction Theorem**:
+If `{a} ∈ 𝒜` is the unique singleton atom of `𝒜` (`∀ b ∈ antimatroidAtoms 𝒜, b = a`), then
+`antimatroidAvoid 𝒜 a = {∅}`, and *every* half-frequent join-irreducible `Q'` of
+`antimatroidContract 𝒜 a` lifts directly to `insert a Q' ∈ J(𝒜)` with strict inequality
+`2 * (upperFilter Q).card < 𝒜.card` (requiring no `𝒜_{\bar{a}}` hypothesis and no upper bound on
+`(contractDiff 𝒜 a).card`). -/
+theorem exists_supIrred_two_mul_lt_of_unique_atom [IsAntimatroid 𝒜]
+    {a : α} (ha : ({a} : Finset α) ∈ 𝒜)
+    (huniq : ∀ b ∈ antimatroidAtoms 𝒜, b = a)
+    {Q' : Finset α} (hQ'c : Q' ∈ antimatroidContract 𝒜 a)
+    (hQ'irr : (removableElems (antimatroidContract 𝒜 a) Q').card = 1)
+    (hQ'half :
+      2 * ((antimatroidContract 𝒜 a).filter (fun Z' => Q' ⊆ Z')).card ≤
+        (antimatroidContract 𝒜 a).card) :
+    ∃ Q : AntimatroidLattice 𝒜,
+      SupIrred Q ∧ Q.val = insert a Q' ∧ 2 * (upperFilter Q).card < 𝒜.card := by
+  have hB_eq : antimatroidAvoid 𝒜 a = {∅} :=
+    antimatroidAvoid_eq_singleton_empty_of_unique_atom huniq
+  have hQ'_ne : Q' ≠ ∅ := by
+    intro hemp
+    rw [hemp] at hQ'irr
+    simp [removableElems] at hQ'irr
+  have hQ'_not𝒜 : Q' ∉ 𝒜 := by
+    intro hQ'in
+    have ha_not : a ∉ Q' := (mem_antimatroidContract_iff.mp hQ'c).1
+    have hinB : Q' ∈ antimatroidAvoid 𝒜 a := mem_antimatroidAvoid.mpr ⟨hQ'in, ha_not⟩
+    rw [hB_eq, Finset.mem_singleton] at hinB
+    exact hQ'_ne hinB
+  exact exists_supIrred_two_mul_lt_of_contract_notMem ha hQ'c hQ'irr hQ'_not𝒜 hQ'half
+
+/-- **Fixed-Atom `|contractDiff 𝒜 a| ≤ 4` Closure Theorem (Zero `ihB`, Non-Inductive for `r ≥ 2`)**:
+For any fixed atom `{a} ∈ 𝒜` with `(contractDiff 𝒜 a).card ≤ 4`:
+- when `2 ≤ (antimatroidAtoms 𝒜).card`, `∃ Q ∈ J(𝒜)` with `2 * |↑Q| ≤ |𝒜|` holds
+  **with zero inductive hypotheses** (`4 ≤ 2^r`);
+- when `(antimatroidAtoms 𝒜).card = 1`, `a` is the unique atom (`𝒜_{\bar{a}} = {∅}`) and
+  `ihC` alone closes `2 * |↑Q| ≤ |𝒜|`. -/
+theorem exists_supIrred_two_mul_le_of_fixed_atom_card_contractDiff_le_four [IsAntimatroid 𝒜]
+    {a : α} (ha : ({a} : Finset α) ∈ 𝒜)
+    (hd4 : (contractDiff 𝒜 a).card ≤ 4)
+    (ihC :
+      2 ≤ (antimatroidContract 𝒜 a).card →
+        ∃ Q' ∈ antimatroidContract 𝒜 a,
+          (removableElems (antimatroidContract 𝒜 a) Q').card = 1 ∧
+            2 * ((antimatroidContract 𝒜 a).filter (fun Z' => Q' ⊆ Z')).card ≤
+              (antimatroidContract 𝒜 a).card) :
+    ∃ Q : AntimatroidLattice 𝒜, SupIrred Q ∧ 2 * (upperFilter Q).card ≤ 𝒜.card := by
+  by_cases hr2 : 2 ≤ (antimatroidAtoms 𝒜).card
+  · have h4le : 4 ≤ 2 ^ (antimatroidAtoms 𝒜).card := by
+      calc
+        4 = 2 ^ 2 := rfl
+        _ ≤ 2 ^ (antimatroidAtoms 𝒜).card := Nat.pow_le_pow_right (by omega) hr2
+    exact exists_supIrred_two_mul_le_of_card_contractDiff_le_two_pow_atoms ha (le_trans hd4 h4le)
+  · by_cases hd0 : (contractDiff 𝒜 a).card = 0
+    · exact exists_supIrred_two_mul_le_of_card_contractDiff_le_two_unconditional ha (by omega)
+    · have ha_atom : a ∈ antimatroidAtoms 𝒜 :=
+        Finset.mem_filter.mpr
+          ⟨Finset.mem_biUnion.mpr ⟨{a}, ha, Finset.mem_singleton_self a⟩, ha⟩
+      have hge1 : 1 ≤ (antimatroidAtoms 𝒜).card := Finset.card_pos.mpr ⟨a, ha_atom⟩
+      have hc1 : (antimatroidAtoms 𝒜).card = 1 := by omega
+      have huniq : ∀ b ∈ antimatroidAtoms 𝒜, b = a := by
+        rcases Finset.card_eq_one.mp hc1 with ⟨b₀, hb₀⟩
+        have hab₀ : a = b₀ := Finset.mem_singleton.mp (hb₀ ▸ ha_atom)
+        subst hab₀
+        intro b hb
+        exact Finset.mem_singleton.mp (hb₀ ▸ hb)
+      have hB_eq : antimatroidAvoid 𝒜 a = {∅} :=
+        antimatroidAvoid_eq_singleton_empty_of_unique_atom huniq
+      rcases card_antimatroidContract_eq_avoid_add_contractDiff ha with ⟨hC_eq, _⟩
+      have hB1 : (antimatroidAvoid 𝒜 a).card = 1 := by simp [hB_eq]
+      rcases ihC (by omega) with ⟨Q', hQ'c, hQ'irr, hQ'half⟩
+      rcases exists_supIrred_two_mul_lt_of_unique_atom ha huniq hQ'c hQ'irr hQ'half with
+        ⟨Q, hQi, _, hQlt⟩
+      exact ⟨Q, hQi, le_of_lt hQlt⟩
 
 /-! ### Top-Removable Coatom Structure, `|rem(E)| ≤ 2` Closure, and Coatom Seesaw -/
 

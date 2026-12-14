@@ -176,10 +176,19 @@ and `𝒴 ⊆ nonBoundaryCompl j` is a test family such that every positive-cont
 `q ∈ posWitnesses j 𝒞` lies below at least `r` elements of `𝒴`
 (`r ≤ (𝒴.filter (fun y => q ≤ y)).card`) and has net gain at most `M`
 (`|↑j| + |{x ∈ deficit(j) : q ≤ x}| ≤ 2 * |↑(j ⊔ q)| + M`). Then
-`r * |deficit(j)| ≤ |𝒴| * M` independently of `𝒞` and `μ`—providing the lattice obstruction
-inequality applied to `AsympRefuter(k, t)` (`|𝒴| = k`, `r = k - 2`,
-`M = 1 + 2^{t-1}(2^t - 1)^{k-1}`) whenever `(k - 2) * (2^t - 1)^k > k * M` (e.g., `(7, 3)` and
-`(13, 4)`). -/
+`r * |deficit(j)| ≤ |𝒴| * M` independently of `𝒞` and `μ`.
+
+On `AsympRefuter(k, t)` (`J* = {0, a₁..aₖ}`, `|↑J*| = 1 + 2^{kt}`, `|deficit(J*)| = (2^t - 1)^k`),
+symbolic evaluation across all 5 types of `J(L)` (`1 + 2k + kt` elements) gives for every `k ≥ 3, t ≥ 1`:
+- Types 1 & 3 (`Q ⊆ J*`): `|↑(J* ⊔ Q)| = 1 + 2^{kt}`, so `(1 + 2^{kt}) + (2^t - 1)^k ≤ 2(1 + 2^{kt})`;
+- Types 2 & 4 (`J* ⊔ Q = {0, c₀, a₁..aₖ}`): `|↑(J* ⊔ Q)| = 2^{kt}`, so `(1 + 2^{kt}) + (2^t - 1)^k ≤ 2 · 2^{kt}`;
+- Type 5 (`Q_{i,s} = {0, c₀, aᵢ, u_{i,s}}`): `|↑(J* ⊔ Q_{i,s})| = 2^{kt - 1}` and
+  `|deficit(J*) ∩ ↑Q_{i,s}| = 2^{t - 1}(2^t - 1)^{k - 1}`, yielding exact net gain
+  `(1 + 2^{kt}) + 2^{t - 1}(2^t - 1)^{k - 1} - 2 · 2^{kt - 1} = 1 + 2^{t - 1}(2^t - 1)^{k - 1} = M`;
+- Cyclic-pair test family `𝒴 = {pairFeasibleCore(E, a_j, a_{j+1}) : j ∈ ℤ_k} ⊆ nonBoundaryCompl(J*)`
+  (`|𝒴| = k`): each `y_j` omits only blocks `j` and `j + 1`, so every Type-5 `Q_{i,s}` satisfies
+  `Q_{i,s} ⊆ y_j` for all `j ∉ {i - 1, i} (mod k)`, i.e. `r = k - 2` covers—refuting all
+  multiplicity covers whenever `(k - 2)(2^t - 1)^k > k · M` (e.g. `(7, 3)` and `(13, 4)`). -/
 theorem mul_card_deficit_le_of_multiplicity_witness_cover
     {j : L} (𝒞 : Finset L) (μ : ℕ) (hμ_pos : 1 ≤ μ)
     (hμ_nbc : ∀ y ∈ nonBoundaryCompl j, (𝒞.filter (fun q => q ≤ y)).card ≤ μ)
