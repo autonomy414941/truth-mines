@@ -42,7 +42,11 @@ section GeneralIndexGaussian
 
 variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 
-/-- Standard circularly symmetric complex Gaussian measure `CN(0, I_ι)` on `EuclideanSpace ℂ ι`. -/
+/-- Standard circularly symmetric complex Gaussian measure `CN(0, I_ι)` on `EuclideanSpace ℂ ι`:
+pushforward of real `stdGaussian` (`N(0, I_{2|ι|})` with unit variance on each real coordinate)
+under `(1 / √2) • ·`, so each complex coordinate has independent `N(0, 1/2)` real and imaginary
+parts (`𝔼[|z_i|²] = 1/2 + 1/2 = 1`) and real-inner-product characteristic function
+`𝔼[exp(i ⟨z, t⟩_ℝ)] = exp(-‖t‖² / 4)`. -/
 noncomputable def stdComplexGaussianI (ι : Type*) [Fintype ι] : Measure (EuclideanSpace ℂ ι) :=
   (stdGaussian (EuclideanSpace ℂ ι)).map (fun x : EuclideanSpace ℂ ι => ((1 / Real.sqrt 2 : ℝ) • x))
 

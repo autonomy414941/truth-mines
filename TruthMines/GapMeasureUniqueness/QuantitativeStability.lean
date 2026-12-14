@@ -7,9 +7,12 @@ module
 public import TruthMines.GapMeasureUniqueness.Uniqueness
 
 /-!
-# Quantitative Non-Asymptotic Stability of Hereditary Covariant Families (`OQP F20`, Sharpening 2)
+# Uniform Three-Error Quantitative Stability of Finite-Dimensional GAP (Scrooge) Measures
 
-This module resolves the quantitative stability sharpening of **Open Quantum Problems F20**:
+This module establishes uniform, state-independent, non-asymptotic quantitative stability for
+approximate hereditary covariant wave-function ensembles on finite-dimensional complex Hilbert spaces
+`ℂ^d` (`d ≥ 1`, addressing the finite-dimensional quantitative stability question of `Open Quantum
+Problems F20` without any continuity hypothesis on `ρ ↦ μ(ρ)`):
 
 * **Bounded-Lipschitz Metric on `Measure (UnitSphere d)`** (`boundedLipschitzDist`):
   $$\mathrm{d}_{\mathrm{BL}}(\mu_1, \mu_2) =
@@ -20,24 +23,31 @@ This module resolves the quantitative stability sharpening of **Open Quantum Pro
   probability measures (`boundedLipschitzDist_eq_zero_iff : d_BL(μ₁, μ₂) = 0 ↔ μ₁ = μ₂`),
   isometric unitary invariance (`boundedLipschitzDist_map_unitarySphereAct`), and dimension-free
   Powers–Størmer GAP continuity (`boundedLipschitzDist_gapMeasure_le`).
-* **Approximate Hereditary Covariant Wave-Function Ensembles**
-  (`IsApproxProductHereditaryCovariantFamily`, `IsApproxHereditaryCovariantFamily`): families with
-  operational Born-measurement `ℓ¹` first-moment error `≤ ε₁`, unitary-covariance bounded-Lipschitz
-  error `≤ ε₂`, and Born-rule conditional heredity bounded-Lipschitz error `≤ ε₃` (even restricted
-  solely to product orthonormal bases).
-* **Uniform State-Independent Non-Asymptotic Stability Across All `ρ : DensityMatrix d`**
+* **Approximate Self-Copy DFT and Full Hereditary Covariant Ensembles & Trace-Norm Equivalence**
+  (`IsApproxSelfCopyDFTHereditaryCovariantFamily`, `IsApproxHereditaryCovariantFamily`,
+  `forall_frame_first_moment_le_iff_traceNorm_le`): allows simultaneous errors `(ε₁, ε₂, ε₃)` across
+  all three postulates — operational Born-measurement `ℓ¹` first-moment error `≤ ε₁` (proved in
+  `forall_frame_first_moment_le_iff_traceNorm_le` to be **identically equivalent** to Schatten-1 /
+  trace-norm barycenter error `‖𝔼_{ψ~μ(ρ)}[|ψ⟩⟨ψ|] - ρ‖₁ ≤ ε₁`), unitary-covariance
+  bounded-Lipschitz error `≤ ε₂`, and Born-rule heredity bounded-Lipschitz error `≤ ε₃` restricted
+  **solely** to homogeneous self-copies `ρ ⊗ ρ^{⊗(m+1)}` measured in the single fixed canonical DFT
+  product basis `dftProdFrame d m`.
+* **Uniform State-Independent Non-Asymptotic Three-Error Stability Without Continuity**
   (`boundedLipschitzDist_le_uniformCopyStabilityBound`,
   `boundedLipschitzDist_le_uniformStabilityBound`,
-  `tendsto_sup_boundedLipschitzDist_zero`): combining the scalar-phase near-pure estimate with an
-  elementary Bernoulli spectral-decay crossover (`η = 1 / √(m + 2)`) for the `(m + 1)`-copy
-  homogeneous DFT product-basis coupling yields an explicit, `ρ`-independent non-asymptotic bound
+  `exists_uniform_delta_approxSelfCopyDFTHereditary`): whereas Nistal (`aiXiv:2612.04111`, §6–7,
+  pp. 19–20) assumes exact first moment and unitary covariance (`ε₁ = ε₂ = 0`) and requires an
+  a priori common trace-norm continuity modulus `ω(‖ρ - σ‖₁) → 0` to stabilize finitely many bath
+  settings (and proves in Theorem 15 that sublinear bath rank cannot yield dimension-free one-step
+  stability), testing homogeneous self-copies up to copy count `m = ⌈1 / ε₁⌉` (dimension `d^{m+2}`)
+  and combining our scalar-phase near-pure estimate with a `log`-free Bernoulli spectral crossover
+  (`η = 1 / √(m + 2)`) yields the explicit, continuity-free, `ρ`-uniform bound
   $$\mathrm{d}_{\mathrm{BL}}\bigl(\mu(\rho),\, \mathrm{GAP}(\rho)\bigr) \le
     \varepsilon_3 + 5\varepsilon_2 +
     8\sqrt{d\sqrt{\varepsilon_1} + 2\varepsilon_1} +
     4\sqrt{\sqrt{3 d \varepsilon_1}}$$
-  valid uniformly for **every** `d ≥ 1` and **every** `ρ : DensityMatrix d` (pure, rank-deficient,
-  nearly pure, and full-rank mixed states alike), vanishing as `(ε₁, ε₂, ε₃) → (0, 0, 0)` and
-  recovering exact uniqueness at `(0, 0, 0)`.
+  for **every** `d ≥ 1` and **every** `ρ : DensityMatrix d` (pure, rank-deficient, near-pure, and
+  full-rank mixed states alike).
 -/
 
 @[expose] public section
@@ -351,15 +361,229 @@ theorem boundedLipschitzDist_gapMeasure_diag_le_l1 {d : ℕ} [NeZero d]
   intro f hf
   exact abs_integral_gapMeasure_diag_sub_le_l1 hp_nn hp_sum hq_nn hq_sum hf.1 hf.2
 
-/-! ## Part 2: Approximate Hereditary Covariant Wave-Function Ensembles -/
+/-! ## Part 2: Approximate Hereditary Covariant Ensembles and Trace-Norm Barycenter Equivalence -/
 
-/-- **Approximate Product-Basis Hereditary Covariant Family** (`(ε₁, ε₂, ε₃)`-approximate ensemble):
+/-- Empirical first-moment (barycenter) matrix `𝔼_{ψ ~ ν}[|ψ⟩⟨ψ|]` of a measure `ν` on
+`UnitSphere d`, with entries `(barycenterMat ν)_{i,j} = ∫ ψ, ψ_i conj(ψ_j) ∂ν`. -/
+noncomputable def barycenterMat {d : ℕ} (ν : Measure (UnitSphere d)) :
+    Matrix (Fin d) (Fin d) ℂ :=
+  Matrix.of fun i j => ∫ ψ : UnitSphere d, ψ.1.ofLp i * star (ψ.1.ofLp j) ∂ν
+
+theorem integrable_coord_mul_star_unitSphere {d : ℕ}
+    (ν : Measure (UnitSphere d)) [IsFiniteMeasure ν] (i j : Fin d) :
+    Integrable (fun ψ : UnitSphere d => ψ.1.ofLp i * star (ψ.1.ofLp j)) ν := by
+  refine Integrable.of_bound
+    ((((PiLp.continuous_apply 2 _ i).comp continuous_subtype_val).mul
+      (continuous_star.comp ((PiLp.continuous_apply 2 _ j).comp
+        continuous_subtype_val))).aestronglyMeasurable)
+    1 (ae_of_all _ fun ψ => ?_)
+  rw [norm_mul, norm_star]
+  have hi : ‖ψ.1.ofLp i‖ ≤ 1 := by
+    have hsq : ‖ψ.1.ofLp i‖ ^ 2 ≤ ‖ψ.1‖ ^ 2 := by
+      rw [EuclideanSpace.norm_sq_eq]
+      exact Finset.single_le_sum (f := fun b : Fin d => ‖ψ.1.ofLp b‖ ^ 2)
+        (fun _ _ => sq_nonneg _) (Finset.mem_univ i)
+    rw [mem_sphere_zero_iff_norm.mp ψ.2, one_pow] at hsq
+    nlinarith [norm_nonneg (ψ.1.ofLp i)]
+  have hj : ‖ψ.1.ofLp j‖ ≤ 1 := by
+    have hsq : ‖ψ.1.ofLp j‖ ^ 2 ≤ ‖ψ.1‖ ^ 2 := by
+      rw [EuclideanSpace.norm_sq_eq]
+      exact Finset.single_le_sum (f := fun b : Fin d => ‖ψ.1.ofLp b‖ ^ 2)
+        (fun _ _ => sq_nonneg _) (Finset.mem_univ j)
+    rw [mem_sphere_zero_iff_norm.mp ψ.2, one_pow] at hsq
+    nlinarith [norm_nonneg (ψ.1.ofLp j)]
+  nlinarith [norm_nonneg (ψ.1.ofLp i), norm_nonneg (ψ.1.ofLp j)]
+
+theorem isHermitian_barycenterMat {d : ℕ}
+    (ν : Measure (UnitSphere d)) [IsFiniteMeasure ν] :
+    (barycenterMat ν).IsHermitian := by
+  ext i j
+  simp only [Matrix.conjTranspose_apply, barycenterMat, Matrix.of_apply]
+  have hstar := Complex.conjCLE.toContinuousLinearMap.integral_comp_comm
+    (integrable_coord_mul_star_unitSphere ν j i)
+  simp only [ContinuousLinearEquiv.coe_coe, Complex.conjCLE_apply, Complex.star_def] at hstar ⊢
+  rw [← hstar]
+  refine integral_congr_ae (ae_of_all _ fun ψ => ?_)
+  dsimp only
+  rw [map_mul, Complex.conj_conj, mul_comm]
+
+theorem isHermitian_barycenterMat_sub {d : ℕ}
+    (ν : Measure (UnitSphere d)) [IsFiniteMeasure ν] (ρ : DensityMatrix d) :
+    (barycenterMat ν - ρ.mat).IsHermitian :=
+  (isHermitian_barycenterMat ν).sub ρ.posSemidef.isHermitian
+
+theorem integral_inner_sq_eq_barycenterMat {d : ℕ}
+    (ν : Measure (UnitSphere d)) [IsFiniteMeasure ν] (u : CHilbert d) :
+    ∫ ψ : UnitSphere d, ‖inner ℂ u ψ.1‖ ^ 2 ∂ν =
+      (inner ℂ u (matApply (barycenterMat ν) u)).re := by
+  have hint_ij : ∀ i j : Fin d,
+      Integrable (fun ψ : UnitSphere d =>
+        (star (u.ofLp i) * u.ofLp j) * (ψ.1.ofLp i * star (ψ.1.ofLp j))) ν :=
+    fun i j => (integrable_coord_mul_star_unitSphere ν i j).const_mul _
+  have hexpand : ∀ ψ : UnitSphere d,
+      ((‖inner ℂ u ψ.1‖ ^ 2 : ℝ) : ℂ) =
+        ∑ i : Fin d, ∑ j : Fin d,
+          (star (u.ofLp i) * u.ofLp j) * (ψ.1.ofLp i * star (ψ.1.ofLp j)) := by
+    intro ψ
+    have h1 : ((‖inner ℂ u ψ.1‖ ^ 2 : ℝ) : ℂ) =
+        (inner ℂ u ψ.1) * star (inner ℂ u ψ.1) := by
+      rw [Complex.star_def, Complex.mul_conj', ← Complex.ofReal_pow]
+    rw [h1, EuclideanSpace.inner_eq_star_dotProduct]
+    simp only [dotProduct, Pi.star_apply, star_sum, star_mul', star_star]
+    rw [Finset.sum_mul]
+    refine Finset.sum_congr rfl fun i _ => ?_
+    rw [Finset.mul_sum]
+    refine Finset.sum_congr rfl fun j _ => by ring
+  have hint_tot : Integrable
+      (fun ψ : UnitSphere d => ((‖inner ℂ u ψ.1‖ ^ 2 : ℝ) : ℂ)) ν := by
+    simp_rw [hexpand]
+    exact integrable_finsetSum _ fun i _ => integrable_finsetSum _ fun j _ => hint_ij i j
+  have hc : ∫ ψ : UnitSphere d, ((‖inner ℂ u ψ.1‖ ^ 2 : ℝ) : ℂ) ∂ν =
+      inner ℂ u (matApply (barycenterMat ν) u) := by
+    simp_rw [hexpand]
+    rw [integral_finsetSum _ fun i _ => integrable_finsetSum _ fun j _ => hint_ij i j]
+    simp_rw [integral_finsetSum _ fun j _ => hint_ij _ j, integral_const_mul]
+    rw [EuclideanSpace.inner_eq_star_dotProduct]
+    simp only [dotProduct, matApply_ofLp, Matrix.mulVec, barycenterMat, Matrix.of_apply,
+      Pi.star_apply]
+    refine Finset.sum_congr rfl fun i _ => ?_
+    rw [Finset.sum_mul]
+    refine Finset.sum_congr rfl fun j _ => by ring
+  have hre := (Complex.reCLM.integral_comp_comm hint_tot).symm
+  simp only [Complex.reCLM_apply, Complex.ofReal_re] at hre
+  rw [← hre, hc]
+
+/-- Schatten-1 / trace norm `‖M‖₁ = ∑_j |λ_j(M)|` of a Hermitian `d × d` complex matrix `M`. -/
+noncomputable def traceNormHermitian {d : ℕ} {M : Matrix (Fin d) (Fin d) ℂ}
+    (hM : M.IsHermitian) : ℝ :=
+  ∑ j : Fin d, |hM.eigenvalues j|
+
+/-- **Spectral / Schur–Horn Characterization of the Hermitian Trace Norm**:
+For every Hermitian `d × d` matrix `M`, bounding the `ℓ¹` diagonal sum `∑_k |Re⟨B_k, M B_k⟩| ≤ ε₁`
+across all orthonormal frames `B` of `ℂ^d` is **identically equivalent** to `‖M‖₁ ≤ ε₁`. -/
+theorem forall_frame_inner_le_iff_traceNormHermitian_le {d : ℕ}
+    {M : Matrix (Fin d) (Fin d) ℂ} (hM : M.IsHermitian) {ε₁ : ℝ} :
+    (∀ B : OrthonormalFrame d,
+      ∑ k : Fin d, |(inner ℂ (B k) (matApply M (B k))).re| ≤ ε₁) ↔
+    traceNormHermitian hM ≤ ε₁ := by
+  let E : OrthonormalFrame d := hM.eigenvectorBasis
+  have hM_eig : ∀ j : Fin d, matApply M (E j) = ((hM.eigenvalues j : ℂ)) • (E j) := by
+    intro j
+    ext i
+    have hmv := congr_fun (hM.mulVec_eigenvectorBasis j) i
+    simpa [E, matApply, RCLike.real_smul_eq_coe_mul] using hmv
+  constructor
+  · intro hall
+    have hE := hall E
+    have hterm : ∀ k : Fin d,
+        |(inner ℂ (E k) (matApply M (E k))).re| = |hM.eigenvalues k| := by
+      intro k
+      rw [hM_eig k, inner_smul_right, orthonormal_iff_ite.mp E.orthonormal k k]
+      simp
+    simpa only [traceNormHermitian, hterm] using hE
+  · intro htr B
+    have hexp_k : ∀ k : Fin d,
+        (inner ℂ (B k) (matApply M (B k))).re =
+          ∑ j : Fin d, hM.eigenvalues j * ‖inner ℂ (E j) (B k)‖ ^ 2 := by
+      intro k
+      have hBk : B k = ∑ j : Fin d, (inner ℂ (E j) (B k)) • (E j) :=
+        (E.sum_repr' (B k)).symm
+      have hMBk : matApply M (B k) =
+          ∑ j : Fin d, ((inner ℂ (E j) (B k)) * (hM.eigenvalues j : ℂ)) • (E j) := by
+        conv_lhs => rw [hBk]
+        have hlin : ∀ (s : Finset (Fin d)) (g : Fin d → CHilbert d),
+            matApply M (∑ j ∈ s, g j) = ∑ j ∈ s, matApply M (g j) := by
+          intro s g
+          classical
+          induction s using Finset.induction_on with
+          | empty => ext i; simp [matApply]
+          | @insert a s ha ih =>
+            rw [Finset.sum_insert ha, Finset.sum_insert ha, ← ih]
+            ext i
+            simp [matApply, Matrix.mulVec_add]
+        rw [hlin]
+        refine Finset.sum_congr rfl fun j _ => ?_
+        have hsmul : ∀ (c : ℂ) (v : CHilbert d), matApply M (c • v) = c • matApply M v := by
+          intro c v; ext i; simp [matApply, Matrix.mulVec_smul]
+        rw [hsmul, hM_eig j, smul_smul]
+      conv_lhs => rw [hMBk]
+      rw [inner_sum, Complex.re_sum]
+      refine Finset.sum_congr rfl fun j _ => ?_
+      rw [inner_smul_right]
+      have hsym : inner ℂ (B k) (E j) = star (inner ℂ (E j) (B k)) := by
+        rw [← inner_conj_symm, Complex.star_def]
+      rw [hsym]
+      have hnorm : (inner ℂ (E j) (B k) * (hM.eigenvalues j : ℂ) *
+          star (inner ℂ (E j) (B k))) =
+          (((hM.eigenvalues j * ‖inner ℂ (E j) (B k)‖ ^ 2 : ℝ)) : ℂ) := by
+        have hc : inner ℂ (E j) (B k) * star (inner ℂ (E j) (B k)) =
+            ((‖inner ℂ (E j) (B k)‖ ^ 2 : ℝ) : ℂ) := by
+          rw [Complex.star_def, Complex.mul_conj', ← Complex.ofReal_pow]
+        calc
+          inner ℂ (E j) (B k) * (hM.eigenvalues j : ℂ) * star (inner ℂ (E j) (B k))
+              = (hM.eigenvalues j : ℂ) *
+                  (inner ℂ (E j) (B k) * star (inner ℂ (E j) (B k))) := by ring
+          _ = (((hM.eigenvalues j * ‖inner ℂ (E j) (B k)‖ ^ 2 : ℝ)) : ℂ) := by
+                rw [hc]; push_cast; ring
+      rw [hnorm, Complex.ofReal_re]
+    calc
+      ∑ k : Fin d, |(inner ℂ (B k) (matApply M (B k))).re|
+          ≤ ∑ k : Fin d, ∑ j : Fin d,
+              |hM.eigenvalues j| * ‖inner ℂ (E j) (B k)‖ ^ 2 := by
+            refine Finset.sum_le_sum fun k _ => ?_
+            rw [hexp_k k]
+            refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun j _ => ?_)
+            rw [abs_mul, abs_of_nonneg (sq_nonneg ‖inner ℂ (E j) (B k)‖)]
+      _ = ∑ j : Fin d, |hM.eigenvalues j| *
+            (∑ k : Fin d, ‖inner ℂ (B k) (E j)‖ ^ 2) := by
+            rw [Finset.sum_comm]
+            refine Finset.sum_congr rfl fun j _ => ?_
+            rw [← Finset.mul_sum]
+            congr 1
+            refine Finset.sum_congr rfl fun k _ => ?_
+            rw [← inner_conj_symm (B k) (E j), RCLike.norm_conj]
+      _ = traceNormHermitian hM := by
+            dsimp only [traceNormHermitian]
+            refine Finset.sum_congr rfl fun j _ => ?_
+            have hpars : ∑ k : Fin d, ‖inner ℂ (B k) (E j)‖ ^ 2 = ‖E j‖ ^ 2 :=
+              B.sum_sq_norm_inner_right (E j)
+            have hnorm1 : ‖E j‖ = 1 := E.orthonormal.1 j
+            rw [hpars, hnorm1, one_pow, mul_one]
+      _ ≤ ε₁ := htr
+
+/-- **Exact Equivalence Between Operational Born-Measurement `ℓ¹` Error and Trace-Norm Barycenter
+Error**: for any probability (or finite) measure `ν` on `UnitSphere d` and any `ρ : DensityMatrix d`,
+`∀ B, ∑_k |𝔼_{ψ~ν}[|⟨B_k, ψ⟩|²] - ⟨B_k, ρ B_k⟩| ≤ ε₁` holds if and only if the Schatten-1 / trace
+norm of `𝔼_{ψ~ν}[|ψ⟩⟨ψ|] - ρ` is at most `ε₁`. -/
+theorem forall_frame_first_moment_le_iff_traceNorm_le {d : ℕ}
+    (ν : Measure (UnitSphere d)) [IsFiniteMeasure ν]
+    (ρ : DensityMatrix d) {ε₁ : ℝ} :
+    (∀ B : OrthonormalFrame d,
+      ∑ k : Fin d,
+        |(∫ ψ : UnitSphere d, ‖inner ℂ (B k) ψ.1‖ ^ 2 ∂ν) -
+          (inner ℂ (B k) (matApply ρ.mat (B k))).re| ≤ ε₁) ↔
+    traceNormHermitian (isHermitian_barycenterMat_sub ν ρ) ≤ ε₁ := by
+  have hsub : ∀ u : CHilbert d,
+      (∫ ψ : UnitSphere d, ‖inner ℂ u ψ.1‖ ^ 2 ∂ν) - (inner ℂ u (matApply ρ.mat u)).re =
+        (inner ℂ u (matApply (barycenterMat ν - ρ.mat) u)).re := by
+    intro u
+    rw [integral_inner_sq_eq_barycenterMat ν u, ← Complex.sub_re, ← inner_sub_right]
+    congr 2
+    ext i
+    simp [matApply, Matrix.sub_mulVec]
+  simp_rw [hsub]
+  exact forall_frame_inner_le_iff_traceNormHermitian_le (isHermitian_barycenterMat_sub ν ρ)
+
+/-- **Approximate Self-Copy DFT Hereditary Covariant Family** (`(ε₁, ε₂, ε₃)`-approximate ensemble
+on finite-dimensional Hilbert spaces `ℂ^d`):
 * `first_moment_l1`: in every orthonormal basis `B` of `ℂ^d`, the `ℓ¹` Born-measurement first-moment
-  discrepancy `∑_k |𝔼_{ψ~μ(ρ)}[|⟨B_k, ψ⟩|²] - ⟨B_k, ρ B_k⟩|` is at most `ε₁`;
+  discrepancy is at most `ε₁` (equivalently, by `forall_frame_first_moment_le_iff_traceNorm_le`, the
+  trace-norm barycenter error `‖𝔼_{ψ~μ(ρ)}[|ψ⟩⟨ψ|] - ρ‖₁` is at most `ε₁`);
 * `unitary_covariant_approx`: `d_BL(U_* μ(ρ), μ(U ρ U*)) ≤ ε₂` for every `U ∈ U(d)`;
-* `product_hereditary_approx`: `d_BL(bornConditionalMeasure (B_0 ⊗ ⋯ ⊗ B_m) (μ(ρ₁ ⊗ ρ^{⊗(m+1)})), μ(ρ₁)) ≤ ε₃`
-  for all product orthonormal bases `B_0 ⊗ ⋯ ⊗ B_m`. -/
-structure IsApproxProductHereditaryCovariantFamily
+* `self_dft_hereditary_approx`: `d_BL(bornConditionalMeasure (dftProdFrame d m) (μ(ρ ⊗ ρ^{⊗(m+1)})), μ(ρ)) ≤ ε₃`
+  tested **solely** on homogeneous self-copies `ρ ⊗ ρ^{⊗(m+1)}` of the target state `ρ` in the
+  **single fixed canonical DFT product basis** `dftProdFrame d m`. -/
+structure IsApproxSelfCopyDFTHereditaryCovariantFamily
     (μ : MeasureFamily) (ε₁ ε₂ ε₃ : ℝ) : Prop where
   isProb : ∀ {d : ℕ} [NeZero d] (ρ : DensityMatrix d), IsProbabilityMeasure (μ ρ)
   first_moment_l1 : ∀ {d : ℕ} [NeZero d] (ρ : DensityMatrix d) (B : OrthonormalFrame d),
@@ -368,13 +592,11 @@ structure IsApproxProductHereditaryCovariantFamily
         (inner ℂ (B k) (matApply ρ.mat (B k))).re| ≤ ε₁
   unitary_covariant_approx : ∀ {d : ℕ} [NeZero d] (ρ : DensityMatrix d) (U : UnitaryMat d),
     boundedLipschitzDist ((μ ρ).map (unitarySphereAct U)) (μ (ρ.conj U)) ≤ ε₂
-  product_hereditary_approx : ∀ {d₁ d : ℕ} [NeZero d₁] [NeZero d]
-    (ρ₁ : DensityMatrix d₁) (ρ : DensityMatrix d) (m : ℕ)
-    (B : Fin (m + 1) → OrthonormalFrame d),
+  self_dft_hereditary_approx : ∀ {d : ℕ} [NeZero d] (ρ : DensityMatrix d) (m : ℕ),
     boundedLipschitzDist
-      (bornConditionalMeasure (productOrthonormalFrame B)
-        (μ (ρ₁.kron (tensorPowDensity ρ m))))
-      (μ ρ₁) ≤ ε₃
+      (bornConditionalMeasure (dftProdFrame d m)
+        (μ (ρ.kron (tensorPowDensity ρ m))))
+      (μ ρ) ≤ ε₃
 
 /-- **Approximate Full Hereditary Covariant Family**: allows general bipartite environments `ρ₂`
 and arbitrary orthonormal frames `B` of `ℂ^{d₂}` with tolerance `(ε₁, ε₂, ε₃)`. -/
@@ -391,19 +613,19 @@ structure IsApproxHereditaryCovariantFamily
     (ρ₁ : DensityMatrix d₁) (ρ₂ : DensityMatrix d₂) (B : OrthonormalFrame d₂),
     boundedLipschitzDist (bornConditionalMeasure B (μ (ρ₁.kron ρ₂))) (μ ρ₁) ≤ ε₃
 
-theorem IsApproxHereditaryCovariantFamily.toIsApproxProductHereditaryCovariantFamily
+theorem IsApproxHereditaryCovariantFamily.toIsApproxSelfCopyDFTHereditaryCovariantFamily
     {μ : MeasureFamily} {ε₁ ε₂ ε₃ : ℝ}
     (hμ : IsApproxHereditaryCovariantFamily μ ε₁ ε₂ ε₃) :
-    IsApproxProductHereditaryCovariantFamily μ ε₁ ε₂ ε₃ where
+    IsApproxSelfCopyDFTHereditaryCovariantFamily μ ε₁ ε₂ ε₃ where
   isProb := hμ.isProb
   first_moment_l1 := hμ.first_moment_l1
   unitary_covariant_approx := hμ.unitary_covariant_approx
-  product_hereditary_approx := fun ρ₁ ρ m B =>
-    hμ.hereditary_approx ρ₁ (tensorPowDensity ρ m) (productOrthonormalFrame B)
+  self_dft_hereditary_approx := fun ρ m =>
+    hμ.hereditary_approx ρ (tensorPowDensity ρ m) (dftProdFrame _ m)
 
-theorem IsApproxProductHereditaryCovariantFamily.ε₁_nonneg
+theorem IsApproxSelfCopyDFTHereditaryCovariantFamily.ε₁_nonneg
     {μ : MeasureFamily} {ε₁ ε₂ ε₃ : ℝ}
-    (hμ : IsApproxProductHereditaryCovariantFamily μ ε₁ ε₂ ε₃) :
+    (hμ : IsApproxSelfCopyDFTHereditaryCovariantFamily μ ε₁ ε₂ ε₃) :
     0 ≤ ε₁ := by
   let p1 : Fin 1 → ℝ := fun _ => 1
   have hp1_nn : ∀ a : Fin 1, 0 ≤ p1 a := fun _ => by norm_num
@@ -412,9 +634,9 @@ theorem IsApproxProductHereditaryCovariantFamily.ε₁_nonneg
   have h := hμ.first_moment_l1 ρ1 (EuclideanSpace.basisFun (Fin 1) ℂ)
   exact (Finset.sum_nonneg fun _ _ => abs_nonneg _).trans h
 
-theorem IsApproxProductHereditaryCovariantFamily.ε₂_nonneg
+theorem IsApproxSelfCopyDFTHereditaryCovariantFamily.ε₂_nonneg
     {μ : MeasureFamily} {ε₁ ε₂ ε₃ : ℝ}
-    (hμ : IsApproxProductHereditaryCovariantFamily μ ε₁ ε₂ ε₃) :
+    (hμ : IsApproxSelfCopyDFTHereditaryCovariantFamily μ ε₁ ε₂ ε₃) :
     0 ≤ ε₂ := by
   let p1 : Fin 1 → ℝ := fun _ => 1
   have hp1_nn : ∀ a : Fin 1, 0 ≤ p1 a := fun _ => by norm_num
@@ -426,20 +648,19 @@ theorem IsApproxProductHereditaryCovariantFamily.ε₂_nonneg
     Measure.isFiniteMeasure_map (μ ρ1) (unitarySphereAct 1)
   exact (boundedLipschitzDist_nonneg _ _).trans (hμ.unitary_covariant_approx ρ1 1)
 
-theorem IsApproxProductHereditaryCovariantFamily.ε₃_nonneg
+theorem IsApproxSelfCopyDFTHereditaryCovariantFamily.ε₃_nonneg
     {μ : MeasureFamily} {ε₁ ε₂ ε₃ : ℝ}
-    (hμ : IsApproxProductHereditaryCovariantFamily μ ε₁ ε₂ ε₃) :
+    (hμ : IsApproxSelfCopyDFTHereditaryCovariantFamily μ ε₁ ε₂ ε₃) :
     0 ≤ ε₃ := by
   let p1 : Fin 1 → ℝ := fun _ => 1
   have hp1_nn : ∀ a : Fin 1, 0 ≤ p1 a := fun _ => by norm_num
   have hp1_sum : ∑ a : Fin 1, p1 a = 1 := by simp [p1]
   let ρ1 := DensityMatrix.diag p1 hp1_nn hp1_sum
-  let B1 : Fin 1 → OrthonormalFrame 1 := fun _ => EuclideanSpace.basisFun (Fin 1) ℂ
   have : IsProbabilityMeasure (μ ρ1) := hμ.isProb ρ1
   have : IsProbabilityMeasure (μ (ρ1.kron (tensorPowDensity ρ1 0))) :=
     hμ.isProb (ρ1.kron (tensorPowDensity ρ1 0))
   exact (boundedLipschitzDist_nonneg _ _).trans
-    (hμ.product_hereditary_approx ρ1 ρ1 0 B1)
+    (hμ.self_dft_hereditary_approx ρ1 0)
 
 /-- Every exact `IsCovariantFirstMomentFamily` has zero Born-measurement `ℓ¹` first-moment error
 in every orthonormal basis `B : OrthonormalFrame d`. -/
@@ -511,9 +732,9 @@ theorem IsCovariantFirstMomentFamily.first_moment_inner_sq_eq
   simp only [Complex.reCLM_apply, Complex.ofReal_re] at hre
   rw [← hre, hc]
 
-theorem IsProductHereditaryCovariantFamily.toIsApproxProductHereditaryCovariantFamily
-    {μ : MeasureFamily} (hμ : IsProductHereditaryCovariantFamily μ) :
-    IsApproxProductHereditaryCovariantFamily μ 0 0 0 where
+theorem IsSelfCopyDFTHereditaryCovariantFamily.toIsApproxSelfCopyDFTHereditaryCovariantFamily
+    {μ : MeasureFamily} (hμ : IsSelfCopyDFTHereditaryCovariantFamily μ) :
+    IsApproxSelfCopyDFTHereditaryCovariantFamily μ 0 0 0 where
   isProb := hμ.isProb
   first_moment_l1 := fun ρ B => by
     have h0 : ∀ k : Fin _,
@@ -523,15 +744,15 @@ theorem IsProductHereditaryCovariantFamily.toIsApproxProductHereditaryCovariantF
     simp_rw [h0, Finset.sum_const_zero, le_rfl]
   unitary_covariant_approx := fun ρ U => by
     rw [hμ.unitary_covariant ρ U, boundedLipschitzDist_self]
-  product_hereditary_approx := fun ρ₁ ρ m B => by
-    rw [hμ.product_hereditary ρ₁ ρ m B, boundedLipschitzDist_self]
+  self_dft_hereditary_approx := fun ρ m => by
+    rw [hμ.self_dft_hereditary ρ m, boundedLipschitzDist_self]
 
 theorem IsHereditaryCovariantFamily.toIsApproxHereditaryCovariantFamily
     {μ : MeasureFamily} (hμ : IsHereditaryCovariantFamily μ) :
     IsApproxHereditaryCovariantFamily μ 0 0 0 where
   isProb := hμ.isProb
   first_moment_l1 :=
-    hμ.toIsProductHereditaryCovariantFamily.toIsApproxProductHereditaryCovariantFamily.first_moment_l1
+    hμ.toIsSelfCopyDFTHereditaryCovariantFamily.toIsApproxSelfCopyDFTHereditaryCovariantFamily.first_moment_l1
   unitary_covariant_approx := fun ρ U => by
     rw [hμ.unitary_covariant ρ U, boundedLipschitzDist_self]
   hereditary_approx := fun ρ₁ ρ₂ B => by
@@ -547,7 +768,7 @@ theorem gapMeasure_isApproxHereditaryCovariantFamily :
 
 theorem sum_abs_coord_first_moment_le_of_approx
     {μ : MeasureFamily} {ε₁ ε₂ ε₃ : ℝ}
-    (hμ : IsApproxProductHereditaryCovariantFamily μ ε₁ ε₂ ε₃)
+    (hμ : IsApproxSelfCopyDFTHereditaryCovariantFamily μ ε₁ ε₂ ε₃)
     {D : ℕ} [NeZero D] (σ : DensityMatrix D) :
     ∑ k : Fin D,
       |(∫ ψ : UnitSphere D, ‖ψ.1.ofLp k‖ ^ 2 ∂(μ σ)) - (σ.mat k k).re| ≤ ε₁ := by
@@ -632,13 +853,13 @@ noncomputable def uniformStabilityBound (d : ℕ) (ε₁ ε₂ ε₃ : ℝ) : �
     4 * Real.sqrt (Real.sqrt (3 * (d : ℝ) * ε₁))
 
 /-- **Copy-Indexed Uniform State-Independent Stability Theorem**:
-For every `d ≥ 1`, every `m : ℕ`, every `(ε₁, ε₂, ε₃)`-approximate product-basis hereditary
+For every `d ≥ 1`, every `m : ℕ`, every `(ε₁, ε₂, ε₃)`-approximate self-copy DFT hereditary
 covariant family `μ`, and **every** `ρ : DensityMatrix d` (with zero dependence on the spectrum or
 purity of `ρ`),
 `boundedLipschitzDist (μ ρ) (gapMeasure ρ) ≤ uniformCopyStabilityBound d m ε₁ ε₂ ε₃`. -/
 theorem boundedLipschitzDist_le_uniformCopyStabilityBound
     {μ : MeasureFamily} {ε₁ ε₂ ε₃ : ℝ}
-    (hμ : IsApproxProductHereditaryCovariantFamily μ ε₁ ε₂ ε₃)
+    (hμ : IsApproxSelfCopyDFTHereditaryCovariantFamily μ ε₁ ε₂ ε₃)
     {d : ℕ} [NeZero d] (ρ : DensityMatrix d) (m : ℕ) :
     boundedLipschitzDist (μ ρ) (gapMeasure ρ) ≤
       uniformCopyStabilityBound d m ε₁ ε₂ ε₃ := by
@@ -751,9 +972,7 @@ theorem boundedLipschitzDist_le_uniformCopyStabilityBound
       have hhered : |(∫ ψ, f ψ ∂(μ ρ_diag)) -
           (∫ ψ, f ψ ∂(bornConditionalMeasure (dftProdFrame d m) (μ ρ_tot)))| ≤ ε₃ := by
         rw [abs_sub_comm]
-        have hbl := hμ.product_hereditary_approx ρ_diag ρ_diag m (fun _ => dftFrame d)
-        change boundedLipschitzDist
-          (bornConditionalMeasure (dftProdFrame d m) (μ ρ_tot)) (μ ρ_diag) ≤ ε₃ at hbl
+        have hbl := hμ.self_dft_hereditary_approx ρ_diag m
         exact (abs_integral_sub_le_boundedLipschitzDist _ _ hf).trans hbl
       have hcov : ∀ V : (∀ w : ActiveHist d m, Matrix.unitaryGroup (Fiber d m w) ℂ),
           |(∫ Ψ, bornTestFun (dftProdFrame d m) f Ψ
@@ -842,8 +1061,8 @@ theorem max_near_mix_le_uniformStabilityBound {d : ℕ} [NeZero d]
     change _ ≤ ε₃ + 5 * ε₂ + 8 * Real.sqrt X + 4 * Real.sqrt (Real.sqrt (3 * (d : ℝ) * ε₁))
     linarith
 
-/-- **Main Uniform State-Independent Non-Asymptotic Stability Theorem (`OQP F20`, Sharpening 2)**:
-For every finite dimension `d ≥ 1`, every `(ε₁, ε₂, ε₃)`-approximate product-basis hereditary
+/-- **Main Uniform State-Independent Non-Asymptotic Three-Error Stability Theorem (`ℂ^d`, `d ≥ 1`)**:
+For every finite dimension `d ≥ 1`, every `(ε₁, ε₂, ε₃)`-approximate self-copy DFT hereditary
 covariant wave-function ensemble `μ`, and **every** density operator `ρ : DensityMatrix d`
 (uniformly across pure, rank-deficient, near-pure, and mixed states alike),
 $$d_{\mathrm{BL}}\bigl(\mu(\rho),\, \mathrm{GAP}(\rho)\bigr) \;\le\;
@@ -852,7 +1071,7 @@ $$d_{\mathrm{BL}}\bigl(\mu(\rho),\, \mathrm{GAP}(\rho)\bigr) \;\le\;
   4\sqrt{\sqrt{3 d \varepsilon_1}}.$$ -/
 theorem boundedLipschitzDist_le_uniformStabilityBound
     {μ : MeasureFamily} {ε₁ ε₂ ε₃ : ℝ}
-    (hμ : IsApproxProductHereditaryCovariantFamily μ ε₁ ε₂ ε₃)
+    (hμ : IsApproxSelfCopyDFTHereditaryCovariantFamily μ ε₁ ε₂ ε₃)
     {d : ℕ} [NeZero d] (ρ : DensityMatrix d) :
     boundedLipschitzDist (μ ρ) (gapMeasure ρ) ≤
       uniformStabilityBound d ε₁ ε₂ ε₃ := by
@@ -997,14 +1216,14 @@ theorem boundedLipschitzDist_le_uniformStabilityBound_of_approxHereditary
     boundedLipschitzDist (μ ρ) (gapMeasure ρ) ≤
       uniformStabilityBound d ε₁ ε₂ ε₃ :=
   boundedLipschitzDist_le_uniformStabilityBound
-    hμ.toIsApproxProductHereditaryCovariantFamily ρ
+    hμ.toIsApproxSelfCopyDFTHereditaryCovariantFamily ρ
 
 /-- Exact recovery at `(0, 0, 0)`: any `(0, 0, 0)`-approximate product-basis hereditary covariant
 family agrees identically with `gapMeasure` (even without assuming off-diagonal first-moment entries
 separately). -/
 theorem eq_gapMeasure_of_isApproxProductHereditaryCovariantFamily_zero
     {μ : MeasureFamily}
-    (hμ : IsApproxProductHereditaryCovariantFamily μ 0 0 0)
+    (hμ : IsApproxSelfCopyDFTHereditaryCovariantFamily μ 0 0 0)
     {d : ℕ} [NeZero d] (ρ : DensityMatrix d) :
     μ ρ = gapMeasure ρ := by
   have : IsProbabilityMeasure (μ ρ) := hμ.isProb ρ
@@ -1017,7 +1236,7 @@ theorem eq_gapMeasure_of_isApproxProductHereditaryCovariantFamily_zero
 
 /-- **Uniform Convergence of Approximate Hereditary Covariant Ensembles to `GAP`**:
 `uniformStabilityBound d ε₁ ε₂ ε₃ → 0` as `(ε₁, ε₂, ε₃) → (0, 0, 0)`, so for every `d ≥ 1` and
-every `δ > 0` there exists `η > 0` such that any `(ε₁, ε₂, ε₃)`-approximate product-basis
+every `δ > 0` there exists `η > 0` such that any `(ε₁, ε₂, ε₃)`-approximate self-copy DFT
 hereditary covariant family with `max ε₁ (max ε₂ ε₃) < η` satisfies
 `boundedLipschitzDist (μ ρ) (gapMeasure ρ) < δ` simultaneously for **all** `ρ : DensityMatrix d`. -/
 theorem continuous_uniformStabilityBound (d : ℕ) :
@@ -1030,11 +1249,11 @@ theorem uniformStabilityBound_zero (d : ℕ) :
     uniformStabilityBound d 0 0 0 = 0 := by
   simp [uniformStabilityBound]
 
-theorem exists_uniform_delta_approxProductHereditary (d : ℕ) [NeZero d]
+theorem exists_uniform_delta_approxSelfCopyDFTHereditary (d : ℕ) [NeZero d]
     {δ : ℝ} (hδ : 0 < δ) :
     ∃ η : ℝ, 0 < η ∧
       ∀ (μ : MeasureFamily) (ε₁ ε₂ ε₃ : ℝ),
-        IsApproxProductHereditaryCovariantFamily μ ε₁ ε₂ ε₃ →
+        IsApproxSelfCopyDFTHereditaryCovariantFamily μ ε₁ ε₂ ε₃ →
         ε₁ < η → ε₂ < η → ε₃ < η →
         ∀ ρ : DensityMatrix d, boundedLipschitzDist (μ ρ) (gapMeasure ρ) < δ := by
   have hcont := (continuous_uniformStabilityBound d).tendsto (0, 0, 0)

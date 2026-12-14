@@ -1,151 +1,181 @@
-# Unconditional Uniqueness and Quantitative Stability of the GAP (Scrooge) Measure (`OQP F20`)
+# Uniform Three-Error Quantitative Stability and Self-Copy DFT Characterization of Finite-Dimensional GAP (Scrooge) Measures
 
-For any finite-dimensional complex Hilbert space $\mathcal{H} = \mathbb{C}^d$ ($d \ge 1$) and any
-density operator $\rho \in \mathcal{D}(\mathbb{C}^d)$ ($\rho \ge 0$, $\operatorname{Tr}\rho = 1$),
+For any **finite-dimensional** complex Hilbert space $\mathcal{H} = \mathbb{C}^d$ ($d \ge 1$) and
+any density operator $\rho \in \mathcal{D}(\mathbb{C}^d)$ ($\rho \ge 0$, $\operatorname{Tr}\rho = 1$),
 the **Gaussian Adjusted Projected (GAP)** measure — introduced in quantum information by Jozsa,
 Robb, and Wootters (*Phys. Rev. A* **49**, 668, 1994) as the *Scrooge ensemble* minimizing
 accessible information, and in quantum statistical mechanics by Goldstein, Lebowitz, Tumulka, and
 Zanghì (*J. Stat. Phys.* **125**, 1193–1221, 2006) as the canonical thermal conditional
 wave-function distribution — is constructed in three steps:
 
-1. Sample $z \sim G(\rho) = \mathcal{CN}(0, \rho)$ on $\mathbb{C}^d$ (pushforward of standard
-   circularly symmetric complex Gaussian $\mathcal{CN}(0, I_d)$ under $\sqrt{\rho}$).
+1. Sample $z \sim G(\rho) = \mathcal{CN}(0, \rho)$ on $\mathbb{C}^d$, the pushforward under
+   $\sqrt{\rho}$ of the standard circularly symmetric complex Gaussian $\mathcal{CN}(0, I_d)$
+   (`stdComplexGaussian d`, defined by scaling the real $2d$-dimensional standard Gaussian
+   $N(0, I_{2d})$ by $1/\sqrt{2}$ so each complex coordinate has independent $N(0, 1/2)$ real and
+   imaginary parts, $\mathbb{E}[|z_i|^2] = 1$, and real-inner-product characteristic function
+   $\mathbb{E}[\exp(\mathrm{i}\operatorname{Re}\langle z, t\rangle)] = \exp(-\|t\|^2 / 4)$).
 2. Reweight by the quadratic density $\|z\|^2$ to form the Gaussian Adjusted measure
    $\mathrm{GA}(\rho)(\mathrm{d}z) = \|z\|^2\, G(\rho)(\mathrm{d}z)$.
 3. Project radially onto the unit sphere $\mathbb{S}(\mathbb{C}^d)$ via $z \mapsto z / \|z\|$ to
    obtain $\mathrm{GAP}(\rho)$ (`gapMeasure ρ`).
 
-Goldstein, Lebowitz, Tumulka, and Zanghì (2006, §6.2 and §8.2; see also Tumulka, *Rep. Math.
-Phys.* **86**, 303, 2020, and Agote and Roncaglia, `arXiv:2611.36309`, 2026) proved that
-$\mathrm{GAP}$ satisfies three fundamental structural laws:
+Goldstein, Lebowitz, Tumulka, and Zanghì (2006, §6.2 and §8.2) proved that $\mathrm{GAP}$ satisfies
+three structural postulates:
 
-- **(1) Density-operator recovery (first moment)**:
+- **(1) Density-operator recovery (first moment / barycenter)**:
   $$\int_{\mathbb{S}(\mathbb{C}^d)} \psi_i \overline{\psi_j}\, \mu(\rho)(\mathrm{d}\psi) = \rho_{ij}.$$
 - **(2) Unitary covariance**:
   $$U_* \mu(\rho) = \mu(U \rho U^*)\quad \forall\, U \in U(d).$$
 - **(3) Born-rule conditional wave-function heredity**: for every bipartite product state
   $\rho_1 \otimes \rho_2$ on $\mathbb{C}^{d_1} \otimes \mathbb{C}^{d_2}$ and every orthonormal
   basis $B = (b_1, \dots, b_{d_2})$ of $\mathbb{C}^{d_2}$, measuring the second subsystem in $B$
-  on $\Psi \sim \mu(\rho_1 \otimes \rho_2)$ with Born outcome weight $\|\langle b_j | \Psi \rangle_2\|^2$
-  and post-measurement state $\langle b_j | \Psi \rangle_2 / \|\langle b_j | \Psi \rangle_2\|$
-  yields marginal conditional wave-function distribution equal to $\mu(\rho_1)$.
+  on $\Psi \sim \mu(\rho_1 \otimes \rho_2)$ with Born outcome probability
+  $\|\langle b_j | \Psi \rangle_2\|^2$ and normalized conditional state
+  $\langle b_j | \Psi \rangle_2 / \|\langle b_j | \Psi \rangle_2\|$ yields marginal wave-function
+  distribution equal to $\mu(\rho_1)$.
 
-In **Theorem 2 of GLTZ (2006)**, uniqueness of $\mathrm{GAP}$ under Properties (1)–(3) required an
-explicit **weak-continuity hypothesis** on the map $\rho \mapsto \mu(\rho)$ so that degenerate and
-rational-spectrum states could be approximated from dense non-degenerate rational families.
-**Open Quantum Problems F20** (`https://openquantumproblems.com/p/F20`) asks whether $\mathrm{GAP}$
-is uniquely determined by Properties (1)–(3) **with no continuity or regularity assumption on
-$\rho \mapsto \mu(\rho)$**, together with two sharpenings:
+**Scope (finite-dimensional Hilbert spaces $\mathbb{C}^d$, $d \ge 1$).** While *Open Quantum
+Problems F20* (`https://openquantumproblems.com/p/F20`) formulates uniqueness and quantitative
+stability across all separable complex Hilbert spaces (including infinite-dimensional spaces and
+infinite-rank trace-class states), every definition and theorem in this package is strictly
+finite-dimensional (`CHilbert d = ℂ^d`, `DensityMatrix d`, `MeasureFamily` quantifying over finite
+$d \ge 1$).
 
-1. **Product-basis-only sharpening**: whether uniqueness without continuity still holds when
-   Born-rule heredity is tested **solely** in product orthonormal bases
-   $B_0 \otimes \cdots \otimes B_m$ on $\rho_1 \otimes \rho^{\otimes(m+1)}$ (never entangled
-   environment bases).
-2. **Quantitative non-asymptotic stability sharpening**: whether approximate satisfaction of
-   Properties (1)–(3) with errors $(\varepsilon_1, \varepsilon_2, \varepsilon_3)$ implies an
-   explicit quantitative bound on the distance between $\mu(\rho)$ and $\mathrm{GAP}(\rho)$ across
-   all states $\rho \in \mathcal{D}(\mathbb{C}^d)$.
+## Relation to Prior Work (Especially Nistal, `aiXiv:2612.04111`)
 
-## Summary of Formal Results
+- **Exact uniqueness without continuity**: GLTZ (2006, Theorem 2) proved uniqueness of $\mathrm{GAP}$
+  under Properties (1)–(3) assuming weak continuity of $\rho \mapsto \mu(\rho)$; Tumulka (*Rep.
+  Math. Phys.* **86**, 303–313, 2020; *GAP Measures and Wave Function Collapse*,
+  `arXiv:2602.19993v2`, 2026) established trace-norm-to-weak continuity of the $\mathrm{GAP}$
+  construction itself; and Agote and Roncaglia (*Maximum Rényi entropy principle for the Scrooge
+  ensemble from local filtering*, `arXiv:2611.36309`, 2026) characterized the full-rank
+  finite-dimensional Scrooge ensemble via covariance under invertible local filters. Most recently,
+  **J. Nistal (*Which bath measurements determine the Scrooge ensemble?*, `aiXiv:2612.04111`,
+  12 December 2026, Theorems 1–2)** (noting also J. Gu's archived OQP F20 unrestricted uniqueness
+  note) characterized which *fixed state-independent collections* $\mathcal{T} = \{(\tau, Y)\}$ of
+  bath tests determine $\mathrm{GAP}$ without continuity on separable Hilbert spaces: uniqueness at
+  all states holds if and only if the multiplicative group $G(\mathcal{T})$ of jointly visible
+  positive bath eigenvalue ratios equals $\mathbb{R}_{>0}$ (for example, all diagonal qubit baths
+  measured in the Hadamard basis). Accordingly, unrestricted discontinuity-free uniqueness is
+  already known in the unformalized literature and is **not** claimed here as a newly solved open
+  problem.
+- **Comparison on quantitative stability (our primary novel contribution)**:
+  In Nistal (`aiXiv:2612.04111`, §6–7, pp. 19–20), Properties (1) and (2) are assumed **exact**
+  ($\varepsilon_1 = \varepsilon_2 = 0$), Theorem 15 constructs continuous rules proving that
+  one-step tests of sublinear bath rank $r = o(d)$ cannot yield dimension-free uniform stability,
+  and the uniform stability bound on $\mathbb{C}^d$ for approximate two-qubit tests (p. 20)
+  **assumes an a priori common trace-norm continuity modulus**
+  $d_{\mathrm{BL}}(\mu_\rho, \mu_\sigma) \le \omega(\|\rho - \sigma\|_1)$ with
+  $\omega(\delta) \to 0$. Here, **with no continuity or measurability assumption on
+  $\rho \mapsto \mu(\rho)$**, we establish an explicit, closed-form, state-uniform bounded-Lipschitz
+  stability estimate (`boundedLipschitzDist_le_uniformStabilityBound`) allowing **simultaneous
+  errors $(\varepsilon_1, \varepsilon_2, \varepsilon_3)$ in all three postulates**, tested on
+  homogeneous self-copies up to copy count $m = \lceil 1/\varepsilon_1 \rceil$ (replica dimension
+  $d^{m+2}$).
+- **Genuinely restricted self-copy DFT product-basis heredity**:
+  Both our three-error stability theorem and its zero-error uniqueness specialization require
+  Born-rule heredity **solely** when a system in state $\rho \in \mathcal{D}(\mathbb{C}^d)$ is
+  coupled to homogeneous i.i.d. replicas $\rho^{\otimes(m+1)}$ of **the same state $\rho$** and the
+  environment is measured in the **single fixed canonical discrete Fourier transform product basis**
+  $\mathrm{DFT}_d^{\otimes(m+1)}$ (`dftProdFrame d m`; see `IsSelfCopyDFTHereditaryCovariantFamily`
+  and `IsApproxSelfCopyDFTHereditaryCovariantFamily`). Unlike unrestricted multi-copy heredity,
+  setting $m = 0$ yields only $\rho \otimes \rho$ measured in the single fixed basis
+  $\mathrm{DFT}_d$, and unitary covariance conjugates system and bath simultaneously, so neither
+  independent bath states $\rho_2 \neq \rho$ nor arbitrary measurement bases can be synthesized.
 
-This package provides a self-contained, axiom-clean formalization in Lean 4 (`propext`,
-`Classical.choice`, `Quot.sound` only; zero `sorry`, zero `native_decide`) settling **Open Quantum
-Problems F20** and both open sharpenings:
+## Summary of Machine-Checked Results
 
-1. **Existence and Non-Vacuity Across All Finite Dimensions and Ranks**
-   (`gapMeasure_isHereditaryCovariantFamily`):
-   `gapMeasure` satisfies Properties (1), (2), and (3) unconditionally for all $d \ge 1$ and all
-   density matrices $\rho$ (including rank-deficient and pure states).
-2. **Unconditional Uniqueness Under Product-Basis Heredity Alone**
-   (`eq_gapMeasure_of_isProductHereditaryCovariantFamily`,
-   `eq_gapMeasure_of_isHereditaryCovariantFamily`,
-   `isProductHereditaryCovariantFamily_iff_eq_gapMeasure`,
-   `isHereditaryCovariantFamily_iff_eq_gapMeasure`):
-   **With zero continuity or measurability hypothesis on $\rho \mapsto \mu(\rho)$**, any family
-   satisfying Properties (1), (2), and product-basis Born heredity equals `gapMeasure` identically
-   for every $d \ge 1$ and every $\rho \in \mathcal{D}(\mathbb{C}^d)$.
-3. **Uniform State-Independent Non-Asymptotic Quantitative Stability**
+All proofs are self-contained in Lean 4 (`propext`, `Classical.choice`, `Quot.sound` only; zero
+`sorry`, zero `native_decide`):
+
+1. **Uniform State-Independent Non-Asymptotic Three-Error Quantitative Stability on $\mathbb{C}^d$**
    (`boundedLipschitzDist_le_uniformCopyStabilityBound`,
    `boundedLipschitzDist_le_uniformStabilityBound`,
-   `exists_uniform_delta_approxProductHereditary`):
+   `exists_uniform_delta_approxSelfCopyDFTHereditary`):
    In the bounded-Lipschitz metric $d_{\mathrm{BL}}$ on $\mathcal{P}(\mathbb{S}(\mathbb{C}^d))$
-   (proved to separate all probability measures via `boundedLipschitzDist_eq_zero_iff`), every
-   $(\varepsilon_1, \varepsilon_2, \varepsilon_3)$-approximate product-basis hereditary covariant
-   family (`IsApproxProductHereditaryCovariantFamily`) satisfies
+   (proved to separate all probability measures via `boundedLipschitzDist_eq_zero_iff`), let $\mu$
+   be any family satisfying `IsApproxSelfCopyDFTHereditaryCovariantFamily μ ε₁ ε₂ ε₃` uniformly
+   across finite dimensions:
+   - **First-moment trace-norm tolerance $\varepsilon_1$**: for every finite $D \ge 1$,
+     $\sigma \in \mathcal{D}(\mathbb{C}^D)$, and orthonormal frame $B$ of $\mathbb{C}^D$,
+     $$\sum_{k=1}^D \Bigl|\mathbb{E}_{\psi \sim \mu(\sigma)}\bigl[|\langle B_k, \psi\rangle|^2\bigr] - \langle B_k, \sigma B_k\rangle\Bigr| \le \varepsilon_1,$$
+     which we prove in `forall_frame_first_moment_le_iff_traceNorm_le` to be **identically
+     equivalent** to the Schatten-1 / trace-norm barycenter bound
+     $\|\mathbb{E}_{\psi \sim \mu(\sigma)}[|\psi\rangle\langle\psi|] - \sigma\|_1 \le \varepsilon_1$;
+   - **Unitary-covariance tolerance $\varepsilon_2$**:
+     $d_{\mathrm{BL}}(U_* \mu(\sigma), \mu(U \sigma U^*)) \le \varepsilon_2$ for all $U \in U(D)$;
+   - **Self-copy DFT heredity tolerance $\varepsilon_3$**:
+     $d_{\mathrm{BL}}(\mathrm{bornConditionalMeasure}(\mathrm{DFT}_D^{\otimes(m+1)}, \mu(\sigma \otimes \sigma^{\otimes(m+1)})), \mu(\sigma)) \le \varepsilon_3$
+     for all $m \in \mathbb{N}$.
+
+   Then for **every** $d \ge 1$ and **every** $\rho \in \mathcal{D}(\mathbb{C}^d)$ (using $\mu$ at
+   dimension $d$ and at homogeneous replica dimension $d^{m+2}$ with $m = \lceil 1/\varepsilon_1 \rceil$,
+   with zero continuity assumption on $\rho \mapsto \mu(\rho)$ and zero blow-up near pure states),
    $$d_{\mathrm{BL}}\bigl(\mu(\rho),\, \mathrm{GAP}(\rho)\bigr) \;\le\;
      \varepsilon_3 + 5\varepsilon_2 +
      8\sqrt{d\sqrt{\varepsilon_1} + 2\varepsilon_1} +
-     4\sqrt{\sqrt{3 d \varepsilon_1}}$$
-   **uniformly across all $\rho \in \mathcal{D}(\mathbb{C}^d)$** (pure, rank-deficient, near-pure,
-   and full-rank mixed states alike, with zero blow-up near pure states), together with the
-   dimension-free Powers–Størmer continuity bound
+     4\sqrt{\sqrt{3 d \varepsilon_1}}.$$
+2. **Dimension-Free Powers–Størmer Continuity of $\mathrm{GAP}$ in Bounded-Lipschitz Distance**
+   (`boundedLipschitzDist_gapMeasure_le`, `boundedLipschitzDist_gapMeasure_diag_le_l1`):
    $$d_{\mathrm{BL}}\bigl(\mathrm{GAP}(\sigma),\, \mathrm{GAP}(\rho)\bigr) \;\le\;
-     4\,\|\sqrt{\sigma} - \sqrt{\rho}\|_{\mathrm{HS}}$$
-   (`boundedLipschitzDist_gapMeasure_le`).
+     4\,\|\sqrt{\sigma} - \sqrt{\rho}\|_{\mathrm{HS}}
+     \quad\forall\, d \ge 1,\; \sigma, \rho \in \mathcal{D}(\mathbb{C}^d).$$
+3. **Existence, Non-Vacuity, and Exact Finite-Dimensional Self-Copy DFT Characterization**
+   (`gapMeasure_isHereditaryCovariantFamily`,
+   `gapMeasure_isApproxHereditaryCovariantFamily`,
+   `eq_gapMeasure_of_isSelfCopyDFTHereditaryCovariantFamily`,
+   `isSelfCopyDFTHereditaryCovariantFamily_iff_eq_gapMeasure`,
+   `isHereditaryCovariantFamily_iff_eq_gapMeasure`):
+   `gapMeasure` satisfies exact Properties (1)–(3) for all $d \ge 1$ and all
+   $\rho \in \mathcal{D}(\mathbb{C}^d)$ (including rank-deficient and pure states), and at
+   $(\varepsilon_1, \varepsilon_2, \varepsilon_3) = (0, 0, 0)$ is uniquely characterized among
+   finite-dimensional families without continuity even under self-copy DFT product-basis heredity
+   alone (`IsSelfCopyDFTHereditaryCovariantFamily`).
 
 ## Proof Architecture
 
-Instead of approximating arbitrary states from dense rational-spectrum interiors via continuity of
-$\rho \mapsto \mu(\rho)$, our proof works **pointwise at a single fixed state $\rho$** using only
-homogeneous self-extensions $\rho \otimes \rho^{\otimes(m+1)}$:
-
-1. **Spectral Reduction and Scalar-Phase Averaging for Pure / Near-Pure States**:
-   By Hermitian spectral diagonalization (`DensityMatrix.exists_unitary_conj_diag`) and unitary
-   covariance, the problem reduces to diagonal $\rho = \operatorname{diag}(p_1, \dots, p_d)$.
-   Scalar phase unitaries $e^{\mathrm{i}\theta} I_d$ commute with *every* density matrix
-   (`conj_scalarUnitary`). Averaging over $U(1)$ Haar measure yields the quantitative near-pure
-   bound (`abs_integral_sub_pure_gapMeasure_le`)
-   $$\left|\int f\,\mathrm{d}\mu(\rho) - \int f\,\mathrm{d}\mathrm{GAP}(\rho)\right|
-     \le \varepsilon_2 + \sqrt{2(1 - p_{a_0} + \varepsilon_1)} + 4\sqrt{2(1 - p_{a_0})},$$
-   which immediately forces exact uniqueness $\mu(\rho) = \mathrm{GAP}(\rho)$ on all pure states
-   ($p_{a_0} = 1$) using Properties (1) and (2) alone (`eq_gapMeasure_of_pure_diag`).
+1. **Spectral Reduction and $U(1)$ Scalar-Phase Averaging Near Pure States**:
+   By spectral diagonalization (`DensityMatrix.exists_unitary_conj_diag`), approximate unitary
+   covariance reduces arbitrary $\rho \in \mathcal{D}(\mathbb{C}^d)$ to diagonal
+   $\rho_{\mathrm{diag}} = \operatorname{diag}(p_1, \dots, p_d)$ at bounded-Lipschitz cost
+   $\varepsilon_2$. Scalar phase unitaries $e^{\mathrm{i}\theta} I_d$ commute with every density
+   matrix (`conj_scalarUnitary`); averaging over $U(1)$ Haar measure yields the near-pure estimate
+   (`abs_integral_sub_pure_gapMeasure_le`)
+   $$\left|\int f\,\mathrm{d}\mu(\rho_{\mathrm{diag}}) -
+     \int f\,\mathrm{d}\mathrm{GAP}(\rho_{\mathrm{diag}})\right|
+     \le \varepsilon_2 + \sqrt{2(1 - p_{a_0} + \varepsilon_1)} + 4\sqrt{2(1 - p_{a_0})}.$$
 2. **Homogeneous $(m+1)$-Copy DFT Product-Basis Block-Haar–Gaussian Coupling**:
-   On the $(m+2)$-copy tensor space $\mathbb{C}^d \otimes (\mathbb{C}^d)^{\otimes(m+1)}$ with state
-   $\rho_{\mathrm{tot}} = \rho^{\otimes(m+2)} = \operatorname{diag}(\prod_{t=0}^{m+1} p_{i_t})$,
-   every computational basis tuple $(i_0, \dots, i_{m+1})$ with fixed empirical count histogram
-   $w : \mathrm{Fin}\,d \to \mathbb{N}$ ($\sum_a w(a) = m + 2$) shares the **exact same eigenvalue**
-   $\prod_a p_a^{w(a)}$ — regardless of whether $p_1, \dots, p_d$ are rational, irrational,
-   degenerate, or zero (`TensorPowerFibers.lean`).
-   - Block-diagonal unitaries $U = \bigoplus_w U_w$ across the inhabited histogram fibers
-     `Fiber d m w` commute identically with $\rho_{\mathrm{tot}}$
-     (`conj_blockUnitary_kron_tensorPow_diag`).
-   - Measuring the $(m+1)$ environment copies in the **product discrete Fourier transform basis**
-     $\mathrm{DFT}_d^{\otimes(m+1)}$ (`dftProdFrame d m`, every entry having flat modulus squared
-     $d^{-(m+1)}$) and averaging $\Psi \sim \mu(\rho_{\mathrm{tot}})$ over independent fiber Haar
-     unitaries $U_w \sim \mathrm{Haar}(U(\mathrm{Fiber}(w)))$ replaces each fiber direction by an
-     independent normalized complex Gaussian (`map_unitaryRightHaar_apply_eq`,
-     `integral_blockUnitary_haar_eq_gaussian`).
-   - Coupling the normalized fiber directions to unnormalized complex Gaussians via the radial
-     concentration bound $\mathbb{E}[\|z/\|z\| - |F|^{-1/2} z\|^2] \le 1/|F|$
-     (`integral_norm_proj_sub_scaled_sq_le`), every non-monochromatic fiber satisfies
-     $|\mathrm{Fiber}(w)| \ge m + 2$ (`card_fiber_ge_of_nonmono`), while monochromatic fibers have
-     total first-moment weight $\sum_a p_a^{m+2}$.
-   - Under the flat-modulus DFT product contractions, the unnormalized coupled Gaussian state has
-     exact conditional Born law $\mathrm{GAP}(\operatorname{diag}(\hat{p}(\Psi)))$ where
-     $\hat{p}_a(\Psi)$ is the quantum empirical frequency (`integral_ψTilde_eq_gapMeasure_empFreq`),
-     whose distance to $\mathrm{GAP}(\operatorname{diag}(p))$ is controlled via Powers–Størmer
-     continuity and exact multinomial variance $\sum_a p_a(1 - p_a)/(m + 2) \le 1/(m + 2)$
-     (`abs_integral_sub_gapMeasure_of_dft_heredity_le`).
-3. **Uniform Bernoulli Crossover Across the Entire State Space**:
-   For exact uniqueness on any non-pure state ($\max_a p_a < 1$), $\sum_a p_a^{m+2} \to 0$ and
-   $1/(m+2) \to 0$ as $m \to \infty$, forcing $\mu(\rho) = \mathrm{GAP}(\rho)$. For uniform
-   state-independent quantitative stability (`QuantitativeStability.lean`), splitting at the
-   purity threshold $1 - \max_a p_a \le \eta := (m + 2)^{-1/2}$ combines the near-pure $U(1)$
-   estimate with the elementary `log`-free Bernoulli decay
-   $p_a^{m+2} \le ((m + 2)\eta)^{-1} = (m + 2)^{-1/2}$ on $p_a \le 1 - \eta$, eliminating all
-   singularities as $\max_a p_a \to 1^-$ and optimizing $m = \lceil 1/\varepsilon_1 \rceil$.
+   On $\rho_{\mathrm{tot}} = \rho_{\mathrm{diag}}^{\otimes(m+2)}$, all computational basis tuples
+   sharing an empirical count histogram $w$ (`ActiveHist d m`) have identical eigenvalue
+   $\prod_a p_a^{w(a)}$ regardless of spectral rationality or rank (`TensorPowerFibers.lean`).
+   Block-diagonal unitaries $U = \bigoplus_w U_w$ across the inhabited fibers `Fiber d m w` commute
+   identically with $\rho_{\mathrm{tot}}$ (`conj_blockUnitary_kron_tensorPow_diag`). Measuring the
+   $(m+1)$ environment copies in $\mathrm{DFT}_d^{\otimes(m+1)}$ (`dftProdFrame d m`, flat entrywise
+   modulus squared $d^{-(m+1)}$), averaging over independent fiber Haar unitaries
+   (`map_unitaryRightHaar_apply_eq`), coupling normalized fiber vectors to unnormalized complex
+   Gaussians (`integral_norm_proj_sub_scaled_sq_le` with $|\mathrm{Fiber}(w)| \ge m + 2$ on all
+   non-monochromatic fibers), and bounding empirical-frequency fluctuations via Powers–Størmer
+   continuity and multinomial variance (`sum_multinomial_var_eq`) yields the non-asymptotic three-error
+   estimate `abs_integral_sub_gapMeasure_of_dft_heredity_le`.
+3. **Uniform Bernoulli Crossover Across All Purity Regimes**:
+   Splitting at $1 - \max_a p_a \le \eta := (m + 2)^{-1/2}$ pairs the near-pure $U(1)$ bound with
+   `log`-free Bernoulli decay $p_a^{m+2} \le ((m + 2)\eta)^{-1} = (m + 2)^{-1/2}$ on
+   $p_a \le 1 - \eta$ (`pow_le_one_div_mul_of_le_one_sub`), giving the state-uniform copy-indexed
+   bound `boundedLipschitzDist_le_uniformCopyStabilityBound` for every $m \in \mathbb{N}$. Choosing
+   $m = \lceil 1/\varepsilon_1 \rceil$ when $\varepsilon_1 > 0$ (and passing $m \to \infty$ when
+   $\varepsilon_1 = 0$) yields `boundedLipschitzDist_le_uniformStabilityBound`.
 
 ## Module Layout
 
 | File | Description |
 | :--- | :--- |
-| `Defs.lean` | Hilbert spaces, unit spheres, density operators, tensor products, orthonormal frames, Born-rule conditional measure `bornConditionalMeasure`, `stdComplexGaussian`, `complexGaussian`, `gaMeasure`, `gapMeasure`, `IsHereditaryCovariantFamily`, `IsProductHereditaryCovariantFamily` |
+| `Defs.lean` | Finite-dimensional Hilbert spaces `ℂ^d`, unit spheres, density operators, tensor powers, `bornConditionalMeasure`, `stdComplexGaussian` ($1/\sqrt{2}$ scaling), `gaMeasure`, `gapMeasure`, `IsCovariantFirstMomentFamily`, `IsHereditaryCovariantFamily` |
 | `UnitaryHaar.lean` | Compact topological group instances on `Matrix.unitaryGroup ι ℂ`, right-invariant Haar probability measure `unitaryRightHaar`, complex Householder reflections, and sphere transitivity `exists_unitary_apply_eq` |
-| `ComplexGaussian.lean` | Unitary invariance and `{0}`-atomlessness of `stdComplexGaussianI`, Haar–Gaussian sphere bridge `map_unitaryRightHaar_apply_eq`, fourth radial moment and radial projection concentration `integral_norm_proj_sub_scaled_sq_le`, characteristic functions, and partial-inner-product Gaussian marginals |
+| `ComplexGaussian.lean` | Unitary invariance and `{0}`-atomlessness of `stdComplexGaussianI`, Haar–Gaussian sphere bridge `map_unitaryRightHaar_apply_eq`, fourth radial moment and radial concentration `integral_norm_proj_sub_scaled_sq_le`, characteristic functions, and partial-inner-product Gaussian marginals |
 | `GapProperties.lean` | Spectral reduction `DensityMatrix.exists_unitary_conj_diag`, quadratic-Lipschitz bound `abs_homogExt_sub_le`, existence theorem `gapMeasure_isHereditaryCovariantFamily`, Powers–Størmer continuity `abs_integral_gapMeasure_sub_le`, and bounded-Lipschitz measure separation `unitSphere_measure_ext_of_lipschitz` |
-| `TensorPowerFibers.lean` | Single-copy and $(m+1)$-copy product DFT frames `dftFrame` / `dftProdFrame`, flat-modulus law `norm_sq_dftProdFrame_apply`, empirical count histograms `ActiveHist d m`, inhabited fibers `Fiber d m w`, commuting block unitaries `conj_blockUnitary_kron_tensorPow_diag`, fiber cardinality lower bounds `card_fiber_ge_of_nonmono`, and multinomial variance `sum_multinomial_var_eq` |
-| `Uniqueness.lean` | Scalar-phase near-pure estimate `abs_integral_sub_pure_gapMeasure_le`, pure-state uniqueness `eq_gapMeasure_of_pure_diag`, finite-$m$ DFT product-basis coupling bound `abs_integral_sub_gapMeasure_of_dft_heredity_le`, and unconditional uniqueness theorems `eq_gapMeasure_of_isProductHereditaryCovariantFamily` and `eq_gapMeasure_of_isHereditaryCovariantFamily` |
-| `QuantitativeStability.lean` | Bounded-Lipschitz metric `boundedLipschitzDist` (`boundedLipschitzDist_eq_zero_iff`), approximate ensemble classes `IsApproxProductHereditaryCovariantFamily` / `IsApproxHereditaryCovariantFamily`, copy-indexed and closed-form state-uniform stability bounds `boundedLipschitzDist_le_uniformCopyStabilityBound` and `boundedLipschitzDist_le_uniformStabilityBound` |
+| `TensorPowerFibers.lean` | Single-copy and $(m+1)$-copy product DFT frames `dftFrame` / `dftProdFrame`, genuinely restricted `IsSelfCopyDFTHereditaryCovariantFamily`, empirical count histograms `ActiveHist d m`, inhabited fibers `Fiber d m w`, commuting block unitaries `conj_blockUnitary_kron_tensorPow_diag`, `card_fiber_ge_of_nonmono`, and `sum_multinomial_var_eq` |
+| `Uniqueness.lean` | Scalar-phase near-pure estimate `abs_integral_sub_pure_gapMeasure_le`, pure-state uniqueness `eq_gapMeasure_of_pure_diag`, finite-$m$ three-error DFT coupling bound `abs_integral_sub_gapMeasure_of_dft_heredity_le`, and finite-dimensional self-copy DFT characterization `isSelfCopyDFTHereditaryCovariantFamily_iff_eq_gapMeasure` |
+| `QuantitativeStability.lean` | Bounded-Lipschitz metric `boundedLipschitzDist` (`boundedLipschitzDist_eq_zero_iff`), trace-norm barycenter equivalence `forall_frame_first_moment_le_iff_traceNorm_le`, `IsApproxSelfCopyDFTHereditaryCovariantFamily`, and state-uniform three-error stability bounds `boundedLipschitzDist_le_uniformCopyStabilityBound` and `boundedLipschitzDist_le_uniformStabilityBound` |
 
 ## Verification
 
@@ -170,9 +200,12 @@ python3 -E -B tools/verify_lean.py --compiled --require-compiled --require-theor
 - S. Goldstein, J. L. Lebowitz, R. Tumulka, and N. Zanghì, *On the distribution of the wave
   function for systems in thermal equilibrium*, J. Stat. Phys. **125**, 1193–1221 (2006),
   `arXiv:quant-ph/0309021`.
-- R. Tumulka, *Thermal equilibrium of wave functions: Some open questions*, Rep. Math. Phys.
-  **86**, 303–314 (2020), `arXiv:2004.14226`; see also `arXiv:2602.19993v2` (2026).
-- A. Agote and A. J. Roncaglia, *Generalized Scrooge ensembles and hereditary wave-function
-  distributions*, `arXiv:2611.36309` (2026).
+- R. Tumulka, *Thermal equilibrium distribution in infinite-dimensional Hilbert spaces*, Rep. Math.
+  Phys. **86**, 303–313 (2020), `arXiv:2004.14226`.
+- R. Tumulka, *GAP Measures and Wave Function Collapse*, `arXiv:2602.19993v2` (2026).
+- A. Agote and A. J. Roncaglia, *Maximum Rényi entropy principle for the Scrooge ensemble from local
+  filtering*, `arXiv:2611.36309` (2026).
+- J. Nistal, *Which bath measurements determine the Scrooge ensemble?*, `aiXiv:2612.04111`
+  (12 December 2026).
 - *Open Quantum Problems*, Problem F20: *Uniqueness of the GAP measure without continuity*,
   `https://openquantumproblems.com/p/F20`.

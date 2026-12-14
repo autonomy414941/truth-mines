@@ -17,10 +17,11 @@ public import Mathlib.MeasureTheory.Measure.WithDensity
 public import Mathlib.Probability.Distributions.Gaussian.Multivariate
 
 /-!
-# Definitions for GAP (Scrooge) Measures and Hereditary Covariant Wave-Function Ensembles
+# Finite-Dimensional GAP (Scrooge) Measures and Hereditary Covariant Wave-Function Ensembles
 
-This module formalizes the standard quantum-statistical-mechanical model of Goldstein, Lebowitz,
-Tumulka, and Zanghì (*J. Stat. Phys.* **125**, 1193–1221, 2006; `Open Quantum Problems F20`):
+This module formalizes the finite-dimensional (`ℂ^d`, `d ≥ 1`) quantum-statistical-mechanical model
+of Goldstein, Lebowitz, Tumulka, and Zanghì (*J. Stat. Phys.* **125**, 1193–1221, 2006; finite-dimensional
+setting of `Open Quantum Problems F20`):
 
 * `CHilbert d` and `UnitSphere d`: the `d`-dimensional complex Hilbert space `ℂ^d`
   (`EuclideanSpace ℂ (Fin d)`) and its unit sphere `𝕊(ℂ^d) = {ψ ∈ ℂ^d : ‖ψ‖ = 1}`.
@@ -31,14 +32,17 @@ Tumulka, and Zanghì (*J. Stat. Phys.* **125**, 1193–1221, 2006; `Open Quantum
 * `bornConditionalMeasure B ν`: the Born-rule distribution of the normalized conditional wave
   function `⟨B_j | Ψ⟩₂ / ‖⟨B_j | Ψ⟩₂‖` when `Ψ ~ ν` on `𝕊(ℂ^{d₁ d₂})` and `j` is drawn with
   Born probability `‖⟨B_j | Ψ⟩₂‖²`.
-* `stdComplexGaussian`, `complexGaussian`, `gaMeasure`, and `gapMeasure`: the centered complex
-  Gaussian measure `G(ρ)`, the norm-square-adjusted measure `GA(ρ)(dφ) = ‖φ‖² G(ρ)(dφ)`, and the
-  Gaussian Adjusted Projected (Scrooge) measure `GAP(ρ) = projSphere_* GA(ρ)` on `𝕊(ℂ^d)`.
-* `IsCovariantFirstMomentFamily`, `IsHereditaryCovariantFamily`, and
-  `IsProductHereditaryCovariantFamily`: the exact axiomatic properties (1) density-operator first
-  moment, (2) unitary covariance, and (3) Born-rule conditional wave-function heredity (with
-  **no** continuity or regularity hypothesis on `ρ ↦ μ(ρ)`), together with the product-basis
-  sharpening highlighted in `Open Quantum Problems F20`.
+* `stdComplexGaussian`, `complexGaussian`, `gaMeasure`, and `gapMeasure`: the centered circularly
+  symmetric complex Gaussian measure `G(ρ)` (constructed by scaling the real `2d`-dimensional
+  `ProbabilityTheory.stdGaussian (CHilbert d)` by `1 / √2` so each complex coordinate has i.i.d.
+  `N(0, 1/2)` real and imaginary parts, complex second moment `𝔼[|z_i|²] = 1`, and real-inner-product
+  characteristic function `𝔼[exp(i Re⟨z, t⟩)] = exp(-‖t‖² / 4)`), the norm-square-adjusted measure
+  `GA(ρ)(dφ) = ‖φ‖² G(ρ)(dφ)`, and the Gaussian Adjusted Projected (Scrooge) measure
+  `GAP(ρ) = projSphere_* GA(ρ)` on `𝕊(ℂ^d)`.
+* `IsCovariantFirstMomentFamily` and `IsHereditaryCovariantFamily`: the finite-dimensional axiomatic
+  properties (1) density-operator first moment, (2) unitary covariance, and (3) Born-rule
+  conditional wave-function heredity across finite-dimensional Hilbert spaces `ℂ^d`, with **no**
+  continuity or regularity hypothesis on `ρ ↦ μ(ρ)`.
 -/
 
 @[expose] public section
@@ -436,27 +440,5 @@ noncomputable def productOrthonormalFrame {d : ℕ} :
     ∀ {m : ℕ}, (Fin (m + 1) → OrthonormalFrame d) → OrthonormalFrame (tensorPowDim d m)
   | 0, B => B 0
   | _ + 1, B => (productOrthonormalFrame (Fin.init B)).kron (B (Fin.last _))
-
-/-- **Product-Basis Hereditary Covariant Family** (`Open Quantum Problems F20`, product-basis
-sharpening): requires heredity **only** when `ρ₁ ⊗ ρ^{⊗(m+1)}` is measured on its environment in a
-product of single-copy orthonormal bases `B 0 ⊗ ⋯ ⊗ B m` (never entangled environment bases). -/
-structure IsProductHereditaryCovariantFamily (μ : MeasureFamily) : Prop
-    extends IsCovariantFirstMomentFamily μ where
-  product_hereditary : ∀ {d₁ d : ℕ} [NeZero d₁] [NeZero d]
-    (ρ₁ : DensityMatrix d₁) (ρ : DensityMatrix d) (m : ℕ)
-    (B : Fin (m + 1) → OrthonormalFrame d),
-    bornConditionalMeasure (productOrthonormalFrame B)
-      (μ (ρ₁.kron (tensorPowDensity ρ m))) = μ ρ₁
-
-/-- **Single-Copy Sequential Hereditary Covariant Family**: requires bipartite heredity
-`bornConditionalMeasure B (μ (ρ_sys ⊗ ρ_env)) = μ ρ_sys` for single-step orthonormal bases `B`
-of `ℂ^{d_env}` (which by sequential composition only ever tests product bases on multi-copy
-environments, and conversely is immediately implied by `IsHereditaryCovariantFamily`). -/
-theorem IsHereditaryCovariantFamily.toIsProductHereditaryCovariantFamily
-    {μ : MeasureFamily} (hμ : IsHereditaryCovariantFamily μ) :
-    IsProductHereditaryCovariantFamily μ where
-  toIsCovariantFirstMomentFamily := hμ.toIsCovariantFirstMomentFamily
-  product_hereditary := fun ρ₁ ρ m B =>
-    hμ.hereditary ρ₁ (tensorPowDensity ρ m) (productOrthonormalFrame B)
 
 end TruthMines.GapMeasureUniqueness

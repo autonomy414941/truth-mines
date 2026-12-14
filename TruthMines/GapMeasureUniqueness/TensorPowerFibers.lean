@@ -211,6 +211,25 @@ noncomputable def dftProdFrame (d : ℕ) [NeZero d] (m : ℕ) :
     OrthonormalFrame (tensorPowDim d m) :=
   productOrthonormalFrame (fun _ : Fin (m + 1) => dftFrame d)
 
+/-- **Self-Copy DFT Product-Basis Hereditary Covariant Family** (genuinely restricted finite-dimensional
+heredity): requires Born-rule conditional heredity **only** when a `d`-dimensional state
+`ρ : DensityMatrix d` is coupled to homogeneous i.i.d. replicas `ρ^{⊗(m+1)}` of the **same** state `ρ`
+and the environment is measured in the **single fixed canonical discrete Fourier transform product
+basis** `dftProdFrame d m = (dftFrame d)^{⊗(m+1)}`. Neither setting `m = 0` nor applying unitary
+covariance recovers arbitrary independent bath states `ρ₂ ≠ ρ` or arbitrary measurement bases. -/
+structure IsSelfCopyDFTHereditaryCovariantFamily (μ : MeasureFamily) : Prop
+    extends IsCovariantFirstMomentFamily μ where
+  self_dft_hereditary : ∀ {d : ℕ} [NeZero d] (ρ : DensityMatrix d) (m : ℕ),
+    bornConditionalMeasure (dftProdFrame d m)
+      (μ (ρ.kron (tensorPowDensity ρ m))) = μ ρ
+
+theorem IsHereditaryCovariantFamily.toIsSelfCopyDFTHereditaryCovariantFamily
+    {μ : MeasureFamily} (hμ : IsHereditaryCovariantFamily μ) :
+    IsSelfCopyDFTHereditaryCovariantFamily μ where
+  toIsCovariantFirstMomentFamily := hμ.toIsCovariantFirstMomentFamily
+  self_dft_hereditary := fun ρ m =>
+    hμ.hereditary ρ (tensorPowDensity ρ m) (dftProdFrame _ m)
+
 theorem card_tensorPowDim (d m : ℕ) :
     tensorPowDim d m = d ^ (m + 1) := by
   induction m with
