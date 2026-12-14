@@ -2322,8 +2322,10 @@ private theorem sum4_cyclic_mul_symm {n : ℕ}
       Finset.sum_congr rfl fun k _ => Finset.sum_congr rfl fun l _ => by ring
   rw [hexp, hc1, hc2, hc3]; ring
 
-/-- Total symmetry of `tensorY` under adjacent index swaps. -/
-private theorem tensorY_symm_all {n : ℕ} {S : ℝ} (J : CSCMinimalHypersurfaceJet n S) :
+/-- Total symmetry of `tensorY` under adjacent index swaps.
+(Exported together with the fourth-order contraction and completed-square lemmas below for
+downstream reuse in `HarmonicFourthOrderAndCayleyHamilton.lean`.) -/
+theorem tensorY_symm_all {n : ℕ} {S : ℝ} (J : CSCMinimalHypersurfaceJet n S) :
     (∀ i j k l : Fin n, J.tensorY i j k l = J.tensorY j i k l) ∧
     (∀ i j k l : Fin n, J.tensorY i j k l = J.tensorY i k j l) ∧
     (∀ i j k l : Fin n, J.tensorY i j k l = J.tensorY i j l k) := by
@@ -2341,7 +2343,7 @@ private theorem tensorY_symm_all {n : ℕ} {S : ℝ} (J : CSCMinimalHypersurface
     rw [hlk k l, kroneckerReal_comm k l, hlk k j, hlk j l]; ring
 
 /-- Pairing of any totally symmetric 4-tensor `T` against `tensorY`. -/
-private theorem sum4_mul_tensorY {n : ℕ} {S : ℝ} (J : CSCMinimalHypersurfaceJet n S)
+theorem sum4_mul_tensorY {n : ℕ} {S : ℝ} (J : CSCMinimalHypersurfaceJet n S)
     (T : Fin n → Fin n → Fin n → Fin n → ℝ)
     (h12 : ∀ i j k l, T i j k l = T j i k l)
     (h23 : ∀ i j k l, T i j k l = T i k j l)
@@ -2477,7 +2479,7 @@ private theorem sum4_mul_tensorY {n : ℕ} {S : ℝ} (J : CSCMinimalHypersurface
   rw [hexp, hbase, ht2, ht3, ht4, ht5, ht6]; ring
 
 /-- Contractions among `X`, `Y`, `Z`, and `⟨u4, Y⟩`. -/
-private theorem fourth_order_contractions_XZY {n : ℕ} {S : ℝ} (J : CSCMinimalHypersurfaceJet n S)
+theorem fourth_order_contractions_XZY {n : ℕ} {S : ℝ} (J : CSCMinimalHypersurfaceJet n S)
     (hn : 0 < n) (hS : 0 < S) :
     let t : ℝ := (S - (n : ℝ)) / S
     ((∑ i : Fin n, ∑ j : Fin n, ∑ k : Fin n, ∑ l : Fin n, (J.tensorZ i j k l) ^ 2) = S ^ 2) ∧
@@ -2722,7 +2724,7 @@ private theorem fourth_order_contractions_XZY {n : ℕ} {S : ℝ} (J : CSCMinima
   exact ⟨hZZ, hXX, hXZ, hYY, huY, hXY, hZY⟩
 
 /-- Contractions `⟨u4, Z⟩ = -C` and `⟨X, u4⟩ = -2 A + S f + 2 f₃ C / S + 2 t S³ / n`. -/
-private theorem fourth_order_contractions_u4_XZ {n : ℕ} {S : ℝ} (J : CSCMinimalHypersurfaceJet n S)
+theorem fourth_order_contractions_u4_XZ {n : ℕ} {S : ℝ} (J : CSCMinimalHypersurfaceJet n S)
     (hn : 0 < n) (hS : 0 < S) :
     let t : ℝ := (S - (n : ℝ)) / S
     ((∑ i : Fin n, ∑ j : Fin n, ∑ k : Fin n, ∑ l : Fin n, J.u4 i j k l * J.tensorZ i j k l) =
@@ -2876,7 +2878,7 @@ private theorem fourth_order_contractions_u4_XZ {n : ℕ} {S : ℝ} (J : CSCMini
   exact ⟨huZ, hXu⟩
 
 /-- All five fourth-order contractions involving `tensorV J b` for `b_l = λ_l D_l / S²`. -/
-private theorem fourth_order_contractions_V {n : ℕ} {S : ℝ} (J : CSCMinimalHypersurfaceJet n S)
+theorem fourth_order_contractions_V {n : ℕ} {S : ℝ} (J : CSCMinimalHypersurfaceJet n S)
     (hS : 0 < S) :
     let t : ℝ := (S - (n : ℝ)) / S
     let b : Fin n → ℝ := fun l => J.lam l * J.vecD l / S ^ 2
@@ -3288,7 +3290,7 @@ theorem generalized_fourth_order_cauchy_schwarz {n : ℕ} {S : ℝ} (J : CSCMini
 /-! ## Master Quartic-Potential Bochner–Simons Inequality on `(0, tStar]` -/
 
 /-- Concave-tangent upper bound on the fourth-order residual term on `(0, tStar]`. -/
-private theorem fourth_order_residual_tangent_bound {n : ℕ} {S : ℝ}
+theorem fourth_order_residual_tangent_bound {n : ℕ} {S : ℝ}
     (J : CSCMinimalHypersurfaceJet n S)
     (hn : 4 ≤ n) (hnS : (n : ℝ) < S)
     (tStar μ ν u vhat khat z0 wD Rub : ℝ)
@@ -3893,7 +3895,7 @@ noncomputable def symTensorZ0 {n : ℕ} {S : ℝ} (J : CSCMinimalHypersurfaceJet
 
 /-- Pairing any totally symmetric 4-tensor `T` against the 3-partition average
 `(1 / 3) (F_{ijkl} + F_{ikjl} + F_{ilkj})` equals its pairing against `F`. -/
-private theorem sum4_symm_mul_pair_avg {n : ℕ}
+theorem sum4_symm_mul_pair_avg {n : ℕ}
     (T F : Fin n → Fin n → Fin n → Fin n → ℝ)
     (h23 : ∀ i j k l, T i j k l = T i k j l)
     (h34 : ∀ i j k l, T i j k l = T i j l k) :
@@ -3938,7 +3940,7 @@ private theorem sum4_symm_mul_pair_avg {n : ℕ}
   rw [hexp, ht2, ht3]; ring
 
 /-- Diagonal contraction of any 4-tensor `T` against `(p_i δ_{ij}) (q_k δ_{kl})`. -/
-private theorem sum4_mul_diag_pair {n : ℕ}
+theorem sum4_mul_diag_pair {n : ℕ}
     (T : Fin n → Fin n → Fin n → Fin n → ℝ) (p q : Fin n → ℝ) :
     (∑ i : Fin n, ∑ j : Fin n, ∑ k : Fin n, ∑ l : Fin n,
         T i j k l * ((p i * kroneckerReal i j) * (q k * kroneckerReal k l))) =
@@ -3962,7 +3964,7 @@ private theorem sum4_mul_diag_pair {n : ℕ}
   simp_rw [hj, sum_kroneckerReal_mul]
 
 /-- Total symmetry of `symTensorX` and `symTensorZ` under adjacent index swaps. -/
-private theorem symTensorXZ_symm_all {n : ℕ} {S : ℝ} (J : CSCMinimalHypersurfaceJet n S) :
+theorem symTensorXZ_symm_all {n : ℕ} {S : ℝ} (J : CSCMinimalHypersurfaceJet n S) :
     ((∀ i j k l : Fin n, J.symTensorZ i j k l = J.symTensorZ j i k l) ∧
       (∀ i j k l : Fin n, J.symTensorZ i j k l = J.symTensorZ i k j l) ∧
       (∀ i j k l : Fin n, J.symTensorZ i j k l = J.symTensorZ i j l k)) ∧
@@ -3998,7 +4000,7 @@ private theorem symTensorXZ_symm_all {n : ℕ} {S : ℝ} (J : CSCMinimalHypersur
   · intro i j k l; unfold symTensorX; rw [hX34 i j l k, hX34 i l j k, hX34 i k l j]; ring
 
 /-- Exact norms and inner products of `symTensorX` and `symTensorZ`. -/
-private theorem fourth_order_contractions_symXZ {n : ℕ} {S : ℝ}
+theorem fourth_order_contractions_symXZ {n : ℕ} {S : ℝ}
     (J : CSCMinimalHypersurfaceJet n S) (hn : 0 < n) (hS : 0 < S) :
     ((∑ i : Fin n, ∑ j : Fin n, ∑ k : Fin n, ∑ l : Fin n, (J.symTensorZ i j k l) ^ 2) =
       (S ^ 2 + 2 * J.f4) / 3) ∧
@@ -4200,7 +4202,7 @@ private theorem fourth_order_contractions_symXZ {n : ℕ} {S : ℝ}
 
 /-- Pairing any totally symmetric 4-tensor `T` against `tensorI4` equals its double trace
 `∑_i ∑_k T_{iikk}`. -/
-private theorem sum4_symm_mul_tensorI4 {n : ℕ}
+theorem sum4_symm_mul_tensorI4 {n : ℕ}
     (T : Fin n → Fin n → Fin n → Fin n → ℝ)
     (h23 : ∀ i j k l, T i j k l = T i k j l)
     (h34 : ∀ i j k l, T i j k l = T i j l k) :
@@ -4225,7 +4227,7 @@ private theorem sum4_symm_mul_tensorI4 {n : ℕ}
 
 /-- Isotropic orthogonality of `u4, symTensorX, tensorY, tensorV b` to `tensorI4` and exact norm
 of the trace-free symmetric 4-tensor `symTensorZ0`. -/
-private theorem fourth_order_contractions_tensorI4 {n : ℕ} {S : ℝ}
+theorem fourth_order_contractions_tensorI4 {n : ℕ} {S : ℝ}
     (J : CSCMinimalHypersurfaceJet n S) (hn : 0 < n) (hS : 0 < S) (b : Fin n → ℝ) :
     ((∑ i : Fin n, ∑ j : Fin n, ∑ k : Fin n, ∑ l : Fin n, (tensorI4 i j k l) ^ 2) =
       (n : ℝ) * ((n : ℝ) + 2) / 3) ∧
@@ -4724,7 +4726,7 @@ theorem symmetrized_fourth_order_cauchy_schwarz {n : ℕ} {S : ℝ}
   linarith [hdiv, hWW_le]
 
 /-- Exact algebraic difference identity for the completed-square `Q_sym(t) / t` rational form. -/
-private theorem q_sym_diff_identity
+theorem q_sym_diff_identity
     (D dz B_C a1_S a0_S t tStar S3 : ℝ)
     (hD : 0 < D) (hdz : 0 < dz) (ht : 0 < t) (htStar : 0 < tStar) (hS3 : 0 < S3) :
     (dz * B_C ^ 2 + 2 * B_C * (a1_S * tStar + a0_S) - (D / tStar) * (a1_S * tStar + a0_S) ^ 2) /
@@ -4903,7 +4905,7 @@ private theorem c0Q_sym_monotone_in_t
   linarith only [htot_diff, hfac_nn]
 
 /-- Auxiliary bounds `J.fDev / S² ≤ 1 / 2` and `(J.aEff + J.f₃)² ≤ 2 S³` for `n ≥ 4`, `S > 0`. -/
-private theorem jet_x_and_aSum_bounds {n : ℕ} {S : ℝ}
+theorem jet_x_and_aSum_bounds {n : ℕ} {S : ℝ}
     (J : CSCMinimalHypersurfaceJet n S) (hn : 4 ≤ n) (hS : 0 < S) :
     J.fDev / S ^ 2 ≤ 1 / 2 ∧ (J.aEff + J.f3) ^ 2 ≤ 2 * S ^ 3 := by
   have hn4_r : (4 : ℝ) ≤ (n : ℝ) := by exact_mod_cast hn
