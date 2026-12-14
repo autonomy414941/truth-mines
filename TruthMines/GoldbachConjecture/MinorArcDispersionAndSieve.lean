@@ -10,12 +10,13 @@ public import TruthMines.Core.NumberTheory.Sieve.SelbergLinearForms
 public import TruthMines.GoldbachConjecture.CoprimeAndParityMajorArc
 
 /-!
-# Ambient $\mathbb{Z}/M\mathbb{Z}$ $L^2 \to L^4$ Minor-Arc Dispersion and Selberg Sieve Upper Bounds
+# Ambient $\mathbb{Z}/M\mathbb{Z}$ $L^2 \to L^4$ Minor-Arc Dispersion, Cauchy–Schwarz Barrier, and Selberg Sieve Upper Bounds
 
-Overcomes the single-$N$ Parseval $\log X$ barrier in the binary Goldbach discrete circle method by
-embedding all targets $N \in [1, X]$ simultaneously into an ambient wrap-around-free modulus
-$M \ge 2 X$ and pairing Bessel's sub-spectrum $L^2 \to L^4$ dispersion identity with the
-unconditional Selberg $\Lambda^2$ two-linear-form upper-bound sieve:
+Embeds all binary Goldbach targets $N \in [1, X]$ simultaneously into a wrap-around-free ambient
+modulus $M \ge 2 X$ to establish Bessel's sub-spectrum $L^2 \to L^4$ exceptional-set dispersion
+inequality, prove the Cauchy–Schwarz barrier showing why $L^4 < \mu^2$ alone cannot bypass the
+Parseval absolute-value barrier for zero exceptions, introduce the target-independent odd von
+Mangoldt weight $\Lambda_{\text{odd}}$, and connect Selberg's $\Lambda^2$ two-linear-form sieve:
 
 1. **Simultaneous Ambient $\mathbb{Z}/M\mathbb{Z}$ Circle-Method Identity & Sub-Spectrum Bessel/Parseval**
    (`sum_range_eChar`, `simultaneous_weightedGoldbachConv_eq_arcMainTerm`,
@@ -24,20 +25,19 @@ unconditional Selberg $\Lambda^2$ two-linear-form upper-bound sieve:
    representation $\sum_{a=1}^{N-1} w(a) w(N - a) = \operatorname{arcMainTerm} M X w (\operatorname{range} M) N$
    for every $N \in [1, X]$ whenever $2 X \le M$, and exact factor-$1$ Parseval energy equality on
    arbitrary spectral subsets $S \subseteq \operatorname{range} M$.
-2. **$L^2 \to L^4$ Minor-Arc Dispersion, Target-Independent Odd Von Mangoldt Weight & All-Range Zero-Exception Reduction**
+2. **$L^2 \to L^4$ Exceptional-Set Dispersion & Cauchy–Schwarz Zero-Exception Barrier**
    (`sum_sq_weightedGoldbachConv_sub_majorArc_le_minorArc_l4`,
    `minorArc_l4_le_sup_mul_sum_sq`,
-   `card_goldbachExceptions_mul_sq_le_minorArc_l4`,
-   `goldbachPartition_of_oddGoldbachConv_gt`,
-   `card_oddGoldbachExceptions_mul_sq_le_minorArc_l4`,
-   `goldbach_up_to_of_oddMinorArc_l4_lt_sq`):
+   `minorArc_l2_sq_le_card_div_mul_l4`, `minorArc_l2_lt_of_l4_lt_sq`,
+   `dyadicGoldbachFailures`, `card_dyadicGoldbachFailures_mul_sq_le_minorArc_l4`,
+   `goldbachPartition_of_oddGoldbachConv_gt`, `oddGoldbachCriterion_twelve`):
    bounds $\sum_{N=1}^X (R_2(N) - \operatorname{Re}\mathcal{M}_{\mathfrak{M}}(N))^2$ by the
-   minor-arc $L^4$ mean $\frac{1}{M} \sum_{r \in \mathfrak{m}} \|S_{M,X}(r)\|^4 \le
-   (\sup_{r \in \mathfrak{m}} \|S_{M,X}(r)\|^2) \sum_{a=1}^{X-1} w(a)^2$, and introduces the
-   target-independent odd weight $\Lambda_{\text{odd}} = \operatorname{coprimeVonMangoldt} 2$ which
-   eliminates all small-`N` threshold failures (including $N = 12$) across every $2m \ge 6$ and
-   certifies all even integers $2 < n \le X$ as sums of two primes once the minor-arc $L^4$ mean is
-   $< \mu^2$.
+   minor-arc $L^4$ mean $A_4 = \frac{1}{M} \sum_{r \in \mathfrak{m}} \|S_{M,X}(r)\|^4$ (controlling
+   the unfiltered dyadic failure count $|\operatorname{dyadicGoldbachFailures}(X)| \cdot \mu^2 \le A_4$),
+   while proving by Cauchy–Schwarz that $A_2^2 \le \frac{|\mathfrak{m}|}{M} A_4 \le A_4$ so
+   $A_4 < \mu^2 \implies A_2 < \mu$ (meaning zero-exception proofs must exploit signed phase
+   cancellation rather than $A_4 < \mu^2$). Also proves explicit positivity of the odd-weight
+   criterion at $N = 6, 8, 10, 12$ and $O(\sqrt{N}\log N)$ odd proper-prime-power control.
 3. **Unconditional Selberg $\Lambda^2$ Singular-Series Upper Bound on Binary Goldbach Offsets**
    (`goldbachOffsetPrimeCount_le_selberg`):
    specializes `twoLinearFormsPrimeCount_le` to $L_0(k) = m - k$, $L_1(k) = m + k$ ($E = 2m$) to
@@ -439,9 +439,11 @@ theorem parseval_expSum_norm_sq {M X : ℕ} (hM : 0 < M) (hXM : X ≤ M) (w : �
   rw [hnorm_w]
   field_simp [hMR_ne]
 
-/-- **Exact $L^2 \to L^4$ Minor-Arc Dispersion Bound**: for every `1 ≤ X`, `2 * X ≤ M`, weight `w`,
-and major-arc subset `𝓜 ⊆ range M`, the mean-square deviation of `weightedGoldbachConv w N` from
-`arcMainTerm M X w 𝓜 N` across all `N ∈ Icc 1 X` is bounded by the minor-arc $L^4$ mean:
+/-- **Exact $L^2 \to L^4$ Minor-Arc Dispersion Bound (Exceptional-Set Mean-Square Inequality)**:
+for every `1 ≤ X`, `2 * X ≤ M`, weight `w`, and major-arc subset `𝓜 ⊆ range M`, Bessel's
+sub-spectrum Parseval identity bounds the simultaneous mean-square deviation of
+`weightedGoldbachConv w N` from `arcMainTerm M X w 𝓜 N` across `N ∈ Icc 1 X` by the minor-arc
+$L^4$ mean:
 `∑_{N = 1}^X (weightedGoldbachConv w N - arcMainTerm M X w 𝓜 N)^2 ≤ (1 / M) ∑_{r ∈ range M \ 𝓜} ‖S_{M,X,w}(r)‖^4`. -/
 theorem sum_sq_weightedGoldbachConv_sub_majorArc_le_minorArc_l4 {M X : ℕ}
     (hX : 1 ≤ X) (hMX : 2 * X ≤ M) (w : ℕ → ℝ) {𝓜 : Finset ℕ} (h𝓜 : 𝓜 ⊆ range M) :
@@ -519,6 +521,79 @@ theorem minorArc_l4_le_sup_mul_sum_sq {M X : ℕ} (hM : 0 < M) (hXM : X ≤ M)
           mul_le_mul_of_nonneg_left h1 (by positivity)
     _ = B * ((1 / (M : ℝ)) * ∑ r ∈ range M, ‖expSum M X w r‖ ^ 2) := by ring
     _ = B * ∑ a ∈ Icc 1 (X - 1), w a ^ 2 := by rw [parseval_expSum_norm_sq hM hXM w]
+
+private lemma sq_sum_le_card_mul_sum_sq {S : Finset ℕ} (u : ℕ → ℝ) :
+    (∑ r ∈ S, u r) ^ 2 ≤ (S.card : ℝ) * ∑ r ∈ S, u r ^ 2 := by
+  have hnn : 0 ≤ ∑ r ∈ S, ∑ s ∈ S, (u r - u s) ^ 2 :=
+    sum_nonneg fun r _ => sum_nonneg fun s _ => sq_nonneg (u r - u s)
+  have hexp : ∑ r ∈ S, ∑ s ∈ S, (u r - u s) ^ 2 =
+      2 * (S.card : ℝ) * (∑ r ∈ S, u r ^ 2) - 2 * (∑ r ∈ S, u r) ^ 2 := by
+    have hinner : ∀ r : ℕ, ∑ s ∈ S, (u r - u s) ^ 2 =
+        (S.card : ℝ) * u r ^ 2 + (∑ s ∈ S, u s ^ 2) - 2 * u r * (∑ s ∈ S, u s) := by
+      intro r
+      have hpt : ∀ s : ℕ, (u r - u s) ^ 2 = u r ^ 2 + u s ^ 2 - 2 * u r * u s :=
+        fun s => by ring
+      simp_rw [hpt, sum_sub_distrib, sum_add_distrib, sum_const, nsmul_eq_mul, ← mul_sum]
+    simp_rw [hinner, sum_sub_distrib, sum_add_distrib, ← mul_sum, sum_const, nsmul_eq_mul]
+    have hmul : ∑ x ∈ S, 2 * u x * (∑ s ∈ S, u s) = 2 * (∑ r ∈ S, u r) ^ 2 := by
+      have h1 : ∀ x : ℕ, 2 * u x * (∑ s ∈ S, u s) = u x * (2 * ∑ s ∈ S, u s) :=
+        fun x => by ring
+      simp_rw [h1, ← sum_mul]
+      ring
+    rw [hmul]
+    ring
+  linarith
+
+/-- **Cauchy–Schwarz Barrier Between Minor-Arc $L^2$ and $L^4$ Means**:
+for any `M > 0`, weight `w`, and minor-arc set `𝔪`,
+`((1 / M) ∑_{r ∈ 𝔪} ‖S_{M,X,w}(r)‖^2)^2 ≤ (|𝔪| / M) * ((1 / M) ∑_{r ∈ 𝔪} ‖S_{M,X,w}(r)‖^4)`. -/
+theorem minorArc_l2_sq_le_card_div_mul_l4 {M : ℕ} (hM : 0 < M) (X : ℕ) (w : ℕ → ℝ)
+    (𝔪 : Finset ℕ) :
+    ((1 / (M : ℝ)) * ∑ r ∈ 𝔪, ‖expSum M X w r‖ ^ 2) ^ 2 ≤
+      ((𝔪.card : ℝ) / (M : ℝ)) *
+        ((1 / (M : ℝ)) * ∑ r ∈ 𝔪, ‖expSum M X w r‖ ^ 4) := by
+  have hMR_pos : (0 : ℝ) < (M : ℝ) := by exact_mod_cast hM
+  have hMR_ne : (M : ℝ) ≠ 0 := hMR_pos.ne'
+  have hcs := sq_sum_le_card_mul_sum_sq (S := 𝔪) (fun r => ‖expSum M X w r‖ ^ 2)
+  have h4 : ∑ r ∈ 𝔪, (‖expSum M X w r‖ ^ 2) ^ 2 = ∑ r ∈ 𝔪, ‖expSum M X w r‖ ^ 4 := by
+    refine sum_congr rfl fun r _ => by ring
+  rw [h4] at hcs
+  have hdiv : ((1 / (M : ℝ)) * ∑ r ∈ 𝔪, ‖expSum M X w r‖ ^ 2) ^ 2 =
+      ((∑ r ∈ 𝔪, ‖expSum M X w r‖ ^ 2) ^ 2) / ((M : ℝ) ^ 2) := by ring
+  have hrhs : ((𝔪.card : ℝ) / (M : ℝ)) * ((1 / (M : ℝ)) * ∑ r ∈ 𝔪, ‖expSum M X w r‖ ^ 4) =
+      ((𝔪.card : ℝ) * ∑ r ∈ 𝔪, ‖expSum M X w r‖ ^ 4) / ((M : ℝ) ^ 2) := by
+    field_simp [hMR_ne]
+  rw [hdiv, hrhs]
+  exact div_le_div_of_nonneg_right hcs (sq_nonneg _)
+
+/-- **Cauchy–Schwarz Obstruction to Zero-Exception $L^4$ Bounds**:
+whenever `(1 / M) ∑_{r ∈ range M \ 𝓜} ‖S_{M,X,w}(r)‖^4 < μ^2` with `μ ≥ 0`, Cauchy–Schwarz forces
+`(1 / M) ∑_{r ∈ range M \ 𝓜} ‖S_{M,X,w}(r)‖^2 < μ`, i.e., a zero-exception $L^4 < \mu^2$ hypothesis
+is strictly stronger than the pointwise triangle-inequality $L^2 < \mu$ bound. Consequently,
+$L^2 \to L^4$ dispersion bounds exceptional-set cardinality, while zero-exception proofs must use
+signed phase cancellation. -/
+theorem minorArc_l2_lt_of_l4_lt_sq {M X : ℕ} (hM : 0 < M) (w : ℕ → ℝ) (𝓜 : Finset ℕ)
+    {μ : ℝ} (hμ : 0 ≤ μ)
+    (hlt : (1 / (M : ℝ)) * ∑ r ∈ range M \ 𝓜, ‖expSum M X w r‖ ^ 4 < μ ^ 2) :
+    (1 / (M : ℝ)) * ∑ r ∈ range M \ 𝓜, ‖expSum M X w r‖ ^ 2 < μ := by
+  have hMR_pos : (0 : ℝ) < (M : ℝ) := by exact_mod_cast hM
+  let 𝔪 := range M \ 𝓜
+  have hcard_le : (𝔪.card : ℝ) / (M : ℝ) ≤ 1 := by
+    rw [div_le_one hMR_pos]
+    have hle : 𝔪.card ≤ (range M).card := card_le_card sdiff_subset
+    rw [card_range] at hle
+    exact_mod_cast hle
+  have hl4_nn : 0 ≤ (1 / (M : ℝ)) * ∑ r ∈ 𝔪, ‖expSum M X w r‖ ^ 4 := by positivity
+  have hl2_nn : 0 ≤ (1 / (M : ℝ)) * ∑ r ∈ 𝔪, ‖expSum M X w r‖ ^ 2 := by positivity
+  have hcs := minorArc_l2_sq_le_card_div_mul_l4 hM X w 𝔪
+  have hsq_lt : ((1 / (M : ℝ)) * ∑ r ∈ 𝔪, ‖expSum M X w r‖ ^ 2) ^ 2 < μ ^ 2 := by
+    calc
+      ((1 / (M : ℝ)) * ∑ r ∈ 𝔪, ‖expSum M X w r‖ ^ 2) ^ 2
+          ≤ ((𝔪.card : ℝ) / (M : ℝ)) * ((1 / (M : ℝ)) * ∑ r ∈ 𝔪, ‖expSum M X w r‖ ^ 4) := hcs
+      _ ≤ 1 * ((1 / (M : ℝ)) * ∑ r ∈ 𝔪, ‖expSum M X w r‖ ^ 4) :=
+            mul_le_mul_of_nonneg_right hcard_le hl4_nn
+      _ < μ ^ 2 := by simpa [𝔪] using hlt
+  nlinarith
 
 /-- Set of Goldbach exceptions in `[1, X]` whose major-arc main term exceeds the prime-power
 contamination threshold by at least `μ`. -/
@@ -631,7 +706,7 @@ theorem odd_prime_pair_of_three_le {m a : ℕ} (hm3 : 3 ≤ m)
       hNa_ne_two (((Nat.dvd_prime Nat.prime_two).mp hdvd).resolve_left hpNa.ne_one)⟩
 
 /-- **All-Range Odd Von Mangoldt Contamination Bound**: for every `m ≥ 3` (both prime and composite
-midpoints, with zero small-`N` exceptions including `2m = 6, 8, 10, 12`),
+midpoints),
 `weightedGoldbachConv oddVonMangoldt (2m) - goldbachPrimeLogSum (2m) ≤
   2 * oddProperPrimePowSum (2m) * log(2m - 9)`. -/
 theorem oddGoldbachConv_sub_primeLogSum_le {m : ℕ} (hm3 : 3 ≤ m) :
@@ -762,7 +837,7 @@ theorem oddGoldbachConv_sub_primeLogSum_le {m : ℕ} (hm3 : 3 ≤ m) :
   dsimp [N] at hle_split hS1_le
   linarith
 
-/-- **All-Range Odd Von Mangoldt Positivity Criterion**: for every `m ≥ 3` (including `2m = 12`),
+/-- **Odd Von Mangoldt Positivity Criterion**: for every `m ≥ 3`,
 if `weightedGoldbachConv oddVonMangoldt (2m) > 2 * oddProperPrimePowSum (2m) * log(2m - 9)`, then
 `2m` is a sum of two primes. -/
 theorem goldbachPartition_of_oddGoldbachConv_gt {m : ℕ} (hm3 : 3 ≤ m)
@@ -783,7 +858,186 @@ theorem goldbachPartition_of_oddGoldbachConv_gt {m : ℕ} (hm3 : 3 ≤ m)
   have haN := (mem_Icc.mp haI).2
   exact ⟨a, 2 * m - a, hpa, hpNa, by omega⟩
 
-/-- Even Goldbach exceptions in `[6, X]` for the target-independent weight `oddVonMangoldt`. -/
+/-- At `N = 12` (`m = 6`), the only odd non-prime with nonzero von Mangoldt weight in `[1, 11]` is
+`9 = 3^2`, so `oddProperPrimePowSum 12 = log 3` and the odd-weight convolution strictly exceeds the
+contamination threshold by at least `2 * log 5 * log 7 > 0` (curing the `N = 12` counterexample of
+the raw `Foundations` threshold with a target-independent weight). -/
+theorem oddProperPrimePowSum_twelve_eq_log_three :
+    oddProperPrimePowSum 12 = Real.log (3 : ℝ) := by
+  unfold oddProperPrimePowSum
+  let S := (Icc 1 (12 - 1)).filter (fun a => Nat.Coprime a 2 ∧ ¬ Nat.Prime a)
+  have h9_mem : (9 : ℕ) ∈ S := by decide
+  have hzero_rest : ∀ a ∈ S, a ≠ 9 → Λ a = 0 := by
+    intro a ha hne9
+    rcases mem_filter.mp ha with ⟨haI, hcop, hnp⟩
+    rcases mem_Icc.mp haI with ⟨_, ha11⟩
+    by_contra hΛ
+    have ha9 : 9 ≤ a :=
+      nine_le_of_coprime_even_not_prime_vonMangoldt_ne_zero ⟨1, rfl⟩ (by decide) hcop hnp hΛ
+    interval_cases a
+    · exact hne9 rfl
+    · norm_num at hcop
+    · exact hnp (by decide)
+  rw [← sum_erase_add S (fun a => Λ a) h9_mem]
+  have herase : ∑ a ∈ S.erase 9, Λ a = 0 :=
+    sum_eq_zero fun a ha => hzero_rest a (mem_of_mem_erase ha) (ne_of_mem_erase ha)
+  have hΛ9 : Λ 9 = Real.log (3 : ℝ) := by
+    have h9 : (9 : ℕ) = 3 ^ 2 := by norm_num
+    rw [h9, ArithmeticFunction.vonMangoldt_apply_pow (by decide),
+      ArithmeticFunction.vonMangoldt_apply_prime (by decide : Nat.Prime 3)]
+    norm_num
+  rw [herase, zero_add, hΛ9]
+
+theorem oddGoldbachCriterion_twelve :
+    2 * oddProperPrimePowSum 12 * Real.log ((12 - 9 : ℕ) : ℝ) <
+      weightedGoldbachConv oddVonMangoldt 12 := by
+  rw [oddProperPrimePowSum_twelve_eq_log_three]
+  have h12_9 : ((12 - 9 : ℕ) : ℝ) = (3 : ℝ) := by norm_num
+  rw [h12_9]
+  unfold weightedGoldbachConv
+  let f : ℕ → ℝ := fun a => oddVonMangoldt a * oddVonMangoldt (12 - a)
+  have hf_nn : ∀ a : ℕ, 0 ≤ f a := by
+    intro a; dsimp [f]; unfold oddVonMangoldt coprimeVonMangoldt
+    refine mul_nonneg ?_ ?_ <;>
+      (split_ifs <;> [exact ArithmeticFunction.vonMangoldt_nonneg; exact le_rfl])
+  let T : Finset ℕ := {3, 5, 7, 9}
+  have hT_sub : T ⊆ Icc 1 (12 - 1) := by decide
+  have hle : ∑ a ∈ T, f a ≤ ∑ a ∈ Icc 1 (12 - 1), f a :=
+    sum_le_sum_of_subset_of_nonneg hT_sub (fun a _ _ => hf_nn a)
+  have hsumT : ∑ a ∈ T, f a = f 3 + f 5 + f 7 + f 9 := by
+    dsimp [T]
+    rw [sum_insert (by decide), sum_insert (by decide), sum_insert (by decide), sum_singleton]
+    ring
+  have hv3 : oddVonMangoldt 3 = Real.log (3 : ℝ) := by
+    unfold oddVonMangoldt
+    rw [coprimeVonMangoldt_of_coprime (by decide),
+      ArithmeticFunction.vonMangoldt_apply_prime (by decide : Nat.Prime 3)]
+    norm_num
+  have hv5 : oddVonMangoldt 5 = Real.log (5 : ℝ) := by
+    unfold oddVonMangoldt
+    rw [coprimeVonMangoldt_of_coprime (by decide),
+      ArithmeticFunction.vonMangoldt_apply_prime (by decide : Nat.Prime 5)]
+    norm_num
+  have hv7 : oddVonMangoldt 7 = Real.log (7 : ℝ) := by
+    unfold oddVonMangoldt
+    rw [coprimeVonMangoldt_of_coprime (by decide),
+      ArithmeticFunction.vonMangoldt_apply_prime (by decide : Nat.Prime 7)]
+    norm_num
+  have hv9 : oddVonMangoldt 9 = Real.log (3 : ℝ) := by
+    unfold oddVonMangoldt
+    rw [coprimeVonMangoldt_of_coprime (by decide)]
+    have h9 : (9 : ℕ) = 3 ^ 2 := by norm_num
+    rw [h9, ArithmeticFunction.vonMangoldt_apply_pow (by decide),
+      ArithmeticFunction.vonMangoldt_apply_prime (by decide : Nat.Prime 3)]
+    norm_num
+  have hf3 : f 3 = Real.log (3 : ℝ) * Real.log (3 : ℝ) := by
+    change oddVonMangoldt 3 * oddVonMangoldt 9 = _; rw [hv3, hv9]
+  have hf9 : f 9 = Real.log (3 : ℝ) * Real.log (3 : ℝ) := by
+    change oddVonMangoldt 9 * oddVonMangoldt 3 = _; rw [hv9, hv3]
+  have hf5 : f 5 = Real.log (5 : ℝ) * Real.log (7 : ℝ) := by
+    change oddVonMangoldt 5 * oddVonMangoldt 7 = _; rw [hv5, hv7]
+  have hf7 : f 7 = Real.log (7 : ℝ) * Real.log (5 : ℝ) := by
+    change oddVonMangoldt 7 * oddVonMangoldt 5 = _; rw [hv7, hv5]
+  have hpos57 : 0 < Real.log (5 : ℝ) * Real.log (7 : ℝ) :=
+    mul_pos (Real.log_pos (by norm_num)) (Real.log_pos (by norm_num))
+  linarith
+
+/-- Explicit `O(√N log N)` bound on `oddProperPrimePowSum N`: every odd proper prime power `p^k`
+(`p ≥ 3`, `k ≥ 2`) in `[1, N - 1]` satisfies `p ≤ Nat.sqrt (N - 1)` and `2 ≤ k ≤ Nat.log 3 (N - 1)`,
+so `oddProperPrimePowSum N ≤ (Nat.log 3 (N - 1)) * ψ(Nat.sqrt (N - 1))`. -/
+theorem oddProperPrimePowSum_le_natLog_three_mul_psi_sqrt (N : ℕ) :
+    oddProperPrimePowSum N ≤
+      (Nat.log 3 (N - 1) : ℝ) * Chebyshev.psi ((Nat.sqrt (N - 1) : ℕ) : ℝ) := by
+  by_cases hN1 : N ≤ 1
+  · have h0 : N - 1 = 0 := by omega
+    unfold oddProperPrimePowSum
+    rw [h0]; simp
+  · have hN1_ne : N - 1 ≠ 0 := by omega
+    classical
+    let S_nz := (Icc 1 (N - 1)).filter (fun a => Nat.Coprime a 2 ∧ ¬ Nat.Prime a ∧ Λ a ≠ 0)
+    have heq_nz : oddProperPrimePowSum N = ∑ a ∈ S_nz, Λ a := by
+      unfold oddProperPrimePowSum
+      symm
+      refine sum_subset (fun a ha => ?_) (fun a ha hnot => ?_)
+      · rcases mem_filter.mp ha with ⟨haI, hc, hnp, _⟩
+        exact mem_filter.mpr ⟨haI, hc, hnp⟩
+      · rcases mem_filter.mp ha with ⟨haI, hc, hnp⟩
+        by_contra hne
+        exact hnot (mem_filter.mpr ⟨haI, hc, hnp, hne⟩)
+    rw [heq_nz]
+    let P_sq := (Icc 1 (Nat.sqrt (N - 1))).filter Nat.Prime
+    let K_set := Icc 2 (Nat.log 3 (N - 1))
+    have hmap_le : ∑ a ∈ S_nz, Λ a ≤ ∑ pk ∈ P_sq ×ˢ K_set, Λ pk.1 := by
+      have hinj_sub : S_nz ⊆ (P_sq ×ˢ K_set).image (fun pk : ℕ × ℕ => pk.1 ^ pk.2) := by
+        intro a ha
+        rcases mem_filter.mp ha with ⟨haI, hcop, hnp, hΛ⟩
+        rcases mem_Icc.mp haI with ⟨_, haM⟩
+        rw [ArithmeticFunction.vonMangoldt_ne_zero_iff, isPrimePow_nat_iff] at hΛ
+        rcases hΛ with ⟨p, k, hp, hk1, hpk⟩
+        have hk2 : 2 ≤ k := by
+          by_contra hlt
+          have hk_eq : k = 1 := by omega
+          subst hk_eq; rw [pow_one] at hpk
+          exact hnp (hpk ▸ hp)
+        have hp_ne_two : p ≠ 2 := by
+          intro hp2; subst hp2
+          have h2a : 2 ∣ a := hpk ▸ dvd_pow_self 2 (by omega : k ≠ 0)
+          have h21 : 2 ∣ Nat.gcd a 2 := Nat.dvd_gcd h2a dvd_rfl
+          rw [hcop.gcd_eq_one] at h21
+          norm_num at h21
+        have hp3 : 3 ≤ p := by have := hp.two_le; omega
+        have hp_sq : p * p ≤ N - 1 := by
+          calc
+            p * p = p ^ 2 := by ring
+            _ ≤ p ^ k := Nat.pow_le_pow_right hp.pos hk2
+            _ = a := hpk
+            _ ≤ N - 1 := haM
+        have hp_le_sqrt : p ≤ Nat.sqrt (N - 1) := Nat.le_sqrt.mpr hp_sq
+        have hk_le_log : k ≤ Nat.log 3 (N - 1) := by
+          refine (Nat.le_log_iff_pow_le (by decide) hN1_ne).mpr ?_
+          calc
+            3 ^ k ≤ p ^ k := Nat.pow_le_pow_left hp3 k
+            _ = a := hpk
+            _ ≤ N - 1 := haM
+        exact mem_image.mpr ⟨(p, k),
+          mem_product.mpr ⟨mem_filter.mpr ⟨mem_Icc.mpr ⟨hp.one_le, hp_le_sqrt⟩, hp⟩,
+            mem_Icc.mpr ⟨hk2, hk_le_log⟩⟩, hpk⟩
+      calc
+        ∑ a ∈ S_nz, Λ a
+            ≤ ∑ a ∈ (P_sq ×ˢ K_set).image (fun pk : ℕ × ℕ => pk.1 ^ pk.2), Λ a :=
+              sum_le_sum_of_subset_of_nonneg hinj_sub
+                (fun _ _ _ => ArithmeticFunction.vonMangoldt_nonneg)
+        _ ≤ ∑ pk ∈ P_sq ×ˢ K_set, Λ (pk.1 ^ pk.2) :=
+              sum_image_le_of_nonneg fun _ _ => ArithmeticFunction.vonMangoldt_nonneg
+        _ = ∑ pk ∈ P_sq ×ˢ K_set, Λ pk.1 := by
+              refine sum_congr rfl fun pk hpk => ?_
+              have hk2 : 2 ≤ pk.2 := (mem_Icc.mp (mem_product.mp hpk).2).1
+              exact ArithmeticFunction.vonMangoldt_apply_pow (by omega)
+    have hprod_sum : ∑ pk ∈ P_sq ×ˢ K_set, Λ pk.1 =
+        (K_set.card : ℝ) * (∑ p ∈ P_sq, Λ p) := by
+      rw [sum_product]
+      simp only [sum_const, nsmul_eq_mul]
+      rw [← mul_sum]
+    have hcard_le : (K_set.card : ℝ) ≤ (Nat.log 3 (N - 1) : ℝ) := by
+      dsimp [K_set]
+      rw [Nat.card_Icc]
+      exact_mod_cast (by omega : Nat.log 3 (N - 1) + 1 - 2 ≤ Nat.log 3 (N - 1))
+    have hPsq_le_psi : ∑ p ∈ P_sq, Λ p ≤ Chebyshev.psi ((Nat.sqrt (N - 1) : ℕ) : ℝ) := by
+      rw [Chebyshev.psi_eq_sum_Icc, Nat.floor_natCast]
+      refine sum_le_sum_of_subset_of_nonneg (fun p hp => ?_)
+        (fun _ _ _ => ArithmeticFunction.vonMangoldt_nonneg)
+      rcases mem_Icc.mp (mem_filter.mp hp).1 with ⟨_, h2⟩
+      exact mem_Icc.mpr ⟨Nat.zero_le _, h2⟩
+    have hsum_nn : 0 ≤ ∑ p ∈ P_sq, Λ p :=
+      sum_nonneg fun _ _ => ArithmeticFunction.vonMangoldt_nonneg
+    calc
+      ∑ a ∈ S_nz, Λ a ≤ (K_set.card : ℝ) * (∑ p ∈ P_sq, Λ p) := hmap_le.trans_eq hprod_sum
+      _ ≤ (Nat.log 3 (N - 1) : ℝ) * Chebyshev.psi ((Nat.sqrt (N - 1) : ℕ) : ℝ) :=
+        mul_le_mul hcard_le hPsq_le_psi hsum_nn (by positivity)
+
+/-- Major-arc-filtered even Goldbach exceptions in `[6, X]` for `oddVonMangoldt`. (Note: this set
+counts only failures where the major-arc lower bound holds; see `dyadicGoldbachFailures` below for
+the unfiltered counterexample set in `(X / 2, X]`.) -/
 def oddGoldbachExceptions (M X : ℕ) (𝓜 : Finset ℕ) (μ : ℝ) : Finset ℕ := by
   classical
   exact (Icc 6 X).filter fun N =>
@@ -791,7 +1045,7 @@ def oddGoldbachExceptions (M X : ℕ) (𝓜 : Finset ℕ) (μ : ℝ) : Finset �
       μ + 2 * oddProperPrimePowSum N * Real.log ((N - 9 : ℕ) : ℝ) ≤
         arcMainTerm M X oddVonMangoldt 𝓜 N
 
-/-- **Unconditional All-Range Odd-Weight Exceptional-Set Bound**: for every `1 ≤ X`, `2 * X ≤ M`,
+/-- **Odd-Weight Exceptional-Set Dispersion Bound**: for every `1 ≤ X`, `2 * X ≤ M`,
 `𝓜 ⊆ range M`, and `μ ≥ 0`,
 `|oddGoldbachExceptions M X 𝓜 μ| · μ^2 ≤ (1 / M) ∑_{r ∈ range M \ 𝓜} ‖S_{M, X, Λ_odd}(r)‖^4`. -/
 theorem card_oddGoldbachExceptions_mul_sq_le_minorArc_l4 {M X : ℕ}
@@ -842,10 +1096,49 @@ theorem card_oddGoldbachExceptions_mul_sq_le_minorArc_l4 {M X : ℕ}
     _ ≤ (1 / (M : ℝ)) * ∑ r ∈ range M \ 𝓜, ‖expSum M X oddVonMangoldt r‖ ^ 4 :=
           sum_sq_weightedGoldbachConv_sub_majorArc_le_minorArc_l4 hX hMX oddVonMangoldt h𝓜
 
-/-- **All-Even-Integer Binary Goldbach Reduction up to `X`**: if `2 * X ≤ M`, every even
-`N ∈ [6, X]` achieves major-arc margin `μ ≥ 0` above the odd proper-prime-power threshold, and the
-minor-arc $L^4$ mean of `oddVonMangoldt` is strictly below `μ^2`, then **every** even integer
-`2 < n ≤ X` is a sum of two primes. -/
+/-- **Unfiltered Dyadic Binary Goldbach Failure Set**: the genuine set of even integers
+`N ∈ (X / 2, X]` (`N > 2`) lacking a binary Goldbach partition, defined purely arithmetically
+without any major-arc or margin filter. -/
+def dyadicGoldbachFailures (X : ℕ) : Finset ℕ := by
+  classical
+  exact (Ioc (X / 2) X).filter (fun N => 2 < N ∧ Even N ∧ ¬ GoldbachPartition N)
+
+/-- **Unfiltered Dyadic Exceptional-Set Bound**: whenever every even `N ∈ (X / 2, X]` (`N ≥ 6`)
+achieves major-arc margin `μ ≥ 0` above the odd proper-prime-power threshold, the unfiltered dyadic
+counterexample count satisfies
+`|dyadicGoldbachFailures X| · μ^2 ≤ (1 / M) ∑_{r ∈ range M \ 𝓜} ‖S_{M, X, Λ_odd}(r)‖^4`. -/
+theorem card_dyadicGoldbachFailures_mul_sq_le_minorArc_l4 {M X : ℕ}
+    (hX : 1 ≤ X) (hMX : 2 * X ≤ M) {𝓜 : Finset ℕ} (h𝓜 : 𝓜 ⊆ range M)
+    {μ : ℝ} (hμ : 0 ≤ μ)
+    (hmaj : ∀ N ∈ Ioc (X / 2) X, 6 ≤ N → Even N →
+      μ + 2 * oddProperPrimePowSum N * Real.log ((N - 9 : ℕ) : ℝ) ≤
+        arcMainTerm M X oddVonMangoldt 𝓜 N) :
+    ((dyadicGoldbachFailures X).card : ℝ) * μ ^ 2 ≤
+      (1 / (M : ℝ)) * ∑ r ∈ range M \ 𝓜, ‖expSum M X oddVonMangoldt r‖ ^ 4 := by
+  classical
+  have hsub_exc : dyadicGoldbachFailures X ⊆ oddGoldbachExceptions M X 𝓜 μ := by
+    intro N hN
+    unfold dyadicGoldbachFailures at hN
+    rcases mem_filter.mp hN with ⟨hNIoc, hgt2, hEven, hnot_gb⟩
+    rcases mem_Ioc.mp hNIoc with ⟨_, hleX⟩
+    rcases hEven with ⟨m, rfl⟩
+    have hm_ne2 : m ≠ 2 := by
+      intro hm2; subst hm2
+      exact hnot_gb ⟨2, 2, Nat.prime_two, Nat.prime_two, rfl⟩
+    have h6 : 6 ≤ m + m := by omega
+    unfold oddGoldbachExceptions
+    exact mem_filter.mpr ⟨mem_Icc.mpr ⟨h6, hleX⟩, ⟨m, rfl⟩, hnot_gb,
+      hmaj (m + m) hNIoc h6 ⟨m, rfl⟩⟩
+  have hcard : ((dyadicGoldbachFailures X).card : ℝ) ≤
+      ((oddGoldbachExceptions M X 𝓜 μ).card : ℝ) := by
+    exact_mod_cast card_le_card hsub_exc
+  exact (mul_le_mul_of_nonneg_right hcard (sq_nonneg μ)).trans
+    (card_oddGoldbachExceptions_mul_sq_le_minorArc_l4 hX hMX h𝓜 hμ)
+
+/-- Conditional zero-exception consequence of `card_oddGoldbachExceptions_mul_sq_le_minorArc_l4`
+when `A_4 < μ^2` (note that by `minorArc_l2_lt_of_l4_lt_sq`, `A_4 < μ^2` already implies `A_2 < μ`,
+so signed phase cancellation rather than $L^4$ alone is needed for unconditional zero-exception
+bounds). -/
 theorem goldbach_up_to_of_oddMinorArc_l4_lt_sq {M X : ℕ}
     (hX : 1 ≤ X) (hMX : 2 * X ≤ M) {𝓜 : Finset ℕ} (h𝓜 : 𝓜 ⊆ range M)
     {μ : ℝ} (hμ : 0 ≤ μ)
