@@ -17,7 +17,7 @@ set_option Elab.async false in
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 32768 in
 private theorem noModel : Model → False :=
-  replay_five_window "../../../experiments/rado-three-variable-lower/one-fourteen-two/five-window.rup"
+  replay_five_window "five-window.rup"
 
 /-- Every red set avoiding the equation leaves a five-term progression blue. -/
 theorem exists_five_avoiding_red (red : ℕ → Prop)
