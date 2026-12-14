@@ -223,3 +223,15 @@ Dirichlet estimate `L(x, y) ≤ 1 / 2`.
   every pure cubic field `ℚ(∛(m³ + 1))` (`m ≥ 1`, `littlewoodPair_pure_cubic_field`,
   `littlewoodPair_cbrt_succ_cube`), including `(∛2, ∛4)` and all `(α, β) ∈ ℚ(∛2)²`
   (`littlewoodPair_cbrt2_cbrt4`, `littlewoodPair_rat_cbrt2_field`).
+* `TotallyRealCubicPeckAndTangentConic.lean` — unconditional quantitative Peck `O(1 / log q)`
+  logarithmic bound (`peck_logarithmic_bound_shanks_cubic_field`) and `LittlewoodPair` resolution
+  (`littlewoodPair_shanks_cubic_field`) across all Shanks simplest totally real cyclic cubic
+  fields `ℚ(θ_a)` (`X³ - a X² - (a + 3) X - 1 = 0`, `a ≥ -1`, including the minimal-discriminant
+  `Δ = 49` field `ℚ(2 cos(2π/7))` `littlewoodPair_minimal_totally_real_cubic_disc49` and `Δ = 81`
+  field `ℚ(2 cos(2π/9))` `littlewoodPair_totally_real_cubic_disc81`) via 2-adic `ℚ`-irreducibility,
+  conjugate-magnitude logarithmic unit independence (`shanks_pow_add_one_ne_pow`), homogeneous
+  rank-2 Dirichlet unit balancing, and Hilbert-90 Galois-difference cancellation, paired with the
+  biquadratic tangent-conic square-norm collapse (`biquadraticNorm_tangent_conic_eq_sq`,
+  `biquadraticNorm_disc_conic_eq_sq`, `littlewoodPair_sqrt_of_disc_tangent_conic`), 3-adic
+  Hasse–Minkowski `D = 1` obstruction (`two_sq_add_three_sq_eq_sq_iff_zero`), and minimal `D = 5`
+  anti-correlated primal split-Pell pencil (`disc5_unit_slice_anticorrelated_pell`) for `(√2, √3)`.
