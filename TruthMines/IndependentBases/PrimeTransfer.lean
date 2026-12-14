@@ -8,7 +8,9 @@ public import TruthMines.IndependentBases.LocalSums
 If two integer power series with simple coefficient words coincide
 at one prime dividing their integer argument, they coincide at every
 such prime. In particular their initial terms agree modulo the full
-base, including multiplicities.
+base, including multiplicities. Both primes divide the same base,
+so the two local logarithms of the base are negative and their
+ratio is positive.
 -/
 
 @[expose] public section

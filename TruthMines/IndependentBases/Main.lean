@@ -2,7 +2,6 @@ module
 
 public import TruthMines.IndependentBases.CommonDivisor
 public import TruthMines.IndependentBases.Rescale
-public import TruthMines.MahlerPeriods.AutomaticWords
 
 /-!
 # Linear block complexity in multiplicatively independent bases
@@ -80,12 +79,5 @@ theorem unbounded (ha : 1 < a) (hb : 1 < b) (hi : Independent a b) (hx : Irratio
   exact incompatible ha hb hi hx (K := B) (L := B)
     (fun n hn => (Nat.le_add_right ..).trans (hl n hn))
     (fun n hn => (Nat.le_add_left ..).trans (hl n hn))
-
-/-- The two digit streams cannot both be automatic, even with
-unrelated kernel bases. -/
-theorem automatic {q r : ℕ} (ha : 1 < a) (hb : 1 < b) (hi : Independent a b)
-    (hq : 1 < q) (hr : 1 < r) (hx : Irrational x)
-    (h : IsAutomatic q (digit a x)) (h' : IsAutomatic r (digit b x)) : False :=
-  incompatible ha hb hi hx (h.linearBound hq ha) (h'.linearBound hr hb)
 
 end TruthMines.IndependentBases

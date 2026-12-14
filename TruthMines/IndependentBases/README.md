@@ -19,9 +19,8 @@ prime factors.
 These address the linear-complexity case of
 [Bugeaud and Kim, Problem 1.2](https://irma.math.unistra.fr/~bugeaud/travaux/BugeaudKimFourier.pdf#page=3).
 Their Theorem 1.3 gives $P_a(n)+P_b(n)-2n\to+\infty$ for all irrationals.
-[Adamczewski and Faverjon, Theorem 2.2](https://annals.math.princeton.edu/2026/204-2/p01)
-exclude simultaneous automaticity. The corollary `automatic` recovers
-that case from the linear bound, allowing arbitrary kernel bases. The
+[Adamczewski and Faverjon, Theorem 2.2](https://adamczewski.perso.math.cnrs.fr/MahlerFiniteAutomata_Final.pdf#page=8)
+exclude simultaneous automaticity. The
 results here impose no automaton, substitution or recurrence hypothesis.
 They leave open simultaneous zero entropy and the full limit in the
 Liouville case.
