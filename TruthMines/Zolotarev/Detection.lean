@@ -61,7 +61,7 @@ lemma Spaced.smooth (hs : Spaced r Y) (hr : 0 < r) (hb : Smooth (bell d) p H) (h
   exact mul_le_mul_of_nonneg_right (hs.local_count hr x)
     (div_nonneg hb.nonneg (by positivity))
 
-lemma detector (hs : ∀ x ∈ S, ‖x‖ ≤ 1) (hr : 0 < r) (hb : Smooth (bell d) p H)
+lemma detector {A : ℝ} (hs : ∀ x ∈ S, ‖x‖ ≤ A) (hr : 0 < r) (hb : Smooth (bell d) p H)
     (hp : 0 < p) : ∃ f, Detects S r f p H := by
   obtain ⟨Y,hy,hsep,hnet⟩ := net hr hs
   have hn (x y : Space d) : 0 ≤ spike r y x := (bell d).nonneg

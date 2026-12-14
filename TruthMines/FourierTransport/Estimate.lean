@@ -30,15 +30,18 @@ def factor (d : ℕ) (p B : ℝ) := B * volumeFactor d p + 1
 lemma factor_pos (d : ℕ) (p : ℝ) (hB : 0 < B) : 0 < factor d p B :=
   add_pos_of_nonneg_of_pos (mul_nonneg hB.le (volumeFactor_nn ..)) one_pos
 
+lemma density_int (μ ν : Measure (Space d)) [IsProbabilityMeasure μ] [IsProbabilityMeasure ν]
+    (hp : 0 ≤ p) : Integrable (fun ξ => decay p ξ * residual μ ν ξ^2) := by
+  refine ((decay_int hp).mul_const (2^2)).mono' (by fun_prop) (ae_of_all _ fun ξ => ?_)
+  rw [Real.norm_of_nonneg (mul_nonneg (decay_nn ..) (sq_nonneg _))]
+  exact mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (norm_nonneg _) (error_le ..) 2) (decay_nn ..)
+
 lemma weighted (h : Angular μ ν p D) (hp : 0 ≤ p) (hB : 0 < B)
     (hK : ∀ ξ, ‖𝓕 K ξ‖^2 ≤ B * decay p ξ) :
     let V := fun ξ => ‖𝓕 K ξ‖ * residual μ ν ξ
     Integrable (fun ξ => V ξ ^ 2) ∧ (∫ ξ, V ξ ^ 2) ≤ factor d p B * D^2 := by
   intro V
-  have hw : Integrable (fun ξ => decay p ξ * residual μ ν ξ^2) := by
-    refine ((decay_int hp).mul_const (2^2)).mono' (by fun_prop) (ae_of_all _ fun ξ => ?_)
-    rw [Real.norm_of_nonneg (mul_nonneg (decay_nn ..) (sq_nonneg _))]
-    exact mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (norm_nonneg _) (error_le ..) 2) (decay_nn ..)
+  have hw := density_int μ ν hp
   have he (ξ : Space d) : V ξ^2 ≤ B * (decay p ξ * residual μ ν ξ^2) := by
     unfold V
     rw [← mul_assoc,mul_pow]

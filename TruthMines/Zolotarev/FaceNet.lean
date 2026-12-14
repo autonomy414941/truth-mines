@@ -41,7 +41,7 @@ variable {d : ℕ} {r : ℝ} {S : Set (Space d)} {Y : Finset (Space d)}
 def Spaced (r : ℝ) (Y : Finset (Space d)) :=
   (Y : Set (Space d)).Pairwise (fun x y => r ≤ dist x y)
 
-lemma net (hr : 0 < r) (hs : ∀ x ∈ S, ‖x‖ ≤ 1) :
+lemma net {A : ℝ} (hr : 0 < r) (hs : ∀ x ∈ S, ‖x‖ ≤ A) :
     ∃ Y : Finset (Space d), (Y : Set _) ⊆ S ∧ Spaced r Y ∧
       ∀ x ∈ S, ∃ y ∈ Y, dist x y ≤ r := by
   let ε : NNReal := ⟨r,hr.le⟩
@@ -52,9 +52,9 @@ lemma net (hr : 0 < r) (hs : ∀ x ∈ S, ‖x‖ ≤ 1) :
     rw [ENNReal.coe_toReal,← dist_edist] at hu
     exact hu
   have hb (T : Set (Space d)) (ht : T ⊆ S) (hu : Metric.IsSeparated ε T) :=
-    ncard_le hr zero_le_one T id 0 (fun x hx => by simpa using hs x (ht hx)) (he T hu)
+    ncard_le hr (le_max_left 0 A) T id 0 (fun x hx => by simpa using (hs x (ht hx)).trans (le_max_right 0 A)) (he T hu)
   have hc : packingNumber ε S ≤
-      (↑⌊(1 + 2 * 1 / r) ^ Module.finrank ℝ (Space d)⌋₊ : ENat) := by
+      (↑⌊(1 + 2 * max 0 A / r) ^ Module.finrank ℝ (Space d)⌋₊ : ENat) := by
     simp only [packingNumber,iSup_le_iff]
     intro T ht hu
     obtain ⟨hf,hn⟩ := hb T ht hu

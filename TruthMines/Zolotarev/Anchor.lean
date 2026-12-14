@@ -30,20 +30,23 @@ open TruthMines.SlicingSharpness hiding axis
 variable {d n p : ℕ} {W : Profile} {D L : ℝ} {μ ν : Measure (Space d)}
     [IsProbabilityMeasure μ] [IsProbabilityMeasure ν] {f : Space d → ℝ}
 
-lemma remove (h : ContDiff ℝ ∞ f) {i : ℕ} (hi : n < i) (x : Space d) :
+lemma remove {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E] {f : E → ℝ}
+    (h : ContDiff ℝ ∞ f) {i : ℕ} (hi : n < i) (x : E) :
     iteratedFDeriv ℝ i (f - diagonal (coefficient f n)) x = iteratedFDeriv ℝ i f x := by
   rw [iteratedFDeriv_sub (h.of_le (by simp)) ((diagonal_smooth _).of_le (by simp)),
     high (coeff_symmetric h n) hi,sub_zero]
 
-lemma Projected.anchor_aux (h : Projected μ ν p D) (hμ : Budget W p μ)
-    (hν : Budget W p ν) (hn : n ≤ p) (hf : Smooth f p L)
-    (hz : ∀ i, n ≤ i → i < p → iteratedFDeriv ℝ i f 0 = 0) :
-    Integrable f μ ∧ Integrable f ν ∧
-    ∃ g, Anchored g p L ∧ gap μ ν f = gap μ ν g := by
+/-- It suffices to check anchored functions and stability under addition of a homogeneous
+polynomial of smaller degree. This works also for the scalar projected tests. -/
+lemma Smooth.induct_jets {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E] {f : E → ℝ}
+    (hf : Smooth f p L) {P : (E → ℝ) → Prop}
+    (base : ∀ g, Anchored g p L → P g)
+    (step : ∀ i < p, ∀ T : Tensor i E, ∀ g, Smooth g p L → P g → P (g + diagonal T))
+    (hn : n ≤ p) (hz : ∀ i, n ≤ i → i < p → iteratedFDeriv ℝ i f 0 = 0) : P f := by
   induction n generalizing f with
   | zero =>
     have hh : Anchored f p L := ⟨hf,fun i => hz i (Nat.zero_le i)⟩
-    exact ⟨(hh.paid hμ).1,(hh.paid hν).1,f,hh,rfl⟩
+    exact base f hh
   | succ n ih =>
     let T := coefficient f n
     let P := diagonal T
@@ -58,13 +61,35 @@ lemma Projected.anchor_aux (h : Projected μ ν p D) (hμ : Budget W p μ)
       · rw [iteratedFDeriv_sub (hf.regular.of_le (by simp))
           ((diagonal_smooth _).of_le (by simp)),Pi.sub_apply,extract hf.regular,sub_self]
       rw [remove hf.regular hl,hz i hl hi]
-    obtain ⟨ha,hb,g,hg,heq⟩ := ih (by omega) hc he
-    have hT := hμ.diagonal_integrable (show n ≤ p by omega) T
-    have hU := hν.diagonal_integrable (show n ≤ p by omega) T
-    have hm : Integrable f μ := by simpa [P] using ha.add hT
-    have hk : Integrable f ν := by simpa [P] using hb.add hU
-    refine ⟨hm,hk,g,hg,?_⟩
-    rw [← heq,gap_sub hm hT hk hU,h.cancel hμ hν hn,sub_zero]
+    have hh := step n hn T (f - P) hc (ih hc (by omega) he)
+    simpa [P] using hh
+
+lemma anchor_of_cancel
+    (cancel : ∀ i < p, ∀ T : Tensor i (Space d), gap μ ν (diagonal T) = 0) (hμ : Budget W p μ)
+    (hν : Budget W p ν) (hn : n ≤ p) (hf : Smooth f p L)
+    (hz : ∀ i, n ≤ i → i < p → iteratedFDeriv ℝ i f 0 = 0) :
+    Integrable f μ ∧ Integrable f ν ∧
+    ∃ g, Anchored g p L ∧ gap μ ν f = gap μ ν g := by
+  refine hf.induct_jets (P := fun f => Integrable f μ ∧ Integrable f ν ∧
+    ∃ g, Anchored g p L ∧ gap μ ν f = gap μ ν g) ?_ ?_ hn hz
+  · intro g hg
+    exact ⟨(hg.paid hμ).1,(hg.paid hν).1,g,hg,rfl⟩
+  rintro i hi T g _ ⟨ha,hb,u,hu,he⟩
+  have hT := hμ.diagonal_integrable hi.le T
+  have hU := hν.diagonal_integrable hi.le T
+  refine ⟨ha.add hT,hb.add hU,u,hu,?_⟩
+  have hc := cancel i hi T
+  unfold gap at he hc ⊢
+  simp only [Pi.add_apply]
+  rw [integral_add ha hT, integral_add hb hU]
+  linarith
+
+lemma Projected.anchor_aux (h : Projected μ ν p D) (hμ : Budget W p μ)
+    (hν : Budget W p ν) (hn : n ≤ p) (hf : Smooth f p L)
+    (hz : ∀ i, n ≤ i → i < p → iteratedFDeriv ℝ i f 0 = 0) :
+    Integrable f μ ∧ Integrable f ν ∧
+    ∃ g, Anchored g p L ∧ gap μ ν f = gap μ ν g :=
+  anchor_of_cancel (fun _ hi => h.cancel hμ hν hi) hμ hν hn hf hz
 
 theorem Projected.anchor (h : Projected μ ν p D) (hμ : Budget W p μ)
     (hν : Budget W p ν) (hf : Smooth f p L) :

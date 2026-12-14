@@ -31,20 +31,26 @@ variable {d p : ℕ} {q D : ℝ} {μ : Measure (Space d)} [IsProbabilityMeasure 
 def Moment (μ : Measure (Space d)) (q : ℝ) : Prop :=
   Integrable (fun x => ‖x‖^q) μ ∧ ∫ x, ‖x‖^q ∂μ ≤ 1
 
-def powerWeight (p : ℕ) {q : ℝ} (hq : (p:ℝ) < q) : Profile where
+def powerProfile (p : ℕ) {q : ℝ} (hq : (p:ℝ) ≤ q) : Profile where
   w r := (max 1 r) ^ (q-p)
   mono := fun a b h => Real.rpow_le_rpow (le_trans zero_le_one (le_max_left ..))
-    (max_le_max le_rfl h) (sub_nonneg.mpr hq.le)
+    (max_le_max le_rfl h) (sub_nonneg.mpr hq)
   one := by simp
 
-lemma powerWeight_bound (hq : (p:ℝ) < q) (x : Space d) :
-    (powerWeight p hq).cost p x ≤ 1 + ‖x‖^q := by
-  simp only [Profile.cost,powerWeight,← max_assoc,max_self]
+def powerWeight (p : ℕ) {q : ℝ} (hq : (p:ℝ) < q) : Profile := powerProfile p hq.le
+
+lemma powerProfile_bound (hq : (p:ℝ) ≤ q) (x : Space d) :
+    (powerProfile p hq).cost p x ≤ 1 + ‖x‖^q := by
+  simp only [Profile.cost,powerProfile,← max_assoc,max_self]
   rcases le_total ‖x‖ 1 with h|h
   · rw [max_eq_left h,Real.one_rpow,mul_one,Real.rpow_natCast]
     exact (pow_le_one₀ (norm_nonneg _) h).trans (le_add_of_nonneg_right (by positivity))
   rw [max_eq_right h,← Real.rpow_add (zero_lt_one.trans_le h),add_sub_cancel]
   exact le_add_of_nonneg_left zero_le_one
+
+lemma powerWeight_bound (hq : (p:ℝ) < q) (x : Space d) :
+    (powerWeight p hq).cost p x ≤ 1 + ‖x‖^q :=
+  powerProfile_bound hq.le x
 
 lemma Moment.budget (h : Moment μ q) (hq : (p:ℝ) < q) :
     Budget (powerWeight p hq) p μ := by
@@ -64,7 +70,7 @@ lemma powerLevel (hp : 0 < p) (hq : (p:ℝ) < q) (d : ℕ) [NeZero d] (i : ℕ) 
   have hd : (1:ℝ) ≤ d := by exact_mod_cast (NeZero.one_le (n := d))
   rw [Real.rpow_neg ((powerWeight p hq).level_pos i).le,one_div]
   apply inv_anti₀ (CramerWold.dilation_pos ((one_lt_div hp').mpr hq) _)
-  simp only [Profile.atLevel,powerWeight]
+  simp only [Profile.atLevel,powerWeight,powerProfile]
   rw [max_eq_right (unit_le_radius i),← Real.rpow_mul (radius_pos' i).le,
     CramerWold.dilation,CramerWold.growth,radius,
     ← Real.rpow_natCast_mul (by norm_num : (0:ℝ) ≤ 2),mul_comm (i:ℝ),

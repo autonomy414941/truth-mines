@@ -44,6 +44,19 @@ private lemma cauchy {u v : Space d → ℝ}
 variable {μ ν : Measure (Space d)} [IsProbabilityMeasure μ] [IsProbabilityMeasure ν]
     {D : ℝ} {K : 𝓢(Space d, ℂ)} {g : Orth d}
 
+lemma spectral_pairing {u : Space d → ℂ}
+    (hc : Continuous u) (hi : Integrable u) (hu : Integrable (𝓕 u))
+    {U V : Space d → ℝ} (hU : ∀ ξ, 0 ≤ U ξ) (hV : ∀ ξ, 0 ≤ V ξ)
+    (hiU : Integrable (fun ξ => U ξ ^ 2)) (hiV : Integrable (fun ξ => V ξ ^ 2))
+    (h : ∀ ξ, ‖phase μ (turn g ξ) - phase ν (turn g ξ)‖ * ‖𝓕 u ξ‖ = U ξ * V ξ) :
+    ‖(∫ x, u (back g x) ∂μ) - (∫ x, u (back g x) ∂ν)‖ ^ 2 ≤
+      (∫ ξ, U ξ^2) * (∫ ξ, V ξ^2) := by
+  rw [phase_pairing μ g hc hi hu,phase_pairing ν g hc hi hu,
+    ← integral_sub (phase_int μ g hu) (phase_int ν g hu)]
+  refine (pow_le_pow_left₀ (norm_nonneg _) (norm_integral_le_integral_norm _) 2).trans ?_
+  simp_rw [← sub_mul,norm_mul,h]
+  exact cauchy hU hV hiU hiV
+
 lemma product_bound (f : 𝓢(Space d, ℂ)) {u : Space d → ℂ}
     (hc : Continuous u) (hi : Integrable u) (he : ∀ ξ, 𝓕 u ξ = 𝓕 K ξ * 𝓕 f ξ)
     {U V : Space d → ℝ} (hU : ∀ ξ, 0 ≤ U ξ) (hV : ∀ ξ, 0 ≤ V ξ)
@@ -54,11 +67,9 @@ lemma product_bound (f : 𝓢(Space d, ℂ)) {u : Space d → ℂ}
   have hu : Integrable (𝓕 u) := by
     rw [show 𝓕 u = fun ξ => 𝓕 K ξ * 𝓕 f ξ from funext he]
     exact ((𝓕 K).memLp 2).integrable_mul ((𝓕 f).memLp 2)
-  rw [phase_pairing μ g hc hi hu,phase_pairing ν g hc hi hu,
-    ← integral_sub (phase_int μ g hu) (phase_int ν g hu)]
-  refine (pow_le_pow_left₀ (norm_nonneg _) (norm_integral_le_integral_norm _) 2).trans ?_
-  simp_rw [← sub_mul,norm_mul,he,norm_mul,h]
-  exact cauchy hU hV hiU hiV
+  apply spectral_pairing hc hi hu hU hV hiU hiV
+  intro ξ
+  rw [he,norm_mul,h]
 
 lemma pairing (hs : Spectral μ ν D)
     (hg : (∫ ξ, weight μ ν K g ξ^2) ≤ (∫ x, ‖K x‖^2) * D^2)

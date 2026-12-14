@@ -68,20 +68,26 @@ lemma signal_decay (hg : Continuous g) (hb : ∀ t, |signal R h k u g t| ≤ B)
     (div_le_div_of_nonneg_right hi (by norm_num : (0:ℝ) ≤ 2)) hw.le).trans_eq ?_
   field_simp
 
+lemma signal_iterate (R h : ℝ) (k n : ℕ) (hg : Continuous g)
+    (hb : ∀ t, |signal R h k u g t| ≤ B)
+    (he : coord u = 0 ∨ ∀ z, ⟪lateral R z,u⟫ = h * coord u * ⟪z,w⟫)
+    (t : ℝ) :
+    |signal R h (k+n) u g t| ≤ B * (d+2:ℝ)^n / (1+‖w‖)^n := by
+  induction n generalizing t with
+  | zero => simpa only [Nat.add_zero,pow_zero,mul_one,div_one] using hb t
+  | succ n ih =>
+    rw [Nat.add_succ,pow_succ _ n,pow_succ (1+‖w‖),← div_div,le_div_iff₀ (by positivity)]
+    refine (signal_decay hg ih he t).trans_eq ?_
+    ring
+
 lemma aperture (R : ℝ) (hh : 0 < h) (k n : ℕ) (hg : Smooth g (k+1) L)
     (hu : |coord u| ≤ 1) (he : coord u = 0 ∨ ∀ z, ⟪lateral R z,u⟫ = h * coord u * ⟪z,w⟫)
     (t : ℝ) :
     |signal R h (k+n) u g t| ≤ L * h^(k+1) * (d+2:ℝ)^n / (1+‖w‖)^n := by
-  induction n generalizing t with
-  | zero =>
-    simp only [Nat.add_zero,pow_zero,mul_one,div_one]
-    refine (signal_power R h k u hg t).trans (mul_le_mul_of_nonneg_left ?_ hg.nonneg)
-    exact pow_le_pow_left₀ (abs_nonneg _)
-      (by rw [abs_mul,abs_of_pos hh]; exact mul_le_of_le_one_right hh.le hu) _
-  | succ n ih =>
-    rw [Nat.add_succ,pow_succ _ n,pow_succ (1+‖w‖),← div_div,le_div_iff₀ (by positivity)]
-    refine (signal_decay hg.regular.continuous ih he t).trans_eq ?_
-    ring
+  refine signal_iterate R h k n hg.regular.continuous (fun t => ?_) he t
+  refine (signal_power R h k u hg t).trans (mul_le_mul_of_nonneg_left ?_ hg.nonneg)
+  exact pow_le_pow_left₀ (abs_nonneg _)
+    (by rw [abs_mul,abs_of_pos hh]; exact mul_le_of_le_one_right hh.le hu) _
 
 end Plates
 

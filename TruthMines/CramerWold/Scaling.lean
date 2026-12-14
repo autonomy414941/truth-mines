@@ -40,6 +40,21 @@ lemma boundary (hs : 1 < s) (ha : 0 ≤ a) : (a-a^s)*(s/(s-1)) ≤ 1 := by
   rw [← mul_div_assoc,div_le_iff₀ (by linarith : 0 < s-1)]
   nlinarith [mul_nonneg (sub_nonneg.mpr hs.le) (Real.rpow_nonneg ha s)]
 
+/-- Estimate the error from changing the lower cutoff by comparing the
+integrand to a majorant on the omitted interval. -/
+lemma cutoff_error (hs : 1 < s) (ha : 0 < a) (hu : a ≤ 1) {f g : ℝ → ℝ}
+    (hi : Integrable (fun x => f (a*x)) (law s))
+    (hj : Integrable (fun x => g (a*x)) (law s))
+    (h : ∀ x, 0 ≤ x → |f x| ≤ g x) :
+    |(∫ x, f (a*x) ∂law s) - a^s * ∫ x, f x ∂law s| ≤
+      (∫ x, g (a*x) ∂law s) - a^s * ∫ x, g x ∂law s := by
+  rw [← dilate hs ha hu f,← dilate hs ha hu g,
+    ← integral_add_compl measurableSet_Ici hi,← integral_add_compl measurableSet_Ici hj,
+    add_sub_cancel_left,add_sub_cancel_left]
+  refine abs_integral_le_integral_abs.trans (integral_mono_ae hi.integrableOn.abs hj.integrableOn ?_)
+  filter_upwards [ae_restrict_of_ae (support hs)] with x hx
+  exact h _ (mul_nonneg ha.le (zero_le_one.trans hx))
+
 variable (p : Scalar)
 
 def response (s a : ℝ) := ∫ x, p.f (a*x) ∂law s
@@ -58,31 +73,10 @@ lemma response_bound (hs : 1 < s) : |response p s 1| ≤ s/(s-1) := by
 
 lemma residual (hs : 1 < s) (ha : 0 < a) (hu : a ≤ 1) :
     |response p s a - a^s * response p s 1| ≤ (a-a^s)*(s/(s-1)) := by
-  have hf := response_int p hs a
-  have hf' : Integrable (fun x => p.f x) (law s) := by simpa using response_int p hs 1
-  have hi := first hs
-  have ha' := hi.const_mul a
-  have hp : (∫ x in Ici a⁻¹, a*x + p.f (a*x) ∂law s) ≤ ∫ x, a*x + p.f (a*x) ∂law s := by
-    refine setIntegral_le_integral (ha'.add hf) ?_
-    filter_upwards [support hs] with x hx
-    have hc := zero_le_one.trans hx
-    have he := p.bound (a*x)
-    rw [abs_of_nonneg (mul_nonneg ha.le hc),abs_le] at he
-    change 0 ≤ a*x + p.f (a*x)
-    linarith
-  have hm : (∫ x in Ici a⁻¹, a*x - p.f (a*x) ∂law s) ≤ ∫ x, a*x - p.f (a*x) ∂law s := by
-    refine setIntegral_le_integral (ha'.sub hf) ?_
-    filter_upwards [support hs] with x hx
-    have hc := zero_le_one.trans hx
-    have he := p.bound (a*x)
-    rw [abs_of_nonneg (mul_nonneg ha.le hc),abs_le] at he
-    exact sub_nonneg.mpr he.2
-  rw [dilate hs ha hu (fun x => x+p.f x),integral_add hi hf',integral_add ha' hf,
-    integral_const_mul,mean hs] at hp
-  rw [dilate hs ha hu (fun x => x-p.f x),integral_sub hi hf',integral_sub ha' hf,
-    integral_const_mul,mean hs] at hm
-  simp only [response,one_mul,abs_le]
-  constructor <;> linarith
+  have he := cutoff_error hs ha hu (f := p.f) (g := fun x => x) (response_int p hs a)
+    ((first hs).const_mul a) (fun x hx => (p.bound x).trans_eq (abs_of_nonneg hx))
+  rw [integral_const_mul,mean hs,← sub_mul] at he
+  simpa only [response,one_mul] using he
 
 end Sharp
 
