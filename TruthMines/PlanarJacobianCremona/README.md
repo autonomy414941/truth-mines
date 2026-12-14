@@ -64,10 +64,58 @@ $\mathbb{A}^2_K$, genuine birational maps $\Phi, \Psi \in \mathrm{Cr}_2(K) \setm
 ## Main Results
 
 All theorems are proved over **any** characteristic-zero field `K` (`[Field K] [CharZero K]`,
-without requiring algebraic closure) across 6 modules (10,679 lines of Lean 4) with `0` `sorry`,
+without requiring algebraic closure) across 7 modules (13,226 lines of Lean 4) with `0` `sorry`,
 `0` custom `axiom`, and `0` `native_decide`:
 
-1. **Double-Infinity Exclusions for Fibered, Invertible Laurent Monomial (`GL₂(ℤ)`), and
+1. **Universal Two-Sided Cremona Master Jacobian Identity, Non-Fibered Jacobian Parity Exclusion,
+   and Bi-Fibered Shifted-Pole / Affine $\gamma$-De Jonquières Exclusions Across All Curves of All
+   Degrees**
+   (`universal_twoSided_cremona_master_jacobian_identity`,
+   `not_isPlanarKellerPair_of_even_jacobianValuation_arbitrary_twoSided_cremona`,
+   `exists_aeval_primitive_eq_gamma_sq_of_irreducible_dvd_biFibered`,
+   `not_isPlanarKellerPair_of_biFiberedWithAut_arbitrary_twoSided_cremona`,
+   `not_isPlanarKellerPair_of_biFibered_arbitrary_twoSided_cremona`,
+   `not_isPlanarKellerPair_of_gammaDeJonquieresAffineWithAut_arbitrary_postCremona`,
+   `nonFiberedTransverseB2Cremona_witness`,
+   `speyerThreeStageShiftedPoleCremona_witness` in `BiFiberedAndParityExclusion.lean`):
+   - **Universal Master Jacobian Identity & Non-Fibered Jacobian Parity Exclusion**: For **every**
+     non-collinear polynomial curve $(p, q)$ of **any** degree, **every** nonzero tangent-parallel
+     velocity $(u, v)$, and **every** pair $\varphi, \Psi \in \mathrm{Cr}_2(K)$ (**with zero center
+     or fiberedness assumptions**), writing $\varphi^{-1} = (A_x / D, A_y / D)$ and
+     $\Psi = (P_1 / Q, P_2 / Q)$ yields the exact cleared polynomial identity
+     $D^3 \cdot (\mathrm{numJac}(Q, P_1, P_2))(T_1, T_2) \cdot \gamma(u v' - v u')(w) =
+     \kappa \cdot Q(T_1, T_2)^3 \cdot \mathrm{numJac}(D, A_x, A_y)$ with
+     $\mathrm{numJac}(D, A_x, A_y) \neq 0$ (`numJac_ne_zero_of_cremona`). Since
+     $(\mathrm{numJac}(Q, P_1, P_2))(T_1, T_2) / Q(T_1, T_2)^3 \in K(T_1, T_2)^\times$ has **even**
+     $\gamma$-valuation while $\nu_\gamma(\gamma(u v' - v u')) = 1$, **every** $\Phi \in
+     \mathrm{Cr}_2(K)$ whose rational Jacobian order
+     $\nu_\gamma(\mathrm{numJac}(D, A_x, A_y)) - 3 \nu_\gamma(D)$ along $\{\gamma = 0\}$ is **even**
+     is unconditionally excluded against **all** $\Psi \in \mathrm{Cr}_2(K)$ — including genuinely
+     **non-fibered transverse infinite-center Case B2** maps such as
+     $(\gamma, w) \mapsto ((w + \gamma + 1)/\gamma,\, \gamma^2/(w + \gamma + 1)^3)$ where
+     $D = \gamma (w + \gamma + 1)^3$ contains the transverse line $w + \gamma + 1 = 0$
+     (`nonFiberedTransverseB2Cremona_witness`).
+   - **Bi-Fibered / Grid-Supported Shifted-Pole & Affine $\gamma$-De Jonquières Exclusions**: For
+     primitive velocities ($\gcd(u, v) = 1$, which includes Speyer's canonical velocity $(p', q')$
+     on every smooth / immersed curve), any irreducible $Q_0 \in \overline{K}[U, V]$ whose sweep
+     pullback divides $f_1(\gamma) f_2(w)$ ($f_1, f_2 \neq 0$, allowing arbitrary nonzero shifted
+     horizontal poles $\gamma = \beta_i \neq 0$ as well as vertical poles $w = \alpha_j$) forces
+     $(p, q)$ to be an affine parabola with $\gamma^2 \in \overline{K}[T_1, T_2]$
+     (`exists_aeval_primitive_eq_gamma_sq_of_irreducible_dvd_biFibered`), contradicting Wang's
+     quadratic radical closure under any Keller pair. Consequently, **every** bi-fibered
+     $\Phi \in \mathrm{Cr}_2(K)$ ($D = f_1(\gamma) f_2(w)$, $\mathrm{numJac}(D, A_x, A_y) =
+     g_1(\gamma) g_2(w)$) and **every** affine $\gamma$-ruling de Jonquières Cremona map
+     $(x, y) \mapsto (r_1(\gamma)/r_2(\gamma),\, (a(\gamma) w + b(\gamma))/e(\gamma))$
+     (pre-composed with any $\Theta \in \mathrm{Aut}(\mathbb{A}^2_K)$ and post-composed with **any**
+     $\Psi \in \mathrm{Cr}_2(K)$) is unconditionally excluded — including Speyer's 3-stage
+     $\text{monomial} \circ \text{translation} \circ \text{monomial}$ shifted-pole map
+     $(x, y) \mapsto (x + 1, (x + 1)(x y + 1))$ with inverse
+     $(\gamma - 1, (w - \gamma)/(\gamma(\gamma - 1)))$, $D = \gamma(\gamma - 1)$,
+     $\nu_\varphi(y) = -1 < 0$, and **odd** Jacobian order $-1$
+     (`speyerThreeStageShiftedPoleCremona_witness`, proving strict non-overlap with both Result 2
+     and the parity exclusion above).
+
+2. **Double-Infinity Exclusions for Fibered, Invertible Laurent Monomial (`GL₂(ℤ)`), and
    Ruling-Preserving de Jonquières (`Jonq_w(K)`) Pre-Cremona Maps (with Arbitrary
    $\Theta \in \mathrm{Aut}(\mathbb{A}^2_K)$) $\times$ Arbitrary-Depth Post-Cremona
    ($\Psi \in \mathrm{Cr}_2(K)$) Across All Curves of All Degrees**
@@ -109,9 +157,9 @@ without requiring algebraic closure) across 6 modules (10,679 lines of Lean 4) w
    parabolas); under any hypothetical Keller pair, Wang's quadratic radical closure
    (`sq_mem_kellerSubfield_imp_mem`) forces $\gamma d(w) \in K(T_1, T_2)$, contradicting
    $\nu_\gamma(\gamma d(w)) = 1 \notin 2\mathbb{Z}$ (`isUnit_of_aeval_primitive_dvd_under_keller`).
-   Hence $\Psi \in \mathrm{Aut}(\mathbb{A}^2_L)$, reducing directly to Result 2!
+   Hence $\Psi \in \mathrm{Aut}(\mathbb{A}^2_L)$, reducing directly to Result 3!
 
-2. **Unconditional Arbitrary-Depth Pre-Cremona (Including 100% of Infinite-Center Case B2) $\times$
+3. **Unconditional Arbitrary-Depth Pre-Cremona (Including 100% of Infinite-Center Case B2) $\times$
    Arbitrary-Depth Post-Automorphism Exclusion for All Curves of All Degrees**
    (`not_isPlanarKellerPair_of_rational_sweep`,
    `not_isPlanarKellerPair_of_arbitrary_preCremona_postAutomorphism`,
@@ -124,7 +172,7 @@ without requiring algebraic closure) across 6 modules (10,679 lines of Lean 4) w
    substitution $(\Gamma, W) \in K(x, y)^2$), and **every** arbitrary-depth polynomial automorphism
    $\Psi \in \mathrm{Aut}(\mathbb{A}^2_K)$, $(F_1, F_2)$ is **never** a planar Keller pair.
 
-3. **Direct Two-Sided Arbitrary-Depth Cremona Exclusion ($\Phi, \Psi \in \mathrm{Cr}_2(K)$, Zero
+4. **Direct Two-Sided Arbitrary-Depth Cremona Exclusion ($\Phi, \Psi \in \mathrm{Cr}_2(K)$, Zero
    Center or Fiberedness Assumption) for All Non-Collinear Conic / Quadratic Curves
    ($\deg p \le 2, \deg q \le 2$)**
    (`not_isPlanarKellerPair_of_conic_arbitrary_twoSided_cremona`,
@@ -139,9 +187,9 @@ without requiring algebraic closure) across 6 modules (10,679 lines of Lean 4) w
    $[K(x, y) : K(F_1, F_2)] \le 2$ and contradicting $[K(x, y) : K(F_1, F_2)] \ge 3$. By contrast,
    higher-degree rectifiable curves with $\deg p = 1$ and $\deg q \ge 3$ — such as
    $(p, q) = (w, w^3)$, where $q' p - p' q = 2 w^3$ gives generic fiber degree $3$ — are **not**
-   quadratic extensions; they are covered by Results 1, 2, and 4.
+   quadratic extensions; they are covered by Results 1, 2, 3, and 5.
 
-4. **Unified Finite-Center Arbitrary-Depth Pre-Cremona $\times$ Arbitrary-Depth Post-Cremona
+5. **Unified Finite-Center Arbitrary-Depth Pre-Cremona $\times$ Arbitrary-Depth Post-Cremona
    Exclusion for All Curves of All Degrees**
    (`not_isPlanarKellerPair_of_finiteCenter_arbitrary_twoSided_cremona` in
    `InfiniteCenterExclusion.lean`; `not_isPlanarKellerPair_of_finiteCenter_cremona`,
@@ -153,17 +201,18 @@ without requiring algebraic closure) across 6 modules (10,679 lines of Lean 4) w
    point blow-ups Case B1), and **every** arbitrary-depth $\Psi \in \mathrm{Cr}_2(K)$ (or rational
    post-composition), $(F_1, F_2)$ is **never** a planar Keller pair.
 
-5. **Unconditional Finite Two-Sided Cremona Degree Sandwich, Cleared Rational Chain Rule, Base
+6. **Unconditional Finite Two-Sided Cremona Degree Sandwich, Cleared Rational Chain Rule, Base
    Change, and Foundational Planar Jacobian Theorems**
    (`KellerFullness.lean`, `WangQuadratic.lean`, `TangentSweepValuation.lean`,
    `ArbitraryCremonaExclusion.lean`, `InfiniteCenterExclusion.lean`,
-   `DoubleInfinityExclusion.lean`):
+   `DoubleInfinityExclusion.lean`, `BiFiberedAndParityExclusion.lean`):
    - **Finite Two-Sided Cremona Degree Sandwich** (`arbitrary_twoSided_cremona_exact_finrank_bounds`:
      $3 \le [K(x, y) : K(F_1, F_2)] \le \deg(v p - u q)$ across all $\Phi, \Psi \in \mathrm{Cr}_2(K)$)
      and **Subalgebra Rigidity** ($\varphi(K(T_1, T_2)) \cap K[x, y] = K[F_1, F_2]$).
    - **Canonical Base-Change of 2D Cremona Maps** (`baseChangeCremona`: $\mathrm{Cr}_2(K) \to
      \mathrm{Cr}_2(L)$ for any field embedding $K \hookrightarrow L$) and **Cleared-Denominator
-     Rational Jacobian Chain Rule** (`cleared_jacobianBracket_aeval_div`).
+     Rational-Output Jacobian Chain Rules** (`cleared_jacobianBracket_aeval_div`,
+     `cleared_numJac_aeval_div_eq_div`).
    - **Planar Keller Algebraic Fullness & Keller's 1939 Birational Theorem**
      (`planar_keller_algebraic_fullness`, `keller_birational_theorem_1939` — Keller, *Monatsh. Math.
      Phys.* 47 (1939), 299–306) and **Wang's 1980 Quadratic Planar Jacobian Theorem**
@@ -172,31 +221,35 @@ without requiring algebraic closure) across 6 modules (10,679 lines of Lean 4) w
      7 (1982), 287–330).
    - **Universal Even Ramification Valuation Theorem** (`even_gammaValuation_of_mem_sweepSubfield`:
      $\nu_\gamma(K(T_1, T_2)^\times) \subseteq 2\mathbb{Z}$ while $\nu_\gamma(\gamma) = 1$).
-   - **Explicit Non-Vacuity Witnesses**: `wronskian_parabola_ne_zero`,
-     `wronskian_cuspidal_cubic_ne_zero`, `originBlowupCremona_finiteCenter_witness` (Case B1 point
-     blow-up), `infiniteCenterCremona_caseB2_witness` (Case B2 with $\nu_\varphi(y) = -1 < 0$),
-     `positiveDiscrepancyB2Cremona_caseB2_witness` (positive-discrepancy Case B2 Laurent monomial
-     blow-up with $\nu_\varphi(x) = -1 < 0, \nu_\varphi(y) = 3, \nu_\varphi(x) + \nu_\varphi(y) =
-     +2 > 0$), and `nonMonomialDeJonquieresB2Cremona_witness` (non-monomial Case B2 de Jonquières
-     map $(\gamma, w) \mapsto ((w^2 \gamma + 1)/\gamma, w)$).
+   - **Explicit Non-Vacuity & Separation Witnesses**: `wronskian_parabola_ne_zero`,
+     `wronskian_cuspidal_cubic_ne_zero`, `originBlowupCremona_finiteCenter_witness`,
+     `infiniteCenterCremona_caseB2_witness`, `positiveDiscrepancyB2Cremona_caseB2_witness`,
+     `nonMonomialDeJonquieresB2Cremona_witness`, `nonFiberedTransverseB2Cremona_witness`
+     (non-fibered transverse Case B2 map with even Jacobian order), and
+     `speyerThreeStageShiftedPoleCremona_witness` (Speyer 3-stage shifted-pole Case B2 map with
+     $D = \gamma(\gamma - 1)$ and odd Jacobian order $-1$).
 
 ## Remaining Open Frontier
 
-The sole remaining open subcase of two-sided $F = \Psi \circ T \circ \Phi$
-($\Phi, \Psi \in \mathrm{Cr}_2(K)$) is when **all four** of the following hold simultaneously:
+The remaining open subcase of two-sided $F = \Psi \circ T \circ \Phi$
+($\Phi, \Psi \in \mathrm{Cr}_2(K)$) is narrowed to when **all five** of the following hold
+simultaneously:
 1. $\deg(v p - u q) \ge 3$ (curves of degree $\ge 3$, such as $(w, w^3)$ or $(w^2, w^3)$),
 2. $\Phi \in \mathrm{Cr}_2(K) \setminus \mathrm{Aut}(\mathbb{A}^2_K)$ has **infinite center
    (Case B2: $\min(\nu_\varphi(x), \nu_\varphi(y)) < 0$)**,
-3. $\Phi$ is **non-fibered modulo $\mathrm{Aut}(\mathbb{A}^2_K)$** — i.e., outside
-   $\mathrm{GL}_2(\mathbb{Z}) \circ \mathrm{Aut}(\mathbb{A}^2_K)$ and
-   $\mathrm{Jonq}_w(K) \circ \mathrm{Aut}(\mathbb{A}^2_K)$, so that its inverse
-   $(x_0, y_0) = (A_x / D, A_y / D)$ has pole divisor $D$ or cleared Jacobian numerator
-   $\mathrm{numJac}(D, A_x, A_y)$ containing irreducible factors transverse to $\{\gamma = 0\}$ and
-   the $w$-ruling (for instance, multi-stage alternating non-ruling Cremona words such as
-   $(\gamma / T_1(\gamma, w),\, w T_1(\gamma, w) / \gamma)$), and
-4. $\Psi \in \mathrm{Cr}_2(K) \setminus \mathrm{Aut}(\mathbb{A}^2_K)$ is simultaneously a
-   **non-automorphism** birational map whose denominator divisors cancel against those transverse
-   non-fibered components.
+3. $\Phi$ has **odd rational Jacobian order**
+   $\nu_\gamma(\mathrm{numJac}(D, A_x, A_y)) - 3 \nu_\gamma(D) \in 2\mathbb{Z} + 1$ along
+   $\{\gamma = 0\}$,
+4. $\Phi$ is **non-bi-fibered / transverse modulo $\mathrm{Aut}(\mathbb{A}^2_K)$** — i.e., outside
+   $\mathrm{GL}_2(\mathbb{Z}) \circ \mathrm{Aut}(\mathbb{A}^2_K)$,
+   $\mathrm{Jonq}_w(K) \circ \mathrm{Aut}(\mathbb{A}^2_K)$,
+   $\mathrm{Jonq}_\gamma^{\mathrm{aff}}(K) \circ \mathrm{Aut}(\mathbb{A}^2_K)$ (for primitive
+   velocities), and all bi-fibered grid-supported Cremona maps $D = f_1(\gamma) f_2(w),
+   \mathrm{numJac} = g_1(\gamma) g_2(w)$, so that $(x_0, y_0) = (A_x / D, A_y / D)$ has pole or
+   Jacobian components genuinely transverse to both $\{\gamma = c\}$ and $\{w = c\}$, and
+5. $\Psi \in \mathrm{Cr}_2(K) \setminus \mathrm{Aut}(\mathbb{A}^2_K)$ is simultaneously a
+   **non-automorphism** birational map whose poles cancel against those transverse components (for
+   example, multi-punctured rational pencils on $\mathbb{A}^2$ with $\ge 3$ punctures).
 
 ## Module Architecture
 
@@ -229,3 +282,15 @@ The sole remaining open subcase of two-sided $F = \Psi \circ T \circ \Phi$
   (with arbitrary $\Theta \in \mathrm{Aut}(\mathbb{A}^2_K)$) composed with arbitrary-depth
   $\Psi \in \mathrm{Cr}_2(K)$, and non-vacuity witnesses `positiveDiscrepancyB2Cremona_caseB2_witness`
   and `nonMonomialDeJonquieresB2Cremona_witness`.
+* `BiFiberedAndParityExclusion.lean` — Cleared rational-output `numJac` chain rule
+  (`cleared_numJac_aeval_div_eq_div`), universal Cremona Jacobian non-vanishing
+  (`numJac_ne_zero_of_cremona`), Universal Two-Sided Cremona Master Jacobian Identity
+  (`universal_twoSided_cremona_master_jacobian_identity`), universal Jacobian parity exclusion
+  covering genuinely non-fibered transverse Case B2 maps
+  (`not_isPlanarKellerPair_of_even_jacobianValuation_arbitrary_twoSided_cremona`,
+  `nonFiberedTransverseB2Cremona_witness`), bi-fibered / shifted-pole divisor classification
+  (`exists_aeval_primitive_eq_gamma_sq_of_irreducible_dvd_biFibered`), and unconditional exclusions
+  for all bi-fibered and affine $\gamma$-ruling de Jonquières pre-Cremona maps including Speyer's
+  3-stage shifted-pole family (`not_isPlanarKellerPair_of_biFiberedWithAut_arbitrary_twoSided_cremona`,
+  `not_isPlanarKellerPair_of_gammaDeJonquieresAffineWithAut_arbitrary_postCremona`,
+  `speyerThreeStageShiftedPoleCremona_witness`).
