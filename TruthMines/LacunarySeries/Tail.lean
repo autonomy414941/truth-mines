@@ -30,7 +30,8 @@ structure Geometric (u : ℕ → ℕ) (z : ℕ → ℂ) (b : ℝ) : Prop where
   pos : 0 < b
   bound : ∀ᶠ n in atTop, ‖z n‖ ≤ exp (-b * u n)
 
-theorem Small.geometric_at (σ : K →+* ℂ) (hc : Small u c) (hu : Hadamard u ρ)
+theorem Small.geometric_at_of_eventually (σ : K →+* ℂ) (hc : Small u c)
+    (hu : ∀ᶠ n in atTop, 0 < u n)
     {z : ℂ} (hn : 0 < ‖z‖) (h : ‖z‖ < 1) :
     ∃ b : ℝ, Geometric u (fun n => σ (c n) * z ^ u n) b := by
   let S : Marks K := ⟨∅⟩
@@ -40,19 +41,24 @@ theorem Small.geometric_at (σ : K →+* ℂ) (hc : Small u c) (hu : Hadamard u 
   have hb : 0 < b := half_pos (neg_pos.mpr (log_neg hn h))
   refine ⟨b, hb, ?_⟩
   filter_upwards [(show Tendsto _ _ _ from hc).eventually_lt_const
-    (mul_pos hw hb)] with n he
+    (mul_pos hw hb), hu] with n he hu
   rw [norm_mul, norm_pow]
   by_cases hz : σ (c n) = 0
   · rw [hz, norm_zero, zero_mul]
     exact (exp_pos _).le
   have hl := (vector_le_height (c n) v).trans_lt
-    ((div_lt_iff₀ (Nat.cast_pos.mpr (hu.pos n))).mp he)
+    ((div_lt_iff₀ (Nat.cast_pos.mpr hu)).mp he)
   rw [mul_assoc] at hl
   have hl' : log ‖σ (c n)‖ < b * u n := (mul_lt_mul_iff_right₀ hw).mp hl
   rw [← log_le_iff_le_exp (mul_pos (norm_pos_iff.mpr hz) (pow_pos hn _)),
     log_mul (norm_pos_iff.mpr hz).ne' (pow_pos hn _).ne', log_pow]
   unfold b at *
   linarith
+
+theorem Small.geometric_at (σ : K →+* ℂ) (hc : Small u c) (hu : Hadamard u ρ)
+    {z : ℂ} (hn : 0 < ‖z‖) (h : ‖z‖ < 1) :
+    ∃ b : ℝ, Geometric u (fun n => σ (c n) * z ^ u n) b :=
+  hc.geometric_at_of_eventually σ (.of_forall hu.pos) hn h
 
 theorem Small.geometric (hc : Small u c) (hu : Hadamard u ρ) (hα : α ≠ 0)
     (h : ‖σ α‖ < 1) :
