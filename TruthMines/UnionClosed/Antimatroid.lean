@@ -638,22 +638,126 @@ theorem boundarySurplus_liftAvoid_eq [IsAntimatroid 𝒜] {t : α}
   rw [hsum_int]
   omega
 
-/-- Inductive half-size transfer along `t`-deletion: if `J₀` satisfies the boundary-cover
-criterion in `antimatroidAvoid 𝒜 t` and the `t`-containing fiber above `liftAvoid J₀` has
-nonnegative net removable surplus, then `2 * |↑(liftAvoid J₀)| ≤ |𝒜|`. -/
-theorem two_mul_card_upperFilter_liftAvoid_le [IsAntimatroid 𝒜] {t : α}
+/-- Inductive half-size transfer along `t`-deletion with net surplus cancellation: if the base
+boundary surplus `|∂(↑J₀)| - |↑J₀|` in `antimatroidAvoid 𝒜 t` offsets any `t`-fiber deficit so
+that the total net surplus in `𝒜` is nonnegative, then `2 * |↑(liftAvoid J₀)| ≤ |𝒜|`. -/
+theorem two_mul_card_upperFilter_liftAvoid_le_of_nonneg_net_surplus [IsAntimatroid 𝒜] {t : α}
     (J₀ : AntimatroidLattice (antimatroidAvoid 𝒜 t))
-    (hbase : (upperFilter J₀).card ≤ (boundaryCovers J₀).card)
-    (hfiber :
-      ((upperFilter (liftAvoid J₀)).filter (fun X => t ∈ X.val)).card ≤
-        ∑ X ∈ (upperFilter (liftAvoid J₀)).filter (fun X => t ∈ X.val),
-          (removableElems 𝒜 X.val ∩ J₀.val).card) :
+    (hnet :
+      (0 : ℤ) ≤
+        (((boundaryCovers J₀).card : ℤ) - ((upperFilter J₀).card : ℤ)) +
+          ∑ X ∈ (upperFilter (liftAvoid J₀)).filter (fun X => t ∈ X.val),
+            (((removableElems 𝒜 X.val ∩ J₀.val).card : ℤ) - 1)) :
     2 * (upperFilter (liftAvoid J₀)).card ≤ 𝒜.card := by
+  have hsurp := boundarySurplus_liftAvoid_eq J₀
+  have hbd_int : (0 : ℤ) ≤
+      ((boundaryCovers (liftAvoid J₀)).card : ℤ) - ((upperFilter (liftAvoid J₀)).card : ℤ) := by
+    rw [hsurp]
+    exact hnet
   have hbd : (upperFilter (liftAvoid J₀)).card ≤ (boundaryCovers (liftAvoid J₀)).card := by
-    rw [card_upperFilter_liftAvoid_eq J₀, card_boundaryCovers_liftAvoid_eq J₀]
     omega
   have hle := two_mul_card_upperFilter_le_of_le_boundaryCovers hbd
   rwa [card_antimatroidLattice] at hle
+
+/-- **Exact Deletion-Filter Boundary Identity**:
+By union closure with `J`, `|∂(↑J)|` equals the sum over `e ∈ J` of the number of feasible sets
+`Y ∈ 𝒜` containing `J \ {e}` and avoiding `e` (eliminating `removableElems` completely). -/
+theorem card_boundaryCovers_antimatroid_eq_sum_erase [h𝒜 : IsAntimatroid 𝒜]
+    (J : AntimatroidLattice 𝒜) :
+    (boundaryCovers J).card =
+      ∑ e ∈ J.val, (𝒜.filter (fun Y => J.val.erase e ⊆ Y ∧ e ∉ Y)).card := by
+  rw [card_boundaryCovers_antimatroid_eq_sum J]
+  have hinter :
+      ∀ X ∈ upperFilter J,
+        (removableElems 𝒜 X.val ∩ J.val).card =
+          ∑ e ∈ J.val, if e ∈ removableElems 𝒜 X.val then (1 : ℕ) else 0 := by
+    intro X _
+    rw [Finset.inter_comm, ← Finset.filter_mem_eq_inter, card_filter_eq_sum_ite]
+  rw [Finset.sum_congr rfl hinter, Finset.sum_comm]
+  refine Finset.sum_congr rfl ?_
+  intro e heJ
+  rw [← card_filter_eq_sum_ite]
+  let L_e : Finset (AntimatroidLattice 𝒜) :=
+    (upperFilter J).filter (fun X => e ∈ removableElems 𝒜 X.val)
+  let R_e : Finset (Finset α) :=
+    𝒜.filter (fun Y => J.val.erase e ⊆ Y ∧ e ∉ Y)
+  change L_e.card = R_e.card
+  let g : AntimatroidLattice 𝒜 → Finset α := fun X => X.val.erase e
+  have hg_inj : Set.InjOn g (L_e : Set (AntimatroidLattice 𝒜)) := by
+    intro X₁ hX₁ X₂ hX₂ heq
+    rw [Finset.mem_coe] at hX₁ hX₂
+    have heX₁ : e ∈ X₁.val := (mem_upperFilter.mp (Finset.mem_filter.mp hX₁).1) heJ
+    have heX₂ : e ∈ X₂.val := (mem_upperFilter.mp (Finset.mem_filter.mp hX₂).1) heJ
+    apply AntimatroidLattice.ext
+    rw [← Finset.insert_erase heX₁, ← Finset.insert_erase heX₂]
+    exact congrArg (insert e) heq
+  have hg_img : L_e.image g = R_e := by
+    ext Y
+    simp only [g, L_e, R_e, Finset.mem_image, Finset.mem_filter, mem_upperFilter,
+      antimatroid_le_iff, removableElems]
+    constructor
+    · rintro ⟨X, ⟨hJX, _, herase⟩, rfl⟩
+      exact ⟨herase, Finset.erase_subset_erase e hJX, Finset.notMem_erase e X.val⟩
+    · rintro ⟨hY𝒜, hsub, henotY⟩
+      have hunion_eq : Y ∪ J.val = insert e Y := by
+        ext u
+        simp only [Finset.mem_union, Finset.mem_insert]
+        constructor
+        · rintro (huY | huJ)
+          · exact Or.inr huY
+          · by_cases hue : u = e
+            · exact Or.inl hue
+            · exact Or.inr (hsub (Finset.mem_erase.mpr ⟨hue, huJ⟩))
+        · rintro (rfl | huY)
+          · exact Or.inr heJ
+          · exact Or.inl huY
+      let X : AntimatroidLattice 𝒜 := ⟨Y ∪ J.val, h𝒜.union_mem hY𝒜 J.property⟩
+      have hX_erase : X.val.erase e = Y := by
+        change (Y ∪ J.val).erase e = Y
+        rw [hunion_eq, Finset.erase_insert henotY]
+      refine ⟨X, ⟨Finset.subset_union_right, Finset.subset_union_right heJ, ?_⟩, hX_erase⟩
+      rw [hX_erase]
+      exact hY𝒜
+  rw [← hg_img, Finset.card_image_of_injOn hg_inj]
+
+/-- Pure principal-filter form of the antimatroid boundary-cover count:
+`|∂(↑J)| + |J| * |↑J| = ∑_{e ∈ J} |{Z ∈ 𝒜 : J \ {e} ⊆ Z}|`. -/
+theorem card_boundaryCovers_add_mul_upperFilter_eq_sum_erase [IsAntimatroid 𝒜]
+    (J : AntimatroidLattice 𝒜) :
+    (boundaryCovers J).card + J.val.card * (upperFilter J).card =
+      ∑ e ∈ J.val, (𝒜.filter (fun Z => J.val.erase e ⊆ Z)).card := by
+  rw [card_boundaryCovers_antimatroid_eq_sum_erase J]
+  have hmul : J.val.card * (upperFilter J).card = ∑ _e ∈ J.val, (upperFilter J).card := by
+    simp
+  rw [hmul, ← Finset.sum_add_distrib]
+  refine Finset.sum_congr rfl ?_
+  intro e heJ
+  have hsplit :=
+    Finset.card_filter_add_card_filter_not
+      (s := 𝒜.filter (fun Z => J.val.erase e ⊆ Z))
+      (p := fun Z : Finset α => e ∉ Z)
+  rw [← hsplit]
+  congr 1
+  · congr 1
+    ext Z
+    simp only [Finset.mem_filter]
+    tauto
+  · let h : AntimatroidLattice 𝒜 → Finset α := fun X => X.val
+    have hh_inj : Function.Injective h := fun A B heq => AntimatroidLattice.ext heq
+    have hh_img :
+        (upperFilter J).image h =
+          (𝒜.filter (fun Z => J.val.erase e ⊆ Z)).filter (fun Z => ¬ e ∉ Z) := by
+      ext Z
+      simp only [h, Finset.mem_image, mem_upperFilter, antimatroid_le_iff, Finset.mem_filter,
+        Classical.not_not]
+      constructor
+      · rintro ⟨X, hJX, rfl⟩
+        exact ⟨⟨X.property, Finset.Subset.trans (Finset.erase_subset e J.val) hJX⟩, hJX heJ⟩
+      · rintro ⟨⟨hZ𝒜, hsub⟩, heZ⟩
+        refine ⟨⟨Z, hZ𝒜⟩, ?_, rfl⟩
+        rw [← Finset.insert_erase heJ]
+        exact Finset.insert_subset_iff.mpr ⟨heZ, hsub⟩
+    rw [← Finset.card_image_of_injective (upperFilter J) hh_inj, hh_img]
 
 end ElementAvoidanceInduction
 

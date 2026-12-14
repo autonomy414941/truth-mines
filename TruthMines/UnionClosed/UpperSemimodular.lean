@@ -10,32 +10,39 @@ formulation of Frankl's union-closed sets conjecture (`∃ j ∈ J(L), 2 * |↑j
 long-standing open problem (Poonen 1992; Reinhold 2000; Czédli–Schmidt 2008; Bruhn–Schaudt 2015;
 Joshi–Waphare 2019).
 
-Classical arguments based on Joshi–Waphare's global predecessor join
-`1' = ⋁ {q_* : q ∈ J(L)}` (Joshi–Waphare 2019, Lemma 2.2, used to settle `|J(L) \ A(L)| ≤ 3`)
-fail whenever `1' = ⊤`, which already occurs in non-planar upper semimodular (and antimatroid)
-lattices of breadth `≥ 3` with only two maximal non-atom join-irreducibles (`|J(L) \ A(L)| ≥ 4`;
-see `CrossGate-19` in `certificates/frankl-union-closed`).
+Classical arguments based on the Abe–Nakano–Reinhold pointwise cover-complement set `D(L)` or
+Joshi–Waphare's predecessor-join criteria (Joshi–Waphare 2019, Theorem 1.3 and Lemma 2.2) fail
+completely when `J(L) ∩ D(L) = ∅` and `1' = ⋁_{q ∈ J(L)} q_* = ⊤` (as in the 109-element
+`ℤ₃`-symmetric antimatroid `Z3-109`; see `certificates/frankl-union-closed`).
 
 This module establishes:
-1. **Universal Maximal-Avoider Obstruction Theorem (`obstruction_of_maximal_avoider`)**:
-   In any finite upper semimodular lattice `L`, for *any* `j, x : L` with `j ≤ x` such that `x`
-   has no `j`-avoiding lower cover (`∀ w ⋖ x, j ≤ w`) and *any* maximal element `y` of
-   `{z ≤ x : ¬ j ≤ z}`, one has `y ⋖ y ⊔ j < x` and there exists a **non-atom** join-irreducible
-   obstruction `q ∈ J(L) \ A(L)` satisfying `q ≤ x`, `¬ q ≤ y ⊔ j`, `lowerPred q ≤ y ⊔ j`,
+1. **Universal Maximal-Avoider Obstruction Theorem (`obstruction_of_maximal_avoider` /
+   `obstruction_of_maximal_avoider_of_sup_lt`)**:
+   In any finite upper semimodular lattice `L`, for *any* `j ≤ x` and *any* maximal element `y` of
+   `{z ≤ x : ¬ j ≤ z}`, one has `y ⋖ y ⊔ j ≤ x`; whenever `y ⊔ j < x` (in particular whenever `x`
+   has no `j`-avoiding lower cover), there exists a **non-atom** join-irreducible obstruction
+   `q ∈ J(L) \ A(L)` satisfying `q ≤ x`, `¬ q ≤ y ⊔ j`, `lowerPred q ≤ y ⊔ j`,
    `¬ lowerPred q ≤ y`, and `y ⊔ lowerPred q = y ⊔ j`.
-2. **Localized Predecessor-Join Criterion (`exists_covBy_not_le_or_le_sup_lowerPred`)**:
-   Either `x` covers a `j`-avoiding element `y ⋖ x`, or
-   `j ≤ ⋁ {lowerPred q : q ∈ J(L) \ A(L), q ≤ x, ¬ q ≤ j}`,
-   strictly sharpening Joshi–Waphare's global `1'` bound by excluding all `q ≤ j` (including `j`
-   itself) and restricting to `q ≤ x`.
-3. **Exact `1/2` Resolution for Upper Semimodular Lattices with At Most Two Maximal Non-Atom
-   Join-Irreducibles (`exists_supIrred_two_mul_card_upperFilter_le_of_card_maxNonAtoms_le_two`)**
-   and its **Width-`≤ 2` / Two-Chain Non-Atom Corollaries**:
-   Whenever `|\max(J(L) \ A(L))| ≤ 2` (in particular whenever `J(L) \ A(L)` has Dilworth width
-   `≤ 2`, i.e., contains no 3-element antichain or is covered by two chains, with `|J(L) \ A(L)|`,
-   interior poset width, and lattice breadth completely unbounded), *every* maximal element of
-   `J(L) \ A(L)` belongs to `D(L)` and satisfies `2 * |↑m| ≤ |L|`. This threshold is sharp at
-   `|\max(J(L) \ A(L))| = 3` (`Blowup-28`, where a maximal non-atom has `|↑m| / |L| = 17/28 > 1/2`).
+2. **Universal Surplus-Before-Deficit & Beyond-`D(L)` Exact `1/2` Theorems
+   (`exists_mem_surplusUpperFilter_lt_of_mem_deficitUpperFilter`,
+   `two_mul_card_upperFilter_le_of_maximal_supIrred_of_card_deficit_le_one`,
+   `two_mul_card_upperFilter_le_of_min_upperFilter_of_card_deficit_le_one`)**:
+   For *every* maximal join-irreducible `j ∈ max(J(L))` (including every minimum-filter
+   join-irreducible `j* ∈ argmin_{q ∈ J(L)} |↑q|`) and *every* deficit element
+   `x ∈ deficitUpperFilter j` (where `D(L)` fails at `x`), strong-induction descent produces a
+   strictly smaller element `s ∈ [j, x)` with **at least two** distinct `j`-avoiding lower covers
+   (`s ∈ surplusUpperFilter j`). Consequently, every maximal (or minimum-filter) join-irreducible
+   with at most one deficit element satisfies `|↑j| ≤ |∂(↑j)|` and `2 * |↑j| ≤ |L|` unconditionally—
+   certifying lattices such as `Z3-109` where `J(L) ∩ D(L) = ∅` and `1' = ⊤`.
+3. **Self-Excluding Predecessor-Join Criterion (`exists_covBy_not_le_or_le_sup_lowerPred`) &
+   Universal `D(L)` Membership for `|max(J(L) \ A(L))| ≤ 2`
+   (`mem_dl_and_two_mul_card_upperFilter_le_of_card_maxNonAtoms_le_two`)**:
+   Refines Joshi–Waphare's `x`-localized Lemma 2.2 by additionally excluding all `q ≤ j` (including
+   `j` itself), proving that when `|max(J(L) \ A(L))| ≤ 2`, *every* maximal non-atom belongs to
+   `D(L)` and satisfies `2 * |↑m| ≤ |L|` (strengthening the existential bound obtainable from
+   Joshi–Waphare Theorem 1.3(A) + Lemma 2.2 to a universal `D(L)` bound across `max(J(L) \ A(L))`,
+   sharp at `|max(J(L) \ A(L))| = 3` for both `D(L)` membership and `2 * |↑m| ≤ |L|` via
+   `ChainBlowup-28`).
 -/
 
 set_option autoImplicit false
@@ -171,21 +178,14 @@ private lemma downCard_lt_of_lt {y z : L} (hlt : y < z) :
     rw [← heq, Finset.mem_filter] at hzm
     exact not_le_of_gt hlt hzm.2
 
-/-- **Universal Maximal-Avoider Obstruction Theorem**:
-In a finite upper semimodular lattice `L`, let `j ≤ x` be elements such that `x` has no
-`j`-avoiding lower cover (`∀ w ⋖ x, j ≤ w`), and let `y` be *any* maximal element of
-`{z ≤ x : ¬ j ≤ z}`. Then `y ⋖ y ⊔ j < x`, and there exists a non-atom join-irreducible
-obstruction `q ∈ J(L) \ A(L)` satisfying `q ≤ x`, `¬ q ≤ y ⊔ j`, `lowerPred q ≤ y ⊔ j`,
-`¬ lowerPred q ≤ y`, and `y ⊔ lowerPred q = y ⊔ j`. -/
-theorem obstruction_of_maximal_avoider
+/-- **Maximal-Avoider Covering Lemma**:
+In a finite upper semimodular lattice `L`, if `j ≤ x` and `y` is *any* maximal element of
+`{z ≤ x : ¬ j ≤ z}`, then `y ⋖ y ⊔ j`. -/
+theorem covBy_sup_of_maximal_avoider
     (husm : IsUpperSemimodular L) {j x y : L}
-    (hjx : j ≤ x) (hno_cov : ∀ w : L, w ⋖ x → j ≤ w)
-    (hyx : y ≤ x) (hjy : ¬ j ≤ y)
+    (hjx : j ≤ x) (hyx : y ≤ x) (hjy : ¬ j ≤ y)
     (hymax : ∀ z : L, y < z → z ≤ x → j ≤ z) :
-    y ⋖ y ⊔ j ∧ y ⊔ j < x ∧
-      ∃ q : L,
-        SupIrred q ∧ ¬ IsAtom q ∧ q ≤ x ∧ ¬ q ≤ y ⊔ j ∧
-          lowerPred q ≤ y ⊔ j ∧ ¬ lowerPred q ≤ y ∧ y ⊔ lowerPred q = y ⊔ j := by
+    y ⋖ y ⊔ j := by
   let U : Finset L := (supIrredFinset L).filter (fun u => u ≤ j ∧ ¬ u ≤ y)
   have hU_ne : U.Nonempty := by
     by_contra hemp
@@ -232,11 +232,23 @@ theorem obstruction_of_maximal_avoider
   have hyu_eq_yj : y ⊔ u = y ⊔ j :=
     le_antisymm (sup_le le_sup_left (le_trans hu_props.2.1 le_sup_right))
       (sup_le le_sup_left hj_le_yu)
-  have hy_cov_yj : y ⋖ y ⊔ j := hyu_eq_yj ▸ hy_cov_yu
-  have hyj_lt_x : y ⊔ j < x := by
-    refine lt_of_le_of_ne (sup_le hyx hjx) ?_
-    intro heq
-    exact hjy (hno_cov y (heq ▸ hy_cov_yj))
+  exact hyu_eq_yj ▸ hy_cov_yu
+
+/-- **Maximal-Avoider Strict-Gap Obstruction Lemma**:
+In a finite upper semimodular lattice `L`, if `j ≤ x`, `y` is maximal in `{z ≤ x : ¬ j ≤ z}`,
+and `y ⊔ j < x`, then `y ⋖ y ⊔ j` and there exists a non-atom join-irreducible obstruction
+`q ∈ J(L) \ A(L)` satisfying `q ≤ x`, `¬ q ≤ y ⊔ j`, `lowerPred q ≤ y ⊔ j`,
+`¬ lowerPred q ≤ y`, and `y ⊔ lowerPred q = y ⊔ j`. -/
+theorem obstruction_of_maximal_avoider_of_sup_lt
+    (husm : IsUpperSemimodular L) {j x y : L}
+    (hjx : j ≤ x) (hyx : y ≤ x) (hjy : ¬ j ≤ y)
+    (hymax : ∀ z : L, y < z → z ≤ x → j ≤ z)
+    (hyj_lt_x : y ⊔ j < x) :
+    y ⋖ y ⊔ j ∧
+      ∃ q : L,
+        SupIrred q ∧ ¬ IsAtom q ∧ q ≤ x ∧ ¬ q ≤ y ⊔ j ∧
+          lowerPred q ≤ y ⊔ j ∧ ¬ lowerPred q ≤ y ∧ y ⊔ lowerPred q = y ⊔ j := by
+  have hy_cov_yj : y ⋖ y ⊔ j := covBy_sup_of_maximal_avoider husm hjx hyx hjy hymax
   let Q : Finset L := (supIrredFinset L).filter (fun q => q ≤ x ∧ ¬ q ≤ y ⊔ j)
   have hQ_ne : Q.Nonempty := by
     by_contra hemp
@@ -301,15 +313,38 @@ theorem obstruction_of_maximal_avoider
         lowerPred q ≤ y ⊔ lowerPred q := le_sup_right
         _ = y := heq
     · exact heq
-  exact ⟨hy_cov_yj, hyj_lt_x,
+  exact ⟨hy_cov_yj,
     ⟨q, hq_props.1, hq_not_atom, hq_props.2.1, hq_props.2.2,
       hqpred_le_yj, hnot_qpred_le_y, hy_sup_qpred⟩⟩
 
-/-- **Localized Predecessor-Join Criterion**:
+/-- **Universal Maximal-Avoider Obstruction Theorem**:
+In a finite upper semimodular lattice `L`, let `j ≤ x` be elements such that `x` has no
+`j`-avoiding lower cover (`∀ w ⋖ x, j ≤ w`), and let `y` be *any* maximal element of
+`{z ≤ x : ¬ j ≤ z}`. Then `y ⋖ y ⊔ j < x`, and there exists a non-atom join-irreducible
+obstruction `q ∈ J(L) \ A(L)` satisfying `q ≤ x`, `¬ q ≤ y ⊔ j`, `lowerPred q ≤ y ⊔ j`,
+`¬ lowerPred q ≤ y`, and `y ⊔ lowerPred q = y ⊔ j`. -/
+theorem obstruction_of_maximal_avoider
+    (husm : IsUpperSemimodular L) {j x y : L}
+    (hjx : j ≤ x) (hno_cov : ∀ w : L, w ⋖ x → j ≤ w)
+    (hyx : y ≤ x) (hjy : ¬ j ≤ y)
+    (hymax : ∀ z : L, y < z → z ≤ x → j ≤ z) :
+    y ⋖ y ⊔ j ∧ y ⊔ j < x ∧
+      ∃ q : L,
+        SupIrred q ∧ ¬ IsAtom q ∧ q ≤ x ∧ ¬ q ≤ y ⊔ j ∧
+          lowerPred q ≤ y ⊔ j ∧ ¬ lowerPred q ≤ y ∧ y ⊔ lowerPred q = y ⊔ j := by
+  have hy_cov_yj : y ⋖ y ⊔ j := covBy_sup_of_maximal_avoider husm hjx hyx hjy hymax
+  have hyj_lt_x : y ⊔ j < x := by
+    refine lt_of_le_of_ne (sup_le hyx hjx) ?_
+    intro heq
+    exact hjy (hno_cov y (heq ▸ hy_cov_yj))
+  rcases obstruction_of_maximal_avoider_of_sup_lt husm hjx hyx hjy hymax hyj_lt_x with ⟨hcov, hobs⟩
+  exact ⟨hcov, hyj_lt_x, hobs⟩
+
+/-- **Self-Excluding Predecessor-Join Criterion**:
 In any finite upper semimodular lattice `L`, for any `j, x : L` with `j ≤ x`, either `x` has a
 lower cover `y ⋖ x` avoiding `j`, or `j` lies below the join of `lowerPred q` over non-atom
-join-irreducibles `q ∈ J(L) \ A(L)` satisfying `q ≤ x` and `¬ q ≤ j` (strictly sharpening
-Joshi–Waphare's global `1' = ⋁_{q ∈ J(L)} q_*` criterion by excluding all `q ≤ j` and all `q ≰ x`). -/
+join-irreducibles `q ∈ J(L) \ A(L)` satisfying `q ≤ x` and `¬ q ≤ j` (refining Joshi–Waphare's
+`x`-localized Lemma 2.2 by excluding all `q ≤ j`, including `j` itself). -/
 theorem exists_covBy_not_le_or_le_sup_lowerPred
     (husm : IsUpperSemimodular L) {j x : L} (hjx : j ≤ x) :
     (∃ y : L, y ⋖ x ∧ ¬ j ≤ y) ∨
@@ -670,5 +705,161 @@ theorem exists_supIrred_two_mul_card_upperFilter_le_of_nonAtom_two_chains
           · exact Or.inr (Or.inl h)
 
 end MaximalNonAtoms
+
+/-! ### Universal Surplus-Before-Deficit and Exact `1/2` Theorems Beyond `D(L)` -/
+
+section SurplusBeforeDeficit
+
+variable {L : Type*} [Lattice L] [OrderBot L] [Fintype L]
+
+omit [OrderBot L] in
+/-- Every join-irreducible `j ∈ J(L)` minimizing `|↑j|` over `J(L)` is automatically maximal in
+`(J(L), ≤)`. -/
+theorem maximal_supIrred_of_min_upperFilter {j : L}
+    (hmin : ∀ q ∈ supIrredFinset L, (upperFilter j).card ≤ (upperFilter q).card) :
+    ∀ q : L, SupIrred q → j ≤ q → q = j := by
+  intro q hq hjq
+  have hsub : upperFilter q ⊆ upperFilter j := by
+    intro x hx
+    exact mem_upperFilter.mpr (le_trans hjq (mem_upperFilter.mp hx))
+  have hcard_le : (upperFilter j).card ≤ (upperFilter q).card :=
+    hmin q (mem_supIrredFinset.mpr hq)
+  have heq : upperFilter q = upperFilter j :=
+    Finset.eq_of_subset_of_card_le hsub hcard_le
+  have hjm : j ∈ upperFilter j := mem_upperFilter.mpr le_rfl
+  rw [← heq, mem_upperFilter] at hjm
+  exact le_antisymm hjm hjq
+
+/-- Strong-induction descent: if `s ≥ j` has a `j`-avoiding lower cover `w ⋖ s` together with a
+`j`-avoiding element `a ≤ s` not below `w`, and no join-irreducible strictly exceeds `j`, then some
+`s' ≤ s` in `↑j` admits at least two distinct `j`-avoiding lower covers (`s' ∈ surplusUpperFilter j`). -/
+theorem exists_mem_surplusUpperFilter_le_of_witness
+    (husm : IsUpperSemimodular L) {j : L}
+    (hj_max : ∀ q : L, SupIrred q → j ≤ q → q = j)
+    {s w a : L} (hjs : j ≤ s) (hw_cov : w ⋖ s) (hjw : ¬ j ≤ w)
+    (has : a ≤ s) (hja : ¬ j ≤ a) (haw : ¬ a ≤ w) :
+    ∃ s' ∈ surplusUpperFilter j, s' ≤ s := by
+  suffices ∀ n : ℕ, ∀ s₀ w₀ a₀ : L, downCard s₀ = n →
+      j ≤ s₀ → w₀ ⋖ s₀ → ¬ j ≤ w₀ → a₀ ≤ s₀ → ¬ j ≤ a₀ → ¬ a₀ ≤ w₀ →
+      ∃ s' ∈ surplusUpperFilter j, s' ≤ s₀ by
+    exact this (downCard s) s w a rfl hjs hw_cov hjw has hja haw
+  intro n
+  induction n using Nat.strong_induction_on with
+  | h n ih =>
+    intro s₀ w₀ a₀ hsn hjs₀ hw₀_cov hjw₀ ha₀s₀ hja₀ ha₀w₀
+    let S : Finset L :=
+      Finset.univ.filter (fun z : L => a₀ ≤ z ∧ z ≤ s₀ ∧ ¬ j ≤ z)
+    have ha₀S : a₀ ∈ S :=
+      Finset.mem_filter.mpr ⟨Finset.mem_univ a₀, le_rfl, ha₀s₀, hja₀⟩
+    rcases Finset.exists_max_image S downCard ⟨a₀, ha₀S⟩ with ⟨w', hw'S, hw'maxS⟩
+    rcases (Finset.mem_filter.mp hw'S).2 with ⟨ha₀w', hw's₀, hjw'⟩
+    have hw'max : ∀ z : L, w' < z → z ≤ s₀ → j ≤ z := by
+      intro z hw'z hzs₀
+      by_contra hjz
+      have hzS : z ∈ S :=
+        Finset.mem_filter.mpr ⟨Finset.mem_univ z, le_trans ha₀w' hw'z.le, hzs₀, hjz⟩
+      exact not_lt_of_ge (hw'maxS z hzS) (downCard_lt_of_lt hw'z)
+    have hw'_cov : w' ⋖ w' ⊔ j :=
+      covBy_sup_of_maximal_avoider husm hjs₀ hw's₀ hjw' hw'max
+    rcases eq_or_lt_of_le (sup_le hw's₀ hjs₀) with heq | hlt
+    · refine ⟨s₀, ?_, le_rfl⟩
+      rw [mem_surplusUpperFilter_iff]
+      refine ⟨hjs₀, w₀, w', ?_, hw₀_cov, heq ▸ hw'_cov, hjw₀, hjw'⟩
+      intro hww'
+      exact ha₀w₀ (hww' ▸ ha₀w')
+    · rcases (obstruction_of_maximal_avoider_of_sup_lt husm hjs₀ hw's₀ hjw' hw'max hlt).2 with
+        ⟨q, hq_irr, _, _, _, hqpred_le, hqpred_not_w', _⟩
+      have hj_not_qpred : ¬ j ≤ lowerPred q := by
+        intro hj_le_qpred
+        have hj_lt_q : j < q := lt_of_le_of_lt hj_le_qpred (lowerPred_lt hq_irr)
+        have hqj := hj_max q hq_irr hj_lt_q.le
+        exact hj_lt_q.ne hqj.symm
+      have hcard_lt : downCard (w' ⊔ j) < n := hsn ▸ downCard_lt_of_lt hlt
+      rcases ih (downCard (w' ⊔ j)) hcard_lt (w' ⊔ j) w' (lowerPred q) rfl
+          le_sup_right hw'_cov hjw' hqpred_le hj_not_qpred hqpred_not_w' with
+        ⟨s', hs'_surp, hs'_le⟩
+      exact ⟨s', hs'_surp, le_trans hs'_le hlt.le⟩
+
+/-- **Universal Surplus-Before-Deficit Theorem**:
+In any finite upper semimodular lattice `L`, for every maximal join-irreducible `j ∈ max(J(L))`
+and every deficit element `x ∈ deficitUpperFilter j` (where `D(L)` fails at `x`), there exists a
+strictly smaller element `s ∈ surplusUpperFilter j` (`j ≤ s < x`) with at least two distinct
+`j`-avoiding lower covers. -/
+theorem exists_mem_surplusUpperFilter_lt_of_mem_deficitUpperFilter
+    (husm : IsUpperSemimodular L) {j x : L} (hj : SupIrred j)
+    (hj_max : ∀ q : L, SupIrred q → j ≤ q → q = j)
+    (hx : x ∈ deficitUpperFilter j) :
+    ∃ s ∈ surplusUpperFilter j, s < x := by
+  rcases mem_deficitUpperFilter_iff.mp hx with ⟨hjx, hno_cov⟩
+  let S : Finset L :=
+    Finset.univ.filter (fun z : L => lowerPred j ≤ z ∧ z ≤ x ∧ ¬ j ≤ z)
+  have hpredS : lowerPred j ∈ S :=
+    Finset.mem_filter.mpr
+      ⟨Finset.mem_univ _, le_rfl, le_trans (lowerPred_lt hj).le hjx,
+        not_le_of_gt (lowerPred_lt hj)⟩
+  rcases Finset.exists_max_image S downCard ⟨lowerPred j, hpredS⟩ with ⟨y₁, hy₁S, hy₁maxS⟩
+  rcases (Finset.mem_filter.mp hy₁S).2 with ⟨hjpred_y₁, hy₁x, hjy₁⟩
+  have hy₁max : ∀ z : L, y₁ < z → z ≤ x → j ≤ z := by
+    intro z hy₁z hzx
+    by_contra hjz
+    have hzS : z ∈ S :=
+      Finset.mem_filter.mpr ⟨Finset.mem_univ z, le_trans hjpred_y₁ hy₁z.le, hzx, hjz⟩
+    exact not_lt_of_ge (hy₁maxS z hzS) (downCard_lt_of_lt hy₁z)
+  rcases obstruction_of_maximal_avoider husm hjx hno_cov hy₁x hjy₁ hy₁max with
+    ⟨hy₁_cov, hy₁j_lt_x, ⟨q, hq_irr, _, _, _, hqpred_le, hqpred_not_y₁, _⟩⟩
+  have hj_not_qpred : ¬ j ≤ lowerPred q := by
+    intro hj_le_qpred
+    have hj_lt_q : j < q := lt_of_le_of_lt hj_le_qpred (lowerPred_lt hq_irr)
+    exact hj_lt_q.ne (hj_max q hq_irr hj_lt_q.le).symm
+  rcases exists_mem_surplusUpperFilter_le_of_witness husm hj_max le_sup_right hy₁_cov hjy₁
+      hqpred_le hj_not_qpred hqpred_not_y₁ with ⟨s, hs_surp, hs_le⟩
+  exact ⟨s, hs_surp, lt_of_le_of_lt hs_le hy₁j_lt_x⟩
+
+/-- **Unconditional Exact `1/2` Bound Beyond `D(L)` for Maximal Join-Irreducibles with At Most One
+Deficit Element**:
+In any finite upper semimodular lattice `L`, every maximal join-irreducible `j ∈ max(J(L))` with
+`|deficitUpperFilter j| ≤ 1` satisfies `|↑j| ≤ |∂(↑j)|` and `2 * |↑j| ≤ |L|` (even when
+`J(L) ∩ D(L) = ∅` and Joshi–Waphare's `1' = ⊤`, as in `Z3-109`). -/
+theorem two_mul_card_upperFilter_le_of_maximal_supIrred_of_card_deficit_le_one
+    (husm : IsUpperSemimodular L) {j : L} (hj : SupIrred j)
+    (hj_max : ∀ q : L, SupIrred q → j ≤ q → q = j)
+    (hdef : (deficitUpperFilter j).card ≤ 1) :
+    (upperFilter j).card ≤ (boundaryCovers j).card ∧
+      2 * (upperFilter j).card ≤ Fintype.card L ∧
+      (dualOrderIdealFamily L).card ≤
+        2 * ((dualOrderIdealFamily L).filter (fun A => j ∈ A)).card := by
+  have hdef_le_surp : (deficitUpperFilter j).card ≤ (surplusUpperFilter j).card := by
+    by_cases hne : (deficitUpperFilter j).Nonempty
+    · rcases hne with ⟨x, hx⟩
+      rcases exists_mem_surplusUpperFilter_lt_of_mem_deficitUpperFilter husm hj hj_max hx with
+        ⟨s, hs, _⟩
+      have hpos : 1 ≤ (surplusUpperFilter j).card := Finset.card_pos.mpr ⟨s, hs⟩
+      omega
+    · rw [Finset.not_nonempty_iff_eq_empty] at hne
+      rw [hne]
+      simp
+  have hbd : (upperFilter j).card ≤ (boundaryCovers j).card := by
+    have hacc := card_upperFilter_add_surplus_le_boundaryCovers_add_deficit j
+    omega
+  have hhalf : 2 * (upperFilter j).card ≤ Fintype.card L :=
+    two_mul_card_upperFilter_le_of_le_boundaryCovers hbd
+  exact ⟨hbd, hhalf, (frankl_dualOrderIdealFamily_iff hj).mpr hhalf⟩
+
+/-- **Minimum-Filter Exact `1/2` Corollary Beyond `D(L)`**:
+Any minimum-filter join-irreducible `j* ∈ argmin_{q ∈ J(L)} |↑q|` with `|deficitUpperFilter j*| ≤ 1`
+(such as all three minimum-filter elements of `Z3-109` and the unique minimum-filter element of
+`Locker-251`) unconditionally satisfies `|↑j*| ≤ |∂(↑j*)|` and `2 * |↑j*| ≤ |L|`. -/
+theorem two_mul_card_upperFilter_le_of_min_upperFilter_of_card_deficit_le_one
+    (husm : IsUpperSemimodular L) {j : L} (hj : SupIrred j)
+    (hmin : ∀ q ∈ supIrredFinset L, (upperFilter j).card ≤ (upperFilter q).card)
+    (hdef : (deficitUpperFilter j).card ≤ 1) :
+    (upperFilter j).card ≤ (boundaryCovers j).card ∧
+      2 * (upperFilter j).card ≤ Fintype.card L ∧
+      (dualOrderIdealFamily L).card ≤
+        2 * ((dualOrderIdealFamily L).filter (fun A => j ∈ A)).card :=
+  two_mul_card_upperFilter_le_of_maximal_supIrred_of_card_deficit_le_one husm hj
+    (maximal_supIrred_of_min_upperFilter hmin) hdef
+
+end SurplusBeforeDeficit
 
 end TruthMines.UnionClosed

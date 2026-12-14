@@ -186,6 +186,103 @@ theorem exists_mem_two_mul_card_upperFilter_le_of_sum_le_sum
     Finset.sum_lt_sum_of_nonempty hSne hstrict
   omega
 
+/-- The fiber of `j`-avoiding lower covers `{y ∈ L : y ⋖ x ∧ ¬ j ≤ y}` of an element `x ∈ L`. -/
+noncomputable def boundaryLowerCovers (j x : L) : Finset L :=
+  Finset.univ.filter (fun y => y ⋖ x ∧ ¬ j ≤ y)
+
+/-- The subset of `↑j` with zero `j`-avoiding lower covers (where pointwise `D(L)` fails). -/
+noncomputable def deficitUpperFilter (j : L) : Finset L :=
+  (upperFilter j).filter (fun x => (boundaryLowerCovers j x).card = 0)
+
+/-- The subset of `↑j` with at least two distinct `j`-avoiding lower covers. -/
+noncomputable def surplusUpperFilter (j : L) : Finset L :=
+  (upperFilter j).filter (fun x => 2 ≤ (boundaryLowerCovers j x).card)
+
+lemma mem_deficitUpperFilter_iff {j x : L} :
+    x ∈ deficitUpperFilter j ↔ j ≤ x ∧ ∀ y : L, y ⋖ x → j ≤ y := by
+  simp only [deficitUpperFilter, boundaryLowerCovers, Finset.mem_filter, mem_upperFilter,
+    Finset.card_eq_zero, Finset.filter_eq_empty_iff, Finset.mem_univ, true_implies, not_and,
+    Classical.not_not]
+
+lemma mem_surplusUpperFilter_iff {j x : L} :
+    x ∈ surplusUpperFilter j ↔
+      j ≤ x ∧ ∃ y₁ y₂ : L, y₁ ≠ y₂ ∧ y₁ ⋖ x ∧ y₂ ⋖ x ∧ ¬ j ≤ y₁ ∧ ¬ j ≤ y₂ := by
+  simp only [surplusUpperFilter, Finset.mem_filter, mem_upperFilter]
+  refine and_congr_right (fun _ => ?_)
+  have h1lt : 2 ≤ (boundaryLowerCovers j x).card ↔ 1 < (boundaryLowerCovers j x).card := by omega
+  rw [h1lt, Finset.one_lt_card]
+  constructor
+  · rintro ⟨y₁, hy₁, y₂, hy₂, hne⟩
+    simp only [boundaryLowerCovers, Finset.mem_filter, Finset.mem_univ, true_and] at hy₁ hy₂
+    exact ⟨y₁, y₂, hne, hy₁.1, hy₂.1, hy₁.2, hy₂.2⟩
+  · rintro ⟨y₁, y₂, hne, hc₁, hc₂, hn₁, hn₂⟩
+    refine ⟨y₁, ?_, y₂, ?_, hne⟩
+    · simp [boundaryLowerCovers, hc₁, hn₁]
+    · simp [boundaryLowerCovers, hc₂, hn₂]
+
+/-- Top-endpoint fiber decomposition: `|∂(↑j)| = ∑ x ∈ ↑j, |boundaryLowerCovers j x|`. -/
+theorem card_boundaryCovers_eq_sum_fiber (j : L) :
+    (boundaryCovers j).card = ∑ x ∈ upperFilter j, (boundaryLowerCovers j x).card := by
+  let fiber (x : L) : Finset (L × L) := (boundaryLowerCovers j x).image (fun y => (y, x))
+  have hpart : boundaryCovers j = (upperFilter j).biUnion fiber := by
+    ext ⟨y, x⟩
+    simp only [fiber, boundaryLowerCovers, mem_boundaryCovers, Finset.mem_biUnion,
+      mem_upperFilter, Finset.mem_image, Finset.mem_filter, Finset.mem_univ, true_and,
+      Prod.mk.injEq]
+    constructor
+    · rintro ⟨hcov, hjx, hjy⟩
+      exact ⟨x, hjx, y, ⟨hcov, hjy⟩, rfl, rfl⟩
+    · rintro ⟨x', hjx', y', ⟨hcov, hjy'⟩, rfl, rfl⟩
+      exact ⟨hcov, hjx', hjy'⟩
+  rw [hpart, Finset.card_biUnion]
+  · refine Finset.sum_congr rfl ?_
+    intro x _
+    unfold fiber
+    exact Finset.card_image_of_injOn (fun y₁ _ y₂ _ h => (Prod.mk.inj h).1)
+  · intro x₁ _ x₂ _ hne
+    change Disjoint (fiber x₁) (fiber x₂)
+    rw [Finset.disjoint_left]
+    intro p hp₁ hp₂
+    simp only [fiber, Finset.mem_image] at hp₁ hp₂
+    rcases hp₁ with ⟨_, _, rfl⟩
+    rcases hp₂ with ⟨_, _, heq⟩
+    exact hne (Prod.mk.inj heq).2.symm
+
+lemma card_filter_eq_sum_ite {α : Type*} (s : Finset α) (p : α → Prop) [DecidablePred p] :
+    (s.filter p).card = ∑ x ∈ s, if p x then (1 : ℕ) else 0 := by
+  induction s using Finset.induction_on with
+  | empty => simp
+  | @insert a s hnot ih =>
+    rw [Finset.filter_insert, Finset.sum_insert hnot]
+    split_ifs with h
+    · rw [Finset.card_insert_of_notMem (by simp [hnot]), ih]
+      omega
+    · simpa using ih
+
+/-- **Deficit-Surplus Accounting Inequality**:
+`|↑j| + |surplusUpperFilter j| ≤ |∂(↑j)| + |deficitUpperFilter j|`. -/
+theorem card_upperFilter_add_surplus_le_boundaryCovers_add_deficit (j : L) :
+    (upperFilter j).card + (surplusUpperFilter j).card ≤
+      (boundaryCovers j).card + (deficitUpperFilter j).card := by
+  rw [card_boundaryCovers_eq_sum_fiber]
+  unfold surplusUpperFilter deficitUpperFilter
+  rw [card_filter_eq_sum_ite, card_filter_eq_sum_ite]
+  have hcard1 : (upperFilter j).card = ∑ _x ∈ upperFilter j, (1 : ℕ) := by
+    simp
+  rw [hcard1, ← Finset.sum_add_distrib, ← Finset.sum_add_distrib]
+  apply Finset.sum_le_sum
+  intro x _
+  split_ifs <;> omega
+
+/-- **Deficit-Dominated Half-Size Criterion**: if `|deficitUpperFilter j| ≤ |surplusUpperFilter j|`
+(allowing `j ∉ D(L)`), then `|↑j| ≤ |∂(↑j)|` and `2 * |↑j| ≤ |L|`. -/
+theorem two_mul_card_upperFilter_le_of_card_deficit_le_surplus {j : L}
+    (h : (deficitUpperFilter j).card ≤ (surplusUpperFilter j).card) :
+    2 * (upperFilter j).card ≤ Fintype.card L := by
+  apply two_mul_card_upperFilter_le_of_le_boundaryCovers
+  have hacc := card_upperFilter_add_surplus_le_boundaryCovers_add_deficit j
+  omega
+
 end BoundaryInjection
 
 /-! ### Finite Join-Irreducible Representation and Dual-Order-Ideal Union-Closed Family -/
