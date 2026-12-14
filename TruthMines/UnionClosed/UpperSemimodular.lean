@@ -985,6 +985,161 @@ theorem two_mul_card_upperFilter_le_of_maximal_supIrred_of_pairwise_inf_deficit_
   have hsj : s = j := le_antisymm hs_le hjs
   exact not_mem_surplusUpperFilter_self hj (hsj ▸ hs)
 
+/-- Every element `y < lowerPred j` of a join-irreducible `j` avoids `j` and satisfies
+`y ⊔ j = j` without covering `j`, hence lies in `nonBoundaryCompl j` (outside the image of `∂(↑j)`). -/
+lemma mem_nonBoundaryCompl_of_lt_lowerPred {j y : L} (hj : SupIrred j)
+    (hy : y < lowerPred j) : y ∈ nonBoundaryCompl j := by
+  have hyj : y < j := lt_trans hy (lowerPred_lt hj)
+  rw [mem_nonBoundaryCompl]
+  refine ⟨not_le_of_gt hyj, ?_⟩
+  rw [sup_eq_right.mpr hyj.le]
+  intro hcov
+  have heq : y = lowerPred j := (covBy_iff_eq_lowerPred hj).mp hcov
+  exact hy.ne heq
+
+/-- For any non-atom join-irreducible `j ∈ J(L) \ A(L)`, `⊥ < lowerPred j < j`, so `⊥` always lies
+in `nonBoundaryCompl j` and provides at least `+1` unused complement slack (`1 ≤ |nonBoundaryCompl j|`). -/
+lemma bot_mem_nonBoundaryCompl_of_not_isAtom {j : L} (hj : SupIrred j)
+    (hna : ¬ IsAtom j) : ⊥ ∈ nonBoundaryCompl j ∧ 1 ≤ (nonBoundaryCompl j).card := by
+  have hne : lowerPred j ≠ ⊥ := fun h => hna ((lowerPred_eq_bot_iff_isAtom hj).mp h)
+  have hlt : ⊥ < lowerPred j := bot_lt_iff_ne_bot.mpr hne
+  have hmem : ⊥ ∈ nonBoundaryCompl j := mem_nonBoundaryCompl_of_lt_lowerPred hj hlt
+  exact ⟨hmem, Finset.card_pos.mpr ⟨⊥, hmem⟩⟩
+
+/-- **Unconditional Two-Deficit Exact `1/2` Theorem for Non-Atom Maximal Join-Irreducibles**:
+In any finite upper semimodular lattice `L`, every non-atom maximal join-irreducible
+`j ∈ max(J(L)) \ A(L)` with `|deficitUpperFilter j| ≤ 2` unconditionally satisfies `2 * |↑j| ≤ |L|`
+(even when two deficits share a single surplus witness and violate `|↑j| ≤ |∂(↑j)|`, as in
+`TwinLock-15`, because `⊥ ∈ nonBoundaryCompl j` contributes the second unit of slack). -/
+theorem two_mul_card_upperFilter_le_of_maximal_nonAtom_of_card_deficit_le_two
+    (husm : IsUpperSemimodular L) {j : L} (hj : SupIrred j) (hna : ¬ IsAtom j)
+    (hj_max : ∀ q : L, SupIrred q → j ≤ q → q = j)
+    (hdef : (deficitUpperFilter j).card ≤ 2) :
+    2 * (upperFilter j).card ≤ Fintype.card L ∧
+      (dualOrderIdealFamily L).card ≤
+        2 * ((dualOrderIdealFamily L).filter (fun A => j ∈ A)).card := by
+  have hbot : 1 ≤ (nonBoundaryCompl j).card := (bot_mem_nonBoundaryCompl_of_not_isAtom hj hna).2
+  have hhalf : 2 * (upperFilter j).card ≤ Fintype.card L := by
+    rw [two_mul_card_upperFilter_le_iff_deficit_le_surplusExcess_add_nonBoundaryCompl]
+    by_cases hne : (deficitUpperFilter j).Nonempty
+    · rcases hne with ⟨x, hx⟩
+      rcases exists_mem_surplusUpperFilter_lt_of_mem_deficitUpperFilter husm hj hj_max hx with
+        ⟨s, hs, _⟩
+      have hs_deg : 2 ≤ (boundaryLowerCovers j s).card :=
+        (Finset.mem_filter.mp hs).2
+      have hs_le :
+          (boundaryLowerCovers j s).card - 1 ≤
+            ∑ s' ∈ surplusUpperFilter j, ((boundaryLowerCovers j s').card - 1) :=
+        Finset.single_le_sum (f := fun s' => (boundaryLowerCovers j s').card - 1)
+          (fun _ _ => Nat.zero_le _) hs
+      omega
+    · rw [Finset.not_nonempty_iff_eq_empty] at hne
+      rw [hne]
+      simp
+  exact ⟨hhalf, (frankl_dualOrderIdealFamily_iff hj).mpr hhalf⟩
+
+/-- Deficits `x ∈ deficitUpperFilter j` strictly above `s` with no intermediate surplus element
+`s' ∈ surplusUpperFilter j` satisfying `s < s' < x`. -/
+noncomputable def directDeficits (j s : L) : Finset L :=
+  (deficitUpperFilter j).filter
+    (fun x => s < x ∧ ∀ s' ∈ surplusUpperFilter j, s < s' → ¬ s' < x)
+
+/-- **Canonical Immediate-Surplus Descent Theorem**:
+Every deficit `x ∈ deficitUpperFilter j` of a maximal join-irreducible `j ∈ max(J(L))` descends to
+an immediate surplus element `s ∈ surplusUpperFilter j` (`s < x` with no intermediate surplus
+`s < s' < x`, so `x ∈ directDeficits j s`). -/
+theorem exists_mem_surplusUpperFilter_mem_directDeficits_of_mem_deficitUpperFilter
+    (husm : IsUpperSemimodular L) {j x : L} (hj : SupIrred j)
+    (hj_max : ∀ q : L, SupIrred q → j ≤ q → q = j)
+    (hx : x ∈ deficitUpperFilter j) :
+    ∃ s ∈ surplusUpperFilter j, x ∈ directDeficits j s := by
+  let S : Finset L := (surplusUpperFilter j).filter (fun s => s < x)
+  have hSne : S.Nonempty := by
+    rcases exists_mem_surplusUpperFilter_lt_of_mem_deficitUpperFilter husm hj hj_max hx with
+      ⟨s₀, hs₀, hlt₀⟩
+    exact ⟨s₀, Finset.mem_filter.mpr ⟨hs₀, hlt₀⟩⟩
+  rcases Finset.exists_max_image S downCard hSne with ⟨s, hsS, hsmax⟩
+  rcases Finset.mem_filter.mp hsS with ⟨hs_surp, hs_lt_x⟩
+  refine ⟨s, hs_surp, Finset.mem_filter.mpr ⟨hx, hs_lt_x, ?_⟩⟩
+  intro s' hs'_surp hss' hs'x
+  have hs'S : s' ∈ S := Finset.mem_filter.mpr ⟨hs'_surp, hs'x⟩
+  exact not_lt_of_ge (hsmax s' hs'S) (downCard_lt_of_lt hss')
+
+/-- Every deficit of `j ∈ max(J(L))` is accounted for in `directDeficits j s` for at least one
+`s ∈ surplusUpperFilter j`: `|deficit(j)| ≤ ∑_{s ∈ surplus(j)} |directDeficits j s|`. -/
+theorem card_deficitUpperFilter_le_sum_directDeficits
+    (husm : IsUpperSemimodular L) {j : L} (hj : SupIrred j)
+    (hj_max : ∀ q : L, SupIrred q → j ≤ q → q = j) :
+    (deficitUpperFilter j).card ≤
+      ∑ s ∈ surplusUpperFilter j, (directDeficits j s).card := by
+  classical
+  let σ : L → L := fun x =>
+    if hx : x ∈ deficitUpperFilter j then
+      Classical.choose
+        (exists_mem_surplusUpperFilter_mem_directDeficits_of_mem_deficitUpperFilter
+          husm hj hj_max hx)
+    else j
+  have hσ_spec : ∀ x (hx : x ∈ deficitUpperFilter j),
+      σ x ∈ surplusUpperFilter j ∧ x ∈ directDeficits j (σ x) := by
+    intro x hx
+    simp only [σ, hx, ↓reduceDIte]
+    exact Classical.choose_spec
+      (exists_mem_surplusUpperFilter_mem_directDeficits_of_mem_deficitUpperFilter
+        husm hj hj_max hx)
+  have hfiber :
+      (deficitUpperFilter j).card =
+        ∑ s ∈ surplusUpperFilter j,
+          ((deficitUpperFilter j).filter (fun x => σ x = s)).card :=
+    Finset.card_eq_sum_card_fiberwise (fun x hx => (hσ_spec x hx).1)
+  rw [hfiber]
+  apply Finset.sum_le_sum
+  intro s _
+  apply Finset.card_le_card
+  intro x hx
+  rcases Finset.mem_filter.mp hx with ⟨hx_def, hσx⟩
+  exact hσx ▸ (hσ_spec x hx_def).2
+
+/-- **Shared-Surplus Direct-Deficit Layer Theorem**:
+In any finite upper semimodular lattice `L`, let `j ∈ max(J(L))` have arbitrarily many deficits
+(including shared high-degree surpluses and deep deficit chains separated by intermediate surplus
+layers). Whenever every surplus element `s ∈ surplusUpperFilter j` has at most
+`|boundaryLowerCovers j s| - 1` direct deficits (`|directDeficits j s| ≤ |boundaryLowerCovers j s| - 1`),
+one has `|↑j| ≤ |∂(↑j)|` and `2 * |↑j| ≤ |L|` unconditionally. -/
+theorem two_mul_card_upperFilter_le_of_maximal_supIrred_of_directDeficits_le_excess
+    (husm : IsUpperSemimodular L) {j : L} (hj : SupIrred j)
+    (hj_max : ∀ q : L, SupIrred q → j ≤ q → q = j)
+    (hlayer : ∀ s ∈ surplusUpperFilter j,
+      (directDeficits j s).card ≤ (boundaryLowerCovers j s).card - 1) :
+    (upperFilter j).card ≤ (boundaryCovers j).card ∧
+      2 * (upperFilter j).card ≤ Fintype.card L ∧
+      (dualOrderIdealFamily L).card ≤
+        2 * ((dualOrderIdealFamily L).filter (fun A => j ∈ A)).card := by
+  have h1 := card_deficitUpperFilter_le_sum_directDeficits husm hj hj_max
+  have h2 :
+      ∑ s ∈ surplusUpperFilter j, (directDeficits j s).card ≤
+        ∑ s ∈ surplusUpperFilter j, ((boundaryLowerCovers j s).card - 1) :=
+    Finset.sum_le_sum hlayer
+  rcases two_mul_card_upperFilter_le_of_card_deficit_le_sum_surplusExcess (le_trans h1 h2) with
+    ⟨hbd, hhalf⟩
+  exact ⟨hbd, hhalf, (frankl_dualOrderIdealFamily_iff hj).mpr hhalf⟩
+
+/-- **Minimum-Filter Shared-Surplus Direct-Deficit Layer Corollary**:
+Applies `two_mul_card_upperFilter_le_of_maximal_supIrred_of_directDeficits_le_excess` to any
+minimum-filter join-irreducible `j* ∈ argmin_{q ∈ J(L)} |↑q|` (directly certifying `TwinZ3-1513`
+where `|deficit(J*)| = 3` and `J(L) ∩ D(L) = ∅`, `MeetSepZ3-1841`, all `693` labeled `m = 4` USM
+lattices, and all `500` seeded antimatroids). -/
+theorem two_mul_card_upperFilter_le_of_min_upperFilter_of_directDeficits_le_excess
+    (husm : IsUpperSemimodular L) {j : L} (hj : SupIrred j)
+    (hmin : ∀ q ∈ supIrredFinset L, (upperFilter j).card ≤ (upperFilter q).card)
+    (hlayer : ∀ s ∈ surplusUpperFilter j,
+      (directDeficits j s).card ≤ (boundaryLowerCovers j s).card - 1) :
+    (upperFilter j).card ≤ (boundaryCovers j).card ∧
+      2 * (upperFilter j).card ≤ Fintype.card L ∧
+      (dualOrderIdealFamily L).card ≤
+        2 * ((dualOrderIdealFamily L).filter (fun A => j ∈ A)).card :=
+  two_mul_card_upperFilter_le_of_maximal_supIrred_of_directDeficits_le_excess husm hj
+    (maximal_supIrred_of_min_upperFilter hmin) hlayer
+
 end SurplusBeforeDeficit
 
 end TruthMines.UnionClosed

@@ -314,6 +314,71 @@ theorem two_mul_card_upperFilter_le_of_card_deficit_le_sum_surplusExcess {j : L}
   have hbd : (upperFilter j).card ≤ (boundaryCovers j).card := by omega
   exact ⟨hbd, two_mul_card_upperFilter_le_of_le_boundaryCovers hbd⟩
 
+/-- Elements of `L \ ↑j` outside the bottom-endpoint image of `∂(↑j)`: precisely those `y ∈ L`
+with `¬ j ≤ y` and `¬ (y ⋖ y ⊔ j)`. -/
+noncomputable def nonBoundaryCompl (j : L) : Finset L :=
+  (complUpperFilter j).filter (fun y => ¬ (y ⋖ y ⊔ j))
+
+@[simp]
+lemma mem_nonBoundaryCompl {j y : L} :
+    y ∈ nonBoundaryCompl j ↔ ¬ j ≤ y ∧ ¬ (y ⋖ y ⊔ j) := by
+  simp [nonBoundaryCompl]
+
+/-- **Exact Complement Partition**:
+`L \ ↑j` partitions disjointly into the bottom-endpoint image of `∂(↑j)` (`y ⋖ y ⊔ j`) and
+`nonBoundaryCompl j` (`¬ (y ⋖ y ⊔ j)`), giving `|∂(↑j)| + |nonBoundaryCompl j| = |L \ ↑j|`. -/
+theorem card_boundaryCovers_add_nonBoundaryCompl_eq_complUpperFilter (j : L) :
+    (boundaryCovers j).card + (nonBoundaryCompl j).card = (complUpperFilter j).card := by
+  have himg :
+      (boundaryCovers j).image Prod.fst =
+        (complUpperFilter j).filter (fun y => y ⋖ y ⊔ j) := by
+    ext y
+    simp only [Finset.mem_image, mem_boundaryCovers, Finset.mem_filter, mem_complUpperFilter]
+    constructor
+    · rintro ⟨⟨y', x⟩, ⟨hcov, hjx, hjy⟩, rfl⟩
+      have hsup : y' ⊔ j = x := sup_eq_of_covBy_of_le_of_not_le hcov hjx hjy
+      exact ⟨hjy, hsup ▸ hcov⟩
+    · rintro ⟨hjy, hcov⟩
+      exact ⟨(y, y ⊔ j), ⟨hcov, le_sup_right, hjy⟩, rfl⟩
+  have hbd : (boundaryCovers j).card = ((complUpperFilter j).filter (fun y => y ⋖ y ⊔ j)).card := by
+    rw [← himg]
+    exact (Finset.card_image_of_injOn (fst_injOn_boundaryCovers j)).symm
+  rw [hbd]
+  unfold nonBoundaryCompl
+  exact Finset.card_filter_add_card_filter_not (fun y => y ⋖ y ⊔ j)
+
+/-- **Exact Lattice Partition Identity**:
+`|∂(↑j)| + |nonBoundaryCompl j| + |↑j| = |L|`. -/
+theorem card_boundaryCovers_add_nonBoundaryCompl_add_upperFilter (j : L) :
+    (boundaryCovers j).card + (nonBoundaryCompl j).card + (upperFilter j).card =
+      Fintype.card L := by
+  rw [card_boundaryCovers_add_nonBoundaryCompl_eq_complUpperFilter, Nat.add_comm,
+    card_upperFilter_add_card_complUpperFilter]
+
+/-- **Master Exact Half-Size Identity**:
+For every element `j` of a finite join-semilattice `L`,
+`|L| + |deficit(j)| = 2 * |↑j| + ∑_{s ∈ surplus(j)} (|boundaryLowerCovers j s| - 1) + |nonBoundaryCompl j|`. -/
+theorem card_univ_add_deficit_eq_two_mul_upperFilter_add_surplusExcess_add_nonBoundaryCompl
+    (j : L) :
+    Fintype.card L + (deficitUpperFilter j).card =
+      2 * (upperFilter j).card +
+        (∑ s ∈ surplusUpperFilter j, ((boundaryLowerCovers j s).card - 1)) +
+        (nonBoundaryCompl j).card := by
+  have h1 := card_boundaryCovers_add_nonBoundaryCompl_add_upperFilter j
+  have h2 := card_boundaryCovers_add_deficit_eq_upperFilter_add_sum_surplusExcess j
+  omega
+
+/-- **Exact Half-Size Equivalence with Non-Boundary Complement Slack**:
+`2 * |↑j| ≤ |L|` holds if and only if `|deficit(j)|` is bounded by the total surplus excess inside
+`↑j` plus the unused complement slack `|nonBoundaryCompl j|` outside `↑j`. -/
+theorem two_mul_card_upperFilter_le_iff_deficit_le_surplusExcess_add_nonBoundaryCompl (j : L) :
+    2 * (upperFilter j).card ≤ Fintype.card L ↔
+      (deficitUpperFilter j).card ≤
+        (∑ s ∈ surplusUpperFilter j, ((boundaryLowerCovers j s).card - 1)) +
+          (nonBoundaryCompl j).card := by
+  have hm := card_univ_add_deficit_eq_two_mul_upperFilter_add_surplusExcess_add_nonBoundaryCompl j
+  omega
+
 end BoundaryInjection
 
 /-! ### Finite Join-Irreducible Representation and Dual-Order-Ideal Union-Closed Family -/

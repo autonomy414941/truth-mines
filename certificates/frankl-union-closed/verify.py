@@ -121,9 +121,18 @@ def verify_maximal_master_erase_bound(
                 def_q += 1
             elif deg >= 2:
                 excess_q += deg - 1
+        non_bd_compl_q = sum(1 for y in elems if (q & ~y).bit_count() >= 2)
         require(
             bd_q + def_q == len(up_q) + excess_q,
             f"{label}: weighted fiber surplus identity failed at {q}",
+        )
+        require(
+            len(elems) + def_q == 2 * len(up_q) + excess_q + non_bd_compl_q,
+            f"{label}: master exact half-size identity failed at {q}",
+        )
+        require(
+            q.bit_count() - 1 <= non_bd_compl_q,
+            f"{label}: antimatroid non-boundary complement chain bound failed at {q}",
         )
 
     max_jis = [
@@ -180,6 +189,24 @@ def verify_maximal_master_erase_bound(
                 def_cnt <= excess_cnt and bd_cnt >= u_j and 2 * u_j <= len(elems),
                 f"{label}: weighted surplus-excess argmin check failed at {j}",
             )
+            defs_j = [x for x in up_j if (rem_mask[x] & j) == 0]
+            surps_j = [s for s in up_j if (rem_mask[s] & j).bit_count() >= 2]
+            for s in surps_j:
+                deg_s = (rem_mask[s] & j).bit_count()
+                direct_defs = [
+                    x
+                    for x in defs_j
+                    if x != s
+                    and (x & s) == s
+                    and not any(
+                        s2 != s and s2 != x and (s2 & s) == s and (x & s2) == s2
+                        for s2 in surps_j
+                    )
+                ]
+                require(
+                    len(direct_defs) <= deg_s - 1,
+                    f"{label}: directDeficits layer bound failed on argmin {j} at {s}",
+                )
     return len(max_jis), neg_bd_count, multi_def_argmin_count
 
 
@@ -508,10 +535,10 @@ def verify_universal_max_nonatom_witnesses() -> tuple[int, int]:
     total_mdef_argmin += mdef186
     verify_argmin_order_lowering_matching(11, el186, rem186, "Relay-186")
 
-    # 5. TwinLock-15 (6-element ground set, |L| = 15): establishes exact sharpness of
-    # |deficit(j)| <= 1 on max(J(L)) (two_mul_card_upperFilter_le_of_maximal_supIrred_of_card_deficit_le_one).
-    # Maximal join-irreducible J = {0, 2} has |deficit(J)| = 2 (chained deficits) and
-    # |bd(up(J))| = 6 < 7 = |up(J)|, strictly compensated by Q = {1, 2, 3, 5} in Q_2 (|up(Q)| = 2 < 7).
+    # 5. TwinLock-15 (6-element ground set, |L| = 15): establishes sharpness of |deficit(j)| <= 1
+    # for the boundary-cover inequality |up(j)| <= |bd(up(j))| on max(J(L)), while nonBoundaryCompl
+    # slack (2 >= |J| - 1 = 1) still certifies the half-size bound 2 * 7 = 14 <= 15 via
+    # two_mul_card_upperFilter_antimatroid_le_of_maximal_of_card_deficit_le_max.
     rules_tl = [[0], [0], [1, 2], [6], [3], [8]]
     elems15 = generate_reachable_sets(6, rules_tl)
     require(elems15 is not None, "TwinLock-15: reachability failed")
@@ -524,8 +551,14 @@ def verify_universal_max_nonatom_witnesses() -> tuple[int, int]:
     up_tl = [x for x in el15 if (x & j_tl) == j_tl]
     def_tl = sum(1 for x in up_tl if (rem15[x] & j_tl) == 0)
     bd_tl = sum((rem15[x] & j_tl).bit_count() for x in up_tl)
+    non_bd_tl = sum(1 for y in el15 if (j_tl & ~y).bit_count() >= 2)
     require(
-        j_tl in max_jis15 and len(up_tl) == 7 and bd_tl == 6 and def_tl == 2,
+        j_tl in max_jis15
+        and len(up_tl) == 7
+        and bd_tl == 6
+        and def_tl == 2
+        and non_bd_tl == 2
+        and 2 * len(up_tl) <= len(el15),
         f"TwinLock-15: unexpected J={j_tl} stats up={len(up_tl)} bd={bd_tl} def={def_tl}",
     )
     _, neg15, mdef15 = verify_maximal_master_erase_bound(6, el15, rem15, "TwinLock-15")
@@ -608,11 +641,24 @@ def verify_universal_max_nonatom_witnesses() -> tuple[int, int]:
     rem1841 = verify_is_antimatroid(12, el1841, "MeetSepZ3-1841")
     jis1841 = [s for s in el1841 if s != 0 and rem1841[s].bit_count() == 1]
     ups1841 = {q: [x for x in el1841 if (x & q) == q] for q in jis1841}
+    dl1841_ups = sorted(
+        len(ups1841[q])
+        for q in jis1841
+        if all((rem1841[x] & q) != 0 for x in ups1841[q])
+    )
+    jw1841 = 0
+    for q in jis1841:
+        jw1841 |= q ^ rem1841[q]
     min_u1841 = min(len(ups1841[q]) for q in jis1841)
     argmins1841 = [q for q in jis1841 if len(ups1841[q]) == min_u1841]
     require(
-        len(el1841) == 1841 and len(jis1841) == 33 and min_u1841 == 200 and len(argmins1841) == 6,
-        f"MeetSepZ3-1841: unexpected stats |L|={len(el1841)} |J|={len(jis1841)} min_u={min_u1841}",
+        len(el1841) == 1841
+        and len(jis1841) == 33
+        and jw1841 == el1841[-1]
+        and dl1841_ups == [320, 320, 320]
+        and min_u1841 == 200
+        and len(argmins1841) == 6,
+        f"MeetSepZ3-1841: unexpected stats |L|={len(el1841)} |J|={len(jis1841)} dl={dl1841_ups}",
     )
     for q in argmins1841:
         ds = [x for x in ups1841[q] if (rem1841[x] & q) == 0]
@@ -754,6 +800,30 @@ def verify_exhaustive_m4_census() -> tuple[int, int, int]:
                         max_bipartite_matching(adj, up_nodes) == len(up_nodes),
                         "m=4 labeled census: USM order-lowering matching failed",
                     )
+                    bdeg = {
+                        x: sum(1 for y in preds[x] if (elems[y] & sjs) != sjs)
+                        for x in up_nodes
+                    }
+                    defs_m4 = [x for x in up_nodes if bdeg[x] == 0]
+                    surps_m4 = [s for s in up_nodes if bdeg[s] >= 2]
+                    for s in surps_m4:
+                        dd_m4 = [
+                            x
+                            for x in defs_m4
+                            if x != s
+                            and (elems[x] & elems[s]) == elems[s]
+                            and not any(
+                                s2 != s
+                                and s2 != x
+                                and (elems[s2] & elems[s]) == elems[s]
+                                and (elems[x] & elems[s2]) == elems[s2]
+                                for s2 in surps_m4
+                            )
+                        ]
+                        require(
+                            len(dd_m4) <= bdeg[s] - 1,
+                            "m=4 labeled census: USM directDeficits layer bound failed",
+                        )
         elif not argmin_ok:
             non_usm_argmin_fails += 1
 
@@ -864,12 +934,14 @@ def main() -> None:
         f"VERIFIED: Z3-109 (J intersect D(L) = 0, 1' = top, 3 argmins with |deficit| = 1, "
         f"6 rank-4 surpluses [5,5,5,8,8,8]), CrossGate-19, ChainBlowup-28 (|max(N)| = 3, 17/28), "
         f"Locker-251 (unique argmin 0b1111), Relay-186 (lower-ideal matching 17/20 vs global bd 44/20 "
-        f"& unique argmin 20/8), TwinLock-15 (|deficit| = 2 sharpness 6/7), TwinZ3-1513 (J intersect D(L) = 0, "
-        f"6 argmins with |deficit| = 3), MeetSepZ3-1841 (6 meet-separated 2-deficit argmins), "
-        f"all 2479 labeled m=4 families ({usm_cnt} USM + {non_usm_cnt} non-USM with {non_usm_argmin_fails} "
+        f"& unique argmin 20/8), TwinLock-15 (bd sharpness 6/7 at |deficit| = 2, half-size 14/15 via "
+        f"nonBoundaryCompl=2), TwinZ3-1513 (J intersect D(L) = 0, 1' = top, 6 argmins with |deficit| = 3 "
+        f"<= |J*| = 4 & directDeficits <= 1), MeetSepZ3-1841 (1' = top, argmin intersect D(L) = 0, "
+        f"6 meet-separated 2-deficit argmins), all 2479 labeled m=4 families ({usm_cnt} USM with "
+        f"0 directDeficits/matching failures + {non_usm_cnt} non-USM with {non_usm_argmin_fails} "
         f"argmin failures), and {gen_cnt}+{z3_cnt} seeded antimatroids "
         f"(strict Q_e compensation on {tot_neg_bd}/{tot_neg_bd} negative-bd maximal J; "
-        f"{tot_mdef_argmin} multi-deficit argmins verified)."
+        f"{tot_mdef_argmin} multi-deficit argmins verified with 0 directDeficits failures)."
     )
 
 
