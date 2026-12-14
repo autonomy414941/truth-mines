@@ -173,3 +173,10 @@ Dirichlet estimate `L(x, y) ≤ 1 / 2`.
   (`littlewoodPair_biquadratic_iff_quartic_diophantine`) and `(√2, √3)`
   (`littlewoodPair_sqrt2_sqrt3_iff_quartic_diophantine`:
   `|(m² - 2 u² - 3 v²)² - 24 u² v²| < ε m` for `u, v, m ≥ 1`, `N ≤ max u v`).
+* `PisotDigitAndTriplePell.lean` — greedy base-`λ` Pisot–Pell numeration (`T_λ(ρ) = λ ρ - min(D, ⌊λ ρ⌋₊)`),
+  exact finite-`k` Binet telescoping `γ - (M_k(γ) - N_k(γ) √d) = λ̄ᵏ T_λᵏ(γ)`, scale-cancelling
+  pairwise difference bound across multiples `{w β}`, unconditional weighted-gap, proximality, and
+  zero-run criteria for `LittlewoodPair √d β` and `LittlewoodPair √2 √3` together with uniform
+  `η₀ / |w₁ - w₂|` separation of all counterexamples, triple-Pell simultaneous quadratic-norm
+  decomposition in `ℤ[√(a b)]`, `ℤ[√a]`, and `ℤ[√b]`, and exact `ℤ[√a, √b, √(a b)]×` unit-plane
+  `√(a b)`-elimination (`D m₀ - C u₀ - B v₀ = 0`).
