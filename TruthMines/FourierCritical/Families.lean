@@ -29,6 +29,21 @@ open Sharp
 
 variable {d N : ℕ} [NeZero d] {p q E s t A : ℝ} {U : ℕ → Pair d}
 
+theorem blend_cost (left : Bounded (fun i => (U i).l) N)
+    (right : Bounded (fun i => (U i).r) N)
+    (hs : 0 < s) (hA : A ≤ ∫ x, infDist x (targetSet U N) ^ s ∂blend (fun i => (U i).l) q t N)
+    {γ : Measure (Space d × Space d)} [IsProbabilityMeasure γ]
+    (hl : γ.fst = blend (fun i => (U i).l) q t N)
+    (hr : γ.snd = blend (fun i => (U i).r) q t N) :
+    Integrable (fun z => dist z.1 z.2 ^ s) γ ∧ A ≤ ∫ z, dist z.1 z.2 ^ s ∂γ := by
+  have hc : Continuous (fun x => infDist x (targetSet U N) ^ s) :=
+    (Real.continuous_rpow_const hs.le).comp (continuous_infDist_pt _)
+  refine Inside.cost_lower (blend_inside left) (blend_inside right)
+    hs.le hl hr hc hA ?_
+  filter_upwards [target_full (q := q) (t := t) U N] with y hy
+  intro x
+  exact Real.rpow_le_rpow infDist_nonneg (infDist_le_dist_of_mem hy) hs.le
+
 /-- A uniform floor on the transport cost per layer adds over the entire
 family. The spectral budget does not carry a factor N. -/
 theorem Grid.pair (G : Grid p (loss d) q E N) (ht : t ∈ Icc (0:ℝ) 1) (hs : 0 < s)
@@ -48,13 +63,7 @@ theorem Grid.pair (G : Grid p (loss d) q E N) (ht : t ∈ Icc (0:ℝ) 1) (hs : 0
     blend_tails h.right G.q_pos ht.1,blend_moment h.left G.q_pos ht,
     blend_moment h.right G.q_pos ht,h.uniform ht.1,?_⟩
   intro γ hγ hl hr
-  have hc : Continuous (fun x => infDist x (targetSet U N) ^ s) :=
-    (Real.continuous_rpow_const hs.le).comp (continuous_infDist_pt _)
-  refine Inside.cost_lower (blend_inside h.left) (blend_inside h.right)
-    hs.le hl hr hc (h.source_lower ht hs hm) ?_
-  filter_upwards [target_full (q := q) (t := t) U N] with y hy
-  intro x
-  exact Real.rpow_le_rpow infDist_nonneg (infDist_le_dist_of_mem hy) hs.le
+  exact blend_cost h.left h.right hs (h.source_lower ht hs hm) hl hr
 
 end Examples
 
