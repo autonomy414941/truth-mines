@@ -37,7 +37,7 @@ Nash equilibrium (reachable or unreachable from $F^\star$) has social cost $\ome
 ## Machine-Checked Structural Results (Work in Progress toward Asymptotic Resolution)
 
 Building directly on `TruthMines.ShapleyNetworkDesignPoS.Defs` with zero model duplication, zero
-`sorry`, and zero `native_decide`, this package establishes fourteen general structural modules:
+`sorry`, and zero `native_decide`, this package establishes sixteen general structural modules:
 
 1. **`OptPruning.lean` — Payment Conservation and `OPT`-Cutoff Subgame Equilibrium Lifting**:
    * `sum_playerCost_eq_socialCost`: Exact Shapley payment conservation
@@ -222,19 +222,70 @@ Building directly on `TruthMines.ShapleyNetworkDesignPoS.Defs` with zero model d
       witnessed active-tree prefix distances $d_{\mathrm{tree}}(u)$ satisfying all structural
       hypotheses of `priceOfStability_le_of_tree_distance_multiscale_decomposition`.
 
+15. **`StaticHarmonicTour.lean` — Static Maximal Right Harmonic Tour Intervals, Automatic Case-1/Case-2 Trichotomy & Bounded-Crowding Interval Coloring**:
+    * `harmonicSum_sq_succ_sub_le`: Proves $(H_{n+1})^2 - (H_n)^2 \le \frac{3}{2}$ for all
+      $n \in \mathbb{N}$, isolating the exact marginal step growth of the dyadic harmonic budget.
+    * `harmonicIntervalBudget`, `IsValidHarmonicRange`, `rightHarmonicEnd`,
+      `rightHarmonicInterval`, `rightHarmonicEnd_separated_props`, `rightHarmonicEnd_trichotomy`:
+      Formalizes the static maximal right harmonic tour interval $I^+(j, \alpha)$ on any reference
+      tour `Ref ⊆ range m` with budget $\frac{1}{16} 256^\alpha$ (Freeman–Haney–Panigrahi 2016,
+      Definition 5 & Lemmas 12–13). Proves purely from static interval maximality—with *zero* dynamic
+      payment hypotheses—that strict separation $r(j_1) < j_2$ implies both interval disjointness
+      $I^+(j_1, \alpha) \cap I^+(j_2, \alpha) = \emptyset$ and strict right-boundary monotonicity
+      $r(j_1) < r(j_2)$ (giving Case-1 heavy-boundary injectivity automatically), and that every
+      non-wrapping interval $r(j) < m$ satisfies either Case 1 ($\alpha \le \operatorname{cls}(r(j)) + 1$)
+      or the exact Case-2 saturation budget
+      $\frac{1}{64} 256^\alpha \le \sum_{\beta < \alpha - 1} 256^{\beta + 1} H^2_{n_{I^+, \beta}}$.
+    * `exists_interval_coloring_of_forward_crowding_le`,
+      `multiscale_crowded_harmonic_tour_charging_bound`: Proves by greedy earliest-start induction
+      that forward ball crowding $\le M_0$ (at most $M_0$ same-class items with start position inside
+      $[j(w_0), r(w_0)]$) partitions every dyadic class $\alpha$ into $M_0$ strictly separated color
+      classes, bounding the total cost of all crowded super-edges by
+      $M_0 \cdot \text{multiScaleChargingConst} \cdot \sum_{s \in \mathrm{Ref}} c_{\mathrm{ref}}(s)$.
+
+16. **`WitnessMultiplicityAndReduction.lean` — Enriched Super-Edge Forest, `512`-Multiplicity Active-Prefix Witness Bound & End-to-End `priceOfStability` Reduction to Witness Crowding**:
+    * `traceInternal`, `exists_multicast_posCost_enriched_superEdge_forest`: Upgrades
+      `SuperEdgeForest.lean` with simple-path super-edges `(W u).IsPath`, pairwise edge-disjointness
+      across all $u \in B$, uniform edge load `edgeLoad σ e = (visitors u).card` along every edge of
+      `W u`, active suffix factorization `dropUntil u = (W u).append (dropUntil (parent u))`, and
+      internal degree-$2$ isolation outside $B$.
+    * `superEdge_base_card_le_edgeFinset_card`, `witness_same_class_close_superEdges_card_le_512`:
+      Proves $|B| \le |E|$ and proves by root-to-source path suffix telescoping that **any single
+      player $i$ can witness active-tree closeness** ($c(\sigma_i[s_i \to w]) \le 2\,c(W(w))$) **for
+      at most $512$ super-edges $w \in B$ of the same dyadic class $\alpha$** (`511 * 256^α ≤ 2 * 256^(α + 1)`).
+    * `dyadicClass256`, `multicast_bounded_load_cost_le`, `multicast_full_load_cost_le`,
+      `multicast_posCost_socialCost_le_of_witness_ball_crowding`,
+      `multicast_priceOfStability_le_of_posCost_witness_ball_crowding`: Combines simultaneous
+      minimum-edge-floor (`1 ≤ cost e`, eliminating zero-cost padding) and small-super-edge
+      rescaling (`|E| * 256^2 ≤ optSocialCost`, bounding all super-edges of cost $< 256^2$ by
+      $\le \operatorname{OPT}$), unconditional bounded-load Nash charging (`load ≤ 25` costs
+      $\le 1300\,\operatorname{OPT}$ in *every* pure Nash equilibrium), full-load (`load = n`,
+      $\le \operatorname{OPT}$) bounding, factor-$9$ active-tree contraction on
+      $2\,c(W(v)) < d_{\mathrm{tree}}(v)$, the $512$-multiplicity witness conversion, and
+      `multiscale_crowded_harmonic_tour_charging_bound` along the doubled optimal terminal-shortcut
+      tour (`m = 2n`, cost $\le 4\,\operatorname{OPT}$, eliminating wrap-around because
+      $\frac{1}{16} 256^\alpha \le \frac{1}{16}\,\operatorname{OPT} < 2\,\operatorname{OPT}$),
+      reducing an unconditional constant bound
+      `G.priceOfStability ≤ 13020 + 20480 * (M₀ : ℝ) * multiScaleChargingConst` for **all**
+      nonnegative-cost undirected multicast games cleanly to distinct-witness-player crowding
+      $\le M_0$ on high-load (`26 ≤ load < n`), large (`≥ 256^2`), active-tree-close super-edges.
+
 ## Remaining Gap to an Unconditional Headline Theorem
 
-With cost-scale/perturbation reduction (`MulticastForestAndScale.lean`, `SuperEdgeForest.lean`),
-automatic degree-$2$ super-edge forest extraction (`exists_multicast_posCost_pureNash_superEdge_forest`),
-terminal-shortcut Euler tour extraction (`exists_multicast_terminal_shortcut_tour`), and the full
-$[0, \infty)$ single-neighbor / $25$-player Steiner-join absorption dichotomy (`TourAndJoinCharging.lean`,
-`BridgeAbsorption.lean`) all machine-checked, closing an unconditional $O(1)$ upper bound
-`G.priceOfStability ≤ 2 + 20 * multiScaleChargingConst` for general undirected multicast games
-reduces to a single trajectory-level step: formalizing the scheduled homogenization + absorption
-descent invariant that pairs a reachable pure Nash equilibrium $\sigma_\star$ with within-class
-pairwise disjoint tour intervals $(I(w), b(w))$ on `Ref` satisfying Case 1 (heavy boundary) or
-Case 2 (`multicast_homogenization_interval_saturation_of_drop`) for every non-contracting large
-super-edge $w \in B$ ($d_{\mathrm{tree}}(w) \le 2\,c(W(w))$ and $c(W(w)) \ge 256^2$). Conversely, if
-nested multi-branch cascades break within-class interval disjointness along every scheduled
-descent, any $\omega(1)$ lower-bound family must violate this single interval-packing witness in
-*every* pure Nash equilibrium.
+With static right harmonic interval trichotomy (`StaticHarmonicTour.lean`) and the end-to-end
+perturbation + simultaneous rescaling + load-split + $512$-witness-multiplicity reduction
+(`multicast_priceOfStability_le_of_posCost_witness_ball_crowding` in
+`WitnessMultiplicityAndReduction.lean`) completely machine-checked, Case-1/Case-2 interval
+charging and same-player multiplicity are **no longer open obligations**. Closing an unconditional
+$O(1)$ upper bound `G.priceOfStability ≤ 13020 + 20480 * M₀ * multiScaleChargingConst` for general
+undirected multicast games reduces to a single scheduled-descent crowding lemma (`hsched`):
+constructing on a normalized strictly positive-cost multicast game a potential-nonincreasing pure
+Nash equilibrium $\sigma_\star$ ($\Phi(\sigma_\star) \le \Phi(\sigma_{\mathrm{opt}})$) via scheduled
+homogenization + active-prefix $25$-player `groupBridgeAbsorbProfile` steps such that, for every
+high-load (`26 ≤ load < n`), large (`≥ 256^2`), active-tree-close super-edge $w_0$, at most $M_0 = O(1)$
+distinct witness players of same-class super-edges in $E_{\mathrm{high}}$ fall inside the static
+right harmonic ball $[j(w_0), r(w_0)]$ on the doubled optimal tour (accounting for degree-$2$
+super-edge coalescing when internal Steiner side-branches vacate). Conversely, any $\omega(1)$
+multicast lower-bound family would have to force unbounded distinct-witness-player crowding inside
+a single static harmonic ball of budget $\frac{1}{16} 256^\alpha$ across *every* potential-nonincreasing
+pure Nash equilibrium.
