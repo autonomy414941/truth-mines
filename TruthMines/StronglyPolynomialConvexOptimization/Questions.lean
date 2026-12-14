@@ -1,5 +1,5 @@
 import TruthMines.Frontier
-import TruthMines.StronglyPolynomialConvexOptimization.MonotoneLCPSupportRecovery
+import TruthMines.StronglyPolynomialConvexOptimization.UniformMonotoneLCPRAMCompiler
 
 /-!
 # Named Questions and Frontier for Strongly Polynomial Convex Optimization and Ordered-Field LP
@@ -254,6 +254,69 @@ theorem allFiveQuestions_of_uniformSingleProgram_lp_and_lcp
   exact ⟨uniformSingleProgramAllDownstream_of_lp_and_monotoneLCP hLP hLCP,
     allFiveQuestions_of_lpFeasibility_and_monotoneLCP hRatLP hOrdLP hRatLCP hOrdLCP⟩
 
+/-- **Proved Uniform `OrderedFieldRAM` Compiler Reduction (`Theorem 6.1`)**:
+Any strongly polynomial uniform `OrderedFieldRAM` solvers for LP Feasibility (`Theorem 1.1`) and
+Monotone LCP sign separation (`quadratic.tex` §6.2) compile directly (via
+`compileMonotoneLCPFromSignOracle`, executing fast nonnegative-`q` exit, `2N × N` linear
+feasibility / dual certificate extraction, dynamic even-bank clearing, `pSign` sign separation, and
+`3N × N` sign-restricted support recovery) into `StronglyPolynomialMonotoneLCPQuestion` over `ℚ`
+(with polynomial intermediate bit bounds), over `ℝ`, and over every ordered field `K : Type`. -/
+theorem monotoneLCPQuestion_of_lpFeasibility_and_signOracle
+    (hRatLP : StronglyPolynomialRationalLPFeasibility)
+    (hOrdLP : StronglyPolynomialOrderedFieldLPFeasibility)
+    (hRatSign : StronglyPolynomialRationalMonotoneLCPSignOracle)
+    (hOrdSign : StronglyPolynomialOrderedFieldMonotoneLCPSignOracle) :
+    StronglyPolynomialMonotoneLCPQuestion := by
+  have hOrdLCP : StronglyPolynomialOrderedFieldMonotoneLCP :=
+    stronglyPolynomialOrderedFieldMonotoneLCP_of_lpFeasibility_and_signOracle hOrdLP hOrdSign
+  exact
+    ⟨stronglyPolynomialRationalMonotoneLCP_of_lpFeasibility_and_signOracle hRatLP hRatSign,
+      stronglyPolynomialRealMonotoneLCP_of_orderedField hOrdLCP,
+      hOrdLCP⟩
+
+/-- **Stage-4b Master Uniform `OrderedFieldRAM` Compiler Reduction across All Five Flagship Targets**:
+Reduces all five `@[open_question]` flagship targets in `Questions.lean` unconditionally via
+verified uniform `OrderedFieldRAM` bytecode compilers (`compileMonotoneLCPFromSignOracle`,
+`compileLPOptimization`, `compileAVIFromMonotoneLCP`, `compileConvexQP`, and
+`compileSingleLorentz`) to LP Feasibility (`Theorem 1.1`) and the Monotone LCP sign-separating
+price oracle (`quadratic.tex` §6.2). -/
+theorem allFiveQuestions_of_lpFeasibility_and_lcpSignOracle
+    (hRatLP : StronglyPolynomialRationalLPFeasibility)
+    (hOrdLP : StronglyPolynomialOrderedFieldLPFeasibility)
+    (hRatSign : StronglyPolynomialRationalMonotoneLCPSignOracle)
+    (hOrdSign : StronglyPolynomialOrderedFieldMonotoneLCPSignOracle) :
+    StronglyPolynomialMonotoneLCPQuestion ∧
+      StronglyPolynomialConvexQPQuestion ∧
+      StronglyPolynomialAffineVIQuestion ∧
+      StronglyPolynomialRealSingleLorentzQuestion ∧
+      StronglyPolynomialOrderedFieldLPQuestion := by
+  have hLCPQ := monotoneLCPQuestion_of_lpFeasibility_and_signOracle hRatLP hOrdLP hRatSign hOrdSign
+  exact allFiveQuestions_of_lpFeasibility_and_monotoneLCP hRatLP hOrdLP hLCPQ.1 hLCPQ.2.2
+
+/-- **Single-Program Stage-4b Master Compiler Reduction across All Five Flagship Targets**:
+Given single simultaneously ordered-field and rational-bit-bounded `Program`s for LP Feasibility
+(`UniformSingleProgramLPFeasibility`, `Theorem 1.1`) and Monotone LCP sign separation
+(`UniformSingleProgramMonotoneLCPSignOracle`), all downstream problem classes (including Monotone
+LCP) admit single simultaneously ordered-field and rational-bit-bounded `Program`s AND all five
+`@[open_question]` flagship targets hold. -/
+theorem allFiveQuestions_of_uniformSingleProgram_lp_and_lcpSignOracle
+    (hLP : UniformSingleProgramLPFeasibility)
+    (hSign : UniformSingleProgramMonotoneLCPSignOracle) :
+    (UniformSingleProgramMonotoneLCP ∧
+      UniformSingleProgramLPOptimization ∧
+      UniformSingleProgramAffineVI ∧
+      UniformSingleProgramConvexQP ∧
+      UniformSingleProgramSingleLorentzFeasibility) ∧
+    (StronglyPolynomialMonotoneLCPQuestion ∧
+      StronglyPolynomialConvexQPQuestion ∧
+      StronglyPolynomialAffineVIQuestion ∧
+      StronglyPolynomialRealSingleLorentzQuestion ∧
+      StronglyPolynomialOrderedFieldLPQuestion) := by
+  have hLCP : UniformSingleProgramMonotoneLCP :=
+    uniformSingleProgramMonotoneLCP_of_lpFeasibility_and_signOracle hLP hSign
+  have hAll := allFiveQuestions_of_uniformSingleProgram_lp_and_lcp hLP hLCP
+  exact ⟨⟨hLCP, hAll.1⟩, hAll.2⟩
+
 /-! ## Comprehensive Summary of Settled Stage-1 Structural & Stage-2 Uniform RAM Theorems -/
 
 /-- Summary conjunction witnessing the principal Stage-1 structural, convex-analytic, reduction,
@@ -451,5 +514,36 @@ theorem stage4a_elimination_and_lcp_recovery_verified :
       calibrated_lcp_label_exact hN BStar B hPSD hBStar herr hv hlam0 hlamH hbox hgap i pos hsur,
     fun _ _ _ _ _ M q hcall1 hprice =>
       monotoneLCP_twoLP_signOracle_reduction M q hcall1 hprice⟩
+
+/-- Summary conjunction witnessing the Stage-4b Farkas ordered-field extension invariance,
+sign-oracle trace descent, and uniform three-call `OrderedFieldRAM` Monotone LCP compiler
+reductions (`UniformMonotoneLCPRAMCompiler.lean`). -/
+theorem stage4b_uniform_monotone_lcp_compiler_verified :
+    (∀ (K L : Type) [Field K] [LinearOrder K] [IsStrictOrderedRing K]
+      [Field L] [LinearOrder L] [IsStrictOrderedRing L]
+      (f : K →+* L), StrictMono f →
+      ∀ (N : Nat) (M : Matrix (Fin N) (Fin N) K) (q : Fin N → K) (s : State K),
+      MonotoneLCPSignOracleOutput (M.map f) (f ∘ q) (mapState f s) ↔
+        MonotoneLCPSignOracleOutput M q s) ∧
+    (StronglyPolynomialRationalLPFeasibility →
+      StronglyPolynomialOrderedFieldLPFeasibility →
+      StronglyPolynomialRationalMonotoneLCPSignOracle →
+      StronglyPolynomialOrderedFieldMonotoneLCPSignOracle →
+      StronglyPolynomialMonotoneLCPQuestion) ∧
+    (UniformSingleProgramLPFeasibility →
+      UniformSingleProgramMonotoneLCPSignOracle →
+      (UniformSingleProgramMonotoneLCP ∧
+        UniformSingleProgramLPOptimization ∧
+        UniformSingleProgramAffineVI ∧
+        UniformSingleProgramConvexQP ∧
+        UniformSingleProgramSingleLorentzFeasibility) ∧
+      (StronglyPolynomialMonotoneLCPQuestion ∧
+        StronglyPolynomialConvexQPQuestion ∧
+        StronglyPolynomialAffineVIQuestion ∧
+        StronglyPolynomialRealSingleLorentzQuestion ∧
+        StronglyPolynomialOrderedFieldLPQuestion)) :=
+  ⟨fun _ _ _ _ _ _ _ _ f hf _ M q s => monotoneLCPSignOracleOutput_map_iff f hf M q s,
+    monotoneLCPQuestion_of_lpFeasibility_and_signOracle,
+    allFiveQuestions_of_uniformSingleProgram_lp_and_lcpSignOracle⟩
 
 end TruthMines.StronglyPolynomialConvexOptimization

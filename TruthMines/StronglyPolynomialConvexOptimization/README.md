@@ -226,8 +226,9 @@ compilers to the two core feasibility solvers**: LP Feasibility (`Theorem 1.1`) 
      `singleLorentzQuestion_of_lp_and_monotoneLCPQuestions`, and
      `allFiveQuestions_of_lpFeasibility_and_monotoneLCP`.
 
-8. **Stage-4a Calibrated Monotone LCP Label Exactness and Two-LP Support Recovery
-   (`MonotoneLCPSupportRecovery.lean`, `EliminationAndCircuitRecovery.lean`)**:
+8. **Stage-4a & Stage-4b Calibrated Monotone LCP Label Exactness, Two-LP Support Recovery, and
+   Uniform Three-Call `OrderedFieldRAM` Compiler (`MonotoneLCPSupportRecovery.lean`,
+   `EliminationAndCircuitRecovery.lean`, `UniformMonotoneLCPRAMCompiler.lean`)**:
    - **Canonical & Calibrated Paired-Slot LCP Basis (`lcpPairedBasis`, `calibratedLCPTrueBasis`,
      `basisGapMatrix_calibratedLCPTrueBasis_isMonotone`)**: embeds `{(z, M z + α q)}` into the
      `(N + 1) × 2N` paired-slot basis representation and proves monotonicity of `basisGapMatrix B_*`
@@ -240,31 +241,42 @@ compilers to the two core feasibility solvers**: LP Feasibility (`Theorem 1.1`) 
      minimal-support LCP solution circuits in `InCalibratedBaseCandidate B (H^{-50}) H (H^{-10})`,
      and proves exact equivalence between positive-slot perspective convex-QP feasibility and
      `h = +1` at any surplus-maximizing pair.
-   - **Two-LP + Price-Sign Support Recovery (`lcpLinearMatrix`, `lcpSignRestrictedMatrix`,
-     `monotoneLCPSolution_of_lpFeasible_signRestricted`,
-     `lpFeasible_signRestricted_of_priceDemands`, `monotoneLCP_twoLP_signOracle_reduction`)**:
-     reduces exact `MonotoneLCPSolution M q z` / `MonotoneLCPCertificate M q u` computation to two
-     LP feasibility calls plus price-vector sign demands on a minimal-support solution circuit.
+   - **Two-LP + Price-Sign Support Recovery & Farkas Sign-Oracle Extension Invariance
+     (`lcpLinearMatrix`, `lcpSignRestrictedMatrix`, `lpFeasible_exists_map_iff`,
+     `lpFeasible_signRestricted_iff_signSeparation`, `monotoneLCPSignOracleOutput_map_iff`,
+     `orderedFieldMonotoneLCPSignOracle_descent_of_extension`)**: proves Farkas invariance of LP
+     feasibility across arbitrary strictly monotone ordered-field extensions `f : K →+* L`, deduces
+     universal extension invariance and step-bound-preserving trace descent for
+     `MonotoneLCPSignOracleOutput`, and bounds rational input bit sizes via
+     `totalBits_lcpLinear_le` and `totalBits_lcpSignRestricted_le`.
+   - **Uniform Three-Call `OrderedFieldRAM` Compiler (`compileMonotoneLCPFromSignOracle`,
+     `compileMonotoneLCPFromSignOracle_trace`, `compileMonotoneLCPFromSignOracle_orderedField`,
+     `compileMonotoneLCPFromSignOracle_rational`,
+     `uniformSingleProgramMonotoneLCP_of_lpFeasibility_and_signOracle`,
+     `allFiveQuestions_of_lpFeasibility_and_lcpSignOracle`)**: compiles any uniform LP feasibility
+     `Program` (`Theorem 1.1`) and sign-separating price oracle `Program` (`quadratic.tex` §6.2)
+     into a single uniform `OrderedFieldRAM.Program` solving Monotone LCP over `ℚ` (with polynomial
+     intermediate `scalarBound`), `ℝ`, and every ordered field `K : Type`, reducing all five
+     `@[open_question]` targets in `Questions.lean` to `Theorem 1.1` LP Feasibility and
+     `MonotoneLCPSignOracle`.
 
-## Remaining Campaign Relay Roadmap (Stages 4–5: Core Feasibility Engines)
+## Remaining Campaign Relay Roadmap (Stages 5–6: Core Linear & Pricing Engines)
 
-* **Stage 4 — Ordered-Field LP Feasibility Engine (`Theorem 1.1`)**:
-  Distill division-free linear algebra, the extremal price game (`Theorem 3.1`), online basis
-  calibration (`Theorem 2.1`), and Tarski/real-closure ordered-field transfer under
-  `TruthMines/Core/Optimization/` and `TruthMines/StronglyPolynomialConvexOptimization/` to prove
-  `StronglyPolynomialRationalLPFeasibility` and `StronglyPolynomialOrderedFieldLPFeasibility` (and
-  thereby unconditionally close `StronglyPolynomialOrderedFieldLPQuestion`).
-* **Stage 5 — Short-Data Rotated-SOCP Label Oracle and Uniform Monotone LCP Solver (`Theorem 6.1`)**:
-  Compile the bounded-polyhedron single-quadratic-inequality perspective convex-QP label test
-  (`signedSlotCandidate_perspective_iff`, `calibrated_perspectiveQP_excludes_conflicting_labels`) on
-  calibrated short rational bases `B` (`|B_{r, s}| ≤ 3`, bit-length `poly(N)`). Because `(B, H, ε)`
-  at `H = 2^{100 N^2}, ε = H^{-10}` has total rational input bit-length `poly(N)`, this label test
-  runs over `ℚ` via a **bit-polynomial** convex-QP / cutting-plane subroutine
-  (`poly(N, bitSize) = poly(N)`) — completely non-circular and independent of
-  `StronglyPolynomialMonotoneLCP` and `compileConvexQP` — and combines with price-game slot demands
-  and Mangasarian/LP support recovery to prove `StronglyPolynomialRationalMonotoneLCP` and
-  `StronglyPolynomialOrderedFieldMonotoneLCP` (closing all five `@[open_question]` targets via
-  `allFiveQuestions_of_lpFeasibility_and_monotoneLCP`).
+* **Stage 5 — Uniform Linear Solver & Determinant RAM Engine and Monotone Price-Game Sign Oracle (`Theorem 6.1`)**:
+  Distill the uniform ordered-field linear-system and determinant `OrderedFieldRAM` bytecode engine
+  (`UniformLinearSolver.lean`) and compile the calibrated bounded-polyhedron perspective convex-QP
+  label test (`signedSlotCandidate_perspective_iff`,
+  `calibrated_perspectiveQP_excludes_conflicting_labels`) on short rational bases `B`
+  (`|B_{r, s}| ≤ 3`, total rational input bit-length `poly(N)` at `H = 2^{100 N^2}, ε = H^{-10}`)
+  together with price-game slot demands (`UniformSingleProgramMonotoneLCPSignOracle`, completely
+  non-circular and independent of `StronglyPolynomialMonotoneLCP` and `compileConvexQP`), closing
+  `StronglyPolynomialMonotoneLCPQuestion` modulo `Theorem 1.1` via
+  `monotoneLCPQuestion_of_lpFeasibility_and_signOracle`.
+* **Stage 6 — Ordered-Field LP Feasibility Engine (`Theorem 1.1`)**:
+  Distill the extremal price game (`Theorem 3.1`), online basis calibration (`Theorem 2.1`), and
+  real-closure / Tarski ordered-field transfer to prove `UniformSingleProgramLPFeasibility`,
+  unconditionally closing all five `@[open_question]` targets via
+  `allFiveQuestions_of_uniformSingleProgram_lp_and_lcpSignOracle`.
 
 ## Verification
 
