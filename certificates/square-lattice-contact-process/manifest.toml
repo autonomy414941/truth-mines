@@ -1,0 +1,42 @@
+schema_version = 1
+family = "square-lattice-contact-process"
+description = "Exact rational stationary-measure extinction certificate proving lambda_c(Z^2) > 48625017/125000000 (0.389000136) for the nearest-neighbor contact process on the square lattice."
+
+[[claims]]
+id = "critical-rate-lower-bound"
+summary = "Dual independent exact integer replays certify extinction at lambda = 48625017/125000000 and reject 3890001361/10000000000."
+tier = "standard"
+
+[[claims.inputs]]
+path = "certificate.json"
+sha256 = "81870ab53667e91a4ca2199254c9a81e08669969ca941f8b4ed2c2222474e7f0"
+
+[[claims.checks]]
+name = "verify-primary"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "verify.py", "certificate.json", "--rate", "48625017/125000000"]
+timeout_seconds = 120
+expect_stdout_contains = ["rate=48625017/125000000", "integer_lower_bound="]
+
+[[claims.checks]]
+name = "verify-independent"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "independent/verify.py", "certificate.json", "--rate", "48625017/125000000"]
+timeout_seconds = 120
+expect_stdout_contains = ["verdict: CERTIFIED."]
+
+[[claims.checks]]
+name = "reject-overclaimed-rate-primary"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "verify.py", "certificate.json", "--rate", "3890001361/10000000000"]
+timeout_seconds = 120
+expect_exit = 1
+expect_stdout_contains = ["integer_lower_bound=-"]
+
+[[claims.checks]]
+name = "reject-overclaimed-rate-independent"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "independent/verify.py", "certificate.json", "--rate", "3890001361/10000000000"]
+timeout_seconds = 120
+expect_exit = 1
+expect_stdout_contains = ["verdict: NOT CERTIFIED."]
