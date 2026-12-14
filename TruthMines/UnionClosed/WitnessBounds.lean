@@ -15,8 +15,9 @@ join-distributive (antimatroid) lattices:
    any multiplicity-bounded witness cover `(𝒞, μ)` (`1 ≤ μ`) with `deficit(j) ≠ ∅` collapses to a
    single witness `q ∈ J(L)` satisfying `2 |↑(j ⊔ q)| + |deficit(j) \ ↑q| ≤ |↑j|`; more generally,
    any test family `𝒴 ⊆ nonBoundaryCompl j` covering every `q ∈ 𝒞_+` at least `r` times forces
-   `r |deficit(j)| ≤ |𝒴| M` (`M` an upper bound on per-witness net gain), refuting *all*
-   multiplicity-bounded witness covers on `AsympRefuter(k, t)` at `(7, 3)` and `(13, 4)`.
+   `r |deficit(j)| ≤ |𝒴| M` (`M` an upper bound on per-witness net gain), yielding the lattice
+   obstruction inequality that rules out multiplicity-bounded witness covers on `AsympRefuter(k, t)`
+   at `(7, 3)` and `(13, 4)`.
 2. **Antimatroid Multi-Missing & Unconditional Rank-2 Collapse
    (`antimatroid_exists_partial_witness_of_two_le_sdiff_biUnion_posWitnesses` &
    `rank_two_multiplicity_cover_imp_exists_partial_witness`)**:
@@ -175,8 +176,8 @@ and `𝒴 ⊆ nonBoundaryCompl j` is a test family such that every positive-cont
 `q ∈ posWitnesses j 𝒞` lies below at least `r` elements of `𝒴`
 (`r ≤ (𝒴.filter (fun y => q ≤ y)).card`) and has net gain at most `M`
 (`|↑j| + |{x ∈ deficit(j) : q ≤ x}| ≤ 2 * |↑(j ⊔ q)| + M`). Then
-`r * |deficit(j)| ≤ |𝒴| * M` independently of `𝒞` and `μ`—formally certifying the refutation of
-all multiplicity-bounded witness covers on `AsympRefuter(k, t)` (`|𝒴| = k`, `r = k - 2`,
+`r * |deficit(j)| ≤ |𝒴| * M` independently of `𝒞` and `μ`—providing the lattice obstruction
+inequality applied to `AsympRefuter(k, t)` (`|𝒴| = k`, `r = k - 2`,
 `M = 1 + 2^{t-1}(2^t - 1)^{k-1}`) whenever `(k - 2) * (2^t - 1)^k > k * M` (e.g., `(7, 3)` and
 `(13, 4)`). -/
 theorem mul_card_deficit_le_of_multiplicity_witness_cover

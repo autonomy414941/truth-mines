@@ -1274,12 +1274,26 @@ def verify_universal_max_nonatom_witnesses() -> tuple[int, int]:
         )
 
     # 10. Closed-form block-product antimatroid family AsympRefuter(k, t) (WitnessBounds.lean):
-    # Cross-validate exact polynomial closed forms against full enumeration at (k=3,t=2) and (k=4,t=2),
-    # then verify (k=7,t=3) (n=30: unique argmin J*, refuting first-moment avoidance on argmin) and
-    # (k=13,t=4) (n=67: unique argmin J*, simultaneously refuting |deficit(J*)| <= 1 + |nonBoundaryCompl(J*)|,
-    # |up(J*)| <= |bd(up(J*))|, first-moment avoidance, single-witness, and multiplicity-witness bounds
-    # on J*, while universal-removable sink closure two_mul_card_min_upperFilter_le_of_exists_universal_removable
-    # and global surplusExcess(J*) + |nonBoundaryCompl(J*)| >= |deficit(J*)| both hold).
+    # Reachable sets partition into:
+    #   (i)  c_0-free prefix chain: {}, {0}, {0, a_1}, ..., {0, a_1, ..., a_k} (k + 2 sets), and
+    #   (ii) c_0-containing block product: {0, c_0} U union_{i=1}^k B_i, where each block B_i is
+    #        independently either empty (1 choice) or {a_i} U W_i with W_i subseteq {u_{i,1}..u_{i,t}}
+    #        (2^t choices), yielding (2^t + 1)^k sets (total |L| = (k + 2) + (2^t + 1)^k).
+    # Hence J(L) has exact size 1 + 2*k + k*t and decomposes into 5 explicit types:
+    #   (T1) {0} (|up| = |L| - 1),
+    #   (T2) {0, c_0} (|up| = (2^t + 1)^k),
+    #   (T3) {0, a_1, ..., a_m} for 1 <= m <= k (|up| = (k - m + 1) + 2^(m*t) * (2^t + 1)^(k - m),
+    #        strictly decreasing in m down to m = k: J* = {0, a_1..a_k} with |up(J*)| = 1 + 2^(k*t)),
+    #   (T4) {0, c_0, a_i} for 2 <= i <= k (|up| = 2^t * (2^t + 1)^(k - 1)), and
+    #   (T5) {0, c_0, a_i, u_{i,s}} for 1 <= i <= k, 1 <= s <= t (|up| = 2^(t - 1) * (2^t + 1)^(k - 1),
+    #        the unique second-smallest filter value outside J* whenever 1 + 2^(k*t) < 2^(t-1)*(2^t+1)^(k-1)).
+    # Cross-validate all 5 join-irreducible types & exact polynomials at (3,2), (4,2), and (5,2),
+    # then verify:
+    #   - (k=7, t=3) (n=30): strictly unique argmin J* (uj73 < uqu73) where |deficit| <= 1 + |nonBoundaryCompl|
+    #     still holds (823,543 <= 1 + 850,816) while first-moment avoidance and all multiplicity covers fail;
+    #   - (k=13, t=4) (n=67): strictly unique argmin J* (uj134 < uqu134) additionally refuting
+    #     |deficit(J*)| <= 1 + |nonBoundaryCompl(J*)| (15^13 >= 2 + |nonBoundaryCompl(J*)|), while
+    #     universal-removable sink closure two_mul_card_min_upperFilter_le_of_exists_universal_removable holds.
     def asymp_refuter_closed_form(
         k_ar: int, t_ar: int
     ) -> tuple[int, int, int, int, int, int, int, int]:
@@ -1302,7 +1316,7 @@ def verify_universal_max_nonatom_witnesses() -> tuple[int, int]:
         return (
             l_ar,
             u_j_ar,
-            min(u_j_ar, u_qu_ar),
+            u_qu_ar,
             bd_ar,
             defs_ar,
             surp_ar,
@@ -1310,7 +1324,7 @@ def verify_universal_max_nonatom_witnesses() -> tuple[int, int]:
             bd_ar + sum_sdiff_ar,
         )
 
-    for k_cv, t_cv in [(3, 2), (4, 2)]:
+    for k_cv, t_cv in [(3, 2), (4, 2), (5, 2)]:
         rl_cv = [[0], [1], [1]]
         for idx_cv in range(1, k_cv):
             rl_cv.append([1 << (1 + idx_cv), 1 << 1])
@@ -1325,10 +1339,32 @@ def verify_universal_max_nonatom_witnesses() -> tuple[int, int]:
         jis_cv = [x for x in el_cv if x != 0 and rem_cv[x].bit_count() == 1]
         ups_cv = {q: [x for x in el_cv if (x & q) == q] for q in jis_cv}
         j_cv = 1 | sum(1 << (2 + idx_cv) for idx_cv in range(k_cv))
+        p_cv = 1 << t_cv
+        # Verify complete 5-type join-irreducible classification & exact filter sizes:
+        expected_ji_ups: dict[int, int] = {
+            1: (k_cv + 1) + ((p_cv + 1) ** k_cv),
+            3: (p_cv + 1) ** k_cv,
+        }
+        for m_p in range(1, k_cv + 1):
+            mask_p = 1 | sum(1 << (2 + idx_p) for idx_p in range(m_p))
+            expected_ji_ups[mask_p] = (k_cv - m_p + 1) + (p_cv**m_p) * (
+                (p_cv + 1) ** (k_cv - m_p)
+            )
+        for idx_s in range(1, k_cv):
+            expected_ji_ups[3 | (1 << (2 + idx_s))] = p_cv * ((p_cv + 1) ** (k_cv - 1))
+        for idx_b in range(k_cv):
+            for s_b in range(t_cv):
+                mask_l = 3 | (1 << (2 + idx_b)) | (1 << (2 + k_cv + idx_b * t_cv + s_b))
+                expected_ji_ups[mask_l] = (p_cv // 2) * ((p_cv + 1) ** (k_cv - 1))
+        require(
+            set(jis_cv) == set(expected_ji_ups.keys())
+            and all(len(ups_cv[q]) == expected_ji_ups[q] for q in jis_cv),
+            f"AsympRefuter({k_cv},{t_cv}): 5-type J(L) classification or filter formula mismatch",
+        )
         exact_cv = (
             len(el_cv),
             len(ups_cv[j_cv]),
-            min(len(ups_cv[q]) for q in jis_cv),
+            min(len(ups_cv[q]) for q in jis_cv if q != j_cv),
             sum((rem_cv[x] & j_cv).bit_count() for x in ups_cv[j_cv]),
             sum(1 for x in ups_cv[j_cv] if (rem_cv[x] & j_cv) == 0),
             sum(
@@ -1348,7 +1384,6 @@ def verify_universal_max_nonatom_witnesses() -> tuple[int, int]:
             f"AsympRefuter({k_cv},{t_cv}): closed-form mismatch {exact_cv} vs {asymp_refuter_closed_form(k_cv, t_cv)}",
         )
         # Verify the k cyclic-pair test elements y_r in nonBoundaryCompl(J*) and unique positive-witness net gain M:
-        p_cv = 1 << t_cv
         m_gain_cv = 1 + (p_cv // 2) * ((p_cv - 1) ** (k_cv - 1))
         defs_cv_list = [x for x in ups_cv[j_cv] if (rem_cv[x] & j_cv) == 0]
         pos_cv = [
@@ -1391,29 +1426,54 @@ def verify_universal_max_nonatom_witnesses() -> tuple[int, int]:
             f"AsympRefuter({k_cv},{t_cv}): positive witnesses not covered k-2 times by Y",
         )
 
-    l73, uj73, min73, _, def73, surp73, _, av73 = asymp_refuter_closed_form(7, 3)
+    l73, uj73, uqu73, _, def73, surp73, nbc73, av73 = asymp_refuter_closed_form(7, 3)
     m73 = 1 + 4 * (7**6)
     require(
-        min73 == uj73
+        uj73 < uqu73
         and 2 * uj73 <= l73
+        and def73 <= 1 + nbc73
         and 7 * def73 + (l73 - uj73) > 7 * surp73 + av73
         and 5 * def73 > 7 * m73,
-        "AsympRefuter(7,3): expected unique argmin refuting first-moment avoidance and multiplicity covers",
+        "AsympRefuter(7,3): expected strictly unique argmin satisfying |deficit|<=1+|nbc| while refuting first-moment and multiplicity covers",
     )
-    l134, uj134, min134, bd134, def134, surp134, nbc134, av134 = asymp_refuter_closed_form(
+    l134, uj134, uqu134, bd134, def134, surp134, nbc134, av134 = asymp_refuter_closed_form(
         13, 4
     )
     m134 = 1 + 8 * (15**12)
     require(
-        min134 == uj134
+        uj134 < uqu134
         and 2 * uj134 <= l134
         and bd134 < uj134
         and def134 >= 2 + nbc134
         and def134 <= surp134 + nbc134
         and 13 * def134 + (l134 - uj134) > 13 * surp134 + av134
         and 11 * def134 > 13 * m134,
-        "AsympRefuter(13,4): expected unique argmin refuting |deficit| <= 1+|nonBoundaryCompl| and multiplicity covers",
+        "AsympRefuter(13,4): expected strictly unique argmin refuting |deficit| <= 1+|nonBoundaryCompl| and multiplicity covers",
     )
+
+    # Verify QuotientInduction.lean coatom & atom-contraction balance properties on TwinZ3-1513:
+    top1513 = el1513[-1]
+    atoms1513 = {b for b in range(12) if (1 << b) in set(el1513)}
+    nonatom_rem_top1513 = [
+        b for b in range(12) if ((rem1513[top1513] >> b) & 1) and (b not in atoms1513)
+    ]
+    require(
+        len(nonatom_rem_top1513) >= 1,
+        "TwinZ3-1513: expected non-atom top-removable element (exists_nonAtom_mem_removable_top_of_exists_not_singleton)",
+    )
+    for u_c in nonatom_rem_top1513:
+        el_u_c = [x for x in el1513 if (x >> u_c) & 1]
+        el_bar_c = [x for x in el1513 if not ((x >> u_c) & 1)]
+        require(
+            len(el_u_c) <= len(el_bar_c)
+            or any(
+                not ((q_c >> u_c) & 1)
+                and 2 * sum(1 for y in el_bar_c if (y & q_c) == q_c) <= len(el_bar_c)
+                and 2 * sum(1 for x in el_u_c if (x & q_c) == q_c) <= len(el_u_c)
+                for q_c in jis1513
+            ),
+            f"TwinZ3-1513: coatom seesaw failed at u={u_c}",
+        )
 
     # Verify forall_ground_exists_locked_of_no_supIrred_in_dl on TwinZ3-1513 (every ground element locked somewhere):
     for b_g in range(12):

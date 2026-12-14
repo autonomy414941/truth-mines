@@ -1,0 +1,763 @@
+import TruthMines.UnionClosed.WitnessBounds
+
+/-!
+# Feasible-Set Quotient Lifting, Atom-Contraction Balance, and Coatom Seesaw Closure
+
+This leaf module develops the inductive minor machinery on finite antimatroids `𝒜` targeting
+unconditional `1/2` closure across universally cyclically locked antimatroids (`J(𝒜) ∩ D(𝒜) = ∅`):
+
+1. **General Feasible-Set Quotient Antimatroid & Join-Irreducible Lifting
+   (`isAntimatroid_quotient_of_mem` & `exists_supIrred_sup_eq_of_quotient`)**:
+   For *any* feasible set `S ∈ 𝒜`, the quotient family `𝒜 / S = {X \ S : X ∈ 𝒜, S ⊆ X}` is a
+   finite antimatroid of cardinality `|↑_𝒜 S|`, and every join-irreducible `R' ∈ J(𝒜 / S)` lifts
+   to a join-irreducible `Q ∈ J(𝒜)` satisfying `(S ⊔ Q).val = S ∪ R'` and
+   `|↑_𝒜 (S ⊔ Q)| = |↑_{𝒜/S} R'|`.
+2. **Atom-Contraction Minimal Difference & Compatible-Witness Balance
+   (`supIrred_contract_of_minimal_notMem_avoid` &
+   `exists_supIrred_two_mul_le_of_contract_avoid_balance`)**:
+   For any atom `{a} ∈ 𝒜`, every minimal element `M'` of `(𝒜 / a) \ 𝒜_{\bar{a}}` is automatically
+   join-irreducible in `𝒜 / a` (by union-closure of `𝒜_{\bar{a}}`), and any join-irreducible
+   `Q' ∈ J(𝒜 / a)` whose `𝒜 / a` slack absorbs its `𝒜_{\bar{a}}` excess lifts directly to a
+   join-irreducible `Q ∈ J(𝒜)` with `2 |↑_𝒜 Q| ≤ |𝒜|`.
+3. **Top-Removable Coatom Degree `≤ 2` Closure, Non-Atom Coatom Existence & Coatom Seesaw
+   (`exists_supIrred_two_mul_le_of_card_removable_top_le_two`,
+   `exists_nonAtom_mem_removable_top_of_exists_not_singleton`, &
+   `exists_supIrred_two_mul_le_of_coatom_seesaw`)**:
+   Proves that no proper feasible set contains `removableElems 𝒜 (⋃ 𝒜)`, closes `2 |↑Q| ≤ |𝒜|`
+   unconditionally whenever `|removableElems 𝒜 (⋃ 𝒜)| ≤ 2`, guarantees a non-atom top-removable
+   element `u ∈ removableElems 𝒜 (⋃ 𝒜)` on every non-Boolean antimatroid, and establishes the
+   coatom seesaw dichotomy between `𝒜_u` and `antimatroidAvoid 𝒜 u`.
+-/
+
+namespace TruthMines.UnionClosed
+
+open scoped Classical
+
+section QuotientAndCoatomInduction
+
+variable {α : Type*} {𝒜 : Finset (Finset α)}
+
+/-! ### General Feasible-Set Quotient Antimatroid and Join-Irreducible Lifting -/
+
+/-- The quotient family `𝒜 / S = {X \ S : X ∈ 𝒜, S ⊆ X}` above a feasible set `S`. -/
+noncomputable def antimatroidQuotient (𝒜 : Finset (Finset α)) (S : Finset α) :
+    Finset (Finset α) :=
+  (𝒜.filter (fun X => S ⊆ X)).image (fun X => X \ S)
+
+lemma mem_antimatroidQuotient_iff {S Y : Finset α} :
+    Y ∈ antimatroidQuotient 𝒜 S ↔ Disjoint Y S ∧ S ∪ Y ∈ 𝒜 := by
+  unfold antimatroidQuotient
+  simp only [Finset.mem_image, Finset.mem_filter]
+  constructor
+  · rintro ⟨X, ⟨hX𝒜, hSX⟩, rfl⟩
+    refine ⟨Finset.sdiff_disjoint, ?_⟩
+    rwa [Finset.union_sdiff_of_subset hSX]
+  · rintro ⟨hdisj, hunion⟩
+    refine ⟨S ∪ Y, ⟨hunion, Finset.subset_union_left⟩, ?_⟩
+    ext z
+    simp only [Finset.mem_sdiff, Finset.mem_union]
+    constructor
+    · rintro ⟨hzS | hzY, hnotS⟩
+      · exact False.elim (hnotS hzS)
+      · exact hzY
+    · intro hzY
+      exact ⟨Or.inr hzY, Finset.disjoint_left.mp hdisj hzY⟩
+
+lemma card_antimatroidQuotient [IsAntimatroid 𝒜] (S : AntimatroidLattice 𝒜) :
+    (antimatroidQuotient 𝒜 S.val).card = (upperFilter S).card := by
+  have hinj :
+      Set.InjOn (fun X : Finset α => X \ S.val)
+        ((𝒜.filter (fun X => S.val ⊆ X)) : Set (Finset α)) := by
+    intro X₁ hX₁ X₂ hX₂ heq
+    dsimp only at heq
+    rw [Finset.mem_coe, Finset.mem_filter] at hX₁ hX₂
+    rw [← Finset.union_sdiff_of_subset hX₁.2, heq, Finset.union_sdiff_of_subset hX₂.2]
+  rw [antimatroidQuotient, Finset.card_image_of_injOn hinj]
+  let f : AntimatroidLattice 𝒜 → Finset α := AntimatroidLattice.val
+  have hf_inj : Set.InjOn f ((upperFilter S) : Set (AntimatroidLattice 𝒜)) :=
+    fun _ _ _ _ h => AntimatroidLattice.ext h
+  have hf_img : (upperFilter S).image f = 𝒜.filter (fun X => S.val ⊆ X) := by
+    ext X
+    simp only [f, Finset.mem_image, mem_upperFilter, Finset.mem_filter]
+    constructor
+    · rintro ⟨Z, hSZ, rfl⟩
+      exact ⟨Z.property, hSZ⟩
+    · rintro ⟨hX𝒜, hSX⟩
+      exact ⟨⟨X, hX𝒜⟩, hSX, rfl⟩
+  rw [← hf_img, Finset.card_image_of_injOn hf_inj]
+
+/-- For every feasible set `S ∈ 𝒜`, `antimatroidQuotient 𝒜 S` is a finite antimatroid. -/
+theorem isAntimatroid_quotient_of_mem [h𝒜 : IsAntimatroid 𝒜]
+    {S : Finset α} (hS : S ∈ 𝒜) :
+    IsAntimatroid (antimatroidQuotient 𝒜 S) where
+  empty_mem := mem_antimatroidQuotient_iff.mpr ⟨Finset.disjoint_empty_left S, by simpa using hS⟩
+  union_mem := by
+    intro X Y hX hY
+    rcases mem_antimatroidQuotient_iff.mp hX with ⟨hdX, huX⟩
+    rcases mem_antimatroidQuotient_iff.mp hY with ⟨hdY, huY⟩
+    rw [mem_antimatroidQuotient_iff]
+    refine ⟨Finset.disjoint_union_left.mpr ⟨hdX, hdY⟩, ?_⟩
+    have hu : S ∪ (X ∪ Y) = (S ∪ X) ∪ (S ∪ Y) := by
+      ext z; simp; tauto
+    rw [hu]
+    exact h𝒜.union_mem huX huY
+  accessible := by
+    intro Y hY hYne
+    rcases mem_antimatroidQuotient_iff.mp hY with ⟨hdY, huY⟩
+    let T : Finset (Finset α) := 𝒜.filter (fun W => S ⊆ W ∧ W ⊂ S ∪ Y)
+    have hT_ne : T.Nonempty := by
+      refine ⟨S, Finset.mem_filter.mpr ⟨hS, subset_rfl, ?_⟩⟩
+      rw [Finset.ssubset_iff_subset_ne]
+      refine ⟨Finset.subset_union_left, ?_⟩
+      intro heq
+      rcases hYne with ⟨u, huY_mem⟩
+      have huS : u ∈ S := heq ▸ Finset.mem_union_right S huY_mem
+      exact Finset.disjoint_left.mp hdY huY_mem huS
+    rcases Finset.exists_max_image T Finset.card hT_ne with ⟨W, hWT, hWmax⟩
+    rcases Finset.mem_filter.mp hWT with ⟨hW𝒜, hSW, hWss⟩
+    rcases exists_insert_mem_of_not_subset hW𝒜 huY hWss.not_subset with
+      ⟨e, he_sdiff, hinsW⟩
+    rcases Finset.mem_sdiff.mp he_sdiff with ⟨he_union, he_notW⟩
+    have he_notS : e ∉ S := fun h => he_notW (hSW h)
+    have heY : e ∈ Y := (Finset.mem_union.mp he_union).resolve_left he_notS
+    have hins_sub : insert e W ⊆ S ∪ Y :=
+      Finset.insert_subset_iff.mpr ⟨he_union, hWss.subset⟩
+    have hins_eq : insert e W = S ∪ Y := by
+      by_contra hne
+      have hss' : insert e W ⊂ S ∪ Y := lt_of_le_of_ne hins_sub hne
+      have hinT' : insert e W ∈ T :=
+        Finset.mem_filter.mpr ⟨hinsW, le_trans hSW (Finset.subset_insert e W), hss'⟩
+      have hlt_card : W.card < (insert e W).card := by simp [he_notW]
+      exact not_lt_of_ge (hWmax (insert e W) hinT') hlt_card
+    refine ⟨e, heY, mem_antimatroidQuotient_iff.mpr ⟨?_, ?_⟩⟩
+    · exact Finset.disjoint_of_subset_left (Finset.erase_subset e Y) hdY
+    · have heqW : S ∪ Y.erase e = W := by
+        ext z
+        by_cases hze : z = e
+        · subst hze
+          simp [he_notS, he_notW]
+        · have hz : z ∈ insert e W ↔ z ∈ S ∪ Y := by rw [hins_eq]
+          simp [Finset.mem_insert, Finset.mem_union, Finset.mem_erase, hze] at hz ⊢
+          exact hz.symm
+      rw [heqW]
+      exact hW𝒜
+
+/-- **Quotient Join-Irreducible Join-Exact Lifting Theorem**:
+For any feasible set `S ∈ 𝒜` and any join-irreducible `R'` of the quotient antimatroid
+`antimatroidQuotient 𝒜 S.val` (`(removableElems (antimatroidQuotient 𝒜 S.val) R').card = 1`),
+there exists a join-irreducible `Q` of `𝒜` such that `(S ⊔ Q).val = S.val ∪ R'` and
+`(upperFilter (S ⊔ Q)).card = |{Z' ∈ 𝒜 / S : R' ⊆ Z'}|`. -/
+theorem exists_supIrred_sup_eq_of_quotient [h𝒜 : IsAntimatroid 𝒜]
+    (S : AntimatroidLattice 𝒜)
+    {R' : Finset α} (hR'_mem : R' ∈ antimatroidQuotient 𝒜 S.val)
+    (hR'_irr : (removableElems (antimatroidQuotient 𝒜 S.val) R').card = 1) :
+    ∃ Q : AntimatroidLattice 𝒜,
+      SupIrred Q ∧ (S ⊔ Q).val = S.val ∪ R' ∧
+        (upperFilter (S ⊔ Q)).card =
+          ((antimatroidQuotient 𝒜 S.val).filter (fun Z' => R' ⊆ Z')).card := by
+  have hQ_inst : IsAntimatroid (antimatroidQuotient 𝒜 S.val) :=
+    isAntimatroid_quotient_of_mem S.property
+  rcases mem_antimatroidQuotient_iff.mp hR'_mem with ⟨hdR', huSR'⟩
+  rcases Finset.card_eq_one.mp hR'_irr with ⟨v, hremR'⟩
+  have hv_rem : v ∈ removableElems (antimatroidQuotient 𝒜 S.val) R' := by
+    rw [hremR']; simp
+  have hvR' : v ∈ R' := (Finset.mem_filter.mp hv_rem).1
+  have hv_notS : v ∉ S.val := Finset.disjoint_left.mp hdR' hvR'
+  let Cand : Finset (Finset α) :=
+    𝒜.filter (fun X => v ∈ X ∧ X ⊆ S.val ∪ R')
+  have hCand_ne : Cand.Nonempty :=
+    ⟨S.val ∪ R', Finset.mem_filter.mpr ⟨huSR', Finset.mem_union_right S.val hvR', subset_rfl⟩⟩
+  rcases Finset.exists_min_image Cand Finset.card hCand_ne with ⟨M, hMCand, hMmin⟩
+  rcases Finset.mem_filter.mp hMCand with ⟨hM𝒜, hvM, hMsub⟩
+  have hmin_v : ∀ Y ∈ 𝒜, Y ⊂ M → v ∉ Y := by
+    intro Y hY hYM hvY
+    have hYCand : Y ∈ Cand :=
+      Finset.mem_filter.mpr ⟨hY, hvY, le_trans hYM.subset hMsub⟩
+    exact not_lt_of_ge (hMmin Y hYCand) (Finset.card_lt_card hYM)
+  let Q : AntimatroidLattice 𝒜 := ⟨M, hM𝒜⟩
+  have hQ_irr : SupIrred Q := (supIrred_of_minimal_containing hM𝒜 hvM hmin_v).2
+  have hSQ_eq : (S ⊔ Q).val = S.val ∪ R' := by
+    rw [antimatroid_sup_val]
+    have hsub_u : S.val ∪ M ⊆ S.val ∪ R' :=
+      Finset.union_subset Finset.subset_union_left hMsub
+    let W' : Finset α := (S.val ∪ M) \ S.val
+    have hW'_mem : W' ∈ antimatroidQuotient 𝒜 S.val := by
+      rw [mem_antimatroidQuotient_iff]
+      refine ⟨Finset.sdiff_disjoint, ?_⟩
+      rw [Finset.union_sdiff_of_subset Finset.subset_union_left]
+      exact h𝒜.union_mem S.property hM𝒜
+    have hW'_sub : W' ⊆ R' := by
+      intro z hz
+      rcases Finset.mem_sdiff.mp hz with ⟨hzSM, hznotS⟩
+      exact (Finset.mem_union.mp (hsub_u hzSM)).resolve_left hznotS
+    have hvW' : v ∈ W' :=
+      Finset.mem_sdiff.mpr ⟨Finset.mem_union_right S.val hvM, hv_notS⟩
+    have hW'_eq : W' = R' := by
+      by_contra hne
+      have hW'_ss : W' ⊂ R' := lt_of_le_of_ne hW'_sub hne
+      let T' : Finset (Finset α) :=
+        (antimatroidQuotient 𝒜 S.val).filter (fun U' => W' ⊆ U' ∧ U' ⊂ R')
+      have hT'_ne : T'.Nonempty :=
+        ⟨W', Finset.mem_filter.mpr ⟨hW'_mem, subset_rfl, hW'_ss⟩⟩
+      rcases Finset.exists_max_image T' Finset.card hT'_ne with ⟨U', hU'T', hU'max⟩
+      rcases Finset.mem_filter.mp hU'T' with ⟨hU'mem, hW'U', hU'ss⟩
+      rcases @exists_insert_mem_of_not_subset _ _ hQ_inst _ _ hU'mem hR'_mem hU'ss.not_subset with
+        ⟨e, he_sdiff, hinsU'⟩
+      rcases Finset.mem_sdiff.mp he_sdiff with ⟨heR', he_notU'⟩
+      have hins_sub : insert e U' ⊆ R' :=
+        Finset.insert_subset_iff.mpr ⟨heR', hU'ss.subset⟩
+      have hins_eq : insert e U' = R' := by
+        by_contra hne'
+        have hss' : insert e U' ⊂ R' := lt_of_le_of_ne hins_sub hne'
+        have hinT' : insert e U' ∈ T' :=
+          Finset.mem_filter.mpr ⟨hinsU', le_trans hW'U' (Finset.subset_insert e U'), hss'⟩
+        have hlt_c : U'.card < (insert e U').card := by simp [he_notU']
+        exact not_lt_of_ge (hU'max (insert e U') hinT') hlt_c
+      have her_eq : R'.erase e = U' := by
+        rw [← hins_eq, Finset.erase_insert he_notU']
+      have he_rem : e ∈ removableElems (antimatroidQuotient 𝒜 S.val) R' :=
+        Finset.mem_filter.mpr ⟨heR', her_eq ▸ hU'mem⟩
+      rw [hremR', Finset.mem_singleton] at he_rem
+      exact he_notU' (he_rem ▸ hW'U' hvW')
+    calc
+      S.val ∪ M = S.val ∪ W' :=
+        (Finset.union_sdiff_of_subset (s := S.val) (t := S.val ∪ M)
+          Finset.subset_union_left).symm
+      _ = S.val ∪ R' := by rw [hW'_eq]
+  have hcard_eq :
+      (upperFilter (S ⊔ Q)).card =
+        ((antimatroidQuotient 𝒜 S.val).filter (fun Z' => R' ⊆ Z')).card := by
+    let F' := (antimatroidQuotient 𝒜 S.val).filter (fun Z' => R' ⊆ Z')
+    let g : Finset α → AntimatroidLattice 𝒜 := fun Z' =>
+      if h : S.val ∪ Z' ∈ 𝒜 then ⟨S.val ∪ Z', h⟩ else S
+    have hg_inj : Set.InjOn g (F' : Set (Finset α)) := by
+      intro Z₁ hZ₁ Z₂ hZ₂ heq
+      rw [Finset.mem_coe, Finset.mem_filter] at hZ₁ hZ₂
+      rcases mem_antimatroidQuotient_iff.mp hZ₁.1 with ⟨hd₁, hu₁⟩
+      rcases mem_antimatroidQuotient_iff.mp hZ₂.1 with ⟨hd₂, hu₂⟩
+      have hv_eq : S.val ∪ Z₁ = S.val ∪ Z₂ := by
+        have := congrArg AntimatroidLattice.val heq
+        simpa [g, hu₁, hu₂] using this
+      ext z
+      by_cases hzS : z ∈ S.val
+      · simp [Finset.disjoint_right.mp hd₁ hzS, Finset.disjoint_right.mp hd₂ hzS]
+      · have hmem : z ∈ S.val ∪ Z₁ ↔ z ∈ S.val ∪ Z₂ := by rw [hv_eq]
+        simpa [Finset.mem_union, hzS] using hmem
+    have hg_img : F'.image g = upperFilter (S ⊔ Q) := by
+      ext Z
+      simp only [F', Finset.mem_image, Finset.mem_filter, mem_upperFilter]
+      constructor
+      · rintro ⟨Z', ⟨hZ'q, hR'Z'⟩, rfl⟩
+        rcases mem_antimatroidQuotient_iff.mp hZ'q with ⟨_, huZ'⟩
+        simp only [g, huZ', ↓reduceDIte]
+        change (S ⊔ Q).val ⊆ S.val ∪ Z'
+        rw [hSQ_eq]
+        exact Finset.union_subset_union subset_rfl hR'Z'
+      · intro hSQZ
+        change (S ⊔ Q).val ⊆ Z.val at hSQZ
+        rw [hSQ_eq] at hSQZ
+        have hSZ : S.val ⊆ Z.val := le_trans Finset.subset_union_left hSQZ
+        have hZ'_mem : Z.val \ S.val ∈ antimatroidQuotient 𝒜 S.val := by
+          rw [mem_antimatroidQuotient_iff]
+          refine ⟨Finset.sdiff_disjoint, ?_⟩
+          rw [Finset.union_sdiff_of_subset hSZ]
+          exact Z.property
+        have hR'_sub : R' ⊆ Z.val \ S.val := by
+          intro z hzR'
+          exact Finset.mem_sdiff.mpr
+            ⟨hSQZ (Finset.mem_union_right S.val hzR'), Finset.disjoint_left.mp hdR' hzR'⟩
+        have hu_er : S.val ∪ (Z.val \ S.val) ∈ 𝒜 := by
+          rw [Finset.union_sdiff_of_subset hSZ]
+          exact Z.property
+        refine ⟨Z.val \ S.val, ⟨hZ'_mem, hR'_sub⟩, ?_⟩
+        simp only [g, hu_er, ↓reduceDIte]
+        exact AntimatroidLattice.ext (Finset.union_sdiff_of_subset hSZ)
+    change _ = F'.card
+    rw [← hg_img, Finset.card_image_of_injOn hg_inj]
+  exact ⟨Q, hQ_irr, hSQ_eq, hcard_eq⟩
+
+/-! ### Atom-Contraction Minimal Difference & Compatible-Witness Balance -/
+
+/-- **Minimal Contraction-Difference Join-Irreducible Theorem**:
+For any atom `{a} ∈ 𝒜`, every inclusion-minimal element `M'` of
+`(antimatroidContract 𝒜 a) \ 𝒜` is join-irreducible in `antimatroidContract 𝒜 a` (because two
+distinct removable elements would place `M'.erase e₁` and `M'.erase e₂` in `𝒜`, whose union `M'`
+would lie in `𝒜`). -/
+theorem supIrred_contract_of_minimal_notMem_avoid [h𝒜 : IsAntimatroid 𝒜]
+    {a : α} (ha : ({a} : Finset α) ∈ 𝒜)
+    {M' : Finset α} (hM'_mem : M' ∈ antimatroidContract 𝒜 a)
+    (hM'_not : M' ∉ 𝒜)
+    (hM'_min : ∀ Y' ∈ antimatroidContract 𝒜 a, Y' ⊂ M' → Y' ∈ 𝒜) :
+    (removableElems (antimatroidContract 𝒜 a) M').card = 1 := by
+  have hC : IsAntimatroid (antimatroidContract 𝒜 a) :=
+    isAntimatroid_contract_of_singleton_mem ha
+  have hM'_ne : M'.Nonempty := by
+    rw [Finset.nonempty_iff_ne_empty]
+    intro hemp
+    exact hM'_not (hemp ▸ h𝒜.empty_mem)
+  rcases hC.accessible hM'_mem hM'_ne with ⟨r, hrM', hr_er⟩
+  rw [Finset.card_eq_one]
+  refine ⟨r, ?_⟩
+  ext e
+  simp only [removableElems, Finset.mem_filter, Finset.mem_singleton]
+  constructor
+  · rintro ⟨heM', he_er⟩
+    by_contra hne
+    have hss_r : M'.erase r ⊂ M' := Finset.erase_ssubset hrM'
+    have hss_e : M'.erase e ⊂ M' := Finset.erase_ssubset heM'
+    have h1 : M'.erase r ∈ 𝒜 := hM'_min (M'.erase r) hr_er hss_r
+    have h2 : M'.erase e ∈ 𝒜 := hM'_min (M'.erase e) he_er hss_e
+    have hu_eq : M'.erase r ∪ M'.erase e = M' := by
+      ext z
+      simp only [Finset.mem_union, Finset.mem_erase]
+      constructor
+      · rintro (⟨_, hz⟩ | ⟨_, hz⟩) <;> exact hz
+      · intro hz
+        by_cases hzr : z = r
+        · subst hzr
+          exact Or.inr ⟨Ne.symm hne, hz⟩
+        · exact Or.inl ⟨hzr, hz⟩
+    exact hM'_not (hu_eq ▸ h𝒜.union_mem h1 h2)
+  · rintro rfl
+    exact ⟨hrM', hr_er⟩
+
+/-- **Atom-Contraction / Avoidance Balance Half-Size Lifting Theorem**:
+Let `{a} ∈ 𝒜` be an atom of a finite antimatroid `𝒜`, and let `Q'` be a join-irreducible of the
+contracted antimatroid `antimatroidContract 𝒜 a`. Whenever the `𝒜 / a` slack of `Q'` absorbs its
+`antimatroidAvoid 𝒜 a` contribution
+(`2 * |{Z' ∈ 𝒜 / a : Q' ⊆ Z'}| + 2 * (if Q' ∈ 𝒜 then |{Y ∈ 𝒜_{\bar{a}} : Q' ⊆ Y}| else 0) ≤ |𝒜|`),
+`Q'` lifts (either as `insert a Q'` when `Q' ∉ 𝒜`, or as `Q'` itself when `Q' ∈ 𝒜`) to a
+join-irreducible `Q` of `𝒜` satisfying `2 * (upperFilter Q).card ≤ 𝒜.card`. -/
+theorem exists_supIrred_two_mul_le_of_contract_avoid_balance [h𝒜 : IsAntimatroid 𝒜]
+    {a : α} (ha : ({a} : Finset α) ∈ 𝒜)
+    {Q' : Finset α} (hQ'_mem : Q' ∈ antimatroidContract 𝒜 a)
+    (hQ'_irr : (removableElems (antimatroidContract 𝒜 a) Q').card = 1)
+    (hbal :
+      2 * ((antimatroidContract 𝒜 a).filter (fun Z' => Q' ⊆ Z')).card +
+          2 * (if Q' ∈ 𝒜 then ((antimatroidAvoid 𝒜 a).filter (fun Y => Q' ⊆ Y)).card else 0) ≤
+        𝒜.card) :
+    ∃ Q : AntimatroidLattice 𝒜, SupIrred Q ∧ 2 * (upperFilter Q).card ≤ 𝒜.card := by
+  rcases mem_antimatroidContract_iff.mp hQ'_mem with ⟨haQ', hinsQ'⟩
+  by_cases hQ'𝒜 : Q' ∈ 𝒜
+  · simp only [hQ'𝒜, ↓reduceIte] at hbal
+    let Q : AntimatroidLattice 𝒜 := ⟨Q', hQ'𝒜⟩
+    have hQ'_ne : Q'.Nonempty := by
+      rcases Finset.card_eq_one.mp hQ'_irr with ⟨r, hr⟩
+      have hrmem : r ∈ removableElems (antimatroidContract 𝒜 a) Q' := by rw [hr]; simp
+      exact ⟨r, (Finset.mem_filter.mp hrmem).1⟩
+    rcases h𝒜.accessible hQ'𝒜 hQ'_ne with ⟨e₀, he₀Q', he₀_er⟩
+    have hrem_sub : removableElems 𝒜 Q' ⊆ removableElems (antimatroidContract 𝒜 a) Q' := by
+      intro e he
+      rcases Finset.mem_filter.mp he with ⟨heQ', her𝒜⟩
+      have ha_not : a ∉ Q'.erase e := fun h => haQ' (Finset.erase_subset e Q' h)
+      have her_av : Q'.erase e ∈ antimatroidAvoid 𝒜 a :=
+        mem_antimatroidAvoid.mpr ⟨her𝒜, ha_not⟩
+      exact Finset.mem_filter.mpr ⟨heQ', antimatroidAvoid_subset_contract ha her_av⟩
+    have hle1 : (removableElems 𝒜 Q').card ≤ 1 :=
+      hQ'_irr ▸ Finset.card_le_card hrem_sub
+    have hge1 : 1 ≤ (removableElems 𝒜 Q').card :=
+      Finset.card_pos.mpr ⟨e₀, Finset.mem_filter.mpr ⟨he₀Q', he₀_er⟩⟩
+    have hQ_irr : SupIrred Q :=
+      (antimatroid_supIrred_iff Q).mpr (Nat.le_antisymm hle1 hge1)
+    have hsplit_up :
+        (upperFilter Q).card =
+          ((antimatroidContract 𝒜 a).filter (fun Z' => Q' ⊆ Z')).card +
+            ((antimatroidAvoid 𝒜 a).filter (fun Y => Q' ⊆ Y)).card := by
+      have hpart :=
+        Finset.card_filter_add_card_filter_not (s := upperFilter Q)
+          (p := fun Z : AntimatroidLattice 𝒜 => a ∈ Z.val)
+      have h1 :
+          ((upperFilter Q).filter (fun Z => a ∈ Z.val)).card =
+            ((antimatroidContract 𝒜 a).filter (fun Z' => Q' ⊆ Z')).card := by
+        let S₁ := (antimatroidContract 𝒜 a).filter (fun Z' => Q' ⊆ Z')
+        let f₁ : Finset α → AntimatroidLattice 𝒜 := fun Z' =>
+          if h : insert a Z' ∈ 𝒜 then ⟨insert a Z', h⟩ else Q
+        have hf₁_inj : Set.InjOn f₁ (S₁ : Set (Finset α)) := by
+          intro Z₁ hZ₁ Z₂ hZ₂ heq
+          rw [Finset.mem_coe, Finset.mem_filter] at hZ₁ hZ₂
+          rcases mem_antimatroidContract_iff.mp hZ₁.1 with ⟨ha₁, hi₁⟩
+          rcases mem_antimatroidContract_iff.mp hZ₂.1 with ⟨ha₂, hi₂⟩
+          have hv : insert a Z₁ = insert a Z₂ := by
+            have := congrArg AntimatroidLattice.val heq
+            simpa [f₁, hi₁, hi₂] using this
+          rw [← Finset.erase_insert ha₁, hv, Finset.erase_insert ha₂]
+        have hf₁_img : S₁.image f₁ = (upperFilter Q).filter (fun Z => a ∈ Z.val) := by
+          ext Z
+          simp only [S₁, Finset.mem_image, Finset.mem_filter, mem_upperFilter]
+          constructor
+          · rintro ⟨Z', ⟨hZ'c, hQ'Z'⟩, rfl⟩
+            rcases mem_antimatroidContract_iff.mp hZ'c with ⟨_, hiZ'⟩
+            simp only [f₁, hiZ', ↓reduceDIte]
+            exact ⟨Finset.Subset.trans hQ'Z' (Finset.subset_insert a Z'),
+              Finset.mem_insert_self a Z'⟩
+          · rintro ⟨hQZ, haZ⟩
+            have hZ'c : Z.val.erase a ∈ antimatroidContract 𝒜 a :=
+              mem_antimatroidContract_iff.mpr
+                ⟨Finset.notMem_erase a Z.val, (Finset.insert_erase haZ).symm ▸ Z.property⟩
+            have hQ'er : Q' ⊆ Z.val.erase a := by
+              intro u hu
+              exact Finset.mem_erase.mpr ⟨fun h => haQ' (h ▸ hu), hQZ hu⟩
+            have hi_er : insert a (Z.val.erase a) ∈ 𝒜 :=
+              (Finset.insert_erase haZ).symm ▸ Z.property
+            refine ⟨Z.val.erase a, ⟨hZ'c, hQ'er⟩, ?_⟩
+            simp only [f₁, hi_er, ↓reduceDIte]
+            exact AntimatroidLattice.ext (Finset.insert_erase haZ)
+        change _ = S₁.card
+        rw [← hf₁_img, Finset.card_image_of_injOn hf₁_inj]
+      have h2 :
+          ((upperFilter Q).filter (fun Z => a ∉ Z.val)).card =
+            ((antimatroidAvoid 𝒜 a).filter (fun Y => Q' ⊆ Y)).card := by
+        let S₂ := (antimatroidAvoid 𝒜 a).filter (fun Y => Q' ⊆ Y)
+        let f₂ : Finset α → AntimatroidLattice 𝒜 := fun Y =>
+          if h : Y ∈ 𝒜 then ⟨Y, h⟩ else Q
+        have hf₂_inj : Set.InjOn f₂ (S₂ : Set (Finset α)) := by
+          intro Y₁ hY₁ Y₂ hY₂ heq
+          rw [Finset.mem_coe, Finset.mem_filter, mem_antimatroidAvoid] at hY₁ hY₂
+          have := congrArg AntimatroidLattice.val heq
+          simpa [f₂, hY₁.1.1, hY₂.1.1] using this
+        have hf₂_img : S₂.image f₂ = (upperFilter Q).filter (fun Z => a ∉ Z.val) := by
+          ext Z
+          simp only [S₂, Finset.mem_image, Finset.mem_filter, mem_antimatroidAvoid,
+            mem_upperFilter]
+          constructor
+          · rintro ⟨Y, ⟨⟨hY𝒜, haY⟩, hQ'Y⟩, rfl⟩
+            simp only [f₂, hY𝒜, ↓reduceDIte]
+            exact ⟨hQ'Y, haY⟩
+          · rintro ⟨hQZ, haZ⟩
+            refine ⟨Z.val, ⟨⟨Z.property, haZ⟩, hQZ⟩, ?_⟩
+            simp [f₂, Z.property]
+        change _ = S₂.card
+        rw [← hf₂_img, Finset.card_image_of_injOn hf₂_inj]
+      omega
+    exact ⟨Q, hQ_irr, by omega⟩
+  · simp only [hQ'𝒜, ↓reduceIte] at hbal
+    let Q : AntimatroidLattice 𝒜 := ⟨insert a Q', hinsQ'⟩
+    have hrem_eq :
+        removableElems 𝒜 Q.val = removableElems (antimatroidContract 𝒜 a) Q' := by
+      ext e
+      simp only [Q, removableElems, Finset.mem_filter, mem_antimatroidContract_iff]
+      by_cases hea : e = a
+      · subst hea
+        rw [Finset.erase_insert haQ']
+        simp [haQ', hQ'𝒜]
+      · have her_eq : (insert a Q').erase e = insert a (Q'.erase e) := by
+          ext z
+          by_cases hza : z = a
+          · subst hza; simp [Ne.symm hea]
+          · simp [Finset.mem_erase, Finset.mem_insert, hza]
+        have ha_not_er : a ∉ Q'.erase e := fun h => haQ' (Finset.erase_subset e Q' h)
+        simp [hea, her_eq, ha_not_er]
+    have hQ_irr : SupIrred Q := by
+      rw [antimatroid_supIrred_iff, hrem_eq]
+      exact hQ'_irr
+    have hcard_up :
+        (upperFilter Q).card =
+          ((antimatroidContract 𝒜 a).filter (fun Z' => Q' ⊆ Z')).card := by
+      let S' := (antimatroidContract 𝒜 a).filter (fun Z' => Q' ⊆ Z')
+      let f : Finset α → AntimatroidLattice 𝒜 := fun Z' =>
+        if h : insert a Z' ∈ 𝒜 then ⟨insert a Z', h⟩ else Q
+      have hf_inj : Set.InjOn f (S' : Set (Finset α)) := by
+        intro Z₁ hZ₁ Z₂ hZ₂ heq
+        rw [Finset.mem_coe, Finset.mem_filter] at hZ₁ hZ₂
+        rcases mem_antimatroidContract_iff.mp hZ₁.1 with ⟨ha₁, hi₁⟩
+        rcases mem_antimatroidContract_iff.mp hZ₂.1 with ⟨ha₂, hi₂⟩
+        have hv : insert a Z₁ = insert a Z₂ := by
+          have := congrArg AntimatroidLattice.val heq
+          simpa [f, hi₁, hi₂] using this
+        rw [← Finset.erase_insert ha₁, hv, Finset.erase_insert ha₂]
+      have hf_img : S'.image f = upperFilter Q := by
+        ext Z
+        simp only [S', Finset.mem_image, Finset.mem_filter, mem_upperFilter]
+        constructor
+        · rintro ⟨Z', ⟨hZ'c, hQ'Z'⟩, rfl⟩
+          rcases mem_antimatroidContract_iff.mp hZ'c with ⟨_, hiZ'⟩
+          simp only [f, hiZ', ↓reduceDIte]
+          exact Finset.insert_subset_insert a hQ'Z'
+        · intro hQZ
+          have haZ : a ∈ Z.val := hQZ (Finset.mem_insert_self a Q')
+          have hZ'c : Z.val.erase a ∈ antimatroidContract 𝒜 a :=
+            mem_antimatroidContract_iff.mpr
+              ⟨Finset.notMem_erase a Z.val, (Finset.insert_erase haZ).symm ▸ Z.property⟩
+          have hQ'er : Q' ⊆ Z.val.erase a := by
+            intro u hu
+            exact Finset.mem_erase.mpr
+              ⟨fun h => haQ' (h ▸ hu), hQZ (Finset.mem_insert_of_mem hu)⟩
+          have hi_er : insert a (Z.val.erase a) ∈ 𝒜 :=
+            (Finset.insert_erase haZ).symm ▸ Z.property
+          refine ⟨Z.val.erase a, ⟨hZ'c, hQ'er⟩, ?_⟩
+          simp only [f, hi_er, ↓reduceDIte]
+          exact AntimatroidLattice.ext (Finset.insert_erase haZ)
+      change _ = S'.card
+      rw [← hf_img, Finset.card_image_of_injOn hf_inj]
+    exact ⟨Q, hQ_irr, by omega⟩
+
+/-! ### Top-Removable Coatom Structure, `|rem(E)| ≤ 2` Closure, and Coatom Seesaw -/
+
+/-- No proper feasible set `X ⊂ ⋃ 𝒜` can contain all top-removable elements
+`removableElems 𝒜 (⋃ 𝒜)` (since any maximal extension `W ⋖ ⋃ 𝒜` above `X` omits a top-removable
+element). -/
+lemma not_removableElems_top_subset_of_ssubset_top [h𝒜 : IsAntimatroid 𝒜]
+    {X : Finset α} (hX : X ∈ 𝒜) (hss : X ⊂ 𝒜.biUnion id) :
+    ¬ removableElems 𝒜 (𝒜.biUnion id) ⊆ X := by
+  let E := 𝒜.biUnion id
+  have hE : E ∈ 𝒜 := biUnion_mem_of_isAntimatroid 𝒜 (fun _ h => h)
+  let T : Finset (Finset α) := 𝒜.filter (fun W => X ⊆ W ∧ W ⊂ E)
+  have hT_ne : T.Nonempty := ⟨X, Finset.mem_filter.mpr ⟨hX, subset_rfl, hss⟩⟩
+  rcases Finset.exists_max_image T Finset.card hT_ne with ⟨W, hWT, hWmax⟩
+  rcases Finset.mem_filter.mp hWT with ⟨hW𝒜, hXW, hWss⟩
+  rcases exists_insert_mem_of_not_subset hW𝒜 hE hWss.not_subset with
+    ⟨u, hu_sdiff, hinsW⟩
+  rcases Finset.mem_sdiff.mp hu_sdiff with ⟨huE, hu_notW⟩
+  have hins_sub : insert u W ⊆ E := Finset.insert_subset_iff.mpr ⟨huE, hWss.subset⟩
+  have hins_eq : insert u W = E := by
+    by_contra hne
+    have hss' : insert u W ⊂ E := lt_of_le_of_ne hins_sub hne
+    have hinT' : insert u W ∈ T :=
+      Finset.mem_filter.mpr ⟨hinsW, le_trans hXW (Finset.subset_insert u W), hss'⟩
+    have hlt_c : W.card < (insert u W).card := by simp [hu_notW]
+    exact not_lt_of_ge (hWmax (insert u W) hinT') hlt_c
+  have her_eq : E.erase u = W := by rw [← hins_eq, Finset.erase_insert hu_notW]
+  have hu_rem : u ∈ removableElems 𝒜 E :=
+    Finset.mem_filter.mpr ⟨huE, her_eq ▸ hW𝒜⟩
+  intro hsub_rem
+  exact hu_notW (hXW (hsub_rem hu_rem))
+
+/-- If a ground element `u ∈ ⋃ 𝒜` appears in at most half of `𝒜`
+(`2 * |{X ∈ 𝒜 : u ∈ X}| ≤ |𝒜|`), any minimal feasible set `Q_u` containing `u` is join-irreducible
+and satisfies `2 * (upperFilter Q_u).card ≤ 𝒜.card`. -/
+theorem exists_supIrred_two_mul_le_of_two_mul_filter_mem_le [IsAntimatroid 𝒜]
+    {u : α} (hu : u ∈ 𝒜.biUnion id)
+    (hle : 2 * (𝒜.filter (fun X => u ∈ X)).card ≤ 𝒜.card) :
+    ∃ Q : AntimatroidLattice 𝒜,
+      SupIrred Q ∧ u ∈ Q.val ∧ 2 * (upperFilter Q).card ≤ 𝒜.card := by
+  let Su := 𝒜.filter (fun X => u ∈ X)
+  have hSu_ne : Su.Nonempty := by
+    rcases Finset.mem_biUnion.mp hu with ⟨X, hX, huX⟩
+    exact ⟨X, Finset.mem_filter.mpr ⟨hX, huX⟩⟩
+  rcases Finset.exists_min_image Su Finset.card hSu_ne with ⟨M, hMSu, hMmin⟩
+  rcases Finset.mem_filter.mp hMSu with ⟨hM𝒜, huM⟩
+  have hmin_u : ∀ Y ∈ 𝒜, Y ⊂ M → u ∉ Y := by
+    intro Y hY hYM huY
+    exact not_lt_of_ge (hMmin Y (Finset.mem_filter.mpr ⟨hY, huY⟩)) (Finset.card_lt_card hYM)
+  let Q : AntimatroidLattice 𝒜 := ⟨M, hM𝒜⟩
+  have hQ_irr : SupIrred Q := (supIrred_of_minimal_containing hM𝒜 huM hmin_u).2
+  have hup_le : (upperFilter Q).card ≤ Su.card := by
+    let f : AntimatroidLattice 𝒜 → Finset α := AntimatroidLattice.val
+    have hf_inj : Set.InjOn f ((upperFilter Q) : Set _) :=
+      fun _ _ _ _ h => AntimatroidLattice.ext h
+    have hsub : (upperFilter Q).image f ⊆ Su := by
+      intro X hX
+      rcases Finset.mem_image.mp hX with ⟨Z, hQZ, rfl⟩
+      rw [mem_upperFilter] at hQZ
+      exact Finset.mem_filter.mpr ⟨Z.property, hQZ huM⟩
+    rw [← Finset.card_image_of_injOn hf_inj]
+    exact Finset.card_le_card hsub
+  exact ⟨Q, hQ_irr, huM, le_trans (Nat.mul_le_mul_left 2 hup_le) hle⟩
+
+/-- **Unconditional Small-Coatom-Degree (`|rem(⋃ 𝒜)| ≤ 2`) Exact `1/2` Theorem**:
+In any finite antimatroid `𝒜` (`2 ≤ |𝒜|`) whose top set `E = ⋃ 𝒜` has at most two removable
+elements (`|removableElems 𝒜 E| ≤ 2`), there exists a join-irreducible `Q ∈ J(𝒜)` satisfying
+`2 * (upperFilter Q).card ≤ 𝒜.card` unconditionally. -/
+theorem exists_supIrred_two_mul_le_of_card_removable_top_le_two [h𝒜 : IsAntimatroid 𝒜]
+    (h2 : 2 ≤ 𝒜.card) (hrem2 : (removableElems 𝒜 (𝒜.biUnion id)).card ≤ 2) :
+    ∃ Q : AntimatroidLattice 𝒜, SupIrred Q ∧ 2 * (upperFilter Q).card ≤ 𝒜.card := by
+  let E := 𝒜.biUnion id
+  have hE : E ∈ 𝒜 := biUnion_mem_of_isAntimatroid 𝒜 (fun _ h => h)
+  have hE_ne : E.Nonempty := by
+    have hex : (𝒜.erase ∅).Nonempty := by
+      rw [← Finset.card_pos, Finset.card_erase_of_mem h𝒜.empty_mem]
+      omega
+    rcases hex with ⟨A, hAer⟩
+    rcases Finset.mem_erase.mp hAer with ⟨hAne, hA𝒜⟩
+    rcases Finset.nonempty_iff_ne_empty.mpr hAne with ⟨x, hxA⟩
+    exact ⟨x, Finset.mem_biUnion.mpr ⟨A, hA𝒜, hxA⟩⟩
+  rcases h𝒜.accessible hE hE_ne with ⟨r₀, hr₀E, hr₀_er⟩
+  have hge1 : 1 ≤ (removableElems 𝒜 E).card :=
+    Finset.card_pos.mpr ⟨r₀, Finset.mem_filter.mpr ⟨hr₀E, hr₀_er⟩⟩
+  by_cases hc1 : (removableElems 𝒜 E).card = 1
+  · let Q : AntimatroidLattice 𝒜 := ⟨E, hE⟩
+    have hQ_irr : SupIrred Q := (antimatroid_supIrred_iff Q).mpr hc1
+    have hup_sub : upperFilter Q ⊆ {Q} := by
+      intro Z hQZ
+      rw [mem_upperFilter] at hQZ
+      have hZE : Z.val ⊆ E := fun z hz => Finset.mem_biUnion.mpr ⟨Z.val, Z.property, hz⟩
+      exact Finset.mem_singleton.mpr (AntimatroidLattice.ext (Finset.Subset.antisymm hZE hQZ))
+    have hup_le : (upperFilter Q).card ≤ 1 :=
+      le_trans (Finset.card_le_card hup_sub) (by simp)
+    exact ⟨Q, hQ_irr, by omega⟩
+  · change (removableElems 𝒜 E).card ≤ 2 at hrem2
+    have hc2 : (removableElems 𝒜 E).card = 2 := by omega
+    rcases Finset.card_eq_two.mp hc2 with ⟨u₁, u₂, hne12, hrem_eq⟩
+    have hu₁E : u₁ ∈ E := by
+      have : u₁ ∈ removableElems 𝒜 E := by rw [hrem_eq]; simp
+      exact (Finset.mem_filter.mp this).1
+    have hu₂E : u₂ ∈ E := by
+      have : u₂ ∈ removableElems 𝒜 E := by rw [hrem_eq]; simp
+      exact (Finset.mem_filter.mp this).1
+    let S₁ := 𝒜.filter (fun X => u₁ ∈ X)
+    let S₂ := 𝒜.filter (fun X => u₂ ∈ X)
+    have hinter_sub : S₁ ∩ S₂ ⊆ {E} := by
+      intro X hX
+      rcases Finset.mem_inter.mp hX with ⟨hX₁, hX₂⟩
+      rcases Finset.mem_filter.mp hX₁ with ⟨hX𝒜, hu₁X⟩
+      have hu₂X : u₂ ∈ X := (Finset.mem_filter.mp hX₂).2
+      have hXE : X ⊆ E := fun z hz => Finset.mem_biUnion.mpr ⟨X, hX𝒜, hz⟩
+      by_contra hneE
+      rw [Finset.mem_singleton] at hneE
+      have hss : X ⊂ E := lt_of_le_of_ne hXE hneE
+      have hrem_sub : removableElems 𝒜 E ⊆ X := by
+        rw [hrem_eq]
+        intro z hz
+        rcases Finset.mem_insert.mp hz with rfl | hz'
+        · exact hu₁X
+        · rcases Finset.mem_singleton.mp hz' with rfl
+          exact hu₂X
+      exact not_removableElems_top_subset_of_ssubset_top hX𝒜 hss hrem_sub
+    have hinter_le : (S₁ ∩ S₂).card ≤ 1 :=
+      le_trans (Finset.card_le_card hinter_sub) (by simp)
+    have hunion_sub : S₁ ∪ S₂ ⊆ 𝒜.erase ∅ := by
+      intro X hX
+      rcases Finset.mem_union.mp hX with hX₁ | hX₂
+      · rcases Finset.mem_filter.mp hX₁ with ⟨hX𝒜, hu₁X⟩
+        exact Finset.mem_erase.mpr ⟨fun h => by simp [h] at hu₁X, hX𝒜⟩
+      · rcases Finset.mem_filter.mp hX₂ with ⟨hX𝒜, hu₂X⟩
+        exact Finset.mem_erase.mpr ⟨fun h => by simp [h] at hu₂X, hX𝒜⟩
+    have hunion_le : (S₁ ∪ S₂).card ≤ 𝒜.card - 1 := by
+      rw [← Finset.card_erase_of_mem h𝒜.empty_mem]
+      exact Finset.card_le_card hunion_sub
+    have hsum_le : S₁.card + S₂.card ≤ 𝒜.card := by
+      have hadd := Finset.card_union_add_card_inter S₁ S₂
+      omega
+    by_cases hS₁ : 2 * S₁.card ≤ 𝒜.card
+    · rcases exists_supIrred_two_mul_le_of_two_mul_filter_mem_le hu₁E hS₁ with ⟨Q, hQi, _, hQh⟩
+      exact ⟨Q, hQi, hQh⟩
+    · have hS₂ : 2 * S₂.card ≤ 𝒜.card := by omega
+      rcases exists_supIrred_two_mul_le_of_two_mul_filter_mem_le hu₂E hS₂ with ⟨Q, hQi, _, hQh⟩
+      exact ⟨Q, hQi, hQh⟩
+
+/-- **Non-Boolean Non-Atom Top-Removable Element Existence Theorem**:
+Whenever a finite antimatroid `𝒜` is non-Boolean (some ground element `v ∈ ⋃ 𝒜` is not a singleton
+atom: `{v} ∉ 𝒜`), there exists at least one top-removable element `u ∈ removableElems 𝒜 (⋃ 𝒜)`
+that is also not an atom (`{u} ∉ 𝒜`). -/
+theorem exists_nonAtom_mem_removable_top_of_exists_not_singleton [h𝒜 : IsAntimatroid 𝒜]
+    {v : α} (hv : v ∈ 𝒜.biUnion id) (hv_not : ({v} : Finset α) ∉ 𝒜) :
+    ∃ u ∈ removableElems 𝒜 (𝒜.biUnion id), ({u} : Finset α) ∉ 𝒜 := by
+  let E := 𝒜.biUnion id
+  let Aset : Finset (Finset α) :=
+    (E.filter (fun a => ({a} : Finset α) ∈ 𝒜)).image (fun a => ({a} : Finset α))
+  have hAset_mem : Aset.biUnion id ∈ 𝒜 := by
+    apply biUnion_mem_of_isAntimatroid
+    intro C hC
+    rcases Finset.mem_image.mp hC with ⟨a, ha, rfl⟩
+    exact (Finset.mem_filter.mp ha).2
+  have hsubE : Aset.biUnion id ⊆ E := by
+    intro z hz
+    rcases Finset.mem_biUnion.mp hz with ⟨C, hC, hzC⟩
+    rcases Finset.mem_image.mp hC with ⟨a, ha, rfl⟩
+    dsimp only [id] at hzC
+    rw [Finset.mem_singleton] at hzC
+    exact hzC ▸ (Finset.mem_filter.mp ha).1
+  have hv_notA : v ∉ Aset.biUnion id := by
+    intro hvA
+    rcases Finset.mem_biUnion.mp hvA with ⟨C, hC, hvC⟩
+    rcases Finset.mem_image.mp hC with ⟨a, ha, rfl⟩
+    dsimp only [id] at hvC
+    rw [Finset.mem_singleton] at hvC
+    exact hv_not (hvC ▸ (Finset.mem_filter.mp ha).2)
+  have hss : Aset.biUnion id ⊂ E :=
+    lt_of_le_of_ne hsubE (fun heq => hv_notA (heq ▸ hv))
+  have hnot_sub := not_removableElems_top_subset_of_ssubset_top hAset_mem hss
+  by_contra hall_atoms
+  push Not at hall_atoms
+  apply hnot_sub
+  intro u hu_rem
+  have huE : u ∈ E := (Finset.mem_filter.mp hu_rem).1
+  have hu_atom : ({u} : Finset α) ∈ 𝒜 := hall_atoms u hu_rem
+  exact Finset.mem_biUnion.mpr
+    ⟨{u}, Finset.mem_image.mpr ⟨u, Finset.mem_filter.mpr ⟨huE, hu_atom⟩, rfl⟩,
+      Finset.mem_singleton_self u⟩
+
+/-- **Coatom Seesaw Exact `1/2` Closure Theorem**:
+For any ground element `u ∈ ⋃ 𝒜`, either `|{X ∈ 𝒜 : u ∈ X}| ≤ |antimatroidAvoid 𝒜 u|` (closing
+`2 * |↑Q_u| ≤ |𝒜|` immediately via a minimal `u`-containing join-irreducible `Q_u`), or any
+half-frequent join-irreducible `J₀` of `antimatroidAvoid 𝒜 u` satisfying either
+`|{X ∈ 𝒜 : u ∈ X ∧ J₀ ⊆ X}| ≤ |↑_{𝒜_{\bar{u}}} J₀|` or
+`2 * |{X ∈ 𝒜 : u ∈ X ∧ J₀ ⊆ X}| ≤ |{X ∈ 𝒜 : u ∈ X}|` lifts via `liftAvoid J₀` to close
+`2 * |↑(liftAvoid J₀)| ≤ |𝒜|`. -/
+theorem exists_supIrred_two_mul_le_of_coatom_seesaw [IsAntimatroid 𝒜]
+    {u : α} (hu : u ∈ 𝒜.biUnion id)
+    (hseesaw :
+      (𝒜.filter (fun X => u ∈ X)).card ≤ (antimatroidAvoid 𝒜 u).card ∨
+        ∃ J₀ : AntimatroidLattice (antimatroidAvoid 𝒜 u),
+          SupIrred J₀ ∧
+            2 * (upperFilter J₀).card ≤ (antimatroidAvoid 𝒜 u).card ∧
+            ((𝒜.filter (fun X => u ∈ X ∧ J₀.val ⊆ X)).card ≤ (upperFilter J₀).card ∨
+              2 * (𝒜.filter (fun X => u ∈ X ∧ J₀.val ⊆ X)).card ≤
+                (𝒜.filter (fun X => u ∈ X)).card)) :
+    ∃ Q : AntimatroidLattice 𝒜, SupIrred Q ∧ 2 * (upperFilter Q).card ≤ 𝒜.card := by
+  have hpart :
+      (𝒜.filter (fun X => u ∈ X)).card + (antimatroidAvoid 𝒜 u).card = 𝒜.card :=
+    Finset.card_filter_add_card_filter_not (s := 𝒜) (p := fun X => u ∈ X)
+  rcases hseesaw with hle_u | ⟨J₀, hJ₀_irr, hJ₀_half, hJ₀_u⟩
+  · rcases exists_supIrred_two_mul_le_of_two_mul_filter_mem_le hu (by omega) with
+      ⟨Q, hQi, _, hQh⟩
+    exact ⟨Q, hQi, hQh⟩
+  · let Q : AntimatroidLattice 𝒜 := ⟨J₀.val, (mem_antimatroidAvoid.mp J₀.property).1⟩
+    have hQ_irr : SupIrred Q := (supIrred_antimatroidAvoid_iff u J₀).mp hJ₀_irr
+    have hup_split :
+        (upperFilter Q).card =
+          (upperFilter J₀).card + (𝒜.filter (fun X => u ∈ X ∧ J₀.val ⊆ X)).card := by
+      have hp :=
+        Finset.card_filter_add_card_filter_not (s := upperFilter Q)
+          (p := fun Z : AntimatroidLattice 𝒜 => u ∈ Z.val)
+      have h_in :
+          ((upperFilter Q).filter (fun Z => u ∈ Z.val)).card =
+            (𝒜.filter (fun X => u ∈ X ∧ J₀.val ⊆ X)).card := by
+        let S := 𝒜.filter (fun X => u ∈ X ∧ J₀.val ⊆ X)
+        let f : Finset α → AntimatroidLattice 𝒜 := fun X =>
+          if h : X ∈ 𝒜 then ⟨X, h⟩ else Q
+        have hf_inj : Set.InjOn f (S : Set (Finset α)) := by
+          intro X₁ hX₁ X₂ hX₂ heq
+          rw [Finset.mem_coe, Finset.mem_filter] at hX₁ hX₂
+          have := congrArg AntimatroidLattice.val heq
+          simpa [f, hX₁.1, hX₂.1] using this
+        have hf_img : S.image f = (upperFilter Q).filter (fun Z => u ∈ Z.val) := by
+          ext Z
+          simp only [S, Finset.mem_image, Finset.mem_filter, mem_upperFilter]
+          constructor
+          · rintro ⟨X, ⟨hX𝒜, huX, hJ₀X⟩, rfl⟩
+            simp only [f, hX𝒜, ↓reduceDIte]
+            exact ⟨hJ₀X, huX⟩
+          · rintro ⟨hQZ, huZ⟩
+            exact ⟨Z.val, ⟨Z.property, huZ, hQZ⟩, by simp [f, Z.property]⟩
+        change _ = S.card
+        rw [← hf_img, Finset.card_image_of_injOn hf_inj]
+      have h_out :
+          ((upperFilter Q).filter (fun Z => u ∉ Z.val)).card = (upperFilter J₀).card := by
+        let f₀ : AntimatroidLattice (antimatroidAvoid 𝒜 u) → AntimatroidLattice 𝒜 :=
+          fun Y => ⟨Y.val, (mem_antimatroidAvoid.mp Y.property).1⟩
+        have hf₀_inj : Set.InjOn f₀ ((upperFilter J₀) : Set _) := by
+          intro Y₁ _ Y₂ _ h
+          have hv : Y₁.val = Y₂.val := congrArg (fun Z : AntimatroidLattice 𝒜 => Z.val) h
+          exact AntimatroidLattice.ext hv
+        have hf₀_img : (upperFilter J₀).image f₀ = (upperFilter Q).filter (fun Z => u ∉ Z.val) := by
+          ext Z
+          simp only [f₀, Finset.mem_image, Finset.mem_filter, mem_upperFilter]
+          constructor
+          · rintro ⟨Y, hJ₀Y, rfl⟩
+            exact ⟨hJ₀Y, (mem_antimatroidAvoid.mp Y.property).2⟩
+          · rintro ⟨hQZ, huZ⟩
+            exact ⟨⟨Z.val, mem_antimatroidAvoid.mpr ⟨Z.property, huZ⟩⟩, hQZ, rfl⟩
+        rw [← hf₀_img, Finset.card_image_of_injOn hf₀_inj]
+      omega
+    by_cases hcmp : (𝒜.filter (fun X => u ∈ X)).card ≤ (antimatroidAvoid 𝒜 u).card
+    · rcases exists_supIrred_two_mul_le_of_two_mul_filter_mem_le hu (by omega) with
+        ⟨Qu, hQui, _, hQuh⟩
+      exact ⟨Qu, hQui, hQuh⟩
+    · rcases hJ₀_u with h1 | h2
+      · exact ⟨Q, hQ_irr, by omega⟩
+      · exact ⟨Q, hQ_irr, by omega⟩
+
+end QuotientAndCoatomInduction
+
+end TruthMines.UnionClosed

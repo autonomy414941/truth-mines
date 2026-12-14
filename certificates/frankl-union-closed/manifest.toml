@@ -4,18 +4,19 @@ description = "Master half-size partition, multiplicity-bounded cross-filter wit
 
 [[claims]]
 id = "join-distributive-boundary-cover-and-dl-obstruction"
-summary = "Certifies SingleWitnessRefuter-239 (unique argmin |up(J*)| = 65, |bd| = 49 < 65, |deficit| = 27: single-witness refuted 73 > 65 while multiplicity-bounded |C| = 3, mu = 2 passes 246 <= 249), AsympRefuter(7,3) & AsympRefuter(13,4) (cross-validated at (3,2) & (4,2); unique argmin J* refuting |deficit| <= 1+|nonBoundaryCompl|, first-moment avoidance, and multiplicity witness covers via 11*15^13 > 13*M while universal-removable sink closure certifies 2|up(J*)| <= |A|), TopLockZ3-729 & TopLockZ3-5473 across all 12 & 27 argmins, TwinLockLift-45, Z3-109, TwinZ3-1513, MeetSepZ3-1841, LockerBlowup-2897, CrossGate-19, ChainBlowup-28, TwinLock-15, Locker-251, Relay-186, exhaustive labeled m=4 census (2467 empty-deficit + 12/12 single-witness verified), and 500 seeded antimatroids."
+summary = "Certifies SingleWitnessRefuter-239 (unique argmin |up(J*)| = 65, |bd| = 49 < 65, |deficit| = 27: single-witness refuted 73 > 65 while multiplicity-bounded |C| = 3, mu = 2 passes 246 <= 249), AsympRefuter(k,t) 5-type J(L) block-product classification (cross-validated at (3,2), (4,2), and (5,2); strictly unique argmin J* at (7,3) refuting first-moment avoidance and multiplicity covers while |deficit| <= 1+|nonBoundaryCompl| still holds, and at (13,4) additionally refuting |deficit| <= 1+|nonBoundaryCompl| via 15^13 >= 2+|nonBoundaryCompl| while universal-removable sink closure certifies 2|up(J*)| <= |A|), TopLockZ3-729 & TopLockZ3-5473 across all 12 & 27 argmins, TwinLockLift-45, Z3-109, TwinZ3-1513 (including coatom seesaw check), MeetSepZ3-1841, LockerBlowup-2897, CrossGate-19, ChainBlowup-28, TwinLock-15, Locker-251, Relay-186, exhaustive labeled m=4 census (2467 empty-deficit + 12/12 single-witness verified), and 500 seeded antimatroids."
 tier = "standard"
 lean_reduction = [
   "TruthMines.UnionClosed.BoundaryCover",
   "TruthMines.UnionClosed.UpperSemimodular",
   "TruthMines.UnionClosed.Antimatroid",
   "TruthMines.UnionClosed.WitnessBounds",
+  "TruthMines.UnionClosed.QuotientInduction",
 ]
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "b60c4ff017bdfb7a3ba42927a21d64e9b9d452737300e02f2c18a45914047c99"
+sha256 = "0fb3f0d9e2500c6f53f6e6a7eaf66d6278a0e0e23f938b02ad6fa448dd164b20"
 
 [[claims.checks]]
 name = "verify-boundary-cover-and-join-distributive-witnesses"
