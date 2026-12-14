@@ -30,7 +30,7 @@ theorem uses.moderate (hm : ∀ i, Moderate (x i)) (hu : uses v w p x u) (j : �
   filter_upwards [h,atScale_eq.mp (he j)] with n hn he'
   rwa [he']
 
-private theorem uses.left (hu : uses v w p x u) (y : B → ℕ → K) :
+theorem uses.left (hu : uses v w p x u) (y : B → ℕ → K) :
     uses v w p (Sum.elim x y) u := by
   obtain ⟨c,hc,he⟩ := hu
   refine ⟨fun j => Sum.elim (c j) 0, ?_,fun j => ?_⟩
@@ -39,7 +39,7 @@ private theorem uses.left (hu : uses v w p x u) (y : B → ℕ → K) :
     · exact .zero _ _ _
   · simpa [form,Fintype.sum_sum_type] using he j
 
-private theorem uses.right (ht : uses v w q y t) (x : A → ℕ → K) :
+theorem uses.right (ht : uses v w q y t) (x : A → ℕ → K) :
     uses v w q (Sum.elim x y) t := by
   obtain ⟨c,hc,he⟩ := ht
   refine ⟨fun j => Sum.elim 0 (c j), ?_,fun j => ?_⟩
@@ -47,6 +47,14 @@ private theorem uses.right (ht : uses v w q y t) (x : A → ℕ → K) :
     · exact .zero _ _ _
     · exact hc b
   · simpa [form,Fintype.sum_sum_type] using he j
+
+theorem uses.sub (hu : uses v w p x u) (ht : uses v w p x t) :
+    uses v w p x (fun j => u j - t j) := by
+  obtain ⟨a,ha,ha'⟩ := hu
+  obtain ⟨b,hb,hb'⟩ := ht
+  refine ⟨fun j i => a j i - b j i,fun i => (ha i).sub (hb i),fun j => ?_⟩
+  rw [map_sub,ha',hb']
+  simp only [form,mul_sub,Finset.sum_sub_distrib,map_sub]
 
 theorem common_limit (h : transverse p q)
     (hx : ∀ i, Moderate (x i)) (hy : ∀ i, Moderate (y i))

@@ -2,6 +2,7 @@ module
 
 public import Mathlib.NumberTheory.Transcendental.Liouville.Basic
 import Mathlib.Topology.Instances.Irrational
+import TruthMines.MahlerPeriods.ComplexityGrowth
 public import TruthMines.IndependentBases.Ordinary
 public import TruthMines.MahlerPeriods.LinearComplexity
 
@@ -70,20 +71,11 @@ private theorem simultaneous_scales (ha : 1 < a) (hb : 1 < b)
     (h : ¬ Tendsto (fun n : ℕ => ((complexity a x n : ℝ) + complexity b x n) / n)
       atTop atTop) :
     ∃ B : ℕ, ∃ᶠ n in atTop, complexity a x (4*n) ≤ B*n ∧ complexity b x (4*n) ≤ B*n := by
-  rw [tendsto_atTop,not_forall] at h
-  obtain ⟨C,hC⟩ := h
-  obtain ⟨D,hD⟩ := exists_nat_gt C
-  refine ⟨D*8,frequently_atTop.mpr fun N => ?_⟩
-  obtain ⟨n,hn,hh⟩ := frequently_atTop.mp (not_eventually.mp hC) (4*(N+1))
-  have hn' : 0 < n := by omega
-  have ht := (div_lt_iff₀ (by positivity : 0 < (n : ℝ))).mp ((lt_of_not_ge hh).trans hD)
-  have he : complexity a x n + complexity b x n ≤ D*n := by exact_mod_cast ht.le
-  have he' := he.trans (Nat.mul_le_mul_left D (show n ≤ 8*(n/4) by omega))
-  rw [← mul_assoc] at he'
-  have step (c : ℕ) (hc : 1 < c) : complexity c x (4*(n/4)) ≤ complexity c x n :=
-    words_mono (finite_digits hc x) (by omega)
-  exact ⟨n/4,by omega,(step a ha).trans ((Nat.le_add_right ..).trans he'),
-    (step b hb).trans ((Nat.le_add_left ..).trans he')⟩
+  let f (n : ℕ) := complexity a x n + complexity b x n
+  have hf : Monotone f := fun _ _ hle => Nat.add_le_add (words_mono (finite_digits ha x) hle)
+    (words_mono (finite_digits hb x) hle)
+  obtain ⟨B,hB⟩ := few_at_multiples_of_four hf (by simpa only [f,Nat.cast_add] using h)
+  exact ⟨B,hB.mono fun _ hn => ⟨(Nat.le_add_right ..).trans hn,(Nat.le_add_left ..).trans hn⟩⟩
 
 /-- For an irrational non-Liouville number, the sum of the two block
 counts divided by block length tends to infinity. -/

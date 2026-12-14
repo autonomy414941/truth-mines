@@ -43,7 +43,7 @@ private theorem cost (ha : α ≠ 0) (h : block d m i = block d m j)
     (height (r (i+m)) + height (r (j+m)))
   linarith only [height_sub_le (r i) (r j), height_sub_le (r (i+m)) (r (j+m))]
 
-private theorem repeated_block (hd : (Set.range d).Finite) {N : ℕ} (hm : words d m ≤ N) :
+theorem repeated_block (hd : (Set.range d).Finite) {N : ℕ} (hm : words d m ≤ N) :
     ∃ i j, i < j ∧ j ≤ N ∧ block d m i = block d m j := by
   let U := Set.range (block d m)
   let : Fintype U := (finite_blocks hd m).fintype
