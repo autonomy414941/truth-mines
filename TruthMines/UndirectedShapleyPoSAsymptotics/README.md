@@ -333,15 +333,38 @@ Building directly on `TruthMines.ShapleyNetworkDesignPoS.Defs` with zero model d
       either returns completely to load $0$ inside $E_{\mathrm{base}}$ or absorbs the entire
       $K$-player harmonic ball ($25 \le K < n$) in one potential-dropping transition.
 
+21. **`DescendantBallAbsorptionAndTourOpt.lean` — Small-Game Unconditional `O(1)` PoS (`n ≤ 25`), Constructive Shortcut-Tour `OPT` Bound & Descendant-Closed Multiplicity-`M` Full-Ball Absorption**:
+    * `multicast_priceOfStability_le_1300_of_card_le_25`, `tourPos_add_25_lt_two_mul_of_ge_26`,
+      `optSocialCost_le_terminal_shortcut_tour`: Proves `G.priceOfStability ≤ 1300` unconditionally
+      for all nonnegative-cost undirected multicast games with `Fintype.card Player ≤ 25` (so the
+      doubled tour automatically affords a forward $25$-step window `j + 25 < 2 * n` in the
+      remaining regime $n \ge 26$), and constructively bounds `G.optSocialCost` by the terminal
+      shortcut tour cost $c(Q_{\mathrm{right}}) + \sum_{h < n - 1} c(Q_h)$.
+    * `descendantTourChainAbsorbProfile`, `descendantTourChainAbsorb_edgeLoad_eq_zero`,
+      `rosenthalPotential_descendantTourChainAbsorb_sub_le`,
+      `sum_harmonicSum_descendant_tail_le_mul_sq`,
+      `baseFrozen_descendantBall_abandon_or_absorb`,
+      `scheduled_descendantBall_abandon_or_absorb`: Generalizes Freeman–Haney–Panigrahi 2016
+      (Algorithm 2 Lines 34–36 and Lemmas 8 & 12) to arbitrary non-quasi-bipartite graphs:
+      simultaneously rerouting pairwise-disjoint upstream visitor groups $D_0, \dots, D_{K - 1}$
+      ($M = \sum_{t < K} |D_t| \ge K \ge 25$) along their retained prefixes $P_{\mathrm{lead}}$
+      and backward tour connectors onto $(W_{\mathrm{pre}}, W_{\mathrm{mid}}, P_{\mathrm{suf}})$
+      satisfies $\sum_{h \in F} H_{\sum_{t \in [h, K)} |D_t|} \le M (H_{|F|})^2$, drops every
+      $(\bigcup_{t < K} D_t)$-exclusive abandoned suffix edge immediately to load $0$ (preventing
+      residual partial-load branches), and guarantees either solo abandonment of $W_{\mathrm{mid}}$
+      or strict potential drop
+      $\Delta\Phi < -\frac{1}{2} M \cdot \operatorname{walkEdgeCost}(W_{\mathrm{mid}})$.
+
 ## Remaining Gap to an Unconditional Headline Theorem
 
-With external-heavy & low-load-prefix pruning (`ExternalSuperEdgeReduction.lean`), wrap-around
-external-edge exclusion (`MonotoneEarMetricAndScheduledAbsorb.lean`), and leak-free arbitrary-$K$
-($25 \le K < n$) full-ball post-activation absorption (`ScheduledEarDescentDynamics.lean`) all
-machine-checked, closing an unconditional $O(1)$ upper bound on `priceOfStability` for general
-undirected multicast games reduces to coupling the multi-step trajectory of leak-free full-ball
-absorptions (`scheduled_postActivation_abandon_or_fullBall_absorb`) with degree-$2$ super-edge
-coalescing (when multiple smaller external ears merge into a higher-class super-edge) to bound
-`C_wrap` and proper-ball witness crowding $M_0 = O(1)$ on `E_core`—or, if multi-ear coalescing
-across double-exponentially growing visitor groups survives leak-free scheduled descent on every
-equilibrium, extracting an unconditional $\omega(1)$ lower-bound family.
+With unconditional `priceOfStability ≤ 1300` for $n \le 25$, external-heavy & low-load-prefix
+pruning (`ExternalSuperEdgeReduction.lean`), wrap-around external-edge exclusion
+(`MonotoneEarMetricAndScheduledAbsorb.lean`), and leak-free descendant-closed multiplicity-$M$
+($M \ge K \ge 25$) full-ball absorption with complete `load → 0` branch deletion
+(`DescendantBallAbsorptionAndTourOpt.lean`) all machine-checked, closing an unconditional $O(1)$
+upper bound on `priceOfStability` for general undirected multicast games reduces to coupling the
+multi-step trajectory of descendant-closed full-ball absorptions
+(`scheduled_descendantBall_abandon_or_absorb`) with degree-$2$ super-edge coalescing to bound
+`C_wrap` and proper-ball witness crowding $M_0 = O(1)$ on `E_core` for $n \ge 26$—or, if multi-ear
+coalescing survives descendant-closed scheduled descent on every equilibrium, extracting an
+unconditional $\omega(1)$ lower-bound family.
