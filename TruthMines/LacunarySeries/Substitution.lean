@@ -76,17 +76,35 @@ theorem Directions.chain (h : Directions y v B Y) {r : ℝ} (hr : r ∈ B)
       ← mul_assoc, ← Finset.sum_mul]
     simp [mul_comm]
 
-theorem Directions.peel {r : ℝ} (h : Directions y v (r ::ₘ B) Y) (hr : r ∉ B)
+theorem Directions.peel_count {r : ℝ} (h : Directions y v (r ::ₘ B) Y)
     (φ : R →+* L) (p : MvPolynomial κ R) :
-    (substLabels φ Y p).coeff (r ::ₘ B).toFinsupp =
+    (substLabels φ Y p).coeff (r ::ₘ B).toFinsupp * (B.count r + 1 : L) =
       ∑ i, v r i * (substLabels φ Y (pderiv i p)).coeff B.toFinsupp := by
   have he : (r ::ₘ B).toFinsupp = B.toFinsupp + Finsupp.single r 1 := by
     rw [← Multiset.toFinsupp_singleton, ← Multiset.toFinsupp_add, add_comm, Multiset.singleton_add]
   have hw := coeff_pderiv (i := r) (substLabels φ Y p) B.toFinsupp
   rw [h.chain (Multiset.mem_cons_self _ _) φ, coeff_sum] at hw
-  simp only [Multiset.toFinsupp_apply, Multiset.count_eq_zero.mpr hr, Nat.cast_zero,
-    zero_add, mul_one, coeff_C_mul] at hw
+  simp only [Multiset.toFinsupp_apply, coeff_C_mul] at hw
   rw [he, hw]
+
+theorem Directions.peel {r : ℝ} (h : Directions y v (r ::ₘ B) Y) (hr : r ∉ B)
+    (φ : R →+* L) (p : MvPolynomial κ R) :
+    (substLabels φ Y p).coeff (r ::ₘ B).toFinsupp =
+      ∑ i, v r i * (substLabels φ Y (pderiv i p)).coeff B.toFinsupp := by
+  simpa only [Multiset.count_eq_zero.mpr hr, Nat.cast_zero, zero_add, mul_one]
+    using h.peel_count φ p
+
+theorem Directions.congr_any [CharZero L] (hY : Directions y v B Y) (hZ : Directions y v B Z)
+    (φ : R →+* L) (p : MvPolynomial κ R) :
+    (substLabels φ Y p).coeff B.toFinsupp = (substLabels φ Z p).coeff B.toFinsupp := by
+  induction B using Multiset.induction_on generalizing p with
+  | empty => rw [Multiset.toFinsupp_zero, hY.zero, hZ.zero]
+  | cons r B ih =>
+    apply mul_right_cancel₀ (show (B.count r + 1 : L) ≠ 0 by exact_mod_cast Nat.succ_ne_zero (B.count r))
+    rw [hY.peel_count, hZ.peel_count]
+    have hsub : B ⊆ r ::ₘ B := fun a ha => Multiset.mem_cons_of_mem ha
+    exact Finset.sum_congr rfl fun i _ =>
+      congrArg (v r i * ·) (ih (hY.subset hsub) (hZ.subset hsub) (pderiv i p))
 
 theorem Directions.congr (hb : B.Nodup) (hY : Directions y v B Y) (hZ : Directions y v B Z)
     (φ : R →+* L) (p : MvPolynomial κ R) :

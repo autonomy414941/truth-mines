@@ -180,15 +180,19 @@ theorem adjoin {U : Set ℂ} (ha : 0 ≤ a)
   | add z w _ _ hz hw => simpa only [map_add] using hz.add hw
   | mul z w _ _ hz hw => simpa only [map_mul, zero_add] using hz.mul hw ha
 
-/-- The subspace estimate applies once the approximation rate beats
-the target coordinate by a fixed positive margin. -/
-theorem vanishing {B : Multiset ℝ} (hb : Isolated f.E D B)
-    (ha : -(evaluation S f.σ).val.weight * a < (B.sum • f.V) (evaluation S f.σ))
+/-- Extract an exactly vanishing subsum at any prescribed point of the
+distinguished ray, with a prescribed tolerance in the logarithmic vector. -/
+theorem extract {x δ : ℝ} (hδ : 0 < δ)
+    (ha : -(evaluation S f.σ).val.weight * a < (x • f.V) (evaluation S f.σ))
     (hx : Expands f a D 0 Y) :
-    ∀ᶠ k in (atTop : Filter ℝ), (Y k).coeff B.toFinsupp = 0 := by
+    ∀ᶠ k in (atTop : Filter ℝ),
+      ∃ (d : Type) (_ : Fintype d) (z : d → Piece f) (A : Finset d),
+        (∀ i, (z i).labels.card ≤ D) ∧ (∑ i, (z i).symbol) = Y k ∧
+        (∀ i, (z i).t.w = x • f.V → i ∈ A) ∧
+        (∀ i ∈ A, ‖(z i).t.w - x • f.V‖ < δ) ∧
+        ∀ᶠ n in s.along, ∑ i ∈ A, (z i).value n = 0 := by
   obtain ⟨q,hq,H,hH,h⟩ := hx
-  obtain ⟨δ,hδ,hl⟩ := Piece.nearby hb
-  let p := B.sum • f.V
+  let p := x • f.V
   let v := evaluation S f.σ
   have ht := hq.shrink S H
   have hp : 0 < (p v + v.val.weight * a) / 2 := by
@@ -206,8 +210,19 @@ theorem vanishing {B : Multiset ℝ} (hb : Isolated f.E D B)
       refine (mul_le_mul_of_nonneg_left hh' v.val.weight_pos.le).trans_lt ?_
       rw [← mul_assoc]
       exact (mul_lt_mul_iff_left₀ ht').mpr (by change v.val.weight * -a < p v - _; linarith))
+  exact ⟨d,hd,z,A,hl',he,hi,fun i h => (hn i h).trans_lt hδ',hs⟩
+
+/-- The subspace estimate applies once the approximation rate beats
+the target coordinate by a fixed positive margin. -/
+theorem vanishing {B : Multiset ℝ} (hb : Isolated f.E D B)
+    (ha : -(evaluation S f.σ).val.weight * a < (B.sum • f.V) (evaluation S f.σ))
+    (hx : Expands f a D 0 Y) :
+    ∀ᶠ k in (atTop : Filter ℝ), (Y k).coeff B.toFinsupp = 0 := by
+  obtain ⟨δ,hδ,hl⟩ := Piece.nearby hb
+  filter_upwards [extract hδ ha hx] with k hk
+  obtain ⟨d,hd,z,A,hl',he,hi,hn,hs⟩ := hk
   rw [← he]
-  exact Piece.symbol_zero hb.mem A hi (fun i h => hl _ (hl' i) ((hn i h).trans_lt hδ')) hs
+  exact Piece.symbol_zero hb.mem A hi (fun i h => hl _ (hl' i) (hn i h)) hs
 
 end Expands
 

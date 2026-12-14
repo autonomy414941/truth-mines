@@ -113,18 +113,81 @@ private theorem finite_avoid_above {T : Set ℝ} (ht : T.Finite) (x : ℝ) :
     exact h z ⟨hz,hx⟩
   · exact ⟨1, zero_lt_one, fun y hy h => (hn ⟨y,hy,h⟩).elim⟩
 
-private theorem elem_le_sum {D : Multiset ℝ} (g : Gaps E ρ) (hd : ∀ x ∈ D, x ∈ E)
+/-- The properties of a profile preserved by finite unions. -/
+structure DiscreteProfile (E : Set ℝ) : Prop where
+  pos : ∀ x ∈ E, 0 < x
+  window : ∀ {a b : ℝ}, 0 < a → (E ∩ Set.Icc a b).Finite
+
+theorem Gaps.discrete (g : Gaps E ρ) : DiscreteProfile E :=
+  ⟨g.pos, fun h => (g.window h).1⟩
+
+namespace DiscreteProfile
+
+theorem isolated (g : DiscreteProfile E) {x : ℝ} (hx : x ∈ E) :
+    ∃ ε : ℝ, 0 < ε ∧ ∀ y ∈ E, |y - x| < ε → y = x := by
+  have hp := g.pos x hx
+  have ht := g.window (b := 2 * x) (half_pos hp)
+  obtain ⟨ε,hε,he⟩ := finite_avoid_above (ht.image (fun y => |y - x|)) 0
+  refine ⟨min ε (x / 2), by positivity, ?_⟩
+  intro y hy h
+  obtain ⟨hε', h'⟩ := lt_min_iff.mp h
+  have hw : y ∈ Set.Icc (x / 2) (2 * x) := by
+    obtain ⟨h₁,h₂⟩ := abs_lt.mp h'
+    constructor <;> linarith
+  by_contra hn
+  linarith [he _ ⟨y, ⟨hy,hw⟩, rfl⟩ (abs_pos.mpr (sub_ne_zero.mpr hn))]
+
+theorem elem_le_sum (g : DiscreteProfile E) {D : Multiset ℝ} (hd : ∀ x ∈ D, x ∈ E)
     {x : ℝ} (hx : x ∈ D) : x ≤ D.sum := by
   obtain ⟨t, rfl⟩ := Multiset.exists_cons_of_mem hx
   rw [Multiset.sum_cons]
   exact le_add_of_nonneg_right (Multiset.sum_nonneg fun y hy => (g.pos y (hd _ (by simp [hy]))).le)
 
+/-- At fixed order, sums cannot approach a given point from below.
+All summands in an exact representation are bounded away from zero. -/
+theorem below (g : DiscreteProfile E) (x : ℝ) (d : ℕ) :
+    ∃ ε : ℝ, 0 < ε ∧ ∀ D : Multiset ℝ, (∀ r ∈ D, r ∈ E) → D.card ≤ d →
+      x - ε < D.sum → D.sum ≤ x → D.sum = x ∧ ∀ r ∈ D, ε ≤ r := by
+  induction d with
+  | zero =>
+    refine ⟨if 0 < x then x else 1, by split <;> positivity, ?_⟩
+    intro D _ hd h₁ h₂
+    obtain rfl := Multiset.card_eq_zero.mp (Nat.eq_zero_of_le_zero hd)
+    simp only [Multiset.sum_zero] at h₁ h₂
+    refine ⟨?_, by simp⟩
+    rw [Multiset.sum_zero]
+    split at h₁ <;> linarith
+  | succ d ih =>
+    obtain ⟨δ,hδ,hi⟩ := ih
+    have ht := sums_finite (g.window (b := x) (half_pos hδ)) (d+1)
+    obtain ⟨ε,hε,he⟩ := finite_avoid_above (ht.image (fun y => x - y)) 0
+    refine ⟨min ε (δ / 2), by positivity, ?_⟩
+    intro D hm hd hl hu
+    have hl' : x - δ / 2 < D.sum := by linarith [min_le_right ε (δ/2)]
+    have hb (r : ℝ) (hr : r ∈ D) : δ / 2 ≤ r := by
+      by_contra! h
+      have hp := g.pos _ (hm r hr)
+      obtain ⟨T, rfl⟩ := Multiset.exists_cons_of_mem hr
+      rw [Multiset.card_cons] at hd
+      rw [Multiset.sum_cons] at hl' hu
+      have := (hi T (fun y hy => hm _ (Multiset.mem_cons_of_mem hy))
+        (Nat.le_of_succ_le_succ hd) (by linarith) (by linarith)).1
+      linarith
+    refine ⟨hu.eq_or_lt.resolve_right fun h => ?_, fun r hr => (min_le_right _ _).trans (hb r hr)⟩
+    have hmem : ∀ r ∈ D, r ∈ E ∩ Set.Icc (δ/2) x :=
+      fun r hr => ⟨hm r hr, hb r hr, (g.elem_le_sum hm hr).trans hu⟩
+    have := he _ ⟨D.sum, ⟨D,hmem,hd,rfl⟩, rfl⟩ (sub_pos.mpr h)
+    linarith [min_le_left ε (δ/2)]
+
+end DiscreteProfile
+
 /-- A sufficiently small extra entry is forced in every near representation.
 The smallness bound is chosen before the entry. -/
-theorem Isolated.extend {d : ℕ} {B : Multiset ℝ} (hb : Isolated E d B) (g : Gaps E ρ) :
+theorem Isolated.extend_of_discrete {d : ℕ} {B : Multiset ℝ} (hb : Isolated E d B)
+    (g : DiscreteProfile E) :
     ∃ η : ℝ, 0 < η ∧ ∀ r ∈ E, r < η → Isolated E (d + 1) (r ::ₘ B) := by
   obtain ⟨a, ha, hu⟩ := hb.unique
-  have ht := (g.window (b := B.sum + 1) (show 0 < a / 3 by positivity)).1
+  have ht := g.window (b := B.sum + 1) (show 0 < a / 3 by positivity)
   obtain ⟨b, hb', hfree⟩ := finite_avoid_above (sums_finite ht (d + 1)) B.sum
   obtain ⟨c, hc, hnew⟩ := finite_avoid_above (Finset.finite_toSet B.toFinset) 0
   let η := min (min (a / 4) (b / 3)) (min c (1 / 3))
@@ -152,7 +215,7 @@ theorem Isolated.extend {d : ℕ} {B : Multiset ℝ} (hb : Isolated E d B) (g : 
     by_contra! h
     have hm : D.sum ∈ {y | ∃ D' : Multiset ℝ, (∀ x ∈ D', x ∈ E ∩ Set.Icc (a/3) (B.sum + 1)) ∧
         D'.card ≤ d + 1 ∧ D'.sum = y} :=
-      ⟨D, fun x hx => ⟨hd x hx, h x hx, (elem_le_sum g hd hx).trans (by linarith)⟩, hd', rfl⟩
+      ⟨D, fun x hx => ⟨hd x hx, h x hx, (g.elem_le_sum hd hx).trans (by linarith)⟩, hd', rfl⟩
     linarith [hfree D.sum hm (by linarith)]
   obtain ⟨x, hx, hx'⟩ := hsmall'
   have hex := hd x hx
@@ -163,6 +226,10 @@ theorem Isolated.extend {d : ℕ} {B : Multiset ℝ} (hb : Isolated E d B) (g : 
     (abs_lt.mpr (by constructor <;> linarith [g.pos x hex]))
   subst D
   rw [his x hex (by simpa using (lt_min_iff.mp he).1)]
+
+theorem Isolated.extend {d : ℕ} {B : Multiset ℝ} (hb : Isolated E d B) (g : Gaps E ρ) :
+    ∃ η : ℝ, 0 < η ∧ ∀ r ∈ E, r < η → Isolated E (d + 1) (r ::ₘ B) :=
+  hb.extend_of_discrete g.discrete
 
 theorem Isolated.infinite_extensions {d : ℕ} {B : Multiset ℝ} (hb : Isolated E d B)
     (g : Gaps E ρ) (hacc : ∀ ε : ℝ, 0 < ε → ∃ r ∈ E, r < ε) :
@@ -191,7 +258,7 @@ theorem isolated_least (g : Gaps E ρ) {r : ℝ} (h : r ∈ E) (hmin : ∀ x ∈
       by_contra hne
       obtain ⟨y,hy⟩ := Multiset.exists_mem_of_ne_zero hne
       have hm' : ∀ z ∈ D, z ∈ E := fun z hz => hm _ (by simp [hz])
-      linarith [elem_le_sum g hm' hy, hmin x hx, hmin y (hm' y hy)]
+      linarith [g.discrete.elem_le_sum hm' hy, hmin x hx, hmin y (hm' y hy)]
     subst D
     have heq := he x hx (by simpa using (lt_min_iff.mp ha).1)
     simp [heq]

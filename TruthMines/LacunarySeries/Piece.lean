@@ -110,7 +110,7 @@ theorem coeff_symbol (z : Piece f) (B : Multiset ℝ) :
     z.symbol.coeff B.toFinsupp = if z.labels = B then s.red z.a else 0 := by
   simp [symbol, coeff_monomial, eq_comm]
 
-private theorem distance (z : Piece f) (x : ℝ) :
+theorem distance (z : Piece f) (x : ℝ) :
     |z.labels.sum - x| * ‖f.V‖ ≤ (f.c * ‖f.F‖ + 1) * ‖z.t.w - x • f.V‖ := by
   have hb : f.F z.t.w ≤ ‖f.F‖ * ‖z.t.w - x • f.V‖ := by
     have h := f.F.le_opNorm (z.t.w - x • f.V)

@@ -1,5 +1,8 @@
 # Algebraic independence of Hadamard gap series and their derivatives
 
+A complementary [relation ideal theorem](RELATIONS.md) treats finite-alphabet
+values with arbitrary overlaps and common powers of the points.
+
 Let $P$ be the [field of iterated integrals on algebraic curves](../Core/NumberTheory/Transcendence/Curves/PeriodDefs.lean)
 (`CurvePeriods.PeriodComplex`). Fix a number field $K$ with an embedding
 $\sigma:K\to\mathbb C$. For each $i$ in an arbitrary index set $I$, let

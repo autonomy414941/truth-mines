@@ -26,14 +26,6 @@ open scoped Classical Topology
 variable {K ι : Type} [Field K] [NumberField K]
   {σ : K →+* ℂ} {α : ι → K} {u : ι → ℕ → ℕ} {c : ι → ℕ → K} {ρ : ι → ℝ}
 
-private theorem cone_constant [Finite ι] {S : Marks K} {i : ι}
-    {F : (S → ℝ) →L[ℝ] ℝ} (hf : ∀ j, j ≠ i → 0 < F (vector S (α j))) :
-    ∃ C : ℝ, 0 ≤ C ∧ ∀ j, j ≠ i → ‖vector S (α j)‖ ≤ C * F (vector S (α j)) := by
-  obtain ⟨C,hC⟩ := (Set.finite_range
-    fun j => ‖vector S (α j)‖ / F (vector S (α j))).bddAbove
-  exact ⟨max C 0, le_max_right _ _, fun j hj => (div_le_iff₀ (hf j hj)).mp
-    ((hC (Set.mem_range_self j)).trans (le_max_left _ _))⟩
-
 private theorem independent_exposed [Finite ι] {S : Marks K} {i : ι}
     (hu : ∀ j, Hadamard (u j) (ρ j)) (hc : ∀ j, Small (u j) (c j))
     (hne : ∀ n, c i n ≠ 0) (hα : ∀ j, Supported S (α j)) (h : ∀ j, ‖σ (α j)‖ < 1)

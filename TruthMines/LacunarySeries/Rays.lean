@@ -88,6 +88,14 @@ theorem vector_neg {u : K} (S : Marks K) (σ : K →+* ℂ) (hu : u ≠ 0) (h : 
     vector S u (evaluation S σ) < 0 :=
   mul_neg_of_pos_of_neg (Place.weight_pos _) (log_neg ((evaluation S σ).val.abv.pos hu) h)
 
+theorem cone_constant {ι : Type} [Finite ι] {α : ι → K} {i : ι}
+    {F : (S → ℝ) →L[ℝ] ℝ} (hf : ∀ j, j ≠ i → 0 < F (vector S (α j))) :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ j, j ≠ i → ‖vector S (α j)‖ ≤ C * F (vector S (α j)) := by
+  obtain ⟨C,hC⟩ := (Set.finite_range
+    fun j => ‖vector S (α j)‖ / F (vector S (α j))).bddAbove
+  exact ⟨max C 0, le_max_right _ _, fun j hj => (div_le_iff₀ (hf j hj)).mp
+    ((hC (Set.mem_range_self j)).trans (le_max_left _ _))⟩
+
 theorem exposed {ι : Type} [Finite ι] [Nonempty ι] {u : ι → K} (σ : K →+* ℂ)
     (hu : ∀ i, Supported S (u i)) (h : ∀ i, ‖σ (u i)‖ < 1) (hs : Separate u) :
     ∃ i, ∃ F : (S → ℝ) →L[ℝ] ℝ, F (vector S (u i)) = 0 ∧

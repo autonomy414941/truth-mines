@@ -65,6 +65,31 @@ private theorem lower {d : ℕ} {φ : R →+* L} {y : κ → L} {p : MvPolynomia
     congrArg (M r ^ ord j * ·) (Directions.congr hb.nodup hy (hz.subset (hs r)) φ (pderiv j p))
 
 omit [Fintype κ] in
+theorem partial_degree_le (p : MvPolynomial κ R) (i : κ) :
+    (pderiv i p).totalDegree ≤ p.totalDegree - 1 := by
+  apply Finset.sup_le
+  intro n hn
+  rw [mem_support_iff, coeff_pderiv] at hn
+  have hh : Finsupp.degree (n + Finsupp.single i 1) ≤ p.totalDegree :=
+    le_totalDegree (mem_support_iff.mpr (left_ne_zero_of_mul hn))
+  rw [map_add, Finsupp.degree_single] at hh
+  change Finsupp.degree n ≤ p.totalDegree - 1
+  omega
+
+omit [Fintype κ] in
+theorem partial_witness [IsDomain R] [CharZero R] {p : MvPolynomial κ R}
+    {m : κ →₀ ℕ} {i : κ} (hm : m ∈ p.support) (hi : i ∈ m.support) :
+    ∃ l ∈ (pderiv i p).support, l + Finsupp.single i 1 = m := by
+  let l := m - Finsupp.single i 1
+  have hl : l + Finsupp.single i 1 = m :=
+    tsub_add_cancel_of_le (Finsupp.single_le_iff.mpr
+      (Nat.one_le_iff_ne_zero.mpr (Finsupp.mem_support_iff.mp hi)))
+  have hs : l ∈ (pderiv i p).support := by
+    rw [mem_support_iff, coeff_pderiv, hl, ← Nat.cast_add_one]
+    exact mul_ne_zero (mem_support_iff.mp hm) (Nat.cast_ne_zero.mpr (Nat.succ_ne_zero _))
+  exact ⟨l, hs, hl⟩
+
+omit [Fintype κ] in
 private theorem exists_partial [IsDomain R] [CharZero R] {p : MvPolynomial κ R} {d : ℕ}
     (hd : p.totalDegree = d + 1) :
     ∃ i, pderiv i p ≠ 0 ∧ (pderiv i p).totalDegree = d := by
@@ -79,21 +104,9 @@ private theorem exists_partial [IsDomain R] [CharZero R] {p : MvPolynomial κ R}
     rw [he, map_zero, hd] at hdeg
     omega
   obtain ⟨i, hi⟩ := Finsupp.support_nonempty_iff.mpr hne
-  let l := m - Finsupp.single i 1
-  have hl : l + Finsupp.single i 1 = m :=
-    tsub_add_cancel_of_le (Finsupp.single_le_iff.mpr
-      (Nat.one_le_iff_ne_zero.mpr (Finsupp.mem_support_iff.mp hi)))
-  have hs : l ∈ (pderiv i p).support := by
-    rw [mem_support_iff, coeff_pderiv, hl, ← Nat.cast_add_one]
-    exact mul_ne_zero (mem_support_iff.mp hm) (Nat.cast_ne_zero.mpr (Nat.succ_ne_zero _))
+  obtain ⟨l, hs, hl⟩ := partial_witness hm hi
   refine ⟨i, support_nonempty.mp ⟨l, hs⟩, le_antisymm ?_ ?_⟩
-  · apply Finset.sup_le
-    intro n hn
-    rw [mem_support_iff, coeff_pderiv] at hn
-    have hh : Finsupp.degree (n + Finsupp.single i 1) ≤ p.totalDegree :=
-      le_totalDegree (mem_support_iff.mpr (left_ne_zero_of_mul hn))
-    rw [map_add, Finsupp.degree_single, hd] at hh
-    exact Nat.le_of_succ_le_succ hh
+  · simpa only [hd, Nat.add_sub_cancel] using partial_degree_le p i
   · rw [← hl, map_add, Finsupp.degree_single, hd] at hdeg
     rw [Nat.succ.inj hdeg]
     exact le_totalDegree hs
