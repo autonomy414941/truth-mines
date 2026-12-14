@@ -1380,7 +1380,7 @@ private theorem checkQuadLeafNat2_sound {E : Type*} [NormedAddCommGroup E] [Norm
       have hu_pos : 0 < u := div_pos (mul_pos (by norm_num) (by linarith)) hρpos
       have hρ_eq : ρ = 2 / (2 + u) := by
         have h2u_ne : 2 + u ≠ 0 := by linarith
-        have h1 : ρ * (2 + u) = 2 := by dsimp [u]; field_simp [hρpos.ne'] <;> ring
+        have h1 : ρ * (2 + u) = 2 := by dsimp [u]; field_simp [hρpos.ne']; ring
         exact eq_div_of_mul_eq h2u_ne h1
       have hya_le : ρ ^ 2 ≤ (yaHi : ℝ) / (S : ℝ) := by
         apply le_ceilDivNat_div_scale (Nat.succ_le_of_lt (by positivity))
@@ -1393,9 +1393,9 @@ private theorem checkQuadLeafNat2_sound {E : Type*} [NormedAddCommGroup E] [Norm
                 (pow_le_pow_left₀ h2u0_pos.le h2u 2)
           _ = ((4 * S * S * S : ℕ) : ℝ) /
                 ((((2 * S + u0) * (2 * S + u0) : ℕ) : ℝ) * (S : ℝ)) := by
-              push_cast; field_simp [hS_pos.ne'] <;> ring
+              push_cast; field_simp [hS_pos.ne']; ring
       have hc_eq : ‖c‖ = ρ * (2 - v) / 2 := by
-        dsimp [v]; field_simp [hρpos.ne'] <;> ring
+        dsimp [v]; field_simp [hρpos.ne']; ring
       have hv_le2 : v ≤ 2 := by
         have : (v1 : ℝ) / (S : ℝ) ≤ 2 := by
           rw [div_le_iff₀ hS_pos]; exact_mod_cast hv1_max
@@ -1414,7 +1414,7 @@ private theorem checkQuadLeafNat2_sound {E : Type*} [NormedAddCommGroup E] [Norm
             _ ≤ ((yaHi : ℝ) / (S : ℝ)) * (((2 * (S : ℝ) - (v0 : ℝ)) / (S : ℝ)) ^ 2 / 4) :=
                 mul_le_mul hya_le hsq1 (by positivity) (by positivity)
         refine h1.trans (le_of_eq ?_)
-        push_cast [Nat.cast_sub hv0_le2S]; field_simp [hS_pos.ne'] <;> ring
+        push_cast [Nat.cast_sub hv0_le2S]; field_simp [hS_pos.ne']; ring
       -- Helper for mHi upper bound on `‖a + c‖ / (2 * ρ)`:
       have hmHi_bound : ∀ mHi : ℕ,
           2 * (4 * S * S + (2 * S - v0) * (2 * S - v0)) ≤ 16 * mHi * mHi + d0 * d0 →
@@ -1429,10 +1429,10 @@ private theorem checkQuadLeafNat2_sound {E : Type*} [NormedAddCommGroup E] [Norm
         have hd_eq : ‖a - c‖ = (ρ / 2) * d := by dsimp [d]; field_simp [hρpos.ne']
         have hmsq_eq : (‖a + c‖ / (2 * ρ)) ^ 2 = (1 + (1 - v / 2) ^ 2) / 2 - d ^ 2 / 16 := by
           have hdiv : ‖a + c‖ ^ 2 / (4 * ρ ^ 2) = (‖a + c‖ / (2 * ρ)) ^ 2 := by
-            field_simp [hρpos.ne'] <;> ring
+            field_simp [hρpos.ne']; ring
           rw [← hdiv, show ‖a + c‖ ^ 2 = 2 * (ρ ^ 2 + ‖c‖ ^ 2) - ‖a - c‖ ^ 2 by linarith,
             hc_eq, hd_eq]
-          field_simp [hρpos.ne'] <;> ring
+          field_simp [hρpos.ne']; ring
         have hm_cast : (2 : ℝ) * (4 * (S : ℝ) ^ 2 + (2 * (S : ℝ) - (v0 : ℝ)) ^ 2) ≤
             16 * (mHi : ℝ) ^ 2 + (d0 : ℝ) ^ 2 := by
           have hc : ((2 * (4 * S * S + (2 * S - v0) * (2 * S - v0)) : ℕ) : ℝ) ≤
@@ -1459,7 +1459,7 @@ private theorem checkQuadLeafNat2_sound {E : Type*} [NormedAddCommGroup E] [Norm
                   (d0 : ℝ) ^ 2 / (S : ℝ) ^ 2 / 16) =
                 (16 * (mHi : ℝ) ^ 2 + (d0 : ℝ) ^ 2 -
                   2 * (4 * (S : ℝ) ^ 2 + (2 * (S : ℝ) - (v0 : ℝ)) ^ 2)) / (16 * (S : ℝ) ^ 2) := by
-              field_simp [hS_pos.ne'] <;> ring
+              field_simp [hS_pos.ne']; ring
             rw [hrew]
             exact div_nonneg (by linarith) hS2_pos.le
           linarith
@@ -1467,7 +1467,7 @@ private theorem checkQuadLeafNat2_sound {E : Type*} [NormedAddCommGroup E] [Norm
           nlinarith [show 0 ≤ ‖a + c‖ / (2 * ρ) by positivity,
             show 0 ≤ (mHi : ℝ) / (S : ℝ) by positivity]
         calc (ρ / 2) * ‖a + c‖ = ρ ^ 2 * (‖a + c‖ / (2 * ρ)) := by
-              field_simp [hρpos.ne'] <;> ring
+              field_simp [hρpos.ne']
           _ ≤ ((yaHi : ℝ) / (S : ℝ)) * ((mHi : ℝ) / (S : ℝ)) :=
               mul_le_mul hya_le hm_le (by positivity) (by positivity)
           _ = ((yaHi * mHi : ℕ) : ℝ) / ((S : ℝ) * (S : ℝ)) := by push_cast; ring
@@ -1523,7 +1523,7 @@ private theorem checkQuadLeafNat2_sound {E : Type*} [NormedAddCommGroup E] [Norm
                     ((u1 : ℝ) + (sig : ℝ)) *
                       (4 * (S : ℝ) * (v1 : ℝ) + 2 * (S : ℝ) * ((u1 : ℝ) + (sig : ℝ))))) /
                   (2 * (S : ℝ) ^ 3) := by
-              field_simp [hS_pos.ne'] <;> ring
+              field_simp [hS_pos.ne']; ring
             have hge0 : 0 ≤ ((mc : ℝ) / (S : ℝ)) ^ 2 -
                 ((1 + ((u1 : ℝ) / (S : ℝ) + (sig : ℝ) / (S : ℝ)) / 2) * ((d1 : ℝ) / (S : ℝ)) ^ 2 +
                   ((u1 : ℝ) / (S : ℝ) + (sig : ℝ) / (S : ℝ)) *
@@ -1547,7 +1547,7 @@ private theorem checkQuadLeafNat2_sound {E : Type*} [NormedAddCommGroup E] [Norm
           _ = (((u1 + sig) * (mc + sig) : ℕ) : ℝ) / ((sig : ℝ) * (S : ℝ)) := by
               push_cast
               have hsig_ne : (sig : ℝ) ≠ 0 := by exact_mod_cast (by omega : sig ≠ 0)
-              field_simp [hS_pos.ne', hsig_ne] <;> ring
+              field_simp [hS_pos.ne', hsig_ne]
       unfold checkQuadLeafNat2 at hchk
       dsimp only [S] at hbox
       simp only [Bool.eq_false_iff.mpr ht3, Bool.false_eq_true, ↓reduceIte, hbox, Bool.not_true] at hchk
@@ -1576,7 +1576,7 @@ private theorem checkQuadLeafNat2_sound {E : Type*} [NormedAddCommGroup E] [Norm
               ((qfacHi : ℝ) / (S : ℝ)) * ((x1Hi : ℝ) / (S : ℝ))) =
               (4 * (S : ℝ) * (S : ℝ) - ((ycHi : ℝ) * (S : ℝ) +
                 (qfacHi : ℝ) * (x1Hi : ℝ))) / ((S : ℝ) ^ 2) := by
-            field_simp [hS_pos.ne'] <;> ring
+            field_simp [hS_pos.ne']
           rw [hrew]
           have hnum_nn : (0 : ℝ) ≤ 4 * (S : ℝ) * (S : ℝ) - ((ycHi : ℝ) * (S : ℝ) +
               (qfacHi : ℝ) * (x1Hi : ℝ)) := by linarith
@@ -1627,7 +1627,7 @@ private theorem checkQuadLeafNat2_sound {E : Type*} [NormedAddCommGroup E] [Norm
               exact (div_le_div_of_nonneg_right hnum_le (by linarith)).trans
                 (div_le_div_of_nonneg_left (by positivity) hden_pos (by linarith))
             refine h1.trans (le_of_eq ?_)
-            push_cast [Nat.cast_sub hv1_lt.le]; field_simp [hS_pos.ne'] <;> ring
+            push_cast [Nat.cast_sub hv1_lt.le]; field_simp [hS_pos.ne']; ring
           have hza_le_ma : zaS ≤ (p4 : ℝ) / (S : ℝ) := by
             have hsq_le : zaS ^ 2 ≤ ((p4 : ℝ) / (S : ℝ)) ^ 2 := by
               have hlin : u + (p3 : ℝ) / (S : ℝ) - v ≤
@@ -1671,7 +1671,7 @@ private theorem checkQuadLeafNat2_sound {E : Type*} [NormedAddCommGroup E] [Norm
                     (((S : ℝ) + (betaHi : ℝ)) * (d1 : ℝ) ^ 2 +
                       2 * (S : ℝ) * (betaHi : ℝ) * (((u1 + p3) - v0 : ℕ) : ℝ))) /
                     ((S : ℝ) ^ 3) := by
-                field_simp [hS_pos.ne'] <;> ring
+                field_simp [hS_pos.ne']
               have hnum_nn : (0 : ℝ) ≤ (S : ℝ) * (p4 : ℝ) ^ 2 -
                   (((S : ℝ) + (betaHi : ℝ)) * (d1 : ℝ) ^ 2 +
                     2 * (S : ℝ) * (betaHi : ℝ) * (((u1 + p3) - v0 : ℕ) : ℝ)) := by linarith
@@ -1692,7 +1692,7 @@ private theorem checkQuadLeafNat2_sound {E : Type*} [NormedAddCommGroup E] [Norm
               _ = (((u1 + v1 + p3) * (p4 + p3) : ℕ) : ℝ) / ((p3 : ℝ) * (S : ℝ)) := by
                   push_cast
                   have hp3_ne : (p3 : ℝ) ≠ 0 := by exact_mod_cast (by omega : p3 ≠ 0)
-                  field_simp [hS_pos.ne', hp3_ne] <;> ring
+                  field_simp [hS_pos.ne', hp3_ne]
           clear_value betaHi x2Hi
           have hsum_r : ((yaHi : ℝ) / (S : ℝ)) * ((x1Hi : ℝ) / (S : ℝ)) +
               ((ycHi : ℝ) / (S : ℝ)) * ((x2Hi : ℝ) / (S : ℝ)) ≤
@@ -1706,7 +1706,7 @@ private theorem checkQuadLeafNat2_sound {E : Type*} [NormedAddCommGroup E] [Norm
                 ((ycHi : ℝ) / (S : ℝ)) * ((x2Hi : ℝ) / (S : ℝ))) =
                 (4 * (S : ℝ) * (d0 : ℝ) -
                   ((yaHi : ℝ) * (x1Hi : ℝ) + (ycHi : ℝ) * (x2Hi : ℝ))) / ((S : ℝ) ^ 2) := by
-              field_simp [hS_pos.ne'] <;> ring
+              field_simp [hS_pos.ne']
             rw [hrew]
             have hnum_nn : (0 : ℝ) ≤ 4 * (S : ℝ) * (d0 : ℝ) -
                 ((yaHi : ℝ) * (x1Hi : ℝ) + (ycHi : ℝ) * (x2Hi : ℝ)) := by linarith
@@ -1748,8 +1748,8 @@ private theorem checkQuadLeafNat2_sound {E : Type*} [NormedAddCommGroup E] [Norm
                 linarith
               have hmsq_eq : (‖m‖ / ρ) ^ 2 = (1 + (1 - v / 2) ^ 2) / 2 - d ^ 2 / 16 := by
                 have hdiv : (‖m‖ / ρ) ^ 2 = 4 * ‖m‖ ^ 2 / (4 * ρ ^ 2) := by
-                  field_simp [hρpos.ne'] <;> ring
-                rw [hdiv, h4m]; field_simp [hρpos.ne'] <;> ring
+                  field_simp [hρpos.ne']
+                rw [hdiv, h4m]; field_simp [hρpos.ne']; ring
               have hmlo_cast : 16 * (p1 : ℝ) ^ 2 + (d1 : ℝ) ^ 2 ≤
                   2 * (4 * (S : ℝ) ^ 2 + (2 * (S : ℝ) - (v1 : ℝ)) ^ 2) := by
                 have hc : ((16 * p1 * p1 + d1 * d1 : ℕ) : ℝ) ≤
@@ -1772,7 +1772,7 @@ private theorem checkQuadLeafNat2_sound {E : Type*} [NormedAddCommGroup E] [Norm
                   ((d1 : ℝ) / (S : ℝ)) ^ 2 / 16 - ((p1 : ℝ) / (S : ℝ)) ^ 2 =
                   (2 * (4 * (S : ℝ) ^ 2 + (2 * (S : ℝ) - (v1 : ℝ)) ^ 2) -
                     (16 * (p1 : ℝ) ^ 2 + (d1 : ℝ) ^ 2)) / (16 * (S : ℝ) ^ 2) := by
-                field_simp [hS_pos.ne'] <;> ring
+                field_simp [hS_pos.ne']; ring
               have hnum_nn : (0 : ℝ) ≤ 2 * (4 * (S : ℝ) ^ 2 + (2 * (S : ℝ) - (v1 : ℝ)) ^ 2) -
                   (16 * (p1 : ℝ) ^ 2 + (d1 : ℝ) ^ 2) := by linarith
               have hge0 := div_nonneg hnum_nn (by positivity : (0 : ℝ) ≤ 16 * (S : ℝ) ^ 2)
@@ -1811,12 +1811,12 @@ private theorem checkQuadLeafNat2_sound {E : Type*} [NormedAddCommGroup E] [Norm
                   (v1 : ℝ) / (S : ℝ) - ((v0 : ℝ) / (S : ℝ)) ^ 2 / 4 +
                     ((d1 : ℝ) / (S : ℝ)) ^ 2 / 8 := by linarith
               refine h1.trans (le_of_eq ?_)
-              push_cast [Nat.cast_sub hsub_nat]; field_simp [hS_pos.ne'] <;> ring
+              push_cast [Nat.cast_sub hsub_nat]; field_simp [hS_pos.ne']; ring
             have hhm_le : u + (2 : ℝ) * (1 - ‖m‖ / ρ) + (p2 : ℝ) / (S : ℝ) ≤
                 (hmHi : ℝ) / (S : ℝ) := by
               have hgap_eq : (2 : ℝ) * (1 - ‖m‖ / ρ) =
                   ((2 : ℝ) * (1 - (‖m‖ / ρ) ^ 2)) / (1 + ‖m‖ / ρ) := by
-                field_simp [(show 0 < 1 + ‖m‖ / ρ by positivity).ne'] <;> ring
+                field_simp [(show 0 < 1 + ‖m‖ / ρ by positivity).ne']; ring
               have hm_le_ρ : ‖m‖ ≤ ρ := by
                 dsimp [m]; rw [norm_div, Complex.norm_ofNat]; linarith [norm_add_le a c]
               have h1m_nn : 0 ≤ (2 : ℝ) * (1 - (‖m‖ / ρ) ^ 2) := by
@@ -1833,7 +1833,7 @@ private theorem checkQuadLeafNat2_sound {E : Type*} [NormedAddCommGroup E] [Norm
                         (div_le_div_of_nonneg_left (by positivity) (by positivity) (by linarith))
                   _ = ((S * numHm : ℕ) : ℝ) / (((S + p1 : ℕ) : ℝ) * (S : ℝ)) := by
                       push_cast
-                      field_simp [hS_pos.ne', (show (S : ℝ) + (p1 : ℝ) ≠ 0 by positivity)] <;> ring
+                      field_simp [hS_pos.ne', (show (S : ℝ) + (p1 : ℝ) ≠ 0 by positivity)]
               have hhm_split : (hmHi : ℝ) / (S : ℝ) =
                   (u1 : ℝ) / (S : ℝ) + (ceilDivNat (S * numHm) (S + p1) : ℝ) / (S : ℝ) +
                     (p2 : ℝ) / (S : ℝ) := by
@@ -1862,7 +1862,7 @@ private theorem checkQuadLeafNat2_sound {E : Type*} [NormedAddCommGroup E] [Norm
                         (((4 * p2 : ℕ) : ℝ) * (S : ℝ)) := by
                       push_cast
                       have hp2_ne : (p2 : ℝ) ≠ 0 := by exact_mod_cast (by omega : p2 ≠ 0)
-                      field_simp [hS_pos.ne', hp2_ne] <;> ring
+                      field_simp [hS_pos.ne', hp2_ne]
               have hmOp_split : (mOpHi : ℝ) / (S : ℝ) =
                   (ceilDivNat (4 * hmHi * hmHi + d1 * d1) (4 * p2) : ℝ) / (S : ℝ) +
                     (hmHi : ℝ) / (S : ℝ) := by
@@ -1878,7 +1878,7 @@ private theorem checkQuadLeafNat2_sound {E : Type*} [NormedAddCommGroup E] [Norm
               have hrew : 2 * ((mOpHi : ℝ) / (S : ℝ)) -
                   ((d1 : ℝ) / (S : ℝ)) * ((p3 : ℝ) / (S : ℝ)) =
                   (2 * (S : ℝ) * (mOpHi : ℝ) - (d1 : ℝ) * (p3 : ℝ)) / ((S : ℝ) ^ 2) := by
-                field_simp [hS_pos.ne'] <;> ring
+                field_simp [hS_pos.ne']
               rw [hrew]
               have hnum_nn : (0 : ℝ) ≤ 2 * (S : ℝ) * (mOpHi : ℝ) - (d1 : ℝ) * (p3 : ℝ) := by linarith
               exact div_nonneg hnum_nn (by positivity)
@@ -1889,14 +1889,14 @@ private theorem checkQuadLeafNat2_sound {E : Type*} [NormedAddCommGroup E] [Norm
                 (subHi : ℝ) / (S : ℝ) := by
               apply le_ceilDivNat_div_scale (Nat.succ_le_of_lt (by positivity))
               refine le_of_eq ?_
-              push_cast [Nat.cast_sub hd0p3_le]; field_simp [hS_pos.ne'] <;> ring
+              push_cast [Nat.cast_sub hd0p3_le]; field_simp [hS_pos.ne']; ring
             have hrem_le_r : (remLo : ℝ) / (S : ℝ) +
                 ((qfacHi : ℝ) / (S : ℝ)) *
                   ((mOpHi : ℝ) / (S : ℝ) - ((d0 : ℝ) / (S : ℝ)) * ((p3 : ℝ) / (S : ℝ)) / 2) ≤
                 4 := by
               have hrem_eq : (remLo : ℝ) / (S : ℝ) = 4 - (subHi : ℝ) / (S : ℝ) := by
                 dsimp [remLo]; push_cast [Nat.cast_sub hsub_ineq]
-                field_simp [hS_pos.ne'] <;> ring
+                field_simp [hS_pos.ne']
               linarith
             clear_value subHi remLo
             have hcs_r : ((((yaHi : ℝ) / (S : ℝ)) ^ 2 + ((ycHi : ℝ) / (S : ℝ)) ^ 2) / 2) *
@@ -1913,7 +1913,7 @@ private theorem checkQuadLeafNat2_sound {E : Type*} [NormedAddCommGroup E] [Norm
                     ((yaHi : ℝ) * (yaHi : ℝ) + (ycHi : ℝ) * (ycHi : ℝ)) *
                       ((S : ℝ) * (S : ℝ) + (p3 : ℝ) * (p3 : ℝ))) /
                     (2 * (S : ℝ) ^ 4) := by
-                field_simp [hS_pos.ne'] <;> ring
+                field_simp [hS_pos.ne']
               rw [hrew]
               have hnum_nn : (0 : ℝ) ≤ 2 * (S : ℝ) * (S : ℝ) * (remLo : ℝ) * (remLo : ℝ) -
                   ((yaHi : ℝ) * (yaHi : ℝ) + (ycHi : ℝ) * (ycHi : ℝ)) *
@@ -1992,9 +1992,9 @@ private theorem checkQuadLeafNat3_sound {E : Type*} [NormedAddCommGroup E] [Norm
               div_le_div_of_nonneg_left (by norm_num) (pow_pos h3u0_pos 3)
                 (pow_le_pow_left₀ h3u0_pos.le h3u0 3)
           _ = ((27 * S * S * S * S : ℕ) : ℝ) / (((u3 * u3 * u3 : ℕ) : ℝ) * (S : ℝ)) := by
-              dsimp [u3]; push_cast; field_simp [hS_pos.ne'] <;> ring
+              dsimp [u3]; push_cast; field_simp [hS_pos.ne']
       have hc_eq : ‖c‖ = ρ * (1 - v / (k : ℝ)) := by
-        dsimp [v]; field_simp [hρpos.ne', hk_pos.ne'] <;> ring
+        dsimp [v]; field_simp [hρpos.ne', hk_pos.ne']; ring
       have hyc_le : ‖c‖ ^ k ≤ (ycHi : ℝ) / (S : ℝ) := by
         apply le_ceilDivNat_div_scale (Nat.succ_le_of_lt (by positivity))
         rw [hc_eq, mul_pow]
@@ -2018,7 +2018,7 @@ private theorem checkQuadLeafNat3_sound {E : Type*} [NormedAddCommGroup E] [Norm
           _ = ((6 * S * S * S * yaHi : ℕ) : ℝ) /
                 (((6 * S * S * S + 6 * S * S * v0 + 3 * S * v0 * v0 + v0 * v0 * v0 : ℕ) : ℝ) *
                   (S : ℝ)) := by
-              push_cast; field_simp [hS_pos.ne'] <;> ring
+              push_cast; field_simp [hS_pos.ne']; ring
       have hqf_bound : ∀ useDiv : Bool,
           (if useDiv then Nat.ble 1 d0 else true) = true →
           (ρ / (k : ℝ)) * ‖dividedDiff a c k‖ ≤
@@ -2046,7 +2046,7 @@ private theorem checkQuadLeafNat3_sound {E : Type*} [NormedAddCommGroup E] [Norm
                   (((3 * S + 2 * v0 : ℕ) : ℝ) * (S : ℝ)) := by
                 push_cast
                 have hden_ne : 3 * (S : ℝ) + 2 * (v0 : ℝ) ≠ 0 := by positivity
-                field_simp [hS_pos.ne', hden_ne] <;> ring
+                field_simp [hS_pos.ne', hden_ne]; ring
         | true =>
           simp only [↓reduceIte] at hdivOk ⊢
           have hd0_ge1 : 1 ≤ d0 := nat_ble_true_iff.mp hdivOk
@@ -2065,7 +2065,7 @@ private theorem checkQuadLeafNat3_sound {E : Type*} [NormedAddCommGroup E] [Norm
               ≤ (ρ / (k : ℝ)) * (2 * ρ ^ k / ‖a - c‖) :=
                 mul_le_mul_of_nonneg_left hq2 (by positivity)
             _ = 2 * ρ ^ k / d := by
-                dsimp [d]; field_simp [hρpos.ne', hk_pos.ne', hD_pos.ne'] <;> ring
+                dsimp [d]; field_simp [hρpos.ne', hk_pos.ne', hD_pos.ne']
             _ ≤ 2 * ((yaHi : ℝ) / (S : ℝ)) / ((d0 : ℝ) / (S : ℝ)) := by
                 have h1 : 2 * ρ ^ k ≤ 2 * ((yaHi : ℝ) / (S : ℝ)) := by linarith
                 exact (div_le_div_of_nonneg_right h1 hd_pos.le).trans
@@ -2073,7 +2073,7 @@ private theorem checkQuadLeafNat3_sound {E : Type*} [NormedAddCommGroup E] [Norm
             _ = ((2 * S * yaHi : ℕ) : ℝ) / ((d0 : ℝ) * (S : ℝ)) := by
                 push_cast
                 have hd0_ne : (d0 : ℝ) ≠ 0 := by exact_mod_cast (by omega : d0 ≠ 0)
-                field_simp [hS_pos.ne', hd0_ne] <;> ring
+                field_simp [hS_pos.ne', hd0_ne]
       have hx1Hi_bound : ∀ sig mc : ℕ, 1 ≤ sig →
           (3 * S + u1 + sig) * d1 * d1 + 3 * S * (u1 + sig) * (2 * v1 + u1 + sig) ≤
             3 * S * mc * mc →
@@ -2131,7 +2131,7 @@ private theorem checkQuadLeafNat3_sound {E : Type*} [NormedAddCommGroup E] [Norm
                   ((3 * (S : ℝ) + (u1 : ℝ) + (sig : ℝ)) * (d1 : ℝ) ^ 2 +
                     3 * (S : ℝ) * ((u1 : ℝ) + (sig : ℝ)) *
                       (2 * (v1 : ℝ) + (u1 : ℝ) + (sig : ℝ)))) / (3 * (S : ℝ) ^ 3) := by
-              field_simp [hS_pos.ne'] <;> ring
+              field_simp [hS_pos.ne']; ring
             have hnum_nn : (0 : ℝ) ≤ 3 * (S : ℝ) * (mc : ℝ) ^ 2 -
                 ((3 * (S : ℝ) + (u1 : ℝ) + (sig : ℝ)) * (d1 : ℝ) ^ 2 +
                   3 * (S : ℝ) * ((u1 : ℝ) + (sig : ℝ)) *
@@ -2150,7 +2150,7 @@ private theorem checkQuadLeafNat3_sound {E : Type*} [NormedAddCommGroup E] [Norm
           _ = (((u1 + sig) * (mc + sig) : ℕ) : ℝ) / ((sig : ℝ) * (S : ℝ)) := by
               push_cast
               have hsig_ne : (sig : ℝ) ≠ 0 := by exact_mod_cast (by omega : sig ≠ 0)
-              field_simp [hS_pos.ne', hsig_ne] <;> ring
+              field_simp [hS_pos.ne', hsig_ne]
       unfold checkQuadLeafNat3 at hchk
       dsimp only [S] at hbox
       simp only [Bool.eq_false_iff.mpr ht3, Bool.false_eq_true, ↓reduceIte, hbox, Bool.not_true] at hchk
@@ -2183,7 +2183,7 @@ private theorem checkQuadLeafNat3_sound {E : Type*} [NormedAddCommGroup E] [Norm
               ((qfNat : ℝ) / (S : ℝ)) * ((x1Hi : ℝ) / (S : ℝ))) =
               (4 * (S : ℝ) * (S : ℝ) - ((ycHi : ℝ) * (S : ℝ) +
                 (qfNat : ℝ) * (x1Hi : ℝ))) / ((S : ℝ) ^ 2) := by
-            field_simp [hS_pos.ne'] <;> ring
+            field_simp [hS_pos.ne']
           rw [hrew]
           have hnum_nn : (0 : ℝ) ≤ 4 * (S : ℝ) * (S : ℝ) - ((ycHi : ℝ) * (S : ℝ) +
               (qfNat : ℝ) * (x1Hi : ℝ)) := by linarith
@@ -2231,7 +2231,7 @@ private theorem checkQuadLeafNat3_sound {E : Type*} [NormedAddCommGroup E] [Norm
               exact (div_le_div_of_nonneg_right hnum_le (by linarith)).trans
                 (div_le_div_of_nonneg_left (by positivity) hden_pos (by linarith))
             refine h1.trans (le_of_eq ?_)
-            push_cast [Nat.cast_sub hv1_lt.le]; field_simp [hS_pos.ne'] <;> ring
+            push_cast [Nat.cast_sub hv1_lt.le]; field_simp [hS_pos.ne']; ring
           have hkbeta_le : (k : ℝ) * ((u + v + (p3 : ℝ) / (S : ℝ)) / ((k : ℝ) - v)) ≤
               3 * ((betaHi : ℝ) / (S : ℝ)) := by
             have h1vk_pos : 0 < 1 - v / (k : ℝ) := by
@@ -2246,7 +2246,7 @@ private theorem checkQuadLeafNat3_sound {E : Type*} [NormedAddCommGroup E] [Norm
             have heq1 : (k : ℝ) * ((u + v + (p3 : ℝ) / (S : ℝ)) / ((k : ℝ) - v)) =
                 (u + v + (p3 : ℝ) / (S : ℝ)) / (1 - v / (k : ℝ)) := by
               have hkv_ne : (k : ℝ) - v ≠ 0 := by linarith
-              field_simp [hk_pos.ne', hkv_ne, h1vk_pos.ne'] <;> ring
+              field_simp [hk_pos.ne', hkv_ne, h1vk_pos.ne']
             have hstep : (u + v + (p3 : ℝ) / (S : ℝ)) / (1 - v / (k : ℝ)) ≤
                 3 * (((u1 : ℝ) / (S : ℝ) + (v1 : ℝ) / (S : ℝ) + (p3 : ℝ) / (S : ℝ)) /
                   (3 - (v1 : ℝ) / (S : ℝ))) := by
@@ -2259,12 +2259,12 @@ private theorem checkQuadLeafNat3_sound {E : Type*} [NormedAddCommGroup E] [Norm
                     div_le_div_of_nonneg_left (by positivity) h1v3_pos h1vk_ge
                 _ = 3 * (((u1 : ℝ) / (S : ℝ) + (v1 : ℝ) / (S : ℝ) + (p3 : ℝ) / (S : ℝ)) /
                       (3 - (v1 : ℝ) / (S : ℝ))) := by
-                    field_simp [(by linarith : 3 - (v1 : ℝ) / (S : ℝ) ≠ 0)] <;> ring
+                    field_simp [(by linarith : 3 - (v1 : ℝ) / (S : ℝ) ≠ 0)]
             have hceil : ((u1 : ℝ) / (S : ℝ) + (v1 : ℝ) / (S : ℝ) + (p3 : ℝ) / (S : ℝ)) /
                 (3 - (v1 : ℝ) / (S : ℝ)) ≤ (betaHi : ℝ) / (S : ℝ) := by
               apply le_ceilDivNat_div_scale (by omega)
               refine le_of_eq ?_
-              push_cast [Nat.cast_sub hv1_lt.le]; field_simp [hS_pos.ne'] <;> ring
+              push_cast [Nat.cast_sub hv1_lt.le]; field_simp [hS_pos.ne']; ring
             rw [heq1]; linarith
           have hza_le_ma : zaS ≤ (p4 : ℝ) / (S : ℝ) := by
             have hsq_le : zaS ^ 2 ≤ ((p4 : ℝ) / (S : ℝ)) ^ 2 := by
@@ -2302,7 +2302,7 @@ private theorem checkQuadLeafNat3_sound {E : Type*} [NormedAddCommGroup E] [Norm
                     (((S : ℝ) + (betaHi : ℝ)) * (d1 : ℝ) ^ 2 +
                       3 * (S : ℝ) * (betaHi : ℝ) * (((u1 + p3) - v0 : ℕ) : ℝ))) /
                     ((S : ℝ) ^ 3) := by
-                field_simp [hS_pos.ne'] <;> ring
+                field_simp [hS_pos.ne']
               have hnum_nn : (0 : ℝ) ≤ (S : ℝ) * (p4 : ℝ) ^ 2 -
                   (((S : ℝ) + (betaHi : ℝ)) * (d1 : ℝ) ^ 2 +
                     3 * (S : ℝ) * (betaHi : ℝ) * (((u1 + p3) - v0 : ℕ) : ℝ)) := by linarith
@@ -2323,7 +2323,7 @@ private theorem checkQuadLeafNat3_sound {E : Type*} [NormedAddCommGroup E] [Norm
               _ = (((u1 + v1 + p3) * (p4 + p3) : ℕ) : ℝ) / ((p3 : ℝ) * (S : ℝ)) := by
                   push_cast
                   have hp3_ne : (p3 : ℝ) ≠ 0 := by exact_mod_cast (by omega : p3 ≠ 0)
-                  field_simp [hS_pos.ne', hp3_ne] <;> ring
+                  field_simp [hS_pos.ne', hp3_ne]
           clear_value betaHi x2Hi
           have hsum_r : ((yaHi : ℝ) / (S : ℝ)) * ((x1Hi : ℝ) / (S : ℝ)) +
               ((ycHi : ℝ) / (S : ℝ)) * ((x2Hi : ℝ) / (S : ℝ)) ≤
@@ -2337,7 +2337,7 @@ private theorem checkQuadLeafNat3_sound {E : Type*} [NormedAddCommGroup E] [Norm
                 ((ycHi : ℝ) / (S : ℝ)) * ((x2Hi : ℝ) / (S : ℝ))) =
                 (4 * (S : ℝ) * (d0 : ℝ) -
                   ((yaHi : ℝ) * (x1Hi : ℝ) + (ycHi : ℝ) * (x2Hi : ℝ))) / ((S : ℝ) ^ 2) := by
-              field_simp [hS_pos.ne'] <;> ring
+              field_simp [hS_pos.ne']
             rw [hrew]
             have hnum_nn : (0 : ℝ) ≤ 4 * (S : ℝ) * (d0 : ℝ) -
                 ((yaHi : ℝ) * (x1Hi : ℝ) + (ycHi : ℝ) * (x2Hi : ℝ)) := by linarith
@@ -2389,8 +2389,8 @@ private theorem checkQuadLeafNat3_sound {E : Type*} [NormedAddCommGroup E] [Norm
               have hmsq_eq : (‖m‖ / ρ) ^ 2 =
                   (1 + (1 - v / (k : ℝ)) ^ 2) / 2 - d ^ 2 / (4 * (k : ℝ) ^ 2) := by
                 have hdiv : (‖m‖ / ρ) ^ 2 = 4 * ‖m‖ ^ 2 / (4 * ρ ^ 2) := by
-                  field_simp [hρpos.ne'] <;> ring
-                rw [hdiv, h4m]; field_simp [hρpos.ne', hk_pos.ne'] <;> ring
+                  field_simp [hρpos.ne']
+                rw [hdiv, h4m]; field_simp [hρpos.ne', hk_pos.ne']; ring
               rw [hmsq_eq]
               have hv1_le3 : (v1 : ℝ) / (S : ℝ) ≤ 3 := by
                 rw [div_le_iff₀ hS_pos]; exact_mod_cast hv1_3S
@@ -2404,7 +2404,7 @@ private theorem checkQuadLeafNat3_sound {E : Type*} [NormedAddCommGroup E] [Norm
                   exact div_nonneg (by linarith) (by positivity)
                 have h2 : (3 * (S : ℝ) - (v1 : ℝ)) / (3 * (S : ℝ)) ≤ 1 - v / (k : ℝ) := by
                   have : (3 * (S : ℝ) - (v1 : ℝ)) / (3 * (S : ℝ)) = 1 - ((v1 : ℝ) / (S : ℝ)) / 3 := by
-                    field_simp [hS_pos.ne'] <;> ring
+                    field_simp [hS_pos.ne']
                   rw [this]; linarith
                 nlinarith
               have hd_sub : d ^ 2 / (4 * (k : ℝ) ^ 2) ≤ ((d1 : ℝ) / (S : ℝ)) ^ 2 / 36 := by
@@ -2424,7 +2424,7 @@ private theorem checkQuadLeafNat3_sound {E : Type*} [NormedAddCommGroup E] [Norm
                   ((d1 : ℝ) / (S : ℝ)) ^ 2 / 36 - ((p1 : ℝ) / (S : ℝ)) ^ 2 =
                   (2 * (9 * (S : ℝ) ^ 2 + (3 * (S : ℝ) - (v1 : ℝ)) ^ 2) -
                     (36 * (p1 : ℝ) ^ 2 + (d1 : ℝ) ^ 2)) / (36 * (S : ℝ) ^ 2) := by
-                field_simp [hS_pos.ne'] <;> ring
+                field_simp [hS_pos.ne']; ring
               have hnum_nn : (0 : ℝ) ≤ 2 * (9 * (S : ℝ) ^ 2 + (3 * (S : ℝ) - (v1 : ℝ)) ^ 2) -
                   (36 * (p1 : ℝ) ^ 2 + (d1 : ℝ) ^ 2) := by linarith
               have hge0 := div_nonneg hnum_nn (by positivity : (0 : ℝ) ≤ 36 * (S : ℝ) ^ 2)
@@ -2463,12 +2463,12 @@ private theorem checkQuadLeafNat3_sound {E : Type*} [NormedAddCommGroup E] [Norm
               have h1 : v - v ^ 2 / (2 * (k : ℝ)) + d ^ 2 / (4 * (k : ℝ)) ≤
                   (v1 : ℝ) / (S : ℝ) + ((d1 : ℝ) / (S : ℝ)) ^ 2 / 12 := by linarith
               refine h1.trans (le_of_eq ?_)
-              push_cast; field_simp [hS_pos.ne'] <;> ring
+              push_cast; field_simp [hS_pos.ne']; ring
             have hhm_le : u + (k : ℝ) * (1 - ‖m‖ / ρ) + (p2 : ℝ) / (S : ℝ) ≤
                 (hmHi : ℝ) / (S : ℝ) := by
               have hgap_eq : (k : ℝ) * (1 - ‖m‖ / ρ) =
                   ((k : ℝ) * (1 - (‖m‖ / ρ) ^ 2)) / (1 + ‖m‖ / ρ) := by
-                field_simp [(show 0 < 1 + ‖m‖ / ρ by positivity).ne'] <;> ring
+                field_simp [(show 0 < 1 + ‖m‖ / ρ by positivity).ne']; ring
               have hstep : (k : ℝ) * (1 - ‖m‖ / ρ) ≤
                   (ceilDivNat (S * numHm) (S + p1) : ℝ) / (S : ℝ) := by
                 apply le_ceilDivNat_div_scale (Nat.succ_le_of_lt (by positivity))
@@ -2479,7 +2479,7 @@ private theorem checkQuadLeafNat3_sound {E : Type*} [NormedAddCommGroup E] [Norm
                         (div_le_div_of_nonneg_left (by positivity) (by positivity) (by linarith))
                   _ = ((S * numHm : ℕ) : ℝ) / (((S + p1 : ℕ) : ℝ) * (S : ℝ)) := by
                       push_cast
-                      field_simp [hS_pos.ne', (show (S : ℝ) + (p1 : ℝ) ≠ 0 by positivity)] <;> ring
+                      field_simp [hS_pos.ne', (show (S : ℝ) + (p1 : ℝ) ≠ 0 by positivity)]
               have hhm_split : (hmHi : ℝ) / (S : ℝ) =
                   (u1 : ℝ) / (S : ℝ) + (ceilDivNat (S * numHm) (S + p1) : ℝ) / (S : ℝ) +
                     (p2 : ℝ) / (S : ℝ) := by
@@ -2509,7 +2509,7 @@ private theorem checkQuadLeafNat3_sound {E : Type*} [NormedAddCommGroup E] [Norm
                         (((4 * p2 : ℕ) : ℝ) * (S : ℝ)) := by
                       push_cast
                       have hp2_ne : (p2 : ℝ) ≠ 0 := by exact_mod_cast (by omega : p2 ≠ 0)
-                      field_simp [hS_pos.ne', hp2_ne] <;> ring
+                      field_simp [hS_pos.ne', hp2_ne]
               have hmOp_split : (mOpHi : ℝ) / (S : ℝ) =
                   (ceilDivNat (4 * hmHi * hmHi + d1 * d1) (4 * p2) : ℝ) / (S : ℝ) +
                     (hmHi : ℝ) / (S : ℝ) := by
@@ -2525,7 +2525,7 @@ private theorem checkQuadLeafNat3_sound {E : Type*} [NormedAddCommGroup E] [Norm
               have hrew : 2 * ((mOpHi : ℝ) / (S : ℝ)) -
                   ((d1 : ℝ) / (S : ℝ)) * ((p3 : ℝ) / (S : ℝ)) =
                   (2 * (S : ℝ) * (mOpHi : ℝ) - (d1 : ℝ) * (p3 : ℝ)) / ((S : ℝ) ^ 2) := by
-                field_simp [hS_pos.ne'] <;> ring
+                field_simp [hS_pos.ne']
               rw [hrew]
               have hnum_nn : (0 : ℝ) ≤ 2 * (S : ℝ) * (mOpHi : ℝ) - (d1 : ℝ) * (p3 : ℝ) := by linarith
               exact div_nonneg hnum_nn (by positivity)
@@ -2536,14 +2536,14 @@ private theorem checkQuadLeafNat3_sound {E : Type*} [NormedAddCommGroup E] [Norm
                 (subHi : ℝ) / (S : ℝ) := by
               apply le_ceilDivNat_div_scale (Nat.succ_le_of_lt (by positivity))
               refine le_of_eq ?_
-              push_cast [Nat.cast_sub hd0p3_le]; field_simp [hS_pos.ne'] <;> ring
+              push_cast [Nat.cast_sub hd0p3_le]; field_simp [hS_pos.ne']; ring
             have hrem_le_r : (remLo : ℝ) / (S : ℝ) +
                 ((qfNat : ℝ) / (S : ℝ)) *
                   ((mOpHi : ℝ) / (S : ℝ) - ((d0 : ℝ) / (S : ℝ)) * ((p3 : ℝ) / (S : ℝ)) / 2) ≤
                 4 := by
               have hrem_eq : (remLo : ℝ) / (S : ℝ) = 4 - (subHi : ℝ) / (S : ℝ) := by
                 dsimp [remLo]; push_cast [Nat.cast_sub hsub_ineq]
-                field_simp [hS_pos.ne'] <;> ring
+                field_simp [hS_pos.ne']
               linarith
             clear_value subHi remLo
             have hcs_r : ((((yaHi : ℝ) / (S : ℝ)) ^ 2 + ((ycHi : ℝ) / (S : ℝ)) ^ 2) / 2) *
@@ -2560,7 +2560,7 @@ private theorem checkQuadLeafNat3_sound {E : Type*} [NormedAddCommGroup E] [Norm
                     ((yaHi : ℝ) * (yaHi : ℝ) + (ycHi : ℝ) * (ycHi : ℝ)) *
                       ((S : ℝ) * (S : ℝ) + (p3 : ℝ) * (p3 : ℝ))) /
                     (2 * (S : ℝ) ^ 4) := by
-                field_simp [hS_pos.ne'] <;> ring
+                field_simp [hS_pos.ne']
               rw [hrew]
               have hnum_nn : (0 : ℝ) ≤ 2 * (S : ℝ) * (S : ℝ) * (remLo : ℝ) * (remLo : ℝ) -
                   ((yaHi : ℝ) * (yaHi : ℝ) + (ycHi : ℝ) * (ycHi : ℝ)) *
