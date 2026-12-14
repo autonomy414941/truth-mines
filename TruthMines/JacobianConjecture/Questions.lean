@@ -22,6 +22,8 @@ import TruthMines.JacobianConjecture.CaseOneLeftInversesA
 import TruthMines.JacobianConjecture.CaseOneLeftInversesB
 import TruthMines.JacobianConjecture.CaseOneNullstellensatzCertificates
 import TruthMines.JacobianConjecture.CaseOneExclusion
+import TruthMines.JacobianConjecture.SectionFiveExclusion
+import TruthMines.JacobianConjecture.CaseNineTwentySevenExclusion
 
 /-!
 # Frontier Questions for `[GGV1]` Central Algebra and the `(72, 108)` Planar Jacobian Conjecture
@@ -67,6 +69,12 @@ remained open in the external machine-checked literature as of McCrary (2026-11-
   cases `(a)`, `(b)`, and `(c)`) assuming only the `φ₃`-forced right-edge corners `p_{8, 14} ≠ 0`
   and `p_{8, 16} ≠ 0` (without the unforced `(0, 0), (0, 8), (0, 12)` vertex assumptions of
   `NewtonNFc`);
+- `PlanarJacobianDegree72And108TwoCornerCase927And924Exclusion` (settled): unconditional two-corner
+  elimination of the second `(72, 108)` root-corner family `Case (9, 27)` (`(m, n) = (2, 3)`, GGHV
+  Proposition 4.1, Theorem 5.1, and Corollary 5.7) and all three subcases of `Case (9, 24)` at
+  `(66, 99)` (GGHV Proposition 4.2), together with polynomial-Laurent face-endpoint determination
+  (`k = 1`, `en(P₁) = (2, 1)`, `en(Q₁) = (-1, 0)`, `(ρ, σ) = (-3, 8)`) and unconditional exclusion
+  of pre-inversion and pre-`φ₃` `(9, 27)` Laurent Keller pairs in `L^{(1)} = K[x^{±1}, y]`;
 - `PlanarJacobianConjectureDegree72And108Unconditional` (open): full unconditional planar Jacobian
   Conjecture at total-degree pair `(72, 108)`.
 -/
@@ -245,6 +253,94 @@ def PlanarJacobianDegree72And108TwoCornerCaseOneExclusion : Prop :=
 theorem planarJacobianDegree72And108TwoCornerCaseOneExclusion_proved :
     PlanarJacobianDegree72And108TwoCornerCaseOneExclusion :=
   fun _ _ _ => not_exists_caseOne_twoCorner_jacobian_counterexample
+
+/-- **Unconditional two-corner exclusion of the second `(72, 108)` root-corner family `Case (9, 27)`
+(`(m, n) = (2, 3)`, GGHV Proposition 4.1, Theorem 5.1, and Corollary 5.7) and all three subcases of
+`Case (9, 24)` at `(66, 99)` (GGHV Proposition 4.2)**
+(`arXiv:2204.14178`, Propositions 4.1–4.2, Theorem 5.1, and Corollary 5.7; discharging the
+conditional Phase 4 targets `thm51_conditional`, `cor52_conditional`, `prop41_conditional`,
+`prop42_conditional`, and the §5 9-equation derivation left open in McCrary,
+`doi:10.5281/zenodo.24646113`):
+over every characteristic-zero field `K`:
+1. no shifted pair `P, Q ∈ K[x, y]` supported in `inSectionFivePolygonP × inSectionFivePolygonQ`
+   with `coeffXY P 6 16 ≠ 0` and `coeffXY P 6 18 ≠ 0` satisfies `[P, Q] = c x + g_Y(y)` (`c ≠ 0`);
+2. no `Case (9, 27)` pair `P, Q ∈ K[x, y]` supported in `inCase927PolygonP × inCase927PolygonQ`
+   (nor in any of the three `Case (9, 24)` subcase polygon pairs of Proposition 4.2) with
+   `coeffXY P 6 16 ≠ 0` and `coeffXY P 6 18 ≠ 0` satisfies `[P, Q] = κ x` (`κ ≠ 0`), proved purely
+   inside `K[x, y]` without passing to fractional Laurent rings `L^{(2)} = K[x^{±1/2}, y]`;
+3. for every Proposition 4.1 candidate `(a, b) ∈ {(21, 8), (13, 5), (5, 2)}`, primitive
+   `(ρ, σ) ∈ ℤ²` with `gcd(ρ, σ) = 1` and `0 < ρ + σ`, and `k ≥ 1` with
+   `{en(P₁), en(Q₁)} = {(-k, 0), (k + 1, 1)}`, shared-face orthogonality forces `k = 1`,
+   `en(P₁) = (2, 1)`, `en(Q₁) = (-1, 0)`, and `(ρ, σ) = (-3, 8)`, and no pre-inversion or pre-`φ₃`
+   `(9, 27)` Laurent Keller pair `[P₁, Q₁] = C κ` (`κ ≠ 0`) exists in `L^{(1)} = K[x^{±1}, y]`. -/
+@[open_question, search_keys "Jacobian conjecture" "degree 108" "72 108" "66 99" "2204.14178"
+  "Proposition 4.1" "Proposition 4.2" "Theorem 5.1" "Corollary 5.7" "Case 9 27"]
+def PlanarJacobianDegree72And108TwoCornerCase927And924Exclusion : Prop :=
+  ∀ (K : Type) [Field K] [CharZero K],
+    (¬ ∃ (P Q : MvPolynomial (Fin 2) K) (c : K) (g_Y : Polynomial K),
+      c ≠ 0 ∧
+      SupportedIn inSectionFivePolygonP P ∧
+      SupportedIn inSectionFivePolygonQ Q ∧
+      coeffXY P 6 16 ≠ 0 ∧
+      coeffXY P 6 18 ≠ 0 ∧
+      jacobianBracket P Q = MvPolynomial.C c * MvPolynomial.X 0 + liftY g_Y) ∧
+    (¬ ∃ (P Q : MvPolynomial (Fin 2) K) (κ : K),
+      κ ≠ 0 ∧
+      SupportedIn inCase927PolygonP P ∧
+      SupportedIn inCase927PolygonQ Q ∧
+      coeffXY P 6 16 ≠ 0 ∧
+      coeffXY P 6 18 ≠ 0 ∧
+      jacobianBracket P Q = MvPolynomial.C κ * MvPolynomial.X 0) ∧
+    ((¬ ∃ (P Q : MvPolynomial (Fin 2) K) (κ : K),
+        κ ≠ 0 ∧ SupportedIn inProp42Subcase1P P ∧ SupportedIn inProp42Subcase1Q Q ∧
+        coeffXY P 6 16 ≠ 0 ∧ coeffXY P 6 18 ≠ 0 ∧
+        jacobianBracket P Q = MvPolynomial.C κ * MvPolynomial.X 0) ∧
+     (¬ ∃ (P Q : MvPolynomial (Fin 2) K) (κ : K),
+        κ ≠ 0 ∧ SupportedIn inProp42Subcase2P P ∧ SupportedIn inProp42Subcase2Q Q ∧
+        coeffXY P 6 16 ≠ 0 ∧ coeffXY P 6 18 ≠ 0 ∧
+        jacobianBracket P Q = MvPolynomial.C κ * MvPolynomial.X 0) ∧
+     (¬ ∃ (P Q : MvPolynomial (Fin 2) K) (κ : K),
+        κ ≠ 0 ∧ SupportedIn inProp42Subcase3P P ∧ SupportedIn inProp42Subcase3Q Q ∧
+        coeffXY P 6 16 ≠ 0 ∧ coeffXY P 6 18 ≠ 0 ∧
+        jacobianBracket P Q = MvPolynomial.C κ * MvPolynomial.X 0)) ∧
+    (∀ (P₁ Q₁ : LaurentPolyY K) (ρ σ a b k : ℤ) (enP enQ : ℤ × ℤ),
+      Int.gcd ρ σ = 1 →
+      0 < ρ + σ →
+      ((a, b) = (21, 8) ∨ (a, b) = (13, 5) ∨ (a, b) = (5, 2)) →
+      1 ≤ k →
+      ((enP = (-k, 0) ∧ enQ = (k + 1, 1)) ∨ (enP = (k + 1, 1) ∧ enQ = (-k, 0))) →
+      IsFaceEndpoints ρ σ P₁ (2 * a, 2 * b) enP →
+      IsFaceEndpoints ρ σ Q₁ (3 * a, 3 * b) enQ →
+      k = 1 ∧ enP = (2, 1) ∧ enQ = (-1, 0) ∧ (ρ, σ) = (-3, 8)) ∧
+    (¬ ∃ (P₁ Q₁ : LaurentPolyY K) (κ : K),
+      κ ≠ 0 ∧
+      LaurentSupportedIn inPreInversion927P P₁ ∧
+      LaurentSupportedIn inPreInversion927Q Q₁ ∧
+      P₁.coeff (42, 16) ≠ 0 ∧
+      P₁.coeff (48, 18) ≠ 0 ∧
+      laurentBracket P₁ Q₁ = C κ) ∧
+    (¬ ∃ (P₂ Q₂ : LaurentPolyY K) (κ lamP α : K),
+      κ ≠ 0 ∧
+      lamP ≠ 0 ∧
+      α ≠ 0 ∧
+      laurentBracket P₂ Q₂ = C κ ∧
+      vWeight (-1) 3 P₂ = 6 ∧
+      leadForm (-1) 3 P₂ = C lamP * Y ^ 2 * (monom 3 1 1 - C α) ^ 16 ∧
+      LaurentSupportedIn inPreInversion927P (shearAut 3 α P₂) ∧
+      LaurentSupportedIn inPreInversion927Q (shearAut 3 α Q₂))
+
+theorem planarJacobianDegree72And108TwoCornerCase927And924Exclusion_proved :
+    PlanarJacobianDegree72And108TwoCornerCase927And924Exclusion := by
+  intro K _ _
+  refine ⟨not_exists_sectionFive_twoCorner_shifted_pair,
+    not_exists_case927_twoCorner_counterexample,
+    not_exists_case924_subcases_counterexample,
+    fun P₁ Q₁ ρ σ a b k enP enQ hgcd hsum hab hk hpair hendP hendQ => ?_,
+    not_exists_preInversion927_laurentKeller_pair,
+    not_exists_preShear927_laurentKeller_pair⟩
+  obtain ⟨hk1, henP, henQ, hρσ, _, _⟩ :=
+    prop41_laurent_face_endpoint_determination hgcd hsum hab hk hpair hendP hendQ
+  exact ⟨hk1, henP, henQ, hρσ⟩
 
 /-- **Full unconditional planar Jacobian Conjecture at total-degree pair `(72, 108)`**
 (Keller 1939; Guccione–Guccione–Horruitiner–Valqui, `arXiv:2204.14178`): over any field `K` of

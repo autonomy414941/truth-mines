@@ -599,10 +599,11 @@ theorem coeffXY_scaleY {R : Type*} [CommRing R] (α : R) (P : MvPolynomial (Fin 
       rw [hj]
     · ring
   | add A B ihA ihB =>
-    change (scaleY α (A + B)).coeff (xyExp i j) = _
-    rw [map_add, MvPolynomial.coeff_add]
-    change coeffXY (scaleY α A) i j + coeffXY (scaleY α B) i j = _
-    rw [ihA, ihB]
+    have hL : coeffXY (scaleY α (A + B)) i j =
+        coeffXY (scaleY α A) i j + coeffXY (scaleY α B) i j := by
+      unfold coeffXY; rw [map_add]; rfl
+    have hR : coeffXY (A + B) i j = coeffXY A i j + coeffXY B i j := rfl
+    rw [hL, hR, ihA, ihB]
     ring
 
 theorem scaleY_liftY {R : Type*} [CommRing R] (α : R) (g : Polynomial R) :
@@ -797,8 +798,7 @@ theorem sectionFive_rightEdge_normalization {P Q : MvPolynomial (Fin 2) K}
     exact ⟨fun h h0 => h (by rw [h0, mul_zero]), fun h => mul_ne_zero hmul_ne h⟩
   · ext j
     rw [coeff_coeff_toPolyX, coeffXY_C_mul_scaleY, ← coeff_coeff_toPolyX, hP6_eq]
-    dsimp only [u] at hu_fac
-    rw [hu_fac]
+    dsimp only [u]; rw [hu_fac]
     have hexp1 : Polynomial.X ^ 16 * (Polynomial.C u₂ * (Polynomial.X + Polynomial.C α) ^ 2) =
         Polynomial.C u₂ * Polynomial.X ^ 18 + Polynomial.C (2 * u₂ * α) * Polynomial.X ^ 17 +
           Polynomial.C (u₂ * α ^ 2) * Polynomial.X ^ 16 := by
@@ -808,17 +808,17 @@ theorem sectionFive_rightEdge_normalization {P Q : MvPolynomial (Fin 2) K}
       unfold polyC3; simp only [Polynomial.C_ofNat]; ring
     rw [hexp1, hexp2]
     simp only [Polynomial.coeff_add, Polynomial.coeff_C_mul, Polynomial.coeff_X_pow]
-    by_cases h18 : 18 = j
+    have hu₂ : u₂ ≠ 0 := h618
+    by_cases h18 : j = 18
     · subst h18; dsimp only [M_P]; simp; field_simp
-    · by_cases h17 : 17 = j
-      · subst h17; dsimp only [M_P]; simp; field_simp; ring
-      · by_cases h16 : 16 = j
-        · subst h16; dsimp only [M_P]; simp; field_simp; ring
-        · simp [h18, h17, h16]
+    · by_cases h17 : j = 17
+      · subst h17; dsimp only [M_P]; simp; field_simp
+      · by_cases h16 : j = 16
+        · subst h16; dsimp only [M_P]; simp; field_simp
+        · simp only [h18, h17, h16, ↓reduceIte, add_zero, mul_zero]
   · ext j
     rw [coeff_coeff_toPolyX, coeffXY_C_mul_scaleY, ← coeff_coeff_toPolyX, hQ9_eq]
-    dsimp only [v] at hv_fac
-    rw [hv_fac]
+    dsimp only [v]; rw [hv_fac]
     have hexp1 : Polynomial.X ^ 24 * (Polynomial.C v₃ * (Polynomial.X + Polynomial.C α) ^ 3) =
         Polynomial.C v₃ * Polynomial.X ^ 27 + Polynomial.C (3 * v₃ * α) * Polynomial.X ^ 26 +
           Polynomial.C (3 * v₃ * α ^ 2) * Polynomial.X ^ 25 +
@@ -830,17 +830,16 @@ theorem sectionFive_rightEdge_normalization {P Q : MvPolynomial (Fin 2) K}
       unfold polyC3; simp only [Polynomial.C_ofNat]; ring
     rw [hexp1, hexp2]
     simp only [Polynomial.coeff_add, Polynomial.coeff_C_mul, Polynomial.coeff_X_pow]
-    by_cases h27 : 27 = j
+    by_cases h27 : j = 27
     · subst h27; dsimp only [M_Q]; simp; field_simp
-    · by_cases h26 : 26 = j
-      · subst h26; dsimp only [M_Q]; simp; field_simp; ring
-      · by_cases h25 : 25 = j
-        · subst h25; dsimp only [M_Q]; simp; field_simp; ring
-        · by_cases h24 : 24 = j
-          · subst h24; dsimp only [M_Q]; simp; field_simp; ring
-          · simp [h27, h26, h25, h24]
-  · dsimp only
-    rw [jacobianBracket_C_mul_scaleY, hBr, (scaleY α).map_add, (scaleY α).map_mul,
+    · by_cases h26 : j = 26
+      · subst h26; dsimp only [M_Q]; simp; field_simp
+      · by_cases h25 : j = 25
+        · subst h25; dsimp only [M_Q]; simp; field_simp
+        · by_cases h24 : j = 24
+          · subst h24; dsimp only [M_Q]; simp; field_simp
+          · simp only [h27, h26, h25, h24, ↓reduceIte, add_zero, mul_zero]
+  · rw [jacobianBracket_C_mul_scaleY, hBr, (scaleY α).map_add, (scaleY α).map_mul,
       scaleY_C, scaleY_X_zero, scaleY_liftY, mul_add]
     dsimp only [cn, gn]
     rw [← mul_assoc, ← MvPolynomial.C_mul, liftY.map_mul, liftY_C]
@@ -949,7 +948,7 @@ theorem sectionFive_delta_cascade {Pn Qn : MvPolynomial (Fin 2) K}
       ∀ n, 10 < n →
         (toPolyX (2 * Q' * (MvPolynomial.C cn * MvPolynomial.X 0 + liftY gn))).coeff n = 0 := by
     intro Q' hQ' n hn
-    rw [map_mul, map_mul, map_ofNat]
+    rw [toPolyX.map_mul, toPolyX.map_mul, map_ofNat toPolyX]
     have h1 : ∀ i, 9 < i → (2 * toPolyX Q').coeff i = 0 := by
       intro i hi; rw [h2coeff, hQ' i hi, mul_zero]
     have h2 : ∀ j, 1 < j →
@@ -1017,7 +1016,8 @@ theorem sectionFive_delta_cascade {Pn Qn : MvPolynomial (Fin 2) K}
     ring
   have hH₁_14 : ∀ k, 14 < k → (toPolyX H₁).coeff k = 0 := by
     intro k hk
-    rw [hH₁_id, map_add, map_sub, map_mul, map_mul, toPolyX_C, toPolyX_C, map_mul, map_pow,
+    rw [hH₁_id, toPolyX.map_add, toPolyX.map_sub, toPolyX.map_mul, toPolyX.map_mul,
+      toPolyX.map_mul, toPolyX_C, toPolyX_C, toPolyX.map_pow,
       Polynomial.coeff_add, Polynomial.coeff_sub, Polynomial.coeff_C_mul, Polynomial.coeff_C_mul]
     have hp2_k : (pX ^ 2).coeff k = 0 := hp2_hi k (by omega)
     change (toPolyX H₀).coeff k - Polynomial.C (2 * α_2) * (pX * qX).coeff k +
@@ -1072,8 +1072,9 @@ theorem sectionFive_delta_cascade {Pn Qn : MvPolynomial (Fin 2) K}
     ring
   have hH₂_11 : ∀ k, 11 < k → (toPolyX H₂).coeff k = 0 := by
     intro k hk
-    rw [hH₂_id, map_sub, map_sub, map_sub, map_mul, map_mul, toPolyX_C, toPolyX_C, toPolyX_C,
-      map_pow, Polynomial.coeff_sub, Polynomial.coeff_sub, Polynomial.coeff_sub,
+    rw [hH₂_id, toPolyX.map_sub, toPolyX.map_sub, toPolyX.map_sub,
+      toPolyX.map_mul, toPolyX.map_mul, toPolyX_C, toPolyX_C, toPolyX_C,
+      toPolyX.map_pow, Polynomial.coeff_sub, Polynomial.coeff_sub, Polynomial.coeff_sub,
       Polynomial.coeff_C_mul, Polynomial.coeff_C_mul, Polynomial.coeff_C]
     have hk0 : k ≠ 0 := by omega
     simp only [hk0, ↓reduceIte, sub_zero, hPn_hi k (by omega), mul_zero]
@@ -1124,7 +1125,7 @@ theorem sectionFive_delta_cascade {Pn Qn : MvPolynomial (Fin 2) K}
     ring
   have hH₃_8 : ∀ k, 8 < k → (toPolyX H₃).coeff k = 0 := by
     intro k hk
-    rw [hH₃_id, map_add, map_sub, map_mul, toPolyX_C, toPolyX_C,
+    rw [hH₃_id, toPolyX.map_add, toPolyX.map_sub, toPolyX.map_mul, toPolyX_C, toPolyX_C,
       Polynomial.coeff_add, Polynomial.coeff_sub, Polynomial.coeff_C_mul, Polynomial.coeff_C]
     have hk0 : k ≠ 0 := by omega
     simp only [hk0, ↓reduceIte, add_zero]
@@ -1265,21 +1266,25 @@ theorem sectionFive_delta_cascade {Pn Qn : MvPolynomial (Fin 2) K}
     have hRHS10 :
         (toPolyX (2 * Q₂ * (MvPolynomial.C cn * MvPolynomial.X 0 + liftY gn))).coeff 10 =
         Polynomial.C (2 * cn) * (polyC3 K) ^ 3 := by
-      rw [map_mul, map_mul, map_ofNat]
+      rw [toPolyX.map_mul, toPolyX.map_mul, map_ofNat toPolyX]
       have h1 : ∀ i, 9 < i → (2 * toPolyX Q₂).coeff i = 0 := by
         intro i hi; rw [h2coeff, hQ₂_hi i hi, mul_zero]
       have h2 : ∀ j, 1 < j →
           (toPolyX (MvPolynomial.C cn * MvPolynomial.X 0 + liftY gn)).coeff j = 0 := by
         intro j hj
-        rw [map_add, map_mul, toPolyX_C, toPolyX_X_zero, toPolyX_liftY,
+        rw [toPolyX.map_add, toPolyX.map_mul, toPolyX_C, toPolyX_X_zero, toPolyX_liftY,
           Polynomial.coeff_add, Polynomial.coeff_C_mul, Polynomial.coeff_X, Polynomial.coeff_C]
         have h1j : 1 ≠ j := by omega
         have hj0 : j ≠ 0 := by omega
         simp [h1j, hj0]
-      rw [show (10 : ℕ) = 9 + 1 from rfl, coeff_top_mul h1 h2, h2coeff, hQ₂_9,
-        map_add, map_mul, toPolyX_C, toPolyX_X_zero, toPolyX_liftY,
+      change ((2 * toPolyX Q₂) *
+          toPolyX (MvPolynomial.C cn * MvPolynomial.X 0 + liftY gn)).coeff (9 + 1) =
+        Polynomial.C (2 * cn) * (polyC3 K) ^ 3
+      rw [coeff_top_mul h1 h2, h2coeff, hQ₂_9,
+        toPolyX.map_add, toPolyX.map_mul, toPolyX_C, toPolyX_X_zero, toPolyX_liftY,
         Polynomial.coeff_add, Polynomial.coeff_C_mul, Polynomial.coeff_X, Polynomial.coeff_C]
-      simp only [↓reduceIte, mul_one, one_ne_zero, add_zero, Polynomial.C_mul, Polynomial.C_ofNat]
+      simp only [↓reduceIte, mul_one, one_ne_zero, add_zero]
+      rw [Polynomial.C_mul, Polynomial.C_ofNat]
       ring
     rw [hBrΔ, hRHS10, hP₁_6] at htop10
     have hdiff_ode :
@@ -1298,9 +1303,10 @@ theorem sectionFive_delta_cascade {Pn Qn : MvPolynomial (Fin 2) K}
             6 * (polyC3 K) ^ 2 * ((toPolyX Δ).coeff 5).derivative -
               10 * polyC3 K * (polyC3 K).derivative * (toPolyX Δ).coeff 5 =
             Polynomial.C (2 * cn) * (polyC3 K) ^ 3 := by
-          rw [Polynomial.derivative_pow] at htop10
+          rw [Polynomial.derivative_pow, Polynomial.C_mul, Polynomial.C_ofNat] at htop10
           norm_num at htop10
           simp only [Polynomial.C_ofNat] at htop10
+          rw [Polynomial.C_mul, Polynomial.C_ofNat]
           linear_combination -htop10
         simp only [Polynomial.C_mul, Polynomial.C_ofNat] at hhtop ⊢
         linear_combination hhtop - 2 * polyC3 K * hf1
@@ -1366,7 +1372,7 @@ noncomputable def revPoly {S : Type*} [CommRing S] (n : ℕ) (U : Polynomial S) 
 theorem coeff_revPoly {S : Type*} [CommRing S] (n : ℕ) (U : Polynomial S) (j : ℕ) :
     (revPoly n U).coeff j = if j ≤ n then U.coeff (n - j) else 0 := by
   unfold revPoly
-  rw [Polynomial.finset_sum_coeff]
+  rw [Polynomial.finsetSum_coeff]
   by_cases hj : j ≤ n
   · rw [Finset.sum_eq_single_of_mem j (Finset.mem_range.mpr (by omega))]
     · simp [hj]
@@ -1542,7 +1548,7 @@ noncomputable def dBar {K : Type*} [Field K] (pBar : Polynomial (Polynomial K)) 
 theorem coeff_dBar {K : Type*} [Field K] (pBar : Polynomial (Polynomial K)) (j : ℕ) :
     (dBar pBar).coeff j = if j < 14 then dSeq pBar j else 0 := by
   unfold dBar
-  rw [Polynomial.finset_sum_coeff]
+  rw [Polynomial.finsetSum_coeff]
   by_cases hj : j < 14
   · rw [Finset.sum_eq_single_of_mem j (Finset.mem_range.mpr hj)]
     · simp [hj]
@@ -1603,7 +1609,8 @@ theorem mod14_dBar_sq {K : Type*} [Field K] [CharZero K] {pBar : Polynomial (Pol
         have h1 : p.1 < 14 := by omega
         have h2 : p.2 < 14 := by omega
         have hp2_eq : p.2 = n + 1 - p.1 := by omega
-        simp only [h1, h2, ↓reduceIte, hp2_eq]
+        simp only [h1, h2, ↓reduceIte]
+        rw [hp2_eq]
     rw [hmid, coeff_dBar, coeff_dBar]
     have h0_lt : 0 < 14 := by omega
     simp only [h0_lt, hj, ↓reduceIte, dSeq_zero, one_mul, mul_one, dSeq_succ]
@@ -1700,7 +1707,7 @@ private theorem principal_of_truncated_D {S : Type*} [CommRing S]
     have hr := hD3_10; rw [hD3_eval 10] at hr
     simp only [Finset.sum_range_succ, Finset.sum_range_zero, zero_add, Nat.reduceSub,
       hD2_0, hD2_1, hDsq_2, hDsq_3, hDsq_4, hDsq_5, hDsq_6, h7, h8, h9, h10, hD0, hD1] at hr
-    linear_combination hr
+    linear_combination hr + eqD4 + D.coeff 2 * eqD2 + D.coeff 3 * eqD1
   have eqQ2 : 3 * D.coeff 3 * (D.coeff 4) ^ 2 + 3 * (D.coeff 3) ^ 2 * D.coeff 5 +
       6 * D.coeff 2 * D.coeff 4 * D.coeff 5 + 6 * D.coeff 3 * D.coeff 2 * D.coeff 6 +
       6 * D.coeff 5 * D.coeff 6 + 3 * (D.coeff 2) ^ 2 * D.coeff 7 + 6 * D.coeff 4 * D.coeff 7 +
@@ -1708,7 +1715,7 @@ private theorem principal_of_truncated_D {S : Type*} [CommRing S]
     have hr := hD3_11; rw [hD3_eval 11] at hr
     simp only [Finset.sum_range_succ, Finset.sum_range_zero, zero_add, Nat.reduceSub,
       hD2_0, hD2_1, hDsq_2, hDsq_3, hDsq_4, hDsq_5, hDsq_6, h7, h8, h9, h10, h11, hD0, hD1] at hr
-    linear_combination hr
+    linear_combination hr + eqD5 + D.coeff 2 * eqD3 + D.coeff 3 * eqD2 + D.coeff 4 * eqD1
   have eqQ4 : 3 * D.coeff 13 + 3 * (D.coeff 4) ^ 2 * D.coeff 5 +
       3 * D.coeff 3 * (D.coeff 5) ^ 2 + 6 * D.coeff 3 * D.coeff 4 * D.coeff 6 +
       6 * D.coeff 2 * D.coeff 5 * D.coeff 6 + 3 * (D.coeff 3) ^ 2 * D.coeff 7 +
@@ -1720,7 +1727,8 @@ private theorem principal_of_truncated_D {S : Type*} [CommRing S]
     simp only [Finset.sum_range_succ, Finset.sum_range_zero, zero_add, Nat.reduceSub,
       hD2_0, hD2_1, hDsq_2, hDsq_3, hDsq_4, hDsq_5, hDsq_6, h7, h8, h9, h10, h11, h12, h13,
       hD0, hD1] at hr
-    linear_combination hr
+    linear_combination hr + eqD7 + D.coeff 2 * eqD5 + D.coeff 3 * eqD4 +
+      D.coeff 4 * eqD3 + D.coeff 5 * eqD2 + D.coeff 6 * eqD1
   exact sectionFive_principal_elimination eqD1 eqD2 eqD3 eqD4 eqD5 eqD7 eqQ1 eqQ2 eqQ4
 
 /-- **Unconditional finite-polynomial derivation of the 9 equations and principal identity**:
@@ -1778,9 +1786,12 @@ theorem sectionFive_nine_equations {K : Type*} [Field K] [CharZero K]
     | add A B ihA ihB =>
       rw [map_add, Polynomial.coeff_add, Polynomial.coeff_add, ihA, ihB, mul_add]
     | monomial m r =>
-      dsimp only [scaleHom]
-      rw [← Polynomial.C_mul_X_pow_eq_monomial, map_mul, map_pow,
-        Polynomial.eval₂_C, Polynomial.eval₂_X, mul_pow, ← Polynomial.C_pow]
+      have hscC : ∀ s : R, scaleHom (Polynomial.C s) = Polynomial.C s := fun s => by
+        dsimp only [scaleHom]; simp
+      have hscX : scaleHom Polynomial.X = Polynomial.C (C3 ^ 2) * Polynomial.X := by
+        dsimp only [scaleHom]; simp
+      rw [← Polynomial.C_mul_X_pow_eq_monomial, scaleHom.map_mul, scaleHom.map_pow,
+        hscC, hscX, mul_pow, ← Polynomial.C_pow]
       have hc : Polynomial.C r * (Polynomial.C ((C3 ^ 2) ^ m) * Polynomial.X ^ m) =
           Polynomial.C (((C3 ^ 2) ^ m) * r) * Polynomial.X ^ m := by
         rw [Polynomial.C_mul]; ring
@@ -1798,70 +1809,87 @@ theorem sectionFive_nine_equations {K : Type*} [Field K] [CharZero K]
     refine Polynomial.ext fun k => ?_
     rw [hscale_coeff, Polynomial.coeff_C_mul]
     dsimp only [hatP]
-    rw [Polynomial.coeff_add, Polynomial.coeff_X_pow, Polynomial.finset_sum_coeff]
+    rw [Polynomial.coeff_add, Polynomial.coeff_X_pow, Polynomial.finsetSum_coeff]
     by_cases hk6 : k < 6
     · have hne6 : ¬ (k = 6) := by omega
-      rw [if_neg hne6, zero_add, Finset.sum_eq_single_of_mem k (Finset.mem_range.mpr hk6)]
-      · rw [Polynomial.coeff_C_mul, Polynomial.coeff_X_pow, if_pos rfl, mul_one, ← mul_assoc,
-          ← pow_add, show 2 * k + (10 - 2 * k) = 10 by omega]
+      simp only [hne6, ↓reduceIte, zero_add]
+      rw [Finset.sum_eq_single_of_mem k (Finset.mem_range.mpr hk6)]
+      · rw [Polynomial.coeff_C_mul, Polynomial.coeff_X_pow]
+        simp only [↓reduceIte, mul_one, ← mul_assoc, ← pow_add,
+          show 2 * k + (10 - 2 * k) = 10 by omega]
       · intro b _ hne
-        rw [Polynomial.coeff_C_mul, Polynomial.coeff_X_pow, if_neg hne.symm, mul_zero]
+        rw [Polynomial.coeff_C_mul, Polynomial.coeff_X_pow]
+        have hkb : ¬ (k = b) := hne.symm
+        simp only [hkb, ↓reduceIte, mul_zero]
     · rw [Finset.sum_eq_zero fun b hb => by
-          have : k ≠ b := by have := Finset.mem_range.mp hb; omega
-          rw [Polynomial.coeff_C_mul, Polynomial.coeff_X_pow, if_neg this, mul_zero],
+          have hkb : ¬ (k = b) := by have := Finset.mem_range.mp hb; omega
+          rw [Polynomial.coeff_C_mul, Polynomial.coeff_X_pow]
+          simp only [hkb, ↓reduceIte, mul_zero],
         add_zero]
       by_cases heq6 : k = 6
       · subst heq6
-        rw [if_pos rfl, mul_one]
+        simp only [↓reduceIte, mul_one]
         change C3 ^ 12 = C3 ^ 10 * (toPolyX P₁).coeff 6
         rw [hP₁_6]; ring
-      · rw [if_neg heq6, mul_zero, hP₁_hi k (by omega), mul_zero]
+      · simp only [heq6, ↓reduceIte, mul_zero]
+        change 0 = C3 ^ 10 * (toPolyX P₁).coeff k
+        rw [hP₁_hi k (by omega), mul_zero]
   have hscale_Q : scaleHom hatQ = Polynomial.C (C3 ^ 15) * qX := by
     refine Polynomial.ext fun k => ?_
     rw [hscale_coeff, Polynomial.coeff_C_mul]
     dsimp only [hatQ]
     rw [Polynomial.coeff_add, Polynomial.coeff_add, Polynomial.coeff_X_pow,
-      Polynomial.coeff_C_mul, Polynomial.coeff_X_pow, Polynomial.finset_sum_coeff]
+      Polynomial.coeff_C_mul, Polynomial.coeff_X_pow, Polynomial.finsetSum_coeff]
     by_cases hk8 : k < 8
     · have hne9 : ¬ (k = 9) := by omega
       have hne8 : ¬ (k = 8) := by omega
-      rw [if_neg hne9, if_neg hne8, mul_zero, add_zero, zero_add,
-        Finset.sum_eq_single_of_mem k (Finset.mem_range.mpr hk8)]
-      · rw [Polynomial.coeff_C_mul, Polynomial.coeff_X_pow, if_pos rfl, mul_one, ← mul_assoc,
-          ← pow_add, show 2 * k + (15 - 2 * k) = 15 by omega]
+      simp only [hne9, hne8, ↓reduceIte, mul_zero, add_zero, zero_add]
+      rw [Finset.sum_eq_single_of_mem k (Finset.mem_range.mpr hk8)]
+      · rw [Polynomial.coeff_C_mul, Polynomial.coeff_X_pow]
+        simp only [↓reduceIte, mul_one, ← mul_assoc, ← pow_add,
+          show 2 * k + (15 - 2 * k) = 15 by omega]
       · intro b _ hne
-        rw [Polynomial.coeff_C_mul, Polynomial.coeff_X_pow, if_neg hne.symm, mul_zero]
+        rw [Polynomial.coeff_C_mul, Polynomial.coeff_X_pow]
+        have hkb : ¬ (k = b) := hne.symm
+        simp only [hkb, ↓reduceIte, mul_zero]
     · rw [Finset.sum_eq_zero fun b hb => by
-          have : k ≠ b := by have := Finset.mem_range.mp hb; omega
-          rw [Polynomial.coeff_C_mul, Polynomial.coeff_X_pow, if_neg this, mul_zero],
+          have hkb : ¬ (k = b) := by have := Finset.mem_range.mp hb; omega
+          rw [Polynomial.coeff_C_mul, Polynomial.coeff_X_pow]
+          simp only [hkb, ↓reduceIte, mul_zero],
         add_zero]
       by_cases heq8 : k = 8
       · subst heq8
         have h89 : ¬ (8 = 9) := by decide
-        rw [if_neg h89, if_pos rfl, zero_add, mul_one]
+        simp only [h89, ↓reduceIte, zero_add, mul_one]
         change C3 ^ 16 * (Polynomial.C (3 / 2 : K) * pX.coeff 5) = C3 ^ 15 * (toPolyX Q₂).coeff 8
         rw [hQ₂_8]; ring
       · by_cases heq9 : k = 9
         · subst heq9
           have h98 : ¬ (9 = 8) := by decide
-          rw [if_pos rfl, if_neg h98, mul_zero, add_zero, mul_one]
+          simp only [h98, ↓reduceIte, mul_zero, add_zero, mul_one]
           change C3 ^ 18 = C3 ^ 15 * (toPolyX Q₂).coeff 9
           rw [hQ₂_9]; ring
-        · rw [if_neg heq9, if_neg heq8, mul_zero, add_zero, mul_zero, hQ₂_hi k (by omega), mul_zero]
+        · simp only [heq9, heq8, ↓reduceIte, mul_zero, add_zero]
+          change 0 = C3 ^ 15 * (toPolyX Q₂).coeff k
+          rw [hQ₂_hi k (by omega), mul_zero]
   have hscale_Δ : scaleHom hatΔ = Polynomial.C (C3 ^ 30) * dX := by
     refine Polynomial.ext fun k => ?_
     rw [hscale_coeff, Polynomial.coeff_C_mul]
     dsimp only [hatΔ]
-    rw [Polynomial.finset_sum_coeff]
+    rw [Polynomial.finsetSum_coeff]
     by_cases hk6 : k < 6
     · rw [Finset.sum_eq_single_of_mem k (Finset.mem_range.mpr hk6)]
-      · rw [Polynomial.coeff_C_mul, Polynomial.coeff_X_pow, if_pos rfl, mul_one, ← mul_assoc,
-          ← pow_add, show 2 * k + (30 - 2 * k) = 30 by omega]
+      · rw [Polynomial.coeff_C_mul, Polynomial.coeff_X_pow]
+        simp only [↓reduceIte, mul_one, ← mul_assoc, ← pow_add,
+          show 2 * k + (30 - 2 * k) = 30 by omega]
       · intro b _ hne
-        rw [Polynomial.coeff_C_mul, Polynomial.coeff_X_pow, if_neg hne.symm, mul_zero]
+        rw [Polynomial.coeff_C_mul, Polynomial.coeff_X_pow]
+        have hkb : ¬ (k = b) := hne.symm
+        simp only [hkb, ↓reduceIte, mul_zero]
     · rw [Finset.sum_eq_zero fun b hb => by
-          have : k ≠ b := by have := Finset.mem_range.mp hb; omega
-          rw [Polynomial.coeff_C_mul, Polynomial.coeff_X_pow, if_neg this, mul_zero],
+          have hkb : ¬ (k = b) := by have := Finset.mem_range.mp hb; omega
+          rw [Polynomial.coeff_C_mul, Polynomial.coeff_X_pow]
+          simp only [hkb, ↓reduceIte, mul_zero],
         mul_zero, hΔ_hi k (by omega), mul_zero]
   have hhat_id :
       hatQ ^ 2 - hatP ^ 3 - Polynomial.C (Polynomial.C (2 * lam) * C3 ^ 20) * hatP = hatΔ := by
@@ -1871,7 +1899,8 @@ theorem sectionFive_nine_equations {K : Type*} [Field K] [CharZero K]
     rw [map_sub, map_sub, map_pow, map_pow, map_mul, hscC, hscale_P, hscale_Q, hscale_Δ]
     have hdX_def : dX = qX ^ 2 - pX ^ 3 - Polynomial.C (Polynomial.C (2 * lam)) * pX := by
       dsimp only [dX, Δ, qX, pX]
-      rw [map_sub, map_sub, map_pow, map_pow, map_mul, toPolyX_C]
+      rw [toPolyX.map_sub, toPolyX.map_sub, toPolyX.map_pow, toPolyX.map_pow,
+        toPolyX.map_mul, toPolyX_C]
     rw [hdX_def]
     have h10 : C3 ^ 10 = (C3 ^ 5) ^ 2 := by rw [← pow_mul]
     have h15 : C3 ^ 15 = (C3 ^ 5) ^ 3 := by rw [← pow_mul]
@@ -1884,21 +1913,28 @@ theorem sectionFive_nine_equations {K : Type*} [Field K] [CharZero K]
   let q5 : R := Polynomial.C (1 / 6 : K) * pX.coeff 5
   let shiftHom : Polynomial R →+* Polynomial R :=
     Polynomial.eval₂RingHom Polynomial.C (Polynomial.X - Polynomial.C q5)
+  have hshC : ∀ r : R, shiftHom (Polynomial.C r) = Polynomial.C r := fun r => by
+    dsimp only [shiftHom]; simp
+  have hshX : shiftHom Polynomial.X = Polynomial.X - Polynomial.C q5 := by
+    dsimp only [shiftHom]; simp
+  have hsh_mon : ∀ (r : R) (i : ℕ),
+      shiftHom (Polynomial.C r * Polynomial.X ^ i) =
+        Polynomial.C r * (Polynomial.X - Polynomial.C q5) ^ i := fun r i => by
+    rw [shiftHom.map_mul, shiftHom.map_pow, hshC, hshX]
   let tildeP : Polynomial R := shiftHom hatP
   let tildeQ : Polynomial R := shiftHom hatQ
   let tildeΔ : Polynomial R := shiftHom hatΔ
   have htilde_id :
       tildeQ ^ 2 - tildeP ^ 3 -
         Polynomial.C (Polynomial.C (2 * lam) * C3 ^ 20) * tildeP = tildeΔ := by
-    have hshC : ∀ r : R, shiftHom (Polynomial.C r) = Polynomial.C r := fun r => by
-      dsimp only [shiftHom]; simp
     have := congrArg shiftHom hhat_id
     rwa [map_sub, map_sub, map_pow, map_pow, map_mul, hshC] at this
   have h6q5 : pX.coeff 5 = 6 * q5 := by
     dsimp only [q5]
     rw [← mul_assoc]
     have h6 : (6 : R) * Polynomial.C (1 / 6 : K) = 1 := by
-      rw [show (6 : R) = Polynomial.C (6 : K) by simp, ← Polynomial.C_mul]; norm_num
+      rw [show (6 : R) = Polynomial.C (6 : K) by rw [Polynomial.C_ofNat], ← Polynomial.C_mul]
+      norm_num
     rw [h6, one_mul]
   let p4 := pX.coeff 4
   let p3 := pX.coeff 3
@@ -1916,23 +1952,25 @@ theorem sectionFive_nine_equations {K : Type*} [Field K] [CharZero K]
           4 * (C3 ^ 2 * p4 * q5 ^ 3) + 24 * q5 ^ 5) * Polynomial.X +
         Polynomial.C (C3 ^ 10 * p0 - C3 ^ 8 * p1 * q5 + C3 ^ 6 * p2 * q5 ^ 2 -
           C3 ^ 4 * p3 * q5 ^ 3 + C3 ^ 2 * p4 * q5 ^ 4 - 5 * q5 ^ 6) := by
-    dsimp only [tildeP, hatP, shiftHom, p4, p3, p2, p1, p0]
+    dsimp only [tildeP, hatP, p4, p3, p2, p1, p0]
     simp only [Finset.sum_range_succ, Finset.sum_range_zero, zero_add,
-      Nat.reduceMul, Nat.reduceSub, pow_zero, one_mul, pow_one,
-      map_add, map_mul, map_pow, Polynomial.eval₂_C, Polynomial.eval₂_X]
+      Nat.reduceMul, Nat.reduceSub, pow_zero, mul_one, pow_one]
+    simp only [shiftHom.map_add, shiftHom.map_pow, shiftHom.map_mul, hshC, hshX]
     rw [h6q5]
-    simp only [Polynomial.C_add, Polynomial.C_sub, Polynomial.C_mul, Polynomial.C_pow,
-      Polynomial.C_ofNat]
+    simp only [map_add, map_sub, map_mul, map_pow, Polynomial.C_ofNat, Polynomial.C_1]
     ring
   have hpow_shift_hi : ∀ (m k : ℕ), m < k →
       ((Polynomial.X - Polynomial.C q5 : Polynomial R) ^ m).coeff k = 0 := by
     intro m k hmk
     refine Polynomial.coeff_eq_zero_of_natDegree_lt (lt_of_le_of_lt ?_ hmk)
-    refine le_trans (Polynomial.natDegree_pow_le) ?_
     have hdeg1 : (Polynomial.X - Polynomial.C q5 : Polynomial R).natDegree ≤ 1 := by
       refine le_trans (Polynomial.natDegree_sub_le _ _) ?_
       simp
-    omega
+    calc ((Polynomial.X - Polynomial.C q5 : Polynomial R) ^ m).natDegree
+        ≤ m * (Polynomial.X - Polynomial.C q5 : Polynomial R).natDegree :=
+          Polynomial.natDegree_pow_le
+      _ ≤ m * 1 := Nat.mul_le_mul_left m hdeg1
+      _ = m := Nat.mul_one m
   have hpow_shift_diag : ∀ (m : ℕ),
       ((Polynomial.X - Polynomial.C q5 : Polynomial R) ^ m).coeff m = 1 := by
     intro m
@@ -1954,51 +1992,49 @@ theorem sectionFive_nine_equations {K : Type*} [Field K] [CharZero K]
           rw [Polynomial.coeff_sub, Polynomial.coeff_X, Polynomial.coeff_C]
           have h1 : ¬ (1 = p.2) := by omega
           have h0 : ¬ (p.2 = 0) := by omega
-          simp [h1, h0]
+          simp only [h1, h0, ↓reduceIte, sub_self, mul_zero]
   have htildeP_hi : ∀ k, 6 < k → tildeP.coeff k = 0 := by
     intro k hk
     rw [htildeP_explicit]
     simp only [Polynomial.coeff_add, Polynomial.coeff_C_mul, Polynomial.coeff_X_pow,
       Polynomial.coeff_X, Polynomial.coeff_C]
-    have : ¬ (6 = k) := by omega
-    have : ¬ (4 = k) := by omega
-    have : ¬ (3 = k) := by omega
-    have : ¬ (2 = k) := by omega
-    have : ¬ (1 = k) := by omega
-    have : ¬ (k = 0) := by omega
-    simp [*]
+    have h6 : ¬ (k = 6) := by omega
+    have h4 : ¬ (k = 4) := by omega
+    have h3 : ¬ (k = 3) := by omega
+    have h2 : ¬ (k = 2) := by omega
+    have h1 : ¬ (1 = k) := by omega
+    have h0 : ¬ (k = 0) := by omega
+    simp only [h6, h4, h3, h2, h1, h0, ↓reduceIte, mul_zero, add_zero]
   have htildeQ_hi : ∀ k, 9 < k → tildeQ.coeff k = 0 := by
     intro k hk
-    dsimp only [tildeQ, hatQ, shiftHom]
-    simp only [map_add, map_mul, map_pow, map_sum, Polynomial.eval₂_C, Polynomial.eval₂_X,
-      Polynomial.coeff_add, Polynomial.coeff_C_mul, Polynomial.finset_sum_coeff]
-    rw [hpow_shift_hi 9 k hk, hpow_shift_hi 8 k (by omega), mul_zero, add_zero, zero_add]
+    dsimp only [tildeQ, hatQ]
+    rw [shiftHom.map_add, shiftHom.map_add, shiftHom.map_pow, hshX, hsh_mon, map_sum shiftHom,
+      Polynomial.coeff_add, Polynomial.coeff_add, Polynomial.coeff_C_mul, Polynomial.finsetSum_coeff,
+      hpow_shift_hi 9 k hk, hpow_shift_hi 8 k (by omega), mul_zero, add_zero, zero_add]
     refine Finset.sum_eq_zero fun i hi => ?_
     have hi8 := Finset.mem_range.mp hi
-    rw [Polynomial.coeff_C_mul, hpow_shift_hi i k (by omega), mul_zero]
+    rw [hsh_mon, Polynomial.coeff_C_mul, hpow_shift_hi i k (by omega), mul_zero]
   have htildeQ_9 : tildeQ.coeff 9 = 1 := by
-    dsimp only [tildeQ, hatQ, shiftHom]
-    simp only [map_add, map_mul, map_pow, map_sum, Polynomial.eval₂_C, Polynomial.eval₂_X,
-      Polynomial.coeff_add, Polynomial.coeff_C_mul, Polynomial.finset_sum_coeff]
-    rw [hpow_shift_diag 9, hpow_shift_hi 8 9 (by omega), mul_zero, add_zero,
+    dsimp only [tildeQ, hatQ]
+    rw [shiftHom.map_add, shiftHom.map_add, shiftHom.map_pow, hshX, hsh_mon, map_sum shiftHom,
+      Polynomial.coeff_add, Polynomial.coeff_add, Polynomial.coeff_C_mul, Polynomial.finsetSum_coeff,
+      hpow_shift_diag 9, hpow_shift_hi 8 9 (by omega), mul_zero, add_zero,
       Finset.sum_eq_zero fun i hi => by
         have hi8 := Finset.mem_range.mp hi
-        rw [Polynomial.coeff_C_mul, hpow_shift_hi i 9 (by omega), mul_zero],
+        rw [hsh_mon, Polynomial.coeff_C_mul, hpow_shift_hi i 9 (by omega), mul_zero],
       add_zero]
   have htildeΔ_hi : ∀ k, 5 < k → tildeΔ.coeff k = 0 := by
     intro k hk
-    dsimp only [tildeΔ, hatΔ, shiftHom]
-    simp only [map_sum, map_mul, map_pow, Polynomial.eval₂_C, Polynomial.eval₂_X,
-      Polynomial.finset_sum_coeff]
+    dsimp only [tildeΔ, hatΔ]
+    rw [map_sum shiftHom, Polynomial.finsetSum_coeff]
     refine Finset.sum_eq_zero fun i hi => ?_
     have hi6 := Finset.mem_range.mp hi
-    rw [Polynomial.coeff_C_mul, hpow_shift_hi i k (by omega), mul_zero]
+    rw [hsh_mon, Polynomial.coeff_C_mul, hpow_shift_hi i k (by omega), mul_zero]
   have htildeΔ_5 : tildeΔ.coeff 5 = 2 * F := by
-    dsimp only [tildeΔ, hatΔ, shiftHom]
-    simp only [map_sum, map_mul, map_pow, Polynomial.eval₂_C, Polynomial.eval₂_X,
-      Polynomial.finset_sum_coeff]
+    dsimp only [tildeΔ, hatΔ]
+    rw [map_sum shiftHom, Polynomial.finsetSum_coeff]
     rw [Finset.sum_eq_single_of_mem 5 (Finset.mem_range.mpr (by decide))]
-    · rw [Polynomial.coeff_C_mul, hpow_shift_diag 5, mul_one]
+    · rw [hsh_mon, Polynomial.coeff_C_mul, hpow_shift_diag 5, mul_one]
       change C3 ^ 20 * dX.coeff 5 = 2 * F
       rw [hΔ_5]
       dsimp only [F]
@@ -2006,17 +2042,24 @@ theorem sectionFive_nine_equations {K : Type*} [Field K] [CharZero K]
       ring
     · intro i hi hne
       have hi6 := Finset.mem_range.mp hi
-      rw [Polynomial.coeff_C_mul, hpow_shift_hi i 5 (by omega), mul_zero]
+      rw [hsh_mon, Polynomial.coeff_C_mul, hpow_shift_hi i 5 (by omega), mul_zero]
   let pBar := revPoly 6 tildeP
   let qBar := revPoly 9 tildeQ
   have hpBar_0 : pBar.coeff 0 = 1 := by
-    dsimp only [pBar]; rw [coeff_revPoly, if_pos (by omega), Nat.sub_zero, htildeP_explicit]
-    simp [Polynomial.coeff_X_pow, Polynomial.coeff_X]
+    dsimp only [pBar]; rw [coeff_revPoly]
+    simp only [Nat.zero_le, ↓reduceIte, Nat.sub_zero, htildeP_explicit,
+      Polynomial.coeff_add, Polynomial.coeff_C_mul, Polynomial.coeff_X_pow,
+      Polynomial.coeff_X, Polynomial.coeff_C]
+    norm_num
   have hpBar_1 : pBar.coeff 1 = 0 := by
-    dsimp only [pBar]; rw [coeff_revPoly, if_pos (by omega), show 6 - 1 = 5 from rfl, htildeP_explicit]
-    simp [Polynomial.coeff_X_pow, Polynomial.coeff_X]
+    dsimp only [pBar]; rw [coeff_revPoly]
+    simp only [show (1 ≤ 6) by decide, ↓reduceIte, show 6 - 1 = 5 from rfl, htildeP_explicit,
+      Polynomial.coeff_add, Polynomial.coeff_C_mul, Polynomial.coeff_X_pow,
+      Polynomial.coeff_X, Polynomial.coeff_C]
+    norm_num
   have hqBar_0 : qBar.coeff 0 = 1 := by
-    dsimp only [qBar]; rw [coeff_revPoly, if_pos (by omega), Nat.sub_zero, htildeQ_9]
+    dsimp only [qBar]; rw [coeff_revPoly]
+    simp only [Nat.zero_le, ↓reduceIte, Nat.sub_zero, htildeQ_9]
   have hrev_id :
       qBar ^ 2 - pBar ^ 3 -
         Polynomial.C (Polynomial.C (2 * lam) * C3 ^ 20) * Polynomial.X ^ 12 * pBar =
@@ -2025,12 +2068,15 @@ theorem sectionFive_nine_equations {K : Type*} [Field K] [CharZero K]
       rw [sq, sq, ← revPoly_mul htildeQ_hi htildeQ_hi]
     have hp2_hi' : ∀ k, 12 < k → (tildeP ^ 2).coeff k = 0 := by
       intro k hk; rw [sq]; exact coeff_mul_eq_zero_of_gt htildeP_hi htildeP_hi (by omega)
+    have hp2 : pBar ^ 2 = revPoly 12 (tildeP ^ 2) := by
+      rw [sq, sq, ← revPoly_mul htildeP_hi htildeP_hi]
     have hp3 : pBar ^ 3 = revPoly 18 (tildeP ^ 3) := by
-      rw [pow_succ, sq, revPoly_mul htildeP_hi htildeP_hi,
-        show (6 + 6 : ℕ) = 12 from rfl, revPoly_mul hp2_hi' htildeP_hi,
-        show (12 + 6 : ℕ) = 18 from rfl, ← sq, ← pow_succ]
+      rw [pow_succ pBar 2, pow_succ tildeP 2, hp2, revPoly_mul hp2_hi' htildeP_hi]
     have h1_hi : ∀ k, 12 < k → (1 : Polynomial R).coeff k = 0 := by
-      intro k hk; rw [Polynomial.coeff_one]; have : ¬ (k = 0) := by omega; simp [this]
+      intro k hk
+      rw [← Polynomial.C_1, Polynomial.coeff_C]
+      have hk0 : ¬ (k = 0) := by omega
+      simp only [hk0, ↓reduceIte]
     have hp12 : Polynomial.X ^ 12 * pBar = revPoly 18 tildeP := by
       rw [← revPoly_one (S := R) 12, revPoly_mul h1_hi htildeP_hi, one_mul]
     have hrev_lin : ∀ (A B : Polynomial R), revPoly 18 (A - B) = revPoly 18 A - revPoly 18 B := by
@@ -2054,8 +2100,11 @@ theorem sectionFive_nine_equations {K : Type*} [Field K] [CharZero K]
       rw [show Finset.Ico 1 2 = {1} by decide, Finset.sum_singleton, hd_1, zero_mul]
     rw [hsum, sub_zero]
     dsimp only [pBar, v]
-    rw [coeff_revPoly, if_pos (by omega), show 6 - 2 = 4 from rfl, htildeP_explicit]
-    simp [Polynomial.coeff_X_pow, Polynomial.coeff_X]
+    rw [coeff_revPoly]
+    simp only [show (2 ≤ 6) by decide, ↓reduceIte, show 6 - 2 = 4 from rfl, htildeP_explicit,
+      Polynomial.coeff_add, Polynomial.coeff_C_mul, Polynomial.coeff_X_pow,
+      Polynomial.coeff_X, Polynomial.coeff_C]
+    norm_num
   have hd_3 : dSeq pBar 3 = v * (C3 ^ 4 * p3 - 4 * (C3 ^ 2 * p4 * q5) + 40 * q5 ^ 3) := by
     rw [dSeq_succ pBar 2]
     have hsum : ∑ a ∈ Finset.Ico 1 3, dSeq pBar a * dSeq pBar (3 - a) = 0 := by
@@ -2063,36 +2112,45 @@ theorem sectionFive_nine_equations {K : Type*} [Field K] [CharZero K]
       simp
     rw [hsum, sub_zero]
     dsimp only [pBar, v]
-    rw [coeff_revPoly, if_pos (by omega), show 6 - 3 = 3 from rfl, htildeP_explicit]
-    simp [Polynomial.coeff_X_pow, Polynomial.coeff_X]
-  let d₁ := dSeq pBar 2
-  let d₀ := dSeq pBar 3
-  let dm1 := dSeq pBar 4
-  let dm2 := dSeq pBar 5
-  let dm3 := dSeq pBar 6
-  let dm4 := dSeq pBar 7
-  let dm5 := dSeq pBar 8
-  let dm6 := dSeq pBar 9
-  let dm7 := dSeq pBar 10
-  let dm8 := dSeq pBar 11
-  let dm10 := dSeq pBar 13
-  have hd_4 : dm1 = v * (C3 ^ 6 * p2 - 3 * (C3 ^ 4 * p3 * q5) +
-      6 * (C3 ^ 2 * p4 * q5 ^ 2) - 45 * q5 ^ 4 - d₁ ^ 2) := by
-    dsimp only [dm1, d₁]
-    rw [dSeq_succ pBar 3]
-    have hsum : ∑ a ∈ Finset.Ico 1 4, dSeq pBar a * dSeq pBar (4 - a) = (dSeq pBar 2) ^ 2 := by
-      rw [show Finset.Ico 1 4 = {1, 2, 3} by decide]
-      simp [hd_1, sq]
-    rw [hsum]
-    dsimp only [pBar, v]
-    rw [coeff_revPoly, if_pos (by omega), show 6 - 4 = 2 from rfl, htildeP_explicit]
-    simp [Polynomial.coeff_X_pow, Polynomial.coeff_X]
+    rw [coeff_revPoly]
+    simp only [show (3 ≤ 6) by decide, ↓reduceIte, show 6 - 3 = 3 from rfl, htildeP_explicit,
+      Polynomial.coeff_add, Polynomial.coeff_C_mul, Polynomial.coeff_X_pow,
+      Polynomial.coeff_X, Polynomial.coeff_C]
+    norm_num
+  have hpBar_4 : pBar.coeff 4 =
+      C3 ^ 6 * p2 - 3 * (C3 ^ 4 * p3 * q5) + 6 * (C3 ^ 2 * p4 * q5 ^ 2) - 45 * q5 ^ 4 := by
+    dsimp only [pBar]
+    rw [coeff_revPoly]
+    simp only [show (4 ≤ 6) by decide, ↓reduceIte, show 6 - 4 = 2 from rfl, htildeP_explicit,
+      Polynomial.coeff_add, Polynomial.coeff_C_mul, Polynomial.coeff_X_pow,
+      Polynomial.coeff_X, Polynomial.coeff_C]
+    norm_num
+  have hsum4 : ∑ a ∈ Finset.Ico 1 4, dSeq pBar a * dSeq pBar (4 - a) = (dSeq pBar 2) ^ 2 := by
+    have h123 : (Finset.Ico 1 4 : Finset ℕ) = insert 1 (insert 2 {3}) := by decide
+    rw [h123, Finset.sum_insert (by decide), Finset.sum_insert (by decide), Finset.sum_singleton,
+      show 4 - 1 = 3 from rfl, show 4 - 2 = 2 from rfl, show 4 - 3 = 1 from rfl,
+      hd_1, zero_mul, mul_zero, zero_add, add_zero, sq]
+  have hd_4 : dSeq pBar 4 = v * (C3 ^ 6 * p2 - 3 * (C3 ^ 4 * p3 * q5) +
+      6 * (C3 ^ 2 * p4 * q5 ^ 2) - 45 * q5 ^ 4 - (dSeq pBar 2) ^ 2) := by
+    dsimp only [v]
+    rw [dSeq_succ pBar 3, hpBar_4, hsum4]
+  have hD0 : (dBar pBar).coeff 0 = 1 := by rw [coeff_dBar]; simp [dSeq_zero]
+  have hD1 : (dBar pBar).coeff 1 = 0 := by rw [coeff_dBar]; simp [hd_1]
+  have hD2_val : (dBar pBar).coeff 2 = v * (C3 ^ 2 * p4 - 15 * q5 ^ 2) := by
+    rw [coeff_dBar]; simp only [show (2 < 14) by decide, ↓reduceIte]; exact hd_2
+  have hD3_val : (dBar pBar).coeff 3 = v * (C3 ^ 4 * p3 - 4 * (C3 ^ 2 * p4 * q5) + 40 * q5 ^ 3) := by
+    rw [coeff_dBar]; simp only [show (3 < 14) by decide, ↓reduceIte]; exact hd_3
+  have hD4_val : (dBar pBar).coeff 4 = v * (C3 ^ 6 * p2 - 3 * (C3 ^ 4 * p3 * q5) +
+      6 * (C3 ^ 2 * p4 * q5 ^ 2) - 45 * q5 ^ 4 - ((dBar pBar).coeff 2) ^ 2) := by
+    rw [coeff_dBar, coeff_dBar]
+    simp only [show (4 < 14) by decide, show (2 < 14) by decide, ↓reduceIte]
+    exact hd_4
+  have hD2_mod : Mod14 ((dBar pBar) ^ 2) pBar := mod14_dBar_sq hpBar_0
+  clear D hd_1 hd_2 hd_3 hd_4 hpBar_4 hsum4
+  generalize dBar pBar = D at hD0 hD1 hD2_val hD3_val hD4_val hD2_mod
   let Lc : R := Polynomial.C lam * C3 ^ 20
   let rBar : Polynomial R := D ^ 3 + Polynomial.C Lc * Polynomial.X ^ 12 +
     Polynomial.C F * Polynomial.X ^ 13
-  have hD0 : D.coeff 0 = 1 := by dsimp only [D]; rw [coeff_dBar]; simp [dSeq_zero]
-  have hD1 : D.coeff 1 = 0 := by dsimp only [D]; rw [coeff_dBar]; simp [hd_1]
-  have hD2_mod : Mod14 (D ^ 2) pBar := mod14_dBar_sq hpBar_0
   have hD2_0 : (D ^ 2).coeff 0 = 1 := by rw [hD2_mod 0 (by omega), hpBar_0]
   have hD2_1 : (D ^ 2).coeff 1 = 0 := by rw [hD2_mod 1 (by omega), hpBar_1]
   have hD3_0 : (D ^ 3).coeff 0 = 1 := by
@@ -2102,7 +2160,8 @@ theorem sectionFive_nine_equations {K : Type*} [Field K] [CharZero K]
     simp [hD2_0, hD2_1, hD0, hD1]
   have hrBar_0 : rBar.coeff 0 = 1 := by
     dsimp only [rBar]
-    simp [hD3_0, Polynomial.coeff_X_pow]
+    simp only [Polynomial.coeff_add, Polynomial.coeff_C_mul, Polynomial.coeff_X_pow, hD3_0]
+    norm_num
   have hrBar_sq_mod : Mod14 (rBar ^ 2) (qBar ^ 2) := by
     have hq2_eq : qBar ^ 2 = pBar ^ 3 +
         Polynomial.C (2 * Lc) * Polynomial.X ^ 12 * pBar + revPoly 18 tildeΔ := by
@@ -2129,21 +2188,21 @@ theorem sectionFive_nine_equations {K : Type*} [Field K] [CharZero K]
     have h24 : ¬ (24 ≤ j) := by omega
     have h25 : ¬ (25 ≤ j) := by omega
     have h26 : ¬ (26 ≤ j) := by omega
-    simp only [h24, h25, h26, ↓reduceIte, mul_zero, add_zero]
+    simp only [h24, h25, h26, ↓reduceIte, add_zero]
     rw [hD6 j hj]
     have hRHS_split :
         (Polynomial.C (2 * Lc) * Polynomial.X ^ 12 * pBar).coeff j =
         2 * Lc * (if 12 ≤ j then pBar.coeff (j - 12) else 0) := by
       rw [mul_assoc, Polynomial.coeff_C_mul, mul_comm (Polynomial.X ^ 12) pBar,
         Polynomial.coeff_mul_X_pow']
-    rw [hRHS_split, coeff_revPoly]
+    rw [hRHS_split, show (revPoly 18 tildeΔ).coeff j =
+        if j ≤ 18 then tildeΔ.coeff (18 - j) else 0 by rw [coeff_revPoly]]
     have hj18 : j ≤ 18 := by omega
     simp only [hj18, ↓reduceIte]
     by_cases hj12 : j < 12
     · have hn12 : ¬ (12 ≤ j) := by omega
       have hn13 : ¬ (13 ≤ j) := by omega
-      rw [if_neg hn12, if_neg hn13, mul_zero, mul_zero, add_zero, add_zero,
-        htildeΔ_hi (18 - j) (by omega), add_zero]
+      simp only [hn12, hn13, ↓reduceIte, mul_zero, add_zero, htildeΔ_hi (18 - j) (by omega)]
     · by_cases heq12 : j = 12
       · subst heq12
         have hn13 : ¬ (13 ≤ 12) := by decide
@@ -2161,33 +2220,30 @@ theorem sectionFive_nine_equations {K : Type*} [Field K] [CharZero K]
     intro j hj; dsimp only [qBar]; rw [coeff_revPoly]; simp [show ¬ (j ≤ 9) by omega]
   have hDsq_zero : ∀ j, 6 < j → j < 14 → (D ^ 2).coeff j = 0 := by
     intro j hj6 hj14; rw [hD2_mod j hj14, hpBar_gt6 j hj6]
-  have hDc : ∀ k < 14, D.coeff k = dSeq pBar k := fun k hk => by
-    dsimp only [D]; rw [coeff_dBar, if_pos hk]
   have hr10 : (D ^ 3).coeff 10 = 0 := by
     have hr : rBar.coeff 10 = 0 := by rw [hrq_mod 10 (by omega), hqBar_gt9 10 (by omega)]
     dsimp only [rBar] at hr
     simp only [Polynomial.coeff_add, Polynomial.coeff_C_mul, Polynomial.coeff_X_pow] at hr
-    have h12 : ¬ (12 = 10) := by decide
-    have h13 : ¬ (13 = 10) := by decide
+    have h12 : ¬ (10 = 12) := by decide
+    have h13 : ¬ (10 = 13) := by decide
     simpa only [h12, h13, ↓reduceIte, mul_zero, add_zero] using hr
   have hr11 : (D ^ 3).coeff 11 = 0 := by
     have hr : rBar.coeff 11 = 0 := by rw [hrq_mod 11 (by omega), hqBar_gt9 11 (by omega)]
     dsimp only [rBar] at hr
     simp only [Polynomial.coeff_add, Polynomial.coeff_C_mul, Polynomial.coeff_X_pow] at hr
-    have h12 : ¬ (12 = 11) := by decide
-    have h13 : ¬ (13 = 11) := by decide
+    have h12 : ¬ (11 = 12) := by decide
+    have h13 : ¬ (11 = 13) := by decide
     simpa only [h12, h13, ↓reduceIte, mul_zero, add_zero] using hr
   have hr13 : (D ^ 3).coeff 13 + F = 0 := by
     have hr : rBar.coeff 13 = 0 := by rw [hrq_mod 13 (by omega), hqBar_gt9 13 (by omega)]
     dsimp only [rBar] at hr
     simp only [Polynomial.coeff_add, Polynomial.coeff_C_mul, Polynomial.coeff_X_pow] at hr
-    have h12 : ¬ (12 = 13) := by decide
+    have h12 : ¬ (13 = 12) := by decide
     simpa only [h12, ↓reduceIte, mul_zero, add_zero, mul_one] using hr
   obtain ⟨h2F_D, h3prin_D⟩ := principal_of_truncated_D D F hD0 hD1 hDsq_zero hr10 hr11 hr13
-  rw [hDc 2 (by omega), hDc 3 (by omega), hDc 4 (by omega), hDc 5 (by omega)] at h2F_D h3prin_D
   have h3_ne : (3 : R) ≠ 0 := by norm_num
   have hprin := (mul_eq_zero.mp h3prin_D).resolve_left h3_ne
-  exact ⟨d₁, d₀, dm1, dm2, hd_2, hd_3, hd_4, h2F_D, hprin⟩
+  exact ⟨D.coeff 2, D.coeff 3, D.coeff 4, D.coeff 5, hD2_val, hD3_val, hD4_val, h2F_D, hprin⟩
 
 end NineEquationsAndElimination
 
@@ -2195,7 +2251,7 @@ end NineEquationsAndElimination
 
 section MainSectionFiveExclusion
 
-variable {K : Type*} [Field K] [CharZero K]
+variable {K : Type*} [Field K]
 
 private theorem X_pow_dvd_of_coeff_zero_lt {p : Polynomial K} :
     ∀ {m : ℕ}, (∀ j < m, p.coeff j = 0) → Polynomial.X ^ m ∣ p
@@ -2203,7 +2259,7 @@ private theorem X_pow_dvd_of_coeff_zero_lt {p : Polynomial K} :
   | m + 1, h => by
     obtain ⟨q, hq⟩ := X_pow_dvd_of_coeff_zero_lt (m := m) (fun j hj => h j (by omega))
     have hq0 : q.coeff 0 = 0 := by
-      have hm : p.coeff m = 0 := h m (by omega)
+      have hm : p.coeff (0 + m) = 0 := by simpa using h m (by omega)
       rw [hq, mul_comm, Polynomial.coeff_mul_X_pow] at hm
       exact hm
     rcases Polynomial.X_dvd_iff.mpr hq0 with ⟨q', hq'⟩
@@ -2289,6 +2345,12 @@ private theorem peel_X_add_one :
       ring
     · exact ⟨0, u, hu, by simp, hdvd⟩
 
+private theorem natDegree_C_mul_le (c : K) (p : Polynomial K) :
+    (Polynomial.C c * p).natDegree ≤ p.natDegree :=
+  Polynomial.natDegree_C_mul_le c p
+
+variable [CharZero K]
+
 private theorem eq_C_mul_X_add_one_pow_of_pow_six_dvd {u : Polynomial K} (hu : u ≠ 0)
     {γ : K} (hγ : γ ≠ 0)
     (hdvd : u ^ 6 ∣ (Polynomial.X + 1) ^ 66 *
@@ -2335,7 +2397,7 @@ private theorem eq_C_mul_X_add_one_pow_of_pow_six_dvd {u : Polynomial K} (hu : u
     have hp_dvd_deriv : p ∣ (sectionFiveQuartic K).derivative := by
       rw [hg_sq, Polynomial.derivative_mul, Polynomial.derivative_pow]
       refine ⟨2 * p.derivative * h' + p * h'.derivative, ?_⟩
-      simp only [Nat.cast_ofNat]
+      simp only [Nat.cast_ofNat, Polynomial.C_ofNat]
       ring
     have hp_dvd_g_again : p ∣ sectionFiveQuartic K := ⟨p * h', by rw [hg_sq]; ring⟩
     rcases sectionFiveQuartic_isCoprime_derivative (K := K) with ⟨u_b, v_b, hbez⟩
@@ -2352,10 +2414,6 @@ private theorem eq_C_mul_X_add_one_pow_of_pow_six_dvd {u : Polynomial K} (hu : u
   refine ⟨β, k, hβ_ne, ?_⟩
   rw [hu_eq, ← hβ]
   ring
-
-private theorem natDegree_C_mul_le (c : K) (p : Polynomial K) :
-    (Polynomial.C c * p).natDegree ≤ p.natDegree :=
-  le_trans Polynomial.natDegree_C_mul_le (le_refl _)
 
 /-- **Unconditional GGHV Theorem 5.1 (`arXiv:2204.14178`, Section 5, Theorem 5.1)**:
 over every field `K` of characteristic zero, there exist no bivariate polynomials
@@ -2453,72 +2511,79 @@ theorem not_exists_sectionFive_shifted_pair :
     rw [hd₁_eq]
     refine dvd_mul_of_dvd_right (dvd_sub ?_ ?_) _
     · have h1 : Polynomial.X ^ 16 * Polynomial.X ^ 10 ∣ C3 ^ 2 * p4 :=
-        mul_dvd_mul (by simpa [← pow_mul] using pow_dvd_pow_of_dvd hdvd_C3 2) hdvd_p4
-      simpa [← pow_add] using h1
+        mul_dvd_mul (by simpa only [← pow_mul] using pow_dvd_pow_of_dvd hdvd_C3 2) hdvd_p4
+      simpa only [← pow_add] using h1
     · refine dvd_mul_of_dvd_right ?_ _
-      simpa [← pow_mul] using pow_dvd_pow_of_dvd hdvd_q5 2
+      simpa only [← pow_mul] using pow_dvd_pow_of_dvd hdvd_q5 2
+  have hd₁_eq' : d₁ = Polynomial.C (1 / 2 : K) * (C3 ^ 2 * p4 - 15 * q5 ^ 2) := hd₁_eq
+  have hd₀_eq' : d₀ = Polynomial.C (1 / 2 : K) *
+      (C3 ^ 4 * p3 - 4 * (C3 ^ 2 * p4 * q5) + 40 * q5 ^ 3) := hd₀_eq
   have hdeg_d₁ : d₁.natDegree ≤ 34 := by
-    rw [hd₁_eq]
+    rw [hd₁_eq']
     refine le_trans (natDegree_C_mul_le _ _) (le_trans (Polynomial.natDegree_sub_le _ _) (max_le ?_ ?_))
-    · refine le_trans (Polynomial.natDegree_mul_le) ?_
+    · refine le_trans Polynomial.natDegree_mul_le ?_
       have h1 : (C3 ^ 2).natDegree ≤ 18 := by rw [Polynomial.natDegree_pow, hdeg_C3]
+      have h2 : p4.natDegree ≤ 16 := hdeg_p4
       omega
-    · rw [show (15 : Polynomial K) = Polynomial.C 15 by simp]
+    · rw [show (15 : Polynomial K) = Polynomial.C 15 by rw [Polynomial.C_ofNat]]
       refine le_trans (natDegree_C_mul_le _ _) ?_
-      refine le_trans (Polynomial.natDegree_pow_le) ?_
+      have h1 : (q5 ^ 2).natDegree ≤ 2 * q5.natDegree := Polynomial.natDegree_pow_le
       omega
   -- `d₀`: `X ^ 39 ∣ d₀` and `d₀.natDegree ≤ 51`
   have hdvd_d₀ : Polynomial.X ^ 39 ∣ d₀ := by
     rw [hd₀_eq]
     refine dvd_mul_of_dvd_right (dvd_add (dvd_sub ?_ ?_) ?_) _
     · have h1 : Polynomial.X ^ 32 * Polynomial.X ^ 7 ∣ C3 ^ 4 * p3 :=
-        mul_dvd_mul (by simpa [← pow_mul] using pow_dvd_pow_of_dvd hdvd_C3 4) hdvd_p3
-      simpa [← pow_add] using h1
+        mul_dvd_mul (by simpa only [← pow_mul] using pow_dvd_pow_of_dvd hdvd_C3 4) hdvd_p3
+      simpa only [← pow_add] using h1
     · refine dvd_mul_of_dvd_right ?_ _
       have h1 : (Polynomial.X ^ 16 * Polynomial.X ^ 10) * Polynomial.X ^ 13 ∣ C3 ^ 2 * p4 * q5 :=
-        mul_dvd_mul (mul_dvd_mul (by simpa [← pow_mul] using pow_dvd_pow_of_dvd hdvd_C3 2) hdvd_p4)
+        mul_dvd_mul (mul_dvd_mul (by simpa only [← pow_mul] using pow_dvd_pow_of_dvd hdvd_C3 2) hdvd_p4)
           hdvd_q5
-      simpa [← pow_add] using h1
+      simpa only [← pow_add] using h1
     · refine dvd_mul_of_dvd_right ?_ _
-      simpa [← pow_mul] using pow_dvd_pow_of_dvd hdvd_q5 3
+      simpa only [← pow_mul] using pow_dvd_pow_of_dvd hdvd_q5 3
   have hdeg_d₀ : d₀.natDegree ≤ 51 := by
-    rw [hd₀_eq]
+    rw [hd₀_eq']
     refine le_trans (natDegree_C_mul_le _ _)
       (le_trans (Polynomial.natDegree_add_le _ _)
         (max_le (le_trans (Polynomial.natDegree_sub_le _ _) (max_le ?_ ?_)) ?_))
     · refine le_trans Polynomial.natDegree_mul_le ?_
       have h1 : (C3 ^ 4).natDegree ≤ 36 := by rw [Polynomial.natDegree_pow, hdeg_C3]
+      have h2 : p3.natDegree ≤ 15 := hdeg_p3
       omega
-    · rw [show (4 : Polynomial K) = Polynomial.C 4 by simp]
+    · rw [show (4 : Polynomial K) = Polynomial.C 4 by rw [Polynomial.C_ofNat]]
       refine le_trans (natDegree_C_mul_le _ _) (le_trans Polynomial.natDegree_mul_le ?_)
       have h1 : (C3 ^ 2 * p4).natDegree ≤ 34 := by
         refine le_trans Polynomial.natDegree_mul_le ?_
-        have : (C3 ^ 2).natDegree ≤ 18 := by rw [Polynomial.natDegree_pow, hdeg_C3]
+        have hc2 : (C3 ^ 2).natDegree ≤ 18 := by rw [Polynomial.natDegree_pow, hdeg_C3]
+        have hp4' : p4.natDegree ≤ 16 := hdeg_p4
         omega
       omega
-    · rw [show (40 : Polynomial K) = Polynomial.C 40 by simp]
-      refine le_trans (natDegree_C_mul_le _ _) (le_trans Polynomial.natDegree_pow_le ?_)
+    · rw [show (40 : Polynomial K) = Polynomial.C 40 by rw [Polynomial.C_ofNat]]
+      refine le_trans (natDegree_C_mul_le _ _) ?_
+      have h1 : (q5 ^ 3).natDegree ≤ 3 * q5.natDegree := Polynomial.natDegree_pow_le
       omega
   -- `dm1`: `X ^ 52 ∣ dm1`
   have hdvd_dm1 : Polynomial.X ^ 52 ∣ dm1 := by
     rw [hdm1_eq]
     refine dvd_mul_of_dvd_right (dvd_sub (dvd_sub (dvd_add (dvd_sub ?_ ?_) ?_) ?_) ?_) _
     · have h1 : Polynomial.X ^ 48 * Polynomial.X ^ 4 ∣ C3 ^ 6 * p2 :=
-        mul_dvd_mul (by simpa [← pow_mul] using pow_dvd_pow_of_dvd hdvd_C3 6) hdvd_p2
-      simpa [← pow_add] using h1
+        mul_dvd_mul (by simpa only [← pow_mul] using pow_dvd_pow_of_dvd hdvd_C3 6) hdvd_p2
+      simpa only [← pow_add] using h1
     · refine dvd_mul_of_dvd_right ?_ _
       have h1 : (Polynomial.X ^ 32 * Polynomial.X ^ 7) * Polynomial.X ^ 13 ∣ C3 ^ 4 * p3 * q5 :=
-        mul_dvd_mul (mul_dvd_mul (by simpa [← pow_mul] using pow_dvd_pow_of_dvd hdvd_C3 4) hdvd_p3)
+        mul_dvd_mul (mul_dvd_mul (by simpa only [← pow_mul] using pow_dvd_pow_of_dvd hdvd_C3 4) hdvd_p3)
           hdvd_q5
-      simpa [← pow_add] using h1
+      simpa only [← pow_add] using h1
     · refine dvd_mul_of_dvd_right ?_ _
       have h1 : (Polynomial.X ^ 16 * Polynomial.X ^ 10) * Polynomial.X ^ 26 ∣ C3 ^ 2 * p4 * q5 ^ 2 :=
-        mul_dvd_mul (mul_dvd_mul (by simpa [← pow_mul] using pow_dvd_pow_of_dvd hdvd_C3 2) hdvd_p4)
-          (by simpa [← pow_mul] using pow_dvd_pow_of_dvd hdvd_q5 2)
-      simpa [← pow_add] using h1
+        mul_dvd_mul (mul_dvd_mul (by simpa only [← pow_mul] using pow_dvd_pow_of_dvd hdvd_C3 2) hdvd_p4)
+          (by simpa only [← pow_mul] using pow_dvd_pow_of_dvd hdvd_q5 2)
+      simpa only [← pow_add] using h1
     · refine dvd_mul_of_dvd_right ?_ _
-      simpa [← pow_mul] using pow_dvd_pow_of_dvd hdvd_q5 4
-    · simpa [← pow_mul] using pow_dvd_pow_of_dvd hdvd_d₁ 2
+      simpa only [← pow_mul] using pow_dvd_pow_of_dvd hdvd_q5 4
+    · simpa only [← pow_mul] using pow_dvd_pow_of_dvd hdvd_d₁ 2
   -- Extract `td₁, td₀, tdm1` and cancel `X ^ 507` from the principal equation:
   rcases hdvd_d₁ with ⟨td₁, htd₁⟩
   rcases hdvd_d₀ with ⟨td₀, htd₀⟩
@@ -2528,15 +2593,17 @@ theorem not_exists_sectionFive_shifted_pair :
   let g4 := sectionFiveQuartic K
   have hg4_ne : g4 ≠ 0 := by
     intro h0
-    have := sectionFiveQuartic_eval_neg_one (K := K)
-    rw [h0, Polynomial.eval_zero] at this
-    norm_num at this
+    have hev4 := sectionFiveQuartic_eval_neg_one (K := K)
+    change g4.eval (-1) = 455 at hev4
+    rw [h0, Polynomial.eval_zero] at hev4
+    norm_num at hev4
   let F := Polynomial.C cn * sectionFiveF1 (K := K) * C3 ^ 20
   have hF_fac : F = Polynomial.C γ * (Polynomial.X ^ 13) ^ 13 * (Polynomial.X + 1) ^ 22 * g4 := by
     have hC3_20 : C3 ^ 20 = Polynomial.X ^ 160 * (Polynomial.X + 1) ^ 20 := by
       dsimp only [C3]; unfold polyC3; rw [mul_pow, ← pow_mul]
     have hf1_eq : sectionFiveF1 (K := K) =
-        Polynomial.C (-1 / 910 : K) * Polynomial.X ^ 9 * (Polynomial.X + 1) ^ 2 * g4 := rfl
+        Polynomial.C (-1 / 910 : K) * Polynomial.X ^ 9 * (Polynomial.X + 1) ^ 2 * g4 := by
+      unfold sectionFiveF1; dsimp only [g4]; simp only [mul_assoc]
     dsimp only [F, γ]
     rw [hf1_eq, hC3_20, Polynomial.C_mul]
     have hX : (Polynomial.X : Polynomial K) ^ 9 * Polynomial.X ^ 160 = (Polynomial.X ^ 13) ^ 13 := by
@@ -2544,14 +2611,10 @@ theorem not_exists_sectionFive_shifted_pair :
     have hY : (Polynomial.X + 1 : Polynomial K) ^ 2 * (Polynomial.X + 1) ^ 20 =
         (Polynomial.X + 1) ^ 22 := by
       rw [← pow_add]
-    calc Polynomial.C cn *
-            (Polynomial.C (-1 / 910 : K) * Polynomial.X ^ 9 * (Polynomial.X + 1) ^ 2 * g4) *
-            (Polynomial.X ^ 160 * (Polynomial.X + 1) ^ 20)
-        = (Polynomial.C cn * Polynomial.C (-1 / 910 : K)) *
-            (Polynomial.X ^ 9 * Polynomial.X ^ 160) *
-            ((Polynomial.X + 1) ^ 2 * (Polynomial.X + 1) ^ 20) * g4 := by ring
-      _ = Polynomial.C cn * Polynomial.C (-1 / 910 : K) *
-            (Polynomial.X ^ 13) ^ 13 * (Polynomial.X + 1) ^ 22 * g4 := by rw [hX, hY]
+    have hcomm : ∀ (a b X9 Y2 X160 Y20 G : Polynomial K),
+        a * (b * X9 * Y2 * G) * (X160 * Y20) =
+        (a * b) * (X9 * X160) * (Y2 * Y20) * G := by intros; ring
+    rw [hcomm, hX, hY]
   have hX1_deg : (Polynomial.X + 1 : Polynomial K).natDegree = 1 := by compute_degree!
   have hX1_ne : (Polynomial.X + 1 : Polynomial K) ≠ 0 := fun h0 => by
     have := congrArg Polynomial.natDegree h0; simp [hX1_deg] at this
@@ -2562,9 +2625,9 @@ theorem not_exists_sectionFive_shifted_pair :
         (pow_ne_zero 13 (pow_ne_zero 13 Polynomial.X_ne_zero))) (pow_ne_zero 22 hX1_ne)) hg4_ne
   have hdm1_ne : dm1 ≠ 0 := by
     intro h0
-    rw [h0] at h2F
-    have : (2 : Polynomial K) * F = 0 := by simpa using h2F
-    exact mul_ne_zero two_ne_zero hF_ne this
+    have h2F' : (2 : Polynomial K) * F = 3 * dm1 ^ 2 * dm2 := h2F
+    rw [h0, zero_pow (by decide), mul_zero, zero_mul] at h2F'
+    exact mul_ne_zero two_ne_zero hF_ne h2F'
   have htdm1_ne : tdm1 ≠ 0 := fun h0 => hdm1_ne (by rw [htdm1, h0, mul_zero])
   have hprin_reduced :
       18 * Polynomial.C γ * (Polynomial.X + 1) ^ 22 * td₁ * tdm1 ^ 6 * g4 +
@@ -2647,7 +2710,7 @@ theorem not_exists_sectionFive_shifted_pair :
       generalize (Polynomial.X + 1 : Polynomial K) ^ 66 = Y66 at hsub_p ⊢
       generalize (Polynomial.X + 1 : Polynomial K) ^ (3 + 6 * m) = Ym1 at hsub_p ⊢
       generalize (Polynomial.X + 1 : Polynomial K) ^ (5 + 9 * m) = Ym2 at hsub_p ⊢
-      linear_combination -hsub_p
+      linear_combination hsub_p
     rcases hdvd67 with ⟨q, hq⟩
     have hcancel : (Polynomial.X + 1 : Polynomial K) ^ 66 *
         (8 * Polynomial.C (γ ^ 3) * g4 ^ 3 - (Polynomial.X + 1) * q) = 0 := by
@@ -2659,11 +2722,14 @@ theorem not_exists_sectionFive_shifted_pair :
       linear_combination hq
     have hrem0 := sub_eq_zero.mp ((mul_eq_zero.mp hcancel).resolve_left (pow_ne_zero 66 hX1_ne))
     have hev := congrArg (fun p : Polynomial K => p.eval (-1)) hrem0
-    simp only [Polynomial.eval_mul, Polynomial.eval_pow, Polynomial.eval_add, Polynomial.eval_X,
-      Polynomial.eval_one, Polynomial.eval_C, Polynomial.eval_ofNat,
-      sectionFiveQuartic_eval_neg_one] at hev
-    norm_num at hev
-    exact hγ_ne hev
+    dsimp only [g4] at hev
+    simp only [Polynomial.eval_mul, Polynomial.eval_pow,
+      Polynomial.eval_add, Polynomial.eval_X, Polynomial.eval_one, Polynomial.eval_C,
+      Polynomial.eval_ofNat, sectionFiveQuartic_eval_neg_one] at hev
+    have hγ3 : γ ^ 3 = 0 := by
+      have hlin : (8 * 455 ^ 3 : K) * γ ^ 3 = 0 := by linear_combination hev
+      exact (mul_eq_zero.mp hlin).resolve_left (by norm_num)
+    exact pow_ne_zero 3 hγ_ne hγ3
   · have hk7 : k ≤ 7 := by omega
     have hdeg_td₁ : td₁.natDegree ≤ 8 := by
       by_cases htd₁0 : td₁ = 0
@@ -2684,10 +2750,11 @@ theorem not_exists_sectionFive_shifted_pair :
     let T3 := 27 * td₀ * tdm1 ^ 9
     have hdeg_T1 : T1.natDegree ≤ 76 := by
       dsimp only [T1]
-      rw [show 18 * Polynomial.C γ = Polynomial.C (18 * γ) by simp [Polynomial.C_mul]]
+      rw [show 18 * Polynomial.C γ = Polynomial.C (18 * γ) by
+        rw [Polynomial.C.map_mul (18 : K) γ, Polynomial.C_ofNat]]
       have h1 : (Polynomial.C (18 * γ) * (Polynomial.X + 1) ^ 22).natDegree ≤ 22 := by
         refine le_trans (natDegree_C_mul_le _ _) ?_
-        rw [Polynomial.natDegree_pow, hX1_deg]; omega
+        rw [Polynomial.natDegree_pow, hX1_deg]
       have h2 : (Polynomial.C (18 * γ) * (Polynomial.X + 1) ^ 22 * td₁).natDegree ≤ 30 :=
         le_trans Polynomial.natDegree_mul_le (by omega)
       have h3 : (tdm1 ^ 6).natDegree ≤ 42 := by
@@ -2697,14 +2764,15 @@ theorem not_exists_sectionFive_shifted_pair :
       exact le_trans Polynomial.natDegree_mul_le (by omega)
     have hdeg_T3 : T3.natDegree ≤ 75 := by
       dsimp only [T3]
-      rw [show (27 : Polynomial K) = Polynomial.C 27 by simp]
+      rw [show (27 : Polynomial K) = Polynomial.C 27 by rw [Polynomial.C_ofNat]]
       have h1 : (Polynomial.C (27 : K) * td₀).natDegree ≤ 12 :=
         le_trans (natDegree_C_mul_le _ _) hdeg_td₀
       have h2 : (tdm1 ^ 9).natDegree ≤ 63 := by
         rw [Polynomial.natDegree_pow, hdeg_tdm1]; omega
       exact le_trans Polynomial.natDegree_mul_le (by omega)
     have hdeg_sum : (T1 + T3).natDegree ≤ 76 :=
-      le_trans (Polynomial.natDegree_add_le _ _) (max_le hdeg_T1 hdeg_T3)
+      le_trans (Polynomial.natDegree_add_le _ _)
+        (max_le hdeg_T1 (le_trans hdeg_T3 (by omega)))
     have hc78_zero : (T1 + T3).coeff 78 = 0 :=
       Polynomial.coeff_eq_zero_of_natDegree_lt (by omega)
     let T2 := 8 * Polynomial.C (γ ^ 3) * (Polynomial.X + 1) ^ 66 * g4 ^ 3
@@ -2715,18 +2783,19 @@ theorem not_exists_sectionFive_shifted_pair :
       exact hprin_reduced
     have hT2_ne : T2 ≠ 0 := by
       dsimp only [T2]
-      rw [show 8 * Polynomial.C (γ ^ 3) = Polynomial.C (8 * γ ^ 3) by simp [Polynomial.C_mul]]
+      rw [show 8 * Polynomial.C (γ ^ 3) = Polynomial.C (8 * γ ^ 3) by
+        rw [Polynomial.C_mul, Polynomial.C_ofNat]]
       exact mul_ne_zero (mul_ne_zero
         (Polynomial.C_ne_zero.mpr (mul_ne_zero (by norm_num) (pow_ne_zero 3 hγ_ne)))
         (pow_ne_zero 66 hX1_ne)) (pow_ne_zero 3 hg4_ne)
     have hT2_deg : T2.natDegree = 78 := by
       dsimp only [T2]
-      rw [show 8 * Polynomial.C (γ ^ 3) = Polynomial.C (8 * γ ^ 3) by simp [Polynomial.C_mul]]
+      rw [show 8 * Polynomial.C (γ ^ 3) = Polynomial.C (8 * γ ^ 3) by
+        rw [Polynomial.C_mul, Polynomial.C_ofNat]]
       have h8γ : 8 * γ ^ 3 ≠ 0 := mul_ne_zero (by norm_num) (pow_ne_zero 3 hγ_ne)
       rw [mul_assoc, Polynomial.natDegree_C_mul h8γ,
         Polynomial.natDegree_mul (pow_ne_zero 66 hX1_ne) (pow_ne_zero 3 hg4_ne),
         Polynomial.natDegree_pow, Polynomial.natDegree_pow, hX1_deg, hdeg_g4]
-      norm_num
     have hc78_ne : (-T2).coeff 78 ≠ 0 := by
       rw [Polynomial.coeff_neg, neg_ne_zero, ← hT2_deg]
       exact Polynomial.leadingCoeff_ne_zero.mpr hT2_ne
