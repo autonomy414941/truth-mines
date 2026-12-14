@@ -64,16 +64,24 @@ $\mathbb{A}^2_K$, genuine birational maps $\Phi, \Psi \in \mathrm{Cr}_2(K) \setm
 ## Main Results
 
 All theorems are proved over **any** characteristic-zero field `K` (`[Field K] [CharZero K]`,
-without requiring algebraic closure) across 9 modules (21,321 lines of Lean 4) with `0` `sorry`,
+without requiring algebraic closure) across 12 modules (22,865 lines of Lean 4) with `0` `sorry`,
 `0` custom `axiom`, and `0` `native_decide`:
 
-1. **Universal Reduced Sweep-Eliminant Cramer–Bézout Theory (`¬ IsUnit Q₂`, `Q₂ ∣ G₀ · J_F`,
-   `B_{W₀} ∣ J_F`), Direct Squarefree-Denominator Post-Cremona Divisibility (`Squarefree M ⟹
-   Q₂ ∣ J_F`), and Unconditional Exclusion of 100% of $\Phi \in \mathrm{Cr}_2(K)$ Against the
-   Standard Quadratic Cremona Involution $\mathrm{Aut}(\mathbb{A}^2_K) \circ \Psi_{\mathrm{Cr}}
-   \circ \mathrm{Aff}_2(K)$ and Quadratic Projective-Fiber De Jonquières Post-Cremona
-   $\mathrm{Aut}(\mathbb{A}^2_K) \circ \Psi_2 \circ \mathrm{Aff}_2(K)$**
-   (`universal_reduced_sweepEliminant_cramer_bezout`,
+1. **Universal Fiber-Affine De Jonquières Reduced-Eliminant Quotient Law ($Q_2 \mid a(F_1) B_{u_0}$),
+   All-Multiplicity Projective-Fiber De Jonquières Exclusion ($\Psi_m(U, V) = (1/U, V / U^m)$ for
+   All $m \ge 1$ under $m \le 2 \lor u \mid v$), Universal Reduced Sweep-Eliminant Cramer–Bézout
+   Theory ($\neg \mathrm{IsUnit}(Q_2)$, $Q_2 \mid G_0 \cdot J_F$, $\mathrm{Squarefree}(M) \implies
+   Q_2 \mid J_F$), and Quadratic Cremona Involution Exclusion**
+   (`fiberAffineDeJonquieres_reducedEliminant_quotient_law` in
+   `FiberAffineEliminantQuotient.lean`;
+   `not_isPlanarKellerPair_of_arbitrary_preCremona_allMultiplicityProjectiveFiberPost_algClosed` in
+   `AllMultiplicityProjectiveFiberExclusion.lean`;
+   `not_isPlanarKellerPair_of_arbitrary_preCremona_allMultiplicityProjectiveFiberPost`,
+   `not_isPlanarKellerPair_of_arbitrary_preCremona_allMultiplicityProjectiveFiberWithAut`,
+   `speyer_graph_arbitrary_preCremona_allMultiplicityProjectiveFiberWithAut_exclusion`,
+   `speyer_monomial_arbitrary_preCremona_allMultiplicityProjectiveFiberWithAut_exclusion` in
+   `AllMultiplicityProjectiveFiberWithAut.lean`;
+   `universal_reduced_sweepEliminant_cramer_bezout`,
    `universal_reduced_sweepEliminant_not_isUnit`,
    `universal_reduced_sweepEliminant_squarefree_coprime`,
    `not_isPlanarKellerPair_of_squarefree_denom_isUnit_numJac_algClosed`,
@@ -85,6 +93,24 @@ without requiring algebraic closure) across 9 modules (21,321 lines of Lean 4) w
    `not_isPlanarKellerPair_of_arbitrary_preCremona_quadraticProjectiveFiberWithAut`,
    `speyer_canonical_arbitrary_preCremona_quadraticProjectiveFiberWithAut_exclusion`,
    `higherDegreePostPoleCancellation_witness` in `HigherDegreePostExclusion.lean`):
+   - **Universal Fiber-Affine De Jonquières Reduced-Eliminant Quotient Law & All-Multiplicity
+     Projective-Fiber Exclusion ($M = u_1^m$, All $m \ge 1$)**: For **every** fiber-affine de
+     Jonquières post-Cremona inverse $(r_1(u_1)/m(u_1),\, (a(u_1) u_2 + b(u_1))/m(u_1))$ ($m \neq 0$),
+     every irreducible factor of $G_0$ divides a squarefree linear pullback $F_1 - \alpha_i$ killed
+     by $D_1 = \kappa^{-1}[F_1, \cdot]$, forcing **$G_0 \mid D_1(G_0)$** ($D_1(G_0) = G_0 E_1$) and
+     cancelling $G_0^{d - m_{uv}} G_2 = m(F_1)$ identically from the $j = 1$ dual Keller balance to
+     yield
+     $$Q_2 \cdot \bigl(D_1(W_1) - W_1 E_1\bigr) = - a(F_1) \, B_{u_0}(G_0, W_1),$$
+     whence **$Q_2 \mid a(F_1) B_{u_0}(G_0, W_1)$** and **$B_{W_0}(G_0, W_1) \mid a(F_1)
+     B_{u_0}(G_0, W_1)$** unconditionally (`fiberAffineDeJonquieres_reducedEliminant_quotient_law`).
+     Combining this quotient law with the three-term ultrametric minimum law on
+     $G_2 B_g + F_2 B_{u_0} = F_1^{m - 1} B_{v_0}$ completely excludes **every multiplicity
+     $m \ge 1$** of $\Psi_m(U, V) = (1/U, V / U^m)$ and all pencil-preserving double-coset
+     conjugates $\mathrm{Aut}(\mathbb{A}^2_K) \circ \Psi_m \circ \mathrm{Aff}_2^{(U)}(K)$ against
+     **100% of $\Phi \in \mathrm{Cr}_2(K)$** whenever $m \le 2$ or $u \mid v$ — covering **100% of
+     polynomial graph curves $(p(w), q(w))$ ($\deg p \le 1$) of any degree** (including the cubic
+     pole-cancellation witness $(w + 1, (w + 1)^3)$ against $\Psi_3$!) and **100% of non-collinear
+     monomial curves $(w^r, w^s)$ ($1 \le r < s$, smooth or cuspidal)**.
    - **Universal Reduced Sweep-Eliminant Cramer–Bézout & Wronskian Factorization Law**: For
      **every** pair $(\Phi, \Psi) \in \mathrm{Cr}_2(L) \times \mathrm{Cr}_2(L)$ ($L = \overline{K}$,
      $\Psi^{-1} = (R_1 / M, R_2 / M)$) and reduced pullback $\varphi(w) = W_1 / G_0$
@@ -110,14 +136,11 @@ without requiring algebraic closure) across 9 modules (21,321 lines of Lean 4) w
      Complete Pole-Cancellation Witness**: Resolves the non-squarefree quadratic projective-fiber
      post-Cremona $\Psi_2(U, V) = (1/U, V / U^2)$ ($M = u_1^2$, $\mathrm{numJac} = -u_1^2$) and all
      double-coset conjugates $\mathrm{Aut}(\mathbb{A}^2_K) \circ \Psi_2 \circ \mathrm{Aff}_2(K)$
-     (including $\Psi(U, V) = (1/L, (N + P(L))/L^2)$ for $\deg P \le 2$ and arbitrary-degree
-     post-shears) against **100% of $\Phi \in \mathrm{Cr}_2(K)$**. Verified non-vacuous by
-     `higherDegreePostPoleCancellation_witness`, where `completeTwoSidedPoleCancelPreCremona`
-     ($\varphi^{-1}(x, y) = (\gamma(w + \gamma + 1),\, 1/(\gamma(w + \gamma + 1)^2))$) cancels
-     **100% of poles on both sides** against $\Psi_2$ on $(w + 1, (w + 1)^2)$ to give
-     $(F_1, F_2) = (x y, 1 - x^6 y^4) \in K[x, y]^2$, and against $\Psi_3(U, V) = (1/U, V / U^3)$
-     on $(w + 1, (w + 1)^3)$ to give $(F_1, F_2) = (x y, (x^3 y^2 - 1)^2(2 x^3 y^2 + 1)) \in
-     K[x, y]^2$ with $[F_1, F_2] = -6 x^6 y^4 (x^3 y^2 - 1)$.
+     against **100% of $\Phi \in \mathrm{Cr}_2(K)$**, verified non-vacuous by
+     `higherDegreePostPoleCancellation_witness` on both $(w + 1, (w + 1)^2)$ with $\Psi_2$ and
+     $(w + 1, (w + 1)^3)$ with $\Psi_3$ (the latter itself now unconditionally excluded for all
+     $\Phi \in \mathrm{Cr}_2(K)$ and all $m \ge 1$ by
+     `speyer_graph_arbitrary_preCremona_allMultiplicityProjectiveFiberWithAut_exclusion`).
 
 2. **Universal Sweep-Eliminant Integrality, Per-Factor Oblique Multiplicity Balance, Velocity-Scaling
    Primitive Reduction, and Unconditional Exclusion of Arbitrary Pre-Cremona
@@ -363,15 +386,16 @@ simultaneously:
 5. $\Psi \in \mathrm{Cr}_2(K)$ lies outside
    $(\mathrm{Aut}(\mathbb{A}^2_K) \circ \mathrm{PGL}_3(K)) \cup
    (\mathrm{Aut}(\mathbb{A}^2_K) \circ \Psi_{\mathrm{Cr}} \circ \mathrm{Aff}_2(K)) \cup
-   (\mathrm{Aut}(\mathbb{A}^2_K) \circ \Psi_2 \circ \mathrm{Aff}_2(K))$ and has a
-   **higher-multiplicity non-squarefree or multi-branch higher-degree inverse denominator $M$**
-   (e.g., projective-fiber de Jonquières maps of multiplicity $m \ge 3$ such as
-   $\Psi_m(U, V) = (1/U, V / U^m)$ for $m \ge 3$, or higher-degree post-Cremona maps with
-   non-constant $\mathrm{numJac}(M, R_1, R_2)$) whose cleared sweep eliminant has a
+   (\mathrm{Aut}(\mathbb{A}^2_K) \circ \Psi_2 \circ \mathrm{Aff}_2(K)) \cup
+   \bigcup_{m \ge 1,\, u \mid v} (\mathrm{Aut}(\mathbb{A}^2_K) \circ \Psi_m \circ
+   \mathrm{Aff}_2^{(U)}(K))$ and either is a multiplicity-$m \ge 3$ projective-fiber map on a
+   non-divisible-velocity curve ($u \nmid v$) or is a general higher-degree post-Cremona map with
+   non-constant $\mathrm{numJac}(M, R_1, R_2)$ whose cleared sweep eliminant has a
    positive-dimensional conductor locus where every irreducible factor of the non-unit reduced
    derivative $Q_2 = B_{W_0}(G_0, W_1) Q_\gamma$ divides $G_0 \cdot (\mathrm{numJac}(M, R_1, R_2))(F_1, F_2)$
    (all zero-dimensional conductor cases, all squarefree-$M$ constant-$\mathrm{numJac}$ cases,
-   $\mathrm{PGL}_3(K)$, $\Psi_{\mathrm{Cr}}$, and $\Psi_2$ being excluded by Results 1 and 2).
+   $\mathrm{PGL}_3(K)$, $\Psi_{\mathrm{Cr}}$, $\Psi_2$, and all $\Psi_m$ ($m \ge 1$) on graph or
+   monomial curves where $u \mid v$ being excluded by Results 1 and 2).
 
 ## Module Architecture
 
@@ -446,3 +470,19 @@ simultaneously:
   `not_isPlanarKellerPair_of_arbitrary_preCremona_quadraticProjectiveFiberWithAut`), and complete
   two-sided pole-cancellation polynomial witnesses (`completeTwoSidedPoleCancelPreCremona`,
   `higherDegreePostPoleCancellation_witness`).
+* `FiberAffineEliminantQuotient.lean` — Squarefree derivation divisibility
+  (`dvd_derivation_of_forall_irreducible_dvd`), exact prime-power multiplicity and 3-term
+  ultrametric minimum laws in `MvPolynomial (Fin 2) L` (`pow_mul_not_dvd_add_min_two_mvPoly`,
+  `eq_C_mul_pow_of_squarefree_same_exponent`), and the Universal Fiber-Affine De Jonquières
+  Reduced-Eliminant Quotient Law (`fiberAffineDeJonquieres_reducedEliminant_quotient_law`:
+  $D_1(G_0) = G_0 E_1$, $Q_2 (D_1 W_1 - W_1 E_1) = -a(F_1) B_{u_0}(G_0, W_1)$, and
+  $Q_2 \mid a(F_1) B_{u_0}$).
+* `AllMultiplicityProjectiveFiberExclusion.lean` — Algebraic-closure exclusion of all multiplicities
+  $m \ge 2$ of the projective-fiber de Jonquières post-Cremona family $\Psi_m(U, V) = (1/U, V / U^m)$
+  for $\deg u_0 = 0$ across 100% of $\varphi \in \mathrm{Cr}_2(L)$
+  (`not_isPlanarKellerPair_of_arbitrary_preCremona_allMultiplicityProjectiveFiberPost_algClosed`).
+* `AllMultiplicityProjectiveFiberWithAut.lean` — General-field descent to arbitrary characteristic-zero
+  fields $K$ for all multiplicities $m \ge 1$ under $m \le 2 \lor u \mid v$, pencil-preserving
+  double-coset conjugation $\mathrm{Aut}(\mathbb{A}^2_K) \circ \Psi_m \circ \mathrm{Aff}_2^{(U)}(K)$,
+  and unconditional all-multiplicity exclusions for all polynomial graph curves ($\deg p \le 1$) and
+  all non-collinear monomial curves $(w^r, w^s)$ ($1 \le r < s$, smooth or cuspidal).
