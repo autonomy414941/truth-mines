@@ -1,6 +1,6 @@
 schema_version = 1
 family = "hypercube-face-certificates"
-description = "Exact rational 5-face linear-forest averaging certificates proving sharp upper bounds on coils and snakes in hypercubes Q_n for n = 9..13, plus 9-cube lower-bound witnesses of length 192 (coil) and 191 (snake)."
+description = "Integer certificates from five-face averaging and six-face consistency proving upper bounds on coils and snakes in hypercubes Q_n for n = 9..13, plus 9-cube lower-bound witnesses of length 192 (coil) and 191 (snake)."
 
 [[claims]]
 id = "hypercube-coil-and-snake-bounds"
@@ -56,3 +56,63 @@ argv = [
 ]
 timeout_seconds = 60
 expect_stderr_contains = ["invalid lower witness"]
+
+[[claims]]
+id = "hypercube-layer-bounds"
+summary = "Bound induced cycles and paths in edges by (220,221), (446,447), (898,900), (1808,1811) and (3636,3639) in Q9 through Q13."
+tier = "standard"
+
+[[claims.inputs]]
+path = "layers.json"
+sha256 = "aaf58c31febefab6a53d061af20182e279576484f8ce644638aaf73f5a194cb1"
+
+[[claims.inputs]]
+path = "lower-witnesses.json"
+sha256 = "03a7decf7f00c802ab32a9ccabb05c3a4cc58aeb38b5eae1c402192a5861f365"
+
+[[claims.inputs]]
+path = "verify_faces.py"
+sha256 = "abb2af4824aa8567efa06e4d83f27617a9bd945ae7a552f2f0e688a3b3c5de4d"
+
+[[claims.inputs]]
+path = "verify_layers.py"
+sha256 = "f3e35c76cfa8007fd260858ce51923fd48f3e2a5fc1e38daf0375803c7daa4c4"
+
+[[claims.inputs]]
+path = "extensions.cpp"
+sha256 = "cb6b77dd5d84e3b7fb5716c5f32a1cdac050671398aea936ec20fe978d8332b3"
+
+[[claims.build]]
+name = "compile-extension-check"
+argv = ["g++", "-std=c++20", "-O3", "-march=native", "-Wall", "-Wextra", "-Wpedantic", "{family_dir}/extensions.cpp", "-o", "{build_dir}/extensions"]
+timeout_seconds = 60
+
+[[claims.checks]]
+name = "all-layer-bounds"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "verify_layers.py", "{build_dir}/extensions"]
+timeout_seconds = 600
+expect_stdout_contains = [
+  "Six-face check passed for 141 anchors and 898986491 labeled extensions.",
+  "All ten layer bounds verified.",
+]
+
+[[claims.checks]]
+name = "invalid-six-face-sum"
+kind = "negative"
+argv = [
+  "{python}", "-E", "-B", "-O", "-c",
+  "import json, pathlib, verify_layers; d = json.loads(pathlib.Path('layers.json').read_text()); d[0]['six'][1] = [row for row in d[0]['six'][1] if row[0]] + [[0,-1,0,0]]; p = pathlib.Path('{tmp_dir}') / 'bad6.json'; p.write_text(json.dumps(d)); verify_layers.check(pathlib.Path('{build_dir}/extensions'), p)",
+]
+timeout_seconds = 60
+expect_stderr_contains = ["negative six-face sum"]
+
+[[claims.checks]]
+name = "negative-integer-flag"
+kind = "negative"
+argv = [
+  "{python}", "-E", "-B", "-O", "-c",
+  "import json, pathlib, verify_layers; d = json.loads(pathlib.Path('layers.json').read_text()); d[0]['flags'][0][2] = -1; p = pathlib.Path('{tmp_dir}') / 'bad3.json'; p.write_text(json.dumps(d)); verify_layers.check(pathlib.Path('{build_dir}/extensions'), p)",
+]
+timeout_seconds = 60
+expect_stderr_contains = ["negative flag multiplier"]
