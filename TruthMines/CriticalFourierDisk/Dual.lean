@@ -75,16 +75,22 @@ lemma interpolant (N : ℕ) :
     (mul_le_mul_of_nonneg_right hb.first (Real.sqrt_nonneg (volume.real (region d)))) hh,
     mul_nonneg hh hb.nn]
 
-theorem envelope_bound :
-    (∫ x, E.u x ∂μ) - (∫ x, E.v x ∂ν) ≤ K * multiplier d p * B := by
+omit Q G hb in
+theorem of_interpolants {L : ℝ}
+    (h : ∀ N, delta μ ν ((averaging d).toAverages.interpolant E N) ≤ L) :
+    (∫ x, E.u x ∂μ) - (∫ x, E.v x ∂ν) ≤ L := by
   let A := (averaging d).toAverages
   have he (N : ℕ) := integrated_bound μ ν E.u E.v
     (F := fun x => A.interpolant E N x.val) (by fun_prop)
-    (interpolant Q G E hb N)
+    (h N)
     (fun x => (A.sandwich E N x).1) (fun x => (A.sandwich E N x).2)
   have hh := le_of_tendsto_of_tendsto
     tendsto_const_nhds (tendsto_const_nhds.add ((Averages.error_limit P).const_mul 2))
       (Eventually.of_forall he)
   simpa only [mul_zero,add_zero] using hh
+
+theorem envelope_bound :
+    (∫ x, E.u x ∂μ) - (∫ x, E.v x ∂ν) ≤ K * multiplier d p * B :=
+  of_interpolants E (interpolant Q G E hb)
 
 end TruthMines.CriticalFourierDisk

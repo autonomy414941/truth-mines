@@ -96,9 +96,11 @@ private lemma compact_square {f : Test d} {C : ℝ} (hs : vanishes f 4) (ha : �
   have he : 5 < ‖x‖ := lt_of_not_ge (fun h => hx (mem_closedBall_zero_iff.mpr h))
   simp [indicator_of_notMem hx,hs x (by linarith)]
 
-lemma coarse_bill :
-    delta μ ν ((averaging d).smooth (scale 1) ((averaging d).smooth (scale 0) E.mid)) ≤
-      K * surcharge p * (ratio P.cost p 0 * √(volume.real (region d))) := by
+omit G Q in
+lemma coarse_test :
+    let f := (averaging d).smooth (scale 0) E.mid
+    vanishes f 4 ∧ (∀ x, |f x| ≤ coefficient P 0) ∧
+      (∫ x, f x ^ 2) ≤ coefficient P 0 ^ 2 * volume.real (region d) := by
   let f := (averaging d).smooth (scale 0) E.mid
   have hs : vanishes f 4 := by
     intro x hx
@@ -112,7 +114,12 @@ lemma coarse_bill :
     (average_size (averaging d).toAverages (scale_pos 0) (mid_abs E) x).trans
       ((P.mono (by norm_num) (by norm_num [reach,width,scale] : 12 ≤ reach 0)).trans
         (le_mul_of_one_le_left (P.pos (reach_pos _)).le (one_le_pow₀ (by norm_num))))
-  exact (le_abs_self _).trans (bill Q G (i := 0) (j := 0) le_rfl measureReal_nonneg hs
-    (compact_square hs ha))
+  exact ⟨hs,ha,compact_square hs ha⟩
+
+lemma coarse_bill :
+    delta μ ν ((averaging d).smooth (scale 1) ((averaging d).smooth (scale 0) E.mid)) ≤
+      K * surcharge p * (ratio P.cost p 0 * √(volume.real (region d))) := by
+  obtain ⟨hs,_,he⟩ := coarse_test E
+  exact (le_abs_self _).trans (bill Q G (i := 0) (j := 0) le_rfl measureReal_nonneg hs he)
 
 end TruthMines.CriticalFourierDisk
