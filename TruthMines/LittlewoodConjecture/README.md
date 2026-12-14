@@ -215,3 +215,11 @@ Dirichlet estimate `L(x, y) ≤ 1 / 2`.
   (`littlewoodPair_sqrt_iff_primal_pell_product`,
   `littlewoodPair_sqrt2_sqrt3_iff_primal_pell_product`,
   `primal_pell_factors_pos_and_min_lt_sqrt`).
+* `CubicFieldResolutionAndRotation.lean` — trigonometry-free aperiodic `SO(2, ℝ)` linear-form
+  crossing theorem (`exists_so2Iter_linear_form_lt` via finite box pigeonhole and `det(I - P)`
+  geometric-sum inversion), real cube roots and `ℚ`-linear independence of
+  `{1, ∛(m³ + 1), ∛(m³ + 1)²}` (`cubic_rat_linear_independent`,
+  `cbrt_succ_cube_rat_linear_independent`), and unconditional resolution of `LittlewoodPair` on
+  every pure cubic field `ℚ(∛(m³ + 1))` (`m ≥ 1`, `littlewoodPair_pure_cubic_field`,
+  `littlewoodPair_cbrt_succ_cube`), including `(∛2, ∛4)` and all `(α, β) ∈ ℚ(∛2)²`
+  (`littlewoodPair_cbrt2_cbrt4`, `littlewoodPair_rat_cbrt2_field`).
