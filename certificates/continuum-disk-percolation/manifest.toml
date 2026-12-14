@@ -1,0 +1,35 @@
+schema_version = 1
+family = "continuum-disk-percolation"
+description = "Deterministic integer outward-interval certificate proving lambda_c < 9/4 for planar Gilbert disk percolation."
+
+[[claims]]
+id = "planar-gilbert-disk-upper-bound"
+summary = "Certify lambda_c < 9/4 via 128-bit outward intervals over 13,824 entrances and 18 increasing events, cross-check 432 exact N=1 intervals, and verify rejection at intensity 2.23."
+tier = "standard"
+
+[[claims.build]]
+name = "compile-verify"
+argv = ["g++", "-std=c++20", "-O3", "{family_dir}/verify.cpp", "-o", "{build_dir}/verify"]
+timeout_seconds = 60
+
+[[claims.checks]]
+name = "certify-intensity-2250"
+kind = "positive"
+argv = ["{build_dir}/verify", "48", "390", "2250", "96"]
+timeout_seconds = 60
+expect_stdout_contains = ["PASS mesh=48 side=390/1000 intensity=2250/1000 resolution=96 entrances=13824 upsets=18 indexed_entrance=7006 indexed_upset=204 conditional_slack_lower=172570636878/100000000000000"]
+
+[[claims.checks]]
+name = "exact-small-mesh-controls"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/small_controls.py", "{build_dir}/verify"]
+timeout_seconds = 30
+expect_stdout_contains = ["Exact enumeration agrees on 432 event intervals across 4 cases"]
+
+[[claims.checks]]
+name = "reject-intensity-2230"
+kind = "negative"
+argv = ["{build_dir}/verify", "48", "390", "2230", "96"]
+timeout_seconds = 60
+expect_exit = 1
+expect_stdout_contains = ["FAIL mesh=48 side=390/1000 intensity=2230/1000 resolution=96"]

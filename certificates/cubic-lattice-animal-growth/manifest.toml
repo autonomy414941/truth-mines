@@ -1,0 +1,60 @@
+schema_version = 1
+family = "cubic-lattice-animal-growth"
+description = "Integer transfer-matrix lower bounds on the growth constant lambda_3 of fixed 3D polycubes."
+
+[[claims]]
+id = "polycube-transfer-controls-and-six-site"
+summary = "Verify return-polynomial and geometric-lifting controls plus the six-site transfer certificate proving lambda_3 > 7.05 (4,292,166 states)."
+tier = "standard"
+
+[[claims.build]]
+name = "compile-verify"
+argv = ["g++", "-O3", "-std=c++20", "-fopenmp", "{family_dir}/verify.cpp", "-o", "{build_dir}/verify"]
+timeout_seconds = 60
+
+[[claims.checks]]
+name = "finite-and-geometric-controls"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/controls.py", "{build_dir}/verify"]
+timeout_seconds = 60
+expect_stdout_contains = ["exact rounding controls passed"]
+
+[[claims.checks]]
+name = "certify-six-site-705"
+kind = "positive"
+argv = ["{build_dir}/verify", "17", "21", "22", "6", "3", "705", "100", "352"]
+timeout_seconds = 120
+expect_stdout_contains = ["minimum ratio "]
+
+[[claims.checks]]
+name = "reject-six-site-750"
+kind = "negative"
+argv = ["{build_dir}/verify", "17", "21", "22", "6", "3", "750", "100", "352"]
+timeout_seconds = 120
+expect_exit = 1
+expect_stdout_contains = ["inconclusive;"]
+
+[[claims]]
+id = "polycube-eight-site-record"
+summary = "Certify the eight-site transfer lower bound lambda_3 > 7.3500037 (210,922,790 states, requires ~30 GiB RAM)."
+tier = "heavy"
+
+[[claims.build]]
+name = "compile-verify"
+argv = ["g++", "-O3", "-std=c++20", "-fopenmp", "{family_dir}/verify.cpp", "-o", "{build_dir}/verify"]
+timeout_seconds = 60
+
+[[claims.checks]]
+name = "certify-eight-site-73500037"
+kind = "positive"
+argv = ["{build_dir}/verify", "17", "21", "22", "8", "4", "147", "20", "512", "54"]
+timeout_seconds = 3600
+expect_stdout_contains = ["minimum ratio 10156110526823/10156069141730"]
+
+[[claims.checks]]
+name = "reject-eight-site-750"
+kind = "negative"
+argv = ["{build_dir}/verify", "17", "21", "22", "8", "4", "150", "20", "512", "54"]
+timeout_seconds = 3600
+expect_exit = 1
+expect_stdout_contains = ["inconclusive;"]

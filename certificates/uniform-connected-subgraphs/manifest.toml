@@ -1,0 +1,155 @@
+schema_version = 1
+family = "uniform-connected-subgraphs"
+description = "Exact 3,701-vertex positive-covariance counterexample for uniform connected spanning subgraphs, plus weighted forest Rayleigh positivity and cycle-square certificates on Guo's core and the 3-cube."
+
+[[claims]]
+id = "connected-subgraph-counterexample"
+summary = "Verify by two independent exact integer methods that the 3,701-vertex subdivision (18, 73, 1159, 385) of Guo's 8-vertex core has strictly positive marked-edge covariance under uniform connected spanning subgraphs."
+tier = "standard"
+
+[[claims.checks]]
+name = "verify-3701-vertex-witness"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py"]
+timeout_seconds = 30
+expect_stdout_contains = [
+  "Vertices: 3701. Edges: 3710.",
+  "(6356143433252732035, 79579629743671193251, 1260518047740465275685, 15781827553883805791685)",
+  "733501619025160755535745464485/4584031607099398662749149634296016373342724",
+]
+
+[[claims.checks]]
+name = "reject-unsubdivided-core-negative-covariance"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--witness", "1", "1", "1", "1"]
+timeout_seconds = 30
+expect_stderr_contains = ["Expected positive covariance"]
+
+[[claims]]
+id = "weighted-forest-cube-and-core"
+summary = "Certify weighted forest Rayleigh positivity across all edge pairs of the 3-cube (including the exact integer Gram certificate for arbitrary positive activities on skew edges), cycle-square identities on Guo's core and cube proper minors, and skew-pair cycle-square/unit-vector obstructions."
+tier = "standard"
+
+[[claims.inputs]]
+path = "cube-skew-gram.jsonl"
+sha256 = "025913d76e0e484d102657278759cce3ab878ed8e4ec8339395256066e06f1de"
+
+[[claims.build]]
+name = "compile-verify-forest-squares"
+argv = [
+  "g++",
+  "-std=c++20",
+  "-O3",
+  "-Wall",
+  "-Wextra",
+  "{family_dir}/verify_forest_squares.cpp",
+  "-o",
+  "{build_dir}/verify_forest_squares",
+]
+timeout_seconds = 60
+
+[[claims.checks]]
+name = "guo-core-forest-squares"
+kind = "positive"
+argv = ["{build_dir}/verify_forest_squares"]
+timeout_seconds = 60
+expect_stdout_contains = [
+  "contains Guo's pair 01,67",
+  "Verified 7 orbits covering 64 pairs; incompatible signs in 3 orbits covering 72 pairs",
+]
+
+[[claims.checks]]
+name = "cube-proper-minors-forest-squares"
+kind = "positive"
+argv = ["{build_dir}/verify_forest_squares", "--cube-minors"]
+timeout_seconds = 60
+expect_stdout_contains = [
+  "Deleted 01: verified 55 pairs",
+  "Contracted 01: verified 55 pairs",
+]
+
+[[claims.checks]]
+name = "cube-forests-orbits-and-opposite-parallel"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_cube_forests.py"]
+timeout_seconds = 60
+expect_stdout_contains = [
+  "arbitrary positive activities via cycle squares, 6 cycles through the pair",
+  "Certified all 66 edge pairs",
+]
+
+[[claims.checks]]
+name = "cube-skew-gram-certificate"
+kind = "positive"
+argv = [
+  "{python}",
+  "-E",
+  "-B",
+  "-O",
+  "{family_dir}/verify_unrestricted_cube_activities.py",
+  "{family_dir}/cube-skew-gram.jsonl",
+]
+timeout_seconds = 60
+expect_stdout_contains = [
+  "Degree 7: verified 109 Gram blocks",
+  "Degree 11: verified 178 Gram blocks",
+  "Verified strict positivity of the skew Rayleigh difference",
+]
+
+[[claims.checks]]
+name = "cube-three-activities-partitions"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_three_cube_activities.py"]
+timeout_seconds = 60
+expect_stdout_contains = ["Verified all six activity orders in 9,330 three-part partitions"]
+
+[[claims.checks]]
+name = "cube-skew-sign-obstruction"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_sign_obstruction.py"]
+timeout_seconds = 30
+expect_stdout_contains = ["13 coefficient equations imply 0 = 4"]
+
+[[claims.checks]]
+name = "cube-skew-unit-vector-obstruction"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_unit_vector_obstruction.py"]
+timeout_seconds = 30
+expect_stdout_contains = [
+  "60 coefficient equations rule out unit vectors",
+  "The all-squarefree coefficient requires 9, with absolute bound 7",
+]
+
+[[claims.checks]]
+name = "reject-indefinite-gram-block"
+kind = "negative"
+argv = [
+  "{python}",
+  "-E",
+  "-B",
+  "-O",
+  "-c",
+  "import json, pathlib, subprocess, sys; src = pathlib.Path(sys.argv[1]); dst = pathlib.Path(sys.argv[2]); lines = src.read_text(encoding='utf-8').splitlines(); rec = json.loads(lines[1]); rec[3][0] = -abs(rec[3][0]); lines[1] = json.dumps(rec); dst.write_text('\\n'.join(lines) + '\\n', encoding='utf-8'); proc = subprocess.run([sys.executable, '-E', '-B', '-O', sys.argv[3], str(dst)]); raise SystemExit(proc.returncode)",
+  "{family_dir}/cube-skew-gram.jsonl",
+  "{tmp_dir}/indefinite-gram.jsonl",
+  "{family_dir}/verify_unrestricted_cube_activities.py",
+]
+timeout_seconds = 30
+expect_stderr_contains = ["Gram matrix is not positive definite"]
+
+[[claims.checks]]
+name = "reject-incomplete-gram-certificate"
+kind = "negative"
+argv = [
+  "{python}",
+  "-E",
+  "-B",
+  "-O",
+  "-c",
+  "import pathlib, subprocess, sys; src = pathlib.Path(sys.argv[1]); dst = pathlib.Path(sys.argv[2]); lines = src.read_text(encoding='utf-8').splitlines(); dst.write_text('\\n'.join(lines[:1] + lines[2:]) + '\\n', encoding='utf-8'); proc = subprocess.run([sys.executable, '-E', '-B', '-O', sys.argv[3], str(dst)]); raise SystemExit(proc.returncode)",
+  "{family_dir}/cube-skew-gram.jsonl",
+  "{tmp_dir}/truncated-gram.jsonl",
+  "{family_dir}/verify_unrestricted_cube_activities.py",
+]
+timeout_seconds = 30
+expect_stderr_contains = ["remaining polynomial has a negative coefficient"]
