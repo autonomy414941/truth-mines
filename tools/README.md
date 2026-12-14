@@ -54,20 +54,23 @@ python3 tools/index_formal_conjectures.py --root /path/to/formal-conjectures --c
 
 ## Check external prior art before investing effort
 
-`check_prior_art.py` queries ten public external surfaces across twelve venues:
+`check_prior_art.py` queries public external surfaces across fifteen venues:
 
 - `upstream_prs_issues` for upstream PRs, issues, and external links posted in their comments (default `google-deepmind/formal-conjectures`).
-- `github_issues`, `github_repositories`, and `github_code` for GitHub-wide issues, repositories (names, descriptions, and README files), and code.
-- `palomar` for the Palomar Registry API.
-- `lefttosolve` for `lefttosolve2/open-math-agents` (`proofs/<decl>.lean` and `data/status_overrides.json`).
-- `arxiv` for arXiv preprints, with DataCite `10.48550` fallback on HTTP 403 or 429.
-- `openalex` for published non-arXiv mathematics literature.
-- `hexagon` for Hexagon Math preprints (`hexagonmath.org/api/v1/works`).
-- `zenodo` for Zenodo records, with DataCite `10.5281` fallback on HTTP 403 or 429.
-- `isitsolved` for the [isitsolved.com](https://isitsolved.com/) search API (2-hour cache TTL).
-- `live_miners` for watched fast-moving AI-math and Lean repositories (`WATCHED_MINER_REPOS`, including `kolinhuang0427/open-math-results`, `kolinhuang0427/open-conjectures`, `LuminaBench/solved-conjectures`, `openai/math`, `jaakkokulhia/game-theory-pack`, `DanielZagaynov/lean-open-problems`, `ObuchiYuki/small-open-problems`, `xennygrimmato/math`, `mxym/math`, `anthropics/formal-math`, `aliuyar1234/verified-math-bounds`, `aliuyar1234/verified-combinatorics`, `gokhanmergen/agentic-information-theory`, `LeeMarshall1113/ai-math-results`, `valenvenk/solved-problems`, `lisresearchgroup/math-rsi`, `1337isnot1337/solved-conjectures`, `Argus-AiTeam/argus-mathematics`, `elder-plinius/V3R1T4S`, `ProgramComputer/open-math-research`, and `Aafimalek/novel-discoveries`; cached 2 hours per index).
+- `github_issues`, `github_repositories` (sorted by `updated`, with unquoted token fallback when a quoted phrase returns zero hits), and `github_code` for GitHub-wide issues, repositories (names, descriptions, and README files), and code.
+- `palomar` for the Palomar Registry API (5-minute cache TTL).
+- `lefttosolve` for the live [lefttosolve.com](https://lefttosolve.com/) APIs (`/api/problems?q=`, `/api/problems/<decl>`, and `/api/solved-elsewhere`, 2–15 minute cache TTL).
+- `erdosproblems` for [teorth/erdosproblems](https://github.com/teorth/erdosproblems) `data/problems.yaml` when Erdős `#N` or OEIS `Axxxxxx` identifiers are queried (15-minute cache TTL with ETag `304` revalidation; `not_applicable` otherwise).
+- `arxiv` for arXiv preprints, with DataCite `10.48550` fallback on HTTP 403 or 429 (6-hour cache TTL).
+- `openalex` for published non-arXiv literature (24-hour cache TTL).
+- `hexagon` for Hexagon Math preprints (`hexagonmath.org/api/v1/works`, 2-hour cache TTL).
+- `airr` for [airr.science](https://airr.science/) AI-assisted mathematics, physics, and quantum preprints (`airr.science/assets/search-index.json`, 15-minute cache TTL with gzip and ETag `304` revalidation; disable with `--skip-airr`).
+- `zenodo` for Zenodo records, with DataCite `10.5281` fallback on HTTP 403 or 429 (6-hour cache TTL).
+- `isitsolved` for the [isitsolved.com](https://isitsolved.com/) search API (15-minute cache TTL).
+- `qiqcop` for the [QIQCOP Zoo](https://qiqc-op.com/) live JSON index (`qiqc-op.com/api/index.json`) tracking solved quantum-information and error-correction problems (15-minute cache TTL with ETag `304` revalidation; disable with `--skip-qiqcop`).
+- `live_miners` for watched fast-moving AI-science and Lean repositories (`WATCHED_MINER_REPOS`, indexed format-agnostically with GitHub `#L<lineno>` links via authenticated GitHub Contents API with ETag `304` revalidation when a token is available; 30-minute cache TTL, reporting `partial` only when at least half of watched indexes fail).
 
-Pass `--json` for JSON output or `--markdown` for Markdown output. GitHub code search requires a token from `GH_TOKEN`, `GITHUB_TOKEN`, or `gh auth token`. Without a token, `github_code` reports `skipped` and the command exits with code 2 by default.
+Pass `--live` for fast real-time checks (keeping `openalex`, 1-term `arxiv`, `airr`, `qiqcop`, `live_miners`, and the live registries while skipping `zenodo`, with a 25-second wall-clock budget), `--terms-from FILE` to extract terms from a PR body (last standalone `<!-- prior-art-terms: {...} -->` comment merged with unambiguous IDs outside `## Prior-art check` up to 6 terms, falling back to the first non-generic `#`/`##` heading), `--exclude-url URL` to hide the PR under review, `--exclude-source-repo OWNER/REPO` to exclude a repo's code/repo/Zenodo hits while keeping sibling PRs in `github_issues`, and `--json` or `--markdown` for formatted output. GitHub code search requires a token from `GH_TOKEN`, `GITHUB_TOKEN`, or `gh auth token`; without a token, `github_code` reports `skipped` and the command exits with code 2 unless `--allow-incomplete` is set.
 
 ```sh
 python3 tools/check_prior_art.py \
