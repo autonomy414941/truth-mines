@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.MahlerPeriods.ResidueBoxes
+public import TruthMines.MahlerPeriods.ResidueFamily
 import Mathlib.Analysis.SpecificLimits.Normed
 
 /-!
@@ -42,47 +42,42 @@ private theorem slow_growth (r : ℕ → ℕ) {C d : ℕ}
   rw [mul_assoc, ← mul_pow, add_mul, one_mul, mul_comm N]
   exact Nat.mul_le_mul_left _ (Nat.pow_le_pow_left (by omega) _)
 
-variable {ι κ : Type} [Fintype ι] [Fintype κ] {B : Finset Radix}
-    {x : ι → ℕ → ℚ} {f : κ → Positions} {D m : ℕ}
+variable [Sampling] {ι : Type} [Fintype ι] {C : ℝ} {x : ι → ℕ → ℚ} {D m : ℕ}
 
-def mixed (B : Finset Radix) (x : ι → ℕ → ℚ) (f : κ → Positions)
-    (p : Box ι D × Box κ m) : ℕ → ℚ :=
-  monomial x p.1 * residue B (total f p.2)
+def mixed (R : ResidueFamily C) (x : ι → ℕ → ℚ)
+    (p : Box ι D × R.I m) : ℕ → ℚ :=
+  monomial x p.1 * R.v m p.2
 
-variable [Sampling]
+def boxRank (R : ResidueFamily C) (x : ι → ℕ → ℚ) (D m : ℕ) : ℕ :=
+  finrank ℚ (Submodule.span ℚ (Set.range fun p : Box ι D × R.I m => germ (mixed R x p)))
 
-def boxRank (B : Finset Radix) (x : ι → ℕ → ℚ) (f : κ → Positions) (D m : ℕ) : ℕ :=
-  finrank ℚ (Submodule.span ℚ (Set.range fun p : Box ι D × Box κ m => germ (mixed B x f p)))
-
-theorem boxRank_pos (B : Finset Radix) (x : ι → ℕ → ℚ) (f : κ → Positions) (D m : ℕ) :
-    0 < boxRank B x f D m := by
+theorem boxRank_pos (R : ResidueFamily C) (x : ι → ℕ → ℚ) (D m : ℕ) :
+    0 < boxRank R x D m := by
   classical
-  let V := Submodule.span ℚ (Set.range fun p : Box ι D × Box κ m => germ (mixed B x f p))
+  let V := Submodule.span ℚ (Set.range fun p : Box ι D × R.I m => germ (mixed R x p))
   have : Module.Finite ℚ V := Module.Finite.span_of_finite _ (Set.finite_range _)
   have he : (1 : GermQ) ∈ V := by
-    have hh : germ (mixed B x f ((0 : Box ι D), (0 : Box κ m))) ∈ V :=
+    obtain ⟨i,hi⟩ := R.one m
+    have hh : germ (mixed R x ((0 : Box ι D), i)) ∈ V :=
       Submodule.subset_span (Set.mem_range_self _)
-    simpa [mixed] using hh
+    simpa [mixed,hi] using hh
   exact (finrank_pos_iff_exists_ne_zero (M := V)).mpr
     ⟨⟨1, he⟩, fun h => one_ne_zero (congrArg Subtype.val h)⟩
 
-theorem boxRank_slow (B : Finset Radix) (x : ι → ℕ → ℚ) (f : κ → Positions) (D N : ℕ) :
-    ∃ m, boxRank B x f D (m + N) ≤ 2 * boxRank B x f D m := by
+theorem boxRank_slow (R : ResidueFamily C) (x : ι → ℕ → ℚ) (D N : ℕ) :
+    ∃ m, boxRank R x D (m + N) ≤ 2 * boxRank R x D m := by
   classical
-  refine slow_growth (boxRank B x f D) (C := Fintype.card (Box ι D)) (d := Fintype.card κ)
+  obtain ⟨a,b,h⟩ := R.poly
+  refine slow_growth (boxRank R x D) (C := Fintype.card (Box ι D) * a) (d := b)
     (boxRank_pos ..) (fun m => ?_) N
   refine (finrank_range_le_card (R := ℚ)
-    (fun p : Box ι D × Box κ m => germ (mixed B x f p))).trans_eq ?_
-  rw [Fintype.card_prod, show Fintype.card (Box κ m) = (m + 1) ^ Fintype.card κ by
-    unfold Box; rw [Fintype.card_fun, Fintype.card_fin]]
+    (fun p : Box ι D × R.I m => germ (mixed R x p))).trans ?_
+  rw [Fintype.card_prod, mul_assoc]
+  exact Nat.mul_le_mul_left _ (h m)
 
-theorem height_mixed {H : ℝ}
+theorem height_mixed {H : ℝ} {R : ResidueFamily C}
     (hb : HeightBound (fun a : Box ι D => monomial x a) (D * H)) :
-    HeightBound (fun p : Box ι D × Box κ m => mixed B x f p)
-      (D * H + ∑ b ∈ B, b.cost) :=
-  by
-    have he := (hb.prod (height_residues B)).comp
-      (fun p : Box ι D × Box κ m => (p.1, total f p.2))
-    simpa only [Function.comp_def, mixed] using he
+    HeightBound (fun p : Box ι D × R.I m => mixed R x p) (D * H + C) :=
+  hb.prod (R.height m)
 
 end TruthMines.MahlerPeriods

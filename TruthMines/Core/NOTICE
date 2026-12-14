@@ -475,3 +475,11 @@ initial-value theorem for matrix differential equations in
 [PeriodBounds/MarkedSystems/FormalFlags/TransportLaws](https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/OAI/NumberTheory/Transcendence/PeriodBounds/MarkedSystems/FormalFlags/TransportLaws.lean)
 from the same Apache-2.0 release. It narrows the imports and changes
 the namespace for Lean 4.35.0.
+
+## `TruthMines/Core/LinearAlgebra/Matrix/TraceTwo.lean` (Apache-2.0)
+
+Adapted from the two-dimensional Cayley and trace identities in
+[OpenAI, *Math*, Modularity/Galois/Eisen](https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/OAI/NumberTheory/Transcendence/Modularity/Galois/Eisen.lean)
+under the [Apache License 2.0](LICENSE-APACHE). The extraction uses the
+adjugate in place of the inverse to allow determinant minus one and
+specializes the identity to traces of powers.

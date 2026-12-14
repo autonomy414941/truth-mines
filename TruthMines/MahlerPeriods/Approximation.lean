@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.MahlerPeriods.SampledLevels
+public import TruthMines.MahlerPeriods.ResidueAction
 
 /-!
 # Multiplication at fixed precision
@@ -35,21 +36,31 @@ theorem common_positions {I : Type} [Fintype I] {y : I → ℂ}
   obtain ⟨S, hS⟩ := finite_shifts hz
   exact ⟨S, fun i => ⟨_, hS i, he i⟩⟩
 
-theorem ApproxAt.acts {W : ℝ} (h : ApproxAt F B x f d a W)
+theorem ApproxAt.acts (h : ApproxAt F B x f d a w)
     (hx : generators F x ≤ (growth H).restrictScalars F)
-    (hc : ∀ b ∈ B, complexify b.clock ∈ parameters F x) (hW : w + k * H ≤ W) :
-    ∀ u ∈ observed F B x f w k m, a • u ∈ observed F B x f w (k + d) (m + 1) := by
-  rintro _ ⟨v, hv, rfl⟩
+    (hc : ∀ b ∈ B, complexify b.clock ∈ parameters F x) :
+    Acts F x (ResidueFamily.digits B f) w d 1 (fun _ => a) := by
   obtain ⟨z, hz, he⟩ := h
-  have ha : sample w (v * z) = a • sample w v := by
-    rw [← map_smul, eq_comm, sample_eq]
-    have hmul := growth.mul he (show v ∈ growth (k * H) from product_growth hx hv)
-    rw [sub_mul, mul_comm z] at hmul
-    exact growth.mono (show -W + k * H ≤ -w by linarith) hmul
-  obtain ⟨p, hp, t, ht, heq⟩ := Submodule.mem_sup.mp
-    (multiply_shift hx hc w (Submodule.mul_mem_mul hv hz))
-  refine ⟨p, hp, ?_⟩
+  refine Acts.approx ?_ he
+  apply Acts.of_basis
+  intro m i
+  have ha := Submodule.mul_mem_mul (level_one F x 0) (mem_residueSpan (F := F) B f i)
+  rw [one_mul] at ha
+  have hh := multiply_shift hx hc w (Submodule.mul_mem_mul ha hz)
+  rw [zero_add] at hh
+  exact hh
+
+variable {C : ℝ} {R : ResidueFamily C}
+
+omit [Fintype κ] in
+theorem Acts.sampled {W : ℝ} (h : Acts F x R W d 1 (fun _ => a))
+    (hx : generators F x ≤ (growth H).restrictScalars F) (hW : w + k * H ≤ W) :
+    ∀ u ∈ observed F R x w k m, a • u ∈ observed F R x w (k + d) (m + 1) := by
+  rintro _ ⟨v, hv, rfl⟩
+  obtain ⟨p,hp,t,ht,he⟩ := Submodule.mem_sup.mp (h.extend hx hW hv)
+  refine ⟨p,hp,?_⟩
+  have ha : v * (fun _ => a) = a • v := by ext; simp [mul_comm]
   change sample w p = a • sample w v
-  rwa [← heq, map_add, sample_eq_zero.mpr ht, add_zero] at ha
+  rw [← map_smul, ← ha, ← he, map_add, sample_eq_zero.mpr ht, add_zero]
 
 end TruthMines.MahlerPeriods

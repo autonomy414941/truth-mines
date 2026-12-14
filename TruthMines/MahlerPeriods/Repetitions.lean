@@ -19,7 +19,7 @@ open Core.NumberTheory.Transcendence Filter
 
 variable {b n i j t : ℕ} {x : ℝ}
 
-private theorem spread {α : Type} {d : ℕ → α} (h : block d t i = block d t j)
+theorem spread {α : Type} {d : ℕ → α} (h : block d t i = block d t j)
     (hij : i < j) (ht : 2 * n ≤ t) :
     ∃ k : ℕ, i + n ≤ k ∧ k ≤ j + n ∧ block d n i = block d n k := by
   let a := j - i
@@ -60,27 +60,33 @@ theorem first_repetition (hb : 1 < b) (hx : Irrational x)
   exact hk'.trans (Nat.add_le_add_right
     (hj.trans (Nat.mul_le_mul_left C (by omega))) _)
 
-theorem complexity_growth (hb : 1 < b) (hx : Irrational x)
-    (hp : (x : ℂ) ∈ Curves.periodField) :
-    Tendsto (fun n : ℕ => (complexity b x n : ℝ) / n) atTop atTop := by
+theorem complexity_of_first_repetition {d : ℕ → ℤ} (hd : (Set.range d).Finite)
+    (hr : ∀ C : ℕ, ∀ᶠ n in atTop, ∀ i j : ℕ, i < j → j ≤ C * n →
+      block d n i ≠ block d n j) :
+    Tendsto (fun n : ℕ => (words d n : ℝ) / n) atTop atTop := by
   refine tendsto_atTop.mpr fun r => ?_
   obtain ⟨C, hC⟩ := exists_nat_gt r
-  filter_upwards [first_repetition hb hx hp C, eventually_gt_atTop 0] with n hn hn'
-  let f (i : Fin (C * n + 1)) := block (digit b x) n i.val
+  filter_upwards [hr C, eventually_gt_atTop 0] with n hn hn'
+  let f (i : Fin (C * n + 1)) := block d n i.val
   have hi : Function.Injective f := by
     intro i j h
     rcases lt_trichotomy i.val j.val with h' | h' | h'
     · exact (hn _ _ h' (by omega) h).elim
     · exact Fin.ext h'
     · exact (hn _ _ h' (by omega) h.symm).elim
-  have hf := finite_blocks (finite_digits hb x) n
-  have hle : (Set.range f).ncard ≤ complexity b x n := by
+  have hf := finite_blocks hd n
+  have hle : (Set.range f).ncard ≤ words d n := by
     apply Set.ncard_le_ncard _ hf
     rintro _ ⟨i, rfl⟩
     exact ⟨i.val, rfl⟩
   rw [Set.ncard_range_of_injective hi, Nat.card_fin] at hle
   apply hC.le.trans
   rw [le_div_iff₀ (by positivity)]
-  exact_mod_cast (show C * n ≤ complexity b x n by omega)
+  exact_mod_cast (show C * n ≤ words d n by omega)
+
+theorem complexity_growth (hb : 1 < b) (hx : Irrational x)
+    (hp : (x : ℂ) ∈ Curves.periodField) :
+    Tendsto (fun n : ℕ => (complexity b x n : ℝ) / n) atTop atTop :=
+  complexity_of_first_repetition (finite_digits hb x) (first_repetition hb hx hp)
 
 end TruthMines.MahlerPeriods.Digits
