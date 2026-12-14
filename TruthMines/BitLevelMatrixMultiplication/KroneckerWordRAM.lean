@@ -33,7 +33,7 @@ memory semantics):
    bilinear matrix-multiplication schemes over `ℤ` reaching exponent `9 / 4 + ε` (and general
    rectangular bounds), and combining them with `(X⁺, X⁻)` unsigned-difference 3D-packed word
    arithmetic yields borrow-free integer block evaluation matching the Schur–Maclaurin cube-root
-   word-length threshold `γ_* = 1 / 3` (`TriRectangularRank.schur_maclaurin_triRect_balance`).
+   word-length threshold `γ_* = 1 / 3`.
 -/
 
 set_option autoImplicit false
