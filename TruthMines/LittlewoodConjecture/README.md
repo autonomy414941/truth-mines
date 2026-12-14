@@ -204,3 +204,14 @@ Dirichlet estimate `L(x, y) ≤ 1 / 2`.
   occupation across all iterates `k ∈ ℕ` for any putative counterexample
   (`pisot_distinct_word_card_lower_bound_of_not_littlewoodPair`,
   `sqrt2_sqrt3_parry_cylinder_growth_of_not_littlewoodPair`).
+* `ContinuedFractionBadCharacterizationAndPrimalPell.lean` — converse convergent upper bound
+  `cfDen_mul_nearestIntDist_lt_inv_pq` (`q_n ‖q_n · cfReal b‖ < 1 / b_n`), Gauss simple
+  continued-fraction completeness `cfReal_gaussPQ_eq` on `ℝ \ ℚ`, complete classical
+  continued-fraction characterization of `Bad(ℝ)` (`isBadlyApproxReal_iff_bounded_gaussPQ`,
+  `littlewoodPair_of_unbounded_gaussPQ_left`) and symbolic bounded-PQ equivalence for the 1930
+  conjecture (`littlewoodStatement_iff_bounded_cfReal`), Legendre's 1798 convergent recognition
+  theorem (`exists_cf_convergent_of_lt_inv_two_mul`, `coprime_eq_cfNum_cfDen_of_lt_inv_two_mul`),
+  and the primal split-Pell quartic Diophantine equivalence for `(√a, √b)` and `(√2, √3)`
+  (`littlewoodPair_sqrt_iff_primal_pell_product`,
+  `littlewoodPair_sqrt2_sqrt3_iff_primal_pell_product`,
+  `primal_pell_factors_pos_and_min_lt_sqrt`).
