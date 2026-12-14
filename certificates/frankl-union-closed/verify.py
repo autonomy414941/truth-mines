@@ -170,8 +170,10 @@ def verify_maximal_master_erase_bound(
             f"{label}: direct set-family singleton half-size bound failed at {sing}",
         )
     ups = {q: [x for x in elems if (x & q) == q] for q in join_irreds}
+    up_sets = {q: set(ups[q]) for q in join_irreds}
     up_cnts = {q: len(ups[q]) for q in join_irreds}
     min_up = min(up_cnts.values())
+    avoid_by_bit = [sum(1 for y in elems if not ((y >> e) & 1)) for e in range(n)]
 
     for q in join_irreds:
         up_q = ups[q]
@@ -195,11 +197,7 @@ def verify_maximal_master_erase_bound(
             elif miss >= 2:
                 non_bd_compl_q += 1
                 non_bd_sdiff_sum_q += miss
-        sum_avoid_q = sum(
-            sum(1 for y in elems if not ((y >> e) & 1))
-            for e in range(n)
-            if (q >> e) & 1
-        )
+        sum_avoid_q = sum(avoid_by_bit[e] for e in range(n) if (q >> e) & 1)
         require(
             bd_q == sdiff_one_q,
             f"{label}: single-missing-element boundary characterization failed at {q}",
@@ -282,20 +280,49 @@ def verify_maximal_master_erase_bound(
                 f"{label}: weighted surplus-excess argmin check failed at {j}",
             )
             if len(bits_j) >= 2:
-                sum_avoid_j = sum(
-                    sum(1 for y in elems if not ((y >> e) & 1)) for e in bits_j
-                )
+                sum_avoid_j = sum(avoid_by_bit[e] for e in bits_j)
                 require(
                     (len(bits_j) - 1) * def_cnt + (len(elems) - u_j)
                     <= (len(bits_j) - 1) * excess_cnt + sum_avoid_j,
                     f"{label}: first-moment avoidance bound failed on argmin {j}",
                 )
             matched_defs, total_defs = strict_descent_surplus_matching_size(j, up_j, rem_mask)
+            non_bd_compl_j = sum(1 for y in elems if (j & ~y).bit_count() >= 2)
             require(
-                matched_defs == total_defs,
-                f"{label}: strict-descent surplus assignment failed on argmin {j} "
-                f"({matched_defs} < {total_defs})",
+                matched_defs + non_bd_compl_j >= total_defs,
+                f"{label}: partial strict-descent + nonBoundaryCompl assignment failed on argmin {j} "
+                f"({matched_defs} + {non_bd_compl_j} < {total_defs})",
             )
+            if total_defs > 0:
+                defs_j = [x for x in up_j if (rem_mask[x] & j) == 0]
+                up_j_set = up_sets[j]
+                cands_cov = [
+                    (
+                        q,
+                        len(up_j_set & up_sets[q]),
+                        [d for d in defs_j if (d & q) == q],
+                    )
+                    for q in join_irreds
+                    if q != j
+                ]
+                cands_cov = [c for c in cands_cov if c[2]]
+                uncov = set(defs_j)
+                chosen_cov = []
+                while uncov:
+                    best_c = min(
+                        [c for c in cands_cov if any(d in uncov for d in c[2])],
+                        key=lambda c: (2 * c[1] - len(c[2]))
+                        / sum(1 for d in c[2] if d in uncov),
+                    )
+                    chosen_cov.append(best_c)
+                    for d in best_c[2]:
+                        uncov.discard(d)
+                k_cov = len(chosen_cov)
+                require(
+                    k_cov * len(defs_j) + 2 * sum(c[1] for c in chosen_cov)
+                    <= k_cov * u_j + sum(len(c[2]) for c in chosen_cov),
+                    f"{label}: minimum-filter witness-cover bound failed on argmin {j}",
+                )
     return len(max_jis), neg_bd_count, multi_def_argmin_count
 
 
@@ -355,13 +382,14 @@ def verify_z3_dl_obstruction_and_boundary_cert(
         f"Z3-109: expected 15 join-irreducibles, got {len(join_irreds)}",
     )
 
-    # Verify Joshi-Waphare 1' = top on Z3-109 as well
+    # Verify Joshi-Waphare Theorem 1.3(A) & (B) both fail on Z3-109 (1' = top AND no pair P, Q in J(L) joins to top)
     jw_one_prime = 0
     for q in join_irreds:
         jw_one_prime |= q ^ rem_mask[q]
     require(
-        jw_one_prime == elems[-1],
-        f"Z3-109: expected Joshi-Waphare 1' == top, got {jw_one_prime}",
+        jw_one_prime == elems[-1]
+        and all((p | q) != elems[-1] for p in join_irreds for q in join_irreds),
+        f"Z3-109: expected Joshi-Waphare 1' == top and P | Q != top, got {jw_one_prime}",
     )
 
     dl_count = 0
@@ -689,6 +717,66 @@ def verify_universal_max_nonatom_witnesses() -> tuple[int, int]:
     total_mdef_argmin += mdef15
     verify_argmin_order_lowering_matching(6, el15, rem15, "TwinLock-15")
 
+    # 5b. TwinLockLift-45 (8-element ground set, |L| = 45): non-vacuous instantiation of BOTH
+    # two_mul_card_upperFilter_le_of_large_subset_hall_surplus_add_nonBoundaryCompl and
+    # two_mul_card_upperFilter_le_of_lowerSet_hall_surplus_add_nonBoundaryCompl on J = {0, 2} in max(J(L)):
+    # |up(J)| = 22 (2 * 22 = 44 <= 45), |nonBoundaryCompl(J)| = 2 (threshold 2 + |nonBoundaryCompl| = 4),
+    # |deficit(J)| = 5 >= 4 (6 large subsets reduced to 2 large downward-closed deficit order ideals),
+    # pure strict-descent surplus matching fails (4/5 < 5), and nonBoundaryCompl-compensated Hall routing succeeds (4 + 2 = 6 >= 5).
+    rules_tll = [[0], [0], [1, 2], [6], [1, 4], [1, 4], [3 | (1 << 4)], [3 | (1 << 5)]]
+    el45_opt = generate_reachable_sets(8, rules_tll)
+    require(el45_opt is not None, "TwinLockLift-45: reachability failed")
+    el45 = el45_opt if el45_opt is not None else []
+    rem45 = verify_is_antimatroid(8, el45, "TwinLockLift-45")
+    jis45 = [s for s in el45 if s != 0 and rem45[s].bit_count() == 1]
+    max_jis45 = [j for j in jis45 if not any(q != j and (q & j) == j for q in jis45)]
+    up_tll = [x for x in el45 if (x & j_tl) == j_tl]
+    defs_tll = [x for x in up_tll if (rem45[x] & j_tl) == 0]
+    surps_tll = [
+        (s, (rem45[s] & j_tl).bit_count() - 1)
+        for s in up_tll
+        if (rem45[s] & j_tl).bit_count() >= 2
+    ]
+    non_bd_tll = sum(1 for y in el45 if (j_tl & ~y).bit_count() >= 2)
+    matched_tll, total_tll = strict_descent_surplus_matching_size(j_tl, up_tll, rem45)
+    large_tll = 0
+    large_lower_tll = 0
+    for sub_mask in range(1 << len(defs_tll)):
+        sub_defs = [
+            defs_tll[idx] for idx in range(len(defs_tll)) if (sub_mask >> idx) & 1
+        ]
+        cap_below = sum(
+            exc
+            for s, exc in surps_tll
+            if any(s != x and (x & s) == s for x in sub_defs)
+        )
+        require(
+            len(sub_defs) <= cap_below + non_bd_tll,
+            f"TwinLockLift-45: Hall deficiency + nonBoundaryCompl failed at mask {sub_mask}",
+        )
+        if len(sub_defs) >= 2 + non_bd_tll:
+            large_tll += 1
+            if all(z in sub_defs for x in sub_defs for z in defs_tll if (x & z) == z):
+                large_lower_tll += 1
+    require(
+        len(el45) == 45
+        and j_tl in max_jis45
+        and len(up_tll) == 22
+        and 2 * len(up_tll) <= len(el45)
+        and non_bd_tll == 2
+        and total_tll == 5
+        and matched_tll == 4
+        and large_tll == 6
+        and large_lower_tll == 2,
+        f"TwinLockLift-45: unexpected stats |L|={len(el45)} up={len(up_tll)} matched={matched_tll}/{total_tll} "
+        f"large={large_tll} lower={large_lower_tll}",
+    )
+    _, neg45, mdef45 = verify_maximal_master_erase_bound(8, el45, rem45, "TwinLockLift-45")
+    require(neg45 == 1, f"TwinLockLift-45: expected 1 negative-surplus maximal J, got {neg45}")
+    total_neg_bd += neg45
+    total_mdef_argmin += mdef45
+    verify_argmin_order_lowering_matching(8, el45, rem45, "TwinLockLift-45")
+
     # 6. TwinZ3-1513 & MeetSepZ3-1841 (12-element Z3-symmetric twin-orbit lifts of Z3-109):
     # - TwinZ3-1513 (|L| = 1513, |J(L)| = 30): J(L) intersect D(L) = empty, 1' = top, AND all 6
     #   minimum-filter elements (|up(J*)| = 190) have |deficit(J*)| = 3 >= 2 (multi-deficit beyond
@@ -745,6 +833,7 @@ def verify_universal_max_nonatom_witnesses() -> tuple[int, int]:
         and len(jis1513) == 30
         and dl1513 == 0
         and jw1513 == el1513[-1]
+        and all((p | q) != el1513[-1] for p in jis1513 for q in jis1513)
         and min_u1513 == 190
         and arg_rks1513 == [4, 4, 4, 4, 4, 4]
         and arg_defs1513 == [3, 3, 3, 3, 3, 3]
@@ -884,6 +973,125 @@ def verify_universal_max_nonatom_witnesses() -> tuple[int, int]:
     total_neg_bd += neg2897
     total_mdef_argmin += mdef2897
     verify_argmin_order_lowering_matching(n_lb, el2897, rem2897, "LockerBlowup-2897")
+
+    # 8. TopLockZ3-729 (n = 12, |L| = 729) & TopLockZ3-5473 (n = 15, |L| = 5473):
+    # Z3-symmetric top-locker twin/triple lifts of Z3-109 that simultaneously satisfy
+    # J(L) intersect D(L) = empty and 1' = top while refuting BOTH pure strict-descent surplus
+    # matching (1/3 < 3 and 1/7 < 7), order-lowering matching (130/132 and 970/976), AND local
+    # directDeficits capacity (3 > 1 and 7 > 1) on all minimum-filter argmins (and |deficit(J*)| = 7 > 4
+    # = max(2, |J*|) on TopLockZ3-5473) — proving that partial strict-descent + nonBoundaryCompl
+    # slack (exists_strictDescent_partial_assignment_iff_hall_nonBoundaryCompl) and global
+    # incomparable surplus / witness-cover minimality (two_mul_card_upperFilter_antimatroid_le_of_min_upperFilter_witness_cover)
+    # strictly expand coverage on minimum-filter argmins beyond pure strict-descent matching.
+    for copies_tl, exp_l, exp_j, exp_u, exp_def, exp_ol, exp_arg_cnt in [
+        (1, 729, 30, 132, 3, 130, 12),
+        (2, 5473, 51, 976, 7, 970, 27),
+    ]:
+        n_tz = 9 + 3 * copies_tl
+        rules_tz: list[list[int]] = []
+        for i in range(9):
+            cls_tz: list[int] = []
+            for cl in rules9_z3[i]:
+                opts = [0]
+                for b in range(9):
+                    if (cl >> b) & 1:
+                        if b % 3 == 2:
+                            g = b // 3
+                            new_opts = [o | (1 << b) for o in opts]
+                            for c_idx in range(copies_tl):
+                                new_opts += [
+                                    o | (1 << (9 + 3 * c_idx + g)) for o in opts
+                                ]
+                            opts = new_opts
+                        else:
+                            opts = [o | (1 << b) for o in opts]
+                for o in opts:
+                    if o not in cls_tz:
+                        cls_tz.append(o)
+            rules_tz.append(cls_tz)
+        for c_idx in range(copies_tl):
+            for g in range(3):
+                rules_tz.append(list(rules_tz[3 * g + 2]))
+        lbl_tz = f"TopLockZ3-{exp_l}"
+        el_tz_opt = generate_reachable_sets(n_tz, rules_tz, cap=10000)
+        require(el_tz_opt is not None, f"{lbl_tz}: reachability failed")
+        el_tz = el_tz_opt if el_tz_opt is not None else []
+        rem_tz = verify_is_antimatroid(n_tz, el_tz, lbl_tz)
+        jis_tz = [s for s in el_tz if s != 0 and rem_tz[s].bit_count() == 1]
+        ups_tz = {q: [x for x in el_tz if (x & q) == q] for q in jis_tz}
+        dl_tz = sum(
+            1 for q in jis_tz if all((rem_tz[x] & q) != 0 for x in ups_tz[q])
+        )
+        jw_tz = 0
+        for q in jis_tz:
+            jw_tz |= q ^ rem_tz[q]
+        min_u_tz = min(len(ups_tz[q]) for q in jis_tz)
+        argmins_tz = [q for q in jis_tz if len(ups_tz[q]) == min_u_tz]
+        j0_tz = argmins_tz[0]
+        up_j0_tz = ups_tz[j0_tz]
+        matched_tz, tot_d_tz = strict_descent_surplus_matching_size(
+            j0_tz, up_j0_tz, rem_tz
+        )
+        ok_dd_tz, max_dd_tz, _ = direct_deficits_stats(j0_tz, up_j0_tz, rem_tz)
+        b_nodes_tz: set[int] = set()
+        for x in up_j0_tz:
+            rm_x = rem_tz[x] & j0_tz
+            for e in range(n_tz):
+                if (rm_x >> e) & 1:
+                    b_nodes_tz.add(x ^ (1 << e))
+        b_list_tz = sorted(b_nodes_tz)
+        adj_ol_tz = {
+            x: [y for y in b_list_tz if (x & y) == y] for x in up_j0_tz
+        }
+        ol_tz = max_bipartite_matching(adj_ol_tz, up_j0_tz)
+        non_bd_tz = sum(1 for y in el_tz if (j0_tz & ~y).bit_count() >= 2)
+        defs_tz_list = [x for x in up_j0_tz if (rem_tz[x] & j0_tz) == 0]
+        surps_tz_list = [
+            (s, (rem_tz[s] & j0_tz).bit_count() - 1)
+            for s in up_j0_tz
+            if (rem_tz[s] & j0_tz).bit_count() >= 2
+        ]
+        for sub_mask in range(1 << len(defs_tz_list)):
+            sub_defs = [
+                defs_tz_list[idx]
+                for idx in range(len(defs_tz_list))
+                if (sub_mask >> idx) & 1
+            ]
+            cap_below = sum(
+                exc
+                for s, exc in surps_tz_list
+                if any(s != x and (x & s) == s for x in sub_defs)
+            )
+            require(
+                len(sub_defs) <= cap_below + non_bd_tz,
+                f"{lbl_tz}: Hall deficiency + nonBoundaryCompl failed at mask {sub_mask}",
+            )
+        require(
+            len(el_tz) == exp_l
+            and len(jis_tz) == exp_j
+            and dl_tz == 0
+            and jw_tz == el_tz[-1]
+            and all((p | q) != el_tz[-1] for p in jis_tz for q in jis_tz)
+            and min_u_tz == exp_u
+            and len(argmins_tz) == exp_arg_cnt
+            and all(q.bit_count() == 4 for q in argmins_tz)
+            and tot_d_tz == exp_def
+            and matched_tz == 1
+            and ol_tz == exp_ol
+            and (not ok_dd_tz)
+            and max_dd_tz == exp_def,
+            f"{lbl_tz}: unexpected stats |L|={len(el_tz)} dl={dl_tz} min_u={min_u_tz} "
+            f"matched={matched_tz}/{tot_d_tz} ol={ol_tz} max_dd={max_dd_tz}",
+        )
+        _, neg_tz, mdef_tz = verify_maximal_master_erase_bound(
+            n_tz, el_tz, rem_tz, lbl_tz
+        )
+        require(
+            mdef_tz == exp_arg_cnt,
+            f"{lbl_tz}: expected {exp_arg_cnt} multi-deficit argmins, got {mdef_tz}",
+        )
+        total_neg_bd += neg_tz
+        total_mdef_argmin += mdef_tz
 
     return total_neg_bd, total_mdef_argmin
 
@@ -1091,6 +1299,62 @@ def verify_exhaustive_m4_census() -> tuple[int, int, int]:
         elif not argmin_ok:
             non_usm_argmin_fails += 1
 
+        # Verify universal cross-filter decomposition & witness-cover theorem across all 2479 families:
+        def join_m4(a_i: int, b_i: int) -> int:
+            u_m = elems[a_i] | elems[b_i]
+            jv_m = elems[-1]
+            for c_i in range(max(a_i, b_i), n_l):
+                sc_m = elems[c_i]
+                if (sc_m & u_m) == u_m:
+                    jv_m &= sc_m
+            return idx[jv_m]
+
+        ups_m4 = {
+            a_i: [x_i for x_i in range(a_i, n_l) if (elems[x_i] & elems[a_i]) == elems[a_i]]
+            for a_i in range(n_l)
+        }
+        witness_cover_ok = False
+        for u_val, _, j_i in j_stats:
+            if u_val != min_up:
+                continue
+            sj_m = elems[j_i]
+            defs_m = [
+                x_i
+                for x_i in ups_m4[j_i]
+                if sum(1 for y_i in preds[x_i] if (elems[y_i] & sj_m) != sj_m) == 0
+            ]
+            if not defs_m:
+                witness_cover_ok = True
+                break
+            cands_m = [
+                (
+                    q_i,
+                    len(ups_m4[join_m4(j_i, q_i)]),
+                    [d_i for d_i in defs_m if (elems[d_i] & elems[q_i]) == elems[q_i]],
+                )
+                for q_i in j_indices
+                if q_i != j_i
+            ]
+            cands_m = [c for c in cands_m if c[2]]
+            for c1 in range(len(cands_m)):
+                if len(defs_m) + 2 * cands_m[c1][1] <= u_val + len(cands_m[c1][2]):
+                    witness_cover_ok = True
+                    break
+                for c2 in range(c1 + 1, len(cands_m)):
+                    if 2 * len(defs_m) + 2 * (cands_m[c1][1] + cands_m[c2][1]) <= 2 * u_val + len(
+                        cands_m[c1][2]
+                    ) + len(cands_m[c2][2]):
+                        witness_cover_ok = True
+                        break
+                if witness_cover_ok:
+                    break
+            if witness_cover_ok:
+                break
+        require(
+            witness_cover_ok,
+            "m=4 labeled census: universal witness-cover criterion failed",
+        )
+
     require(usm_cnt == 693 and non_usm_cnt == 1786, "m=4 labeled census: unexpected USM split")
     require(
         non_usm_argmin_fails == 12,
@@ -1199,13 +1463,16 @@ def main() -> None:
         f"6 rank-4 surpluses [5,5,5,8,8,8]), CrossGate-19, ChainBlowup-28 (|max(N)| = 3, 17/28), "
         f"Locker-251 (unique argmin 0b1111), Relay-186 (J_chain directDeficits 4>1 vs argmin 20/8), "
         f"TwinLock-15 (bd sharpness 6/7 at |deficit| = 2, half-size 14/15 via nonBoundaryCompl=2), "
+        f"TwinLockLift-45 (|deficit| = 5 >= 4 = 2+|nonBoundaryCompl|, 6 large subsets -> 2 lower ideals, pure 4/5 vs comp 6>=5), "
         f"TwinZ3-1513 (J intersect D(L) = 0, 1' = top, 6 rank-4 argmins with |deficit| = 3 & max directDeficits = 1), "
         f"MeetSepZ3-1841 (1' = top, argmin intersect D(L) = 0, 6 meet-separated 2-deficit argmins), "
         f"LockerBlowup-2897 (unique argmin |J*| = 5 with |deficit| = 7 & directDeficits 7>1 resolved by "
-        f"7/7 strict-descent matching & avoid-two 7<=165), all 2479 labeled m=4 families ({usm_cnt} USM + "
-        f"{non_usm_cnt} non-USM with {non_usm_argmin_fails} argmin failures, master identity verified on all J), "
-        f"and {gen_cnt}+{z3_cnt} seeded antimatroids (strict Q_e compensation on {tot_neg_bd}/{tot_neg_bd} "
-        f"negative-bd maximal J; {tot_mdef_argmin} multi-deficit argmins verified)."
+        f"7/7 strict-descent matching & avoid-two 7<=165), TopLockZ3-729 & TopLockZ3-5473 (J intersect D(L) = 0, "
+        f"1' = top, |deficit| = 3 & 7 > |J*| = 4, strict-descent 1/3 & 1/7 and order-lowering 130/132 & 970/976 "
+        f"refuted on argmin while Hall+nonBoundaryCompl & witness-cover pass), all 2479 labeled m=4 families "
+        f"({usm_cnt} USM + {non_usm_cnt} non-USM with {non_usm_argmin_fails} argmin failures, master identity "
+        f"& witness-cover 2479/2479 verified), and {gen_cnt}+{z3_cnt} seeded antimatroids (strict Q_e compensation "
+        f"on {tot_neg_bd}/{tot_neg_bd} negative-bd maximal J; {tot_mdef_argmin} multi-deficit argmins verified)."
     )
 
 

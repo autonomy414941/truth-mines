@@ -1621,6 +1621,88 @@ theorem two_mul_card_upperFilter_le_of_large_subset_hall_surplus_add_nonBoundary
       have h1 := one_le_sum_surplusBelowSet_of_nonempty husm hj hj_max hS hne
       omega
 
+/-- A subset `T ⊆ deficitUpperFilter j` is downward-closed inside `deficitUpperFilter j` (an order
+ideal of the induced deficit poset) if every deficit element `z ≤ x` below `x ∈ T` also lies in `T`. -/
+def IsDeficitLowerSet (j : L) (T : Finset L) : Prop :=
+  T ⊆ deficitUpperFilter j ∧ ∀ x ∈ T, ∀ z ∈ deficitUpperFilter j, z ≤ x → z ∈ T
+
+/-- Downward closure of `S` inside `deficitUpperFilter j`. -/
+noncomputable def deficitDownClosure (j : L) (S : Finset L) : Finset L :=
+  (deficitUpperFilter j).filter (fun z => ∃ x ∈ S, z ≤ x)
+
+omit [OrderBot L] in
+lemma subset_deficitDownClosure {j : L} {S : Finset L} (hS : S ⊆ deficitUpperFilter j) :
+    S ⊆ deficitDownClosure j S := by
+  intro x hx
+  exact Finset.mem_filter.mpr ⟨hS hx, x, hx, le_rfl⟩
+
+omit [OrderBot L] in
+lemma isDeficitLowerSet_deficitDownClosure (j : L) (S : Finset L) :
+    IsDeficitLowerSet j (deficitDownClosure j S) := by
+  refine ⟨Finset.filter_subset _ _, ?_⟩
+  intro x hx z hz hzx
+  rcases (Finset.mem_filter.mp hx).2 with ⟨y, hyS, hxy⟩
+  exact Finset.mem_filter.mpr ⟨hz, y, hyS, le_trans hzx hxy⟩
+
+omit [OrderBot L] in
+/-- Taking the downward closure inside `deficitUpperFilter j` leaves `surplusBelowSet` invariant
+while monotonically enlarging subset cardinality (`S ⊆ deficitDownClosure j S`). -/
+theorem surplusBelowSet_deficitDownClosure_eq {j : L} {S : Finset L}
+    (hS : S ⊆ deficitUpperFilter j) :
+    surplusBelowSet j (deficitDownClosure j S) = surplusBelowSet j S := by
+  ext s
+  simp only [surplusBelowSet, deficitDownClosure, Finset.mem_filter]
+  constructor
+  · rintro ⟨hs, z, ⟨_, x, hxS, hzx⟩, hsz⟩
+    exact ⟨hs, x, hxS, lt_of_lt_of_le hsz hzx⟩
+  · rintro ⟨hs, x, hxS, hsx⟩
+    exact ⟨hs, x, ⟨hS hxS, x, hxS, le_rfl⟩, hsx⟩
+
+/-- **Large Downward-Closed Deficit-Ideal Hall Reduction Theorem**:
+For any `j ∈ max(J(L))` in a finite upper semimodular lattice `L`, taking the downward closure
+`deficitDownClosure j S` inside `deficitUpperFilter j` preserves `surplusBelowSet` and increases
+`|S|`; consequently, verifying Hall's downward surplus + `nonBoundaryCompl` inequality solely on
+*downward-closed* subsets `T` of `deficitUpperFilter j` of size `|T| ≥ 2 + |nonBoundaryCompl j|`
+suffices to prove `2 * |↑j| ≤ |L|`. -/
+theorem two_mul_card_upperFilter_le_of_lowerSet_hall_surplus_add_nonBoundaryCompl
+    (husm : IsUpperSemimodular L) {j : L} (hj : SupIrred j)
+    (hj_max : ∀ q : L, SupIrred q → j ≤ q → q = j)
+    (hlower : ∀ T : Finset L,
+      IsDeficitLowerSet j T →
+        2 + (nonBoundaryCompl j).card ≤ T.card →
+          T.card ≤
+            (∑ s ∈ surplusBelowSet j T, ((boundaryLowerCovers j s).card - 1)) +
+              (nonBoundaryCompl j).card) :
+    2 * (upperFilter j).card ≤ Fintype.card L ∧
+      (dualOrderIdealFamily L).card ≤
+        2 * ((dualOrderIdealFamily L).filter (fun A => j ∈ A)).card := by
+  apply two_mul_card_upperFilter_le_of_large_subset_hall_surplus_add_nonBoundaryCompl husm hj hj_max
+  intro S hS hlarge
+  have hsub : S ⊆ deficitDownClosure j S := subset_deficitDownClosure hS
+  have hcard_le : S.card ≤ (deficitDownClosure j S).card := Finset.card_le_card hsub
+  have hT := hlower (deficitDownClosure j S) (isDeficitLowerSet_deficitDownClosure j S)
+    (le_trans hlarge hcard_le)
+  rw [surplusBelowSet_deficitDownClosure_eq hS] at hT
+  exact le_trans hcard_le hT
+
+/-- **General Union-Closed Set-Family Hall Deficiency & Complement-Slack Theorem**:
+For *any* finite union-closed set family `ℱ` (not required to contain `∅` or satisfy upper
+semimodularity), if `UnionClosedDualLattice (insert ∅ ℱ)` admits a join-irreducible `J` satisfying
+Hall's downward surplus + `nonBoundaryCompl` inequality across all subsets
+`S ⊆ deficitUpperFilter J`, then `ℱ` admits a ground element `x ∈ ⋃ ℱ` appearing in at least half
+of the sets of `ℱ` (`|ℱ| ≤ 2 * |{A ∈ ℱ : x ∈ A}|`). -/
+theorem frankl_of_hall_surplus_add_nonBoundaryCompl_unionClosedDualLattice
+    {α : Type*} [DecidableEq α] {ℱ : Finset (Finset α)}
+    [IsGroundedUnionClosed (insert (∅ : Finset α) ℱ)]
+    {J : UnionClosedDualLattice (insert (∅ : Finset α) ℱ)} (hJ : SupIrred J)
+    (hhall : ∀ S ⊆ deficitUpperFilter J,
+      S.card ≤
+        (∑ s ∈ surplusBelowSet J S, ((boundaryLowerCovers J s).card - 1)) +
+          (nonBoundaryCompl J).card) :
+    ∃ x ∈ ℱ.biUnion id, ℱ.card ≤ 2 * (ℱ.filter (fun A => x ∈ A)).card :=
+  frankl_of_exists_supIrred_unionClosedDualLattice
+    ⟨J, hJ, (two_mul_card_upperFilter_le_of_hall_surplus_add_nonBoundaryCompl hJ hhall).1⟩
+
 end SurplusBeforeDeficit
 
 end TruthMines.UnionClosed
