@@ -227,4 +227,61 @@ theorem exists_prime_pair_of_linfty_signed_vonMangoldt
   exists_prime_pair_of_signed_vonMangoldt S ν h₁ h₂
     ((nonPrimePairCollisionSum_le S ν N h₁ h₂ B hS hM hB_nn hν).trans_lt hcorr)
 
+/-- **Non-Negative Envelope Signed Decomposition Theorem (Overcoming the Uniform-`B` Threshold)**:
+Because `Λ ≥ 0`, applying `exists_prime_pair_of_linfty_signed_vonMangoldt` directly to a spiky
+signed weight `w_struct` (e.g., a well-factorable divisor sum or major-arc kernel with
+`‖w_struct‖_∞ ≈ τ(n)^C ≫ B₀`) would inflate the prime-power threshold by `‖w_struct‖_∞`.
+Instead, decomposing a **non-negative bounded target envelope** `0 ≤ w(n) ≤ B₀` as
+`w(n) = w_struct(n) - w_osc(n)` pays **only** the `B₀` proper-prime-power collision penalty
+`2 B₀ ⌊√M⌋ ⌊log₂ M⌋ (log M)^2` (independent of `‖w_struct‖_∞` and `‖w_osc‖_∞`), while evaluating
+the main term on `w_struct` (at higher level of distribution `θ > 1/2`) minus oscillatory spectral
+cancellation on `w_osc`. -/
+theorem exists_prime_pair_of_nonneg_envelope_signed_split
+    (S : Finset ℕ) (w w_struct w_osc : ℕ → ℝ) (N h₁ h₂ : ℕ) (B₀ : ℝ)
+    (hS : ∀ n ∈ S, n ≤ N)
+    (hM : 1 ≤ N + max h₁ h₂)
+    (hB₀_nn : 0 ≤ B₀)
+    (hw_nn : ∀ n ∈ S, 0 ≤ w n)
+    (hw_le : ∀ n ∈ S, w n ≤ B₀)
+    (hsplit : ∀ n ∈ S, w n = w_struct n - w_osc n)
+    (hcorr :
+      2 * B₀ * ((N + max h₁ h₂).sqrt : ℝ) *
+        (Nat.log 2 (N + max h₁ h₂) : ℝ) * (Real.log ((N + max h₁ h₂ : ℕ) : ℝ)) ^ 2 <
+      (∑ n ∈ S, w_struct n * ArithmeticFunction.vonMangoldt (n + h₁) *
+          ArithmeticFunction.vonMangoldt (n + h₂)) -
+        |∑ n ∈ S, w_osc n * ArithmeticFunction.vonMangoldt (n + h₁) *
+          ArithmeticFunction.vonMangoldt (n + h₂)|) :
+    ∃ n ∈ S, Nat.Prime (n + h₁) ∧ Nat.Prime (n + h₂) := by
+  have hw_abs : ∀ n ∈ S, |w n| ≤ B₀ := fun n hn => by
+    rw [abs_of_nonneg (hw_nn n hn)]
+    exact hw_le n hn
+  have hsum_eq : (∑ n ∈ S, w n * ArithmeticFunction.vonMangoldt (n + h₁) *
+        ArithmeticFunction.vonMangoldt (n + h₂)) =
+      (∑ n ∈ S, w_struct n * ArithmeticFunction.vonMangoldt (n + h₁) *
+        ArithmeticFunction.vonMangoldt (n + h₂)) -
+      (∑ n ∈ S, w_osc n * ArithmeticFunction.vonMangoldt (n + h₁) *
+        ArithmeticFunction.vonMangoldt (n + h₂)) := by
+    rw [← Finset.sum_sub_distrib]
+    refine Finset.sum_congr rfl fun n hn => ?_
+    rw [hsplit n hn]
+    ring
+  have hle_abs :
+      (∑ n ∈ S, w_struct n * ArithmeticFunction.vonMangoldt (n + h₁) *
+        ArithmeticFunction.vonMangoldt (n + h₂)) -
+      |∑ n ∈ S, w_osc n * ArithmeticFunction.vonMangoldt (n + h₁) *
+        ArithmeticFunction.vonMangoldt (n + h₂)| ≤
+      |∑ n ∈ S, w n * ArithmeticFunction.vonMangoldt (n + h₁) *
+        ArithmeticFunction.vonMangoldt (n + h₂)| := by
+    have h1 : (∑ n ∈ S, w_osc n * ArithmeticFunction.vonMangoldt (n + h₁) *
+          ArithmeticFunction.vonMangoldt (n + h₂)) ≤
+        |∑ n ∈ S, w_osc n * ArithmeticFunction.vonMangoldt (n + h₁) *
+          ArithmeticFunction.vonMangoldt (n + h₂)| := le_abs_self _
+    have h2 : (∑ n ∈ S, w n * ArithmeticFunction.vonMangoldt (n + h₁) *
+          ArithmeticFunction.vonMangoldt (n + h₂)) ≤
+        |∑ n ∈ S, w n * ArithmeticFunction.vonMangoldt (n + h₁) *
+          ArithmeticFunction.vonMangoldt (n + h₂)| := le_abs_self _
+    linarith
+  exact exists_prime_pair_of_linfty_signed_vonMangoldt S w N h₁ h₂ B₀ hS hM hB₀_nn hw_abs
+    (hcorr.trans_le hle_abs)
+
 end TruthMines.TwinPrimeParityBarrier

@@ -7,17 +7,21 @@ public import TruthMines.TwinPrimeParityBarrier.CriticalCollarParityElimination
 
 Under Bombieri–Vinogradov ($\theta = 1/2$), the linear-sieve positivity threshold $s = \theta / \beta > 2$
 restricts the sifting cutoff $z = N^\beta$ to $\beta < 1/4$, allowing $\Omega(p + 2) \ge 4$. For a
-fixed nonzero shift $a = -2$, however, Fouvry–Iwaniec, Bombieri–Friedlander–Iwaniec ($\theta = 4/7$),
-Maynard ($\theta = 3/5$), and Pascadi (`arXiv:2505.00653`, $\theta = 5/8$) achieve unconditional
-exponents of distribution $\theta > 1/2$, opening the **one-quarter roughness window**
-$\beta \in (1/4, \theta / 2)$ (e.g. $\beta = 29/100 < 5/16$ at $\theta = 5/8$) where simultaneously:
+fixed nonzero shift $a = -2$, however, Bombieri–Friedlander–Iwaniec ($\theta^- = 4/7$ on
+$\mathcal{D}^-$), Maynard ($\theta = 3/5$), and Pascadi (`arXiv:2505.00653`, Theorem 5.4 variable
+exponent $\vartheta(t_1) = \min((1+t_1)/2, (2-3t_1)/2) \in [1/2, 5/8]$ on well-factorable linear
+sieve weights $\mathcal{D}_{\mathrm{well}}$, without requiring triply-well-factorable weights) open
+the **one-quarter roughness window** $\beta \in (1/4, 2/7)$ (e.g. $\beta = 27/100$) where
+simultaneously:
 
 1. $N + 2 < z^4$, so every $z$-rough shift $m = p + 2$ satisfies $\Omega(m) \in \{1, 2, 3\}$ with
    **zero** $\Omega \ge 4$ remainder (`quarterRough_partition_of_unity`), and
-2. $s = \theta / \beta > 2$, so the sifted candidate count $|\mathcal{S}(z, D, N)|$ exceeds twice the
-   Chen-switched triprime upper bound $2\,|\mathcal{S}_{\Omega=3}(z, D, N)|$ (at $\theta = 5/8$,
-   $\beta = 0.29$: $2\log(\theta/\beta - 1) - \frac{4}{\theta}\int_{\beta \le t_1 \le t_2 \le 1-t_1-t_2}
-   \frac{dt_1\,dt_2}{t_1 t_2 (1-t_1-t_2)} \approx +0.0421 > 0$).
+2. The sifted candidate count $|\mathcal{S}(z, D, N)|$ exceeds twice the Chen-switched triprime
+   upper bound $2\,|\mathcal{S}_{\Omega=3}(z, D, N)|$ (formalized and certified strictly positive in
+   `TriprimeSwitchingBounds.lean`: at $\beta = 27/100$,
+   $S_{\mathrm{Pascadi}}(27/100) = \frac{1}{2}\log\frac{65^4}{2^8 \cdot 3^9} \approx 0.63243$
+   strictly exceeds $\frac{4}{\theta_{\mathrm{switch}}} I_3(27/100)$ even at BFI switching level
+   $\theta_{\mathrm{switch}} = 4/7$, where $7 I_3(27/100) \approx 0.58379$, leaving $+0.04864 > 0$).
 
 This module proves the exact $z^4$-roughness Liouville identity
 $$2\,\mathbf{1}_{\mathbb{P}}(m) + 2\,\mathbf{1}_{\Omega = 3}(m) = 1 - \lambda(m),$$
@@ -142,23 +146,94 @@ theorem two_mul_twinPrimes_eq_sifted_sub_two_triprimes_sub_liouville
     Finset.sum_sub_distrib, Finset.sum_const, nsmul_eq_mul, mul_one] at hsum
   linarith
 
-/-- **One-Quarter Roughness Liouville-Defect Twin-Prime Theorem**:
-Whenever arbitrarily large windows `(D, N]` (`D ≥ N₀`, `z ≤ D`, `N + 2 < z^4`) satisfy
-`∑_{p ∈ S(z, D, N)} λ(p + 2) < |S(z, D, N)| - 2 |S_{Ω=3}(z, D, N)|`, `TwinPrimeConjecture`
-(and `BoundedPrimeGapAtMost 1 2`) holds. -/
-theorem twinPrimeConjecture_of_quarterRough_liouville_defect
-    (hDefect : ∀ N₀ : ℕ, ∃ z D N : ℕ,
-      N₀ ≤ D ∧ z ≤ D ∧ N + 2 < z ^ 4 ∧
-      (∑ p ∈ siftedTwinCandidates z D N, liouvilleSign (p + 2)) <
-        ((siftedTwinCandidates z D N).card : ℤ) -
-          2 * ((siftedTriprimeShifts z D N).card : ℤ)) :
-    TwinPrimeConjecture := by
-  intro N₀
-  rcases hDefect N₀ with ⟨z, D, N, hN₀D, hzD, hN, hlt⟩
+/-- **Single-Window One-Quarter Roughness Liouville-Defect Twin-Prime Existence**:
+At any scale `(z, D, N)` (`z ≤ D`, `N + 2 < z^4`), if `∑_{p ∈ S(z, D, N)} λ(p + 2)` is strictly less
+than `|S(z, D, N)| - 2 |S_{Ω=3}(z, D, N)|`, then `(D, N]` contains a twin prime `(p, p + 2)`. -/
+theorem exists_twinPrime_inWindow_of_quarterRough_liouville_defect
+    {z D N : ℕ} (hzD : z ≤ D) (hN : N + 2 < z ^ 4)
+    (hlt : (∑ p ∈ siftedTwinCandidates z D N, liouvilleSign (p + 2)) <
+      ((siftedTwinCandidates z D N).card : ℤ) -
+        2 * ((siftedTriprimeShifts z D N).card : ℤ)) :
+    ∃ p ∈ Finset.Ioc D N, Nat.Prime p ∧ Nat.Prime (p + 2) := by
   have hid := two_mul_twinPrimes_eq_sifted_sub_two_triprimes_sub_liouville hzD hN
   have hpos_int : (0 : ℤ) < 2 * ((twinPrimesInWindow D N).card : ℤ) := by linarith
   have hpos_nat : 0 < (twinPrimesInWindow D N).card := by omega
   rcases Finset.card_pos.mp hpos_nat with ⟨p, hp⟩
+  classical
+  simp only [twinPrimesInWindow, Finset.mem_filter] at hp
+  exact ⟨p, hp.1, hp.2.1, hp.2.2⟩
+
+/-- For every fixed `β > 1 / 4`, `z(N) = ⌊N^β⌋₊` satisfies `N + 2 < z(N)^4` for all sufficiently
+large `N`. -/
+theorem eventually_add_two_lt_floor_rpow_pow_four {β : ℝ} (hβ : (1 : ℝ) / 4 < β) :
+    ∀ᶠ N : ℕ in Filter.atTop, N + 2 < ⌊(N : ℝ) ^ β⌋₊ ^ 4 := by
+  have hδ : 0 < 4 * β - 1 := by linarith
+  have htend_δ : Filter.Tendsto (fun N : ℕ => (N : ℝ) ^ (4 * β - 1)) Filter.atTop Filter.atTop :=
+    (tendsto_rpow_atTop hδ).comp tendsto_natCast_atTop_atTop
+  have htend_β : Filter.Tendsto (fun N : ℕ => (N : ℝ) ^ β) Filter.atTop Filter.atTop :=
+    (tendsto_rpow_atTop (by linarith)).comp tendsto_natCast_atTop_atTop
+  filter_upwards [htend_δ.eventually_gt_atTop (48 : ℝ), htend_β.eventually_ge_atTop (2 : ℝ),
+    Filter.eventually_ge_atTop (1 : ℕ)] with N hgt48 hge2 hN1
+  have hN_pos : (0 : ℝ) < (N : ℝ) := by exact_mod_cast hN1
+  have hfl_lt : (N : ℝ) ^ β - 1 < (⌊(N : ℝ) ^ β⌋₊ : ℝ) := by
+    have := Nat.lt_floor_add_one ((N : ℝ) ^ β)
+    linarith
+  have hhalf_le : (N : ℝ) ^ β / 2 ≤ (⌊(N : ℝ) ^ β⌋₊ : ℝ) := by linarith
+  have hpow4 : ((N : ℝ) ^ β / 2) ^ (4 : ℕ) ≤ (⌊(N : ℝ) ^ β⌋₊ : ℝ) ^ (4 : ℕ) :=
+    pow_le_pow_left₀ (by linarith) hhalf_le 4
+  have hmul : ((N : ℝ) ^ β / 2) ^ (4 : ℕ) = ((N : ℝ) ^ (4 * β - 1) * (N : ℝ)) / 16 := by
+    rw [div_pow]
+    congr 1
+    · calc
+        ((N : ℝ) ^ β) ^ (4 : ℕ) = (N : ℝ) ^ (β * (4 : ℕ)) := by
+          rw [← Real.rpow_natCast, ← Real.rpow_mul hN_pos.le]
+        _ = (N : ℝ) ^ ((4 * β - 1) + 1) := by congr 1; push_cast; ring
+        _ = (N : ℝ) ^ (4 * β - 1) * (N : ℝ) := by rw [Real.rpow_add hN_pos, Real.rpow_one]
+    · norm_num
+  have h3N : ((N + 2 : ℕ) : ℝ) ≤ 3 * (N : ℝ) := by
+    push_cast
+    have : (1 : ℝ) ≤ (N : ℝ) := by exact_mod_cast hN1
+    linarith
+  have hlt_real : ((N + 2 : ℕ) : ℝ) < ((⌊(N : ℝ) ^ β⌋₊ ^ 4 : ℕ) : ℝ) := by
+    rw [Nat.cast_pow]
+    nlinarith
+  exact_mod_cast hlt_real
+
+/-- **Macroscopic One-Quarter Roughness Liouville-Defect Twin-Prime Theorem**:
+Fixing `β > 1 / 4`, `c₀ > 0`, and `C₂ > 0` upfront on macroscopic windows `(⌊N^β⌋₊, N]` with
+canonical scale `twinSieveScale C₂ N = 2 C₂ N / (log N)^2`, if frequently (`∃ᶠ N in atTop`) the net
+sifted budget `|S(⌊N^β⌋₊, ⌊N^β⌋₊, N)| - 2 |S_{Ω=3}(⌊N^β⌋₊, ⌊N^β⌋₊, N)|` exceeds the shifted
+Liouville sum by `c₀ · twinSieveScale C₂ N`, then macroscopic windows contain arbitrarily many twin
+primes and `TwinPrimeConjecture` holds. -/
+theorem twinPrimeConjecture_of_macroScale_quarterRough_liouville
+    {β c₀ C₂ : ℝ} (hβ : (1 : ℝ) / 4 < β) (hc₀ : 0 < c₀) (hC₂ : 0 < C₂)
+    (hFreq : ∃ᶠ N : ℕ in Filter.atTop,
+      c₀ * twinSieveScale C₂ N ≤
+        (((siftedTwinCandidates ⌊(N : ℝ) ^ β⌋₊ ⌊(N : ℝ) ^ β⌋₊ N).card : ℝ) -
+          2 * ((siftedTriprimeShifts ⌊(N : ℝ) ^ β⌋₊ ⌊(N : ℝ) ^ β⌋₊ N).card : ℝ)) -
+          ((∑ p ∈ siftedTwinCandidates ⌊(N : ℝ) ^ β⌋₊ ⌊(N : ℝ) ^ β⌋₊ N, liouvilleSign (p + 2) : ℤ) :
+            ℝ)) :
+    TwinPrimeConjecture := by
+  intro N₀
+  have htend_W : Filter.Tendsto (fun N : ℕ => c₀ * twinSieveScale C₂ N)
+      Filter.atTop Filter.atTop :=
+    Filter.Tendsto.const_mul_atTop hc₀ (tendsto_twinSieveScale_atTop hC₂)
+  have htend_β : Filter.Tendsto (fun N : ℕ => (N : ℝ) ^ β) Filter.atTop Filter.atTop :=
+    (tendsto_rpow_atTop (by linarith)).comp tendsto_natCast_atTop_atTop
+  have hev := (eventually_add_two_lt_floor_rpow_pow_four hβ).and
+    ((htend_W.eventually_gt_atTop (0 : ℝ)).and (htend_β.eventually_ge_atTop (N₀ : ℝ)))
+  rcases (hFreq.and_eventually hev).exists with ⟨N, hmargin, hpow4, hWpos, hN₀⟩
+  set z := ⌊(N : ℝ) ^ β⌋₊
+  have hid := two_mul_twinPrimes_eq_sifted_sub_two_triprimes_sub_liouville (le_refl z) hpow4
+  have hid_real : 2 * ((twinPrimesInWindow z N).card : ℝ) =
+      (((siftedTwinCandidates z z N).card : ℝ) -
+        2 * ((siftedTriprimeShifts z z N).card : ℝ)) -
+        ((∑ p ∈ siftedTwinCandidates z z N, liouvilleSign (p + 2) : ℤ) : ℝ) := by
+    exact_mod_cast hid
+  have hcard_pos_real : (0 : ℝ) < ((twinPrimesInWindow z N).card : ℝ) := by linarith
+  have hcard_pos : 0 < (twinPrimesInWindow z N).card := by exact_mod_cast hcard_pos_real
+  rcases Finset.card_pos.mp hcard_pos with ⟨p, hp⟩
+  have hz_ge : N₀ ≤ z := Nat.le_floor hN₀
   classical
   simp only [twinPrimesInWindow, Finset.mem_filter, Finset.mem_Ioc] at hp
   exact ⟨p, by omega, hp.2.1, hp.2.2⟩

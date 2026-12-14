@@ -358,4 +358,122 @@ theorem twinCriticalCollarFinset_card_le_sum_shiftedSelberg {D : ℕ} (hD : 2 �
     (((N + 2) / q : ℕ) : ℝ) (hz₀ q hq)
   simpa only [Nat.floor_natCast] using h
 
+/-- Explicit `q`-dependent Selberg cutoff `z₀(q) = max 1 ⌊Z / √q⌋₊` matching slice length `(N + 2) / q`
+so that `z₀(q)^2 ≤ 1 + Z^2 / q` sums harmonically to `O(Z^2 log N)` across `collarPrimeRange D N`. -/
+noncomputable def collarSliceCutoff (Z q : ℕ) : ℕ :=
+  max 1 ⌊(Z : ℝ) / Real.sqrt (q : ℝ)⌋₊
+
+lemma one_le_collarSliceCutoff (Z q : ℕ) : 1 ≤ collarSliceCutoff Z q :=
+  le_max_left 1 _
+
+lemma collarSliceCutoff_cast_le {Z q : ℕ} (hZ : 1 ≤ Z) (hq : 1 ≤ q) :
+    (collarSliceCutoff Z q : ℝ) ≤ (Z : ℝ) := by
+  unfold collarSliceCutoff
+  rw [Nat.cast_max, Nat.cast_one]
+  refine max_le (by exact_mod_cast hZ) ?_
+  have hsqrt : (1 : ℝ) ≤ Real.sqrt (q : ℝ) := by
+    rw [← Real.sqrt_one]
+    exact Real.sqrt_le_sqrt (by exact_mod_cast hq)
+  exact (Nat.floor_le (div_nonneg (Nat.cast_nonneg Z) (Real.sqrt_nonneg _))).trans
+    (div_le_self (Nat.cast_nonneg Z) hsqrt)
+
+lemma collarSliceCutoff_sq_le {Z q : ℕ} (hq : 1 ≤ q) :
+    (collarSliceCutoff Z q : ℝ) ^ 2 ≤ 1 + (Z : ℝ) ^ 2 * ((q : ℝ))⁻¹ := by
+  have hq_pos : (0 : ℝ) < (q : ℝ) := by exact_mod_cast hq
+  have hterm_nn : 0 ≤ (Z : ℝ) ^ 2 * ((q : ℝ))⁻¹ :=
+    mul_nonneg (sq_nonneg _) (inv_nonneg.mpr hq_pos.le)
+  unfold collarSliceCutoff
+  by_cases hfl : ⌊(Z : ℝ) / Real.sqrt (q : ℝ)⌋₊ ≤ 1
+  · rw [max_eq_left hfl, Nat.cast_one, one_pow]
+    linarith
+  · rw [max_eq_right (by omega : 1 ≤ ⌊(Z : ℝ) / Real.sqrt (q : ℝ)⌋₊)]
+    have hle : (⌊(Z : ℝ) / Real.sqrt (q : ℝ)⌋₊ : ℝ) ≤ (Z : ℝ) / Real.sqrt (q : ℝ) :=
+      Nat.floor_le (div_nonneg (Nat.cast_nonneg Z) (Real.sqrt_nonneg _))
+    have hsq : (⌊(Z : ℝ) / Real.sqrt (q : ℝ)⌋₊ : ℝ) ^ 2 ≤ ((Z : ℝ) / Real.sqrt (q : ℝ)) ^ 2 :=
+      pow_le_pow_left₀ (Nat.cast_nonneg _) hle 2
+    rw [div_pow, Real.sq_sqrt hq_pos.le] at hsq
+    have hdiv : (Z : ℝ) ^ 2 / (q : ℝ) = (Z : ℝ) ^ 2 * ((q : ℝ))⁻¹ := div_eq_mul_inv _ _
+    linarith
+
+/-- **Summed $q$-Dependent Cutoff Selberg Bound on the Twin-Prime Critical Collar**:
+Instantiating `z₀(q) = max 1 ⌊Z / √q⌋₊` bounds the cumulative two-form Selberg error across all
+`q ∈ collarPrimeRange D N` in closed form on the global scale: for `Z = ⌊√N / (log N)^4⌋₊`, the
+entire cumulative remainder is `O(N / (log N)^3) = o(N / (log N)^2)`. -/
+theorem twinCriticalCollarFinset_card_le_qDependentSelberg {D Z : ℕ} (hD : 2 ≤ D) (hZ : 1 ≤ Z)
+    (N : ℕ) :
+    ((twinCriticalCollarFinset D N).card : ℝ) ≤
+      (∑ q ∈ collarPrimeRange D N,
+        (2 * (q : ℝ) / ((q : ℝ) - 1)) ^ 2 *
+          ((((N + 2) / q + 1 - q : ℕ) : ℝ) /
+            (Real.log ((⌊Real.sqrt (collarSliceCutoff Z q)⌋₊ : ℝ) + 1)) ^ 2)) +
+        2 * (Z : ℝ) * ((N + 2).sqrt : ℝ) +
+        (1 + Real.log (Z : ℝ)) ^ 4 *
+          (((N + 2).sqrt : ℝ) + (Z : ℝ) ^ 2 * (1 + Real.log ((N + 2).sqrt : ℝ))) := by
+  have hbase := twinCriticalCollarFinset_card_le_sum_shiftedSelberg hD N (collarSliceCutoff Z)
+    (fun q _ => one_le_collarSliceCutoff Z q)
+  rw [Finset.sum_add_distrib, Finset.sum_add_distrib] at hbase
+  have hsub : collarPrimeRange D N ⊆ Finset.Icc 1 (N + 2).sqrt := by
+    intro q hq
+    simp only [collarPrimeRange, Finset.mem_filter, Finset.mem_Icc] at hq
+    exact Finset.mem_Icc.mpr ⟨by omega, Nat.le_sqrt.mpr hq.2.2⟩
+  have hcard_le : ((collarPrimeRange D N).card : ℝ) ≤ ((N + 2).sqrt : ℝ) := by
+    have hc : (collarPrimeRange D N).card ≤ (Finset.Icc 1 (N + 2).sqrt).card :=
+      Finset.card_le_card hsub
+    rw [Nat.card_Icc] at hc
+    have hc' : (collarPrimeRange D N).card ≤ (N + 2).sqrt := by omega
+    exact_mod_cast hc'
+  have herr1 : (∑ q ∈ collarPrimeRange D N, 2 * (collarSliceCutoff Z q : ℝ)) ≤
+      2 * (Z : ℝ) * ((N + 2).sqrt : ℝ) := by
+    calc
+      (∑ q ∈ collarPrimeRange D N, 2 * (collarSliceCutoff Z q : ℝ))
+          ≤ ∑ _q ∈ collarPrimeRange D N, 2 * (Z : ℝ) := by
+        refine Finset.sum_le_sum fun q hq => ?_
+        have hq1 : 1 ≤ q := (Finset.mem_Icc.mp (hsub hq)).1
+        exact mul_le_mul_of_nonneg_left (collarSliceCutoff_cast_le hZ hq1) (by norm_num)
+      _ = ((collarPrimeRange D N).card : ℝ) * (2 * (Z : ℝ)) := by
+        rw [Finset.sum_const, nsmul_eq_mul]
+      _ ≤ ((N + 2).sqrt : ℝ) * (2 * (Z : ℝ)) :=
+        mul_le_mul_of_nonneg_right hcard_le (by positivity)
+      _ = 2 * (Z : ℝ) * ((N + 2).sqrt : ℝ) := by ring
+  have hlogZ_nn : 0 ≤ 1 + Real.log (Z : ℝ) := by
+    have : 0 ≤ Real.log (Z : ℝ) := Real.log_nonneg (by exact_mod_cast hZ)
+    linarith
+  have hsqrt_pos : 1 ≤ (N + 2).sqrt := Nat.le_sqrt.mpr (by omega)
+  have hharm : (∑ q ∈ collarPrimeRange D N, ((q : ℝ))⁻¹) ≤ 1 + Real.log ((N + 2).sqrt : ℝ) := by
+    calc
+      (∑ q ∈ collarPrimeRange D N, ((q : ℝ))⁻¹)
+          ≤ ∑ q ∈ Finset.Icc 1 (N + 2).sqrt, ((q : ℝ))⁻¹ :=
+        Finset.sum_le_sum_of_subset_of_nonneg hsub (fun q _ _ => by positivity)
+      _ ≤ 1 + Real.log ((N + 2).sqrt : ℝ) := sum_inv_le_log (N + 2).sqrt hsqrt_pos
+  have herr2 : (∑ q ∈ collarPrimeRange D N,
+      (collarSliceCutoff Z q : ℝ) ^ 2 * (1 + Real.log (collarSliceCutoff Z q : ℝ)) ^ 4) ≤
+      (1 + Real.log (Z : ℝ)) ^ 4 *
+        (((N + 2).sqrt : ℝ) + (Z : ℝ) ^ 2 * (1 + Real.log ((N + 2).sqrt : ℝ))) := by
+    calc
+      (∑ q ∈ collarPrimeRange D N,
+          (collarSliceCutoff Z q : ℝ) ^ 2 * (1 + Real.log (collarSliceCutoff Z q : ℝ)) ^ 4)
+          ≤ ∑ q ∈ collarPrimeRange D N,
+              (1 + (Z : ℝ) ^ 2 * ((q : ℝ))⁻¹) * (1 + Real.log (Z : ℝ)) ^ 4 := by
+        refine Finset.sum_le_sum fun q hq => ?_
+        have hq1 : 1 ≤ q := (Finset.mem_Icc.mp (hsub hq)).1
+        have hz1 : (1 : ℝ) ≤ (collarSliceCutoff Z q : ℝ) :=
+          by exact_mod_cast one_le_collarSliceCutoff Z q
+        have hlog_q_nn : 0 ≤ 1 + Real.log (collarSliceCutoff Z q : ℝ) := by
+          have : 0 ≤ Real.log (collarSliceCutoff Z q : ℝ) := Real.log_nonneg hz1
+          linarith
+        have hlog_le : 1 + Real.log (collarSliceCutoff Z q : ℝ) ≤ 1 + Real.log (Z : ℝ) := by
+          linarith [Real.log_le_log (by positivity) (collarSliceCutoff_cast_le hZ hq1)]
+        exact mul_le_mul (collarSliceCutoff_sq_le hq1)
+          (pow_le_pow_left₀ hlog_q_nn hlog_le 4) (pow_nonneg hlog_q_nn 4) (by positivity)
+      _ = (1 + Real.log (Z : ℝ)) ^ 4 *
+            (((collarPrimeRange D N).card : ℝ) +
+              (Z : ℝ) ^ 2 * ∑ q ∈ collarPrimeRange D N, ((q : ℝ))⁻¹) := by
+        rw [← Finset.sum_mul, Finset.sum_add_distrib, Finset.sum_const, nsmul_eq_mul, mul_one,
+          ← Finset.mul_sum, mul_comm]
+      _ ≤ (1 + Real.log (Z : ℝ)) ^ 4 *
+            (((N + 2).sqrt : ℝ) + (Z : ℝ) ^ 2 * (1 + Real.log ((N + 2).sqrt : ℝ))) := by
+        refine mul_le_mul_of_nonneg_left ?_ (pow_nonneg hlogZ_nn 4)
+        exact add_le_add hcard_le (mul_le_mul_of_nonneg_left hharm (sq_nonneg _))
+  linarith
+
 end TruthMines.TwinPrimeParityBarrier
