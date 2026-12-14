@@ -1,0 +1,82 @@
+schema_version = 1
+family = "single-nomination-impartial-selection"
+description = "Exact rational primal and LP-dual Farkas certificates establishing the exact minimax approximation ratios alpha*(G_5) = 3/4, alpha*(G_6) = 35/48, alpha*(G_7) = 76/105, alpha*(G_8) = 139/192, and alpha*(G_9) = 457/630 for single-nomination impartial selection."
+
+[[claims]]
+id = "exact-minimax-n5-to-n9"
+summary = "Certify exact rational primal mechanisms, LP-dual Farkas upper bounds, Burnside orbit-stabilizer completeness (sum n!/|Aut(G)| = (n-1)^n), and exhaustive labeled verification (n=5,6) establishing alpha*(G_n) for n in {5, 6, 7, 8, 9}."
+tier = "standard"
+
+[[claims.inputs]]
+path = "exact_minimax_n5_to_n9.json"
+sha256 = "c265313327888c523f8d851778af7c24998c392d946ab475a50298b251567083"
+
+[[claims.inputs]]
+path = "verify_impartial_selection.py"
+sha256 = "0bbba96eb7a8fd92865bb92d349700abe09d3339917a10059423ef2cb9e0a66f"
+
+[[claims.checks]]
+name = "verify-exact-minimax-n5-to-n9"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "verify_impartial_selection.py", "--cert", "exact_minimax_n5_to_n9.json"]
+timeout_seconds = 120
+expect_exit = 0
+expect_stdout_contains = [
+  "CERTIFIED n=5: alpha*=3/4, classes=13, deleted_classes=19, burnside_labeled=1024, direct_labeled=1024",
+  "CERTIFIED n=6: alpha*=35/48, classes=40, deleted_classes=47, burnside_labeled=15625, direct_labeled=15625",
+  "CERTIFIED n=7: alpha*=76/105, classes=100, deleted_classes=130, burnside_labeled=279936",
+  "CERTIFIED n=8: alpha*=139/192, classes=291, deleted_classes=343, burnside_labeled=5764801",
+  "CERTIFIED n=9: alpha*=457/630, classes=797, deleted_classes=951, burnside_labeled=134217728",
+  "ALL EXACT MINIMAX CERTIFICATES VERIFIED (n=5..9): 3/4, 35/48, 76/105, 139/192, 457/630",
+]
+
+[[claims.checks]]
+name = "reject-false-n7-threshold-77-105"
+kind = "negative"
+argv = [
+  "{python}", "-E", "-B", "-O", "verify_impartial_selection.py",
+  "--cert", "exact_minimax_n5_to_n9.json",
+  "--skip-labeled-n6",
+  "--require-n7-at-least", "77/105",
+]
+timeout_seconds = 60
+expect_exit = 1
+expect_stderr_contains = ["Certificate rejected: alpha*(G_7) = 76/105 is strictly below requested threshold 11/15"]
+
+[[claims.checks]]
+name = "reject-tampered-primal-probability"
+kind = "negative"
+argv = [
+  "{python}", "-E", "-B", "-O", "-c",
+  """import json, subprocess, sys
+from pathlib import Path
+d = json.loads(Path("exact_minimax_n5_to_n9.json").read_text(encoding="utf-8"))
+d["levels"]["5"]["primal_x"][0] = ["0", "1"]
+bad = Path(sys.argv[1]) / "bad_primal.json"
+bad.write_text(json.dumps(d), encoding="utf-8")
+raise SystemExit(subprocess.call([sys.executable, "-E", "-B", "-O", "verify_impartial_selection.py", "--cert", str(bad), "--skip-labeled-n6"]))
+""",
+  "{tmp_dir}",
+]
+timeout_seconds = 60
+expect_exit = 1
+expect_stderr_contains = ["Certificate rejected: level n=5: primal sum on graph class"]
+
+[[claims.checks]]
+name = "reject-tampered-dual-multiplier"
+kind = "negative"
+argv = [
+  "{python}", "-E", "-B", "-O", "-c",
+  """import json, subprocess, sys
+from pathlib import Path
+d = json.loads(Path("exact_minimax_n5_to_n9.json").read_text(encoding="utf-8"))
+d["levels"]["7"]["dual_y"]["8"] = ["0", "1"]
+bad = Path(sys.argv[1]) / "bad_dual.json"
+bad.write_text(json.dumps(d), encoding="utf-8")
+raise SystemExit(subprocess.call([sys.executable, "-E", "-B", "-O", "verify_impartial_selection.py", "--cert", str(bad), "--skip-labeled-n6"]))
+""",
+  "{tmp_dir}",
+]
+timeout_seconds = 60
+expect_exit = 1
+expect_stderr_contains = ["Certificate rejected: level n=7: dual"]
