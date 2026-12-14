@@ -211,12 +211,18 @@ noncomputable def dftProdFrame (d : ℕ) [NeZero d] (m : ℕ) :
     OrthonormalFrame (tensorPowDim d m) :=
   productOrthonormalFrame (fun _ : Fin (m + 1) => dftFrame d)
 
-/-- **Self-Copy DFT Product-Basis Hereditary Covariant Family** (genuinely restricted finite-dimensional
-heredity): requires Born-rule conditional heredity **only** when a `d`-dimensional state
+/-- **Self-Copy DFT Product-Basis Hereditary Covariant Family** (restricted finite-dimensional
+self-copy heredity): requires Born-rule conditional heredity **only** when a `d`-dimensional state
 `ρ : DensityMatrix d` is coupled to homogeneous i.i.d. replicas `ρ^{⊗(m+1)}` of the **same** state `ρ`
-and the environment is measured in the **single fixed canonical discrete Fourier transform product
-basis** `dftProdFrame d m = (dftFrame d)^{⊗(m+1)}`. Neither setting `m = 0` nor applying unitary
-covariance recovers arbitrary independent bath states `ρ₂ ≠ ρ` or arbitrary measurement bases. -/
+and the environment is measured in the fixed canonical discrete Fourier transform product basis
+`dftProdFrame d m = (dftFrame d)^{⊗(m+1)}`.
+
+Note on unitary covariance: under exact unitary covariance (`U_* μ(σ) = μ(U σ U*)`), applying the
+fixed-DFT rule to `U ρ U*` with `U B = dftFrame d` transports `dftProdFrame d m` to homogeneous
+i.i.d. product frames `B^{⊗(m+1)}`. What this hypothesis genuinely restricts is that (i) no
+independent environment state `ρ₂ ≠ ρ` can be chosen independently of `ρ`, and (ii) neither
+heterogeneous per-copy product frames `B^{(0)} ⊗ ⋯ ⊗ B^{(m)}` nor entangled joint bath frames on
+`(ℂ^d)^{⊗(m+1)}` are postulated directly. -/
 structure IsSelfCopyDFTHereditaryCovariantFamily (μ : MeasureFamily) : Prop
     extends IsCovariantFirstMomentFamily μ where
   self_dft_hereditary : ∀ {d : ℕ} [NeZero d] (ρ : DensityMatrix d) (m : ℕ),

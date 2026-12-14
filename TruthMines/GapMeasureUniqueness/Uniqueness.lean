@@ -8,38 +8,34 @@ public import Mathlib.MeasureTheory.Integral.Prod
 public import TruthMines.GapMeasureUniqueness.TensorPowerFibers
 
 /-!
-# Finite-Dimensional Self-Copy DFT Characterization and Non-Asymptotic Coupling for GAP Measures
+# Three-Error Non-Asymptotic Haar–Gaussian Coupling Engine for Finite-Dimensional GAP Measures
 
-This module establishes the non-asymptotic finite-copy coupling bounds that power our three-error
-uniform quantitative stability theorem (`QuantitativeStability.lean`), and deduces as a zero-error
-special case the exact characterization of finite-dimensional GAP (Scrooge) measures (`ℂ^d`, `d ≥ 1`)
-without any continuity hypothesis on `ρ ↦ μ(ρ)` (Goldstein, Lebowitz, Tumulka, and Zanghì,
-*J. Stat. Phys.* **125**, 1193–1221, 2006, §6.2 / §8.2; Tumulka, *Rep. Math. Phys.* **86**,
-303–313, 2020; Agote and Roncaglia, `arXiv:2611.36309`, 2026; Nistal, `aiXiv:2612.04111`, 2026):
+This module develops the three-error non-asymptotic Haar–Gaussian coupling engine on finite-dimensional
+complex Hilbert spaces `ℂ^d` (`d ≥ 1`) that powers the one-step linear-rank (`dim(bath) = d`,
+`rank(bath) ≤ d`) and multi-copy quantitative stability bounds in `QuantitativeStability.lean`
+(Goldstein, Lebowitz, Tumulka, and Zanghì, *J. Stat. Phys.* **125**, 1193–1221, 2006, §6.2;
+Open Quantum Problems F20; Tumulka, *Rep. Math. Phys.* **86**, 303–313, 2020; Agote and Roncaglia,
+`arXiv:2611.36309`, 2026; Nistal, `aiXiv:2612.04111`, 2026):
 
-* **Quantitative Near-Pure Scalar-Phase Bound & Exact Pure-State Uniqueness**
+* **Quantitative Near-Pure Scalar-Phase Bound & Pure-State Specialization**
   (`abs_integral_sub_pure_gapMeasure_le`, `eq_gapMeasure_of_pure_diag`): scalar phase unitaries
   `e^{iθ} I_d` commute with every density matrix, forcing any probability measure with approximate
-  first moment and scalar-phase covariance near a pure state to be close to `gapMeasure`, and
-  forcing exact equality on all pure states from Properties (1) and (2) alone.
-* **Non-Asymptotic Finite-`m` Self-Copy DFT Product-Basis Coupling Bound**
-  (`abs_integral_sub_gapMeasure_of_dft_heredity_le`): for any diagonal density matrix `diag p` and
-  any `(m + 1)`-copy homogeneous DFT product basis `dftProdFrame d m`, averaging over
-  block-diagonal unitaries on the inhabited histogram fibers `Fiber d m w`, coupling normalized
-  fiber directions to unnormalized complex Gaussians, and bounding multinomial empirical-frequency
-  fluctuations yields an explicit non-asymptotic bound on `|∫ f ∂μ - ∫ f ∂GAP(diag p)|` allowing
-  simultaneous errors in all three postulates.
-* **Finite-Dimensional Self-Copy DFT Characterization Without Continuity**
+  first moment (`ε₁`) and scalar-phase covariance (`ε₂`) near a pure state to lie close to
+  `gapMeasure` without any heredity test.
+* **Three-Error Non-Asymptotic Self-Copy DFT Coupling Bound**
+  (`abs_integral_sub_gapMeasure_of_dft_heredity_le`): extends the exact-barycenter, exact-covariance
+  eigenspace Haar-averaging and Gaussian-reduction method (cf. Nistal, `aiXiv:2612.04111`,
+  Lemmas 3–4, pp. 4–5) to simultaneous perturbations `(ε₁, ε₂, ε₃)` across all three postulates
+  using **only** homogeneous self-copies `ρ ⊗ ρ^{⊗(m+1)}` measured in `dftProdFrame d m` (with no
+  independent dilation bath states `ρ₂ ≠ ρ`).
+* **Zero-Error Exact Sanity Corollaries**
   (`eq_gapMeasure_of_isSelfCopyDFTHereditaryCovariantFamily`,
   `eq_gapMeasure_of_isHereditaryCovariantFamily`,
   `isSelfCopyDFTHereditaryCovariantFamily_iff_eq_gapMeasure`,
-  `isHereditaryCovariantFamily_iff_eq_gapMeasure`): across all finite dimensions `d ≥ 1` and all
-  `ρ : DensityMatrix d` (with no continuity assumption on `ρ ↦ μ(ρ)`), `GAP` is uniquely
-  determined even when Born-rule heredity is tested **solely** on homogeneous self-copies
-  `ρ ⊗ ρ^{⊗(m+1)}` in the single fixed canonical DFT product basis `dftProdFrame d m`
-  (`IsSelfCopyDFTHereditaryCovariantFamily`, using no independent bath states `ρ₂ ≠ ρ`). For fixed
-  state-independent bath test collections and separable spaces, see Nistal (`aiXiv:2612.04111`,
-  Theorems 1–2).
+  `isHereditaryCovariantFamily_iff_eq_gapMeasure`): sending `m → ∞` at `(ε₁, ε₂, ε₃) = (0, 0, 0)`
+  recovers exact finite-dimensional discontinuity-free uniqueness of `gapMeasure` as a baseline
+  sanity check (exact discontinuity-free uniqueness on separable spaces was established externally
+  by Nistal, `aiXiv:2612.04111`, Theorems 1–2, and is not claimed as a standalone new result).
 -/
 
 @[expose] public section
@@ -2065,14 +2061,12 @@ theorem abs_integral_sub_gapMeasure_of_dft_heredity_le {d : ℕ} [NeZero d]
           4 * Real.sqrt (Real.sqrt ((d : ℝ) * (1 / ((m + 2 : ℕ) : ℝ) + 2 * ε₁_tot))) := by
       linarith [hhered, hstep_cov, hstep_rad, hstep_emp]
 
-/-! ## Part D: Finite-Dimensional Self-Copy DFT Uniqueness Theorems Without Continuity -/
+/-! ## Part D: Zero-Error Exact Specializations (Baseline Sanity Corollaries) -/
 
-/-- **Finite-Dimensional Uniqueness Under Self-Copy DFT Product-Basis Heredity Alone**:
-Without any continuity or measurability assumption on `ρ ↦ μ(ρ)`, any family `μ` satisfying
-(1) first moment, (2) unitary covariance, and (3) Born-rule heredity restricted **solely to
-homogeneous self-copies `ρ ⊗ ρ^{⊗(m+1)}` measured in the single fixed canonical DFT product basis
-`dftProdFrame d m`** (`IsSelfCopyDFTHereditaryCovariantFamily`) equals `gapMeasure` identically
-across all finite dimensions `d ≥ 1` and all density operators `ρ : DensityMatrix d`. -/
+/-- Exact `(0, 0, 0)` specialization of `abs_integral_sub_gapMeasure_of_dft_heredity_le` under
+self-copy DFT heredity (`IsSelfCopyDFTHereditaryCovariantFamily`), recovering the known
+finite-dimensional discontinuity-free uniqueness of `gapMeasure` (cf. Nistal, `aiXiv:2612.04111`,
+Theorems 1–2) without using independent environment states `ρ₂ ≠ ρ`. -/
 theorem eq_gapMeasure_of_isSelfCopyDFTHereditaryCovariantFamily {μ : MeasureFamily}
     (hμ : IsSelfCopyDFTHereditaryCovariantFamily μ) {d : ℕ} [NeZero d] (ρ : DensityMatrix d) :
     μ ρ = gapMeasure ρ := by
@@ -2186,19 +2180,15 @@ theorem eq_gapMeasure_of_isSelfCopyDFTHereditaryCovariantFamily {μ : MeasureFam
       ge_of_tendsto hlim_rhs (Filter.Eventually.of_forall hbound_m)
     exact sub_eq_zero.mp (abs_nonpos_iff.mp hle0)
 
-/-- **Finite-Dimensional Uniqueness of the GAP (Scrooge) Measure Without Continuity**:
-Every finite-dimensional hereditary covariant family `μ` (with **zero** continuity or regularity
-hypothesis on `ρ ↦ μ(ρ)`) equals `gapMeasure` identically across all finite dimensions `d ≥ 1` and
-all density matrices `ρ : DensityMatrix d`. -/
+/-- Zero-error baseline corollary for unrestricted finite-dimensional hereditary covariant
+families (`IsHereditaryCovariantFamily`). -/
 theorem eq_gapMeasure_of_isHereditaryCovariantFamily {μ : MeasureFamily}
     (hμ : IsHereditaryCovariantFamily μ) {d : ℕ} [NeZero d] (ρ : DensityMatrix d) :
     μ ρ = gapMeasure ρ :=
   eq_gapMeasure_of_isSelfCopyDFTHereditaryCovariantFamily
     hμ.toIsSelfCopyDFTHereditaryCovariantFamily ρ
 
-/-- **Complete Characterization of Self-Copy DFT Hereditary Covariant Families (`ℂ^d`, `d ≥ 1`)**:
-`IsSelfCopyDFTHereditaryCovariantFamily μ` holds if and only if `μ = gapMeasure` for all `d ≥ 1`
-and all `ρ : DensityMatrix d`. -/
+/-- Exact zero-error equivalence for `IsSelfCopyDFTHereditaryCovariantFamily` across `d ≥ 1`. -/
 theorem isSelfCopyDFTHereditaryCovariantFamily_iff_eq_gapMeasure (μ : MeasureFamily) :
     IsSelfCopyDFTHereditaryCovariantFamily μ ↔
       (∀ {d : ℕ} [NeZero d] (ρ : DensityMatrix d), μ ρ = gapMeasure ρ) := by
@@ -2216,9 +2206,7 @@ theorem isSelfCopyDFTHereditaryCovariantFamily_iff_eq_gapMeasure (μ : MeasureFa
           rw [heq (ρ.kron (tensorPowDensity ρ m)), heq ρ]
           exact hgap.self_dft_hereditary ρ m }
 
-/-- **Complete Characterization of Finite-Dimensional Hereditary Covariant Ensembles**:
-`IsHereditaryCovariantFamily μ` holds if and only if `μ = gapMeasure` for all `d ≥ 1` and all
-`ρ : DensityMatrix d`. -/
+/-- Exact zero-error equivalence for `IsHereditaryCovariantFamily` across `d ≥ 1`. -/
 theorem isHereditaryCovariantFamily_iff_eq_gapMeasure (μ : MeasureFamily) :
     IsHereditaryCovariantFamily μ ↔
       (∀ {d : ℕ} [NeZero d] (ρ : DensityMatrix d), μ ρ = gapMeasure ρ) := by
