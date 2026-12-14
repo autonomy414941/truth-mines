@@ -64,17 +64,27 @@ $\mathbb{A}^2_K$, genuine birational maps $\Phi, \Psi \in \mathrm{Cr}_2(K) \setm
 ## Main Results
 
 All theorems are proved over **any** characteristic-zero field `K` (`[Field K] [CharZero K]`,
-without requiring algebraic closure) across 14 modules (24,265 lines of Lean 4) with `0` `sorry`,
+without requiring algebraic closure) across 16 modules (25,444 lines of Lean 4) with `0` `sorry`,
 `0` custom `axiom`, and `0` `native_decide`:
 
-1. **Universal Inverse-Pullback Reduced-Eliminant Law ($\varphi^{-1}(Q_\gamma G_0^{\deg W_0 - (m_{uv} - 1)}) = -\gamma \varphi^{-1}(M_F)$),
+1. **Unconditional All-Curve, All-Velocity, All-Multiplicity Full-$\mathrm{Aff}_2(K)$ Projective-Fiber
+   De Jonquières Exclusion ($\mathrm{Aut}(\mathbb{A}^2_K) \circ \Psi_m \circ \mathrm{Aff}_2(K)$ for All
+   $m \ge 1$), Universal Inverse-Pullback Reduced-Eliminant Law
+   ($\varphi^{-1}(Q_\gamma G_0^{\deg W_0 - (m_{uv} - 1)}) = -\gamma \varphi^{-1}(M_F)$),
    Universal Fiber-Affine De Jonquières Reduced-Eliminant Quotient Law ($Q_2 \mid a(F_1) B_{u_0}$),
-   Bidirectional ($u \mid v \lor v \mid u$) & Full-$\mathrm{Aff}_2(K)$ Linear-Velocity
-   All-Multiplicity Projective-Fiber Exclusions ($\Psi_m(U, V) = (1/U, V / U^m)$ for All $m \ge 1$),
    Universal Reduced Sweep-Eliminant Cramer–Bézout Theory ($\neg \mathrm{IsUnit}(Q_2)$,
    $Q_2 \mid G_0 \cdot J_F$, $\mathrm{Squarefree}(M) \implies Q_2 \mid J_F$), and Quadratic Cremona
    Involution Exclusion**
-   (`reducedEliminant_Qgamma_pullback_eq`,
+   (`exists_wronskian_coprime_quotient_algClosed`,
+   `natDegree_wronskian_of_lt`,
+   `not_pow_dvd_wronskian_of_eval_ne_zero`,
+   `not_isPlanarKellerPair_of_arbitrary_preCremona_allMultiplicityProjectiveFiber_unconditional_algClosed`
+   in `UnconditionalAllMultiplicityProjectiveFiber.lean`;
+   `not_isPlanarKellerPair_of_arbitrary_preCremona_allMultiplicityProjectiveFiber_unconditional`,
+   `not_isPlanarKellerPair_of_arbitrary_preCremona_allMultiplicityProjectiveFiberWithFullAff_unconditional`,
+   `speyer_canonical_arbitrary_preCremona_allMultiplicityProjectiveFiberWithFullAff_exclusion`
+   in `UnconditionalAllMultiplicityWithFullAff.lean`;
+   `reducedEliminant_Qgamma_pullback_eq`,
    `not_isUnit_Qgamma_mul_G0_pow_of_projectiveFiber`,
    `isUnit_Qgamma_of_natDegree_u0_eq_max`,
    `not_isPlanarKellerPair_of_arbitrary_preCremona_allMultiplicityProjectiveFiber_deg_v0_zero_algClosed`,
@@ -108,29 +118,30 @@ without requiring algebraic closure) across 14 modules (24,265 lines of Lean 4) 
    `not_isPlanarKellerPair_of_arbitrary_preCremona_quadraticProjectiveFiberWithAut`,
    `speyer_canonical_arbitrary_preCremona_quadraticProjectiveFiberWithAut_exclusion`,
    `higherDegreePostPoleCancellation_witness` in `HigherDegreePostExclusion.lean`):
-   - **Universal Inverse-Pullback Quotient Law, Bidirectional ($u \mid v \lor v \mid u$) &
-     Full-$\mathrm{Aff}_2(K)$ Linear-Velocity All-Multiplicity Projective-Fiber Exclusions ($M = u_1^m$,
-     All $m \ge 1$)**: Proves the universal inverse-pullback identity
-     $$\varphi^{-1}\!\bigl(Q_\gamma \cdot G_0^{\deg W_0 - (m_{uv} - 1)}\bigr) = -\gamma \, \varphi^{-1}\!\bigl(M(F_1, F_2)\bigr)$$
-     across **100% of $(\varphi, \Psi) \in \mathrm{Cr}_2(L) \times \mathrm{Cr}_2(L)$**
-     (`reducedEliminant_Qgamma_pullback_eq`), forcing $\neg \mathrm{IsUnit}(Q_\gamma \cdot G_0^k)$ for
-     $\Psi_m$ via $\gamma = 0$ specialization in $L[w][\gamma]$ while $Q_2 \mid B_{u_0}$ forces
-     $\mathrm{IsUnit}(Q_\gamma)$ whenever $\deg u_0 = \max(\deg u_0, \deg v_0)$
-     (`isUnit_Qgamma_of_natDegree_u0_eq_max`). Combined with the fiber-affine quotient law
-     $$Q_2 \cdot \bigl(D_1(W_1) - W_1 E_1\bigr) = - a(F_1) \, B_{u_0}(G_0, W_1)$$
-     (`fiberAffineDeJonquieres_reducedEliminant_quotient_law`), this completely excludes **every
-     multiplicity $m \ge 1$** of $\Psi_m(U, V) = (1/U, V / U^m)$ against **100% of
-     $\Phi \in \mathrm{Cr}_2(K)$** whenever:
-     * $m \le 2 \lor u \mid v \lor v \mid u \lor \mathrm{HasLinearPrimitiveVelocity}(u, v)$
-       (covering **all distinct-exponent monomial curves $(w^r, w^s)$ ($1 \le r, s, r \neq s$)** and
-       **all polynomial graph curves ($\deg p \le 1 \lor \deg q \le 1$)** in **either coordinate
-       order** under $\mathrm{Aut}(\mathbb{A}^2_K) \circ \Psi_m$), and
-     * across the **entire double coset $\mathrm{Aut}(\mathbb{A}^2_K) \circ \Psi_m \circ
-       \mathrm{Aff}_2(K)$** (arbitrary oblique 2D affine transformations $\mathrm{GL}_2(K) \ltimes K^2$
-       before $\Psi_m$) whenever $m \le 2 \lor \mathrm{HasLinearPrimitiveVelocity}(u, v)$ —
-       unconditionally resolving **all consecutive monomial curves $(w^r, w^{r+1})$ and
-       $(w^{r+1}, w^r)$ ($r \ge 1$, including the semicubical parabola $(w^2, w^3)$)** across **all
-       $m \ge 1$ and all $\mathrm{Aff}_2(K)$**.
+   - **Unconditional All-Curve, All-Velocity, All-Multiplicity Full-$\mathrm{Aff}_2(K)$ Projective-Fiber
+     Exclusion ($\mathrm{Aut}(\mathbb{A}^2_K) \circ \Psi_m \circ \mathrm{Aff}_2(K)$, All $m \ge 1$)**:
+     Factoring $W_0 = D_{wu} H$ with $D_{wu} = \gcd(W_0, u_0)$ proves $\deg D_{wu} + 1 \le \deg u_0$
+     and $u_0(\beta) \neq 0$ at every root $\beta$ of $H$
+     (`exists_wronskian_coprime_quotient_algClosed`). Combined with
+     $B_{W_0}(G_0, W_1) \mid B_{u_0}(G_0, W_1)$ (`fiberAffineDeJonquieres_reducedEliminant_quotient_law`),
+     every root $\beta$ of $H$ forces $W_1 - \beta G_0 \in L^\times$:
+     * when $1 \le \deg u_0 < \deg v_0$, $(X - \beta)^{\deg v_0} \nmid W_0$
+       (`not_pow_dvd_wronskian_of_eval_ne_zero`) forces $H$ to admit at least two distinct roots
+       $\beta_1 \neq \beta_2$, forcing $G_0, W_1 \in L$ and contradicting transcendence of
+       $\varphi(w)$;
+     * when $\deg u_0 = \max(\deg u_0, \deg v_0)$, `isUnit_Qgamma_of_natDegree_u0_eq_max` forces
+       $Q_\gamma \in L^\times$ while a single root $\beta_1$ of $H$ (for $\deg W_0 \ge m_{uv}$)
+       gives $\varphi^{-1}(G_0) = c_1 / (w - \beta_1)$, contradicting the $\gamma = 0$
+       specialization of the universal inverse-pullback quotient law
+       $$\varphi^{-1}\!\bigl(Q_\gamma \cdot G_0^{\deg W_0 - (m_{uv} - 1)}\bigr) = -\gamma \, \varphi^{-1}\!\bigl(M(F_1, F_2)\bigr)$$
+       (`reducedEliminant_Qgamma_pullback_eq`).
+     This **unconditionally** excludes **100% of $\Phi \in \mathrm{Cr}_2(K)$** against **every
+     multiplicity $m \ge 1$** of the **entire double coset
+     $\mathrm{Aut}(\mathbb{A}^2_K) \circ \Psi_m \circ \mathrm{Aff}_2(K)$** across **100% of
+     non-collinear polynomial curves $(p, q)$ of any degree** and **100% of nonzero tangent-parallel
+     velocities $(u, v)$**
+     (`not_isPlanarKellerPair_of_arbitrary_preCremona_allMultiplicityProjectiveFiberWithFullAff_unconditional`,
+     `speyer_canonical_arbitrary_preCremona_allMultiplicityProjectiveFiberWithFullAff_exclusion`).
    - **Universal Reduced Sweep-Eliminant Cramer–Bézout & Wronskian Factorization Law**: For
      **every** pair $(\Phi, \Psi) \in \mathrm{Cr}_2(L) \times \mathrm{Cr}_2(L)$ ($L = \overline{K}$,
      $\Psi^{-1} = (R_1 / M, R_2 / M)$) and reduced pullback $\varphi(w) = W_1 / G_0$
@@ -406,17 +417,14 @@ simultaneously:
 5. $\Psi \in \mathrm{Cr}_2(K)$ lies outside
    $(\mathrm{Aut}(\mathbb{A}^2_K) \circ \mathrm{PGL}_3(K)) \cup
    (\mathrm{Aut}(\mathbb{A}^2_K) \circ \Psi_{\mathrm{Cr}} \circ \mathrm{Aff}_2(K)) \cup
-   (\mathrm{Aut}(\mathbb{A}^2_K) \circ \Psi_2 \circ \mathrm{Aff}_2(K)) \cup
-   \bigcup_{m \ge 1,\, u \mid v} (\mathrm{Aut}(\mathbb{A}^2_K) \circ \Psi_m \circ
-   \mathrm{Aff}_2^{(U)}(K)) \cup
-   \bigcup_{m \ge 1,\, v \mid u} (\mathrm{Aut}(\mathbb{A}^2_K) \circ \Psi_m) \cup
-   \bigcup_{m \ge 1,\, \mathrm{HasLinearPrimitiveVelocity}(u, v)}
-     (\mathrm{Aut}(\mathbb{A}^2_K) \circ \Psi_m \circ \mathrm{Aff}_2(K))$
-   and either is a multiplicity-$m \ge 3$ projective-fiber map on a curve whose primitive velocity
-   has $\max(\deg u_0, \deg v_0) \ge 2$ with $\min(\deg u_0, \deg v_0) \ge 1$ or is a general
-   higher-degree post-Cremona map with non-constant $\mathrm{numJac}(M, R_1, R_2)$ whose cleared
-   sweep eliminant has a positive-dimensional conductor locus where every irreducible factor of the
-   non-unit reduced derivative $Q_2 = B_{W_0}(G_0, W_1) Q_\gamma$ divides
+   \bigcup_{m \ge 1} (\mathrm{Aut}(\mathbb{A}^2_K) \circ \Psi_m \circ \mathrm{Aff}_2(K))$
+   — i.e., **all** projective post-Cremona transformations, **all** standard quadratic Cremona
+   involution double cosets, and **100% of the all-multiplicity projective-fiber de Jonquières
+   double cosets $\mathrm{Aut}(\mathbb{A}^2_K) \circ \Psi_m \circ \mathrm{Aff}_2(K)$ ($m \ge 1$)
+   across all curves and velocities** are unconditionally excluded — and is a general higher-degree
+   non-projective-fiber post-Cremona map with non-constant $\mathrm{numJac}(M, R_1, R_2)$ whose
+   cleared sweep eliminant has a positive-dimensional conductor locus where every irreducible factor
+   of the non-unit reduced derivative $Q_2 = B_{W_0}(G_0, W_1) Q_\gamma$ divides
    $G_0 \cdot (\mathrm{numJac}(M, R_1, R_2))(F_1, F_2)$.
 
 ## Module Architecture
@@ -524,3 +532,17 @@ simultaneously:
   all-multiplicity exclusions for consecutive monomial curves $(w^r, w^{r+1})$ / $(w^{r+1}, w^r)$
   under full $\mathrm{Aff}_2(K)$ plus arbitrary distinct-exponent monomial curves $(w^r, w^s)$
   ($r \neq s$) and bidirectional graph curves ($\deg p \le 1 \lor \deg q \le 1$).
+* `UnconditionalAllMultiplicityProjectiveFiber.lean` — Wronskian GCD quotient factorization
+  (`exists_wronskian_coprime_quotient_algClosed`), exact degree and root-multiplicity bounds on
+  $W_0 = u_0 v_0' - v_0 u_0'$ (`natDegree_wronskian_of_lt`,
+  `not_pow_dvd_wronskian_of_eval_ne_zero`), and unconditional algebraic-closure exclusion of all
+  multiplicities $m \ge 2$ of $\Psi_m(U, V) = (1/U, V / U^m)$ across 100% of curves, velocities, and
+  $\varphi \in \mathrm{Cr}_2(L)$
+  (`not_isPlanarKellerPair_of_arbitrary_preCremona_allMultiplicityProjectiveFiber_unconditional_algClosed`).
+* `UnconditionalAllMultiplicityWithFullAff.lean` — General-field descent to arbitrary
+  characteristic-zero fields $K$ and unconditional full-$\mathrm{Aff}_2(K)$ double-coset exclusion
+  of $\mathrm{Aut}(\mathbb{A}^2_K) \circ \Psi_m \circ \mathrm{Aff}_2(K)$ across all $m \ge 1$, all
+  non-collinear curves, all tangent-parallel velocities, and 100% of $\varphi \in \mathrm{Cr}_2(K)$
+  (`not_isPlanarKellerPair_of_arbitrary_preCremona_allMultiplicityProjectiveFiber_unconditional`,
+  `not_isPlanarKellerPair_of_arbitrary_preCremona_allMultiplicityProjectiveFiberWithFullAff_unconditional`,
+  `speyer_canonical_arbitrary_preCremona_allMultiplicityProjectiveFiberWithFullAff_exclusion`).
