@@ -1,0 +1,38 @@
+schema_version = 1
+family = "avoiding-permutahedra"
+description = "Exact rational constant and Bernoulli-smoothing certificate for eventual real-rootedness of avoiding permutahedra."
+
+[[claims]]
+id = "eventual-real-rootedness-constants"
+summary = "Certifies the uniform rational error budget < 2/3 at d >= 2^32 and exact Bernoulli-smoothing point-mass comparisons."
+tier = "standard"
+
+[[claims.inputs]]
+path = "verify.py"
+sha256 = "0ce8f4d9a8c418019f6f767b6199d2e2011dd3b1a4f7dcb7a6743fc964ea2885"
+
+[[claims.checks]]
+name = "verify-constants-and-bernoulli"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "verify.py"]
+timeout_seconds = 120
+expect_stdout_contains = [
+  "Uniform error at d >= 4294967296",
+  "strict alignment negative controls.",
+]
+
+[[claims.checks]]
+name = "reject-smaller-cutoff"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "verify.py", "--cutoff-exp", "30"]
+timeout_seconds = 120
+expect_exit = 1
+expect_stderr_contains = ["lower convolution range"]
+
+[[claims.checks]]
+name = "reject-tighter-budget"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "verify.py", "--max-budget", "11/20"]
+timeout_seconds = 120
+expect_exit = 1
+expect_stderr_contains = ["strict positivity"]

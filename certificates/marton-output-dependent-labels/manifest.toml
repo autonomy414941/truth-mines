@@ -1,0 +1,52 @@
+schema_version = 1
+family = "marton-output-dependent-labels"
+description = "Interval-arithmetic verification of strict two-letter superadditivity for Marton's bound via output-dependent private labels."
+
+[[claims]]
+id = "marton-two-letter-superadditivity"
+summary = "Output-dependent private-label lift achieves a strict two-letter Marton surplus > 0.00000282 nats and certifies all 312 label-size pairs."
+tier = "standard"
+
+[[claims.inputs]]
+path = "verify.py"
+sha256 = "667c70fdd4d92657de6a46c18755cabfce57f67e343aaad62aa37873ef306dcf"
+
+[[claims.inputs]]
+path = "independent.py"
+sha256 = "30f5f74bfed60b21f9baea6d2b932732d8375e80584510fc5873410d1e48e795"
+
+[[claims.inputs]]
+path = "seed.txt"
+sha256 = "45c73c8d0cbbb5f92fbe2051dfa08e26eb57df5330ccc2589cbeece04ed5f116"
+
+[[claims.checks]]
+name = "verify-interval"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "verify.py"]
+timeout_seconds = 120
+expect_stdout_contains = [
+  "two-letter surplus > 0.00000282 nats; negative controls passed",
+]
+
+[[claims.checks]]
+name = "verify-independent"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "independent.py"]
+timeout_seconds = 120
+expect_stdout_contains = ["312 label-size pairs certified"]
+
+[[claims.checks]]
+name = "reject-tampered-seed"
+kind = "negative"
+argv = [
+  "{python}",
+  "-E",
+  "-B",
+  "-O",
+  "-c",
+  "import sys; sys.path.insert(0, '.'); from pathlib import Path; import verify; rows = [l.split() for l in Path('seed.txt').read_text().splitlines()]; rows[4][-1] = str(int(rows[4][-1]) - 10**9); rows[18][-1] = str(int(rows[18][-1]) + 10**9); out = Path(sys.argv[1]); out.write_text('\\n'.join(' '.join(r) for r in rows) + '\\n'); verify.verify(out)",
+  "{tmp_dir}/tampered_seed.txt",
+]
+timeout_seconds = 120
+expect_exit = 1
+expect_stderr_contains = ["component branch in published interval"]

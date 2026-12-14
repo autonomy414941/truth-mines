@@ -1,0 +1,29 @@
+schema_version = 1
+family = "cubic-dimer-slab-quotients"
+description = "Exact integer transfer-matrix Collatz-Wielandt certificate for the cubic-lattice close-packed dimer entropy."
+
+[[claims]]
+id = "cubic-dimer-entropy-lower-bound"
+summary = "Close-packed dimer entropy on Z^3 exceeds 0.44970195 via exact 4x4, 4x5, and 2x10 transfer-matrix bounds."
+tier = "standard"
+
+[[claims.inputs]]
+path = "verify_slab_quotients.py"
+sha256 = "c10e519a3ec85fb5599fcd9c36593b6f43304e17900e734a918b3521f52271d7"
+
+[[claims.checks]]
+name = "verify-slab-quotients"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "verify_slab_quotients.py"]
+timeout_seconds = 300
+expect_stdout_contains = [
+  "PASS: cubic-lattice close-packed dimer entropy > 0.44970195",
+]
+
+[[claims.checks]]
+name = "reject-tighter-4x4-upper"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "verify_slab_quotients.py", "--upper-4x4", "3430/1"]
+timeout_seconds = 120
+expect_exit = 1
+expect_stderr_contains = ["Upper spectral bound failed"]
