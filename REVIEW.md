@@ -28,9 +28,9 @@ Use `REQUEST_CHANGES` only when concrete fixes can bring the PR above the merge 
 
 ## Draft pull requests
 
-Give lightweight early feedback without requiring builds or approving, requesting changes, merging, or closing. Focus on:
+Give lightweight early feedback without requiring builds or a formal verdict, but say plainly up front if primary evidence shows work should stop or pivot. Focus on:
 
-1. **Prior art:** flag already-settled literature or existing `TruthMines` modules early.
+1. **Prior art:** check external literature and existing `TruthMines` modules first (and note if external search was skipped).
 2. **Soundness and specification risks:** spot counterexamples, false or weakened hypotheses, toy proxies, or quantifier slips.
 3. **Reuse and routes:** point to existing `TruthMines/` modules or stronger proof strategies.
 4. **Path to the merge bar:** identify the substantive gap remaining, and flag early if the target itself looks like a routine exercise or minor variant below the [AGENTS.md](AGENTS.md) significance bar. Do not suggest splitting off partial results, reductions, or obstructions that fail [AGENTS.md](AGENTS.md) on their own, and do not object merely because a Draft is still in progress. For consolidation drafts, focus feedback on the consolidation checks instead of the result bar.
