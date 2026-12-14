@@ -1,4 +1,3 @@
-import TruthMines.Frontier
 import TruthMines.CartanHadamardPinchedTotalCurvature.AlgebraicCurvatureAndPinchedPfaffian
 import TruthMines.CartanHadamardPinchedTotalCurvature.NewtonTransformsAndFiveDimPinching
 
@@ -22,7 +21,6 @@ Does retaining the quadratic radial-cosine terms `∫_Γ ⟨∇r, ν⟩²` and `
 in the Hsiung-Minkowski Newton-transform system (`arXiv:2608.12020`, Note 6.4) establish
 `𝒢(Γ) ≥ |S⁴|` for every `FiveDimConvexHypersurfaceModel X (4 / 5)` (pushing the five-dimensional
 total-curvature pinching threshold below both `λ_5^⋆ ≈ 0.8200444` and `√(2 / 3) ≈ 0.8164966`)? -/
-@[open_question, search_keys "2608.12020" "Willmore Saleemi total curvature" "total Gauss Kronecker curvature dimension five" "Ghomi pinched negatively curved"]
 def FiveDimFourFifthsPinchedTotalCurvatureQuestion : Prop :=
   ∀ (X : Type) (M : FiveDimConvexHypersurfaceModel X (4 / 5 : ℝ)),
     M.unitSphereFourArea ≤ M.surf.int (fun x => fourDimGaussKronecker (M.principalCurv x))
@@ -34,7 +32,6 @@ Across every dimension `n`, `-1 ≤ K_R ≤ -λ` (`λ ≤ 1`) implies `|(R - R_{
 on unit vectors and `‖R - R_{-1}‖_F² ≤ 4 n⁴ (1 - λ)²`, while `-b² ≤ K_R ≤ 0` (`b ≥ 0`) implies
 `|R(x, y, z, w)| ≤ 2 b²` on unit vectors, replacing the non-constructive compactness argument
 in Lemma 2.1 and Theorem 1.1 of Ghomi (`arXiv:2608.12020`). -/
-@[open_question, search_keys "2608.12020" "Berger Karcher curvature tensor estimates" "pinched negatively curved manifolds"]
 def ConstructiveAllDimPinchedCurvaturePolarizationBounds : Prop :=
   (∀ (n : ℕ) (R : AlgebraicCurvatureTensor n) (lam : ℝ) (x y z w : Fin n → ℝ),
     lam ≤ 1 → IsPinchedCurvature R (-1) (-lam) →
@@ -58,7 +55,6 @@ satisfies
 `Pf_4(R) ≤ 1 - 2 λ (1 + Scal_R / 12) - (1 + Scal_R / 12)² - (5 / 9) ‖Z_R‖_F²`,
 strictly improving Ville (1987) and Ghomi (`arXiv:2608.12020`, Lemma 2.4) whenever `λ > 0`
 and `Scal_R > -12`, and attaining exact equality `Pf_4(R_{-λ}) = λ²` on every space form. -/
-@[open_question, search_keys "Ville pinched four-manifolds Pfaffian" "2608.12020" "Singer Thorpe four-dimensional Pfaffian" "Bettiol Kummer Mendes pinched four-manifolds"]
 def SharpPinchedFourDimSingerThorpePfaffianBound : Prop :=
   (∀ (R : AlgebraicCurvatureTensor 4) (lam : ℝ),
     IsPinchedCurvature R (-1) (-lam) →
@@ -89,7 +85,6 @@ lowers Ghomi's five-dimensional diameter-free Willmore-Saleemi total-curvature p
 (`arXiv:2608.12020`, Theorem 1.2 & Proposition 6.3) from `(1 + √113) / 14 ≈ 0.8307247` to
 `λ_5^⋆ = (√5 - 2 + √(73 + 12 √5)) / (2 (4 + √5)) < 410023 / 500000`, with strict total-curvature
 excess `𝒢(Γ) > |S⁴|` certified at `λ = 410023 / 500000 < λ_5^{Ghomi}`. -/
-@[open_question, search_keys "2608.12020" "1 + sqrt 113" "Willmore Saleemi total curvature" "five dimensional pinched total curvature"]
 def ImprovedFiveDimPinchedTotalCurvatureThreshold : Prop :=
   fiveDimPinchingThresholdStar < (410023 / 500000 : ℝ) ∧
   (410023 / 500000 : ℝ) < ghomiFiveDimPinchingThreshold ∧

@@ -1,4 +1,3 @@
-import TruthMines.Frontier
 import TruthMines.KissingNumberObstructions.TypedPairCaps
 
 /-!
@@ -29,7 +28,6 @@ open TruthMines.Core
 No kissing configuration in `ℝ⁵` can contain more than `20` distinct unordered pairs `{x, y}` with
 `⟨x, y⟩ ≤ -1 + ε` (`0 ≤ ε ≤ 1 / 8000`), establishing quantitative near-antipodal stability beyond
 exact `⟨x, y⟩ = -1` pairs (addressing Nyam-Osor `doi:10.5281/zenodo.24383942`, Section 7.2). -/
-@[open_question, search_keys "near-antipodal" "kissing configuration" "dimension five" "24383942"]
 def DimensionFiveNearAntipodalPairCapTwenty : Prop :=
   ∀ (p : ℕ) (X : Finset (Fin 5 → ℝ)), IsKissingConfiguration 5 X →
     ∀ (ε : ℝ), 0 ≤ ε → ε ≤ 1 / 8000 →
@@ -48,7 +46,6 @@ theorem dimension5NearAntipodalPairCap20_proved :
 Explicit rational stability neighborhoods `(ε₆, ε₇, ε₈) = (1 / 190, 1 / 525, 1 / 1940)` within
 which the maximum number of near-antipodal pairs `{x, y}` (`⟨x, y⟩ ≤ -1 + ε`) cannot exceed the
 exact antipodal half-kissing numbers `36`, `63`, and `120`. -/
-@[open_question, search_keys "near-antipodal" "kissing number" "projective spherical code" "24383942"]
 def NearAntipodalPairCapsDimensionsSixThroughEight : Prop :=
   (∀ (p : ℕ) (X : Finset (Fin 6 → ℝ)), IsKissingConfiguration 6 X →
     ∀ (ε : ℝ), 0 ≤ ε → ε ≤ 1 / 190 →
@@ -85,7 +82,6 @@ theorem nearAntipodalPairCapsDimensions6Through8_proved :
 Every kissing configuration `X ⊂ S⁵ ⊂ ℝ⁶` above the `72`-point `E₆` record satisfies
 `|antipodalPart X| ≤ 56, 48, 42, 38` (`≤ 28, 24, 21, 19` antipodal pairs) for
 `|X| ≥ 73, 74, 75, 76`, respectively. -/
-@[open_question, search_keys "kissing number" "dimension six" "antipodal pairs" "24093811"]
 def DimensionSixAboveRecordAntipodalPairCaps : Prop :=
   (∀ X : Finset (Fin 6 → ℝ), IsKissingConfiguration 6 X →
     73 ≤ X.card → (antipodalPart X).card ≤ 56) ∧
@@ -107,7 +103,6 @@ theorem dimension6AboveRecordAntipodalPairCaps_proved :
 Every kissing configuration `X ⊂ S⁶ ⊂ ℝ⁷` above the `126`-point `E₇` record satisfies
 `|antipodalPart X| ≤ 110, 102, 96, 92, 88, 84` (`≤ 55, 51, 48, 46, 44, 42` antipodal pairs) for
 `|X| ≥ 127, 128, 129, 130, 131, 132`, respectively. -/
-@[open_question, search_keys "kissing number" "dimension seven" "antipodal pairs" "24093811"]
 def DimensionSevenAboveRecordAntipodalPairCaps : Prop :=
   (∀ X : Finset (Fin 7 → ℝ), IsKissingConfiguration 7 X →
     127 ≤ X.card → (antipodalPart X).card ≤ 110) ∧
@@ -139,7 +134,6 @@ Is every `40`-point centrally symmetric kissing configuration in `ℝ⁵` isomet
 via an inner-product-preserving transformation of `ℝ⁵` (the structural hypothesis `K5-ANTI40-ROOT`
 underlying conditional pair-cap reductions in Nyam-Osor `doi:10.5281/zenodo.24668793` and
 `doi:10.5281/zenodo.24814540`)? -/
-@[open_question, search_keys "K5-ANTI40-ROOT" "uniqueness" "antipodal 40-point" "24668793" "24814540"]
 def AntipodalFortyPointKissingDimensionFiveIsIsometricToD5 : Prop :=
   ∀ P : Finset (Fin 5 → ℝ), IsKissingConfiguration 5 P → IsAntipodal P → P.card = 40 →
     ∃ T : (Fin 5 → ℝ) → (Fin 5 → ℝ),
@@ -149,20 +143,17 @@ def AntipodalFortyPointKissingDimensionFiveIsIsometricToD5 : Prop :=
 /-- **5-dimensional kissing number upper bound `τ_5 ≤ 42`**:
 Does every kissing configuration in `ℝ⁵` have cardinality at most `42`, improving Tomar's
 November 2026 level-2 Lasserre bound `τ_5 ≤ 43` (`doi:10.5281/zenodo.24093811`)? -/
-@[open_question, search_keys "kissing number" "dimension five" "42" "24093811"]
 def KissingNumberDimensionFiveAtMostFortyTwo : Prop :=
   ∀ X : Finset (Fin 5 → ℝ), IsKissingConfiguration 5 X → X.card ≤ 42
 
 /-- **Exact 5-dimensional kissing number conjecture `τ_5 = 40`**:
 Does every kissing configuration in `ℝ⁵` have cardinality at most `40` (matching `D₅`)? -/
-@[open_question, search_keys "kissing number" "dimension five" "40" "D5"]
 def KissingNumberDimensionFiveIsForty : Prop :=
   ∀ X : Finset (Fin 5 → ℝ), IsKissingConfiguration 5 X → X.card ≤ 40
 
 /-- **Antipodal-freeness of hypothetical `43`-point kissing configurations in `ℝ⁵`**:
 Must every kissing configuration `X ⊂ S⁴ ⊂ ℝ⁵` with `|X| ≥ 43` be completely free of antipodal
 pairs (`antipodalPart X = ∅`, sharpening Nyam-Osor's 3-point bound `k ≤ 5` to `k = 0`)? -/
-@[open_question, search_keys "kissing configuration" "dimension five" "43 points" "antipodal pairs" "24383942"]
 def DimensionFiveFortyThreePointAntipodalFree : Prop :=
   ∀ X : Finset (Fin 5 → ℝ), IsKissingConfiguration 5 X →
     43 ≤ X.card → antipodalPart X = ∅
@@ -170,14 +161,12 @@ def DimensionFiveFortyThreePointAntipodalFree : Prop :=
 /-- **6-dimensional kissing number upper bound `τ_6 ≤ 75`**:
 Does every kissing configuration in `ℝ⁶` have cardinality at most `75`, improving Tomar's
 November 2026 bound `τ_6 ≤ 76` (`doi:10.5281/zenodo.24093811`)? -/
-@[open_question, search_keys "kissing number" "dimension six" "75" "24093811"]
 def KissingNumberDimensionSixAtMostSeventyFive : Prop :=
   ∀ X : Finset (Fin 6 → ℝ), IsKissingConfiguration 6 X → X.card ≤ 75
 
 /-- **7-dimensional kissing number upper bound `τ_7 ≤ 131`**:
 Does every kissing configuration in `ℝ⁷` have cardinality at most `131`, improving Tomar's
 November 2026 bound `τ_7 ≤ 132` (`doi:10.5281/zenodo.24093811`)? -/
-@[open_question, search_keys "kissing number" "dimension seven" "131" "24093811"]
 def KissingNumberDimensionSevenAtMostOneThirtyOne : Prop :=
   ∀ X : Finset (Fin 7 → ℝ), IsKissingConfiguration 7 X → X.card ≤ 131
 

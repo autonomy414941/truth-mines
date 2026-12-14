@@ -1,4 +1,3 @@
-import TruthMines.Frontier
 import TruthMines.SkewAndSymmetricHadamardOpenOrders.Defs
 import TruthMines.SkewAndSymmetricHadamardOpenOrders.YamadaKiyasuTransfer
 import TruthMines.SkewAndSymmetricHadamardOpenOrders.SymmetrySpectraObstructions
@@ -32,21 +31,18 @@ namespace TruthMines.SkewAndSymmetricHadamardOpenOrders
 /-- **Smallest Open Skew-Hadamard Order Question (`n = 404 = 4 × 101`):**
 Does there exist a skew-Hadamard matrix of order `404 = 4 × 101`
 (Đoković–Kotsireas–Kumar–Ó Catháin–Seberry census, `arXiv:2612.12658`, Table 4)? -/
-@[open_question, search_keys "skew-Hadamard matrix" "skew-Hadamard conjecture" "order 404" "4 * 101" "2612.12658"]
 def SkewHadamardOrder404Exists : Prop :=
   ∃ H : Matrix (Fin 404) (Fin 404) ℤ, IsSkewHadamard 404 H
 
 /-- **Smallest Open Symmetric Hadamard Order Question (`n = 428 = 4 × 107`):**
 Does there exist a symmetric Hadamard matrix of order `428 = 4 × 107`
 (Đoković–Kotsireas–Kumar–Ó Catháin–Seberry census, `arXiv:2612.12658`, Table 5)? -/
-@[open_question, search_keys "symmetric Hadamard matrix" "order 428" "4 * 107" "2612.12658"]
 def SymmetricHadamardOrder428Exists : Prop :=
   ∃ H : Matrix (Fin 428) (Fin 428) ℤ, IsSymmetricHadamard 428 H
 
 /-- **Smallest Open Symmetric Conference Matrix Order Question (`n = 146`):**
 Does there exist a symmetric conference matrix of order `146` (`145 = 12² + 1² = 9² + 8²`;
 `arXiv:2612.12658`, Table 3)? -/
-@[open_question, search_keys "symmetric conference matrix" "conference matrix of order 146" "order 146" "Belevitch conference matrix"]
 def SymmetricConferenceOrder146Exists : Prop :=
   ∃ C : Matrix (Fin 146) (Fin 146) ℤ, IsSymmetricConference 146 C
 
@@ -57,7 +53,6 @@ def SymmetricConferenceOrder146Exists : Prop :=
 1. Every symmetric orthogonal design `OD(m; 1, 1, m - 2)` over `{0, 1, -1}` satisfies `m ≤ 4`.
 2. For every `m ≥ 1`, a symmetric `OD(m; 1, 1, m - 2)` exists if and only if `m = 2` or `m = 4`.
 3. In particular, no symmetric `OD(4n; 1, 1, 4n - 2)` exists for any `n > 1`. -/
-@[open_question, search_keys "symmetric orthogonal design" "OD(4n; 1, 1, 4n-2)" "OD(m; 1, 1, m-2)" "anticommuting signed permutations"]
 def NoSymmetricOneOneDesignTheorem : Prop :=
   (∀ (m : ℕ) (P_first P_second N : Matrix (Fin m) (Fin m) ℤ),
     IsSymmetricOneOneDesign m P_first P_second N → m ≤ 4) ∧

@@ -1,6 +1,5 @@
 import TruthMines.CirclePolarization.Equilibrium
 import TruthMines.CirclePolarization.Stability
-import TruthMines.Frontier
 
 /-!
 # Simultaneous optimization on the circle
@@ -54,7 +53,6 @@ theorem Cyclic.polarization (ha : Cyclic a) (hw : ∀ i, 0 < w i) :
 /-- For every positive weight sequence there is a unique configuration with
 the given cyclic order and first angle zero that realizes the upper bound
 for all admissible concave averages of the inverse-square potential. -/
-@[open_question, search_keys "weighted strong polarization" "circle" "inverse square" "concave order"]
 def SimultaneousCirclePolarization : Prop :=
   ∀ (n : ℕ) [NeZero n] (w : Fin n → ℝ), (∀ i, 0 < w i) →
     ∃! a : Fin n → ℝ, Cyclic a ∧ a 0 = 0 ∧ Simultaneous w a

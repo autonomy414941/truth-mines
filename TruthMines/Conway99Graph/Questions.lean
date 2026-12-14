@@ -1,4 +1,3 @@
-import TruthMines.Frontier
 import TruthMines.Conway99Graph.TrianglePartition
 
 /-!
@@ -22,8 +21,6 @@ into `33` vertex-disjoint triangles (`TrianglePartition G`), at most `21` triang
 `T.partialPairGraph`), and at least **`27` unordered pairs of triangles** are joined by `1` or `2`
 edges (`27 ≤ T.partialPairCount`), improving Yi Yu's December 2026 bound `26 ≤ T.partialPairCount`
 (`doi:10.5281/zenodo.24803909`). -/
-@[open_question, search_keys "Conway's 99-graph problem" "srg(99, 14, 1, 2)"
-  "10.5281/zenodo.24803909" "partial pairs" "triangle partition"]
 def Conway99TrianglePartitionPartialPairs : Prop :=
   ∀ (V : Type) [Fintype V] [DecidableEq V] (G : SimpleGraph V) [DecidableRel G.Adj],
     IsConway99Graph G →
@@ -45,8 +42,6 @@ factorization `W₀ * W₀ᵀ = 21 • pureGramMatrix H₀` in a subspace of dim
 induced subgraph into the `27`-line cubic-surface graph `cubicSurfaceLinesGraph` (with
 `|V(H₀)| ≤ 15` whenever the dimension is `≤ 5`), and if `H₀` additionally admits a `{0, 1}` matrix
 `C₀` satisfying `A₀ * A₀ + C₀ * C₀ᵀ = 6 • 1 + 6 • J - 5 • A₀` then `|V(H₀)| ≤ 21`. -/
-@[open_question, search_keys "Conway's 99-graph problem" "Schlaefli graph"
-  "27 lines on a cubic surface" "srg(27, 10, 1, 5)" "pure triangles"]
 def Conway99PureTriangleCubicSurfaceObstruction : Prop :=
   ∀ (I₀ S : Type) [Fintype I₀] [DecidableEq I₀] [Fintype S] [DecidableEq S]
     (H₀ : SimpleGraph I₀) [DecidableRel H₀.Adj] (m : Nat)
@@ -76,8 +71,6 @@ from the two local common-neighbor axioms `(λ, μ) = (1, 2)` on `99` vertices a
 assuming regularity), `G` is automatically `14`-regular with `693` edges and `231` triangles, and
 for every base vertex `v₀`, its second neighborhood has `84` vertices, induces a `12`-regular
 subgraph, and bijects canonically with the `84` non-adjacent unordered pairs in `N₁(v₀)`. -/
-@[open_question, search_keys "Conway's 99-graph problem" "2608.11211" "2610.16266"
-  "second neighborhood" "srg(99, 14, 1, 2)"]
 def Conway99LocalAndSecondNeighborhoodStructure : Prop :=
   ∀ (V : Type) [Fintype V] [DecidableEq V] (G : SimpleGraph V) [DecidableRel G.Adj],
     IsConway99Graph G →
@@ -108,16 +101,12 @@ theorem conway99LocalAndSecondNeighborhoodStructure_proved :
 /-- **Conway's 99-Graph Existence Problem** (J. H. Conway, *Five $1,000 problems*, OEIS A248380):
 does there exist a simple graph on `99` vertices in which every adjacent pair has `1` common
 neighbor and every distinct non-adjacent pair has `2` common neighbors? -/
-@[open_question, search_keys "Conway's 99-graph problem" "OEIS A248380" "srg(99, 14, 1, 2)"
-  "Five $1,000 problems"]
 def Conway99GraphExistence : Prop :=
   ∃ (G : SimpleGraph (Fin 99)) (_ : DecidableRel G.Adj), @IsConway99Graph (Fin 99) _ _ G _
 
 /-- **Conway 99-Graph 33 Disjoint-Triangle Partition Question**:
 does every putative Conway 99-graph admit a partition of its `99` vertices into `33` pairwise
 vertex-disjoint triangles? -/
-@[open_question, search_keys "Conway's 99-graph problem" "33 disjoint triangles"
-  "triangle partition" "10.5281/zenodo.24803909"]
 def Conway99TrianglePartitionExistence : Prop :=
   ∀ (V : Type) [Fintype V] [DecidableEq V] (G : SimpleGraph V) [DecidableRel G.Adj],
     IsConway99Graph G → Nonempty (TrianglePartition G)

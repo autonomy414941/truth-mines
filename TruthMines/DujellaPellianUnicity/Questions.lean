@@ -1,4 +1,3 @@
-import TruthMines.Frontier
 import TruthMines.DujellaPellianUnicity.ThreePrimeUnicity
 import TruthMines.DujellaPellianUnicity.DominantPrimePowerUnicity
 import TruthMines.DujellaPellianUnicity.ValuationLatticeObstruction
@@ -63,7 +62,6 @@ namespace TruthMines.DujellaPellianUnicity
 /-- **Full Unconditional Dujella Unicity for the Three-Prime Even Family `k = 2 * p^m * q^n`**:
 For all distinct odd primes `p, q` and all exponents `m, n ≥ 1` not both even (`k ≠ 2 * s^2`),
 `x^2 - (k^2 + 1) * y^2 = k^2` admits at most one positive integer solution with `0 < y < k - 1`. -/
-@[open_question, search_keys "Dujella unicity conjecture" "x^2 - (k^2 + 1) y^2 = k^2" "2 p^m q^n" "Le Srinivasan 2023"]
 def DujellaUnicityTwoMulTwoOddPrimePowers : Prop :=
   ∀ (p q m n : ℕ),
     Nat.Prime p → Nat.Prime q → p ≠ 2 → q ≠ 2 → p ≠ q →
@@ -80,7 +78,6 @@ theorem dujellaUnicityTwoMulTwoOddPrimePowers_proved :
 For any three pairwise coprime prime powers `a, b, c` (covering all even `k = 2^e * p^m * q^n`
 with `e, m, n ≥ 1` and all odd `k = p^m * q^n * r^l`), `k = a * b * c` admits at most one coprime
 positive solution `(x, y)` in `0 < y < k - 1`. -/
-@[open_question, search_keys "Dujella unicity conjecture" "primitive solutions" "2^a p^m q^n" "three prime divisors"]
 def DujellaPrimitiveUnicityThreePrimePowers : Prop :=
   ∀ (a b c x₁ y₁ x₂ y₂ : ℤ),
     IsPrimePowerFactor a → IsPrimePowerFactor b → IsPrimePowerFactor c →
@@ -97,7 +94,6 @@ theorem dujellaPrimitiveUnicityThreePrimePowers_proved :
 
 /-- **Unconditional Dujella Unicity for Arbitrarily Many Prime Factors via a Dominant Odd Prime
 Factor (`k = P₀ * q`, `P₀^3 < 2 * q`)**. -/
-@[open_question, search_keys "Dujella unicity conjecture" "arbitrary number of prime factors" "x^2 - (k^2 + 1) y^2 = k^2" "dominant prime factor"]
 def DujellaUnicityArbitraryOmegaDominantPrime : Prop :=
   ∀ (P₀ : ℤ) (q : ℕ),
     1 ≤ P₀ → Nat.Prime q → q ≠ 2 → IsCoprime P₀ (q : ℤ) → P₀ ^ 3 < 2 * (q : ℤ) →
@@ -111,7 +107,6 @@ theorem dujellaUnicityArbitraryOmegaDominantPrime_proved :
 
 /-- **Unconditional Dujella Unicity for Even Dominant Prime-Power Parameters `k = 2^a * P₀ * q^n`
 (Including Infinite Families of Two-Prime and Multi-Prime Double-Squares `k = 2 * s^2`)**. -/
-@[open_question, search_keys "Dujella unicity conjecture" "double-square parameters 2 s^2" "2^a p^m q^n" "x^2 - (k^2 + 1) y^2 = k^2"]
 def DujellaUnicityEvenDominantPrimePowers : Prop :=
   ∀ (a n : ℕ) (P₀ : ℤ) (q : ℕ),
     1 ≤ a → 1 ≤ n → 1 ≤ P₀ → IsCoprime P₀ (2 : ℤ) →
@@ -128,7 +123,6 @@ theorem dujellaUnicityEvenDominantPrimePowers_proved :
 
 /-- **Sharp 3D Smooth Valuation-Lattice Phase Transition (`p^3 < 2 * q^n`) and Machine-Checked
 Obstructions at `k = 60` and `k = 180`**. -/
-@[open_question, search_keys "Dujella unicity conjecture" "valuation direction lattice" "three-prime obstruction" "x^2 - (k^2 + 1) y^2 = k^2"]
 def DujellaThreePrimeValuationLatticePhaseTransition : Prop :=
   (∀ (n p q : ℕ) (S : AddSubgroup (ℤ × ℤ × ℤ)) (v w : ℤ × ℤ × ℤ),
     1 ≤ n → 3 ≤ p → p < q → p ^ 3 < 2 * q ^ n →
@@ -160,7 +154,6 @@ theorem dujellaThreePrimeValuationLatticePhaseTransition_proved :
     three_prime_box_closure_obstruction.2.2.2.2.2.2.2.2⟩⟩
 
 /-- **Half-Sum Quadratic-Order Three-Sector Classification for All `k = 2^a * p^m * q^n` (`a ≥ 2`)**. -/
-@[open_question, search_keys "Dujella unicity conjecture" "half-sum quadratic order" "2^a p^m q^n" "sector reduction"]
 def DujellaEvenThreePrimesHalfSumSectorReduction : Prop :=
   ∀ (p q a m n : ℕ) (x y : ℤ),
     Nat.Prime p → Nat.Prime q → p ≠ 2 → q ≠ 2 → p ≠ q →
@@ -180,7 +173,6 @@ theorem dujellaEvenThreePrimesHalfSumSectorReduction_proved :
     even_three_primes_halfsum_sector_classification hp hq hp2 hq2 hpq ha hm hn hexc
 
 /-- **Unified Baker-Free Dujella Unicity for `2^a`, `p^m`, `2 * p^m`, and `p^m * q^n`**. -/
-@[open_question, search_keys "Dujella unicity conjecture" "Filipin Fujita Mignotte 2012" "Le Srinivasan 2023" "Pellian equation"]
 def DujellaUnicitySubfamilies : Prop :=
   (∀ a : ℕ, 1 ≤ a → DujellaUnicityHolds ((2 : ℤ) ^ a)) ∧
   (∀ p m : ℕ, Nat.Prime p → p ≠ 2 → 1 ≤ m → DujellaUnicityHolds ((p : ℤ) ^ m)) ∧
@@ -199,7 +191,6 @@ theorem dujellaUnicitySubfamilies_proved :
 
 /-- **Elementary Baker-Free Non-Existence of `D(-1)`-Quadruples `{1, b, c, (2 * p^m * q^n)^2 + 1}`**
 for all distinct odd primes `p, q` and `m, n ≥ 1` not both even. -/
-@[open_question, search_keys "D(-1)-quadruples" "1 b c k^2 + 1" "Dujella unicity" "Diophantine m-tuples"]
 def NoDMinusOneQuadrupleTwoMulTwoOddPrimePowers : Prop :=
   ∀ (p q m n : ℕ) (b c : ℤ),
     Nat.Prime p → Nat.Prime q → p ≠ 2 → q ≠ 2 → p ≠ q →
@@ -218,7 +209,6 @@ theorem noDMinusOneQuadrupleTwoMulTwoOddPrimePowers_proved :
 Does `DujellaUnicityHolds ((2 : ℤ) ^ a * (p : ℤ) ^ m * (q : ℤ) ^ n)` hold for all distinct odd
 primes `p, q` and all `a, m, n ≥ 1` (including the remaining non-dominant cases of
 `k = 2 * p^(2m') * q^(2n')` and `a ≥ 2`)? -/
-@[open_question, search_keys "Dujella unicity conjecture" "2^a p^m q^n" "x^2 - (k^2 + 1) y^2 = k^2" "even three primes"]
 def DujellaUnicityEvenThreePrimePowers : Prop :=
   ∀ (p q a m n : ℕ),
     Nat.Prime p → Nat.Prime q → p ≠ 2 → q ≠ 2 → p ≠ q →
@@ -227,7 +217,6 @@ def DujellaUnicityEvenThreePrimePowers : Prop :=
 
 /-- **Dujella's General Pellian Unicity Conjecture (Dujella Problem 4.1)**:
 Does `DujellaUnicityHolds k` hold for every integer `k ≥ 2`? -/
-@[open_question, search_keys "Dujella unicity conjecture" "Problem 4.1" "x^2 - (k^2 + 1) y^2 = k^2" "MathOverflow 88929"]
 def DujellaUnicityConjecture : Prop :=
   ∀ k : ℤ, 2 ≤ k → DujellaUnicityHolds k
 

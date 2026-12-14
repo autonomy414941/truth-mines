@@ -1,4 +1,3 @@
-import TruthMines.Frontier
 import TruthMines.BermondThomassenDisjointCycles.UniversalLinearBound
 
 /-!
@@ -16,7 +15,6 @@ namespace TruthMines.BermondThomassenDisjointCycles
 for every integer `k ≥ 1`, every finite nonempty simple loopless digraph with minimum out-degree
 at least `13 * k` contains `k` pairwise vertex-disjoint directed cycles (improving Bucić's
 `18 * k` all-`k` bound and crossing below the `16 * k` uniform-splitting barrier). -/
-@[open_question, search_keys "Bermond-Thomassen conjecture" "disjoint directed cycles" "13k" "minimum out-degree"]
 def BermondThomassenUniversalThirteenLinearBound : Prop :=
   ∀ k : ℕ, 1 ≤ k → ValidOutDegreeThreshold k (13 * k)
 
@@ -27,7 +25,6 @@ theorem bermondThomassenUniversalThirteenLinearBound_proved :
 /-- **Four Vertex-Disjoint Directed Cycles at Minimum Out-Degree `16` (`f(4) ≤ 16`)**:
 every finite nonempty simple loopless digraph with minimum out-degree at least `16` contains
 `4` pairwise vertex-disjoint directed cycles. -/
-@[open_question, search_keys "Bermond-Thomassen conjecture" "four disjoint directed cycles" "f(4) <= 16" "minimum out-degree 16"]
 def BermondThomassenFourLeSixteen : Prop :=
   ValidOutDegreeThreshold 4 16
 
@@ -38,7 +35,6 @@ theorem bermondThomassenFourLeSixteen_proved :
 /-- **Five Vertex-Disjoint Directed Cycles at Minimum Out-Degree `22` (`f(5) ≤ 22`)**:
 every finite nonempty simple loopless digraph with minimum out-degree at least `22` contains
 `5` pairwise vertex-disjoint directed cycles. -/
-@[open_question, search_keys "Bermond-Thomassen conjecture" "five disjoint directed cycles" "f(5) <= 22" "minimum out-degree 22"]
 def BermondThomassenFiveLeTwentytwo : Prop :=
   ValidOutDegreeThreshold 5 22
 
@@ -49,14 +45,12 @@ theorem bermondThomassenFiveLeTwentytwo_proved :
 /-- **The Bermond–Thomassen Conjecture (1981)**:
 for every integer `k ≥ 1`, every finite nonempty simple loopless digraph with minimum out-degree
 at least `2 * k - 1` contains `k` pairwise vertex-disjoint directed cycles. -/
-@[open_question, search_keys "Bermond-Thomassen conjecture" "disjoint directed cycles" "2k-1" "minimum out-degree"]
 def BermondThomassenConjecture : Prop :=
   ∀ k : ℕ, 1 ≤ k → ValidOutDegreeThreshold k (2 * k - 1)
 
 /-- **Smallest Open Case of the Bermond–Thomassen Conjecture (`k = 4`, `f(4) = 7`)**:
 every finite nonempty simple loopless digraph with minimum out-degree at least `7` contains
 `4` pairwise vertex-disjoint directed cycles. -/
-@[open_question, search_keys "Bermond-Thomassen conjecture" "four disjoint directed cycles" "f(4) = 7" "minimum out-degree 7"]
 def BermondThomassenFourConjecture : Prop :=
   ValidOutDegreeThreshold 4 7
 

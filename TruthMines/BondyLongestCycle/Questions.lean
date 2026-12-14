@@ -1,4 +1,3 @@
-import TruthMines.Frontier
 import TruthMines.BondyLongestCycle.Main
 
 /-!
@@ -39,7 +38,6 @@ open SimpleGraph Finset
 for every finite simple graph `G` on `V`, every `4`-triple system `(G, cyc, comp)`, and every
 `degBound : ℕ` with `∀ v ∈ comp, degBound ≤ G.degree v` and `Fintype.card V + 12 ≤ 5 * degBound`,
 every simple path in `comp` has at most `3` vertices (`maxPathVertices G comp ≤ 3`). -/
-@[open_question, search_keys "Bondy" "longest cycle" "triple system" "Ma" "Ning" "Zhao" "2606.03696" "Fan" "Jung"]
 def LocalBondyLongestCycleFour : Prop :=
   ∀ {V : Type} [Fintype V] [DecidableEq V]
     (G : SimpleGraph V) [DecidableRel G.Adj]
@@ -57,7 +55,6 @@ theorem localBondyLongestCycleFour_proved : LocalBondyLongestCycleFour := by
 /-- **Global Bondy's 1980 Longest-Cycle Conjecture for `k = 4` (all `n`)**:
 for every `4`-connected finite simple graph `G` on `V` with `Fintype.card V + 12 ≤ 5 * G.minDegree`
 and every longest cycle `cyc` of `G`, every simple path in `G - V(cyc)` has at most `3` vertices. -/
-@[open_question, search_keys "Bondy" "longest cycle" "4-connected" "Ma" "Ning" "Zhao" "2606.03696" "Fan" "Jung"]
 def GlobalBondyLongestCycleFour : Prop :=
   ∀ {V : Type} [Fintype V] [DecidableEq V]
     (G : SimpleGraph V) [DecidableRel G.Adj]
@@ -77,7 +74,6 @@ for every `5`-triple system `(G, cyc, comp)` with `∀ v ∈ comp, degBound ≤ 
 `Fintype.card V + 20 ≤ 6 * degBound`, does `maxPathVertices G comp ≤ 4` hold for all finite
 orders (including the remaining local range `n ≤ 154`, since `n ≥ 155` already forces
 `degBound ≥ 30`)? -/
-@[open_question, search_keys "Bondy" "longest cycle" "5-connected" "triple system" "Nagayama" "Ma" "Ning" "Zhao" "2606.03696"]
 def LocalBondyLongestCycleFiveAllOrders : Prop :=
   ∀ {V : Type} [Fintype V] [DecidableEq V]
     (G : SimpleGraph V) [DecidableRel G.Adj]
@@ -91,7 +87,6 @@ def LocalBondyLongestCycleFiveAllOrders : Prop :=
 for every `4`-connected finite simple graph `G` on `V` such that every independent set `indep` of
 `5` vertices has degree sum `∑ v ∈ indep, G.degree v ≥ Fintype.card V + 12`, and every longest
 cycle `cyc` of `G`, does every simple path in `G - V(cyc)` have at most `3` vertices? -/
-@[open_question, search_keys "Bondy" "longest cycle" "Ore-type" "degree sum" "4-connected" "independent set"]
 def BondyOreTypeLongestCycleFour : Prop :=
   ∀ {V : Type} [Fintype V] [DecidableEq V]
     (G : SimpleGraph V) [DecidableRel G.Adj]

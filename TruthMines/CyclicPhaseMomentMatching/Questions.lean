@@ -1,4 +1,3 @@
-import TruthMines.Frontier
 import TruthMines.CyclicPhaseMomentMatching.Realizations
 
 set_option autoImplicit false
@@ -11,7 +10,6 @@ namespace TruthMines.CyclicPhaseMomentMatching
 has minimal acyclic order `n` or `n + 1`. Orders `1` and `2` require no extra phase. For every
 `n ≥ 3` some triple has minimal PH order `n` and minimal acyclic order `n + 1` under both
 conventions. One example at `n = 3` is `(4, 24, 200)`. -/
-@[open_question, search_keys "phase-type distribution" "acyclic moment matching" "Osogami–Harchol-Balter"]
 def CyclicPhaseThreeMomentOrderGap : Prop :=
   (∀ (allowAtom : Bool) (n : ℕ), 1 ≤ n → ∀ μ₁ μ₂ μ₃ : ℝ,
     IsMinPHOrder allowAtom n μ₁ μ₂ μ₃ →
@@ -49,7 +47,6 @@ theorem cyclicPhaseThreeMomentOrderGap_proved : CyclicPhaseThreeMomentOrderGap :
 /-- Sharp Bobbio–Horváth–Telek third-moment upper envelope for `n`-phase acyclic phase-type
 distributions (`n ≥ 2`, with or without an initial atom at zero) on the compact normalized
 second-moment strip `(n + 1) / n ≤ m₂ / m₁^2 ≤ n / (n - 1)`. -/
-@[open_question, search_keys "acyclic phase-type" "Bobbio–Horváth–Telek bound" "subset mixtures"]
 def AcyclicPhaseCompactStripUpperBound : Prop :=
   ∀ (n : ℕ), 2 ≤ n → ∀ (P : PHRep n),
     IsAcyclic P.T → 0 < P.m1 → P.m2 / P.m1 ^ 2 ≤ (n : ℝ) / ((n : ℝ) - 1) →
@@ -62,7 +59,6 @@ theorem acyclicPhaseCompactStripUpperBound_proved : AcyclicPhaseCompactStripUppe
 atom-free acyclic distributions always succeeds in at most `n + 2` phases, and on the ratio
 boundary `m₁ m₃ = ((n + 2) / (n + 1)) m₂^2` above `(n + 1) / n` the minimal atom-free acyclic
 order switches from `n + 1` to `n + 2` at the exact crossover `m₂ / m₁^2 = (n + 5) / (n + 2)`. -/
-@[open_question, search_keys "phase-type atom removal" "acyclic order crossover" "thinned Erlang"]
 def PhaseTypeAtomRemovalOrderCrossover : Prop :=
   (∀ (n : ℕ), 1 ≤ n → ∀ μ₁ μ₂ μ₃ : ℝ,
     0 < μ₁ → MatchesPH true n μ₁ μ₂ μ₃ → MatchesAPH false (n + 2) μ₁ μ₂ μ₃) ∧

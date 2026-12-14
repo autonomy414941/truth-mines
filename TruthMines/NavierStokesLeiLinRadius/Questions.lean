@@ -1,4 +1,3 @@
-import TruthMines.Frontier
 import TruthMines.NavierStokesLeiLinRadius.LacunaryTwoArcLowerBound
 import TruthMines.NavierStokesLeiLinRadius.GlobalMildRegularity
 
@@ -38,7 +37,6 @@ Conclusion):
    `C_opt(𝕋³) ≥ 3 / 25 + 18 / (25 √13) > 31969 / 100000`, bracketing the optimal periodic critical
    Lei–Lin bilinear constant inside `[3 / 25 + 18 / (25 √13), 11 / 32] ⊂ (0.31969, 0.34375]`
    (leaving a gap of approximately `0.02406`). -/
-@[open_question, search_keys "Navier-Stokes" "Lei-Lin space" "2612.05338" "Zhang Liu" "bilinear constant" "solenoidal tensor duality"]
 def NavierStokesLeiLinBilinearBoundsResolution : Prop :=
   ((11 : ℝ) / 32 < 2 / (3 * Real.sqrt 3)) ∧
   ((31969 : ℝ) / 100000 < twoArcLacunaryConstant ∧
@@ -101,7 +99,6 @@ of 3D Periodic Incompressible Navier–Stokes**:
 3. Exhibits for every `μ > 0` an explicit divergence-free 3D initial velocity field `u₀ ∈ 𝒳¹(𝕋³)`
    with `(3 √3 / 2) μ < ‖u₀‖_{𝒳⁻¹(𝕋³)} = (14 / 5) μ < (32 / 11) μ` and genuinely nonvanishing
    convective nonlinearity `𝒩_{𝕋³}(u₀) ≠ 0` admitting a unique global mild solution. -/
-@[open_question, search_keys "3D Navier-Stokes" "Lei-Lin space" "global existence radius" "2612.05338" "32/11"]
 def TorusNavierStokesExpandedLeiLinGlobalRegularityRadius : Prop :=
   (∀ μ : ℝ, 0 < μ → zhangLiuRadius μ < solenoidalDualityRadius μ) ∧
   (∀ μ : ℝ, 0 < μ →
@@ -161,7 +158,6 @@ initial Fourier velocity field `u₀ ∈ 𝒳¹(𝕋³)` (without assuming `‖u
 does there exist a global-in-time mild solution `u : ℝ → TorusVelocity` of the 3D incompressible
 periodic Navier–Stokes equations satisfying `IsTorusNavierStokesMildSolution μ u₀ u`,
 `∀ t ≥ 0, TorusSummableXOne (u t)`, and `IsContinuousInXOneOn [0, ∞) u`? -/
-@[open_question, search_keys "3D Navier-Stokes" "global regularity" "Millennium problem" "Lei-Lin space" "large initial data"]
 def NavierStokesGlobalMildRegularityArbitraryLeiLinDataQuestion : Prop :=
   ∀ μ : ℝ, 0 < μ →
     ∀ u₀ : TorusVelocity,

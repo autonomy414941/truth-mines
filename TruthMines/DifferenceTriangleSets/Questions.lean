@@ -1,4 +1,3 @@
-import TruthMines.Frontier
 import TruthMines.Core.DifferencePacking
 import TruthMines.DifferenceTriangleSets.Defs
 import TruthMines.DifferenceTriangleSets.LayerDualityAndLowerBounds
@@ -61,8 +60,6 @@ open TruthMines.DifferencePacking
 /-- **Settled Open Case (`L = 9, M = 4`) of Shehadeh et al. (2025)**:
 Does there exist a `(9, 4)`-Difference Triangle Set simultaneously achieving the minimum scope `91`
 and the minimum sum-of-lengths `743`? -/
-@[open_question,
-  search_keys "2312.13415" "Higher-Order Staircase Codes" "difference triangle set" "simultaneous minimum scope and sum-of-lengths" "L = 9, M = 4"]
 def SimultaneousOptimalK4Order9Question : Prop :=
   ∃ A : Fin 9 → NormalizedRuler 4,
     IsSimultaneousOptimalDTS A ∧
@@ -81,8 +78,6 @@ Existence of zero-excess perfect `(L, 3)`-DTSs (`scope = 6 L`, `sum-of-lengths =
 family of perfect `(L_m, 3)`-DTSs achieving HOSC `M = 3` encoding memory limit `5 / 6 + 1 / 1086`
 (strictly improving Proposition 8 of Shehadeh et al. 2025, `5 / 6 + 1 / 546`, at every iterate
 `m ≥ 1`). -/
-@[open_question,
-  search_keys "2312.13415" "Higher-Order Staircase Codes" "zero-excess perfect difference triangle set" "5/6 + 1/546" "encoding memory reduction"]
 def ZeroExcessK3Records16To30AndHosc1086Question : Prop :=
   (∀ L ∈ ({16, 17, 18, 19, 20, 21, 22, 23, 25, 26, 30} : Finset Nat),
     ∃ A : Fin L → NormalizedRuler 3,
@@ -121,8 +116,6 @@ Higher-Order Staircase Codes with degree parameter `M = 3` achieve asymptotic en
 reduction arbitrarily close to `5 / 6` (equivalently, `(n, 3)`-DTSs achieve normalized sum of
 lengths `dtsSumOfLengths A / (6 * n^2)` arbitrarily close to `5 / 6`; narrowed here from
 `5 / 6 + 1 / 546` to `5 / 6 + 1 / 1086`). -/
-@[open_question,
-  search_keys "2312.13415" "Higher-Order Staircase Codes" "conjectured memory reduction 5/6" "zero-excess (L, 3)-DTS infinitely many"]
 def ShehadehHoscK3Memory5Over6Conjecture : Prop :=
   ∀ ε : Rat, 0 < ε →
     ∃ (n : Nat) (A : Fin n → NormalizedRuler 3),
@@ -136,8 +129,6 @@ scope of an `(n, 4)`-Difference Triangle Set equals `10 n` when `n` is even (i.e
 `10 n + 1` when `n` is odd (verified for `5 ≤ n ≤ 22` and `n = 24` across
 `https://arxiv.org/abs/2502.19517` and Palomar Registry `PALOMAR-2026-12-07-000027`; `n = 23` is
 the smallest open order). -/
-@[open_question,
-  search_keys "optimal (n, 4) difference triangle set" "2502.19517" "cyclic (20n+1, 5, 1) perfect difference family" "Mathon 1987 perfect difference family"]
 def OptimalK4ParityScopeConjecture : Prop :=
   ∀ n : Nat, 5 ≤ n →
     ∃ A : Fin n → NormalizedRuler 4,
@@ -147,8 +138,6 @@ def OptimalK4ParityScopeConjecture : Prop :=
 /-- **Open Conjecture (Shehadeh–Kschischang–Sukmadji–Kingsford 2025, Section VI-E2)**:
 Higher-Order Staircase Codes with degree parameter `M = 4` achieve asymptotic encoding memory
 reduction arbitrarily close to `9 / 11`. -/
-@[open_question,
-  search_keys "2312.13415" "Higher-Order Staircase Codes" "conjectured memory reduction 9/11" "sum-of-lengths (L, 4)-DTS"]
 def ShehadehHoscK4Memory9Over11Conjecture : Prop :=
   ∀ ε : Rat, 0 < ε →
     ∃ (n : Nat) (A : Fin n → NormalizedRuler 4),

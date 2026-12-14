@@ -1,4 +1,3 @@
-import TruthMines.Frontier
 import TruthMines.MatrixGeneralizedCommutator.Main
 
 /-!
@@ -40,7 +39,6 @@ open _root_.MatrixGeneralizedCommutator
 (`arXiv:2610.04466`) for `R = M_n(F)` over every field `F` and every `n : ℕ`: for all
 `A, B ∈ M_n(F)`, the image `{ A * X * Y - B * Y * X | X, Y ∈ M_n(F) }` is an `F`-vector
 subspace of `M_n(F)`. -/
-@[open_question, search_keys "2610.04466" "de Mello" "Saini" "generalized commutator" "central simple algebra"]
 def MatrixGeneralizedCommutatorIsSubspace : Prop :=
   ∀ (F : Type) [Field F] (n : ℕ) (leftCoeff rightCoeff : Matrix (Fin n) (Fin n) F),
     ∃ sub : Submodule F (Matrix (Fin n) (Fin n) F),
@@ -58,7 +56,6 @@ field `F` and every `n : ℕ`:
 2. If `A = B` and `¬ IsUnit A`, the image is the right ideal `{ Z | ∃ M, Z = A * M }`.
 3. If `A ≠ B`, the image is the right-ideal sum `{ Z | ∃ X Y, Z = A * X + B * Y }`, attained by a
    single invertible witness `X ∈ GL_n(F)`. -/
-@[open_question, search_keys "2610.04466" "de Mello" "Saini" "generalized commutator" "central simple algebra"]
 def MatrixGeneralizedCommutatorExactClassification : Prop :=
   ∀ (F : Type) [Field F] (n : ℕ) (leftCoeff rightCoeff : Matrix (Fin n) (Fin n) F),
     (leftCoeff = rightCoeff → IsUnit leftCoeff →

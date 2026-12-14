@@ -1,4 +1,3 @@
-import TruthMines.Frontier
 import TruthMines.ReciprocalGammaLogConcavity.SubcriticalAndLogConcavity
 
 /-!
@@ -135,7 +134,6 @@ at the pivot) and a unique simple positive real zero of `D(x)`; and `u₀ ≥ 1`
 on which `u ↦ F_u(x)` is log-concave (strictly on `x > 0`, multiplicatively on all `x ≥ 0`) for all
 admissible `h`.
 Settled by `reciprocalGammaTuranian_classification`. -/
-@[open_question, search_keys "reciprocal gamma" "Turanian" "Kalmykov Karp" "log-concavity" "Mittag-Leffler" "hypergeometric" "sign change" "gamma function"]
 def ReciprocalGammaTuranianClassification : Prop :=
   ReciprocalGammaTuranianClassificationStatement
 

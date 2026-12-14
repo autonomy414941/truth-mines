@@ -1,4 +1,3 @@
-import TruthMines.Frontier
 import TruthMines.ChvatalToughnessRelaxations.ToughnessAnd2FactorBarrier
 import TruthMines.ChvatalToughnessRelaxations.LaminarCutChordalTransfer
 import TruthMines.ChvatalToughnessRelaxations.SpanningTreePolytopeAndResistance
@@ -35,7 +34,6 @@ sun-join graph `twinSunJoinGraph ℓ (4 ℓ + 5)` is simultaneously **chordal**,
 and admits **no degree-`≤ 2` point in Edmonds' spanning-tree base polytope** (hence admits neither
 a resistance-positive witness nor a fractional Hamiltonian cycle), strictly improving Zhiyu Wang's
 September 2026 threshold `t*_{RN} ≥ 3 / 2` (`arXiv:2609.03412` Theorem 4) to `t*_{RN} ≥ 13 / 8`. -/
-@[open_question, search_keys "Chvatal toughness conjecture" "resistance nonnegativity toughness threshold 13/8" "Zhiyu Wang 2609.03412" "Devriendt resistance curvature chordal"]
 def ChordalThirteenEighthsMinusEpsToughNonRNTheorem : Prop :=
   ∀ ε : ℝ, 0 < ε →
     ∃ l : ℕ, 2 ≤ l ∧
@@ -58,7 +56,6 @@ for every multi-port chordal sun-join architecture `multiPortSunJoinGraph p r s_
 (`1 ≤ s_p < p`, `1 ≤ m`) inside the positive `(4, 2, 1, 0)` spanning-tree forest-saving regime
 (`p + s_p - 1 ≤ r` and `4 ℓ ≤ (r - p - s_p + 2) m`), the graph is chordal yet fails to be
 `(3 / 2 + 1 / (8 s_p))`-tough and in particular is never `(13 / 8)`-tough. -/
-@[open_question, search_keys "Chvatal toughness conjecture" "multi-port sun-join ceiling 13/8" "Devriendt resistance curvature" "chordal toughness barrier"]
 def MultiPortSunJoinThirteenEighthsCeilingObstruction : Prop :=
   ∀ p r sp l m : ℕ,
     1 ≤ sp → sp < p → p + sp ≤ r + 1 → 1 ≤ m →
@@ -79,7 +76,6 @@ theorem multiPortSunJoin13Over8CeilingObstruction_proved :
 there exists a finite real threshold `t₀` such that every `t₀`-tough finite simple graph on at
 least `3` vertices admits a Hamiltonian cycle. Bauer, Broersma, and Veldman (2000) proved that
 any such `t₀` must satisfy `t₀ ≥ 9 / 4`. -/
-@[open_question, search_keys "Chvatal toughness conjecture" "Vaclav Chvatal 1973" "t-tough Hamiltonian graph" "Bauer Broersma Veldman 9/4"]
 def ChvatalToughnessConjecture : Prop :=
   ∃ t₀ : ℝ, ∀ (V : Type) [Fintype V] [DecidableEq V] (G : SimpleGraph V),
     3 ≤ Fintype.card V → IsTough t₀ G →
@@ -92,7 +88,6 @@ Wang (`arXiv:2609.03412`, Sep 2026) proved `3 / 2 ≤ t*_{RN} ≤ t*_{RP} ≤ t*
 even on chordal graphs. Whether every `(13 / 8)`-tough graph on `≥ 3` vertices admits a degree-`≤ 2`
 point in Edmonds' spanning-tree base polytope (`IsResistanceNonnegativeWitness`) — i.e., whether
 `t*_{RN} = 13 / 8` or `t*_{RN} > 13 / 8` — remains open. -/
-@[open_question, search_keys "resistance nonnegativity toughness threshold" "Devriendt Conjecture 6.4" "Zhiyu Wang 2609.03412" "13/8-tough spanning tree polytope"]
 def ResistanceNonnegativityAtThirteenEighthsQuestion : Prop :=
   ∀ (V : Type) [Fintype V] [DecidableEq V] (G : SimpleGraph V),
     3 ≤ Fintype.card V → IsTough ((13 : ℝ) / 8) G →
@@ -102,7 +97,6 @@ def ResistanceNonnegativityAtThirteenEighthsQuestion : Prop :=
 Kabela and Kaiser (2017) proved that every `10`-tough chordal graph on `≥ 3` vertices is
 Hamiltonian, while Bauer–Broersma–Veldman split-chordal examples exclude `< 7 / 4`. Whether every
 `2`-tough chordal graph on `≥ 3` vertices is Hamiltonian remains open. -/
-@[open_question, search_keys "2-tough chordal graph Hamiltonian" "Kabela Kaiser 10-tough chordal" "Chvatal toughness conjecture chordal" "Zhiyu Wang 2609.03412"]
 def TwoToughChordalHamiltonicityConjecture : Prop :=
   ∀ (V : Type) [Fintype V] [DecidableEq V] (G : SimpleGraph V),
     3 ≤ Fintype.card V → IsChordalGraph G → IsTough 2 G →

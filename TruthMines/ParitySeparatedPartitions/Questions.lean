@@ -1,4 +1,3 @@
-import TruthMines.Frontier
 import TruthMines.ParitySeparatedPartitions.MainTheorems
 
 /-!
@@ -21,7 +20,6 @@ namespace TruthMines.ParitySeparatedPartitions
 /-- **Conjecture 10.1 (first part) of Alanazi–Kalita–Mahanta–Saikia** (`arXiv:2611.38934v1`):
 In the Ballantine–Welch convention, `q_ed_ou .bw n < q_od_eu .bw n` for every even `n > 6`
 (sharp at `n = 6`, where both equal `3`). -/
-@[open_question, search_keys "2611.38934" "partitions with parts separated by parity" "even_bw_q_ed_ou_lt_q_od_eu"]
 def ParitySeparatedEvenBiasBW : Prop :=
   ∀ n : ℕ, Even n → 6 < n → q_ed_ou .bw n < q_od_eu .bw n
 
@@ -31,7 +29,6 @@ theorem paritySeparatedEvenBiasBW_proved : ParitySeparatedEvenBiasBW :=
 /-- **Conjecture 10.1 (second part) of Alanazi–Kalita–Mahanta–Saikia** (`arXiv:2611.38934v1`):
 In Convention (A), `q_od_eu .andrews n < q_ed_ou .andrews n` for every odd `n > 15`
 (sharp at `n = 15`, where `7 < 8`). -/
-@[open_question, search_keys "2611.38934" "partitions with parts separated by parity" "odd_andrews_q_od_eu_lt_q_ed_ou"]
 def ParitySeparatedOddBiasAndrews : Prop :=
   ∀ n : ℕ, Odd n → 15 < n → q_od_eu .andrews n < q_ed_ou .andrews n
 
@@ -40,7 +37,6 @@ theorem paritySeparatedOddBiasAndrews_proved : ParitySeparatedOddBiasAndrews :=
 
 /-- **Conjecture 10.3 (first part) of Alanazi–Kalita–Mahanta–Saikia** (`arXiv:2611.38934v1`):
 In Convention (A), `5 * q_od_eu .andrews n < q_eu_od .andrews n` for every even `n ≥ 2`. -/
-@[open_question, search_keys "2611.38934" "partitions with parts separated by parity" "even_andrews_5_mul_q_od_eu_lt_q_eu_od"]
 def ParitySeparatedRatioFiveEvenAndrews : Prop :=
   ∀ n : ℕ, Even n → 2 ≤ n → 5 * q_od_eu .andrews n < q_eu_od .andrews n
 
@@ -50,7 +46,6 @@ theorem paritySeparatedRatioFiveEvenAndrews_proved : ParitySeparatedRatioFiveEve
 /-- **Conjecture 10.3 (second part) of Alanazi–Kalita–Mahanta–Saikia** (`arXiv:2611.38934v1`):
 In the Ballantine–Welch convention, `2 * p_ed_ou .bw n < p_ou_ed .bw n` for `n = 23`
 and every `n ≥ 25` (sharp at `n = 24`, where `320 ≤ 322`). -/
-@[open_question, search_keys "2611.38934" "partitions with parts separated by parity" "bw_two_mul_p_ed_ou_lt_p_ou_ed"]
 def ParitySeparatedRatioTwoBW : Prop :=
   ∀ n : ℕ, n = 23 ∨ 25 ≤ n → 2 * p_ed_ou .bw n < p_ou_ed .bw n
 
@@ -61,7 +56,6 @@ theorem paritySeparatedRatioTwoBW_proved : ParitySeparatedRatioTwoBW :=
 (observed for even `8 ≤ n ≤ 400` in Remark 10.2 of `arXiv:2611.38934v1` and proved here
 for all positive integers `n` of both parities in `MasterBound.lean`):
 `q_ed_ou .bw n ≤ partCount (n / 2)` for every `n ≥ 1`. -/
-@[open_question, search_keys "2611.38934" "partitions with parts separated by parity" "q_ed_ou_bw_le_partCount_half"]
 def ParitySeparatedUpperHalfBoundBW : Prop :=
   ∀ n : ℕ, 1 ≤ n → q_ed_ou .bw n ≤ partCount (n / 2)
 
@@ -73,7 +67,6 @@ theorem paritySeparatedUpperHalfBoundBW_proved : ParitySeparatedUpperHalfBoundBW
 for odd `n ≤ 59`, and proved unconditionally in `OddRatioFive.lean` together with complete
 reversal `q_eu_od .andrews n ≤ 5 * q_od_eu .andrews n` for every odd `n < 61`):
 `5 * q_od_eu .andrews n < q_eu_od .andrews n` for every odd `n ≥ 61`. -/
-@[open_question, search_keys "2611.38934" "partitions with parts separated by parity" "odd_andrews_5_mul_q_od_eu_lt_q_eu_od"]
 def ParitySeparatedRatioFiveOddAndrews : Prop :=
   ∀ n : ℕ, Odd n → 61 ≤ n → 5 * q_od_eu .andrews n < q_eu_od .andrews n
 
@@ -84,7 +77,6 @@ theorem paritySeparatedRatioFiveOddAndrews_proved : ParitySeparatedRatioFiveOddA
 (Remark 10.2 of `arXiv:2611.38934v1`, observed there for even `n ≤ 400`, and proved
 unconditionally in `EvenConventionA.lean`):
 `q_od_eu .andrews n < q_ed_ou .andrews n` for every even `n ≥ 2`. -/
-@[open_question, search_keys "2611.38934" "partitions with parts separated by parity" "even_andrews_q_od_eu_lt_q_ed_ou"]
 def ParitySeparatedEvenBiasAndrews : Prop :=
   ∀ n : ℕ, Even n → 2 ≤ n → q_od_eu .andrews n < q_ed_ou .andrews n
 

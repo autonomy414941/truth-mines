@@ -96,9 +96,9 @@ both local-sparsity conventions:
   `chromaticNumber_le_quadratic_of_isLocallySparse`, `colorable_of_isLocallySparseSq`,
   `chromaticNumber_le_of_isLocallySparseSq`).
 - `Questions.lean`:
-  registers the settled quadratic second-order advance (`LocalSparsityQuadraticSecondOrder`,
+  records the settled quadratic second-order advance (`LocalSparsityQuadraticSecondOrder`,
   `localSparsityQuadraticSecondOrder_proved`) and the open positive-small-$\sigma$ second-order
-  coefficient question (`LocalSparsityOneEighthQuadraticCoefficient`) with `@[open_question]`.
+  coefficient question (`LocalSparsityOneEighthQuadraticCoefficient`).
 
 ## References
 

@@ -1,4 +1,3 @@
-import TruthMines.Frontier
 import TruthMines.MoserWormProblem.DirectCoverBound
 
 /-!
@@ -44,7 +43,6 @@ open _root_.MoserWormProblem
 The infimal area `convexDirectCoverConstant` of a convex planar region covering every unit-length
 curve under direct rigid motions `SE(2)` is at most
 `6586486847528767067 / 25548294529600000000`. -/
-@[open_question, search_keys "Moser worm problem" "convex universal cover" "direct rigid motions" "C13a" "2609.04591"]
 def MoserWormSymmetricKiteDirectCoverBound : Prop :=
   convexDirectCoverConstant ≤ ENNReal.ofReal (6586486847528767067 / 25548294529600000000)
 
@@ -56,7 +54,6 @@ theorem moserWormSymmetricKiteDirectCoverBound_proved :
 /-- **Strict Improvement over Deng's 2026 `SE(2)` Convex Worm-Cover Bound**:
 `convexDirectCoverConstant` is strictly smaller than Deng's bound
 `11511821678274125 / 44639604443512928 ≈ 0.257883595112` (`arXiv:2609.04591`). -/
-@[open_question, search_keys "Moser worm problem" "2609.04591" "Zhipeng Deng" "0.257884" "direct rigid motion"]
 def MoserWormDirectCoverBeatsDengBound : Prop :=
   convexDirectCoverConstant < ENNReal.ofReal (11511821678274125 / 44639604443512928)
 
@@ -68,7 +65,6 @@ theorem moserWormDirectCoverBeatsDengBound_proved :
 /-- **Strict Improvement over the `0.26007` General `SE(2)` Worm-Cover Bound**:
 The infimal area `directCoverConstant` of a (not necessarily convex) measurable `SE(2)` universal
 worm cover is strictly smaller than `26007 / 100000 = 0.26007`. -/
-@[open_question, search_keys "Moser worm problem" "nonconvex worm cover" "0.26007" "Ploymaklam Wichiramala" "direct rigid motions"]
 def MoserWormGeneralDirectCoverBeatsNonconvexRecord : Prop :=
   directCoverConstant < ENNReal.ofReal (26007 / 100000)
 
@@ -81,7 +77,6 @@ theorem moserWormGeneralDirectCoverBeatsNonconvexRecord_proved :
 /-- **Chirality Obstruction for Keller's `E(2)` Quadrilateral under `SE(2)`**:
 Does Keller's chiral convex quadrilateral `kellerQuad` (`arXiv:2609.21968`) cover all unit-length
 planar curves under direct rigid motions `SE(2)` without reflections? -/
-@[open_question, search_keys "Moser worm problem" "2609.21968" "Ethan Keller" "reflection" "direct rigid motions"]
 def MoserWormKellerQuadIsDirectCover : Prop :=
   kellerQuad ∈ DirectCovers
 
@@ -95,7 +90,6 @@ theorem moserWormKellerQuadIsDirectCover_refuted :
 /-- **Sub-Quarter Convex `SE(2)` Universal Worm-Cover Question (`≤ 1 / 4`)**:
 Does there exist a convex planar region of area at most `1 / 4` covering every unit-length curve
 under direct rigid motions `SE(2)` (without reflections)? -/
-@[open_question, search_keys "Moser worm problem" "0.25" "1/4" "direct rigid motions" "C13a"]
 def MoserWormDirectCoverQuarterBoundQuestion : Prop :=
   convexDirectCoverConstant ≤ ENNReal.ofReal (1 / 4)
 
@@ -103,7 +97,6 @@ def MoserWormDirectCoverQuarterBoundQuestion : Prop :=
 Do the infimal areas of convex universal worm covers under direct rigid motions `SE(2)` and full
 Euclidean isometries `E(2)` coincide (`convexDirectCoverConstant = convexCongruentCoverConstant`),
 or does allowing reflections strictly reduce the infimal area? -/
-@[open_question, search_keys "Moser worm problem" "reflections" "congruent cover" "direct cover" "chiral cover"]
 def MoserWormConvexDirectEqualsCongruentQuestion : Prop :=
   convexDirectCoverConstant = convexCongruentCoverConstant
 

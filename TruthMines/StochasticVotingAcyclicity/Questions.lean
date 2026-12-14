@@ -1,4 +1,3 @@
-import TruthMines.Frontier
 import TruthMines.StochasticVotingAcyclicity.Main
 
 /-!
@@ -21,7 +20,6 @@ namespace TruthMines.StochasticVotingAcyclicity
 (`arXiv:2612.00058`): under simple majority in a neutral Gaussian environment (`μ = 0`, `σ > 0`),
 the directed graph of strictly beneficial one-agent structural transitions in an `I|G1|G2` society
 with two open groups is acyclic for every population size `popSize`. -/
-@[open_question, search_keys "2612.00058" "Chebotarev" "Ivanova" "ViSE" "acyclic" "simple majority"]
 def ChebotarevIvanovaStrictMajorityAcyclicityConjecture : Prop :=
   ∀ (popSize : ℕ) (st : SocietyState popSize),
     ¬ Relation.TransGen (StrictTransition popSize) st st

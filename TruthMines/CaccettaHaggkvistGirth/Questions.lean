@@ -1,4 +1,3 @@
-import TruthMines.Frontier
 import TruthMines.CaccettaHaggkvistGirth.HarmonicFeedbackArcBound
 import TruthMines.CaccettaHaggkvistGirth.DirectedTriangleThreshold
 
@@ -29,7 +28,6 @@ namespace TruthMines.CaccettaHaggkvistGirth
 /-- **Harmonic Feedback Arc Bound for `3`-Free Digraphs (`β(D) ≤ (2063 / 2500) γ(D)`)**:
 Every finite `3`-free digraph `D` admits a finite arc set `X` making `D \ X` acyclic with
 `2500 |X| ≤ 2063 γ(D)` (`0.8252 γ(D)`), and `2500 |X| < 2063 γ(D)` whenever `γ(D) > 0`. -/
-@[open_question, search_keys "Chudnovsky Seymour Sullivan" "feedback arc set" "2063/2500" "nonedges 3-free digraph" "Chen Karson Liu Shen"]
 def HarmonicFeedbackArcNonedgeBound : Prop :=
   ∀ {V : Type} [Fintype V] [DecidableEq V] (D : Digraph V) [DecidableRel D.Adj],
     D.Is3Free →
@@ -54,7 +52,6 @@ theorem harmonicFeedbackArcNonedgeBound_proved :
 /-- **Minimum Out-Degree Nonedge Bound for `3`-Free Digraphs (`1250 δ (δ + 1) ≤ 2063 γ(D)`)**:
 Every nonempty finite `3`-free digraph `D` with minimum out-degree at least `δ` satisfies
 `2500 δ (δ + 1) ≤ 2063 · orderedNonedges(D)`. -/
-@[open_question, search_keys "minimum out-degree nonedges" "3-free oriented graph" "2500/2063" "orderedNonedges" "Caccetta Haggkvist"]
 def HarmonicMinOutDegreeNonedgeBound : Prop :=
   ∀ {V : Type} [Fintype V] [DecidableEq V] [Nonempty V]
     (D : Digraph V) [DecidableRel D.Adj] {δ : ℕ},
@@ -73,7 +70,6 @@ theorem harmonicMinOutDegreeNonedgeBound_proved :
 /-- **Chudnovsky–Seymour–Sullivan Feedback Arc Conjecture (2008)**:
 Does every finite `3`-free digraph `D` admit a feedback arc set `X` of size at most
 `(1 / 2) γ(D)` (`2 |X| ≤ γ(D)`)? -/
-@[open_question, search_keys "Chudnovsky Seymour Sullivan conjecture" "beta <= gamma / 2" "feedback arc set missing edges" "triangle-free oriented graph"]
 def ChudnovskySeymourSullivanHalfNonedgeConjecture : Prop :=
   ∀ {V : Type} [Fintype V] [DecidableEq V] (D : Digraph V) [DecidableRel D.Adj],
     D.Is3Free →
@@ -84,7 +80,6 @@ def ChudnovskySeymourSullivanHalfNonedgeConjecture : Prop :=
 /-- **Caccetta–Häggkvist Directed-Triangle Conjecture (1978)**:
 Does every nonempty finite `3`-free digraph `D` have a vertex of out-degree strictly less than
 `|V(D)| / 3`? -/
-@[open_question, search_keys "Caccetta Haggkvist conjecture" "directed triangle out-degree n/3" "directed girth 3" "3-free digraph minimum out-degree"]
 def CaccettaHaggkvistDirectedTriangleConjecture : Prop :=
   ∀ {V : Type} [Fintype V] [Nonempty V] (D : Digraph V) [DecidableRel D.Adj],
     D.Is3Free →

@@ -1,4 +1,3 @@
-import TruthMines.Frontier
 import TruthMines.BivariateFModes.Classification
 
 /-! # Modes, conditional bimodality, and total positivity of the bivariate F distribution -/
@@ -10,7 +9,6 @@ namespace TruthMines.BivariateFModes
 /-- Joint and boundary modes, radial strict descent, axis divergence below degree two,
 opposite-direction conditional unimodality, and the sharp total-positivity (`TP₂`) boundary
 `ν₂ - ν₁ ∈ {0} ∪ [2, ∞)` for the El-Bassiouny–Jones bivariate `F` distribution. -/
-@[open_question, search_keys "El-Bassiouny Jones" "bivariate F unimodality" "bivariate F TP2"]
 def BivariateFJointModesAndTP2Classification : Prop :=
   (∀ ⦃n₁ n₂ ν₁ ν₂ : ℝ⦄, 2 ≤ n₁ → 2 ≤ n₂ → 0 < ν₁ → ν₁ ≤ ν₂ →
     (ContinuousOn (fun p : ℝ × ℝ ↦ bivariateFDensity n₁ n₂ ν₁ ν₂ p.1 p.2)
@@ -71,7 +69,6 @@ theorem bivariateFJointModesAndTP2Classification_proved :
 has exactly two strict local modes separated by a strict local minimum (isolated to width `10⁻³`
 in `y = 50 F₂ / 41`), and this bimodal structure persists on an open interval of `F₁` about `100`,
 disproving the conditional unimodality assertion in §2.6 of El-Bassiouny and Jones (2009). -/
-@[open_question, search_keys "El-Bassiouny Jones" "bivariate F conditional bimodality" "bimodal generalized F conditional"]
 def BivariateFConditionalBimodality : Prop :=
   HasTwoStrictModesSeparatedByStrictMin (condDensityF2GivenF1 40 50 40 41 100) ∧
   (∃ m₁ u m₂ : ℝ,

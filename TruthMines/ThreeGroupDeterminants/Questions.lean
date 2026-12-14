@@ -1,4 +1,3 @@
-import TruthMines.Frontier
 import TruthMines.ThreeGroupDeterminants.HigherRankThreeGroupBounds
 
 /-!
@@ -34,7 +33,6 @@ Theorem 2.2(ii) & Theorem 5.1(iii))**:
 Does `S(ℤ_3^4)` admit a full-tail power `3^e ℤ ⊆ S(ℤ_3^4)` with `e < 65` strictly below our
 augmentation-matched sub-transfer bound `3^{65} ℤ ⊆ S(ℤ_3^4)` (`higher_rank_full_tail_prime_3` at
 `n = 4`, where Mossinghoff–Pinner Theorem 2.2(ii) proves `56 ≤ e`)? -/
-@[open_question, search_keys "2609.21224" "Mossinghoff" "Pinner" "integer group determinants" "elementary abelian 3-group"]
 def Rank4ElemAbelian3FullTailImprovementQuestion : Prop :=
   ∃ e : ℕ, e < 65 ∧ ∀ k : ℤ, ((3 : ℤ) ^ e * k) ∈ groupDetSet (ElemAbelianGroup 3 4)
 
@@ -43,7 +41,6 @@ Theorem 3.1 & Theorem 3.2(iv) Equation (13))**:
 Does `S(ℤ_9 × ℤ_3^2)` admit a full-tail power `3^e ℤ ⊆ S(ℤ_9 × ℤ_3^2)` with `e < 38` strictly
 below our sub-transfer bound `3^{38} ℤ ⊆ S(ℤ_9 × ℤ_3^2)` (`zmod9_prod_elemAbelian3_full_tail` at
 `n = 3`, between Theorem 3.1's divisibility lower bound `27` and `38`)? -/
-@[open_question, search_keys "2609.21224" "Mossinghoff" "Pinner" "Theorem 3.2" "Z_9 x Z_3^2" "integer group determinants"]
 def ZMod9ProdZ3SqFullTailImprovementQuestion : Prop :=
   ∃ e : ℕ, e < 38 ∧ ∀ k : ℤ, ((3 : ℤ) ^ e * k) ∈ groupDetSet (ZMod 9 × ElemAbelianGroup 3 2)
 
@@ -52,7 +49,6 @@ Equation (14))**:
 Does `S(ℤ_9 × ℤ_9)` admit a full-tail power `3^e ℤ ⊆ S(ℤ_9 × ℤ_9)` with `e < 38` strictly below
 our quotient-pullback bound `3^{38} ℤ ⊆ S(ℤ_9 × ℤ_9)` (`zmod9_sq_full_tail`, improving Equation
 (14)'s `3^{40} ℤ`, where `3^{36} ∈ S_0(ℤ_9 × ℤ_9)` and Theorem 3.3 gives `21 ≤ e`)? -/
-@[open_question, search_keys "2609.21224" "Mossinghoff" "Pinner" "Theorem 3.3" "Z_9 x Z_9" "integer group determinants"]
 def ZMod9SqFullTail36Question : Prop :=
   ∃ e : ℕ, e < 38 ∧ ∀ k : ℤ, ((3 : ℤ) ^ e * k) ∈ groupDetSet (ZMod 9 × ZMod 9)
 

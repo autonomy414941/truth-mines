@@ -1,5 +1,4 @@
 import Mathlib.Data.Set.Finite.Basic
-import TruthMines.Frontier
 import TruthMines.CollatzBurstMixingAndParadoxicalCollapse.OneBitMixingRefutationAndTailRepair
 
 /-!
@@ -38,14 +37,12 @@ namespace CollatzBurstMixingAndParadoxicalCollapse
 
 /-- **The Collatz Conjecture (`3n + 1` Problem):**
 Does every positive integer `n ≥ 1` reach `1` after finitely many iterations of `standardCollatz`? -/
-@[open_question, search_keys "Collatz conjecture" "Syracuse problem" "Lothar Collatz" "accelerated Collatz map" "three n plus one"]
 def CollatzGlobalConvergenceQuestion : Prop :=
   CollatzConjectureStatement
 
 /-- **Rozier–Terracol Paradoxical Trajectory Finiteness Conjecture (`arXiv:2502.00948v5`):**
 Are there only finitely many pairs `(start, steps)` with `start > 2` and `steps ≥ 1` such that
 `3 ^ accelOddCount start steps < 2 ^ steps` and `start ≤ (accelCollatz^[steps]) start`? -/
-@[open_question, search_keys "Paradoxical behavior in Collatz sequences" "Rozier Terracol" "paradoxical Collatz sequences" "arXiv:2502.00948"]
 def RozierTerracolParadoxicalFinitenessQuestion : Prop :=
   {p : ℕ × ℕ | IsParadoxicalAccelTrajectory p.1 p.2}.Finite
 
@@ -55,7 +52,6 @@ def RozierTerracolParadoxicalFinitenessQuestion : Prop :=
 Does there exist a rational margin `δ = numDelta / denDelta < 1/2` bounding the empirical fraction
 of `n_t ≡ 9 (mod 32)` among dominant `n_t ≡ 1 (mod 8)` burst-ending iterates within `δ` of `1/2`
 for every convergent odd starting integer `n > 2 ^ 68`? (Refuted unconditionally below.) -/
-@[open_question, search_keys "A Structural Reduction of the Collatz Conjecture to One-Bit Orbit Mixing" "Edward Y. Chang" "arXiv:2603.25753" "burst-ending times" "one-bit orbit mixing"]
 def ChangDominantModThirtyTwoBurstEndBalanceQuestion : Prop :=
   ChangOneBitBurstEndBalanceStatement
 
@@ -70,7 +66,6 @@ into short gap starts `3 mod 8` vs `9 mod 32` into long gap starts `7 mod 8`), d
 burst-ending transitions are invariant under `+ 2^depth` lifts, and for every `depth ≥ 5` the
 `2^(depth - 3) - 1` depth-determined gap-producing burst residues modulo `2^depth` split with
 exact discrepancy `1` and parity alternation between `3 (mod 8)` and `7 (mod 8)`. -/
-@[open_question, search_keys "Map Balance Theorem" "Edward Y. Chang" "arXiv:2603.25753" "Collatz burst-gap residues" "mod 32 bit 4 bottleneck"]
 def ChangAllDepthMapBalanceAndParityAlternationSettlement : Prop :=
   (∀ n : ℕ,
     (n % 32 = 9 →
@@ -108,7 +103,6 @@ exponent bracketing `minExp ≤ exp < minExp + 2 * 3^(k - 1)`; moreover, any odd
 its initial floor `n ≤ S^t(n)` across `t ≤ steps` obeys
 `2 ^ V_steps(n) * n ^ steps ≤ (3 * n + 1) ^ steps` and collapses to `n = 1` whenever
 `2 * steps ≤ V_steps(n)`. -/
-@[open_question, search_keys "Edward Y. Chang" "arXiv:2603.25753" "Collatz counterexample one-bit mixing" "Syracuse halving aperture" "3-adic Hensel lifting Collatz"]
 def ChangDualPolarityConvergentExtremesAndApertureSettlement : Prop :=
   (∀ {a b : ℕ}, a % 3 ≠ 0 → b % 3 ≠ 0 →
     ∀ k minExp : ℕ, 1 ≤ k →

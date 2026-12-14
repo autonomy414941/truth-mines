@@ -2,7 +2,6 @@
 Copyright (c) 2026 Truth Mines. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
-import TruthMines.Frontier
 import TruthMines.SymmetricDesign81163.Order13Exclusion
 
 set_option autoImplicit false
@@ -20,8 +19,6 @@ namespace TruthMines.SymmetricDesign81163
 
 /-- No symmetric `2-(81, 16, 3)` design admits an automorphism of order `13`
 (equivalently, `13 ∤ |Aut(D)|`). -/
-@[open_question, search_keys "symmetric (81, 16, 3) design" "order 13 automorphism"
-  "Abdollahi Maimani Torabi" "Triplane81163"]
 def SymmetricDesign81163Order13Exclusion : Prop :=
   ∀ (D : Triplane81163 (Fin 81) (Fin 81)),
     ¬ 13 ∣ Fintype.card (DesignAutomorphism D)
@@ -32,8 +29,6 @@ theorem symmetricDesign81163Order13Exclusion_proved :
 
 /-- For every symmetric `2-(81, 16, 3)` design `D`, the automorphism group order satisfies
 `|Aut(D)| = 2^α · 3^β · 5^γ` with `γ ≤ 1`. -/
-@[open_question, search_keys "symmetric (81, 16, 3) design" "automorphism group order"
-  "Abdollahi Maimani Torabi Theorem 1.4" "Triplane81163"]
 def SymmetricDesign81163AutomorphismOrderSpectrum : Prop :=
   ∀ (D : Triplane81163 (Fin 81) (Fin 81)),
     ∃ α β γ : Nat, γ ≤ 1 ∧
@@ -45,15 +40,11 @@ theorem symmetricDesign81163AutomorphismOrderSpectrum_proved :
 
 /-- Open existence question for a symmetric `2-(81, 16, 3)` design (a triplane of order
 `k - λ = 13`), compatible with the Bruck–Ryser–Chowla theorem since `13 = 2^2 + 3^2`. -/
-@[open_question, search_keys "symmetric 2-(81, 16, 3) design" "triplane of order 13"
-  "symmetric (81, 16, 3) design existence" "Triplane81163"]
 def SymmetricDesign81163Existence : Prop :=
   Nonempty (Triplane81163 (Fin 81) (Fin 81))
 
 /-- Open question asking whether a symmetric `2-(81, 16, 3)` design can admit an automorphism of
 order `5` (which must fix uniquely one point and uniquely one block). -/
-@[open_question, search_keys "symmetric (81, 16, 3) design" "automorphism of order 5"
-  "Abdollahi Maimani Torabi" "Triplane81163"]
 def SymmetricDesign81163Order5AutomorphismExistence : Prop :=
   ∃ (D : Triplane81163 (Fin 81) (Fin 81)) (α : DesignAutomorphism D),
     orderOf α = 5

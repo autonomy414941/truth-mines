@@ -1,4 +1,3 @@
-import TruthMines.Frontier
 import TruthMines.AmbidextrousMovingSofa3dCorridor.UpperBound2Angles
 
 /-!
@@ -43,7 +42,6 @@ def SnakyCorridorVolumeUpperBound (M c : ℝ) : Prop :=
 /-- **Universal `14 / 5` Upper Bound for Long 3D Snaky Corridors (`M > 2 + √2`)**:
 Every bounded connected body transiting `CorridorKM M` (`M > 2 + √2`) by continuous `SO(3)` rigid
 motions has volume at most `14 / 5 = 2.80`, strictly improving Tomar's `2√2 ≈ 2.828427` bound. -/
-@[open_question, search_keys "3D moving sofa" "snaky corridor" "2511.02864" "2610.14050" "24644779"]
 def LongSnakyCorridorUpperBoundFourteenFifths : Prop :=
   ∀ M : ℝ, 2 + Real.sqrt 2 < M → SnakyCorridorVolumeUpperBound M (14 / 5)
 
@@ -55,7 +53,6 @@ theorem longSnakyCorridorUpperBoundFourteenFifths_proved :
 /-- **Strict Improvement Below `2√2` for Long 3D Snaky Corridors (`M > 2 + √2`)**:
 Does there exist an explicit constant `c < 2√2` bounding the volume of every bounded connected body
 transiting `CorridorKM M` for all `M > 2 + √2`? -/
-@[open_question, search_keys "snake-shaped corridor" "2*sqrt(2)" "24644779" "PALOMAR-2026-12-03-000035"]
 def LongSnakyCorridorBeatsTwoSqrtTwo : Prop :=
   ∃ c : ℝ, c < 2 * Real.sqrt 2 ∧ ∀ M : ℝ, 2 + Real.sqrt 2 < M → SnakyCorridorVolumeUpperBound M c
 
@@ -66,7 +63,6 @@ theorem longSnakyCorridorBeatsTwoSqrtTwo_proved :
 /-- **`557 / 200` (`2.785`) Upper Bound for Problem 6.64 (`CorridorK4`, `M = 4`)**:
 Every bounded connected body transiting `CorridorK4` by continuous `SO(3)` rigid motions from
 `ChamberSX` to `ChamberSZ` has volume at most `557 / 200 = 2.785`. -/
-@[open_question, search_keys "Problem 6.64" "2511.02864" "2610.14051" "CorridorK4" "3D moving sofa"]
 def SnakyCorridorK4UpperBound557Div200 : Prop :=
   ∀ (B : Set Pt3) (R_traj : ℝ → Mat3) (t_traj : ℝ → Pt3),
     Bornology.IsBounded B → IsConnected B →
@@ -88,7 +84,6 @@ theorem snakyCorridorK4UpperBound557Div200_proved :
 /-- **Sub-`2` Upper Bound Question for the 3D Snaky Corridor `CorridorK4` (`M = 4`)**:
 Does every bounded connected body transiting `CorridorK4` by continuous `SO(3)` rigid motions have
 volume at most `2`? -/
-@[open_question, search_keys "Problem 6.64" "2511.02864" "24541432" "3D moving sofa volume 2"]
 def SnakyCorridorK4UpperBoundTwo : Prop :=
   ∀ (B : Set Pt3) (R_traj : ℝ → Mat3) (t_traj : ℝ → Pt3),
     Bornology.IsBounded B → IsConnected B →

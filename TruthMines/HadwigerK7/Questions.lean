@@ -1,4 +1,3 @@
-import TruthMines.Frontier
 import TruthMines.HadwigerK7.CliqueMinors
 import TruthMines.HadwigerK7.CriticalObstructions
 import TruthMines.HadwigerK7.NeighborhoodStructure
@@ -26,7 +25,6 @@ namespace TruthMines.HadwigerK7
 /-- Every nine-vertex graph with no four-clique, independence number at most three
 and exact minimum degree four either admits an independent-triple Kempe star-forest
 `K_6` minor or is isomorphic to `planarTripartiteNineGraph`. -/
-@[open_question, search_keys "9-vertex K_4-free minimum degree 4" "Rolek Song Thomas 2208.07335" "planar tripartite 19 edges" "Kempe star-forest K_6 minor"]
 def NineVertexExactMinDegreeFourClassification : Prop :=
   ∀ (W : Type) [Fintype W] [DecidableEq W]
     (H : SimpleGraph W) [DecidableRel H.Adj],
@@ -50,7 +48,6 @@ On `9` vertices there are `14` isomorphism types of `4`-regular `K_4`-free simpl
 independence number `3` and `2` have independence number `4`. Restricting to independence number at
 most `3` (hence exact independence number `3` by `R(4, 3) = 9`), all `12` types satisfy
 `HasIndepTripleKempeSixMinor H`. -/
-@[open_question, search_keys "4-regular K_4-free 9 vertices" "independence number 3" "Rolek Song Thomas 2208.07335" "Kempe star-forest minor"]
 def FourRegularNineVertexIndepThreeKempeObstruction : Prop :=
   ∀ (W : Type) [Fintype W] [DecidableEq W]
     (H : SimpleGraph W) [DecidableRel H.Adj],
@@ -77,7 +74,6 @@ isomorphism types of `9`-vertex `K_4`-free graphs with `α ≤ 3` and `δ ≥ 4`
 `δ(G[N_G(u)]) ≤ 4` rules out the `12` types with `δ = 5` and `1` type with `δ = 6`, while Kempe
 star-forest lifting rules out `915` of the `916` exact `δ = 4` types left open by
 Rolek–Song–Thomas (2023, Theorem 1.2(iii), `arXiv:2208.07335`). -/
-@[open_question, search_keys "8-contraction-critical K_7 minor" "Rolek Song Thomas 2208.07335" "degree 9 neighborhood minimum degree 4" "planar tripartite 19 edges"]
 def DegreeNineSharpNeighborhoodClassification : Prop :=
   ∀ (V : Type) [Fintype V] [DecidableEq V]
     (G : SimpleGraph V) [DecidableRel G.Adj],
@@ -105,7 +101,6 @@ neighborhood is `K_4`-free and `4`-regular: of the `14` `4`-regular `K_4`-free i
 `9` vertices, the `2` types with `α = 4` are excluded by Dirac's contraction-critical bound
 `α(G[N_G(u)]) ≤ 3`, and the `12` types with `α = 3` are excluded by
 `FourRegularNineVertexIndepThreeKempeObstruction`. -/
-@[open_question, search_keys "8-contraction-critical K_7 minor" "Rolek Song Thomas" "4-regular neighborhood" "degree 9 vertex K_7-minor-free"]
 def DegreeNineNoFourRegularNeighborhood : Prop :=
   ∀ (V : Type) [Fintype V] [DecidableEq V]
     (G : SimpleGraph V) [DecidableRel G.Adj],
@@ -125,7 +120,6 @@ theorem degreeNineNoFourRegularNeighborhood_proved :
 The two-apex join `apexJoin 2 planarTripartiteNineGraph` (`K_2 + H_{9,19}`) has no `K_7` minor,
 so adjoining one contracted exterior component to the closed neighborhood cannot by itself
 produce a `K_7` minor. -/
-@[open_question, search_keys "K_2 join planar graph K_7 minor" "8-contraction-critical K_7 minor" "planar tripartite 9-vertex 19-edge" "2208.07335"]
 def PlanarTripartiteTwoApexJoinNoK7Minor : Prop :=
   ¬ HasCliqueMinor (apexJoin 2 planarTripartiteNineGraph) 7
 
@@ -141,7 +135,6 @@ Does every degree-`9` vertex `u` of a finite `8`-minor-critical `K_7`-minor-free
 without a `5`-clique in `G[N_G[u]]` satisfy `δ(G[N_G(u)]) ≤ 3` (equivalently, is the unique local
 `δ = 4` survivor `planarTripartiteNineGraph` globally impossible in `8`-minor-critical
 `K_7`-minor-free graphs)? -/
-@[open_question, search_keys "8-contraction-critical K_7 minor" "Rolek Song Thomas 2208.07335" "minimum degree 3 neighborhood" "degree 9 vertex K_7 minor"]
 def DegreeNinePlanarTripartiteGlobalExclusionQuestion : Prop :=
   ∀ (n : ℕ) (G : SimpleGraph (Fin n)) [DecidableRel G.Adj],
     IsMinorCritical G 8 → ¬ HasCliqueMinor G 7 →
@@ -156,7 +149,6 @@ Every finite `K_7`-minor-free simple graph is `7`-colorable—one color relaxed 
 (*J. Graph Theory* **88** (2018), 154–173) and studied by Rolek, Song, and Thomas
 (`arXiv:2208.07335`). Equivalent by `colorable_of_no_cliqueMinor_iff_minorCritical 8 7` to the
 nonexistence of `8`-minor-critical `K_7`-minor-free graphs. -/
-@[open_question, search_keys "no K_7 minor 7-colorable" "8-contraction-critical K_7 minor" "2208.07335" "Rolek Song Thomas"]
 def K7MinorFreeSevenColorableQuestion : Prop :=
   ∀ (n : ℕ) (G : SimpleGraph (Fin n)), ¬ HasCliqueMinor G 7 → G.Colorable 7
 
@@ -165,7 +157,6 @@ Every finite `K_7`-minor-free simple graph is `6`-colorable (the `t = 7` case of
 conjecture that every `K_t`-minor-free graph is `(t - 1)`-colorable). Equivalent by
 `colorable_of_no_cliqueMinor_iff_minorCritical 7 7` to the nonexistence of `7`-minor-critical
 `K_7`-minor-free graphs. -/
-@[open_question, search_keys "Hadwiger conjecture K_7" "no K_7 minor 6-colorable" "Albar Goncalves 1304.5468" "Rolek Song Thomas 2208.07335"]
 def HadwigerConjectureK7 : Prop :=
   ∀ (n : ℕ) (G : SimpleGraph (Fin n)), ¬ HasCliqueMinor G 7 → G.Colorable 6
 
@@ -173,7 +164,6 @@ def HadwigerConjectureK7 : Prop :=
 Does there exist an explicit integer constant `C < 200` (improving the Postle–Wood `200t` theorem,
 `arXiv:2612.07294`) such that every finite `K_{t+1}`-minor-free simple graph (`t ≥ 1`) is
 `(C * t)`-colorable? -/
-@[open_question, search_keys "2612.07294" "Postle Wood 200t-colourable" "Linear Hadwiger constant" "Norin Steiner 2610.05291"]
 def LinearHadwigerSub200Question : Prop :=
   ∃ C < 200, ∀ (t : ℕ), 1 ≤ t → ∀ (n : ℕ) (G : SimpleGraph (Fin n)),
     ¬ HasCliqueMinor G (t + 1) → G.Colorable (C * t)

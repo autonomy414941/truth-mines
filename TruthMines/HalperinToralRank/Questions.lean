@@ -1,4 +1,3 @@
-import TruthMines.Frontier
 import TruthMines.HalperinToralRank.SullivanMultigrading
 
 /-!
@@ -14,7 +13,6 @@ Section 1): `HalperinLie 5 15` is an indecomposable, positively graded 3-step ni
 Lie algebra with `dim_ℚ Z(𝔤) = 1085` such that for *every* `r ≥ 0` and *every* internal Lie
 `ℤ^r`-multigrading `G` of `HalperinLie 5 15`, the multivariable Laurent Euler polynomial
 `eulerPoly G` has `ℓ₁` norm strictly smaller than `2 ^ dim_ℚ Z(𝔤)`. -/
-@[open_question, search_keys "Ames Cagliero Cruz" "Deninger Singhof" "toral rank conjecture" "nilpotent Lie algebra Euler polynomial"]
 def AmesCaglieroCruzMultigradingDeficit : Prop :=
   LieModule.nilpotencyLength (HalperinLie 5 15) (HalperinLie 5 15) = 3 ∧
   (¬ ∃ I₁ I₂ : LieIdeal ℚ (HalperinLie 5 15), I₁ ≠ ⊥ ∧ I₂ ≠ ⊥ ∧ IsCompl I₁ I₂) ∧
@@ -38,7 +36,6 @@ theorem amesCaglieroCruzMultigradingDeficit_proved :
 nilpotent rational Lie algebras `HalperinLie (h ^ 2) (4 * h ^ 3 - h ^ 2)` (`h ≥ 3`): across *all*
 integral `ℤ^r`-multigradings `G`, `‖eulerPoly G‖₁ ≤ exp(-(1 / 800) * z) * 2 ^ z` where
 `z = dim_ℚ Z(𝔤)`. -/
-@[open_question, search_keys "Halperin toral rank conjecture" "Deninger Singhof Euler polynomial" "3-step nilpotent Lie algebra multigrading"]
 def HalperinLieInfiniteFamilyExponentialDeficit : Prop :=
   ∀ h : ℕ, 3 ≤ h →
     let s := h ^ 2
@@ -71,7 +68,6 @@ yet at `(5, 15)` (with `Odd (formalDim - dim_ℚ Z(𝔤))`) every compatible `�
 `‖cdgaEulerPoly G_C‖₁ < 2 ^ dim_ℚ Z(𝔤)`, and along `(h ^ 2, 4 * h ^ 3 - h ^ 2)` (`h ≥ 3`, with
 `Odd (formalDim - dim_ℚ Z(𝔤))` for all odd `h ≥ 3`) every compatible `ℤ^r`-multigrading satisfies
 `‖cdgaEulerPoly G_C‖₁ ≤ exp(-(1 / 800) * z) * 2 ^ z`. -/
-@[open_question, search_keys "Halperin toral rank conjecture" "minimal Sullivan algebra multigrading" "Amann Zoller" "graded Euler-Poincare obstruction"]
 def HalperinSullivanCDGAMultigradingObstruction : Prop :=
   (∀ s m : ℕ,
     (cdgaDiff s m).comp (cdgaDiff s m) = 0 ∧

@@ -1,4 +1,3 @@
-import TruthMines.Frontier
 import TruthMines.CageUpperBounds.GirthBridge
 import TruthMines.CageUpperBounds.Witness8_9
 import TruthMines.CageUpperBounds.Witness7_10
@@ -37,7 +36,6 @@ Combined with the even-girth Moore/Biggs–Ito lower bound `n(7, 10) ≥ 3,114` 
 `M(7, 10) = 2(1 + 6 + 6² + 6³ + 6⁴) = 3,110` strengthened by Feit–Higman 1964 and Biggs–Ito
 1980), `cageOrderBound7_10_proved` brackets `3,114 ≤ n(7, 10) ≤ 15,062`. Any `(7, 10)`-graph on
 at most `15,061` vertices settles `CageOrderOptimality7_10` in the negative. -/
-@[open_question, search_keys "cage problem n(7,10) regular graphs of girth 10 bipartite cages"]
 def CageOrderOptimality7_10 : Prop :=
   CageOrderLowerBound 7 10 15062
 
@@ -54,10 +52,8 @@ theorem cageOrderBound8_9_proved : CageOrderBound8_9 :=
 Combined with the Moore bound `M(8, 9) = 3,201` and Bannai–Ito (1973, 1981) non-existence of
 excess `0` and `1` (`n(8, 9) ≥ 3,203`), brackets `3,203 ≤ n(8, 9) ≤ 34,453`; any `(8, 9)`-graph
 on at most `34,452` vertices settles `CageOrderOptimality8_9` in the negative. -/
-@[open_question, search_keys "cage problem n(8,9) regular graphs of girth 9 cages"]
 def CageOrderOptimality8_9 : Prop :=
   CageOrderLowerBound 8 9 34453
 
-#frontier
 
 end TruthMines.CageUpperBounds

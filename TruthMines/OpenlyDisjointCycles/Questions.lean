@@ -1,4 +1,3 @@
-import TruthMines.Frontier
 import TruthMines.OpenlyDisjointCycles.Main
 import TruthMines.OpenlyDisjointCycles.QuarticAsymptoticBound
 import TruthMines.OpenlyDisjointCycles.UncappedTwoSidedDigraph
@@ -95,7 +94,6 @@ theorem openly_disjoint_cycles_quartic : OpenlyDisjointCyclesQuarticStatement :=
 kernel-certificate witnesses `D(1, 4)` and `D(3, 12)` giving `9 c_r ≤ 7 r + 182`):
 proves `c_r ≥ 1` for `r ≥ 1`, `c_10 ≤ 8`, `c_27 ≤ 21`, `c_r ≤ 8 ⌈r / 10⌉`, `c_r ≤ 21 ⌈r / 27⌉`,
 and `9 c_r ≤ 7 r + 182`. -/
-@[open_question, search_keys "openly disjoint cycles" "Seymour" "regular digraph" "Steiner" "Chen-Wu-Chen" "c_r"]
 def OpenlyDisjointCyclesSevenNinthsBound : Prop :=
   OpenlyDisjointCycles7Div9Statement
 
@@ -108,7 +106,6 @@ in Regular Digraphs**: symbolic verification of the infinite uncapped transitive
 digraph family `D*(b, l)` (`2 b r = l(l + 1)`), proving `50000 c_r ≤ 38091 r + 60952450000` for all
 `r`, `limsup_{r → ∞} c_r / r ≤ C*` with `0.761819594 < C* < 0.761819595 < 3 - √5`, and strict
 family optimality `C* < t*(b, l) / r(b, l)` across all admissible `(b, l)`. -/
-@[open_question, search_keys "openly disjoint cycles" "Seymour" "regular digraph" "2604.13700" "2610.41372" "3 - sqrt(5)" "quartic"]
 def OpenlyDisjointCyclesQuarticAsymptoticBound : Prop :=
   OpenlyDisjointCyclesQuarticStatement
 
@@ -121,19 +118,16 @@ theorem openlyDisjointCyclesQuarticAsymptoticBound_proved :
 
 /-- **Seymour's Openly Disjoint Cycles Question at Degree `4`**: Does every finite nonempty
 `4`-regular simple digraph have a vertex with `4` openly disjoint directed cycles (`c_4 = 4`)? -/
-@[open_question, search_keys "openly disjoint cycles" "4-regular digraph" "Seymour" "c_4 = 4" "2610.41372"]
 def SeymourOpenlyDisjointCyclesDegreeFour : Prop :=
   seymourNumber 4 = 4
 
 /-- **Seymour's Openly Disjoint Cycles Question at Degree `5`**: Does every finite nonempty
 `5`-regular simple digraph have a vertex with `5` openly disjoint directed cycles (`c_5 = 5`)? -/
-@[open_question, search_keys "openly disjoint cycles" "5-regular digraph" "Seymour" "c_5 = 5" "2610.41372"]
 def SeymourOpenlyDisjointCyclesDegreeFive : Prop :=
   seymourNumber 5 = 5
 
 /-- **Sub-`3/4` Asymptotic Slope Problem for Openly Disjoint Cycles in Regular Digraphs**:
 Does `lim_{r → ∞} c_r / r` lie strictly below the `3 / 4 = 0.75` transitive-chain barrier? -/
-@[open_question, search_keys "openly disjoint cycles" "regular digraph" "lim c_r / r" "2604.13700" "2610.41372"]
 def OpenlyDisjointCyclesSubThreeQuartersAsymptotic : Prop :=
   ∃ c : ℝ, c < (3 / 4 : ℝ) ∧
     ∀ ε : ℝ, 0 < ε → ∃ R : ℕ, ∀ r : ℕ, R ≤ r → (seymourNumber r : ℝ) / (r : ℝ) < c + ε

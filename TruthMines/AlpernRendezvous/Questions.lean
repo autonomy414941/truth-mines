@@ -1,4 +1,3 @@
-import TruthMines.Frontier
 import TruthMines.AlpernRendezvous.DirectedLower
 import TruthMines.AlpernRendezvous.LowerCert
 import TruthMines.AlpernRendezvous.UpperCert
@@ -72,7 +71,6 @@ theorem symmetricRendezvousValue_bounds :
 /-- **Alpern Symmetric Rendezvous Lower Bound (`4199 / 1000 = 4.199`)**:
 Alpern's symmetric rendezvous value on the line satisfies `R^s ≥ 4.199`, improving the
 18-year lower bound `4.1520` of Han–Du–Vera–Zuluaga (*Operations Research* 2008) by `0.0470`. -/
-@[open_question, search_keys "Alpern symmetric rendezvous" "rendezvous value on the line" "Han Du Vera Zuluaga" "lower bound 4.1520"]
 def AlpernSymmetricRendezvousLowerBound : Prop :=
   ENNReal.ofReal (4199 / 1000) ≤ symmetricRendezvousValue
 
@@ -83,7 +81,6 @@ theorem alpernSymmetricRendezvousLowerBound_proved : AlpernSymmetricRendezvousLo
 /-- **Alpern Directed-Line Rendezvous Lower Bound (`4199 / 1000 = 4.199`)**:
 The directed-line symmetric rendezvous value satisfies `R_U ≥ 4.199`, improving the `4.1520`
 directed-line lower bound of Han–Du–Vera–Zuluaga (2008) by `0.0470`. -/
-@[open_question, search_keys "directed line rendezvous" "Alpern rendezvous" "Han Du Vera Zuluaga" "grid domination"]
 def AlpernDirectedRendezvousLowerBound : Prop :=
   ENNReal.ofReal (4199 / 1000) ≤ directedRendezvousValue
 
@@ -94,7 +91,6 @@ theorem alpernDirectedRendezvousLowerBound_proved : AlpernDirectedRendezvousLowe
 /-- **Alpern Symmetric Rendezvous Upper Bound (`425452 / 100000 = 4.25452`)**:
 Alpern's symmetric rendezvous value on the line satisfies `R^s ≤ 4.25452`, improving the
 18-year upper bound `4.2574` of Han–Du–Vera–Zuluaga (*Operations Research* 2008) by `0.00288`. -/
-@[open_question, search_keys "Alpern symmetric rendezvous" "rendezvous value on the line" "Han Du Vera Zuluaga" "upper bound 4.2574"]
 def AlpernSymmetricRendezvousUpperBound : Prop :=
   symmetricRendezvousValue ≤ ENNReal.ofReal (425452 / 100000)
 
@@ -107,14 +103,12 @@ theorem alpernSymmetricRendezvousUpperBound_proved : AlpernSymmetricRendezvousUp
 /-- **Han–Du–Vera–Zuluaga Symmetric Rendezvous Conjecture (`R^s = 4.25`)**:
 Does Alpern's symmetric rendezvous value on the line equal `17 / 4 = 4.25`, as conjectured by
 Han, Du, Vera, and Zuluaga (*Operations Research* 56(3), 2008)? -/
-@[open_question, search_keys "Alpern symmetric rendezvous conjecture" "4.25" "Han Du Vera Zuluaga" "symmetric rendezvous line"]
 def AlpernSymmetricRendezvousConjecture : Prop :=
   symmetricRendezvousValue = ENNReal.ofReal (17 / 4)
 
 /-- **Open Question (`R_U = 4.25`)**:
 Does the directed-line symmetric rendezvous value `R_U` also equal `17 / 4 = 4.25` (matching
 the conjectured value of `R^s`)? -/
-@[open_question, search_keys "directed rendezvous value" "Alpern rendezvous" "4.25" "Han Du Vera Zuluaga"]
 def AlpernDirectedRendezvousValueQuestion : Prop :=
   directedRendezvousValue = ENNReal.ofReal (17 / 4)
 

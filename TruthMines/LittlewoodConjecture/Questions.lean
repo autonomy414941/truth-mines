@@ -1,4 +1,3 @@
-import TruthMines.Frontier
 import TruthMines.LittlewoodConjecture.OddFibonacciStep3AndSpectrumBound
 
 /-!
@@ -26,7 +25,6 @@ supremum `2 / 5` approached as `Q → 5⁻` at `(1 / 5, 2 / 5)` (whereas on `1 �
 `F_Q(x, y) ≤ Q / 4 < 1 / 2` with `F_Q(1 / 2, 1 / 2) = Q / 4`), yielding `L(x, y) ≤ 2 / 5` for all
 `(x, y) ∈ ℝ²` and `E_c = ∅` for all `c > 2 / 5` (sharpening Mirzadeh `arXiv:2611.17189v1`,
 eq. (1.9)'s universal bound `1 / 2`). -/
-@[open_question, search_keys "uniform Littlewood constant" "Mirzadeh 2611.17189" "Moshchevitin 2605.26188" "Schleischitz 2603.12611" "superlevel sets"]
 def UniformLittlewoodExactTwoFifthsSupremum : Prop :=
   (∀ Q : ℝ, 2 ≤ Q → ∀ x y : ℝ,
     uniformLittlewoodScale Q x y ≤ (2 / 5) * (Q / ((⌊Q⌋₊ : ℝ) + 1)) ∧
@@ -52,7 +50,6 @@ continued-fraction partial quotients diverge `a_n → ∞`),
 `L(x, y) ≤ 2 / (3 + √5) = (3 - √5) / 2`, whose constant coincides numerically with Moshchevitin's
 (`arXiv:2605.26188v1`, Theorem 1) global lower-bound constant `2 / (3 + √5)` on `ℝ²` (attainment
 within `HasDivergentConvergentRatios` itself is not claimed). -/
-@[open_question, search_keys "uniform Littlewood constant" "2/(3+sqrt(5))" "Moshchevitin 2605.26188" "divergent partial quotients"]
 def UniformLittlewoodGoldenRatioBoundOnDivergentRatios : Prop :=
   ∀ x y : ℝ,
     HasDivergentConvergentRatios x ∨ HasDivergentConvergentRatios y →
@@ -73,7 +70,6 @@ and `1 / 2 ∉ 𝕊_UL`, refuting Schleischitz's Problem 4 suggestion that `𝕊
 `(a₁, b₁) × (a₂, b₂) ⊆ ℝ²`, there exists an injective Cantor embedding
 `f : (ℕ → Bool) → ℝ × ℝ` into `(a₁, b₁) × (a₂, b₂)` on which `L((f ω).1, (f ω).2) = c` and
 `LittlewoodPair (f ω).1 (f ω).2` hold simultaneously. -/
-@[open_question, search_keys "multiplicative Dirichlet spectrum" "Schleischitz 2603.12611" "Problem 4" "Moshchevitin 2605.26188" "uniform Littlewood constant"]
 def MultiplicativeDirichletSpectrumGoldenInterval : Prop :=
   Set.Icc 0 goldenLittlewoodConstant ⊆ multiplicativeDirichletSpectrum ∧
     multiplicativeDirichletSpectrum ⊆ Set.Icc 0 (2 / 5) ∧
@@ -106,7 +102,6 @@ For every `Q ≥ 5` and `(x, y) ∈ ℝ²`, `F_Q(x, y) ≤ (5 / 13) · Q / (⌊Q
 supremum `5 / 13` approached as `Q → 13⁻` at `(1 / 13, 5 / 13)` (verifying
 `F_Q(x, y) < F_{2r - 1} / F_{2r + 1}` for all `1 ≤ r ≤ 3` and `Q ≥ F_{2r - 1}`), yielding
 `L(x, y) ≤ 5 / 13` for all `(x, y) ∈ ℝ²`, `𝕊_UL ⊆ [0, 5 / 13]`, and `2 / 5 ∉ 𝕊_UL`. -/
-@[open_question, search_keys "multiplicative Dirichlet spectrum" "Schleischitz 2603.12611" "Problem 4" "5/13" "Fibonacci staircase"]
 def UniformLittlewoodStep3AndSpectrumBound : Prop :=
   (∀ Q : ℝ, 5 ≤ Q → ∀ x y : ℝ,
     uniformLittlewoodScale Q x y ≤ (5 / 13) * (Q / ((⌊Q⌋₊ : ℝ) + 1)) ∧
@@ -135,7 +130,6 @@ theorem uniformLittlewoodStep3AndSpectrumBound_proved :
 
 /-- **Littlewood's Conjecture (c. 1930)**:
 For every pair of real numbers `(x, y) ∈ ℝ²`, `liminf_{q → ∞} q · ‖q x‖ · ‖q y‖ = 0`. -/
-@[open_question, search_keys "Littlewood conjecture" "multiplicative Diophantine approximation" "Einsiedler Katok Lindenstrauss"]
 def ClassicalLittlewoodConjecture : Prop :=
   LittlewoodStatement
 
@@ -147,7 +141,6 @@ golden-ratio constant `arXiv:2605.26188v1`, Theorem 1):
 full equality reduces to excluding values in `(2 / (3 + √5), 5 / 13]` (with each higher step
 `r ≥ 4` of the odd-Fibonacci staircase `F_{2r - 1} / F_{2r + 1} → (3 - √5) / 2` naturally
 shrinking this remaining gap). -/
-@[open_question, search_keys "multiplicative Dirichlet spectrum" "Schleischitz 2603.12611" "Problem 4" "2/(3+sqrt(5))"]
 def MultiplicativeDirichletSpectrumExactGoldenIntervalConjecture : Prop :=
   multiplicativeDirichletSpectrum = Set.Icc 0 goldenLittlewoodConstant
 
@@ -155,7 +148,6 @@ def MultiplicativeDirichletSpectrumExactGoldenIntervalConjecture : Prop :=
 (project-posed question, motivated by Moshchevitin `arXiv:2605.26188v1`, Theorem 1):
 `L(x, y) ≤ 2 / (3 + √5)` for every `(x, y) ∈ ℝ²` (matching Moshchevitin's global lower bound
 `sup_{(x, y) ∈ ℝ²} L(x, y) ≥ 2 / (3 + √5)`). -/
-@[open_question, search_keys "uniform Littlewood constant supremum" "2/(3+sqrt(5))" "Moshchevitin 2605.26188" "Bandi Fregoli Kleinbock 2504.02258"]
 def UniformLittlewoodGoldenRatioSupremumConjecture : Prop :=
   ∀ x y : ℝ, uniformLittlewoodConstant x y ≤ goldenLittlewoodConstant
 
@@ -165,7 +157,6 @@ For every `r ≥ 1`, every real scale `Q ≥ F_{2r - 1}`, and all `(x, y) ∈ �
 `F_Q(x, y) < F_{2r - 1} / F_{2r + 1}` (settled in this package for `r = 1` on `Q ≥ 1` with bound
 `1 / 2`, for `r = 2` on `Q ≥ 2` with supremum `2 / 5`, and for `r = 3` on `Q ≥ 5` with supremum
 `5 / 13`). -/
-@[open_question, search_keys "uniform Littlewood scale" "Fibonacci staircase" "F_{2r-1}/F_{2r+1}" "Moshchevitin 2605.26188"]
 def UniformLittlewoodFibonacciStaircaseConjecture : Prop :=
   ∀ r : ℕ, 1 ≤ r → ∀ Q : ℝ, (Nat.fib (2 * r - 1) : ℝ) ≤ Q →
     ∀ x y : ℝ,

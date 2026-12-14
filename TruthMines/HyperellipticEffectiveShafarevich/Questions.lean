@@ -1,4 +1,3 @@
-import TruthMines.Frontier
 import TruthMines.HyperellipticEffectiveShafarevich.MonicPolynomialDiscriminantReduction
 
 /-!
@@ -63,7 +62,6 @@ pair of finite place sets `S₀ ⊆ S`, and every monic separable polynomial `f 
 with `∀ i, IsSIntegral S₀ (f.coeff i)` and `IsSUnit S f.discr`, there exists `τ : K` with
 `IsSIntegral S₀ τ` satisfying
 `∀ i : ℕ, h_K((f.comp (X + C τ)).coeff i) ≤ h_K(f.discr) + C * |discr K|^{m_n + ε} * (∏ v ∈ S, N(v))^{m_n - 1 + ε}`. -/
-@[open_question, search_keys "monic polynomial discriminant" "effective discriminant equations" "Gyory" "von Kanel" "S-unit discriminant"]
 def MonicSeparableSUnitDiscriminantTranslationBound : Prop :=
   ∀ (n : ℕ), 3 ≤ n →
     ∀ (d_max : ℕ) (ε : ℝ), 0 < ε →
@@ -105,7 +103,6 @@ independent of `h_K`, `h_S`, `R_K`, and `|S|`) such that for every number field 
 variable change `chg : OddHyperellipticChange K g` such that `chg • W` is depressed
 (`(chg • W).IsDepressed`) and globally `𝓞 K`-integral (`(chg • W).IsGlobalIntegral`) with
 `∀ i : ℕ, h_K(((chg • W).P).coeff i) ≤ C * |discr K|^{m_g + ε} * (∏ v ∈ S, N(v))^{m_g - 1 + ε}`. -/
-@[open_question, search_keys "effective Shafarevich conjecture" "hyperelliptic curves" "von Kanel" "Lockhart discriminant" "all genera"]
 def OddWeierstrassHyperellipticEffectiveShafarevich : Prop :=
   ∀ (g : ℕ), 1 ≤ g →
     ∀ (d_max : ℕ) (ε : ℝ), 0 < ε →
@@ -139,7 +136,6 @@ that for every algebraic number field `K : Type` (`[Field K] [NumberField K]`, `
 and every monic separable polynomial `f : K[X]` of degree `n` with `𝓞_K`-integral coefficients
 (`∀ i, IsSIntegral ∅ (f.coeff i)`), there exists `q : 𝓞 K` such that
 `∀ i : ℕ, absoluteLogHeight ((f.comp (X + C (q : K))).coeff i) ≤ C * (absoluteLogHeight f.discr + Real.log |(NumberField.discr K : ℝ)| + 1)`. -/
-@[open_question, search_keys "Evertse Gyory Conjecture 4.7" "polynomials of given discriminant" "effective reduction theory" "linear abc"]
 def LinearExponentMonicDiscriminantReductionConjecture : Prop :=
   ∀ (n : ℕ), 3 ≤ n →
     ∀ (d_max : ℕ),

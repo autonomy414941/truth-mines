@@ -2,7 +2,6 @@
 Copyright (c) 2026 Truth Mines. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
-import TruthMines.Frontier
 import TruthMines.NonOverlappingCodes.SmallLengthClassifications
 import TruthMines.NonOverlappingCodes.BinaryUpperBounds
 import TruthMines.NonOverlappingCodes.Length10Classifications
@@ -56,8 +55,6 @@ open scoped BigOperators
 for every block length `n ≥ 2`, `blackburnThreshold n` (`= 2` for `2 ≤ n ≤ 4`, and
 `n * (n / 2 - 2) + (n + 1) / 2 + 1` for `n ≥ 5`) is the exact least integer `q_0 ≥ 2` such that
 `maxNonOverlappingCard q n = blackburnBound n q` holds for all `q ≥ q_0`. -/
-@[open_question, search_keys "non-overlapping codes" "cross-bifix-free codes"
-  "Blackburn's conjecture" "Yeow Meng Chee" "2611.28776" "alphabet threshold"]
 def CheeExactBlackburnAlphabetThreshold : Prop :=
   ∀ n : ℕ, 2 ≤ n →
     IsLeast {q0 : ℕ | 2 ≤ q0 ∧ ∀ q : ℕ, q0 ≤ q →
@@ -76,8 +73,6 @@ e.g. `q = 13` at `n = 9` and `q = 14` at `n = 10` are also exceptional), whereas
 `[b(n - 1), min(b(n + 1), (b + 1)(n - 2) - 1)]` (`1 ≤ b ≤ ⌊n/2⌋ - 2`), sandwiching `|ℰ_n|`
 quadratically between `(n - 3) + (⌊n/2⌋ - 2)(⌊n/2⌋ - 1) / 2` and
 `q_0(n) - 2 - ∑_{b=1}^{⌊n/2⌋ - 2} min(2b + 1, n - b - 2)`. -/
-@[open_question, search_keys "non-overlapping codes" "cross-bifix-free codes"
-  "Blackburn's conjecture" "Yeow Meng Chee" "2611.28776" "Open Problem 2" "exceptional alphabets"]
 def CheeSubThresholdMultiBandDichotomy : Prop :=
   (∀ n q : ℕ, 5 ≤ n → 2 ≤ q → q ≤ n - 2 →
     blackburnBound n q < maxNonOverlappingCard q n) ∧
@@ -105,8 +100,6 @@ theorem cheeSubThresholdMultiBandDichotomy_proved :
 /-- **Complete All-Alphabet Classifications of `S_7(q)` and `S_8(q)` (Chee Open Problem 2 at
 `n = 7, 8`)**: exact values `S_7(q) = exactMaxCard7 q` and `S_8(q) = exactMaxCard8 q` for all
 `q ≥ 2`, and exact characterization of all exceptional alphabets where `S_n(q) > B_n(q)`. -/
-@[open_question, search_keys "non-overlapping codes" "cross-bifix-free codes"
-  "Blackburn's conjecture" "2611.28776" "S_7(q)" "S_8(q)"]
 def CheeLength7And8AllAlphabetClassification : Prop :=
   (∀ q : ℕ, 2 ≤ q →
     maxNonOverlappingCard q 7 = exactMaxCard7 q ∧
@@ -127,8 +120,6 @@ theorem cheeLength7And8AllAlphabetClassification_proved :
 every `q ≥ 2`, and complete characterization of the multi-band exceptional alphabet sets
 `ℰ_9 = {2, 3, 4, 5, 6, 7, 13, 14, 15, 23}` and
 `ℰ_{10} = {2, 3, 4, 5, 6, 7, 8, 14, 15, 16, 17, 25, 26, 35}`. -/
-@[open_question, search_keys "non-overlapping codes" "cross-bifix-free codes"
-  "Blackburn's conjecture" "2611.28776" "S_9(q)" "S_10(q)" "exceptional alphabets"]
 def CheeLength9And10AllAlphabetClassification : Prop :=
   (∀ q : ℕ, 2 ≤ q →
     maxNonOverlappingCard q 9 = exactMaxCard9 q ∧
@@ -151,8 +142,6 @@ theorem cheeLength9And10AllAlphabetClassification_proved :
 /-- **Six Improved Binary Non-Overlapping Code Upper Bounds (`30 ≤ n ≤ 35`)**:
 `S_{30}(2) ≤ 10,887,222`, `S_{31}(2) ≤ 21,060,859`, `S_{32}(2) ≤ 40,785,147`,
 `S_{33}(2) ≤ 79,061,627`, `S_{34}(2) ≤ 153,405,402`, and `S_{35}(2) ≤ 297,921,980`. -/
-@[open_question, search_keys "binary non-overlapping codes" "cross-bifix-free codes"
-  "Simon R. Blackburn" "2611.21913" "OEIS A265326" "10887222"]
 def BinaryNonOverlappingLength30To35UpperBounds : Prop :=
   maxNonOverlappingCard 2 30 ≤ 10887222 ∧
   maxNonOverlappingCard 2 31 ≤ 21060859 ∧
@@ -175,8 +164,6 @@ theorem binaryNonOverlappingLength30To35UpperBounds_proved :
 `lim_{n → ∞} |ℰ_n| / n^2 = 1 / 6` (`tendsto_exceptionalAlphabets_density`), via wide multi-word
 level-2 shift exceptional bands (`MultiWordShiftLowerBound.lean`) and extended sub-threshold
 Blackburn plateaus (`ExceptionalDensity.lean`). -/
-@[open_question, search_keys "non-overlapping codes" "Blackburn's conjecture"
-  "Yeow Meng Chee" "2611.28776" "Open Problem 2" "exceptional alphabet density"]
 def CheeExceptionalAlphabetDensityQuestion : Prop :=
   ∃ c : ℝ,
     Filter.Tendsto
@@ -191,16 +178,12 @@ theorem cheeExceptionalAlphabetDensityQuestion_proved :
 Stanovnik, Moškon, and Mraz (2024) determined `S_n(2)` exactly for all `n ≤ 29` and constructed
 a length-`30` binary non-overlapping code of size `7,555,935` (`7,555,935 ≤ S_{30}(2) ≤ 10,887,222`).
 Whether `S_{30}(2) = 7,555,935` holds remains open. -/
-@[open_question, search_keys "binary non-overlapping codes" "cross-bifix-free codes"
-  "Stanovnik" "OEIS A265326" "7555935"]
 def BinaryNonOverlapping30ExactQuestion : Prop :=
   maxNonOverlappingCard 2 30 = 7555935
 
 /-- **Existence of the Scaled Asymptotic Density of Binary Non-Overlapping Codes**
 (Blackburn, `arXiv:2611.21913`): whether `lim_{n → ∞} n · 2^{-n} · S_n(2)` converges to a
 definite real constant `c`. -/
-@[open_question, search_keys "binary non-overlapping codes" "cross-bifix-free codes"
-  "Simon R. Blackburn" "2611.21913" "asymptotic constant"]
 def BinaryNonOverlappingScaledLimitQuestion : Prop :=
   ∃ c : ℝ, Filter.Tendsto
     (fun n : ℕ => (n : ℝ) * (maxNonOverlappingCard 2 n : ℝ) / (2 : ℝ) ^ n)

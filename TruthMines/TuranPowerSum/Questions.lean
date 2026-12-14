@@ -1,4 +1,3 @@
-import TruthMines.Frontier
 import TruthMines.TuranPowerSum.MainTheorem
 
 /-!
@@ -18,7 +17,6 @@ namespace TruthMines.TuranPowerSum
 (Erdős Problem #519; `teorth/optimizationproblems` Constant `42a`):
 `101 / 200 ≤ C_42 ≤ 1`, where `C_42 = limsup_{n → ∞} R_n` and
 `R_n = inf_{max_i ‖z_i‖ = 1} max_{1 ≤ k ≤ n} ‖∑_{i=0}^{n-1} z_i^k‖`. -/
-@[open_question, search_keys "Turan power sum" "Erdos Problem 519" "constant 42a" "C_42" "101/200" "Biro"]
 def TuranC42LowerBound101Div200 : Prop :=
   (101 / 200 : ℝ) ≤ turanC42 ∧ turanC42 ≤ 1
 
@@ -29,7 +27,6 @@ theorem turanC42LowerBound101Div200_proved : TuranC42LowerBound101Div200 :=
 (Turán's First Main Problem, 1953/1984):
 for every `n ≥ 1`, `101 / 200 ≤ R_n ≤ 1`, and every complex tuple `z : Fin n → ℂ` normalized by
 `max_i ‖z_i‖ = 1` satisfies `101 / 200 < max_{1 ≤ k ≤ n} ‖∑_{i=0}^{n-1} z_i^k‖`. -/
-@[open_question, search_keys "Turan first main problem" "pure power sum" "R_n" "Erdos 519" "101/200"]
 def TuranUniformMinimaxLowerBound101Div200 : Prop :=
   ∀ (n : ℕ) (hn : 1 ≤ n),
     (101 / 200 : ℝ) ≤ turanR n hn ∧
@@ -43,7 +40,6 @@ theorem turanUniformMinimaxLowerBound101Div200_proved :
 /-- **Open Frontier Threshold on Turán's Pure Power-Sum Constant (`C_42 ≥ 51 / 100 = 0.51`)**:
 Does Turán's asymptotic pure power-sum constant satisfy `51 / 100 ≤ C_42` (narrowing the gap toward
 the candidate asymptotic upper bound `0.6863607438`)? -/
-@[open_question, search_keys "Turan power sum" "Erdos Problem 519" "constant 42a" "C_42" "51/100"]
 def TuranC42OpenThreshold51Div100 : Prop :=
   (51 / 100 : ℝ) ≤ turanC42
 

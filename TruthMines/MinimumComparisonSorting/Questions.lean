@@ -1,4 +1,3 @@
-import TruthMines.Frontier
 import TruthMines.MinimumComparisonSorting.RefractoryBoundaryPenetration
 
 /-!
@@ -21,7 +20,6 @@ namespace TruthMines.MinimumComparisonSorting
 $S(89) \le 456 < 457 = F(89)$, penetrating the $k = 6$ refractory island $[79, 89]$ around
 $u_6 = 85$ below Schulte Mönting's (1981) and Bui & Thanh's (1985) sort-then-merge threshold
 $u_6 + 5 = 90$. -/
-@[open_question, search_keys "minimum-comparison sorting" "OEIS A036604" "Ford-Johnson" "S(89)" "refractory island"]
 def RefractoryIslandPenetrationAt89 : Prop :=
   minSortingComparisons 89 ≤ 456 ∧
   minSortingComparisons 89 + 1 ≤ fordJohnsonComparisons 89
@@ -36,7 +34,6 @@ unordered 4-element batch insertion proves
 $S(\lfloor 2^{r + 7} / 3 \rfloor + 4) + 1 \le F(\lfloor 2^{r + 7} / 3 \rfloor + 4)$,
 shrinking the upper refractory boundary above $u_k = \lfloor 4 \cdot 2^k / 3 \rfloor$ from
 Schulte Mönting's (1981) sort-then-merge threshold $u_k + 5$ down to $u_k + 4$. -/
-@[open_question, search_keys "Ford-Johnson" "minimum-comparison sorting" "OEIS A036604" "stride dilation" "refractory boundary"]
 def RefractoryUpperEndpointPenetration : Prop :=
   ∀ r : ℕ, 1 ≤ r →
     minSortingComparisons (2 ^ (r + 7) / 3 + 4) + 1 ≤
@@ -51,14 +48,12 @@ theorem refractoryUpperEndpointPenetration_proved :
 /-- **Smallest Open Value $S(23)$**:
 Does sorting $23$ distinct elements require only $\lceil \log_2(23!) \rceil = 75$ worst-case
 comparisons, or is $S(23) = F(23) = 76$? -/
-@[open_question, search_keys "minimum-comparison sorting" "OEIS A036604" "S(23) = 75" "S(23) = 76"]
 def MinSortingComparisons23Eq75 : Prop :=
   minSortingComparisons 23 = 75
 
 /-- **Optimality of Ford–Johnson Below $n = 26$**:
 Does Ford–Johnson merge-insertion achieve the exact worst-case minimum comparison count
 $S(n) = F(n)$ for every $n \le 25$ (i.e. $S(23) = 76$, $S(24) = 81$, $S(25) = 86$)? -/
-@[open_question, search_keys "Ford-Johnson" "minimum-comparison sorting" "OEIS A036604" "S(24)" "S(25)"]
 def FordJohnsonOptimalBelow26 : Prop :=
   ∀ n : ℕ, n ≤ 25 → minSortingComparisons n = fordJohnsonComparisons n
 
@@ -66,7 +61,6 @@ def FordJohnsonOptimalBelow26 : Prop :=
 Since $\lceil \log_2(26!) \rceil = 89$ and Sager (2026) established $S(26) \le 90 < F(26) = 91$,
 is the exact optimal comparison count $S(26) = 90$, or can $26$ elements be sorted in $89$
 comparisons? -/
-@[open_question, search_keys "minimum-comparison sorting" "OEIS A036604" "S(26) = 90" "S(26) = 89"]
 def MinSortingComparisons26Eq90 : Prop :=
   minSortingComparisons 26 = 90
 

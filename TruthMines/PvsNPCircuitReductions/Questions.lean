@@ -1,4 +1,3 @@
-import TruthMines.Frontier
 import TruthMines.PvsNPCircuitReductions.ParameterSpaceGateElimination
 
 /-!
@@ -42,7 +41,6 @@ Does there exist a non-uniform polynomial-size verifier circuit family
 (with witness length and verifier gate count bounded by polynomials in `n`) whose existential
 witness language `x ↦ (∃ y, (V n).eval (appendZModVec x y) = 1)` cannot be computed by any
 polynomial-size family of unrestricted `FullBinaryCircuit n` circuits? -/
-@[open_question, search_keys "P vs NP circuit lower bounds" "NP/poly not in P/poly" "superpolynomial Boolean circuit lower bound" "Karp-Lipton non-uniform verifier"]
 def NonUniformSuperpolynomialCircuitSeparationQuestion : Prop :=
   ∃ (witLen : ℕ → ℕ) (V : (n : ℕ) → FullBinaryCircuit (n + witLen n))
     (cWit dWit cVer dVer : ℕ),
@@ -58,7 +56,6 @@ def NonUniformSuperpolynomialCircuitSeparationQuestion : Prop :=
 Does there exist an absolute constant `cDim : ℕ` such that for every `d + 1 ≤ n` and every
 dimension-`d` affine disperser `f : (Fin n → ZMod 2) → ZMod 2`, every unrestricted
 `C : FullBinaryCircuit n` over `B₂` computing `f` satisfies `5 * n ≤ C.numGates + cDim * d`? -/
-@[open_question, search_keys "5n circuit lower bound affine disperser" "An Explicit 4n - O(log(n)) Size Lower Bound against General Boolean Circuits" "ECCC TR26-260" "general Boolean circuit size lower bound B2"]
 def FiveInputsGeneralCircuitLowerBoundForAffineDispersersQuestion : Prop :=
   ∃ cDim : ℕ, ∀ (n d : ℕ), d + 1 ≤ n →
     ∀ (C : FullBinaryCircuit n) (f : (Fin n → ZMod 2) → ZMod 2),
@@ -76,7 +73,6 @@ every unrestricted `C : FullBinaryCircuit n` over `B₂` computing `f`,
 (improving Mishra–Santhanam `ECCC TR26-260` Rev 1 Theorem 4.1's `4n - 10d` bound by `+ d + 5`
 gates via the Third-Gate Elimination Dichotomy and tightened integer potential `W = s + 3q + 5I`,
 and expanding the non-trivial lower-bound regime from `d < (2/5) n` to `d < (4/9) n`). -/
-@[open_question, search_keys "An Explicit 4n - O(log(n)) Size Lower Bound against General Boolean Circuits" "ECCC TR26-260" "Mishra Santhanam affine disperser 4n - 10d" "4n - 9d Boolean circuit lower bound"]
 def FourInputsMinusNineDimGeneralCircuitLowerBoundForAffineDispersers : Prop :=
   ∀ (n d : ℕ), d + 1 ≤ n →
     ∀ (C : FullBinaryCircuit n) (f : (Fin n → ZMod 2) → ZMod 2),

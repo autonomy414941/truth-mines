@@ -1,4 +1,3 @@
-import TruthMines.Frontier
 import TruthMines.BiTwistedConjugacyUpperBound.Main
 
 /-!
@@ -43,7 +42,6 @@ characterizing attainment of the upper bound in Proposition 3.9
 3. Whenever a finite non-abelian group `G` attains this bound via some pair `(φ, ψ)`, it attains
    the bound via a single cyclic-image endomorphism `(θ, θ)`.
 4. No nontrivial finite abelian group attains `p * q * R(φ, ψ) = (p + q - 1) * |G|`. -/
-@[open_question, search_keys "2603.01679" "Senden" "Tertooy" "bi-twisted conjugacy" "Reidemeister"]
 def BiTwistedConjugacyUpperBoundClassification : Prop :=
   (∀ (G : Type) [Group G] [Fintype G], ¬ IsMulCommutative G →
     ((∃ φ ψ : G →* G,

@@ -1,4 +1,3 @@
-import TruthMines.Frontier
 import TruthMines.BinaryCodeRateBounds.HornChannelRealification
 import TruthMines.BinaryCodeRateBounds.HermitianPairTransfer
 import TruthMines.BinaryCodeRateBounds.MovingSubspaceFiniteBounds
@@ -405,7 +404,6 @@ theorem complexHornChannel_rank_three_one_fifth_lt_record :
 In Barg's moving-subspace projection framework on `{±1}ⁿ`, the upward and downward shell transition
 weights satisfy `p_{i, i+1} + p_{i, i-1} = 1` if and only if the harmonic degree is `k = 0`, and
 are strictly sub-stochastic (`p_{i, i+1} + p_{i, i-1} < 1`) at every shell whenever `1 ≤ k ≤ n`. -/
-@[open_question, search_keys "moving subspace projection bound binary codes" "Barg 2026 MRRW tridiagonal substochastic" "harmonic degree k moving subspace"]
 def MovingSubspaceHarmonicSubstochasticDichotomy : Prop :=
   ∀ n k i : ℕ, 0 < n → k ≤ n → i ≤ n →
     ((movingTransitionUp n k i + movingTransitionDown n k i = 1 ↔ k = 0) ∧
@@ -423,7 +421,6 @@ For every finite dimension `m` and every real square-root pair `(A, B)` on `Fin 
 `tr(A² + B²) = 1` and commuting reflexive pseudoinverses `(Ainv, Binv)`, the `2m`-dimensional
 block cq channel `(blockChannelZero A B, blockChannelOne A B)` is output-symmetric under
 `diag(I, -I)` and satisfies `tr(σ_zero M_invSq σ_one M_invSq) = (1 - 2 tr(A B)) / 2`. -/
-@[open_question, search_keys "binary code rate bounds classical-quantum channels" "Horn-channel hierarchy pretty good measurement" "output-symmetric four-dimensional cq channel honeycomb"]
 def BlockIsometricHornToCqChannelEmbedding : Prop :=
   ∀ (m : ℕ) (A B Ainv Binv : Matrix (Fin m) (Fin m) ℝ),
     Matrix.trace (A * A) + Matrix.trace (B * B) = 1 →
@@ -446,7 +443,6 @@ Across every finite dimension `m ≥ 1`, every commuting positive-semidefinite H
 `Fin m` with `Γ_ch ≥ 1 - 2 δ` (`0 < δ < 1 / 2`) satisfies `Φ_ch ≥ firstMrrwRate δ`, proving that
 non-commutativity (`K L ≠ L K`) is strictly necessary to improve upon the first MRRW bound at any
 level of the infinite Horn–channel hierarchy. -/
-@[open_question, search_keys "Horn-channel hierarchy commuting barrier" "MRRW first bound commuting operators" "Gay Jeronimo Liu honeycomb hierarchy"]
 def CommutingHornChannelFirstMrrwBarrier : Prop :=
   ∀ (m : ℕ) (a b : Fin m → ℝ) (δ : ℝ),
     (∀ i : Fin m, 0 ≤ a i) → (∀ i : Fin m, 0 ≤ b i) →
@@ -466,7 +462,6 @@ theorem commutingHornChannelFirstMrrwBarrier_proved :
 Across every finite dimension `m ≥ 1`, every commuting binary-input cq channel on `Fin m` with PGM
 bit-error rate at most `δ ∈ (0, 1 / 2)` has uniform-prior Holevo capacity at least
 `eliasBassalygoRate δ = 1 - H(J(δ))`. -/
-@[open_question, search_keys "pretty good criterion classical channel barrier" "Elias-Bassalygo bound pretty good measurement" "Alrabiah Guruswami cq channel optimization"]
 def ClassicalCommutingCqEliasBassalygoBarrier : Prop :=
   ∀ (m : ℕ) (a b : Fin m → ℝ) (δ : ℝ),
     (∀ i : Fin m, 0 ≤ a i) → (∀ i : Fin m, 0 ≤ b i) →
@@ -489,7 +484,6 @@ global minimizer `(A*, B*) ∈ closedHornFeasible r δ` is strictly positive def
 (`A*.PosDef ∧ B*.PosDef`), and the real Horn–channel rate-bound sequence
 `r ↦ κ_{ch, ℝ}^{[r]}(δ)` (`hornChannelExponent r δ`) is unconditionally strictly decreasing
 (`StrictAnti`), strictly separating `κ_{ch, ℝ}^{[2]}(δ) < κ_{ch, ℝ}^{[1]}(δ) < κ_{ch, ℝ}^{[0]}(δ) = firstMrrwRate δ`. -/
-@[open_question, search_keys "real orthogonal Horn-channel hierarchy strict decrease" "O(m) subfamily Horn channel positive definite minimizer" "strictly decreasing real Horn channel rate bounds MRRW"]
 def UnconditionalInfiniteStrictRealHornChannelHierarchy : Prop :=
   ∀ δ : ℝ, 0 < δ → δ < (1 : ℝ) / (2 : ℝ) →
     (∀ (r : ℕ) (A B : Matrix (Fin (r + 1)) (Fin (r + 1)) ℝ),
@@ -511,7 +505,6 @@ rank-three Horn–channel rate bounds satisfy the exact rational certificate
 `κ_{ch, ℂ}^{[2]}(1 / 5) ≤ κ_{ch, ℝ}^{[2]}(1 / 5) < 11469 / 25000 = 0.45876`, strictly improving
 upon MRRW-1 (`0.468995594`), MRRW-2 (`0.461359604`), Alrabiah–Guruswami 2MQC (`0.459676098`), and
 Gay–Jeronimo–Liu's first honeycomb bound `κ_HC(1 / 5)` (`0.458906624`). -/
-@[open_question, search_keys "certified rank-three Horn-channel rate bound delta one fifth" "kappa_ch rank 3 honeycomb binary code rate bound" "rational certificate improving MRRW2 and honeycomb bound"]
 def CertifiedRankThreeHornChannelRecordOneFifth : Prop :=
   complexHornChannelExponent 2 ((1 : ℝ) / (5 : ℝ)) ≤
       hornChannelExponent 2 ((1 : ℝ) / (5 : ℝ)) ∧
@@ -531,7 +524,6 @@ theorem certifiedRankThreeHornChannelRecordOneFifth_proved :
 Over the full complex Hermitian family `𝓚_{r+1} ⊂ Herm_{r+1}(ℂ)²`, is the complex Horn–channel
 rate-bound sequence `r ↦ κ_{ch, ℂ}^{[r]}(δ)` strictly decreasing (`StrictAnti`) for every
 `δ ∈ (0, 1 / 2)`? -/
-@[open_question, search_keys "Gay Jeronimo Liu Proposition 8.6" "complex Hermitian Horn-channel hierarchy strict decrease" "arXiv:2608.20287 Section 8"]
 def ComplexHornChannelStrictHierarchyConjecture : Prop :=
   ∀ δ : ℝ, 0 < δ → δ < (1 : ℝ) / (2 : ℝ) →
     StrictAnti (fun r : ℕ => complexHornChannelExponent r δ)
@@ -559,7 +551,6 @@ theorem complexHornChannelStrictHierarchyConjecture_iff :
 /-- **Asymptotic Binary Gilbert–Varshamov Rate Conjecture**:
 Does every asymptotic family of binary codes of relative minimum distance `δ ∈ (0, 1 / 2)` have
 rate bounded above by the Gilbert–Varshamov curve `1 - H(δ)`? -/
-@[open_question, search_keys "asymptotic Gilbert-Varshamov conjecture binary codes" "R_2(delta) = 1 - H_2(delta)" "GV vs MRRW gap binary error-correcting codes"]
 def AsymptoticBinaryGilbertVarshamovConjecture : Prop :=
   ∀ δ : ℝ, 0 < δ → δ < (1 : ℝ) / (2 : ℝ) →
     ∀ ε : ℝ, 0 < ε →

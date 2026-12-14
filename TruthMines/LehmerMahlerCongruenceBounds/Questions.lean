@@ -1,4 +1,3 @@
-import TruthMines.Frontier
 import TruthMines.LehmerMahlerCongruenceBounds.MahlerMeasureAndResultantDivisibility
 import TruthMines.LehmerMahlerCongruenceBounds.WeightedCyclotomicCofactors
 import TruthMines.LehmerMahlerCongruenceBounds.SingleClass2AndEvenModuli
@@ -61,7 +60,6 @@ namespace TruthMines.LehmerMahlerCongruenceBounds
 to `(3/2)^d ≤ M(P)^(d + 3)` (`M(P)^3 ≥ 9/4` for `d ≥ 6`, `M(P)^7 ≥ 81/16` for `d ≥ 4`, and
 `M(P)^5 ≥ 9/4` for all even `d ≥ 2`), paired with the independent-phase unmultiplied quadratic-lift
 triangle barrier `≥ 5`. -/
-@[open_question, search_keys "2610.33631" "Jha" "Thangadurai" "Lehmer's problem" "Mahler measure" "976/975"]
 def JhaThangaduraiCase5_4_2SharpeningTheorem : Prop :=
   (∀ P : ℤ[X], InAlternatingResidueClass 5 4 2 P → Even P.natDegree →
     ((3 : ℝ) / 2) ^ P.natDegree ≤ (intMahlerMeasure P) ^ (P.natDegree + 3) ∧
@@ -86,7 +84,6 @@ theorem jhaThangaduraiCase5_4_2SharpeningTheorem_proved :
 
 /-- Constructive Bilu-free Mahler measure lower bounds across four infinite two-class alternating
 congruence families `(m - 1, 2)`, `(1, 2)`, `(0, 2)`, and `(m - 1, 1)` for all moduli `m ≥ 1`. -/
-@[open_question, search_keys "2610.33631" "two residue classes" "Mahler measure" "Bilu equidistribution" "cyclotomic"]
 def ConstructiveAlternatingTwoClassInfiniteFamiliesTheorem : Prop :=
   ∀ (m : ℕ), 1 ≤ m → ∀ (P : ℤ[X]), Even P.natDegree →
     (InAlternatingResidueClass (m : ℤ) ((m : ℤ) - 1) 2 P →
@@ -110,7 +107,6 @@ theorem constructiveAlternatingTwoClassInfiniteFamiliesTheorem_proved :
 (`(49/24)^(2/5) ≤ M(P)` at `m = 7, r ∈ {3, 6}` and `(9/4)^(2/5) ≤ M(P)` at `m = 9, r = 8`),
 together with the independent-phase coprime single linear-lift sign-torus barrier `≥ m` across
 `3 ≤ m ≤ 6`. -/
-@[open_question, search_keys "2610.33631" "Borwein Dobrowolski Mossinghoff" "paired resultant" "modulus 7" "Lehmer"]
 def OddPairedMod7And9MahlerBoundsTheorem : Prop :=
   (∀ P : ℤ[X], InSingleResidueClass 7 3 P → ((49 : ℝ) / 24) ^ ((2 : ℝ) / 5) ≤ intMahlerMeasure P) ∧
   (∀ P : ℤ[X], InSingleResidueClass 7 6 P → ((49 : ℝ) / 24) ^ ((2 : ℝ) / 5) ≤ intMahlerMeasure P) ∧
@@ -131,7 +127,6 @@ theorem oddPairedMod7And9MahlerBoundsTheorem_proved :
 /-- Weighted cyclotomic sharpening `((m + 1) / 4)^(4 / 5) ≤ M(P)` (`m ≥ 4`) and even-modulus
 doubling bound `q^(4 / 9) ≤ M(P)` (`m = 2q ≥ 4`) for `r = 2`, together with Kronecker's strict
 gap `1 < M(P)`. -/
-@[open_question, search_keys "2610.33631" "Polynomial.mahlerMeasure" "Polynomial.resultant" "r = 2" "even modulus"]
 def SingleClass2WeightedAndEvenModulusSharpeningTheorem : Prop :=
   (∀ P : ℤ[X], IsLehmerCandidate P → 1 < intMahlerMeasure P) ∧
   (∀ (m : ℕ) (P : ℤ[X]), 4 ≤ m → InSingleResidueClass (m : ℤ) 2 P →
@@ -155,17 +150,14 @@ noncomputable def lehmerDegree10Poly : ℤ[X] :=
 /-- **Lehmer's Unrestricted Mahler Measure Gap Conjecture (1933)**:
 There exists an absolute constant `c > 1` such that `intMahlerMeasure P ≥ c` for every monic
 reciprocal irreducible non-cyclotomic polynomial `P ∈ ℤ[X]` of degree at least `2`. -/
-@[open_question, search_keys "Lehmer's problem" "Lehmer's conjecture" "Mahler measure" "1.17628"]
 def LehmerUnrestrictedMahlerMeasureGapConjecture : Prop :=
   ∃ c : ℝ, 1 < c ∧ ∀ P : ℤ[X], IsLehmerCandidate P → c ≤ intMahlerMeasure P
 
 /-- **Strong Lehmer Extremality Question (`M(P) ≥ M(L_10)`)**:
 Whether Lehmer's degree-10 Salem polynomial achieves the global minimum Mahler measure among all
 monic reciprocal irreducible non-cyclotomic integer polynomials of degree at least `2`. -/
-@[open_question, search_keys "Lehmer's polynomial" "1.1762808" "Salem number" "Mahler measure minimum"]
 def StrongLehmerDegree10MinimalityConjecture : Prop :=
   ∀ P : ℤ[X], IsLehmerCandidate P → intMahlerMeasure lehmerDegree10Poly ≤ intMahlerMeasure P
 
-#frontier
 
 end TruthMines.LehmerMahlerCongruenceBounds

@@ -1,4 +1,3 @@
-import TruthMines.Frontier
 import TruthMines.PolyaEigenvalueConjecture.ConvexNeumannRatioAndCountingBounds
 
 /-!
@@ -19,7 +18,6 @@ namespace TruthMines.PolyaEigenvalueConjecture
 Every model `D : ConvexNeumannDomain d` satisfies both
 `(π / (16 j_d))² (k / l)^{2 / d} μ_l ≤ μ_k ≤ (8 j_d / π)² (k / l)² μ_l` and
 `μ_{l + ⌈l / 2⌉} ≤ (8 j_d / π)² μ_l`. -/
-@[open_question, search_keys "Polya eigenvalue conjecture" "convex Neumann eigenvalue ratios" "(8 j_d / pi)^2" "Funano ratio bound" "Nearest-Neighbor Forest"]
 def SharpenedConvexNeumannRatioBounds : Prop :=
   ∀ {d : ℕ} (D : ConvexNeumannDomain d),
     (∀ {l : ℕ}, 2 ≤ l →
@@ -40,7 +38,6 @@ theorem sharpenedConvexNeumannRatioBounds_proved : SharpenedConvexNeumannRatioBo
 Every model `D : ConvexNeumannDomain d` satisfies the multi-scale
 Neumann counting bound with factor `forestNeumannCountingFactor d j_d`, strictly exceeding both
 Kröger's `2 / (d + 2)` and the single-cut `(1 - u_d / 2)⁻¹ (2 / (d + 2))` bound across all `d ≥ 2`. -/
-@[open_question, search_keys "Neumann counting function" "Kroger bound 2/(d+2)" "2 zeta(3) - pi^2/3 + 1" "convex domain eigenvalues" "Polya Neumann bound"]
 def MultiScaleConvexNeumannCountingBound : Prop :=
   ∀ {d : ℕ} (D : ConvexNeumannDomain d),
     SatisfiesNeumannPolyaScaled D.spec (forestNeumannCountingFactor d D.besselZero) ∧
@@ -55,7 +52,6 @@ theorem multiScaleConvexNeumannCountingBound_proved : MultiScaleConvexNeumannCou
 In dimension `d = 3` (`Complex.besselJ (1 / 2) π = 0`, `j_3 = π`), the verified multi-scale
 convex Neumann counting constant strictly exceeds `141 / 350` (`0.402857...`), improving `576 / 1435`
 (`0.401393...`) and Kröger's `2 / 5 = 0.4`. -/
-@[open_question, search_keys "3D convex Neumann counting constant" "141/350" "576/1435" "Kroger 2/5" "besselJ 1/2 pi"]
 def ThreeDimConvexNeumannCountingRecord : Prop :=
   Complex.besselJ (1 / 2 : ℂ) (Real.pi : ℂ) = 0 ∧
   (141 : ℝ) / 350 < forestNeumannCountingFactor 3 Real.pi ∧
@@ -71,7 +67,6 @@ theorem threeDimConvexNeumannCountingRecord_proved : ThreeDimConvexNeumannCounti
 /-- **Pólya's Neumann Eigenvalue Conjecture for Convex Domains (`∀ d ≥ 2`)**:
 Does every model `D : ConvexNeumannDomain d` satisfy
 `N⁻(λ) ≥ C_W(d) |Ω| λ^{d / 2}` for all `λ > 0` (`α = 1`)? -/
-@[open_question, search_keys "Polya Neumann eigenvalue conjecture" "convex domains" "Weyl constant" "strictCountingFn"]
 def ConvexNeumannPolyaConjecture : Prop :=
   ∀ {d : ℕ} (D : ConvexNeumannDomain d), SatisfiesNeumannPolya D.spec
 
@@ -79,7 +74,6 @@ def ConvexNeumannPolyaConjecture : Prop :=
 Does there exist an absolute dimension-independent constant `C > 0` such that every
 model `D : ConvexNeumannDomain d` (`d ≥ 2`) and every `l ≥ 2` satisfies
 `μ_{l + 1} ≤ C μ_l` (`D.spec.eig l ≤ C * D.spec.eig (l - 1)`)? -/
-@[open_question, search_keys "Funano conjecture" "dimension-free eigenvalue ratio" "mu_{k+1}/mu_k" "convex Neumann Laplacian"]
 def FunanoDimensionFreeNeumannRatioConjecture : Prop :=
   ∃ C : ℝ, 0 < C ∧ ∀ {d : ℕ} (D : ConvexNeumannDomain d) {l : ℕ}, 2 ≤ l →
     D.spec.eig l ≤ C * D.spec.eig (l - 1)
@@ -87,7 +81,6 @@ def FunanoDimensionFreeNeumannRatioConjecture : Prop :=
 /-- **Sharp Convex Neumann Index-Doubling Constant Conjecture (`C = 9` Needle Lower Bound)**:
 Does every model `D : ConvexNeumannDomain d` (`d ≥ 2`) satisfy
 `μ_{2 l} ≤ 9 μ_l` for all `l ≥ 2` (attained in the thin-box limit at `l = 2`)? -/
-@[open_question, search_keys "convex Neumann doubling constant" "mu_{2l}/mu_l <= 9" "thin box needle" "Neumann eigenvalue growth"]
 def SharpConvexNeumannDoublingConjecture : Prop :=
   ∀ {d : ℕ} (D : ConvexNeumannDomain d) {l : ℕ}, 2 ≤ l →
     D.spec.eig (2 * l - 1) ≤ 9 * D.spec.eig (l - 1)

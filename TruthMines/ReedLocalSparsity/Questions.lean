@@ -2,15 +2,14 @@
 Copyright (c) 2026 Truth Mines contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
-import TruthMines.Frontier
 import TruthMines.ReedLocalSparsity.IteratedNibble
 
 /-!
 # Named Questions and Open Frontier for Locally Sparse Graph Coloring
 
-This module registers our formally proved quadratic small-sparsity advance on the chromatic
+This module records our formally proved quadratic small-sparsity advance on the chromatic
 number of locally `σ`-sparse graphs together with the central open second-order coefficient
-question using `@[open_question]`:
+question:
 
 - **Settled advance**:
   - `LocalSparsityQuadraticSecondOrder` (`localSparsityQuadraticSecondOrder_proved`): improves
@@ -44,9 +43,6 @@ every `σ ∈ [0, 1]` and every finite simple graph `G` with `Δ₀ ≤ Δ(G)`:
    `IsLocallySparse G σ`), `χ(G) ≤ ⌈(1 - σ / 2 + (1 / 3) * σ² + ι) * Δ(G)⌉`; and
 2. under `IsLocallySparse G σ` with `σ ≤ 1 / 2`,
    `χ(G) ≤ ⌈(1 - σ / 2 + (431 / 1512) * σ² + (1 / 24) * σ³ + ι) * Δ(G)⌉`. -/
-@[open_question, search_keys "locally sparse graphs chromatic number"
-  "quadratic second-order error" "Hurley de Joannis de Verclos Kang"
-  "Ahlswede Katona priority sampling"]
 def LocalSparsityQuadraticSecondOrder : Prop :=
   ∀ ι : ℝ, 0 < ι →
     ∃ Δ₀ : ℕ, ∀ (n : ℕ) (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (σ : ℝ),
@@ -77,8 +73,6 @@ i.e., whether for every `ι > 0` there exists `σ₀ > 0` such that for every `�
 there exists `Δ₀ : ℕ` (depending on `ι` and `σ`, excluding `σ = 0` where `K_{Δ+1}` has
 `χ = Δ + 1`) for which every `σ`-locally sparse graph `G` with `Δ₀ ≤ Δ(G)` satisfies
 `χ(G) ≤ ⌈(1 - σ / 2 + (1 / 8 + ι) * σ²) * Δ(G)⌉`. -/
-@[open_question, search_keys "locally sparse graphs second order"
-  "1 - sigma/2 + sigma^2/8" "small local sparsity chromatic number"]
 def LocalSparsityOneEighthQuadraticCoefficient : Prop :=
   ∀ ι : ℝ, 0 < ι →
     ∃ σ₀ : ℝ, 0 < σ₀ ∧
