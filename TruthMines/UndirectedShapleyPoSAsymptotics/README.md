@@ -37,7 +37,7 @@ Nash equilibrium (reachable or unreachable from $F^\star$) has social cost $\ome
 ## Machine-Checked Structural Results (Work in Progress toward Asymptotic Resolution)
 
 Building directly on `TruthMines.ShapleyNetworkDesignPoS.Defs` with zero model duplication, zero
-`sorry`, and zero `native_decide`, this package establishes twenty-five general structural modules:
+`sorry`, and zero `native_decide`, this package establishes twenty-six general structural modules:
 
 1. **`OptPruning.lean` — Payment Conservation and `OPT`-Cutoff Subgame Equilibrium Lifting**:
    * `sum_playerCost_eq_socialCost`: Exact Shapley payment conservation
@@ -467,15 +467,36 @@ Building directly on `TruthMines.ShapleyNetworkDesignPoS.Defs` with zero model d
       unconditional bound `priceOfStability ≤ 355983080163880 + 10 * C_wrap + 30720 * M₀ * multiScaleChargingConst`
       to `n ≥ 129` on `E_core128`.
 
+26. **`MaximalRootAntichainAndScheduledTrajectory.lean` — Maximal-Arborescence-Root Antichain Partition, Quantifier-Free Concrete Two-Wing Absorption & Complete Finite Scheduled Equilibrium Trajectory**:
+    * `isBaseFrozenLocalMin_posCost_dropUntil_eq`, `exists_isEoptLocalMin_confined`: Proves exact
+      suffix walk coincidence `((σ a).1).dropUntil u = castDstWalk _ (((σ b).1).dropUntil u)` for
+      all non-frozen players `a, b ≠ i_freeze` sharing any vertex `u` at any `IsBaseFrozenLocalMin`
+      state of a strictly positive-cost multicast game, and constrained `E_opt`-local descent.
+    * `exists_baseFrozen_maximalRoot_twoWing_partition`: Forms the global candidate pool of all
+      anchor vertices across `q 0, …, q (K - 1)` with prefix shared pay `≤ (1 / 32) * C₀`, selects
+      furthest-downstream roots `w_br t` minimizing remaining `dropUntil` length, and proves
+      unconditionally: `w_br t ≠ r`, the **antichain property** (no non-frozen player visits two
+      distinct roots `w_br t₁ ≠ w_br t₂`), downstream dominance over every `≤ (1 / 32) * C₀` vertex
+      on `σ_fr (q t)`, cross-wing prefix shared pay `≤ (1 / 8) * C₀`, pairwise-disjoint full-root
+      visitor partition `D t` (`q t ∈ D t`), exclusion of roots downstream of `E_ext`, and outgoing
+      root-edge `e_root t` exclusivity.
+    * `scheduled_concrete_twoWing_abandon_or_absorb`, `scheduled_twoWing_macro_step`,
+      `exists_scheduled_twoWing_trajectory_equilibrium`: Eliminates all universal branch/partition
+      quantifiers from `scheduled_prefixFree_twoWing_abandon_or_absorb`, guaranteeing at every step
+      either solo abandonment to load `0` inside `E_base` or simultaneous two-wing absorption
+      (`ΔΦ < -(11 / 64) * M * C₀`, emptying every `e_root t ∉ E_base_sub ∪ σ_act i` to load `0`),
+      and constructs a complete finite potential-decreasing trajectory `σ 0 = σ₀, …, σ T` to a pure
+      Nash equilibrium `σ T` with zero boundary-hitting scale-`≥ 2` activations (`0 < leftHarmonicStart`
+      and `rightHarmonicEnd < 3 * n`), proper wing width `< n` on every non-wrap surviving
+      scale-`≥ 2` step, and cumulative full-game wrap-around external ear cost `≤ (128 / 11) * OPT`.
+
 ## Remaining Gap to an Unconditional Headline Theorem
 
-With unconditional `priceOfStability ≤ 33024` for $n \le 128$, prefix-free all-scale ($1 \le K_L + K_R < n$)
-two-wing internal Steiner-branch absorption (`scheduled_prefixFree_twoWing_abandon_or_absorb`),
-wrap-around full-game truncation (`wrapAround_wing_truncation`,
-`fullGame_wrapAround_trajectory_cost_le`), and the tripled-tour Core-128 master reduction
-(`PrefixFreeTwoWingAndTripledTourReduction.lean`) all machine-checked, closing an unconditional
-$O(1)$ upper bound on `priceOfStability` for general undirected multicast games reduces to
-assembling the multi-step maximal-arborescence-root two-wing scheduled descent trajectory from
-$\sigma_{\mathrm{opt}}$ to a pure Nash equilibrium $\sigma_\star$ and bounding `C_wrap` and
-proper-ball witness crowding $M_0 = O(1)$ on `E_core128` for $n \ge 129$ via degree-$2$ super-edge
-coalescing along the trajectory.
+With unconditional `priceOfStability ≤ 33024` for $n \le 128$, the quantifier-free maximal-root
+antichain two-wing absorption (`scheduled_concrete_twoWing_abandon_or_absorb`), and the complete
+finite scheduled trajectory to a pure Nash equilibrium
+(`exists_scheduled_twoWing_trajectory_equilibrium` in
+`MaximalRootAntichainAndScheduledTrajectory.lean`) all machine-checked, closing an unconditional
+$O(1)$ upper bound on `priceOfStability` for general undirected multicast games reduces to coupling
+the surviving `E_core128` super-edges of $\sigma_T$ with the trajectory's root-edge deletion and
+coalescing bounds (`C_wrap` and proper-ball witness crowding $M_0 = O(1)$ for $n \ge 129$).
