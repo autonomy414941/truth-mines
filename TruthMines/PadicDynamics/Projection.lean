@@ -28,13 +28,15 @@ abbrev ProductTable (x c : A → ℕ → K) :=
 private def extract (T : ProductTable x c) (a : A) (j : T.J) : K →ₗ[K] K :=
   if T.a j = a then LinearMap.id else 0
 
-private theorem project (hx : Free x) (hc : ∀ a, c a ∈ coeff K)
-    (T : ProductTable x c) (a : A) :
+variable {S : Submonoid (ℕ → K)}
+
+private theorem project (hx : FreeOn S x) (hc : ∀ a, c a ∈ coeffOn S)
+    (T : ProductTable x c) (hu : ∀ i, T.u i ∈ S) (ht : ∀ j, T.t j ∈ S) (a : A) :
     ∀ᶠ n in along, ∀ i, (∑ j, extract T a j (T.C () i j) * T.t j n) = c a n * T.u i n := by
   refine eventually_all.mpr fun i => ?_
   let d (b : A) : ℕ → K := ∑ j, extract T b j (T.C () i j) • T.t j
-  have hd (b : A) : d b ∈ coeff K :=
-    Submodule.sum_mem _ fun j _ => (coeff K).smul_mem _ (coeff_mem (T.factor j))
+  have hd (b : A) : d b ∈ coeffOn S :=
+    Submodule.sum_mem _ fun j _ => (coeffOn S).smul_mem _ (Submodule.subset_span (ht j))
   have he : atScale (∑ b, x b * (d b - c b * T.u i)) = atScale 0 := by
     apply atScale_eq.mpr
     filter_upwards [T.eval] with n hn
@@ -50,21 +52,21 @@ private theorem project (hx : Free x) (hc : ∀ a, c a ∈ coeff K)
       T.decomp, Pi.mul_apply]
     ring
   rw [map_zero] at he
-  have h := hx _ (fun b => (coeff K).sub_mem (hd b)
-    (coeff_mul (hc b) (coeff_mem (T.shift i)))) he a
+  have h := hx _ (fun b => (coeffOn S).sub_mem (hd b)
+    (coeffOn_mul (hc b) (Submodule.subset_span (hu i)))) he a
   rw [map_sub,sub_eq_zero] at h
   filter_upwards [atScale_eq.mp h] with n hn
   simpa only [d, Finset.sum_apply, Pi.smul_apply, smul_eq_mul, Pi.mul_apply] using hn
 
-theorem projected_restrictions (v : Place K) (hx : Free x) (hc : ∀ a, c a ∈ coeff K)
-    (T : ProductTable x c) (a : A) {R H : ℝ} (hl : ¬ Tiny v R (c a))
+theorem projected_restrictions_on (v : Place K) (hx : FreeOn S x) (hc : ∀ a, c a ∈ coeffOn S)
+    (T : ProductTable x c) (hu : ∀ i, T.u i ∈ S) (ht : ∀ j, T.t j ∈ S) (a : A) {R H : ℝ} (hl : ¬ Tiny v R (c a))
     (hh : ∀ᶠ n in along, (∑ i, height (x i n)) ≤ H * n) :
     ∀ᶠ n in along, ∀ (X : Set T.I) (Y : Set T.J) (r : ℝ),
       (∀ i ∈ X, r < localSize v (T.u i n) - (v.weight * R + 2 + H) * n) →
       (∀ j ∉ Y, localSize v (T.v j n) ≤ r) →
       LinearIndependent K (fun i : X => fun j : Y => T.C () i j) := by
   have hr := independent_at_image v T.shift T.left (T.C ()) (extract T a) T.t (c a)
-    (large_of_not_tiny hl) (project hx hc T a)
+    (large_of_not_tiny hl) (project hx hc T hu ht a)
   have hz : ∀ᶠ n in along, ∀ j, T.v j n ≠ 0 :=
     eventually_all.mpr fun j => ne_along (T.right.ne_zero j)
   filter_upwards [hr,hh,hz] with n hn hh' hz' X Y r hX hY
@@ -80,5 +82,14 @@ theorem projected_restrictions (v : Place K) (hx : Free x) (hc : ∀ a, c a ∈ 
         (Finset.mem_univ _)) hh'
     rw [localSize_mul v (left_ne_zero_of_mul hne) (right_ne_zero_of_mul hne)] at hl
     linarith only [hl,hj',(BetaExpansions.localSize_height v (x (T.a j) n)).1]
+
+theorem projected_restrictions (v : Place K) (hx : Free x) (hc : ∀ a, c a ∈ coeff K)
+    (T : ProductTable x c) (a : A) {R H : ℝ} (hl : ¬ Tiny v R (c a))
+    (hh : ∀ᶠ n in along, (∑ i, height (x i n)) ≤ H * n) :
+    ∀ᶠ n in along, ∀ (X : Set T.I) (Y : Set T.J) (r : ℝ),
+      (∀ i ∈ X, r < localSize v (T.u i n) - (v.weight * R + 2 + H) * n) →
+      (∀ j ∉ Y, localSize v (T.v j n) ≤ r) →
+      LinearIndependent K (fun i : X => fun j : Y => T.C () i j) :=
+  projected_restrictions_on (S := shifts K) v hx hc T T.shift T.factor a hl hh
 
 end TruthMines.PadicDynamics

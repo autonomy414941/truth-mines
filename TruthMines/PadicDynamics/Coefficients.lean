@@ -39,19 +39,28 @@ def coeff (K : Type) [Field K] [NumberField K] : Submodule K (ℕ → K) :=
 
 theorem coeff_mem {u : ℕ → K} (hu : u ∈ shifts K) : u ∈ coeff K := Submodule.subset_span hu
 
-theorem coeff_mul {u v : ℕ → K} (hu : u ∈ coeff K) (hv : v ∈ coeff K) :
-    u * v ∈ coeff K := by
-  unfold coeff at hu hv
+/-- Coefficients using a specified multiplicative family of shifts. -/
+def coeffOn (S : Submonoid (ℕ → K)) : Submodule K (ℕ → K) :=
+  Submodule.span K (S : Set (ℕ → K))
+
+omit [NumberField K] [Sampling] in
+theorem coeffOn_mul {S : Submonoid (ℕ → K)} {u v : ℕ → K} (hu : u ∈ coeffOn S) (hv : v ∈ coeffOn S) :
+    u * v ∈ coeffOn S := by
+  unfold coeffOn at hu hv
   induction hu using Submodule.span_induction with
-  | zero => rw [zero_mul]; exact (coeff K).zero_mem
-  | add _ _ _ _ ha hb => rw [add_mul]; exact (coeff K).add_mem ha hb
-  | smul _ _ _ h => rw [smul_mul_assoc]; exact (coeff K).smul_mem _ h
+  | zero => rw [zero_mul]; exact (coeffOn S).zero_mem
+  | add _ _ _ _ ha hb => rw [add_mul]; exact (coeffOn S).add_mem ha hb
+  | smul _ _ _ h => rw [smul_mul_assoc]; exact (coeffOn S).smul_mem _ h
   | mem _ h =>
     induction hv using Submodule.span_induction with
-    | zero => rw [mul_zero]; exact (coeff K).zero_mem
-    | add _ _ _ _ ha hb => rw [mul_add]; exact (coeff K).add_mem ha hb
-    | smul _ _ _ hv => rw [mul_smul_comm]; exact (coeff K).smul_mem _ hv
-    | mem _ hv => exact coeff_mem ((shifts K).mul_mem h hv)
+    | zero => rw [mul_zero]; exact (coeffOn S).zero_mem
+    | add _ _ _ _ ha hb => rw [mul_add]; exact (coeffOn S).add_mem ha hb
+    | smul _ _ _ hv => rw [mul_smul_comm]; exact (coeffOn S).smul_mem _ hv
+    | mem _ hv => exact Submodule.subset_span (S.mul_mem h hv)
+
+theorem coeff_mul {u v : ℕ → K} (hu : u ∈ coeff K) (hv : v ∈ coeff K) :
+    u * v ∈ coeff K :=
+  coeffOn_mul (S := shifts K) hu hv
 
 theorem coeff_moderate {u : ℕ → K} (hu : u ∈ coeff K) : Moderate u := by
   unfold coeff at hu
@@ -61,14 +70,24 @@ theorem coeff_moderate {u : ℕ → K} (hu : u ∈ coeff K) : Moderate u := by
   | smul c _ _ h => exact (Moderate.const c).mul h
   | mem _ h => exact h.1
 
-theorem mul_mem_shifted (x : A → ℕ → K) (a : A) {u : ℕ → K} (hu : u ∈ coeff K) :
-    x a * u ∈ shifted x := by
-  unfold coeff at hu
+omit [NumberField K] [Sampling] in
+theorem mul_mem_shiftedBy {S : Submonoid (ℕ → K)} (x : A → ℕ → K) (a : A) {u : ℕ → K} (hu : u ∈ coeffOn S) :
+    x a * u ∈ shiftedBy S x := by
+  unfold coeffOn at hu
   induction hu using Submodule.span_induction with
-  | zero => rw [mul_zero]; exact (shifted x).zero_mem
-  | add _ _ _ _ ha hb => rw [mul_add]; exact (shifted x).add_mem ha hb
-  | smul _ _ _ h => rw [mul_smul_comm]; exact (shifted x).smul_mem _ h
-  | mem _ h => exact mem_shifted x a h
+  | zero => rw [mul_zero]; exact (shiftedBy S x).zero_mem
+  | add _ _ _ _ ha hb => rw [mul_add]; exact (shiftedBy S x).add_mem ha hb
+  | smul _ _ _ h => rw [mul_smul_comm]; exact (shiftedBy S x).smul_mem _ h
+  | mem _ h => exact mem_shiftedBy x a h
+
+theorem mul_mem_shifted (x : A → ℕ → K) (a : A) {u : ℕ → K} (hu : u ∈ coeff K) :
+    x a * u ∈ shifted x :=
+  mul_mem_shiftedBy (S := shifts K) x a hu
+
+/-- Independence on germs over the span of a multiplicative family. -/
+def FreeOn [Fintype A] (S : Submonoid (ℕ → K)) (x : A → ℕ → K) : Prop :=
+  ∀ c : A → ℕ → K, (∀ a, c a ∈ coeffOn S) →
+    atScale (∑ a, x a * c a) = 0 → ∀ a, atScale (c a) = 0
 
 /-- No relation among the blocks with shift coefficients, even on germs. -/
 def Free [Fintype A] (x : A → ℕ → K) : Prop :=

@@ -68,19 +68,29 @@ decreasing_by exact Fintype.card_subtype_lt (x := k) (not_not.mpr rfl)
 
 /-- A sufficiently small linear combination with free blocks forces a
 given rate bound on each coefficient, uniformly over all coefficients. -/
-theorem extract (v : Place K) (hm : ∀ i, Moderate (x i)) (hf : Free x) (r : ℝ) :
-    ∃ s : ℝ, ∀ b : A → ℕ → K, (∀ i, b i ∈ coeff K) →
+theorem extract_on {S : Submonoid (ℕ → K)} (hS : S ≤ shifts K) (v : Place K)
+    (hm : ∀ i, Moderate (x i)) (hf : FreeOn S x) (r : ℝ) :
+    ∃ s : ℝ, ∀ b : A → ℕ → K, (∀ i, b i ∈ coeffOn S) →
       (∑ i, x i * b i) ∈ slower v s → ∀ i, b i ∈ slower v r := by
+  have hM {u : ℕ → K} (hu : u ∈ coeffOn S) : Moderate u :=
+    coeff_moderate (Submodule.span_mono (show (S : Set (ℕ → K)) ⊆ shifts K from hS) hu)
   by_cases hn : ∃ i, atScale (x i) ≠ 0
-  · obtain ⟨W,_,h⟩ := hf.accuracy hm hn v (1 - r)
-    refine ⟨-W,fun b hb ht i => ⟨coeff_moderate (hb i),fun hi => ?_⟩⟩
+  · obtain ⟨W,_,h⟩ := hf.accuracy hS hm hn v (1 - r)
+    refine ⟨-W,fun b hb ht i => ⟨hM (hb i),fun hi => ?_⟩⟩
     have hu := tiny_of_below ht
     rw [neg_neg] at hu
-    have hl := rate_le_of_tiny (coeff_moderate (hb i)) (h b hb hu i) hi
+    have hl := rate_le_of_tiny (hM (hb i)) (h b hb hu i) hi
     linarith
   push Not at hn
-  refine ⟨0,fun b hb _ i => ⟨coeff_moderate (hb i),fun hi => (hi (hf b hb ?_ i)).elim⟩⟩
+  refine ⟨0,fun b hb _ i => ⟨hM (hb i),fun hi => (hi (hf b hb ?_ i)).elim⟩⟩
   simp only [map_sum,map_mul,hn,zero_mul,Finset.sum_const_zero]
+
+/-- A sufficiently small linear combination with free blocks forces a
+given rate bound on each coefficient, uniformly over all coefficients. -/
+theorem extract (v : Place K) (hm : ∀ i, Moderate (x i)) (hf : Free x) (r : ℝ) :
+    ∃ s : ℝ, ∀ b : A → ℕ → K, (∀ i, b i ∈ coeff K) →
+      (∑ i, x i * b i) ∈ slower v s → ∀ i, b i ∈ slower v r :=
+  extract_on (S := shifts K) le_rfl v hm hf r
 
 theorem extract_coherent (hm : ∀ i, Moderate (x i)) (hf : Free x)
     (hc : ∀ i, controlled v w p (fun j => c j i)) (hu : coherent v (form x c))

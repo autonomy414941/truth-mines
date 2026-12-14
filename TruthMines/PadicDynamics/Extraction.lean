@@ -33,8 +33,11 @@ private theorem upper (v : Place K) (hm : ∀ a, Moderate (x a)) (T : ProductTab
   · exact (basis_upper_at v T.right hm T.a T.factor T.decomp _ h).mono fun _ hn _ => hn
   · exact Eventually.of_forall fun _ h' => (h h').elim
 
+variable {S : Submonoid (ℕ → K)}
+
 private theorem precision_cost (v : Place K) (hm : ∀ a, Moderate (x a))
-    (hx : Free x) (hc : ∀ a, c a ∈ coeff K) (T : ProductTable x c)
+    (hx : FreeOn S x) (hc : ∀ a, c a ∈ coeffOn S) (T : ProductTable x c)
+    (hu : ∀ i, T.u i ∈ S) (ht : ∀ j, T.t j ∈ S)
     {H : ℝ} (hH : 0 ≤ H) (hh : ∀ᶠ n in along, (∑ i, height (x i n)) ≤ H * n)
     (a : A) {R W : ℝ} (hl : ¬ Tiny v R (c a)) (hs : Tiny v W (∑ b, x b * c b)) :
     v.weight * W ≤ v.weight * R + 2 + H + (4 * Fintype.card A * H + 1) := by
@@ -43,7 +46,7 @@ private theorem precision_cost (v : Place K) (hm : ∀ a, Moderate (x a))
   let M := T.C ()
   suffices ∀ᶠ _ : ℕ in along, w ≤ C + (4 * Fintype.card A * H + 1) from
     this.exists.choose_spec
-  filter_upwards [projected_restrictions v hx hc T a hl hh,upper v hm T,hs.upper,hh,
+  filter_upwards [projected_restrictions_on v hx hc T hu ht a hl hh,upper v hm T,hs.upper,hh,
     (eventually_gt_atTop 0).filter_mono along_le,T.eval] with n hr hm' hs' hh' hn he
   let e (j : T.J) := localSize v (T.v j n)
   let s (i : T.I) := localSize v (T.u i n)
@@ -70,9 +73,9 @@ private theorem precision_cost (v : Place K) (hm : ∀ a, Moderate (x a))
   simpa only [one_mul] using h
 
 /-- Extract any coefficient with a prescribed exponential accuracy. -/
-theorem Free.accuracy (hx : Free x) (hm : ∀ a, Moderate (x a))
+theorem FreeOn.accuracy (hx : FreeOn S x) (hS : S ≤ shifts K) (hm : ∀ a, Moderate (x a))
     (hx' : ∃ a, atScale (x a) ≠ 0) (v : Place K) (R : ℝ) :
-    ∃ W : ℝ, 0 ≤ W ∧ ∀ c : A → ℕ → K, (∀ a, c a ∈ coeff K) →
+    ∃ W : ℝ, 0 ≤ W ∧ ∀ c : A → ℕ → K, (∀ a, c a ∈ coeffOn S) →
       Tiny v W (∑ a, x a * c a) → ∀ a, Tiny v R (c a) := by
   obtain ⟨H,hH,hh⟩ := height_sum hm
   let B := v.weight * R + 2 + H + (4 * Fintype.card A * H + 1)
@@ -83,10 +86,17 @@ theorem Free.accuracy (hx : Free x) (hm : ∀ a, Moderate (x a))
     exact (le_max_right ..).trans_lt (lt_add_one _)
   refine ⟨W, div_nonneg (by positivity) v.weight_pos.le, fun c hc hs a => ?_⟩
   by_contra hl
-  have hp : (∑ b, x b * c b) ∈ shifted x :=
-    Submodule.sum_mem _ fun b _ => mul_mem_shifted x b (hc b)
-  obtain ⟨T,_⟩ := make_table_nonzero le_rfl x hx' (fun _ : Unit => ∑ b, x b * c b)
+  have hp : (∑ b, x b * c b) ∈ shiftedBy S x :=
+    Submodule.sum_mem _ fun b _ => mul_mem_shiftedBy x b (hc b)
+  obtain ⟨T,hu,ht⟩ := make_table_nonzero hS x hx' (fun _ : Unit => ∑ b, x b * c b)
     (fun _ => hp)
-  exact hW.not_ge (precision_cost v hm hx hc T hH.le hh a hl hs)
+  exact hW.not_ge (precision_cost v hm hx hc T hu ht hH.le hh a hl hs)
+
+/-- Extract any coefficient with a prescribed exponential accuracy. -/
+theorem Free.accuracy (hx : Free x) (hm : ∀ a, Moderate (x a))
+    (hx' : ∃ a, atScale (x a) ≠ 0) (v : Place K) (R : ℝ) :
+    ∃ W : ℝ, 0 ≤ W ∧ ∀ c : A → ℕ → K, (∀ a, c a ∈ coeff K) →
+      Tiny v W (∑ a, x a * c a) → ∀ a, Tiny v R (c a) :=
+  FreeOn.accuracy (S := shifts K) hx le_rfl hm hx' v R
 
 end TruthMines.PadicDynamics

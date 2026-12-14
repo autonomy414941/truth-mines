@@ -23,10 +23,10 @@ open MahlerPeriods.Digits BetaExpansions
 
 variable {a b p B : ℕ} {x : ℝ}
 
-private def fractional (a : ℕ) (x : ℝ) (i : ℕ) :=
+def fractional (a : ℕ) (x : ℝ) (i : ℕ) :=
   chunk (a : ℚ)⁻¹ (fun d => (d : ℚ) / a) (digit a x) 0 i
 
-private theorem partial_sum (ha : 1 < a) (x : ℝ) (i : ℕ) :
+theorem partial_sum (ha : 1 < a) (x : ℝ) (i : ℕ) :
     (pref a x 0 : ℝ) + (fractional a x i : ℝ) =
       x - ((a : ℝ)^i)⁻¹ * tail a x i := by
   have ha' : (a : ℝ) ≠ 0 := by positivity
