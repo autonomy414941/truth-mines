@@ -1,0 +1,60 @@
+schema_version = 1
+family = "n7-polyhedral-realizations"
+description = "No 10-vertex triangulation of the non-orientable surface N7 of genus 7 admits a polyhedral realization in R^3."
+
+[[claims]]
+id = "n7-no-ten-vertex-realization"
+summary = "Exhaustive enumeration of all 14 isomorphism classes of 10-vertex triangulations of N7 and RUP-only LRAT refutation of every chirotope immersion CNF."
+tier = "standard"
+
+[[claims.inputs]]
+path = "sources/manifolds_lex_d2_n10_o0_g7.txt"
+sha256 = "7909b5f913bb96873adb18f0357ab39b8f29f68ab9bd545d03c3b405043f2205"
+
+[[claims.inputs]]
+path = "certificates/ten-vertex-refutations.lrat.xz"
+sha256 = "11daa1b52cce1a3a1f2380948e8aaf8751bb6ad3c0524d16d25c3e2478c74fea"
+
+[[claims.build]]
+name = "prepare-tampered-lrat"
+argv = [
+  "{python}",
+  "-E",
+  "-B",
+  "-O",
+  "-c",
+  "import lzma, sys\nwith lzma.open(sys.argv[1], 'rt') as src, lzma.open(sys.argv[2], 'wt') as dst:\n    corrupted = False\n    for i, line in enumerate(src):\n        if i > 0 and line.startswith('t '):\n            break\n        if not corrupted and not line.startswith('t '):\n            parts = line.split()\n            if len(parts) > 3 and parts[1] != 'd':\n                z = parts.index('0', 1)\n                if len(parts) > z + 3:\n                    parts = parts[:z + 1] + parts[z + 2:]\n                    line = ' '.join(parts) + '\\n'\n                    corrupted = True\n        dst.write(line)\n    if not corrupted:\n        raise RuntimeError('failed to corrupt LRAT lemma')\n",
+  "certificates/ten-vertex-refutations.lrat.xz",
+  "{tmp_dir}/tampered-ten-vertex.lrat.xz",
+]
+timeout_seconds = 60
+
+[[claims.checks]]
+name = "verify-all-14-refutations"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "verify.py"]
+timeout_seconds = 300
+expect_stdout_contains = [
+  "PASS there are 14 classes of 10-vertex triangulations with Euler characteristic -5",
+  "PASS all 14 classes have a checked refutation (14 found)",
+  "All checks passed: no triangulation of N7 with 10 vertices has a polyhedral realization in R^3.",
+]
+
+[[claims.checks]]
+name = "reject-tampered-lrat-hint"
+kind = "negative"
+argv = [
+  "{python}",
+  "-E",
+  "-B",
+  "-O",
+  "verify.py",
+  "--fail-fast",
+  "--refutations",
+  "{tmp_dir}/tampered-ten-vertex.lrat.xz",
+]
+timeout_seconds = 60
+expect_exit = 1
+expect_stdout_contains = [
+  "FAIL refutation for",
+]

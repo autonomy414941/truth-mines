@@ -1,0 +1,70 @@
+schema_version = 1
+family = "polyomino-contact-cuts"
+description = "Certified upper bound lambda_2 < 847/200 = 4.235 for the square-lattice polyomino growth constant via exact integer contact-cut replay."
+
+[[claims]]
+id = "polyomino-growth-upper-847-200"
+summary = "Exact integer verification of 289,881 strict supersolution rows with contact-cut inequalities proving lambda_2 < 847/200."
+tier = "standard"
+
+[[claims.inputs]]
+path = "grammar.json.gz"
+sha256 = "fb3b3f48bd0e65bb2496fffb664fc82f712093078f5fe819a1e4481e67f060b0"
+
+[[claims.inputs]]
+path = "states.tsv.gz"
+sha256 = "f705238cadd80120da32916f5f862c9a1a6665f48f393a9e743c909917980131"
+
+[[claims.inputs]]
+path = "placements.xz"
+sha256 = "5cbd2dce48862e14f182bd61d51e71b7932da84e7114687d5124db4fc3d422a8"
+
+[[claims.inputs]]
+path = "contacts.xz"
+sha256 = "c2f1ee7e81485b4062632ea22f1a6be26870c7da1b6bf28451e1744155c344ed"
+
+[[claims.inputs]]
+path = "rate.txt"
+sha256 = "4d959b51c22386086a8a9be4d0157aa17592c15c47b8bb8973b3f3c6a08100fb"
+
+[[claims.build]]
+name = "prepare-invalid-rate"
+argv = [
+  "{python}",
+  "-E",
+  "-B",
+  "-O",
+  "-c",
+  "import pathlib, sys; pathlib.Path(sys.argv[1]).write_text('846 200\\n')",
+  "{tmp_dir}/rate_846_200.txt",
+]
+timeout_seconds = 30
+
+[[claims.checks]]
+name = "verify-contact-cuts-847-200"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "verify_contacts.py"]
+timeout_seconds = 300
+expect_stdout_contains = [
+  "2175518 contact terms, 5363232 pivot tests and 10726464 restricted placements",
+  "289881 strict rows, 6403277 monomials, 15362726 direct lattice placements",
+  "Lambda < 847/200. Negative controls passed.",
+]
+
+[[claims.checks]]
+name = "reject-tighter-rate-846-200"
+kind = "negative"
+argv = [
+  "{python}",
+  "-E",
+  "-B",
+  "-O",
+  "verify_contacts.py",
+  "--rate",
+  "{tmp_dir}/rate_846_200.txt",
+]
+timeout_seconds = 300
+expect_exit = 1
+expect_stderr_contains = [
+  "strict majorant inequality failed",
+]

@@ -1,0 +1,243 @@
+schema_version = 1
+family = "oriented-percolation-contact-bounds"
+description = "Certified right-edge drift lower bounds for the 1D contact process (lambda_c > 1.59), 2D oriented site percolation (p_c > 0.7004), and 2D oriented bond percolation (p_c > 5247/8192)."
+
+[[claims]]
+id = "oriented-site-pc-lower-0.7004"
+summary = "Exact integer Poisson drift verification over all 15,346,786 width-31 availability masks proving p_c^site(Z^2_oriented) > 1751/2500 = 0.7004."
+tier = "heavy"
+
+[[claims.inputs]]
+path = "certificates/site.npz"
+sha256 = "c04e83f06b6922effd2060a7eafcbffb2167c9f09a5f7e81e384e9eb1b7dd479"
+
+[[claims.build]]
+name = "build-site-transfer"
+argv = [
+  "g++",
+  "-O3",
+  "-std=c++20",
+  "-fopenmp",
+  "-shared",
+  "-fPIC",
+  "site_transfer.cpp",
+  "-o",
+  "{build_dir}/site_transfer.so",
+]
+timeout_seconds = 120
+
+[[claims.build]]
+name = "prepare-tampered-site-npz"
+argv = [
+  "{python}",
+  "-E",
+  "-B",
+  "-O",
+  "-c",
+  "import sys, numpy as np\nwith np.load(sys.argv[1], allow_pickle=False) as d:\n    arrays = {k: d[k].copy() for k in d.files}\narrays['left'][:] = 0\nnp.savez(sys.argv[2], **arrays)\n",
+  "certificates/site.npz",
+  "{tmp_dir}/site-zero-left.npz",
+]
+timeout_seconds = 60
+
+[[claims.checks]]
+name = "verify-site-pc-1751-2500"
+kind = "positive"
+argv = [
+  "{python}",
+  "-E",
+  "-B",
+  "-O",
+  "site_verify.py",
+  "--lib",
+  "{build_dir}/site_transfer.so",
+  "31",
+  "1751",
+  "2500",
+  "certificates/site.npz",
+]
+timeout_seconds = 300
+expect_stdout_contains = [
+  "15346786 states; drift numerator range",
+  "-61266 denominator 1000000000",
+  "CERTIFIED",
+]
+
+[[claims.checks]]
+name = "reject-zeroed-site-potential"
+kind = "negative"
+argv = [
+  "{python}",
+  "-E",
+  "-B",
+  "-O",
+  "site_verify.py",
+  "--lib",
+  "{build_dir}/site_transfer.so",
+  "31",
+  "1751",
+  "2500",
+  "{tmp_dir}/site-zero-left.npz",
+]
+timeout_seconds = 300
+expect_exit = 1
+expect_stdout_contains = [
+  "NOT CERTIFIED",
+]
+
+[[claims]]
+id = "contact-lambda-c-lower-1.59"
+summary = "Exact signed 64-bit verification of strictly negative right-edge drift across all 2^32 states proving lambda_c(Z) > 159/100 = 1.59."
+tier = "heavy"
+
+[[claims.inputs]]
+path = "certificates/contact.npz"
+sha256 = "dfa2894c8408a356701393a917b66ccdf75002d9d5952a62a49a363bbe92ee39"
+
+[[claims.build]]
+name = "build-dotmax"
+argv = [
+  "g++",
+  "-O3",
+  "-std=c++20",
+  "-fopenmp",
+  "-shared",
+  "-fPIC",
+  "dotmax.cpp",
+  "-o",
+  "{build_dir}/dotmax.so",
+]
+timeout_seconds = 120
+
+[[claims.build]]
+name = "prepare-contact-without-head-correction"
+argv = [
+  "{python}",
+  "-E",
+  "-B",
+  "-O",
+  "-c",
+  "import sys, numpy as np\nwith np.load(sys.argv[1], allow_pickle=False) as d:\n    arrays = {k: d[k].copy() for k in d.files}\narrays['f'][:] = 0\nnp.savez(sys.argv[2], **arrays)\n",
+  "certificates/contact.npz",
+  "{tmp_dir}/contact-zero-f.npz",
+]
+timeout_seconds = 60
+
+[[claims.checks]]
+name = "verify-contact-1.59"
+kind = "positive"
+argv = [
+  "{python}",
+  "-E",
+  "-B",
+  "-O",
+  "contact_verify.py",
+  "--lib",
+  "{build_dir}/dotmax.so",
+  "certificates/contact.npz",
+]
+timeout_seconds = 1800
+expect_stdout_contains = [
+  "states 4294967296 maximum numerator -66133412266 denominator 50000000000000",
+  "CERTIFIED",
+]
+
+[[claims.checks]]
+name = "reject-contact-without-head-correction"
+kind = "negative"
+argv = [
+  "{python}",
+  "-E",
+  "-B",
+  "-O",
+  "contact_verify.py",
+  "--lib",
+  "{build_dir}/dotmax.so",
+  "--fail-fast",
+  "{tmp_dir}/contact-zero-f.npz",
+]
+timeout_seconds = 600
+expect_exit = 1
+expect_stdout_contains = [
+  "FAIL: non-negative drift numerator",
+]
+
+[[claims]]
+id = "oriented-bond-pc-lower-5247-8192"
+summary = "Three exact integer upper-transfer steps over all 2^31 width-32 states proving p_c^bond(Z^2_oriented) > 5247/8192 (~25 GiB RAM)."
+tier = "heavy"
+
+[[claims.inputs]]
+path = "certificates/bond.npz"
+sha256 = "d5c55ab1f12c500d741e70ded2fc4194f9a4dcab86a087b0b632672f4c3adb18"
+
+[[claims.build]]
+name = "build-bond-edge-verify"
+argv = [
+  "g++",
+  "-O3",
+  "-std=c++20",
+  "-fopenmp",
+  "bond_edge_verify.cpp",
+  "-o",
+  "{build_dir}/bond_edge_verify",
+]
+timeout_seconds = 120
+
+[[claims.build]]
+name = "extract-bond-factors"
+argv = [
+  "{python}",
+  "-E",
+  "-B",
+  "-O",
+  "npz_to_raw.py",
+  "certificates/bond.npz",
+  "{tmp_dir}/bond-factors",
+]
+timeout_seconds = 120
+
+[[claims.checks]]
+name = "verify-bond-5247-8192"
+kind = "positive"
+argv = [
+  "{build_dir}/bond_edge_verify",
+  "--u",
+  "{tmp_dir}/bond-factors/U.i32",
+  "--v",
+  "{tmp_dir}/bond-factors/V.i32",
+  "--hsample",
+  "{tmp_dir}/bond-factors/hsample.txt",
+  "--steps",
+  "3",
+  "--n0",
+  "25",
+  "--mem-limit-gib",
+  "27",
+]
+timeout_seconds = 7200
+expect_stdout_contains = [
+  "RESULT VERIFIED step=2",
+]
+
+[[claims.checks]]
+name = "reject-unrefined-bond-factorization"
+kind = "negative"
+argv = [
+  "{build_dir}/bond_edge_verify",
+  "--u",
+  "{tmp_dir}/bond-factors/U.i32",
+  "--v",
+  "{tmp_dir}/bond-factors/V.i32",
+  "--steps",
+  "1",
+  "--n0",
+  "25",
+  "--mem-limit-gib",
+  "27",
+]
+timeout_seconds = 3600
+expect_exit = 3
+expect_stdout_contains = [
+  "RESULT NOT_VERIFIED steps=1",
+]

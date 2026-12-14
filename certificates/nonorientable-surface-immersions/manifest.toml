@@ -1,0 +1,115 @@
+schema_version = 1
+family = "nonorientable-surface-immersions"
+description = "The non-orientable surface N4 of genus 4 has no 9-vertex polyhedral realization in R^3 and admits a 10-vertex integer realization."
+
+[[claims]]
+id = "n4-ten-vertex-realization"
+summary = "Explicit 10-vertex triangulation of N4 with integer coordinates forming a general-position polyhedral immersion in R^3."
+tier = "standard"
+
+[[claims.inputs]]
+path = "certificates/ten-vertex-immersion.json"
+sha256 = "4f9c5f65e5fd559400caefff05ef4232cb6d375b091bfcd890399a377ccd6df2"
+
+[[claims.build]]
+name = "prepare-tampered-immersion"
+argv = [
+  "{python}",
+  "-E",
+  "-B",
+  "-O",
+  "-c",
+  "import json, sys; d = json.load(open(sys.argv[1])); d['points'][0], d['points'][1] = d['points'][1], d['points'][0]; json.dump(d, open(sys.argv[2], 'w'))",
+  "certificates/ten-vertex-immersion.json",
+  "{tmp_dir}/swapped-ten-vertex.json",
+]
+timeout_seconds = 30
+
+[[claims.checks]]
+name = "verify-ten-vertex-immersion"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "verify.py", "--only-ten-vertex"]
+timeout_seconds = 60
+expect_stdout_contains = [
+  "PASS the 10-vertex triangulation is a triangulation of N4",
+  "PASS the 10 integer points give a polyhedral immersion",
+  "All checks passed: N4 has a polyhedral realization with 10 vertices.",
+]
+
+[[claims.checks]]
+name = "reject-self-crossing-ten-vertex"
+kind = "negative"
+argv = [
+  "{python}",
+  "-E",
+  "-B",
+  "-O",
+  "verify.py",
+  "--only-ten-vertex",
+  "--ten-vertex",
+  "{tmp_dir}/swapped-ten-vertex.json",
+]
+timeout_seconds = 60
+expect_exit = 1
+expect_stdout_contains = [
+  "FAIL the 10 integer points give a polyhedral immersion",
+  "crosses the triangle opposite to it",
+]
+
+[[claims]]
+id = "n4-no-nine-vertex-realization"
+summary = "Exhaustive enumeration of all 37 isomorphism classes of 9-vertex triangulations of N4 and RUP-only LRAT refutation of every chirotope immersion CNF."
+tier = "standard"
+
+[[claims.inputs]]
+path = "sources/manifolds_lex_d2_n9_o0_g4.txt"
+sha256 = "3443554daa1a3cadc8dfb71f23ed5d7709f6c23aa3e2d888089b815f181a296c"
+
+[[claims.inputs]]
+path = "certificates/nine-vertex-refutations.lrat.xz"
+sha256 = "98e90843f42dc3b33791e5f2f24ab2200c40679eb573bcf7dc5b0f2be9f74982"
+
+[[claims.build]]
+name = "prepare-tampered-lrat"
+argv = [
+  "{python}",
+  "-E",
+  "-B",
+  "-O",
+  "-c",
+  "import lzma, sys\nwith lzma.open(sys.argv[1], 'rt') as src, lzma.open(sys.argv[2], 'wt') as dst:\n    corrupted = False\n    for i, line in enumerate(src):\n        if i > 0 and line.startswith('t '):\n            break\n        if not corrupted and not line.startswith('t '):\n            parts = line.split()\n            if len(parts) > 3 and parts[1] != 'd':\n                z = parts.index('0', 1)\n                if len(parts) > z + 3:\n                    parts = parts[:z + 1] + parts[z + 2:]\n                    line = ' '.join(parts) + '\\n'\n                    corrupted = True\n        dst.write(line)\n    if not corrupted:\n        raise RuntimeError('failed to corrupt LRAT lemma')\n",
+  "certificates/nine-vertex-refutations.lrat.xz",
+  "{tmp_dir}/tampered-nine-vertex.lrat.xz",
+]
+timeout_seconds = 60
+
+[[claims.checks]]
+name = "verify-all-37-refutations"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "verify.py", "--only-refutations"]
+timeout_seconds = 300
+expect_stdout_contains = [
+  "PASS there are 37 classes of 9-vertex triangulations with Euler characteristic -2",
+  "PASS all 37 classes have a checked refutation (37 found)",
+  "All checks passed: N4 has no polyhedral realization with 9 vertices.",
+]
+
+[[claims.checks]]
+name = "reject-tampered-lrat-hint"
+kind = "negative"
+argv = [
+  "{python}",
+  "-E",
+  "-B",
+  "-O",
+  "verify.py",
+  "--only-refutations",
+  "--fail-fast",
+  "--refutations",
+  "{tmp_dir}/tampered-nine-vertex.lrat.xz",
+]
+timeout_seconds = 60
+expect_exit = 1
+expect_stdout_contains = [
+  "FAIL refutation for",
+]
