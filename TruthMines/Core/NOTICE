@@ -571,3 +571,5 @@ and partial derivative arguments from
 under the [Apache License 2.0](LICENSE-APACHE). For a minimal dependent
 family it obtains one equation with all partial derivatives nonzero
 at the point, and it allows arbitrary universes.
+
+`IntMatMulProblem`, used across `TruthMines/BitLevelMatrixMultiplication/`.
