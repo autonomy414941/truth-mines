@@ -5,11 +5,13 @@ import TruthMines.PlanarJacobianCremona.TangentSweepValuation
 /-!
 # Arbitrary-Depth 2D Cremona Transformations and Planar Tangent Sweep Exclusions
 
-Motivated by David E. Speyer's July 23, 2026 question (*Jacobian Tangent Sweep*, p. 3, asking
-whether composing a 2D curve tangent sweep with compositions of monomial maps and linear maps can
-produce a 2-variable Jacobian Conjecture counterexample) and Shuhong Gao's 2D tangent-sweep
-analysis (`arXiv:2608.00222v2`, §3.1), we formulate and study the general problem of
-arbitrary-depth two-sided birational (Cremona) pre- and post-compositions
+Motivated by David E. Speyer's July 2026 question (*The geometry and structure of Gallagher's
+counterexamples to the Jacobian conjecture*, p. 3, asking whether composing a 2D curve tangent
+sweep with compositions of monomial maps and linear maps can produce a 2-variable Jacobian
+Conjecture counterexample) and Shuhong Gao's 2D tangent-sweep analysis (*Counterexamples to the
+Jacobian conjecture in dimensions greater than two*, `arXiv:2608.00222v2`, §3.1), we formulate and
+study the general problem of arbitrary-depth two-sided birational (Cremona) pre- and
+post-compositions
 
 `F = Ψ ∘ T ∘ Φ : 𝔸²_K ⇢ 𝔸²_K`
 
