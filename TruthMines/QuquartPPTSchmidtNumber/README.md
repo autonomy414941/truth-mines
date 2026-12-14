@@ -39,13 +39,19 @@ $M_{\mathrm{PPT}}(4, 5) \in \{3, 4\}$.
     $M_{\mathrm{PPT}}(4, 4) \le 3$ (and decomposability of $3$-positive maps on $M_4(\mathbb{C})$)
     via Kiem–Kye–Na (*Commun. Math. Phys.* **338**, 621, 2015) and rank-$2$ local projections,
     leaving $M_{\mathrm{PPT}}(4, 4) \in \{2, 3\}$ open (no Lean formalization published).
+  - T. H. Dinh, M. T. Ho, C. T. Le, and T. D. Vuong, *Determinantal Kernel Schemes of Matrix Nets
+    and Applications to Positive Maps* ([`arXiv:2609.09675`](https://arxiv.org/abs/2609.09675),
+    Sep 2026): classifies positive-dimensional rank-$1$ determinantal kernel schemes of
+    $3$-dimensional matrix nets and notes in Section 4 that `E35` ($2$-positive maps on
+    $M_4(\mathbb{C})$) lies beyond rank-$1$ net geometry because it requires rank-$\le 2$ control on
+    the Choi matrix.
   - C. Xiang ([`doi:10.5281/zenodo.25101117`](https://doi.org/10.5281/zenodo.25101117), Dec 2026):
     proves real-vs-complex separation
     $\mathrm{SN}_{\mathbb{C}}(\rho) = 2 < 3 = \mathrm{SN}_{\mathbb{R}}(\rho)$ on a $4 \otimes 4$ PPT
     state and collapse of Level-1 and $T_{BB'}$-only Level-2 ancilla-DPS relaxations over
     $\mathbb{C}$.
-  - Multi-source scan via `tools/check_prior_art.py` confirms `E35` remains open across all 12
-    tracked sources.
+  - Multi-source scan via `tools/check_prior_art.py` confirms `E35` remains open across all tracked
+    registries and live repositories.
 
 ## Machine-Checked Lean 4 Modules (`0 sorry`, `0 native_decide`, standard axioms)
 
@@ -115,17 +121,35 @@ literature hypotheses baked into definitions:
      two-ququart real UPB state (`InSchmidtCone 2 genTiles2QuquartState`), proving that rank-$2$
      splittings on extremal $4 \otimes 4$ PPT edge states arise through **collective cancellation**
      of indefinite partial transposes rather than iterative one-vector PPT peeling.
-7. **`Questions.lean` — `@[open_question]` Frontier Statements, Two-Way Equivalences, and Cross-Dimensional Reductions**:
-   - Registers `QuquartPPTSchmidtNumberThree`, `QuquartTwoPositiveMapsDecomposable`,
+7. **`ChoiPeelOff.lean` — Generalized Moore–Penrose Block-PSD Schur Complement, Range Support, and Choi–Yang–Leung–Tang `k`-Positive Peel-Off Theorem**:
+   - **Spectral Moore–Penrose pseudoinverse and singular block-PSD Schur complement**
+     (`psdPseudoInv`, `self_mul_psdPseudoInv_mul_self`, `posSemidef_fromBlocks_iff_schur`):
+     $\begin{pmatrix} A & B \\ B^\dagger & C \end{pmatrix} \succeq 0 \iff A \succeq 0 \land A A^+ B = B \land C - B^\dagger A^+ B \succeq 0$.
+   - **Exact kernel-orthogonal range support of `InSchmidtCone k`**
+     (`inSchmidtCone_iff_exists_ker_orthog`), restricting all rank-$\le k$ decompositions to
+     $\mathrm{Range}(\rho) \cap \Sigma_k$.
+   - **Choi–Yang–Leung–Tang `(r + 1)`-positive peel-off decomposition**
+     (`choiPeelMap`, `trivialLift`, `choi_peelOff_kPositive`,
+     `twoPositive_decomposable_of_onePositive_decomposable`,
+     `exists_twoPositive_not_decomposable_iff_exists_choiLift`; Yang–Leung–Tang `arXiv:1603.03534`,
+     Theorems 2.7 and 3.2): decomposes every $(r + 1)$-positive linear map $\Phi : M_m(\mathbb{C}) \to M_n(\mathbb{C})$
+     at any coordinate $p$ into a completely positive map $\Psi = \mathrm{choiPeelMap}\;\Phi\;p$
+     matching $\Phi(E_{p,p})$ plus the trivial lifting of an $r$-positive map
+     $\kappa : M_{m-1}(\mathbb{C}) \to M_n(\mathbb{C})$.
+8. **`Main.lean` — Target Propositions, Two-Way Biconjugate & Choi-Lifting Equivalences, and Cross-Dimensional Reductions**:
+   - Defines `QuquartPPTSchmidtNumberThree`, `QuquartTwoPositiveMapsDecomposable`,
      `QutritQuquartPPTSchmidtNumberThree`, and `FourByFivePPTSchmidtNumberAtMostThree`.
    - Proves `ququartTwoPositiveMapsDecomposable_iff_not_ququartPPTSchmidtNumberThree` (`↔`),
-     `qutritQuquartTwoPositiveMaps_iff_not_qutritQuquartSN3` (`↔`), `qutritQuquart_imp_ququart`,
-     `not_ququartSN3_imp_fourByFive_atMostThree`, `not_isSeparable_all_hyperplaneProj_of_ququartSN3`,
-     and `ququart_witness_certifies_sn3_and_indecomposable`.
+     `qutritQuquartTwoPositiveMaps_iff_not_qutritQuquartSN3` (`↔`),
+     `qutritQuquartSN3_iff_exists_choiLift_twoPositive_indecomposable` (`↔`),
+     `ququartSN3_iff_exists_choiLift_twoPositive_indecomposable` (`↔`),
+     `qutritQuquart_imp_ququart`, `not_ququartSN3_imp_fourByFive_atMostThree`,
+     `not_isSeparable_all_hyperplaneProj_of_ququartSN3`, and
+     `ququart_witness_certifies_sn3_and_indecomposable`.
 
 ## Computational Diagnostics, Structural Obstructions, and Next-Turn Plan
 
-- **Exact in-range $R(\rho) \cap \Sigma_2$ column-generation & kernel-witness diagnostics**
+- **Analytic complex Gauss–Newton $R(\rho) \cap \Sigma_2$ manifold projection & kernel-witness diagnostics**
   (reported strictly as observed upper bounds on $\operatorname{dist}(\rho, \mathcal{S}_2(\mathbb{C}))$
   except where backed by an explicit dual witness or exact rational decomposition):
   - On `grid4x5SN3State` ($4 \otimes 5$, range dimension $p = 9$), rank-$\le 2$ vectors inside
@@ -133,43 +157,47 @@ literature hypotheses baked into definitions:
     $3 / 31 \approx 9.677 \times 10^{-2}$, and kernel-penalized dual witnesses
     $W(M) = M P_{\ker(\rho)} - |\phi\rangle\langle\phi|$ achieve a certified positive gap
     $+8.283 \times 10^{-2}$ at $M = 10^4$.
-  - By contrast, across all tested entangled $3 \otimes 4$ extremal PPT edge states (Leinaas–Myrheim–Sollid
-    biranks $(5, 5), (5, 6), (6, 6), (6, 7)$) and all tested entangled $4 \otimes 4$ extremal/structured
-    PPT bound-entangled states (generic entangled `1`-edge birank-$(6, 6)$ states — as distinct from
-    trivial separable mixtures of $6$ computational-basis product states — plus biranks
-    $(7, 7), (7, 8), (8, 8), (9, 9)$ with CCNR trace norms up to $1.1288$, Pál–Vértesi / Breuer
-    symplectic states, and $(1, 1)$-extended $4 \times 4$ grid states), $R(\rho) \cap \Sigma_2$ has
-    **full Hermitian span $p^2 / p^2$** and in-range NNLS residuals drop to **$3.1 \times 10^{-16}\text{--}1.4 \times 10^{-13}$**.
-  - Note on Level-1 gauge-fixed ancilla-DPS: even after enforcing pointwise left-isometry decoupling
-    $\operatorname{Tr}_A(\sigma) = \tfrac{1}{2} I_2 \otimes \operatorname{Tr}_{AA'}(\sigma)$ and
-    right Schmidt-orthogonality, $\sigma = \rho_{AB} \otimes I_{A'} \otimes |0\rangle\langle 0|_{B'}$
-    remains feasible whenever $\rho_{AB}$ is PPT, so dual separation requires either full multi-copy
-    Level-2/3 PPT constraints or range/kernel-penalized witnesses.
+  - Using analytic complex Gauss–Newton projection onto $W_\perp^\dagger \operatorname{vec}(A B) = 0$
+    coupled with Riemannian nullspace-projected gradient pricing (`inSchmidtCone_iff_exists_ker_orthog`),
+    every tested genuine birank-$(5, 5)$ $3 \otimes 4$ PPT edge state (`#SR1 = 0`, zero product
+    vectors in $R(\rho)$) achieves full Hermitian span $25 / 25$ with $\mathcal{S}_2$ residual
+    $\sim 1.2 \times 10^{-16}$, and every tested genuine birank-$(6, 6)$ $4 \otimes 4$ PPT edge
+    state (`#SR1 = 0`), generalized $4 \times 4$ grid state, antisymmetric-overlap $\Lambda^2(\mathbb{C}^4)$
+    boundary PPT state, and adversarial perturbation minimizing $\sigma_{36}$ achieves **full
+    Hermitian span $36 / 36$** ($\sigma_{36} \in [0.204, 0.455]$) with machine-zero $\mathcal{S}_2$
+    residual (`0.000e+00` to `1.4e-13`).
+- **Choi-lifting negative-eigenvalue obstruction ($M_2(\mathbb{C}) \to M_4(\mathbb{C}) \hookrightarrow M_3(\mathbb{C}) \to M_4(\mathbb{C})$)**:
+  - By `qutritQuquartSN3_iff_exists_choiLift_twoPositive_indecomposable`, any $3 \otimes 4$
+    counterexample must arise as $C_\Phi = \operatorname{diag}(C_\kappa, 0_4) + B B^\dagger$ for an
+    indecomposable $1$-positive map $\kappa : M_2(\mathbb{C}) \to M_4(\mathbb{C})$. A rank-$1$-negative
+    $C_\kappa = P_+ - |\phi\rangle\langle\phi|$ would lift immediately to a non-CP $2$-positive map,
+    but on P. Horodecki's birank-$(5, 5)$ $2 \otimes 4$ PPT state $\rho_{24}$, product vectors inside
+    $R(\rho_{24})$ span all $5$ dimensions of $R(\rho_{24})$; keeping at most $1$ or $2$ negative
+    eigenvalues of $W_{\mathrm{LKCH}}$ while maintaining $1$-positivity collapses
+    $\operatorname{dist}_{\mathrm{dec}}(C_\kappa)$ to $\sim 3.3 \times 10^{-16}$, whereas lifting
+    $3$-negative-eigenvalue indecomposable $C_\kappa$ via $B B^\dagger$ to $\mu_2(C_\Phi) \ge 0$
+    collapses $\operatorname{dist}_{\mathrm{dec}}(C_\Phi)$ to $\sim 10^{-16}$.
 - **Why single-vector peel-off fails while collective decompositions succeed**:
   - On generic entangled birank-$(6, 6)$ two-ququart PPT edge states, rank-$3$ hyperplane peel-off
     faces codimension $(9 - 6) + (9 - 6) = 6 > 4 = \dim_{\mathbb{C}} \mathrm{Gr}(2, 4)$, and
     single-vector rank-$2$ PPT subtraction $\rho - t |\psi\rangle\langle\psi| \in \mathrm{PPT}$ is
     likewise obstructed (`IsPureUnsubtractablePPT` proved unconditionally for UPB states in
-    `DirectAndMapReductions.lean` and observed numerically with
-    $\min_{\psi \in R(\rho) \cap \Sigma_2, \|\psi\|=1} \lambda_{\max}(|\psi\rangle\langle\psi|^{T_B}|_{\ker \rho^{T_B}}) \ge 7.98 \times 10^{-2} > 0$
-    on birank-$(6, 6)$ states).
+    `DirectAndMapReductions.lean`).
   - Algebraically, because $\Sigma_2 = \{M \in M_4(\mathbb{C}) : \operatorname{rank}(M) \le 2\}$ has
     projective codimension $(4 - 2)^2 = 4$ in $\mathbb{P}^{15}$ (and degree $20$), *every*
-    $6$-dimensional subspace $\mathbb{P}(R(\rho)) \cong \mathbb{P}^5 \subset \mathbb{P}^{15}$ has
-    nonempty intersection $\mathbb{P}(R(\rho)) \cap \mathbb{P}(\Sigma_2)$ of projective dimension
-    $\ge 5 - 4 = 1$ (a degree-$20$ curve when $\mathbb{P}(R(\rho))$ meets $\mathbb{P}(\Sigma_2)$
-    transversally in general position, or higher-dimensional in degenerate positions such as
-    $2 \times 3$-supported subspaces where $\operatorname{rank} \le 2$ holds everywhere), furnishing
-    the rich supply of in-range rank-$2$ vectors whose indefinite partial transposes cancel
-    collectively as exemplified by `genTiles2QuquartState_theorem`.
+    $6$-dimensional subspace $\mathbb{P}(R(\rho)) \cong \mathbb{P}^5 \subset \mathbb{P}^{15}$ meets
+    $\mathbb{P}(\Sigma_2)$ in projective dimension $\ge 5 - 4 = 1$, furnishing the curve of in-range
+    rank-$2$ vectors whose indefinite partial transposes cancel collectively as exemplified by
+    `genTiles2QuquartState_theorem`.
 - **Next campaign steps**:
-  1. **Generalize collective cancellation / $2 \times 2$ CP dilation to $M_3(\mathbb{C}) \to M_4(\mathbb{C})$ and $M_4(\mathbb{C}) \to M_4(\mathbb{C})$**:
-     exploit `isKPositive_iff_forall_compressMap_isCompletelyPositive` and `ConeSeparation.lean` to
-     analyze simultaneous global CP + co-CP liftings of `compressMap V Φ` on birank-$(5, 5)$
-     $3 \otimes 4$ and birank-$(6, 6)$ $4 \otimes 4$ extremal faces.
-  2. **Multi-copy Level-2/3 full-PPT SDP & algebraic grid/matrix-net search**:
-     probe non-transversal determinantal matrix nets ($R(\rho)$ intersecting $\Sigma_2$ with
-     deficient Hermitian span $< p^2$); if any witness $(C_\Phi, \rho)$ with
-     $\operatorname{Tr}(C_\Phi \rho) < 0$ exists, export an exact rational certificate under
-     `certificates/ququart_ppt_schmidt_number/manifest.toml` bridged to
+  1. **Exploit `choi_peelOff_kPositive` to prove decomposability of structured / low-negative-inertia Choi liftings $M_2(\mathbb{C}) \to M_4(\mathbb{C}) \hookrightarrow M_3(\mathbb{C}) \to M_4(\mathbb{C})$ and $M_3(\mathbb{C}) \to M_4(\mathbb{C}) \hookrightarrow M_4(\mathbb{C}) \to M_4(\mathbb{C})$**:
+     analyze how the simultaneous $2 \times 2$ Schur-complement condition
+     $C_\kappa + \begin{pmatrix} B_1 + z_1 B_3 \\ B_2 + z_2 B_3 \end{pmatrix}\begin{pmatrix} B_1 + z_1 B_3 \\ B_2 + z_2 B_3 \end{pmatrix}^\dagger \succeq 0$
+     ($\forall z \in \mathbb{C}^2$) forces $C_\Phi$ into the decomposable cone $\{P + Q^{T_A}\}$.
+  2. **Algebraic / high-order SDP search on singular determinantal intersections**:
+     test whether any PPT subspace $V = R(\rho) \subset M_4(\mathbb{C})$ can realize a deficient
+     Hermitian span $\dim_{\mathbb{R}} \operatorname{HermSpan}(V \cap \Sigma_2) < (\dim_{\mathbb{C}} V)^2$
+     analogous to `grid4x5SN3State` ($42 / 81$); if any witness $(C_\Phi, \rho)$ with
+     $\operatorname{Tr}(C_\Phi \rho) < 0$ is found, export an exact rational certificate under
+     `certificates/ququart-ppt-schmidt-number/manifest.toml` bridged to
      `ququart_witness_certifies_sn3_and_indecomposable`.

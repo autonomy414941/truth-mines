@@ -1,29 +1,29 @@
-import TruthMines.Frontier
 import TruthMines.QuquartPPTSchmidtNumber.Basic
 import TruthMines.QuquartPPTSchmidtNumber.Duality
 import TruthMines.QuquartPPTSchmidtNumber.ConeSeparation
 import TruthMines.QuquartPPTSchmidtNumber.LocalProjection
 import TruthMines.QuquartPPTSchmidtNumber.Benchmarks
 import TruthMines.QuquartPPTSchmidtNumber.DirectAndMapReductions
+import TruthMines.QuquartPPTSchmidtNumber.ChoiPeelOff
 
 /-!
 # Open Quantum Problems E35: Schmidt Number of Two-Ququart PPT States and `2`-Positive Maps
 
-Formalizes the frontier statements, two-way biconjugate positive-map equivalences, and
-cross-dimensional structural reductions for **Open Quantum Problems E35**
-(`https://openquantumproblems.com/p/E35`: *"Smallest local dimensions for a PPT state of Schmidt
-number three"*):
+Formalizes the target propositions, two-way biconjugate positive-map equivalences, Choi–Yang–Leung–Tang
+dimension-drop equivalences, and cross-dimensional structural reductions for **Open Quantum Problems
+E35** (`https://openquantumproblems.com/p/E35`: *"Smallest local dimensions for a PPT state of
+Schmidt number three"*):
 
-* **`QuquartPPTSchmidtNumberThree`** (`E35` primary state-side question): whether there exists a
+* **`QuquartPPTSchmidtNumberThree`** (`E35` primary state-side proposition): whether there exists a
   normalized two-ququart (`ℂ⁴ ⊗ ℂ⁴`) PPT density state outside `InSchmidtCone 2` (certifying
   `SN(ρ) ≥ 3`; combined with `twoQuquartSN2State_benchmark` proving `M_PPT(4, 4) ≥ 2` and Lee
   `arXiv:2612.11228v2` bounding `M_PPT(4, 4) ≤ 3`, this asks whether `M_PPT(4, 4) = 3` vs. `2`).
-* **`QuquartTwoPositiveMapsDecomposable`** (`E35` dual operator-algebra question): whether every
+* **`QuquartTwoPositiveMapsDecomposable`** (`E35` dual operator-algebra proposition): whether every
   `2`-positive linear map `Φ : M_4(ℂ) →ₗ[ℂ] M_4(ℂ)` is decomposable (`Φ = Φ₁ + Φ₂ ∘ T`).
 * **`QutritQuquartPPTSchmidtNumberThree`** (Yang–Leung–Tang 2016, Question 3.9 / `E35` companion):
   whether there exists a `3 ⊗ 4` PPT density state outside `InSchmidtCone 2` (certifying
   `SN(ρ) = 3`, since `inSchmidtCone_min_of_posSemidef` bounds every `3 ⊗ 4` state by `min 3 4 = 3`).
-* **`FourByFivePPTSchmidtNumberAtMostThree`** (`E35` `4 ⊗ 5` exact-value question): whether every
+* **`FourByFivePPTSchmidtNumberAtMostThree`** (`E35` `4 ⊗ 5` exact-value proposition): whether every
   `4 ⊗ 5` PPT density state lies in `InSchmidtCone 3` (matching `grid4x5SN3State_benchmark` so that
   `M_PPT(4, 5) = 3` rather than `4`).
 
@@ -34,12 +34,18 @@ number three"*):
 * `qutritQuquartTwoPositiveMaps_iff_not_qutritQuquartSN3`:
   full two-way (`↔`) equivalence between decomposability of all `2`-positive maps
   `M_3(ℂ) →ₗ[ℂ] M_4(ℂ)` and `¬ QutritQuquartPPTSchmidtNumberThree`.
-* `qutritQuquart_imp_ququart`: `QutritQuquartPPTSchmidtNumberThree → QuquartPPTSchmidtNumberThree`
-  via isometric zero-padded `3 ⊗ 4 ↪ 4 ⊗ 4` embedding.
-* `not_ququartSN3_imp_fourByFive_atMostThree`:
-  `¬ QuquartPPTSchmidtNumberThree → FourByFivePPTSchmidtNumberAtMostThree` via our mixed-state
-  local-projection peel-off bound `inSchmidtCone_of_localProjectionB` on `ℂ⁵`.
-* `not_isSeparable_all_hyperplaneProj_of_ququartSN3` and
+* `qutritQuquartSN3_iff_exists_choiLift_twoPositive_indecomposable`:
+  **exact Choi-lifting characterization of Yang–Leung–Tang Question 3.9 (`3 ⊗ 4`)** via
+  `choi_peelOff_kPositive` (`ChoiPeelOff.lean`), reducing `QutritQuquartPPTSchmidtNumberThree` to
+  whether an indecomposable `1`-positive map `κ : M_2(ℂ) →ₗ[ℂ] M_4(ℂ)` admits a CP perturbation
+  `Ψ : M_3(ℂ) →ₗ[ℂ] M_4(ℂ)` making `trivialLift Fin.castSuccEmb κ + Ψ` `2`-positive and
+  indecomposable.
+* `ququartSN3_iff_exists_choiLift_twoPositive_indecomposable`:
+  **exact Choi-lifting characterization of Open Quantum Problems `E35` (`4 ⊗ 4`)** reducing
+  `QuquartPPTSchmidtNumberThree` to `2`-positive indecomposable liftings of indecomposable
+  `1`-positive maps `κ : M_3(ℂ) →ₗ[ℂ] M_4(ℂ)`.
+* `qutritQuquart_imp_ququart`, `not_ququartSN3_imp_fourByFive_atMostThree`,
+  `not_isSeparable_all_hyperplaneProj_of_ququartSN3`, and
   `ququart_witness_certifies_sn3_and_indecomposable`.
 -/
 
@@ -47,15 +53,12 @@ namespace TruthMines.QuquartPPTSchmidtNumber
 
 open scoped ComplexOrder Matrix BigOperators
 
-/-! ### Frontier declarations (`@[open_question]`) -/
+/-! ### Target propositions for Open Quantum Problems E35 -/
 
 /-- **Open Quantum Problems E35 (Primary Formulation: `M_PPT(4, 4) ≥ 3` vs. `2`)**:
 Does there exist a two-ququart (`ℂ⁴ ⊗ ℂ⁴`) quantum density state with positive partial transpose
 (`IsPPT`) whose Schmidt number exceeds `2` (`¬ InSchmidtCone 2 ρ`, i.e., `SN(ρ) ≥ 3`, which equals
 `3` under Lee's upper bound `M_PPT(4, 4) ≤ 3`)? -/
-@[open_question,
-  search_keys "Open Quantum Problems E35" "two-ququart PPT Schmidt number" "M_PPT(4,4)"
-    "smallest PPT state Schmidt number three"]
 def QuquartPPTSchmidtNumberThree : Prop :=
   ∃ ρ : Matrix (Fin 4 × Fin 4) (Fin 4 × Fin 4) ℂ,
     IsDensityState ρ ∧ IsPPT ρ ∧ ¬ InSchmidtCone 2 ρ
@@ -63,9 +66,6 @@ def QuquartPPTSchmidtNumberThree : Prop :=
 /-- **Open Quantum Problems E35 (Dual Positive-Map Formulation)**:
 Is every `2`-positive linear map `Φ : M_4(ℂ) →ₗ[ℂ] M_4(ℂ)` decomposable
 (`Φ = Φ₁ + Φ₂ ∘ T` with `Φ₁, Φ₂` completely positive)? -/
-@[open_question,
-  search_keys "2-positive maps M_4(C) decomposable" "Open Quantum Problems E35"
-    "indecomposable 2-positive map M_4"]
 def QuquartTwoPositiveMapsDecomposable : Prop :=
   ∀ Φ : Matrix (Fin 4) (Fin 4) ℂ →ₗ[ℂ] Matrix (Fin 4) (Fin 4) ℂ,
     IsKPositive 2 Φ → IsDecomposableMap Φ
@@ -74,23 +74,18 @@ def QuquartTwoPositiveMapsDecomposable : Prop :=
 Does there exist a qutrit–ququart (`ℂ³ ⊗ ℂ⁴`) PPT density state outside `InSchmidtCone 2`
 (hence of exact Schmidt number `3`, and by `qutritQuquartTwoPositiveMaps_iff_not_qutritQuquartSN3`
 equivalent to the existence of an indecomposable `2`-positive linear map `M_3(ℂ) → M_4(ℂ)`)? -/
-@[open_question,
-  search_keys "Yang Leung Tang Question 3.9" "qutrit-ququart PPT Schmidt number" "M_PPT(3,4)"
-    "2-positive linear maps M_3(C) to M_4(C)"]
 def QutritQuquartPPTSchmidtNumberThree : Prop :=
   ∃ ρ : Matrix (Fin 3 × Fin 4) (Fin 3 × Fin 4) ℂ,
     IsDensityState ρ ∧ IsPPT ρ ∧ ¬ InSchmidtCone 2 ρ
 
-/-- **Open Quantum Problems E35 (`4 ⊗ 5` Exact-Value Frontier: `M_PPT(4, 5) = 3` vs. `4`)**:
+/-- **Open Quantum Problems E35 (`4 ⊗ 5` Exact-Value Question: `M_PPT(4, 5) = 3` vs. `4`)**:
 Does every `4 ⊗ 5` PPT density state on `ℂ⁴ ⊗ ℂ⁵` have Schmidt number at most `3`
 (`InSchmidtCone 3 ρ`), matching the Krebs–Gachechiladze lower bound `M_PPT(4, 5) ≥ 3`? -/
-@[open_question,
-  search_keys "M_PPT(4,5)" "4x5 PPT Schmidt number" "Open Quantum Problems E35"]
 def FourByFivePPTSchmidtNumberAtMostThree : Prop :=
   ∀ ρ : Matrix (Fin 4 × Fin 5) (Fin 4 × Fin 5) ℂ,
     IsDensityState ρ → IsPPT ρ → InSchmidtCone 3 ρ
 
-/-! ### Normalization bridge, two-way biconjugate equivalences, and cross-dimensional reductions -/
+/-! ### Normalization bridge, two-way biconjugate equivalences, and Choi-lifting characterizations -/
 
 /-- A positive semidefinite complex matrix has trace zero if and only if it is the zero matrix. -/
 theorem posSemidef_trace_eq_zero_iff {α : Type*} [Fintype α]
@@ -212,6 +207,47 @@ theorem qutritQuquartTwoPositiveMaps_iff_not_qutritQuquartSN3 :
   unfold QutritQuquartPPTSchmidtNumberThree
   rw [forall_isKPositive_isDecomposableMap_iff_forall_isPPT_inSchmidtCone (by decide : 1 ≤ 2),
     ← not_exists_densityState_isPPT_not_inSchmidtCone_iff 2]
+
+/-- **Exact Choi-Lifting Characterization of Yang–Leung–Tang Question 3.9 (`3 ⊗ 4`)**:
+`QutritQuquartPPTSchmidtNumberThree` holds if and only if there exist an **indecomposable
+`1`-positive** linear map `κ : M_2(ℂ) →ₗ[ℂ] M_4(ℂ)` and a completely positive linear map
+`Ψ : M_3(ℂ) →ₗ[ℂ] M_4(ℂ)` such that `trivialLift Fin.castSuccEmb κ + Ψ` is `2`-positive and
+indecomposable. -/
+theorem qutritQuquartSN3_iff_exists_choiLift_twoPositive_indecomposable :
+    QutritQuquartPPTSchmidtNumberThree ↔
+      ∃ (κ : Matrix (Fin 2) (Fin 2) ℂ →ₗ[ℂ] Matrix (Fin 4) (Fin 4) ℂ)
+        (Ψ : Matrix (Fin 3) (Fin 3) ℂ →ₗ[ℂ] Matrix (Fin 4) (Fin 4) ℂ),
+        IsKPositive 1 κ ∧ ¬ IsDecomposableMap κ ∧ IsCompletelyPositive Ψ ∧
+          IsKPositive 2 (trivialLift Fin.castSuccEmb κ + Ψ) ∧
+          ¬ IsDecomposableMap (trivialLift Fin.castSuccEmb κ + Ψ) := by
+  classical
+  have h1 : QutritQuquartPPTSchmidtNumberThree ↔
+      ∃ Φ : Matrix (Fin 3) (Fin 3) ℂ →ₗ[ℂ] Matrix (Fin 4) (Fin 4) ℂ,
+        IsKPositive 2 Φ ∧ ¬ IsDecomposableMap Φ := by
+    rw [← not_iff_not, ← qutritQuquartTwoPositiveMaps_iff_not_qutritQuquartSN3]
+    push Not; rfl
+  exact h1.trans (exists_twoPositive_not_decomposable_iff_exists_choiLift (d := 2) (n := Fin 4))
+
+/-- **Exact Choi-Lifting Characterization of Open Quantum Problems `E35` (`4 ⊗ 4`)**:
+`QuquartPPTSchmidtNumberThree` holds if and only if there exist an **indecomposable `1`-positive**
+linear map `κ : M_3(ℂ) →ₗ[ℂ] M_4(ℂ)` and a completely positive linear map
+`Ψ : M_4(ℂ) →ₗ[ℂ] M_4(ℂ)` such that `trivialLift Fin.castSuccEmb κ + Ψ` is `2`-positive and
+indecomposable. -/
+theorem ququartSN3_iff_exists_choiLift_twoPositive_indecomposable :
+    QuquartPPTSchmidtNumberThree ↔
+      ∃ (κ : Matrix (Fin 3) (Fin 3) ℂ →ₗ[ℂ] Matrix (Fin 4) (Fin 4) ℂ)
+        (Ψ : Matrix (Fin 4) (Fin 4) ℂ →ₗ[ℂ] Matrix (Fin 4) (Fin 4) ℂ),
+        IsKPositive 1 κ ∧ ¬ IsDecomposableMap κ ∧ IsCompletelyPositive Ψ ∧
+          IsKPositive 2 (trivialLift Fin.castSuccEmb κ + Ψ) ∧
+          ¬ IsDecomposableMap (trivialLift Fin.castSuccEmb κ + Ψ) := by
+  classical
+  have h1 : QuquartPPTSchmidtNumberThree ↔
+      ∃ Φ : Matrix (Fin 4) (Fin 4) ℂ →ₗ[ℂ] Matrix (Fin 4) (Fin 4) ℂ,
+        IsKPositive 2 Φ ∧ ¬ IsDecomposableMap Φ := by
+    rw [← not_iff_not, ← ququartTwoPositiveMapsDecomposable_iff_not_ququartPPTSchmidtNumberThree]
+    unfold QuquartTwoPositiveMapsDecomposable
+    push Not; rfl
+  exact h1.trans (exists_twoPositive_not_decomposable_iff_exists_choiLift (d := 3) (n := Fin 4))
 
 /-- An affirmative solution to `QutritQuquartPPTSchmidtNumberThree` (`3 ⊗ 4`) immediately yields an
 affirmative solution to `QuquartPPTSchmidtNumberThree` (`4 ⊗ 4`) via zero-padded embedding. -/
