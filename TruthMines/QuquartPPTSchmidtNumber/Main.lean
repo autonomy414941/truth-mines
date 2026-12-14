@@ -5,6 +5,7 @@ import TruthMines.QuquartPPTSchmidtNumber.LocalProjection
 import TruthMines.QuquartPPTSchmidtNumber.Benchmarks
 import TruthMines.QuquartPPTSchmidtNumber.DirectAndMapReductions
 import TruthMines.QuquartPPTSchmidtNumber.ChoiPeelOff
+import TruthMines.QuquartPPTSchmidtNumber.RankBoundedPeelOff
 
 /-!
 # Open Quantum Problems E35: Schmidt Number of Two-Ququart PPT States and `2`-Positive Maps
@@ -44,6 +45,13 @@ Schmidt number three"*):
   **exact Choi-lifting characterization of Open Quantum Problems `E35` (`4 ⊗ 4`)** reducing
   `QuquartPPTSchmidtNumberThree` to `2`-positive indecomposable liftings of indecomposable
   `1`-positive maps `κ : M_3(ℂ) →ₗ[ℂ] M_4(ℂ)`.
+* `qutritQuquartSN3_iff_exists_twoPositive_indecomposable_all_pure_rank_gt_two` &
+  `ququartSN3_iff_qutritQuquartSN3_or_exists_twoPositive_indecomposable_all_pure_rank_gt_two`:
+  **exact pure-image rank-`≥ 3` equivalences and `E35` dichotomy** via sharp rank-`≤ 2` peel-off
+  persistence (`RankBoundedPeelOff.lean`), forcing every counterexample to Question 3.9 (and every
+  `E35` counterexample outside Question 3.9) to map *every* nonzero rank-`1` projection `pureProj v`
+  to operator rank `3` or `4` (while any `2`-positive `Φ : M_4(ℂ) →ₗ[ℂ] M_n(ℂ)` mapping two
+  orthogonal nonzero pure states to rank `≤ 2` is unconditionally completely positive).
 * `qutritQuquart_imp_ququart`, `not_ququartSN3_imp_fourByFive_atMostThree`,
   `not_isSeparable_all_hyperplaneProj_of_ququartSN3`, and
   `ququart_witness_certifies_sn3_and_indecomposable`.
@@ -260,6 +268,80 @@ theorem qutritQuquart_imp_ququart :
   · refine ⟨localCongruence_posSemidef _ _ hPSD, ?_⟩
     rw [embedBipartite_trace, htr]
   · rwa [inSchmidtCone_embedBipartite_iff]
+
+/-- If `¬ QutritQuquartPPTSchmidtNumberThree` (i.e., Yang–Leung–Tang Question 3.9 has no `3 ⊗ 4`
+Schmidt-number-`3` PPT state), then every `2`-positive linear map `Φ : M_4(ℂ) →ₗ[ℂ] M_4(ℂ)`
+mapping at least one nonzero rank-`1` projection `pureProj v` (`v ≠ 0`) to operator rank at most `2`
+is **decomposable**. -/
+theorem isDecomposableMap_of_isTwoPositive_fin4_rankAtMost_two_of_not_qutritQuquartSN3
+    (hno34 : ¬ QutritQuquartPPTSchmidtNumberThree)
+    {Φ : Matrix (Fin 4) (Fin 4) ℂ →ₗ[ℂ] Matrix (Fin 4) (Fin 4) ℂ}
+    (hΦ : IsKPositive 2 Φ) {v : Fin 4 → ℂ} (hv : v ≠ 0)
+    (hrank : HasOperatorRankAtMost 2 (Φ (pureProj v))) :
+    IsDecomposableMap Φ := by
+  obtain ⟨U, Ψ_CP, κ, _, _, hΨ_CP, hκ_2, hΦ_eq, _⟩ :=
+    unitary_peelOff_fin_succ (d := 3) (le_refl 2) hΦ hv hrank
+  have hκ_dec : IsDecomposableMap κ :=
+    (qutritQuquartTwoPositiveMaps_iff_not_qutritQuquartSN3.mpr hno34) κ hκ_2
+  rw [hΦ_eq]
+  exact isDecomposableMap_add (isDecomposableMap_of_isCompletelyPositive hΨ_CP)
+    (isDecomposableMap_congruenceMap Uᴴ
+      ((isDecomposableMap_trivialLift_iff Fin.castSuccEmb κ).mpr hκ_dec))
+
+/-- **Exact Pure-Image Rank-`≥ 3` Equivalence for Yang–Leung–Tang Question 3.9 (`3 ⊗ 4`)**:
+`QutritQuquartPPTSchmidtNumberThree` holds if and only if there exists an indecomposable
+`2`-positive linear map `Φ : M_3(ℂ) →ₗ[ℂ] M_4(ℂ)` whose output `Φ (pureProj v)` has operator rank
+strictly greater than `2` (`3` or `4`) for **every** nonzero vector `v ∈ ℂ³`. -/
+theorem qutritQuquartSN3_iff_exists_twoPositive_indecomposable_all_pure_rank_gt_two :
+    QutritQuquartPPTSchmidtNumberThree ↔
+      ∃ Φ : Matrix (Fin 3) (Fin 3) ℂ →ₗ[ℂ] Matrix (Fin 4) (Fin 4) ℂ,
+        IsKPositive 2 Φ ∧ ¬ IsDecomposableMap Φ ∧
+          ∀ v : Fin 3 → ℂ, v ≠ 0 → ¬ HasOperatorRankAtMost 2 (Φ (pureProj v)) := by
+  classical
+  constructor
+  · intro h34
+    have hex : ∃ Φ : Matrix (Fin 3) (Fin 3) ℂ →ₗ[ℂ] Matrix (Fin 4) (Fin 4) ℂ,
+        IsKPositive 2 Φ ∧ ¬ IsDecomposableMap Φ := by
+      by_contra hno
+      push Not at hno
+      exact (qutritQuquartTwoPositiveMaps_iff_not_qutritQuquartSN3.mp hno) h34
+    rcases hex with ⟨Φ, hΦ2, hnotDec⟩
+    refine ⟨Φ, hΦ2, hnotDec, fun v hv hrank =>
+      hnotDec (isDecomposableMap_of_isTwoPositive_fin3_rankAtMost_two hΦ2 hv hrank)⟩
+  · rintro ⟨Φ, hΦ2, hnotDec, _⟩
+    by_contra hno34
+    exact hnotDec ((qutritQuquartTwoPositiveMaps_iff_not_qutritQuquartSN3.mpr hno34) Φ hΦ2)
+
+/-- **Exact Pure-Image Rank Dichotomy for Open Quantum Problems `E35` (`4 ⊗ 4`)**:
+`QuquartPPTSchmidtNumberThree` holds if and only if either `QutritQuquartPPTSchmidtNumberThree`
+holds (settling Question 3.9 in `3 ⊗ 4`) or there exists a genuinely four-dimensional
+indecomposable `2`-positive linear map `Φ : M_4(ℂ) →ₗ[ℂ] M_4(ℂ)` whose output `Φ (pureProj v)` has
+operator rank strictly greater than `2` (`3` or `4`) for **every** nonzero vector `v ∈ ℂ⁴`. -/
+theorem ququartSN3_iff_qutritQuquartSN3_or_exists_twoPositive_indecomposable_all_pure_rank_gt_two :
+    QuquartPPTSchmidtNumberThree ↔
+      QutritQuquartPPTSchmidtNumberThree ∨
+        ∃ Φ : Matrix (Fin 4) (Fin 4) ℂ →ₗ[ℂ] Matrix (Fin 4) (Fin 4) ℂ,
+          IsKPositive 2 Φ ∧ ¬ IsDecomposableMap Φ ∧
+            ∀ v : Fin 4 → ℂ, v ≠ 0 → ¬ HasOperatorRankAtMost 2 (Φ (pureProj v)) := by
+  classical
+  constructor
+  · intro h44
+    by_cases h34 : QutritQuquartPPTSchmidtNumberThree
+    · exact Or.inl h34
+    · have hex : ∃ Φ : Matrix (Fin 4) (Fin 4) ℂ →ₗ[ℂ] Matrix (Fin 4) (Fin 4) ℂ,
+          IsKPositive 2 Φ ∧ ¬ IsDecomposableMap Φ := by
+        by_contra hno
+        push Not at hno
+        exact (ququartTwoPositiveMapsDecomposable_iff_not_ququartPPTSchmidtNumberThree.mp hno) h44
+      rcases hex with ⟨Φ, hΦ2, hnotDec⟩
+      exact Or.inr ⟨Φ, hΦ2, hnotDec, fun v hv hrank =>
+        hnotDec (isDecomposableMap_of_isTwoPositive_fin4_rankAtMost_two_of_not_qutritQuquartSN3
+          h34 hΦ2 hv hrank)⟩
+  · rintro (h34 | ⟨Φ, hΦ2, hnotDec, _⟩)
+    · exact qutritQuquart_imp_ququart h34
+    · by_contra hno44
+      exact hnotDec
+        ((ququartTwoPositiveMapsDecomposable_iff_not_ququartPPTSchmidtNumberThree.mpr hno44) Φ hΦ2)
 
 /-- **Cross-Dimensional Peel-Off Reduction (`4 ⊗ 4 → 4 ⊗ 5`)**:
 if `QuquartPPTSchmidtNumberThree` is false (so `M_PPT(4, 4) = 2`), then every `4 ⊗ 5` PPT density

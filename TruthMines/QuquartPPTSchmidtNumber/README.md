@@ -136,13 +136,39 @@ literature hypotheses baked into definitions:
      at any coordinate $p$ into a completely positive map $\Psi = \mathrm{choiPeelMap}\;\Phi\;p$
      matching $\Phi(E_{p,p})$ plus the trivial lifting of an $r$-positive map
      $\kappa : M_{m-1}(\mathbb{C}) \to M_n(\mathbb{C})$.
-8. **`Main.lean` — Target Propositions, Two-Way Biconjugate & Choi-Lifting Equivalences, and Cross-Dimensional Reductions**:
+8. **`RankBoundedPeelOff.lean` — Sharp Rank-`≤ k` Peel-Off Persistence and Pure-Image Rank Obstructions**:
+   - **Loewner monotonicity of `HasOperatorRankAtMost`**
+     (`card_pos_eigenvalues_le_of_le_posSemidef_hasOperatorRankAtMost`,
+     `card_pos_eigenvalues_le_of_hasOperatorRankAtMost`,
+     `hasOperatorRankAtMost_of_le_posSemidef`): $0 \preceq B \preceq A$ and
+     `HasOperatorRankAtMost k A` imply at most $k$ nonzero eigenvalues for $B$ and
+     `HasOperatorRankAtMost k B`.
+   - **Sharp rank-`≤ k` peel-off persistence theorem**
+     (`choi_peelOff_preserves_kPositive_of_hasOperatorRankAtMost`,
+     `choi_peelOff_kPositive_exact_of_hasOperatorRankAtMost`): whenever $2 \le k$ and
+     `HasOperatorRankAtMost k (Φ (E_{p,p}))` ($p \notin \mathrm{range}(\iota)$), the Choi-peeled
+     restriction $\kappa = \mathrm{congruenceMap}\;(\mathrm{embedMatrix}\;\iota)\;(\Phi - \mathrm{choiPeelMap}\;\Phi\;p)$
+     retains **full $k$-positivity** (`IsKPositive k κ`), sharp against rank $k + 1$ (where the
+     reduction map $R_2 : M_3(\mathbb{C}) \to M_3(\mathbb{C})$ at $k = 2$ has output rank $3$ and
+     peels to a $1$-positive map that is not $2$-positive).
+   - **Unitary-equivariant pure-state peeling and unconditional complete-positivity theorems**
+     (`unitary_peelOff_fin_succ`, `isCompletelyPositive_of_isKPositive_succ_rankAtMost`,
+     `isCompletelyPositive_of_isTwoPositive_fin3_rankAtMost_two`,
+     `isCompletelyPositive_of_isTwoPositive_fin4_two_orthog_rankAtMost_two`):
+     every $2$-positive map $M_3(\mathbb{C}) \to M_n(\mathbb{C})$ mapping at least one nonzero pure
+     state $|v\rangle\langle v|$ to rank $\le 2$ is **completely positive** (hence decomposable),
+     and every $2$-positive map $M_4(\mathbb{C}) \to M_n(\mathbb{C})$ mapping two orthogonal nonzero
+     pure states to rank $\le 2$ is **completely positive** (hence decomposable).
+9. **`Main.lean` — Target Propositions, Two-Way Biconjugate, Choi-Lifting & Pure-Image Rank Equivalences, and Cross-Dimensional Reductions**:
    - Defines `QuquartPPTSchmidtNumberThree`, `QuquartTwoPositiveMapsDecomposable`,
      `QutritQuquartPPTSchmidtNumberThree`, and `FourByFivePPTSchmidtNumberAtMostThree`.
    - Proves `ququartTwoPositiveMapsDecomposable_iff_not_ququartPPTSchmidtNumberThree` (`↔`),
      `qutritQuquartTwoPositiveMaps_iff_not_qutritQuquartSN3` (`↔`),
      `qutritQuquartSN3_iff_exists_choiLift_twoPositive_indecomposable` (`↔`),
      `ququartSN3_iff_exists_choiLift_twoPositive_indecomposable` (`↔`),
+     `isDecomposableMap_of_isTwoPositive_fin4_rankAtMost_two_of_not_qutritQuquartSN3`,
+     `qutritQuquartSN3_iff_exists_twoPositive_indecomposable_all_pure_rank_gt_two` (`↔`),
+     `ququartSN3_iff_qutritQuquartSN3_or_exists_twoPositive_indecomposable_all_pure_rank_gt_two` (`↔`),
      `qutritQuquart_imp_ququart`, `not_ququartSN3_imp_fourByFive_atMostThree`,
      `not_isSeparable_all_hyperplaneProj_of_ququartSN3`, and
      `ququart_witness_certifies_sn3_and_indecomposable`.
@@ -189,15 +215,33 @@ literature hypotheses baked into definitions:
     $\mathbb{P}(\Sigma_2)$ in projective dimension $\ge 5 - 4 = 1$, furnishing the curve of in-range
     rank-$2$ vectors whose indefinite partial transposes cancel collectively as exemplified by
     `genTiles2QuquartState_theorem`.
+- **Holomorphic polarization & $4 \otimes 4$ core-completion obstruction for deficient Hermitian span $\dim_{\mathbb{R}} \operatorname{HermSpan}(R(\rho) \cap \Sigma_2) < p^2$**:
+  - By holomorphic polarization on the totally real diagonal, $H \in \operatorname{Herm}(V)$ vanishes
+    on $V \cap \Sigma_2$ iff $P_{S_\ell} H P_{S_\ell} = 0$ on $S_\ell = \operatorname{span}_{\mathbb{C}}(X_\ell)$
+    for every irreducible component $X_\ell \subseteq V \cap \Sigma_2$. Disjoint-block reducible
+    $4 \times 4$ PPT grid subspaces realize deficient Hermitian span (e.g. $34 / 36$ at $p = 6$)
+    only via block-diagonal direct sums that decompose into $\mathcal{S}_2$ with residual
+    $\sim 10^{-16}$.
+  - Testing low-rank $4 \otimes 4$ PPT completions $\rho = K_0 + G G^\dagger$ of the $3 \times 3$
+    rank-$3$ entangled core $K_0$ of `grid4x5SN3State` ($\lambda_{\min}(K_0^{T_B}) = -\sqrt{3}$)
+    shows that $\operatorname{rank}(G) \le 3$ has no PPT completions, while every feasible
+    $4 \otimes 4$ PPT completion for $\operatorname{rank}(G) \in \{4, 5, 6\}$ ($p \in \{7, 8, 9\}$)
+    achieves **full Hermitian span $p^2 / p^2$** ($49 / 49$, $64 / 64$, $81 / 81$,
+    $\sigma_{p^2} \in [0.425, 0.894]$) and converges to machine-zero $\mathcal{S}_2$ residual
+    (`0.000e+00`) because $4 \otimes 4$ lacks the second ancilla column required in $4 \otimes 5$ to
+    lock both off-diagonal cross-terms simultaneously.
 - **Next campaign steps**:
-  1. **Exploit `choi_peelOff_kPositive` to prove decomposability of structured / low-negative-inertia Choi liftings $M_2(\mathbb{C}) \to M_4(\mathbb{C}) \hookrightarrow M_3(\mathbb{C}) \to M_4(\mathbb{C})$ and $M_3(\mathbb{C}) \to M_4(\mathbb{C}) \hookrightarrow M_4(\mathbb{C}) \to M_4(\mathbb{C})$**:
-     analyze how the simultaneous $2 \times 2$ Schur-complement condition
-     $C_\kappa + \begin{pmatrix} B_1 + z_1 B_3 \\ B_2 + z_2 B_3 \end{pmatrix}\begin{pmatrix} B_1 + z_1 B_3 \\ B_2 + z_2 B_3 \end{pmatrix}^\dagger \succeq 0$
-     ($\forall z \in \mathbb{C}^2$) forces $C_\Phi$ into the decomposable cone $\{P + Q^{T_A}\}$.
-  2. **Algebraic / high-order SDP search on singular determinantal intersections**:
-     test whether any PPT subspace $V = R(\rho) \subset M_4(\mathbb{C})$ can realize a deficient
-     Hermitian span $\dim_{\mathbb{R}} \operatorname{HermSpan}(V \cap \Sigma_2) < (\dim_{\mathbb{C}} V)^2$
-     analogous to `grid4x5SN3State` ($42 / 81$); if any witness $(C_\Phi, \rho)$ with
+  1. **Analyze the uniform pure-image rank-$\ge 3$ regime (`rank Φ(|v⟩⟨v|) ∈ {3, 4}` for all $v \ne 0$)**:
+     by `qutritQuquartSN3_iff_exists_twoPositive_indecomposable_all_pure_rank_gt_two` and
+     `ququartSN3_iff_qutritQuquartSN3_or_exists_twoPositive_indecomposable_all_pure_rank_gt_two`,
+     any remaining Choi lifting $C_\Phi = \operatorname{diag}(C_\kappa, 0_4) + L L^\dagger$ must have
+     $\operatorname{rank}(\Phi(|v\rangle\langle v|)) \in \{3, 4\}$ on all of $\mathbb{C}P^{m-1}$;
+     investigate rank-$3$ / rank-$4$ simultaneous $2 \times 2$ Schur-complement decomposability
+     bounds when $A = \Phi(E_{d,d})$ has rank $3$ or $4$.
+  2. **Non-block-diagonal reducible determinantal intersections & higher-order SDP search**:
+     test whether any $3 \otimes 4$ or $4 \otimes 4$ PPT subspace $V = R(\rho)$ can force every
+     irreducible component $X_\ell \subseteq V \cap \Sigma_2$ into a proper subspace $S_\ell \subsetneq V$
+     without a block-diagonal splitting of $\rho$; if any witness $(C_\Phi, \rho)$ with
      $\operatorname{Tr}(C_\Phi \rho) < 0$ is found, export an exact rational certificate under
      `certificates/ququart-ppt-schmidt-number/manifest.toml` bridged to
      `ququart_witness_certifies_sn3_and_indecomposable`.
