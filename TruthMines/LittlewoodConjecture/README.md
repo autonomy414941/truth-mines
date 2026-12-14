@@ -180,3 +180,13 @@ Dirichlet estimate `L(x, y) ≤ 1 / 2`.
   `η₀ / |w₁ - w₂|` separation of all counterexamples, triple-Pell simultaneous quadratic-norm
   decomposition in `ℤ[√(a b)]`, `ℤ[√a]`, and `ℤ[√b]`, and exact `ℤ[√a, √b, √(a b)]×` unit-plane
   `√(a b)`-elimination (`D m₀ - C u₀ - B v₀ = 0`).
+* `HardCoreBadCantorAndStabilizer.lean` — self-contained simple continued-fraction engine
+  (`cfReal`, exact Möbius tail `cfReal_mobius`, sequence injectivity `cfReal_injective`,
+  periodic evaluation `cfReal_const_two_mul`, and universal `Bad(ℝ)` theorem
+  `isBadlyApproxReal_cfReal`), explicit injective Cantor continuum
+  `hardCoreBadCantor a : (ℕ → Bool) ↪ ℝ` (`a ≥ 1`, `d = a² + 1`) inside `Bad(ℝ)` linearly
+  independent of `{1, √d}` over `ℚ` with unconditional `LittlewoodPair (Real.sqrt d) (hardCoreBadCantor a ω)`
+  (`hardCoreBadCantor_in_hard_core`, `littlewoodPair_sqrt2_hardCoreBadCantor`), and Schmidt
+  norm-form subspace non-degeneracy (`biquadratic_subspace_stabilizer_iff`,
+  `biquadratic_unit_stabilizer_eq_pm_one`) with 2D coordinate-plane Pell stabilizer dichotomy
+  (`biquadratic_coord_planes_stabilized`).
