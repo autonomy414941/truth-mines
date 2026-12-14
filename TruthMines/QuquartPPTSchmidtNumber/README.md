@@ -326,7 +326,45 @@ literature hypotheses baked into definitions:
      `grassmannSchur_complement_normSq_ge_neg_choi_re`,
      `choiMatrix_nonneg_on_coupling_adj_ker_fin2`,
      `swappedQutrit_compressedChoi_nonneg_on_rankOne_hyperplane`).
-15. **`Main.lean` — Target Propositions, Two-Way Biconjugate, Choi-Lifting, Pure-Image Rank, Pseudoinverse-Free `Gr(2, 4)` Hodge-Dual & Choi-Swapped `I_3` Equivalences, and Cross-Dimensional Reductions**:
+15. **`KrylovLowRankAndSchurGraph.lean` — Codomain `2`-Frame Complete Positivity, Boundary First-Variation Normal Factorization, Krylov Low-Rank Theorems (`2 ⊗ 4` Rank `≤ 4` & `3 ⊗ 4` Birank `(5, 5)`), and `3 ⊗ 3 ↪ 4 ⊗ 3` Schur-Graph Dilation**:
+   - **Codomain-only `2`-frame complete-positivity equivalence & `Gr(2, 4)` full-map Hodge-dual CP**
+     (`hasSchmidtRankAtMost_two_right_fin2`, `isCompletelyPositive_of_isTwoPositive_codomain_fin2`,
+     `isTwoPositive_iff_forall_twoFrame_codomainCongruence_isCompletelyPositive`,
+     `hodgeDual_fullMap_twoFrame_compressions_isCompletelyPositive`):
+     proves that every $2$-positive map into $M_2(\mathbb{C})$ is completely positive and equates
+     $2$-positivity of $\Phi : M_m(\mathbb{C}) \to M_{r+2}(\mathbb{C})$ to complete positivity of
+     every isometric $2$-frame codomain compression $V^\dagger \Phi(\cdot) V : M_m(\mathbb{C}) \to M_2(\mathbb{C})$,
+     upgrading both full $[V \mid W] \in U(4)$ diagonal block maps and every tilted $2$-frame
+     compression $(V R_1 + W R_2)^\dagger \Phi(\cdot) (V R_1 + W R_2)$ on `E35` to completely
+     positive maps.
+   - **Boundary first-variation normal factorization for extremal `2`-positive maps**
+     (`choiMatrix_mulVec_eq_vecTensor_normal_of_sr2_zero`,
+     `alice_orthog_normal_of_sr2_zero`):
+     proves that at every Schmidt-rank-$\le 2$ boundary zero $\langle \psi, C_\Psi \psi \rangle = 0$
+     of a $2$-positive map $\Psi : M_m(\mathbb{C}) \to M_3(\mathbb{C})$ with $[V \mid w] \in U(3)$,
+     $C_\Psi \psi$ factors as a product vector $a \otimes w$ along $w$ with $a \perp \mathrm{AliceSpan}(\psi)$.
+   - **Krylov invariant-subspace bilinear zero theorems & unconditional `2 ⊗ 4` rank-`≤ 4` / `3 ⊗ 4` birank-`(5, 5)` settlement**
+     (`exists_bilinear_zero_fin2`, `exists_bilinear_zero_fin3_succ`,
+     `exists_product_kernel_of_hasOperatorRankAtMost_fin_add_two_right`,
+     `exists_product_kernel_of_hasOperatorRankAtMost_fin3_succ`,
+     `isSeparable_of_isPPT_twoByFour_of_rank_or_ptRank_le_four`,
+     `inSchmidtCone_two_of_isPPT_fin3_fin4_of_rank_or_ptRank_le_five`):
+     proves via matrix-trace column augmentation, Krylov observability determinants,
+     Cayley–Hamilton, and Axler polynomial factorization over $\mathbb{C}$ that every complex
+     bilinear pencil $\mathbb{C}^2 \times \mathbb{C}^n \to \mathbb{C}^n$ and
+     $\mathbb{C}^3 \times \mathbb{C}^n \to \mathbb{C}^{n+1}$ ($n \ge 1$) has a nontrivial zero,
+     settling **all** $2 \otimes 4$ `IsPPT` states with $\min(\operatorname{rank}\rho, \operatorname{rank}\rho^{T_B}) \le 4$
+     (unconditionally separable) and **all** $3 \otimes 4$ `IsPPT` states with
+     $\min(\operatorname{rank}\rho, \operatorname{rank}\rho^{T_B}) \le 5$ — including **every
+     birank-$(5, 5)$, $(5, k)$, and $(k, 5)$ edge and non-edge $3 \otimes 4$ PPT entangled state**
+     — unconditionally in `InSchmidtCone 2`.
+   - **`3 ⊗ 3 ↪ 4 ⊗ 3` Schur-graph dilation, exact trace cancellation, scale invariance, and Question 3.9 bridge**
+     (`schurGraphMatrix`, `schurGraphDilate`, `conj_schurGraphMatrix_choiIdentityLift`,
+     `trace_choiIdentityLift_mul_schurGraphDilate`, `inSchmidtCone_schurGraphDilate_smul_iff`,
+     `inSchmidtCone_two_schurGraphDilate_of_isSeparable`,
+     `isDecomposableMap_of_forall_isPPT_schurGraphDilate_inSchmidtCone_two`,
+     `forall_fin3_fin4_isPPT_inSchmidtCone_two_of_schurGraphDilate`).
+16. **`Main.lean` — Target Propositions, Two-Way Biconjugate, Choi-Lifting, Pure-Image Rank, Pseudoinverse-Free `Gr(2, 4)` Hodge-Dual & Choi-Swapped `I_3` Equivalences, and Cross-Dimensional Reductions**:
    - Defines `QuquartPPTSchmidtNumberThree`, `QuquartTwoPositiveMapsDecomposable`,
      `QutritQuquartPPTSchmidtNumberThree`, `FourByFivePPTSchmidtNumberAtMostThree`, and
      `QutritTwoPositiveMapsDecomposable`.

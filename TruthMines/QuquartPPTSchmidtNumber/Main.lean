@@ -12,6 +12,7 @@ import TruthMines.QuquartPPTSchmidtNumber.IdentityLiftAndQutritReduction
 import TruthMines.QuquartPPTSchmidtNumber.TwoQubitAndAnisotropicPeel
 import TruthMines.QuquartPPTSchmidtNumber.WoronowiczAndQutritDecomposability
 import TruthMines.QuquartPPTSchmidtNumber.HodgeDualAndFourDimensionalSplit
+import TruthMines.QuquartPPTSchmidtNumber.KrylovLowRankAndSchurGraph
 
 /-!
 # Open Quantum Problems E35: Schmidt Number of Two-Ququart PPT States and `2`-Positive Maps
@@ -1088,5 +1089,73 @@ theorem qutritQuquart_schurLift_nonneg_on_coupling_adj_ker
     (hker : (D 0)ᴴ.mulVec (fun b => ψ (0, b)) + (D 1)ᴴ.mulVec (fun b => ψ (1, b)) = 0) :
     0 ≤ (star ψ ⬝ᵥ (choiMatrix κ).mulVec ψ).re :=
   choiMatrix_nonneg_on_coupling_adj_ker_fin2 hGS ψ hker
+
+/-- **Exact Codomain-Only `2`-Frame Complete-Positivity Equivalence for `2`-Positivity**:
+a linear map `Φ : M_m(ℂ) →ₗ[ℂ] M_{r+2}(ℂ)` is `2`-positive if and only if
+`codomainCongruenceMap Vᴴ Φ : M_m(ℂ) →ₗ[ℂ] M_2(ℂ)` is **completely positive** for every isometric
+`2`-frame `V ∈ St(2, r + 2)`. -/
+theorem twoPositive_iff_forall_twoFrame_codomainCongruence_isCompletelyPositive
+    {m : Type*} [Fintype m] [DecidableEq m] {r : ℕ}
+    (Φ : Matrix m m ℂ →ₗ[ℂ] Matrix (Fin (r + 2)) (Fin (r + 2)) ℂ) :
+    IsKPositive 2 Φ ↔
+      ∀ V : Matrix (Fin (r + 2)) (Fin 2) ℂ, Vᴴ * V = 1 →
+        IsCompletelyPositive (codomainCongruenceMap Vᴴ Φ) :=
+  isTwoPositive_iff_forall_twoFrame_codomainCongruence_isCompletelyPositive Φ
+
+/-- **Unconditional `Gr(2, 4)` Full-Map Hodge-Dual & Tilted `2`-Frame Complete Positivity (`E35`)**:
+for every `2`-positive map `Φ : M_4(ℂ) →ₗ[ℂ] M_4(ℂ)` and unitary `2 + 2` splitting `[V | W] ∈ U(4)`,
+both full diagonal block maps `Vᴴ Φ(·) V` and `Wᴴ Φ(·) W` and every tilted `2`-frame compression
+`(V R₁ + W R₂)ᴴ Φ(·) (V R₁ + W R₂)` are unconditionally completely positive. -/
+theorem ququart_hodgeDual_fullMap_twoFrame_compressions_isCompletelyPositive
+    {Φ : Matrix (Fin 4) (Fin 4) ℂ →ₗ[ℂ] Matrix (Fin 4) (Fin 4) ℂ} (hΦ : IsKPositive 2 Φ)
+    {V W : Matrix (Fin 4) (Fin 2) ℂ} (hV : Vᴴ * V = 1) (hW : Wᴴ * W = 1) :
+    IsCompletelyPositive (codomainCongruenceMap Vᴴ Φ) ∧
+      IsCompletelyPositive (codomainCongruenceMap Wᴴ Φ) ∧
+      ∀ R₁ R₂ : Matrix (Fin 2) (Fin 2) ℂ,
+        IsCompletelyPositive (codomainCongruenceMap (V * R₁ + W * R₂)ᴴ Φ) :=
+  hodgeDual_fullMap_twoFrame_compressions_isCompletelyPositive hΦ hV hW
+
+/-- **Unconditional Low-Rank `2 ⊗ 4` PPT Separability Theorem** (sharp Kraus–Cirac–Karnas–Lewenstein
+threshold, matching P. Horodecki's birank-`(5, 5)` `2 ⊗ 4` PPT entangled bound):
+every `2 ⊗ 4` `IsPPT` operator with `HasOperatorRankAtMost 4 ρ` or
+`HasOperatorRankAtMost 4 (partialTransposeB ρ)` is unconditionally separable. -/
+theorem qubitQuquart_ppt_rank_or_ptRank_le_four_isSeparable
+    {ρ : Matrix (Fin 2 × Fin 4) (Fin 2 × Fin 4) ℂ} (hPPT : IsPPT ρ)
+    (hrank : HasOperatorRankAtMost 4 ρ ∨ HasOperatorRankAtMost 4 (partialTransposeB ρ)) :
+    IsSeparable ρ :=
+  isSeparable_of_isPPT_twoByFour_of_rank_or_ptRank_le_four hPPT hrank
+
+/-- **Unconditional Birank-`(5, 5)` and Rank-`≤ 5` `3 ⊗ 4` PPT `InSchmidtCone 2` Theorem**:
+every `3 ⊗ 4` `IsPPT` operator with `HasOperatorRankAtMost 5 ρ` or
+`HasOperatorRankAtMost 5 (partialTransposeB ρ)` — covering **all birank-`(5, 5)`, `(5, k)`, and
+`(k, 5)` edge and non-edge `3 ⊗ 4` PPT entangled states** — lies unconditionally in
+`InSchmidtCone 2`. -/
+theorem qutritQuquart_ppt_rank_or_ptRank_le_five_inSchmidtCone_two
+    {ρ : Matrix (Fin 3 × Fin 4) (Fin 3 × Fin 4) ℂ} (hPPT : IsPPT ρ)
+    (hrank : HasOperatorRankAtMost 5 ρ ∨ HasOperatorRankAtMost 5 (partialTransposeB ρ)) :
+    InSchmidtCone 2 ρ :=
+  inSchmidtCone_two_of_isPPT_fin3_fin4_of_rank_or_ptRank_le_five hPPT hrank
+
+/-- **Unconditional Separable `3 ⊗ 3 ↪ 4 ⊗ 3` Schur-Graph `InSchmidtCone 2` Theorem**:
+for every separable `3 ⊗ 3` operator `ρ` and coupling `D' : Fin 3 → M_3(ℂ)`,
+`schurGraphDilate D' ρ` lies unconditionally in `InSchmidtCone 2`. -/
+theorem qutrit_separable_schurGraphDilate_inSchmidtCone_two
+    (D' : Fin 3 → Matrix (Fin 3) (Fin 3) ℂ)
+    {ρ : Matrix (Fin 3 × Fin 3) (Fin 3 × Fin 3) ℂ} (hsep : IsSeparable ρ) :
+    InSchmidtCone 2 (schurGraphDilate D' ρ) :=
+  inSchmidtCone_two_schurGraphDilate_of_isSeparable D' hsep
+
+/-- **Yang–Leung–Tang Question 3.9 Reduction to `3 ⊗ 3 ↪ 4 ⊗ 3` Schur-Graph Dilation**:
+if `InSchmidtCone 2 (schurGraphDilate D' ρ)` holds for every `3 ⊗ 3` `IsPPT` operator `ρ` and
+coupling `D' : Fin 3 → M_3(ℂ)` (already proved unconditionally for all separable `ρ` by
+`qutrit_separable_schurGraphDilate_inSchmidtCone_two`), then `¬ QutritQuquartPPTSchmidtNumberThree`
+holds. -/
+theorem not_qutritQuquartSN3_of_forall_isPPT_schurGraphDilate_inSchmidtCone_two
+    (hSG : ∀ (D' : Fin 3 → Matrix (Fin 3) (Fin 3) ℂ)
+      (ρ : Matrix (Fin 3 × Fin 3) (Fin 3 × Fin 3) ℂ),
+      IsPPT ρ → InSchmidtCone 2 (schurGraphDilate D' ρ)) :
+    ¬ QutritQuquartPPTSchmidtNumberThree := by
+  rintro ⟨ρ, _, hPPT, hnotS2⟩
+  exact hnotS2 ((forall_fin3_fin4_isPPT_inSchmidtCone_two_of_schurGraphDilate hSG).2 ρ hPPT)
 
 end TruthMines.QuquartPPTSchmidtNumber
