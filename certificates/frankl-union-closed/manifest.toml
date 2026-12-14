@@ -1,0 +1,52 @@
+schema_version = 1
+family = "frankl-union-closed"
+description = "Boundary-cover certificates, join-distributive D(L)-obstruction witness, and exhaustive small-lattice boundary-cover verification for Frankl's union-closed sets conjecture."
+
+[[claims]]
+id = "join-distributive-boundary-cover-and-dl-obstruction"
+summary = "Certifies the 109-element Z_3-symmetric join-distributive lattice with J(L) intersect D(L) = empty yet positive boundary-cover surplus (+8), extremal maximal/top-rank join-irreducible witnesses (28-set and 251-set antimatroids), and exhaustive boundary-cover verification across all 2479 intersection-closed lattices on m=4."
+tier = "standard"
+lean_reduction = [
+  "TruthMines.UnionClosed.BoundaryCover",
+  "TruthMines.UnionClosed.UpperSemimodular",
+  "TruthMines.UnionClosed.Antimatroid",
+]
+
+[[claims.inputs]]
+path = "verify.py"
+sha256 = "ff097654908f13db3e91e072dbe6ce48f4bf43513db3418d8d6133725b834dbf"
+
+[[claims.checks]]
+name = "verify-boundary-cover-and-join-distributive-witnesses"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "verify.py"]
+timeout_seconds = 60
+expect_exit = 0
+expect_stdout_contains = [
+  "VERIFIED: Z3-109 (J intersect D(L) = 0, max boundary surplus = +8)",
+  "all 2479 m=4 lattices (693 USM + 1786 non-USM)",
+]
+
+[[claims.checks]]
+name = "reject-false-pointwise-dl-claim"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "verify.py", "--tamper-dl-claim"]
+timeout_seconds = 30
+expect_exit = 1
+expect_stderr_contains = ["expected nonempty J(L) intersect D(L)"]
+
+[[claims.checks]]
+name = "reject-inflated-boundary-surplus"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "verify.py", "--tamper-boundary-bound"]
+timeout_seconds = 30
+expect_exit = 1
+expect_stderr_contains = ["max boundary surplus 8 below required 9"]
+
+[[claims.checks]]
+name = "reject-broken-antimatroid-closure"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "verify.py", "--tamper-union-closure"]
+timeout_seconds = 30
+expect_exit = 1
+expect_stderr_contains = ["union closure violated"]

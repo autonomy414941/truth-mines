@@ -1,0 +1,437 @@
+import Mathlib.Data.Finset.Max
+import TruthMines.UnionClosed.UpperSemimodular
+
+/-!
+# Antimatroids, Join-Distributive Upper Semimodular Lattices, and Exact Boundary-Cover Counting
+
+A finite antimatroid `(E, 𝒜)` is a nonempty union-closed set system `𝒜 ⊆ 2^E` that is accessible
+(`∀ X ∈ 𝒜, X ≠ ∅ → ∃ e ∈ X, X.erase e ∈ 𝒜`). Ordered by inclusion, finite antimatroids are
+precisely the finite **join-distributive** (equivalently, upper locally distributive or
+upper semimodular + meet-semidistributive) lattices (Dilworth 1940; Edelman 1980; Jamison 1980).
+
+This module constructs the inclusion lattice `AntimatroidLattice 𝒜` of any finite antimatroid `𝒜`
+and proves:
+1. **Augmentation & Cover Characterization**: `X ⋖ Y` in `AntimatroidLattice 𝒜` iff
+   `∃ e ∉ X.val, Y.val = insert e X.val`.
+2. **Upper Semimodularity**: `IsUpperSemimodular (AntimatroidLattice 𝒜)` holds unconditionally.
+3. **Join-Irreducible Root Characterization**: `SupIrred J` in `AntimatroidLattice 𝒜` iff `J` has a
+   unique removable element (`(removableElems 𝒜 J.val).card = 1`).
+4. **Exact Boundary-Cover Counting Identity**:
+   `|∂(↑J)| = ∑ X ∈ ↑J, |removableElems 𝒜 X.val ∩ J.val|`,
+   bridging `two_mul_card_upperFilter_le_of_le_boundaryCovers` directly to combinatorial removable-set
+   counting on join-distributive lattices and anchoring `certificates/frankl-union-closed`.
+-/
+
+set_option autoImplicit false
+
+namespace TruthMines.UnionClosed
+
+open scoped BigOperators Classical
+
+/-- A finite set family `𝒜` is an antimatroid if `∅ ∈ 𝒜`, `𝒜` is closed under binary unions, and
+every nonempty feasible set admits a removable element. -/
+class IsAntimatroid {α : Type*} (𝒜 : Finset (Finset α)) : Prop where
+  empty_mem : ∅ ∈ 𝒜
+  union_mem : ∀ ⦃X Y : Finset α⦄, X ∈ 𝒜 → Y ∈ 𝒜 → X ∪ Y ∈ 𝒜
+  accessible : ∀ ⦃X : Finset α⦄, X ∈ 𝒜 → X.Nonempty → ∃ e ∈ X, X.erase e ∈ 𝒜
+
+/-- The inclusion lattice of feasible sets of an antimatroid `𝒜`. -/
+@[ext]
+structure AntimatroidLattice {α : Type*} (𝒜 : Finset (Finset α)) where
+  val : Finset α
+  property : val ∈ 𝒜
+
+section LatticeStructure
+
+variable {α : Type*} {𝒜 : Finset (Finset α)}
+
+noncomputable instance instFintypeAntimatroidLattice : Fintype (AntimatroidLattice 𝒜) :=
+  Fintype.ofEquiv {X : Finset α // X ∈ 𝒜}
+    { toFun := fun X => ⟨X.1, X.2⟩
+      invFun := fun X => ⟨X.val, X.property⟩
+      left_inv := fun ⟨_, _⟩ => rfl
+      right_inv := fun ⟨_, _⟩ => rfl }
+
+lemma card_antimatroidLattice : Fintype.card (AntimatroidLattice 𝒜) = 𝒜.card := by
+  have h1 : Fintype.card (AntimatroidLattice 𝒜) = Fintype.card {X : Finset α // X ∈ 𝒜} := by
+    apply Fintype.card_congr
+    exact
+      { toFun := fun X => ⟨X.val, X.property⟩
+        invFun := fun X => ⟨X.1, X.2⟩
+        left_inv := fun ⟨_, _⟩ => rfl
+        right_inv := fun ⟨_, _⟩ => rfl }
+  rw [h1, Fintype.card_coe]
+
+lemma biUnion_mem_of_isAntimatroid [h𝒜 : IsAntimatroid 𝒜]
+    (𝒮 : Finset (Finset α)) (h𝒮 : ∀ C ∈ 𝒮, C ∈ 𝒜) :
+    𝒮.biUnion id ∈ 𝒜 := by
+  induction 𝒮 using Finset.induction_on with
+  | empty =>
+    simpa using h𝒜.empty_mem
+  | @insert A s _ ih =>
+    rw [Finset.biUnion_insert]
+    exact h𝒜.union_mem (h𝒮 A (Finset.mem_insert_self A s))
+      (ih (fun C hC => h𝒮 C (Finset.mem_insert_of_mem hC)))
+
+/-- The greatest feasible subset of `S` in an antimatroid `𝒜`. -/
+noncomputable def feasibleCore (𝒜 : Finset (Finset α)) (S : Finset α) : Finset α :=
+  (𝒜.filter (fun C => C ⊆ S)).biUnion id
+
+lemma feasibleCore_mem [IsAntimatroid 𝒜] (S : Finset α) :
+    feasibleCore 𝒜 S ∈ 𝒜 := by
+  apply biUnion_mem_of_isAntimatroid
+  intro C hC
+  exact (Finset.mem_filter.mp hC).1
+
+lemma feasibleCore_subset (𝒜 : Finset (Finset α)) (S : Finset α) :
+    feasibleCore 𝒜 S ⊆ S := by
+  intro x hx
+  unfold feasibleCore at hx
+  rcases Finset.mem_biUnion.mp hx with ⟨C, hC, hxC⟩
+  exact (Finset.mem_filter.mp hC).2 hxC
+
+lemma subset_feasibleCore_of_mem {C S : Finset α} (hC : C ∈ 𝒜) (hsub : C ⊆ S) :
+    C ⊆ feasibleCore 𝒜 S := by
+  intro x hx
+  unfold feasibleCore
+  exact Finset.mem_biUnion.mpr ⟨C, Finset.mem_filter.mpr ⟨hC, hsub⟩, hx⟩
+
+/-- Lattice instance on `AntimatroidLattice 𝒜` with `⊔ = ∪` and `⊓ = feasibleCore (X ∩ Y)`. -/
+noncomputable instance instLatticeAntimatroid [h𝒜 : IsAntimatroid 𝒜] :
+    Lattice (AntimatroidLattice 𝒜) where
+  le X Y := X.val ⊆ Y.val
+  lt X Y := X.val ⊂ Y.val
+  le_refl X := Finset.Subset.refl X.val
+  le_trans _ _ _ := Finset.Subset.trans
+  lt_iff_le_not_ge _ _ := Finset.ssubset_def
+  le_antisymm _ _ h1 h2 := AntimatroidLattice.ext (Finset.Subset.antisymm h1 h2)
+  sup X Y := ⟨X.val ∪ Y.val, h𝒜.union_mem X.property Y.property⟩
+  le_sup_left _ _ := Finset.subset_union_left
+  le_sup_right _ _ := Finset.subset_union_right
+  sup_le _ _ _ := Finset.union_subset
+  inf X Y := ⟨feasibleCore 𝒜 (X.val ∩ Y.val), feasibleCore_mem (X.val ∩ Y.val)⟩
+  inf_le_left X Y :=
+    Finset.Subset.trans (feasibleCore_subset 𝒜 (X.val ∩ Y.val)) Finset.inter_subset_left
+  inf_le_right X Y :=
+    Finset.Subset.trans (feasibleCore_subset 𝒜 (X.val ∩ Y.val)) Finset.inter_subset_right
+  le_inf Z _ _ hZX hZY :=
+    subset_feasibleCore_of_mem Z.property (Finset.subset_inter hZX hZY)
+
+noncomputable instance instOrderBotAntimatroid [h𝒜 : IsAntimatroid 𝒜] :
+    OrderBot (AntimatroidLattice 𝒜) where
+  bot := ⟨∅, h𝒜.empty_mem⟩
+  bot_le _ := Finset.empty_subset _
+
+@[simp]
+lemma antimatroid_le_iff [IsAntimatroid 𝒜] {X Y : AntimatroidLattice 𝒜} :
+    X ≤ Y ↔ X.val ⊆ Y.val := Iff.rfl
+
+@[simp]
+lemma antimatroid_lt_iff [IsAntimatroid 𝒜] {X Y : AntimatroidLattice 𝒜} :
+    X < Y ↔ X.val ⊂ Y.val := Iff.rfl
+
+@[simp]
+lemma antimatroid_sup_val [IsAntimatroid 𝒜] (X Y : AntimatroidLattice 𝒜) :
+    (X ⊔ Y).val = X.val ∪ Y.val := rfl
+
+@[simp]
+lemma antimatroid_bot_val [IsAntimatroid 𝒜] :
+    (⊥ : AntimatroidLattice 𝒜).val = ∅ := rfl
+
+/-- **Antimatroid Augmentation Lemma**: if `A, B ∈ 𝒜` with `¬ B ⊆ A`, there exists `e ∈ B \ A`
+such that `insert e A ∈ 𝒜`. -/
+theorem exists_insert_mem_of_not_subset [h𝒜 : IsAntimatroid 𝒜] {A B : Finset α}
+    (hA : A ∈ 𝒜) (hB : B ∈ 𝒜) (hnot : ¬ B ⊆ A) :
+    ∃ e ∈ B \ A, insert e A ∈ 𝒜 := by
+  let cands : Finset (Finset α) := 𝒜.filter (fun C => C ⊆ B ∧ ¬ C ⊆ A)
+  have hcands_ne : cands.Nonempty := ⟨B, Finset.mem_filter.mpr ⟨hB, Finset.Subset.refl B, hnot⟩⟩
+  rcases Finset.exists_min_image cands Finset.card hcands_ne with ⟨C, hC_mem, hC_min⟩
+  have hC_props : C ∈ 𝒜 ∧ C ⊆ B ∧ ¬ C ⊆ A := by
+    simpa [cands] using hC_mem
+  have hC_ne : C.Nonempty := by
+    rw [Finset.nonempty_iff_ne_empty]
+    intro hemp
+    apply hC_props.2.2
+    rw [hemp]
+    exact Finset.empty_subset A
+  rcases h𝒜.accessible hC_props.1 hC_ne with ⟨e, heC, herase_mem⟩
+  have herase_sub_A : C.erase e ⊆ A := by
+    by_contra hnotA
+    have herase_in : C.erase e ∈ cands :=
+      Finset.mem_filter.mpr
+        ⟨herase_mem, Finset.Subset.trans (Finset.erase_subset e C) hC_props.2.1, hnotA⟩
+    have hlt : (C.erase e).card < C.card := Finset.card_erase_lt_of_mem heC
+    exact not_lt_of_ge (hC_min (C.erase e) herase_in) hlt
+  have he_not_A : e ∉ A := by
+    intro heA
+    apply hC_props.2.2
+    intro x hxC
+    by_cases hxe : x = e
+    · exact hxe ▸ heA
+    · exact herase_sub_A (Finset.mem_erase.mpr ⟨hxe, hxC⟩)
+  refine ⟨e, Finset.mem_sdiff.mpr ⟨hC_props.2.1 heC, he_not_A⟩, ?_⟩
+  have hunion : A ∪ C = insert e A := by
+    ext x
+    simp only [Finset.mem_union, Finset.mem_insert]
+    constructor
+    · rintro (hxA | hxC)
+      · exact Or.inr hxA
+      · by_cases hxe : x = e
+        · exact Or.inl hxe
+        · exact Or.inr (herase_sub_A (Finset.mem_erase.mpr ⟨hxe, hxC⟩))
+    · rintro (rfl | hxA)
+      · exact Or.inr heC
+      · exact Or.inl hxA
+  rw [← hunion]
+  exact h𝒜.union_mem hA hC_props.1
+
+/-- Cover characterization in `AntimatroidLattice 𝒜`: `X ⋖ Y` iff `Y` adds a single new element to `X`. -/
+theorem antimatroid_covBy_iff [IsAntimatroid 𝒜] (X Y : AntimatroidLattice 𝒜) :
+    X ⋖ Y ↔ ∃ e ∉ X.val, Y.val = insert e X.val := by
+  constructor
+  · intro hcov
+    have hnot : ¬ Y.val ⊆ X.val := fun hsub => not_le_of_gt hcov.lt hsub
+    rcases exists_insert_mem_of_not_subset X.property Y.property hnot with ⟨e, he_sdiff, hins_mem⟩
+    rcases Finset.mem_sdiff.mp he_sdiff with ⟨heY, henotX⟩
+    let Z : AntimatroidLattice 𝒜 := ⟨insert e X.val, hins_mem⟩
+    have hXZ : X < Z := Finset.ssubset_insert henotX
+    have hZY : Z ≤ Y := Finset.insert_subset_iff.mpr ⟨heY, hcov.le⟩
+    rcases hcov.eq_or_eq hXZ.le hZY with heq | heq
+    · exact False.elim (hXZ.ne heq.symm)
+    · refine ⟨e, henotX, ?_⟩
+      exact (congrArg AntimatroidLattice.val heq).symm
+  · rintro ⟨e, henotX, hYeq⟩
+    refine ⟨?_, ?_⟩
+    · rw [antimatroid_lt_iff, hYeq]
+      exact Finset.ssubset_insert henotX
+    · intro Z hXZ hZY
+      rw [antimatroid_lt_iff] at hXZ hZY
+      rw [hYeq] at hZY
+      rcases (Finset.ssubset_iff_of_subset hXZ.1).mp hXZ with ⟨z, hzZ, hznotX⟩
+      have hz_in_ins : z ∈ insert e X.val := hZY.1 hzZ
+      rcases Finset.mem_insert.mp hz_in_ins with rfl | hzX
+      · have hins_sub_Z : insert z X.val ⊆ Z.val := Finset.insert_subset_iff.mpr ⟨hzZ, hXZ.1⟩
+        exact not_le_of_gt hZY hins_sub_Z
+      · exact hznotX hzX
+
+/-- **Upper Semimodularity of Finite Antimatroid (Join-Distributive) Lattices**:
+For every finite antimatroid `𝒜`, `AntimatroidLattice 𝒜` is upper semimodular. -/
+theorem isUpperSemimodular_antimatroidLattice [IsAntimatroid 𝒜] :
+    IsUpperSemimodular (AntimatroidLattice 𝒜) := by
+  intro A B hcov
+  rcases (antimatroid_covBy_iff (A ⊓ B) A).mp hcov with ⟨e, _, hA_eq⟩
+  have hinf_sub_B : (A ⊓ B).val ⊆ B.val := inf_le_right (a := A) (b := B)
+  have he_not_B : e ∉ B.val := by
+    intro heB
+    have hA_sub_B : A.val ⊆ B.val := by
+      rw [hA_eq]
+      exact Finset.insert_subset_iff.mpr ⟨heB, hinf_sub_B⟩
+    have hA_le_inf : A ≤ A ⊓ B := le_inf (le_refl A) hA_sub_B
+    exact not_le_of_gt hcov.lt hA_le_inf
+  apply (antimatroid_covBy_iff B (A ⊔ B)).mpr
+  refine ⟨e, he_not_B, ?_⟩
+  rw [antimatroid_sup_val, hA_eq, Finset.insert_union, Finset.union_eq_right.mpr hinf_sub_B]
+
+/-- The set `Rem(X) = {e ∈ X : X.erase e ∈ 𝒜}` of removable elements of a feasible set `X`. -/
+noncomputable def removableElems (𝒜 : Finset (Finset α)) (X : Finset α) : Finset α :=
+  X.filter (fun e => X.erase e ∈ 𝒜)
+
+/-- Characterization of join-irreducibles (`SupIrred`) in `AntimatroidLattice 𝒜` as feasible sets
+with a unique removable element. -/
+theorem antimatroid_supIrred_iff [h𝒜 : IsAntimatroid 𝒜] (J : AntimatroidLattice 𝒜) :
+    SupIrred J ↔ (removableElems 𝒜 J.val).card = 1 := by
+  constructor
+  · intro hj
+    have hJ_ne : J.val.Nonempty := by
+      rw [Finset.nonempty_iff_ne_empty]
+      intro hemp
+      have hJ_bot : J = ⊥ := AntimatroidLattice.ext hemp
+      exact (bot_lt_of_supIrred hj).ne hJ_bot.symm
+    rcases h𝒜.accessible J.property hJ_ne with ⟨r, hrJ, hrerase⟩
+    have hr_rem : r ∈ removableElems 𝒜 J.val := Finset.mem_filter.mpr ⟨hrJ, hrerase⟩
+    rw [Finset.card_eq_one]
+    refine ⟨r, ?_⟩
+    ext e
+    simp only [Finset.mem_singleton]
+    constructor
+    · intro he_rem
+      rcases Finset.mem_filter.mp he_rem with ⟨heJ, heerase⟩
+      let Yr : AntimatroidLattice 𝒜 := ⟨J.val.erase r, hrerase⟩
+      let Ye : AntimatroidLattice 𝒜 := ⟨J.val.erase e, heerase⟩
+      have hcov_r : Yr ⋖ J :=
+        (antimatroid_covBy_iff Yr J).mpr ⟨r, by dsimp [Yr]; simp, (Finset.insert_erase hrJ).symm⟩
+      have hcov_e : Ye ⋖ J :=
+        (antimatroid_covBy_iff Ye J).mpr ⟨e, by dsimp [Ye]; simp, (Finset.insert_erase heJ).symm⟩
+      have heq_pred : Ye = Yr := by
+        rw [(covBy_iff_eq_lowerPred hj).mp hcov_e, (covBy_iff_eq_lowerPred hj).mp hcov_r]
+      have hval_eq : J.val.erase e = J.val.erase r := congrArg AntimatroidLattice.val heq_pred
+      by_contra hne
+      have hr_in : r ∈ J.val.erase e := Finset.mem_erase.mpr ⟨Ne.symm hne, hrJ⟩
+      rw [hval_eq] at hr_in
+      simp at hr_in
+    · rintro rfl
+      exact hr_rem
+  · intro hcard1
+    rcases Finset.card_eq_one.mp hcard1 with ⟨r, hrem_eq⟩
+    have hr_in_rem : r ∈ removableElems 𝒜 J.val := by rw [hrem_eq]; simp
+    rcases Finset.mem_filter.mp hr_in_rem with ⟨hrJ, _⟩
+    have hsub_erase : ∀ Z : AntimatroidLattice 𝒜, Z < J → Z.val ⊆ J.val.erase r := by
+      intro Z hZJ
+      let T : Finset (AntimatroidLattice 𝒜) :=
+        Finset.univ.filter (fun W : AntimatroidLattice 𝒜 => Z ≤ W ∧ W < J)
+      rcases Finset.exists_max_image T (fun W => W.val.card)
+          ⟨Z, Finset.mem_filter.mpr ⟨Finset.mem_univ Z, le_rfl, hZJ⟩⟩ with
+        ⟨W, hWT, hWmax⟩
+      have hW_props : Z ≤ W ∧ W < J := (Finset.mem_filter.mp hWT).2
+      have hnot : ¬ J.val ⊆ W.val := fun h => not_le_of_gt hW_props.2 h
+      rcases exists_insert_mem_of_not_subset W.property J.property hnot with
+        ⟨e, he_sdiff, hins_mem⟩
+      rcases Finset.mem_sdiff.mp he_sdiff with ⟨heJ, henotW⟩
+      let Wins : AntimatroidLattice 𝒜 := ⟨insert e W.val, hins_mem⟩
+      have hWins_le_J : Wins ≤ J := Finset.insert_subset_iff.mpr ⟨heJ, hW_props.2.le⟩
+      have hWins_eq_J : Wins = J := by
+        by_contra hne
+        have hlt : Wins < J := lt_of_le_of_ne hWins_le_J hne
+        have hinT : Wins ∈ T := by
+          simp only [T, Finset.mem_filter, Finset.mem_univ, true_and]
+          exact ⟨le_trans hW_props.1 (Finset.subset_insert e W.val), hlt⟩
+        have hcard_lt : W.val.card < Wins.val.card := by
+          show W.val.card < (insert e W.val).card
+          simp [henotW]
+        exact not_lt_of_ge (hWmax Wins hinT) hcard_lt
+      have hW_eq_erase : W.val = J.val.erase e := by
+        have hJval : insert e W.val = J.val := congrArg AntimatroidLattice.val hWins_eq_J
+        rw [← hJval, Finset.erase_insert henotW]
+      have he_rem : e ∈ removableElems 𝒜 J.val := by
+        rw [removableElems, Finset.mem_filter, ← hW_eq_erase]
+        exact ⟨heJ, W.property⟩
+      rw [hrem_eq, Finset.mem_singleton] at he_rem
+      subst he_rem
+      rw [← hW_eq_erase]
+      exact hW_props.1
+    refine ⟨?_, ?_⟩
+    · intro hmin
+      have hle : J ≤ ⊥ := hmin bot_le
+      have hemp : J.val = ∅ := Finset.subset_empty.mp hle
+      rw [hemp] at hrJ
+      simp at hrJ
+    · intro B C hBC
+      by_contra hnot
+      push Not at hnot
+      have hBlt : B < J := lt_of_le_of_ne (hBC ▸ le_sup_left) hnot.1
+      have hClt : C < J := lt_of_le_of_ne (hBC ▸ le_sup_right) hnot.2
+      have hBC_sub : (B ⊔ C).val ⊆ J.val.erase r :=
+        Finset.union_subset (hsub_erase B hBlt) (hsub_erase C hClt)
+      rw [hBC] at hBC_sub
+      have hrin : r ∈ J.val.erase r := hBC_sub hrJ
+      simp at hrin
+
+/-- **Exact Antimatroid Boundary-Cover Counting Formula**:
+In `AntimatroidLattice 𝒜`, the number of boundary covering edges `|∂(↑J)|` equals
+`∑ X ∈ ↑J, |removableElems 𝒜 X.val ∩ J.val|`. -/
+theorem card_boundaryCovers_antimatroid_eq_sum [IsAntimatroid 𝒜]
+    (J : AntimatroidLattice 𝒜) :
+    (boundaryCovers J).card =
+      ∑ X ∈ upperFilter J, (removableElems 𝒜 X.val ∩ J.val).card := by
+  let fiber (X : AntimatroidLattice 𝒜) : Finset (AntimatroidLattice 𝒜 × AntimatroidLattice 𝒜) :=
+    (Finset.univ.filter (fun Y : AntimatroidLattice 𝒜 => Y ⋖ X ∧ ¬ J ≤ Y)).image
+      (fun Y => (Y, X))
+  have hpart : boundaryCovers J = (upperFilter J).biUnion fiber := by
+    ext ⟨Y, X⟩
+    simp only [fiber, mem_boundaryCovers, Finset.mem_biUnion, mem_upperFilter, Finset.mem_image,
+      Finset.mem_filter, Finset.mem_univ, true_and, Prod.mk.injEq]
+    constructor
+    · rintro ⟨hcov, hJX, hnotJY⟩
+      exact ⟨X, hJX, Y, ⟨hcov, hnotJY⟩, rfl, rfl⟩
+    · rintro ⟨X', hJX', Y', ⟨hcov, hnotJY'⟩, rfl, rfl⟩
+      exact ⟨hcov, hJX', hnotJY'⟩
+  rw [hpart, Finset.card_biUnion]
+  · refine Finset.sum_congr rfl ?_
+    intro X hX
+    have hJX : J ≤ X := mem_upperFilter.mp hX
+    have hcard_fiber :
+        (fiber X).card =
+          (Finset.univ.filter (fun Y : AntimatroidLattice 𝒜 => Y ⋖ X ∧ ¬ J ≤ Y)).card := by
+      unfold fiber
+      apply Finset.card_image_of_injOn
+      intro Y₁ _ Y₂ _ heq
+      exact (Prod.mk.inj heq).1
+    rw [hcard_fiber]
+    symm
+    let S : Finset α := removableElems 𝒜 X.val ∩ J.val
+    let f : α → AntimatroidLattice 𝒜 := fun e =>
+      if hmem : X.val.erase e ∈ 𝒜 then ⟨X.val.erase e, hmem⟩ else X
+    have hf_inj : Set.InjOn f (S : Set α) := by
+      intro e₁ he₁ e₂ he₂ heq
+      rw [Finset.mem_coe] at he₁ he₂
+      simp only [S, Finset.mem_inter, removableElems, Finset.mem_filter] at he₁ he₂
+      have hm₁ : X.val.erase e₁ ∈ 𝒜 := he₁.1.2
+      have hm₂ : X.val.erase e₂ ∈ 𝒜 := he₂.1.2
+      have hval : X.val.erase e₁ = X.val.erase e₂ := by
+        have := congrArg AntimatroidLattice.val heq
+        simpa [f, hm₁, hm₂] using this
+      by_contra hne
+      have hin : e₁ ∈ X.val.erase e₂ := Finset.mem_erase.mpr ⟨hne, he₁.1.1⟩
+      rw [← hval] at hin
+      simp at hin
+    have hf_img :
+        S.image f = Finset.univ.filter (fun Y : AntimatroidLattice 𝒜 => Y ⋖ X ∧ ¬ J ≤ Y) := by
+      ext Y
+      simp only [S, Finset.mem_image, Finset.mem_inter, removableElems, Finset.mem_filter,
+        Finset.mem_univ, true_and]
+      constructor
+      · rintro ⟨e, ⟨⟨heX, herase⟩, heJ⟩, rfl⟩
+        simp only [f, herase, ↓reduceDIte]
+        refine ⟨?_, ?_⟩
+        · apply (antimatroid_covBy_iff ⟨X.val.erase e, herase⟩ X).mpr
+          exact ⟨e, by simp, (Finset.insert_erase heX).symm⟩
+        · intro hJY
+          have : e ∈ X.val.erase e := hJY heJ
+          simp at this
+      · rintro ⟨hcov, hnotJY⟩
+        rcases (antimatroid_covBy_iff Y X).mp hcov with ⟨e, henotY, hXeq⟩
+        have heX : e ∈ X.val := by
+          rw [hXeq]; exact Finset.mem_insert_self e Y.val
+        have hY_erase : Y.val = X.val.erase e := by
+          rw [hXeq, Finset.erase_insert henotY]
+        have herase_mem : X.val.erase e ∈ 𝒜 := hY_erase ▸ Y.property
+        have heJ : e ∈ J.val := by
+          by_contra henotJ
+          apply hnotJY
+          intro u huJ
+          have huX : u ∈ X.val := hJX huJ
+          rw [hXeq] at huX
+          rcases Finset.mem_insert.mp huX with rfl | huY
+          · exact False.elim (henotJ huJ)
+          · exact huY
+        refine ⟨e, ⟨⟨heX, herase_mem⟩, heJ⟩, ?_⟩
+        simp only [f, herase_mem, ↓reduceDIte]
+        exact AntimatroidLattice.ext hY_erase.symm
+    change S.card = _
+    rw [← hf_img, Finset.card_image_of_injOn hf_inj]
+  · intro X₁ _ X₂ _ hne
+    change Disjoint (fiber X₁) (fiber X₂)
+    rw [Finset.disjoint_left]
+    intro p hp₁ hp₂
+    simp only [fiber, Finset.mem_image] at hp₁ hp₂
+    rcases hp₁ with ⟨Y₁, _, rfl⟩
+    rcases hp₂ with ⟨Y₂, _, heq⟩
+    exact hne (Prod.mk.inj heq).2.symm
+
+/-- **Combinatorial Antimatroid Half-Size Criterion**:
+If `(upperFilter J).card ≤ ∑ X ∈ upperFilter J, |removableElems 𝒜 X.val ∩ J.val|`, then
+`2 * (upperFilter J).card ≤ 𝒜.card`. -/
+theorem two_mul_card_upperFilter_antimatroid_le_of_sum_removable [IsAntimatroid 𝒜]
+    (J : AntimatroidLattice 𝒜)
+    (hsum : (upperFilter J).card ≤
+      ∑ X ∈ upperFilter J, (removableElems 𝒜 X.val ∩ J.val).card) :
+    2 * (upperFilter J).card ≤ 𝒜.card := by
+  have hbd : (upperFilter J).card ≤ (boundaryCovers J).card := by
+    rw [card_boundaryCovers_antimatroid_eq_sum J]
+    exact hsum
+  have hle := two_mul_card_upperFilter_le_of_le_boundaryCovers hbd
+  rwa [card_antimatroidLattice] at hle
+
+end LatticeStructure
+
+end TruthMines.UnionClosed
