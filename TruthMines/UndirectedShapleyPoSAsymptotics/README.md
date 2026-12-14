@@ -37,7 +37,7 @@ Nash equilibrium (reachable or unreachable from $F^\star$) has social cost $\ome
 ## Machine-Checked Structural Results (Work in Progress toward Asymptotic Resolution)
 
 Building directly on `TruthMines.ShapleyNetworkDesignPoS.Defs` with zero model duplication, zero
-`sorry`, and zero `native_decide`, this package establishes eight general structural modules:
+`sorry`, and zero `native_decide`, this package establishes ten general structural modules:
 
 1. **`OptPruning.lean` — Payment Conservation and `OPT`-Cutoff Subgame Equilibrium Lifting**:
    * `sum_playerCost_eq_socialCost`: Exact Shapley payment conservation
@@ -126,16 +126,51 @@ Building directly on `TruthMines.ShapleyNetworkDesignPoS.Defs` with zero model d
      activated at a vertex $u$ shared by $a \ne b$ induces a two-step follower cascade dropping
      $\Phi$ at both steps by at least $2(C_a(\sigma) - C_a(\sigma')) + \frac{1}{2}\sum_{e \in E_{\mathrm{zero}}} c(e)$.
 
-## Remaining Gap to the Headline Resolution
+9. **`BridgeAbsorption.lean` — Constant-Size ($k = 25$) Group Bridge Absorption Across $\frac{1}{2}\delta(v) \le c(E_v)$**:
+   * `twentyfive_player_bridge_amortization`: Exact rational harmonic amortization
+     $2 H_{25} + (H_{26} - 1) < 25 \cdot \frac{21}{50}$, showing that sharing a bridge walk of cost
+     $\le 2\,c(E_v)$ across $25$ terminals amortizes the combined bridge-plus-ear potential overhead
+     below $0.42\,c(E_v)$ per player.
+   * `groupBridgeAbsorbProfile`, `rosenthalPotential_groupBridgeAbsorb_sub_le`,
+     `groupBridgeAbsorb_potential_lt_of_le_two_mul_ear`: Proves that $k = 25$ distinct neighbors
+     rerouting simultaneously via `Walk.toPath` along individual $E(T^\star)$-connectors $Q_j$, a
+     shared Steiner bridge $W_{\mathrm{bridge}}$ ($c(W_{\mathrm{bridge}}) \le 2\,c(E_v)$), a
+     load-$1$ ear $E_v$, and an active suffix $P_w$ strictly decrease `rosenthalPotential` across
+     the entire non-contracting regime $\frac{1}{2}\,\delta(v) \le c(E_v)$ whenever each neighbor
+     pays at least $C_{\mathrm{pay}}(P_w) + c(Q_j) + \frac{1}{2}\,c(E_v)$.
 
-`CutAndCascadeBounds.lean` eliminates single-heavy-edge catalytic overcharging along `PriorityStep`
-both across active bridges (transferring the budget to the sink-side player $q$) and across
-inactive bridges (cancelling $c(a_{\mathrm{cut}})$ by Steiner cut optimality), matching
-exact-Steiner-OPT adversarial searches where `PriorityStep` stays $O(\operatorname{OPT})$.
-Completing a full machine-checked $O(1)$ upper bound on `priceOfStability` for general undirected
-multicast games now reduces to global multi-scale Euler-tour interval charging (generalizing
-Freeman–Haney–Panigrahi 2016, Lemmas 12–13, via group bridge absorption across
-$\frac{1}{2}\,\delta(v) < c(E_v) \le 64\,\delta(v)$ where $k \ge 25$ terminals share the
-$\delta(v)$-connector walk to overcome $\delta(v) < 2 c(E_v)$); conversely, an $\omega(1)$ lower
-bound would require an instance lacking $O(1)$-terminal homogenization clusters across superconstantly
-many high-load scales in *every* pure Nash equilibrium.
+10. **`MultiScaleCharging.lean` — General-Graph Multi-Scale Disjoint-Interval Charging & `priceOfStability` Reduction**:
+    * `harmonicSum_pow_eight_le_linear`: Pure rational/polynomial proof of $(H_n)^8 \le 10^9\,n$
+      for all $n \in \mathbb{N}$ (avoiding transcendental logarithm dependencies).
+    * `multiScaleChargingConst`, `case1_heavy_boundary_charging_le`,
+      `case2_saturated_interval_charging_le`, `multiscale_disjoint_interval_charging_bound`:
+      Generalizes the base-$256$ dyadic class charging of Bilò–Flammini–Moscardelli (2013/2020) and
+      Freeman–Haney–Panigrahi (2016, Claim 1 & Lemma 13) to arbitrary undirected graphs: given
+      within-class pairwise disjoint tour intervals $I(v) \subseteq \{0, \dots, m - 1\}$ along a
+      connector family $Q_0, \dots, Q_{m-1}$ where each super-edge $C(v)$ satisfies either the
+      heavy-boundary bound (Case 1) or the harmonic saturation budget
+      $\frac{1}{512}\,c(C(v)) \le 2 \sum_{\beta \le \alpha_{\max}} 256^{\beta + 1} H^2_{n_{I(v),\beta}}$
+      (Case 2), the total non-contracting super-edge cost is at most
+      `multiScaleChargingConst` $\cdot \sum_{j < m} c(Q_j)$.
+    * `general_graph_contracted_plus_multiscale_cost_le`, `priceOfStability_le_of_isPureNash`,
+      `priceOfStability_le_of_multiscale_superEdge_decomposition`: Combines general-graph Steiner
+      contraction at $\gamma = 1/2$ (`far_steiner_superEdges_le_nine_mul_close`, factor $9$) with
+      `multiscale_disjoint_interval_charging_bound` along a double-tree connector tour
+      ($\sum_{j < m} c(Q_j) \le 2\,\operatorname{OPT}$), proving
+      `G.priceOfStability ≤ 1 + 20 * multiScaleChargingConst` for every game admitting a pure Nash
+      equilibrium $\sigma_\star$ with a valid super-edge forest and disjoint-interval decomposition.
+
+## Remaining Gap to an Unconditional Headline Theorem
+
+With both general-graph multi-scale interval charging (`MultiScaleCharging.lean`) and $25$-player
+group bridge absorption across $\frac{1}{2}\,\delta(v) \le c(E_v)$ (`BridgeAbsorption.lean`)
+machine-checked, `priceOfStability_le_of_multiscale_superEdge_decomposition` reduces an
+unconditional $O(1)$ upper bound on `G.priceOfStability` for general undirected multicast games to
+constructing the equilibrium witness $\sigma_\star$, its degree-$2$ super-edge forest $(B, C, W)$
+via cycle-elimination (`MakeTree`) and terminal Euler-tour shortcutting of $T^\star$, and its
+within-class pairwise disjoint intervals $(I, b)$ via the non-global homogenization/absorption
+schedule (handling internal Steiner branching vertices $v \in B \setminus U$ where load is $\ge 2$
+vs. terminal-rooted super-edges $u \in U$ where $\delta_U(u) = 0$). Conversely, if this witness
+invariant breaks across multi-branch Steiner cascades, any $\omega(1)$ lower-bound family must
+evade the decomposition hypotheses of `priceOfStability_le_of_multiscale_superEdge_decomposition`
+in *every* pure Nash equilibrium.
