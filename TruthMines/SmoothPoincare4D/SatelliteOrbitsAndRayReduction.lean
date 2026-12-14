@@ -9,6 +9,8 @@ import Mathlib.Data.Matrix.Basic
 import Mathlib.Data.Nat.ChineseRemainder
 import Mathlib.Data.Nat.ModEq
 import Mathlib.Data.Nat.Prime.Basic
+import Mathlib.LinearAlgebra.Dimension.DivisionRing
+import Mathlib.LinearAlgebra.Dimension.Free
 import Mathlib.LinearAlgebra.LinearIndependent.Defs
 import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 import Mathlib.LinearAlgebra.Matrix.Trace
@@ -474,8 +476,9 @@ theorem doubleTwist_abelian_limit_c_sq {R : Type*} [CommRing R] (m : ℕ) (cSq :
   constructor <;> intro h <;> linear_combination h
 
 /-- In characteristic zero, the abelian-limit values `c² = 4 - (2 n)⁻¹` (`n ≥ 1`) are pairwise
-distinct, machine-checking why infinitely many prime-indexed character curves cannot lie inside any
-proper algebraic curve in the `(c, h)`-plane (`X-param.tex` §3.2). -/
+distinct (`X-param.tex` §3.2); combined with generic non-vanishing of `h` on each character curve,
+this yields Zariski density in the `(c, h)`-plane via
+`zariski_dense_of_h_nonvanishing_and_distinct_abelian_limits` below. -/
 theorem doubleTwist_abelian_limit_injective {K : Type*} [Field K] [CharZero K]
     {n₁ n₂ : ℕ} (hn₁ : 1 ≤ n₁) (hn₂ : 1 ≤ n₂)
     (heq : (4 : K) - (2 * (n₁ : K))⁻¹ = (4 : K) - (2 * (n₂ : K))⁻¹) :
@@ -488,6 +491,213 @@ theorem doubleTwist_abelian_limit_injective {K : Type*} [Field K] [CharZero K]
   have hmul_eq : (2 : K) * (n₁ : K) = (2 : K) * (n₂ : K) := inv_inj.mp hinv_eq
   have hcast_eq : (n₁ : K) = (n₂ : K) := mul_left_cancel₀ two_ne_zero hmul_eq
   exact Nat.cast_injective hcast_eq
+
+/-- Evaluation homomorphism `(K[X])[X] →+* A` sending the inner variable `X` to `c` and the outer
+variable `X` to `h` (`P(c, h)`). -/
+def evalBivarCH {K A : Type*} [CommRing K] [CommRing A] (ι : K →+* A) (c h : A) :
+    (K[X])[X] →+* A :=
+  Polynomial.eval₂RingHom (Polynomial.eval₂RingHom ι c) h
+
+private theorem poly_decomp_const_add_X_mul_div {R : Type*} [CommRing R] [Nontrivial R]
+    (P : R[X]) :
+    P = Polynomial.C (P.coeff 0) + Polynomial.X * (P /ₘ Polynomial.X) := by
+  have hmonic : (Polynomial.X : R[X]).Monic := Polynomial.monic_X
+  have hdiv : P %ₘ Polynomial.X + Polynomial.X * (P /ₘ Polynomial.X) = P :=
+    Polynomial.modByMonic_add_div P Polynomial.X
+  have hrem_eq : P %ₘ Polynomial.X = Polynomial.C (P.coeff 0) := by
+    have hc0 : (P %ₘ Polynomial.X).coeff 0 = P.coeff 0 := by
+      have hc := congrArg (fun q : R[X] => q.coeff 0) hdiv
+      simp only [Polynomial.coeff_add, Polynomial.coeff_X_mul_zero, add_zero] at hc
+      exact hc
+    by_cases hr0 : P %ₘ Polynomial.X = 0
+    · rw [hr0, Polynomial.coeff_zero] at hc0
+      rw [hr0, ← hc0, map_zero]
+    · have hlt := Polynomial.degree_modByMonic_lt P hmonic
+      rw [Polynomial.degree_X, Polynomial.degree_eq_natDegree hr0] at hlt
+      have hnd0 : (P %ₘ Polynomial.X).natDegree = 0 := by
+        have h1 : ((P %ₘ Polynomial.X).natDegree : WithBot ℕ) < ((1 : ℕ) : WithBot ℕ) := hlt
+        have h2 : (P %ₘ Polynomial.X).natDegree < 1 := Nat.cast_lt.mp h1
+        omega
+      rw [Polynomial.eq_C_of_natDegree_eq_zero hnd0, hc0]
+  calc P = P %ₘ Polynomial.X + Polynomial.X * (P /ₘ Polynomial.X) := hdiv.symm
+    _ = Polynomial.C (P.coeff 0) + Polynomial.X * (P /ₘ Polynomial.X) := by rw [hrem_eq]
+
+private theorem poly_exists_eval_ne_zero_of_injective {L : Type*} [Field L] :
+    ∀ (d : ℕ) {q : L[X]}, q ≠ 0 → q.natDegree ≤ d →
+      ∀ (c : ℕ → L), Function.Injective c → ∃ n : ℕ, Polynomial.eval (c n) q ≠ 0
+  | 0, q, hq_ne, hdeg, c, _ => by
+      have hq0 : q.natDegree = 0 := Nat.eq_zero_of_le_zero hdeg
+      have hqC : q = Polynomial.C (q.coeff 0) := Polynomial.eq_C_of_natDegree_eq_zero hq0
+      have hc0_ne : q.coeff 0 ≠ 0 := by
+        intro h0; apply hq_ne; rw [hqC, h0, map_zero]
+      refine ⟨0, ?_⟩
+      rw [hqC, Polynomial.eval_C]
+      exact hc0_ne
+  | d + 1, q, hq_ne, hdeg, c, hcinj => by
+      by_cases hev0 : Polynomial.eval (c 0) q = 0
+      · let lin : L[X] := Polynomial.X - Polynomial.C (c 0)
+        have hmonic : lin.Monic := Polynomial.monic_X_sub_C (c 0)
+        have hdiv : q %ₘ lin + lin * (q /ₘ lin) = q := Polynomial.modByMonic_add_div q lin
+        have hrem0 : q %ₘ lin = 0 := by
+          by_contra hr_ne
+          have hlt := Polynomial.degree_modByMonic_lt q hmonic
+          rw [Polynomial.degree_X_sub_C, Polynomial.degree_eq_natDegree hr_ne] at hlt
+          have h1 : ((q %ₘ lin).natDegree : WithBot ℕ) < ((1 : ℕ) : WithBot ℕ) := hlt
+          have hnd0 : (q %ₘ lin).natDegree = 0 := by
+            have h2 := Nat.cast_lt.mp h1; omega
+          have hrC : q %ₘ lin = Polynomial.C ((q %ₘ lin).coeff 0) :=
+            Polynomial.eq_C_of_natDegree_eq_zero hnd0
+          have hev_div := congrArg (Polynomial.eval (c 0)) hdiv
+          rw [hrC] at hev_div
+          simp only [lin, Polynomial.eval_add, Polynomial.eval_mul, Polynomial.eval_sub,
+            Polynomial.eval_X, Polynomial.eval_C, sub_self, zero_mul, add_zero, hev0] at hev_div
+          apply hr_ne
+          rw [hrC, hev_div, map_zero]
+        let q₁ : L[X] := q /ₘ lin
+        have hq_fac : q = lin * q₁ := by rw [← hdiv, hrem0, zero_add]
+        have hq₁_ne : q₁ ≠ 0 := by
+          intro h0; apply hq_ne; rw [hq_fac, h0, mul_zero]
+        have hq₁_deg : q₁.natDegree ≤ d := by
+          have hlin_ne : lin ≠ 0 := hmonic.ne_zero
+          have hnd := Polynomial.natDegree_mul hlin_ne hq₁_ne
+          rw [← hq_fac, Polynomial.natDegree_X_sub_C] at hnd
+          omega
+        have hc'_inj : Function.Injective (fun m : ℕ => c (m + 1)) :=
+          fun m₁ m₂ hm => Nat.succ.inj (hcinj hm)
+        obtain ⟨m, hm_ne⟩ := poly_exists_eval_ne_zero_of_injective d hq₁_ne hq₁_deg _ hc'_inj
+        refine ⟨m + 1, ?_⟩
+        rw [hq_fac, Polynomial.eval_mul]
+        have hsub_ne : Polynomial.eval (c (m + 1)) lin ≠ 0 := by
+          simp only [lin, Polynomial.eval_sub, Polynomial.eval_X, Polynomial.eval_C]
+          intro h0
+          exact absurd (hcinj (sub_eq_zero.mp h0)) (Nat.succ_ne_zero m)
+        exact mul_ne_zero hsub_ne hm_ne
+      · exact ⟨0, hev0⟩
+
+/-- **Full `(c, h)`-Plane Zariski Density from Generic `h ≠ 0` Plus Distinct Abelian Limits
+(`X-param.tex` §3.2 "Varying the prime", lines 318–326)**:
+let `P ∈ (K[X])[X]` be a bivariate polynomial in `(c, h)` over `[Field K]`, and let `(A n)_{n : ℕ}`
+be a sequence of integral-domain curve coordinate rings equipped with coordinates
+`(cCurv n, hCurv n) ∈ A n × A n`, base maps `ιK n : K →+* A n`, and abelian-limit specializations
+`lim n : A n →+* L` (`[Field L] [CharZero L]`, `(lim n).comp (ιK n) = ιKL`) such that on every
+curve:
+1. `hCurv n ≠ 0` (`h` does not vanish identically on the `n`-th irreducible character curve),
+2. `lim n (hCurv n) = 0` and `(lim n (cCurv n))² = 4 - (2 · (n + 1))⁻¹` (the abelian limit at
+   `(s, t) = (2, 2)`), and
+3. `P` vanishes identically on `(cCurv n, hCurv n)` in `A n` (`evalBivarCH (ιK n) (cCurv n) (hCurv n) P = 0`).
+Then **`P = 0`** (dividing out the largest power of `h` leaves a nonzero constant-in-`h` term
+vanishing at infinitely many distinct abelian-limit `c`-values). -/
+theorem zariski_dense_of_h_nonvanishing_and_distinct_abelian_limits
+    {K L : Type*} [Field K] [Field L] [CharZero L]
+    (ιKL : K →+* L)
+    (A : ℕ → Type*) [∀ n : ℕ, CommRing (A n)] [∀ n : ℕ, IsDomain (A n)]
+    (ιK : ∀ n : ℕ, K →+* A n)
+    (lim : ∀ n : ℕ, A n →+* L)
+    (hcomp : ∀ n : ℕ, (lim n).comp (ιK n) = ιKL)
+    (cCurv hCurv : ∀ n : ℕ, A n)
+    (hh_ne : ∀ n : ℕ, hCurv n ≠ 0)
+    (hlim_h : ∀ n : ℕ, lim n (hCurv n) = 0)
+    (hlim_c : ∀ n : ℕ, (lim n (cCurv n)) ^ 2 = (4 : L) - (2 * ((n + 1 : ℕ) : L))⁻¹)
+    {P : (K[X])[X]}
+    (hvan : ∀ n : ℕ, evalBivarCH (ιK n) (cCurv n) (hCurv n) P = 0) :
+    P = 0 := by
+  have hcLim_inj : Function.Injective (fun n : ℕ => lim n (cCurv n)) := by
+    intro n₁ n₂ heq
+    dsimp only at heq
+    have hsq : (lim n₁ (cCurv n₁)) ^ 2 = (lim n₂ (cCurv n₂)) ^ 2 := congrArg (fun x => x ^ 2) heq
+    rw [hlim_c n₁, hlim_c n₂] at hsq
+    have hsucc := doubleTwist_abelian_limit_injective (K := L)
+      (by omega : 1 ≤ n₁ + 1) (by omega : 1 ≤ n₂ + 1) hsq
+    omega
+  have hind : ∀ (D : ℕ) (Q : (K[X])[X]),
+      Q.natDegree ≤ D →
+      (∀ n : ℕ, evalBivarCH (ιK n) (cCurv n) (hCurv n) Q = 0) →
+      Q = 0 := by
+    intro D
+    induction D with
+    | zero =>
+      intro Q hQdeg hQvan
+      have hQ0 : Q.natDegree = 0 := Nat.eq_zero_of_le_zero hQdeg
+      have hQC : Q = Polynomial.C (Q.coeff 0) := Polynomial.eq_C_of_natDegree_eq_zero hQ0
+      let q : K[X] := Q.coeff 0
+      by_contra hQ_ne
+      have hq_ne : q ≠ 0 := by
+        intro h0; apply hQ_ne; rw [hQC]; change Polynomial.C q = 0; rw [h0, map_zero]
+      have hqL_ne : Polynomial.map ιKL q ≠ 0 :=
+        fun h0 => hq_ne ((Polynomial.map_injective ιKL ιKL.injective)
+          (h0.trans (Polynomial.map_zero ιKL).symm))
+      obtain ⟨n, hn_ne⟩ := poly_exists_eval_ne_zero_of_injective
+        (Polynomial.map ιKL q).natDegree hqL_ne (le_refl _) _ hcLim_inj
+      have hev_n := congrArg (lim n) (hQvan n)
+      have hq_def : Q.coeff 0 = q := rfl
+      rw [hQC, hq_def, map_zero] at hev_n
+      have hc_ev : evalBivarCH (ιK n) (cCurv n) (hCurv n) (Polynomial.C q) =
+          Polynomial.eval₂ (ιK n) (cCurv n) q := by
+        simp [evalBivarCH]
+      rw [hc_ev, Polynomial.hom_eval₂, hcomp n, ← Polynomial.eval_map] at hev_n
+      exact hn_ne hev_n
+    | succ D ih =>
+      intro Q hQdeg hQvan
+      by_cases hQ_ne : Q = 0
+      · exact hQ_ne
+      · by_cases hc0 : Q.coeff 0 = 0
+        · have hdec := poly_decomp_const_add_X_mul_div Q
+          rw [hc0, map_zero, zero_add] at hdec
+          let Q₁ : (K[X])[X] := Q /ₘ Polynomial.X
+          have hQ_fac : Q = Polynomial.X * Q₁ := hdec
+          have hQ₁_ne : Q₁ ≠ 0 := by
+            intro h0; apply hQ_ne; rw [hQ_fac, h0, mul_zero]
+          have hX_ne : (Polynomial.X : (K[X])[X]) ≠ 0 := Polynomial.X_ne_zero
+          have hQ₁_deg : Q₁.natDegree ≤ D := by
+            have hnd := Polynomial.natDegree_mul hX_ne hQ₁_ne
+            rw [← hQ_fac, Polynomial.natDegree_X] at hnd
+            omega
+          have hQ₁_van : ∀ n : ℕ, evalBivarCH (ιK n) (cCurv n) (hCurv n) Q₁ = 0 := by
+            intro n
+            have hv := hQvan n
+            rw [hQ_fac, map_mul] at hv
+            have hX_ev : evalBivarCH (ιK n) (cCurv n) (hCurv n) Polynomial.X = hCurv n := by
+              simp [evalBivarCH]
+            rw [hX_ev] at hv
+            exact (mul_eq_zero.mp hv).resolve_left (hh_ne n)
+          exact absurd (ih Q₁ hQ₁_deg hQ₁_van) hQ₁_ne
+        · let q : K[X] := Q.coeff 0
+          have hq_ne : q ≠ 0 := hc0
+          have hqL_ne : Polynomial.map ιKL q ≠ 0 :=
+            fun h0 => hq_ne ((Polynomial.map_injective ιKL ιKL.injective)
+              (h0.trans (Polynomial.map_zero ιKL).symm))
+          obtain ⟨n, hn_ne⟩ := poly_exists_eval_ne_zero_of_injective
+            (Polynomial.map ιKL q).natDegree hqL_ne (le_refl _) _ hcLim_inj
+          have hdec := poly_decomp_const_add_X_mul_div Q
+          have hq_def : Q.coeff 0 = q := rfl
+          rw [hq_def] at hdec
+          have hev_n := congrArg (lim n) (hQvan n)
+          rw [hdec, map_add, map_mul, map_add, map_mul, map_zero] at hev_n
+          have hX_ev : lim n (evalBivarCH (ιK n) (cCurv n) (hCurv n) Polynomial.X) = 0 := by
+            have hx : evalBivarCH (ιK n) (cCurv n) (hCurv n) Polynomial.X = hCurv n := by
+              simp [evalBivarCH]
+            rw [hx, hlim_h n]
+          have hC_ev : lim n (evalBivarCH (ιK n) (cCurv n) (hCurv n) (Polynomial.C q)) =
+              Polynomial.eval (lim n (cCurv n)) (Polynomial.map ιKL q) := by
+            have hc_ev : evalBivarCH (ιK n) (cCurv n) (hCurv n) (Polynomial.C q) =
+                Polynomial.eval₂ (ιK n) (cCurv n) q := by
+              simp [evalBivarCH]
+            rw [hc_ev, Polynomial.hom_eval₂, hcomp n, ← Polynomial.eval_map]
+          rw [hX_ev, zero_mul, add_zero, hC_ev] at hev_n
+          exact absurd hev_n hn_ne
+  exact hind P.natDegree P (le_refl _) hvan
+
+/-- **Sharpness — Distinct Abelian-Limit `c²` Values Alone Do Not Force Zariski Density Without
+Generic Non-Vanishing of `h`**:
+the nonzero polynomial `P(c, h) = h` (`Polynomial.X ∈ (K[X])[X]`) vanishes at every point `(c_n, 0)`
+even when `c_n` is an infinite injective sequence (`h = 0` is a proper algebraic curve containing all
+the abelian limit points). -/
+theorem zariski_density_fails_if_h_vanishes_on_all_curves
+    {K : Type*} [CommRing K] [Nontrivial K] (cSeq : ℕ → K) :
+    (Polynomial.X : (K[X])[X]) ≠ 0 ∧
+      ∀ n : ℕ, evalBivarCH (RingHom.id K) (cSeq n) 0 Polynomial.X = 0 := by
+  refine ⟨Polynomial.X_ne_zero, fun n => ?_⟩
+  simp [evalBivarCH]
 
 end DoubleTwistChebyshevAndMatrixWord
 
@@ -532,6 +742,111 @@ theorem crt_prime_selection_existence {ℓ a : ℕ} (hℓ : Nat.Prime ℓ) (hnot
   refine ⟨hcop, ?_⟩
   let sol := Nat.chineseRemainder hcop p_star 1
   exact ⟨sol.1, sol.2.1, sol.2.2⟩
+
+/-- **Dirichlet Prime-Selection Modulus Coprimality Criterion (`X-param.tex` §3.4)**:
+any integer `x` solving `x ≡ p_star [MOD a]` and `x ≡ 1 [MOD ℓ^i]` is coprime to the combined
+CRT modulus `a * ℓ^i` **if and only if** `Nat.Coprime p_star a` (certifying admissibility of the
+congruence class for Dirichlet's theorem on primes in arithmetic progressions). -/
+theorem crt_prime_selection_coprime_modulus {a m x p_star : ℕ}
+    (hmod_a : Nat.ModEq a x p_star) (hmod_m : Nat.ModEq m x 1) :
+    Nat.Coprime x (a * m) ↔ Nat.Coprime p_star a := by
+  have hmod_cop : ∀ {n u v : ℕ}, Nat.ModEq n u v → (Nat.Coprime u n ↔ Nat.Coprime v n) := by
+    intro n u v huv
+    simp only [Nat.Coprime]
+    have h1 : u.gcd n = (u % n).gcd n := by
+      rw [Nat.gcd_comm u n, Nat.gcd_rec, Nat.gcd_comm]
+    have h2 : v.gcd n = (v % n).gcd n := by
+      rw [Nat.gcd_comm v n, Nat.gcd_rec, Nat.gcd_comm]
+    rw [h1, h2, huv]
+  rw [Nat.coprime_mul_iff_right, hmod_cop hmod_a, hmod_cop hmod_m]
+  exact and_iff_left (Nat.coprime_one_left m)
+
+/-- **General `ℓ`-adic Galois Orbit Survival Under `¬ (ℓ ∣ d₀)`
+(`X-param.tex` §3.4 Proposition `prop:prime-selection`(3))**:
+generalizing `1 ≤ d₀ < ℓ` to `¬ (ℓ ∣ d₀)`: for any odd prime `ℓ ≠ 2`, odd `p` with
+`ℓ^i ∣ (p - 1)`, `¬ (ℓ ∣ d₀)`, and `shrinkFactor ∣ d₀ * 2^r` with
+`orbitSize * shrinkFactor = (p - 1) / 2`, **`ℓ^i ∣ orbitSize`** (and `1 ≤ i → ℓ ∣ orbitSize`). -/
+theorem ell_pow_dvd_orbit_of_not_dvd
+    {ℓ p i d₀ r orbitSize shrinkFactor : ℕ}
+    (hℓ_prime : Nat.Prime ℓ) (hℓ_ne2 : ℓ ≠ 2)
+    (hp_odd : Odd p) (hval : ℓ ^ i ∣ (p - 1))
+    (hnot_d0 : ¬ (ℓ ∣ d₀))
+    (hprod : orbitSize * shrinkFactor = (p - 1) / 2)
+    (hshrink : shrinkFactor ∣ d₀ * 2 ^ r) :
+    ℓ ^ i ∣ orbitSize ∧ (1 ≤ i → ℓ ∣ orbitSize) := by
+  have hcop_ℓ2 : Nat.Coprime ℓ 2 := by
+    refine hℓ_prime.coprime_iff_not_dvd.mpr (fun hdvd2 => ?_)
+    rcases (Nat.dvd_prime Nat.prime_two).mp hdvd2 with h1 | h2
+    · exact hℓ_prime.ne_one h1
+    · exact hℓ_ne2 h2
+  have h2_half : 2 * ((p - 1) / 2) = p - 1 := by
+    obtain ⟨m, rfl⟩ := hp_odd
+    omega
+  have h_half : ℓ ^ i ∣ (p - 1) / 2 := by
+    rw [← h2_half] at hval
+    exact (hcop_ℓ2.pow_left i).dvd_of_dvd_mul_left hval
+  have hcop_ℓd0 : Nat.Coprime ℓ d₀ := hℓ_prime.coprime_iff_not_dvd.mpr hnot_d0
+  have hcop_tower : Nat.Coprime (ℓ ^ i) (d₀ * 2 ^ r) :=
+    (hcop_ℓd0.mul_right (hcop_ℓ2.pow_right r)).pow_left i
+  have hcop_shrink : Nat.Coprime (ℓ ^ i) shrinkFactor :=
+    hcop_tower.coprime_dvd_right hshrink
+  have hdvd_orb : ℓ ^ i ∣ orbitSize := by
+    rw [← hprod, mul_comm] at h_half
+    exact hcop_shrink.dvd_of_dvd_mul_left h_half
+  refine ⟨hdvd_orb, fun hi => dvd_trans (dvd_pow_self ℓ (by omega : i ≠ 0)) hdvd_orb⟩
+
+/-- **Field-Extension Tower & Compositum Derivation of `ℓ^i ∣ [L : K]`
+(`X-param.tex` §3.4 Proposition `prop:prime-selection`(3))**:
+derives Galois-orbit divisibility directly from genuine field extensions without pre-assuming
+`orbitSize * shrinkFactor = (p - 1) / 2`: let `E / F₀` be a field extension of degree
+`Module.finrank F₀ E = (p - 1) / 2` (such as the real cyclotomic extension `F₀(ξ + ξ⁻¹)` for odd
+`p` with `ℓ^i ∣ (p - 1)`), let `K₁ / F₀` satisfy `¬ (ℓ ∣ Module.finrank F₀ K₁)` (e.g.
+`1 ≤ Module.finrank F₀ K₁ < ℓ`), let `K / K₁` be a tower of `r` quadratic extensions
+(`Module.finrank K₁ K ∣ 2^r`), and let `L` be *any* common extension field containing `E` and `K`
+(such as `L = K(ξ + ξ⁻¹)`, where `Module.finrank K L` is the size of the `Gal(K̄ / K)`-orbit of
+`ξ + ξ⁻¹`). Then **`ℓ^i ∣ Module.finrank K L`** (and `1 ≤ i → ℓ ∣ Module.finrank K L`). -/
+theorem field_tower_compositum_galois_orbit_dvd
+    (F₀ K₁ K E L : Type*)
+    [Field F₀] [Field K₁] [Field K] [Field E] [Field L]
+    [Algebra F₀ K₁] [Algebra F₀ K] [Algebra K₁ K] [IsScalarTower F₀ K₁ K]
+    [Algebra F₀ E] [Algebra F₀ L] [Algebra E L] [Algebra K L]
+    [IsScalarTower F₀ E L] [IsScalarTower F₀ K L]
+    {ℓ p i r : ℕ}
+    (hℓ_prime : Nat.Prime ℓ) (hℓ_ne2 : ℓ ≠ 2)
+    (hp_odd : Odd p) (hval : ℓ ^ i ∣ (p - 1))
+    (hdegE : Module.finrank F₀ E = (p - 1) / 2)
+    (hnot_d0 : ¬ (ℓ ∣ Module.finrank F₀ K₁))
+    (hquad : Module.finrank K₁ K ∣ 2 ^ r) :
+    ℓ ^ i ∣ Module.finrank K L ∧ (1 ≤ i → ℓ ∣ Module.finrank K L) := by
+  have hcop_ℓ2 : Nat.Coprime ℓ 2 := by
+    refine hℓ_prime.coprime_iff_not_dvd.mpr (fun hdvd2 => ?_)
+    rcases (Nat.dvd_prime Nat.prime_two).mp hdvd2 with h1 | h2
+    · exact hℓ_prime.ne_one h1
+    · exact hℓ_ne2 h2
+  have h2_half : 2 * ((p - 1) / 2) = p - 1 := by
+    obtain ⟨m, rfl⟩ := hp_odd
+    omega
+  have h_half : ℓ ^ i ∣ (p - 1) / 2 := by
+    rw [← h2_half] at hval
+    exact (hcop_ℓ2.pow_left i).dvd_of_dvd_mul_left hval
+  have hK_tower : Module.finrank F₀ K₁ * Module.finrank K₁ K = Module.finrank F₀ K :=
+    Module.finrank_mul_finrank F₀ K₁ K
+  have hcop_d0 : Nat.Coprime ℓ (Module.finrank F₀ K₁) :=
+    hℓ_prime.coprime_iff_not_dvd.mpr hnot_d0
+  have hcop_quad : Nat.Coprime ℓ (Module.finrank K₁ K) :=
+    (hcop_ℓ2.pow_right r).coprime_dvd_right hquad
+  have hcop_FK : Nat.Coprime (ℓ ^ i) (Module.finrank F₀ K) := by
+    rw [← hK_tower]
+    exact (hcop_d0.mul_right hcop_quad).pow_left i
+  have hdiamond : Module.finrank F₀ K * Module.finrank K L =
+      Module.finrank F₀ E * Module.finrank E L :=
+    (Module.finrank_mul_finrank F₀ K L).trans (Module.finrank_mul_finrank F₀ E L).symm
+  have hdvd_prod : ℓ ^ i ∣ Module.finrank F₀ K * Module.finrank K L := by
+    rw [hdiamond, hdegE]
+    exact dvd_mul_of_dvd_left h_half (Module.finrank E L)
+  have hdvd_KL : ℓ ^ i ∣ Module.finrank K L :=
+    hcop_FK.dvd_of_dvd_mul_left hdvd_prod
+  refine ⟨hdvd_KL, fun hi => dvd_trans (dvd_pow_self ℓ (by omega : i ≠ 0)) hdvd_KL⟩
 
 /-- **Exact `ℓ`-adic Galois Orbit Survival Across Cyclotomic Composita and Quadratic Towers
 (`X-param.tex` §3.4 Proposition `prop:prime-selection`(3))**:

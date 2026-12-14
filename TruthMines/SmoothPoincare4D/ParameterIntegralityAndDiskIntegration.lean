@@ -972,12 +972,13 @@ def quadCover_horizontalKernelSignEquiv
     hquad_closed hnon_sq w
   simpa using hunit
 
-/-- **Sharpness Ruling — Reducible Double Covers (`F = r₀²`) Acquire Extra Non-Scalar Horizontal
-Constants**:
-when `F = r₀²` (`r₀ ∈ Rˣ`), the non-scalar involution `w = r₀⁻¹ Z ∈ QuadExt R 0 (↑(r₀²))`
+/-- **Sharpness Ruling — Unit-Square Reducible Double Covers (`F = r₀²`, `r₀ ∈ Rˣ`) Acquire Extra
+Non-Scalar Horizontal Constants**:
+when `F = r₀²` is the square of a **unit** `r₀ ∈ Rˣ` (as occurs on any smooth/localized locus where
+`F ∈ Rˣ` splits as a square), the non-scalar involution `w = r₀⁻¹ Z ∈ QuadExt R 0 (↑(r₀²))`
 satisfies `w² = 1`, `w.im ≠ 0` (so `w ∉ k`), and `quadCoverDerivation half (r₀²) D w = 0` for
-*every* `k`-derivation `D` on `R`. Thus geometric integrality of the Bar-`45` cover is strictly
-necessary for `ker(∂|_{A^{0,0}}) = k` and for `dim_k H^{0,0}(W_k)^\partial = 2^m`. -/
+*every* `k`-derivation `D` on `R` (contrast with `reducible_nonunit_square_poly_vs_localized`
+below when `F = X²` before `X` is inverted). -/
 theorem reducible_quadCover_extra_horizontal_constant
     {k R : Type*} [CommRing k] [CommRing R] [Nontrivial R] [Algebra k R]
     {half : R} (h2 : (2 : R) * half = 1) (r₀ : Rˣ)
@@ -1018,6 +1019,507 @@ theorem reducible_quadCover_extra_horizontal_constant
       linear_combination hd_inv +
         (↑(r₀⁻¹) : R) ^ 2 * D (↑r₀ : R) * ((↑r₀ : R) * (↑(r₀⁻¹) : R)) * h2 +
         (↑(r₀⁻¹) : R) ^ 2 * D (↑r₀ : R) * hr₀
+
+/-- **Contrast Between Non-Unit Square `F = X²` on `k[X]` and Localized Unit Square on `k(X)`**:
+on `R = MvPolynomial (Fin 1) k` (`F = (X 0)²`), the cover `QuadExt R 0 F` is reducible
+(`(X 0 - Z)(X 0 + Z) = 0` with nonzero factors), yet *before* inverting `X 0` the equation
+`b² · (X 0)² = C(γ²)` still forces `b = 0` (so the unlocalized scaled kernel has dimension `2^m` via
+`mvPolynomial_scaledQuadCover_horizontalKernelSignEquiv`), whereas *after* localizing into
+`FractionRing k[X]` where `X` becomes a unit `r₀`, `w = r₀⁻¹ Z ∉ k` becomes an extra horizontal
+constant (`quadCoverDerivation (2⁻¹) (r₀²) D w = 0` for every derivation `D`). -/
+theorem reducible_nonunit_square_poly_vs_localized
+    (k : Type*) [Field k] [CharZero k] :
+    let R := MvPolynomial (Fin 1) k
+    let X₀ : R := MvPolynomial.X 0
+    let F : R := X₀ ^ 2
+    let zMinus : QuadExt R 0 F := ⟨X₀, -1⟩
+    let zPlus : QuadExt R 0 F := ⟨X₀, 1⟩
+    (zMinus ≠ 0 ∧ zPlus ≠ 0 ∧ zMinus * zPlus = 0) ∧
+      (∀ (b : R) (γ : k), b ^ 2 * F = MvPolynomial.C (γ ^ 2) → b = 0) ∧
+      (∃ r₀ : (FractionRing k[X])ˣ,
+        (↑r₀ : FractionRing k[X]) = algebraMap k[X] (FractionRing k[X]) Polynomial.X ∧
+        ∀ (D : FractionRing k[X] →ₗ[k] FractionRing k[X]),
+          (∀ x y : FractionRing k[X], D (x * y) = D x * y + x * D y) →
+          let w : QuadExt (FractionRing k[X]) 0 (↑(r₀ ^ 2)) := ⟨0, (↑(r₀⁻¹) : FractionRing k[X])⟩
+          w ^ 2 = 1 ∧ w.im ≠ 0 ∧
+            quadCoverDerivation ((algebraMap k (FractionRing k[X])) (2⁻¹ : k)) (r₀ ^ 2) D w = 0) := by
+  intro R X₀ F zMinus zPlus
+  refine ⟨⟨?_, ?_, ?_⟩, ?_, ?_⟩
+  · intro h0
+    have him : (-1 : R) = 0 := congrArg QuadExt.im h0
+    exact neg_ne_zero.mpr one_ne_zero him
+  · intro h0
+    have him : (1 : R) = 0 := congrArg QuadExt.im h0
+    exact one_ne_zero him
+  · apply QuadExt.ext
+    · dsimp only [zMinus, zPlus, F, QuadExt.mul_re, QuadExt.zero_re]; ring
+    · dsimp only [zMinus, zPlus, F, QuadExt.mul_im, QuadExt.zero_im]; ring
+  · intro b γ hb
+    let toUni : R →+* k[X] := MvPolynomial.eval₂Hom Polynomial.C (fun _ => Polynomial.X)
+    let fromUni : k[X] →+* R := Polynomial.eval₂RingHom MvPolynomial.C X₀
+    have hleft : ∀ Q : R, fromUni (toUni Q) = Q := by
+      have hcomp : fromUni.comp toUni = RingHom.id R := by
+        apply MvPolynomial.ringHom_ext
+        · intro c; dsimp only [toUni, fromUni]; simp
+        · intro i; fin_cases i
+          change fromUni (MvPolynomial.eval₂ Polynomial.C (fun _ => Polynomial.X)
+            (MvPolynomial.X (0 : Fin 1))) = MvPolynomial.X (0 : Fin 1)
+          dsimp only [fromUni, X₀]
+          simp
+      intro Q
+      exact congrArg (fun f : R →+* R => f Q) hcomp
+    have huni : (toUni b) ^ 2 * Polynomial.X ^ 2 = Polynomial.C (γ ^ 2) := by
+      have hm := congrArg toUni hb
+      rw [map_mul, map_pow] at hm
+      have hF_map : toUni F = Polynomial.X ^ 2 := by
+        rw [show F = X₀ ^ 2 from rfl, map_pow]
+        change (MvPolynomial.eval₂ (Polynomial.C : k →+* k[X]) (fun _ : Fin 1 => Polynomial.X)
+          (MvPolynomial.X (0 : Fin 1))) ^ 2 = Polynomial.X ^ 2
+        simp
+      have hC_map : toUni (MvPolynomial.C (γ ^ 2)) = Polynomial.C (γ ^ 2) := by
+        change MvPolynomial.eval₂ (Polynomial.C : k →+* k[X]) (fun _ : Fin 1 => Polynomial.X)
+          (MvPolynomial.C (γ ^ 2)) = Polynomial.C (γ ^ 2)
+        simp
+      rw [hF_map, hC_map] at hm
+      exact hm
+    by_contra hb_ne
+    have htb_ne : toUni b ≠ 0 := by
+      intro h0
+      apply hb_ne
+      rw [← hleft b, h0, map_zero]
+    have hX_ne : (Polynomial.X : k[X]) ≠ 0 := Polynomial.X_ne_zero
+    have hprod_ne : toUni b * Polynomial.X ≠ 0 := mul_ne_zero htb_ne hX_ne
+    have hdeg_lhs : ((toUni b) ^ 2 * Polynomial.X ^ 2).natDegree =
+        2 * ((toUni b).natDegree + 1) := by
+      have hsq : (toUni b) ^ 2 * Polynomial.X ^ 2 = (toUni b * Polynomial.X) ^ 2 := by ring
+      rw [hsq, sq, Polynomial.natDegree_mul hprod_ne hprod_ne,
+        Polynomial.natDegree_mul htb_ne hX_ne, Polynomial.natDegree_X]
+      omega
+    rw [huni, Polynomial.natDegree_C] at hdeg_lhs
+    omega
+  · let ι : k[X] →+* FractionRing k[X] := algebraMap k[X] (FractionRing k[X])
+    have hι_inj : Function.Injective ι := IsFractionRing.injective k[X] (FractionRing k[X])
+    have hX_ne : ι Polynomial.X ≠ 0 := fun h0 =>
+      Polynomial.X_ne_zero (hι_inj (h0.trans (map_zero ι).symm))
+    refine ⟨Units.mk0 (ι Polynomial.X) hX_ne, rfl, fun D hLeib => ?_⟩
+    have h2 : (2 : FractionRing k[X]) * (algebraMap k (FractionRing k[X])) (2⁻¹ : k) = 1 := by
+      rw [← map_ofNat (algebraMap k (FractionRing k[X])) 2, ← map_mul,
+        mul_inv_cancel₀ (two_ne_zero : (2 : k) ≠ 0), map_one]
+    exact reducible_quadCover_extra_horizontal_constant h2 (Units.mk0 (ι Polynomial.X) hX_ne) D hLeib
+
+/-- Canonical ring homomorphism `MvPolynomial (Fin 2) k →+* (k[X])[X]` sending `X 0 ↦ T` (inner `X`)
+and `X 1 ↦ U` (outer `X`). -/
+noncomputable def mvFin2ToIterPoly (k : Type*) [CommRing k] :
+    MvPolynomial (Fin 2) k →+* (k[X])[X] :=
+  MvPolynomial.eval₂Hom (Polynomial.C.comp Polynomial.C)
+    ![Polynomial.C Polynomial.X, Polynomial.X]
+
+/-- Inverse ring homomorphism `(k[X])[X] →+* MvPolynomial (Fin 2) k` sending inner `X ↦ X 0` (`T`)
+and outer `X ↦ X 1` (`U`). -/
+noncomputable def iterPolyToMvFin2 (k : Type*) [CommRing k] :
+    (k[X])[X] →+* MvPolynomial (Fin 2) k :=
+  Polynomial.eval₂RingHom
+    (Polynomial.eval₂RingHom MvPolynomial.C (MvPolynomial.X 0))
+    (MvPolynomial.X 1)
+
+private theorem mvFin2_iterPoly_inverses (k : Type*) [CommRing k] :
+    (iterPolyToMvFin2 k).comp (mvFin2ToIterPoly k) = RingHom.id (MvPolynomial (Fin 2) k) ∧
+      (mvFin2ToIterPoly k).comp (iterPolyToMvFin2 k) = RingHom.id ((k[X])[X]) := by
+  refine ⟨?_, ?_⟩
+  · apply MvPolynomial.ringHom_ext
+    · intro c; simp [mvFin2ToIterPoly, iterPolyToMvFin2]
+    · intro i; fin_cases i <;> simp [mvFin2ToIterPoly, iterPolyToMvFin2]
+  · apply Polynomial.ringHom_ext
+    · intro p
+      have hp : ((mvFin2ToIterPoly k).comp ((iterPolyToMvFin2 k).comp Polynomial.C)) p =
+          Polynomial.C p := by
+        refine RingHom.congr_fun ?_ p
+        apply Polynomial.ringHom_ext
+        · intro c; simp [mvFin2ToIterPoly, iterPolyToMvFin2]
+        · simp [mvFin2ToIterPoly, iterPolyToMvFin2]
+      exact hp
+    · simp [mvFin2ToIterPoly, iterPolyToMvFin2]
+
+private theorem mvFin2ToIterPoly_pderiv_one {k : Type*} [CommRing k]
+    (P : MvPolynomial (Fin 2) k) :
+    mvFin2ToIterPoly k (MvPolynomial.pderiv (1 : Fin 2) P) =
+      (mvFin2ToIterPoly k P).derivative := by
+  induction P using MvPolynomial.induction_on with
+  | C c =>
+    have hd : MvPolynomial.pderiv (1 : Fin 2) (MvPolynomial.C c : MvPolynomial (Fin 2) k) = 0 :=
+      MvPolynomial.pderiv_C
+    rw [hd, map_zero]
+    simp [mvFin2ToIterPoly]
+  | add p q hp hq =>
+    rw [map_add, map_add, hp, hq, map_add, Polynomial.derivative_add]
+  | mul_X p i hp =>
+    have hi : i = 0 ∨ i = 1 := by fin_cases i <;> simp
+    rcases hi with rfl | rfl
+    · rw [Derivation.leibniz (MvPolynomial.pderiv (1 : Fin 2)) p (MvPolynomial.X 0),
+        map_add, map_mul, Polynomial.derivative_mul, ← hp]
+      simp only [smul_eq_mul, map_mul]
+      have h01 : MvPolynomial.pderiv (1 : Fin 2) (MvPolynomial.X (0 : Fin 2) :
+          MvPolynomial (Fin 2) k) = 0 := by
+        simp [MvPolynomial.pderiv_X]
+      have hx0 : mvFin2ToIterPoly k (MvPolynomial.X (0 : Fin 2)) =
+          Polynomial.C (Polynomial.X : k[X]) := by
+        simp [mvFin2ToIterPoly]
+      rw [h01, hx0, map_zero, Polynomial.derivative_C]
+      ring
+    · rw [Derivation.leibniz (MvPolynomial.pderiv (1 : Fin 2)) p (MvPolynomial.X 1),
+        map_add, map_mul, Polynomial.derivative_mul, ← hp]
+      simp only [smul_eq_mul, map_mul]
+      have h11 : MvPolynomial.pderiv (1 : Fin 2) (MvPolynomial.X (1 : Fin 2) :
+          MvPolynomial (Fin 2) k) = 1 := by
+        simp [MvPolynomial.pderiv_X]
+      have hx1 : mvFin2ToIterPoly k (MvPolynomial.X (1 : Fin 2)) = Polynomial.X := by
+        simp [mvFin2ToIterPoly]
+      rw [h11, hx1, map_one, Polynomial.derivative_X]
+      ring
+
+private theorem iterPolyToMvFin2_C_pderiv_zero {k : Type*} [CommRing k] (p : k[X]) :
+    MvPolynomial.pderiv (0 : Fin 2) (iterPolyToMvFin2 k (Polynomial.C p)) =
+      iterPolyToMvFin2 k (Polynomial.C p.derivative) := by
+  induction p using Polynomial.induction_on with
+  | C c =>
+    simp [iterPolyToMvFin2]
+  | add f g hf hg =>
+    rw [map_add, map_add, map_add, hf, hg, Polynomial.derivative_add, map_add, map_add]
+  | monomial n c ih =>
+    have hsplit : Polynomial.C c * Polynomial.X ^ (n + 1) =
+        (Polynomial.C c * Polynomial.X ^ n) * Polynomial.X := by ring
+    have hder_split : (Polynomial.C c * Polynomial.X ^ n * Polynomial.X).derivative =
+        (Polynomial.C c * Polynomial.X ^ n).derivative * Polynomial.X +
+          (Polynomial.C c * Polynomial.X ^ n) := by
+      rw [Polynomial.derivative_mul, Polynomial.derivative_X, mul_one]
+    have hx0 : iterPolyToMvFin2 k (Polynomial.C (Polynomial.X : k[X])) =
+        MvPolynomial.X (0 : Fin 2) := by
+      simp [iterPolyToMvFin2]
+    have hd0 : MvPolynomial.pderiv (0 : Fin 2)
+        (MvPolynomial.X (0 : Fin 2) : MvPolynomial (Fin 2) k) = 1 := by
+      simp [MvPolynomial.pderiv_X]
+    rw [hsplit, hder_split]
+    have hlhs : MvPolynomial.pderiv (0 : Fin 2)
+        (iterPolyToMvFin2 k (Polynomial.C (Polynomial.C c * Polynomial.X ^ n * Polynomial.X))) =
+        iterPolyToMvFin2 k (Polynomial.C (Polynomial.C c * Polynomial.X ^ n)) * 1 +
+          MvPolynomial.X (0 : Fin 2) *
+            iterPolyToMvFin2 k (Polynomial.C (Polynomial.C c * Polynomial.X ^ n).derivative) := by
+      rw [Polynomial.C_mul, map_mul,
+        Derivation.leibniz (MvPolynomial.pderiv (0 : Fin 2)), ih, hx0, hd0]
+      simp only [smul_eq_mul]
+    rw [hlhs]
+    simp only [map_add, map_mul, hx0]
+    ring
+
+/-- **Joint `(∂/∂T, ∂/∂U)` Rational-Function Constants on Localized Bivariate Charts**:
+over any characteristic-zero field `k`, a bivariate fraction `P / S` (`P, S ∈ MvPolynomial (Fin 2) k`,
+`S ≠ 0`) has vanishing quotient-rule partial derivatives in *both* `T = X 0` and `U = X 1`
+(`∀ i : Fin 2, S * pderiv i P = P * pderiv i S`) if and only if `P = C c * S` for some scalar
+`c ∈ k` (bridging `k(T)[U]` localizations to `k` once both `∂/∂T` and `∂/∂U` are enforced). -/
+theorem bivariate_quotient_pderiv_eq_zero_iff_const {k : Type*} [Field k] [CharZero k]
+    (P S : MvPolynomial (Fin 2) k) (hS : S ≠ 0) :
+    (∀ i : Fin 2, S * MvPolynomial.pderiv i P = P * MvPolynomial.pderiv i S) ↔
+      ∃ c : k, P = MvPolynomial.C c * S := by
+  constructor
+  · intro hquot
+    let ι : k[X] →+* FractionRing k[X] := algebraMap k[X] (FractionRing k[X])
+    have hι_inj : Function.Injective ι := IsFractionRing.injective k[X] (FractionRing k[X])
+    let ι₀ : k →+* FractionRing k[X] := ι.comp Polynomial.C
+    have : CharZero (FractionRing k[X]) :=
+      ⟨fun m n hmn => Nat.cast_injective (R := k) (ι₀.injective (by simpa using hmn))⟩
+    obtain ⟨hleft, _⟩ := mvFin2_iterPoly_inverses k
+    have hmv_inj : Function.Injective (mvFin2ToIterPoly k) :=
+      Function.LeftInverse.injective (fun Q => by
+        have h := congrArg (fun f => f Q) hleft
+        simpa using h)
+    let φ : MvPolynomial (Fin 2) k →+* (FractionRing k[X])[X] :=
+      (Polynomial.mapRingHom ι).comp (mvFin2ToIterPoly k)
+    have hφ_inj : Function.Injective φ :=
+      (Polynomial.map_injective ι hι_inj).comp hmv_inj
+    have hφ_der1 : ∀ Q : MvPolynomial (Fin 2) k,
+        φ (MvPolynomial.pderiv (1 : Fin 2) Q) = (φ Q).derivative := by
+      intro Q
+      change Polynomial.map ι (mvFin2ToIterPoly k (MvPolynomial.pderiv 1 Q)) =
+        (Polynomial.map ι (mvFin2ToIterPoly k Q)).derivative
+      rw [mvFin2ToIterPoly_pderiv_one, Polynomial.derivative_map]
+    have hφS_ne : φ S ≠ 0 := fun h0 => hS (hφ_inj (h0.trans (map_zero φ).symm))
+    have hU_quot : φ S * (φ P).derivative = φ P * (φ S).derivative := by
+      have hm := congrArg φ (hquot 1)
+      simp only [map_mul, hφ_der1] at hm
+      exact hm
+    obtain ⟨g, hg⟩ := (ratFunc_quotient_derivative_eq_zero_iff (φ P) (φ S) hφS_ne).mp hU_quot
+    obtain ⟨a, b, hb_mem, hab⟩ := IsFractionRing.div_surjective (A := k[X]) g
+    have hb_ne : b ≠ 0 := mem_nonZeroDivisors_iff_ne_zero.mp hb_mem
+    have hιb_ne : ι b ≠ 0 := fun h0 => hb_ne (hι_inj (h0.trans (map_zero ι).symm))
+    have hg_mul : g * ι b = ι a := by
+      rw [← hab]
+      exact div_mul_cancel₀ (ι a) hιb_ne
+    let A₀ : MvPolynomial (Fin 2) k := iterPolyToMvFin2 k (Polynomial.C a)
+    let B₀ : MvPolynomial (Fin 2) k := iterPolyToMvFin2 k (Polynomial.C b)
+    have hφ_C : ∀ p : k[X], φ (iterPolyToMvFin2 k (Polynomial.C p)) = Polynomial.C (ι p) := by
+      intro p
+      obtain ⟨_, hright⟩ := mvFin2_iterPoly_inverses k
+      have hr : mvFin2ToIterPoly k (iterPolyToMvFin2 k (Polynomial.C p)) = Polynomial.C p := by
+        have h := congrArg (fun f => f (Polynomial.C p)) hright
+        simpa using h
+      change Polynomial.map ι (mvFin2ToIterPoly k (iterPolyToMvFin2 k (Polynomial.C p))) = _
+      rw [hr, Polynomial.map_C]
+    have hBP : B₀ * P = A₀ * S := by
+      apply hφ_inj
+      simp only [map_mul, A₀, B₀, hφ_C, hg]
+      rw [← mul_assoc, ← Polynomial.C_mul, mul_comm (ι b) g, hg_mul]
+    have hB₀_ne : B₀ ≠ 0 := by
+      intro h0
+      have hm := congrArg φ h0
+      rw [map_zero, hφ_C] at hm
+      exact hιb_ne (Polynomial.C_eq_zero.mp hm)
+    have hderiv_eq : MvPolynomial.pderiv 0 B₀ * P + B₀ * MvPolynomial.pderiv 0 P =
+        MvPolynomial.pderiv 0 A₀ * S + A₀ * MvPolynomial.pderiv 0 S := by
+      have hd := congrArg (MvPolynomial.pderiv (0 : Fin 2)) hBP
+      simp only [Derivation.leibniz, smul_eq_mul] at hd
+      linear_combination hd
+    have hrel0 : (B₀ * MvPolynomial.pderiv 0 A₀ - A₀ * MvPolynomial.pderiv 0 B₀) * S ^ 2 = 0 := by
+      linear_combination -B₀ * S * hderiv_eq + B₀ * B₀ * (hquot 0) +
+        (MvPolynomial.pderiv 0 B₀ * S + B₀ * MvPolynomial.pderiv 0 S) * hBP
+    have hS2_ne : S ^ 2 ≠ 0 := pow_ne_zero 2 hS
+    have hBA_der : B₀ * MvPolynomial.pderiv 0 A₀ = A₀ * MvPolynomial.pderiv 0 B₀ :=
+      sub_eq_zero.mp ((mul_eq_zero.mp hrel0).resolve_right hS2_ne)
+    have hba_poly : b * a.derivative = a * b.derivative := by
+      dsimp only [A₀, B₀] at hBA_der
+      rw [iterPolyToMvFin2_C_pderiv_zero, iterPolyToMvFin2_C_pderiv_zero] at hBA_der
+      simp only [← map_mul] at hBA_der
+      have hm := congrArg (mvFin2ToIterPoly k) hBA_der
+      obtain ⟨_, hright⟩ := mvFin2_iterPoly_inverses k
+      have hr1 := congrArg (fun f => f (Polynomial.C (b * a.derivative))) hright
+      have hr2 := congrArg (fun f => f (Polynomial.C (a * b.derivative))) hright
+      dsimp only [RingHom.comp_apply, RingHom.id_apply] at hr1 hr2
+      rw [hr1, hr2] at hm
+      exact Polynomial.C_inj.mp hm
+    obtain ⟨c, hc⟩ := (ratFunc_quotient_derivative_eq_zero_iff a b hb_ne).mp hba_poly
+    have hA₀_eq : A₀ = MvPolynomial.C c * B₀ := by
+      dsimp only [A₀, B₀]
+      rw [hc, Polynomial.C_mul, map_mul]
+      congr 1
+      simp [iterPolyToMvFin2]
+    rw [hA₀_eq] at hBP
+    have hmul_eq : B₀ * P = B₀ * (MvPolynomial.C c * S) := by linear_combination hBP
+    exact ⟨c, mul_left_cancel₀ hB₀_ne hmul_eq⟩
+  · rintro ⟨c, rfl⟩ i
+    have hdc : MvPolynomial.pderiv i (MvPolynomial.C c : MvPolynomial (Fin 2) k) = 0 :=
+      MvPolynomial.pderiv_C
+    rw [Derivation.leibniz (MvPolynomial.pderiv i) (MvPolynomial.C c) S, hdc]
+    simp only [smul_eq_mul]
+    ring
+
+/-- Denominator-cleared bivariate Bar-`45` cover polynomial `T⁴ · F(T, U) ∈ (k[X])[X]`
+(`(T² U Z)² = T⁴ F(T, U)`), clearing the `T⁻⁴` poles of `knotBar45FiberQuartic` by the square factor
+`T⁴ = (T²)²` (`X-param.tex` §3.3). -/
+noncomputable def knotBar45PolyTU {k : Type*} [Field k] (q Q h Hp : k) : (k[X])[X] :=
+  let dQ_inv : k[X] := Polynomial.C ((Q - Q⁻¹)⁻¹)
+  let α : k[X] := Polynomial.C (-Q⁻¹) * dQ_inv
+  let β : k[X] := Polynomial.C Q * dQ_inv
+  let γ : k[X] := -dQ_inv
+  let ε : k[X] := dQ_inv
+  let AT : k[X] := knotBarAT q h
+  let BT : k[X] := knotBarBT q Q h Hp
+  let T : k[X] := Polynomial.X
+  quarticPoly (α ^ 2 * T ^ 2 * AT)
+    (4 * γ * T ^ 4)
+    (2 * α * β * T * AT * BT - 4 * T ^ 2 * AT - 8 * T ^ 4)
+    (4 * ε * T ^ 3 * BT)
+    (β ^ 2 * AT * BT ^ 2)
+
+/-- Denominator-cleared bivariate Bar-`45` cover polynomial in `MvPolynomial (Fin 2) k`
+(`X 0 = T`, `X 1 = U`). -/
+noncomputable def knotBar45BivariatePoly {k : Type*} [Field k] (q Q h Hp : k) :
+    MvPolynomial (Fin 2) k :=
+  iterPolyToMvFin2 k (knotBar45PolyTU q Q h Hp)
+
+private theorem quarticPoly_map {R S : Type*} [CommRing R] [CommRing S] (f : R →+* S)
+    (a₄ a₃ a₂ a₁ a₀ : R) :
+    Polynomial.map f (quarticPoly a₄ a₃ a₂ a₁ a₀) =
+      quarticPoly (f a₄) (f a₃) (f a₂) (f a₁) (f a₀) := by
+  unfold quarticPoly
+  simp [Polynomial.map_add, Polynomial.map_mul, Polynomial.map_pow, Polynomial.map_C,
+    Polynomial.map_X]
+
+private theorem C_mul_quarticPoly {R : Type*} [CommRing R] (u a₄ a₃ a₂ a₁ a₀ : R) :
+    Polynomial.C u * quarticPoly a₄ a₃ a₂ a₁ a₀ =
+      quarticPoly (u * a₄) (u * a₃) (u * a₂) (u * a₁) (u * a₀) := by
+  unfold quarticPoly
+  simp only [mul_add, ← mul_assoc, ← Polynomial.C_mul]
+
+private theorem map_knotBar45PolyTU {k : Type*} [Field k] (q Q h Hp : k)
+    (hT_ne : (algebraMap k[X] (FractionRing k[X])) Polynomial.X ≠ 0) :
+    Polynomial.map (algebraMap k[X] (FractionRing k[X])) (knotBar45PolyTU q Q h Hp) =
+      Polynomial.C (((algebraMap k[X] (FractionRing k[X])) Polynomial.X) ^ 4) *
+        knotBar45FiberQuartic q Q h Hp := by
+  have hT2_def : (((algebraMap k[X] (FractionRing k[X])) Polynomial.X) ^ 2)⁻¹ =
+      ((algebraMap k[X] (FractionRing k[X])) Polynomial.X)⁻¹ *
+        ((algebraMap k[X] (FractionRing k[X])) Polynomial.X)⁻¹ := by
+    rw [sq, mul_inv_rev]
+  unfold knotBar45PolyTU knotBar45FiberQuartic
+  dsimp only
+  rw [quarticPoly_map, C_mul_quarticPoly]
+  generalize knotBarAT q h = AT_poly
+  generalize knotBarBT q Q h Hp = BT_poly
+  change quarticPoly _ _ _ _ _ = quarticPoly _ _ _ _ _
+  have h1' : (algebraMap k[X] (FractionRing k[X]))
+        ((Polynomial.C (-Q⁻¹) * Polynomial.C ((Q - Q⁻¹)⁻¹)) ^ 2 *
+          Polynomial.X ^ 2 * AT_poly) =
+      ((algebraMap k[X] (FractionRing k[X])) Polynomial.X) ^ 4 *
+        (((((algebraMap k[X] (FractionRing k[X])).comp Polynomial.C) (-Q⁻¹) *
+            ((algebraMap k[X] (FractionRing k[X])).comp Polynomial.C) ((Q - Q⁻¹)⁻¹)) ^ 2) *
+          ((algebraMap k[X] (FractionRing k[X])) AT_poly *
+            (((algebraMap k[X] (FractionRing k[X])) Polynomial.X) ^ 2)⁻¹)) := by
+    dsimp only [RingHom.comp_apply]
+    simp only [map_mul, map_pow]
+    rw [hT2_def]
+    field_simp [hT_ne]
+  have h2 : (algebraMap k[X] (FractionRing k[X]))
+        (4 * -Polynomial.C ((Q - Q⁻¹)⁻¹) * Polynomial.X ^ 4) =
+      ((algebraMap k[X] (FractionRing k[X])) Polynomial.X) ^ 4 *
+        (4 * -((algebraMap k[X] (FractionRing k[X])).comp Polynomial.C) ((Q - Q⁻¹)⁻¹)) := by
+    dsimp only [RingHom.comp_apply]
+    simp only [map_mul, map_pow, map_neg, map_ofNat]
+    ring
+  have h3 : (algebraMap k[X] (FractionRing k[X]))
+        (2 * (Polynomial.C (-Q⁻¹) * Polynomial.C ((Q - Q⁻¹)⁻¹)) *
+            (Polynomial.C Q * Polynomial.C ((Q - Q⁻¹)⁻¹)) * Polynomial.X * AT_poly * BT_poly -
+          4 * Polynomial.X ^ 2 * AT_poly - 8 * Polynomial.X ^ 4) =
+      ((algebraMap k[X] (FractionRing k[X])) Polynomial.X) ^ 4 *
+        (2 * (((algebraMap k[X] (FractionRing k[X])).comp Polynomial.C) (-Q⁻¹) *
+              ((algebraMap k[X] (FractionRing k[X])).comp Polynomial.C) ((Q - Q⁻¹)⁻¹)) *
+            (((algebraMap k[X] (FractionRing k[X])).comp Polynomial.C) Q *
+              ((algebraMap k[X] (FractionRing k[X])).comp Polynomial.C) ((Q - Q⁻¹)⁻¹)) *
+            ((algebraMap k[X] (FractionRing k[X])) AT_poly *
+              (((algebraMap k[X] (FractionRing k[X])) Polynomial.X) ^ 2)⁻¹) *
+            ((algebraMap k[X] (FractionRing k[X])) BT_poly *
+              ((algebraMap k[X] (FractionRing k[X])) Polynomial.X)⁻¹) -
+          4 * ((algebraMap k[X] (FractionRing k[X])) AT_poly *
+            (((algebraMap k[X] (FractionRing k[X])) Polynomial.X) ^ 2)⁻¹) - 8) := by
+    dsimp only [RingHom.comp_apply]
+    simp only [map_sub, map_mul, map_pow, map_ofNat]
+    rw [hT2_def]
+    field_simp [hT_ne]
+  have h4 : (algebraMap k[X] (FractionRing k[X]))
+        (4 * Polynomial.C ((Q - Q⁻¹)⁻¹) * Polynomial.X ^ 3 * BT_poly) =
+      ((algebraMap k[X] (FractionRing k[X])) Polynomial.X) ^ 4 *
+        (4 * ((algebraMap k[X] (FractionRing k[X])).comp Polynomial.C) ((Q - Q⁻¹)⁻¹) *
+          ((algebraMap k[X] (FractionRing k[X])) BT_poly *
+            ((algebraMap k[X] (FractionRing k[X])) Polynomial.X)⁻¹)) := by
+    dsimp only [RingHom.comp_apply]
+    simp only [map_mul, map_pow, map_ofNat]
+    field_simp [hT_ne]
+  have h5 : (algebraMap k[X] (FractionRing k[X]))
+        ((Polynomial.C Q * Polynomial.C ((Q - Q⁻¹)⁻¹)) ^ 2 * AT_poly * BT_poly ^ 2) =
+      ((algebraMap k[X] (FractionRing k[X])) Polynomial.X) ^ 4 *
+        (((((algebraMap k[X] (FractionRing k[X])).comp Polynomial.C) Q *
+            ((algebraMap k[X] (FractionRing k[X])).comp Polynomial.C) ((Q - Q⁻¹)⁻¹)) ^ 2) *
+          ((algebraMap k[X] (FractionRing k[X])) AT_poly *
+            (((algebraMap k[X] (FractionRing k[X])) Polynomial.X) ^ 2)⁻¹) *
+          ((algebraMap k[X] (FractionRing k[X])) BT_poly *
+            ((algebraMap k[X] (FractionRing k[X])) Polynomial.X)⁻¹) ^ 2) := by
+    dsimp only [RingHom.comp_apply]
+    simp only [map_mul, map_pow]
+    rw [hT2_def]
+    field_simp [hT_ne]
+  rw [h1', h2, h3, h4, h5]
+
+/-- **Unconditional Characteristic-Zero Domain & Non-Squareness of the Concrete Bivariate Bar-`45`
+Polynomial Cover over `(T, U)`**:
+for *every* characteristic-zero field `k` (including algebraically closed `k`),
+`F̃ = knotBar45BivariatePoly (2 : k) 3 1 2 ∈ MvPolynomial (Fin 2) k` is nonzero, defines an
+integral-domain double cover `QuadExt (MvPolynomial (Fin 2) k) 0 F̃`, and satisfies
+`B² · F̃ = C(γ²) → B = 0` for all `B ∈ MvPolynomial (Fin 2) k` and `γ ∈ k`. -/
+theorem knotBar45Bivariate_domain_and_nonsquare (k : Type*) [Field k] [CharZero k] :
+    let Fbiv := knotBar45BivariatePoly (2 : k) 3 1 2
+    Fbiv ≠ 0 ∧
+      (∀ A B : MvPolynomial (Fin 2) k, B ≠ 0 → A ^ 2 ≠ Fbiv * B ^ 2) ∧
+      (∀ w₁ w₂ : QuadExt (MvPolynomial (Fin 2) k) 0 Fbiv,
+        w₁ * w₂ = 0 → w₁ = 0 ∨ w₂ = 0) ∧
+      (∀ (B : MvPolynomial (Fin 2) k) (γ : k),
+        B ^ 2 * Fbiv = MvPolynomial.C (γ ^ 2) → B = 0) := by
+  intro Fbiv
+  let ι : k[X] →+* FractionRing k[X] := algebraMap k[X] (FractionRing k[X])
+  have hι_inj : Function.Injective ι := IsFractionRing.injective k[X] (FractionRing k[X])
+  let T : FractionRing k[X] := ι Polynomial.X
+  have hT_ne : T ≠ 0 := fun h0 =>
+    Polynomial.X_ne_zero (hι_inj (h0.trans (map_zero ι).symm))
+  obtain ⟨hleft, hright⟩ := mvFin2_iterPoly_inverses k
+  have hmv_inj : Function.Injective (mvFin2ToIterPoly k) :=
+    Function.LeftInverse.injective (fun Q => by
+      have h := congrArg (fun f => f Q) hleft
+      simpa using h)
+  let φ : MvPolynomial (Fin 2) k →+* (FractionRing k[X])[X] :=
+    (Polynomial.mapRingHom ι).comp (mvFin2ToIterPoly k)
+  have hφ_inj : Function.Injective φ :=
+    (Polynomial.map_injective ι hι_inj).comp hmv_inj
+  have hφ_Fbiv : φ Fbiv = Polynomial.C (T ^ 4) * knotBar45FiberQuartic (2 : k) 3 1 2 := by
+    have hr : mvFin2ToIterPoly k Fbiv = knotBar45PolyTU (2 : k) 3 1 2 := by
+      have h := congrArg (fun f => f (knotBar45PolyTU (2 : k) 3 1 2)) hright
+      simpa [Fbiv, knotBar45BivariatePoly] using h
+    change Polynomial.map ι (mvFin2ToIterPoly k Fbiv) = _
+    rw [hr]
+    exact map_knotBar45PolyTU (2 : k) 3 1 2 hT_ne
+  obtain ⟨hfiber_noratio, _, hfiber_nonsq⟩ := knotBar45_charZero_cover_domain_and_nonsquare k
+  have hCT2_ne : (Polynomial.C (T ^ 2) : (FractionRing k[X])[X]) ≠ 0 := by
+    intro h0
+    exact pow_ne_zero 2 hT_ne (Polynomial.C_inj.mp (h0.trans Polynomial.C_0.symm))
+  have hno_ratio : ∀ A B : MvPolynomial (Fin 2) k, B ≠ 0 → A ^ 2 ≠ Fbiv * B ^ 2 := by
+    intro A B hB hAB
+    have hφB_ne : φ B ≠ 0 := fun h0 => hB (hφ_inj (h0.trans (map_zero φ).symm))
+    have hTB_ne : Polynomial.C (T ^ 2) * φ B ≠ 0 := mul_ne_zero hCT2_ne hφB_ne
+    have hm := congrArg φ hAB
+    rw [map_pow, map_mul, map_pow, hφ_Fbiv] at hm
+    have hsq : (φ A) ^ 2 = knotBar45FiberQuartic (2 : k) 3 1 2 *
+        (Polynomial.C (T ^ 2) * φ B) ^ 2 := by
+      have hC4 : (Polynomial.C (T ^ 4) : (FractionRing k[X])[X]) =
+          (Polynomial.C (T ^ 2)) ^ 2 := by
+        rw [← Polynomial.C_pow]; congr 1; ring
+      rw [hm, hC4]; ring
+    exact hfiber_noratio (φ A) (Polynomial.C (T ^ 2) * φ B) hTB_ne hsq
+  have hFbiv_ne : Fbiv ≠ 0 := by
+    intro h0
+    apply hno_ratio 0 1 one_ne_zero
+    rw [h0, zero_mul, sq, zero_mul]
+  refine ⟨hFbiv_ne, hno_ratio, (quadCover_noZeroDivisors_iff_no_square_ratio Fbiv).mpr hno_ratio, ?_⟩
+  intro B γ hBγ
+  have hm := congrArg φ hBγ
+  rw [map_mul, map_pow, hφ_Fbiv] at hm
+  have hC4 : (Polynomial.C (T ^ 4) : (FractionRing k[X])[X]) =
+      (Polynomial.C (T ^ 2)) ^ 2 := by
+    rw [← Polynomial.C_pow]; congr 1; ring
+  have hγ_map : φ (MvPolynomial.C (γ ^ 2)) =
+      Polynomial.C (((ι.comp Polynomial.C) γ) ^ 2) := by
+    simp [φ, mvFin2ToIterPoly]
+  rw [hC4, hγ_map] at hm
+  have hsq : (Polynomial.C (T ^ 2) * φ B) ^ 2 * knotBar45FiberQuartic (2 : k) 3 1 2 =
+      Polynomial.C (((ι.comp Polynomial.C) γ) ^ 2) := by
+    linear_combination hm
+  have hTB0 := hfiber_nonsq (Polynomial.C (T ^ 2) * φ B) ((ι.comp Polynomial.C) γ) hsq
+  have hφB0 : φ B = 0 := (mul_eq_zero.mp hTB0).resolve_left hCT2_ne
+  exact hφ_inj (hφB0.trans (map_zero φ).symm)
+
+/-- **Concrete End-to-End `2^m` Horizontal Kernel Isomorphism on the Bivariate Bar-`45` Cover
+with Both `(∂/∂T, ∂/∂U)` Enforced**:
+synthesizing `knotBar45Bivariate_domain_and_nonsquare` and
+`mvPolynomial_scaledQuadCover_horizontalKernelSignEquiv` over *any* quadratically closed
+characteristic-zero field `k` (such as `ℂ` or `ℚ̄`) discharges `hF_ne`, `hnon_sq`, and `hR_const`
+simultaneously on the concrete Bar-`45` bivariate cover over `(T, U)`, yielding an unconditional
+`2^m`-dimensional `k`-linear isomorphism onto its first-jet horizontal kernel. -/
+noncomputable def knotBar45_concrete_bivariate_horizontalKernelSignEquiv
+    {k : Type*} [Field k] [CharZero k]
+    (hquad_closed : ∀ c : k, ∃ γ : k, γ ^ 2 = c)
+    (m : ℕ) :
+    ((Fin m → Bool) → k) ≃ₗ[k]
+      LinearMap.ker (profileCoordMap
+        (scaledQuadCoverFirstJetDifferential (MvPolynomial.C (2⁻¹ : k))
+          (knotBar45BivariatePoly (2 : k) 3 1 2)
+          (fun i => (MvPolynomial.pderiv i).toLinearMap)) m) :=
+  mvPolynomial_scaledQuadCover_horizontalKernelSignEquiv hquad_closed
+    (knotBar45Bivariate_domain_and_nonsquare k).1
+    (knotBar45Bivariate_domain_and_nonsquare k).2.2.2 m
 
 /-- Block lower-triangular jet-order-`N` Jacobian map
 `((Fin (N + 1) → W) →ₗ[A] (Fin (N + 1) → E))` sending `(w_0, ..., w_N)` to

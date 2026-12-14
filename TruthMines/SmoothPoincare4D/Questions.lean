@@ -14,12 +14,13 @@ import TruthMines.SmoothPoincare4D.WidthZeroAndExactTriangle
 import TruthMines.SmoothPoincare4D.FirstJetAndHorizontalKernel
 import TruthMines.SmoothPoincare4D.ParameterIntegralityAndDiskIntegration
 import TruthMines.SmoothPoincare4D.SatelliteOrbitsAndRayReduction
+import TruthMines.SmoothPoincare4D.AnnularChargeAndPlanarCobordisms
 
 /-!
 # Settled Theorems and Open Frontier Questions for the 4D Smooth Poincaré Conjecture Campaign
 
 Records the machine-checked algebraic, combinatorial, and conditional-invariant theorems of
-`TruthMines.SmoothPoincare4D` (Pillars I–IX) together with the flagship open frontier question
+`TruthMines.SmoothPoincare4D` (Pillars I–X) together with the flagship open frontier question
 (`SmoothPoincareConjecture4DQuestion`) bound directly to Mathlib's
 `ContinuousMap.HomotopyEquiv.NonemptyDiffeomorphSphere M 4`.
 
@@ -86,13 +87,23 @@ Scope separation between Lean-verified statements and remaining geometric bridge
 * `SatelliteBraidAxisOrbitsDoubleTwistAndRayReductionAudit` (settled, Pillar IX): satellite
   companion active braid-axis root-of-unity trace disjointness `((↑z : K) + ↑(z⁻¹))² ≠ 4`
   (`X-param.tex` §3.1 Lemma `lem:active-marker`), universal `2 × 2` `SL₂` double-twist matrix word,
-  trace, and Chebyshev `S_n` relator theorem (`X-param.tex` §3.2 Eqs. `(eq:param-word)`–`(eq:param-cheb)`),
-  `ℓ`-adic Galois orbit divisibility `ℓ^i ∣ orbitSize` across cyclotomic composita and quadratic
-  towers (`X-param.tex` §3.4 Prop. `prop:prime-selection`), multiquadratic `{±1}` Galois character
-  linear independence for narrow Heegaard pants markings (`X-param.tex` §3.5 Prop.
-  `prop:narrow-marking`), and separated-ray `k[r]` (`|r| = (-2, 2)`) special-fiber `δ ≥ j`
-  relative-bound lifting (`X-positive.tex` §10.2 Lemma `lem:positive-ray`)
-  (`SatelliteOrbitsAndRayReduction.lean`).
+  trace, Chebyshev `S_n` relator, and `(c, h)`-plane Zariski density theorem
+  (`X-param.tex` §3.2 Eqs. `(eq:param-word)`–`(eq:param-cheb)`), genuine field-extension tower &
+  compositum `ℓ`-adic Galois orbit divisibility `ℓ^i ∣ Module.finrank K L`
+  (`X-param.tex` §3.4 Prop. `prop:prime-selection`), multiquadratic `{±1}` Galois character linear
+  independence for narrow Heegaard pants markings (`X-param.tex` §3.5 Prop. `prop:narrow-marking`),
+  and separated-ray `k[r]` (`|r| = (-2, 2)`) special-fiber `δ ≥ j` relative-bound lifting
+  (`X-positive.tex` §10.2 Lemma `lem:positive-ray`) (`SatelliteOrbitsAndRayReduction.lean`).
+* `AnnularChargeVerticalCleavingAndPlanarCobordismAudit` (settled, Pillar X): annular digon
+  symmetric braiding `(1 - S M)² = 1` and non-commutative cable single-fiber vacuum-quotient
+  collapse (`X-weight.tex` §4 & Lemma `lem:seam-verticals`), planar cut-complex `δ`-bound and
+  cyclic collar smoothing width drop (`X-planar.tex` §5.2), unconditional `ℚ`-saturation
+  classification of polygon match-offset torsion `(B_{YM})_tors ≅ (ℤ/2)²` and `m`-recipient charge
+  torsion order `32^m` (`X-charge.tex` Prop. `ch:torsion`), vertical cleaving unipotent-belt
+  `9 × 9` adjoint Gram determinant vanishing (`X-charge.tex` §6.1 & `X-vertical.tex` §7.3), and
+  deformed `(h, t)` Bar-Natan planar Frobenius / Reidemeister-I curl calculus together with the
+  concrete bivariate Bar-`45` first-jet horizontal-kernel instantiation
+  `concreteBar45LasagnaSystem` of `SkeinLasagnaSystem` (`AnnularChargeAndPlanarCobordisms.lean`).
 * `SmoothPoincareConjecture4DQuestion` (open): the 4-dimensional smooth Poincaré conjecture
   `∀ (M : Type) [TopologicalSpace M] [T2Space M], NonemptyDiffeomorphSphere M 4`.
 -/
@@ -430,12 +441,17 @@ def SatelliteBraidAxisOrbitsDoubleTwistAndRayReductionAudit : Prop :=
           (Polynomial.eval w.trace (chebyshevS (R := R) (m + 1)) *
               (1 - t * (t - 1) * (t + 2 - c ^ 2)) -
             Polynomial.eval w.trace (chebyshevS (R := R) m)) • (u - v))) ∧
-  (∀ (ℓ p i d₀ r orbitSize shrinkFactor : ℕ),
+  (∀ (F₀ K₁ K E L : Type)
+    [Field F₀] [Field K₁] [Field K] [Field E] [Field L]
+    [Algebra F₀ K₁] [Algebra F₀ K] [Algebra K₁ K] [IsScalarTower F₀ K₁ K]
+    [Algebra F₀ E] [Algebra F₀ L] [Algebra E L] [Algebra K L]
+    [IsScalarTower F₀ E L] [IsScalarTower F₀ K L]
+    (ℓ p i r : ℕ),
     Nat.Prime ℓ → ℓ ≠ 2 → Odd p → ℓ ^ i ∣ (p - 1) →
-    1 ≤ d₀ → d₀ < ℓ →
-    orbitSize * shrinkFactor = (p - 1) / 2 →
-    shrinkFactor ∣ d₀ * 2 ^ r →
-    ℓ ^ i ∣ orbitSize) ∧
+    Module.finrank F₀ E = (p - 1) / 2 →
+    ¬ (ℓ ∣ Module.finrank F₀ K₁) →
+    Module.finrank K₁ K ∣ 2 ^ r →
+    ℓ ^ i ∣ Module.finrank K L) ∧
   (∀ (ι F V G : Type) [Field F], (2 : F) ≠ 0 →
     ∀ [AddCommGroup V] [Module F V]
       (act : G → (V →ₗ[F] V)) (χ : ι → G → Bool),
@@ -459,12 +475,74 @@ theorem satelliteBraidAxisOrbitsDoubleTwistAndRayReductionAudit_proved :
    fun _ _ u v _ hud hvd hut hvt =>
      let h := sl2_doubleTwist_word_trace_and_commutator u v hud hvd hut hvt
      ⟨h.2.2.1, h.2.2.2.2⟩,
-   fun _ _ _ _ _ _ _ hℓ h2 hp hv hd0 hlt hpr hsh =>
-     (ell_pow_dvd_orbit_across_compositum_and_quad_tower hℓ h2 hp hv hd0 hlt hpr hsh).1,
+   fun F₀ K₁ K E L _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ hℓ h2 hp hv hdeg hnot hq =>
+     (field_tower_compositum_galois_orbit_dvd F₀ K₁ K E L hℓ h2 hp hv hdeg hnot hq).1,
    fun _ _ _ _ _ h2 _ _ act χ hχ v hv heig =>
      distinct_sign_characters_linearIndependent h2 act χ hχ v hv heig,
    fun Z Q _ _ rMul red hex _ hQb hZu =>
      separated_ray_relative_bound_lift Z Q rMul red hex hQb hZu⟩
+
+attribute [local instance] quadCoverAlgebra
+
+/-- **Annular Digon Braiding & Cable Single-Fiber Collapse, Planar Cut-Complex & Collar Width Drop,
+`ℚ`-Saturated `(ℤ/2ℤ)^5` Charge Torsion, Vertical Cleaving Unipotent-Belt Exclusion, and Concrete
+Bar-`45` `SkeinLasagnaSystem` Realization**
+(`AnnularChargeAndPlanarCobordisms.lean`, `X-weight.tex` §4, `X-planar.tex` §5.2,
+`X-charge.tex` §6 & `X-vertical.tex` §7). -/
+@[open_question, search_keys "annular digon symmetric braiding" "cable single fiber quotient"
+  "conserved charge torsion 32^m" "unipotent belt adjoint Gram" "concrete Bar-45 SkeinLasagnaSystem"]
+def AnnularChargeVerticalCleavingAndPlanarCobordismAudit : Prop :=
+  (∀ (k K E : Type) [Field k] [Field K] [Algebra k K] [Ring E] [Algebra K E]
+    (c : kˣ) (u v : K),
+    AlgebraicIndependent k ![u, v] →
+    ∀ (L_op : Eˣ),
+      (↑L_op : E) + ↑(L_op⁻¹) = algebraMap K E u →
+      algebraMap K E (algebraMap k K (↑c)) * ↑(L_op⁻¹) +
+          algebraMap K E (algebraMap k K (↑(c⁻¹))) * (↑L_op : E) =
+        algebraMap K E v →
+      ∀ x : E, x = 0) ∧
+  (∀ (n : ℕ) (hn2 : 2 ≤ n) (s : Fin n → Bool),
+    (∃ i j : Fin n, s i ≠ s j) →
+      2 ≤ (cyclicSmoothingChanges (by omega : 1 ≤ n) s).card) ∧
+  (∀ (uw : Fin 4 → ℚ × ℚ) (par : Fin 4 → ZMod 2),
+    PolygonMatchOffsetValid uw par →
+      par 1 = par 0 ∧ par 2 = 0 ∧ par 3 = par 0 ∧
+        (∃ w1Par : ZMod 2, IsIntegralWithParity (uw 1).2 w1Par)) ∧
+  (∀ (R : Type) [CommRing R] (G : Fin 9 → Matrix (Fin 2) (Fin 2) R),
+    (∀ a : Fin 9, G a 1 0 = 0) →
+    (∀ a : Fin 9, (G a).det = 1) →
+    (Matrix.of (fun a b : Fin 9 => ((G a * G b).trace) ^ 2 - 1)).det = 0) ∧
+  (∀ (R : Type) [CommRing R] (h t : R),
+    Function.Surjective (planarMergeMap h t) ∧
+      Nonempty (QuadExt R h t ≃ₗ[R] LinearMap.ker (planarMergeMap h t))) ∧
+  (∀ (k : Type) [Field k] [CharZero k],
+    (∀ c : k, ∃ γ : k, γ ^ 2 = c) →
+    ∀ m : ℕ,
+      Module.finrank k (Bar45HorizontalKernel k m) = 2 ^ m ∧
+        ∀ m₂ : ℕ, m ≠ m₂ →
+          ¬ Nonempty (Bar45HorizontalKernel k m ≃ₗ[k] Bar45HorizontalKernel k m₂))
+
+theorem annularChargeVerticalCleavingAndPlanarCobordismAudit_proved :
+    AnnularChargeVerticalCleavingAndPlanarCobordismAudit :=
+  ⟨fun _ _ _ _ _ _ _ _ c _ _ hind L_op h1 h2 x =>
+     (cable_single_fiber_quotient_vanishes c hind).2.2 L_op h1 h2 x,
+   fun _ hn2 s hex => (cyclic_collar_smoothing_changes_zero_or_ge_two hn2 s).2 hex |>.1,
+   fun uw par hval =>
+     let h := (rational_polygon_match_torsion_classification uw par).mp hval
+     ⟨h.1, h.2.1, h.2.2.1, h.2.2.2.2.2.2.1⟩,
+   fun _ _ G hup hdet => upper_triangular_adjoint_gram_det_zero G hup hdet,
+   fun _ _ h t => ⟨planarMergeMap_surjective h t, ⟨curlCycleEquiv h t⟩⟩,
+   fun k _ _ hqc m =>
+     ⟨finrank_bar45HorizontalKernel hqc m, fun m₂ hne ⟨e⟩ => by
+       have heq := e.finrank_eq
+       rw [finrank_bar45HorizontalKernel hqc m,
+         finrank_bar45HorizontalKernel hqc m₂] at heq
+       have hm_eq : m = m₂ := by
+         by_contra hnot
+         rcases Nat.lt_or_gt_of_ne hnot with hlt | hgt
+         · exact Nat.ne_of_lt (pow_lt_pow_of_two_le (le_refl 2) hlt) heq
+         · exact Nat.ne_of_gt (pow_lt_pow_of_two_le (le_refl 2) hgt) heq
+       exact hne hm_eq⟩⟩
 
 /-- **The 4-Dimensional Smooth Poincaré Conjecture (SPC4)**:
 every Hausdorff topological 4-manifold `M` equipped with a `C^∞` smooth structure that is homotopy
