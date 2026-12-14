@@ -37,7 +37,7 @@ Nash equilibrium (reachable or unreachable from $F^\star$) has social cost $\ome
 ## Machine-Checked Structural Results (Work in Progress toward Asymptotic Resolution)
 
 Building directly on `TruthMines.ShapleyNetworkDesignPoS.Defs` with zero model duplication, zero
-`sorry`, and zero `native_decide`, this package establishes ten general structural modules:
+`sorry`, and zero `native_decide`, this package establishes fourteen general structural modules:
 
 1. **`OptPruning.lean` — Payment Conservation and `OPT`-Cutoff Subgame Equilibrium Lifting**:
    * `sum_playerCost_eq_socialCost`: Exact Shapley payment conservation
@@ -160,17 +160,81 @@ Building directly on `TruthMines.ShapleyNetworkDesignPoS.Defs` with zero model d
       `G.priceOfStability ≤ 1 + 20 * multiScaleChargingConst` for every game admitting a pure Nash
       equilibrium $\sigma_\star$ with a valid super-edge forest and disjoint-interval decomposition.
 
+11. **`MulticastForestAndScale.lean` — Cost-Scale Normalization, Positive-Cost Equilibrium Acyclicity & Active-Tree Prefix-Distance Contraction**:
+    * `scaleGame`, `priceOfStability_scaleGame_eq`, `small_edges_cost_sum_le`: Exact positive-scale
+      invariance of `priceOfStability`, bounding all edges below the base-$256$ class floor
+      ($< 256^2$) by $\le \operatorname{OPT}$ after normalizing the total graph cost.
+    * `multicast_nash_shared_vertex_suffix_eq`, `multicast_pureNash_no_positiveCost_circuit`,
+      `multicast_pureNash_no_positiveCost_cycle`: Proves that in *every* pure Nash equilibrium of an
+      undirected multicast game, two players meeting at a common vertex pay identical remaining
+      suffix costs to the root $r$, and the positive-cost active edge subgraph contains no closed
+      trail (`Walk.IsCircuit`) or simple cycle (`Walk.IsCycle`).
+    * `tree_distance_contraction_bound`, `tree_distance_far_superEdges_le_nine_mul_close`,
+      `priceOfStability_le_of_tree_distance_multiscale_decomposition`: Replaces ambient graph
+      distance $\operatorname{dist}_G(v, U)$ with active-tree prefix distance $d_{\mathrm{tree}}(u)$
+      (minimum unshared active-tree prefix cost from a user of $u$), eliminating external
+      $T^+$/$Z_S$ bridges and Steiner-subdivision anchor degeneracies while preserving factor-$9$
+      contraction for $2\,c(W(v)) < d_{\mathrm{tree}}(v)$ and yielding
+      `G.priceOfStability ≤ 2 + 20 * multiScaleChargingConst`.
+
+12. **`TourAndJoinCharging.lean` — Dyadic Class Rearrangement & Full $[0, \infty)$ Steiner-Join Dichotomy**:
+    * `harmonicSum_div_antitone`, `sum_antitone_le_sum_range`,
+      `weighted_harmonic_rearrangement_le`, `homogenization_dyadic_class_budget_le`,
+      `multicast_homogenization_interval_saturation_of_drop`: Converts the constant-`1` prefix
+      homogenization inequality (`multicast_homogenization_bound`) directly into the base-$256$
+      dominant-class Case-2 saturation budget
+      $\Delta \le 2 \sum_{\beta \le \alpha_{\max}} 256^{\beta + 1} H^2_{n_{I, \beta}}$ by grouping
+      tour connectors by dyadic class and applying antitone rearrangement of $H_{h+1}/(h+1)$.
+    * `join_move_pre_deviation_cost_gt`, `single_neighbor_loadTwo_assisted_absorb`,
+      `steiner_join_full_range_potential_drop_dichotomy`: Closes the $[0, \infty)$ bridge-to-ear
+      ratio range at every $1 \to 2$ internal Steiner join onto a load-$1$ ear $E_v$ via zero-load
+      bridge $B_1$: for $c(B_1) \le \frac{1}{5}\,c(E_v)$, a *single* neighbor $q_0$ absorbs onto the
+      post-join load-$2$ ear at marginal price
+      $\frac{1}{2}\,c(B_1) + \frac{1}{3}\,c(E_v) \le \frac{13}{30}\,c(E_v) < \frac{1}{2}\,c(E_v)$
+      (handling intervals with $< 25$ terminals without group overhead), while for
+      $\frac{1}{5}\,c(E_v) < c(B_1) \le 2\,c(E_v)$, the pre-join payment satisfies
+      $C_{p_1}(\sigma) > \frac{7}{10}\,c(E_v) + C_{\mathrm{suffix}}$, giving a strict
+      $\frac{1}{5}\,c(E_v)$ margin above the $\frac{1}{2}\,c(E_v)$ threshold of $25$-player
+      `groupBridgeAbsorbProfile`.
+
+13. **`TerminalTour.lean` — Optimal Euler Double-Tree Walk & Terminal-Shortcut Connector Tour**:
+    * `exists_closed_double_tree_walk`, `exists_multicast_opt_euler_walk`, `walkTake`, `walkDrop`,
+      `walkSlice`, `exists_multicast_terminal_shortcut_tour`: Constructs from any optimal multicast
+      profile $\sigma_0$ ($\operatorname{socialCost}(\sigma_0) = \operatorname{OPT}$) a closed Euler
+      double-tree walk of cost $\le 2\,\operatorname{OPT}$ visiting $r$ and every source terminal,
+      and slices it by first-visit order into a terminal permutation $a : \operatorname{Fin} n \simeq \operatorname{Fin} n$
+      together with edge-disjoint boundary and consecutive terminal-shortcut walks
+      $(Q_{\mathrm{left}}, Q_0, \dots, Q_{n-2}, Q_{\mathrm{right}})$ satisfying
+      $c(Q_{\mathrm{left}}) + \sum_{j < n-1} c(Q_j) + c(Q_{\mathrm{right}}) \le 2\,\operatorname{OPT}$.
+
+14. **`SuperEdgeForest.lean` — Strict-Positivity Equilibrium Perturbation & Automatic Degree-`2` Super-Edge Forest Extraction**:
+    * `posCostPerturbGame`, `isPureNash_of_posCostPerturbGame`, `priceOfStability_le_of_posCost_games`:
+      Perturbing edge costs by $+\varepsilon$ below the minimum finite non-Nash potential gap lifts
+      every pure Nash equilibrium of the strictly positive-cost game back to a pure Nash equilibrium
+      of $G$, eliminating `MakeTree` cycle-breaking altogether.
+    * `multicast_posCost_unique_next`, `traceSuperEdge`,
+      `exists_multicast_posCost_pureNash_superEdge_forest`: Proves that every pure Nash equilibrium
+      $\sigma_\star$ of a strictly positive-cost multicast game forms a strict arborescence rooted at
+      $r$ (unique outgoing next hop at every active vertex $u \ne r$) and decomposes automatically
+      into a valid degree-$2$ super-edge forest $(d_{\mathrm{tree}}, B, \mathrm{parent}, W)$ with
+      terminal-or-branching vertex set $B$ (`u ∈ U ∨ indeg(u) ≥ 2`), pairwise edge-disjoint maximal
+      degree-$2$ super-edge paths $W(u)$, exact partition of $\operatorname{supp}(\sigma_\star)$, and
+      witnessed active-tree prefix distances $d_{\mathrm{tree}}(u)$ satisfying all structural
+      hypotheses of `priceOfStability_le_of_tree_distance_multiscale_decomposition`.
+
 ## Remaining Gap to an Unconditional Headline Theorem
 
-With both general-graph multi-scale interval charging (`MultiScaleCharging.lean`) and $25$-player
-group bridge absorption across $\frac{1}{2}\,\delta(v) \le c(E_v)$ (`BridgeAbsorption.lean`)
-machine-checked, `priceOfStability_le_of_multiscale_superEdge_decomposition` reduces an
-unconditional $O(1)$ upper bound on `G.priceOfStability` for general undirected multicast games to
-constructing the equilibrium witness $\sigma_\star$, its degree-$2$ super-edge forest $(B, C, W)$
-via cycle-elimination (`MakeTree`) and terminal Euler-tour shortcutting of $T^\star$, and its
-within-class pairwise disjoint intervals $(I, b)$ via the non-global homogenization/absorption
-schedule (handling internal Steiner branching vertices $v \in B \setminus U$ where load is $\ge 2$
-vs. terminal-rooted super-edges $u \in U$ where $\delta_U(u) = 0$). Conversely, if this witness
-invariant breaks across multi-branch Steiner cascades, any $\omega(1)$ lower-bound family must
-evade the decomposition hypotheses of `priceOfStability_le_of_multiscale_superEdge_decomposition`
-in *every* pure Nash equilibrium.
+With cost-scale/perturbation reduction (`MulticastForestAndScale.lean`, `SuperEdgeForest.lean`),
+automatic degree-$2$ super-edge forest extraction (`exists_multicast_posCost_pureNash_superEdge_forest`),
+terminal-shortcut Euler tour extraction (`exists_multicast_terminal_shortcut_tour`), and the full
+$[0, \infty)$ single-neighbor / $25$-player Steiner-join absorption dichotomy (`TourAndJoinCharging.lean`,
+`BridgeAbsorption.lean`) all machine-checked, closing an unconditional $O(1)$ upper bound
+`G.priceOfStability ≤ 2 + 20 * multiScaleChargingConst` for general undirected multicast games
+reduces to a single trajectory-level step: formalizing the scheduled homogenization + absorption
+descent invariant that pairs a reachable pure Nash equilibrium $\sigma_\star$ with within-class
+pairwise disjoint tour intervals $(I(w), b(w))$ on `Ref` satisfying Case 1 (heavy boundary) or
+Case 2 (`multicast_homogenization_interval_saturation_of_drop`) for every non-contracting large
+super-edge $w \in B$ ($d_{\mathrm{tree}}(w) \le 2\,c(W(w))$ and $c(W(w)) \ge 256^2$). Conversely, if
+nested multi-branch cascades break within-class interval disjointness along every scheduled
+descent, any $\omega(1)$ lower-bound family must violate this single interval-packing witness in
+*every* pure Nash equilibrium.
