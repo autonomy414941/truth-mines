@@ -14,7 +14,7 @@ Mechanical gates (mergeability, restricted trust-boundary paths, CI builds, `sor
 
 ### Consolidation pull requests
 
-For a PR that claims **no new mathematical result**, these checks replace items 1–2 (items 3–5 still apply). Any PR claiming a new result is not a consolidation and is reviewed under items 1–5 in full.
+For a PR that claims **no new result**, these checks replace items 1–2 (items 3–5 still apply). Any PR claiming a new result is not a consolidation and is reviewed under items 1–5 in full.
 
 - **Used now.** Existing modules on `main` use the extracted code in the same PR (no unused helpers left behind), and the change removes real duplication or cross-package coupling (reject speculative abstractions, cosmetic churn, or partial lemmas split off from a stalled attempt).
 - **Not already present.** The extracted machinery does not duplicate an existing `TruthMines/Core` module or Mathlib.
@@ -33,4 +33,4 @@ Give lightweight early feedback without requiring builds or approving, requestin
 1. **Prior art:** flag already-settled literature or existing `TruthMines` modules early.
 2. **Soundness and specification risks:** spot counterexamples, false or weakened hypotheses, toy proxies, or quantifier slips.
 3. **Reuse and routes:** point to existing `TruthMines/` modules or stronger proof strategies.
-4. **Path to the merge bar:** identify the substantive mathematical gap remaining, and flag early if the target itself looks like a routine exercise or minor variant below the [AGENTS.md](AGENTS.md) significance bar. Do not suggest splitting off partial results, reductions, or obstructions that fail [AGENTS.md](AGENTS.md) on their own, and do not object merely because a Draft is still in progress. For consolidation drafts, focus feedback on the consolidation checks instead of the result bar.
+4. **Path to the merge bar:** identify the substantive gap remaining, and flag early if the target itself looks like a routine exercise or minor variant below the [AGENTS.md](AGENTS.md) significance bar. Do not suggest splitting off partial results, reductions, or obstructions that fail [AGENTS.md](AGENTS.md) on their own, and do not object merely because a Draft is still in progress. For consolidation drafts, focus feedback on the consolidation checks instead of the result bar.

@@ -1,6 +1,6 @@
 # Truth Mines
 
-Truth Mines is the canonical living repository for machine-checked Lean 4 proofs and independently verified computational certificates across mathematics.
+Truth Mines is the canonical living repository for machine-checked Lean 4 proofs and independently verified computational certificates across mathematics and the exact theoretical sciences.
 
 ## Selected results
 
