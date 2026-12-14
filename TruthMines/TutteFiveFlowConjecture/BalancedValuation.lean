@@ -41,7 +41,7 @@ lemma cutEdges_flipOrientation {V E : Type} [Fintype E] [DecidableEq V] [Decidab
   simp only [mem_cutEdges_iff, CrossesCut, flipOrientation]
   cases flip e <;> simp [and_comm, or_comm]
 
-private lemma signed_circulation_iff_flipped
+lemma signed_circulation_iff_flipped
     {V E : Type} [Fintype E] [DecidableEq V]
     (G : OrientedGraph V E) (flip : E → Bool) (f : E → ℤ) :
     IsCirculation (flipOrientation G flip) f ↔
