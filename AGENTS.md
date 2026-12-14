@@ -6,3 +6,4 @@
 - A consolidation PR moves, generalizes, or deduplicates existing code and claims no new result; it need not meet the result bar above. Merge it only when existing modules on main use the extracted code in the same PR (with no unused additions) and no existing theorem statement or underlying definition changes meaning. Adding or updating a Lake dependency requires the user's approval.
 - Merge a claim to main only when its proof is machine-checked (in Lean 4 by default, or via an independently checked proof certificate when kernel verification is infeasible).
 - Write project documentation in English.
+- Follow [CONTRIBUTING.md](CONTRIBUTING.md) for pull request, prior-art, and verification workflows, and [REVIEW.md](REVIEW.md) for review criteria.
