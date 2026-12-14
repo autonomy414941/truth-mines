@@ -1934,14 +1934,14 @@ theorem card_upperFilter_antimatroid_eq_sup_add_sum_rem_sdiff_add_nonBoundaryCom
   intro X hX
   exact card_boundaryLowerCovers_filter_le_antimatroid J Q X (mem_upperFilter.mp hX)
 
-/-- **Antimatroid Minimum-Filter Multi-Witness Deficit-Cover Exact `1/2` Theorem**:
+/-- **Antimatroid Minimum-Filter Unweighted Witness-Cover Exact `1/2` Theorem**:
 Let `J*` minimize `|↑Q|` across `J(𝒜)` in a finite antimatroid `𝒜`. Whenever a nonempty witness set
 `𝒞 ⊆ J(𝒜)` satisfies
-`|𝒞| * |deficit(J*)| + 2 * ∑_{Q ∈ 𝒞} |↑(J* ⊔ Q)| ≤ |𝒞| * |↑J*| + ∑_{Q ∈ 𝒞} |{X ∈ deficit(J*) : Q ≤ X}|`,
-one obtains `2 * |↑J*| ≤ |𝒜|` unconditionally (simultaneously certifying `Z3-109`, `Locker-251`,
-`TwinZ3-1513`, `MeetSepZ3-1841`, `LockerBlowup-2897`, `TopLockZ3-729`, and `TopLockZ3-5473`,
-including minimum-filter instances where pure strict-descent surplus matching and order-lowering
-matching fail). -/
+`|𝒞| * |deficit(J*)| + 2 * ∑_{Q ∈ 𝒞} |↑(J* ⊔ Q)| ≤ |𝒞| * |↑J*| + ∑_{Q ∈ 𝒞} |{X ∈ deficit(J*) : Q ≤ X}|`
+(equivalent by `exists_witness_cover_iff_exists_partial_witness` to the single-witness
+partial-deficit bound below), one obtains `2 * |↑J*| ≤ |𝒜|` unconditionally (simultaneously
+certifying `Z3-109`, `Locker-251`, `TwinZ3-1513`, `MeetSepZ3-1841`, `LockerBlowup-2897`,
+`TopLockZ3-729`, and `TopLockZ3-5473`). -/
 theorem two_mul_card_upperFilter_antimatroid_le_of_min_upperFilter_witness_cover
     [IsAntimatroid 𝒜] (J : AntimatroidLattice 𝒜)
     (hmin : ∀ Q ∈ supIrredFinset (AntimatroidLattice 𝒜),
@@ -1957,6 +1957,235 @@ theorem two_mul_card_upperFilter_antimatroid_le_of_min_upperFilter_witness_cover
   have hle :=
     two_mul_card_upperFilter_le_of_min_upperFilter_witness_cover hmin 𝒞 h𝒞_ne h𝒞_sub hcover
   rwa [card_antimatroidLattice] at hle
+
+/-- **Antimatroid Single-Witness Partial-Deficit Exact `1/2` Theorem**:
+Let `J*` minimize `|↑W|` across `J(𝒜)` in a finite antimatroid `𝒜`. If a single join-irreducible
+`Q ∈ J(𝒜)` satisfies `2 * |↑(J* ⊔ Q)| + |{X ∈ deficit(J*) : ¬ Q ≤ X}| ≤ |↑J*|`, then
+`2 * |↑J*| ≤ |𝒜|`. -/
+theorem two_mul_card_upperFilter_antimatroid_le_of_min_upperFilter_partial_witness
+    [IsAntimatroid 𝒜] (J Q : AntimatroidLattice 𝒜)
+    (hmin : ∀ W ∈ supIrredFinset (AntimatroidLattice 𝒜),
+      (upperFilter J).card ≤ (upperFilter W).card)
+    (hQ : SupIrred Q)
+    (hpart :
+      2 * (upperFilter (J ⊔ Q)).card +
+          ((deficitUpperFilter J).filter (fun X => ¬ Q ≤ X)).card ≤
+        (upperFilter J).card) :
+    2 * (upperFilter J).card ≤ 𝒜.card := by
+  have hle := two_mul_card_upperFilter_le_of_min_upperFilter_partial_witness hmin hQ hpart
+  rwa [card_antimatroidLattice] at hle
+
+/-- **Antimatroid Multiplicity-Bounded Multi-Witness Deficit-Cover Exact `1/2` Theorem**:
+Let `J*` minimize `|↑W|` across `J(𝒜)` in a finite antimatroid `𝒜`, let `𝒞 ⊆ J(𝒜)`, and let
+`1 ≤ μ` bound how many witnesses in `𝒞` can simultaneously lie below any element of
+`surplus(J*) ∪ nonBoundaryCompl(J*)`. Whenever
+`μ * |deficit(J*)| + 2 * ∑_{Q ∈ 𝒞} |↑(J* ⊔ Q)| ≤ |𝒞| * |↑J*| + ∑_{Q ∈ 𝒞} |{X ∈ deficit(J*) : Q ≤ X}|`,
+one obtains `2 * |↑J*| ≤ |𝒜|` unconditionally (certifying `SingleWitnessRefuter-239` at
+`|𝒞| = 3, μ = 2: 246 ≤ 249` where every single witness fails at `73 > 65`). -/
+theorem two_mul_card_upperFilter_antimatroid_le_of_min_upperFilter_multiplicity_witness_cover
+    [IsAntimatroid 𝒜] (J : AntimatroidLattice 𝒜)
+    (hmin : ∀ W ∈ supIrredFinset (AntimatroidLattice 𝒜),
+      (upperFilter J).card ≤ (upperFilter W).card)
+    (𝒞 : Finset (AntimatroidLattice 𝒜))
+    (h𝒞_sub : 𝒞 ⊆ supIrredFinset (AntimatroidLattice 𝒜))
+    (μ : ℕ) (hμ_pos : 1 ≤ μ)
+    (hμ_surp : ∀ s ∈ surplusUpperFilter J, (𝒞.filter (fun Q => Q ≤ s)).card ≤ μ)
+    (hμ_nbc : ∀ y ∈ nonBoundaryCompl J, (𝒞.filter (fun Q => Q ≤ y)).card ≤ μ)
+    (hcover :
+      μ * (deficitUpperFilter J).card +
+          2 * (∑ Q ∈ 𝒞, (upperFilter (J ⊔ Q)).card) ≤
+        𝒞.card * (upperFilter J).card +
+          ∑ Q ∈ 𝒞, ((deficitUpperFilter J).filter (fun X => Q ≤ X)).card) :
+    2 * (upperFilter J).card ≤ 𝒜.card := by
+  have hle :=
+    two_mul_card_upperFilter_le_of_min_upperFilter_multiplicity_witness_cover
+      hmin 𝒞 h𝒞_sub μ hμ_pos hμ_surp hμ_nbc hcover
+  rwa [card_antimatroidLattice] at hle
+
+/-- **Singleton-Difference Cross-Filter Half-Cone Bound**:
+In any finite antimatroid `𝒜`, whenever `|J \ Q| = 1`, no element `Y ≥ Q` can miss two elements
+of `J` (`nonBoundaryCompl(J) ∩ ↑Q = ∅`), and every `X ∈ ↑(J ⊔ Q)` contributes at most one
+`Q`-preserving boundary lower cover (`0` when `X ∈ deficit(J)`), yielding
+`|↑Q| + |{X ∈ deficit(J) : Q ≤ X}| ≤ 2 * |↑(J ⊔ Q)|`. -/
+theorem card_upperFilter_add_deficit_inter_le_two_mul_sup_of_sdiff_singleton
+    [IsAntimatroid 𝒜] (J Q : AntimatroidLattice 𝒜)
+    (hsdiff : (J.val \ Q.val).card = 1) :
+    (upperFilter Q).card + ((deficitUpperFilter J).filter (fun X => Q ≤ X)).card ≤
+      2 * (upperFilter (J ⊔ Q)).card := by
+  have hnbc_zero : ((nonBoundaryCompl J).filter (fun Y => Q ≤ Y)).card = 0 := by
+    rw [Finset.card_eq_zero, Finset.filter_eq_empty_iff]
+    intro Y hY hQY
+    have hge2 : 2 ≤ (J.val \ Y.val).card := (mem_nonBoundaryCompl_antimatroid_iff J Y).mp hY
+    have hsub : J.val \ Y.val ⊆ J.val \ Q.val :=
+      Finset.sdiff_subset_sdiff Finset.Subset.rfl hQY
+    have hle1 : (J.val \ Y.val).card ≤ 1 := hsdiff ▸ Finset.card_le_card hsub
+    omega
+  have hdef_sub :
+      (deficitUpperFilter J).filter (fun X => Q ≤ X) =
+        (upperFilter (J ⊔ Q)).filter (fun X => X ∈ deficitUpperFilter J) := by
+    ext X
+    simp only [Finset.mem_filter, mem_upperFilter, sup_le_iff]
+    constructor
+    · rintro ⟨hXdef, hQX⟩
+      exact ⟨⟨(mem_deficitUpperFilter_iff.mp hXdef).1, hQX⟩, hXdef⟩
+    · rintro ⟨⟨_, hQX⟩, hXdef⟩
+      exact ⟨hXdef, hQX⟩
+  have hsum_le :
+      (∑ X ∈ upperFilter (J ⊔ Q), (removableElems 𝒜 X.val ∩ (J.val \ Q.val)).card) +
+          ((upperFilter (J ⊔ Q)).filter (fun X => X ∈ deficitUpperFilter J)).card ≤
+        (upperFilter (J ⊔ Q)).card := by
+    rw [card_filter_eq_sum_ite]
+    have hc : (upperFilter (J ⊔ Q)).card = ∑ _X ∈ upperFilter (J ⊔ Q), (1 : ℕ) := by simp
+    rw [hc, ← Finset.sum_add_distrib]
+    refine Finset.sum_le_sum ?_
+    intro X _
+    split_ifs with hXdef
+    · have hzero : (removableElems 𝒜 X.val ∩ (J.val \ Q.val)).card = 0 := by
+        rw [Finset.card_eq_zero, Finset.eq_empty_iff_forall_notMem]
+        intro e he
+        rcases Finset.mem_inter.mp he with ⟨herem, hesdiff⟩
+        have heJ : e ∈ J.val := (Finset.mem_sdiff.mp hesdiff).1
+        rcases Finset.mem_filter.mp herem with ⟨heX, hXer⟩
+        let Y : AntimatroidLattice 𝒜 := ⟨X.val.erase e, hXer⟩
+        have hcov : Y ⋖ X :=
+          (antimatroid_covBy_iff Y X).mpr ⟨e, Finset.notMem_erase e X.val, (Finset.insert_erase heX).symm⟩
+        have hJY : J ≤ Y := (mem_deficitUpperFilter_iff.mp hXdef).2 Y hcov
+        exact Finset.notMem_erase e X.val (hJY heJ)
+      omega
+    · have hle1 : (removableElems 𝒜 X.val ∩ (J.val \ Q.val)).card ≤ 1 :=
+        hsdiff ▸ Finset.card_le_card Finset.inter_subset_right
+      omega
+  have hdecomp := card_upperFilter_antimatroid_eq_sup_add_sum_rem_sdiff_add_nonBoundaryCompl J Q
+  rw [hnbc_zero] at hdecomp
+  rw [hdef_sub]
+  omega
+
+/-- **Rank-2 Dual Element-Capture & Bilateral Half-Cone Theorem**:
+For every rank-2 maximal join-irreducible `J = {a, r} ∈ max(J(𝒜))` (`a ≠ r`,
+`removableElems 𝒜 J.val = {r}`) and every deficit `X ∈ deficit(J)`, *both* elements `r` and `a`
+admit complementary capturing join-irreducibles `Q_r, Q_a ≤ X` with `J \ Q_r = {a}` and
+`J \ Q_a = {r}`, each satisfying `|↑Q| + |{Z ∈ deficit(J) : Q ≤ Z}| ≤ 2 * |↑(J ⊔ Q)|`. -/
+theorem rank_two_dual_capture_of_mem_deficit
+    [h𝒜 : IsAntimatroid 𝒜] (J : AntimatroidLattice 𝒜) {a r : α}
+    (hne : a ≠ r) (hJ_eq : J.val = {a, r})
+    (hremJ : removableElems 𝒜 J.val = {r})
+    (hJ_max : ∀ Q : AntimatroidLattice 𝒜, SupIrred Q → J ≤ Q → Q = J)
+    {X : AntimatroidLattice 𝒜} (hXdef : X ∈ deficitUpperFilter J) :
+    (∃ Qr : AntimatroidLattice 𝒜,
+      SupIrred Qr ∧ Qr ≤ X ∧ J.val \ Qr.val = {a} ∧
+        (upperFilter Qr).card + ((deficitUpperFilter J).filter (fun Z => Qr ≤ Z)).card ≤
+          2 * (upperFilter (J ⊔ Qr)).card) ∧
+    (∃ Qa : AntimatroidLattice 𝒜,
+      SupIrred Qa ∧ Qa ≤ X ∧ J.val \ Qa.val = {r} ∧
+        (upperFilter Qa).card + ((deficitUpperFilter J).filter (fun Z => Qa ≤ Z)).card ≤
+          2 * (upperFilter (J ⊔ Qa)).card) := by
+  have hJX : J ≤ X := (mem_deficitUpperFilter_iff.mp hXdef).1
+  have haJ : a ∈ J.val := by rw [hJ_eq]; simp
+  have hrJ : r ∈ J.val := by rw [hJ_eq]; simp
+  have hnot_rem : ∀ e ∈ J.val, e ∉ removableElems 𝒜 X.val := by
+    intro e heJ herem
+    rcases Finset.mem_filter.mp herem with ⟨heX, hXer⟩
+    let Y : AntimatroidLattice 𝒜 := ⟨X.val.erase e, hXer⟩
+    have hcov : Y ⋖ X :=
+      (antimatroid_covBy_iff Y X).mpr ⟨e, Finset.notMem_erase e X.val, (Finset.insert_erase heX).symm⟩
+    have hJY : J ≤ Y := (mem_deficitUpperFilter_iff.mp hXdef).2 Y hcov
+    exact Finset.notMem_erase e X.val (hJY heJ)
+  have hJer_r : J.val.erase r = {a} := by
+    rw [hJ_eq, Finset.pair_comm]
+    exact Finset.erase_insert (Finset.notMem_singleton.mpr hne.symm)
+  have hJer_a : J.val.erase a = {r} := by
+    rw [hJ_eq]
+    exact Finset.erase_insert (Finset.notMem_singleton.mpr hne)
+  have ha_mem : ({a} : Finset α) ∈ 𝒜 := by
+    have hr_in : r ∈ removableElems 𝒜 J.val := by rw [hremJ]; simp
+    have her_mem : J.val.erase r ∈ 𝒜 := (Finset.mem_filter.mp hr_in).2
+    rwa [hJer_r] at her_mem
+  have hr_core_a : r ∈ feasibleCore 𝒜 (X.val.erase a) := by
+    by_contra hr_not_ca
+    have hdecomp := eq_union_biUnion_feasibleCore_erase_of_maximal J hJ_max hJX
+    let Ca := feasibleCore 𝒜 (X.val.erase a)
+    let Cr := feasibleCore 𝒜 (X.val.erase r)
+    have hr_not_cr : r ∉ Cr := fun h =>
+      Finset.notMem_erase r X.val (feasibleCore_subset 𝒜 (X.val.erase r) h)
+    have hXer_eq : X.val.erase r = ({a} ∪ Ca) ∪ Cr := by
+      ext u
+      simp only [Finset.mem_erase, Finset.mem_union, Finset.mem_singleton]
+      constructor
+      · intro ⟨hur, huX⟩
+        rw [hdecomp, hJ_eq] at huX
+        simp only [Finset.mem_union, Finset.mem_insert, Finset.mem_singleton,
+          Finset.mem_biUnion] at huX
+        rcases huX with (rfl | rfl) | ⟨e, rfl | rfl, hue⟩
+        · exact Or.inl (Or.inl rfl)
+        · exact (hur rfl).elim
+        · exact Or.inl (Or.inr hue)
+        · exact Or.inr hue
+      · rintro ((rfl | huCa) | huCr)
+        · exact ⟨hne, hJX haJ⟩
+        · exact ⟨fun h => hr_not_ca (h ▸ huCa),
+            Finset.erase_subset a X.val (feasibleCore_subset 𝒜 (X.val.erase a) huCa)⟩
+        · exact Finset.mem_erase.mp (feasibleCore_subset 𝒜 (X.val.erase r) huCr)
+    have hXer_mem : X.val.erase r ∈ 𝒜 := by
+      rw [hXer_eq]
+      exact h𝒜.union_mem (h𝒜.union_mem ha_mem (feasibleCore_mem (X.val.erase a)))
+        (feasibleCore_mem (X.val.erase r))
+    exact hnot_rem r hrJ (Finset.mem_filter.mpr ⟨hJX hrJ, hXer_mem⟩)
+  constructor
+  · have hsub_r : J.val.erase r ⊆ feasibleCore 𝒜 (X.val.erase r) := by
+      rw [hJer_r]
+      exact subset_feasibleCore_of_mem ha_mem
+        (Finset.singleton_subset_iff.mpr (Finset.mem_erase.mpr ⟨hne, hJX haJ⟩))
+    rcases element_capture_of_not_mem_removableElems J hJ_max hJX hrJ hsub_r (hnot_rem r hrJ) with
+      ⟨Qr, hQr_irr, hQrX, hnot_JQr, hrQr, _⟩
+    have ha_not_Qr : a ∉ Qr.val := by
+      intro haQr
+      apply hnot_JQr
+      change J.val ⊆ Qr.val
+      rw [hJ_eq]
+      intro u hu
+      rcases Finset.mem_insert.mp hu with rfl | hu'
+      · exact haQr
+      · exact (Finset.mem_singleton.mp hu') ▸ hrQr
+    have hsdiff_r : J.val \ Qr.val = {a} := by
+      rw [hJ_eq]
+      ext u
+      simp only [Finset.mem_sdiff, Finset.mem_insert, Finset.mem_singleton]
+      constructor
+      · rintro ⟨rfl | rfl, hunot⟩
+        · rfl
+        · exact (hunot hrQr).elim
+      · rintro rfl
+        exact ⟨Or.inl rfl, ha_not_Qr⟩
+    refine ⟨Qr, hQr_irr, hQrX, hsdiff_r, ?_⟩
+    exact card_upperFilter_add_deficit_inter_le_two_mul_sup_of_sdiff_singleton J Qr
+      (by rw [hsdiff_r, Finset.card_singleton])
+  · have hsub_a : J.val.erase a ⊆ feasibleCore 𝒜 (X.val.erase a) := by
+      rw [hJer_a, Finset.singleton_subset_iff]
+      exact hr_core_a
+    rcases element_capture_of_not_mem_removableElems J hJ_max hJX haJ hsub_a (hnot_rem a haJ) with
+      ⟨Qa, hQa_irr, hQaX, hnot_JQa, haQa, _⟩
+    have hr_not_Qa : r ∉ Qa.val := by
+      intro hrQa
+      apply hnot_JQa
+      change J.val ⊆ Qa.val
+      rw [hJ_eq]
+      intro u hu
+      rcases Finset.mem_insert.mp hu with rfl | hu'
+      · exact haQa
+      · exact (Finset.mem_singleton.mp hu') ▸ hrQa
+    have hsdiff_a : J.val \ Qa.val = {r} := by
+      rw [hJ_eq]
+      ext u
+      simp only [Finset.mem_sdiff, Finset.mem_insert, Finset.mem_singleton]
+      constructor
+      · rintro ⟨rfl | rfl, hunot⟩
+        · exact (hunot haQa).elim
+        · rfl
+      · rintro rfl
+        exact ⟨Or.inr rfl, hr_not_Qa⟩
+    refine ⟨Qa, hQa_irr, hQaX, hsdiff_a, ?_⟩
+    exact card_upperFilter_add_deficit_inter_le_two_mul_sup_of_sdiff_singleton J Qa
+      (by rw [hsdiff_a, Finset.card_singleton])
 
 end ElementAvoidanceInduction
 

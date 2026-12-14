@@ -257,27 +257,34 @@ def verify_maximal_master_erase_bound(
                     strict_q_compensation += u_j - best_strict
             cands = strict_qe + [j]
             sum_phi += min(up_cnts[q] for q in cands)
+        non_bd_compl_j = sum(1 for y in elems if (j & ~y).bit_count() >= 2)
         require(
             bd_cnt + len(bits_j) * u_j == sum_erase,
             f"{label}: deletion-filter sum identity failed at {j}",
         )
         require(
-            u_j + sum_phi <= sum_erase,
-            f"{label}: global deletion-filter master inequality failed at {j} "
-            f"({u_j} + {sum_phi} > {sum_erase})",
+            u_j + sum_phi <= sum_erase + non_bd_compl_j,
+            f"{label}: global deletion-filter + nonBoundaryCompl inequality failed at {j} "
+            f"({u_j} + {sum_phi} > {sum_erase} + {non_bd_compl_j})",
         )
         if bd_cnt < u_j:
-            neg_bd_count += 1
-            require(
-                u_j - bd_cnt <= strict_q_compensation,
-                f"{label}: negative boundary surplus {bd_cnt - u_j} not compensated by strict Q_e",
-            )
+            if u_j > min_up:
+                neg_bd_count += 1
+                require(
+                    u_j - bd_cnt <= strict_q_compensation,
+                    f"{label}: non-argmin negative boundary surplus {bd_cnt - u_j} not compensated by strict Q_e",
+                )
+            else:
+                require(
+                    u_j - bd_cnt <= non_bd_compl_j,
+                    f"{label}: argmin negative boundary surplus {bd_cnt - u_j} not compensated by nonBoundaryCompl",
+                )
         if u_j == min_up:
             if def_cnt >= 2:
                 multi_def_argmin_count += 1
             require(
-                def_cnt <= excess_cnt and bd_cnt >= u_j and 2 * u_j <= len(elems),
-                f"{label}: weighted surplus-excess argmin check failed at {j}",
+                def_cnt <= excess_cnt + non_bd_compl_j and 2 * u_j <= len(elems),
+                f"{label}: master surplus-excess + nonBoundaryCompl argmin check failed at {j}",
             )
             if len(bits_j) >= 2:
                 sum_avoid_j = sum(avoid_by_bit[e] for e in bits_j)
@@ -287,7 +294,6 @@ def verify_maximal_master_erase_bound(
                     f"{label}: first-moment avoidance bound failed on argmin {j}",
                 )
             matched_defs, total_defs = strict_descent_surplus_matching_size(j, up_j, rem_mask)
-            non_bd_compl_j = sum(1 for y in elems if (j & ~y).bit_count() >= 2)
             require(
                 matched_defs + non_bd_compl_j >= total_defs,
                 f"{label}: partial strict-descent + nonBoundaryCompl assignment failed on argmin {j} "
@@ -296,33 +302,36 @@ def verify_maximal_master_erase_bound(
             if total_defs > 0:
                 defs_j = [x for x in up_j if (rem_mask[x] & j) == 0]
                 up_j_set = up_sets[j]
-                cands_cov = [
-                    (
-                        q,
-                        len(up_j_set & up_sets[q]),
-                        [d for d in defs_j if (d & q) == q],
-                    )
+                single_ok = any(
+                    2 * len(up_j_set & up_sets[q])
+                    + sum(1 for d in defs_j if (d & q) != q)
+                    <= u_j
                     for q in join_irreds
-                    if q != j
-                ]
-                cands_cov = [c for c in cands_cov if c[2]]
-                uncov = set(defs_j)
-                chosen_cov = []
-                while uncov:
-                    best_c = min(
-                        [c for c in cands_cov if any(d in uncov for d in c[2])],
-                        key=lambda c: (2 * c[1] - len(c[2]))
-                        / sum(1 for d in c[2] if d in uncov),
-                    )
-                    chosen_cov.append(best_c)
-                    for d in best_c[2]:
-                        uncov.discard(d)
-                k_cov = len(chosen_cov)
-                require(
-                    k_cov * len(defs_j) + 2 * sum(c[1] for c in chosen_cov)
-                    <= k_cov * u_j + sum(len(c[2]) for c in chosen_cov),
-                    f"{label}: minimum-filter witness-cover bound failed on argmin {j}",
                 )
+                if not single_ok:
+                    surps_j = [x for x in up_j if (rem_mask[x] & j).bit_count() >= 2]
+                    nbc_list_j = [y for y in elems if (j & ~y).bit_count() >= 2]
+                    cap_targets_j = surps_j + nbc_list_j
+                    max_other = [
+                        q
+                        for q in join_irreds
+                        if q != j and not any(w != q and (w & q) == q for w in join_irreds)
+                    ]
+                    mu_max = max(
+                        max(
+                            (sum(1 for q in max_other if (z & q) == q) for z in cap_targets_j),
+                            default=1,
+                        ),
+                        1,
+                    )
+                    require(
+                        len(max_other) >= 1
+                        and mu_max * len(defs_j)
+                        + 2 * sum(len(up_j_set & up_sets[q]) for q in max_other)
+                        <= len(max_other) * u_j
+                        + sum(sum(1 for d in defs_j if (d & q) == q) for q in max_other),
+                        f"{label}: both single-witness and multiplicity-bounded witness cover failed on argmin {j}",
+                    )
     return len(max_jis), neg_bd_count, multi_def_argmin_count
 
 
@@ -1027,45 +1036,69 @@ def verify_universal_max_nonatom_witnesses() -> tuple[int, int]:
             jw_tz |= q ^ rem_tz[q]
         min_u_tz = min(len(ups_tz[q]) for q in jis_tz)
         argmins_tz = [q for q in jis_tz if len(ups_tz[q]) == min_u_tz]
-        j0_tz = argmins_tz[0]
-        up_j0_tz = ups_tz[j0_tz]
-        matched_tz, tot_d_tz = strict_descent_surplus_matching_size(
-            j0_tz, up_j0_tz, rem_tz
+        ups_tz_sets = {q: set(ups_tz[q]) for q in jis_tz}
+        el_tz_set = set(el_tz)
+        # Verify explicit lattice automorphisms (Z3 block shift + top-locker twin swaps) act
+        # transitively on all 12 (resp. 27) argmins, transferring order-lowering matching size
+        # from argmins_tz[0] to every argmin in argmins_tz:
+        aut_perms_tz: list[list[int]] = []
+        z3_perm = [0] * n_tz
+        for b in range(9):
+            z3_perm[b] = (b + 3) % 9
+        for c_idx in range(copies_tl):
+            for g in range(3):
+                z3_perm[9 + 3 * c_idx + g] = 9 + 3 * c_idx + ((g + 1) % 3)
+        aut_perms_tz.append(z3_perm)
+        for c_idx in range(copies_tl):
+            for g in range(3):
+                sw_perm = list(range(n_tz))
+                b_orig = 3 * g + 2
+                b_copy = 9 + 3 * c_idx + g
+                sw_perm[b_orig], sw_perm[b_copy] = b_copy, b_orig
+                aut_perms_tz.append(sw_perm)
+
+        def apply_perm_mask(x_m: int, perm: list[int]) -> int:
+            out_m = 0
+            tmp_m = x_m
+            while tmp_m:
+                lsb_m = tmp_m & -tmp_m
+                bit_m = lsb_m.bit_length() - 1
+                out_m |= 1 << perm[bit_m]
+                tmp_m ^= lsb_m
+            return out_m
+
+        for perm in aut_perms_tz:
+            mapped_el = {apply_perm_mask(x_m, perm) for x_m in el_tz}
+            require(
+                mapped_el == el_tz_set,
+                f"{lbl_tz}: generator {perm} is not a lattice automorphism",
+            )
+        orbit_tz = {argmins_tz[0]}
+        queue_tz = [argmins_tz[0]]
+        while queue_tz:
+            cur_a = queue_tz.pop()
+            for perm in aut_perms_tz:
+                nxt_a = apply_perm_mask(cur_a, perm)
+                if nxt_a not in orbit_tz:
+                    orbit_tz.add(nxt_a)
+                    queue_tz.append(nxt_a)
+        require(
+            orbit_tz == set(argmins_tz),
+            f"{lbl_tz}: automorphism orbit size {len(orbit_tz)} != argmins {len(argmins_tz)}",
         )
-        ok_dd_tz, max_dd_tz, _ = direct_deficits_stats(j0_tz, up_j0_tz, rem_tz)
+        # Compute order-lowering matching on representative argmins_tz[0] (transferred to all argmins by orbit_tz == set(argmins_tz)):
+        j_rep_tz = argmins_tz[0]
         b_nodes_tz: set[int] = set()
-        for x in up_j0_tz:
-            rm_x = rem_tz[x] & j0_tz
+        for x in ups_tz[j_rep_tz]:
+            rm_x = rem_tz[x] & j_rep_tz
             for e in range(n_tz):
                 if (rm_x >> e) & 1:
                     b_nodes_tz.add(x ^ (1 << e))
         b_list_tz = sorted(b_nodes_tz)
         adj_ol_tz = {
-            x: [y for y in b_list_tz if (x & y) == y] for x in up_j0_tz
+            x: [y for y in b_list_tz if (x & y) == y] for x in ups_tz[j_rep_tz]
         }
-        ol_tz = max_bipartite_matching(adj_ol_tz, up_j0_tz)
-        non_bd_tz = sum(1 for y in el_tz if (j0_tz & ~y).bit_count() >= 2)
-        defs_tz_list = [x for x in up_j0_tz if (rem_tz[x] & j0_tz) == 0]
-        surps_tz_list = [
-            (s, (rem_tz[s] & j0_tz).bit_count() - 1)
-            for s in up_j0_tz
-            if (rem_tz[s] & j0_tz).bit_count() >= 2
-        ]
-        for sub_mask in range(1 << len(defs_tz_list)):
-            sub_defs = [
-                defs_tz_list[idx]
-                for idx in range(len(defs_tz_list))
-                if (sub_mask >> idx) & 1
-            ]
-            cap_below = sum(
-                exc
-                for s, exc in surps_tz_list
-                if any(s != x and (x & s) == s for x in sub_defs)
-            )
-            require(
-                len(sub_defs) <= cap_below + non_bd_tz,
-                f"{lbl_tz}: Hall deficiency + nonBoundaryCompl failed at mask {sub_mask}",
-            )
+        ol_tz = max_bipartite_matching(adj_ol_tz, ups_tz[j_rep_tz])
         require(
             len(el_tz) == exp_l
             and len(jis_tz) == exp_j
@@ -1075,14 +1108,51 @@ def verify_universal_max_nonatom_witnesses() -> tuple[int, int]:
             and min_u_tz == exp_u
             and len(argmins_tz) == exp_arg_cnt
             and all(q.bit_count() == 4 for q in argmins_tz)
-            and tot_d_tz == exp_def
-            and matched_tz == 1
-            and ol_tz == exp_ol
-            and (not ok_dd_tz)
-            and max_dd_tz == exp_def,
-            f"{lbl_tz}: unexpected stats |L|={len(el_tz)} dl={dl_tz} min_u={min_u_tz} "
-            f"matched={matched_tz}/{tot_d_tz} ol={ol_tz} max_dd={max_dd_tz}",
+            and ol_tz == exp_ol,
+            f"{lbl_tz}: unexpected lattice stats |L|={len(el_tz)} dl={dl_tz} min_u={min_u_tz} ol={ol_tz}",
         )
+        for j0_tz in argmins_tz:
+            up_j0_tz = ups_tz[j0_tz]
+            matched_tz, tot_d_tz = strict_descent_surplus_matching_size(
+                j0_tz, up_j0_tz, rem_tz
+            )
+            ok_dd_tz, max_dd_tz, _ = direct_deficits_stats(j0_tz, up_j0_tz, rem_tz)
+            non_bd_tz = sum(1 for y in el_tz if (j0_tz & ~y).bit_count() >= 2)
+            defs_tz_list = [x for x in up_j0_tz if (rem_tz[x] & j0_tz) == 0]
+            surps_tz_list = [
+                (s, (rem_tz[s] & j0_tz).bit_count() - 1)
+                for s in up_j0_tz
+                if (rem_tz[s] & j0_tz).bit_count() >= 2
+            ]
+            for sub_mask in range(1 << len(defs_tz_list)):
+                sub_defs = [
+                    defs_tz_list[idx]
+                    for idx in range(len(defs_tz_list))
+                    if (sub_mask >> idx) & 1
+                ]
+                cap_below = sum(
+                    exc
+                    for s, exc in surps_tz_list
+                    if any(s != x and (x & s) == s for x in sub_defs)
+                )
+                require(
+                    len(sub_defs) <= cap_below + non_bd_tz,
+                    f"{lbl_tz}: Hall deficiency + nonBoundaryCompl failed at mask {sub_mask}",
+                )
+            best_sq_tz = min(
+                2 * len(ups_tz_sets[j0_tz] & ups_tz_sets[q])
+                + sum(1 for d in defs_tz_list if (d & q) != q)
+                for q in jis_tz
+            )
+            require(
+                tot_d_tz == exp_def
+                and matched_tz == 1
+                and (not ok_dd_tz)
+                and max_dd_tz == exp_def
+                and best_sq_tz <= min_u_tz,
+                f"{lbl_tz}: unexpected argmin stats at {j0_tz}: matched={matched_tz}/{tot_d_tz} "
+                f"max_dd={max_dd_tz} best_sq={best_sq_tz}",
+            )
         _, neg_tz, mdef_tz = verify_maximal_master_erase_bound(
             n_tz, el_tz, rem_tz, lbl_tz
         )
@@ -1093,10 +1163,119 @@ def verify_universal_max_nonatom_witnesses() -> tuple[int, int]:
         total_neg_bd += neg_tz
         total_mdef_argmin += mdef_tz
 
+    # 9. SingleWitnessRefuter-239 (14-element ground set, |L| = 239, |J(L)| = 16):
+    # Explicit antimatroid with unique minimum-filter argmin J* = 0b11101111 (rank 7, |up(J*)| = 65,
+    # 2 * 65 = 130 <= 239, |deficit(J*)| = 27, |nonBoundaryCompl(J*)| = 125) on which EVERY single
+    # witness q in J(L) (and hence every unweighted witness set by exists_witness_cover_iff_exists_partial_witness)
+    # FAILS 2 * |up(J* | q)| + |deficit(J*) \\ up(q)| <= |up(J*)| (minimum LHS = 73 > 65), and pure
+    # strict-descent surplus matching ALSO fails (11 / 27 < 27), yet our multiplicity-bounded
+    # multi-witness cover theorem (two_mul_card_upperFilter_antimatroid_le_of_min_upperFilter_multiplicity_witness_cover)
+    # SUCCEEDS at |C| = 3, mu = 2 (246 <= 249) and at |C| = 6, mu = 4 (492 <= 498), alongside
+    # nonBoundaryCompl-compensated Hall routing (11 + 125 >= 27) and first-moment avoidance.
+    rules_swr = [
+        [0],
+        [0],
+        [0],
+        [0],
+        [1 << 0],
+        [(1 << 0) | (1 << 1)],
+        [(1 << 5) | (1 << 2), (1 << 4) | (1 << 2)],
+        [(1 << 6) | (1 << 3), (1 << 4) | (1 << 3)],
+        [(1 << 4) | (1 << 5)],
+        [(1 << 4) | (1 << 5)],
+        [(1 << 4) | (1 << 6)],
+        [(1 << 4) | (1 << 6)],
+        [(1 << 4) | (1 << 7)],
+        [(1 << 4) | (1 << 7)],
+    ]
+    el239_opt = generate_reachable_sets(14, rules_swr, cap=50000)
+    require(el239_opt is not None, "SingleWitnessRefuter-239: reachability failed")
+    el239 = el239_opt if el239_opt is not None else []
+    rem239 = verify_is_antimatroid(14, el239, "SingleWitnessRefuter-239")
+    jis239 = [s for s in el239 if s != 0 and rem239[s].bit_count() == 1]
+    ups239 = {q: [x for x in el239 if (x & q) == q] for q in jis239}
+    ups239_sets = {q: set(ups239[q]) for q in jis239}
+    min_u239 = min(len(ups239[q]) for q in jis239)
+    argmins239 = [q for q in jis239 if len(ups239[q]) == min_u239]
+    j_swr = 0b11101111
+    bd239 = sum((rem239[x] & j_swr).bit_count() for x in ups239[j_swr])
+    defs239 = [x for x in ups239[j_swr] if (rem239[x] & j_swr) == 0]
+    surps239 = [x for x in ups239[j_swr] if (rem239[x] & j_swr).bit_count() >= 2]
+    nbc239 = [y for y in el239 if (j_swr & ~y).bit_count() >= 2]
+    matched239, tot_d239 = strict_descent_surplus_matching_size(
+        j_swr, ups239[j_swr], rem239
+    )
+    best_single239 = min(
+        2 * len(ups239_sets[j_swr] & ups239_sets[q])
+        + sum(1 for d in defs239 if (d & q) != q)
+        for q in jis239
+    )
+    c3_swr = [q for q in jis239 if q & ((1 << 8) | (1 << 10) | (1 << 12))]
+    mu3_swr = max(
+        sum(1 for q in c3_swr if (z & q) == q) for z in surps239 + nbc239
+    )
+    lhs3_swr = mu3_swr * len(defs239) + 2 * sum(
+        len(ups239_sets[j_swr] & ups239_sets[q]) for q in c3_swr
+    )
+    rhs3_swr = len(c3_swr) * min_u239 + sum(
+        sum(1 for d in defs239 if (d & q) == q) for q in c3_swr
+    )
+    require(
+        len(el239) == 239
+        and len(jis239) == 16
+        and argmins239 == [j_swr]
+        and min_u239 == 65
+        and bd239 == 49
+        and bd239 < min_u239
+        and len(defs239) == 27
+        and len(nbc239) == 125
+        and matched239 == 11
+        and tot_d239 == 27
+        and best_single239 == 73
+        and best_single239 > min_u239
+        and len(c3_swr) == 3
+        and mu3_swr == 2
+        and lhs3_swr == 246
+        and rhs3_swr == 249
+        and lhs3_swr <= rhs3_swr,
+        f"SingleWitnessRefuter-239: unexpected stats |L|={len(el239)} argmins={argmins239} "
+        f"bd={bd239} best_single={best_single239} mu3={mu3_swr} {lhs3_swr}<={rhs3_swr}",
+    )
+    _, neg239, mdef239 = verify_maximal_master_erase_bound(
+        14, el239, rem239, "SingleWitnessRefuter-239"
+    )
+    require(
+        mdef239 == 1,
+        f"SingleWitnessRefuter-239: expected 1 multi-deficit argmin, got {mdef239}",
+    )
+    total_neg_bd += neg239
+    total_mdef_argmin += mdef239
+
+    # Also verify rank_two_dual_capture_of_mem_deficit & singleton-difference half-cone bound on TwinLockLift-45:
+    for d_x in defs_tll:
+        qr_ok = any(
+            (q & d_x) == q and (j_tl & ~q) == (1 << 0)
+            and len( [z for z in el45 if (z & q) == q] )
+            + sum(1 for dz in defs_tll if (dz & q) == q)
+            <= 2 * sum(1 for z in el45 if (z & (j_tl | q)) == (j_tl | q))
+            for q in jis45
+        )
+        qa_ok = any(
+            (q & d_x) == q and (j_tl & ~q) == (1 << 2)
+            and len( [z for z in el45 if (z & q) == q] )
+            + sum(1 for dz in defs_tll if (dz & q) == q)
+            <= 2 * sum(1 for z in el45 if (z & (j_tl | q)) == (j_tl | q))
+            for q in jis45
+        )
+        require(
+            qr_ok and qa_ok,
+            f"TwinLockLift-45: rank_two_dual_capture_of_mem_deficit failed at deficit {d_x}",
+        )
+
     return total_neg_bd, total_mdef_argmin
 
 
-def verify_exhaustive_m4_census() -> tuple[int, int, int]:
+def verify_exhaustive_m4_census() -> tuple[int, int, int, int, int]:
     full = 15
     families: list[list[int]] = []
 
@@ -1129,6 +1308,8 @@ def verify_exhaustive_m4_census() -> tuple[int, int, int]:
     usm_cnt = 0
     non_usm_cnt = 0
     non_usm_argmin_fails = 0
+    empty_def_cnt = 0
+    single_witness_cnt = 0
     for fam in families:
         elems = sorted(fam, key=lambda x: (x.bit_count(), x))
         n_l = len(elems)
@@ -1299,7 +1480,7 @@ def verify_exhaustive_m4_census() -> tuple[int, int, int]:
         elif not argmin_ok:
             non_usm_argmin_fails += 1
 
-        # Verify universal cross-filter decomposition & witness-cover theorem across all 2479 families:
+        # Verify universal cross-filter decomposition & separate empty-deficit vs single-witness-certified families:
         def join_m4(a_i: int, b_i: int) -> int:
             u_m = elems[a_i] | elems[b_i]
             jv_m = elems[-1]
@@ -1313,7 +1494,8 @@ def verify_exhaustive_m4_census() -> tuple[int, int, int]:
             a_i: [x_i for x_i in range(a_i, n_l) if (elems[x_i] & elems[a_i]) == elems[a_i]]
             for a_i in range(n_l)
         }
-        witness_cover_ok = False
+        has_empty_def_argmin = False
+        has_single_witness_argmin = False
         for u_val, _, j_i in j_stats:
             if u_val != min_up:
                 continue
@@ -1324,43 +1506,34 @@ def verify_exhaustive_m4_census() -> tuple[int, int, int]:
                 if sum(1 for y_i in preds[x_i] if (elems[y_i] & sj_m) != sj_m) == 0
             ]
             if not defs_m:
-                witness_cover_ok = True
-                break
-            cands_m = [
-                (
-                    q_i,
-                    len(ups_m4[join_m4(j_i, q_i)]),
-                    [d_i for d_i in defs_m if (elems[d_i] & elems[q_i]) == elems[q_i]],
+                has_empty_def_argmin = True
+            else:
+                sq_ok = any(
+                    2 * len(ups_m4[join_m4(j_i, q_i)])
+                    + sum(1 for d_i in defs_m if (elems[d_i] & elems[q_i]) != elems[q_i])
+                    <= u_val
+                    for q_i in j_indices
                 )
-                for q_i in j_indices
-                if q_i != j_i
-            ]
-            cands_m = [c for c in cands_m if c[2]]
-            for c1 in range(len(cands_m)):
-                if len(defs_m) + 2 * cands_m[c1][1] <= u_val + len(cands_m[c1][2]):
-                    witness_cover_ok = True
-                    break
-                for c2 in range(c1 + 1, len(cands_m)):
-                    if 2 * len(defs_m) + 2 * (cands_m[c1][1] + cands_m[c2][1]) <= 2 * u_val + len(
-                        cands_m[c1][2]
-                    ) + len(cands_m[c2][2]):
-                        witness_cover_ok = True
-                        break
-                if witness_cover_ok:
-                    break
-            if witness_cover_ok:
-                break
-        require(
-            witness_cover_ok,
-            "m=4 labeled census: universal witness-cover criterion failed",
-        )
+                require(
+                    sq_ok,
+                    f"m=4 labeled census: single-witness partial-deficit bound failed on argmin {j_i}",
+                )
+                has_single_witness_argmin = True
+        if has_single_witness_argmin:
+            single_witness_cnt += 1
+        elif has_empty_def_argmin:
+            empty_def_cnt += 1
+        else:
+            require(False, "m=4 labeled census: no argmin certified")
 
     require(usm_cnt == 693 and non_usm_cnt == 1786, "m=4 labeled census: unexpected USM split")
     require(
-        non_usm_argmin_fails == 12,
-        f"m=4 labeled census: expected 12 non-USM argmin failures, got {non_usm_argmin_fails}",
+        non_usm_argmin_fails == 12
+        and empty_def_cnt == 2467
+        and single_witness_cnt == 12,
+        f"m=4 labeled census: unexpected split empty_def={empty_def_cnt}, single_wit={single_witness_cnt}, fails={non_usm_argmin_fails}",
     )
-    return usm_cnt, non_usm_cnt, non_usm_argmin_fails
+    return usm_cnt, non_usm_cnt, non_usm_argmin_fails, empty_def_cnt, single_witness_cnt
 
 
 def verify_reproducible_seeded_benchmark() -> tuple[int, int, int, int]:
@@ -1449,7 +1622,9 @@ def main() -> None:
         tamper_union=args.tamper_union_closure,
     )
     wit_neg_bd, wit_mdef_argmin = verify_universal_max_nonatom_witnesses()
-    usm_cnt, non_usm_cnt, non_usm_argmin_fails = verify_exhaustive_m4_census()
+    usm_cnt, non_usm_cnt, non_usm_argmin_fails, empty_def_cnt, single_wit_cnt = (
+        verify_exhaustive_m4_census()
+    )
     gen_cnt, z3_cnt, seed_neg_bd, seed_mdef_argmin = verify_reproducible_seeded_benchmark()
     tot_neg_bd = wit_neg_bd + seed_neg_bd
     tot_mdef_argmin = wit_mdef_argmin + seed_mdef_argmin
@@ -1467,12 +1642,14 @@ def main() -> None:
         f"TwinZ3-1513 (J intersect D(L) = 0, 1' = top, 6 rank-4 argmins with |deficit| = 3 & max directDeficits = 1), "
         f"MeetSepZ3-1841 (1' = top, argmin intersect D(L) = 0, 6 meet-separated 2-deficit argmins), "
         f"LockerBlowup-2897 (unique argmin |J*| = 5 with |deficit| = 7 & directDeficits 7>1 resolved by "
-        f"7/7 strict-descent matching & avoid-two 7<=165), TopLockZ3-729 & TopLockZ3-5473 (J intersect D(L) = 0, "
-        f"1' = top, |deficit| = 3 & 7 > |J*| = 4, strict-descent 1/3 & 1/7 and order-lowering 130/132 & 970/976 "
-        f"refuted on argmin while Hall+nonBoundaryCompl & witness-cover pass), all 2479 labeled m=4 families "
-        f"({usm_cnt} USM + {non_usm_cnt} non-USM with {non_usm_argmin_fails} argmin failures, master identity "
-        f"& witness-cover 2479/2479 verified), and {gen_cnt}+{z3_cnt} seeded antimatroids (strict Q_e compensation "
-        f"on {tot_neg_bd}/{tot_neg_bd} negative-bd maximal J; {tot_mdef_argmin} multi-deficit argmins verified)."
+        f"7/7 strict-descent matching & avoid-two 7<=165), TopLockZ3-729 & TopLockZ3-5473 (all 12 & 27 argmins verified: "
+        f"J intersect D(L) = 0, 1' = top, |deficit| = 3 & 7 > |J*| = 4, strict-descent 1/3 & 1/7 and order-lowering "
+        f"130/132 & 970/976 refuted while Hall+nonBoundaryCompl & single-witness pass), SingleWitnessRefuter-239 "
+        f"(unique argmin |up(J*)| = 65, |deficit| = 27: single-witness refuted 73 > 65 while multiplicity-bounded "
+        f"|C|=3, mu=2 passes 246 <= 249), all 2479 labeled m=4 families ({usm_cnt} USM + {non_usm_cnt} non-USM with "
+        f"{non_usm_argmin_fails} argmin bd failures: {empty_def_cnt} empty-deficit + {single_wit_cnt}/12 single-witness "
+        f"verified), and {gen_cnt}+{z3_cnt} seeded antimatroids (strict Q_e compensation on {tot_neg_bd}/{tot_neg_bd} "
+        f"negative-bd maximal J; {tot_mdef_argmin} multi-deficit argmins verified)."
     )
 
 

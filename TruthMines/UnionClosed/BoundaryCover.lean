@@ -483,14 +483,16 @@ theorem card_upperFilter_add_deficit_filter_le (j q : L) :
     split_ifs <;> omega
   omega
 
-/-- **Universal Minimum-Filter Multi-Witness Deficit-Cover Exact `1/2` Theorem**:
+/-- **Universal Minimum-Filter Unweighted Witness-Cover Exact `1/2` Theorem**:
 Let `j` minimize `|↑q|` across `J(L)` in any finite join-semilattice `L`. Whenever a nonempty
 witness set `𝒞 ⊆ J(L)` satisfies
-`|𝒞| * |deficit(j)| + 2 * ∑_{q ∈ 𝒞} |↑(j ⊔ q)| ≤ |𝒞| * |↑j| + ∑_{q ∈ 𝒞} |{x ∈ deficit(j) : q ≤ x}|`,
-minimality `|↑j| ≤ |↑q|` combines with `card_upperFilter_add_deficit_filter_le` to establish
-`2 * |↑j| ≤ |L|` unconditionally (certifying `Z3-109`, `Locker-251`, `TwinZ3-1513`,
-`MeetSepZ3-1841`, `LockerBlowup-2897`, `TopLockZ3-729`, `TopLockZ3-5473`, and `2,479 / 2,479`
-labeled `m = 4` families including all `1,786` non-USM lattices). -/
+`|𝒞| * |deficit(j)| + 2 * ∑_{q ∈ 𝒞} |↑(j ⊔ q)| ≤ |𝒞| * |↑j| + ∑_{q ∈ 𝒞} |{x ∈ deficit(j) : q ≤ x}|`
+(shown in `exists_witness_cover_iff_exists_partial_witness` below to be equivalent to the single-witness
+partial-deficit bound `2 * |↑(j ⊔ q)| + |deficit(j) \ ↑q| ≤ |↑j|`), minimality `|↑j| ≤ |↑q|` combines
+with `card_upperFilter_add_deficit_filter_le` to establish `2 * |↑j| ≤ |L|` unconditionally
+(certifying `Z3-109`, `Locker-251`, `TwinZ3-1513`, `MeetSepZ3-1841`, `LockerBlowup-2897`,
+`TopLockZ3-729`, `TopLockZ3-5473`, and all `12 / 12` nonempty-deficit `argmin` families among the
+`2,479` labeled `m = 4` union-closed lattices, while the remaining `2,467` have `deficit(j*) = ∅`). -/
 theorem two_mul_card_upperFilter_le_of_min_upperFilter_witness_cover
     {j : L} (hmin : ∀ q ∈ supIrredFinset L, (upperFilter j).card ≤ (upperFilter q).card)
     (𝒞 : Finset L) (h𝒞_ne : 𝒞.Nonempty) (h𝒞_sub : 𝒞 ⊆ supIrredFinset L)
@@ -552,6 +554,179 @@ theorem two_mul_card_upperFilter_le_of_min_upperFilter_single_witness
       exact hdef_q
     simp only [Finset.card_singleton, one_mul, Finset.sum_singleton, hflt]
     omega
+
+/-- **Single-Witness Partial-Deficit Exact `1/2` Theorem**:
+If `j` minimizes `|↑w|` over `J(L)` and a single join-irreducible `q ∈ J(L)` satisfies
+`2 * |↑(j ⊔ q)| + |{x ∈ deficit(j) : ¬ q ≤ x}| ≤ |↑j|` (not requiring `q` to lie below all
+deficits of `j`), then `2 * |↑j| ≤ |L|`. -/
+theorem two_mul_card_upperFilter_le_of_min_upperFilter_partial_witness
+    {j q : L} (hmin : ∀ w ∈ supIrredFinset L, (upperFilter j).card ≤ (upperFilter w).card)
+    (hq : SupIrred q)
+    (hpart :
+      2 * (upperFilter (j ⊔ q)).card +
+          ((deficitUpperFilter j).filter (fun x => ¬ q ≤ x)).card ≤
+        (upperFilter j).card) :
+    2 * (upperFilter j).card ≤ Fintype.card L := by
+  apply two_mul_card_upperFilter_le_of_min_upperFilter_witness_cover hmin {q}
+    (Finset.singleton_nonempty q)
+  · rw [Finset.singleton_subset_iff, mem_supIrredFinset]
+    exact hq
+  · have hsplit :=
+      Finset.card_filter_add_card_filter_not (s := deficitUpperFilter j) (p := fun x => q ≤ x)
+    simp only [Finset.card_singleton, one_mul, Finset.sum_singleton]
+    omega
+
+/-- **Equivalence of Unweighted Witness-Set Cover and Single-Witness Partial-Deficit Bound**:
+An unweighted nonempty witness set `𝒞 ⊆ J(L)` satisfies
+`|𝒞| * |deficit(j)| + 2 * ∑_{q ∈ 𝒞} |↑(j ⊔ q)| ≤ |𝒞| * |↑j| + ∑_{q ∈ 𝒞} |{x ∈ deficit(j) : q ≤ x}|`
+if and only if some single `q ∈ J(L)` satisfies
+`2 * |↑(j ⊔ q)| + |{x ∈ deficit(j) : ¬ q ≤ x}| ≤ |↑j|`. -/
+theorem exists_witness_cover_iff_exists_partial_witness (j : L) :
+    (∃ 𝒞 : Finset L,
+      𝒞.Nonempty ∧ 𝒞 ⊆ supIrredFinset L ∧
+        𝒞.card * (deficitUpperFilter j).card +
+            2 * (∑ q ∈ 𝒞, (upperFilter (j ⊔ q)).card) ≤
+          𝒞.card * (upperFilter j).card +
+            ∑ q ∈ 𝒞, ((deficitUpperFilter j).filter (fun x => q ≤ x)).card) ↔
+      (∃ q ∈ supIrredFinset L,
+        2 * (upperFilter (j ⊔ q)).card +
+            ((deficitUpperFilter j).filter (fun x => ¬ q ≤ x)).card ≤
+          (upperFilter j).card) := by
+  constructor
+  · rintro ⟨𝒞, h𝒞_ne, h𝒞_sub, hcover⟩
+    by_contra hnone
+    push Not at hnone
+    have hgt :
+        ∀ q ∈ 𝒞,
+          (upperFilter j).card + ((deficitUpperFilter j).filter (fun x => q ≤ x)).card + 1 ≤
+            (deficitUpperFilter j).card + 2 * (upperFilter (j ⊔ q)).card := by
+      intro q hq
+      have hq_fail := hnone q (h𝒞_sub hq)
+      have hsplit :=
+        Finset.card_filter_add_card_filter_not (s := deficitUpperFilter j) (p := fun x => q ≤ x)
+      omega
+    have hsum_gt :
+        ∑ q ∈ 𝒞,
+            ((upperFilter j).card + ((deficitUpperFilter j).filter (fun x => q ≤ x)).card + 1) ≤
+          ∑ q ∈ 𝒞, ((deficitUpperFilter j).card + 2 * (upperFilter (j ⊔ q)).card) :=
+      Finset.sum_le_sum hgt
+    have hc1 : ∑ _q ∈ 𝒞, (upperFilter j).card = 𝒞.card * (upperFilter j).card := by simp
+    have hc2 : ∑ _q ∈ 𝒞, (1 : ℕ) = 𝒞.card := by simp
+    have hc3 :
+        ∑ _q ∈ 𝒞, (deficitUpperFilter j).card = 𝒞.card * (deficitUpperFilter j).card := by simp
+    have h2sum :
+        ∑ q ∈ 𝒞, 2 * (upperFilter (j ⊔ q)).card = 2 * ∑ q ∈ 𝒞, (upperFilter (j ⊔ q)).card := by
+      simp only [Nat.two_mul, Finset.sum_add_distrib]
+    rw [Finset.sum_add_distrib, Finset.sum_add_distrib, hc1, hc2,
+      Finset.sum_add_distrib, hc3, h2sum] at hsum_gt
+    have hpos : 0 < 𝒞.card := Finset.card_pos.mpr h𝒞_ne
+    omega
+  · rintro ⟨q, hq, hpart⟩
+    refine ⟨{q}, Finset.singleton_nonempty q, Finset.singleton_subset_iff.mpr hq, ?_⟩
+    have hsplit :=
+      Finset.card_filter_add_card_filter_not (s := deficitUpperFilter j) (p := fun x => q ≤ x)
+    simp only [Finset.card_singleton, one_mul, Finset.sum_singleton]
+    omega
+
+/-- **Multiplicity-Bounded Multi-Witness Deficit-Cover Exact `1/2` Theorem**:
+Let `j` minimize `|↑w|` across `J(L)` in any finite join-semilattice `L`, let `𝒞 ⊆ J(L)` be
+nonempty, and let `1 ≤ μ` bound how many witnesses in `𝒞` can simultaneously lie below any single
+non-deficit capacity element (`|{q ∈ 𝒞 : q ≤ s}| ≤ μ` for all `s ∈ surplus(j)` and
+`|{q ∈ 𝒞 : q ≤ y}| ≤ μ` for all `y ∈ nonBoundaryCompl(j)`, while deficits `x ∈ deficit(j)` may lie
+above arbitrarily many witnesses in `𝒞`). Whenever
+`μ * |deficit(j)| + 2 * ∑_{q ∈ 𝒞} |↑(j ⊔ q)| ≤ |𝒞| * |↑j| + ∑_{q ∈ 𝒞} |{x ∈ deficit(j) : q ≤ x}|`,
+one obtains `2 * |↑j| ≤ |L|` unconditionally—strictly extending single-witness coverage whenever
+`μ < |𝒞|` (as certified by `SingleWitnessRefuter-239`, where every single witness fails at
+`73 > 65` while `|𝒞| = 3, μ = 2` succeeds at `246 ≤ 249`). -/
+theorem two_mul_card_upperFilter_le_of_min_upperFilter_multiplicity_witness_cover
+    {j : L} (hmin : ∀ w ∈ supIrredFinset L, (upperFilter j).card ≤ (upperFilter w).card)
+    (𝒞 : Finset L) (h𝒞_sub : 𝒞 ⊆ supIrredFinset L)
+    (μ : ℕ) (hμ_pos : 1 ≤ μ)
+    (hμ_surp : ∀ s ∈ surplusUpperFilter j, (𝒞.filter (fun q => q ≤ s)).card ≤ μ)
+    (hμ_nbc : ∀ y ∈ nonBoundaryCompl j, (𝒞.filter (fun q => q ≤ y)).card ≤ μ)
+    (hcover :
+      μ * (deficitUpperFilter j).card +
+          2 * (∑ q ∈ 𝒞, (upperFilter (j ⊔ q)).card) ≤
+        𝒞.card * (upperFilter j).card +
+          ∑ q ∈ 𝒞, ((deficitUpperFilter j).filter (fun x => q ≤ x)).card) :
+    2 * (upperFilter j).card ≤ Fintype.card L := by
+  rw [two_mul_card_upperFilter_le_iff_deficit_le_surplusExcess_add_nonBoundaryCompl]
+  have hper_q :
+      ∀ q ∈ 𝒞,
+        (upperFilter j).card + ((deficitUpperFilter j).filter (fun x => q ≤ x)).card ≤
+          2 * (upperFilter (j ⊔ q)).card +
+            (∑ s ∈ (surplusUpperFilter j).filter (fun s => q ≤ s),
+              ((boundaryLowerCovers j s).card - 1)) +
+            ((nonBoundaryCompl j).filter (fun y => q ≤ y)).card := by
+    intro q hq
+    have hmin_q : (upperFilter j).card ≤ (upperFilter q).card := hmin q (h𝒞_sub hq)
+    have hloc := card_upperFilter_add_deficit_filter_le j q
+    omega
+  have hsum_q := Finset.sum_le_sum hper_q
+  have hsurp_swap :
+      (∑ q ∈ 𝒞,
+        ∑ s ∈ (surplusUpperFilter j).filter (fun s => q ≤ s),
+          ((boundaryLowerCovers j s).card - 1)) ≤
+        μ * ∑ s ∈ surplusUpperFilter j, ((boundaryLowerCovers j s).card - 1) := by
+    calc
+      (∑ q ∈ 𝒞,
+          ∑ s ∈ (surplusUpperFilter j).filter (fun s => q ≤ s),
+            ((boundaryLowerCovers j s).card - 1))
+        = ∑ q ∈ 𝒞,
+            ∑ s ∈ surplusUpperFilter j,
+              if q ≤ s then ((boundaryLowerCovers j s).card - 1) else 0 := by
+          refine Finset.sum_congr rfl ?_
+          intro q _
+          rw [Finset.sum_filter]
+      _ = ∑ s ∈ surplusUpperFilter j,
+            ∑ q ∈ 𝒞, if q ≤ s then ((boundaryLowerCovers j s).card - 1) else 0 := by
+          rw [Finset.sum_comm]
+      _ = ∑ s ∈ surplusUpperFilter j,
+            (𝒞.filter (fun q => q ≤ s)).card * ((boundaryLowerCovers j s).card - 1) := by
+          refine Finset.sum_congr rfl ?_
+          intro s _
+          rw [← Finset.sum_filter]
+          simp
+      _ ≤ ∑ s ∈ surplusUpperFilter j, μ * ((boundaryLowerCovers j s).card - 1) := by
+          refine Finset.sum_le_sum ?_
+          intro s hs
+          exact Nat.mul_le_mul_right _ (hμ_surp s hs)
+      _ = μ * ∑ s ∈ surplusUpperFilter j, ((boundaryLowerCovers j s).card - 1) := by
+          clear hμ_pos hμ_surp hμ_nbc hcover
+          induction μ with
+          | zero => simp
+          | succ k ih =>
+            simp only [Nat.add_one_mul, Finset.sum_add_distrib, ih]
+  have hnbc_swap :
+      (∑ q ∈ 𝒞, ((nonBoundaryCompl j).filter (fun y => q ≤ y)).card) ≤
+        μ * (nonBoundaryCompl j).card := by
+    calc
+      (∑ q ∈ 𝒞, ((nonBoundaryCompl j).filter (fun y => q ≤ y)).card)
+        = ∑ q ∈ 𝒞, ∑ y ∈ nonBoundaryCompl j, if q ≤ y then 1 else 0 := by
+          refine Finset.sum_congr rfl ?_
+          intro q _
+          exact card_filter_eq_sum_ite (nonBoundaryCompl j) (fun y => q ≤ y)
+      _ = ∑ y ∈ nonBoundaryCompl j, ∑ q ∈ 𝒞, if q ≤ y then 1 else 0 := by
+          rw [Finset.sum_comm]
+      _ = ∑ y ∈ nonBoundaryCompl j, (𝒞.filter (fun q => q ≤ y)).card := by
+          refine Finset.sum_congr rfl ?_
+          intro y _
+          exact (card_filter_eq_sum_ite 𝒞 (fun q => q ≤ y)).symm
+      _ ≤ ∑ _y ∈ nonBoundaryCompl j, μ := Finset.sum_le_sum hμ_nbc
+      _ = μ * (nonBoundaryCompl j).card := by
+          simp [Nat.mul_comm]
+  have hc1 : ∑ _q ∈ 𝒞, (upperFilter j).card = 𝒞.card * (upperFilter j).card := by simp
+  have h2sum :
+      ∑ q ∈ 𝒞, 2 * (upperFilter (j ⊔ q)).card = 2 * ∑ q ∈ 𝒞, (upperFilter (j ⊔ q)).card := by
+    simp only [Nat.two_mul, Finset.sum_add_distrib]
+  rw [Finset.sum_add_distrib, hc1, Finset.sum_add_distrib, Finset.sum_add_distrib, h2sum] at hsum_q
+  have hmul :
+      μ * (deficitUpperFilter j).card ≤
+        μ * ((∑ s ∈ surplusUpperFilter j, ((boundaryLowerCovers j s).card - 1)) +
+          (nonBoundaryCompl j).card) := by
+    rw [Nat.mul_add]
+    omega
+  exact Nat.le_of_mul_le_mul_left hmul (by omega)
 
 end BoundaryInjection
 
@@ -1014,8 +1189,8 @@ theorem frankl_of_exists_supIrred_unionClosedDualLattice
 /-- **General Union-Closed Set-Family Minimum-Filter Witness-Cover Theorem**:
 Transfers `two_mul_card_upperFilter_le_of_min_upperFilter_witness_cover` across
 `UnionClosedDualLattice (insert ∅ ℱ)` to arbitrary finite union-closed set families `ℱ`
-(certifying `2,479 / 2,479` labeled `m = 4` union-closed families without requiring upper
-semimodularity). -/
+(certifying all `12 / 12` nonempty-deficit `argmin` families among the `2,479` labeled `m = 4`
+union-closed families without requiring upper semimodularity). -/
 theorem frankl_of_min_upperFilter_witness_cover_unionClosedDualLattice
     [IsGroundedUnionClosed (insert (∅ : Finset α) ℱ)]
     {J : UnionClosedDualLattice (insert (∅ : Finset α) ℱ)} (hJ : SupIrred J)
@@ -1034,6 +1209,30 @@ theorem frankl_of_min_upperFilter_witness_cover_unionClosedDualLattice
     ⟨J, hJ,
       two_mul_card_upperFilter_le_of_min_upperFilter_witness_cover
         hmin 𝒞 h𝒞_ne h𝒞_sub hcover⟩
+
+/-- **General Union-Closed Set-Family Multiplicity-Bounded Multi-Witness Cover Theorem**:
+Transfers `two_mul_card_upperFilter_le_of_min_upperFilter_multiplicity_witness_cover` across
+`UnionClosedDualLattice (insert ∅ ℱ)` to arbitrary finite union-closed set families `ℱ`. -/
+theorem frankl_of_min_upperFilter_multiplicity_witness_cover_unionClosedDualLattice
+    [IsGroundedUnionClosed (insert (∅ : Finset α) ℱ)]
+    {J : UnionClosedDualLattice (insert (∅ : Finset α) ℱ)} (hJ : SupIrred J)
+    (hmin : ∀ Q ∈ supIrredFinset (UnionClosedDualLattice (insert (∅ : Finset α) ℱ)),
+      (upperFilter J).card ≤ (upperFilter Q).card)
+    (𝒞 : Finset (UnionClosedDualLattice (insert (∅ : Finset α) ℱ)))
+    (h𝒞_sub : 𝒞 ⊆ supIrredFinset (UnionClosedDualLattice (insert (∅ : Finset α) ℱ)))
+    (μ : ℕ) (hμ_pos : 1 ≤ μ)
+    (hμ_surp : ∀ s ∈ surplusUpperFilter J, (𝒞.filter (fun Q => Q ≤ s)).card ≤ μ)
+    (hμ_nbc : ∀ y ∈ nonBoundaryCompl J, (𝒞.filter (fun Q => Q ≤ y)).card ≤ μ)
+    (hcover :
+      μ * (deficitUpperFilter J).card +
+          2 * (∑ Q ∈ 𝒞, (upperFilter (J ⊔ Q)).card) ≤
+        𝒞.card * (upperFilter J).card +
+          ∑ Q ∈ 𝒞, ((deficitUpperFilter J).filter (fun X => Q ≤ X)).card) :
+    ∃ x ∈ ℱ.biUnion id, ℱ.card ≤ 2 * (ℱ.filter (fun A => x ∈ A)).card :=
+  frankl_of_exists_supIrred_unionClosedDualLattice
+    ⟨J, hJ,
+      two_mul_card_upperFilter_le_of_min_upperFilter_multiplicity_witness_cover
+        hmin 𝒞 h𝒞_sub μ hμ_pos hμ_surp hμ_nbc hcover⟩
 
 end GroundedDualLattice
 

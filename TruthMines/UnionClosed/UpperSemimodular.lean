@@ -1685,6 +1685,96 @@ theorem two_mul_card_upperFilter_le_of_lowerSet_hall_surplus_add_nonBoundaryComp
   rw [surplusBelowSet_deficitDownClosure_eq hS] at hT
   exact le_trans hcard_le hT
 
+/-- **Multi-Element Meet-Separated Downward Surplus Capacity Lower Bound**:
+In any finite upper semimodular lattice `L`, for every maximal join-irreducible `j ∈ max(J(L))`,
+every subset `S ⊆ deficitUpperFilter j`, and every surplus-meet-separated subset `A ⊆ S`
+(`∀ x₁ ∈ A, ∀ x₂ ∈ A, x₁ ≠ x₂ → ∀ s ∈ surplusUpperFilter j, ¬ s ≤ x₁ ⊓ x₂`), distinct elements
+of `A` descend to distinct strictly smaller surplus witnesses in `surplusBelowSet j S`, yielding
+`|A| ≤ ∑_{s ∈ surplusBelowSet j S} (|boundaryLowerCovers j s| - 1)` (generalizing
+`one_le_sum_surplusBelowSet_of_nonempty`). -/
+theorem card_le_sum_surplusBelowSet_of_pairwise_inf_not_ge_surplus
+    (husm : IsUpperSemimodular L) {j : L} (hj : SupIrred j)
+    (hj_max : ∀ q : L, SupIrred q → j ≤ q → q = j)
+    {S A : Finset L} (hS : S ⊆ deficitUpperFilter j) (hAS : A ⊆ S)
+    (hsep : ∀ x₁ ∈ A, ∀ x₂ ∈ A, x₁ ≠ x₂ →
+      ∀ s ∈ surplusUpperFilter j, ¬ s ≤ x₁ ⊓ x₂) :
+    A.card ≤ ∑ s ∈ surplusBelowSet j S, ((boundaryLowerCovers j s).card - 1) := by
+  classical
+  let σ : L → L := fun x =>
+    if hx : x ∈ deficitUpperFilter j then
+      Classical.choose
+        (exists_mem_surplusUpperFilter_lt_of_mem_deficitUpperFilter husm hj hj_max hx)
+    else j
+  have hσ_spec : ∀ x (hx : x ∈ deficitUpperFilter j),
+      σ x ∈ surplusUpperFilter j ∧ σ x < x := by
+    intro x hx
+    simp only [σ, hx, ↓reduceDIte]
+    exact Classical.choose_spec
+      (exists_mem_surplusUpperFilter_lt_of_mem_deficitUpperFilter husm hj hj_max hx)
+  have hmaps : Set.MapsTo σ (A : Set L) (surplusBelowSet j S : Set L) := by
+    intro x hxA
+    rw [Finset.mem_coe] at hxA ⊢
+    have hxS : x ∈ S := hAS hxA
+    rcases hσ_spec x (hS hxS) with ⟨hsurp, hlt⟩
+    exact Finset.mem_filter.mpr ⟨hsurp, x, hxS, hlt⟩
+  have hinj : Set.InjOn σ (A : Set L) := by
+    intro x₁ hx₁ x₂ hx₂ heq
+    rw [Finset.mem_coe] at hx₁ hx₂
+    by_contra hne
+    rcases hσ_spec x₁ (hS (hAS hx₁)) with ⟨hsurp₁, hlt₁⟩
+    rcases hσ_spec x₂ (hS (hAS hx₂)) with ⟨_, hlt₂⟩
+    have hle_inf : σ x₁ ≤ x₁ ⊓ x₂ := le_inf hlt₁.le (heq ▸ hlt₂.le)
+    exact hsep x₁ hx₁ x₂ hx₂ hne (σ x₁) hsurp₁ hle_inf
+  have hcard_le : A.card ≤ (surplusBelowSet j S).card :=
+    Finset.card_le_card_of_injOn σ hmaps hinj
+  have hone_le :
+      (surplusBelowSet j S).card ≤
+        ∑ s ∈ surplusBelowSet j S, ((boundaryLowerCovers j s).card - 1) := by
+    have hc : (surplusBelowSet j S).card = ∑ _s ∈ surplusBelowSet j S, (1 : ℕ) := by simp
+    rw [hc]
+    refine Finset.sum_le_sum ?_
+    intro s hs
+    have hdeg : 2 ≤ (boundaryLowerCovers j s).card :=
+      (Finset.mem_filter.mp (Finset.mem_filter.mp hs).1).2
+    omega
+  exact le_trans hcard_le hone_le
+
+/-- **Meet-Separated Downward-Closed Deficit-Ideal Hall Reduction Theorem**:
+For `j ∈ max(J(L))` in a finite upper semimodular lattice `L`, every downward-closed deficit ideal
+`T` (`IsDeficitLowerSet j T`) admitting a surplus-meet-separated subset `A ⊆ T` of size
+`|T| ≤ |A| + |nonBoundaryCompl j|` satisfies Hall's downward surplus + `nonBoundaryCompl`
+inequality *unconditionally*; hence `2 * |↑j| ≤ |L|` reduces strictly to large downward-closed
+deficit ideals lacking such a meet-separated subset. -/
+theorem two_mul_card_upperFilter_le_of_lowerSet_meetSeparated_hall
+    (husm : IsUpperSemimodular L) {j : L} (hj : SupIrred j)
+    (hj_max : ∀ q : L, SupIrred q → j ≤ q → q = j)
+    (hrem : ∀ T : Finset L,
+      IsDeficitLowerSet j T →
+        2 + (nonBoundaryCompl j).card ≤ T.card →
+        (∀ A ⊆ T,
+          (∀ x₁ ∈ A, ∀ x₂ ∈ A, x₁ ≠ x₂ → ∀ s ∈ surplusUpperFilter j, ¬ s ≤ x₁ ⊓ x₂) →
+          A.card + (nonBoundaryCompl j).card < T.card) →
+        T.card ≤
+          (∑ s ∈ surplusBelowSet j T, ((boundaryLowerCovers j s).card - 1)) +
+            (nonBoundaryCompl j).card) :
+    2 * (upperFilter j).card ≤ Fintype.card L ∧
+      (dualOrderIdealFamily L).card ≤
+        2 * ((dualOrderIdealFamily L).filter (fun A => j ∈ A)).card := by
+  apply two_mul_card_upperFilter_le_of_lowerSet_hall_surplus_add_nonBoundaryCompl husm hj hj_max
+  intro T hT hlarge
+  by_cases hex :
+      ∃ A ⊆ T,
+        (∀ x₁ ∈ A, ∀ x₂ ∈ A, x₁ ≠ x₂ → ∀ s ∈ surplusUpperFilter j, ¬ s ≤ x₁ ⊓ x₂) ∧
+          T.card ≤ A.card + (nonBoundaryCompl j).card
+  · rcases hex with ⟨A, hAT, hsep, hcardA⟩
+    have hcap :=
+      card_le_sum_surplusBelowSet_of_pairwise_inf_not_ge_surplus husm hj hj_max hT.1 hAT hsep
+    omega
+  · apply hrem T hT hlarge
+    intro A hAT hsep
+    push Not at hex
+    exact hex A hAT hsep
+
 /-- **General Union-Closed Set-Family Hall Deficiency & Complement-Slack Theorem**:
 For *any* finite union-closed set family `ℱ` (not required to contain `∅` or satisfy upper
 semimodularity), if `UnionClosedDualLattice (insert ∅ ℱ)` admits a join-irreducible `J` satisfying
