@@ -522,6 +522,14 @@ slack duality library under namespace `TruthMines.Core.Optimization`, used by
   and the reduced-rational `ratBits` inequalities (`ratBits_{neg,add_le,sub_le,mul_le,div_le,partial_dot_le}`)
   from `PrimalDual/Bits.lean` (adding `polyBound` composition lemmas) under
   `TruthMines.Core.Optimization.StructuredRAM` with a per-file SPDX header.
+* `EliminationAndCircuitRecovery.lean` consolidates `Elimination/{Basic,Solve}.lean`,
+  `Geometry/MinimalSupport.lean`, and `Recovery/{Restart,Witness,Presentation,Kernel,Matrix,Slack,LP}.lean`
+  (division-free tabulated Bird determinant, Gram column-basis scan, Cramer rectangular linear
+  system solver over arbitrary ordered fields, minimal-support circuit line reduction,
+  `(n - 1)`-query greedy coordinate deletion, restart-resilient learner-service epoch composition,
+  complementary primal/dual subspace basis construction, and `(m + 1)`-query LP oracle-to-witness
+  recovery) under `TruthMines.Core.Optimization.{Elimination,CircuitRecovery}` with a per-file SPDX
+  header.
 
 Audit command (pinned Lean 4.35.0 and Mathlib):
 

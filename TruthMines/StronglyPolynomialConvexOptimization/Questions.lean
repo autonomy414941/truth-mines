@@ -1,5 +1,5 @@
 import TruthMines.Frontier
-import TruthMines.StronglyPolynomialConvexOptimization.CalibratedLabelingAndUniformity
+import TruthMines.StronglyPolynomialConvexOptimization.MonotoneLCPSupportRecovery
 
 /-!
 # Named Questions and Frontier for Strongly Polynomial Convex Optimization and Ordered-Field LP
@@ -376,5 +376,80 @@ theorem stage1_and_stage2_backbone_verified :
       orderedFieldMonotoneLCP_descent_of_extension f hf p hM q hL,
     aviQuestion_of_monotoneLCPQuestion,
     convexQPQuestion_of_lp_and_monotoneLCPQuestions⟩
+
+/-- Summary conjunction witnessing the Stage-4a ordered-field division-free elimination,
+circuit-line recovery, and calibrated Monotone LCP pricing & two-LP support-recovery theorems:
+1. `(m + 1)`-query ordered-field LP oracle-to-witness reduction (`solveLP_spec`),
+2. Unconditional `H^{-50}` perturbation positive semidefiniteness of `basisGapMatrix B + H^{-50} I`
+   under `‖B - B_*‖_∞ ≤ H^{-100}` (`calibrated_approx_basis_psd_shift`),
+3. Exact positive-slot perspective convex-QP label consistency (`calibrated_lcp_label_exact`),
+4. Two-LP + price-sign support recovery for Monotone LCP (`monotoneLCP_twoLP_signOracle_reduction`). -/
+theorem stage4a_elimination_and_lcp_recovery_verified :
+    (∀ (K : Type) [Field K] [LinearOrder K] [IsStrictOrderedRing K] (m d : Nat)
+      (decide : TruthMines.Core.Optimization.CircuitRecovery.Presentation K (m + 1) → Bool)
+      (A : Matrix (Fin m) (Fin d) K) (b : Fin m → K),
+      (∀ u, decide u = true ↔ ∃ x ∈ u.denote, 0 ≤ x ∧ 0 < x 0) →
+      let r := TruthMines.Core.Optimization.CircuitRecovery.solveLP decide A b
+      r.queries.length = m + 1 ∧
+      ((∃ x, r.value = some (.inl x) ∧ A *ᵥ x ≤ b) ∨
+        ∃ y, r.value = some (.inr y) ∧ 0 ≤ y ∧ Aᵀ *ᵥ y = 0 ∧ b ⬝ᵥ y = -1 ∧
+          (Finset.univ.filter fun j => y j ≠ 0).card ≤ A.rank + 1)) ∧
+    (∀ (K : Type) [Field K] [LinearOrder K] [IsStrictOrderedRing K] (N : Nat),
+      1 ≤ N →
+      ∀ (BStar B : Matrix (Fin (N + 1)) (Fin N ⊕ Fin N) K),
+      IsMonotoneMatrix (basisGapMatrix BStar) →
+      (∀ r sl, -2 ≤ BStar r sl ∧ BStar r sl ≤ 2) →
+      (∀ r sl,
+        let H : K := (2 : K) ^ (100 * N ^ 2);
+        -(H⁻¹ ^ 100) ≤ B r sl - BStar r sl ∧ B r sl - BStar r sl ≤ H⁻¹ ^ 100) →
+      let H : K := (2 : K) ^ (100 * N ^ 2)
+      IsMonotoneMatrix (basisGapMatrix B + (H⁻¹ ^ 50) • (1 : Matrix (Fin N) (Fin N) K))) ∧
+    (∀ (K : Type) [Field K] [LinearOrder K] [IsStrictOrderedRing K] (N : Nat),
+      1 ≤ N →
+      ∀ (BStar B : Matrix (Fin (N + 1)) (Fin N ⊕ Fin N) K),
+      IsMonotoneMatrix (basisGapMatrix BStar) →
+      (∀ r sl, -2 ≤ BStar r sl ∧ BStar r sl ≤ 2) →
+      (∀ r sl,
+        let H : K := (2 : K) ^ (100 * N ^ 2);
+        -(H⁻¹ ^ 100) ≤ B r sl - BStar r sl ∧ B r sl - BStar r sl ≤ H⁻¹ ^ 100) →
+      ∀ (ξ : (Fin N → K) × K),
+      (∀ r : Fin N,
+        let H : K := (2 : K) ^ (100 * N ^ 2);
+        -H ≤ ξ.1 r ∧ ξ.1 r ≤ H) →
+      0 < ξ.2 →
+      ξ.2 ≤ (2 : K) ^ (100 * N ^ 2) →
+      (∀ sl : Fin N ⊕ Fin N, 0 ≤ rowComb BStar ξ sl ∧ rowComb BStar ξ sl ≤ 1) →
+      slotGap (rowComb BStar ξ) = 0 →
+      ∀ (i : Fin N) (positiveMax : Bool),
+      (1 / 3 : K) ≤ rowComb BStar ξ (if positiveMax then .inl i else .inr i) →
+      let H : K := (2 : K) ^ (100 * N ^ 2)
+      let ε : K := H⁻¹ ^ 10
+      let δ : K := H⁻¹ ^ 50
+      (∃ ξBar s₀, InSignedSlotPerspectiveQP B δ H ε (.inl i) ξBar s₀) ↔ positiveMax = true) ∧
+    (∀ (K : Type) [Field K] [LinearOrder K] [IsStrictOrderedRing K] (N : Nat)
+      (M : Matrix (Fin N) (Fin N) K) (q : Fin N → K),
+      ((∃ z₁, LPFeasible (lcpLinearMatrix M) (lcpLinearRHS q) z₁) ∨
+        ∃ y₁, LPCertificate (lcpLinearMatrix M) (lcpLinearRHS q) y₁ ∧
+          lcpLinearRHS q ⬝ᵥ y₁ = -1) →
+      ((∃ z₁, MonotoneLCPLinearFeasible M q z₁) →
+        ∃ z₀ x : Fin N → K,
+          MonotoneLCPSolution M q z₀ ∧
+          (∀ i : Fin N, 0 < z₀ i → 1 ≤ x i) ∧
+          (∀ i : Fin N, 0 < (M *ᵥ z₀ + q) i → x i ≤ -1)) →
+      (∃ u : Fin N → K, MonotoneLCPCertificate M q u ∧ q ⬝ᵥ u = -1) ∨
+        ∃ σ : Fin N → Bool,
+          (∃ z₀, LPFeasible (lcpSignRestrictedMatrix M σ) (lcpSignRestrictedRHS q σ) z₀) ∧
+          (¬ ∃ y₂, LPCertificate (lcpSignRestrictedMatrix M σ) (lcpSignRestrictedRHS q σ) y₂) ∧
+          ∀ z, LPFeasible (lcpSignRestrictedMatrix M σ) (lcpSignRestrictedRHS q σ) z →
+            MonotoneLCPSolution M q z) :=
+  ⟨fun _ _ _ _ _ _ decide A b horacle =>
+      TruthMines.Core.Optimization.CircuitRecovery.solveLP_spec
+        decide A b horacle,
+    fun _ _ _ _ _ hN BStar B hPSD hBStar herr =>
+      calibrated_approx_basis_psd_shift hN BStar B hPSD hBStar herr,
+    fun _ _ _ _ _ hN BStar B hPSD hBStar herr _ hv hlam0 hlamH hbox hgap i pos hsur =>
+      calibrated_lcp_label_exact hN BStar B hPSD hBStar herr hv hlam0 hlamH hbox hgap i pos hsur,
+    fun _ _ _ _ _ M q hcall1 hprice =>
+      monotoneLCP_twoLP_signOracle_reduction M q hcall1 hprice⟩
 
 end TruthMines.StronglyPolynomialConvexOptimization

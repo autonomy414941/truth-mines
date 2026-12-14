@@ -78,8 +78,19 @@ compilers to the two core feasibility solvers**: LP Feasibility (`Theorem 1.1`) 
   bounds (`Footprint`, `trace_footprint`, `Frame.addrPowConst`, `Frame.clearEvenBank`), and reduced
   rational bit-length arithmetic (`ratBits_neg`, `ratBits_sub_le`, `polyBound_comp_le`,
   `start_allData_ratBits`).
+* `TruthMines/Core/Optimization/EliminationAndCircuitRecovery.lean`: Division-free tabulated Bird
+  determinant (`determinant`, `determinant_eq`, `gram_det_ne_zero`), single-pass Gram column-basis
+  scan (`columnBasis`, `columnBasis_spec`, `columnBasis_length`), Cramer's-rule rectangular linear
+  system solver over arbitrary ordered fields (`solve`, `solve_sound`, `solve_complete`,
+  `solve_none_iff`), minimal-support circuit line reduction (`supportSlice`,
+  `exists_witness_support_line`, `exists_witness_supportSlice_finrank_one`), `(n - 1)`-query greedy
+  coordinate deletion (`deleteCoordinates_spec`, `witness_line_in_pred_queries`), restart-resilient
+  learner-service epoch composition (`runEpoch_spec`, `restart_recovery`, `combined_step_bound`),
+  complementary primal/dual subspace basis construction (`Presentation`, `complementary_basis_spec`),
+  and `(m + 1)`-query ordered-field LP oracle-to-witness reduction (`solveLP`, `solveLP_spec`,
+  `solveLP_service_bound`).
 
-## Settled Modules — Stages 1–3 (`0 sorry`, `0` warnings)
+## Settled Modules — Stages 1–4a (`0 sorry`, `0` warnings)
 
 1. **Monotone Matrix Calculus, Congruence Weighted-SOS Factorization, and Extension Persistence
    (`MonotoneMatricesAndCongruence.lean`)**:
@@ -214,6 +225,26 @@ compilers to the two core feasibility solvers**: LP Feasibility (`Theorem 1.1`) 
      `s_* = 0`, proving `stronglyPolynomial{OrderedField,Real,Rational}SingleLorentzFeasibility_of_lp_and_monotoneLCP`,
      `singleLorentzQuestion_of_lp_and_monotoneLCPQuestions`, and
      `allFiveQuestions_of_lpFeasibility_and_monotoneLCP`.
+
+8. **Stage-4a Calibrated Monotone LCP Label Exactness and Two-LP Support Recovery
+   (`MonotoneLCPSupportRecovery.lean`, `EliminationAndCircuitRecovery.lean`)**:
+   - **Canonical & Calibrated Paired-Slot LCP Basis (`lcpPairedBasis`, `calibratedLCPTrueBasis`,
+     `basisGapMatrix_calibratedLCPTrueBasis_isMonotone`)**: embeds `{(z, M z + α q)}` into the
+     `(N + 1) × 2N` paired-slot basis representation and proves monotonicity of `basisGapMatrix B_*`
+     under arbitrary invertible lower-block row operations and positive paired-slot reciprocal
+     scalings.
+   - **Unconditional `H^{-50}` Perturbation PSD & Exact Perspective Convex-QP Label Consistency
+     (`calibrated_approx_basis_psd_shift`, `calibrated_lcp_circuit_candidate`,
+     `calibrated_lcp_label_exact`)**: proves `basisGapMatrix B + H^{-50} I ⪰ 0` and `‖B‖_∞ ≤ 3`
+     whenever `‖B - B_*‖_∞ ≤ H^{-100}` at `H = 2^{100 N^2}`, proves containment of scaled normalized
+     minimal-support LCP solution circuits in `InCalibratedBaseCandidate B (H^{-50}) H (H^{-10})`,
+     and proves exact equivalence between positive-slot perspective convex-QP feasibility and
+     `h = +1` at any surplus-maximizing pair.
+   - **Two-LP + Price-Sign Support Recovery (`lcpLinearMatrix`, `lcpSignRestrictedMatrix`,
+     `monotoneLCPSolution_of_lpFeasible_signRestricted`,
+     `lpFeasible_signRestricted_of_priceDemands`, `monotoneLCP_twoLP_signOracle_reduction`)**:
+     reduces exact `MonotoneLCPSolution M q z` / `MonotoneLCPCertificate M q u` computation to two
+     LP feasibility calls plus price-vector sign demands on a minimal-support solution circuit.
 
 ## Remaining Campaign Relay Roadmap (Stages 4–5: Core Feasibility Engines)
 
