@@ -1,4 +1,3 @@
-import TruthMines.Frontier
 import TruthMines.CholletBipartiteCorrelations.Main
 
 /-!
@@ -49,7 +48,6 @@ bipartite off-diagonal support graph `supportGraph A`,
      Real.log (C.permanent.re / (C ⊙ C.map star).permanent.re)`, and
 4. for nonzero diagonal, equality holds iff `C` is permutationally equivalent to a direct sum of
    `1 × 1` `[1]` blocks and `2 × 2` blocks `!![1, ω; star ω, 1]` with `‖ω‖ = 1`. -/
-@[open_question, search_keys "Chollet permanent conjecture" "Bapat-Sunder" "bipartite" "positive semidefinite" "Hadamard product" "permanent"]
 def StrongSelfConjugatePermanentBipartite : Prop :=
   ∀ (n : ℕ) (A : Matrix (Fin n) (Fin n) ℂ),
     A.PosSemidef →
@@ -79,7 +77,6 @@ theorem strongSelfConjugatePermanentBipartite_proved :
 for every `n : ℕ` and every complex positive semidefinite matrix `A : Matrix (Fin n) (Fin n) ℂ`
 whose off-diagonal support graph is bipartite,
 `(A ⊙ A.map star).permanent ≤ A.permanent * (A.map star).permanent`. -/
-@[open_question, search_keys "Chollet permanent conjecture" "self-conjugate" "bipartite" "positive semidefinite" "Hadamard product" "permanent"]
 def CholletSelfConjugatePermanentBipartite : Prop :=
   ∀ (n : ℕ) (A : Matrix (Fin n) (Fin n) ℂ),
     A.PosSemidef →

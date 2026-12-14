@@ -1,0 +1,57 @@
+schema_version = 1
+family = "poset-balance-constant"
+description = "Exact rational inequality gates and independent finite-poset/gate verification establishing the improved poset balance constant delta_0 >= 0.278."
+
+[[claims]]
+id = "poset-balance-threshold-0278"
+summary = "Verifies all 29 exact rational proof-step implications and independent scalar gates plus finite two-chain and order-polytope checks."
+tier = "standard"
+
+[[claims.inputs]]
+path = "verify.py"
+sha256 = "be659c191dc3c3c576acc19987f1ac4cfa64701f02a1cd4d252ed6a4c6d6e742"
+
+[[claims.inputs]]
+path = "independent.py"
+sha256 = "dec016dcd0d8355bf958cf570652864276e3e8e1a67f61c9543a9c2268334dfb"
+
+[[claims.checks]]
+name = "verify-primary-29-implications-and-controls"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "verify.py"]
+timeout_seconds = 60
+expect_exit = 0
+expect_stdout_contains = [
+  "29 exact numerical implications passed",
+  "14 negative controls rejected at their designated inequalities",
+]
+
+[[claims.checks]]
+name = "verify-independent-gates-and-small-posets"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "independent.py"]
+timeout_seconds = 120
+expect_exit = 0
+expect_stdout_contains = ["ALL CHECKS PASSED"]
+
+[[claims.checks]]
+name = "reject-inflated-deficit-parameter"
+kind = "negative"
+argv = [
+  "{python}", "-E", "-B", "-O", "-c",
+  "import sys; from dataclasses import replace; from fractions import Fraction; import verify; failed = [k for k, ok in verify.bounds(replace(verify.Parameters(), deficit=Fraction(1, 10))) if not ok]; sys.exit(0 if not failed else '; '.join(failed))",
+]
+timeout_seconds = 30
+expect_exit = 1
+expect_stderr_contains = ["deficit below e inverse"]
+
+[[claims.checks]]
+name = "reject-insufficient-final-exponent"
+kind = "negative"
+argv = [
+  "{python}", "-E", "-B", "-O", "-c",
+  "import sys; import independent as ind; res = ind.gates({**ind.BASE, 'F': 383}); failed = [k for k, ok in res.items() if not ok]; sys.exit(0 if not failed else '; '.join(failed))",
+]
+timeout_seconds = 30
+expect_exit = 1
+expect_stderr_contains = ["3(R+1)(D+1)+2 < 10^F"]

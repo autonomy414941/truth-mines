@@ -5,7 +5,7 @@ on:
     branches: [main]
     paths:
       - "TruthMines/**"
-      - "experiments/**"
+      - "certificates/**"
   workflow_dispatch:
     inputs:
       sha:
@@ -62,7 +62,7 @@ jobs:
           from pathlib import Path
           import subprocess
 
-          scope = ["TruthMines", "experiments"]
+          scope = ["TruthMines", "certificates"]
           raw = subprocess.check_output(["git", "ls-files", "-z", "--", *scope])
           paths = sorted(
               (entry.decode("utf-8") for entry in raw.split(b"\0") if entry),
@@ -113,7 +113,7 @@ jobs:
               "commit_date_utc": commit_date_utc,
               "attested_at_utc": attested_at_utc,
               "trigger_event": os.environ.get("TRIGGER_EVENT", "unknown"),
-              "scope": ["TruthMines/", "experiments/"],
+              "scope": ["TruthMines/", "certificates/"],
               "file_count": len(paths),
               "sha256sums_sha256": sums_sha256,
           }

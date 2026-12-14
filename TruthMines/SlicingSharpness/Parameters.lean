@@ -36,12 +36,17 @@ lemma radius_sep (h : i < j) : 2 * radius i ≤ radius j := by
 lemma residue_pos (q : ℝ) (i : ℕ) : 0 < residue q i :=
   Real.rpow_pos_of_pos (radius_pos' _) _
 
-lemma share_pos (hq : 1 < q) : 0 < share q := by
+lemma share_pos_of_pos (hq : 0 < q) : 0 < share q := by
   unfold share
   exact sub_pos.mpr (Real.rpow_lt_one_of_one_lt_of_neg (by norm_num) (by linarith))
 
+lemma mass_pos_of_pos (hq : 0 < q) (i : ℕ) : 0 < mass q i :=
+  mul_pos (share_pos_of_pos hq) (residue_pos ..)
+
+lemma share_pos (hq : 1 < q) : 0 < share q := share_pos_of_pos (zero_lt_one.trans hq)
+
 lemma mass_pos (hq : 1 < q) (i : ℕ) : 0 < mass q i :=
-  mul_pos (share_pos hq) (residue_pos ..)
+  mass_pos_of_pos (zero_lt_one.trans hq) i
 
 lemma mass_eq (q : ℝ) (i : ℕ) : mass q i = residue q i - residue q (i+1) := by
   rw [mass,share,residue,residue,radius,radius,pow_succ',Real.mul_rpow (by norm_num)

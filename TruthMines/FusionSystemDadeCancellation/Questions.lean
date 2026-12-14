@@ -1,4 +1,3 @@
-import TruthMines.Frontier
 import TruthMines.FusionSystemDadeCancellation.Main
 
 /-!
@@ -37,7 +36,6 @@ Conjecture 2.12): for every saturated fusion system `F` on a non-trivial finite 
 `T ≤ S`, every `F`-compatible family `α`, and every isomorphism-invariant radical-vanishing
 defect-`d` local invariant `w_d` (assuming `NormalizerSaturation`, i.e., AKO Theorem I.5.5),
 `∑_σ (-1)^|σ| * globalInvariant (w_d d) (N_F(σ)) (α(σ)) = globalInvariant (w_d d) F α`. -/
-@[open_question, search_keys "abstract fusion system Dade cancellation" "master alternating-sum cancellation" "saturated fusion system" "KLLS Conjecture 2.12" "arXiv:1810.01453"]
 def AbstractFusionSystemDadeCancellation : Prop :=
   ∀ (S : Type) [Group S] [Fintype S]
     (p : ℕ) [Fact p.Prime] (T : Subgroup S) (F : FusionSystemOn S T),
@@ -63,7 +61,6 @@ KLLS 2019, Conjecture 2.11): for every saturated fusion system `F` on a non-triv
 `p`-group `T ≤ S`, every `F`-compatible family `α`, and any global invariant `k` equal to
 `globalInvariant wStar` on `F` and each `N_F(σ)` (modeling KLLS Theorem 1.1 `k = m*`),
 `∑_σ (-1)^|σ| * k(N_F(σ), α(σ)) = k(F, α)`. -/
-@[open_question, search_keys "abstract fusion system Knorr-Robinson cancellation" "master alternating-sum cancellation" "saturated fusion system" "KLLS Conjecture 2.11" "arXiv:1810.01453"]
 def AbstractFusionSystemKnorrRobinsonCancellation : Prop :=
   ∀ (S : Type) [Group S] [Fintype S]
     (p : ℕ) [Fact p.Prime] (T : Subgroup S) (F : FusionSystemOn S T),
@@ -91,7 +88,6 @@ for every saturated fusion system `F` on a non-trivial finite `p`-group `T ≤ S
 `F`-compatible family `α`, and any isomorphism-invariant radical-vanishing local weight count
 `zLocal` (instantiated to `z(k_α Out_E(P))` via KLLS Lemma 4.11),
 `∑_σ (-1)^|σ| * globalInvariant zLocal (N_F(σ)) (α(σ)) = globalInvariant zLocal F α`. -/
-@[open_question, search_keys "abstract local weight alternating sum" "master alternating-sum cancellation" "saturated fusion system" "KLLS"]
 def AbstractLocalWeightAlternatingSum : Prop :=
   ∀ (S : Type) [Group S] [Fintype S]
     (p : ℕ) [Fact p.Prime] (T : Subgroup S) (F : FusionSystemOn S T),

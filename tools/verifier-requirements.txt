@@ -1,8 +1,8 @@
-# Pinned third-party packages required by Python verifiers under experiments/.
+# Pinned third-party packages required by Python verifiers under certificates/.
 # CI installs these wheel-only packages (--no-deps --only-binary=:all:) whenever
-# a diff touches experiments/ or this file.
+# a diff touches certificates/ or this file.
 # Add exact pins (including any transitive dependencies) here if a new
-# experiment verifier requires an external Python package.
+# certificate verifier requires an external Python package.
 numpy==2.5.5
 python-flint==0.9.0
 python-sat==1.9.dev27

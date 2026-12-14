@@ -684,38 +684,6 @@ theorem checkCellNd_refutes {kind : ProblemKind} {n : ℕ} {secondEig : ℝ}
       zero_add] at hTotEq
     linarith [hTotEq, hTotVal, hC0NegR, hGS, hGV, hGA, hGNT, hLin, hLoTerm, hHiTerm, hRadTerm]
 
-theorem checkChainNd_refutes {kind : ProblemKind} {n : ℕ} {secondEig : ℝ}
-    (hm : NormalFormMomentsNd kind n secondEig)
-    {tNum tDen qCell : Int}
-    (htDen : 0 < tDen) (htGt : tDen < tNum) (hq : 0 < qCell)
-    (hGe : ((tNum : ℝ) / (tDen : ℝ)) ≤ secondEig) :
-    ∀ (prevHi : Int) (rest : List CellCertNd),
-      checkChainNd kind (n : Int) tNum tDen qCell prevHi rest = true →
-      (prevHi : ℝ) / (qCell : ℝ) ≤ evalForm31 hm.mom (kappaFormNd kind) →
-      False
-  | _, [], hChain, _ => by simp [checkChainNd] at hChain
-  | prevHi, [last], hChain, hGePrev => by
-    unfold checkChainNd at hChain
-    simp only [Bool.and_eq_true, decide_eq_true_eq] at hChain
-    rcases hChain with ⟨⟨hLoEq, hHiEq⟩, hCell⟩
-    exact checkCellNd_refutes hm htDen htGt hq hGe hCell
-      ⟨by rw [hLoEq]; exact hGePrev, by rw [hHiEq]; trivial⟩
-  | prevHi, mid :: next :: tail, hChain, hGePrev => by
-    unfold checkChainNd at hChain
-    cases hlo : mid.loNum with
-    | none => simp [hlo] at hChain
-    | some lo =>
-      cases hhi : mid.hiNum with
-      | none => simp [hlo, hhi] at hChain
-      | some hi =>
-        rw [hlo, hhi] at hChain
-        simp only [Bool.and_eq_true, decide_eq_true_eq] at hChain
-        rcases hChain with ⟨⟨⟨hLoPrev, _⟩, hMidCell⟩, hRestChain⟩
-        rcases le_or_gt (evalForm31 hm.mom (kappaFormNd kind)) ((hi : ℝ) / (qCell : ℝ)) with hLeHi | hGtHi
-        · exact checkCellNd_refutes hm htDen htGt hq hGe hMidCell
-            ⟨by rw [hlo, hLoPrev]; exact hGePrev, by rw [hhi]; exact hLeHi⟩
-        · exact checkChainNd_refutes hm htDen htGt hq hGe hi (next :: tail) hRestChain (le_of_lt hGtHi)
-
 theorem checkAllCellsNd_sound {kind : ProblemKind} {n : ℕ} {secondEig : ℝ}
     (hm : NormalFormMomentsNd kind n secondEig)
     {tNum tDen qCell : Int} {certs : List CellCertNd}
@@ -723,23 +691,20 @@ theorem checkAllCellsNd_sound {kind : ProblemKind} {n : ℕ} {secondEig : ℝ}
     secondEig < (tNum : ℝ) / (tDen : ℝ) := by
   by_contra hNotLt
   have hGe : ((tNum : ℝ) / (tDen : ℝ)) ≤ secondEig := not_lt.mp hNotLt
-  cases certs with
-  | nil => simp [checkAllCellsNd] at hValid
-  | cons first rest =>
-    unfold checkAllCellsNd at hValid
-    dsimp only at hValid
-    cases hlo0 : first.loNum with
-    | some _ => simp [hlo0] at hValid
-    | none =>
-      cases hhi0 : first.hiNum with
-      | none => simp [hlo0, hhi0] at hValid
-      | some hi0 =>
-        rw [hlo0, hhi0] at hValid
-        simp only [Bool.and_eq_true, decide_eq_true_eq] at hValid
-        rcases hValid with ⟨⟨⟨⟨_, htDen⟩, htGt⟩, hq⟩, hFirst, hChain⟩
-        rcases le_or_gt (evalForm31 hm.mom (kappaFormNd kind)) ((hi0 : ℝ) / (qCell : ℝ)) with hLe0 | hGt0
-        · exact checkCellNd_refutes hm htDen htGt hq hGe hFirst
-            ⟨by rw [hlo0]; trivial, by rw [hhi0]; exact hLe0⟩
-        · exact checkChainNd_refutes hm htDen htGt hq hGe hi0 rest hChain (le_of_lt hGt0)
+  simp only [checkAllCellsNd, checkCoverNd, Bool.and_eq_true, decide_eq_true_eq] at hValid
+  rcases hValid with ⟨⟨⟨⟨⟨_, htDen⟩, htGt⟩, hq⟩, hCov⟩, hAll⟩
+  have hqR : (0 : ℝ) < (qCell : ℝ) := by exact_mod_cast hq
+  obtain ⟨c, hcMem, hLo, hHi⟩ :=
+    TruthMines.IntervalChain.checkFullLineChain_cover_sound hqR
+      (evalForm31 hm.mom (kappaFormNd kind)) certs hCov
+  have hCell : checkCellNd kind (n : Int) tNum tDen qCell c = true :=
+    (List.all_eq_true.mp hAll) c hcMem
+  refine checkCellNd_refutes hm htDen htGt hq hGe hCell ⟨?_, ?_⟩
+  · cases h : c.loNum with
+    | none => trivial
+    | some lo => exact hLo lo h
+  · cases h : c.hiNum with
+    | none => trivial
+    | some hi => exact hHi hi h
 
 end TruthMines.BucklingPlateRatio

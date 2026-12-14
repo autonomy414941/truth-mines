@@ -1,4 +1,3 @@
-import TruthMines.Frontier
 import TruthMines.DegreeDiameterBounds.DiameterThreeCertificate
 import TruthMines.DegreeDiameterBounds.WitnessDeg19Diam3
 import TruthMines.DegreeDiameterBounds.WitnessDeg20Diam3
@@ -54,17 +53,14 @@ theorem degreeDiameterBound20_3_proved : DegreeDiameterBound20_3 :=
 /-- **Open Optimality Question for `N(19, 3)`**: Is `N(19, 3) ≤ 2,814`?
 With `degreeDiameterBound19_3_proved` (`N(19, 3) ≥ 2,814`) and the Bannai-Ito defect-2 upper bound
 `N(19, 3) ≤ 6,516` (1981), closing the interval `2,814 ≤ N(19, 3) ≤ 6,516` remains open. -/
-@[open_question, search_keys "degree-diameter problem N(19,3) <= 2814 Moore bound diameter 3"]
 def DegreeDiameterOptimality19_3 : Prop :=
   DegreeDiameterUpperBound 19 3 2814
 
 /-- **Open Optimality Question for `N(20, 3)`**: Is `N(20, 3) ≤ 2,909`?
 With `degreeDiameterBound20_3_proved` (`N(20, 3) ≥ 2,909`) and the Bannai-Ito defect-2 upper bound
 `N(20, 3) ≤ 7,619` (1981), closing the interval `2,909 ≤ N(20, 3) ≤ 7,619` remains open. -/
-@[open_question, search_keys "degree-diameter problem N(20,3) <= 2909 Moore bound diameter 3"]
 def DegreeDiameterOptimality20_3 : Prop :=
   DegreeDiameterUpperBound 20 3 2909
 
-#frontier
 
 end TruthMines.DegreeDiameterBounds

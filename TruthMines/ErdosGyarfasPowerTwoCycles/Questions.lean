@@ -1,4 +1,3 @@
-import TruthMines.Frontier
 import TruthMines.ErdosGyarfasPowerTwoCycles.DyadicSubdivisionDensity
 
 /-!
@@ -17,7 +16,6 @@ namespace TruthMines.ErdosGyarfasPowerTwoCycles
 /-- **The Erdős–Gyárfás Conjecture (1995, Erdős Problem #64)**:
 every nonempty finite simple graph `G` of minimum degree at least `3` contains a cycle whose
 length is a power of two (`2 ^ k` for some `k ≥ 2`). -/
-@[open_question, search_keys "Erdős–Gyárfás conjecture" "power of two" "Erdős Problem 64"]
 def ErdosGyarfasConjecture : Prop :=
   ∀ (n : ℕ) (_ : 0 < n) (G : SimpleGraph (Fin n)) [DecidableRel G.Adj],
     (∀ v : Fin n, 3 ≤ G.degree v) → HasPowerOfTwoCycle G

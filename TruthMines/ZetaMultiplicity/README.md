@@ -41,8 +41,12 @@ For odd $q>3$ and a faithful action of the larger group
 $\mathrm{PGL}_2(\mathbf F_q)$, the [odd projective case](#odd-projective-general-linear-groups)
 also reaches the largest irreducible degree $q+1$ whenever $q$ is
 one modulo four or a power of three. Both odd arguments use the full
-$\mathrm{PGL}_2$ action, including dilations by nonsquares. An odd
-$\mathrm{PSL}_2$ action alone falls outside their scope.
+$\mathrm{PGL}_2$ action, including dilations by nonsquares. For $\mathrm{PSL}_2$ alone,
+[the odd special linear case](#odd-projective-special-linear-groups)
+gives order $q-1$ for every odd $q\ge7$ and includes primitive fixed fields.
+In even characteristic [additional conjugacies](#field-automorphisms-and-permutations-of-factors)
+give the largest degrees of semilinear extensions and wreath products
+in the ranges below.
 
 ## Relation to the open problem
 
@@ -50,18 +54,22 @@ $\mathrm{PSL}_2$ action alone falls outside their scope.
 asks for infinitely many nontrivial zeros of order at least $m$ when a
 Galois group has an irreducible representation of degree $m$. In this
 even characteristic family $\mathrm{SL}_2=\mathrm{PSL}_2$ and $q+1$ is
-the largest irreducible degree. The Borel subgroup used in their
-Lemma 5.5 gives the threshold $q-1$. The argument below exploits
+the largest irreducible degree. In their paper, Lemma 5.4(3) embeds the Borel
+subgroup $\mathrm{AGL}_1(q)\le\mathrm{PSL}_2(\mathbf F_q)$ (and Lemma 5.5
+treats odd $q$, citing Browkin's degree $q-1$ bound for $\mathrm{AGL}_1(q)$),
+giving the threshold $q-1$. The argument below exploits
 the normalizer of the split torus as well. It requires neither
 Artin holomorphy on the critical line nor a zero location hypothesis.
 
 [Transport.lean](Transport.lean) passes to the field fixed by the given
 action. The ground field may vary, and the full automorphism group can
 be larger. [Continuation.lean](Continuation.lean) identifies the orders
-in the proof with those of the canonical meromorphic continuation of
-the ideal-counting series. The uniqueness theorem in
+in the proof with those of the canonical meromorphic continuation `zeta` of
+the ideal-counting series (used by `Split.density`, `Split.high_zeros`, and
+`Split.constituent_density`). For the critical-line frequency theorems
+(`Frequent`), the uniqueness theorem in
 [FormalConjectures.lean](../Core/NumberTheory/ExtendedRiemannHypothesis/FormalConjectures.lean)
-then transfers the conclusions to every continuation holomorphic off the pole.
+transfers the conclusions to every continuation satisfying `IsDedekindZeta`.
 
 More generally, [AllMultiplicities.lean](AllMultiplicities.lean) treats
 **every intermediate field** $M^H$ and every complex irreducible $V$
@@ -153,15 +161,21 @@ $m_H$ and use the field degrees to get the bound, as in
 ## Odd projective general linear groups
 
 Suppose now that $M$ has a faithful action of $\mathrm{PGL}_2(\mathbf F_q)$,
-where $q>3$ is odd. [ProjectiveZeros.lean](ProjectiveZeros.lean) gives
-the following lower proportions at **order at least $q+1$**.
+where $q>3$ is odd. [SquareOrders.lean](SquareOrders.lean) and
+[TernaryOrders.lean](TernaryOrders.lean) prove the ERH-free certified
+density bounds (`square_certificate` and `ternary_certificate`, which yield
+weighted lower proportions via `certified_le` in [Certified.lean](Certified.lean))
+at **order at least $q+1$**; [ProjectiveZeros.lean](ProjectiveZeros.lean)
+bundles each weighted proportion with the ERH-dependent critical-line
+`Frequent` conclusion (`projective_square` and `projective_ternary`):
 
-| Hypothesis | Weighted lower proportion |
+| Hypothesis | Weighted lower proportion (ERH-free) |
 | --- | --- |
 | $q\equiv1\pmod4$ | $1/q$ |
 | $q$ a power of three | $(q-3)/(q(q-1))$ |
 
-Both hypotheses give the separated count and short-interval mass stated
+Combined with ERH in [ProjectiveZeros.lean](ProjectiveZeros.lean), both
+hypotheses also give the separated count and short-interval mass stated
 above, now for $M$. The proof of `Odd.frequent_irreducible` treats
 every irreducible degree. The larger group matters here. For instance,
 the argument uses the conjugacy of all nonidentity translations in
@@ -229,6 +243,127 @@ $\dim V^L+(m-a)/(q-1)$. Finally, $|U|<|B|$ forces an irreducible
 with $a>b$. Parity implies $a\ge2$, and triviality on $U$ would imply
 triviality on $B$ by normal generation. The positive drop $m-a$ is
 therefore at least $q-1$, giving equality in the index bound.
+
+## Field automorphisms and permutations of factors
+
+Two further cases of [Conjecture 6.2 of Hu, Kaneko, Martin and
+Schildkraut](https://arxiv.org/pdf/2107.03269#page=8) come from
+conjugacies in the full automorphism group of the number field.
+Let $q$ be even and write $D_K(m)$ for the lower limit of
+$N_{K,\ge m}(X)/N_K(X)$, counting with multiplicity as above.
+[OrbitOrders.lean](OrbitOrders.lean) gives each bound together with
+both conclusions of `Frequent` at the same threshold.
+
+* **Field automorphisms.** Let $q=2^f$ with $f\ge3$ and $f=rd$
+  for positive integers $r,d$. Suppose $\mathrm{SL}_2(\mathbf F_q)$
+  acts faithfully on $M$. For every nonzero $a$, suppose the images
+  of $\operatorname{diag}(a,a^{-1})$ and its $2^r$-th power are
+  conjugate in $\operatorname{Aut}(M)$. Then `Split.field_orders` gives
+  $D_M(d(q+1))\ge (q+1)\varphi(q-1)/(2q(q-1))$.
+  This includes the extension by the order-$d$ group of field
+  automorphisms. For $q=8$ and $d=3$ the bound is $27/56$ at order 27.
+* **Permuted factors.** Suppose $\mathrm{SL}_2(\mathbf F_q)^n$ acts
+  faithfully on $M$ and the images of every tuple and each permutation
+  of that tuple are conjugate in $\operatorname{Aut}(M)$. This holds
+  for the full wreath product with $S_n$. If $2n+2\le q$,
+  `Wreath.permutation_orders` gives
+
+$$
+D_M(n!(q+1)^n)\ge
+\left(\frac{q+1}{2q(q-1)}\right)^n
+\prod_{j=0}^{n-1}(q-2-2j).
+$$
+
+For $q=8$ and $n=2$ the bound is $243/1568$ at order 162. Restricting
+to just one factor would give order nine.
+
+The degree comparisons for the named groups use ordinary character
+theory outside Lean. For the semilinear extension the largest degree
+is $d(q+1)$ by [White, Theorem A](https://www.math.kent.edu/~white/papers/autpsl2.pdf#page=2).
+For the wreath product an irreducible occurs in the induction of
+a constituent of its restriction to the direct power. This bounds
+the degree by $n!(q+1)^n$. Choose $n$ distinct characters among the
+[$(q-2)/2$ irreducibles of degree $q+1$](https://www.math.kent.edu/~white/papers/autpsl2.pdf#page=4).
+Their external tensor product has trivial stabilizer in $S_n$.
+Its induction has inner product one with itself by restriction and
+Frobenius reciprocity, so the bound is attained.
+
+The proofs use linear characters of the upper triangular group $B$
+inflated from its diagonal quotient. At a given zero let $w_\chi$ be
+the nonnegative integer coefficient of such a character in the
+restricted Heilbronn character and $m$ the order upstairs.
+[PrincipalBound.lean](PrincipalBound.lean) proves
+$2m\ge(q+1)\sum_{\chi\ne1}w_\chi$.
+[Slices.lean](Slices.lean) preserves positivity when taking a coefficient
+in one factor, so the inequality iterates with constants $2^n$ and
+$(q+1)^n$. In the first case each faithful character has $2d$ different
+powers with exponents $\pm2^{rj}$, $0\le j<d$, of equal weight.
+In the second case the signed permutations of a tuple with all
+coordinates nontrivial and distinct up to inversion have $2^nn!$
+different images of equal weight. An orbit of positive weight forces
+the stated order.
+
+[CharacterMass.lean](CharacterMass.lean) counts the selected characters.
+Summing over a subgroup gives a fixed-field order by orthogonality.
+Subtraction on the subgroup lattice isolates generators of each cyclic
+subgroup. Both selections are closed under changing generators, so each
+selected character contributes $[M:\mathbf Q]/|B|$ on average, with
+$|B|^n$ in the product case.
+
+## Odd projective special linear groups
+
+Let $G=\mathrm{PSL}_2(\mathbf F_q)$ for odd $q$ act faithfully on $M$,
+and put $K=M^G$. Write $U,B,T,D$ for the projective translation,
+Borel, split torus and split torus normalizer subgroups of $G$.
+[ProjectiveSpecialOrders.lean](ProjectiveSpecialOrders.lean) proves
+the following bounds and `Frequent` in each case.
+
+| Theorem | Field | Hypotheses | Order at least | Weighted lower proportion |
+| --- | --- | --- | --- | --- |
+| `Odd.regular_orders` | $M$ | $q\ge7$ | $q-1$ | $(q-5)/(4q)$ |
+| `Odd.dihedral_fixed_orders` | $M^D$ | $q\equiv7\bmod 8$ | $2$ | $(q-1)/(2q)$ |
+| `Odd.tetrahedral_orders` | $M^H$ for a constructed tetrahedral $H$ of order 12 | $q\equiv1\bmod 12$ | $\lfloor q/12\rfloor$ | $(q-3)/(2q)$ |
+
+The first result reaches the irreducible degree $q-1$ for every odd
+$q\ge7$. The affine subgroup with square dilations in
+[Hu et al., Lemmas 5.4 and 5.5](https://arxiv.org/pdf/2107.03269#page=7)
+has degree $(q-1)/2$ on the orbit of a nontrivial translation character.
+The larger degrees $q$ and $q+1$ remain outside this result for
+$\mathrm{PSL}_2$ alone. The bound improves to $1-2/q$ when
+$q\equiv1\bmod 4$ by `Odd.regular_certificate` and `certified_le`.
+
+For both fixed fields Lean also proves that an irreducible constituent
+of the coset representation occurs at least as many times as the order
+threshold. For $D$ and $q\ge23$, the extension over $K$ has no proper
+intermediate field and is nonnormal. The tetrahedral construction has
+these properties for prime $q\equiv13\bmod 24$ with $q\bmod 5\in\{2,3\}$.
+For example $q=157$ gives order at least 13 on a lower proportion
+$77/157$. These are primitive cases singled out after
+[Conjecture 6.1](https://arxiv.org/pdf/2107.03269#page=8) whenever the
+threshold is at least two. For $q=13$ the tetrahedral bound gives only
+one. The normal closure in the primitive cases is $M$ since $G$ is
+simple and the stabilizer is proper. This last identification is the
+usual Galois correspondence.
+
+Write $m,m_J$ for the orders in $M,M^J$. For $q\equiv7\bmod 8$,
+[FourDivides.lean](FourDivides.lean) proves
+$4\mid 2m_D-m_U-m_B$ by comparing a four group and the dihedral
+group. A positive difference forces $m_D\ge2$.
+For $q\equiv3\bmod 4$ one uses $w=m_D$ or $m_T-m_D$ according to
+the residue modulo eight. Positivity of $2w-m_U-3m_B$ forces
+$m_T-m_B\ge2$, hence $m\ge q-1$ by the affine identity.
+
+For $q\equiv1\bmod4$, let $C$ have index two in $T$, put $t=|T|$
+and $e=m_{UC}-m_{UT}\ge0$. Comparing the two dihedral subgroups
+and the two affine subgroups gives $2t\mid m-m_U-te$ in
+[RefinedOrders.lean](RefinedOrders.lean). The trivial stabilizer and
+the tetrahedral stabilizer use this same congruence. For the latter,
+the seven cyclic subgroups partitioning its nonidentity elements give
+$m\le12m_H+7m_U$. Summing the resulting pointwise bound yields the
+last row. The same calculation with invariant dimensions gives the
+constituent lower bound. [Maximal.lean](Maximal.lean) and
+[TetrahedralMaximal.lean](TetrahedralMaximal.lean) prove maximality
+in the indicated ranges.
 
 ## Distinct zeros at the mean spacing
 

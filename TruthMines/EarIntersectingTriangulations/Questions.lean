@@ -1,4 +1,3 @@
-import TruthMines.Frontier
 import TruthMines.EarIntersectingTriangulations.Main
 
 /-!
@@ -26,7 +25,6 @@ Leader & Tan, `arXiv:2610.39116v1`): for every convex `sides`-gon (`sides ≥ 4`
 ear-intersecting family `fam` of triangulations, `fam.card ≤ polyTriangCount (sides - 1)`, with
 equality if and only if `fam` is a full ear-star `earStar sides ear` for some ear chord
 `ear ∈ allEars sides hsides`. -/
-@[open_question, search_keys "2610.39116" "Kalai" "Meagher" "Leader" "Tan" "triangulations" "ear-intersecting" "Erdos-Ko-Rado"]
 def KalaiMeagherEarIntersectingConjecture : Prop :=
   ∀ (sides : ℕ) (hsides : 4 ≤ sides) (fam : Finset (Triangulation sides)),
     IsEarIntersecting hsides fam →

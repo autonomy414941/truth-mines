@@ -14,6 +14,10 @@ left-translation automorphism invariance, and establishes a Cayley girth bridge 
 * **Non-backtracking half-girth bridge (`le_egirth_of_nbWords_nodup`)**: If all non-backtracking
   words of length at most `d` over a symmetric generating list `S` have pairwise distinct group
   products, then `(2 * d + 1 : ℕ∞) ≤ (cayleyGraph S h_one h_symm).egirth`.
+* **Bipartite even-girth half-word bridge (`le_egirth_even_of_bipartite_nbWords_nodup`)**: If
+  right-multiplication by every `s ∈ S` flips a boolean vertex parity `par` and all
+  non-backtracking words of length at most `d` over `S` have pairwise distinct group products,
+  then `(2 * d + 2 : ℕ∞) ≤ (cayleyGraph S h_one h_symm).egirth`.
 * **Exact girth witness (`egirth_eq_and_girth_eq_of_cycleSteps`)**: Combining the lower bound
   `(2 * d + 1 : ℕ∞) ≤ Γ.egirth` with an explicit closed step list of length `g ≥ 3` whose edges
   and tail support are duplicate-free certifies both `Γ.egirth = g` and `Γ.girth = g`.
@@ -499,6 +503,54 @@ theorem egirth_eq_and_girth_eq_of_cycleSteps {G : Type*} [Group G]
   have heg : (cayleyGraph S h_one h_symm).egirth = (g : ℕ∞) := le_antisymm hge hle
   refine ⟨heg, ?_⟩
   simp [SimpleGraph.girth, heg]
+
+
+/-- Along any walk in a symmetric Cayley graph whose generators flip a boolean vertex parity `par`,
+the endpoint parities match iff the walk has even length. -/
+theorem walk_even_of_bipartite {G : Type*} [Group G] {S : List G} {h_one : (1 : G) ∉ S}
+    {h_symm : ∀ s ∈ S, s⁻¹ ∈ S} (par : G → Bool)
+    (h_step : ∀ (u : G), ∀ s ∈ S, par (u * s) = !par u) {u v : G}
+    (p : (cayleyGraph S h_one h_symm).Walk u v) :
+    (if p.length % 2 = 0 then par u else !par u) = par v := by
+  induction p with
+  | nil => simp
+  | @cons u x _ h q ih =>
+      have hx : par x = !par u := by
+        have hmul : u * (u⁻¹ * x) = x := mul_inv_cancel_left u x
+        rw [← hmul]
+        exact h_step u (u⁻¹ * x) h
+      rw [← ih, hx, SimpleGraph.Walk.length_cons]
+      by_cases he : q.length % 2 = 0
+      · have ho : (q.length + 1) % 2 ≠ 0 := by omega
+        simp [he, ho]
+      · have ho : (q.length + 1) % 2 = 0 := by omega
+        simp [he, ho]
+
+/-- **Bipartite even-girth non-backtracking bridge theorem**: If `cayleyGraph S` admits a boolean
+bipartition `par` flipped by right-multiplication by every `s ∈ S`, and all non-backtracking words
+of length at most `d` over `S` map under `enc ∘ List.prod` to duplicate-free `ℕ` codes, then
+`cayleyGraph S` has extended girth at least `2 * d + 2`. -/
+theorem le_egirth_even_of_bipartite_nbWords_nodup {G : Type*} [Group G] [DecidableEq G]
+    (S : List G) (h_one : (1 : G) ∉ S) (h_symm : ∀ s ∈ S, s⁻¹ ∈ S)
+    (par : G → Bool) (h_step : ∀ (u : G), ∀ s ∈ S, par (u * s) = !par u)
+    (enc : G → ℕ) (d : ℕ)
+    (h_nodup : ((nbWordsUpTo S d).map (fun L => enc L.prod)).Nodup) :
+    ((2 * d + 2 : ℕ) : ℕ∞) ≤ (cayleyGraph S h_one h_symm).egirth := by
+  have hodd : ((2 * d + 1 : ℕ) : ℕ∞) ≤ (cayleyGraph S h_one h_symm).egirth :=
+    le_egirth_of_nbWords_nodup S h_one h_symm enc d h_nodup
+  rw [SimpleGraph.le_egirth] at hodd ⊢
+  intro a w hw
+  by_contra! hlt
+  have hlt_nat : w.length < 2 * d + 2 := ENat.natCast_lt_natCast.mp hlt
+  have hnot_odd : ¬ (w.length : ℕ∞) < ((2 * d + 1 : ℕ) : ℕ∞) := not_lt.mpr (hodd a w hw)
+  have hge_nat : 2 * d + 1 ≤ w.length :=
+    not_lt.mp fun h => hnot_odd (ENat.natCast_lt_natCast.mpr h)
+  have hev_eq := walk_even_of_bipartite par h_step w
+  have hev : w.length % 2 = 0 := by
+    by_contra hne
+    simp only [hne, ↓reduceIte] at hev_eq
+    cases par a <;> simp at hev_eq
+  omega
 
 end GirthCert
 

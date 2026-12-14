@@ -43,17 +43,17 @@ lemma charge_le (hB : 0 < B) (hq : 1 < q) (i : ℕ) :
   exact dilation_ge hq i
   decide
 
-private lemma geo (hB : 0 < B) (hq : 1 < q) (i : ℕ) :
+private lemma geo (hB : 0 < B) (hq : 1 ≤ q) (i : ℕ) :
     (∑ j ∈ Finset.range (i+1), (radius B j)^q) ≤ 2*(radius B i)^q := by
   have ha : 2 ≤ (2:ℝ)^q := (Real.rpow_one 2).symm.le.trans
-    (Real.rpow_le_rpow_of_exponent_le (by norm_num) hq.le)
+    (Real.rpow_le_rpow_of_exponent_le (by norm_num) hq)
   simp_rw [radius_power hB]
   rw [← Finset.mul_sum,mul_left_comm 2]
   apply mul_le_mul_of_nonneg_left _ (by positivity)
   rw [geom_sum_eq (by linarith : (2:ℝ)^q ≠ 1),div_le_iff₀ (by linarith),pow_succ]
   nlinarith [mul_nonneg (pow_nonneg (by positivity : 0 ≤ (2:ℝ)^q) i) (sub_nonneg.mpr ha)]
 
-lemma charge_pointwise (hB : 0 < B) (hq : 1 < q) (x : Space d) (N : ℕ) :
+lemma charge_pointwise (hB : 0 < B) (hq : 1 ≤ q) (x : Space d) (N : ℕ) :
     (∑ i ∈ Finset.range N, charge q B i x) ≤ 2 * ‖x‖^q := by
   induction N with
   | zero => simp only [Finset.range_zero,Finset.sum_empty]; positivity
@@ -75,7 +75,7 @@ theorem moment_total (hB : 0 < B) (hq : 1 < q)
   refine (Finset.sum_le_sum fun i _ => charge_le hB hq i).trans ?_
   rw [← integral_finsetSum _ (fun i _ => charge_int μ q B i)]
   refine (integral_mono (integrable_finsetSum _ fun i _ => charge_int μ q B i)
-    (hi.const_mul 2) (fun x => charge_pointwise hB hq x N)).trans ?_
+    (hi.const_mul 2) (fun x => charge_pointwise hB hq.le x N)).trans ?_
   rw [integral_const_mul]
   exact mul_le_mul_of_nonneg_left hm (by norm_num)
 

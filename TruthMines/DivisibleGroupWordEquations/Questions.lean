@@ -1,4 +1,3 @@
-import TruthMines.Frontier
 import TruthMines.DivisibleGroupWordEquations.Basic
 
 /-! # Universal word equations in uniquely divisible groups -/
@@ -10,8 +9,6 @@ exactly when `w(X, A) = B` has a unique solution in every uniquely divisible gro
 when it always has a solution there, exactly when it always has a solution in uniquely
 divisible metabelian groups, exactly when one radical expression solves it, and exactly when
 it is solvable in the free uniquely divisible group on `A` and `B`. -/
-@[open_question, search_keys "Hillar Levine Rhea" "totally decomposable" "uniquely divisible group"
-  "equations solvable by radicals"]
 def HillarLevineRheaConjecture : Prop :=
   ∀ w : Word,
     [IsTotallyDecomposable w,
@@ -28,7 +25,6 @@ theorem hillarLevineRheaConjecture_proved : HillarLevineRheaConjecture :=
 
 /-- Every word that is not totally decomposable already fails to be universal in some
 uniquely divisible metabelian group. -/
-@[open_question, search_keys "Hillar Levine Rhea" "metabelian" "uniquely divisible group"]
 def NonDecomposableMetabelianObstruction : Prop :=
   ∀ w : Word, ¬ IsTotallyDecomposable w →
     ∃ (G : Type) (_ : Group G), IsUniquelyDivisible G ∧ derivedSeries G 2 = ⊥ ∧

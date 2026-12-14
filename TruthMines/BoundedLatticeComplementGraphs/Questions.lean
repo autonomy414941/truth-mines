@@ -1,4 +1,3 @@
-import TruthMines.Frontier
 import TruthMines.BoundedLatticeComplementGraphs.Main
 
 /-!
@@ -40,7 +39,6 @@ question in the Conclusion of Kuperman and Sánchez Terraf (`arXiv:2511.05721`):
 connected simple graph `graph : SimpleGraph V` (`V : Type`) occurs as a non-extremal connected
 component of `complementGraph L` for a complete bounded lattice `L` (finite whenever `Finite V`),
 and in particular `pentagonGraph` (`C_5`) occurs in a finite complete bounded lattice. -/
-@[open_question, search_keys "2511.05721" "Kuperman" "Sanchez Terraf" "bounded lattice" "complement graph"]
 def BoundedLatticeComplementComponentClassification : Prop :=
   (∀ (V : Type) (graph : SimpleGraph V) [Nonempty V],
     graph.Connected →
@@ -63,7 +61,6 @@ bounded lattice `L : Type`, if `(nonExtremalComplementGraph L)ᶜ` is triangle-f
 the comparability graph of `<` on `L \ {⊥, ⊤}`, and consequently no bounded lattice has
 `nonExtremalComplementGraph L ≃g (oddCycleGraph halfLen)ᶜ` for any `halfLen ≥ 2` (including
 `pentagonGraph` at `halfLen = 2`). -/
-@[open_question, search_keys "2511.05721" "Kuperman" "Sanchez Terraf" "bounded lattice" "complement graph"]
 def BoundedLatticeTriangleFreeComplementObstruction : Prop :=
   ∀ (L : Type) [Lattice L] [BoundedOrder L],
     (IsTriangleFree (nonExtremalComplementGraph L)ᶜ →

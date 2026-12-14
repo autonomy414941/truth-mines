@@ -1,4 +1,3 @@
-import TruthMines.Frontier
 import TruthMines.YauMinimalHypersurfaceEigenvalue.QuarticFKMInfiniteFamilySpectrum
 
 /-!
@@ -69,7 +68,6 @@ For every dimension `m ≥ 2` and every general (variable-`|A|`) closed connecte
 hypersurface `Σ^m ⊂ S^{m+1}` (`S : EmbeddedMinimalSphereHypersurface m`), every nonconstant `C²`
 eigenfunction `f` on `Σ^m` (`Δ_Σ f + λ f = 0` on `Σ^m` with `λ > 0`) satisfies `(m : ℝ) ≤ λ`
 (so that together with `takahashi_coordinate_eigenvalue_identity`, `λ₁(Σ^m) = m`). -/
-@[open_question, search_keys "Yau first eigenvalue conjecture" "embedded minimal hypersurface unit sphere" "Ferus Karcher Munzner isoparametric spectrum" "Solomon second eigenvalue 2n" "Ge Open Problem 2 isoparametric"]
 def YauMinimalHypersurfaceFirstEigenvalueConjecture : Prop :=
   ∀ (m : ℕ) (S : EmbeddedMinimalSphereHypersurface m)
     (f : TwiceDiffAmbientFunction (m + 2)) (lam : ℝ),

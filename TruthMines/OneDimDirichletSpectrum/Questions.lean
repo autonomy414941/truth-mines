@@ -2,7 +2,6 @@
 Copyright (c) 2026 Truth Mines. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
-import TruthMines.Frontier
 import TruthMines.OneDimDirichletSpectrum.RayRealization
 
 /-!
@@ -30,7 +29,6 @@ of the Ray in the One-Dimensional Dirichlet Spectrum**
    spectrum `𝒟 = { d(α) ∈ ℝ | α ∈ ℝ \ ℚ }`;
 2. The ray-origin defining set `{ R : ℝ | [R, +∞) ⊆ 𝒟 }` is nonempty (so `sInf` is non-vacuous);
 3. Consequently, the ray-origin constant `μ = dirichletRayOrigin` satisfies `6011 / 1000 ≤ μ`. -/
-@[open_question, search_keys "one-dimensional Dirichlet spectrum" "origin of the ray" "Lavrov 2610.03787" "6.011"]
 def OneDimDirichletSpectrumGapAndRayOrigin6011 : Prop :=
   dirichletSpectrum ∩ Set.Ioo (6008 / 1000 : ℝ) (6011 / 1000 : ℝ) = ∅ ∧
     { R : ℝ | Set.Ici R ⊆ dirichletSpectrum }.Nonempty ∧
@@ -49,7 +47,6 @@ theorem oneDimDirichletSpectrumGapAndRayOrigin6011_proved :
 Does there exist a nonempty open interval `(a, b)` with `7 ≤ a < b` disjoint from the
 one-dimensional Dirichlet spectrum `𝒟` (equivalently pushing the ray-origin constant `μ` strictly
 above `7`, toward Lavrov's upper bound `(448875 + 1611 √67773) / 46982 ≈ 18.4809...`)? -/
-@[open_question, search_keys "one-dimensional Dirichlet spectrum" "origin of the ray" "Lavrov 2610.03787" "gaps above 7"]
 def OneDimDirichletSpectrumGapAboveSevenQuestion : Prop :=
   ∃ a b : ℝ, 7 ≤ a ∧ a < b ∧ dirichletSpectrum ∩ Set.Ioo a b = ∅
 

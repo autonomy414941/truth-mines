@@ -1,4 +1,3 @@
-import TruthMines.Frontier
 import TruthMines.OddNearMdsPglCodes.MainTheorems
 
 /-!
@@ -34,7 +33,6 @@ open _root_.OddNearMdsPglCodes
 `F` invariant under a monomial `PGL(2, F)`-action inducing the natural Möbius action: `|F| = 9` and
 the code is diagonally rescaling-equivalent to `canonicalCode9 F`, and conversely
 `canonicalCode9 F` realizes this property whenever `|F| = 9`. -/
-@[open_question, search_keys "2611.39596" "Baek" "Kim" "near-MDS" "PGL(2,q)"]
 def OddPglMonomialNearMdsDim6Classification : Prop :=
   (∀ (F : Type) [Field F] [Fintype F],
     Odd (Fintype.card F) →
@@ -60,7 +58,6 @@ theorem oddPglMonomialNearMdsDim6Classification_proved :
 /-- Non-existence of nontrivial `4`-designs across all weight shells of every `6`-dimensional
 near-MDS code on `PG(1, F)` over an odd finite field `F` invariant under a monomial
 `PGL(2, F)`-action inducing the natural Möbius action, and across all weight shells of its dual. -/
-@[open_question, search_keys "2611.39596" "Baek" "Kim" "near-MDS" "PGL(2,q)"]
 def OddPglMonomialNearMdsDim6No4Design : Prop :=
   ∀ (F : Type) [Field F] [Fintype F],
     Odd (Fintype.card F) →
@@ -101,7 +98,6 @@ def IsChar2MooreExponentTriple (height exp : ℕ) : Prop :=
 /-- Problem 1(1) of Baek and Kim (`arXiv:2611.39596`, `prob:classify(1)`): for every `height ≥ 5`
 and `2 ≤ exp ≤ height - 2`, if `{0, 1, exp}` is a Moore exponent set for `q = 2` and `n = height`,
 then `{0, 1, exp}` is an arithmetic progression modulo `height`. -/
-@[open_question, search_keys "2611.39596" "Baek" "Kim" "near-MDS" "PGL(2,q)" "Moore exponent set"]
 def Char2MooreExponentTripleArithmeticProgression : Prop :=
   ∀ (height exp : ℕ),
     5 ≤ height →

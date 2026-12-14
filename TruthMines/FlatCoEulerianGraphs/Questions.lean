@@ -1,4 +1,3 @@
-import TruthMines.Frontier
 import TruthMines.FlatCoEulerianGraphs.MainTheorems
 
 /-!
@@ -39,8 +38,6 @@ open _root_.FlatCoEulerianGraphs
 
 /-- No connected flat co-Eulerian graph on `Fin n` with odd `3 ≤ n < 29` exists (advancing
 Conjecture 4.7 of Majid `arXiv:2611.39915v1` from `n < 17` to `n < 29`). -/
-@[open_question, search_keys "2611.39915" "Quantum Riemannian geometries on graphs over"
-  "flat co-Eulerian graph odd order"]
 def NoOddOrderFlatCoEulerianLtTwentyNine : Prop :=
   ∀ (n : ℕ) (G : SimpleGraph (Fin n)) [DecidableRel G.Adj],
     Odd n → 3 ≤ n → n < 29 → G.Connected → ¬ IsFlatCoEulerian G
@@ -56,8 +53,6 @@ theorem noOddOrderFlatCoEulerianLt29_proved : NoOddOrderFlatCoEulerianLtTwentyNi
 
 /-- Every connected odd-order `r`-regular flat co-Eulerian graph on `Fin n` (`n ≥ 3`) satisfies
 `r + 2 ≤ rank(A)` and `2 * r + 5 ≤ n`. -/
-@[open_question, search_keys "2611.39915" "Quantum Riemannian geometries on graphs over"
-  "flat co-Eulerian graph odd order"]
 def OddOrderFlatCoEulerianRankBound : Prop :=
   ∀ (n r : ℕ) (G : SimpleGraph (Fin n)) [DecidableRel G.Adj],
     Odd n → 3 ≤ n → G.Connected → IsFlatCoEulerian G → G.IsRegularOfDegree r →
@@ -73,8 +68,6 @@ theorem oddOrderFlatCoEulerianRankBound_proved : OddOrderFlatCoEulerianRankBound
 
 /-- Universal Two-Block Even-Order Theorem: if a connected Eulerian flat co-Eulerian graph on
 `Fin n` has a vertex with exactly two canonical local blocks, then `n` is even. -/
-@[open_question, search_keys "2611.39915" "Quantum Riemannian geometries on graphs over"
-  "flat co-Eulerian graph odd order"]
 def TwoBlockFlatCoEulerianEvenOrder : Prop :=
   ∀ (n : ℕ) (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (x : Fin n),
     G.Connected → IsFlatCoEulerian G → IsEulerian G → localBlockCount G x = 2 → Even n
@@ -87,8 +80,6 @@ theorem twoBlockFlatCoEulerianEvenOrder_proved : TwoBlockFlatCoEulerianEvenOrder
 
 /-- Every connected odd-order `r`-regular flat co-Eulerian graph on `Fin n` (`n ≥ 3`) that is
 locally triangle-free at some vertex satisfies `4 * r - 3 ≤ n` and `29 ≤ n`. -/
-@[open_question, search_keys "2611.39915" "Quantum Riemannian geometries on graphs over"
-  "flat co-Eulerian graph odd order"]
 def TriangleFreeOddOrderFlatCoEulerianBound : Prop :=
   ∀ (n r : ℕ) (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (x : Fin n),
     Odd n → 3 ≤ n → G.Connected → IsFlatCoEulerian G → G.IsRegularOfDegree r →
@@ -109,8 +100,6 @@ theorem triangleFreeOddOrderFlatCoEulerianBound_proved :
 /-- Conjecture 4.7 of Shahn Majid (*Quantum Riemannian geometries on graphs over `𝔽₂`*,
 `arXiv:2611.39915v1`): no connected flat co-Eulerian graph of odd order `n ≥ 3` exists.
 Open for odd `n ≥ 29`. -/
-@[open_question, search_keys "2611.39915" "Quantum Riemannian geometries on graphs over"
-  "flat co-Eulerian graph odd order"]
 def OddOrderFlatCoEulerianConjecture : Prop :=
   ∀ (n : ℕ) (G : SimpleGraph (Fin n)) [DecidableRel G.Adj],
     Odd n → 3 ≤ n → G.Connected → ¬ IsFlatCoEulerian G
@@ -118,8 +107,6 @@ def OddOrderFlatCoEulerianConjecture : Prop :=
 /-- Smallest remaining open degree (`r = 8`) for Conjecture 4.7 of `arXiv:2611.39915v1`:
 no connected `8`-regular flat co-Eulerian graph of odd order `n ≥ 3` exists.
 Open for odd `n ≥ 29`. -/
-@[open_question, search_keys "2611.39915" "Quantum Riemannian geometries on graphs over"
-  "flat co-Eulerian graph odd order"]
 def OddOrderEightRegularFlatCoEulerian : Prop :=
   ∀ (n : ℕ) (G : SimpleGraph (Fin n)) [DecidableRel G.Adj],
     Odd n → 3 ≤ n → G.Connected → G.IsRegularOfDegree 8 → ¬ IsFlatCoEulerian G

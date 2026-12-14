@@ -1,4 +1,3 @@
-import TruthMines.Frontier
 import TruthMines.HigherDerivativeSendovCodimensionTwo.ChiralEvenDisproof
 
 /-!
@@ -48,7 +47,6 @@ a degree-`(2 m + 1)` unit-disk polynomial `p` with root `a` attains `2 * m / (m 
 only if `‖a‖ = 1` and `p = C p.leadingCoeff * sendovOddExtremalPoly m a`, and every extremal pair
 `(p, a)` has collapsed `(2 m - 1)`-st derivative `C c * (X - C ζ₀) ^ ((2 * m + 1) - (2 * m - 1))`
 (`c ≠ 0`). -/
-@[open_question, search_keys "Sendov 2002" "Serdica 299" "codimension two Sendov" "odd degree" "Sendov Conjecture 4"]
 def SendovOddCodimensionTwoConjecture : Prop :=
   (∀ m : ℕ, 1 ≤ m →
     sendovNormalizedRadius (2 * m + 1) (2 * m - 1) = (2 * (m : ℝ)) / ((m : ℝ) + 1)) ∧
@@ -69,7 +67,6 @@ theorem sendovOddCodimensionTwoConjecture_proved : SendovOddCodimensionTwoConjec
 /-- **Sendov's 2002 Even-Degree Codimension-2 Conjecture** (*Serdica Math. J.* **28** (2002), p. 299):
 for every even degree `n = 2 m + 2 ≥ 6` (`m ≥ 2`), Sendov conjectured that
 `sendovNormalizedRadius n (n - 2) = 1 + √(((n - 2)(n - 4)) / (n(n + 2)))`. -/
-@[open_question, search_keys "Sendov 2002" "Serdica 299" "even degree codimension two" "Uluchev 2003" "chiral counterexample"]
 def SendovEvenCodimensionTwoConjecture : Prop :=
   ∀ m : ℕ, 2 ≤ m →
     let n : ℕ := 2 * m + 2
@@ -115,7 +112,6 @@ theorem sendovEvenCodimensionTwoConjecture_disproved : ¬ SendovEvenCodimensionT
 for every `m ≥ 2` (`n = 2 m + 2 ≥ 6`), does the chiral three-point unit-circle bound
 `2 * √(m / (m + 2)) = √(4 * (n - 2) / (n + 2))` equal `sendovNormalizedRadius (2 * m + 2) (2 * m)`
 (generalizing Ismoilov–Li–Rakhimov–Tan Theorem B at `m = 1, n = 4` to all even degrees)? -/
-@[open_question, search_keys "chiral even Sendov" "codimension two exactness" "2611.23039" "higher derivative Sendov"]
 def ChiralEvenCodimensionTwoExactnessConjecture : Prop :=
   ∀ m : ℕ, 2 ≤ m →
     sendovNormalizedRadius (2 * m + 2) (2 * m) = 2 * Real.sqrt ((m : ℝ) / ((m : ℝ) + 2))

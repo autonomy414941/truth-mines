@@ -41,7 +41,7 @@ u=\min\left(\frac{t}{m+p},\frac{q-t}{q-p}\right)
 \quad(0<t<q,\ t\ne s).
 $$
 
-The exponents in Lean are [`Scaling.point` and `Scaling.power`](../MomentSlicing/Homogeneity.lean). The costs are [`Scaling.weakCost` and `Scaling.momentCost`](../MomentSlicing/PowerLaws.lean). The strong estimate excludes $s$. In particular $p<s$, and [`same_order`](Comparison.lean) has $u=2p/(2p+d)$ at $t=p$.
+The exponents in Lean are [`Scaling.point` and `Scaling.power`](../MomentSlicing/Homogeneity.lean). The costs are [`Scaling.weakCost` and `Scaling.momentCost`](../MomentSlicing/PowerLaws.lean). The strong estimate here excludes $s$. [FourierCritical](../FourierCritical) gives matching upper and lower bounds for the strong cost at $s$, with sharp logarithmic factors. In particular $p<s$, and [`same_order`](Comparison.lean) has $u=2p/(2p+d)$ at $t=p$.
 
 [`sharp_examples`](Sharpness.lean) gives unit-ball pairs for every $p>0$ and every $0<D\le1$ with $d_p\le D$ and, for all couplings,
 

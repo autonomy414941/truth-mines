@@ -1,4 +1,3 @@
-import TruthMines.Frontier
 import TruthMines.CyclicShiftRearrangement.LowDimensions
 import TruthMines.CyclicShiftRearrangement.Counterexample
 
@@ -94,7 +93,6 @@ counterexample. Attributes `n = 4, 5` existence to Chien–Kirkland–Li–Nakaz
 and 5.3) and the numerical `n = 6` failure observation to Marionnet (2026, Remark 4.1); Gau's
 greatest-range theorem and higher-order numerical-radius minimizer classifications are separate.
 Settled by `cyclic_shift_least_numerical_range_rearrangement`. -/
-@[open_question, search_keys "numerical range" "weighted cyclic shift" "rearrangement" "Chien Kirkland Li Nakazato" "Toeplitz Hausdorff" "dihedral stabilizer" "Fourier perturbation"]
 def CyclicShiftLeastNumericalRangeRearrangement : Prop :=
   CyclicShiftLeastNumericalRangeRearrangementStatement
 

@@ -1,4 +1,3 @@
-import TruthMines.Frontier
 import TruthMines.ChowdhuryBinaryFormDuality.FrobeniusSlackAndThresholdExcess
 import TruthMines.ChowdhuryBinaryFormDuality.HigherDimDualDegreeOneRigidity
 import TruthMines.ChowdhuryBinaryFormDuality.SubArcTransferAndGeneralRigidity
@@ -29,7 +28,6 @@ open Finset Matrix TruthMines.ArcMatrix TruthMines.ChowdhuryArcMatrixRankSeparat
 
 /-- Characteristic-free local GRS binary-form duality for the left kernel of Chowdhury's lifted
 arc matrix `M_v^{↑e}` across all fields, ambient dimensions, lift degrees, and dual degrees. -/
-@[open_question, search_keys "Chowdhury inclusion matrix" "MDS conjecture" "generalized Reed-Solomon duality" "quotient binary form"]
 def CharacteristicFreeLocalBinaryFormDuality : Prop :=
   ∀ (F : Type) [Field F] (m b e d : ℕ), m = b + e + 1 + d →
     ∀ (v : Matrix (Fin m) (Fin (b + 1)) F), IsArc v →
@@ -60,7 +58,6 @@ range (`b ≥ 3` and `(e + 1)(p - 2) ≥ 2`, *arXiv:2610.03740v2*, Theorem 4.4):
 3. At zero excess (`e = 0`, `m = b + 2`) in characteristic `3` (`[CharP F 3]`, `b ≥ 3`, where Fan's
    quantity `(0 + 1)(3 - 2) = 1 < 2` fails by `1`), the left kernel of `chowdhury v 0` is the exact
    `1`-dimensional subspace of constant vectors `C ↦ κ`. -/
-@[open_question, search_keys "Chowdhury arc matrix" "Cayley-Bacharach conic" "planar arc" "characteristic two dichotomy"]
 def ProjectivePlaneDualDegreeOneConicCriterion : Prop :=
   (∀ (F : Type) [Field F], (2 : F) ≠ 0 →
     ∀ (m e : ℕ), m = e + 4 →
@@ -88,7 +85,6 @@ theorem projectivePlaneDualDegreeOneConicCriterion_proved :
 characteristic) together with characteristic-free functorial sub-arc deletion and projective
 point-contraction left-kernel transfers (`subArc_leftKernel_transfer` and
 `contracted_leftKernel_transfer`) over every field `F`. -/
-@[open_question, search_keys "Chowdhury arc matrix" "Gale complement minor" "sub-arc left-kernel transfer" "projective quotient transfer"]
 def UniversalGaleComplementKernelAndFunctorialTransfers : Prop :=
   (∀ (F : Type) [Field F] (b : ℕ), 1 ≤ b →
     ∀ (v : Matrix (Fin (2 * b + 1)) (Fin (b + 1)) F), IsArc v →
@@ -128,7 +124,6 @@ rational curve (`IsNormalRationalSubarc v`).
 (The base case `k = 5`, i.e. `H_4^*(5)` on `8`-arcs in `PG(4, F)`, is settled in
 `TruthMines.ArcMatrixKernelRigidity.h4star5_char_three_iff`; the reverse implication for normal rational subarcs is proved for
 all `k ≥ 5` in `charThree_firstOpen_level_nrc_rank_deficient`.) -/
-@[open_question, search_keys "MDS conjecture characteristic three" "Chowdhury matrix rank deficiency" "normal rational curve rigidity" "zero Frobenius slack"]
 def CharThreeZeroSlackNormalRationalRigidityConjecture : Prop :=
   ∀ (F : Type) [Field F] [CharP F 3] (k : ℕ), 6 ≤ k →
     ∀ (v : Matrix (Fin (3 * k - 7)) (Fin ((k - 1) + 1)) F), IsArc v →

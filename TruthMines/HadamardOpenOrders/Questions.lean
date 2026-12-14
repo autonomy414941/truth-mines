@@ -1,4 +1,3 @@
-import TruthMines.Frontier
 import TruthMines.HadamardOpenOrders.SignedAutomorphisms
 import TruthMines.HadamardOpenOrders.NormalizerObstructions
 import TruthMines.HadamardOpenOrders.OrbitFrameLift
@@ -58,7 +57,6 @@ namespace TruthMines.HadamardOpenOrders
 /-- **Smallest Open Hadamard Order Question (`n = 2676`):**
 Does there exist a `{±1}` Hadamard matrix of order `2676 = 4 × 669 = 12 × 223`, the smallest
 unresolved order of the Hadamard conjecture following the 2026 constructions through order `2396`? -/
-@[open_question, search_keys "Hadamard conjecture" "Hadamard matrix of order 2676" "smallest open order 2676" "2610.27175" "12 * 223"]
 def HadamardMatrixOrder2676Exists : Prop :=
   ∃ H : Matrix (Fin 2676) (Fin 2676) ℤ, IsHadamardMatrix 2676 H
 
@@ -68,7 +66,6 @@ a `12 × 12` family of length-`223` `{±1}` cyclic blocks `B` lifting `A` (`∑_
 whose periodic row cross-correlations vanish off `(i = j, d = 0)` — equivalently (by
 `order2676_prime223_automorphism_iff_orbitLift`), does there exist an order-`2676` Hadamard matrix
 admitting a nontrivial signed automorphism of prime order `223`? -/
-@[open_question, search_keys "Hadamard matrix of order 2676" "prime automorphism 223" "orbit matrix lift" "block-circulant Hadamard" "2610.27175"]
 def Order2676Prime223OrbitLiftExists : Prop :=
   ∃ (A : Matrix (Fin 12) (Fin 12) ℤ) (B : Fin 12 → Fin 12 → Fin 223 → ℤ),
     IsOddOrbitFrame 12 223 A ∧ IsBlockCirculantHadamardLift 12 223 (by decide) A B
@@ -79,7 +76,6 @@ def Order2676Prime223OrbitLiftExists : Prop :=
 There exists a `12 × 12` matrix `A` of odd integers satisfying `A * Aᵀ = 2676 • I₁₂`, explicitly
 realized by `A = diag(Q, Q, Q) * H₁₂` where `Q = L(14, 5, 1, 1)` satisfies `Q * Qᵀ = 223 • I₄`
 with odd row sums and `H₁₂` is the Paley order-`12` Hadamard matrix. -/
-@[open_question, search_keys "Hadamard matrix" "odd integer matrix" "orbit matrix" "2676" "Paley construction"]
 def OddOrbitFrameOrder2676Exists : Prop :=
   ∃ A : Matrix (Fin 12) (Fin 12) ℤ,
     (∀ i j : Fin 12, Odd (A i j)) ∧
@@ -97,7 +93,6 @@ Every nontrivial odd-prime signed automorphism of an order-`2676` Hadamard matri
 `q > 47 → q ∈ {83, 107, 167, 191, 223}`), and an order-`2676` Hadamard matrix admitting a
 nontrivial order-`223` signed automorphism exists if and only if
 `Order2676Prime223OrbitLiftExists` holds. -/
-@[open_question, search_keys "Hadamard matrix automorphism group" "order 2676" "prime order automorphism" "2610.27175"]
 def Order2676PrimeAutomorphismSpectrumTheorem : Prop :=
   (∀ (H : Matrix (Fin 2676) (Fin 2676) ℤ),
     IsHadamardMatrix 2676 H →
@@ -128,7 +123,6 @@ Hadamard matrix admits a nontrivial order-`359` normalizer of an order-`719` sig
 no order-`3788` Hadamard matrix admits a nontrivial order-`11` normalizer of an order-`947` signed
 automorphism; and no order-`5308` Hadamard matrix admits a nontrivial order-`13` or order-`17`
 normalizer of an order-`1327` signed automorphism. -/
-@[open_question, search_keys "Hadamard matrix automorphism" "Sylow normalizer" "metacyclic automorphism" "order 2676" "order 2876" "order 3788" "order 5308"]
 def OpenHadamardOrdersForbiddenSylowNormalizersTheorem : Prop :=
   (∀ (m : ℕ) (H : Matrix (Fin 2676) (Fin 2676) ℤ) (RP CP RL CL : SignedPerm 2676),
     IsHadamardMatrix 2676 H →
@@ -181,7 +175,6 @@ Every `4 × 4` all-odd integer frame `A` satisfying `A * Aᵀ = (4 * p) • I₄
 two-sided signed-permutation stabilizer cardinality at most `8` and no nontrivial stabilizer
 element of odd order, and the Hurwitz quaternion frame at `p = 11` (`4 * p = 44`) attains `8`
 distinct two-sided signed-permutation symmetries. -/
-@[open_question, search_keys "Hadamard matrix" "4p Hadamard" "odd integer frame" "signed permutation stabilizer" "Hurwitz quaternion"]
 def FourOddFrameStabilizerSharpBoundEightTheorem : Prop :=
   (∀ (p : ℕ) (A : Matrix (Fin 4) (Fin 4) ℤ) (S : Finset (SignedPerm 4 × SignedPerm 4)),
     p % 12 = 11 → IsFourOddFrame p A →

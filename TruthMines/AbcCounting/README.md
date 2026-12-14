@@ -100,8 +100,9 @@ We use it over $\mathbb Q$. Its exceptional equation need not be known explicitl
    the centre distinct from each satellite. Consequently the number
    of triples in each short interval is bounded. [Partition](Partition.lean)
    and [Interval](Interval.lean) sum over intervals. For $T<1$,
-   [Transfer](Transfer.lean) uses the qualitative abc bound to absorb
-   the remaining power of $X$.
+   [Transfer](Transfer.lean) uses the [qualitative abc bound](../Core/NumberTheory/ABC/Main.lean)
+   (adapted from [OpenAI, *Math*, commit 0a7d702b](https://github.com/openai/math/tree/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/OAI/NumberTheory/ABC))
+   to absorb the remaining power of $X$.
 
 For the lower bound in `mazur_count`, prescribe divisibilities by
 powers of $2,3,5$ in the three coordinates. A [lattice count](Lattice.lean)

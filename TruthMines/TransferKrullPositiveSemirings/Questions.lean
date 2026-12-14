@@ -1,6 +1,5 @@
 import Mathlib.Data.Rat.Cast.Defs
 import Mathlib.RingTheory.Algebraic.Defs
-import TruthMines.Frontier
 import TruthMines.TransferKrullPositiveSemirings.MainTheorems
 
 /-!
@@ -37,7 +36,6 @@ open _root_.TransferKrullPositiveSemirings
 /-- Question 6.6 (`ques:mixed`) of Bilakanti, Gotti, Kandasamy, and Polo (`arXiv:2611.38692v1`):
 must every positive semiring `S` with Krull additive monoid `(S, +)` and transfer Krull
 multiplicative monoid `S^•` equal `ℕ`? (**Disproved**.) -/
-@[open_question, search_keys "2611.38692" "bi-Krull" "transfer Krull positive semiring"]
 def MixedAdditiveKrullMultiplicativeTransferKrull : Prop :=
   ∀ S : Subsemiring ℝ,
     IsPositiveSemiring S →
@@ -52,7 +50,6 @@ theorem mixedAdditiveKrullMultiplicativeTransferKrull_disproved :
 
 /-- Existence of a positive semiring `S ≠ ℕ` whose additive monoid is free commutative and whose
 nonzero multiplicative monoid is reduced and half-factorial. (**Proved**.) -/
-@[open_question, search_keys "2611.38692" "bi-Krull" "transfer Krull positive semiring"]
 def AddFreeMulHalfFactorialPositiveSemiringExists : Prop :=
   ∃ S : Subsemiring ℝ,
     IsPositiveSemiring S ∧
@@ -72,7 +69,6 @@ theorem addFreeMulHalfFactorialPositiveSemiringExists_proved :
 /-- Algebraic restriction of Question 6.6 (`ques:mixed`): if `S` is a positive semiring of real
 algebraic numbers with Krull additive monoid `(S, +)` and transfer Krull multiplicative monoid
 `S^•`, must `S = ℕ`? -/
-@[open_question, search_keys "2611.38692" "bi-Krull" "transfer Krull positive semiring"]
 def AlgebraicMixedAdditiveKrullMultiplicativeTransferKrull : Prop :=
   ∀ S : Subsemiring ℝ,
     IsPositiveSemiring S →
@@ -85,7 +81,6 @@ def AlgebraicMixedAdditiveKrullMultiplicativeTransferKrull : Prop :=
 (`arXiv:2611.38692v1`): if `S` is a positive semiring whose additive monoid `(S, +)` is transfer
 Krull and whose multiplicative monoid `S^•` is Krull, must every algebraic element of `S` belong
 to `ℕ`? -/
-@[open_question, search_keys "2611.38692" "bi-Krull" "transfer Krull positive semiring"]
 def AlgebraicAdditiveTransferKrullMultiplicativeKrull : Prop :=
   ∀ S : Subsemiring ℝ,
     IsPositiveSemiring S →

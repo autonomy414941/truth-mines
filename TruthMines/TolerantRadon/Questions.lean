@@ -1,4 +1,3 @@
-import TruthMines.Frontier
 import TruthMines.TolerantRadon.FiniteBounds
 import TruthMines.TolerantRadon.Realization
 
@@ -9,7 +8,6 @@ namespace TruthMines.TolerantRadon
 open TolerantTverberg
 
 /-- The two finite guarantees with the same binomial volume hypothesis. -/
-@[open_question, search_keys "tolerant Radon number" "neighborly reorientation" "Cover function-counting theorem"]
 def FiniteTolerantRadonBounds : Prop :=
   (∀ n d t : ℕ, 2 * binomialVolume (n - 1) d * binomialVolume n t < 2 ^ n →
     tolerantTverbergThreshold d 2 t ≤ (n : ENat)) ∧
@@ -24,7 +22,6 @@ theorem finiteTolerantRadonBounds_proved : FiniteTolerantRadonBounds :=
     ⟨le_neighborlyCapacity hr hrn t h, neighborlyCapacity_le_real r t⟩, fun _ => neighborlyCapacity_zero⟩
 
 /-- Hernández-Ortiz, Knauer and Montejano, Question 1.5, in its admissible range. -/
-@[open_question, search_keys "generalized McMullen problem" "neighborly reorientations" "Hernández-Ortiz Knauer Montejano Question 1.5"]
 def GeneralizedMcMullenFormula : Prop :=
   ∀ r k : ℕ, 1 ≤ k → 2 * k + 1 ≤ r →
     neighborlyCapacity r k = ((r + (r - 1) / k : ℕ) : ENat)

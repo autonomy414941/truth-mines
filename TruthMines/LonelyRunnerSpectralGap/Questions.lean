@@ -1,4 +1,3 @@
-import TruthMines.Frontier
 import TruthMines.LonelyRunnerSpectralGap.FejerFastestRunner
 
 set_option autoImplicit false
@@ -46,8 +45,6 @@ runner's weight `tan²(π δ_m)` is eliminated whenever `δ_m < 1 / (m + 1)` and
 `∑_{j < m} tan²(π δ_j) < 1`, yielding positive good-times measure, an explicit finite-`N` Lebesgue
 measure bound on `δ_m ≤ 1 / (m + 2)`, and a strengthened `(k - 1) tan²(π δ)` odd-relation counting
 lower bound across all `k ≥ 3`. -/
-@[open_question, search_keys "Lonely Runner Conjecture" "odd signed relations" "Riesz product"
-  "fastest runner spectral gap" "Fejer minorant"]
 def FastestRunnerFejerWeightElimination : Prop :=
   (∀ (m : ℕ), 2 ≤ m → ∀ (v : Fin (m + 1) → ℤ),
     IsPositiveStrictMono v → NoOddSignedRelation v →
@@ -87,8 +84,6 @@ every `8` ordered positive integer speeds with `ML(v) ≤ 1 / 9` satisfy an odd 
 support `≤ 7`, every `10` ordered positive integer speeds with `ML(v) ≤ 1 / 10` satisfy an odd
 signed relation of support `≤ 9`, `ML(v) ≤ 1 / (k + 1)` forces an odd signed relation for all
 `k ≥ 8`, and `ML(v) ≤ 1 / k` forces an odd signed relation for all `k ≥ 10`. -/
-@[open_question, search_keys "barely lonely runners" "short odd relations" "eight speeds 1/9"
-  "ten speeds 1/10" "Corollary 18.4"]
 def Borderline8And10RunnerOddSignedRelations : Prop :=
   (∀ v : Fin 8 → ℤ, IsPositiveStrictMono v → MaxLonelinessAtMost v (1 / 9 : ℝ) →
     ∃ c : Fin 8 → ℤ, IsOddSignedRelation v c ∧ (signedSupport c).card ≤ 7) ∧
@@ -122,8 +117,6 @@ relations:
 3. Conversely, for every `k : ℕ` and `δ ∈ (0, 1 / 2]`, lacunary dyadic speeds `v_j = 2^{h j}`
    (`h = ⌈log₂(1 / δ)⌉`) are dissociated (`IsDissociated v`) yet satisfy
    `|goodTimesOpen v δ| ≤ (1 - 2 · 2^{-h})^k ≤ (1 - δ)^k ≤ exp(-k δ)`. -/
-@[open_question, search_keys "good times for integer runners" "without odd signed relations"
-  "Riesz weight surplus" "Theorem 18.2" "lacunary dyadic speeds"]
 def SupercriticalWeightSurplusWithoutOddRelations : Prop :=
   (∀ m : ℕ, 2 ≤ m → ∀ v : Fin (m + 1) → ℤ,
     IsPositiveStrictMono v → NoOddSignedRelation v →
@@ -183,8 +176,6 @@ Allikvere `doi:10.5281/zenodo.23304361`, Toner `doi:10.5281/zenodo.23552885`, an
 `doi:10.5281/zenodo.24641893` / `doi:10.5281/zenodo.24822931`, whose Lean 4 repository proves
 unconditional Lean theorems through `8` runners and uses a parameterized assembly with explicit
 finite-cover and reduced-basis hypotheses above `8` runners.) -/
-@[open_question, search_keys "Lonely Runner Conjecture" "sixteen runners" "15 moving runners"
-  "Wills Goddyn"]
 def LonelyRunnerConjectureFrom16Runners : Prop :=
   ∀ k : ℕ, 15 ≤ k → ∀ v : Fin k → ℤ, IsPositiveStrictMono v →
     ∃ t ∈ Set.Ico (0 : ℝ) 1, ∀ i : Fin k, (1 / ((k + 1 : ℕ) : ℝ)) ≤ distInt (t * (v i : ℝ))
@@ -198,8 +189,6 @@ achieves simultaneous loneliness at least `c`? (Question 21.1 also asks the anal
 and C above—hold under the strictly weaker hypothesis `NoOddSignedRelation v`, whereas
 Proposition 21.2 and Corollary 21.3 establish an exponential good-times measure floor `(1 - 1 / r)^k`
 at small constant `δ` for lacunary / bounded-dyadic-density sequences.) -/
-@[open_question, search_keys "dissociated sets" "quasi-independent sets"
-  "uniform loneliness lower bound" "Question 21.1"]
 def UniformPositiveLonelinessForDissociatedSpeeds : Prop :=
   ∃ c : ℝ, 0 < c ∧ ∀ k : ℕ, 1 ≤ k → ∀ v : Fin k → ℤ,
     IsPositiveStrictMono v → IsDissociated v →
@@ -209,8 +198,6 @@ def UniformPositiveLonelinessForDissociatedSpeeds : Prop :=
 (Yi–Gill–Kim–Bu `arXiv:2610.40694v3`, Conjecture 1.20 in its open range `k ≥ 8`): every
 distinct-pair sum-free set of `k ≥ 8` distinct positive integers (no speed is the sum of two other
 speeds, `i ≠ j → v i + v j ≠ v l`) achieves simultaneous loneliness at least `1 / k`. -/
-@[open_question, search_keys "barely lonely runners" "distinct-pair sum-free speeds"
-  "Conjecture 1.20" "maximum loneliness 1/n"]
 def BarelyLonelySumFreeConjectureFrom8Speeds : Prop :=
   ∀ k : ℕ, 8 ≤ k → ∀ v : Fin k → ℤ, IsPositiveStrictMono v →
     (∀ i j l : Fin k, i ≠ j → v i + v j ≠ v l) →

@@ -249,12 +249,35 @@ class VerifyLeanTests(unittest.TestCase):
 
             empty_lean = _write_fake_lean(root, _clean_report(theorems=[], types={}, axioms={}))
             res_default = verifier.verify_file(lean_file, lean_bin=str(empty_lean), standalone=True)
-            self.assertFalse(res_default.passed)
+            self.assertTrue(res_default.passed)
 
-            res_allowed = verifier.verify_file(
-                lean_file, lean_bin=str(empty_lean), allow_no_theorems=True, standalone=True
+            res_required = verifier.verify_file(
+                lean_file, lean_bin=str(empty_lean), allow_no_theorems=False, standalone=True
             )
-            self.assertTrue(res_allowed.passed)
+            self.assertFalse(res_required.passed)
+
+            buf_default = io.StringIO()
+            with contextlib.redirect_stdout(buf_default):
+                rc_default = verifier.main(
+                    ["--standalone", "--lean-bin", str(empty_lean), "--json", str(lean_file)]
+                )
+            self.assertEqual(rc_default, 0)
+            self.assertTrue(json.loads(buf_default.getvalue())["passed"])
+
+            buf_required = io.StringIO()
+            with contextlib.redirect_stdout(buf_required):
+                rc_required = verifier.main(
+                    [
+                        "--standalone",
+                        "--require-theorems",
+                        "--lean-bin",
+                        str(empty_lean),
+                        "--json",
+                        str(lean_file),
+                    ]
+                )
+            self.assertEqual(rc_required, 1)
+            self.assertFalse(json.loads(buf_required.getvalue())["passed"])
 
             nonzero_lean = _write_fake_lean(root, _clean_report(), exit_code=1)
             res_nonzero = verifier.verify_file(lean_file, lean_bin=str(nonzero_lean), standalone=True)
@@ -1980,7 +2003,7 @@ class CheckPriorArtTests(unittest.TestCase):
                 return prior_art.HttpResponse(200, "[]")
             if "/search/issues?" in url and "repo%3Agoogle-deepmind%2Fformal-conjectures" in url:
                 query = parse_qs(urlsplit(url).query)["q"][0]
-                if query != 'repo:google-deepmind/formal-conjectures "OeisA251758.conjecture"':
+                if query != 'repo:google-deepmind/formal-conjectures "OeisA251758.conjecture" is:public':
                     return prior_art.HttpResponse(200, '{"items": []}')
                 return prior_art.HttpResponse(
                     200,
@@ -2066,25 +2089,47 @@ class CheckPriorArtTests(unittest.TestCase):
                         }
                     ),
                 )
-            if method == "HEAD" and "proofs/OeisA251758.conjecture.lean" in url:
-                return prior_art.HttpResponse(200, "")
-            if "status_overrides.json" in url:
+            if "lefttosolve.com/api/solved-elsewhere" in url:
                 return prior_art.HttpResponse(
                     200,
                     json.dumps(
                         {
-                            "entries": [
-                                {
-                                    "id": "oeis-251758",
-                                    "status": "solved",
-                                    "title": "OEIS A251758",
-                                    "summary": "Settled at 35336848261.",
-                                    "date": "2026-11-27",
-                                    "sources": ["https://example.invalid/a251758"],
+                            "count": 1,
+                            "reports": {
+                                "oeis-251758-extra": {
+                                    "at": "2026-11-27T12:00:00Z",
+                                    "url": "https://example.invalid/a251758",
                                 }
-                            ]
+                            },
                         }
                     ),
+                )
+            if "lefttosolve.com/api/problems/OeisA251758.conjecture" in url:
+                return prior_art.HttpResponse(
+                    200,
+                    json.dumps(
+                        {
+                            "id": "OeisA251758.conjecture",
+                            "title": "OEIS A251758",
+                            "source": "formal-conjectures",
+                            "solved": True,
+                            "pending": False,
+                            "claimed": False,
+                            "liveAgents": 0,
+                            "excerpt": "Settled at 35336848261.",
+                        }
+                    ),
+                )
+            if "lefttosolve.com/api/problems?" in url:
+                return prior_art.HttpResponse(200, json.dumps({"items": []}))
+            if "/repos/teorth/erdosproblems/contents/data/problems.yaml" in url:
+                return prior_art.HttpResponse(
+                    200,
+                    '- number: "999"\n'
+                    "  status:\n"
+                    '    state: "disproved"\n'
+                    '    last_update: "2026-11-26"\n'
+                    '  oeis: ["A251758"]\n',
                 )
             if "export.arxiv.org" in url:
                 return prior_art.HttpResponse(
@@ -2191,14 +2236,61 @@ class CheckPriorArtTests(unittest.TestCase):
                         }
                     ),
                 )
-            if "raw.githubusercontent.com/kolinhuang0427/open-math-results/main/README.md" in url:
+            if "qiqc-op.com/api/index.json" in url:
+                return prior_art.HttpResponse(
+                    200,
+                    json.dumps(
+                        {
+                            "problems": [
+                                {
+                                    "id": "Q-251758",
+                                    "title": "Quantum analog of A251758",
+                                    "status": "Solved",
+                                    "url": "https://qiqc-op.com/problem/Q-251758/",
+                                    "updated": "2026-11-28",
+                                },
+                                {
+                                    "id": "Q-OPEN",
+                                    "title": "Unsolved A251758 variant",
+                                    "status": "Unsolved",
+                                    "url": "https://qiqc-op.com/problem/Q-OPEN/",
+                                },
+                            ]
+                        }
+                    ),
+                )
+            if "airr.science/assets/search-index.json" in url:
+                return prior_art.HttpResponse(
+                    200,
+                    json.dumps(
+                        [
+                            {
+                                "id": "ARR-2026-A251758TEST",
+                                "title": "Bounds for OEIS A251758",
+                                "abstract": "Disproves A251758 via counterexample 35336848261.",
+                                "keywords": ["A251758", "Lean 4"],
+                                "subjects": ["Mathematics", "Number Theory"],
+                                "status": "accepted",
+                                "date": "2026-11-29",
+                                "url": "/papers/ARR-2026-A251758TEST/",
+                            },
+                            {
+                                "id": "ARR-2026-WITHDRAWN01",
+                                "title": "Withdrawn A251758 draft",
+                                "status": "withdrawn",
+                                "url": "/papers/ARR-2026-WITHDRAWN01/",
+                            },
+                        ]
+                    ),
+                )
+            if "/repos/kolinhuang0427/open-math-results/contents/README.md" in url:
                 return prior_art.HttpResponse(
                     200,
                     "| # | Target | Conjecture |\n"
                     "|---|---|---|\n"
                     "| 1 | [`oeis-A251758`](targets/oeis-A251758/COUNTEREXAMPLE.md) | OEIS A251758 counterexample at 35336848261 |\n",
                 )
-            if "raw.githubusercontent.com/" in url and url.endswith(".md"):
+            if "/contents/" in url and url.endswith((".md", ".js", ".lean")):
                 return prior_art.HttpResponse(200, "# Empty Miner Index\n")
             return prior_art.HttpResponse(404, "")
 
@@ -2212,6 +2304,7 @@ class CheckPriorArtTests(unittest.TestCase):
             checked_at="2026-11-30T14:00:00Z",
         )
         self.assertEqual(report.status, "hits_found")
+        self.assertTrue(report.complete)
         self.assertEqual(tuple(v.venue for v in report.venues), prior_art.ALL_VENUES)
         by_venue = {v.venue: v for v in report.venues}
         for venue_name in prior_art.ALL_VENUES:
@@ -2226,6 +2319,8 @@ class CheckPriorArtTests(unittest.TestCase):
         self.assertNotIn("self-org/self-repo", by_venue["github_code"].hits[0].title)
         self.assertEqual(len(by_venue["palomar"].hits), 1)
         self.assertEqual(len(by_venue["lefttosolve"].hits), 2)
+        self.assertEqual(len(by_venue["erdosproblems"].hits), 1)
+        self.assertEqual(by_venue["erdosproblems"].hits[0].url, "https://www.erdosproblems.com/999")
         self.assertEqual(len(by_venue["arxiv"].hits), 1)
         self.assertEqual(len(by_venue["openalex"].hits), 1)
         self.assertEqual(by_venue["openalex"].hits[0].url, "https://doi.org/10.1234/example")
@@ -2239,10 +2334,16 @@ class CheckPriorArtTests(unittest.TestCase):
             by_venue["isitsolved"].hits[0].summary,
             "[outclaim IIS-C-2517] Counterexample at 35336848261 verified in Lean 4.",
         )
+        self.assertEqual(len(by_venue["qiqcop"].hits), 1)
+        self.assertEqual(by_venue["qiqcop"].hits[0].url, "https://qiqc-op.com/problem/Q-251758/")
+        self.assertEqual(by_venue["qiqcop"].coverage, "1/2 non-open")
+        self.assertEqual(len(by_venue["airr"].hits), 1)
+        self.assertEqual(by_venue["airr"].hits[0].url, "https://airr.science/papers/ARR-2026-A251758TEST/")
+        self.assertEqual(by_venue["airr"].coverage, "1/2 active")
         self.assertEqual(len(by_venue["live_miners"].hits), 1)
         self.assertEqual(
             by_venue["live_miners"].hits[0].url,
-            "https://github.com/kolinhuang0427/open-math-results/blob/main/targets/oeis-A251758/COUNTEREXAMPLE.md",
+            "https://github.com/kolinhuang0427/open-math-results/blob/HEAD/README.md#L3",
         )
 
         md = prior_art.format_markdown(report)
@@ -2250,6 +2351,7 @@ class CheckPriorArtTests(unittest.TestCase):
         self.assertIn("2026-11-30T14:00:00Z", md)
         self.assertIn("zero hits does not prove novelty", md)
         self.assertIn("formal-conjectures#8297", md)
+        self.assertIn("<!-- prior-art-terms:", md)
 
     def test_distinguishes_none_found_from_incomplete_when_venue_errors_or_skips(self) -> None:
         def clean_empty(method: str, url: str, headers: dict[str, str], timeout: int) -> prior_art.HttpResponse:
@@ -2257,9 +2359,16 @@ class CheckPriorArtTests(unittest.TestCase):
                 return prior_art.HttpResponse(404, "")
             if "export.arxiv.org" in url:
                 return prior_art.HttpResponse(200, '<feed xmlns="http://www.w3.org/2005/Atom"></feed>')
+            if "qiqc-op.com" in url:
+                return prior_art.HttpResponse(200, json.dumps({"problems": [{"id": "Q-0", "status": "Unsolved"}]}))
+            if "airr.science" in url:
+                return prior_art.HttpResponse(
+                    200,
+                    json.dumps([{"id": "ARR-2026-NONE0000", "title": "Unrelated paper", "status": "accepted"}]),
+                )
             if "status_overrides.json" in url or "palomar" in url:
                 return prior_art.HttpResponse(200, json.dumps({"entries": []}))
-            return prior_art.HttpResponse(200, json.dumps({"total_count": 0, "items": []}))
+            return prior_art.HttpResponse(200, json.dumps({"total_count": 0, "items": [], "reports": {}}))
 
         clean_report = prior_art.run_prior_art_check(
             queries=["untouched-term"],
@@ -2390,7 +2499,14 @@ class CheckPriorArtTests(unittest.TestCase):
                 return prior_art.HttpResponse(404, "")
             if "export.arxiv.org" in url:
                 return prior_art.HttpResponse(200, '<feed xmlns="http://www.w3.org/2005/Atom"></feed>')
-            return prior_art.HttpResponse(200, json.dumps({"items": [], "entries": [], "results": []}))
+            if "qiqc-op.com" in url:
+                return prior_art.HttpResponse(200, json.dumps({"problems": [{"id": "Q-0", "status": "Unsolved"}]}))
+            if "airr.science" in url:
+                return prior_art.HttpResponse(
+                    200,
+                    json.dumps([{"id": "ARR-2026-NONE0000", "title": "Unrelated", "status": "accepted"}]),
+                )
+            return prior_art.HttpResponse(200, json.dumps({"items": [], "entries": [], "results": [], "reports": {}}))
 
         report = prior_art.run_prior_art_check(
             queries=["1405.4535"],
@@ -2463,84 +2579,67 @@ class CheckPriorArtTests(unittest.TestCase):
         self.assertEqual(err_report.status, "incomplete")
         self.assertEqual(next(v for v in err_report.venues if v.venue == "openalex").status, "error")
 
-    def test_lefttosolve_reads_through_git_when_github_refuses_raw_and_api(self) -> None:
-        read_paths: list[tuple[str, bool]] = []
-
-        def transport(method: str, url: str, headers: dict[str, str], timeout: int) -> prior_art.HttpResponse:
-            if "lefttosolve2/open-math-agents" in url:
-                return prior_art.HttpResponse(429, "")
-            if "export.arxiv.org" in url:
-                return prior_art.HttpResponse(200, '<feed xmlns="http://www.w3.org/2005/Atom"></feed>')
-            return prior_art.HttpResponse(200, json.dumps({"items": [], "entries": [], "results": []}))
-
-        def git_reader(path: str, want_body: bool, timeout: int) -> prior_art.HttpResponse:
-            read_paths.append((path, want_body))
-            if path == "proofs/Example.conjecture.lean":
-                return prior_art.HttpResponse(404, "")
-            return prior_art.HttpResponse(
-                200,
-                json.dumps(
-                    {
-                        "entries": [
-                            {
-                                "id": "Example.conjecture",
-                                "status": "claimed",
-                                "title": "Example conjecture",
-                                "sources": ["https://example.invalid/claimed"],
-                            }
-                        ]
-                    }
-                ),
-            )
-
-        report = prior_art.run_prior_art_check(
-            queries=["Example conjecture"],
-            declarations=["Example.conjecture"],
-            token="fake-token",
-            transport=transport,
-            git_reader=git_reader,
-            checked_at="2026-12-01T00:40:00Z",
-        )
-        venue = next(v for v in report.venues if v.venue == "lefttosolve")
-        self.assertEqual(venue.status, "ok")
-        self.assertEqual([hit.url for hit in venue.hits], ["https://example.invalid/claimed"])
-        self.assertEqual(
-            read_paths, [("proofs/Example.conjecture.lean", False), ("data/status_overrides.json", True)]
-        )
-
-        refused = prior_art.run_prior_art_check(
-            queries=["Example conjecture"],
-            declarations=["Example.conjecture"],
-            token="fake-token",
-            transport=transport,
-            git_reader=lambda path, want_body, timeout: prior_art.HttpResponse(599, ""),
-            checked_at="2026-12-01T00:40:00Z",
-        )
-        self.assertEqual(next(v for v in refused.venues if v.venue == "lefttosolve").status, "error")
-
-    def test_lefttosolve_falls_back_to_github_api_and_caches_openalex_and_overrides(self) -> None:
+    def test_lefttosolve_live_api_aggregates_solved_elsewhere_and_caches_with_openalex(self) -> None:
         calls: list[tuple[str, str]] = []
 
         def transport(method: str, url: str, headers: dict[str, str], timeout: int) -> prior_art.HttpResponse:
             calls.append((method, url))
-            if url.startswith("https://raw.githubusercontent.com/lefttosolve2/open-math-agents/"):
-                return prior_art.HttpResponse(429, "")
-            if "/repos/lefttosolve2/open-math-agents/contents/proofs/" in url:
-                return prior_art.HttpResponse(200, json.dumps({"name": "Example.conjecture.lean"}))
-            if "/repos/lefttosolve2/open-math-agents/contents/data/status_overrides.json" in url:
-                self.assertEqual(headers.get("Accept"), "application/vnd.github.raw+json")
+            if "lefttosolve.com/api/solved-elsewhere" in url:
                 return prior_art.HttpResponse(
                     200,
                     json.dumps(
                         {
-                            "entries": [
+                            "count": 2,
+                            "reports": {
+                                "Example.conjecture": {
+                                    "at": "2026-12-01T00:00:00Z",
+                                    "url": "https://example.invalid/solved-exact",
+                                },
+                                "Example.other": {
+                                    "at": "2026-12-02T00:00:00Z",
+                                    "url": "https://example.invalid/solved-other",
+                                },
+                            },
+                        }
+                    ),
+                )
+            if "lefttosolve.com/api/problems/Example.conjecture" in url:
+                return prior_art.HttpResponse(
+                    200,
+                    json.dumps(
+                        {
+                            "id": "Example.conjecture",
+                            "title": "Example conjecture",
+                            "source": "formal-conjectures",
+                            "solved": True,
+                            "pending": False,
+                            "claimed": False,
+                            "liveAgents": 0,
+                        }
+                    ),
+                )
+            if "lefttosolve.com/api/problems?" in url:
+                return prior_art.HttpResponse(
+                    200,
+                    json.dumps(
+                        {
+                            "items": [
                                 {
-                                    "id": "Example.conjecture",
-                                    "status": "solved",
-                                    "title": "Example conjecture",
-                                    "summary": "proved externally",
-                                    "sources": ["https://example.invalid/solved"],
-                                }
+                                    "id": "Example.openOnly",
+                                    "title": "Still open example",
+                                    "solved": False,
+                                    "pending": False,
+                                    "claimed": False,
+                                    "liveAgents": 0,
+                                },
+                                {
+                                    "id": "Example.active",
+                                    "title": "Actively worked example",
+                                    "solved": False,
+                                    "pending": True,
+                                    "claimed": False,
+                                    "liveAgents": 2,
+                                },
                             ]
                         }
                     ),
@@ -2566,12 +2665,19 @@ class CheckPriorArtTests(unittest.TestCase):
                 )
             if "export.arxiv.org" in url:
                 return prior_art.HttpResponse(200, '<feed xmlns="http://www.w3.org/2005/Atom"></feed>')
-            return prior_art.HttpResponse(200, json.dumps({"items": [], "entries": []}))
+            if "qiqc-op.com" in url:
+                return prior_art.HttpResponse(200, json.dumps({"problems": [{"id": "Q-0", "status": "Unsolved"}]}))
+            if "airr.science" in url:
+                return prior_art.HttpResponse(
+                    200,
+                    json.dumps([{"id": "ARR-2026-NONE0000", "title": "Unrelated", "status": "accepted"}]),
+                )
+            return prior_art.HttpResponse(200, json.dumps({"items": [], "entries": [], "results": [], "reports": {}}))
 
         with tempfile.TemporaryDirectory() as tmpdir:
             cache_dir = pathlib.Path(tmpdir)
             first = prior_art.run_prior_art_check(
-                queries=["Example conjecture"],
+                queries=["Example"],
                 declarations=["Example.conjecture"],
                 token="fake-token",
                 openalex_api_key="secret-key-123",
@@ -2582,14 +2688,19 @@ class CheckPriorArtTests(unittest.TestCase):
             )
             by_venue = {v.venue: v for v in first.venues}
             self.assertEqual(by_venue["lefttosolve"].status, "ok")
-            self.assertEqual(len(by_venue["lefttosolve"].hits), 2)
+            # Exact solved + pending/liveAgents + solved-elsewhere direct match; open-only item excluded.
+            self.assertEqual(len(by_venue["lefttosolve"].hits), 3)
+            hit_titles = " ".join(h.title for h in by_venue["lefttosolve"].hits)
+            self.assertNotIn("Still open example", hit_titles)
+            self.assertIn("solved-elsewhere", hit_titles)
+            self.assertIn("liveAgents=2", hit_titles)
             self.assertEqual(by_venue["openalex"].status, "ok")
             self.assertEqual(len(by_venue["openalex"].hits), 1)
             self.assertNotIn("secret-key-123", " ".join(by_venue["openalex"].queries_run))
 
             calls.clear()
             second = prior_art.run_prior_art_check(
-                queries=["Example conjecture"],
+                queries=["Example"],
                 declarations=["Example.conjecture"],
                 token="fake-token",
                 openalex_api_key="secret-key-123",
@@ -2601,7 +2712,26 @@ class CheckPriorArtTests(unittest.TestCase):
             self.assertEqual(next(v for v in second.venues if v.venue == "openalex").status, "ok")
             self.assertEqual(len(next(v for v in second.venues if v.venue == "openalex").hits), 1)
             self.assertFalse(any("api.openalex.org" in url for _, url in calls))
-            self.assertFalse(any("status_overrides.json" in url for _, url in calls))
+            self.assertFalse(any("lefttosolve.com/api/" in url for _, url in calls))
+
+        def partial_fail(method: str, url: str, headers: dict[str, str], timeout: int) -> prior_art.HttpResponse:
+            if "lefttosolve.com/api/problems?" in url:
+                return prior_art.HttpResponse(503, "down")
+            return transport(method, url, headers, timeout)
+
+        partial_report = prior_art.run_prior_art_check(
+            queries=["Example"],
+            declarations=["Example.conjecture"],
+            token="fake-token",
+            openalex_api_key="secret-key-123",
+            use_cache=False,
+            transport=partial_fail,
+            checked_at="2026-11-30T22:00:00Z",
+        )
+        lts_partial = next(v for v in partial_report.venues if v.venue == "lefttosolve")
+        self.assertEqual(lts_partial.status, "partial")
+        self.assertFalse(partial_report.complete)
+        self.assertGreaterEqual(len(lts_partial.hits), 1)
 
     def test_arxiv_delays_between_uncached_requests_and_caches_for_24_hours(self) -> None:
         arxiv_urls: list[str] = []
@@ -2931,7 +3061,14 @@ class CheckPriorArtTests(unittest.TestCase):
                 return prior_art.HttpResponse(404, "")
             if "export.arxiv.org" in url:
                 return prior_art.HttpResponse(200, '<feed xmlns="http://www.w3.org/2005/Atom"></feed>')
-            return prior_art.HttpResponse(200, json.dumps({"items": [], "entries": [], "results": []}))
+            if "qiqc-op.com" in url:
+                return prior_art.HttpResponse(200, json.dumps({"problems": [{"id": "Q-0", "status": "Unsolved"}]}))
+            if "airr.science" in url:
+                return prior_art.HttpResponse(
+                    200,
+                    json.dumps([{"id": "ARR-2026-NONE0000", "title": "Unrelated", "status": "accepted"}]),
+                )
+            return prior_art.HttpResponse(200, json.dumps({"items": [], "entries": [], "results": [], "reports": {}}))
 
         with tempfile.TemporaryDirectory() as tmpdir:
             cache_dir = pathlib.Path(tmpdir)
@@ -3150,7 +3287,14 @@ class CheckPriorArtTests(unittest.TestCase):
                 return prior_art.HttpResponse(404, "")
             if "export.arxiv.org" in url:
                 return prior_art.HttpResponse(200, '<feed xmlns="http://www.w3.org/2005/Atom"></feed>')
-            return prior_art.HttpResponse(200, json.dumps({"items": [], "entries": [], "results": []}))
+            if "qiqc-op.com" in url:
+                return prior_art.HttpResponse(200, json.dumps({"problems": [{"id": "Q-0", "status": "Unsolved"}]}))
+            if "airr.science" in url:
+                return prior_art.HttpResponse(
+                    200,
+                    json.dumps([{"id": "ARR-2026-NONE0000", "title": "Unrelated", "status": "accepted"}]),
+                )
+            return prior_art.HttpResponse(200, json.dumps({"items": [], "entries": [], "results": [], "reports": {}}))
 
         with tempfile.TemporaryDirectory() as tmpdir:
             cache_dir = pathlib.Path(tmpdir)
@@ -3550,7 +3694,14 @@ class CheckPriorArtTests(unittest.TestCase):
                 return prior_art.HttpResponse(404, "")
             if "export.arxiv.org" in url:
                 return prior_art.HttpResponse(200, '<feed xmlns="http://www.w3.org/2005/Atom"></feed>')
-            return prior_art.HttpResponse(200, json.dumps({"items": [], "entries": [], "results": []}))
+            if "qiqc-op.com" in url:
+                return prior_art.HttpResponse(200, json.dumps({"problems": [{"id": "Q-0", "status": "Unsolved"}]}))
+            if "airr.science" in url:
+                return prior_art.HttpResponse(
+                    200,
+                    json.dumps([{"id": "ARR-2026-NONE0000", "title": "Unrelated", "status": "accepted"}]),
+                )
+            return prior_art.HttpResponse(200, json.dumps({"items": [], "entries": [], "results": [], "reports": {}}))
 
         with tempfile.TemporaryDirectory() as tmpdir:
             cache_dir = pathlib.Path(tmpdir)
@@ -3585,8 +3736,14 @@ class CheckPriorArtTests(unittest.TestCase):
             response.status = 200
             if "export.arxiv.org" in request.full_url:
                 response.read.return_value = b'<feed xmlns="http://www.w3.org/2005/Atom"/>'
+            elif "qiqc-op.com" in request.full_url:
+                response.read.return_value = b'{"problems": [{"id": "Q-0", "status": "Unsolved"}]}'
+            elif "airr.science" in request.full_url:
+                response.read.return_value = b'[{"id": "ARR-2026-NONE0000", "title": "Unrelated", "status": "accepted"}]'
             else:
-                response.read.return_value = b'{"items": [], "entries": [], "results": [], "works": [], "hits": {"hits": []}}'
+                response.read.return_value = (
+                    b'{"items": [], "entries": [], "results": [], "works": [], "reports": {}, "hits": {"hits": []}}'
+                )
             return response
 
         with mock.patch.dict("os.environ", {"GH_TOKEN": "fake-token"}, clear=True):
@@ -3612,8 +3769,12 @@ class CheckPriorArtTests(unittest.TestCase):
                 self.assertTrue(any("hexagonmath.org" in u for u in requested_urls))
                 self.assertTrue(any("zenodo.org/api/records" in u for u in requested_urls))
                 self.assertTrue(any("isitsolved.com/api/search" in u for u in requested_urls))
+                self.assertTrue(any("airr.science/assets/search-index.json" in u for u in requested_urls))
                 self.assertTrue(
-                    any("raw.githubusercontent.com/kolinhuang0427/open-math-results/main/README.md" in u for u in requested_urls)
+                    any(
+                        "api.github.com/repos/kolinhuang0427/open-math-results/contents/README.md" in u
+                        for u in requested_urls
+                    )
                 )
 
     def test_isitsolved_parses_caches_handles_errors_and_skips(self) -> None:
@@ -3817,15 +3978,30 @@ class CheckPriorArtTests(unittest.TestCase):
 
         def transport(method: str, url: str, headers: dict[str, str], timeout: int) -> prior_art.HttpResponse:
             for repo, index_path in prior_art.WATCHED_MINER_REPOS:
-                expected_suffix = f"raw.githubusercontent.com/{repo}/main/{index_path}"
+                expected_suffix = f"/repos/{repo}/contents/{index_path}"
                 if expected_suffix in url:
+                    self.assertEqual(headers.get("Accept"), "application/vnd.github.raw+json")
                     miner_fetches.append(f"{repo}/{index_path}")
-                    return prior_art.HttpResponse(200, fixtures.get((repo, index_path), "# Empty Miner Index\n"))
+                    return prior_art.HttpResponse(
+                        200,
+                        fixtures.get((repo, index_path), "# Empty Miner Index\n"),
+                        headers={"etag": f'"{repo}-v1"'},
+                    )
             if method == "HEAD":
                 return prior_art.HttpResponse(404, "")
             if "export.arxiv.org" in url:
                 return prior_art.HttpResponse(200, '<feed xmlns="http://www.w3.org/2005/Atom"></feed>')
-            return prior_art.HttpResponse(200, json.dumps({"items": [], "entries": [], "results": [], "works": []}))
+            if "qiqc-op.com" in url:
+                return prior_art.HttpResponse(200, json.dumps({"problems": [{"id": "Q-0", "status": "Unsolved"}]}))
+            if "airr.science" in url:
+                return prior_art.HttpResponse(
+                    200,
+                    json.dumps([{"id": "ARR-2026-NONE0000", "title": "Unrelated", "status": "accepted"}]),
+                )
+            return prior_art.HttpResponse(
+                200,
+                json.dumps({"items": [], "entries": [], "results": [], "works": [], "reports": {}}),
+            )
 
         with tempfile.TemporaryDirectory() as tmpdir:
             cache_dir = pathlib.Path(tmpdir)
@@ -3858,15 +4034,15 @@ class CheckPriorArtTests(unittest.TestCase):
             self.assertEqual(
                 hit_urls,
                 {
-                    "https://github.com/kolinhuang0427/open-math-results/blob/main/targets/ferrero-2511.16335-conj1.8/COUNTEREXAMPLE.md",
-                    "https://github.com/jaakkokulhia/game-theory-pack/tree/main/von_neumann",
-                    "https://github.com/openai/math/blob/main/lean/docs/087.md",
-                    "https://github.com/kolinhuang0427/open-conjectures/blob/main/README.md",
-                    "https://github.com/LuminaBench/solved-conjectures/blob/main/solves/stanley-beta/paper.pdf",
-                    "https://github.com/DanielZagaynov/lean-open-problems/blob/main/proofs/arxiv-2609.01562.lean",
-                    "https://github.com/ObuchiYuki/small-open-problems/tree/main/problems/minrank-conjecture-false",
-                    "https://github.com/mxym/math/tree/main/submissions/bapat-q-permanent",
-                    "https://github.com/Argus-AiTeam/argus-mathematics/tree/main/open-problems/3167",
+                    "https://github.com/kolinhuang0427/open-math-results/blob/HEAD/README.md#L3",
+                    "https://github.com/jaakkokulhia/game-theory-pack/blob/HEAD/README.md#L3",
+                    "https://github.com/openai/math/blob/HEAD/CONTENTS.md#L3",
+                    "https://github.com/kolinhuang0427/open-conjectures/blob/HEAD/README.md#L2",
+                    "https://github.com/LuminaBench/solved-conjectures/blob/HEAD/README.md#L1",
+                    "https://github.com/DanielZagaynov/lean-open-problems/blob/HEAD/README.md#L3",
+                    "https://github.com/ObuchiYuki/small-open-problems/blob/HEAD/README.md#L3",
+                    "https://github.com/mxym/math/blob/HEAD/README.en.md#L3",
+                    "https://github.com/Argus-AiTeam/argus-mathematics/blob/HEAD/open-problems/README.md#L3",
                 },
             )
             matched_queries = {h.query for h in lm.hits}
@@ -3900,9 +4076,9 @@ class CheckPriorArtTests(unittest.TestCase):
             self.assertEqual(len(miner_fetches), len(prior_art.WATCHED_MINER_REPOS))
 
             def partial_fail_transport(method: str, url: str, headers: dict[str, str], timeout: int) -> prior_art.HttpResponse:
-                if "openai/math/main/CONTENTS.md" in url:
+                if "/repos/openai/math/contents/CONTENTS.md" in url:
                     return prior_art.HttpResponse(404, "missing")
-                if "kolinhuang0427/open-conjectures/main/README.md" in url:
+                if "/repos/kolinhuang0427/open-conjectures/contents/README.md" in url:
                     raise RuntimeError("network error (URLError)")
                 return transport(method, url, headers, timeout)
 
@@ -3914,15 +4090,40 @@ class CheckPriorArtTests(unittest.TestCase):
                 checked_at="2026-12-06T04:05:00Z",
             )
             lm_partial = next(v for v in partial.venues if v.venue == "live_miners")
+            # Majority-OK policy: 2/25 transient failures still keep live_miners status="ok" while recording error details.
             self.assertEqual(lm_partial.status, "ok")
+            self.assertTrue(partial.complete)
+            self.assertEqual(
+                lm_partial.coverage,
+                f"{len(prior_art.WATCHED_MINER_REPOS) - 2}/{len(prior_art.WATCHED_MINER_REPOS)}",
+            )
             self.assertIsNotNone(lm_partial.error)
             assert lm_partial.error is not None
             self.assertIn("404", lm_partial.error)
             self.assertIn("network error", lm_partial.error)
             self.assertEqual(len(lm_partial.hits), 1)
 
+            # Majority failure (only 1 of 25 succeeds) degrades status to "partial" and marks report incomplete.
+            def majority_fail_transport(method: str, url: str, headers: dict[str, str], timeout: int) -> prior_art.HttpResponse:
+                if "/contents/" in url and url.endswith((".md", ".js", ".lean")):
+                    if "/repos/kolinhuang0427/open-math-results/contents/README.md" not in url:
+                        return prior_art.HttpResponse(503, "down")
+                return transport(method, url, headers, timeout)
+
+            maj_partial = prior_art.run_prior_art_check(
+                queries=["Ferrero"],
+                token="fake-token",
+                use_cache=False,
+                transport=majority_fail_transport,
+                checked_at="2026-12-06T04:07:00Z",
+            )
+            lm_maj = next(v for v in maj_partial.venues if v.venue == "live_miners")
+            self.assertEqual(lm_maj.status, "partial")
+            self.assertFalse(maj_partial.complete)
+            self.assertEqual(lm_maj.coverage, f"1/{len(prior_art.WATCHED_MINER_REPOS)}")
+
             def all_miners_fail(method: str, url: str, headers: dict[str, str], timeout: int) -> prior_art.HttpResponse:
-                if "raw.githubusercontent.com/" in url and url.endswith(".md"):
+                if "/contents/" in url and url.endswith((".md", ".js", ".lean")):
                     return prior_art.HttpResponse(503, "secret 203.0.113.44")
                 return transport(method, url, headers, timeout)
 
@@ -3962,8 +4163,14 @@ class CheckPriorArtTests(unittest.TestCase):
             response.status = 200
             if "export.arxiv.org" in request.full_url:
                 response.read.return_value = b'<feed xmlns="http://www.w3.org/2005/Atom"/>'
+            elif "qiqc-op.com" in request.full_url:
+                response.read.return_value = b'{"problems": [{"id": "Q-0", "status": "Unsolved"}]}'
+            elif "airr.science" in request.full_url:
+                response.read.return_value = b'[{"id": "ARR-2026-NONE0000", "title": "Unrelated", "status": "accepted"}]'
             else:
-                response.read.return_value = b'{"items": [], "entries": [], "results": [], "works": [], "hits": {"hits": []}}'
+                response.read.return_value = (
+                    b'{"items": [], "entries": [], "results": [], "works": [], "reports": {}, "hits": {"hits": []}}'
+                )
             return response
 
         with mock.patch.dict("os.environ", {"GH_TOKEN": "fake-token"}, clear=True):
@@ -3973,16 +4180,18 @@ class CheckPriorArtTests(unittest.TestCase):
                     rc_skip = prior_art.main(
                         [
                             "--query", "cli-radar-check", "--no-cache",
-                            "--skip-isitsolved", "--skip-live-miners", "--json",
+                            "--skip-isitsolved", "--skip-airr", "--skip-live-miners", "--json",
                         ]
                     )
                 self.assertEqual(rc_skip, 0)
                 skipped_venues = [v["venue"] for v in json.loads(buf_skip.getvalue())["venues"]]
                 self.assertNotIn("isitsolved", skipped_venues)
+                self.assertNotIn("airr", skipped_venues)
                 self.assertNotIn("live_miners", skipped_venues)
                 self.assertFalse(any("isitsolved.com" in u for u in requested_urls))
+                self.assertFalse(any("airr.science" in u for u in requested_urls))
                 self.assertFalse(
-                    any("raw.githubusercontent.com/kolinhuang0427/open-math-results" in u for u in requested_urls)
+                    any("kolinhuang0427/open-math-results" in u for u in requested_urls)
                 )
 
     def test_process_backoff_short_circuits_default_transport_only(self) -> None:
@@ -4038,6 +4247,1061 @@ class CheckPriorArtTests(unittest.TestCase):
             self.assertEqual(custom_res.status, "ok")
         finally:
             prior_art._reset_process_backoffs()
+
+    def test_erdosproblems_matches_number_and_oeis_handles_not_applicable_and_etag_304(self) -> None:
+        yaml_payload = (
+            '- number: "3"\n'
+            "  informal_status:\n"
+            '    state: "open"\n'
+            "  formal_status:\n"
+            '    state: "yes"\n'
+            '    last_update: "2026-11-15"\n'
+            '    url: "https://github.com/example/erdos3"\n'
+            '    note: "Formalized statement\n'
+            '      with multiline note"\n'
+            "  status:\n"
+            '    state: "open (Lean)"\n'
+            '  oeis: ["A003002", "A003003"]\n'
+            '- number: "42"\n'
+            "  status:\n"
+            '    state: "open"\n'
+            "  formal_status:\n"
+            '    state: "unformalized"\n'
+            "  forum:\n"
+            "    proof_claims: 0\n"
+            '- number: "105"\n'
+            "  status:\n"
+            '    state: "open"\n'
+            "  forum:\n"
+            "    proof_claims: 2\n"
+            '  oeis: ["A123456"]\n'
+        )
+        erdos_calls: list[dict[str, str]] = []
+
+        def transport(method: str, url: str, headers: dict[str, str], timeout: int) -> prior_art.HttpResponse:
+            if "/repos/teorth/erdosproblems/contents/data/problems.yaml" in url:
+                erdos_calls.append(dict(headers))
+                if headers.get("If-None-Match") == '"erdos-etag-1"':
+                    return prior_art.HttpResponse(304, "", headers={"etag": '"erdos-etag-1"'})
+                return prior_art.HttpResponse(200, yaml_payload, headers={"etag": '"erdos-etag-1"'})
+            if "export.arxiv.org" in url:
+                return prior_art.HttpResponse(200, '<feed xmlns="http://www.w3.org/2005/Atom"></feed>')
+            if "qiqc-op.com" in url:
+                return prior_art.HttpResponse(200, json.dumps({"problems": [{"id": "Q-0", "status": "Unsolved"}]}))
+            if "airr.science" in url:
+                return prior_art.HttpResponse(
+                    200,
+                    json.dumps([{"id": "ARR-2026-NONE0000", "title": "Unrelated", "status": "accepted"}]),
+                )
+            return prior_art.HttpResponse(200, json.dumps({"items": [], "entries": [], "results": [], "reports": {}}))
+
+        # Non-Erdős / non-OEIS query -> not_applicable, zero fetch, report stays complete & none_found.
+        na_report = prior_art.run_prior_art_check(
+            queries=["generic spectral gap"],
+            token="fake-token",
+            use_cache=False,
+            transport=transport,
+            checked_at="2026-12-14T00:00:00Z",
+        )
+        ep_na = next(v for v in na_report.venues if v.venue == "erdosproblems")
+        self.assertEqual(ep_na.status, "not_applicable")
+        self.assertEqual(na_report.status, "none_found")
+        self.assertTrue(na_report.complete)
+        self.assertEqual(erdos_calls, [])
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            cache_dir = pathlib.Path(tmpdir)
+            first = prior_art.run_prior_art_check(
+                queries=["Erdos #3", "Erdos #42", "A123456"],
+                token="fake-token",
+                use_cache=True,
+                cache_dir=cache_dir,
+                transport=transport,
+                checked_at="2026-12-14T00:05:00Z",
+            )
+            ep = next(v for v in first.venues if v.venue == "erdosproblems")
+            self.assertEqual(ep.status, "ok")
+            self.assertEqual(len(erdos_calls), 1)
+            self.assertEqual({h.url for h in ep.hits}, {"https://github.com/example/erdos3", "https://www.erdosproblems.com/105"})
+            hit3 = next(h for h in ep.hits if h.url == "https://github.com/example/erdos3")
+            self.assertIn("with multiline note", hit3.summary)
+
+            # Expire cache and confirm conditional ETag 304 revalidation works.
+            expired = time.time() - prior_art.ERDOSPROBLEMS_CACHE_TTL_SECONDS - 10
+            for path in (cache_dir / "erdosproblems").glob("*.json"):
+                os.utime(path, (expired, expired))
+            revalidated = prior_art.run_prior_art_check(
+                queries=["Erdos #3"],
+                token="fake-token",
+                use_cache=True,
+                cache_dir=cache_dir,
+                transport=transport,
+                checked_at="2026-12-14T00:30:00Z",
+            )
+            self.assertEqual(len(erdos_calls), 2)
+            self.assertEqual(erdos_calls[1].get("If-None-Match"), '"erdos-etag-1"')
+            ep_reval = next(v for v in revalidated.venues if v.venue == "erdosproblems")
+            self.assertEqual(ep_reval.status, "ok")
+            self.assertEqual(len(ep_reval.hits), 1)
+
+    def test_github_repositories_sorts_by_updated_and_falls_back_to_unquoted_tokens(self) -> None:
+        repo_urls: list[str] = []
+
+        def transport(method: str, url: str, headers: dict[str, str], timeout: int) -> prior_art.HttpResponse:
+            if "/search/repositories?" in url:
+                repo_urls.append(url)
+                qs = parse_qs(urlsplit(url).query)
+                self.assertEqual(qs.get("sort"), ["updated"])
+                q = qs["q"][0]
+                if q == "verified combinatorics in:name,description,readme is:public":
+                    return prior_art.HttpResponse(
+                        200,
+                        json.dumps(
+                            {
+                                "items": [
+                                    {
+                                        "full_name": "aliuyar1234/verified-combinatorics",
+                                        "html_url": "https://github.com/aliuyar1234/verified-combinatorics",
+                                        "created_at": "2026-12-10T00:00:00Z",
+                                        "description": "Lean 4 verified combinatorics",
+                                    }
+                                ]
+                            }
+                        ),
+                    )
+                return prior_art.HttpResponse(200, json.dumps({"items": []}))
+            if "export.arxiv.org" in url:
+                return prior_art.HttpResponse(200, '<feed xmlns="http://www.w3.org/2005/Atom"></feed>')
+            if "qiqc-op.com" in url:
+                return prior_art.HttpResponse(200, json.dumps({"problems": [{"id": "Q-0", "status": "Unsolved"}]}))
+            if "airr.science" in url:
+                return prior_art.HttpResponse(
+                    200,
+                    json.dumps([{"id": "ARR-2026-NONE0000", "title": "Unrelated", "status": "accepted"}]),
+                )
+            return prior_art.HttpResponse(200, json.dumps({"items": [], "entries": [], "results": [], "reports": {}}))
+
+        report = prior_art.run_prior_art_check(
+            queries=["verified combinatorics"],
+            token="fake-token",
+            use_cache=False,
+            transport=transport,
+            checked_at="2026-12-14T00:00:00Z",
+        )
+        gh_repos = next(v for v in report.venues if v.venue == "github_repositories")
+        self.assertEqual(gh_repos.status, "ok")
+        self.assertEqual([h.title for h in gh_repos.hits], ["aliuyar1234/verified-combinatorics"])
+        self.assertEqual(len(repo_urls), 2)
+
+    def test_exclude_url_and_exclude_source_repo_keep_sibling_prs_while_hiding_self(self) -> None:
+        def transport(method: str, url: str, headers: dict[str, str], timeout: int) -> prior_art.HttpResponse:
+            if "/search/issues?" in url and "repo%3Agoogle-deepmind%2Fformal-conjectures" not in url:
+                return prior_art.HttpResponse(
+                    200,
+                    json.dumps(
+                        {
+                            "items": [
+                                {
+                                    "number": 450,
+                                    "state": "open",
+                                    "title": "Current PR under review",
+                                    "html_url": "https://github.com/tomato414941/truth-mines/pull/450",
+                                    "pull_request": {},
+                                    "comments": 0,
+                                    "created_at": "2026-12-14T00:00:00Z",
+                                },
+                                {
+                                    "number": 449,
+                                    "state": "open",
+                                    "title": "Sibling PR on same conjecture",
+                                    "html_url": "https://github.com/tomato414941/truth-mines/pull/449",
+                                    "pull_request": {},
+                                    "comments": 1,
+                                    "created_at": "2026-12-13T00:00:00Z",
+                                },
+                            ]
+                        }
+                    ),
+                )
+            if "/search/code?" in url:
+                return prior_art.HttpResponse(
+                    200,
+                    json.dumps(
+                        {
+                            "total_count": 1,
+                            "items": [
+                                {
+                                    "path": "TruthMines/Foo.lean",
+                                    "html_url": "https://github.com/tomato414941/truth-mines/blob/main/TruthMines/Foo.lean",
+                                    "repository": {"full_name": "tomato414941/truth-mines"},
+                                }
+                            ],
+                        }
+                    ),
+                )
+            if "export.arxiv.org" in url:
+                return prior_art.HttpResponse(200, '<feed xmlns="http://www.w3.org/2005/Atom"></feed>')
+            if "qiqc-op.com" in url:
+                return prior_art.HttpResponse(200, json.dumps({"problems": [{"id": "Q-0", "status": "Unsolved"}]}))
+            if "airr.science" in url:
+                return prior_art.HttpResponse(
+                    200,
+                    json.dumps([{"id": "ARR-2026-NONE0000", "title": "Unrelated", "status": "accepted"}]),
+                )
+            return prior_art.HttpResponse(200, json.dumps({"items": [], "entries": [], "results": [], "reports": {}}))
+
+        report = prior_art.run_prior_art_check(
+            queries=["FooConjecture"],
+            excluded_source_repos=["tomato414941/truth-mines"],
+            excluded_urls=["https://github.com/tomato414941/truth-mines/pull/450/"],
+            token="fake-token",
+            use_cache=False,
+            transport=transport,
+            checked_at="2026-12-14T00:00:00Z",
+        )
+        by_venue = {v.venue: v for v in report.venues}
+        self.assertEqual(
+            [h.url for h in by_venue["github_issues"].hits],
+            ["https://github.com/tomato414941/truth-mines/pull/449"],
+        )
+        self.assertEqual(by_venue["github_code"].hits, ())
+
+    def test_live_mode_skips_archival_venues_and_terms_from_pr_body(self) -> None:
+        # 1. Machine-readable HTML comment is merged with prose IDs outside `## Prior-art check`,
+        #    while IDs inside `## Prior-art check` matched hits are ignored.
+        body_comment = (
+            "Summary mentioning A999999\n"
+            "## Prior-art check\n"
+            "- `github_issues`: [Unrelated A888888](https://example.invalid/888)\n"
+            '<!-- prior-art-terms: {"queries":["Kuperberg quad"],"declarations":["Foo.bar"],"constants":["12345"]} -->\n'
+        )
+        self.assertEqual(
+            prior_art.extract_terms_from_pr_body(body_comment),
+            (["Kuperberg quad", "A999999"], ["Foo.bar"], ["12345"]),
+        )
+        # 2. Unambiguous external IDs (OEIS, Erdős #, arXiv, DOI, QIQCOP URL/ID, AIRR ID, decls).
+        body_ids = (
+            "Proves Erdős #321 and resolves OEIS A251758 from arXiv:2501.12345 "
+            "(DOI 10.1103/PhysRevLett.123.040501, https://qiqc-op.com/problem/QEC-42/, "
+            "ARR-2026-3TSPHGNZ1V8Y7T9E, OeisA251758.conjecture).\n"
+        )
+        q_ids, d_ids, c_ids = prior_art.extract_terms_from_pr_body(body_ids)
+        self.assertEqual(q_ids, ["A251758", "Erdos #321", "2501.12345", "10.1103/PhysRevLett.123.040501", "QEC-42"])
+        self.assertEqual(d_ids, ["OeisA251758.conjecture"])
+        self.assertEqual(c_ids, [])
+        self.assertEqual(
+            prior_art.extract_terms_from_pr_body("Compare with ARR-2026-3TSPHGNZ1V8Y7T9E and QEC-7.\n"),
+            (["QEC-7", "ARR-2026-3TSPHGNZ1V8Y7T9E"], [], []),
+        )
+        # 3. Non-generic Markdown heading fallback (skipping generic headings like Summary).
+        body_heading = "## Summary\n\n## **Bourin-Zhang** [Power-Mean Conjecture](https://example.invalid)\n"
+        self.assertEqual(
+            prior_art.extract_terms_from_pr_body(body_heading),
+            (["Bourin-Zhang Power-Mean Conjecture"], [], []),
+        )
+        # 4. Empty / non-matching PR body exits 0 with status="not_checked".
+        with tempfile.TemporaryDirectory() as tmpdir:
+            body_file = pathlib.Path(tmpdir) / "PR_BODY.md"
+            body_file.write_text("Short prose description with no IDs or prior-art block.\n", encoding="utf-8")
+            buf = io.StringIO()
+            with contextlib.redirect_stdout(buf):
+                rc = prior_art.main(["--live", "--terms-from", str(body_file), "--json"])
+            self.assertEqual(rc, 0)
+            payload = json.loads(buf.getvalue())
+            self.assertEqual(payload["status"], "not_checked")
+            self.assertFalse(payload["complete"])
+
+        # 5. Live mode skips only zenodo, keeps openalex + 1-term arxiv + real-time registries (incl. qiqcop, airr).
+        def empty_transport(method: str, url: str, headers: dict[str, str], timeout: int) -> prior_art.HttpResponse:
+            if "export.arxiv.org" in url:
+                return prior_art.HttpResponse(200, '<feed xmlns="http://www.w3.org/2005/Atom"></feed>')
+            if "qiqc-op.com" in url:
+                return prior_art.HttpResponse(200, json.dumps({"problems": [{"id": "Q-0", "status": "Unsolved"}]}))
+            if "airr.science" in url:
+                return prior_art.HttpResponse(
+                    200,
+                    json.dumps([{"id": "ARR-2026-NONE0000", "title": "Unrelated", "status": "accepted"}]),
+                )
+            return prior_art.HttpResponse(200, json.dumps({"items": [], "entries": [], "results": [], "reports": {}}))
+
+        live_report = prior_art.run_prior_art_check(
+            queries=["live-mode-check", "second-live-term"],
+            token="fake-token",
+            live=True,
+            use_cache=False,
+            transport=empty_transport,
+            checked_at="2026-12-14T00:00:00Z",
+        )
+        by_live = {v.venue: v for v in live_report.venues}
+        live_venues = set(by_live)
+        self.assertNotIn("zenodo", live_venues)
+        self.assertIn("arxiv", live_venues)
+        self.assertEqual(len(by_live["arxiv"].queries_run), 1)
+        self.assertIn("openalex", live_venues)
+        self.assertIn("lefttosolve", live_venues)
+        self.assertIn("erdosproblems", live_venues)
+        self.assertIn("isitsolved", live_venues)
+        self.assertIn("qiqcop", live_venues)
+        self.assertIn("airr", live_venues)
+        self.assertIn("live_miners", live_venues)
+
+    def test_disk_backed_429_backoff_persists_across_process_resets(self) -> None:
+        from urllib.error import HTTPError
+
+        urlopen_calls = 0
+
+        def fake_urlopen(request, timeout=20):
+            nonlocal urlopen_calls
+            urlopen_calls += 1
+            raise HTTPError(request.full_url, 429, "Too Many Requests", {"Retry-After": "120"}, None)
+
+        prior_art._reset_process_backoffs()
+        try:
+            with tempfile.TemporaryDirectory() as tmpdir:
+                cache_dir = pathlib.Path(tmpdir)
+                with mock.patch.object(prior_art, "urlopen", side_effect=fake_urlopen):
+                    first = prior_art._check_openalex(
+                        ["disk-backoff-one"],
+                        limit=5,
+                        timeout=5,
+                        transport=prior_art.default_transport,
+                        api_key=None,
+                        cache_dir=cache_dir,
+                    )
+                    # Simulate a fresh process by wiping in-memory backoff state only.
+                    prior_art._reset_process_backoffs()
+                    second = prior_art._check_openalex(
+                        ["disk-backoff-two"],
+                        limit=5,
+                        timeout=5,
+                        transport=prior_art.default_transport,
+                        api_key=None,
+                        cache_dir=cache_dir,
+                    )
+                self.assertEqual(urlopen_calls, 1)
+                self.assertEqual(first.status, "error")
+                self.assertEqual(second.status, "error")
+                self.assertIn("backoff", second.error or "")
+        finally:
+            prior_art._reset_process_backoffs()
+
+    def test_qiqcop_filters_unsolved_matches_solved_revalidates_etag_and_rejects_bad_json(self) -> None:
+        qiqcop_calls: list[dict[str, str]] = []
+        payload = json.dumps(
+            {
+                "name": "QIQCOP Zoo",
+                "problems": [
+                    {
+                        "id": "QEC-12",
+                        "ulid": "01TESTSOLVED",
+                        "title": "Tough error models for LDPC codes",
+                        "aliases": ["LDPC threshold"],
+                        "fields": ["Quantum Error Correction"],
+                        "topics": ["LDPC"],
+                        "statement": "Construct good LDPC codes against adversarial noise.",
+                        "status": "Solved",
+                        "url": "/problem/QEC-12/",
+                        "updated": "2026-12-01",
+                    },
+                    {
+                        "id": "QEC-99",
+                        "ulid": "01TESTUNSOLVED",
+                        "title": "Tough error models open variant",
+                        "status": "Unsolved",
+                        "url": "/problem/QEC-99/",
+                    },
+                ],
+            }
+        )
+
+        def transport(method: str, url: str, headers: dict[str, str], timeout: int) -> prior_art.HttpResponse:
+            qiqcop_calls.append(dict(headers))
+            if headers.get("If-None-Match") == '"qiqcop-v1"':
+                return prior_art.HttpResponse(304, "", headers={"etag": '"qiqcop-v1"'})
+            return prior_art.HttpResponse(200, payload, headers={"etag": '"qiqcop-v1"'})
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            cache_dir = pathlib.Path(tmpdir)
+            res = prior_art._check_qiqcop(
+                ["Tough error models"],
+                limit=5,
+                timeout=10,
+                transport=transport,
+                cache_dir=cache_dir,
+            )
+            self.assertEqual(res.status, "ok")
+            self.assertEqual(res.coverage, "1/2 non-open")
+            self.assertEqual(len(res.hits), 1)
+            self.assertEqual(res.hits[0].url, "https://qiqc-op.com/problem/QEC-12/")
+            self.assertIn("[Solved]", res.hits[0].title)
+            self.assertEqual(len(qiqcop_calls), 1)
+
+            # Expire cache and verify conditional ETag 304 revalidation.
+            expired = time.time() - prior_art.QIQCOP_CACHE_TTL_SECONDS - 10
+            for path in (cache_dir / "qiqcop").glob("*.json"):
+                os.utime(path, (expired, expired))
+            reval = prior_art._check_qiqcop(
+                ["LDPC threshold"],
+                limit=5,
+                timeout=10,
+                transport=transport,
+                cache_dir=cache_dir,
+            )
+            self.assertEqual(reval.status, "ok")
+            self.assertEqual(len(reval.hits), 1)
+            self.assertEqual(len(qiqcop_calls), 2)
+            self.assertEqual(qiqcop_calls[1].get("If-None-Match"), '"qiqcop-v1"')
+
+            # Malformed JSON object (not a list) fails closed without writing cache.
+            bad_cache = cache_dir / "bad"
+            bad_res = prior_art._check_qiqcop(
+                ["Tough error models"],
+                limit=5,
+                timeout=10,
+                transport=lambda _m, _u, _h, _t: prior_art.HttpResponse(200, '{"not":"a list"}'),
+                cache_dir=bad_cache,
+            )
+            self.assertEqual(bad_res.status, "error")
+            self.assertFalse((bad_cache / "qiqcop").exists())
+
+    def test_live_miners_parses_js_and_lean_theoretical_science_indexes(self) -> None:
+        contributions_js = """
+        // Comment with https://example.invalid/ignored
+        const REPO = "https://github.com/jpbruneton/open_quantum_problems";
+        const issue = (n) => `${REPO}/issues/${n}`;
+        export const CONTRIBUTORS = [
+          {
+            name: "Researcher",
+            items: [
+              {
+                entry: "A40",
+                issue: 73,
+                date: "2026-12-03",
+                role: "claimed-solution",
+                title: "Magic-state code enumerators",
+                summary: "Exact enumerator formula for {stabilizer} codes.",
+                url: issue(73),
+              }
+            ]
+          }
+        ];
+        """
+        lean_formulations_js = """
+        const psi = "https://github.com/example/psi";
+        const threeCopyWerner = [
+          {
+            label: "PSI · three-copy distillability of qutrit Werner states",
+            url: `${psi}/oqp02-three-copy-werner/lean/Challenge.lean`,
+          }
+        ];
+        export const LEAN_FORMULATIONS = {
+          B14: [
+            {
+              label: "Laughlin wavefunction gap",
+              url: "https://github.com/example/open/Laughlin.lean",
+            }
+          ],
+          E1: threeCopyWerner,
+          E2: threeCopyWerner,
+        };
+        """
+        cslib_lean = """
+        -- Barrel imports
+        import Mathlib.Data.Nat.Basic
+        import CslibFrontierResults.Entries
+        import CslibFrontierResults.Entries.WilliamsNEXPNotACC0
+        import CslibFrontierResults.Entries.CAT0Ptolemy
+        """
+        fixtures = {
+            ("jpbruneton/open_quantum_problems", "app/data/contributions.js"): contributions_js,
+            ("jpbruneton/open_quantum_problems", "app/data/lean-formulations.js"): lean_formulations_js,
+            ("cslib-community/cslib-frontier", "CslibFrontierResults.lean"): cslib_lean,
+        }
+
+        def transport(_m: str, url: str, _h: dict[str, str], _t: int) -> prior_art.HttpResponse:
+            for (repo, path), body in fixtures.items():
+                if f"raw.githubusercontent.com/{repo}/HEAD/{path}" in url or f"/repos/{repo}/contents/{path}" in url:
+                    return prior_art.HttpResponse(200, body)
+            return prior_art.HttpResponse(404, "")
+
+        res = prior_art._check_live_miners(
+            ["magic-state code enumerators", "E2", "B14", "Williams NEXP", "CAT0 Ptolemy"],
+            excluded_repos=set(),
+            limit=5,
+            timeout=10,
+            transport=transport,
+            watched_repos=list(fixtures.keys()),
+        )
+        self.assertEqual(res.status, "ok")
+        self.assertEqual(res.coverage, "3/3")
+        urls = {h.url for h in res.hits}
+        self.assertIn(
+            "https://github.com/jpbruneton/open_quantum_problems/blob/HEAD/app/data/contributions.js#L2",
+            urls,
+        )
+        self.assertIn(
+            "https://github.com/jpbruneton/open_quantum_problems/blob/HEAD/app/data/lean-formulations.js#L9",
+            urls,
+        )
+        self.assertIn(
+            "https://github.com/jpbruneton/open_quantum_problems/blob/HEAD/app/data/lean-formulations.js#L16",
+            urls,
+        )
+        self.assertIn(
+            "https://github.com/cslib-community/cslib-frontier/blob/HEAD/CslibFrontierResults.lean#L5",
+            urls,
+        )
+        self.assertIn(
+            "https://github.com/cslib-community/cslib-frontier/blob/HEAD/CslibFrontierResults.lean#L6",
+            urls,
+        )
+        # Bare parent barrel import (#L4) must not appear as a hit.
+        self.assertNotIn(
+            "https://github.com/cslib-community/cslib-frontier/blob/HEAD/CslibFrontierResults.lean#L4",
+            urls,
+        )
+
+    def test_private_github_items_stripped_pre_cache_and_safe_redirect_strips_auth(self) -> None:
+        with tempfile.TemporaryDirectory() as tmpdir:
+            cache_dir = pathlib.Path(tmpdir)
+
+            def transport(_m: str, url: str, _h: dict[str, str], _t: int) -> prior_art.HttpResponse:
+                if "/search/code?" in url:
+                    return prior_art.HttpResponse(
+                        200,
+                        json.dumps(
+                            {
+                                "total_count": 2,
+                                "items": [
+                                    {
+                                        "path": "Secret.lean",
+                                        "html_url": "https://github.com/priv/secret/blob/main/Secret.lean",
+                                        "repository": {"full_name": "priv/secret", "private": True},
+                                    },
+                                    {
+                                        "path": "Public.lean",
+                                        "html_url": "https://github.com/pub/repo/blob/main/Public.lean",
+                                        "repository": {"full_name": "pub/repo", "private": False},
+                                    },
+                                ],
+                            }
+                        ),
+                    )
+                return prior_art.HttpResponse(
+                    200,
+                    json.dumps(
+                        {
+                            "items": [
+                                {
+                                    "full_name": "priv/secret",
+                                    "html_url": "https://github.com/priv/secret",
+                                    "private": True,
+                                },
+                                {
+                                    "full_name": "pub/repo",
+                                    "html_url": "https://github.com/pub/repo",
+                                    "private": False,
+                                },
+                            ]
+                        }
+                    ),
+                )
+
+            code_res = prior_art._check_github_code(
+                ["SecretTerm"],
+                excluded_repos=set(),
+                token="fake-token",
+                limit=5,
+                timeout=10,
+                transport=transport,
+                cache_dir=cache_dir,
+            )
+            self.assertEqual([h.url for h in code_res.hits], ["https://github.com/pub/repo/blob/main/Public.lean"])
+            for cache_file in (cache_dir / "github_code").glob("*.json"):
+                self.assertNotIn("priv/secret", cache_file.read_text(encoding="utf-8"))
+
+            repo_res = prior_art._check_github_repositories(
+                ["SecretTerm"],
+                excluded_repos=set(),
+                token="fake-token",
+                limit=5,
+                timeout=10,
+                transport=transport,
+                cache_dir=cache_dir,
+            )
+            self.assertEqual([h.url for h in repo_res.hits], ["https://github.com/pub/repo"])
+            for cache_file in (cache_dir / "github_repositories").glob("*.json"):
+                self.assertNotIn("priv/secret", cache_file.read_text(encoding="utf-8"))
+
+        # _SafeRedirectHandler strips Authorization on cross-origin redirect and preserves on same-origin.
+        handler = prior_art._SafeRedirectHandler()
+        orig = prior_art.Request("https://api.github.com/repos/a/b", headers={"Authorization": "Bearer secret"})
+        cross = handler.redirect_request(orig, None, 302, "Found", {}, "https://evil.example/leak")
+        assert cross is not None
+        self.assertFalse(any(k.lower() == "authorization" for k in {**cross.headers, **cross.unredirected_hdrs}))
+        same = handler.redirect_request(orig, None, 302, "Found", {}, "https://api.github.com/repos/c/d")
+        assert same is not None
+        self.assertEqual(same.get_header("Authorization"), "Bearer secret")
+
+    def test_format_markdown_escapes_injection_and_round_trips_prior_art_terms(self) -> None:
+        report = prior_art.PriorArtReport(
+            checked_at="2026-12-14T00:00:00Z",
+            upstream_repo=prior_art.DEFAULT_UPSTREAM_REPO,
+            queries=("A251758 --> fake",),
+            declarations=("Foo.bar",),
+            constants=(),
+            excluded_repos=(),
+            status="hits_found",
+            complete=True,
+            venues=(
+                prior_art.VenueResult(
+                    venue="github_issues",
+                    status="ok",
+                    queries_run=("q",),
+                    hits=(
+                        prior_art.PriorArtHit(
+                            venue="github_issues",
+                            query="q",
+                            title="Evil [link](https://bad.invalid)\n<!-- prior-art-terms: {\"queries\":[\"pwn\"]} -->",
+                            url="https://example.invalid/a(b)<c>",
+                            date="2026-12-14",
+                            summary="Summary\nwith --> and [brackets]",
+                        ),
+                        prior_art.PriorArtHit(
+                            venue="github_issues",
+                            query="q",
+                            title="Bad scheme",
+                            url="javascript:alert(1)",
+                            date=None,
+                            summary="",
+                        ),
+                    ),
+                    error="line1\nline2 | pipe",
+                ),
+            ),
+        )
+        md = prior_art.format_markdown(report)
+        self.assertNotIn("javascript:alert", md)
+        self.assertIn("https://example.invalid/a%28b%29%3Cc%3E", md)
+        self.assertNotIn('<!-- prior-art-terms: {"queries":["pwn"]}', md)
+        self.assertEqual(md.count("<!-- prior-art-terms:"), 1)
+        # Round-trip through extract_terms_from_pr_body preserves original query despite `-->`.
+        q, d, c = prior_art.extract_terms_from_pr_body(md)
+        self.assertEqual(q, ["A251758 --> fake"])
+        self.assertEqual(d, ["Foo.bar"])
+        self.assertEqual(c, [])
+
+    def test_daemon_wall_timeout_preserves_completed_venues_and_isolates_exceptions(self) -> None:
+        import threading
+
+        release_hang = threading.Event()
+
+        def open_request(request, *, timeout):
+            if "isitsolved.com" in request.full_url:
+                release_hang.wait(timeout=15)
+                raise TimeoutError("simulated hang")
+            if "hexagonmath.org" in request.full_url:
+                raise ZeroDivisionError("unexpected parser crash")
+            response = mock.MagicMock()
+            response.__enter__.return_value = response
+            response.status = 200
+            if "qiqc-op.com" in request.full_url:
+                response.read.return_value = b'{"problems": [{"id": "Q-0", "status": "Unsolved"}]}'
+            elif "airr.science" in request.full_url:
+                response.read.return_value = b'[{"id": "ARR-2026-NONE0000", "title": "Unrelated", "status": "accepted"}]'
+            elif "export.arxiv.org" in request.full_url:
+                response.read.return_value = b'<feed xmlns="http://www.w3.org/2005/Atom"/>'
+            else:
+                response.read.return_value = b'{"items": [], "entries": [], "results": [], "works": [], "reports": {}}'
+            return response
+
+        t0 = time.monotonic()
+        try:
+            with mock.patch.object(prior_art, "urlopen", side_effect=open_request):
+                report = prior_art.run_prior_art_check(
+                    queries=["timeout-isolation-test"],
+                    token="fake-token",
+                    live=True,
+                    wall_timeout=1,
+                    use_cache=False,
+                    skip_live_miners=True,
+                )
+            elapsed = time.monotonic() - t0
+        finally:
+            release_hang.set()
+
+        self.assertLess(elapsed, 4.0)
+        by_venue = {v.venue: v for v in report.venues}
+        self.assertEqual(by_venue["isitsolved"].status, "error")
+        self.assertIn("wall-clock timeout", by_venue["isitsolved"].error or "")
+        self.assertEqual(by_venue["hexagon"].status, "error")
+        self.assertIn("unexpected error (ZeroDivisionError)", by_venue["hexagon"].error or "")
+        self.assertEqual(by_venue["palomar"].status, "ok")
+        self.assertEqual(by_venue["qiqcop"].status, "ok")
+        self.assertEqual(by_venue["airr"].status, "ok")
+
+    def test_hardened_pr_body_extraction_caps_terms_and_excludes_comment_urls(self) -> None:
+        # Inline HTML comment is ignored; last standalone block wins; prose IDs outside Prior-art check are merged;
+        # combined terms are capped to 6 round-robin.
+        body = (
+            "Discusses Erdős #11, OEIS A111111, A222222, A333333, A444444, and arXiv:2601.00001.\n"
+            'Inline prose example: <!-- prior-art-terms: {"queries":["inline-ignored"]} -->\n'
+            '<!-- prior-art-terms: {"queries":["older-query"]} -->\n'
+            "## Prior-art check\n"
+            "- `github_issues`: [Noise A777777](https://example.invalid/777)\n"
+            '<!-- prior-art-terms: {"queries":["q1","q2","q3"],"declarations":["D1.thm","D2.thm"],"constants":["c1","c2"]} -->\n'
+            "## Verification\n"
+            "Verified Erdos55.conjecture.\n"
+        )
+        q, d, c = prior_art.extract_terms_from_pr_body(body)
+        self.assertEqual(len(q) + len(d) + len(c), 6)
+        self.assertNotIn("inline-ignored", q)
+        self.assertNotIn("older-query", q)
+        self.assertNotIn("A777777", q)
+        self.assertIn("q1", q)
+        self.assertIn("D1.thm", d)
+        self.assertIn("c1", c)
+
+        # Comment link matching excluded_urls is filtered out (Claude L5).
+        self_pr = "https://github.com/tomato414941/truth-mines/pull/450"
+        other_link = "https://github.com/ext/proof/blob/main/Proof.lean"
+
+        def transport(_m: str, url: str, _h: dict[str, str], _t: int) -> prior_art.HttpResponse:
+            if "/search/issues?" in url:
+                return prior_art.HttpResponse(
+                    200,
+                    json.dumps(
+                        {
+                            "items": [
+                                {
+                                    "number": 100,
+                                    "state": "open",
+                                    "title": "Upstream thread",
+                                    "html_url": "https://github.com/google-deepmind/formal-conjectures/issues/100",
+                                    "comments": 2,
+                                    "created_at": "2026-12-01T00:00:00Z",
+                                }
+                            ]
+                        }
+                    ),
+                )
+            if "/issues/100/comments" in url:
+                return prior_art.HttpResponse(
+                    200,
+                    json.dumps(
+                        [
+                            {
+                                "html_url": "https://github.com/google-deepmind/formal-conjectures/issues/100#issuecomment-1",
+                                "body": f"Self PR reference: {self_pr}",
+                                "user": {"login": "bot"},
+                                "created_at": "2026-12-02T00:00:00Z",
+                            },
+                            {
+                                "html_url": "https://github.com/google-deepmind/formal-conjectures/issues/100#issuecomment-2",
+                                "body": f"External proof: {other_link}",
+                                "user": {"login": "alice"},
+                                "created_at": "2026-12-03T00:00:00Z",
+                            },
+                        ]
+                    ),
+                )
+            return prior_art.HttpResponse(200, '{"items": []}')
+
+        res = prior_art._check_github_issues_venue(
+            "upstream_prs_issues",
+            ["TestTerm"],
+            repo_scope="google-deepmind/formal-conjectures",
+            excluded_repos=set(),
+            excluded_urls={self_pr},
+            token="fake-token",
+            limit=5,
+            timeout=10,
+            transport=transport,
+            inspect_comments=True,
+        )
+        hit_urls = {h.url for h in res.hits}
+        self.assertNotIn(
+            "https://github.com/google-deepmind/formal-conjectures/issues/100#issuecomment-1",
+            hit_urls,
+        )
+        self.assertIn(
+            "https://github.com/google-deepmind/formal-conjectures/issues/100#issuecomment-2",
+            hit_urls,
+        )
+
+    def test_incomplete_results_backoff_retry_after_http_date_and_erdos_open_states(self) -> None:
+        # 1. incomplete_results=True on /search/issues and /search/code marks error (complete=False) while keeping hits.
+        def inc_transport(_m: str, url: str, _h: dict[str, str], _t: int) -> prior_art.HttpResponse:
+            if "/search/code?" in url:
+                return prior_art.HttpResponse(
+                    200,
+                    json.dumps(
+                        {
+                            "incomplete_results": True,
+                            "total_count": 1,
+                            "items": [
+                                {
+                                    "path": "A.lean",
+                                    "html_url": "https://github.com/a/b/blob/main/A.lean",
+                                    "repository": {"full_name": "a/b"},
+                                }
+                            ],
+                        }
+                    ),
+                )
+            return prior_art.HttpResponse(
+                200,
+                json.dumps(
+                    {
+                        "incomplete_results": True,
+                        "items": [
+                            {
+                                "number": 7,
+                                "state": "open",
+                                "title": "Hit",
+                                "html_url": "https://github.com/a/b/issues/7",
+                                "comments": "not-an-int",
+                            }
+                        ],
+                    }
+                ),
+            )
+
+        iss_res = prior_art._check_github_issues_venue(
+            "github_issues",
+            ["IncTerm"],
+            repo_scope=None,
+            excluded_repos=set(),
+            token="fake-token",
+            limit=5,
+            timeout=10,
+            transport=inc_transport,
+        )
+        self.assertEqual(iss_res.status, "error")
+        self.assertEqual(len(iss_res.hits), 1)
+        self.assertEqual(iss_res.hits[0].summary, "comments=0")
+
+        code_res = prior_art._check_github_code(
+            ["IncTerm"],
+            excluded_repos=set(),
+            token="fake-token",
+            limit=5,
+            timeout=10,
+            transport=inc_transport,
+        )
+        self.assertEqual(code_res.status, "error")
+        self.assertEqual(len(code_res.hits), 1)
+
+        # 2. HTTP-date Retry-After > 300s is respected up to 3600s.
+        import datetime as dt
+        from email.utils import format_datetime
+
+        future_dt = dt.datetime.now(dt.timezone.utc) + dt.timedelta(seconds=900)
+        parsed_sec = prior_art._parse_retry_after({"retry-after": format_datetime(future_dt)})
+        self.assertGreater(parsed_sec, 800.0)
+        self.assertLessEqual(parsed_sec, 905.0)
+        clamped_sec = prior_art._parse_retry_after({"retry-after": "99999"})
+        self.assertEqual(clamped_sec, 3600.0)
+
+        # 3. erdosproblems suppresses falsifiable/verifiable/decidable when unformalized with 0 proof claims.
+        yaml_text = (
+            '- number: "501"\n'
+            "  status:\n"
+            '    state: "falsifiable"\n'
+            '- number: "502"\n'
+            "  status:\n"
+            '    state: "verifiable"\n'
+            '- number: "503"\n'
+            "  status:\n"
+            '    state: "decidable"\n'
+            '- number: "504"\n'
+            "  status:\n"
+            '    state: "proved"\n'
+        )
+        ep_res = prior_art._check_erdosproblems(
+            ["Erdos #501", "Erdos #502", "Erdos #503", "Erdos #504"],
+            token="fake-token",
+            timeout=10,
+            transport=lambda _m, _u, _h, _t: prior_art.HttpResponse(200, yaml_text),
+        )
+        self.assertEqual(ep_res.status, "ok")
+        self.assertEqual([h.url for h in ep_res.hits], ["https://www.erdosproblems.com/504"])
+
+    def test_airr_parses_caches_etag_304_skips_withdrawn_and_fails_closed(self) -> None:
+        payload = json.dumps(
+            [
+                {
+                    "id": "ARR-2026-3SF00MJFXJ81ZA83",
+                    "title": "Complete Resolution of Bourin-Zhang's Power-Mean Symmetric Modulus Conjecture",
+                    "abstract": "Proves the conjecture with Lean 4 formalization.",
+                    "keywords": ["Bourin-Zhang conjecture", "symmetric norms"],
+                    "subjects": ["Mathematics", "Operator Theory"],
+                    "status": "accepted",
+                    "date": "2026-12-14",
+                    "url": "/papers/ARR-2026-3SF00MJFXJ81ZA83/",
+                    "rating_stars": 5,
+                },
+                {
+                    "id": "ARR-2026-7PY68QESR297W938",
+                    "title": "Gradient Flow Monotonicity and the Yang-Mills Mass Gap",
+                    "abstract": "Conditional reduction via spectral methods in pure SU(N) gauge theory.",
+                    "keywords": ["Quantum Physics"],
+                    "subjects": ["Quantum Physics"],
+                    "status": "working_paper",
+                    "timestamp_iso": "2026-12-13T10:00:00Z",
+                    "url": "/papers/ARR-2026-7PY68QESR297W938/",
+                },
+                {
+                    "id": "ARR-2026-WITHDRAWN99",
+                    "title": "Withdrawn Bourin-Zhang attempt",
+                    "status": "withdrawn",
+                    "url": "/papers/ARR-2026-WITHDRAWN99/",
+                },
+            ]
+        )
+        calls: list[dict[str, str]] = []
+
+        def transport(_m: str, url: str, headers: dict[str, str], _t: int) -> prior_art.HttpResponse:
+            self.assertEqual(url, prior_art.AIRR_API_URL)
+            calls.append(dict(headers))
+            if headers.get("If-None-Match") == '"airr-v1"':
+                return prior_art.HttpResponse(304, "", headers={"etag": '"airr-v1"'})
+            return prior_art.HttpResponse(200, payload, headers={"etag": '"airr-v1"'})
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            cache_dir = pathlib.Path(tmpdir)
+            first = prior_art._check_airr(
+                ["Bourin-Zhang conjecture", "spectral methods", "ARR-2026-WITHDRAWN99"],
+                limit=5,
+                timeout=10,
+                transport=transport,
+                cache_dir=cache_dir,
+            )
+            self.assertEqual(first.status, "ok")
+            self.assertEqual(first.coverage, "2/3 active")
+            self.assertEqual(len(calls), 1)
+            self.assertEqual(
+                {h.url for h in first.hits},
+                {
+                    "https://airr.science/papers/ARR-2026-3SF00MJFXJ81ZA83/",
+                    "https://airr.science/papers/ARR-2026-7PY68QESR297W938/",
+                },
+            )
+            # Warm cache avoids network call.
+            cached = prior_art._check_airr(
+                ["Bourin-Zhang conjecture"], limit=5, timeout=10, transport=transport, cache_dir=cache_dir
+            )
+            self.assertEqual(cached.status, "ok")
+            self.assertEqual(len(calls), 1)
+            self.assertEqual(len(cached.hits), 1)
+
+            # Expire cache and verify conditional ETag 304 revalidation.
+            expired = time.time() - prior_art.AIRR_CACHE_TTL_SECONDS - 10
+            for path in (cache_dir / "airr").glob("*.json"):
+                os.utime(path, (expired, expired))
+            reval = prior_art._check_airr(
+                ["ARR-2026-3SF00MJFXJ81ZA83"], limit=5, timeout=10, transport=transport, cache_dir=cache_dir
+            )
+            self.assertEqual(reval.status, "ok")
+            self.assertEqual(len(calls), 2)
+            self.assertEqual(calls[1].get("If-None-Match"), '"airr-v1"')
+            self.assertEqual(len(reval.hits), 1)
+
+            # Fail-closed pre-cache on empty list or non-list payload.
+            bad_cache = cache_dir / "bad"
+            for bad_body in ("[]", '{"papers": []}'):
+                bad = prior_art._check_airr(
+                    ["Bourin-Zhang"],
+                    limit=5,
+                    timeout=10,
+                    transport=lambda _m, _u, _h, _t, b=bad_body: prior_art.HttpResponse(200, b),
+                    cache_dir=bad_cache,
+                )
+                self.assertEqual(bad.status, "error")
+            self.assertFalse((bad_cache / "airr").exists())
+
+    def test_silent_zero_guards_fail_closed_pre_cache_and_gzip_transport(self) -> None:
+        import gzip
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            cache_dir = pathlib.Path(tmpdir)
+
+            # 1. erdosproblems 0 parsed entries fails closed and does not write cache.
+            ep = prior_art._check_erdosproblems(
+                ["Erdos #1"],
+                token="fake-token",
+                timeout=10,
+                transport=lambda _m, _u, _h, _t: prior_art.HttpResponse(200, "# empty yaml\n"),
+                cache_dir=cache_dir,
+            )
+            self.assertEqual(ep.status, "error")
+            self.assertFalse((cache_dir / "erdosproblems").exists())
+
+            # 2. qiqcop empty problems list fails closed and does not write cache.
+            qq = prior_art._check_qiqcop(
+                ["surface code"],
+                limit=5,
+                timeout=10,
+                transport=lambda _m, _u, _h, _t: prior_art.HttpResponse(200, '{"problems": []}'),
+                cache_dir=cache_dir,
+            )
+            self.assertEqual(qq.status, "error")
+            self.assertFalse((cache_dir / "qiqcop").exists())
+
+            # 3. live_miners empty index fails closed and does not write cache.
+            lm = prior_art._check_live_miners(
+                ["Ferrero"],
+                excluded_repos=set(),
+                token="fake-token",
+                limit=5,
+                timeout=10,
+                transport=lambda _m, _u, _h, _t: prior_art.HttpResponse(200, "   \n"),
+                cache_dir=cache_dir,
+                watched_repos=[("example/miner", "README.md")],
+            )
+            self.assertEqual(lm.status, "error")
+            self.assertFalse((cache_dir / "live_miners_index").exists())
+
+            # 4. lefttosolve solved-elsewhere missing "reports" fails closed and does not write cache.
+            def lts_transport(_m: str, url: str, _h: dict[str, str], _t: int) -> prior_art.HttpResponse:
+                if "solved-elsewhere" in url:
+                    return prior_art.HttpResponse(200, '{"unexpected": true}')
+                return prior_art.HttpResponse(200, '{"items": []}')
+
+            lts = prior_art._check_lefttosolve(
+                [],
+                ["Erdos #1"],
+                limit=5,
+                timeout=10,
+                transport=lts_transport,
+                cache_dir=cache_dir,
+            )
+            self.assertEqual(lts.status, "partial")
+            self.assertIn("reports", lts.error or "")
+            self.assertFalse((cache_dir / "lefttosolve_solved").exists())
+
+        # 5. default_transport advertises Accept-Encoding: gzip and decompresses gzipped bodies.
+        seen_headers: dict[str, str] = {}
+
+        def fake_urlopen(req, timeout=20):
+            import email.message
+
+            seen_headers.update({k.lower(): v for k, v in req.header_items()})
+            resp = mock.MagicMock()
+            resp.__enter__.return_value = resp
+            resp.status = 200
+            hdrs = email.message.Message()
+            hdrs["Content-Encoding"] = "gzip"
+            hdrs["ETag"] = '"gz-1"'
+            resp.headers = hdrs
+            resp.read.return_value = gzip.compress(b'{"ok": true}')
+            return resp
+
+        with mock.patch.object(prior_art, "urlopen", side_effect=fake_urlopen):
+            res = prior_art.default_transport("GET", "https://example.invalid/data.json", {}, 10)
+        self.assertEqual(seen_headers.get("accept-encoding"), "gzip")
+        self.assertEqual(res.body, '{"ok": true}')
+        self.assertEqual(res.headers.get("etag"), '"gz-1"')
 
 
 if __name__ == "__main__":

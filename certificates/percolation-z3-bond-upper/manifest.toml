@@ -1,0 +1,27 @@
+schema_version = 1
+family = "percolation-z3-bond-upper"
+description = "Exact rational dynamic-programming certificate for the cubic-lattice bond percolation upper bound p_c(Z^3) <= (589317/1000000)^2 = 0.347294526489 < 2 sin(pi/18)."
+
+[[claims]]
+id = "z3-bond-percolation-upper-bound"
+summary = "Certifies the 13,203-state exact rational boundary-partition comparison proving p_c(Z^3) <= (589317/1000000)^2 = 0.347294526489 and refutes the tighter 589316/1000000 threshold."
+tier = "standard"
+
+[[claims.inputs]]
+path = "verify.py"
+sha256 = "905b7e02541fbc3c3950c0d5820c1f35cc93579d76893adaf746ba7eee87848b"
+
+[[claims.checks]]
+name = "certify-589317"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "verify.py", "589317000", "589318552", "1000000000"]
+timeout_seconds = 300
+expect_stdout_contains = ["CERTIFIED: 13203 states"]
+
+[[claims.checks]]
+name = "refute-589316"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "verify.py", "589316000", "589318552", "1000000000"]
+timeout_seconds = 300
+expect_exit = 1
+expect_stdout_contains = ["REFUTED:"]

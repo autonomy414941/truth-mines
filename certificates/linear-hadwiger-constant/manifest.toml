@@ -1,0 +1,73 @@
+schema_version = 1
+family = "linear-hadwiger-constant"
+description = "Exact rational and independent piecewise-linear certificates establishing the universal factor 493000 in the linear Hadwiger bound."
+
+[[claims]]
+id = "two-scale-hadwiger-493000"
+summary = "Verifies the primary two-scale bootstrap certificate and independent scale/potential audits establishing the universal linear Hadwiger constant 493000."
+tier = "standard"
+
+[[claims.inputs]]
+path = "verify.py"
+sha256 = "d57f822e73d1cfca469ac3f1e9e1a4575530edf44d3f22043cd9ad078ff5d77d"
+
+[[claims.inputs]]
+path = "independent_scale.py"
+sha256 = "6dce85e667cf381bdf04486f30afad9bfe562fe55629d180909a9ed1bb93da84"
+
+[[claims.inputs]]
+path = "independent_potential.py"
+sha256 = "fcea2b802dc0b0dc2bbd5d33e88423d5986e5bcf409307adc80d8f37ea6d5938"
+
+[[claims.checks]]
+name = "verify-primary-two-scale-certificate"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "verify.py"]
+timeout_seconds = 60
+expect_exit = 0
+expect_stdout_contains = [
+  "exact checks passed and 8 invalid certificates were rejected.",
+  "The universal factor is 493000.",
+]
+
+[[claims.checks]]
+name = "verify-independent-scale-audit"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "independent_scale.py"]
+timeout_seconds = 60
+expect_exit = 0
+expect_stdout_contains = [
+  "Table 4 reproduced: True",
+  "OVERALL: PASS",
+]
+
+[[claims.checks]]
+name = "verify-independent-potential-audit"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "independent_potential.py"]
+timeout_seconds = 120
+expect_exit = 0
+expect_stdout_contains = [
+  "RESULT: PASS (all checks passed, all negative controls rejected)",
+]
+
+[[claims.checks]]
+name = "reject-false-universal-factor-492900"
+kind = "negative"
+argv = [
+  "{python}", "-E", "-B", "-O", "-c",
+  "from dataclasses import replace; import verify; verify.verify(replace(verify.Parameters(), conclusion=492_900))",
+]
+timeout_seconds = 30
+expect_stderr_contains = ["integer Hadwiger bound"]
+
+[[claims.checks]]
+name = "reject-short-scale-constant-drop"
+kind = "negative"
+argv = [
+  "{python}", "-E", "-B", "-O", "-c",
+  "import sys; from dataclasses import replace; from fractions import Fraction as Q; import independent_scale as s; fails, _ = s.verify(replace(s.Proposal(), gamma_S=Q('15666.7424'))); sys.exit(0 if not fails else '; '.join(fails))",
+]
+timeout_seconds = 30
+expect_exit = 1
+expect_stderr_contains = ["(const)"]

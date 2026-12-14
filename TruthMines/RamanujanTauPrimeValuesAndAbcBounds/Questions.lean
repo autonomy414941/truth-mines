@@ -1,4 +1,3 @@
-import TruthMines.Frontier
 import TruthMines.RamanujanTauPrimeValuesAndAbcBounds.SharpAbcLayerExponentsAndTheorem1Upgrade
 
 /-!
@@ -16,7 +15,6 @@ namespace TruthMines.RamanujanTauPrimeValuesAndAbcBounds
 
 /-- Unconditional odd-square parity characterization `Odd (τ(n)) ↔ ∃ k, n = (2k + 1)^2` on the
 canonical `q`-product `ramanujanTau` (`Proposition 6` of `arXiv:2603.29970v3` and `arXiv:2311.12073v4`). -/
-@[open_question, search_keys "ramanujanTau" "Proposition 6" "odd square" "2603.29970" "2311.12073"]
 def RamanujanTauOddSquareParity : Prop :=
   ∀ n : ℕ, Odd (ramanujanTau n) ↔ ∃ k : ℕ, n = (2 * k + 1) ^ 2
 
@@ -26,7 +24,6 @@ theorem ramanujanTauOddSquareParity_settled : RamanujanTauOddSquareParity :=
 /-- Universal fixed-layer `abc` upper bound `S_k(X) = O_{k, η}(X^{2/9 + η})` across all even
 prime-power layers `k ≥ 1`, simultaneously upgrading `k = 1` from `O(X^{13/22})` (`4/9 + η` on `E_2`)
 and breaking Xiong's `O(X^{1/2})` Thue bound on every fixed layer `k ≥ 3`. -/
-@[open_question, search_keys "Ramanujan tau" "prime values" "2603.29970" "2/9" "Cassini"]
 def RamanujanTauAbcAllLayers2Over9Bound : Prop :=
   AbcConjecture →
     ∀ (τ : ℕ → ℤ), IsWeight12HeckeEigenSeq τ →
@@ -43,7 +40,6 @@ theorem ramanujanTauAbcAllLayers2Over9Bound_settled :
 /-- Upgrade of `Theorem 1` of Angdinata, Chen, Ono et al. (`arXiv:2603.29970v3`) from
 `S(X) = O(X^{13/22})` to `S(X) = O(X^{1/2} log X)` under the same `abc` and higher-layer inputs
 (with `Proposition 6` proved unconditionally and Xiong's bound invoked only for `k ≥ 4`). -/
-@[open_question, search_keys "ABC implies that Ramanujan's tau function misses almost all primes" "2603.29970" "13/22" "X^{1/2}"]
 def RamanujanTauTheorem1HalfLogUpgrade : Prop :=
   AbcConjecture →
     IsWeight12HeckeEigenSeq ramanujanTau →
@@ -62,20 +58,17 @@ theorem ramanujanTauTheorem1HalfLogUpgrade_settled :
 
 /-- **Lehmer's Nonvanishing Conjecture (1947)**: `τ(n) ≠ 0` for all `n ≥ 1`
 (`RamanujanTau.lehmer_ramanujan_tau`). -/
-@[open_question, search_keys "Lehmer's conjecture" "Ramanujan's tau function" "lehmer_ramanujan_tau" "1947"]
 def LehmerRamanujanTauNonvanishingConjecture : Prop :=
   ∀ n : ℕ, 1 ≤ n → ramanujanTau n ≠ 0
 
 /-- **Folklore Prime-Values Infinitude Conjecture** (Lehmer 1965; Lygeros–Rozier 2013;
 `arXiv:2603.29970v3` Section 1): infinitely many primes arise as `|τ(n)|`. -/
-@[open_question, search_keys "primality of Ramanujan's tau-function" "2603.29970" "2311.12073" "251^2"]
 def RamanujanTauInfinitelyManyPrimeValuesConjecture : Prop :=
   ∀ N : ℕ, ∃ n ℓ : ℕ, N ≤ ℓ ∧ 1 ≤ n ∧ ℓ.Prime ∧ |ramanujanTau n| = (ℓ : ℤ)
 
 /-- **Unconditional Zero-Density Prime-Values Conjecture**: `S(X) = o(X / log X)` unconditionally
 (without assuming `AbcConjecture`), closing Xiong's remaining `2/11` density window in the four
 residue classes `ℓ ≡ 1, 3, 5, 22 (mod 23)` (`arXiv:2311.12073v4`). -/
-@[open_question, search_keys "Boyuan Xiong" "Prime values of Ramanujan's tau function" "2311.12073" "2/11"]
 def RamanujanTauUnconditionalZeroDensityPrimesConjecture : Prop :=
   ∀ ε : ℝ, 0 < ε →
     ∃ X_start : ℝ, 2 ≤ X_start ∧
@@ -84,7 +77,6 @@ def RamanujanTauUnconditionalZeroDensityPrimesConjecture : Prop :=
 
 /-- **Sato–Tate `X^{1/11} / (log X)^2` True-Order Conjecture** (`arXiv:2603.29970v3`, Section 4):
 `S(X) ≍ X^{1/11} / (log X)^2` as `X → ∞`. -/
-@[open_question, search_keys "expected order of S(X)" "2603.29970" "X^{1/11}" "(log X)^2" "Sato-Tate"]
 def RamanujanTauSatoTateOrder1Over11Conjecture : Prop :=
   ∃ X_start C_low C_high : ℝ, 2 ≤ X_start ∧ 0 < C_low ∧ 0 < C_high ∧
     ∀ X : ℝ, X_start ≤ X →

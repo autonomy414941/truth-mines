@@ -1,0 +1,12 @@
+import TruthMines.ShannonCapacitySevenCycle.GrammarSoundness
+import TruthMines.ShannonCapacitySevenCycle.OctogesimalSquareCert
+import TruthMines.ShannonCapacitySevenCycle.QuadragesimalSymmetricValid
+
+set_option autoImplicit false
+
+namespace TruthMines.ShannonCapacitySevenCycle
+
+theorem octogesimalSquare_valid : ValidShape 80 2 octogesimalSquareSizes octogesimalSquareSepByA :=
+  validShape_of_directProduct (by decide) quadragesimalSymmetric_valid quadragesimalSymmetric_valid octogesimalSquare_direct_ok
+
+end TruthMines.ShannonCapacitySevenCycle

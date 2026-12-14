@@ -1,4 +1,3 @@
-import TruthMines.Frontier
 import TruthMines.PvsNPBarriers.KrajicekLemma4Obstructions
 
 /-!
@@ -43,7 +42,6 @@ across **every** finite field `Fq` and **every** leaf labeling `lab` of `readOnc
 `Des(n, d)^ρ` is nonempty (discharged unconditionally at `d = 2, n ≥ 5`), whereas (ii) the
 uniform-path Equation (3) count satisfies
 `card {(ρ, P) // χ(P, ρ) = 1} * n ≤ card Res(n, d) * ((n - 2d) + 2d * |Fq|^{2d + 1})`. -/
-@[open_question, search_keys "AC0[p]-Frege" "Krajicek" "Lemma 5.1" "read-once column tree" "labeling-universal error" "arXiv:2609.35927"]
 def KrajicekLemma5_1LabelingUniversalColumnSeparation : Prop :=
   (∀ (Fq : Type) [Field Fq] [Fintype Fq] (n d e : ℕ),
     2 ≤ n → 2 * d + 1 ≤ n → ∀ (he : e ≤ n + 1) (jZero : Fin n)
@@ -83,7 +81,6 @@ over every finite field `Fq`, (i) every depth-`e` tree satisfying Lemma 4.4 for
 queries only degree-`≤ 2` polynomials, satisfies Lemma 4.4 whenever `n + 1 ≤ 2^k`, achieves
 actual Lemma 5.1 error `≥ (n - 4) / n` at `d = 2`, and satisfies
 `card {(ρ, P) // χ(P, ρ) = 1} * n ≤ card Res(n, d) * (n + 4d * |Fq|^{2k + 1})`. -/
-@[open_question, search_keys "AC0[p]-Frege" "Krajicek" "Lemma 4.4" "binary search tree" "query retention" "arXiv:2609.35927"]
 def KrajicekLemma4QueryRetentionAndOmega1Obstruction : Prop :=
   (∀ (Fq : Type) [Field Fq] [Fintype Fq] (n e : ℕ),
     4 ≤ n → ∀ (j₀ j₁ : Fin n), j₀ ≠ j₁ → ∀ (T' : PhpSearchTree Fq n e),
@@ -135,7 +132,6 @@ over every finite field `Fq` (at `q = 2` and `b = ⌈log_2(n + 1)⌉`, depth `b 
 additive constant of the proved `n - 3 ≤ |Fq|^e` minimum depth, isolating an optimal-depth
 obstruction at `q = 2` to Krajíček's §6 constant lower-bound suggestion while leaving the
 inverse-polynomial hypothesis of Eq. (3) open). -/
-@[open_question, search_keys "AC0[p]-Frege" "Krajicek" "Lemma 4.4" "compressed bisection tree" "compressed depth" "arXiv:2609.35927"]
 def KrajicekCompressedLemma4BisectionEquivalenceAndOptimalDepthCollapse : Prop :=
   ∀ (Fq : Type) [Field Fq] [Fintype Fq] (n : ℕ) (j₀ j₁ : Fin n) (b : ℕ),
     (∀ (P : Fin (b + 1) → Fq) (t : Fin (b + 1)),

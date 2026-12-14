@@ -150,7 +150,7 @@ jobs:
           flags = {
               "has_acmr": bool(acmr_paths),
               "run_certificates": run_certificates,
-              "install_verifier_deps": run_certificates or any(p.startswith("experiments/") or p == "tools/verifier-requirements.txt" for p in acmr_paths),
+              "install_verifier_deps": run_certificates or any(p == "tools/verifier-requirements.txt" for p in acmr_paths),
               "run_tools_tests": any(p.startswith("tools/") for p in all_paths),
               "run_real_lean_tool_tests": any(p in lean_tools for p in all_paths),
               "lean_config_changed": bool(changed_lean_configs),
@@ -183,7 +183,7 @@ jobs:
         if: steps.classify.outputs.has_acmr == 'true'
         env:
           BASE_SHA: ${{ steps.resolve.outputs.base_sha }}
-        run: python3 -E -B -O tools/check_submission.py --diff "$BASE_SHA" --run-verifiers --verifier-timeout 60
+        run: python3 -E -B -O tools/check_submission.py --diff "$BASE_SHA"
 
       - name: Verify changed certificate families
         if: steps.classify.outputs.run_certificates == 'true'
@@ -385,7 +385,7 @@ jobs:
           for group_files, extra_flags in ((tm_files, ["--compiled", "--require-compiled"]), (other_files, ["--compiled"])):
               if not group_files:
                   continue
-              proc = subprocess.run([sys.executable, "-E", "-B", "tools/verify_lean.py", *extra_flags, "--jobs", "2", "--allow-no-theorems", "--timeout", "600", "--json", *group_files], stdout=subprocess.PIPE, text=True, check=False)
+              proc = subprocess.run([sys.executable, "-E", "-B", "tools/verify_lean.py", *extra_flags, "--jobs", "2", "--timeout", "600", "--json", *group_files], stdout=subprocess.PIPE, text=True, check=False)
               print(proc.stdout, flush=True)
               if proc.returncode != 0:
                   subprocess.run(["df", "-h", "/"], check=False)

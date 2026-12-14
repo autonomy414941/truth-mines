@@ -1,4 +1,3 @@
-import TruthMines.Frontier
 import TruthMines.ValiantMatrixRigidity.SupercriticalShellProjectionRigidity
 
 /-!
@@ -70,7 +69,6 @@ Do there exist an integer exponent parameter `q ≥ 1`, a positive rank constant
 threshold `N_min : ℕ`, and a family of `2 ^ n × 2 ^ n` matrices `M_n` over `𝔽₃ = ZMod 3` such that
 for all `n ≥ N_min` and every target rank `r` with `(r : ℝ) * (n : ℝ) ≤ c * (2 : ℝ) ^ n`, at least
 `N ^ (1 + 1 / q)` entries (`N = 2 ^ n`) must be modified to drop the rank of `M_n` to `r`? -/
-@[open_question, search_keys "Valiant matrix rigidity" "superlinear circuit lower bound" "logarithmic depth linear circuit" "matrix rigidity F3"]
 def ValiantMatrixRigidityConjectureOverTernaryField : Prop :=
   ∃ (q : ℕ) (c : ℝ) (N_min : ℕ) (M : ∀ n : ℕ, Matrix (BoolCube n) (BoolCube n) (ZMod 3)),
     1 ≤ q ∧ 0 < c ∧
@@ -82,7 +80,6 @@ def ValiantMatrixRigidityConjectureOverTernaryField : Prop :=
 Does there exist a constant error fraction `δ > 0` such that for every quadratic multiplier
 `K : ℕ`, `R_{H_n}^{𝔽₃}(K * n²) > δ * 2 ^ (2 * n)` for all sufficiently large `n` (i.e., `H_n`
 over `𝔽₃` remains rigid against `δ`-fraction corruption at rank `ω((log N)²)` where `N = 2 ^ n`)? -/
-@[open_question, search_keys "Walsh-Hadamard matrix rigidity" "superlogarithmic rank matrix rigidity" "2608.06592" "superquadratic log rank"]
 def WalshHadamardSuperquadraticLogRankRigidity : Prop :=
   ∃ δ : ℝ, 0 < δ ∧
     ∀ K : ℕ, ∃ N_min : ℕ,
@@ -95,7 +92,6 @@ Do there exist an error fraction `δ ∈ ((2 * √3 - 3) / 3, 2 / 3)`, a quadrat
 `c > 0`, and a threshold `N_min : ℕ` such that `R_{H_n}^{𝔽₃}(⌊c * n²⌋) > δ * 2 ^ (2 * n)` for all
 `n ≥ N_min`, extending quadratic-logarithmic rigidity of `H_n` past the row-pruned Walsh–Fourier
 shell threshold `(2 * √3 - 3) / 3 ≈ 0.1547`? -/
-@[open_question, search_keys "Walsh-Hadamard matrix rigidity" "2608.06592" "high error matrix rigidity" "ternary Hadamard rigidity above 0.1547"]
 def WalshHadamardAboveShellThresholdTernaryQuadraticRigidity : Prop :=
   ∃ (δ c : ℝ) (N_min : ℕ),
     (2 * Real.sqrt 3 - 3) / 3 < δ ∧ δ < 2 / 3 ∧ 0 < c ∧
@@ -110,7 +106,6 @@ Do there exist an error fraction `δ ∈ ((2 - √3) / 3, 2 / 3)`, a quadratic r
 and a threshold `N_min : ℕ` such that `R_{H_n}^{𝔽₃}(⌊c * n²⌋) > δ * 2 ^ (2 * n)` for all
 `n ≥ N_min`, extending quadratic-logarithmic rigidity of `H_n` past the signed-column phase
 transition `δ_* = (2 - √3) / 3 ≈ 0.0893`? -/
-@[open_question, search_keys "Walsh-Hadamard matrix rigidity" "2608.06592" "high error matrix rigidity" "ternary Hadamard rigidity"]
 def WalshHadamardSupercriticalTernaryQuadraticRigidity : Prop :=
   ∃ (δ c : ℝ) (N_min : ℕ),
     (2 - Real.sqrt 3) / 3 < δ ∧ δ < 2 / 3 ∧ 0 < c ∧
@@ -149,7 +144,6 @@ Over `𝔽₃ = ZMod 3`, the `2 ^ n × 2 ^ n` Walsh–Hadamard matrix `H_n` sati
 5. `(3 * 2 ^ (2 * n)) / 20 < R_{H_n}^{𝔽₃}(n² / 600)` for all `n ≥ 9724` (`15%` corruption, supercritical);
 6. for every `δ ∈ (0, (2 * √3 - 3) / 3)`, `δ * 2 ^ (2 * n) < R_{H_n}^{𝔽₃}(⌊c * n²⌋)` for some
    `c > 0` and all sufficiently large `n`. -/
-@[open_question, search_keys "Superlogarithmic-Rank Matrix Rigidity for the Walsh-Hadamard Transform" "2608.06592" "supercritical Walsh-Hadamard rigidity" "Fourier shell projection matrix rigidity"]
 def SupercriticalShellWalshHadamardTernaryQuadraticRigidity : Prop :=
   (∀ n : ℕ, 876 ≤ n →
     2 ^ (2 * n) / 20 < matrixRigidity (walshHadamard (ZMod 3) n) ((n ^ 2) / 24)) ∧
@@ -188,7 +182,6 @@ For every field `F`, every fan-in-`Δ` (`1 ≤ Δ`), depth-`2 ^ L` (`1 ≤ L`) a
 `C` computing `M : Matrix (Fin outDim) (Fin inDim) F`, and every cut parameter `k ≤ L`,
 `matrixRigidity M ((k * C.wireCount) / L) ≤ outDim * Δ ^ (2 ^ (L - k))`; contrapositively,
 `outDim * Δ ^ (2 ^ (L - k)) < matrixRigidity M r` implies `r < (k * C.wireCount) / L`. -/
-@[open_question, search_keys "Valiant matrix rigidity" "Graph-theoretic arguments in low-level complexity" "linear circuit wire cut" "MFCS 1977"]
 def ValiantLinearCircuitRigidityReduction : Prop :=
   ∀ (F : Type) [Field F] [DecidableEq F]
     (inDim outDim gateDim Δ L k r : ℕ)
@@ -218,7 +211,6 @@ precision `q ≥ 1`, there exist `m ≥ 1`, `0 < ρ < 1`, and `C > 0` such that 
 `walshHadamard F n` admits a rank-`r` approximation `L` with row sparsity `s` satisfying
 `matrixRigidity (walshHadamard F n) r ≤ 2 ^ n * s`, `r ^ m ≤ C * ρ ^ n * (2 ^ n) ^ m`, and
 `s ^ q ≤ C * 2 ^ n`. -/
-@[open_question, search_keys "Probabilistic rank and matrix rigidity" "Alman Williams Walsh-Hadamard" "1611.05558" "Hadamard not rigid"]
 def AlmanWilliamsWalshHadamardSublinearNonRigidity : Prop :=
   ∀ (F : Type) [Field F] [DecidableEq F] (q : ℕ), 1 ≤ q →
     ∃ (m : ℕ) (ρ C : ℝ),
@@ -244,7 +236,6 @@ Over `𝔽₃ = ZMod 3`, the `2 ^ n × 2 ^ n` Walsh–Hadamard matrix `H_n` sati
 5. for every `δ ∈ (0, (2 - √3) / 3)`, `δ * 2 ^ (2 * n) < R_{H_n}^{𝔽₃}(⌊c * n²⌋)` for some `c > 0`
    and all sufficiently large `n`
 (strictly improving Alman, `arXiv:2608.06592`, August 2026: `⌊n² / 80⌋` at `1%` for `n ≥ 2000`). -/
-@[open_question, search_keys "Superlogarithmic-Rank Matrix Rigidity for the Walsh-Hadamard Transform" "2608.06592" "Josh Alman Walsh-Hadamard F3" "quadratic logarithmic rigidity"]
 def ImprovedWalshHadamardTernaryQuadraticRigidity : Prop :=
   (∀ n : ℕ, 14 ≤ n →
     2 ^ (2 * n) / 100 < matrixRigidity (walshHadamard (ZMod 3) n) ((n ^ 2) / 16)) ∧
@@ -276,7 +267,6 @@ Every nontrivial additive character `ψ : ZMod 3 → ℂ` satisfies `Re ψ(±1) 
 `((3 / 4) ^ (k * s)) / (2 ^ n - 1) ≤ 𝔼_{β ∈ probeDomain n k} [|⟨p_α, p_β⟩| ^ s]`; and consequently
 for every `δ ∈ [(2 - √3) / 3, 2 / 3]`, the unrelaxed Lemma 2 `TT*` bound satisfies
 `((1 - (3 / 2) * δ) ^ (2 * k * s)) / 𝔼_β [|⟨p_α, p_β⟩| ^ s] < 2 ^ n` (`r < (log₃ 2) * n`). -/
-@[open_question, search_keys "Walsh-Hadamard matrix rigidity" "2608.06592" "signed column phase method barrier" "ternary character phase transition"]
 def SignedColumnPhaseMethodCriticalCollapse : Prop :=
   (∀ (ψ : ZMod 3 → ℂ),
     ψ 0 = 1 → (∀ a b : ZMod 3, ψ (a + b) = ψ a * ψ b) → ψ 1 ≠ 1 →

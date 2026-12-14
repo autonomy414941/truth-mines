@@ -1,4 +1,3 @@
-import TruthMines.Frontier
 import TruthMines.TotientDivisorJumpShifts.NonSquarefreeThresholdFor3Factors
 import TruthMines.TotientDivisorJumpShifts.IdealPteThresholdFor4Primes
 
@@ -29,7 +28,6 @@ for all `4 ∤ h`):
 For every integer `n ≥ 2` and every shift `h ≥ 1` with `¬ 4 ∣ h`, the simultaneous jump equations
 `φ(n + h) = φ(n) + h` and `σ(n + h) = σ(n) + h` hold if and only if both `n` and `n + h` are
 prime. -/
-@[open_question, search_keys "2612.11267" "simultaneous jumps of the totient and sum-of-divisors" "unconditional non-multiple of 4"]
 def UnconditionalNonMultipleOf4JumpPrimality : Prop :=
   ∀ n h : ℕ, 2 ≤ n → 1 ≤ h → ¬ 4 ∣ h →
     (SimultaneousJump n h ↔ Nat.Prime n ∧ Nat.Prime (n + h))
@@ -42,7 +40,6 @@ theorem unconditionalNonMultipleOf4JumpPrimality_proved :
 For every positive shift `h ≥ 1`, no prime square `p^2` can appear as either endpoint `n` or
 `n + h` of a simultaneous totient and divisor-sum jump, and no pair of composite prime powers
 `(p^a, q^b)` (`a, b ≥ 2`) can satisfy the simultaneous jump equations. -/
-@[open_question, search_keys "2612.11267" "2606.10331" "simultaneous jumps prime square exclusion"]
 def PrimeSquareSimultaneousJumpExclusion : Prop :=
   (∀ p n h : ℕ, Nat.Prime p → 1 ≤ n → 1 ≤ h →
     ¬ SimultaneousJump (p ^ 2) h ∧ (n + h = p ^ 2 → ¬ SimultaneousJump n h)) ∧
@@ -62,7 +59,6 @@ Among composite simultaneous jumps with `Ω(n) ≤ 3` and `Ω(n + h) ≤ 3` wher
 is non-squarefree, the minimal shift is `h = 852` (attained at `(2431, 3283) = (11*13*17, 7^2*67)`
 with `8 ∤ 852`, showing why the squarefree hypothesis in Blume–Mayle Theorem 1 is essential for
 `h ≡ 4 (mod 8)`). -/
-@[open_question, search_keys "2612.11267" "non-squarefree three prime factor jump" "852"]
 def NonSquarefreeFactorCount3MinimalShift : Prop :=
   (∀ n h : ℕ, 2 ≤ n → 1 ≤ h →
     omegaCount n ≤ 3 → omegaCount (n + h) ≤ 3 →
@@ -79,7 +75,6 @@ theorem nonSquarefreeFactorCount3MinimalShift_proved :
 For every simultaneous jump between two products of four distinct primes (whether odd or even),
 the shift `h` is divisible by `32`, and an even solution is realized at `h = 768`
 (`2 * 379 * 1009 * 1069 → 2 * 461 * 571 * 1553`). -/
-@[open_question, search_keys "2612.11267" "four prime simultaneous jump" "32 divides shift"]
 def ShiftDivisibleBy32Of4Primes : Prop :=
   (∀ n h p₁ p₂ p₃ p₄ q₁ q₂ q₃ q₄ : ℕ,
     IsProdOf4Primes n p₁ p₂ p₃ p₄ →
@@ -97,7 +92,6 @@ Every ideal degree-3 PTE simultaneous jump between two products of four distinct
 `576 ∣ h` and `5760 ≤ h`, with equality if and only if the eight primes form an OEIS `A022012`
 octuplet `(p, p+2, p+6, p+12, p+14, p+20, p+24, p+26)` (minimal witness at `p = 17`,
 `657169 → 662929`). -/
-@[open_question, search_keys "2612.11267" "A022012" "Prouhet-Tarry-Escott four prime 5760"]
 def IdealPteThresholdFor4Primes : Prop :=
   (∀ n h p₁ p₂ p₃ p₄ q₁ q₂ q₃ q₄ : ℕ,
     IsProdOf4Primes n p₁ p₂ p₃ p₄ →
@@ -123,7 +117,6 @@ theorem idealPteThresholdFor4Primes_proved :
 Are every composite solution `n ≥ 4` to `φ(n + 12) = φ(n) + 12` and `σ(n + 12) = σ(n) + 12`
 of the prime-quadruplet semiprime form `n = p * (p + 8)`, `n + 12 = (p + 2) * (p + 6)` with
 `p, p + 2, p + 6, p + 8` all prime? -/
-@[open_question, search_keys "2606.10331" "A056777" "simultaneous jumps of length 12"]
 def Length12SimultaneousJumpSemiprimeConjecture : Prop :=
   ∀ n : ℕ, IsCompositeNat n → SimultaneousJump n 12 →
     ∃ p : ℕ, Nat.Prime p ∧ Nat.Prime (p + 2) ∧ Nat.Prime (p + 6) ∧ Nat.Prime (p + 8) ∧
@@ -134,7 +127,6 @@ def Length12SimultaneousJumpSemiprimeConjecture : Prop :=
 For every `k ≥ 2`, do there exist infinitely many distinct shifts `h ≥ 1` and arbitrarily large
 `n` such that `n` and `n + h` are each products of `k` distinct primes and satisfy
 `SimultaneousJump n h`? -/
-@[open_question, search_keys "2612.11267" "A383393" "simultaneous jumps squarefree k primes"]
 def InfinitelyManyKPrimeSimultaneousJumps : Prop :=
   ∀ k : ℕ, 2 ≤ k →
     ∀ N₀ H₀ : ℕ, ∃ n h : ℕ, N₀ ≤ n ∧ H₀ ≤ h ∧ 1 ≤ h ∧

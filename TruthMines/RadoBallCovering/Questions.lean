@@ -1,4 +1,3 @@
-import TruthMines.Frontier
 import TruthMines.RadoDiskCovering.Questions
 import TruthMines.RadoBallCovering.Defs
 import TruthMines.RadoBallCovering.MainBound
@@ -34,7 +33,6 @@ theorem radoUnitBalls3DBeatsFCC_proved :
 Every finite collection of closed unit balls in `ℝ³` admits a pairwise-disjoint subcollection
 covering at least `65267 * π / (1500625 * √2)` (`= (1566408 / 1500625) * (π / (24 √2))`) of the
 total union volume. -/
-@[open_question, search_keys "Rado covering problem unit balls R^3" "pi/(24 sqrt 2)" "65267"]
 def RadoUnitBalls3DSymbolicBound : Prop :=
   UnitBallCoveringRatio 3 (65267 * Real.pi / (1500625 * √2))
 
@@ -44,7 +42,6 @@ theorem radoUnitBalls3DSymbolicBound_proved : RadoUnitBalls3DSymbolicBound :=
 /-- **Explicit `9661 / 100000` Lower Bound for Congruent Unit Balls in `ℝ³` (`0.09661`)**:
 Every finite collection of closed unit balls in `ℝ³` contains a pairwise-disjoint subcollection
 whose union occupies at least `9661 / 100000` of the total union volume. -/
-@[open_question, search_keys "Rado covering problem unit balls R^3" "9661/100000" "f(B^3)"]
 def RadoUnitBalls3D9661Div100000 : Prop :=
   UnitBallCoveringRatio 3 (9661 / 100000)
 
@@ -58,7 +55,6 @@ Does there exist `c > π² / 256` (the classical Blichfeldt bound for the Hurwit
 minimal spacing `4`, covolume `128`) such that every finite collection of closed unit balls in
 `ℝ⁴` contains a pairwise-disjoint subcollection covering at least a fraction `c` of the union
 volume? -/
-@[open_question, search_keys "Rado covering problem unit balls R^4" "D_4 lattice" "pi^2/256"]
 def RadoUnitBalls4DBeatsD4 : Prop :=
   ∃ c : ℝ, Real.pi ^ 2 / 256 < c ∧ UnitBallCoveringRatio 4 c
 
@@ -67,7 +63,6 @@ In `ℝ³`, the Rankin / Davenport–Hajós elementary upper bound `(3 + 1)(1 + 
 (Dall'Ara–Dumitrescu, `arXiv:2604.17509v3`, Theorem 6.2) is weaker than the classical upper bound
 `1 / 8 = 0.125`. Does Radó's covering constant for congruent unit balls in `ℝ³` satisfy
 `f(B³) < 1 / 8`? -/
-@[open_question, search_keys "Rado covering problem unit balls R^3" "f(B^3) < 1/8" "2604.17509"]
 def RadoUnitBalls3DStrictlyBelowEighth : Prop :=
   radoUnitBallConstant 3 < 1 / 8
 

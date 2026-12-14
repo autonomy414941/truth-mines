@@ -1,4 +1,3 @@
-import TruthMines.Frontier
 import TruthMines.VossCycles.Counterexample
 
 /-!
@@ -57,7 +56,6 @@ def VossConjecture (k : ℕ) : Prop :=
 /-- **Voss's 1991 Conjecture at `k = 5`** (`VossConjecture 5`): If `G` is a `5`-connected finite
 simple graph with `δ(G) ≥ r ≥ 10`, then every longest cycle `C` of `G` is either a `D₄`-cycle
 (every component of `G - V(C)` has order `< 4`) or has length at least `5(r - 3)`. -/
-@[open_question, search_keys "Voss conjecture" "Veldman" "D_4-cycle" "2606.03696" "longest cycle"]
 def VossConjectureAtFive : Prop :=
   VossConjecture 5
 
@@ -76,7 +74,6 @@ theorem vossConjectureAtFive_disproved : ¬ VossConjectureAtFive := by
 every integer `k ≥ 5`. (See `voss_conjecture_counterexample_all_ge_five` in `Counterexample.lean`
 for the stronger parametric statement covering all `r ≥ max (2 * k) 12`, arbitrary `D_ℓ`
 thresholds `ℓ : ℕ`, and every cycle of `vossGraph (r - 1) (max 2 ℓ)`.) -/
-@[open_question, search_keys "Voss conjecture" "Veldman" "D_4-cycle" "2606.03696" "longest cycle"]
 def VossConjectureFailsForAllKGeFive : Prop :=
   ∀ k : ℕ, 5 ≤ k → ¬ VossConjecture k
 
@@ -100,7 +97,6 @@ not an open problem stated in the literature): Does Voss's conjecture at `k = 5`
 `r ∈ {10, 11}`? On the family `K_{r-1} ∨ r K_{1, m}`, the circumference `4(r - 1)` equals
 `40 = 5(11 - 3)` at `r = 11` and `36 > 35 = 5(10 - 3)` at `r = 10`, so any counterexample for
 `r ∈ {10, 11}` (if one exists) requires a different structure. -/
-@[open_question, search_keys "Voss conjecture" "Veldman" "D_4-cycle" "2606.03696" "longest cycle"]
 def VossConjectureAtFiveSmallR : Prop :=
   ∀ (V : Type) [Fintype V] [DecidableEq V] (G : SimpleGraph V) [DecidableRel G.Adj]
     (r : ℕ), (r = 10 ∨ r = 11) → IsKConnected G 5 → r ≤ G.minDegree →

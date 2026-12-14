@@ -1,0 +1,55 @@
+schema_version = 1
+family = "percolation-z3-bounds"
+description = "Deterministic lower bound p_c^bond(Z^3) > 22553/100000 via an 11-step geodesic transfer matrix."
+
+[[claims]]
+id = "cubic-bond-percolation-cpp-and-cube"
+summary = "Audit unit-cube path bounds across all 4,096 configurations and certify p_c^bond(Z^3) > 22553/100000 via the C++17 62-bit dyadic integer verifier."
+tier = "standard"
+
+[[claims.build]]
+name = "compile-independent"
+argv = ["g++", "-std=c++17", "-O2", "-Wall", "-Wextra", "{family_dir}/independent.cpp", "-o", "{build_dir}/independent", "-lm"]
+timeout_seconds = 60
+
+[[claims.checks]]
+name = "unit-cube-exhaustive-bounds"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/check_cube.py"]
+timeout_seconds = 60
+expect_stdout_contains = ["Passed 444 path bounds on all 4096 bond configurations"]
+
+[[claims.checks]]
+name = "cpp-certify-22553-and-controls"
+kind = "positive"
+argv = ["{build_dir}/independent"]
+timeout_seconds = 90
+expect_stdout_contains = ["p=22553/100000, rho <= 99999/100000, failed rows=0"]
+
+[[claims.checks]]
+name = "cpp-reject-contraction-at-113-500"
+kind = "negative"
+argv = ["{build_dir}/independent", "--check-contract", "113", "500"]
+timeout_seconds = 90
+expect_exit = 1
+expect_stdout_contains = ["p=113/500, rho <= 99999/100000, failed rows="]
+
+[[claims]]
+id = "cubic-bond-percolation-exact-rational"
+summary = "Certify the exact rational spectral-radius bounds at 22553/100000, 113/500, and 1/2 in pure Python integer arithmetic."
+tier = "heavy"
+
+[[claims.checks]]
+name = "python-exact-rational-certificate"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py"]
+timeout_seconds = 180
+expect_stdout_contains = ["p=22553/100000  iteration=14  rho(M) <= 71593346171911206101565327970524551543/71593650579479928200000000000000000000"]
+
+[[claims.checks]]
+name = "python-reject-contraction-at-113-500"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--check-contract", "113/500"]
+timeout_seconds = 180
+expect_exit = 1
+expect_stdout_contains = ["contraction rejected: p=113/500"]

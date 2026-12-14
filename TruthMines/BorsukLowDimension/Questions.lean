@@ -1,4 +1,3 @@
-import TruthMines.Frontier
 import TruthMines.BorsukLowDimension.ThreeContactContinuousObstruction
 import TruthMines.BorsukLowDimension.AdaptiveRadialObstruction
 import TruthMines.BorsukLowDimension.DoubleTriangleFiveCover
@@ -93,7 +92,6 @@ covered by five subsets of uniform Euclidean diameter at most `√(999 / 1000) <
 regular-tetrahedron ceiling `R² = 3 / 8` by five subsets of Euclidean diameter at most
 `√(985 / 1000) < 0.9925 ≤ 199 / 200 = 0.995` (Peng–Wu's certificates for Theorem 5.6 give squared diameter
 at most `0.98408851763685` at this endpoint). -/
-@[open_question, search_keys "four-dimensional Borsuk problem" "four-contact circumball configuration" "squared circumradius 93/250 to 3/8" "ordered Hadamard frame" "simple polytope vertex certificate"]
 def FourContactHyperplaneStripFiveCover : Prop :=
   ∀ (S : Set (EuclideanSpace ℝ (Fin 4))) (c0 : EuclideanSpace ℝ (Fin 4)) (R : ℝ)
     (p : Fin 4 → EuclideanSpace ℝ (Fin 4)) (lam : Fin 4 → ℝ),
@@ -127,7 +125,6 @@ furthermore, whenever `93 / 250 ≤ R² ≤ 3 / 8`, either `S` admits a five-par
 diameter at most `√(999 / 1000) < 1` (covering all `m ≤ 4` configurations, since `R² > 1 / 3`
 excludes `m ≤ 3`), or `c₀` lies in the strict interior of a full-dimensional five-vertex boundary
 contact simplex (`m = 5`). -/
-@[open_question, search_keys "Borsuk conjecture in R^4" "minimal enclosing ball contact simplex" "Jung-Gram deficit stratification" "squared circumradius 0.372 to 0.375" "five-contact simplex reduction"]
 def MinimalCircumballFourContactStripFiveContactReduction : Prop :=
   ∀ S : Set (EuclideanSpace ℝ (Fin 4)),
     S.Nonempty →
@@ -165,7 +162,6 @@ coordinate plane (`PlaneTwoRotInvariant K`, permitting arbitrary asymmetric firs
 to the sharp antipodal/diametral radius ceiling `ρ_V = 1/2`), and for *every* second-plane angle
 `θ ∈ ℝ`, at least one of the three contact-anchored five-cell frames `(k, θ)` (`k ∈ Fin 3`) splits
 `K` into five pieces of uniform Euclidean diameter strictly below `1`. -/
-@[open_question, search_keys "four-dimensional Borsuk problem" "circumradius 1/sqrt(3)" "equilateral three-contact hull" "SO(2)-invariant adaptive frame" "bipartite Weierstrass polytope certificate"]
 def PlaneTwoRotInvariantAllAngleAdaptiveSplit : Prop :=
   ∀ K : Set (EuclideanSpace ℝ (Fin 4)),
     Admissible K → PlaneTwoRotInvariant K → ∀ θ : ℝ, ∃ k : Fin 3, FrameSplits K k θ
@@ -183,7 +179,6 @@ to the 2D Jung / Plane-2 equilateral ceiling `ρ = 1 / √3 ≈ 0.57735`), align
 frame angle with the primary Chebyshev boundary witness direction forces at least one of the three
 contact-anchored five-cell frames `(k, θ)` (`k ∈ Fin 3`) to split `K` into five pieces of uniform
 Euclidean diameter strictly below `1`. -/
-@[open_question, search_keys "four-dimensional Borsuk problem" "circumradius 1/sqrt(3)" "polar acute Chebyshev cap 23/40" "three-contact adaptive frame split" "4D bipartite polytope certificate"]
 def PolarAcuteCapThreeContactAdaptiveSplit : Prop :=
   ∀ K : Set (EuclideanSpace ℝ (Fin 4)), Admissible K →
     ∀ c2 c3 rho : ℝ, IsPlane2ChebyshevDisk K c2 c3 rho →
@@ -204,7 +199,6 @@ uniform Euclidean diameter `< 1` whenever `(c₂, c₃, ρ)` lies in the Chebysh
 (`√(c₂² + c₃²) + ρ ≤ 89/200`, or `‖c_V‖ ≥ 3/50 ∧ ρ ≤ 47/100`, or `‖c_V‖ ≥ 11/100 ∧ ρ ≤ 1/2`, or
 `‖c_V‖ ≥ 7/50` unconditionally), in the polar acute cap `23 / 40 ≤ ρ`, or `K` is
 `PlaneTwoRotInvariant K`. -/
-@[open_question, search_keys "Borsuk conjecture R^4" "acute Chebyshev-Jung inequality" "c_2^2 + c_3^2 + rho^2 <= 1/3" "unconditional Chebyshev threshold 7/50" "squared circumradius 1/3"]
 def EquilateralThreeContactChebyshevAndUnifiedFiveCover : Prop :=
   ∀ K : Set (EuclideanSpace ℝ (Fin 4)), Admissible K →
     (∃ c2 c3 rho : ℝ, IsPlane2ChebyshevDisk K c2 c3 rho ∧
@@ -240,7 +234,6 @@ so no two unit chords cover `[θ₀, θ₀ + 2π]` via connected single-cell arc
 at which all three contact frames fail to split `K` witnesses either two distinct unordered unit
 chords in `K` or a single unit chord in the simultaneous second-plane diagonal `(2, 2, 2)` or
 `(3, 3, 3)` that exits whenever `Real.cos (θ' - θ) ≤ 7 / 8`. -/
-@[open_question, search_keys "Borsuk four dimensions" "8 arctan(1/3)" "connected angular span unit chord" "125 triple simultaneous exclusion" "diagonal pinhole cos <= 7/8"]
 def EquilateralThreeContactConnectedArcAndPinholeObstruction : Prop :=
   ∀ K : Set (EuclideanSpace ℝ (Fin 4)), Admissible K →
     (∀ (k : Fin 3) (j : Fin 5) {θ₁ θ₂ : ℝ} {p q : EuclideanSpace ℝ (Fin 4)},
@@ -288,7 +281,6 @@ of uniform diameter strictly below `1` (`∀ k₁ k₂ : Fin 3, ¬ TwoContactSta
 the single-contact obstruction `¬ FixedContactStatement` at `k₁ = k₂ = 0`; finite three-contact
 grids are likewise obstructed by `EighteenFrameBlocker.counterexample` and
 `WeierstrassNineFrameBlocker.weierstrass_nine_false`). -/
-@[open_question, search_keys "four-dimensional Borsuk problem" "circumradius 1/sqrt(3)" "continuous two-contact adaptive frame obstruction" "equilateral three-contact circumball hull"]
 def EquilateralThreeContactTwoContactObstruction : Prop :=
   ∀ k₁ k₂ : Fin 3, ¬ ThreeContactAdaptiveFrames.TwoContactStatement k₁ k₂
 
@@ -303,7 +295,6 @@ balls `dist(x, contact b i)² ≤ 385/384` around two orthogonal equilateral bou
 triangles admits a single fixed five-cell affine partition of uniform Euclidean diameter
 `≤ 999 / 1000 < 1` (despite the impossibility of five-colouring the `3 × 3` double-triangle
 sector product, `DoubleTriangleSectors.counterexample`). -/
-@[open_question, search_keys "four-dimensional Borsuk" "orthogonal double triangle contacts" "385/384 enlarged contact hull" "999/1000 affine five-cover"]
 def OrthogonalDoubleTriangleEnlargedFiveCover : Prop :=
   ∃ colour : EuclideanSpace ℝ (Fin 4) → Fin 5,
     ∀ x ∈ DoubleTriangleFiveCover.enlargedHull,
@@ -327,7 +318,6 @@ and on the polar acute cap `ρ ≥ 23/40`, whereas the Chebyshev–Jung staircas
 without asserting `FrameSplits`. The remaining cases for the five-part cover are among bodies
 without Plane-2 rotation invariance satisfying `‖c_V‖ + ρ > 89/200`, `‖c_V‖ < 7/50`, and
 `ρ < 23/40`, outside the two intermediate staircase regimes.) -/
-@[open_question, search_keys "Borsuk conjecture dimension 4" "circumradius 1/sqrt(3)" "three-contact adaptive frame" "FrameSplits vs shifted Chebyshev five-cover"]
 def EquilateralThreeContactAdaptiveFramesConjecture : Prop :=
   ThreeContactAdaptiveFrames.Statement
 
@@ -338,7 +328,6 @@ uniform Euclidean diameter strictly less than `1`? (Chalmers 2026, `arXiv:2611.1
 `MinimalCircumballFourContactStripFiveContactReduction` settles all `m ≤ 4` minimal-circumball
 contact configurations and reduces `[93/250, 373/1000)` strictly to full-dimensional five-contact
 boundary simplices `m = 5`.) -/
-@[open_question, search_keys "Borsuk's conjecture in dimension 4" "four-dimensional Borsuk number is five" "b(4) = 5" "Logan Chalmers 2611.17375"]
 def FourDimensionalBorsukFivePartConjecture : Prop :=
   ∀ S : Set (EuclideanSpace ℝ (Fin 4)),
     Bornology.IsBounded S →

@@ -1,4 +1,3 @@
-import TruthMines.Frontier
 import TruthMines.CernyCubicResetBound.Below7Over48
 import TruthMines.CernyCubicResetBound.ExplicitSmallRemainderBound
 
@@ -63,7 +62,6 @@ namespace TruthMines.CernyCubicResetBound
 There exists a state-count threshold `thresholdStates` such that every synchronizing deterministic
 finite automaton `A` on `n ≥ thresholdStates` states over any alphabet satisfies
 `resetThreshold(A) ≤ (7 / 48 - 1 / 10^{13}) n^3`. -/
-@[open_question, search_keys "Cerny conjecture" "7/48 - 10^-13" "cubic reset threshold" "synchronizing automata" "Borisov 2026"]
 def SubSevenFortyEightTenPowThirteenResetBound : Prop :=
   ∃ thresholdStates : ℕ,
     ∀ (Q α : Type) [Fintype Q] [DecidableEq Q] [Nonempty Q]
@@ -85,7 +83,6 @@ Every synchronizing deterministic finite automaton `A` on `n ≥ 1` states over 
 (without strong connectivity or large-`n` assumptions) satisfies
 `resetThreshold(A) ≤ (41 / 250) n^3 + 42 n^2`, strictly improving Borisov's explicit bound
 `(24646 / 149769) n^3 + 50 n^2` for every `n ≥ 1`. -/
-@[open_question, search_keys "Cerny conjecture" "41/250 n^3 + 42 n^2" "explicit small-remainder reset bound" "all-n synchronizing automata" "Borisov 24646/149769"]
 def ExplicitAllStateFortyOneTwoFiftyResetBound : Prop :=
   (∀ (Q α : Type) [Fintype Q] [DecidableEq Q] [Nonempty Q]
     (A : Automaton Q α),
@@ -113,7 +110,6 @@ theorem explicitAllState41Over250ResetBound_proved :
 (3) Every minimum-length corank-`r` witness `v` with `2 ≤ |singletonFibers(v)|` and
     `n - |singletonFibers(v)| < corankGap tau` satisfies
     `corankGap r ≤ minCorankLength tau + (n - |singletonFibers(v)|)`. -/
-@[open_question, search_keys "Cerny conjecture" "source defect corank gap" "singleton fibers avoiding word" "exact transversal separation" "synchronizing automata"]
 def SourceDefectAndFiberMultiplicityCorankGapBounds : Prop :=
   (∀ (Q α : Type) [Fintype Q] [DecidableEq Q] [Nonempty Q]
     (A : Automaton Q α),
@@ -157,7 +153,6 @@ theorem sourceDefectAndFiberMultiplicityCorankGapBounds_proved :
 /-- **Černý's Quadratic Reset-Threshold Conjecture (1964)**:
 Does every synchronizing deterministic finite automaton `A` on `n ≥ 1` states satisfy
 `resetThreshold(A) ≤ (n - 1)^2`? -/
-@[open_question, search_keys "Cerny conjecture" "(n-1)^2" "Jan Cerny 1964" "reset threshold" "synchronizing automata"]
 def CernyQuadraticResetConjecture : Prop :=
   ∀ (Q α : Type) [Fintype Q] [DecidableEq Q] [Nonempty Q]
     (A : Automaton Q α),
@@ -168,7 +163,6 @@ def CernyQuadraticResetConjecture : Prop :=
 Does every synchronizing binary (`α = Bool`) deterministic finite automaton on `13` states satisfy
 `resetThreshold(A) ≤ 144`? (Smallest open state count for two-letter synchronizing DFAs, above the
 exhaustive `n ≤ 12` verification of Kisielewicz, Kowalski, and Szykuła, `arXiv:1607.04025`.) -/
-@[open_question, search_keys "Cerny conjecture n=13" "binary synchronizing automata" "144" "reset threshold"]
 def BinaryThirteenStateCernyConjecture : Prop :=
   ∀ (Q : Type) [Fintype Q] [DecidableEq Q] [Nonempty Q]
     (A : Automaton Q Bool),

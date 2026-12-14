@@ -1,4 +1,3 @@
-import TruthMines.Frontier
 import TruthMines.NavierStokes3DOrbitAndAPosteriori.OctahedralFourierLatticeAndSphericalConjecture
 import TruthMines.NavierStokes3DOrbitAndAPosteriori.FacePatchShellBarrierAndSymmetricStretching
 import TruthMines.NavierStokes3DOrbitAndAPosteriori.CriticalSpaceAPosterioriAndGlobalRestart
@@ -29,7 +28,6 @@ Conjecture 13.5 and Refutation of the Linear `O(N H)` Face-Patch Shell-Window Bo
 3. No linear shell-window bound `#R_{f, H}(k) ≤ C (N H + 1)` holds across `Λ_N^cube`
    (refuting the `Lemma A.4` step of `arXiv:2603.23293v1` Proposition 3.12 and answering
    `arXiv:2604.12188v1` Remark 4.8 negatively). -/
-@[open_question, search_keys "Navier-Stokes" "Kiriukhin" "2603.23293" "2604.12188" "Conjecture 13.5" "octahedral orbit"]
 def KiriukhinSphericalIncidenceAndFacePatchResolution : Prop :=
   (∀ N : ℕ, (orbitSet (cubicLattice N)).card = Nat.choose (N + 3) 3 - 1) ∧
   (∀ N : ℕ, 8 ≤ N →
@@ -58,7 +56,6 @@ theorem kiriukhinSphericalIncidenceAndFacePatchResolution_proved :
 Remark 5.9, proved for Kiriukhin's printed model triad coefficient
 `|k|² Re(conj(û_k) · [-i P(k)((k - p)(û_p · û_{k - p}))])`, as distinct from the physical
 convection tensor `-i P(k)[(û_p · (k - p)) û_{k - p}]`). -/
-@[open_question, search_keys "Navier-Stokes" "orbit stretching matrix" "2603.23293" "2604.12188" "Onsager exponent" "Leray depletion"]
 def DeterministicOrbitStretchingAndOnsagerThreshold : Prop :=
   (∀ (D : Finset Wavevector), IsOctahedralTruncation D →
     ∀ (s M : ℝ), 1 ≤ s → 0 ≤ M →
@@ -99,7 +96,6 @@ theorem deterministicOrbitStretchingAndOnsagerThreshold_proved :
 
 /-- Comparison of the scalar smallness conditions for positive residual and multiplier.
 The corresponding stability estimate is `sharpened_bgt_two_factor_criterion`. -/
-@[open_question, search_keys "2509.25105" "Brunk Giesselmann Tscherpel" "Condition (42)"]
 def SharpenedBGTConditionComparison : Prop :=
   ∀ (T' B₁ B₂ A M : ℝ), 0 ≤ T' → 0 ≤ B₁ → 0 ≤ B₂ → 0 < A → 0 < M →
     sharpenedBGTConditionLHS T' B₁ B₂ A M ≤ ((1 : ℝ) / 6) * bgtCondition42LHS T' B₁ B₂ A M ∧
@@ -124,7 +120,6 @@ Fourier–Galerkin vector field `galerkinNavierStokesRHS` satisfies
 `totalEnstrophy (cubicLattice N) (u_N t) ≤ B` and
 `orbitMatrixInfNorm (cubicLattice N) (physicalSymOrbitStretching (cubicLattice N) (u_N t)) ≤ B`
 for all `t ∈ [0, T]`? -/
-@[open_question, search_keys "3D Navier-Stokes" "global regularity" "Millennium problem" "orbit-level continuation" "2603.23293"]
 def NavierStokes3DUniformOrbitStretchingIntegrabilityQuestion : Prop :=
   ∀ (ν T : ℝ), 0 < ν → 0 < T →
     ∀ (u₀ : FourierVelocity),

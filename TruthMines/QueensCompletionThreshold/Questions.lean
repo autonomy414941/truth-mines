@@ -1,5 +1,4 @@
 import Mathlib.Topology.Instances.Real.Lemmas
-import TruthMines.Frontier
 import TruthMines.QueensCompletionThreshold.LowMomentCompletion
 import TruthMines.QueensCompletionThreshold.MomentDual
 
@@ -44,7 +43,6 @@ For all sufficiently large `n`, `(queensCompletionThreshold n : ℝ) < (53 / 250
 (`qc(n) < 0.212 n`), strictly improving Hugo Møller Nielsen's June 2026 bound `qc(n) < 0.216 n`
 (`arXiv:2606.24400v1`, Theorem 2) and Glock, Munhá Correia, and Sudakov's bound
 `qc(n) ≤ 0.241 n` (2022). -/
-@[open_question, search_keys "n-queens completion threshold" "queens completion threshold" "qc(n)" "arXiv:2606.24400" "Hugo Moller Nielsen"]
 def QueensCompletionThresholdSubPointTwoOneTwo : Prop :=
   ∀ᶠ n : ℕ in Filter.atTop,
     (queensCompletionThreshold n : ℝ) < (53 / 250 : ℝ) * (n : ℝ)
@@ -58,7 +56,6 @@ theorem queensCompletionThresholdSub0_212_proved :
 Every full `m`-queens configuration `Q` on `{0, ..., m - 1}²` satisfies
 `5 * m² ≤ 8 * queensLinfMoment m Q + 5`, showing that the normalized `L∞` moment `κ(Q)` of any
 central `m`-queens block satisfies `liminf κ(Q) ≥ 5 / 8 = 0.625`. See `queensLinfMoment_dual_lower_bound` for a stronger inequality. -/
-@[open_question, search_keys "queens L-infinity moment" "central queens block moment" "n-queens tent wave moment bound" "5/8 queens bound"]
 def CentralQueensLinfMomentFiveEighthsBarrier : Prop :=
   ∀ (m : ℕ) (Q : Finset (ℕ × ℕ)), IsFullQueensConfig m Q →
     5 * (m : ℤ) ^ 2 ≤ 8 * queensLinfMoment m Q + 5
@@ -72,7 +69,6 @@ theorem centralQueensLinfMoment5Over8Barrier_proved :
 For every full `L`-queens configuration `T` and every `q : ℕ` (`k = 6 * q + 1`), replacing each
 queen `(A, B) ∈ T` by the modular knight block `{(A*k + r, B*k + (2*r) % k) : 0 ≤ r < k}` produces
 a full `(L * k)`-queens configuration. -/
-@[open_question, search_keys "Polya product n-queens" "compound n-queens construction" "modular knight queens blowup" "lexicographic product queens"]
 def PolyaModularKnightQueensProduct : Prop :=
   ∀ (L : ℕ) (T : Finset (ℕ × ℕ)), IsFullQueensConfig L T → ∀ q : ℕ,
     IsFullQueensConfig (L * (6 * q + 1)) (polyaProductQueens (6 * q + 1) T)
@@ -88,7 +84,6 @@ theorem polyaModularKnightQueensProduct_proved :
 Does `queensCompletionThreshold n < (1 / 5) * n` hold for all sufficiently large `n`?
 The central moment test requires `75 (n - 3m)² < 223 m²` by `central_moment_test_barrier`,
 even if the slope is allowed to vary. Reaching `0.20 n` requires a different argument. -/
-@[open_question, search_keys "n-queens completion threshold 0.20" "queens completion upper bound" "qc(n) upper bound" "Glock Munha Correia Sudakov"]
 def QueensCompletionThresholdSubOneFifth : Prop :=
   ∀ᶠ n : ℕ in Filter.atTop,
     (queensCompletionThreshold n : ℝ) < (1 / 5 : ℝ) * (n : ℝ)
@@ -96,7 +91,6 @@ def QueensCompletionThresholdSubOneFifth : Prop :=
 /-- **Existence of the Asymptotic `n`-Queens Completion Ratio `lim_{n → ∞} qc(n) / n`**:
 Does the normalized `n`-queens completion threshold `qc(n) / n` converge to a limit
 `c ∈ [1 / 60, 921 / 4349]` as `n → ∞`? -/
-@[open_question, search_keys "n-queens completion threshold limit" "asymptotic queens completion constant" "lim qc(n)/n" "Glock Sudakov n-queens completion"]
 def QueensCompletionThresholdAsymptoticLimitExists : Prop :=
   ∃ c : ℝ, Filter.Tendsto
     (fun n : ℕ => (queensCompletionThreshold n : ℝ) / (n : ℝ))

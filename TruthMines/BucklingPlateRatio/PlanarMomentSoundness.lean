@@ -6,6 +6,7 @@ import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Push
 import Mathlib.Tactic.Ring
+import TruthMines.Core.IntervalChainSoundness
 import TruthMines.BucklingPlateRatio.PlanarMomentSystem
 
 /-!
@@ -1209,61 +1210,11 @@ def inCell (κ : ℝ) (cert : CellCertificate) : Prop :=
   (∀ loN : Int, cert.lowerEnd = some loN → (loN : ℝ) / 200 ≤ κ) ∧
   (∀ hiN : Int, cert.upperEnd = some hiN → κ ≤ (hiN : ℝ) / 200)
 
-theorem checkCoverFrom_sound (κ : ℝ) :
-    ∀ (reach : Int) (certs : List CellCertificate),
-      checkCoverFrom reach certs = true →
-      (reach : ℝ) / 200 < κ →
-      ∃ c ∈ certs, inCell κ c
-  | _, [], h => by simp [checkCoverFrom] at h
-  | reach, c :: rest, h => by
-    intro hgt
-    unfold checkCoverFrom at h
-    cases hlo : c.lowerEnd with
-    | none => simp [hlo] at h
-    | some loN =>
-      cases hhi : c.upperEnd with
-      | none =>
-        simp only [hlo, hhi, decide_eq_true_eq] at h
-        have hloR : (loN : ℝ) ≤ (reach : ℝ) := by exact_mod_cast h
-        refine ⟨c, by simp, ?_, ?_⟩
-        · intro lo' heq; rw [hlo] at heq; injection heq with h_eq; subst h_eq; linarith
-        · intro hi' heq; rw [hhi] at heq; simp at heq
-      | some hiN =>
-        simp only [hlo, hhi, Bool.and_eq_true, decide_eq_true_eq] at h
-        rcases h with ⟨⟨hlo_le, _⟩, hcov⟩
-        have hloR : (loN : ℝ) ≤ (reach : ℝ) := by exact_mod_cast hlo_le
-        by_cases hκ : κ ≤ (hiN : ℝ) / 200
-        · refine ⟨c, by simp, ?_, ?_⟩
-          · intro lo' heq; rw [hlo] at heq; injection heq with h_eq; subst h_eq; linarith
-          · intro hi' heq; rw [hhi] at heq; injection heq with h_eq; subst h_eq; exact hκ
-        · push Not at hκ
-          have hmax : ((max reach hiN : Int) : ℝ) / 200 < κ := by
-            rw [Int.cast_max]
-            rcases max_choice (reach : ℝ) (hiN : ℝ) with hmx | hmx <;> rw [hmx] <;> linarith
-          obtain ⟨c', hc'_mem, hc'_in⟩ := checkCoverFrom_sound κ (max reach hiN) rest hcov hmax
-          exact ⟨c', List.mem_cons_of_mem c hc'_mem, hc'_in⟩
-
 theorem checkCoverInt_sound (κ : ℝ) (certs : List CellCertificate)
     (hcov : checkCoverInt certs = true) :
-    ∃ c ∈ certs, inCell κ c := by
-  cases certs with
-  | nil => simp [checkCoverInt] at hcov
-  | cons c0 rest =>
-    unfold checkCoverInt at hcov
-    cases hlo : c0.lowerEnd with
-    | some _ => simp [hlo] at hcov
-    | none =>
-      cases hhi : c0.upperEnd with
-      | none => simp [hlo, hhi] at hcov
-      | some hiN =>
-        simp only [hlo, hhi] at hcov
-        by_cases hκ : κ ≤ (hiN : ℝ) / 200
-        · refine ⟨c0, by simp, ?_, ?_⟩
-          · intro lo' heq; rw [hlo] at heq; simp at heq
-          · intro hi' heq; rw [hhi] at heq; injection heq with h_eq; subst h_eq; exact hκ
-        · push Not at hκ
-          obtain ⟨c', hc'_mem, hc'_in⟩ := checkCoverFrom_sound κ hiN rest hcov hκ
-          exact ⟨c', List.mem_cons_of_mem c0 hc'_mem, hc'_in⟩
+    ∃ c ∈ certs, inCell κ c :=
+  TruthMines.IntervalChain.checkFullLineChain_cover_sound
+    (by norm_num : (0 : ℝ) < 200) κ certs hcov
 
 /-- Whether `cert` encodes a proper two-sided bounded interval `[loN / 200, hiN / 200]`. -/
 def isTwoSidedCell (cert : CellCertificate) : Bool :=

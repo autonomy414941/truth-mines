@@ -21,8 +21,8 @@ Colour focusing turns it into a monochromatic solution with all three inputs pos
 Thus the sharp uniform bound is in **[5, 12]**. A separate computation would
 also give 5 from `3x + 6y = 11z`, but its leaf proofs were accepted by the
 unsound `lrat-check` and not kept, so it is unverified
-([provenance flaw](../../experiments/rado-three-variable-lower/README.md#provenance-flaw-in-the-leaf-certification)).
-[Lean lower bound](Lower14/Bound.lean) · [Finite certificates](../../experiments/rado-three-variable-lower/README.md)
+([excluded artifacts](../../certificates/rado-three-variable-lower/README.md#excluded-artifacts)).
+[Lean lower bound](Lower14/Bound.lean) · [Finite certificates](../../certificates/rado-three-variable-lower/README.md)
 
 The equation `x + 14y = 2z` itself needs either five or six colours. For the
 six-colour upper bound, write each positive integer as $2^v u$ with $u$ odd,
@@ -372,7 +372,7 @@ theorem minColours_le_four_of_coeff_le_eight (a : Fin 3 → ℤ) (hb : ∀ i, a 
 ```
 
 The colourings come from the search in
-[experiments/rado-three-variable-lower](../../experiments/rado-three-variable-lower/README.md).
+[certificates/rado-three-variable-lower](../../certificates/rado-three-variable-lower/README.md).
 The modules under `TruthMines/RadoBoundedness/FourColours/`:
 
 - `Basic.lean`: `FourGood a b c`, four colours for `a x + b y = c z`, and bookkeeping lemmas.
@@ -401,10 +401,10 @@ solution the least of the 11-adic valuations of `3x`, `6y` and `11z` is attained
 the four congruences that can result have no solution within one class; Lean's kernel checks them
 for all residues (`decide +kernel`). This file proves only the upper bound. The matching lower
 bound, that four colours do not suffice, is a computation in
-[experiments/rado-three-variable-lower](../../experiments/rado-three-variable-lower/README.md)
+[certificates/rado-three-variable-lower](../../certificates/rado-three-variable-lower/README.md)
 whose leaf proofs were accepted by the unsound `lrat-check` and not kept. It is unverified, though
 not refuted, and is not proved in Lean
-([provenance flaw](../../experiments/rado-three-variable-lower/README.md#provenance-flaw-in-the-leaf-certification)).
+([excluded artifacts](../../certificates/rado-three-variable-lower/README.md#excluded-artifacts)).
 
 ## Scope and Prior-Art Check
 
@@ -700,8 +700,8 @@ lake build TruthMines.RadoBoundedness.CoprimePairMinimum \
   TruthMines.RadoBoundedness.DyadicUnitCosets TruthMines.RadoBoundedness.PairGcdHeight \
   TruthMines.RadoBoundedness.ThreeSharedPrimes TruthMines.RadoBoundedness.SeventhPowerPairGcd
 git diff --name-only main...HEAD -- TruthMines/RadoBoundedness | \
-  rg '[.]lean$' | xargs python3 tools/verify_lean.py --compiled --allow-no-theorems
-python3 tools/check_submission.py --diff main --run-verifiers
+  rg '[.]lean$' | xargs python3 tools/verify_lean.py --compiled
+python3 tools/check_submission.py --diff main
 ```
 
 For the full library and the earlier bounds, run the following commands.
@@ -709,7 +709,7 @@ For the full library and the earlier bounds, run the following commands.
 ```sh
 lake build TruthMines
 python3 -B tools/check_records.py
-python3 tools/verify_lean.py --allow-no-theorems --json \
+python3 tools/verify_lean.py --json \
   TruthMines/RadoBoundedness/Defs.lean \
   TruthMines/RadoBoundedness/PadicColoring.lean \
   TruthMines/RadoBoundedness/ArchimedeanColoring.lean

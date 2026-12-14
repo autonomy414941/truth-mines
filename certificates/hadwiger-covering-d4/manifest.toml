@@ -1,0 +1,48 @@
+schema_version = 1
+family = "hadwiger-covering-d4"
+description = "Exact rational certificate and independent audit for the five-dimensional Hadwiger covering bound H_5 <= 496."
+
+[[claims]]
+id = "hadwiger-covering-d5"
+summary = "Every convex body in R^5 can be covered by at most 496 smaller homothetic copies via the projected boundary net."
+tier = "standard"
+
+[[claims.inputs]]
+path = "verify.py"
+sha256 = "6a8bbb73d598e0d46536ae57980a0bd76d2dd1d44ad615833667125123f1edaa"
+
+[[claims.inputs]]
+path = "audit_independent.py"
+sha256 = "bf24ee2fa07800251075ea71daa212cfa211a900dd8a53c4fbb4884f2b517937"
+
+[[claims.checks]]
+name = "verify-exact"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "verify.py"]
+timeout_seconds = 120
+expect_stdout_contains = [
+  "Boundary net <= 1816252; greedy steps = 496; H_5 <= 496",
+]
+
+[[claims.checks]]
+name = "audit-independent"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "audit_independent.py"]
+timeout_seconds = 300
+expect_stdout_contains = ["checks passed =="]
+
+[[claims.checks]]
+name = "reject-tighter-steps"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "verify.py", "--claim-steps", "495"]
+timeout_seconds = 120
+expect_exit = 1
+expect_stderr_contains = ["greedy steps"]
+
+[[claims.checks]]
+name = "reject-zero-eps"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "verify.py", "--eps", "0"]
+timeout_seconds = 120
+expect_exit = 1
+expect_stderr_contains = ["strict shrink"]

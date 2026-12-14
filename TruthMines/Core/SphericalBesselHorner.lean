@@ -30,7 +30,8 @@ open TruthMines.Core.SphericalBesselChecker
 open TruthMines.Core.BesselIntervalSoundness
   (realPosHorner realPosHorner_nonneg realPosHorner_mono bilinear_err)
 open TruthMines.Core.SphericalRotationalAverage
-open TruthMines.UnitDistanceDensity4D
+open TruthMines.Core.BesselKernels
+open TruthMines.Core.BesselEnvelopes
 open TruthMines.KernelFixedPoint
 
 noncomputable section

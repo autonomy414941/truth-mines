@@ -1,4 +1,3 @@
-import TruthMines.Frontier
 import TruthMines.OnlineListEdgeColouring.Main
 
 /-!
@@ -24,8 +23,6 @@ namespace TruthMines.OnlineListEdgeColouring
 /-- **Schauz's On-line List Edge Coloring Conjecture** (`arXiv:1509.00488`): every finite simple
 graph `G` has edge-paintability index (on-line list chromatic index) `χ'_P(G)` equal to its
 chromatic index `χ'(G)`. -/
-@[open_question, search_keys "1509.00488" "Schauz" "on-line list edge coloring"
-  "edge paintability" "list edge coloring conjecture"]
 def SchauzOnlineListEdgeColouringConjecture : Prop :=
   ∀ (V : Type) [Fintype V] [DecidableEq V] (G : SimpleGraph V) [DecidableRel G.Adj],
     (paintChromaticIndex G : ℕ∞) = chromaticIndex G
@@ -37,8 +34,6 @@ theorem schauzOnlineListEdgeColouringConjecture_disproved :
 
 /-- **On-line list edge colouring differs from list edge colouring**: some cubic graph is
 3-edge-choosable but not edge 3-paintable. -/
-@[open_question, search_keys "1509.00488" "Schauz" "on-line list edge coloring"
-  "edge paintability" "edge choosability"]
 def EdgeChoosableNotEdgePaintable : Prop :=
   ∃ (n : ℕ) (G : SimpleGraph (Fin n)) (_ : DecidableRel G.Adj),
     G.IsRegularOfDegree 3 ∧ IsEdgeChoosable G 3 ∧ ¬IsEdgePaintable G 3

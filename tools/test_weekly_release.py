@@ -54,8 +54,8 @@ def _init_sample_repo(base: Path) -> tuple[Path, Path, str, str]:
 
     (repo / "TruthMines" / "Beta").mkdir(parents=True)
     (repo / "TruthMines" / "Beta" / "Main.lean").write_text("theorem beta_ok : True := trivial\n", encoding="utf-8")
-    (repo / "experiments" / "beta-exp").mkdir(parents=True)
-    (repo / "experiments" / "beta-exp" / "README.md").write_text("notes\n", encoding="utf-8")
+    (repo / "certificates" / "beta-cert").mkdir(parents=True)
+    (repo / "certificates" / "beta-cert" / "README.md").write_text("notes\n", encoding="utf-8")
     (repo / "README.md").write_text(
         "Palomar: PALOMAR-2026-12-01-000001 and PALOMAR-2026-12-05-000002\n",
         encoding="utf-8",
@@ -111,22 +111,22 @@ def _make_valid_report(repo: Path, commit_sha: str) -> dict:
 
 
 class WeeklyReleaseHelpersTests(unittest.TestCase):
-    def test_group_truth_mines_build_targets_orders_frontier_packages_root(self) -> None:
+    def test_group_truth_mines_build_targets_orders_packages_then_root(self) -> None:
         files = [
-            "experiments/demo/Check.lean",
+            "certificates/demo/Check.lean",
             "TruthMines/Zeta/Main.lean",
             "TruthMines/Alpha/Sub/Helper.lean",
             "TruthMines/Alpha/Basic.lean",
             "TruthMines/Questions.lean",
-            "TruthMines/Frontier.lean",
+            "TruthMines/Core/ModPow.lean",
             "TruthMines/SunflowerBounds.lean",
         ]
         groups = weekly_release.group_truth_mines_build_targets(files)
         self.assertEqual(
             groups,
             [
-                ("TruthMines.Frontier", ["TruthMines.Frontier"]),
                 ("TruthMines/Alpha", ["TruthMines.Alpha.Basic", "TruthMines.Alpha.Sub.Helper"]),
+                ("TruthMines/Core", ["TruthMines.Core.ModPow"]),
                 ("TruthMines/Zeta", ["TruthMines.Zeta.Main"]),
                 ("TruthMines (root)", ["TruthMines.Questions", "TruthMines.SunflowerBounds"]),
             ],
@@ -276,7 +276,7 @@ class WeeklyReleaseValidationAndPublishTests(unittest.TestCase):
             )
             self.assertIn(second_sha, notes)
             self.assertIn("`TruthMines/Beta`", notes)
-            self.assertIn("`experiments/beta-exp`", notes)
+            self.assertIn("`certificates/beta-cert`", notes)
             self.assertIn("Registered Palomar entries recorded in `README.md`: 2.", notes)
             self.assertNotIn("UNCOMMITTED DIRTY README", notes)
 

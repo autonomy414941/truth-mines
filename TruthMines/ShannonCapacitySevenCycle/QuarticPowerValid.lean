@@ -1,0 +1,13 @@
+import TruthMines.ShannonCapacitySevenCycle.GrammarSoundness
+import TruthMines.ShannonCapacitySevenCycle.QuarticPowerCert
+import TruthMines.ShannonCapacitySevenCycle.TriplePowerValid
+import TruthMines.ShannonCapacitySevenCycle.UnitLetterValid
+
+set_option autoImplicit false
+
+namespace TruthMines.ShannonCapacitySevenCycle
+
+theorem quarticPower_valid : ValidShape 4 257 quarticPowerSizes quarticPowerSepByA :=
+  validShape_of_directProduct (by decide) triplePower_valid unitLetter_valid quarticPower_direct_ok
+
+end TruthMines.ShannonCapacitySevenCycle

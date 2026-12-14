@@ -1,4 +1,3 @@
-import TruthMines.Frontier
 import TruthMines.RadoDiskCovering.Defs
 import TruthMines.RadoDiskCovering.VoronoiShell
 import TruthMines.RadoDiskCovering.MainBound
@@ -25,7 +24,6 @@ open MeasureTheory
 /-- **Dall'Ara–Dumitrescu Open Problem 2 (`arXiv:2604.17509v3`, §7.2)**:
 Does there exist a covering ratio strictly larger than R. Rado's 1949 Theorem 10 lower bound
 `π / (8 √3)` for congruent unit disks in `ℝ²`? -/
-@[open_question, search_keys "2604.17509" "Rado covering problem unit disks" "pi/(8 sqrt 3)"]
 def DallAraDumitrescuOpenProblem2 : Prop :=
   ∃ c : ℝ, Real.pi / (8 * Real.sqrt 3) < c ∧ UnitDiskCoveringRatio c
 
@@ -35,7 +33,6 @@ theorem dallAraDumitrescuOpenProblem2_proved : DallAraDumitrescuOpenProblem2 :=
 /-- **Strict Improvement on Radó's Covering Constant `f(B²)`**:
 The supremum covering constant `f(B²)` for congruent unit disks in `ℝ²` strictly exceeds
 R. Rado's 1949 lower bound `π / (8 √3)`. -/
-@[open_question, search_keys "2604.17509" "Rado 1949 Theorem 10" "Rado covering problem unit disks"]
 def RadoUnitDisksBeats1949 : Prop :=
   Real.pi / (8 * Real.sqrt 3) < radoUnitDiskConstant
 
@@ -45,7 +42,6 @@ theorem radoUnitDisksBeats1949_proved : RadoUnitDisksBeats1949 :=
 /-- **Explicit `571 / 2500` Lower Bound for Congruent Unit Disks (`0.2284`)**:
 Every finite collection of closed unit disks in `ℝ²` contains a pairwise-disjoint subcollection
 whose union occupies at least `571 / 2500` (`0.2284`) of the total area of the union. -/
-@[open_question, search_keys "2604.17509" "Rado covering congruent unit disks" "571/2500"]
 def RadoUnitDisks571Div2500 : Prop :=
   UnitDiskCoveringRatio (571 / 2500)
 
@@ -56,7 +52,6 @@ theorem radoUnitDisks571Div2500_proved : RadoUnitDisks571Div2500 :=
 For every dimension `d`, every finite set of centers `X ⊂ ℝ^d`, and every `r ∈ [0, 1]`,
 shrinking every unit ball to radius `r` retains at least `r^d` of the union volume:
 `ENNReal.ofReal (r ^ d) * volume (unionClosedBalls X 1) ≤ volume (unionClosedBalls X r)`. -/
-@[open_question, search_keys "Voronoi homothety" "union of unit balls" "Rado covering"]
 def VoronoiShellHomothety : Prop :=
   ∀ (d : ℕ) (X : Finset (EuclideanSpace ℝ (Fin d))) (r : ℝ),
     0 ≤ r → r ≤ 1 →
@@ -70,7 +65,6 @@ theorem voronoiShellHomothety_proved : VoronoiShellHomothety :=
 /-- **Quarter-Area Conjecture for Congruent Unit Disks**
 (implied by Bereg–Dumitrescu–Jiang's conjecture `F(B²) = 1/4`, Open Problems 4–5 of
 `arXiv:2604.17509v3`): Does Radó's covering constant for congruent unit disks in `ℝ²` equal `1/4`? -/
-@[open_question, search_keys "2604.17509" "Bereg Dumitrescu Jiang" "f(B^2) = 1/4"]
 def RadoUnitDisksQuarterConjecture : Prop :=
   radoUnitDiskConstant = 1 / 4
 
@@ -79,7 +73,6 @@ Does there exist `c > π / (24 √2)` (the classical Blichfeldt bound for the FC
 minimal spacing `4`, covolume `32 √2`) such that every finite collection of closed unit balls in
 `ℝ³` contains a pairwise-disjoint subcollection covering at least a fraction `c` of the union
 volume? -/
-@[open_question, search_keys "2604.17509" "Rado covering unit balls R^3" "pi/(24 sqrt 2)"]
 def RadoUnitBalls3DBeatsFCC : Prop :=
   ∃ c : ℝ, Real.pi / (24 * Real.sqrt 2) < c ∧
     ∀ X : Finset (EuclideanSpace ℝ (Fin 3)),

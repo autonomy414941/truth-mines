@@ -1,4 +1,3 @@
-import TruthMines.Frontier
 import TruthMines.GiugaPrimalityConjecture.ReciprocalSumAndWitnesses
 import TruthMines.GiugaPrimalityConjecture.AdamsAndSvininClasses
 
@@ -38,7 +37,6 @@ Adams's Theorem (1878), and Infinite Empty-Class Obstruction**:
 3. `SvininPrimeClass 10 = ∅` (settling Svinin's conjecture), `SvininPrimeClass (2 * q) = ∅` for
    every prime `q ≥ 5` with `q % 12 ≠ 11`, and `SvininPrimeClass μ = ∅` for every odd `μ` and all
    nine excluded even values `μ ∈ {10, 14, 26, 28, 30, 34, 38, 44, 50}` up to `50`. -/
-@[open_question, search_keys "arXiv:2607.18607" "Svinin Bernoulli Giuga" "P_10 empty Bernoulli" "Adams theorem Bernoulli"]
 def SvininBernoulliClass10ConjectureAndObstruction : Prop :=
   (∀ q k : ℕ, q.Prime → 1 ≤ k → ¬ ((q - 1) ∣ 2 * k) →
     ¬ q ∣ (bernoulli (2 * k) / (2 * k : ℚ)).den ∧
@@ -65,7 +63,6 @@ theorem svininBernoulliClass10ConjectureAndObstruction_proved :
 /-- **Giuga's 1950 Characterization, Oddness, and Normality**: every prime satisfies `IsGiugaSum`,
 a composite `n ≥ 2` satisfies `IsGiugaSum n` iff `IsWeakGiuga n ∧ IsCarmichael n`, and every
 Giuga counterexample is odd (`n % 2 = 1`) and normal (`¬ (p ∣ q - 1)`). -/
-@[open_question, search_keys "Giuga conjecture characterization" "Giuga number Carmichael" "Borwein Girgensohn Giuga" "Giuga normality"]
 def GiugaWeakAndCarmichaelCharacterization : Prop :=
   (∀ p : ℕ, p.Prime → IsGiugaSum p) ∧
   (∀ n : ℕ, 2 ≤ n → ¬ n.Prime → (IsGiugaSum n ↔ IsWeakGiuga n ∧ IsCarmichael n)) ∧
@@ -84,7 +81,6 @@ theorem giugaWeakAndCarmichaelCharacterization_proved :
 /-- **Non-Redundancy of Weak Giuga and Carmichael Conditions**: `30, 858, 1722` satisfy
 `IsWeakGiuga` without `IsCarmichael`, while `561, 1105, 1729` satisfy `IsCarmichael` without
 `IsWeakGiuga`. -/
-@[open_question, search_keys "weak Giuga numbers 30 858 1722" "Carmichael numbers 561 1105 1729"]
 def GiugaWeakAndCarmichaelWitnessSeparation : Prop :=
   ((IsWeakGiuga 30 ∧ ¬ IsCarmichael 30) ∧
    (IsWeakGiuga 858 ∧ ¬ IsCarmichael 858) ∧
@@ -102,7 +98,6 @@ theorem giugaWeakAndCarmichaelWitnessSeparation_proved :
 
 /-- **Giuga's Primality Conjecture (1950)**: every integer `n ≥ 2` satisfying
 `1 + ∑_{i=1}^{n-1} i^{n-1} ≡ 0 (mod n)` is prime. -/
-@[open_question, search_keys "Giuga conjecture" "Giuga primality conjecture" "Agoh Giuga conjecture"]
 def GiugaSumPrimalityConjecture : Prop :=
   GiugaConjecture
 

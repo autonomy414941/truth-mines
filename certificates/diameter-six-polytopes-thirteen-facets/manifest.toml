@@ -1,0 +1,172 @@
+schema_version = 1
+family = "diameter-six-polytopes-thirteen-facets"
+description = "Complete shortest-path type enumerations, independent CNF encoding verification, real-polytope controls, and cake_lpr certification records for simplicial polytope diameters (6,12,7), (5,12,8), and 414 of 486 types of (6,13,8)."
+
+[[claims]]
+id = "path-type-enumeration-completeness"
+summary = "Canonical shortest-path type enumerations for (6,12,7), (5,12,8), (6,13,8), and (7,14,8) match independent brute-force labelled path counts."
+tier = "standard"
+
+[[claims.inputs]]
+path = "labelled-counts.txt"
+sha256 = "e0aad7601a0281b842d8ceb86702ee7a603de2598d87ae48ce260f49bb8fe40e"
+
+[[claims.inputs]]
+path = "paths/d5-n12-k8.txt"
+sha256 = "c61fbda9d0a9df6bdaec2344ff63009efe3711927ee5c11ce3d9d53db3cfc414"
+
+[[claims.inputs]]
+path = "paths/d6-n12-k7.txt"
+sha256 = "a520415c12f21f03c5853ab4645ee5779e46a97cecda5e7086a7c59ffcc0e0ed"
+
+[[claims.inputs]]
+path = "paths/d6-n13-k8.txt"
+sha256 = "c674fea3290a36e83d598e5617069f9b0c660dad28c9d2e65e5afdd584aa617e"
+
+[[claims.inputs]]
+path = "paths/d7-n14-k8.txt"
+sha256 = "b0fe1d64117ec76553f81b1424c10cfe05cf74b45fb3654a5023beaeb4b284d0"
+
+[[claims.build]]
+name = "build-count-labelled-paths"
+argv = ["gcc", "-O2", "-o", "{build_dir}/count_labelled_paths", "count_labelled_paths.c"]
+timeout_seconds = 60
+
+[[claims.checks]]
+name = "verify-path-types"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "verify_path_types.py"]
+timeout_seconds = 120
+expect_stdout_contains = ["all checks passed"]
+
+[[claims.checks]]
+name = "count-labelled-paths-d6-n12-k7"
+kind = "positive"
+argv = ["{build_dir}/count_labelled_paths", "6", "12", "7", "fixed"]
+timeout_seconds = 60
+expect_stdout_contains = ["d=6 n=12 k=7 labelled=10368000"]
+
+[[claims.checks]]
+name = "reject-tampered-labelled-count"
+kind = "negative"
+argv = [
+  "{python}",
+  "-E",
+  "-B",
+  "-O",
+  "-c",
+  """from pathlib import Path
+import subprocess, sys
+src = Path("labelled-counts.txt").read_text(encoding="utf-8")
+if "10368000" not in src:
+    raise RuntimeError("expected count not found")
+bad = Path("{tmp_dir}/bad-counts.txt")
+bad.write_text(src.replace("10368000", "10368001", 1), encoding="utf-8")
+raise SystemExit(subprocess.call([sys.executable, "-E", "-B", "-O", "verify_path_types.py", "--counts", str(bad)]))
+""",
+]
+timeout_seconds = 120
+expect_exit = 1
+expect_stdout_contains = ["FAIL", "d=6 n=12 k=7"]
+
+[[claims]]
+id = "cnf-encoding-and-cake-lpr-records"
+summary = "Dual independent CNF writers, exact real-polytope controls, and cake_lpr certification tables for (6,12,7), (5,12,8), and 414/486 types of (6,13,8)."
+tier = "standard"
+
+[[claims.inputs]]
+path = "paths/d5-n12-k8.txt"
+sha256 = "c61fbda9d0a9df6bdaec2344ff63009efe3711927ee5c11ce3d9d53db3cfc414"
+
+[[claims.inputs]]
+path = "paths/d6-n12-k7.txt"
+sha256 = "a520415c12f21f03c5853ab4645ee5779e46a97cecda5e7086a7c59ffcc0e0ed"
+
+[[claims.inputs]]
+path = "paths/d6-n13-k8.txt"
+sha256 = "c674fea3290a36e83d598e5617069f9b0c660dad28c9d2e65e5afdd584aa617e"
+
+[[claims.inputs]]
+path = "certificates/d5-n12-k8.tsv"
+sha256 = "6f7afbaa0237fba697fe1545156a5173d9b4524d6161e12d37fb782bf11265ec"
+
+[[claims.inputs]]
+path = "certificates/d6-n12-k7.tsv"
+sha256 = "6db220d3d46934d522fc3fdfef7238799663ddaff0aadf8729f181c8fab1c1d6"
+
+[[claims.inputs]]
+path = "certificates/d6-n13-k8.tsv"
+sha256 = "04b5fd2c96f1fc078015849fcdd005e2462f7bc571190a1e2b5942d3dde4d028"
+
+[[claims.checks]]
+name = "verify-real-polytopes"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "verify_real_polytopes.py"]
+timeout_seconds = 180
+expect_stdout_contains = ["all checks passed"]
+
+[[claims.checks]]
+name = "verify-cnf-writers"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "verify_cnf_writers.py"]
+timeout_seconds = 300
+expect_stdout_contains = ["all checks passed"]
+
+[[claims.checks]]
+name = "check-certificate-tables"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "check_certificates.py"]
+timeout_seconds = 60
+expect_stdout_contains = ["all checks passed"]
+
+[[claims.checks]]
+name = "reject-tampered-cnf-hash"
+kind = "negative"
+argv = [
+  "{python}",
+  "-E",
+  "-B",
+  "-O",
+  "-c",
+  """from pathlib import Path
+import shutil, subprocess, sys
+dst = Path("{tmp_dir}/certs-hash")
+shutil.copytree("certificates", dst)
+t = dst / "d6-n12-k7.tsv"
+lines = t.read_text(encoding="utf-8").splitlines()
+cols = lines[1].split("\\t")
+cols[2] = ("0" if cols[2][0] != "0" else "1") + cols[2][1:]
+lines[1] = "\\t".join(cols)
+t.write_text("\\n".join(lines) + "\\n", encoding="utf-8")
+raise SystemExit(subprocess.call([sys.executable, "-E", "-B", "-O", "verify_cnf_writers.py", "--certs-dir", str(dst), "--full", "6", "12", "7", "1", "1"]))
+""",
+]
+timeout_seconds = 180
+expect_exit = 1
+expect_stdout_contains = ["FAIL", "hash matches certificate: False"]
+
+[[claims.checks]]
+name = "reject-unverified-certificate-row"
+kind = "negative"
+argv = [
+  "{python}",
+  "-E",
+  "-B",
+  "-O",
+  "-c",
+  """from pathlib import Path
+import shutil, subprocess, sys
+dst = Path("{tmp_dir}/certs-verdict")
+shutil.copytree("certificates", dst)
+t = dst / "d6-n12-k7.tsv"
+lines = t.read_text(encoding="utf-8").splitlines()
+cols = lines[1].split("\\t")
+cols[6] = "UNVERIFIED"
+lines[1] = "\\t".join(cols)
+t.write_text("\\n".join(lines) + "\\n", encoding="utf-8")
+raise SystemExit(subprocess.call([sys.executable, "-E", "-B", "-O", "check_certificates.py", "--certs-dir", str(dst)]))
+""",
+]
+timeout_seconds = 60
+expect_exit = 1
+expect_stdout_contains = ["FAIL", "proof not verified"]

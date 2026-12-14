@@ -1,4 +1,3 @@
-import TruthMines.Frontier
 import TruthMines.PrimitiveWeirdPrimePowers.LargestPrimeSquareWitnesses
 import TruthMines.PrimitiveWeirdPrimePowers.HaslerPrimitivityCriterion
 import TruthMines.PrimitiveWeirdPrimePowers.OddWeirdFactorBounds
@@ -29,7 +28,6 @@ There exist primitive weird numbers whose largest prime factor appears to an exp
 `97283687501910016 = 2^12 * 9829 * 49157^2` at `Ω = 15`), while inside the family
 `2^k * p * q^e` (`k ≥ 1`, `3 ≤ p < q` primes, `p` to exponent `1`, `e ≥ 2`) every primitive weird
 member satisfies `e = 2`, `13 ≤ Ω`, and `70385835920384 ≤ 2^k * p * q^e`. -/
-@[open_question, search_keys "1802.07178" "A002975" "primitive weird number largest prime factor squared"]
 def PrimitiveWeirdLargestPrimeSquaredSettlement : Prop :=
   (∃ n : ℕ, IsPrimitiveWeird n ∧ (maxPrimeFactor n) ^ 2 ∣ n) ∧
   IsPrimitiveWeird 70385835920384 ∧
@@ -52,7 +50,6 @@ theorem primitiveWeirdLargestPrimeSquaredSettlement_proved :
 #506281):
 For all `k ≥ 1`, all odd primes `3 ≤ p < q` (with `p` to exponent `1`), and all `e ≥ 3`,
 `2^k * p * q^e` is never primitive abundant (and never primitive weird). -/
-@[open_question, search_keys "1802.07178" "506281" "primitive abundant primitive weird cubic odd prime"]
 def TwoPowPrimePrimeCubeObstruction : Prop :=
   ∀ k p q e : ℕ, 1 ≤ k → Nat.Prime p → Nat.Prime q → 3 ≤ p → p < q → 3 ≤ e →
     ¬ IsPrimitiveAbundant (2 ^ k * p * q ^ e) ∧ ¬ IsPrimitiveWeird (2 ^ k * p * q ^ e)
@@ -72,7 +69,6 @@ Primitivity Conjecture** (OEIS `A002975`; Open Question 6.4 of `arXiv:1802.07178
    weird number `w` having no odd prime square strictly below `maxPrimeFactor w`, and also holds
    unconditionally for every three-prime weird number `w = 2^k * p^b * q^c` (`k ≥ 1`, `1 ≤ b ≤ 2`,
    `c ≥ 1`, `3 ≤ p < q` primes). -/
-@[open_question, search_keys "1802.07178" "A002975" "weird number primitive divided by largest prime factor"]
 def HaslerWeirdPrimitivityReductionAndThreePrimeSettlement : Prop :=
   (∀ w : ℕ, IsWeird w →
     (∀ r : ℕ, Nat.Prime r → 3 ≤ r → r < maxPrimeFactor w → ¬ r ^ 2 ∣ w) →
@@ -97,13 +93,11 @@ theorem haslerWeirdPrimitivityReductionAndThreePrimeSettlement_proved :
 (Benkoski and Erdős, *Math. Comp.* 28 (1974), 617–623; Open Question 6.6 of `arXiv:1802.07178`;
 OEIS `A006037`):
 Are all weird numbers even (equivalently, does no odd weird number exist)? -/
-@[open_question, search_keys "erdos 470" "A006037" "odd weird number"]
 def NoOddWeirdNumberConjecture : Prop :=
   ∀ n : ℕ, Odd n → ¬ IsWeird n
 
 /-- **Open Question 6.2 (`arXiv:1802.07178` §6; Giuseppe Melfi, MathOverflow #506281, Dec 2025)**:
 Does there exist a primitive weird number divisible by the cube `p^3` of an odd prime `p`? -/
-@[open_question, search_keys "1802.07178" "506281" "primitive weird number cube of an odd prime"]
 def OddPrimeCubePrimitiveWeirdExistence : Prop :=
   ∃ n p : ℕ, IsPrimitiveWeird n ∧ Nat.Prime p ∧ 3 ≤ p ∧ p ^ 3 ∣ n
 
@@ -111,7 +105,6 @@ def OddPrimeCubePrimitiveWeirdExistence : Prop :=
 (M. F. Hasler, OEIS `A002975`, 2014/2020; Amato–Hasler–Melfi–Parton, *J. Number Theory* 201 (2019),
 Open Question 6.4):
 Is every weird number `w` primitive weird if and only if `w / maxPrimeFactor w` is not weird? -/
-@[open_question, search_keys "1802.07178" "A002975" "Hasler weird number primitive largest prime factor"]
 def HaslerGeneralWeirdPrimitivityConjecture : Prop :=
   ∀ w : ℕ, IsWeird w → (IsPrimitiveWeird w ↔ ¬ IsWeird (w / maxPrimeFactor w))
 

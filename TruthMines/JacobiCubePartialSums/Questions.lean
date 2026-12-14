@@ -1,4 +1,3 @@
-import TruthMines.Frontier
 import TruthMines.JacobiCubePartialSums.Main
 
 /-!
@@ -28,8 +27,6 @@ open Polynomial Filter Topology
 8.1)**: the real polynomial `p_n(z) = ∑_{k=0}^n (-1)^k (2k+1) z^{k(k+1)}` has no real zeros when
 `n` is even, and when `n` is odd its real zeros, counted with multiplicity, are exactly `ζ` and
 `-ζ` for some `0 < ζ < 1`. -/
-@[open_question, search_keys "Vishnyakova" "Jacobi cube identity" "Jacobi triple product"
-  "partial sums" "real zeros" "AimPL Conjecture 8.1" "hyperbolic polynomials"]
 def VishnyakovaJacobiCubeConjecture : Prop :=
   ∀ n : ℕ, (Even n → (jacobiCubePartialSum n).roots = 0) ∧
     (Odd n → ∃ ζ : ℝ, 0 < ζ ∧ ζ < 1 ∧ (jacobiCubePartialSum n).roots = {ζ, -ζ})
@@ -43,8 +40,6 @@ theorem vishnyakovaJacobiCubeConjecture_proved : VishnyakovaJacobiCubeConjecture
 /-- **The positive zeros of the odd partial sums**: there is a sequence `ζ_n` such that for odd
 `n` the real zeros of `p_n` are exactly the simple zeros `±ζ_n` with `0 < ζ_n < 1`, and
 `(2n+1) ζ_n^{2n} ≤ 2n - 1`, `ζ_n < ζ_{n+2}`, `ζ_1^2 = 1/3`, and `ζ_{2j+1} → 1`. -/
-@[open_question, search_keys "Vishnyakova" "Jacobi cube identity" "partial sums" "real zeros"
-  "zero monotonicity"]
 def JacobiCubePartialSumPositiveZeros : Prop :=
   ∃ ζ : ℕ → ℝ, (∀ n, Odd n → 0 < ζ n ∧ ζ n < 1 ∧ (jacobiCubePartialSum n).roots = {ζ n, -ζ n} ∧
       (2 * n + 1) * ζ n ^ (2 * n) ≤ 2 * n - 1 ∧ ζ n < ζ (n + 2)) ∧

@@ -1,4 +1,3 @@
-import TruthMines.Frontier
 import TruthMines.FiniteDimensionalRotationStability.TensorPowers
 
 /-! # Finite-dimensional stability of rotations: the quartic extension obstruction and its tensor powers -/
@@ -12,8 +11,6 @@ namespace TruthMines.FiniteDimensionalRotationStability
 `T : ℓ₄³ → ℓ₄³` of `u` has `‖T‖⁴ ≥ 68608 / 66929 > 1`. This is the base case `h = 1` of the
 even-exponent obstruction to extending isometries between subspaces of `ℓ_p^n` with distortion
 bounded independently of the dimension (Cabello Sánchez–Ferenczi–Randrianantoanina, Problem 5.1). -/
-@[open_question, search_keys "Cabello Sánchez Ferenczi Randrianantoanina"
-  "finite-dimensional stability of rotations" "isometry extension l_p even exponent"]
 def QuarticPlaneIsometryExtensionObstruction : Prop :=
   ∀ (𝕜 : Type) [RCLike 𝕜],
     Function.Injective (evenPlane 𝕜) ∧ Function.Injective (oddPlane 𝕜) ∧
@@ -33,8 +30,6 @@ linear `T : ℓ₄^{3^h} → ℓ₄^{3^h}` that sends `J_e z₁ ⊗ ⋯ ⊗ J_e 
 all `z₁, …, z_h ∈ 𝕜²` (that is, every extension of `u^{⊗h}`) has `‖T‖⁴ ≥ (68608 / 66929)^h`.
 So the least norm of such an extension grows at least like the positive power
 `(3^h)^{log(68608/66929) / (4 log 3)}` of the dimension. -/
-@[open_question, search_keys "Cabello Sánchez Ferenczi Randrianantoanina"
-  "tensor power isometry extension l_4" "isometry extension dimension growth"]
 def QuarticTensorPowerExtensionGrowth : Prop :=
   ∀ (𝕜 : Type) [RCLike 𝕜] (h : ℕ) (T : L4Pow 𝕜 h →L[𝕜] L4Pow 𝕜 h),
     (∀ z : Fin h → 𝕜 × 𝕜,

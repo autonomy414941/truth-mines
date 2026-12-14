@@ -435,7 +435,7 @@ def verify_file(
     theorems: Iterable[str] | None = None,
     allowed_axioms: frozenset[str] = ALLOWED_AXIOMS,
     allow_broad_mathlib: bool = False,
-    allow_no_theorems: bool = False,
+    allow_no_theorems: bool = True,
     standalone: bool = False,
     lean_bin: str = "lean",
     lake_bin: str = "lake",
@@ -793,7 +793,7 @@ def verify_files(
     theorems: Iterable[str] | None = None,
     allowed_axioms: frozenset[str] = ALLOWED_AXIOMS,
     allow_broad_mathlib: bool = False,
-    allow_no_theorems: bool = False,
+    allow_no_theorems: bool = True,
     standalone: bool = False,
     compiled: bool = False,
     require_compiled: bool = False,
@@ -1043,9 +1043,9 @@ def _build_parser() -> argparse.ArgumentParser:
         help="Allow broad `import Mathlib` or `import FormalConjecturesUtil`.",
     )
     parser.add_argument(
-        "--allow-no-theorems",
+        "--require-theorems",
         action="store_true",
-        help="Allow files that declare no non-private theorems or lemmas.",
+        help="Reject files that declare no non-private theorems or lemmas.",
     )
     parser.add_argument(
         "--standalone",
@@ -1100,7 +1100,7 @@ def main(argv: list[str] | None = None) -> int:
         args.files,
         theorems=args.theorems,
         allow_broad_mathlib=args.allow_broad_mathlib,
-        allow_no_theorems=args.allow_no_theorems,
+        allow_no_theorems=not args.require_theorems,
         standalone=args.standalone,
         compiled=args.compiled,
         require_compiled=args.require_compiled,

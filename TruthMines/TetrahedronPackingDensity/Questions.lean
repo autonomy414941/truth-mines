@@ -1,4 +1,3 @@
-import TruthMines.Frontier
 import TruthMines.TetrahedronPackingDensity.LocalUncoveredBound
 import TruthMines.TetrahedronPackingDensity.GlobalPackingDensity
 
@@ -40,7 +39,6 @@ For every index type `ι : Type`, edge length `a > 0`, and packing `T : ι → S
 interior-disjoint congruent regular tetrahedra of edge length `a` in `ℝ³` (arbitrary rotations,
 reflections, and translations allowed), the uniform upper ball packing density satisfies
 `uniformUpperBallPackingDensity T ≤ packingDensityUpperBound` (`= 1 - 3 / 1000000000000`). -/
-@[open_question, search_keys "packing of regular tetrahedra" "Gravel Elser Kallus" "1 - 3e-12" "upper packing density" "regular tetrahedron packing"]
 def RegularTetrahedronUniformUpperBallPackingDensityBound : Prop :=
   ∀ (ι : Type) (a : ℝ) (T : ι → Set E3),
     0 < a → IsTetrahedronPacking a T →
@@ -58,7 +56,6 @@ For every index type `ι : Type`, edge length `a > 0`, and packing `T : ι → S
 interior-disjoint congruent regular tetrahedra of edge length `a` in `ℝ³`, the uniform upper cube
 packing density satisfies `uniformUpperCubePackingDensity T ≤ packingDensityUpperBound`
 (`= 1 - 3 / 1000000000000`). -/
-@[open_question, search_keys "packing of regular tetrahedra" "cube upper packing density" "Gravel Elser Kallus" "regular tetrahedron packing"]
 def RegularTetrahedronUniformUpperCubePackingDensityBound : Prop :=
   ∀ (ι : Type) (a : ℝ) (T : ι → Set E3),
     0 < a → IsTetrahedronPacking a T →
@@ -75,7 +72,6 @@ Every finite local configuration `K : LocalConfig 0 M` (`M : ℕ` arbitrary) of 
 interior-disjoint dihedral wedges of angle `arccos(1 / 3)` and half-space caps around a centered
 dihedral wedge `W₀` in the unit ball `B(0, 1) ⊂ ℝ³` leaves uncovered volume fraction at least
 `localVoidFraction = 51 / 20000000000` (`= 2.55 × 10⁻⁹`). -/
-@[open_question, search_keys "regular tetrahedron packing" "dihedral wedge uncovered fraction" "arccos(1/3)" "Gravel Elser Kallus"]
 def RegularTetrahedronLocalEdgeBallVoidBound : Prop :=
   ∀ (M : ℕ) (K : LocalConfig 0 M),
     localVoidFraction ≤ K.uncoveredFraction
@@ -92,7 +88,6 @@ theorem regularTetrahedronLocalEdgeBallVoidBound_proved :
 Does every packing of congruent regular tetrahedra of edge length `a > 0` in `ℝ³` have uniform
 upper ball packing density at most `4000 / 4671` (`≈ 0.8563477`, Chen, Engel, and Glotzer,
 *Discrete Comput. Geom.* 44, 2010, 253–280)? -/
-@[open_question, search_keys "packing of regular tetrahedra" "4000/4671" "Chen Engel Glotzer" "densest packing of regular tetrahedra"]
 def RegularTetrahedronPackingDensityAtMostChenEngelGlotzer : Prop :=
   ∀ (ι : Type) (a : ℝ) (T : ι → Set E3),
     0 < a → IsTetrahedronPacking a T →
@@ -101,7 +96,6 @@ def RegularTetrahedronPackingDensityAtMostChenEngelGlotzer : Prop :=
 /-- **Macroscopic `99 / 100` Upper Packing Density Bound for Regular Tetrahedra in `ℝ³`**:
 Does every packing of congruent regular tetrahedra of edge length `a > 0` in `ℝ³` have uniform
 upper ball packing density at most `99 / 100`? -/
-@[open_question, search_keys "packing of regular tetrahedra" "regular tetrahedron packing upper bound" "Gravel Elser Kallus" "0.99"]
 def RegularTetrahedronPackingDensityBelowPointNineNine : Prop :=
   ∀ (ι : Type) (a : ℝ) (T : ι → Set E3),
     0 < a → IsTetrahedronPacking a T →

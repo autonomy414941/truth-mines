@@ -1,4 +1,3 @@
-import TruthMines.Frontier
 import TruthMines.GallaiPathDecomposition.Main
 
 /-!
@@ -29,7 +28,6 @@ open SimpleGraph
 Every `d`-regular finite simple graph with `4 ≤ d` satisfies
 `3456 * pathNumber G ≤ 2303 * Fintype.card V`, improving the Dean–Kouider `2n/3` barrier
 by the degree-independent margin `1/3456`. -/
-@[open_question, search_keys "Gallai path decomposition" "regular graphs" "2n/3" "Dean Kouider" "path number" "Erdos 583"]
 def GallaiUniformRegularSlopeBound : Prop :=
   ∀ (V : Type) [Fintype V] [DecidableEq V]
     (G : SimpleGraph V) [DecidableRel G.Adj] (d : ℕ),
@@ -42,7 +40,6 @@ theorem gallaiUniformRegularSlopeBound_proved : GallaiUniformRegularSlopeBound :
 /-- **Sub-Two-Thirds Path Decomposition Bound for Connected Bounded-Ratio Graphs:**
 For every `ratio ≥ 1` and every connected finite simple graph `G` on `n ≥ 4` vertices with
 `Δ(G) ≤ ratio * avgDeg(G)`, `(pathNumber G : ℚ) ≤ (2 / 3 - 1 / (120000 * ratio ^ 2)) * n + 1`. -/
-@[open_question, search_keys "Gallai path decomposition" "bounded maximum degree" "average degree ratio" "2n/3" "path number" "Erdos 583"]
 def GallaiConnectedBoundedRatioSlopeBound : Prop :=
   ∀ (V : Type) [Fintype V] [DecidableEq V]
     (G : SimpleGraph V) [DecidableRel G.Adj] (ratio : ℚ),
@@ -60,7 +57,6 @@ theorem gallaiConnectedBoundedRatioSlopeBound_proved : GallaiConnectedBoundedRat
 /-- **Gallai's Path Decomposition Conjecture (Erdős #583):**
 Every connected finite simple graph on `n ≥ 1` vertices can be edge-partitioned into at most
 `⌈n / 2⌉` simple paths (`2 * pathNumber G ≤ Fintype.card V + 1`). -/
-@[open_question, search_keys "Gallai conjecture" "path decomposition" "Erdos 583" "n+1/2" "connected graph"]
 def GallaiConjecture : Prop :=
   ∀ (V : Type) [Fintype V] [DecidableEq V]
     (G : SimpleGraph V) [DecidableRel G.Adj],
@@ -70,7 +66,6 @@ def GallaiConjecture : Prop :=
 Does there exist a universal constant `eps > 0` and an additive constant `offset` such that every
 connected finite simple graph on `n ≥ 4` vertices (with no degree-ratio restriction) satisfies
 `(pathNumber G : ℚ) ≤ (2 / 3 - eps) * Fintype.card V + offset`? -/
-@[open_question, search_keys "Gallai conjecture" "2n/3" "Dean Kouider" "universal slope" "connected graph" "path decomposition"]
 def GallaiUniversalConnectedSlope : Prop :=
   ∃ (eps offset : ℚ), 0 < eps ∧
     ∀ (V : Type) [Fintype V] [DecidableEq V]

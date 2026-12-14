@@ -1,0 +1,36 @@
+schema_version = 1
+family = "mixed-eight-trits"
+description = "Upper bounds for unrestricted mixed binary and ternary codes of minimum distance seven."
+
+[[claims]]
+id = "four-bits-eight-trits"
+summary = "Exclude 27 words on four bits and eight trits, giving N(4,8,7) <= 26, N(5,8,7) <= 52 and N(6,8,7) <= 104."
+tier = "standard"
+lean_reduction = ["TruthMines.MixedHammingCodes.EightTritGrid"]
+
+[[claims.inputs]]
+path = "census.txt"
+sha256 = "973e371daa9f2b4ed2e400eb99c401e3f9dd5a4df78fc76c825fb493ed77ff39"
+
+[[claims.inputs]]
+path = "false-census.txt"
+sha256 = "1c313bb83aed98b6925d5f0bae36ce7b460180fedc1e67d768714ca073ffbd7f"
+
+[[claims.build]]
+name = "compile-grid-replay"
+argv = ["g++", "-std=c++20", "-O3", "-march=native", "-pthread", "-Wall", "-Wextra", "{family_dir}/verify.cpp", "-o", "{build_dir}/verify"]
+timeout_seconds = 60
+
+[[claims.checks]]
+name = "all-grid-tests"
+kind = "positive"
+argv = ["{build_dir}/verify", "{family_dir}/census.txt"]
+timeout_seconds = 600
+expect_stdout_contains = ["All five distance-seven obstructions verified."]
+
+[[claims.checks]]
+name = "false-count-of-fifteen-row-sides"
+kind = "negative"
+argv = ["{build_dir}/verify", "{family_dir}/false-census.txt"]
+timeout_seconds = 30
+expect_stderr_contains = ["extension census mismatch"]

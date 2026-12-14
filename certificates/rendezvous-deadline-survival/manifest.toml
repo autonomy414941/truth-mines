@@ -1,0 +1,27 @@
+schema_version = 1
+family = "rendezvous-deadline-survival"
+description = "Exact rational Riemann-sum lower bound for symmetric rendezvous on the complete graph via deadline-survival partitions."
+
+[[claims]]
+id = "symmetric-rendezvous-lower-bound"
+summary = "Asymptotic expected symmetric rendezvous time on the n-vertex complete graph satisfies liminf V_n / n > 0.733664."
+tier = "standard"
+
+[[claims.inputs]]
+path = "verify.py"
+sha256 = "1e3e4e7c1655ab491a62fb9c64e177b643cbdd0f30811072adc93fba19d2c3d9"
+
+[[claims.checks]]
+name = "verify-riemann-bound"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "verify.py"]
+timeout_seconds = 120
+expect_stdout_contains = ["increment >=", "total >="]
+
+[[claims.checks]]
+name = "reject-inflated-total"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "verify.py", "--min-total", "734/1000"]
+timeout_seconds = 120
+expect_exit = 1
+expect_stderr_contains = ["expected-time threshold"]

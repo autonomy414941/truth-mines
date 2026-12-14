@@ -1,0 +1,148 @@
+schema_version = 1
+family = "uniform-forest-correlation"
+description = "Negative pairwise edge correlation in uniform forests for all simple graphs up to ten vertices, plus series-substitution negative-coefficient bounds."
+
+[[claims]]
+id = "series-and-census-witnesses"
+summary = "Verify series-substitution bounds, exact C++ census agreement on orders 1..5, Burnside counts on order 9, and all 34 order-9 and 36 order-10 minimum-gap witnesses."
+tier = "standard"
+
+[[claims.inputs]]
+path = "nine-vertices.csv"
+sha256 = "df9b2b85f879acf3f4f74f4b53e99559f8058cf0b0c578b86f8fc9bd582ecb58"
+
+[[claims.inputs]]
+path = "ten-vertices.csv"
+sha256 = "4858e3630993fe145ccd9dc56ded570cf440938c6e6c1130beac78cc49d6b964"
+
+[[claims.build]]
+name = "compile-census"
+argv = ["g++", "-std=c++20", "-pthread", "-Wall", "-Wextra", "-O3", "{family_dir}/census.cpp", "-o", "{build_dir}/census"]
+timeout_seconds = 60
+
+[[claims.checks]]
+name = "series-coefficient-bounds"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_series_coefficients.py"]
+timeout_seconds = 60
+expect_stdout_contains = ["Length-12 path: exact agreement"]
+
+[[claims.checks]]
+name = "small-orders-and-nine-vertex-witnesses"
+kind = "positive"
+argv = [
+  "{python}", "-E", "-B", "-O",
+  "{family_dir}/verify.py",
+  "{build_dir}/census",
+  "{family_dir}/nine-vertices.csv",
+  "--order", "9",
+  "--witnesses-only",
+]
+timeout_seconds = 90
+expect_stdout_contains = ["34 reported witnesses match direct enumeration and census --counts"]
+
+[[claims.checks]]
+name = "ten-vertex-biconnected-witnesses"
+kind = "positive"
+argv = [
+  "{python}", "-E", "-B", "-O",
+  "{family_dir}/verify.py",
+  "{build_dir}/census",
+  "{family_dir}/ten-vertices.csv",
+  "--order", "10",
+  "--biconnected-only",
+  "--witnesses-only",
+  "--skip-small",
+]
+timeout_seconds = 90
+expect_stdout_contains = ["36 reported witnesses match contraction and tree cuts and census --counts"]
+
+[[claims.checks]]
+name = "reject-tampered-nine-vertex-margin"
+kind = "negative"
+argv = [
+  "{python}", "-E", "-B", "-O", "-c",
+  "from pathlib import Path; import csv, subprocess, sys; src = Path(sys.argv[1]); dst = Path(sys.argv[2]) / 'bad9.csv'; rows = list(csv.DictReader(src.open(encoding='utf-8'))); rows[3]['min_nonzero_margin'] = str(int(rows[3]['min_nonzero_margin']) + 1); f = dst.open('w', newline='', encoding='utf-8'); w = csv.DictWriter(f, fieldnames=rows[0].keys()); w.writeheader(); w.writerows(rows); f.close(); proc = subprocess.run([sys.executable, '-E', '-B', '-O', sys.argv[3], sys.argv[4], str(dst), '--order', '9', '--witnesses-only', '--skip-small']); sys.exit(proc.returncode)",
+  "{family_dir}/nine-vertices.csv",
+  "{tmp_dir}",
+  "{family_dir}/verify.py",
+  "{build_dir}/census",
+]
+timeout_seconds = 60
+expect_exit = 1
+expect_stderr_contains = ["witness margin mismatch"]
+
+[[claims.checks]]
+name = "reject-tampered-ten-vertex-forests"
+kind = "negative"
+argv = [
+  "{python}", "-E", "-B", "-O", "-c",
+  "from pathlib import Path; import csv, subprocess, sys; src = Path(sys.argv[1]); dst = Path(sys.argv[2]) / 'bad10.csv'; rows = list(csv.DictReader(src.open(encoding='utf-8'))); idx = next(i for i, r in enumerate(rows) if r['witness_graph6']); rows[idx]['witness_forests'] = str(int(rows[idx]['witness_forests']) + 1); f = dst.open('w', newline='', encoding='utf-8'); w = csv.DictWriter(f, fieldnames=rows[0].keys()); w.writeheader(); w.writerows(rows); f.close(); proc = subprocess.run([sys.executable, '-E', '-B', '-O', sys.argv[3], sys.argv[4], str(dst), '--order', '10', '--biconnected-only', '--witnesses-only', '--skip-small']); sys.exit(proc.returncode)",
+  "{family_dir}/ten-vertices.csv",
+  "{tmp_dir}",
+  "{family_dir}/verify.py",
+  "{build_dir}/census",
+]
+timeout_seconds = 60
+expect_exit = 1
+expect_stderr_contains = ["witness forest count mismatch"]
+
+[[claims]]
+id = "full-nine-and-ten-vertex-census"
+summary = "Replay the complete 9-vertex census (274,668 graphs) and 10-vertex biconnected census (12,005,168 catalogue graphs) using nauty geng."
+tier = "heavy"
+
+[[claims.inputs]]
+path = "nine-vertices.csv"
+sha256 = "df9b2b85f879acf3f4f74f4b53e99559f8058cf0b0c578b86f8fc9bd582ecb58"
+
+[[claims.inputs]]
+path = "ten-vertices.csv"
+sha256 = "4858e3630993fe145ccd9dc56ded570cf440938c6e6c1130beac78cc49d6b964"
+
+[[claims.build]]
+name = "compile-census"
+argv = ["g++", "-std=c++20", "-pthread", "-Wall", "-Wextra", "-O3", "{family_dir}/census.cpp", "-o", "{build_dir}/census"]
+timeout_seconds = 60
+
+[[claims.checks]]
+name = "replay-nine-vertex-census"
+kind = "positive"
+argv = [
+  "{python}", "-E", "-B", "-O",
+  "{family_dir}/verify.py",
+  "{build_dir}/census",
+  "{family_dir}/nine-vertices.csv",
+  "--order", "9",
+  "--replay-full",
+]
+timeout_seconds = 600
+expect_stdout_contains = ["order 9: full nauty+census replay matched nine-vertices.csv"]
+
+[[claims.checks]]
+name = "replay-ten-vertex-biconnected-census"
+kind = "positive"
+argv = [
+  "{python}", "-E", "-B", "-O",
+  "{family_dir}/verify.py",
+  "{build_dir}/census",
+  "{family_dir}/ten-vertices.csv",
+  "--order", "10",
+  "--biconnected-only",
+  "--skip-small",
+  "--replay-full",
+]
+timeout_seconds = 3600
+expect_stdout_contains = ["order 10: full nauty+census replay matched ten-vertices.csv"]
+
+[[claims.checks]]
+name = "reject-incomplete-catalogue"
+kind = "negative"
+argv = [
+  "{python}", "-E", "-B", "-O", "-c",
+  "import subprocess, sys; proc = subprocess.run([sys.argv[1], '4'], input='C?\\n', text=True); sys.exit(proc.returncode)",
+  "{build_dir}/census",
+]
+timeout_seconds = 30
+expect_exit = 1
+expect_stderr_contains = ["graph count differs from A000088"]

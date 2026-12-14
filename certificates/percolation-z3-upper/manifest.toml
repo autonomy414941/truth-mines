@@ -1,0 +1,262 @@
+schema_version = 1
+family = "percolation-z3-upper"
+description = "Exact 3x3x3 finite-block integer verification proving p_c^site(Z^3) < 0.43650 via a nine-link growth-coupling chain from 0.44280."
+
+[[claims]]
+id = "cubic-site-percolation-upper-bound-0-43650"
+summary = "Certify all nine 3x3x3 block-coupling links lowering the Z^3 site-percolation upper bound from 0.44280 to < 0.43650, plus two negative controls."
+tier = "heavy"
+
+[[claims.inputs]]
+path = "block_coupling.cpp"
+sha256 = "c0d127e5262be9b6ec61681a3adefb37869e5cdb6bd76a35eccd41a9e6e8b479"
+
+[[claims.inputs]]
+path = "verify.py"
+sha256 = "3f7c1138e019893c3e842e13dbb5cf4e898c6a31d68e9210a3db020dcba5fa79"
+
+[[claims.build]]
+name = "build-block-coupling"
+argv = [
+  "g++",
+  "-O3",
+  "-std=c++20",
+  "-Wall",
+  "-Wextra",
+  "-Werror",
+  "{family_dir}/block_coupling.cpp",
+  "-o",
+  "{build_dir}/block_coupling",
+]
+timeout_seconds = 120
+
+[[claims.checks]]
+name = "link-1-ashton-0.44270-to-0.44280"
+kind = "positive"
+argv = [
+  "{python}",
+  "-E",
+  "-B",
+  "-O",
+  "{family_dir}/verify.py",
+  "{build_dir}/block_coupling",
+  "0.44270",
+  "0.44280",
+]
+timeout_seconds = 180
+expect_exit = 0
+expect_stdout_contains = ["CERTIFIED, root lower bound"]
+
+[[claims.checks]]
+name = "link-2-0.44265-to-0.44271"
+kind = "positive"
+argv = [
+  "{python}",
+  "-E",
+  "-B",
+  "-O",
+  "{family_dir}/verify.py",
+  "{build_dir}/block_coupling",
+  "0.44265",
+  "0.44271",
+]
+timeout_seconds = 180
+expect_exit = 0
+expect_stdout_contains = ["CERTIFIED, root lower bound"]
+
+[[claims.checks]]
+name = "link-3-0.44250-to-0.44265-four-faces"
+kind = "positive"
+argv = [
+  "{python}",
+  "-E",
+  "-B",
+  "-O",
+  "{family_dir}/verify.py",
+  "{build_dir}/block_coupling",
+  "0.44250",
+  "0.44265",
+  "--minimum-faces",
+  "4",
+]
+timeout_seconds = 180
+expect_exit = 0
+expect_stdout_contains = ["CERTIFIED, root lower bound"]
+
+[[claims.checks]]
+name = "link-4-0.44150-to-0.44251-corner-far-faces"
+kind = "positive"
+argv = [
+  "{python}",
+  "-E",
+  "-B",
+  "-O",
+  "{family_dir}/verify.py",
+  "{build_dir}/block_coupling",
+  "0.44150",
+  "0.44251",
+  "--minimum-faces",
+  "4",
+  "--corner-far-faces",
+  "2",
+]
+timeout_seconds = 180
+expect_exit = 0
+expect_stdout_contains = ["CERTIFIED, root lower bound"]
+
+[[claims.checks]]
+name = "link-5-0.44050-to-0.44151-corner-far-faces"
+kind = "positive"
+argv = [
+  "{python}",
+  "-E",
+  "-B",
+  "-O",
+  "{family_dir}/verify.py",
+  "{build_dir}/block_coupling",
+  "0.44050",
+  "0.44151",
+  "--minimum-faces",
+  "4",
+  "--corner-far-faces",
+  "2",
+]
+timeout_seconds = 180
+expect_exit = 0
+expect_stdout_contains = ["CERTIFIED, root lower bound"]
+
+[[claims.checks]]
+name = "link-6-0.44000-to-0.44051-corner-far-faces"
+kind = "positive"
+argv = [
+  "{python}",
+  "-E",
+  "-B",
+  "-O",
+  "{family_dir}/verify.py",
+  "{build_dir}/block_coupling",
+  "0.44000",
+  "0.44051",
+  "--minimum-faces",
+  "4",
+  "--corner-far-faces",
+  "2",
+]
+timeout_seconds = 180
+expect_exit = 0
+expect_stdout_contains = ["CERTIFIED, root lower bound"]
+
+[[claims.checks]]
+name = "link-7-0.43850-to-0.44001-five-sites-edge"
+kind = "positive"
+argv = [
+  "{python}",
+  "-E",
+  "-B",
+  "-O",
+  "{family_dir}/verify.py",
+  "{build_dir}/block_coupling",
+  "0.43850",
+  "0.44001",
+  "--minimum-sites",
+  "5",
+  "--minimum-faces",
+  "4",
+  "--corner-far-faces",
+  "2",
+  "--edge-footprints",
+]
+timeout_seconds = 180
+expect_exit = 0
+expect_stdout_contains = ["CERTIFIED, root lower bound"]
+
+[[claims.checks]]
+name = "link-8-0.43750-to-0.43851-five-sites-edge"
+kind = "positive"
+argv = [
+  "{python}",
+  "-E",
+  "-B",
+  "-O",
+  "{family_dir}/verify.py",
+  "{build_dir}/block_coupling",
+  "0.43750",
+  "0.43851",
+  "--minimum-sites",
+  "5",
+  "--minimum-faces",
+  "4",
+  "--corner-far-faces",
+  "2",
+  "--edge-footprints",
+]
+timeout_seconds = 180
+expect_exit = 0
+expect_stdout_contains = ["CERTIFIED, root lower bound"]
+
+[[claims.checks]]
+name = "link-9-0.43650-to-0.43751-five-sites-edge"
+kind = "positive"
+argv = [
+  "{python}",
+  "-E",
+  "-B",
+  "-O",
+  "{family_dir}/verify.py",
+  "{build_dir}/block_coupling",
+  "0.43650",
+  "0.43751",
+  "--minimum-sites",
+  "5",
+  "--minimum-faces",
+  "4",
+  "--corner-far-faces",
+  "2",
+  "--edge-footprints",
+]
+timeout_seconds = 180
+expect_exit = 0
+expect_stdout_contains = ["CERTIFIED, root lower bound"]
+
+[[claims.checks]]
+name = "reject-without-corner-restriction"
+kind = "negative"
+argv = [
+  "{python}",
+  "-E",
+  "-B",
+  "-O",
+  "{family_dir}/verify.py",
+  "{build_dir}/block_coupling",
+  "0.44050",
+  "0.44151",
+  "--minimum-faces",
+  "4",
+]
+timeout_seconds = 180
+expect_exit = 1
+expect_stdout_contains = ["NOT CERTIFIED, root lower bound"]
+
+[[claims.checks]]
+name = "reject-below-threshold-0.43600"
+kind = "negative"
+argv = [
+  "{python}",
+  "-E",
+  "-B",
+  "-O",
+  "{family_dir}/verify.py",
+  "{build_dir}/block_coupling",
+  "0.43600",
+  "0.43651",
+  "--minimum-sites",
+  "5",
+  "--minimum-faces",
+  "4",
+  "--corner-far-faces",
+  "2",
+  "--edge-footprints",
+]
+timeout_seconds = 180
+expect_exit = 1
+expect_stdout_contains = ["NOT CERTIFIED, root lower bound"]

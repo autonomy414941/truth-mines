@@ -17,6 +17,7 @@ Discharges:
 
 set_option autoImplicit false
 set_option maxRecDepth 200000
+set_option Elab.async false
 
 namespace TruthMines.UnitDistanceDensity2D
 

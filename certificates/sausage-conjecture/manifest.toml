@@ -1,0 +1,34 @@
+schema_version = 1
+family = "sausage-conjecture"
+description = "Arb interval-arithmetic certificate extending the finite sphere-packing sausage conjecture proof down to dimension 33."
+
+[[claims]]
+id = "sausage-conjecture-d33-to-d42"
+summary = "Certifies the Betke-Henk baseline at d=42 and the refined radial/angular sausage bounds for all dimensions 33 <= d <= 41."
+tier = "heavy"
+
+[[claims.inputs]]
+path = "verify.py"
+sha256 = "cd27cb64abd429dec01059c6ab18c7e77f31bb475fc4db22f4efc06a5cee918d"
+
+[[claims.checks]]
+name = "verify-baseline-d42"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "verify.py", "--baseline"]
+timeout_seconds = 300
+expect_stdout_contains = ["d=42", "three-ray="]
+
+[[claims.checks]]
+name = "verify-d33-to-d41"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "verify.py"]
+timeout_seconds = 1200
+expect_stdout_contains = ["d=33", "d=41"]
+
+[[claims.checks]]
+name = "reject-baseline-d41"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "verify.py", "--baseline", "41"]
+timeout_seconds = 300
+expect_exit = 1
+expect_stderr_contains = ["ArithmeticError: two-ray case"]

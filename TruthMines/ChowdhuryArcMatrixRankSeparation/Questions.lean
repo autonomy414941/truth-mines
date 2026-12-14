@@ -1,4 +1,3 @@
-import TruthMines.Frontier
 import TruthMines.ChowdhuryArcMatrixRankSeparation.Converse
 import TruthMines.ChowdhuryArcMatrixRankSeparation.Questions8Points
 import TruthMines.ChowdhuryArcMatrixRankSeparation.PlaneTable
@@ -10,7 +9,6 @@ open Matrix TruthMines.ArcMatrix
 namespace TruthMines.ChowdhuryArcMatrixRankSeparation
 
 /-- The complete rank and coordinate-unit table at the exceptional field order. -/
-@[open_question, search_keys "Chowdhury arc matrix" "order nine" "rank 69" "projective eight-arcs"]
 def Order9RankAndUnitCounts : Prop :=
   ∀ (F : Type) [Field F] [Finite F], Nat.card F = 9 → ∀ s : ℕ × ℕ,
     (∃ v : Matrix (Fin 8) (Fin 5) F, IsArc v ∧ rankAndUnits (chowdhury v 1) = s) ↔
@@ -21,7 +19,6 @@ theorem order9RankAndUnitCounts_proved : Order9RankAndUnitCounts :=
 
 /-- Theorem C. Every parameter choice outside Fan's interval fails even the
 coordinate-unit test over some finite extension of the prime field. -/
-@[open_question, search_keys "Fan Theorem 4.4" "Chowdhury arc matrix" "coordinate unit" "MDS conjecture"]
 def FanIntervalNecessaryForWeightOne : Prop :=
   ∀ (p m b e : ℕ) [Fact p.Prime], 1 ≤ b → b+1 ≤ m →
     m ∉ Set.Icc (b+e) (b+e+min (b-1) ((e+1)*(p-2))) →
@@ -34,7 +31,6 @@ theorem fanIntervalNecessaryForWeightOne_proved : FanIntervalNecessaryForWeightO
 
 /-- Every normal rational subarc above Fan's interval has deficient rank, over
 every field of the given characteristic, in every projective frame. -/
-@[open_question, search_keys "normal rational curve" "Fan rank theorem converse" "Chowdhury matrix"]
 def NormalRationalSubarcRankObstruction : Prop :=
   ∀ (F : Type) [Field F] (p : ℕ) [Fact p.Prime] [CharP F p] (m b e : ℕ)
     (v : Matrix (Fin m) (Fin (b+1)) F), IsNormalRationalSubarc v → 1 ≤ b →

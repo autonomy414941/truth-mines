@@ -1,4 +1,3 @@
-import TruthMines.Frontier
 import TruthMines.TwinPrimeActiveTubeBounds.EnlargedSimplexRecordsAndCeiling
 import TruthMines.TwinPrimeActiveTubeBounds.StandardSimplexUpperBound
 
@@ -26,7 +25,6 @@ namespace TruthMines.TwinPrimeActiveTubeBounds
 `M_{3, ε} > 2 / θ` (`m = 1`, with its `EH`/`GEH` restrictions) for every `ε ∈ [0, 1)` even at
 `θ = 1` (note that Polymath8b Theorem 3.2(xii) instead obtains `DHL[3, 2]` under `GEH` via
 Theorems 3.14–3.15). -/
-@[open_question, search_keys "Polymath8b" "enlarged simplex" "M_{3,epsilon}" "parity threshold" "bounded gaps between primes"]
 def EnlargedMaynardThreeUniversalCeiling : Prop :=
   ∀ eps : ℝ, 0 ≤ eps → eps < 1 →
     enlargedMaynardConstant 2 eps ≤ 2 - (1 - eps) / 10 ∧
@@ -40,7 +38,6 @@ theorem enlargedMaynardThreeUniversalCeiling_proved :
 /-- **Improved Active-Tube Lower Bound on `M_{3, ε}` (`1.944528… > 1.91726`)**:
 `M_{3, ε} ≥ 2 - (48253040149 / 438791723898) (1 - ε)` for all `1 / 3 ≤ ε < 1`, and at Polymath8b
 Remark 7.4's benchmark `ε = 56 / 113`, `M_{3, 56/113} ≥ 21973171 / 11300000 > 95863 / 50000 = 1.91726`. -/
-@[open_question, search_keys "Polymath8b Remark 7.4" "1.91726" "M_{3,epsilon}" "Maynard-Tao sieve"]
 def EnlargedMaynardThreeRecordLowerBound : Prop :=
   (∀ eps : ℝ, (1 : ℝ) / 3 ≤ eps → eps < 1 →
     2 - ((48253040149 : ℝ) / 438791723898) * (1 - eps) ≤ enlargedMaynardConstant 2 eps) ∧
@@ -58,7 +55,6 @@ theorem enlargedMaynardThreeRecordLowerBound_proved :
 `M_{3, ε} < 2 < 2 + (16278278572637 / 150264146243312) (1 - ε) ≤ M_{4, ε}` across `1 / 3 ≤ ε < 1`,
 and `M_{4, 1/3} ≥ 10361 / 5000 = 2.0722 > 205411 / 100000 = 2.05411` (improving Polymath8b
 Remark 7.4). -/
-@[open_question, search_keys "Polymath8b Remark 7.4" "2.05411" "M_{4,epsilon}" "Maynard-Tao sieve"]
 def EnlargedMaynardFourParityCrossingAndRecord : Prop :=
   (∀ eps : ℝ, (1 : ℝ) / 3 ≤ eps → eps < 1 →
     2 + ((16278278572637 : ℝ) / 150264146243312) * (1 - eps) ≤ enlargedMaynardConstant 3 eps ∧
@@ -81,7 +77,6 @@ For every `m : ℕ` (`k = m + 2 ≥ 2`), every `ε ∈ [1 / 3, 1)`, and every co
 continuous profile `φ` on `ℝ^{m+1}`, the `(m + 2)`-dimensional enlarged-simplex numerator and
 denominator of `activeTubeLift (1 - ε) φ` reduce without remainder to `(m + 1)`-dimensional
 integrals of `boundaryDefectOp φ` (`A_{m+2} φ`) on `R_{m+1}`. -/
-@[open_question, search_keys "Polymath8b" "enlarged simplex" "active tube reduction" "boundary defect operator"]
 def ActiveTubeVariationalReduction : Prop :=
   ∀ (m : ℕ) (eps : ℝ), (1 : ℝ) / 3 ≤ eps → eps < 1 →
     ∀ φ : (Fin (m + 1) → ℝ) → ℝ, Continuous φ → IsCoordSymmetric φ →
@@ -103,7 +98,6 @@ theorem activeTubeVariationalReduction_proved :
 /-- **Improved Standard-Simplex Upper Bound `M_3 ≤ 8239 / 5000 < (3 / 2) log 3`**:
 Strict sharpening of Polymath8b Corollary 6.4 (`M_3 ≤ (3 / 2) log 3 ≈ 1.64791843`) via non-zero
 second-order fiber curvature on `R_3`. -/
-@[open_question, search_keys "Polymath8b Corollary 6.4" "Maynard constant M_3" "3/2 log 3" "Selberg sieve upper bound"]
 def StandardMaynardThreeImprovedUpperBound : Prop :=
   standardMaynardConstant 2 ≤ (8239 : ℝ) / 5000 ∧
     ((8239 : ℝ) / 5000) < ((3 : ℝ) / 2) * Real.log 3
@@ -115,13 +109,11 @@ theorem standardMaynardThreeImprovedUpperBound_proved :
 /-! ## Open frontier conjectures -/
 
 /-- **Twin Prime Conjecture**: there exist infinitely many primes `p` such that `p + 2` is prime. -/
-@[open_question, search_keys "twin prime conjecture" "infinitely many twin primes" "bounded gaps between primes"]
 def TwinPrimeConjecture : Prop :=
   ∀ bound : ℕ, ∃ p : ℕ, bound ≤ p ∧ Nat.Prime p ∧ Nat.Prime (p + 2)
 
 /-- **Polignac's Conjecture**: for every positive integer `halfShift ≥ 1`, there exist infinitely
 many primes `p` such that `p + 2 * halfShift` is prime. -/
-@[open_question, search_keys "Polignac conjecture" "prime gaps" "shifted primes"]
 def PolignacEvenShiftConjecture : Prop :=
   ∀ (halfShift bound : ℕ), 1 ≤ halfShift →
     ∃ p : ℕ, bound ≤ p ∧ Nat.Prime p ∧ Nat.Prime (p + 2 * halfShift)
@@ -130,7 +122,6 @@ def PolignacEvenShiftConjecture : Prop :=
 whether the `53`-dimensional standard Maynard-Tao variational constant
 `M_{53} = standardMaynardConstant 52` strictly exceeds `4` (which would reduce the unconditional
 non-enlarged Bombieri-Vinogradov prime-gap bound from `H(54) = 270` to `H(53) = 264`). -/
-@[open_question, search_keys "Polymath8b" "M_53 > 4" "Maynard-Tao constant" "bounded gaps between primes"]
 def PolymathStandard53Exceeds4 : Prop :=
   (4 : ℝ) < standardMaynardConstant 52
 

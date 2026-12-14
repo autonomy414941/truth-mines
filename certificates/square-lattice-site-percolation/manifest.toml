@@ -1,0 +1,66 @@
+schema_version = 1
+family = "square-lattice-site-percolation"
+description = "Exact rational upper and lower bounds 0.558551 <= p_c^site(Z^2) <= 0.63330001 for independent site percolation on the infinite square lattice."
+
+[[claims]]
+id = "site-percolation-upper-bound"
+summary = "Block-transport comparison certificate proving p_c^site(Z^2) <= 63330001/100000000 (0.63330001)."
+tier = "standard"
+
+[[claims.inputs]]
+path = "certificate.json.gz"
+sha256 = "74a7aa55d0eb589d05c4f30b5a44c9b43e7c2be1b3206f8d8675849a5009d813"
+
+[[claims.checks]]
+name = "verify-block-transports"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "verify.py", "certificate.json.gz"]
+timeout_seconds = 120
+expect_stdout_contains = ["Certified p_c <= 63330001/100000000"]
+
+[[claims.checks]]
+name = "reject-tampered-transport-flow"
+kind = "negative"
+argv = [
+  "{python}",
+  "-E",
+  "-B",
+  "-O",
+  "-c",
+  """import gzip, json, subprocess, sys
+with gzip.open("certificate.json.gz", "rt", encoding="ascii") as fh:
+    d = json.load(fh)
+d["transport"][0]["flow"][0][2] = str(int(d["transport"][0]["flow"][0][2]) + 1)
+bad = "{tmp_dir}/bad-certificate.json.gz"
+with gzip.open(bad, "wt", encoding="ascii") as fh:
+    json.dump(d, fh)
+raise SystemExit(subprocess.call([sys.executable, "-E", "-B", "-O", "verify.py", bad]))
+""",
+]
+timeout_seconds = 120
+expect_exit = 1
+expect_stderr_contains = ["incorrect source marginal"]
+
+[[claims]]
+id = "site-percolation-lower-bound"
+summary = "Exact rational two-layer exploration comparison proving p_c^site(Z^2) >= 558551/1000000 (0.558551)."
+tier = "standard"
+
+[[claims.inputs]]
+path = "verify_lower.py"
+sha256 = "97f7052d6220c70feec2e75319218957ba8eb7b798082eb1fd479041af138565"
+
+[[claims.checks]]
+name = "verify-lower-bound"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "verify_lower.py"]
+timeout_seconds = 60
+expect_stdout_contains = ["56 upward-event margins (one type):", "Certified p_c >= 558551/1000000"]
+
+[[claims.checks]]
+name = "reject-overclaimed-lower-density"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "verify_lower.py", "--density", "0.5586"]
+timeout_seconds = 60
+expect_exit = 1
+expect_stderr_contains = ["ValueError"]

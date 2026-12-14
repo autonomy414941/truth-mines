@@ -1,4 +1,3 @@
-import TruthMines.Frontier
 import TruthMines.OpaqueSets.UnitSquare
 import TruthMines.OpaqueSets.UnitDisk
 import TruthMines.OpaqueSets.EquilateralTriangle
@@ -37,7 +36,6 @@ open scoped ENNReal
 Every rectifiable barrier `B` for `unitSquare` has parametrized total Euclidean length at least
 `2.001472`, improving Kiderlen–Pausinger (2026: `2 + 6.3 × 10⁻⁵`) by `23.4×` and
 Kawamura–Moriyama–Otachi–Pach (2019: `2.00002`) by `73.6×`. -/
-@[open_question, search_keys "opaque set" "unit square" "Kiderlen Pausinger" "Kawamura Moriyama Otachi Pach"]
 def UnitSquareOpaqueLowerBound : Prop :=
   ∀ B : RectifiableBarrier unitSquare, ENNReal.ofReal (2 + 1472 / 10 ^ 6) ≤ B.length
 
@@ -49,7 +47,6 @@ theorem unitSquareOpaqueLowerBound_proved : UnitSquareOpaqueLowerBound :=
 Every rectifiable barrier `B` contained inside `unitSquare` has parametrized total Euclidean
 length at least `2.00331`, improving Dumitrescu–Jiang (2014: `2 + 10⁻⁵`) by `331×` and
 Kiderlen–Pausinger (2026: `2 + 6.3 × 10⁻⁵`) by `52.5×`. -/
-@[open_question, search_keys "opaque square" "interior barrier" "Dumitrescu Jiang" "Mazurkiewicz"]
 def UnitSquareInteriorOpaqueLowerBound : Prop :=
   ∀ B : RectifiableBarrier unitSquare,
     (⋃ n, B.curve n '' Set.Icc 0 1) ⊆ unitSquare →
@@ -62,7 +59,6 @@ theorem unitSquareInteriorOpaqueLowerBound_proved : UnitSquareInteriorOpaqueLowe
 /-- **Unrestricted Unit Disk (Beam Detection Constant) Lower Bound (`π + 894 / 10 ^ 7`)**:
 Every rectifiable barrier `B` for `unitDisk` has parametrized total Euclidean length at least
 `π + 8.94 × 10⁻⁵`, improving Kiderlen–Pausinger (2026: `π + 1.076 × 10⁻⁶`) by `83.1×`. -/
-@[open_question, search_keys "beam detection constant" "opaque set unit disk" "Kiderlen Pausinger" "Faber Mycielski"]
 def UnitDiskOpaqueLowerBound : Prop :=
   ∀ B : RectifiableBarrier unitDisk, ENNReal.ofReal (Real.pi + 894 / 10 ^ 7) ≤ B.length
 
@@ -73,7 +69,6 @@ theorem unitDiskOpaqueLowerBound_proved : UnitDiskOpaqueLowerBound :=
 /-- **Unrestricted Unit Equilateral Triangle Opaque Set Lower Bound (`3 / 2 + 166 / 10 ^ 6`)**:
 Every rectifiable barrier `B` for `unitEquilateralTriangle` has parametrized total Euclidean
 length at least `1.500166`, improving Izumi (2016: `3 / 2 + 5 × 10⁻¹³`) by `3.32 × 10⁸×`. -/
-@[open_question, search_keys "opaque set" "equilateral triangle" "Izumi 2016" "barrier lower bound"]
 def EquilateralTriangleOpaqueLowerBound : Prop :=
   ∀ B : RectifiableBarrier unitEquilateralTriangle,
     ENNReal.ofReal (3 / 2 + 166 / 10 ^ 6) ≤ B.length
@@ -88,7 +83,6 @@ theorem equilateralTriangleOpaqueLowerBound_proved : EquilateralTriangleOpaqueLo
 Does every rectifiable barrier for the unit square have length at least `√2 + √6 / 2`, matching
 the classical four-segment construction (a three-segment Steiner tree on three corners plus one
 half-diagonal segment)? -/
-@[open_question, search_keys "Jones 1964" "opaque square conjecture" "sqrt(2) + sqrt(6)/2" "Dumitrescu Jiang"]
 def UnitSquareJonesConjecture : Prop :=
   ∀ B : RectifiableBarrier unitSquare,
     ENNReal.ofReal (Real.sqrt 2 + Real.sqrt 6 / 2) ≤ B.length
@@ -96,7 +90,6 @@ def UnitSquareJonesConjecture : Prop :=
 /-- **Equilateral Triangle Opaque Set Conjecture (`√3 ≈ 1.73205`)**:
 Does every rectifiable barrier for the unit equilateral triangle have length at least `√3`,
 matching the Steiner tree of its three vertices? -/
-@[open_question, search_keys "opaque set" "equilateral triangle" "sqrt(3)" "Steiner tree barrier"]
 def EquilateralTriangleOpaqueConjecture : Prop :=
   ∀ B : RectifiableBarrier unitEquilateralTriangle,
     ENNReal.ofReal (Real.sqrt 3) ≤ B.length

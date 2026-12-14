@@ -1,4 +1,3 @@
-import TruthMines.Frontier
 import TruthMines.DirichletEigenvalueRatioBounds.MainBounds
 
 /-!
@@ -39,7 +38,6 @@ Every bounded open planar domain `Ω ⊂ ℝ²` with first three Dirichlet eigen
 `S : DirichletFirst3Spectrum Ω` satisfying the Ashbaugh–Benguria inequality
 `S.lam2 / S.lam1 ≤ ashbaughBenguriaConstant` satisfies `S.lam3 / S.lam1 < 3775663 / 1024000`
 (`≈ 3.6871709 < 3.6872`), improving `3.83103` of Ashbaugh and Benguria (1996). -/
-@[open_question, search_keys "Dirichlet Laplacian eigenvalue ratio" "lambda_3/lambda_1" "3775663/1024000" "Ashbaugh Benguria 1996" "3.83103"]
 def PlanarDirichletThirdEigenvalueRatioBound : Prop :=
   ∀ {Ω : Set Plane} (S : DirichletFirst3Spectrum Ω),
     S.lam2 / S.lam1 ≤ ashbaughBenguriaConstant →
@@ -57,7 +55,6 @@ Every bounded open planar domain `Ω ⊂ ℝ²` with first three Dirichlet eigen
 `S.lam2 / S.lam1 ≤ ashbaughBenguriaConstant` satisfies
 `(S.lam2 + S.lam3) / S.lam1 < 5400747 / 1024000` (`≈ 5.2741670 < 5.2742`), improving `5.3507`
 of Chen and Zheng (2011). -/
-@[open_question, search_keys "Payne Polya Weinberger" "(lambda_2+lambda_3)/lambda_1" "5400747/1024000" "Chen Zheng 2011" "5.3507"]
 def PlanarDirichletSumEigenvalueRatioBound : Prop :=
   ∀ {Ω : Set Plane} (S : DirichletFirst3Spectrum Ω),
     S.lam2 / S.lam1 ≤ ashbaughBenguriaConstant →
@@ -74,7 +71,6 @@ Every bounded open planar domain `Ω ⊂ ℝ²` with first three Dirichlet eigen
 `S : DirichletFirst3Spectrum Ω` satisfying both the Ashbaugh–Benguria inequality and the
 planar reciprocal-gap inequality satisfies `(S.lam2 + S.lam3) / S.lam1 < 1345251 / 256000`
 (`≈ 5.2548867 < 5.2549`). -/
-@[open_question, search_keys "reciprocal-gap conjecture" "(lambda_2+lambda_3)/lambda_1" "1345251/256000" "Li Tang Zhang 2026" "Ashbaugh Benguria"]
 def PlanarDirichletReciprocalGapSumRatioBound : Prop :=
   ∀ {Ω : Set Plane} (S : DirichletFirst3Spectrum Ω),
     S.lam2 / S.lam1 ≤ ashbaughBenguriaConstant →
@@ -93,7 +89,6 @@ theorem planarDirichletReciprocalGapSumRatioBound_proved :
 /-- **Payne–Pólya–Weinberger Disk Conjecture for `(λ₂ + λ₃) / λ₁` (1956)**:
 Does every bounded open planar domain `Ω ⊂ ℝ²` satisfy
 `(λ₂(Ω) + λ₃(Ω)) / λ₁(Ω) ≤ 2 j_{1,1}² / j_{0,1}²` (attained by the Euclidean disk)? -/
-@[open_question, search_keys "Payne Polya Weinberger conjecture" "(lambda_2+lambda_3)/lambda_1" "disk maximizer" "2 j_{1,1}^2 / j_{0,1}^2"]
 def PlanarPaynePolyaWeinbergerDiskSumConjecture : Prop :=
   ∀ {Ω : Set Plane} (S : DirichletFirst3Spectrum Ω),
     S.lam2 / S.lam1 ≤ ashbaughBenguriaConstant →
@@ -102,7 +97,6 @@ def PlanarPaynePolyaWeinbergerDiskSumConjecture : Prop :=
 /-- **Planar `λ₃ / λ₁ ≤ 35 / 11` Rectangle Conjecture (Ashbaugh 1999)**:
 Does every bounded open planar domain `Ω ⊂ ℝ²` satisfy `λ₃(Ω) / λ₁(Ω) ≤ 35 / 11` (attained by
 a rectangle of aspect ratio `√(8 / 3)`)? -/
-@[open_question, search_keys "Dirichlet eigenvalue ratio conjecture" "lambda_3/lambda_1" "35/11" "Mark Ashbaugh 1999" "rectangle maximizer"]
 def PlanarDirichletThirdEigenvalueRectangleConjecture : Prop :=
   ∀ {Ω : Set Plane} (S : DirichletFirst3Spectrum Ω),
     S.lam2 / S.lam1 ≤ ashbaughBenguriaConstant →

@@ -1,0 +1,35 @@
+schema_version = 1
+family = "lemke-fiber-exchange"
+description = "Exact integer fiber-exchange dual certificates establishing 64 <= pi(L1 square L1) <= 71 for the Cartesian square of the 8-vertex Lemke graph."
+
+[[claims]]
+id = "lemke-square-pebbling-71"
+summary = "Certifies 64 <= pi(L1 square L1) <= 71 across all 21 root representatives, 2,145 fiber-budget cases, and 7,643 exact integer dual leaves."
+tier = "standard"
+
+[[claims.inputs]]
+path = "bounds.json.gz"
+sha256 = "d82b61a374cfb307549b60f079b44eaa6e4a74d7e1e57707a9fbfb847e068d50"
+
+[[claims.checks]]
+name = "verify-fiber-exchange"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "verify_exchange.py", "bounds.json.gz"]
+timeout_seconds = 120
+expect_stdout_contains = ["PASS: 64 labelled roots, 21 representatives, 2145 budget pairs, 7643 exact leaves. 64 <= pi(L1 square L1) <= 71."]
+
+[[claims.checks]]
+name = "reject-zeroed-dual-leaf"
+kind = "negative"
+argv = [
+  "{python}",
+  "-E",
+  "-B",
+  "-O",
+  "-c",
+  "import gzip, json, pathlib, subprocess, sys; dst = pathlib.Path(sys.argv[1]); d = json.loads(gzip.decompress(pathlib.Path('bounds.json.gz').read_bytes())); blank = [1, [], [[], []], [[[], []] for _ in range(16)]]; z = (lambda f: (lambda n: f(f, n)))(lambda s, n: ['cut', n[1], n[2], s(s, n[3]), n[4]] if n[0] == 'cut' else blank); d['roots']['0'][1][0] = z(d['roots']['0'][1][0]); dst.write_bytes(gzip.compress(json.dumps(d).encode())); raise SystemExit(subprocess.run([sys.executable, '-E', '-B', '-O', 'verify_exchange.py', str(dst)]).returncode)",
+  "{tmp_dir}/bad-bounds.json.gz",
+]
+timeout_seconds = 120
+expect_exit = 1
+expect_stderr_contains = ["uncovered mass at root 0"]

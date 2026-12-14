@@ -1,4 +1,3 @@
-import TruthMines.Frontier
 import TruthMines.AlmostHadamardAmplification.Main
 
 /-!
@@ -46,7 +45,6 @@ when `0 < p < 2` (in particular `p = 1`), and to local minimality for all unit-m
 `p > 2`. Any zero entry already destroys local maximality for `0 < p < 2` and yields a one-sided
 first-order increase in `E_1`, and the rational control witness achieves exact `E_1` curvatures
 `14 / 15` and `-56 / 5`. -/
-@[open_question, search_keys "almost-Hadamard" "flat unitary" "complex Hadamard" "local maximizer" "entrywise norm" "order four" "Takagi factorization" "tensor amplification"]
 def UniversalOrderFourAmplification : Prop :=
   (∀ (n : ℕ) (p : ℝ), 0 < p → p < 2 →
     ∀ U : Matrix (Fin n) (Fin n) ℂ, U ∈ Matrix.unitaryGroup (Fin n) ℂ →
@@ -89,7 +87,6 @@ theorem universalOrderFourAmplification_proved : UniversalOrderFourAmplification
 double-angles across all flat unitary matrices of orders `1, 2, 3` is finite, whereas the
 order-four Hadamard family `{hadamard4 z | ‖z‖ = 1}` realizes every angle `θ ∈ ℝ` and covers the
 entire unit circle of double-angles. -/
-@[open_question, search_keys "complex Hadamard" "phase selection" "order four minimality" "monomial equivalence" "flat unitary"]
 def OrderFourPhaseSelectionMinimality : Prop :=
   (⋃ (m : Fin 3),
     ⋃ (H : {H : Matrix (Fin (m.1 + 1)) (Fin (m.1 + 1)) ℂ //
@@ -109,7 +106,6 @@ and only if `U ⊗ fourierMatrix m` is eventually a local maximizer of `E_p` (`0
 minimizer (`p > 2`); moreover, for `p = 1`, `m ≥ 3`, and `(E_1(U))^2 < (1 - (π / (2m))^2) n^3`,
 `U ⊗ fourierMatrix m` is not a local maximizer, giving the explicit order-16 threshold `m ≥ 368`
 whenever `E_1(U) < 63.999414`. -/
-@[open_question, search_keys "Fourier matrix" "almost-Hadamard" "flat unitary" "tensor amplification" "order 16" "Cauchy-Schwarz cutoff"]
 def CyclicFourierAmplificationAndCutoff : Prop :=
   (∀ (n : ℕ) (p : ℝ), 0 < p → p < 2 →
     ∀ U : Matrix (Fin n) (Fin n) ℂ, U ∈ Matrix.unitaryGroup (Fin n) ℂ →
@@ -138,7 +134,6 @@ and real flat orthogonal factor `H ∈ O(m)` (`m ≥ 1`), the `E_1` first deriva
 on `U ⊗ H` split orthogonally across the symmetric (`Q_{1, 0}`) and skew-symmetric (`Q_{1, π/2}`)
 Kronecker blocks, yielding exact negative-semidefiniteness and inertia counts in general and the
 order-16 count `31 m(m+1)/2` zero and `225 m(m+1)/2 + 256 m(m-1)/2` negative directions. -/
-@[open_question, search_keys "real Hadamard" "Walsh matrix" "Hessian splitting" "inertia" "almost-Hadamard" "negative semidefinite"]
 def RealFlatOrthogonalHessianSplitting : Prop :=
   (∀ (n m : ℕ) (U : Matrix (Fin n) (Fin n) ℂ) (H : Matrix (Fin m) (Fin m) ℂ),
     (∀ a b, U a b ≠ 0) → H ∈ Matrix.unitaryGroup (Fin m) ℂ → IsFlat H →

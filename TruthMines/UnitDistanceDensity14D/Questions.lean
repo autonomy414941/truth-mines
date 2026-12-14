@@ -1,4 +1,3 @@
-import TruthMines.Frontier
 import TruthMines.UnitDistanceDensity14D.MainBound
 
 /-!
@@ -23,7 +22,6 @@ open MeasureTheory
 The supremum `unitDistanceSupremeDensity` of centered-cube upper densities over all
 Lebesgue-measurable unit-distance-avoiding subsets of `ℝ¹⁴` is at most `19 / 250000`
 (`< 1 / 13157 ≈ 0.000076005`). -/
-@[open_question, search_keys "unit-distance-avoiding sets R^14 upper density" "m_1(R^14)" "19/250000" "1/13157"]
 def UnitDistanceDensity14DBound19Div250000 : Prop :=
   unitDistanceSupremeDensity ≤ 19 / 250000
 
@@ -34,7 +32,6 @@ theorem unitDistanceDensity14DBound19Div250000_proved :
 /-- **Centered-Cube Upper Density Bound `19 / 250000 = 0.000076` in `ℝ¹⁴`**:
 Every Lebesgue-measurable (`NullMeasurableSet · volume`) subset `A ⊆ ℝ¹⁴` avoiding Euclidean
 distance `1` has centered-cube upper density at most `19 / 250000`. -/
-@[open_question, search_keys "unit-distance-avoiding density R^14" "19/250000" "six-rung Bessel ladder hypermetric 14D"]
 def UnitDistanceAvoiding14DMeasurableSetBound19Div250000 : Prop :=
   ∀ A : Set Space14, NullMeasurableSet A volume → IsUnitDistanceAvoiding A →
     upperCubeDensity A ≤ 19 / 250000
@@ -46,7 +43,6 @@ theorem unitDistanceAvoiding14DMeasurableSetBound19Div250000_proved :
 /-- **Unconditional Measurable Chromatic Number Lower Bound `χ_m(ℝ¹⁴) ≥ 13158`**:
 Every Lebesgue-measurable unit-distance-avoiding coloring of fourteen-dimensional Euclidean space
 requires at least `13158` colors. -/
-@[open_question, search_keys "measurable chromatic number of R^14" "chi_m(R^14) >= 13158" "Hadwiger-Nelson 14D"]
 def MeasurableChromaticNumber14DAtLeast13158 : Prop :=
   13158 ≤ measurableChromaticNumber
 
@@ -59,7 +55,6 @@ theorem measurableChromaticNumber14DAtLeast13158_proved :
 /-- **Crossing the 13159-Coloring Measurable Density Threshold `m₁(ℝ¹⁴) < 1 / 13158`**:
 Does the supreme centered-cube upper density of Lebesgue-measurable unit-distance-avoiding sets in
 `ℝ¹⁴` satisfy `m₁(ℝ¹⁴) < 1 / 13158` (`≈ 0.0000759994`), which would establish `χ_m(ℝ¹⁴) ≥ 13159`? -/
-@[open_question, search_keys "measurable chromatic number of R^14" "m_1(R^14) < 1/13158" "chi_m(R^14) >= 13159"]
 def UnitDistanceDensity14DStrictlyBelowOneDiv13158 : Prop :=
   unitDistanceSupremeDensity < 1 / 13158
 
@@ -67,7 +62,6 @@ def UnitDistanceDensity14DStrictlyBelowOneDiv13158 : Prop :=
 Placing open balls of radius `1 / 2` at the centers of the 14D laminated lattice sphere packing
 `Λ₁₄` (`Δ₁₄(Λ₁₄) = π⁷ / (80640 √3) ≈ 0.0216241`) achieves unit-distance-avoiding density
 `2⁻¹⁴ Δ₁₄(Λ₁₄) = π⁷ / (1321205760 √3) ≈ 0.0000013198`. Does `m₁(ℝ¹⁴) ≤ 1 / 100000` (`= 0.00001`) hold? -/
-@[open_question, search_keys "laminated lattice Lambda_14 sphere packing density R^14" "m_1(R^14) <= 1/100000" "measurable independence ratio R^14"]
 def UnitDistanceDensity14DAtMostOneDiv100000 : Prop :=
   unitDistanceSupremeDensity ≤ 1 / 100000
 

@@ -1,0 +1,195 @@
+schema_version = 1
+family = "domination-real-roots"
+description = "Oboudi's conjecture on real-rooted domination polynomials: C polynomial engines cross-checked against brute-force enumeration, exact PARI leafless-cluster theorems, and exhaustive nauty+PARI searches."
+
+[[claims]]
+id = "c-engine-cross-checks"
+summary = "Cross-check leafed.c, trees.c, and core_leaves.c against direct dominating-set enumeration on all small connected graphs, trees, and core-plus-pendant graphs."
+tier = "standard"
+
+[[claims.build]]
+name = "compile-leafed"
+argv = ["gcc", "-O2", "-Wall", "-Wextra", "{family_dir}/leafed.c", "-o", "{build_dir}/leafed"]
+timeout_seconds = 60
+
+[[claims.build]]
+name = "compile-trees"
+argv = ["gcc", "-O2", "-Wall", "-Wextra", "{family_dir}/trees.c", "-o", "{build_dir}/trees"]
+timeout_seconds = 60
+
+[[claims.build]]
+name = "compile-core-leaves"
+argv = ["gcc", "-O2", "-Wall", "-Wextra", "{family_dir}/core_leaves.c", "-o", "{build_dir}/core_leaves"]
+timeout_seconds = 60
+
+[[claims.checks]]
+name = "brute-force-agreement"
+kind = "positive"
+argv = [
+  "{python}", "-E", "-B", "-O",
+  "{family_dir}/check_c_engines.py",
+  "{build_dir}/leafed",
+  "{build_dir}/trees",
+  "{build_dir}/core_leaves",
+  "--mode", "positive",
+]
+timeout_seconds = 60
+expect_stdout_contains = ["PASS c-engines:"]
+
+[[claims.checks]]
+name = "reject-tampered-leafed-coeff"
+kind = "negative"
+argv = [
+  "{python}", "-E", "-B", "-O",
+  "{family_dir}/check_c_engines.py",
+  "{build_dir}/leafed",
+  "{build_dir}/trees",
+  "{build_dir}/core_leaves",
+  "--mode", "negative-leafed",
+]
+timeout_seconds = 30
+expect_exit = 1
+expect_stdout_contains = ["MISMATCH"]
+
+[[claims.checks]]
+name = "reject-tampered-trees-sunlike-flag"
+kind = "negative"
+argv = [
+  "{python}", "-E", "-B", "-O",
+  "{family_dir}/check_c_engines.py",
+  "{build_dir}/leafed",
+  "{build_dir}/trees",
+  "{build_dir}/core_leaves",
+  "--mode", "negative-trees",
+]
+timeout_seconds = 30
+expect_exit = 1
+expect_stdout_contains = ["MISMATCH"]
+
+[[claims.checks]]
+name = "reject-tampered-core-coeff"
+kind = "negative"
+argv = [
+  "{python}", "-E", "-B", "-O",
+  "{family_dir}/check_c_engines.py",
+  "{build_dir}/leafed",
+  "{build_dir}/trees",
+  "{build_dir}/core_leaves",
+  "--mode", "negative-core",
+]
+timeout_seconds = 30
+expect_exit = 1
+expect_stdout_contains = ["MISMATCH"]
+
+[[claims]]
+id = "algebraic-leafless-cluster-theorems"
+summary = "Verify the six leafless-vertex and leafless-cluster non-real-rootedness theorems using exact PARI/GP Sturm counts and Hankel determinants (requires cypari2)."
+tier = "heavy"
+
+[[claims.checks]]
+name = "isolated-leafless-vertex"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/isolated_leafless_vertex.py"]
+timeout_seconds = 300
+expect_stdout_contains = ["h has a non-real root in all"]
+
+[[claims.checks]]
+name = "odd-leaf-counts"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/odd_leaf_counts.py"]
+timeout_seconds = 300
+expect_stdout_contains = ["vectors pass"]
+
+[[claims.checks]]
+name = "dominated-leafless-vertex"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/dominated_leafless_vertex.py"]
+timeout_seconds = 300
+expect_stdout_contains = ["g has a non-real root in all"]
+
+[[claims.checks]]
+name = "low-degree-leafless-vertex"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/low_degree_leafless_vertex.py"]
+timeout_seconds = 300
+expect_stdout_contains = ["deg w = 3:"]
+
+[[claims.checks]]
+name = "cluster-moment-criterion"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/cluster_moment_criterion.py"]
+timeout_seconds = 300
+expect_stdout_contains = ["have a non-real root"]
+
+[[claims.checks]]
+name = "reject-real-rooted-claim-on-h-1-2"
+kind = "negative"
+argv = [
+  "{python}", "-E", "-B", "-O", "-c",
+  "import sys; sys.path.insert(0, sys.argv[1]); import isolated_leafless_vertex as m; p = m.h([1, 2]); deg = int(p.poldegree()); rr = m.real_roots_with_multiplicity(p); print(f'deg={deg} real_roots={rr}'); sys.exit(0 if rr == deg else 1)",
+  "{family_dir}",
+]
+timeout_seconds = 60
+expect_exit = 1
+expect_stdout_contains = ["deg=4 real_roots="]
+
+[[claims]]
+id = "exhaustive-oboudi-search"
+summary = "Exhaustive search over connected graphs of order <= 12, trees of order <= 24, and core-plus-pendant families with exact PARI Sturm checks (requires nauty and cypari2)."
+tier = "heavy"
+
+[[claims.build]]
+name = "compile-leafed"
+argv = ["gcc", "-O2", "-Wall", "-Wextra", "{family_dir}/leafed.c", "-o", "{build_dir}/leafed"]
+timeout_seconds = 60
+
+[[claims.build]]
+name = "compile-trees"
+argv = ["gcc", "-O2", "-Wall", "-Wextra", "{family_dir}/trees.c", "-o", "{build_dir}/trees"]
+timeout_seconds = 60
+
+[[claims.build]]
+name = "compile-core-leaves"
+argv = ["gcc", "-O2", "-Wall", "-Wextra", "{family_dir}/core_leaves.c", "-o", "{build_dir}/core_leaves"]
+timeout_seconds = 60
+
+[[claims.checks]]
+name = "full-nauty-pari-search"
+kind = "positive"
+argv = [
+  "{python}", "-E", "-B", "-O",
+  "{family_dir}/check_c_engines.py",
+  "{build_dir}/leafed",
+  "{build_dir}/trees",
+  "{build_dir}/core_leaves",
+  "--mode", "nauty-search",
+  "--tmp-dir", "{tmp_dir}",
+]
+timeout_seconds = 28800
+expect_stdout_contains = ["PASS exhaustive-oboudi-search:"]
+
+[[claims.checks]]
+name = "reject-non-sunlike-real-rooted-graph"
+kind = "negative"
+argv = [
+  "{python}", "-E", "-B", "-O", "-c",
+  "from pathlib import Path; import subprocess, sys; p = Path(sys.argv[1]) / 'fake_leafed.txt'; p.write_text('Bw -1 0 1 4 4\\n', encoding='utf-8'); proc = subprocess.run([sys.executable, '-E', '-B', '-O', sys.argv[2], str(p)]); sys.exit(proc.returncode)",
+  "{tmp_dir}",
+  "{family_dir}/real_roots.py",
+]
+timeout_seconds = 60
+expect_exit = 1
+expect_stdout_contains = ["COUNTEREXAMPLE"]
+
+[[claims.checks]]
+name = "reject-not-sunlike-tagged-record"
+kind = "negative"
+argv = [
+  "{python}", "-E", "-B", "-O", "-c",
+  "from pathlib import Path; import subprocess, sys; p = Path(sys.argv[1]) / 'fake_tagged.txt'; p.write_text('NOT_SUNLIKE 0 1 4 4 | 0 1 1\\n', encoding='utf-8'); proc = subprocess.run([sys.executable, '-E', '-B', '-O', sys.argv[2], str(p)]); sys.exit(proc.returncode)",
+  "{tmp_dir}",
+  "{family_dir}/real_roots_tagged.py",
+]
+timeout_seconds = 60
+expect_exit = 1
+expect_stdout_contains = ["COUNTEREXAMPLE"]
