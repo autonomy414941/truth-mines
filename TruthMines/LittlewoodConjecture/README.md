@@ -251,3 +251,23 @@ Dirichlet estimate `L(x, y) ≤ 1 / 2`.
   multiplier `s3EulerAdjugate`, degree-6 splitting-ring log-unit independence `s3LogUV_pos_and_indep`,
   `peck_logarithmic_bound_non_galois_s3_cubic_field`, `littlewoodPair_non_galois_s3_cubic_field`,
   and minimal prime-discriminant `Δ = 229` resolution `littlewoodPair_minimal_prime_disc229_s3_cubic`).
+* `BiquadraticDoublePeckAndBadConvergentHyperplane.lean` — Walsh–Hadamard double-cancellation
+  `O(1 / log q)` biquadratic theorem and universal non-periodic Gauss-convergent rational hyperplane
+  annihilation on `Bad(ℝ)²`: classifies all leading-cancellation multipliers in `ℚ(√a, √b)`
+  (`biquadratic_walsh_hadamard_multiplier_classification`: simultaneous `(√a, √b)` cancellation
+  holds iff `ν = m₃ √(a b)`, and simultaneous triple cancellation holds iff `ν = 0`), combines
+  scale-forcing 2D Dirichlet balancing (`exists_dirichlet_2d_pos_linear_diff_lt_large`) with
+  Lagrange's rank-3 Pell unit tower and Klein-four `ν = √a` double cancellation to prove
+  `q · ‖q √a‖ · ‖q √b‖ · ‖q √(a b)‖ ≤ C / log q` across all biquadratic surd triples
+  (`biquadratic_double_peck_logarithmic_bound`, `sqrt2_sqrt3_sqrt6_double_peck_logarithmic_bound`,
+  `littlewoodTriple_biquadratic_surds`, `littlewoodTriple_sqrt2_sqrt3_sqrt6`, squaring generic
+  degree-4 Peck's `O((log q)⁻¹/²)` decay rate to `O(1 / log q)`), and proves without periodicity
+  that for every irrational `α ∈ ℝ \ ℚ` rational cluster points of `{Q_m(α) β mod 1}` imply
+  `LittlewoodPair α β` (`littlewoodPair_of_gauss_convergent_rat_cluster`) with Roth-type cubic
+  repulsion `|θ - r| ≥ η₀ / r.den³` for any putative counterexample
+  (`gauss_convergent_cluster_cubic_irrationality`), while for every `α ∈ Bad(ℝ)` every 2D
+  convergent window `|c₀ Q_m(α) + c₁ Q_{m+1}(α)|` diverges linearly (`bad_convergent_window_bounds`),
+  annihilates every rational affine hyperplane `c₀ u + c₁ v ≡ r (mod 1)`
+  (`littlewoodPair_of_bad_convergent_rat_hyperplane`), and enforces exponential multi-step
+  Ostrowski gap repulsion `‖(Q_{m+k}(α) - Q_m(α)) β‖ ≥ η₀ / (1 + (M_α + 1)^k)`
+  (`bad_convergent_gap_difference_repulsion`).
