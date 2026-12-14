@@ -1,9 +1,14 @@
+import TruthMines.Core.PureKernelStreamEngine
+import TruthMines.Core.KernelFixedPoint
+import TruthMines.Core.IntervalChainEngine
+
 /-!
 # Mathlib-Free Pure-Kernel Packed-Stream Certificate Verifier for the `5 / 13` Uniform Littlewood Bound
 
 Defines pure Lean `Init` (`Nat`, `Bool`, `List`) data structures and structurally recursive
-(`List.rec`, zero `Nat.brecOn`, zero `WellFounded.fix`) verifiers over packed `ChunkTree` streams
-(whose leaves are 512-bit `Nat` payloads holding `16 × 32-bit` words) certifying
+(`List.rec`, zero `Nat.brecOn`, zero `WellFounded.fix`) verifiers over packed `ChunkTree`
+(`PureKernelStream.PTree Nat`) streams (whose leaves are 512-bit `Nat` payloads holding
+`16 × 32-bit` words, with `.empty` yielding zero words) certifying
 `(N + 1) · min_{1 ≤ q ≤ N} ‖q x‖ · ‖q y‖ ≤ 5 / 13` across all integer scales `N ≥ 5`:
 - 1D rational interval trees on `y₀ ∈ [0, 1 / 2]` for finite scales `5 ≤ N ≤ 27`, and
 - 3D rational box trees on `(θ, u₀, ε) ∈ [0, 1 / 2] × [0, 1 / 2] × [-1 / 2, 1 / 2]` for all
@@ -30,47 +35,20 @@ def scaleY : Nat := 425984
 def halfY  : Nat := 212992
 def base32 : Nat := 4294967296
 
+open TruthMines.PureKernelStream (PTree maxNat)
+open TruthMines.KernelFixedPoint (minNat natAbsDiff)
+open TruthMines.IntervalChain (WordStream initStream popWord16)
+
 /-- Balanced binary tree of 512-bit (`16` × 32-bit word) packed chunks. -/
-inductive ChunkTree where
-  | leaf (packed16 : Nat) : ChunkTree
-  | node (l r : ChunkTree) : ChunkTree
-
-def words15 : List Unit :=
-  [(), (), (), (), (), (), (), (), (), (), (), (), (), (), ()]
-
-structure WordStream where
-  cur : Nat
-  rem : List Unit
-  stack : List ChunkTree
-
-def unconsChunk : ChunkTree → List ChunkTree → Nat × List ChunkTree
-  | .leaf c, rest => (c, rest)
-  | .node l r, rest => unconsChunk l (r :: rest)
-
-def initStream (t : ChunkTree) : WordStream :=
-  ⟨0, [], [t]⟩
+abbrev ChunkTree := PTree Nat
 
 def pop32 (ws : WordStream) : Nat × WordStream :=
-  match ws.rem with
-  | _ :: more =>
-    (ws.cur % base32, ⟨ws.cur / base32, more, ws.stack⟩)
-  | [] =>
-    match ws.stack with
-    | [] => (0, ⟨0, [], []⟩)
-    | t :: rest =>
-      let (c, stack') := unconsChunk t rest
-      (c % base32, ⟨c / base32, words15, stack'⟩)
+  popWord16 base32 ws
 
 def fuel8  : List Unit := [(), (), (), (), (), (), (), ()]
 def fuel16 : List Unit := fuel8 ++ fuel8
 def fuel32 : List Unit := fuel16 ++ fuel16
 def fuel48 : List Unit := fuel32 ++ fuel16
-
-def maxNat (a b : Nat) : Nat := if Nat.ble a b then b else a
-def minNat (a b : Nat) : Nat := if Nat.ble a b then a else b
-
-def natAbsDiff (a b : Nat) : Nat :=
-  if Nat.ble a b then b - a else a - b
 
 /-- Checks whether `1 ≤ a, b ≤ 27` share any prime divisor `p ≤ 13`. -/
 def hasCommonPrime27 (a b : Nat) : Bool :=

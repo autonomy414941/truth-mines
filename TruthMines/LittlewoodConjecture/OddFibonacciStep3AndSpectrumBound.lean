@@ -1,3 +1,5 @@
+import TruthMines.Core.PureKernelStreamSoundness
+import TruthMines.Core.IntervalChainSoundness
 import TruthMines.LittlewoodConjecture.Step3CertificateData
 import TruthMines.LittlewoodConjecture.SternBrocotAndExactTwoFifthsSupremum
 import TruthMines.LittlewoodConjecture.MultiplicativeDirichletSpectrum
@@ -24,51 +26,23 @@ set_option autoImplicit false
 
 namespace TruthMines.LittlewoodConjecture
 
+open TruthMines.PureKernelStream (maxNat)
+open TruthMines.KernelFixedPoint (minNat natAbsDiff)
+open TruthMines.IntervalChain (WordStream initStream)
+
 section PureKernelSoundnessHelpers
 
 private lemma natAbsDiff_cast (a b : ℕ) :
-    ((natAbsDiff a b : ℕ) : ℝ) = |(a : ℝ) - (b : ℝ)| := by
-  unfold natAbsDiff
-  by_cases h : a ≤ b
-  · have hb : Nat.ble a b = true := Nat.ble_eq.mpr h
-    rw [hb]
-    simp only [↓reduceIte, Nat.cast_sub h,
-      abs_of_nonpos (sub_nonpos.mpr (Nat.cast_le.mpr h))]
-    ring
-  · have hb : Nat.ble a b = false := by
-      cases h' : Nat.ble a b
-      · rfl
-      · exact absurd (Nat.ble_eq.mp h') h
-    have hlt : b ≤ a := Nat.le_of_not_ge h
-    rw [hb]
-    simp only [Bool.false_eq_true, ↓reduceIte, Nat.cast_sub hlt,
-      abs_of_nonneg (sub_nonneg.mpr (Nat.cast_le.mpr hlt))]
+    ((natAbsDiff a b : ℕ) : ℝ) = |(a : ℝ) - (b : ℝ)| :=
+  TruthMines.IntervalChain.natAbsDiff_cast a b
 
 private lemma maxNat_eq_max (a b : ℕ) :
     ((maxNat a b : ℕ) : ℝ) = max (a : ℝ) (b : ℝ) := by
-  unfold maxNat
-  by_cases h : a ≤ b
-  · rw [Nat.ble_eq.mpr h]; simp only [↓reduceIte, max_eq_right (Nat.cast_le.mpr h)]
-  · have hb : Nat.ble a b = false := by
-      cases h' : Nat.ble a b
-      · rfl
-      · exact absurd (Nat.ble_eq.mp h') h
-    rw [hb]
-    simp only [Bool.false_eq_true, ↓reduceIte]
-    exact (max_eq_left (Nat.cast_le.mpr (Nat.le_of_not_ge h))).symm
+  rw [TruthMines.PureKernelStream.maxNat_eq_max, Nat.cast_max]
 
 private lemma minNat_eq_min (a b : ℕ) :
     ((minNat a b : ℕ) : ℝ) = min (a : ℝ) (b : ℝ) := by
-  unfold minNat
-  by_cases h : a ≤ b
-  · rw [Nat.ble_eq.mpr h]; simp only [↓reduceIte, min_eq_left (Nat.cast_le.mpr h)]
-  · have hb : Nat.ble a b = false := by
-      cases h' : Nat.ble a b
-      · rfl
-      · exact absurd (Nat.ble_eq.mp h') h
-    rw [hb]
-    simp only [Bool.false_eq_true, ↓reduceIte]
-    exact (min_eq_right (Nat.cast_le.mpr (Nat.le_of_not_ge h))).symm
+  rw [TruthMines.IntervalChain.minNat_eq_min, Nat.cast_min]
 
 private lemma ble_true_le {a b : ℕ} (h : Nat.ble a b = true) : a ≤ b :=
   Nat.ble_eq.mp h
@@ -814,16 +788,8 @@ private lemma verifyQ1List_sound {N : ℕ} {x : ℝ} (B : OrderedSternBrocotBrac
     rcases hq1_mem with rfl | hmem
     · have hq2_ge : q2Start ≤ B.q2 := by
         dsimp [q2Start]
-        have h1 : B.q1 + 1 ≤ B.q2 := B.hq1_lt_q2
-        have h2 : N + 1 - B.q1 ≤ B.q2 := by have := B.hsum_gt; omega
-        unfold maxNat
-        by_cases hm : B.q1 + 1 ≤ N + 1 - B.q1
-        · rw [Nat.ble_eq.mpr hm]; simp only [↓reduceIte]; exact h2
-        · have hb : Nat.ble (B.q1 + 1) (N + 1 - B.q1) = false := by
-            cases h' : Nat.ble (B.q1 + 1) (N + 1 - B.q1)
-            · rfl
-            · exact absurd (Nat.ble_eq.mp h') hm
-          rw [hb]; simp only [Bool.false_eq_true, ↓reduceIte]; exact h1
+        rw [TruthMines.PureKernelStream.maxNat_eq_max]
+        exact max_le B.hq1_lt_q2 (by have := B.hsum_gt; omega)
       have hq2_le : q2Start ≤ N := le_trans hq2_ge B.hq2_le
       have hq2_mem : B.q2 ∈ q2List := by
         dsimp [q2List]

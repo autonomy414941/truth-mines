@@ -1,3 +1,4 @@
+import TruthMines.Core.IntervalChainSoundness
 import TruthMines.KrzyzEighthExact.LaurentSosAndInterpolation
 import TruthMines.KrzyzEighthExact.ThreeAtomSosOuterAndTree
 
@@ -116,10 +117,6 @@ private lemma intMax_cast (a b : ℤ) :
   rw [intMax_eq]
   exact Int.cast_max
 
-private lemma withStrictNat_eq {α : Type} (n : ℕ) (k : ℕ → α) :
-    ThreeAtomCert.withStrictNat n k = k n := by
-  cases n <;> rfl
-
 private lemma revForceIntList_eq :
     ∀ (xs acc : List ℤ), ThreeAtomCert.revForceIntList xs acc = List.reverseAux xs acc
   | [], _acc => rfl
@@ -143,7 +140,7 @@ private lemma revForcePackedRows_eq :
     ∀ (vs acc : List PackedRowVec), ThreeAtomCert.revForcePackedRows vs acc = List.reverseAux vs acc
   | [], _acc => rfl
   | ⟨f, r, s⟩ :: vs, acc => by
-      simp only [ThreeAtomCert.revForcePackedRows, withStrictNat_eq]
+      simp only [ThreeAtomCert.revForcePackedRows, TruthMines.PureKernelStream.forceNatK_eq]
       exact revForcePackedRows_eq vs (⟨f, r, s⟩ :: acc)
 
 private lemma withForcedPackedRows_eq {α : Type} (vs : List PackedRowVec)
@@ -305,82 +302,28 @@ private lemma allB2IntervalBounds_valid : ∀ b ∈ allB2IntervalBounds, B2Bound
   · exact checkB2IntervalList_sound b2UpperMidSliceBand_valid b hb3
   · exact checkB2IntervalList_sound b2TailApproachBand_valid b hb4
 
-private lemma checkB2MonotoneChain_ray :
-    ∀ (bs : List B2IntervalBound) (curK prevUb : ℕ),
-      checkB2MonotoneChain bs curK 512 prevUb = true →
-      (∀ b ∈ bs, B2BoundValid b) →
-      (∀ x : ℝ, (curK : ℝ) / 128 ≤ x → B2UpperAt x ((prevUb : ℝ) / 1000000)) ∧
-      (∀ b ∈ bs, ∀ x : ℝ, (b.ka : ℝ) / 128 ≤ x → B2UpperAt x ((b.ubMicro : ℝ) / 1000000))
-  | [], curK, prevUb, hchain, _ => by
-      simp only [checkB2MonotoneChain, decide_eq_true_eq] at hchain
-      rcases hchain with ⟨rfl, hub⟩
-      refine ⟨fun x hx => ?_, fun _ hb => by simp at hb⟩
-      have hx4 : (4 : ℝ) ≤ x := by linarith
-      refine (b2UpperAt_of_ge_four hx4).mono ?_
-      have hub_r : (951100 : ℝ) ≤ (prevUb : ℝ) := by exact_mod_cast hub
-      linarith
-  | b :: rest, curK, prevUb, hchain, hvalid => by
-      simp only [checkB2MonotoneChain, Bool.and_eq_true, decide_eq_true_eq] at hchain
-      rcases hchain with ⟨⟨hka_eq, _hkakb, hub_le⟩, hrest⟩
-      have hih := checkB2MonotoneChain_ray rest b.kb b.ubMicro hrest
-        (fun b' hb' => hvalid b' (List.mem_cons_of_mem b hb'))
-      have hb_ray : ∀ x : ℝ, (b.ka : ℝ) / 128 ≤ x → B2UpperAt x ((b.ubMicro : ℝ) / 1000000) := by
-        intro x hx
-        rcases le_total x ((b.kb : ℝ) / 128) with hle | hge
-        · exact hvalid b List.mem_cons_self x hx hle
-        · exact hih.1 x hge
-      refine ⟨fun x hx => ?_, fun b' hb' x hx => ?_⟩
-      · rw [← hka_eq] at hx
-        refine (hb_ray x hx).mono ?_
-        have hub_r : (b.ubMicro : ℝ) ≤ (prevUb : ℝ) := by exact_mod_cast hub_le
-        linarith
-      · rcases List.mem_cons.mp hb' with rfl | hmem
-        · exact hb_ray x hx
-        · exact hih.2 b' hmem x hx
-
 private lemma allB2IntervalBounds_ray :
     ∀ b ∈ allB2IntervalBounds, ∀ x : ℝ, (b.ka : ℝ) / 128 ≤ x →
-      B2UpperAt x ((b.ubMicro : ℝ) / 1000000) :=
-  (checkB2MonotoneChain_ray allB2IntervalBounds 16 20000000
-    allB2MonotoneChain_valid allB2IntervalBounds_valid).2
+      B2UpperAt x ((b.ubMicro : ℝ) / 1000000) := by
+  refine (TruthMines.IntervalChain.checkMonotoneUpperChain_ray_sound
+    (xScale := 128) (uScale := 1000000) (by norm_num)
+    (fun h hle => h.mono hle)
+    allB2MonotoneChain_valid allB2IntervalBounds_valid ?_).2
+  intro x hx
+  exact b2UpperAt_of_ge_four (by linarith)
 
-private def B2TreeNodesIn (xs : List B2IntervalBound) : B2SearchTree → Prop
-  | .nil => True
-  | .node b l r => b ∈ xs ∧ B2TreeNodesIn xs l ∧ B2TreeNodesIn xs r
+private abbrev B2TreeNodesIn (xs : List B2IntervalBound) : B2SearchTree → Prop :=
+  TruthMines.IntervalChain.BalancedSearchTree.NodesIn xs
 
-private lemma buildB2SearchTree_nodesIn :
-    ∀ (fuel : ℕ) (ys xs : List B2IntervalBound),
-      (∀ b ∈ ys, b ∈ xs) → B2TreeNodesIn xs (buildB2SearchTree fuel ys)
-  | 0, _, _, _ => trivial
-  | _ + 1, [], _, _ => trivial
-  | fuel + 1, y :: ys, xs, hsub => by
-      unfold buildB2SearchTree
-      dsimp only
-      cases hdrop : List.drop ((y :: ys).length / 2) (y :: ys) with
-      | nil => trivial
-      | cons b right =>
-          dsimp only [B2TreeNodesIn]
-          have hmem_drop : ∀ z ∈ b :: right, z ∈ y :: ys := by
-            intro z hz
-            rw [← hdrop] at hz
-            exact List.mem_of_mem_drop hz
-          refine ⟨hsub b (hmem_drop b List.mem_cons_self), ?_, ?_⟩
-          · exact buildB2SearchTree_nodesIn fuel _ xs
-              (fun z hz => hsub z (List.mem_of_mem_take hz))
-          · exact buildB2SearchTree_nodesIn fuel right xs
-              (fun z hz => hsub z (hmem_drop z (List.mem_cons_of_mem b hz)))
+private lemma buildB2SearchTree_nodesIn (fuel : ℕ) (ys xs : List B2IntervalBound)
+    (hsub : ∀ b ∈ ys, b ∈ xs) : B2TreeNodesIn xs (buildB2SearchTree fuel ys) :=
+  TruthMines.IntervalChain.BalancedSearchTree.ofSortedList_nodesIn fuel ys xs hsub
 
-private lemma lookupB2Interval_mem :
-    ∀ (t : B2SearchTree) (xs : List B2IntervalBound) (k0 : ℕ) (b : B2IntervalBound),
-      B2TreeNodesIn xs t → lookupB2Interval t k0 = some b → b ∈ xs
-  | .nil, _, _, _, _, h => by simp [lookupB2Interval] at h
-  | .node b0 l r, xs, k0, b, ⟨hb0, hl, hr⟩, h => by
-      unfold lookupB2Interval at h
-      split_ifs at h with h1 h2
-      · exact lookupB2Interval_mem l xs k0 b hl h
-      · simp only [Option.some.injEq] at h
-        subst h; exact hb0
-      · exact lookupB2Interval_mem r xs k0 b hr h
+private lemma lookupB2Interval_mem (t : B2SearchTree) (xs : List B2IntervalBound)
+    (k0 : ℕ) (b : B2IntervalBound)
+    (ht : B2TreeNodesIn xs t) (h : lookupB2Interval t k0 = some b) : b ∈ xs :=
+  TruthMines.IntervalChain.BalancedSearchTree.lookupInterval_mem
+    B2IntervalBound.ka B2IntervalBound.kb t xs k0 b ht h
 
 private lemma evalB2Micro_sound {b2s : List B2IntervalBound}
     (hb2s : ∀ b ∈ b2s, ∀ x : ℝ, (b.ka : ℝ) / 128 ≤ x → B2UpperAt x ((b.ubMicro : ℝ) / 1000000))
@@ -1036,7 +979,8 @@ private lemma checkThreeAtomSosPair_sound {cl : ThreeAtomSosClaim} {w : ThreeAto
       1 ≤ w.rankPlus ∧ w.rankPlus ≤ 15 ∧ 1 ≤ w.rankMinus ∧ w.rankMinus ≤ 15 ∧
         cl.uFirst + cl.uSecond + cl.uThird ≤ 1200
   · simp only [decide_eq_true hpre, Bool.not_true, Bool.false_eq_true, ↓reduceIte,
-      withStrictNat_eq, withForcedPackedRows_eq, withForcedIntMatrix_eq, withForcedIntList_eq,
+      TruthMines.PureKernelStream.forceNatK_eq,
+      withForcedPackedRows_eq, withForcedIntMatrix_eq, withForcedIntList_eq,
       decide_eq_true_eq, Int.ofNat_eq_natCast] at h
     rcases hpre with ⟨hrp1, hrp15, hrm1, hrm15, husum⟩
     intro α hα
@@ -1463,47 +1407,19 @@ private lemma allThreeAtomSosClaims_valid :
     (sosAppend_valid sosClaimsZeroFirstRegion_valid sosClaimsMidFirstRegion_valid)
     sosClaimsOuterFirstRegion_valid
 
-private def CornerTreeNodesIn (xs : List ThreeAtomSosClaim) : CornerSearchTree → Prop
-  | .nil => True
-  | .node cl l r => cl ∈ xs ∧ CornerTreeNodesIn xs l ∧ CornerTreeNodesIn xs r
+private abbrev CornerTreeNodesIn (xs : List ThreeAtomSosClaim) : CornerSearchTree → Prop :=
+  TruthMines.IntervalChain.BalancedSearchTree.NodesIn xs
 
-private lemma buildCornerSearchTree_nodesIn :
-    ∀ (fuel : ℕ) (ys xs : List ThreeAtomSosClaim),
-      (∀ cl ∈ ys, cl ∈ xs) → CornerTreeNodesIn xs (buildCornerSearchTree fuel ys)
-  | 0, _, _, _ => trivial
-  | _ + 1, [], _, _ => trivial
-  | fuel + 1, y :: ys, xs, hsub => by
-      unfold buildCornerSearchTree
-      dsimp only
-      cases hdrop : List.drop ((y :: ys).length / 2) (y :: ys) with
-      | nil => trivial
-      | cons cl right =>
-          dsimp only [CornerTreeNodesIn]
-          have hmem_drop : ∀ z ∈ cl :: right, z ∈ y :: ys := by
-            intro z hz; rw [← hdrop] at hz; exact List.mem_of_mem_drop hz
-          refine ⟨hsub cl (hmem_drop cl List.mem_cons_self), ?_, ?_⟩
-          · exact buildCornerSearchTree_nodesIn fuel _ xs
-              (fun z hz => hsub z (List.mem_of_mem_take hz))
-          · exact buildCornerSearchTree_nodesIn fuel right xs
-              (fun z hz => hsub z (hmem_drop z (List.mem_cons_of_mem cl hz)))
+private lemma buildCornerSearchTree_nodesIn (fuel : ℕ) (ys xs : List ThreeAtomSosClaim)
+    (hsub : ∀ cl ∈ ys, cl ∈ xs) : CornerTreeNodesIn xs (buildCornerSearchTree fuel ys) :=
+  TruthMines.IntervalChain.BalancedSearchTree.ofSortedList_nodesIn fuel ys xs hsub
 
-private lemma lookupCornerClaim_mem :
-    ∀ (t : CornerSearchTree) (xs : List ThreeAtomSosClaim) (u0 u1 u2 : ℕ)
-      (cl : ThreeAtomSosClaim),
-      CornerTreeNodesIn xs t → lookupCornerClaim t u0 u1 u2 = some cl → cl ∈ xs
-  | .nil, _, _, _, _, _, _, h => by simp [lookupCornerClaim] at h
-  | .node cl0 l r, xs, u0, u1, u2, cl, ⟨hcl0, hl, hr⟩, h => by
-      unfold lookupCornerClaim at h
-      cases hcmp : cmpTriple u0 u1 u2 cl0.uFirst cl0.uSecond cl0.uThird with
-      | lt =>
-          simp only [hcmp] at h
-          exact lookupCornerClaim_mem l xs u0 u1 u2 cl hl h
-      | gt =>
-          simp only [hcmp] at h
-          exact lookupCornerClaim_mem r xs u0 u1 u2 cl hr h
-      | eq =>
-          simp only [hcmp, Option.some.injEq] at h
-          subst h; exact hcl0
+private lemma lookupCornerClaim_mem (t : CornerSearchTree) (xs : List ThreeAtomSosClaim)
+    (u0 u1 u2 : ℕ) (cl : ThreeAtomSosClaim)
+    (ht : CornerTreeNodesIn xs t) (h : lookupCornerClaim t u0 u1 u2 = some cl) : cl ∈ xs :=
+  TruthMines.IntervalChain.BalancedSearchTree.lookupBy_mem
+    (fun (cl0 : ThreeAtomSosClaim) => cmpTriple u0 u1 u2 cl0.uFirst cl0.uSecond cl0.uThird)
+    t xs cl ht h
 
 private lemma evalCornerNano_sound {soss : List ThreeAtomSosClaim}
     (hsoss : ∀ cl ∈ soss, ThreeAtomSosValid cl)

@@ -447,102 +447,23 @@ def checkCellNd (kind : ProblemKind) (n tNum tDen qCell : Int) (c : CellCertNd) 
   | none => false
   | some tot => tot.allMomentsZero && decide (tot.c0 < 0)
 
-/-- Verify that the remaining cells chain from `prevHi` to `+∞` and each passes `checkCellNd`. -/
-def checkChainNd (kind : ProblemKind) (n tNum tDen qCell prevHi : Int) :
-    List CellCertNd → Bool
-  | [] => false
-  | [last] =>
-    decide (last.loNum = some prevHi) && decide (last.hiNum = none) &&
-      checkCellNd kind n tNum tDen qCell last
-  | mid :: rest =>
-    match mid.loNum, mid.hiNum with
-    | some lo, some hi =>
-      decide (lo = prevHi) && decide (lo < hi) &&
-        checkCellNd kind n tNum tDen qCell mid &&
-        checkChainNd kind n tNum tDen qCell hi rest
-    | _, _ => false
+/-- Check only the header & interval cover endpoints (lightweight, zero matrix arithmetic). -/
+def checkCoverNd (n tNum tDen qCell : Int) (certs : List CellCertNd) : Bool :=
+  decide (2 ≤ n) && decide (0 < tDen) && decide (tDen < tNum) && decide (0 < qCell) &&
+    TruthMines.IntervalChain.checkFullLineChain false CellCertNd.loNum CellCertNd.hiNum none certs
 
 /-- Verify a complete interval cover of $(-\infty, +\infty)$ for dimension `n`, ratio
 `tNum / tDen > 1`, and cell denominator `qCell > 0`. -/
-def checkAllCellsNd (kind : ProblemKind) (n tNum tDen qCell : Int) :
-    List CellCertNd → Bool
-  | [] => false
-  | first :: rest =>
-    decide (2 ≤ n) && decide (0 < tDen) && decide (tDen < tNum) && decide (0 < qCell) &&
-    match first.loNum, first.hiNum with
-    | none, some hi0 =>
-      checkCellNd kind n tNum tDen qCell first &&
-        checkChainNd kind n tNum tDen qCell hi0 rest
-    | _, _ => false
-
-/-- Check only the chain interval endpoints (lightweight, zero matrix arithmetic). -/
-def checkChainEndpointsNd : Int → List CellCertNd → Bool
-  | _, [] => false
-  | prevHi, [last] => decide (last.loNum = some prevHi) && decide (last.hiNum = none)
-  | prevHi, mid :: rest =>
-    match mid.loNum, mid.hiNum with
-    | some lo, some hi => decide (lo = prevHi) && decide (lo < hi) && checkChainEndpointsNd hi rest
-    | _, _ => false
-
-/-- Check only the header & interval cover endpoints (lightweight, zero matrix arithmetic). -/
-def checkCoverNd (n tNum tDen qCell : Int) : List CellCertNd → Bool
-  | [] => false
-  | first :: rest =>
-    decide (2 ≤ n) && decide (0 < tDen) && decide (tDen < tNum) && decide (0 < qCell) &&
-    match first.loNum, first.hiNum with
-    | none, some hi0 => checkChainEndpointsNd hi0 rest
-    | _, _ => false
-
-theorem checkChainNd_of_parts (kind : ProblemKind) (n tNum tDen qCell : Int) :
-    ∀ (prevHi : Int) (certs : List CellCertNd),
-      checkChainEndpointsNd prevHi certs = true →
-      (∀ c ∈ certs, checkCellNd kind n tNum tDen qCell c = true) →
-      checkChainNd kind n tNum tDen qCell prevHi certs = true
-  | _, [], hCov, _ => by simp [checkChainEndpointsNd] at hCov
-  | prevHi, [last], hCov, hAll => by
-    simp only [checkChainEndpointsNd] at hCov
-    simp only [checkChainNd, hCov, Bool.true_and]
-    exact hAll last (by simp)
-  | prevHi, mid :: next :: rest, hCov, hAll => by
-    simp only [checkChainEndpointsNd] at hCov
-    cases hlo : mid.loNum with
-    | none => simp [hlo] at hCov
-    | some lo =>
-      cases hhi : mid.hiNum with
-      | none => simp [hlo, hhi] at hCov
-      | some hi =>
-        rw [hlo, hhi] at hCov
-        simp only [Bool.and_eq_true] at hCov
-        rcases hCov with ⟨⟨h1, h2⟩, hRest⟩
-        have hMid : checkCellNd kind n tNum tDen qCell mid = true := hAll mid (by simp)
-        have hTail : checkChainNd kind n tNum tDen qCell hi (next :: rest) = true :=
-          checkChainNd_of_parts kind n tNum tDen qCell hi (next :: rest) hRest
-            (fun c hc => hAll c (List.mem_cons_of_mem mid hc))
-        simp [checkChainNd, hlo, hhi, h1, h2, hMid, hTail]
+def checkAllCellsNd (kind : ProblemKind) (n tNum tDen qCell : Int)
+    (certs : List CellCertNd) : Bool :=
+  checkCoverNd n tNum tDen qCell certs &&
+    certs.all (checkCellNd kind n tNum tDen qCell)
 
 theorem assemble_checkAllCellsNd (kind : ProblemKind) (n tNum tDen qCell : Int)
     (certs : List CellCertNd)
     (hCover : checkCoverNd n tNum tDen qCell certs = true)
     (hAll : certs.all (checkCellNd kind n tNum tDen qCell) = true) :
     checkAllCellsNd kind n tNum tDen qCell certs = true := by
-  cases certs with
-  | nil => simp [checkCoverNd] at hCover
-  | cons first rest =>
-    simp only [checkCoverNd, Bool.and_eq_true] at hCover
-    rcases hCover with ⟨⟨⟨⟨hn, htDen⟩, htGt⟩, hq⟩, hEnds⟩
-    cases hlo0 : first.loNum with
-    | some _ => simp [hlo0] at hEnds
-    | none =>
-      cases hhi0 : first.hiNum with
-      | none => simp [hlo0, hhi0] at hEnds
-      | some hi0 =>
-        rw [hlo0, hhi0] at hEnds
-        have hAllMem : ∀ c ∈ first :: rest, checkCellNd kind n tNum tDen qCell c = true :=
-          List.all_eq_true.mp hAll
-        have hFirst : checkCellNd kind n tNum tDen qCell first = true := hAllMem first (by simp)
-        have hRest : checkChainNd kind n tNum tDen qCell hi0 rest = true :=
-          checkChainNd_of_parts kind n tNum tDen qCell hi0 rest hEnds
-            (fun c hc => hAllMem c (List.mem_cons_of_mem first hc))
-        simp [checkAllCellsNd, hn, htDen, htGt, hq, hlo0, hhi0, hFirst, hRest]
+  simp [checkAllCellsNd, hCover, hAll]
 
 end TruthMines.BucklingPlateRatio

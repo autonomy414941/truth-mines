@@ -1,4 +1,6 @@
 
+import TruthMines.Core.IntervalChainEngine
+
 /-!
 # Exact integer moment algebra and SDP-Farkas certificate verifier for planar plates
 
@@ -758,23 +760,10 @@ def checkCellInt (m1 m2 : ModelSpec) (lam1 tNum tDen : Int) (scaleBits : Nat)
       let restZero := remFinal.allMomentsZero
       ritzValid && ineqLoValid && ineqHiValid && diagDomOk && constNeg && restZero
 
-/-- Verify that the remaining cells cover `(reach / 200, +∞)`. -/
-def checkCoverFrom (reach : Int) : List CellCertificate → Bool
-  | [] => false
-  | c :: rest =>
-    match c.lowerEnd, c.upperEnd with
-    | some loN, some hiN =>
-      decide (loN ≤ reach) && decide (loN < hiN) && checkCoverFrom (max reach hiN) rest
-    | some loN, none => decide (loN ≤ reach)
-    | none, _ => false
-
 /-- Verify that `certs` form a closed interval cover of the entire real line `(-∞, +∞)`. -/
-def checkCoverInt : List CellCertificate → Bool
-  | [] => false
-  | c :: rest =>
-    match c.lowerEnd, c.upperEnd with
-    | none, some hiN => checkCoverFrom hiN rest
-    | _, _ => false
+def checkCoverInt : List CellCertificate → Bool :=
+  TruthMines.IntervalChain.checkFullLineChain
+    true CellCertificate.lowerEnd CellCertificate.upperEnd none
 
 /-- Full pure-integer verification of all cell certificates and line coverage for a problem. -/
 def checkAllCellsInt (kind : ProblemKind) (lam1 tNum tDen : Int) (scaleBits : Nat)
@@ -799,32 +788,23 @@ def concatIntChunks : List (List Int) → List Int
   | c :: cs => c ++ concatIntChunks cs
 
 /-- Verify a batch of cell certificates against precomputed degree-1 and degree-2 models. -/
-def checkCellsBatch (m1 m2 : ModelSpec) (lam1 tNum tDen : Int) (scaleBits : Nat) :
-    List CellCertificate → Bool
-  | [] => true
-  | c :: cs => checkCellInt m1 m2 lam1 tNum tDen scaleBits c &&
-      checkCellsBatch m1 m2 lam1 tNum tDen scaleBits cs
+def checkCellsBatch (m1 m2 : ModelSpec) (lam1 tNum tDen : Int) (scaleBits : Nat)
+    (cs : List CellCertificate) : Bool :=
+  cs.all (checkCellInt m1 m2 lam1 tNum tDen scaleBits)
 
 theorem checkCellsBatch_append (m1 m2 : ModelSpec) (lam1 tNum tDen : Int) (scaleBits : Nat)
     (xs ys : List CellCertificate)
     (hx : checkCellsBatch m1 m2 lam1 tNum tDen scaleBits xs = true)
     (hy : checkCellsBatch m1 m2 lam1 tNum tDen scaleBits ys = true) :
     checkCellsBatch m1 m2 lam1 tNum tDen scaleBits (xs ++ ys) = true := by
-  induction xs with
-  | nil => exact hy
-  | cons c cs ih =>
-    simp only [List.cons_append, checkCellsBatch, Bool.and_eq_true] at hx ⊢
-    exact ⟨hx.1, ih hx.2⟩
+  simp only [checkCellsBatch, List.all_append, Bool.and_eq_true]
+  exact ⟨hx, hy⟩
 
 theorem all_eq_of_checkCellsBatch (m1 m2 : ModelSpec) (lam1 tNum tDen : Int) (scaleBits : Nat)
     (xs : List CellCertificate)
     (hx : checkCellsBatch m1 m2 lam1 tNum tDen scaleBits xs = true) :
-    xs.all (checkCellInt m1 m2 lam1 tNum tDen scaleBits) = true := by
-  induction xs with
-  | nil => rfl
-  | cons c cs ih =>
-    simp only [checkCellsBatch, List.all_cons, Bool.and_eq_true] at hx ⊢
-    exact ⟨hx.1, ih hx.2⟩
+    xs.all (checkCellInt m1 m2 lam1 tNum tDen scaleBits) = true :=
+  hx
 
 theorem assemble_checkAllCellsInt (kind : ProblemKind) (lam1 tNum tDen : Int) (scaleBits : Nat)
     (certs : List CellCertificate)

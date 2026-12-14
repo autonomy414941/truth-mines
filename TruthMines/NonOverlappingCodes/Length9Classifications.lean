@@ -2,6 +2,8 @@
 Copyright (c) 2026 Truth Mines. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
+import TruthMines.Core.PureKernelStreamSoundness
+import TruthMines.Core.IntervalChainSoundness
 import TruthMines.NonOverlappingCodes.SubThresholdBands
 import TruthMines.NonOverlappingCodes.HalfHorizonDuality
 
@@ -113,7 +115,11 @@ private lemma exactMaxCard9_le_maxNonOverlappingCard {q : ℕ} (_hq : 2 ≤ q) :
 
 namespace VerifierPrimitives
 
-/-- Strict CPS `ℕ`-binder forcing `x` to a single GMP `NatVal` literal in WHNF. -/
+export TruthMines.PureKernelStream (maxNat)
+export TruthMines.KernelFixedPoint (minNat)
+
+/-- Strict CPS `ℕ`-binder forcing `x` to a single GMP `NatVal` literal in WHNF
+(retaining universe polymorphism `{α : Type*}` over `PureKernelStream.forceNatK`). -/
 def strictNat {α : Type*} (x : ℕ) (k : ℕ → α) : α :=
   Nat.casesOn (Nat.add 1 x) (k 0) k
 
@@ -122,37 +128,11 @@ def strictNat {α : Type*} (x : ℕ) (k : ℕ → α) : α :=
   change Nat.casesOn (1 + x) (k 0) k = k x
   rw [Nat.one_add]
 
-/-- Pure-`ℕ` maximum via `Nat.ble` and `cond`. -/
-def maxNat (x y : ℕ) : ℕ := cond (Nat.ble x y) y x
+@[simp] lemma maxNat_eq (x y : ℕ) : maxNat x y = max x y :=
+  TruthMines.PureKernelStream.maxNat_eq_max x y
 
-@[simp] lemma maxNat_eq (x y : ℕ) : maxNat x y = max x y := by
-  unfold maxNat
-  cases h : Nat.ble x y
-  · rw [Bool.cond_false]
-    have hgt : y < x := by
-      by_contra hle
-      have hb : Nat.ble x y = true := Nat.ble_eq.mpr (by omega)
-      rw [hb] at h; cases h
-    omega
-  · rw [Bool.cond_true]
-    have hle : x ≤ y := Nat.ble_eq.mp h
-    omega
-
-/-- Pure-`ℕ` minimum via `Nat.ble` and `cond`. -/
-def minNat (x y : ℕ) : ℕ := cond (Nat.ble x y) x y
-
-@[simp] lemma minNat_eq (x y : ℕ) : minNat x y = min x y := by
-  unfold minNat
-  cases h : Nat.ble x y
-  · rw [Bool.cond_false]
-    have hgt : y < x := by
-      by_contra hle
-      have hb : Nat.ble x y = true := Nat.ble_eq.mpr (by omega)
-      rw [hb] at h; cases h
-    omega
-  · rw [Bool.cond_true]
-    have hle : x ≤ y := Nat.ble_eq.mp h
-    omega
+@[simp] lemma minNat_eq (x y : ℕ) : minNat x y = min x y :=
+  TruthMines.IntervalChain.minNat_eq_min x y
 
 /-- Pure-`ℕ` truncated evaluation `max(0, -K x^2 + (A1p - A1n) x + (A0p - A0n))`. -/
 def evalQuadSNat (K A1p A1n A0p A0n x : ℕ) : ℕ :=
