@@ -275,7 +275,25 @@ literature hypotheses baked into definitions:
      lies in `InSchmidtCone 2`, and every $3 \otimes 4$ PPT state whose kernel contains $4$
      pairwise-orthogonal nonzero product vectors (including *all* $3 \otimes 4$ orthogonal-UPB
      states, since $3 + 4 - 1 = 6 \ge 4$) lies in `InSchmidtCone 2`.
-13. **`Main.lean` — Target Propositions, Two-Way Biconjugate, Choi-Lifting, Pure-Image Rank, Pseudoinverse-Free `Gr(2, 4)` Hodge-Dual & Anisotropic Factor-Split Equivalences, and Cross-Dimensional Reductions**:
+13. **`WoronowiczAndQutritDecomposability.lean` — Unconditional Woronowicz (`2 ⊗ 3` & `3 ⊗ 2`) PPT Separability and Yang–Leung–Tang (`3 ⊗ 3`) `2`-Positive Decomposability**:
+   - **Discrete grid-plaquette winding-number root theorem over `ℂ` & Segre cubic / quadratic-antilinear root theorems**
+     (`exists_root_cubic_complex`, `exists_root_deg_two_one_complex`,
+     `isSeparable_twoByThree_of_three_orthog_ker`, `exists_product_orthog_ker_twoByThree_two_le1`):
+     proves that every `2 ⊗ 3` PPT operator with $\dim \ker \rho \ge 3$ or $\dim \ker \rho^{T_B} \ge 3$
+     is separable and finds simultaneous product-orthogonal directions whenever
+     $(\dim \ker \rho, \dim \ker \rho^{T_B}) \ne (2, 2)$.
+   - **`4 × 4` bordered normal dilation for birank `(4, 4)` (`2 ⊗ 3`) & unconditional Woronowicz / Yang–Leung–Tang theorems**
+     (`exists_bordered_normal_eigenvector_fin3`, `isSeparable_of_isPPT_twoByThree`,
+     `isSeparable_of_isPPT_threeByTwo`, `isDecomposableMap_of_isPositive_fin2_fin3`,
+     `isDecomposableMap_of_isPositive_fin3_fin2`, `isDecomposableMap_of_isTwoPositive_fin3_fin3`,
+     `inSchmidtCone_two_of_isPPT_fin3_fin3`):
+     proves unconditionally from first principles (zero external axioms) that every $2 \otimes 3$
+     and $3 \otimes 2$ `IsPPT` operator is separable ($M_{\mathrm{PPT}}(2, 3) = M_{\mathrm{PPT}}(3, 2) = 1$),
+     every $1$-positive map $M_2(\mathbb{C}) \to M_3(\mathbb{C})$ or $M_3(\mathbb{C}) \to M_2(\mathbb{C})$
+     is decomposable, every $2$-positive map $M_3(\mathbb{C}) \to M_3(\mathbb{C})$ is decomposable,
+     and every $3 \otimes 3$ `IsPPT` operator lies in `InSchmidtCone 2` ($M_{\mathrm{PPT}}(3, 3) \le 2$),
+     removing all `2 ⊗ 3` and `3 ⊗ 3` hypotheses from the $3 \otimes 4$ reductions.
+14. **`Main.lean` — Target Propositions, Two-Way Biconjugate, Choi-Lifting, Pure-Image Rank, Pseudoinverse-Free `Gr(2, 4)` Hodge-Dual & Anisotropic Factor-Split Equivalences, and Cross-Dimensional Reductions**:
    - Defines `QuquartPPTSchmidtNumberThree`, `QuquartTwoPositiveMapsDecomposable`,
      `QutritQuquartPPTSchmidtNumberThree`, `FourByFivePPTSchmidtNumberAtMostThree`, and
      `QutritTwoPositiveMapsDecomposable`.
@@ -291,11 +309,14 @@ literature hypotheses baked into definitions:
      `ququart_twoPositive_decomposable_of_all_pure_rankAtMost_three_of_not_qutritQuquartSN3`,
      `ququartSN3_iff_qutritQuquartSN3_or_exists_identity_schurLift` (`↔`),
      `qutritQuquart_constant_rankThree_nonfactoring_isCompletelyPositive`,
-     `qutritQuquartSN3_iff_exists_stiefel_schurLift_of_qutritTwoPositiveDecomposable` (`↔`),
+     `qutritQuquartSN3_iff_exists_stiefel_schurLift` (`↔`),
      `ququartSN3_iff_qutritQuquartSN3_or_exists_stiefel_schurLift` (`↔`),
      `ququartSN3_iff_qutritQuquartSN3_or_exists_hodgeDual_anisotropic_obstruction` (`↔`),
-     `qutritQuquartSN3_iff_exists_hodgeDual_anisotropic_obstruction_of_qutritTwoPositiveDecomposable` (`↔`),
+     `qutritQuquartSN3_iff_exists_hodgeDual_anisotropic_obstruction` (`↔`),
      `twoQubit_ppt_isSeparable_and_positiveMap_isDecomposable`,
+     `woronowicz_twoByThree_ppt_isSeparable_and_positiveMap_isDecomposable`,
+     `qutritTwoPositiveMapsDecomposable_theorem`,
+     `qutrit_ppt_inSchmidtCone_two_and_twoPositiveMap_isDecomposable`,
      `qutrit_ppt_product_kernel_inSchmidtCone_two`,
      `qutritQuquart_ppt_four_orthog_product_kernels_inSchmidtCone_two`,
      `qutritQuquart_isPPT_inSchmidtCone_two_of_hook_compression_union`,
@@ -398,7 +419,11 @@ literature hypotheses baked into definitions:
   - **All tested $3 \otimes 4$ and $4 \otimes 4$ edge PPT biranks collapse to $\mathcal{S}_2$**: using analytic-gradient L-BFGS minimization of $\frac{1}{2}\sum_{k \ge 3}\sigma_k(B c)^2$ (`260` random restarts) paired with NNLS conic assembly on exact Leinaas–Myrheim–Ovrum edge PPT states ($\lambda_{\min} > -10^{-13}$), *every* tested $3 \otimes 4$ edge birank $(5, 5)$, $(5, 6)$, $(6, 6)$, $(6, 7)$, $(7, 7)$ and *every* tested $4 \otimes 4$ edge birank $(5, 5)$ (including deficient-span $17/25$ configurations containing an isolated $17$th rank-$2$ ray), $(6, 6)$ (including Breuer–Hall-seeded $(6, 6)$), $(7, 7)$, $(7, 8)$, and $(8, 8)$ converges to machine-zero $\mathcal{S}_2$ residual ($1.38 \times 10^{-16}$ to $3.64 \times 10^{-16}$).
   - **Anisotropic factor-split peeling explains why tight $I_4$-lifts decompose even when isotropic scalar peeling fails**: on tight $2$-positive $I_4$-lifts constructed from indecomposable Breuer–Hall and embedded-Choi $3 \to 4$ maps, isotropic scalar peeling `scalarCommutatorPeeledMap` remains indecomposable ($\operatorname{dist}_{\mathrm{dec}} = 0.1723$ and $1.5202$), whereas anisotropic corner splitting $I_4 = C C^\dagger + T T^\dagger$ (with non-scalar $X = C C^\dagger$ eigenvalues $[0.6307, 0.8864, 0.9269, 0.9634]$ and $[0.5265, 0.7760, 0.9109, 0.9832]$) and boundary split $N_i C^\dagger + T M_i^\dagger = D_i$ makes `anisotropicFactorPeeledMap` decomposable to machine precision ($8.84 \times 10^{-15}$ and $2.31 \times 10^{-14}$), matching the exact equivalence `isDecomposableMap_choiIdentityLift_iff_exists_anisotropicFactorSplit`.
 - **Next campaign steps**:
-  1. **Close unconditional $2 \otimes 3$ (`M_PPT(2, 3) = 1`) and $3 \otimes 3$ (`QutritTwoPositiveMapsDecomposable`) from `isSeparable_twoByThree_of_product_kernel`**:
-     formalize the full-rank / $(4, 4)$-birank $2 \otimes 3$ pencil root step (Kraus–Cirac–Karnas–Lewenstein 2000) to promote `isSeparable_twoByThree_of_product_kernel` to unconditional Woronowicz separability on $2 \otimes 3$ and Yang–Leung–Tang's $3 \otimes 3$ theorem (`QutritTwoPositiveMapsDecomposable`), removing the `h33` hypothesis from `qutritQuquartSN3_iff_exists_hodgeDual_anisotropic_obstruction_of_qutritTwoPositiveDecomposable`.
+  1. **Closed in `WoronowiczAndQutritDecomposability.lean`**:
+     unconditional Woronowicz separability on $2 \otimes 3$ and $3 \otimes 2$ (`M_PPT(2, 3) = M_PPT(3, 2) = 1`)
+     and unconditional Yang–Leung–Tang `2`-positive decomposability on $3 \otimes 3$
+     (`qutritTwoPositiveMapsDecomposable_theorem`, `inSchmidtCone_two_of_isPPT_fin3_fin3`),
+     eliminating all `2 ⊗ 3` and `3 ⊗ 3` hypotheses (`qutritQuquartSN3_iff_exists_stiefel_schurLift`,
+     `qutritQuquartSN3_iff_exists_hodgeDual_anisotropic_obstruction`).
   2. **Prove universal solvability of the anisotropic factor split $C C^\dagger + T T^\dagger = I_4$, $N_i C^\dagger + T M_i^\dagger = D_i$ from $\mathrm{Gr}(2, 4)$ Hodge-dual Schur positivity**:
-     use `grassmannDualPair_posSemidef` ($V V^\dagger + W W^\dagger = I_4$ pairing every $2$-plane on $\mathbb{C}^4$ with an orthogonal $2$-plane complement, unlike $\mathbb{C}^5$ where $I_5 - V V^\dagger$ has rank $3$ and accommodates two independent cross-directions $|3\rangle_B, |4\rangle_B$ in `grid4x5SN3State`) to prove `¬ QutritQuquartPPTSchmidtNumberThree` and `QuquartTwoPositiveMapsDecomposable` (`¬ QuquartPPTSchmidtNumberThree`).
+     use `grassmannDualPair_posSemidef` ($V V^\dagger + W W^\dagger = I_4$ pairing every $2$-plane on $\mathbb{C}^4$ with an orthogonal $2$-plane complement, unlike $\mathbb{C}^5$ where $I_5 - V V^\dagger$ has rank $3$ and accommodates two independent cross-directions $|3\rangle_B, |4\rangle_B$ in `grid4x5SN3State`) together with unconditional `1`-positive decomposability of every $2$-frame codomain compression $V^\dagger \kappa(\cdot) V : M_d(\mathbb{C}) \to M_2(\mathbb{C})$ ($d \in \{2, 3\}$) to prove `¬ QutritQuquartPPTSchmidtNumberThree` and `QuquartTwoPositiveMapsDecomposable` (`¬ QuquartPPTSchmidtNumberThree`).

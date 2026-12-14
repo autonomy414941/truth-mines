@@ -717,7 +717,7 @@ given a PPT operator `ρ` and nonzero local vectors `u, w` such that `u ⊗ w �
 `ρ'` preserving all existing kernel vectors of `ρ` and `ρ^{T_B}`, satisfying
 `IsSeparable ρ' → IsSeparable ρ`, and introducing a new nonzero kernel vector orthogonal to the
 prior kernel in either `ρ'` or `ρ'^{T_B}`. -/
-private theorem ppt_product_rank_drop_step {m n : Type*}
+theorem ppt_product_rank_drop_step {m n : Type*}
     [Fintype m] [Fintype n] [DecidableEq m] [DecidableEq n]
     {ρ : Matrix (m × n) (m × n) ℂ} (hPPT : IsPPT ρ)
     {u : m → ℂ} {w : n → ℂ} (hu : u ≠ 0) (hw : w ≠ 0)
@@ -2249,7 +2249,7 @@ theorem isSeparable_twoByFour_of_two_orthog_product_kernels
   obtain ⟨hy₂_ne, hy₂_ker⟩ := htrans u₂ w₂ horth hk₂
   exact hback (isSeparable_twoByThree_of_product_kernel hL₀_PPT hu₂ (hy₂_ne hw₂) (Or.inl hy₂_ker))
 
-private theorem exists_orthog_single_fin3 (u : Fin 3 → ℂ) :
+theorem exists_orthog_single_fin3 (u : Fin 3 → ℂ) :
     ∃ v : Fin 3 → ℂ, v ≠ 0 ∧ star v ⬝ᵥ u = 0 := by
   by_cases h01 : u 0 = 0 ∧ u 1 = 0
   · refine ⟨![1, 0, 0], fun h => one_ne_zero (congrFun h 0), ?_⟩
@@ -2263,7 +2263,7 @@ private theorem exists_orthog_single_fin3 (u : Fin 3 → ℂ) :
     · simp [dotProduct, Fin.sum_univ_three]
       ring
 
-private theorem exists_orthog_fin3_of_two (u₁ u₂ : Fin 3 → ℂ) :
+theorem exists_orthog_fin3_of_two (u₁ u₂ : Fin 3 → ℂ) :
     ∃ v : Fin 3 → ℂ, v ≠ 0 ∧ star v ⬝ᵥ u₁ = 0 ∧ star v ⬝ᵥ u₂ = 0 := by
   have hfin3 : ∀ x : Fin 3, x = 0 ∨ x = 1 ∨ x = 2 := fun x => by fin_cases x <;> simp
   let c : Fin 3 → ℂ :=
@@ -2299,7 +2299,7 @@ private theorem exists_orthog_fin3_of_two (u₁ u₂ : Fin 3 → ℂ) :
         · linear_combination u₂ 2 * hv₁_exp + star (v 0) * hm1 - star (v 1) * hm0
       exact (mul_eq_zero.mp hmul).resolve_left hk
 
-private theorem fin3_alice_slice_inSchmidtCone_two {n : Type*} [Fintype n] [DecidableEq n]
+theorem fin3_alice_slice_inSchmidtCone_two {n : Type*} [Fintype n] [DecidableEq n]
     {ρ : Matrix (Fin 3 × n) (Fin 3 × n) ℂ} (hPPT : IsPPT ρ)
     {v : Fin 3 → ℂ} (hv : v ≠ 0) :
     ∃ (W : Matrix (Fin 3) (Fin 2) ℂ)

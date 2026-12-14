@@ -10,6 +10,7 @@ import TruthMines.QuquartPPTSchmidtNumber.SchurAndCompressionObstructions
 import TruthMines.QuquartPPTSchmidtNumber.CoCPAndRankThreeElimination
 import TruthMines.QuquartPPTSchmidtNumber.IdentityLiftAndQutritReduction
 import TruthMines.QuquartPPTSchmidtNumber.TwoQubitAndAnisotropicPeel
+import TruthMines.QuquartPPTSchmidtNumber.WoronowiczAndQutritDecomposability
 
 /-!
 # Open Quantum Problems E35: Schmidt Number of Two-Ququart PPT States and `2`-Positive Maps
@@ -78,15 +79,21 @@ Schmidt number three"*):
   and Question 3.9 (`3 ⊗ 4`, modulo `3 ⊗ 3`) to a single `I_4`-anchored Stiefel `2d × 2d`
   matrix-PSD vs. gauge-rotated co-CP peel-off condition.
 * `ququartSN3_iff_qutritQuquartSN3_or_exists_hodgeDual_anisotropic_obstruction`,
-  `qutritQuquartSN3_iff_exists_hodgeDual_anisotropic_obstruction_of_qutritTwoPositiveDecomposable`,
+  `qutritQuquartSN3_iff_exists_stiefel_schurLift`,
+  `qutritQuquartSN3_iff_exists_hodgeDual_anisotropic_obstruction`,
   `twoQubit_ppt_isSeparable_and_positiveMap_isDecomposable`,
+  `woronowicz_twoByThree_ppt_isSeparable_and_positiveMap_isDecomposable`,
+  `qutritTwoPositiveMapsDecomposable_theorem`,
+  `qutrit_ppt_inSchmidtCone_two_and_twoPositiveMap_isDecomposable`,
   `qutrit_ppt_product_kernel_inSchmidtCone_two`, and
   `qutritQuquart_ppt_four_orthog_product_kernels_inSchmidtCone_two`:
   eliminates all Moore–Penrose pseudoinverses via the exact `↔` anisotropic factor-split
   characterization `C Cᴴ + T Tᴴ = 1`, `N_i Cᴴ + T M_iᴴ = D_i` paired with `Gr(2, 4)` Hodge-dual
-  simultaneous `2d × 2d` Schur positivity, and proves unconditionally (without importing Størmer
-  or Woronowicz) two-qubit PPT separability (`M_PPT(2, 2) = 1`), product-kernel `2 ⊗ 3` PPT
-  separability, product-kernel `3 ⊗ 3` `InSchmidtCone 2` (covering all `3 ⊗ 3` UPB states), and
+  simultaneous `2d × 2d` Schur positivity, and proves unconditionally from first principles (zero
+  external axioms or `2 ⊗ 3` / `3 ⊗ 3` hypotheses) two-qubit PPT separability (`M_PPT(2, 2) = 1`),
+  Woronowicz–Horodecki `2 ⊗ 3` and `3 ⊗ 2` PPT separability (`M_PPT(2, 3) = M_PPT(3, 2) = 1`),
+  Yang–Leung–Tang's two-qutrit `3 ⊗ 3` `2`-positive decomposability theorem (`M_PPT(3, 3) ≤ 2`,
+  removing all `QutritTwoPositiveMapsDecomposable` hypotheses from the `3 ⊗ 4` reductions), and
   `4`-orthogonal-product-kernel `3 ⊗ 4` `InSchmidtCone 2` (covering all `3 ⊗ 4` orthogonal-UPB
   states).
 * `qutritQuquart_imp_ququart`, `not_ququartSN3_imp_fourByFive_atMostThree`,
@@ -890,5 +897,95 @@ theorem qutritQuquart_ppt_four_orthog_product_kernels_inSchmidtCone_two
     (hker : ∀ k : Fin 4, ρ.mulVec (vecTensor (x k) (y k)) = 0) :
     InSchmidtCone 2 ρ :=
   inSchmidtCone_two_of_isPPT_fin3_fin4_of_four_orthog_product_kernels hPPT x y hx hy horth hker
+
+/-- **Unconditional Woronowicz–Horodecki Qubit–Qutrit (`2 ⊗ 3` & `3 ⊗ 2`) Baseline
+(`M_PPT(2, 3) = M_PPT(3, 2) = 1`)**:
+every `2 ⊗ 3` and `3 ⊗ 2` `IsPPT` operator is separable, and dually every `1`-positive linear map
+`M_2(ℂ) →ₗ[ℂ] M_3(ℂ)` or `M_3(ℂ) →ₗ[ℂ] M_2(ℂ)` is decomposable. -/
+theorem woronowicz_twoByThree_ppt_isSeparable_and_positiveMap_isDecomposable :
+    (∀ ρ : Matrix (Fin 2 × Fin 3) (Fin 2 × Fin 3) ℂ, IsPPT ρ → IsSeparable ρ) ∧
+      (∀ ρ : Matrix (Fin 3 × Fin 2) (Fin 3 × Fin 2) ℂ, IsPPT ρ → IsSeparable ρ) ∧
+      (∀ Φ : Matrix (Fin 2) (Fin 2) ℂ →ₗ[ℂ] Matrix (Fin 3) (Fin 3) ℂ,
+        IsKPositive 1 Φ → IsDecomposableMap Φ) ∧
+      (∀ Φ : Matrix (Fin 3) (Fin 3) ℂ →ₗ[ℂ] Matrix (Fin 2) (Fin 2) ℂ,
+        IsKPositive 1 Φ → IsDecomposableMap Φ) :=
+  ⟨fun _ hPPT => isSeparable_of_isPPT_twoByThree hPPT,
+   fun _ hPPT => isSeparable_of_isPPT_threeByTwo hPPT,
+   fun _ hΦ => isDecomposableMap_of_isPositive_fin2_fin3 hΦ,
+   fun _ hΦ => isDecomposableMap_of_isPositive_fin3_fin2 hΦ⟩
+
+/-- **Unconditional Yang–Leung–Tang Two-Qutrit (`3 ⊗ 3`) `2`-Positive Decomposability Theorem**
+(`arXiv:1603.03534`, Theorem 1.1):
+proves `QutritTwoPositiveMapsDecomposable` unconditionally from first principles. -/
+theorem qutritTwoPositiveMapsDecomposable_theorem : QutritTwoPositiveMapsDecomposable :=
+  fun _ hΨ => isDecomposableMap_of_isTwoPositive_fin3_fin3 hΨ
+
+/-- **Unconditional Two-Qutrit (`3 ⊗ 3`) `InSchmidtCone 2` & `2`-Positive Decomposability
+Baseline (`M_PPT(3, 3) ≤ 2`)**:
+every `3 ⊗ 3` `IsPPT` operator lies in `InSchmidtCone 2`, and dually every `2`-positive linear map
+`M_3(ℂ) →ₗ[ℂ] M_3(ℂ)` is decomposable. -/
+theorem qutrit_ppt_inSchmidtCone_two_and_twoPositiveMap_isDecomposable :
+    (∀ ρ : Matrix (Fin 3 × Fin 3) (Fin 3 × Fin 3) ℂ, IsPPT ρ → InSchmidtCone 2 ρ) ∧
+      QutritTwoPositiveMapsDecomposable :=
+  ⟨fun _ hPPT => inSchmidtCone_two_of_isPPT_fin3_fin3 hPPT,
+   qutritTwoPositiveMapsDecomposable_theorem⟩
+
+/-- **Unconditional Single-Branch `I_4` Stiefel `4 × 4` Matrix-PSD & Gauge Co-CP Equivalence for
+Yang–Leung–Tang Question 3.9 (`3 ⊗ 4`)** (with zero `2 ⊗ 3` or `3 ⊗ 3` hypotheses):
+`QutritQuquartPPTSchmidtNumberThree` holds if and only if there exist an **indecomposable
+`1`-positive** map `κ : M_2(ℂ) →ₗ[ℂ] M_4(ℂ)` and coupling blocks `D : Fin 2 → M_4(ℂ)` such that
+`grassmannSchurMatrix κ D V` (`4 × 4`) is positive semidefinite for every isometric `2`-frame
+`V : Matrix (Fin 4) (Fin 2) ℂ` (`Vᴴ * V = 1`), the `I_4`-anchored lift
+`Φ = trivialLift Fin.castSuccEmb κ + choiRankLift 1 D` is indecomposable and maps every nonzero pure
+state to rank `> 2`, and *every* orthogonal gauge co-CP peeling
+`gaugeCommutatorPeeledMap κ D K c s` (`c ^ 2 + s ^ 2 = 1`) — in particular
+`scalarCommutatorPeeledMap κ D α` for all `α ∈ [0, 1]` — remains **indecomposable**. -/
+theorem qutritQuquartSN3_iff_exists_stiefel_schurLift :
+    QutritQuquartPPTSchmidtNumberThree ↔
+      ∃ (κ : Matrix (Fin 2) (Fin 2) ℂ →ₗ[ℂ] Matrix (Fin 4) (Fin 4) ℂ)
+        (D : Fin 2 → Matrix (Fin 4) (Fin 4) ℂ),
+        IsKPositive 1 κ ∧ ¬ IsDecomposableMap κ ∧
+          (∀ V : Matrix (Fin 4) (Fin 2) ℂ, Vᴴ * V = 1 →
+            (grassmannSchurMatrix κ D V).PosSemidef) ∧
+          let Φ := trivialLift Fin.castSuccEmb κ +
+            choiRankLift (1 : Matrix (Fin 4) (Fin 4) ℂ) D
+          ¬ IsDecomposableMap Φ ∧
+            (∀ v : Fin 3 → ℂ, v ≠ 0 → ¬ HasOperatorRankAtMost 2 (Φ (pureProj v))) ∧
+            (∀ (K : Fin 2 → Matrix (Fin 4) (Fin 4) ℂ) {c s : ℝ}, c ^ 2 + s ^ 2 = 1 →
+              ¬ IsDecomposableMap (gaugeCommutatorPeeledMap κ D K c s)) ∧
+            (∀ {α : ℝ}, 0 ≤ α → α ≤ 1 →
+              ¬ IsDecomposableMap (scalarCommutatorPeeledMap κ D α)) :=
+  qutritQuquartSN3_iff_exists_stiefel_schurLift_of_qutritTwoPositiveDecomposable
+    qutritTwoPositiveMapsDecomposable_theorem
+
+/-- **Unconditional Pseudoinverse-Free `Gr(2, 4)` Hodge-Dual & Anisotropic Factor-Split Equivalence
+for Yang–Leung–Tang Question 3.9 (`3 ⊗ 4`)** (with zero `2 ⊗ 3` or `3 ⊗ 3` hypotheses):
+`QutritQuquartPPTSchmidtNumberThree` holds if and only if there exist an **indecomposable
+`1`-positive** map `κ : M_2(ℂ) →ₗ[ℂ] M_4(ℂ)` and coupling blocks `D : Fin 2 → M_4(ℂ)` satisfying
+`4 × 4` Stiefel / Hodge-dual Schur positivity and pure-output rank `> 2` while every anisotropic
+factor splitting `C * Cᴴ + T * Tᴴ = 1`, `N i * Cᴴ + T * (M i)ᴴ = D i` leaves
+`anisotropicFactorPeeledMap κ D N M` indecomposable. -/
+theorem qutritQuquartSN3_iff_exists_hodgeDual_anisotropic_obstruction :
+    QutritQuquartPPTSchmidtNumberThree ↔
+      ∃ (κ : Matrix (Fin 2) (Fin 2) ℂ →ₗ[ℂ] Matrix (Fin 4) (Fin 4) ℂ)
+        (D : Fin 2 → Matrix (Fin 4) (Fin 4) ℂ),
+        IsKPositive 1 κ ∧ ¬ IsDecomposableMap κ ∧
+          (∀ V : Matrix (Fin 4) (Fin 2) ℂ, Vᴴ * V = 1 →
+            (grassmannSchurMatrix κ D V).PosSemidef) ∧
+          (∀ V W : Matrix (Fin 4) (Fin 2) ℂ,
+            Vᴴ * V = 1 → Wᴴ * W = 1 → V * Vᴴ + W * Wᴴ = 1 →
+            (grassmannSchurMatrix κ D V).PosSemidef ∧
+              (grassmannSchurMatrix κ D W).PosSemidef) ∧
+          (∀ v : Fin 3 → ℂ, v ≠ 0 →
+            ¬ HasOperatorRankAtMost 2
+              ((trivialLift Fin.castSuccEmb κ +
+                choiRankLift (1 : Matrix (Fin 4) (Fin 4) ℂ) D) (pureProj v))) ∧
+          (∀ (C T : Matrix (Fin 4) (Fin 4) ℂ)
+            (N M : Fin 2 → Matrix (Fin 4) (Fin 4) ℂ),
+            C * Cᴴ + T * Tᴴ = 1 →
+            (∀ i : Fin 2, N i * Cᴴ + T * (M i)ᴴ = D i) →
+            ¬ IsDecomposableMap (anisotropicFactorPeeledMap κ D N M)) :=
+  qutritQuquartSN3_iff_exists_hodgeDual_anisotropic_obstruction_of_qutritTwoPositiveDecomposable
+    qutritTwoPositiveMapsDecomposable_theorem
 
 end TruthMines.QuquartPPTSchmidtNumber
