@@ -159,7 +159,40 @@ literature hypotheses baked into definitions:
      state $|v\rangle\langle v|$ to rank $\le 2$ is **completely positive** (hence decomposable),
      and every $2$-positive map $M_4(\mathbb{C}) \to M_n(\mathbb{C})$ mapping two orthogonal nonzero
      pure states to rank $\le 2$ is **completely positive** (hence decomposable).
-9. **`Main.lean` — Target Propositions, Two-Way Biconjugate, Choi-Lifting & Pure-Image Rank Equivalences, and Cross-Dimensional Reductions**:
+9. **`SchurAndCompressionObstructions.lean` — Canonical Rank-`{3, 4}` Normalizations, Closed-Form Simultaneous `2 × 2` Schur-Complement Equivalences, and Non-Block-Diagonal Hook-Compression Union Theorem**:
+   - **Two-way `GL_m(ℂ) × GL_n(ℂ)` invariance & canonical `I_4` vs. constant-rank-`3` dichotomy**
+     (`codomainCongruenceMap`, `exists_invertible_conj_eq_canonicalProj`,
+     `exists_normalized_twoPositive_indecomposable_fin_succ_fin4`,
+     `exists_twoPositive_indecomposable_all_pure_rank_gt_two_iff_canonical_schurLift`):
+     every $2$-positive indecomposable map $M_{d+1}(\mathbb{C}) \to M_4(\mathbb{C})$ whose pure-state
+     outputs all have rank $> 2$ normalizes via $GL_{d+1}(\mathbb{C}) \times GL_4(\mathbb{C})$ either
+     to an **$I_4$-anchored lift** ($\Phi'(E_{d,d}) = I_4$) or to a **uniform constant-rank-$3$
+     projective-bundle lift** ($\Phi'(E_{d,d}) = \operatorname{diag}(1,1,1,0)$ with *every* nonzero
+     pure state $|v\rangle\langle v|$ mapped to exact operator rank $3$).
+   - **Closed-form simultaneous `2 × 2` Schur-complement `2`-positivity equivalences**
+     (`psdPseudoInv_eq_self_of_isHermitian_idempotent`, `choiRankLift`,
+     `choiPeelMap_last_eq_choiRankLift_of_isTwoPositive`,
+     `isTwoPositive_choiRankLift_iff_forall_schur`,
+     `isTwoPositive_choiProjectionLift_iff_normSq`,
+     `isTwoPositive_choiIdentityLift_iff_orthonormal`,
+     `choiRankThreeLift_kernel_pair_schur_nonneg`):
+     eliminates the auxiliary Schur scalars $(z_1, z_2) \in \mathbb{C}^2$ analytically to prove that
+     $\mathrm{trivialLift}(\kappa) + \mathrm{choiRankLift}(I_{r+2}, D)$ is $2$-positive iff for every
+     orthonormal pair $e_1, e_2 \in \mathbb{C}^{r+2}$ and all $u_1, u_2 \in \mathbb{C}^d$
+     ($\psi = u_1 \otimes e_1 + u_2 \otimes e_2$, $y = \sum_i D_i^\dagger \psi_i$),
+     $\operatorname{Re}\langle \psi, C_\kappa \psi \rangle + \| y - \langle e_1, y \rangle e_1 - \langle e_2, y \rangle e_2 \|^2 \ge 0$.
+   - **In-range kernel-orthogonal witnesses & unconditional resolution of non-block-diagonal hook-compression unions**
+     (`not_inSchmidtCone_of_ker_orthog_witness`, `not_inSchmidtCone_of_hermitian_null_on_ker_orthog`,
+     `inSchmidtCone_of_isPPT_hook_compression_union`,
+     `inSchmidtCone_of_isPPT_general_hook_compression_union`):
+     proves that *every* bipartite `IsPPT` operator $\rho$ supported on any orthogonal or oblique
+     $GL_m(\mathbb{C}) \times GL_n(\mathbb{C})$ non-block-diagonal hook-compression union
+     $S_{\mathrm{row}(P)} + S_{\mathrm{col}(Q)}$ (`localCongruence ((1 - P) * A) ((1 - Q) * B) ρ = 0`
+     with $\operatorname{rank}(P) \le k_1$, $\operatorname{rank}(Q) \le k_2$) has its off-diagonal
+     cross-coherence annihilated by partial-transpose positivity, splits via a chordal Moore–Penrose
+     Schur complement into $\rho = \rho_1 + \rho_2$ supported on $P \otimes I_n$ and $I_m \otimes Q$,
+     and satisfies `InSchmidtCone (max k₁ k₂) ρ` unconditionally.
+10. **`Main.lean` — Target Propositions, Two-Way Biconjugate, Choi-Lifting, Pure-Image Rank & Canonical Schur-Lift Equivalences, and Cross-Dimensional Reductions**:
    - Defines `QuquartPPTSchmidtNumberThree`, `QuquartTwoPositiveMapsDecomposable`,
      `QutritQuquartPPTSchmidtNumberThree`, and `FourByFivePPTSchmidtNumberAtMostThree`.
    - Proves `ququartTwoPositiveMapsDecomposable_iff_not_ququartPPTSchmidtNumberThree` (`↔`),
@@ -169,6 +202,10 @@ literature hypotheses baked into definitions:
      `isDecomposableMap_of_isTwoPositive_fin4_rankAtMost_two_of_not_qutritQuquartSN3`,
      `qutritQuquartSN3_iff_exists_twoPositive_indecomposable_all_pure_rank_gt_two` (`↔`),
      `ququartSN3_iff_qutritQuquartSN3_or_exists_twoPositive_indecomposable_all_pure_rank_gt_two` (`↔`),
+     `qutritQuquartSN3_iff_exists_canonical_schurLift` (`↔`),
+     `ququartSN3_iff_qutritQuquartSN3_or_exists_canonical_schurLift` (`↔`),
+     `qutritQuquart_isPPT_inSchmidtCone_two_of_hook_compression_union`,
+     `ququart_isPPT_inSchmidtCone_two_of_hook_compression_union`,
      `qutritQuquart_imp_ququart`, `not_ququartSN3_imp_fourByFive_atMostThree`,
      `not_isSeparable_all_hyperplaneProj_of_ququartSN3`, and
      `ququart_witness_certifies_sn3_and_indecomposable`.
@@ -230,18 +267,42 @@ literature hypotheses baked into definitions:
     $\sigma_{p^2} \in [0.425, 0.894]$) and converges to machine-zero $\mathcal{S}_2$ residual
     (`0.000e+00`) because $4 \otimes 4$ lacks the second ancilla column required in $4 \otimes 5$ to
     lock both off-diagonal cross-terms simultaneously.
+- **Resolution of non-block-diagonal hook-compression unions, $\mathrm{Skew}_3(\mathbb{C})$ extensions, and single-negative-eigenvalue Choi-1975 Schur lifts**:
+  - **Atkinson–Lloyd rank-$\le 2$ component diagnostics**: by Atkinson & Lloyd (*Quart. J. Math.
+    Oxford* **31**, 253–262, 1980), irreducible linear spaces of rank-$\le 2$ matrices are either
+    $(2,0)/(1,1)/(0,2)$ compression spaces or $\mathrm{Skew}_3(\mathbb{C})$. Every tested PPT
+    completion of $\mathrm{Skew}_3(\mathbb{C}) + \mathbb{C} I_3$ in $3 \otimes 4$ ($p \in \{6, 7, 8, 9\}$)
+    achieves full Hermitian span $p^2 / p^2$ ($36/36, 49/49, 64/64, 81/81$) and machine-zero
+    $\mathcal{S}_2$ residual. Conversely, non-block-diagonal $(2, 0) + (0, 2)$ hook-compression
+    unions $V \subseteq S_1 + S_2$ *do* admit PPT states with strictly deficient Hermitian span
+    ($43/49$ at $p = 7$, $56/64$ at $p = 8$, $77/81$ at $p = 9$ in $4 \otimes 4$; $45/49$ at $p = 7$
+    in $3 \otimes 4$), even with $\operatorname{span}_{\mathbb{C}}(V \cap \Sigma_2) = V$ — and
+    `inSchmidtCone_of_isPPT_general_hook_compression_union` now proves analytically that *every*
+    such orthogonal or oblique hook-compression union PPT state splits chordally into
+    $\mathcal{S}_2$.
+  - **Blind $\Sigma_3 \to \mathrm{PPT}$ homotopy vs. dual single-negative-eigenvalue Choi-1975 Schur lifts**:
+    blind homotopy continuation from $\Sigma_3 \setminus \mathcal{S}_2$ into the PPT cone
+    rediscovers $\mathrm{PPT} \setminus \mathcal{S}_2$ states on $4 \otimes 5$
+    ($\operatorname{dist}_{\mathcal{S}_2} \approx 4.6 \times 10^{-2}$), whereas on $3 \otimes 4$ and
+    $4 \otimes 4$ driving $\lambda_{\min}(\rho^{T_B}) \to 0$ collapses onto low-rank separable
+    partial-transpose boundary states ($\operatorname{birank} = (9, 3)$ on $3 \otimes 4$,
+    $\operatorname{birank} = (13..16, 4)$ on $4 \otimes 4$). On the dual side, lifting S.-J. Choi's
+    1975 single-negative-eigenvalue indecomposable $1$-positive map $D[1.02, 1, 0] : M_3(\mathbb{C}) \to M_4(\mathbb{C})$
+    ($\lambda_{\min}(C_\kappa) = -0.98$, $\operatorname{dist}_{\mathrm{dec}} = 0.3277$) with rank-$4$
+    or rank-$3$ corner blocks produces **genuinely non-CP $2$-positive maps**
+    ($\lambda_{\min}(C_\Phi) \in [-0.415, -0.127] < 0$), yet every boundary-$2$-positive projection
+    collapses to $\operatorname{dist}_{\mathrm{dec}}(C_\Phi) \le 1.2 \times 10^{-7}$ (decomposable
+    via simultaneous $P + Q^{T_A}$ splitting).
 - **Next campaign steps**:
-  1. **Analyze the uniform pure-image rank-$\ge 3$ regime (`rank Φ(|v⟩⟨v|) ∈ {3, 4}` for all $v \ne 0$)**:
-     by `qutritQuquartSN3_iff_exists_twoPositive_indecomposable_all_pure_rank_gt_two` and
-     `ququartSN3_iff_qutritQuquartSN3_or_exists_twoPositive_indecomposable_all_pure_rank_gt_two`,
-     any remaining Choi lifting $C_\Phi = \operatorname{diag}(C_\kappa, 0_4) + L L^\dagger$ must have
-     $\operatorname{rank}(\Phi(|v\rangle\langle v|)) \in \{3, 4\}$ on all of $\mathbb{C}P^{m-1}$;
-     investigate rank-$3$ / rank-$4$ simultaneous $2 \times 2$ Schur-complement decomposability
-     bounds when $A = \Phi(E_{d,d})$ has rank $3$ or $4$.
-  2. **Non-block-diagonal reducible determinantal intersections & higher-order SDP search**:
-     test whether any $3 \otimes 4$ or $4 \otimes 4$ PPT subspace $V = R(\rho)$ can force every
-     irreducible component $X_\ell \subseteq V \cap \Sigma_2$ into a proper subspace $S_\ell \subsetneq V$
-     without a block-diagonal splitting of $\rho$; if any witness $(C_\Phi, \rho)$ with
-     $\operatorname{Tr}(C_\Phi \rho) < 0$ is found, export an exact rational certificate under
-     `certificates/ququart-ppt-schmidt-number/manifest.toml` bridged to
-     `ququart_witness_certifies_sn3_and_indecomposable`.
+  1. **Simultaneous $2 \times 2$ Schur-complement decomposability certificates (`A = I_4` vs. `A = rankThreeProj4`)**:
+     exploit `qutritQuquartSN3_iff_exists_canonical_schurLift`,
+     `ququartSN3_iff_qutritQuquartSN3_or_exists_canonical_schurLift`, and
+     `isTwoPositive_choiIdentityLift_iff_orthonormal` to derive an explicit $P + Q^{T_A}$
+     splitting (or isolate the exact algebraic obstruction) for $I_4$-anchored and constant-rank-$3$
+     lifts of indecomposable $1$-positive maps $M_2(\mathbb{C}) \to M_4(\mathbb{C})$ and
+     $M_3(\mathbb{C}) \to M_4(\mathbb{C})$.
+  2. **Beyond hook-compression unions ($(1, 1)$-compression & multi-component $\Sigma_2$ schemes)**:
+     classify whether any non-hook reducible intersection $V \cap \Sigma_2$ involving $(1, 1)$
+     compression components or $\mathrm{Skew}_3(\mathbb{C})$ fibers in $3 \otimes 4$ or $4 \otimes 4$
+     can admit a PPT state with $\dim_{\mathbb{R}} \operatorname{HermSpan}(R(\rho) \cap \Sigma_2) < p^2$
+     outside `InSchmidtCone 2`.

@@ -6,6 +6,7 @@ import TruthMines.QuquartPPTSchmidtNumber.Benchmarks
 import TruthMines.QuquartPPTSchmidtNumber.DirectAndMapReductions
 import TruthMines.QuquartPPTSchmidtNumber.ChoiPeelOff
 import TruthMines.QuquartPPTSchmidtNumber.RankBoundedPeelOff
+import TruthMines.QuquartPPTSchmidtNumber.SchurAndCompressionObstructions
 
 /-!
 # Open Quantum Problems E35: Schmidt Number of Two-Ququart PPT States and `2`-Positive Maps
@@ -52,6 +53,19 @@ Schmidt number three"*):
   `E35` counterexample outside Question 3.9) to map *every* nonzero rank-`1` projection `pureProj v`
   to operator rank `3` or `4` (while any `2`-positive `Φ : M_4(ℂ) →ₗ[ℂ] M_n(ℂ)` mapping two
   orthogonal nonzero pure states to rank `≤ 2` is unconditionally completely positive).
+* `qutritQuquartSN3_iff_exists_canonical_schurLift` &
+  `ququartSN3_iff_qutritQuquartSN3_or_exists_canonical_schurLift`:
+  **canonical `I_4` vs. uniform constant-rank-`3` Schur-lift equivalences** via
+  `SchurAndCompressionObstructions.lean`, normalizing any `3 ⊗ 4` or genuine `4 ⊗ 4` witness via
+  `GL_m(ℂ) × GL_4(ℂ)` either to an `I_4`-anchored lift (characterized by the closed-form
+  orthonormal Schur residual-norm condition `isTwoPositive_choiIdentityLift_iff_orthonormal`) or to
+  a `rankThreeProj4`-anchored lift whose pure-state outputs have constant operator rank `3` across
+  all nonzero inputs.
+* `qutritQuquart_isPPT_inSchmidtCone_two_of_hook_compression_union` &
+  `ququart_isPPT_inSchmidtCone_two_of_hook_compression_union`:
+  every `3 ⊗ 4` or `4 ⊗ 4` `IsPPT` operator supported on any oblique `GL_m(ℂ) × GL_4(ℂ)`
+  rank-`(2, 2)` non-block-diagonal hook-compression union lies unconditionally in
+  `InSchmidtCone 2`.
 * `qutritQuquart_imp_ququart`, `not_ququartSN3_imp_fourByFive_atMostThree`,
   `not_isSeparable_all_hyperplaneProj_of_ququartSN3`, and
   `ququart_witness_certifies_sn3_and_indecomposable`.
@@ -342,6 +356,92 @@ theorem ququartSN3_iff_qutritQuquartSN3_or_exists_twoPositive_indecomposable_all
     · by_contra hno44
       exact hnotDec
         ((ququartTwoPositiveMapsDecomposable_iff_not_ququartPPTSchmidtNumberThree.mpr hno44) Φ hΦ2)
+
+/-- **Canonical `I_4` vs. Constant-Rank-`3` Schur-Lift Equivalence for Question 3.9 (`3 ⊗ 4`)**:
+`QutritQuquartPPTSchmidtNumberThree` holds if and only if there exist an **indecomposable
+`1`-positive** map `κ : M_2(ℂ) →ₗ[ℂ] M_4(ℂ)` and coupling blocks `D : Fin 2 → M_4(ℂ)` satisfying
+either the `I_4`-anchored `2`-positive Schur lift (`choiRankLift 1 D`, characterized in closed
+orthonormal form by `isTwoPositive_choiIdentityLift_iff_orthonormal`) or the uniform constant-rank-`3`
+projective-bundle lift (`choiRankLift rankThreeProj4 D` with `∀ i, D i * rankThreeProj4 = D i` and
+exact pure-image operator rank `3` for all `v ≠ 0` in `ℂ³`). -/
+theorem qutritQuquartSN3_iff_exists_canonical_schurLift :
+    QutritQuquartPPTSchmidtNumberThree ↔
+      ∃ (κ : Matrix (Fin 2) (Fin 2) ℂ →ₗ[ℂ] Matrix (Fin 4) (Fin 4) ℂ)
+        (D : Fin 2 → Matrix (Fin 4) (Fin 4) ℂ),
+        IsKPositive 1 κ ∧ ¬ IsDecomposableMap κ ∧
+          ((let Φ := trivialLift Fin.castSuccEmb κ +
+              choiRankLift (1 : Matrix (Fin 4) (Fin 4) ℂ) D
+            IsKPositive 2 Φ ∧ ¬ IsDecomposableMap Φ ∧
+              ∀ v : Fin 3 → ℂ, v ≠ 0 → ¬ HasOperatorRankAtMost 2 (Φ (pureProj v))) ∨
+           ((∀ i : Fin 2, D i * rankThreeProj4 = D i) ∧
+            let Φ := trivialLift Fin.castSuccEmb κ + choiRankLift rankThreeProj4 D
+            IsKPositive 2 Φ ∧ ¬ IsDecomposableMap Φ ∧
+              ∀ v : Fin 3 → ℂ, v ≠ 0 →
+                HasOperatorRankAtMost 3 (Φ (pureProj v)) ∧
+                  ¬ HasOperatorRankAtMost 2 (Φ (pureProj v)))) :=
+  qutritQuquartSN3_iff_exists_twoPositive_indecomposable_all_pure_rank_gt_two.trans
+    (exists_twoPositive_indecomposable_all_pure_rank_gt_two_iff_canonical_schurLift (d := 2))
+
+/-- **Canonical `I_4` vs. Constant-Rank-`3` Schur-Lift Dichotomy for Open Quantum Problems `E35` (`4 ⊗ 4`)**:
+`QuquartPPTSchmidtNumberThree` holds if and only if either `QutritQuquartPPTSchmidtNumberThree`
+holds (`3 ⊗ 4`) or there exist an **indecomposable `1`-positive** map `κ : M_3(ℂ) →ₗ[ℂ] M_4(ℂ)` and
+coupling blocks `D : Fin 3 → M_4(ℂ)` satisfying either the `I_4`-anchored `2`-positive Schur lift
+(`choiRankLift 1 D`, characterized by `isTwoPositive_choiIdentityLift_iff_orthonormal`) or the
+uniform constant-rank-`3` projective-bundle lift (`choiRankLift rankThreeProj4 D` with
+`∀ i, D i * rankThreeProj4 = D i` and exact pure-image operator rank `3` for all `v ≠ 0` in `ℂ⁴`). -/
+theorem ququartSN3_iff_qutritQuquartSN3_or_exists_canonical_schurLift :
+    QuquartPPTSchmidtNumberThree ↔
+      QutritQuquartPPTSchmidtNumberThree ∨
+        ∃ (κ : Matrix (Fin 3) (Fin 3) ℂ →ₗ[ℂ] Matrix (Fin 4) (Fin 4) ℂ)
+          (D : Fin 3 → Matrix (Fin 4) (Fin 4) ℂ),
+          IsKPositive 1 κ ∧ ¬ IsDecomposableMap κ ∧
+            ((let Φ := trivialLift Fin.castSuccEmb κ +
+                choiRankLift (1 : Matrix (Fin 4) (Fin 4) ℂ) D
+              IsKPositive 2 Φ ∧ ¬ IsDecomposableMap Φ ∧
+                ∀ v : Fin 4 → ℂ, v ≠ 0 → ¬ HasOperatorRankAtMost 2 (Φ (pureProj v))) ∨
+             ((∀ i : Fin 3, D i * rankThreeProj4 = D i) ∧
+              let Φ := trivialLift Fin.castSuccEmb κ + choiRankLift rankThreeProj4 D
+              IsKPositive 2 Φ ∧ ¬ IsDecomposableMap Φ ∧
+                ∀ v : Fin 4 → ℂ, v ≠ 0 →
+                  HasOperatorRankAtMost 3 (Φ (pureProj v)) ∧
+                    ¬ HasOperatorRankAtMost 2 (Φ (pureProj v)))) :=
+  ququartSN3_iff_qutritQuquartSN3_or_exists_twoPositive_indecomposable_all_pure_rank_gt_two.trans
+    (or_congr_right
+      (exists_twoPositive_indecomposable_all_pure_rank_gt_two_iff_canonical_schurLift (d := 3)))
+
+/-- **No `3 ⊗ 4` Counterexample on Any Non-Block-Diagonal Rank-`(2, 2)` Hook-Compression Union**:
+every qutrit–ququart `IsPPT` operator supported on an arbitrary oblique `GL_3(ℂ) × GL_4(ℂ)`
+rank-`(2, 2)` hook-compression union lies unconditionally in `InSchmidtCone 2`. -/
+theorem qutritQuquart_isPPT_inSchmidtCone_two_of_hook_compression_union
+    {A A_inv : Matrix (Fin 3) (Fin 3) ℂ} (hA : A_inv * A = 1)
+    {B B_inv : Matrix (Fin 4) (Fin 4) ℂ} (hB : B_inv * B = 1)
+    {P : Matrix (Fin 3) (Fin 3) ℂ} (hPHerm : P.IsHermitian) (hPIdem : P * P = P)
+    (hPRank : HasOperatorRankAtMost 2 P)
+    {Q : Matrix (Fin 4) (Fin 4) ℂ} (hQHerm : Q.IsHermitian) (hQIdem : Q * Q = Q)
+    (hQRank : HasOperatorRankAtMost 2 Q)
+    {ρ : Matrix (Fin 3 × Fin 4) (Fin 3 × Fin 4) ℂ} (hρ : IsPPT ρ)
+    (hcorner : localCongruence ((1 - P) * A) ((1 - Q) * B) ρ = 0) :
+    InSchmidtCone 2 ρ := by
+  simpa using
+    inSchmidtCone_of_isPPT_general_hook_compression_union hA hB hPHerm hPIdem hPRank
+      hQHerm hQIdem hQRank hρ hcorner
+
+/-- **No `E35` (`4 ⊗ 4`) Counterexample on Any Non-Block-Diagonal Rank-`(2, 2)` Hook-Compression Union**:
+every two-ququart `IsPPT` operator supported on an arbitrary oblique `GL_4(ℂ) × GL_4(ℂ)`
+rank-`(2, 2)` hook-compression union lies unconditionally in `InSchmidtCone 2`. -/
+theorem ququart_isPPT_inSchmidtCone_two_of_hook_compression_union
+    {A A_inv : Matrix (Fin 4) (Fin 4) ℂ} (hA : A_inv * A = 1)
+    {B B_inv : Matrix (Fin 4) (Fin 4) ℂ} (hB : B_inv * B = 1)
+    {P : Matrix (Fin 4) (Fin 4) ℂ} (hPHerm : P.IsHermitian) (hPIdem : P * P = P)
+    (hPRank : HasOperatorRankAtMost 2 P)
+    {Q : Matrix (Fin 4) (Fin 4) ℂ} (hQHerm : Q.IsHermitian) (hQIdem : Q * Q = Q)
+    (hQRank : HasOperatorRankAtMost 2 Q)
+    {ρ : Matrix (Fin 4 × Fin 4) (Fin 4 × Fin 4) ℂ} (hρ : IsPPT ρ)
+    (hcorner : localCongruence ((1 - P) * A) ((1 - Q) * B) ρ = 0) :
+    InSchmidtCone 2 ρ := by
+  simpa using
+    inSchmidtCone_of_isPPT_general_hook_compression_union hA hB hPHerm hPIdem hPRank
+      hQHerm hQIdem hQRank hρ hcorner
 
 /-- **Cross-Dimensional Peel-Off Reduction (`4 ⊗ 4 → 4 ⊗ 5`)**:
 if `QuquartPPTSchmidtNumberThree` is false (so `M_PPT(4, 4) = 2`), then every `4 ⊗ 5` PPT density
