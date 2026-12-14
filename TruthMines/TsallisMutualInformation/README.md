@@ -26,9 +26,11 @@ anti-dictator.
      (`HighCorrelation/{Cells,ClosureCerts,BaseCerts,Bridge,VerifiedBands}.lean`): refits smooth
      degree-14 profiles across 9 cells covering $D(|\rho|) \in [1.1139, 1.3050]$ and certifies
      Proposition A.1 caps via degree-27 Bernstein trees, establishing **two-way Tsallis and Shannon
-     dictator uniqueness** (`↔ IsZeroOneDictator g`). Shards `Glue.M0` and `Glue.M1` (`13,382`
-     kernel-checked leaves) are already fully compiled into `.olean`s in `VerifiedBands.lean`,
-     giving a zero-hypothesis unconditional proof on $|\rho| \in [33/35, R_{\mathrm{upper}}] \supset [19/20, 31/32]$ while `M2..M4` compile down to $5/7$.
+     dictator uniqueness** (`↔ IsZeroOneDictator g`). Shards `Glue.M0 .. Glue.M3` (`37/55` pair data
+     shards across cells `hcCell0 .. hcCell4`, $D(|\rho|) \in [1.1139, 1.2600]$) are fully compiled
+     into `.olean`s in `VerifiedBands.lean`, giving a **zero-hypothesis unconditional proof** across
+     $|\rho| \in [81/100, R_{\mathrm{upper}}] \supset [81/100, 31/32]$ (`tsallisMI_band_81_100_to_R_upper`,
+     `tsallisMI_band_81_100_to_31_32`) while `Glue.M4` (`18` remaining shards) compiles down to $5/7$.
   2. **YTable-Free Polynomial Geometric-Mean Near-One Engine ($|\rho| \in [24/25, 1]$)**
      (`NearOne.lean`): replaces the `5,695`-line ODE spline table with a single kernel-certified
      even degree-18 polynomial profile `nearOnePolyProfile` (`5` Bernstein leaves total for
@@ -49,7 +51,7 @@ anti-dictator.
        biases $\mathbb{E}[g] \in [0, 1]$** on $0 < |\rho| \le 7/50$
        (`tsallisMI_zero_level_one_unbalanced`, `tsallisMI_antipodal_even_unbalanced`).
 
-## Next Relay Steps (Phase 5)
+## Next Relay Steps (Phase 9)
 
 - Complete `.olean` compilation of `Glue.M2..M4` + `HighCorrelation.lean` (`[5/7, 31/32]`) and
   discharge the 12 near-one contracts `GmTwoPtBand` / `GmBase3NearOne` / `GmCSStepBand` in
