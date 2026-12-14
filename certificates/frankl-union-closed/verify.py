@@ -89,38 +89,74 @@ def max_bipartite_matching(adj: dict[int, list[int]], left_nodes: list[int]) -> 
 
 def verify_maximal_master_erase_bound(
     n: int, elems: list[int], rem_mask: dict[int, int], label: str
-) -> int:
-    """Verifies the exact deletion-filter identity
-      |bd(up(J))| + |J| * |up(J)| = sum_{e in J} |{Z in A : J \\ {e} <= Z}|
-    and the Global Deletion-Filter Master Inequality
-      |up(J)| + sum_{e in J} min_{Q in Q_e U {J}} |up(Q)| <= sum_{e in J} |{Z in A : J \\ {e} <= Z}|
-    across ALL maximal join-irreducibles J in max(J(A)), plus the induced global half-size bound
-    |bd(up(J*))| >= |up(J*)| and 2 * |up(J*)| <= |A| on every minimum-filter J* (without assuming
-    any lower-ideal order-lowering matching).
+) -> tuple[int, int, int]:
+    """Verifies:
+    1. Exact Weighted Fiber Surplus Identity across all J in J(A):
+       |bd(up(J))| + |deficit(J)| = |up(J)| + sum_{s in surplus(J)} (|boundaryLowerCovers(J, s)| - 1)
+    2. Exact Deletion-Filter Sum Identity across all J in max(J(A)):
+       |bd(up(J))| + |J| * |up(J)| = sum_{e in J} |{Z in A : J \\ {e} <= Z}|
+    3. Global Deletion-Filter Master Inequality across all J in max(J(A)):
+       - When |bd(up(J))| < |up(J)| (neg_bd_count), strictly J-avoiding candidates Q in Q_e
+         (Q != J, |up(Q)| < |up(J)|) must non-tautologically compensate the deficit
+         u_j - bd_cnt <= sum_{e in J} max(0, u_j - min_{Q in Q_e} |up(Q)|).
+       - On every minimum-filter J* (|up(J*)| == min_up), tracks multi-deficit instances
+         (|deficit(J*)| >= 2) and verifies weighted surplus excess >= |deficit(J*)|.
+    Returns (len(max_jis), neg_bd_count, multi_def_argmin_count).
     """
     join_irreds = [s for s in elems if s != 0 and rem_mask[s].bit_count() == 1]
     require(len(join_irreds) >= 1, f"{label}: empty J(L)")
     ups = {q: [x for x in elems if (x & q) == q] for q in join_irreds}
     up_cnts = {q: len(ups[q]) for q in join_irreds}
     min_up = min(up_cnts.values())
+
+    for q in join_irreds:
+        up_q = ups[q]
+        bd_q = 0
+        def_q = 0
+        excess_q = 0
+        for x in up_q:
+            deg = (rem_mask[x] & q).bit_count()
+            bd_q += deg
+            if deg == 0:
+                def_q += 1
+            elif deg >= 2:
+                excess_q += deg - 1
+        require(
+            bd_q + def_q == len(up_q) + excess_q,
+            f"{label}: weighted fiber surplus identity failed at {q}",
+        )
+
     max_jis = [
         j for j in join_irreds if not any(q != j and (q & j) == j for q in join_irreds)
     ]
     require(len(max_jis) >= 1, f"{label}: empty max(J(L))")
 
+    neg_bd_count = 0
+    multi_def_argmin_count = 0
+
     for j in max_jis:
         up_j = ups[j]
         u_j = len(up_j)
         bd_cnt = sum((rem_mask[x] & j).bit_count() for x in up_j)
+        def_cnt = sum(1 for x in up_j if (rem_mask[x] & j) == 0)
+        excess_cnt = sum(
+            (rem_mask[x] & j).bit_count() - 1
+            for x in up_j
+            if (rem_mask[x] & j).bit_count() >= 2
+        )
         bits_j = [e for e in range(n) if (j >> e) & 1]
         sum_erase = 0
         sum_phi = 0
+        strict_q_compensation = 0
         for e in bits_j:
             er = j ^ (1 << e)
             sum_erase += sum(1 for z in elems if (z & er) == er)
-            cands = [
-                q for q in join_irreds if ((q >> e) & 1) and (q & j) != j
-            ] + [j]
+            strict_qe = [q for q in join_irreds if ((q >> e) & 1) and (q & j) != j]
+            if strict_qe:
+                best_strict = min(up_cnts[q] for q in strict_qe)
+                if best_strict < u_j:
+                    strict_q_compensation += u_j - best_strict
+            cands = strict_qe + [j]
             sum_phi += min(up_cnts[q] for q in cands)
         require(
             bd_cnt + len(bits_j) * u_j == sum_erase,
@@ -131,12 +167,20 @@ def verify_maximal_master_erase_bound(
             f"{label}: global deletion-filter master inequality failed at {j} "
             f"({u_j} + {sum_phi} > {sum_erase})",
         )
-        if u_j == min_up:
+        if bd_cnt < u_j:
+            neg_bd_count += 1
             require(
-                bd_cnt >= u_j and 2 * u_j <= len(elems),
-                f"{label}: master-bound argmin check failed at {j}",
+                u_j - bd_cnt <= strict_q_compensation,
+                f"{label}: negative boundary surplus {bd_cnt - u_j} not compensated by strict Q_e",
             )
-    return len(max_jis)
+        if u_j == min_up:
+            if def_cnt >= 2:
+                multi_def_argmin_count += 1
+            require(
+                def_cnt <= excess_cnt and bd_cnt >= u_j and 2 * u_j <= len(elems),
+                f"{label}: weighted surplus-excess argmin check failed at {j}",
+            )
+    return len(max_jis), neg_bd_count, multi_def_argmin_count
 
 
 def verify_argmin_order_lowering_matching(
@@ -259,11 +303,15 @@ def verify_z3_dl_obstruction_and_boundary_cert(
         max_surplus >= required_surplus,
         f"Z3-109: max boundary surplus {max_surplus} below required {required_surplus}",
     )
-    verify_maximal_master_erase_bound(n, elems, rem_mask, "Z3-109")
+    _, neg109, _ = verify_maximal_master_erase_bound(n, elems, rem_mask, "Z3-109")
+    require(neg109 == 0, f"Z3-109: unexpected neg_bd on max(J): {neg109}")
     verify_argmin_order_lowering_matching(n, elems, rem_mask, "Z3-109")
 
 
-def verify_universal_max_nonatom_witnesses() -> None:
+def verify_universal_max_nonatom_witnesses() -> tuple[int, int]:
+    total_neg_bd = 0
+    total_mdef_argmin = 0
+
     # 1. CrossGate-19: non-planar breadth-3 witness with 1' = top and |max(J(L) \ A(L))| = 2,
     # where BOTH maximal non-atoms belong to D(L) (illustrating universal D(L) membership).
     rules5 = [
@@ -340,7 +388,10 @@ def verify_universal_max_nonatom_witnesses() -> None:
         (not in_dl28) and len(up_target) == 17 and 2 * len(up_target) > len(el28),
         "ChainBlowup-28: expected {0, 2} to fail both D(L) and 2 * |up| <= |L| (17/28)",
     )
-    verify_maximal_master_erase_bound(9, el28, rem28, "ChainBlowup-28")
+    _, neg28, mdef28 = verify_maximal_master_erase_bound(9, el28, rem28, "ChainBlowup-28")
+    require(neg28 == 1, f"ChainBlowup-28: expected 1 negative-surplus maximal J, got {neg28}")
+    total_neg_bd += neg28
+    total_mdef_argmin += mdef28
     verify_argmin_order_lowering_matching(9, el28, rem28, "ChainBlowup-28")
 
     # 3. Locker-251: all maximum-rank join-irreducibles fail D(L), and unique argmin J* = 0b1111
@@ -448,9 +499,138 @@ def verify_universal_max_nonatom_witnesses() -> None:
         argmins186 == [j_star186] and min_up186 == 8 and bd_star186 == 20,
         f"Relay-186: unexpected argmin stats {argmins186}, min_up={min_up186}, bd={bd_star186}",
     )
-    max_cnt186 = verify_maximal_master_erase_bound(11, el186, rem186, "Relay-186")
-    require(max_cnt186 == 7, f"Relay-186: expected 7 maximal join-irreducibles, got {max_cnt186}")
+    max_cnt186, neg186, mdef186 = verify_maximal_master_erase_bound(11, el186, rem186, "Relay-186")
+    require(
+        max_cnt186 == 7 and neg186 == 1 and mdef186 == 0,
+        f"Relay-186: unexpected summary ({max_cnt186}, {neg186}, {mdef186})",
+    )
+    total_neg_bd += neg186
+    total_mdef_argmin += mdef186
     verify_argmin_order_lowering_matching(11, el186, rem186, "Relay-186")
+
+    # 5. TwinLock-15 (6-element ground set, |L| = 15): establishes exact sharpness of
+    # |deficit(j)| <= 1 on max(J(L)) (two_mul_card_upperFilter_le_of_maximal_supIrred_of_card_deficit_le_one).
+    # Maximal join-irreducible J = {0, 2} has |deficit(J)| = 2 (chained deficits) and
+    # |bd(up(J))| = 6 < 7 = |up(J)|, strictly compensated by Q = {1, 2, 3, 5} in Q_2 (|up(Q)| = 2 < 7).
+    rules_tl = [[0], [0], [1, 2], [6], [3], [8]]
+    elems15 = generate_reachable_sets(6, rules_tl)
+    require(elems15 is not None, "TwinLock-15: reachability failed")
+    el15 = elems15 if elems15 is not None else []
+    rem15 = verify_is_antimatroid(6, el15, "TwinLock-15")
+    require(len(el15) == 15, f"TwinLock-15: expected 15 sets, got {len(el15)}")
+    j_tl = (1 << 0) | (1 << 2)
+    jis15 = [s for s in el15 if s != 0 and rem15[s].bit_count() == 1]
+    max_jis15 = [j for j in jis15 if not any(q != j and (q & j) == j for q in jis15)]
+    up_tl = [x for x in el15 if (x & j_tl) == j_tl]
+    def_tl = sum(1 for x in up_tl if (rem15[x] & j_tl) == 0)
+    bd_tl = sum((rem15[x] & j_tl).bit_count() for x in up_tl)
+    require(
+        j_tl in max_jis15 and len(up_tl) == 7 and bd_tl == 6 and def_tl == 2,
+        f"TwinLock-15: unexpected J={j_tl} stats up={len(up_tl)} bd={bd_tl} def={def_tl}",
+    )
+    _, neg15, mdef15 = verify_maximal_master_erase_bound(6, el15, rem15, "TwinLock-15")
+    require(neg15 == 1, f"TwinLock-15: expected 1 negative-surplus maximal J, got {neg15}")
+    total_neg_bd += neg15
+    total_mdef_argmin += mdef15
+    verify_argmin_order_lowering_matching(6, el15, rem15, "TwinLock-15")
+
+    # 6. TwinZ3-1513 & MeetSepZ3-1841 (12-element Z3-symmetric twin-orbit lifts of Z3-109):
+    # - TwinZ3-1513 (|L| = 1513, |J(L)| = 30): J(L) intersect D(L) = empty, 1' = top, AND all 6
+    #   minimum-filter elements (|up(J*)| = 190) have |deficit(J*)| = 3 >= 2 (multi-deficit beyond
+    #   D(L), beyond 1', and beyond |deficit| <= 1, certified by weighted surplus excess).
+    # - MeetSepZ3-1841 (|L| = 1841, |J(L)| = 33): all 6 minimum-filter elements (|up(J*)| = 200)
+    #   have |deficit(J*)| = 2 with pairwise meet-separated deficits (no surplus s <= x1 & x2),
+    #   directly instantiating two_mul_card_upperFilter_le_of_min_upperFilter_of_pairwise_inf_not_ge_surplus.
+    base109 = [[0, 72, 144], [4, 13, 64, 328], [258, 17]]
+    rules9_z3 = [
+        [shift_z3_mask(cl, g, 3) for cl in base109[t]]
+        for g in range(3)
+        for t in range(3)
+    ]
+    rules_twin12: list[list[int]] = []
+    for i in range(9):
+        cls12: list[int] = []
+        for cl in rules9_z3[i]:
+            opts = [0]
+            for b in range(9):
+                if (cl >> b) & 1:
+                    if b % 3 == 0:
+                        g = b // 3
+                        opts = [o | (1 << b) for o in opts] + [o | (1 << (9 + g)) for o in opts]
+                    else:
+                        opts = [o | (1 << b) for o in opts]
+            for o in opts:
+                if o not in cls12:
+                    cls12.append(o)
+        rules_twin12.append(cls12)
+    for g in range(3):
+        rules_twin12.append(list(rules_twin12[3 * g]))
+
+    el1513_opt = generate_reachable_sets(12, rules_twin12)
+    require(el1513_opt is not None, "TwinZ3-1513: reachability failed")
+    el1513 = el1513_opt if el1513_opt is not None else []
+    rem1513 = verify_is_antimatroid(12, el1513, "TwinZ3-1513")
+    jis1513 = [s for s in el1513 if s != 0 and rem1513[s].bit_count() == 1]
+    ups1513 = {q: [x for x in el1513 if (x & q) == q] for q in jis1513}
+    dl1513 = sum(1 for q in jis1513 if all((rem1513[x] & q) != 0 for x in ups1513[q]))
+    jw1513 = 0
+    for q in jis1513:
+        jw1513 |= q ^ rem1513[q]
+    min_u1513 = min(len(ups1513[q]) for q in jis1513)
+    arg_defs1513 = [
+        sum(1 for x in ups1513[q] if (rem1513[x] & q) == 0)
+        for q in jis1513
+        if len(ups1513[q]) == min_u1513
+    ]
+    require(
+        len(el1513) == 1513
+        and len(jis1513) == 30
+        and dl1513 == 0
+        and jw1513 == el1513[-1]
+        and min_u1513 == 190
+        and arg_defs1513 == [3, 3, 3, 3, 3, 3],
+        f"TwinZ3-1513: unexpected stats |L|={len(el1513)} dl={dl1513} defs={arg_defs1513}",
+    )
+    _, neg1513, mdef1513 = verify_maximal_master_erase_bound(12, el1513, rem1513, "TwinZ3-1513")
+    require(mdef1513 == 6, f"TwinZ3-1513: expected 6 multi-deficit argmins, got {mdef1513}")
+    total_neg_bd += neg1513
+    total_mdef_argmin += mdef1513
+    verify_argmin_order_lowering_matching(12, el1513, rem1513, "TwinZ3-1513")
+
+    rules_msep12 = [list(c) for c in rules_twin12]
+    for g in range(3):
+        pair_mask = (1 << (3 * g)) | (1 << (9 + g))
+        tgt = ((1 + g) % 3) * 3 + 2
+        rules_msep12[tgt].append(pair_mask)
+    el1841_opt = generate_reachable_sets(12, rules_msep12)
+    require(el1841_opt is not None, "MeetSepZ3-1841: reachability failed")
+    el1841 = el1841_opt if el1841_opt is not None else []
+    rem1841 = verify_is_antimatroid(12, el1841, "MeetSepZ3-1841")
+    jis1841 = [s for s in el1841 if s != 0 and rem1841[s].bit_count() == 1]
+    ups1841 = {q: [x for x in el1841 if (x & q) == q] for q in jis1841}
+    min_u1841 = min(len(ups1841[q]) for q in jis1841)
+    argmins1841 = [q for q in jis1841 if len(ups1841[q]) == min_u1841]
+    require(
+        len(el1841) == 1841 and len(jis1841) == 33 and min_u1841 == 200 and len(argmins1841) == 6,
+        f"MeetSepZ3-1841: unexpected stats |L|={len(el1841)} |J|={len(jis1841)} min_u={min_u1841}",
+    )
+    for q in argmins1841:
+        ds = [x for x in ups1841[q] if (rem1841[x] & q) == 0]
+        surps = [x for x in ups1841[q] if (rem1841[x] & q).bit_count() >= 2]
+        require(len(ds) == 2, f"MeetSepZ3-1841: expected 2 deficits at {q}, got {len(ds)}")
+        for i1 in range(len(ds)):
+            for i2 in range(i1 + 1, len(ds)):
+                mt = ds[i1] & ds[i2]
+                require(
+                    all((mt & s) != s for s in surps),
+                    f"MeetSepZ3-1841: deficits not meet-separated at {q}",
+                )
+    _, neg1841, mdef1841 = verify_maximal_master_erase_bound(12, el1841, rem1841, "MeetSepZ3-1841")
+    require(mdef1841 == 6, f"MeetSepZ3-1841: expected 6 multi-deficit argmins, got {mdef1841}")
+    total_neg_bd += neg1841
+    total_mdef_argmin += mdef1841
+    verify_argmin_order_lowering_matching(12, el1841, rem1841, "MeetSepZ3-1841")
+    return total_neg_bd, total_mdef_argmin
 
 
 def verify_exhaustive_m4_census() -> tuple[int, int, int]:
@@ -585,14 +765,16 @@ def verify_exhaustive_m4_census() -> tuple[int, int, int]:
     return usm_cnt, non_usm_cnt, non_usm_argmin_fails
 
 
-def verify_reproducible_seeded_benchmark() -> tuple[int, int]:
+def verify_reproducible_seeded_benchmark() -> tuple[int, int, int, int]:
     rng = random.Random(20261214)
     gen_checked = 0
+    seeded_neg_bd = 0
+    seeded_mdef_argmin = 0
     while gen_checked < 300:
-        n = rng.randint(5, 8)
+        n = rng.randint(5, 9)
         rules: list[list[int]] = []
         for x in range(n):
-            clauses = [0] if (x < 2 or rng.random() < 0.2) else []
+            clauses = [0] if (x < 2 or rng.random() < 0.12) else []
             for _ in range(rng.randint(1, 3)):
                 pool = [y for y in range(n) if y != x]
                 m = 0
@@ -601,7 +783,7 @@ def verify_reproducible_seeded_benchmark() -> tuple[int, int]:
                 if m not in clauses:
                     clauses.append(m)
             rules.append(clauses)
-        elems = generate_reachable_sets(n, rules, cap=250)
+        elems = generate_reachable_sets(n, rules, cap=300)
         if elems is None or len(elems) < 2:
             continue
         es = set(elems)
@@ -609,7 +791,11 @@ def verify_reproducible_seeded_benchmark() -> tuple[int, int]:
             x: sum((1 << e) for e in range(n) if ((x >> e) & 1) and (x ^ (1 << e)) in es)
             for x in elems
         }
-        verify_maximal_master_erase_bound(n, elems, rem, f"seeded-gen-{gen_checked}")
+        _, neg_c, mdef_c = verify_maximal_master_erase_bound(
+            n, elems, rem, f"seeded-gen-{gen_checked}"
+        )
+        seeded_neg_bd += neg_c
+        seeded_mdef_argmin += mdef_c
         verify_argmin_order_lowering_matching(n, elems, rem, f"seeded-gen-{gen_checked}")
         gen_checked += 1
 
@@ -641,11 +827,15 @@ def verify_reproducible_seeded_benchmark() -> tuple[int, int]:
             x: sum((1 << e) for e in range(n) if ((x >> e) & 1) and (x ^ (1 << e)) in es)
             for x in elems
         }
-        verify_maximal_master_erase_bound(n, elems, rem, f"seeded-z3-{z3_checked}")
+        _, neg_z, mdef_z = verify_maximal_master_erase_bound(
+            n, elems, rem, f"seeded-z3-{z3_checked}"
+        )
+        seeded_neg_bd += neg_z
+        seeded_mdef_argmin += mdef_z
         verify_argmin_order_lowering_matching(n, elems, rem, f"seeded-z3-{z3_checked}")
         z3_checked += 1
 
-    return gen_checked, z3_checked
+    return gen_checked, z3_checked, seeded_neg_bd, seeded_mdef_argmin
 
 
 def main() -> None:
@@ -660,16 +850,26 @@ def main() -> None:
         tamper_boundary=args.tamper_boundary_bound,
         tamper_union=args.tamper_union_closure,
     )
-    verify_universal_max_nonatom_witnesses()
+    wit_neg_bd, wit_mdef_argmin = verify_universal_max_nonatom_witnesses()
     usm_cnt, non_usm_cnt, non_usm_argmin_fails = verify_exhaustive_m4_census()
-    gen_cnt, z3_cnt = verify_reproducible_seeded_benchmark()
+    gen_cnt, z3_cnt, seed_neg_bd, seed_mdef_argmin = verify_reproducible_seeded_benchmark()
+    tot_neg_bd = wit_neg_bd + seed_neg_bd
+    tot_mdef_argmin = wit_mdef_argmin + seed_mdef_argmin
+    require(
+        tot_neg_bd >= 2 and tot_mdef_argmin >= 12,
+        f"Expected substantive negative-surplus and multi-deficit argmin coverage, "
+        f"got neg_bd={tot_neg_bd}, multi_def_argmin={tot_mdef_argmin}",
+    )
     print(
         f"VERIFIED: Z3-109 (J intersect D(L) = 0, 1' = top, 3 argmins with |deficit| = 1, "
         f"6 rank-4 surpluses [5,5,5,8,8,8]), CrossGate-19, ChainBlowup-28 (|max(N)| = 3, 17/28), "
         f"Locker-251 (unique argmin 0b1111), Relay-186 (lower-ideal matching 17/20 vs global bd 44/20 "
-        f"& unique argmin 20/8), all 2479 labeled m=4 families ({usm_cnt} USM with 0 matching failures + "
-        f"{non_usm_cnt} non-USM with {non_usm_argmin_fails} argmin failures), and "
-        f"{gen_cnt}+{z3_cnt} reproducible seeded antimatroids (0 master-inequality failures)."
+        f"& unique argmin 20/8), TwinLock-15 (|deficit| = 2 sharpness 6/7), TwinZ3-1513 (J intersect D(L) = 0, "
+        f"6 argmins with |deficit| = 3), MeetSepZ3-1841 (6 meet-separated 2-deficit argmins), "
+        f"all 2479 labeled m=4 families ({usm_cnt} USM + {non_usm_cnt} non-USM with {non_usm_argmin_fails} "
+        f"argmin failures), and {gen_cnt}+{z3_cnt} seeded antimatroids "
+        f"(strict Q_e compensation on {tot_neg_bd}/{tot_neg_bd} negative-bd maximal J; "
+        f"{tot_mdef_argmin} multi-deficit argmins verified)."
     )
 
 

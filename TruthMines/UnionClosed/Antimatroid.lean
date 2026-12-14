@@ -1085,6 +1085,243 @@ theorem mem_dl_and_two_mul_card_upperFilter_le_of_root_isolated [IsAntimatroid �
   rw [card_antimatroidLattice] at hle
   exact ⟨hdl, hbd, hle⟩
 
+/-- **General Canonical Core Decomposition for Arbitrary-Size Maximal Join-Irreducibles**:
+For *every* maximal join-irreducible `J ∈ max(J(𝒜))` of arbitrary cardinality `|J| ≥ 1` and *every*
+feasible superset `X ≥ J`, `X` decomposes as `J` together with the single-element deletion cores
+`⋃_{e ∈ J} feasibleCore 𝒜 (X \ {e})` (generalizing `eq_union_feasibleCore_erase_of_rank_two_maximal`). -/
+theorem eq_union_biUnion_feasibleCore_erase_of_maximal [IsAntimatroid 𝒜]
+    (J : AntimatroidLattice 𝒜)
+    (hJ_max : ∀ Q : AntimatroidLattice 𝒜, SupIrred Q → J ≤ Q → Q = J)
+    {X : AntimatroidLattice 𝒜} (hJX : J ≤ X) :
+    X.val = J.val ∪ J.val.biUnion (fun e => feasibleCore 𝒜 (X.val.erase e)) := by
+  have hC_mem : J.val ∪ J.val.biUnion (fun e => feasibleCore 𝒜 (X.val.erase e)) ∈ 𝒜 := by
+    apply IsAntimatroid.union_mem J.property
+    have hbi := biUnion_mem_of_isAntimatroid
+      (𝒜 := 𝒜)
+      (J.val.image (fun e => feasibleCore 𝒜 (X.val.erase e)))
+      (by
+        intro C hC
+        rcases Finset.mem_image.mp hC with ⟨e, _, rfl⟩
+        exact feasibleCore_mem (X.val.erase e))
+    have heq_bi :
+        (J.val.image (fun e => feasibleCore 𝒜 (X.val.erase e))).biUnion id =
+          J.val.biUnion (fun e => feasibleCore 𝒜 (X.val.erase e)) := by
+      ext u
+      simp
+    rwa [heq_bi] at hbi
+  let RHS : AntimatroidLattice 𝒜 :=
+    ⟨J.val ∪ J.val.biUnion (fun e => feasibleCore 𝒜 (X.val.erase e)), hC_mem⟩
+  have hRHS_le_X : RHS ≤ X := by
+    change RHS.val ⊆ X.val
+    apply Finset.union_subset hJX
+    apply Finset.biUnion_subset.mpr
+    intro e _
+    exact Finset.Subset.trans (feasibleCore_subset 𝒜 (X.val.erase e)) (Finset.erase_subset e X.val)
+  have hX_le_RHS : X ≤ RHS := by
+    rw [← sup_supIrred_le_eq X]
+    apply Finset.sup_le
+    intro Q hQ
+    rcases Finset.mem_filter.mp hQ with ⟨hQ_mem, hQX⟩
+    have hQ_irr : SupIrred Q := mem_supIrredFinset.mp hQ_mem
+    by_cases hJQ : J ≤ Q
+    · rw [hJ_max Q hQ_irr hJQ]
+      exact Finset.subset_union_left
+    · change ¬ J.val ⊆ Q.val at hJQ
+      rcases Finset.not_subset.mp hJQ with ⟨e, heJ, he_not_Q⟩
+      have hQ_sub_er : Q.val ⊆ X.val.erase e := fun u huQ =>
+        Finset.mem_erase.mpr ⟨fun heq => he_not_Q (heq ▸ huQ), hQX huQ⟩
+      have hQ_sub_core : Q.val ⊆ feasibleCore 𝒜 (X.val.erase e) :=
+        subset_feasibleCore_of_mem Q.property hQ_sub_er
+      change Q.val ⊆ RHS.val
+      exact Finset.Subset.trans hQ_sub_core
+        (Finset.Subset.trans (Finset.subset_biUnion_of_mem
+          (fun e => feasibleCore 𝒜 (X.val.erase e)) heJ) Finset.subset_union_right)
+  exact congrArg AntimatroidLattice.val (le_antisymm hX_le_RHS hRHS_le_X)
+
+/-- **General Element-Capture Obstruction Theorem (`|J| ≥ 1`)**:
+Let `J ∈ max(J(𝒜))`, `X ≥ J`, and `e ∈ J`. Whenever `J \ {e} ⊆ feasibleCore 𝒜 (X \ {e})` (which
+holds automatically at the removable root `e = r` and whenever the remaining elements of `J` do not
+require `e` inside `X`) yet `e ∉ removableElems 𝒜 X.val`, there exists a `J`-avoiding
+join-irreducible `Q ≤ X` (`¬ J ≤ Q`) with unique removable root `v ≠ e` that captures `e` inside
+its predecessor `e ∈ Q.val.erase v ⊆ Q.val`. -/
+theorem element_capture_of_not_mem_removableElems [h𝒜 : IsAntimatroid 𝒜]
+    (J : AntimatroidLattice 𝒜)
+    (hJ_max : ∀ Q : AntimatroidLattice 𝒜, SupIrred Q → J ≤ Q → Q = J)
+    {X : AntimatroidLattice 𝒜} (hJX : J ≤ X)
+    {e : α} (heJ : e ∈ J.val)
+    (hJer_core : J.val.erase e ⊆ feasibleCore 𝒜 (X.val.erase e))
+    (he_not_rem : e ∉ removableElems 𝒜 X.val) :
+    ∃ Q : AntimatroidLattice 𝒜,
+      SupIrred Q ∧ Q ≤ X ∧ ¬ J ≤ Q ∧ e ∈ Q.val ∧
+        ∃ v : α, v ≠ e ∧ removableElems 𝒜 Q.val = {v} ∧ e ∈ Q.val.erase v := by
+  let C : Finset α := feasibleCore 𝒜 (X.val.erase e)
+  have hC_mem : C ∈ 𝒜 := feasibleCore_mem (X.val.erase e)
+  have hC_sub_er : C ⊆ X.val.erase e := feasibleCore_subset 𝒜 (X.val.erase e)
+  have he_not_C : e ∉ C := fun heC => Finset.notMem_erase e X.val (hC_sub_er heC)
+  have hCJ_eq : C ∪ J.val = insert e C := by
+    ext u
+    simp only [Finset.mem_union, Finset.mem_insert]
+    constructor
+    · rintro (huC | huJ)
+      · exact Or.inr huC
+      · by_cases hue : u = e
+        · exact Or.inl hue
+        · exact Or.inr (hJer_core (Finset.mem_erase.mpr ⟨hue, huJ⟩))
+    · rintro (rfl | huC)
+      · exact Or.inr heJ
+      · exact Or.inl huC
+  let Y : AntimatroidLattice 𝒜 := ⟨C ∪ J.val, h𝒜.union_mem hC_mem J.property⟩
+  have hY_val : Y.val = insert e C := hCJ_eq
+  have hnot_X_le_Y : ¬ X ≤ Y := by
+    intro hXY
+    change X.val ⊆ Y.val at hXY
+    rw [hY_val] at hXY
+    have hins_sub_X : insert e C ⊆ X.val :=
+      Finset.insert_subset_iff.mpr
+        ⟨hJX heJ, Finset.Subset.trans hC_sub_er (Finset.erase_subset e X.val)⟩
+    have hX_eq_ins : X.val = insert e C := Finset.Subset.antisymm hXY hins_sub_X
+    have hXer_eq_C : X.val.erase e = C := by
+      rw [hX_eq_ins, Finset.erase_insert he_not_C]
+    apply he_not_rem
+    rw [removableElems, Finset.mem_filter, hXer_eq_C]
+    exact ⟨hJX heJ, hC_mem⟩
+  let cands : Finset (AntimatroidLattice 𝒜) :=
+    (supIrredFinset (AntimatroidLattice 𝒜)).filter (fun Q => Q ≤ X ∧ ¬ Q ≤ Y)
+  have hcands_ne : cands.Nonempty := by
+    by_contra hemp
+    rw [Finset.not_nonempty_iff_eq_empty] at hemp
+    apply hnot_X_le_Y
+    rw [← sup_supIrred_le_eq X]
+    apply Finset.sup_le
+    intro Q hQ
+    rcases Finset.mem_filter.mp hQ with ⟨hQ1, hQ2⟩
+    by_contra hQY
+    have hQc : Q ∈ cands := Finset.mem_filter.mpr ⟨hQ1, hQ2, hQY⟩
+    rw [hemp] at hQc
+    simp at hQc
+  rcases Finset.exists_min_image cands (fun Q => Q.val.card) hcands_ne with ⟨Q, hQc, hQmin⟩
+  rcases Finset.mem_filter.mp hQc with ⟨hQ_mem, hQX, hnot_QY⟩
+  have hQ_irr : SupIrred Q := mem_supIrredFinset.mp hQ_mem
+  have heQ : e ∈ Q.val := by
+    by_contra he_not_Q
+    apply hnot_QY
+    have hQ_sub_er : Q.val ⊆ X.val.erase e := fun u huQ =>
+      Finset.mem_erase.mpr ⟨fun heq => he_not_Q (heq ▸ huQ), hQX huQ⟩
+    have hQ_sub_C : Q.val ⊆ C := subset_feasibleCore_of_mem Q.property hQ_sub_er
+    change Q.val ⊆ Y.val
+    rw [hY_val]
+    exact Finset.Subset.trans hQ_sub_C (Finset.subset_insert e C)
+  have hnot_JQ : ¬ J ≤ Q := by
+    intro hJQ
+    rw [hJ_max Q hQ_irr hJQ] at hnot_QY
+    exact hnot_QY Finset.subset_union_right
+  rcases Finset.card_eq_one.mp ((antimatroid_supIrred_iff Q).mp hQ_irr) with ⟨v, hremQ⟩
+  have hv_in_rem : v ∈ removableElems 𝒜 Q.val := by rw [hremQ]; simp
+  rcases Finset.mem_filter.mp hv_in_rem with ⟨hvQ, hQer_mem⟩
+  let Qpred : AntimatroidLattice 𝒜 := ⟨Q.val.erase v, hQer_mem⟩
+  have hQpred_le_Y : Qpred ≤ Y := by
+    rw [← sup_supIrred_le_eq Qpred]
+    apply Finset.sup_le
+    intro W hW
+    rcases Finset.mem_filter.mp hW with ⟨hW1, hWQpred⟩
+    by_contra hWY
+    have hWX : W ≤ X := le_trans hWQpred (le_trans (Finset.erase_subset v Q.val) hQX)
+    have hWc : W ∈ cands := Finset.mem_filter.mpr ⟨hW1, hWX, hWY⟩
+    have hcard_lt : W.val.card < Q.val.card :=
+      lt_of_le_of_lt (Finset.card_le_card hWQpred) (Finset.card_erase_lt_of_mem hvQ)
+    exact not_lt_of_ge (hQmin W hWc) hcard_lt
+  have hv_ne_e : v ≠ e := by
+    rintro rfl
+    apply hnot_QY
+    change Q.val ⊆ Y.val
+    rw [hY_val, ← Finset.insert_erase hvQ]
+    have hsub : Q.val.erase v ⊆ insert v C := by
+      rw [← hY_val]
+      exact hQpred_le_Y
+    exact Finset.insert_subset_iff.mpr ⟨Finset.mem_insert_self v C, hsub⟩
+  exact ⟨Q, hQ_irr, hQX, hnot_JQ, heQ,
+    ⟨v, hv_ne_e, hremQ, Finset.mem_erase.mpr ⟨hv_ne_e.symm, heQ⟩⟩⟩
+
+/-- **Pairwise Filter-Difference Deletion Bound**:
+For any feasible sets `J, Q ∈ 𝒜` and `e ∈ J` with `J \ {e} ⊆ Q`, partitioning `↑Q` according to
+whether `e ∈ Z` or `e ∉ Z` yields
+`|↑Q| ≤ |{Y ∈ 𝒜 : J \ {e} ⊆ Y ∧ e ∉ Y}| + |↑(J ⊔ Q)|`. -/
+theorem card_upperFilter_le_card_erase_avoid_add_sup [IsAntimatroid 𝒜]
+    (J Q : AntimatroidLattice 𝒜) {e : α} (heJ : e ∈ J.val)
+    (hJer_Q : J.val.erase e ⊆ Q.val) :
+    (upperFilter Q).card ≤
+      (𝒜.filter (fun Y => J.val.erase e ⊆ Y ∧ e ∉ Y)).card +
+        (upperFilter (J ⊔ Q)).card := by
+  have hsplit :=
+    Finset.card_filter_add_card_filter_not
+      (s := upperFilter Q) (p := fun Z : AntimatroidLattice 𝒜 => e ∉ Z.val)
+  rw [← hsplit]
+  apply Nat.add_le_add
+  · let f : AntimatroidLattice 𝒜 → Finset α := fun Z => Z.val
+    have hf_inj : Set.InjOn f (((upperFilter Q).filter (fun Z => e ∉ Z.val)) : Set _) :=
+      fun A _ B _ heq => AntimatroidLattice.ext heq
+    have hf_maps :
+        Set.MapsTo f (((upperFilter Q).filter (fun Z => e ∉ Z.val)) : Set _)
+          ((𝒜.filter (fun Y => J.val.erase e ⊆ Y ∧ e ∉ Y)) : Set _) := by
+      intro Z hZ
+      simp only [Finset.mem_coe, Finset.mem_filter, mem_upperFilter, antimatroid_le_iff] at hZ ⊢
+      exact ⟨Z.property, ⟨Finset.Subset.trans hJer_Q hZ.1, hZ.2⟩⟩
+    exact Finset.card_le_card_of_injOn f hf_maps hf_inj
+  · apply Finset.card_le_card
+    intro Z hZ
+    simp only [Finset.mem_filter, mem_upperFilter, antimatroid_le_iff,
+      antimatroid_sup_val, Classical.not_not] at hZ ⊢
+    apply Finset.union_subset _ hZ.1
+    rw [← Finset.insert_erase heJ]
+    exact Finset.insert_subset_iff.mpr ⟨hZ.2, Finset.Subset.trans hJer_Q hZ.1⟩
+
+/-- **Non-Tautological Rank-2 Joint-Filter Overlap `1/2` Theorem**:
+Let `J = {a, r}` (`a ≠ r`) be a rank-2 minimum-filter join-irreducible (`∀ Q ∈ J(𝒜), |↑J| ≤ |↑Q|`),
+and let `Qa, Qr ∈ J(𝒜)` satisfy `a ∈ Qa.val` and `r ∈ Qr.val` (e.g. `Qa = {a}` or the `a`/`r`-capture
+witnesses from `element_capture_of_not_mem_removableElems`). Whenever
+`|↑(J ⊔ Qa)| + |↑(J ⊔ Qr)| ≤ |↑J|` (equivalently `|↑(J ⊔ Qa ⊔ Qr)| ≤ |{X ∈ ↑J : ¬ Qa ≤ X ∧ ¬ Qr ≤ X}|`,
+which holds automatically when `J ⊔ Qa ⊔ Qr = ⊤` and `¬ Qa ≤ J`, `¬ Qr ≤ J`), one has
+`|↑J| ≤ |∂(↑J)|` and `2 * |↑J| ≤ |𝒜|`. -/
+theorem two_mul_card_upperFilter_of_rank_two_min_upperFilter_of_sup_sum_le [IsAntimatroid 𝒜]
+    (J Qa Qr : AntimatroidLattice 𝒜) {a r : α} (har : a ≠ r) (hJr : J.val = {a, r})
+    (hmin : ∀ Q ∈ supIrredFinset (AntimatroidLattice 𝒜),
+      (upperFilter J).card ≤ (upperFilter Q).card)
+    (hQa_irr : SupIrred Qa) (hQr_irr : SupIrred Qr)
+    (haQa : a ∈ Qa.val) (hrQr : r ∈ Qr.val)
+    (hsup : (upperFilter (J ⊔ Qa)).card + (upperFilter (J ⊔ Qr)).card ≤ (upperFilter J).card) :
+    (upperFilter J).card ≤ (boundaryCovers J).card ∧
+      2 * (upperFilter J).card ≤ 𝒜.card := by
+  have hrJ : r ∈ J.val := by rw [hJr]; simp
+  have haJ : a ∈ J.val := by rw [hJr]; simp
+  have hJer_r : J.val.erase r = {a} := by
+    ext u
+    rw [hJr]
+    simp only [Finset.mem_erase, Finset.mem_insert, Finset.mem_singleton]
+    constructor
+    · rintro ⟨hne, rfl | rfl⟩
+      · rfl
+      · exact (hne rfl).elim
+    · rintro rfl
+      exact ⟨har, Or.inl rfl⟩
+  have hJer_a : J.val.erase a = {r} := by
+    rw [hJr]
+    exact Finset.erase_insert (by simp [har])
+  have hba := card_upperFilter_le_card_erase_avoid_add_sup J Qa hrJ
+    (by rw [hJer_r, Finset.singleton_subset_iff]; exact haQa)
+  have hbr := card_upperFilter_le_card_erase_avoid_add_sup J Qr haJ
+    (by rw [hJer_a, Finset.singleton_subset_iff]; exact hrQr)
+  have hmin_a : (upperFilter J).card ≤ (upperFilter Qa).card :=
+    hmin Qa (mem_supIrredFinset.mpr hQa_irr)
+  have hmin_r : (upperFilter J).card ≤ (upperFilter Qr).card :=
+    hmin Qr (mem_supIrredFinset.mpr hQr_irr)
+  have hbd_eq := card_boundaryCovers_antimatroid_eq_sum_erase J
+  rw [hJr, Finset.sum_pair har] at hbd_eq
+  rw [← hJr] at hbd_eq
+  have hbd : (upperFilter J).card ≤ (boundaryCovers J).card := by omega
+  have hhalf := two_mul_card_upperFilter_le_of_le_boundaryCovers hbd
+  rw [card_antimatroidLattice] at hhalf
+  exact ⟨hbd, hhalf⟩
+
 end ElementAvoidanceInduction
 
 end TruthMines.UnionClosed

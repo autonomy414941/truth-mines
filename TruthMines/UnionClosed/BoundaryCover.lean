@@ -283,6 +283,37 @@ theorem two_mul_card_upperFilter_le_of_card_deficit_le_surplus {j : L}
   have hacc := card_upperFilter_add_surplus_le_boundaryCovers_add_deficit j
   omega
 
+/-- **Exact Weighted Fiber Surplus Identity**:
+Every surplus element `s ∈ surplusUpperFilter j` contributes its exact excess degree
+`|boundaryLowerCovers j s| - 1 ≥ 1` above unit coverage, satisfying
+`|∂(↑j)| + |deficitUpperFilter j| = |↑j| + ∑ s ∈ surplusUpperFilter j, (|boundaryLowerCovers j s| - 1)`. -/
+theorem card_boundaryCovers_add_deficit_eq_upperFilter_add_sum_surplusExcess (j : L) :
+    (boundaryCovers j).card + (deficitUpperFilter j).card =
+      (upperFilter j).card +
+        ∑ s ∈ surplusUpperFilter j, ((boundaryLowerCovers j s).card - 1) := by
+  rw [card_boundaryCovers_eq_sum_fiber]
+  unfold deficitUpperFilter surplusUpperFilter
+  rw [card_filter_eq_sum_ite, Finset.sum_filter]
+  have hcard1 : (upperFilter j).card = ∑ _x ∈ upperFilter j, (1 : ℕ) := by
+    simp
+  rw [hcard1, ← Finset.sum_add_distrib, ← Finset.sum_add_distrib]
+  refine Finset.sum_congr rfl ?_
+  intro x _
+  split_ifs <;> omega
+
+/-- **Weighted Surplus-Excess Half-Size Criterion**:
+If `|deficitUpperFilter j| ≤ ∑ s ∈ surplusUpperFilter j, (|boundaryLowerCovers j s| - 1)`
+(allowing fewer surplus elements than deficit elements whenever high-degree surplus fibers absorb
+multiple deficits), then `|↑j| ≤ |∂(↑j)|` and `2 * |↑j| ≤ |L|`. -/
+theorem two_mul_card_upperFilter_le_of_card_deficit_le_sum_surplusExcess {j : L}
+    (h : (deficitUpperFilter j).card ≤
+      ∑ s ∈ surplusUpperFilter j, ((boundaryLowerCovers j s).card - 1)) :
+    (upperFilter j).card ≤ (boundaryCovers j).card ∧
+      2 * (upperFilter j).card ≤ Fintype.card L := by
+  have hid := card_boundaryCovers_add_deficit_eq_upperFilter_add_sum_surplusExcess j
+  have hbd : (upperFilter j).card ≤ (boundaryCovers j).card := by omega
+  exact ⟨hbd, two_mul_card_upperFilter_le_of_le_boundaryCovers hbd⟩
+
 end BoundaryInjection
 
 /-! ### Finite Join-Irreducible Representation and Dual-Order-Ideal Union-Closed Family -/

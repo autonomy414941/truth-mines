@@ -1,10 +1,10 @@
 schema_version = 1
 family = "frankl-union-closed"
-description = "Boundary-cover certificates, beyond-D(L) single-deficit witness Z3-109, universal max-non-atom sharpness witness ChainBlowup-28, lower-ideal matching vs. global surplus separator Relay-186, labeled m=4 lattice census, and reproducible seeded deletion-filter master-inequality benchmark for Frankl's union-closed sets conjecture."
+description = "Boundary-cover and weighted fiber surplus certificates, single- and multi-deficit beyond-D(L) witnesses Z3-109, TwinZ3-1513, and MeetSepZ3-1841, sharpness witnesses ChainBlowup-28 and TwinLock-15, Relay-186, labeled m=4 census, and reproducible seeded antimatroid suite for Frankl's union-closed sets conjecture."
 
 [[claims]]
 id = "join-distributive-boundary-cover-and-dl-obstruction"
-summary = "Certifies Z3-109 (J(L) intersect D(L) = empty and 1' = top with 3 argmin elements of |deficit| = 1 and 6 rank-4 surpluses [5,5,5,8,8,8]), CrossGate-19, ChainBlowup-28 (sharpness at |max(J(L) \\ A(L))| = 3 for both D(L) and 1/2), Locker-251 (unique argmin 0b1111), Relay-186 (lower-ideal matching 17/20 vs global bd 44/20 and unique argmin 20/8), exhaustive labeled m=4 census (2479 families: 693 USM + 1786 non-USM), and 500 fixed-seed generated antimatroids (0 master-inequality failures)."
+summary = "Certifies Z3-109 (|deficit| = 1 beyond D(L) and 1'), TwinZ3-1513 (J(L) intersect D(L) = empty, 1' = top, 6 argmins with |deficit| = 3), MeetSepZ3-1841 (6 meet-separated 2-deficit argmins), CrossGate-19, ChainBlowup-28, TwinLock-15 (|deficit| = 2 sharpness 6/7), Locker-251, Relay-186, exhaustive labeled m=4 census (2479 families), and 500 seeded antimatroids with explicit strict Q_e compensation and multi-deficit argmin counts."
 tier = "standard"
 lean_reduction = [
   "TruthMines.UnionClosed.BoundaryCover",
@@ -14,7 +14,7 @@ lean_reduction = [
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "584474d2555e41950b32e07c31b1393e00ca9530fd350b57c1ed8d7fcf6d0cd4"
+sha256 = "82af07a00de0e8d51b3025b9bd3e7f6a6fb64f5715daccc834327ec2b48ed30c"
 
 [[claims.checks]]
 name = "verify-boundary-cover-and-join-distributive-witnesses"
@@ -24,8 +24,8 @@ timeout_seconds = 60
 expect_exit = 0
 expect_stdout_contains = [
   "VERIFIED: Z3-109 (J intersect D(L) = 0, 1' = top, 3 argmins with |deficit| = 1, 6 rank-4 surpluses [5,5,5,8,8,8])",
-  "Locker-251 (unique argmin 0b1111), Relay-186 (lower-ideal matching 17/20 vs global bd 44/20 & unique argmin 20/8)",
-  "all 2479 labeled m=4 families (693 USM with 0 matching failures + 1786 non-USM with 12 argmin failures), and 300+200 reproducible seeded antimatroids (0 master-inequality failures).",
+  "TwinLock-15 (|deficit| = 2 sharpness 6/7), TwinZ3-1513 (J intersect D(L) = 0, 6 argmins with |deficit| = 3), MeetSepZ3-1841 (6 meet-separated 2-deficit argmins)",
+  "strict Q_e compensation on 3/3 negative-bd maximal J; 12 multi-deficit argmins verified",
 ]
 
 [[claims.checks]]

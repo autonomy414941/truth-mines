@@ -860,6 +860,131 @@ theorem two_mul_card_upperFilter_le_of_min_upperFilter_of_card_deficit_le_one
   two_mul_card_upperFilter_le_of_maximal_supIrred_of_card_deficit_le_one husm hj
     (maximal_supIrred_of_min_upperFilter hmin) hdef
 
+/-- A join-irreducible element `j` has a unique lower cover (`lowerPred j`), so `j` itself never
+belongs to `surplusUpperFilter j`. -/
+lemma not_mem_surplusUpperFilter_self {j : L} (hj : SupIrred j) :
+    j ∉ surplusUpperFilter j := by
+  intro hmem
+  rcases (mem_surplusUpperFilter_iff.mp hmem).2 with ⟨y₁, y₂, hne, hc₁, hc₂, _, _⟩
+  have hy₁ : y₁ = lowerPred j := (covBy_iff_eq_lowerPred hj).mp hc₁
+  have hy₂ : y₂ = lowerPred j := (covBy_iff_eq_lowerPred hj).mp hc₂
+  exact hne (hy₁.trans hy₂.symm)
+
+/-- **Surplus-Multiplicity Capacity Theorem**:
+Let `σ : L → L` assign each deficit `x ∈ deficitUpperFilter j` to a surplus witness
+`σ x ∈ surplusUpperFilter j` (such as a descent witness `σ x < x` guaranteed by
+`exists_mem_surplusUpperFilter_lt_of_mem_deficitUpperFilter` for `j ∈ max(J(L))`). Whenever each
+surplus element `s ∈ surplusUpperFilter j` receives at most `|boundaryLowerCovers j s| - 1`
+deficits, `|↑j| ≤ |∂(↑j)|` and `2 * |↑j| ≤ |L|` hold for arbitrarily many deficits. -/
+theorem two_mul_card_upperFilter_le_of_surplus_multiplicity_le_excess
+    {j : L} (hj : SupIrred j) (σ : L → L)
+    (hσ_mem : ∀ x ∈ deficitUpperFilter j, σ x ∈ surplusUpperFilter j)
+    (hσ_cap : ∀ s ∈ surplusUpperFilter j,
+      ((deficitUpperFilter j).filter (fun x => σ x = s)).card ≤
+        (boundaryLowerCovers j s).card - 1) :
+    (upperFilter j).card ≤ (boundaryCovers j).card ∧
+      2 * (upperFilter j).card ≤ Fintype.card L ∧
+      (dualOrderIdealFamily L).card ≤
+        2 * ((dualOrderIdealFamily L).filter (fun A => j ∈ A)).card := by
+  have hfiber :
+      (deficitUpperFilter j).card =
+        ∑ s ∈ surplusUpperFilter j,
+          ((deficitUpperFilter j).filter (fun x => σ x = s)).card :=
+    Finset.card_eq_sum_card_fiberwise hσ_mem
+  have hle :
+      (deficitUpperFilter j).card ≤
+        ∑ s ∈ surplusUpperFilter j, ((boundaryLowerCovers j s).card - 1) := by
+    rw [hfiber]
+    exact Finset.sum_le_sum hσ_cap
+  rcases two_mul_card_upperFilter_le_of_card_deficit_le_sum_surplusExcess hle with ⟨hbd, hhalf⟩
+  exact ⟨hbd, hhalf, (frankl_dualOrderIdealFamily_iff hj).mpr hhalf⟩
+
+/-- **Unconditional Multi-Deficit Exact `1/2` Bound Under Meet-Separated Deficits**:
+In any finite upper semimodular lattice `L`, let `j ∈ max(J(L))` be a maximal join-irreducible
+with arbitrarily many deficits (`|deficitUpperFilter j|` unrestricted). If no surplus element lies
+below the meet `x₁ ⊓ x₂` of two distinct deficits `x₁ ≠ x₂`, then `exists_mem_surplusUpperFilter_lt_of_mem_deficitUpperFilter`
+injects `deficitUpperFilter j` into `surplusUpperFilter j`, yielding `|deficit(j)| ≤ |surplus(j)|`,
+`|↑j| ≤ |∂(↑j)|`, and `2 * |↑j| ≤ |L|` unconditionally. -/
+theorem two_mul_card_upperFilter_le_of_maximal_supIrred_of_pairwise_inf_not_ge_surplus
+    (husm : IsUpperSemimodular L) {j : L} (hj : SupIrred j)
+    (hj_max : ∀ q : L, SupIrred q → j ≤ q → q = j)
+    (hsep : ∀ x₁ ∈ deficitUpperFilter j, ∀ x₂ ∈ deficitUpperFilter j, x₁ ≠ x₂ →
+      ∀ s ∈ surplusUpperFilter j, ¬ s ≤ x₁ ⊓ x₂) :
+    (deficitUpperFilter j).card ≤ (surplusUpperFilter j).card ∧
+      (upperFilter j).card ≤ (boundaryCovers j).card ∧
+      2 * (upperFilter j).card ≤ Fintype.card L ∧
+      (dualOrderIdealFamily L).card ≤
+        2 * ((dualOrderIdealFamily L).filter (fun A => j ∈ A)).card := by
+  classical
+  let σ : L → L := fun x =>
+    if hx : x ∈ deficitUpperFilter j then
+      Classical.choose
+        (exists_mem_surplusUpperFilter_lt_of_mem_deficitUpperFilter husm hj hj_max hx)
+    else j
+  have hσ_spec : ∀ x (hx : x ∈ deficitUpperFilter j),
+      σ x ∈ surplusUpperFilter j ∧ σ x < x := by
+    intro x hx
+    simp only [σ, hx, ↓reduceDIte]
+    exact Classical.choose_spec
+      (exists_mem_surplusUpperFilter_lt_of_mem_deficitUpperFilter husm hj hj_max hx)
+  have hσ_maps : Set.MapsTo σ (deficitUpperFilter j : Set L) (surplusUpperFilter j : Set L) := by
+    intro x hx
+    exact (hσ_spec x hx).1
+  have hσ_inj : Set.InjOn σ (deficitUpperFilter j : Set L) := by
+    intro x₁ hx₁ x₂ hx₂ heq
+    by_contra hne
+    have hs_mem : σ x₁ ∈ surplusUpperFilter j := (hσ_spec x₁ hx₁).1
+    have hs_le₁ : σ x₁ ≤ x₁ := (hσ_spec x₁ hx₁).2.le
+    have hs_le₂ : σ x₁ ≤ x₂ := heq ▸ (hσ_spec x₂ hx₂).2.le
+    exact hsep x₁ hx₁ x₂ hx₂ hne (σ x₁) hs_mem (le_inf hs_le₁ hs_le₂)
+  have hcard : (deficitUpperFilter j).card ≤ (surplusUpperFilter j).card :=
+    Finset.card_le_card_of_injOn σ hσ_maps hσ_inj
+  have hbd : (upperFilter j).card ≤ (boundaryCovers j).card := by
+    have hacc := card_upperFilter_add_surplus_le_boundaryCovers_add_deficit j
+    omega
+  have hhalf : 2 * (upperFilter j).card ≤ Fintype.card L :=
+    two_mul_card_upperFilter_le_of_le_boundaryCovers hbd
+  exact ⟨hcard, hbd, hhalf, (frankl_dualOrderIdealFamily_iff hj).mpr hhalf⟩
+
+/-- **Minimum-Filter Multi-Deficit Exact `1/2` Corollary Under Meet-Separated Deficits**:
+Any minimum-filter join-irreducible `j* ∈ argmin_{q ∈ J(L)} |↑q|` whose distinct deficits share no
+common surplus lower bound (such as all six two-deficit minimum-filter elements of `MeetSepZ3-1841`,
+and vacuously all single-deficit cases) unconditionally satisfies `|↑j*| ≤ |∂(↑j*)|` and
+`2 * |↑j*| ≤ |L|`. -/
+theorem two_mul_card_upperFilter_le_of_min_upperFilter_of_pairwise_inf_not_ge_surplus
+    (husm : IsUpperSemimodular L) {j : L} (hj : SupIrred j)
+    (hmin : ∀ q ∈ supIrredFinset L, (upperFilter j).card ≤ (upperFilter q).card)
+    (hsep : ∀ x₁ ∈ deficitUpperFilter j, ∀ x₂ ∈ deficitUpperFilter j, x₁ ≠ x₂ →
+      ∀ s ∈ surplusUpperFilter j, ¬ s ≤ x₁ ⊓ x₂) :
+    (deficitUpperFilter j).card ≤ (surplusUpperFilter j).card ∧
+      (upperFilter j).card ≤ (boundaryCovers j).card ∧
+      2 * (upperFilter j).card ≤ Fintype.card L ∧
+      (dualOrderIdealFamily L).card ≤
+        2 * ((dualOrderIdealFamily L).filter (fun A => j ∈ A)).card :=
+  two_mul_card_upperFilter_le_of_maximal_supIrred_of_pairwise_inf_not_ge_surplus husm hj
+    (maximal_supIrred_of_min_upperFilter hmin) hsep
+
+/-- **Unconditional Multi-Deficit Exact `1/2` Bound When Distinct Deficits Meet at `j`**:
+Since `j ∉ surplusUpperFilter j` (`not_mem_surplusUpperFilter_self`), whenever every pair of
+distinct deficits `x₁ ≠ x₂` of `j ∈ max(J(L))` satisfies `x₁ ⊓ x₂ = j`, one has
+`|deficit(j)| ≤ |surplus(j)|`, `|↑j| ≤ |∂(↑j)|`, and `2 * |↑j| ≤ |L|` unconditionally. -/
+theorem two_mul_card_upperFilter_le_of_maximal_supIrred_of_pairwise_inf_deficit_eq
+    (husm : IsUpperSemimodular L) {j : L} (hj : SupIrred j)
+    (hj_max : ∀ q : L, SupIrred q → j ≤ q → q = j)
+    (hinf : ∀ x₁ ∈ deficitUpperFilter j, ∀ x₂ ∈ deficitUpperFilter j, x₁ ≠ x₂ → x₁ ⊓ x₂ = j) :
+    (deficitUpperFilter j).card ≤ (surplusUpperFilter j).card ∧
+      (upperFilter j).card ≤ (boundaryCovers j).card ∧
+      2 * (upperFilter j).card ≤ Fintype.card L ∧
+      (dualOrderIdealFamily L).card ≤
+        2 * ((dualOrderIdealFamily L).filter (fun A => j ∈ A)).card := by
+  apply two_mul_card_upperFilter_le_of_maximal_supIrred_of_pairwise_inf_not_ge_surplus
+    husm hj hj_max
+  intro x₁ hx₁ x₂ hx₂ hne s hs hs_le
+  rw [hinf x₁ hx₁ x₂ hx₂ hne] at hs_le
+  have hjs : j ≤ s := (mem_surplusUpperFilter_iff.mp hs).1
+  have hsj : s = j := le_antisymm hs_le hjs
+  exact not_mem_surplusUpperFilter_self hj (hsj ▸ hs)
+
 end SurplusBeforeDeficit
 
 end TruthMines.UnionClosed
