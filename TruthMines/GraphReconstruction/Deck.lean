@@ -33,24 +33,33 @@ def Matched (J : SimpleGraph V) : Prop :=
 
 variable {G H}
 
+/-- Extend an isomorphism of two cards by sending the deleted point
+to the deleted point. There is no condition on their incidences. -/
+theorem extend_card {v : V} {w : W} (i : G.induce {v}ᶜ ≃g H.induce {w}ᶜ) :
+    ∃ f : V ≃ W, f v = w ∧ ∀ x, x ≠ v → ∀ y, y ≠ v →
+      (G.Adj x y ↔ H.Adj (f x) (f y)) := by
+  classical
+  let c : {x : V // x ≠ v} ≃ {y : W // y ≠ w} := i.toEquiv
+  let a : {x : V // x = v} ≃ {y : W // y = w} :=
+    ⟨fun _ => ⟨w, rfl⟩, fun _ => ⟨v, rfl⟩,
+      fun x => Subtype.ext x.property.symm, fun y => Subtype.ext y.property.symm⟩
+  let f := (Equiv.sumCompl (· = v)).symm.trans <|
+    (a.sumCongr c).trans (Equiv.sumCompl (· = w))
+  have hf (x : V) (hx : x ≠ v) : f x = (c ⟨x, hx⟩).val := by
+    simp [f, Equiv.sumCompl_symm_apply_of_neg (p := (· = v)) hx]
+  refine ⟨f, by simp [f, a], fun x hx y hy => ?_⟩
+  rw [hf x hx, hf y hy]
+  exact (i.map_rel_iff (a := ⟨x, hx⟩) (b := ⟨y, hy⟩)).symm
+
 theorem SameDeck.matched (h : SameDeck G H) :
     ∃ e : V ≃ W, Matched G (H.comap e) := by
-  classical
   obtain ⟨e, he⟩ := h
   refine ⟨e, fun v => ?_⟩
   obtain ⟨i⟩ := he v
-  let c : {x : V // x ≠ v} ≃ {y : W // y ≠ e v} := i.toEquiv
-  let a : {x : V // x = v} ≃ {y : W // y = e v} :=
-    e.subtypeEquiv fun _ => e.injective.eq_iff.symm
-  let f := (Equiv.sumCompl (· = v)).symm.trans <|
-    (a.sumCongr c).trans (Equiv.sumCompl (· = e v))
-  have hf (x : V) (hx : x ≠ v) : f x = (c ⟨x, hx⟩).val := by
-    simp [f, Equiv.sumCompl_symm_apply_of_neg (p := (· = v)) hx]
-  have hfv : f v = e v := by
-    simp [f, a]
+  obtain ⟨f, hfv, hf⟩ := extend_card i
   refine ⟨f.trans e.symm, by simp [hfv], fun x hx y hy => ?_⟩
-  simp only [comap_adj, Equiv.trans_apply, Equiv.apply_symm_apply, hf x hx, hf y hy]
-  exact i.map_rel_iff (a := ⟨x, hx⟩) (b := ⟨y, hy⟩)
+  simp only [comap_adj, Equiv.trans_apply, Equiv.apply_symm_apply]
+  exact (hf x hx y hy).symm
 
 /-- The number of binary digits, with one digit reserved for zero. -/
 def bits (n : ℕ) : ℕ := Nat.log 2 n + 1

@@ -1,11 +1,71 @@
-# Edit distance and resilience for vertex reconstruction
+# Multiplicity, edit distance and resilience for vertex reconstruction
 
 The Kelly–Ulam conjecture asks whether every finite simple graph on at least
 three vertices is determined up to isomorphism by its ordinary vertex deck.
 [Deck.lean](Deck.lean) uses a bijection of the deletions and an arbitrary
 isomorphism for each matched pair of cards. The cards carry no vertex labels
-or distinguished subsets. All theorems below concern this deck.
+or distinguished subsets.
 The unrestricted conjecture remains open.
+
+## How many graphs can fit a deck?
+
+For any fixed ordinary deck on $n\ge3$ vertices, let $M$ be the number of
+isomorphism classes of graphs that realize it. The conjecture asks for
+$M\le1$. In [Multiplicity.lean](Multiplicity.lean),
+`reconstruction_multiplicity` and `reconstruction_quadratic` give
+
+$$
+M^{n-2}\le(n!)^2, \qquad M\le n^2\quad(n\ge5).
+$$
+
+The result applies to every deck, including any exceptional decks in the
+resilience estimates below. [Wang, Theorem 19.6 and Table 1](https://zenodo.org/records/21297717/files/tlqp2.pdf#page=56)
+studies the same number. The closed-form worst-case estimates in that
+table grow exponentially. The smaller estimates in later sections require
+extra certificates.
+
+The bound survives a constant fraction of corrupted or missing cards.
+Take **any** multiset of $n$ graphs on $n-1$ vertices. Count pairwise
+nonisomorphic graphs whose decks each agree with at least $t\ge3$ of
+these reports, counting multiplicity. [Reports.lean](Reports.lean) allows
+the matched occurrences and all isomorphisms to vary with the candidate.
+Then `reconstruction_list_bound` gives
+
+$$
+M^{t-2} t^t \le (n!)^2 n^t .
+$$
+
+Indeed missing slots can be filled arbitrarily. For $t\ge\alpha n$ with
+$\alpha>0$ fixed this is $M=O_\alpha(n^{2/\alpha})$, by taking logs and
+using $n!\le n^n$. This asymptotic interpretation follows from the
+finite bound formalized in Lean. Uniqueness can fail for every fixed
+$\alpha<1$, even with a genuine deck as the report, by
+[Ivanov, Corollary 3.4](https://arxiv.org/abs/2608.11930).
+
+### Proof of the list bound
+
+* Take one sample for each pair of a candidate and a permutation of the
+  vertices. The $N=M n!$ samples may repeat the same labelled graph.
+  [Projection.lean](Projection.lean) proves a form of
+  [Shearer's entropy inequality](https://doi.org/10.1016/0097-3165(86)90019-1).
+  At each deletion position let $m$ count samples giving the observed
+  labelled card and $d$ count samples giving the full labelled graph.
+  Each entry of the adjacency matrix is lost at most twice. Summed over
+  samples and positions, $\log(m/d)$ is therefore at most $2N\log N$.
+* For a sample from candidate $i$, let $s_i$ count samples of that
+  candidate giving the same labelled card at that position. The full
+  labelled graph determines $i$, so $d\le s_i$. At each fixed position
+  and for each candidate, matched labellings inject into labellings
+  of the report. Sending the missing vertex to its matched slot extends
+  the card isomorphism to a permutation. The slot determines which
+  deletion was used, so one can invert this map. All candidates using a
+  given report labelling see the same labelled card.
+* Thus the shares $s_i/m$ sum to at most one per position and report
+  labelling, at most $n\,n!$ in total over $tN$ matches.
+  [Posterior.lean](Posterior.lean) applies $\log x\le x-1$ with
+  $x=(Mt/n)d/m$ for $M>0$. This lower-bounds the information loss on
+  the matches by $tN\log(Mt/n)$. Every other loss is nonnegative.
+  Comparison with the first bound gives the result.
 
 ## Random perturbation of an arbitrary graph
 
