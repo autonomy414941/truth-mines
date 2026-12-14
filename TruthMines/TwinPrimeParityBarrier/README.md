@@ -4,46 +4,42 @@
 
 This directory serves as the dedicated flagship campaign workspace targeting the **Twin Prime Conjecture** ($H_1 = 2$), the **Dickson–Hardy–Littlewood Prime $k$-Tuples Conjecture** ($\mathrm{DHL}[k, j]$), and **parity-barrier-breaking mechanisms** for unconditional prime-gap bounds surpassing both the classical Polymath8b benchmark ($H_1 \le 246$) and the December 2026 nonnegative-sieve preprint frontier ($H_1 \le 176$, `arXiv:2612.03693`; $H_1 \le 168$, `hexagon:2612.01611v1`).
 
-All definitions and theorems in this directory are verified in Lean 4 with zero `sorry`, zero `native_decide`, and only the standard axioms (`propext`, `Classical.choice`, `Quot.sound`). Nothing proved in the initial foundation claims to have already broken the parity barrier or resolved the Twin Prime Conjecture; rather, these four modules formalize the exact target statements, narrowest admissible tuple transfers below $168$, and the algebraic/analytic critical-collar decomposition isolating the factor-of-2 parity equilibrium.
+All six Lean 4 modules in this directory compile with zero `sorry`, zero `native_decide`, zero warnings, and only standard axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Module Architecture & Proved Theorems
 
 1. **`Defs.lean` — Canonical Prime-Gap, Twin-Prime, and $\mathrm{DHL}[k, j]$ Equivalences**
-   - Defines `nthPrime`, `primeGap`, `BoundedPrimeGapAtMost m B` ($H_m \le B$), `TwinPrimeConjecture`, `IsAdmissibleTuple`, and `DHL k j`.
-   - **`boundedPrimeGapAtMost_one_two_iff_twinPrimeConjecture`**: Proves the exact equivalence $H_1 \le 2 \iff \mathrm{TwinPrimeConjecture}$.
-   - **`boundedPrimeGapAtMost_of_dhl`**: Proves the general pigeonhole transfer $\mathrm{DHL}[k, m + 1] \implies H_m \le B$ for any admissible $k$-tuple of diameter $\le B$.
-   - Certifies kernel-checked narrowest admissible tuples at $k = 2$ (`twinTuple`, diameter $2$), $k = 3$ (`tripleTuple`, diameter $6$), $k = 36$ (`narrowTuple36`, diameter $162 \implies$ `boundedPrimeGapAtMost_162_of_dhl36`), and $k = 35$ (`narrowTuple35`, diameter $158 \implies$ `boundedPrimeGapAtMost_158_of_dhl35`).
+   - Defines `nthPrime`, `primeGap`, `BoundedPrimeGapAtMost m B` ($H_m \le B$), `TwinPrimeConjecture` (definitionally identical to `TruthMines.TwinPrimeActiveTubeBounds.TwinPrimeConjecture`), `IsAdmissibleTuple`, and `DHL k j`.
+   - **`boundedPrimeGapAtMost_one_two_iff_twinPrimeConjecture`**: Proves $H_1 \le 2 \iff \mathrm{TwinPrimeConjecture}$.
+   - **`boundedPrimeGapAtMost_of_dhl`**: Proves $\mathrm{DHL}[k, m + 1] \implies H_m \le B$ for admissible $k$-tuples of diameter $\le B$.
+   - Verifies admissibility in the Lean kernel for explicit tuples matching OEIS A008407 narrowest diameters at $k = 2$ (`twinTuple`, diameter $2$), $k = 3$ (`tripleTuple`, diameter $6$), $k = 36$ (`narrowTuple36`, diameter $162 \implies$ `boundedPrimeGapAtMost_162_of_dhl36`), and $k = 35$ (`narrowTuple35`, diameter $158 \implies$ `boundedPrimeGapAtMost_158_of_dhl35`).
 
 2. **`LiouvilleParityBridge.lean` — One-Third Roughness Liouville Identities & Signed Bilinear Escape**
-   - **`pow_bigOmega_le_of_isRough` & `natPrime_of_isRough_lt_sq`**: Exact prime-multiplicity bounds $z^{\Omega(m)} \le m$ on $z$-rough integers and automatic primality below $z^2$.
-   - **`two_mul_primeIndicator_eq_one_sub_liouville`**: On $z$-rough integers $m \in [2, z^3)$, proves $2\,\mathbf{1}_{\mathbb{P}}(m) = 1 - \lambda(m)$ with zero higher-multiplicity remainder.
-   - **`gpy_sum_eq_liouville_sum_on_cubeRough`**: On simultaneously $z$-rough translates $n + h < z^3$ ($h \in H$), proves
-     $$2\left(\sum_{h \in H} \mathbf{1}_{\mathbb{P}}(n + h) - 1\right) = (|H| - 2) - \sum_{h \in H} \lambda(n + h),$$
-     exhibiting why the constant main term $|H| - 2$ vanishes identically at $k = 2$ (twin primes) while becoming strictly positive for $k \ge 3$.
-   - **`four_mul_primeIndicator_pair_eq_liouville_correlation`**: Exact 2-point Liouville expansion $4\,\mathbf{1}_{\mathbb{P}}(n + h_1)\mathbf{1}_{\mathbb{P}}(n + h_2) = (1 - \lambda(n + h_1))(1 - \lambda(n + h_2))$ on $1/3$-rough pairs.
-   - **`exists_prime_pair_of_signed_vonMangoldt`**: Proves that for **any arbitrary signed real weight** $\nu : \mathbb{N} \to \mathbb{R}$ (requiring no pointwise nonnegativity $\nu(n) \ge 0$), if $|\sum_{n \in S} \nu(n)\Lambda(n + h_1)\Lambda(n + h_2)|$ strictly exceeds the sparse proper-prime-power collision sum on $S$, then $S$ contains a genuine prime pair $(n + h_1, n + h_2)$.
+   - **`pow_bigOmega_le_of_isRough` & `natPrime_of_isRough_lt_sq`**: Exact multiplicity bound $z^{\Omega(m)} \le m$ on $z$-rough integers and automatic primality below $z^2$.
+   - **`two_mul_primeIndicator_eq_one_sub_liouville` & `gpy_sum_eq_liouville_sum_on_cubeRough`**: Exact identity $2\,\mathbf{1}_{\mathbb{P}}(m) = 1 - \lambda(m)$ on $z$-rough $m \in [2, z^3)$ and $k$-tuple linear GPY identity $2(\sum_{h \in H} \mathbf{1}_{\mathbb{P}}(n + h) - 1) = (|H| - 2) - \sum_{h \in H} \lambda(n + h)$.
+   - **`four_mul_primeIndicator_pair_eq_liouville_correlation` & `exists_prime_pair_of_signed_vonMangoldt`**: Exact 2-point Liouville expansion and general signed-weight von Mangoldt prime-pair existence principle.
 
-3. **`BuchstabCollarIdentity.lean` — Type-I Obstruction, Critical Semiprime Collar & Parity Equilibrium**
-   - **`shortDivisorSum_eq_at_one_of_isRough`**: Every linear divisor sum $\sum_{d \mid m, d \le D} w(d)$ supported on moduli $d \le D$ equals $w(1)$ on all $(D + 1)$-rough integers $m \ge 1$, proving algebraically that pure Type-I short-modulus data cannot separate $(D + 1)$-rough primes from $(D + 1)$-rough semiprimes.
-   - **`prime_of_mem_mediumDivisors_of_lt_sq` & `cofactor_prime_above_switch`**: Primality of medium divisors $d \in [z, D]$ below $z^2$ and exact semiprime cofactor primality $m / d \in \mathbb{P}$ above the Buchstab switch $m < d z^2$.
-   - **`primeIndicator_add_criticalCollar_eq_one_of_isRough` & `primeIndicator_ge_one_sub_medium_sub_criticalCollar`**: Defines the exact $(D + 1)$-rough semiprime collar `InCriticalCollar D m` ($m = q k$ with primes $D < q \le k$), proves $\mathbf{1}_{\mathbb{P}}(m) + \mathbf{1}_{\mathrm{Collar}(D)}(m) = 1$ on $(D + 1)$-rough $m \in [2, (D + 1)^3)$, and deduces the universal $z$-rough lower bound
-     $$\mathbf{1}_{\mathbb{P}}(m) \ge 1 - |\{d \mid m : z \le d \le D\}| - \mathbf{1}_{\mathrm{Collar}(D)}(m)$$
-     together with its shifted-prime sum **`shiftedPrimeCount_ge_sifted_sub_medium_sub_collar`**.
-   - **`hasDerivAt_collarAntideriv` & `collarAntideriv_half_sub_eq`**: Proves $\frac{d}{dt}[2(\log t - \log(1 - t))] = \frac{2}{t(1 - t)}$ on $(0, 1)$ and evaluates its net variation on $[\alpha, 1/2]$ as $2\log(1/\alpha - 1)$, showing that a factor-of-2 linear-sieve upper bound on $\mathrm{Collar}(D)$ cancels the sifted main-term surplus identically to zero for every $\alpha \in (0, 1/2]$.
+3. **`SignedPrimePowerBounds.lean` — Quantitative $\ell^\infty$ Proper-Prime-Power Collision Bounds**
+   - **`properPrimePowersUpTo_card_le`**: Proves $|\{m \in [1, M] : \mathrm{IsPrimePow}\ m \land \neg\mathrm{Prime}\ m\}| \le \lfloor\sqrt{M}\rfloor \cdot \lfloor\log_2 M\rfloor$.
+   - **`nonPrimePairCollisionSum_le` & `exists_prime_pair_of_linfty_signed_vonMangoldt`**: Proves unconditionally that for **every** $\ell^\infty$-bounded signed weight $|\nu(n)| \le B$ on $S \subseteq [0, N]$ ($M = N + \max(h_1, h_2) \ge 1$), the non-prime-pair collision sum is at most $2 B \lfloor\sqrt{M}\rfloor \lfloor\log_2 M\rfloor (\log M)^2$; hence any signed correlation exceeding this $O(B \sqrt{N} (\log N)^3)$ threshold forces a genuine prime pair $(n + h_1, n + h_2)$.
 
-4. **`SelbergCollarBridge.lean` — Unconditional Selberg $\Lambda^2$ Bounds on Critical-Collar Slices**
-   - Connects `InCriticalCollar D (p + 2)` directly to `TruthMines.Core.NumberTheory.Sieve.twoLinearFormsPrimeCount_le`.
-   - **`collarTwinSliceFinset_card_le_selberg`**: Unconditionally bounds each odd-prime critical-collar slice $p + 2 = q k$ ($q \ge 3$ prime, $k \le y$) with explicit singular factor $(2q / (q - 1))^2$.
-   - **`twinCriticalCollarFinset_card_le_sum_slices` & `twinCriticalCollarFinset_card_le_sum_selberg`**: Decomposes the entire twin-prime critical collar $\{p \le N : p \in \mathbb{P},\, p + 2 \in \mathrm{Collar}(D)\}$ across primes $q \in (D, \sqrt{N + 2}]$ and establishes its global unconditional Selberg $\Lambda^2$ upper bound.
+4. **`BuchstabCollarIdentity.lean` — Type-I Obstruction, Critical Semiprime Collar & Parity Equilibrium**
+   - **`shortDivisorSum_eq_at_one_of_isRough`**: Every Type-I divisor sum supported on $d \le D$ equals $w(1)$ on $(D + 1)$-rough integers.
+   - **`prime_of_mem_mediumDivisors_of_lt_sq`, `cofactor_prime_above_switch`, & `primeIndicator_add_criticalCollar_eq_one_of_isRough`**: Exact $(D + 1)$-rough semiprime collar partition $\mathbf{1}_{\mathbb{P}}(m) + \mathbf{1}_{\mathrm{Collar}(D)}(m) = 1$ on $[2, (D + 1)^3)$ and Buchstab cofactor primality above $m < d z^2$.
+   - **`hasDerivAt_collarAntideriv` & `collarAntideriv_half_sub_eq`**: Proves $\frac{d}{dt}[2(\log t - \log(1 - t))] = \frac{2}{t(1 - t)}$ and evaluates its variation on $[\alpha, 1/2]$ as $2\log(1/\alpha - 1)$.
 
-## Prior Art & Campaign Roadmap
+5. **`SelbergCollarBridge.lean` — Duplicate-Free Ordered Semiprime Slices & Shifted Selberg Bounds**
+   - **`eq_and_eq_of_ordered_prime_mul_eq` & `twinCriticalCollarFinset_card_eq_sum_orderedSlices`**: Enforces canonical ordering $q \le k$ in `orderedCollarTwinSliceFinset q y` and proves the **exact duplicate-free equality** $|\texttt{twinCriticalCollarFinset}\ D\ N| = \sum_{q \in \texttt{collarPrimeRange}\ D\ N} |\texttt{orderedCollarTwinSliceFinset}\ q\ \lfloor(N + 2)/q\rfloor|$.
+   - **`orderedCollarTwinSliceFinset_card_le_shiftedOneFormSelberg` & `orderedCollarTwinSliceFinset_card_le_shiftedTwoFormSelberg`**: Shifts $m = k + 1 - q \in [1, \lfloor y \rfloor_+ + 1 - q]$ to preserve the $q \le k$ cutoff (`⌊y⌋₊ + 1 - q` numerator) under both 1-form Brun–Titchmarsh (`linearFormsPrimeCount_one_le_of_cutoff`) and 2-form (`twoLinearFormsPrimeCount_le`, determinant $-2$) Selberg sieves, isolating the exact logarithmic and primality losses.
 
-- **Prior Art Context (through December 2026)**:
-  - Polymath8b (*Res. Math. Sci.* **1**:12, 2014): $H_1 \le 246$ ($k = 50$) unconditionally; $H_1 \le 6$ ($k = 3$) under GEH; Selberg parity construction showing nonnegative-weight linear/multidimensional sieves cannot reach $k = 2$.
-  - 2026 smooth-dispersion refinements inside the nonnegative Maynard–Tao / Stadlmann framework: Stadlmann (`arXiv:2608.31126`, $H_1 \le 240$, $k = 49$), OpenAI ($H_1 \le 186$, $k = 40$), Sharifi ($H_1 \le 182$, $k = 39$), and Song & Yue (`arXiv:2612.03693`, $H_1 \le 176$, $k = 38$; `hexagon:2612.01611v1`, $H_1 \le 168$, $k = 37$). None crosses the parity barrier, and none is unconditionally formalized end-to-end in Lean without unproved analytic/dispersion hypotheses.
-  - `TruthMines/TwinPrimeActiveTubeBounds` (PR #418): Negative result proving active-tube obstruction for shift-invariant Fourier-projected circle-method minor arcs.
-  - `TruthMines/Core/NumberTheory/ExtendedRiemannHypothesis`: Unconditional proof of Dedekind-zeta ERH (`ERH.extended_riemann_hypothesis`, December 2026), yielding $q^{1/2}(\log qX)^2$ character-sum bounds in individual moduli (still encountering the $q \ge X^{1/2}$ summation barrier when summed naively with triangle inequality, making sign cancellation across moduli `q ∈ collarPrimeRange D N` essential).
+6. **`CriticalCollarParityElimination.lean` — Exact 3-Way Partition & Sub-Factor-of-2 Parity Elimination**
+   - **`siftedTwinCandidates_card_eq_twins_add_medium_add_orderedCollar`**: Proves the exact 3-way disjoint cardinality identity on $(D, N]$ ($2 \le z \le D$, $N + 2 < (D + 1)^3$) decomposing $z$-rough shifted primes into twin primes, medium smallest-prime-factor slices $q \in [z, D]$, and ordered critical-collar semiprime slices $D < q \le k$.
+   - **`exists_twinPrime_inWindow_of_subFactorTwo_collar`, `twinPrimeConjecture_of_subFactorTwo_collar`, & `boundedPrimeGapAtMost_one_two_of_subFactorTwo_collar`**: Connects `collarAntideriv_half_sub_eq` directly to the exact 3-way discrete partition, proving that any sub-factor-of-2 bound $(2 - \eta)\log(1/\alpha - 1) W + E_{\text{collar}}$ ($\eta > 0$) on the ordered critical-collar sum relative to the Jurkat–Richert net sifted density forces genuine twin primes in $(D, N]$ and implies `TwinPrimeConjecture` ($H_1 = 2$).
 
-- **Next Campaign Milestones**:
-  1. **Shifted Bilinear Collar Cancellation Beyond Factor-of-2**: Analyze signed / Kloosterman / spectral cancellation across the prime–semiprime collar sum $\sum_{D < q \le \sqrt{N+2}} |\{p \le N : p + 2 = q k\}|$ and signed bilinear correlations $\sum_n \nu(n)\Lambda(n)\Lambda(n + 2)$ via `exists_prime_pair_of_signed_vonMangoldt`, testing whether sub-factor-of-2 upper bounds ($2 - \eta$, $\eta > 0$) or signed Type-I/II weights escape the parity equilibrium `collarAntideriv_half_sub_eq`.
-  2. **Unconditional World-Record Prime-Gap Pipeline**: In parallel, evaluate whether combining Dedekind/Dirichlet ERH spectral control with smooth-factor dispersion extends effective level of distribution beyond $\theta + 2\varpi$ thresholds needed for $k \le 36$ (`narrowTuple36`, $H_1 \le 162$; `narrowTuple35`, $H_1 \le 158$; and downward toward $k = 2$).
+## Prior Art & Next Analytical Milestones
+
+- **Prior Art Context**:
+  - Chen (1973), *Sci. Sinica* **16**:157–176 (switching method for $p + 2 \in P_2$); Iwaniec & Kowalski (2004), *Analytic Number Theory*, Ch. 11–12 (linear sieve parity barrier & factor-of-2 equilibrium); Pascadi (`arXiv:2505.00653`, exponent $5/8 - \varepsilon$ for primes and smooth numbers).
+  - Polymath8b (*Res. Math. Sci.* **1**:12, 2014, $H_1 \le 246$); Stadlmann (`arXiv:2608.31126`, $H_1 \le 240$); Song & Yue (`arXiv:2612.03693`, $H_1 \le 176$; `hexagon:2612.01611v1`, $H_1 \le 168$).
+- **Next Analytical Targets**:
+  - Bilinear Type-II / Chen-switching cancellation across the ordered collar $\sum_{D < q \le \sqrt{N+2}} |\texttt{orderedCollarTwinSliceFinset}\ q\ \lfloor(N + 2)/q\rfloor|$ and signed bilinear correlations via `exists_prime_pair_of_linfty_signed_vonMangoldt`, plus unconditional $\mathrm{DHL}[36, 2] \implies H_1 \le 162$ / $\mathrm{DHL}[35, 2] \implies H_1 \le 158$ dispersion leveraging `TruthMines/Core/NumberTheory/ExtendedRiemannHypothesis`.

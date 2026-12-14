@@ -11,10 +11,11 @@ public import Mathlib.Order.Filter.AtTopBot.Basic
 # Canonical Prime-Gap, Twin-Prime, and Prime $k$-Tuple Definitions
 
 Standard-model definitions and exact transfer equivalences for the Twin Prime Conjecture
-($H_1 = 2$), the bounded prime-gap hierarchy $H_m = \liminf_{n \to \infty} (p_{n+m} - p_n)$,
-and the Dickson–Hardy–Littlewood conjecture $\mathrm{DHL}[k, j]$, together with certified
-narrowest admissible $k$-tuples at the landmark thresholds $k \in \{2, 3, 35, 36\}$
-(diameters $2, 6, 158, 162$, strictly below the December 2026 claim $D(37) = 168$).
+($H_1 = 2$, matching `TruthMines.TwinPrimeActiveTubeBounds.TwinPrimeConjecture` definitionally),
+the bounded prime-gap hierarchy $H_m = \liminf_{n \to \infty} (p_{n+m} - p_n)$, and the
+Dickson–Hardy–Littlewood conjecture $\mathrm{DHL}[k, j]$, together with kernel-verified
+admissible $k$-tuples at $k \in \{2, 3, 35, 36\}$ of diameters $2, 6, 158, 162$ (matching the
+OEIS A008407 narrowest diameters below $D(37) = 168$).
 -/
 
 @[expose] public section
@@ -35,7 +36,8 @@ noncomputable def primeGap (m n : ℕ) : ℕ :=
 def BoundedPrimeGapAtMost (m B : ℕ) : Prop :=
   ∃ᶠ n in atTop, primeGap m n ≤ B
 
-/-- The **Twin Prime Conjecture**: arbitrarily large primes `p` have `p + 2` also prime. -/
+/-- The **Twin Prime Conjecture**: arbitrarily large primes `p` have `p + 2` also prime
+(definitionally identical to `TruthMines.TwinPrimeActiveTubeBounds.TwinPrimeConjecture`). -/
 def TwinPrimeConjecture : Prop :=
   ∀ N : ℕ, ∃ p ≥ N, Nat.Prime p ∧ Nat.Prime (p + 2)
 
@@ -158,7 +160,6 @@ theorem boundedPrimeGapAtMost_of_dhl {k m B h₀ : ℕ}
   have hn0_lt : n0 < idx := by
     rw [← nthPrime_strictMono.lt_iff_lt, hidx_eq]
     omega
-  -- Inject `P` into `Finset.Icc idx (Nat.count Nat.Prime q_max)` via `Nat.count Nat.Prime`
   have hinj : Set.InjOn (Nat.count Nat.Prime) (P : Set ℕ) := by
     intro a ha b hb hab
     have ha_p := hP_prime a ha
@@ -216,7 +217,8 @@ theorem isAdmissibleTuple_tripleTuple : IsAdmissibleTuple tripleTuple := by
   apply isAdmissibleTuple_of_le_card
   decide
 
-/-- Narrowest admissible `36`-tuple of diameter `162` (strictly below `D(37) = 168`). -/
+/-- Explicit admissible `36`-tuple of diameter `162` (matching OEIS A008407 `D(36) = 162`,
+strictly below `D(37) = 168`). -/
 def narrowTuple36 : Finset ℕ :=
   {0, 2, 6, 8, 12, 18, 20, 26, 30, 32, 36, 42, 48, 50, 56, 62, 68, 72,
    78, 86, 90, 96, 98, 102, 110, 116, 120, 128, 132, 138, 140, 146, 152, 156, 158, 162}
@@ -227,7 +229,7 @@ theorem isAdmissibleTuple_narrowTuple36 : IsAdmissibleTuple narrowTuple36 := by
   apply isAdmissibleTuple_of_le_card
   decide
 
-/-- Narrowest admissible `35`-tuple of diameter `158`. -/
+/-- Explicit admissible `35`-tuple of diameter `158` (matching OEIS A008407 `D(35) = 158`). -/
 def narrowTuple35 : Finset ℕ :=
   {0, 2, 6, 12, 18, 20, 26, 30, 38, 42, 48, 56, 60, 62, 68, 72, 80, 86,
    90, 96, 102, 108, 110, 116, 122, 126, 128, 132, 138, 140, 146, 150, 152, 156, 158}

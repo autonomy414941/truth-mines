@@ -4,25 +4,28 @@ public import TruthMines.TwinPrimeParityBarrier.BuchstabCollarIdentity
 public import TruthMines.Core.NumberTheory.Sieve.SelbergLinearForms
 
 /-!
-# Unconditional Selberg $\Lambda^2$ Bounds on Twin-Prime Critical-Collar Slices
+# Exact Ordered Semiprime Collar Decomposition and Shifted Selberg $\Lambda^2$ Bounds
 
-This module connects the exact `(D + 1)`-rough prime–semiprime critical collar
-`InCriticalCollar D (p + 2)` from `BuchstabCollarIdentity.lean` to the unconditional
-two-linear-form Selberg $\Lambda^2$ upper-bound sieve
-`TruthMines.Core.NumberTheory.Sieve.twoLinearFormsPrimeCount_le`:
+This module connects the `(D + 1)`-rough prime–semiprime critical collar `InCriticalCollar D (p + 2)`
+from `BuchstabCollarIdentity.lean` to both the single-form and two-form unconditional Selberg
+$\Lambda^2$ upper-bound sieves in `TruthMines.Core.NumberTheory.Sieve.SelbergLinearForms`:
 
-1. **`collarTwinSliceFinset_card_le_selberg`**:
-   For every odd prime `q ≥ 3`, sifting level `z₀ ≥ 1`, and cutoff `y ≥ 0`, the number of
-   prime cofactors `k ∈ [1, ⌊y⌋₊]` such that `p = q * k - 2` is also prime (`p + 2 = q * k`)
-   is bounded unconditionally by
-   $$\left(\frac{2q}{q - 1}\right)^2 \frac{y}{(\log(\lfloor\sqrt{z_0}\rfloor_+ + 1))^2}
-     + 2 z_0 + z_0^2 (1 + \log z_0)^4.$$
+1. **Exact Disjoint Ordered Slice Identity (`twinCriticalCollarFinset_card_eq_sum_orderedSlices`)**:
+   Enforcing the canonical ordering `q ≤ k` in `orderedCollarTwinSliceFinset q y` and proving unique
+   prime factorization of ordered semiprimes (`eq_and_eq_of_ordered_prime_mul_eq`) yields the
+   **exact duplicate-free equality** (for `D ≥ 2`):
+   $$|\texttt{twinCriticalCollarFinset } D\ N|
+     = \sum_{q \in \texttt{collarPrimeRange } D\ N}
+         \left|\texttt{orderedCollarTwinSliceFinset } q\ \left\lfloor\frac{N + 2}{q}\right\rfloor\right|.$$
 
-2. **`twinCriticalCollarFinset_card_le_sum_slices` & `twinCriticalCollarFinset_card_le_sum_selberg`**:
-   Decomposes the entire twin-prime critical collar
-   `{p ∈ [1, N] : p ∈ ℙ ∧ p + 2 ∈ Collar(D)}` (`D ≥ 2`) across prime slices
-   `D < q ≤ √(N + 2)` and bounds the total collar size unconditionally by summing the
-   two-linear-form Selberg upper bounds over `q ∈ collarPrimeRange D N`.
+2. **Shifted 1-Form and 2-Form Selberg Upper Bounds Isolating Sieve Losses**:
+   Shifting `k = m + (q - 1)` (`1 ≤ m ≤ ⌊y⌋₊ + 1 - q`) preserves the `q ≤ k` cutoff and yields:
+   - `orderedCollarTwinSliceFinset_card_le_shiftedOneFormSelberg`: single-form Brun–Titchmarsh
+     bound `(q / (q - 1)) * ((⌊y⌋₊ + 1 - q) / log(z₀ + 1)) + z₀ + z₀^2` (full `log z₀` denominator,
+     foregoing primality of `k`), and
+   - `orderedCollarTwinSliceFinset_card_le_shiftedTwoFormSelberg` &
+     `twinCriticalCollarFinset_card_le_sum_shiftedSelberg`: simultaneous two-form Selberg bound with
+     truncated numerator `⌊y⌋₊ + 1 - q` and local factor `(2 q / (q - 1))^2`.
 -/
 
 @[expose] public section
@@ -32,11 +35,16 @@ namespace TruthMines.TwinPrimeParityBarrier
 open scoped BigOperators
 open TruthMines.Core.NumberTheory.Sieve
 
-/-- Cofactors `k ∈ [1, ⌊y⌋₊]` on the `q`-slice of the twin-prime critical collar:
-both `k` and `p = q * k - 2` are prime (`p + 2 = q * k`). -/
+/-- Unordered cofactors `k ∈ [1, ⌊y⌋₊]` where both `k` and `q * k - 2` are prime. -/
 noncomputable def collarTwinSliceFinset (q : ℕ) (y : ℝ) : Finset ℕ := by
   classical
   exact (Finset.Icc 1 ⌊y⌋₊).filter (fun k => Nat.Prime k ∧ Nat.Prime (q * k - 2))
+
+/-- Canonical **ordered** cofactors `k ∈ [q, ⌊y⌋₊]` (`q ≤ k`) on the `q`-slice of the twin-prime
+critical collar: both `k` and `p = q * k - 2` are prime (`p + 2 = q * k` with `minFac = q`). -/
+noncomputable def orderedCollarTwinSliceFinset (q : ℕ) (y : ℝ) : Finset ℕ := by
+  classical
+  exact (Finset.Icc q ⌊y⌋₊).filter (fun k => Nat.Prime k ∧ Nat.Prime (q * k - 2))
 
 /-- Active prime factors `q` indexing the twin-prime critical collar up to `N`:
 primes `q ∈ [D + 1, N + 2]` satisfying `q^2 ≤ N + 2`. -/
@@ -48,6 +56,113 @@ critical collar `InCriticalCollar D (p + 2)`. -/
 noncomputable def twinCriticalCollarFinset (D N : ℕ) : Finset ℕ := by
   classical
   exact (Finset.Icc 1 N).filter (fun p => Nat.Prime p ∧ InCriticalCollar D (p + 2))
+
+/-- Unique prime factorization of ordered semiprimes: if `q₁ * k₁ = q₂ * k₂` with primes
+`q₁ ≤ k₁` and `q₂ ≤ k₂`, then `q₁ = q₂` and `k₁ = k₂`. -/
+theorem eq_and_eq_of_ordered_prime_mul_eq {q₁ k₁ q₂ k₂ : ℕ}
+    (hq₁ : Nat.Prime q₁) (hk₁ : Nat.Prime k₁)
+    (hq₂ : Nat.Prime q₂) (hk₂ : Nat.Prime k₂)
+    (h₁ : q₁ ≤ k₁) (h₂ : q₂ ≤ k₂) (heq : q₁ * k₁ = q₂ * k₂) :
+    q₁ = q₂ ∧ k₁ = k₂ := by
+  have hdvd1 : q₁ ∣ q₂ * k₂ := ⟨k₁, heq.symm⟩
+  have hcase1 : q₁ = q₂ ∨ q₁ = k₂ := by
+    rcases hq₁.dvd_mul.mp hdvd1 with hq | hk
+    · exact Or.inl ((hq₂.dvd_iff_eq hq₁.ne_one).mp hq).symm
+    · exact Or.inr ((hk₂.dvd_iff_eq hq₁.ne_one).mp hk).symm
+  have hdvd2' : q₂ ∣ q₁ * k₁ := ⟨k₂, heq⟩
+  have hcase2 : q₂ = q₁ ∨ q₂ = k₁ := by
+    rcases hq₂.dvd_mul.mp hdvd2' with hq | hk
+    · exact Or.inl ((hq₁.dvd_iff_eq hq₂.ne_one).mp hq).symm
+    · exact Or.inr ((hk₁.dvd_iff_eq hq₂.ne_one).mp hk).symm
+  have hq_eq : q₁ = q₂ := by
+    rcases hcase1 with h | h <;> rcases hcase2 with h' | h' <;> omega
+  subst hq_eq
+  exact ⟨rfl, Nat.mul_left_cancel hq₁.pos heq⟩
+
+/-- **Exact Duplicate-Free Critical-Collar Slice Identity**:
+For `D ≥ 2`, `twinCriticalCollarFinset D N` partitions bijectively across `q ∈ collarPrimeRange D N`
+into the ordered slices `orderedCollarTwinSliceFinset q ((N + 2) / q)`. -/
+theorem twinCriticalCollarFinset_card_eq_sum_orderedSlices {D : ℕ} (hD : 2 ≤ D) (N : ℕ) :
+    (twinCriticalCollarFinset D N).card =
+      ∑ q ∈ collarPrimeRange D N,
+        (orderedCollarTwinSliceFinset q (((N + 2) / q : ℕ) : ℝ)).card := by
+  classical
+  let sliceImg : ℕ → Finset ℕ := fun q =>
+    (orderedCollarTwinSliceFinset q (((N + 2) / q : ℕ) : ℝ)).image (fun k => q * k - 2)
+  have hext : twinCriticalCollarFinset D N = (collarPrimeRange D N).biUnion sliceImg := by
+    ext p
+    simp only [twinCriticalCollarFinset, Finset.mem_filter, Finset.mem_Icc, Finset.mem_biUnion,
+      sliceImg, Finset.mem_image]
+    constructor
+    · rintro ⟨⟨_, hpN⟩, hp_prime, ⟨q, k, hq, hk, hDq, hqk, hp2_eq⟩⟩
+      have hqk_le : q * k ≤ N + 2 := by omega
+      have hqq_le : q * q ≤ N + 2 := (Nat.mul_le_mul_left q hqk).trans hqk_le
+      have hq_le : q ≤ N + 2 := by
+        calc
+          q = q * 1 := (Nat.mul_one q).symm
+          _ ≤ q * k := Nat.mul_le_mul_left q hk.one_le
+          _ ≤ N + 2 := hqk_le
+      have hq_mem : q ∈ collarPrimeRange D N := by
+        simp only [collarPrimeRange, Finset.mem_filter, Finset.mem_Icc]
+        exact ⟨⟨by omega, hq_le⟩, hq, hqq_le⟩
+      refine ⟨q, hq_mem, k, ?_, by omega⟩
+      simp only [orderedCollarTwinSliceFinset, Finset.mem_filter, Finset.mem_Icc, Nat.floor_natCast]
+      have hk_le : k ≤ (N + 2) / q := by
+        have hdiv : (q * k) / q ≤ (N + 2) / q := Nat.div_le_div_right hqk_le
+        rwa [Nat.mul_div_right k hq.pos] at hdiv
+      have hsub_eq : q * k - 2 = p := by omega
+      exact ⟨⟨hqk, hk_le⟩, hk, hsub_eq.symm ▸ hp_prime⟩
+    · rintro ⟨q, hq_mem, k, hk_mem, rfl⟩
+      simp only [collarPrimeRange, Finset.mem_filter, Finset.mem_Icc] at hq_mem
+      rcases hq_mem with ⟨⟨hDq, _⟩, hq, _⟩
+      simp only [orderedCollarTwinSliceFinset, Finset.mem_filter, Finset.mem_Icc,
+        Nat.floor_natCast] at hk_mem
+      rcases hk_mem with ⟨⟨hqk, hk_le⟩, hk, hp_prime⟩
+      have h9 : 9 ≤ q * k := Nat.mul_le_mul (by omega : 3 ≤ q) (by omega : 3 ≤ k)
+      have hqk_le : q * k ≤ N + 2 := by rw [mul_comm]; exact Nat.mul_le_of_le_div q k (N + 2) hk_le
+      exact ⟨⟨by omega, by omega⟩, hp_prime, ⟨q, k, hq, hk, by omega, hqk, by omega⟩⟩
+  have hdisj : Set.PairwiseDisjoint (collarPrimeRange D N : Set ℕ) sliceImg := by
+    intro q₁ hq₁ q₂ hq₂ hne
+    refine Finset.disjoint_left.mpr fun p hp₁ hp₂ => ?_
+    simp only [sliceImg, Finset.mem_image, orderedCollarTwinSliceFinset, Finset.mem_filter,
+      Finset.mem_Icc, Nat.floor_natCast] at hp₁ hp₂
+    rcases hp₁ with ⟨k₁, ⟨⟨hqk₁, _⟩, hk₁, _⟩, rfl⟩
+    rcases hp₂ with ⟨k₂, ⟨⟨hqk₂, _⟩, hk₂, _⟩, heq_sub⟩
+    simp only [Finset.mem_coe, collarPrimeRange, Finset.mem_filter, Finset.mem_Icc] at hq₁ hq₂
+    rcases hq₁ with ⟨⟨hDq₁, _⟩, hq₁_p, _⟩
+    rcases hq₂ with ⟨⟨hDq₂, _⟩, hq₂_p, _⟩
+    have h9_1 : 9 ≤ q₁ * k₁ := Nat.mul_le_mul (by omega : 3 ≤ q₁) (by omega : 3 ≤ k₁)
+    have h9_2 : 9 ≤ q₂ * k₂ := Nat.mul_le_mul (by omega : 3 ≤ q₂) (by omega : 3 ≤ k₂)
+    have hmul_eq : q₁ * k₁ = q₂ * k₂ := by omega
+    exact hne (eq_and_eq_of_ordered_prime_mul_eq hq₁_p hk₁ hq₂_p hk₂ hqk₁ hqk₂ hmul_eq).1
+  rw [hext, Finset.card_biUnion hdisj]
+  refine Finset.sum_congr rfl fun q hq => ?_
+  simp only [collarPrimeRange, Finset.mem_filter, Finset.mem_Icc] at hq
+  rcases hq with ⟨⟨hDq, _⟩, hq_p, _⟩
+  refine Finset.card_image_of_injOn fun k₁ hk₁ k₂ hk₂ heq => ?_
+  simp only [Finset.mem_coe, orderedCollarTwinSliceFinset, Finset.mem_filter, Finset.mem_Icc,
+    Nat.floor_natCast] at hk₁ hk₂
+  have hqk1 : q ≤ k₁ := hk₁.1.1
+  have hqk2 : q ≤ k₂ := hk₂.1.1
+  have h9_1 : 9 ≤ q * k₁ := Nat.mul_le_mul (by omega : 3 ≤ q) (by omega : 3 ≤ k₁)
+  have h9_2 : 9 ≤ q * k₂ := Nat.mul_le_mul (by omega : 3 ≤ q) (by omega : 3 ≤ k₂)
+  exact Nat.mul_left_cancel hq_p.pos (by omega : q * k₁ = q * k₂)
+
+lemma orderedCollarTwinSliceFinset_subset_unordered (q : ℕ) (hq : 1 ≤ q) (y : ℝ) :
+    orderedCollarTwinSliceFinset q y ⊆ collarTwinSliceFinset q y := by
+  intro k hk
+  classical
+  simp only [orderedCollarTwinSliceFinset, collarTwinSliceFinset, Finset.mem_filter,
+    Finset.mem_Icc] at hk ⊢
+  exact ⟨⟨le_trans hq hk.1.1, hk.1.2⟩, hk.2⟩
+
+lemma totient_two_mul_odd_prime {q : ℕ} (hq : Nat.Prime q) (hq3 : 3 ≤ q) :
+    (2 * q).totient = q - 1 := by
+  have hcop : Nat.Coprime 2 q :=
+    (Nat.Prime.coprime_iff_not_dvd Nat.prime_two).mpr fun h2q => by
+      rcases hq.eq_one_or_self_of_dvd 2 h2q with h | h <;> omega
+  rw [Nat.totient_mul hcop, Nat.totient_prime Nat.prime_two, Nat.totient_prime hq]
+  omega
 
 lemma collarTwinSliceFinset_subset_linearForms {q : ℕ} (hq3 : 3 ≤ q) (y : ℝ) :
     collarTwinSliceFinset q y ⊆
@@ -70,18 +185,7 @@ lemma collarTwinSliceFinset_subset_linearForms {q : ℕ} (hq3 : 3 ≤ q) (y : �
     push_cast
     ring
 
-lemma totient_two_mul_odd_prime {q : ℕ} (hq : Nat.Prime q) (hq3 : 3 ≤ q) :
-    (2 * q).totient = q - 1 := by
-  have hcop : Nat.Coprime 2 q :=
-    (Nat.Prime.coprime_iff_not_dvd Nat.prime_two).mpr fun h2q => by
-      rcases hq.eq_one_or_self_of_dvd 2 h2q with h | h <;> omega
-  rw [Nat.totient_mul hcop, Nat.totient_prime Nat.prime_two, Nat.totient_prime hq]
-  omega
-
-/-- **Unconditional Selberg $\Lambda^2$ Upper Bound on Each Critical-Collar Slice**:
-For any odd prime `q ≥ 3`, real cutoff `y ≥ 0`, and sifting parameter `z₀ ≥ 1`, the `q`-slice
-of prime–semiprime twin candidates `p + 2 = q * k` (`k ≤ y`) satisfies the explicit Selberg
-$\Lambda^2$ upper bound with local singular factor `(2 q / (q - 1))^2`. -/
+/-- Unshifted Selberg $\Lambda^2$ upper bound on `collarTwinSliceFinset q y`. -/
 theorem collarTwinSliceFinset_card_le_selberg {q : ℕ} (hq : Nat.Prime q) (hq3 : 3 ≤ q)
     {y : ℝ} (hy : 0 ≤ y) {z₀ : ℕ} (hz₀ : 1 ≤ z₀) :
     ((collarTwinSliceFinset q y).card : ℝ) ≤
@@ -107,71 +211,151 @@ theorem collarTwinSliceFinset_card_le_selberg {q : ℕ} (hq : Nat.Prime q) (hq3 
   rw [hE] at hsel
   exact (Nat.cast_le.mpr hcard_le).trans hsel
 
-/-- **Critical-Collar Slice Decomposition**:
-Every twin-prime critical-collar element `p ∈ twinCriticalCollarFinset D N` lies in the image
-`k ↦ q * k - 2` of `collarTwinSliceFinset q ((N + 2) / q)` for some prime
-`q ∈ collarPrimeRange D N`. -/
-theorem twinCriticalCollarFinset_card_le_sum_slices (D N : ℕ) :
-    (twinCriticalCollarFinset D N).card ≤
-      ∑ q ∈ collarPrimeRange D N,
-        (collarTwinSliceFinset q (((N + 2) / q : ℕ) : ℝ)).card := by
+/-- **Shifted Single-Form Brun–Titchmarsh–Selberg Upper Bound on Ordered Collar Slices**:
+Shifting `m = k + 1 - q ∈ [1, ⌊y⌋₊ + 1 - q]` applies `linearFormsPrimeCount_one_le_of_cutoff`
+to `q * m + (q * (q - 1) - 2) = q * k - 2`, preserving the exact truncated interval length
+`⌊y⌋₊ + 1 - q` and full single-logarithm denominator `log(z₀ + 1)`. -/
+theorem orderedCollarTwinSliceFinset_card_le_shiftedOneFormSelberg
+    {q : ℕ} (hq : Nat.Prime q) (hq3 : 3 ≤ q) (y : ℝ) {z₀ : ℕ} (hz₀ : 1 ≤ z₀) :
+    ((orderedCollarTwinSliceFinset q y).card : ℝ) ≤
+      ((q : ℝ) / ((q : ℝ) - 1)) *
+        (((⌊y⌋₊ + 1 - q : ℕ) : ℝ) / Real.log ((z₀ : ℝ) + 1)) +
+        (z₀ : ℝ) + (z₀ : ℝ) ^ 2 := by
   classical
-  have hsub : twinCriticalCollarFinset D N ⊆
-      (collarPrimeRange D N).biUnion (fun q =>
-        (collarTwinSliceFinset q (((N + 2) / q : ℕ) : ℝ)).image (fun k => q * k - 2)) := by
-    intro p hp
-    simp only [twinCriticalCollarFinset, Finset.mem_filter, Finset.mem_Icc] at hp
-    rcases hp with ⟨⟨hp1, hpN⟩, hp_prime, ⟨q, k, hq, hk, hDq, hqk, hp2_eq⟩⟩
-    rw [Finset.mem_biUnion]
-    have hqk_le : q * k ≤ N + 2 := by omega
-    have hqq_le : q * q ≤ N + 2 := (Nat.mul_le_mul_left q hqk).trans hqk_le
-    have hq_le : q ≤ N + 2 := by
-      have hk1 : 1 ≤ k := hk.one_le
-      calc
-        q = q * 1 := (Nat.mul_one q).symm
-        _ ≤ q * k := Nat.mul_le_mul_left q hk1
-        _ ≤ N + 2 := hqk_le
-    have hq_mem : q ∈ collarPrimeRange D N := by
-      simp only [collarPrimeRange, Finset.mem_filter, Finset.mem_Icc]
-      exact ⟨⟨by omega, hq_le⟩, hq, hqq_le⟩
-    refine ⟨q, hq_mem, Finset.mem_image.mpr ⟨k, ?_, by omega⟩⟩
-    simp only [collarTwinSliceFinset, Finset.mem_filter, Finset.mem_Icc, Nat.floor_natCast]
-    have hk_le : k ≤ (N + 2) / q := by
-      have hdiv : (q * k) / q ≤ (N + 2) / q := Nat.div_le_div_right hqk_le
-      rwa [Nat.mul_div_right k hq.pos] at hdiv
-    have hsub_eq : q * k - 2 = p := by omega
-    exact ⟨⟨hk.one_le, hk_le⟩, hk, hsub_eq.symm ▸ hp_prime⟩
-  calc
-    (twinCriticalCollarFinset D N).card
-        ≤ ((collarPrimeRange D N).biUnion (fun q =>
-            (collarTwinSliceFinset q (((N + 2) / q : ℕ) : ℝ)).image (fun k => q * k - 2))).card :=
-      Finset.card_le_card hsub
-    _ ≤ ∑ q ∈ collarPrimeRange D N,
-          ((collarTwinSliceFinset q (((N + 2) / q : ℕ) : ℝ)).image (fun k => q * k - 2)).card :=
-      Finset.card_biUnion_le
-    _ ≤ ∑ q ∈ collarPrimeRange D N,
-          (collarTwinSliceFinset q (((N + 2) / q : ℕ) : ℝ)).card :=
-      Finset.sum_le_sum fun q _ => Finset.card_image_le
+  let Ys : ℕ := ⌊y⌋₊ + 1 - q
+  let b₁ : ℤ := ((q * (q - 1) - 2 : ℕ) : ℤ)
+  have hp0_ge2 : 2 ≤ q * (q - 1) := by
+    calc
+      2 ≤ 3 * 2 := by decide
+      _ ≤ q * (q - 1) := Nat.mul_le_mul hq3 (by omega)
+  have himg_sub : (orderedCollarTwinSliceFinset q y).image (fun k => k + 1 - q) ⊆
+      linearFormsPrimeFinset 1 (fun _ => (q : ℤ)) (fun _ => b₁) (Ys : ℝ) := by
+    intro m hm
+    rcases Finset.mem_image.mp hm with ⟨k, hk, rfl⟩
+    simp only [orderedCollarTwinSliceFinset, Finset.mem_filter, Finset.mem_Icc] at hk
+    rcases hk with ⟨⟨hqk, hky⟩, _, hp_prime⟩
+    rw [mem_linearFormsPrimeFinset_iff, Nat.floor_natCast]
+    refine ⟨⟨by omega, by dsimp [Ys]; omega⟩, fun _ => ⟨q * k - 2, hp_prime, ?_⟩⟩
+    have hnat_eq : q * (k + 1 - q) + (q * (q - 1) - 2) = q * k - 2 := by
+      have hk_eq : k = (k + 1 - q) + (q - 1) := by omega
+      have hmul : q * k = q * (k + 1 - q) + q * (q - 1) := by
+        conv_lhs => rw [hk_eq]
+        exact Nat.mul_add q (k + 1 - q) (q - 1)
+      omega
+    dsimp [b₁]
+    exact_mod_cast hnat_eq
+  have hinj : Set.InjOn (fun k : ℕ => k + 1 - q) (orderedCollarTwinSliceFinset q y : Set ℕ) := by
+    intro k₁ hk₁ k₂ hk₂ heq
+    simp only [Finset.mem_coe, orderedCollarTwinSliceFinset, Finset.mem_filter, Finset.mem_Icc]
+      at hk₁ hk₂
+    dsimp only at heq
+    have := hk₁.1.1
+    have := hk₂.1.1
+    omega
+  have hcard_le : (orderedCollarTwinSliceFinset q y).card ≤
+      linearFormsPrimeCount 1 (fun _ => (q : ℤ)) (fun _ => b₁) (Ys : ℝ) := by
+    rw [← Finset.card_image_of_injOn hinj]
+    exact Finset.card_le_card himg_sub
+  have hsel := linearFormsPrimeCount_one_le_of_cutoff (q := q) (by omega) b₁
+    (Nat.cast_nonneg Ys) hz₀
+  have htot : ((q.totient : ℕ) : ℝ) = (q : ℝ) - 1 := by
+    rw [Nat.totient_prime hq, Nat.cast_sub (by omega : 1 ≤ q), Nat.cast_one]
+  rw [htot] at hsel
+  exact (Nat.cast_le.mpr hcard_le).trans hsel
 
-/-- **Global Unconditional Selberg Upper Bound on the Twin-Prime Critical Collar**:
-For `D ≥ 2` and any slice-dependent sifting schedule `z₀ : ℕ → ℕ` with `1 ≤ z₀ q`, the total
-number of primes `p ≤ N` with `p + 2 ∈ Collar(D)` is bounded unconditionally by the sum over
-`q ∈ collarPrimeRange D N` of the two-linear-form Selberg $\Lambda^2$ bounds. -/
-theorem twinCriticalCollarFinset_card_le_sum_selberg {D : ℕ} (hD : 2 ≤ D) (N : ℕ)
+/-- **Shifted Two-Form Selberg $\Lambda^2$ Upper Bound on Ordered Collar Slices**:
+Applies `twoLinearFormsPrimeCount_le` to the shifted pair `L_0(m) = m + (q - 1) = k` and
+`L_1(m) = q m + (q(q - 1) - 2) = q k - 2` (`det = -2`, `E = 2 q`) on `[1, ⌊y⌋₊ + 1 - q]`. -/
+theorem orderedCollarTwinSliceFinset_card_le_shiftedTwoFormSelberg
+    {q : ℕ} (hq : Nat.Prime q) (hq3 : 3 ≤ q) (y : ℝ) {z₀ : ℕ} (hz₀ : 1 ≤ z₀) :
+    ((orderedCollarTwinSliceFinset q y).card : ℝ) ≤
+      (2 * (q : ℝ) / ((q : ℝ) - 1)) ^ 2 *
+        (((⌊y⌋₊ + 1 - q : ℕ) : ℝ) / (Real.log ((⌊Real.sqrt z₀⌋₊ : ℝ) + 1)) ^ 2) +
+        2 * (z₀ : ℝ) + (z₀ : ℝ) ^ 2 * (1 + Real.log (z₀ : ℝ)) ^ 4 := by
+  classical
+  let Ys : ℕ := ⌊y⌋₊ + 1 - q
+  let b₀ : ℤ := ((q - 1 : ℕ) : ℤ)
+  let b₁ : ℤ := ((q * (q - 1) - 2 : ℕ) : ℤ)
+  have hp0_ge2 : 2 ≤ q * (q - 1) := by
+    calc
+      2 ≤ 3 * 2 := by decide
+      _ ≤ q * (q - 1) := Nat.mul_le_mul hq3 (by omega)
+  have himg_sub : (orderedCollarTwinSliceFinset q y).image (fun k => k + 1 - q) ⊆
+      linearFormsPrimeFinset 2 ![1, (q : ℤ)] ![b₀, b₁] (Ys : ℝ) := by
+    intro m hm
+    rcases Finset.mem_image.mp hm with ⟨k, hk, rfl⟩
+    simp only [orderedCollarTwinSliceFinset, Finset.mem_filter, Finset.mem_Icc] at hk
+    rcases hk with ⟨⟨hqk, hky⟩, hk_prime, hp_prime⟩
+    rw [mem_linearFormsPrimeFinset_iff, Nat.floor_natCast]
+    refine ⟨⟨by omega, by dsimp [Ys]; omega⟩, fun i => ?_⟩
+    refine Fin.cases ?_ (fun j => Fin.cases ?_ (fun r => Fin.elim0 r) j) i
+    · refine ⟨k, hk_prime, ?_⟩
+      simp only [Matrix.cons_val_zero, one_mul]
+      dsimp [b₀]
+      have h0 : (k + 1 - q) + (q - 1) = k := by omega
+      exact_mod_cast h0
+    · refine ⟨q * k - 2, hp_prime, ?_⟩
+      simp only [Matrix.cons_val_succ, Matrix.cons_val_zero]
+      dsimp [b₁]
+      have hnat_eq : q * (k + 1 - q) + (q * (q - 1) - 2) = q * k - 2 := by
+        have hk_eq : k = (k + 1 - q) + (q - 1) := by omega
+        have hmul : q * k = q * (k + 1 - q) + q * (q - 1) := by
+          conv_lhs => rw [hk_eq]
+          exact Nat.mul_add q (k + 1 - q) (q - 1)
+        omega
+      exact_mod_cast hnat_eq
+  have hinj : Set.InjOn (fun k : ℕ => k + 1 - q) (orderedCollarTwinSliceFinset q y : Set ℕ) := by
+    intro k₁ hk₁ k₂ hk₂ heq
+    simp only [Finset.mem_coe, orderedCollarTwinSliceFinset, Finset.mem_filter, Finset.mem_Icc]
+      at hk₁ hk₂
+    dsimp only at heq
+    have := hk₁.1.1
+    have := hk₂.1.1
+    omega
+  have hcard_le : (orderedCollarTwinSliceFinset q y).card ≤
+      linearFormsPrimeCount 2 ![1, (q : ℤ)] ![b₀, b₁] (Ys : ℝ) := by
+    rw [← Finset.card_image_of_injOn hinj]
+    exact Finset.card_le_card himg_sub
+  have hdet : ((1 : ℤ) * b₁ - (q : ℤ) * b₀).natAbs ∣ 2 * q := by
+    have hdet_eq : (1 : ℤ) * b₁ - (q : ℤ) * b₀ = -2 := by
+      dsimp [b₀, b₁]
+      rw [Nat.cast_sub hp0_ge2, Nat.cast_mul, Nat.cast_sub (by omega : 1 ≤ q)]
+      push_cast
+      ring
+    rw [hdet_eq]
+    exact dvd_mul_right 2 q
+  have hsel := twoLinearFormsPrimeCount_le
+    (a₀ := 1) (b₀ := b₀) (a₁ := (q : ℤ)) (b₁ := b₁) (E := 2 * q)
+    (by decide) (by exact_mod_cast (by omega : q ≠ 0))
+    (by omega) (dvd_mul_right 2 q) (one_dvd (2 * q))
+    (by simp) hdet (Nat.cast_nonneg Ys) hz₀
+  have htot : (((2 * q).totient : ℕ) : ℝ) = (q : ℝ) - 1 := by
+    rw [totient_two_mul_odd_prime hq hq3, Nat.cast_sub (by omega : 1 ≤ q), Nat.cast_one]
+  have hE : ((2 * q : ℕ) : ℝ) / ((2 * q).totient : ℝ) = 2 * (q : ℝ) / ((q : ℝ) - 1) := by
+    rw [htot]
+    push_cast
+    ring
+  rw [hE] at hsel
+  exact (Nat.cast_le.mpr hcard_le).trans hsel
+
+/-- **Global Shifted Selberg Upper Bound on the Twin-Prime Critical Collar**:
+Combines the exact ordered slice identity `twinCriticalCollarFinset_card_eq_sum_orderedSlices`
+with `orderedCollarTwinSliceFinset_card_le_shiftedTwoFormSelberg`. -/
+theorem twinCriticalCollarFinset_card_le_sum_shiftedSelberg {D : ℕ} (hD : 2 ≤ D) (N : ℕ)
     (z₀ : ℕ → ℕ) (hz₀ : ∀ q ∈ collarPrimeRange D N, 1 ≤ z₀ q) :
     ((twinCriticalCollarFinset D N).card : ℝ) ≤
       ∑ q ∈ collarPrimeRange D N,
         ((2 * (q : ℝ) / ((q : ℝ) - 1)) ^ 2 *
-          ((((N + 2) / q : ℕ) : ℝ) / (Real.log ((⌊Real.sqrt (z₀ q)⌋₊ : ℝ) + 1)) ^ 2) +
+          ((((N + 2) / q + 1 - q : ℕ) : ℝ) /
+            (Real.log ((⌊Real.sqrt (z₀ q)⌋₊ : ℝ) + 1)) ^ 2) +
           2 * (z₀ q : ℝ) + (z₀ q : ℝ) ^ 2 * (1 + Real.log (z₀ q : ℝ)) ^ 4) := by
-  have hdecomp : ((twinCriticalCollarFinset D N).card : ℝ) ≤
-      ∑ q ∈ collarPrimeRange D N,
-        ((collarTwinSliceFinset q (((N + 2) / q : ℕ) : ℝ)).card : ℝ) := by
-    exact_mod_cast twinCriticalCollarFinset_card_le_sum_slices D N
-  refine hdecomp.trans (Finset.sum_le_sum fun q hq => ?_)
+  rw [twinCriticalCollarFinset_card_eq_sum_orderedSlices hD N, Nat.cast_sum]
+  refine Finset.sum_le_sum fun q hq => ?_
   have hq_mem := hq
   simp only [collarPrimeRange, Finset.mem_filter, Finset.mem_Icc] at hq_mem
   rcases hq_mem with ⟨⟨hDq, _⟩, hq_prime, _⟩
-  exact collarTwinSliceFinset_card_le_selberg hq_prime (by omega) (Nat.cast_nonneg _) (hz₀ q hq)
+  have h := orderedCollarTwinSliceFinset_card_le_shiftedTwoFormSelberg hq_prime (by omega)
+    (((N + 2) / q : ℕ) : ℝ) (hz₀ q hq)
+  simpa only [Nat.floor_natCast] using h
 
 end TruthMines.TwinPrimeParityBarrier
