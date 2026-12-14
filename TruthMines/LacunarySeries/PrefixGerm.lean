@@ -95,26 +95,45 @@ def pureRecord (G : Filter ℝ) (z : ℂ) (v : ℕ → ℕ) : Records G :=
     (pureRecord G z v).1 = gapValue z v := by
   simp [pureRecord,seriesRecord,record,alphabetValue,gapValue]
 
-theorem Balanced.records [Fintype ι] (hb : Balanced z u c)
+theorem BalancedTerms.records [Fintype ι] {b : ι → ℕ → PeriodComplex}
+    (hb : BalancedTerms u (fun i k => z ^ u i k * (b i k : ℂ) * (c i : ℂ)))
+    (hs : ∀ i, Summable (fun k => (b i k : ℂ) * z ^ u i k))
     (hu : ∀ i, Hadamard (u i) (ρ i)) (hn : z ≠ 0) (hz : ‖z‖ < 1)
     (hP : z ∈ PeriodComplex) (hG : G ≤ atTop) (ha : ∀ i, Avoids G z (u i)) :
-    ∃ a : PeriodComplex, ∑ i, c i • pureRecord G z (u i) = a • (1 : Records G) := by
-  have hs := hb.stabilizes hu hz
-  let a : PeriodComplex := ⟨_,hs.mem hP⟩
-  refine ⟨a,?_⟩
+    ∃ a : PeriodComplex, ∑ i, c i • seriesRecord G z (u i) (b i) = a • (1 : Records G) := by
+  let g (i : ι) (k : ℕ) := z ^ u i k * (b i k : ℂ) * (c i : ℂ)
+  have hg (i : ι) : Summable (g i) := (hs i).mul_right (c i : ℂ) |>.congr fun k => by
+    unfold g
+    rw [mul_comm (z ^ u i k)]
+  have he := hb.stabilizes hu (partialSum_tendsto hu hg)
+  have hm := stabilized_mem hu he (fun _ => sum_mem fun i _ => sum_mem fun k _ =>
+    mul_mem (mul_mem (pow_mem hP _) (b i k).property) (c i).property)
+  refine ⟨⟨_,hm⟩,?_⟩
   rw [← record_one]
-  simp only [pureRecord,seriesRecord,smul_record,sum_record,mul_one,record_eq]
+  simp only [seriesRecord,smul_record,sum_record,mul_one,record_eq]
   refine ⟨?_,?_⟩
   · refine Finset.sum_congr rfl fun i _ => ?_
-    simp [alphabetValue,gapValue,mul_comm]
-  obtain ⟨D,_,he⟩ := hs
+    rw [alphabetValue, ← tsum_mul_left]
+    exact tsum_congr fun k => by ring
+  obtain ⟨D,_,he⟩ := he
   have hc : ∀ᶠ t in G, Clear u D (t / logRate z) :=
     eventually_all.mpr fun i => ha i D
   filter_upwards [(cutoff_tendsto hG hn hz).eventually he,hc] with t ht ht'
   refine Eq.trans ?_ (ht ht')
-  unfold truncation
+  unfold partialSum
   refine Finset.sum_congr rfl fun i _ => ?_
   rw [prefix_eq_sum (hu i), Finset.mul_sum]
-  exact Finset.sum_congr rfl fun k _ => by simp [mul_comm]
+  exact Finset.sum_congr rfl fun k _ => by ring
+
+theorem Balanced.records [Fintype ι] (hb : Balanced z u c)
+    (hu : ∀ i, Hadamard (u i) (ρ i)) (hn : z ≠ 0) (hz : ‖z‖ < 1)
+    (hP : z ∈ PeriodComplex) (hG : G ≤ atTop) (ha : ∀ i, Avoids G z (u i)) :
+    ∃ a : PeriodComplex, ∑ i, c i • pureRecord G z (u i) = a • (1 : Records G) := by
+  refine BalancedTerms.records (b := fun _ _ => 1) ?_ ?_ hu hn hz hP hG ha
+  · simpa only [OneMemClass.coe_one,mul_one] using
+      (show BalancedTerms u (fun i k => z ^ u i k * (c i : ℂ)) from hb)
+  · intro i
+    simp only [OneMemClass.coe_one,one_mul]
+    exact (summable_geometric_of_norm_lt_one hz).comp_injective (hu i).strictMono.injective
 
 end TruthMines.LacunarySeries

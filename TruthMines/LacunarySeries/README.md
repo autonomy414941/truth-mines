@@ -4,6 +4,9 @@ A complementary [relation ideal theorem](RELATIONS.md) treats finite-alphabet
 values with arbitrary overlaps and common powers of the points.
 A [realization theorem](Realization/README.md) prescribes nonlinear
 ideals for the derivatives of zero-one series at one reciprocal integer.
+A [spacing theorem](Resonance/README.md) gives a necessary logarithmic
+displacement for nonlinear derivative ideals and determines the ideal
+in the absence of such displacements.
 
 Let $P$ be the [field of iterated integrals on algebraic curves](../Core/NumberTheory/Transcendence/Curves/PeriodDefs.lean)
 (`CurvePeriods.PeriodComplex`). Fix a number field $K$ with an embedding

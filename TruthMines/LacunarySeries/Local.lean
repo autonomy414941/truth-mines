@@ -50,7 +50,7 @@ def Balanced (z : ℂ) (u : ι → ℕ → ℕ) (c : ι → PeriodComplex) : Pro
       ∑ i, (if r ∈ profile (u i) s then
         z ^ exponent (u i) s r n * (c i : ℂ) * M n (exponent (u i) s r n) else 0) = 0
 
-private def active (s : Scale) (α : ι → K) (β : K) (u : ι → ℕ → ℕ) (r : ℝ) :=
+def active (s : Scale) (α : ι → K) (β : K) (u : ι → ℕ → ℕ) (r : ℝ) :=
   Finset.univ.filter fun i => α i = β ∧ r ∈ profile (u i) s
 
 private def direction (s : Scale) (σ : K →+* ℂ) (α : ι → K) (β : K) (u : ι → ℕ → ℕ)
@@ -79,6 +79,46 @@ private theorem gradient_test (hp : LeastRelation y p) (hβ : σ β ≠ 0)
     (fun i hi => normalized (Finset.mem_filter.mp hi).2.2) hv (fun w h => hp.coefficients w h m)
     M (fun i hi k => (hM ⟨i,(Finset.mem_filter.mp hi).2.1⟩ k).mono fun _ hn => hn _)
 
+/-- Use a common frame on the exposed ray. Individual expansion rules
+supply the series and directions, both for pure powers and for weights. -/
+theorem exposed_cancellation (hu : ∀ i, Hadamard (u i) (ρ i))
+    (hα : ∀ i, Supported S (α i)) (h : ∀ i, ‖σ (α i)‖ < 1)
+    (hp : aeval y p = 0) (j : ι) {F : (S → ℝ) →L[ℝ] ℝ} (hF : F (vector S (α j)) = 0)
+    {C₀ : ℝ} (hC : 0 ≤ C₀)
+    (hcone : ∀ i, α i ≠ α j → ‖vector S (α i)‖ ≤ C₀ * F (vector S (α i)))
+    (s : Scale) (v : ℝ → ι → s.Residue)
+    (hex : ∀ (f : Frame S s), f.σ = σ → f.V = vector S (α j) →
+      f.factor = magnitude s (log ‖f.σ (α j)‖) → ∀ a : ℝ, 0 < a → ∀ i, profile (u i) s ⊆ f.E →
+      (α i ≠ α j → ‖vector S (α i)‖ ≤ f.c * f.F (vector S (α i))) →
+      ∃ P, Expands f a 1 (y i) P ∧
+        (∀ᶠ k in (atTop : Filter ℝ), constantCoeff (P k) = algebraMap ℂ s.Residue (y i)) ∧
+        ∀ r ∈ f.E, ∀ᶠ k in (atTop : Filter ℝ), pderiv r (P k) = C (v r i)) :
+    Cancellation (labels u s) p.totalDegree
+      (response s.fromPeriods (fun i => algebraMap ℂ s.Residue (y i)) v p) := by
+  have hz : σ (α j) ≠ 0 := (map_ne_zero_iff σ σ.injective).mpr (hα j).ne
+  have hn : vector S (α j) ≠ 0 := by
+    intro he
+    have hh := vector_neg S σ (hα j).ne (h j)
+    change vector S (α j) _ < 0 at hh
+    simp [he] at hh
+  let f : Frame S s := {
+    σ := σ
+    E := labels u s
+    V := vector S (α j)
+    ne := hn
+    F := F
+    kills := hF
+    c := C₀
+    nonneg := hC
+    factor := magnitude s (log ‖σ (α j)‖)
+    nz := fun r _ => magnitude_ne s _ r
+  }
+  have g : DiscreteProfile f.E := labels_discrete hu s
+  refine cancellation_of_expansions (f := f) g (log_neg (norm_pos_iff.mpr hz) (h j))
+    rfl hp ?_
+  intro a ha i
+  exact hex f rfl rfl rfl a ha i (Set.subset_iUnion (fun j => profile (u j) s) i) (hcone i)
+
 theorem balanced_of_exposed (hu : ∀ i, Hadamard (u i) (ρ i))
     (hα : ∀ i, Supported S (α i)) (h : ∀ i, ‖σ (α i)‖ < 1)
     (hp : LeastRelation (fun i => gapValue (σ (α i)) (u i)) p)
@@ -95,32 +135,12 @@ theorem balanced_of_exposed (hu : ∀ i, Hadamard (u i) (ρ i))
     exact Set.mem_iUnion.mpr ⟨i.val,hi⟩
   let y (i : ι) := gapValue (σ (α i)) (u i)
   have hz : σ β ≠ 0 := (map_ne_zero_iff σ σ.injective).mpr (hα j).ne
-  have hn : vector S β ≠ 0 := by
-    intro he
-    have hh := vector_neg S σ (hα j).ne (h j)
-    change vector S β _ < 0 at hh
-    simp [he] at hh
-  let f : Frame S s := {
-    σ := σ
-    E := labels u s
-    V := vector S β
-    ne := hn
-    F := F
-    kills := hF
-    c := C
-    nonneg := hC
-    factor := magnitude s (log ‖σ β‖)
-    nz := fun r _ => magnitude_ne s _ r
-  }
-  have g : DiscreteProfile f.E := labels_discrete hu s
-  have hc : Cancellation f.E p.totalDegree
-      (response s.fromPeriods (fun i => algebraMap ℂ s.Residue (y i))
-        (direction s σ α β u) p) := by
-    refine cancellation_of_expansions (f := f) g (log_neg (norm_pos_iff.mpr hz) (h j))
-      rfl hp.vanishes ?_
-    intro a _ i
-    exact expand_component (β := β) (hu i) (hα i) (h i) (Set.subset_iUnion (fun j => profile (u j) s) i)
-      rfl rfl (hcone i) a
+  have g := labels_discrete hu s
+  have hc := exposed_cancellation hu hα h hp.vanishes j hF hC hcone s
+    (direction s σ α β u) (by
+      intro f hf hv he a _ i hi hc
+      simpa only [hf,direction,β] using
+        (expand_component (β := α j) (hu i) (hα i) (by rw [hf]; exact h i) hi hv he hc a))
   have hv := hc.singletons g hp.pos (by
     intro t _ ht l
     rw [component_sum]

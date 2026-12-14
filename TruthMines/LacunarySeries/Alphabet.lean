@@ -32,16 +32,21 @@ theorem alphabet_summable (hv : Hadamard v a) (hz : ‖z‖ < 1) (hb : (Set.rang
   rw [norm_mul,norm_pow]
   exact mul_le_mul_of_nonneg_right (hB ⟨b k, Set.mem_range_self k,rfl⟩) (by positivity)
 
-theorem alphabetPrefix_tendsto (hv : Hadamard v a) (hz : z ∈ points)
-    (hb : (Set.range b).Finite) :
+theorem alphabetPrefix_tendsto_of_summable (hv : Hadamard v a) (hz : z ∈ points)
+    (hs : Summable fun k => (b k : ℂ) * z ^ v k) :
     Tendsto (alphabetPrefix z v b) atTop (𝓝 (alphabetValue z v b)) := by
   have ht := cutoff_tendsto le_rfl hz.2.1 hz.2.2
   have hcut : Tendsto (fun t => hv.cut (t / logRate z)) atTop atTop := by
     refine tendsto_atTop.mpr fun k => ?_
     filter_upwards [ht.eventually (eventually_ge_atTop (v k : ℝ))] with x hx
     exact (hv.lt_cut.mpr hx).le
-  exact ((alphabet_summable hv hz.2.2 hb).hasSum.tendsto_sum_nat.comp hcut).congr
+  exact (hs.hasSum.tendsto_sum_nat.comp hcut).congr
     (fun t => (prefix_eq_sum hv z b t).symm)
+
+theorem alphabetPrefix_tendsto (hv : Hadamard v a) (hz : z ∈ points)
+    (hb : (Set.range b).Finite) :
+    Tendsto (alphabetPrefix z v b) atTop (𝓝 (alphabetValue z v b)) :=
+  alphabetPrefix_tendsto_of_summable hv hz (alphabet_summable hv hz.2.2 hb)
 
 private def part (G : Filter ℝ) (z : ℂ) (v : ℕ → ℕ) (b : ℕ → PeriodComplex)
     (A : Set ℕ) : Records G :=

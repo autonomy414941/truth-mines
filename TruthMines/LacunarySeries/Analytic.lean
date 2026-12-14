@@ -52,22 +52,31 @@ private theorem summable_majorant (hc : Small u c) (hu : Hadamard u ρ) (σ : K 
   rw [pow_sub₀ _ hR.ne' (hu.pos n), pow_one]
   field_simp
 
-theorem Small.derivative (hc : Small u c) (hu : Hadamard u ρ) (σ : K →+* ℂ) (hz : ‖z‖ < 1) :
-    HasDerivAt (series σ u c)
-      (∑' n, σ (c n) * ((u n : ℂ) * z ^ (u n - 1))) z := by
-  obtain ⟨R,hr,hR⟩ := exists_between hz
-  have hm := summable_majorant hc hu σ ((norm_nonneg _).trans_lt hr) hR
+/-- A radius bound for differentiating a series of monomials.
+The exponents may vanish or repeat. -/
+theorem hasDerivAt_gapSeries {a : ℕ → ℂ} {R : ℝ} (hr : ‖z‖ < R)
+    (hs : Summable (fun n => a n * z ^ u n))
+    (hm : Summable (fun n => ‖a n‖ * ((u n : ℝ) * R ^ (u n - 1)))) :
+    HasDerivAt (fun x => ∑' n, a n * x ^ u n)
+      (∑' n, a n * ((u n : ℂ) * z ^ (u n - 1))) z := by
   have ht : z ∈ Metric.ball (0 : ℂ) R := by simpa using hr
   refine hasDerivAt_tsum_of_isPreconnected
-    (g := fun n x => σ (c n) * x ^ u n)
-    (g' := fun n x => σ (c n) * ((u n : ℂ) * x ^ (u n - 1)))
+    (g := fun n x => a n * x ^ u n)
+    (g' := fun n x => a n * ((u n : ℂ) * x ^ (u n - 1)))
     hm Metric.isOpen_ball (convex_ball (0 : ℂ) R).isPreconnected
-    (fun n y _ => (hasDerivAt_pow (u n) y).const_mul _) ?_ ht (hc.summable hu σ hz) ht
+    (fun n y _ => (hasDerivAt_pow (u n) y).const_mul _) ?_ ht hs ht
   intro n y hy
   have h : ‖y‖ ≤ R := (show ‖y‖ < R by simpa using hy).le
   simp only [norm_mul, norm_pow, Complex.norm_natCast]
   exact mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left
     (pow_le_pow_left₀ (norm_nonneg _) h _) (Nat.cast_nonneg _)) (norm_nonneg _)
+
+theorem Small.derivative (hc : Small u c) (hu : Hadamard u ρ) (σ : K →+* ℂ) (hz : ‖z‖ < 1) :
+    HasDerivAt (series σ u c)
+      (∑' n, σ (c n) * ((u n : ℂ) * z ^ (u n - 1))) z := by
+  obtain ⟨R,hr,hR⟩ := exists_between hz
+  have hm := summable_majorant hc hu σ ((norm_nonneg _).trans_lt hr) hR
+  exact hasDerivAt_gapSeries hr (hc.summable hu σ hz) hm
 
 theorem Small.analytic (hc : Small u c) (hu : Hadamard u ρ) (σ : K →+* ℂ) (hz : ‖z‖ < 1) :
     AnalyticAt ℂ (series σ u c) z := by

@@ -25,15 +25,18 @@ variable {z : ℂ} {G : Filter ℝ}
 /-- The algebraic points in the punctured open unit disk. -/
 def points : Set ℂ := {z | IsAlgebraic ℚ z ∧ z ≠ 0 ∧ ‖z‖ < 1}
 
+theorem SameRay.symm {x y : ℂ} : SameRay x y → SameRay y x := by
+  rintro ⟨a,b,ha,hb,he⟩
+  exact ⟨b,a,hb,ha,he.symm⟩
+
+theorem SameRay.trans {x y z : ℂ} : SameRay x y → SameRay y z → SameRay x z := by
+  rintro ⟨a,b,ha,hb,he⟩ ⟨c,d,hc,hd,hf⟩
+  refine ⟨a*c,d*b,mul_pos ha hc,mul_pos hd hb,?_⟩
+  rw [pow_mul,he,← pow_mul,mul_comm b c,pow_mul,hf,← pow_mul]
+
 def powerClasses : Setoid points where
   r x y := SameRay x y
-  iseqv := by
-    refine ⟨fun x => ⟨1,1,one_pos,one_pos,rfl⟩, ?_, ?_⟩
-    · rintro x y ⟨a,b,ha,hb,he⟩
-      exact ⟨b,a,hb,ha,he.symm⟩
-    · rintro x y z ⟨a,b,ha,hb,he⟩ ⟨c,d,hc,hd,hf⟩
-      refine ⟨a*c,d*b,mul_pos ha hc,mul_pos hd hb,?_⟩
-      rw [pow_mul,he,← pow_mul,mul_comm b c,pow_mul,hf,← pow_mul]
+  iseqv := ⟨fun _ => ⟨1,1,one_pos,one_pos,rfl⟩, SameRay.symm, SameRay.trans⟩
 
 def representatives : Set ℂ :=
   Set.range fun q : Quotient powerClasses => q.out.val
@@ -66,11 +69,11 @@ def recordSpace (G : Filter ℝ) : Submodule PeriodComplex (Records G) :=
 theorem one_mem_recordSpace (G : Filter ℝ) : 1 ∈ recordSpace G :=
   Submodule.subset_span (Set.mem_insert _ _)
 
-private theorem basis_from_generators (G : Filter ℝ) :
-    ∃ (J : Type) (b : J → Records G), (∀ j, b j ∈ generators G) ∧
+theorem basis_from_generators (G : Filter ℝ) (S : Set (Records G)) :
+    ∃ (J : Type) (b : J → Records G), (∀ j, b j ∈ S) ∧
       LinearIndependent PeriodComplex (withOne b) ∧
-      recordSpace G ≤ Submodule.span PeriodComplex (Set.range (withOne b)) := by
-  let A := insert 1 (generators G)
+      Submodule.span PeriodComplex (insert 1 S) ≤ Submodule.span PeriodComplex (Set.range (withOne b)) := by
+  let A := insert 1 S
   have he : LinearIndepOn PeriodComplex id ({1} : Set (Records G)) :=
     (linearIndepOn_singleton_iff _).mpr one_ne_zero
   obtain ⟨B,hB,h₁,hspan,hli⟩ := exists_linearIndepOn_id_extension he
@@ -98,7 +101,7 @@ theorem record_basis (hG : G ≤ atTop) :
     ∃ (J : Type) (b : J → Records G),
       AlgebraicIndependent PeriodComplex (fun i => (b i).1) ∧
       recordSpace G ≤ Submodule.span PeriodComplex (Set.range (withOne b)) := by
-  obtain ⟨J,b,hb,hli,hspan⟩ := basis_from_generators G
+  obtain ⟨J,b,hb,hli,hspan⟩ := basis_from_generators G (generators G)
   refine ⟨J,b,?_,hspan⟩
   choose z hz u ρ hu ha he using hb
   have hp (i : J) := representatives_subset (hz i)

@@ -40,7 +40,7 @@ theorem linear_restrict {κ : Type} {y : ι → Records G}
 
 variable {α : ι → K} {u : ι → ℕ → ℕ} {ρ : ι → ℝ} {z : ι → ℂ}
 
-private theorem exposed_index [Finite ι] [Nonempty ι]
+theorem exposed_index [Finite ι] [Nonempty ι]
     (hα : ∀ i, Supported S (α i)) (h : ∀ i, ‖σ (α i)‖ < 1)
     (hs : ∀ i j, SameRay (σ (α i)) (σ (α j)) → σ (α i) = σ (α j)) :
     ∃ (j : ι) (F : (S → ℝ) →L[ℝ] ℝ) (C : ℝ), F (vector S (α j)) = 0 ∧ 0 ≤ C ∧
@@ -72,6 +72,16 @@ private theorem exposed_index [Finite ι] [Nonempty ι]
   intro i hi
   exact hcone (Set.rangeFactorization α i) fun he => hi ((congrArg Subtype.val he).trans hj.symm)
 
+theorem affine_zero [Fintype ι] {b : ι → Records G}
+    (hl : LinearIndependent PeriodComplex (withOne b))
+    {c : ι → PeriodComplex} {w : PeriodComplex} (hw : ∑ i, c i • b i = w • (1 : Records G))
+    (i : ι) : c i = 0 := by
+  let a (j : Option ι) := j.elim (-w) c
+  have hz : ∑ j, a j • withOne b j = 0 := by
+    rw [Fintype.sum_option]
+    simp only [a, withOne, Option.elim, neg_smul, neg_add_eq_zero,hw]
+  exact Fintype.linearIndependent_iff.mp hl a hz (some i)
+
 theorem no_least_relation [Fintype ι] [Nonempty ι] (σ : K →+* ℂ)
     (hα : ∀ i, α i ≠ 0) (h : ∀ i, ‖σ (α i)‖ < 1)
     (hs : ∀ i j, SameRay (σ (α i)) (σ (α j)) → σ (α i) = σ (α j))
@@ -91,17 +101,13 @@ theorem no_least_relation [Fintype ι] [Nonempty ι] (σ : K →+* ℂ)
     simpa only [i.property] using ha i
   obtain ⟨w,hw⟩ := hb.records (fun i => hu i)
     ((map_ne_zero_iff σ σ.injective).mpr (hα j)) (h j) (point_mem _ _) hG hav
-  let a (i : Option I) := i.elim (-w) c
-  have hz : ∑ i, a i • withOne (fun l : I => pureRecord G (σ (α l)) (u l)) i = 0 := by
-    rw [Fintype.sum_option]
-    simp only [a, withOne, Option.elim, neg_smul, neg_add_eq_zero]
+  have hl' := linear_restrict hl (g := fun i : I => i.val) Subtype.val_injective
+  have he : ∑ i : I, c i • pureRecord G (σ (α i)) (u i) = w • (1 : Records G) := by
     rw [← hw]
     refine Finset.sum_congr rfl ?_
     intro i _
     rw [i.property]
-  have he := Fintype.linearIndependent_iff.mp
-    (linear_restrict hl (g := fun i : I => i.val) Subtype.val_injective) a hz (some ⟨j,rfl⟩)
-  exact (mem_support_iff.mp hm) he
+  exact (mem_support_iff.mp hm) (affine_zero hl' he ⟨j,rfl⟩)
 
 theorem finite_field_of_algebraic [Finite ι] (hz : ∀ i, IsAlgebraic ℚ (z i)) :
     ∃ K : IntermediateField ℚ ℂ, NumberField K ∧ ∀ i, z i ∈ K := by

@@ -29,8 +29,9 @@ the supports gives the prescribed finite sum. -/
 def Stabilizes (hu : ∀ i, Hadamard (u i) (ρ i)) (z : ℂ) (c : ι → PeriodComplex) (w : ℂ) : Prop :=
   ∃ D : ℝ, 0 ≤ D ∧ ∀ᶠ x in (atTop : Filter ℝ), Clear u D x → truncation hu z c x = w
 
-theorem Balanced.stabilizes (h : Balanced z u c) (hu : ∀ i, Hadamard (u i) (ρ i))
-    (hz : ‖z‖ < 1) : Stabilizes hu z c (∑ i, gapValue z (u i) * (c i : ℂ)) := by
+theorem BalancedTerms.stabilizes {g : ι → ℕ → ℂ} (h : BalancedTerms u g)
+    (hu : ∀ i, Hadamard (u i) (ρ i)) (ht : Tendsto (partialSum hu g) atTop (𝓝 w)) :
+    ∃ D : ℝ, 0 ≤ D ∧ ∀ᶠ x in (atTop : Filter ℝ), Clear u D x → partialSum hu g x = w := by
   obtain ⟨D,hD,hcomp⟩ := h.comparable hu
   obtain ⟨L,_,hclear⟩ := clear_cuts hu hD
   obtain ⟨T,hT⟩ := eventually_atTop.mp hclear
@@ -38,7 +39,7 @@ theorem Balanced.stabilizes (h : Balanced z u c) (hu : ∀ i, Hadamard (u i) (ρ
   filter_upwards [eventually_ge_atTop D, eventually_ge_atTop T, eventually_ge_atTop L,
     eventually_ge_atTop 1] with x hx hxT hxL hx₁ hc
   have he (n : ℕ) : ∃ y : ℝ, x + n ≤ y ∧ Clear u D y ∧
-      truncation hu z c x = truncation hu z c y := by
+      partialSum hu g x = partialSum hu g y := by
     induction n with
     | zero => exact ⟨x,by simp,hc,rfl⟩
     | succ n ih =>
@@ -52,14 +53,24 @@ theorem Balanced.stabilizes (h : Balanced z u c) (hu : ∀ i, Hadamard (u i) (ρ
   have hlim : Tendsto y atTop atTop :=
     tendsto_atTop_mono hy (tendsto_atTop_add_const_left _ x tendsto_natCast_atTop_atTop)
   exact tendsto_nhds_unique (tendsto_const_nhds.congr' (.of_forall hy'))
-    ((truncation_tendsto hu hz c).comp hlim)
+    (ht.comp hlim)
 
-theorem Stabilizes.mem (h : Stabilizes hu z c w) (hz : z ∈ PeriodComplex) : w ∈ PeriodComplex := by
+theorem Balanced.stabilizes (h : Balanced z u c) (hu : ∀ i, Hadamard (u i) (ρ i))
+    (hz : ‖z‖ < 1) : Stabilizes hu z c (∑ i, gapValue z (u i) * (c i : ℂ)) :=
+  BalancedTerms.stabilizes (g := fun i k => z ^ u i k * (c i : ℂ)) h hu
+    (truncation_tendsto hu hz c)
+
+theorem stabilized_mem (hu : ∀ i, Hadamard (u i) (ρ i)) {f : ℝ → ℂ}
+    (h : ∃ D : ℝ, 0 ≤ D ∧ ∀ᶠ x in (atTop : Filter ℝ), Clear u D x → f x = w)
+    (hm : ∀ x, f x ∈ PeriodComplex) : w ∈ PeriodComplex := by
   obtain ⟨D,hD,he⟩ := h
   obtain ⟨L,_,hclear⟩ := clear_cuts hu hD
   obtain ⟨T,hT⟩ := eventually_atTop.mp he
   obtain ⟨_,ht,_,⟨hx,_⟩,hc⟩ := ((eventually_ge_atTop T).and hclear).exists
   rw [← hT _ (ht.trans hx) hc]
-  exact truncation_mem hu hz c _
+  exact hm _
+
+theorem Stabilizes.mem (h : Stabilizes hu z c w) (hz : z ∈ PeriodComplex) : w ∈ PeriodComplex :=
+  stabilized_mem hu h (truncation_mem hu hz c)
 
 end TruthMines.LacunarySeries
