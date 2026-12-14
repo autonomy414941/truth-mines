@@ -87,6 +87,58 @@ def max_bipartite_matching(adj: dict[int, list[int]], left_nodes: list[int]) -> 
     return sum(1 for u in left_nodes if dfs(u, set()))
 
 
+def verify_maximal_master_erase_bound(
+    n: int, elems: list[int], rem_mask: dict[int, int], label: str
+) -> int:
+    """Verifies the exact deletion-filter identity
+      |bd(up(J))| + |J| * |up(J)| = sum_{e in J} |{Z in A : J \\ {e} <= Z}|
+    and the Global Deletion-Filter Master Inequality
+      |up(J)| + sum_{e in J} min_{Q in Q_e U {J}} |up(Q)| <= sum_{e in J} |{Z in A : J \\ {e} <= Z}|
+    across ALL maximal join-irreducibles J in max(J(A)), plus the induced global half-size bound
+    |bd(up(J*))| >= |up(J*)| and 2 * |up(J*)| <= |A| on every minimum-filter J* (without assuming
+    any lower-ideal order-lowering matching).
+    """
+    join_irreds = [s for s in elems if s != 0 and rem_mask[s].bit_count() == 1]
+    require(len(join_irreds) >= 1, f"{label}: empty J(L)")
+    ups = {q: [x for x in elems if (x & q) == q] for q in join_irreds}
+    up_cnts = {q: len(ups[q]) for q in join_irreds}
+    min_up = min(up_cnts.values())
+    max_jis = [
+        j for j in join_irreds if not any(q != j and (q & j) == j for q in join_irreds)
+    ]
+    require(len(max_jis) >= 1, f"{label}: empty max(J(L))")
+
+    for j in max_jis:
+        up_j = ups[j]
+        u_j = len(up_j)
+        bd_cnt = sum((rem_mask[x] & j).bit_count() for x in up_j)
+        bits_j = [e for e in range(n) if (j >> e) & 1]
+        sum_erase = 0
+        sum_phi = 0
+        for e in bits_j:
+            er = j ^ (1 << e)
+            sum_erase += sum(1 for z in elems if (z & er) == er)
+            cands = [
+                q for q in join_irreds if ((q >> e) & 1) and (q & j) != j
+            ] + [j]
+            sum_phi += min(up_cnts[q] for q in cands)
+        require(
+            bd_cnt + len(bits_j) * u_j == sum_erase,
+            f"{label}: deletion-filter sum identity failed at {j}",
+        )
+        require(
+            u_j + sum_phi <= sum_erase,
+            f"{label}: global deletion-filter master inequality failed at {j} "
+            f"({u_j} + {sum_phi} > {sum_erase})",
+        )
+        if u_j == min_up:
+            require(
+                bd_cnt >= u_j and 2 * u_j <= len(elems),
+                f"{label}: master-bound argmin check failed at {j}",
+            )
+    return len(max_jis)
+
+
 def verify_argmin_order_lowering_matching(
     n: int, elems: list[int], rem_mask: dict[int, int], label: str
 ) -> None:
@@ -207,6 +259,7 @@ def verify_z3_dl_obstruction_and_boundary_cert(
         max_surplus >= required_surplus,
         f"Z3-109: max boundary surplus {max_surplus} below required {required_surplus}",
     )
+    verify_maximal_master_erase_bound(n, elems, rem_mask, "Z3-109")
     verify_argmin_order_lowering_matching(n, elems, rem_mask, "Z3-109")
 
 
@@ -250,6 +303,7 @@ def verify_universal_max_nonatom_witnesses() -> None:
         require(all((rem19[x] & m) != 0 for x in up_m), "CrossGate-19: m must lie in D(L)")
         up_sizes.append(len(up_m))
     require(sorted(up_sizes) == [2, 4], f"CrossGate-19: expected filter sizes [2, 4], got {up_sizes}")
+    verify_maximal_master_erase_bound(5, el19, rem19, "CrossGate-19")
     verify_argmin_order_lowering_matching(5, el19, rem19, "CrossGate-19")
 
     # 2. ChainBlowup-28: n = 9, |L| = 28, |max(J(L) \ A(L))| = 3, where {0, 2} in max(J(L) \ A(L))
@@ -286,6 +340,7 @@ def verify_universal_max_nonatom_witnesses() -> None:
         (not in_dl28) and len(up_target) == 17 and 2 * len(up_target) > len(el28),
         "ChainBlowup-28: expected {0, 2} to fail both D(L) and 2 * |up| <= |L| (17/28)",
     )
+    verify_maximal_master_erase_bound(9, el28, rem28, "ChainBlowup-28")
     verify_argmin_order_lowering_matching(9, el28, rem28, "ChainBlowup-28")
 
     # 3. Locker-251: all maximum-rank join-irreducibles fail D(L), and unique argmin J* = 0b1111
@@ -319,9 +374,83 @@ def verify_universal_max_nonatom_witnesses() -> None:
         require(def_cnt >= 1, "Locker-251: top-rank J unexpectedly in D(L)")
         require(bd_cnt > len(up_j), "Locker-251: boundary-cover surplus failed on top-rank J")
     j_min251 = 0b1111
-    def_min251 = sum(1 for x in el251 if (x & j_min251) == j_min251 and (rem251[x] & j_min251) == 0)
+    ups251 = {j: [x for x in el251 if (x & j) == j] for j in jis251}
+    min_up251 = min(len(ups251[j]) for j in jis251)
+    argmins251 = [j for j in jis251 if len(ups251[j]) == min_up251]
+    require(
+        argmins251 == [j_min251],
+        f"Locker-251: expected unique minimum-filter [0b1111], got {argmins251}",
+    )
+    def_min251 = sum(1 for x in ups251[j_min251] if (rem251[x] & j_min251) == 0)
     require(def_min251 == 1, f"Locker-251: expected |deficit(0b1111)| = 1, got {def_min251}")
+    verify_maximal_master_erase_bound(11, el251, rem251, "Locker-251")
     verify_argmin_order_lowering_matching(11, el251, rem251, "Locker-251")
+
+    # 4. Relay-186 (11-element ground set): separates global boundary surplus & the Deletion-Filter
+    # Master Inequality from lower-ideal order-lowering matching.
+    # On maximal join-irreducible J_chain = {a1..a5} (|up| = 20), multiple deficits share surplus
+    # witnesses inside the t-avoiding lower ideal (7 boundary covers on 10 t-avoiding sets,
+    # restricting global order-lowering matching to 17 < 20), yet global boundary covers total
+    # 44 (+24 global surplus), the unique argmin is J* = {a1..a4, b, c1, c2} (|up| = 8, bd = 20,
+    # +12 surplus), and ALL 7 maximal join-irreducibles satisfy the Master Inequality.
+    rules_relay = [
+        [0],
+        [1 << 0, 1 << 6],
+        [1 << 1, 1 << 6],
+        [1 << 2, 1 << 6],
+        [1 << 3, 1 << 5],
+        [0],
+        [0],
+        [(1 << 5) | (1 << 3)],
+        [1 << 7],
+        [(1 << 5) | (1 << 4)],
+        [1 << 9],
+    ]
+    elems186 = generate_reachable_sets(11, rules_relay)
+    require(elems186 is not None, "Relay-186: reachability failed")
+    el186 = elems186 if elems186 is not None else []
+    rem186 = verify_is_antimatroid(11, el186, "Relay-186")
+    require(len(el186) == 186, f"Relay-186: expected 186 sets, got {len(el186)}")
+    jis186 = [s for s in el186 if s != 0 and rem186[s].bit_count() == 1]
+    require(len(jis186) == 18, f"Relay-186: expected 18 join-irreducibles, got {len(jis186)}")
+    max_jis186 = [j for j in jis186 if not any(q != j and (q & j) == j for q in jis186)]
+    j_chain186 = 0b11111
+    require(j_chain186 in max_jis186, "Relay-186: J_chain must be maximal in J(L)")
+    up_chain186 = [x for x in el186 if (x & j_chain186) == j_chain186]
+    t_bit186 = 1 << 6
+    up_no_t186 = [x for x in up_chain186 if not (x & t_bit186)]
+    bd_no_t186 = sum((rem186[x] & j_chain186).bit_count() for x in up_no_t186)
+    bd_chain186 = sum((rem186[x] & j_chain186).bit_count() for x in up_chain186)
+    b_nodes186: set[int] = set()
+    for x in up_chain186:
+        rm = rem186[x] & j_chain186
+        for e in range(11):
+            if (rm >> e) & 1:
+                b_nodes186.add(x ^ (1 << e))
+    b_list186 = sorted(b_nodes186)
+    adj186 = {x: [y for y in b_list186 if (x & y) == y] for x in up_chain186}
+    m_chain186 = max_bipartite_matching(adj186, up_chain186)
+    require(
+        len(up_chain186) == 20
+        and len(up_no_t186) == 10
+        and bd_no_t186 == 7
+        and m_chain186 == 17
+        and bd_chain186 == 44,
+        f"Relay-186: unexpected J_chain stats up={len(up_chain186)} no_t={len(up_no_t186)} "
+        f"bd_no_t={bd_no_t186} match={m_chain186} bd={bd_chain186}",
+    )
+    j_star186 = 0b01111 | (1 << 5) | (1 << 7) | (1 << 8)
+    ups186 = {j: [x for x in el186 if (x & j) == j] for j in jis186}
+    min_up186 = min(len(ups186[j]) for j in jis186)
+    argmins186 = [j for j in jis186 if len(ups186[j]) == min_up186]
+    bd_star186 = sum((rem186[x] & j_star186).bit_count() for x in ups186[j_star186])
+    require(
+        argmins186 == [j_star186] and min_up186 == 8 and bd_star186 == 20,
+        f"Relay-186: unexpected argmin stats {argmins186}, min_up={min_up186}, bd={bd_star186}",
+    )
+    max_cnt186 = verify_maximal_master_erase_bound(11, el186, rem186, "Relay-186")
+    require(max_cnt186 == 7, f"Relay-186: expected 7 maximal join-irreducibles, got {max_cnt186}")
+    verify_argmin_order_lowering_matching(11, el186, rem186, "Relay-186")
 
 
 def verify_exhaustive_m4_census() -> tuple[int, int, int]:
@@ -480,6 +609,7 @@ def verify_reproducible_seeded_benchmark() -> tuple[int, int]:
             x: sum((1 << e) for e in range(n) if ((x >> e) & 1) and (x ^ (1 << e)) in es)
             for x in elems
         }
+        verify_maximal_master_erase_bound(n, elems, rem, f"seeded-gen-{gen_checked}")
         verify_argmin_order_lowering_matching(n, elems, rem, f"seeded-gen-{gen_checked}")
         gen_checked += 1
 
@@ -511,6 +641,7 @@ def verify_reproducible_seeded_benchmark() -> tuple[int, int]:
             x: sum((1 << e) for e in range(n) if ((x >> e) & 1) and (x ^ (1 << e)) in es)
             for x in elems
         }
+        verify_maximal_master_erase_bound(n, elems, rem, f"seeded-z3-{z3_checked}")
         verify_argmin_order_lowering_matching(n, elems, rem, f"seeded-z3-{z3_checked}")
         z3_checked += 1
 
@@ -535,9 +666,10 @@ def main() -> None:
     print(
         f"VERIFIED: Z3-109 (J intersect D(L) = 0, 1' = top, 3 argmins with |deficit| = 1, "
         f"6 rank-4 surpluses [5,5,5,8,8,8]), CrossGate-19, ChainBlowup-28 (|max(N)| = 3, 17/28), "
-        f"Locker-251, all 2479 labeled m=4 families ({usm_cnt} USM with 0 matching failures + "
+        f"Locker-251 (unique argmin 0b1111), Relay-186 (lower-ideal matching 17/20 vs global bd 44/20 "
+        f"& unique argmin 20/8), all 2479 labeled m=4 families ({usm_cnt} USM with 0 matching failures + "
         f"{non_usm_cnt} non-USM with {non_usm_argmin_fails} argmin failures), and "
-        f"{gen_cnt}+{z3_cnt} reproducible seeded antimatroids."
+        f"{gen_cnt}+{z3_cnt} reproducible seeded antimatroids (0 master-inequality failures)."
     )
 
 
