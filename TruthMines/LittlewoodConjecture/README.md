@@ -190,3 +190,17 @@ Dirichlet estimate `L(x, y) ≤ 1 / 2`.
   norm-form subspace non-degeneracy (`biquadratic_subspace_stabilizer_iff`,
   `biquadratic_unit_stabilizer_eq_pm_one`) with 2D coordinate-plane Pell stabilizer dichotomy
   (`biquadratic_coord_planes_stabilized`).
+* `QuadraticFieldCantorAndParryEntropy.lean` — unconditional Lagrange–Dirichlet–Brahmagupta
+  Pell unit theorem (`exists_pell_unit`, `exists_pell_unit_nat`: `u² - d v² = 1` with
+  `u ≥ 2, v ≥ 1` for every non-square `d`), universal 2-step continued-fraction Fibonacci
+  doubling `cfDen_two_step_mul_two`, period-2 evaluation `cfReal_pellAltPQ`
+  (`[0; 1, 2u - 2, 1, 2u - 2, …] = 1 - u + v √d`), universal real quadratic hard-core
+  `Bad(ℝ)²` Cantor continuum resolution for every non-square `√d` (`exists_sqrt_hardCoreBadCantor`,
+  `littlewoodPair_sqrt3_hardCoreBadCantor`) and every irrational root `α` of
+  `A α² + B α + C = 0` (`isBadlyApproxReal_rat_affine`,
+  `exists_quadratic_irrational_hardCoreBadCantor`), and exact uncapped Parry–Pisot
+  β-transformation contraction on `[0, 1)` (`pellPisotRem_mem_Ico_one`,
+  `pellPisotRem_same_word_sub_lt`) with uniform `⌊η₀ λ^L⌋₊ + 1 > η₀ λ^L` exponential cylinder
+  occupation across all iterates `k ∈ ℕ` for any putative counterexample
+  (`pisot_distinct_word_card_lower_bound_of_not_littlewoodPair`,
+  `sqrt2_sqrt3_parry_cylinder_growth_of_not_littlewoodPair`).
