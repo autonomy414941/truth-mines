@@ -651,7 +651,11 @@ theorem rosenthalPotential_prefixReroute_sub_le
   linarith
 
 /-- Telescoping weights `g_{r+1}^{(k)}` for `r ∈ {0, …, k - 1}` (`m = r + 1 ∈ {1, …, k}`):
-`1 / ((r + 1)(r + 2))` for `r + 1 < k`, and `1 / (r + 1)` at `r + 1 = k`. -/
+`1 / ((r + 1)(r + 2))` for `r + 1 < k`, and `1 / (r + 1)` at `r + 1 = k`
+(following the harmonic-prefix telescoping schedule of Bilò, Flammini, and Moscardelli,
+*FOCS* 2013 / *Games Econ. Behav.* 123:359–376, 2020, and Freeman, Haney, and Panigrahi,
+*WINE* 2016, Lemma 3, here applied to simultaneous loop-erased multi-source Steiner-connector
+prefix reroutings to obtain sharp factor `1`). -/
 noncomputable def homogWeight (k r : ℕ) : ℝ :=
   if r + 1 < k then
     1 / (((r : ℝ) + 1) * ((r : ℝ) + 2))

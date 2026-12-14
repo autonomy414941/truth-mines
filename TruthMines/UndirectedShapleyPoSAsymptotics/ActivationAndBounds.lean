@@ -245,6 +245,101 @@ theorem exists_homogenized_profile_socialCost_le
   rw [add_zero] at hhom_j
   rwa [ha'_last] at hhom_j
 
+/-- **Component-Wise Homogenized Payment Sum Bound (Multi-Component Optimal Forests)**:
+In general multi-source games whose optimal Steiner forest `F★` splits into multiple connected
+components without cross-component walks, enumerating any single player component
+`Comp : Finset Player` (`Comp = (range m).image a` with `m = Comp.card > 0`) bounds the component's
+total Shapley payment without requiring connectors outside `Comp`. -/
+theorem component_playerCost_sum_le_of_homogenized
+    (σ : G.Profile) (Comp : Finset Player) (a : ℕ → Player)
+    (Qsrc : ∀ h : ℕ, G.graph.Walk (G.src (a h)) (G.src (a (h + 1))))
+    (Qdst : ∀ h : ℕ, G.graph.Walk (G.dst (a h)) (G.dst (a (h + 1))))
+    (hcard : 0 < Comp.card)
+    (hinj : ∀ ⦃i j : ℕ⦄, i < Comp.card → j < Comp.card → a i = a j → i = j)
+    (hComp : (range Comp.card).image a = Comp)
+    (hsuffix : ∀ j < Comp.card,
+      G.playerCost σ (a j) - G.playerCost σ (a (Comp.card - 1)) ≤
+        ∑ s ∈ range (Comp.card - 1 - j),
+          (harmonicSum (s + 1) / ((s : ℝ) + 1)) *
+            (G.walkEdgeCost (Qsrc (j + s)) + G.walkEdgeCost (Qdst (j + s)))) :
+    (∑ p ∈ Comp, G.playerCost σ p) ≤
+      (Comp.card : ℝ) * G.playerCost σ (a (Comp.card - 1)) +
+        (harmonicSum Comp.card) ^ 2 *
+          ∑ h ∈ range (Comp.card - 1),
+            (G.walkEdgeCost (Qsrc h) + G.walkEdgeCost (Qdst h)) := by
+  classical
+  set m := Comp.card
+  let W : ℕ → ℝ := fun h ↦ G.walkEdgeCost (Qsrc h) + G.walkEdgeCost (Qdst h)
+  have hW_nn : ∀ h : ℕ, 0 ≤ W h :=
+    fun h ↦ add_nonneg (G.walkEdgeCost_nonneg (Qsrc h)) (G.walkEdgeCost_nonneg (Qdst h))
+  let f : ℕ → ℝ := fun s ↦ harmonicSum (s + 1) / ((s : ℝ) + 1)
+  have hf_nn : ∀ s : ℕ, 0 ≤ f s :=
+    fun s ↦ div_nonneg (harmonicSum_nonneg (s + 1)) (by positivity)
+  have hinj_on : Set.InjOn a ↑(range m) :=
+    fun _ hi _ hj ↦ hinj (mem_range.mp hi) (mem_range.mp hj)
+  have hsum_eq : (∑ p ∈ Comp, G.playerCost σ p) = ∑ j ∈ range m, G.playerCost σ (a j) := by
+    rw [← hComp, sum_image hinj_on]
+  have hsum_step :
+      (∑ j ∈ range m, G.playerCost σ (a j)) ≤
+        (m : ℝ) * G.playerCost σ (a (m - 1)) +
+          ∑ j ∈ range m, ∑ s ∈ range (m - 1 - j), f s * W (j + s) := by
+    have h1 :
+        ∀ j ∈ range m,
+          G.playerCost σ (a j) ≤
+            G.playerCost σ (a (m - 1)) +
+              ∑ s ∈ range (m - 1 - j), f s * W (j + s) := by
+      intro j hj
+      have hsub := hsuffix j (mem_range.mp hj)
+      linarith
+    calc (∑ j ∈ range m, G.playerCost σ (a j))
+        ≤ ∑ j ∈ range m,
+            (G.playerCost σ (a (m - 1)) + ∑ s ∈ range (m - 1 - j), f s * W (j + s)) :=
+          sum_le_sum h1
+      _ = (m : ℝ) * G.playerCost σ (a (m - 1)) +
+            ∑ j ∈ range m, ∑ s ∈ range (m - 1 - j), f s * W (j + s) := by
+          rw [sum_add_distrib, sum_const, card_range, nsmul_eq_mul]
+  have hdouble :
+      (∑ j ∈ range m, ∑ s ∈ range (m - 1 - j), f s * W (j + s)) ≤
+        (∑ s ∈ range m, f s) * ∑ h ∈ range (m - 1), W h := by
+    have hinner_rewrite :
+        ∀ j ∈ range m,
+          (∑ s ∈ range (m - 1 - j), f s * W (j + s)) =
+            ∑ s ∈ range m, if j + s < m - 1 then f s * W (j + s) else 0 := by
+      intro j _
+      have hfilt_eq :
+          (range m).filter (fun s ↦ j + s < m - 1) = range (m - 1 - j) := by
+        ext s
+        simp only [mem_filter, mem_range]
+        omega
+      rw [← sum_filter, hfilt_eq]
+    rw [sum_congr rfl hinner_rewrite, sum_comm, sum_mul]
+    apply sum_le_sum
+    intro s _
+    have hpull :
+        (∑ j ∈ range m, if j + s < m - 1 then f s * W (j + s) else 0) =
+          f s * ∑ j ∈ (range m).filter (fun j ↦ j + s < m - 1), W (j + s) := by
+      rw [← sum_filter, mul_sum]
+    rw [hpull]
+    apply mul_le_mul_of_nonneg_left _ (hf_nn s)
+    let J := (range m).filter (fun j ↦ j + s < m - 1)
+    have hinj_shift : Set.InjOn (fun j : ℕ ↦ j + s) ↑J :=
+      fun _ _ _ _ h ↦ Nat.add_right_cancel h
+    have himg_sub : J.image (fun j : ℕ ↦ j + s) ⊆ range (m - 1) := by
+      intro h hh
+      rcases mem_image.mp hh with ⟨j, hjJ, rfl⟩
+      exact mem_range.mpr (mem_filter.mp hjJ).2
+    calc (∑ j ∈ J, W (j + s))
+        = ∑ h ∈ J.image (fun j : ℕ ↦ j + s), W h := (sum_image hinj_shift).symm
+      _ ≤ ∑ h ∈ range (m - 1), W h :=
+          sum_le_sum_of_subset_of_nonneg himg_sub (fun h _ _ ↦ hW_nn h)
+  have hsq :
+      (∑ s ∈ range m, f s) * ∑ h ∈ range (m - 1), W h ≤
+        (harmonicSum m) ^ 2 * ∑ h ∈ range (m - 1), W h :=
+    mul_le_mul_of_nonneg_right (sum_harmonicSum_div_le_sq m)
+      (sum_nonneg fun h _ ↦ hW_nn h)
+  rw [hsum_eq]
+  linarith
+
 end ShapleyNetworkGame
 
 end TruthMines.ShapleyNetworkDesignPoS
