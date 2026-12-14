@@ -45,14 +45,14 @@ theorem Grid.gap (h : Grid u) (C : ℝ) :
 theorem Grid.before (h : Grid u) (n : ℕ) : u n + 1 ≤ u (n+1) :=
   h.strict (Nat.lt_succ_self _)
 
-theorem Grid.between (h : Grid u) {n k : ℕ} (h₁ : u n < k) (h₂ : k < u (n+1)) :
+theorem between_of_strict (h : StrictMono u) {n k : ℕ} (h₁ : u n < k) (h₂ : k < u (n+1)) :
     k ∉ Set.range u := by
   rintro ⟨m,rfl⟩
-  have := h.strict.lt_iff_lt.mp h₁
-  have := h.strict.lt_iff_lt.mp h₂
+  have := h.lt_iff_lt.mp h₁
+  have := h.lt_iff_lt.mp h₂
   omega
 
-theorem Sparse.run (h : Sparse u a d) (hu : Grid u) (n : ℕ) :
+theorem Sparse.run_of_strict (h : Sparse u a d) (hu : StrictMono u) (n : ℕ) :
     word d 0 (u (n+1)) =
       word d 0 (u n+1) * letter a ^ (u (n+1) - (u n+1)) := by
   have he (m : ℕ) (hm : u n+1+m ≤ u (n+1)) :
@@ -60,17 +60,31 @@ theorem Sparse.run (h : Sparse u a d) (hu : Grid u) (n : ℕ) :
     induction m with
     | zero => simp
     | succ k ih =>
-      have hd : d (0+(u n+1+k)) = a := h.outside _ (hu.between (n := n) (by omega) (by omega))
+      have hd : d (0+(u n+1+k)) = a := h.outside _ (between_of_strict hu (n := n) (by omega) (by omega))
       rw [← Nat.add_assoc, word, hd, ih (by omega), pow_succ, mul_assoc]
-  have h₁ := hu.before n
+  have h₁ : u n + 1 ≤ u (n+1) := hu (Nat.lt_succ_self n)
   have hg := he (u (n+1) - (u n+1)) (by omega)
   rw [Nat.add_sub_of_le h₁] at hg
   exact hg
 
-theorem Sparse.runs (h : Sparse u a d) (hu : Grid u) (n : ℕ) :
+theorem Sparse.runs_of_strict (h : Sparse u a d) (hu : StrictMono u) (n : ℕ) :
     word d 0 (u (n+1)+1) =
       word d 0 (u n+1) * letter a ^ (u (n+1) - (u n+1)) * letter (d (u (n+1))) := by
-  rw [word, Nat.zero_add, h.run hu]
+  rw [word, Nat.zero_add, h.run_of_strict hu]
+
+theorem Grid.between (h : Grid u) {n k : ℕ} (h₁ : u n < k) (h₂ : k < u (n+1)) :
+    k ∉ Set.range u :=
+  between_of_strict h.strict h₁ h₂
+
+theorem Sparse.run (h : Sparse u a d) (hu : Grid u) (n : ℕ) :
+    word d 0 (u (n+1)) =
+      word d 0 (u n+1) * letter a ^ (u (n+1) - (u n+1)) :=
+  h.run_of_strict hu.strict n
+
+theorem Sparse.runs (h : Sparse u a d) (hu : Grid u) (n : ℕ) :
+    word d 0 (u (n+1)+1) =
+      word d 0 (u n+1) * letter a ^ (u (n+1) - (u n+1)) * letter (d (u (n+1))) :=
+  h.runs_of_strict hu.strict n
 
 theorem Grid.often {P : ℕ → Prop} (hu : Grid u) (hf : ∃ᶠ k in atTop, P k)
     (hs : ∀ k, k ∉ Set.range u → ¬P k) : ∃ᶠ n in atTop, P (u (n+1)) := by

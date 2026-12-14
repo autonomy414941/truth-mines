@@ -70,17 +70,23 @@ theorem exceptional (b : ℤ) :
 
 variable {u : ℕ → ℕ} {d : ℕ → ℤ}
 
-theorem advance (hu : Grid u) (hd : Sparse u a d) (n : ℕ) :
+theorem advance_of_strict (hu : StrictMono u) (hd : Sparse u a d) (n : ℕ) :
     r.state d (u (n+1)+1) = r.leading ^ (u (n+1) - u n) •
       (r.state d (u n+1) * torus (r.ratio ^ (u (n+1) - u n)) *
         shock (r.change (d (u (n+1))))) := by
-  have hv := hu.before n
+  have hv : u n + 1 ≤ u (n+1) := hu (Nat.lt_succ_self n)
   have he : u (n+1) - (u n+1) + 1 = u (n+1) - u n := by omega
-  rw [state,hd.runs hu,map_mul,map_mul,mul_assoc,r.exceptional,
+  rw [state,hd.runs_of_strict hu,map_mul,map_mul,mul_assoc,r.exceptional,
     ← mul_assoc,← mul_assoc, mul_assoc _ _ ((Int.castRingHom K).mapMatrix (letter a)),
     ← map_mul, ← pow_succ, he, mul_assoc _ _ r.frame, r.diagonalize_power,
     mul_smul_comm, smul_mul_assoc, state]
   simp only [mul_assoc]
+
+theorem advance (hu : Grid u) (hd : Sparse u a d) (n : ℕ) :
+    r.state d (u (n+1)+1) = r.leading ^ (u (n+1) - u n) •
+      (r.state d (u n+1) * torus (r.ratio ^ (u (n+1) - u n)) *
+        shock (r.change (d (u (n+1))))) :=
+  r.advance_of_strict hu.strict hd n
 
 variable [NumberField K]
 

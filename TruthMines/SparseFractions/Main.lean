@@ -48,11 +48,10 @@ theorem one_iff (hu : Grid u) (hd : ∀ i, Sparse u 1 (d i)) :
     AlgebraicIndependent ℚ (fun i => value (d i)) ↔ DistinctTails 1 d :=
   independent_iff le_rfl hu hd (positive_column hd)
 
-theorem over_iff {K : IntermediateField qbar ℂ} (hK : ProductField K)
-    (ha : 1 ≤ a) (hu : Grid u) (hd : ∀ i, Sparse u a (d i))
-    (hr : ∀ n i j, d i n + d j n = 2*a → d i n = d j n) :
-    AlgebraicIndependent K.acl (fun i => (value (d i) : ℂ)) ↔ DistinctTails a d := by
-  rw [← independent_iff ha hu hd hr]
+theorem over_of_linear {K : IntermediateField qbar ℂ} (hK : ProductField K)
+    (hd : ∀ i, ∃ b, Alphabet (d i) b) (hc : ∀ i, ContinuedFractions.LinearComplexity (d i)) :
+    AlgebraicIndependent K.acl (fun i => (value (d i) : ℂ)) ↔
+      AlgebraicIndependent ℚ (fun i => value (d i)) := by
   let f := Complex.ofRealHom.toRatAlgHom
   constructor
   · intro h
@@ -60,11 +59,18 @@ theorem over_iff {K : IntermediateField qbar ℂ} (hK : ProductField K)
       (h.restrictScalars (algebraMap ℚ K.acl).injective)
   · intro h
     have hm (i : I) : (value (d i) : ℂ) ∈ fractionField := by
-      obtain ⟨b,hb⟩ := (hd i).bounded
-      exact IntermediateField.subset_adjoin qbar _ ⟨d i,b,hb,sparse_complexity hu (hd i),rfl⟩
+      obtain ⟨b,hb⟩ := hd i
+      exact IntermediateField.subset_adjoin qbar _ ⟨d i,b,hb,hc i,rfl⟩
     refine algebraicIndependent_of_disjoint (ContinuedFractions.disjoint hK)
       (fun i => ?_) (h.map' f.injective).algebraicClosure
     exact (le_sup_left.trans (IntermediateField.le_acl _)) (hm i)
+
+theorem over_iff {K : IntermediateField qbar ℂ} (hK : ProductField K)
+    (ha : 1 ≤ a) (hu : Grid u) (hd : ∀ i, Sparse u a (d i))
+    (hr : ∀ n i j, d i n + d j n = 2*a → d i n = d j n) :
+    AlgebraicIndependent K.acl (fun i => (value (d i) : ℂ)) ↔ DistinctTails a d := by
+  rw [← independent_iff ha hu hd hr]
+  exact over_of_linear hK (fun i => (hd i).bounded) (fun i => sparse_complexity hu (hd i))
 
 /-- The criterion over the relative algebraic closure of the curve-period field. -/
 theorem curve_iff (hu : Grid u) (hd : ∀ i, Sparse u 1 (d i)) :
