@@ -87,6 +87,62 @@ def max_bipartite_matching(adj: dict[int, list[int]], left_nodes: list[int]) -> 
     return sum(1 for u in left_nodes if dfs(u, set()))
 
 
+def direct_deficits_stats(
+    j: int, up_j: list[int], rem_mask: dict[int, int]
+) -> tuple[bool, int, dict[int, int]]:
+    """Computes |directDeficits(j, s)| for every s in surplus(j) (applicable to arbitrary j,
+    not only minimum-filter elements). Returns (all_within_excess, max_dd, dd_by_s)."""
+    defs_j = [x for x in up_j if (rem_mask[x] & j) == 0]
+    surps_j = [s for s in up_j if (rem_mask[s] & j).bit_count() >= 2]
+    all_ok = True
+    max_dd = 0
+    dd_by_s: dict[int, int] = {}
+    for s in surps_j:
+        deg_s = (rem_mask[s] & j).bit_count()
+        dd = [
+            x
+            for x in defs_j
+            if x != s
+            and (x & s) == s
+            and not any(
+                s2 != s and s2 != x and (s2 & s) == s and (x & s2) == s2
+                for s2 in surps_j
+            )
+        ]
+        dd_by_s[s] = len(dd)
+        if len(dd) > max_dd:
+            max_dd = len(dd)
+        if len(dd) > deg_s - 1:
+            all_ok = False
+    return all_ok, max_dd, dd_by_s
+
+
+def strict_descent_surplus_matching_size(
+    j: int, up_j: list[int], rem_mask: dict[int, int]
+) -> tuple[int, int]:
+    """Computes maximum strictly-descending surplus assignment (s in surplus(j) with s < x,
+    each s having capacity deg(s) - 1), instantiating
+    two_mul_card_upperFilter_le_of_strictDescent_partial_assignment with D0 = deficit(j)."""
+    defs_j = [x for x in up_j if (rem_mask[x] & j) == 0]
+    surps_j = [s for s in up_j if (rem_mask[s] & j).bit_count() >= 2]
+    adj: dict[int, list[int]] = {}
+    slot_map: dict[tuple[int, int], int] = {}
+    nxt = 0
+    for x in defs_j:
+        slots: list[int] = []
+        for s in surps_j:
+            if s != x and (x & s) == s:
+                deg = (rem_mask[s] & j).bit_count()
+                for sl in range(deg - 1):
+                    key = (s, sl)
+                    if key not in slot_map:
+                        slot_map[key] = nxt
+                        nxt += 1
+                    slots.append(slot_map[key])
+        adj[x] = slots
+    return max_bipartite_matching(adj, defs_j), len(defs_j)
+
+
 def verify_maximal_master_erase_bound(
     n: int, elems: list[int], rem_mask: dict[int, int], label: str
 ) -> tuple[int, int, int]:
@@ -189,24 +245,12 @@ def verify_maximal_master_erase_bound(
                 def_cnt <= excess_cnt and bd_cnt >= u_j and 2 * u_j <= len(elems),
                 f"{label}: weighted surplus-excess argmin check failed at {j}",
             )
-            defs_j = [x for x in up_j if (rem_mask[x] & j) == 0]
-            surps_j = [s for s in up_j if (rem_mask[s] & j).bit_count() >= 2]
-            for s in surps_j:
-                deg_s = (rem_mask[s] & j).bit_count()
-                direct_defs = [
-                    x
-                    for x in defs_j
-                    if x != s
-                    and (x & s) == s
-                    and not any(
-                        s2 != s and s2 != x and (s2 & s) == s and (x & s2) == s2
-                        for s2 in surps_j
-                    )
-                ]
-                require(
-                    len(direct_defs) <= deg_s - 1,
-                    f"{label}: directDeficits layer bound failed on argmin {j} at {s}",
-                )
+            matched_defs, total_defs = strict_descent_surplus_matching_size(j, up_j, rem_mask)
+            require(
+                matched_defs == total_defs,
+                f"{label}: strict-descent surplus assignment failed on argmin {j} "
+                f"({matched_defs} < {total_defs})",
+            )
     return len(max_jis), neg_bd_count, multi_def_argmin_count
 
 
@@ -522,6 +566,15 @@ def verify_universal_max_nonatom_witnesses() -> tuple[int, int]:
     min_up186 = min(len(ups186[j]) for j in jis186)
     argmins186 = [j for j in jis186 if len(ups186[j]) == min_up186]
     bd_star186 = sum((rem186[x] & j_star186).bit_count() for x in ups186[j_star186])
+    ok_chain186, _, dd_map_chain186 = direct_deficits_stats(j_chain186, up_chain186, rem186)
+    ok_star186, max_dd_star186, _ = direct_deficits_stats(j_star186, ups186[j_star186], rem186)
+    require(
+        (not ok_chain186)
+        and dd_map_chain186.get(0b111111, 0) == 4
+        and ok_star186
+        and max_dd_star186 == 0,
+        f"Relay-186: expected directDeficits overflow 4 > 1 at 0b111111 on J_chain, got {dd_map_chain186.get(0b111111, 0)}",
+    )
     require(
         argmins186 == [j_star186] and min_up186 == 8 and bd_star186 == 20,
         f"Relay-186: unexpected argmin stats {argmins186}, min_up={min_up186}, bd={bd_star186}",
@@ -610,10 +663,13 @@ def verify_universal_max_nonatom_witnesses() -> tuple[int, int]:
     for q in jis1513:
         jw1513 |= q ^ rem1513[q]
     min_u1513 = min(len(ups1513[q]) for q in jis1513)
+    argmins1513 = [q for q in jis1513 if len(ups1513[q]) == min_u1513]
+    arg_rks1513 = [q.bit_count() for q in argmins1513]
     arg_defs1513 = [
-        sum(1 for x in ups1513[q] if (rem1513[x] & q) == 0)
-        for q in jis1513
-        if len(ups1513[q]) == min_u1513
+        sum(1 for x in ups1513[q] if (rem1513[x] & q) == 0) for q in argmins1513
+    ]
+    arg_dd1513 = [
+        direct_deficits_stats(q, ups1513[q], rem1513)[:2] for q in argmins1513
     ]
     require(
         len(el1513) == 1513
@@ -621,8 +677,10 @@ def verify_universal_max_nonatom_witnesses() -> tuple[int, int]:
         and dl1513 == 0
         and jw1513 == el1513[-1]
         and min_u1513 == 190
-        and arg_defs1513 == [3, 3, 3, 3, 3, 3],
-        f"TwinZ3-1513: unexpected stats |L|={len(el1513)} dl={dl1513} defs={arg_defs1513}",
+        and arg_rks1513 == [4, 4, 4, 4, 4, 4]
+        and arg_defs1513 == [3, 3, 3, 3, 3, 3]
+        and arg_dd1513 == [(True, 1)] * 6,
+        f"TwinZ3-1513: unexpected stats |L|={len(el1513)} dl={dl1513} rks={arg_rks1513} dd={arg_dd1513}",
     )
     _, neg1513, mdef1513 = verify_maximal_master_erase_bound(12, el1513, rem1513, "TwinZ3-1513")
     require(mdef1513 == 6, f"TwinZ3-1513: expected 6 multi-deficit argmins, got {mdef1513}")
@@ -676,6 +734,66 @@ def verify_universal_max_nonatom_witnesses() -> tuple[int, int]:
     total_neg_bd += neg1841
     total_mdef_argmin += mdef1841
     verify_argmin_order_lowering_matching(12, el1841, rem1841, "MeetSepZ3-1841")
+
+    # 7. LockerBlowup-2897 (16-element ground set: m = 5, k = 3, |L| = 2897):
+    # Counterexample to local pointwise directDeficits capacity (and |deficit(J*)| <= max(2, |J*|))
+    # on a unique minimum-filter element J* = {a1..a5} (|J*| = 5, |up(J*)| = 459, |deficit(J*)| = 7):
+    # surplus s* = J* U {b2..b5, c3..c5} has deg(s*) = 2 (excess 1) and |directDeficits(J*, s*)| = 7 > 1,
+    # yet each deficit x_D also lies above an incomparable private surplus w_D = (s* \\ {c3}) U D,
+    # yielding a full 7/7 strict-descent surplus assignment (two_mul_card_upperFilter_le_of_strictDescent_partial_assignment)
+    # AND double-avoidance certification 7 <= 1 + 164 (two_mul_card_upperFilter_antimatroid_le_of_min_upperFilter_of_card_deficit_le_one_add_avoid_two).
+    m_lb, k_lb = 5, 3
+    n_lb = 3 * m_lb - 2 + k_lb
+    rules_lb: list[list[int]] = [[] for _ in range(n_lb)]
+    rules_lb[0] = [0]
+    for i in range(2, m_lb + 1):
+        b_idx = m_lb + (i - 2)
+        a_idx = i - 1
+        c_idx = 2 * m_lb - 1 + (i - 2)
+        rules_lb[b_idx] = [0]
+        rules_lb[a_idx] = [1 << (i - 2), 1 << b_idx]
+        rules_lb[c_idx] = [(1 << a_idx) | (1 << b_idx)]
+    for j_d in range(k_lb):
+        rules_lb[3 * m_lb - 2 + j_d] = [(1 << 0) | (1 << m_lb)]
+    el2897_opt = generate_reachable_sets(n_lb, rules_lb)
+    require(el2897_opt is not None, "LockerBlowup-2897: reachability failed")
+    el2897 = el2897_opt if el2897_opt is not None else []
+    rem2897 = verify_is_antimatroid(n_lb, el2897, "LockerBlowup-2897")
+    jis2897 = [s for s in el2897 if s != 0 and rem2897[s].bit_count() == 1]
+    ups2897 = {q: [x for x in el2897 if (x & q) == q] for q in jis2897}
+    j_lb = (1 << m_lb) - 1
+    min_u2897 = min(len(ups2897[q]) for q in jis2897)
+    argmins2897 = [q for q in jis2897 if len(ups2897[q]) == min_u2897]
+    s_star_lb = (
+        j_lb
+        | sum(1 << (m_lb + i - 2) for i in range(2, m_lb + 1))
+        | sum(1 << (2 * m_lb - 1 + i - 2) for i in range(3, m_lb + 1))
+    )
+    ok_lb, _, dd_map_lb = direct_deficits_stats(j_lb, ups2897[j_lb], rem2897)
+    def_lb = sum(1 for x in ups2897[j_lb] if (rem2897[x] & j_lb) == 0)
+    avoid_a1_a5 = sum(
+        1 for y in el2897 if not (y & (1 << 0)) and not (y & (1 << (m_lb - 1)))
+    )
+    require(
+        len(el2897) == 2897
+        and argmins2897 == [j_lb]
+        and min_u2897 == 459
+        and def_lb == 7
+        and (not ok_lb)
+        and dd_map_lb.get(s_star_lb, 0) == 7
+        and avoid_a1_a5 == 164
+        and def_lb <= 1 + avoid_a1_a5,
+        f"LockerBlowup-2897: unexpected stats |L|={len(el2897)} argmins={argmins2897} "
+        f"def={def_lb} ok_lb={ok_lb} dd={dd_map_lb.get(s_star_lb, 0)} avoid={avoid_a1_a5}",
+    )
+    _, neg2897, mdef2897 = verify_maximal_master_erase_bound(
+        n_lb, el2897, rem2897, "LockerBlowup-2897"
+    )
+    require(mdef2897 == 1, f"LockerBlowup-2897: expected 1 multi-deficit argmin, got {mdef2897}")
+    total_neg_bd += neg2897
+    total_mdef_argmin += mdef2897
+    verify_argmin_order_lowering_matching(n_lb, el2897, rem2897, "LockerBlowup-2897")
+
     return total_neg_bd, total_mdef_argmin
 
 
@@ -765,10 +883,33 @@ def verify_exhaustive_m4_census() -> tuple[int, int, int]:
             sj = elems[j]
             up_cnt = 0
             bd_cnt = 0
+            def_cnt = 0
+            excess_cnt = 0
             for x in range(j, n_l):
                 if (elems[x] & sj) == sj:
                     up_cnt += 1
-                    bd_cnt += sum(1 for y in preds[x] if (elems[y] & sj) != sj)
+                    deg = sum(1 for y in preds[x] if (elems[y] & sj) != sj)
+                    bd_cnt += deg
+                    if deg == 0:
+                        def_cnt += 1
+                    elif deg >= 2:
+                        excess_cnt += deg - 1
+            non_bd_cnt = 0
+            for y in range(n_l):
+                sy = elems[y]
+                if (sy & sj) != sj:
+                    u = sy | sj
+                    jv = elems[-1]
+                    for c in range(max(y, j), n_l):
+                        sc = elems[c]
+                        if (sc & u) == u:
+                            jv &= sc
+                    if idx[jv] not in cov_set[y]:
+                        non_bd_cnt += 1
+            require(
+                n_l + def_cnt == 2 * up_cnt + excess_cnt + non_bd_cnt,
+                f"m=4 labeled census: master exact half-size identity failed at {j}",
+            )
             j_stats.append((up_cnt, bd_cnt - up_cnt, j))
             best_surplus = max(best_surplus, bd_cnt - up_cnt)
         require(
@@ -933,15 +1074,15 @@ def main() -> None:
     print(
         f"VERIFIED: Z3-109 (J intersect D(L) = 0, 1' = top, 3 argmins with |deficit| = 1, "
         f"6 rank-4 surpluses [5,5,5,8,8,8]), CrossGate-19, ChainBlowup-28 (|max(N)| = 3, 17/28), "
-        f"Locker-251 (unique argmin 0b1111), Relay-186 (lower-ideal matching 17/20 vs global bd 44/20 "
-        f"& unique argmin 20/8), TwinLock-15 (bd sharpness 6/7 at |deficit| = 2, half-size 14/15 via "
-        f"nonBoundaryCompl=2), TwinZ3-1513 (J intersect D(L) = 0, 1' = top, 6 argmins with |deficit| = 3 "
-        f"<= |J*| = 4 & directDeficits <= 1), MeetSepZ3-1841 (1' = top, argmin intersect D(L) = 0, "
-        f"6 meet-separated 2-deficit argmins), all 2479 labeled m=4 families ({usm_cnt} USM with "
-        f"0 directDeficits/matching failures + {non_usm_cnt} non-USM with {non_usm_argmin_fails} "
-        f"argmin failures), and {gen_cnt}+{z3_cnt} seeded antimatroids "
-        f"(strict Q_e compensation on {tot_neg_bd}/{tot_neg_bd} negative-bd maximal J; "
-        f"{tot_mdef_argmin} multi-deficit argmins verified with 0 directDeficits failures)."
+        f"Locker-251 (unique argmin 0b1111), Relay-186 (J_chain directDeficits 4>1 vs argmin 20/8), "
+        f"TwinLock-15 (bd sharpness 6/7 at |deficit| = 2, half-size 14/15 via nonBoundaryCompl=2), "
+        f"TwinZ3-1513 (J intersect D(L) = 0, 1' = top, 6 rank-4 argmins with |deficit| = 3 & max directDeficits = 1), "
+        f"MeetSepZ3-1841 (1' = top, argmin intersect D(L) = 0, 6 meet-separated 2-deficit argmins), "
+        f"LockerBlowup-2897 (unique argmin |J*| = 5 with |deficit| = 7 & directDeficits 7>1 resolved by "
+        f"7/7 strict-descent matching & avoid-two 7<=165), all 2479 labeled m=4 families ({usm_cnt} USM + "
+        f"{non_usm_cnt} non-USM with {non_usm_argmin_fails} argmin failures, master identity verified on all J), "
+        f"and {gen_cnt}+{z3_cnt} seeded antimatroids (strict Q_e compensation on {tot_neg_bd}/{tot_neg_bd} "
+        f"negative-bd maximal J; {tot_mdef_argmin} multi-deficit argmins verified)."
     )
 
 

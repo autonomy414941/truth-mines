@@ -1451,6 +1451,146 @@ theorem two_mul_card_upperFilter_antimatroid_le_of_min_upperFilter_of_card_defic
   two_mul_card_upperFilter_antimatroid_le_of_maximal_of_card_deficit_le_max J hJ_irr
     (maximal_supIrred_of_min_upperFilter hmin) hdef
 
+/-- **Exact Characterization of Non-Boundary Complement Sets in an Antimatroid**:
+In any antimatroid `𝒜`, a feasible set `Y` lies outside `↑J` and outside the bottom-endpoint image
+of `∂(↑J)` (`Y ∈ nonBoundaryCompl J`) if and only if `Y` misses at least two elements of `J`
+(`2 ≤ |J \ Y|`). -/
+theorem mem_nonBoundaryCompl_antimatroid_iff [IsAntimatroid 𝒜]
+    (J Y : AntimatroidLattice 𝒜) :
+    Y ∈ nonBoundaryCompl J ↔ 2 ≤ (J.val \ Y.val).card := by
+  rw [mem_nonBoundaryCompl, antimatroid_le_iff]
+  constructor
+  · rintro ⟨hnot_sub, hnot_cov⟩
+    rcases Finset.not_subset.mp hnot_sub with ⟨e, heJ, he_not_Y⟩
+    by_contra hlt2
+    have hle1 : (J.val \ Y.val).card ≤ 1 := by omega
+    have hmem_sdiff : e ∈ J.val \ Y.val := Finset.mem_sdiff.mpr ⟨heJ, he_not_Y⟩
+    have hpos : 0 < (J.val \ Y.val).card := Finset.card_pos.mpr ⟨e, hmem_sdiff⟩
+    have hcard1 : (J.val \ Y.val).card = 1 := by omega
+    rcases Finset.card_eq_one.mp hcard1 with ⟨a, ha_eq⟩
+    have hea : e = a := Finset.mem_singleton.mp (ha_eq ▸ hmem_sdiff)
+    subst hea
+    apply hnot_cov
+    apply (antimatroid_covBy_iff Y (Y ⊔ J)).mpr
+    refine ⟨e, he_not_Y, ?_⟩
+    rw [antimatroid_sup_val]
+    ext u
+    simp only [Finset.mem_union, Finset.mem_insert]
+    constructor
+    · rintro (huY | huJ)
+      · exact Or.inr huY
+      · by_cases huY' : u ∈ Y.val
+        · exact Or.inr huY'
+        · have hus : u ∈ J.val \ Y.val := Finset.mem_sdiff.mpr ⟨huJ, huY'⟩
+          rw [ha_eq, Finset.mem_singleton] at hus
+          exact Or.inl hus
+    · rintro (rfl | huY)
+      · exact Or.inr heJ
+      · exact Or.inl huY
+  · intro hge2
+    refine ⟨?_, ?_⟩
+    · intro hsub
+      have hemp : J.val \ Y.val = ∅ := Finset.sdiff_eq_empty_iff_subset.mpr hsub
+      rw [hemp, Finset.card_empty] at hge2
+      omega
+    · intro hcov
+      rcases (antimatroid_covBy_iff Y (Y ⊔ J)).mp hcov with ⟨e, _, hsup_eq⟩
+      rw [antimatroid_sup_val] at hsup_eq
+      have hsub_sing : J.val \ Y.val ⊆ {e} := by
+        intro u hu
+        rcases Finset.mem_sdiff.mp hu with ⟨huJ, hu_not_Y⟩
+        have hu_union : u ∈ Y.val ∪ J.val := Finset.mem_union_right Y.val huJ
+        rw [hsup_eq, Finset.mem_insert] at hu_union
+        rcases hu_union with rfl | huY
+        · exact Finset.mem_singleton_self u
+        · exact (hu_not_Y huY).elim
+      have hle1 : (J.val \ Y.val).card ≤ ({e} : Finset α).card := Finset.card_le_card hsub_sing
+      rw [Finset.card_singleton] at hle1
+      omega
+
+/-- **Double-Avoidance Lower Bound on `nonBoundaryCompl`**:
+For any two distinct elements `e₁ ≠ e₂` of `J`, every feasible set `Y ∈ 𝒜` avoiding both `e₁` and
+`e₂` misses at least `{e₁, e₂} ⊆ J \ Y` and therefore belongs to `nonBoundaryCompl J`. -/
+theorem card_avoid_two_le_nonBoundaryCompl [IsAntimatroid 𝒜]
+    (J : AntimatroidLattice 𝒜) {e₁ e₂ : α}
+    (he₁ : e₁ ∈ J.val) (he₂ : e₂ ∈ J.val) (hne : e₁ ≠ e₂) :
+    (𝒜.filter (fun Y => e₁ ∉ Y ∧ e₂ ∉ Y)).card ≤ (nonBoundaryCompl J).card := by
+  let g : Finset α → AntimatroidLattice 𝒜 := fun Y =>
+    if hY : Y ∈ 𝒜 then ⟨Y, hY⟩ else J
+  have hg_maps :
+      Set.MapsTo g ((𝒜.filter (fun Y => e₁ ∉ Y ∧ e₂ ∉ Y)) : Set (Finset α))
+        (nonBoundaryCompl J : Set _) := by
+    intro Y hY
+    rw [Finset.mem_coe, Finset.mem_filter] at hY
+    rcases hY with ⟨hY_mem, he₁Y, he₂Y⟩
+    rw [Finset.mem_coe]
+    simp only [g, hY_mem, ↓reduceDIte]
+    rw [mem_nonBoundaryCompl_antimatroid_iff]
+    have hpair_sub : ({e₁, e₂} : Finset α) ⊆ J.val \ Y := by
+      intro u hu
+      rcases Finset.mem_insert.mp hu with rfl | hu₂
+      · exact Finset.mem_sdiff.mpr ⟨he₁, he₁Y⟩
+      · rw [Finset.mem_singleton.mp hu₂]
+        exact Finset.mem_sdiff.mpr ⟨he₂, he₂Y⟩
+    have hcard_pair : ({e₁, e₂} : Finset α).card = 2 := Finset.card_pair hne
+    calc
+      2 = ({e₁, e₂} : Finset α).card := hcard_pair.symm
+      _ ≤ (J.val \ Y).card := Finset.card_le_card hpair_sub
+  have hg_inj : Set.InjOn g ((𝒜.filter (fun Y => e₁ ∉ Y ∧ e₂ ∉ Y)) : Set (Finset α)) := by
+    intro Y₁ hY₁ Y₂ hY₂ heq
+    rw [Finset.mem_coe, Finset.mem_filter] at hY₁ hY₂
+    have hval := congrArg AntimatroidLattice.val heq
+    simpa only [g, hY₁.1, hY₂.1, ↓reduceDIte] using hval
+  exact Finset.card_le_card_of_injOn g hg_maps hg_inj
+
+/-- **Unconditional Double-Avoidance Multi-Deficit Exact `1/2` Theorem**:
+In any finite antimatroid `𝒜`, let `J ∈ max(J(𝒜))` contain distinct elements `e₁ ≠ e₂`. Whenever
+`|deficitUpperFilter J| ≤ 1 + |{Y ∈ 𝒜 : e₁ ∉ Y ∧ e₂ ∉ Y}|`, combining `+1` surplus excess from
+`exists_mem_surplusUpperFilter_lt_of_mem_deficitUpperFilter` with `card_avoid_two_le_nonBoundaryCompl`
+yields `2 * |↑J| ≤ |𝒜|` unconditionally—certifying multi-deficit minimum-filter examples such as
+`LockerBlowup-2897` (`|deficit(J*)| = 7 > |J*| = 5`, where local `directDeficits` capacity fails
+at `7 > 1`, yet `7 ≤ 1 + 164` holds for `e₁ = a₁, e₂ = a₅`) and its 23-point extension. -/
+theorem two_mul_card_upperFilter_antimatroid_le_of_maximal_of_card_deficit_le_one_add_avoid_two
+    [IsAntimatroid 𝒜] (J : AntimatroidLattice 𝒜) (hJ_irr : SupIrred J)
+    (hJ_max : ∀ Q : AntimatroidLattice 𝒜, SupIrred Q → J ≤ Q → Q = J)
+    {e₁ e₂ : α} (he₁ : e₁ ∈ J.val) (he₂ : e₂ ∈ J.val) (hne : e₁ ≠ e₂)
+    (hdef : (deficitUpperFilter J).card ≤
+      1 + (𝒜.filter (fun Y => e₁ ∉ Y ∧ e₂ ∉ Y)).card) :
+    2 * (upperFilter J).card ≤ 𝒜.card := by
+  have havoid := card_avoid_two_le_nonBoundaryCompl J he₁ he₂ hne
+  have hle_card : 2 * (upperFilter J).card ≤ Fintype.card (AntimatroidLattice 𝒜) := by
+    rw [two_mul_card_upperFilter_le_iff_deficit_le_surplusExcess_add_nonBoundaryCompl]
+    by_cases hne_def : (deficitUpperFilter J).Nonempty
+    · rcases hne_def with ⟨X, hX⟩
+      rcases exists_mem_surplusUpperFilter_lt_of_mem_deficitUpperFilter
+          (isUpperSemimodular_antimatroidLattice (𝒜 := 𝒜)) hJ_irr hJ_max hX with
+        ⟨S, hS, _⟩
+      have hdeg : 2 ≤ (boundaryLowerCovers J S).card := (Finset.mem_filter.mp hS).2
+      have hS_le :
+          (boundaryLowerCovers J S).card - 1 ≤
+            ∑ s' ∈ surplusUpperFilter J, ((boundaryLowerCovers J s').card - 1) :=
+        Finset.single_le_sum (f := fun s' => (boundaryLowerCovers J s').card - 1)
+          (fun _ _ => Nat.zero_le _) hS
+      omega
+    · rw [Finset.not_nonempty_iff_eq_empty] at hne_def
+      rw [hne_def]
+      simp
+  rwa [card_antimatroidLattice] at hle_card
+
+/-- **Minimum-Filter Double-Avoidance Multi-Deficit Exact `1/2` Corollary**:
+Applies `two_mul_card_upperFilter_antimatroid_le_of_maximal_of_card_deficit_le_one_add_avoid_two`
+to any minimum-filter join-irreducible `J* ∈ argmin_{Q ∈ J(𝒜)} |↑Q|`. -/
+theorem two_mul_card_upperFilter_antimatroid_le_of_min_upperFilter_of_card_deficit_le_one_add_avoid_two
+    [IsAntimatroid 𝒜] (J : AntimatroidLattice 𝒜) (hJ_irr : SupIrred J)
+    (hmin : ∀ Q ∈ supIrredFinset (AntimatroidLattice 𝒜),
+      (upperFilter J).card ≤ (upperFilter Q).card)
+    {e₁ e₂ : α} (he₁ : e₁ ∈ J.val) (he₂ : e₂ ∈ J.val) (hne : e₁ ≠ e₂)
+    (hdef : (deficitUpperFilter J).card ≤
+      1 + (𝒜.filter (fun Y => e₁ ∉ Y ∧ e₂ ∉ Y)).card) :
+    2 * (upperFilter J).card ≤ 𝒜.card :=
+  two_mul_card_upperFilter_antimatroid_le_of_maximal_of_card_deficit_le_one_add_avoid_two J hJ_irr
+    (maximal_supIrred_of_min_upperFilter hmin) he₁ he₂ hne hdef
+
 end ElementAvoidanceInduction
 
 end TruthMines.UnionClosed

@@ -1140,6 +1140,37 @@ theorem two_mul_card_upperFilter_le_of_min_upperFilter_of_directDeficits_le_exce
   two_mul_card_upperFilter_le_of_maximal_supIrred_of_directDeficits_le_excess husm hj
     (maximal_supIrred_of_min_upperFilter hmin) hlayer
 
+/-- **Multi-Candidate Strict-Descent & Complement-Slack Assignment Theorem**:
+When a deficit `x ∈ deficitUpperFilter j` lies above multiple incomparable surplus elements (as in
+`LockerBlowup-2897`, where `directDeficits` overcounts `x` across incomparable surpluses), it
+suffices to route a subset `D₀ ⊆ deficitUpperFilter j` via a strictly descending witness map
+`σ` (`σ x ∈ surplusUpperFilter j` and `σ x < x`) within fiber excess capacity
+`(|boundaryLowerCovers j s| - 1)` while absorbing the remaining deficits
+`deficitUpperFilter j \ D₀` into `nonBoundaryCompl j`. -/
+theorem two_mul_card_upperFilter_le_of_strictDescent_partial_assignment
+    {j : L} (hj : SupIrred j) (D₀ : Finset L) (hD₀ : D₀ ⊆ deficitUpperFilter j)
+    (σ : L → L)
+    (hσ_surp : ∀ x ∈ D₀, σ x ∈ surplusUpperFilter j ∧ σ x < x)
+    (hσ_cap : ∀ s ∈ surplusUpperFilter j,
+      (D₀.filter (fun x => σ x = s)).card ≤ (boundaryLowerCovers j s).card - 1)
+    (hrem_compl : (deficitUpperFilter j \ D₀).card ≤ (nonBoundaryCompl j).card) :
+    2 * (upperFilter j).card ≤ Fintype.card L ∧
+      (dualOrderIdealFamily L).card ≤
+        2 * ((dualOrderIdealFamily L).filter (fun A => j ∈ A)).card := by
+  have hsplit : (deficitUpperFilter j \ D₀).card + D₀.card = (deficitUpperFilter j).card :=
+    Finset.card_sdiff_add_card_eq_card hD₀
+  have hfiber :
+      D₀.card = ∑ s ∈ surplusUpperFilter j, (D₀.filter (fun x => σ x = s)).card :=
+    Finset.card_eq_sum_card_fiberwise (fun x hx => (hσ_surp x hx).1)
+  have hD₀_le :
+      D₀.card ≤ ∑ s ∈ surplusUpperFilter j, ((boundaryLowerCovers j s).card - 1) := by
+    rw [hfiber]
+    exact Finset.sum_le_sum hσ_cap
+  have hhalf : 2 * (upperFilter j).card ≤ Fintype.card L := by
+    rw [two_mul_card_upperFilter_le_iff_deficit_le_surplusExcess_add_nonBoundaryCompl]
+    omega
+  exact ⟨hhalf, (frankl_dualOrderIdealFamily_iff hj).mpr hhalf⟩
+
 end SurplusBeforeDeficit
 
 end TruthMines.UnionClosed
