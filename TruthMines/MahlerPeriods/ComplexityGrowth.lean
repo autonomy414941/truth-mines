@@ -21,7 +21,7 @@ open Core.NumberTheory.Transcendence Filter
 
 variable {b : ℕ} {x : ℝ}
 
-private theorem few_words_of_not_growth (hb : 1 < b)
+theorem few_words_of_not_growth (hb : 1 < b)
     (h : ¬ Tendsto (fun n : ℕ => (complexity b x n : ℝ) / n) atTop atTop) :
     ∃ K : ℕ, ∃ᶠ n in atTop, complexity b x (4 * n) ≤ K * n := by
   rw [tendsto_atTop, not_forall] at h

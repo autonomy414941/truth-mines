@@ -17,9 +17,9 @@ namespace TruthMines.MahlerPeriods
 
 open Core.NumberTheory.Transcendence Filter Topology FormalMultilinearSeries
 
-/-- A complex analytic germ at zero with algebraic Taylor coefficients. -/
-def AlgebraicTaylor (f : ℂ → ℂ) : Prop :=
-  ∃ p : FormalMultilinearSeries ℂ ℂ ℂ, HasFPowerSeriesAt f p 0 ∧ ∀ n, p.coeff n ∈ qbar
+/-- A complex analytic germ at zero with Taylor coefficients in the indicated field. -/
+def AlgebraicTaylor (f : ℂ → ℂ) (F : IntermediateField ℚ ℂ := qbar) : Prop :=
+  ∃ p : FormalMultilinearSeries ℂ ℂ ℂ, HasFPowerSeriesAt f p 0 ∧ ∀ n, p.coeff n ∈ F
 
 variable {ι : Type} {x : ι → ℕ → ℚ} {t : ℕ → ℂ} {f : ℂ → ℂ}
 
@@ -45,11 +45,18 @@ private theorem remainder_growth [Sampling] {p : FormalMultilinearSeries ℂ ℂ
   rw [mul_assoc]
   exact hn.trans (mul_le_mul_of_nonneg_left hm hb)
 
+variable {F G : IntermediateField ℚ ℂ}
+
+theorem AlgebraicTaylor.mono (hf : AlgebraicTaylor f F) (h : F ≤ G) :
+    AlgebraicTaylor f G := by
+  obtain ⟨p, hp, hc⟩ := hf
+  exact ⟨p, hp, fun n => h (hc n)⟩
+
 private theorem partialSum_mem [Sampling] {p : FormalMultilinearSeries ℂ ℂ ℂ}
-    (hp : ∀ n, p.coeff n ∈ qbar) (ht : t ∈ parameters x) (N : ℕ) :
-    (fun n => p.partialSum N (t n)) ∈ level x 0 := by
+    (hp : ∀ n, p.coeff n ∈ F) (ht : t ∈ parameters F x) (N : ℕ) :
+    (fun n => p.partialSum N (t n)) ∈ level F x 0 := by
   have eq : (fun n => p.partialSum N (t n)) =
-      ∑ j ∈ Finset.range N, (⟨p.coeff j, hp j⟩ : qbar) • t ^ j := by
+      ∑ j ∈ Finset.range N, (⟨p.coeff j, hp j⟩ : F) • t ^ j := by
     funext n
     rw [Finset.sum_apply, partialSum]
     refine Finset.sum_congr rfl fun j _ => ?_
@@ -61,8 +68,9 @@ private theorem partialSum_mem [Sampling] {p : FormalMultilinearSeries ℂ ℂ �
   rw [pow_zero, one_mul]
   exact Submodule.pow_mem_pow _ ht _
 
-theorem AlgebraicTaylor.approx [Sampling] (hf : AlgebraicTaylor f) (ht : t ∈ parameters x) (w : ℝ) :
-    ∃ v ∈ level x 0, (fun n => f (t n)) - v ∈ growth (-w) := by
+theorem AlgebraicTaylor.approx [Sampling] (hf : AlgebraicTaylor f F)
+    (ht : t ∈ parameters F x) (w : ℝ) :
+    ∃ v ∈ level F x 0, (fun n => f (t n)) - v ∈ growth (-w) := by
   obtain ⟨p, hp, ha⟩ := hf
   obtain ⟨N, hN⟩ := exists_nat_ge w
   exact ⟨_, partialSum_mem ha ht N, growth.mono (neg_le_neg hN) (remainder_growth hp ht.2 N)⟩

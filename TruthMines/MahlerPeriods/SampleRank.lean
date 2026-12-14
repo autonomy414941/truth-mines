@@ -7,7 +7,7 @@ import TruthMines.MahlerPeriods.Elimination
 # Rank retained at finite precision
 
 Take independent rational germs whose common denominator and numerators
-are bounded by `exp (H n)`. With period coefficients, at least half the
+are bounded by `exp (H n)`. With coefficients satisfying the product bound, at least half the
 dimension survives even after discarding errors of order `exp (-3 H n)`.
 Indeed, if a majority of the coordinates can be eliminated, every such
 elimination more than pays for a coordinate left unchanged.
@@ -112,33 +112,30 @@ private theorem sample_ne_zero (hH : 0 < H) (hw : 3 * H ≤ w)
   exact (mul_eq_zero.mp he'.symm).resolve_left (by exact_mod_cast hm.1)
 
 /-- At precision at least three times the logarithmic height bound, at
-least half the rational dimension survives with curve-period coefficients. -/
-theorem sample_rank (hsub : CurvePeriods.IQComplex) (hH : 0 < H) (hw : 3 * H ≤ w)
+least half the rational dimension survives after extending scalars. -/
+theorem sample_rank {L : Type} [Field L] [Algebra L ℂ] (hsub : ProductBound L)
+    (hH : 0 < H) (hw : 3 * H ≤ w)
     (hb : HeightBound x H) (hx : LinearIndependent ℚ (germ ∘ x)) :
-    Fintype.card ι ≤ 2 * finrank Curves.periodField
-      (Submodule.span Curves.periodField (Set.range (fun i => sample w (complexify (x i))))) := by
+    Fintype.card ι ≤ 2 * finrank L
+      (Submodule.span L (Set.range (fun i => sample w (complexify (x i))))) := by
   classical
   obtain ⟨d, p, hp⟩ := hb
   let v := fun i => sample w (complexify (x i))
-  obtain ⟨s, A, hs, ha, hA, hsA, hsA'⟩ := elimination (L := ℂ) Curves.periodField v
-  change Fintype.card ι ≤ 2 * finrank Curves.periodField
-    (Submodule.span Curves.periodField (Set.range v))
+  obtain ⟨s, A, hs, ha, hA, hsA, hsA'⟩ := elimination (L := ℂ) L v
+  change Fintype.card ι ≤ 2 * finrank L
+    (Submodule.span L (Set.range v))
   rw [← hs]
   by_contra! hsmall
   have hn : Nonempty ι := Fintype.card_pos_iff.mp (by omega)
   obtain ⟨i⟩ := hn
   have hpos : 0 < s.card := by
-    have : Module.Finite Curves.periodField (Submodule.span Curves.periodField (Set.range v)) :=
+    have : Module.Finite L (Submodule.span L (Set.range v)) :=
       Module.Finite.span_of_finite _ (Set.finite_range _)
     rw [hs, finrank_pos_iff_exists_ne_zero]
     exact ⟨⟨v i, Submodule.subset_span (Set.mem_range_self i)⟩,
       (fun he => sample_ne_zero hH hw hp hx i (congrArg Subtype.val he))⟩
-  have hprod := period_product (d := d) (p := p) hsub (by omega) hx
-    (hp.mono fun _ hn => ⟨hn.1, fun j => (hn.2.2 j).1⟩) A ha (by
-      intro i j
-      obtain ⟨z, hz⟩ := hA i j
-      rw [← hz]
-      exact z.property)
+  have hprod := hsub (d := d) (p := p) (by omega) hx
+    (hp.mono fun _ hn => ⟨hn.1, fun j => (hn.2.2 j).1⟩) A ha hA
   have hoff : ∀ᶠ n in along, ∀ i : (sᶜ : Finset ι),
       ‖A.mulVec (fun j => (p n j : ℂ)) i‖ ≤ scale (-H) n := by
     refine eventually_all.mpr fun i => small_row (p := p) (d := d) hH hw

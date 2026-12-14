@@ -27,7 +27,9 @@ structure TaylorOver (K : Subfield ℂ) (a : ℂ) (f : ℂ → ℂ) : Prop where
 
 variable {K : Subfield ℂ} {a : ℂ} {f g : ℂ → ℂ}
 
-theorem algebraicTaylor_iff : AlgebraicTaylor f ↔ TaylorOver qbar.toSubfield 0 f := by
+variable {F : IntermediateField ℚ ℂ}
+
+theorem algebraicTaylor_iff : AlgebraicTaylor f F ↔ TaylorOver F.toSubfield 0 f := by
   constructor
   · rintro ⟨p, hp, hc⟩
     have hf : AnalyticAt ℂ f 0 := ⟨_, hp⟩
@@ -35,13 +37,13 @@ theorem algebraicTaylor_iff : AlgebraicTaylor f ↔ TaylorOver qbar.toSubfield 0
     have h := hc n
     rw [hp.eq_formalMultilinearSeries hf.hasFPowerSeriesAt, coeff_ofScalars] at h
     have hfac : (n.factorial : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero _)
-    change iteratedDeriv n f 0 ∈ qbar
+    change iteratedDeriv n f 0 ∈ F
     simpa only [div_mul_cancel₀ _ hfac] using
-      mul_mem h (natCast_mem qbar n.factorial)
+      mul_mem h (natCast_mem F n.factorial)
   · intro h
     refine ⟨_, h.analytic.hasFPowerSeriesAt, fun n => ?_⟩
     rw [coeff_ofScalars]
-    exact qbar.div_mem (h.coeff n) (natCast_mem _ _)
+    exact F.div_mem (h.coeff n) (natCast_mem _ _)
 
 namespace TaylorOver
 
@@ -86,7 +88,7 @@ theorem comp (h : TaylorOver K (g a) f) (j : TaylorOver K a g) :
 
 end TaylorOver
 
-theorem AlgebraicTaylor.deriv (h : AlgebraicTaylor f) : AlgebraicTaylor (deriv f) :=
+theorem AlgebraicTaylor.deriv (h : AlgebraicTaylor f F) : AlgebraicTaylor (deriv f) F :=
   algebraicTaylor_iff.mpr (algebraicTaylor_iff.mp h).deriv
 
 end TruthMines.MahlerPeriods

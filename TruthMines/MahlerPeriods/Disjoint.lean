@@ -29,11 +29,13 @@ theorem Representable.mem {a : ℂ} (ha : Representable a) : a ∈ approximation
 
 variable {I : Type} {y : I → ℂ}
 
-private theorem clear [Fintype I] (h : ∀ i, y i ∈ approximationField)
+omit [Sampling] in
+private theorem clear {A : Subalgebra qbar ℂ} [Fintype I]
+    (h : ∀ i, y i ∈ IntermediateField.adjoin qbar (A : Set ℂ))
     (hy : LinearIndependent qbar y) :
-    ∃ c : ℂ, c ≠ 0 ∧ ∀ i, Representable (c * y i) := by
+    ∃ c : ℂ, c ≠ 0 ∧ ∀ i, c * y i ∈ A := by
   classical
-  simp only [approximationField, IntermediateField.mem_adjoin_iff_div,
+  simp only [IntermediateField.mem_adjoin_iff_div,
     Algebra.adjoin_eq] at h
   choose p hp d hd e using h
   have hn : ∀ i, d i ≠ 0 := by
@@ -42,18 +44,28 @@ private theorem clear [Fintype I] (h : ∀ i, y i ∈ approximationField)
     rw [e i, hi, div_zero]
   refine ⟨∏ i, d i, Finset.prod_ne_zero_iff.mpr (fun i _ => hn i), fun i => ?_⟩
   rw [← Finset.prod_erase_mul _ d (Finset.mem_univ i), mul_assoc, e i, mul_div_cancel₀ _ (hn i)]
-  exact represented.mul_mem (represented.prod_mem (fun j _ => hd j)) (hp i)
+  exact A.mul_mem (A.prod_mem (fun j _ => hd j)) (hp i)
+
+omit [Sampling] in
+/-- Clear all denominators at once when transferring independence
+from a subalgebra to its field of fractions. -/
+theorem independent_adjoin {A : Subalgebra qbar ℂ} {E : Type} [Field E] [Algebra E ℂ]
+    (ht : ∀ {J : Type} [Fintype J] {z : J → ℂ},
+      (∀ j, z j ∈ A) → LinearIndependent qbar z → LinearIndependent E z)
+    (h : ∀ i, y i ∈ IntermediateField.adjoin qbar (A : Set ℂ))
+    (hy : LinearIndependent qbar y) : LinearIndependent E y := by
+  rw [linearIndependent_iff_finset_linearIndependent]
+  intro s
+  have hs := hy.comp (fun i : s => i.val) Subtype.val_injective
+  obtain ⟨c, hc, hcy⟩ := clear (A := A) (y := y ∘ (fun i : s => i.val)) (fun i => h i.val) hs
+  apply LinearIndependent.of_comp (LinearMap.mulLeft E c)
+  exact ht hcy
+    (hs.map' (LinearMap.mulLeft qbar c) (LinearMap.ker_eq_bot.mpr (mul_right_injective₀ hc)))
 
 /-- Extending scalars to all curve periods creates no new linear relations. -/
 theorem period_linearIndependent (h : ∀ i, y i ∈ approximationField)
     (hy : LinearIndependent qbar y) : LinearIndependent Curves.periodField y := by
-  rw [linearIndependent_iff_finset_linearIndependent]
-  intro s
-  have hs := hy.comp (fun i : s => i.val) Subtype.val_injective
-  obtain ⟨c, hc, hcy⟩ := clear (y := y ∘ (fun i : s => i.val)) (fun i => h i.val) hs
-  apply LinearIndependent.of_comp (LinearMap.mulLeft Curves.periodField c)
-  exact independent_of_representable hcy
-    (hs.map' (LinearMap.mulLeft qbar c) (LinearMap.ker_eq_bot.mpr (mul_right_injective₀ hc)))
+  exact independent_adjoin (A := represented) independent_of_representable h hy
 
 /-- The entire approximation field is linearly disjoint from the field
 of curve periods over the algebraic numbers. -/

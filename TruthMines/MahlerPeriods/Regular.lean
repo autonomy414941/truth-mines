@@ -41,14 +41,23 @@ theorem RationalOn.orbit {g : ℂ → ℂ} (hg : RationalOn U g) (hq : 1 < q)
 
 /-- Every component evaluated on a regular orbit belongs to the
 approximation algebra. -/
+theorem representable_of_system_over [Sampling] {F : IntermediateField ℚ ℂ}
+    (hq : 1 < q) (ha : ‖(a : ℂ)‖ < 1)
+    (hf : ∀ i, AlgebraicTaylor (f i) F) (hA : ∀ i j, RationalOn U (A i j))
+    (hu : ∀ k : ℕ, (a : ℂ) ^ (q ^ k) ∈ U)
+    (he : ∀ z ∈ U, ∀ i, f i z = ∑ j, A i j z * f j (z ^ q)) (i : I) :
+    ∃ G : IntermediateField ℚ ℂ, Module.Finite ℚ G ∧ Representable (f i a) (F ⊔ G) := by
+  choose v hv ev using fun i j => (hA i j).orbit hq hu
+  refine representable_of_orbit_over (A := fun k i j => v i j k) hq ha hf hv (fun k l => ?_) i
+  simp only [ev, pow_succ q k, pow_mul]
+  exact he _ (hu k) l
+
 theorem representable_of_system [Sampling] (hq : 1 < q) (ha : ‖(a : ℂ)‖ < 1)
     (hf : ∀ i, AlgebraicTaylor (f i)) (hA : ∀ i j, RationalOn U (A i j))
     (hu : ∀ k : ℕ, (a : ℂ) ^ (q ^ k) ∈ U)
     (he : ∀ z ∈ U, ∀ i, f i z = ∑ j, A i j z * f j (z ^ q)) (i : I) :
     Representable (f i a) := by
-  choose v hv ev using fun i j => (hA i j).orbit hq hu
-  refine representable_of_orbit (A := fun k i j => v i j k) hq ha hf hv (fun k l => ?_) i
-  simp only [ev, pow_succ q k, pow_mul]
-  exact he _ (hu k) l
+  obtain ⟨G, hg, hr⟩ := representable_of_system_over (A := A) hq ha hf hA hu he i
+  exact hr.mono (sup_le le_rfl (le_algebraicClosure ℚ ℂ G))
 
 end TruthMines.MahlerPeriods

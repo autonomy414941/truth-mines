@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.MahlerPeriods.PrefixErrors
+public import TruthMines.MahlerPeriods.FiniteCoefficients
 import Mathlib.FieldTheory.IntermediateField.Adjoin.Basic
 
 /-!
@@ -30,8 +31,8 @@ def LogErrors (b : ℕ) (x : ℝ) (K R : ℕ) : Prop :=
 def approximated (z : ℂ) : Prop :=
   ∃ (b K R : ℕ) (x : ℝ), 1 < b ∧ LogErrors b x K R ∧ (x : ℂ) = z
 
-theorem finite_sampling (s : Finset ℂ) (hs : ∀ z ∈ s, approximated z) :
-    ∃ _ : Sampling, ∀ z ∈ s, z ∈ approximationField := by
+theorem finite_sampling_over (s : Finset ℂ) (hs : ∀ z ∈ s, approximated z) :
+    ∃ _ : Sampling, ∀ z ∈ s, z ∈ finiteApproximationField := by
   classical
   have hh (i : s) := hs i.val i.property
   unfold approximated at hh
@@ -50,11 +51,16 @@ theorem finite_sampling (s : Finset ℂ) (hs : ∀ z ∈ s, approximated z) :
     refine ⟨y, hy, ?_⟩
     rw [Nat.cast_sum, Nat.cast_sum, sum_mul]
     exact sum_le_sum fun i _ => hy' i
-  obtain ⟨σ, hσ⟩ := simultaneous (K := fun i => K i + 1) hb hg
+  obtain ⟨σ, hσ⟩ := simultaneous_over ⊥ (K := fun i => K i + 1) hb hg
   refine ⟨σ, fun z hz => ?_⟩
   let i : s := ⟨z, hz⟩
   rw [← show (x i : ℂ) = z from he i]
-  exact (hσ i).1
+  exact FiniteRep.mem ⟨⊥, inferInstance, (hσ i).1⟩
+
+theorem finite_sampling (s : Finset ℂ) (hs : ∀ z ∈ s, approximated z) :
+    ∃ _ : Sampling, ∀ z ∈ s, z ∈ approximationField := by
+  obtain ⟨σ, hσ⟩ := finite_sampling_over s hs
+  exact ⟨σ, fun z hz => finiteApproximationField_le (hσ z hz)⟩
 
 end Digits
 
@@ -64,21 +70,21 @@ def logErrorsField : IntermediateField qbar ℂ :=
   IntermediateField.adjoin qbar {z | Digits.approximated z}
 
 private theorem generators_sampling {A : IntermediateField qbar ℂ}
-    (hA : ∀ _ : Sampling, A ≤ approximationField)
     (s : Finset ℂ) (hs : (s : Set ℂ) ⊆ (A : Set ℂ) ∪ {z | Digits.approximated z}) :
-    ∃ _ : Sampling, ∀ z ∈ s, z ∈ approximationField := by
+    ∃ _ : Sampling, ∀ z ∈ s, z ∈ A ⊔ finiteApproximationField := by
   classical
-  obtain ⟨σ, hσ⟩ := Digits.finite_sampling (s.filter Digits.approximated)
+  obtain ⟨σ, hσ⟩ := Digits.finite_sampling_over (s.filter Digits.approximated)
     fun _ hz => (mem_filter.mp hz).2
   refine ⟨σ, fun z hz => ?_⟩
   rcases hs hz with h | h
-  · exact hA σ h
-  · exact hσ _ (mem_filter.mpr ⟨hz, h⟩)
+  · exact (show A ≤ A ⊔ finiteApproximationField from le_sup_left) h
+  · exact (show finiteApproximationField ≤ A ⊔ finiteApproximationField from le_sup_right)
+      (hσ _ (mem_filter.mpr ⟨hz, h⟩))
 
-private theorem values_sampling {A : IntermediateField qbar ℂ}
-    (hA : ∀ _ : Sampling, A ≤ approximationField) {I : Type} [Fintype I] (v : I → ℂ)
+theorem values_sampling {A : IntermediateField qbar ℂ}
+    {I : Type} [Fintype I] (v : I → ℂ)
     (hv : ∀ i, v i ∈ A ⊔ logErrorsField) :
-    ∃ _ : Sampling, ∀ i, v i ∈ approximationField := by
+    ∃ _ : Sampling, ∀ i, v i ∈ A ⊔ finiteApproximationField := by
   classical
   let S : Set ℂ := (A : Set ℂ) ∪ {z | Digits.approximated z}
   have hl : A ⊔ logErrorsField = IntermediateField.adjoin qbar S := by
@@ -92,7 +98,7 @@ private theorem values_sampling {A : IntermediateField qbar ℂ}
     intro z hz
     obtain ⟨i, -, hi⟩ := mem_biUnion.mp hz
     exact hT i hi
-  obtain ⟨σ, hσ⟩ := generators_sampling hA s hs
+  obtain ⟨σ, hσ⟩ := generators_sampling (A := A) s hs
   refine ⟨σ, fun i => ?_⟩
   apply IntermediateField.adjoin_le_iff.mpr _ (he i)
   exact fun z hz => hσ _ (mem_biUnion.mpr ⟨i, mem_univ i, hz⟩)
@@ -108,8 +114,8 @@ theorem with_logErrorsField {A : IntermediateField qbar ℂ}
   rw [linearIndependent_iff_finset_linearIndependent]
   intro s
   let v (i : s) : ℂ := (e i.val : ℂ)
-  obtain ⟨σ, hσ⟩ := values_sampling hA v (fun i => (e i.val).property)
-  apply period_linearIndependent hσ
+  obtain ⟨σ, hσ⟩ := values_sampling (A := A) v (fun i => (e i.val).property)
+  apply period_linearIndependent (fun i => sup_le (hA σ) finiteApproximationField_le (hσ i))
   exact (e.linearIndependent.map' L.val.toLinearMap
     (LinearMap.ker_eq_bot.mpr Subtype.val_injective)).comp (fun i : s => i.val) Subtype.val_injective
 

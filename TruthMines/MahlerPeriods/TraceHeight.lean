@@ -23,7 +23,7 @@ open scoped NumberField
 
 /-- A complex sequence in a generating space of controlled coordinates. -/
 def Generated (v : ℕ → ℂ) : Prop :=
-  ∃ (ι : Type) (_ : Fintype ι) (x : ι → ℕ → ℚ), (∀ i, Controlled (x i)) ∧ v ∈ generators x
+  ∃ (ι : Type) (_ : Fintype ι) (x : ι → ℕ → ℚ), (∀ i, Controlled (x i)) ∧ v ∈ generators qbar x
 
 /-- At most linear growth of absolute logarithmic height. -/
 def LinearHeight {K : Type} [Field K] [CharZero K] (u : ℕ → K) : Prop :=

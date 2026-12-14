@@ -27,10 +27,13 @@ def MahlerValue (z : ℂ) : Prop :=
 def mahlerField : IntermediateField qbar ℂ :=
   IntermediateField.adjoin qbar {z | MahlerValue z}
 
-theorem mahlerField_le [Sampling] : mahlerField ≤ approximationField := by
+theorem mahlerField_finite_le [Sampling] : mahlerField ≤ finiteApproximationField := by
   apply IntermediateField.adjoin_le_iff.mpr
   rintro _ ⟨q, f, a, h, ha, hf, rfl⟩
-  exact h.value ha hf
+  exact h.value_finite ha hf
+
+theorem mahlerField_le [Sampling] : mahlerField ≤ approximationField :=
+  mahlerField_finite_le.trans finiteApproximationField_le
 
 /-- The field of all Mahler values is linearly disjoint from the field
 of curve periods over the algebraic numbers. -/

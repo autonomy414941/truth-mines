@@ -68,7 +68,7 @@ variable {L V : Type*} [Field L] [AddCommGroup V] [Algebra E L] [Algebra F L]
   [IsScalarTower E F V]
 
 omit [IsAlgClosed E] [Algebra E L] [IsScalarTower E L V] in
-private theorem synthesize [Fintype K] {y : ι → L} {u : V} {w : K → V} {a : ι → K → E}
+theorem synthesize_columns [Fintype K] {y : ι → L} {u : V} {w : K → V} {a : ι → K → E}
     (h : ∀ i, ∑ k, a i k • w k = y i • u) (c : ι → F) :
     Fintype.linearCombination F w (fun k => ∑ i, c i * algebraMap E F (a i k)) =
       (∑ i, c i • y i) • u := by
@@ -77,12 +77,17 @@ private theorem synthesize [Fintype K] {y : ι → L} {u : V} {w : K → V} {a :
   rw [Finset.sum_comm]
   simp_rw [← Finset.smul_sum, h, smul_assoc]
 
-/-- A dependence over the extension field forces a rank loss at least as
-large as the entire common domain of the multiplication maps. -/
-theorem rank_increment {y : ι → L} (hy : LinearIndependent E y)
-    {c : ι → F} (hc : c ≠ 0) (hcy : ∑ i, c i • y i = 0)
+omit [IsAlgClosed E] [Algebra E L] [IsScalarTower E L V] in
+/-- Each column of the combined multiplication matrix gives a relation.
+Independence of these columns measures the resulting rank loss. -/
+theorem rank_increment_of_columns {y : ι → L} {c : ι → F}
+    (hcy : ∑ i, c i • y i = 0)
     (U W : Submodule E V) [Module.Finite E U] [Module.Finite E W]
-    (h : ∀ i, ∀ u ∈ U, y i • u ∈ W) :
+    (h : ∀ i, ∀ u ∈ U, y i • u ∈ W)
+    (columns : ∀ {J K : Type} [Fintype J] [Fintype K] (u : J → V) (w : K → V)
+      (a : ι → J → K → E), LinearIndependent E u →
+      (∀ j i, ∑ k, a i j k • w k = y i • u j) →
+      LinearIndependent F (fun j k => ∑ i, c i * algebraMap E F (a i j k))) :
     finrank F (Submodule.span F (W : Set V)) + finrank E U ≤ finrank E W := by
   classical
   let u := finBasis E U
@@ -98,6 +103,28 @@ theorem rank_increment {y : ι → L} (hy : LinearIndependent E y)
   have ha (j) (i) : ∑ k, a i j k • w' k = y i • u' j := by
     simpa only [map_sum, map_smul] using! congrArg W.subtype
       (w.sum_repr ⟨y i • u' j, h i _ (u j).property⟩)
+  let f := Fintype.linearCombination F w'
+  let r := fun j k => ∑ i, c i * algebraMap E F (a i j k)
+  have hr : Submodule.span F (Set.range r) ≤ LinearMap.ker f := by
+    rw [Submodule.span_le]
+    rintro _ ⟨j, rfl⟩
+    exact LinearMap.mem_ker.mpr ((synthesize_columns (ha j) c).trans (by rw [hcy, zero_smul]))
+  have hdim := Submodule.finrank_mono hr
+  rw [finrank_span_eq_card (columns u' w' a hu ha), Fintype.card_fin] at hdim
+  have hsum := f.finrank_range_add_finrank_ker
+  rw [Fintype.range_linearCombination, ← Submodule.span_span_of_tower E F, hw,
+    Module.finrank_pi, Fintype.card_fin] at hsum
+  exact (Nat.add_le_add_left hdim _).trans_eq hsum
+
+/-- A dependence over the extension field forces a rank loss at least as
+large as the entire common domain of the multiplication maps. -/
+theorem rank_increment {y : ι → L} (hy : LinearIndependent E y)
+    {c : ι → F} (hc : c ≠ 0) (hcy : ∑ i, c i • y i = 0)
+    (U W : Submodule E V) [Module.Finite E U] [Module.Finite E W]
+    (h : ∀ i, ∀ u ∈ U, y i • u ∈ W) :
+    finrank F (Submodule.span F (W : Set V)) + finrank E U ≤ finrank E W := by
+  apply rank_increment_of_columns hcy U W h
+  intro J K _ _ u' w' a hu ha
   have hinj (x : ι → E) (hx : x ≠ 0) :
       LinearIndependent E (fun j k => ∑ i, x i * a i j k) := by
     have hne : ∑ i, x i • y i ≠ 0 := fun he =>
@@ -106,20 +133,9 @@ theorem rank_increment {y : ι → L} (hy : LinearIndependent E y)
     have he := congrArg (Fintype.linearCombination E w') hb
     rw [map_sum, map_zero] at he
     have he' (j) : Fintype.linearCombination E w' (fun k => ∑ i, x i * a i j k) =
-        (∑ i, x i • y i) • u' j := synthesize (ha j) x
+        (∑ i, x i • y i) • u' j := synthesize_columns (ha j) x
     simp_rw [map_smul, he', smul_comm (b _) (∑ i, x i • y i), ← Finset.smul_sum] at he
     exact (smul_eq_zero.mp he).resolve_left hne
-  let f := Fintype.linearCombination F w'
-  let r := fun j k => ∑ i, c i * algebraMap E F (a i j k)
-  have hr : Submodule.span F (Set.range r) ≤ LinearMap.ker f := by
-    rw [Submodule.span_le]
-    rintro _ ⟨j, rfl⟩
-    exact LinearMap.mem_ker.mpr ((synthesize (ha j) c).trans (by rw [hcy, zero_smul]))
-  have hdim := Submodule.finrank_mono hr
-  rw [finrank_span_eq_card (pencil_independent a hinj hc), Fintype.card_fin] at hdim
-  have hsum := f.finrank_range_add_finrank_ker
-  rw [Fintype.range_linearCombination, ← Submodule.span_span_of_tower E F, hw,
-    Module.finrank_pi, Fintype.card_fin] at hsum
-  exact (Nat.add_le_add_left hdim _).trans_eq hsum
+  exact pencil_independent a hinj hc
 
 end TruthMines.MahlerPeriods

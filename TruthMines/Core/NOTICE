@@ -445,3 +445,18 @@ to matrices specified by finite jets.
 [IntegerSiegel](NumberTheory/Transcendence/Shared/IntegerSiegel.lean)
 specializes the counting argument of NumberTheory/Transcendence/Shared/ConjugateSiegel
 to one real coordinate per integer equation.
+
+## Galois orbits and Lindemann–Weierstrass (Apache-2.0)
+
+Adapted from [OpenAI Math, commit 0a7d702ba](https://github.com/openai/math/tree/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/OAI/NumberTheory/Transcendence)
+under the [Apache License 2.0](LICENSE-APACHE). The port changes
+imports, namespaces and proofs for Lean 4.35.0.
+[GaloisOrbit](NumberTheory/Transcendence/Shared/GaloisOrbit.lean)
+extracts finite orbit and norm arguments from Shared/ConjugateSiegel.
+[Hermite](NumberTheory/Transcendence/Exponential/Hermite.lean) and
+[LindemannWeierstrass](NumberTheory/Transcendence/Exponential/LindemannWeierstrass.lean)
+adapt the interpolation and symmetrization in Exponential/ME/Lindemann,
+using a factorial limit for exact linear relations.
+[Disjoint](NumberTheory/Transcendence/Fields/Disjoint.lean)
+extracts the passage from algebraic to linear disjointness and stability
+under relative algebraic closure from Fields/Disjoint.

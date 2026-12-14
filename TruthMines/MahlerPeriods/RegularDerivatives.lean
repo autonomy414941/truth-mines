@@ -72,18 +72,31 @@ theorem augment (h : RegularSystem q U f) (ho : IsOpen U) (hu : Set.MapsTo (· ^
     · rw [Fintype.sum_sum_type]
       exact h.differentiate ho hu hA he hz i
 
-theorem derivative_mem [Sampling] (h : RegularSystem q U f)
+theorem derivative_over [Sampling] {F : IntermediateField ℚ ℂ} (h : RegularSystem q U f)
+    (ht : ∀ i, AlgebraicTaylor (f i) F)
     (ho : IsOpen U) (hu : Set.MapsTo (· ^ q) U U)
     (hq : 1 < q) (ha : ‖(a : ℂ)‖ < 1) (hs : ∀ k : ℕ, (a : ℂ) ^ (q ^ k) ∈ U)
-    (n : ℕ) (i : I) : iteratedDeriv n (f i) a ∈ approximationField := by
+    (n : ℕ) (i : I) :
+    ∃ G : IntermediateField ℚ ℂ, Module.Finite ℚ G ∧
+      Representable (iteratedDeriv n (f i) a) (F ⊔ G) := by
   induction n generalizing I with
   | zero =>
     rw [iteratedDeriv_zero]
     obtain ⟨A, hA, he⟩ := h.equation
-    exact (representable_of_system hq ha h.taylor hA hs he i).mem
+    exact representable_of_system_over hq ha ht hA hs he i
   | succ n ih =>
     rw [iteratedDeriv_succ']
-    exact ih (h.augment ho hu) (.inr i)
+    refine ih (h.augment ho hu) ?_ (.inr i)
+    rintro (j | j)
+    · exact ht j
+    · exact (ht j).deriv
+
+theorem derivative_mem [Sampling] (h : RegularSystem q U f)
+    (ho : IsOpen U) (hu : Set.MapsTo (· ^ q) U U)
+    (hq : 1 < q) (ha : ‖(a : ℂ)‖ < 1) (hs : ∀ k : ℕ, (a : ℂ) ^ (q ^ k) ∈ U)
+    (n : ℕ) (i : I) : iteratedDeriv n (f i) a ∈ approximationField := by
+  obtain ⟨G, hg, hv⟩ := h.derivative_over h.taylor ho hu hq ha hs n i
+  exact (hv.mono (sup_le le_rfl (le_algebraicClosure ℚ ℂ G))).mem
 
 theorem taylorOver [Sampling] (h : RegularSystem q U f)
     (ho : IsOpen U) (hu : Set.MapsTo (· ^ q) U U)

@@ -62,8 +62,8 @@ theorem companion (h : IsMahler q f) :
       · simp
 
 /-- All well-defined Mahler values belong to the approximation field. -/
-theorem value [Sampling] (h : IsMahler q f) (ha : ‖(a : ℂ)‖ < 1)
-    (hf : AnalyticAt ℂ f a) : f a ∈ approximationField := by
+theorem value_finite [Sampling] (h : IsMahler q f) (ha : ‖(a : ℂ)‖ < 1)
+    (hf : AnalyticAt ℂ f a) : f a ∈ finiteApproximationField := by
   obtain ⟨n, m, hs⟩ := h.companion
   obtain ⟨b, hb⟩ := IsAlgClosed.exists_pow_nat_eq a (pow_pos (Nat.zero_lt_of_lt h.base) n)
   have hb' : (b : ℂ) ^ (q ^ n) = a := by rw [← IntermediateField.coe_pow, hb]
@@ -73,7 +73,10 @@ theorem value [Sampling] (h : IsMahler q f) (ha : ‖(a : ℂ)‖ < 1)
   have hg : AnalyticAt ℂ (fun z : ℂ => f (z ^ (q ^ n))) b :=
     (show AnalyticAt ℂ f ((b : ℂ) ^ (q ^ n)) by rw [hb']; exact hf).comp
       (f := fun z => z ^ (q ^ n)) (analyticAt_id.pow _)
-  have hm := hs.value hbn 0 (by simpa using hg)
+  have hm := hs.value_finite hbn 0 (by simpa using hg)
   simpa [hb'] using hm
+theorem value [Sampling] (h : IsMahler q f) (ha : ‖(a : ℂ)‖ < 1)
+    (hf : AnalyticAt ℂ f a) : f a ∈ approximationField :=
+  finiteApproximationField_le (h.value_finite ha hf)
 
 end TruthMines.MahlerPeriods.IsMahler

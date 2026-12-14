@@ -19,20 +19,22 @@ namespace TruthMines.MahlerPeriods
 open Core.NumberTheory.Transcendence
 open scoped Pointwise
 
+variable {F : IntermediateField ℚ ℂ}
+
 variable {ι : Type} [Fintype ι] {x : ι → ℕ → ℚ} {D E : ℕ}
 
 /-- Span of all the monomials with partial degrees bounded by `D`. -/
-def boxSpan (x : ι → ℕ → ℚ) (D : ℕ) : Submodule qbar (ℕ → ℂ) :=
-  Submodule.span qbar (Set.range fun a : Box ι D => complexify (monomial x a))
+def boxSpan (F : IntermediateField ℚ ℂ) (x : ι → ℕ → ℚ) (D : ℕ) : Submodule F (ℕ → ℂ) :=
+  Submodule.span F (Set.range fun a : Box ι D => complexify (monomial x a))
 
-theorem mem_boxSpan (x : ι → ℕ → ℚ) (a : Box ι D) : complexify (monomial x a) ∈ boxSpan x D :=
+theorem mem_boxSpan (x : ι → ℕ → ℚ) (a : Box ι D) : complexify (monomial x a) ∈ boxSpan F x D :=
   Submodule.subset_span (Set.mem_range_self a)
 
-theorem one_le_boxSpan : 1 ≤ boxSpan x D := by
+theorem one_le_boxSpan : 1 ≤ boxSpan F x D := by
   rw [Submodule.one_le]
-  simpa using mem_boxSpan x (0 : Box ι D)
+  simpa using mem_boxSpan (F := F) x (0 : Box ι D)
 
-theorem generators_le_boxSpan : generators x ≤ boxSpan x 1 := by
+theorem generators_le_boxSpan : generators F x ≤ boxSpan F x 1 := by
   classical
   refine sup_le one_le_boxSpan (Submodule.span_le.mpr ?_)
   rintro _ ⟨i, rfl⟩
@@ -47,7 +49,7 @@ theorem generators_le_boxSpan : generators x ≤ boxSpan x 1 := by
   rw [Function.comp_apply, ← he]
   exact mem_boxSpan x a
 
-theorem boxSpan_mul : boxSpan x D * boxSpan x E ≤ boxSpan x (D + E) := by
+theorem boxSpan_mul : boxSpan F x D * boxSpan F x E ≤ boxSpan F x (D + E) := by
   unfold boxSpan
   rw [Submodule.span_mul_span, Submodule.span_le]
   rintro _ ⟨_, ⟨a, rfl⟩, _, ⟨b, rfl⟩, rfl⟩
@@ -56,7 +58,7 @@ theorem boxSpan_mul : boxSpan x D * boxSpan x E ≤ boxSpan x (D + E) := by
   apply Submodule.subset_span
   exact ⟨c, by simp [monomial, c, pow_add, Finset.prod_mul_distrib]⟩
 
-theorem pow_le_boxSpan : generators x ^ D ≤ boxSpan x D := by
+theorem pow_le_boxSpan : generators F x ^ D ≤ boxSpan F x D := by
   induction D with
   | zero => rw [pow_zero]; exact one_le_boxSpan
   | succ D ih =>
@@ -65,23 +67,23 @@ theorem pow_le_boxSpan : generators x ^ D ≤ boxSpan x D := by
 
 omit [Fintype ι] in
 private theorem prod_generators_mem (a : Box ι D) (s : Finset ι) :
-    ∏ i ∈ s, complexify (x i) ^ (a i).val ∈ generators x ^ (s.card * D) := by
+    ∏ i ∈ s, complexify (x i) ^ (a i).val ∈ generators F x ^ (s.card * D) := by
   classical
   induction s using Finset.induction_on with
-  | empty => simp [Submodule.one_le.mp (le_refl (1 : Submodule qbar (ℕ → ℂ)))]
+  | empty => simp [Submodule.one_le.mp (le_refl (1 : Submodule F (ℕ → ℂ)))]
   | @insert i s hi ih =>
     rw [Finset.prod_insert hi, Finset.card_insert_of_notMem hi, Nat.succ_mul, add_comm (s.card * D) D, pow_add]
-    exact Submodule.mul_mem_mul ((pow_le_pow_right' one_le_generators
-      (Nat.le_of_lt_succ (a i).isLt)) (Submodule.pow_mem_pow _ (mem_generators x i) _)) ih
+    exact Submodule.mul_mem_mul ((pow_le_pow_right' (one_le_generators (F := F) (x := x))
+      (Nat.le_of_lt_succ (a i).isLt)) (Submodule.pow_mem_pow _ (mem_generators (F := F) x i) _)) ih
 
-theorem boxSpan_le_pow : boxSpan x D ≤ generators x ^ (Fintype.card ι * D) := by
+theorem boxSpan_le_pow : boxSpan F x D ≤ generators F x ^ (Fintype.card ι * D) := by
   apply Submodule.span_le.mpr
   rintro _ ⟨a, rfl⟩
-  simpa [monomial, map_prod] using prod_generators_mem (x := x) a Finset.univ
+  simpa [monomial, map_prod] using prod_generators_mem (F := F) (x := x) a Finset.univ
 
 theorem generators_growth [Sampling] {H : ℝ}
     (h : ∀ D : ℕ, HeightBound (fun a : Box ι D => monomial x a) (D * H)) :
-    generators x ≤ (growth H).restrictScalars qbar := by
+    generators F x ≤ (growth H).restrictScalars F := by
   refine generators_le_boxSpan.trans (Submodule.span_le.mpr ?_)
   rintro _ ⟨a, rfl⟩
   have hu := (h 1).growth a

@@ -22,7 +22,7 @@ open Core.NumberTheory.Transcendence MvPolynomial
 
 variable {I : Type} {y : I → ℂ}
 
-private theorem monomials_iff (K : Type) [Field K] [Algebra K ℂ] :
+theorem monomials_iff (K : Type) [Field K] [Algebra K ℂ] :
     AlgebraicIndependent K y ↔
       LinearIndependent K (fun a : I →₀ ℕ => a.prod fun i n => y i ^ n) := by
   let f := (aeval (R := K) y).toLinearMap

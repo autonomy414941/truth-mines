@@ -21,19 +21,20 @@ variable [Sampling]
 
 /-- A number admits bounded-degree approximations in a finite system of
 rational coordinates of at most exponential height, allowing arbitrary
-shifts in a fixed finite set of bases. -/
-def Representable (a : ℂ) : Prop :=
+shifts in a fixed finite set of bases. All precisions use the same
+coefficient field F, by default the algebraic numbers. -/
+def Representable (a : ℂ) (F : IntermediateField ℚ ℂ := qbar) : Prop :=
   ∃ (ι : Type) (_ : Fintype ι) (x : ι → ℕ → ℚ), (∀ i, Controlled (x i)) ∧
-    ∃ B k, ShiftApprox B x k a
+    ∃ B k, ShiftApprox F B x k a
 
-variable {a b : ℂ} {I : Type} [Fintype I] {y : I → ℂ}
+variable {F : IntermediateField ℚ ℂ} {a b : ℂ} {I : Type} [Fintype I] {y : I → ℂ}
 
-theorem Representable.algebraic (a : qbar) : Representable a :=
+theorem Representable.of_field (a : F) : Representable a F :=
   ⟨Empty, inferInstance, Empty.elim, fun i => i.elim, ∅, 0, ShiftApprox.algebraic _ a⟩
 
-private theorem combine (ha : Representable a) (hb : Representable b) :
+private theorem combine (ha : Representable a F) (hb : Representable b F) :
     ∃ (ι : Type) (_ : Fintype ι) (x : ι → ℕ → ℚ), (∀ i, Controlled (x i)) ∧
-      ∃ B k l, ShiftApprox B x k a ∧ ShiftApprox B x l b := by
+      ∃ B k l, ShiftApprox F B x k a ∧ ShiftApprox F B x l b := by
   obtain ⟨ι, _, x, hx, B, k, hk⟩ := ha
   obtain ⟨κ, _, z, hz, C, l, hl⟩ := hb
   refine ⟨ι ⊕ κ, inferInstance, Sum.elim x z, ?_, B ∪ C, k, l,
@@ -46,13 +47,13 @@ private theorem combine (ha : Representable a) (hb : Representable b) :
   · rintro _ ⟨i, rfl⟩
     exact ⟨.inr i, rfl⟩
 
-theorem Representable.add (ha : Representable a) (hb : Representable b) :
-    Representable (a + b) := by
+theorem Representable.add (ha : Representable a F) (hb : Representable b F) :
+    Representable (a + b) F := by
   obtain ⟨ι, fi, x, hx, B, k, l, hk, hl⟩ := combine ha hb
   exact ⟨ι, fi, x, hx, B, max k l, hk.add hl⟩
 
-theorem Representable.mul (ha : Representable a) (hb : Representable b) :
-    Representable (a * b) := by
+theorem Representable.mul (ha : Representable a F) (hb : Representable b F) :
+    Representable (a * b) F := by
   obtain ⟨ι, fi, x, hx, B, k, l, hk, hl⟩ := combine ha hb
   exact ⟨ι, fi, x, hx, B, k + l, hk.mul hl⟩
 
@@ -61,21 +62,33 @@ def represented : Subalgebra qbar ℂ where
   carrier := {a | Representable a}
   add_mem' := fun ha hb => Representable.add ha hb
   mul_mem' := fun ha hb => Representable.mul ha hb
-  algebraMap_mem' := Representable.algebraic
-  zero_mem' := Representable.algebraic 0
-  one_mem' := Representable.algebraic 1
+  algebraMap_mem' := Representable.of_field (F := qbar)
+  zero_mem' := Representable.of_field (F := qbar) 0
+  one_mem' := Representable.of_field (F := qbar) 1
 
-theorem independent_of_representable (h : ∀ i, Representable (y i))
-    (hy : LinearIndependent qbar y) : LinearIndependent Curves.periodField y := by
+private theorem common_data (h : ∀ i, Representable (y i) F) :
+    ∃ (ι : Type) (_ : Fintype ι) (x : ι → ℕ → ℚ), (∀ i, Controlled (x i)) ∧
+      ∃ B d, ∀ i, ShiftApprox F B x d (y i) := by
   unfold Representable at h
   choose ι fi x hx B k ha using h
   let _ : ∀ i, Fintype (ι i) := fi
-  apply independent_of_approximates (x := fun p : Σ i, ι i => x p.1 p.2)
-    (B := Finset.univ.biUnion B) (d := Finset.univ.sup k) (fun p => hx p.1 p.2) _ hy
-  intro i
+  refine ⟨Σ i, ι i, inferInstance, fun p => x p.1 p.2, fun p => hx p.1 p.2,
+    Finset.univ.biUnion B, Finset.univ.sup k, fun i => ?_⟩
   apply (ha i).mono (Finset.subset_biUnion_of_mem B (Finset.mem_univ _)) _
     (Finset.le_sup (Finset.mem_univ _))
   rintro _ ⟨j, rfl⟩
   exact ⟨⟨i, j⟩, rfl⟩
+
+theorem independent_of_representable (h : ∀ i, Representable (y i))
+    (hy : LinearIndependent qbar y) : LinearIndependent Curves.periodField y := by
+  obtain ⟨ι, _, x, hx, B, d, ha⟩ := common_data h
+  exact independent_of_approximates hx ha hy
+
+theorem independent_of_finite_representable [Module.Finite ℚ F]
+    {E : Type} [Field E] [CharZero E] [Algebra E ℂ] (hsub : ProductBound E)
+    (h : ∀ i, Representable (y i) F) (hy : LinearIndependent qbar y) :
+    LinearIndependent E y := by
+  obtain ⟨ι, _, x, hx, B, d, ha⟩ := common_data h
+  exact independent_of_finite_approximates hsub hx ha hy
 
 end TruthMines.MahlerPeriods

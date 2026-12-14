@@ -42,17 +42,26 @@ private theorem propagate (v : ℕ → I → ℂ)
     rw [IntermediateField.coe_sum, Finset.sum_mul]
     exact Finset.sum_congr rfl fun l _ => by rw [IntermediateField.coe_mul, mul_assoc]
 
+theorem representable_of_orbit_over [Sampling] {F : IntermediateField ℚ ℂ}
+    (hq : 1 < q) (ha : ‖(a : ℂ)‖ < 1)
+    (hf : ∀ i, AlgebraicTaylor (f i) F) (hA : ∀ i j, OrbitBound q (fun k => A k i j))
+    (he : ∀ k i, f i ((a : ℂ) ^ (q ^ k)) =
+      ∑ j, (A k i j : ℂ) * f j ((a : ℂ) ^ (q ^ (k + 1)))) (i : I) :
+    ∃ G : IntermediateField ℚ ℂ, Module.Finite ℚ G ∧ Representable (f i a) (F ⊔ G) := by
+  obtain ⟨u, hu, h⟩ := propagate (A := A) (fun k i => f i ((a : ℂ) ^ (q ^ k))) he i
+  obtain ⟨s, L, hL, hs, ht⟩ := exists_stages hq ha
+  have gt := (OrbitBound.orbit q a).generated hL hs
+  simp only [IntermediateField.coe_pow] at gt
+  apply representable_of_expansion_over (u := fun j n => (u (s n) j : ℂ))
+    (fun j => (OrbitBound.row hq hA hu j).generated hL hs) gt ht hf
+  exact Eventually.of_forall fun n => by simpa only [pow_zero, pow_one] using h (s n)
+
 theorem representable_of_orbit [Sampling] (hq : 1 < q) (ha : ‖(a : ℂ)‖ < 1)
     (hf : ∀ i, AlgebraicTaylor (f i)) (hA : ∀ i j, OrbitBound q (fun k => A k i j))
     (he : ∀ k i, f i ((a : ℂ) ^ (q ^ k)) =
       ∑ j, (A k i j : ℂ) * f j ((a : ℂ) ^ (q ^ (k + 1)))) (i : I) :
     Representable (f i a) := by
-  obtain ⟨u, hu, h⟩ := propagate (A := A) (fun k i => f i ((a : ℂ) ^ (q ^ k))) he i
-  obtain ⟨s, L, hL, hs, ht⟩ := exists_stages hq ha
-  have gt := (OrbitBound.orbit q a).generated hL hs
-  simp only [IntermediateField.coe_pow] at gt
-  apply representable_of_expansion (u := fun j n => (u (s n) j : ℂ))
-    (fun j => (OrbitBound.row hq hA hu j).generated hL hs) gt ht hf
-  exact Eventually.of_forall fun n => by simpa only [pow_zero, pow_one] using h (s n)
+  obtain ⟨G, hg, hr⟩ := representable_of_orbit_over (A := A) hq ha hf hA he i
+  exact hr.mono (sup_le le_rfl (le_algebraicClosure ℚ ℂ G))
 
 end TruthMines.MahlerPeriods

@@ -70,7 +70,7 @@ theorem comp (h : QuotientOver K (g a) f) (j : TaylorOver K a g)
   obtain ⟨u, v, hu, hv, h⟩ := h
   exact ⟨u ∘ g, v ∘ g, hu.comp j, hv.comp j, ht.eventually h⟩
 
-private theorem nonzero_order (hf : AnalyticAt ℂ f a) (h : ∀ᶠ z in 𝓝[≠] a, f z ≠ 0) :
+theorem nonzero_order (hf : AnalyticAt ℂ f a) (h : ∀ᶠ z in 𝓝[≠] a, f z ≠ 0) :
     ∃ n, iteratedDeriv n f a ≠ 0 := by
   by_contra! hz
   have hp := hf.hasFPowerSeriesAt
@@ -80,24 +80,43 @@ private theorem nonzero_order (hf : AnalyticAt ℂ f a) (h : ∀ᶠ z in 𝓝[�
   obtain ⟨z, hn, he'⟩ := (h.and (hp.eventually_eq_zero.filter_mono nhdsWithin_le_nhds)).exists
   exact hn he'
 
+/-- Recover the next coefficient of an analytic quotient even when its
+denominator vanishes. The order of vanishing measures the extra precision
+needed in the numerator. -/
+theorem cancel_coeff {v : ℂ → ℂ} (hv : TaylorOver K a v) (hf : AnalyticAt ℂ f a)
+    {d n : ℕ} (h0 : ∀ j < d, iteratedDeriv j v a = 0) (hd : iteratedDeriv d v a ≠ 0)
+    (low : ∀ j < n, iteratedDeriv j f a ∈ K) (hp : iteratedDeriv (n+d) (v*f) a ∈ K) :
+    iteratedDeriv n f a ∈ K := by
+  let term (j : ℕ) := ((n+d).choose j : ℂ) * iteratedDeriv j v a * iteratedDeriv (n+d-j) f a
+  let s := Finset.range (n+d+1)
+  have he : d ∈ s := Finset.mem_range.mpr (by omega)
+  have ht : ∑ j ∈ s.erase d, term j ∈ K := by
+    refine K.sum_mem fun j hj => ?_
+    have hjm : j < n+d+1 := Finset.mem_range.mp (Finset.mem_erase.mp hj).2
+    rcases lt_or_gt_of_ne (Finset.mem_erase.mp hj).1 with hj' | hj'
+    · simp [term, h0 j hj']
+    exact mul_mem (mul_mem (natCast_mem _ _) (hv.coeff _)) (low _ (by omega))
+  rw [iteratedDeriv_mul hv.analytic.contDiffAt hf.contDiffAt, ← Finset.sum_erase_add s term he] at hp
+  have hm := K.sub_mem hp ht
+  rw [add_sub_cancel_left] at hm
+  dsimp only [term] at hm
+  rw [Nat.add_sub_cancel] at hm
+  have hc : ((n+d).choose d : ℂ) ≠ 0 :=
+    Nat.cast_ne_zero.mpr (Nat.choose_pos (by omega)).ne'
+  rw [← mul_div_cancel_left₀ (iteratedDeriv n f a) (mul_ne_zero hc hd)]
+  exact K.div_mem hm (mul_mem (natCast_mem _ _) (hv.coeff _))
+
 theorem value (h : QuotientOver K a f) (hf : AnalyticAt ℂ f a) : f a ∈ K := by
   obtain ⟨u, v, hu, hv, h⟩ := h
   have he : v * f =ᶠ[𝓝 a] u :=
     ((hv.analytic.mul hf).continuousAt.eventuallyEq_nhds_iff_eventuallyEq_nhdsNE
       hu.analytic.continuousAt).mp (h.mono fun _ hz => hz.2)
   have hn := nonzero_order hv.analytic (h.mono fun _ hz => hz.1)
-  let n := Nat.find hn
-  have hnv : iteratedDeriv n v a ≠ 0 := Nat.find_spec hn
-  have hd := he.iteratedDeriv_eq n
-  rw [iteratedDeriv_mul hv.analytic.contDiffAt hf.contDiffAt,
-    Finset.sum_eq_single_of_mem n (Finset.self_mem_range_succ _)] at hd
-  · simp only [Nat.choose_self, Nat.cast_one, one_mul, Nat.sub_self, iteratedDeriv_zero] at hd
-    rw [← mul_div_cancel_left₀ (f a) hnv, hd]
-    exact K.div_mem (hu.coeff _) (hv.coeff _)
-  · intro j hj hjn
-    have hj' : j < n := lt_of_le_of_ne (Nat.le_of_lt_succ (Finset.mem_range.mp hj)) hjn
-    have hz : iteratedDeriv j v a = 0 := not_ne_iff.mp (Nat.find_min hn hj')
-    rw [hz, mul_zero, zero_mul]
+  have hp : iteratedDeriv (0 + Nat.find hn) (v * f) a ∈ K := by
+    rw [he.iteratedDeriv_eq]
+    exact hu.coeff _
+  simpa using cancel_coeff hv hf (fun j hj => not_ne_iff.mp (Nat.find_min hn hj))
+    (Nat.find_spec hn) (fun j hj => (Nat.not_lt_zero _ hj).elim) hp
 
 end QuotientOver
 

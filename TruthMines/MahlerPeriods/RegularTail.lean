@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.MahlerPeriods.Systems
+public import TruthMines.MahlerPeriods.FiniteTaylor
 
 /-!
 # Entry into a regular neighborhood
@@ -46,8 +46,9 @@ theorem regular (h : MahlerSystem q f) :
       fun z hz => (hreg (hub hz).2 hz.2).2.2⟩
     exact ⟨P i j, Q i j, fun z hz => ⟨(hreg (hub hz).2 hz.2).2.1 i j, rfl⟩⟩
 
-theorem regular_tail [Sampling] (h : MahlerSystem q f) (ha : ‖(a : ℂ)‖ < 1) (ha' : (a : ℂ) ≠ 0) :
-    ∃ k : ℕ, ∀ i, TaylorOver approximationField.toSubfield ((a : ℂ) ^ (q ^ k)) (f i) := by
+theorem regular_tail_over [Sampling] {L : IntermediateField qbar ℂ} (h : MahlerSystem q f)
+    (hl : finiteApproximationField ≤ L) (ha : ‖(a : ℂ)‖ < 1) (ha' : (a : ℂ) ≠ 0) :
+    ∃ k : ℕ, ∀ i, TaylorOver L.toSubfield ((a : ℂ) ^ (q ^ k)) (f i) := by
   obtain ⟨U, hu, ho, hm, hs⟩ := h.regular
   have ht : Tendsto (fun k : ℕ => (a : ℂ) ^ (q ^ k)) atTop (𝓝[≠] (0 : ℂ)) :=
     tendsto_nhdsWithin_iff.mpr ⟨(tendsto_pow_atTop_nhds_zero_of_norm_lt_one ha).comp
@@ -55,11 +56,20 @@ theorem regular_tail [Sampling] (h : MahlerSystem q f) (ha : ‖(a : ℂ)‖ < 1
   obtain ⟨k, hk⟩ := eventually_atTop.1 (ht.eventually hu)
   refine ⟨k, ?_⟩
   rw [← IntermediateField.coe_pow]
-  apply hs.taylorOver ho hm h.base
-  · rw [IntermediateField.coe_pow, norm_pow]
+  have hnorm : ‖((a ^ (q ^ k) : qbar) : ℂ)‖ < 1 := by
+    rw [IntermediateField.coe_pow, norm_pow]
     exact pow_lt_one₀ (norm_nonneg _) ha (pow_ne_zero _ (Nat.zero_lt_of_lt h.base).ne')
-  · intro n
+  have horbit (n : ℕ) : ((a ^ (q ^ k) : qbar) : ℂ) ^ (q ^ n) ∈ U := by
     rw [IntermediateField.coe_pow, ← pow_mul, ← pow_add]
     exact hk _ (Nat.le_add_right _ _)
+  obtain ⟨F, hf, hF⟩ := h.finite_taylor
+  intro i
+  refine ⟨hs.analytic _ (by simpa using horbit 0) i, fun n => ?_⟩
+  obtain ⟨G, hg, hr⟩ := hs.derivative_over hF ho hm h.base hnorm horbit n i
+  exact hl (FiniteRep.mem ⟨F ⊔ G, inferInstance, hr⟩)
+
+theorem regular_tail [Sampling] (h : MahlerSystem q f) (ha : ‖(a : ℂ)‖ < 1) (ha' : (a : ℂ) ≠ 0) :
+    ∃ k : ℕ, ∀ i, TaylorOver approximationField.toSubfield ((a : ℂ) ^ (q ^ k)) (f i) :=
+  regular_tail_over h finiteApproximationField_le ha ha'
 
 end TruthMines.MahlerPeriods.MahlerSystem

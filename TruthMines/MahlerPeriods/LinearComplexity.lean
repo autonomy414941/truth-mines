@@ -44,19 +44,24 @@ theorem prefix_identity (b : ℕ) (x : ℝ) :
   have hr : rest b x 0 = Int.fract x := by simp [rest, tail]
   rw [hr, ← Complex.ofReal_intCast, ← Complex.ofReal_add, Int.fract_add_floor]
 
-private theorem represent_tail [Sampling] (hb : 1 < b)
+private theorem represent_tail [Sampling] (F : IntermediateField ℚ ℂ) (hb : 1 < b)
     (h : ∀ᶠ n in along, complexity b x (4 * n) ≤ K * n) :
-    Representable (rest b x 0) := by
-  obtain ⟨z, hz, he⟩ := read_tail (K := K) (y := fun _ => x) hb h (fun _ => 0)
+    Representable (rest b x 0) F := by
+  obtain ⟨z, hz, he⟩ := read_tail F (K := K) (y := fun _ => x) hb h (fun _ => 0)
   refine ⟨Channels b K, inferInstance, z, hz, {⟨b, hb⟩}, 1, ?_⟩
   intro w
   exact he w
 
+theorem represent_of_few_words [Sampling] (F : IntermediateField ℚ ℂ) (hb : 1 < b)
+    (h : ∀ᶠ n in along, complexity b x (4 * n) ≤ K * n) :
+    Representable (x : ℂ) F := by
+  rw [← prefix_identity b x]
+  exact (represent_tail F hb h).add (Representable.of_field (⌊x⌋ : F))
+
 theorem mem_of_few_words [Sampling] (hb : 1 < b)
     (h : ∀ᶠ n in along, complexity b x (4 * n) ≤ K * n) :
-    (x : ℂ) ∈ approximationField := by
-  rw [← prefix_identity b x]
-  exact approximationField.add_mem (represent_tail hb h).mem (approximationField.intCast_mem _)
+    (x : ℂ) ∈ approximationField :=
+  (represent_of_few_words qbar hb h).mem
 
 /-- Linear complexity in base b with a specified constant K. -/
 def LinearBound (b : ℕ) (x : ℝ) (K : ℕ) : Prop :=

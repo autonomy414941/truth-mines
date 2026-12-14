@@ -49,10 +49,11 @@ private theorem stable [Sampling] (A : Set ℕ) (s : ℕ → ℕ) :
       exact h₁ h₂
     exact h.mono (fun _ hn => iff_of_false hn hh)
 
-private theorem approximate [Sampling] (hq : 1 < q) (ha : ‖a‖ < 1) (A : Set ℕ) (s : ℕ → ℕ)
-    (hu : (fun n => ∑ i ∈ range (s n), A.indicator (fun k => a ^ (q ^ k)) i) ∈ generators x)
-    (ht : (fun n => a ^ (q ^ s n)) ∈ parameters x) :
-    ShiftApprox ∅ x 1 (∑' i, A.indicator (fun k => a ^ (q ^ k)) i) := by
+private theorem approximate [Sampling] {F : IntermediateField ℚ ℂ}
+    (hq : 1 < q) (ha : ‖a‖ < 1) (A : Set ℕ) (s : ℕ → ℕ)
+    (hu : (fun n => ∑ i ∈ range (s n), A.indicator (fun k => a ^ (q ^ k)) i) ∈ generators F x)
+    (ht : (fun n => a ^ (q ^ s n)) ∈ parameters F x) :
+    ShiftApprox F ∅ x 1 (∑' i, A.indicator (fun k => a ^ (q ^ k)) i) := by
   apply ShiftApprox.plain
   classical
   let t (n : ℕ) := a ^ (q ^ s n)
@@ -61,13 +62,13 @@ private theorem approximate [Sampling] (hq : 1 < q) (ha : ‖a‖ < 1) (A : Set 
   intro w
   obtain ⟨J, hJ⟩ := exists_nat_gt w
   let v : ℕ → ℂ := ∑ j ∈ positions B J, t ^ (q ^ j)
-  have hv : v ∈ level x 0 := by
+  have hv : v ∈ level F x 0 := by
     refine Submodule.sum_mem _ (fun j _ => ?_)
     apply Submodule.mem_iSup_of_mem (q ^ j)
     rw [pow_zero, one_mul]
     exact Submodule.pow_mem_pow _ ht _
-  have hu' : u ∈ level x 1 := pow_le_level (by rw [pow_one]; exact hu)
-  refine ⟨u + v, (level x 1).add_mem hu' (level_mono (Nat.zero_le _) hv), ?_⟩
+  have hu' : u ∈ level F x 1 := pow_le_level (by rw [pow_one]; exact hu)
+  refine ⟨u + v, (level F x 1).add_mem hu' (level_mono (Nat.zero_le _) hv), ?_⟩
   have ht' : t ^ (q ^ J) ∈ growth (-w) := by
     apply growth.mono _ (growth.pow (show t ∈ growth (-1) from ht.2) (q ^ J))
     rw [mul_neg, mul_one, neg_le_neg_iff]
@@ -92,9 +93,9 @@ private theorem approximate [Sampling] (hq : 1 < q) (ha : ‖a‖ < 1) (A : Set 
 
 /-- Cutting a Mahler orbit by an arbitrary set of indices still gives
 a representable sum, at every algebraic argument in the unit disk. -/
-theorem subseries_representable [Sampling] (hq : 1 < q) {z : qbar} (hz : ‖(z : ℂ)‖ < 1)
+theorem subseries_finite [Sampling] (hq : 1 < q) {z : qbar} (hz : ‖(z : ℂ)‖ < 1)
     (A : Set ℕ) :
-    Representable (∑' i, A.indicator (fun k => (z : ℂ) ^ (q ^ k)) i) := by
+    FiniteRep (∑' i, A.indicator (fun k => (z : ℂ) ^ (q ^ k)) i) := by
   obtain ⟨s, L, hL, hs, hg⟩ := exists_stages hq hz
   let t (n : ℕ) := (z : ℂ) ^ (q ^ s n)
   let u (n : ℕ) := ∑ i ∈ range (s n), A.indicator (fun k => (z : ℂ) ^ (q ^ k)) i
@@ -114,7 +115,13 @@ theorem subseries_representable [Sampling] (hq : 1 < q) {z : qbar} (hz : ‖(z :
     rintro (_ | _)
     · exact hu
     · exact ht
-  obtain ⟨ι, _, y, hy, hv'⟩ := Generated.together hv
-  exact ⟨ι, inferInstance, y, hy, ∅, 1, approximate hq hz A s (hv' false) ⟨hv' true, hg⟩⟩
+  obtain ⟨ι, _, y, F, hy, hf, hv'⟩ := Generated.together_finite hv
+  exact ⟨F, hf, ι, inferInstance, y, hy, ∅, 1,
+    approximate hq hz A s (hv' false) ⟨hv' true, hg⟩⟩
+
+theorem subseries_representable [Sampling] (hq : 1 < q) {z : qbar} (hz : ‖(z : ℂ)‖ < 1)
+    (A : Set ℕ) :
+    Representable (∑' i, A.indicator (fun k => (z : ℂ) ^ (q ^ k)) i) :=
+  (subseries_finite hq hz A).representable
 
 end TruthMines.MahlerPeriods.Gaps

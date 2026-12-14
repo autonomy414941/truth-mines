@@ -41,12 +41,12 @@ private theorem common_windows
     (Nat.le_of_add_le_add_left (hs.le.trans (hw j hj)))
 
 /-- A common sequence of prefix lengths with logarithmically many
-errors gives simultaneous field membership. An irrational entry in
+errors gives simultaneous representations over any coefficient field. An irrational entry in
 such a family cannot itself be a period. -/
-theorem simultaneous (hb : ∀ i, 1 < b i)
+theorem simultaneous_over (F : IntermediateField ℚ ℂ) (hb : ∀ i, 1 < b i)
     (h : ∃ᶠ N in atTop, ∃ y : ι → ℝ, (∀ i, LinearBound (b i) (y i) (K i)) ∧
       ((∑ i, hamming (b i) (x i) (y i) N : ℕ) : ℝ) ≤ R * Real.log N) :
-    ∃ _ : Sampling, ∀ i, (x i : ℂ) ∈ approximationField ∧
+    ∃ _ : Sampling, ∀ i, Representable (x i : ℂ) F ∧
       (Irrational (x i) → (x i : ℂ) ∉ Curves.periodField) := by
   obtain ⟨s, hs⟩ := sampling_of_frequently (common_windows h)
   obtain ⟨E, hE, hE'⟩ := eventually_iff_exists_mem.mp hs
@@ -60,7 +60,7 @@ theorem simultaneous (hb : ∀ i, 1 < b i)
     filter_upwards [hE, (eventually_ge_atTop (2 ^ j)).filter_mono along_le] with n hn hn'
     exact he n hn j hn' i
   constructor
-  · apply mem_with_errors (y := fun n => y n i) (K := K i * 4) (hb i) _
+  · apply represent_with_errors F (y := fun n => y n i) (K := K i * 4) (hb i) _
       (fun j => ⟨_, hw j⟩)
     filter_upwards [hc, (eventually_gt_atTop 0).filter_mono along_le] with n hn hn'
     rw [mul_assoc]
@@ -70,10 +70,19 @@ theorem simultaneous (hb : ∀ i, 1 < b i)
     obtain ⟨n, hn, hn', hn''⟩ := ((hj.filter_mono along_le).and (hc.and (hw j))).exists
     exact (hn _ hn').not_ge hn''
 
+theorem simultaneous (hb : ∀ i, 1 < b i)
+    (h : ∃ᶠ N in atTop, ∃ y : ι → ℝ, (∀ i, LinearBound (b i) (y i) (K i)) ∧
+      ((∑ i, hamming (b i) (x i) (y i) N : ℕ) : ℝ) ≤ R * Real.log N) :
+    ∃ _ : Sampling, ∀ i, (x i : ℂ) ∈ approximationField ∧
+      (Irrational (x i) → (x i : ℂ) ∉ Curves.periodField) := by
+  obtain ⟨s, hs⟩ := simultaneous_over qbar hb h
+  exact ⟨s, fun i => ⟨(hs i).1.mem, (hs i).2⟩⟩
+
 /-- Uniform in the comparison word. A fresh competitor can be chosen
 at every prefix length. -/
-theorem hamming_growth {b : ℕ} {x : ℝ} (hb : 1 < b) (hx : Irrational x)
-    (ha : IsAlgebraic Curves.periodField (x : ℂ)) (K : ℕ) (C : ℝ) :
+theorem hamming_growth_of (F : IntermediateField ℚ ℂ) {b : ℕ} {x : ℝ} (hb : 1 < b) (hx : Irrational x)
+    (ha : ∀ [Sampling], Representable (x : ℂ) F → (x : ℂ) ∈ qbar)
+    (K : ℕ) (C : ℝ) :
     ∀ᶠ N : ℕ in atTop, ∀ y : ℝ, LinearBound b y K →
       C * Real.log N < (hamming b x y N : ℝ) := by
   obtain ⟨R, hR⟩ := exists_nat_gt C
@@ -88,9 +97,15 @@ theorem hamming_growth {b : ℕ} {x : ℝ} (hb : 1 < b) (hx : Irrational x)
     refine ⟨fun _ => y, fun _ => hy, ?_⟩
     simpa using he.trans (mul_le_mul_of_nonneg_right hR.le
       (Real.log_nonneg (by exact_mod_cast hN : (1 : ℝ) ≤ N)))
-  obtain ⟨s, hs⟩ := simultaneous (K := fun _ => K) (x := fun _ => x)
+  obtain ⟨s, hs⟩ := simultaneous_over F (K := fun _ => K) (x := fun _ => x)
     (b := fun _ => b) (fun _ => hb) hh
-  have hm := algebraic_of_mem (hs ()).1 ha
+  have hm := ha (hs ()).1
   exact (hs ()).2 hx (Curves.periodField.algebraMap_mem (⟨_, hm⟩ : qbar))
+
+theorem hamming_growth {b : ℕ} {x : ℝ} (hb : 1 < b) (hx : Irrational x)
+    (ha : IsAlgebraic Curves.periodField (x : ℂ)) (K : ℕ) (C : ℝ) :
+    ∀ᶠ N : ℕ in atTop, ∀ y : ℝ, LinearBound b y K →
+      C * Real.log N < (hamming b x y N : ℝ) := by
+  exact hamming_growth_of qbar hb hx (fun h => algebraic_of_mem h.mem ha) K C
 
 end TruthMines.MahlerPeriods.Digits

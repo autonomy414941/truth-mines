@@ -18,6 +18,8 @@ namespace TruthMines.MahlerPeriods
 
 open Core.NumberTheory.Transcendence Filter Finset
 
+variable {F : IntermediateField ℚ ℂ}
+
 variable {B : Finset Radix} {ι : Type} {x : ι → ℕ → ℚ}
 
 theorem shift_norm (B : Finset Radix) (s : Positions) (n : ℕ) :
@@ -35,9 +37,9 @@ theorem residue_growth (B : Finset Radix) (s : Positions) :
   simp only [scale_zero]
   exact Eventually.of_forall fun n => shift_norm B _ n
 
-private theorem clocks (h : ∀ b ∈ B, complexify b.clock ∈ parameters x)
+private theorem clocks (h : ∀ b ∈ B, complexify b.clock ∈ parameters F x)
     (d : Positions) (w : ℝ) :
-    ∃ z ∈ level x 0, (fun n => ∏ b : B, complexify b.val.clock n ^ d b.val n) - z ∈ growth (-w) := by
+    ∃ z ∈ level F x 0, (fun n => ∏ b : B, complexify b.val.clock n ^ d b.val n) - z ∈ growth (-w) := by
   obtain ⟨K, hK⟩ := exists_nat_gt w
   have hc (b : B) : ∀ᶠ n in along, ‖complexify b.val.clock n‖ ^ K ≤ scale (-w) n := by
     have hh := growth.bound (growth.pow b.val.small K)
@@ -53,7 +55,7 @@ private theorem clocks (h : ∀ b ∈ B, complexify b.clock ∈ parameters x)
       exact hh.mono fun n hn => ⟨fun b => ⟨_, hn b⟩, fun _ => rfl⟩
     obtain ⟨c, hc⟩ := hb
     refine ⟨∏ b : B, complexify b.val.clock ^ (c b).val, ?_, ?_⟩
-    · have hp (s : Finset B) : ∏ b ∈ s, complexify b.val.clock ^ (c b).val ∈ level x 0 := by
+    · have hp (s : Finset B) : ∏ b ∈ s, complexify b.val.clock ^ (c b).val ∈ level F x 0 := by
         induction s using Finset.induction_on with
         | empty =>
           rw [prod_empty]
@@ -97,9 +99,9 @@ private theorem carry_eq (B : Finset Radix) (s t : Positions) :
   intro b _
   rw [← pow_add, ← pow_mul, ← pow_add, ← Nat.mod_add_mod (s b n) (2 * n), Nat.div_add_mod]
 
-theorem carry (h : ∀ b ∈ B, complexify b.clock ∈ parameters x)
+theorem carry (h : ∀ b ∈ B, complexify b.clock ∈ parameters F x)
     (s t : Positions) (w : ℝ) :
-    ∃ z ∈ level x 0, complexify (residue B s) * complexify (shift B t) -
+    ∃ z ∈ level F x 0, complexify (residue B s) * complexify (shift B t) -
       z * complexify (residue B (s + t)) ∈ growth (-w) := by
   obtain ⟨z, hz, he⟩ := clocks h (fun b n => (s b n % (2 * n) + t b n) / (2 * n)) w
   refine ⟨z, hz, ?_⟩

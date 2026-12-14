@@ -9,7 +9,7 @@ public import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 
 Linear independence of the rational germs rules out every fixed proper
 rational subspace, even after clearing arbitrary common denominators.
-Consequently the subspace theorem for curve periods gives a product
+Consequently the Archimedean subspace theorem gives a product
 lower bound on a set belonging to the ultrafilter.
 -/
 
@@ -63,18 +63,27 @@ theorem avoids_integer (hx : LinearIndependent ℚ (germ ∘ x))
   rw [← he]
   exact W.smul_mem _ h
 
-/-- No independent set of rational germs admits too small a product
-of linearly independent period forms on their integer representatives. -/
-theorem period_product (hsub : CurvePeriods.IQComplex)
-    (hdim : 2 ≤ Fintype.card ι) (hx : LinearIndependent ℚ (germ ∘ x))
-    (hp : ∀ᶠ n in along, d n ≠ 0 ∧ ∀ i, (p n i : ℚ) = d n * x i n)
-    (A : Matrix ι ι ℂ) (ha : LinearIndependent ℂ A.row)
-    (hA : ∀ i j, A i j ∈ Curves.periodField) :
-    ∀ᶠ n in along, 1 < (∏ i, ‖A.mulVec (fun j => (p n j : ℂ)) i‖) * ‖p n‖ := by
+/-- The product lower bound needed at the sampling filter. The
+coefficient field can be given with any choice of base field. -/
+@[expose] def ProductBound (L : Type) [Field L] [Algebra L ℂ] : Prop :=
+  ∀ {ι : Type} [Fintype ι] {x : ι → ℕ → ℚ} {p : ℕ → ι → ℤ} {d : ℕ → ℤ},
+    2 ≤ Fintype.card ι → LinearIndependent ℚ (germ ∘ x) →
+    (∀ᶠ n in along, d n ≠ 0 ∧ ∀ i, (p n i : ℚ) = d n * x i n) →
+    ∀ A : Matrix ι ι ℂ, LinearIndependent ℂ A.row →
+    (∀ i j, A i j ∈ Set.range (algebraMap L ℂ)) →
+    ∀ᶠ n in along, 1 < (∏ i, ‖A.mulVec (fun j => (p n j : ℂ)) i‖) * ‖p n‖
+
+theorem productBound_of_integer {L : Type} [Field L] [Algebra L ℂ]
+    {E : IntermediateField ℚ ℂ} {P : (∅ : Finset Nat.Primes) → Type}
+    [∀ p, NormedField (P p)] [∀ p, CharZero (P p)] {D : ∀ p, IntermediateField ℚ (P p)}
+    (hsub : CurvePeriods.IntegerProduct ∅ E D) (hL : ∀ z : L, algebraMap L ℂ z ∈ E) :
+    ProductBound L := by
+  intro ι _ x p d hdim hx hp A ha hA
   classical
   have : Nonempty ι := Fintype.card_pos_iff.mp (by omega)
   obtain ⟨S, hS, h⟩ := hsub ι hdim A (fun _ => 0) ha (fun i => isEmptyElim i)
-    hA (fun i => isEmptyElim i) 1 zero_lt_one
+    (fun i j => by obtain ⟨z, he⟩ := hA i j; rw [← he]; exact hL z)
+    (fun i => isEmptyElim i) 1 zero_lt_one
   have hout : ∀ᶠ n in along, ∀ W : S, (fun j => (p n j : ℚ)) ∉ W.val :=
     eventually_all.mpr fun W => avoids_integer hx hp W.val (hS _ W.property)
   filter_upwards [hout, avoids_integer hx hp ⊥ bot_ne_top] with n hn hne

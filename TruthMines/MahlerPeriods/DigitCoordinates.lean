@@ -17,6 +17,8 @@ namespace TruthMines.MahlerPeriods.Digits
 
 open Filter
 
+variable {F : IntermediateField ℚ ℂ}
+
 variable {b n C i : ℕ}
 
 theorem controlled_of_sized (hb : 1 < b) {z : ℕ → ℚ} (hz : ∀ n, Sized b (C * n) (z n)) :
@@ -37,8 +39,8 @@ theorem controlled_of_sized (hb : 1 < b) {z : ℕ → ℚ} (hz : ∀ n, Sized b 
 def place (b : ℕ) (u : ℕ → ℕ) : ℕ → ℂ := fun n => (b : ℂ)⁻¹ ^ u n
 
 theorem place_mem (hb : 1 < b) (u : ℕ → ℕ) :
-    place b u ∈ shifts {⟨b, hb⟩} := by
-  convert mem_shifts {⟨b, hb⟩} (fun _ => u) using 1
+    place b u ∈ shifts F {⟨b, hb⟩} := by
+  convert mem_shifts (F := F) {⟨b, hb⟩} (fun _ => u) using 1
   ext n : 1
   simp [place, shift]
 
@@ -61,7 +63,7 @@ theorem place_small (hb : 1 < b) {w : ℝ} {J : ℕ} (hw : w ≤ J) (hi : 2 * J 
 variable [Sampling] {ι : Type} {x : ι → ℕ → ℚ}
 
 theorem shifted_coord (hb : 1 < b) (x : ι → ℕ → ℚ) (u : ℕ → ℕ) (c : ι) :
-    place b u * complexify (x c) ∈ level x 1 * shifts {⟨b, hb⟩} := by
+    place b u * complexify (x c) ∈ level F x 1 * shifts F {⟨b, hb⟩} := by
   rw [mul_comm (place b u)]
   exact Submodule.mul_mem_mul (pow_le_level (by rw [pow_one]; exact mem_generators x c))
     (place_mem hb u)

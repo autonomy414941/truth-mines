@@ -18,6 +18,8 @@ namespace TruthMines.MahlerPeriods.Digits
 
 open Filter Finset Core.NumberTheory.Transcendence
 
+variable {F : IntermediateField ℚ ℂ}
+
 variable {b n m : ℕ}
 
 def errors (b : ℕ) (x y : ℝ) (n m : ℕ) : Finset ℕ :=
@@ -58,7 +60,7 @@ variable [Sampling]
 private theorem bounded_changes (hb : 1 < b) (c : ℕ → ℕ → ℤ)
     (hc : ∀ n i, c n i ∈ Set.Icc (-(b : ℤ)) b) (s : ℕ → Finset ℕ)
     (D : ℕ) (hs : ∀ᶠ n in along, #(s n) ≤ D) :
-    ∃ u ∈ shifts {⟨b, hb⟩}, ∀ᶠ n in along,
+    ∃ u ∈ shifts F {⟨b, hb⟩}, ∀ᶠ n in along,
       u n = ∑ i ∈ s n, (c n i : ℂ) * (b : ℂ)⁻¹ ^ (i + 1) := by
   induction D generalizing s with
   | zero =>
@@ -81,16 +83,16 @@ private theorem bounded_changes (hb : 1 < b) (c : ℕ → ℕ → ℤ)
       apply (Ultrafilter.eventually_exists_mem_iff (Set.finite_Icc _ _)).mp
       exact Eventually.of_forall fun n => ⟨_, hc n (r n), rfl⟩
     obtain ⟨a, -, ha⟩ := hv
-    let V := shifts {⟨b, hb⟩}
-    refine ⟨_, V.add_mem hu (V.smul_mem (a : qbar) (place_mem hb (fun n => r n + 1))), ?_⟩
+    let V := shifts F {⟨b, hb⟩}
+    refine ⟨_, V.add_mem hu (V.smul_mem (a : F) (place_mem hb (fun n => r n + 1))), ?_⟩
     filter_upwards [hE, he, ha] with n hn he' ha'
     rw [← sum_erase_add _ _ (hr n hn), Pi.add_apply, he', ha', Pi.smul_apply,
       Algebra.smul_def, map_intCast]
     rfl
 
-theorem error_shifts (hb : 1 < b) (x : ℝ) (y : ℕ → ℝ) (M : ℕ → ℕ)
+theorem error_shifts (F : IntermediateField ℚ ℂ) (hb : 1 < b) (x : ℝ) (y : ℕ → ℝ) (M : ℕ → ℕ)
     {D : ℕ} (h : ∀ᶠ n in along, #(errors b x (y n) n (M n)) ≤ D) :
-    ∃ u ∈ shifts {⟨b, hb⟩}, ∀ᶠ n in along, n ≤ M n →
+    ∃ u ∈ shifts F {⟨b, hb⟩}, ∀ᶠ n in along, n ≤ M n →
       ((rest b x n - rest b (y n) n : ℝ) : ℂ) - u n =
         ((rest b x (M n) - rest b (y n) (M n) : ℝ) : ℂ) := by
   let c (n i : ℕ) := digit b x i - digit b (y n) i
@@ -100,7 +102,7 @@ theorem error_shifts (hb : 1 < b) (x : ℝ) (y : ℕ → ℝ) (M : ℕ → ℕ)
     rw [Set.mem_Icc]
     unfold c
     omega
-  obtain ⟨u, hu, he⟩ := bounded_changes hb c hc _ D h
+  obtain ⟨u, hu, he⟩ := bounded_changes (F := F) hb c hc _ D h
   refine ⟨u, hu, ?_⟩
   filter_upwards [he] with n hn hnm
   rw [hn, ← rest_change hb x (y n) hnm]

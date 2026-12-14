@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.MahlerPeriods.Taylor
+public import TruthMines.MahlerPeriods.FiniteCoefficients
 public import TruthMines.MahlerPeriods.TraceHeight
 
 /-!
@@ -21,7 +22,7 @@ variable {I : Type} [Fintype I] {u : I → ℕ → ℂ} {t : ℕ → ℂ} {f : I
 
 theorem Generated.together (h : ∀ i, Generated (u i)) :
     ∃ (ι : Type) (_ : Fintype ι) (x : ι → ℕ → ℚ), (∀ i, Controlled (x i)) ∧
-      ∀ i, u i ∈ generators x := by
+      ∀ i, u i ∈ generators qbar x := by
   unfold Generated at h
   choose ι fi x hx hu using h
   let _ : ∀ i, Fintype (ι i) := fi
@@ -30,17 +31,27 @@ theorem Generated.together (h : ∀ i, Generated (u i)) :
   rintro _ ⟨j, rfl⟩
   exact ⟨⟨i, j⟩, rfl⟩
 
+theorem Generated.together_finite (h : ∀ i, Generated (u i)) :
+    ∃ (ι : Type) (_ : Fintype ι) (x : ι → ℕ → ℚ) (G : IntermediateField ℚ ℂ),
+      (∀ i, Controlled (x i)) ∧ Module.Finite ℚ G ∧ ∀ i, u i ∈ generators G x := by
+  obtain ⟨ι, _, x, hx, hu⟩ := Generated.together h
+  choose G hg hm using fun i => finite_generators (hu i)
+  exact ⟨ι, inferInstance, x, _, hx, finite_sup hg Finset.univ, fun i =>
+    generators_mono_field (Finset.le_sup (Finset.mem_univ _)) (hm i)⟩
+
+variable {F : IntermediateField ℚ ℂ}
+
 private theorem approximate_sum [Sampling] {ι : Type} {x : ι → ℕ → ℚ} {H : ℝ}
-    (hx : generators x ≤ (growth H).restrictScalars qbar)
-    (hu : ∀ i, u i ∈ generators x) (ht : t ∈ parameters x)
-    (hf : ∀ i, AlgebraicTaylor (f i))
+    (hx : generators F x ≤ (growth H).restrictScalars F)
+    (hu : ∀ i, u i ∈ generators F x) (ht : t ∈ parameters F x)
+    (hf : ∀ i, AlgebraicTaylor (f i) F)
     (he : ∀ᶠ n in atTop, z = ∑ i, u i n * f i (t n)) :
-    ShiftApprox ∅ x 1 z := by
+    ShiftApprox F ∅ x 1 z := by
   apply ShiftApprox.plain
   intro w
   choose v hv he' using fun i => (hf i).approx ht (H + w)
   refine ⟨∑ i, u i * v i, Submodule.sum_mem _ (fun i _ => ?_), ?_⟩
-  · have hm : u i ∈ level x 1 := pow_le_level (by rw [pow_one]; exact hu i)
+  · have hm : u i ∈ level F x 1 := pow_le_level (by rw [pow_one]; exact hu i)
     exact level_mul (x := x) (k := 1) (l := 0) (Submodule.mul_mem_mul hm (hv i))
   have hs : ∑ i, u i * ((fun n => f i (t n)) - v i) ∈ growth (-w) := by
     refine Submodule.sum_mem _ (fun i _ => ?_)
@@ -55,19 +66,28 @@ private theorem approximate_sum [Sampling] {ι : Type} {x : ι → ℕ → ℚ} 
 /-- A fixed value obtained by evaluating analytic germs at an exponentially
 small algebraic parameter, with weights of at most exponential height,
 has bounded-degree approximations to every exponential precision. -/
-theorem representable_of_expansion [Sampling]
+theorem representable_of_expansion_over [Sampling]
     (hu : ∀ i, Generated (u i)) (ht : Generated t) (hs : t ∈ growth (-1))
-    (hf : ∀ i, AlgebraicTaylor (f i))
+    (hf : ∀ i, AlgebraicTaylor (f i) F)
     (he : ∀ᶠ n in atTop, z = ∑ i, u i n * f i (t n)) :
-    Representable z := by
+    ∃ G : IntermediateField ℚ ℂ, Module.Finite ℚ G ∧ Representable z (F ⊔ G) := by
   let v : Option I → ℕ → ℂ := fun i => i.elim t u
   have hv : ∀ i, Generated (v i) := by
     rintro (_ | i)
     · exact ht
     · exact hu i
-  obtain ⟨ι, _, x, hx, h⟩ := Generated.together hv
+  obtain ⟨ι, _, x, G, hx, hg, h⟩ := Generated.together_finite hv
+  have hm (i) := generators_mono_field (show G ≤ F ⊔ G from le_sup_right) (h i)
   obtain ⟨H, _, hb⟩ := height_monomials hx
-  exact ⟨ι, inferInstance, x, hx, ∅, 1, approximate_sum (generators_growth hb)
-    (u := u) (fun i => h (some i)) (t := t) ⟨h none, hs⟩ hf he⟩
+  exact ⟨G, hg, ι, inferInstance, x, hx, ∅, 1, approximate_sum (generators_growth hb)
+    (u := u) (fun i => hm (some i)) (t := t) ⟨hm none, hs⟩ (fun i => (hf i).mono le_sup_left) he⟩
+
+theorem representable_of_expansion [Sampling]
+    (hu : ∀ i, Generated (u i)) (ht : Generated t) (hs : t ∈ growth (-1))
+    (hf : ∀ i, AlgebraicTaylor (f i))
+    (he : ∀ᶠ n in atTop, z = ∑ i, u i n * f i (t n)) :
+    Representable z := by
+  obtain ⟨G, hg, hr⟩ := representable_of_expansion_over (f := f) (u := u) (t := t) (z := z) hu ht hs hf he
+  exact hr.mono (sup_le le_rfl (le_algebraicClosure ℚ ℂ G))
 
 end TruthMines.MahlerPeriods
