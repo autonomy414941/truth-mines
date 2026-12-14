@@ -49,6 +49,16 @@ structure Transport (w : Window r.σ b) (U : ℕ → ℝ) (A : ℕ → I → Fra
   equation : ∀ n i, ((A n i).map r.σ).low (w.x 0 i n) * v i =
     ((A n i).map r.σ).high (w.x 0 i n)
 
+omit [CharZero K] in
+theorem Window.pull_relation (hv : Transport w U A v)
+    {P : MvPolynomial I K} (hd : InBox d P) (hp : eval₂Hom r.σ v P = 0) :
+    w.Relation (fun n (s : Index d) => (pull d (A n) P).coeff s.exp) := by
+  intro n
+  have e := eval_basis (pull_box (A n) hd) r.σ (fun i => w.x 0 i n)
+  rw [← show eval₂Hom r.σ (fun i => w.x 0 i n) (pull d (A n) P) =
+    ∑ s : Index d, r.σ ((pull d (A n) P).coeff s.exp) * w.powers s n from e]
+  exact (eval_pull r.σ (A n) _ v (hv.equation n) hd).trans (by rw [hp,mul_zero])
+
 theorem Window.no_relation (hr : Generated r) (hd : Distinct r.σ b.t)
     (hu : UnitScale r (w.z 0) U) (hv : Transport w U A v)
     (P : MvPolynomial I K) (hp : eval₂Hom r.σ v P = 0) : P = 0 := by
@@ -56,12 +66,7 @@ theorem Window.no_relation (hr : Generated r) (hd : Distinct r.σ b.t)
   let F (n : ℕ) := pull d (A n) P
   have hf (n : ℕ) : InBox d (F n) := pull_box _ (inBox_self P)
   let c (n : ℕ) (s : Index d) := (F n).coeff s.exp
-  have hc : w.Relation c := by
-    intro n
-    have e := eval_basis (hf n) r.σ (fun i => w.x 0 i n)
-    rw [← show eval₂Hom r.σ (fun i => w.x 0 i n) (F n) =
-      ∑ s, r.σ (c n s) * w.powers s n from e]
-    exact (eval_pull r.σ (A n) _ v (hv.equation n) (inBox_self P)).trans (by rw [hp,mul_zero])
+  have hc : w.Relation c := w.pull_relation hv (inBox_self P) hp
   obtain ⟨B,hB⟩ := Moderate.uniform (F := c) hu.ge (fun s =>
     moderate_pull hr hu.ge hv.growth d P s.exp)
   obtain ⟨n,hn⟩ := (w.lift hr hd hu hc hB).exists

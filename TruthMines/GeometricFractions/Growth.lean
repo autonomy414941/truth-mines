@@ -48,6 +48,14 @@ theorem sum (hu : ∀ n, 1 ≤ U n) (S : Finset I) {F : ℕ → I → K}
   exact Eventually.of_forall fun n => pow_le_pow_right₀ (hu n)
     (single_le_sum (fun j _ => Nat.zero_le (p j)) hi)
 
+theorem prod (hr : Generated r) (S : Finset I) {F : ℕ → I → K}
+    (h : ∀ i, Moderate r U (fun n => F n i)) : Moderate r U (fun n => ∏ i ∈ S, F n i) := by
+  induction S using Finset.induction_on with
+  | empty => simpa only [prod_empty] using Moderate.const hr U 1
+  | @insert i s hi ih =>
+    simp only [prod_insert hi]
+    exact (h i).mul ih
+
 theorem uniform [Fintype I] (hu : ∀ n, 1 ≤ U n) {F : ℕ → I → K}
     (h : ∀ i, Moderate r U (fun n => F n i)) :
     ∃ B : ℕ, ∀ i, Control r (fun n => U n ^ B) (fun n => F n i) := by

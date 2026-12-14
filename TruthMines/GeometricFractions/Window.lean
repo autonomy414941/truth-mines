@@ -40,13 +40,13 @@ variable (w : Window σ b)
 theorem bound (j : ℕ) (i : I) : w.x j i =O[atTop] fun _ => (1 : ℝ) :=
   isBigO_of_le _ fun n => by simpa using w.bounded j i n
 
-theorem first (hd : Distinct σ b.t) (j : ℕ) (i : I) :
+theorem first (hd : ∀ j i, 0 ≤ σ (b.t j i)) (j : ℕ) (i : I) :
     w.x j i =O[atTop] fun n => σ (w.z j n) := by
   let t := σ (b.t j i)
   apply IsBigO.of_bound (|t|+|1-t|)
   filter_upwards [w.recurrence j i] with n he
   let y := w.x (j+1) i n
-  have ht : 0 ≤ t := hd.nonneg j i
+  have ht : 0 ≤ t := hd j i
   have hy : |y| ≤ 1 := w.bounded _ _ _
   have hl : 1 ≤ (Frame.step t).low y := by
     change 1 ≤ 1+t+t*y

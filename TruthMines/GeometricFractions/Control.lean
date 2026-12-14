@@ -92,17 +92,24 @@ theorem bound (h : Control r B f) : (fun n => r.σ (f n)) =O[atTop] B := by
   exact (le_mul_of_one_le_left (abs_nonneg _) hd').trans
     (hle.trans (mul_le_mul_of_nonneg_left (le_abs_self _) hM))
 
-theorem zero [CharZero K] (h : Control r B f)
-    (ht : Tendsto (fun n => |r.σ (f n)| * B n) atTop (𝓝 0)) :
-    ∀ᶠ n in atTop, f n = 0 := by
+/-- The estimate may use a test function agreeing with the controlled
+quantity only at selected indices. -/
+theorem zero_of_test [CharZero K] (h : Control r B f) {v : ℕ → ℝ}
+    (ht : Tendsto (fun n => |v n| * B n) atTop (𝓝 0)) :
+    ∀ᶠ n in atTop, r.σ (f n) = v n → f n = 0 := by
   obtain ⟨d,hd,M,_,hx⟩ := h
   have ht' := ht.const_mul (|(d : ℝ)| * M)
   rw [mul_zero] at ht'
-  filter_upwards [hx,ht'.eventually (gt_mem_nhds zero_lt_one)] with n hn hl
+  filter_upwards [hx,ht'.eventually (gt_mem_nhds zero_lt_one)] with n hn hl hv
   by_contra he
   have hle := hn.lower (mul_ne_zero (show (d : K) ≠ 0 by exact_mod_cast hd) he)
-  rw [map_mul,map_intCast,abs_mul,mul_mul_mul_comm] at hle
+  rw [map_mul,map_intCast,abs_mul,hv,mul_mul_mul_comm] at hle
   exact hl.not_ge hle
+
+theorem zero [CharZero K] (h : Control r B f)
+    (ht : Tendsto (fun n => |r.σ (f n)| * B n) atTop (𝓝 0)) :
+    ∀ᶠ n in atTop, f n = 0 :=
+  (h.zero_of_test ht).mono fun _ he => he rfl
 
 end Control
 

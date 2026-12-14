@@ -57,11 +57,15 @@ def Independent (F : J → K⟦X⟧) :=
 def Separates (S : (J → K[X]) → Prop) :=
   ∀ W : J → K[X], W ≠ 0 → ∃ R, S R ∧ ∑ j, W j * R j ≠ 0
 
-theorem Independent.pade {F : J → K⟦X⟧} (h : Independent F) (C : ℕ) :
-    Separates (Pade F C) := by
-  intro W hw
+/-- Preserve one prescribed nonzero pairing. The extra degree needed to
+ensure visibility is precisely the order of that pairing. -/
+theorem pade_pair {F : J → K⟦X⟧} {W : J → K[X]}
+    (hg : ∑ j, (W j : K⟦X⟧) * F j ≠ 0) (C : ℕ) :
+    ∃ R, Pade F C R ∧ (∀ j, (R j).natDegree ≤
+        Fintype.card J * C + (∑ j, (W j : K⟦X⟧) * F j).order.toNat) ∧
+      (∀ j, F j = 0 → R j = 0) ∧ ∑ j, W j * R j ≠ 0 := by
   let G := ∑ j, (W j : K⟦X⟧) * F j
-  have hg : G ≠ 0 := h W hw
+  change G ≠ 0 at hg
   let D := Fintype.card J * C + G.order.toNat
   obtain ⟨Q,hq,hd,hgap⟩ := gap F D C
   let R (j : J) := PowerSeries.trunc (D+1) ((Q : K⟦X⟧) * F j)
@@ -72,7 +76,11 @@ theorem Independent.pade {F : J → K⟦X⟧} (h : Independent F) (C : ℕ) :
     split
     · exact sub_self _
     · rw [hgap j m (by omega) (by omega),sub_zero]
-  refine ⟨R,⟨D,Q,fun j => Nat.le_of_lt_succ (PowerSeries.natDegree_trunc_lt _ _),he⟩,?_⟩
+  have hd' (j) : (R j).natDegree ≤ D :=
+    Nat.le_of_lt_succ (PowerSeries.natDegree_trunc_lt _ _)
+  refine ⟨R,⟨D,Q,hd',he⟩,hd',?_,?_⟩
+  · intro j hj
+    simp [R,hj]
   intro hz
   have hz' : ∑ j, (W j : K⟦X⟧) * (R j : K⟦X⟧) = 0 := by
     simpa [Polynomial.coe_mul] using congrArg (Polynomial.coeToPowerSeries.ringHom (R := K)) hz
@@ -93,5 +101,11 @@ theorem Independent.pade {F : J → K⟦X⟧} (h : Independent F) (C : ℕ) :
       rw [Nat.cast_add,PowerSeries.coe_toNat_order hg]
       exact add_le_add_left (hle.trans (by exact_mod_cast hd)) _)
   exact (show ¬ D+C+1 ≤ D by omega) (by exact_mod_cast hh)
+
+theorem Independent.pade {F : J → K⟦X⟧} (h : Independent F) (C : ℕ) :
+    Separates (Pade F C) := by
+  intro W hw
+  obtain ⟨R,hp,_,_,he⟩ := pade_pair (h W hw) C
+  exact ⟨R,hp,he⟩
 
 end TruthMines.GeometricFractions

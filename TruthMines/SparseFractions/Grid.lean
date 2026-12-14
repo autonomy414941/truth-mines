@@ -86,14 +86,18 @@ theorem Sparse.runs (h : Sparse u a d) (hu : Grid u) (n : ℕ) :
       word d 0 (u n+1) * letter a ^ (u (n+1) - (u n+1)) * letter (d (u (n+1))) :=
   h.runs_of_strict hu.strict n
 
-theorem Grid.often {P : ℕ → Prop} (hu : Grid u) (hf : ∃ᶠ k in atTop, P k)
+theorem often_of_strict {P : ℕ → Prop} (hu : StrictMono u) (hf : ∃ᶠ k in atTop, P k)
     (hs : ∀ k, k ∉ Set.range u → ¬P k) : ∃ᶠ n in atTop, P (u (n+1)) := by
   rw [frequently_atTop]
   intro n
   obtain ⟨k,hk,hp⟩ := frequently_atTop.mp hf (u (n+1))
   have hm : k ∈ Set.range u := by_contra fun h => hs k h hp
   obtain ⟨m,rfl⟩ := hm
-  have := hu.strict.le_iff_le.mp hk
+  have := hu.le_iff_le.mp hk
   exact ⟨m-1,by omega,by rwa [Nat.sub_add_cancel (by omega)]⟩
+
+theorem Grid.often {P : ℕ → Prop} (hu : Grid u) (hf : ∃ᶠ k in atTop, P k)
+    (hs : ∀ k, k ∉ Set.range u → ¬P k) : ∃ᶠ n in atTop, P (u (n+1)) := by
+  exact often_of_strict hu.strict hf hs
 
 end TruthMines.SparseFractions

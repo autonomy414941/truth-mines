@@ -26,7 +26,7 @@ variable {K I : Type} [Field K] [Fintype I] {σ : K →+* ℝ} {b : Pattern I K}
 def Relation (A : ℕ → Index d → K) :=
   ∀ n, ∑ s, σ (A n s) * w.powers s n = 0
 
-theorem small_sum (hd : Distinct σ b.t) {A : ℕ → Index d → K} (ha : w.Relation A)
+theorem small_sum (hd : ∀ j i, 0 ≤ σ (b.t j i)) {A : ℕ → Index d → K} (ha : w.Relation A)
     {B : ℕ → ℝ} (hb : ∀ s, (fun n => σ (A n s)) =O[atTop] B) {k : ℕ}
     (Q : K[X]) (R : Index d → K[X]) (hp : ∀ s, Agree k ((Q : K⟦X⟧) * b.terms d s) (R s)) :
     (fun n => σ (∑ s, A n s * (R s).eval (w.z 0 n))) =O[atTop]

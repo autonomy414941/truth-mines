@@ -63,9 +63,9 @@ private theorem extract [Fintype I] (hd : ∀ i, Sparse u a (d i))
   have h := tendsto_pi_nhds.mp hx j
   exact h.eventually (isOpen_discrete {x j} |>.mem_nhds (Set.mem_singleton _))
 
-theorem Separated.profile [Fintype I] (hs : Separated u a d) (hu : Geometric u)
+theorem Geometric.limit [Fintype I] (hu : Geometric u)
     (hd : ∀ i, Sparse u a (d i)) (hl : ∀ n i, a ≤ d i (u n)) :
-    Nonempty (Profile u a d) := by
+    Nonempty (LimitProfile u a d) := by
   obtain ⟨B,hB⟩ := hu.ratios
   choose q hq hq' he using hB
   obtain ⟨p,x,hp,hx⟩ := extract hd hq'
@@ -73,7 +73,7 @@ theorem Separated.profile [Fintype I] (hs : Separated u a d) (hu : Geometric u)
     (hx j).mono fun _ h => congrArg Prod.fst h
   have ho (j : ℕ) (i : I) : ∀ᶠ n in atTop, d i (u (p n+j+1)) = (x j).2 i :=
     (hx j).mono fun _ h => congrFun (congrArg Prod.snd h) i
-  refine ⟨⟨p,hp.tendsto_atTop,fun j => (x j).1,?_,?_,fun j => (x j).2,ho,?_,?_,?_⟩⟩
+  refine ⟨⟨p,hp.tendsto_atTop,fun j => (x j).1,?_,?_,fun j => (x j).2,ho,?_⟩⟩
   · intro j
     obtain ⟨n,hn⟩ := (hg j).exists
     exact hn ▸ hq (p n+j)
@@ -83,11 +83,17 @@ theorem Separated.profile [Fintype I] (hs : Separated u a d) (hu : Geometric u)
   · intro j i
     obtain ⟨n,hn⟩ := (ho j i).exists
     exact hn ▸ hl (p n+j+1) i
+
+theorem Separated.profile [Fintype I] (hs : Separated u a d) (hu : Geometric u)
+    (hd : ∀ i, Sparse u a (d i)) (hl : ∀ n i, a ≤ d i (u n)) :
+    Nonempty (Profile u a d) := by
+  obtain ⟨s⟩ := hu.limit hd hl
+  refine ⟨⟨s,?_,?_⟩⟩
   · intro i
-    refine survive (p := p) (hs.active i) fun j => ?_
-    filter_upwards [ho j i] with _ hh using fun h => hh ▸ h
+    refine survive (p := s.p) (hs.active i) fun j => ?_
+    filter_upwards [s.occurs j i] with _ hh using fun h => hh ▸ h
   · intro i k hik
-    refine survive (p := p) (hs.separate i k hik) fun j => ?_
-    filter_upwards [ho j i,ho j k] with _ hi hk using fun h => by rwa [← hi,← hk]
+    refine survive (p := s.p) (hs.separate i k hik) fun j => ?_
+    filter_upwards [s.occurs j i,s.occurs j k] with _ hi hk using fun h => by rwa [← hi,← hk]
 
 end TruthMines.GeometricFractions

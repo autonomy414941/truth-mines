@@ -32,7 +32,7 @@ private theorem residual (h g t x y z : ℝ) (ht : 1+t ≠ 0)
 
 variable (w : Window σ b)
 
-theorem error (hd : Distinct σ b.t) (k j : ℕ) (i : I) :
+theorem error (hd : ∀ j i, 0 ≤ σ (b.t j i)) (k j : ℕ) (i : I) :
     (fun n => w.h k j i n * w.x j i n - w.g k j i n) =O[atTop] scale σ (w.z j) k := by
   induction k generalizing j with
   | zero => unfold scale; simpa [h,g,sample,Pattern.pair] using w.bound j i
@@ -43,10 +43,10 @@ theorem error (hd : Distinct σ b.t) (k j : ℕ) (i : I) :
     · filter_upwards [w.next j, w.recurrence j i] with n he hx
       rw [w.h_step he,w.g_step he]
       simp only [slope,lower,map_div₀,map_add,map_sub,map_one]
-      exact (residual _ _ _ _ _ _ (by have := hd.nonneg j i; linarith) hx).symm
+      exact (residual _ _ _ _ _ _ (by have := hd j i; linarith) hx).symm
     · exact Eventually.of_forall fun _ => by simp [scale,pow_succ']
 
-theorem near (hd : Distinct σ b.t) (k j : ℕ) (i : I) :
+theorem near (hd : ∀ j i, 0 ≤ σ (b.t j i)) (k j : ℕ) (i : I) :
     Near (scale σ (w.z j) k) (fun n => w.h k j i n * w.x j i n) (w.g k j i) :=
   ⟨((sample_bound (w.small j) _).mul (w.bound j i)).congr_right (by simp),
     sample_bound (w.small j) _, w.error hd k j i⟩
@@ -57,7 +57,7 @@ def product (d : I → ℕ) (k n : ℕ) := ∏ i, w.h k 0 i n ^ d i
 
 def powers (s : Index d) (n : ℕ) := ∏ i, w.x 0 i n ^ s.exp i
 
-theorem near_poly (hd : Distinct σ b.t) (k : ℕ) (s : Index d) :
+theorem near_poly (hd : ∀ j i, 0 ≤ σ (b.t j i)) (k : ℕ) (s : Index d) :
     Near (scale σ (w.z 0) k) (fun n => w.product d k n * w.powers s n)
       (sample σ (w.z 0) (b.poly d k s)) := by
   let e := scale σ (w.z 0) k
@@ -77,7 +77,7 @@ theorem near_poly (hd : Distinct σ b.t) (k : ℕ) (s : Index d) :
   rw [hp,hq]
   exact he
 
-theorem near_pade (hd : Distinct σ b.t) {k : ℕ} (s : Index d) (Q R : K[X])
+theorem near_pade (hd : ∀ j i, 0 ≤ σ (b.t j i)) {k : ℕ} (s : Index d) (Q R : K[X])
     (hp : Agree k ((Q : K⟦X⟧) * b.terms d s) R) :
     Near (scale σ (w.z 0) k)
       (fun n => sample σ (w.z 0) Q n * (w.product d k n * w.powers s n))

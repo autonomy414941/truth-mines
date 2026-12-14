@@ -62,9 +62,8 @@ theorem matches_poly (k : ℕ) (s : Index d) :
   simp only [map_mul,map_pow,Polynomial.coeToPowerSeries.ringHom_apply]
   exact Agree.prod fun i => ((b.agree_g k 0 i).pow _).mul ((b.agree_h k 0 i).pow _)
 
-theorem independent [CharZero K] [Infinite K] {σ : K →+* ℝ} (hd : Distinct σ b.t) :
-    Independent (b.terms d) := by
-  intro W hw he
+theorem relation {W : Index d → K[X]} (he : ∑ j, (W j : K⟦X⟧) * b.terms d j = 0) :
+    ∃ P : Form I K, read (b.y 0) P = 0 ∧ ∀ s : Index d, P.coeff s.exp = W s := by
   let P := ∑ s : Index d, monomial s.exp (W s)
   have hz : read (b.y 0) P = 0 := by
     apply mul_left_cancel₀ (show (∏ i, b.H 0 i ^ d i) ≠ 0 from
@@ -74,11 +73,17 @@ theorem independent [CharZero K] [Infinite K] {σ : K →+* ℝ} (hd : Distinct 
     refine sum_congr rfl fun s _ => ?_
     rw [read,eval₂Hom_monomial,Finsupp.prod_pow,terms,basisTerm_eq _ _ _ (b.H_mul 0),mul_left_comm]
     rfl
+  refine ⟨P,hz,fun s => ?_⟩
+  simp [P,coeff_monomial,Index.inj.eq_iff]
+
+theorem independent [CharZero K] [Infinite K] {σ : K →+* ℝ} (hd : Distinct σ b.t) :
+    Independent (b.terms d) := by
+  intro W hw he
+  obtain ⟨P,hz,hP⟩ := b.relation d he
   have hp := Orbit.independent (o := b.orbit) hd 0 P hz
   apply hw
   funext s
-  have hh := congrArg (fun A : Form I K => A.coeff s.exp) hp
-  simpa [P,coeff_sum,coeff_monomial,Index.inj.eq_iff] using hh
+  simp [← hP,hp]
 
 end Pattern
 

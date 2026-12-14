@@ -44,15 +44,18 @@ theorem moderate_word (hu : Spaced u) (hd : Alphabet d b) (p : ℕ → ℕ) (i j
         ← pow_mul (size r ^ 2) (gap u (p n)),Nat.mul_comm (gap u (p n)),Nat.mul_assoc]
       exact pow_le_pow_right₀ hr.le (Nat.mul_le_mul_left m (hC (p n)))
 
+theorem moderate_state (hr : Generated r) (hu : Spaced u) (hd : Sparse u a d)
+    (p : ℕ → ℕ) (i j : Fin 2) :
+    Moderate r (denominatorSize r u p) (fun n => r.state d (u (p n)+1) i j) := by
+  obtain ⟨_,hb⟩ := hd.bounded
+  simp only [Root.state,Matrix.mul_apply,RingHom.mapMatrix_apply,Matrix.map_apply,
+    Int.coe_castRingHom]
+  exact Moderate.sum (denominatorSize_one r u p) _ fun k =>
+    (moderate_word r hu hb p i k).mul (Moderate.const hr _ _)
+
 theorem moderate_prefix (hr : Generated r) (hu : Spaced u) (hd : Sparse u a d) (p : ℕ → ℕ) :
     ModerateFrame r (denominatorSize r u p) (fun n => prefixFrame r d (u (p n)+1)) := by
-  obtain ⟨b,hb⟩ := hd.bounded
-  have he (i j : Fin 2) :
-      Moderate r (denominatorSize r u p) (fun n => r.state d (u (p n)+1) i j) := by
-    simp only [Root.state,Matrix.mul_apply,RingHom.mapMatrix_apply,Matrix.map_apply,
-      Int.coe_castRingHom]
-    exact Moderate.sum (denominatorSize_one r u p) _ fun k =>
-      (moderate_word r hu hb p i k).mul (Moderate.const hr _ _)
+  have he := moderate_state r hr hu hd p
   exact ⟨he 0 0,he 0 1,he 1 0,he 1 1⟩
 
 theorem small_ratio (hu : Spaced u) {p : ℕ → ℕ} (hp : Tendsto p atTop atTop) :
