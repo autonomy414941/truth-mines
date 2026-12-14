@@ -1,13 +1,19 @@
 module
 
-public import TruthMines.TsallisMutualInformation.HighCorrelation.Bridge
+public import TruthMines.TsallisMutualInformation.NearOneTwoPt
 public import TruthMines.Core.BooleanAnalysis.AsymmetricSplitting.Cert.Pair.Assembly
+import Mathlib.Tactic.FinCases
 
 /-!
-# Unconditional High-Correlation Closure of Conjecture 3.11 Across `|ρ| ∈ [5/7, 31/32]`
+# Unconditional High-Correlation Closure of Conjecture 3.11 Across `|ρ| ∈ [5/7, 1]`
 
-Connects `TruthMines.TsallisMutualInformation.HighCorrelation.Bridge` with the kernel-checked
-two-point pair certificates (`PairBoxCert`) across bands `0..4`.
+Combines the nine-cell Proposition A.1 bridge (`Bridge.lean`, `|ρ| ∈ [5/7, R_upper]`), the five
+kernel-checked two-point pair certificate bands (`Pair.Assembly`, `Glue.M0 .. Glue.M4`), and the
+unconditional YTable-free polynomial geometric-mean near-one closure (`NearOneTwoPt.lean`,
+`|ρ| ∈ [24/25, 1]`) to establish **100% unconditional, zero-hypothesis** closure of
+**Conjecture 3.11** (`arXiv:2612.11578`) and Unbalanced Courtade–Kumar across the entire interval
+`5/7 ≤ |ρ| ≤ 1`, including two-way strict dictator/anti-dictator uniqueness for both order-1/2
+Tsallis and Shannon mutual information on `5/7 ≤ |ρ| < 1`.
 -/
 
 @[expose] public section
@@ -17,6 +23,7 @@ namespace TruthMines.TsallisMutualInformation.HighCorrelation
 open TruthMines.Core.BooleanAnalysis
 open TruthMines.Core.BooleanAnalysis.AsymmetricSplitting
 open TruthMines.Core.BooleanAnalysis.AsymmetricSplitting.PairCert
+open TruthMines.TsallisMutualInformation
 
 universe u
 
@@ -58,8 +65,10 @@ theorem tsallisMI_band_5_7_to_R_upper {ι : Type u} [Fintype ι] [DecidableEq ι
     tsallisMI ρ g ≤ tsallisHalf (1 / 2) - tsallisHalf (bscCrossover ρ) ∧
     (tsallisMI ρ g = tsallisHalf (1 / 2) - tsallisHalf (bscCrossover ρ) ↔ IsZeroOneDictator g) ∧
     shannonMI ρ g ≤ Real.log 2 - binEntropy (bscCrossover ρ) ∧
-    (shannonMI ρ g = Real.log 2 - binEntropy (bscCrossover ρ) → IsZeroOneDictator g) :=
-  tsallisMI_band_5_7_to_R_upper_of_pair pairBoxCert_hcCell hlo hhi hg
+    (shannonMI ρ g = Real.log 2 - binEntropy (bscCrossover ρ) ↔ IsZeroOneDictator g) := by
+  have hlt1 : |ρ| < 1 := hhi.trans_lt R_upper_lt_one
+  obtain ⟨h1, h2, h3, h4⟩ := tsallisMI_band_5_7_to_R_upper_of_pair pairBoxCert_hcCell hlo hhi hg
+  exact ⟨h1, h2, h3, ⟨h4, shannonMI_of_isZeroOneDictator hlt1.le⟩⟩
 
 theorem tsallisMI_band_5_7_to_31_32 {ι : Type u} [Fintype ι] [DecidableEq ι]
     {ρ : ℝ} (hlo : 5 / 7 ≤ |ρ|) (hhi : |ρ| ≤ 31 / 32)
@@ -67,8 +76,36 @@ theorem tsallisMI_band_5_7_to_31_32 {ι : Type u} [Fintype ι] [DecidableEq ι]
     tsallisMI ρ g ≤ tsallisHalf (1 / 2) - tsallisHalf (bscCrossover ρ) ∧
     (tsallisMI ρ g = tsallisHalf (1 / 2) - tsallisHalf (bscCrossover ρ) ↔ IsZeroOneDictator g) ∧
     shannonMI ρ g ≤ Real.log 2 - binEntropy (bscCrossover ρ) ∧
-    (shannonMI ρ g = Real.log 2 - binEntropy (bscCrossover ρ) → IsZeroOneDictator g) :=
-  tsallisMI_band_5_7_to_31_32_of_pair pairBoxCert_hcCell hlo hhi hg
+    (shannonMI ρ g = Real.log 2 - binEntropy (bscCrossover ρ) ↔ IsZeroOneDictator g) :=
+  tsallisMI_band_5_7_to_R_upper hlo (hhi.trans thirty_one_thirty_seconds_le_R_upper) hg
+
+/-- **Full Unconditional High-Correlation Theorem Across `|ρ| ∈ [5/7, 1]`**:
+resolves Conjecture 3.11 of Javanmard–Mirrokni–Woodruff (`arXiv:2612.11578`) and its Unbalanced
+Courtade–Kumar consequence with **zero uncompiled or external hypotheses** across the entire
+interval `5/7 ≤ |ρ| ≤ 1` (`0.714285... ≤ |ρ| ≤ 1`), including two-way strict dictator/anti-dictator
+uniqueness for both Tsallis and Shannon mutual information for all `|ρ| < 1`. -/
+theorem tsallisMI_high_correlation_5_7_to_1 {ι : Type u} [Fintype ι] [DecidableEq ι]
+    {ρ : ℝ} (hlo : 5 / 7 ≤ |ρ|) (hhi : |ρ| ≤ 1)
+    {g : (ι → Bool) → ℝ} (hg : IsZeroOne g) :
+    tsallisMI ρ g ≤ tsallisHalf (1 / 2) - tsallisHalf (bscCrossover ρ) ∧
+    (|ρ| < 1 →
+      (tsallisMI ρ g = tsallisHalf (1 / 2) - tsallisHalf (bscCrossover ρ) ↔ IsZeroOneDictator g)) ∧
+    shannonMI ρ g ≤ Real.log 2 - binEntropy (bscCrossover ρ) ∧
+    (|ρ| < 1 →
+      (shannonMI ρ g = Real.log 2 - binEntropy (bscCrossover ρ) ↔ IsZeroOneDictator g)) :=
+  tsallisMI_high_correlation_5_7_to_1_of_pair pairBoxCert_hcCell hlo hhi hg
+
+/-- Strict interior corollary on `5/7 ≤ |ρ| < 1` with unconditional two-way `↔ IsZeroOneDictator g`
+equality characterization for both Tsallis and Shannon mutual information. -/
+theorem tsallisMI_high_correlation_5_7_to_lt_1 {ι : Type u} [Fintype ι] [DecidableEq ι]
+    {ρ : ℝ} (hlo : 5 / 7 ≤ |ρ|) (hhi : |ρ| < 1)
+    {g : (ι → Bool) → ℝ} (hg : IsZeroOne g) :
+    tsallisMI ρ g ≤ tsallisHalf (1 / 2) - tsallisHalf (bscCrossover ρ) ∧
+    (tsallisMI ρ g = tsallisHalf (1 / 2) - tsallisHalf (bscCrossover ρ) ↔ IsZeroOneDictator g) ∧
+    shannonMI ρ g ≤ Real.log 2 - binEntropy (bscCrossover ρ) ∧
+    (shannonMI ρ g = Real.log 2 - binEntropy (bscCrossover ρ) ↔ IsZeroOneDictator g) := by
+  obtain ⟨h1, h2, h3, h4⟩ := tsallisMI_high_correlation_5_7_to_1 hlo hhi.le hg
+  exact ⟨h1, h2 hhi, h3, h4 hhi⟩
 
 end TruthMines.TsallisMutualInformation.HighCorrelation
 end

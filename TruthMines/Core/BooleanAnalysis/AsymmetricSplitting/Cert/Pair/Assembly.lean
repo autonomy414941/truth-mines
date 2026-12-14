@@ -9,6 +9,7 @@ public import TruthMines.Core.BooleanAnalysis.AsymmetricSplitting.Cert.Pair.Glue
 public import TruthMines.Core.BooleanAnalysis.AsymmetricSplitting.Cert.Pair.Glue.M2
 public import TruthMines.Core.BooleanAnalysis.AsymmetricSplitting.Cert.Pair.Glue.M3
 public import TruthMines.Core.BooleanAnalysis.AsymmetricSplitting.Cert.Pair.Glue.M4
+import Mathlib.Tactic.FinCases
 
 @[expose] public section
 
