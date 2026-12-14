@@ -142,20 +142,21 @@ private lemma exists_even_subset_toggle_aux
           simp [A', hvx, hvy]
         simp [hmem_iff, hvx, hvy]
 
-/-- **Unconditional `HasOddnessLe G 2` Nowhere-Zero `5`-Flow Theorem (Jaeger)**:
-every finite bridgeless loopless cubic multigraph `G` admitting a `2`-factor with at most `2` odd
-connected components (`HasOddnessLe G 2`) unconditionally admits a nowhere-zero integer `5`-flow. -/
-theorem hasNowhereZeroIntFlow_five_of_isBridgeless_of_hasOddnessLe_two
+/-- **Unconditional `HasWeakOddnessLe G 2` Nowhere-Zero `5`-Flow Theorem (Huck–Kochol 1995)**:
+every finite bridgeless loopless cubic multigraph `G` admitting an even factor with at most `2`
+odd connected components (`HasWeakOddnessLe G 2`) unconditionally admits a nowhere-zero integer
+`5`-flow. -/
+theorem hasNowhereZeroIntFlow_five_of_isBridgeless_of_hasWeakOddnessLe_two
     {V E : Type} [Fintype V] [Fintype E] [DecidableEq V] [DecidableEq E]
     {G : OrientedGraph V E} (hbr : IsBridgeless G) (hcubic : IsLooplessCubic G)
-    (hodd : HasOddnessLe G 2) :
+    (hodd : HasWeakOddnessLe G 2) :
     HasNowhereZeroIntFlow G 5 := by
   classical
   by_cases hVemp : (Finset.univ : Finset V) = ∅
   · refine ⟨fun _ => 0, fun v => False.elim (Finset.notMem_empty v (hVemp ▸ Finset.mem_univ v)),
       fun e => False.elim (Finset.notMem_empty (G.src e) (hVemp ▸ Finset.mem_univ _))⟩
   · rcases Finset.nonempty_iff_ne_empty.mpr hVemp with ⟨v_def, _⟩
-    rcases hodd with ⟨H, hH_two, hodd_le⟩
+    rcases hodd with ⟨H, hH_even, hodd_le⟩
     have hloop : ∀ e : E, G.src e ≠ G.dst e := hcubic.1
     set Comps := factorComponents G H
     have hC_nonempty : ∀ C ∈ Comps, C.Nonempty := by
@@ -303,7 +304,36 @@ theorem hasNowhereZeroIntFlow_five_of_isBridgeless_of_hasOddnessLe_two
       Finset.disjoint_sdiff_inter _ _
     have hcard_inc : (incidentEdges G v).card = 3 :=
       card_incidentEdges_of_isLooplessCubic hcubic v
-    have hcard_H : (incidentEdges G v ∩ H).card = 2 := hH_two v
+    have hcard_H : (incidentEdges G v ∩ H).card = 2 := by
+      rcases hH_even v with h0 | h2
+      · exfalso
+        have hcomp_single : compOf G H v = {v} := by
+          ext w
+          rw [mem_compOf_iff, Finset.mem_singleton]
+          constructor
+          · intro hpath
+            rcases Relation.ReflTransGen.cases_head hpath with rfl | ⟨y, hstep, _⟩
+            · rfl
+            · rcases hstep with ⟨e, heH, ⟨hs, _⟩ | ⟨_, hd⟩⟩
+              · have hm : e ∈ incidentEdges G v ∩ H :=
+                  Finset.mem_inter.mpr ⟨Finset.mem_filter.mpr ⟨Finset.mem_univ _, Or.inr hs⟩, heH⟩
+                have := Finset.card_pos.mpr ⟨e, hm⟩; omega
+              · have hm : e ∈ incidentEdges G v ∩ H :=
+                  Finset.mem_inter.mpr ⟨Finset.mem_filter.mpr ⟨Finset.mem_univ _, Or.inl hd⟩, heH⟩
+                have := Finset.card_pos.mpr ⟨e, hm⟩; omega
+          · rintro rfl; exact Relation.ReflTransGen.refl
+        have hCv_mem : compOf G H v ∈ Comps :=
+          Finset.mem_image.mpr ⟨v, Finset.mem_univ v, rfl⟩
+        have hCv_odd : Odd (compOf G H v).card := by
+          rw [hcomp_single, Finset.card_singleton]; exact odd_one
+        have hrep_v : rep (compOf G H v) = v := by
+          have hm := hrep_mem (compOf G H v) hCv_mem
+          rw [hcomp_single, Finset.mem_singleton] at hm
+          rw [hcomp_single]
+          exact hm
+        exact hv_notD (Finset.mem_image.mpr
+          ⟨compOf G H v, Finset.mem_filter.mpr ⟨hCv_mem, hCv_odd⟩, hrep_v⟩)
+      · exact h2
     have hcard_sdiff : (incidentEdges G v \ H).card = 1 := by
       have hc := Finset.card_union_of_disjoint hdisj_H
       rw [hpart_H, hcard_inc, hcard_H] at hc
@@ -344,6 +374,31 @@ theorem hasNowhereZeroIntFlow_five_of_isBridgeless_of_hasOddnessLe_two
     rw [hinc_zero] at hinc_sum_eq
     have heq_neg := eq_neg_of_add_eq_zero_left hinc_sum_eq
     rwa [klein_neg_eq_self] at heq_neg
+
+/-- **Unconditional `weakOddness G ≤ 2` Nowhere-Zero `5`-Flow Theorem (Huck–Kochol 1995)**:
+every finite bridgeless loopless cubic multigraph `G` with `weakOddness G ≤ 2` unconditionally
+admits a nowhere-zero integer `5`-flow (requiring no external `2`-factor existence hypothesis). -/
+theorem hasNowhereZeroIntFlow_five_of_isBridgeless_of_weakOddness_le_two
+    {V E : Type} [Fintype V] [Fintype E] [DecidableEq V] [DecidableEq E]
+    {G : OrientedGraph V E} (hbr : IsBridgeless G) (hcubic : IsLooplessCubic G)
+    (hodd : weakOddness G ≤ 2) :
+    HasNowhereZeroIntFlow G 5 := by
+  classical
+  rcases Nat.find_spec (exists_hasWeakOddnessLe G) with ⟨F, hF, hle⟩
+  exact hasNowhereZeroIntFlow_five_of_isBridgeless_of_hasWeakOddnessLe_two
+    hbr hcubic ⟨F, hF, hle.trans hodd⟩
+
+/-- **Unconditional `HasOddnessLe G 2` Nowhere-Zero `5`-Flow Theorem (Jaeger)**:
+every finite bridgeless loopless cubic multigraph `G` admitting a `2`-factor with at most `2` odd
+connected components (`HasOddnessLe G 2`) unconditionally admits a nowhere-zero integer `5`-flow. -/
+theorem hasNowhereZeroIntFlow_five_of_isBridgeless_of_hasOddnessLe_two
+    {V E : Type} [Fintype V] [Fintype E] [DecidableEq V] [DecidableEq E]
+    {G : OrientedGraph V E} (hbr : IsBridgeless G) (hcubic : IsLooplessCubic G)
+    (hodd : HasOddnessLe G 2) :
+    HasNowhereZeroIntFlow G 5 := by
+  rcases hodd with ⟨F, hF, hle⟩
+  exact hasNowhereZeroIntFlow_five_of_isBridgeless_of_hasWeakOddnessLe_two
+    hbr hcubic ⟨F, isEvenFactor_of_isTwoFactor hF, hle⟩
 
 /-- **Unconditional `oddness G ≤ 2` Nowhere-Zero `5`-Flow Theorem**:
 every finite bridgeless loopless cubic multigraph `G` admitting a `2`-factor (guaranteed on all

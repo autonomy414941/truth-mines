@@ -167,6 +167,19 @@ theorem three_le_flowResistance_of_not_fiveFlow_of_no_sixCut
   exact hno5 (hasNowhereZeroIntFlow_five_of_isBridgeless_of_intFourFlow_le_two_of_no_sixCut
     hbr hf hcard (fun S _ => hno6 S))
 
+/-- **Unconditional Weak-Oddness Lower Bound (`4 ≤ weakOddness G`) on Cubic `5`-Flow Counterexamples**:
+every finite bridgeless loopless cubic multigraph `G` with `¬ HasNowhereZeroIntFlow G 5`
+unconditionally satisfies `4 ≤ weakOddness G` (requiring no external `2`-factor hypothesis). -/
+theorem four_le_weakOddness_of_not_fiveFlow
+    {V E : Type} [Fintype V] [Fintype E] [DecidableEq V] [DecidableEq E]
+    {G : OrientedGraph V E} (hbr : IsBridgeless G) (hcubic : IsLooplessCubic G)
+    (hno5 : ¬ HasNowhereZeroIntFlow G 5) :
+    4 ≤ weakOddness G := by
+  have hgt2 : ¬ weakOddness G ≤ 2 :=
+    fun hle => hno5 (hasNowhereZeroIntFlow_five_of_isBridgeless_of_weakOddness_le_two hbr hcubic hle)
+  rcases even_weakOddness_of_isLooplessCubic hcubic with ⟨k, hk⟩
+  omega
+
 /-- **Oddness Lower Bound (`4 ≤ oddness G`) on Cubic `5`-Flow Counterexamples**:
 every finite bridgeless loopless cubic graph `G` admitting a `2`-factor (guaranteed on all
 bridgeless cubic graphs by Petersen's theorem) and having no nowhere-zero `5`-flow satisfies
