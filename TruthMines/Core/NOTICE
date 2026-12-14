@@ -433,3 +433,15 @@ characteristic zero for use in both the original and new proofs.
 The proof gives a single-fold representation with natural-number witnesses.
 [TotallyRealFiniteFold](../TotallyRealFiniteFold/) uses that theorem and the
 quadratic height construction.
+
+## Polynomial jets and short integer vectors (Apache-2.0)
+
+Two modules adapt results from [OpenAI Math, commit 0a7d702ba](https://github.com/openai/math/tree/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/OAI)
+under the [Apache License 2.0](LICENSE-APACHE). The port changes imports,
+namespaces and proof scripts for Lean 4.35.0.
+[WronskianOrders](Algebra/Polynomial/WronskianOrders.lean) generalizes the
+leading determinant computation in Computability/RationalHitting/Wronskian
+to matrices specified by finite jets.
+[IntegerSiegel](NumberTheory/Transcendence/Shared/IntegerSiegel.lean)
+specializes the counting argument of NumberTheory/Transcendence/Shared/ConjugateSiegel
+to one real coordinate per integer equation.
