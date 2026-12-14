@@ -1,0 +1,314 @@
+import TruthMines.Frontier
+import TruthMines.QuquartPPTSchmidtNumber.Basic
+import TruthMines.QuquartPPTSchmidtNumber.Duality
+import TruthMines.QuquartPPTSchmidtNumber.LocalProjection
+import TruthMines.QuquartPPTSchmidtNumber.Benchmarks
+
+/-!
+# Open Quantum Problems E35: Schmidt Number of Two-Ququart PPT States and `2`-Positive Maps
+
+Formalizes the frontier statements and cross-dimensional structural reductions for
+**Open Quantum Problems E35** (`https://openquantumproblems.com/p/E35`: *"Smallest local dimensions
+for a PPT state of Schmidt number three"*):
+
+* **`QuquartPPTSchmidtNumberThree`** (`E35` primary state-side question): whether there exists a
+  normalized two-ququart (`ℂ⁴ ⊗ ℂ⁴`) PPT density state outside `InSchmidtCone 2` (i.e., whether
+  `M_PPT(4, 4) = 3` rather than `2`, given `twoQuquartSN2State_benchmark` proving `M_PPT(4, 4) ≥ 2`
+  and Lee `arXiv:2612.11228v2` bounding `M_PPT(4, 4) ≤ 3`).
+* **`QuquartTwoPositiveMapsDecomposable`** (`E35` dual operator-algebra question): whether every
+  `2`-positive linear map `Φ : M_4(ℂ) →ₗ[ℂ] M_4(ℂ)` is decomposable (`Φ = Φ₁ + Φ₂ ∘ T`).
+* **`QutritQuquartPPTSchmidtNumberThree`** (Yang–Leung–Tang 2016, Question 3.9 / `E35` companion):
+  whether there exists a `3 ⊗ 4` PPT density state outside `InSchmidtCone 2`.
+* **`FourByFivePPTSchmidtNumberAtMostThree`** (`E35` `4 ⊗ 5` exact-value question): whether every
+  `4 ⊗ 5` PPT density state lies in `InSchmidtCone 3` (matching `grid4x5SN3State_benchmark` so that
+  `M_PPT(4, 5) = 3` rather than `4`).
+
+## Machine-checked structural reductions in this module
+* `posSemidef_trace_eq_zero_iff`: `ρ ≥ 0 → (Tr ρ = 0 ↔ ρ = 0)`, linking normalized density-state
+  statements to unnormalized PPT-cone inclusions.
+* `qutritQuquart_imp_ququart`: `QutritQuquartPPTSchmidtNumberThree → QuquartPPTSchmidtNumberThree`
+  via isometric zero-padded `3 ⊗ 4 ↪ 4 ⊗ 4` embedding.
+* `not_ququartSN3_imp_fourByFive_atMostThree`:
+  `¬ QuquartPPTSchmidtNumberThree → FourByFivePPTSchmidtNumberAtMostThree` via our mixed-state
+  local-projection peel-off bound `inSchmidtCone_of_localProjectionB` on `ℂ⁵`, showing that a
+  negative answer to `E35` (`M_PPT(4, 4) = 2`) simultaneously resolves the exact value
+  `M_PPT(4, 5) = 3` when combined with `grid4x5SN3State_benchmark`.
+* `hyperplaneProj` & `not_isSeparable_all_hyperplaneProj_of_ququartSN3`: every witness `ρ` for
+  `QuquartPPTSchmidtNumberThree` must remain strictly entangled (`¬ IsSeparable`) under every
+  rank-`(d - 1)` orthogonal hyperplane compression `hyperplaneProj v` (`v ≠ 0`) on both subsystem
+  `A` and subsystem `B`.
+* `ququart_witness_certifies_sn3_and_indecomposable`: any `2`-positive map `Φ` on `M_4(ℂ)` with
+  negative Choi trace pairing against a two-ququart PPT state simultaneously settles
+  `QuquartPPTSchmidtNumberThree` positively and `QuquartTwoPositiveMapsDecomposable` negatively.
+-/
+
+namespace TruthMines.QuquartPPTSchmidtNumber
+
+open scoped ComplexOrder Matrix BigOperators
+
+/-! ### Frontier declarations (`@[open_question]`) -/
+
+/-- **Open Quantum Problems E35 (Primary Formulation: `M_PPT(4, 4) = 3` vs. `2`)**:
+Does there exist a two-ququart (`ℂ⁴ ⊗ ℂ⁴`) quantum density state with positive partial transpose
+(`IsPPT`) whose Schmidt number exceeds `2` (`¬ InSchmidtCone 2 ρ`)? -/
+@[open_question,
+  search_keys "Open Quantum Problems E35" "two-ququart PPT Schmidt number" "M_PPT(4,4)"
+    "smallest PPT state Schmidt number three"]
+def QuquartPPTSchmidtNumberThree : Prop :=
+  ∃ ρ : Matrix (Fin 4 × Fin 4) (Fin 4 × Fin 4) ℂ,
+    IsDensityState ρ ∧ IsPPT ρ ∧ ¬ InSchmidtCone 2 ρ
+
+/-- **Open Quantum Problems E35 (Dual Positive-Map Formulation)**:
+Is every `2`-positive linear map `Φ : M_4(ℂ) →ₗ[ℂ] M_4(ℂ)` decomposable
+(`Φ = Φ₁ + Φ₂ ∘ T` with `Φ₁, Φ₂` completely positive)? -/
+@[open_question,
+  search_keys "2-positive maps M_4(C) decomposable" "Open Quantum Problems E35"
+    "indecomposable 2-positive map M_4"]
+def QuquartTwoPositiveMapsDecomposable : Prop :=
+  ∀ Φ : Matrix (Fin 4) (Fin 4) ℂ →ₗ[ℂ] Matrix (Fin 4) (Fin 4) ℂ,
+    IsKPositive 2 Φ → IsDecomposableMap Φ
+
+/-- **Yang–Leung–Tang Question 3.9 / Open Quantum Problems E35 (`3 ⊗ 4` Companion)**:
+Does there exist a qutrit–ququart (`ℂ³ ⊗ ℂ⁴`) PPT density state outside `InSchmidtCone 2`
+(equivalently, an indecomposable `2`-positive linear map `M_3(ℂ) → M_4(ℂ)`)? -/
+@[open_question,
+  search_keys "Yang Leung Tang Question 3.9" "qutrit-ququart PPT Schmidt number" "M_PPT(3,4)"
+    "2-positive linear maps M_3(C) to M_4(C)"]
+def QutritQuquartPPTSchmidtNumberThree : Prop :=
+  ∃ ρ : Matrix (Fin 3 × Fin 4) (Fin 3 × Fin 4) ℂ,
+    IsDensityState ρ ∧ IsPPT ρ ∧ ¬ InSchmidtCone 2 ρ
+
+/-- **Open Quantum Problems E35 (`4 ⊗ 5` Exact-Value Frontier: `M_PPT(4, 5) = 3` vs. `4`)**:
+Does every `4 ⊗ 5` PPT density state on `ℂ⁴ ⊗ ℂ⁵` have Schmidt number at most `3`
+(`InSchmidtCone 3 ρ`), matching the Krebs–Gachechiladze lower bound `M_PPT(4, 5) ≥ 3`? -/
+@[open_question,
+  search_keys "M_PPT(4,5)" "4x5 PPT Schmidt number" "Open Quantum Problems E35"]
+def FourByFivePPTSchmidtNumberAtMostThree : Prop :=
+  ∀ ρ : Matrix (Fin 4 × Fin 5) (Fin 4 × Fin 5) ℂ,
+    IsDensityState ρ → IsPPT ρ → InSchmidtCone 3 ρ
+
+/-! ### Normalization bridge and cross-dimensional reductions -/
+
+/-- A positive semidefinite complex matrix has trace zero if and only if it is the zero matrix. -/
+theorem posSemidef_trace_eq_zero_iff {α : Type*} [Fintype α]
+    {M : Matrix α α ℂ} (hM : M.PosSemidef) :
+    M.trace = 0 ↔ M = 0 := by
+  constructor
+  · intro htr
+    obtain ⟨t, ψ, rfl⟩ := (posSemidef_iff_exists_sum_pureProj M).mp hM
+    have hsum : (∑ i : Fin t, ∑ a : α, Complex.normSq (ψ i a)) = 0 := by
+      have h1 : (∑ i : Fin t, pureProj (ψ i)).trace =
+          ∑ i : Fin t, ∑ a : α, ((Complex.normSq (ψ i a) : ℝ) : ℂ) := by
+        rw [Matrix.trace_sum]
+        refine Finset.sum_congr rfl fun i _ => ?_
+        rw [pureProj_trace]
+        unfold dotProduct
+        refine Finset.sum_congr rfl fun a _ => ?_
+        rw [Pi.star_apply, Complex.star_def, mul_comm, Complex.mul_conj]
+      rw [htr] at h1
+      have h2 : ((∑ i : Fin t, ∑ a : α, Complex.normSq (ψ i a) : ℝ) : ℂ) = 0 := by
+        simpa using h1.symm
+      exact Complex.ofReal_eq_zero.mp h2
+    have hall : ∀ (i : Fin t) (a : α), ψ i a = 0 := by
+      intro i a
+      have hi : (∑ b : α, Complex.normSq (ψ i b)) = 0 :=
+        (Finset.sum_eq_zero_iff_of_nonneg fun j _ =>
+          Finset.sum_nonneg fun b _ => Complex.normSq_nonneg _).mp hsum i (Finset.mem_univ i)
+      have ha : Complex.normSq (ψ i a) = 0 :=
+        (Finset.sum_eq_zero_iff_of_nonneg fun b _ => Complex.normSq_nonneg _).mp hi a
+          (Finset.mem_univ a)
+      exact Complex.normSq_eq_zero.mp ha
+    refine Finset.sum_eq_zero fun i _ => ?_
+    have hψ0 : ψ i = 0 := funext (hall i)
+    rw [hψ0, pureProj_zero]
+  · rintro rfl
+    exact Matrix.trace_zero _ _
+
+private theorem posSemidef_complex_smul_of_nonneg {α : Type*} [Fintype α]
+    {c : ℝ} (hc : 0 ≤ c) {M : Matrix α α ℂ} (hM : M.PosSemidef) :
+    ((c : ℂ) • M).PosSemidef := by
+  obtain ⟨t, ψ, rfl⟩ := (posSemidef_iff_exists_sum_pureProj M).mp hM
+  have h : (c : ℂ) • ∑ i : Fin t, pureProj (ψ i) =
+      ∑ i : Fin t, pureProj ((Real.sqrt c : ℂ) • ψ i) := by
+    rw [Finset.smul_sum]
+    refine Finset.sum_congr rfl fun i _ => ?_
+    rw [pureProj_smul, Complex.normSq_ofReal, Real.mul_self_sqrt hc]
+  rw [h]
+  exact posSemidef_sum_pureProj Finset.univ _
+
+/-- Equivalence between `¬ QuquartPPTSchmidtNumberThree` on normalized density states and the
+unnormalized cone inclusion `IsPPT ρ → InSchmidtCone 2 ρ` on `ℂ⁴ ⊗ ℂ⁴`. -/
+theorem not_ququartPPTSchmidtNumberThree_iff_cone_inclusion :
+    ¬ QuquartPPTSchmidtNumberThree ↔
+      ∀ ρ : Matrix (Fin 4 × Fin 4) (Fin 4 × Fin 4) ℂ, IsPPT ρ → InSchmidtCone 2 ρ := by
+  constructor
+  · intro hno ρ hPPT
+    by_cases hzero : ρ = 0
+    · subst hzero; exact inSchmidtCone_zero 2
+    · have htr_ne : ρ.trace ≠ 0 := fun h => hzero ((posSemidef_trace_eq_zero_iff hPPT.1).mp h)
+      have htr_nn : 0 ≤ ρ.trace := hPPT.1.trace_nonneg
+      have htr_im : ρ.trace.im = 0 := (Complex.nonneg_iff.mp htr_nn).2.symm
+      have htr_eq : ρ.trace = (ρ.trace.re : ℂ) := Complex.ext rfl (by simpa using htr_im)
+      have htr_re_pos : 0 < ρ.trace.re := lt_of_le_of_ne (Complex.nonneg_iff.mp htr_nn).1
+        (fun h => htr_ne (by rw [htr_eq, ← h]; simp))
+      let tInv : ℝ := (ρ.trace.re)⁻¹
+      let cInv : ℂ := (tInv : ℂ)
+      let ρNorm : Matrix (Fin 4 × Fin 4) (Fin 4 × Fin 4) ℂ := cInv • ρ
+      have hposInv : 0 ≤ tInv := inv_nonneg.mpr (le_of_lt htr_re_pos)
+      have hDens : IsDensityState ρNorm := by
+        refine ⟨posSemidef_complex_smul_of_nonneg hposInv hPPT.1, ?_⟩
+        change (cInv • ρ).trace = 1
+        rw [Matrix.trace_smul, htr_eq, smul_eq_mul]
+        dsimp [cInv, tInv]
+        exact_mod_cast inv_mul_cancel₀ (ne_of_gt htr_re_pos)
+      have hPPTNorm : IsPPT ρNorm := by
+        refine ⟨hDens.1, ?_⟩
+        change (partialTransposeB (cInv • ρ)).PosSemidef
+        rw [partialTransposeB_smul]
+        exact posSemidef_complex_smul_of_nonneg hposInv hPPT.2
+      have hS2Norm : InSchmidtCone 2 ρNorm := by
+        by_contra hnot
+        exact hno ⟨ρNorm, hDens, hPPTNorm, hnot⟩
+      have hrecover : ρ = (ρ.trace.re : ℂ) • ρNorm := by
+        change ρ = (ρ.trace.re : ℂ) • (cInv • ρ)
+        rw [smul_smul]
+        have hmul : (ρ.trace.re : ℂ) * cInv = 1 := by
+          dsimp [cInv, tInv]
+          exact_mod_cast mul_inv_cancel₀ (ne_of_gt htr_re_pos)
+        rw [hmul, one_smul]
+      rw [hrecover]
+      exact inSchmidtCone_smul_of_nonneg (le_of_lt htr_re_pos) hS2Norm
+  · rintro hall ⟨ρ, _, hPPT, hnot⟩
+    exact hnot (hall ρ hPPT)
+
+/-- An affirmative solution to `QutritQuquartPPTSchmidtNumberThree` (`3 ⊗ 4`) immediately yields an
+affirmative solution to `QuquartPPTSchmidtNumberThree` (`4 ⊗ 4`) via zero-padded embedding. -/
+theorem qutritQuquart_imp_ququart :
+    QutritQuquartPPTSchmidtNumberThree → QuquartPPTSchmidtNumberThree := by
+  rintro ⟨ρ, ⟨hPSD, htr⟩, hPPT, hnotS2⟩
+  let f : Fin 3 ↪ Fin 4 := Fin.castLEEmb (by decide : 3 ≤ 4)
+  let g : Fin 4 ↪ Fin 4 := Function.Embedding.refl (Fin 4)
+  refine ⟨embedBipartite f g ρ, ?_, (isPPT_embedBipartite_iff f g ρ).mpr hPPT, ?_⟩
+  · refine ⟨localCongruence_posSemidef _ _ hPSD, ?_⟩
+    rw [embedBipartite_trace, htr]
+  · rwa [inSchmidtCone_embedBipartite_iff]
+
+/-- **Cross-Dimensional Peel-Off Reduction (`4 ⊗ 4 → 4 ⊗ 5`)**:
+if `QuquartPPTSchmidtNumberThree` is false (so `M_PPT(4, 4) = 2`), then every `4 ⊗ 5` PPT density
+state has Schmidt number at most `3` (`FourByFivePPTSchmidtNumberAtMostThree`), which together with
+`grid4x5SN3State_benchmark` (`M_PPT(4, 5) ≥ 3`) determines the exact value `M_PPT(4, 5) = 3`. -/
+theorem not_ququartSN3_imp_fourByFive_atMostThree :
+    ¬ QuquartPPTSchmidtNumberThree → FourByFivePPTSchmidtNumberAtMostThree := by
+  intro hno ρ _ hPPT
+  have hall44 := not_ququartPPTSchmidtNumberThree_iff_cone_inclusion.mp hno
+  let f₄₅ : Fin 4 ↪ Fin 5 := Fin.castLEEmb (by decide : 4 ≤ 5)
+  let E : Matrix (Fin 5) (Fin 4) ℂ := embedMatrix f₄₅
+  let I₄ : Matrix (Fin 4) (Fin 4) ℂ := 1
+  let Q₄ : Matrix (Fin 5) (Fin 5) ℂ := E * Eᴴ
+  have hQ_rank1 : HasOperatorRankAtMost 1 (1 - Q₄) := by
+    have hdiff : (1 : Matrix (Fin 5) (Fin 5) ℂ) - Q₄ =
+        pureProj (Pi.single (4 : Fin 5) (1 : ℂ)) := by
+      ext i j
+      simp only [Matrix.sub_apply, Matrix.one_apply, Q₄, E, embedMatrix, f₄₅, Matrix.mul_apply,
+        Matrix.conjTranspose_apply, pureProj_apply, Pi.single_apply,
+        apply_ite star, star_one, star_zero]
+      by_cases hi : i.1 < 4
+      · have hi4 : i ≠ 4 := fun h => by subst h; omega
+        rw [Finset.sum_eq_single (⟨i.1, hi⟩ : Fin 4)]
+        · by_cases hij : i = j
+          · subst hij; simp [hi4, Fin.castLEEmb]
+          · simp [hij, hi4, Fin.castLEEmb, Fin.ext_iff]
+        · intro k _ hk
+          have hki : k.1 ≠ i.1 := fun h => hk (Fin.ext h)
+          simp [Fin.castLEEmb, Fin.ext_iff, hki]
+        · intro h; exact absurd (Finset.mem_univ _) h
+      · have hi4 : i = 4 := Fin.ext (by omega)
+        subst hi4
+        have hsum0 : (∑ k : Fin 4,
+            (if (Fin.castLEEmb (by decide : 4 ≤ 5)) k = (4 : Fin 5) then (1 : ℂ) else 0) *
+              (if (Fin.castLEEmb (by decide : 4 ≤ 5)) k = j then 1 else 0)) = 0 := by
+          refine Finset.sum_eq_zero fun k _ => ?_
+          have hk4 : ¬ (Fin.castLE (by decide : 4 ≤ 5) k = 4) := by revert k; decide
+          simp [Fin.castLEEmb, hk4]
+        rw [hsum0]
+        by_cases hj : j = 4
+        · subst hj; simp
+        · have h4j : (4 : Fin 5) ≠ j := fun h => hj h.symm
+          simp [hj, h4j]
+    rw [hdiff]
+    exact hasOperatorRankAtMost_pureProj _
+  let ρ₄₄ : Matrix (Fin 4 × Fin 4) (Fin 4 × Fin 4) ℂ :=
+    localCongruence I₄ Eᴴ ρ
+  have hPPT₄₄ : IsPPT ρ₄₄ := isPPT_localCongruence I₄ Eᴴ hPPT
+  have hS2₄₄ : InSchmidtCone 2 ρ₄₄ := hall44 ρ₄₄ hPPT₄₄
+  have hfactor : localCongruence I₄ Q₄ ρ = localCongruence I₄ E ρ₄₄ := by
+    dsimp [localCongruence, Q₄, ρ₄₄]
+    have hK1 : kroneckerMap I₄ (E * Eᴴ) = kroneckerMap I₄ E * kroneckerMap I₄ Eᴴ := by
+      rw [kroneckerMap_mul]
+      simp [I₄]
+    rw [hK1, Matrix.conjTranspose_mul]
+    simp only [Matrix.mul_assoc]
+  have hprojS2 : InSchmidtCone 2 (localCongruence I₄ Q₄ ρ) := by
+    rw [hfactor]
+    exact inSchmidtCone_localCongruence I₄ E hS2₄₄
+  exact inSchmidtCone_of_localProjectionB hPPT.1 hQ_rank1 hprojS2
+
+/-! ### Orthogonal hyperplane projections and rank-`(d - 1)` separability obstructions -/
+
+/-- Orthogonal projection `I - ⟨v, v⟩⁻¹ |v⟩⟨v|` onto the hyperplane `vᗮ` (or `I` when `v = 0`). -/
+noncomputable def hyperplaneProj {d : Type*} [Fintype d] [DecidableEq d]
+    (v : d → ℂ) : Matrix d d ℂ :=
+  if star v ⬝ᵥ v = 0 then 1 else 1 - (star v ⬝ᵥ v)⁻¹ • pureProj v
+
+theorem hasOperatorRankAtMost_one_sub_hyperplaneProj {d : Type*} [Fintype d] [DecidableEq d]
+    (v : d → ℂ) :
+    HasOperatorRankAtMost 1 (1 - hyperplaneProj v) := by
+  unfold hyperplaneProj
+  split_ifs with h
+  · refine ⟨fun _ => 0, fun _ => 0, fun i j => by simp⟩
+  · refine ⟨fun _ i => (star v ⬝ᵥ v)⁻¹ * v i, fun _ => v, fun i j => ?_⟩
+    simp [Matrix.smul_apply, pureProj_apply, mul_assoc]
+
+/-- If any orthogonal hyperplane compression `(hyperplaneProj v ⊗ I) ρ (hyperplaneProj v ⊗ I)ᴴ` on
+subsystem `A` is separable, then `ρ ∈ InSchmidtCone 2`. -/
+theorem inSchmidtCone_two_of_hyperplaneProj_separableA {m n : Type*}
+    [Fintype m] [Fintype n] [DecidableEq m] [DecidableEq n]
+    {ρ : Matrix (m × n) (m × n) ℂ} (hρ : ρ.PosSemidef) (v : m → ℂ)
+    (hsep : IsSeparable (localCongruence (hyperplaneProj v) (1 : Matrix n n ℂ) ρ)) :
+    InSchmidtCone 2 ρ :=
+  inSchmidtCone_of_localProjectionA hρ (hasOperatorRankAtMost_one_sub_hyperplaneProj v) hsep
+
+/-- If any orthogonal hyperplane compression `(I ⊗ hyperplaneProj w) ρ (I ⊗ hyperplaneProj w)ᴴ` on
+subsystem `B` is separable, then `ρ ∈ InSchmidtCone 2`. -/
+theorem inSchmidtCone_two_of_hyperplaneProj_separableB {m n : Type*}
+    [Fintype m] [Fintype n] [DecidableEq m] [DecidableEq n]
+    {ρ : Matrix (m × n) (m × n) ℂ} (hρ : ρ.PosSemidef) (w : n → ℂ)
+    (hsep : IsSeparable (localCongruence (1 : Matrix m m ℂ) (hyperplaneProj w) ρ)) :
+    InSchmidtCone 2 ρ :=
+  inSchmidtCone_of_localProjectionB hρ (hasOperatorRankAtMost_one_sub_hyperplaneProj w) hsep
+
+/-- **Universal Hyperplane Entanglement Requirement for `E35` Witnesses**
+(Lee `arXiv:2612.11228v2`, Section VII): any two-ququart PPT state `ρ` witnessing
+`¬ InSchmidtCone 2 ρ` must remain strictly entangled (`¬ IsSeparable`) after *every* rank-`3`
+orthogonal hyperplane projection `hyperplaneProj v` on subsystem `A` and *every* rank-`3`
+orthogonal hyperplane projection `hyperplaneProj w` on subsystem `B`. -/
+theorem not_isSeparable_all_hyperplaneProj_of_ququartSN3
+    {ρ : Matrix (Fin 4 × Fin 4) (Fin 4 × Fin 4) ℂ}
+    (hρ : ρ.PosSemidef) (hnotS2 : ¬ InSchmidtCone 2 ρ) (v w : Fin 4 → ℂ) :
+    ¬ IsSeparable (localCongruence (hyperplaneProj v) (1 : Matrix (Fin 4) (Fin 4) ℂ) ρ) ∧
+      ¬ IsSeparable (localCongruence (1 : Matrix (Fin 4) (Fin 4) ℂ) (hyperplaneProj w) ρ) :=
+  ⟨fun hA => hnotS2 (inSchmidtCone_two_of_hyperplaneProj_separableA hρ v hA),
+   fun hB => hnotS2 (inSchmidtCone_two_of_hyperplaneProj_separableB hρ w hB)⟩
+
+/-- **Joint Witness Settlement Bridge**: exhibiting a `2`-positive linear map `Φ : M_4(ℂ) → M_4(ℂ)`
+and a two-ququart PPT density state `ρ` with `(choiMatrix Φ * ρ).trace.re < 0` simultaneously proves
+`QuquartPPTSchmidtNumberThree` and refutes `QuquartTwoPositiveMapsDecomposable`. -/
+theorem ququart_witness_certifies_sn3_and_indecomposable
+    {Φ : Matrix (Fin 4) (Fin 4) ℂ →ₗ[ℂ] Matrix (Fin 4) (Fin 4) ℂ} (hΦ : IsKPositive 2 Φ)
+    {ρ : Matrix (Fin 4 × Fin 4) (Fin 4 × Fin 4) ℂ} (hDens : IsDensityState ρ) (hPPT : IsPPT ρ)
+    (hwit : (choiMatrix Φ * ρ).trace.re < 0) :
+    QuquartPPTSchmidtNumberThree ∧ ¬ QuquartTwoPositiveMapsDecomposable := by
+  obtain ⟨hnotS2, hnotDec⟩ := schmidtNumber_gt_and_not_decomposable_of_witness hΦ hPPT hwit
+  exact ⟨⟨ρ, hDens, hPPT, hnotS2⟩, fun hall => hnotDec (hall Φ hΦ)⟩
+
+end TruthMines.QuquartPPTSchmidtNumber
