@@ -15,12 +15,13 @@ import TruthMines.SmoothPoincare4D.FirstJetAndHorizontalKernel
 import TruthMines.SmoothPoincare4D.ParameterIntegralityAndDiskIntegration
 import TruthMines.SmoothPoincare4D.SatelliteOrbitsAndRayReduction
 import TruthMines.SmoothPoincare4D.AnnularChargeAndPlanarCobordisms
+import TruthMines.SmoothPoincare4D.DeformedKhovanovCubeAndReidemeister
 
 /-!
 # Settled Theorems and Open Frontier Questions for the 4D Smooth Poincaré Conjecture Campaign
 
 Records the machine-checked algebraic, combinatorial, and conditional-invariant theorems of
-`TruthMines.SmoothPoincare4D` (Pillars I–X) together with the flagship open frontier question
+`TruthMines.SmoothPoincare4D` (Pillars I–XI) together with the flagship open frontier question
 (`SmoothPoincareConjecture4DQuestion`) bound directly to Mathlib's
 `ContinuousMap.HomotopyEquiv.NonemptyDiffeomorphSphere M 4`.
 
@@ -543,6 +544,63 @@ theorem annularChargeVerticalCleavingAndPlanarCobordismAudit_proved :
          · exact Nat.ne_of_lt (pow_lt_pow_of_two_le (le_refl 2) hlt) heq
          · exact Nat.ne_of_gt (pow_lt_pow_of_two_le (le_refl 2) hgt) heq
        exact hne hm_eq⟩⟩
+
+/-- **Multi-Crossing Deformed Khovanov / Bar-Natan Cube `d² = 0`, Explicit Division-Free
+Reidemeister I & II Chain-Homotopy Equivalences, Glued Two-Curl Künneth Isomorphism, and
+Recipient Cable Profile Horizontality**
+(`DeformedKhovanovCubeAndReidemeister.lean`, `X-planar.tex` §5.2 & `X-positive.tex` §§10.3–10.4). -/
+@[open_question, search_keys "deformed Khovanov cube d^2 = 0" "Reidemeister II chain homotopy"
+  "Frobenius saddle exchange" "cable gluing Kunneth" "cable profile horizontal"]
+def DeformedKhovanovCubeReidemeisterAndCableGluingAudit : Prop :=
+  (∀ (R : Type) [CommRing R] (h t : R),
+    (planarMergeMap h t).comp (planarMerge01 h t) =
+        (planarMergeMap h t).comp (planarMerge12 h t) ∧
+      (planarSplit0 h t).comp (planarSplitMap h t) =
+        (planarSplit1 h t).comp (planarSplitMap h t) ∧
+      (planarMerge12 h t).comp (planarSplit0 h t) =
+        (planarSplitMap h t).comp (planarMergeMap h t)) ∧
+  (∀ (R : Type) [CommRing R] (n : ℕ) (V : CubeVertex n → Type)
+    [∀ v, AddCommGroup (V v)] [∀ v, Module R (V v)]
+    (inEdge : ∀ (w : CubeVertex n) (i : Fin n), V (Function.update w i false) →ₗ[R] V w),
+    (∀ (w : CubeVertex n) (i j : Fin n),
+      i < j → w i = true → w j = true → ∀ (x : ∀ v : CubeVertex n, V v),
+        inEdge w i (inEdge (Function.update w i false) j
+          (x (Function.update (Function.update w i false) j false))) =
+        inEdge w j (inEdge (Function.update w j false) i
+          (x (Function.update (Function.update w j false) i false)))) →
+    (cubeDifferential inEdge).comp (cubeDifferential inEdge) = 0) ∧
+  (∀ (R : Type) [CommRing R] (h t : R),
+    Nonempty (ChainHomotopyEquiv3 (rightCurlComplex3 R h t)
+      (concentratedComplex3 R (QuadExt R h t))) ∧
+    Nonempty (ChainHomotopyEquiv3 (leftCurlComplex3 R h t)
+      (concentratedComplex3 R (QuadExt R h t))) ∧
+    Nonempty (ChainHomotopyEquiv3 (reidemeister2Complex3 R h t)
+      (concentratedComplex3 R (PlanarTwoCircles R))) ∧
+    Nonempty ((reidemeister2Complex3 R h t).H0 ≃ₗ[R] PlanarTwoCircles R)) ∧
+  (∀ (R : Type) [CommRing R] (h t : R),
+    Nonempty (QuadExt R h t ≃ₗ[R] LinearMap.ker (gluedTwoCurlsComplex3 R h t).dNeg)) ∧
+  (∀ (R : Type) [CommRing R] (x X : Rˣ) (half : R),
+    (2 : R) * half = 1 →
+    let A := CableSeamAlgebra R ((↑x : R) ^ 2) ((↑X : R) ^ 2)
+    let v : A := cableProfile x X
+    v * v = 1 ∧
+      ∀ (D : A →+ A), (∀ a b : A, D (a * b) = D a * b + a * D b) → D v = 0)
+
+theorem deformedKhovanovCubeReidemeisterAndCableGluingAudit_proved :
+    DeformedKhovanovCubeReidemeisterAndCableGluingAudit :=
+  ⟨fun _ _ h t =>
+     let hf := planar_frobenius_2d_cube_faces h t
+     ⟨hf.1, hf.2.2.1, hf.2.2.2.1⟩,
+   fun _ _ _ _ _ _ inEdge hcomm => cubeDifferential_sq_zero inEdge hcomm,
+   fun _ _ h t =>
+     ⟨⟨reidemeister1_right_chainHomotopyEquiv h t⟩,
+      ⟨reidemeister1_left_chainHomotopyEquiv h t⟩,
+      ⟨reidemeister2_chainHomotopyEquiv h t⟩,
+      ⟨reidemeister2_H0LinearEquiv h t⟩⟩,
+   fun _ _ h t => ⟨gluedTwoCurlsCycleEquiv h t⟩,
+   fun _ _ x X half h2 =>
+     let hc := cable_profile_involution_and_horizontal x X
+     ⟨hc.1, hc.2.2 half h2⟩⟩
 
 /-- **The 4-Dimensional Smooth Poincaré Conjecture (SPC4)**:
 every Hausdorff topological 4-manifold `M` equipped with a `C^∞` smooth structure that is homotopy
