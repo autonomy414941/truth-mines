@@ -34,15 +34,28 @@ matching the five `@[open_question]` declarations in `Questions.lean`:
 4. **`StronglyPolynomialRealSingleLorentzQuestion` (`Corollary 6.3` / `\ref{cor:lor}`)**: uniform
    `OrderedFieldRAM` decidability and primal witness construction for real linear inequalities
    together with a single Lorentz / second-order cone constraint `‖F x + f₀‖₂ ≤ hᵀ x + h₀` in
-   `poly(m + k + d)` steps over `ℝ`. (For multiple proportional-Hessian Lorentz constraints, we
-   additionally formalize the closing remark of `quadratic.tex` §6.3 via
-   `twoLorentz_real_iff_eq_sqrt_two` and `twoLorentz_no_rational_witness`, proving that rational
-   inputs can force irrational quadratic-radical witnesses such as `x = √2`.)
+   `poly(m + k + d)` steps over `ℝ` — **now unconditionally reduced over `ℝ`, over `ℚ` with
+   polynomial intermediate bit bounds, and over every ordered field `K : Type` via a verified
+   four-call uniform `OrderedFieldRAM` compiler
+   (`singleLorentzQuestion_of_lp_and_monotoneLCPQuestions`)** to
+   `StronglyPolynomialOrderedFieldLPQuestion` and `StronglyPolynomialMonotoneLCPQuestion`. (For
+   multiple proportional-Hessian Lorentz constraints, we additionally formalize the closing remark
+   of `quadratic.tex` §6.3 via `twoLorentz_real_iff_eq_sqrt_two` and
+   `twoLorentz_no_rational_witness`, proving that rational inputs can force irrational
+   quadratic-radical witnesses such as `x = √2`.)
 5. **`StronglyPolynomialOrderedFieldLPQuestion` (`Theorem 1.1` & `Corollary 1.2` / Smale's 9th
    Problem)**: uniform `OrderedFieldRAM` linear feasibility `A x ≤ b` over `ℚ` (with polynomial
    intermediate bit-length bounds), over `ℝ`, and over every ordered field `K : Type` (with
    normalized `(rank A + 1)`-sparse Farkas certificates), together with uniform strongly polynomial
-   linear optimization `max {cᵀ x : A x ≤ b}` over `ℝ` and every ordered field `K : Type`.
+   linear optimization `max {cᵀ x : A x ≤ b}` over `ℝ` and every ordered field `K : Type` — **whose
+   `Corollary 1.2` linear optimization clauses over `ℚ`, `ℝ`, and all ordered fields `K` are now
+   unconditionally compiled from `Theorem 1.1` linear feasibility via `compileLPOptimization`
+   (`orderedFieldLPQuestion_and_rationalOpt_of_lpFeasibility`)**.
+
+Through `allFiveQuestions_of_lpFeasibility_and_monotoneLCP` (`0 sorry`), **all five `@[open_question]`
+targets in `Questions.lean` reduce unconditionally via verified uniform `OrderedFieldRAM` bytecode
+compilers to the two core feasibility solvers**: LP Feasibility (`Theorem 1.1`) and Monotone LCP
+(`Theorem 6.1`).
 
 ## Shared `TruthMines/Core/Optimization/` Foundations (Apache-2.0)
 
@@ -66,7 +79,7 @@ matching the five `@[open_question]` declarations in `Questions.lean`:
   rational bit-length arithmetic (`ratBits_neg`, `ratBits_sub_le`, `polyBound_comp_le`,
   `start_allData_ratBits`).
 
-## Settled Modules — Stages 1 & 2 (`0 sorry`, `0` warnings)
+## Settled Modules — Stages 1–3 (`0 sorry`, `0` warnings)
 
 1. **Monotone Matrix Calculus, Congruence Weighted-SOS Factorization, and Extension Persistence
    (`MonotoneMatricesAndCongruence.lean`)**:
@@ -104,6 +117,16 @@ matching the five `@[open_question]` declarations in `Questions.lean`:
      `-ε ≤ (ξ B)_s ≤ 2`, coordinate bounds `‖ξ‖_∞ ≤ H`, and the positive-slot label demand
      `(ξ B)_{i+} ≥ 1/4` into an explicitly bounded polyhedron single-quadratic-inequality convex QP.
 
+   - **Calibrated Basis Complementarity Decomposition and Perspective QP Label-Conflict Exclusion
+     (`CalibratedLabelingAndUniformity.lean`)**: constructs `basisGapMatrix B` and
+     `basisGapLinear B` directly from the `(N + 1) × 2N` calibrated paired-slot basis `B`
+     (`slotGap_rowComb_eq`), proves `slotGap (rowComb B ξ) ≤ H⁻¹` on the slot-agnostic
+     midpoint-closed base set `InCalibratedBaseCandidate B δ H ε` for every basis with
+     `|B_{r, s}| ≤ 3` at `H = 2^{100 N^2}, ε = H^{-10}` (`calibrated_basis_slotGap_le`), and
+     combines `midpoint_excludes_conflicting_labels` with `signedSlotCandidate_perspective_iff` to
+     prove `calibrated_perspectiveQP_excludes_conflicting_labels`: no index `i : Fin N` can pass
+     both the `+` and `-` perspective convex-QP label tests.
+
 4. **AVI, Convex QP, Closed-Polyhedron Three-Regime Single-Lorentz Reduction, and `√2` Radical
    Necessity (`QuadraticReductionsAndLorentzCones.lean`)**:
    - **Ordered-Field `AVI ↔ KKT ↔ Block Monotone LCP` (`avi_iff_exists_kkt`,
@@ -133,6 +156,16 @@ matching the five `@[open_question]` declarations in `Questions.lean`:
      `orderedFieldMonotoneLCP_descent_of_extension`, `orderedFieldAffineVI_descent_of_extension`,
      `orderedFieldConvexQP_descent_of_extension`)**.
 
+   - **Deterministic Halting Trace Uniqueness & Single-Program Simultaneous Specifications
+     (`CalibratedLabelingAndUniformity.lean`)**: following `openai/math`'s `Specification.lean`
+     (lines 58–83), each `StronglyPolynomial{Rational,Real,OrderedField}*` predicate quantifies
+     `∃ p` per clause; `CalibratedLabelingAndUniformity.lean` additionally proves deterministic
+     halting trace uniqueness (`trace_unique_of_halted`) and defines `UniformSingleProgram*`
+     quantifying **one single `Program` and step bound `(c, e)`** outside both `∀ (K : Type) ...`
+     and rational `scalarBound`, proving single-program preservation across all four compilers
+     (`uniformSingleProgramAllDownstream_of_lp_and_monotoneLCP`,
+     `allFiveQuestions_of_uniformSingleProgram_lp_and_lcp`).
+
 6. **Stage-2 Uniform `OrderedFieldRAM` Compilers for Monotone AVI and General Convex QP
    (`UniformAVIRAMCompiler.lean`, `UniformConvexQPRAMCompiler.lean`, `Questions.lean`)**:
    - **`compileAVIFromMonotoneLCP`**: compiles any Monotone LCP `Program` into a single
@@ -154,21 +187,53 @@ matching the five `@[open_question]` declarations in `Questions.lean`:
      `stronglyPolynomial{OrderedField,Real,Rational}ConvexQP_of_lp_and_monotoneLCP` and
      `convexQPQuestion_of_lp_and_monotoneLCPQuestions`.
 
-## Remaining Campaign Relay Roadmap (Stages 3–4)
+7. **Stage-3 Uniform `OrderedFieldRAM` Compilers for LP Optimization (`Corollary 1.2`) and
+   Single-Lorentz / Second-Order Cone Feasibility (`Corollary 6.3`)
+   (`UniformLPOptimizationRAMCompiler.lean`, `UniformSingleLorentzRAMCompiler.lean`,
+   `Questions.lean`)**:
+   - **`compileLPOptimization`**: compiles any LP feasibility `Program` into a two-call uniform
+     `OrderedFieldRAM` linear optimization program executing (i) primal feasibility `A x ≤ b`
+     (returning `tag = 0` with a Farkas certificate `y ≥ 0, Aᵀ y = 0, bᵀ y = -1` if infeasible) and
+     (ii) strong-duality primal-dual saddle feasibility `A x ≤ b ∧ Aᵀ y = c ∧ -Aᵀ y ≤ -c ∧
+     bᵀ y - cᵀ x ≤ 0 ∧ y ≥ 0` (exporting `(x, y, cᵀ x)` on `tag = 1` if optimal, or extracting a
+     normalized primal recession ray `A v ≤ 0, cᵀ v = 1` from the saddle Farkas certificate and
+     exporting `(x₀, v)` on `tag = 2` if unbounded), proving
+     `stronglyPolynomial{OrderedField,Real,Rational}LPOptimization_of_feasibility` and
+     `orderedFieldLPQuestion_and_rationalOpt_of_lpFeasibility` with explicit `poly(m + d)` step
+     bounds and polynomial rational intermediate `scalarBound` guarantees.
+   - **`compileSingleLorentz`**: compiles any LP feasibility `Program`, LP optimization `Program`,
+     and Monotone AVI `Program` into a four-call uniform `OrderedFieldRAM` single-Lorentz decision
+     and primal witness construction program executing (i) zero-denominator LP feasibility
+     `A x ≤ b ∧ F x + f₀ = 0 ∧ hᵀ x + h₀ = 0`, (ii) homogenized closed-slice `s`-maximization LP
+     optimization on `lorAugMatrix` (extracting an `s₁ > 0` slice witness `w₁` from either optimal
+     `tag = 1` or ray `tag = 2`, or proving infeasibility when `max s ≤ 0`), (iii) closed-slice
+     norm-squared minimization `min {‖u‖² : w ∈ lorAug}` via `pAVI` (`lorDiagG`), reconstructing a
+     primal witness by convex boundary interpolation `(1 - θ) w_* + θ w₁` when `v_* < 1 < v₁` or
+     perspective scaling `y / s` when `v ≤ 1, s > 0`, proving infeasibility when `v_* > 1`, and
+     (iv) unique-image boundary LP optimization on `lorBdryMatrix` (`u = u_*`) when `v_* = 1` and
+     `s_* = 0`, proving `stronglyPolynomial{OrderedField,Real,Rational}SingleLorentzFeasibility_of_lp_and_monotoneLCP`,
+     `singleLorentzQuestion_of_lp_and_monotoneLCPQuestions`, and
+     `allFiveQuestions_of_lpFeasibility_and_monotoneLCP`.
 
-* **Stage 3 — Uniform `OrderedFieldRAM` Single-Lorentz Compiler (`Corollary 6.3`) and Ordered-Field
-  LP Engine (`Theorem 1.1` / `Corollary 1.2`)**:
-  Compile `lorentz_closedPolyhedron_reduction_iff` and `lorentz_zero_rhs_iff` into a uniform
-  `OrderedFieldRAM` program reducing `StronglyPolynomialRealSingleLorentzQuestion` to LP + Convex
-  QP, and distill division-free linear algebra, the extremal price game (`Theorem 3.1`), online
-  basis calibration (`Theorem 2.1`), and Tarski/real-closure ordered-field transfer to prove
-  `StronglyPolynomialOrderedFieldLPQuestion`.
-* **Stage 4 — Short-Data Rotated-SOCP Label Oracle and Uniform Monotone LCP Solver (`Theorem 6.1`)**:
-  Compile the bounded-polyhedron perspective convex-QP label test
-  (`labelTestCandidate_perspective_iff`) on calibrated short rational bases together with price-game
-  slot demands and Mangasarian/LP support recovery to prove
-  `StronglyPolynomialMonotoneLCPQuestion` (and thereby close `StronglyPolynomialAffineVIQuestion`,
-  `StronglyPolynomialConvexQPQuestion`, and `StronglyPolynomialRealSingleLorentzQuestion`).
+## Remaining Campaign Relay Roadmap (Stages 4–5: Core Feasibility Engines)
+
+* **Stage 4 — Ordered-Field LP Feasibility Engine (`Theorem 1.1`)**:
+  Distill division-free linear algebra, the extremal price game (`Theorem 3.1`), online basis
+  calibration (`Theorem 2.1`), and Tarski/real-closure ordered-field transfer under
+  `TruthMines/Core/Optimization/` and `TruthMines/StronglyPolynomialConvexOptimization/` to prove
+  `StronglyPolynomialRationalLPFeasibility` and `StronglyPolynomialOrderedFieldLPFeasibility` (and
+  thereby unconditionally close `StronglyPolynomialOrderedFieldLPQuestion`).
+* **Stage 5 — Short-Data Rotated-SOCP Label Oracle and Uniform Monotone LCP Solver (`Theorem 6.1`)**:
+  Compile the bounded-polyhedron single-quadratic-inequality perspective convex-QP label test
+  (`signedSlotCandidate_perspective_iff`, `calibrated_perspectiveQP_excludes_conflicting_labels`) on
+  calibrated short rational bases `B` (`|B_{r, s}| ≤ 3`, bit-length `poly(N)`). Because `(B, H, ε)`
+  at `H = 2^{100 N^2}, ε = H^{-10}` has total rational input bit-length `poly(N)`, this label test
+  runs over `ℚ` via a **bit-polynomial** convex-QP / cutting-plane subroutine
+  (`poly(N, bitSize) = poly(N)`) — completely non-circular and independent of
+  `StronglyPolynomialMonotoneLCP` and `compileConvexQP` — and combines with price-game slot demands
+  and Mangasarian/LP support recovery to prove `StronglyPolynomialRationalMonotoneLCP` and
+  `StronglyPolynomialOrderedFieldMonotoneLCP` (closing all five `@[open_question]` targets via
+  `allFiveQuestions_of_lpFeasibility_and_monotoneLCP`).
 
 ## Verification
 

@@ -1,5 +1,5 @@
 import TruthMines.Frontier
-import TruthMines.StronglyPolynomialConvexOptimization.UniformConvexQPRAMCompiler
+import TruthMines.StronglyPolynomialConvexOptimization.CalibratedLabelingAndUniformity
 
 /-!
 # Named Questions and Frontier for Strongly Polynomial Convex Optimization and Ordered-Field LP
@@ -8,25 +8,61 @@ Formalizes in Lean 4 the uniform `OrderedFieldRAM` open targets from the Novembe
 preprint *Strongly polynomial linear programming* (`openai/math` commit `0a7d702b`; Section 1 over
 `ℚ`, `ℝ`, and arbitrary ordered fields `K : Type`, together with Section 6 `Theorem 6.1`,
 `Corollary 6.2`, and `Corollary 6.3`), alongside our pure-kernel Stage-1 structural,
-convex-analytic, reduction, and trace-descent theorems and our Stage-2 uniform `OrderedFieldRAM`
-subroutine compilers (`UniformAVIRAMCompiler.lean` and `UniformConvexQPRAMCompiler.lean`):
+convex-analytic, calibrated label-conflict exclusion, reduction, and trace-descent theorems and our
+Stages 2–3 uniform `OrderedFieldRAM` subroutine compilers (`UniformAVIRAMCompiler.lean`,
+`UniformConvexQPRAMCompiler.lean`, `UniformLPOptimizationRAMCompiler.lean`,
+`UniformSingleLorentzRAMCompiler.lean`, and `CalibratedLabelingAndUniformity.lean`):
+
+* **Upstream `Specification.lean` Alignment and Single-Program Uniformity**:
+  - In `openai/math` (`OAI/Optimization/LinearProgramming/Specification.lean`, lines 58–83), only
+    rational LP (`StronglyPolynomialFeasibility` and `StronglyPolynomialOptimization`) is proved,
+    while `StronglyPolynomialOrderedFieldFeasibility` is stated at the end of `Specification.lean`
+    with its own outer `∃ p` quantifier and left unproved, and all of Section 6 (`Theorem 6.1`,
+    `Corollary 6.2(1)–(2)`, `Corollary 6.3`) is completely unformalized.
+  - Following `Specification.lean`, each `StronglyPolynomial{Rational,Real,OrderedField}*` clause
+    in the five `@[open_question]` definitions below quantifies `∃ (p : Program) (c e : Nat)` at
+    the clause level (`StronglyPolynomialOrderedField*` already quantifies a single `p, c, e`
+    ahead of `∀ (K : Type) ...`). In addition, `CalibratedLabelingAndUniformity.lean` defines the
+    strengthened single-program predicates `UniformSingleProgram*` quantifying **one single
+    `Program` and `(c, e)`** simultaneously across both `∀ (K : Type) ...` and rational
+    intermediate `scalarBound`, proves deterministic halting trace uniqueness
+    (`trace_unique_of_halted`), and proves that all four compilers preserve single-program
+    uniformity (`uniformSingleProgramAllDownstream_of_lp_and_monotoneLCP`,
+    `allFiveQuestions_of_uniformSingleProgram_lp_and_lcp`).
+* **Non-Circularity of the Calibrated Rotated-SOCP Label Oracle (`quadratic.tex` §6.2)**:
+  - In `quadratic.tex` §6.2, the calibrated paired-slot basis `B` is maintained over `ℚ` with
+    short rational bit-length `poly(N)` (`|B_{r, s}| ≤ 3`). Consequently, the bounded-polyhedron
+    single-quadratic-inequality perspective convex QP `InSignedSlotPerspectiveQP B (H^{-50}) H ε`
+    at `H = 2^{100 N^2}, ε = H^{-10}` (`calibrated_perspectiveQP_excludes_conflicting_labels`) has
+    total rational input bit-length `poly(N)` and is solved inside `Theorem 6.1` by a
+    **bit-polynomial** rational convex-QP / cutting-plane subroutine (`poly(N, bitSize) = poly(N)`),
+    with **zero circular dependency** on `StronglyPolynomialMonotoneLCP` or `compileConvexQP`.
 
 * **Open Flagship Formalization Targets (`@[open_question]`)**:
   - `StronglyPolynomialMonotoneLCPQuestion` (`Theorem 6.1` / `\ref{thm:lcp}` over `ℚ` with
     polynomial intermediate bit bounds, over `ℝ`, and over every ordered field `K : Type`).
   - `StronglyPolynomialConvexQPQuestion` (`Corollary 6.2(2)` / `\ref{cor:qp}` over `ℚ` with
-    polynomial intermediate bit bounds, over `ℝ`, and over every ordered field `K : Type` — now
+    polynomial intermediate bit bounds, over `ℝ`, and over every ordered field `K : Type` —
     unconditionally compiled from `StronglyPolynomialOrderedFieldLPQuestion` and
     `StronglyPolynomialMonotoneLCPQuestion` via `convexQPQuestion_of_lp_and_monotoneLCPQuestions`).
   - `StronglyPolynomialAffineVIQuestion` (`Corollary 6.2(1)` / `\ref{cor:qp}` over `ℚ` with
-    polynomial intermediate bit bounds, over `ℝ`, and over every ordered field `K : Type` — now
+    polynomial intermediate bit bounds, over `ℝ`, and over every ordered field `K : Type` —
     unconditionally compiled from `StronglyPolynomialMonotoneLCPQuestion` via
     `aviQuestion_of_monotoneLCPQuestion`).
   - `StronglyPolynomialRealSingleLorentzQuestion` (`Corollary 6.3` / `\ref{cor:lor}` single-Lorentz
-    decision and witness construction over `ℝ`).
+    decision and witness construction over `ℝ` — unconditionally compiled over `ℝ`, `ℚ` with
+    polynomial intermediate bit bounds, and every ordered field `K : Type` from
+    `StronglyPolynomialOrderedFieldLPQuestion` and `StronglyPolynomialMonotoneLCPQuestion` via
+    `singleLorentzQuestion_of_lp_and_monotoneLCPQuestions`).
   - `StronglyPolynomialOrderedFieldLPQuestion` (`Theorem 1.1` / `Corollary 1.2` / Smale's 9th
     Problem over `ℚ` with polynomial intermediate bit bounds, over `ℝ`, and over arbitrary ordered
-    fields `K : Type`).
+    fields `K : Type` — whose `Corollary 1.2` linear optimization clauses over `ℚ`, `ℝ`, and all
+    ordered fields `K` are unconditionally compiled from `Theorem 1.1` linear feasibility via
+    `orderedFieldLPQuestion_and_rationalOpt_of_lpFeasibility`).
+
+Through `allFiveQuestions_of_lpFeasibility_and_monotoneLCP`, all five `@[open_question]` targets
+reduce unconditionally via verified uniform `OrderedFieldRAM` compilers (`0 sorry`) to the two core
+feasibility engines: LP Feasibility (`Theorem 1.1`) and Monotone LCP (`Theorem 6.1`).
 -/
 
 set_option autoImplicit false
@@ -99,7 +135,7 @@ def StronglyPolynomialOrderedFieldLPQuestion : Prop :=
     StronglyPolynomialRealLPOptimization ∧
     StronglyPolynomialOrderedFieldLPOptimization
 
-/-! ## Settled Stage-2 Uniform `OrderedFieldRAM` Compiler Reductions between Flagship Targets -/
+/-! ## Settled Stages 2–3 Uniform `OrderedFieldRAM` Compiler Reductions between Flagship Targets -/
 
 /-- **Proved Uniform `OrderedFieldRAM` Compiler Reduction (`Corollary 6.2(1)`)**:
 Any strongly polynomial uniform `OrderedFieldRAM` solver for `StronglyPolynomialMonotoneLCPQuestion`
@@ -127,6 +163,96 @@ theorem convexQPQuestion_of_lp_and_monotoneLCPQuestions
   ⟨stronglyPolynomialRationalConvexQP_of_lp_and_monotoneLCP hLP.1 hLCP.1,
     stronglyPolynomialRealConvexQP_of_lp_and_monotoneLCP hLP.2.2.1 hLCP.2.1,
     stronglyPolynomialOrderedFieldConvexQP_of_lp_and_monotoneLCP hLP.2.1 hLCP.2.2⟩
+
+/-- **Proved Uniform `OrderedFieldRAM` Compiler Reduction (`Corollary 1.2`)**:
+Any strongly polynomial uniform `OrderedFieldRAM` linear feasibility solver (`Theorem 1.1` over `ℚ`
+with polynomial intermediate bit bounds and over arbitrary ordered fields `K : Type`) compiles
+directly (via `compileLPOptimization`, executing primal feasibility `A x ≤ b`, strong-duality
+primal-dual saddle feasibility, and normalized recession-ray extraction) into the full
+`StronglyPolynomialOrderedFieldLPQuestion` together with
+`StronglyPolynomialRationalLPOptimization`. -/
+theorem orderedFieldLPQuestion_and_rationalOpt_of_lpFeasibility
+    (hRatLP : StronglyPolynomialRationalLPFeasibility)
+    (hOrdLP : StronglyPolynomialOrderedFieldLPFeasibility) :
+    StronglyPolynomialOrderedFieldLPQuestion ∧
+      StronglyPolynomialRationalLPOptimization := by
+  have hRealLP : StronglyPolynomialRealLPFeasibility :=
+    stronglyPolynomialRealLPFeasibility_of_orderedField hOrdLP
+  exact
+    ⟨⟨hRatLP, hOrdLP, hRealLP,
+      stronglyPolynomialRealLPOptimization_of_feasibility hRealLP,
+      stronglyPolynomialOrderedFieldLPOptimization_of_feasibility hOrdLP⟩,
+      stronglyPolynomialRationalLPOptimization_of_feasibility hRatLP⟩
+
+/-- **Proved Uniform `OrderedFieldRAM` Compiler Reduction (`Corollary 6.3`)**:
+Any strongly polynomial uniform `OrderedFieldRAM` solvers for
+`StronglyPolynomialOrderedFieldLPQuestion` and `StronglyPolynomialMonotoneLCPQuestion` compile
+directly (via `compileSingleLorentz`, executing zero-denominator LP feasibility, augmented slice
+`s`-maximization LP optimization, perspective slice norm-squared minimization via `compileAVI`,
+convex boundary interpolation / perspective scaling, and unique-image boundary LP optimization)
+into a single strongly polynomial uniform `OrderedFieldRAM` single-Lorentz decision and witness
+construction solver over `ℝ` (`StronglyPolynomialRealSingleLorentzQuestion`), over every ordered
+field `K : Type`, and over `ℚ` with polynomial intermediate bit bounds. -/
+theorem singleLorentzQuestion_of_lp_and_monotoneLCPQuestions
+    (hLP : StronglyPolynomialOrderedFieldLPQuestion)
+    (hLCP : StronglyPolynomialMonotoneLCPQuestion) :
+    StronglyPolynomialRealSingleLorentzQuestion ∧
+      StronglyPolynomialOrderedFieldSingleLorentzFeasibility ∧
+      StronglyPolynomialRationalSingleLorentzFeasibility :=
+  ⟨stronglyPolynomialRealSingleLorentzFeasibility_of_lp_and_monotoneLCP hLP.2.2.1 hLCP.2.1,
+    stronglyPolynomialOrderedFieldSingleLorentzFeasibility_of_lp_and_monotoneLCP hLP.2.1 hLCP.2.2,
+    stronglyPolynomialRationalSingleLorentzFeasibility_of_lp_and_monotoneLCP hLP.1 hLCP.1⟩
+
+/-- **Master Uniform `OrderedFieldRAM` Compiler Reduction across All Five Flagship Targets**:
+Reduces all five `@[open_question]` flagship targets in `Questions.lean` (`Theorem 6.1`,
+`Corollary 6.2(2)`, `Corollary 6.2(1)`, `Corollary 6.3`, and `Theorem 1.1` + `Corollary 1.2`)
+unconditionally via verified uniform `OrderedFieldRAM` compilers (`compileLPOptimization`,
+`compileAVIFromMonotoneLCP`, `compileConvexQP`, and `compileSingleLorentz`) to the two core
+feasibility engines: LP Feasibility (`Theorem 1.1` over `ℚ` and ordered fields `K`) and Monotone
+LCP (`Theorem 6.1` over `ℚ` and ordered fields `K`). -/
+theorem allFiveQuestions_of_lpFeasibility_and_monotoneLCP
+    (hRatLP : StronglyPolynomialRationalLPFeasibility)
+    (hOrdLP : StronglyPolynomialOrderedFieldLPFeasibility)
+    (hRatLCP : StronglyPolynomialRationalMonotoneLCP)
+    (hOrdLCP : StronglyPolynomialOrderedFieldMonotoneLCP) :
+    StronglyPolynomialMonotoneLCPQuestion ∧
+      StronglyPolynomialConvexQPQuestion ∧
+      StronglyPolynomialAffineVIQuestion ∧
+      StronglyPolynomialRealSingleLorentzQuestion ∧
+      StronglyPolynomialOrderedFieldLPQuestion := by
+  have hLPQ : StronglyPolynomialOrderedFieldLPQuestion :=
+    (orderedFieldLPQuestion_and_rationalOpt_of_lpFeasibility hRatLP hOrdLP).1
+  have hLCPQ : StronglyPolynomialMonotoneLCPQuestion :=
+    ⟨hRatLCP, stronglyPolynomialRealMonotoneLCP_of_orderedField hOrdLCP, hOrdLCP⟩
+  exact
+    ⟨hLCPQ,
+      convexQPQuestion_of_lp_and_monotoneLCPQuestions hLPQ hLCPQ,
+      aviQuestion_of_monotoneLCPQuestion hLCPQ,
+      (singleLorentzQuestion_of_lp_and_monotoneLCPQuestions hLPQ hLCPQ).1,
+      hLPQ⟩
+
+/-- **Single-Program Master Compiler Reduction across All Five Flagship Targets**:
+Given single simultaneously ordered-field and rational-bit-bounded `Program`s for LP Feasibility
+(`UniformSingleProgramLPFeasibility`, `Theorem 1.1`) and Monotone LCP
+(`UniformSingleProgramMonotoneLCP`, `Theorem 6.1`), all four downstream problem classes admit
+single simultaneously ordered-field and rational-bit-bounded `Program`s AND all five
+`@[open_question]` flagship targets hold. -/
+theorem allFiveQuestions_of_uniformSingleProgram_lp_and_lcp
+    (hLP : UniformSingleProgramLPFeasibility)
+    (hLCP : UniformSingleProgramMonotoneLCP) :
+    (UniformSingleProgramLPOptimization ∧
+      UniformSingleProgramAffineVI ∧
+      UniformSingleProgramConvexQP ∧
+      UniformSingleProgramSingleLorentzFeasibility) ∧
+    (StronglyPolynomialMonotoneLCPQuestion ∧
+      StronglyPolynomialConvexQPQuestion ∧
+      StronglyPolynomialAffineVIQuestion ∧
+      StronglyPolynomialRealSingleLorentzQuestion ∧
+      StronglyPolynomialOrderedFieldLPQuestion) := by
+  obtain ⟨hRatLP, hOrdLP⟩ := uniformSingleProgramLPFeasibility_to_specs hLP
+  obtain ⟨hRatLCP, hOrdLCP⟩ := uniformSingleProgramMonotoneLCP_to_specs hLCP
+  exact ⟨uniformSingleProgramAllDownstream_of_lp_and_monotoneLCP hLP hLCP,
+    allFiveQuestions_of_lpFeasibility_and_monotoneLCP hRatLP hOrdLP hRatLCP hOrdLCP⟩
 
 /-! ## Comprehensive Summary of Settled Stage-1 Structural & Stage-2 Uniform RAM Theorems -/
 

@@ -2137,19 +2137,42 @@ theorem compileConvexQP_trace {K : Type*} [Field K] [LinearOrder K] [IsStrictOrd
         simp [m_ret1, State.memory, readVector]
       rwa [hy_eq]
 
+/-- Uniform ordered-field specification for a concrete LP Feasibility `Program` `p` with step-bound
+parameters `(c, e)`. -/
+def OrderedFieldLPFeasibilitySolver (p : Program) (c e : Nat) : Prop :=
+  ∀ (K : Type) [Field K] [LinearOrder K] [IsStrictOrderedRing K],
+    ∀ (m d : Nat), 0 < m → 0 < d →
+      ∀ (A : Matrix (Fin m) (Fin d) K) (b : Fin m → K),
+        ∃ (k : Nat) (t : Fin (k + 1) → State K),
+          Trace p (start [m, d] (lpInput A b)) k t ∧
+          k ≤ polyBound c e (m + d) ∧
+          NormalizedLPFeasibilityOutput A b (t (Fin.last k))
+
+/-- Uniform ordered-field specification for a concrete Convex QP `Program` `p` with step-bound
+parameters `(c, e)`. -/
+def OrderedFieldConvexQPSolver (p : Program) (c e : Nat) : Prop :=
+  ∀ (K : Type) [Field K] [LinearOrder K] [IsStrictOrderedRing K],
+    ∀ (m d : Nat), 0 < m → 0 < d →
+      ∀ (A : Matrix (Fin m) (Fin d) K) (b : Fin m → K)
+        (G : Matrix (Fin d) (Fin d) K) (cVec : Fin d → K),
+        G.IsSymm → IsMonotoneMatrix G →
+        ∃ (k : Nat) (t : Fin (k + 1) → State K),
+          Trace p (start [m, d] (qpInput A b G cVec)) k t ∧
+          k ≤ polyBound c e (m + d) ∧
+          ConvexQPOutput A b G cVec (t (Fin.last k))
+
 /-- **Uniform Ordered-Field RAM Compiler: LP Feasibility + Monotone LCP ⇒ General Convex QP
 (`Corollary 6.2(2)`)**:
 Any strongly polynomial uniform ordered-field RAM solvers for linear feasibility (`Theorem 1.1`)
 and Monotone LCP (`Theorem 6.1`) compile into a single strongly polynomial uniform ordered-field
 RAM program solving General Convex Quadratic Programming over every ordered field `K`. -/
-theorem stronglyPolynomialOrderedFieldConvexQP_of_lp_and_monotoneLCP
-    (hLP : StronglyPolynomialOrderedFieldLPFeasibility)
-    (hLCP : StronglyPolynomialOrderedFieldMonotoneLCP) :
-    StronglyPolynomialOrderedFieldConvexQP := by
-  obtain ⟨pLP, cLP, eLP, hpLP⟩ := hLP
-  obtain ⟨pLCP, cLCP, eLCP, hpLCP⟩ := hLCP
-  refine ⟨compileConvexQP pLP cLP eLP pLCP,
-    qpStepCoef pLP cLP eLP cLCP eLCP, qpStepExp eLP eLCP, ?_⟩
+theorem compileConvexQP_orderedField
+    (pLP : Program) (cLP eLP : Nat)
+    (pLCP : Program) (cLCP eLCP : Nat)
+    (hpLP : OrderedFieldLPFeasibilitySolver pLP cLP eLP)
+    (hpLCP : OrderedFieldMonotoneLCPSolver pLCP cLCP eLCP) :
+    OrderedFieldConvexQPSolver (compileConvexQP pLP cLP eLP pLCP)
+      (qpStepCoef pLP cLP eLP cLCP eLCP) (qpStepExp eLP eLCP) := by
   intro K _ _ _ m d hm hd A b G cVec hSymm hPSD
   obtain ⟨k₁, tr₁, htr₁, hk₁, hout₁⟩ := hpLP K m d hm hd A b
   obtain ⟨k₂, tr₂, htr₂, hk₂, hout₂⟩ :=
@@ -2167,6 +2190,16 @@ theorem stronglyPolynomialOrderedFieldConvexQP_of_lp_and_monotoneLCP
         normalizedLPFeasibilityOutput_to_plain _ _ hout₂⟩
       ⟨k₃, tr₃, htr₃, hk₃, fun _ _ => trivial, hout₃⟩
   exact ⟨k_tot, trace_tot, htr_tot, hk_tot, hout_tot⟩
+
+theorem stronglyPolynomialOrderedFieldConvexQP_of_lp_and_monotoneLCP
+    (hLP : StronglyPolynomialOrderedFieldLPFeasibility)
+    (hLCP : StronglyPolynomialOrderedFieldMonotoneLCP) :
+    StronglyPolynomialOrderedFieldConvexQP := by
+  obtain ⟨pLP, cLP, eLP, hpLP⟩ := hLP
+  obtain ⟨pLCP, cLCP, eLCP, hpLCP⟩ := hLCP
+  exact ⟨compileConvexQP pLP cLP eLP pLCP,
+    qpStepCoef pLP cLP eLP cLCP eLCP, qpStepExp eLP eLCP,
+    compileConvexQP_orderedField pLP cLP eLP pLCP cLCP eLCP hpLP hpLCP⟩
 
 /-- **Uniform Real RAM Compiler: Real LP Feasibility + Real Monotone LCP ⇒ Real Convex QP
 (`Corollary 6.2(2)` over `ℝ`)**. -/
@@ -2198,18 +2231,38 @@ theorem stronglyPolynomialRealConvexQP_of_lp_and_monotoneLCP
 
 /-- **Uniform Rational RAM Compiler with Polynomial Intermediate Bit-Size Bounds:
 Rational LP Feasibility + Rational Monotone LCP ⇒ Rational Convex QP (`Corollary 6.2(2)` over `ℚ`)**. -/
-theorem stronglyPolynomialRationalConvexQP_of_lp_and_monotoneLCP
-    (hLP : StronglyPolynomialRationalLPFeasibility)
-    (hLCP : StronglyPolynomialRationalMonotoneLCP) :
-    StronglyPolynomialRationalConvexQP := by
-  obtain ⟨pLP, cLP, eLP, bCLP, bELP, hpLP⟩ := hLP
-  obtain ⟨pLCP, cLCP, eLCP, bCLCP, bELCP, hpLCP⟩ := hLCP
+theorem compileConvexQP_rational
+    (pLP : Program) (cLP eLP bCLP bELP : Nat)
+    (pLCP : Program) (cLCP eLCP bCLCP bELCP : Nat)
+    (hpLP : ∀ (m d : Nat), 0 < m → 0 < d →
+      ∀ (A : Matrix (Fin m) (Fin d) ℚ) (b : Fin m → ℚ),
+        ∃ (k : Nat) (t : Fin (k + 1) → State ℚ),
+          Trace pLP (start [m, d] (lpInput A b)) k t ∧
+          k ≤ polyBound cLP eLP (m + d) ∧
+          (∀ i, scalarBound (polyBound bCLP bELP (totalBits (lpInput A b))) (t i)) ∧
+          LPFeasibilityOutput A b (t (Fin.last k)))
+    (hpLCP : ∀ (N : Nat), 0 < N → ∀ (M : Matrix (Fin N) (Fin N) ℚ) (q : Fin N → ℚ),
+      IsMonotoneMatrix M →
+      ∃ (k : Nat) (t : Fin (k + 1) → State ℚ),
+        Trace pLCP (start [N] (lcpInput M q)) k t ∧
+        k ≤ polyBound cLCP eLCP N ∧
+        (∀ i, scalarBound (polyBound bCLCP bELCP (totalBits (lcpInput M q))) (t i)) ∧
+        MonotoneLCPOutput M q (t (Fin.last k))) :
+    ∃ (outBC outBE : Nat),
+      ∀ (m d : Nat), 0 < m → 0 < d →
+        ∀ (A : Matrix (Fin m) (Fin d) ℚ) (b : Fin m → ℚ)
+          (G : Matrix (Fin d) (Fin d) ℚ) (cVec : Fin d → ℚ),
+          G.IsSymm → IsMonotoneMatrix G →
+          ∃ (k : Nat) (t : Fin (k + 1) → State ℚ),
+            Trace (compileConvexQP pLP cLP eLP pLCP) (start [m, d] (qpInput A b G cVec)) k t ∧
+            k ≤ polyBound (qpStepCoef pLP cLP eLP cLCP eLCP) (qpStepExp eLP eLCP) (m + d) ∧
+            (∀ i, scalarBound (polyBound outBC outBE (totalBits (qpInput A b G cVec))) (t i)) ∧
+            ConvexQPOutput A b G cVec (t (Fin.last k)) := by
   let callBC := bCLP + bCLP * 9 ^ bELP + bCLCP * 25 ^ bELCP + 4
   let callBE := max (max bELP (bELP * 3)) (max (bELCP * 3) 1)
   let outBC := 7 * (callBC + 1)
   let outBE := callBE
-  refine ⟨compileConvexQP pLP cLP eLP pLCP,
-    qpStepCoef pLP cLP eLP cLCP eLCP, qpStepExp eLP eLCP, outBC, outBE, ?_⟩
+  refine ⟨outBC, outBE, ?_⟩
   intro m d hm hd A b G cVec hSymm hPSD
   let T := totalBits (qpInput A b G cVec)
   let B_call := polyBound callBC callBE T
@@ -2282,6 +2335,17 @@ theorem stronglyPolynomialRationalConvexQP_of_lp_and_monotoneLCP
     ⟨k₁, tr₁, htr₁, hk₁, fun i j => (hbits₁ i j).trans hB1_le, hout₁⟩
     ⟨k₂, tr₂, htr₂, hk₂, fun i j => (hbits₂ i j).trans hB2_le, hout₂⟩
     ⟨k₃, tr₃, htr₃, hk₃, fun i j => (hbits₃ i j).trans hB3_le, hout₃⟩
+
+theorem stronglyPolynomialRationalConvexQP_of_lp_and_monotoneLCP
+    (hLP : StronglyPolynomialRationalLPFeasibility)
+    (hLCP : StronglyPolynomialRationalMonotoneLCP) :
+    StronglyPolynomialRationalConvexQP := by
+  obtain ⟨pLP, cLP, eLP, bCLP, bELP, hpLP⟩ := hLP
+  obtain ⟨pLCP, cLCP, eLCP, bCLCP, bELCP, hpLCP⟩ := hLCP
+  obtain ⟨outBC, outBE, hout⟩ :=
+    compileConvexQP_rational pLP cLP eLP bCLP bELP pLCP cLCP eLCP bCLCP bELCP hpLP hpLCP
+  exact ⟨compileConvexQP pLP cLP eLP pLCP,
+    qpStepCoef pLP cLP eLP cLCP eLCP, qpStepExp eLP eLCP, outBC, outBE, hout⟩
 
 end ConvexQPCompiler
 

@@ -1092,6 +1092,35 @@ def StronglyPolynomialRealSingleLorentzFeasibility : Prop :=
           steps ≤ polyBound c e (m + k + d) ∧
           SingleLorentzDecisionOutput A b F f₀ h h₀ (t (Fin.last steps))
 
+/-- **Strongly Polynomial Rational Single Lorentz Feasibility (`Corollary 6.3` over `ℚ`)**:
+One uniform `OrderedFieldRAM` program decides rational single-Lorentz feasibility in
+`poly(m + k + d)` steps and polynomial intermediate bit size, returning an exact rational witness
+when feasible. -/
+def StronglyPolynomialRationalSingleLorentzFeasibility : Prop :=
+  ∃ (p : Program) (c e bC bE : Nat),
+    ∀ (m k d : Nat), 0 < m → 0 < k → 0 < d →
+      ∀ (A : Matrix (Fin m) (Fin d) ℚ) (b : Fin m → ℚ)
+        (F : Matrix (Fin k) (Fin d) ℚ) (f₀ : Fin k → ℚ) (h : Fin d → ℚ) (h₀ : ℚ),
+        ∃ (steps : Nat) (t : Fin (steps + 1) → State ℚ),
+          Trace p (start [m, k, d] (singleLorentzInput A b F f₀ h h₀)) steps t ∧
+          steps ≤ polyBound c e (m + k + d) ∧
+          (∀ i, scalarBound (polyBound bC bE (totalBits (singleLorentzInput A b F f₀ h h₀))) (t i)) ∧
+          SingleLorentzDecisionOutput A b F f₀ h h₀ (t (Fin.last steps))
+
+/-- **Strongly Polynomial Ordered-Field Single Lorentz Feasibility (`Corollary 6.3` over `K`)**:
+One uniform `OrderedFieldRAM` program decides single-Lorentz feasibility in `poly(m + k + d)` steps
+over every ordered field `K : Type`. -/
+def StronglyPolynomialOrderedFieldSingleLorentzFeasibility : Prop :=
+  ∃ (p : Program) (c e : Nat),
+    ∀ (K : Type) [Field K] [LinearOrder K] [IsStrictOrderedRing K],
+      ∀ (m k d : Nat), 0 < m → 0 < k → 0 < d →
+        ∀ (A : Matrix (Fin m) (Fin d) K) (b : Fin m → K)
+          (F : Matrix (Fin k) (Fin d) K) (f₀ : Fin k → K) (h : Fin d → K) (h₀ : K),
+          ∃ (steps : Nat) (t : Fin (steps + 1) → State K),
+            Trace p (start [m, k, d] (singleLorentzInput A b F f₀ h h₀)) steps t ∧
+            steps ≤ polyBound c e (m + k + d) ∧
+            SingleLorentzDecisionOutput A b F f₀ h h₀ (t (Fin.last steps))
+
 /-- Specialization from arbitrary ordered fields to `ℝ` for LP feasibility. -/
 theorem stronglyPolynomialRealLPFeasibility_of_orderedField
     (h : StronglyPolynomialOrderedFieldLPFeasibility) :
@@ -1119,6 +1148,19 @@ def StronglyPolynomialRationalLPFeasibility : Prop :=
           k ≤ polyBound c e (m + d) ∧
           (∀ i, scalarBound (polyBound bC bE (totalBits (lpInput A b))) (t i)) ∧
           LPFeasibilityOutput A b (t (Fin.last k))
+
+/-- **Strongly Polynomial Rational Linear Optimization (`Corollary 1.2` over `ℚ`)**:
+One uniform `OrderedFieldRAM` program solves rational linear optimization `max {cᵀ x : A x ≤ b}` in
+`poly(m + d)` steps and polynomial intermediate bit size. -/
+def StronglyPolynomialRationalLPOptimization : Prop :=
+  ∃ (p : Program) (c e bC bE : Nat),
+    ∀ (m d : Nat), 0 < m → 0 < d →
+      ∀ (A : Matrix (Fin m) (Fin d) ℚ) (b : Fin m → ℚ) (obj : Fin d → ℚ),
+        ∃ (k : Nat) (t : Fin (k + 1) → State ℚ),
+          Trace p (start [m, d] (lpOptInput A b obj)) k t ∧
+          k ≤ polyBound c e (m + d) ∧
+          (∀ i, scalarBound (polyBound bC bE (totalBits (lpOptInput A b obj))) (t i)) ∧
+          LPOptimizationOutput A b obj (t (Fin.last k))
 
 /-- **Strongly Polynomial Ordered-Field Linear Optimization (`Corollary 1.2` over ordered fields)**:
 One uniform `OrderedFieldRAM` program solves linear optimization `max {cᵀ x : A x ≤ b}` in

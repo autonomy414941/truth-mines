@@ -2798,15 +2798,38 @@ theorem compileAVIFromMonotoneLCP_trace {K : Type*} [Field K] [LinearOrder K]
         simp [m_ret, State.memory, readVector]
       rwa [hu_eq]
 
+/-- Uniform ordered-field specification for a concrete Monotone LCP `Program` `p` with step-bound
+parameters `(c, e)`. -/
+def OrderedFieldMonotoneLCPSolver (p : Program) (c e : Nat) : Prop :=
+  ∀ (K : Type) [Field K] [LinearOrder K] [IsStrictOrderedRing K],
+    ∀ (N : Nat), 0 < N → ∀ (M : Matrix (Fin N) (Fin N) K) (q : Fin N → K),
+      IsMonotoneMatrix M →
+      ∃ (k : Nat) (t : Fin (k + 1) → State K),
+        Trace p (start [N] (lcpInput M q)) k t ∧
+        k ≤ polyBound c e N ∧
+        MonotoneLCPOutput M q (t (Fin.last k))
+
+/-- Uniform ordered-field specification for a concrete Monotone AVI `Program` `p` with step-bound
+parameters `(c, e)`. -/
+def OrderedFieldAffineVISolver (p : Program) (c e : Nat) : Prop :=
+  ∀ (K : Type) [Field K] [LinearOrder K] [IsStrictOrderedRing K],
+    ∀ (m d : Nat), 0 < m → 0 < d →
+      ∀ (A : Matrix (Fin m) (Fin d) K) (b : Fin m → K)
+        (G : Matrix (Fin d) (Fin d) K) (cVec : Fin d → K),
+        IsMonotoneMatrix G →
+        ∃ (k : Nat) (t : Fin (k + 1) → State K),
+          Trace p (start [m, d] (qpInput A b G cVec)) k t ∧
+          k ≤ polyBound c e (m + d) ∧
+          AffineVIOutput A b G cVec (t (Fin.last k))
+
 /-- **Uniform Ordered-Field RAM Compiler: Monotone LCP ⇒ Monotone AVI (`Corollary 6.2(1)`)**:
 Any strongly polynomial uniform ordered-field RAM program solving Monotone LCP compiles to an
 explicit strongly polynomial uniform ordered-field RAM program solving Monotone Affine Variational
 Inequalities over every ordered field `K`. -/
-theorem stronglyPolynomialOrderedFieldAffineVI_of_monotoneLCP
-    (h : StronglyPolynomialOrderedFieldMonotoneLCP) :
-    StronglyPolynomialOrderedFieldAffineVI := by
-  obtain ⟨pLCP, c, e, hp⟩ := h
-  refine ⟨compileAVIFromMonotoneLCP pLCP, 2 * (c * 3 ^ e) + 2600, max e 4, ?_⟩
+theorem compileAVIFromMonotoneLCP_orderedField (pLCP : Program) (c e : Nat)
+    (hp : OrderedFieldMonotoneLCPSolver pLCP c e) :
+    OrderedFieldAffineVISolver (compileAVIFromMonotoneLCP pLCP)
+      (2 * (c * 3 ^ e) + 2600) (max e 4) := by
   intro K _ _ _ m d hm hd A b G cVec hG
   have hN : 0 < d + (d + m) := by omega
   obtain ⟨k_lcp, trace_lcp, htr, hk_lcp, hout⟩ :=
@@ -2827,6 +2850,13 @@ theorem stronglyPolynomialOrderedFieldAffineVI_of_monotoneLCP
     simpa only [polyBound, Nat.mul_assoc] using Nat.mul_le_mul_left 2 hk1
   exact hk_tot.trans ((Nat.add_le_add_right hk2 _).trans
     (polyBound_add_le (2 * (c * 3 ^ e)) e 2600 4 (m + d)))
+
+theorem stronglyPolynomialOrderedFieldAffineVI_of_monotoneLCP
+    (h : StronglyPolynomialOrderedFieldMonotoneLCP) :
+    StronglyPolynomialOrderedFieldAffineVI := by
+  obtain ⟨pLCP, c, e, hp⟩ := h
+  exact ⟨compileAVIFromMonotoneLCP pLCP, 2 * (c * 3 ^ e) + 2600, max e 4,
+    compileAVIFromMonotoneLCP_orderedField pLCP c e hp⟩
 
 /-- **Uniform Real RAM Compiler: Real Monotone LCP ⇒ Real Monotone AVI (`Corollary 6.2(1)`)**. -/
 theorem stronglyPolynomialRealAffineVI_of_monotoneLCP
@@ -2857,15 +2887,29 @@ theorem stronglyPolynomialRealAffineVI_of_monotoneLCP
 
 /-- **Uniform Rational RAM Compiler with Polynomial Intermediate Bit-Size Bounds:
 Rational Monotone LCP ⇒ Rational Monotone AVI (`Corollary 6.2(1)` over `ℚ`)**. -/
-theorem stronglyPolynomialRationalAffineVI_of_monotoneLCP
-    (h : StronglyPolynomialRationalMonotoneLCP) :
-    StronglyPolynomialRationalAffineVI := by
-  obtain ⟨pLCP, c, e, bC, bE, hp⟩ := h
+theorem compileAVIFromMonotoneLCP_rational (pLCP : Program) (c e bC bE : Nat)
+    (hp : ∀ (N : Nat), 0 < N → ∀ (M : Matrix (Fin N) (Fin N) ℚ) (q : Fin N → ℚ),
+      IsMonotoneMatrix M →
+      ∃ (k : Nat) (t : Fin (k + 1) → State ℚ),
+        Trace pLCP (start [N] (lcpInput M q)) k t ∧
+        k ≤ polyBound c e N ∧
+        (∀ i, scalarBound (polyBound bC bE (totalBits (lcpInput M q))) (t i)) ∧
+        MonotoneLCPOutput M q (t (Fin.last k))) :
+    ∃ (outBC outBE : Nat),
+      ∀ (m d : Nat), 0 < m → 0 < d →
+        ∀ (A : Matrix (Fin m) (Fin d) ℚ) (b : Fin m → ℚ)
+          (G : Matrix (Fin d) (Fin d) ℚ) (cVec : Fin d → ℚ),
+          IsMonotoneMatrix G →
+          ∃ (k : Nat) (t : Fin (k + 1) → State ℚ),
+            Trace (compileAVIFromMonotoneLCP pLCP) (start [m, d] (qpInput A b G cVec)) k t ∧
+            k ≤ polyBound (2 * (c * 3 ^ e) + 2600) (max e 4) (m + d) ∧
+            (∀ i, scalarBound (polyBound outBC outBE (totalBits (qpInput A b G cVec))) (t i)) ∧
+            AffineVIOutput A b G cVec (t (Fin.last k)) := by
   let callBC := bC * 25 ^ bE + 4
   let callBE := max (bE * 3) 1
   let outBC := 7 * (callBC + 1)
   let outBE := callBE
-  refine ⟨compileAVIFromMonotoneLCP pLCP, 2 * (c * 3 ^ e) + 2600, max e 4, outBC, outBE, ?_⟩
+  refine ⟨outBC, outBE, ?_⟩
   intro m d hm hd A b G cVec hG
   let T := totalBits (qpInput A b G cVec)
   let B_call := polyBound callBC callBE T
@@ -2914,6 +2958,13 @@ theorem stronglyPolynomialRationalAffineVI_of_monotoneLCP
     simpa only [polyBound, Nat.mul_assoc] using Nat.mul_le_mul_left 2 hk1
   exact hk_tot.trans ((Nat.add_le_add_right hk2 _).trans
     (polyBound_add_le (2 * (c * 3 ^ e)) e 2600 4 (m + d)))
+
+theorem stronglyPolynomialRationalAffineVI_of_monotoneLCP
+    (h : StronglyPolynomialRationalMonotoneLCP) :
+    StronglyPolynomialRationalAffineVI := by
+  obtain ⟨pLCP, c, e, bC, bE, hp⟩ := h
+  obtain ⟨outBC, outBE, hout⟩ := compileAVIFromMonotoneLCP_rational pLCP c e bC bE hp
+  exact ⟨compileAVIFromMonotoneLCP pLCP, 2 * (c * 3 ^ e) + 2600, max e 4, outBC, outBE, hout⟩
 
 end AVICompiler
 

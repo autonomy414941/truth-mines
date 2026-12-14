@@ -1926,12 +1926,23 @@ private theorem ratWidth_add (q r : ℚ) : ratWidth (q + r) ≤ ratWidth q + rat
 private theorem ratWidth_neg (q : ℚ) : ratWidth (-q) = ratWidth q := by
   simp [ratWidth, ratHeight]
 
+private theorem ratWidth_inv (q : ℚ) : ratWidth q⁻¹ = ratWidth q := by
+  by_cases h : q.num = 0
+  · rw [Rat.zero_of_num_zero h, inv_zero]
+  · simp [ratWidth, ratHeight, Rat.den_inv, h, Int.natAbs_mul, Int.natAbs_sign_of_ne_zero h,
+      max_comm]
+
 @[simp] theorem ratBits_zero : ratBits 0 = 3 := by decide
 
 @[simp] theorem ratBits_neg_one : ratBits (-1) = 3 := by decide
 
 @[simp] theorem ratBits_neg (q : ℚ) : ratBits (-q) = ratBits q := by
   simp [ratBits]
+
+theorem ratBits_inv_le (q : ℚ) : ratBits q⁻¹ ≤ 1 + 2 * ratBits q := by
+  have h := ratBits_le_ratWidth q⁻¹
+  rw [ratWidth_inv] at h
+  linarith [ratWidth_le_ratBits q]
 
 theorem ratBits_add_le (q r : ℚ) : ratBits (q + r) ≤ 3 + 2 * (ratBits q + ratBits r) := by
   have h := ratWidth_add q r
@@ -1945,6 +1956,26 @@ theorem ratBits_sub_le (q r : ℚ) : ratBits (q - r) ≤ 3 + 2 * (ratBits q + ra
 theorem ratBits_mul_le (q r : ℚ) : ratBits (q * r) ≤ 1 + 2 * (ratBits q + ratBits r) := by
   linarith [ratBits_le_ratWidth (q * r), ratWidth_mul q r,
     ratWidth_le_ratBits q, ratWidth_le_ratBits r]
+
+theorem ratBits_div_le (q r : ℚ) : ratBits (q / r) ≤ 3 + 2 * ratBits q + 4 * ratBits r := by
+  rw [div_eq_mul_inv]
+  linarith [ratBits_mul_le q r⁻¹, ratBits_inv_le r]
+
+theorem ratBits_partial_dot_le {ι : Type*} (t : Finset ι) (a b : ι → ℚ) :
+    ratBits (∑ i ∈ t, a i * b i) ≤ 3 + 2 * ∑ i ∈ t, (ratBits (a i) + ratBits (b i) + 1) := by
+  classical
+  have h : ratWidth (∑ i ∈ t, a i * b i) ≤
+      1 + ∑ i ∈ t, (ratBits (a i) + ratBits (b i) + 1) := by
+    induction t using Finset.induction_on with
+    | empty =>
+      have : ratWidth 0 = 1 := by decide
+      simp [this]
+    | @insert i s hi ih =>
+      rw [Finset.sum_insert hi, Finset.sum_insert hi]
+      exact (ratWidth_add _ _).trans <| by
+        linarith [ratWidth_mul (a i) (b i), ratWidth_le_ratBits (a i),
+          ratWidth_le_ratBits (b i)]
+  linarith [ratBits_le_ratWidth (∑ i ∈ t, a i * b i)]
 
 theorem member_bits_le_totalBits {q : ℚ} {tape : List ℚ} (hq : q ∈ tape) :
     ratBits q ≤ totalBits tape := by
