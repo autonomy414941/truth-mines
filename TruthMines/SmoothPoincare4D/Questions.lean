@@ -17,12 +17,13 @@ import TruthMines.SmoothPoincare4D.SatelliteOrbitsAndRayReduction
 import TruthMines.SmoothPoincare4D.AnnularChargeAndPlanarCobordisms
 import TruthMines.SmoothPoincare4D.DeformedKhovanovCubeAndReidemeister
 import TruthMines.SmoothPoincare4D.Reidemeister3AndPantsCurrents
+import TruthMines.SmoothPoincare4D.HandleSlideAndGlobalSewing
 
 /-!
 # Settled Theorems and Open Frontier Questions for the 4D Smooth Poincaré Conjecture Campaign
 
 Records the machine-checked algebraic, combinatorial, and conditional-invariant theorems of
-`TruthMines.SmoothPoincare4D` (Pillars I–XII) together with the flagship open frontier question
+`TruthMines.SmoothPoincare4D` (Pillars I–XIII) together with the flagship open frontier question
 (`SmoothPoincareConjecture4DQuestion`) bound directly to Mathlib's
 `ContinuousMap.HomotopyEquiv.NonemptyDiffeomorphSphere M 4`.
 
@@ -123,6 +124,21 @@ Scope separation between Lean-verified statements and remaining geometric bridge
   two-recipient glued cable connection `∇`-intertwining onto `Bar45HorizontalKernel k 2`, and
   concrete `9 × 9` `SL₂(ℤ)` non-vanishing adjoint Gram exclusion of unipotent compression belts
   (`Reidemeister3AndPantsCurrents.lean`).
+* `HandleSlideTwoHandleConeAndGlobalSewingAudit` (settled, Pillar XIII): division-free 3-term &
+  4-term cobordism chain-homotopy functoriality (`ChainHomotopy3.H0Map_eq`,
+  `mappingCone_chainHomotopyEquiv_of_homotopic`, `mappingCone_chainHomotopyEquiv_of_targetEquiv`,
+  `mappingCone_chainHomotopyEquiv_of_sourceEquiv`) and deformed `(h, t)` 4D 2-handle band-slide /
+  framing-curl mapping-cone chain-homotopy equivalences (`handleSlide_twoHandleCone_chainHomotopyEquiv`,
+  inducing `H⁰..H³` `R`-linear isomorphisms over every commutative ring `R`), seam sign-sector
+  equivalence `F' ≃ₗ[F'] F₁^χ` (`X-close.tex` §11.1 `sew:signs`, paired with char-`2` nilpotent
+  collapse), normalized sewing bar length-`0` `H⁰` injection (`X-close.tex` §11.2 `sew:inj`),
+  characteristic-zero derivation transcendence & parallel cap-torus linear independence
+  (`D t ≠ 0 ⟹ Transcendental k t` & `LinearIndependent k c`, `X-close.tex` §11.2 `X:detection`,
+  paired with char-`2` inseparable failure), all-plus sector filtered horizontal isolation &
+  multi-recipient joint tangent-tuple vs. summed scalar translation audit (`X-close.tex` §§12.2–12.3
+  `sew:finish`, `sew:product`), and DVR good-reduction integral sign-profile mod-`π` linear
+  independence vs. bad-reduction nilpotent collapse (`X-close.tex` §13 `cor:modular-integral`,
+  `HandleSlideAndGlobalSewing.lean`).
 * `SmoothPoincareConjecture4DQuestion` (open): the 4-dimensional smooth Poincaré conjecture
   `∀ (M : Type) [TopologicalSpace M] [T2Space M], NonemptyDiffeomorphSphere M 4`.
 -/
@@ -696,6 +712,166 @@ theorem reidemeister3PantsCurrentsAndChargeCableGramAudit_proved :
     concreteNineSL2Words_gram_det_ne_zero_and_excludes_belt.{0}.2.1,
     fun _ _ _ h2 h3 =>
       (concreteNineSL2Words_gram_det_ne_zero_and_excludes_belt.2.2 h2 h3).2.2⟩⟩
+
+/-- **Division-Free Deformed `(h, t)` 4D 2-Handle Slide Mapping-Cone Chain-Homotopy Invariance,
+Normalized Sewing Bar `H⁰` Injection, Characteristic-Zero Derivation Torus Detection,
+Multi-Recipient Joint Tangent vs. Summed Translation Audit, and DVR Good-Reduction Integral
+Sign-Profile Descent**
+(`HandleSlideAndGlobalSewing.lean`, `X-planar.tex` §5.2 & `X-close.tex` §§11–13). -/
+@[open_question, search_keys "handle slide mapping cone"
+  "global sewing bar injection" "torus detection derivation transcendence"
+  "multi-recipient joint translation" "good reduction integral sign profile"]
+def HandleSlideTwoHandleConeAndGlobalSewingAudit : Prop :=
+  (∀ (R : Type) [CommRing R] (A B : ChainComplex3.{0, 0, 0, 0} R) (φ ψ : ChainMap3 A B),
+    ChainHomotopy3 φ ψ →
+      φ.H0Map = ψ.H0Map ∧
+        Nonempty (ChainHomotopyEquiv4 (mappingConeComplex4 φ) (mappingConeComplex4 ψ))) ∧
+  (∀ (R : Type) [CommRing R] (h t : R),
+    Nonempty (ChainHomotopyEquiv4
+      (mappingConeComplex4 (slidBandMergeChainMap h t))
+      (mappingConeComplex4 (directBandMergeChainMap h t))) ∧
+    Nonempty (ChainHomotopyEquiv4
+      (mappingConeComplex4 (directBandSplitChainMap h t))
+      (mappingConeComplex4 (slidPostBandSplitChainMap h t))) ∧
+    Nonempty (ChainHomotopyEquiv4
+      (mappingConeComplex4 (curledFramingBandSplitChainMap h t))
+      (mappingConeComplex4 (directBandSplitChainMap h t))) ∧
+    Nonempty (((mappingConeComplex4 (slidBandMergeChainMap h t)).H0 ≃ₗ[R]
+        (mappingConeComplex4 (directBandMergeChainMap h t)).H0) ×
+      ((mappingConeComplex4 (slidBandMergeChainMap h t)).H1 ≃ₗ[R]
+        (mappingConeComplex4 (directBandMergeChainMap h t)).H1) ×
+      ((mappingConeComplex4 (slidBandMergeChainMap h t)).H2 ≃ₗ[R]
+        (mappingConeComplex4 (directBandMergeChainMap h t)).H2) ×
+      ((mappingConeComplex4 (slidBandMergeChainMap h t)).H3 ≃ₗ[R]
+        (mappingConeComplex4 (directBandMergeChainMap h t)).H3))) ∧
+  ((∀ (F' : Type) [CommRing F'] (half : F'), (2 : F') * half = 1 →
+      ∀ (c : F'ˣ) (χ : Bool), Nonempty (F' ≃ₗ[F'] seamSectorSubmodule half c χ)) ∧
+    (∀ e : QuadExt (ZMod 2) 0 1, e * e = e → e = 0 ∨ e = 1)) ∧
+  (∀ (N : ℕ) (H0 H_neg1 : ℕ → Type)
+    [∀ n, AddCommGroup (H0 n)] [∀ n, AddCommGroup (H_neg1 n)]
+    (step : ∀ n : ℕ, H0 n →+ H0 (n + 1))
+    (conn : ∀ n : ℕ, H_neg1 n →+ H0 n),
+    (∀ n : ℕ, n < N → ∀ x : H0 n, step n x = 0 → ∃ y : H_neg1 n, conn n y = x) →
+    (∀ n : ℕ, n < N → ∀ y : H_neg1 n, conn n y = 0) →
+    ∃ total : H0 0 →+ H0 N, Function.Injective total) ∧
+  (∀ (k A : Type) [Field k] [CharZero k] [CommRing A] [IsDomain A] [Algebra k A]
+    (D : A →ₗ[k] A),
+    (∀ x y : A, D (x * y) = D x * y + x * D y) →
+    ∀ t : A, D t ≠ 0 →
+      (∀ P : Polynomial k, Polynomial.aeval t P = 0 → P = 0) ∧
+        LinearIndependent k (fun j : ℕ => t ^ j) ∧
+        (∀ (HV HW : Type) [AddCommGroup HV] [Module k HV] [AddCommGroup HW] [Module k HW]
+          (α : HV →ₗ[k] HW) (ι : A →ₗ[k] HW),
+          Function.Injective ι →
+          ∀ (c : ℕ → HV), (∀ j : ℕ, α (c j) = ι (t ^ j)) →
+            LinearIndependent k c)) ∧
+  (∀ (k : Type) [CommRing k] (m : ℕ)
+    (W ΩW : (Fin m → Bool) → Type)
+    [∀ χ, AddCommGroup (W χ)] [∀ χ, Module k (W χ)]
+    [∀ χ, AddCommGroup (ΩW χ)] [∀ χ, Module k (ΩW χ)]
+    (dW : ∀ χ : Fin m → Bool, W χ →ₗ[k] ΩW χ)
+    (F : ∀ χ : Fin m → Bool, ℕ → Submodule k (W χ)),
+    (∀ (χ : Fin m → Bool) (x : W χ), ∃ n : ℕ, x ∈ F χ n) →
+    (∀ (χ : Fin m → Bool) (n : ℕ) (x : W χ),
+      x ∈ F χ (n + 1) → dW χ x = 0 → x ∈ F χ n) →
+    (∀ χ : Fin m → Bool, χ ≠ allPlusSector m →
+      ∀ x : W χ, x ∈ F χ 0 → dW χ x = 0 → x = 0) →
+    Nonempty (LinearMap.ker (sectorDirectSumDifferential dW) ≃ₗ[k]
+      LinearMap.ker ((dW (allPlusSector m)).domRestrict (F (allPlusSector m) 0)))) ∧
+  (∀ (k : Type) [Field k] [CharZero k],
+    let P_diff : MvPolynomial (Fin 2) k := MvPolynomial.X 0 - MvPolynomial.X 1
+    MvPolynomial.pderiv 0 P_diff + MvPolynomial.pderiv 1 P_diff = 0 ∧
+      (¬ ∃ c : k, MvPolynomial.C c = P_diff)) ∧
+  ((∀ (V k : Type) [CommRing V] [CommRing k] [Nontrivial k]
+      (half : V), (2 : V) * half = 1 → ∀ (x X : Vˣ) (res : V →+* k),
+        let u := x * X
+        let π_res := quadExtZeroMapRingHom res ((↑u : V) ^ 2)
+        let ePlus := seamSectorIdempotent half u true
+        let eMinus := seamSectorIdempotent half u false
+        π_res ePlus ≠ π_res eMinus ∧
+          (∀ c₁ c₂ : k, c₁ • π_res ePlus + c₂ • π_res eMinus = 0 → c₁ = 0 ∧ c₂ = 0)) ∧
+    (∀ (V k : Type) [CommRing V] [CommRing k] [IsDomain k],
+      (2 : k) ≠ 0 → ∀ (res : V →+* k) (x : V), res x = 0 →
+        ∀ w : QuadExt k 0 0, w * w = 1 ↔ w = 1 ∨ w = -1)) ∧
+  ((let t1 : Fin 11 → ℚˣ := fun _ => 1
+    let bFlip0 : Fin 8 → ℚ := fun i => if i = 0 then -1 else 1
+    (∀ i : Fin 8, bFlip0 i ^ 2 = ∏ ℓ ∈ incidentSlots i, (↑(t1 ℓ) : ℚ)) ∧
+      seamSignInvolution bFlip0 t1 = -1) ∧
+    (∀ (A : Type) [CommRing A] (m : ℕ)
+      (b : Fin m → Fin 8 → A) (t : Fin m → Fin 11 → Aˣ),
+      (∀ (r : Fin m) (i : Fin 8), (b r i) ^ 2 = ∏ ℓ ∈ incidentSlots i, (↑(t r ℓ) : A)) →
+      (∀ r : Fin m, (∏ i : Fin 8, b r i) = (∏ ℓ : Fin 11, (↑(t r ℓ) : A))) →
+      ∀ (ε : Fin m → Bool) (r : Fin m),
+        seamSignInvolution (cablePairSeamLift (b r) (ε r)) (t r) = 1)) ∧
+  (let dM := pantsCurrentTranslation
+   let Y := pantsCurrentOp
+   let MG0 := pantsG0Invariants
+   let dI : MG0 →+ MG0 :=
+     { toFun := fun w => ⟨dM w.1, by
+         change (fun h => Polynomial.X * w.1.2 h) = 0
+         rw [w.2]; funext _; exact mul_zero _⟩
+       map_zero' := Subtype.ext (map_zero dM)
+       map_add' := fun x y => Subtype.ext (map_add dM x.1 y.1) }
+   let dC : (Sl2Gen → PantsCurrentModule) →+ (Sl2Gen → PantsCurrentModule) :=
+     { toFun := fun f g => dM (f g)
+       map_zero' := by funext _; exact map_zero dM
+       map_add' := fun x y => by funext g; exact map_add dM (x g) (y g) }
+   let K : MG0 →+ (Sl2Gen → PantsCurrentModule) :=
+     { toFun := fun w g => Y 1 g w.1
+       map_zero' := by funext g; exact map_zero (Y 1 g)
+       map_add' := fun x y => by funext g; exact map_add (Y 1 g) x.1 y.1 }
+   ∃ hcomm : dC.comp K = K.comp dI,
+     Function.Injective dM ∧
+       Function.Injective K ∧
+       (∀ w : MG0, K w ∈ dC.range → w ∈ dI.range) ∧
+       Nontrivial ((Sl2Gen → PantsCurrentModule) ⧸ K.range) ∧
+       Function.Injective (leadingDerivGradedCokernel dI dC K K hcomm)) ∧
+  (∀ (R K₀ : Type) [CommRing R] [IsDomain R] [CommRing K₀] [IsDomain K₀],
+    (2 : R) ≠ 0 → (2 : K₀) ≠ 0 → (3 : K₀) ≠ 0 →
+    ∀ (A B : Matrix (Fin 2) (Fin 2) R) (hA : A.det = 1) (hB : B.det = 1)
+      (ev : R →+* K₀),
+      A.map ev = !![1, 1; 0, 1] →
+      B.map ev = !![1, 0; 1, 1] →
+      let GR : Fin 9 → Matrix (Fin 2) (Fin 2) R :=
+        fun a => (sl2PairRep hA hB (concreteNineFreeWords a)).val
+      (Matrix.of (fun a b : Fin 9 => ((GR a * GR b).trace) ^ 2 - 1)).det ≠ 0 ∧
+        ¬ (∀ a : Fin 9,
+            ((GR a * unipotentBeltMatrix R).trace) ^ 2 = ((GR a).trace) ^ 2 ∧
+              ((GR a * mat2Adj (unipotentBeltMatrix R)).trace) ^ 2 = ((GR a).trace) ^ 2))
+
+theorem handleSlideTwoHandleConeAndGlobalSewingAudit_proved :
+    HandleSlideTwoHandleConeAndGlobalSewingAudit :=
+  ⟨fun _ _ _ _ _ _ H => ⟨H.H0Map_eq, ⟨mappingCone_chainHomotopyEquiv_of_homotopic H⟩⟩,
+   fun _ _ h t =>
+     let E := handleSlide_twoHandleCone_chainHomotopyEquiv h t
+     ⟨⟨E.1⟩, ⟨E.2.1⟩, ⟨E.2.2⟩, ⟨handleSlide_twoHandleCone_cohomologyLinearEquivs h t⟩⟩,
+   ⟨fun _ _ _ h2 c χ => ⟨seamSectorLinearEquiv h2 c χ⟩,
+    seamSector_splitting_fails_in_char_two.2.2.2⟩,
+   fun N H0 H_neg1 _ _ step conn hex hvan =>
+     let ⟨tot, hinj, _⟩ :=
+       skeletal_bar_H0_injective_of_layer_H_neg_one_zero N H0 H_neg1 step conn hex hvan
+     ⟨tot, hinj⟩,
+   fun _ _ _ _ _ _ _ D hLeib _ hDt =>
+     let h := transcendental_and_torus_detection_of_derivation_ne_zero D hLeib hDt
+     ⟨h.1, h.2.1, fun _ _ _ _ _ _ α ι hι c hc => h.2.2 α ι hι c hc⟩,
+   fun _ _ _ _ _ _ _ _ _ dW F hexh hpos hoff =>
+     ⟨allPlus_sector_filtered_horizontal_equiv dW F hexh hpos hoff⟩,
+   fun k _ _ =>
+     let h := joint_independent_pderiv_vs_summed_translation_audit.{0, 0}.2 k
+     ⟨h.1, h.2.1⟩,
+   ⟨fun _ _ _ _ _ _ h2 x X res =>
+      let hg := good_reduction_integral_sign_profiles_and_mod_pi_independence h2 x X res
+      ⟨hg.2.2.2.2.2.2.2.1, hg.2.2.2.2.2.2.2.2⟩,
+    fun _ _ _ _ _ h2 res _ hx0 =>
+      (bad_reduction_leg_vanishing_mod_pi_nilpotent_collapse h2 res hx0 1).2.2.2⟩,
+   ⟨⟨seam_single_flip_vs_cable_pair_allPlus_invariance.{0}.1.1,
+     seam_single_flip_vs_cable_pair_allPlus_invariance.{0}.1.2.1⟩,
+    fun _ _ _ b t hb hcal ε r =>
+      (seam_single_flip_vs_cable_pair_allPlus_invariance.2 b t hb hcal ε r).2.2⟩,
+   concrete_pants_current_extension_discharges_hdiv_and_cokernel_injective,
+   fun _ _ _ _ _ _ h2R h2K h3K _ _ hA hB ev hevA hevB =>
+     (sl2PairRep_concreteNineFreeWords_specialization_excludes_belt.2
+       h2R h2K h3K hA hB ev hevA hevB).2⟩
 
 /-- **The 4-Dimensional Smooth Poincaré Conjecture (SPC4)**:
 every Hausdorff topological 4-manifold `M` equipped with a `C^∞` smooth structure that is homotopy
