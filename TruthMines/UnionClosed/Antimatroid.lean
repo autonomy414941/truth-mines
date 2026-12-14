@@ -20,6 +20,12 @@ and proves:
    `|∂(↑J)| = ∑ X ∈ ↑J, |removableElems 𝒜 X.val ∩ J.val|`,
    bridging `two_mul_card_upperFilter_le_of_le_boundaryCovers` directly to combinatorial removable-set
    counting on join-distributive lattices and anchoring `certificates/frankl-union-closed`.
+5. **Element-Avoidance Sub-Antimatroid Induction & Coatom Surplus Decomposition**:
+   For any `t : α`, `antimatroidAvoid 𝒜 t = {X ∈ 𝒜 : t ∉ X}` is a sub-antimatroid preserving
+   `removableElems` and `SupIrred`, every minimal `t`-containing set in `𝒜` is join-irreducible with
+   root `t`, and lifting `J₀` from `antimatroidAvoid 𝒜 t` to `J` in `𝒜` decomposes the boundary
+   surplus exactly into the `t`-avoiding base surplus plus
+   `∑ X ∈ ↑J with t ∈ X, (|Rem_𝒜(X) ∩ J| - 1)`.
 -/
 
 set_option autoImplicit false
@@ -433,5 +439,222 @@ theorem two_mul_card_upperFilter_antimatroid_le_of_sum_removable [IsAntimatroid 
   rwa [card_antimatroidLattice] at hle
 
 end LatticeStructure
+
+/-! ### Element-Avoidance Sub-Antimatroid Induction and Exact Surplus Decomposition -/
+
+section ElementAvoidanceInduction
+
+variable {α : Type*} {𝒜 : Finset (Finset α)}
+
+/-- The `t`-avoiding trace `𝒜 \ t = {X ∈ 𝒜 : t ∉ X}` of a finite antimatroid `𝒜`. -/
+noncomputable def antimatroidAvoid (𝒜 : Finset (Finset α)) (t : α) : Finset (Finset α) :=
+  𝒜.filter (fun X => t ∉ X)
+
+@[simp]
+lemma mem_antimatroidAvoid {t : α} {X : Finset α} :
+    X ∈ antimatroidAvoid 𝒜 t ↔ X ∈ 𝒜 ∧ t ∉ X :=
+  Finset.mem_filter
+
+/-- For every element `t`, `antimatroidAvoid 𝒜 t` is unconditionally an antimatroid. -/
+instance instIsAntimatroidAvoid [h𝒜 : IsAntimatroid 𝒜] (t : α) :
+    IsAntimatroid (antimatroidAvoid 𝒜 t) where
+  empty_mem := Finset.mem_filter.mpr ⟨h𝒜.empty_mem, by simp⟩
+  union_mem := by
+    intro X Y hX hY
+    rcases Finset.mem_filter.mp hX with ⟨hX𝒜, htX⟩
+    rcases Finset.mem_filter.mp hY with ⟨hY𝒜, htY⟩
+    refine Finset.mem_filter.mpr ⟨h𝒜.union_mem hX𝒜 hY𝒜, ?_⟩
+    simp [htX, htY]
+  accessible := by
+    intro X hX hXne
+    rcases Finset.mem_filter.mp hX with ⟨hX𝒜, htX⟩
+    rcases h𝒜.accessible hX𝒜 hXne with ⟨e, heX, herase⟩
+    refine ⟨e, heX, Finset.mem_filter.mpr ⟨herase, ?_⟩⟩
+    intro ht_er
+    exact htX (Finset.mem_of_mem_erase ht_er)
+
+/-- Removable elements of any `t`-avoiding set `X` are identical in `antimatroidAvoid 𝒜 t` and `𝒜`. -/
+lemma removableElems_antimatroidAvoid {t : α} {X : Finset α} (ht : t ∉ X) :
+    removableElems (antimatroidAvoid 𝒜 t) X = removableElems 𝒜 X := by
+  ext e
+  simp only [removableElems, Finset.mem_filter, mem_antimatroidAvoid]
+  constructor
+  · rintro ⟨heX, herase, _⟩
+    exact ⟨heX, herase⟩
+  · rintro ⟨heX, herase⟩
+    refine ⟨heX, herase, ?_⟩
+    intro ht_er
+    exact ht (Finset.mem_of_mem_erase ht_er)
+
+/-- Canonical inclusion lift of a feasible set from `antimatroidAvoid 𝒜 t` to `𝒜`. -/
+def liftAvoid {t : α} (X : AntimatroidLattice (antimatroidAvoid 𝒜 t)) :
+    AntimatroidLattice 𝒜 :=
+  ⟨X.val, (Finset.mem_filter.mp X.property).1⟩
+
+lemma not_mem_of_avoid {t : α} (X : AntimatroidLattice (antimatroidAvoid 𝒜 t)) :
+    t ∉ X.val :=
+  (Finset.mem_filter.mp X.property).2
+
+/-- A `t`-avoiding feasible set is join-irreducible in `antimatroidAvoid 𝒜 t` iff its lift is
+join-irreducible in `𝒜`. -/
+theorem supIrred_antimatroidAvoid_iff [IsAntimatroid 𝒜] (t : α)
+    (J₀ : AntimatroidLattice (antimatroidAvoid 𝒜 t)) :
+    SupIrred J₀ ↔ SupIrred (liftAvoid J₀) := by
+  rw [antimatroid_supIrred_iff, antimatroid_supIrred_iff]
+  change (removableElems (antimatroidAvoid 𝒜 t) J₀.val).card = 1 ↔
+    (removableElems 𝒜 J₀.val).card = 1
+  rw [removableElems_antimatroidAvoid (not_mem_of_avoid J₀)]
+
+/-- Every minimal `t`-containing feasible set in `𝒜` has unique removable element `t` and is
+therefore join-irreducible in `AntimatroidLattice 𝒜`. -/
+theorem supIrred_of_minimal_containing [h𝒜 : IsAntimatroid 𝒜] {t : α} {M : Finset α}
+    (hM : M ∈ 𝒜) (htM : t ∈ M) (hmin : ∀ Y ∈ 𝒜, Y ⊂ M → t ∉ Y) :
+    removableElems 𝒜 M = {t} ∧ SupIrred (⟨M, hM⟩ : AntimatroidLattice 𝒜) := by
+  rcases h𝒜.accessible hM ⟨t, htM⟩ with ⟨e, heM, herase⟩
+  have hsub : M.erase e ⊂ M := Finset.erase_ssubset heM
+  have ht_not_er : t ∉ M.erase e := hmin (M.erase e) herase hsub
+  have het : e = t := by
+    by_contra hne
+    exact ht_not_er (Finset.mem_erase.mpr ⟨Ne.symm hne, htM⟩)
+  subst het
+  have hrem_eq : removableElems 𝒜 M = {e} := by
+    ext u
+    simp only [removableElems, Finset.mem_filter, Finset.mem_singleton]
+    constructor
+    · rintro ⟨huM, huerase⟩
+      have husub : M.erase u ⊂ M := Finset.erase_ssubset huM
+      have he_not : e ∉ M.erase u := hmin (M.erase u) huerase husub
+      by_contra hne
+      exact he_not (Finset.mem_erase.mpr ⟨Ne.symm hne, htM⟩)
+    · rintro rfl
+      exact ⟨htM, herase⟩
+  refine ⟨hrem_eq, ?_⟩
+  rw [antimatroid_supIrred_iff]
+  change (removableElems 𝒜 M).card = 1
+  rw [hrem_eq, Finset.card_singleton]
+
+/-- Upper-filter decomposition when lifting `J₀` from `antimatroidAvoid 𝒜 t` to `𝒜`. -/
+theorem card_upperFilter_liftAvoid_eq [IsAntimatroid 𝒜] {t : α}
+    (J₀ : AntimatroidLattice (antimatroidAvoid 𝒜 t)) :
+    (upperFilter (liftAvoid J₀)).card =
+      (upperFilter J₀).card +
+        ((upperFilter (liftAvoid J₀)).filter (fun X => t ∈ X.val)).card := by
+  have hsplit :=
+    Finset.card_filter_add_card_filter_not (s := upperFilter (liftAvoid J₀))
+      (p := fun X : AntimatroidLattice 𝒜 => t ∉ X.val)
+  have h0_eq :
+      ((upperFilter (liftAvoid J₀)).filter (fun X => t ∉ X.val)).card =
+        (upperFilter J₀).card := by
+    symm
+    let f : AntimatroidLattice (antimatroidAvoid 𝒜 t) → AntimatroidLattice 𝒜 := liftAvoid
+    have hf_inj : Function.Injective f := by
+      intro A B heq
+      apply AntimatroidLattice.ext
+      simpa [f, liftAvoid] using congrArg (fun Z : AntimatroidLattice 𝒜 => Z.val) heq
+    have hf_img :
+        (upperFilter J₀).image f =
+          (upperFilter (liftAvoid J₀)).filter (fun X => t ∉ X.val) := by
+      ext X
+      simp only [f, liftAvoid, Finset.mem_image, mem_upperFilter, Finset.mem_filter,
+        antimatroid_le_iff]
+      constructor
+      · rintro ⟨Y, hJ₀Y, rfl⟩
+        exact ⟨hJ₀Y, not_mem_of_avoid Y⟩
+      · rintro ⟨hJ₀X, htX⟩
+        exact ⟨⟨X.val, Finset.mem_filter.mpr ⟨X.property, htX⟩⟩, hJ₀X, rfl⟩
+    rw [← hf_img, Finset.card_image_of_injective _ hf_inj]
+  have h1_eq :
+      (upperFilter (liftAvoid J₀)).filter (fun X => ¬ t ∉ X.val) =
+        (upperFilter (liftAvoid J₀)).filter (fun X => t ∈ X.val) := by
+    ext X
+    simp
+  rw [← hsplit, h0_eq, h1_eq]
+
+/-- **Exact Coatom / Element-Avoidance Boundary-Cover Decomposition**:
+Lifting `J₀` from `antimatroidAvoid 𝒜 t` to `J = liftAvoid J₀` in `𝒜` splits `|∂_𝒜(↑J)|` into
+`|∂_{𝒜 \ t}(↑J₀)|` plus the removable-intersection sum over `t`-containing sets above `J`. -/
+theorem card_boundaryCovers_liftAvoid_eq [IsAntimatroid 𝒜] {t : α}
+    (J₀ : AntimatroidLattice (antimatroidAvoid 𝒜 t)) :
+    (boundaryCovers (liftAvoid J₀)).card =
+      (boundaryCovers J₀).card +
+        ∑ X ∈ (upperFilter (liftAvoid J₀)).filter (fun X => t ∈ X.val),
+          (removableElems 𝒜 X.val ∩ J₀.val).card := by
+  rw [card_boundaryCovers_antimatroid_eq_sum (liftAvoid J₀),
+    card_boundaryCovers_antimatroid_eq_sum J₀]
+  have hsplit :=
+    (Finset.sum_filter_add_sum_filter_not (s := upperFilter (liftAvoid J₀))
+      (p := fun X : AntimatroidLattice 𝒜 => t ∉ X.val)
+      (f := fun X : AntimatroidLattice 𝒜 => (removableElems 𝒜 X.val ∩ J₀.val).card)).symm
+  change ∑ X ∈ upperFilter (liftAvoid J₀), (removableElems 𝒜 X.val ∩ J₀.val).card = _
+  rw [hsplit]
+  congr 1
+  · symm
+    let f : AntimatroidLattice (antimatroidAvoid 𝒜 t) → AntimatroidLattice 𝒜 := liftAvoid
+    have hf_inj : Function.Injective f := by
+      intro A B heq
+      apply AntimatroidLattice.ext
+      simpa [f, liftAvoid] using congrArg (fun Z : AntimatroidLattice 𝒜 => Z.val) heq
+    have hf_img :
+        (upperFilter J₀).image f =
+          (upperFilter (liftAvoid J₀)).filter (fun X => t ∉ X.val) := by
+      ext X
+      simp only [f, liftAvoid, Finset.mem_image, mem_upperFilter, Finset.mem_filter,
+        antimatroid_le_iff]
+      constructor
+      · rintro ⟨Y, hJ₀Y, rfl⟩
+        exact ⟨hJ₀Y, not_mem_of_avoid Y⟩
+      · rintro ⟨hJ₀X, htX⟩
+        exact ⟨⟨X.val, Finset.mem_filter.mpr ⟨X.property, htX⟩⟩, hJ₀X, rfl⟩
+    rw [← hf_img, Finset.sum_image (fun A _ B _ h => hf_inj h)]
+    refine Finset.sum_congr rfl ?_
+    intro Y _
+    dsimp [f, liftAvoid]
+    rw [removableElems_antimatroidAvoid (not_mem_of_avoid Y)]
+  · refine Finset.sum_congr ?_ (fun _ _ => rfl)
+    ext X
+    simp
+
+/-- **Exact Coatom Surplus Decomposition Identity**:
+For any `J₀` in `antimatroidAvoid 𝒜 t`, the net boundary surplus `|∂(↑J)| - |↑J|` in `𝒜` equals
+the base surplus `|∂(↑J₀)| - |↑J₀|` in `antimatroidAvoid 𝒜 t` plus
+`∑_{X ∈ ↑J, t ∈ X} (|Rem_𝒜(X) ∩ J₀| - 1)`. -/
+theorem boundarySurplus_liftAvoid_eq [IsAntimatroid 𝒜] {t : α}
+    (J₀ : AntimatroidLattice (antimatroidAvoid 𝒜 t)) :
+    ((boundaryCovers (liftAvoid J₀)).card : ℤ) - ((upperFilter (liftAvoid J₀)).card : ℤ) =
+      (((boundaryCovers J₀).card : ℤ) - ((upperFilter J₀).card : ℤ)) +
+        ∑ X ∈ (upperFilter (liftAvoid J₀)).filter (fun X => t ∈ X.val),
+          (((removableElems 𝒜 X.val ∩ J₀.val).card : ℤ) - 1) := by
+  rw [card_boundaryCovers_liftAvoid_eq J₀, card_upperFilter_liftAvoid_eq J₀]
+  have hsum_int :
+      ∀ s : Finset (AntimatroidLattice 𝒜),
+        ∑ X ∈ s, (((removableElems 𝒜 X.val ∩ J₀.val).card : ℤ) - 1) =
+          ((∑ X ∈ s, (removableElems 𝒜 X.val ∩ J₀.val).card : ℕ) : ℤ) - (s.card : ℤ) := by
+    intro s
+    induction s using Finset.induction_on with
+    | empty => simp
+    | @insert a s hnot ih =>
+      rw [Finset.sum_insert hnot, Finset.sum_insert hnot, Finset.card_insert_of_notMem hnot, ih]
+      omega
+  rw [hsum_int]
+  omega
+
+/-- Inductive half-size transfer along `t`-deletion: if `J₀` satisfies the boundary-cover
+criterion in `antimatroidAvoid 𝒜 t` and the `t`-containing fiber above `liftAvoid J₀` has
+nonnegative net removable surplus, then `2 * |↑(liftAvoid J₀)| ≤ |𝒜|`. -/
+theorem two_mul_card_upperFilter_liftAvoid_le [IsAntimatroid 𝒜] {t : α}
+    (J₀ : AntimatroidLattice (antimatroidAvoid 𝒜 t))
+    (hbase : (upperFilter J₀).card ≤ (boundaryCovers J₀).card)
+    (hfiber :
+      ((upperFilter (liftAvoid J₀)).filter (fun X => t ∈ X.val)).card ≤
+        ∑ X ∈ (upperFilter (liftAvoid J₀)).filter (fun X => t ∈ X.val),
+          (removableElems 𝒜 X.val ∩ J₀.val).card) :
+    2 * (upperFilter (liftAvoid J₀)).card ≤ 𝒜.card := by
+  have hbd : (upperFilter (liftAvoid J₀)).card ≤ (boundaryCovers (liftAvoid J₀)).card := by
+    rw [card_upperFilter_liftAvoid_eq J₀, card_boundaryCovers_liftAvoid_eq J₀]
+    omega
+  have hle := two_mul_card_upperFilter_le_of_le_boundaryCovers hbd
+  rwa [card_antimatroidLattice] at hle
+
+end ElementAvoidanceInduction
 
 end TruthMines.UnionClosed

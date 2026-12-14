@@ -3,29 +3,39 @@ import Mathlib.Order.Atoms
 import TruthMines.UnionClosed.BoundaryCover
 
 /-!
-# Upper Semimodular Predecessor-Obstruction and Exact `1/2` Theorems
+# Universal Maximal-Avoider Obstruction and Exact `1/2` Theorems on Upper Semimodular Lattices
 
 Whether every finite upper semimodular lattice `L` with `2 ≤ |L|` satisfies the lattice-theoretic
 formulation of Frankl's union-closed sets conjecture (`∃ j ∈ J(L), 2 * |↑j| ≤ |L|`) is a
-long-standing open problem (Reinhold 2000; Czédli–Schmidt 2008; Bruhn–Schaudt 2015;
-Joshi–Waphare 2019, who established the case `|J(L) \ A(L)| ≤ 3`).
+long-standing open problem (Poonen 1992; Reinhold 2000; Czédli–Schmidt 2008; Bruhn–Schaudt 2015;
+Joshi–Waphare 2019).
 
-This module establishes the **Upper Semimodular Predecessor-Obstruction Theorem**:
-in any finite upper semimodular lattice `L` (`∀ a b, a ⊓ b ⋖ a → b ⋖ a ⊔ b`), for every
-join-irreducible `j ∈ J(L)` with unique lower cover `j_* = lowerPred j ⋖ j` and every `x ≥ j`,
-either `x` covers an element `y ⋖ x` avoiding `j` (`¬ j ≤ y`), or a maximal `j`-avoiding element
-`y ∈ [j_*, x]` satisfies `y ⋖ y ⊔ j < x` and forces the existence of a **non-atom** join-irreducible
-obstruction `q ∈ J(L) \ A(L)` with `q ≤ x`, `¬ q ≤ y ⊔ j`, and `¬ q_* ≤ y` (in particular
-`¬ q_* ≤ j_*`).
+Classical arguments based on Joshi–Waphare's global predecessor join
+`1' = ⋁ {q_* : q ∈ J(L)}` (Joshi–Waphare 2019, Lemma 2.2, used to settle `|J(L) \ A(L)| ≤ 3`)
+fail whenever `1' = ⊤`, which already occurs in non-planar upper semimodular (and antimatroid)
+lattices of breadth `≥ 3` with only two maximal non-atom join-irreducibles (`|J(L) \ A(L)| ≥ 4`;
+see `CrossGate-19` in `certificates/frankl-union-closed`).
 
-As immediate unconditional consequences:
-1. Every predecessor-dominated join-irreducible `j ∈ J(L)` (`∀ q ∈ J(L) \ A(L), q ≤ j ∨ q_* ≤ j_*`)
-   belongs to the Abe–Nakano–Reinhold set `D(L)` and satisfies `2 * |↑j| ≤ |L|`.
-2. Every finite geometric (atomistic upper semimodular) lattice satisfies `2 * |↑j| ≤ |L|` for
-   *every* join-irreducible `j ∈ J(L)` (Poonen 1992; Reinhold 2000).
-3. Every finite upper semimodular lattice `L` (`2 ≤ |L|`) whose non-atom join-irreducibles
-   `J(L) \ A(L)` form a chain (of arbitrary finite length, unboundedly beyond Joshi–Waphare's
-   `|J(L) \ A(L)| ≤ 3` threshold) satisfies Frankl's exact `1/2` conjecture.
+This module establishes:
+1. **Universal Maximal-Avoider Obstruction Theorem (`obstruction_of_maximal_avoider`)**:
+   In any finite upper semimodular lattice `L`, for *any* `j, x : L` with `j ≤ x` such that `x`
+   has no `j`-avoiding lower cover (`∀ w ⋖ x, j ≤ w`) and *any* maximal element `y` of
+   `{z ≤ x : ¬ j ≤ z}`, one has `y ⋖ y ⊔ j < x` and there exists a **non-atom** join-irreducible
+   obstruction `q ∈ J(L) \ A(L)` satisfying `q ≤ x`, `¬ q ≤ y ⊔ j`, `lowerPred q ≤ y ⊔ j`,
+   `¬ lowerPred q ≤ y`, and `y ⊔ lowerPred q = y ⊔ j`.
+2. **Localized Predecessor-Join Criterion (`exists_covBy_not_le_or_le_sup_lowerPred`)**:
+   Either `x` covers a `j`-avoiding element `y ⋖ x`, or
+   `j ≤ ⋁ {lowerPred q : q ∈ J(L) \ A(L), q ≤ x, ¬ q ≤ j}`,
+   strictly sharpening Joshi–Waphare's global `1'` bound by excluding all `q ≤ j` (including `j`
+   itself) and restricting to `q ≤ x`.
+3. **Exact `1/2` Resolution for Upper Semimodular Lattices with At Most Two Maximal Non-Atom
+   Join-Irreducibles (`exists_supIrred_two_mul_card_upperFilter_le_of_card_maxNonAtoms_le_two`)**
+   and its **Width-`≤ 2` / Two-Chain Non-Atom Corollaries**:
+   Whenever `|\max(J(L) \ A(L))| ≤ 2` (in particular whenever `J(L) \ A(L)` has Dilworth width
+   `≤ 2`, i.e., contains no 3-element antichain or is covered by two chains, with `|J(L) \ A(L)|`,
+   interior poset width, and lattice breadth completely unbounded), *every* maximal element of
+   `J(L) \ A(L)` belongs to `D(L)` and satisfies `2 * |↑m| ≤ |L|`. This threshold is sharp at
+   `|\max(J(L) \ A(L))| = 3` (`Blowup-28`, where a maximal non-atom has `|↑m| / |L| = 17/28 > 1/2`).
 -/
 
 set_option autoImplicit false
@@ -140,147 +150,232 @@ lemma lowerPred_eq_bot_iff_isAtom {j : L} (hj : SupIrred j) :
     exact hatom.2 (lowerPred j) (lowerPred_lt hj)
 
 end UniqueLowerCover
-
 section PredecessorObstruction
 
 variable {L : Type*} [Lattice L] [OrderBot L] [Fintype L]
 
-/-- **Upper Semimodular Predecessor-Obstruction Theorem**:
-In a finite upper semimodular lattice `L`, for any `j ∈ J(L)` and `x ≥ j`, either `x` has a lower
-cover `y ⋖ x` with `¬ j ≤ y`, or a maximal `j`-avoiding element `y ∈ [lowerPred j, x]` satisfies
-`y ⋖ y ⊔ j < x` and admits a non-atom obstruction `q ∈ J(L) \ A(L)` with `q ≤ x`, `¬ q ≤ y ⊔ j`,
-and `¬ lowerPred q ≤ y`. -/
-theorem exists_covBy_not_le_or_exists_obstruction
-    (husm : IsUpperSemimodular L) {j x : L} (hj : SupIrred j) (hjx : j ≤ x) :
+private noncomputable def downCard (z : L) : ℕ :=
+  (Finset.univ.filter (fun u : L => u ≤ z)).card
+
+omit [OrderBot L] in
+private lemma downCard_lt_of_lt {y z : L} (hlt : y < z) :
+    downCard y < downCard z := by
+  unfold downCard
+  apply Finset.card_lt_card
+  rw [Finset.ssubset_iff_subset_ne]
+  refine ⟨fun u hu => ?_, ?_⟩
+  · rw [Finset.mem_filter] at hu ⊢
+    exact ⟨hu.1, le_trans hu.2 hlt.le⟩
+  · intro heq
+    have hzm : z ∈ Finset.univ.filter (fun u : L => u ≤ z) := by simp
+    rw [← heq, Finset.mem_filter] at hzm
+    exact not_le_of_gt hlt hzm.2
+
+/-- **Universal Maximal-Avoider Obstruction Theorem**:
+In a finite upper semimodular lattice `L`, let `j ≤ x` be elements such that `x` has no
+`j`-avoiding lower cover (`∀ w ⋖ x, j ≤ w`), and let `y` be *any* maximal element of
+`{z ≤ x : ¬ j ≤ z}`. Then `y ⋖ y ⊔ j < x`, and there exists a non-atom join-irreducible
+obstruction `q ∈ J(L) \ A(L)` satisfying `q ≤ x`, `¬ q ≤ y ⊔ j`, `lowerPred q ≤ y ⊔ j`,
+`¬ lowerPred q ≤ y`, and `y ⊔ lowerPred q = y ⊔ j`. -/
+theorem obstruction_of_maximal_avoider
+    (husm : IsUpperSemimodular L) {j x y : L}
+    (hjx : j ≤ x) (hno_cov : ∀ w : L, w ⋖ x → j ≤ w)
+    (hyx : y ≤ x) (hjy : ¬ j ≤ y)
+    (hymax : ∀ z : L, y < z → z ≤ x → j ≤ z) :
+    y ⋖ y ⊔ j ∧ y ⊔ j < x ∧
+      ∃ q : L,
+        SupIrred q ∧ ¬ IsAtom q ∧ q ≤ x ∧ ¬ q ≤ y ⊔ j ∧
+          lowerPred q ≤ y ⊔ j ∧ ¬ lowerPred q ≤ y ∧ y ⊔ lowerPred q = y ⊔ j := by
+  let U : Finset L := (supIrredFinset L).filter (fun u => u ≤ j ∧ ¬ u ≤ y)
+  have hU_ne : U.Nonempty := by
+    by_contra hemp
+    rw [Finset.not_nonempty_iff_eq_empty] at hemp
+    apply hjy
+    rw [← sup_supIrred_le_eq j]
+    apply Finset.sup_le
+    intro u hu
+    rw [Finset.mem_filter] at hu
+    by_contra huy
+    have huU : u ∈ U := Finset.mem_filter.mpr ⟨hu.1, hu.2, huy⟩
+    rw [hemp] at huU
+    simp at huU
+  rcases Finset.exists_min_image U downCard hU_ne with ⟨u, huU, humin⟩
+  have hu_props : SupIrred u ∧ u ≤ j ∧ ¬ u ≤ y := by
+    rcases Finset.mem_filter.mp huU with ⟨hu1, hu2, hu3⟩
+    exact ⟨mem_supIrredFinset.mp hu1, hu2, hu3⟩
+  have hupred_le_y : lowerPred u ≤ y := by
+    rw [← sup_supIrred_le_eq (lowerPred u)]
+    apply Finset.sup_le
+    intro w hw
+    rw [Finset.mem_filter] at hw
+    have hw_lt_u : w < u := lt_of_le_of_lt hw.2 (lowerPred_lt hu_props.1)
+    by_contra hwy
+    have hwU : w ∈ U :=
+      Finset.mem_filter.mpr ⟨hw.1, le_trans hw_lt_u.le hu_props.2.1, hwy⟩
+    exact not_lt_of_ge (humin w hwU) (downCard_lt_of_lt hw_lt_u)
+  have hu_inf_y : u ⊓ y = lowerPred u := by
+    apply le_antisymm
+    · apply (le_lowerPred_iff_lt hu_props.1).mpr
+      refine lt_of_le_of_ne inf_le_left ?_
+      intro heq
+      apply hu_props.2.2
+      rw [← heq]
+      exact inf_le_right
+    · exact le_inf (lowerPred_lt hu_props.1).le hupred_le_y
+  have hy_cov_yu : y ⋖ y ⊔ u := by
+    rw [sup_comm]
+    apply husm
+    rw [hu_inf_y]
+    exact lowerPred_covBy hu_props.1
+  have hyu_le_x : y ⊔ u ≤ x := sup_le hyx (le_trans hu_props.2.1 hjx)
+  have hj_le_yu : j ≤ y ⊔ u := hymax (y ⊔ u) hy_cov_yu.lt hyu_le_x
+  have hyu_eq_yj : y ⊔ u = y ⊔ j :=
+    le_antisymm (sup_le le_sup_left (le_trans hu_props.2.1 le_sup_right))
+      (sup_le le_sup_left hj_le_yu)
+  have hy_cov_yj : y ⋖ y ⊔ j := hyu_eq_yj ▸ hy_cov_yu
+  have hyj_lt_x : y ⊔ j < x := by
+    refine lt_of_le_of_ne (sup_le hyx hjx) ?_
+    intro heq
+    exact hjy (hno_cov y (heq ▸ hy_cov_yj))
+  let Q : Finset L := (supIrredFinset L).filter (fun q => q ≤ x ∧ ¬ q ≤ y ⊔ j)
+  have hQ_ne : Q.Nonempty := by
+    by_contra hemp
+    rw [Finset.not_nonempty_iff_eq_empty] at hemp
+    have hx_le : x ≤ y ⊔ j := by
+      rw [← sup_supIrred_le_eq x]
+      apply Finset.sup_le
+      intro q hq
+      rw [Finset.mem_filter] at hq
+      by_contra hq_not
+      have hqQ : q ∈ Q := Finset.mem_filter.mpr ⟨hq.1, hq.2, hq_not⟩
+      rw [hemp] at hqQ
+      simp at hqQ
+    exact not_le_of_gt hyj_lt_x hx_le
+  rcases Finset.exists_min_image Q downCard hQ_ne with ⟨q, hqQ, hqmin⟩
+  have hq_props : SupIrred q ∧ q ≤ x ∧ ¬ q ≤ y ⊔ j := by
+    rcases Finset.mem_filter.mp hqQ with ⟨hq1, hq2, hq3⟩
+    exact ⟨mem_supIrredFinset.mp hq1, hq2, hq3⟩
+  have hqpred_le_yj : lowerPred q ≤ y ⊔ j := by
+    rw [← sup_supIrred_le_eq (lowerPred q)]
+    apply Finset.sup_le
+    intro w hw
+    rw [Finset.mem_filter] at hw
+    have hw_lt_q : w < q := lt_of_le_of_lt hw.2 (lowerPred_lt hq_props.1)
+    by_contra hw_not
+    have hwQ : w ∈ Q :=
+      Finset.mem_filter.mpr ⟨hw.1, le_trans hw_lt_q.le hq_props.2.1, hw_not⟩
+    exact not_lt_of_ge (hqmin w hwQ) (downCard_lt_of_lt hw_lt_q)
+  have hnot_qpred_le_y : ¬ lowerPred q ≤ y := by
+    intro hqpred_y
+    have hq_not_y : ¬ q ≤ y := fun hqy => hq_props.2.2 (le_trans hqy le_sup_left)
+    have hq_inf_y : q ⊓ y = lowerPred q := by
+      apply le_antisymm
+      · apply (le_lowerPred_iff_lt hq_props.1).mpr
+        refine lt_of_le_of_ne inf_le_left ?_
+        intro heq
+        apply hq_not_y
+        rw [← heq]
+        exact inf_le_right
+      · exact le_inf (lowerPred_lt hq_props.1).le hqpred_y
+    have hy_cov_yq : y ⋖ y ⊔ q := by
+      rw [sup_comm]
+      apply husm
+      rw [hq_inf_y]
+      exact lowerPred_covBy hq_props.1
+    have hj_le_yq : j ≤ y ⊔ q := hymax (y ⊔ q) hy_cov_yq.lt (sup_le hyx hq_props.2.1)
+    have hyj_le_yq : y ⊔ j ≤ y ⊔ q := sup_le le_sup_left hj_le_yq
+    rcases hy_cov_yq.eq_or_eq hy_cov_yj.lt.le hyj_le_yq with heq | heq
+    · exact hy_cov_yj.ne heq.symm
+    · exact hq_props.2.2 (heq.symm ▸ le_sup_right)
+  have hq_not_atom : ¬ IsAtom q := by
+    intro hatom
+    apply hnot_qpred_le_y
+    rw [(lowerPred_eq_bot_iff_isAtom hq_props.1).mpr hatom]
+    exact bot_le
+  have hy_sup_qpred : y ⊔ lowerPred q = y ⊔ j := by
+    have hle : y ⊔ lowerPred q ≤ y ⊔ j := sup_le le_sup_left hqpred_le_yj
+    rcases hy_cov_yj.eq_or_eq le_sup_left hle with heq | heq
+    · exfalso
+      apply hnot_qpred_le_y
+      calc
+        lowerPred q ≤ y ⊔ lowerPred q := le_sup_right
+        _ = y := heq
+    · exact heq
+  exact ⟨hy_cov_yj, hyj_lt_x,
+    ⟨q, hq_props.1, hq_not_atom, hq_props.2.1, hq_props.2.2,
+      hqpred_le_yj, hnot_qpred_le_y, hy_sup_qpred⟩⟩
+
+/-- **Localized Predecessor-Join Criterion**:
+In any finite upper semimodular lattice `L`, for any `j, x : L` with `j ≤ x`, either `x` has a
+lower cover `y ⋖ x` avoiding `j`, or `j` lies below the join of `lowerPred q` over non-atom
+join-irreducibles `q ∈ J(L) \ A(L)` satisfying `q ≤ x` and `¬ q ≤ j` (strictly sharpening
+Joshi–Waphare's global `1' = ⋁_{q ∈ J(L)} q_*` criterion by excluding all `q ≤ j` and all `q ≰ x`). -/
+theorem exists_covBy_not_le_or_le_sup_lowerPred
+    (husm : IsUpperSemimodular L) {j x : L} (hjx : j ≤ x) :
     (∃ y : L, y ⋖ x ∧ ¬ j ≤ y) ∨
-      ∃ y q : L,
-        lowerPred j ≤ y ∧ y ⋖ y ⊔ j ∧ y ⊔ j < x ∧ ¬ j ≤ y ∧
-          SupIrred q ∧ ¬ IsAtom q ∧ q ≤ x ∧ ¬ q ≤ y ⊔ j ∧ ¬ lowerPred q ≤ y := by
+      j ≤ ((supIrredFinset L).filter
+        (fun q => ¬ IsAtom q ∧ q ≤ x ∧ ¬ q ≤ j)).sup lowerPred := by
   by_cases hcov : ∃ y : L, y ⋖ x ∧ ¬ j ≤ y
   · exact Or.inl hcov
   · right
     push Not at hcov
+    let F : Finset L :=
+      (supIrredFinset L).filter (fun q => ¬ IsAtom q ∧ q ≤ x ∧ ¬ q ≤ j)
+    let z₀ : L := F.sup lowerPred
+    have hz₀_le_x : z₀ ≤ x := by
+      apply Finset.sup_le
+      intro q hq
+      rcases Finset.mem_filter.mp hq with ⟨hq_mem, _, hqx, _⟩
+      exact le_trans (lowerPred_lt (mem_supIrredFinset.mp hq_mem)).le hqx
+    by_contra hj_not_z₀
     let S : Finset L :=
-      Finset.univ.filter (fun y : L => lowerPred j ≤ y ∧ y ≤ x ∧ ¬ j ≤ y)
-    have hmem₀ : lowerPred j ∈ S := by
-      simp only [S, Finset.mem_filter, Finset.mem_univ, true_and]
-      exact ⟨le_rfl, le_trans (lowerPred_lt hj).le hjx, not_le_of_gt (lowerPred_lt hj)⟩
-    let downCard : L → ℕ := fun z => (Finset.univ.filter (fun u : L => u ≤ z)).card
-    rcases Finset.exists_max_image S downCard ⟨lowerPred j, hmem₀⟩ with ⟨y, hyS, hymax⟩
-    have hy_props : lowerPred j ≤ y ∧ y ≤ x ∧ ¬ j ≤ y := (Finset.mem_filter.mp hyS).2
-    have hy_maximal : ∀ z ∈ S, y ≤ z → z = y := by
-      intro z hz hyz
-      by_contra hne
-      have hlt : y < z := lt_of_le_of_ne hyz (Ne.symm hne)
-      have hcard_lt : downCard y < downCard z := by
-        apply Finset.card_lt_card
-        rw [Finset.ssubset_iff_subset_ne]
-        refine ⟨fun u hu => ?_, ?_⟩
-        · rw [Finset.mem_filter] at hu ⊢
-          exact ⟨hu.1, le_trans hu.2 hlt.le⟩
-        · intro heq
-          have hzm : z ∈ Finset.univ.filter (fun u : L => u ≤ z) := by simp
-          rw [← heq, Finset.mem_filter] at hzm
-          exact not_le_of_gt hlt hzm.2
-      exact not_lt_of_ge (hymax z hz) hcard_lt
-    have hj_inf_y : j ⊓ y = lowerPred j := by
-      apply le_antisymm
-      · apply (le_lowerPred_iff_lt hj).mpr
-        refine lt_of_le_of_ne inf_le_left ?_
-        intro heq
-        apply hy_props.2.2
-        rw [← heq]
-        exact inf_le_right
-      · exact le_inf (lowerPred_lt hj).le hy_props.1
-    have hy_cov_sup : y ⋖ y ⊔ j := by
-      rw [sup_comm]
-      apply husm
-      rw [hj_inf_y]
-      exact lowerPred_covBy hj
-    have hyj_le_x : y ⊔ j ≤ x := sup_le hy_props.2.1 hjx
-    have hyj_lt_x : y ⊔ j < x := by
-      refine lt_of_le_of_ne hyj_le_x ?_
-      intro heq
-      rw [heq] at hy_cov_sup
-      exact hy_props.2.2 (hcov y hy_cov_sup)
-    have hex_q : ∃ q ∈ supIrredFinset L, q ≤ x ∧ ¬ q ≤ y ⊔ j := by
-      by_contra hall
-      push Not at hall
-      have hx_le : x ≤ y ⊔ j := by
-        rw [← sup_supIrred_le_eq x]
-        apply Finset.sup_le
-        intro q hq
-        rw [Finset.mem_filter] at hq
-        exact hall q hq.1 hq.2
-      exact not_le_of_gt hyj_lt_x hx_le
-    rcases hex_q with ⟨q, hq_mem, hqx, hq_not_le⟩
-    have hq_irred : SupIrred q := mem_supIrredFinset.mp hq_mem
-    have hnot_qpred_le_y : ¬ lowerPred q ≤ y := by
-      intro hqpred_y
-      have hq_not_y : ¬ q ≤ y := fun hqy => hq_not_le (le_trans hqy le_sup_left)
-      have hq_inf_y : q ⊓ y = lowerPred q := by
-        apply le_antisymm
-        · apply (le_lowerPred_iff_lt hq_irred).mpr
-          refine lt_of_le_of_ne inf_le_left ?_
-          intro heq
-          apply hq_not_y
-          rw [← heq]
-          exact inf_le_right
-        · exact le_inf (lowerPred_lt hq_irred).le hqpred_y
-      have hy_cov_yq : y ⋖ y ⊔ q := by
-        rw [sup_comm]
-        apply husm
-        rw [hq_inf_y]
-        exact lowerPred_covBy hq_irred
-      have hyq_not_S : y ⊔ q ∉ S := by
-        intro hyqS
-        have heq := hy_maximal (y ⊔ q) hyqS le_sup_left
-        exact hy_cov_yq.ne heq.symm
-      have hj_le_yq : j ≤ y ⊔ q := by
-        by_contra hj_not
-        apply hyq_not_S
-        simp only [S, Finset.mem_filter, Finset.mem_univ, true_and]
-        exact ⟨le_trans hy_props.1 le_sup_left, sup_le hy_props.2.1 hqx, hj_not⟩
-      have hy_lt_yj : y < y ⊔ j := hy_cov_sup.lt
-      have hyj_le_yq : y ⊔ j ≤ y ⊔ q := sup_le le_sup_left hj_le_yq
-      rcases hy_cov_yq.eq_or_eq hy_lt_yj.le hyj_le_yq with heq | heq
-      · exact hy_lt_yj.ne heq.symm
-      · apply hq_not_le
-        rw [heq]
-        exact le_sup_right
-    have hq_not_atom : ¬ IsAtom q := by
-      intro hatom
-      apply hnot_qpred_le_y
-      rw [(lowerPred_eq_bot_iff_isAtom hq_irred).mpr hatom]
-      exact bot_le
-    exact ⟨y, q, hy_props.1, hy_cov_sup, hyj_lt_x, hy_props.2.2,
-      hq_irred, hq_not_atom, hqx, hq_not_le, hnot_qpred_le_y⟩
+      Finset.univ.filter (fun z : L => z₀ ≤ z ∧ z ≤ x ∧ ¬ j ≤ z)
+    have hz₀S : z₀ ∈ S :=
+      Finset.mem_filter.mpr ⟨Finset.mem_univ z₀, le_rfl, hz₀_le_x, hj_not_z₀⟩
+    rcases Finset.exists_max_image S downCard ⟨z₀, hz₀S⟩ with ⟨y, hyS, hymaxS⟩
+    rcases (Finset.mem_filter.mp hyS).2 with ⟨hz₀y, hyx, hjy⟩
+    have hymax : ∀ z : L, y < z → z ≤ x → j ≤ z := by
+      intro z hyz hzx
+      by_contra hjz
+      have hzS : z ∈ S :=
+        Finset.mem_filter.mpr ⟨Finset.mem_univ z, le_trans hz₀y hyz.le, hzx, hjz⟩
+      exact not_lt_of_ge (hymaxS z hzS) (downCard_lt_of_lt hyz)
+    rcases (obstruction_of_maximal_avoider husm hjx hcov hyx hjy hymax).2.2 with
+      ⟨q, hq_irr, hq_natom, hqx, hq_not_yj, _, hqpred_not_y, _⟩
+    have hq_not_j : ¬ q ≤ j := fun hqj => hq_not_yj (le_trans hqj le_sup_right)
+    have hqF : q ∈ F :=
+      Finset.mem_filter.mpr ⟨mem_supIrredFinset.mpr hq_irr, hq_natom, hqx, hq_not_j⟩
+    have hqpred_le_z₀ : lowerPred q ≤ z₀ := Finset.le_sup (f := lowerPred) hqF
+    exact hqpred_not_y (le_trans hqpred_le_z₀ hz₀y)
 
-/-- Any join-irreducible `j ∈ J(L)` whose lower cover dominates the lower covers of incomparable
-non-atom join-irreducibles belongs to `D(L)` and satisfies `2 * |↑j| ≤ |L|`. -/
+/-- Any join-irreducible `j ∈ J(L)` whose lower cover dominates `lowerPred q` for every non-atom
+join-irreducible `q ∈ J(L) \ A(L)` not less than or equal to `j` belongs to `D(L)` and satisfies
+`2 * |↑j| ≤ |L|`. -/
 theorem two_mul_card_upperFilter_le_of_predecessor_dominated
     (husm : IsUpperSemimodular L) {j : L} (hj : SupIrred j)
     (hdom : ∀ q : L, SupIrred q → ¬ IsAtom q → q ≤ j ∨ lowerPred q ≤ lowerPred j) :
     2 * (upperFilter j).card ≤ Fintype.card L := by
   apply two_mul_card_upperFilter_le_of_forall_exists_covBy
   intro x hjx
-  rcases exists_covBy_not_le_or_exists_obstruction husm hj hjx with hcov | hobs
+  rcases exists_covBy_not_le_or_le_sup_lowerPred husm hjx with hcov | hle
   · exact hcov
   · exfalso
-    rcases hobs with ⟨y, q, hjpred_y, _, _, _, hq_irred, hq_not_atom, _, hq_not_yj, hqpred_not_y⟩
-    rcases hdom q hq_irred hq_not_atom with hqj | hpred
-    · exact hq_not_yj (le_trans hqj le_sup_right)
-    · exact hqpred_not_y (le_trans hpred hjpred_y)
+    have hsup_le :
+        ((supIrredFinset L).filter
+          (fun q => ¬ IsAtom q ∧ q ≤ x ∧ ¬ q ≤ j)).sup lowerPred ≤ lowerPred j := by
+      apply Finset.sup_le
+      intro q hq
+      rcases Finset.mem_filter.mp hq with ⟨hq_mem, hq_natom, _, hq_not_j⟩
+      rcases hdom q (mem_supIrredFinset.mp hq_mem) hq_natom with hqj | hpred
+      · exact False.elim (hq_not_j hqj)
+      · exact hpred
+    exact not_le_of_gt (lowerPred_lt hj) (le_trans hle hsup_le)
 
 /-- In any finite geometric (atomistic upper semimodular) lattice, every join-irreducible element
 is an atom. -/
 lemma isAtom_of_supIrred_of_isAtomistic [IsAtomistic L] {j : L} (hj : SupIrred j) :
     IsAtom j := by
   by_contra hnot
-  have hbot_lt : (⊥ : L) < lowerPred j := by
-    refine lt_of_le_of_ne bot_le ?_
-    intro heq
-    exact hnot ((lowerPred_eq_bot_iff_isAtom hj).mp heq.symm)
   rcases IsAtomistic.isLUB_atoms j with ⟨s, hLUB, hs_atoms⟩
   have hall_le_pred : ∀ a ∈ s, a ≤ lowerPred j := by
     intro a ha
@@ -289,8 +384,7 @@ lemma isAtom_of_supIrred_of_isAtomistic [IsAtomistic L] {j : L} (hj : SupIrred j
     rcases eq_or_lt_of_le haj with rfl | halt
     · exact False.elim (hnot hatom)
     · exact (le_lowerPred_iff_lt hj).mpr halt
-  have hj_le_pred : j ≤ lowerPred j := hLUB.2 hall_le_pred
-  exact not_le_of_gt (lowerPred_lt hj) hj_le_pred
+  exact not_le_of_gt (lowerPred_lt hj) (hLUB.2 hall_le_pred)
 
 /-- **Poonen–Reinhold Geometric Lattice Theorem**: in any finite atomistic upper semimodular
 lattice, *every* join-irreducible element `j ∈ J(L)` satisfies `2 * |↑j| ≤ |L|`. -/
@@ -325,59 +419,256 @@ lemma exists_supIrred_of_two_le_card (hcard : 2 ≤ Fintype.card L) :
   simp at hx_eq
   exact hx hx_eq
 
-/-- **Exact `1/2` Resolution for Upper Semimodular Lattices with Chain Non-Atom Join-Irreducibles**:
-Let `L` be any finite upper semimodular lattice with `2 ≤ |L|` whose non-atom join-irreducibles
-`{q ∈ J(L) | ¬ IsAtom q}` form a chain (of arbitrary finite cardinality, unboundedly beyond
-Joshi–Waphare's `|J(L) \ A(L)| ≤ 3` theorem). Then `L` admits a join-irreducible `j ∈ J(L)` with
-`2 * |↑j| ≤ |L|` (equivalently, `j` lies in at least half of `dualOrderIdealFamily L`). -/
-theorem exists_supIrred_two_mul_card_upperFilter_le_of_nonAtom_isChain
+end PredecessorObstruction
+
+/-! ### Exact `1/2` Resolution for `|max(J(L) \ A(L))| ≤ 2` and Width-`≤ 2` Non-Atom Posets -/
+
+section MaximalNonAtoms
+
+variable {L : Type*} [Lattice L] [OrderBot L] [Fintype L]
+
+/-- The `Finset` `J(L) \ A(L)` of non-atom join-irreducible elements of `L`. -/
+noncomputable def nonAtomSupIrredFinset (L : Type*) [Lattice L] [OrderBot L] [Fintype L] :
+    Finset L :=
+  (supIrredFinset L).filter (fun q => ¬ IsAtom q)
+
+/-- The `Finset` `max(J(L) \ A(L))` of maximal non-atom join-irreducible elements of `L`. -/
+noncomputable def maxNonAtoms (L : Type*) [Lattice L] [OrderBot L] [Fintype L] :
+    Finset L :=
+  (nonAtomSupIrredFinset L).filter
+    (fun m => ∀ q ∈ nonAtomSupIrredFinset L, m ≤ q → q = m)
+
+@[simp]
+lemma mem_nonAtomSupIrredFinset {q : L} :
+    q ∈ nonAtomSupIrredFinset L ↔ SupIrred q ∧ ¬ IsAtom q := by
+  simp [nonAtomSupIrredFinset]
+
+@[simp]
+lemma mem_maxNonAtoms {m : L} :
+    m ∈ maxNonAtoms L ↔
+      m ∈ nonAtomSupIrredFinset L ∧ ∀ q ∈ nonAtomSupIrredFinset L, m ≤ q → q = m := by
+  simp [maxNonAtoms]
+
+/-- Every non-atom join-irreducible lies below some maximal non-atom join-irreducible. -/
+lemma exists_mem_maxNonAtoms_ge {q : L} (hq : q ∈ nonAtomSupIrredFinset L) :
+    ∃ m ∈ maxNonAtoms L, q ≤ m := by
+  let above : Finset L := (nonAtomSupIrredFinset L).filter (fun r => q ≤ r)
+  have hne : above.Nonempty := ⟨q, Finset.mem_filter.mpr ⟨hq, le_rfl⟩⟩
+  rcases Finset.exists_max_image above downCard hne with ⟨m, hm_ab, hm_max⟩
+  rcases Finset.mem_filter.mp hm_ab with ⟨hm_na, hqm⟩
+  refine ⟨m, mem_maxNonAtoms.mpr ⟨hm_na, ?_⟩, hqm⟩
+  intro r hr hmr
+  by_contra hne_rm
+  have hlt : m < r := lt_of_le_of_ne hmr (Ne.symm hne_rm)
+  have hr_ab : r ∈ above := Finset.mem_filter.mpr ⟨hr, le_trans hqm hmr⟩
+  exact not_lt_of_ge (hm_max r hr_ab) (downCard_lt_of_lt hlt)
+
+/-- **Pointwise `D(L)` Membership and Exact `1/2` Bound for `|max(J(L) \ A(L))| ≤ 2`**:
+In any finite upper semimodular lattice `L` with at most two maximal non-atom join-irreducibles,
+*every* maximal non-atom join-irreducible `m ∈ max(J(L) \ A(L))` belongs to `D(L)` and satisfies
+`2 * |↑m| ≤ |L|`. -/
+theorem mem_dl_and_two_mul_card_upperFilter_le_of_card_maxNonAtoms_le_two
+    (husm : IsUpperSemimodular L) (hcard_max : (maxNonAtoms L).card ≤ 2)
+    {m : L} (hm : m ∈ maxNonAtoms L) :
+    (∀ x : L, m ≤ x → ∃ y : L, y ⋖ x ∧ ¬ m ≤ y) ∧
+      2 * (upperFilter m).card ≤ Fintype.card L := by
+  have hm_props := mem_maxNonAtoms.mp hm
+  have hm_irr : SupIrred m := (mem_nonAtomSupIrredFinset.mp hm_props.1).1
+  have hdl : ∀ x : L, m ≤ x → ∃ y : L, y ⋖ x ∧ ¬ m ≤ y := by
+    intro x hmx
+    rcases exists_covBy_not_le_or_le_sup_lowerPred husm hmx with hcov | hle
+    · exact hcov
+    · exfalso
+      let rest : Finset L := (maxNonAtoms L).erase m
+      have hrest_card : rest.card ≤ 1 := by
+        dsimp [rest]
+        have hpos := Finset.card_erase_lt_of_mem hm
+        omega
+      by_cases hrest_ne : rest.Nonempty
+      · rcases hrest_ne with ⟨m₂, hm₂_rest⟩
+        have hrest_sub : ∀ r ∈ rest, r = m₂ := by
+          intro r hr
+          by_contra hne
+          have hpair : ({r, m₂} : Finset L) ⊆ rest := by
+            intro z hz
+            rcases Finset.mem_insert.mp hz with rfl | hz2
+            · exact hr
+            · rw [Finset.mem_singleton.mp hz2]
+              exact hm₂_rest
+          have h2 : 2 ≤ rest.card := by
+            calc
+              2 = ({r, m₂} : Finset L).card := (Finset.card_pair hne).symm
+              _ ≤ rest.card := Finset.card_le_card hpair
+          omega
+        rcases Finset.mem_erase.mp hm₂_rest with ⟨hm₂_ne, hm₂_max⟩
+        have hm₂_irr : SupIrred m₂ :=
+          (mem_nonAtomSupIrredFinset.mp (mem_maxNonAtoms.mp hm₂_max).1).1
+        have hsup_le :
+            ((supIrredFinset L).filter
+              (fun q => ¬ IsAtom q ∧ q ≤ x ∧ ¬ q ≤ m)).sup lowerPred ≤ lowerPred m₂ := by
+          apply Finset.sup_le
+          intro q hq
+          rcases Finset.mem_filter.mp hq with ⟨hq_mem, hq_natom, _, hq_not_m⟩
+          have hq_na : q ∈ nonAtomSupIrredFinset L :=
+            mem_nonAtomSupIrredFinset.mpr ⟨mem_supIrredFinset.mp hq_mem, hq_natom⟩
+          rcases exists_mem_maxNonAtoms_ge hq_na with ⟨m', hm'_max, hqm'⟩
+          have hm'_ne_m : m' ≠ m := fun heq => hq_not_m (heq ▸ hqm')
+          have hm'_eq_m₂ : m' = m₂ :=
+            hrest_sub m' (Finset.mem_erase.mpr ⟨hm'_ne_m, hm'_max⟩)
+          have hq_le_m₂ : q ≤ m₂ := hm'_eq_m₂ ▸ hqm'
+          have hq_irr : SupIrred q := mem_supIrredFinset.mp hq_mem
+          exact (le_lowerPred_iff_lt hm₂_irr).mpr (lt_of_lt_of_le (lowerPred_lt hq_irr) hq_le_m₂)
+        have hm_lt_m₂ : m < m₂ := lt_of_le_of_lt (le_trans hle hsup_le) (lowerPred_lt hm₂_irr)
+        have heq := hm_props.2 m₂ (mem_maxNonAtoms.mp hm₂_max).1 hm_lt_m₂.le
+        exact hm₂_ne heq
+      · rw [Finset.not_nonempty_iff_eq_empty] at hrest_ne
+        have hemp_filter :
+            (supIrredFinset L).filter (fun q => ¬ IsAtom q ∧ q ≤ x ∧ ¬ q ≤ m) = ∅ := by
+          rw [Finset.filter_eq_empty_iff]
+          intro q hq hcond
+          have hq_na : q ∈ nonAtomSupIrredFinset L :=
+            mem_nonAtomSupIrredFinset.mpr ⟨mem_supIrredFinset.mp hq, hcond.1⟩
+          rcases exists_mem_maxNonAtoms_ge hq_na with ⟨m', hm'_max, hqm'⟩
+          have hm'_ne_m : m' ≠ m := fun heq => hcond.2.2 (heq ▸ hqm')
+          have hm'_in_rest : m' ∈ rest := Finset.mem_erase.mpr ⟨hm'_ne_m, hm'_max⟩
+          rw [hrest_ne] at hm'_in_rest
+          simp at hm'_in_rest
+        rw [hemp_filter] at hle
+        simp at hle
+        exact (bot_lt_of_supIrred hm_irr).ne' hle
+  exact ⟨hdl, two_mul_card_upperFilter_le_of_forall_exists_covBy hdl⟩
+
+/-- **Unconditional Exact `1/2` Resolution for Upper Semimodular Lattices with
+`|max(J(L) \ A(L))| ≤ 2`**:
+Every finite upper semimodular lattice `L` with `2 ≤ |L|` and at most two maximal non-atom
+join-irreducibles satisfies Frankl's exact `1/2` bound (both on `L` and on its canonical
+union-closed set family `dualOrderIdealFamily L`). -/
+theorem exists_supIrred_two_mul_card_upperFilter_le_of_card_maxNonAtoms_le_two
     (husm : IsUpperSemimodular L) (hcard : 2 ≤ Fintype.card L)
-    (hchain : IsChain (· ≤ ·) {q : L | SupIrred q ∧ ¬ IsAtom q}) :
+    (hcard_max : (maxNonAtoms L).card ≤ 2) :
     ∃ j : L,
       SupIrred j ∧
         2 * (upperFilter j).card ≤ Fintype.card L ∧
         (dualOrderIdealFamily L).card ≤
           2 * ((dualOrderIdealFamily L).filter (fun A => j ∈ A)).card := by
-  let nonAtoms : Finset L := (supIrredFinset L).filter (fun q => ¬ IsAtom q)
-  by_cases hne : nonAtoms.Nonempty
-  · let downCard : L → ℕ := fun z => (Finset.univ.filter (fun u : L => u ≤ z)).card
-    rcases Finset.exists_max_image nonAtoms downCard hne with ⟨j, hj_mem, hj_max⟩
-    have hj_props : SupIrred j ∧ ¬ IsAtom j := by
-      simpa [nonAtoms] using hj_mem
-    have hhalf : 2 * (upperFilter j).card ≤ Fintype.card L := by
-      apply two_mul_card_upperFilter_le_of_predecessor_dominated husm hj_props.1
-      intro q hq hq_not_atom
-      left
-      by_cases hqj_eq : q = j
-      · exact hqj_eq.le
-      · have hq_in : q ∈ {z : L | SupIrred z ∧ ¬ IsAtom z} := ⟨hq, hq_not_atom⟩
-        have hj_in : j ∈ {z : L | SupIrred z ∧ ¬ IsAtom z} := hj_props
-        rcases hchain hq_in hj_in hqj_eq with hqj | hjq
-        · exact hqj
-        · exfalso
-          have hlt : j < q := lt_of_le_of_ne hjq (Ne.symm hqj_eq)
-          have hcard_lt : downCard j < downCard q := by
-            apply Finset.card_lt_card
-            rw [Finset.ssubset_iff_subset_ne]
-            refine ⟨fun u hu => ?_, ?_⟩
-            · rw [Finset.mem_filter] at hu ⊢
-              exact ⟨hu.1, le_trans hu.2 hlt.le⟩
-            · intro heq
-              have hqm : q ∈ Finset.univ.filter (fun u : L => u ≤ q) := by simp
-              rw [← heq, Finset.mem_filter] at hqm
-              exact not_le_of_gt hlt hqm.2
-          have hq_mem : q ∈ nonAtoms := by simp [nonAtoms, hq, hq_not_atom]
-          exact not_lt_of_ge (hj_max q hq_mem) hcard_lt
-    exact ⟨j, hj_props.1, hhalf, (frankl_dualOrderIdealFamily_iff hj_props.1).mpr hhalf⟩
-  · rcases exists_supIrred_of_two_le_card hcard with ⟨j, hj⟩
+  by_cases hne : (nonAtomSupIrredFinset L).Nonempty
+  · rcases hne with ⟨q, hq⟩
+    rcases exists_mem_maxNonAtoms_ge hq with ⟨m, hm, _⟩
+    have hm_irr : SupIrred m :=
+      (mem_nonAtomSupIrredFinset.mp (mem_maxNonAtoms.mp hm).1).1
+    have hhalf :=
+      (mem_dl_and_two_mul_card_upperFilter_le_of_card_maxNonAtoms_le_two husm hcard_max hm).2
+    exact ⟨m, hm_irr, hhalf, (frankl_dualOrderIdealFamily_iff hm_irr).mpr hhalf⟩
+  · rw [Finset.not_nonempty_iff_eq_empty] at hne
+    rcases exists_supIrred_of_two_le_card hcard with ⟨j, hj⟩
     have hhalf : 2 * (upperFilter j).card ≤ Fintype.card L := by
       apply two_mul_card_upperFilter_le_of_predecessor_dominated husm hj
-      intro q hq hq_not_atom
+      intro q hq hq_natom
       exfalso
-      apply hne
-      exact ⟨q, by simp [nonAtoms, hq, hq_not_atom]⟩
+      have hq_mem : q ∈ nonAtomSupIrredFinset L :=
+        mem_nonAtomSupIrredFinset.mpr ⟨hq, hq_natom⟩
+      rw [hne] at hq_mem
+      simp at hq_mem
     exact ⟨j, hj, hhalf, (frankl_dualOrderIdealFamily_iff hj).mpr hhalf⟩
 
-end PredecessorObstruction
+/-- If `J(L) \ A(L)` contains no 3-element antichain (Dilworth width `≤ 2`), then
+`|max(J(L) \ A(L))| ≤ 2`. -/
+lemma card_maxNonAtoms_le_two_of_no_three_antichain
+    (hwidth2 : ∀ a ∈ nonAtomSupIrredFinset L, ∀ b ∈ nonAtomSupIrredFinset L,
+      ∀ c ∈ nonAtomSupIrredFinset L,
+        a ≤ b ∨ b ≤ a ∨ a ≤ c ∨ c ≤ a ∨ b ≤ c ∨ c ≤ b) :
+    (maxNonAtoms L).card ≤ 2 := by
+  by_contra hgt
+  have h3 : 3 ≤ (maxNonAtoms L).card := by omega
+  have hne1 : (maxNonAtoms L).Nonempty := Finset.card_pos.mp (by omega)
+  rcases hne1 with ⟨a, ha⟩
+  have hcard2 : 2 ≤ ((maxNonAtoms L).erase a).card := by
+    rw [Finset.card_erase_of_mem ha]
+    omega
+  have hne2 : ((maxNonAtoms L).erase a).Nonempty := Finset.card_pos.mp (by omega)
+  rcases hne2 with ⟨b, hb_er⟩
+  have hcard1 : 1 ≤ (((maxNonAtoms L).erase a).erase b).card := by
+    rw [Finset.card_erase_of_mem hb_er]
+    omega
+  have hne3 : (((maxNonAtoms L).erase a).erase b).Nonempty := Finset.card_pos.mp hcard1
+  rcases hne3 with ⟨c, hc_er2⟩
+  rcases Finset.mem_erase.mp hb_er with ⟨hba, hb⟩
+  rcases Finset.mem_erase.mp hc_er2 with ⟨hcb, hc_er1⟩
+  rcases Finset.mem_erase.mp hc_er1 with ⟨hca, hc⟩
+  have ha_p := mem_maxNonAtoms.mp ha
+  have hb_p := mem_maxNonAtoms.mp hb
+  have hc_p := mem_maxNonAtoms.mp hc
+  rcases hwidth2 a ha_p.1 b hb_p.1 c hc_p.1 with hab | hba' | hac | hca' | hbc | hcb'
+  · exact hba (ha_p.2 b hb_p.1 hab)
+  · exact hba.symm (hb_p.2 a ha_p.1 hba')
+  · exact hca (ha_p.2 c hc_p.1 hac)
+  · exact hca.symm (hc_p.2 a ha_p.1 hca')
+  · exact hcb (hb_p.2 c hc_p.1 hbc)
+  · exact hcb.symm (hc_p.2 b hb_p.1 hcb')
+
+/-- **Exact `1/2` Resolution for Upper Semimodular Lattices with Width-`≤ 2` Non-Atom
+Join-Irreducibles** (no 3-element antichain in `J(L) \ A(L)`). -/
+theorem exists_supIrred_two_mul_card_upperFilter_le_of_nonAtom_width_le_two
+    (husm : IsUpperSemimodular L) (hcard : 2 ≤ Fintype.card L)
+    (hwidth2 : ∀ a ∈ nonAtomSupIrredFinset L, ∀ b ∈ nonAtomSupIrredFinset L,
+      ∀ c ∈ nonAtomSupIrredFinset L,
+        a ≤ b ∨ b ≤ a ∨ a ≤ c ∨ c ≤ a ∨ b ≤ c ∨ c ≤ b) :
+    ∃ j : L,
+      SupIrred j ∧
+        2 * (upperFilter j).card ≤ Fintype.card L ∧
+        (dualOrderIdealFamily L).card ≤
+          2 * ((dualOrderIdealFamily L).filter (fun A => j ∈ A)).card :=
+  exists_supIrred_two_mul_card_upperFilter_le_of_card_maxNonAtoms_le_two husm hcard
+    (card_maxNonAtoms_le_two_of_no_three_antichain hwidth2)
+
+/-- **Exact `1/2` Resolution for Upper Semimodular Lattices Whose Non-Atom Join-Irreducibles
+Are Covered by Two Chains** (`J(L) \ A(L) ⊆ C₁ ∪ C₂`). -/
+theorem exists_supIrred_two_mul_card_upperFilter_le_of_nonAtom_two_chains
+    (husm : IsUpperSemimodular L) (hcard : 2 ≤ Fintype.card L)
+    {C₁ C₂ : Set L} (hC₁ : IsChain (· ≤ ·) C₁) (hC₂ : IsChain (· ≤ ·) C₂)
+    (hcov : {q : L | SupIrred q ∧ ¬ IsAtom q} ⊆ C₁ ∪ C₂) :
+    ∃ j : L,
+      SupIrred j ∧
+        2 * (upperFilter j).card ≤ Fintype.card L ∧
+        (dualOrderIdealFamily L).card ≤
+          2 * ((dualOrderIdealFamily L).filter (fun A => j ∈ A)).card := by
+  apply exists_supIrred_two_mul_card_upperFilter_le_of_nonAtom_width_le_two husm hcard
+  intro a ha b hb c hc
+  have ha' : a ∈ C₁ ∪ C₂ := hcov (mem_nonAtomSupIrredFinset.mp ha)
+  have hb' : b ∈ C₁ ∪ C₂ := hcov (mem_nonAtomSupIrredFinset.mp hb)
+  have hc' : c ∈ C₁ ∪ C₂ := hcov (mem_nonAtomSupIrredFinset.mp hc)
+  by_cases hab : a = b
+  · exact Or.inl hab.le
+  · by_cases hac : a = c
+    · exact Or.inr (Or.inr (Or.inl hac.le))
+    · by_cases hbc : b = c
+      · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl hbc.le))))
+      · rcases ha' with ha1 | ha2 <;> rcases hb' with hb1 | hb2 <;> rcases hc' with hc1 | hc2
+        · rcases hC₁ ha1 hb1 hab with h | h
+          · exact Or.inl h
+          · exact Or.inr (Or.inl h)
+        · rcases hC₁ ha1 hb1 hab with h | h
+          · exact Or.inl h
+          · exact Or.inr (Or.inl h)
+        · rcases hC₁ ha1 hc1 hac with h | h
+          · exact Or.inr (Or.inr (Or.inl h))
+          · exact Or.inr (Or.inr (Or.inr (Or.inl h)))
+        · rcases hC₂ hb2 hc2 hbc with h | h
+          · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl h))))
+          · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr h))))
+        · rcases hC₁ hb1 hc1 hbc with h | h
+          · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl h))))
+          · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr h))))
+        · rcases hC₂ ha2 hc2 hac with h | h
+          · exact Or.inr (Or.inr (Or.inl h))
+          · exact Or.inr (Or.inr (Or.inr (Or.inl h)))
+        · rcases hC₂ ha2 hb2 hab with h | h
+          · exact Or.inl h
+          · exact Or.inr (Or.inl h)
+        · rcases hC₂ ha2 hb2 hab with h | h
+          · exact Or.inl h
+          · exact Or.inr (Or.inl h)
+
+end MaximalNonAtoms
 
 end TruthMines.UnionClosed

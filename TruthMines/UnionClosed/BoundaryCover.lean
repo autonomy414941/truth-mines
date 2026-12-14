@@ -3,7 +3,6 @@ import Mathlib.Data.Finset.Lattice.Fold
 import Mathlib.Data.Finset.Prod
 import Mathlib.Data.Fintype.Basic
 import Mathlib.Data.Fintype.Card
-import Mathlib.Basic.Real.Basic
 import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Order.Cover
@@ -30,10 +29,9 @@ edges `∂(↑j) = {(y, x) ∈ L × L : y ⋖ x ∧ j ≤ x ∧ ¬ j ≤ y}` is 
 `|∂(↑j)| ≤ |L| - |↑j|`,
 so the *averaged* boundary-cover inequality `|↑j| ≤ |∂(↑j)|` (requiring at least one boundary
 lower cover *on average* across `x ∈ ↑j`, rather than pointwise for every `x ∈ ↑j`) suffices to
-establish `2 * |↑j| ≤ |L|`, and any positive-weight inequality
-`∑ j ∈ J(L), w j * |↑j| ≤ ∑ j ∈ J(L), w j * |∂(↑j)|` yields a join-irreducible `j ∈ J(L)` with
-`2 * |↑j| ≤ |L|`. We also formalize the exact dual-order-ideal embedding `ℱ(L)` into union-closed
-set families.
+establish `2 * |↑j| ≤ |L|`, and any nonempty candidate subset `S ⊆ J(L)` satisfying
+`∑ j ∈ S, |↑j| ≤ ∑ j ∈ S, |∂(↑j)|` contains a join-irreducible `j ∈ S` with `2 * |↑j| ≤ |L|`.
+We also formalize the exact dual-order-ideal embedding `ℱ(L)` into union-closed set families.
 -/
 
 set_option autoImplicit false
@@ -166,49 +164,27 @@ theorem two_mul_card_upperFilter_le_of_forall_exists_covBy {j : L}
   two_mul_card_upperFilter_le_of_le_boundaryCovers
     (card_upperFilter_le_boundaryCovers_of_forall_exists_covBy h)
 
-/-- **Weighted Double-Counting Criterion**: if a nonnegative weight `w` on `J(L)` with positive
-support satisfies `∑ j ∈ J(L), w j * |↑j| ≤ ∑ j ∈ J(L), w j * |∂(↑j)|`, then some join-irreducible
-`j ∈ J(L)` satisfies `2 * |↑j| ≤ |L|`. -/
-theorem exists_supIrred_two_mul_card_upperFilter_le_of_weighted_sum
-    (w : L → ℝ)
-    (hw_nonneg : ∀ j ∈ supIrredFinset L, 0 ≤ w j)
-    (hw_pos : ∃ j ∈ supIrredFinset L, 0 < w j)
-    (hsum :
-      ∑ j ∈ supIrredFinset L, w j * ((upperFilter j).card : ℝ) ≤
-        ∑ j ∈ supIrredFinset L, w j * ((boundaryCovers j).card : ℝ)) :
-    ∃ j : L, SupIrred j ∧ 2 * (upperFilter j).card ≤ Fintype.card L := by
+/-- **Subset-Averaged Boundary-Cover Criterion**: if a nonempty candidate subset `S ⊆ J(L)`
+(such as a symmetry orbit, minimal-filter subset, or maximal non-atom subset) satisfies
+`∑ j ∈ S, |↑j| ≤ ∑ j ∈ S, |∂(↑j)|`, then some join-irreducible `j ∈ S` satisfies
+`2 * |↑j| ≤ |L|`. -/
+theorem exists_mem_two_mul_card_upperFilter_le_of_sum_le_sum
+    {S : Finset L} (hSne : S.Nonempty) (hS : S ⊆ supIrredFinset L)
+    (hsum : ∑ j ∈ S, (upperFilter j).card ≤ ∑ j ∈ S, (boundaryCovers j).card) :
+    ∃ j ∈ S, SupIrred j ∧ 2 * (upperFilter j).card ≤ Fintype.card L := by
   by_contra hcontra
   push Not at hcontra
-  have hstrict_or_zero :
-      ∀ j ∈ supIrredFinset L,
-        w j * ((boundaryCovers j).card : ℝ) ≤ w j * ((upperFilter j).card : ℝ) := by
+  have hstrict : ∀ j ∈ S, (boundaryCovers j).card < (upperFilter j).card := by
     intro j hj
-    have hj_irred : SupIrred j := mem_supIrredFinset.mp hj
-    have hlt_2 : Fintype.card L < 2 * (upperFilter j).card := hcontra j hj_irred
-    have hbd_lt : (boundaryCovers j).card < (upperFilter j).card := by
-      by_contra hge
-      have hle : (upperFilter j).card ≤ (boundaryCovers j).card := Nat.le_of_not_lt hge
-      have := two_mul_card_upperFilter_le_of_le_boundaryCovers hle
-      omega
-    have hbd_le_real : ((boundaryCovers j).card : ℝ) ≤ ((upperFilter j).card : ℝ) := by
-      exact_mod_cast le_of_lt hbd_lt
-    exact mul_le_mul_of_nonneg_left hbd_le_real (hw_nonneg j hj)
-  rcases hw_pos with ⟨j₀, hj₀_mem, hj₀_pos⟩
-  have hj₀_irred : SupIrred j₀ := mem_supIrredFinset.mp hj₀_mem
-  have hbd₀_lt : (boundaryCovers j₀).card < (upperFilter j₀).card := by
+    have hj_irred : SupIrred j := mem_supIrredFinset.mp (hS hj)
+    have hlt_2 : Fintype.card L < 2 * (upperFilter j).card := hcontra j hj hj_irred
     by_contra hge
-    have := two_mul_card_upperFilter_le_of_le_boundaryCovers (Nat.le_of_not_lt hge)
-    have := hcontra j₀ hj₀_irred
+    have hle : (upperFilter j).card ≤ (boundaryCovers j).card := Nat.le_of_not_lt hge
+    have := two_mul_card_upperFilter_le_of_le_boundaryCovers hle
     omega
-  have hj₀_strict :
-      w j₀ * ((boundaryCovers j₀).card : ℝ) < w j₀ * ((upperFilter j₀).card : ℝ) := by
-    apply mul_lt_mul_of_pos_left _ hj₀_pos
-    exact_mod_cast hbd₀_lt
-  have hsum_lt :
-      ∑ j ∈ supIrredFinset L, w j * ((boundaryCovers j).card : ℝ) <
-        ∑ j ∈ supIrredFinset L, w j * ((upperFilter j).card : ℝ) :=
-    Finset.sum_lt_sum hstrict_or_zero ⟨j₀, hj₀_mem, hj₀_strict⟩
-  exact not_lt_of_ge hsum hsum_lt
+  have hsum_lt : ∑ j ∈ S, (boundaryCovers j).card < ∑ j ∈ S, (upperFilter j).card :=
+    Finset.sum_lt_sum_of_nonempty hSne hstrict
+  omega
 
 end BoundaryInjection
 

@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
-"""Independent verifier for boundary-cover certificates and join-distributive
-extremal witnesses in Frankl's union-closed sets conjecture.
+"""Independent verifier for boundary-cover certificates, Joshi-Waphare 1'=top
+separation witnesses, and labeled m=4 lattice census in Frankl's union-closed
+sets conjecture.
 
 Runs under `python3 -E -B -O` without `assert` statements.
 """
@@ -65,6 +66,25 @@ def verify_is_antimatroid(n: int, elems: list[int], label: str) -> dict[int, int
     return rem_mask
 
 
+def verify_argmin_filter_boundary_cover(
+    elems: list[int], rem_mask: dict[int, int], label: str
+) -> None:
+    join_irreds = [s for s in elems if s != 0 and rem_mask[s].bit_count() == 1]
+    require(len(join_irreds) >= 1, f"{label}: empty J(L)")
+    stats = []
+    for j in join_irreds:
+        up_sets = [x for x in elems if (x & j) == j]
+        bd_cnt = sum((rem_mask[x] & j).bit_count() for x in up_sets)
+        stats.append((len(up_sets), bd_cnt))
+    min_up = min(u for u, _ in stats)
+    for u, b in stats:
+        if u == min_up:
+            require(
+                b >= u,
+                f"{label}: minimum-filter join-irreducible failed |bd| >= |up| ({b} < {u})",
+            )
+
+
 def verify_z3_dl_obstruction_and_boundary_cert(
     tamper_dl: bool = False,
     tamper_boundary: bool = False,
@@ -79,7 +99,6 @@ def verify_z3_dl_obstruction_and_boundary_cert(
     ]
     elems = generate_reachable_sets(n, rules)
     if tamper_union:
-        # Remove one non-irredundant union element to test antimatroid gate rejection
         elems = [x for x in elems if x != elems[-1]]
     rem_mask = verify_is_antimatroid(n, elems, "Z3-109")
     require(len(elems) == 109, f"Z3-109: expected 109 feasible sets, got {len(elems)}")
@@ -91,7 +110,8 @@ def verify_z3_dl_obstruction_and_boundary_cert(
     )
 
     dl_count = 0
-    certified_boundary_count = 0
+    positive_ranks: list[int] = []
+    positive_surpluses: list[int] = []
     required_surplus = 9 if tamper_boundary else 8
 
     for j in join_irreds:
@@ -102,7 +122,8 @@ def verify_z3_dl_obstruction_and_boundary_cert(
         if in_dl:
             dl_count += 1
         if bd_cnt >= up_cnt:
-            certified_boundary_count += 1
+            positive_ranks.append(j.bit_count())
+            positive_surpluses.append(bd_cnt - up_cnt)
             require(
                 2 * up_cnt <= len(elems),
                 f"Z3-109: boundary-cover soundness violated for {j}",
@@ -115,19 +136,115 @@ def verify_z3_dl_obstruction_and_boundary_cert(
         f"Z3-109: expected J(L) intersect D(L) = empty, found {dl_count}",
     )
     require(
-        certified_boundary_count == 6,
-        f"Z3-109: expected 6 boundary-cover certified join-irreducibles, got {certified_boundary_count}",
+        len(positive_surpluses) == 6,
+        f"Z3-109: expected 6 boundary-cover certified join-irreducibles, got {len(positive_surpluses)}",
+    )
+    require(
+        positive_ranks == [4, 4, 4, 4, 4, 4],
+        f"Z3-109: expected all 6 certified join-irreducibles to have rank 4, got {positive_ranks}",
+    )
+    require(
+        sorted(positive_surpluses) == [5, 5, 5, 8, 8, 8],
+        f"Z3-109: expected exact sorted surpluses [5, 5, 5, 8, 8, 8], got {sorted(positive_surpluses)}",
     )
 
-    max_surplus = max(
-        sum((rem_mask[x] & j).bit_count() for x in elems if (x & j) == j)
-        - sum(1 for x in elems if (x & j) == j)
-        for j in join_irreds
-    )
+    max_surplus = max(positive_surpluses)
     require(
         max_surplus >= required_surplus,
         f"Z3-109: max boundary surplus {max_surplus} below required {required_surplus}",
     )
+    verify_argmin_filter_boundary_cover(elems, rem_mask, "Z3-109")
+
+
+def verify_crossgate_joshi_waphare_separation() -> None:
+    # 5-element antimatroid CrossGate-19:
+    # Atoms 0, 1, 4 are free (generating a 2^3 Boolean sublattice of breadth 3, hence non-planar);
+    # 2 requires {0} or {3}; 3 requires {1, 4} or {2}.
+    rules5 = [
+        [0],
+        [0],
+        [1 << 0, 1 << 3],
+        [(1 << 1) | (1 << 4), 1 << 2],
+        [0],
+    ]
+    elems19 = generate_reachable_sets(5, rules5)
+    rem19 = verify_is_antimatroid(5, elems19, "CrossGate-19")
+    require(len(elems19) == 19, f"CrossGate-19: expected 19 sets, got {len(elems19)}")
+
+    # Verify Boolean 2^3 atom sublattice on {0, 1, 4} (breadth >= 3, non-planar)
+    atom_bits = [0, 1, 4]
+    for mask3 in range(8):
+        s = 0
+        for idx, b in enumerate(atom_bits):
+            if (mask3 >> idx) & 1:
+                s |= 1 << b
+        require(s in elems19, "CrossGate-19: missing 2^3 Boolean sublattice element")
+
+    jis = [s for s in elems19 if s != 0 and rem19[s].bit_count() == 1]
+    non_atoms = [s for s in jis if s.bit_count() > 1]
+    max_non_atoms = [
+        m for m in non_atoms if not any(q != m and (q & m) == m for q in non_atoms)
+    ]
+    require(
+        len(non_atoms) == 4,
+        f"CrossGate-19: expected |J(L) \\ A(L)| = 4 (> 3), got {len(non_atoms)}",
+    )
+    require(
+        len(max_non_atoms) == 2,
+        f"CrossGate-19: expected |max(J(L) \\ A(L))| = 2, got {len(max_non_atoms)}",
+    )
+
+    # Compute Joshi-Waphare's global predecessor join 1' = join_{q in J(L)} lowerPred(q)
+    top = elems19[-1]
+    jw_one_prime = 0
+    for q in jis:
+        lower_pred_q = q ^ rem19[q]
+        jw_one_prime |= lower_pred_q
+    require(
+        jw_one_prime == top,
+        f"CrossGate-19: expected Joshi-Waphare 1' == top ({top}), got {jw_one_prime}",
+    )
+
+    # Verify both maximal non-atoms belong to D(L) and satisfy 2 * |up(m)| <= |L|
+    up_sizes: list[int] = []
+    for m in max_non_atoms:
+        up_m = [x for x in elems19 if (x & m) == m]
+        in_dl = all((rem19[x] & m) != 0 for x in up_m)
+        require(in_dl, f"CrossGate-19: maximal non-atom {m} must belong to D(L)")
+        require(
+            2 * len(up_m) <= len(elems19),
+            f"CrossGate-19: expected 2 * |up(m)| <= 19, got {len(up_m)}",
+        )
+        up_sizes.append(len(up_m))
+    require(
+        sorted(up_sizes) == [2, 4],
+        f"CrossGate-19: expected maximal non-atom filter sizes [2, 4], got {sorted(up_sizes)}",
+    )
+    verify_argmin_filter_boundary_cover(elems19, rem19, "CrossGate-19")
+
+    # Sharpness at |max(J(L) \ A(L))| = 3: 5-element antimatroid Blowup-12
+    rules_sharp = [
+        [0],
+        [0],
+        [1 << 0, 1 << 1],
+        [(1 << 0) | (1 << 1)],
+        [(1 << 1) | (1 << 2)],
+    ]
+    elems12 = generate_reachable_sets(5, rules_sharp)
+    rem12 = verify_is_antimatroid(5, elems12, "Blowup-12")
+    require(len(elems12) == 12, f"Blowup-12: expected 12 sets, got {len(elems12)}")
+    jis12 = [s for s in elems12 if s != 0 and rem12[s].bit_count() == 1]
+    na12 = [s for s in jis12 if s.bit_count() > 1]
+    max_na12 = [m for m in na12 if not any(q != m and (q & m) == m for q in na12)]
+    require(
+        len(max_na12) == 3,
+        f"Blowup-12: expected |max(J(L) \\ A(L))| = 3, got {len(max_na12)}",
+    )
+    m_fail = (1 << 0) | (1 << 2)
+    require(m_fail in max_na12, "Blowup-12: {0, 2} must be in max(J(L) \\ A(L))")
+    in_dl12 = all((rem12[x] & m_fail) != 0 for x in elems12 if (x & m_fail) == m_fail)
+    require(not in_dl12, "Blowup-12: {0, 2} must fail D(L) at |max(N)| = 3")
+    verify_argmin_filter_boundary_cover(elems12, rem12, "Blowup-12")
 
 
 def verify_maximal_and_top_rank_obstructions() -> None:
@@ -154,6 +271,7 @@ def verify_maximal_and_top_rank_obstructions() -> None:
         up_target == 17 and 2 * up_target > len(elems28),
         f"Blowup-28: expected |up(J)| = 17 > 14, got {up_target}",
     )
+    verify_argmin_filter_boundary_cover(elems28, rem28, "Blowup-28")
 
     # 2. 251-element 4-locker antimatroid on 11 elements where ALL maximum-rank join-irreducibles fail D(L)
     rules11 = [
@@ -182,9 +300,10 @@ def verify_maximal_and_top_rank_obstructions() -> None:
         up_cnt = sum(1 for x in elems251 if (x & j) == j)
         bd_cnt = sum((rem251[x] & j).bit_count() for x in elems251 if (x & j) == j)
         require(bd_cnt > up_cnt, "Locker-251: boundary-cover surplus failed on top-rank J")
+    verify_argmin_filter_boundary_cover(elems251, rem251, "Locker-251")
 
 
-def verify_exhaustive_m4_census() -> tuple[int, int]:
+def verify_exhaustive_m4_census() -> tuple[int, int, int]:
     full = 15
     families: list[list[int]] = []
 
@@ -209,10 +328,14 @@ def verify_exhaustive_m4_census() -> tuple[int, int]:
             backtrack(cand + 1, chosen_mask | (1 << cand))
 
     backtrack(0, 1 << full)
-    require(len(families) == 2479, f"m=4 census: expected 2479 lattices, got {len(families)}")
+    require(
+        len(families) == 2479,
+        f"m=4 labeled census: expected 2479 families, got {len(families)}",
+    )
 
     usm_cnt = 0
     non_usm_cnt = 0
+    non_usm_argmin_fails = 0
     for fam in families:
         elems = sorted(fam, key=lambda x: (x.bit_count(), x))
         n_l = len(elems)
@@ -259,7 +382,8 @@ def verify_exhaustive_m4_census() -> tuple[int, int]:
             non_usm_cnt += 1
 
         j_indices = [j for j in range(n_l) if len(preds[j]) == 1]
-        require(len(j_indices) >= 1, "m=4 census: empty J(L) on |L| >= 2")
+        require(len(j_indices) >= 1, "m=4 labeled census: empty J(L) on |L| >= 2")
+        j_stats: list[tuple[int, int]] = []
         best_surplus = -n_l
         for j in j_indices:
             sj = elems[j]
@@ -269,13 +393,28 @@ def verify_exhaustive_m4_census() -> tuple[int, int]:
                 if (elems[x] & sj) == sj:
                     up_cnt += 1
                     bd_cnt += sum(1 for y in preds[x] if (elems[y] & sj) != sj)
+            j_stats.append((up_cnt, bd_cnt - up_cnt))
             best_surplus = max(best_surplus, bd_cnt - up_cnt)
         require(
             best_surplus >= 0,
-            f"m=4 census: boundary-cover criterion failed with surplus {best_surplus}",
+            f"m=4 labeled census: boundary-cover criterion failed with surplus {best_surplus}",
         )
-    require(usm_cnt == 693 and non_usm_cnt == 1786, "m=4 census: unexpected USM split")
-    return usm_cnt, non_usm_cnt
+        min_up = min(u for u, _ in j_stats)
+        argmin_ok = all(diff >= 0 for u, diff in j_stats if u == min_up)
+        if is_usm:
+            require(
+                argmin_ok,
+                "m=4 labeled census: USM family violated argmin |up(j)| => |bd(up(j))| >= |up(j)|",
+            )
+        elif not argmin_ok:
+            non_usm_argmin_fails += 1
+
+    require(usm_cnt == 693 and non_usm_cnt == 1786, "m=4 labeled census: unexpected USM split")
+    require(
+        non_usm_argmin_fails == 12,
+        f"m=4 labeled census: expected 12 non-USM argmin failures, got {non_usm_argmin_fails}",
+    )
+    return usm_cnt, non_usm_cnt, non_usm_argmin_fails
 
 
 def main() -> None:
@@ -290,12 +429,14 @@ def main() -> None:
         tamper_boundary=args.tamper_boundary_bound,
         tamper_union=args.tamper_union_closure,
     )
+    verify_crossgate_joshi_waphare_separation()
     verify_maximal_and_top_rank_obstructions()
-    usm_cnt, non_usm_cnt = verify_exhaustive_m4_census()
+    usm_cnt, non_usm_cnt, non_usm_argmin_fails = verify_exhaustive_m4_census()
     print(
-        f"VERIFIED: Z3-109 (J intersect D(L) = 0, max boundary surplus = +8), "
-        f"Blowup-28 (17/28), Locker-251, and all 2479 m=4 lattices "
-        f"({usm_cnt} USM + {non_usm_cnt} non-USM)."
+        f"VERIFIED: Z3-109 (J intersect D(L) = 0, 6 rank-4 surpluses [5,5,5,8,8,8]), "
+        f"CrossGate-19 (Joshi-Waphare 1' = top, |max(N)| = 2 in D(L)), "
+        f"Blowup-12/28, Locker-251, and all 2479 labeled m=4 families "
+        f"({usm_cnt} USM with 0 argmin failures + {non_usm_cnt} non-USM with {non_usm_argmin_fails} argmin failures)."
     )
 
 
