@@ -37,7 +37,7 @@ Nash equilibrium (reachable or unreachable from $F^\star$) has social cost $\ome
 ## Machine-Checked Structural Results (Work in Progress toward Asymptotic Resolution)
 
 Building directly on `TruthMines.ShapleyNetworkDesignPoS.Defs` with zero model duplication, zero
-`sorry`, and zero `native_decide`, this package establishes sixteen general structural modules:
+`sorry`, and zero `native_decide`, this package establishes twenty general structural modules:
 
 1. **`OptPruning.lean` — Payment Conservation and `OPT`-Cutoff Subgame Equilibrium Lifting**:
    * `sum_playerCost_eq_socialCost`: Exact Shapley payment conservation
@@ -243,8 +243,7 @@ Building directly on `TruthMines.ShapleyNetworkDesignPoS.Defs` with zero model d
       classes, bounding the total cost of all crowded super-edges by
       $M_0 \cdot \text{multiScaleChargingConst} \cdot \sum_{s \in \mathrm{Ref}} c_{\mathrm{ref}}(s)$.
 
-16. **`WitnessMultiplicityAndReduction.lean` — Enriched Super-Edge Forest, `512`-Multiplicity Active-Prefix Witness Bound & End-to-End `priceOfStability` Reduction to Witness Crowding**:
-- `MonotoneSubgraphAndTourAbsorption.lean`: Proves automatic strict rooted arborescence structure (`isEoptLocalMin_posCost_unique_next`) and general-graph single simple zero-load critical ear extraction (`exists_single_zeroLoad_ear_of_isEoptLocalMin_not_nash`) at every `IsEoptLocalMin` state; establishes unconditional two-sided doubled-tour payment homogenization (`isEoptLocalMin_harmonicRange_playerCost_abs_sub_le`), wrap-around payment caps (`isEoptLocalMin_playerCost_le_of_rightHarmonicEnd_eq_two_mul`), the universal harmonic connector-sharing inequality (`sum_harmonicSum_sub_le_mul_sq`), arbitrary-size (`k >= 25`) tour-chain bridge absorption (`rosenthalPotential_tourChainBridgeAbsorb_sub_le`, `arbitrary_k_ge_25_bridge_amortization`, `isEoptLocalMin_no_load_one_close_superEdge`), and monotone-subgraph single-ear equilibrium descent (`exists_monotoneSubgraph_equilibrium`, `isEdgeSetGlobalMin_degreeTwo_walk_le_historical_walkCost`).
+16. **`WitnessMultiplicityAndReduction.lean` — Enriched Super-Edge Forest, `512`-Multiplicity Active-Prefix Witness Bound & Initial `priceOfStability` Reduction to Witness Crowding**:
     * `traceInternal`, `exists_multicast_posCost_enriched_superEdge_forest`: Upgrades
       `SuperEdgeForest.lean` with simple-path super-edges `(W u).IsPath`, pairwise edge-disjointness
       across all $u \in B$, uniform edge load `edgeLoad σ e = (visitors u).card` along every edge of
@@ -257,36 +256,92 @@ Building directly on `TruthMines.ShapleyNetworkDesignPoS.Defs` with zero model d
     * `dyadicClass256`, `multicast_bounded_load_cost_le`, `multicast_full_load_cost_le`,
       `multicast_posCost_socialCost_le_of_witness_ball_crowding`,
       `multicast_priceOfStability_le_of_posCost_witness_ball_crowding`: Combines simultaneous
-      minimum-edge-floor (`1 ≤ cost e`, eliminating zero-cost padding) and small-super-edge
-      rescaling (`|E| * 256^2 ≤ optSocialCost`, bounding all super-edges of cost $< 256^2$ by
-      $\le \operatorname{OPT}$), unconditional bounded-load Nash charging (`load ≤ 25` costs
-      $\le 1300\,\operatorname{OPT}$ in *every* pure Nash equilibrium), full-load (`load = n`,
-      $\le \operatorname{OPT}$) bounding, factor-$9$ active-tree contraction on
-      $2\,c(W(v)) < d_{\mathrm{tree}}(v)$, the $512$-multiplicity witness conversion, and
-      `multiscale_crowded_harmonic_tour_charging_bound` along the doubled optimal terminal-shortcut
-      tour (`m = 2n`, cost $\le 4\,\operatorname{OPT}$, eliminating wrap-around because
-      $\frac{1}{16} 256^\alpha \le \frac{1}{16}\,\operatorname{OPT} < 2\,\operatorname{OPT}$),
-      reducing an unconditional constant bound
-      `G.priceOfStability ≤ 13020 + 20480 * (M₀ : ℝ) * multiScaleChargingConst` for **all**
-      nonnegative-cost undirected multicast games cleanly to distinct-witness-player crowding
-      $\le M_0$ on high-load (`26 ≤ load < n`), large (`≥ 256^2`), active-tree-close super-edges.
+      minimum-edge-floor (`1 ≤ cost e`) and small-super-edge rescaling (`|E| * 256^2 ≤ optSocialCost`),
+      unconditional bounded-load Nash charging (`load ≤ 25` costs $\le 1300\,\operatorname{OPT}$),
+      full-load (`load = n`, $\le \operatorname{OPT}$) bounding, factor-$9$ active-tree contraction,
+      and `multiscale_crowded_harmonic_tour_charging_bound` along the doubled optimal shortcut tour.
+
+17. **`MonotoneSubgraphAndTourAbsorption.lean` — `IsEoptLocalMin` Arborescence Structure, Single-Ear Extraction, Universal Harmonic Connector-Sharing & Monotone-Subgraph Descent**:
+    * `isPureNash_restrictProfile_eoptActiveSubgraph`, `isEoptLocalMin_posCost_unique_next`,
+      `exists_single_zeroLoad_ear_of_isEoptLocalMin_not_nash`: Proves that every `IsEoptLocalMin`
+      state automatically forms a strict rooted arborescence (without `MakeTree`) and, whenever
+      `¬ IsPureNash σ`, extracts a *single* simple zero-load critical ear `E_ear : z → w` with all
+      internal vertices inactive in `σ` (generalizing Freeman–Haney–Panigrahi 2016, Lemma 10 to
+      arbitrary graphs).
+    * `isEoptLocalMin_harmonicRange_playerCost_abs_sub_le`,
+      `isEoptLocalMin_playerCost_le_of_rightHarmonicEnd_eq_two_mul`: Proves two-sided payment
+      homogenization `|C(a_mod j₁) - C(a_mod j₂)| ≤ 256^α / 16` across every valid harmonic range
+      on the doubled optimal tour and caps *every* player's payment at `(17 / 256) * 256^α` under
+      full-tour wrap-around (`rightHarmonicEnd = 2n`).
+    * `sum_harmonicSum_sub_le_mul_sq`, `rosenthalPotential_tourChainBridgeAbsorb_sub_le`,
+      `arbitrary_k_ge_25_bridge_amortization`, `isEoptLocalMin_close_superEdge_sharedPay_le`,
+      `isEoptLocalMin_no_load_one_close_superEdge`: Proves $\sum_{h \in F} H_{k-h} \le k(H_{|F|})^2$
+      and $2 H_k + (H_{k+1} - 1) < \frac{21}{50} k$ for all $k \ge 25$, ruling out load-$1$
+      persistence of close segments at every `IsEoptLocalMin` profile.
+    * `IsEdgeSetGlobalMin`, `exists_monotoneSubgraph_equilibrium`,
+      `isEdgeSetGlobalMin_degreeTwo_walk_le_historical_walkCost`: Proves shortest-path optimality of
+      every degree-$2$ super-edge of a monotone-subgraph equilibrium against all historical paths.
+
+18. **`ExternalSuperEdgeReduction.lean` — Optimal-Heavy Pruning, Global Low-Load-Prefix Elimination & Refined `priceOfStability` Reduction**:
+    * `optPartEdgeCost`, `extPartEdgeCost`, `optHeavy_superEdges_walkCost_sum_le_two_mul_socialCost`:
+      Eliminates $E_{\mathrm{opt}}$-heavy super-edges (`extPartEdgeCost < (1 / 2) * walkCost`), such
+      as $E_{\mathrm{opt}}$-internal caterpillar spines where wrap-around crowding is unbounded,
+      bounding their total cost across the entire graph by $\le 2\,\operatorname{OPT}$.
+    * `playerLowLoadCost`, `sum_playerLowLoadCost_le_mul_optSocialCost`,
+      `lowLoadPrefix_superEdges_walkCost_sum_le`: Double-counts per-player low-load (`load ≤ 25`)
+      traversal cost ($\le 32500\,\operatorname{OPT}$) against the $512$-per-scale witness bound and
+      base-$256$ geometric summation to eliminate *all* super-edges with
+      `walkCost (W w) ≤ 4 * playerLowLoadCost σ (wit w)` ($\le 17106212500\,\operatorname{OPT}$),
+      guaranteeing that every surviving witness merges to load $\ge 26$ within distance
+      $< \frac{1}{4}\,\operatorname{walkCost}(W(w))$ of its source terminal.
+    * `multicast_posCost_socialCost_le_of_external_highLoad_crowding`,
+      `multicast_priceOfStability_le_of_external_highLoad_crowding`: Reduces an unconditional
+      constant bound `G.priceOfStability ≤ 171062138040 + 10 * C_wrap + 20480 * M₀ * multiScaleChargingConst`
+      for all undirected multicast games to bounding `E_wrap` ($\le C_{\mathrm{wrap}}\,\operatorname{OPT}$)
+      and proper-ball witness crowding ($\le M_0$) solely on external-heavy, high-load-prefixed,
+      high-load (`26 ≤ load < n`), large (`≥ 256²`), close super-edges.
+
+19. **`MonotoneEarMetricAndScheduledAbsorb.lean` — Active-Suffix Critical-Ear Survival, Wrap-Around External-Edge Cap & Arbitrary-`K` Full-Ball Scheduled Absorption**:
+    * `ear_edges_subset_toPath_of_inactive_internals`,
+      `exists_activeSuffix_single_zeroLoad_ear_of_isEoptLocalMin_not_nash`,
+      `exists_monotoneSubgraph_equilibrium_under_wrapAround`: Proves by degree-$2$ inactive-internal
+      incidence that loop erasure (`Walk.toPath`) retains *every* edge of an active-suffix critical
+      ear at load $1$, yielding `walkCost E_ear < playerCost σ u`, and proves that under full-tour
+      wrap-around (`rightHarmonicEnd = 2n`), monotone-subgraph descent from $H_0 = E_{\mathrm{opt}}$
+      reaches a pure Nash equilibrium in which *every* external edge $e \in H_\star \setminus E_{\mathrm{opt}}$
+      satisfies `cost e < (17 / 256) * 256^α`.
+    * `IsFrozenEoptLocalMin`, `exists_isFrozenEoptLocalMin`,
+      `isFrozenEoptLocalMin_harmonicRange_playerCost_abs_sub_le`,
+      `frozenActivator_fullBall_abandon_or_absorb_potential_lt`: Proves that freezing a load-$1$
+      activator $i = a(j_1 \bmod n)$ on a close segment $W_{\mathrm{mid}}$ ($\ge 256^\alpha$) while
+      homogenizing $[j_1 + 1, j_1 + K]$ ($25 \le K < n$) forces **either** solo abandonment of
+      $W_{\mathrm{mid}}$ via $Q_{\mathrm{step}}(j_1)$ **or** simultaneous absorption of **all $K$
+      players** in $[j_1 + 1, j_1 + K]$ with strict potential drop
+      $\Delta\Phi < -\frac{1}{2} K \cdot \operatorname{walkEdgeCost}(W_{\mathrm{mid}})$
+      (generalizing Freeman–Haney–Panigrahi 2016, Algorithm 1–2 and Lemmas 12–13 to arbitrary graphs
+      and arbitrary ball sizes $25 \le K < n$).
+
+20. **`ScheduledEarDescentDynamics.lean` — Leak-Free Base-Frozen Homogenization & Load-`1 → {0, K + 1}` Post-Activation Transition**:
+    * `BaseConfinedExcept`, `IsBaseFrozenLocalMin`,
+      `exists_isBaseFrozenLocalMin_preserving_soleUser`,
+      `prefixRerouteProfile_baseConfinedExcept`,
+      `isBaseFrozenLocalMin_harmonicRange_playerCost_abs_sub_le`,
+      `scheduled_postActivation_abandon_or_fullBall_absorb`: Confining all non-activator players
+      $p \ne i$ to the pre-activation safe edge set $E_{\mathrm{base}} = \operatorname{supp}(\sigma) \cup E_{\mathrm{opt}}$
+      during frozen homogenization prevents intermediate partial-load ($2 \le \text{load} \le 25$)
+      leakage onto $W_{\mathrm{mid}}$, guaranteeing that every post-activation close external ear
+      either returns completely to load $0$ inside $E_{\mathrm{base}}$ or absorbs the entire
+      $K$-player harmonic ball ($25 \le K < n$) in one potential-dropping transition.
 
 ## Remaining Gap to an Unconditional Headline Theorem
 
-With static right harmonic interval trichotomy (`StaticHarmonicTour.lean`) and the end-to-end
-perturbation + simultaneous rescaling + load-split + $512$-witness-multiplicity reduction
-(`multicast_priceOfStability_le_of_posCost_witness_ball_crowding` in
-`WitnessMultiplicityAndReduction.lean`) completely machine-checked, Case-1/Case-2 interval
-charging and same-player multiplicity are **no longer open obligations**. Closing an unconditional
-$O(1)$ upper bound `G.priceOfStability ≤ 13020 + 20480 * M₀ * multiScaleChargingConst` for general
-undirected multicast games reduces to a single scheduled-descent crowding lemma (`hsched`):
-constructing on a normalized strictly positive-cost multicast game a potential-nonincreasing pure
-Nash equilibrium $\sigma_\star$ ($\Phi(\sigma_\star) \le \Phi(\sigma_{\mathrm{opt}})$) via scheduled
-homogenization + active-prefix $25$-player `groupBridgeAbsorbProfile` steps such that, for every
-high-load (`26 ≤ load < n`), large (`≥ 256^2`), active-tree-close super-edge $w_0$, at most $M_0 = O(1)$
-distinct witness players of same-class super-edges in $E_{\mathrm{high}}$ fall inside the static
-right harmonic ball $[j(w_0), r(w_0)]$ on the doubled optimal tour (accounting for degree-$2$
-super-edge coalescing when internal Steiner side-branches vacate). Conversely, any $\omega(1)$
-multicast lower-bound family would have to force unbounded distinct-witness-player crowding inside
-a single static harmonic ball of budget $\frac{1}{16} 256^\alpha$ across *every* potential-nonincreasing
-pure Nash equilibrium.
+With external-heavy & low-load-prefix pruning (`ExternalSuperEdgeReduction.lean`), wrap-around
+external-edge exclusion (`MonotoneEarMetricAndScheduledAbsorb.lean`), and leak-free arbitrary-$K$
+($25 \le K < n$) full-ball post-activation absorption (`ScheduledEarDescentDynamics.lean`) all
+machine-checked, closing an unconditional $O(1)$ upper bound on `priceOfStability` for general
+undirected multicast games reduces to coupling the multi-step trajectory of leak-free full-ball
+absorptions (`scheduled_postActivation_abandon_or_fullBall_absorb`) with degree-$2$ super-edge
+coalescing (when multiple smaller external ears merge into a higher-class super-edge) to bound
+`C_wrap` and proper-ball witness crowding $M_0 = O(1)$ on `E_core`—or, if multi-ear coalescing
+across double-exponentially growing visitor groups survives leak-free scheduled descent on every
+equilibrium, extracting an unconditional $\omega(1)$ lower-bound family.
