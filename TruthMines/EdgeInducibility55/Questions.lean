@@ -1,6 +1,6 @@
 import TruthMines.Frontier
 import TruthMines.EdgeInducibility55.AsymptoticSqueeze
-import TruthMines.EdgeInducibility55.PTree
+import TruthMines.EdgeInducibility55.DoubleCounting
 
 /-!
 # Named Questions and Open Frontier for `(5, 5)`-Edge-Inducibility
