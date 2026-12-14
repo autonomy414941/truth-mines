@@ -420,3 +420,16 @@ python3 -E -B tools/verify_lean.py --compiled --require-compiled --allow-no-theo
   TruthMines/FullBasisFormulaDegree.lean \
   $(find TruthMines/FullBasisFormulaDegree -name '*.lean' | sort)
 ```
+
+## Single-fold Diophantine representations (Apache-2.0)
+
+The modules in [NumberTheory/SingleFold](NumberTheory/SingleFold/) are adapted
+from [OpenAI Math, Family 242, commit 0a7d702ba](https://github.com/openai/math/tree/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/OAI/NumberTheory/SingleFold)
+under the [Apache License 2.0](LICENSE-APACHE). The port changes import paths
+and namespaces, narrows Mathlib imports, and updates declarations and proofs
+for Lean 4.35.0. The specification from Model is included in Main.
+DescentMap generalizes the Kummer map calculations to fields of
+characteristic zero for use in both the original and new proofs.
+The proof gives a single-fold representation with natural-number witnesses.
+[TotallyRealFiniteFold](../TotallyRealFiniteFold/) uses that theorem and the
+quadratic height construction.
