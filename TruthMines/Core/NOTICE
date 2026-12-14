@@ -547,3 +547,12 @@ and partial derivative arguments from
 under the [Apache License 2.0](LICENSE-APACHE). For a minimal dependent
 family it obtains one equation with all partial derivatives nonzero
 at the point, and it allows arbitrary universes.
+
+## `TruthMines/Core/RingTheory/Valuation/Specialization.lean` (Apache-2.0)
+
+Adapted from [OpenAI, *Math*, commit 0a7d702ba](https://github.com/openai/math/tree/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/OAI/NumberTheory/Transcendence/Deep/RZ/Cut.lean)
+under the [Apache License 2.0](LICENSE-APACHE). The normalizer and
+normalized algebraic relation are applied to reduction in an arbitrary
+residue field. The residue statement replaces the application to partitions
+of unity and works with a specified subfield containing the coefficient
+residues.
