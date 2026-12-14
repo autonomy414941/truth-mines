@@ -355,16 +355,55 @@ Building directly on `TruthMines.ShapleyNetworkDesignPoS.Defs` with zero model d
       or strict potential drop
       $\Delta\Phi < -\frac{1}{2} M \cdot \operatorname{walkEdgeCost}(W_{\mathrm{mid}})$.
 
+22. **`SteinerBranchAbsorptionAndCoalescing.lean` — Internal Steiner-Branch Group Absorption, Subtree-Ear High-Load Trajectory Budgets & Coalesced Super-Edge Elimination**:
+    * `upstreamSuperEdgeShortcutProfile`, `upstreamSuperEdgeShortcut_edgeLoad_eq_zero`,
+      `rosenthalPotential_upstreamSuperEdgeShortcut_sub_le`: Proves for arbitrary multi-source
+      multi-sink undirected Shapley games (without LCA construction or connector-disjointness
+      hypotheses) that rerouting all visitors `Vis` of an exclusive upstream super-edge `W_up`
+      across any connector `P_conn : w₁ → w₂` onto their downstream tails drops `W_up \ P_conn` to
+      load $0$, preserves `EoptConfined`, and changes $\Phi$ by at most
+      $H_{|\mathrm{Vis}|} \cdot (\operatorname{walkEdgeCost}(P_{\mathrm{conn}}) - \operatorname{walkEdgeCost}(W_{\mathrm{up}}))$,
+      eliminating ancestor-descendant close super-edges along coalesced spines.
+    * `siblingSuperEdgeAbsorbProfile`, `siblingSuperEdgeAbsorb_edgeLoad_eq_zero`,
+      `rosenthalPotential_siblingSuperEdgeAbsorb_sub_le`,
+      `siblingSuperEdgeAbsorb_potential_drop_of_le_card`: Proves that absorbing visitor group
+      $\mathrm{Vis}_1$ ($L_1 = |\mathrm{Vis}_1| \ge 1$) of an exclusive super-edge $W_1$ onto a
+      disjoint sibling super-edge $W_2$ (load $\ge L_2$) changes $\Phi$ by at most
+      $-H_{L_1} c(W_1) + (H_{L_2 + L_1} - H_{L_2}) c(W_2) + L_1 (\operatorname{Pay}_\sigma(P_{\mathrm{suf}, 2}) - \operatorname{Pay}_\sigma(P_{\mathrm{suf}, 1})) + H_{L_1} c(P_{\mathrm{conn}})$,
+      where $H_{L_2 + L_1} - H_{L_2} \le 1$ whenever $L_1 \le L_2$ (`harmonicSum_add_sub_le_one_of_le`).
+    * `subtreeEarRerouteProfile`, `subtreeEarReroute_edgeLoad_eq_zero`,
+      `rosenthalPotential_subtreeEarReroute_sub_le`, `harmonicSum_le_half_of_five_le`,
+      `highLoad_subtreeEar_trajectory_cost_le_socialCost`: Proves that simultaneously rerouting all
+      $L = |\mathrm{Vis}|$ visitors of $u$ onto a zero-load ear $W_{\mathrm{ear}} : u \to v$
+      empties every $\mathrm{Vis}$-exclusive outgoing branch edge $W_{\mathrm{excl}} \subseteq P_{\mathrm{ab}}$
+      to load $0$, satisfies
+      $\Delta\Phi \le L \cdot \Delta_1 - (L - H_L) c(W_{\mathrm{ear}}) - (H_L - 1) c(W_{\mathrm{excl}})$,
+      and caps the cumulative cost of all high-load ($L \ge \max(5, 2 H_n)$) improving subtree-ear
+      activations across any finite potential-nonincreasing trajectory from $\sigma_{\mathrm{opt}}$
+      by $\operatorname{socialCost}(\sigma_{\mathrm{opt}}) = \operatorname{OPT}$.
+    * `steinerBranchTourChainAbsorbProfile`,
+      `eoptConfined_steinerBranchTourChainAbsorbProfile`,
+      `steinerBranchTourChainAbsorb_edgeLoad_eq_zero`,
+      `rosenthalPotential_steinerBranchTourChainAbsorb_sub_le`,
+      `scheduled_steinerBranch_abandon_or_absorb`: Upgrades full-ball descendant absorption from
+      terminal-factoring groups to internal Steiner branching vertices $w_{\mathrm{br}}(t)$
+      ($\operatorname{walkEdgeCost}(P_{\mathrm{br,pre}}(t)) \le \frac{1}{32} \operatorname{walkEdgeCost}(W_{\mathrm{mid}})$),
+      reversing $P_{\mathrm{br,pre}}(t)$ inside $\operatorname{supp}(\sigma_{\mathrm{fr}})$ with zero
+      new external edges, deleting every $(\bigcup_{t < K} D_t)$-exclusive Steiner super-edge to
+      load $0$ even when $D_t$ includes outside-ball terminals, and guaranteeing strict potential
+      drop $\Delta\Phi < -\frac{3}{8} M \cdot \operatorname{walkEdgeCost}(W_{\mathrm{mid}})$ for all
+      $M = \sum_{t < K} |D_t| \ge K \ge 25$.
+
 ## Remaining Gap to an Unconditional Headline Theorem
 
 With unconditional `priceOfStability ≤ 1300` for $n \le 25$, external-heavy & low-load-prefix
 pruning (`ExternalSuperEdgeReduction.lean`), wrap-around external-edge exclusion
-(`MonotoneEarMetricAndScheduledAbsorb.lean`), and leak-free descendant-closed multiplicity-$M$
-($M \ge K \ge 25$) full-ball absorption with complete `load → 0` branch deletion
-(`DescendantBallAbsorptionAndTourOpt.lean`) all machine-checked, closing an unconditional $O(1)$
+(`MonotoneEarMetricAndScheduledAbsorb.lean`), and internal Steiner-branch full-ball absorption,
+coalesced-spine shortcutting, and high-load ($L \ge 2 H_n$) trajectory cost budgets
+(`SteinerBranchAbsorptionAndCoalescing.lean`) all machine-checked, closing an unconditional $O(1)$
 upper bound on `priceOfStability` for general undirected multicast games reduces to coupling the
-multi-step trajectory of descendant-closed full-ball absorptions
-(`scheduled_descendantBall_abandon_or_absorb`) with degree-$2$ super-edge coalescing to bound
-`C_wrap` and proper-ball witness crowding $M_0 = O(1)$ on `E_core` for $n \ge 26$—or, if multi-ear
-coalescing survives descendant-closed scheduled descent on every equilibrium, extracting an
-unconditional $\omega(1)$ lower-bound family.
+scheduled trajectory of internal Steiner-branch absorptions
+(`scheduled_steinerBranch_abandon_or_absorb`) with intermediate-load ($26 \le L < 2 H_n$) sibling
+coalescing to bound `C_wrap` and proper-ball witness crowding $M_0 = O(1)$ on `E_core` for
+$n \ge 26$—or extracting an unconditional $\omega(1)$ lower-bound family if intermediate-load
+sibling coalescing survives all pure Nash equilibria.
