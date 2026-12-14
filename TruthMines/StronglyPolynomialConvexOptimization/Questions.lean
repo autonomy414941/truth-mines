@@ -1,4 +1,5 @@
 import TruthMines.Frontier
+import TruthMines.Core.Optimization.UniformLinearSolverRAM
 import TruthMines.StronglyPolynomialConvexOptimization.UniformMonotoneLCPRAMCompiler
 
 /-!
@@ -545,5 +546,81 @@ theorem stage4b_uniform_monotone_lcp_compiler_verified :
   ⟨fun _ _ _ _ _ _ _ _ f hf _ M q s => monotoneLCPSignOracleOutput_map_iff f hf M q s,
     monotoneLCPQuestion_of_lpFeasibility_and_signOracle,
     allFiveQuestions_of_uniformSingleProgram_lp_and_lcpSignOracle⟩
+
+/-- Summary conjunction witnessing the Stage-5a single-program uniform Bird determinant RAM
+(`UniformDeterminantRAM.lean`), single-program uniform rectangular linear-system solver RAM
+(`UniformLinearSolverRAM.lean`), and ordered-field polyhedral vertex & polynomial bit-length
+rational primal/Farkas witness theorems:
+1. Single fixed `uniformDetProgram` evaluating `A.det` in `≤ polyBound 2050 7 n` steps over every
+   ordered field `K : Type` and maintaining `scalarBound (polyBound 11 4 (totalBits (matrixEntries A)))`
+   over `ℚ`,
+2. Single fixed `uniformSolveProgram` computing `Elimination.solve A b` for arbitrary rectangular
+   `m × d` linear systems in `≤ polyBound 772000 9 (d + m)` steps over every ordered field
+   `K : Type` and maintaining `scalarBound (polyBound 560 6 (totalBits input))` over `ℚ`,
+3. Ordered-field-to-`ℚ` linear feasibility descent with explicit cubic bit-size bound
+   `3 + 2 * (L² + (L + 1)(L + 2)L)` (`exists_lp_point_polynomial_bits`) and sparse normalized
+   Farkas witness alternative (`exists_short_feasibility_output`). -/
+theorem stage5a_uniform_determinant_and_linear_solver_verified :
+    (∀ (K : Type) [Field K] [LinearOrder K] [IsStrictOrderedRing K] (n : Nat)
+      (A : Matrix (Fin n) (Fin n) K),
+      ∃ (k : Nat) (tr : Fin (k + 1) → State K),
+        Trace TruthMines.Core.Optimization.UniformDeterminant.uniformDetProgram
+          (start [n] (matrixEntries A)) k tr ∧
+        k ≤ polyBound 2050 7 n ∧
+        (tr (Fin.last k)).output = some 0 ∧
+        (tr (Fin.last k)).data 0 = A.det) ∧
+    (∀ (n : Nat) (A : Matrix (Fin n) (Fin n) ℚ),
+      let L := totalBits (matrixEntries A)
+      ∃ (k : Nat) (tr : Fin (k + 1) → State ℚ),
+        Trace TruthMines.Core.Optimization.UniformDeterminant.uniformDetProgram
+          (start [n] (matrixEntries A)) k tr ∧
+        k ≤ polyBound 2050 7 n ∧
+        (∀ i, scalarBound (polyBound 11 4 L) (tr i)) ∧
+        (tr (Fin.last k)).output = some 0 ∧
+        (tr (Fin.last k)).data 0 = A.det) ∧
+    (∀ (K : Type) [Field K] [LinearOrder K] [IsStrictOrderedRing K] (m d : Nat)
+      (A : Matrix (Fin m) (Fin d) K) (b : Fin m → K),
+      let input := TruthMines.Core.Optimization.UniformLinearSolver.Geometry.encodedGramInput
+        (TruthMines.Core.Optimization.Elimination.augmentedRows A b)
+      ∃ k ≤ polyBound 772000 9 (d + m), ∃ tr : Fin (k + 1) → State K,
+        Trace TruthMines.Core.Optimization.Elimination.uniformSolveProgram
+          (start [d + 1, m] input) k tr ∧
+        (tr (Fin.last k)).output = some 0 ∧
+        TruthMines.Core.Optimization.Elimination.readSolutionFromHeader d
+          (tr (Fin.last k)).memory =
+          TruthMines.Core.Optimization.Elimination.solve A b) ∧
+    (∀ (m d : Nat) (A : Matrix (Fin m) (Fin d) ℚ) (b : Fin m → ℚ),
+      let input := TruthMines.Core.Optimization.UniformLinearSolver.Geometry.encodedGramInput
+        (TruthMines.Core.Optimization.Elimination.augmentedRows A b)
+      let L := totalBits input
+      ∃ k ≤ polyBound 772000 9 (d + m), ∃ tr : Fin (k + 1) → State ℚ,
+        Trace TruthMines.Core.Optimization.Elimination.uniformSolveProgram
+          (start [d + 1, m] input) k tr ∧
+        (tr (Fin.last k)).output = some 0 ∧
+        TruthMines.Core.Optimization.Elimination.readSolutionFromHeader d
+          (tr (Fin.last k)).memory =
+          TruthMines.Core.Optimization.Elimination.solve A b ∧
+        ∀ i, scalarBound (polyBound 560 6 L) (tr i)) ∧
+    (∀ (m d : Nat), 0 < m → ∀ (A : Matrix (Fin m) (Fin d) ℚ) (b : Fin m → ℚ),
+      let L := totalBits (TruthMines.Core.Optimization.UniformDeterminant.affineInput A b)
+      let bits := 3 + 2 * (L * L + (L + 1) * (L + 2) * L)
+      (∃ x : Fin d → ℚ, A *ᵥ x ≤ b ∧ ∀ j, ratBits (x j) ≤ bits) ∨
+      (∃ y : Fin m → ℚ, 0 ≤ y ∧ A.transpose *ᵥ y = 0 ∧ b ⬝ᵥ y = -1 ∧
+        (Finset.univ.filter fun i => y i ≠ 0).card ≤ A.rank + 1 ∧
+        ∀ i, ratBits (y i) ≤ bits)) := by
+  refine ⟨fun K _ _ _ n A =>
+      TruthMines.Core.Optimization.UniformDeterminant.uniformDetProgram_orderedField A,
+    fun n A =>
+      TruthMines.Core.Optimization.UniformDeterminant.uniformDetProgram_rational A,
+    fun K _ _ _ m d A b => ?_,
+    fun m d A b => ?_,
+    fun m d hm A b =>
+      TruthMines.Core.Optimization.PolyhedralWitnessBits.exists_short_feasibility_output hm A b⟩
+  · obtain ⟨k, hk, tr, htr, hout, _, houtH⟩ :=
+      TruthMines.Core.Optimization.Elimination.uniformSolveProgram_orderedField_polyBound A b
+    exact ⟨k, hk, tr, htr, hout, houtH⟩
+  · obtain ⟨k, hk, tr, htr, hout, _, houtH, hbits⟩ :=
+      TruthMines.Core.Optimization.Elimination.uniformSolveProgram_stronglyPolynomial_polyBound A b
+    exact ⟨k, hk, tr, htr, hout, houtH, hbits⟩
 
 end TruthMines.StronglyPolynomialConvexOptimization

@@ -530,6 +530,25 @@ slack duality library under namespace `TruthMines.Core.Optimization`, used by
   complementary primal/dual subspace basis construction, and `(m + 1)`-query LP oracle-to-witness
   recovery) under `TruthMines.Core.Optimization.{Elimination,CircuitRecovery}` with a per-file SPDX
   header.
+* `UniformDeterminantRAM.lean` consolidates `RAM/UniformFootprint.lean` and
+  `Compression/{UniformIndex,ProjectionCramer,RationalMinorSize,Elimination,UniformBirdStage,UniformBirdIterations,UniformDet,UniformBirdCellData,UniformBirdFinish,UniformBirdTerm,UniformBirdScan,UniformBirdCell,UniformDetFrame,UniformBirdInput}.lean`
+  together with `det_from_birdStages` and `detRegisterBits` (providing the single fixed
+  dimension-independent Bird determinant program `uniformDetProgram` over arbitrary ordered fields
+  with `polyBound 2050 7 n` step bound and `polyBound 11 4 (totalBits (matrixEntries A))` rational
+  `scalarBound`) under `TruthMines.Core.Optimization.{StructuredRAM,UniformDeterminant}` with a
+  per-file SPDX header.
+* `UniformLinearSolverRAM.lean` consolidates `RAM/Array.lean`, `Block.Eval.halted_trace` from
+  `RAM/Code.lean`, `Compression/{ProjectionVertex,ProjectionSmallPoint,ProjectionOutputBits}.lean`
+  and product/reciprocal `ratBits` lemmas from `Compression/PowerBits.lean`,
+  `Geometry/{MatrixBits,GramEncoding,UniformGramLayout,UniformTable,UniformGramInput,UniformProduct,UniformGramProducts,UniformCopy,UniformCopyTable,UniformCofactor,UniformInverse}.lean`
+  and the Bird-cofactor Gram inverse bit-bound core of `Geometry/GramAlgorithm.lean`, and
+  `Elimination/{UniformAccess,UniformFlag,UniformInitialize,UniformTabulate,UniformChoose,Mask,UniformMaskCell,UniformMaskTable,UniformDecision,UniformProbe,UniformBasisLayout,UniformScan,UniformRowBasis,UniformInverseLayout,UniformRebuild,UniformVectorMask,UniformInverseVector,MaskSolve,Augmented,SolveEquiv,UniformValues,UniformSolve,UniformSolveBits}.lean`
+  (providing the single fixed rectangular linear-system solver `uniformSolveProgram` over arbitrary
+  ordered fields with `polyBound 772000 9 (d + m)` step bound and `polyBound 560 6 (totalBits input)`
+  rational `scalarBound`, alongside ordered-field orthant-vertex extraction and polynomial-bit
+  rational primal/Farkas LP witnesses) under
+  `TruthMines.Core.Optimization.{StructuredRAM,UniformLinearSolver,Elimination,PolyhedralWitnessBits}`
+  with a per-file SPDX header.
 
 Audit command (pinned Lean 4.35.0 and Mathlib):
 

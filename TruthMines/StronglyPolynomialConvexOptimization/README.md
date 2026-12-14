@@ -89,8 +89,31 @@ compilers to the two core feasibility solvers**: LP Feasibility (`Theorem 1.1`) 
   complementary primal/dual subspace basis construction (`Presentation`, `complementary_basis_spec`),
   and `(m + 1)`-query ordered-field LP oracle-to-witness reduction (`solveLP`, `solveLP_spec`,
   `solveLP_service_bound`).
+* `TruthMines/Core/Optimization/UniformDeterminantRAM.lean`: Single fixed dimension-independent
+  `OrderedFieldRAM` Bird determinant program (`uniformDetProgram`, `uniformDetBlock`) with static
+  address-write footprint tracking (`AddressWrites`, `Block.Eval.address_frame_of_list`), Cramer
+  reduced-fraction height bounds (`cramer_reduced_height`, `rational_det_bits`,
+  `rational_minor_bits`), and polynomial intermediate Bird-stage bit bounds (`birdRegister_bits`,
+  `detRegisterBits`), evaluating `A.det` in `≤ polyBound 2050 7 n` steps over every ordered field
+  `K : Type` (`uniformDetProgram_orderedField`) while maintaining
+  `scalarBound (polyBound 11 4 (totalBits (matrixEntries A)))` over `ℚ`
+  (`uniformDetProgram_rational`).
+* `TruthMines/Core/Optimization/UniformLinearSolverRAM.lean`: Single fixed dimension-independent
+  `OrderedFieldRAM` rectangular linear-system solver (`uniformSolveProgram`) combining dense
+  dot-product & rectangular table loops (`Dense.dotBlock`, `uniformTableBlock`,
+  `uniformRowProductBlock`), Bird-cofactor Gram inversion (`uniformGramInversePhase`,
+  `gram_inverse_bits`), fixed-order masked-Gram rank scanning (`maskGram`,
+  `uniformBasisScan`, `uniformRowBasisProgram`), and augmented canonical recovery
+  (`augmented_basis`, `augmented_recovery`, `fixedSolve_eq_solve`) to compute
+  `Elimination.solve A b` in `≤ polyBound 772000 9 (d + m)` steps over every ordered field `K : Type`
+  (`uniformSolveProgram_orderedField_polyBound`) with
+  `scalarBound (polyBound 560 6 (totalBits input))` over `ℚ`
+  (`uniformSolveProgram_stronglyPolynomial_polyBound`), together with ordered-field orthant-vertex
+  extraction and cubic-bit rational primal/Farkas LP witness theorems
+  (`exists_orthant_tight_submatrix`, `exists_small_rat_feasible`, `exists_lp_point_polynomial_bits`,
+  `exists_short_normalized_certificate`, `exists_short_feasibility_output`).
 
-## Settled Modules — Stages 1–4a (`0 sorry`, `0` warnings)
+## Settled Modules — Stages 1–5a (`0 sorry`, `0` warnings)
 
 1. **Monotone Matrix Calculus, Congruence Weighted-SOS Factorization, and Extension Persistence
    (`MonotoneMatricesAndCongruence.lean`)**:
@@ -260,23 +283,39 @@ compilers to the two core feasibility solvers**: LP Feasibility (`Theorem 1.1`) 
      `@[open_question]` targets in `Questions.lean` to `Theorem 1.1` LP Feasibility and
      `MonotoneLCPSignOracle`.
 
-## Remaining Campaign Relay Roadmap (Stages 5–6: Core Linear & Pricing Engines)
+9. **Stage-5a Uniform Bird Determinant & Rectangular Linear-System Solver RAM Engine and
+   Polynomial-Bit Polyhedral Witnesses (`UniformDeterminantRAM.lean`,
+   `UniformLinearSolverRAM.lean`, `Questions.lean`)**:
+   - **`uniformDetProgram`**: single fixed `OrderedFieldRAM.Program` evaluating `A.det` for any
+     `n × n` matrix in `≤ polyBound 2050 7 n` steps over every ordered field `K : Type` while
+     maintaining `scalarBound (polyBound 11 4 (totalBits (matrixEntries A)))` over `ℚ`.
+   - **`uniformSolveProgram`**: single fixed `OrderedFieldRAM.Program` computing
+     `Elimination.solve A b` for arbitrary rectangular `m × d` linear systems via masked-Gram
+     basis scanning and Bird-cofactor Gram inversion in `≤ polyBound 772000 9 (d + m)` steps over
+     every ordered field `K : Type` while maintaining `scalarBound (polyBound 560 6 (totalBits input))`
+     over `ℚ`.
+   - **Ordered-Field Polyhedral Vertices & Cubic-Bit Rational LP Witnesses**: proves orthant-cut
+     vertex extraction over arbitrary ordered fields (`exists_orthant_tight_submatrix`),
+     ordered-field-to-`ℚ` linear feasibility descent (`exists_lp_point_polynomial_bits`), and the
+     explicit `3 + 2 * (L² + (L + 1)(L + 2)L)` bit-size primal/sparse-Farkas witness dichotomy
+     (`exists_short_feasibility_output`).
 
-* **Stage 5 — Uniform Linear Solver & Determinant RAM Engine and Monotone Price-Game Sign Oracle (`Theorem 6.1`)**:
-  Distill the uniform ordered-field linear-system and determinant `OrderedFieldRAM` bytecode engine
-  (`UniformLinearSolver.lean`) and compile the calibrated bounded-polyhedron perspective convex-QP
-  label test (`signedSlotCandidate_perspective_iff`,
-  `calibrated_perspectiveQP_excludes_conflicting_labels`) on short rational bases `B`
-  (`|B_{r, s}| ≤ 3`, total rational input bit-length `poly(N)` at `H = 2^{100 N^2}, ε = H^{-10}`)
-  together with price-game slot demands (`UniformSingleProgramMonotoneLCPSignOracle`, completely
-  non-circular and independent of `StronglyPolynomialMonotoneLCP` and `compileConvexQP`), closing
+## Remaining Campaign Relay Roadmap (Stages 5b–6: Core Pricing & Calibration Engines)
+
+* **Stage 5b — Monotone Price-Game Sign Oracle (`Theorem 6.1`)**:
+  Compile the calibrated bounded-polyhedron perspective convex-QP label test
+  (`signedSlotCandidate_perspective_iff`, `calibrated_perspectiveQP_excludes_conflicting_labels`)
+  on short rational bases `B` (`|B_{r, s}| ≤ 3`, total rational input bit-length `poly(N)` at
+  `H = 2^{100 N^2}, ε = H^{-10}`) together with price-game slot demands
+  (`UniformSingleProgramMonotoneLCPSignOracle`, completely non-circular and independent of
+  `StronglyPolynomialMonotoneLCP` and `compileConvexQP`), closing
   `StronglyPolynomialMonotoneLCPQuestion` modulo `Theorem 1.1` via
   `monotoneLCPQuestion_of_lpFeasibility_and_signOracle`.
 * **Stage 6 — Ordered-Field LP Feasibility Engine (`Theorem 1.1`)**:
-  Distill the extremal price game (`Theorem 3.1`), online basis calibration (`Theorem 2.1`), and
-  real-closure / Tarski ordered-field transfer to prove `UniformSingleProgramLPFeasibility`,
-  unconditionally closing all five `@[open_question]` targets via
-  `allFiveQuestions_of_uniformSingleProgram_lp_and_lcpSignOracle`.
+  Distill the extremal price game (`Theorem 3.1`), online basis calibration & minor-log proxy
+  compression (`Theorem 2.1`, `Theorem 8.1`), and real-closure / Tarski ordered-field transfer to
+  prove `UniformSingleProgramLPFeasibility`, unconditionally closing all five `@[open_question]`
+  targets via `allFiveQuestions_of_uniformSingleProgram_lp_and_lcpSignOracle`.
 
 ## Verification
 
