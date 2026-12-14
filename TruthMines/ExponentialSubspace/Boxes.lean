@@ -13,12 +13,18 @@ open Matrix Module Finset Filter
 
 variable {ι : Type} [Fintype ι] {M : Matrix ι ι ℂ} {b : ι → ℕ} {B : ℕ}
 
-private lemma discrete_boxes (hM : LinearIndependent ℂ M.row)
-    (hE : ∀ i j, M i j ∈ exponentialField) (hb : ∑ l, b l < B * Fintype.card ι) :
+/-- A fixed rational exceptional space on a discrete sequence of scales,
+for each choice of integral weights with a strict volume saving. -/
+def DiscreteBoxes (M : Matrix ι ι ℂ) : Prop :=
+  ∀ ⦃b : ι → ℕ⦄ ⦃B : ℕ⦄, ∑ l, b l < B * Fintype.card ι →
     ∃ R : ℕ, 0 < R ∧ ∃ W : Submodule ℚ (ι → ℚ), W ≠ ⊤ ∧
       ∀ᶠ n : ℕ in atTop, ∀ x : ι → ℤ,
         (∀ l, (n : ℝ)^(R*n*B) * ‖(M *ᵥ fun i => x i) l‖ ≤ (n : ℝ)^(R*n*b l)) →
-        (fun i => (x i : ℚ)) ∈ W := by
+        (fun i => (x i : ℚ)) ∈ W
+
+theorem discrete_boxes (hM : LinearIndependent ℂ M.row)
+    (hE : ∀ i j, M i j ∈ exponentialField) : DiscreteBoxes M := by
+  intro b B hb
   obtain ⟨a, s, u, _, hu⟩ := columns M hM hE
   obtain ⟨D, hD⟩ := exists_grid s hb
   let t := grid s (D+1)
@@ -83,14 +89,13 @@ private lemma bracket {R : ℕ} (hR : 0 < R) (N : ℕ) {q : ℝ} (hq : (N : ℝ)
 
 /-- All sufficiently large real dilations of the same box give a single
 exceptional rational subspace. -/
-theorem real_boxes (hM : LinearIndependent ℂ M.row)
-    (hE : ∀ i j, M i j ∈ exponentialField)
+theorem DiscreteBoxes.real_boxes (hD : DiscreteBoxes M)
     (hb : ∑ l, (b l + 1) < B * Fintype.card ι) :
     ∃ W : Submodule ℚ (ι → ℚ), W ≠ ⊤ ∧
       ∀ᶠ q : ℝ in atTop, ∀ x : ι → ℤ,
         (∀ l, q^B * ‖(M *ᵥ fun i => x i) l‖ ≤ q^(b l)) →
         (fun i => (x i : ℚ)) ∈ W := by
-  obtain ⟨R, hR, W, hW, h⟩ := discrete_boxes hM hE hb
+  obtain ⟨R, hR, W, hW, h⟩ := hD hb
   have he := eventually_all.mpr (fun l => next_power (b l) R)
   obtain ⟨N, hN⟩ := eventually_atTop.1 (h.and he)
   refine ⟨W, hW, ?_⟩
@@ -105,5 +110,16 @@ theorem real_boxes (hM : LinearIndependent ℂ M.row)
   refine (pow_le_pow_left₀ hq' hqn.le (b l)).trans ?_
   rw [← pow_mul]
   exact (hN n hn).2 l
+
+/-- All sufficiently large real dilations of the same box give a single
+exceptional rational subspace. -/
+theorem real_boxes (hM : LinearIndependent ℂ M.row)
+    (hE : ∀ i j, M i j ∈ exponentialField)
+    (hb : ∑ l, (b l + 1) < B * Fintype.card ι) :
+    ∃ W : Submodule ℚ (ι → ℚ), W ≠ ⊤ ∧
+      ∀ᶠ q : ℝ in atTop, ∀ x : ι → ℤ,
+        (∀ l, q^B * ‖(M *ᵥ fun i => x i) l‖ ≤ q^(b l)) →
+        (fun i => (x i : ℚ)) ∈ W :=
+  (discrete_boxes hM hE).real_boxes hb
 
 end TruthMines.ExponentialSubspace

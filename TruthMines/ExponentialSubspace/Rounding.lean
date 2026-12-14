@@ -69,8 +69,7 @@ lemma round_weights (hB : (A+1) * Fintype.card ι < B) (hq : 1 < q)
 
 /-- The subspaces can be fixed simultaneously for all boxes, at all
 sufficiently large scales. -/
-theorem product_boxes (A : ℕ) (hM : LinearIndependent ℂ M.row)
-    (hE : ∀ i j, M i j ∈ exponentialField) :
+theorem DiscreteBoxes.product_boxes (hD : DiscreteBoxes M) (A : ℕ) :
     ∃ W : Finset (Submodule ℚ (ι → ℚ)), (∀ w ∈ W, w ≠ ⊤) ∧
       ∀ᶠ q : ℝ in atTop, ∀ x : ι → ℤ,
         (∀ l, ‖(M *ᵥ fun i => x i) l‖ ≤ q^A) →
@@ -82,7 +81,7 @@ theorem product_boxes (A : ℕ) (hM : LinearIndependent ℂ M.row)
     (fun b => ∑ i, (b i + 1) < B * Fintype.card ι)
   have hc (b : T) : ∑ i, (b.val i + 1) < B * Fintype.card ι :=
     (mem_filter.mp b.property).2
-  choose W hW hw using fun b : T => real_boxes hM hE (hc b)
+  choose W hW hw using fun b : T => hD.real_boxes (hc b)
   refine ⟨univ.image W, ?_, ?_⟩
   · intro w hw
     obtain ⟨b, _, rfl⟩ := mem_image.mp hw
@@ -93,5 +92,16 @@ theorem product_boxes (A : ℕ) (hM : LinearIndependent ℂ M.row)
   have ht : b ∈ T := mem_filter.mpr ⟨Fintype.mem_piFinset.mpr fun i =>
     mem_range.mpr (Nat.lt_succ_of_le (hb i)), hs⟩
   exact ⟨_, mem_image_of_mem W (mem_univ ⟨b, ht⟩), h ⟨b, ht⟩ x he⟩
+
+/-- The subspaces can be fixed simultaneously for all boxes, at all
+sufficiently large scales. -/
+theorem product_boxes (A : ℕ) (hM : LinearIndependent ℂ M.row)
+    (hE : ∀ i j, M i j ∈ exponentialField) :
+    ∃ W : Finset (Submodule ℚ (ι → ℚ)), (∀ w ∈ W, w ≠ ⊤) ∧
+      ∀ᶠ q : ℝ in atTop, ∀ x : ι → ℤ,
+        (∀ l, ‖(M *ᵥ fun i => x i) l‖ ≤ q^A) →
+        q^(2 * Fintype.card ι) * (∏ i, ‖(M *ᵥ fun j => x j) i‖) < 1 →
+        ∃ w ∈ W, (fun i => (x i : ℚ)) ∈ w :=
+  (discrete_boxes hM hE).product_boxes A
 
 end TruthMines.ExponentialSubspace

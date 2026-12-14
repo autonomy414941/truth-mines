@@ -185,12 +185,12 @@ lemma adjoin_value {x : ℂ} (hx : x ∈ Algebra.adjoin ℚ exponentialValues) :
       convolve_exp _ _⟩
     exact fun x hx y hy => mem_image.mpr ⟨(x,y), mem_product.mpr ⟨hx,hy⟩, rfl⟩
 
-/-- Clear all denominators at once, retaining a common frequency set. -/
-lemma common_denominator {ι : Type} [Fintype ι] (x : ι → ℂ) (hx : ∀ i, x i ∈ exponentialField) :
-    ∃ (a : ℂ) (s : Finset ℂ) (u : ι → Distribution), a ≠ 0 ∧
-      (∀ i, u i ∈ space s) ∧ ∀ i, u i Complex.exp = a * x i := by
+/-- Simultaneous denominator clearing for rational expressions in a set. -/
+lemma clear_adjoin {ι : Type} [Fintype ι] {S : Set ℂ} (x : ι → ℂ)
+    (hx : ∀ i, x i ∈ IntermediateField.adjoin ℚ S) :
+    ∃ a : ℂ, a ≠ 0 ∧ ∀ i, a * x i ∈ Algebra.adjoin ℚ S := by
   classical
-  let E := Algebra.adjoin ℚ exponentialValues
+  let E := Algebra.adjoin ℚ S
   have h (i) : ∃ b : ℂ, b ∈ E ∧ b ≠ 0 ∧ b * x i ∈ E := by
     obtain ⟨r, hr, s, hs, he⟩ := IntermediateField.mem_adjoin_iff_div.mp (hx i)
     by_cases hz : s = 0
@@ -206,8 +206,16 @@ lemma common_denominator {ι : Type} [Fintype ι] (x : ι → ℂ) (hx : ∀ i, 
     unfold a
     rw [← mul_prod_erase _ b (mem_univ i), mul_right_comm]
     exact E.mul_mem (he i) (E.prod_mem (fun j _ => hb j))
+  exact ⟨a, prod_ne_zero_iff.mpr (fun i _ => hn i), ha⟩
+
+/-- Clear all denominators at once, retaining a common frequency set. -/
+lemma common_denominator {ι : Type} [Fintype ι] (x : ι → ℂ) (hx : ∀ i, x i ∈ exponentialField) :
+    ∃ (a : ℂ) (s : Finset ℂ) (u : ι → Distribution), a ≠ 0 ∧
+      (∀ i, u i ∈ space s) ∧ ∀ i, u i Complex.exp = a * x i := by
+  classical
+  obtain ⟨a, hn, ha⟩ := clear_adjoin (S := exponentialValues) x hx
   choose s u hu he' using fun i => adjoin_value (ha i)
-  refine ⟨a, univ.biUnion s, u, prod_ne_zero_iff.mpr (fun i _ => hn i), fun i => ?_, he'⟩
+  refine ⟨a, univ.biUnion s, u, hn, fun i => ?_, he'⟩
   exact space_mono (subset_biUnion_of_mem s (mem_univ i)) (hu i)
 
 end TruthMines.ExponentialSubspace

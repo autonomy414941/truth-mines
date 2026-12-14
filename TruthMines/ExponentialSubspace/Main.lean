@@ -43,8 +43,7 @@ private lemma power_saving {H ε P : ℝ} {k L : ℕ} (hH : 1 < H) (hL : (k : �
     ← Real.rpow_mul_natCast hH'.le, inv_mul_eq_div]
   exact Real.rpow_lt_rpow_of_exponent_lt hH ((div_lt_iff₀ hL').mpr hL)
 
-private lemma large_vectors (hM : LinearIndependent ℂ M.row)
-    (hE : ∀ i j, M i j ∈ exponentialField) {ε : ℝ} (hε : 0 < ε) :
+private lemma large_vectors (hD : DiscreteBoxes M) {ε : ℝ} (hε : 0 < ε) :
     ∃ (W : Finset (Submodule ℚ (ι → ℚ))) (H : ℝ), (∀ w ∈ W, w ≠ ⊤) ∧
       ∀ x : ι → ℤ, H ≤ ‖x‖ → (∏ i, ‖(M *ᵥ fun j => x j) i‖) ≤ ‖x‖ ^ (-ε) →
         ∃ w ∈ W, (fun j => (x j : ℚ)) ∈ w := by
@@ -52,7 +51,7 @@ private lemma large_vectors (hM : LinearIndependent ℂ M.row)
   obtain ⟨L, hL⟩ := exists_nat_gt ((k : ℝ) / ε)
   have hL' : 0 < L := by exact_mod_cast lt_of_le_of_lt (by positivity : 0 ≤ (k : ℝ) / ε) hL
   have hL'' : (k : ℝ) < ε * L := by rw [mul_comm]; exact (div_lt_iff₀ hε).mp hL
-  obtain ⟨W, hW, h⟩ := product_boxes (2*L) hM hE
+  obtain ⟨W, hW, h⟩ := hD.product_boxes (2*L)
   have hh := (tendsto_rpow_atTop (by positivity : 0 < (L : ℝ)⁻¹)).eventually h
   have hm := eventually_all.mpr fun i => eventually_ge_atTop (∑ j, ‖M i j‖)
   obtain ⟨H, hH⟩ := eventually_atTop.1 ((eventually_gt_atTop (1 : ℝ)).and (hm.and hh))
@@ -62,15 +61,13 @@ private lemma large_vectors (hM : LinearIndependent ℂ M.row)
   rw [mul_comm 2 L, pow_mul, Real.rpow_inv_natCast_pow (norm_nonneg _) hL'.ne']
   exact forms_bound x i (hm' i)
 
-/-- The Archimedean Subspace Theorem for the field of rational Taylor
-exponential sums. There is no independence condition on the frequencies. -/
-theorem subspace_theorem (hd : 2 ≤ Fintype.card ι) (hM : LinearIndependent ℂ M.row)
-    (hE : ∀ i j, M i j ∈ exponentialField) {ε : ℝ} (hε : 0 < ε) :
+/-- Discrete weighted boxes imply the Archimedean product inequality. -/
+theorem DiscreteBoxes.subspace_theorem (hD : DiscreteBoxes M) (hd : 2 ≤ Fintype.card ι) {ε : ℝ} (hε : 0 < ε) :
     ∃ W : Finset (Submodule ℚ (ι → ℚ)), (∀ w ∈ W, w ≠ ⊤) ∧
       ∀ x : ι → ℤ, x ≠ 0 → (∏ i, ‖(M *ᵥ fun j => x j) i‖) ≤ ‖x‖ ^ (-ε) →
         ∃ w ∈ W, (fun j => (x j : ℚ)) ∈ w := by
   classical
-  obtain ⟨W, H, hW, h⟩ := large_vectors hM hE hε
+  obtain ⟨W, H, hW, h⟩ := large_vectors hD hε
   let T := (isCompact_closedBall (0 : ι → ℤ) H).finite_of_discrete.toFinset
   let V (x : ι → ℤ) : Submodule ℚ (ι → ℚ) := ℚ ∙ (fun j => (x j : ℚ))
   refine ⟨W ∪ T.image V, ?_, ?_⟩
@@ -90,6 +87,15 @@ theorem subspace_theorem (hd : 2 ≤ Fintype.card ι) (hM : LinearIndependent �
       exact ⟨w, mem_union_left _ hw, hmem⟩
     · have ht : x ∈ T := by simpa [T, Metric.mem_closedBall] using hx
       exact ⟨V x, mem_union_right _ (mem_image_of_mem V ht), Submodule.mem_span_singleton_self _⟩
+
+/-- The Archimedean Subspace Theorem for the field of rational Taylor
+exponential sums. There is no independence condition on the frequencies. -/
+theorem subspace_theorem (hd : 2 ≤ Fintype.card ι) (hM : LinearIndependent ℂ M.row)
+    (hE : ∀ i j, M i j ∈ exponentialField) {ε : ℝ} (hε : 0 < ε) :
+    ∃ W : Finset (Submodule ℚ (ι → ℚ)), (∀ w ∈ W, w ≠ ⊤) ∧
+      ∀ x : ι → ℤ, x ≠ 0 → (∏ i, ‖(M *ᵥ fun j => x j) i‖) ≤ ‖x‖ ^ (-ε) →
+        ∃ w ∈ W, (fun j => (x j : ℚ)) ∈ w :=
+  (discrete_boxes hM hE).subspace_theorem hd hε
 
 /-- The shared `IntegerProduct` interface with no finite places. -/
 theorem integerProduct :

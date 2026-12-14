@@ -460,3 +460,18 @@ using a factorial limit for exact linear relations.
 [Disjoint](NumberTheory/Transcendence/Fields/Disjoint.lean)
 extracts the passage from algebraic to linear disjointness and stability
 under relative algebraic closure from Fields/Disjoint.
+
+## Cyclic differential modules (Apache-2.0)
+
+[Cyclic](LinearAlgebra/Determinant/Cyclic.lean) generalizes the annihilator
+argument in NumberTheory/ABC/Zero/Wronskian from
+[OpenAI Math, commit 0a7d702ba](https://github.com/openai/math/tree/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/OAI/NumberTheory/ABC/Zero)
+under the [Apache License 2.0](LICENSE-APACHE). The port for Lean 4.35.0
+uses an abstract shift on the dual of a free module, so it applies in a
+moving basis as well as to ordinary Wronskians.
+
+[LinearSystem](Algebra/PowerSeries/LinearSystem.lean) extracts the formal
+initial-value theorem for matrix differential equations in
+[PeriodBounds/MarkedSystems/FormalFlags/TransportLaws](https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/OAI/NumberTheory/Transcendence/PeriodBounds/MarkedSystems/FormalFlags/TransportLaws.lean)
+from the same Apache-2.0 release. It narrows the imports and changes
+the namespace for Lean 4.35.0.

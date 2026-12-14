@@ -20,12 +20,11 @@ open Matrix Module Finset
 
 variable {ι J : Type} [Fintype ι] [Fintype J] {s r t : Finset ℂ}
 
-private lemma inverse_over (M : Matrix ι ι ℂ) (hM : LinearIndependent ℂ M.row)
-    (hE : ∀ i j, M i j ∈ exponentialField) :
-    ∃ X : Matrix ι ι ℂ, (∀ i j, X i j ∈ exponentialField) ∧
+lemma inverse_over {E : IntermediateField ℚ ℂ} (M : Matrix ι ι ℂ) (hM : LinearIndependent ℂ M.row)
+    (hE : ∀ i j, M i j ∈ E) :
+    ∃ X : Matrix ι ι ℂ, (∀ i j, X i j ∈ E) ∧
       ∀ x : ι → ℂ, X *ᵥ M *ᵥ x = x := by
   classical
-  let E := exponentialField
   let f := algebraMap E ℂ
   let N : Matrix ι ι E := Matrix.of fun i j => ⟨M i j, hE i j⟩
   have he : f.mapMatrix N = M := rfl
@@ -43,7 +42,7 @@ lemma columns (M : Matrix ι ι ℂ) (hM : LinearIndependent ℂ M.row)
     (hE : ∀ i j, M i j ∈ exponentialField) :
     ∃ (a : ℂ) (s : Finset ℂ) (u : ι → ι → space s), a ≠ 0 ∧
       ∀ (x : ι → ℂ) (i : ι), (∑ l, (M *ᵥ x) l / a * (u l i).val Complex.exp) = x i := by
-  obtain ⟨X, hX, hx⟩ := inverse_over M hM hE
+  obtain ⟨X, hX, hx⟩ := inverse_over (E := exponentialField) M hM hE
   obtain ⟨a, s, u, ha, hu, he⟩ := common_denominator
     (fun p : ι × ι => X p.1 p.2) (fun _ => hX _ _)
   refine ⟨a, s, fun l i => ⟨u (i,l), hu _⟩, ha, fun x i => ?_⟩

@@ -35,7 +35,9 @@ lemma grid_add (s : Finset ℂ) (D : ℕ) (a : ℂ) (ha : a ∈ s) (x : ℂ) (hx
   exact mem_image.mpr ⟨k', mem_univ _, by
     simp [k', add_smul, sum_add_distrib, ite_smul, i]⟩
 
-private lemma small_step (r : ℕ → ℕ) (k u v : ℕ) (hu : u < v)
+/-- A positive sequence with a polynomial upper bound has an arbitrarily small
+relative growth step. -/
+lemma small_step (r : ℕ → ℕ) (k u v : ℕ) (hu : u < v)
     (h0 : 0 < r 0) (h : ∀ n, r n ≤ (n+1)^k) :
     ∃ n, u * r (n+1) < v * r n := by
   by_cases hz : u = 0

@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.ExponentialDigits.Disjoint
-public import TruthMines.MahlerPeriods.Subseries
+public import TruthMines.MahlerPeriods.ProductDisjoint
 
 /-!
 # Lindemann–Weierstrass over Mahler values and sparse expansions
@@ -20,11 +20,8 @@ open Core.NumberTheory.Transcendence MahlerPeriods
 
 /-- Linear disjointness over the algebraic numbers of the relative
 algebraic closures of the two fields inside the complex numbers. -/
-theorem combined_disjoint : combinedField.acl.LinearDisjoint exponentialExtension.acl := by
-  apply closures_disjoint
-  intro I _ x hx
-  obtain ⟨σ, hs⟩ := values_sampling (A := mahlerField ⊔ lacunaryField) x hx
-  exact ⟨σ, fun i => sup_le (sup_le mahlerField_finite_le lacunaryField_finite_le) le_rfl (hs i)⟩
+theorem combined_disjoint : combinedField.acl.LinearDisjoint exponentialExtension.acl :=
+  product_field.combined_disjoint
 
 /-- Any rationally linearly independent family of algebraic numbers
 has exponentials algebraically independent over the algebraic closure
