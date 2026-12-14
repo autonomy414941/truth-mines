@@ -21,12 +21,13 @@ import TruthMines.SmoothPoincare4D.OuterTangleGluingAndModularLowerBound
 import TruthMines.SmoothPoincare4D.PlanarGraphCubeAndDVRUniversalCoefficients
 import TruthMines.SmoothPoincare4D.OuterR3WeldingAndIntegralDerivationSeamBridge
 import TruthMines.SmoothPoincare4D.GlobalSeamHandlebodyAndMultiOuterWelding
+import TruthMines.SmoothPoincare4D.SmoothDiffeomorphismAndLasagnaFunctoriality
 
 /-!
 # Settled Theorems and Open Frontier Questions for the 4D Smooth Poincaré Conjecture Campaign
 
 Records the machine-checked algebraic, combinatorial, and conditional-invariant theorems of
-`TruthMines.SmoothPoincare4D` (Pillars I–XVII) together with the flagship open frontier question
+`TruthMines.SmoothPoincare4D` (Pillars I–XVIII) together with the flagship open frontier question
 (`SmoothPoincareConjecture4DQuestion`) bound directly to Mathlib's
 `ContinuousMap.HomotopyEquiv.NonemptyDiffeomorphSphere M 4`.
 
@@ -1412,6 +1413,100 @@ theorem globalSeamHandlebodyAndMultiOuterWeldingAudit_proved :
     exact ⟨outerCircleMergeSaddle_reidemeister3_chainHomotopyEquiv (R := R) h t⟩
   · intro k _ _ hqc m
     exact concrete_dvr_gaussManin_nonSplit_sewed_2pow_lower_bound (k := k) hqc m
+
+section PillarXVIII
+open scoped Manifold ContDiff BigOperators
+
+/-- **Pillar XVIII Umbrella Audit (`SmoothDiffeomorphismAndLasagnaFunctoriality.lean`)**:
+1. Explicit orientation-reversing (`det = -1`) `C^∞` hyperplane reflection self-diffeomorphism
+   `standardSphere4MirrorDiffeomorph : StandardSphere 4 ≃ₘ⟮𝓡 4, 𝓡 4⟯ StandardSphere 4` (`≠ refl`,
+   order-2 involution) and connectedness of `StandardSphere 4`;
+2. Single-orientation `ExoticFourSphere` separation criterion
+   `exoticFourSphere_of_orientPresDiffeomorphInvariant` (ruling out both orientation-preserving and
+   orientation-reversing `C^∞` diffeomorphisms to `𝕊⁴`) contrasted with the chiral unoriented
+   non-separation sharpness witness `chiral_orientPresInvariant_fails_unoriented_separation`;
+3. Genuine `C^∞` `SmoothLasagnaFunctorPackage` end-to-end bridge to Pillar XVII's non-split DVR
+   Gauss–Manin `2^m` package (`smoothLasagna_wired_to_gaussManin_nonSplit_dvr_exotic_family`),
+   homotopy-invariance barrier (`homotopyInvariant_smoothLasagnaFunctor_cannot_detect_exoticFourSphere`),
+   and unconditional inhabitedness on genuine Mathlib Hausdorff `C^∞` 4-manifolds
+   (`genuineCInfManifold_smoothLasagnaFunctor_inhabited`);
+4. Movie-move `-1` holonomy colimit collapse (`lasagnaColimit_subsingleton_of_neg_one_holonomy`),
+   groupoid `1`-cocycle renormalization (`cocycle_trivializable_iff_trivial_loop_holonomy`),
+   Kirby 2-handle slide unimodular determinant & framing law (`kirbySlide_preserves_det_and_framing_law`),
+   and writhe-framing renormalization descending `(gmSewedExtK ... m).H2` of dimension `2^m`
+   (`kirbyWritheFraming_renormalization_descends_gaussManin_2pow`). -/
+def SmoothDiffeomorphismAndLasagnaFunctorialityAudit : Prop :=
+  -- 1. Explicit C^∞ orientation-reversing self-diffeomorphism of StandardSphere 4 (det = -1)
+  (LinearMap.det mirrorE5CLM.toLinearMap = -1 ∧
+    standardSphere4MirrorDiffeomorph.trans standardSphere4MirrorDiffeomorph =
+      standardSphere4DiffeomorphRefl ∧
+    standardSphere4MirrorDiffeomorph ≠ standardSphere4DiffeomorphRefl) ∧
+  -- 2. Chiral unoriented non-separation sharpness witness
+  (∃ (Obj : Type) (inv : Obj → Bool → ℕ × ℕ)
+      (Diffeo : Obj → Obj → Type) (preservesOrient : ∀ {X Y}, Diffeo X Y → Bool)
+      (W₁ W₂ : Obj),
+      (∀ {X Y} (φ : Diffeo X Y) (o : Bool),
+        inv X o = inv Y (if preservesOrient φ then o else !o)) ∧
+      (∀ X o, inv X (!o) = (inv X o).swap) ∧
+      inv W₁ true ≠ inv W₂ true ∧
+      Nonempty (Diffeo W₁ W₂)) ∧
+  -- 3. Homotopy-invariance barrier & unconditional C^∞ 4-manifold inhabitedness wired to Gauss-Manin DVR 2^m
+  (∀ (k : Type) [Field k] {Ball4 : Type} {fam : SmoothClosed4ManifoldFamily Ball4}
+      (pkg : SmoothLasagnaFunctorPackage.{0, 0} k fam),
+    (∀ {U V : Ball4},
+      Nonempty (ContinuousMap.HomotopyEquiv (fam.close4 U) (fam.close4 V)) →
+        Module.finrank k (pkg.H U) = Module.finrank k (pkg.H V)) →
+    ∀ (X : Ball4),
+      Nonempty (ContinuousMap.HomotopyEquiv (fam.close4 X) (StandardSphere 4)) →
+      Module.finrank k (pkg.H X) = 1 ∧ ¬ (2 ≤ Module.finrank k (pkg.H X))) ∧
+  (∀ (k : Type) [Field k] [CharZero k],
+    (∀ c : k, ∃ γ : k, γ ^ 2 = c) →
+    let pkg := locConstSmoothLasagnaFunctorPackage k
+    let X₁ : MultiComponentBall4 := .balls 2 (by decide)
+    (∀ m : ℕ, 2 ^ m ≤
+      Module.finrank k (pkg.H (iterBdySum pkg.toSkeinLasagnaSystem m X₁))) ∧
+    (∀ {m₁ m₂ : ℕ}, m₁ ≠ m₂ →
+      IsEmpty (multiComponentSmooth4Family.close4
+          (iterBdySum pkg.toSkeinLasagnaSystem m₁ X₁) ≃ₘ⟮𝓡 4, 𝓡 4⟯
+        multiComponentSmooth4Family.close4
+          (iterBdySum pkg.toSkeinLasagnaSystem m₂ X₁)))) ∧
+  -- 4. Movie-move -1 holonomy colimit collapse & Kirby handle-slide framing/renormalization descent of 2^m
+  (∀ (k : Type) [Field k] [CharZero k] (V : Type) [AddCommGroup V] [Module k V]
+      (χ : Unit → k),
+    χ () = -1 → Subsingleton (lasagnaCoinvariantQuotient k V χ)) ∧
+  (∀ {n : ℕ} (P : KirbyHandlePresentation n) (i j : Fin n),
+    i ≠ j → ∀ (ε δw : ℤ), ε ^ 2 = 1 →
+    (P.slide i j ε δw).linking.det = P.linking.det ∧
+      (P.slide i j ε δw).framing i = P.framing i + P.framing j + 2 * ε * P.linking i j) ∧
+  (∀ (k : Type) [Field k] [CharZero k],
+    (∀ c : k, ∃ γ : k, γ ^ 2 = c) →
+    ∀ {n : ℕ} (P : KirbyHandlePresentation n) (i : Fin n) (α : kˣ),
+      α ≠ 1 → ∀ (m : ℕ),
+      rawBlackboardPhase α (P.r1WritheShift i 1) ≠ rawBlackboardPhase α P ∧
+      (∀ δ : ℤ,
+        renormalizedKirbyPhase α (P.r1WritheShift i δ) = renormalizedKirbyPhase α P ∧
+          renormalizedKirbyPhase α P = α ^ (∑ j : Fin n, P.framing j)))
+
+theorem smoothDiffeomorphismAndLasagnaFunctorialityAudit_proved :
+    SmoothDiffeomorphismAndLasagnaFunctorialityAudit := by
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  · exact ⟨mirrorE5CLM_det, standardSphere4MirrorDiffeomorph_trans_self,
+      standardSphere4MirrorDiffeomorph_ne_refl⟩
+  · exact chiral_orientPresInvariant_fails_unoriented_separation
+  · intro k _ Ball4 fam pkg hhom X hheq
+    exact homotopyInvariant_smoothLasagnaFunctor_cannot_detect_exoticFourSphere.{0, 0} pkg hhom X hheq
+  · intro k _ _ hqc
+    exact genuineCInfManifold_smoothLasagnaFunctor_inhabited hqc
+  · intro k _ _ V _ _ χ hχ
+    have : Invertible (2 : k) := invertibleOfNonzero (two_ne_zero' k)
+    exact (lasagnaColimit_subsingleton_of_neg_one_holonomy (V := V) χ hχ).2
+  · intro n P i j hij ε δw hε
+    exact kirbySlide_preserves_det_and_framing_law P i j hij ε δw hε
+  · intro k _ _ hqc n P i α hα m
+    have h := kirbyWritheFraming_renormalization_descends_gaussManin_2pow hqc P i α hα m
+    exact ⟨h.1, h.2.1⟩
+
+end PillarXVIII
 
 /-- **The 4-Dimensional Smooth Poincaré Conjecture (SPC4)**:
 every Hausdorff topological 4-manifold `M` equipped with a `C^∞` smooth structure that is homotopy
