@@ -61,34 +61,55 @@ theorem expand_other (hu : Hadamard u ρ) (hα : Supported S α) (h : ‖f.σ α
   simpa only [Finset.sum_const_zero, add_zero, moment] using
     expand_series (L := fun _ => 0) hu hα h (hc.weight hu l) hm a
 
-private theorem single_label (hα : Supported S α) (hr : r ∈ profile u s)
-    (hE : f.E = profile u s) (hv : f.V = vector S α)
-    (he : ∀ r n, f.factor r n = f.σ (c (index u s r n) * α ^ exponent u s r n))
-    (l : ℕ) :
-    ∃ z : Piece f, z.t = middle hα (weight u c l) hr ∧ z.labels.card ≤ 1 ∧
-      z.symbol = C (residueExponent u s r ^ l) * X r := by
-  let t := middle hα (weight u c l) hr
-  let m := fun n => (exponent u s r n : ℂ)
-  have hw : t.w = ({r} : Multiset ℝ).sum • f.V := by rw [Multiset.sum_singleton, hv]; rfl
-  have he' (n : ℕ) : t.value f.σ n = (m ^ l) n * f.common {r} n := by
-    rw [middle_value]
-    simp only [Frame.common, Multiset.map_singleton, Multiset.prod_singleton, he,
-      weight, map_mul, map_pow, map_natCast, Pi.pow_apply, m, exponent, mul_assoc]
-  let z : Piece f := {
-    t := t
-    labels := {r}
-    mem := by simpa [hE] using hr
-    a := m ^ l
-    slow := (slow_exponent hr).pow l
-    eq := he'
-    cone := by rw [hw, sub_self, norm_zero, map_smul, f.kills, smul_zero, mul_zero]
-    visible := fun _ => hw
-  }
-  refine ⟨z, rfl, le_rfl, ?_⟩
-  change monomial ({r} : Multiset ℝ).toFinsupp (s.red (m ^ l)) = _
-  rw [Multiset.toFinsupp_singleton, Scale.red_pow (slow_exponent hr)]
-  simpa only [pow_one, residueExponent] using (C_mul_X_pow_eq_monomial
-    (a := residueExponent u s r ^ l) (s := r) (n := 1)).symm
+/-- A common factor may be removed from every middle term. Keep the
+remaining subexponential multiplier in the directional derivative. -/
+theorem expand_factored (hu : Hadamard u ρ) (hα : Supported S α) (h : ‖f.σ α‖ < 1)
+    (hc : Small u c) (hE : profile u s ⊆ f.E) (hv : f.V = vector S α)
+    (v : ℝ → s.Residue)
+    (hon : ∀ r ∈ profile u s, ∃ m : ℕ → ℂ, Slow s m ∧ s.red m = v r ∧
+      ∀ n, f.σ (c (index u s r n) * α ^ exponent u s r n) = m n * f.factor r n)
+    (hoff : ∀ r ∈ f.E, r ∉ profile u s → v r = 0) (a : ℝ) :
+    ∃ P, Expands f a 1 (∑' n, f.σ (c n * α ^ u n)) P ∧
+      (∀ᶠ k in (atTop : Filter ℝ),
+        constantCoeff (P k) = algebraMap ℂ s.Residue (∑' n, f.σ (c n * α ^ u n))) ∧
+      ∀ r ∈ f.E, ∀ᶠ k in (atTop : Filter ℝ), pderiv r (P k) = C (v r) := by
+  have hm (r : ℝ) (hr : r ∈ profile u s) :
+      ∃ z : Piece f, z.t = middle hα c hr ∧ z.labels.card ≤ 1 ∧ z.symbol = C (v r) * X r := by
+    obtain ⟨m,hs,hm,he⟩ := hon r hr
+    let t := middle hα c hr
+    have hw : t.w = ({r} : Multiset ℝ).sum • f.V := by rw [Multiset.sum_singleton,hv]; rfl
+    let z : Piece f := {
+      t := t
+      labels := {r}
+      mem := by simpa using hE hr
+      a := m
+      slow := hs
+      eq := fun n => by
+        rw [middle_value]
+        simpa only [Frame.common,Multiset.map_singleton,Multiset.prod_singleton] using he n
+      cone := by simp [hw,f.kills]
+      visible := fun _ => hw
+    }
+    refine ⟨z,rfl,le_rfl,?_⟩
+    change monomial ({r} : Multiset ℝ).toFinsupp (s.red m) = _
+    rw [Multiset.toFinsupp_singleton,hm]
+    simpa only [pow_one] using (C_mul_X_pow_eq_monomial (a := v r) (s := r) (n := 1)).symm
+  refine ⟨_,expand_series hu hα h hc hm a,.of_forall fun _ => by simp [Scale.embed],?_⟩
+  intro r he
+  by_cases hr : r ∈ profile u s
+  · filter_upwards [(hu.gaps s).covers hr] with k hk
+    simp only [Scale.embed, RingHom.comp_apply, map_add, pderiv_C, zero_add, map_sum, pderiv_C_mul]
+    rw [Finset.sum_eq_single_of_mem r hk]
+    · simp
+    · intro t _ ht
+      rw [pderiv_X_of_ne ht,mul_zero]
+  · refine .of_forall fun k => ?_
+    simp only [Scale.embed, RingHom.comp_apply, map_add, pderiv_C, zero_add, map_sum, pderiv_C_mul]
+    rw [Finset.sum_eq_zero]
+    · simp [hoff r he hr]
+    · exact fun t ht => by
+        have hne : t ≠ r := fun heq => hr (heq ▸ (((hu.gaps s).mem_band _ _).mp ht).1)
+        rw [pderiv_X_of_ne hne,mul_zero]
 
 theorem expand_distinguished (hu : Hadamard u ρ) (hα : Supported S α) (h : ‖f.σ α‖ < 1)
     (hc : Small u c) (hE : f.E = profile u s) (hv : f.V = vector S α)
@@ -99,17 +120,11 @@ theorem expand_distinguished (hu : Hadamard u ρ) (hα : Supported S α) (h : �
         constantCoeff (P k) = algebraMap ℂ s.Residue (moment f.σ α u c l)) ∧
       ∀ r ∈ f.E, ∀ᶠ k in (atTop : Filter ℝ),
         pderiv r (P k) = C (residueExponent u s r ^ l) := by
-  refine ⟨_, expand_series hu hα h (hc.weight hu l)
-    (fun _ hr => single_label hα hr hE hv he l) a, ?_, ?_⟩
-  · exact .of_forall fun _ => by simp [Scale.embed, moment]
-  · intro r hr
-    rw [hE] at hr
-    filter_upwards [(hu.gaps s).covers hr] with k hk
-    simp only [Scale.embed, RingHom.comp_apply, map_add, pderiv_C, zero_add, map_sum,
-      pderiv_C_mul]
-    rw [Finset.sum_eq_single_of_mem r hk]
-    · simp
-    · intro r' _ hn
-      rw [pderiv_X_of_ne hn, mul_zero]
+  refine expand_factored hu hα h (hc.weight hu l) hE.ge hv
+    (fun r => residueExponent u s r ^ l) ?_ (fun _ hr hn => (hn (hE ▸ hr)).elim) a
+  intro r hr
+  refine ⟨(fun n => (exponent u s r n : ℂ)) ^ l, (slow_exponent hr).pow l,
+    Scale.red_pow (slow_exponent hr) _, fun n => ?_⟩
+  simp only [he,weight,map_mul,map_pow,map_natCast,Pi.pow_apply,exponent,mul_assoc]
 
 end TruthMines.LacunarySeries

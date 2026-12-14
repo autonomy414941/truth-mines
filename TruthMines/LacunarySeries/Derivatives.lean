@@ -24,7 +24,7 @@ open scoped Classical Topology
 
 variable {K ι : Type} [Field K] [NumberField K]
 
-private theorem euler_mem {σ : K →+* ℂ} {α : K} {u : ℕ → ℕ} {ρ : ℝ} {c : ℕ → K}
+theorem euler_mem {σ : K →+* ℂ} {α : K} {u : ℕ → ℕ} {ρ : ℝ} {c : ℕ → K}
     (hu : Hadamard u ρ) (hc : Small u c) (h : ‖σ α‖ < 1)
     (L : IntermediateField PeriodComplex ℂ) {N : ℕ}
     (hd : ∀ k ≤ N, iteratedDeriv k (series σ u c) (σ α) ∈ L) :

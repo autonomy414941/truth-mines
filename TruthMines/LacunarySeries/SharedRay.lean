@@ -48,36 +48,6 @@ def component (s : Scale) (σ : K →+* ℂ) (β α : K) (u : ℕ → ℕ) (r : 
   if α = β ∧ r ∈ profile u s then
     s.red (residualPower s (σ β) r (exponent u s r)) else 0
 
-private theorem on_ray (hα : Supported S α) (hr : r ∈ profile u s)
-    (hE : profile u s ⊆ f.E) (hV : f.V = vector S α)
-    (he : f.factor = magnitude s (log ‖f.σ α‖)) :
-    ∃ z : Piece f, z.t = middle hα (fun _ => 1) hr ∧ z.labels.card ≤ 1 ∧
-      z.symbol = C (component s f.σ α α u r) * X r := by
-  let t := middle hα (fun _ => 1) hr
-  let a := residualPower s (f.σ α) r (exponent u s r)
-  have hz : f.σ α ≠ 0 := (map_ne_zero_of_mem_nonZeroDivisors f.σ f.σ.injective
-    (mem_nonZeroDivisors_of_ne_zero hα.ne))
-  have hw : t.w = ({r} : Multiset ℝ).sum • f.V := by rw [Multiset.sum_singleton, hV]; rfl
-  have ha (n : ℕ) : t.value f.σ n = a n * f.common {r} n := by
-    rw [middle_value, one_mul, map_pow]
-    simp only [a, residualPower, Frame.common, Multiset.map_singleton, Multiset.prod_singleton,
-      he, div_mul_cancel₀ _ (magnitude_ne _ _ _ _)]
-  let z : Piece f := {
-    t := t
-    labels := {r}
-    mem := by simpa using hE hr
-    a := a
-    slow := residualPower_slow hz (normalized hr)
-    eq := ha
-    cone := by simp [hw,f.kills]
-    visible := fun _ => hw
-  }
-  refine ⟨z, rfl, by simp [z], ?_⟩
-  change monomial ({r} : Multiset ℝ).toFinsupp (s.red a) = _
-  rw [Multiset.toFinsupp_singleton]
-  simpa [component, hr, a] using
-    (C_mul_X_pow_eq_monomial (a := s.red a) (n := 1) (s := r)).symm
-
 theorem expand_component (hu : Hadamard u ρ) (hα : Supported S α)
     (h : ‖f.σ α‖ < 1) (hE : profile u s ⊆ f.E)
     (hV : f.V = vector S β) (he : f.factor = magnitude s (log ‖f.σ β‖))
@@ -90,25 +60,13 @@ theorem expand_component (hu : Hadamard u ρ) (hα : Supported S α)
   have hc : Small u (fun _ => (1 : K)) := by simp [Small]
   by_cases hβ : α = β
   · subst β
-    have hex := expand_series (D := 1) (L := fun r => C (component s f.σ α α u r) * X r)
-      hu hα h hc (fun _ hr => on_ray hα hr hE hV he) a
-    simp only [one_mul, map_pow] at hex
-    refine ⟨_,hex,.of_forall fun _ => by simp [Scale.embed,gapValue],?_⟩
-    intro r _
-    by_cases hr : r ∈ profile u s
-    · filter_upwards [(hu.gaps s).covers hr] with k hk
-      simp only [Scale.embed, RingHom.comp_apply, map_add, pderiv_C, zero_add, map_sum, pderiv_C_mul]
-      rw [Finset.sum_eq_single_of_mem r hk]
-      · simp
-      · intro t _ ht
-        rw [pderiv_X_of_ne ht,mul_zero]
-    · refine .of_forall fun k => ?_
-      simp only [Scale.embed, RingHom.comp_apply, map_add, pderiv_C, zero_add, map_sum, pderiv_C_mul]
-      rw [Finset.sum_eq_zero]
-      · simp [component,hr]
-      · exact fun t ht => by
-          have hne : t ≠ r := fun heq => hr (heq ▸ (((hu.gaps s).mem_band _ _).mp ht).1)
-          rw [pderiv_X_of_ne hne,mul_zero]
+    have hz : f.σ α ≠ 0 := (map_ne_zero_iff f.σ f.σ.injective).mpr hα.ne
+    have hex := expand_factored hu hα h hc hE hV (component s f.σ α α u) (by
+      intro r hr
+      refine ⟨_,residualPower_slow hz (normalized hr),by simp [component,hr],fun n => ?_⟩
+      simp only [one_mul,map_pow,residualPower,he,div_mul_cancel₀ _ (magnitude_ne _ _ _ _)])
+      (fun r _ hr => by simp [component,hr]) a
+    simpa only [one_mul,map_pow,gapValue] using hex
   · have hex := (expand_other hu hα h hc (hcone hβ) 0 a).mono (show 0 ≤ (1 : ℕ) by decide)
     simp only [moment, weight, pow_zero, one_mul, map_pow] at hex
     exact ⟨_,hex,.of_forall fun _ => by simp [Scale.embed,gapValue],
