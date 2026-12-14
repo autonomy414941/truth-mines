@@ -509,3 +509,12 @@ power bounds from
 under the [Apache License 2.0](LICENSE-APACHE). The extraction uses
 arbitrary absolute values, a varying reference sequence and a strict
 gap for the exponential scale.
+
+## Logarithmic limits at a place (Apache-2.0)
+
+[PowerLimit](NumberTheory/Arith/Place/PowerLimit.lean) extracts the
+power inequality and the nonarchimedean part of the limiting absolute
+value construction from
+[OpenAI Math, Vojta/Geometry/ArithmeticLimit/Construction](https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/OAI/NumberTheory/Vojta/Geometry/ArithmeticLimit/Construction.lean)
+under the [Apache License 2.0](LICENSE-APACHE). The extraction works
+along a filter at one place, without an ambient ultraproduct field.
