@@ -7,7 +7,7 @@ import TruthMines.BitLevelMatrixMultiplication.TriRectangularRank
 import TruthMines.TetrahedronCircuitExponent.RectangularMatMul
 
 /-!
-# Carry-Free 3D Kronecker Word-RAM Matrix Multiplication, Monomial Sumset Lower Bound, and Integer Block Schemes
+# Carry-Free 3D Kronecker Word-RAM Matrix Multiplication and Integer Block Schemes
 
 This module establishes the Word-RAM and Kronecker-packing side of bit-level matrix multiplication,
 grounded directly on `TruthMines.Core.ComputationalModels.WordRAM` (`Int → BitVec W` signed-address
@@ -25,18 +25,9 @@ memory semantics):
    Constructs an explicit concrete `List StdInstr` program `quadraticPackedMatMulProg n hn S` of
    `9 n² + 4 n + 4` instructions solving `IntMatMulProblem` on `W`-bit words for all `n ≥ 1` and
    all nonnegative `b`-bit integer matrices `A, B` at **linear** word length
-   `W ≥ (2 n - 1) * S + 1 = Θ(n (b + log n))`, demonstrating unconditionally that the formal
-   arithmetic circuit lower bound `Ω(n^{9/4})` fails in the linear-word transdichotomous Word RAM
-   (`ω_RAM = 2 < 9 / 4`).
+   `W ≥ (2 n - 1) * S + 1 = Θ(n (b + log n))`.
 
-3. **Sharp Monomial Kronecker Sumset Lower Bound (`kronecker_monomial_degree_ge_product`)**:
-   Every single-product monomial Kronecker substitution `X_{i,k} ↦ X_{i,k} Z^{α(i,k)}`,
-   `Y_{k,j} ↦ Y_{k,j} Z^{β(k,j)}` whose formal polynomial product over *any* nontrivial semiring
-   (including `𝔽₂[Z]`) isolates `∑_k X_{i,k} Y_{k,j}` at exponent `γ(i, j)` must satisfy
-   `∃ i k k' j, B₁ * B₂ * B₃ - 1 ≤ α i k + β k' j` (matching our `B₁ * B₃ * (2 B₂ - 1) - 1` upper
-   bound within factor `2`).
-
-4. **Cleared-Denominator Integer Bilinear Schemes & Unsigned-Difference Packed Block Algebra
+3. **Cleared-Denominator Integer Bilinear Schemes & Unsigned-Difference Packed Block Algebra
    (`ScaledIntMatMulScheme`, `exists_scaledIntMatMulScheme`, `packedDiffBlockMul_ident`)**:
    Clearing rational denominators of `exists_bilinearMatMulScheme ℚ` produces exact integer scaled
    bilinear matrix-multiplication schemes over `ℤ` reaching exponent `9 / 4 + ε` (and general

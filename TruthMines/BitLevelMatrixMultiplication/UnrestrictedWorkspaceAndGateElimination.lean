@@ -1506,50 +1506,6 @@ theorem sixVsSeven_exists_affine_agreement_three_fourths {I O : Type} [Fintype I
   rw [hcard2, hsz, hfilt] at hA
   exact ⟨A, by simpa using hA⟩
 
-/-- **`(3 / 4) ^ M` Single-Gate Affine-Agreement Inequality for `SixVsSeven.Circuit` Matrix Multiplication**:
-Every fan-in-2 XOR–AND circuit `C` computing `n × n` `𝔽₂`-matrix multiplication satisfies
-`3 ^ C.size * 2 ^ (n ^ 2 - n ^ 2 / 4) ≤ 4 ^ C.size * 2 ^ (2 * n)`. -/
-theorem sixVsSeven_three_fourths_agreement_matMul_bound {n : ℕ}
-    (C : SixVsSeven.Circuit (MatMulVar n n n) (Fin n × Fin n))
-    (hC : ∀ z : MatMulVar n n n → ZMod 2, C.outVal z = matMulMap (ZMod 2) n z) :
-    3 ^ C.size * 2 ^ (n ^ 2 - n ^ 2 / 4) ≤ 4 ^ C.size * 2 ^ (2 * n) := by
-  obtain ⟨A, hA⟩ :=
-    sixVsSeven_exists_affine_agreement_three_fourths C (matMulMap (ZMod 2) n)
-  have hfull :
-      ((Finset.univ : Finset (MatMulVar n n n → ZMod 2)).filter fun z =>
-        C.outVal z = matMulMap (ZMod 2) n z).card = 2 ^ (2 * n ^ 2) := by
-    have heq :
-        ((Finset.univ : Finset (MatMulVar n n n → ZMod 2)).filter fun z =>
-          C.outVal z = matMulMap (ZMod 2) n z) = Finset.univ := by
-      ext z; simp [hC z]
-    rw [heq, Finset.card_univ, Fintype.card_fun, ZMod.card, Fintype.card_sum,
-      Fintype.card_prod, Fintype.card_fin]
-    congr 1; ring
-  have hA' :
-      3 ^ C.size * 2 ^ (2 * n ^ 2) ≤
-        4 ^ C.size *
-          ((Finset.univ : Finset (MatMulVar n n n → ZMod 2)).filter fun z =>
-            PureAffine.evalVec A z = matMulMap (ZMod 2) n z).card := by
-    rw [← hfull]
-    refine le_trans ?_ (le_trans hA ?_)
-    · apply Nat.mul_le_mul_left; rw [card_filter_univ_congr _ _ _ _ _]
-    · apply Nat.mul_le_mul_left; rw [card_filter_univ_congr _ _ _ _ _]
-  have haff := f2_matMul_affine_agreement_le n A
-  have hcomb :
-      3 ^ C.size * 2 ^ (2 * n ^ 2) ≤
-        4 ^ C.size * (2 ^ (2 * n) * 2 ^ (n ^ 2 + n ^ 2 / 4)) :=
-    hA'.trans (Nat.mul_le_mul_left (4 ^ C.size) haff)
-  have hsplit : 2 * n ^ 2 = (n ^ 2 - n ^ 2 / 4) + (n ^ 2 + n ^ 2 / 4) := by
-    have : n ^ 2 / 4 ≤ n ^ 2 := Nat.div_le_self _ _
-    omega
-  rw [hsplit, pow_add] at hcomb
-  have hpos : 0 < 2 ^ (n ^ 2 + n ^ 2 / 4) := Nat.pos_of_ne_zero (by positivity)
-  have hcancel :
-      (3 ^ C.size * 2 ^ (n ^ 2 - n ^ 2 / 4)) * 2 ^ (n ^ 2 + n ^ 2 / 4) ≤
-        (4 ^ C.size * 2 ^ (2 * n)) * 2 ^ (n ^ 2 + n ^ 2 / 4) := by
-    linarith
-  exact Nat.le_of_mul_le_mul_right hcancel hpos
-
 /-! ## Baseline Output-Writing Step Bound & Internal Trace Helpers -/
 
 private def nonzeroOutCount {W : ℕ} (n : ℕ) (m : Int → BitVec W) : ℕ :=
@@ -2926,10 +2882,10 @@ theorem obliviousControl_shiftFree_nonlinear_ge_two_mul_sq_sub {n W t : ℕ} (hW
     List.countP_le_length
   exact ⟨hge, by omega⟩
 
-/-- **Upgraded `2 n² - n` Shift-Free 2-Adic Direct Word-RAM Lower Bound (Arbitrary `W ≥ 1`)**:
-Improves Wave 3's `noShiftWordRAM_nonlinear_gates_lower` (`(51 / 40) n² - (17 / 5) n`, `> n²` at
-`n ≥ 13`) to `2 * n ^ 2 - n ≤ B_prog.countP StdInstr.isNonlinearTwoAdic` (`> n²` for all `n ≥ 2`)
-at every word length `W ≥ 1`. -/
+/-- **`2 n² - n` Shift-Free 2-Adic Direct Word-RAM Lower Bound (Arbitrary `W ≥ 1`)**:
+Every direct shift-free `StdInstr.isTwoAdicDirect` Word-RAM program solving `{0, 1}` `n × n`
+`IntMatMulProblem` satisfies `2 * n ^ 2 - n ≤ B_prog.countP StdInstr.isNonlinearTwoAdic`
+(`> n²` for all `n ≥ 2`) at every word length `W ≥ 1`. -/
 theorem noShiftWordRAM_nonlinear_gates_ge_two_mul_sq_sub {n W t : ℕ} (hW : 1 ≤ W)
     (B_prog : List StdInstr) (hdir : ∀ ins ∈ B_prog, ins.isTwoAdicDirect = true)
     (hsol : ∀ A B : Fin n → Fin n → Int,

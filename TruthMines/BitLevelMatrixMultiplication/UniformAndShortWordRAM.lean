@@ -7,49 +7,31 @@ import TruthMines.BitLevelMatrixMultiplication.KroneckerWordRAM
 import TruthMines.BitLevelMatrixMultiplication.MultiEntryInterference
 
 /-!
-# Sharp Kronecker Word Length, 2-Adic No-Shift Word-RAM Lower Bounds, and Uniform Word-RAM Solvers
+# Compact 3D Kronecker Extraction and Shift-Enabled Word-RAM Matrix Multiplication Solvers
 
-This module completes the Wave-2 Word-RAM theory across packing optimality, shift-free lower
-bounds, and single-program uniform execution:
+Provides compact mixed-radix 3D Kronecker block extraction and shift-enabled `StdInstr` matrix
+multiplication solvers complementing the shift-free and trace-based Word-RAM lower bounds in
+`UnrestrictedWorkspaceAndGateElimination.lean`:
 
-1. **Exact Sharp Monomial Kronecker Degree `B₁ B₂ B₃ + B₂ - 2` & Compact Carry-Free Extraction
-   (`kronecker_monomial_degree_ge_sharp`, `compactKronecker3D_single_mul_extracts_matmul`,
+1. **Compact Carry-Free 3D Mixed-Radix Extraction (`compactKronecker3D_single_mul_extracts_matmul`,
    `compactKronecker3D_bitvec_extracts_matmul`)**:
-   Upgrades the Wave-1 `B₁ B₂ B₃ - 1` sumset degree bound to the **exact** universal threshold
-   `B₁ * B₂ * B₃ + B₂ - 2` for arbitrary collision-free monomial exponent maps over any nontrivial
-   semiring, matched with equality by the entangled-polynomial exponent schedule
+   Implements the entangled-polynomial exponent schedule
    `compactLeftSlot B₂ i k = i * B₂ + k` and `compactRightSlot B₁ B₂ k j = j * B₁ * B₂ + (B₂ - 1 - k)`
-   (cf. Yu–Maddah-Ali–Avestimehr, *IEEE Trans. Inf. Theory* 66(7):4552–4569, 2020, Eqs. (28)–(29)).
-   This compresses the carry-free 3D Kronecker `BitVec W` word width from `B₁ * B₃ * (2 B₂ - 1) * S`
-   down to `(B₁ * B₂ * B₃ + B₂ - 1) * S` (exact width-reduction ratio
-   `B₁ B₃ (2 B₂ - 1) / (B₁ B₂ B₃ + B₂ - 1)`, approaching `2` as `B₁, B₂, B₃ → ∞` and equal to `1`
-   when `B₂ = 1`) with zero extra radix bits (`B₂ * M² < R`).
+   of Yu, Maddah-Ali, and Avestimehr (*IEEE Trans. Inf. Theory* 66(7):4552–4569, 2020, Eqs. (28)–(29))
+   over `ℕ` and `BitVec W`, extracting all `B₁ * B₃` inner products carry-free at word width
+   `W ≥ (B₁ * B₂ * B₃ + B₂ - 1) * S` whenever `B₂ * M ^ 2 < 2 ^ S`.
 
-2. **2-Adic LSB Homomorphism Theorem & Arbitrary-Word-Length Shift-Free Word-RAM Lower Bound vs.
-   `0`-Nonlinear & `1`-Multiplication Shift Collapse (   `zeroNonlinearShiftMatMulProg_nonlinearCount_eq_zero`,
-   `singleMulShiftMatMulProg_nonlinearCount_eq_one`)**:
-   Because two's-complement ring arithmetic and bitwise Boolean operations on `BitVec W` (`W ≥ 1`)
-   are 2-adically causal (their least-significant bit `lsbZMod2 : BitVec W → ZMod 2` depends only on
-   operand LSBs), every direct shift-free `StdInstr.isTwoAdicDirect` Word-RAM program
-   (`{one, const, add, sub, mul, bitAnd, bitOr, bitXor}`, excluding `udiv`, `shl`, `shr`, indirect
-   `load`/`store`, and `bltz`) solving `IntMatMulProblem` on `{0, 1}` matrices at **arbitrary** word
-   length `W ≥ 1` compiles into a `SixVsSeven.Circuit` of size equal to the number of
-   `{mul, bitAnd, bitOr}` instructions (`{one, const, add, sub, bitXor}` are free). Pairing with
-   `sixVsSeven_fullCube_matMul_lower` forces at least `(51 / 40) n² - (17 / 5) n` nonlinear
-   instructions (`> n²` for `n ≥ 13`, `> (5 / 4) n²` for `n ≥ 137`; upgraded to `2 n² - n` and
-   extended to indirect `load`/`store` and `bltz` on unrestricted `Int → BitVec W` memory in
-   `UnrestrictedWorkspaceAndGateElimination.lean`) at **every** word length `W`, whereas adding
-   `.shr` collapses `countP isNonlinearTwoAdic` to **`0`** on `{0, 1}` inputs at
-   `2 * (n + 1) ≤ 2 ^ W` (`zeroNonlinearShiftMatMulProg`) and to **`1`** on general nonnegative
-   `M`-bounded inputs at `W ≥ (n³ + n - 1) * S + 1` (`singleMulShiftMatMulProg`).
-
-3. **End-to-End `1`-Multiplication Shift-Packed Word-RAM Solver
-   (`singleMulShiftMatMulProg_solves`, `length_singleMulShiftMatMulProg`)**:
-   Proves that `singleMulShiftMatMulProg n hn S` (`countP isNonlinearTwoAdic = 1`) solves exact
-   nonnegative `M`-bounded `IntMatMulProblem` (`IntMatMulProblem.SolvedByStd`) in `11 * n ^ 2 + 5`
-   steps at word length `W ≥ (n * n * n + n - 1) * S + 1` whenever `n * M ^ 2 < 2 ^ S` (see the
-   companion module `UniformWordRAMSolver.lean` for the single-program uniform `O(n³)` and
-   linear-word `O(n²)` solvers).
+2. **`0`-Nonlinear and `1`-Multiplication Shift-Enabled `StdInstr` Solvers
+   (`zeroNonlinearShiftMatMulProg_nonlinearCount_eq_zero`, `zeroNonlinearShiftMatMulProg_solves`,
+   `singleMulShiftMatMulProg_nonlinearCount_eq_one`, `singleMulShiftMatMulProg_solves`)**:
+   Whereas direct shift-free `StdInstr.isTwoAdicDirect` programs require at least `2 * n ^ 2 - n`
+   nonlinear `{mul, bitAnd, bitOr}` instructions at every word length `W ≥ 1` on `{0, 1}` inputs
+   (`noShiftWordRAM_nonlinear_gates_ge_two_mul_sq_sub`), adding right shift `.shr` alone reduces
+   `countP isNonlinearTwoAdic` to **`0`** on `{0, 1}` inputs whenever `2 * (n + 1) ≤ 2 ^ W`
+   (`zeroNonlinearShiftMatMulProg`), and using both `.shl` and `.shr` solves nonnegative
+   `[0, M]`-bounded `IntMatMulProblem` in `11 * n ^ 2 + 5` steps with `countP isNonlinearTwoAdic = 1`
+   at word length `W ≥ (n * n * n + n - 1) * S + 1` whenever `n * M ^ 2 < 2 ^ S`
+   (`singleMulShiftMatMulProg`).
 -/
 
 set_option autoImplicit false
@@ -59,92 +41,9 @@ namespace TruthMines.BitLevelMatrixMultiplication
 open scoped BigOperators Classical
 open TruthMines.Core.ComputationalModels.WordRAM
 
-/-! ## Section 1: Exact Sharp Kronecker Degree `B₁ B₂ B₃ + B₂ - 2` & Compact 3D Extraction -/
+/-! ## Section 1: Compact 3D Mixed-Radix Kronecker Extraction -/
 
-/-- **Exact Sharp Monomial Kronecker Sumset Lower Bound (`B₁ B₂ B₃ + B₂ - 2`)**:
-For any positive block dimensions `(B₁, B₂, B₃)` and exponent maps `α : Fin B₁ → Fin B₂ → ℕ`,
-`β : Fin B₂ → Fin B₃ → ℕ`, `γ : Fin B₁ → Fin B₃ → ℕ` such that:
-1. every diagonal inner-product term coalesces on `γ`: `α i k + β k j = γ i j`, and
-2. no cross or off-target term collides with `γ`:
-   `α i k + β k' j = γ i₀ j₀ → i = i₀ ∧ j = j₀ ∧ k = k'`,
-there exist `i : Fin B₁`, `k k' : Fin B₂`, `j : Fin B₃` with
-`B₁ * B₂ * B₃ + B₂ - 2 ≤ α i k + β k' j`. -/
-theorem kronecker_monomial_degree_ge_sharp {B₁ B₂ B₃ : ℕ}
-    (hB₁ : 0 < B₁) (hB₂ : 0 < B₂) (hB₃ : 0 < B₃)
-    (α : Fin B₁ → Fin B₂ → ℕ) (β : Fin B₂ → Fin B₃ → ℕ) (γ : Fin B₁ → Fin B₃ → ℕ)
-    (hcoal : ∀ (i : Fin B₁) (k : Fin B₂) (j : Fin B₃), α i k + β k j = γ i j)
-    (hnocoll : ∀ (i i₀ : Fin B₁) (k k' : Fin B₂) (j j₀ : Fin B₃),
-      α i k + β k' j = γ i₀ j₀ → i = i₀ ∧ j = j₀ ∧ k = k') :
-    ∃ (i : Fin B₁) (k k' : Fin B₂) (j : Fin B₃),
-      B₁ * B₂ * B₃ + B₂ - 2 ≤ α i k + β k' j := by
-  let i₀ : Fin B₁ := ⟨0, hB₁⟩
-  let j₀ : Fin B₃ := ⟨0, hB₃⟩
-  have hneB₂ : (Finset.univ : Finset (Fin B₂)).Nonempty :=
-    ⟨⟨0, hB₂⟩, Finset.mem_univ _⟩
-  obtain ⟨k_min, _, hmin⟩ := Finset.exists_min_image Finset.univ (fun k => β k j₀) hneB₂
-  obtain ⟨k_max, _, hmax⟩ := Finset.exists_max_image Finset.univ (fun k => β k j₀) hneB₂
-  -- 1. `k ↦ β k j₀` is injective on `Fin B₂`, forcing `β k_min j₀ + (B₂ - 1) ≤ β k_max j₀`.
-  have hβ_inj : Function.Injective (fun k : Fin B₂ => β k j₀) := by
-    intro k₁ k₂ heq
-    dsimp only at heq
-    have hhit : α i₀ k₁ + β k₂ j₀ = γ i₀ j₀ := by
-      rw [← heq, hcoal i₀ k₁ j₀]
-    exact (hnocoll i₀ i₀ k₁ k₂ j₀ j₀ hhit).2.2
-  have hβ_gap : β k_min j₀ + (B₂ - 1) ≤ β k_max j₀ := by
-    let ψ : Fin B₂ → Fin (β k_max j₀ - β k_min j₀ + 1) := fun k =>
-      ⟨β k j₀ - β k_min j₀, by
-        have h1 := hmin k (Finset.mem_univ k)
-        have h2 := hmax k (Finset.mem_univ k)
-        omega⟩
-    have hψ_inj : Function.Injective ψ := by
-      intro k₁ k₂ h
-      have hv := congrArg Fin.val h
-      dsimp [ψ] at hv
-      have h1 := hmin k₁ (Finset.mem_univ k₁)
-      have h2 := hmin k₂ (Finset.mem_univ k₂)
-      have hbeq : β k₁ j₀ = β k₂ j₀ := by omega
-      exact hβ_inj hbeq
-    have hcard := Fintype.card_le_of_injective ψ hψ_inj
-    simp only [Fintype.card_fin] at hcard
-    have hmin_le_max : β k_min j₀ ≤ β k_max j₀ := hmin k_max (Finset.mem_univ k_max)
-    omega
-  -- 2. `Φ(i, k, j) = α i k + β k_min j` is injective on `Fin B₁ × Fin B₂ × Fin B₃`.
-  let Φ : Fin B₁ × Fin B₂ × Fin B₃ → ℕ := fun p => α p.1 p.2.1 + β k_min p.2.2
-  have hΦ_inj : Function.Injective Φ := by
-    rintro ⟨i₁, k₁, j₁⟩ ⟨i₂, k₂, j₂⟩ heq
-    dsimp [Φ] at heq
-    have hc1 : α i₁ k_min + β k_min j₁ = α i₁ k₂ + β k₂ j₁ :=
-      (hcoal i₁ k_min j₁).trans (hcoal i₁ k₂ j₁).symm
-    have hc2 : α i₂ k_min + β k_min j₂ = γ i₂ j₂ := hcoal i₂ k_min j₂
-    have hc3 : (α i₁ k₂ + β k₂ j₀) + (α i₂ k_min + β k_min j₀) =
-        (α i₁ k_min + β k_min j₀) + (α i₂ k₂ + β k₂ j₀) := by
-      rw [hcoal i₁ k₂ j₀, hcoal i₂ k_min j₀, hcoal i₁ k_min j₀, hcoal i₂ k₂ j₀]
-    have hhit : α i₁ k₁ + β k₂ j₁ = γ i₂ j₂ := by omega
-    rcases hnocoll i₁ i₂ k₁ k₂ j₁ j₂ hhit with ⟨rfl, rfl, rfl⟩
-    rfl
-  have hne3 : (Finset.univ : Finset (Fin B₁ × Fin B₂ × Fin B₃)).Nonempty :=
-    ⟨(i₀, k_min, j₀), Finset.mem_univ _⟩
-  obtain ⟨⟨i_star, k_star, j_star⟩, _, hΦ_max⟩ :=
-    Finset.exists_max_image Finset.univ Φ hne3
-  have hΦ_bound : B₁ * B₂ * B₃ - 1 ≤ α i_star k_star + β k_min j_star := by
-    let Ψ : Fin B₁ × Fin B₂ × Fin B₃ → Fin (Φ (i_star, k_star, j_star) + 1) := fun p =>
-      ⟨Φ p, Nat.lt_succ_of_le (hΦ_max p (Finset.mem_univ p))⟩
-    have hΨ_inj : Function.Injective Ψ := fun p q h => hΦ_inj (congrArg Fin.val h)
-    have hcard := Fintype.card_le_of_injective Ψ hΨ_inj
-    simp only [Fintype.card_prod, Fintype.card_fin] at hcard
-    rw [← Nat.mul_assoc] at hcard
-    dsimp [Φ] at hcard
-    omega
-  -- 3. Transfer the `B₂ - 1` gap from `j₀` to `j_star` via coalescence at `i₀`.
-  have hshift :
-      (α i₀ k_min + β k_min j_star) + (α i₀ k_max + β k_max j₀) =
-        (α i₀ k_max + β k_max j_star) + (α i₀ k_min + β k_min j₀) := by
-    rw [hcoal i₀ k_min j_star, hcoal i₀ k_max j₀, hcoal i₀ k_max j_star, hcoal i₀ k_min j₀]
-  have hpos_prod : 1 ≤ B₁ * B₂ * B₃ := Nat.mul_pos (Nat.mul_pos hB₁ hB₂) hB₃
-  refine ⟨i_star, k_star, k_max, j_star, ?_⟩
-  omega
-
-/-- Degree-optimal compact left slot `i * B₂ + k` (stride `B₂`). -/
+/-- Compact left slot `i * B₂ + k` (stride `B₂`, following Yu–Maddah-Ali–Avestimehr 2020). -/
 def compactLeftSlot (B₂ : ℕ) {B₁ : ℕ} (i : Fin B₁) (k : Fin B₂) : ℕ :=
   i.1 * B₂ + k.1
 
@@ -263,30 +162,6 @@ lemma compactSlot_eq_compactTargetSlot_iff {B₁ B₂ B₃ : ℕ}
     unfold compactTargetSlot compactLeftSlot compactRightSlot
     have hsub : k.1 + (B₂ - 1 - k.1) = B₂ - 1 := by omega
     linarith
-
-/-- **Exact Attainment of the `B₁ B₂ B₃ + B₂ - 2` Monomial Kronecker Degree Bound**:
-`compactLeftSlot`, `compactRightSlot`, and `compactTargetSlot` (the entangled-polynomial exponent
-schedule of Yu–Maddah-Ali–Avestimehr, *IEEE Trans. Inf. Theory* 66(7):4552–4569, 2020) satisfy
-coalescence, collision freedom, and
-`compactLeftSlot B₂ i k + compactRightSlot B₁ B₂ k' j ≤ B₁ * B₂ * B₃ + B₂ - 2` for all indices
-(`B₁, B₂, B₃ > 0`), certifying tightness of `kronecker_monomial_degree_ge_sharp`. -/
-theorem kronecker_monomial_degree_sharp_attained {B₁ B₂ B₃ : ℕ}
-    (hB₁ : 0 < B₁) (hB₂ : 0 < B₂) (hB₃ : 0 < B₃) :
-    (∀ (i : Fin B₁) (k : Fin B₂) (j : Fin B₃),
-      compactLeftSlot B₂ i k + compactRightSlot B₁ B₂ k j = compactTargetSlot B₁ B₂ i j) ∧
-    (∀ (i i₀ : Fin B₁) (k k' : Fin B₂) (j j₀ : Fin B₃),
-      compactLeftSlot B₂ i k + compactRightSlot B₁ B₂ k' j = compactTargetSlot B₁ B₂ i₀ j₀ →
-        i = i₀ ∧ j = j₀ ∧ k = k') ∧
-    (∀ (i : Fin B₁) (k k' : Fin B₂) (j : Fin B₃),
-      compactLeftSlot B₂ i k + compactRightSlot B₁ B₂ k' j ≤ B₁ * B₂ * B₃ + B₂ - 2) := by
-  refine ⟨fun i k j => (compactSlot_eq_compactTargetSlot_iff i i k k j j).mpr ⟨rfl, rfl, rfl⟩,
-    fun i i₀ k k' j j₀ h => (compactSlot_eq_compactTargetSlot_iff i i₀ k k' j j₀).mp h,
-    fun i k k' j => ?_⟩
-  have hlt := compactLeftSlot_add_compactRightSlot_lt i k k' j
-  have hpos : 2 ≤ B₁ * B₂ * B₃ + B₂ := by
-    have : 1 ≤ B₁ * B₂ * B₃ := Nat.mul_pos (Nat.mul_pos hB₁ hB₂) hB₃
-    omega
-  omega
 
 /-- Digit `t` of the compact mixed-radix convolution `compactPackLeft R X * compactPackRight R B₁ Y`. -/
 def compactConvDigit {B₁ B₂ B₃ : ℕ} (X : Fin B₁ → Fin B₂ → ℕ) (Y : Fin B₂ → Fin B₃ → ℕ)
