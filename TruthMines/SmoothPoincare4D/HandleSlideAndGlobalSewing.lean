@@ -1327,42 +1327,55 @@ theorem seamSector_splitting_fails_in_char_two :
 
 /-! ### Subsection 2.2: Normalized Sewing Bar Length-`0` `H⁰` Injection (`sew:inj`) & Characteristic-Zero Torus Detection (`X:detection`) -/
 
+/-- Explicit `N`-step iterated additive group homomorphism
+`H0 0 →(step 0) H0 1 → ... →(step (N - 1)) H0 N` (preserving the concrete composite morphism in
+all conclusions rather than existentially erasing it). -/
+def iteratedStepAddMonoidHom (H0 : ℕ → Type*) [∀ n, AddCommGroup (H0 n)]
+    (step : ∀ n : ℕ, H0 n →+ H0 (n + 1)) :
+    (N : ℕ) → (H0 0 →+ H0 N)
+  | 0 => AddMonoidHom.id (H0 0)
+  | n + 1 => (step n).comp (iteratedStepAddMonoidHom H0 step n)
+
 /-- **Normalized Sewing Bar Length-`0` `H⁰` Injection (`X-close.tex` §11.2 Theorem `sew:inj`)**:
 given an `N`-step skeletal bar tower `H0 0 →(step 0) H0 1 → ... → H0 N` where each step fits into a
 long exact cohomology fragment `H_neg1 n →(conn n) H0 n →(step n) H0 (n + 1)`
-(`∀ x, step n x = 0 → ∃ y, conn n y = x`), if every normalized positive-length bar layer has
-nonnegative `δ`-cohomology (`∀ n y, conn n y = 0`, i.e. `H⁻¹_δ(L_{n+1}) = 0`), then every step and
-the full length-`0`-to-length-`N` inclusion `H0 0 →+ H0 N` are **injective**. -/
+(`∀ x, step n x = 0 → ∃ y, conn n y = x`), separates the two implications:
+1. **`H⁻¹ = 0 ⟹ conn = 0`**: vanishing of `H_neg1 n` (`∀ n < N, ∀ y : H_neg1 n, y = 0`) forces
+   `conn n = 0` for all `n < N`; and
+2. **`conn = 0 ⟹ step Injective & Explicit Iterated Composition Injective`**: vanishing of
+   `conn n` (`n < N`) implies injectivity of every single step `step n` (`n < N`) and injectivity
+   of the explicit iterated composition `iteratedStepAddMonoidHom H0 step N : H0 0 →+ H0 N`. -/
 theorem skeletal_bar_H0_injective_of_layer_H_neg_one_zero :
     ∀ (N : ℕ) (H0 H_neg1 : ℕ → Type*)
       [∀ n, AddCommGroup (H0 n)] [∀ n, AddCommGroup (H_neg1 n)]
       (step : ∀ n : ℕ, H0 n →+ H0 (n + 1))
       (conn : ∀ n : ℕ, H_neg1 n →+ H0 n),
-      (∀ n : ℕ, n < N → ∀ x : H0 n, step n x = 0 → ∃ y : H_neg1 n, conn n y = x) →
-      (∀ n : ℕ, n < N → ∀ y : H_neg1 n, conn n y = 0) →
-      ∃ total : H0 0 →+ H0 N,
-        Function.Injective total ∧
-          (∀ n : ℕ, n < N → Function.Injective (step n)) := by
-  intro N
-  induction N with
-  | zero =>
-    intro H0 _ _ _ _ _ _ _
-    exact ⟨AddMonoidHom.id (H0 0), Function.injective_id, fun _ hn => absurd hn (Nat.not_lt_zero _)⟩
-  | succ m ih =>
-    intro H0 H_neg1 _ _ step conn hexact hvan
-    have hstep_inj : ∀ n : ℕ, n < m + 1 → Function.Injective (step n) := by
-      intro n hn
-      rw [← AddMonoidHom.ker_eq_bot_iff, eq_bot_iff]
-      intro x hx
-      rw [AddMonoidHom.mem_ker] at hx
-      obtain ⟨y, rfl⟩ := hexact n hn x hx
-      exact hvan n hn y
-    obtain ⟨tot_m, htot_m_inj, _⟩ :=
-      ih H0 H_neg1 step conn
-        (fun n hn => hexact n (Nat.lt_succ_of_lt hn))
-        (fun n hn => hvan n (Nat.lt_succ_of_lt hn))
-    refine ⟨(step m).comp tot_m, ?_, hstep_inj⟩
-    exact (hstep_inj m (Nat.lt_succ_self m)).comp htot_m_inj
+      ((∀ n : ℕ, n < N → ∀ y : H_neg1 n, y = 0) →
+        (∀ n : ℕ, n < N → conn n = 0)) ∧
+      ((∀ n : ℕ, n < N → ∀ x : H0 n, step n x = 0 → ∃ y : H_neg1 n, conn n y = x) →
+        (∀ n : ℕ, n < N → conn n = 0) →
+        (∀ n : ℕ, n < N → Function.Injective (step n)) ∧
+          Function.Injective (iteratedStepAddMonoidHom H0 step N)) := by
+  intro N H0 H_neg1 _ _ step conn
+  refine ⟨fun hH0 n hn => AddMonoidHom.ext (fun y => by rw [hH0 n hn y, map_zero]; rfl),
+    fun hexact hconn0 => ?_⟩
+  have hstep_inj : ∀ n : ℕ, n < N → Function.Injective (step n) := by
+    intro n hn
+    rw [← AddMonoidHom.ker_eq_bot_iff, eq_bot_iff]
+    intro x hx
+    rw [AddMonoidHom.mem_ker] at hx
+    obtain ⟨y, rfl⟩ := hexact n hn x hx
+    rw [hconn0 n hn]; rfl
+  refine ⟨hstep_inj, ?_⟩
+  have hind : ∀ k : ℕ, k ≤ N → Function.Injective (iteratedStepAddMonoidHom H0 step k) := by
+    intro k
+    induction k with
+    | zero => intro _; exact Function.injective_id
+    | succ m ih =>
+      intro hm
+      change Function.Injective ((step m).comp (iteratedStepAddMonoidHom H0 step m))
+      exact (hstep_inj m (Nat.lt_of_succ_le hm)).comp (ih (Nat.le_of_succ_le hm))
+  exact hind N (le_refl N)
 
 /-- **Sharpness Counterexample — Failure of Length-`0` Sewing Injection When `H⁻¹_δ(L₁) ≠ 0`**:
 if a positive-length normalized bar layer violates the relative `δ`-bound `b(D) ≥ 1` so that
