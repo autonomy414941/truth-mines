@@ -74,10 +74,11 @@ theorem common_marks_at (v : Place K) {u : I → ℕ → K} (hu : ∀ i, u i ∈
     | fin z => exact Finset.mem_insert_of_mem h
 
 omit [Algebra K ℂ] in
-theorem shift_lower_at (v : Place K) {u : I → ℕ → K} (hu : ∀ i, u i ∈ shifts K)
-    (hi : LinearIndependent K (atScale ∘ u)) (b : I → K) (i : I) (hb : b i ≠ 0) :
+theorem shift_lower_eps (v : Place K) {u : I → ℕ → K} (hu : ∀ i, u i ∈ shifts K)
+    (hi : LinearIndependent K (atScale ∘ u)) (b : I → K) (i : I) (hb : b i ≠ 0)
+    {δ : ℝ} (hδ : 0 < δ) :
     ∀ᶠ n in along, (∑ k, b k * u k n) ≠ 0 ∧
-      localSize v (u i n) ≤ localSize v (∑ k, b k * u k n) + n := by
+      localSize v (u i n) ≤ localSize v (∑ k, b k * u k n) + δ * n := by
   have : Nonempty I := ⟨i⟩
   obtain ⟨B,hB,hHt⟩ := proj_bound hi (fun j => (hu j).1)
   obtain ⟨S,hv,hS⟩ := common_marks_at v hu
@@ -85,7 +86,7 @@ theorem shift_lower_at (v : Place K) {u : I → ℕ → K} (hu : ∀ i, u i ∈ 
   let w : S := ⟨v,hv⟩
   have ht := one_form (escapes hi) scale_tendsto hB hHt w σ hσ
     (σ ∘ b) (fun j => mem_coeffField (b := v.base) σ (b j)) i
-    ((map_ne_zero_iff σ σ.injective).mpr hb) zero_lt_one
+    ((map_ne_zero_iff σ σ.injective).mpr hb) hδ
   filter_upwards [ht] with n hn
   have he : (∑ j, (σ ∘ b) j * σ (u j n)) = σ (∑ j, b j * u j n) := by simp
   have hn' := hn.2 (fun _ => 1) (fun j => u j n) (fun _ => (one_mul _).symm)
@@ -94,8 +95,50 @@ theorem shift_lower_at (v : Place K) {u : I → ℕ → K} (hu : ∀ i, u i ∈ 
   rw [he, norm_pos_iff] at hp
   refine ⟨fun h => hp (by rw [h, map_zero]), ?_⟩
   erw [he, hσ] at hn'
-  simp only [height_one, Finset.sum_const_zero, mul_zero, add_zero, one_mul] at hn'
+  simp only [height_one, Finset.sum_const_zero, mul_zero, add_zero] at hn'
   exact hn'
+
+omit [Algebra K ℂ] in
+theorem shift_lower_at (v : Place K) {u : I → ℕ → K} (hu : ∀ i, u i ∈ shifts K)
+    (hi : LinearIndependent K (atScale ∘ u)) (b : I → K) (i : I) (hb : b i ≠ 0) :
+    ∀ᶠ n in along, (∑ k, b k * u k n) ≠ 0 ∧
+      localSize v (u i n) ≤ localSize v (∑ k, b k * u k n) + n := by
+  simpa only [one_mul] using shift_lower_eps v hu hi b i hb zero_lt_one
+
+omit [Algebra K ℂ] in
+theorem basis_upper_at (w : Place K) [Nonempty J] {v : J → ℕ → K}
+    (hi : LinearIndependent K (atScale ∘ v))
+    {x : A → ℕ → K} (hx : ∀ i, Moderate (x i)) (a : J → A)
+    {t : J → ℕ → K} (ht : ∀ j, t j ∈ shifts K) (hv : ∀ j, v j = x (a j) * t j)
+    (M : J → J → K) (h : LinearIndependent K M) :
+    ∀ᶠ n in along, (∀ j, (∑ k, M j k * v k n) ≠ 0) ∧
+      (∑ j, localSize w (v j n)) - (∑ j, localSize w (∑ k, M j k * v k n)) ≤
+        2 * Fintype.card J * (∑ i, height (x i n)) + n := by
+  obtain ⟨B,hB,hHt⟩ := proj_bound hi (fun j => hv j ▸ (hx (a j)).mul (ht j).1)
+  obtain ⟨S,hw,hS⟩ := common_marks_at w ht
+  obtain ⟨σ,hσ⟩ := realize w
+  have hσM : LinearIndependent (closureAt w.base) (σ.mapMatrix (Matrix.of M)).row := by
+    rw [Matrix.linearIndependent_row_iff_isUnit, Matrix.isUnit_iff_isUnit_det, ← σ.map_det]
+    exact ((Matrix.isUnit_iff_isUnit_det _).mp
+      ((Matrix.linearIndependent_row_iff_isUnit (A := Matrix.of M)).mp h)).map σ
+  have hm := matrix_forms (escapes hi) scale_tendsto hB hHt (S := S) ⟨w,hw⟩ σ hσ
+    (fun j k => σ (M j k)) (fun j k => mem_coeffField (b := w.base) σ (M j k))
+    hσM zero_lt_one A a
+  filter_upwards [hm] with n hn
+  have hb := hn.2 (fun i => x i n) (fun j => t j n) (fun j => congrFun (hv j) n)
+    (fun j => hS j n)
+  have he (j) : (∑ k, σ (M j k) * σ (v k n)) = σ (∑ k, M j k * v k n) := by simp
+  refine ⟨fun j hz => ?_, ?_⟩
+  · have hh := hn.1 j
+    rw [he, hz, map_zero, norm_zero] at hh
+    exact lt_irrefl _ hh
+  simp_rw [he, hσ] at hb
+  refine hb.trans ?_
+  have hle : (∑ j, height (x (a j) n)) ≤ (Fintype.card J : ℝ) * ∑ i, height (x i n) := by
+    rw [← nsmul_eq_mul, ← Finset.card_univ, ← Finset.sum_const]
+    exact Finset.sum_le_sum fun j _ => Finset.single_le_sum (f := fun i => height (x i n))
+      (fun _ _ => height_nonneg _) (Finset.mem_univ _)
+  linarith only [hle]
 
 theorem basis_upper [Nonempty J] {v : J → ℕ → K} (hi : LinearIndependent K (atScale ∘ v))
     {x : A → ℕ → K} (hx : ∀ i, Moderate (x i)) (a : J → A)

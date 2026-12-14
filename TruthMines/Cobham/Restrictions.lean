@@ -58,11 +58,13 @@ private theorem sum_bound (w : Place K) (c : J → K) :
     exact (exp_pos _).le
   exact (localSize_le_iff w hz).mp (h j hc)
 
-theorem independent_at (w : Place K) {u : I → ℕ → K} (hu : ∀ i, u i ∈ shifts K)
-    (hi : LinearIndependent K (atScale ∘ u)) (M : I → J → ℂ) (f : ℂ →ₗ[K] K)
+omit [Algebra K ℂ] in
+theorem independent_at_image {L : Type} [AddCommGroup L] [Module K L]
+    (w : Place K) {u : I → ℕ → K} (hu : ∀ i, u i ∈ shifts K)
+    (hi : LinearIndependent K (atScale ∘ u)) (M : I → J → L) (f : J → L →ₗ[K] K)
     (v : J → ℕ → K) (p : ℕ → K) {R : ℝ}
     (hp : ∀ᶠ n in along, p n ≠ 0 ∧ -(R * n) ≤ localSize w (p n))
-    (he : ∀ᶠ n in along, ∀ i, (∑ j, f (M i j) * v j n) = p n * u i n) :
+    (he : ∀ᶠ n in along, ∀ i, (∑ j, f j (M i j) * v j n) = p n * u i n) :
     ∀ᶠ n in along, ∀ (X : Set I) (Y : Set J) (r : ℝ),
       (∀ i ∈ X, r < localSize w (u i n) - (R + 2) * n) →
       (∀ j ∉ Y, localSize w (v j n) ≤ r) →
@@ -73,11 +75,11 @@ theorem independent_at (w : Place K) {u : I → ℕ → K} (hu : ∀ i, u i ∈ 
   rw [Fintype.linearIndependent_iff] at hind
   push Not at hind
   obtain ⟨b,hb,i,hi'⟩ := hind
-  let c (j : J) := ∑ k : X, b k * f (M k j)
+  let c (j : J) := ∑ k : X, b k * f j (M k j)
   have hc (j : J) (hj : j ∈ Y) : c j = 0 := by
     have hz := congrFun hb ⟨j,hj⟩
     simp only [Finset.sum_apply, Pi.smul_apply, Pi.zero_apply] at hz
-    simpa only [c, map_sum, map_smul, smul_eq_mul, map_zero] using congrArg f hz
+    simpa only [c, map_sum, map_smul, smul_eq_mul, map_zero] using congrArg (f j) hz
   have hlow := shift_lower_at w (u := fun k : X => u k) (fun k => hu k)
     (hi.comp _ Subtype.val_injective) b i hi'
   filter_upwards [hlow, sum_bound w c, hp, he] with n hl hsum hp' he' r hX hY
@@ -92,6 +94,17 @@ theorem independent_at (w : Place K) {u : I → ℕ → K} (hu : ∀ i, u i ∈ 
   rw [hid, localSize_mul w hp'.1 hl.1] at h'
   exfalso
   linarith only [h', hp'.2, hl.2, hX i i.property]
+
+theorem independent_at (w : Place K) {u : I → ℕ → K} (hu : ∀ i, u i ∈ shifts K)
+    (hi : LinearIndependent K (atScale ∘ u)) (M : I → J → ℂ) (f : ℂ →ₗ[K] K)
+    (v : J → ℕ → K) (p : ℕ → K) {R : ℝ}
+    (hp : ∀ᶠ n in along, p n ≠ 0 ∧ -(R * n) ≤ localSize w (p n))
+    (he : ∀ᶠ n in along, ∀ i, (∑ j, f (M i j) * v j n) = p n * u i n) :
+    ∀ᶠ n in along, ∀ (X : Set I) (Y : Set J) (r : ℝ),
+      (∀ i ∈ X, r < localSize w (u i n) - (R + 2) * n) →
+      (∀ j ∉ Y, localSize w (v j n) ≤ r) →
+      LinearIndependent K (fun i : X => fun j : Y => M i j) := by
+  exact independent_at_image w hu hi M (fun _ => f) v p hp he
 
 theorem independent_restrictions {u : I → ℕ → K} (hu : ∀ i, u i ∈ shifts K)
     (hi : LinearIndependent K (atScale ∘ u)) (M : I → J → ℂ) (f : ℂ →ₗ[K] K)

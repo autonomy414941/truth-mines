@@ -26,6 +26,31 @@ theorem Generates.range (hg : Generates σ a code d) (he : Exponential σ a) (i 
   obtain ⟨k,hk⟩ := he.unbounded (i+1)
   exact ⟨_,hg k i hk⟩
 
+/-- The same finite table gives arbitrarily long prefixes by a fixed
+concatenation for each requested precision. The bound also covers erasing
+substitutions and the coding need not be injective. -/
+theorem Generates.table (hg : Generates σ a code d) (he : Exponential σ a) :
+    ∃ (W : A → ℕ → List A) (M : ℕ), (∀ b n, (W b n).length ≤ M*(n+1)) ∧
+      ∀ L : ℕ, ∃ l : List A, ∀ n : ℕ,
+        let w := l.flatMap (fun b => W b n)
+        L*n ≤ w.length ∧ ∀ i (hi : i < w.length), code w[i] = d i := by
+  obtain ⟨k,M,hk,hM⟩ := he.scales
+  let W (b : A) (n : ℕ) := if Reach σ a b then word σ (k n) b else []
+  refine ⟨W,M,fun b n => ?_,fun L => ?_⟩
+  · by_cases h : Reach σ a b
+    · simpa only [W,ite_eq_left h,len] using hM b h n
+    · simp [W,h]
+  obtain ⟨s,hs⟩ := he.amplify L
+  refine ⟨word σ s a,fun n => ?_⟩
+  have hw : (word σ s a).flatMap (fun i => W i n) = word σ (k n + s) a := by
+    rw [Nat.add_comm,word_add]
+    apply List.flatMap_congr
+    intro b hb
+    exact ite_eq_left (show Reach σ a b from ⟨s,hb⟩)
+  dsimp only
+  rw [hw]
+  exact ⟨(Nat.mul_le_mul_left L (hk n)).trans (hs _),hg _⟩
+
 variable [Field K] [NumberField K] [Algebra K ℂ] (r t : B → K)
 
 omit [NumberField K] in
@@ -49,26 +74,12 @@ theorem Generates.approximable [Sampling] (hg : Generates σ a code d) (he : Exp
     (hn : ∀ b, r (code b) ≠ 0) (hr : ∀ b, ‖algebraMap K ℂ (r (code b))‖ < 1) :
     Approximable K (Affine.series (r ∘ d) (t ∘ d)) := by
   obtain ⟨ρ,D,hρ,hu,hv⟩ := hg.bounds r t he hr
-  obtain ⟨k,M,hk,hM⟩ := he.scales
-  let W (b : A) (n : ℕ) := if Reach σ a b then word σ (k n) b else []
-  apply Affine.approximable (r ∘ code) (t ∘ code) hn _ _ hρ hu hv W (M := M)
-  · intro b
-    apply Eventually.of_forall
-    intro n
-    by_cases h : Reach σ a b
-    · simpa only [W,ite_eq_left h,len] using hM b h n
-    · simp [W,h]
+  obtain ⟨W,M,hW,hl⟩ := hg.table he
+  apply Affine.approximable (r ∘ code) (t ∘ code) hn _ _ hρ hu hv W
+    (M := M) (fun b => .of_forall (hW b))
   intro L
-  obtain ⟨s,hs⟩ := he.amplify L
-  refine ⟨word σ s a,Eventually.of_forall fun n => ?_⟩
-  have hw : (word σ s a).flatMap (fun i => W i n) = word σ (k n + s) a := by
-    rw [Nat.add_comm,word_add]
-    apply List.flatMap_congr
-    intro b hb
-    exact ite_eq_left (show Reach σ a b from ⟨s,hb⟩)
-  dsimp only
-  rw [hw]
-  exact ⟨(Nat.mul_le_mul_left L (hk n)).trans (hs _),
-    fun i hi => congrArg r (hg _ i hi),fun i hi => congrArg t (hg _ i hi)⟩
+  obtain ⟨l,h⟩ := hl L
+  exact ⟨l,.of_forall fun n => ⟨(h n).1,fun i hi => congrArg r ((h n).2 i hi),
+    fun i hi => congrArg t ((h n).2 i hi)⟩⟩
 
 end TruthMines.Cobham.Morphism

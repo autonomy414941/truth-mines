@@ -500,3 +500,12 @@ sum and local height estimates from
 [OpenAI Math, Schanuel/Places/Height](https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/OAI/NumberTheory/Transcendence/Schanuel/Places/Height.lean)
 under the [Apache License 2.0](LICENSE-APACHE). The extraction uses the
 normalized places of a number field and separates a constant term.
+
+## Relative exponential decay (Apache-2.0)
+
+[ExponentialGap](Analysis/ExponentialGap.lean) adapts the arithmetic of
+power bounds from
+[OpenAI Math, PadicSchanuel/GrowthScale/PowerBounds](https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/OAI/NumberTheory/Transcendence/PadicSchanuel/GrowthScale/PowerBounds.lean)
+under the [Apache License 2.0](LICENSE-APACHE). The extraction uses
+arbitrary absolute values, a varying reference sequence and a strict
+gap for the exponential scale.

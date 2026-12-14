@@ -44,7 +44,7 @@ private theorem mixed_upper {v : J → ℕ → K} (hi : LinearIndependent K (atS
   · exact Eventually.of_forall fun _ h' => (h h').elim
 
 omit [Sampling] in
-private theorem cancel_dimension {m d a n : ℕ} (hm : 0 < m) (hn : 0 < n) (hd : d ≤ a * (2 * m))
+theorem cancel_dimension {m d a n : ℕ} (hm : 0 < m) (hn : 0 < n) (hd : d ≤ a * (2 * m))
     {D H w h C : ℝ} (hD : 0 ≤ D) (hH : 0 ≤ H) (hh : h ≤ H * n)
     (hgain : m * (w * n - C * n) ≤ D * (2 * d * h + n)) :
     w ≤ C + D * (4 * a * H + 1) := by

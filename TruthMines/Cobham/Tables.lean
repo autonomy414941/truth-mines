@@ -69,8 +69,8 @@ structure Table (x : A → ℕ → K) (p : D → ℕ → K) where
 
 attribute [instance] Table.firstFinite Table.secondFinite Table.firstNonempty Table.secondNonempty
 
-theorem make_table_over [Fintype D] {S : Submonoid (ℕ → K)} (hS : S ≤ shifts K)
-    (x : A → ℕ → K) (hx : ∃ a, x a = 1)
+theorem make_table_nonzero [Fintype D] {S : Submonoid (ℕ → K)} (hS : S ≤ shifts K)
+    (x : A → ℕ → K) (hx : ∃ a, atScale (x a) ≠ 0)
     (p : D → ℕ → K) (hp : ∀ k, p k ∈ shiftedBy S x) :
     ∃ T : Table x p, (∀ i, T.u i ∈ S) ∧ (∀ j, T.t j ∈ S) := by
   obtain ⟨R,hR,s,hs,h⟩ := finite_shifts x p hp
@@ -91,9 +91,15 @@ theorem make_table_over [Fintype D] {S : Submonoid (ℕ → K)} (hS : S ≤ shif
   have hV : Nonempty V.I := by
     obtain ⟨b,hb⟩ := hx
     let i := Classical.arbitrary T.I
-    have hne := T.li.ne_zero i
     have hne' : atScale (y (b,i)) ≠ 0 := by
-      simpa only [y,hb,one_mul,q,Function.comp_apply] using hne
+      intro hzero
+      apply hb
+      rw [← map_zero atScale]
+      apply atScale_eq.mpr
+      rw [← map_zero atScale] at hzero
+      have ht : q (T.idx i) ∈ shifts K := hS (powerProduct_mem hs ..)
+      filter_upwards [atScale_eq.mp hzero] with n hn
+      exact (mul_eq_zero.mp hn).resolve_right (ht.2.1 n)
     have hm : atScale (y (b,i)) ∈ space y := Submodule.subset_span (Set.mem_range_self (b,i))
     rw [← Fintype.card_pos_iff,V.card]
     have : Module.Finite K (space y) := Module.Finite.span_of_finite _ (Set.finite_range _)
@@ -115,6 +121,13 @@ theorem make_table_over [Fintype D] {S : Submonoid (ℕ → K)} (hS : S ≤ shif
     rw [Fintype.card_prod] at hb
     exact hb.trans (Nat.mul_le_mul_left _ hm')
   · exact eventually_all.mpr fun k => eventually_all.mpr fun i => hC k i
+
+theorem make_table_over [Fintype D] {S : Submonoid (ℕ → K)} (hS : S ≤ shifts K)
+    (x : A → ℕ → K) (hx : ∃ a, x a = 1)
+    (p : D → ℕ → K) (hp : ∀ k, p k ∈ shiftedBy S x) :
+    ∃ T : Table x p, (∀ i, T.u i ∈ S) ∧ (∀ j, T.t j ∈ S) := by
+  obtain ⟨a,ha⟩ := hx
+  exact make_table_nonzero hS x ⟨a, by rw [ha,map_one]; exact one_ne_zero⟩ p hp
 
 theorem make_table [Fintype D] (x : A → ℕ → K) (hx : ∃ a, x a = 1)
     (p : D → ℕ → K) (hp : ∀ k, p k ∈ shifted x) : Nonempty (Table x p) := by
