@@ -29,9 +29,9 @@ variable [NeZero d] {μ ν : Measure (Disk d)} [IsProbabilityMeasure μ] [IsProb
   {u v : Orth d → ℝ} {M N H b K : ℝ} {f : Test d}
 
 def market (μ ν : Measure (Disk d)) (K : ℝ) : MomentCone (Disk d) where
-  admits F a := ∃ (U : Tariff (d:ℝ)) (B : ℝ), Eligible (realize μ) (realize ν) K U.cost B ∧
+  admits F a := ∃ (U : Tariff (d:ℝ) (d:ℝ)) (B : ℝ), Eligible (realize μ) (realize ν) K U.cost B ∧
     F = U.test d ∧ a = 3 * CriticalFourierDisk.surcharge d * B
-  zero := ⟨Tariff.free d,0,⟨le_rfl,by simp [Tariff.free]⟩,rfl,by ring⟩
+  zero := ⟨Tariff.free d d,0,⟨le_rfl,by simp [Tariff.free]⟩,rfl,by ring⟩
   add := by
     rintro _ _ _ _ ⟨U,B,h,rfl,rfl⟩ ⟨V,C,k,rfl,rfl⟩
     exact ⟨U.add V,B+C,h.add k,rfl,by ring⟩
@@ -47,15 +47,15 @@ lemma feasible (hd : 1 < (d : ℝ)) (Q : OneScale d K) :
   · exact (trivial_dual μ ν u v (fun x y => (huv x y).trans
       (U.empty he.symm dist_nonneg))).trans (mul_nonneg
         (mul_nonneg (by norm_num) (surcharge_pos _).le) hb.nn)
-  obtain ⟨E,hE⟩ := normalize_cost μ ν 1 (U.gauge hd he) u v huv
+  obtain ⟨E,hE⟩ := normalize_cost μ ν 1 (U.gauge hd hd he) u v huv
   rw [hE]
-  exact dual Q (U.growth hd he) E hb
+  exact dual Q (U.growth hd hd he) E hb
 
 theorem plan (hd : 1 < (d : ℝ)) (Q : OneScale d K) (μ ν : Measure (Disk d))
     [IsProbabilityMeasure μ] [IsProbabilityMeasure ν] :
     ∃ γ : Measure (Disk d × Disk d), IsProbabilityMeasure γ ∧
       γ.fst = μ ∧ γ.snd = ν ∧
-      ∀ (U : Tariff (d : ℝ)) (B : ℝ), Eligible (realize μ) (realize ν) K U.cost B →
+      ∀ (U : Tariff (d : ℝ) (d : ℝ)) (B : ℝ), Eligible (realize μ) (realize ν) K U.cost B →
         (∫ z, U.cost (dist z.1 z.2) ∂γ) ≤ 3 * CriticalFourierDisk.surcharge d * B := by
   obtain ⟨γ,hγ,hl,hr,he⟩ := (market μ ν K).plan μ ν (mark d) (feasible hd Q)
   exact ⟨γ,hγ,hl,hr,fun U B hb => he _ _ ⟨U,B,hb,rfl,rfl⟩⟩

@@ -28,7 +28,7 @@ variable {d n k : ℕ} {a s t u x y r L B R : ℝ} {e : Space d}
 variable [NeZero d] {μ ν : Measure (Disk d)} [IsProbabilityMeasure μ] [IsProbabilityMeasure ν]
   {u v : Orth d → ℝ} {M N H b K : ℝ} {f : Test d}
 variable {m i j J : ℕ} {P : Gauge} {w : ℕ → ℝ}
-variable (Q : OneScale d K) (G : Growth P (d : ℝ)) (E : Envelope d m P)
+variable (Q : OneScale d K) (G : Growth P (d : ℝ) (d : ℝ)) (E : Envelope d m P)
   (hb : Eligible (realize μ) (realize ν) K P.cost B)
 include Q G hb
 

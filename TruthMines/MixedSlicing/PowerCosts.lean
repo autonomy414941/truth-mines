@@ -51,7 +51,7 @@ lemma power_lower : 1 + margin d ≤ angularPower d r := by
   unfold angularPower tilt margin
   linarith
 
-def powerCost : Tariff (d : ℝ) where
+def powerCost : Tariff (d : ℝ) (d : ℝ) where
   cost x := x ^ angularPower d r
   continuous := by
     have : 0 ≤ angularPower d r := by unfold angularPower; linarith [tilt_pos hd hr]
