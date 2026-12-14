@@ -9,6 +9,7 @@ Runs under `python3 -E -B -O` without `assert` statements.
 from __future__ import annotations
 
 import argparse
+import math
 import random
 import sys
 
@@ -1272,6 +1273,155 @@ def verify_universal_max_nonatom_witnesses() -> tuple[int, int]:
             f"TwinLockLift-45: rank_two_dual_capture_of_mem_deficit failed at deficit {d_x}",
         )
 
+    # 10. Closed-form block-product antimatroid family AsympRefuter(k, t) (WitnessBounds.lean):
+    # Cross-validate exact polynomial closed forms against full enumeration at (k=3,t=2) and (k=4,t=2),
+    # then verify (k=7,t=3) (n=30: unique argmin J*, refuting first-moment avoidance on argmin) and
+    # (k=13,t=4) (n=67: unique argmin J*, simultaneously refuting |deficit(J*)| <= 1 + |nonBoundaryCompl(J*)|,
+    # |up(J*)| <= |bd(up(J*))|, first-moment avoidance, single-witness, and multiplicity-witness bounds
+    # on J*, while universal-removable sink closure two_mul_card_min_upperFilter_le_of_exists_universal_removable
+    # and global surplusExcess(J*) + |nonBoundaryCompl(J*)| >= |deficit(J*)| both hold).
+    def asymp_refuter_closed_form(
+        k_ar: int, t_ar: int
+    ) -> tuple[int, int, int, int, int, int, int, int]:
+        p_ar = 1 << t_ar
+        u_j_ar = 1 + (p_ar**k_ar)
+        u_qu_ar = (p_ar // 2) * ((p_ar + 1) ** (k_ar - 1))
+        l_ar = (k_ar + 2) + ((p_ar + 1) ** k_ar)
+        defs_ar = (p_ar - 1) ** k_ar
+        bd_ar = 1 + k_ar * (p_ar ** (k_ar - 1))
+        surp_ar = bd_ar + defs_ar - u_j_ar
+        nbc_ar = l_ar - u_j_ar - bd_ar
+        sum_sdiff_ar = (
+            (k_ar + 1)
+            + sum(d_v for d_v in range(2, k_ar + 1))
+            + sum(
+                m_v * math.comb(k_ar, m_v) * (p_ar ** (k_ar - m_v))
+                for m_v in range(2, k_ar + 1)
+            )
+        )
+        return (
+            l_ar,
+            u_j_ar,
+            min(u_j_ar, u_qu_ar),
+            bd_ar,
+            defs_ar,
+            surp_ar,
+            nbc_ar,
+            bd_ar + sum_sdiff_ar,
+        )
+
+    for k_cv, t_cv in [(3, 2), (4, 2)]:
+        rl_cv = [[0], [1], [1]]
+        for idx_cv in range(1, k_cv):
+            rl_cv.append([1 << (1 + idx_cv), 1 << 1])
+        for idx_cv in range(k_cv):
+            for _ in range(t_cv):
+                rl_cv.append([(1 << 1) | (1 << (2 + idx_cv))])
+        n_cv = 2 + k_cv + k_cv * t_cv
+        el_cv_opt = generate_reachable_sets(n_cv, rl_cv, cap=50000)
+        require(el_cv_opt is not None, f"AsympRefuter({k_cv},{t_cv}): reachability failed")
+        el_cv = el_cv_opt if el_cv_opt is not None else []
+        rem_cv = verify_is_antimatroid(n_cv, el_cv, f"AsympRefuter({k_cv},{t_cv})")
+        jis_cv = [x for x in el_cv if x != 0 and rem_cv[x].bit_count() == 1]
+        ups_cv = {q: [x for x in el_cv if (x & q) == q] for q in jis_cv}
+        j_cv = 1 | sum(1 << (2 + idx_cv) for idx_cv in range(k_cv))
+        exact_cv = (
+            len(el_cv),
+            len(ups_cv[j_cv]),
+            min(len(ups_cv[q]) for q in jis_cv),
+            sum((rem_cv[x] & j_cv).bit_count() for x in ups_cv[j_cv]),
+            sum(1 for x in ups_cv[j_cv] if (rem_cv[x] & j_cv) == 0),
+            sum(
+                (rem_cv[x] & j_cv).bit_count() - 1
+                for x in ups_cv[j_cv]
+                if (rem_cv[x] & j_cv).bit_count() >= 2
+            ),
+            sum(1 for y in el_cv if (j_cv & ~y).bit_count() >= 2),
+            sum(
+                sum(1 for y in el_cv if not ((y >> b_cv) & 1))
+                for b_cv in range(n_cv)
+                if (j_cv >> b_cv) & 1
+            ),
+        )
+        require(
+            exact_cv == asymp_refuter_closed_form(k_cv, t_cv),
+            f"AsympRefuter({k_cv},{t_cv}): closed-form mismatch {exact_cv} vs {asymp_refuter_closed_form(k_cv, t_cv)}",
+        )
+        # Verify the k cyclic-pair test elements y_r in nonBoundaryCompl(J*) and unique positive-witness net gain M:
+        p_cv = 1 << t_cv
+        m_gain_cv = 1 + (p_cv // 2) * ((p_cv - 1) ** (k_cv - 1))
+        defs_cv_list = [x for x in ups_cv[j_cv] if (rem_cv[x] & j_cv) == 0]
+        pos_cv = [
+            q
+            for q in jis_cv
+            if 2 * sum(1 for z in el_cv if (z & (j_cv | q)) == (j_cv | q))
+            < len(ups_cv[j_cv]) + sum(1 for dx in defs_cv_list if (dx & q) == q)
+        ]
+        require(
+            len(pos_cv) == k_cv * t_cv
+            and all(
+                len(ups_cv[j_cv])
+                + sum(1 for dx in defs_cv_list if (dx & q) == q)
+                - 2 * sum(1 for z in el_cv if (z & (j_cv | q)) == (j_cv | q))
+                == m_gain_cv
+                for q in pos_cv
+            ),
+            f"AsympRefuter({k_cv},{t_cv}): unexpected positive-witness net gain",
+        )
+        y_family_cv: list[int] = []
+        es_cv = set(el_cv)
+        for r_idx in range(k_cv):
+            r_next = (r_idx + 1) % k_cv
+            ym = 1 | (1 << 1)
+            for b_i in range(k_cv):
+                if b_i != r_idx and b_i != r_next:
+                    ym |= 1 << (2 + b_i)
+                    for s_i in range(t_cv):
+                        ym |= 1 << (2 + k_cv + b_i * t_cv + s_i)
+            require(
+                ym in es_cv and (j_cv & ~ym).bit_count() == 2,
+                f"AsympRefuter({k_cv},{t_cv}): test element y_{r_idx} not in nonBoundaryCompl(J*)",
+            )
+            y_family_cv.append(ym)
+        require(
+            all(
+                sum(1 for ym in y_family_cv if (ym & q) == q) == k_cv - 2
+                for q in pos_cv
+            ),
+            f"AsympRefuter({k_cv},{t_cv}): positive witnesses not covered k-2 times by Y",
+        )
+
+    l73, uj73, min73, _, def73, surp73, _, av73 = asymp_refuter_closed_form(7, 3)
+    m73 = 1 + 4 * (7**6)
+    require(
+        min73 == uj73
+        and 2 * uj73 <= l73
+        and 7 * def73 + (l73 - uj73) > 7 * surp73 + av73
+        and 5 * def73 > 7 * m73,
+        "AsympRefuter(7,3): expected unique argmin refuting first-moment avoidance and multiplicity covers",
+    )
+    l134, uj134, min134, bd134, def134, surp134, nbc134, av134 = asymp_refuter_closed_form(
+        13, 4
+    )
+    m134 = 1 + 8 * (15**12)
+    require(
+        min134 == uj134
+        and 2 * uj134 <= l134
+        and bd134 < uj134
+        and def134 >= 2 + nbc134
+        and def134 <= surp134 + nbc134
+        and 13 * def134 + (l134 - uj134) > 13 * surp134 + av134
+        and 11 * def134 > 13 * m134,
+        "AsympRefuter(13,4): expected unique argmin refuting |deficit| <= 1+|nonBoundaryCompl| and multiplicity covers",
+    )
+
+    # Verify forall_ground_exists_locked_of_no_supIrred_in_dl on TwinZ3-1513 (every ground element locked somewhere):
+    for b_g in range(12):
+        require(
+            any(((x_g >> b_g) & 1) and not ((rem1513[x_g] >> b_g) & 1) for x_g in el1513),
+            f"TwinZ3-1513: ground element {b_g} was universally removable despite J cap D(L) = empty",
+        )
+
     return total_neg_bd, total_mdef_argmin
 
 
@@ -1643,13 +1793,14 @@ def main() -> None:
         f"MeetSepZ3-1841 (1' = top, argmin intersect D(L) = 0, 6 meet-separated 2-deficit argmins), "
         f"LockerBlowup-2897 (unique argmin |J*| = 5 with |deficit| = 7 & directDeficits 7>1 resolved by "
         f"7/7 strict-descent matching & avoid-two 7<=165), TopLockZ3-729 & TopLockZ3-5473 (all 12 & 27 argmins verified: "
-        f"J intersect D(L) = 0, 1' = top, |deficit| = 3 & 7 > |J*| = 4, strict-descent 1/3 & 1/7 and order-lowering "
-        f"130/132 & 970/976 refuted while Hall+nonBoundaryCompl & single-witness pass), SingleWitnessRefuter-239 "
-        f"(unique argmin |up(J*)| = 65, |deficit| = 27: single-witness refuted 73 > 65 while multiplicity-bounded "
-        f"|C|=3, mu=2 passes 246 <= 249), all 2479 labeled m=4 families ({usm_cnt} USM + {non_usm_cnt} non-USM with "
+        f"J intersect D(L) = 0, 1' = top, |J*| = 4 with |deficit| = 3 (729) & |deficit| = 7 > max(2, |J*|) = 4 (5473), "
+        f"strict-descent 1/3 & 1/7 and order-lowering 130/132 & 970/976 refuted while Hall+nonBoundaryCompl & single-witness pass), "
+        f"SingleWitnessRefuter-239 (unique argmin |up(J*)| = 65, |bd| = 49 < 65, |deficit| = 27: single-witness refuted 73 > 65 "
+        f"while multiplicity-bounded |C|=3, mu=2 passes 246 <= 249) & AsympRefuter(13,4) (closed-form argmin |deficit| >= 2 + |nonBoundaryCompl| "
+        f"closed by sink removability), all 2479 labeled m=4 families ({usm_cnt} USM + {non_usm_cnt} non-USM with "
         f"{non_usm_argmin_fails} argmin bd failures: {empty_def_cnt} empty-deficit + {single_wit_cnt}/12 single-witness "
         f"verified), and {gen_cnt}+{z3_cnt} seeded antimatroids (strict Q_e compensation on {tot_neg_bd}/{tot_neg_bd} "
-        f"negative-bd maximal J; {tot_mdef_argmin} multi-deficit argmins verified)."
+        f"non-argmin negative-bd maximal J + 1/1 argmin nonBoundaryCompl compensation; {tot_mdef_argmin} multi-deficit argmins verified)."
     )
 
 

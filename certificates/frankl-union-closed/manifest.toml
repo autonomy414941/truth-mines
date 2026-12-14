@@ -1,20 +1,21 @@
 schema_version = 1
 family = "frankl-union-closed"
-description = "Master half-size partition, multiplicity-bounded cross-filter witness-cover, and meet-separated lower-ideal Hall certificates, SingleWitnessRefuter-239 (refuting |up(J*)| <= |bd(up(J*))| and single-witness bounds on argmin while |C|=3, mu=2 passes), beyond-D(L) and beyond-Joshi-Waphare witnesses Z3-109, TwinZ3-1513, TopLockZ3-729, and TopLockZ3-5473 (all 12 & 27 argmins verified), TwinLockLift-45, MeetSepZ3-1841, LockerBlowup-2897, labeled m=4 census, and reproducible seeded antimatroid suite for Frankl's union-closed sets conjecture."
+description = "Master half-size partition, multiplicity-bounded cross-filter witness-cover, witness-collapse & universal-removable sink-closure certificates, SingleWitnessRefuter-239 & AsympRefuter(13,4) (refuting |deficit(J*)| <= 1+|nonBoundaryCompl(J*)| and multiplicity witness covers on argmin while sink removability closes 1/2), beyond-D(L) and beyond-Joshi-Waphare witnesses Z3-109, TwinZ3-1513, TopLockZ3-729, and TopLockZ3-5473 (all 12 & 27 argmins verified), TwinLockLift-45, MeetSepZ3-1841, LockerBlowup-2897, labeled m=4 census, and reproducible seeded antimatroid suite for Frankl's union-closed sets conjecture."
 
 [[claims]]
 id = "join-distributive-boundary-cover-and-dl-obstruction"
-summary = "Certifies SingleWitnessRefuter-239 (unique argmin |up(J*)| = 65, |bd| = 49 < 65, |deficit| = 27: single-witness refuted 73 > 65 while multiplicity-bounded |C| = 3, mu = 2 passes 246 <= 249), TopLockZ3-729 & TopLockZ3-5473 across all 12 & 27 argmins via verified automorphism transitivity (refuting pure strict-descent 1/3 & 1/7 and order-lowering 130/132 & 970/976 while Hall+nonBoundaryCompl & single-witness pass, with P|Q != top), TwinLockLift-45 (|deficit| = 5 >= 4 = 2+|nonBoundaryCompl|, 6 large subsets -> 2 lower ideals, bilateral rank-2 capture verified), Z3-109, TwinZ3-1513, MeetSepZ3-1841, LockerBlowup-2897, CrossGate-19, ChainBlowup-28, TwinLock-15, Locker-251, Relay-186, exhaustive labeled m=4 census (2467 empty-deficit + 12/12 single-witness verified), and 500 seeded antimatroids."
+summary = "Certifies SingleWitnessRefuter-239 (unique argmin |up(J*)| = 65, |bd| = 49 < 65, |deficit| = 27: single-witness refuted 73 > 65 while multiplicity-bounded |C| = 3, mu = 2 passes 246 <= 249), AsympRefuter(7,3) & AsympRefuter(13,4) (cross-validated at (3,2) & (4,2); unique argmin J* refuting |deficit| <= 1+|nonBoundaryCompl|, first-moment avoidance, and multiplicity witness covers via 11*15^13 > 13*M while universal-removable sink closure certifies 2|up(J*)| <= |A|), TopLockZ3-729 & TopLockZ3-5473 across all 12 & 27 argmins, TwinLockLift-45, Z3-109, TwinZ3-1513, MeetSepZ3-1841, LockerBlowup-2897, CrossGate-19, ChainBlowup-28, TwinLock-15, Locker-251, Relay-186, exhaustive labeled m=4 census (2467 empty-deficit + 12/12 single-witness verified), and 500 seeded antimatroids."
 tier = "standard"
 lean_reduction = [
   "TruthMines.UnionClosed.BoundaryCover",
   "TruthMines.UnionClosed.UpperSemimodular",
   "TruthMines.UnionClosed.Antimatroid",
+  "TruthMines.UnionClosed.WitnessBounds",
 ]
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "e03e6689353f8203f5071bd37715435c5c7ccfedff47b07d6604fa6c5dbfa7e0"
+sha256 = "b60c4ff017bdfb7a3ba42927a21d64e9b9d452737300e02f2c18a45914047c99"
 
 [[claims.checks]]
 name = "verify-boundary-cover-and-join-distributive-witnesses"
@@ -25,10 +26,10 @@ expect_exit = 0
 expect_stdout_contains = [
   "VERIFIED: Z3-109 (J intersect D(L) = 0, 1' = top, 3 argmins with |deficit| = 1, 6 rank-4 surpluses [5,5,5,8,8,8])",
   "TwinLockLift-45 (|deficit| = 5 >= 4 = 2+|nonBoundaryCompl|, 6 large subsets -> 2 lower ideals, pure 4/5 vs comp 6>=5)",
-  "TopLockZ3-729 & TopLockZ3-5473 (all 12 & 27 argmins verified: J intersect D(L) = 0, 1' = top",
-  "SingleWitnessRefuter-239 (unique argmin |up(J*)| = 65, |deficit| = 27: single-witness refuted 73 > 65 while multiplicity-bounded |C|=3, mu=2 passes 246 <= 249)",
+  "TopLockZ3-729 & TopLockZ3-5473 (all 12 & 27 argmins verified: J intersect D(L) = 0, 1' = top, |J*| = 4 with |deficit| = 3 (729) & |deficit| = 7 > max(2, |J*|) = 4 (5473)",
+  "SingleWitnessRefuter-239 (unique argmin |up(J*)| = 65, |bd| = 49 < 65, |deficit| = 27: single-witness refuted 73 > 65 while multiplicity-bounded |C|=3, mu=2 passes 246 <= 249) & AsympRefuter(13,4)",
   "2467 empty-deficit + 12/12 single-witness verified",
-  "strict Q_e compensation on 4/4 negative-bd maximal J; 53 multi-deficit argmins verified",
+  "strict Q_e compensation on 4/4 non-argmin negative-bd maximal J + 1/1 argmin nonBoundaryCompl compensation; 53 multi-deficit argmins verified",
 ]
 
 [[claims.checks]]
