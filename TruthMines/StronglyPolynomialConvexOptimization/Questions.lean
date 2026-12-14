@@ -1,6 +1,6 @@
 import TruthMines.Frontier
 import TruthMines.Core.Optimization.UniformLinearSolverRAM
-import TruthMines.StronglyPolynomialConvexOptimization.UniformMonotoneLCPRAMCompiler
+import TruthMines.StronglyPolynomialConvexOptimization.RealToOrderedFieldTransfer
 
 /-!
 # Named Questions and Frontier for Strongly Polynomial Convex Optimization and Ordered-Field LP
@@ -622,5 +622,53 @@ theorem stage5a_uniform_determinant_and_linear_solver_verified :
   · obtain ⟨k, hk, tr, htr, hout, _, houtH, hbits⟩ :=
       TruthMines.Core.Optimization.Elimination.uniformSolveProgram_stronglyPolynomial_polyBound A b
     exact ⟨k, hk, tr, htr, hout, houtH, hbits⟩
+
+/-- **Stage-6a Master Ordered-Field Transfer Reduction across All Five Flagship Targets
+(`lp.tex` §2.4 & `quadratic.tex` §6.3)**:
+By Artin–Schreier real closure (`exists_realClosed_ordered_extension`), Cohen–Hörmander quantifier
+elimination (`OrderedRingFormula.holds_zero_iff_real`), and bounded-step symbolic `OrderedFieldRAM`
+transfer (`RealToOrderedFieldTransfer.lean`), all five `@[open_question]` flagship targets over `ℚ`,
+`ℝ`, and arbitrary ordered fields `K : Type` reduce unconditionally to `ℝ` and `ℚ` solvers for LP
+Feasibility (`Theorem 1.1`) and Monotone LCP sign separation (`Theorem 6.1`). -/
+theorem allFiveQuestions_of_real_and_rational_lpFeasibility_and_lcpSignOracle
+    (hRatLP : StronglyPolynomialRationalLPFeasibility)
+    (hRealLP : StronglyPolynomialRealLPFeasibility)
+    (hRatSign : StronglyPolynomialRationalMonotoneLCPSignOracle)
+    (hRealSign : StronglyPolynomialRealMonotoneLCPSignOracle) :
+    StronglyPolynomialMonotoneLCPQuestion ∧
+      StronglyPolynomialConvexQPQuestion ∧
+      StronglyPolynomialAffineVIQuestion ∧
+      StronglyPolynomialRealSingleLorentzQuestion ∧
+      StronglyPolynomialOrderedFieldLPQuestion :=
+  allFiveQuestions_of_lpFeasibility_and_lcpSignOracle hRatLP
+    (stronglyPolynomialOrderedFieldLPFeasibility_iff_real.mpr hRealLP)
+    hRatSign
+    (stronglyPolynomialOrderedFieldMonotoneLCPSignOracle_iff_real.mpr hRealSign)
+
+/-- Summary conjunction witnessing the Stage-6a Artin–Schreier real closure (`IsRealClosed ℝ` and
+`exists_realClosed_ordered_extension`), Cohen–Hörmander / Tarski quantifier elimination
+(`OrderedRingFormula.holds_zero_iff_real`), bounded-step symbolic `OrderedFieldRAM` unrolling, and
+program-preserving `ℝ ↔ OrderedField` equivalences across LP Feasibility, Monotone LCP, and
+Monotone LCP sign separation. -/
+theorem stage6a_real_closure_qe_and_ordered_field_transfer_verified :
+    _root_.IsRealClosed ℝ ∧
+    (StronglyPolynomialOrderedFieldLPFeasibility ↔ StronglyPolynomialRealLPFeasibility) ∧
+    (StronglyPolynomialOrderedFieldMonotoneLCP ↔ StronglyPolynomialRealMonotoneLCP) ∧
+    (StronglyPolynomialOrderedFieldMonotoneLCPSignOracle ↔
+      StronglyPolynomialRealMonotoneLCPSignOracle) ∧
+    (StronglyPolynomialRationalLPFeasibility →
+      StronglyPolynomialRealLPFeasibility →
+      StronglyPolynomialRationalMonotoneLCPSignOracle →
+      StronglyPolynomialRealMonotoneLCPSignOracle →
+      StronglyPolynomialMonotoneLCPQuestion ∧
+        StronglyPolynomialConvexQPQuestion ∧
+        StronglyPolynomialAffineVIQuestion ∧
+        StronglyPolynomialRealSingleLorentzQuestion ∧
+        StronglyPolynomialOrderedFieldLPQuestion) :=
+  ⟨inferInstance,
+    stronglyPolynomialOrderedFieldLPFeasibility_iff_real,
+    stronglyPolynomialOrderedFieldMonotoneLCP_iff_real,
+    stronglyPolynomialOrderedFieldMonotoneLCPSignOracle_iff_real,
+    allFiveQuestions_of_real_and_rational_lpFeasibility_and_lcpSignOracle⟩
 
 end TruthMines.StronglyPolynomialConvexOptimization

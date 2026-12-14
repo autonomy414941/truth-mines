@@ -112,8 +112,22 @@ compilers to the two core feasibility solvers**: LP Feasibility (`Theorem 1.1`) 
   extraction and cubic-bit rational primal/Farkas LP witness theorems
   (`exists_orthant_tight_submatrix`, `exists_small_rat_feasible`, `exists_lp_point_polynomial_bits`,
   `exists_short_normalized_certificate`, `exists_short_feasibility_output`).
+* `TruthMines/Core/Algebra/RealClosed/ArtinSchreierAndRolle.lean` &
+  `TruthMines/Core/Algebra/RealClosed/QuantifierElimination.lean` (100% original Lean 4):
+  Pure-kernel `IsRealClosed` typeclass, `Real.instIsRealClosed : IsRealClosed ℝ`, Emil Artin's
+  Sylow-2 Galois irreducible degree-`≤ 2` classification, universe-preserving Artin–Schreier real
+  closure (`exists_realClosed_ordered_extension`), algebraic intermediate value & Rolle theorems,
+  Cohen–Hörmander parametric sign-table quantifier elimination
+  (`OrderedRingFormula.eliminateQuantifiers`, `OrderedRingFormula.holds_iff_eliminateQuantifiers`),
+  and Tarski's transfer principle (`OrderedRingFormula.holds_zero_iff_real`).
+* `TruthMines/Core/Optimization/OrderedFieldRAMTransfer.lean` (100% original Lean 4):
+  Determinant-minor characterization of matrix rank (`le_rank_iff_exists_submatrix_det_ne_zero`),
+  positive-denominator symbolic rational expressions (`SymFrac`), bounded-step symbolic
+  `OrderedFieldRAM` unrolling (`unrollProgram`, `treeAccepts_unrollProgram_iff`), and universal
+  first-order `ℝ ↔ IsRealClosed` semantic transfer
+  (`orderedFieldRAM_semantic_transfer_real_to_realClosed`).
 
-## Settled Modules — Stages 1–5a (`0 sorry`, `0` warnings)
+## Settled Modules — Stages 1–6a (`0 sorry`, `0` warnings)
 
 1. **Monotone Matrix Calculus, Congruence Weighted-SOS Factorization, and Extension Persistence
    (`MonotoneMatricesAndCongruence.lean`)**:
@@ -300,7 +314,26 @@ compilers to the two core feasibility solvers**: LP Feasibility (`Theorem 1.1`) 
      explicit `3 + 2 * (L² + (L + 1)(L + 2)L)` bit-size primal/sparse-Farkas witness dichotomy
      (`exists_short_feasibility_output`).
 
-## Remaining Campaign Relay Roadmap (Stages 5b–6: Core Pricing & Calibration Engines)
+10. **Stage-6a Artin–Schreier Real Closure, Cohen–Hörmander Quantifier Elimination, and Universal
+    `ℝ ↔ OrderedField` `OrderedFieldRAM` Transfer (`ArtinSchreierAndRolle.lean`,
+    `QuantifierElimination.lean`, `OrderedFieldRAMTransfer.lean`,
+    `RealToOrderedFieldTransfer.lean`, `Questions.lean`)**:
+    - **Program-Preserving `ℝ ↔ ∀ K : Type` Equivalences**: proves that the *exact same*
+      `OrderedFieldRAM.Program` and step-bound pair `(c, e)` solves LP Feasibility (`Theorem 1.1`),
+      Monotone LCP (`Theorem 6.1`), or Monotone LCP sign separation over every ordered field
+      `K : Type` if and only if it does so over `ℝ`
+      (`stronglyPolynomialOrderedFieldLPFeasibility_iff_real`,
+      `stronglyPolynomialOrderedFieldMonotoneLCP_iff_real`,
+      `stronglyPolynomialOrderedFieldMonotoneLCPSignOracle_iff_real`).
+    - **Single-Program `ℝ` + `ℚ`-Bit-Bound Synthesis**: proves
+      `uniformSingleProgramLPFeasibility_of_real_and_rationalBits`,
+      `uniformSingleProgramMonotoneLCPSignOracle_of_real_and_rationalBits`,
+      `uniformSingleProgramMonotoneLCP_of_real_and_rationalBits`, and
+      `allFiveQuestions_of_real_and_rational_lpFeasibility_and_lcpSignOracle`, unconditionally
+      reducing all five `@[open_question]` ordered-field targets in `Questions.lean` to
+      `ℝ`-correctness and `ℚ` intermediate bit-length bounds (`lp.tex` §2.4, `quadratic.tex` §6.3).
+
+## Remaining Campaign Relay Roadmap (Stages 5b–6b: Core Pricing & Calibration Engines)
 
 * **Stage 5b — Monotone Price-Game Sign Oracle (`Theorem 6.1`)**:
   Compile the calibrated bounded-polyhedron perspective convex-QP label test
@@ -311,14 +344,15 @@ compilers to the two core feasibility solvers**: LP Feasibility (`Theorem 1.1`) 
   `StronglyPolynomialMonotoneLCP` and `compileConvexQP`), closing
   `StronglyPolynomialMonotoneLCPQuestion` modulo `Theorem 1.1` via
   `monotoneLCPQuestion_of_lpFeasibility_and_signOracle`.
-* **Stage 6 — Ordered-Field LP Feasibility Engine (`Theorem 1.1`)**:
+* **Stage 6b — Real & Rational LP Feasibility Engine (`Theorem 1.1`)**:
   Distill the extremal price game (`Theorem 3.1`), online basis calibration & minor-log proxy
-  compression (`Theorem 2.1`, `Theorem 8.1`), and real-closure / Tarski ordered-field transfer to
-  prove `UniformSingleProgramLPFeasibility`, unconditionally closing all five `@[open_question]`
+  compression (`Theorem 2.1`, `Theorem 8.1`), and combine with our settled Stage-6a
+  `uniformSingleProgramLPFeasibility_of_real_and_rationalBits` transfer theorem to prove
+  `UniformSingleProgramLPFeasibility`, unconditionally closing all five `@[open_question]`
   targets via `allFiveQuestions_of_uniformSingleProgram_lp_and_lcpSignOracle`.
 
 ## Verification
 
 - `lake build TruthMines.StronglyPolynomialConvexOptimization.Questions`
-- `python3 -E -B tools/verify_lean.py --compiled --require-compiled --allow-no-theorems TruthMines/Core/Optimization/*.lean TruthMines/StronglyPolynomialConvexOptimization/*.lean`
+- `python3 -E -B tools/verify_lean.py --compiled --require-compiled --allow-no-theorems TruthMines/Core/Algebra/RealClosed/*.lean TruthMines/Core/Optimization/*.lean TruthMines/StronglyPolynomialConvexOptimization/*.lean`
 - `python3 -E -B -O tools/check_submission.py --diff upstream/main --run-verifiers --verifier-timeout 60`
