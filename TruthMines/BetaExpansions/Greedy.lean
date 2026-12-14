@@ -43,7 +43,7 @@ theorem greedy_finite (hβ : 1 < β) (hx : x ∈ Set.Icc (0 : ℝ) 1) :
   exact ⟨Int.floor_nonneg.mpr (mul_nonneg hp hi.1),
     Int.floor_mono (mul_le_of_le_one_right hp hi.2)⟩
 
-private theorem recursion (hβ : 1 < β) (x : ℝ) (i : ℕ) :
+theorem recursion (hβ : 1 < β) (x : ℝ) (i : ℕ) :
     (β : ℂ) * state β x i =
       (greedy β x i : ℂ) + (β : ℂ)⁻¹ * ((β : ℂ) * state β x (i+1)) := by
   have hne : (β : ℂ) ≠ 0 := by exact_mod_cast (zero_lt_one.trans hβ).ne'
@@ -51,12 +51,11 @@ private theorem recursion (hβ : 1 < β) (x : ℝ) (i : ℕ) :
     ← Complex.ofReal_add]
   exact congrArg Complex.ofReal (Int.floor_add_fract _).symm
 
-/-- Superlinear complexity in every real algebraic base greater than one,
-including when the starting number belongs to ℚ(β). -/
-theorem greedy_growth (ha : IsAlgebraic ℚ β) (hβ : 1 < β)
-    (hx : x ∈ Set.Icc (0 : ℝ) 1) (hz : IsAlgebraic PeriodComplex (x : ℂ))
-    (hp : ¬ HasPeriodicTail (greedy β x)) :
-    Tendsto (fun n : ℕ => (words (greedy β x) n : ℝ) / n) atTop atTop := by
+/-- Realize a contracting reciprocal in a number field with the
+chosen embedding into ℂ. -/
+theorem reciprocal_base (ha : IsAlgebraic ℚ β) (hβ : 1 < β) :
+    ∃ (K : IntermediateField ℚ ℂ) (_ : NumberField K) (b : K),
+      algebraMap K ℂ b = (β : ℂ) ∧ b ≠ 0 ∧ ‖algebraMap K ℂ (b⁻¹)‖ < 1 := by
   have hβ' : IsAlgebraic ℚ (β : ℂ) := ha.algebraMap
   let K := ℚ⟮(β : ℂ)⟯
   let _ : FiniteDimensional ℚ K := adjoin.finiteDimensional hβ'.isIntegral
@@ -70,6 +69,19 @@ theorem greedy_growth (ha : IsAlgebraic ℚ β) (hβ : 1 < β)
   have hlt : ‖algebraMap K ℂ (b⁻¹)‖ < 1 := by
     rw [map_inv₀,he,norm_inv,hn]
     exact inv_lt_one_of_one_lt₀ hβ
+  exact ⟨K,inferInstance,b,he,hne,hlt⟩
+
+/-- Superlinear complexity in every real algebraic base greater than one,
+including when the starting number belongs to ℚ(β). -/
+theorem greedy_growth (ha : IsAlgebraic ℚ β) (hβ : 1 < β)
+    (hx : x ∈ Set.Icc (0 : ℝ) 1) (hz : IsAlgebraic PeriodComplex (x : ℂ))
+    (hp : ¬ HasPeriodicTail (greedy β x)) :
+    Tendsto (fun n : ℕ => (words (greedy β x) n : ℝ) / n) atTop atTop := by
+  obtain ⟨K,hK,b,he,hne,hlt⟩ := reciprocal_base ha hβ
+  have hβ' : IsAlgebraic ℚ (β : ℂ) := ha.algebraMap
+  have hb : (β : ℂ) ≠ 0 := by exact_mod_cast (zero_lt_one.trans hβ).ne'
+  have hn : ‖(β : ℂ)‖ = β := by
+    rw [Complex.norm_real,Real.norm_eq_abs,abs_of_pos (zero_lt_one.trans hβ)]
   let y (i : ℕ) := (β : ℂ) * state β x i
   refine deterministic_growth (y := y) (f := fun z => (z : K)) (inv_ne_zero hne) hlt
     (greedy_finite hβ hx) ?_ ⟨β,?_⟩ ?_ ?_ hp

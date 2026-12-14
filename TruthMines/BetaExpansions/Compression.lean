@@ -26,9 +26,9 @@ abbrev Pair (B : ℕ) := Fin (B+2) × Fin (B+2)
 abbrev Key (d : ℕ → ℤ) (B : ℕ) :=
   Pair B ⊕ Pair B ⊕ (Fin (B+2) × Set.range d)
 
-private theorem forced (hb : Budget α f d C) (hd : (Set.range d).Finite)
+private theorem forced {d₀ : ℕ → ℤ} (hb : Budget α f d C) (hd : (Set.range d).Finite)
     (hn : 0 < n) (hm : 2 * n ≤ m) (hw : words d m ≤ B * n) (M : Marking d m B)
-    (e : Fin (B+2) × Set.range d) :
+    (e : Fin (B+2) × Set.range d₀) :
     ∃ D : K, height D ≤ C * ↑((B+1)*n) ∧ ∀ u v, M.Gap u v → M.tag u = e.1 →
       d (u+m) = e.2.val → chunk α f d u (v-u) = D := by
   by_cases he : ∃ u v, M.Gap u v ∧ M.tag u = e.1 ∧ d (u+m) = e.2.val
@@ -41,16 +41,22 @@ private theorem forced (hb : Budget α f d C) (hd : (Set.range d).Finite)
       fun u v h ht he' => (he ⟨u,v,h,ht,he'⟩).elim⟩
 
 /-- Prefix update from one marked position to the first mark at least n steps ahead. -/
-def Steps (α : K) (f : ℤ → K) (d : ℕ → ℤ) (B n : ℕ) (z : Key d B → K)
+def Updates {T : Type} (α : K) (f : ℤ → K) (d : ℕ → ℤ) (B n : ℕ) (z : T → K)
     (P : ℕ → Prop) : Prop :=
-  ∀ i, P i → ∃ (c e g : Key d B) (v u : ℕ),
+  ∀ i, P i → ∃ (c e g : T) (v u : ℕ),
     i+n ≤ v ∧ v ≤ i+(B+2)*n ∧ u ≤ v ∧ P v ∧
     chunk α f d 0 v = chunk α f d 0 i + z c * α^i - z e * α^u + z g * α^u
 
-theorem compress (hb : Budget α f d C) (ha : ∀ k : ℕ, 0 < k → α ^ k ≠ 1)
+/-- The table indexed by the letters occurring in the word itself. -/
+def Steps (α : K) (f : ℤ → K) (d : ℕ → ℤ) (B n : ℕ) (z : Key d B → K)
+    (P : ℕ → Prop) : Prop :=
+  Updates α f d B n z P
+
+theorem compress_over {d₀ : ℕ → ℤ} (he : ∀ i, d i ∈ Set.range d₀)
+    (hb : Budget α f d C) (ha : ∀ k : ℕ, 0 < k → α ^ k ≠ 1)
     (hd : (Set.range d).Finite) (hn : 0 < n) (hw : words d (4*n) ≤ B*n) :
-    ∃ (z : Key d B → K) (P : ℕ → Prop),
-      (∀ a, height (z a) ≤ (6 + (B+1 : ℝ)) * C * n) ∧ P 0 ∧ Steps α f d B n z P := by
+    ∃ (z : Key d₀ B → K) (P : ℕ → Prop),
+      (∀ a, height (z a) ≤ (6 + (B+1 : ℝ)) * C * n) ∧ P 0 ∧ Updates α f d B n z P := by
   obtain ⟨m,hm,-,hw,hbr⟩ := few_branches hd hn hw
   obtain ⟨M,hi⟩ := marking hd hbr 0
   let R (e : Pair B) (i s : ℕ) :=
@@ -60,7 +66,7 @@ theorem compress (hb : Budget α f d C) (ha : ∀ k : ℕ, 0 < k → α ^ k ≠ 
     · exact fun h k => M.read h.2.1 k.2.1 (h.2.2.1.trans k.2.2.1.symm)
     · exact fun h k => M.read h.2.2.2.1 k.2.2.2.1 (h.2.2.2.2.trans k.2.2.2.2.symm)
   choose A E hA hE hs using fun e => short hb ha (hl e)
-  choose D hD hgap using forced hb hd hn hm hw M
+  choose D hD hgap using forced (d₀ := d₀) hb hd hn hm hw M
   refine ⟨Sum.elim A (Sum.elim E D), M.mark, ?_, hi, ?_⟩
   · have hc := hb.nonneg
     have hle : 6 * C * n ≤ (6 + (B+1 : ℝ)) * C * n := by gcongr; linarith
@@ -75,7 +81,7 @@ theorem compress (hb : Budget α f d C) (ha : ∀ k : ℕ, 0 < k → α ^ k ≠ 
   intro i hmi
   obtain ⟨u,v,hu,hu',hv,hg⟩ := M.split hmi hn
   let e := (M.tag i,M.tag u)
-  let g : Fin (B+2) × Set.range d := (M.tag u,⟨d (u+m),Set.mem_range_self _⟩)
+  let g : Fin (B+2) × Set.range d₀ := (M.tag u,⟨d (u+m),he _⟩)
   have hr : R e i (u-i) := by
     unfold R
     rw [Nat.add_sub_of_le hu]
@@ -93,5 +99,11 @@ theorem compress (hb : Budget α f d C) (ha : ∀ k : ℕ, 0 < k → α ^ k ≠ 
   rw [Nat.add_sub_of_le hu] at he
   simp only [Sum.elim_inl, Sum.elim_inr, h₂, h₁, he]
   ring
+
+theorem compress (hb : Budget α f d C) (ha : ∀ k : ℕ, 0 < k → α ^ k ≠ 1)
+    (hd : (Set.range d).Finite) (hn : 0 < n) (hw : words d (4*n) ≤ B*n) :
+    ∃ (z : Key d B → K) (P : ℕ → Prop),
+      (∀ a, height (z a) ≤ (6 + (B+1 : ℝ)) * C * n) ∧ P 0 ∧ Steps α f d B n z P :=
+  compress_over (fun _ => Set.mem_range_self _) hb ha hd hn hw
 
 end TruthMines.BetaExpansions

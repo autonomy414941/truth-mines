@@ -34,7 +34,7 @@ private theorem unfold_orbit
       pow_succ]
     ring
 
-private theorem sum_orbit (hα : ‖algebraMap K ℂ α‖ < 1) (hd : (Set.range d).Finite)
+theorem sum_orbit (hα : ‖algebraMap K ℂ α‖ < 1) (hd : (Set.range d).Finite)
     (hy : ∀ i, y i = algebraMap K ℂ (f (d i)) + algebraMap K ℂ α * y (i+1))
     (hb : ∃ D : ℝ, ∀ i, ‖y i‖ ≤ D) : series α f d = y 0 := by
   obtain ⟨D,hD⟩ := hb
@@ -50,6 +50,14 @@ private theorem sum_orbit (hα : ‖algebraMap K ℂ α‖ < 1) (hd : (Set.range
   refine hl.congr' (Eventually.of_forall fun n => ?_)
   rw [unfold_orbit hy n, add_sub_cancel_right]
   simp only [chunk, zero_add, map_sum]
+
+theorem orbit_map {Z : K} (ha : α ≠ 0)
+    (hy : ∀ i, y i = algebraMap K ℂ (f (d i)) + algebraMap K ℂ α * y (i+1))
+    (hZ : algebraMap K ℂ Z = y 0) (i : ℕ) :
+    algebraMap K ℂ (remainder α f d Z i) = y i := by
+  rw [remainder, map_div₀, map_sub, map_pow, hZ, unfold_orbit hy i, add_sub_cancel_left]
+  rw [mul_comm, mul_div_cancel_right₀ _ (pow_ne_zero _ ((map_ne_zero_iff _
+    (algebraMap K ℂ).injective).mpr ha))]
 
 /-- Every bounded orbit with a low-complexity itinerary and algebraic
 initial value over curve periods returns to a previous state. No
@@ -68,10 +76,7 @@ theorem orbit_return {K : IntermediateField ℚ ℂ} [NumberField K]
     (dichotomy (approximable ha hα f hd hw).mem).resolve_right (fun h => h (he.symm ▸ hz))
   let Z : K := ⟨_,hm⟩
   have hZ : series α f d = algebraMap K ℂ Z := rfl
-  have hrem (i : ℕ) : algebraMap K ℂ (remainder α f d Z i) = y i := by
-    rw [remainder, map_div₀, map_sub, map_pow, ← hZ, he, unfold_orbit hy i, add_sub_cancel_left]
-    rw [mul_comm, mul_div_cancel_right₀ _ (pow_ne_zero _ ((map_ne_zero_iff _
-      (algebraMap K ℂ).injective).mpr ha))]
+  have hrem := orbit_map ha hy (hZ.symm.trans he)
   obtain ⟨i,j,hij,heq⟩ := coincidence ha hα hd hw hZ
   exact ⟨i,j,hij, by rw [← hrem i, ← hrem j, heq]⟩
 

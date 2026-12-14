@@ -55,8 +55,8 @@ private theorem linear_bound (v : Place K) {D : ℝ} (hD : 1 ≤ D)
 
 variable [Algebra K ℂ] [Sampling] {B : ℕ}
 
-theorem local_bound (ha : α ≠ 0) (hα : ‖algebraMap K ℂ α‖ < 1)
-    (hd : (Set.range d).Finite) (hw : ∀ᶠ n in along, Digits.words d (4*n) ≤ B*n)
+theorem HasPrefixes.local_bound (ha : α ≠ 0) (hα : ‖algebraMap K ℂ α‖ < 1)
+    (hd : (Set.range d).Finite) (hw : HasPrefixes α f d 0)
     (hz : series α f d = algebraMap K ℂ Z) (v : Place K) (L : ℕ) :
     ∃ C : ℝ, 1 ≤ C ∧ ∀ᶠ n in along, ∀ i ≤ L*n, v.abv (remainder α f d Z i) ≤ C*n := by
   obtain ⟨E,-,hE⟩ := letter_bound hd fun a => v.abv (f a)
@@ -71,7 +71,7 @@ theorem local_bound (ha : α ≠ 0) (hα : ‖algebraMap K ℂ α‖ < 1)
     refine ⟨_,hC L,?_⟩
     filter_upwards [(eventually_gt_atTop 0).filter_mono along_le] with n hn i hi
     exact (noncontracting hv hZ hd' i).trans (linear_bound v hD hi hn)
-  obtain ⟨N,m,hm⟩ := local_prefix ha hα hd hw hz v hv (-(L * log (v.abv α))) L
+  obtain ⟨N,m,hm⟩ := HasPrefixes.local_prefix ha hα hd hw hz v hv (-(L * log (v.abv α))) L
   refine ⟨_,hC N,?_⟩
   filter_upwards [hm,(eventually_gt_atTop 0).filter_mono along_le] with n h hn i hi
   have he : exp (-(-(L * log (v.abv α)) * n)) = v.abv α ^ (L*n) := by
@@ -83,5 +83,11 @@ theorem local_bound (ha : α ≠ 0) (hα : ‖algebraMap K ℂ α‖ < 1)
   have hx := ht.trans (pow_le_pow_of_le_one (v.abv.nonneg _) hv.le hi)
   exact (contracting ha hv hD hd' (hi.trans h.1) hx).trans
     (linear_bound v hD ((Nat.sub_le ..).trans h.2.1) hn)
+
+theorem local_bound (ha : α ≠ 0) (hα : ‖algebraMap K ℂ α‖ < 1)
+    (hd : (Set.range d).Finite) (hw : ∀ᶠ n in along, Digits.words d (4*n) ≤ B*n)
+    (hz : series α f d = algebraMap K ℂ Z) (v : Place K) (L : ℕ) :
+    ∃ C : ℝ, 1 ≤ C ∧ ∀ᶠ n in along, ∀ i ≤ L*n, v.abv (remainder α f d Z i) ≤ C*n :=
+  HasPrefixes.local_bound ha hα hd (prefixes_of_words ha hα f hd hw) hz v L
 
 end TruthMines.BetaExpansions

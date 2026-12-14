@@ -23,21 +23,28 @@ variable {β x : ℝ}
 private theorem step (β x : ℝ) (i : ℕ) :
     state β x (i+1) = β * state β x i - greedy β x i := rfl
 
+/-- Along any common prefix the difference of the two states is
+multiplied by the corresponding power of the base. -/
+theorem state_difference {i j k : ℕ}
+    (h : ∀ l < k, greedy β x (i+l) = greedy β x (j+l)) :
+    state β x (i+k) - state β x (j+k) = β^k * (state β x i - state β x j) := by
+  induction k with
+  | zero => simp
+  | succ k ih =>
+    rw [← Nat.add_assoc, ← Nat.add_assoc j k, step, step, h k (by omega),
+      sub_sub_sub_cancel_right, ← mul_sub, ih (fun l hl => h l (by omega)), pow_succ']
+    ring
+
 private theorem return_of_periodic (hβ : 1 < β) (hx : x ∈ Set.Icc (0 : ℝ) 1)
     (hp : HasPeriodicTail (greedy β x)) :
     ∃ i j, i < j ∧ state β x i = state β x j := by
   obtain ⟨i,p,hp,h⟩ := hp
   have he (k : ℕ) :
       state β x (i+p+k) - state β x (i+k) = β^k * (state β x (i+p) - state β x i) := by
-    induction k with
-    | zero => simp
-    | succ k ih =>
-      have hd : greedy β x (i+p+k) = greedy β x (i+k) := by
-        rw [show i+p+k = i+(k+p) by omega]
-        exact h k
-      rw [← Nat.add_assoc, ← Nat.add_assoc i k, step, step, hd,
-        sub_sub_sub_cancel_right, ← mul_sub, ih, pow_succ']
-      ring
+    apply state_difference
+    intro l _
+    rw [show i+p+l = i+(l+p) by omega]
+    exact h l
   refine ⟨i,i+p,by omega,?_⟩
   by_contra hn
   have hd := abs_pos.mpr (sub_ne_zero.mpr (Ne.symm hn))

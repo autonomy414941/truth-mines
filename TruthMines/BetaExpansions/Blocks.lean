@@ -50,16 +50,16 @@ theorem letter_bound (hd : (Set.range d).Finite) (g : ℤ → ℝ) :
 
 variable [NumberField K]
 
-/-- A common height estimate for the blocks and the powers. -/
-theorem chunk_height (hd : (Set.range d).Finite) :
+/-- A uniform height estimate for words with a common bound on letter heights. -/
+theorem chunk_height_of_bound {B : ℝ} (hB : 0 ≤ B) :
     ∃ C : ℝ, 0 ≤ C ∧ Real.log 2 ≤ C ∧ height α ≤ C ∧
-      ∀ i m, height (chunk α f d i m) ≤ C * m := by
-  obtain ⟨B,hB,h⟩ := letter_bound hd (fun a => height (f a))
+      ∀ {d : ℕ → ℤ}, (∀ i, height (f (d i)) ≤ B) →
+        ∀ i m, height (chunk α f d i m) ≤ C * m := by
   have hl : 0 ≤ Real.log 2 := Real.log_nonneg (by norm_num)
   have ha := height_nonneg α
   let C := Real.log 2 + B + height α
   refine ⟨C, by unfold C; positivity, by unfold C; linarith, by unfold C; linarith, ?_⟩
-  intro i m
+  intro d h i m
   induction m generalizing i with
   | zero => simp
   | succ m ih =>
@@ -67,5 +67,13 @@ theorem chunk_height (hd : (Set.range d).Finite) :
     apply (height_add_le ..).trans
     have hc : C = Real.log 2 + B + height α := rfl
     linarith only [h i, hc, height_mul_le α (chunk α f d (i+1) m), ih (i+1)]
+
+/-- A common height estimate for the blocks and the powers. -/
+theorem chunk_height (hd : (Set.range d).Finite) :
+    ∃ C : ℝ, 0 ≤ C ∧ Real.log 2 ≤ C ∧ height α ≤ C ∧
+      ∀ i m, height (chunk α f d i m) ≤ C * m := by
+  obtain ⟨B,hB,h⟩ := letter_bound hd (fun a => height (f a))
+  obtain ⟨C,hC,h₂,ha,hc⟩ := chunk_height_of_bound α f hB
+  exact ⟨C,hC,h₂,ha,hc h⟩
 
 end TruthMines.BetaExpansions
