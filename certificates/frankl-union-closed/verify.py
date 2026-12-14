@@ -1451,29 +1451,182 @@ def verify_universal_max_nonatom_witnesses() -> tuple[int, int]:
         "AsympRefuter(13,4): expected strictly unique argmin refuting |deficit| <= 1+|nonBoundaryCompl| and multiplicity covers",
     )
 
-    # Verify QuotientInduction.lean coatom & atom-contraction balance properties on TwinZ3-1513:
+    # Verify QuotientInduction.lean fixed-atom contraction & split coatom-seesaw properties:
+    # (1) Per-atom contraction distribution on TwinZ3-1513 (6 atoms, |A| = 1513, |C| = 876, |B| = 637):
+    #     separately check |J(C)| = 23, half-frequent in C (18), half-frequent outside B (3),
+    #     hbal-satisfying half-frequent in C (17), and converse non-atomic bijection |J(C) \ B| = 4.
+    set1513 = set(el1513)
     top1513 = el1513[-1]
-    atoms1513 = {b for b in range(12) if (1 << b) in set(el1513)}
+    atoms1513 = sorted(b for b in range(12) if (1 << b) in set1513)
+    require(len(atoms1513) == 6, f"TwinZ3-1513: expected 6 atoms, got {len(atoms1513)}")
+    for a_at in atoms1513:
+        bit_a = 1 << a_at
+        b_av = {s for s in set1513 if not (s & bit_a)}
+        c_ct = {s ^ bit_a for s in set1513 if (s & bit_a)}
+        d_diff = c_ct - b_av
+        require(
+            len(c_ct) == 876 and len(b_av) == 637 and len(d_diff) == 239 and b_av.issubset(c_ct),
+            f"TwinZ3-1513: unexpected contraction/avoidance sizes at atom {a_at}",
+        )
+        jc_list = [
+            s
+            for s in c_ct
+            if s != 0
+            and sum(1 for k_b in range(12) if ((s >> k_b) & 1) and ((s ^ (1 << k_b)) in c_ct)) == 1
+        ]
+        non_atom_ja_with_a = [q for q in jis1513 if (q & bit_a) and q != bit_a]
+        jc_out_b_all = [s for s in jc_list if s not in b_av]
+        require(
+            len(jc_list) == 23
+            and len(jc_out_b_all) == 4
+            and set(jc_out_b_all) == {q ^ bit_a for q in non_atom_ja_with_a},
+            f"TwinZ3-1513: converse bijection supIrred_contract_erase_of_mem_atom failed at atom {a_at}",
+        )
+        half_c_cnt = 0
+        out_b_half_cnt = 0
+        bilateral_half_cnt = 0
+        hbal_half_cnt = 0
+        for q_p in jc_list:
+            up_c_q = sum(1 for z in c_ct if (z & q_p) == q_p)
+            in_b_q = q_p in b_av
+            up_b_q = sum(1 for y in b_av if (y & q_p) == q_p) if in_b_q else 0
+            if 2 * up_c_q <= len(c_ct):
+                half_c_cnt += 1
+                if not in_b_q:
+                    out_b_half_cnt += 1
+                if (not in_b_q) or (2 * up_b_q <= len(b_av)):
+                    bilateral_half_cnt += 1
+                if 2 * up_c_q + 2 * up_b_q <= len(set1513):
+                    hbal_half_cnt += 1
+        require(
+            half_c_cnt == 18
+            and out_b_half_cnt == 3
+            and bilateral_half_cnt >= 1
+            and hbal_half_cnt == 17,
+            f"TwinZ3-1513: unexpected contraction candidate counts at atom {a_at}: "
+            f"{(half_c_cnt, out_b_half_cnt, bilateral_half_cnt, hbal_half_cnt)}",
+        )
+
+    # (2) Explicit even-parity |contractDiff| = 2 witness DiffTwoEven-18 (n = 6, |A| = 18, |C| = 10, |B| = 8)
+    #     where ALL half-frequent Q' in J(C) lie INSIDE B (out_b_half_cnt == 0), directly instantiating
+    #     exists_supIrred_two_mul_le_of_fixed_atom_card_contractDiff_le_two:
+    rules_d2e = [[0], [0], [24], [2], [10, 1], [8, 10]]
+    el_d2e_opt = generate_reachable_sets(6, rules_d2e)
+    require(el_d2e_opt is not None, "DiffTwoEven-18: reachability failed")
+    el_d2e = el_d2e_opt if el_d2e_opt is not None else []
+    verify_is_antimatroid(6, el_d2e, "DiffTwoEven-18")
+    set_d2e = set(el_d2e)
+    b_d2e = {s for s in set_d2e if not (s & 1)}
+    c_d2e = {s ^ 1 for s in set_d2e if (s & 1)}
+    jc_d2e = [
+        s
+        for s in c_d2e
+        if s != 0
+        and sum(1 for k_b in range(6) if ((s >> k_b) & 1) and ((s ^ (1 << k_b)) in c_d2e)) == 1
+    ]
+    half_d2e = [s for s in jc_d2e if 2 * sum(1 for z in c_d2e if (z & s) == s) <= len(c_d2e)]
+    require(
+        len(set_d2e) == 18
+        and len(c_d2e) == 10
+        and len(b_d2e) == 8
+        and len(c_d2e - b_d2e) == 2
+        and len(half_d2e) >= 1
+        and all(s in b_d2e for s in half_d2e)
+        and any(
+            2 * sum(1 for z in c_d2e if (z & s) == s) + 2 * sum(1 for y in b_d2e if (y & s) == s)
+            <= len(set_d2e)
+            for s in half_d2e
+        ),
+        "DiffTwoEven-18: expected even |contractDiff|=2 witness with all half-frequent J(C) inside B",
+    )
+
+    # (3) Coatom seesaw split verification:
+    #     - On TwinZ3-1513, the 6 non-atom coatoms split into 3 first-disjunct coatoms u in {2, 5, 8}
+    #       (|A_u| = 666 <= 847 = |A_bar|) and 3 second-disjunct lifted-witness coatoms u in {1, 4, 7}
+    #       (|A_u| = 921 > 592 = |A_bar|, where J_0 in J(A_bar) lifts via 2 * |A_u cap up(J_0)| <= 921);
+    #     - SeesawLift-52 (n = 7, |A| = 52) provides a compact standalone second-disjunct witness
+    #       (|A_u| = 32 > 20 = |A_bar| at non-atom coatom u = 1).
     nonatom_rem_top1513 = [
-        b for b in range(12) if ((rem1513[top1513] >> b) & 1) and (b not in atoms1513)
+        b for b in range(12) if ((rem1513[top1513] >> b) & 1) and (b not in set(atoms1513))
     ]
     require(
-        len(nonatom_rem_top1513) >= 1,
-        "TwinZ3-1513: expected non-atom top-removable element (exists_nonAtom_mem_removable_top_of_exists_not_singleton)",
+        nonatom_rem_top1513 == [1, 2, 4, 5, 7, 8],
+        f"TwinZ3-1513: expected non-atom top-removable elements [1, 2, 4, 5, 7, 8], got {nonatom_rem_top1513}",
     )
+    first_disj_cnt1513 = 0
+    second_disj_only_cnt1513 = 0
     for u_c in nonatom_rem_top1513:
         el_u_c = [x for x in el1513 if (x >> u_c) & 1]
         el_bar_c = [x for x in el1513 if not ((x >> u_c) & 1)]
-        require(
-            len(el_u_c) <= len(el_bar_c)
-            or any(
-                not ((q_c >> u_c) & 1)
-                and 2 * sum(1 for y in el_bar_c if (y & q_c) == q_c) <= len(el_bar_c)
-                and 2 * sum(1 for x in el_u_c if (x & q_c) == q_c) <= len(el_u_c)
-                for q_c in jis1513
-            ),
-            f"TwinZ3-1513: coatom seesaw failed at u={u_c}",
-        )
+        bar_set_c = set(el_bar_c)
+        j_bar_c = [
+            s
+            for s in el_bar_c
+            if s != 0
+            and sum(1 for k_b in range(12) if ((s >> k_b) & 1) and ((s ^ (1 << k_b)) in bar_set_c)) == 1
+        ]
+        if len(el_u_c) <= len(el_bar_c):
+            require(
+                len(el_u_c) == 666 and len(el_bar_c) == 847,
+                f"TwinZ3-1513: unexpected first-disjunct sizes at u={u_c}",
+            )
+            first_disj_cnt1513 += 1
+        else:
+            require(
+                len(el_u_c) == 921
+                and len(el_bar_c) == 592
+                and any(
+                    2 * sum(1 for y in el_bar_c if (y & j0) == j0) <= len(el_bar_c)
+                    and 2 * sum(1 for x in el_u_c if (x & j0) == j0) <= len(el_u_c)
+                    for j0 in j_bar_c
+                ),
+                f"TwinZ3-1513: second-disjunct coatom seesaw lift failed at u={u_c}",
+            )
+            second_disj_only_cnt1513 += 1
+    require(
+        first_disj_cnt1513 == 3 and second_disj_only_cnt1513 == 3,
+        f"TwinZ3-1513: expected (3, 3) coatom seesaw split, got {(first_disj_cnt1513, second_disj_only_cnt1513)}",
+    )
+
+    rules_ssl = [
+        [0],
+        [1 << 0],
+        [(1 << 0) | (1 << 1), 1 << 5],
+        [(1 << 0) | (1 << 1), 1 << 5],
+        [(1 << 0) | (1 << 1), 1 << 5],
+        [0],
+        [(1 << 0) | (1 << 1), (1 << 5) | (1 << 2) | (1 << 3) | (1 << 4)],
+    ]
+    el_ssl_opt = generate_reachable_sets(7, rules_ssl)
+    require(el_ssl_opt is not None, "SeesawLift-52: reachability failed")
+    el_ssl = el_ssl_opt if el_ssl_opt is not None else []
+    rem_ssl = verify_is_antimatroid(7, el_ssl, "SeesawLift-52")
+    set_ssl = set(el_ssl)
+    top_ssl = (1 << 7) - 1
+    au_ssl = [x for x in el_ssl if (x >> 1) & 1]
+    abar_ssl = [x for x in el_ssl if not ((x >> 1) & 1)]
+    abar_set_ssl = set(abar_ssl)
+    j_abar_ssl = [
+        s
+        for s in abar_ssl
+        if s != 0
+        and sum(1 for k_b in range(7) if ((s >> k_b) & 1) and ((s ^ (1 << k_b)) in abar_set_ssl)) == 1
+    ]
+    require(
+        len(el_ssl) == 52
+        and top_ssl in set_ssl
+        and ((rem_ssl[top_ssl] >> 1) & 1) == 1
+        and (1 << 1) not in set_ssl
+        and len(au_ssl) == 32
+        and len(abar_ssl) == 20
+        and len(au_ssl) > len(abar_ssl)
+        and any(
+            2 * sum(1 for y in abar_ssl if (y & j0) == j0) <= len(abar_ssl)
+            and 2 * sum(1 for x in au_ssl if (x & j0) == j0) <= len(au_ssl)
+            for j0 in j_abar_ssl
+        ),
+        "SeesawLift-52: expected second-disjunct coatom seesaw witness with |A_u| > |A_bar|",
+    )
 
     # Verify forall_ground_exists_locked_of_no_supIrred_in_dl on TwinZ3-1513 (every ground element locked somewhere):
     for b_g in range(12):
