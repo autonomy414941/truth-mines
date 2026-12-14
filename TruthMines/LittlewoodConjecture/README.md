@@ -139,8 +139,6 @@ Dirichlet estimate `L(x, y) ≤ 1 / 2`.
   supremum across `Q ≥ 5`, verification of steps `1 ≤ r ≤ 3` of the odd-Fibonacci staircase,
   universal `L(x, y) ≤ 5 / 13` bound, `[0, 2 / (3 + √5)] ⊆ 𝕊_UL ⊆ [0, 5 / 13]`, `2 / 5 ∉ 𝕊_UL`,
   and Mathlib-primitive parity theorem.
-* `Questions.lean` — registrations of the four settled uniform-spectrum theorems and open
-  questions.
 * `HomogeneousReductions.lean` — reduction of `LittlewoodStatement` to `Bad(ℝ)²` and to
   `ℚ`-linearly independent pairs (`littlewoodPair_of_rat_linear_dependent`,
   `littlewoodStatement_iff_hard_core`), independent `Aff₁(ℚ) × Aff₁(ℚ)` rational affine invariance,
@@ -166,3 +164,12 @@ Dirichlet estimate `L(x, y) ≤ 1 / 2`.
   and limit-lattice null-plane elimination, and the non-abelian `SO(2, 1)(ℤ)` dual-Pell arithmetic
   stabilizer of `Q_{a,b}(q, p₁, p₂) = b p₁² + a p₂² - a b q²` together with strict `ℤ`- and
   `ℚ`-anisotropy of `Q_{2,3} = 3 p₁² + 2 p₂² - 6 q²`.
+* `MultiplicativeDualTransference.lean` — universal pairwise multiplicative Perron–Khintchine dual
+  transference (`littlewoodPair_iff_dualLittlewoodPair`, `littlewoodStatement_iff_dualLittlewood`)
+  on all `(x, y) ∈ ℝ²` via finite geometry-of-numbers pigeonhole in both directions, explicit
+  Liouville–Littlewood bounded-offset rigidity (`dual_inhomogeneous_offset_lower_bound_biquadratic`,
+  `dual_inhomogeneous_offset_lower_bound_sqrt2_sqrt3`) forcing `|round(u_k √a + v_k √b)| → ∞`, and
+  the exact purely integer-polynomial quartic Diophantine equivalence for biquadratic pairs
+  (`littlewoodPair_biquadratic_iff_quartic_diophantine`) and `(√2, √3)`
+  (`littlewoodPair_sqrt2_sqrt3_iff_quartic_diophantine`:
+  `|(m² - 2 u² - 3 v²)² - 24 u² v²| < ε m` for `u, v, m ≥ 1`, `N ≤ max u v`).
