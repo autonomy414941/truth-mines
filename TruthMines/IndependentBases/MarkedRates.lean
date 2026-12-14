@@ -33,16 +33,6 @@ theorem prime_of_not_real {v : Place ℚ} (hv : v ≠ realPlace) :
 
 variable [Sampling] {x y : ℕ → ℚ}
 
-theorem shift_marks {ι : Type} [Finite ι] {u : ι → ℕ → ℚ} (h : ∀ i, u i ∈ shifts ℚ) :
-    ∃ S : Marks ℚ, ∀ i n, Supported S (u i n) := by
-  have he : ∀ᶠ v : FinPlace ℚ in cofinite, ∀ i n, (Place.fin v).abv (u i n) = 1 :=
-    eventually_all.mpr fun i => Place.eventually_iff_fin.mp (h i).2.2
-  have hf := eventually_cofinite.mp he
-  refine ⟨⟨hf.toFinset⟩,fun i n => ⟨(h i).2.1 _,fun v hv => ?_⟩⟩
-  cases v with
-  | inf w => exact (hv trivial).elim
-  | fin w => exact (not_not.mp (mt hf.mem_toFinset.mpr (show w ∉ hf.toFinset from hv))) i n
-
 theorem marked_limit (S : Marks ℚ) (hx : Moderate x) :
     Tendsto (fun n => (∑ v, vector S (x n) v) / n) along
       (𝓝 (∑ v : S, rate v.val x)) := by
@@ -60,7 +50,7 @@ theorem same_real (hx : x ∈ shifts ℚ) (hy : y ∈ shifts ℚ)
     rate realPlace x = rate realPlace y := by
   let u (b : Bool) := if b then x else y
   have hu : ∀ b, u b ∈ shifts ℚ := by intro b; cases b; exact hy; exact hx
-  obtain ⟨S,hS⟩ := shift_marks hu
+  obtain ⟨S,hS⟩ := common_marks hu
   have hx' := sum_rates hx.1 (hS true)
   have hy' := sum_rates hy.1 (hS false)
   have hs : (∑ v : S, (rate v.val x - rate v.val y)) = 0 := by

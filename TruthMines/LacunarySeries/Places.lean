@@ -122,6 +122,25 @@ private theorem log_sup_le {x : d → K} (hx : x ≠ 0) (v : Place K) :
 theorem projHt_le_heights {x : d → K} (hx : x ≠ 0) : projHt x ≤ ∑ j, height (x j) :=
   (hasMean_projHt x).le (Gauge.hasMean_sum (fun j _ => height_mean (x j))) (log_sup_le hx)
 
+/-- At unmarked places a common divisor of the coordinates gives a
+saving in the projective height. Only its local bounds matter. -/
+theorem projHt_outside_divisor {x : d → K} (hx : x ≠ 0) {g : K}
+    (h : ∀ v : Place K, v ∉ S → ∀ j, v.abv (x j) ≤ v.abv g) :
+    projHt x - ∑ v : S, v.val.weight * log (supNormAt v.val x) ≤
+      -(∑ v, vector S g v) := by
+  have hm : Gauge.HasMean (fun v : Place K => log (v.abv g)) 0 := Gauge.hasMean_log g
+  rw [← zero_sub]
+  refine ((hasMean_projHt x).sub (mean_marked S (fun v => log (supNormAt v x)))).le
+    (hm.sub (mean_marked S (fun v => log (v.abv g)))) fun v => ?_
+  by_cases hv : v ∈ S
+  · rw [show v = (⟨v,hv⟩ : S).val from rfl, S.fill_val, S.fill_val, sub_self, sub_self]
+  · rw [S.fill_zero _ hv, S.fill_zero _ hv, sub_zero, sub_zero]
+    have : Nonempty d := by
+      obtain ⟨i, _⟩ := Function.ne_iff.mp hx
+      exact ⟨i⟩
+    obtain ⟨i, hi⟩ := v.exists_eq_abvMax (Set.finite_range x)
+    exact log_le_log (supNormAt_pos v hx) (hi.ge.trans (h v hv i))
+
 /-- Removing the marked places from the height costs at most the sum of
 the heights of the factors left after the units are stripped off.
 Count each factor only once, regardless of its multiplicity. -/
