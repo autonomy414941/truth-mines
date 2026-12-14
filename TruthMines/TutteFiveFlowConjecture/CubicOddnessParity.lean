@@ -153,7 +153,7 @@ theorem two_le_flowResistance_of_not_fiveFlow
 
 /-- **Six-Cut-Free Flow-Resistance Lower Bound on `5`-Flow Counterexamples**:
 every finite bridgeless multigraph `G` without a nowhere-zero `5`-flow and without `6`-edge cuts
-(e.g. any cyclically `7`-edge-connected cubic graph, or any graph with no `6`-edge cut) satisfies
+(e.g. any `7`-edge-connected multigraph, or any multigraph with no `6`-edge cut) satisfies
 `3 ≤ flowResistance G`. -/
 theorem three_le_flowResistance_of_not_fiveFlow_of_no_sixCut
     {V E : Type} [Fintype V] [Fintype E] [DecidableEq V] [DecidableEq E]
@@ -180,18 +180,17 @@ theorem four_le_weakOddness_of_not_fiveFlow
   rcases even_weakOddness_of_isLooplessCubic hcubic with ⟨k, hk⟩
   omega
 
-/-- **Oddness Lower Bound (`4 ≤ oddness G`) on Cubic `5`-Flow Counterexamples**:
-every finite bridgeless loopless cubic graph `G` admitting a `2`-factor (guaranteed on all
-bridgeless cubic graphs by Petersen's theorem) and having no nowhere-zero `5`-flow satisfies
-`4 ≤ oddness G`. -/
+/-- **Unconditional Oddness Lower Bound (`4 ≤ oddness G`) on Cubic `5`-Flow Counterexamples**:
+every finite bridgeless loopless cubic multigraph `G` with `¬ HasNowhereZeroIntFlow G 5`
+unconditionally satisfies `4 ≤ oddness G` (with `2`-factor existence guaranteed by
+`exists_isTwoFactor_of_isBridgeless_of_isLooplessCubic`). -/
 theorem four_le_oddness_of_not_fiveFlow
     {V E : Type} [Fintype V] [Fintype E] [DecidableEq V] [DecidableEq E]
     {G : OrientedGraph V E} (hbr : IsBridgeless G) (hcubic : IsLooplessCubic G)
-    (hex : ∃ F : Finset E, IsTwoFactor G F)
     (hno5 : ¬ HasNowhereZeroIntFlow G 5) :
     4 ≤ oddness G := by
   have hgt2 : ¬ oddness G ≤ 2 :=
-    fun hle => hno5 (hasNowhereZeroIntFlow_five_of_isBridgeless_of_oddness_le_two hbr hcubic hex hle)
+    fun hle => hno5 (hasNowhereZeroIntFlow_five_of_isBridgeless_of_oddness_le_two hbr hcubic hle)
   rcases even_oddness_of_isLooplessCubic hcubic with ⟨k, hk⟩
   omega
 

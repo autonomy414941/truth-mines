@@ -1,11 +1,13 @@
 import TruthMines.TutteFiveFlowConjecture.SingleDefectFiveFlow
+import TruthMines.TutteFiveFlowConjecture.PetersenTwoFactor
 
 /-!
-# `(ZMod 2)` Path-Toggling on `2`-Factors and Jaeger's `ω(G) ≤ 2` Nowhere-Zero `5`-Flow Theorem
+# `(ZMod 2)` Path-Toggling and Unconditional Huck–Kochol `ω'(G) ≤ 2` / Jaeger `ω(G) ≤ 2` `5`-Flow Theorems
 
-Proves `hasNowhereZeroIntFlow_five_of_isBridgeless_of_hasOddnessLe_two` and
-`hasNowhereZeroIntFlow_five_of_isBridgeless_of_oddness_le_two`: every bridgeless loopless cubic
-graph with `oddness G ≤ 2` admits a nowhere-zero integer `5`-flow.
+Proves `hasNowhereZeroIntFlow_five_of_isBridgeless_of_weakOddness_le_two` (Huck–Kochol 1995) and
+`hasNowhereZeroIntFlow_five_of_isBridgeless_of_oddness_le_two` (Jaeger 1988, completely free of any
+external `2`-factor existence hypothesis via `exists_isTwoFactor_of_isBridgeless_of_isLooplessCubic`
+from `PetersenTwoFactor.lean`).
 -/
 
 set_option autoImplicit false
@@ -400,21 +402,16 @@ theorem hasNowhereZeroIntFlow_five_of_isBridgeless_of_hasOddnessLe_two
   exact hasNowhereZeroIntFlow_five_of_isBridgeless_of_hasWeakOddnessLe_two
     hbr hcubic ⟨F, isEvenFactor_of_isTwoFactor hF, hle⟩
 
-/-- **Unconditional `oddness G ≤ 2` Nowhere-Zero `5`-Flow Theorem**:
-every finite bridgeless loopless cubic multigraph `G` admitting a `2`-factor (guaranteed on all
-bridgeless cubic graphs by Petersen's theorem) and satisfying `oddness G ≤ 2` admits a nowhere-zero
-integer `5`-flow. -/
+/-- **Unconditional `oddness G ≤ 2` Nowhere-Zero `5`-Flow Theorem (Jaeger, via Petersen's Theorem)**:
+every finite bridgeless loopless cubic multigraph `G` satisfying `oddness G ≤ 2` unconditionally
+admits a nowhere-zero integer `5`-flow (with `2`-factor existence proved internally by
+`exists_isTwoFactor_of_isBridgeless_of_isLooplessCubic`). -/
 theorem hasNowhereZeroIntFlow_five_of_isBridgeless_of_oddness_le_two
     {V E : Type} [Fintype V] [Fintype E] [DecidableEq V] [DecidableEq E]
     {G : OrientedGraph V E} (hbr : IsBridgeless G) (hcubic : IsLooplessCubic G)
-    (hex : ∃ F : Finset E, IsTwoFactor G F) (hodd : oddness G ≤ 2) :
+    (hodd : oddness G ≤ 2) :
     HasNowhereZeroIntFlow G 5 := by
-  classical
-  rcases hex with ⟨F₀, hF₀⟩
-  have hexk : ∃ k : ℕ, HasOddnessLe G k := ⟨oddComponentCount G F₀, F₀, hF₀, le_rfl⟩
-  simp only [oddness, hexk, ↓reduceDIte] at hodd
-  rcases Nat.find_spec hexk with ⟨F, hF, hle⟩
-  exact hasNowhereZeroIntFlow_five_of_isBridgeless_of_hasOddnessLe_two
-    hbr hcubic ⟨F, hF, hle.trans hodd⟩
+  exact hasNowhereZeroIntFlow_five_of_isBridgeless_of_weakOddness_le_two hbr hcubic
+    ((weakOddness_le_oddness_of_isBridgeless_of_isLooplessCubic hbr hcubic).trans hodd)
 
 end TruthMines.TutteFiveFlowConjecture

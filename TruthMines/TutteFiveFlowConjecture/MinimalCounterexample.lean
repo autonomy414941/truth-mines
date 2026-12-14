@@ -1,4 +1,6 @@
 import TruthMines.TutteFiveFlowConjecture.ZModFlowEquiv
+import TruthMines.TutteFiveFlowConjecture.CubicCutParity
+import TruthMines.TutteFiveFlowConjecture.PetersenTwoFactor
 import TruthMines.TutteFiveFlowConjecture.CubicOddnessParity
 import TruthMines.TutteFiveFlowConjecture.GraphContraction
 import TruthMines.TutteFiveFlowConjecture.CycleContraction
@@ -14,11 +16,11 @@ import TruthMines.TutteFiveFlowConjecture.FourCycleCubicSmoothing
 import TruthMines.TutteFiveFlowConjecture.StrictSnarkCounterexample
 
 /-!
-# Tutte's `(ZMod k)`-Flow Equivalence, Degree-`3` Orbit Equidistribution, and Strict-Snark Minimal-Counterexample Reductions
+# Tutte's `(ZMod k)`-Flow Equivalence, Petersen's `2`-Factor Theorem, Degree-`3` Orbit Equidistribution, and Strict-Snark Reductions
 
-Umbrella module re-exporting `ZModFlowEquiv`, `CubicOddnessParity`, `GraphContraction`,
-`CycleContraction`, `TriangleContraction`, `InclusionExclusionCount`, `ThreeEdgeCutOrbit`,
-`ThreeEdgeCutReduction`, `ZeroAndDipoleReduction`, `TwoEdgeCutCubicSmoothing`,
-`FourCycleStructure`, `FourCycleSmoothGraph`, `FourCycleCubicSmoothing`, and
-`StrictSnarkCounterexample`.
+Umbrella module re-exporting `ZModFlowEquiv`, `CubicCutParity`, `PetersenTwoFactor`,
+`CubicOddnessParity`, `GraphContraction`, `CycleContraction`, `TriangleContraction`,
+`InclusionExclusionCount`, `ThreeEdgeCutOrbit`, `ThreeEdgeCutReduction`,
+`ZeroAndDipoleReduction`, `TwoEdgeCutCubicSmoothing`, `FourCycleStructure`,
+`FourCycleSmoothGraph`, `FourCycleCubicSmoothing`, and `StrictSnarkCounterexample`.
 -/

@@ -21,10 +21,10 @@ open scoped BigOperators
 open TruthMines.TutteFiveFlowUnitVectors
 
 
-/-- Helper extracting a normalized saturated `(3, 1)` blocking `6`-cut `S ⊆ V` whenever a specific
+/-- Extracts a normalized saturated `(3, 1)` blocking `6`-cut `S ⊆ V` whenever a specific
 zero-edge reorientation `zFlip` fails to satisfy Hoffman's `[1, 4]` balanced-orientation bound
 and `zeroEdges f = {z₁, z₂}` is not itself a `2`-edge cut. -/
-private lemma exists_saturated_sixCut_of_not_balanced
+theorem exists_saturated_sixCut_of_not_balanced
     {V E : Type} [Fintype V] [Fintype E] [DecidableEq V] [DecidableEq E]
     {G : OrientedGraph V E} (hbr : IsBridgeless G)
     {f : E → ℤ} (hf : IsIntFourFlow G f)
