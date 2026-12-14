@@ -235,3 +235,19 @@ Dirichlet estimate `L(x, y) ≤ 1 / 2`.
   `biquadraticNorm_disc_conic_eq_sq`, `littlewoodPair_sqrt_of_disc_tangent_conic`), 3-adic
   Hasse–Minkowski `D = 1` obstruction (`two_sq_add_three_sq_eq_sq_iff_zero`), and minimal `D = 5`
   anti-correlated primal split-Pell pencil (`disc5_unit_slice_anticorrelated_pell`) for `(√2, √3)`.
+* `BiquadraticNormBarrierAndNonGaloisCubicPeck.lean` — structural degree-3 vs. degree-4 biquadratic
+  gap analysis and non-Galois `S_3` cubic Peck resolution: proves 4-element `ℚ`-linear independence
+  of `{1, √a, √b, √(a b)}` (`biquadratic_four_rat_linear_independent`), exact Heron-triangle norm
+  factorization (`biquadraticNormFull_heron_error_eq`), unconditional 3D simultaneous repulsion
+  `1 ≤ 189 (a b)⁴ q max(‖q √a‖, ‖q √b‖, ‖q √(a b)‖)³` (`biquadratic_triple_repulsion_lower_bound`,
+  forcing `244944 q ‖q √6‖³ ≥ 1` whenever `(√2, √3)` are simultaneously close in
+  `sqrt2_sqrt3_sqrt6_repulsion_and_forcing`), bounded-norm expulsion from the `√(a b)`-free plane
+  (`bounded_norm_forces_sqrt_ab_nonzero`), and the degree-4 exponential relative-cancellation
+  barrier (`biquadratic_exponential_conjugate_cancellation_barrier`: bounded-norm unit cosets in
+  `ℤ[√2, √3]` require `O(q⁻¹/⁶) = O(e⁻⁽¹/⁶⁾ ˡᵒᵍ ᵍ)` conjugate cancellation vs. `O(1 / log q)` in
+  degree 3), together with an unconditional quantitative `O(1 / log q)` Peck theorem across all
+  non-Galois `S_3` totally real cubic fields `ℚ(θ_a)` (`X³ - a² X + 1 = 0`, `a ≥ 2`, non-square
+  discriminant `4 a⁶ - 27` via `not_isSquare_s3_cubic_disc`, Cayley–Hamilton derivative-adjugate
+  multiplier `s3EulerAdjugate`, degree-6 splitting-ring log-unit independence `s3LogUV_pos_and_indep`,
+  `peck_logarithmic_bound_non_galois_s3_cubic_field`, `littlewoodPair_non_galois_s3_cubic_field`,
+  and minimal prime-discriminant `Δ = 229` resolution `littlewoodPair_minimal_prime_disc229_s3_cubic`).
