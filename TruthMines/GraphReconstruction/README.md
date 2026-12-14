@@ -1,4 +1,4 @@
-# Quadratic edit resilience for vertex reconstruction
+# Edit distance and resilience for vertex reconstruction
 
 The Kelly–Ulam conjecture asks whether every finite simple graph on at least
 three vertices is determined up to isomorphism by its ordinary vertex deck.
@@ -6,6 +6,55 @@ three vertices is determined up to isomorphism by its ordinary vertex deck.
 isomorphism for each matched pair of cards. The cards carry no vertex labels
 or distinguished subsets. All theorems below concern this deck.
 The unrestricted conjecture remains open.
+
+## Worst-case distance to a reconstructible graph
+
+Theorem `worst_case_reconstruction_distance` in [Repair.lean](Repair.lean)
+gives the following deterministic approximation to the conjecture. For
+**every** simple graph $G$ on $n\ge 3$ vertices there exists a reconstructible
+graph $J$ on the same vertices with
+
+$$
+|E(G)\mathbin{\triangle}E(J)| \le 16384 L^2,\qquad
+L=\lfloor\log_2 n\rfloor+1.
+$$
+
+[Asilis, Chen, Hansen and Teng, Section 4](https://drops.dagstuhl.de/storage/00lipics/lipics-vol362-itcs2026/LIPIcs.ITCS.2026.12/LIPIcs.ITCS.2026.12.pdf#page=15)
+ask for a sublinear bound on this distance, recording $n-1$ by isolating
+a vertex. The theorem gives a polylogarithmic bound. It is an existence
+theorem. The edited graph has to be reconstructible from its own ordinary
+deck. The theorem does not reconstruct the input from the input deck.
+
+* In a possible counterexample, take two vertices whose open neighbourhoods
+  differ at fewer than $8192L^2$ positions, using
+  [Matching.lean](Matching.lean) for $n\ge4096$. Below that threshold
+  any two distinct vertices satisfy the bound. If $n\le64L+3$, use the
+  empty graph directly.
+* Copy the first neighbourhood onto the second vertex, making false twins.
+  Choose a disjoint set $A$ of $32L$ vertices and give the twins the same
+  signature on $A$ that no other vertex had. This is possible since
+  $2^{32L}>n$. Apart from the original neighbourhood difference, every
+  change will be internal to $A$ together with the two twins.
+* [Motion.lean](Motion.lean) and [Plant.lean](Plant.lean) show that
+  replacing just the edges internal to $A$ can ensure a unique embedding
+  of the resulting induced pattern, including its labelling. A competitor
+  moving $m\ge1$ points has a subset $R$ of $\lceil m/3\rceil$ moved points
+  whose images avoid $R$. Take $B$ to consist of the points of $A$ outside
+  both $R$ and its preimage. There are at least $9L$ such points. The
+  $|R||B|\ge3Lm$ distinct unordered pairs across this rectangle have images
+  disjoint from the rectangle. Every internal filling realizing the competitor
+  is determined by the choices off the rectangle. At most $n^{2m}$ choices
+  for the competitor therefore rule out a fraction at most $1/n$ of the
+  fillings at each $m$. There are fewer than $n$ values of $m$.
+* [Marker.lean](Marker.lean) proves that a single identifiable pair of false
+  twins suffices with this pattern. In a second reconstruction, two candidate
+  embeddings would survive together on some card. Transporting both back
+  shows that they must agree. Card isomorphisms away from $A$ thus identify
+  the two-element signature class. The cards retaining that pair reveal that
+  it consists of twins. In a card missing one of them the survivor is
+  identified, so duplicating it restores the graph. The rest of the outside
+  signatures can repeat arbitrarily. This differs from the all-distinct
+  signature hypothesis in [Farhadian, Theorem 3](https://arxiv.org/pdf/1704.01454#page=9).
 
 ## Worst-case changes to a random graph
 
