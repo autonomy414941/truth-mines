@@ -42,7 +42,7 @@ theorem LinearHeight.controlled {u : ℕ → ℚ} (h : LinearHeight u) : Control
 
 variable {K : Type} [Field K] [NumberField K] {u : ℕ → K}
 
-private theorem trace_bound (x : K) :
+theorem trace_bound (x : K) :
     height (Algebra.trace ℚ K x) ≤ Real.log (Fintype.card (K →ₐ[ℚ] qbar)) +
       Fintype.card (K →ₐ[ℚ] qbar) * height x := by
   rw [← height_map (algebraMap ℚ qbar), trace_eq_sum_embeddings]

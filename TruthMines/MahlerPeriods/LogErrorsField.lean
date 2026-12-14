@@ -31,6 +31,14 @@ def LogErrors (b : ℕ) (x : ℝ) (K R : ℕ) : Prop :=
 def approximated (z : ℂ) : Prop :=
   ∃ (b K R : ℕ) (x : ℝ), 1 < b ∧ LogErrors b x K R ∧ (x : ℂ) = z
 
+theorem LogErrors.comparison {b K R : ℕ} {x : ℝ} (h : LogErrors b x K R) (hb : 1 < b) :
+    ∀ᶠ N in atTop, ∃ y : ℝ, LinearBound b y (K + 1) ∧
+      (hamming b x y N : ℝ) ≤ R * Real.log N := by
+  filter_upwards [h] with N hN
+  obtain ⟨d,hd,hc,he⟩ := hN
+  obtain ⟨y,hy,he'⟩ := hc.realize hb hd x
+  exact ⟨y,hy,by rw [he']; exact he⟩
+
 theorem finite_sampling_over (s : Finset ℂ) (hs : ∀ z ∈ s, approximated z) :
     ∃ _ : Sampling, ∀ z ∈ s, z ∈ finiteApproximationField := by
   classical
@@ -40,14 +48,8 @@ theorem finite_sampling_over (s : Finset ℂ) (hs : ∀ z ∈ s, approximated z)
   have hg : ∃ᶠ N in atTop, ∃ y : s → ℝ, (∀ i, LinearBound (b i) (y i) (K i + 1)) ∧
       ((∑ i, hamming (b i) (x i) (y i) N : ℕ) : ℝ) ≤ (∑ i, R i : ℕ) * Real.log N := by
     apply Eventually.frequently
-    unfold LogErrors at h
-    filter_upwards [eventually_all.mpr h] with N hN
-    have ht (i : s) : ∃ y : ℝ, LinearBound (b i) y (K i + 1) ∧
-        (hamming (b i) (x i) y N : ℝ) ≤ R i * Real.log N := by
-      obtain ⟨d, hd, hc, he⟩ := hN i
-      obtain ⟨y, hy, he'⟩ := hc.realize (hb i) hd (x i)
-      exact ⟨y, hy, by rw [he']; exact he⟩
-    choose y hy hy' using ht
+    filter_upwards [eventually_all.mpr (fun i => (h i).comparison (hb i))] with N hN
+    choose y hy hy' using hN
     refine ⟨y, hy, ?_⟩
     rw [Nat.cast_sum, Nat.cast_sum, sum_mul]
     exact sum_le_sum fun i _ => hy' i
@@ -81,6 +83,24 @@ private theorem generators_sampling {A : IntermediateField qbar ℂ}
   · exact (show finiteApproximationField ≤ A ⊔ finiteApproximationField from le_sup_right)
       (hσ _ (mem_filter.mpr ⟨hz, h⟩))
 
+/-- To sample finitely many elements of a generated field together, it
+suffices to sample finitely many generators together. -/
+theorem sampling_adjoin {S : Set ℂ} (M : Sampling → IntermediateField qbar ℂ)
+    (h : ∀ s : Finset ℂ, (s : Set ℂ) ⊆ S → ∃ σ : Sampling, ∀ z ∈ s, z ∈ M σ)
+    {I : Type} [Fintype I] (v : I → ℂ) (hv : ∀ i, v i ∈ IntermediateField.adjoin qbar S) :
+    ∃ σ : Sampling, ∀ i, v i ∈ M σ := by
+  classical
+  choose T hT he using fun i => IntermediateField.exists_finset_of_mem_adjoin (hv i)
+  let s := univ.biUnion T
+  have hs : (s : Set ℂ) ⊆ S := by
+    intro z hz
+    obtain ⟨i, -, hi⟩ := mem_biUnion.mp hz
+    exact hT i hi
+  obtain ⟨σ, hσ⟩ := h s hs
+  refine ⟨σ, fun i => ?_⟩
+  apply IntermediateField.adjoin_le_iff.mpr _ (he i)
+  exact fun z hz => hσ _ (mem_biUnion.mpr ⟨i, mem_univ i, hz⟩)
+
 theorem values_sampling {A : IntermediateField qbar ℂ}
     {I : Type} [Fintype I] (v : I → ℂ)
     (hv : ∀ i, v i ∈ A ⊔ logErrorsField) :
@@ -92,16 +112,8 @@ theorem values_sampling {A : IntermediateField qbar ℂ}
     rw [IntermediateField.adjoin_union, IntermediateField.adjoin_self]
     rfl
   simp only [hl] at hv
-  choose T hT he using fun i => IntermediateField.exists_finset_of_mem_adjoin (hv i)
-  let s := univ.biUnion T
-  have hs : (s : Set ℂ) ⊆ S := by
-    intro z hz
-    obtain ⟨i, -, hi⟩ := mem_biUnion.mp hz
-    exact hT i hi
-  obtain ⟨σ, hσ⟩ := generators_sampling (A := A) s hs
-  refine ⟨σ, fun i => ?_⟩
-  apply IntermediateField.adjoin_le_iff.mpr _ (he i)
-  exact fun z hz => hσ _ (mem_biUnion.mpr ⟨i, mem_univ i, hz⟩)
+  exact sampling_adjoin (fun σ => A ⊔ @finiteApproximationField σ)
+    (generators_sampling (A := A)) v hv
 
 /-- The prefix-error field can be adjoined to any field lying in
 every approximation field, preserving disjointness from periods. -/
