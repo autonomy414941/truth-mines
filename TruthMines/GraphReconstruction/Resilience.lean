@@ -15,7 +15,7 @@ noncomputable section
 
 namespace GraphReconstruction
 
-private theorem union_bound {Ω I : Type*} [Fintype Ω] [Fintype I] {w : Ω → ℝ}
+theorem union_bound {Ω I : Type*} [Fintype Ω] [Fintype I] {w : Ω → ℝ}
     (hw : ∀ a, 0 ≤ w a) (P : Ω → Prop) (Q : I → Ω → Prop)
     (hcover : ∀ a, P a → ∃ i, Q i a) {r k : ℕ} (hcard : Fintype.card I ≤ 2 ^ k)
     (htail : ∀ i, (2 : ℝ) ^ (r + k) * (∑ a with Q i a, w a) ≤ ∑ a, w a) :

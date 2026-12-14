@@ -21,7 +21,9 @@ variable {V : Type*} {A : Finset V} {m : ℕ}
 /-- The points of the pattern moved by a placement. -/
 def moved (A : Finset V) (f : V → V) : Finset V := A.filter fun a => f a ≠ a
 
-private theorem thin (A : Finset V) (e : Equiv.Perm V) :
+/-- Thin a moved set even when each point is assigned its own comparison
+and the resulting map fails to be injective. -/
+theorem thin (A : Finset V) (e : V → V) :
     ∃ R ⊆ moved A e, R.card = ((moved A e).card + 2) / 3 ∧ ∀ a ∈ R, e a ∉ R := by
   let good (R : Finset V) := ∀ a ∈ R, e a ∉ R
   let S := (moved A e).powerset.filter good
@@ -29,7 +31,12 @@ private theorem thin (A : Finset V) (e : Equiv.Perm V) :
   obtain ⟨R, hr, hmax⟩ := exists_max_image S card hn
   obtain ⟨hs, he⟩ := mem_filter.mp hr
   have hsub := mem_powerset.mp hs
-  have hcov : moved A e ⊆ R ∪ R.image e ∪ R.image e.symm := by
+  let P := (moved A e).filter fun a => e a ∈ R
+  have hp : P.card ≤ R.card := by
+    apply hmax
+    refine mem_filter.mpr ⟨mem_powerset.mpr (filter_subset _ _), ?_⟩
+    exact fun a ha hh => he _ (mem_filter.mp ha).2 (mem_filter.mp hh).2
+  have hcov : moved A e ⊆ R ∪ R.image e ∪ P := by
     intro a ha
     by_contra h
     simp only [mem_union, not_or] at h
@@ -39,7 +46,7 @@ private theorem thin (A : Finset V) (e : Equiv.Perm V) :
       rcases mem_insert.mp hb with rfl | hb
       · rcases mem_insert.mp hh with heq | hm
         · exact (mem_filter.mp ha).2 heq
-        · exact h.2 (mem_image.mpr ⟨e b, hm, e.symm_apply_apply _⟩)
+        · exact h.2 (mem_filter.mpr ⟨ha, hm⟩)
       · rcases mem_insert.mp hh with heq | hm
         · exact h.1.2 (mem_image.mpr ⟨b, hb, heq⟩)
         · exact he b hb hm
@@ -48,10 +55,9 @@ private theorem thin (A : Finset V) (e : Equiv.Perm V) :
     omega
   have hc : (moved A e).card ≤ 3 * R.card := by
     have := card_le_card hcov
-    have := card_union_le (R ∪ R.image e) (R.image e.symm)
+    have := card_union_le (R ∪ R.image e) P
     have := card_union_le R (R.image e)
     have : (R.image e).card ≤ R.card := card_image_le
-    have : (R.image e.symm).card ≤ R.card := card_image_le
     omega
   obtain ⟨U, hu, hc⟩ := exists_subset_card_eq
     (show ((moved A e).card + 2) / 3 ≤ R.card by omega)

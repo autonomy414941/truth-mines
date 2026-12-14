@@ -55,7 +55,7 @@ def decay (q : ℕ) : ℝ := (4 * q : ℝ) / (4 * q + 1)
 
 theorem decay_nonneg (q : ℕ) : 0 ≤ decay q := by unfold decay; positivity
 
-private theorem decay_pow (hq : 1 ≤ q) {k N : ℕ} (h : 4 * q * k ≤ N) :
+theorem decay_pow (hq : 1 ≤ q) {k N : ℕ} (h : 4 * q * k ≤ N) :
     (2 : ℝ) ^ k * decay q ^ N ≤ 1 := by
   have hp : (0 : ℝ) < 4 * q := by positivity
   have h1 : decay q ≤ 1 := by
@@ -79,7 +79,7 @@ private theorem decay_pow (hq : 1 ≤ q) {k N : ℕ} (h : 4 * q * k ≤ N) :
       apply le_trans (mul_le_mul_of_nonneg_right h2 (pow_nonneg (decay_nonneg q) _))
       rw [← mul_pow, he, one_pow]
 
-private theorem decay_pair (hq : 1 ≤ q) {a b : ℝ} (hb : 0 ≤ b) (ha : a ≤ q * b) :
+theorem decay_pair (hq : 1 ≤ q) {a b : ℝ} (hb : 0 ≤ b) (ha : a ≤ q * b) :
     a + b / 2 ≤ decay q * (a + b) := by
   unfold decay
   rw [div_mul_eq_mul_div, le_div_iff₀ (by positivity)]

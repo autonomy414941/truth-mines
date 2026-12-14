@@ -7,6 +7,78 @@ isomorphism for each matched pair of cards. The cards carry no vertex labels
 or distinguished subsets. All theorems below concern this deck.
 The unrestricted conjecture remains open.
 
+## Random perturbation of an arbitrary graph
+
+[LinearNoise.lean](LinearNoise.lean) proves **linear_random_perturbation**.
+Start with **any** graph on $n\ge 2^{32}$ vertices. Flip each unordered
+pair independently with probability $16384/n$, for an expected
+$8192(n-1)$ changes. With probability at least $1-2^{-n}$, every graph
+within $n$ more edge changes of this sample is reconstructible from its
+own ordinary vertex deck. The adversary can see the entire sample.
+
+The same guarantee holds for independent edge probabilities in
+$[16384/n,1-16384/n]$ by `independent_linear_noise` and even for
+dependent weights with single-toggle odds bounded by $\lfloor n/16384\rfloor$
+by `linear_noise_resilience`.
+
+[Asilis, Chen, Hansen and Teng, Question (i) and Section 1.1](https://drops.dagstuhl.de/storage/00lipics/lipics-vol362-itcs2026/LIPIcs.ITCS.2026.12/LIPIcs.ITCS.2026.12.pdf#page=3)
+ask how little noise suffices uniformly over the starting graph. Their
+Corollary 20 reaches a sufficiently large multiple of $(\log n)/n$.
+At $C/n$ for fixed $C$, large-subgraph asymmetry is unavailable in general.
+For instance, from the empty graph the fraction of isolated vertices
+converges in probability to $e^{-C}$. The one-vertex and two-vertex
+isolation probabilities are $(1-C/n)^{n-1}$ and $(1-C/n)^{2n-3}$, giving
+the claim by the second moment. This comparison is context for the
+finite Lean theorem. The no-flip event would have probability bounded
+away from zero at noise $O(1/n^2)$, where a uniform high-probability
+result would already imply the full conjecture at large orders.
+
+### Why linear noise suffices
+
+1. [Overlap.lean](Overlap.lean) collects all points moved in the domain
+   of any isomorphism between induced subgraphs missing at most two
+   vertices. Call this set $B$. In the labelling given by matching the
+   cards, comparison with the card missing $z$ shows that every card map
+   fixes every $z$ outside $B$. At most $|B|$ fixed test points suffice to
+   distinguish all the different neighbourhoods on $B^c$ of points in
+   $B$. If $2|B|+3\le n$, delete a fixed point outside the tests. This
+   card map extends to the whole graph. To see the missing incidences,
+   compare with another card that retains the tests and both endpoints.
+   Compared preimages in $B$ have the same test signature, hence the
+   same adjacency to the deleted point.
+
+2. [Prediction.lean](Prediction.lean) deduces that every counterexample
+   of order at least 64 admits disjoint sets $U,W$ of sizes at least
+   $n/64,n/2$ respectively and maps $g,h$ such that $g(U)$ and $h(W)$
+   both avoid $U$. On all but at most $2n$ pairs in $U\times W$,
+   adjacency of $x,y$ equals adjacency of $g(x),h(y)$.
+   If a single isomorphism moves at least $n/8$ points in its domain,
+   take both maps from it. Otherwise collect moved sets until their union
+   $S$ has size between $n/8$ and $n/4$. Each $x\in S$ has a comparison
+   $g(x)\ne x$ agreeing on all of $W=S^c$ except at most two holes.
+   Take $h$ to be the identity. In both cases the thinning lemma in
+   [Motion.lean](Motion.lean) gives enough rows avoiding their images,
+   even when $g$ is many-to-one.
+
+3. [Fillings.lean](Fillings.lean) fixes $U,W$ and all sample bits outside
+   the rectangle. At most $n^{11n}$ fillings can admit such a prediction
+   after the adversary acts. Record the maps, up to $n$ edits and up to
+   $2n$ prediction errors. The edits first restore the **edited** exterior.
+   Predict from it, correct the errors and undo the interior edits.
+   This permits unlimited reuse of the same exterior bit.
+
+4. [Concentration.lean](Concentration.lean) bounds the conditional mass
+   of any $s$ fillings of $m$ bits with toggle odds bounded by $q$. For
+   every $k\ge0$ the bound is
+   $2^k(4q/(4q+1))^m+s/q^k$. Split at one bit, using the estimates
+   at $k$ and $k-1$ on the two children in both orders. Their total
+   masses are within a factor $q$ of one another. If the estimate at $k$
+   exceeds the parent bound on either child, the other child's estimate
+   at $k-1$ compensates for that excess. Taking $k=28n$ and
+   $q=\lfloor n/16384\rfloor$ makes the mass at most $2^{-3n}$ since
+   $m\ge n^2/128$ and $n\le q^2$. The union bound over at most $2^{2n}$
+   choices of $U,W$ finishes the proof.
+
 ## Worst-case distance to a reconstructible graph
 
 Theorem `worst_case_reconstruction_distance` in [Repair.lean](Repair.lean)
