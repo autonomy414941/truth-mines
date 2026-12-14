@@ -1,4 +1,3 @@
-import TruthMines.Frontier
 import TruthMines.UnitDistanceDensity5D.MainBound
 
 /-!
@@ -23,7 +22,6 @@ namespace TruthMines.UnitDistanceDensity5D
 The supreme centered-cube upper density of Lebesgue-measurable unit-distance-avoiding subsets of
 `ℝ⁵` is at most `besselDualOpt = 3 cos y₀ / (y₀² - 3 + (y₀² + 3) cos y₀) ≈ 0.0422344850146194`,
 where `y₀ ∈ (3π/2, 2π)` is the unique first positive zero of `Ω₇(y₀) = 0`. -/
-@[open_question, search_keys "unit-distance-avoiding sets R^5 upper density" "m_1(R^5)" "0.042234485" "3 cos y_0 / (y_0^2 - 3 + (y_0^2 + 3) cos y_0)"]
 def UnitDistanceDensity5DBesselOptimumBound : Prop :=
   unitDistanceSupremeDensity ≤ besselDualOpt
 
@@ -35,7 +33,6 @@ theorem unitDistanceDensity5DBesselOptimumBound_proved :
 The supreme centered-cube upper density of Lebesgue-measurable unit-distance-avoiding subsets of
 `ℝ⁵` is strictly below `2111724251 / 50000000000` (`< 42234949 / 1000000000 = 0.042234949`,
 strictly improving Davies's October 2026 bound). -/
-@[open_question, search_keys "unit-distance-avoiding density R^5" "2111724251/50000000000" "0.042234949" "Davies 2610.12301"]
 def UnitDistanceDensity5DBelow2111724251Div50000000000 : Prop :=
   unitDistanceSupremeDensity < 2111724251 / 50000000000
 
@@ -46,7 +43,6 @@ theorem unitDistanceDensity5DBelow2111724251Div50000000000_proved :
 /-- **Twenty-Four-Color Measurable Chromatic Number of `ℝ⁵` (`χ_m(ℝ⁵) ≥ 24`)**:
 Every finite cover of `ℝ⁵` by `k` Lebesgue-measurable unit-distance-avoiding sets satisfies
 `24 ≤ k` (and `24 ≤ measurableChromaticNumber`). -/
-@[open_question, search_keys "measurable chromatic number of R^5" "chi_m(R^5) >= 24" "chromatic number of R^5 at least 24"]
 def MeasurableChromaticNumber5DAtLeast24 : Prop :=
   ∀ (k : ℕ) (C : Fin k → Set Space5),
     (∀ i : Fin k, MeasureTheory.NullMeasurableSet (C i) MeasureTheory.volume) →
@@ -65,7 +61,6 @@ all cut-augmented 5D spectral dual certificates whose cuts have nonnegative expe
 positive-semidefinite correlation kernel `dualCorrKernel` (encompassing all arbitrary-arity `DNN`
 SDP cuts, all `m ≤ 4` integer hypermetric cuts, all odd alternating chains, all 3-point avoiding
 Boolean quadric polytope cuts, and all centered 5D regular-polytope spherical shells). -/
-@[open_question, search_keys "Bessel dual barrier unit-distance-avoiding R^5" "Bachoc Passuello Thiery hypermetric barrier R^5" "DeCorte Oliveira Vallentin DNN barrier"]
 def CutAugmentedSpectralDual5DBarrierAtBesselOptimum : Prop :=
   IsLeast
     {B : ℝ | ∃ (c5 c3 cCos : ℝ) (cuts : List AvoidingCut5D),
@@ -89,7 +84,6 @@ Does the supreme centered-cube upper density of Lebesgue-measurable unit-distanc
 `CutAugmentedSpectralDual5DBarrierAtBesselOptimum`, crossing `B₅* ≈ 0.042234485` requires `m ≥ 5`
 polyhedral facets violating `dualCorrKernel` (such as off-origin `5`-point or `6`-point unit-simplex
 cliques) or higher-order tensor constraints beyond `DNN` + `BQP₃` + `4`-hypermetrics. -/
-@[open_question, search_keys "chromatic number of R^5" "m_1(R^5) < 1/24" "chi(R^5) >= 25"]
 def UnitDistanceDensity5DStrictlyBelow1Div24 : Prop :=
   unitDistanceSupremeDensity < 1 / 24
 
@@ -97,7 +91,6 @@ def UnitDistanceDensity5DStrictlyBelow1Div24 : Prop :=
 Half-radius open balls centered at the `D₅` checkerboard lattice achieve unit-distance-avoiding
 density `π² / (480 √2) ≈ 0.0145393`, and tortoise-shell / periodic modifications slightly exceed
 this value. Does `m₁(ℝ⁵) ≤ 1 / 32` (`= 0.03125`) hold? -/
-@[open_question, search_keys "unit-distance-avoiding density R^5" "m_1(R^5) <= 1/32" "D_5 lattice unit-distance avoiding density"]
 def UnitDistanceDensity5DAtMost1Div32 : Prop :=
   unitDistanceSupremeDensity ≤ 1 / 32
 

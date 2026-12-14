@@ -1,4 +1,3 @@
-import TruthMines.Frontier
 import TruthMines.GeneralHyperellipticShafarevichAndBinaryForms.EffectiveBinaryFormAndGeneralHyperellipticShafarevich
 
 /-!
@@ -69,7 +68,6 @@ set of places `S : Finset (FinitePlace K)`, and every `𝓞 K`-integral polynomi
 `f.natDegree ≤ n` and `IsSUnit S (binaryFormDiscr n f)`, there exists
 `φ : Matrix.SpecialLinearGroup (Fin 2) (𝓞 K)` satisfying
 `∀ j : ℕ, h_K(((binaryFormAct n (φ.1.map (algebraMap (𝓞 K) K)) f).coeff j)) ≤ (1 / (n - 2)) * h_K(binaryFormDiscr n f) + C * |discr K|^{r_n + ε} * (∏ v ∈ S, N(v))^{r_n - 1 + ε}`. -/
-@[open_question, search_keys "binary forms of given discriminant" "SL2 reduction" "Birch Merriman" "Evertse Gyory" "von Kanel"]
 def BinaryFormSUnitDiscriminantSL2ReductionBound : Prop :=
   ∀ (n : ℕ), 4 ≤ n →
     ∀ (d_max : ℕ) (ε : ℝ), 0 < ε →
@@ -109,7 +107,6 @@ explicit Weierstrass isomorphism `chg : GeneralHyperellipticChange K g` such tha
 globally `𝓞 K`-integral (`(chg • W).IsGlobalIntegral`), has full completed degree
 `(chg • W).completedBinaryForm.natDegree = 2 * g + 2`, and satisfies
 `∀ i : ℕ, max (max (h_K(((chg • W).P).coeff i)) (h_K(((chg • W).Q).coeff i))) W.logMinDiscr ≤ C * |discr K|^{r_g + ε} * (∏ v ∈ S, N(v))^{r_g - 1 + ε}`. -/
-@[open_question, search_keys "effective Shafarevich conjecture" "general hyperelliptic curves" "no rational Weierstrass point" "minimal Lockhart discriminant" "von Kanel"]
 def GeneralHyperellipticEffectiveShafarevich : Prop :=
   ∀ (g : ℕ), 1 ≤ g →
     ∀ (d_max : ℕ) (ε : ℝ), 0 < ε →
@@ -146,7 +143,6 @@ that for every algebraic number field `K : Type` (`[Field K] [NumberField K]`, `
 and every `𝓞 K`-integral polynomial `f : K[X]` with `f.natDegree ≤ n` and
 `binaryFormDiscr n f ≠ 0`, there exists `φ : Matrix.SpecialLinearGroup (Fin 2) (𝓞 K)` such that
 `∀ j : ℕ, h_K(((binaryFormAct n (φ.1.map (algebraMap (𝓞 K) K)) f).coeff j)) ≤ C * (h_K(binaryFormDiscr n f) + Real.log |(NumberField.discr K : ℝ)| + 1)`. -/
-@[open_question, search_keys "Evertse Gyory Conjecture 4.7" "binary forms of given discriminant" "SL2 reduction" "linear height bound"]
 def LinearExponentBinaryFormDiscriminantReductionConjecture : Prop :=
   ∀ (n : ℕ), 4 ≤ n →
     ∀ (d_max : ℕ),

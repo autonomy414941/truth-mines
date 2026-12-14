@@ -1,4 +1,3 @@
-import TruthMines.Frontier
 import TruthMines.SuperellipticAndMordellBounds.SuperellipticAndMordellUniformBounds
 
 /-!
@@ -54,7 +53,6 @@ polynomial `f : K[X]` of degree `r`, every `b ∈ K \ {0}`, every `S : Finset (F
 every `S`-integral solution `(x, y) ∈ K × K` to `f(x) = b y^2`,
 `h_K(x) ≤ C_0 ∑ h_K(f.coeff j) + C_0 |D_K|^{m_r + ε} rad_K(f, b)^{m_r - 1 + ε} exp(C_1 ψ(max(r_K(S), 16)))`
 where `m_r = 4 r (r - 1) (r - 2)`. -/
-@[open_question, search_keys "hyperelliptic equation" "effective Baker bound" "Berczes" "curve uniform" "S-integral points"]
 def HyperellipticCurveFieldUniformSubexponential : Prop :=
   ∀ (d_max r : ℕ), 3 ≤ r → ∀ (ε : ℝ), 0 < ε →
     ∃ (C_0 C_1 : ℝ), 0 < C_0 ∧ 0 < C_1 ∧
@@ -83,7 +81,6 @@ polynomial `f : K[X]` of degree `r`, every `b ∈ K \ {0}`, every `S : Finset (F
 every `S`-integral solution `(x, y) ∈ K × K` to `f(x) = b y^m`,
 `h_K(x) ≤ C_0 ∑ h_K(f.coeff j) + C_0 |D_K|^{n_{m,r} + ε} rad_K(f, b)^{n_{m,r} - 1 + ε} exp(C_1 ψ(max(r_K(S), 16)))`
 where `n_{m,r} = m^2 (m - 1) r (r - 1) (r - 2)`. -/
-@[open_question, search_keys "superelliptic equation" "effective Baker bound" "Berczes" "curve uniform" "S-integral points"]
 def SuperellipticCurveFieldUniformSubexponential : Prop :=
   ∀ (d_max m r : ℕ), 3 ≤ m → 3 ≤ r → ∀ (ε : ℝ), 0 < ε →
     ∃ (C_0 C_1 : ℝ), 0 < C_0 ∧ 0 < C_1 ∧
@@ -110,7 +107,6 @@ For every `d_max : ℕ` and `ε > 0`, there exist `C_0, C_1 > 0` depending only 
 that for every number field `K` with `[K : ℚ] ≤ d_max`, every `k ∈ K \ {0}`, every
 `S : Finset (FinitePlace K)`, and every `S`-integral solution `(x, y) ∈ K × K` to `y^2 = x^3 + k`,
 `h_K(x) ≤ C_0 h_K(k) + C_0 |D_K|^{24 + ε} rad_K(k)^{23 + ε} exp(C_1 ψ(max(r_K(S), 16)))`. -/
-@[open_question, search_keys "Mordell equation" "von Kanel Matschke" "Berczes" "S-integral points" "number field"]
 def MordellEquationCurveFieldUniformSubexponential : Prop :=
   ∀ (d_max : ℕ) (ε : ℝ), 0 < ε →
     ∃ (C_0 C_1 : ℝ), 0 < C_0 ∧ 0 < C_1 ∧
@@ -140,7 +136,6 @@ Asks whether for every `m ≥ 3` and `r ≥ 3`, there exists a universal exponen
 for all `[K : ℚ] ≤ d_max`, separable `f : K[X]` of degree `r`, `b ∈ K \ {0}`, and `S`-integral
 `x ∈ K` solving `f(x) = b y^m` (equivalently, bounding the **multiplicative** Weil height
 `exp(h_K(x))` polynomially in `(|discr K| * rad_K(f, b) * ∏_{v ∈ S} N(v))^{1 / [K : ℚ]}`). -/
-@[open_question, search_keys "superelliptic equation" "effective abc" "Vojta conjecture" "logarithmic conductor" "Hall conjecture" "number field"]
 def SuperellipticEffectiveLogarithmicConductorConjecture : Prop :=
   ∀ (m r : ℕ), 3 ≤ m → 3 ≤ r →
     ∃ (A : ℝ), 0 < A ∧

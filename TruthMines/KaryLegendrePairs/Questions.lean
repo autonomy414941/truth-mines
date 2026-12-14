@@ -1,4 +1,3 @@
-import TruthMines.Frontier
 import TruthMines.KaryLegendrePairs.MainTheorems
 
 /-!
@@ -23,7 +22,6 @@ open scoped Matrix
 For every odd prime `p` and exponent `e ≥ 1`, any `(p ^ e)`-ary Legendre pair of length `ℓ ≥ 2`
 satisfies `p ∣ ℓ + 1` and yields a Butson Hadamard matrix `H(2 p^e, 2ℓ + 2)` (proved in
 `MainTheorems.lean` via Theorem 5 (Part I) after `k`-ary scaling). -/
-@[open_question, search_keys "k-ary Legendre pairs" "2611.31067" "Butson Hadamard"]
 def OddPrimePowLegendreButson : Prop :=
   ∀ (p e ℓ : ℕ) [NeZero ℓ],
     Nat.Prime p → Odd p → 1 ≤ e → 2 ≤ ℓ →
@@ -45,7 +43,6 @@ when `a ≥ 1` (proved in `MainTheorems.lean` by showing Theorem 5 holds after `
 when `4 ∣ k`, swapping components). Together with `OddPrimePowLegendreButson` (which covers `k = 7`
 and all odd prime powers), this resolves every `2 ≤ k < 14`, including all composite alphabets
 `k ∈ {4, 6, 8, 9, 10, 12}`. -/
-@[open_question, search_keys "k-ary Legendre pairs" "composite Legendre pair Butson Hadamard" "2611.31067"]
 def NegOneIn2SubgroupLegendreButson : Prop :=
   ∀ (a m ℓ : ℕ) [NeZero ℓ],
     0 < m → Odd m → NegOneIn2Subgroup m →
@@ -73,7 +70,6 @@ theorem negOneIn2SubgroupLegendreButson_proved : NegOneIn2SubgroupLegendreButson
 Does there exist a `14`-ary Legendre pair `(A, B)` of some length `ℓ ≥ 2` with `seqSum A = 0`?
 By `not_borderEven_of_zero_left_of_not_dvd_4`, any such pair cannot satisfy the border
 conditions of Theorem 5 (Part II) under any `14`-ary root-of-unity scaling. -/
-@[open_question, search_keys "k-ary Legendre pairs" "composite Legendre pair Butson Hadamard" "2611.31067"]
 def ZeroSumLegendrePairExistsAt14 : Prop :=
   ∃ (ℓ : ℕ) (_ : NeZero ℓ) (A B : ZMod ℓ → ℂ),
     2 ≤ ℓ ∧ IsKaryLegendrePair 14 A B ∧ seqSum A = 0
@@ -84,7 +80,6 @@ Does every `k`-ary Legendre pair (`k ≥ 2`, `ℓ ≥ 2`) admit a `k`-ary scalin
 swapping components) whose border coordinates satisfy Theorem 5? Settled affirmatively here for
 all prime powers and all `k = 2^a * m` with `-1 ∈ ⟨2⟩ (mod m)` (in particular all `k < 14`);
 first open cases are `k = 14, 15, 21, 28, 30`. -/
-@[open_question, search_keys "k-ary Legendre pairs" "composite Legendre pair Butson Hadamard" "2611.31067"]
 def CompositeKaryTheorem5AlwaysHolds : Prop :=
   ∀ (k ℓ : ℕ) [NeZero ℓ], 2 ≤ k → 2 ≤ ℓ →
     ∀ A B : ZMod ℓ → ℂ, IsKaryLegendrePair k A B →
@@ -103,7 +98,6 @@ def CompositeKaryTheorem5AlwaysHolds : Prop :=
 
 /-- **Conjecture 10 of Kotsireas, Liu, and Winterhof** (`arXiv:2611.31067v1`, page 13):
 Ternary Legendre pairs exist for every admissible length `ℓ ≥ 2` with `ℓ ≡ 2 (mod 3)`. -/
-@[open_question, search_keys "ternary Legendre" "k-ary Legendre pairs" "2611.31067"]
 def TernaryLegendrePairAllAdmissibleLengths : Prop :=
   ∀ (ℓ : ℕ) [NeZero ℓ], 2 ≤ ℓ → ℓ % 3 = 2 →
     ∃ A B : ZMod ℓ → ℂ, IsKaryLegendrePair 3 A B

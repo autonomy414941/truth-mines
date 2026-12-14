@@ -2,7 +2,6 @@
 Copyright (c) 2026 Truth Mines. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
-import TruthMines.Frontier
 import TruthMines.MixedInhomogeneousLittlewood.DisproofAndSharpConstant
 
 /-!
@@ -27,7 +26,6 @@ There exist uncountably many non-badly-approximable irrationals `α ∈ ℝ` and
 `liminf_{n → ∞} n · |n - n₀|_𝒟 · ‖n α - (n₀ α + 1/2)‖ ≥ 1 / 8 > 0`, refuting Conjecture 3.1 under
 both the `min ({1} ∪ {d_ℓ⁻¹ : d_ℓ ∣ m})` and unit-prefixed `min {d_ℓ⁻¹ : d_ℓ ∣ m}` (`d_0 = 1`)
 formulations. -/
-@[open_question, search_keys "mixed inhomogeneous Littlewood conjecture" "Chow Jones 2610.15809" "Conjecture 3.1" "pseudo-absolute value"]
 def ChowJonesMixedInhomogeneousLittlewoodDisproof : Prop :=
   ¬ (∀ (α : ℝ), Irrational α →
       ∀ (d : ℕ → ℕ), (∀ ℓ : ℕ, 0 < d ℓ) → StrictMono d → (∀ ℓ : ℕ, d ℓ ∣ d (ℓ + 1)) →
@@ -58,7 +56,6 @@ theorem chowJonesMixedInhomogeneousLittlewoodDisproof_proved :
 Over all irrationals `α ∈ ℝ`, dividing sequences `d : ℕ → ℕ`, integer shifts `n₀ ∈ ℤ`, and
 non-grid inhomogeneous targets `γ ∉ ℤ α + ℤ`, the supremum (and attained maximum) of
 `liminf_{|n| → ∞} |n| · |n - n₀|_𝒟 · ‖n α - γ‖` equals `1 / 4`. -/
-@[open_question, search_keys "mixed inhomogeneous Littlewood constant" "1/4 supremum" "Khintchine inhomogeneous constant" "Chow Jones 2610.15809"]
 def MixedInhomogeneousLittlewoodSharpSupremum : Prop :=
   sSup
     { c : ℝ |
@@ -79,7 +76,6 @@ theorem mixedInhomogeneousLittlewoodSharpSupremum_proved :
 (Chow and Jones, `arXiv:2610.15809v1`, Conjecture 1.6):
 For every prime `p`, every irrational `α ∈ ℝ`, every `n₀ ∈ ℤ`, and every `γ ∈ ℝ`,
 `liminf_{n → ∞} n · |n - n₀|_p · ‖n α - γ‖ = 0` (where `|m|_p = min { (p^ℓ)⁻¹ : p^ℓ ∣ m }`). -/
-@[open_question, search_keys "p-adic inhomogeneous Littlewood conjecture" "Chow Jones Conjecture 1.6" "de Mathan Teulie" "Aka Gorodnik Vishe Yifrach"]
 def PAdicInhomogeneousLittlewoodConjecture : Prop :=
   ∀ (p : ℕ), Nat.Prime p →
     ∀ (α : ℝ), Irrational α →

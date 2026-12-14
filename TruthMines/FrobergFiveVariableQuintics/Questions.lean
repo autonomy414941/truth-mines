@@ -1,4 +1,3 @@
-import TruthMines.Frontier
 import TruthMines.FrobergFiveVariableQuintics.FiveVariableQuinticTheorem
 
 /-!
@@ -41,7 +40,6 @@ over every field `K` of characteristic `0` or `2`:
    `P ∈ K[c_{i, m}]` (`P ≠ 0`) on the `126r`-dimensional coefficient space of `r`-tuples of
    five-variable quintics such that every tuple `c` in the principal Zariski-open locus `P(c) ≠ 0`
    attains Fröberg's predicted Hilbert function in every degree `j : ℕ`. -/
-@[open_question, search_keys "Froberg conjecture" "Hilbert series" "generic forms" "five variables" "quintics" "1502.06762" "2608.24797"]
 def FrobergConjectureFiveVariableQuinticsCharZeroAndTwo : Prop :=
   (∀ (K : Type) [Field K], (CharZero K ∨ ringChar K = 2) →
     ∀ r : ℕ, ∃ F : Fin r → MvPolynomial (Fin 5) K,
@@ -71,7 +69,6 @@ over **every** field `K` of arbitrary characteristic `char(K) ≥ 0`:
    deviate from `frobergPredictedHilbert 5 5 r`, `frobergPredictedHilbert 5 5 r j ≤ quotientHilbertFunc F j`.
 2. For every `0 ≤ r ≤ 5` and every `r ≥ 126`, there exists a homogeneous quintic `r`-tuple in
    `K[X_0, ..., X_4]` attaining `frobergPredictedHilbert 5 5 r` in every degree `j : ℕ`. -/
-@[open_question, search_keys "Froberg lexicographic inequality" "Koszul syzygies" "five variables" "quintics" "arbitrary characteristic"]
 def FrobergLexicographicBoundAndBoundaryQuinticsAllChar : Prop :=
   (∀ (K : Type) [Field K] (r : ℕ), 6 ≤ r →
     ∀ (F : Fin r → MvPolynomial (Fin 5) K), (∀ i, (F i).IsHomogeneous 5) →
@@ -100,7 +97,6 @@ theorem frobergLexicographicBoundAndBoundaryQuinticsAllChar_proved :
 does every field `K` of odd prime characteristic `ringChar K ≥ 3` also admit, for each
 `6 ≤ r ≤ 125`, an `r`-tuple of homogeneous quintics in `K[X_0, ..., X_4]` attaining
 `frobergPredictedHilbert 5 5 r` in every degree `j : ℕ`? -/
-@[open_question, search_keys "Froberg conjecture" "positive characteristic" "five variables" "quintics" "Hilbert function"]
 def FrobergConjectureFiveVariableQuinticsOddPositiveChar : Prop :=
   ∀ (K : Type) [Field K], 3 ≤ ringChar K →
     ∀ r : ℕ, 6 ≤ r → r ≤ 125 →
@@ -112,7 +108,6 @@ def FrobergConjectureFiveVariableQuinticsOddPositiveChar : Prop :=
 Characteristic Zero)**:
 with `(n, d) = (5, 5)` settled in characteristic zero above, `(n, d) = (5, 6)` becomes the first
 remaining open equal-degree slice of Fröberg's Conjecture in five variables. -/
-@[open_question, search_keys "Froberg conjecture" "five variables" "sextics" "equal degree" "Hilbert series" "generic forms"]
 def FrobergConjectureFiveVariableSexticsCharZero : Prop :=
   ∀ (K : Type) [Field K] [CharZero K] (r : ℕ),
     ∃ F : Fin r → MvPolynomial (Fin 5) K,

@@ -1,4 +1,3 @@
-import TruthMines.Frontier
 import TruthMines.MetacyclicGroupDeterminants.MainTheorems
 
 /-!
@@ -34,7 +33,6 @@ open _root_.MetacyclicGroupDeterminants
 /-- Uniform-`p` resolution of the Section 8 open question of Panraksa (`arXiv:2611.38870`):
 for every prime `p ≥ 5`, neither `(p : ℤ)^(2*p + 3)` nor `-((p : ℤ)^(2*p + 3))` is an integer
 group determinant of `G_p = C_{p^2} ⋊ C_p`. -/
-@[open_question, search_keys "2611.38870" "Panraksa" "group determinant" "metacyclic"]
 def MetacyclicGroupDeterminantMinimalPrimePowerExcluded : Prop :=
   ∀ (p : ℕ) [Fact p.Prime], 5 ≤ p →
     ¬ IsGroupDeterminant p ((p : ℤ) ^ (2 * p + 3)) ∧
@@ -50,7 +48,6 @@ theorem metacyclicGroupDeterminantMinimalPrimePowerExcluded_proved :
 /-- Divisibility threshold theorem (Panraksa `arXiv:2611.38870`, Theorem A(c)):
 for every odd prime `p`, every integer group determinant of `G_p = C_{p^2} ⋊ C_p` divisible by
 `p` is divisible by `p^(2*p + 3)`. -/
-@[open_question, search_keys "2611.38870" "Panraksa" "group determinant" "metacyclic"]
 def MetacyclicGroupDeterminantDivisibilityThreshold : Prop :=
   ∀ (p : ℕ) [Fact p.Prime], p ≠ 2 →
     ∀ F : MetacyclicGroup p → ℤ,
@@ -68,7 +65,6 @@ theorem metacyclicGroupDeterminantDivisibilityThreshold_proved :
 `prop:nec` for sufficiency): does the norm-divisor necessary condition of Proposition `prop:nec`
 fail to be sufficient for `S^*(G_p)` at every prime `p ≥ 7`, as it does at `p = 5` (witnessed by
 `418`)? -/
-@[open_question, search_keys "2611.38870" "Panraksa" "group determinant" "metacyclic"]
 def MetacyclicGroupDeterminantCoprimeSufficientCriterion : Prop :=
   ∀ (p : ℕ) [Fact p.Prime], 7 ≤ p →
     ∃ m : ℤ, ¬ ((p : ℤ) ∣ m) ∧

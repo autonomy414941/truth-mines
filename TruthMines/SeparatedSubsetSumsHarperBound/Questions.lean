@@ -1,4 +1,3 @@
-import TruthMines.Frontier
 import TruthMines.SeparatedSubsetSumsHarperBound.NotikConjecture
 
 /-!
@@ -48,7 +47,6 @@ namespace TruthMines.SeparatedSubsetSumsHarperBound
 For every `n ≥ 6`, every positive real `n`-tuple `x : Fin n → ℝ` whose `2^n` subset sums are
 pairwise separated by at least `1` has a coordinate `≥ harperH n + 1`, and equivalently
 `((harperH n + 1 : ℕ) : ℝ) ≤ realSeparatedThreshold n`. -/
-@[open_question, search_keys "Esther Notik conjecture" "separated subset sums" "Harper bound H_n + 1" "arXiv 2611.17360"]
 def EstherNotikConjecture : Prop :=
   ∀ n : ℕ, 6 ≤ n →
     ((harperH n + 1 : ℕ) : ℝ) ≤ realSeparatedThreshold n ∧
@@ -64,7 +62,6 @@ integers with distinct subset sums has maximum entry at least `H_n + 1`, strictl
 general `H_n` bound of Costa and Della Fiore, `arXiv:2609.27941v1`; see
 `intDistinctSubsetSumMin_eq_harperH_iff` in `NotikConjecture.lean` for the exact `n ≤ 5` sharpness
 characterization). -/
-@[open_question, search_keys "distinct subset sums Harper bound" "H_n + 1 lower bound" "OEIS A276661" "Costa Della Fiore 2609.27941"]
 def ErdosDistinctSubsetSumsStrictHarperThreshold : Prop :=
   ∀ n : ℕ, 6 ≤ n → harperH n + 1 ≤ intDistinctSubsetSumMin n
 
@@ -78,7 +75,6 @@ theorem erdosDistinctSubsetSumsStrictHarperThreshold_proved :
 Does `realSeparatedThreshold n = intDistinctSubsetSumMin n` (`f_ℝ(n) = f_ℤ(n)`) hold for every
 dimension `n ≥ 1`? (Notik `arXiv:2611.17360v1`, Theorem B, certified `f_ℝ(n) = f_ℤ(n)` for all
 `1 ≤ n ≤ 8`, while exhibiting sign chambers for `n ≥ 6` whose unique LP optimum is half-integral.) -/
-@[open_question, search_keys "Notik open problem 5" "real vs integer separated subset sums" "f_R(n) = f_Z(n)" "arXiv 2611.17360"]
 def RealEqualsIntegerSeparatedSubsetSumThreshold : Prop :=
   ∀ n : ℕ, 1 ≤ n → realSeparatedThreshold n = (intDistinctSubsetSumMin n : ℝ)
 
@@ -87,7 +83,6 @@ By Lunnon (1988) and Notik (`arXiv:2611.17360v1`, Theorem B; cf. OEIS A276661),
 `f_ℝ(6) = f_ℤ(6) = 24 = H_6 + 1` and `f_ℝ(7) = f_ℤ(7) = 44 = H_7 + 1` both exceed `H_n` by only
 `1`, whereas `f_ℝ(8) = f_ℤ(8) = 84 = H_8 + 6` (`H_8 = 78`). Does `f_ℝ(n) ≥ H_n + 2` hold for all
 `n ≥ 8`? -/
-@[open_question, search_keys "real separated subset sums H_n + 2" "Notik separated subset sums" "OEIS A276661 n >= 8"]
 def RealSeparatedSubsetSumsHarperPlusTwoFromEight : Prop :=
   ∀ n : ℕ, 8 ≤ n → ((harperH n + 2 : ℕ) : ℝ) ≤ realSeparatedThreshold n
 

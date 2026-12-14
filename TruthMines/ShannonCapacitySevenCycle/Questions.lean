@@ -1,4 +1,3 @@
-import TruthMines.Frontier
 import TruthMines.ShannonCapacitySevenCycle.MainTheorem
 
 /-!
@@ -36,7 +35,6 @@ namespace TruthMines.ShannonCapacitySevenCycle
 /-- **Cross-Decomposition Lower Bound for the Shannon Capacity of the Seven-Cycle**:
 The Shannon capacity `Θ(C₇)` of the seven-cycle strictly exceeds
 `3258840783182449645800016987965 / 10^30 = 3.258840783182449645800016987965`. -/
-@[open_question, search_keys "Shannon capacity of C7" "seven-cycle strong product independent set" "3.258840783182449645800016987965" "cross-decomposition grammar" "24837393"]
 def ShannonCapacitySevenCycleCrossDecompositionLowerBound : Prop :=
   (3258840783182449645800016987965 : ℝ) / (10 : ℝ) ^ 30 <
     shannonCapacity (SimpleGraph.cycleGraph 7)
@@ -50,7 +48,6 @@ theorem shannonCapacitySevenCycleCrossDecompositionLowerBound_proved :
 /-- **Explicit `360`-Digit Independent Set in `C₇^{\boxtimes 700}`**:
 The `700`-th strong power `C₇^{\boxtimes 700}` contains an explicit finite independent set of
 exact `360`-digit cardinality `crossDecompositionCodeCardinality`. -/
-@[open_question, search_keys "Shannon capacity seven-cycle" "C7 strong power 700" "independent set cardinality" "associative re-parenthesization" "Horner-Kronecker polynomial certificate"]
 def SevenCycleSevenHundredPowerExplicitCodeBound : Prop :=
   ∃ S : Finset (Fin 700 → Fin 7),
     (strongPower (SimpleGraph.cycleGraph 7) 700).IsIndepSet
@@ -66,14 +63,12 @@ theorem sevenCycleSevenHundredPowerExplicitCodeBound_proved :
 
 /-- **Does the Shannon Capacity of the Seven-Cycle Exceed `3.26`?**:
 Is `Θ(C₇) > 326 / 100 = 3.26`? -/
-@[open_question, search_keys "Shannon capacity of C7" "3.26" "seven-cycle zero-error capacity" "odd cycle Shannon capacity"]
 def ShannonCapacitySevenCycleExceedsThreePointTwoSix : Prop :=
   (326 : ℝ) / (100 : ℝ) < shannonCapacity (SimpleGraph.cycleGraph 7)
 
 /-- **Strict Gap Below Lovász's Theta Function for the Seven-Cycle**:
 Is `Θ(C₇)` strictly smaller than Lovász's upper bound
 `ϑ(C₇) = 7 cos(π / 7) / (1 + cos(π / 7)) ≈ 3.317667`? -/
-@[open_question, search_keys "Shannon capacity of C7" "Lovasz theta function C7" "strict inequality Theta(C7) < vartheta(C7)" "Haemers rank bound odd cycle"]
 def ShannonCapacitySevenCycleStrictlyBelowLovaszTheta : Prop :=
   shannonCapacity (SimpleGraph.cycleGraph 7) <
     7 * Real.cos (Real.pi / 7) / (1 + Real.cos (Real.pi / 7))

@@ -1,4 +1,3 @@
-import TruthMines.Frontier
 import TruthMines.WeakTilingSmallIntegerSets.SevenPointTiles
 
 /-! # Weak tiles of at most seven elements and anchored divisors in cyclic groups -/
@@ -9,7 +8,6 @@ namespace TruthMines.WeakTilingSmallIntegerSets
 
 /-- Every nonempty subset of `ZMod N` of size at most `7` that weakly tiles `ZMod N`
 also tiles `ZMod N` properly. -/
-@[open_question, search_keys "weak tiling" "Kolountzakis-Lev-Matolcsi Problem 4.2" "seven integers" "cyclic group"]
 def CyclicWeakTilesAtMostSeven : Prop :=
   ∀ (N : ℕ) [NeZero N] (A : Finset (ZMod N)),
     A.Nonempty → A.card ≤ 7 → WeaklyTiles N A → Tiles N A
@@ -20,7 +18,6 @@ theorem cyclicWeakTilesAtMost7_proved : CyclicWeakTilesAtMostSeven :=
 /-- Every weak tile of `ZMod N` whose nontrivial cyclotomic divisors are all anchored at a
 prime-power divisor satisfies the Coven–Meyerowitz condition `(T1)`, and tiles `ZMod N`
 properly whenever its cardinality is a prime power. -/
-@[open_question, search_keys "weak tiling" "Coven-Meyerowitz T1" "anchored cyclotomic divisors"]
 def AnchoredWeakTilesCovenMeyerowitz : Prop :=
   ∀ (N : ℕ) [NeZero N] (A : Finset (ZMod N)),
     WeaklyTiles N A →
@@ -35,7 +32,6 @@ theorem anchoredWeakTilesCovenMeyerowitz_proved : AnchoredWeakTilesCovenMeyerowi
 
 /-- Every weak tile of a prime-power cyclic group `ZMod (p ^ m)` tiles `ZMod (p ^ m)` properly,
 without assuming positive definiteness. -/
-@[open_question, search_keys "weak tiling" "prime power cyclic group" "Coven-Meyerowitz"]
 def PrimePowerModulusWeakTiles : Prop :=
   ∀ (p m : ℕ), p.Prime → ∀ A : Finset (ZMod (p ^ m)),
     WeaklyTiles (p ^ m) A → Tiles (p ^ m) A

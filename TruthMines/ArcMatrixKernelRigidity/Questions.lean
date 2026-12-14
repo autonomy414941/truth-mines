@@ -1,4 +1,3 @@
-import TruthMines.Frontier
 import TruthMines.ArcMatrixKernelRigidity.Main
 
 set_option autoImplicit false
@@ -14,7 +13,6 @@ open Matrix
 /-- Complete normal-rational-curve characterization of rank deficiency in Chowdhury's lifted
 arc matrix `M_v^{↑1}` on eight-arcs in `PG(4, K)` in characteristic three, together with
 unconditional full row rank on all eight-arcs outside characteristics two and three. -/
-@[open_question, search_keys "Chowdhury arc matrix" "normal rational quartic" "eight-arc" "MDS conjecture"]
 def EightArcChowdhuryKernelRigidity : Prop :=
   (∀ (K : Type) [Field K] [CharP K 3] (v : Fin 8 → Fin 5 → K),
     TruthMines.ArcMatrix.IsArc (Matrix.of v) →
@@ -50,7 +48,6 @@ theorem eightArcChowdhuryKernelRigidity_proved : EightArcChowdhuryKernelRigidity
 /-- Proposed three-defect normal-rational-curve stratification for rank-deficient `M_v^{↑1}`
 on twelve-arcs in `PG(6, F)`: every twelve-arc with nontrivial `M_v^{↑1}` left kernel contains
 a ten-point subarc lying on a normal rational sextic curve. Refuted over `GaloisField 3 12`. -/
-@[open_question, search_keys "Chowdhury arc matrix" "projected normal rational curve" "subarc rigidity" "MDS conjecture"]
 def ProjectedNrcDefectStratificationThree : Prop :=
   ∀ (K : Type) [Field K] (v : Fin 12 → Fin 7 → K), IsArc v →
     (∃ y : Finset (Fin 12) → K,
@@ -70,7 +67,6 @@ theorem projectedNrcDefectStratificationThree_refuted :
 Chowdhury's arc matrix `M_v^{↑e}` in all characteristics and vanish identically on projective
 `m`-arcs throughout `r + 2 ≤ m ≤ e (r + 1) + 1` (yielding vanishing at the one-step `H4*`
 threshold `m = 3 r - 1`, `e = r - 2` for `r ≥ 4` as a corollary). -/
-@[open_question, search_keys "Chowdhury arc matrix" "Cayley-Bacharach" "hypersurface form relation" "MDS conjecture"]
 def FormRelationChowdhuryKernelsAndArcVanishing : Prop :=
   (∀ (K : Type) [Field K] {m r e : ℕ} (v : Fin m → Fin (r + 2) → K),
     Even e → 0 < e → ∀ {c : Fin m → K}, IsFormRelation v e c →

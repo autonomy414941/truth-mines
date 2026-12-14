@@ -1,4 +1,3 @@
-import TruthMines.Frontier
 import TruthMines.KuperbergQuadrilateral.MainBound
 
 /-!
@@ -35,7 +34,6 @@ def CircumscribedQuadRatio (c : ℝ) : Prop :=
 /-- **Explicit `141 / 100` Upper Bound on Kuperberg's Quadrilateral Problem (`1.41`)**:
 Every planar convex body `K ⊆ EuclideanSpace ℝ (Fin 2)` is contained in a quadrilateral of area at
 most `141 / 100` times `volume K`. -/
-@[open_question, search_keys "Kuperberg quadrilateral" "circumscribed quadrangle" "2506.05185" "2610.08168"]
 def KuperbergQuadrilateral141Div100 : Prop :=
   CircumscribedQuadRatio (141 / 100)
 
@@ -46,7 +44,6 @@ theorem kuperbergQuadrilateral141Div100_proved : KuperbergQuadrilateral141Div100
 /-- **Strict Improvement on Fodor–Grundbacher (2026)**:
 Does there exist an explicit constant `c < (1 - 2.6 × 10⁻⁷) √2` such that every planar convex body
 admits a circumscribed quadrilateral of area at most `c · volume K`? -/
-@[open_question, search_keys "2506.05185" "Fodor Grundbacher" "circumscribed quadrangle" "Kuperberg"]
 def KuperbergQuadrilateralBeatsFodorGrundbacher : Prop :=
   ∃ c : ℝ, c < (1 - 26 / 10 ^ 8) * Real.sqrt 2 ∧ CircumscribedQuadRatio c
 
@@ -60,7 +57,6 @@ theorem kuperbergQuadrilateralBeatsFodorGrundbacher_proved :
 /-- **Kuperberg's 1983 Quadrilateral Conjecture (`3 / √5 ≈ 1.34164`)**:
 Does every planar convex body `K ⊆ ℝ²` admit a circumscribed quadrilateral of area at most
 `(3 / √5) · volume K` (attained by regular pentagons)? -/
-@[open_question, search_keys "Kuperberg 1983" "circumscribed quadrangle" "3/sqrt(5)" "2506.05185"]
 def KuperbergQuadrilateralConjecture : Prop :=
   CircumscribedQuadRatio (3 / Real.sqrt 5)
 

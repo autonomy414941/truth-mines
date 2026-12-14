@@ -1,4 +1,3 @@
-import TruthMines.Frontier
 import TruthMines.BucklingPlateRatio.AllDimensions
 import TruthMines.BucklingPlateRatio.PlanarRatioBounds
 import TruthMines.BucklingPlateRatio.HigherDimRatioBounds
@@ -41,7 +40,6 @@ Every bounded planar domain `Ω ⊆ ℝ × ℝ` equipped with a weak first-eigen
 `sys : PlanarWeakEigenSystem .buckling Ω` over `H2Zero Ω` satisfies `0 < sys.firstEigenvalue` and
 `sys.secondEigenvalue / sys.firstEigenvalue < 991 / 500` (`= 1.982`), improving `2.5` of Hile and
 Yeh (1984) and `17 / 8 = 2.125` of `AllDimensions.lean`. -/
-@[open_question, search_keys "planar buckling eigenvalue ratio" "Lambda_2/Lambda_1" "991/500" "Hile Yeh 1984" "Dai Sun Zhang 2611.13018"]
 def PlanarBucklingEigenvalueRatioBound : Prop :=
   ∀ {Ω : Set (ℝ × ℝ)},
     Bornology.IsBounded Ω →
@@ -59,7 +57,6 @@ Every bounded planar domain `Ω ⊆ ℝ × ℝ` equipped with a weak first-eigen
 `sys : PlanarWeakEigenSystem .plate Ω` over `H2Zero Ω` satisfies `0 < sys.firstEigenvalue` and
 `sys.secondEigenvalue / sys.firstEigenvalue < 2501 / 500` (`= 5.002`), improving `7.103` of Hile
 and Yeh (1984). -/
-@[open_question, search_keys "planar clamped plate eigenvalue ratio" "Gamma_2/Gamma_1" "2501/500" "Hile Yeh 7.103" "Dai Sun Zhang 2611.17606"]
 def PlanarClampedPlateEigenvalueRatioBound : Prop :=
   ∀ {Ω : Set (ℝ × ℝ)},
     Bornology.IsBounded Ω →
@@ -77,7 +74,6 @@ theorem planarClampedPlateEigenvalueRatioBound_proved :
 Every bounded domain `Ω ⊆ Eucl 3` equipped with a weak spectral system
 `sys : WeakEigenSystemNd .buckling 3 Ω` over `H2ZeroNd 3 Ω` satisfies `0 < sys.firstEigenvalue`
 and `sys.secondEigenvalue / sys.firstEigenvalue < 16 / 9`. -/
-@[open_question, search_keys "3d buckling eigenvalue ratio" "Lambda_2/Lambda_1" "16/9"]
 def Dim3BucklingEigenvalueRatioBound : Prop :=
   ∀ {Ω : Set (Eucl 3)},
     Bornology.IsBounded Ω →
@@ -94,7 +90,6 @@ theorem dim3BucklingEigenvalueRatioBound_proved :
 Every bounded domain `Ω ⊆ Eucl 4` equipped with a weak spectral system
 `sys : WeakEigenSystemNd .buckling 4 Ω` over `H2ZeroNd 4 Ω` satisfies `0 < sys.firstEigenvalue`
 and `sys.secondEigenvalue / sys.firstEigenvalue < 823 / 500`. -/
-@[open_question, search_keys "4d buckling eigenvalue ratio" "Lambda_2/Lambda_1" "823/500"]
 def Dim4BucklingEigenvalueRatioBound : Prop :=
   ∀ {Ω : Set (Eucl 4)},
     Bornology.IsBounded Ω →
@@ -111,7 +106,6 @@ theorem dim4BucklingEigenvalueRatioBound_proved :
 Every bounded domain `Ω ⊆ Eucl 5` equipped with a weak spectral system
 `sys : WeakEigenSystemNd .buckling 5 Ω` over `H2ZeroNd 5 Ω` satisfies `0 < sys.firstEigenvalue`
 and `sys.secondEigenvalue / sys.firstEigenvalue < 777 / 500`. -/
-@[open_question, search_keys "5d buckling eigenvalue ratio" "Lambda_2/Lambda_1" "777/500"]
 def Dim5BucklingEigenvalueRatioBound : Prop :=
   ∀ {Ω : Set (Eucl 5)},
     Bornology.IsBounded Ω →
@@ -128,7 +122,6 @@ theorem dim5BucklingEigenvalueRatioBound_proved :
 Every bounded domain `Ω ⊆ Eucl 6` equipped with a weak spectral system
 `sys : WeakEigenSystemNd .buckling 6 Ω` over `H2ZeroNd 6 Ω` satisfies `0 < sys.firstEigenvalue`
 and `sys.secondEigenvalue / sys.firstEigenvalue < 743 / 500`. -/
-@[open_question, search_keys "6d buckling eigenvalue ratio" "Lambda_2/Lambda_1" "743/500"]
 def Dim6BucklingEigenvalueRatioBound : Prop :=
   ∀ {Ω : Set (Eucl 6)},
     Bornology.IsBounded Ω →
@@ -145,7 +138,6 @@ theorem dim6BucklingEigenvalueRatioBound_proved :
 Every bounded domain `Ω ⊆ Eucl 7` equipped with a weak spectral system
 `sys : WeakEigenSystemNd .buckling 7 Ω` over `H2ZeroNd 7 Ω` satisfies `0 < sys.firstEigenvalue`
 and `sys.secondEigenvalue / sys.firstEigenvalue < 179 / 125`. -/
-@[open_question, search_keys "7d buckling eigenvalue ratio" "Lambda_2/Lambda_1" "179/125"]
 def Dim7BucklingEigenvalueRatioBound : Prop :=
   ∀ {Ω : Set (Eucl 7)},
     Bornology.IsBounded Ω →
@@ -162,7 +154,6 @@ theorem dim7BucklingEigenvalueRatioBound_proved :
 Every bounded domain `Ω ⊆ Eucl 8` equipped with a weak spectral system
 `sys : WeakEigenSystemNd .buckling 8 Ω` over `H2ZeroNd 8 Ω` satisfies `0 < sys.firstEigenvalue`
 and `sys.secondEigenvalue / sys.firstEigenvalue < 174 / 125`. -/
-@[open_question, search_keys "8d buckling eigenvalue ratio" "Lambda_2/Lambda_1" "174/125"]
 def Dim8BucklingEigenvalueRatioBound : Prop :=
   ∀ {Ω : Set (Eucl 8)},
     Bornology.IsBounded Ω →
@@ -179,7 +170,6 @@ theorem dim8BucklingEigenvalueRatioBound_proved :
 Every bounded domain `Ω ⊆ Eucl 9` equipped with a weak spectral system
 `sys : WeakEigenSystemNd .buckling 9 Ω` over `H2ZeroNd 9 Ω` satisfies `0 < sys.firstEigenvalue`
 and `sys.secondEigenvalue / sys.firstEigenvalue < 1357 / 1000`. -/
-@[open_question, search_keys "9d buckling eigenvalue ratio" "Lambda_2/Lambda_1" "1357/1000"]
 def Dim9BucklingEigenvalueRatioBound : Prop :=
   ∀ {Ω : Set (Eucl 9)},
     Bornology.IsBounded Ω →
@@ -196,7 +186,6 @@ theorem dim9BucklingEigenvalueRatioBound_proved :
 Every bounded domain `Ω ⊆ Eucl 10` equipped with a weak spectral system
 `sys : WeakEigenSystemNd .buckling 10 Ω` over `H2ZeroNd 10 Ω` satisfies `0 < sys.firstEigenvalue`
 and `sys.secondEigenvalue / sys.firstEigenvalue < 166 / 125`. -/
-@[open_question, search_keys "10d buckling eigenvalue ratio" "Lambda_2/Lambda_1" "166/125"]
 def Dim10BucklingEigenvalueRatioBound : Prop :=
   ∀ {Ω : Set (Eucl 10)},
     Bornology.IsBounded Ω →
@@ -213,7 +202,6 @@ theorem dim10BucklingEigenvalueRatioBound_proved :
 Every bounded domain `Ω ⊆ Eucl 3` equipped with a weak spectral system
 `sys : WeakEigenSystemNd .plate 3 Ω` over `H2ZeroNd 3 Ω` satisfies `0 < sys.firstEigenvalue`
 and `sys.secondEigenvalue / sys.firstEigenvalue < 3631 / 1000`. -/
-@[open_question, search_keys "3d clamped plate eigenvalue ratio" "Gamma_2/Gamma_1" "3631/1000"]
 def Dim3ClampedPlateEigenvalueRatioBound : Prop :=
   ∀ {Ω : Set (Eucl 3)},
     Bornology.IsBounded Ω →
@@ -231,7 +219,6 @@ theorem dim3ClampedPlateEigenvalueRatioBound_proved :
 Every bounded domain `Ω ⊆ Eucl 4` equipped with a weak spectral system
 `sys : WeakEigenSystemNd .plate 4 Ω` over `H2ZeroNd 4 Ω` satisfies `0 < sys.firstEigenvalue`
 and `sys.secondEigenvalue / sys.firstEigenvalue < 74 / 25`. -/
-@[open_question, search_keys "4d clamped plate eigenvalue ratio" "Gamma_2/Gamma_1" "74/25"]
 def Dim4ClampedPlateEigenvalueRatioBound : Prop :=
   ∀ {Ω : Set (Eucl 4)},
     Bornology.IsBounded Ω →
@@ -249,7 +236,6 @@ theorem dim4ClampedPlateEigenvalueRatioBound_proved :
 Every bounded domain `Ω ⊆ Eucl 5` equipped with a weak spectral system
 `sys : WeakEigenSystemNd .plate 5 Ω` over `H2ZeroNd 5 Ω` satisfies `0 < sys.firstEigenvalue`
 and `sys.secondEigenvalue / sys.firstEigenvalue < 641 / 250`. -/
-@[open_question, search_keys "5d clamped plate eigenvalue ratio" "Gamma_2/Gamma_1" "641/250"]
 def Dim5ClampedPlateEigenvalueRatioBound : Prop :=
   ∀ {Ω : Set (Eucl 5)},
     Bornology.IsBounded Ω →
@@ -267,7 +253,6 @@ theorem dim5ClampedPlateEigenvalueRatioBound_proved :
 Every bounded domain `Ω ⊆ Eucl 6` equipped with a weak spectral system
 `sys : WeakEigenSystemNd .plate 6 Ω` over `H2ZeroNd 6 Ω` satisfies `0 < sys.firstEigenvalue`
 and `sys.secondEigenvalue / sys.firstEigenvalue < 23 / 10`. -/
-@[open_question, search_keys "6d clamped plate eigenvalue ratio" "Gamma_2/Gamma_1" "23/10"]
 def Dim6ClampedPlateEigenvalueRatioBound : Prop :=
   ∀ {Ω : Set (Eucl 6)},
     Bornology.IsBounded Ω →
@@ -285,7 +270,6 @@ theorem dim6ClampedPlateEigenvalueRatioBound_proved :
 Every bounded domain `Ω ⊆ Eucl 7` equipped with a weak spectral system
 `sys : WeakEigenSystemNd .plate 7 Ω` over `H2ZeroNd 7 Ω` satisfies `0 < sys.firstEigenvalue`
 and `sys.secondEigenvalue / sys.firstEigenvalue < 53 / 25`. -/
-@[open_question, search_keys "7d clamped plate eigenvalue ratio" "Gamma_2/Gamma_1" "53/25"]
 def Dim7ClampedPlateEigenvalueRatioBound : Prop :=
   ∀ {Ω : Set (Eucl 7)},
     Bornology.IsBounded Ω →
@@ -303,7 +287,6 @@ theorem dim7ClampedPlateEigenvalueRatioBound_proved :
 Every bounded domain `Ω ⊆ Eucl 8` equipped with a weak spectral system
 `sys : WeakEigenSystemNd .plate 8 Ω` over `H2ZeroNd 8 Ω` satisfies `0 < sys.firstEigenvalue`
 and `sys.secondEigenvalue / sys.firstEigenvalue < 989 / 500`. -/
-@[open_question, search_keys "8d clamped plate eigenvalue ratio" "Gamma_2/Gamma_1" "989/500"]
 def Dim8ClampedPlateEigenvalueRatioBound : Prop :=
   ∀ {Ω : Set (Eucl 8)},
     Bornology.IsBounded Ω →
@@ -321,7 +304,6 @@ theorem dim8ClampedPlateEigenvalueRatioBound_proved :
 Every bounded domain `Ω ⊆ Eucl 9` equipped with a weak spectral system
 `sys : WeakEigenSystemNd .plate 9 Ω` over `H2ZeroNd 9 Ω` satisfies `0 < sys.firstEigenvalue`
 and `sys.secondEigenvalue / sys.firstEigenvalue < 1869 / 1000`. -/
-@[open_question, search_keys "9d clamped plate eigenvalue ratio" "Gamma_2/Gamma_1" "1869/1000"]
 def Dim9ClampedPlateEigenvalueRatioBound : Prop :=
   ∀ {Ω : Set (Eucl 9)},
     Bornology.IsBounded Ω →
@@ -339,7 +321,6 @@ theorem dim9ClampedPlateEigenvalueRatioBound_proved :
 Every bounded domain `Ω ⊆ Eucl 10` equipped with a weak spectral system
 `sys : WeakEigenSystemNd .plate 10 Ω` over `H2ZeroNd 10 Ω` satisfies `0 < sys.firstEigenvalue`
 and `sys.secondEigenvalue / sys.firstEigenvalue < 897 / 500`. -/
-@[open_question, search_keys "10d clamped plate eigenvalue ratio" "Gamma_2/Gamma_1" "897/500"]
 def Dim10ClampedPlateEigenvalueRatioBound : Prop :=
   ∀ {Ω : Set (Eucl 10)},
     Bornology.IsBounded Ω →
@@ -359,7 +340,6 @@ theorem dim10ClampedPlateEigenvalueRatioBound_proved :
 After perforated disks disprove Ashbaugh's disk-maximizer conjecture (`C₂ ≈ 1.79639 < S₂ ≤ 1.982`),
 is the universal supremum of `Λ₂(Ω) / Λ₁(Ω)` over nonempty bounded open planar sets `Ω ⊂ ℝ²`
 attained by some nonempty bounded open domain `ΩStar ⊂ ℝ²`? -/
-@[open_question, search_keys "buckling eigenvalue ratio supremum" "Lambda_2/Lambda_1 maximizer" "Dai Sun Zhang 2026" "arXiv:2611.13018"]
 def PlanarBucklingSupremumAttainedQuestion : Prop :=
   ∃ (ΩStar : Set (ℝ × ℝ)),
     IsOpen ΩStar ∧ ΩStar.Nonempty ∧ Bornology.IsBounded ΩStar ∧
@@ -374,7 +354,6 @@ def PlanarBucklingSupremumAttainedQuestion : Prop :=
 After perforated disks disprove Ashbaugh's disk-maximizer conjecture (`ρ₂ ≈ 4.33108 < P₂ ≤ 5.002`),
 is the universal supremum of `Γ₂(Ω) / Γ₁(Ω)` over nonempty bounded open planar sets `Ω ⊂ ℝ²`
 attained by some nonempty bounded open domain `ΩStar ⊂ ℝ²`? -/
-@[open_question, search_keys "clamped plate eigenvalue ratio supremum" "Gamma_2/Gamma_1 maximizer" "Dai Sun Zhang 2026" "arXiv:2611.17606"]
 def PlanarClampedPlateSupremumAttainedQuestion : Prop :=
   ∃ (ΩStar : Set (ℝ × ℝ)),
     IsOpen ΩStar ∧ ΩStar.Nonempty ∧ Bornology.IsBounded ΩStar ∧

@@ -1,4 +1,3 @@
-import TruthMines.Frontier
 import TruthMines.PropertyD.Defs
 import TruthMines.PropertyD.GaloisRing
 import TruthMines.PropertyD.Construction
@@ -51,7 +50,6 @@ namespace TruthMines.PropertyD
 /-- **Das Problem 7.1 (`arXiv:2611.36043v1`, Section 7)**:
 For every positive integer `n`, there exists a finite non-cyclic group of order `n` with property
 `D` if and only if there exists a finite non-nilpotent group of order `n`. -/
-@[open_question, search_keys "2611.36043" "Angsuman Das" "property D" "Problem 7.1"]
 def DasProblem7_1 : Prop :=
   ∀ n : ℕ, n ≠ 0 →
     ((∃ (G : Type) (_ : Group G) (_ : Finite G),
@@ -65,7 +63,6 @@ theorem dasProblem7_1_proved : DasProblem7_1 :=
 /-- **Arithmetic Characterization of Non-Cyclic Property-`D` Orders (`arXiv:2611.36043v1`, Problem 7.1)**:
 For every positive integer `n`, there exists a finite non-cyclic group of order `n` with property
 `D` if and only if `PazderskiCondition n` holds. -/
-@[open_question, search_keys "2611.36043" "Pazderski" "property D"]
 def PropertyDOrderCharacterization : Prop :=
   ∀ n : ℕ, n ≠ 0 →
     ((∃ (G : Type) (_ : Group G) (_ : Finite G),
@@ -79,7 +76,6 @@ theorem propertyDOrderCharacterization_proved : PropertyDOrderCharacterization :
 A finite direct product `∏ i, S i` of finite non-abelian simple groups has property `D` if and only
 if the subset-product map `I ↦ ∏ i ∈ I, Nat.card (S i)` is injective on `Finset ι` (Problem 7.3 in
 general remains open). -/
-@[open_question, search_keys "2611.36043" "Problem 7.3" "direct product" "simple"]
 def SimpleProductPropertyDCharacterization : Prop :=
   ∀ (ι : Type) [Fintype ι] [DecidableEq ι]
     (S : ι → Type) [∀ i, Group (S i)] [∀ i, Finite (S i)],
@@ -97,7 +93,6 @@ theorem simpleProductPropertyDCharacterization_proved :
 For every `m ≥ 5`, `A_m × A_{m!/2 - 1} × A_{m!/2}` is a direct product of three finite non-abelian
 simple groups with pairwise distinct orders that fails property `D` (Problem 7.3 in general remains
 open). -/
-@[open_question, search_keys "2611.36043" "Problem 7.3" "alternating"]
 def AlternatingTripleNotPropertyD : Prop :=
   ∀ m : ℕ, 5 ≤ m →
     (∀ i : Fin 3, IsSimpleGroup (altTriple m i) ∧ ¬ IsMulCommutative (altTriple m i)) ∧
@@ -110,7 +105,6 @@ theorem alternatingTripleNotPropertyD_proved : AlternatingTripleNotPropertyD :=
 /-- **Partial case of Problem 7.3 (Quasisimple Perfect Groups)**:
 A finite perfect group `G` (`commutator G = ⊤`) whose central quotient `G ⧸ Z(G)` is simple has
 property `D` if and only if its center `Z(G)` is cyclic (Problem 7.3 in general remains open). -/
-@[open_question, search_keys "2611.36043" "Problem 7.3" "quasisimple" "perfect"]
 def QuasisimplePropertyDCharacterization : Prop :=
   ∀ (G : Type) [Group G] [Finite G],
     commutator G = ⊤ → IsSimpleGroup (G ⧸ Subgroup.center G) →
@@ -123,7 +117,6 @@ theorem quasisimplePropertyDCharacterization_proved : QuasisimplePropertyDCharac
 Exact arithmetic characterization of property `D` for every finite group `G` whose central quotient
 `G ⧸ Z(G)` is isomorphic to a finite direct product of finite non-abelian simple groups (Problem 7.3
 in general remains open). -/
-@[open_question, search_keys "2611.36043" "Problem 7.3" "central extension"]
 def CentralExtSimpleProductPropertyDCharacterization : Prop :=
   ∀ (G : Type) [Group G] [Finite G]
     (ι : Type) [Fintype ι] [DecidableEq ι]
@@ -150,7 +143,6 @@ theorem centralExtSimpleProductPropertyDCharacterization_proved :
 There exists a finite solvable group `G` (realized at order `2^23 * 5 * 17 * 11 = 7,843,348,480`)
 with property `D` that simultaneously fails all four structural criteria from Sections 4–6 of Das v1
 (Proposition 4.1, Theorem 5.1 / Remark 5.2, Theorem 5.4, and Theorem 6.1). -/
-@[open_question, search_keys "2611.36043" "solvable" "property D"]
 def SolvablePropertyDEscapesDasCriteria : Prop :=
   ∃ (G : Type) (_ : Group G) (_ : Finite G),
     Group.IsSolvable G ∧
@@ -171,7 +163,6 @@ theorem solvablePropertyDEscapesDasCriteria_proved : SolvablePropertyDEscapesDas
 For every odd integer `n ≥ 5`, there exists a finite centerless perfect group `G` of order
 `2^(n - 1) * (n! / 2)` (realized by `V_n ⋊ A_n`, starting at order `960` for `n = 5`) with
 property `D` and a nontrivial abelian normal subgroup (Problem 7.3 in general remains open). -/
-@[open_question, search_keys "2611.36043" "Problem 7.3" "perfect" "non-semisimple"]
 def CenterlessNonSemisimplePerfectPropertyDFamily : Prop :=
   ∀ n : ℕ, 5 ≤ n → Odd n →
     ∃ (G : Type) (_ : Group G) (_ : Finite G),
@@ -190,7 +181,6 @@ Whenever every quotient of a finite group `G` has trivial center (`EveryQuotient
 for any finite group `H`, `G × H` has property `D` if and only if the normal-subgroup order
 product map `(N₁, N₂) ↦ Nat.card N₁ * Nat.card N₂` is injective (with no coprimality or
 simplicity hypothesis on `G` or `H`; Problem 7.3 in general remains open). -/
-@[open_question, search_keys "2611.36043" "Problem 7.3" "direct product" "quotient-centerless"]
 def QuotientCenterlessProdPropertyDCharacterization : Prop :=
   ∀ (G H : Type) [Group G] [Group H] [Finite G] [Finite H],
     EveryQuotientCenterless G →
@@ -210,7 +200,6 @@ of order `(2^(n - 1) * (n! / 2)) * (2^(m - 1) * (m! / 2))` (realized by
 `(V_n ⋊ A_n) × (V_m ⋊ A_m)`, starting at order `960 * 161280 = 154,828,800` for `(5, 7)`) with
 property `D` and two distinct minimal normal abelian subgroups (Problem 7.3 in general remains
 open). -/
-@[open_question, search_keys "2611.36043" "Problem 7.3" "perfect" "non-monolithic"]
 def NonMonolithicPerfectPropertyDFamily : Prop :=
   ∀ n m : ℕ, 5 ≤ n → n < m → Odd n → Odd m →
     ∃ (G : Type) (_ : Group G) (_ : Finite G),

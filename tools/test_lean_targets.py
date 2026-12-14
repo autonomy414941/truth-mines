@@ -180,27 +180,27 @@ class SelectionTests(SharedLibraryFixture):
 class SmokeTests(_RepoTestCase):
     def setUp(self) -> None:
         super().setUp()
-        self.frontier = self.module("TruthMines/Frontier.lean", "Lean", body="namespace TruthMines\n")
-        self.user = self.module("TruthMines/Topic/Questions.lean", "TruthMines.Frontier", "Mathlib.Data.Real.Basic")
+        self.smoke = self.module("TruthMines/Core/ModPow.lean", "Lean", body="namespace TruthMines.Core\n")
+        self.user = self.module("TruthMines/Topic/Main.lean", "TruthMines.Core.ModPow", "Mathlib.Data.Real.Basic")
 
-    def test_config_only_change_builds_frontier_alone_with_a_cache_probe(self) -> None:
+    def test_config_only_change_builds_smoke_target_alone_with_a_cache_probe(self) -> None:
         targets = self.select(["lean-toolchain", "lake-manifest.json"], lean_config_changed=True)
         self.assertTrue(targets.smoke_only)
-        self.assertEqual(targets.changed, ("TruthMines/Frontier.lean",))
+        self.assertEqual(targets.changed, ("TruthMines/Core/ModPow.lean",))
         self.assertEqual(targets.downstream, ())
-        self.assertEqual(targets.build_groups(), [("TruthMines.Frontier", ["TruthMines.Frontier"])])
+        self.assertEqual(targets.build_groups(), [("TruthMines/Core", ["TruthMines.Core.ModPow"])])
         self.assertEqual(targets.upstream.cache_imports, ("Mathlib.Init",))
 
     def test_config_change_with_lean_changes_builds_changes_and_dependents(self) -> None:
-        targets = self.select(["lakefile.toml", self.frontier], lean_config_changed=True)
+        targets = self.select(["lakefile.toml", self.smoke], lean_config_changed=True)
         self.assertFalse(targets.smoke_only)
-        self.assertEqual(targets.changed, (self.frontier,))
+        self.assertEqual(targets.changed, (self.smoke,))
         self.assertEqual(targets.downstream, (self.user,))
         self.assertEqual(
             targets.build_groups(),
             [
-                ("TruthMines.Frontier", ["TruthMines.Frontier"]),
-                ("downstream TruthMines/Topic", ["TruthMines.Topic.Questions"]),
+                ("TruthMines/Core", ["TruthMines.Core.ModPow"]),
+                ("downstream TruthMines/Topic", ["TruthMines.Topic.Main"]),
             ],
         )
         self.assertEqual(targets.upstream.cache_imports, ("Mathlib.Data.Real.Basic",))
@@ -208,8 +208,8 @@ class SmokeTests(_RepoTestCase):
     def test_unchanged_config_selects_no_smoke_target(self) -> None:
         self.assertEqual(self.select(["README.md"]).files, ())
 
-    def test_config_change_without_frontier_selects_nothing(self) -> None:
-        (self.root / self.frontier).unlink()
+    def test_config_change_without_smoke_target_selects_nothing(self) -> None:
+        (self.root / self.smoke).unlink()
         targets = self.select(["lean-toolchain"], lean_config_changed=True)
         self.assertFalse(targets.smoke_only)
         self.assertEqual(targets.files, ())
@@ -354,7 +354,7 @@ class CommandLineTests(_RepoTestCase):
         self.git("init", "-q", "-b", "main")
         self.git("config", "user.email", "ci@example.invalid")
         self.git("config", "user.name", "CI")
-        self.module("TruthMines/Frontier.lean", "Lean")
+        self.module("TruthMines/Core/ModPow.lean", "Lean")
         self.git("add", "-A")
         self.git("commit", "-q", "-m", "base")
         output_path = self.out / "github_output.txt"

@@ -1,4 +1,3 @@
-import TruthMines.Frontier
 import TruthMines.KrzyzUniformBound.KrzyzUniformBound
 
 /-!
@@ -44,7 +43,6 @@ namespace TruthMines.KrzyzUniformBound
 For every holomorphic `f : 𝔻 → ℂ` with `f z ≠ 0` and `‖f z‖ ≤ 1` on `Metric.ball 0 1`,
 `‖iteratedDeriv 8 f 0 / 8!‖ < 19 / 25`, lowering the uniform all-`n` bound `< 85084 / 100000` by
 `0.09084` and closing `90.83%` of the gap from `1` to `2 / e`. -/
-@[open_question, search_keys "Krzyz conjecture n=8" "eighth coefficient" "19/25" "0.76" "Bidisk Harmonic SOS"]
 def KrzyzEighthCoefficientSubSeventySix : Prop :=
   ∀ (f : ℂ → ℂ),
     DifferentiableOn ℂ f (Metric.ball 0 1) →
@@ -62,7 +60,6 @@ theorem krzyzEighthCoefficientSubSeventySix_proved : KrzyzEighthCoefficientSubSe
 For every holomorphic `f : 𝔻 → ℂ` with `f z ≠ 0` and `‖f z‖ ≤ 1` on `Metric.ball 0 1`,
 whenever `‖f 0‖ ≤ exp(-27 / 8)` or `exp(-181 / 200) ≤ ‖f 0‖`,
 `‖iteratedDeriv 8 f 0 / 8!‖ < 2 / Real.exp 1`. -/
-@[open_question, search_keys "Krzyz conjecture n=8" "eighth coefficient" "2/e" "origin modulus window" "F. Wiener inequality"]
 def KrzyzEighthCoefficientOutsideWindowTwoDivE : Prop :=
   ∀ (f : ℂ → ℂ),
     DifferentiableOn ℂ f (Metric.ball 0 1) →
@@ -83,7 +80,6 @@ For every `n ≥ 1` and every holomorphic `f : 𝔻 → ℂ` with `f z ≠ 0` an
 `Metric.ball 0 1`, `‖iteratedDeriv n f 0 / n!‖ ≤ krzyzMultiBandExact ≈ 0.8508332193`,
 strictly sharpening `krzyzBoundExact` and improving Ermers (1990, `0.9991785470`) by `181.59×`
 in `1 - C`. -/
-@[open_question, search_keys "Krzyz conjecture" "coupled multi-band bound" "0.85084" "Ermers 1990" "nonvanishing H infinity"]
 def KrzyzUniformBoundMultiBandExact : Prop :=
   ∀ (f : ℂ → ℂ),
     DifferentiableOn ℂ f (Metric.ball 0 1) →
@@ -99,7 +95,6 @@ theorem krzyzUniformBoundMultiBandExact_proved : KrzyzUniformBoundMultiBandExact
 /-- **Explicit Rational Coupled Multi-Band Uniform All-`n` Krzyż Bound (`< 85084 / 100000`)**:
 For every `n ≥ 1` and every holomorphic `f : 𝔻 → ℂ` with `f z ≠ 0` and `‖f z‖ ≤ 1` on
 `Metric.ball 0 1`, `‖iteratedDeriv n f 0 / n!‖ < 85084 / 100000`. -/
-@[open_question, search_keys "Krzyz conjecture" "0.85084" "85084/100000" "bounded nonvanishing" "Taylor coefficient bound"]
 def KrzyzUniformBoundMultiBandRational : Prop :=
   ∀ (f : ℂ → ℂ),
     DifferentiableOn ℂ f (Metric.ball 0 1) →
@@ -116,7 +111,6 @@ theorem krzyzUniformBoundMultiBandRational_proved : KrzyzUniformBoundMultiBandRa
 For every `n ≥ 1` and every holomorphic `f : 𝔻 → ℂ` with `f z ≠ 0` and `‖f z‖ ≤ 1` on
 `Metric.ball 0 1`, `‖iteratedDeriv n f 0 / n!‖ ≤ krzyzBoundExact ≈ 0.8658611630`,
 improving Ermers (1990, `0.9991785470`) by `163.29×` in `1 - C`. -/
-@[open_question, search_keys "Krzyz conjecture" "uniform bound" "Ermers 1990" "Horowitz 1978" "nonvanishing H infinity"]
 def KrzyzUniformBoundExact : Prop :=
   ∀ (f : ℂ → ℂ),
     DifferentiableOn ℂ f (Metric.ball 0 1) →
@@ -132,7 +126,6 @@ theorem krzyzUniformBoundExact_proved : KrzyzUniformBoundExact :=
 /-- **Explicit Rational Single-Band Uniform All-`n` Krzyż Bound (`< 86587 / 100000`)**:
 For every `n ≥ 1` and every holomorphic `f : 𝔻 → ℂ` with `f z ≠ 0` and `‖f z‖ ≤ 1` on
 `Metric.ball 0 1`, `‖iteratedDeriv n f 0 / n!‖ < 86587 / 100000`. -/
-@[open_question, search_keys "Krzyz conjecture" "0.86587" "bounded nonvanishing" "Taylor coefficient bound"]
 def KrzyzUniformBoundRational : Prop :=
   ∀ (f : ℂ → ℂ),
     DifferentiableOn ℂ f (Metric.ball 0 1) →
@@ -154,7 +147,6 @@ Wikström `arXiv:2610.15206` and `n = 7` Xie `arXiv:2611.00397`; currently bound
 `< 19 / 25 = 0.76` globally via `krzyz_eighth_coefficient_lt_nineteen_twentyfifths` and settled
 with `< 2 / e` outside `‖f 0‖ ∈ (exp(-27 / 8), exp(-181 / 200))` via
 `krzyz_eighth_coefficient_lt_two_div_exp_one_outside_window`.) -/
-@[open_question, search_keys "Krzyz conjecture n=8" "eighth coefficient" "2/e" "nonvanishing analytic functions"]
 def KrzyzEighthCoefficientConjecture : Prop :=
   ∀ (f : ℂ → ℂ),
     DifferentiableOn ℂ f (Metric.ball 0 1) →
@@ -167,7 +159,6 @@ Does every holomorphic `f : 𝔻 → ℂ` with `f z ≠ 0` and `‖f z‖ ≤ 1`
 `‖iteratedDeriv n f 0 / n!‖ ≤ 2 / e` for all `n ≥ 1`? (This states the sharp upper-bound part
 of Krzyż's conjecture; the full conjecture also characterizes equality at rotations of
 `exp(-(1 + z^n)/(1 - z^n))`.) -/
-@[open_question, search_keys "Krzyz conjecture" "2/e" "Jan Krzyz 1968" "nonvanishing analytic functions"]
 def KrzyzConjecture : Prop :=
   ∀ (f : ℂ → ℂ),
     DifferentiableOn ℂ f (Metric.ball 0 1) →

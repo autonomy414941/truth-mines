@@ -1,4 +1,3 @@
-import TruthMines.Frontier
 import TruthMines.FrobergSixVariableQuartics.SixVariableQuarticTheorem
 
 /-!
@@ -46,7 +45,6 @@ over every field `K` of characteristic `0` or `2`:
    `P ∈ K[c_{i, m}]` (`P ≠ 0`) on the `126r`-dimensional coefficient space of `r`-tuples of
    six-variable quartics such that every tuple `c` in the principal Zariski-open locus `P(c) ≠ 0`
    attains Fröberg's predicted Hilbert function in every degree `j : ℕ`. -/
-@[open_question, search_keys "Froberg conjecture" "Hilbert series" "generic forms" "six variables" "quartics" "1502.06762" "2605.03872"]
 def FrobergConjectureSixVariableQuarticsCharZeroAndTwo : Prop :=
   (∀ (K : Type) [Field K], (CharZero K ∨ ringChar K = 2) →
     ∃ Φ : ℕ → MvPolynomial (Fin 6) K,
@@ -81,7 +79,6 @@ over **every** field `K` of arbitrary characteristic `char(K) ≥ 0`:
    deviate from `frobergPredictedHilbert 6 4 r`, `frobergPredictedHilbert 6 4 r j ≤ quotientHilbertFunc F j`.
 2. For every `0 ≤ r ≤ 6` and every `r ≥ 126`, there exists a homogeneous quartic `r`-tuple in
    `K[X_0, ..., X_5]` attaining `frobergPredictedHilbert 6 4 r` in every degree `j : ℕ`. -/
-@[open_question, search_keys "Froberg lexicographic inequality" "Koszul syzygies" "six variables" "quartics" "arbitrary characteristic"]
 def FrobergLexicographicBoundAndBoundaryQuarticsAllChar : Prop :=
   (∀ (K : Type) [Field K] (r : ℕ), 7 ≤ r →
     ∀ (F : Fin r → MvPolynomial (Fin 6) K), (∀ i, (F i).IsHomogeneous 4) →
@@ -110,7 +107,6 @@ theorem frobergLexicographicBoundAndBoundaryQuarticsAllChar_proved :
 does every field `K` of odd prime characteristic `ringChar K ≥ 3` also admit, for each
 `7 ≤ r ≤ 125`, an `r`-tuple of homogeneous quartics in `K[X_0, ..., X_5]` attaining
 `frobergPredictedHilbert 6 4 r` in every degree `j : ℕ`? -/
-@[open_question, search_keys "Froberg conjecture" "positive characteristic" "six variables" "quartics" "Hilbert function"]
 def FrobergConjectureSixVariableQuarticsOddPositiveChar : Prop :=
   ∀ (K : Type) [Field K], 3 ≤ ringChar K →
     ∀ r : ℕ, 7 ≤ r → r ≤ 125 →
@@ -122,7 +118,6 @@ def FrobergConjectureSixVariableQuarticsOddPositiveChar : Prop :=
 Characteristic Zero)**:
 with `(n, d) = (6, 4)` settled in characteristic zero above, `(n, d) = (6, 5)` becomes the first
 remaining open equal-degree slice of Fröberg's Conjecture in six variables. -/
-@[open_question, search_keys "Froberg conjecture" "six variables" "quintics" "equal degree" "Hilbert series" "generic forms"]
 def FrobergConjectureSixVariableQuinticsCharZero : Prop :=
   ∀ (K : Type) [Field K] [CharZero K] (r : ℕ),
     ∃ F : Fin r → MvPolynomial (Fin 6) K,

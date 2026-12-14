@@ -1,4 +1,3 @@
-import TruthMines.Frontier
 import TruthMines.MooreGraphDegree57.NonabelianAutomorphisms
 
 /-!
@@ -23,8 +22,6 @@ for every diameter-2 Moore graph `G` of degree `57`, no finite commutative group
 cardinality `135` embeds into `G ≃g G`, and no automorphism of `G` has order `135`. This
 eliminates three of the five open candidate groups of maximal odd order `135` in the
 Mačaj–Širáň (2010) / Ishida (2026) classification. -/
-@[open_question, search_keys "Moore graph of degree 57" "automorphism group order 135"
-  "10.1016/j.laa.2009.07.018" "2606.29183" "Hoffman-Singleton"]
 def MooreGraphDegree57NoAbelianOrder135 : Prop :=
   ∀ (V : Type) [Fintype V] [DecidableEq V] (G : SimpleGraph V) [DecidableRel G.Adj],
     IsMooreGraph G 57 →
@@ -59,8 +56,6 @@ on any diameter-2 Moore graph `G` of degree `57`:
    `C_{75}`, `C_{15} × C_5`), and abelian or order-`25`-containing subgroups of order `275`
    (`SmallGroup(275, 1) ≅ C_{11} ⋊ C_{25}`, `SmallGroup(275, 2) ≅ C_{275}`,
    `SmallGroup(275, 4) ≅ C_{55} × C_5`) cannot embed into `G ≃g G`. -/
-@[open_question, search_keys "Moore graph of degree 57" "non-abelian automorphism exclusion"
-  "Brauer modular character" "10.1016/0021-8693(71)90087-1" "2606.29183"]
 def MooreGraphDegree57BrauerAndNonabelianExclusions : Prop :=
   ∀ (V : Type) [Fintype V] [DecidableEq V] (G : SimpleGraph V) [DecidableRel G.Adj],
     IsMooreGraph G 57 →
@@ -119,8 +114,6 @@ every diameter-2 Moore graph has degree `d ∈ {2, 3, 7, 57}`; on any putative d
 graph `G`, every automorphism `g` satisfies `a_1(g) ≤ 500`, preserves `(a_0, a_1)` under coprime
 powers, fixes an induced `10`-vertex `3`-regular subgraph when `orderOf g = 3`, and satisfies
 `a_0(g) ∈ {0, 5, 50}` when `orderOf g = 5`. -/
-@[open_question, search_keys "Moore graph of degree 57" "Hoffman-Singleton theorem"
-  "automorphism fixed points" "2606.29183" "10.1147/rd.45.0497"]
 def MooreGraphDegree57SpectralAndGeodeticBounds : Prop :=
   (∀ (V : Type) [Fintype V] [DecidableEq V] (G : SimpleGraph V) [DecidableRel G.Adj] (d : ℕ),
     IsMooreGraph G d → d = 2 ∨ d = 3 ∨ d = 7 ∨ d = 57) ∧
@@ -148,8 +141,6 @@ theorem mooreGraphDegree57SpectralAndGeodeticBounds_proved :
 
 /-- **Existence of a Moore Graph of Degree 57** (Hoffman & Singleton, 1960):
 does there exist a `57`-regular simple graph of diameter `2` and girth `5` on `3250` vertices? -/
-@[open_question, search_keys "Moore graph of degree 57" "Hoffman-Singleton"
-  "10.1147/rd.45.0497" "srg(3250, 57, 0, 1)" "missing Moore graph"]
 def MooreGraphDegree57Existence : Prop :=
   ∃ (G : SimpleGraph (Fin 3250)) (_ : DecidableRel G.Adj),
     @IsMooreGraph (Fin 3250) _ G _ 57
@@ -160,8 +151,6 @@ def MooreGraphDegree57Existence : Prop :=
 given the exclusion of all three abelian groups of order `135`, is every finite group `H`
 of cardinality `135` excluded from embedding into the automorphism group of a degree-57
 Moore graph? -/
-@[open_question, search_keys "Moore graph of degree 57" "automorphism group order 135"
-  "10.1016/j.laa.2009.07.018" "2606.29183" "Heisenberg group order 27"]
 def MooreGraphDegree57NoGroupOrder135 : Prop :=
   ∀ (V : Type) [Fintype V] [DecidableEq V] (G : SimpleGraph V) [DecidableRel G.Adj],
     IsMooreGraph G 57 →
@@ -170,8 +159,6 @@ def MooreGraphDegree57NoGroupOrder135 : Prop :=
 
 /-- **Asymmetry Conjecture for a Degree-57 Moore Graph**:
 does every putative degree-57 Moore graph have a trivial automorphism group? -/
-@[open_question, search_keys "Moore graph of degree 57" "automorphism group"
-  "asymmetric Moore graph" "10.1016/j.laa.2009.07.018" "2606.29183"]
 def MooreGraphDegree57Asymmetric : Prop :=
   ∀ (V : Type) [Fintype V] [DecidableEq V] (G : SimpleGraph V) [DecidableRel G.Adj],
     IsMooreGraph G 57 → Subsingleton (G ≃g G)

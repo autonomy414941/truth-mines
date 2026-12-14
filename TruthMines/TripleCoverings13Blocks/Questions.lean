@@ -1,4 +1,3 @@
-import TruthMines.Frontier
 import TruthMines.TripleCoverings13Blocks.Main
 import TruthMines.TripleCoverings13Blocks.DensityBound
 
@@ -12,7 +11,6 @@ open Finset
 
 /-- Every three-wise intersecting support family on thirteen labels with per-label load at most
 `K > 0` has total weight strictly below `(52 / 27) * K`. -/
-@[open_question, search_keys "covering design" "C(v,k,3)" "thirteen blocks" "three-wise intersecting"]
 def Fractional13BlockObstruction : Prop :=
   ∀ (S : Finset (Finset (Fin 13))) (w : Finset (Fin 13) → ℝ) (K : ℝ),
     IsThreeWiseIntersecting S →
@@ -26,7 +24,6 @@ theorem fractional13BlockObstruction_proved :
 
 /-- For all integers `c ≥ 2` and `k` with `27 * c ≤ 2 * k`, the triple-covering number
 `C(2k - c, k, 3)` (`coveringNumber3 (2 * k - c) k`) equals `14`. -/
-@[open_question, search_keys "covering design" "C(2k-c,k,3)" "fourteen blocks" "Dan Gardiner"]
 def CoveringNumber3_2kMinusC_eq_14 : Prop :=
   ∀ c k : ℕ, 2 ≤ c → 27 * c ≤ 2 * k → coveringNumber3 (2 * k - c) k = 14
 
@@ -35,7 +32,6 @@ theorem coveringNumber3_2kMinusC_eq_14_proved :
   fun _ _ hc hck => coveringNumber3_two_mul_sub_eq_14 hc hck
 
 /-- The triple-covering number `C(79, 41, 3)` (`coveringNumber3 79 41`) equals `14`. -/
-@[open_question, search_keys "C(79,41,3)" "covering design" "La Jolla Covering Repository" "Dan Gordon"]
 def CoveringNumber3_79_41 : Prop :=
   coveringNumber3 79 41 = 14
 
@@ -44,7 +40,6 @@ theorem coveringNumber3_79_41_proved :
   coveringNumber3_79_41
 
 /-- The triple-covering number for 77 points and blocks of size 40. -/
-@[open_question, search_keys "C(77,40,3)" "covering design" "Rob Gardiner" "C(2k-3,k,3)"]
 def CoveringNumber3_77_40 : Prop :=
   coveringNumber3 77 40 = 14
 
@@ -56,7 +51,6 @@ theorem coveringNumber3_77_40_proved :
 with per-label load at most `K > 0` have total weight at most `(17 / 9) * K` (matching the
 17-point, 13-block covering of block size 9)? The upper bound from
 `fractional_density_le` is `25/13`. -/
-@[open_question, search_keys "three-wise intersecting" "thirteen blocks" "C(17,9,3)" "17/9"]
 def Fractional13BlockSupremum17Over9 : Prop :=
   ∀ (S : Finset (Finset (Fin 13))) (w : Finset (Fin 13) → ℝ) (K : ℝ),
     IsThreeWiseIntersecting S →

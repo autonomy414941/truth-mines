@@ -1,4 +1,3 @@
-import TruthMines.Frontier
 import TruthMines.QuadraticKreissPowerBounds.Main
 
 /-!
@@ -39,7 +38,6 @@ namespace TruthMines.QuadraticKreissPowerBounds
 for every `1 ≤ K`, `P_2(2, K) = 2 * (K + √(K ^ 2 - 1))`, attained at the first power by the
 square-zero operator `squareZeroOp (sharpKreissBound K)`; consequently `C_2(2) = 4`, with strict
 inequality `M(A) / 𝒦(A) < 4` for every finite-Kreiss-constant `2 × 2` Euclidean operator. -/
-@[open_question, search_keys "Kreiss constant" "power bounded" "sharp Kreiss bound" "Chalmoukis-Tsikalas-Yakubovich" "LeVeque-Trefethen" "Spijker"]
 def SharpQuadraticKreissEuclideanEnvelope : Prop :=
   (∀ K : ℝ, 1 ≤ K →
     euclideanFixedKEnvelope K = ENNReal.ofReal (sharpKreissBound K) ∧
@@ -65,7 +63,6 @@ theorem sharpQuadraticKreissEuclideanEnvelope_proved :
 on any complex Hilbert space `H`, every operator `A` satisfying the discrete-time Kreiss condition
 with constant `K ≥ 1` has `‖A‖ ≤ 2 * (K + √(K ^ 2 - 1))`, and if `A` is annihilated by a quadratic
 polynomial then `‖A ^ k‖ ≤ 2 * (K + √(K ^ 2 - 1))` for all `k : ℕ`. -/
-@[open_question, search_keys "Kreiss constant" "quadratic operator" "Hilbert space" "power norm" "sharp Kreiss bound"]
 def SharpQuadraticKreissHilbertOperators : Prop :=
   ∀ (H : Type) [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
     (A : H →L[ℂ] H) (K : ℝ),
@@ -86,7 +83,6 @@ with constant `K ≥ 1` has `‖A‖ ≤ 4 * K`, and if `A` is annihilated by a 
 `‖A ^ k‖ ≤ (128599 / 25920) * K` for all `k : ℕ`. In particular, on every two-dimensional complex
 normed space `E`, every finite-Kreiss-constant operator satisfies
 `M(A) / 𝒦(A) ≤ 128599 / 25920 < 5 < 2 * Real.exp 1`. -/
-@[open_question, search_keys "Kreiss constant" "Banach space" "induced norm" "Spijker" "quadratic operator" "LeVeque-Trefethen"]
 def QuadraticKreissArbitraryNormBound : Prop :=
   (∀ (E : Type) [NormedAddCommGroup E] [NormedSpace ℂ E] [CompleteSpace E]
     (A : E →L[ℂ] E) (K : ℝ),

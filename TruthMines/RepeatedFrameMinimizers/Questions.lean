@@ -1,4 +1,3 @@
-import TruthMines.Frontier
 import TruthMines.RepeatedFrameMinimizers.Main
 
 /-!
@@ -34,7 +33,6 @@ over all nonzero residues `0 < r < d` over both `ℝ` and `ℂ`, with exact opti
 scalars) for all `0 < p < p_*^𝔽(d, N)`, and `p_*^ℂ(d, N) ≤ p_*^ℝ(d, N)`? Settled affirmatively by
 `repeated_frame_minimizers_full` (quotient-only dependence in Glazyrin–Park Conjecture 5.1 and
 monotonicity in `N` in Ben-Av et al. Conjecture 3.3 remain open). -/
-@[open_question, search_keys "Glazyrin-Park" "Ben-Av" "p-frame potential" "repeated orthonormal basis" "transition exponent"]
 def RepeatedFrameTransitionRateAndUniqueness : Prop :=
   RepeatedFrameMinimizersFullStatement
 

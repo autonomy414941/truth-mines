@@ -1,4 +1,3 @@
-import TruthMines.Frontier
 import TruthMines.LehmerMahlerThueAndBiluFreeBounds.ThueSingleClassGrowth
 import TruthMines.LehmerMahlerThueAndBiluFreeBounds.OddBoundaryDoubledLifts
 import TruthMines.LehmerMahlerThueAndBiluFreeBounds.CompleteBiluFreeSingleClass
@@ -83,7 +82,6 @@ namespace TruthMines.LehmerMahlerThueAndBiluFreeBounds
 Jha–Thangadurai `Corollary 1.1` (`2 δ(m, r) < m`), giving the high-`δ` cap-free power law
 `(√m / 4)^(4 / 5) ≤ M(P)` (`δ > ⌊√m⌋`) and the asymptotic `δ`-growth lower bound
 `min(max(2, δ - 2), (√(2δ) / 4)^(4 / 5)) ≤ M(P)` (`> 1` for `δ ≥ 9` and `→ +∞` as `δ → +∞`). -/
-@[open_question, search_keys "2610.33631" "Jha Thangadurai" "Corollary 1.1" "Thue pigeonhole" "Mahler measure growth"]
 def ThueSingleClassUnboundedDeltaGrowthTheorem : Prop :=
   (∀ (m : ℕ) (r : ℤ) (P : ℤ[X]),
     17 ≤ m → Nat.sqrt m < singleClassDelta m r → InSingleResidueClass (m : ℤ) r P →
@@ -102,7 +100,6 @@ theorem thueSingleClassUnboundedDeltaGrowthTheorem_proved :
 
 /-- Cap-free odd-modulus boundary doubled-lift power law `((2δ + 1) / 6)^d ≤ M(P)^(d + 1)` and
 `((2δ + 1) / 6)^(4 / 5) ≤ M(P)` across all `δ ≥ 3` (`m = 2δ + 1 ≥ 7, r ∈ {δ + 1, δ + 2}`). -/
-@[open_question, search_keys "2610.33631" "odd modulus boundary" "doubled lift" "Mahler measure"]
 def OddBoundaryDoubledPowerLawTheorem : Prop :=
   ∀ (δ : ℕ) (P : ℤ[X]), 3 ≤ δ →
     (InSingleResidueClass ((2 * δ + 1 : ℕ) : ℤ) ((δ : ℤ) + 1) P ∨
@@ -121,7 +118,6 @@ resultant constants `biluFreeSingleClassConstant m r > 1` across all `m ≥ 2` a
 (re-proving the qualitative gap of `Theorem 1.1`), and strict domination over the two-term
 `Corollary 1.1` upper envelope `exp(jhaThangaduraiEtaEnvelope m δ)` across all `2 ≤ δ(m, r)` with
 `2 δ(m, r) < m`. -/
-@[open_question, search_keys "2610.33631" "Theorem 1.1" "Theorem 6.2" "Bilu equidistribution" "modulus 3"]
 def CompleteBiluFreeSingleClassAndMod3RecordTheorem : Prop :=
   (∀ P : ℤ[X], InSingleResidueClass 3 2 P →
     ((3 : ℝ) / 2) ^ P.natDegree ≤ (intMahlerMeasure P) ^ (2 * P.natDegree + 2) ∧
@@ -144,7 +140,6 @@ theorem completeBiluFreeSingleClassAndMod3RecordTheorem_proved :
 `(m / (6 ⌊m^(2 / 3)⌋))^(2 / 3) ≤ M(P)` across all high-residue two-class alternating families
 `𝒫_{m, a, b}` (`m ≥ 217`), making Jha–Thangadurai `Theorem 1.3` unconditionally effective and
 unbounded in that regime. -/
-@[open_question, search_keys "2610.33631" "Theorem 1.3" "two residue classes" "simultaneous pigeonhole" "Mahler measure"]
 def ThreeDimensionalPigeonholeTwoClassPowerLawTheorem : Prop :=
   (∀ (m : ℕ) (a b : ℤ), 217 ≤ m → twoClassPigeonholeStep m < twoClassMaxDelta m a b →
     let c := min (max (2 : ℝ) ((twoClassOddDelta m a : ℝ) - 1))
@@ -174,7 +169,6 @@ satisfying `δ < M(P) < δ + 1 = O(δ)` in every even degree `d ≥ 2`). On the 
 growth `M(P) ≥ δ - 2` is proved only at degree `d = 2`, leaving the `[2 / 5, 1]` lower-bound
 growth-exponent interval above our Thue-pigeonhole bound `Ω(δ^(2 / 5))` open across even degrees
 `d ≥ 4`. -/
-@[open_question, search_keys "Mahler measure" "residue class growth" "Lehmer's problem" "asymptotic exponent"]
 def LinearDeltaGrowthSingleClassMahlerConjecture : Prop :=
   ∃ c : ℝ, 0 < c ∧
     ∀ (m : ℕ) (r : ℤ) (P : ℤ[X]),
@@ -187,7 +181,6 @@ Do there exist absolute constants `c > 0` and `α > 0` that bound `intMahlerMeas
 across every degree-`≥ 4` polynomial `P ∈ 𝒫_{m, a, b}` (`m ≥ 2`, `3 ≤ twoClassMaxDelta m a b`),
 extending explicit power-law growth below the 3D simultaneous pigeonhole threshold
 `twoClassMaxDelta m a b > ⌊m^(2 / 3)⌋`? -/
-@[open_question, search_keys "2610.33631" "alternating residue classes" "Mahler measure growth" "pigeonhole barrier"]
 def SubPigeonholeTwoClassPowerGrowthConjecture : Prop :=
   ∃ c α : ℝ, 0 < c ∧ 0 < α ∧
     ∀ (m : ℕ) (a b : ℤ) (P : ℤ[X]),
@@ -195,6 +188,5 @@ def SubPigeonholeTwoClassPowerGrowthConjecture : Prop :=
         InAlternatingResidueClass (m : ℤ) a b P → 4 ≤ P.natDegree →
           c * (twoClassMaxDelta m a b : ℝ) ^ α ≤ intMahlerMeasure P
 
-#frontier
 
 end TruthMines.LehmerMahlerThueAndBiluFreeBounds

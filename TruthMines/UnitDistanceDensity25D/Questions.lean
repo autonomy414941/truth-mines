@@ -1,4 +1,3 @@
-import TruthMines.Frontier
 import TruthMines.UnitDistanceDensity25D.MainBound
 
 /-!
@@ -28,7 +27,6 @@ open MeasureTheory
 The supremum `unitDistanceSupremeDensity` of centered-cube upper densities over all
 Lebesgue-measurable unit-distance-avoiding subsets of `ℝ²⁵` is at most `99 / 2000000000`
 (`< 1 / 20202020 ≈ 4.95000005 × 10⁻⁸`). -/
-@[open_question, search_keys "unit-distance-avoiding sets R^25 upper density" "m_1(R^25)" "99/2000000000" "1/20202020"]
 def UnitDistanceDensity25DBound99Div2000000000 : Prop :=
   unitDistanceSupremeDensity ≤ 99 / 2000000000
 
@@ -39,7 +37,6 @@ theorem unitDistanceDensity25DBound99Div2000000000_proved :
 /-- **Centered-Cube Upper Density Bound `99 / 2000000000 = 4.95 × 10⁻⁸` in `ℝ²⁵`**:
 Every Lebesgue-measurable (`NullMeasurableSet · volume`) subset `A ⊆ ℝ²⁵` avoiding Euclidean
 distance `1` has centered-cube upper density at most `99 / 2000000000`. -/
-@[open_question, search_keys "unit-distance-avoiding density R^25" "99/2000000000" "twelve-rung odd spherical ladder hypermetric 25D"]
 def UnitDistanceAvoiding25DMeasurableSetBound99Div2000000000 : Prop :=
   ∀ A : Set Space25, NullMeasurableSet A volume → IsUnitDistanceAvoiding A →
     upperCubeDensity A ≤ 99 / 2000000000
@@ -51,7 +48,6 @@ theorem unitDistanceAvoiding25DMeasurableSetBound99Div2000000000_proved :
 /-- **Unconditional Measurable Chromatic Number Lower Bound `χ_m(ℝ²⁵) ≥ 20202021`**:
 Every Lebesgue-measurable unit-distance-avoiding coloring of twenty-five-dimensional Euclidean
 space requires at least `20202021` colors. -/
-@[open_question, search_keys "measurable chromatic number of R^25" "chi_m(R^25) >= 20202021" "Hadwiger-Nelson 25D"]
 def MeasurableChromaticNumber25DAtLeast20202021 : Prop :=
   20202021 ≤ measurableChromaticNumber
 
@@ -65,7 +61,6 @@ theorem measurableChromaticNumber25DAtLeast20202021_proved :
 Does the supreme centered-cube upper density of Lebesgue-measurable unit-distance-avoiding sets in
 `ℝ²⁵` satisfy `m₁(ℝ²⁵) < 1 / 20202021` (`≈ 4.94999980 × 10⁻⁸`), which would establish
 `χ_m(ℝ²⁵) ≥ 20202022`? -/
-@[open_question, search_keys "measurable chromatic number of R^25" "m_1(R^25) < 1/20202021" "chi_m(R^25) >= 20202022"]
 def UnitDistanceDensity25DStrictlyBelowOneDiv20202021 : Prop :=
   unitDistanceSupremeDensity < 1 / 20202021
 
@@ -75,7 +70,6 @@ Placing open balls of radius `1 / 2` at the centers of the 25D laminated lattice
 achieves unit-distance-avoiding density
 `2⁻²⁵ Δ₂₅(Λ₂₅) = √2 π¹² / (2¹³ · 7905853580625) ≈ 2.0182491 × 10⁻¹¹`. Does
 `m₁(ℝ²⁵) ≤ 1 / 1000000000` (`= 10⁻⁹`) hold? -/
-@[open_question, search_keys "laminated lattice Lambda_25 sphere packing density R^25" "m_1(R^25) <= 1/1000000000" "measurable independence ratio R^25"]
 def UnitDistanceDensity25DAtMostOneDiv1000000000 : Prop :=
   unitDistanceSupremeDensity ≤ 1 / 1000000000
 

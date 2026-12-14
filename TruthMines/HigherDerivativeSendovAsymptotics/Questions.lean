@@ -1,4 +1,3 @@
-import TruthMines.Frontier
 import TruthMines.HigherDerivativeSendovAsymptotics.AsymptoticSendovConjecture
 
 /-!
@@ -43,7 +42,6 @@ open Polynomial
 /-- **Sendov's Conjecture 5 (Asymptotic Limit Part)** (*Serdica Math. J.* **28** (2002), p. 288):
 For every fixed derivative order `s ≥ 1`, the extremal higher-derivative Sendov radius `ρ_{n, s}`
 (`sendovNormalizedRadius n s`) converges to `1` as `n → ∞`. -/
-@[open_question, search_keys "Sendov Conjecture 5" "Serdica 2002" "higher derivative Sendov" "rho_{n,s}" "asymptotic limit 1"]
 def SendovConjectureFiveAsymptoticLimit : Prop :=
   ∀ s : ℕ, 1 ≤ s → Tendsto (fun n : ℕ => sendovNormalizedRadius n s) atTop (𝓝 1)
 
@@ -55,7 +53,6 @@ theorem sendovConjectureFiveAsymptoticLimit_proved : SendovConjectureFiveAsympto
 For every `s ≥ 2`, `1 + 8 / (75 n) < sendovNormalizedRadius n s` holds for all `n > s` (quantifying
 Sendov 2002 Theorem 6), and for all `n ≥ s + max (6^(s+1)) (8(2s+1)((s+1)^2)!)`,
 `sendovNormalizedRadius n s ≤ 1 / √(1 - 25 (n - s)^{-2 / (s + 1)})`. -/
-@[open_question, search_keys "higher derivative Sendov" "Sendov Theorem 6" "quantitative bounds" "2611.23039" "power-saving Sendov"]
 def HigherDerivativeSendovTwoSidedBounds : Prop :=
   (∀ n s : ℕ, 2 ≤ s → s < n → 1 + (8 : ℝ) / (75 * (n : ℝ)) < sendovNormalizedRadius n s) ∧
     (∀ n s : ℕ, 2 ≤ s →
@@ -73,14 +70,12 @@ theorem higherDerivativeSendovTwoSidedBounds_proved : HigherDerivativeSendovTwoS
 
 /-- **Sendov's Conjecture 5 (Degree Monotonicity Part)** (*Serdica Math. J.* **28** (2002), p. 288):
 For every fixed `s ≥ 1` and every `n ≥ s + 1`, `ρ_{n + 1, s} ≤ ρ_{n, s}`. -/
-@[open_question, search_keys "Sendov Conjecture 5" "Serdica 2002" "monotonicity rho_{n,s}" "higher derivative Sendov"]
 def SendovConjectureFiveDegreeMonotonicity : Prop :=
   ∀ s n : ℕ, 1 ≤ s → s < n → sendovNormalizedRadius (n + 1) s ≤ sendovNormalizedRadius n s
 
 /-- **Sendov's Conjecture 4 (Collapsed Higher-Derivative Extremals)** (*Serdica Math. J.* **28**
 (2002), p. 287): if `p` is an extremal polynomial in `IsSendovMinimalDiskPoly n p` attaining
 `sendovNormalizedRadius n s` (`1 ≤ s < n`), then `p^{(s)}` has a single `(n - s)`-fold root. -/
-@[open_question, search_keys "Sendov Conjecture 4" "Phelps Rodriguez" "extremal polynomial" "higher derivative Sendov"]
 def SendovConjectureFourExtremalCollapsedDerivative : Prop :=
   ∀ (n s : ℕ) (p : ℂ[X]) (a : ℂ),
     1 ≤ s → s < n →

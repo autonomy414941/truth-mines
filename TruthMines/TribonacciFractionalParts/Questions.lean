@@ -1,6 +1,5 @@
 import Mathlib.Analysis.Asymptotics.Defs
 import Mathlib.Order.Filter.AtTopBot.Basic
-import TruthMines.Frontier
 import TruthMines.TribonacciFractionalParts.FractionalPartAsymptotics
 
 /-!
@@ -21,7 +20,6 @@ open TruthMines Filter Topology
 /-- **Cloitre's §7 Tribonacci Fractional-Part Density Problem**
 (`arXiv:2607.20960v1`, §7, p. 11):
 Does `𝒯(n) = ∑_{1 ≤ k ≤ n} {T_n / T_k}` satisfy `𝒯(n) = (1 / 2) n + o(n)` as `n → ∞`? -/
-@[open_question, search_keys "Benoit Cloitre" "2607.20960" "Tribonacci fractional parts" "companion matrix"]
 def cloitreTribonacciHalfDensityConjecture : Prop :=
   Asymptotics.IsLittleO Filter.atTop
     (fun n : ℕ => tribonacciFractSum n - (1 / 2 : ℝ) * (n : ℝ))

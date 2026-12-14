@@ -1,4 +1,3 @@
-import TruthMines.Frontier
 import TruthMines.PermanentalStars.EdgeClassification
 import TruthMines.PermanentalStars.TopologicalIsolation
 
@@ -50,7 +49,6 @@ and Cheon–Wanless 2005 Conjecture 29′ sufficiency; independently recovering 
 stars iff `x ∈ {0, 1} ∪ [1/16, 15/16]`, and all `n!` permutation matrices are isolated stars so
 `starSet n` is disconnected and non-star-shaped. Settled by `permanental_stars_full` (necessity
 of the block form in Conjecture 4.2 / Conjecture 29′ is not tested here). -/
-@[open_question, search_keys "permanental stars" "doubly stochastic" "permanent" "Birkhoff" "direct sum" "Wang conjecture" "Cheon-Wanless"]
 def PermanentalStarsDirectSumClassificationAndIsolation : Prop :=
   PermanentalStarsFullStatement
 

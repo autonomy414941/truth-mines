@@ -1,4 +1,3 @@
-import TruthMines.Frontier
 import TruthMines.RieselNumberProblem.PrimeGridRieselCandidateBarriers
 
 /-!
@@ -24,7 +23,6 @@ open TruthMines.SierpinskiSelfridgeCoverings
 Every Riesel (and every Sierpiński) prime covering set `S` for any odd integer `k ≥ 1` has
 cardinality at least `6`, and this bound is sharp for Riesel's `k = 509203` via the 6-prime
 covering set `{3, 5, 7, 13, 17, 241}`. -/
-@[open_question, search_keys "Riesel number" "minimum covering set" "6 primes" "509203" "OEIS A101036"]
 def RieselMinimumCoveringCardinalityBarrier : Prop :=
   (∀ (k : ℕ) (S : Finset ℕ), 1 ≤ k → IsRieselPrimeCoveringSet k S → 6 ≤ S.card) ∧
   (∀ (k : ℕ) (S : Finset ℕ), IsPrimeCoveringSet k S → 6 ≤ S.card) ∧
@@ -43,7 +41,6 @@ Infinitely many odd squares `k = m^2` (specifically `m = oddSqRieselBaseRoot + t
 where `15` divides every root `m` and odd exponents are covered with period `720`) are Riesel
 numbers whose sequence terms `m^2 * 2^n - 1` are all coprime to `15` (never admitting `3` or `5`
 as prime factors). -/
-@[open_question, search_keys "Riesel number" "odd square" "covering set" "avoiding 3 and 5"]
 def OddSquareProgressionRieselFamily : Prop :=
   ∀ t : ℕ,
     let m := oddSqRieselBaseRoot + t * oddSqRieselRootStep
@@ -59,7 +56,6 @@ theorem oddSquareProgressionRieselFamily_proved : OddSquareProgressionRieselFami
 Any Riesel prime covering set `S` for the open PrimeGrid candidates `k ∈ {23669, 31859, 81041,
 121889, 129007}` requires astronomically many high-order primes (`P^2 ∣ multOrderTwo r` or
 `P^3 ∣ multOrderTwo r`), ruling out all small-period covering systems. -/
-@[open_question, search_keys "Riesel number" "PrimeGrid Riesel candidates" "23669" "31859" "81041" "121889" "129007"]
 def PrimeGridRieselCandidatesOrderBarrier : Prop :=
   (∀ S : Finset ℕ, IsRieselPrimeCoveringSet 23669 S →
     8051910836802838693919063 ≤
@@ -89,7 +85,6 @@ theorem primeGridRieselCandidatesOrderBarrier_proved :
 
 /-- **Riesel's Conjecture (Smallest Riesel Number)**: `509203` is the smallest Riesel number;
 every positive odd integer `k < 509203` admits at least one `n ≥ 1` with `k * 2^n - 1` prime. -/
-@[open_question, search_keys "Riesel conjecture" "509203" "smallest Riesel number" "OEIS A101036"]
 def RieselSmallestNumberConjecture : Prop :=
   ∀ k : ℕ, Odd k → k < 509203 → ¬ IsRieselNumber k
 
@@ -98,7 +93,6 @@ Clavier's `22`-digit record `3316923598096294713661` is proved to be a Brier num
 (simultaneously Sierpiński and Riesel) by `isBrierNumber_clavier`; is `3316923598096294713661`
 the smallest Brier number, i.e., does every positive odd integer `k < 3316923598096294713661`
 fail `IsBrierNumber k`? -/
-@[open_question, search_keys "Brier number" "smallest Brier number" "Clavier Brier number" "3316923598096294713661" "OEIS A076335"]
 def ClavierSmallestBrierNumberConjecture : Prop :=
   IsBrierNumber 3316923598096294713661 ∧
     ∀ k : ℕ, Odd k → k < 3316923598096294713661 → ¬ IsBrierNumber k

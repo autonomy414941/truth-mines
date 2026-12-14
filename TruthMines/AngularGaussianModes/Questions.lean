@@ -1,4 +1,3 @@
-import TruthMines.Frontier
 import TruthMines.AngularGaussianModes.SphereExtrema
 
 /-!
@@ -135,7 +134,6 @@ becomes a saddle point throughout the entire supercritical regime `ρ_max > H_d(
 valid ESAG parameters exist for all `d ≥ 2, α > 0`, with explicit supercritical counterexamples for
 all `d ≥ 3, α > 0`.
 Settled by `angularGaussianModes_classification`. -/
-@[open_question, search_keys "angular Gaussian" "ESAG" "elliptically symmetric angular Gaussian" "Paine Preston Tsagris Wood" "unimodality" "directional statistics" "spherical modes"]
 def AngularGaussianModesClassification : Prop :=
   AngularGaussianModesClassificationStatement
 

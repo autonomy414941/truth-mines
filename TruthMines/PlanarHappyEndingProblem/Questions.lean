@@ -1,4 +1,3 @@
-import TruthMines.Frontier
 import TruthMines.PlanarHappyEndingProblem.OverlappingShiftResidualBounds
 import TruthMines.PlanarHappyEndingProblem.HereditaryNonagonBound
 import TruthMines.PlanarHappyEndingProblem.HereditaryDecagonBound
@@ -62,7 +61,6 @@ namespace TruthMines.PlanarHappyEndingProblem
 every general-position set of `1278` points in `ℝ²` contains `9` points in convex position
 (improving Nassajian Mojarrad & Vlachos 2016's `1508` by `230` points and `1384` by `106`
 points). -/
-@[open_question, search_keys "Erdos-Szekeres" "Happy Ending" "ES(9) <= 1278" "OEIS A001197" "Mojarrad Vlachos 1508"]
 def NonagonErdosSzekeresUpperBound1278 : Prop :=
   ErdosSzekeresForcing 9 1278
 
@@ -74,7 +72,6 @@ theorem nonagonErdosSzekeresUpperBound1278_proved :
 every general-position set of `5144` points in `ℝ²` contains `10` points in convex position
 (improving Nassajian Mojarrad & Vlachos 2016's `5645` by `501` points and `5325` by `181`
 points). -/
-@[open_question, search_keys "Erdos-Szekeres" "Happy Ending" "ES(10) <= 5144" "OEIS A001197" "Mojarrad Vlachos 5645"]
 def DecagonErdosSzekeresUpperBound5144 : Prop :=
   ErdosSzekeresForcing 10 5144
 
@@ -86,7 +83,6 @@ theorem decagonErdosSzekeresUpperBound5144_proved :
 every general-position set of `19992` points in `ℝ²` contains `11` points in convex position
 (breaking the `20000` threshold: improving Nassajian Mojarrad & Vlachos 2016's `21309` by `1317`
 points and `20409` by `417` points). -/
-@[open_question, search_keys "Erdos-Szekeres" "Happy Ending" "ES(11) <= 19992" "OEIS A001197" "Mojarrad Vlachos 21309"]
 def HendecagonErdosSzekeresUpperBound19992 : Prop :=
   ErdosSzekeresForcing 11 19992
 
@@ -96,7 +92,6 @@ theorem hendecagonErdosSzekeresUpperBound19992_proved :
 
 /-- **Direct-Projective Nonagon Upper Bound (`ES(9) ≤ 1384`)** (retained catalog entry; sharpened
 further to `1278` by `NonagonErdosSzekeresUpperBound1278`). -/
-@[open_question, search_keys "Erdos-Szekeres" "Happy Ending" "ES(9) <= 1384" "OEIS A001197" "Mojarrad Vlachos 1508"]
 def NonagonErdosSzekeresUpperBound1384 : Prop :=
   ErdosSzekeresForcing 9 1384
 
@@ -106,7 +101,6 @@ theorem nonagonErdosSzekeresUpperBound1384_proved :
 
 /-- **Direct-Projective Decagon Upper Bound (`ES(10) ≤ 5325`)** (retained catalog entry; sharpened
 further to `5144` by `DecagonErdosSzekeresUpperBound5144`). -/
-@[open_question, search_keys "Erdos-Szekeres" "Happy Ending" "ES(10) <= 5325" "OEIS A001197" "Mojarrad Vlachos 5645"]
 def DecagonErdosSzekeresUpperBound5325 : Prop :=
   ErdosSzekeresForcing 10 5325
 
@@ -116,7 +110,6 @@ theorem decagonErdosSzekeresUpperBound5325_proved :
 
 /-- **Explicit 11-Gon Upper Bound (`ES(11) ≤ 20409`)** (retained catalog entry; sharpened further
 to `19992` by `HendecagonErdosSzekeresUpperBound19992`). -/
-@[open_question, search_keys "Erdos-Szekeres" "Happy Ending" "ES(11) <= 20409" "OEIS A001197"]
 def HendecagonErdosSzekeresUpperBound20409 : Prop :=
   ErdosSzekeresForcing 11 20409
 
@@ -128,7 +121,6 @@ theorem hendecagonErdosSzekeresUpperBound20409_proved :
 every general-position set of `78561` points in `ℝ²` contains `12` points in convex position
 (improving Nassajian Mojarrad & Vlachos 2016's `80940` by `2379` points and `80830` by `2269`
 points). -/
-@[open_question, search_keys "Erdos-Szekeres" "Happy Ending" "ES(12) <= 78561" "OEIS A001197"]
 def DodecagonErdosSzekeresUpperBound78561 : Prop :=
   ErdosSzekeresForcing 12 78561
 
@@ -140,7 +132,6 @@ theorem dodecagonErdosSzekeresUpperBound78561_proved :
 every general-position set of `303296` points in `ℝ²` contains `13` points in convex position
 (improving Nassajian Mojarrad & Vlachos 2016's `308960` by `5664` points and `308102` by `4806`
 points). -/
-@[open_question, search_keys "Erdos-Szekeres" "Happy Ending" "ES(13) <= 303296" "OEIS A001197"]
 def TridecagonErdosSzekeresUpperBound303296 : Prop :=
   ErdosSzekeresForcing 13 303296
 
@@ -159,7 +150,6 @@ theorem erdos_szekeres_14_le_1172186 : ErdosSzekeresForcing 14 1172186 := by
       ((2 * 14 - 10).choose (14 - 3) + (14 - 7)) / (14 - 6) = 1172186 := by decide
   rwa [hVal] at h
 
-@[open_question, search_keys "Erdos-Szekeres" "Happy Ending" "ES(14) <= 1172186" "OEIS A001197"]
 def TetradecagonErdosSzekeresUpperBound1172186 : Prop :=
   ErdosSzekeresForcing 14 1172186
 
@@ -169,7 +159,6 @@ theorem tetradecagonErdosSzekeresUpperBound1172186_proved :
 
 /-- **Explicit 14-Gon Upper Bound (`ES(14) ≤ 1174542`)** (retained catalog entry; sharpened further
 to `1172186` by `TetradecagonErdosSzekeresUpperBound1172186`). -/
-@[open_question, search_keys "Erdos-Szekeres" "Happy Ending" "ES(14) <= 1174542" "OEIS A001197"]
 def TetradecagonErdosSzekeresUpperBound1174542 : Prop :=
   ErdosSzekeresForcing 14 1174542
 
@@ -181,7 +170,6 @@ theorem tetradecagonErdosSzekeresUpperBound1174542_proved :
 every general-position set of `4511665` points in `ℝ²` contains `15` points in convex position
 (improving Nassajian Mojarrad & Vlachos 2016's `4553656` by `41991` points and `4525662` by
 `13997` points). -/
-@[open_question, search_keys "Erdos-Szekeres" "Happy Ending" "ES(15) <= 4511665" "OEIS A001197"]
 def PentadecagonErdosSzekeresUpperBound4511665 : Prop :=
   ErdosSzekeresForcing 15 4511665
 
@@ -193,7 +181,6 @@ theorem pentadecagonErdosSzekeresUpperBound4511665_proved :
 every general-position set of `17412932` points in `ℝ²` contains `16` points in convex position
 (improving Nassajian Mojarrad & Vlachos 2016's `17562158` by `149226` points and `17462674` by
 `49742` points). -/
-@[open_question, search_keys "Erdos-Szekeres" "Happy Ending" "ES(16) <= 17412932" "OEIS A001197"]
 def HexadecagonErdosSzekeresUpperBound17412932 : Prop :=
   ErdosSzekeresForcing 16 17412932
 
@@ -208,7 +195,6 @@ contains `n` points in convex position, strictly improving
 `OverlappingShiftGeneralErdosSzekeresUpperBound` for every integer `n ≥ 9` by simultaneously
 compressing `C_n` via shifted L-walk hereditary convex cycles and `D_n` via overlapping `4`-cap
 shift blocks. -/
-@[open_question, search_keys "Erdos-Szekeres upper bound" "shifted L-walk hereditary cycles" "Mojarrad Vlachos 2016" "OEIS A001197"]
 def ShiftedLWalkGeneralErdosSzekeresUpperBound : Prop :=
   ∀ n : ℕ, 9 ≤ n →
     ErdosSzekeresForcing n
@@ -222,7 +208,6 @@ theorem shiftedLWalkGeneralErdosSzekeresUpperBound_proved :
 
 /-- **Overlapping Shift-Block General Erdős–Szekeres Upper Bound (`n ≥ 8`)** (retained catalog
 entry; sharpened for all `n ≥ 9` by `ShiftedLWalkGeneralErdosSzekeresUpperBound`). -/
-@[open_question, search_keys "Erdos-Szekeres upper bound" "overlapping shift blocks" "Mojarrad Vlachos 2016" "OEIS A001197"]
 def OverlappingShiftGeneralErdosSzekeresUpperBound : Prop :=
   ∀ n : ℕ, 8 ≤ n →
     ErdosSzekeresForcing n
@@ -235,7 +220,6 @@ theorem overlappingShiftGeneralErdosSzekeresUpperBound_proved :
 
 /-- **Explicit Nonagon Upper Bound (`ES(9) ≤ 1443`)** (retained catalog entry; sharpened further to
 `1278` by `NonagonErdosSzekeresUpperBound1278`). -/
-@[open_question, search_keys "Erdos-Szekeres" "Happy Ending" "ES(9)" "OEIS A001197" "Mojarrad Vlachos 1508"]
 def NonagonErdosSzekeresUpperBound1443 : Prop :=
   ErdosSzekeresForcing 9 1443
 
@@ -245,7 +229,6 @@ theorem nonagonErdosSzekeresUpperBound1443_proved :
 
 /-- **2D Antitone Block-Compressed General Erdős–Szekeres Upper Bound (`n ≥ 7`)** (retained catalog
 entry; sharpened for all `n ≥ 9` by `ShiftedLWalkGeneralErdosSzekeresUpperBound`). -/
-@[open_question, search_keys "Erdos-Szekeres upper bound" "Mojarrad Vlachos 2016" "Happy Ending Problem" "OEIS A001197"]
 def BlockCompressed2DGeneralErdosSzekeresUpperBound : Prop :=
   ∀ n : ℕ, 7 ≤ n →
     ErdosSzekeresForcing n
@@ -260,14 +243,12 @@ theorem blockCompressed2DGeneralErdosSzekeresUpperBound_proved :
 
 /-- **Planar Happy Ending Heptagon Conjecture (`ES(7) = 33`)**:
 every general-position set of `33` points in `ℝ²` contains `7` points in convex position. -/
-@[open_question, search_keys "Erdos-Szekeres" "Happy Ending" "ES(7)" "33" "convex heptagon" "planar"]
 def PlanarHappyEndingHeptagonConjecture : Prop :=
   ErdosSzekeresForcing 7 33
 
 /-- **Full Erdős–Szekeres Convex Polygon Conjecture (`ES(k) = 2^(k - 2) + 1`)**:
 for every `k ≥ 3`, every general-position set of `2^(k - 2) + 1` points in `ℝ²` contains
 `k` points in convex position. -/
-@[open_question, search_keys "Erdos-Szekeres" "Happy Ending" "2^(k-2)+1" "convex polygon" "planar"]
 def ErdosSzekeresConvexPolygonConjecture : Prop :=
   ∀ k : ℕ, 3 ≤ k → ErdosSzekeresForcing k (2 ^ (k - 2) + 1)
 

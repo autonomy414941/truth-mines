@@ -1,4 +1,3 @@
-import TruthMines.Frontier
 import TruthMines.DoubleBroomWeakSaturation.Main
 
 /-!
@@ -30,7 +29,6 @@ namespace TruthMines.DoubleBroomWeakSaturation
 weakly saturated double broom `B(leftLeaves, rightLeaves, spineLen)` with
 `leftLeaves, rightLeaves, spineLen ≥ 1` is isomorphic to an odd-backbone double broom
 `B(leftOther, rightOther, 2 * halfOther + 1)` with `leftOther, rightOther ≥ 1`. -/
-@[open_question, search_keys "2609.01851" "Vasquez" "double broom" "minimum weakly saturated" "bootstrap percolation"]
 def VasquezDoubleBroomConjecture : Prop :=
   vasquezDoubleBroomConjecture
 
@@ -41,7 +39,6 @@ theorem vasquezDoubleBroomConjecture_disproved : ¬ VasquezDoubleBroomConjecture
 /-- Complete classification of minimum weakly saturated double brooms
 `B(leftLeaves, rightLeaves, spineLen)` for `leftLeaves, rightLeaves, spineLen ≥ 1`, together with
 total minimum weak saturation of the even-backbone single-leaf family. -/
-@[open_question, search_keys "2609.01851" "Vasquez" "double broom" "minimum weakly saturated" "bootstrap percolation"]
 def DoubleBroomMinimumWeakSaturationClassification : Prop :=
   (∀ leftLeaves rightLeaves spineLen : ℕ,
     1 ≤ leftLeaves → 1 ≤ rightLeaves → 1 ≤ spineLen →

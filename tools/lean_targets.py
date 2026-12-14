@@ -21,7 +21,7 @@ The tool also walks the upstream imports of every selected file. It collects
 the Mathlib cache modules to fetch, and it reports local imports that resolve
 to no file, including imports of deleted or renamed modules. When the diff
 changes the Lean configuration but no Lean file, it selects
-`TruthMines/Frontier.lean` alone as a smoke target.
+`TruthMines/Core/ModPow.lean` alone as a smoke target.
 
 Usage, from the repository root:
 
@@ -51,7 +51,7 @@ if str(TOOLS_DIR) not in sys.path:
 from check_submission import _extract_lean_header_imports_from_lines  # noqa: E402
 
 LOCAL_ROOT = "TruthMines"
-FRONTIER_FILE = "TruthMines/Frontier.lean"
+SMOKE_FILE = "TruthMines/Core/ModPow.lean"
 SMOKE_CACHE_IMPORT = "Mathlib.Init"
 SIX_VS_SEVEN_ROOT = "SixVsSeven"
 DOWNSTREAM_PREFIX = "downstream "
@@ -168,7 +168,7 @@ def upstream_imports(root: Path, rel_paths: Iterable[str], deleted_modules: Iter
 def build_groups(rel_paths: Iterable[str], prefix: str = "") -> list[tuple[str, list[str]]]:
     """Group `TruthMines` files into sequential `lake build` batches, one per top-level package.
 
-    `TruthMines/Frontier.lean` comes first and files directly under `TruthMines/`
+    Top-level packages are ordered lexicographically and files directly under `TruthMines/`
     come last. Building one package at a time avoids concurrent memory spikes
     across unrelated heavy kernel-reduction packages.
     """
@@ -177,10 +177,9 @@ def build_groups(rel_paths: Iterable[str], prefix: str = "") -> list[tuple[str, 
         if (module := module_name(rel_path)) is None:
             continue
         parts = PurePosixPath(rel_path).parts
-        groups["" if rel_path == FRONTIER_FILE else ("/" if len(parts) == 2 else parts[1])].append(module)
-    ordered = [("TruthMines.Frontier", groups.pop(""))] if "" in groups else []
+        groups["/" if len(parts) == 2 else parts[1]].append(module)
     root_modules = groups.pop("/", [])
-    ordered += [(f"TruthMines/{package}", groups[package]) for package in sorted(groups)]
+    ordered = [(f"TruthMines/{package}", groups[package]) for package in sorted(groups)]
     if root_modules:
         ordered.append(("TruthMines (root)", root_modules))
     return [(prefix + label, modules) for label, modules in ordered]
@@ -232,10 +231,10 @@ def select_targets(
     """
     changed = sorted({p for p in changed_paths if is_verifiable_lean(p) and (root / p).is_file()})
     deleted_modules = sorted({m for p in deleted_paths if (m := module_name(p)) is not None})
-    smoke_only = not changed and lean_config_changed and (root / FRONTIER_FILE).is_file()
+    smoke_only = not changed and lean_config_changed and (root / SMOKE_FILE).is_file()
     downstream: list[str] = []
     if smoke_only:
-        changed = [FRONTIER_FILE]
+        changed = [SMOKE_FILE]
     else:
         changed_modules = {m for p in changed if (m := module_name(p)) is not None}
         seeds = changed_modules | set(deleted_modules)

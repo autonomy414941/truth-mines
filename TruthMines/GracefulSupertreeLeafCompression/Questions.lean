@@ -1,4 +1,3 @@
-import TruthMines.Frontier
 import TruthMines.GracefulSupertreeLeafCompression.PrescribedLabelLobsterCounterexample
 
 /-!
@@ -24,7 +23,6 @@ For every finite tree `T` on `m + 1` vertices, `T` embeds into a graceful supert
 and only if `T` itself admits a graceful labeling; moreover, every graceful supertree of size `M`
 restricts to a range-relaxed graceful labeling of span `M`, and every range-relaxed graceful
 labeling of span `M` satisfies `|E(T)| ≤ M` (`m ≤ grac(T) ≤ s(T)`). -/
-@[open_question, search_keys "graceful-tree-conjecture" "2611.01340" "graceful supertree equivalence"]
 def GracefulSupertreeConjectureEquivalence : Prop :=
   (∀ (V : Type) [Fintype V] [DecidableEq V] (T : SimpleGraph V) [DecidableRel T.Adj] (m : ℕ),
     T.IsTree → Fintype.card V = m + 1 →
@@ -53,7 +51,6 @@ leaves out of every intermediate level `1 ≤ i < h` produces a span
 4. `M(S) = 2m + 2 - L - h ≤ (3m - h) / 2` across all diameter-endpoint lobster level systems, and
 5. strict acyclic host-window bounds `levelPos i + t_i ≤ rawHost < M(S) + 1 - levelPos(i + 1)` for
    every auxiliary index `(i, j)` (`1 ≤ i < h`, `jf(i) < j < t_i`). -/
-@[open_question, search_keys "2611.01340" "graceful supertrees" "leading leaf compression"]
 def LeadingLeafCompressedSpanAndAcyclicHostBounds : Prop :=
   ∀ (h : ℕ) (S : HeightOrderedLevelSystem h),
     (S.edgeCount ≤ S.compressedSpan ∧ S.compressedSpan ≤ S.okechukwuSpan) ∧
@@ -85,7 +82,6 @@ Gracefulness**:
    intermediate BFS level has a leading leaf).
 2. Every finite caterpillar `T` on `m + 1` vertices collapses to `s(T) = m` and admits a graceful
    labeling `f : V → Fin (m + 1)` (Rosa 1967). -/
-@[open_question, search_keys "2611.01340" "graceful supertree completion" "Rosa caterpillar graceful"]
 def HeightOrderedLeadingLeafGracefulSupertreeTheorem : Prop :=
   (∀ (V : Type) [Fintype V] [DecidableEq V] (T : SimpleGraph V) (r : V) (m : ℕ)
       (hT : T.IsTree) (hm : 1 ≤ m) (hcard : Fintype.card V = m + 1),
@@ -115,7 +111,6 @@ Every finite lobster `T` with `m ≥ 1` edges and diameter `D` embeds as a subtr
 with at most `(3 * m - D) / 2` edges when the construction is allowed to choose the vertex labels
 (`HasGracefulSupertreeOfSize`), matching the range-relaxed span bound of Barrientos and Krop
 (*Graphs Combin.* 33, 2017, Theorem 2.4). -/
-@[open_question, search_keys "2611.01340" "graceful supertree lobster" "Barrientos Krop 3m-D"]
 def LobsterGracefulSupertreeThreeHalvesBound : Prop :=
   ∀ (V : Type) [Fintype V] [DecidableEq V] (T : SimpleGraph V) [DecidableRel T.Adj] (m D : ℕ),
     IsLobsterGraph T → 1 ≤ m → Fintype.card V = m + 1 → IsGraphDiameter T D →
@@ -135,7 +130,6 @@ left-layered representation `L : LeftLayeredRepresentation T D` whose Theorem 2.
 graceful supertree completion of size `m + L.totalExcess` whose host labeling agrees with
 `L.bkLabel` on every original vertex of `T`? (Refuted on the subdivided three-leaf star `S(K_{1,3})`,
 where `m = 6`, `D = 4`, and `m + L.totalExcess = (3m - D) / 2 = 7`.) -/
-@[open_question, search_keys "2611.01340" "1402.0196" "range-relaxed lobster labelings admit completion to graceful supertrees"]
 def OkechukwuPrescribedLobsterSupertreeCompletionQuestion : Prop :=
   ∀ (V : Type) [Fintype V] [DecidableEq V] (T : SimpleGraph V) [DecidableRel T.Adj]
       (m D : ℕ) (L : LeftLayeredRepresentation T D),
@@ -166,7 +160,6 @@ theorem okechukwuPrescribedLobsterSupertreeCompletionQuestion_refuted :
 
 /-- **Ringel–Kotzig Graceful Tree Conjecture** (Ringel 1963; Rosa 1967):
 Every finite tree `T` on `m + 1` vertices admits a graceful labeling `f : V → Fin (m + 1)`. -/
-@[open_question, search_keys "graceful-tree-conjecture" "Ringel-Kotzig graceful tree conjecture"]
 def RingelKotzigGracefulTreeConjecture : Prop :=
   ∀ (V : Type) [Fintype V] [DecidableEq V] (T : SimpleGraph V) [DecidableRel T.Adj] (m : ℕ),
     T.IsTree → Fintype.card V = m + 1 →
@@ -176,7 +169,6 @@ def RingelKotzigGracefulTreeConjecture : Prop :=
 (Van Bussel 2002; Okechukwu `arXiv:2611.01340v1`, Section 5, eq. (16)):
 Do there exist integer constants `p < 2 * q` (`1 ≤ q`) and `K : ℕ` such that every finite tree `T`
 with `m ≥ 1` edges embeds into a graceful supertree with at most `(p * m) / q + K` edges? -/
-@[open_question, search_keys "2611.01340" "van Bussel relaxed graceful" "sub-2m graceful supertree"]
 def UniformSubDoubleGracefulSupertreeQuestion : Prop :=
   ∃ p q K : ℕ, 1 ≤ q ∧ p < 2 * q ∧
     ∀ (V : Type) [Fintype V] [DecidableEq V] (T : SimpleGraph V) [DecidableRel T.Adj] (m : ℕ),

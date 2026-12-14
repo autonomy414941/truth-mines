@@ -1,5 +1,4 @@
 import Mathlib.Algebra.CharP.Defs
-import TruthMines.Frontier
 import TruthMines.RotasBasisConjecture.CommonFlagPavingGluing
 
 /-!
@@ -49,7 +48,6 @@ open Matroid
 /-- **All-Length Circulant Rank-3 Rectangular Rota Decomposition**:
 every abstract matroid `M` and every cyclic length `m = n + 1` admit a circulant `3`-band Rota
 decomposition `HasCirculantBandDecomposition M 3 n`. -/
-@[open_question, search_keys "Rota's basis conjecture" "rectangular Rota conjecture" "Ponomarenko 2004" "circulant 3-band matroid"]
 def AllLengthCirculantRank3RotaDecomposition : Prop :=
   ∀ (M : Matroid ℕ) (n : ℕ), HasCirculantBandDecomposition M 3 n
 
@@ -61,7 +59,6 @@ theorem allLengthCirculantRank3RotaDecomposition_proved :
 for every abstract matroid `M`, every contiguous block decomposition `D` into increments
 `1 ≤ r_s ≤ 3`, and every `n + 1` bases of `M` adapted to a common `k`-step flag, `B` admits a full
 `(n + 1) × (n + 1)` Rota transversal basis decomposition in `M`. -/
-@[open_question, search_keys "Rota's basis conjecture" "common flag matroid" "Ercan 2026 Theorem 28" "arXiv:2612.11136"]
 def OfflineCommonFlagRankIncrementLe3Rota : Prop :=
   ∀ (M : Matroid ℕ) {k n : ℕ} {r : Fin k → ℕ} (D : ContiguousBlockDecomp k r n),
     (∀ s : Fin k, 1 ≤ r s ∧ r s ≤ 3) →
@@ -90,7 +87,6 @@ for every rank `r ≥ 3`, every cyclic length `m = n + 1`, every `n + 1` pairwis
 paving matroids `M : Fin (n + 1) → Matroid ℕ` containing all rows in their ground sets with
 `(M i).IsBase (Set.range (A i))`, there exist row permutations `π : Fin (n + 1) → Equiv.Perm (Fin r)`
 making every circulant `r`-window an injective base of `M j`. -/
-@[open_question, search_keys "Rota's basis conjecture" "paving matroid" "Geelen Humphries 2006" "circulant rectangular Rota"]
 def AllLengthMultiPavingCirculantBandRota : Prop :=
   ∀ {r : ℕ}, 3 ≤ r → ∀ (n : ℕ) (A : Fin (n + 1) → Fin r → ℕ) (M : Fin (n + 1) → Matroid ℕ),
     (∀ i : Fin (n + 1), Function.Injective (A i) ∧ (M i).IsBase (Set.range (A i))) →
@@ -114,7 +110,6 @@ increments `1 ≤ r_s`, and every `n + 1` bases `B` of `M` adapted to a common `
 that each step `s` either has `r_s ≤ 3` or has a paving minor quotient
 `IsPaving ((M ↾ F_{s+1}) ／ F_s)` with pairwise disjoint step-`s` row slices, `B` admits a full
 `(n + 1) × (n + 1)` Rota transversal basis decomposition in `M`. -/
-@[open_question, search_keys "Rota's basis conjecture" "common flag paving matroid" "unbounded rank increment Rota" "Geelen Humphries common flag"]
 def OfflineCommonFlagPavingOrLe3Rota : Prop :=
   ∀ (M : Matroid ℕ) {k n : ℕ} {r : Fin k → ℕ} (D : ContiguousBlockDecomp k r n),
     (∀ s : Fin k, 1 ≤ r s) →
@@ -147,7 +142,6 @@ theorem offlineCommonFlagPavingOrLe3Rota_proved :
 
 /-- **General Matroid Rota's Basis Conjecture for Rank `n ≥ 4`**:
 Does every matroid `M` and every rank `n ≥ 4` satisfy `MatroidRotasBasisProp M n`? -/
-@[open_question, search_keys "Rota's basis conjecture" "Huang Rota 1994" "disjoint bases matroid" "MatroidRotasBasisProp"]
 def GeneralMatroidRotasBasisConjecture : Prop :=
   ∀ (n : ℕ), 4 ≤ n → ∀ (M : Matroid ℕ), MatroidRotasBasisProp M n
 
@@ -155,7 +149,6 @@ def GeneralMatroidRotasBasisConjecture : Prop :=
 Since Eren Ercan (`arXiv:2612.11136`, 2026) proved Linear Rota's Basis Conjecture in prime dimension
 `p` over every field of characteristic `p` (settling `ringChar F = 5` at dimension `5`), does
 `LinearRotasBasisProp F 5` hold over **every** field `F` with `ringChar F ≠ 5`? -/
-@[open_question, search_keys "Rota's basis conjecture rank 5" "LinearRotasBasisProp" "Alon Tarsi rank 5" "Glynn 2010 Rota"]
 def Rank5LinearRotasBasisConjecture : Prop :=
   ∀ (F : Type) [Field F], ringChar F ≠ 5 → LinearRotasBasisProp F 5
 
@@ -165,7 +158,6 @@ hold for every rank-4 matroid `Q` and every `n : ℕ`? Note that `paving_disjoin
 settles the pairwise-disjoint-row paving case across all ranks `r ≥ 4`, whereas
 `HasCirculantBandDecomposition Q 4 n` permits overlapping rows and therefore remains open even when
 `Q` is paving with non-disjoint rows. -/
-@[open_question, search_keys "Rota's basis conjecture common flag" "circulant rectangular Rota" "rank 4 rectangular Rota"]
 def CirculantRank4BandConjecture : Prop :=
   ∀ (Q : Matroid ℕ) (n : ℕ), HasCirculantBandDecomposition Q 4 n
 

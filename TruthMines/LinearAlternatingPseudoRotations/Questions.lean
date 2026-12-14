@@ -1,4 +1,3 @@
-import TruthMines.Frontier
 import TruthMines.LinearAlternatingPseudoRotations.Main
 
 /-! # How many non-alternating labels a pseudo-rotation with `q` alternating labels needs -/
@@ -8,7 +7,6 @@ namespace TruthMines.LinearAlternatingPseudoRotations
 /-- Çineli–Ginzburg–Gürel, Remark 6.4 (`arXiv:2611.17542v1`): how small can `|X|` be for a
 normalized ultra-formal pseudo-rotation with `|Y| = q`? Their construction uses
 `|X| = 2((q + 1)^q - 1)`. This proposition asks whether a linear number suffices. -/
-@[open_question, search_keys "ultra-formal pseudo-rotation" "Hofer–Zehnder conjecture for Reeb flows" "alternating orbits"]
 def LinearlyManyNonAlternatingLabelsSuffice : Prop :=
   ∃ C : ℕ, ∀ q : ℕ, ∃ X Y : Finset ℝ,
     IsUltraFormalPseudoRotation X Y ∧ IsNormalized X Y ∧ Y.card = q ∧ X.card ≤ C * (q + 1)

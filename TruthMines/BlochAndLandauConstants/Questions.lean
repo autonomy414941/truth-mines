@@ -1,5 +1,4 @@
 import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
-import TruthMines.Frontier
 import TruthMines.BlochAndLandauConstants.MainTheorem
 
 /-!
@@ -43,7 +42,6 @@ namespace TruthMines.BlochAndLandauConstants
 
 /-- **Chen–Gauthier Bloch Constant Lower Bound (`FormalConjectures/Wikipedia/Bloch.lean`)**:
 $\mathcal{B} \ge \frac{\sqrt{3}}{4} + 2 \times 10^{-4}$. -/
-@[open_question, search_keys "Bloch.blochConstant_lower_bound" "Bloch's constant" "Chen Gauthier 1996" "sqrt 3 / 4 + 2 * 10 ^ (-4)"]
 def BlochConstantChenGauthierBound : Prop :=
   Real.sqrt 3 / 4 + 2 * (10 : ℝ) ^ (-4 : ℤ) ≤ blochConstant
 
@@ -54,7 +52,6 @@ theorem blochConstantChenGauthierBound_proved : BlochConstantChenGauthierBound :
 /-- **Improved Radical Bloch Constant Lower Bound (`√3 / 4 + 77 / 5000`)**:
 $\mathcal{B} \ge \frac{\sqrt{3}}{4} + \frac{77}{5000} = \frac{\sqrt{3}}{4} + 0.0154$, strictly
 exceeding Wikström's 2026 bound $\frac{\sqrt{3}}{4} + 0.0153$. -/
-@[open_question, search_keys "Bloch's constant lower bound" "blochConstant" "sqrt(3)/4 + 0.0154" "Wikstrom 2026" "arXiv:2608.17660"]
 def BlochConstantImprovedRadicalBound : Prop :=
   Real.sqrt 3 / 4 + (77 : ℝ) / 5000 ≤ blochConstant
 
@@ -64,7 +61,6 @@ theorem blochConstantImprovedRadicalBound_proved : BlochConstantImprovedRadicalB
 
 /-- **Certified Rational Bloch Constant Lower Bound (`44841271 / 100000000`)**:
 $\mathcal{B} \ge \frac{44841271}{100000000} = 0.44841271$. -/
-@[open_question, search_keys "Bloch's constant" "blochConstant" "44841271/100000000" "0.44841271"]
 def BlochConstantCertifiedRationalBound : Prop :=
   (44841271 : ℝ) / 100000000 ≤ blochConstant
 
@@ -76,14 +72,12 @@ theorem blochConstantCertifiedRationalBound_proved : BlochConstantCertifiedRatio
 
 /-- **Nine-Twentieths Lower Bound Question for Bloch's Constant**:
 Does Bloch's constant satisfy $\mathcal{B} \ge \frac{9}{20} = 0.45$? -/
-@[open_question, search_keys "Bloch's constant" "blochConstant" "0.45" "9/20"]
 def BlochConstantNineTwentiethsBound : Prop :=
   (9 : ℝ) / 20 ≤ blochConstant
 
 /-- **Rademacher's Hexagonal Lattice Conjecture for Landau's Constant (1943)**:
 Does Landau's constant equal Rademacher's universal-covering constant
 $\mathcal{L}_R = \frac{\Gamma(1/3)\Gamma(5/6)}{\Gamma(1/6)} \approx 0.5432589653$? -/
-@[open_question, search_keys "Landau's constant" "Rademacher conjecture" "Bloch.landauConstant_exact_value" "Gamma(1/3)" "0.543258965"]
 def LandauRademacherConjecture : Prop :=
   landauConstant = Real.Gamma ((1 : ℝ) / 3) * Real.Gamma ((5 : ℝ) / 6) / Real.Gamma ((1 : ℝ) / 6)
 

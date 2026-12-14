@@ -1,5 +1,4 @@
 import Mathlib.AlgebraicGeometry.EllipticCurve.LFunction
-import TruthMines.Frontier
 import TruthMines.BsdCorankPairSelmerObstructions.UnconditionalCorankPairShaAndClassRank
 
 /-!
@@ -30,7 +29,6 @@ does `n` being a congruent number (`IsCongruentNumber n`) imply
 for every nonzero squarefree `n` externally as a quotient of the finite `2`-Selmer group
 `Sel₂(E_n/ℚ)` by Silverman, *The Arithmetic of Elliptic Curves*, GTM 106, Ch. X, Theorem 4.2, and
 Heath-Brown, *Invent. Math.* 111 (1993), Lemma 1.) -/
-@[open_question, search_keys "Das De Mondal" "2604.23482" "Theorem 1.2" "2-class group" "congruent number"]
 def dasDeMondalTheorem1_2ClassCongruence : Prop :=
   ∀ (t : ℕ) (primes : Fin t → ℕ) (hp : ∀ i : Fin t, (primes i).Prime) (q : ℕ) (hq : q.Prime),
     Even t →
@@ -56,26 +54,22 @@ theorem dasDeMondalTheorem1_2ClassCongruence_false :
 
 /-- **Unconditional Rank `0` Conjecture for `E_{25715}`**:
 Is every rational point on `congruentCurve 25715` killed by doubling? -/
-@[open_question, search_keys "congruent number 25715" "Birch Swinnerton-Dyer" "Tate-Shafarevich"]
 def congruentCurve25715RankZero : Prop :=
   ∀ pt : (congruentCurve 25715).toAffine.Point, IsTwoTorsionPoint pt
 
 /-- **Analytic BSD Non-Vanishing Conjecture for `E_{25715}`**:
 Does the L-series of `congruentCurve 25715` have nonzero value at one? -/
-@[open_question, search_keys "WeierstrassCurve.LSeries" "25715" "Birch and Swinnerton-Dyer conjecture"]
 def congruentCurve25715LSeriesNonzero : Prop :=
   (congruentCurve 25715).LSeries 1 ≠ 0
 
 /-- **Unconditional Rank `0` Conjecture for `E_{414859355}`**:
 Is every rational point on `congruentCurve 414859355` killed by doubling? -/
-@[open_question, search_keys "414859355" "2-class group" "8-rank" "congruent number" "Tate-Shafarevich"]
 def congruentCurve414859355RankZero : Prop :=
   ∀ pt : (congruentCurve 414859355).toAffine.Point, IsTwoTorsionPoint pt
 
 /-- **BSD Order-of-Vanishing Equivalence for `congruentCurve n`**:
 For each positive integer n, does the L-series vanish at one exactly when there is
 a rational point outside the two-torsion subgroup? -/
-@[open_question, search_keys "Birch and Swinnerton-Dyer conjecture" "congruent number"]
 def congruentCurveBsdRankZeroEquiv : Prop :=
   ∀ n : ℤ, 0 < n →
     ((congruentCurve n).LSeries 1 = 0 ↔

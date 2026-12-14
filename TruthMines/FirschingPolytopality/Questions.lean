@@ -1,4 +1,3 @@
-import TruthMines.Frontier
 import TruthMines.FirschingPolytopality.Realization
 
 /-!
@@ -123,7 +122,6 @@ the remaining 556,143 cases, this settles the number of combinatorial types of n
 4-polytopes on 12 vertices as 556,062; inscribability (second half of Question 4), `T2775`
 (Question 5), and the thirteen 10-vertex spheres (Question 2) are separate and not formalized here.
 Settled by `firsching_f374225_polytopality`. -/
-@[open_question, search_keys "Firsching" "F374225" "neighborly 4-polytope" "simplicial 3-sphere" "polytopality" "realizability" "convex hull" "supporting hyperplane"]
 def FirschingF374225Polytopality : Prop :=
   FirschingF374225PolytopalityStatement
 

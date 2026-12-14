@@ -1,4 +1,3 @@
-import TruthMines.Frontier
 import TruthMines.TetrahedronCircuitExponent.Main
 
 /-!
@@ -45,7 +44,6 @@ namespace TruthMines.TetrahedronCircuitExponent
 Over every field `K` and uniformly for every integer `n ≥ 2`, the unit-weight tetrahedron graph
 tensor `tetrahedronTensor K n` satisfies
 `tetrahedronCircuitExponent K n ≤ 3 / 2 - √2 + (3 / 2) * √(1 + 4 * √2) ≈ 3.9559184846`. -/
-@[open_question, search_keys "tetrahedron graph tensor" "K_4" "arithmetic circuit exponent" "Wang Cao Li Gao 2611.37796" "Huanyi Zhou 2611.38525"]
 def TetrahedronCircuitExponentBound : Prop :=
   ∀ (K : Type) [Field K] {n : ℕ}, 2 ≤ n →
     tetrahedronCircuitExponent K n ≤
@@ -60,7 +58,6 @@ Over every field `K`, for every 4-element leg set `S` (`Fintype.card S = 4`), fi
 `A : S → Type` with `∀ i, Fintype.card (A i) ≤ n` (`n ≥ 2`), and every fourth-order tensor
 `T : (∀ i : S, A i) → K`,
 `Real.logb n (asymptoticCircuitSize T) ≤ 3 / 4 - √2 / 2 + (3 / 4) * √(1 + 4 * √2) ≈ 1.9779592423`. -/
-@[open_question, search_keys "fourth-order tensor" "universal circuit exponent" "gamma_4" "Huanyi Zhou 2611.38525" "Brand Curticapean Kaski 2602.11975"]
 def FourthOrderUniversalCircuitExponentBound : Prop :=
   ∀ (K : Type) [Field K] (S : Type) [Fintype S], Fintype.card S = 4 →
     ∀ (A : S → Type) [∀ i, Fintype (A i)] {n : ℕ}, 2 ≤ n →
@@ -81,7 +78,6 @@ Wang, Cao, Li, and Gao (`arXiv:2611.37796v1`, Proposition 38; cf. Zhou `arXiv:26
 eq. (39)) proved the unconditional lower bound `27 / 8 ≤ Γ^C_K(K₄)` over every field `K`.
 Does the matching upper bound `tetrahedronCircuitExponent K n ≤ 27 / 8` hold for every integer
 `n ≥ 2` over every field `K`? -/
-@[open_question, search_keys "tetrahedron graph tensor" "K_4" "circuit exponent 27/8" "Wang Cao Li Gao Proposition 38" "Huanyi Zhou 2611.38525"]
 def TetrahedronCircuitExponentTwentySevenEighths : Prop :=
   ∀ (K : Type) [Field K] {n : ℕ}, 2 ≤ n →
     tetrahedronCircuitExponent K n ≤ 27 / 8
@@ -92,7 +88,6 @@ base-`n` asymptotic division-free arithmetic circuit exponent at most `3 / 2`? (
 solely by reducing `T^{⊗ 4 M}` to `GT_{(n^2)^M}(K₄)` is limited to half of the `K₄` lower bound
 `27 / 8`, namely `27 / 16 = 1.6875`, so reaching `3 / 2` would require bypassing the `K₄`
 graph-tensor reduction.) -/
-@[open_question, search_keys "fourth-order tensor" "universal circuit exponent" "gamma_4" "3/2 upper bound" "Huanyi Zhou 2611.38525"]
 def FourthOrderCircuitExponentThreeHalves : Prop :=
   ∀ (K : Type) [Field K] (S : Type) [Fintype S], Fintype.card S = 4 →
     ∀ (A : S → Type) [∀ i, Fintype (A i)] {n : ℕ}, 2 ≤ n →

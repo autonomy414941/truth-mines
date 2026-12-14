@@ -1,4 +1,3 @@
-import TruthMines.Frontier
 import TruthMines.RadoBoundedness.MainBound
 import TruthMines.RadoBoundedness.FourColours.Main
 import TruthMines.RadoBoundedness.Lower14.Bound
@@ -26,7 +25,6 @@ namespace TruthMines.RadoBoundedness
 Every homogeneous 3-variable linear equation `a₀ x₀ + a₁ x₁ + a₂ x₂ = 0` whose coefficients fail
 Rado's condition admits a 16-colouring of `ℕ` without monochromatic positive solutions
 (`minColours a ≤ 16`), improving the 2006 bound `24` of Fox and Kleitman. -/
-@[open_question, search_keys "Green 21" "Fox Kleitman" "Rado boundedness conjecture"]
 def RadoThreeVariableBound16 : Prop :=
   ∀ a : Fin 3 → ℤ, ¬ RadoCondition a → minColours a ≤ 16
 
@@ -36,7 +34,6 @@ theorem radoThreeVariableBound16_proved : RadoThreeVariableBound16 :=
 /-- **Fifteen-Colour Upper Bound for Three-Variable Rado Boundedness**:
 Every homogeneous 3-variable linear equation `a₀ x₀ + a₁ x₁ + a₂ x₂ = 0` whose coefficients fail
 Rado's condition satisfies `minColours a ≤ 15`. -/
-@[open_question, search_keys "Fox Kleitman" "Rado boundedness conjecture" "three variables"]
 def RadoThreeVariableBound15 : Prop :=
   ∀ a : Fin 3 → ℤ, ¬ RadoCondition a → minColours a ≤ 15
 
@@ -47,7 +44,6 @@ theorem radoThreeVariableBound15_proved : RadoThreeVariableBound15 :=
 Every homogeneous 3-variable linear equation `a₀ x₀ + a₁ x₁ + a₂ x₂ = 0` whose coefficients fail
 Rado's condition admits a 12-colouring of `ℕ` without monochromatic positive solutions
 (`minColours a ≤ 12`), halving the 2006 bound `24` of Fox and Kleitman. -/
-@[open_question, search_keys "Green 21" "Fox Kleitman" "Rado boundedness conjecture"]
 def RadoThreeVariableBound12 : Prop :=
   ∀ a : Fin 3 → ℤ, ¬ RadoCondition a → minColours a ≤ 12
 
@@ -59,7 +55,6 @@ Every homogeneous 3-variable linear equation whose coefficients are non-zero int
 value at most 8 and fail Rado's condition admits a 4-colouring of `ℕ` without monochromatic
 positive solutions (`minColours a ≤ 4`). So a 4-regular non-Rado equation in three variables, if
 one exists, has a coefficient of absolute value at least 9. -/
-@[open_question, search_keys "Green 21" "Fox Kleitman" "Chang De Loera Wesley" "4-regular"]
 def RadoThreeVariableFourColoursCoeffEight : Prop :=
   ∀ a : Fin 3 → ℤ, (∀ i, a i ≠ 0 ∧ |a i| ≤ 8) → ¬ RadoCondition a → minColours a ≤ 4
 
@@ -72,7 +67,6 @@ Problem 21):
 The signed triple `![1, 14, -2]` has no nonempty zero-sum subset, and every four-colouring
 of the positive integers has a monochromatic solution to `x + 14y = 2z`. The finite
 refutation and the transfer to positive solutions are both checked by Lean's kernel. -/
-@[open_question, search_keys "fox_kleitman_sharp" "Green 21" "Rado boundedness"]
 def RadoThreeVariableFourRegularExists : Prop :=
   ∃ a : Fin 3 → ℤ, ¬ RadoCondition a ∧ 5 ≤ minColours a
 
@@ -84,7 +78,6 @@ theorem radoThreeVariableFourRegularExists_proved : RadoThreeVariableFourRegular
 /-- **Eleven-Colour Upper Bound for Three-Variable Rado Boundedness**:
 Does every homogeneous 3-variable linear equation `a₀ x₀ + a₁ x₁ + a₂ x₂ = 0` whose coefficients
 fail Rado's condition satisfy `minColours a ≤ 11`? -/
-@[open_question, search_keys "Fox Kleitman" "Rado boundedness conjecture" "three variables"]
 def RadoThreeVariableBound11 : Prop :=
   ∀ a : Fin 3 → ℤ, ¬ RadoCondition a → minColours a ≤ 11
 

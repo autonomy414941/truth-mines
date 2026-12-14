@@ -1,4 +1,3 @@
-import TruthMines.Frontier
 import TruthMines.JacobianConjecture.Defs
 import TruthMines.JacobianConjecture.SupportAndPuiseux
 import TruthMines.JacobianConjecture.DarbouxBands
@@ -90,8 +89,6 @@ and `0 < ρ + σ`:
    non-diagonal endpoints `st(P) ≁ (1, 1) ≁ en(P)` (4), and higher-commutator vanishing (5);
 2. the positivity hypothesis `0 < v_{ρ,σ}(B)` in Homogeneous Joseph Lemma 2.2 is sharp (fails at
    `(ρ, σ) = (1, 1)` when `v_{1,1}(B) = -1 < 0`). -/
-@[open_question, search_keys "Jacobian conjecture" "1401.1784" "Guccione" "Valqui"
-  "Joseph lemma" "Theorem 2.6" "Central26"]
 def LaurentJosephAndCentralTheoremUnconditional : Prop :=
   (∀ (K : Type) [Field K] [CharZero K] (ρ σ : ℤ),
     Int.gcd ρ σ = 1 →
@@ -141,8 +138,6 @@ over any characteristic-zero field `K`, for every Laurent Keller pair `[P, Q] = 
 `0 < 8 b' - 3 a'`, and `4 b' - a' < 4`, if `P` has face endpoints `(8 m, 3 m)` and `(m a', m b')`
 in direction `primDir (8 - a', 3 - b')`, then `(a', b') ∈ {(5, 2), (2, 1), (-1, 0)}` and
 `primDir (8 - a', 3 - b') = (-1, 3)`. -/
-@[open_question, search_keys "Jacobian conjecture" "1401.1784" "Proposition 8.2"
-  "esquina" "Guccione" "Valqui"]
 def EsquinaThreeDirectionUnconditional : Prop :=
   ∀ (K : Type) [Field K] [CharZero K] (P Q : LaurentPolyY K) (c : K),
     c ≠ 0 →
@@ -178,8 +173,6 @@ over every characteristic-zero field `K`:
    pre-`φ₃` Laurent Keller pair `[P₂, Q₂] = C κ` (`κ ≠ 0`) with `v_{-1,4}(P₂) = 8` and
    `ℓ_{-1,4}(P₂) = λ_P y^2 (x^4 y - α)^{14}` (`λ_P ≠ 0`, `α ≠ 0`) shears under `φ₃ = shearAut 4 α`
    into `inPreInversionAbP/Q`. -/
-@[open_question, search_keys "Jacobian conjecture" "degree 108" "72 108" "2204.14178"
-  "Proposition 4.3" "Laurent reduction" "Guccione" "Horruitiner" "Valqui"]
 def Prop43PolynomialLaurentReductionAndPreInversionAbExclusion : Prop :=
   ∀ (K : Type) [Field K] [CharZero K],
     (∀ (c : ℤ) (P₁ Q₁ : LaurentPolyY K),
@@ -230,8 +223,6 @@ theorem prop43PolynomialLaurentReductionAndPreInversionAbExclusion_proved :
 and `coeffXY P 8 16 ≠ 0` (equivalently, via `exists_preInversionC_laurentKeller_iff_caseOne`,
 pre-inversion Case (c) Laurent Keller pairs in `L^{(1)}` without the unforced `(0, 0), (0, 8),
 (0, 12)` vertex hypotheses of McCrary's 10-vertex `NewtonNFc`). -/
-@[open_question, search_keys "Jacobian conjecture" "degree 108" "72 108" "2204.14178"
-  "Proposition 4.3" "two-corner Case 1"]
 def PlanarJacobianDegree72And108TwoCornerCaseOneExclusion : Prop :=
   ∀ (K : Type) [Field K] [CharZero K],
     ¬ ∃ (P Q : MvPolynomial (Fin 2) K) (κ : K),
@@ -250,8 +241,6 @@ theorem planarJacobianDegree72And108TwoCornerCaseOneExclusion_proved :
 (Keller 1939; Guccione–Guccione–Horruitiner–Valqui, `arXiv:2204.14178`): over any field `K` of
 characteristic zero, no planar Keller pair `(P₀, Q₀)` in `MvPolynomial (Fin 2) K` has total degrees
 `(deg P₀, deg Q₀) = (72, 108)`. -/
-@[open_question, search_keys "planar Jacobian conjecture" "degree 72 108" "Keller pair"
-  "2204.14178" "Guccione" "Valqui"]
 def PlanarJacobianConjectureDegree72And108Unconditional : Prop :=
   ∀ (K : Type) [Field K] [CharZero K],
     ¬ ∃ P₀ Q₀ : MvPolynomial (Fin 2) K,

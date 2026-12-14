@@ -1,4 +1,3 @@
-import TruthMines.Frontier
 import TruthMines.HypercubeC6Turan.Main
 
 /-!
@@ -40,7 +39,6 @@ namespace TruthMines.HypercubeC6Turan
 /-- **Explicit Finite-`n` Hypercube `C₆` Edge Turán Bound (`179 / 500 + 228 / (n - 3)`)**:
 For every `n ≥ 4` and every `C₆`-free subgraph `G ≤ Qₙ`,
 `edgeDensity G ≤ 179 / 500 + 228 / (n - 3)`. -/
-@[open_question, search_keys "hypercube C6 Turan density" "Baber 2012" "179/500" "0.358" "ex(Q_n, C_6)"]
 def HypercubeC6EdgeDensityBound : Prop :=
   ∀ n : ℕ, 4 ≤ n →
     ∀ (G : SimpleGraph (QVert n)) [DecidableRel G.Adj],
@@ -53,7 +51,6 @@ theorem hypercubeC6EdgeDensityBound_proved : HypercubeC6EdgeDensityBound :=
 /-- **Strict Finite-`n` Improvement over Baber (2012, `0.36577`)**:
 For every `n ≥ 29347` and every `C₆`-free subgraph `G ≤ Qₙ`,
 `edgeDensity G < 36577 / 100000`. -/
-@[open_question, search_keys "hypercube C6 Turan density" "Baber 2012" "0.36577" "arXiv:1201.3587"]
 def HypercubeC6FiniteBeatsBaber : Prop :=
   ∀ n : ℕ, 29347 ≤ n →
     ∀ (G : SimpleGraph (QVert n)) [DecidableRel G.Adj],
@@ -67,7 +64,6 @@ theorem hypercubeC6FiniteBeatsBaber_proved : HypercubeC6FiniteBeatsBaber :=
 There exists `N` such that for all `n ≥ N` and every `C₆`-free subgraph `G ≤ Qₙ`,
 `edgeDensity G < 179 / 500` (and `hypercube_c6_asymptotic_exact_bound` yields
 `π_e(C₆) ≤ 36037459 / 100663296 < 179 / 500`). -/
-@[open_question, search_keys "hypercube C6 Turan density" "pi_e(C_6)" "flag algebras" "0.358" "Conder 1993"]
 def HypercubeC6AsymptoticDensityBound : Prop :=
   ∃ N : ℕ, ∀ n : ℕ, N ≤ n →
     ∀ (G : SimpleGraph (QVert n)) [DecidableRel G.Adj],
@@ -83,7 +79,6 @@ theorem hypercubeC6AsymptoticDensityBound_proved : HypercubeC6AsymptoticDensityB
 Does every `ε > 0` admit an `N` such that every `C₆`-free subgraph `G ≤ Qₙ` for `n ≥ N` has
 `edgeDensity G ≤ 1 / 3 + ε`? Conder (1993) constructed `C₆`-free subgraphs of `Qₙ` with edge
 density at least `1/3` for all `n ≥ 3`. -/
-@[open_question, search_keys "Conder 1993" "hypercube C6 Turan conjecture" "1/3" "ex(Q_n, C_6)" "Erdos 666"]
 def HypercubeC6TuranConjecture : Prop :=
   ∀ ε : ℝ, 0 < ε → ∃ N : ℕ, ∀ n : ℕ, N ≤ n →
     ∀ (G : SimpleGraph (QVert n)) [DecidableRel G.Adj],

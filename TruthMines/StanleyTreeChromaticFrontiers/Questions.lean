@@ -1,4 +1,3 @@
-import TruthMines.Frontier
 import TruthMines.StanleyTreeChromaticFrontiers.ChromaticForestExpansion
 import TruthMines.StanleyTreeChromaticFrontiers.RootedProductPlethysm
 import TruthMines.StanleyTreeChromaticFrontiers.TruncatedForestLayers
@@ -63,8 +62,6 @@ function in the power-sum basis satisfies
 `chromaticPowerSum (rootedProduct G₁ R r) = chromaticPowerSum (rootedProduct G₂ R r) ↔
  chromaticPowerSum G₁ = chromaticPowerSum G₂`, generalizing Awan (`arXiv:2609.13464v2`, Oct 2026,
 Theorem 2) from uniform leaf coronas `G ∘ (K_{1,q}, r)` to arbitrary rooted-tree fibers. -/
-@[open_question, search_keys "chromatic symmetric function rooted product"
-  "Stanley tree isomorphism conjecture" "arXiv:2609.13464" "plethysm rooted tree cancellation"]
 def UniversalRootedProductPlethysticCancellation : Prop :=
   ∀ (V₁ V₂ W : Type) [Fintype V₁] [Fintype V₂] [Fintype W]
     (G₁ : SimpleGraph V₁) (G₂ : SimpleGraph V₂) (R : SimpleGraph W) (r : W),
@@ -86,9 +83,6 @@ recognizable and liftable among all finite simple graphs from its chromatic symm
 every iterated uniform leaf extension `iteratedUniformLeafExtension (starGraph d) qs` and
 `iteratedUniformLeafExtension (pathGraph n) qs` (`∀ q ∈ qs, 1 ≤ q`) is globally determined up to
 isomorphism among all finite simple graphs by its chromatic symmetric function. -/
-@[open_question, search_keys "Stanley tree isomorphism conjecture"
-  "iterated uniform leaf extension" "chromatic symmetric reconstruction of trees"
-  "arXiv:2608.18179" "arXiv:2609.13464"]
 def IteratedUniformLeafExtensionGlobalReconstruction : Prop :=
   (∀ (V W : Type) [Fintype V] [Fintype W]
       (G : SimpleGraph V) (H : SimpleGraph W) (q : ℕ),
@@ -126,8 +120,6 @@ vertices, yet `StanleyTreeConjecture` is logically equivalent (`↔`) both to CS
 restricted to `{whiskerExtension m T | T is a tree}` and to global CSF-reconstruction of every
 finite tree among all finite simple graphs (dual to Feng `arXiv:2611.18940v1`, Nov 2026,
 Corollary 4.12). -/
-@[open_question, search_keys "Proper implies improper chromatic symmetric function"
-  "arXiv:2611.18940" "Stanley tree isomorphism conjecture" "whiskered trees chromatic symmetric"]
 def StanleyConjectureImproperWhiskerDualEquivalence : Prop :=
   (StanleyTreeConjecture ↔
     (∀ (n k : ℕ) (G : SimpleGraph (Fin n)) (T : SimpleGraph (Fin k)),
@@ -157,9 +149,6 @@ whose `⌊k / 2⌋`-edge-truncated chromatic symmetric functions (`t = 5`, `t = 
 equivalently all spanning-forest component-size partition counts for `0 ≤ |A| ≤ ⌊k / 2⌋`) are
 identical and separate first at `t = ⌊k / 2⌋ + 1`, strictly improving Awan's general bound
 `τ(k) ≥ ⌊k / 2⌋` (`arXiv:2609.13464v2`, Oct 2026, Theorem 3) at `k = 10, 11, 13`. -/
-@[open_question, search_keys "truncated chromatic symmetric function"
-  "spanning forest layer threshold" "arXiv:2609.13464 Theorem 3"
-  "Stanley tree isomorphism conjecture"]
 def SporadicTruncatedForestLayerJumpsAboveHalfOrder : Prop :=
   (∃ T₁ T₂ : SimpleGraph (Fin 10),
     T₁.IsTree ∧ T₂.IsTree ∧ ¬ Nonempty (T₁ ≃g T₂) ∧
@@ -188,8 +177,6 @@ Do every two finite trees with the same chromatic symmetric function have to be 
 By `stanleyConjectureImproperWhiskerDualEquivalence_proved`, this is equivalent both to global
 CSF-reconstruction of trees among all finite simple graphs and, for every fixed `m ≥ 2`, to
 CSF-isomorphism within the strictly improper `m`-whiskered tree class `{T ∘ (P_{m+1}, 0)}`. -/
-@[open_question, search_keys "Stanley's tree isomorphism conjecture"
-  "chromatic symmetric function distinguish trees" "Stanley 1995 chromatic symmetric function"]
 def StanleyTreeChromaticIsomorphismConjecture : Prop :=
   StanleyTreeConjecture
 
@@ -198,8 +185,6 @@ Do there exist infinitely many vertex orders `k` for which two non-isomorphic `k
 agree across all spanning-forest edge layers `0 ≤ |A| ≤ k / 2` (equivalently, `τ(k) ≥ k / 2 + 1`,
 strictly exceeding Awan's general bound `τ(k) ≥ ⌊k / 2⌋`, as proved for `k ∈ {10, 11, 13}` in
 `sporadicTruncatedForestLayerJumpsAboveHalfOrder_proved`)? -/
-@[open_question, search_keys "truncated chromatic symmetric function trees"
-  "spanning forest partition counts trees" "arXiv:2609.13464"]
 def InfinitelyManyTruncatedForestLayerJumpsAboveHalfOrder : Prop :=
   ∀ N : ℕ, ∃ k : ℕ, N ≤ k ∧
     ∃ T₁ T₂ : SimpleGraph (Fin k),

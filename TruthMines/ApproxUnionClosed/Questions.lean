@@ -1,4 +1,3 @@
-import TruthMines.Frontier
 import TruthMines.ApproxUnionClosed.BlockConstructions
 
 /-!
@@ -44,7 +43,6 @@ open Real Set
 /-- Strictly positive universal frequency constants for `c`-approximate `k`-union-closed set
 systems across **all** `k ≥ 2` and **all** `c ∈ (0, 1]`, with explicit closed-form lower bound
 `exp(-k (k + ln k + 1) / ((k - 1) c))`. -/
-@[open_question, search_keys "2211.11689" "2302.12276" "2601.19327" "approximate union-closed" "almost k-union-closed" "Chase" "Lovett" "Yuster"]
 def ApproxKUnionClosedAllRegimesPositiveFrequency : Prop :=
   ∀ (k : ℕ), 2 ≤ k → ∀ (c : ℝ), 0 < c → c ≤ 1 →
     0 < approxKUnionClosedConst k c ∧
@@ -66,7 +64,6 @@ theorem approxKUnionClosedAllRegimesPositiveFrequency_proved :
 /-- Exact `c = 1` recovery, concrete rational lower bounds at `c ∈ {9/10, 4/5, 1/2, 1/4}`, and
 disjoint-block `1 / (2 m)` upper bounds at `c = 1 / m` (`m ≥ 1`) for `c`-approximate union-closed
 set systems. -/
-@[open_question, search_keys "2211.11689" "Chase" "Lovett" "approximate union-closed set systems" "Boppana"]
 def ApproxUnionClosedHalfSandwichAndBenchmarks : Prop :=
   approxUnionClosedConst 1 = (3 - Real.sqrt 5) / 2 ∧
   (∀ (α : Type) [DecidableEq α] (ℱ : Finset (Finset α)),
@@ -92,7 +89,6 @@ theorem approxUnionClosedHalfSandwichAndBenchmarks_proved :
 
 /-- Sharp mean-constrained `k`-variable Boppana–Chase–Lovett–Yuster entropy inequality across the
 entire supercritical regime `1 ≤ x₀^k + x₀`. -/
-@[open_question, search_keys "Boppana" "2211.11689" "2302.12276" "2601.19327" "binary entropy" "union-closed"]
 def MeanConstrainedMultivariateEntropySharpInequality : Prop :=
   ∀ (β : Type) [DecidableEq β] (k : ℕ), 2 ≤ k →
     ∀ (x₀ : ℝ), 0 < x₀ → x₀ < 1 → 1 ≤ x₀ ^ k + x₀ →
@@ -116,7 +112,6 @@ theorem meanConstrainedMultivariateEntropySharpInequality_proved :
 
 /-- Frankl's Union-Closed Sets Conjecture (1979): every finite union-closed family of at least two
 sets contains an element belonging to at least half of its sets. -/
-@[open_question, search_keys "union-closed sets conjecture" "Frankl's conjecture" "abundant element"]
 def FranklUnionClosedConjecture : Prop :=
   ∀ (α : Type) [DecidableEq α] (ℱ : Finset (Finset α)),
     2 ≤ ℱ.card → IsUnionClosed ℱ →
@@ -126,7 +121,6 @@ def FranklUnionClosedConjecture : Prop :=
 an absolute constant `γ > 0` such that every sufficiently large `c`-approximate union-closed family
 contains an element of frequency `> γ * c - ε`, matching the `O(c)` disjoint-block upper bound
 `1 / (2 m)` at `c = 1 / m`? -/
-@[open_question, search_keys "2211.11689" "approximate union-closed set systems" "Chase" "Lovett"]
 def ApproxUnionClosedLinearSmallCScaling : Prop :=
   ∃ γ : ℝ, 0 < γ ∧
     ∀ (c : ℝ), 0 < c → c ≤ 1 → ∀ (ε : ℝ), 0 < ε →

@@ -1,4 +1,3 @@
-import TruthMines.Frontier
 import TruthMines.PlanarSignUncertainty.PlanarUpperBoundCertificate
 
 /-!
@@ -15,7 +14,6 @@ set_option autoImplicit false
 namespace TruthMines.PlanarSignUncertainty
 
 /-- The two-dimensional positive sign uncertainty constant is at most `0.75525`. -/
-@[open_question, search_keys "Bourgain-Clozel-Kahane sign uncertainty" "planar sign uncertainty constant" "A_+(2)" "Cohn-Goncalves Laguerre eigenfunctions" "3021/4000"]
 def PlanarSignUncertaintyUpperBound : Prop :=
   planarSignUncertaintyPlus ≤ (3021 / 4000 : ℝ)
 

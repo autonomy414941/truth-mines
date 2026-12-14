@@ -1,4 +1,3 @@
-import TruthMines.Frontier
 import TruthMines.ZarembaHyperbinaryRadical.HyperbinaryFamilies
 
 set_option autoImplicit false
@@ -40,8 +39,6 @@ every integer `q ≥ 2` satisfies `ZarembaBounded q (seedReducedBound q)` and
 `2 ≤ hyperbinaryRadical q ≤ bitwiseRadical q ≤ radical q`; pairwise bit-disjoint prime-power
 exponents collapse `bitwiseRadical` from `∏ p` to `max p`; and `q = 240100 = 2^2 · 5^2 · 7^4`
 exhibits strict simultaneous four-level separation `4 < 6 < 9 < 69`. -/
-@[open_question, search_keys "Zaremba's conjecture" "radical bound" "Shulga"
-  "hyperbinary radical" "bitwise radical"]
 def UniversalHyperbinaryRadicalZarembaBound : Prop :=
   (∀ q : ℕ, 2 ≤ q →
     ZarembaBounded q (seedReducedBound q) ∧
@@ -83,8 +80,6 @@ theorem universalHyperbinaryRadicalZarembaBound_proved :
 `{1..4}`-dyadic cone, bound `4` on `2^a * 5^c`, `2^a * 5^(2^k)`, and `7^(2^N)` with its
 `{1..5}`-dyadic cone, and Zaremba's bound `5` across `5`-smooth numbers `2^a * 3^b * 5^c`
 satisfying `HyperbinarySmooth5 a b c`. -/
-@[open_question, search_keys "Zaremba's conjecture" "smooth denominators"
-  "hyperbinary representation" "folding lemma" "partial quotients bounded by 3"]
 def HyperbinaryCarrySmoothZarembaThresholds : Prop :=
   (∀ a b : ℕ, (a ≠ 0 ∨ b ≠ 0) →
     (hyperbinaryRadical (2 ^ a * 3 ^ b) ≤ 4 ↔ HyperbinaryAvoids a b)) ∧
@@ -113,8 +108,6 @@ every integer `m ≥ 5` with `m ≠ 6` admits an explicit foldable witness in `S
 yielding partial-quotient bounds `(m + 1) / 2` for odd `m ^ (2 ^ N)` (`m ≥ 5`),
 `max 3 (k - 1)` for `(4 k) ^ (2 ^ N)` (`k ≥ 2`), `max 5 j` for `(8 j + 6) ^ (2 ^ N)` (`j ≥ 1`),
 and `max 4 j` for `(8 j + 10) ^ (2 ^ N)` (`j ≥ 1`). -/
-@[open_question, search_keys "Zaremba's conjecture" "geometric sequences"
-  "dyadic powers" "Niederreiter" "Dubno"]
 def TopSeedResidueDyadicPowerReductions : Prop :=
   (∀ m : ℕ, 5 ≤ m → m ≠ 6 →
     ∃ w : List ℕ, IsFoldableCF (topSeedCost m) w ∧ cfDen w = m) ∧
@@ -138,16 +131,12 @@ theorem topSeedResidueDyadicPowerReductions_proved :
 /-- **Open Frontier — Zaremba's Strong Conjecture at Sharp Bound `5` (Zaremba 1972)**:
 every integer `q ≥ 2` admits a coprime numerator `1 ≤ a < q` whose regular continued fraction
 `a / q = [0; a₁, …, aᵣ]` has all partial quotients bounded by `5`. -/
-@[open_question, search_keys "Zaremba's conjecture" "partial quotients bounded by 5"
-  "good lattice points" "Bourgain Kontorovich" "Huang 2015"]
 def ZarembaStrongConjectureBoundFive : Prop :=
   ∀ q : ℕ, 2 ≤ q → ZarembaBounded q 5
 
 /-- **Open Frontier — Hensley's `4`-Zaremba Conjecture Outside `{6, 54, 150}`**:
 every integer `q ≥ 2` other than `6`, `54`, and `150` admits a coprime numerator `1 ≤ a < q` whose
 regular continued fraction has all partial quotients bounded by `4`. -/
-@[open_question, search_keys "Zaremba's conjecture" "4-Zaremba" "6, 54, 150"
-  "Hensley" "partial quotients bounded by 4"]
 def HensleyFourZarembaConjecture : Prop :=
   ∀ q : ℕ, 2 ≤ q → q ≠ 6 → q ≠ 54 → q ≠ 150 → ZarembaBounded q 4
 
@@ -155,8 +144,6 @@ def HensleyFourZarembaConjecture : Prop :=
 every power `5 ^ n` (`n ≥ 1`) admits a coprime numerator `1 ≤ a < 5 ^ n` whose regular continued
 fraction has all partial quotients bounded by `3` (sharpening Niederreiter's 1986 bound `4`, and
 extending `zarembaBounded_five_dyadic_pow_three` from `n = 2 ^ N` to all `n ≥ 1`). -/
-@[open_question, search_keys "Zaremba's conjecture" "powers of 5" "Niederreiter 1986"
-  "partial quotients bounded by 3"]
 def PowersOfFiveBoundThreeConjecture : Prop :=
   ∀ n : ℕ, 1 ≤ n → ZarembaBounded (5 ^ n) 3
 

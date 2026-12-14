@@ -111,22 +111,22 @@ def _make_valid_report(repo: Path, commit_sha: str) -> dict:
 
 
 class WeeklyReleaseHelpersTests(unittest.TestCase):
-    def test_group_truth_mines_build_targets_orders_frontier_packages_root(self) -> None:
+    def test_group_truth_mines_build_targets_orders_packages_then_root(self) -> None:
         files = [
             "certificates/demo/Check.lean",
             "TruthMines/Zeta/Main.lean",
             "TruthMines/Alpha/Sub/Helper.lean",
             "TruthMines/Alpha/Basic.lean",
             "TruthMines/Questions.lean",
-            "TruthMines/Frontier.lean",
+            "TruthMines/Core/ModPow.lean",
             "TruthMines/SunflowerBounds.lean",
         ]
         groups = weekly_release.group_truth_mines_build_targets(files)
         self.assertEqual(
             groups,
             [
-                ("TruthMines.Frontier", ["TruthMines.Frontier"]),
                 ("TruthMines/Alpha", ["TruthMines.Alpha.Basic", "TruthMines.Alpha.Sub.Helper"]),
+                ("TruthMines/Core", ["TruthMines.Core.ModPow"]),
                 ("TruthMines/Zeta", ["TruthMines.Zeta.Main"]),
                 ("TruthMines (root)", ["TruthMines.Questions", "TruthMines.SunflowerBounds"]),
             ],

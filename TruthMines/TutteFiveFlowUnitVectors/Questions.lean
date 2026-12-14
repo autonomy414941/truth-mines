@@ -1,4 +1,3 @@
-import TruthMines.Frontier
 import TruthMines.TutteFiveFlowUnitVectors.SixFlowAndModularSeparation
 
 set_option autoImplicit false
@@ -41,8 +40,6 @@ namespace TruthMines.TutteFiveFlowUnitVectors
 /-- **Theorem A — Resolution of Ulyanov's Open Question #1 (`arXiv:2603.23328v1`, §4)**:
 there exists a finite, antipodally symmetric subset `X ⊂ S^2` (`|X| = 238`) that admits no
 nowhere-zero integer `6`-flow. -/
-@[open_question, search_keys "unit vector flows" "nowhere-zero 6-flow" "Ulyanov"
-  "2603.23328" "Jain conjecture" "subset of S^2"]
 def UlyanovSphereSixFlowObstructionQuestion : Prop :=
   ∃ X : Set (Fin 3 → ℝ),
     X.Finite ∧
@@ -59,8 +56,6 @@ theorem ulyanovSphereSixFlowObstructionQuestion_proved :
 tests whether every finite, antipodally symmetric subset `X ⊂ S^2` admitting a nowhere-zero
 modular `ℤ/6ℤ`-flow also admits a nowhere-zero integer `6`-flow (the spherical analogue of Tutte's
 1954 graph flow equivalence). Refuted by `X_238 ⊂ S^2`. -/
-@[open_question, search_keys "modular k-flow" "nowhere-zero k-flow" "unit vector flows"
-  "Ulyanov" "2603.23328" "ZMod 6"]
 def UlyanovSphereModularIntegerSixFlowEquivalenceQuestion : Prop :=
   ∀ X : Set (Fin 3 → ℝ),
     X.Finite →
@@ -86,8 +81,6 @@ Sharp `(Mod 6, ¬ Int 6, Int 7)` Threshold on `X_238`**:
 3. `S^2` admits no global nowhere-zero integer `k`-flow for any `k ≤ 6`, while `X_238` satisfies
    `HasSubsetSphereModFlow configSphereSet 6 ∧ ¬ HasSubsetSphereIntFlow configSphereSet 6 ∧
    HasSubsetSphereIntFlow configSphereSet 7`. -/
-@[open_question, search_keys "Tutte 5-flow conjecture" "unit vector flows"
-  "dyadic latitude" "nowhere-zero 7-flow" "Ulyanov 2603.23328"]
 def SphericalFlowPullbackAndDyadicBalanceTheorem : Prop :=
   (∀ (n m : ℕ) (G : OrientedGraph (Fin n) (Fin m)) (X : Set (Fin 3 → ℝ)) (k : ℕ),
     IsLooplessCubic G → (∀ x ∈ X, -x ∈ X) →
@@ -119,16 +112,12 @@ theorem sphericalFlowPullbackAndDyadicBalanceTheorem_proved :
 
 /-- **Open Frontier — Tutte's `5`-Flow Conjecture (Tutte 1954)**:
 every finite bridgeless oriented graph admits a nowhere-zero integer `5`-flow. -/
-@[open_question, search_keys "Tutte's 5-flow conjecture" "Tutte 5-flow"
-  "nowhere-zero 5-flow" "Seymour 6-flow"]
 def TutteFiveFlowConjecture : Prop :=
   ∀ (n m : ℕ) (G : OrientedGraph (Fin n) (Fin m)),
     IsBridgeless G → HasNowhereZeroIntFlow G 5
 
 /-- **Open Frontier — Jain's Cubic `S^2` Unit-Vector Flow Conjecture**:
 every finite bridgeless loopless cubic oriented graph admits a unit-sphere vector flow in `S^2`. -/
-@[open_question, search_keys "Jain's unit vector flows conjecture" "unit vector flows"
-  "cubic graph" "S^2 flow" "2603.23328"]
 def JainCubicUnitSphereFlowConjecture : Prop :=
   ∀ (n m : ℕ) (G : OrientedGraph (Fin n) (Fin m)),
     IsBridgeless G → IsLooplessCubic G → HasUnitSphereFlow G
@@ -137,8 +126,6 @@ def JainCubicUnitSphereFlowConjecture : Prop :=
 does the unit sphere `S^2` admit a global nowhere-zero integer `7`-flow coloring (`q(x) ∈
 {±1, ..., ±6}`), now that all `k ≤ 6` are ruled out by `not_hasGlobalSphereIntFlow_of_le_six`
 while `X_238` admits `k = 7`? -/
-@[open_question, search_keys "unit vector flows" "nowhere-zero 7-flow"
-  "S^2 nowhere-zero flow" "Ulyanov 2603.23328"]
 def GlobalSphereSevenIntFlowQuestion : Prop :=
   HasGlobalSphereIntFlow 7
 

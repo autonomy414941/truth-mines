@@ -1,4 +1,3 @@
-import TruthMines.Frontier
 import TruthMines.JensenRenyiConvexity.FailureSize
 
 /-!
@@ -31,8 +30,6 @@ open Real
 on every finite alphabet with at least three symbols and for every order `α > 0`, the
 equal-weight Jensen–Rényi entropy difference is jointly convex on pairs of probability vectors
 if and only if `α = 1`. -/
-@[open_question, search_keys "Jensen-Renyi divergence" "joint convexity" "Renyi entropy"
-  "Jensen-Renyi entropy difference" "Ben Hamza Krim"]
 def JensenRenyiJointConvexityClassification : Prop :=
   ∀ (ι : Type) [Fintype ι], 3 ≤ Fintype.card ι → ∀ α : ℝ, 0 < α →
     (ConvexOn ℝ (ProbVec ι ×ˢ ProbVec ι) (fun x => jensenRenyi α x.1 x.2) ↔ α = 1)
@@ -45,8 +42,6 @@ theorem jensenRenyiJointConvexityClassification_proved :
 for `0 < α < 1` and at least three symbols, `q ↦ J_α(p, q)` is not convex for some fixed
 probability vector `p`, and some pair of probability vectors has a larger value than every pair
 of point masses `uniformOn {i}`, `uniformOn {j}`. -/
-@[open_question, search_keys "Jensen-Renyi divergence" "Ben Hamza Krim"
-  "He Ben Hamza Krim" "degenerate distributions" "convexity"]
 def BenHamzaKrimConvexityRefuted : Prop :=
   ∀ (ι : Type) [Fintype ι] [DecidableEq ι], 3 ≤ Fintype.card ι → ∀ α : ℝ, 0 < α → α < 1 →
     (∃ p ∈ ProbVec ι, ¬ ConvexOn ℝ (ProbVec ι) (fun q => jensenRenyi α p q)) ∧
@@ -63,8 +58,6 @@ theorem benHamzaKrimConvexityRefuted_proved : BenHamzaKrimConvexityRefuted :=
 `L_{1-α}(d - 1) ≤ D_α(d) ≤ log 2 + L_{1-α}(d)` and
 `log 2 + L_{1-α}(d - 1) ≤ M_α(d) ≤ log 2 + L_{1-α}(d)`, and for `α > 1`
 `L_{α-1}(⌊d / 2⌋) ≤ D_α(d) ≤ ½ log d + α log 2 / (α - 1)`. -/
-@[open_question, search_keys "Jensen-Renyi divergence" "joint convexity" "convexity defect"
-  "Renyi entropy"]
 def JensenRenyiConvexityDefectBounds : Prop :=
   ∀ (ι : Type) [Fintype ι], 2 ≤ Fintype.card ι → ∀ α : ℝ,
     (0 < α → α < 1 →
@@ -85,8 +78,6 @@ theorem jensenRenyiConvexityDefectBounds_proved : JensenRenyiConvexityDefectBoun
 /-- **Growth of the largest joint-convexity defect (classical)**: for every order `α > 0`,
 `α ≠ 1`, there is a constant `C` with `|D_α(d) - ½ log d| ≤ C` on every finite alphabet with
 `d ≥ 2` symbols. -/
-@[open_question, search_keys "Jensen-Renyi divergence" "joint convexity" "convexity defect"
-  "Renyi entropy"]
 def JensenRenyiConvexityDefectAsymptotics : Prop :=
   ∀ α : ℝ, 0 < α → α ≠ 1 → ∃ C : ℝ, ∀ (ι : Type) [Fintype ι], 2 ≤ Fintype.card ι →
     |maxConvexityDefect α ι - log (Fintype.card ι) / 2| ≤ C

@@ -1,4 +1,3 @@
-import TruthMines.Frontier
 import TruthMines.SixVertexInducibility.Witnesses
 
 /-!
@@ -30,8 +29,6 @@ Does the inducibility constant `λ_{F_{33}}` of the six-vertex graph `graph33`
 (edges `{0/1, 0/2, 0/4, 0/5, 1/2, 1/5}`, vertex `3` isolated) satisfy
 `5155751507298798888562965585388193007 / 67871664982572168406250000000000000000 ≤ inducibility graph33`
 (`≈ 0.075963238983789 > 0.0757017270 > 0.0688329004`)? -/
-@[open_question,
-  search_keys "2606.00290" "2612.00672" "inducibility of 6-vertex graphs" "F_33" "0.0759651323"]
 def Graph33InducibilityImprovedBoundQuestion : Prop :=
   (5155751507298798888562965585388193007 : ℝ) /
     67871664982572168406250000000000000000 ≤ inducibility graph33
@@ -44,11 +41,8 @@ theorem graph33InducibilityImprovedBound_holds :
 Does `inducibilityUpper graph33 ≤ 759651323 / 10000000000` (`0.0759651323`, the uncertified
 `N = 8` plain flag-algebra SDP value in Table 3 of Bodnár, Gao, León, Liu, Pikhurko, and Sun,
 `arXiv:2606.00290v4`)? -/
-@[open_question,
-  search_keys "2606.00290" "inducibility of 6-vertex graphs" "F_33 upper bound" "0.0759651323"]
 def Graph33InducibilityFlagUpperBoundQuestion : Prop :=
   inducibilityUpper graph33 ≤ (759651323 : ℝ) / 10000000000
 
-#frontier
 
 end TruthMines.SixVertexInducibility

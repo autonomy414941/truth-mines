@@ -1,4 +1,3 @@
-import TruthMines.Frontier
 import TruthMines.NumberFieldLucasNonWieferich.Main
 
 /-!
@@ -62,7 +61,6 @@ For every number field extension `L / K` containing integral roots `α, β : �
 assuming `NumberFieldAbcOn L`, for every `k ≥ 1` and every non-degenerate Lucas pair `(P, Q) ∈ (𝓞 K)²`,
 there exists `C ≥ 0` such that for all `x > 0`,
 `Real.log x / (2 * (k : ℝ) * (Module.finrank ℚ L : ℝ) * absoluteLogHeight ((α : L) / (β : L))) - C ≤ (Nat.card (lucasNonWieferichPlacesUpTo P Q k x) : ℝ)`. -/
-@[open_question, search_keys "Lucas non-Wieferich" "Wall-Sun-Sun" "number field" "abc conjecture" "Anitha Fathima Vijayalakshmi" "Riasat 2611.20650" "rank of apparition"]
 def NumberFieldLucasNonWieferichProgressionBound : Prop :=
   ∀ (K L : Type) [Field K] [NumberField K] [Field L] [NumberField L] [Algebra K L],
     NumberFieldAbcOn L →
@@ -90,7 +88,6 @@ theorem numberFieldLucasNonWieferichProgressionBound_proved :
 /-- **Masser-`abc` Quantitative Progression Lower Bound for Number-Field Lucas Non-Wieferich Places**:
 Assuming `MasserNumberFieldAbcOn L`, the same `≫ log x` progression lower bound holds for every
 number field `K`, every `k ≥ 1`, and every non-degenerate Lucas pair `(P, Q) ∈ (𝓞 K)²`. -/
-@[open_question, search_keys "Lucas non-Wieferich" "Masser abc" "number field" "log x" "arithmetic progression"]
 def NumberFieldLucasNonWieferichProgressionBoundMasser : Prop :=
   ∀ (K L : Type) [Field K] [NumberField K] [Field L] [NumberField L] [Algebra K L],
     MasserNumberFieldAbcOn L →
@@ -120,7 +117,6 @@ theorem numberFieldLucasNonWieferichProgressionBoundMasser_proved :
 Assuming `NumberFieldAbcOn L`, for every number field `K`, every `k ≥ 1`, and every `(P, Q) ∈ (𝓞 K)²`,
 there are infinitely many `k`-progression Lucas non-Wieferich places of `K` if and only if `Q ≠ 0`,
 `lucasDisc P Q ≠ 0`, and `(α : L) / (β : L)` is not a root of unity. -/
-@[open_question, search_keys "Lucas non-Wieferich" "infinitely many" "root of unity" "abc conjecture" "number field"]
 def NumberFieldLucasNonWieferichInfiniteIff : Prop :=
   ∀ (K L : Type) [Field K] [NumberField K] [Field L] [NumberField L] [Algebra K L],
     NumberFieldAbcOn L →
@@ -143,7 +139,6 @@ theorem numberFieldLucasNonWieferichInfiniteIff_proved :
 /-- **Unconditional Infinitude of Fibonacci / Wall–Sun–Sun Non-Wieferich Places over `ℚ`**:
 Without assuming `abc`, are there infinitely many finite places `𝔭` of `ℚ` that are Lucas
 non-Wieferich (`IsLucasNonWieferichPlace (1 : 𝓞 ℚ) (-1 : 𝓞 ℚ) 𝔭`) for the Fibonacci sequence? -/
-@[open_question, search_keys "Wall-Sun-Sun primes" "Fibonacci non-Wieferich" "unconditional" "infinitely many"]
 def UnconditionalWallSunSunNonWieferichInfinitude : Prop :=
   {𝔭 : FinPlace ℚ | IsLucasNonWieferichPlace (1 : 𝓞 ℚ) (-1 : 𝓞 ℚ) 𝔭}.Infinite
 
@@ -151,7 +146,6 @@ def UnconditionalWallSunSunNonWieferichInfinitude : Prop :=
 Without assuming `NumberFieldAbcOn L`, for every number field extension `L / K` containing integral
 roots `α, β : 𝓞 L` of `X ^ 2 - P * X + Q`, every `k ≥ 1`, and every non-degenerate Lucas pair
 `(P, Q) ∈ (𝓞 K)²`, are there infinitely many `k`-progression Lucas non-Wieferich places of `K`? -/
-@[open_question, search_keys "Lucas non-Wieferich" "number field" "unconditional" "infinitely many"]
 def UnconditionalNumberFieldLucasNonWieferichInfinitude : Prop :=
   ∀ (K L : Type) [Field K] [NumberField K] [Field L] [NumberField L] [Algebra K L],
     ∀ (k : ℕ), 0 < k →

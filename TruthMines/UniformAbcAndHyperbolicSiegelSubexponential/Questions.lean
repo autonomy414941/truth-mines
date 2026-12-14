@@ -1,4 +1,3 @@
-import TruthMines.Frontier
 import TruthMines.UniformAbcAndHyperbolicSiegelSubexponential.HyperellipticAndSuperellipticSiegelSubexponential
 
 /-!
@@ -66,7 +65,6 @@ For every degree bound `d_max : ℕ`, there exists an explicit constant `C > 0` 
 algebraic number field `K : Type` (`[Field K] [NumberField K]`) with `[K : ℚ] ≤ d_max` and every
 `x ∈ K \ {0, 1}`, setting `W = max (logarithmicRadical x) 16`,
 `absoluteLogHeight x ≤ |discr K| ^ (C / [K : ℚ]) * exp (C * (W * log (log W) / log W))`. -/
-@[open_question, search_keys "uniform abc conjecture" "number field" "discriminant polynomial" "subexponential" "class number free" "regulator free"]
 def FieldUniformNumberFieldAbcDiscriminantPolynomial : Prop :=
   ∀ d_max : ℕ,
     ∃ C : ℝ, 0 < C ∧
@@ -90,7 +88,6 @@ For every algebraic number field `K : Type` (`[Field K] [NumberField K]`) and ev
 polynomial `D : K[X]` with `3 ≤ D.natDegree`, there exist `C₀, C₁ > 0` (independent of `S` and `x`)
 such that every `S`-integral `x ∈ K` with `IsSUnit S (D.eval x)` satisfies
 `absoluteLogHeight x ≤ C₀ * exp (C₁ * subexpPsi (max (siegelLogConductor S) 16))`. -/
-@[open_question, search_keys "Siegel theorem" "multipunctured projective line" "S-integral points" "subexponential" "number field"]
 def MultipuncturedProjectiveLineSiegelSubexponential : Prop :=
   ∀ (K : Type) [Field K] [NumberField K] (D : K[X]),
     D.Separable → 3 ≤ D.natDegree →
@@ -113,7 +110,6 @@ polynomial `F : K[X]` with `3 ≤ F.natDegree`, there exist `C₀, C₁ > 0` (in
 `X`, and `Y`) such that every `S`-integral solution `(X, Y) ∈ K × K` to `homogenizeEval F X Y = δ`
 (`δ ≠ 0`) satisfies
 `max (absoluteLogHeight X) (absoluteLogHeight Y) ≤ C₀ * (1 + absoluteLogHeight δ) * exp (C₁ * subexpPsi (max (siegelLogConductor S + 2 * absoluteLogHeight δ) 16))`. -/
-@[open_question, search_keys "Thue Mahler equation" "Gyory Le Fourn 2024" "subexponential" "S-integral" "number field"]
 def ThueMahlerSubexponentialHeightBound : Prop :=
   ∀ (K : Type) [Field K] [NumberField K] (F : K[X]),
     F.Separable → 3 ≤ F.natDegree →
@@ -136,7 +132,6 @@ Across all number fields `K` and splitting extensions `L` with `[L : ℚ] ≤ d_
 separable `S`-integral polynomial `P : K[X]` (`3 ≤ P.natDegree`, `P.discr ≠ 0`) splitting over `L`
 has all root differences and trace-centered shifted roots bounded sub-exponentially in
 `siegelLogConductor S + 2 * absoluteLogHeight P.discr` and polynomially in `|discr L|`. -/
-@[open_question, search_keys "monic polynomial discriminant" "Gyory Le Fourn 2024" "root differences" "subexponential" "number field"]
 def MonicPolynomialDiscriminantSubexponentialBound : Prop :=
   ∀ d_max : ℕ,
     ∃ C : ℝ, 0 < C ∧
@@ -174,7 +169,6 @@ For every algebraic number field `K : Type` (`[Field K] [NumberField K]`) and al
 odd and even Weierstrass degree), there exist `C₀, C₁ > 0` (independent of `S`, `x`, and `y`) such
 that every `S`-integral solution `(x, y)` to `y ^ 2 + P.eval x * y = Q.eval x` satisfies
 `max (absoluteLogHeight x) (absoluteLogHeight y) ≤ C₀ * exp (C₁ * subexpPsi (max (siegelLogConductor S) 16))`. -/
-@[open_question, search_keys "hyperelliptic curve" "Siegel theorem" "S-integral points" "Weierstrass equation" "subexponential" "Baker 1969"]
 def WeierstrassHyperellipticSiegelSubexponential : Prop :=
   ∀ (K : Type) [Field K] [NumberField K] (P Q : K[X]),
     (P ^ 2 + C (4 : K) * Q).Separable →
@@ -198,7 +192,6 @@ separable polynomial `f : K[X]` with `2 ≤ f.natDegree`, there exist `C₀, C�
 `S`, `x`, and `y`) such that every solution `(x, y)` with `IsSIntegral S x` and `y ^ N = f.eval x`
 satisfies
 `max (absoluteLogHeight x) (absoluteLogHeight y) ≤ C₀ * exp (C₁ * subexpPsi (max (siegelLogConductor S) 16))`. -/
-@[open_question, search_keys "superelliptic curve" "Siegel theorem" "Baker Coates 1970" "Berczes Bugeaud Gyory Sha 2024" "subexponential"]
 def SuperellipticSiegelSubexponential : Prop :=
   ∀ (K : Type) [Field K] [NumberField K] (N : ℕ),
     3 ≤ N →
@@ -222,7 +215,6 @@ For every degree bound `d_max : ℕ` and every `ε > 0`, does there exist `C > 0
 `(d_max, ε)` such that for every algebraic number field `K : Type` (`[Field K] [NumberField K]`)
 with `[K : ℚ] ≤ d_max` and every `x ∈ K \ {0, 1}`,
 `absoluteLogHeight x ≤ (1 + ε) * (logarithmicRadical x + Real.log |(NumberField.discr K : ℝ)| / (Module.finrank ℚ K : ℝ)) + C`? -/
-@[open_question, search_keys "uniform abc conjecture" "number field" "Vojta conjecture" "log discriminant" "EffectiveMordell"]
 def FieldUniformLinearAbcConjecture : Prop :=
   ∀ (d_max : ℕ) (ε : ℝ), 0 < ε →
     ∃ C : ℝ, 0 < C ∧
@@ -237,7 +229,6 @@ def FieldUniformLinearAbcConjecture : Prop :=
 Across all algebraic number fields `K : Type` (`[Field K] [NumberField K]`) with `[K : ℚ] ≤ d_max`,
 can the `Real.log (Real.log W)` factor in `FieldUniformNumberFieldAbcDiscriminantPolynomial` be
 removed to yield `absoluteLogHeight x ≤ |discr K| ^ (C / [K : ℚ]) * exp (C * (W / Real.log W))`? -/
-@[open_question, search_keys "uniform abc inequality" "W / log W" "Shimura curve" "Pasten 2026" "number field"]
 def FieldUniformAbcPureLogDenominatorQuestion : Prop :=
   ∀ d_max : ℕ,
     ∃ C : ℝ, 0 < C ∧
@@ -256,7 +247,6 @@ Asks whether the polynomial discriminant exponent `C / [K : ℚ]` in
 across `[K : ℚ] ≤ d_max`. The discriminant term here controls
 `Real.posLog (absoluteLogHeight x)`. In `FieldUniformLinearAbcConjecture` it controls
 `absoluteLogHeight x` directly. -/
-@[open_question, search_keys "uniform abc conjecture" "sublinear log discriminant" "number field"]
 def SublinearLogDiscriminantUniformAbcQuestion : Prop :=
   ∀ (d_max : ℕ) (ε : ℝ), 0 < ε →
     ∃ C : ℝ, 0 < C ∧

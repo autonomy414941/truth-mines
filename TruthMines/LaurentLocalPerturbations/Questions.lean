@@ -1,4 +1,3 @@
-import TruthMines.Frontier
 import TruthMines.LaurentLocalPerturbations.Main
 
 /-!
@@ -26,7 +25,6 @@ the defect `K = isolatingDefect` on the sites `0, 1, 2`, the component `G` of `�
 sections converge to `Λ(a) = [-1, 1]`, the boundary-adjoined spectra of the perturbed periodic
 sections converge to `[-1, 1] ∪ {9 / 8} ∪ ∂G`, those of the Toeplitz sections converge to
 `[-1, 1] ∪ ∂G`, and therefore `lim_n B_G(E_n) ≠ lim_n B_G(σ(T_n(a)))`. -/
-@[open_question, search_keys "Böttcher-Embree-Lindner" "Laurent operator" "local perturbation" "periodic approximation" "Hausdorff limit" "Toeplitz limit set" "Klausen"]
 def BEL74FirstEqualityCounterexample : Prop :=
   connectedComponentIn (symbolCurve ellipseSymbol)ᶜ 0 ⊆
       spectrum ℂ (laurentOp ellipseSymbol + defectOp isolatingDefect) ∧

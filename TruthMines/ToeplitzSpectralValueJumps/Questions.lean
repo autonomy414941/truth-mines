@@ -1,4 +1,3 @@
-import TruthMines.Frontier
 import TruthMines.ToeplitzSpectralValueJumps.Main
 
 /-!
@@ -38,7 +37,6 @@ namespace TruthMines.ToeplitzSpectralValueJumps
 locally constant transfer norm on the bounded resolvent component containing `0`, refuting
 Conjecture 2.3 and causing an exact spectral value set jump from `K` to `K ∪ D_J` of Hausdorff
 distance at least `1 / 1000`. -/
-@[open_question, search_keys "Böttcher-Grudsky" "Conjecture 2.3" "Toeplitz operator" "spectral value set" "structured pseudospectrum" "compact channel" "Hausdorff jump"]
 def BGConjecture23CubicCounterexample : Prop :=
   laurentBandBound (laurentOfPoly cubicPoly) 0 3 ∧
   IsCompactOperator cubicB ∧
@@ -87,7 +85,6 @@ theorem bgConjecture23CubicCounterexample_proved : BGConjecture23CubicCounterexa
 half-line Toeplitz operator with Laurent band span `p + q ≤ 2` has connected resolvent set and
 satisfies Conjecture 2.3 for all compact-channel pairs `(B, C)`, whereas band span `3` admits a
 rank-one compact counterexample. -/
-@[open_question, search_keys "Böttcher-Grudsky" "banded Toeplitz" "Laurent band span" "connected resolvent" "tridiagonal Toeplitz" "Conjecture 2.3"]
 def ToeplitzBandSpan3Threshold : Prop :=
   (∀ (a : ℤ →₀ ℂ) (p q : ℕ), laurentBandBound a p q → p + q ≤ 2 →
     IsConnected (spectrum ℂ (toeplitzOp a))ᶜ ∧
@@ -108,7 +105,6 @@ for every complex polynomial `a : Polynomial ℂ`, every bounded connected compo
 `(σ(a(S)))ᶜ` is selected individually by rank-one compact channels
 (`C (a(S) - λI)⁻¹ B = 1_G(λ) • P_{e₀}`), and compact channels violating Böttcher–Grudsky
 Conjecture 2.3 exist for `a(S)` if and only if `(σ(a(S)))ᶜ` is disconnected. -/
-@[open_question, search_keys "Böttcher-Grudsky" "analytic Toeplitz" "spectral hole" "rank-one perturbation" "Hardy space" "Conjecture 2.3"]
 def AnalyticToeplitzHoleSelectionCriterion : Prop :=
   ∀ a : Polynomial ℂ,
     (∀ lam₀ ∈ (spectrum ℂ (toeplitzPolyOp a))ᶜ,

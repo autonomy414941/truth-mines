@@ -1,4 +1,3 @@
-import TruthMines.Frontier
 import TruthMines.ErdosPrimePowerCofactorValues.UpperBound
 import TruthMines.ErdosPrimePowerCofactorValues.ExplicitLowerBound
 
@@ -42,7 +41,6 @@ open Filter Topology
 /-- **Unconditional Explicit Positive Lower Density and Nontrivial Upper Density for $w_1(n)$**:
 The value-counting function $V(x) = |\{w_1(n) : 1 \le n \le x\}|$ satisfies both
 $\liminf_{x \to \infty} V(x) / x \ge 10^{-12}$ and $\limsup_{x \to \infty} V(x) / x \le 17 / 30$. -/
-@[open_question, search_keys "Erdos B41" "prime power cofactor sum" "A028236" "A066504" "Campbell 2611.07617"]
 def ErdosPrimePowerCofactorExplicitDensitySandwich : Prop :=
   (1 / 1000000000000 : ℝ) ≤ Filter.liminf (fun x : ℝ ↦ (valueCount x : ℝ) / x) atTop ∧
     Filter.limsup (fun x : ℝ ↦ (valueCount x : ℝ) / x) atTop ≤ (17 / 30 : ℝ)
@@ -57,7 +55,6 @@ theorem erdosPrimePowerCofactorExplicitDensitySandwich_proved :
 (Campbell `arXiv:2611.07617v1`, §4 *Conclusion*, following Campbell's negative resolution of
 Erdős's 1980 / Guy B41 question whether $V(x) = o(x)$):
 Does the limit $\lim_{x \to \infty} V(x) / x$ exist? -/
-@[open_question, search_keys "Erdos B41" "natural density" "prime power cofactor sum" "A028236" "A066504" "Campbell 2611.07617"]
 def ErdosPrimePowerCofactorNaturalDensityExists : Prop :=
   ∃ c : ℝ, Tendsto (fun x : ℝ ↦ (valueCount x : ℝ) / x) atTop (𝓝 c)
 

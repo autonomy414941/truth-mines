@@ -1,4 +1,3 @@
-import TruthMines.Frontier
 import TruthMines.UlrichBundleRankBounds.WhitneyChernIdentity
 import TruthMines.UlrichBundleRankBounds.KroneckerChernEngine
 import TruthMines.UlrichBundleRankBounds.SuperlinearRankBounds
@@ -122,7 +121,6 @@ vanishing force `γ_j = C_j(r, D)` for all `j < m` (`ulrichPowerSum D j = (D^{j+
 (B_{j+1}(1) - B_{j+1}(1 - D⁻¹))`), and for `D ≥ 2, r ≥ 1` force `m ≤ (D + 1) * r`. The geometric
 passage from an Ulrich bundle on `X` to `UlrichHypersurfaceChernData` lies outside the formal
 proof. -/
-@[open_question, search_keys "Ulrich bundle" "Chern classes" "Whitney formula" "hypersurface" "positive characteristic" "2612.10140"]
 def CharacteristicFreeWhitneyUlrichChernIdentity : Prop :=
   (∀ {D : ℚ}, D ≠ 0 → ∀ j : ℕ,
     ulrichPowerSum D j =
@@ -146,7 +144,6 @@ theorem characteristicFreeWhitneyUlrichChernIdentity_proved :
 `arXiv:2607.03944v2`, Theorem 1): for every `3 ≤ m ≤ 44`, `2 ≤ D`, and `1 ≤ r`, any
 `Nonempty (UlrichHypersurfaceChernData m D r)` forces `2 * ((m - 1) / 2) ≤ r`
 (`m - 1 ≤ r` for odd `m` and `m - 2 ≤ r` for even `m`). -/
-@[open_question, search_keys "Ulrich complexity" "hypersurface" "linear lower bound" "Lopez" "Raychaudhury" "Takahashi" "2607.03944"]
 def AllDegreeLinearUlrichRankGapClosure : Prop :=
   ∀ {m D r : ℕ}, 3 ≤ m → m ≤ 44 → 2 ≤ D → 1 ≤ r →
     Nonempty (UlrichHypersurfaceChernData m D r) → 2 * ((m - 1) / 2) ≤ r
@@ -161,7 +158,6 @@ across all `D ≥ 3` and `r ≥ 1`, any `Nonempty (UlrichHypersurfaceChernData m
 `m ≥ 13 ⟹ r ≥ 15`, `m ≥ 22 ⟹ r ≥ 34`, `m ≥ 31 ⟹ r ≥ 60`, `m ≥ 43 ⟹ r ≥ 102`, and
 `m ≥ 47 ⟹ r ≥ 114`. Constructing `UlrichHypersurfaceChernData` from an arbitrary Ulrich bundle
 lies outside the formal proof. -/
-@[open_question, search_keys "Ulrich bundle" "superlinear lower bound" "Chern positivity" "hypersurface" "2607.03944" "2612.10140"]
 def SuperlinearDegreeGe3UlrichRankBounds : Prop :=
   (∀ {m D r : ℕ}, 13 ≤ m → 3 ≤ D → 1 ≤ r →
     Nonempty (UlrichHypersurfaceChernData m D r) → 15 ≤ r) ∧
@@ -194,7 +190,6 @@ fivefolds/sixfolds (`D = 3, m ≥ 5 ⟹ r ≥ 6 > 4`, up to `m ≥ 61 ⟹ r ≥ 
 fivefolds/sixfolds (`D = 5, m ≥ 5 ⟹ r ≥ 4`, up to `m ≥ 61 ⟹ r ≥ 250`), quadrics up to `m = 10`
 (`r ≥ 16`), and sextics for `m ∈ {1..8, 13, 14}` (`D = 6, m ≥ 5 ⟹ r ≥ 12`,
 `m ≥ 13 ⟹ r ≥ 72 > 64 = 2^6`). -/
-@[open_question, search_keys "Buchweitz Greuel Schreyer" "Ulrich bundle" "positive characteristic" "cubic fivefold" "sextic hypersurface" "2612.10140"]
 def PositiveCharacteristicUlrichChowDivisibilityAndBGSInstances : Prop :=
   (∀ {m D r : ℕ}, Nonempty (IntegralUlrichHypersurfaceChernData m D r) →
     5 ≤ m → 2 ∣ D → ¬ 8 ∣ D → 4 ∣ r) ∧
@@ -233,7 +228,6 @@ for every target rank `R`, there exists `M` such that for all `m ≥ M`, all `D 
 `r ≥ 1`, any `WhitneyRankVanishingData m D r` (without assuming `γ_j ≥ 0`) — and hence any
 `UlrichHypersurfaceChernData m D r` — satisfies `R ≤ r`. Constructing these structures from an
 arbitrary Ulrich bundle lies outside the formal proof. -/
-@[open_question, search_keys "Ulrich bundle" "rank divergence" "positive characteristic" "Wronskian" "2503.13396" "2607.03944"]
 def UniformAllDegreeAllCharacteristicUlrichRankDivergence : Prop :=
   (∀ R : ℕ, ∃ M : ℕ, ∀ {m D r : ℕ}, M ≤ m → 2 ≤ D → 1 ≤ r →
     Nonempty (WhitneyRankVanishingData m D r) → R ≤ r) ∧
@@ -253,7 +247,6 @@ all ambient integers (`∀ j ≤ 9, ∃ z : ℤ, d.gamma j = z`), strictly nonne
 four-term Whitney resolution identity, rank vanishing, integral Chow integrality, and
 Dhillon–Ramanathan–Visscher's topological `KU^0` divisibility `5^{⌊⌊(9-1)/2⌋ / (5-1)⌋} ∣ 15`,
 yet satisfy `15 < 2^{⌊(9-1)/2⌋}`. -/
-@[open_question, search_keys "Ulrich bundle" "quintic ninefold" "K-theory obstruction" "Chern positivity barrier" "Buchweitz Greuel Schreyer" "2612.10140"]
 def QuinticNinefoldChernAndKTheoryBGSBarrier : Prop :=
   ∃ d : IntegralUlrichHypersurfaceChernData 9 5 15,
     (∀ j ≤ 9, ∃ z : ℤ, d.gamma j = (z : ℚ)) ∧
@@ -274,7 +267,6 @@ theorem quinticNinefoldChernAndKTheoryBGSBarrier_proved :
 (settled for `3 ≤ m ≤ 44` in `AllDegreeLinearUlrichRankGapClosure`; open for general `m ≥ 45`
 across `D ≥ 2`): does `UlrichHypersurfaceChernData m D r` force `2 * ((m - 1) / 2) ≤ r` for
 every `m ≥ 3`, every `D ≥ 2`, and every `r ≥ 1`? -/
-@[open_question, search_keys "Ulrich complexity" "linear lower bound" "positive characteristic" "all degrees" "2607.03944"]
 def AllDimensionCharacteristicFreeLinearUlrichBoundConjecture : Prop :=
   ∀ m D r : ℕ, 3 ≤ m → 2 ≤ D → 1 ≤ r →
     Nonempty (UlrichHypersurfaceChernData m D r) → 2 * ((m - 1) / 2) ≤ r
@@ -283,7 +275,6 @@ def AllDimensionCharacteristicFreeLinearUlrichBoundConjecture : Prop :=
 does there exist an absolute rational constant `c > 0` such that for every dimension `m ≥ 3`,
 every degree `D ≥ 3`, and every `r ≥ 1`, the numerical Chern-data axioms
 `UlrichHypersurfaceChernData m D r` alone force `c * m^2 ≤ r`? -/
-@[open_question, search_keys "Ulrich bundle" "Chern positivity" "quadratic lower bound" "hypersurface rank" "2612.10140" "2607.03944"]
 def QuadraticUlrichChernPositivityThresholdConjecture : Prop :=
   ∃ c : ℚ, 0 < c ∧
     ∀ m D r : ℕ, 3 ≤ m → 3 ≤ D → 1 ≤ r →

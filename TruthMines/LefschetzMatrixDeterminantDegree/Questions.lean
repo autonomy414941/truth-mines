@@ -1,4 +1,3 @@
-import TruthMines.Frontier
 import TruthMines.LefschetzMatrixDeterminantDegree.Main
 
 /-!
@@ -37,7 +36,6 @@ open _root_.LefschetzMatrixDeterminantDegree
 `boundK + tailCount ≤ boundL ≤ 2 * boundK`, and every parity `parity : Bool`, the determinant
 of `lefschetzMatrix F boundK boundL tailCount parity` has degree
 `boundL^2 - tailCount * (boundL - boundK) + max(0, boundL - 2 * boundK + 2 * tailCount - 3)`. -/
-@[open_question, search_keys "2612.00554" "Booth" "Vraciu" "weak Lefschetz" "determinant" "degree"]
 def BoothVraciuDeterminantDegreeConjecture : Prop :=
   ∀ (F : Type) [Field F] [CharZero F]
     (boundK boundL tailCount : ℕ) (parity : Bool),
@@ -59,7 +57,6 @@ every parity `parity : Bool`, `det(lefschetzMatrix)` is nonzero, its degree equa
 `max_{0 ≤ shift ≤ tailCount} (boundL^2 - tailCount * (boundL - boundK) + shift * (boundL - 2 * boundK + 2 * tailCount - 3 * shift))`,
 and it agrees with Conjecture 3.7 if and only if
 `boundL - 2 * boundK + 2 * tailCount ≤ 9`. -/
-@[open_question, search_keys "2612.00554" "Booth" "Vraciu" "weak Lefschetz" "determinant" "degree"]
 def LefschetzMatrixExactDegreeAndClassification : Prop :=
   ∀ (F : Type) [Field F] [CharZero F]
     (boundK boundL tailCount : ℕ) (parity : Bool),

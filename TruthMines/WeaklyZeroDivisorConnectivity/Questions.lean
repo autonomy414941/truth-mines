@@ -1,4 +1,3 @@
-import TruthMines.Frontier
 import TruthMines.WeaklyZeroDivisorConnectivity.Main
 
 /-!
@@ -37,7 +36,6 @@ open _root_.WeaklyZeroDivisorConnectivity
 commutative ring `R : Type` with infinitely many minimal primes has at least one nonzero
 zero-divisor and satisfies
 `vertexConnectivity (weaklyZeroDivisorGraph R) = minDegree (weaklyZeroDivisorGraph R)`. -/
-@[open_question, search_keys "2609.02103" "Shariq" "Kumar" "weakly zero-divisor graph" "vertex connectivity"]
 def ReducedInfiniteMinimalPrimesWeaklyZeroDivisorConnectivity : Prop :=
   ∀ (R : Type) [CommRing R] [IsReduced R],
     (minimalPrimes R).Infinite →
@@ -56,7 +54,6 @@ zero-divisor (covering all non-Artinian and all Artinian rings alike):
 `vertexConnectivity = minDegree`, and its minimal cut-sets are precisely the complements
 `(primeZeroDivisorClass P)ᶜ` for minimal primes `P` whose localization is a field and whose
 zero-divisor class is nontrivial. -/
-@[open_question, search_keys "2609.02103" "Shariq" "Kumar" "weakly zero-divisor graph" "vertex connectivity"]
 def ArbitraryCommRingWeaklyZeroDivisorConnectivityClassification : Prop :=
   ∀ (R : Type) [CommRing R] [Nonempty (NonzeroZeroDivisor R)],
     Equivalence (nonAdjRel R) ∧
