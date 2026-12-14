@@ -1,0 +1,132 @@
+schema_version = 1
+family = "stable-matching-bound"
+description = "Exact rational and independent fixed-point certificates establishing the upper bound 2.7826^n on the maximum number of stable matchings."
+
+[[claims]]
+id = "bidirectional-weight-certificate"
+summary = "Primary exact-rational verification of the bidirectional weight certificate (exp(S) < 2.7826), finite rotation-chain charge check, and negative controls."
+tier = "standard"
+
+[[claims.inputs]]
+path = "weights.json"
+sha256 = "5c21456a72e181b089959d2b51d4e041bf9c2b1e29dccc57d43341d04dc8600e"
+
+[[claims.inputs]]
+path = "verify.py"
+sha256 = "e96d5f9855aa7972d5116a358ef06439c5990655e67ab8b947a9775633746c20"
+
+[[claims.inputs]]
+path = "check_controls.py"
+sha256 = "52f5f1e78950dac3cbd513eedcb322186591df37fc3e206f60e64aa9ff827bce"
+
+[[claims.inputs]]
+path = "check_rotations.py"
+sha256 = "e767ef77b7caf1cd799d26f52d54c70f5feb04afb0b9f1c7ed795b1b61d03707"
+
+[[claims.checks]]
+name = "verify-primary-target-2-7826"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "verify.py", "--weights", "weights.json", "--target", "2.7826"]
+timeout_seconds = 120
+expect_exit = 0
+expect_stdout_contains = ["exp(S) < 13913/5000", "exceptional rows certified"]
+
+[[claims.checks]]
+name = "verify-built-in-controls"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "check_controls.py"]
+timeout_seconds = 120
+expect_exit = 0
+expect_stdout_contains = ["9 mutations rejected"]
+
+[[claims.checks]]
+name = "verify-rotation-chains"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "check_rotations.py"]
+timeout_seconds = 120
+expect_exit = 0
+expect_stdout_contains = ["'positive fees':"]
+
+[[claims.checks]]
+name = "reject-false-target-2-7825"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "verify.py", "--weights", "weights.json", "--target", "2.7825"]
+timeout_seconds = 60
+expect_exit = 1
+expect_stderr_contains = ["Certificate rejected: strict target"]
+
+[[claims.checks]]
+name = "reject-one-orientation-rule"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "verify.py", "--weights", "weights.json", "--one-orientation"]
+timeout_seconds = 60
+expect_exit = 1
+expect_stderr_contains = ["Certificate rejected: exceptional row"]
+
+[[claims.checks]]
+name = "reject-tampered-weights-tail"
+kind = "negative"
+argv = [
+  "{python}", "-E", "-B", "-O", "-c",
+  "import json, subprocess, sys; from pathlib import Path; d = json.loads(Path('weights.json').read_text()); d['C'] = '2'; p = Path(sys.argv[1]) / 'bad_weights.json'; p.write_text(json.dumps(d)); sys.exit(subprocess.call([sys.executable, '-E', '-B', '-O', 'verify.py', '--weights', str(p)]))",
+  "{tmp_dir}",
+]
+timeout_seconds = 60
+expect_exit = 1
+expect_stderr_contains = ["Certificate rejected: tail growth"]
+
+[[claims]]
+id = "independent-fixed-point-audit"
+summary = "Independent fixed-point arithmetic verifier and 18 negative controls auditing weights.json under the modified H3 specification."
+tier = "standard"
+
+[[claims.inputs]]
+path = "weights.json"
+sha256 = "5c21456a72e181b089959d2b51d4e041bf9c2b1e29dccc57d43341d04dc8600e"
+
+[[claims.inputs]]
+path = "independent_verify.py"
+sha256 = "88cf9d186139b3bee7a68d96cb7f8ebc5a0cf11f3239981590e1a8317b951579"
+
+[[claims.inputs]]
+path = "independent_controls.py"
+sha256 = "223b00c5ff056aacbec6dc4aac559cc8ff54d5f9edf7b782d433a14af366ecf8"
+
+[[claims.checks]]
+name = "independent-verify-weights"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "independent_verify.py", "--quiet", "weights.json"]
+timeout_seconds = 120
+expect_exit = 0
+expect_stdout_contains = ["VERDICT: ACCEPT"]
+
+[[claims.checks]]
+name = "independent-quick-controls"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "independent_controls.py", "--quick", "weights.json"]
+timeout_seconds = 120
+expect_exit = 0
+expect_stdout_contains = ["CONTROLS: ALL AS EXPECTED"]
+
+[[claims.checks]]
+name = "independent-reject-false-target"
+kind = "negative"
+argv = [
+  "{python}", "-E", "-B", "-O", "independent_verify.py",
+  "--quiet", "--fail-fast", "--target", "2.7825", "weights.json",
+]
+timeout_seconds = 60
+expect_exit = 1
+expect_stdout_contains = ["VERDICT: REJECT"]
+
+[[claims.checks]]
+name = "independent-reject-tampered-h80"
+kind = "negative"
+argv = [
+  "{python}", "-E", "-B", "-O", "-c",
+  "import json, subprocess, sys; from decimal import Decimal; from pathlib import Path; d = json.loads(Path('weights.json').read_text()); d['h'][79] = f\"{Decimal(d['h'][79]) - Decimal('0.000000001'):.15f}\"; p = Path(sys.argv[1]) / 'bad_h80.json'; p.write_text(json.dumps(d)); sys.exit(subprocess.call([sys.executable, '-E', '-B', '-O', 'independent_verify.py', '--quiet', '--fail-fast', str(p)]))",
+  "{tmp_dir}",
+]
+timeout_seconds = 60
+expect_exit = 1
+expect_stdout_contains = ["VERDICT: REJECT"]

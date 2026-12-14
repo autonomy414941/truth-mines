@@ -1,0 +1,58 @@
+schema_version = 1
+family = "integer-chebyshev-factor-products"
+description = "Exact dyadic interval proof that t_Z([0, 1]) < 42263465 / 10^8 via a 237-factor integer polynomial product, together with a 213-atom dual obstruction proving no product from the 213-polynomial November library can reach 42264094674 / 10^11."
+
+[[claims]]
+id = "integer-chebyshev-bound-and-obstruction"
+summary = "Certify t_Z([0, 1]) < 42263465 / 10^8 for the 237-factor product and certify the 213-atom obstruction separating the 213-factor November library at 42264094674 / 10^11."
+tier = "standard"
+
+[[claims.inputs]]
+path = "product.json"
+sha256 = "675301e496a8f783eb8fcb467e91d67d33dd9322a7eb8a1f8170d50c212b6a48"
+
+[[claims.inputs]]
+path = "library-obstruction.json"
+sha256 = "1e9fb2195f0851309acf635bf9deb213c81da3686a82ef0b02b2f13a7c8b1c8d"
+
+[[claims.inputs]]
+path = "verify_product.py"
+sha256 = "b484f3040d39efd59c567dbae1bf56303bc04a9f7bc1996a4b45a879f8c51b2f"
+
+[[claims.checks]]
+name = "verify-product-and-library"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "verify_product.py"]
+timeout_seconds = 120
+expect_stdout_contains = [
+  "PASS: 213 atoms separate all 213 November factors at 42264094674/100000000000.",
+  "t_Z([0,1]) < 42263465/100000000. Point comparison and negative controls passed.",
+]
+
+[[claims.checks]]
+name = "tampered-product-rejected"
+kind = "negative"
+argv = [
+  "{python}",
+  "-E",
+  "-B",
+  "-O",
+  "-c",
+  "import json, pathlib, verify_product; data = json.loads(pathlib.Path('product.json').read_text(encoding='utf-8')); data['factors'][0][0] = max(1, data['factors'][0][0] // 2); bad = pathlib.Path('{tmp_dir}') / 'bad_product.json'; bad.write_text(json.dumps(data), encoding='utf-8'); verify_product.main(['--product', str(bad)])",
+]
+timeout_seconds = 120
+expect_stderr_contains = ["UncertifiedCell"]
+
+[[claims.checks]]
+name = "tampered-library-rejected"
+kind = "negative"
+argv = [
+  "{python}",
+  "-E",
+  "-B",
+  "-O",
+  "-c",
+  "import json, pathlib, verify_product; data = json.loads(pathlib.Path('library-obstruction.json').read_text(encoding='utf-8')); node0 = data['atoms'][0][0]; data['atoms'] = [[node0, m] for _, m in data['atoms']]; bad = pathlib.Path('{tmp_dir}') / 'bad_library.json'; bad.write_text(json.dumps(data), encoding='utf-8'); verify_product.verify_library(str(bad))",
+]
+timeout_seconds = 60
+expect_stderr_contains = ["library separation failed"]

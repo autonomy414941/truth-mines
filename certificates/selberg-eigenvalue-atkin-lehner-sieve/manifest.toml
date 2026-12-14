@@ -1,0 +1,184 @@
+schema_version = 1
+family = "selberg-eigenvalue-atkin-lehner-sieve"
+description = "Rigorous interval-arithmetic Atkin-Lehner sieve certificates proving Selberg's eigenvalue conjecture (no exceptional Maass newforms with eigenvalue in (0, 1/4)) for Gamma_0(2310), Gamma_0(8610), and a 542-level squarefree family with kappa(N) <= 120."
+
+[[claims]]
+id = "gamma0-2310-and-arithmetic"
+summary = "Certify no exceptional Maass newform for all 32 divisors N | 2310 (486 Atkin-Lehner/parity classes) and verify the arithmetic core, transform identities, known Maass form checks, and negative controls."
+tier = "standard"
+
+[[claims.inputs]]
+path = "verify_gamma0_2310.py"
+sha256 = "0d31c0da78ffbdfb2c7fdc484c925bd9f9c53dc63433975b880deb3a0a23b8ef"
+
+[[claims.inputs]]
+path = "verify_arithmetic_core.py"
+sha256 = "4719466a471642ec41824df229410b4206fcc9a78639b44770cb7a8f8b6ef72b"
+
+[[claims.inputs]]
+path = "check_transform_identities.py"
+sha256 = "bfc0a7f5b729a32dd63e4f88b3d2e173d04a33222821b40fa77a722cf22ce37c"
+
+[[claims.inputs]]
+path = "check_known_maass_forms.py"
+sha256 = "ff115e4b6094e97bbea5d0670c9479f0298ff6ebf38f33de1c9a6011c9f42816"
+
+[[claims.inputs]]
+path = "verify_negative_controls.py"
+sha256 = "d2f50eea45c6455e653067aee880af560a221df2442fe25577529f6efe7624e3"
+
+[[claims.inputs]]
+path = "level_certificates.py"
+sha256 = "cd1f7aa433952a720f44ae8b41be3cc0d4a841733741b60d7f5715686fefae29"
+
+[[claims.inputs]]
+path = "class_trace.py"
+sha256 = "cb9c1a481fc74f6037ef8c1c1ebbf2c912a8bc78052bc7f462213387ad6f0fc2"
+
+[[claims.inputs]]
+path = "positivity_certificate.py"
+sha256 = "9caefe0ae29cd947ee31d9f24b5ee41eab251cf51d5be8809ff423cd36b39d50"
+
+[[claims.inputs]]
+path = "ball.py"
+sha256 = "603e14975891ed8102daec7e89d7d1103a4d519075933e4526c0c4a72d2089ad"
+
+[[claims.inputs]]
+path = "reduced_forms.py"
+sha256 = "9cffc2ba4f30c10b15b9f8cee958252acb6eaae90c58019d81948b16378e36cd"
+
+[[claims.inputs]]
+path = "spline_basis.py"
+sha256 = "ac97b1551cc6063b2541f836457fdcaf456bd48409dffa29fcdcb8135c7d3ec8"
+
+[[claims.checks]]
+name = "verify-arithmetic-core"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "verify_arithmetic_core.py"]
+timeout_seconds = 120
+
+[[claims.checks]]
+name = "check-transform-identities"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "check_transform_identities.py"]
+timeout_seconds = 120
+
+[[claims.checks]]
+name = "check-known-maass-forms"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "check_known_maass_forms.py"]
+timeout_seconds = 120
+
+[[claims.checks]]
+name = "verify-negative-controls"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "verify_negative_controls.py"]
+timeout_seconds = 180
+expect_stdout_contains = ["PASS: all negative controls behave as required"]
+
+[[claims.checks]]
+name = "verify-gamma0-2310"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "verify_gamma0_2310.py"]
+timeout_seconds = 300
+expect_stdout_contains = ["PASS: no exceptional newform of level N | 2310; Selberg's conjecture holds for Gamma_0(2310)"]
+
+[[claims.checks]]
+name = "reject-constant-eigenvalue"
+kind = "negative"
+argv = [
+  "{python}",
+  "-E",
+  "-B",
+  "-O",
+  "-c",
+  "import sys, level_certificates; from class_trace import TraceEngine; eng = TraceEngine(level_certificates.DELTA, 23); _, ok = level_certificates.worst_bound(level_certificates.certify_level(eng, 1, 12, keep_constant=True)); (sys.stderr.write('constant eigenvalue rejected\\n'), sys.exit(1)) if not ok else sys.exit(0)",
+]
+timeout_seconds = 120
+expect_exit = 1
+expect_stderr_contains = ["constant eigenvalue rejected"]
+
+[[claims]]
+id = "family-table-kappa-le-120"
+summary = "Verify structural invariants of the 543-level certificate table (kappa(N) <= 120) and replay all 31 levels above 880 with support size <= 16."
+tier = "standard"
+
+[[claims.inputs]]
+path = "family_certificates.tsv"
+sha256 = "f305eb2efeffd82fb29a101ea7f96f131fb3f7a9964fad89da91767d73ea1d6f"
+
+[[claims.inputs]]
+path = "verify_family_table.py"
+sha256 = "09acc86a335c7aae6b0a2d9f5ca530c3fd625e122c84a8de2ac33d41d78fa487"
+
+[[claims.inputs]]
+path = "run_family_certificates.py"
+sha256 = "7c5864a2fe9246c89bfdca1ae973a9bf09330defef8bb5a5eb3b20216afcef35"
+
+[[claims.checks]]
+name = "verify-family-table"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "verify_family_table.py"]
+timeout_seconds = 300
+expect_stdout_contains = ["PASS: family table"]
+
+[[claims.checks]]
+name = "reject-tampered-table-bound"
+kind = "negative"
+argv = [
+  "{python}",
+  "-E",
+  "-B",
+  "-O",
+  "-c",
+  "import pathlib, verify_family_table; lines = pathlib.Path('family_certificates.tsv').read_text(encoding='utf-8').splitlines(); out = []; [out.append('\\t'.join(c[:4] + ['0.9999']) if c[0] == '890' else line) for line in lines for c in [line.split('\\t')]]; bad = pathlib.Path('{tmp_dir}') / 'bad_table.tsv'; bad.write_text('\\n'.join(out) + '\\n', encoding='utf-8'); verify_family_table.main(['--table', str(bad)])",
+]
+timeout_seconds = 180
+expect_stderr_contains = ["level 890 does not reproduce"]
+
+[[claims]]
+id = "gamma0-8610"
+summary = "Certify no exceptional Maass newform for all 32 divisors N | 8610 (486 Atkin-Lehner/parity classes, support size up to 28)."
+tier = "standard"
+
+[[claims.inputs]]
+path = "verify_gamma0_8610.py"
+sha256 = "bad39e74faf7bdede43dbd4590885ac4911ab2ec625673edd0461e42f325ba2b"
+
+[[claims.inputs]]
+path = "level_certificates.py"
+sha256 = "cd1f7aa433952a720f44ae8b41be3cc0d4a841733741b60d7f5715686fefae29"
+
+[[claims.inputs]]
+path = "class_trace.py"
+sha256 = "cb9c1a481fc74f6037ef8c1c1ebbf2c912a8bc78052bc7f462213387ad6f0fc2"
+
+[[claims.inputs]]
+path = "positivity_certificate.py"
+sha256 = "9caefe0ae29cd947ee31d9f24b5ee41eab251cf51d5be8809ff423cd36b39d50"
+
+[[claims.inputs]]
+path = "ball.py"
+sha256 = "603e14975891ed8102daec7e89d7d1103a4d519075933e4526c0c4a72d2089ad"
+
+[[claims.checks]]
+name = "verify-gamma0-8610"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "verify_gamma0_8610.py"]
+timeout_seconds = 180
+expect_stdout_contains = ["PASS: no exceptional newform of level N | 8610; Selberg's conjecture holds for Gamma_0(8610)"]
+
+[[claims.checks]]
+name = "reject-planted-exceptional-divisor-41"
+kind = "negative"
+argv = [
+  "{python}",
+  "-E",
+  "-B",
+  "-O",
+  "-c",
+  "import sys; from fractions import Fraction; import ball, level_certificates, positivity_certificate, verify_negative_controls; from class_trace import TraceEngine; eng = TraceEngine(level_certificates.DELTA, 23); cosets = eng.coset_vectors((41,), 23); vec = eng.class_vector((41,), {41: 1}, 0, 23, cosets); planted = [ball.add(v, w) for v, w in zip(vec, verify_negative_controls.planted_transform(Fraction(3, 10)))]; res = positivity_certificate.certify(planted, 12, level_certificates.DELTA); (sys.stderr.write('planted exceptional eigenvalue at level 41 rejected\\n'), sys.exit(1)) if not res['certified'] else sys.exit(0)",
+]
+timeout_seconds = 120
+expect_exit = 1
+expect_stderr_contains = ["planted exceptional eigenvalue at level 41 rejected"]

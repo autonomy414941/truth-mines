@@ -1,0 +1,64 @@
+schema_version = 1
+family = "landau-harnack-bound"
+description = "Exact rational Harnack-extension bounds and independent archive verifier improving Landau's constant lower bound to L > 0.51025."
+
+[[claims]]
+id = "harnack-extension-landau-051025"
+summary = "Exact rational verification of the Harnack extension scalar rows and independent archive-verifier self-test establishing L > 0.51025 from Wikstrom's Zenodo disk certificate."
+tier = "standard"
+
+[[claims.inputs]]
+path = "verify.py"
+sha256 = "db4a4bc21d637c0cc258e119e4fc67eba3d54b6dd21b63dc9fa173173ae0f688"
+
+[[claims.inputs]]
+path = "independent.py"
+sha256 = "d7c2b4bb362e4de19fb3ddbecddcde868e0ad98df08dcabc0415f5c1e146b218"
+
+[[claims.inputs]]
+zenodo_doi = "10.5281/zenodo.22849858"
+filename = "landau-certificate-051-1.0.0.zip"
+sha256 = "e2ddbefbdc299389745c2eb7a3b37c09a3bcd3531ac0ac4f4649909b8a266bbf"
+
+[[claims.checks]]
+name = "verify-harnack-scalars-and-controls"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "verify.py"]
+timeout_seconds = 60
+expect_exit = 0
+expect_stdout_contains = [
+  "9 negative controls passed.",
+  "Scalar checks passed.",
+]
+
+[[claims.checks]]
+name = "independent-verifier-self-test"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "independent.py", "--self-test"]
+timeout_seconds = 60
+expect_exit = 0
+expect_stdout_contains = [
+  "RESULT: PASS (self-test only; no archive checked)",
+]
+
+[[claims.checks]]
+name = "reject-stronger-target-bound"
+kind = "negative"
+argv = [
+  "{python}", "-E", "-B", "-O", "-c",
+  "from fractions import Fraction as Q; import verify; verify.check_row(*verify.ROWS[1], target=Q('0.510251'))",
+]
+timeout_seconds = 30
+expect_stderr_contains = ["insufficient shifted disk radius"]
+
+[[claims.checks]]
+name = "reject-tampered-synthetic-archive"
+kind = "negative"
+argv = [
+  "{python}", "-E", "-B", "-O", "-c",
+  "import sys; from pathlib import Path; import independent as ind; syn = ind.base_synthetic(); ind.mutate_leaf('[0.5104', '0.01', '[0.51026 +/- 0.00002]')(syn); path = Path(sys.argv[1]) / 'tampered.zip'; ind.write_synthetic(syn, path); sys.exit(ind.main(['--skip-archive-sha256', '--no-controls', str(path)]))",
+  "{tmp_dir}",
+]
+timeout_seconds = 60
+expect_exit = 1
+expect_stdout_contains = ["RESULT: FAIL:", "leaf-bounds"]

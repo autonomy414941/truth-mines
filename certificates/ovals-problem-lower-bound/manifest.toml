@@ -1,0 +1,45 @@
+schema_version = 1
+family = "ovals-problem-lower-bound"
+description = "Exact rational dual and primal certificate certifying the pointwise weight constant W in [0.9622182822, 0.9622184991] for the ovals problem lower bound."
+
+[[claims]]
+id = "pointwise-weight-bound"
+summary = "Exact rational linear-programming dual lower bound W >= 0.9622182822 and primal profile upper bound W <= 0.9622184991."
+tier = "standard"
+
+[[claims.inputs]]
+path = "certify_pointwise_weight.py"
+sha256 = "c13e1ba1de2306eb6e06eb76b55ddcd0e888348fbbc6932065a2baf76ac0bbb8"
+
+[[claims.checks]]
+name = "certify-dual-and-primal-bounds"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "certify_pointwise_weight.py"]
+timeout_seconds = 60
+expect_exit = 0
+expect_stdout_contains = [
+  "every length profile:   W >= 0.9622182822",
+  "one length profile has: W <= 0.9622184991",
+  "gain over the Hoelder constant:",
+]
+
+[[claims.checks]]
+name = "reject-nonmonotone-profile"
+kind = "negative"
+argv = [
+  "{python}", "-E", "-B", "-O", "-c",
+  "from fractions import Fraction; import certify_pointwise_weight as c; c.primal_upper_bound(Fraction(1, 100), Fraction(1, 2))",
+]
+timeout_seconds = 30
+expect_stderr_contains = ["profile is not monotone"]
+
+[[claims.checks]]
+name = "reject-false-stronger-lower-bound"
+kind = "negative"
+argv = [
+  "{python}", "-E", "-B", "-O", "-c",
+  "import sys; from fractions import Fraction; import certify_pointwise_weight as c; w = c.dual_lower_bound(); sys.exit(0 if w >= Fraction(9622185, 10**7) else 'false stronger bound rejected')",
+]
+timeout_seconds = 30
+expect_exit = 1
+expect_stderr_contains = ["false stronger bound rejected"]

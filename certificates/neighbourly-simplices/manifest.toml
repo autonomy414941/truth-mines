@@ -1,0 +1,277 @@
+schema_version = 1
+family = "neighbourly-simplices"
+description = "SAT, chirotope, and combinatorial certificates for triangle-free neighbourly codes, based neighbourly 4-simplices (b_4 = 9), non-realisable 21-word 5-codes, and rainbow transversals."
+
+[[claims]]
+id = "triangle-free-tree-codes"
+summary = "Verifies that C_1..C_7 (size floor(2^(k+1)/3)), the SAT-found 21-word 5-code, and the 4-word obstruction are triangle-free neighbourly codes."
+tier = "standard"
+
+[[claims.inputs]]
+path = "tree_code.py"
+sha256 = "95428c2eb6c7c41bad055c3dcd3753ab9a2a7d8b576cd669812d1837bfecc3dc"
+
+[[claims.inputs]]
+path = "check_code.py"
+sha256 = "8387c713f86f3b40e5cb1393b985d1c187794e2b8f8b6c0745b2f23573499728"
+
+[[claims.inputs]]
+path = "sat-found-21-word-code.txt"
+sha256 = "3f7bc810650eeeeaf4e6e77ac04824a37f0e4737e8b3a4b953082be05634d5d5"
+
+[[claims.inputs]]
+path = "four-word-obstruction-code.txt"
+sha256 = "4e27c12d1a37b2641ec81d2ced470649561f52eed5b28467878fb7ddebc8a0c7"
+
+[[claims.checks]]
+name = "self-check-tree-and-5-codes"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "check_code.py"]
+timeout_seconds = 60
+expect_exit = 0
+expect_stdout_contains = [
+  "C_7: 85 words, triangle-free neighbourly 7-code OK",
+  "sat-found-21-word-code.txt: 21 words, triangle-free neighbourly 5-code OK",
+  "four-word-obstruction-code.txt: 4 words, triangle-free neighbourly 5-code OK",
+]
+
+[[claims.checks]]
+name = "reject-tampered-21-word-code"
+kind = "negative"
+argv = [
+  "{python}", "-E", "-B", "-O", "-c",
+  "import subprocess, sys; from pathlib import Path; lines = [l for l in Path('sat-found-21-word-code.txt').read_text().splitlines() if l.strip() and not l.startswith('#')]; i = lines[0].index('0'); lines[0] = lines[0][:i] + '1' + lines[0][i+1:]; p = Path(sys.argv[1]) / 'bad_code.txt'; p.write_text('\\n'.join(lines) + '\\n'); sys.exit(subprocess.call([sys.executable, '-E', '-B', '-O', 'check_code.py', '5', str(p)]))",
+  "{tmp_dir}",
+]
+timeout_seconds = 30
+expect_stderr_contains = ["expected exactly 1 conflict"]
+
+[[claims]]
+id = "upper-bounds-t3-t4"
+summary = "Proves T_3 <= 5 and T_4 <= 10 by checking cube exclusions and UNSAT of every remaining largest-column cube via CaDiCaL (python-sat)."
+tier = "standard"
+
+[[claims.inputs]]
+path = "cube_bounds.py"
+sha256 = "b6098acef494f012467319ff47954231285d67ccac9ca724a6634a4e01c28e4c"
+
+[[claims.inputs]]
+path = "largest_column_cubes.py"
+sha256 = "adf63bdb31dda52aceb189c621d043c790351dd2d939929a895d778b7601f812"
+
+[[claims.inputs]]
+path = "certify.sh"
+sha256 = "12bd48ecb788eb81cfb3feaaca8dca7b2e06ab3559cbbc9d395288f31565c5a8"
+
+[[claims.checks]]
+name = "prove-t3-le-5-and-t4-le-10"
+kind = "positive"
+argv = [
+  "{python}", "-E", "-B", "-O", "-c",
+  "import subprocess, sys; from cube_bounds import cubes\nfor k, R, smax in ((3, 6, 2), (4, 11, 5)):\n    checked = 0\n    for a, b, N, reason in cubes(k, R, smax):\n        if N is None:\n            continue\n        r = subprocess.run([sys.executable, '-E', '-B', '-O', 'largest_column_cubes.py', str(k), str(R), str(N), str(a), str(b), '--no-triangle', '--side-max', str(smax), '--expect-unsat'], check=False)\n        if r.returncode != 0:\n            sys.exit(r.returncode)\n        checked += 1\n    print(f'T_{k} <= {R-1} verified: {checked} cubes UNSAT', flush=True)\n",
+]
+timeout_seconds = 300
+expect_exit = 0
+expect_stdout_contains = [
+  "T_3 <= 5 verified:",
+  "T_4 <= 10 verified:",
+]
+
+[[claims.checks]]
+name = "reject-false-bound-t3-le-4"
+kind = "negative"
+argv = [
+  "{python}", "-E", "-B", "-O", "largest_column_cubes.py",
+  "3", "5", "5", "2", "2", "--no-triangle", "--side-max", "2", "--expect-unsat",
+]
+timeout_seconds = 60
+expect_exit = 1
+expect_stdout_contains = ["SAT"]
+
+[[claims]]
+id = "based-families-b4-eq-9"
+summary = "Validates the chirotope encoding on the paper's 9 realisable based 4-simplices and proves UNSAT for all 66 candidate 10-word codes, establishing b_4 <= 9."
+tier = "heavy"
+
+[[claims.inputs]]
+path = "based_family_chirotope.py"
+sha256 = "6d39a099f37e1cc3fc8a15b33e0bd1cdacb190cdeda5993ac31d5b1e360ab909"
+
+[[claims.inputs]]
+path = "paper_chirotope_check.py"
+sha256 = "f455985cec2b4046d8c9a58822b192b7e4991b353a89299b3d2583b0bb7277a0"
+
+[[claims.inputs]]
+path = "ten-word-codes.txt"
+sha256 = "63938e176ef7165fbd31ef7190dccb3a7094acad1b455dc10c5ba0f086885aef"
+
+[[claims.inputs]]
+path = "certify_based.sh"
+sha256 = "73cac2d2f90e4e69c89484a9c689ec66143599b69607512c1a07139b993b436d"
+
+[[claims.checks]]
+name = "validate-paper-9-simplex-chirotope"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "paper_chirotope_check.py"]
+timeout_seconds = 60
+expect_exit = 0
+expect_stdout_contains = ["formula of the paper's code: SAT"]
+
+[[claims.checks]]
+name = "refute-all-66-ten-word-codes"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "based_family_chirotope.py", "ten-word-codes.txt", "--expect-unsat"]
+timeout_seconds = 1800
+expect_exit = 0
+expect_stdout_contains = ["66 codes: 0 SAT, 66 UNSAT"]
+
+[[claims.checks]]
+name = "reject-false-refutation-of-paper-9-code"
+kind = "negative"
+argv = [
+  "{python}", "-E", "-B", "-O", "-c",
+  "import subprocess, sys; from pathlib import Path; from paper_chirotope_check import SIDES\nrows = []\nfor s in SIDES:\n    w = ['*'] * 11\n    for x in s.split(','):\n        w[abs(int(x)) - 1] = '1' if int(x) > 0 else '0'\n    rows.append(''.join(w))\np = Path(sys.argv[1]) / 'paper9.txt'\np.write_text('\\n'.join(rows) + '\\n')\nsys.exit(subprocess.call([sys.executable, '-E', '-B', '-O', 'based_family_chirotope.py', str(p), '--expect-unsat']))\n",
+  "{tmp_dir}",
+]
+timeout_seconds = 60
+expect_exit = 1
+expect_stdout_contains = ["1 codes: 1 SAT, 0 UNSAT"]
+expect_stderr_contains = ["expected UNSAT, got SAT for code(s): [0]"]
+
+[[claims]]
+id = "nonrealisable-21-word-5-codes"
+summary = "Validates the unbased family chirotope encoding on the paper's 18-simplex family and proves UNSAT for the 4-word obstruction, C_5, and the SAT-found 21-word 5-code."
+tier = "standard"
+
+[[claims.inputs]]
+path = "family_chirotope.py"
+sha256 = "c7ce09885a39410933c85fd2af3b33fc129fe2fe38590b3d3a33084e648ca51e"
+
+[[claims.inputs]]
+path = "paper_family_chirotope_check.py"
+sha256 = "9578b7931cca757b615f3d977d8abc7a6788945b86e54a30f9c851b70d90466c"
+
+[[claims.inputs]]
+path = "tree_code.py"
+sha256 = "95428c2eb6c7c41bad055c3dcd3753ab9a2a7d8b576cd669812d1837bfecc3dc"
+
+[[claims.inputs]]
+path = "four-word-obstruction-code.txt"
+sha256 = "4e27c12d1a37b2641ec81d2ced470649561f52eed5b28467878fb7ddebc8a0c7"
+
+[[claims.inputs]]
+path = "sat-found-21-word-code.txt"
+sha256 = "3f7bc810650eeeeaf4e6e77ac04824a37f0e4737e8b3a4b953082be05634d5d5"
+
+[[claims.inputs]]
+path = "certify_families.sh"
+sha256 = "bfb5b002b419c7ebf3b4d03594a7a1c0f1943851b771d11a8d8b0cafd29079f4"
+
+[[claims.checks]]
+name = "validate-paper-18-simplex-chirotope"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "paper_family_chirotope_check.py"]
+timeout_seconds = 120
+expect_exit = 0
+expect_stdout_contains = [
+  "0 violated",
+  "three-term relations:",
+]
+
+[[claims.checks]]
+name = "refute-four-word-obstruction"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "family_chirotope.py", "four-word-obstruction-code.txt", "--expect-unsat"]
+timeout_seconds = 60
+expect_exit = 0
+expect_stdout_contains = [": UNSAT"]
+
+[[claims.checks]]
+name = "refute-tree-code-c5"
+kind = "positive"
+argv = [
+  "{python}", "-E", "-B", "-O", "-c",
+  "import subprocess, sys; from pathlib import Path; from tree_code import render, tree_code; p = Path(sys.argv[1]) / 'c5.txt'; p.write_text('\\n'.join(render(tree_code(5))) + '\\n'); sys.exit(subprocess.call([sys.executable, '-E', '-B', '-O', 'family_chirotope.py', str(p), '--expect-unsat']))",
+  "{tmp_dir}",
+]
+timeout_seconds = 120
+expect_exit = 0
+expect_stdout_contains = [": UNSAT"]
+
+[[claims.checks]]
+name = "refute-sat-found-21-word-code"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "family_chirotope.py", "sat-found-21-word-code.txt", "--expect-unsat"]
+timeout_seconds = 120
+expect_exit = 0
+expect_stdout_contains = [": UNSAT"]
+
+[[claims.checks]]
+name = "reject-false-refutation-when-shared-pure-columns-split"
+kind = "negative"
+argv = [
+  "{python}", "-E", "-B", "-O", "-c",
+  "import subprocess, sys; from pathlib import Path\nrows = [l.strip() for l in Path('four-word-obstruction-code.txt').read_text().splitlines() if l.strip() and not l.startswith('#')]\n# Split shared pure column index 2 into 4 private columns so the 4-word code becomes realisable.\nsplit_rows = [w[:2] + w[3:] + ''.join('0' if j == i else '*' for j in range(len(rows))) for i, w in enumerate(rows)]\np = Path(sys.argv[1]) / 'split4.txt'\np.write_text('\\n'.join(split_rows) + '\\n')\nsys.exit(subprocess.call([sys.executable, '-E', '-B', '-O', 'family_chirotope.py', str(p), '--expect-unsat']))\n",
+  "{tmp_dir}",
+]
+timeout_seconds = 60
+expect_exit = 1
+expect_stdout_contains = ["SAT"]
+
+[[claims]]
+id = "classification-and-rainbow-transversals"
+summary = "Classifies triangle-free 4-codes with 10 words (66 classes) and extremal neighbourly codes with triangles, verifying tau(V) <= Delta(V) across every class."
+tier = "standard"
+
+[[claims.inputs]]
+path = "classify_largest.py"
+sha256 = "a5fbe349113b2d40c10dfdd5e7fa75e77af05cd2b22853f67afe60f7414e25c5"
+
+[[claims.inputs]]
+path = "rainbow_transversals.py"
+sha256 = "9fd6ca51105b1b875a30869dbb0bcc949d26b26b6396c565b6f8478c0be1a27c"
+
+[[claims.inputs]]
+path = "cube_bounds.py"
+sha256 = "b6098acef494f012467319ff47954231285d67ccac9ca724a6634a4e01c28e4c"
+
+[[claims.inputs]]
+path = "largest_column_cubes.py"
+sha256 = "adf63bdb31dda52aceb189c621d043c790351dd2d939929a895d778b7601f812"
+
+[[claims.inputs]]
+path = "tree_code.py"
+sha256 = "95428c2eb6c7c41bad055c3dcd3753ab9a2a7d8b576cd669812d1837bfecc3dc"
+
+[[claims.checks]]
+name = "classify-and-verify-rainbow-transversals"
+kind = "positive"
+argv = [
+  "{python}", "-E", "-B", "-O", "-c",
+  "import subprocess, sys; from pathlib import Path\ntmp = Path(sys.argv[1])\nspecs = [\n    (4, 10, 5, False, 66),\n    (2, 3, 1, True, 1),\n    (3, 6, 3, True, 1),\n    (4, 10, 6, True, 154),\n    (4, 11, 6, True, 11),\n    (4, 12, 6, True, 1),\n]\nfor k, R, smax, tri, expect_n in specs:\n    cmd = [sys.executable, '-E', '-B', '-O', 'classify_largest.py', str(k), str(R), str(smax)]\n    if tri:\n        cmd.append('--triangles')\n    out = subprocess.check_output(cmd, text=True)\n    kind = 'neighbourly' if tri else 'triangle-free neighbourly'\n    marker = f'{expect_n} classes of {kind} {k}-codes with {R} words'\n    if marker not in out:\n        raise SystemExit(f'missing marker {marker!r}')\n    path = tmp / f'cls_{k}_{R}_{int(tri)}.out'\n    path.write_text(out)\n    r = subprocess.run([sys.executable, '-E', '-B', '-O', 'rainbow_transversals.py', str(k), str(path), '--assert-le-delta'], check=False)\n    if r.returncode != 0:\n        sys.exit(r.returncode)\nprint('all classification and rainbow transversal checks passed')\n",
+  "{tmp_dir}",
+]
+timeout_seconds = 300
+expect_exit = 0
+expect_stdout_contains = ["all classification and rainbow transversal checks passed"]
+
+[[claims.checks]]
+name = "reject-tampered-non-neighbourly-class-file"
+kind = "negative"
+argv = [
+  "{python}", "-E", "-B", "-O", "-c",
+  "import subprocess, sys; from pathlib import Path\np = Path(sys.argv[1]) / 'bad_cls.out'\np.write_text('class first seen in cube (1, 1); tree code: False\\n  00\\n  11\\n  1*\\n')\nsys.exit(subprocess.call([sys.executable, '-E', '-B', '-O', 'rainbow_transversals.py', '2', str(p), '--assert-le-delta']))\n",
+  "{tmp_dir}",
+]
+timeout_seconds = 30
+expect_stderr_contains = ["not a neighbourly code"]
+
+[[claims.checks]]
+name = "reject-triangle-in-triangle-free-checker"
+kind = "negative"
+argv = [
+  "{python}", "-E", "-B", "-O", "-c",
+  "from classify_largest import check; check(['0000', '0001', '001*'], 4, triangles=False)",
+]
+timeout_seconds = 30
+expect_stderr_contains = ["triangle detected in triangle-free code"]

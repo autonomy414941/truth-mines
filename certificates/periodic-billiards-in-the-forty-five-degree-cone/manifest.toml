@@ -1,0 +1,70 @@
+schema_version = 1
+family = "periodic-billiards-in-the-forty-five-degree-cone"
+description = "Exact scaled-integer and symbolic unfolding certificate establishing a periodic billiard trajectory in every triangle inside the 45-degree angular cone."
+
+[[claims]]
+id = "complete-45-degree-angular-cone"
+summary = "Replays the exact literal reflection controls, cusp phase rectangles, and finite scaled-integer subdivision cover of the 45-degree angular cone."
+tier = "standard"
+
+[[claims.inputs]]
+path = "words.json"
+sha256 = "a0605aae030067201bddb86cf4bde18a43dd6d2a91f5f0934fd7be0a102d1a1b"
+
+[[claims.inputs]]
+path = "cover.json"
+sha256 = "47ff7503b8b2d0c6ffa39dafb7368b33731b04f9a574caa24c97b7184a439ab3"
+
+[[claims.inputs]]
+path = "verify.py"
+sha256 = "b95c0cfc2d5a6b9ec07c17ea665b8a0225aa19797e1bd6d5223a6fb0cb28014c"
+
+[[claims.inputs]]
+path = "compact.py"
+sha256 = "7764f41a08d173e672e2b1d58e5166838539219de8cf7d321f7466e177fff18d"
+
+[[claims.inputs]]
+path = "cusp.py"
+sha256 = "b4769a421008b1253fa85201188ba138ce73e68620fc628edcfc031a29d94503"
+
+[[claims.inputs]]
+path = "unfolding.py"
+sha256 = "5296f7f34878e3c11c766fc092340875b9fc6c6a6393751fad53cd260d646135"
+
+[[claims.inputs]]
+path = "controls.py"
+sha256 = "dc754b22bfe8dc9ff580d8204c5b1ef5ee082c1737608b5ccb561f235891c3b9"
+
+[[claims.checks]]
+name = "verify-complete-angular-cone"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "verify.py"]
+timeout_seconds = 120
+expect_exit = 0
+expect_stdout_contains = [
+  "Exact literal reflections and negative controls passed.",
+  "Thin phase rectangles: 13",
+  "Finite leaf census:",
+]
+
+[[claims.checks]]
+name = "reject-tampered-cover-leaf"
+kind = "negative"
+argv = [
+  "{python}", "-E", "-B", "-O", "-c",
+  "import json, sys; from pathlib import Path; import verify; trees = json.loads(Path('cover.json').read_text()); trees['13'] = 'A'; p = Path(sys.argv[1]) / 'bad_cover.json'; p.write_text(json.dumps(trees)); verify.main(['--cover', str(p)])",
+  "{tmp_dir}",
+]
+timeout_seconds = 60
+expect_stderr_contains = ["invalid A leaf at scale 13"]
+
+[[claims.checks]]
+name = "reject-tampered-unbalanced-word"
+kind = "negative"
+argv = [
+  "{python}", "-E", "-B", "-O", "-c",
+  "import json, sys; from pathlib import Path; import verify; words = json.loads(Path('words.json').read_text()); k = sorted(words)[0]; words[k][0][0] = 3 - words[k][0][0]; p = Path(sys.argv[1]) / 'bad_words.json'; p.write_text(json.dumps(words)); verify.main(['--words', str(p)])",
+  "{tmp_dir}",
+]
+timeout_seconds = 60
+expect_stderr_contains = ["unstable itinerary"]

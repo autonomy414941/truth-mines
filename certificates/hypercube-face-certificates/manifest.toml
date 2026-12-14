@@ -1,0 +1,58 @@
+schema_version = 1
+family = "hypercube-face-certificates"
+description = "Exact rational 5-face linear-forest averaging certificates proving sharp upper bounds on coils and snakes in hypercubes Q_n for n = 9..13, plus 9-cube lower-bound witnesses of length 192 (coil) and 191 (snake)."
+
+[[claims]]
+id = "hypercube-coil-and-snake-bounds"
+summary = "Enumerate all 20,594 5-face linear-forest orbits, certify exact rational coil and snake upper bounds for Q_9 through Q_13, and verify the length-192 coil and length-191 snake witnesses in Q_9."
+tier = "standard"
+
+[[claims.inputs]]
+path = "weights.json"
+sha256 = "7e5bc5f5e89f6c8aad9ff9d99425d43255e96c9cb539308451319243a3d821bb"
+
+[[claims.inputs]]
+path = "lower-witnesses.json"
+sha256 = "03a7decf7f00c802ab32a9ccabb05c3a4cc58aeb38b5eae1c402192a5861f365"
+
+[[claims.inputs]]
+path = "verify_faces.py"
+sha256 = "abb2af4824aa8567efa06e4d83f27617a9bd945ae7a552f2f0e688a3b3c5de4d"
+
+[[claims.checks]]
+name = "verify-faces"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "verify_faces.py"]
+timeout_seconds = 120
+expect_stdout_contains = [
+  "Five-face linear forest orbits: 20594",
+  "Both lower witnesses and negative controls passed.",
+]
+
+[[claims.checks]]
+name = "tampered-weights-rejected"
+kind = "negative"
+argv = [
+  "{python}",
+  "-E",
+  "-B",
+  "-O",
+  "-c",
+  "import json, pathlib, verify_faces; data = json.loads(pathlib.Path('weights.json').read_text(encoding='utf-8')); data['9']['coil'] = {'root': [], 'cut': [], 'mom': []}; bad = pathlib.Path('{tmp_dir}') / 'bad_weights.json'; bad.write_text(json.dumps(data), encoding='utf-8'); verify_faces.check(weights_path=str(bad))",
+]
+timeout_seconds = 120
+expect_stderr_contains = ["certificate misses target"]
+
+[[claims.checks]]
+name = "tampered-witness-rejected"
+kind = "negative"
+argv = [
+  "{python}",
+  "-E",
+  "-B",
+  "-O",
+  "-c",
+  "import json, pathlib, verify_faces; data = json.loads(pathlib.Path('lower-witnesses.json').read_text(encoding='utf-8')); s = data['coil']; data['coil'] = s[0] + s[0] + s[2:]; bad = pathlib.Path('{tmp_dir}') / 'bad_witnesses.json'; bad.write_text(json.dumps(data), encoding='utf-8'); verify_faces.check(witnesses_path=str(bad))",
+]
+timeout_seconds = 60
+expect_stderr_contains = ["invalid lower witness"]

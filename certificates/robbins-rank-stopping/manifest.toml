@@ -1,0 +1,172 @@
+schema_version = 1
+family = "robbins-rank-stopping"
+description = "Rigorous exact-rational and Arb interval-arithmetic bounds for Robbins' rank-stopping problem: separation of history-dependent policies (V < 2.3247 via one optional veto) from all memoryless threshold policies (J > 2.32659907653), plus refined history-dependent upper bounds and independent re-verifiers."
+
+[[claims]]
+id = "one-veto-and-controls"
+summary = "Certify the exact rational balanced-kernel gate (J > 2.32625), the one-veto upper bound (< 2.325), and exact structural controls."
+tier = "standard"
+
+[[claims.inputs]]
+path = "gate.py"
+sha256 = "37d8df1ddbe54252438d1d1408305fe6e89117eec3fbf1b219b2ea2996ab5de3"
+
+[[claims.inputs]]
+path = "one_veto.py"
+sha256 = "32a26657fd761c9813831cbc13bed76db024e7902f03d48c18debdf7539c6e0e"
+
+[[claims.inputs]]
+path = "check_controls.py"
+sha256 = "cab377911b76ff034a3fa6880ede109c3b7c87a62848e5d5acbdbee6380ce5f6"
+
+[[claims.checks]]
+name = "gate-rational-enclosure"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "gate.py"]
+timeout_seconds = 60
+expect_stdout_contains = ["Outward enclosure, in units of 1/1000000000:"]
+
+[[claims.checks]]
+name = "one-veto-upper-bound"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "one_veto.py"]
+timeout_seconds = 60
+expect_stdout_contains = ["Upper bound on one-veto risk (with outward rounding):"]
+
+[[claims.checks]]
+name = "check-controls"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "check_controls.py"]
+timeout_seconds = 60
+expect_stdout_contains = ["Passed exact cell, baseline, orientation, count, mark and sign controls."]
+
+[[claims.checks]]
+name = "reject-impossible-one-veto-bound"
+kind = "negative"
+argv = [
+  "{python}",
+  "-E",
+  "-B",
+  "-O",
+  "-c",
+  "import sys; from flint import arb; import one_veto; u = one_veto.upper_rank(n=96); (sys.stderr.write('impossible one-veto bound rejected\\n'), sys.exit(1)) if not (u < arb(231)/100) else sys.exit(0)",
+]
+timeout_seconds = 60
+expect_exit = 1
+expect_stderr_contains = ["impossible one-veto bound rejected"]
+
+[[claims]]
+id = "memoryless-lower-bound"
+summary = "Certify the high-precision memoryless threshold lower bound (J > 2.32659907653) via both primary Arb circulation and independent dual Arb re-verifiers."
+tier = "standard"
+
+[[claims.inputs]]
+path = "memoryless.py"
+sha256 = "0fbbcdc1180d06a5b0152e62378af4ef70b2d9883c6261d1baa9b4288b09174a"
+
+[[claims.inputs]]
+path = "independent/memoryless_dual.py"
+sha256 = "50c75d9508ae702c8e41f3cc3148d5687b89b4ead770bb07543f9cb9e55ff0e7"
+
+[[claims.inputs]]
+path = "independent/dual_arb.py"
+sha256 = "99ba9eca973164b4d92d3a88573147b35b98e30ee7f0728c429c9d73ca9d07d9"
+
+[[claims.checks]]
+name = "memoryless-enclosure"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "memoryless.py"]
+timeout_seconds = 180
+expect_stdout_contains = ["524288 cells: lower"]
+
+[[claims.checks]]
+name = "independent-memoryless-dual"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "independent/memoryless_dual.py"]
+timeout_seconds = 180
+expect_stdout_contains = ["ALL CHECKS PASSED"]
+
+[[claims.checks]]
+name = "independent-dual-arb"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "dual_arb.py"]
+cwd = "independent"
+timeout_seconds = 180
+expect_stdout_contains = ["Circulation lower and upper bounds:"]
+
+[[claims.checks]]
+name = "reject-constant-rule-memoryless"
+kind = "negative"
+argv = [
+  "{python}",
+  "-E",
+  "-B",
+  "-O",
+  "-c",
+  "import sys; from fractions import Fraction as F; import gate; lo, hi = gate.enclose([F(1)] * 16); (sys.stderr.write('constant rule rejected by memoryless bound\\n'), sys.exit(1)) if not (hi < F(232661, 100000)) else sys.exit(0)",
+]
+timeout_seconds = 60
+expect_exit = 1
+expect_stderr_contains = ["constant rule rejected by memoryless bound"]
+
+[[claims]]
+id = "history-upper-bound"
+summary = "Certify the refined history-dependent one-veto upper bound via primary Arb quadrature and independent replay and Arb verifiers."
+tier = "heavy"
+
+[[claims.inputs]]
+path = "history.py"
+sha256 = "b50f0fcaf55d8602b10ca673b01e1fb0e2b5b79690c5c67adefe20cabfb39280"
+
+[[claims.inputs]]
+path = "independent/history_replay.py"
+sha256 = "c524e7059b230a9c9ff25000ef6db76c23822f7efca9a3ca22670f7dd4dbc6d9"
+
+[[claims.inputs]]
+path = "independent/history_arb.py"
+sha256 = "46525d8cad82bacbe8ca388f981133cc18ef2f52f67c58daeeb425f5c242a9ae"
+
+[[claims.checks]]
+name = "history-enclosure"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "history.py"]
+timeout_seconds = 1800
+
+[[claims.checks]]
+name = "independent-history-replay"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "independent/history_replay.py"]
+timeout_seconds = 1800
+
+[[claims.checks]]
+name = "independent-history-replay-average"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "independent/history_replay.py", "--cells", "1024", "--average"]
+timeout_seconds = 1800
+
+[[claims.checks]]
+name = "independent-history-arb"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "independent/history_arb.py"]
+timeout_seconds = 1800
+expect_stdout_contains = ["RESULT: CERTIFIED V < threshold"]
+
+[[claims.checks]]
+name = "reject-impossible-history-threshold"
+kind = "negative"
+argv = [
+  "{python}",
+  "-E",
+  "-B",
+  "-O",
+  "independent/history_arb.py",
+  "--rmesh",
+  "1/10:1:16:1",
+  "--ymesh",
+  "1:11/5:16:1",
+  "--threshold",
+  "2.3",
+]
+timeout_seconds = 120
+expect_exit = 1
+expect_stdout_contains = ["RESULT: NOT CERTIFIED"]
