@@ -216,9 +216,39 @@ literature hypotheses baked into definitions:
      `inSchmidtCone_two_of_isPPT_two_one_one_compression_sum`,
      `inSchmidtCone_of_isPPT_bipartite_grid_cover`, `isSeparable_of_isPPT_grid_matching`,
      `inSchmidtCone_of_isPPT_grid_cover_with_isolated_cells`).
-11. **`Main.lean` — Target Propositions, Two-Way Biconjugate, Choi-Lifting, Pure-Image Rank, Single `I_4` Schur-Lift Equivalence, and Cross-Dimensional Reductions**:
+11. **`IdentityLiftAndQutritReduction.lean` — Unconditional `3 ⊗ 4` Constant-Rank-`3` Elimination Without Woronowicz, Stiefel `2d × 2d` Matrix-PSD Equivalence, and Gauge-Rotated Co-CP Peel-Off**:
+   - **Direct `2 ⊗ 3` complete positivity of `E₂₃`-annihilated `1`-positive maps without Woronowicz**
+     (`isCompletelyPositive_swapChoiMap_iff`,
+     `isCompletelyPositive_fin2_fin3_of_apply_pureProj_mulVec_star_eq_zero`): proves via
+     $\{1, -1, i, -i\}$ polynomial polarization and explicit rank-$1$ product-vector realization of
+     $(\xi(0,1)-\xi(1,0), \xi(0,2), \xi(1,2))$ that every $1$-positive map
+     $\kappa' : M_2(\mathbb{C}) \to M_3(\mathbb{C})$ satisfying
+     $\kappa'(\mathrm{pureProj}(u)) \overline{E_{23} u} = 0$ is **completely positive**.
+   - **Unconditional elimination of the `A = rankThreeProj4` branch on `3 ⊗ 4` (modulo `3 ⊗ 3` only)**
+     (`isCompletelyPositive_of_constant_rankThree_schurLift_fin3_of_coupling_ne_zero`,
+     `factors_through_fin3_of_constant_rankThree_schurLift_fin3_of_coupling_eq_zero`,
+     `not_exists_constant_rankThree_schurLift_fin3_of_qutritTwoPositiveDecomposable`): proves
+     without Woronowicz that every $2$-positive constant-rank-$3$ Schur lift on
+     $M_3(\mathbb{C}) \to M_4(\mathbb{C})$ with nonzero last-row coupling $R \ne 0$ is
+     **completely positive** (splitting on $\operatorname{rank}(R) = 2$ via
+     $\det[R_0, R_1, \overline{R_0 \times R_1}] = \|R_0 \times R_1\|^2 > 0$ and on
+     $\operatorname{rank}(R) = 1$ via bipartite Choi-swap rank-$1$ peeling at $|e_3\rangle\langle e_3|$
+     and Moore–Penrose identity $c_R \langle v_0, A_0^+ v_0 \rangle = 1$), while $R = 0$ factors
+     through $M_3(\mathbb{C}) \to M_3(\mathbb{C})$.
+   - **Stiefel `2d × 2d` matrix-PSD equivalence and pseudoinverse-free orthogonal gauge co-CP peeling on `A = I_n`**
+     (`grassmannSchurMatrix`, `isTwoPositive_choiIdentityLift_iff_grassmannSchurMatrix_posSemidef`,
+     `gaugeCommutatorPeeledMap`, `isDecomposableMap_choiIdentityLift_of_gaugeCommutatorPeeledMap`,
+     `scalarCommutatorPeeledMap`, `isDecomposableMap_choiIdentityLift_of_scalarCommutatorPeeledMap`):
+     equates $2$-positivity of `trivialLift Fin.castSuccEmb κ + choiRankLift 1 D` to positive
+     semidefiniteness of the $2d \times 2d$ operator
+     $[V^\dagger(\kappa(E_{i,j}) + D_i(I - V V^\dagger)D_j^\dagger)V]_{i,j}$ over all Stiefel
+     $2$-frames $V^\dagger V = I_2$, and constructs a pseudoinverse-free orthogonal gauge family
+     $(c D_i - s K_i, s D_i + c K_i)$ ($c^2 + s^2 = 1$) of co-CP peelings specializing at $K = 0$,
+     $s^2 = \alpha \in [0, 1]$ to $C_\kappa(i, j) + \alpha(D_i D_j^\dagger - D_j^\dagger D_i)$.
+12. **`Main.lean` — Target Propositions, Two-Way Biconjugate, Choi-Lifting, Pure-Image Rank, Single `I_4` Stiefel Matrix-PSD Equivalence, and Cross-Dimensional Reductions**:
    - Defines `QuquartPPTSchmidtNumberThree`, `QuquartTwoPositiveMapsDecomposable`,
-     `QutritQuquartPPTSchmidtNumberThree`, and `FourByFivePPTSchmidtNumberAtMostThree`.
+     `QutritQuquartPPTSchmidtNumberThree`, `FourByFivePPTSchmidtNumberAtMostThree`, and
+     `QutritTwoPositiveMapsDecomposable`.
    - Proves `ququartTwoPositiveMapsDecomposable_iff_not_ququartPPTSchmidtNumberThree` (`↔`),
      `qutritQuquartTwoPositiveMaps_iff_not_qutritQuquartSN3` (`↔`),
      `qutritQuquartSN3_iff_exists_choiLift_twoPositive_indecomposable` (`↔`),
@@ -230,6 +260,9 @@ literature hypotheses baked into definitions:
      `ququartSN3_iff_qutritQuquartSN3_or_exists_canonical_schurLift` (`↔`),
      `ququart_twoPositive_decomposable_of_all_pure_rankAtMost_three_of_not_qutritQuquartSN3`,
      `ququartSN3_iff_qutritQuquartSN3_or_exists_identity_schurLift` (`↔`),
+     `qutritQuquart_constant_rankThree_nonfactoring_isCompletelyPositive`,
+     `qutritQuquartSN3_iff_exists_stiefel_schurLift_of_qutritTwoPositiveDecomposable` (`↔`),
+     `ququartSN3_iff_qutritQuquartSN3_or_exists_stiefel_schurLift` (`↔`),
      `qutritQuquart_isPPT_inSchmidtCone_two_of_hook_compression_union`,
      `ququart_isPPT_inSchmidtCone_two_of_hook_compression_union`,
      `qutritQuquart_imp_ququart`, `not_ququartSN3_imp_fourByFive_atMostThree`,
@@ -323,15 +356,12 @@ literature hypotheses baked into definitions:
   - **Analytical elimination of the `A = rankThreeProj4` projective-bundle branch of `E35`**: via degree-$6$ and degree-$4$ determinant identities on $\Phi(\mathrm{pureProj}(u, t))$, bipartite Choi-swap rank peeling at $|e_3\rangle\langle e_3|$, and $\Lambda^2(\mathbb{C}^3)$ cross-product complete positivity, `not_exists_constant_rankThree_schurLift_fin4_of_qutritQuquartDecomposable` and `ququart_twoPositive_decomposable_of_all_pure_rankAtMost_three_of_not_qutritQuquartSN3` prove unconditionally (modulo $3 \otimes 4$) that *every* $2$-positive map $\Phi : M_4(\mathbb{C}) \to M_4(\mathbb{C})$ whose pure-state outputs all have operator rank $\le 3$ is decomposable—collapsing `E35` (`ququartSN3_iff_qutritQuquartSN3_or_exists_identity_schurLift`) to a single $I_4$-anchored branch.
   - **Zero-shift $I_4$ co-CP peel-off phenomenon**: vectorized Grassmannian L-BFGS tests on zero-shift $I_4$-lifts of strictly indecomposable $1$-positive maps (Choi-1975 on $3 \times 4$ with $\operatorname{dist}_{\mathrm{dec}}(\kappa) = 0.3388$; Cho–Kye–Lee $(0.5, 0.1, 2.6)$ with $\operatorname{dist}_{\mathrm{dec}}(\kappa) = 0.1808$) reveal that splitting $D_i = D_{1,i} + F_i^\dagger$ in `coCPPeeledMap` cancels the negative Choi eigenvalue of $C_\kappa$ via the transposed co-CP subtraction $-F_j A_2^+ F_i^\dagger$ (`dist_dec(C_Φ) = 0.000000`) while $\mu_2(C_\Phi) \le -0.425 < 0$, long before the rank-$\le 2$ Grassmannian residual penalty can make $\Phi$ $2$-positive.
   - **Multi-component $(1, 1)$-compression unions and non-hook grid configurations**: single oblique $(1, 1)$-compression spaces force separability (`isSeparable_of_isPPT_one_one_compression`), pairwise sums of $(1, 1)$-compression spaces force `InSchmidtCone 2` (`inSchmidtCone_two_of_isPPT_two_one_one_compression_sum`), and $(k_1, k_2)$-covered coordinate grids together with arbitrary row/column-isolated $(1, 1)$ matching components decouple into `InSchmidtCone (max (max k₁ k₂) 1)` (`inSchmidtCone_of_isPPT_grid_cover_with_isolated_cells`).
+- **Unconditional `3 ⊗ 4` constant-rank-$3$ elimination without Woronowicz, $4 \otimes 5$ witness peel-off anatomy, and full-rank Breuer–Hall $I_4$-lift diagnostics**:
+  - **Both `E35` ($4 \otimes 4$) and Question 3.9 ($3 \otimes 4$ modulo $3 \otimes 3$) collapse to $A = I_4$**: `IdentityLiftAndQutritReduction.lean` eliminates the $A = \operatorname{diag}(1,1,1,0)$ constant-rank-$3$ branch on $3 \otimes 4$ without appealing to Woronowicz's $2 \otimes 3$ theorem (`qutritQuquart_constant_rankThree_nonfactoring_isCompletelyPositive`), reducing both $3 \otimes 4$ (modulo $3 \otimes 3$) and $4 \otimes 4$ to the Stiefel $2d \times 2d$ matrix-PSD condition `(grassmannSchurMatrix κ D V).PosSemidef` vs. `gaugeCommutatorPeeledMap κ D K c s`.
+  - **$4 \otimes 5$ witness peel-off vs. full-rank $3 \times 4 \to 4 \times 4$ Breuer–Hall $I_4$-lifts**: on `grid4x5SN3State` ($M = 200$), the $2$-positive indecomposable witness $C_{\Phi_{45}} = W_0 - \mu_2(W_0) I_{20}$ ($v_{\mathrm{PPT}} = -6.06 \times 10^{-3} < 0$) has rank-$5$ corner $A_{45} = \Phi_{45}(E_{3,3})$ and peels to a $1$-positive $3 \times 5$ map $C_{\kappa_{45}}$ with a single negative eigenvalue ($-0.9091$) and $v_{\mathrm{PPT}}(C_{\kappa_{45}}) = -9.81 \times 10^{-2}$. By contrast, on the $6$-negative-eigenvalue full-rank Breuer–Hall restriction $\kappa_{\mathrm{BH}} : M_3(\mathbb{C}) \to M_4(\mathbb{C})$ ($\mu_1 = 0$, $v_{\mathrm{PPT}} = -(3 - 2\sqrt{2}) \approx -0.1716$), maximizing $\mu_2(C_\Phi)$ over $\|D\|_F \le R$ ($R \in [0.5, 4.0]$) keeps $|\mu_2(C_\Phi)|$ strictly $5.8\times$ to $12.4\times$ larger than $|v_{\mathrm{PPT}}(C_\Phi)|$ ($\mu_2 = -0.840$ vs. $v_{\mathrm{PPT}} = -0.137$ at $R = 0.5$; $\mu_2 = -0.204$ vs. $v_{\mathrm{PPT}} = -0.0164$ at $R = 4.0$, with Ostrowski $O(1/R^2)$ decay as $R \to \infty$), while Horodecki's $2 \times 4 \to 3 \times 4$ $I_4$-lift already turns decomposable ($v_{\mathrm{PPT}} > 0$) at $R = 0.5$ with $\mu_2 = -0.726 < 0$.
 - **Next campaign steps**:
-  1. **Single $I_4$-anchored Schur-complement vs. co-CP peel-off settlement (`A = I_4`)**:
-     exploit `ququartSN3_iff_qutritQuquartSN3_or_exists_identity_schurLift`,
-     `isTwoPositive_choiIdentityLift_iff_orthonormal`, and
-     `isDecomposableMap_trivialLift_add_choiIdentityLift_iff` to compare the Grassmannian
-     orthonormal Schur lower bound against the transposed co-CP peel-off splitting for
-     $I_4$-anchored lifts of indecomposable $1$-positive maps $M_2(\mathbb{C}) \to M_4(\mathbb{C})$
-     and $M_3(\mathbb{C}) \to M_4(\mathbb{C})$ (plus unconditional $3 \otimes 4$ elimination of
-     `rankThreeProj4` without Woronowicz).
+  1. **Analytical comparison of `grassmannSchurMatrix` vs. `gaugeCommutatorPeeledMap` on the unified $A = I_4$ branch**:
+     average `(grassmannSchurMatrix κ D V).PosSemidef` over isometric $2$-frames $V \in \mathrm{St}(2, 4)$ (where $\mathbb{E}_V[I_4 - V V^\dagger] = \frac{1}{2} I_4$) against the transposed co-CP peel-off family `gaugeCommutatorPeeledMap κ D K c s` ($c^2 + s^2 = 1$, including `scalarCommutatorPeeledMap κ D α` at $\alpha = 1/2$) to determine whether Stiefel $2$-positivity forces decomposability for all $I_4$-anchored lifts $M_3(\mathbb{C}) \to M_4(\mathbb{C})$ and $M_4(\mathbb{C}) \to M_4(\mathbb{C})$.
   2. **Overlapping oblique $(1, 1)$-compression & $\mathrm{Skew}_3(\mathbb{C})$ fiber configurations**:
      classify whether any remaining overlapping multi-component reducible intersection
      $V \cap \Sigma_2$ in $3 \otimes 4$ or $4 \otimes 4$ beyond hook unions, pairwise $(1, 1)$

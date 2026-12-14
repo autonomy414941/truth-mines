@@ -8,6 +8,7 @@ import TruthMines.QuquartPPTSchmidtNumber.ChoiPeelOff
 import TruthMines.QuquartPPTSchmidtNumber.RankBoundedPeelOff
 import TruthMines.QuquartPPTSchmidtNumber.SchurAndCompressionObstructions
 import TruthMines.QuquartPPTSchmidtNumber.CoCPAndRankThreeElimination
+import TruthMines.QuquartPPTSchmidtNumber.IdentityLiftAndQutritReduction
 
 /-!
 # Open Quantum Problems E35: Schmidt Number of Two-Ququart PPT States and `2`-Positive Maps
@@ -67,6 +68,14 @@ Schmidt number three"*):
   every `3 ⊗ 4` or `4 ⊗ 4` `IsPPT` operator supported on any oblique `GL_m(ℂ) × GL_4(ℂ)`
   rank-`(2, 2)` non-block-diagonal hook-compression union lies unconditionally in
   `InSchmidtCone 2`.
+* `ququartSN3_iff_qutritQuquartSN3_or_exists_identity_schurLift`,
+  `ququartSN3_iff_qutritQuquartSN3_or_exists_stiefel_schurLift`,
+  `qutritQuquart_constant_rankThree_nonfactoring_isCompletelyPositive`, and
+  `qutritQuquartSN3_iff_exists_stiefel_schurLift_of_qutritTwoPositiveDecomposable`:
+  eliminates the constant-rank-`3` bundle unconditionally for `4 ⊗ 4` (modulo `3 ⊗ 4`) and for
+  all non-factoring (`R ≠ 0`) `3 ⊗ 4` lifts without Woronowicz, collapsing both `E35` (`4 ⊗ 4`)
+  and Question 3.9 (`3 ⊗ 4`, modulo `3 ⊗ 3`) to a single `I_4`-anchored Stiefel `2d × 2d`
+  matrix-PSD vs. gauge-rotated co-CP peel-off condition.
 * `qutritQuquart_imp_ququart`, `not_ququartSN3_imp_fourByFive_atMostThree`,
   `not_isSeparable_all_hyperplaneProj_of_ququartSN3`, and
   `ququart_witness_certifies_sn3_and_indecomposable`.
@@ -613,5 +622,115 @@ theorem ququart_twoPositive_decomposable_of_all_pure_rankAtMost_three_of_not_qut
     IsDecomposableMap Φ :=
   isDecomposableMap_of_isTwoPositive_fin4_all_pure_rankAtMost_three
     (qutritQuquartTwoPositiveMaps_iff_not_qutritQuquartSN3.mpr hno34) hΦ hrank3
+
+/-- **Two-Qutrit `2`-Positive Decomposability Proposition (`3 ⊗ 3`, Yang–Leung–Tang 2016 Theorem 1.1)**:
+every `2`-positive linear map `Ψ : M_3(ℂ) →ₗ[ℂ] M_3(ℂ)` is decomposable. -/
+def QutritTwoPositiveMapsDecomposable : Prop :=
+  ∀ Ψ : Matrix (Fin 3) (Fin 3) ℂ →ₗ[ℂ] Matrix (Fin 3) (Fin 3) ℂ,
+    IsKPositive 2 Ψ → IsDecomposableMap Ψ
+
+/-- **Unconditional Complete Positivity of Non-Factoring (`R ≠ 0`) Constant-Rank-`3` Lifts on `3 ⊗ 4`**
+(proved directly via polarization and bipartite Choi-swap peeling, without Woronowicz):
+any `2`-positive constant-rank-`3` Schur lift `M_3(ℂ) →ₗ[ℂ] M_4(ℂ)` whose last-row coupling
+`R i a = D i (Fin.last 3) a.castSucc` is nonzero is **completely positive** (hence decomposable). -/
+theorem qutritQuquart_constant_rankThree_nonfactoring_isCompletelyPositive
+    {κ : Matrix (Fin 2) (Fin 2) ℂ →ₗ[ℂ] Matrix (Fin 4) (Fin 4) ℂ}
+    (hκ1 : IsKPositive 1 κ)
+    {D : Fin 2 → Matrix (Fin 4) (Fin 4) ℂ}
+    (hDP : ∀ i : Fin 2, D i * rankThreeProj4 = D i)
+    (hΦ2 : IsKPositive 2 (trivialLift Fin.castSuccEmb κ + choiRankLift rankThreeProj4 D))
+    (hrank3 : ∀ v : Fin 3 → ℂ, v ≠ 0 →
+      HasOperatorRankAtMost 3
+        ((trivialLift Fin.castSuccEmb κ + choiRankLift rankThreeProj4 D) (pureProj v)))
+    (hR_ne : (fun (i : Fin 2) (a : Fin 3) => D i (Fin.last 3) a.castSucc) ≠ 0) :
+    IsCompletelyPositive (trivialLift Fin.castSuccEmb κ + choiRankLift rankThreeProj4 D) :=
+  isCompletelyPositive_of_constant_rankThree_schurLift_fin3_of_coupling_ne_zero
+    hκ1 hDP hΦ2 hrank3 hR_ne
+
+/-- **Collapsed Single-Branch `I_4` Stiefel `4 × 4` Matrix-PSD & Gauge Co-CP Equivalence for Question 3.9 (`3 ⊗ 4`)**:
+assuming `QutritTwoPositiveMapsDecomposable` (`3 ⊗ 3`, without Woronowicz on `2 ⊗ 3`),
+`QutritQuquartPPTSchmidtNumberThree` holds if and only if there exist an **indecomposable
+`1`-positive** map `κ : M_2(ℂ) →ₗ[ℂ] M_4(ℂ)` and coupling blocks `D : Fin 2 → M_4(ℂ)` such that
+`grassmannSchurMatrix κ D V` (`4 × 4`) is positive semidefinite for every isometric `2`-frame
+`V : Matrix (Fin 4) (Fin 2) ℂ` (`Vᴴ * V = 1`), the `I_4`-anchored lift
+`Φ = trivialLift Fin.castSuccEmb κ + choiRankLift 1 D` is indecomposable and maps every nonzero pure
+state to rank `> 2`, and *every* orthogonal gauge co-CP peeling
+`gaugeCommutatorPeeledMap κ D K c s` (`c ^ 2 + s ^ 2 = 1`) — in particular
+`scalarCommutatorPeeledMap κ D α` for all `α ∈ [0, 1]` — remains **indecomposable**. -/
+theorem qutritQuquartSN3_iff_exists_stiefel_schurLift_of_qutritTwoPositiveDecomposable
+    (h33 : QutritTwoPositiveMapsDecomposable) :
+    QutritQuquartPPTSchmidtNumberThree ↔
+      ∃ (κ : Matrix (Fin 2) (Fin 2) ℂ →ₗ[ℂ] Matrix (Fin 4) (Fin 4) ℂ)
+        (D : Fin 2 → Matrix (Fin 4) (Fin 4) ℂ),
+        IsKPositive 1 κ ∧ ¬ IsDecomposableMap κ ∧
+          (∀ V : Matrix (Fin 4) (Fin 2) ℂ, Vᴴ * V = 1 →
+            (grassmannSchurMatrix κ D V).PosSemidef) ∧
+          let Φ := trivialLift Fin.castSuccEmb κ +
+            choiRankLift (1 : Matrix (Fin 4) (Fin 4) ℂ) D
+          ¬ IsDecomposableMap Φ ∧
+            (∀ v : Fin 3 → ℂ, v ≠ 0 → ¬ HasOperatorRankAtMost 2 (Φ (pureProj v))) ∧
+            (∀ (K : Fin 2 → Matrix (Fin 4) (Fin 4) ℂ) {c s : ℝ}, c ^ 2 + s ^ 2 = 1 →
+              ¬ IsDecomposableMap (gaugeCommutatorPeeledMap κ D K c s)) ∧
+            (∀ {α : ℝ}, 0 ≤ α → α ≤ 1 →
+              ¬ IsDecomposableMap (scalarCommutatorPeeledMap κ D α)) := by
+  classical
+  rw [qutritQuquartSN3_iff_exists_canonical_schurLift]
+  constructor
+  · rintro ⟨κ, D, hκ1, hκ_nd, (⟨hΦ2, hΦ_nd, hgt2⟩ | ⟨hDP, hΦ2, hΦ_nd, h3⟩)⟩
+    · refine ⟨κ, D, hκ1, hκ_nd,
+        (isTwoPositive_choiIdentityLift_iff_grassmannSchurMatrix_posSemidef hκ1 D).mp hΦ2,
+        hΦ_nd, hgt2,
+        fun K {_ _} hcs hdec => hΦ_nd
+          (isDecomposableMap_choiIdentityLift_of_gaugeCommutatorPeeledMap κ D K hcs hdec),
+        fun {_} hα0 hα1 hdec => hΦ_nd
+          (isDecomposableMap_choiIdentityLift_of_scalarCommutatorPeeledMap κ D hα0 hα1 hdec)⟩
+    · exfalso
+      exact not_exists_constant_rankThree_schurLift_fin3_of_qutritTwoPositiveDecomposable h33
+        ⟨κ, D, hκ1, hκ_nd, hDP, hΦ2, hΦ_nd, fun v hv => (h3 v hv).1⟩
+  · rintro ⟨κ, D, hκ1, hκ_nd, hGS, hΦ_nd, hgt2, _, _⟩
+    exact ⟨κ, D, hκ1, hκ_nd, Or.inl
+      ⟨(isTwoPositive_choiIdentityLift_iff_grassmannSchurMatrix_posSemidef hκ1 D).mpr hGS,
+       hΦ_nd, hgt2⟩⟩
+
+/-- **Unconditional Single-Branch `I_4` Stiefel `6 × 6` Matrix-PSD & Gauge Co-CP Equivalence for Open Quantum Problems `E35` (`4 ⊗ 4`)**:
+`QuquartPPTSchmidtNumberThree` holds if and only if either `QutritQuquartPPTSchmidtNumberThree`
+holds (`3 ⊗ 4`) or there exist an **indecomposable `1`-positive** map `κ : M_3(ℂ) →ₗ[ℂ] M_4(ℂ)` and
+coupling blocks `D : Fin 3 → M_4(ℂ)` such that `grassmannSchurMatrix κ D V` (`6 × 6`) is positive
+semidefinite for every isometric `2`-frame `V : Matrix (Fin 4) (Fin 2) ℂ` (`Vᴴ * V = 1`), the
+`I_4`-anchored lift `Φ = trivialLift Fin.castSuccEmb κ + choiRankLift 1 D` is indecomposable and
+maps every nonzero pure state to rank `> 2`, and *every* orthogonal gauge co-CP peeling
+`gaugeCommutatorPeeledMap κ D K c s` (`c ^ 2 + s ^ 2 = 1`) — in particular
+`scalarCommutatorPeeledMap κ D α` for all `α ∈ [0, 1]` — remains **indecomposable**. -/
+theorem ququartSN3_iff_qutritQuquartSN3_or_exists_stiefel_schurLift :
+    QuquartPPTSchmidtNumberThree ↔
+      QutritQuquartPPTSchmidtNumberThree ∨
+        ∃ (κ : Matrix (Fin 3) (Fin 3) ℂ →ₗ[ℂ] Matrix (Fin 4) (Fin 4) ℂ)
+          (D : Fin 3 → Matrix (Fin 4) (Fin 4) ℂ),
+          IsKPositive 1 κ ∧ ¬ IsDecomposableMap κ ∧
+            (∀ V : Matrix (Fin 4) (Fin 2) ℂ, Vᴴ * V = 1 →
+              (grassmannSchurMatrix κ D V).PosSemidef) ∧
+            let Φ := trivialLift Fin.castSuccEmb κ +
+              choiRankLift (1 : Matrix (Fin 4) (Fin 4) ℂ) D
+            ¬ IsDecomposableMap Φ ∧
+              (∀ v : Fin 4 → ℂ, v ≠ 0 → ¬ HasOperatorRankAtMost 2 (Φ (pureProj v))) ∧
+              (∀ (K : Fin 3 → Matrix (Fin 4) (Fin 4) ℂ) {c s : ℝ}, c ^ 2 + s ^ 2 = 1 →
+                ¬ IsDecomposableMap (gaugeCommutatorPeeledMap κ D K c s)) ∧
+              (∀ {α : ℝ}, 0 ≤ α → α ≤ 1 →
+                ¬ IsDecomposableMap (scalarCommutatorPeeledMap κ D α)) := by
+  classical
+  rw [ququartSN3_iff_qutritQuquartSN3_or_exists_identity_schurLift]
+  refine or_congr_right ⟨?_, ?_⟩
+  · rintro ⟨κ, D, hκ1, hκ_nd, hΦ2, hΦ_nd, hgt2⟩
+    exact ⟨κ, D, hκ1, hκ_nd,
+      (isTwoPositive_choiIdentityLift_iff_grassmannSchurMatrix_posSemidef hκ1 D).mp hΦ2,
+      hΦ_nd, hgt2,
+      fun K {_ _} hcs hdec => hΦ_nd
+        (isDecomposableMap_choiIdentityLift_of_gaugeCommutatorPeeledMap κ D K hcs hdec),
+      fun {_} hα0 hα1 hdec => hΦ_nd
+        (isDecomposableMap_choiIdentityLift_of_scalarCommutatorPeeledMap κ D hα0 hα1 hdec)⟩
+  · rintro ⟨κ, D, hκ1, hκ_nd, hGS, hΦ_nd, hgt2, _, _⟩
+    exact ⟨κ, D, hκ1, hκ_nd,
+      (isTwoPositive_choiIdentityLift_iff_grassmannSchurMatrix_posSemidef hκ1 D).mpr hGS,
+      hΦ_nd, hgt2⟩
 
 end TruthMines.QuquartPPTSchmidtNumber
