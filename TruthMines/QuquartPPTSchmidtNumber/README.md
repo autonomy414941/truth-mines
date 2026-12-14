@@ -293,7 +293,40 @@ literature hypotheses baked into definitions:
      is decomposable, every $2$-positive map $M_3(\mathbb{C}) \to M_3(\mathbb{C})$ is decomposable,
      and every $3 \otimes 3$ `IsPPT` operator lies in `InSchmidtCone 2` ($M_{\mathrm{PPT}}(3, 3) \le 2$),
      removing all `2 ⊗ 3` and `3 ⊗ 3` hypotheses from the $3 \otimes 4$ reductions.
-14. **`Main.lean` — Target Propositions, Two-Way Biconjugate, Choi-Lifting, Pure-Image Rank, Pseudoinverse-Free `Gr(2, 4)` Hodge-Dual & Anisotropic Factor-Split Equivalences, and Cross-Dimensional Reductions**:
+14. **`HodgeDualAndFourDimensionalSplit.lean` — Unconditional `Gr(2, 4)` Hodge-Dual Frame Decomposability, Constructive Projection & `[V | W]` Anisotropic Factor Splits, Single-Product-Kernel `2 ⊗ 4` / `3 ⊗ 4` Theorems, and Choi-Swapped `I_3` `St(2, 3)` Equivalence**:
+   - **Unconditional `2`-frame Hodge-dual and `3 × 3` Alice–Bob bi-compression decomposability**
+     (`hodgeDual_twoFrame_compressions_decomposable_and_schurCP_fin2`,
+     `hodgeDual_twoFrame_compressions_decomposable_and_schurCP_fin3`,
+     `codomainCongruenceMap_fin3_isDecomposable_of_isTwoPositive_fin3`,
+     `bicongruenceMap_fin3_isDecomposable_of_isTwoPositive_fin4`):
+     proves that for every unitary $2 + 2$ block splitting $[V \mid W] \in U(4)$ and every $1$-positive
+     $\kappa : M_d(\mathbb{C}) \to M_4(\mathbb{C})$ ($d \in \{2, 3\}$), both diagonal $2$-frame
+     codomain compressions $V^\dagger \kappa(\cdot) V$ and $W^\dagger \kappa(\cdot) W : M_d(\mathbb{C}) \to M_2(\mathbb{C})$
+     are unconditionally decomposable while both Hodge-dual cross-coupled Schur maps are completely
+     positive, and every $3 \times 3$ Alice–Bob bi-compression of any $2$-positive map
+     $M_4(\mathbb{C}) \to M_4(\mathbb{C})$ is unconditionally decomposable.
+   - **Constructive pseudoinverse-free projection-complement and two-angle `[V | W]` Hodge-dual block splits**
+     (`projectionAnisotropicSplit_identity`, `projectionAnisotropicSplit_coupling`,
+     `isDecomposableMap_choiIdentityLift_of_projectionAnisotropicSplit`,
+     `hodgeDualBlockSplit_identity`, `hodgeDualBlockSplit_coupling`,
+     `isDecomposableMap_choiIdentityLift_of_hodgeDualBlockSplit`,
+     `hodgeDualSingularSplit_coupling_and_cp_of_crossBlock_zero`):
+     solves $C C^\dagger + T T^\dagger = I_n$, $N_i C^\dagger + T M_i^\dagger = D_i$ constructively
+     with zero pseudoinverses across rank-$1$ hyperplane projections $P = |u\rangle\langle u|$,
+     rank-$2$ Grassmannian projections $P = W W^\dagger$, two-angle $[V \mid W]$ splits, and the
+     singular boundary split $C = V V^\dagger$, $T = W W^\dagger$ when $V^\dagger D_i W = 0$.
+   - **Unconditional single-product-kernel separability (`2 ⊗ 4`) and `InSchmidtCone 2` (`3 ⊗ 4`, covering all orthogonal & non-orthogonal UPBs)**
+     (`isSeparable_twoByFour_of_product_kernel`,
+     `inSchmidtCone_two_of_isPPT_fin3_fin4_of_product_kernel`,
+     `fin4_alice_slice_of_separable_inSchmidtCone_two`).
+   - **Unconditional Choi-swapped `M_4(ℂ) →ₗ[ℂ] M_3(ℂ)` (`I_3` rank-`1` `St(2, 3)` perturbation) equivalence and coupling-kernel inertia bounds**
+     (`isDecomposableMap_of_isTwoPositive_fin4_fin3_of_exists_rankAtMost_two`,
+     `isDecomposableMap_of_isTwoPositive_fin3_fin4_of_exists_swap_rankAtMost_two`,
+     `exists_twoPositive_indecomposable_fin3_fin4_iff_swapped_qutrit_identity_schurLift`,
+     `grassmannSchur_complement_normSq_ge_neg_choi_re`,
+     `choiMatrix_nonneg_on_coupling_adj_ker_fin2`,
+     `swappedQutrit_compressedChoi_nonneg_on_rankOne_hyperplane`).
+15. **`Main.lean` — Target Propositions, Two-Way Biconjugate, Choi-Lifting, Pure-Image Rank, Pseudoinverse-Free `Gr(2, 4)` Hodge-Dual & Choi-Swapped `I_3` Equivalences, and Cross-Dimensional Reductions**:
    - Defines `QuquartPPTSchmidtNumberThree`, `QuquartTwoPositiveMapsDecomposable`,
      `QutritQuquartPPTSchmidtNumberThree`, `FourByFivePPTSchmidtNumberAtMostThree`, and
      `QutritTwoPositiveMapsDecomposable`.
@@ -318,7 +351,13 @@ literature hypotheses baked into definitions:
      `qutritTwoPositiveMapsDecomposable_theorem`,
      `qutrit_ppt_inSchmidtCone_two_and_twoPositiveMap_isDecomposable`,
      `qutrit_ppt_product_kernel_inSchmidtCone_two`,
+     `qubitQuquart_ppt_product_kernel_isSeparable`,
+     `qutritQuquart_ppt_product_kernel_inSchmidtCone_two`,
      `qutritQuquart_ppt_four_orthog_product_kernels_inSchmidtCone_two`,
+     `ququart_twoPositive_bicompress_fin3_isDecomposable`,
+     `ququart_hodgeDual_twoFrame_compressions_decomposable_and_schurCP`,
+     `qutritQuquartSN3_iff_exists_swapped_qutrit_identity_schurLift` (`↔`),
+     `qutritQuquart_schurLift_nonneg_on_coupling_adj_ker`,
      `qutritQuquart_isPPT_inSchmidtCone_two_of_hook_compression_union`,
      `ququart_isPPT_inSchmidtCone_two_of_hook_compression_union`,
      `qutritQuquart_imp_ququart`, `not_ququartSN3_imp_fourByFive_atMostThree`,
@@ -425,5 +464,25 @@ literature hypotheses baked into definitions:
      (`qutritTwoPositiveMapsDecomposable_theorem`, `inSchmidtCone_two_of_isPPT_fin3_fin3`),
      eliminating all `2 ⊗ 3` and `3 ⊗ 3` hypotheses (`qutritQuquartSN3_iff_exists_stiefel_schurLift`,
      `qutritQuquartSN3_iff_exists_hodgeDual_anisotropic_obstruction`).
-  2. **Prove universal solvability of the anisotropic factor split $C C^\dagger + T T^\dagger = I_4$, $N_i C^\dagger + T M_i^\dagger = D_i$ from $\mathrm{Gr}(2, 4)$ Hodge-dual Schur positivity**:
-     use `grassmannDualPair_posSemidef` ($V V^\dagger + W W^\dagger = I_4$ pairing every $2$-plane on $\mathbb{C}^4$ with an orthogonal $2$-plane complement, unlike $\mathbb{C}^5$ where $I_5 - V V^\dagger$ has rank $3$ and accommodates two independent cross-directions $|3\rangle_B, |4\rangle_B$ in `grid4x5SN3State`) together with unconditional `1`-positive decomposability of every $2$-frame codomain compression $V^\dagger \kappa(\cdot) V : M_d(\mathbb{C}) \to M_2(\mathbb{C})$ ($d \in \{2, 3\}$) to prove `¬ QutritQuquartPPTSchmidtNumberThree` and `QuquartTwoPositiveMapsDecomposable` (`¬ QuquartPPTSchmidtNumberThree`).
+  2. **Closed in `HodgeDualAndFourDimensionalSplit.lean`**:
+     unconditional decomposability of both Hodge-dual $2$-frame codomain compressions
+     $V^\dagger \kappa(\cdot) V, W^\dagger \kappa(\cdot) W : M_d(\mathbb{C}) \to M_2(\mathbb{C})$
+     ($d \in \{2, 3\}$) and every $3 \times 3$ Alice–Bob bi-compression of any $2$-positive map on
+     $M_4(\mathbb{C})$; constructive pseudoinverse-free projection-complement and two-angle
+     $[V \mid W]$ solutions of $C C^\dagger + T T^\dagger = I_4$, $N_i C^\dagger + T M_i^\dagger = D_i$
+     (matching Dykstra's rank-$1$/rank-$3$ corner splits on random $4$-frame compressions of
+     `grid4x5Raw` and asymmetric non-commuting Choi lifts); unconditional single-product-kernel
+     separability on $2 \otimes 4$ and `InSchmidtCone 2` on $3 \otimes 4$ (covering all orthogonal
+     and non-orthogonal $3 \otimes 4$ UPBs); and the Choi-swapped `M_4(ℂ) →ₗ[ℂ] M_3(ℂ)` `I_3`
+     rank-$1$ `St(2, 3)` perturbation equivalence
+     `qutritQuquartSN3_iff_exists_swapped_qutrit_identity_schurLift` (where every $V \in \mathrm{St}(2, 3)$
+     forces $(I_3 \otimes V^\dagger) C_{\kappa'} (I_3 \otimes V)$ to be nonnegative on a
+     $5$-dimensional hyperplane, explaining why neither Choi-1975 nor Tiles-UPB lifts to a
+     $2$-positive map $M_4(\mathbb{C}) \to M_3(\mathbb{C})$).
+  3. **Next target (`3 ⊗ 4` via `St(2, 3)` rank-`1` hyperplane obstruction & `4 ⊗ 4` `E35` universal split)**:
+     prove via `swappedQutrit_compressedChoi_nonneg_on_rankOne_hyperplane` that no indecomposable
+     $1$-positive two-qutrit map $\kappa' : M_3(\mathbb{C}) \to M_3(\mathbb{C})$ admits a
+     everywhere-rank-$3$ $2$-positive `I_3`-lift `M_4(ℂ) →ₗ[ℂ] M_3(ℂ)` (settling
+     `¬ QutritQuquartPPTSchmidtNumberThree`), and combine with hyperplane projection splits
+     `isDecomposableMap_choiIdentityLift_of_projectionAnisotropicSplit` to close
+     `QuquartTwoPositiveMapsDecomposable` (`¬ QuquartPPTSchmidtNumberThree`).

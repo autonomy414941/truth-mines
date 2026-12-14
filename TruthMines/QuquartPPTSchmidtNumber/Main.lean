@@ -11,6 +11,7 @@ import TruthMines.QuquartPPTSchmidtNumber.CoCPAndRankThreeElimination
 import TruthMines.QuquartPPTSchmidtNumber.IdentityLiftAndQutritReduction
 import TruthMines.QuquartPPTSchmidtNumber.TwoQubitAndAnisotropicPeel
 import TruthMines.QuquartPPTSchmidtNumber.WoronowiczAndQutritDecomposability
+import TruthMines.QuquartPPTSchmidtNumber.HodgeDualAndFourDimensionalSplit
 
 /-!
 # Open Quantum Problems E35: Schmidt Number of Two-Ququart PPT States and `2`-Positive Maps
@@ -987,5 +988,105 @@ theorem qutritQuquartSN3_iff_exists_hodgeDual_anisotropic_obstruction :
             ¬ IsDecomposableMap (anisotropicFactorPeeledMap κ D N M)) :=
   qutritQuquartSN3_iff_exists_hodgeDual_anisotropic_obstruction_of_qutritTwoPositiveDecomposable
     qutritTwoPositiveMapsDecomposable_theorem
+
+/-- **Unconditional Single-Product-Kernel Qubit–Ququart (`2 ⊗ 4`) PPT Separability Theorem**:
+every `2 ⊗ 4` `IsPPT` operator admitting even a single nonzero product vector `u ⊗ w` in
+`ker ρ` or `ker ρ^{T_B}` is unconditionally separable. -/
+theorem qubitQuquart_ppt_product_kernel_isSeparable
+    {ρ : Matrix (Fin 2 × Fin 4) (Fin 2 × Fin 4) ℂ} (hPPT : IsPPT ρ)
+    {u : Fin 2 → ℂ} (hu : u ≠ 0) {w : Fin 4 → ℂ} (hw : w ≠ 0)
+    (hker : ρ.mulVec (vecTensor u w) = 0 ∨ (partialTransposeB ρ).mulVec (vecTensor u w) = 0) :
+    IsSeparable ρ :=
+  isSeparable_twoByFour_of_product_kernel hPPT hu hw hker
+
+/-- **Unconditional Single-Product-Kernel Qutrit–Ququart (`3 ⊗ 4`) `InSchmidtCone 2` Theorem**
+(covering every orthogonal and non-orthogonal `3 ⊗ 4` UPB state):
+every `3 ⊗ 4` `IsPPT` operator admitting even a single nonzero product vector `u ⊗ w` in
+`ker ρ` or `ker ρ^{T_B}` lies unconditionally in `InSchmidtCone 2`. -/
+theorem qutritQuquart_ppt_product_kernel_inSchmidtCone_two
+    {ρ : Matrix (Fin 3 × Fin 4) (Fin 3 × Fin 4) ℂ} (hPPT : IsPPT ρ)
+    {u : Fin 3 → ℂ} (hu : u ≠ 0) {w : Fin 4 → ℂ} (hw : w ≠ 0)
+    (hker : ρ.mulVec (vecTensor u w) = 0 ∨ (partialTransposeB ρ).mulVec (vecTensor u w) = 0) :
+    InSchmidtCone 2 ρ :=
+  inSchmidtCone_two_of_isPPT_fin3_fin4_of_product_kernel hPPT hu hw hker
+
+/-- **Unconditional `3 × 3` Alice–Bob Bi-Compression Decomposability for `2`-Positive Maps on
+`M_4(ℂ)` (`E35`)**:
+for every `2`-positive linear map `Φ : M_4(ℂ) →ₗ[ℂ] M_4(ℂ)` and every pair of `3`-dimensional
+compression matrices `U_A : Matrix (Fin 4) (Fin 3) ℂ` and `G_B : Matrix (Fin 3) (Fin 4) ℂ`, the
+`3 × 3` bi-compressed map `Y ↦ G_B * Φ(U_A * Y * U_Aᴴ) * G_Bᴴ : M_3(ℂ) →ₗ[ℂ] M_3(ℂ)` is
+unconditionally decomposable. -/
+theorem ququart_twoPositive_bicompress_fin3_isDecomposable
+    (U_A : Matrix (Fin 4) (Fin 3) ℂ) (G_B : Matrix (Fin 3) (Fin 4) ℂ)
+    {Φ : Matrix (Fin 4) (Fin 4) ℂ →ₗ[ℂ] Matrix (Fin 4) (Fin 4) ℂ} (hΦ : IsKPositive 2 Φ) :
+    IsDecomposableMap (codomainCongruenceMap G_B (congruenceMap U_A Φ)) :=
+  bicongruenceMap_fin3_isDecomposable_of_isTwoPositive_fin4 U_A G_B hΦ
+
+/-- **Unconditional `Gr(2, 4)` Hodge-Dual `2`-Frame Decomposability & Schur Complete Positivity for
+Open Quantum Problems `E35` (`4 ⊗ 4`)**:
+for every `1`-positive `κ : M_3(ℂ) →ₗ[ℂ] M_4(ℂ)`, coupling `D : Fin 3 → M_4(ℂ)` with
+`trivialLift Fin.castSuccEmb κ + choiRankLift 1 D` `2`-positive, and every unitary `2 + 2` block
+splitting `[V | W] ∈ U(4)`, both pure codomain compressions `codomainCongruenceMap Vᴴ κ` and
+`codomainCongruenceMap Wᴴ κ : M_3(ℂ) →ₗ[ℂ] M_2(ℂ)` are unconditionally decomposable while both
+`6 × 6` cross-coupled Hodge-dual Schur maps are completely positive. -/
+theorem ququart_hodgeDual_twoFrame_compressions_decomposable_and_schurCP
+    {κ : Matrix (Fin 3) (Fin 3) ℂ →ₗ[ℂ] Matrix (Fin 4) (Fin 4) ℂ} (hκ : IsKPositive 1 κ)
+    (D : Fin 3 → Matrix (Fin 4) (Fin 4) ℂ)
+    (hΦ : IsKPositive 2 (trivialLift Fin.castSuccEmb κ + choiRankLift (1 : Matrix _ _ ℂ) D))
+    {V W : Matrix (Fin 4) (Fin 2) ℂ}
+    (hV : Vᴴ * V = 1) (hW : Wᴴ * W = 1) (hVW : V * Vᴴ + W * Wᴴ = 1) :
+    IsDecomposableMap (codomainCongruenceMap Vᴴ κ) ∧
+      IsDecomposableMap (codomainCongruenceMap Wᴴ κ) ∧
+      IsCompletelyPositive (mapOfChoi (grassmannSchurMatrix κ D V)) ∧
+      IsCompletelyPositive (mapOfChoi (grassmannSchurMatrix κ D W)) :=
+  hodgeDual_twoFrame_compressions_decomposable_and_schurCP_fin3 hκ D hΦ hV hW hVW
+
+/-- **Unconditional Choi-Swapped `I_3` Rank-`1` `St(2, 3)` Perturbation & Anisotropic Factor-Split
+Equivalence for Yang–Leung–Tang Question 3.9 (`3 ⊗ 4`)**:
+via `swapChoiMap : (M_3(ℂ) →ₗ[ℂ] M_4(ℂ)) → (M_4(ℂ) →ₗ[ℂ] M_3(ℂ))` and one-step singular-output
+elimination `isDecomposableMap_of_isTwoPositive_fin4_fin3_of_exists_rankAtMost_two`,
+`QutritQuquartPPTSchmidtNumberThree` holds if and only if there exist an **indecomposable
+`1`-positive two-qutrit map `κ' : M_3(ℂ) →ₗ[ℂ] M_3(ℂ)`** and coupling blocks `D' : Fin 3 → M_3(ℂ)`
+such that `(grassmannSchurMatrix κ' D' V).PosSemidef` holds for every `V ∈ St(2, 3)` (where
+`I_3 - V * Vᴴ = pureProj w` has rank `1`, forcing `(I_3 ⊗ Vᴴ) C_{κ'} (I_3 ⊗ V)` to be nonnegative
+on a `5`-dimensional complex hyperplane for every `V ∈ St(2, 3)` via
+`swappedQutrit_compressedChoi_nonneg_on_rankOne_hyperplane`), every nonzero pure state maps to
+strictly full rank `3`, and every `3 × 3` anisotropic factor split leaves
+`anisotropicFactorPeeledMap κ' D' N M` indecomposable on `M_3(ℂ) →ₗ[ℂ] M_3(ℂ)`. -/
+theorem qutritQuquartSN3_iff_exists_swapped_qutrit_identity_schurLift :
+    QutritQuquartPPTSchmidtNumberThree ↔
+      ∃ (κ' : Matrix (Fin 3) (Fin 3) ℂ →ₗ[ℂ] Matrix (Fin 3) (Fin 3) ℂ)
+        (D' : Fin 3 → Matrix (Fin 3) (Fin 3) ℂ),
+        IsKPositive 1 κ' ∧ ¬ IsDecomposableMap κ' ∧
+          (∀ V : Matrix (Fin 3) (Fin 2) ℂ, Vᴴ * V = 1 →
+            (grassmannSchurMatrix κ' D' V).PosSemidef) ∧
+          (∀ v : Fin 4 → ℂ, v ≠ 0 →
+            ¬ HasOperatorRankAtMost 2
+              ((trivialLift Fin.castSuccEmb κ' +
+                choiRankLift (1 : Matrix (Fin 3) (Fin 3) ℂ) D') (pureProj v))) ∧
+          (∀ (C T : Matrix (Fin 3) (Fin 3) ℂ)
+            (N M : Fin 3 → Matrix (Fin 3) (Fin 3) ℂ),
+            C * Cᴴ + T * Tᴴ = 1 →
+            (∀ i : Fin 3, N i * Cᴴ + T * (M i)ᴴ = D' i) →
+            ¬ IsDecomposableMap (anisotropicFactorPeeledMap κ' D' N M)) := by
+  classical
+  have h1 : QutritQuquartPPTSchmidtNumberThree ↔
+      ∃ Φ : Matrix (Fin 3) (Fin 3) ℂ →ₗ[ℂ] Matrix (Fin 4) (Fin 4) ℂ,
+        IsKPositive 2 Φ ∧ ¬ IsDecomposableMap Φ := by
+    rw [← not_iff_not, ← qutritQuquartTwoPositiveMaps_iff_not_qutritQuquartSN3]
+    push Not; rfl
+  exact h1.trans exists_twoPositive_indecomposable_fin3_fin4_iff_swapped_qutrit_identity_schurLift
+
+/-- **`3 ⊗ 4` Coupling-Kernel Nonnegativity Obstruction (`n_neg(C_κ) ≤ rank[D_0ᴴ | D_1ᴴ] ≤ 4`)**:
+for any `I_4`-anchored `2`-positive Schur lift on `3 ⊗ 4`, `choiMatrix κ` is nonnegative on the
+linear kernel `{ψ ∈ ℂ² ⊗ ℂ⁴ | D_0ᴴ ψ_0 + D_1ᴴ ψ_1 = 0}` (`dim ≥ 4`). -/
+theorem qutritQuquart_schurLift_nonneg_on_coupling_adj_ker
+    {κ : Matrix (Fin 2) (Fin 2) ℂ →ₗ[ℂ] Matrix (Fin 4) (Fin 4) ℂ}
+    {D : Fin 2 → Matrix (Fin 4) (Fin 4) ℂ}
+    (hGS : ∀ V : Matrix (Fin 4) (Fin 2) ℂ, Vᴴ * V = 1 → (grassmannSchurMatrix κ D V).PosSemidef)
+    (ψ : Fin 2 × Fin 4 → ℂ)
+    (hker : (D 0)ᴴ.mulVec (fun b => ψ (0, b)) + (D 1)ᴴ.mulVec (fun b => ψ (1, b)) = 0) :
+    0 ≤ (star ψ ⬝ᵥ (choiMatrix κ).mulVec ψ).re :=
+  choiMatrix_nonneg_on_coupling_adj_ker_fin2 hGS ψ hker
 
 end TruthMines.QuquartPPTSchmidtNumber
