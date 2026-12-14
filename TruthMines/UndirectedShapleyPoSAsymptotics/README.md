@@ -37,7 +37,7 @@ Nash equilibrium (reachable or unreachable from $F^\star$) has social cost $\ome
 ## Machine-Checked Structural Results (Work in Progress toward Asymptotic Resolution)
 
 Building directly on `TruthMines.ShapleyNetworkDesignPoS.Defs` with zero model duplication, zero
-`sorry`, and zero `native_decide`, this package establishes twenty-three general structural modules:
+`sorry`, and zero `native_decide`, this package establishes twenty-four general structural modules:
 
 1. **`OptPruning.lean` — Payment Conservation and `OPT`-Cutoff Subgame Equilibrium Lifting**:
    * `sum_playerCost_eq_socialCost`: Exact Shapley payment conservation
@@ -415,6 +415,30 @@ Building directly on `TruthMines.ShapleyNetworkDesignPoS.Defs` with zero model d
       Eliminates all super-edges with `walkCost (W w) ≤ 64 * playerBoundedLoadCost 128 σ (wit w)`
       at cost `≤ 35598307983360 * OPT` and proves that every surviving active-tree-close super-edge
       automatically satisfies the `(1 / 32)` shared-payment bound.
+
+24. **`TwoSidedHarmonicAndTwoWingAbsorption.lean` — Static Two-Sided Harmonic Overlap-to-Containment & Simultaneous Two-Wing (`Left + Right`) Shared-Pay Steiner-Branch Absorption**:
+    * `leftHarmonicStart`, `twoSidedHarmonicIndexBall`, `leftHarmonicStart_trichotomy`,
+      `rightHarmonicInterval_overlap_imp_twoSided_subset`,
+      `small_twoSidedWings_rightHarmonicInterval_card_le_25`: Formalizes minimal valid left
+      endpoints `leftHarmonicStart Ref cls α j ≤ j`, proves the left-boundary Case-1/Case-2
+      trichotomy, and proves the general-graph static core of Freeman–Haney–Panigrahi (2016,
+      Lemma 12): whenever `j₁ ≤ j₂ ≤ rightHarmonicEnd m Ref cls α j₁`,
+      `leftHarmonicStart α j₂ ≤ j₁ ≤ j₂ ≤ rightHarmonicEnd α j₁ ≤ rightHarmonicEnd α j₂`, so the
+      entire right ball `[j₁, rightHarmonicEnd α j₁]` is contained inside `twoSidedHarmonicIndexBall α j₂`
+      (and whenever `(j - leftHarmonicStart α j) + (rightHarmonicEnd α j - j) < 25`, the right ball
+      has cardinality `≤ 25` outright).
+    * `twoWingSteinerAbsorbProfile`, `eoptConfined_twoWingSteinerAbsorbProfile`,
+      `twoWingSteinerAbsorb_edgeLoad_eq_zero`,
+      `rosenthalPotential_twoWingSteinerSharedPayAbsorb_sub_le`,
+      `isBaseFrozenLocalMin_harmonicRange_playerCost_abs_sub_le_of_le`,
+      `scheduled_twoWing_steinerBranch_sharedPay_abandon_or_absorb`: Generalizes frozen payment
+      homogenization to arbitrary tour length `m` (including tripled tours `m = 3n` where every
+      middle-copy terminal `j₀ ∈ [n, 2n)` has a full tour copy on both sides) and proves that
+      whenever `25 ≤ K_L + K_R < n`—even if either wing individually has `< 25` or `0`
+      terminals—freezing `a (j₀ % n)` guarantees either solo abandonment of `W_mid` back to load
+      `0` inside `E_base` or simultaneous two-wing internal Steiner-branch absorption emptying
+      every absorbed Steiner super-edge across **both** wings to load `0` with strict potential
+      drop `ΔΦ < -(3 / 8) (M_L + M_R) * walkEdgeCost W_mid`.
 
 ## Remaining Gap to an Unconditional Headline Theorem
 
