@@ -20,8 +20,11 @@ characteristic-zero generality:
 3. **Birational/Quadratic Automorphism Corollary (`keller_automorphism_of_finrank_le_two`)**:
    if `1 ≤ [K(x, y) : K(F₁, F₂)] ≤ 2`, then `Algebra.adjoin K {F₁, F₂} = ⊤` (`K[F₁, F₂] = K[x, y]`).
 
-This directly discharges the degree-2 (`m = 2` / rectifiable `deg p = 1` curve) branch of general
-planar tangent sweeps under arbitrary-depth birational Cremona transformations `Φ, Ψ ∈ Cr₂(K)`.
+This directly discharges the quadratic field-extension branch (`[K(x, y) : K(F₁, F₂)] = 2`,
+including all non-collinear quadratic / conic curves `deg p ≤ 2 ∧ deg q ≤ 2`, where
+`deg(q' p - p' q) ≤ 2`; note by contrast that higher-degree rectifiable curves such as
+`(p, q) = (w, w³)` have `q' p - p' q = 2 w³` and generic fiber degree `3`, not `2`) under
+arbitrary-depth two-sided birational Cremona transformations `Φ, Ψ ∈ Cr₂(K)`.
 -/
 
 set_option autoImplicit false
