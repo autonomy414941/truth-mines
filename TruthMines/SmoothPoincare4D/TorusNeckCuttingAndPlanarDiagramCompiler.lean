@@ -94,12 +94,16 @@ def parallelTorusPairHomologyClass (pq : ℤ × ℤ) (ε₀ ε₁ : Bool) : ℤ 
   ((boolSign ε₀ : ℤ) * pq.1 + (boolSign ε₁ : ℤ) * pq.1,
    (boolSign ε₀ : ℤ) * pq.2 + (boolSign ε₁ : ℤ) * pq.2)
 
-/-- **Homological Null-Bordism Forces Opposite Sheet Orientations on `T²`**:
+/-- **Homological Null-Bordism in `T² × [0, 1]` / Incompressible Collars Forces Opposite Sheet
+Orientations on `T²`**:
 for any essential torus slope `pq ≠ (0, 0)` in `H₁(T²; ℤ) = ℤ × ℤ`, a pair of parallel curves with
-orientations `(ε₀, ε₁)` has vanishing total homology class `[C₀] + [C₁] = (0, 0)` (a necessary and
-sufficient condition to bound a compact oriented surface in an `H₁ = 0` cap or `4`-ball filling)
+orientations `(ε₀, ε₁)` has vanishing total homology class `[C₀] + [C₁] = (0, 0)` in `H₁(T²; ℤ)`
+(a necessary and sufficient condition to bound an oriented `2`-chain in `T² × [0, 1]` or in any
+filling `W` with `2`-torsion-free `H₁(W; ℤ)` where `H₁(T²; ℤ) → H₁(W; ℤ)` maps `pq ≠ 0`, such as
+the 4D bar cylinders `B_{ij} ≅ T² × [0, 1]`; contrast compressible `D² × S¹` / `B⁴` meridian
+fillings in `TorusFillingAndDirectEvaluationAudit.solidTorusMeridianFilling_coOriented_counterexample`)
 **if and only if** `ε₁ = !ε₀` (oppositely oriented parallel copies). Co-oriented copies (`ε₁ = ε₀`)
-have nonzero class `(±2 p, ±2 q) ≠ (0, 0)`. -/
+have nonzero class `(±2 p, ±2 q) ≠ (0, 0)` in `H₁(T²; ℤ)`. -/
 theorem nullBordantParallelTorusPair_iff_oppositeOrientation
     (pq : ℤ × ℤ) (hpq : pq ≠ (0, 0)) (ε₀ ε₁ : Bool) :
     parallelTorusPairHomologyClass pq ε₀ ε₁ = (0, 0) ↔ ε₁ = !ε₀ := by
@@ -1431,11 +1435,13 @@ private theorem geometricHandlebodyNegH2K_zero.{v}
     (gmReducedBarUnits resV hFV_red w_V m)
     (Units.map (gmQuadResRingHom resV hFV_red).toMonoidHom (gmQuadUnitOfBase F_V w_V)) z
 
-/-- **Unified Parameter-Free Geometric `8`-Seam + Torus Neck-Cutting DVR Package**:
-bundles the uniform DVR mod-`π` reduction across both `orientMode : Bool` sectors (`d¹ ≠ 0`,
-`B² ≠ ⊥`, `d² ≠ 0`, `π`-torsion-free `C³_V`), the full `2^m` degree-`2` cohomology and non-split
-sewed extension in the null-bordant opposite-oriented (`orientMode = true`, half-turn `+1`) torus
-sector, and total `H² = 0` vanishing over both `k` and `V` in the non-null-bordant co-oriented
+/-- **Unified Volume-Operator-Driven Geometric `8`-Seam + Torus Neck-Cutting DVR Package**:
+evaluates the `8`-seam differential directly via `cableSeamVolumeOp` on `(b, t)` (eliminating the
+separate `χ_even : Bool` branch flag from the differential formula, while keeping `orientMode : Bool`
+as the explicit torus-sector input). Bundles the uniform DVR mod-`π` reduction across both
+`orientMode : Bool` sectors (`d¹ ≠ 0`, `B² ≠ ⊥`, `d² ≠ 0`, `π`-torsion-free `C³_V`), the full `2^m`
+degree-`2` cohomology and non-split sewed extension in the opposite-oriented (`orientMode = true`,
+half-turn `+1`) torus sector, and total `H² = 0` vanishing over both `k` and `V` in the co-oriented
 (`orientMode = false`, half-turn `-1`) torus sector whenever `0 < m`. -/
 structure GeometricTorusSeamDVRPackage.{v}
     {V k : Type v} [CommRing V] [Field k]

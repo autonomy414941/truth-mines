@@ -24,12 +24,20 @@ import TruthMines.SmoothPoincare4D.GlobalSeamHandlebodyAndMultiOuterWelding
 import TruthMines.SmoothPoincare4D.SmoothDiffeomorphismAndLasagnaFunctoriality
 import TruthMines.SmoothPoincare4D.CylinderDehnTransportAndSubcubeSaddleGluing
 import TruthMines.SmoothPoincare4D.TorusNeckCuttingAndPlanarDiagramCompiler
+import TruthMines.SmoothPoincare4D.DiagramConeAndGaussianElimination
+import TruthMines.SmoothPoincare4D.DiagramSubdivisionAndReidemeister1
+import TruthMines.SmoothPoincare4D.DiagramReidemeister2AndTwoStepCone
+import TruthMines.SmoothPoincare4D.DiagramReidemeisterInvariance
+import TruthMines.SmoothPoincare4D.KirbyHandlebodyEvaluationBridge
+import TruthMines.SmoothPoincare4D.TorusFillingAndDirectEvaluationAudit
+import TruthMines.SmoothPoincare4D.ZGradedCochainShift
+import TruthMines.SmoothPoincare4D.WritheNormalizedZGradedKhovanov
 
 /-!
 # Top-Level Synthesis and Open Target Specification for the 4D Smooth Poincaré Conjecture Campaign
 
 Records the machine-checked algebraic, combinatorial, and conditional-invariant theorems of
-`TruthMines.SmoothPoincare4D` (Pillars I–XX) together with the flagship open target specification
+`TruthMines.SmoothPoincare4D` (Pillars I–XXI) together with the flagship open target specification
 (`SmoothPoincareConjecture4DQuestion`) bound directly to Mathlib's
 `ContinuousMap.HomotopyEquiv.NonemptyDiffeomorphSphere M 4`.
 
@@ -206,16 +214,31 @@ Scope separation between Lean-verified statements and remaining geometric bridge
   `(O, Y)` and `(Z, Y)`, zero-auxiliary-summand `IntrinsicSeamCable` DVR `2^m` theorem, and
   `2^r`-vertex circle-reindexing outer saddle hypercube R3 / handle-slide equivalences
   (`CylinderDehnTransportAndSubcubeSaddleGluing.lean`).
-* `TorusNeckCuttingAndPlanarDiagramCompilerAudit` (settled, Pillar XX): homological null-bordism &
-  oriented annulus neck-cutting selecting `oppositeParallelPairClass` (`+1` half-turn sector, torus
-  closure `2`), separation of `H⁰(Y)` connecting homomorphisms (`= 0` on connected `Y`) from
-  `C⁰(Y)` cochain extension (`bar12SignFlipSeamCochain ∉ ker d_Y⁰`), parameter-free `8`-seam
-  differential `geometricSeamGaussManinComplex4` wired end-to-end to geometric torus neck-cutting
-  and `SmoothLasagnaFunctorPackage` (`smoothLasagna_remaining_geometric_hypotheses_audit` isolating
-  `hEvalInj` and smooth boundary connected sum `♮`), positional `Fin.last` mixed-face counterexample
-  resolved by crossing-tagged `OuterTaggedCircles` + `NatChainIso`, and general `n`-crossing
+* `TorusNeckCuttingAndPlanarDiagramCompilerAudit` (settled, Pillar XX): homological null-bordism
+  in `T² × [0, 1]` / incompressible collars & oriented annulus neck-cutting selecting
+  `oppositeParallelPairClass` (`+1` half-turn sector, torus closure `2`), separation of `H⁰(Y)`
+  connecting homomorphisms (`= 0` on connected `Y`) from `C⁰(Y)` cochain extension
+  (`bar12SignFlipSeamCochain ∉ ker d_Y⁰`), volume-operator-driven `8`-seam differential
+  `geometricSeamGaussManinComplex4` (eliminating `χ_even : Bool` while keeping `orientMode : Bool`
+  explicit) wired end-to-end to geometric torus neck-cutting and `SmoothLasagnaFunctorPackage`
+  (`smoothLasagna_remaining_geometric_hypotheses_audit` isolating `hEvalInj` and smooth boundary
+  connected sum `♮`), positional `Fin.last` mixed-face counterexample resolved by crossing-tagged
+  `OuterTaggedCircles` + `NatChainIso`, and general `n`-crossing all-`A` ribbon-graph /
   checkerboard planar link diagram-to-hypercube compiler `CheckerboardLinkDiagram.toSymmetricCube`
   verified on Hopf, trefoil, and `(2, 4)`-torus links (`TorusNeckCuttingAndPlanarDiagramCompiler.lean`).
+* `DiagramReidemeisterAndKirbyEvaluationAudit` & `WritheNormalizedAndIncompressibleFillingAudit`
+  (settled, Pillar XXI): general-`n` compiled planar diagram Reidemeister I, II, III chain-homotopy
+  equivalences (`DiagramConeAndGaussianElimination.lean`, `DiagramSubdivisionAndReidemeister1.lean`,
+  `DiagramReidemeister2AndTwoStepCone.lean`, `DiagramReidemeisterInvariance.lean`), disjoint-union
+  `H⁰` Künneth injectivity, Hopf `oppositeParallelPairClass` cocycle vs. raw-`H⁰` Kirby slide
+  non-invariance (`2 ≠ 4`), `12 × 12` unimodular marked-exterior Gram presentation (`det = 1`),
+  two-factor Kirby-to-smooth-4-manifold bridge (`KirbyHandlebodyEvaluationBridge.lean`),
+  compressible `D² × S¹` / `B⁴` co-oriented meridian filling counterexample vs. incompressible
+  `T² × [0, 1]` bar-cylinder forcing, direct two-class `LinearIndependent k ![ev c_plus, ev c_minus]`
+  evaluation (`TorusFillingAndDirectEvaluationAudit.lean`), and crossing-sign `(n₊, n₋)`
+  writhe-normalized `ℤ`-graded Khovanov invariance `H^i_ℤ ≃ₗ[R] H^i_ℤ` (`∀ i ∈ ℤ`) across all
+  four oriented Reidemeister moves (`ZGradedCochainShift.lean`,
+  `WritheNormalizedZGradedKhovanov.lean`).
 * `SmoothPoincareConjecture4DQuestion` (open): the 4-dimensional smooth Poincaré conjecture
   `∀ (M : Type) [TopologicalSpace M] [T2Space M], NonemptyDiffeomorphSphere M 4`.
 -/
@@ -1782,6 +1805,175 @@ theorem torusNeckCuttingAndPlanarDiagramCompilerAudit_proved :
   · exact virtualMoebius1Crossing_selfSaddle_sharpness.2.2
 
 end PillarXX
+
+namespace PillarXXI
+
+/-- **Pillar XXI Audit — General-`n` Compiled Planar Diagram Reidemeister I–II–III Chain-Homotopy
+Invariance, Disjoint-Union `H⁰` Künneth Injectivity, Hopf `oppositeParallelPairClass` Cocycle vs.
+Kirby 2-Handle Slide `H⁰` Non-Invariance (`2 ≠ 4`), `12 × 12` Unimodular Marked-Exterior Gram
+Presentation (`det = 1`), and Two-Factor Kirby-to-Smooth-4-Manifold Bridge**:
+1. Over *every* commutative ring `R` and arbitrary deformed Frobenius parameters `h, t : R`, the
+   general `n`-crossing compiled planar diagram complex `D.toNatCochainComplex R h t` satisfies
+   two-sided chain-homotopy equivalences under Reidemeister I (right unshifted, left `[+1]`),
+   Reidemeister II (bigon `[+1]`), and Reidemeister III (`D.r3BraidLeft ≃_h D.r3BraidRight`).
+2. Over *every* field `k` and arbitrary `h, t : k`, the degree-`0` Künneth map
+   `H⁰(D₁) ⊗_k H⁰(D₂) →ₗ[k] H⁰(D₁ ⊔ D₂)` is injective (`finrank H⁰(D₁) * finrank H⁰(D₂) ≤ finrank H⁰(D₁ ⊔ D₂)`).
+3. `hopfOppositePairCochain` (`X ⊗ 1 - 1 ⊗ X`) lies in `H⁰(hopfLinkDiagram; R, h, t)` over every
+   commutative ring `R`, `H⁰(hopfLinkDiagram; R, h, t) ≃ₗ[R] (Fin 2 → R)`, and sliding component `1`
+   over component `0` in `hopfPlumbingPresentation` transforms `linking = !![1, 1; 1, 0]` (`det = -1`)
+   into `!![1, 0; 0, -1]` (`twoUnlinkDiagram`, `finrank_k H⁰ = 4 ≠ 2`), certifying why raw diagram
+   `H⁰` is not invariant under Kirby 2-handle slides without belt-disk / handle-slide quotienting.
+4. `markedExteriorGramKirbyPresentation` (`12 × 12` `Bᵀ * B`) satisfies `det = 1`, and any
+   `KirbyRealizedLasagnaBridge` over a quadratically closed characteristic-zero field `k` yields
+   `2^m ≤ finrank_k H(X₁^{♮ m})`, pairwise smooth non-diffeomorphism, and `ExoticFourSphere`. -/
+def DiagramReidemeisterAndKirbyEvaluationAudit : Prop :=
+  -- 1. General-n Reidemeister I, II, III chain-homotopy equivalences over every CommRing R
+  (∀ (R : Type) [CommRing R] (h t : R),
+    (∀ {n m : ℕ} (D : CheckerboardLinkDiagram n m) (d₀ : Fin m) (hd₀ : IsCrossingFreeDart D d₀),
+      Nonempty (NatChainHomotopyEquiv
+        ((D.r1RightCurl d₀ hd₀).toNatCochainComplex R h t)
+        (D.toNatCochainComplex R h t))) ∧
+    (∀ {n m : ℕ} (D : CheckerboardLinkDiagram n m) (d₀ : Fin m) (hd₀ : IsCrossingFreeDart D d₀),
+      Nonempty (NatChainHomotopyEquiv
+        ((D.r1LeftCurl d₀ hd₀).toNatCochainComplex R h t)
+        (shiftSuccNatComplex (D.toNatCochainComplex R h t)))) ∧
+    (∀ {n m : ℕ} (D : CheckerboardLinkDiagram n m) (a b : Fin m) (hab : a ≠ b)
+        (ha : IsCrossingFreeDart D a) (hb : IsCrossingFreeDart D b),
+      Nonempty (NatChainHomotopyEquiv
+        ((D.r2BigonPoke a b hab ha hb).toNatCochainComplex R h t)
+        (shiftSuccNatComplex (D.toNatCochainComplex R h t)))) ∧
+    (∀ {n m : ℕ} (D : CheckerboardLinkDiagram n m) (a b c : Fin m)
+        (hab : a ≠ b) (hac : a ≠ c) (hbc : b ≠ c)
+        (ha : IsCrossingFreeDart D a) (hb : IsCrossingFreeDart D b) (hc : IsCrossingFreeDart D c),
+      Nonempty (NatChainHomotopyEquiv
+        ((D.r3BraidLeft a b c hab hac hbc ha hb hc).toNatCochainComplex R h t)
+        ((D.r3BraidRight a b c hab hac hbc ha hb hc).toNatCochainComplex R h t)))) ∧
+  -- 2. Degree-0 Künneth injectivity on disjoint unions D₁ ⊔ D₂ over every field k
+  (∀ (k : Type) [Field k] (h t : k) {n₁ m₁ n₂ m₂ : ℕ}
+      (D₁ : CheckerboardLinkDiagram n₁ m₁) (D₂ : CheckerboardLinkDiagram n₂ m₂),
+    Function.Injective (disjointUnionHZeroKunneth k h t D₁ D₂) ∧
+      Module.finrank k (D₁.toNatCochainComplex k h t).HZero *
+        Module.finrank k (D₂.toNatCochainComplex k h t).HZero ≤
+        Module.finrank k ((D₁.disjointUnion D₂).toNatCochainComplex k h t).HZero) ∧
+  -- 3. Universal Hopf opposite-pair cocycle, rank-2 H⁰(hopfLinkDiagram), and Kirby slide 2 ≠ 4 sharpness
+  ((∀ (R : Type) [CommRing R] (h t : R),
+      hopfOppositePairCochain R h t ∈ (hopfLinkDiagram.toNatCochainComplex R h t).HZero ∧
+        Nonempty ((hopfLinkDiagram.toNatCochainComplex R h t).HZero ≃ₗ[R] (Fin 2 → R))) ∧
+    (∀ (k : Type) [Field k] (h t : k),
+      hopfPlumbingPresentation.linking.det = -1 ∧
+        slidUnlinkPresentation.linking = !![(1 : ℤ), 0; 0, -1] ∧
+        Module.finrank k (hopfLinkDiagram.toNatCochainComplex k h t).HZero = 2 ∧
+        Module.finrank k (twoUnlinkDiagram.toNatCochainComplex k h t).HZero = 4)) ∧
+  -- 4. Unimodular 12 × 12 Gram presentation (det = 1) & two-factor Kirby-to-smooth-manifold bridge
+  (markedExteriorGramKirbyPresentation.linking.det = 1 ∧
+    (∀ (k : Type) [Field k] [CharZero k],
+      (∀ c : k, ∃ γ : k, γ ^ 2 = c) →
+      ∀ {Ball4 : Type} {fam : SmoothClosed4ManifoldFamily Ball4}
+        {pkg : SmoothLasagnaFunctorPackage.{0, 0} k fam}
+        (B : KirbyRealizedLasagnaBridge.{0} k fam pkg),
+        (∀ m : ℕ, 2 ^ m ≤
+          Module.finrank k (pkg.H (iterBdySum pkg.toSkeinLasagnaSystem m B.smoothSeed))) ∧
+        (∀ {m : ℕ}, 1 ≤ m →
+          ExoticFourSphere (fam.close4 (iterBdySum pkg.toSkeinLasagnaSystem m B.smoothSeed)) ∧
+            ¬ SmoothPoincareConjecture4D)))
+
+theorem diagramReidemeisterAndKirbyEvaluationAudit_proved :
+    DiagramReidemeisterAndKirbyEvaluationAudit := by
+  refine ⟨?_, ?_, ⟨?_, ?_⟩, ⟨?_, ?_⟩⟩
+  · intro R _ h t
+    exact compiledPlanarLinkDiagram_reidemeister123_invariance_summary R h t
+  · intro k _ h t n₁ m₁ n₂ m₂ D₁ D₂
+    exact ⟨disjointUnionHZeroKunneth_injective k h t D₁ D₂,
+           disjointUnion_HZero_finrank_mul_le k h t D₁ D₂⟩
+  · intro R _ h t
+    exact ⟨hopfOppositePairCochain_mem_HZero R h t, ⟨hopfHZeroEquiv R h t⟩⟩
+  · intro k _ h t
+    obtain ⟨hd, hs, _, h2, h4, _⟩ := raw_HZero_kirby_handleSlide_nonInvariance_sharpness k h t
+    exact ⟨hd, hs, h2, h4⟩
+  · exact markedExteriorGramKirbyPresentation_det_eq_one
+  · intro k _ _ hqc Ball4 fam pkg B
+    have hbr := (kirbyToSmoothManifold_exact_bridge_decomposition k hqc).2.2.2 B
+    exact ⟨hbr.1, hbr.2.2⟩
+
+/-- **Early Draft Feedback #13 Resolution Audit — Compressible `D² × S¹` Meridian Filling
+Counterexample vs. Incompressible `T² × [0, 1]` Bar-Cylinder Forcing, Direct Two-Class Linear
+Independence Evaluation, Unshifted Split-R1 `H⁰ = 0` Sharpness, and Crossing-Sign `(n₊, n₋)`
+Writhe-Normalized `ℤ`-Graded Reidemeister I±, II, III Invariance**:
+1. Two co-oriented meridians `(1, 0)` on `T² = ∂(D² × S¹)` have `(2, 0) ≠ (0, 0)` in `H₁(T²; ℤ)`
+   yet vanish in `H₁(D² × S¹; ℤ)`, whereas on every 4D bar cylinder `B_{ij} ≅ T² × [0, 1]`
+   (`det_matchMatrix = 1`) vanishing of `matchMatrixH1Map k ε (parallelTorusPairHomologyClass pq ε₀ ε₁)`
+   for `pq ≠ (0, 0)` holds iff `ε₁ = !ε₀`.
+2. Direct `k`-linear independence `LinearIndependent k ![ev c_plus, ev c_minus]` of two classes
+   from `(geometricHandlebodySewedExtK ... true 1).H2` in `W` directly implies `Function.Injective ev`
+   without `evalInj_of_finrank_two`.
+3. Counit left-inverse implies `Function.Injective (planarSplitMap h t)` and raw unshifted
+   `H⁰(oneUnknotDiagram.r1LeftCurl) ≇ H⁰(oneUnknotDiagram)` over every nontrivial commutative ring.
+4. Crossing-sign writhe normalization `C^i(D) = C_raw^{i + n₋(D)}(D)` induces `H^i_ℤ ≃ₗ[R] H^i_ℤ`
+   across **every integer degree `i ∈ ℤ`** for **all four** oriented Reidemeister moves (R1+, R1-,
+   R2, R3), while separating `posOrientedHopfDiagram` (`writhe = +2`, `ZH 0 ≃ R²`, `ZH (-2) = 0`)
+   from `negOrientedHopfDiagram` (`writhe = -2`, `ZH (-2) ≃ R²`). -/
+def WritheNormalizedAndIncompressibleFillingAudit : Prop :=
+  -- 1. Solid-torus meridian filling counterexample vs. bar-cylinder SL₂(ℤ) incompressibility
+  ((parallelTorusPairHomologyClass (1, 0) true true = (2, 0) ∧
+      solidTorusH1Inclusion (parallelTorusPairHomologyClass (1, 0) true true) = 0) ∧
+    (∀ (k ε : ℤ), ε ^ 2 = 1 → ∀ (pq : ℤ × ℤ), pq ≠ (0, 0) →
+      ∀ ε₀ ε₁ : Bool,
+        matchMatrixH1Map k ε (parallelTorusPairHomologyClass pq ε₀ ε₁) = (0, 0) ↔ ε₁ = !ε₀)) ∧
+  -- 2. Direct two-class linear independence implies injectivity
+  (∀ (k : Type) [Field k] (U W : Type) [AddCommGroup U] [Module k U]
+      [AddCommGroup W] [Module k W],
+    Module.finrank k U = 2 →
+    ∀ (ev : U →ₗ[k] W) (c_plus c_minus : U),
+      LinearIndependent k ![ev c_plus, ev c_minus] → Function.Injective ev) ∧
+  -- 3. Counit injectivity of planarSplitMap & unshifted split-R1 H⁰ non-equivalence
+  (∀ (R : Type) [CommRing R] [Nontrivial R] (h t : R),
+    Function.Injective (planarSplitMap (R := R) h t) ∧
+      ¬ Nonempty
+        (((oneUnknotDiagram.r1LeftCurl 0 (fun i => Fin.elim0 i)).toNatCochainComplex R h t).HZero ≃ₗ[R]
+          (oneUnknotDiagram.toNatCochainComplex R h t).HZero)) ∧
+  -- 4. Writhe-normalized ℤ-graded Reidemeister I±, II, III invariance across all i ∈ ℤ + Hopf writhe check
+  (∀ (R : Type) [CommRing R] (h t : R),
+    (∀ {n m : ℕ} (D : OrientedCheckerboardLinkDiagram n m) (d₀ : Fin m)
+        (hd₀ : IsCrossingFreeDart D.diagram d₀) (i : ℤ),
+      Nonempty (((D.orientedR1Pos d₀ hd₀).toZKhovanovComplex R h t).ZH i ≃ₗ[R]
+        (D.toZKhovanovComplex R h t).ZH i) ∧
+      Nonempty (((D.orientedR1Neg d₀ hd₀).toZKhovanovComplex R h t).ZH i ≃ₗ[R]
+        (D.toZKhovanovComplex R h t).ZH i)) ∧
+    (∀ {n m : ℕ} (D : OrientedCheckerboardLinkDiagram n m) (a b : Fin m) (hab : a ≠ b)
+        (ha : IsCrossingFreeDart D.diagram a) (hb : IsCrossingFreeDart D.diagram b) (i : ℤ),
+      Nonempty (((D.orientedR2Bigon a b hab ha hb).toZKhovanovComplex R h t).ZH i ≃ₗ[R]
+        (D.toZKhovanovComplex R h t).ZH i)) ∧
+    (∀ {n m : ℕ} (D : OrientedCheckerboardLinkDiagram n m) (a b c : Fin m)
+        (hab : a ≠ b) (hac : a ≠ c) (hbc : b ≠ c)
+        (ha : IsCrossingFreeDart D.diagram a) (hb : IsCrossingFreeDart D.diagram b)
+        (hc : IsCrossingFreeDart D.diagram c) (s₁ s₂ s₃ : Bool) (i : ℤ),
+      Nonempty
+        (((D.orientedR3BraidLeft a b c hab hac hbc ha hb hc s₁ s₂ s₃).toZKhovanovComplex R h t).ZH i ≃ₗ[R]
+         ((D.orientedR3BraidRight a b c hab hac hbc ha hb hc s₁ s₂ s₃).toZKhovanovComplex R h t).ZH i)) ∧
+    (posOrientedHopfDiagram.writhe = 2 ∧
+      negOrientedHopfDiagram.writhe = -2 ∧
+      Nonempty ((posOrientedHopfDiagram.toZKhovanovComplex R h t).ZH 0 ≃ₗ[R] (Fin 2 → R)) ∧
+      (∀ z : (posOrientedHopfDiagram.toZKhovanovComplex R h t).ZH (-2), z = 0) ∧
+      Nonempty ((negOrientedHopfDiagram.toZKhovanovComplex R h t).ZH (-2) ≃ₗ[R] (Fin 2 → R))))
+
+theorem writheNormalizedAndIncompressibleFillingAudit_proved :
+    WritheNormalizedAndIncompressibleFillingAudit := by
+  refine ⟨⟨⟨solidTorusMeridianFilling_coOriented_counterexample.1,
+            solidTorusMeridianFilling_coOriented_counterexample.2.2⟩,
+           fun k ε hε pq hpq =>
+             (barCylinder_matchMatrix_incompressible_forces_oppositeOrientation k ε hε pq hpq).2⟩,
+          ?_, ?_, ?_⟩
+  · intro k _ U W _ _ _ _ hdim ev cp cm hind
+    exact (injective_of_two_mapped_classes_linearIndependent hdim ev cp cm hind).2
+  · intro R _ _ h t
+    exact ⟨(planarSplitMap_injective_of_counit R h t).1,
+           oneUnknot_r1LeftCurl_no_unshifted_HZero_equiv R h t⟩
+  · intro R _ h t
+    obtain ⟨hr1p, hr1n, hr2, hr3⟩ := orientedDiagram_reidemeister123_zGraded_invariance R h t
+    exact ⟨fun D d₀ hd₀ i => ⟨hr1p D d₀ hd₀ i, hr1n D d₀ hd₀ i⟩,
+           hr2, hr3, orientedHopf_pos_vs_neg_zGraded_cohomology R h t⟩
+
+end PillarXXI
 
 /-- **The 4-Dimensional Smooth Poincaré Conjecture (SPC4)**:
 every Hausdorff topological 4-manifold `M` equipped with a `C^∞` smooth structure that is homotopy
