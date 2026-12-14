@@ -64,20 +64,26 @@ $\mathbb{A}^2_K$, genuine birational maps $\Phi, \Psi \in \mathrm{Cr}_2(K) \setm
 ## Main Results
 
 All theorems are proved over **any** characteristic-zero field `K` (`[Field K] [CharZero K]`,
-without requiring algebraic closure) across 17 modules (25,984 lines of Lean 4) with `0` `sorry`,
+without requiring algebraic closure) across 18 modules (26,933 lines of Lean 4) with `0` `sorry`,
 `0` custom `axiom`, and `0` `native_decide`:
 
 1. **Unconditional All-Curve, All-Velocity, All-Multiplicity Full-$\mathrm{Aff}_2(K)$ Projective-Fiber
    De Jonquières Exclusion ($\mathrm{Aut}(\mathbb{A}^2_K) \circ \Psi_m \circ \mathrm{Aff}_2(K)$ for All
-   $m \ge 1$), Polynomial-Inverse Affine Blow-Down Exclusion
-   ($\mathrm{Aut}(\mathbb{A}^2_K) \circ \Psi_{\mathrm{blow}} \circ \mathrm{Aff}_2(K)$),
+   $m \ge 1$), Squarefree Multi-Fiber Polynomial-Inverse De Jonquières Exclusion
+   ($\Psi^{-1}(u_1, u_2) = (u_1, a(u_1) u_2 + b(u_1))$ with $\mathrm{Squarefree}(a)$),
    Universal Inverse-Pullback Reduced-Eliminant Law
    ($\varphi^{-1}(Q_\gamma G_0^{\deg W_0 - (m_{uv} - 1)}) = -\gamma \varphi^{-1}(M_F)$),
    Universal Fiber-Affine De Jonquières Reduced-Eliminant Quotient Law ($Q_2 \mid a(F_1) B_{u_0}$),
    Universal Reduced Sweep-Eliminant Cramer–Bézout Theory ($\neg \mathrm{IsUnit}(Q_2)$,
    $Q_2 \mid G_0 \cdot J_F$, $\mathrm{Squarefree}(M) \implies Q_2 \mid J_F$), and Quadratic Cremona
    Involution Exclusion**
-   (`not_isPlanarKellerPair_of_arbitrary_preCremona_affineBlowupPost_algClosed`,
+   (`squarefree_map_of_squarefree_charZero`,
+   `not_isPlanarKellerPair_of_arbitrary_preCremona_squarefreePolyInvDeJonquieres_algClosed`,
+   `not_isPlanarKellerPair_of_arbitrary_preCremona_squarefreePolyInvDeJonquieres`,
+   `not_isPlanarKellerPair_of_arbitrary_preCremona_squarefreePolyInvDeJonquieresWithFullAff`,
+   `twoFiberAffineBlowupCremona_witness`
+   in `SquarefreePolyInverseDeJonquieres.lean`;
+   `not_isPlanarKellerPair_of_arbitrary_preCremona_affineBlowupPost_algClosed`,
    `not_isPlanarKellerPair_of_arbitrary_preCremona_affineBlowupPost`,
    `not_isPlanarKellerPair_of_arbitrary_preCremona_affineBlowupWithFullAff`,
    `speyer_canonical_arbitrary_preCremona_affineBlowupWithFullAff_exclusion`
@@ -577,3 +583,10 @@ simultaneously:
   `not_isPlanarKellerPair_of_arbitrary_preCremona_affineBlowupPost`,
   `not_isPlanarKellerPair_of_arbitrary_preCremona_affineBlowupWithFullAff`,
   `speyer_canonical_arbitrary_preCremona_affineBlowupWithFullAff_exclusion`).
+* `SquarefreePolyInverseDeJonquieres.lean` — Characteristic-zero squarefree base-change preservation
+  (`squarefree_map_of_squarefree_charZero`), unconditional exclusion of all squarefree
+  polynomial-inverse fiber-affine de Jonquières post-Cremona transformations
+  $\Psi^{-1}(u_1, u_2) = (u_1, a(u_1) u_2 + b(u_1))$ ($\mathrm{Squarefree}(a)$) and their full double
+  cosets $\mathrm{Aut}(\mathbb{A}^2_K) \circ \Psi \circ \mathrm{Aff}_2(K)$ across 100% of curves,
+  velocities, and $\Phi \in \mathrm{Cr}_2(K)$, and explicit multi-fiber quadratic witness
+  `twoFiberAffineBlowupCremona_witness` ($a(X) = X(X + 1)$).
