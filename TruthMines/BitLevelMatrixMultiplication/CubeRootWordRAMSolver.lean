@@ -33,6 +33,20 @@ Word RAM (`StdInstr`, `execStd`), closing the gap between the 3D block-outer-ran
    `(r : ℝ) > max 2 (9 / 4 - 3 / 4 * γ)`, `IntMatMulProblem.SolvedInTimeWordCapacityStd γ r`
    holds—in particular, at **cube-root word length** `γ = 1 / 3` (`W = Θ(n^{1/3} log n)`),
    `IntMatMulProblem.SolvedInTimeCubeRootWordStd (2 + ε)` holds for every rational `ε > 0`.
+
+4. **Comparison with Alman–Yu (*SODA 2020* / `arXiv:1911.01351`, Theorem 4, Theorem 5, Lemma 3)**:
+   Alman and Yu combine constant-depth bilinear recursion (Theorem 5) with 3D integer-multiplication
+   word packing (Lemma 3) to multiply small matrices **over a finite prime field `𝔽_p`**
+   (`p ≤ poly(w)`), using a `(2 d_a d_b d_c + d_b d_c) g`-bit packing layout, an external `Õ(1)`
+   bit-permutation routine (Brodnik–Miltersen–Munro, *WADS* 1997, Proposition 2), and a separate
+   non-uniform recursive algorithm for each fixed constant arity `q`. Here we solve **exact signed
+   integer matrix multiplication over `ℤ`** on arbitrary polynomially bounded signed inputs
+   `A_{ij}, B_{jk} ∈ [-n^κ, n^κ]` (laid out one entry per word in `IntMatMulProblem`) via a **single
+   fixed `n`- and `W`-independent `List StdInstr` program** (`P`, `b`, `T` quantified outside
+   `∀ n, (A, B), W`), clearing rational denominators via `ScaledIntMatMulScheme`, preventing signed
+   carry/borrow overflow across recursive stages via dual-unsigned `(X⁺, X⁻)` target-masked 3D
+   packing, and executing the entire `k`-stage tensor power iteratively in `StdInstr` via Yates's
+   butterfly `yatesProg` without any external bit-permutation oracle.
 -/
 
 set_option autoImplicit false

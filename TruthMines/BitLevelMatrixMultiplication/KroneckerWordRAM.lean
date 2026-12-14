@@ -954,49 +954,6 @@ theorem intMatMul_solvedByStd_quadratic {n M S W : ℕ} (hn : 0 < n)
     refine Finset.sum_congr rfl fun k _ => ?_
     rw [Int.toNat_of_nonneg (hA_nn i k), Int.toNat_of_nonneg (hB_nn k j)]
 
-/-! ## Section 3: Sharp Monomial Kronecker Sumset Lower Bound -/
-
-/-- **Monomial Kronecker Sumset Lower Bound**:
-For any positive dimensions `(B₁, B₂, B₃)` and any exponent maps `α : Fin B₁ → Fin B₂ → ℕ`,
-`β : Fin B₂ → Fin B₃ → ℕ`, `γ : Fin B₁ → Fin B₃ → ℕ` such that:
-1. every diagonal inner-product term lands on `γ`: `α i k + β k j = γ i j`, and
-2. no off-target or cross term collides with `γ`:
-   `α i k + β k' j = γ i₀ j₀ → i = i₀ ∧ j = j₀ ∧ k = k'`,
-some exponent pair realizes `B₁ * B₂ * B₃ - 1 ≤ α i k + β k' j`. -/
-theorem kronecker_monomial_degree_ge_product {B₁ B₂ B₃ : ℕ}
-    (hB₁ : 0 < B₁) (hB₂ : 0 < B₂) (hB₃ : 0 < B₃)
-    (α : Fin B₁ → Fin B₂ → ℕ) (β : Fin B₂ → Fin B₃ → ℕ) (γ : Fin B₁ → Fin B₃ → ℕ)
-    (hcoal : ∀ (i : Fin B₁) (k : Fin B₂) (j : Fin B₃), α i k + β k j = γ i j)
-    (hnocoll : ∀ (i i₀ : Fin B₁) (k k' : Fin B₂) (j j₀ : Fin B₃),
-      α i k + β k' j = γ i₀ j₀ → i = i₀ ∧ j = j₀ ∧ k = k') :
-    ∃ (i : Fin B₁) (k k' : Fin B₂) (j : Fin B₃),
-      B₁ * B₂ * B₃ - 1 ≤ α i k + β k' j := by
-  let k₀ : Fin B₂ := ⟨0, hB₂⟩
-  let j₀ : Fin B₃ := ⟨0, hB₃⟩
-  let Φ : Fin B₁ × Fin B₂ × Fin B₃ → ℕ := fun p => α p.1 p.2.1 + β k₀ p.2.2
-  have hΦ_inj : Function.Injective Φ := by
-    rintro ⟨i₁, k₁, j₁⟩ ⟨i₂, k₂, j₂⟩ heq
-    dsimp [Φ] at heq
-    have hc1 : α i₁ k₀ + β k₀ j₁ = α i₁ k₂ + β k₂ j₁ :=
-      (hcoal i₁ k₀ j₁).trans (hcoal i₁ k₂ j₁).symm
-    have hc2 : α i₂ k₀ + β k₀ j₂ = γ i₂ j₂ := hcoal i₂ k₀ j₂
-    have hc3 : (α i₁ k₂ + β k₂ j₀) + (α i₂ k₀ + β k₀ j₀) =
-        (α i₁ k₀ + β k₀ j₀) + (α i₂ k₂ + β k₂ j₀) := by
-      rw [hcoal i₁ k₂ j₀, hcoal i₂ k₀ j₀, hcoal i₁ k₀ j₀, hcoal i₂ k₂ j₀]
-    have hc4 : α i₁ k₂ + α i₂ k₀ = α i₁ k₀ + α i₂ k₂ := by omega
-    have hhit : α i₁ k₁ + β k₂ j₁ = γ i₂ j₂ := by omega
-    rcases hnocoll i₁ i₂ k₁ k₂ j₁ j₂ hhit with ⟨rfl, rfl, rfl⟩
-    rfl
-  by_contra! hlt
-  let Ψ : Fin B₁ × Fin B₂ × Fin B₃ → Fin (B₁ * B₂ * B₃ - 1) := fun p =>
-    ⟨Φ p, hlt p.1 p.2.1 k₀ p.2.2⟩
-  have hΨ_inj : Function.Injective Ψ := fun p q h => hΦ_inj (congrArg Fin.val h)
-  have hcard := Fintype.card_le_of_injective Ψ hΨ_inj
-  simp only [Fintype.card_prod, Fintype.card_fin] at hcard
-  rw [← Nat.mul_assoc] at hcard
-  have hpos : 0 < B₁ * B₂ * B₃ := Nat.mul_pos (Nat.mul_pos hB₁ hB₂) hB₃
-  omega
-
 /-! ## Section 4: Cleared-Denominator Integer Bilinear Schemes & Unsigned-Difference Packing -/
 
 /-- Exact integer scaled bilinear decomposition of `(I₀ × J₀) × (J₀ × I₀) → (I₀ × I₀)` matrix

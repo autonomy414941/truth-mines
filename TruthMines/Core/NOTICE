@@ -572,4 +572,12 @@ under the [Apache License 2.0](LICENSE-APACHE). For a minimal dependent
 family it obtains one equation with all partial derivatives nonzero
 at the point, and it allows arbitrary universes.
 
-`IntMatMulProblem`, used across `TruthMines/BitLevelMatrixMultiplication/`.
+## Word-RAM machine model (Apache-2.0)
+
+[WordRAM](ComputationalModels/WordRAM.lean) adapts the `BitVec W` random-access
+machine model (`Instr`, `exec`, `loadWords`, `BigO`, `Problem`,
+`Problem.SolvedBy`, `Problem.SolvedInTime`, and `rowByRow`) from
+[Anthropic Formal Math, 3sum-apsp/EndStatement.lean](https://github.com/anthropics/formal-math/blob/6bb031d7ec/3sum-apsp/EndStatement.lean)
+under the [Apache License 2.0](LICENSE-APACHE). The extraction adds the
+transdichotomous unit-cost bitwise/shift/division instruction set (`StdInstr`,
+`execStd`), compositional straight-line execution lemmas, and `IntMatMulProblem`.

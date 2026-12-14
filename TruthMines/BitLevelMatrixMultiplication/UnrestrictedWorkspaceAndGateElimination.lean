@@ -1,77 +1,70 @@
-import TruthMines.BitLevelMatrixMultiplication.ShortWordRAMTimeSpace
+import Mathlib.Data.Fintype.Card
+import Mathlib.Data.Fintype.Pi
+import Mathlib.Data.Fintype.Powerset
+import Mathlib.Data.Nat.Choose.Sum
+import Mathlib.Data.Nat.Sqrt
+import Mathlib.Data.ZMod.Basic
+import TruthMines.BitLevelMatrixMultiplication.UniformWordRAMSolver
 
 /-!
-# Multi-Gate Elimination Over Arbitrary Fields and Unrestricted-Workspace Short-Word-RAM Lower Bounds
+# Multi-Gate Elimination Over Arbitrary Fields and Unrestricted-Workspace Word-RAM Lower Bounds
 
-This module advances Wave 5 across both core frontiers of `BitLevelMatrixMultiplication`:
+Formalizes characteristic-free unbounded-fan-in product-gate elimination over arbitrary fields and
+dynamic trace / word-operation lower bounds on unrestricted `Int → BitVec W` Word-RAM memory:
 
-1. **Characteristic-Free Multi-Gate Elimination for Arbitrary-Depth, Heterogeneous Unbounded-Fan-In
-   Functional Circuits (`unboundedFuncCircuit_linear_subst_lower`,
-   `unboundedFuncCircuit_triMatMul_ge_substitution`,
-   `unboundedFuncCircuit_matMul_ge_two_mul_sq_sub`)**:
-   Over **every** field `K` (including `𝔽₂` and every finite field `𝔽_q`, where Frobenius aliasing
-   `x ^ q = x` invalidates Strassen homogenization, and with **no** depth or fan-in restriction —
-   extending the fan-in-2 `𝔽₂` `2 n² - n` substitution baseline in Obuchi, 2026,
-   DOI `10.5281/zenodo.24809595`, Lemma 2.1, to arbitrary fields `Field K`, all three rectangular
-   orientations `⟨P, Q, R⟩`, and heterogeneous unbounded-fan-in `UnboundedFuncCircuit` / depth-3
-   `Σ Π^{[d]} Σ` circuits): whereas fan-in-2 elimination can force a wire of `L₁ · L₂` to any
-   constant `c` and stay affine (`c · L₂`), fan-in `d ≥ 3` would leave a degree-`(d - 1)` product
-   `c · ∏ L_w` for `c ≠ 0`; `UnboundedFuncCircuit.eliminateAt_exists` instead zeroes an active wire
-   (`0 * ∏ = 0`) of the topologically minimal `V`-dependent product gate so the entire `d`-ary gate
-   collapses with zero auxiliary gates. Combining outer-row/column elimination, post-annihilation
-   inner-slice specialization (`triMatMul_peel_inner_R`), and characteristic-free discrete 2-jet
-   extraction proves `max ((P + R - 1) * Q) (max ((P + Q - 1) * R) ((Q + R - 1) * P)) ≤ C.size`
-   (`2 * n ^ 2 - n ≤ C.size` for `n × n`) across `UnboundedFuncCircuit`, depth-3 `Σ Π^{[d]} Σ`,
-   `SixVsSeven.Circuit`, general `𝔽_q` functional circuits, and shift-free 2-adic Word-RAM programs
-   (`noShiftWordRAM_nonlinear_gates_ge_two_mul_sq_sub`).
+1. **Characteristic-Free Product-Gate Elimination for Arbitrary-Depth, Heterogeneous Unbounded-Fan-In
+   Functional Circuits (`UnboundedFuncCircuit.eliminateAt_exists`,
+   `unboundedFuncCircuit_linear_subst_lower`, `unboundedFuncCircuit_triMatMul_ge_substitution`,
+   `unboundedFuncCircuit_matMul_ge_two_mul_sq_sub`, `sigmaPiSigma_fullCube_ge_two_mul_sq_sub`,
+   `sixVsSeven_fullCube_ge_two_mul_sq_sub`)**:
+   Classical bilinear and fan-in-2 substitution lower bounds for matrix multiplication (Alder–Strassen,
+   *Theoret. Comput. Sci.* 15(2):201–211, 1981; Bläser, *FOCS* 1999; Shpilka, *SIAM J. Comput.*
+   32(5):1285–1300, 2003; Obuchi, 2026, DOI `10.5281/zenodo.24809595`, Lemma 2.1 over `𝔽₂`) count
+   **fan-in-2** multiplications, while depth-3 `Σ Π Σ` results either count total multiplicative
+   fan-in `∑ d_m` in characteristic `0` (Shpilka–Wigderson, *J. Comput. System Sci.* 62(4):615–632,
+   2001) or total wire count `Ω(n² λ_d(n))` (Raz–Shpilka, *SIAM J. Comput.* 32(2):488–513, 2003).
+   When counting **product gates** `M = C.size` of unbounded fan-in (where a single fan-in-`d` gate
+   `∏_{w=1}^d L_w` achieves bilinear tensor rank up to `2^d - 2` and `M = n²` gates of fan-in
+   `⌈log₂ n⌉ + 2` suffice on all `≤ 1`-hot matrix pairs by `exists_xorAndXor_oneHot_n_sq`), forcing a
+   wire to a nonzero constant `c ≠ 0` leaves a degree-`(d - 1)` product `c · ∏ L_w`. Instead,
+   `UnboundedFuncCircuit.eliminateAt_exists` zeroes an active wire (`0 * ∏ = 0`) of a topologically
+   minimal `V`-dependent product gate so the entire `d`-ary gate collapses with zero auxiliary gates.
+   Combining outer-row/column elimination, post-annihilation inner-slice specialization
+   (`triMatMul_peel_inner_R`), and characteristic-free discrete 2-jet extraction proves
+   `max ((P + R - 1) * Q) (max ((P + Q - 1) * R) ((Q + R - 1) * P)) ≤ C.size`
+   (`2 * n ^ 2 - n ≤ C.size` for `n × n`) over **every** field `K`, arbitrary circuit depth, and
+   heterogeneous unbounded fan-in.
 
-2. **Sharp `(3 / 4) ^ M` Fan-In-2 Affine Agreement & Single-Inequality Ceiling
-   (`sixVsSeven_exists_affine_agreement_three_fourths`, `fanInTwo_singleGate_agreement_barrier`)**:
-   Proves `3 ^ M * |agree| ≤ 4 ^ M * |affineAgree|` for fan-in-2 XOR–AND circuits alongside the
-   arithmetic certificate `3 ^ 5 * 2 ^ 2 < 4 ^ 5` (`(3 / 4) / log₂(4 / 3) ≈ 1.807 < 15 / 8 = 1.875 < 2`),
-   showing that for `n ≥ 12` the displayed single-affine-map agreement inequality alone is already
-   satisfied at `M < 2 * n ^ 2 - n` (whereas combining gate-elimination/projection moves with
-   subspace agreement can cross `2 n²` for fan-in-2 over `𝔽₂`, cf. Obuchi, 2026).
-
-3. **Unrestricted-`Θ(n²)`-Workspace (Infinite `Int → BitVec W` Memory + Rewritable Outputs)
-   Word-RAM Lower Bounds (`unrestrictedWorkspace_shiftFree_trace_tradeoff`,
+2. **Unrestricted-Workspace (`Int → BitVec W` Memory + Rewritable Outputs) Word-RAM Lower Bounds
+   (`intMatMul_solvedByStd_steps_ge_sq`, `unrestrictedWorkspace_shiftFree_trace_tradeoff`,
+   `noShiftWordRAM_nonlinear_gates_ge_two_mul_sq_sub`,
    `obliviousControl_minimalInstr_mul_and_steps_lower`,
    `obliviousControl_fullStd_bitComplexity_lower`,
    `obliviousControl_fullStd_multiBit_wordOps_lower`,
-   `obliviousControlAddr_fullStd_multiBit_wordOps_lower`)**:
-   Removes all workspace-size and write-once-output restrictions (`IntMatMulProblem.SolvedBy` and
-   `IntMatMulProblem.SolvedByStd` on full `Int → BitVec W` memory, above the universal output-writing
-   baseline `n ^ 2 + 1 ≤ t` of `intMatMul_solvedByStd_steps_ge_sq`):
-   - For any shift-and-division-free `StdInstr` (or minimal `Instr`) program at any word length
-     `W ≥ 1`, dynamic 2-adic trace extraction proves the adaptive trace–multiplication trade-off
-     `3 ^ M_nl * 2 ^ (n ^ 2 - n ^ 2 / 4) ≤ |Traces| * 4 ^ M_nl * 2 ^ (2 * n)`, and for
-     control-and-address-oblivious programs proves `2 * n ^ 2 - n ≤ traceNonlinearCount tr` and
-     `3 * n ^ 2 - n + 1 ≤ t + P₀.length` on `Instr` (certified non-vacuous by
+   `obliviousControlAddr_fullStd_lsb_wordOps_lower`)**:
+   On full `Int → BitVec W` memory with no workspace-size or write-once-output restrictions (above
+   the universal output-writing step bound `n ^ 2 + 1 ≤ t` of `intMatMul_solvedByStd_steps_ge_sq`):
+   - Shift-and-division-free `StdInstr` programs with adaptive `bltz` branching and indirect
+     `load`/`store` satisfy the `(3 / 4) ^ M_nl` trace trade-off
+     `3 ^ M_nl * 2 ^ (n ^ 2 - n ^ 2 / 4) ≤ |Traces| * 4 ^ M_nl * 2 ^ (2 * n)` at every `W ≥ 1`, and
+     control-and-address-oblivious programs satisfy `2 * n ^ 2 - n ≤ traceNonlinearCount tr` (with
+     `3 * n ^ 2 - n + 1 ≤ t + P₀.length` on `Instr`, witnessed by
      `uniformCubicMatMulProg_controlTrace_oblivious`).
-   - For `udiv`-free `StdInstr` programs with input-independent control, memory addresses, and shift
-     amounts (`execFullStdTrace`), Boyar–Peralta 1-AND-per-bit ripple-carry compilation (cf.
-     Boyar–Peralta, *Theoret. Comput. Sci.* 411(26–28):2572–2580, 2010) proves
-     `2 * n ^ 2 - n ≤ 2 * W * T_addSubBit + 2 * W ^ 2 * T_mul` at every `W ≥ 1` (witnessed by
-     `quadraticPackedMatMulProg_fullStdTrace_oblivious`).
-   - For the **complete** `StdInstr` ISA (**including `udiv`, `mul`, `shl`, `shr`**) whenever
-     `2 * (n + 1) ≤ 2 ^ W`, multi-bit `𝔽₂`-linear independence of all `n ^ 2 * (⌊log₂ n⌋ + 1)`
-     output bit functions modulo affine input combinations proves
-     `n ^ 2 * (Nat.log2 n + 1) ≤ W * tr.countP FullStdTraceEvent.isNonlinearWordOp` under fixed
-     control/addresses/shift-amounts (`{one, const, bitXor, shl, shr, load, store, bltz}` free;
-     `.mul` and `.udiv` charged only `W`, forcing `Ω(n²)` nonlinear word operations at
-     `W = Θ(log n)` and `Ω(n^{2 - γ})` at `W = Θ(n^γ log n)`), and
-     `n ^ 2 * (Nat.log2 n + 1) ≤ W * tr.countP ControlAddrStdEvent.isNonXorWord` under **pure
-     control-and-address obliviousness** (`execControlAddrStdTrace`, allowing shift amounts in
-     `shl`/`shr` to depend arbitrarily on input values).
-
-4. **Uniform Fixed-Program Workspace Tightness (`uniformCubicMatMulProg_solvesStdWorkspace`,
-   `uniformCubicMatMulProg_solvesStdWorkspace_at_shortWordSchedule`,
-   `uniformQuadraticMatMulProg_solvesStdWorkspace`)**:
-   Upgrades the single fixed `37`-instruction `uniformCubicMatMulProg.map Instr.toStd` (`15`
-   workspace registers `uniformCubicWorkSet` along `shortWordSchedule γ n`) and the single fixed
-   `131`-instruction `uniformQuadraticMatMulProg κ` (`4 n + 100` workspace words
-   `uniformQuadWorkSet n` in `100 n² + 100` steps at `W ≥ (4 κ + 12) n (⌊log₂ n⌋ + 1)`) to
-   `IntMatMulSolvedByStdWorkspace`.
+   - Under fixed control, memory addresses, and shift offsets (`execFullStdTrace`), Boyar–Peralta
+     1-AND-per-bit ripple-carry compilation (Boyar–Peralta, *Theoret. Comput. Sci.*
+     411(26–28):2572–2580, 2010) proves `2 * n ^ 2 - n ≤ 2 * W * T_addSubBit + 2 * W ^ 2 * T_mul` for
+     `udiv`-free `StdInstr` programs at every `W ≥ 1` (witnessed by
+     `quadraticPackedMatMulProg_fullStdTrace_oblivious`), and multi-bit `𝔽₂`-rank across all
+     `n ^ 2 * (⌊log₂ n⌋ + 1)` output bits proves
+     `n ^ 2 * (Nat.log2 n + 1) ≤ W * tr.countP FullStdTraceEvent.isNonlinearWordOp` over the
+     **complete** `StdInstr` ISA (including `udiv`, `mul`, `shl`, `shr`, with `{one, const, bitXor,
+     shl, shr, load, store, bltz}` free) whenever `2 * (n + 1) ≤ 2 ^ W`.
+   - Under **pure control-and-address obliviousness** (`execControlAddrStdTrace`, where `.shl`/`.shr`
+     shift amounts may depend arbitrarily on input values), LSB mixed-difference parity proves the
+     **word-length-independent** quadratic lower bound
+     `n ^ 2 ≤ tr.countP ControlAddrStdEvent.isNonAffineLsb`
+     (`{mul, udiv, bitAnd, bitOr, shl, shr}`) at **every** word length `W ≥ 1` (`{one, const, add,
+     sub, bitXor, load, store, bltz}` completely free).
 -/
 
 set_option autoImplicit false
@@ -1557,45 +1550,461 @@ theorem sixVsSeven_three_fourths_agreement_matMul_bound {n : ℕ}
     linarith
   exact Nat.le_of_mul_le_mul_right hcancel hpos
 
-/-- **Ceiling of the Displayed `(3 / 4) ^ M` Single-Affine-Map Agreement Inequality Alone**:
-1. `3 ^ 5 * 2 ^ 2 < 4 ^ 5` (`972 < 1024`, certifying that `(3 / 4) / log₂(4 / 3) ≈ 1.807 < 15 / 8 = 1.875 < 2`).
-2. For every `n ≥ 12`, there exists `M < 2 * n ^ 2 - n` (`M ≈ (15 / 8) n²`) that **already satisfies**
-   the displayed single-affine-map agreement inequality
-   `3 ^ M * 2 ^ (n ^ 2 - n ^ 2 / 4) ≤ 4 ^ M * 2 ^ (2 * n)` on its own (showing that `2 * n ^ 2 - n`
-   cannot be deduced solely from `sixVsSeven_three_fourths_agreement_matMul_bound`, whereas combining
-   agreement density with gate-elimination and subspace-projection moves can exceed `2 n²` for
-   fan-in-2 over `𝔽₂`). -/
-theorem fanInTwo_singleGate_agreement_barrier :
-    3 ^ 5 * 2 ^ 2 < 4 ^ 5 ∧
-    ∀ {n : ℕ}, 12 ≤ n →
-      ∃ M : ℕ, M < 2 * n ^ 2 - n ∧
-        3 ^ M * 2 ^ (n ^ 2 - n ^ 2 / 4) ≤ 4 ^ M * 2 ^ (2 * n) := by
-  refine ⟨by norm_num, fun {n} hn => ?_⟩
-  let k : ℕ := (n ^ 2 - n ^ 2 / 4 + 1) / 2
-  let M : ℕ := 5 * k
-  refine ⟨M, ?_, ?_⟩
-  · have hk_le : 2 * k ≤ n ^ 2 - n ^ 2 / 4 + 1 := Nat.mul_div_le _ 2
-    have hdiv4 : n ^ 2 ≤ 4 * (n ^ 2 / 4) + 3 := by omega
-    have hM_lt : 5 * k < 2 * n ^ 2 - n := by
-      have : 8 * n + 35 < n ^ 2 := by nlinarith
+/-! ## Baseline Output-Writing Step Bound & Internal Trace Helpers -/
+
+private def nonzeroOutCount {W : ℕ} (n : ℕ) (m : Int → BitVec W) : ℕ :=
+  ((Finset.range (n * n)).filter fun idx =>
+    m (((1 + 2 * (n * n) + idx : ℕ) : Int)) ≠ 0).card
+
+private lemma nonzeroOutCount_write_le {W : ℕ} (n : ℕ) (m : Int → BitVec W)
+    (dst : Int) (v : BitVec W) :
+    nonzeroOutCount n (fun x => if x = dst then v else m x) ≤ nonzeroOutCount n m + 1 := by
+  let S₀ := (Finset.range (n * n)).filter fun idx =>
+    m (((1 + 2 * (n * n) + idx : ℕ) : Int)) ≠ 0
+  let S₁ := (Finset.range (n * n)).filter fun idx =>
+    (if (((1 + 2 * (n * n) + idx : ℕ) : Int)) = dst then v
+     else m (((1 + 2 * (n * n) + idx : ℕ) : Int))) ≠ 0
+  let hitIdx : ℕ := (dst - ((1 + 2 * (n * n) : ℕ) : Int)).toNat
+  have hsub : S₁ ⊆ insert hitIdx S₀ := by
+    refine Finset.subset_iff.mpr fun idx hidx => ?_
+    rcases Finset.mem_filter.mp hidx with ⟨hrng, hne0⟩
+    by_cases heq : (((1 + 2 * (n * n) + idx : ℕ) : Int)) = dst
+    · have hhit : idx = hitIdx := by dsimp [hitIdx]; rw [← heq]; omega
+      exact Finset.mem_insert.mpr (Or.inl hhit)
+    · simp only [heq, ↓reduceIte] at hne0
+      exact Finset.mem_insert.mpr (Or.inr (Finset.mem_filter.mpr ⟨hrng, hne0⟩))
+  exact (Finset.card_le_card hsub).trans (Finset.card_insert_le hitIdx S₀)
+
+private lemma execStd_nonzeroOutCount_le {W : ℕ} (n : ℕ) (P : List StdInstr) :
+    ∀ (t pc : ℕ) (m : Int → BitVec W) {res : Bool × (Int → BitVec W)},
+      execStd P t pc m = some res →
+      nonzeroOutCount n res.2 + 1 ≤ nonzeroOutCount n m + t
+  | 0, _, _, _, h => by simp [execStd] at h
+  | t + 1, pc, m, res, h => by
+    simp only [execStd] at h
+    cases hpc : P.getD pc .reject with
+    | one i =>
+      simp only [hpc] at h
+      have ih := execStd_nonzeroOutCount_le n P t (pc + 1) _ h
+      have hw := nonzeroOutCount_write_le n m i 1; omega
+    | const i c =>
+      simp only [hpc] at h
+      have ih := execStd_nonzeroOutCount_le n P t (pc + 1) _ h
+      have hw := nonzeroOutCount_write_le n m i (BitVec.ofNat W c); omega
+    | add i j k =>
+      simp only [hpc] at h
+      have ih := execStd_nonzeroOutCount_le n P t (pc + 1) _ h
+      have hw := nonzeroOutCount_write_le n m i (m j + m k); omega
+    | sub i j k =>
+      simp only [hpc] at h
+      have ih := execStd_nonzeroOutCount_le n P t (pc + 1) _ h
+      have hw := nonzeroOutCount_write_le n m i (m j - m k); omega
+    | mul i j k =>
+      simp only [hpc] at h
+      have ih := execStd_nonzeroOutCount_le n P t (pc + 1) _ h
+      have hw := nonzeroOutCount_write_le n m i (m j * m k); omega
+    | udiv i j k =>
+      simp only [hpc] at h
+      have ih := execStd_nonzeroOutCount_le n P t (pc + 1) _ h
+      have hw := nonzeroOutCount_write_le n m i (BitVec.ofNat W ((m j).toNat / (m k).toNat)); omega
+    | bitAnd i j k =>
+      simp only [hpc] at h
+      have ih := execStd_nonzeroOutCount_le n P t (pc + 1) _ h
+      have hw := nonzeroOutCount_write_le n m i (m j &&& m k); omega
+    | bitOr i j k =>
+      simp only [hpc] at h
+      have ih := execStd_nonzeroOutCount_le n P t (pc + 1) _ h
+      have hw := nonzeroOutCount_write_le n m i (m j ||| m k); omega
+    | bitXor i j k =>
+      simp only [hpc] at h
+      have ih := execStd_nonzeroOutCount_le n P t (pc + 1) _ h
+      have hw := nonzeroOutCount_write_le n m i (m j ^^^ m k); omega
+    | shl i j k =>
+      simp only [hpc] at h
+      have ih := execStd_nonzeroOutCount_le n P t (pc + 1) _ h
+      have hw := nonzeroOutCount_write_le n m i (m j <<< (m k).toNat); omega
+    | shr i j k =>
+      simp only [hpc] at h
+      have ih := execStd_nonzeroOutCount_le n P t (pc + 1) _ h
+      have hw := nonzeroOutCount_write_le n m i (m j >>> (m k).toNat); omega
+    | load i j =>
+      simp only [hpc] at h
+      have ih := execStd_nonzeroOutCount_le n P t (pc + 1) _ h
+      have hw := nonzeroOutCount_write_le n m i (m (m j).toInt); omega
+    | store i j =>
+      simp only [hpc] at h
+      have ih := execStd_nonzeroOutCount_le n P t (pc + 1) _ h
+      have hw := nonzeroOutCount_write_le n m (m i).toInt (m j); omega
+    | bltz i l =>
+      simp only [hpc] at h
+      have ih := execStd_nonzeroOutCount_le n P t (if (m i).toInt < 0 then l else pc + 1) m h
       omega
-    exact hM_lt
-  · have hle_2k : n ^ 2 - n ^ 2 / 4 ≤ 2 * k := by
-      dsimp [k]; omega
-    have hstep : 3 ^ 5 * 2 ^ 2 ≤ 4 ^ 5 := by norm_num
-    have hpow : 3 ^ (5 * k) * 2 ^ (2 * k) ≤ 4 ^ (5 * k) := by
-      calc
-        3 ^ (5 * k) * 2 ^ (2 * k)
-          = (3 ^ 5 * 2 ^ 2) ^ k := by rw [Nat.mul_pow, ← pow_mul, ← pow_mul]
-        _ ≤ (4 ^ 5) ^ k := Nat.pow_le_pow_left hstep k
-        _ = 4 ^ (5 * k) := by rw [← pow_mul]
-    calc
-      3 ^ M * 2 ^ (n ^ 2 - n ^ 2 / 4)
-        ≤ 3 ^ (5 * k) * 2 ^ (2 * k) :=
-          Nat.mul_le_mul_left _ (Nat.pow_le_pow_right (by omega) hle_2k)
-      _ ≤ 4 ^ (5 * k) := hpow
-      _ = 4 ^ M * 1 := (Nat.mul_one _).symm
-      _ ≤ 4 ^ M * 2 ^ (2 * n) := Nat.mul_le_mul_left _ Nat.one_le_two_pow
+    | accept =>
+      simp only [hpc, Option.some.injEq] at h
+      subst h; dsimp only; omega
+    | reject =>
+      simp only [hpc, Option.some.injEq] at h
+      subst h; dsimp only; omega
+
+private lemma length_rowByRow_sq {n : ℕ} (M : Fin n → Fin n → Int) :
+    (rowByRow M).length = n * n := by
+  unfold rowByRow rowByRowRect
+  have hg : ∀ (m : ℕ) (F : Fin m → Fin n → Int),
+      ((List.ofFn fun u : Fin m => List.ofFn fun v : Fin n => F u v).flatten).length = m * n := by
+    intro m
+    induction m with
+    | zero => intro _; simp
+    | succ m ih =>
+      intro F
+      rw [List.ofFn_succ, List.flatten_cons, List.length_append, List.length_ofFn,
+        ih (fun a b => F a.succ b), Nat.succ_mul, add_comm]
+  exact hg n M
+
+/-- **Unconditional `n² + 1 ≤ t` Step Lower Bound for Unrestricted `StdInstr` Matrix Multipliers**:
+Every `StdInstr` program solving `{0, 1}` `n × n` `IntMatMulProblem` at any word length `W : ℕ`
+(with arbitrary shifts, divisions, indirect addressing, branching, and unrestricted read/write
+memory) requires at least `n ^ 2 + 1` execution steps. -/
+theorem intMatMul_solvedByStd_steps_ge_sq {n W t : ℕ}
+    (P : List StdInstr)
+    (hSol : ∀ A B : Fin n → Fin n → Int,
+      (∀ i k, A i k = 0 ∨ A i k = 1) →
+      (∀ k j, B k j = 0 ∨ B k j = 1) →
+      IntMatMulProblem.SolvedByStd (n := n) (A, B) P W t) :
+    n ^ 2 + 1 ≤ t := by
+  by_cases hn0 : n = 0
+  · subst hn0
+    let E0 : Fin 0 → Fin 0 → Int := fun i => i.elim0
+    rcases hSol E0 E0 (fun i => i.elim0) (fun k => k.elim0) with ⟨_, _, hex, _, _⟩
+    rcases t with _ | t'
+    · simp [execStd] at hex
+    · simp
+  · have hn_pos : 0 < n := Nat.pos_of_ne_zero hn0
+    let A_id : Fin n → Fin n → Int := fun i k => if i = k then 1 else 0
+    let B_ones : Fin n → Fin n → Int := fun _ _ => 1
+    have hA_bin : ∀ i k, A_id i k = 0 ∨ A_id i k = 1 := fun i k => by
+      dsimp [A_id]; by_cases h : i = k <;> simp [h]
+    have hB_bin : ∀ k j, B_ones k j = 0 ∨ B_ones k j = 1 := fun _ _ => Or.inr rfl
+    rcases hSol A_id B_ones hA_bin hB_bin with ⟨_, m_f, hex, _, hout⟩
+    let ws := (n : Int) :: IntMatMulProblem.input (A_id, B_ones)
+    have hin_len : (IntMatMulProblem.input (A_id, B_ones)).length = 2 * (n * n) := by
+      dsimp [IntMatMulProblem]
+      rw [List.length_append, length_rowByRow_sq, length_rowByRow_sq, two_mul]
+    have hws_len : ws.length = 1 + 2 * (n * n) := by
+      change (IntMatMulProblem.input (A_id, B_ones)).length + 1 = 1 + 2 * (n * n)
+      rw [hin_len]; omega
+    have hm₀_zero : nonzeroOutCount n (loadWords W ws) = 0 := by
+      unfold nonzeroOutCount
+      suffices hemp : ((Finset.range (n * n)).filter fun idx =>
+          loadWords W ws (((1 + 2 * (n * n) + idx : ℕ) : Int)) ≠ 0) = ∅ by
+        rw [hemp]; rfl
+      refine Finset.ext fun idx => ?_
+      simp only [Finset.mem_filter, Finset.notMem_empty, iff_false, not_and, not_not]
+      intro _
+      unfold loadWords
+      have hnn : ¬ (((1 + 2 * (n * n) + idx : ℕ) : Int) < 0) := by omega
+      simp only [hnn, ↓reduceIte, Int.toNat_natCast, List.getD_eq_getElem?_getD]
+      have hnone : ws[1 + 2 * (n * n) + idx]? = none :=
+        List.getElem?_eq_none (by rw [hws_len]; omega)
+      rw [hnone]
+      rfl
+    have hmf_all : nonzeroOutCount n m_f = n * n := by
+      unfold nonzeroOutCount
+      suffices hall : ((Finset.range (n * n)).filter fun idx =>
+          m_f (((1 + 2 * (n * n) + idx : ℕ) : Int)) ≠ 0) = Finset.range (n * n) by
+        rw [hall, Finset.card_range]
+      refine Finset.ext fun idx => ?_
+      simp only [Finset.mem_filter, and_iff_left_iff_imp, Finset.mem_range]
+      intro hlt
+      let i : Fin n := ⟨idx / n, (Nat.div_lt_iff_lt_mul hn_pos).mpr hlt⟩
+      let j : Fin n := ⟨idx % n, Nat.mod_lt idx hn_pos⟩
+      have hidx_eq : i.1 * n + j.1 = idx := by
+        change (idx / n) * n + idx % n = idx
+        rw [Nat.mul_comm (idx / n) n, Nat.div_add_mod]
+      have hout_ij :
+          (m_f (((1 + (IntMatMulProblem.input (A_id, B_ones)).length +
+            (i.1 * n + j.1) : ℕ) : Int))).toInt =
+            ∑ k : Fin n, A_id i k * B_ones k j := hout i j
+      rw [hin_len, hidx_eq] at hout_ij
+      have hsum1 : (∑ k : Fin n, A_id i k * B_ones k j) = 1 := by
+        dsimp [A_id, B_ones]; simp
+      rw [hsum1] at hout_ij
+      intro hzero
+      rw [hzero] at hout_ij
+      have h0_int : (0 : BitVec W).toInt = 0 := by simp
+      omega
+    have hstep := execStd_nonzeroOutCount_le n P t 0 (loadWords W ws) hex
+    change nonzeroOutCount n m_f + 1 ≤ nonzeroOutCount n (loadWords W ws) + t at hstep
+    rw [hm₀_zero, hmf_all] at hstep
+    rw [sq]
+    omega
+
+/-! ### Workspace-Bounded `StdInstr` Semantics and Continuation-Passing Epoch Trees -/
+
+/-- Whether integer address `a` lies in the `n × n` `IntMatMulProblem` input region `1 .. 2 n²`. -/
+private def isMatMulInAddr (n : ℕ) (a : Int) : Bool :=
+  decide (1 ≤ a ∧ a ≤ ((2 * (n * n) : ℕ) : Int))
+
+/-- Whether integer address `a` lies in the `n × n` `IntMatMulProblem` output region
+`1 + 2 n² .. 3 n²`. -/
+private def isMatMulOutAddr (n : ℕ) (a : Int) : Bool :=
+  decide (((1 + 2 * (n * n) : ℕ) : Int) ≤ a ∧ a ≤ ((3 * (n * n) : ℕ) : Int))
+
+/-- Single-cell write under read-only-input, write-once-output workspace discipline `Work`. -/
+private def writeStdWorkspace (Work : Finset Int) (n : ℕ) {W : ℕ}
+    (pc : ℕ) (m : Int → BitVec W) (written : Finset Int)
+    (dst : Int) (v : BitVec W) :
+    Option (ℕ × (Int → BitVec W) × Finset Int) :=
+  if dst ∈ Work then
+    some (pc + 1, (fun x => if x = dst then v else m x), written)
+  else if isMatMulOutAddr n dst && decide (dst ∉ written) then
+    some (pc + 1, (fun x => if x = dst then v else m x), insert dst written)
+  else
+    none
+
+/-- Single non-halting `StdInstr` transition under workspace `Work`: reads are forbidden from
+`isMatMulOutAddr n`, and writes must target either `Work` or an unwritten cell in
+`isMatMulOutAddr n`. -/
+private def stepStdWorkspace (Work : Finset Int) (n : ℕ) {W : ℕ} (P : List StdInstr)
+    (pc : ℕ) (m : Int → BitVec W) (written : Finset Int) :
+    Option (ℕ × (Int → BitVec W) × Finset Int) :=
+  let ok (a : Int) : Bool := !isMatMulOutAddr n a
+  let wr := writeStdWorkspace Work n pc m written
+  match P.getD pc .reject with
+  | .one i => wr i 1
+  | .const i c => wr i (BitVec.ofNat W c)
+  | .add i j k => if ok j && ok k then wr i (m j + m k) else none
+  | .sub i j k => if ok j && ok k then wr i (m j - m k) else none
+  | .mul i j k => if ok j && ok k then wr i (m j * m k) else none
+  | .udiv i j k =>
+      if ok j && ok k then wr i (BitVec.ofNat W ((m j).toNat / (m k).toNat)) else none
+  | .bitAnd i j k => if ok j && ok k then wr i (m j &&& m k) else none
+  | .bitOr i j k => if ok j && ok k then wr i (m j ||| m k) else none
+  | .bitXor i j k => if ok j && ok k then wr i (m j ^^^ m k) else none
+  | .shl i j k => if ok j && ok k then wr i (m j <<< (m k).toNat) else none
+  | .shr i j k => if ok j && ok k then wr i (m j >>> (m k).toNat) else none
+  | .load i j =>
+      if ok j && ok (m j).toInt then wr i (m (m j).toInt) else none
+  | .store i j =>
+      if ok i && ok j then wr (m i).toInt (m j) else none
+  | .bltz i l =>
+      if ok i then some (if (m i).toInt < 0 then l else pc + 1, m, written) else none
+  | .accept | .reject => none
+
+/-- Bounded-step workspace execution tracking the set `written` of committed output addresses. -/
+private def execStdWorkspaceFull (Work : Finset Int) (n : ℕ) {W : ℕ} (P : List StdInstr) :
+    (t pc : ℕ) → (m : Int → BitVec W) → (written : Finset Int) →
+    Option (Bool × (Int → BitVec W) × Finset Int)
+  | 0, _, _, _ => none
+  | t + 1, pc, m, written =>
+    match P.getD pc .reject with
+    | .accept => some (true, m, written)
+    | .reject => some (false, m, written)
+    | _ =>
+      match stepStdWorkspace Work n P pc m written with
+      | some (pc', m', written') => execStdWorkspaceFull Work n P t pc' m' written'
+      | none => none
+
+
+private lemma writeStdWorkspace_props {W n : ℕ} (Work : Finset Int)
+    (pc : ℕ) (m : Int → BitVec W) (written : Finset Int) (dst : Int) (v : BitVec W)
+    {pc' : ℕ} {m' : Int → BitVec W} {written' : Finset Int}
+    (hwr : writeStdWorkspace Work n pc m written dst v = some (pc', m', written')) :
+    pc' = pc + 1 ∧
+    m' = (fun x => if x = dst then v else m x) ∧
+    written ⊆ written' ∧
+    (∀ a : Int, isMatMulOutAddr n a = false → a ∉ Work → m' a = m a) ∧
+    ((dst ∈ Work ∧ written' = written) ∨
+      (dst ∉ Work ∧ isMatMulOutAddr n dst = true ∧ dst ∉ written ∧
+        written' = insert dst written)) := by
+  unfold writeStdWorkspace at hwr
+  by_cases hW : dst ∈ Work
+  · simp only [hW, ↓reduceIte, Option.some.injEq] at hwr
+    rcases Prod.mk.inj hwr with ⟨h1, h2⟩
+    rcases Prod.mk.inj h2 with ⟨h2a, h2b⟩
+    subst h1 h2a h2b
+    refine ⟨rfl, rfl, Finset.Subset.refl _, fun a _ haNW => ?_, Or.inl ⟨hW, rfl⟩⟩
+    have hne : a ≠ dst := fun h => haNW (h ▸ hW)
+    simp [hne]
+  · simp only [hW, ↓reduceIte] at hwr
+    cases hO : (isMatMulOutAddr n dst && decide (dst ∉ written)) with
+    | false =>
+      rw [hO] at hwr
+      cases hwr
+    | true =>
+      rw [hO] at hwr
+      simp only [↓reduceIte, Option.some.injEq] at hwr
+      rcases Prod.mk.inj hwr with ⟨h1, h2⟩
+      rcases Prod.mk.inj h2 with ⟨h2a, h2b⟩
+      subst h1 h2a h2b
+      rcases Bool.and_eq_true_iff.mp hO with ⟨hdstOut, hdstNotW⟩
+      have hnotMem : dst ∉ written := of_decide_eq_true hdstNotW
+      refine ⟨rfl, rfl, Finset.subset_insert _ _, fun a haNO _ => ?_,
+        Or.inr ⟨hW, hdstOut, hnotMem, rfl⟩⟩
+      have hne : a ≠ dst := fun h => by
+        rw [h, hdstOut] at haNO; cases haNO
+      simp [hne]
+
+private lemma stepStdWorkspace_props {W n : ℕ} (Work : Finset Int) (P : List StdInstr)
+    (pc : ℕ) (m : Int → BitVec W) (written : Finset Int)
+    {pc' : ℕ} {m' : Int → BitVec W} {written' : Finset Int}
+    (hst : stepStdWorkspace Work n P pc m written = some (pc', m', written')) :
+    (∀ t : ℕ, execStd P (t + 1) pc m = execStd P t pc' m') ∧
+    written ⊆ written' ∧
+    ((m' = m ∧ written' = written) ∨
+      ∃ (dst : Int) (v : BitVec W),
+        writeStdWorkspace Work n pc m written dst v = some (pc', m', written')) := by
+  have hfrom_wr : ∀ (dst : Int) (v : BitVec W),
+      writeStdWorkspace Work n pc m written dst v = some (pc', m', written') →
+      (pc' = pc + 1 ∧ m' = (fun x => if x = dst then v else m x)) ∧
+      written ⊆ written' ∧
+      ((m' = m ∧ written' = written) ∨
+        ∃ (d : Int) (val : BitVec W),
+          writeStdWorkspace Work n pc m written d val = some (pc', m', written')) := by
+    intro dst v hwr
+    rcases writeStdWorkspace_props Work pc m written dst v hwr with ⟨hp, hm, hsub, _, _⟩
+    exact ⟨⟨hp, hm⟩, hsub, Or.inr ⟨dst, v, hwr⟩⟩
+  unfold stepStdWorkspace at hst
+  dsimp only at hst
+  cases hpc : P.getD pc .reject with
+  | one i =>
+    rw [hpc] at hst; dsimp only at hst
+    rcases hfrom_wr _ _ hst with ⟨⟨rfl, rfl⟩, hsub, hor⟩
+    exact ⟨fun t => by rw [execStd, hpc], hsub, hor⟩
+  | const i c =>
+    rw [hpc] at hst; dsimp only at hst
+    rcases hfrom_wr _ _ hst with ⟨⟨rfl, rfl⟩, hsub, hor⟩
+    exact ⟨fun t => by rw [execStd, hpc], hsub, hor⟩
+  | add i j k =>
+    rw [hpc] at hst; dsimp only at hst
+    by_cases hok : ((!isMatMulOutAddr n j) && (!isMatMulOutAddr n k)) = true
+    · simp only [hok, ↓reduceIte] at hst
+      rcases hfrom_wr _ _ hst with ⟨⟨rfl, rfl⟩, hsub, hor⟩
+      exact ⟨fun t => by rw [execStd, hpc], hsub, hor⟩
+    · simp only [hok, Bool.false_eq_true, ↓reduceIte] at hst; cases hst
+  | sub i j k =>
+    rw [hpc] at hst; dsimp only at hst
+    by_cases hok : ((!isMatMulOutAddr n j) && (!isMatMulOutAddr n k)) = true
+    · simp only [hok, ↓reduceIte] at hst
+      rcases hfrom_wr _ _ hst with ⟨⟨rfl, rfl⟩, hsub, hor⟩
+      exact ⟨fun t => by rw [execStd, hpc], hsub, hor⟩
+    · simp only [hok, Bool.false_eq_true, ↓reduceIte] at hst; cases hst
+  | mul i j k =>
+    rw [hpc] at hst; dsimp only at hst
+    by_cases hok : ((!isMatMulOutAddr n j) && (!isMatMulOutAddr n k)) = true
+    · simp only [hok, ↓reduceIte] at hst
+      rcases hfrom_wr _ _ hst with ⟨⟨rfl, rfl⟩, hsub, hor⟩
+      exact ⟨fun t => by rw [execStd, hpc], hsub, hor⟩
+    · simp only [hok, Bool.false_eq_true, ↓reduceIte] at hst; cases hst
+  | udiv i j k =>
+    rw [hpc] at hst; dsimp only at hst
+    by_cases hok : ((!isMatMulOutAddr n j) && (!isMatMulOutAddr n k)) = true
+    · simp only [hok, ↓reduceIte] at hst
+      rcases hfrom_wr _ _ hst with ⟨⟨rfl, rfl⟩, hsub, hor⟩
+      exact ⟨fun t => by rw [execStd, hpc], hsub, hor⟩
+    · simp only [hok, Bool.false_eq_true, ↓reduceIte] at hst; cases hst
+  | bitAnd i j k =>
+    rw [hpc] at hst; dsimp only at hst
+    by_cases hok : ((!isMatMulOutAddr n j) && (!isMatMulOutAddr n k)) = true
+    · simp only [hok, ↓reduceIte] at hst
+      rcases hfrom_wr _ _ hst with ⟨⟨rfl, rfl⟩, hsub, hor⟩
+      exact ⟨fun t => by rw [execStd, hpc], hsub, hor⟩
+    · simp only [hok, Bool.false_eq_true, ↓reduceIte] at hst; cases hst
+  | bitOr i j k =>
+    rw [hpc] at hst; dsimp only at hst
+    by_cases hok : ((!isMatMulOutAddr n j) && (!isMatMulOutAddr n k)) = true
+    · simp only [hok, ↓reduceIte] at hst
+      rcases hfrom_wr _ _ hst with ⟨⟨rfl, rfl⟩, hsub, hor⟩
+      exact ⟨fun t => by rw [execStd, hpc], hsub, hor⟩
+    · simp only [hok, Bool.false_eq_true, ↓reduceIte] at hst; cases hst
+  | bitXor i j k =>
+    rw [hpc] at hst; dsimp only at hst
+    by_cases hok : ((!isMatMulOutAddr n j) && (!isMatMulOutAddr n k)) = true
+    · simp only [hok, ↓reduceIte] at hst
+      rcases hfrom_wr _ _ hst with ⟨⟨rfl, rfl⟩, hsub, hor⟩
+      exact ⟨fun t => by rw [execStd, hpc], hsub, hor⟩
+    · simp only [hok, Bool.false_eq_true, ↓reduceIte] at hst; cases hst
+  | shl i j k =>
+    rw [hpc] at hst; dsimp only at hst
+    by_cases hok : ((!isMatMulOutAddr n j) && (!isMatMulOutAddr n k)) = true
+    · simp only [hok, ↓reduceIte] at hst
+      rcases hfrom_wr _ _ hst with ⟨⟨rfl, rfl⟩, hsub, hor⟩
+      exact ⟨fun t => by rw [execStd, hpc], hsub, hor⟩
+    · simp only [hok, Bool.false_eq_true, ↓reduceIte] at hst; cases hst
+  | shr i j k =>
+    rw [hpc] at hst; dsimp only at hst
+    by_cases hok : ((!isMatMulOutAddr n j) && (!isMatMulOutAddr n k)) = true
+    · simp only [hok, ↓reduceIte] at hst
+      rcases hfrom_wr _ _ hst with ⟨⟨rfl, rfl⟩, hsub, hor⟩
+      exact ⟨fun t => by rw [execStd, hpc], hsub, hor⟩
+    · simp only [hok, Bool.false_eq_true, ↓reduceIte] at hst; cases hst
+  | load i j =>
+    rw [hpc] at hst; dsimp only at hst
+    by_cases hok : ((!isMatMulOutAddr n j) && (!isMatMulOutAddr n (m j).toInt)) = true
+    · simp only [hok, ↓reduceIte] at hst
+      rcases hfrom_wr _ _ hst with ⟨⟨rfl, rfl⟩, hsub, hor⟩
+      exact ⟨fun t => by rw [execStd, hpc], hsub, hor⟩
+    · simp only [hok, Bool.false_eq_true, ↓reduceIte] at hst; cases hst
+  | store i j =>
+    rw [hpc] at hst; dsimp only at hst
+    by_cases hok : ((!isMatMulOutAddr n i) && (!isMatMulOutAddr n j)) = true
+    · simp only [hok, ↓reduceIte] at hst
+      rcases hfrom_wr _ _ hst with ⟨⟨rfl, rfl⟩, hsub, hor⟩
+      exact ⟨fun t => by rw [execStd, hpc], hsub, hor⟩
+    · simp only [hok, Bool.false_eq_true, ↓reduceIte] at hst; cases hst
+  | bltz i l =>
+    rw [hpc] at hst; dsimp only at hst
+    by_cases hok : (!isMatMulOutAddr n i) = true
+    · simp only [hok, ↓reduceIte, Option.some.injEq] at hst
+      rcases Prod.mk.inj hst with ⟨h1, h2⟩
+      rcases Prod.mk.inj h2 with ⟨h2a, h2b⟩
+      subst h1 h2a h2b
+      exact ⟨fun t => by rw [execStd, hpc], Finset.Subset.refl _, Or.inl ⟨rfl, rfl⟩⟩
+    · simp only [hok, Bool.false_eq_true, ↓reduceIte] at hst; cases hst
+  | accept => rw [hpc] at hst; cases hst
+  | reject => rw [hpc] at hst; cases hst
+
+/-- Every workspace-bounded `StdInstr` execution is a valid standard `execStd` execution with the
+exact same verdict and final memory. -/
+private theorem execStdWorkspaceFull_imp_execStd (Work : Finset Int) (n : ℕ) {W : ℕ} (P : List StdInstr) :
+    ∀ (t pc : ℕ) (m : Int → BitVec W) (written : Finset Int)
+      {verdict : Bool} {m_f : Int → BitVec W} {written_f : Finset Int},
+      execStdWorkspaceFull Work n P t pc m written = some (verdict, m_f, written_f) →
+      execStd P t pc m = some (verdict, m_f)
+  | 0, _, _, _, _, _, _, h => by simp [execStdWorkspaceFull] at h
+  | t + 1, pc, m, written, verdict, m_f, written_f, h => by
+    have hnonhalt : P.getD pc .reject ≠ .accept → P.getD pc .reject ≠ .reject →
+        (match stepStdWorkspace Work n P pc m written with
+         | some (pc', m', written') => execStdWorkspaceFull Work n P t pc' m' written'
+         | none => none) = some (verdict, m_f, written_f) →
+        execStd P (t + 1) pc m = some (verdict, m_f) := by
+      intro _ _ hst_ex
+      cases hst : stepStdWorkspace Work n P pc m written with
+      | none => simp [hst] at hst_ex
+      | some st =>
+        simp only [hst] at hst_ex
+        rcases st with ⟨pc', m', written'⟩
+        rcases stepStdWorkspace_props Work P pc m written hst with ⟨hex_eq, _, _⟩
+        rw [hex_eq t]
+        exact execStdWorkspaceFull_imp_execStd Work n P t pc' m' written' hst_ex
+    unfold execStdWorkspaceFull at h
+    cases hpc : P.getD pc .reject
+    case accept =>
+      rw [hpc] at h
+      injection h with h'
+      rcases Prod.mk.inj h' with ⟨rfl, h2⟩
+      rcases Prod.mk.inj h2 with ⟨rfl, rfl⟩
+      unfold execStd; rw [hpc]
+    case reject =>
+      rw [hpc] at h
+      injection h with h'
+      rcases Prod.mk.inj h' with ⟨rfl, h2⟩
+      rcases Prod.mk.inj h2 with ⟨rfl, rfl⟩
+      unfold execStd; rw [hpc]
+    all_goals
+      rw [hpc] at h
+      exact hnonhalt (by rw [hpc]; intro hc; cases hc) (by rw [hpc]; intro hc; cases hc) h
+
+
 
 /-! ## Section 3A: Unrestricted-Workspace Dynamic 2-Adic Trace Extraction (`StdInstr` & `Instr`) -/
 
@@ -5028,12 +5437,6 @@ inductive ControlAddrStdEvent : Type
   | nonXorWord (dst : Int)
   deriving DecidableEq, Repr
 
-/-- `true` on `{add, sub, mul, udiv, bitAnd, bitOr, shl, shr}`, `false` on `{one, const, bitXor,
-load, store, bltz}`. -/
-def ControlAddrStdEvent.isNonXorWord : ControlAddrStdEvent → Bool
-  | .addSub _ _ _ | .nonXorWord _ => true
-  | _ => false
-
 /-- `true` strictly on `{mul, udiv, bitAnd, bitOr, shl, shr}`, `false` on `{one, const, add, sub,
 bitXor, load, store, bltz}` (every `false` instruction preserves `𝔽₂`-affineness of the least
 significant bit at every word length `W ≥ 1`). -/
@@ -5069,203 +5472,6 @@ def execControlAddrStdTrace {W : ℕ} (P : List StdInstr) :
         (execControlAddrStdTrace P t nextPc m).map (.branch nextPc :: ·)
     | .accept => some []
     | .reject => some []
-
-private lemma memInAffineGenSpan_of_controlAddrStdTrace {W : ℕ} {I : Type} [Fintype I]
-    (P : List StdInstr) :
-    ∀ (t pc : ℕ) (tr : List ControlAddrStdEvent)
-      (M_fam M_fin : (I → ZMod 2) → (Int → BitVec W))
-      (V_fin : (I → ZMod 2) → Bool)
-      (G : List ((I → ZMod 2) → ZMod 2)),
-      MemInAffineGenSpan G M_fam →
-      (∀ z : I → ZMod 2,
-        execStd P t pc (M_fam z) = some (V_fin z, M_fin z) ∧
-        execControlAddrStdTrace P t pc (M_fam z) = some tr) →
-      ∃ G' : List ((I → ZMod 2) → ZMod 2),
-        G'.length ≤ G.length + W * tr.countP ControlAddrStdEvent.isNonXorWord ∧
-        MemInAffineGenSpan G' M_fin := by
-  intro t
-  induction t with
-  | zero =>
-    intro _ _ _ _ _ _ _ h
-    have h0 := (h (fun _ => 0)).1
-    simp [execStd] at h0
-  | succ t ih =>
-    intro pc tr M_fam M_fin V_fin G hM h
-    have hz0 := (h (fun _ => 0)).2
-    cases hpc : P.getD pc .reject
-    case accept =>
-      simp only [execControlAddrStdTrace, hpc] at hz0
-      injection hz0 with htr_eq; subst htr_eq
-      have hm_eq : M_fin = M_fam := by
-        funext z
-        have hex := (h z).1
-        simp only [execStd, hpc] at hex
-        exact (Prod.mk.inj (Option.some.inj hex)).2.symm
-      subst hm_eq
-      exact ⟨G, by simp, hM⟩
-    case reject =>
-      simp only [execControlAddrStdTrace, hpc] at hz0
-      injection hz0 with htr_eq; subst htr_eq
-      have hm_eq : M_fin = M_fam := by
-        funext z
-        have hex := (h z).1
-        simp only [execStd, hpc] at hex
-        exact (Prod.mk.inj (Option.some.inj hex)).2.symm
-      subst hm_eq
-      exact ⟨G, by simp, hM⟩
-    case one dst =>
-      simp only [execControlAddrStdTrace, hpc, Option.map_eq_some_iff] at hz0
-      rcases hz0 with ⟨tr', _, rfl⟩
-      obtain ⟨G', hlen, hM'⟩ := ih (pc + 1) tr'
-        (fun z x => if x = dst then 1 else M_fam z x) M_fin V_fin G
-        (memInAffineGenSpan_constUpdate hM dst 1)
-        (fun z => by
-          rcases h z with ⟨hex, htr⟩
-          simp only [execStd, execControlAddrStdTrace, hpc, Option.map_eq_some_iff] at hex htr
-          rcases htr with ⟨tr₂, htr₂, heq⟩
-          injection heq with _ htl; subst htl
-          exact ⟨hex, htr₂⟩)
-      exact ⟨G', by simpa [ControlAddrStdEvent.isNonXorWord] using hlen, hM'⟩
-    case const dst c =>
-      simp only [execControlAddrStdTrace, hpc, Option.map_eq_some_iff] at hz0
-      rcases hz0 with ⟨tr', _, rfl⟩
-      obtain ⟨G', hlen, hM'⟩ := ih (pc + 1) tr'
-        (fun z x => if x = dst then BitVec.ofNat W c else M_fam z x) M_fin V_fin G
-        (memInAffineGenSpan_constUpdate hM dst (BitVec.ofNat W c))
-        (fun z => by
-          rcases h z with ⟨hex, htr⟩
-          simp only [execStd, execControlAddrStdTrace, hpc, Option.map_eq_some_iff] at hex htr
-          rcases htr with ⟨tr₂, htr₂, heq⟩
-          injection heq with _ htl; subst htl
-          exact ⟨hex, htr₂⟩)
-      exact ⟨G', by simpa [ControlAddrStdEvent.isNonXorWord] using hlen, hM'⟩
-    case bitXor dst j k =>
-      simp only [execControlAddrStdTrace, hpc, Option.map_eq_some_iff] at hz0
-      rcases hz0 with ⟨tr', _, rfl⟩
-      obtain ⟨G', hlen, hM'⟩ := ih (pc + 1) tr'
-        (fun z x => if x = dst then M_fam z j ^^^ M_fam z k else M_fam z x) M_fin V_fin G
-        (memInAffineGenSpan_xorUpdate hM dst j k)
-        (fun z => by
-          rcases h z with ⟨hex, htr⟩
-          simp only [execStd, execControlAddrStdTrace, hpc, Option.map_eq_some_iff] at hex htr
-          rcases htr with ⟨tr₂, htr₂, heq⟩
-          injection heq with _ htl; subst htl
-          exact ⟨hex, htr₂⟩)
-      exact ⟨G', by simpa [ControlAddrStdEvent.isNonXorWord] using hlen, hM'⟩
-    case load dst j =>
-      simp only [execControlAddrStdTrace, hpc, Option.map_eq_some_iff] at hz0
-      rcases hz0 with ⟨tr', _, rfl⟩
-      let src₀ : Int := (M_fam (fun _ => 0) j).toInt
-      obtain ⟨G', hlen, hM'⟩ := ih (pc + 1) tr'
-        (fun z x => if x = dst then M_fam z src₀ else M_fam z x) M_fin V_fin G
-        (memInAffineGenSpan_moveUpdate hM dst src₀)
-        (fun z => by
-          rcases h z with ⟨hex, htr⟩
-          simp only [execStd, execControlAddrStdTrace, hpc, Option.map_eq_some_iff] at hex htr
-          rcases htr with ⟨tr₂, htr₂, heq⟩
-          injection heq with hhd htl; subst htl
-          have haddr : (M_fam z j).toInt = src₀ := by
-            injection hhd with _ hs
-          rw [haddr] at hex htr₂
-          exact ⟨hex, htr₂⟩)
-      exact ⟨G', by simpa [ControlAddrStdEvent.isNonXorWord] using hlen, hM'⟩
-    case store i j =>
-      simp only [execControlAddrStdTrace, hpc, Option.map_eq_some_iff] at hz0
-      rcases hz0 with ⟨tr', _, rfl⟩
-      let dst₀ : Int := (M_fam (fun _ => 0) i).toInt
-      obtain ⟨G', hlen, hM'⟩ := ih (pc + 1) tr'
-        (fun z x => if x = dst₀ then M_fam z j else M_fam z x) M_fin V_fin G
-        (memInAffineGenSpan_moveUpdate hM dst₀ j)
-        (fun z => by
-          rcases h z with ⟨hex, htr⟩
-          simp only [execStd, execControlAddrStdTrace, hpc, Option.map_eq_some_iff] at hex htr
-          rcases htr with ⟨tr₂, htr₂, heq⟩
-          injection heq with hhd htl; subst htl
-          have haddr : (M_fam z i).toInt = dst₀ := by
-            injection hhd with hd _
-          rw [haddr] at hex htr₂
-          exact ⟨hex, htr₂⟩)
-      exact ⟨G', by simpa [ControlAddrStdEvent.isNonXorWord] using hlen, hM'⟩
-    case bltz i l =>
-      simp only [execControlAddrStdTrace, hpc, Option.map_eq_some_iff] at hz0
-      rcases hz0 with ⟨tr', _, rfl⟩
-      let nextPc₀ : ℕ := if (M_fam (fun _ => 0) i).toInt < 0 then l else pc + 1
-      obtain ⟨G', hlen, hM'⟩ := ih nextPc₀ tr' M_fam M_fin V_fin G hM
-        (fun z => by
-          rcases h z with ⟨hex, htr⟩
-          simp only [execStd, execControlAddrStdTrace, hpc, Option.map_eq_some_iff] at hex htr
-          rcases htr with ⟨tr₂, htr₂, heq⟩
-          injection heq with hhd htl; subst htl
-          have hpc_eq : (if (M_fam z i).toInt < 0 then l else pc + 1) = nextPc₀ := by
-            injection hhd
-          rw [hpc_eq] at hex htr₂
-          exact ⟨hex, htr₂⟩)
-      exact ⟨G', by simpa [ControlAddrStdEvent.isNonXorWord] using hlen, hM'⟩
-    all_goals
-      simp only [execControlAddrStdTrace, hpc, Option.map_eq_some_iff] at hz0
-      rcases hz0 with ⟨tr', _, rfl⟩
-      obtain ⟨G', hlen, hM'⟩ := ih (pc + 1) tr' _ M_fin V_fin
-        (prependBitsAux _ W G)
-        (memInAffineGenSpan_wordUpdate hM _ _)
-        (fun z => by
-          rcases h z with ⟨hex, htr⟩
-          simp only [execStd, execControlAddrStdTrace, hpc, Option.map_eq_some_iff] at hex htr
-          rcases htr with ⟨tr₂, htr₂, heq⟩
-          injection heq with _ htl; subst htl
-          exact ⟨hex, htr₂⟩)
-      rw [length_prependBitsAux] at hlen
-      exact ⟨G', by simp only [List.countP_cons, ControlAddrStdEvent.isNonXorWord,
-        ↓reduceIte, Nat.mul_add, mul_one]; omega, hM'⟩
-
-/-- **Pure Control-and-Address-Oblivious Multi-Bit `𝔽₂`-Dimension Lower Bound (Allowing Arbitrary
-Input-Dependent Shift Amounts and `udiv` on Unrestricted `Int → BitVec W` Memory)**:
-Whenever `2 * (n + 1) ≤ 2 ^ W`, if `P : List StdInstr` solves `{0, 1}` `n × n` `IntMatMulProblem`
-in `t` steps along an input-independent control-and-address trace `tr : List ControlAddrStdEvent`
-(even when `.shl`/`.shr` shift amounts depend arbitrarily on input values!), then:
-1. `n ^ 2 + 1 ≤ t`, and
-2. `n ^ 2 * (Nat.log2 n + 1) ≤ W * tr.countP ControlAddrStdEvent.isNonXorWord`
-   (charging `0` to `{one, const, bitXor, load, store, bltz}` and `W` to
-   `{add, sub, mul, udiv, bitAnd, bitOr, shl, shr}`). -/
-theorem obliviousControlAddr_fullStd_multiBit_wordOps_lower {n W t : ℕ}
-    (hNW : 2 * (n + 1) ≤ 2 ^ W)
-    (P : List StdInstr) (tr : List ControlAddrStdEvent)
-    (hsol : ∀ A B : Fin n → Fin n → Int,
-      (∀ i k, A i k = 0 ∨ A i k = 1) →
-      (∀ k j, B k j = 0 ∨ B k j = 1) →
-      IntMatMulProblem.SolvedByStd (n := n) (A, B) P W t ∧
-        execControlAddrStdTrace P t 0
-          (loadWords W ((n : Int) :: IntMatMulProblem.input (A, B))) = some tr) :
-    n ^ 2 + 1 ≤ t ∧
-    n ^ 2 * (Nat.log2 n + 1) ≤ W * tr.countP ControlAddrStdEvent.isNonXorWord := by
-  have ht_ge : n ^ 2 + 1 ≤ t :=
-    intMatMul_solvedByStd_steps_ge_sq P (fun A B hA hB => (hsol A B hA hB).1)
-  refine ⟨ht_ge, ?_⟩
-  rcases Nat.eq_zero_or_pos n with rfl | hn
-  · simp
-  · have hW1 : 1 ≤ W := by
-      rcases W with _ | W'
-      · omega
-      · omega
-    have hex_all : ∀ z : MatMulVar n n n → ZMod 2,
-        ∃ (v : Bool) (m_f : Int → BitVec W),
-          execStd P t 0
-              (loadWords W ((n : Int) :: IntMatMulProblem.input (zmod2VarToIntMats z))) =
-            some (v, m_f) ∧
-          execControlAddrStdTrace P t 0
-              (loadWords W ((n : Int) :: IntMatMulProblem.input (zmod2VarToIntMats z))) =
-            some tr := by
-      intro z
-      rcases zmod2VarToIntMats_zero_or_one z with ⟨hA, hB⟩
-      rcases hsol _ _ hA hB with ⟨⟨v, m_f, hex, _, _⟩, htr⟩
-      exact ⟨v, m_f, hex, htr⟩
-    choose V_fin M_fin hVM using hex_all
-    obtain ⟨G', hlen, hM'⟩ :=
-      memInAffineGenSpan_of_controlAddrStdTrace P t 0 tr
-        (fun z => loadWords W ((n : Int) :: IntMatMulProblem.input (zmod2VarToIntMats z)))
-        M_fin V_fin [] (memInAffineGenSpan_init hW1) hVM
-    have hge := matMulBitFunc_in_final_span hn hNW P M_fin V_fin G' hM'
-      (fun z => (hVM z).1) (fun A B hA hB => (hsol A B hA hB).1)
-    simpa using hge.trans hlen
 
 /-- Project a `FullStdTraceEvent` to its pure control-and-address `ControlAddrStdEvent`. -/
 def FullStdTraceEvent.toControlAddr : FullStdTraceEvent → ControlAddrStdEvent
@@ -5790,7 +5996,7 @@ theorem obliviousControlAddr_fullStd_lsb_wordOps_lower {n W t : ℕ}
 (`uniformCubicMatMulProg` & `uniformQuadraticMatMulProg`) -/
 
 /-- Step-budget monotonicity for `execStdWorkspaceFull`. -/
-theorem execStdWorkspaceFull_mono (Work : Finset Int) (n : ℕ) {W : ℕ} (P : List StdInstr) :
+private theorem execStdWorkspaceFull_mono (Work : Finset Int) (n : ℕ) {W : ℕ} (P : List StdInstr) :
     ∀ {t t' : ℕ} (_hle : t ≤ t') (pc : ℕ) (m : Int → BitVec W) (written : Finset Int)
       {res : Bool × (Int → BitVec W) × Finset Int},
       execStdWorkspaceFull Work n P t pc m written = some res →
@@ -5833,26 +6039,6 @@ theorem execControlTrace_mono_of_execStd {W : ℕ} (P : List StdInstr) :
       rcases Option.map_eq_some_iff.mp htr with ⟨tr', htr', rfl⟩
       rw [execControlTrace_mono_of_execStd P hle' _ _ hex htr']
       rfl
-
-/-- Upgrade any `IntMatMulProblem.SolvedByStd` witness directly to `IntMatMulSolvedByStdWorkspace`
-once `execStdWorkspaceFull` succeeds (`isSome`). -/
-theorem upgrade_solvedByStd_via_workspace_some {Work : Finset Int} {n W t : ℕ}
-    {A B : Fin n → Fin n → Int} {P : List StdInstr}
-    (hDisj : ∀ a ∈ Work, isMatMulInAddr n a = false ∧ isMatMulOutAddr n a = false)
-    (hSol : IntMatMulProblem.SolvedByStd (n := n) (A, B) P W t)
-    (hWs : ∃ (v : Bool) (m_w : Int → BitVec W) (written_f : Finset Int),
-      execStdWorkspaceFull Work n P t 0
-        (loadWords W ((n : Int) :: IntMatMulProblem.input (A, B))) ∅ =
-        some (v, m_w, written_f)) :
-    IntMatMulSolvedByStdWorkspace Work A B P W t := by
-  rcases hWs with ⟨v, m_w, written_f, hex_w⟩
-  have hex_std := execStdWorkspaceFull_imp_execStd Work n P t 0 _ ∅ hex_w
-  rcases hSol with ⟨v', m', hex_std', hv', hout'⟩
-  have heq := Option.some.inj (hex_std.symm.trans hex_std')
-  rcases Prod.mk.inj heq with ⟨rfl, rfl⟩
-  have hv_true : v = true := hv'.mpr trivial
-  subst hv_true
-  exact ⟨hDisj, m_w, written_f, hex_w, hout'⟩
 
 private lemma isMatMulOutAddr_false_of_le_two_n_sq {n : ℕ} {a : Int}
     (ha : a ≤ ((2 * (n * n) : ℕ) : Int)) :
@@ -7086,32 +7272,6 @@ private theorem uniformCubic_workspace_and_trace_core {n W : ℕ}
       rw [hti8, ht_I]; rfl
     exact ⟨⟨m_end, w_end, hws_tot⟩, htr_tot⟩
 
-private lemma uniformCubicWorkSet_disjoint (n : ℕ) :
-    ∀ a ∈ uniformCubicWorkSet, isMatMulInAddr n a = false ∧ isMatMulOutAddr n a = false := by
-  intro a ha
-  have hneg : a < 0 := by have := (Finset.mem_Icc.mp ha).2; omega
-  refine ⟨?_, isMatMulOutAddr_false_of_neg hneg⟩
-  unfold isMatMulInAddr; simp; omega
-
-/-- **Fixed-Program `O(1)`-Workspace Tightness for `uniformCubicMatMulProg`**:
-The single fixed `37`-instruction minimal-ISA program `uniformCubicMatMulProg.map Instr.toStd`
-(independent of `n` and `W`) solves signed `IntMatMulProblem` under strict read-only-input,
-write-once-output workspace semantics `IntMatMulSolvedByStdWorkspace` using only the fixed
-`15`-register workspace `uniformCubicWorkSet = {-15, …, -1}` (`card = 15`). -/
-theorem uniformCubicMatMulProg_solvesStdWorkspace {n M W : ℕ}
-    (hAddrW : 2 * (3 * n ^ 2 + 2) ≤ 2 ^ W)
-    (hValW : 2 * (n * M ^ 2 + 1) ≤ 2 ^ W)
-    (A B : Fin n → Fin n → Int)
-    (hA : ∀ i k, (A i k).natAbs ≤ M)
-    (hB : ∀ k j, (B k j).natAbs ≤ M) :
-    IntMatMulSolvedByStdWorkspace uniformCubicWorkSet A B
-      (uniformCubicMatMulProg.map Instr.toStd) W (uniformCubicTime n) := by
-  obtain ⟨_, hcore⟩ := uniformCubic_workspace_and_trace_core (n := n) (W := W) hAddrW
-  rcases (hcore A B).1 with ⟨m_w, written_f, hws⟩
-  exact upgrade_solvedByStd_via_workspace_some (uniformCubicWorkSet_disjoint n)
-    (uniformCubicMatMulProg_solves_signed hAddrW hValW A B hA hB).toStd
-    ⟨true, m_w, written_f, hws⟩
-
 private lemma addrW_of_six_log {n W : ℕ} (hW : 6 * (Nat.log2 n + 1) ≤ W) :
     2 * (3 * n ^ 2 + 2) ≤ 2 ^ W := by
   let L := Nat.log2 n + 1
@@ -7127,39 +7287,6 @@ private lemma addrW_of_six_log {n W : ℕ} (hW : 6 * (Nat.log2 n + 1) ≤ W) :
   have hc1 : 8 ≤ (2 ^ L) ^ 3 := Nat.pow_le_pow_left h2L 3
   have hc2 : n ^ 2 + 1 ≤ (2 ^ L) ^ 2 := by nlinarith
   nlinarith
-
-/-- **Uniform `O(1)`-Workspace Tightness at Logarithmic Word Length `W ≥ 6 * (Nat.log2 n + 1)`**:
-For all `n : ℕ` and all signed `[-n, n]`-bounded `n × n` integer matrices `A, B`, the single fixed
-`37`-instruction program `uniformCubicMatMulProg.map Instr.toStd` satisfies
-`IntMatMulSolvedByStdWorkspace uniformCubicWorkSet` (`card = 15`) in `uniformCubicTime n` (`O(n³)`)
-steps whenever `W ≥ 6 * (Nat.log2 n + 1)`. -/
-theorem uniformCubicMatMulProg_solvesStdWorkspace_at_six_log {n W : ℕ}
-    (hW : 6 * (Nat.log2 n + 1) ≤ W)
-    (A B : Fin n → Fin n → Int)
-    (hA : ∀ i k, (A i k).natAbs ≤ n)
-    (hB : ∀ k j, (B k j).natAbs ≤ n) :
-    IntMatMulSolvedByStdWorkspace uniformCubicWorkSet A B
-      (uniformCubicMatMulProg.map Instr.toStd) W (uniformCubicTime n) := by
-  obtain ⟨_, hcore⟩ :=
-    uniformCubic_workspace_and_trace_core (n := n) (W := W) (addrW_of_six_log hW)
-  rcases (hcore A B).1 with ⟨m_w, written_f, hws⟩
-  exact upgrade_solvedByStd_via_workspace_some (uniformCubicWorkSet_disjoint n)
-    (uniformCubicMatMulProg_solves_at_six_log hW A B hA hB).toStd
-    ⟨true, m_w, written_f, hws⟩
-
-/-- **Uniform `O(1)`-Workspace Tightness Along `shortWordSchedule γ n` (Including `γ = 0`)**:
-For every schedule exponent `γ : ℝ` and every dimension `n : ℕ`, the single fixed `37`-instruction
-program `uniformCubicMatMulProg.map Instr.toStd` satisfies
-`IntMatMulSolvedByStdWorkspace uniformCubicWorkSet` (`card = 15`) at word length
-`shortWordSchedule γ n` in `uniformCubicTime n = 10 + 4 n + 9 n² + 13 n³` steps. -/
-theorem uniformCubicMatMulProg_solvesStdWorkspace_at_shortWordSchedule (γ : ℝ) {n : ℕ}
-    (A B : Fin n → Fin n → Int)
-    (hA : ∀ i k, (A i k).natAbs ≤ n)
-    (hB : ∀ k j, (B k j).natAbs ≤ n) :
-    IntMatMulSolvedByStdWorkspace uniformCubicWorkSet A B
-      (uniformCubicMatMulProg.map Instr.toStd) (shortWordSchedule γ n) (uniformCubicTime n) :=
-  uniformCubicMatMulProg_solvesStdWorkspace_at_six_log
-    (by unfold shortWordSchedule; exact Nat.le_max_left _ _) A B hA hB
 
 /-- **Certified Non-Vacuity of `obliviousControl_minimalInstr_mul_and_steps_lower` on the Fixed
 Uniform Solver `uniformCubicMatMulProg`**:
@@ -7204,1258 +7331,5 @@ theorem uniformCubicMatMulProg_controlTrace_oblivious {n W : ℕ}
     omega
   exact ⟨tr, hsol,
     obliviousControl_minimalInstr_mul_and_steps_lower hW1 uniformCubicMatMulProg tr hsol⟩
-
-/-! ### `uniformQuadraticMatMulProg κ`: Fixed-Program `O(n)`-Workspace Tightness (`4 n + 100` Words) -/
-
-private lemma ws_run_static_at {W : ℕ} (Work : Finset Int) (n : ℕ)
-    (P P₀ B P₂ : List StdInstr) (pc₀ pc₁ lenB : ℕ)
-    (hP : P = P₀ ++ B ++ P₂) (hpc₀ : P₀.length = pc₀) (hlenB : B.length = lenB)
-    (hpc₁ : pc₀ + lenB = pc₁)
-    (hB : ∀ ins ∈ B, isStaticWorkRegInstr Work ins)
-    (m : Int → BitVec W) :
-    ∃ m' : Int → BitVec W,
-      runStraightLine B m = some m' ∧
-      ∀ (t : ℕ) (w : Finset Int),
-        execStdWorkspaceFull Work n P (lenB + t) pc₀ m w =
-          execStdWorkspaceFull Work n P t pc₁ m' w := by
-  subst hP; subst hpc₀; subst hlenB; subst hpc₁
-  obtain ⟨m', hrun, _⟩ := execStdWorkspaceFull_staticWork_block (n := n) Work P₀ B P₂ hB 0 m ∅
-  refine ⟨m', hrun, fun t w => ?_⟩
-  obtain ⟨m'', hrun'', hex⟩ := execStdWorkspaceFull_staticWork_block (n := n) Work P₀ B P₂ hB t m w
-  have heq : m'' = m' := Option.some.inj (hrun''.symm.trans hrun)
-  subst heq
-  exact hex
-
-private lemma ws_run_counted_at {W n : ℕ} (Work : Finset Int)
-    (P P₀ body P₂ : List StdInstr) (pc₀ pc_b pc₁ : ℕ)
-    (rIdx rOne rBound rCond : Int)
-    (hP : P = P₀ ++ countedLoopStd rIdx rOne rBound rCond pc₀ body ++ P₂)
-    (hpc₀ : P₀.length = pc₀) (hpc_b : pc₀ + 1 + body.length = pc_b)
-    (hpc₁ : pc₀ + (body.length + 4) = pc₁)
-    (h_ne1 : rCond ≠ rIdx) (h_ne2 : rCond ≠ rOne) (h_ne3 : rCond ≠ rBound)
-    (h_ne4 : rIdx ≠ rOne) (h_ne5 : rIdx ≠ rBound)
-    (hrIdxW : rIdx ∈ Work) (hrCondW : rCond ∈ Work)
-    (hrIdxNeg : rIdx < 0) (hrOneNeg : rOne < 0) (hrBoundNeg : rBound < 0) (hrCondNeg : rCond < 0)
-    {N t_body : ℕ} (hN_pos : 0 < N) (hNW : 2 * (N + 1) ≤ 2 ^ W)
-    (Inv : ℕ → (Int → BitVec W) → Finset Int → Prop)
-    (hBody : ∀ (idx : ℕ) (m : Int → BitVec W) (written : Finset Int),
-      idx < N → Inv idx m written →
-      ∃ (m_b : Int → BitVec W) (written_b : Finset Int),
-        (∀ t_rem : ℕ,
-          execStdWorkspaceFull Work n P (t_body + t_rem) (pc₀ + 1) m written =
-            execStdWorkspaceFull Work n P t_rem pc_b m_b written_b) ∧
-        m_b rIdx = BitVec.ofInt W (idx : Int) ∧
-        m_b rOne = BitVec.ofInt W 1 ∧
-        m_b rBound = BitVec.ofInt W (N : Int) ∧
-        Inv (idx + 1)
-          (fun x =>
-            if x = rCond then BitVec.ofInt W (((idx + 1 : ℕ) : Int) - (N : Int))
-            else if x = rIdx then BitVec.ofInt W ((idx + 1 : ℕ) : Int)
-            else m_b x)
-          written_b)
-    (m_init : Int → BitVec W) (written₀ : Finset Int)
-    (hInit_inv : Inv 0 (fun x => if x = rIdx then BitVec.ofInt W 0 else m_init x) written₀) :
-    ∃ (m_end : Int → BitVec W) (written_end : Finset Int),
-      Inv N m_end written_end ∧
-      ∀ t_after : ℕ,
-        execStdWorkspaceFull Work n P ((1 + N * (t_body + 3)) + t_after) pc₀ m_init written₀ =
-          execStdWorkspaceFull Work n P t_after pc₁ m_end written_end := by
-  subst hpc₀; subst hpc_b; subst hpc₁; subst hP
-  exact execStdWorkspaceFull_counted_loop Work P₀ body P₂ rIdx rOne rBound rCond
-    h_ne1 h_ne2 h_ne3 h_ne4 h_ne5 hrIdxW hrCondW hrIdxNeg hrOneNeg hrBoundNeg hrCondNeg
-    hN_pos hNW Inv hBody m_init written₀ hInit_inv
-
-/-- `O(n)`-word scratch workspace `[-(100 + 4 n), -1]` (`4 n + 100` words) used by the single fixed
-`131`-instruction uniform linear-word quadratic-time solver `uniformQuadraticMatMulProg κ`. -/
-def uniformQuadWorkSet (n : ℕ) : Finset Int :=
-  Finset.Icc (-((100 + 4 * n : ℕ) : Int)) (-1)
-
-@[simp]
-lemma card_uniformQuadWorkSet (n : ℕ) :
-    (uniformQuadWorkSet n).card = 4 * n + 100 := by
-  dsimp [uniformQuadWorkSet]
-  rw [Int.card_Icc]
-  omega
-
-private lemma uniformQuadWorkSet_disjoint (n : ℕ) :
-    ∀ a ∈ uniformQuadWorkSet n, isMatMulInAddr n a = false ∧ isMatMulOutAddr n a = false := by
-  intro a ha
-  have hneg : a < 0 := by have := (Finset.mem_Icc.mp ha).2; omega
-  refine ⟨?_, isMatMulOutAddr_false_of_neg hneg⟩
-  unfold isMatMulInAddr; simp; omega
-
-private def uqLogPrefix : List StdInstr :=
-  [.const (-1) 0, .const (-2) 1, .load (-3) (-1), .sub (-7) (-1) (-3), .bltz (-7) 6, .accept,
-   .mul (-4) (-3) (-3), .add (-5) (-2) (-4), .add (-6) (-5) (-4), .add (-10) (-3) (-2),
-   .const (-8) 1, .const (-9) 2, .sub (-7) (-9) (-10), .bltz (-7) 16,
-   .sub (-7) (-1) (-2), .bltz (-7) 19, .add (-8) (-8) (-2), .add (-9) (-9) (-9), .bltz (-7) 12]
-
-private def uqParamSetup (κ : ℕ) : List StdInstr :=
-  [.const (-25) κ, .mul (-25) (-25) (-8), .shl (-11) (-2) (-25), .const (-25) (2 * κ + 1),
-   .mul (-12) (-25) (-8), .const (-25) 3, .add (-12) (-12) (-25), .shl (-13) (-2) (-12),
-   .sub (-14) (-13) (-2), .sub (-25) (-3) (-2), .mul (-15) (-25) (-12),
-   .mul (-25) (-11) (-11), .mul (-16) (-3) (-25)]
-
-private def uqRowTailArith : List StdInstr :=
-  [.add (-24) (-24) (-11), .add (-21) (-21) (-24), .mul (-25) (-24) (-22),
-   .add (-20) (-20) (-25), .mul (-22) (-22) (-13)]
-
-private def uqRowInner : List StdInstr :=
-  [.mul (-23) (-17) (-3), .add (-23) (-23) (-19), .add (-23) (-2) (-23), .load (-24) (-23)] ++
-    uqRowTailArith
-
-private def uqRowStore : List StdInstr :=
-  [.const (-25) 100, .add (-25) (-25) (-17), .sub (-23) (-1) (-25), .store (-23) (-20),
-   .add (-25) (-25) (-3), .sub (-23) (-1) (-25), .store (-23) (-21)]
-
-private def uqColInner : List StdInstr :=
-  [.sub (-25) (-3) (-2), .sub (-25) (-25) (-19), .mul (-23) (-25) (-3),
-   .add (-23) (-23) (-18), .add (-23) (-5) (-23), .load (-24) (-23)] ++ uqRowTailArith
-
-private def uqColStore : List StdInstr :=
-  [.const (-25) 100, .add (-25) (-25) (-3), .add (-25) (-25) (-3), .add (-25) (-25) (-18),
-   .sub (-23) (-1) (-25), .store (-23) (-20),
-   .add (-25) (-25) (-3), .sub (-23) (-1) (-25), .store (-23) (-21)]
-
-private def uqExtractMidArith1 : List StdInstr :=
-  [.mul (-24) (-20) (-22), .shr (-24) (-24) (-15), .bitAnd (-24) (-24) (-14),
-   .mul (-25) (-11) (-21), .sub (-24) (-24) (-25)]
-
-private def uqExtractMidArith2 : List StdInstr :=
-  [.mul (-25) (-11) (-21), .sub (-24) (-24) (-25), .add (-24) (-24) (-16)]
-
-private def uqExtractBody : List StdInstr :=
-  [.const (-25) 100, .add (-25) (-25) (-17), .sub (-23) (-1) (-25), .load (-20) (-23),
-   .add (-25) (-25) (-3), .sub (-23) (-1) (-25), .load (-21) (-23),
-   .const (-25) 100, .add (-25) (-25) (-3), .add (-25) (-25) (-3), .add (-25) (-25) (-18),
-   .sub (-23) (-1) (-25), .load (-22) (-23)] ++
-  uqExtractMidArith1 ++
-  [.const (-25) 100, .add (-25) (-25) (-3), .add (-25) (-25) (-3), .add (-25) (-25) (-3),
-   .add (-25) (-25) (-18), .sub (-23) (-1) (-25), .load (-21) (-23)] ++
-  uqExtractMidArith2 ++
-  [.mul (-23) (-17) (-3), .add (-23) (-23) (-18), .add (-23) (-6) (-23), .store (-23) (-24)]
-
-private def uqLoop1 : List StdInstr :=
-  countedLoopStd (-17) (-2) (-3) (-7) 32
-    ([.const (-20) 0, .const (-21) 0, .const (-22) 1] ++
-      countedLoopStd (-19) (-2) (-3) (-7) 36 uqRowInner ++ uqRowStore)
-
-private def uqLoop2 : List StdInstr :=
-  countedLoopStd (-18) (-2) (-3) (-7) 59
-    ([.const (-20) 0, .const (-21) 0, .const (-22) 1] ++
-      countedLoopStd (-19) (-2) (-3) (-7) 63 uqColInner ++ uqColStore)
-
-private def uqLoop3 : List StdInstr :=
-  countedLoopStd (-17) (-2) (-3) (-7) 90
-    (countedLoopStd (-18) (-2) (-3) (-7) 91 uqExtractBody)
-
-private def uqProg (κ : ℕ) : List StdInstr :=
-  uqLogPrefix ++ uqParamSetup κ ++ uqLoop1 ++ uqLoop2 ++ uqLoop3 ++ [.accept]
-
-private lemma uniformQuadraticMatMulProg_eq_uq (κ : ℕ) :
-    uniformQuadraticMatMulProg κ = uqProg κ := rfl
-
-private def QCtrl {W : ℕ} (n : ℕ) (m : Int → BitVec W) : Prop :=
-  m (-1) = BitVec.ofInt W 0 ∧
-  m (-2) = BitVec.ofInt W 1 ∧
-  m (-3) = BitVec.ofInt W (n : Int) ∧
-  m (-4) = BitVec.ofInt W ((n * n : ℕ) : Int) ∧
-  m (-5) = BitVec.ofInt W ((1 + n * n : ℕ) : Int) ∧
-  m (-6) = BitVec.ofInt W ((1 + 2 * (n * n) : ℕ) : Int)
-
-private lemma qCtrl_upd {W n : ℕ} {m : Int → BitVec W} {r : Int} {v : BitVec W}
-    (hr : r ≤ -7) (h : QCtrl n m) :
-    QCtrl n (fun x => if x = r then v else m x) := by
-  rcases h with ⟨h1, h2, h3, h4, h5, h6⟩
-  exact ⟨by simp [show (-1 : Int) ≠ r by omega, h1],
-    by simp [show (-2 : Int) ≠ r by omega, h2],
-    by simp [show (-3 : Int) ≠ r by omega, h3],
-    by simp [show (-4 : Int) ≠ r by omega, h4],
-    by simp [show (-5 : Int) ≠ r by omega, h5],
-    by simp [show (-6 : Int) ≠ r by omega, h6]⟩
-
-private lemma qCtrl_upd2 {W n : ℕ} {m : Int → BitVec W} {r1 r2 : Int} {v1 v2 : BitVec W}
-    (hr1 : r1 ≤ -7) (hr2 : r2 ≤ -7) (h : QCtrl n m) :
-    QCtrl n (fun x => if x = r1 then v1 else if x = r2 then v2 else m x) := by
-  rcases h with ⟨h1, h2, h3, h4, h5, h6⟩
-  exact ⟨by simp [show (-1 : Int) ≠ r1 by omega, show (-1 : Int) ≠ r2 by omega, h1],
-    by simp [show (-2 : Int) ≠ r1 by omega, show (-2 : Int) ≠ r2 by omega, h2],
-    by simp [show (-3 : Int) ≠ r1 by omega, show (-3 : Int) ≠ r2 by omega, h3],
-    by simp [show (-4 : Int) ≠ r1 by omega, show (-4 : Int) ≠ r2 by omega, h4],
-    by simp [show (-5 : Int) ≠ r1 by omega, show (-5 : Int) ≠ r2 by omega, h5],
-    by simp [show (-6 : Int) ≠ r1 by omega, show (-6 : Int) ≠ r2 by omega, h6]⟩
-
-private lemma qCtrl_upd_scratch {W n : ℕ} {m : Int → BitVec W} {dst : Int} {v : BitVec W}
-    (hdst : dst ≤ -7 ∨ 0 ≤ dst) (h : QCtrl n m) :
-    QCtrl n (fun x => if x = dst then v else m x) := by
-  rcases h with ⟨h1, h2, h3, h4, h5, h6⟩
-  exact ⟨by simp [show (-1 : Int) ≠ dst by omega, h1],
-    by simp [show (-2 : Int) ≠ dst by omega, h2],
-    by simp [show (-3 : Int) ≠ dst by omega, h3],
-    by simp [show (-4 : Int) ≠ dst by omega, h4],
-    by simp [show (-5 : Int) ≠ dst by omega, h5],
-    by simp [show (-6 : Int) ≠ dst by omega, h6]⟩
-
-private lemma qCtrl_run {W n : ℕ} {B : List StdInstr} {m m' : Int → BitVec W}
-    (a1 : B.all (doesNotWriteReg (-1)) = true)
-    (a2 : B.all (doesNotWriteReg (-2)) = true)
-    (a3 : B.all (doesNotWriteReg (-3)) = true)
-    (a4 : B.all (doesNotWriteReg (-4)) = true)
-    (a5 : B.all (doesNotWriteReg (-5)) = true)
-    (a6 : B.all (doesNotWriteReg (-6)) = true)
-    (hrun : runStraightLine B m = some m') (h : QCtrl n m) :
-    QCtrl n m' := by
-  rcases h with ⟨c1, c2, c3, c4, c5, c6⟩
-  exact ⟨(runStraightLine_preserves_of_all (-1) B m m' a1 hrun).trans c1,
-    (runStraightLine_preserves_of_all (-2) B m m' a2 hrun).trans c2,
-    (runStraightLine_preserves_of_all (-3) B m m' a3 hrun).trans c3,
-    (runStraightLine_preserves_of_all (-4) B m m' a4 hrun).trans c4,
-    (runStraightLine_preserves_of_all (-5) B m m' a5 hrun).trans c5,
-    (runStraightLine_preserves_of_all (-6) B m m' a6 hrun).trans c6⟩
-
-private lemma uq_reg_mem {n : ℕ} (r : Int) (h1 : -25 ≤ r) (h2 : r ≤ -1) :
-    r ∈ uniformQuadWorkSet n :=
-  Finset.mem_Icc.mpr ⟨by omega, h2⟩
-
-private lemma uq_static_rowArith (n : ℕ) :
-    ∀ ins ∈ uqRowTailArith, isStaticWorkRegInstr (uniformQuadWorkSet n) ins := by
-  intro ins hins
-  simp only [uqRowTailArith, List.mem_cons, List.not_mem_nil, or_false] at hins
-  rcases hins with rfl | rfl | rfl | rfl | rfl <;>
-    exact ⟨uq_reg_mem _ (by omega) (by omega), by omega, by omega⟩
-
-private lemma uq_static_ext1 (n : ℕ) :
-    ∀ ins ∈ uqExtractMidArith1, isStaticWorkRegInstr (uniformQuadWorkSet n) ins := by
-  intro ins hins
-  simp only [uqExtractMidArith1, List.mem_cons, List.not_mem_nil, or_false] at hins
-  rcases hins with rfl | rfl | rfl | rfl | rfl <;>
-    exact ⟨uq_reg_mem _ (by omega) (by omega), by omega, by omega⟩
-
-private lemma uq_static_ext2 (n : ℕ) :
-    ∀ ins ∈ uqExtractMidArith2, isStaticWorkRegInstr (uniformQuadWorkSet n) ins := by
-  intro ins hins
-  simp only [uqExtractMidArith2, List.mem_cons, List.not_mem_nil, or_false] at hins
-  rcases hins with rfl | rfl | rfl <;>
-    exact ⟨uq_reg_mem _ (by omega) (by omega), by omega, by omega⟩
-
-private lemma uq_phase0_log {κ n W : ℕ} (hn_pos : 0 < n)
-    (h4L_W : 2 * (4 * 2 ^ (Nat.log2 n + 1) + 2) ≤ 2 ^ W)
-    (hNW : 2 * (n + 1) ≤ 2 ^ W)
-    (m₀ : Int → BitVec W) (hm₀_0 : m₀ 0 = BitVec.ofInt W (n : Int)) :
-    ∃ m₁₉ : Int → BitVec W,
-      QCtrl n m₁₉ ∧
-      ∀ t_rem : ℕ,
-        execStdWorkspaceFull (uniformQuadWorkSet n) n (uqProg κ)
-          ((15 + 5 * Nat.log2 n) + t_rem) 0 m₀ ∅ =
-        execStdWorkspaceFull (uniformQuadWorkSet n) n (uqProg κ) t_rem 19 m₁₉ ∅ := by
-  let Work := uniformQuadWorkSet n
-  let P := uqProg κ
-  let L := Nat.log2 n + 1
-  have hn_lt_2L : n < 2 ^ L := Nat.lt_log2_self
-  have h2_log_le : 2 ^ Nat.log2 n ≤ n := Nat.log2_self_le (by omega)
-  have hz_toInt : (BitVec.ofInt W 0).toInt = 0 :=
-    toInt_ofInt_of_two_mul_le (by simp; omega)
-  have hneg1_toInt : (BitVec.ofInt W (-1)).toInt = -1 :=
-    toInt_ofInt_of_two_mul_le (by simp; omega)
-  have hneg_n_toInt : (BitVec.ofInt W (-(n : Int))).toInt = -(n : Int) := by
-    apply toInt_ofInt_of_two_mul_le
-    rw [Int.natAbs_neg, Int.natAbs_natCast]; omega
-  let s1 : Int → BitVec W := fun x => if x = -1 then BitVec.ofNat W 0 else m₀ x
-  let s2 : Int → BitVec W := fun x => if x = -2 then BitVec.ofNat W 1 else s1 x
-  let s3 : Int → BitVec W := fun x => if x = -3 then s2 (s2 (-1)).toInt else s2 x
-  let s4 : Int → BitVec W := fun x => if x = -7 then s3 (-1) - s3 (-3) else s3 x
-  let s7 : Int → BitVec W := fun x => if x = -4 then s4 (-3) * s4 (-3) else s4 x
-  let s8 : Int → BitVec W := fun x => if x = -5 then s7 (-2) + s7 (-4) else s7 x
-  let s9 : Int → BitVec W := fun x => if x = -6 then s8 (-5) + s8 (-4) else s8 x
-  let s10 : Int → BitVec W := fun x => if x = -10 then s9 (-3) + s9 (-2) else s9 x
-  let s11 : Int → BitVec W := fun x => if x = -8 then BitVec.ofNat W 1 else s10 x
-  let s12 : Int → BitVec W := fun x => if x = -9 then BitVec.ofNat W 2 else s11 x
-  have hs2_z : s2 (-1) = BitVec.ofInt W 0 := rfl
-  have hs2_z_int : (s2 (-1)).toInt = 0 := by rw [hs2_z, hz_toInt]
-  have hs3_N : s3 (-3) = BitVec.ofInt W (n : Int) := by
-    dsimp [s3]; rw [hs2_z_int]; exact hm₀_0
-  have hs4_c : (s4 (-7)).toInt = -(n : Int) := by
-    have h1 : s3 (-1) = BitVec.ofInt W 0 := rfl
-    dsimp [s4]; rw [h1, hs3_N, ← bitvec_ofInt_sub, zero_sub, hneg_n_toInt]
-  have hstep11 : ∀ t_rem : ℕ,
-      execStdWorkspaceFull Work n P (11 + t_rem) 0 m₀ ∅ =
-        execStdWorkspaceFull Work n P t_rem 12 s12 ∅ := by
-    intro t_rem
-    have ht : 11 + t_rem = t_rem + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 := by omega
-    rw [ht]
-    rw [ws_step_const (P := P) rfl (uq_reg_mem (-1) (by omega) (by omega))]
-    change execStdWorkspaceFull Work n P _ 1 s1 ∅ = _
-    rw [ws_step_const (P := P) rfl (uq_reg_mem (-2) (by omega) (by omega))]
-    change execStdWorkspaceFull Work n P _ 2 s2 ∅ = _
-    rw [ws_step_load (P := P) rfl (uq_reg_mem (-3) (by omega) (by omega)) (by omega)
-      (by rw [hs2_z_int]; omega)]
-    change execStdWorkspaceFull Work n P _ 3 s3 ∅ = _
-    rw [ws_step_sub (P := P) rfl (uq_reg_mem (-7) (by omega) (by omega)) (by omega) (by omega)]
-    change execStdWorkspaceFull Work n P _ 4 s4 ∅ = _
-    rw [ws_step_bltz (P := P) (l := 6) rfl (by omega), hs4_c]
-    simp only [eq_true (by omega : -(n : Int) < 0), ↓reduceIte]
-    rw [ws_step_mul (P := P) rfl (uq_reg_mem (-4) (by omega) (by omega)) (by omega) (by omega)]
-    change execStdWorkspaceFull Work n P _ 7 s7 ∅ = _
-    rw [ws_step_add (P := P) rfl (uq_reg_mem (-5) (by omega) (by omega)) (by omega) (by omega)]
-    change execStdWorkspaceFull Work n P _ 8 s8 ∅ = _
-    rw [ws_step_add (P := P) rfl (uq_reg_mem (-6) (by omega) (by omega)) (by omega) (by omega)]
-    change execStdWorkspaceFull Work n P _ 9 s9 ∅ = _
-    rw [ws_step_add (P := P) rfl (uq_reg_mem (-10) (by omega) (by omega)) (by omega) (by omega)]
-    change execStdWorkspaceFull Work n P _ 10 s10 ∅ = _
-    rw [ws_step_const (P := P) rfl (uq_reg_mem (-8) (by omega) (by omega))]
-    change execStdWorkspaceFull Work n P _ 11 s11 ∅ = _
-    rw [ws_step_const (P := P) rfl (uq_reg_mem (-9) (by omega) (by omega))]
-  have hs7_4 : s7 (-4) = BitVec.ofInt W ((n * n : ℕ) : Int) := by
-    change s4 (-3) * s4 (-3) = _
-    have h4_3 : s4 (-3) = BitVec.ofInt W (n : Int) := hs3_N
-    rw [h4_3, ← BitVec.ofInt_mul]; congr 1
-  have hs8_5 : s8 (-5) = BitVec.ofInt W ((1 + n * n : ℕ) : Int) := by
-    change s7 (-2) + s7 (-4) = _
-    have h7_2 : s7 (-2) = BitVec.ofInt W 1 := rfl
-    rw [h7_2, hs7_4, ← BitVec.ofInt_add]; congr 1
-  have hs9_6 : s9 (-6) = BitVec.ofInt W ((1 + 2 * (n * n) : ℕ) : Int) := by
-    change s8 (-5) + s8 (-4) = _
-    have h8_4 : s8 (-4) = BitVec.ofInt W ((n * n : ℕ) : Int) := hs7_4
-    rw [hs8_5, h8_4, ← BitVec.ofInt_add]; congr 1; push_cast; ring
-  have hQs12 : QCtrl n s12 :=
-    qCtrl_upd (by omega) (qCtrl_upd (by omega) (qCtrl_upd (by omega)
-      ⟨rfl, rfl, hs3_N, hs7_4, hs8_5, hs9_6⟩))
-  have hs12_10 : s12 (-10) = BitVec.ofInt W ((n + 1 : ℕ) : Int) := by
-    change s9 (-3) + s9 (-2) = _
-    have hN : s9 (-3) = BitVec.ofInt W (n : Int) := hs3_N
-    have h1 : s9 (-2) = BitVec.ofInt W 1 := rfl
-    rw [hN, h1, ← BitVec.ofInt_add]; congr 1
-  let LogInv (curL : ℕ) (m : Int → BitVec W) : Prop :=
-    QCtrl n m ∧
-    m (-10) = BitVec.ofInt W ((n + 1 : ℕ) : Int) ∧
-    m (-8) = BitVec.ofInt W (curL : Int) ∧
-    m (-9) = BitVec.ofInt W ((2 ^ curL : ℕ) : Int)
-  have hlog_iter : ∀ (rem : ℕ), rem ≤ Nat.log2 n →
-      ∀ m : Int → BitVec W, LogInv (L - rem) m →
-      ∃ m₁₉ : Int → BitVec W,
-        QCtrl n m₁₉ ∧
-        ∀ t_rem : ℕ,
-          execStdWorkspaceFull Work n P ((5 * rem + 4) + t_rem) 12 m ∅ =
-            execStdWorkspaceFull Work n P t_rem 19 m₁₉ ∅ := by
-    intro rem
-    induction rem with
-    | zero =>
-      intro _ m ⟨hQm, hN1, _, hP⟩
-      rw [Nat.sub_zero] at hP
-      let mc1 : Int → BitVec W := fun x => if x = -7 then m (-9) - m (-10) else m x
-      let mc2 : Int → BitVec W := fun x => if x = -7 then mc1 (-1) - mc1 (-2) else mc1 x
-      have hc1 : (mc1 (-7)).toInt = ((2 ^ L : ℕ) : Int) - ((n + 1 : ℕ) : Int) := by
-        change (m (-9) - m (-10)).toInt = _
-        rw [hP, hN1, ← bitvec_ofInt_sub]
-        apply toInt_ofInt_of_two_mul_le
-        have : (((2 ^ L : ℕ) : Int) - ((n + 1 : ℕ) : Int)).natAbs ≤ 2 ^ L := by omega
-        dsimp only [L] at *; omega
-      have hc2 : (mc2 (-7)).toInt = -1 := by
-        change (mc1 (-1) - mc1 (-2)).toInt = -1
-        have h1 : mc1 (-1) = BitVec.ofInt W 0 := hQm.1
-        have h2 : mc1 (-2) = BitVec.ofInt W 1 := hQm.2.1
-        rw [h1, h2, ← bitvec_ofInt_sub, zero_sub, hneg1_toInt]
-      refine ⟨mc2, qCtrl_upd (by omega) (qCtrl_upd (by omega) hQm), fun t_rem => ?_⟩
-      have ht : (5 * 0 + 4) + t_rem = t_rem + 1 + 1 + 1 + 1 := by omega
-      rw [ht]
-      rw [ws_step_sub (P := P) rfl (uq_reg_mem (-7) (by omega) (by omega)) (by omega) (by omega)]
-      change execStdWorkspaceFull Work n P (t_rem + 1 + 1 + 1) 13 mc1 ∅ = _
-      rw [ws_step_bltz (P := P) (l := 16) rfl (by omega), hc1]
-      simp only [eq_false (by omega : ¬ (((2 ^ L : ℕ) : Int) - ((n + 1 : ℕ) : Int) < 0)),
-        ↓reduceIte]
-      rw [ws_step_sub (P := P) rfl (uq_reg_mem (-7) (by omega) (by omega)) (by omega) (by omega)]
-      change execStdWorkspaceFull Work n P (t_rem + 1) 15 mc2 ∅ = _
-      rw [ws_step_bltz (P := P) (l := 19) rfl (by omega), hc2]
-      simp only [eq_true (by omega : (-1 : Int) < 0), ↓reduceIte]
-    | succ rem' ih =>
-      intro hrem_le m ⟨hQm, hN1, hL_cur, hP_cur⟩
-      set curL := L - (rem' + 1)
-      have hcur_le : curL ≤ Nat.log2 n := by dsimp [curL, L]; omega
-      have h2cur_le_n : 2 ^ curL ≤ n :=
-        (Nat.pow_le_pow_right (by omega) hcur_le).trans h2_log_le
-      let mc1 : Int → BitVec W := fun x => if x = -7 then m (-9) - m (-10) else m x
-      let mc2 : Int → BitVec W := fun x => if x = -8 then mc1 (-8) + mc1 (-2) else mc1 x
-      let mc3 : Int → BitVec W := fun x => if x = -9 then mc2 (-9) + mc2 (-9) else mc2 x
-      have hc1_neg : (mc1 (-7)).toInt < 0 := by
-        have hto : (mc1 (-7)).toInt = ((2 ^ curL : ℕ) : Int) - ((n + 1 : ℕ) : Int) := by
-          change (m (-9) - m (-10)).toInt = _
-          rw [hP_cur, hN1, ← bitvec_ofInt_sub]
-          apply toInt_ofInt_of_two_mul_le
-          have hpos : 1 ≤ 2 ^ curL := Nat.one_le_pow curL 2 (by omega)
-          have hsub_eq :
-              ((2 ^ curL : ℕ) : Int) - ((n + 1 : ℕ) : Int) =
-                - ((n + 1 - 2 ^ curL : ℕ) : Int) := by
-            rw [Nat.cast_sub (by omega : 2 ^ curL ≤ n + 1)]
-            ring
-          rw [hsub_eq, Int.natAbs_neg, Int.natAbs_natCast]
-          exact (by omega : 2 * (n + 1 - 2 ^ curL + 1) ≤ 2 * (n + 1)).trans hNW
-        rw [hto]; omega
-      have hmc3_neg : (mc3 (-7)).toInt < 0 := hc1_neg
-      have hnext_eq : curL + 1 = L - rem' := by dsimp [curL, L]; omega
-      have hinv3 : LogInv (L - rem') mc3 := by
-        rw [← hnext_eq]
-        refine ⟨qCtrl_upd (by omega) (qCtrl_upd (by omega) (qCtrl_upd (by omega) hQm)),
-          hN1, ?_, ?_⟩
-        · change mc1 (-8) + mc1 (-2) = _
-          have h8 : mc1 (-8) = BitVec.ofInt W (curL : Int) := hL_cur
-          have h2 : mc1 (-2) = BitVec.ofInt W 1 := hQm.2.1
-          rw [h8, h2, ← BitVec.ofInt_add]; congr 1
-        · change mc2 (-9) + mc2 (-9) = _
-          have h9 : mc2 (-9) = BitVec.ofInt W ((2 ^ curL : ℕ) : Int) := hP_cur
-          rw [h9, ← BitVec.ofInt_add]; congr 1; rw [pow_succ]; push_cast; ring
-      obtain ⟨m₁₉, hQ19, hih⟩ := ih (Nat.le_of_succ_le hrem_le) mc3 hinv3
-      refine ⟨m₁₉, hQ19, fun t_rem => ?_⟩
-      have ht : (5 * (rem' + 1) + 4) + t_rem =
-          ((5 * rem' + 4) + t_rem) + 1 + 1 + 1 + 1 + 1 := by omega
-      rw [ht]
-      rw [ws_step_sub (P := P) rfl (uq_reg_mem (-7) (by omega) (by omega)) (by omega) (by omega)]
-      change execStdWorkspaceFull Work n P _ 13 mc1 ∅ = _
-      rw [ws_step_bltz (P := P) (l := 16) rfl (by omega)]
-      simp only [eq_true hc1_neg, ↓reduceIte]
-      rw [ws_step_add (P := P) rfl (uq_reg_mem (-8) (by omega) (by omega)) (by omega) (by omega)]
-      change execStdWorkspaceFull Work n P _ 17 mc2 ∅ = _
-      rw [ws_step_add (P := P) rfl (uq_reg_mem (-9) (by omega) (by omega)) (by omega) (by omega)]
-      change execStdWorkspaceFull Work n P _ 18 mc3 ∅ = _
-      rw [ws_step_bltz (P := P) (l := 12) rfl (by omega)]
-      simp only [eq_true hmc3_neg, ↓reduceIte]
-      exact hih t_rem
-  have hinit_log : LogInv (L - Nat.log2 n) s12 := by
-    have hsub1 : L - Nat.log2 n = 1 := by dsimp [L]; omega
-    rw [hsub1]
-    exact ⟨hQs12, hs12_10, rfl, rfl⟩
-  obtain ⟨m₁₉, hQ19, h19⟩ := hlog_iter (Nat.log2 n) le_rfl s12 hinit_log
-  refine ⟨m₁₉, hQ19, fun t_rem => ?_⟩
-  have ht_log : (15 + 5 * Nat.log2 n) + t_rem = 11 + ((5 * Nat.log2 n + 4) + t_rem) := by omega
-  rw [ht_log, hstep11, h19]
-
-private lemma uq_phase2_loop1 {κ n W : ℕ} (hn_pos : 0 < n)
-    (hAddrW : 2 * (3 * n ^ 2 + 2) ≤ 2 ^ W)
-    (hScratchW : 2 * (100 + 4 * n + 2) ≤ 2 ^ W)
-    (hNW : 2 * (n + 1) ≤ 2 ^ W)
-    (m₃₂ : Int → BitVec W) (hQ32 : QCtrl n m₃₂) :
-    ∃ m₅₉ : Int → BitVec W,
-      QCtrl n m₅₉ ∧
-      ∀ t_rem : ℕ,
-        execStdWorkspaceFull (uniformQuadWorkSet n) n (uqProg κ)
-          ((1 + n * ((11 + 12 * n) + 3)) + t_rem) 32 m₃₂ ∅ =
-        execStdWorkspaceFull (uniformQuadWorkSet n) n (uqProg κ) t_rem 59 m₅₉ ∅ := by
-  let Work := uniformQuadWorkSet n
-  let P := uqProg κ
-  have hW_mem : ∀ r : Int, -((100 + 4 * n : ℕ) : Int) ≤ r → r ≤ -1 → r ∈ Work :=
-    fun _ h1 h2 => Finset.mem_Icc.mpr ⟨h1, h2⟩
-  let P₀_1 := uqLogPrefix ++ uqParamSetup κ
-  let body1 := [.const (-20) 0, .const (-21) 0, .const (-22) 1] ++
-    countedLoopStd (-19) (-2) (-3) (-7) 36 uqRowInner ++ uqRowStore
-  let P₂_1 := uqLoop2 ++ uqLoop3 ++ [.accept]
-  let Inv1 (i : ℕ) (m : Int → BitVec W) (w : Finset Int) : Prop :=
-    QCtrl n m ∧ m (-17) = BitVec.ofInt W (i : Int) ∧ w = ∅
-  obtain ⟨m₅₉, w₅₉, ⟨hQ59, _, hw59⟩, hL1⟩ :=
-    ws_run_counted_at Work P P₀_1 body1 P₂_1 32 56 59 (-17) (-2) (-3) (-7)
-      rfl rfl rfl rfl
-      (by decide) (by decide) (by decide) (by decide) (by decide)
-      (uq_reg_mem (-17) (by omega) (by omega)) (uq_reg_mem (-7) (by omega) (by omega))
-      (by omega) (by omega) (by omega) (by omega)
-      hn_pos hNW Inv1
-      (fun i m w hi ⟨hQm, hIm, hwm⟩ => by
-        subst hwm
-        let c1 : Int → BitVec W := fun x => if x = -20 then BitVec.ofNat W 0 else m x
-        let c2 : Int → BitVec W := fun x => if x = -21 then BitVec.ofNat W 0 else c1 x
-        let c3 : Int → BitVec W := fun x => if x = -22 then BitVec.ofNat W 1 else c2 x
-        have hQc3 : QCtrl n c3 := qCtrl_upd (by omega) (qCtrl_upd (by omega) (qCtrl_upd (by omega) hQm))
-        have hIc3 : c3 (-17) = BitVec.ofInt W (i : Int) := hIm
-        let P₀_1k := P₀_1 ++
-          [StdInstr.sub (-17) (-2) (-2), .const (-20) 0, .const (-21) 0, .const (-22) 1]
-        let P₂_1k := uqRowStore ++
-          [StdInstr.add (-17) (-17) (-2), StdInstr.sub (-7) (-17) (-3), StdInstr.bltz (-7) 33] ++
-          P₂_1
-        let Inv1k (k : ℕ) (mk : Int → BitVec W) (wk : Finset Int) : Prop :=
-          QCtrl n mk ∧ mk (-17) = BitVec.ofInt W (i : Int) ∧
-          mk (-19) = BitVec.ofInt W (k : Int) ∧ wk = ∅
-        obtain ⟨m_kend, w_kend, ⟨hQk, hIk, _, hwk⟩, hLk⟩ :=
-          ws_run_counted_at Work P P₀_1k uqRowInner P₂_1k 36 46 49 (-19) (-2) (-3) (-7)
-            rfl rfl rfl rfl
-            (by decide) (by decide) (by decide) (by decide) (by decide)
-            (uq_reg_mem (-19) (by omega) (by omega)) (uq_reg_mem (-7) (by omega) (by omega))
-            (by omega) (by omega) (by omega) (by omega)
-            hn_pos hNW Inv1k
-            (fun k mk wk hk ⟨hQmk, hImk, hKmk, hwmk⟩ => by
-              subst hwmk
-              let r1 : Int → BitVec W := fun x => if x = -23 then mk (-17) * mk (-3) else mk x
-              let r2 : Int → BitVec W := fun x => if x = -23 then r1 (-23) + r1 (-19) else r1 x
-              let r3 : Int → BitVec W := fun x => if x = -23 then r2 (-2) + r2 (-23) else r2 x
-              let r4 : Int → BitVec W := fun x => if x = -24 then r3 (r3 (-23)).toInt else r3 x
-              have hr3_le : (r3 (-23)).toInt ≤ ((2 * (n * n) : ℕ) : Int) := by
-                have hval : r3 (-23) = BitVec.ofInt W (((1 + (i * n + k) : ℕ) : Int)) := by
-                  change r2 (-2) + (mk (-17) * mk (-3) + r1 (-19)) = _
-                  have h2_2 : r2 (-2) = BitVec.ofInt W 1 := hQmk.2.1
-                  have h1_19 : r1 (-19) = BitVec.ofInt W (k : Int) := hKmk
-                  rw [h2_2, hImk, hQmk.2.2.1, h1_19, ← BitVec.ofInt_mul, ← BitVec.ofInt_add,
-                    ← BitVec.ofInt_add]
-                  congr 1
-                rw [hval, toInt_ofInt_of_two_mul_le (by
-                  have : 1 + (i * n + k) ≤ n * n := by nlinarith
-                  rw [Int.natAbs_natCast]; nlinarith)]
-                exact Int.ofNat_le.mpr (by nlinarith)
-              have hQr4 : QCtrl n r4 :=
-                qCtrl_upd (by omega) (qCtrl_upd (by omega) (qCtrl_upd (by omega)
-                  (qCtrl_upd (by omega) hQmk)))
-              have hIr4 : r4 (-17) = BitVec.ofInt W (i : Int) := hImk
-              have hKr4 : r4 (-19) = BitVec.ofInt W (k : Int) := hKmk
-              let pre_ra := P₀_1k ++ [StdInstr.sub (-19) (-2) (-2),
-                .mul (-23) (-17) (-3), .add (-23) (-23) (-19),
-                .add (-23) (-2) (-23), .load (-24) (-23)]
-              let post_ra := [StdInstr.add (-19) (-19) (-2), StdInstr.sub (-7) (-19) (-3),
-                StdInstr.bltz (-7) 37] ++ P₂_1k
-              obtain ⟨r9, hrun_ra, hex_ra⟩ :=
-                ws_run_static_at Work n P pre_ra uqRowTailArith post_ra 41 46 5
-                  rfl rfl rfl rfl (uq_static_rowArith n) r4
-              have hQr9 : QCtrl n r9 := qCtrl_run rfl rfl rfl rfl rfl rfl hrun_ra hQr4
-              have hIr9 : r9 (-17) = BitVec.ofInt W (i : Int) :=
-                (runStraightLine_preserves_of_all (-17) uqRowTailArith r4 r9 rfl hrun_ra).trans hIr4
-              have hKr9 : r9 (-19) = BitVec.ofInt W (k : Int) :=
-                (runStraightLine_preserves_of_all (-19) uqRowTailArith r4 r9 rfl hrun_ra).trans hKr4
-              refine ⟨r9, ∅, fun t_rem => ?_, hKr9, hQr9.2.1, hQr9.2.2.1, ?_⟩
-              · have ht9 : 9 + t_rem = (5 + t_rem) + 1 + 1 + 1 + 1 := by omega
-                rw [ht9]
-                rw [ws_step_mul (P := P) rfl (uq_reg_mem (-23) (by omega) (by omega))
-                  (by omega) (by omega)]
-                change execStdWorkspaceFull Work n P _ 38 r1 ∅ = _
-                rw [ws_step_add (P := P) rfl (uq_reg_mem (-23) (by omega) (by omega))
-                  (by omega) (by omega)]
-                change execStdWorkspaceFull Work n P _ 39 r2 ∅ = _
-                rw [ws_step_add (P := P) rfl (uq_reg_mem (-23) (by omega) (by omega))
-                  (by omega) (by omega)]
-                change execStdWorkspaceFull Work n P _ 40 r3 ∅ = _
-                rw [ws_step_load (P := P) rfl (uq_reg_mem (-24) (by omega) (by omega))
-                  (by omega) hr3_le]
-                exact hex_ra t_rem ∅
-              · exact ⟨qCtrl_upd2 (by omega) (by omega) hQr9, hIr9, by simp, rfl⟩)
-            c3 ∅
-            ⟨qCtrl_upd (by omega) hQc3, hIc3, rfl, rfl⟩
-        subst hwk
-        let st1 : Int → BitVec W := fun x => if x = -25 then BitVec.ofNat W 100 else m_kend x
-        let st2 : Int → BitVec W := fun x => if x = -25 then st1 (-25) + st1 (-17) else st1 x
-        let st3 : Int → BitVec W := fun x => if x = -23 then st2 (-1) - st2 (-25) else st2 x
-        let st4 : Int → BitVec W :=
-          fun x => if x = (st3 (-23)).toInt then st3 (-20) else st3 x
-        let st5 : Int → BitVec W := fun x => if x = -25 then st4 (-25) + st4 (-3) else st4 x
-        let st6 : Int → BitVec W := fun x => if x = -23 then st5 (-1) - st5 (-25) else st5 x
-        let st7 : Int → BitVec W :=
-          fun x => if x = (st6 (-23)).toInt then st6 (-21) else st6 x
-        have hst2_25 : st2 (-25) = BitVec.ofInt W (((100 + i : ℕ) : Int)) := by
-          change BitVec.ofInt W 100 + m_kend (-17) = _
-          rw [hIk, ← BitVec.ofInt_add]; congr 1
-        have hst3_to : (st3 (-23)).toInt = -(((100 + i : ℕ) : Int)) := by
-          change (st2 (-1) - st2 (-25)).toInt = _
-          have h1 : st2 (-1) = BitVec.ofInt W 0 := hQk.1
-          rw [h1, hst2_25, ← bitvec_ofInt_sub, zero_sub]
-          apply toInt_ofInt_of_two_mul_le
-          rw [Int.natAbs_neg, Int.natAbs_natCast]; omega
-        have hst3_W : (st3 (-23)).toInt ∈ Work := by
-          rw [hst3_to]; exact hW_mem _ (by omega) (by omega)
-        have hst6_to : (st6 (-23)).toInt = -(((100 + i + n : ℕ) : Int)) := by
-          have h4_25 : st4 (-25) = BitVec.ofInt W (((100 + i : ℕ) : Int)) := by
-            dsimp [st4]
-            simp only [hst3_to, show (-25 : Int) ≠ -(((100 + i : ℕ) : Int)) by omega, ↓reduceIte]
-            exact hst2_25
-          have h4_3 : st4 (-3) = BitVec.ofInt W (n : Int) := by
-            dsimp [st4]
-            simp only [hst3_to, show (-3 : Int) ≠ -(((100 + i : ℕ) : Int)) by omega, ↓reduceIte]
-            exact hQk.2.2.1
-          have h5_25 : st5 (-25) = BitVec.ofInt W (((100 + i + n : ℕ) : Int)) := by
-            change st4 (-25) + st4 (-3) = _
-            rw [h4_25, h4_3, ← BitVec.ofInt_add]; congr 1
-          have h5_1 : st5 (-1) = BitVec.ofInt W 0 := by
-            change st4 (-1) = _
-            dsimp [st4]
-            simp only [hst3_to, show (-1 : Int) ≠ -(((100 + i : ℕ) : Int)) by omega, ↓reduceIte]
-            exact hQk.1
-          change (st5 (-1) - st5 (-25)).toInt = _
-          rw [h5_1, h5_25, ← bitvec_ofInt_sub, zero_sub]
-          apply toInt_ofInt_of_two_mul_le
-          rw [Int.natAbs_neg, Int.natAbs_natCast]; omega
-        have hst6_W : (st6 (-23)).toInt ∈ Work := by
-          rw [hst6_to]; exact hW_mem _ (by omega) (by omega)
-        have hQst7 : QCtrl n st7 :=
-          qCtrl_upd_scratch (Or.inl (by rw [hst6_to]; omega))
-            (qCtrl_upd (by omega) (qCtrl_upd (by omega)
-              (qCtrl_upd_scratch (Or.inl (by rw [hst3_to]; omega))
-                (qCtrl_upd (by omega) (qCtrl_upd (by omega) (qCtrl_upd (by omega) hQk))))))
-        have hIst7 : st7 (-17) = BitVec.ofInt W (i : Int) := by
-          dsimp [st7]
-          simp only [hst6_to, show (-17 : Int) ≠ -(((100 + i + n : ℕ) : Int)) by omega, ↓reduceIte]
-          change st4 (-17) = _
-          dsimp [st4]
-          simp only [hst3_to, show (-17 : Int) ≠ -(((100 + i : ℕ) : Int)) by omega, ↓reduceIte]
-          exact hIk
-        refine ⟨st7, ∅, fun t_rem => ?_, hIst7, hQst7.2.1, hQst7.2.2.1,
-          ⟨qCtrl_upd2 (by omega) (by omega) hQst7, by simp, rfl⟩⟩
-        have ht1 : (11 + 12 * n) + t_rem =
-            ((1 + n * (9 + 3)) + (t_rem + 1 + 1 + 1 + 1 + 1 + 1 + 1)) + 1 + 1 + 1 := by omega
-        rw [ht1]
-        rw [ws_step_const (P := P) rfl (uq_reg_mem (-20) (by omega) (by omega))]
-        change execStdWorkspaceFull Work n P _ 34 c1 ∅ = _
-        rw [ws_step_const (P := P) rfl (uq_reg_mem (-21) (by omega) (by omega))]
-        change execStdWorkspaceFull Work n P _ 35 c2 ∅ = _
-        rw [ws_step_const (P := P) rfl (uq_reg_mem (-22) (by omega) (by omega))]
-        change execStdWorkspaceFull Work n P ((1 + n * (9 + 3)) + _) 36 c3 ∅ = _
-        rw [hLk (t_rem + 1 + 1 + 1 + 1 + 1 + 1 + 1)]
-        rw [ws_step_const (P := P) rfl (uq_reg_mem (-25) (by omega) (by omega))]
-        change execStdWorkspaceFull Work n P _ 50 st1 ∅ = _
-        rw [ws_step_add (P := P) rfl (uq_reg_mem (-25) (by omega) (by omega))
-          (by omega) (by omega)]
-        change execStdWorkspaceFull Work n P _ 51 st2 ∅ = _
-        rw [ws_step_sub (P := P) rfl (uq_reg_mem (-23) (by omega) (by omega))
-          (by omega) (by omega)]
-        change execStdWorkspaceFull Work n P _ 52 st3 ∅ = _
-        rw [ws_step_store_work (P := P) rfl (by omega) (by omega) hst3_W]
-        change execStdWorkspaceFull Work n P _ 53 st4 ∅ = _
-        rw [ws_step_add (P := P) rfl (uq_reg_mem (-25) (by omega) (by omega))
-          (by omega) (by omega)]
-        change execStdWorkspaceFull Work n P _ 54 st5 ∅ = _
-        rw [ws_step_sub (P := P) rfl (uq_reg_mem (-23) (by omega) (by omega))
-          (by omega) (by omega)]
-        change execStdWorkspaceFull Work n P _ 55 st6 ∅ = _
-        rw [ws_step_store_work (P := P) rfl (by omega) (by omega) hst6_W])
-      m₃₂ ∅
-      ⟨qCtrl_upd (by omega) hQ32, rfl, rfl⟩
-  subst hw59
-  exact ⟨m₅₉, hQ59, hL1⟩
-
-private lemma uq_phase3_loop2 {κ n W : ℕ} (hn_pos : 0 < n)
-    (hAddrW : 2 * (3 * n ^ 2 + 2) ≤ 2 ^ W)
-    (hScratchW : 2 * (100 + 4 * n + 2) ≤ 2 ^ W)
-    (hNW : 2 * (n + 1) ≤ 2 ^ W)
-    (m₅₉ : Int → BitVec W) (hQ59 : QCtrl n m₅₉) :
-    ∃ m₉₀ : Int → BitVec W,
-      QCtrl n m₉₀ ∧
-      ∀ t_rem : ℕ,
-        execStdWorkspaceFull (uniformQuadWorkSet n) n (uqProg κ)
-          ((1 + n * ((13 + 14 * n) + 3)) + t_rem) 59 m₅₉ ∅ =
-        execStdWorkspaceFull (uniformQuadWorkSet n) n (uqProg κ) t_rem 90 m₉₀ ∅ := by
-  let Work := uniformQuadWorkSet n
-  let P := uqProg κ
-  have hW_mem : ∀ r : Int, -((100 + 4 * n : ℕ) : Int) ≤ r → r ≤ -1 → r ∈ Work :=
-    fun _ h1 h2 => Finset.mem_Icc.mpr ⟨h1, h2⟩
-  let P₀_2 := uqLogPrefix ++ uqParamSetup κ ++ uqLoop1
-  let body2 := [.const (-20) 0, .const (-21) 0, .const (-22) 1] ++
-    countedLoopStd (-19) (-2) (-3) (-7) 63 uqColInner ++ uqColStore
-  let P₂_2 := uqLoop3 ++ [.accept]
-  let Inv2 (j : ℕ) (m : Int → BitVec W) (w : Finset Int) : Prop :=
-    QCtrl n m ∧ m (-18) = BitVec.ofInt W (j : Int) ∧ w = ∅
-  obtain ⟨m₉₀, w₉₀, ⟨hQ90, _, hw90⟩, hL2⟩ :=
-    ws_run_counted_at Work P P₀_2 body2 P₂_2 59 87 90 (-18) (-2) (-3) (-7)
-      rfl rfl rfl rfl
-      (by decide) (by decide) (by decide) (by decide) (by decide)
-      (uq_reg_mem (-18) (by omega) (by omega)) (uq_reg_mem (-7) (by omega) (by omega))
-      (by omega) (by omega) (by omega) (by omega)
-      hn_pos hNW Inv2
-      (fun j m w hj ⟨hQm, hJm, hwm⟩ => by
-        subst hwm
-        let c1 : Int → BitVec W := fun x => if x = -20 then BitVec.ofNat W 0 else m x
-        let c2 : Int → BitVec W := fun x => if x = -21 then BitVec.ofNat W 0 else c1 x
-        let c3 : Int → BitVec W := fun x => if x = -22 then BitVec.ofNat W 1 else c2 x
-        have hQc3 : QCtrl n c3 := qCtrl_upd (by omega) (qCtrl_upd (by omega) (qCtrl_upd (by omega) hQm))
-        have hJc3 : c3 (-18) = BitVec.ofInt W (j : Int) := hJm
-        let P₀_2k := P₀_2 ++
-          [StdInstr.sub (-18) (-2) (-2), .const (-20) 0, .const (-21) 0, .const (-22) 1]
-        let P₂_2k := uqColStore ++
-          [StdInstr.add (-18) (-18) (-2), StdInstr.sub (-7) (-18) (-3), StdInstr.bltz (-7) 60] ++
-          P₂_2
-        let Inv2k (k : ℕ) (mk : Int → BitVec W) (wk : Finset Int) : Prop :=
-          QCtrl n mk ∧ mk (-18) = BitVec.ofInt W (j : Int) ∧
-          mk (-19) = BitVec.ofInt W (k : Int) ∧ wk = ∅
-        obtain ⟨m_kend, w_kend, ⟨hQk, hJk, _, hwk⟩, hLk⟩ :=
-          ws_run_counted_at Work P P₀_2k uqColInner P₂_2k 63 75 78 (-19) (-2) (-3) (-7)
-            rfl rfl rfl rfl
-            (by decide) (by decide) (by decide) (by decide) (by decide)
-            (uq_reg_mem (-19) (by omega) (by omega)) (uq_reg_mem (-7) (by omega) (by omega))
-            (by omega) (by omega) (by omega) (by omega)
-            hn_pos hNW Inv2k
-            (fun k mk wk hk ⟨hQmk, hJmk, hKmk, hwmk⟩ => by
-              subst hwmk
-              let r1 : Int → BitVec W := fun x => if x = -25 then mk (-3) - mk (-2) else mk x
-              let r2 : Int → BitVec W := fun x => if x = -25 then r1 (-25) - r1 (-19) else r1 x
-              let r3 : Int → BitVec W := fun x => if x = -23 then r2 (-25) * r2 (-3) else r2 x
-              let r4 : Int → BitVec W := fun x => if x = -23 then r3 (-23) + r3 (-18) else r3 x
-              let r5 : Int → BitVec W := fun x => if x = -23 then r4 (-5) + r4 (-23) else r4 x
-              let r6 : Int → BitVec W := fun x => if x = -24 then r5 (r5 (-23)).toInt else r5 x
-              have hr5_le : (r5 (-23)).toInt ≤ ((2 * (n * n) : ℕ) : Int) := by
-                have hsub_nk : ((n : Int) - 1 - (k : Int)) = (((n - 1 - k : ℕ) : Int)) := by omega
-                have hval : r5 (-23) =
-                    BitVec.ofInt W (((1 + n * n + ((n - 1 - k) * n + j) : ℕ) : Int)) := by
-                  change mk (-5) + (((mk (-3) - mk (-2)) - mk (-19)) * mk (-3) + mk (-18)) = _
-                  rw [hQmk.2.2.2.2.1, hQmk.2.2.1, hQmk.2.1, hKmk, hJmk, ← bitvec_ofInt_sub,
-                    ← bitvec_ofInt_sub, hsub_nk, ← BitVec.ofInt_mul, ← BitVec.ofInt_add,
-                    ← BitVec.ofInt_add]
-                  congr 1
-                rw [hval, toInt_ofInt_of_two_mul_le (by
-                  have : n - 1 - k < n := by omega
-                  have : 1 + n * n + ((n - 1 - k) * n + j) ≤ 2 * (n * n) := by nlinarith
-                  rw [Int.natAbs_natCast]; nlinarith)]
-                have : n - 1 - k < n := by omega
-                exact Int.ofNat_le.mpr (by nlinarith)
-              have hQr6 : QCtrl n r6 :=
-                qCtrl_upd (by omega) (qCtrl_upd (by omega) (qCtrl_upd (by omega)
-                  (qCtrl_upd (by omega) (qCtrl_upd (by omega) (qCtrl_upd (by omega) hQmk)))))
-              have hJr6 : r6 (-18) = BitVec.ofInt W (j : Int) := hJmk
-              have hKr6 : r6 (-19) = BitVec.ofInt W (k : Int) := hKmk
-              let pre_ca := P₀_2k ++ [StdInstr.sub (-19) (-2) (-2),
-                .sub (-25) (-3) (-2), .sub (-25) (-25) (-19), .mul (-23) (-25) (-3),
-                .add (-23) (-23) (-18), .add (-23) (-5) (-23), .load (-24) (-23)]
-              let post_ca := [StdInstr.add (-19) (-19) (-2), StdInstr.sub (-7) (-19) (-3),
-                StdInstr.bltz (-7) 64] ++ P₂_2k
-              obtain ⟨r11, hrun_ca, hex_ca⟩ :=
-                ws_run_static_at Work n P pre_ca uqRowTailArith post_ca 70 75 5
-                  rfl rfl rfl rfl (uq_static_rowArith n) r6
-              have hQr11 : QCtrl n r11 := qCtrl_run rfl rfl rfl rfl rfl rfl hrun_ca hQr6
-              have hJr11 : r11 (-18) = BitVec.ofInt W (j : Int) :=
-                (runStraightLine_preserves_of_all (-18) uqRowTailArith r6 r11 rfl hrun_ca).trans hJr6
-              have hKr11 : r11 (-19) = BitVec.ofInt W (k : Int) :=
-                (runStraightLine_preserves_of_all (-19) uqRowTailArith r6 r11 rfl hrun_ca).trans hKr6
-              refine ⟨r11, ∅, fun t_rem => ?_, hKr11, hQr11.2.1, hQr11.2.2.1,
-                ⟨qCtrl_upd2 (by omega) (by omega) hQr11, hJr11, by simp, rfl⟩⟩
-              have ht11 : 11 + t_rem = (5 + t_rem) + 1 + 1 + 1 + 1 + 1 + 1 := by omega
-              rw [ht11]
-              rw [ws_step_sub (P := P) rfl (uq_reg_mem (-25) (by omega) (by omega))
-                (by omega) (by omega)]
-              change execStdWorkspaceFull Work n P _ 65 r1 ∅ = _
-              rw [ws_step_sub (P := P) rfl (uq_reg_mem (-25) (by omega) (by omega))
-                (by omega) (by omega)]
-              change execStdWorkspaceFull Work n P _ 66 r2 ∅ = _
-              rw [ws_step_mul (P := P) rfl (uq_reg_mem (-23) (by omega) (by omega))
-                (by omega) (by omega)]
-              change execStdWorkspaceFull Work n P _ 67 r3 ∅ = _
-              rw [ws_step_add (P := P) rfl (uq_reg_mem (-23) (by omega) (by omega))
-                (by omega) (by omega)]
-              change execStdWorkspaceFull Work n P _ 68 r4 ∅ = _
-              rw [ws_step_add (P := P) rfl (uq_reg_mem (-23) (by omega) (by omega))
-                (by omega) (by omega)]
-              change execStdWorkspaceFull Work n P _ 69 r5 ∅ = _
-              rw [ws_step_load (P := P) rfl (uq_reg_mem (-24) (by omega) (by omega))
-                (by omega) hr5_le]
-              exact hex_ca t_rem ∅)
-            c3 ∅
-            ⟨qCtrl_upd (by omega) hQc3, hJc3, rfl, rfl⟩
-        subst hwk
-        let st1 : Int → BitVec W := fun x => if x = -25 then BitVec.ofNat W 100 else m_kend x
-        let st2 : Int → BitVec W := fun x => if x = -25 then st1 (-25) + st1 (-3) else st1 x
-        let st3 : Int → BitVec W := fun x => if x = -25 then st2 (-25) + st2 (-3) else st2 x
-        let st4 : Int → BitVec W := fun x => if x = -25 then st3 (-25) + st3 (-18) else st3 x
-        let st5 : Int → BitVec W := fun x => if x = -23 then st4 (-1) - st4 (-25) else st4 x
-        let st6 : Int → BitVec W :=
-          fun x => if x = (st5 (-23)).toInt then st5 (-20) else st5 x
-        let st7 : Int → BitVec W := fun x => if x = -25 then st6 (-25) + st6 (-3) else st6 x
-        let st8 : Int → BitVec W := fun x => if x = -23 then st7 (-1) - st7 (-25) else st7 x
-        let st9 : Int → BitVec W :=
-          fun x => if x = (st8 (-23)).toInt then st8 (-21) else st8 x
-        have hst4_25 : st4 (-25) = BitVec.ofInt W (((100 + 2 * n + j : ℕ) : Int)) := by
-          change ((BitVec.ofInt W 100 + m_kend (-3)) + m_kend (-3)) + m_kend (-18) = _
-          rw [hQk.2.2.1, hJk, ← BitVec.ofInt_add, ← BitVec.ofInt_add, ← BitVec.ofInt_add]
-          congr 1; push_cast; ring
-        have hst5_to : (st5 (-23)).toInt = -(((100 + 2 * n + j : ℕ) : Int)) := by
-          change (st4 (-1) - st4 (-25)).toInt = _
-          have h1 : st4 (-1) = BitVec.ofInt W 0 := hQk.1
-          rw [h1, hst4_25, ← bitvec_ofInt_sub, zero_sub]
-          apply toInt_ofInt_of_two_mul_le
-          rw [Int.natAbs_neg, Int.natAbs_natCast]; omega
-        have hst5_W : (st5 (-23)).toInt ∈ Work := by
-          rw [hst5_to]; exact hW_mem _ (by omega) (by omega)
-        have hst8_to : (st8 (-23)).toInt = -(((100 + 3 * n + j : ℕ) : Int)) := by
-          have h6_25 : st6 (-25) = BitVec.ofInt W (((100 + 2 * n + j : ℕ) : Int)) := by
-            dsimp [st6]
-            simp only [hst5_to, show (-25 : Int) ≠ -(((100 + 2 * n + j : ℕ) : Int)) by omega,
-              ↓reduceIte]
-            exact hst4_25
-          have h6_3 : st6 (-3) = BitVec.ofInt W (n : Int) := by
-            dsimp [st6]
-            simp only [hst5_to, show (-3 : Int) ≠ -(((100 + 2 * n + j : ℕ) : Int)) by omega,
-              ↓reduceIte]
-            exact hQk.2.2.1
-          have h7_25 : st7 (-25) = BitVec.ofInt W (((100 + 3 * n + j : ℕ) : Int)) := by
-            change st6 (-25) + st6 (-3) = _
-            rw [h6_25, h6_3, ← BitVec.ofInt_add]; congr 1; push_cast; ring
-          have h7_1 : st7 (-1) = BitVec.ofInt W 0 := by
-            change st6 (-1) = _
-            dsimp [st6]
-            simp only [hst5_to, show (-1 : Int) ≠ -(((100 + 2 * n + j : ℕ) : Int)) by omega,
-              ↓reduceIte]
-            exact hQk.1
-          change (st7 (-1) - st7 (-25)).toInt = _
-          rw [h7_1, h7_25, ← bitvec_ofInt_sub, zero_sub]
-          apply toInt_ofInt_of_two_mul_le
-          rw [Int.natAbs_neg, Int.natAbs_natCast]; omega
-        have hst8_W : (st8 (-23)).toInt ∈ Work := by
-          rw [hst8_to]; exact hW_mem _ (by omega) (by omega)
-        have hQst9 : QCtrl n st9 :=
-          qCtrl_upd_scratch (Or.inl (by rw [hst8_to]; omega))
-            (qCtrl_upd (by omega) (qCtrl_upd (by omega)
-              (qCtrl_upd_scratch (Or.inl (by rw [hst5_to]; omega))
-                (qCtrl_upd (by omega) (qCtrl_upd (by omega)
-                  (qCtrl_upd (by omega) (qCtrl_upd (by omega) (qCtrl_upd (by omega) hQk))))))))
-        have hJst9 : st9 (-18) = BitVec.ofInt W (j : Int) := by
-          dsimp [st9]
-          simp only [hst8_to, show (-18 : Int) ≠ -(((100 + 3 * n + j : ℕ) : Int)) by omega,
-            ↓reduceIte]
-          change st6 (-18) = _
-          dsimp [st6]
-          simp only [hst5_to, show (-18 : Int) ≠ -(((100 + 2 * n + j : ℕ) : Int)) by omega,
-            ↓reduceIte]
-          exact hJk
-        refine ⟨st9, ∅, fun t_rem => ?_, hJst9, hQst9.2.1, hQst9.2.2.1,
-          ⟨qCtrl_upd2 (by omega) (by omega) hQst9, by simp, rfl⟩⟩
-        have ht2 : (13 + 14 * n) + t_rem =
-            ((1 + n * (11 + 3)) + (t_rem + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1)) +
-              1 + 1 + 1 := by omega
-        rw [ht2]
-        rw [ws_step_const (P := P) rfl (uq_reg_mem (-20) (by omega) (by omega))]
-        change execStdWorkspaceFull Work n P _ 61 c1 ∅ = _
-        rw [ws_step_const (P := P) rfl (uq_reg_mem (-21) (by omega) (by omega))]
-        change execStdWorkspaceFull Work n P _ 62 c2 ∅ = _
-        rw [ws_step_const (P := P) rfl (uq_reg_mem (-22) (by omega) (by omega))]
-        change execStdWorkspaceFull Work n P ((1 + n * (11 + 3)) + _) 63 c3 ∅ = _
-        rw [hLk (t_rem + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1)]
-        rw [ws_step_const (P := P) rfl (uq_reg_mem (-25) (by omega) (by omega))]
-        change execStdWorkspaceFull Work n P _ 79 st1 ∅ = _
-        rw [ws_step_add (P := P) rfl (uq_reg_mem (-25) (by omega) (by omega))
-          (by omega) (by omega)]
-        change execStdWorkspaceFull Work n P _ 80 st2 ∅ = _
-        rw [ws_step_add (P := P) rfl (uq_reg_mem (-25) (by omega) (by omega))
-          (by omega) (by omega)]
-        change execStdWorkspaceFull Work n P _ 81 st3 ∅ = _
-        rw [ws_step_add (P := P) rfl (uq_reg_mem (-25) (by omega) (by omega))
-          (by omega) (by omega)]
-        change execStdWorkspaceFull Work n P _ 82 st4 ∅ = _
-        rw [ws_step_sub (P := P) rfl (uq_reg_mem (-23) (by omega) (by omega))
-          (by omega) (by omega)]
-        change execStdWorkspaceFull Work n P _ 83 st5 ∅ = _
-        rw [ws_step_store_work (P := P) rfl (by omega) (by omega) hst5_W]
-        change execStdWorkspaceFull Work n P _ 84 st6 ∅ = _
-        rw [ws_step_add (P := P) rfl (uq_reg_mem (-25) (by omega) (by omega))
-          (by omega) (by omega)]
-        change execStdWorkspaceFull Work n P _ 85 st7 ∅ = _
-        rw [ws_step_sub (P := P) rfl (uq_reg_mem (-23) (by omega) (by omega))
-          (by omega) (by omega)]
-        change execStdWorkspaceFull Work n P _ 86 st8 ∅ = _
-        rw [ws_step_store_work (P := P) rfl (by omega) (by omega) hst8_W])
-      m₅₉ ∅
-      ⟨qCtrl_upd (by omega) hQ59, rfl, rfl⟩
-  subst hw90
-  exact ⟨m₉₀, hQ90, hL2⟩
-
-private lemma uq_phase4_loop3 {κ n W : ℕ} (hn_pos : 0 < n)
-    (hAddrW : 2 * (3 * n ^ 2 + 2) ≤ 2 ^ W)
-    (hScratchW : 2 * (100 + 4 * n + 2) ≤ 2 ^ W)
-    (hNW : 2 * (n + 1) ≤ 2 ^ W)
-    (m₉₀ : Int → BitVec W) (hQ90 : QCtrl n m₉₀) :
-    ∃ (m₁₃₀ : Int → BitVec W) (w₁₃₀ : Finset Int),
-      execStdWorkspaceFull (uniformQuadWorkSet n) n (uqProg κ)
-        ((1 + n * ((1 + 35 * n) + 3)) + 1) 90 m₉₀ ∅ =
-      some (true, m₁₃₀, w₁₃₀) := by
-  let Work := uniformQuadWorkSet n
-  let P := uqProg κ
-  have hW_neg : ∀ x ∈ Work, x < 0 := fun x hx => by
-    have := (Finset.mem_Icc.mp hx).2; omega
-  let P₀_3 := uqLogPrefix ++ uqParamSetup κ ++ uqLoop1 ++ uqLoop2
-  let body3 := countedLoopStd (-18) (-2) (-3) (-7) 91 uqExtractBody
-  let Inv3 (i : ℕ) (m : Int → BitVec W) (w : Finset Int) : Prop :=
-    QCtrl n m ∧ m (-17) = BitVec.ofInt W (i : Int) ∧ w = outWrittenUpTo n (i * n)
-  obtain ⟨m₁₃₀, w₁₃₀, _, hL3⟩ :=
-    ws_run_counted_at Work P P₀_3 body3 [.accept] 90 127 130 (-17) (-2) (-3) (-7)
-      rfl rfl rfl rfl
-      (by decide) (by decide) (by decide) (by decide) (by decide)
-      (uq_reg_mem (-17) (by omega) (by omega)) (uq_reg_mem (-7) (by omega) (by omega))
-      (by omega) (by omega) (by omega) (by omega)
-      hn_pos hNW Inv3
-      (fun i m w hi ⟨hQm, hIm, hwm⟩ => by
-        subst hwm
-        let P₀_3j := P₀_3 ++ [StdInstr.sub (-17) (-2) (-2)]
-        let P₂_3j :=
-          [StdInstr.add (-17) (-17) (-2), StdInstr.sub (-7) (-17) (-3), StdInstr.bltz (-7) 91,
-           StdInstr.accept]
-        let Inv3j (j : ℕ) (mj : Int → BitVec W) (wj : Finset Int) : Prop :=
-          QCtrl n mj ∧ mj (-17) = BitVec.ofInt W (i : Int) ∧
-          mj (-18) = BitVec.ofInt W (j : Int) ∧ wj = outWrittenUpTo n (i * n + j)
-        obtain ⟨m_jend, w_jend, ⟨hQj, hIj, _, hwj⟩, hLj⟩ :=
-          ws_run_counted_at Work P P₀_3j uqExtractBody P₂_3j 91 124 127 (-18) (-2) (-3) (-7)
-            rfl rfl rfl rfl
-            (by decide) (by decide) (by decide) (by decide) (by decide)
-            (uq_reg_mem (-18) (by omega) (by omega)) (uq_reg_mem (-7) (by omega) (by omega))
-            (by omega) (by omega) (by omega) (by omega)
-            hn_pos hNW Inv3j
-            (fun j mj wj hj ⟨hQmj, hImj, hJmj, hwmj⟩ => by
-              subst hwmj
-              let e1 : Int → BitVec W := fun x => if x = -25 then BitVec.ofNat W 100 else mj x
-              let e2 : Int → BitVec W := fun x => if x = -25 then e1 (-25) + e1 (-17) else e1 x
-              let e3 : Int → BitVec W := fun x => if x = -23 then e2 (-1) - e2 (-25) else e2 x
-              let e4 : Int → BitVec W := fun x => if x = -20 then e3 (e3 (-23)).toInt else e3 x
-              let e5 : Int → BitVec W := fun x => if x = -25 then e4 (-25) + e4 (-3) else e4 x
-              let e6 : Int → BitVec W := fun x => if x = -23 then e5 (-1) - e5 (-25) else e5 x
-              let e7 : Int → BitVec W := fun x => if x = -21 then e6 (e6 (-23)).toInt else e6 x
-              let e8 : Int → BitVec W := fun x => if x = -25 then BitVec.ofNat W 100 else e7 x
-              let e9 : Int → BitVec W := fun x => if x = -25 then e8 (-25) + e8 (-3) else e8 x
-              let e10 : Int → BitVec W := fun x => if x = -25 then e9 (-25) + e9 (-3) else e9 x
-              let e11 : Int → BitVec W := fun x => if x = -25 then e10 (-25) + e10 (-18) else e10 x
-              let e12 : Int → BitVec W := fun x => if x = -23 then e11 (-1) - e11 (-25) else e11 x
-              let e13 : Int → BitVec W :=
-                fun x => if x = -22 then e12 (e12 (-23)).toInt else e12 x
-              have he2_25 : e2 (-25) = BitVec.ofInt W (((100 + i : ℕ) : Int)) := by
-                change BitVec.ofInt W 100 + mj (-17) = _
-                rw [hImj, ← BitVec.ofInt_add]; congr 1
-              have he3_le : (e3 (-23)).toInt ≤ ((2 * (n * n) : ℕ) : Int) := by
-                have h1 : e2 (-1) = BitVec.ofInt W 0 := hQmj.1
-                have hto : (e3 (-23)).toInt = -(((100 + i : ℕ) : Int)) := by
-                  change (e2 (-1) - e2 (-25)).toInt = _
-                  rw [h1, he2_25, ← bitvec_ofInt_sub, zero_sub]
-                  apply toInt_ofInt_of_two_mul_le
-                  rw [Int.natAbs_neg, Int.natAbs_natCast]; omega
-                rw [hto]; omega
-              have he6_le : (e6 (-23)).toInt ≤ ((2 * (n * n) : ℕ) : Int) := by
-                have h5_25 : e5 (-25) = BitVec.ofInt W (((100 + i + n : ℕ) : Int)) := by
-                  change e2 (-25) + mj (-3) = _
-                  rw [he2_25, hQmj.2.2.1, ← BitVec.ofInt_add]; congr 1
-                have h5_1 : e5 (-1) = BitVec.ofInt W 0 := hQmj.1
-                have hto : (e6 (-23)).toInt = -(((100 + i + n : ℕ) : Int)) := by
-                  change (e5 (-1) - e5 (-25)).toInt = _
-                  rw [h5_1, h5_25, ← bitvec_ofInt_sub, zero_sub]
-                  apply toInt_ofInt_of_two_mul_le
-                  rw [Int.natAbs_neg, Int.natAbs_natCast]; omega
-                rw [hto]; omega
-              have he12_le : (e12 (-23)).toInt ≤ ((2 * (n * n) : ℕ) : Int) := by
-                have h11_25 : e11 (-25) = BitVec.ofInt W (((100 + 2 * n + j : ℕ) : Int)) := by
-                  change ((BitVec.ofInt W 100 + mj (-3)) + mj (-3)) + mj (-18) = _
-                  rw [hQmj.2.2.1, hJmj, ← BitVec.ofInt_add, ← BitVec.ofInt_add, ← BitVec.ofInt_add]
-                  congr 1; push_cast; ring
-                have h11_1 : e11 (-1) = BitVec.ofInt W 0 := hQmj.1
-                have hto : (e12 (-23)).toInt = -(((100 + 2 * n + j : ℕ) : Int)) := by
-                  change (e11 (-1) - e11 (-25)).toInt = _
-                  rw [h11_1, h11_25, ← bitvec_ofInt_sub, zero_sub]
-                  apply toInt_ofInt_of_two_mul_le
-                  rw [Int.natAbs_neg, Int.natAbs_natCast]; omega
-                rw [hto]; omega
-              have hQe13 : QCtrl n e13 :=
-                qCtrl_upd (by omega) (qCtrl_upd (by omega) (qCtrl_upd (by omega)
-                  (qCtrl_upd (by omega) (qCtrl_upd (by omega) (qCtrl_upd (by omega)
-                    (qCtrl_upd (by omega) (qCtrl_upd (by omega) (qCtrl_upd (by omega)
-                      (qCtrl_upd (by omega) (qCtrl_upd (by omega)
-                        (qCtrl_upd (by omega) (qCtrl_upd (by omega) hQmj))))))))))))
-              have hIe13 : e13 (-17) = BitVec.ofInt W (i : Int) := hImj
-              have hJe13 : e13 (-18) = BitVec.ofInt W (j : Int) := hJmj
-              let pre_e1 := P₀_3j ++ [StdInstr.sub (-18) (-2) (-2),
-                .const (-25) 100, .add (-25) (-25) (-17), .sub (-23) (-1) (-25), .load (-20) (-23),
-                .add (-25) (-25) (-3), .sub (-23) (-1) (-25), .load (-21) (-23),
-                .const (-25) 100, .add (-25) (-25) (-3), .add (-25) (-25) (-3),
-                .add (-25) (-25) (-18), .sub (-23) (-1) (-25), .load (-22) (-23)]
-              let tail_e1 :=
-                [.const (-25) 100, .add (-25) (-25) (-3), .add (-25) (-25) (-3),
-                 .add (-25) (-25) (-3), .add (-25) (-25) (-18), .sub (-23) (-1) (-25),
-                 .load (-21) (-23)] ++
-                uqExtractMidArith2 ++
-                [.mul (-23) (-17) (-3), .add (-23) (-23) (-18), .add (-23) (-6) (-23),
-                 .store (-23) (-24)] ++
-                [StdInstr.add (-18) (-18) (-2), StdInstr.sub (-7) (-18) (-3),
-                 StdInstr.bltz (-7) 92] ++ P₂_3j
-              obtain ⟨e18, hrun_e1, hex_e1⟩ :=
-                ws_run_static_at Work n P pre_e1 uqExtractMidArith1 tail_e1 105 110 5
-                  rfl rfl rfl rfl (uq_static_ext1 n) e13
-              have hQe18 : QCtrl n e18 := qCtrl_run rfl rfl rfl rfl rfl rfl hrun_e1 hQe13
-              have hIe18 : e18 (-17) = BitVec.ofInt W (i : Int) :=
-                (runStraightLine_preserves_of_all (-17) uqExtractMidArith1 e13 e18 rfl
-                  hrun_e1).trans hIe13
-              have hJe18 : e18 (-18) = BitVec.ofInt W (j : Int) :=
-                (runStraightLine_preserves_of_all (-18) uqExtractMidArith1 e13 e18 rfl
-                  hrun_e1).trans hJe13
-              let e19 : Int → BitVec W := fun x => if x = -25 then BitVec.ofNat W 100 else e18 x
-              let e20 : Int → BitVec W := fun x => if x = -25 then e19 (-25) + e19 (-3) else e19 x
-              let e21 : Int → BitVec W := fun x => if x = -25 then e20 (-25) + e20 (-3) else e20 x
-              let e22 : Int → BitVec W := fun x => if x = -25 then e21 (-25) + e21 (-3) else e21 x
-              let e23 : Int → BitVec W := fun x => if x = -25 then e22 (-25) + e22 (-18) else e22 x
-              let e24 : Int → BitVec W := fun x => if x = -23 then e23 (-1) - e23 (-25) else e23 x
-              let e25 : Int → BitVec W :=
-                fun x => if x = -21 then e24 (e24 (-23)).toInt else e24 x
-              have he24_le : (e24 (-23)).toInt ≤ ((2 * (n * n) : ℕ) : Int) := by
-                have h23_25 : e23 (-25) = BitVec.ofInt W (((100 + 3 * n + j : ℕ) : Int)) := by
-                  change (((BitVec.ofInt W 100 + e18 (-3)) + e18 (-3)) + e18 (-3)) + e18 (-18) = _
-                  rw [hQe18.2.2.1, hJe18, ← BitVec.ofInt_add, ← BitVec.ofInt_add,
-                    ← BitVec.ofInt_add, ← BitVec.ofInt_add]
-                  congr 1; push_cast; ring
-                have h23_1 : e23 (-1) = BitVec.ofInt W 0 := hQe18.1
-                have hto : (e24 (-23)).toInt = -(((100 + 3 * n + j : ℕ) : Int)) := by
-                  change (e23 (-1) - e23 (-25)).toInt = _
-                  rw [h23_1, h23_25, ← bitvec_ofInt_sub, zero_sub]
-                  apply toInt_ofInt_of_two_mul_le
-                  rw [Int.natAbs_neg, Int.natAbs_natCast]; omega
-                rw [hto]; omega
-              have hQe25 : QCtrl n e25 :=
-                qCtrl_upd (by omega) (qCtrl_upd (by omega) (qCtrl_upd (by omega)
-                  (qCtrl_upd (by omega) (qCtrl_upd (by omega) (qCtrl_upd (by omega)
-                    (qCtrl_upd (by omega) hQe18))))))
-              have hIe25 : e25 (-17) = BitVec.ofInt W (i : Int) := hIe18
-              have hJe25 : e25 (-18) = BitVec.ofInt W (j : Int) := hJe18
-              let pre_e2 := pre_e1 ++ uqExtractMidArith1 ++
-                [.const (-25) 100, .add (-25) (-25) (-3), .add (-25) (-25) (-3),
-                 .add (-25) (-25) (-3), .add (-25) (-25) (-18), .sub (-23) (-1) (-25),
-                 .load (-21) (-23)]
-              let tail_e2 :=
-                [.mul (-23) (-17) (-3), .add (-23) (-23) (-18), .add (-23) (-6) (-23),
-                 .store (-23) (-24)] ++
-                [StdInstr.add (-18) (-18) (-2), StdInstr.sub (-7) (-18) (-3),
-                 StdInstr.bltz (-7) 92] ++ P₂_3j
-              obtain ⟨e28, hrun_e2, hex_e2⟩ :=
-                ws_run_static_at Work n P pre_e2 uqExtractMidArith2 tail_e2 117 120 3
-                  rfl rfl rfl rfl (uq_static_ext2 n) e25
-              have hQe28 : QCtrl n e28 := qCtrl_run rfl rfl rfl rfl rfl rfl hrun_e2 hQe25
-              have hIe28 : e28 (-17) = BitVec.ofInt W (i : Int) :=
-                (runStraightLine_preserves_of_all (-17) uqExtractMidArith2 e25 e28 rfl
-                  hrun_e2).trans hIe25
-              have hJe28 : e28 (-18) = BitVec.ofInt W (j : Int) :=
-                (runStraightLine_preserves_of_all (-18) uqExtractMidArith2 e25 e28 rfl
-                  hrun_e2).trans hJe25
-              let e29 : Int → BitVec W := fun x => if x = -23 then e28 (-17) * e28 (-3) else e28 x
-              let e30 : Int → BitVec W := fun x => if x = -23 then e29 (-23) + e29 (-18) else e29 x
-              let e31 : Int → BitVec W := fun x => if x = -23 then e30 (-6) + e30 (-23) else e30 x
-              let dst : Int := ((1 + 2 * (n * n) + (i * n + j) : ℕ) : Int)
-              let e32 : Int → BitVec W := fun x => if x = dst then e31 (-24) else e31 x
-              have hij_lt : i * n + j < n * n := by nlinarith
-              have he31_addr : (e31 (-23)).toInt = dst := by
-                have hval : e31 (-23) = BitVec.ofInt W dst := by
-                  change e28 (-6) + (e28 (-17) * e28 (-3) + e28 (-18)) = BitVec.ofInt W dst
-                  rw [hQe28.2.2.2.2.2, hIe28, hQe28.2.2.1, hJe28, ← BitVec.ofInt_mul,
-                    ← BitVec.ofInt_add, ← BitVec.ofInt_add]
-                  congr 1
-                rw [hval]
-                apply toInt_ofInt_of_two_mul_le
-                rw [show dst = ((1 + 2 * (n * n) + (i * n + j) : ℕ) : Int) from rfl, Int.natAbs_natCast]; nlinarith
-              have hQe32 : QCtrl n e32 :=
-                qCtrl_upd_scratch (Or.inr (by dsimp [dst]; omega))
-                  (qCtrl_upd (by omega) (qCtrl_upd (by omega) (qCtrl_upd (by omega) hQe28)))
-              have hIe32 : e32 (-17) = BitVec.ofInt W (i : Int) := by
-                have hne : ¬ ((-17 : Int) = dst) := by dsimp [dst]; omega
-                change (if (-17 : Int) = dst then e31 (-24) else e31 (-17)) = _
-                simp only [eq_false hne, ↓reduceIte]
-                exact hIe28
-              have hJe32 : e32 (-18) = BitVec.ofInt W (j : Int) := by
-                have hne : ¬ ((-18 : Int) = dst) := by dsimp [dst]; omega
-                change (if (-18 : Int) = dst then e31 (-24) else e31 (-18)) = _
-                simp only [eq_false hne, ↓reduceIte]
-                exact hJe28
-              refine ⟨e32, outWrittenUpTo n (i * n + (j + 1)), fun t_rem => ?_,
-                hJe32, hQe32.2.1, hQe32.2.2.1,
-                ⟨qCtrl_upd2 (by omega) (by omega) hQe32, hIe32, by simp, rfl⟩⟩
-              have ht32 : 32 + t_rem =
-                  (5 + ((3 + (t_rem + 1 + 1 + 1 + 1)) + 1 + 1 + 1 + 1 + 1 + 1 + 1)) +
-                    1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 := by omega
-              rw [ht32]
-              rw [ws_step_const (P := P) rfl (uq_reg_mem (-25) (by omega) (by omega))]
-              change execStdWorkspaceFull Work n P _ 93 e1 _ = _
-              rw [ws_step_add (P := P) rfl (uq_reg_mem (-25) (by omega) (by omega))
-                (by omega) (by omega)]
-              change execStdWorkspaceFull Work n P _ 94 e2 _ = _
-              rw [ws_step_sub (P := P) rfl (uq_reg_mem (-23) (by omega) (by omega))
-                (by omega) (by omega)]
-              change execStdWorkspaceFull Work n P _ 95 e3 _ = _
-              rw [ws_step_load (P := P) rfl (uq_reg_mem (-20) (by omega) (by omega))
-                (by omega) he3_le]
-              change execStdWorkspaceFull Work n P _ 96 e4 _ = _
-              rw [ws_step_add (P := P) rfl (uq_reg_mem (-25) (by omega) (by omega))
-                (by omega) (by omega)]
-              change execStdWorkspaceFull Work n P _ 97 e5 _ = _
-              rw [ws_step_sub (P := P) rfl (uq_reg_mem (-23) (by omega) (by omega))
-                (by omega) (by omega)]
-              change execStdWorkspaceFull Work n P _ 98 e6 _ = _
-              rw [ws_step_load (P := P) rfl (uq_reg_mem (-21) (by omega) (by omega))
-                (by omega) he6_le]
-              change execStdWorkspaceFull Work n P _ 99 e7 _ = _
-              rw [ws_step_const (P := P) rfl (uq_reg_mem (-25) (by omega) (by omega))]
-              change execStdWorkspaceFull Work n P _ 100 e8 _ = _
-              rw [ws_step_add (P := P) rfl (uq_reg_mem (-25) (by omega) (by omega))
-                (by omega) (by omega)]
-              change execStdWorkspaceFull Work n P _ 101 e9 _ = _
-              rw [ws_step_add (P := P) rfl (uq_reg_mem (-25) (by omega) (by omega))
-                (by omega) (by omega)]
-              change execStdWorkspaceFull Work n P _ 102 e10 _ = _
-              rw [ws_step_add (P := P) rfl (uq_reg_mem (-25) (by omega) (by omega))
-                (by omega) (by omega)]
-              change execStdWorkspaceFull Work n P _ 103 e11 _ = _
-              rw [ws_step_sub (P := P) rfl (uq_reg_mem (-23) (by omega) (by omega))
-                (by omega) (by omega)]
-              change execStdWorkspaceFull Work n P _ 104 e12 _ = _
-              rw [ws_step_load (P := P) rfl (uq_reg_mem (-22) (by omega) (by omega))
-                (by omega) he12_le]
-              change execStdWorkspaceFull Work n P (5 + _) 105 e13 _ = _
-              rw [hex_e1 ((3 + (t_rem + 1 + 1 + 1 + 1)) + 1 + 1 + 1 + 1 + 1 + 1 + 1)
-                (outWrittenUpTo n (i * n + j))]
-              rw [ws_step_const (P := P) rfl (uq_reg_mem (-25) (by omega) (by omega))]
-              change execStdWorkspaceFull Work n P _ 111 e19 _ = _
-              rw [ws_step_add (P := P) rfl (uq_reg_mem (-25) (by omega) (by omega))
-                (by omega) (by omega)]
-              change execStdWorkspaceFull Work n P _ 112 e20 _ = _
-              rw [ws_step_add (P := P) rfl (uq_reg_mem (-25) (by omega) (by omega))
-                (by omega) (by omega)]
-              change execStdWorkspaceFull Work n P _ 113 e21 _ = _
-              rw [ws_step_add (P := P) rfl (uq_reg_mem (-25) (by omega) (by omega))
-                (by omega) (by omega)]
-              change execStdWorkspaceFull Work n P _ 114 e22 _ = _
-              rw [ws_step_add (P := P) rfl (uq_reg_mem (-25) (by omega) (by omega))
-                (by omega) (by omega)]
-              change execStdWorkspaceFull Work n P _ 115 e23 _ = _
-              rw [ws_step_sub (P := P) rfl (uq_reg_mem (-23) (by omega) (by omega))
-                (by omega) (by omega)]
-              change execStdWorkspaceFull Work n P _ 116 e24 _ = _
-              rw [ws_step_load (P := P) rfl (uq_reg_mem (-21) (by omega) (by omega))
-                (by omega) he24_le]
-              change execStdWorkspaceFull Work n P (3 + _) 117 e25 _ = _
-              rw [hex_e2 (t_rem + 1 + 1 + 1 + 1) (outWrittenUpTo n (i * n + j))]
-              rw [ws_step_mul (P := P) rfl (uq_reg_mem (-23) (by omega) (by omega))
-                (by omega) (by omega)]
-              change execStdWorkspaceFull Work n P _ 121 e29 _ = _
-              rw [ws_step_add (P := P) rfl (uq_reg_mem (-23) (by omega) (by omega))
-                (by omega) (by omega)]
-              change execStdWorkspaceFull Work n P _ 122 e30 _ = _
-              rw [ws_step_add (P := P) rfl (uq_reg_mem (-23) (by omega) (by omega))
-                (by omega) (by omega)]
-              change execStdWorkspaceFull Work n P _ 123 e31 _ = _
-              rcases ws_tr_step_store_out (Work := Work) (n := n) (P := P)
-                (t := t_rem) (pc := 123) (idx := i * n + j) (m := e31) hW_neg
-                rfl (by omega) (by omega) hij_lt he31_addr with ⟨hw_st, _⟩
-              have hidx_assoc : i * n + j + 1 = i * n + (j + 1) := by omega
-              rw [hidx_assoc] at hw_st
-              exact hw_st)
-            m (outWrittenUpTo n (i * n))
-            ⟨qCtrl_upd (by omega) hQm, hIm, rfl, by simp⟩
-        have hmul_succ : i * n + n = (i + 1) * n := by ring
-        rw [hmul_succ] at hwj
-        subst hwj
-        exact ⟨m_jend, outWrittenUpTo n ((i + 1) * n), hLj, hIj, hQj.2.1, hQj.2.2.1,
-          ⟨qCtrl_upd2 (by omega) (by omega) hQj, by simp, rfl⟩⟩)
-      m₉₀ ∅
-      ⟨qCtrl_upd (by omega) hQ90, rfl, by simp [outWrittenUpTo_zero]⟩
-  refine ⟨m₁₃₀, w₁₃₀, ?_⟩
-  have hmul35 : 35 * n = n * (32 + 3) := by ring
-  change execStdWorkspaceFull Work n P ((1 + n * ((1 + 35 * n) + 3)) + 1) 90 m₉₀ ∅ = _
-  rw [hmul35, hL3 1]
-  have hg130 : P.getD 130 .reject = .accept := rfl
-  rw [execStdWorkspaceFull, hg130]
-
-private theorem uniformQuadratic_execStdWorkspaceFull_some {κ n W : ℕ}
-    (hW : (4 * κ + 12) * n * (Nat.log2 n + 1) ≤ W)
-    (A B : Fin n → Fin n → Int) :
-    ∃ (v : Bool) (m_w : Int → BitVec W) (written_f : Finset Int),
-      execStdWorkspaceFull (uniformQuadWorkSet n) n (uniformQuadraticMatMulProg κ)
-        (uniformQuadraticTime n) 0
-        (loadWords W ((n : Int) :: IntMatMulProblem.input (A, B))) ∅ =
-      some (v, m_w, written_f) := by
-  let Work := uniformQuadWorkSet n
-  let P := uqProg κ
-  rw [uniformQuadraticMatMulProg_eq_uq κ]
-  let m₀ := loadWords W ((n : Int) :: IntMatMulProblem.input (A, B))
-  have hm₀_0 : m₀ 0 = BitVec.ofInt W (n : Int) := by simp [m₀, loadWords]
-  rcases Nat.eq_zero_or_pos n with rfl | hn_pos
-  · let s1 : Int → BitVec W := fun x => if x = -1 then BitVec.ofNat W 0 else m₀ x
-    let s2 : Int → BitVec W := fun x => if x = -2 then BitVec.ofNat W 1 else s1 x
-    let s3 : Int → BitVec W := fun x => if x = -3 then s2 (s2 (-1)).toInt else s2 x
-    let s4 : Int → BitVec W := fun x => if x = -7 then s3 (-1) - s3 (-3) else s3 x
-    have hs2_z : (s2 (-1)).toInt = 0 := BitVec.toInt_zero
-    have hs4_not_neg : ¬ ((s4 (-7)).toInt < 0) := by
-      have hs3_1 : s3 (-1) = 0#W := rfl
-      have hs3_3 : s3 (-3) = 0#W := by
-        dsimp [s3]; rw [hs2_z]; exact hm₀_0
-      change ¬ (((s3 (-1) - s3 (-3)).toInt) < 0)
-      rw [hs3_1, hs3_3, BitVec.sub_self, BitVec.toInt_zero]; omega
-    have hg5 : P.getD 5 .reject = .accept := rfl
-    have hws6 : execStdWorkspaceFull Work 0 P 6 0 m₀ ∅ = some (true, s4, ∅) := by
-      rw [ws_step_const (P := P) rfl (uq_reg_mem (-1) (by omega) (by omega))]
-      change execStdWorkspaceFull Work 0 P 5 1 s1 ∅ = _
-      rw [ws_step_const (P := P) rfl (uq_reg_mem (-2) (by omega) (by omega))]
-      change execStdWorkspaceFull Work 0 P 4 2 s2 ∅ = _
-      rw [ws_step_load (P := P) rfl (uq_reg_mem (-3) (by omega) (by omega)) (by omega)
-        (by rw [hs2_z]; simp)]
-      change execStdWorkspaceFull Work 0 P 3 3 s3 ∅ = _
-      rw [ws_step_sub (P := P) rfl (uq_reg_mem (-7) (by omega) (by omega)) (by omega) (by omega)]
-      change execStdWorkspaceFull Work 0 P 2 4 s4 ∅ = _
-      rw [ws_step_bltz (P := P) (l := 6) rfl (by omega)]
-      simp only [eq_false hs4_not_neg, ↓reduceIte]
-      rw [execStdWorkspaceFull, hg5]
-    exact ⟨true, s4, ∅, execStdWorkspaceFull_mono Work 0 P
-      (by unfold uniformQuadraticTime; omega) 0 m₀ ∅ hws6⟩
-  · have hL_pos : 1 ≤ Nat.log2 n + 1 := Nat.succ_pos _
-    have hn_lt_2L : n < 2 ^ (Nat.log2 n + 1) := Nat.lt_log2_self
-    have h12L_W : 12 * (Nat.log2 n + 1) ≤ W := by
-      have : 12 * 1 * (Nat.log2 n + 1) ≤ (4 * κ + 12) * n * (Nat.log2 n + 1) :=
-        Nat.mul_le_mul_right _ (Nat.mul_le_mul (by omega) hn_pos)
-      omega
-    have h1024_pow : 1024 * (2 ^ (Nat.log2 n + 1)) ^ 2 ≤ 2 ^ W := by
-      have h2L : 2 ≤ 2 ^ (Nat.log2 n + 1) := calc
-        2 = 2 ^ 1 := rfl
-        _ ≤ 2 ^ (Nat.log2 n + 1) := Nat.pow_le_pow_right (by omega) hL_pos
-      have h10 : 1024 ≤ (2 ^ (Nat.log2 n + 1)) ^ 10 := by
-        calc 1024 = 2 ^ 10 := by decide
-          _ ≤ (2 ^ (Nat.log2 n + 1)) ^ 10 := Nat.pow_le_pow_left h2L 10
-      have h12 : (2 ^ (Nat.log2 n + 1)) ^ 12 ≤ 2 ^ W := by
-        rw [← pow_mul, mul_comm (Nat.log2 n + 1) 12]
-        exact Nat.pow_le_pow_right (by omega) h12L_W
-      calc 1024 * (2 ^ (Nat.log2 n + 1)) ^ 2
-          ≤ (2 ^ (Nat.log2 n + 1)) ^ 10 * (2 ^ (Nat.log2 n + 1)) ^ 2 :=
-            Nat.mul_le_mul_right _ h10
-        _ = (2 ^ (Nat.log2 n + 1)) ^ 12 := by ring
-        _ ≤ 2 ^ W := h12
-    have h4L_W : 2 * (4 * 2 ^ (Nat.log2 n + 1) + 2) ≤ 2 ^ W := by
-      have : 2 ≤ 2 ^ (Nat.log2 n + 1) := calc
-        2 = 2 ^ 1 := rfl
-        _ ≤ 2 ^ (Nat.log2 n + 1) := Nat.pow_le_pow_right (by omega) hL_pos
-      nlinarith
-    have hAddrW : 2 * (3 * n ^ 2 + 2) ≤ 2 ^ W := by nlinarith
-    have hScratchW : 2 * (100 + 4 * n + 2) ≤ 2 ^ W := by nlinarith
-    have hNW : 2 * (n + 1) ≤ 2 ^ W := by nlinarith
-    obtain ⟨m₁₉, hQ19, hstep_log⟩ := uq_phase0_log (κ := κ) hn_pos h4L_W hNW m₀ hm₀_0
-    have hStatic_setup : ∀ ins ∈ uqParamSetup κ, isStaticWorkRegInstr Work ins := by
-      intro ins hins
-      simp only [uqParamSetup, List.mem_cons, List.not_mem_nil, or_false] at hins
-      rcases hins with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-      all_goals
-        dsimp [isStaticWorkRegInstr]
-        try exact uq_reg_mem _ (by omega) (by omega)
-        try exact ⟨uq_reg_mem _ (by omega) (by omega), by omega, by omega⟩
-    obtain ⟨m₃₂, hrun32, hstep_setup⟩ :=
-      ws_run_static_at Work n P uqLogPrefix (uqParamSetup κ)
-        (uqLoop1 ++ uqLoop2 ++ uqLoop3 ++ [.accept]) 19 32 13 rfl rfl rfl rfl hStatic_setup m₁₉
-    have hQ32 : QCtrl n m₃₂ := qCtrl_run rfl rfl rfl rfl rfl rfl hrun32 hQ19
-    obtain ⟨m₅₉, hQ59, hstep_loop1⟩ :=
-      uq_phase2_loop1 (κ := κ) hn_pos hAddrW hScratchW hNW m₃₂ hQ32
-    obtain ⟨m₉₀, hQ90, hstep_loop2⟩ :=
-      uq_phase3_loop2 (κ := κ) hn_pos hAddrW hScratchW hNW m₅₉ hQ59
-    obtain ⟨m₁₃₀, w₁₃₀, hstep_loop3⟩ :=
-      uq_phase4_loop3 (κ := κ) hn_pos hAddrW hScratchW hNW m₉₀ hQ90
-    let t_exact :=
-      (15 + 5 * Nat.log2 n) +
-        (13 + ((1 + n * ((11 + 12 * n) + 3)) +
-          ((1 + n * ((13 + 14 * n) + 3)) + ((1 + n * ((1 + 35 * n) + 3)) + 1))))
-    have hws_exact : execStdWorkspaceFull Work n P t_exact 0 m₀ ∅ =
-        some (true, m₁₃₀, w₁₃₀) := by
-      dsimp [t_exact]
-      rw [hstep_log, hstep_setup _ ∅, hstep_loop1, hstep_loop2, hstep_loop3]
-    have ht_le : t_exact ≤ uniformQuadraticTime n := by
-      have hlog_le : Nat.log2 n ≤ n := Nat.log2_le_self n
-      dsimp [t_exact, uniformQuadraticTime]
-      nlinarith
-    exact ⟨true, m₁₃₀, w₁₃₀, execStdWorkspaceFull_mono Work n P ht_le 0 m₀ ∅ hws_exact⟩
-
-/-- **Fixed-Program `O(n)`-Workspace Tightness for `uniformQuadraticMatMulProg κ`**:
-For every polynomial input bound `κ : ℕ`, every dimension `n : ℕ`, every linear word length
-`W ≥ (4 * κ + 12) * n * (Nat.log2 n + 1)`, and all signed `[-n^κ, n^κ]`-bounded `n × n` integer
-matrices `A, B`, the single fixed `131`-instruction uniform program `uniformQuadraticMatMulProg κ`
-(independent of `n` and `W`) satisfies `IntMatMulSolvedByStdWorkspace (uniformQuadWorkSet n)` using
-only `(uniformQuadWorkSet n).card = 4 * n + 100` (`O(n)`) workspace words in
-`uniformQuadraticTime n = 100 * n ^ 2 + 100` (`O(n²)`) steps. -/
-theorem uniformQuadraticMatMulProg_solvesStdWorkspace {κ n W : ℕ}
-    (hW : (4 * κ + 12) * n * (Nat.log2 n + 1) ≤ W)
-    (A B : Fin n → Fin n → Int)
-    (hA : ∀ i k, (A i k).natAbs ≤ n ^ κ)
-    (hB : ∀ k j, (B k j).natAbs ≤ n ^ κ) :
-    IntMatMulSolvedByStdWorkspace (uniformQuadWorkSet n) A B
-      (uniformQuadraticMatMulProg κ) W (uniformQuadraticTime n) :=
-  upgrade_solvedByStd_via_workspace_some (uniformQuadWorkSet_disjoint n)
-    (uniformQuadraticMatMulProg_solves_signed hW A B hA hB)
-    (uniformQuadratic_execStdWorkspaceFull_some hW A B)
 
 end TruthMines.BitLevelMatrixMultiplication
