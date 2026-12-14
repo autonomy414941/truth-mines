@@ -1,0 +1,117 @@
+schema_version = 1
+family = "rado-three-variable-lower"
+description = "Soundly machine-verified four-colour avoidance certificates for 3,153 non-regular three-variable linear equations with coefficients up to 20, and an explicit 4-colouring of {1..2661} avoiding monochromatic solutions to 3x + 6y = 11z."
+
+[[claims]]
+id = "four-colour-avoidance-le-20"
+summary = "Exhaustive p-adic (3,063) and logarithmic (90) four-colouring certificates settling 3,153 of 3,181 non-regular primitive equations ax + by = cz with coefficients <= 20."
+tier = "standard"
+lean_reduction = ["TruthMines.RadoBoundedness.FourColours.Main"]
+
+[[claims.inputs]]
+path = "certificates.jsonl"
+sha256 = "f0109767d8f3fb9773af499e9ba531a0656259913e0f07a1fbdfb362ea059ad7"
+
+[[claims.checks]]
+name = "verify-padic"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "verify_padic.py", "certificates.jsonl", "32", "0", "1"]
+timeout_seconds = 120
+expect_stdout_contains = ["3153 certificates (3063 p-adic, 90 logarithmic), failures 0"]
+
+[[claims.checks]]
+name = "verify-log"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "verify_log.py", "certificates.jsonl"]
+timeout_seconds = 120
+expect_stdout_contains = ["90 logarithmic certificates, failures 0"]
+
+[[claims.checks]]
+name = "verify-combined-and-coverage"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "check.py", "400"]
+timeout_seconds = 120
+expect_stdout_contains = ["3181 equations, 3063 p-adic and 90 logarithmic certificates, 28 open, 0 failures"]
+
+[[claims.checks]]
+name = "reject-tampered-padic-colouring"
+kind = "negative"
+argv = [
+  "{python}",
+  "-E",
+  "-B",
+  "-O",
+  "-c",
+  """import json, subprocess, sys
+from pathlib import Path
+rec = next(d for d in map(json.loads, Path("certificates.jsonl").read_text(encoding="utf-8").splitlines()) if d.get("systems") and d["systems"][0][0] == "p")
+rec["col"] = [0] * len(rec["col"])
+bad = Path("{tmp_dir}/bad-padic.jsonl")
+bad.write_text(json.dumps(rec) + "\\n", encoding="utf-8")
+raise SystemExit(subprocess.call([sys.executable, "-E", "-B", "-O", "verify_padic.py", str(bad), "32", "0", "1"]))
+""",
+]
+timeout_seconds = 60
+expect_exit = 1
+expect_stdout_contains = ["PADIC FAIL"]
+
+[[claims.checks]]
+name = "reject-tampered-log-colouring"
+kind = "negative"
+argv = [
+  "{python}",
+  "-E",
+  "-B",
+  "-O",
+  "-c",
+  """import json, subprocess, sys
+from pathlib import Path
+rec = next(d for d in map(json.loads, Path("certificates.jsonl").read_text(encoding="utf-8").splitlines()) if d.get("systems") and d["systems"][0][0] == "r")
+rec["col"] = [0] * len(rec["col"])
+bad = Path("{tmp_dir}/bad-log.jsonl")
+bad.write_text(json.dumps(rec) + "\\n", encoding="utf-8")
+raise SystemExit(subprocess.call([sys.executable, "-E", "-B", "-O", "verify_log.py", str(bad)]))
+""",
+]
+timeout_seconds = 60
+expect_exit = 1
+expect_stdout_contains = ["LOG FAIL"]
+
+[[claims]]
+id = "eq-3-6-11-lower-bound-2662"
+summary = "Explicit 4-colouring of {1..2661} with zero monochromatic solutions among all 643,721 solutions of 3x + 6y = 11z, proving R_4(3x + 6y = 11z) >= 2662."
+tier = "standard"
+
+[[claims.inputs]]
+path = "cnc/3-6-11-2662/colouring_2661.txt"
+sha256 = "0c1124863c1262cf762628d3f420602377b5090378e3a427c4a2ff07240e7fdc"
+
+[[claims.checks]]
+name = "verify-colouring-2661"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "cnc/check_colouring.py"]
+timeout_seconds = 60
+expect_stdout_contains = ["numbers 2661 colours 4 solutions 643721 monochromatic 0"]
+
+[[claims.checks]]
+name = "reject-monochromatic-colouring"
+kind = "negative"
+argv = [
+  "{python}",
+  "-E",
+  "-B",
+  "-O",
+  "-c",
+  """from pathlib import Path
+import subprocess, sys
+raw = Path("cnc/3-6-11-2662/colouring_2661.txt").read_text(encoding="utf-8").strip()
+if raw[0] != "3" or raw[2] != "3" or raw[4] != "1":
+    raise RuntimeError("unexpected colouring prefix")
+bad = Path("{tmp_dir}/bad-colouring.txt")
+bad.write_text(raw[:4] + "3" + raw[5:], encoding="utf-8")
+raise SystemExit(subprocess.call([sys.executable, "-E", "-B", "-O", "cnc/check_colouring.py", "3", "6", "11", str(bad)]))
+""",
+]
+timeout_seconds = 60
+expect_exit = 1
+expect_stdout_contains = ["numbers 2661 colours 4 solutions 643721 monochromatic 143"]

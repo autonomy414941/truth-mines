@@ -1,0 +1,67 @@
+schema_version = 1
+family = "lieb-permanental-dominance"
+description = "Exact rational conical certificates establishing Lieb's permanental dominance conjecture for all partitions of order 16 and 17 residual partitions of order 18."
+
+[[claims]]
+id = "order-16"
+summary = "Verifies exact rational conical identities closing all 4 residual partitions of S_16 (completing Lieb's permanental dominance conjecture at order 16)."
+tier = "standard"
+
+[[claims.inputs]]
+path = "certificate.json"
+sha256 = "8f36a94f50ba9a1fd2740714b6fb0d786610be8e66a9fb14b6163cf586cb62f7"
+
+[[claims.checks]]
+name = "verify-order-16"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "verify.py", "--order", "16"]
+timeout_seconds = 120
+expect_stdout_contains = ["Verified 4 coefficient identities at order 16", "Rejected 6 negative controls at order 16"]
+
+[[claims.checks]]
+name = "reject-tampered-order-16-weight"
+kind = "negative"
+argv = [
+  "{python}",
+  "-E",
+  "-B",
+  "-O",
+  "-c",
+  "from fractions import Fraction; import json, pathlib, subprocess, sys; dst = pathlib.Path(sys.argv[1]); d = json.loads(pathlib.Path('certificate.json').read_text()); d[0]['terms'][0][1] = str(Fraction(d[0]['terms'][0][1]) + 1); dst.write_text(json.dumps(d)); raise SystemExit(subprocess.run([sys.executable, '-E', '-B', '-O', 'verify.py', '--order', '16', str(dst)]).returncode)",
+  "{tmp_dir}/bad-order-16.json",
+]
+timeout_seconds = 120
+expect_exit = 1
+expect_stderr_contains = ["coefficient identity failed"]
+
+[[claims]]
+id = "order-18"
+summary = "Verifies exact rational conical identities for 17 of the 18 residual partitions of S_18 (proving 384 of 385 partitions at order 18, leaving only (3,3,3,3,3,3) open)."
+tier = "standard"
+
+[[claims.inputs]]
+path = "order-eighteen.json"
+sha256 = "83d010f1ede7480e25c265b331660ed4bd7bd084008fef1df1d680c00be89a4f"
+
+[[claims.checks]]
+name = "verify-order-18"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "verify.py", "--order", "18"]
+timeout_seconds = 300
+expect_stdout_contains = ["Verified 17 coefficient identities at order 18", "Rejected 6 negative controls at order 18"]
+
+[[claims.checks]]
+name = "reject-tampered-order-18-weight"
+kind = "negative"
+argv = [
+  "{python}",
+  "-E",
+  "-B",
+  "-O",
+  "-c",
+  "from fractions import Fraction; import json, pathlib, subprocess, sys; dst = pathlib.Path(sys.argv[1]); d = json.loads(pathlib.Path('order-eighteen.json').read_text()); d[0]['terms'][0][1] = str(Fraction(d[0]['terms'][0][1]) + 1); dst.write_text(json.dumps(d)); raise SystemExit(subprocess.run([sys.executable, '-E', '-B', '-O', 'verify.py', '--order', '18', str(dst)]).returncode)",
+  "{tmp_dir}/bad-order-18.json",
+]
+timeout_seconds = 300
+expect_exit = 1
+expect_stderr_contains = ["coefficient identity failed"]
