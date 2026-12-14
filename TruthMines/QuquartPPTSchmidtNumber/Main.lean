@@ -9,6 +9,7 @@ import TruthMines.QuquartPPTSchmidtNumber.RankBoundedPeelOff
 import TruthMines.QuquartPPTSchmidtNumber.SchurAndCompressionObstructions
 import TruthMines.QuquartPPTSchmidtNumber.CoCPAndRankThreeElimination
 import TruthMines.QuquartPPTSchmidtNumber.IdentityLiftAndQutritReduction
+import TruthMines.QuquartPPTSchmidtNumber.TwoQubitAndAnisotropicPeel
 
 /-!
 # Open Quantum Problems E35: Schmidt Number of Two-Ququart PPT States and `2`-Positive Maps
@@ -76,6 +77,18 @@ Schmidt number three"*):
   all non-factoring (`R ≠ 0`) `3 ⊗ 4` lifts without Woronowicz, collapsing both `E35` (`4 ⊗ 4`)
   and Question 3.9 (`3 ⊗ 4`, modulo `3 ⊗ 3`) to a single `I_4`-anchored Stiefel `2d × 2d`
   matrix-PSD vs. gauge-rotated co-CP peel-off condition.
+* `ququartSN3_iff_qutritQuquartSN3_or_exists_hodgeDual_anisotropic_obstruction`,
+  `qutritQuquartSN3_iff_exists_hodgeDual_anisotropic_obstruction_of_qutritTwoPositiveDecomposable`,
+  `twoQubit_ppt_isSeparable_and_positiveMap_isDecomposable`,
+  `qutrit_ppt_product_kernel_inSchmidtCone_two`, and
+  `qutritQuquart_ppt_four_orthog_product_kernels_inSchmidtCone_two`:
+  eliminates all Moore–Penrose pseudoinverses via the exact `↔` anisotropic factor-split
+  characterization `C Cᴴ + T Tᴴ = 1`, `N_i Cᴴ + T M_iᴴ = D_i` paired with `Gr(2, 4)` Hodge-dual
+  simultaneous `2d × 2d` Schur positivity, and proves unconditionally (without importing Størmer
+  or Woronowicz) two-qubit PPT separability (`M_PPT(2, 2) = 1`), product-kernel `2 ⊗ 3` PPT
+  separability, product-kernel `3 ⊗ 3` `InSchmidtCone 2` (covering all `3 ⊗ 3` UPB states), and
+  `4`-orthogonal-product-kernel `3 ⊗ 4` `InSchmidtCone 2` (covering all `3 ⊗ 4` orthogonal-UPB
+  states).
 * `qutritQuquart_imp_ququart`, `not_ququartSN3_imp_fourByFive_atMostThree`,
   `not_isSeparable_all_hyperplaneProj_of_ququartSN3`, and
   `ququart_witness_certifies_sn3_and_indecomposable`.
@@ -732,5 +745,150 @@ theorem ququartSN3_iff_qutritQuquartSN3_or_exists_stiefel_schurLift :
     exact ⟨κ, D, hκ1, hκ_nd,
       (isTwoPositive_choiIdentityLift_iff_grassmannSchurMatrix_posSemidef hκ1 D).mpr hGS,
       hΦ_nd, hgt2⟩
+
+/-- **Unconditional Pseudoinverse-Free `Gr(2, 4)` Hodge-Dual & Anisotropic Factor-Split Equivalence
+for Open Quantum Problems `E35` (`4 ⊗ 4`)**:
+`QuquartPPTSchmidtNumberThree` holds if and only if either `QutritQuquartPPTSchmidtNumberThree`
+holds (`3 ⊗ 4`) or there exist an **indecomposable `1`-positive** map
+`κ : M_3(ℂ) →ₗ[ℂ] M_4(ℂ)` and coupling blocks `D : Fin 3 → M_4(ℂ)` such that:
+1. `(grassmannSchurMatrix κ D V).PosSemidef` holds for every isometric `2`-frame `V ∈ St(2, 4)`
+   (so for every unitary `2 + 2` block splitting `V * Vᴴ + W * Wᴴ = 1`, both Hodge-dual `6 × 6`
+   cross-frame Schur matrices `grassmannSchurMatrix κ D V` and `grassmannSchurMatrix κ D W` are
+   simultaneously positive semidefinite);
+2. every nonzero pure state maps under `trivialLift Fin.castSuccEmb κ + choiRankLift 1 D` to
+   operator rank `> 2`; and
+3. **every** pseudoinverse-free anisotropic factor splitting `C, T : M_4(ℂ)` with
+   `C * Cᴴ + T * Tᴴ = 1` and `N, M : Fin 3 → M_4(ℂ)` with `∀ i, N i * Cᴴ + T * (M i)ᴴ = D i`
+   leaves `anisotropicFactorPeeledMap κ D N M` **indecomposable**. -/
+theorem ququartSN3_iff_qutritQuquartSN3_or_exists_hodgeDual_anisotropic_obstruction :
+    QuquartPPTSchmidtNumberThree ↔
+      QutritQuquartPPTSchmidtNumberThree ∨
+        ∃ (κ : Matrix (Fin 3) (Fin 3) ℂ →ₗ[ℂ] Matrix (Fin 4) (Fin 4) ℂ)
+          (D : Fin 3 → Matrix (Fin 4) (Fin 4) ℂ),
+          IsKPositive 1 κ ∧ ¬ IsDecomposableMap κ ∧
+            (∀ V : Matrix (Fin 4) (Fin 2) ℂ, Vᴴ * V = 1 →
+              (grassmannSchurMatrix κ D V).PosSemidef) ∧
+            (∀ V W : Matrix (Fin 4) (Fin 2) ℂ,
+              Vᴴ * V = 1 → Wᴴ * W = 1 → V * Vᴴ + W * Wᴴ = 1 →
+              (grassmannSchurMatrix κ D V).PosSemidef ∧
+                (grassmannSchurMatrix κ D W).PosSemidef) ∧
+            (∀ v : Fin 4 → ℂ, v ≠ 0 →
+              ¬ HasOperatorRankAtMost 2
+                ((trivialLift Fin.castSuccEmb κ +
+                  choiRankLift (1 : Matrix (Fin 4) (Fin 4) ℂ) D) (pureProj v))) ∧
+            (∀ (C T : Matrix (Fin 4) (Fin 4) ℂ)
+              (N M : Fin 3 → Matrix (Fin 4) (Fin 4) ℂ),
+              C * Cᴴ + T * Tᴴ = 1 →
+              (∀ i : Fin 3, N i * Cᴴ + T * (M i)ᴴ = D i) →
+              ¬ IsDecomposableMap (anisotropicFactorPeeledMap κ D N M)) := by
+  classical
+  rw [ququartSN3_iff_qutritQuquartSN3_or_exists_identity_schurLift]
+  refine or_congr_right ⟨?_, ?_⟩
+  · rintro ⟨κ, D, hκ1, hκ_nd, hΦ2, hΦ_nd, hgt2⟩
+    refine ⟨κ, D, hκ1, hκ_nd,
+      (isTwoPositive_choiIdentityLift_iff_grassmannSchurMatrix_posSemidef hκ1 D).mp hΦ2,
+      fun V W hV hW hVW =>
+        ⟨(grassmannDualPair_posSemidef hκ1 D hΦ2 hV hW hVW).1,
+         (grassmannDualPair_posSemidef hκ1 D hΦ2 hV hW hVW).2.1⟩,
+      hgt2,
+      fun C T N M hCT hNM hdec => hΦ_nd
+        ((isDecomposableMap_choiIdentityLift_iff_exists_anisotropicFactorSplit κ D).mpr
+          ⟨C, T, N, M, hCT, hNM, hdec⟩)⟩
+  · rintro ⟨κ, D, hκ1, hκ_nd, hGS, _, hgt2, hno_split⟩
+    refine ⟨κ, D, hκ1, hκ_nd,
+      (isTwoPositive_choiIdentityLift_iff_grassmannSchurMatrix_posSemidef hκ1 D).mpr hGS,
+      fun hdec => ?_, hgt2⟩
+    rcases (isDecomposableMap_choiIdentityLift_iff_exists_anisotropicFactorSplit κ D).mp hdec with
+      ⟨C, T, N, M, hCT, hNM, hpeel_dec⟩
+    exact hno_split C T N M hCT hNM hpeel_dec
+
+/-- **Pseudoinverse-Free `Gr(2, 4)` Hodge-Dual & Anisotropic Factor-Split Equivalence for
+Yang–Leung–Tang Question 3.9 (`3 ⊗ 4` modulo `3 ⊗ 3`)**:
+assuming `QutritTwoPositiveMapsDecomposable`, `QutritQuquartPPTSchmidtNumberThree` holds if and only
+if there exist an **indecomposable `1`-positive** map `κ : M_2(ℂ) →ₗ[ℂ] M_4(ℂ)` and coupling blocks
+`D : Fin 2 → M_4(ℂ)` satisfying `4 × 4` Stiefel / Hodge-dual Schur positivity and pure-output rank
+`> 2` while every anisotropic factor splitting `C * Cᴴ + T * Tᴴ = 1`,
+`N i * Cᴴ + T * (M i)ᴴ = D i` leaves `anisotropicFactorPeeledMap κ D N M` indecomposable. -/
+theorem qutritQuquartSN3_iff_exists_hodgeDual_anisotropic_obstruction_of_qutritTwoPositiveDecomposable
+    (h33 : QutritTwoPositiveMapsDecomposable) :
+    QutritQuquartPPTSchmidtNumberThree ↔
+      ∃ (κ : Matrix (Fin 2) (Fin 2) ℂ →ₗ[ℂ] Matrix (Fin 4) (Fin 4) ℂ)
+        (D : Fin 2 → Matrix (Fin 4) (Fin 4) ℂ),
+        IsKPositive 1 κ ∧ ¬ IsDecomposableMap κ ∧
+          (∀ V : Matrix (Fin 4) (Fin 2) ℂ, Vᴴ * V = 1 →
+            (grassmannSchurMatrix κ D V).PosSemidef) ∧
+          (∀ V W : Matrix (Fin 4) (Fin 2) ℂ,
+            Vᴴ * V = 1 → Wᴴ * W = 1 → V * Vᴴ + W * Wᴴ = 1 →
+            (grassmannSchurMatrix κ D V).PosSemidef ∧
+              (grassmannSchurMatrix κ D W).PosSemidef) ∧
+          (∀ v : Fin 3 → ℂ, v ≠ 0 →
+            ¬ HasOperatorRankAtMost 2
+              ((trivialLift Fin.castSuccEmb κ +
+                choiRankLift (1 : Matrix (Fin 4) (Fin 4) ℂ) D) (pureProj v))) ∧
+          (∀ (C T : Matrix (Fin 4) (Fin 4) ℂ)
+            (N M : Fin 2 → Matrix (Fin 4) (Fin 4) ℂ),
+            C * Cᴴ + T * Tᴴ = 1 →
+            (∀ i : Fin 2, N i * Cᴴ + T * (M i)ᴴ = D i) →
+            ¬ IsDecomposableMap (anisotropicFactorPeeledMap κ D N M)) := by
+  classical
+  rw [qutritQuquartSN3_iff_exists_stiefel_schurLift_of_qutritTwoPositiveDecomposable h33]
+  constructor
+  · rintro ⟨κ, D, hκ1, hκ_nd, hGS, hΦ_nd, hgt2, _, _⟩
+    have hΦ2 := (isTwoPositive_choiIdentityLift_iff_grassmannSchurMatrix_posSemidef hκ1 D).mpr hGS
+    exact ⟨κ, D, hκ1, hκ_nd, hGS,
+      fun V W hV hW hVW =>
+        ⟨(grassmannDualPair_posSemidef hκ1 D hΦ2 hV hW hVW).1,
+         (grassmannDualPair_posSemidef hκ1 D hΦ2 hV hW hVW).2.1⟩,
+      hgt2,
+      fun C T N M hCT hNM hdec => hΦ_nd
+        ((isDecomposableMap_choiIdentityLift_iff_exists_anisotropicFactorSplit κ D).mpr
+          ⟨C, T, N, M, hCT, hNM, hdec⟩)⟩
+  · rintro ⟨κ, D, hκ1, hκ_nd, hGS, _, hgt2, hno_split⟩
+    have hΦ_nd : ¬ IsDecomposableMap
+        (trivialLift Fin.castSuccEmb κ + choiRankLift (1 : Matrix (Fin 4) (Fin 4) ℂ) D) := by
+      intro hdec
+      rcases (isDecomposableMap_choiIdentityLift_iff_exists_anisotropicFactorSplit κ D).mp hdec with
+        ⟨C, T, N, M, hCT, hNM, hpeel_dec⟩
+      exact hno_split C T N M hCT hNM hpeel_dec
+    exact ⟨κ, D, hκ1, hκ_nd, hGS, hΦ_nd, hgt2,
+      fun K {_ _} hcs hdec => hΦ_nd
+        (isDecomposableMap_choiIdentityLift_of_gaugeCommutatorPeeledMap κ D K hcs hdec),
+      fun {_} hα0 hα1 hdec => hΦ_nd
+        (isDecomposableMap_choiIdentityLift_of_scalarCommutatorPeeledMap κ D hα0 hα1 hdec)⟩
+
+/-- **Unconditional Peres–Horodecki–Størmer Two-Qubit (`2 ⊗ 2`) Baseline (`M_PPT(2, 2) = 1`)**:
+every `2 ⊗ 2` `IsPPT` operator is separable, and dually every `1`-positive linear map
+`M_2(ℂ) →ₗ[ℂ] M_2(ℂ)` is decomposable. -/
+theorem twoQubit_ppt_isSeparable_and_positiveMap_isDecomposable :
+    (∀ ρ : Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) ℂ, IsPPT ρ → IsSeparable ρ) ∧
+      (∀ Φ : Matrix (Fin 2) (Fin 2) ℂ →ₗ[ℂ] Matrix (Fin 2) (Fin 2) ℂ,
+        IsKPositive 1 Φ → IsDecomposableMap Φ) :=
+  ⟨fun _ hPPT => isSeparable_of_isPPT_twoByTwo hPPT,
+   fun _ hΦ => isDecomposableMap_of_isPositive_fin2_fin2 hΦ⟩
+
+/-- **Unconditional Product-Kernel Two-Qutrit (`3 ⊗ 3`) `InSchmidtCone 2` Theorem**
+(covering every `3 ⊗ 3` UPB state without importing Woronowicz):
+every `3 ⊗ 3` `IsPPT` operator admitting a nonzero product vector in `ker ρ` or `ker ρ^{T_B}`
+lies in `InSchmidtCone 2`. -/
+theorem qutrit_ppt_product_kernel_inSchmidtCone_two
+    {ρ : Matrix (Fin 3 × Fin 3) (Fin 3 × Fin 3) ℂ} (hPPT : IsPPT ρ)
+    {u w : Fin 3 → ℂ} (hu : u ≠ 0) (hw : w ≠ 0)
+    (hker : ρ.mulVec (vecTensor u w) = 0 ∨ (partialTransposeB ρ).mulVec (vecTensor u w) = 0) :
+    InSchmidtCone 2 ρ :=
+  inSchmidtCone_two_of_isPPT_fin3_fin3_of_product_kernel hPPT hu hw hker
+
+/-- **Unconditional Four-Orthogonal-Product-Kernel & Orthogonal-UPB Qutrit–Ququart (`3 ⊗ 4`)
+`InSchmidtCone 2` Theorem**:
+every `3 ⊗ 4` `IsPPT` operator whose kernel contains any `4` pairwise-orthogonal nonzero product
+vectors (including every `3 ⊗ 4` orthogonal-UPB state) lies unconditionally in `InSchmidtCone 2`. -/
+theorem qutritQuquart_ppt_four_orthog_product_kernels_inSchmidtCone_two
+    {ρ : Matrix (Fin 3 × Fin 4) (Fin 3 × Fin 4) ℂ} (hPPT : IsPPT ρ)
+    (x : Fin 4 → Fin 3 → ℂ) (y : Fin 4 → Fin 4 → ℂ)
+    (hx : ∀ k : Fin 4, x k ≠ 0) (hy : ∀ k : Fin 4, y k ≠ 0)
+    (horth : ∀ i j : Fin 4, i ≠ j →
+      star (vecTensor (x i) (y i)) ⬝ᵥ vecTensor (x j) (y j) = 0)
+    (hker : ∀ k : Fin 4, ρ.mulVec (vecTensor (x k) (y k)) = 0) :
+    InSchmidtCone 2 ρ :=
+  inSchmidtCone_two_of_isPPT_fin3_fin4_of_four_orthog_product_kernels hPPT x y hx hy horth hker
 
 end TruthMines.QuquartPPTSchmidtNumber

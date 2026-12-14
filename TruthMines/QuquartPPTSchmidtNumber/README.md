@@ -245,7 +245,37 @@ literature hypotheses baked into definitions:
      $2$-frames $V^\dagger V = I_2$, and constructs a pseudoinverse-free orthogonal gauge family
      $(c D_i - s K_i, s D_i + c K_i)$ ($c^2 + s^2 = 1$) of co-CP peelings specializing at $K = 0$,
      $s^2 = \alpha \in [0, 1]$ to $C_\kappa(i, j) + \alpha(D_i D_j^\dagger - D_j^\dagger D_i)$.
-12. **`Main.lean` — Target Propositions, Two-Way Biconjugate, Choi-Lifting, Pure-Image Rank, Single `I_4` Stiefel Matrix-PSD Equivalence, and Cross-Dimensional Reductions**:
+12. **`TwoQubitAndAnisotropicPeel.lean` — `Gr(2, 4)` Hodge Self-Duality, Pseudoinverse-Free Anisotropic Factor-Split Equivalence, Unconditional Two-Qubit (`2 ⊗ 2`) PPT Separability, and Product-Kernel `2 ⊗ 3` / `3 ⊗ 3` / `3 ⊗ 4` Theorems**:
+   - **`Gr(2, 4)` Hodge self-duality and exact pseudoinverse-free anisotropic factor-split `↔` equivalence**
+     (`grassmannSchurMatrix_eq_of_complement`, `grassmannDualPair_posSemidef`,
+     `anisotropicFactorPeeledMap`, `anisotropicFactorPeeledMap_eq_gaugeCommutatorPeeledMap`,
+     `isDecomposableMap_choiIdentityLift_iff_exists_anisotropicFactorSplit`):
+     proves that on $\mathbb{C}^4$ every unitary $2 + 2$ block splitting $V V^\dagger + W W^\dagger = I_4$
+     forces *both* Hodge-dual $2d \times 2d$ Schur matrices
+     $[V^\dagger(\kappa(E_{i,j}) + (D_i W)(D_j W)^\dagger)V]_{i,j}$ and
+     $[W^\dagger(\kappa(E_{i,j}) + (D_i V)(D_j V)^\dagger)W]_{i,j}$ to be simultaneously positive
+     semidefinite, and eliminates all Moore–Penrose pseudoinverses from `coCPPeeledMap` via an exact
+     `↔` characterization $C C^\dagger + T T^\dagger = I_n$, $N_i C^\dagger + T M_i^\dagger = D_i$
+     capturing the partial-transpose right-vs.-left multiplication reversal.
+   - **Complete unconditional proof of Peres–Horodecki–Størmer two-qubit (`2 ⊗ 2`) PPT separability**
+     (`isSeparable_of_isPPT_twoByTwo`, `isDecomposableMap_of_isPositive_fin2_fin2`):
+     proves from first principles (via bipartite PPT product rank-drop, elementary $2 \times 2$
+     numerical-range rotation, and $SL_2(\mathbb{C})$ singlet congruence diagonalization, without
+     importing Størmer or Woronowicz) that every $2 \otimes 2$ `IsPPT` operator is separable and
+     every $1$-positive map $M_2(\mathbb{C}) \to M_2(\mathbb{C})$ is decomposable ($M_{\mathrm{PPT}}(2, 2) = 1$).
+   - **Unconditional product-kernel `2 ⊗ 3`, `3 ⊗ 3`, `2 ⊗ 4`, and `3 ⊗ 4` orthogonal-UPB theorems**
+     (`isSeparable_twoByThree_of_product_kernel`,
+     `isSeparable_twoByFour_of_two_orthog_product_kernels`,
+     `inSchmidtCone_two_of_isPPT_fin3_fin3_of_product_kernel`,
+     `inSchmidtCone_two_of_isPPT_fin3_fin4_of_two_orthog_product_kernels`,
+     `inSchmidtCone_two_of_isPPT_fin3_fin4_of_four_orthog_product_kernels`):
+     proves unconditionally that every $2 \otimes 3$ PPT state with a nonzero product vector in
+     $\ker \rho$ or $\ker \rho^{T_B}$ is separable, every $3 \otimes 3$ PPT state with a nonzero
+     product vector in $\ker \rho$ or $\ker \rho^{T_B}$ (including *all* $3 \otimes 3$ UPB states)
+     lies in `InSchmidtCone 2`, and every $3 \otimes 4$ PPT state whose kernel contains $4$
+     pairwise-orthogonal nonzero product vectors (including *all* $3 \otimes 4$ orthogonal-UPB
+     states, since $3 + 4 - 1 = 6 \ge 4$) lies in `InSchmidtCone 2`.
+13. **`Main.lean` — Target Propositions, Two-Way Biconjugate, Choi-Lifting, Pure-Image Rank, Pseudoinverse-Free `Gr(2, 4)` Hodge-Dual & Anisotropic Factor-Split Equivalences, and Cross-Dimensional Reductions**:
    - Defines `QuquartPPTSchmidtNumberThree`, `QuquartTwoPositiveMapsDecomposable`,
      `QutritQuquartPPTSchmidtNumberThree`, `FourByFivePPTSchmidtNumberAtMostThree`, and
      `QutritTwoPositiveMapsDecomposable`.
@@ -263,6 +293,11 @@ literature hypotheses baked into definitions:
      `qutritQuquart_constant_rankThree_nonfactoring_isCompletelyPositive`,
      `qutritQuquartSN3_iff_exists_stiefel_schurLift_of_qutritTwoPositiveDecomposable` (`↔`),
      `ququartSN3_iff_qutritQuquartSN3_or_exists_stiefel_schurLift` (`↔`),
+     `ququartSN3_iff_qutritQuquartSN3_or_exists_hodgeDual_anisotropic_obstruction` (`↔`),
+     `qutritQuquartSN3_iff_exists_hodgeDual_anisotropic_obstruction_of_qutritTwoPositiveDecomposable` (`↔`),
+     `twoQubit_ppt_isSeparable_and_positiveMap_isDecomposable`,
+     `qutrit_ppt_product_kernel_inSchmidtCone_two`,
+     `qutritQuquart_ppt_four_orthog_product_kernels_inSchmidtCone_two`,
      `qutritQuquart_isPPT_inSchmidtCone_two_of_hook_compression_union`,
      `ququart_isPPT_inSchmidtCone_two_of_hook_compression_union`,
      `qutritQuquart_imp_ququart`, `not_ququartSN3_imp_fourByFive_atMostThree`,
@@ -359,11 +394,11 @@ literature hypotheses baked into definitions:
 - **Unconditional `3 ⊗ 4` constant-rank-$3$ elimination without Woronowicz, $4 \otimes 5$ witness peel-off anatomy, and full-rank Breuer–Hall $I_4$-lift diagnostics**:
   - **Both `E35` ($4 \otimes 4$) and Question 3.9 ($3 \otimes 4$ modulo $3 \otimes 3$) collapse to $A = I_4$**: `IdentityLiftAndQutritReduction.lean` eliminates the $A = \operatorname{diag}(1,1,1,0)$ constant-rank-$3$ branch on $3 \otimes 4$ without appealing to Woronowicz's $2 \otimes 3$ theorem (`qutritQuquart_constant_rankThree_nonfactoring_isCompletelyPositive`), reducing both $3 \otimes 4$ (modulo $3 \otimes 3$) and $4 \otimes 4$ to the Stiefel $2d \times 2d$ matrix-PSD condition `(grassmannSchurMatrix κ D V).PosSemidef` vs. `gaugeCommutatorPeeledMap κ D K c s`.
   - **$4 \otimes 5$ witness peel-off vs. full-rank $3 \times 4 \to 4 \times 4$ Breuer–Hall $I_4$-lifts**: on `grid4x5SN3State` ($M = 200$), the $2$-positive indecomposable witness $C_{\Phi_{45}} = W_0 - \mu_2(W_0) I_{20}$ ($v_{\mathrm{PPT}} = -6.06 \times 10^{-3} < 0$) has rank-$5$ corner $A_{45} = \Phi_{45}(E_{3,3})$ and peels to a $1$-positive $3 \times 5$ map $C_{\kappa_{45}}$ with a single negative eigenvalue ($-0.9091$) and $v_{\mathrm{PPT}}(C_{\kappa_{45}}) = -9.81 \times 10^{-2}$. By contrast, on the $6$-negative-eigenvalue full-rank Breuer–Hall restriction $\kappa_{\mathrm{BH}} : M_3(\mathbb{C}) \to M_4(\mathbb{C})$ ($\mu_1 = 0$, $v_{\mathrm{PPT}} = -(3 - 2\sqrt{2}) \approx -0.1716$), maximizing $\mu_2(C_\Phi)$ over $\|D\|_F \le R$ ($R \in [0.5, 4.0]$) keeps $|\mu_2(C_\Phi)|$ strictly $5.8\times$ to $12.4\times$ larger than $|v_{\mathrm{PPT}}(C_\Phi)|$ ($\mu_2 = -0.840$ vs. $v_{\mathrm{PPT}} = -0.137$ at $R = 0.5$; $\mu_2 = -0.204$ vs. $v_{\mathrm{PPT}} = -0.0164$ at $R = 4.0$, with Ostrowski $O(1/R^2)$ decay as $R \to \infty$), while Horodecki's $2 \times 4 \to 3 \times 4$ $I_4$-lift already turns decomposable ($v_{\mathrm{PPT}} > 0$) at $R = 0.5$ with $\mu_2 = -0.726 < 0$.
+- **Leinaas–Myrheim–Ovrum edge-PPT birank survey & anisotropic vs. isotropic operator-split co-CP peeling**:
+  - **All tested $3 \otimes 4$ and $4 \otimes 4$ edge PPT biranks collapse to $\mathcal{S}_2$**: using analytic-gradient L-BFGS minimization of $\frac{1}{2}\sum_{k \ge 3}\sigma_k(B c)^2$ (`260` random restarts) paired with NNLS conic assembly on exact Leinaas–Myrheim–Ovrum edge PPT states ($\lambda_{\min} > -10^{-13}$), *every* tested $3 \otimes 4$ edge birank $(5, 5)$, $(5, 6)$, $(6, 6)$, $(6, 7)$, $(7, 7)$ and *every* tested $4 \otimes 4$ edge birank $(5, 5)$ (including deficient-span $17/25$ configurations containing an isolated $17$th rank-$2$ ray), $(6, 6)$ (including Breuer–Hall-seeded $(6, 6)$), $(7, 7)$, $(7, 8)$, and $(8, 8)$ converges to machine-zero $\mathcal{S}_2$ residual ($1.38 \times 10^{-16}$ to $3.64 \times 10^{-16}$).
+  - **Anisotropic factor-split peeling explains why tight $I_4$-lifts decompose even when isotropic scalar peeling fails**: on tight $2$-positive $I_4$-lifts constructed from indecomposable Breuer–Hall and embedded-Choi $3 \to 4$ maps, isotropic scalar peeling `scalarCommutatorPeeledMap` remains indecomposable ($\operatorname{dist}_{\mathrm{dec}} = 0.1723$ and $1.5202$), whereas anisotropic corner splitting $I_4 = C C^\dagger + T T^\dagger$ (with non-scalar $X = C C^\dagger$ eigenvalues $[0.6307, 0.8864, 0.9269, 0.9634]$ and $[0.5265, 0.7760, 0.9109, 0.9832]$) and boundary split $N_i C^\dagger + T M_i^\dagger = D_i$ makes `anisotropicFactorPeeledMap` decomposable to machine precision ($8.84 \times 10^{-15}$ and $2.31 \times 10^{-14}$), matching the exact equivalence `isDecomposableMap_choiIdentityLift_iff_exists_anisotropicFactorSplit`.
 - **Next campaign steps**:
-  1. **Analytical comparison of `grassmannSchurMatrix` vs. `gaugeCommutatorPeeledMap` on the unified $A = I_4$ branch**:
-     average `(grassmannSchurMatrix κ D V).PosSemidef` over isometric $2$-frames $V \in \mathrm{St}(2, 4)$ (where $\mathbb{E}_V[I_4 - V V^\dagger] = \frac{1}{2} I_4$) against the transposed co-CP peel-off family `gaugeCommutatorPeeledMap κ D K c s` ($c^2 + s^2 = 1$, including `scalarCommutatorPeeledMap κ D α` at $\alpha = 1/2$) to determine whether Stiefel $2$-positivity forces decomposability for all $I_4$-anchored lifts $M_3(\mathbb{C}) \to M_4(\mathbb{C})$ and $M_4(\mathbb{C}) \to M_4(\mathbb{C})$.
-  2. **Overlapping oblique $(1, 1)$-compression & $\mathrm{Skew}_3(\mathbb{C})$ fiber configurations**:
-     classify whether any remaining overlapping multi-component reducible intersection
-     $V \cap \Sigma_2$ in $3 \otimes 4$ or $4 \otimes 4$ beyond hook unions, pairwise $(1, 1)$
-     sums, and covered-grid + isolated-matching schemes can admit a PPT state outside
-     `InSchmidtCone 2`.
+  1. **Close unconditional $2 \otimes 3$ (`M_PPT(2, 3) = 1`) and $3 \otimes 3$ (`QutritTwoPositiveMapsDecomposable`) from `isSeparable_twoByThree_of_product_kernel`**:
+     formalize the full-rank / $(4, 4)$-birank $2 \otimes 3$ pencil root step (Kraus–Cirac–Karnas–Lewenstein 2000) to promote `isSeparable_twoByThree_of_product_kernel` to unconditional Woronowicz separability on $2 \otimes 3$ and Yang–Leung–Tang's $3 \otimes 3$ theorem (`QutritTwoPositiveMapsDecomposable`), removing the `h33` hypothesis from `qutritQuquartSN3_iff_exists_hodgeDual_anisotropic_obstruction_of_qutritTwoPositiveDecomposable`.
+  2. **Prove universal solvability of the anisotropic factor split $C C^\dagger + T T^\dagger = I_4$, $N_i C^\dagger + T M_i^\dagger = D_i$ from $\mathrm{Gr}(2, 4)$ Hodge-dual Schur positivity**:
+     use `grassmannDualPair_posSemidef` ($V V^\dagger + W W^\dagger = I_4$ pairing every $2$-plane on $\mathbb{C}^4$ with an orthogonal $2$-plane complement, unlike $\mathbb{C}^5$ where $I_5 - V V^\dagger$ has rank $3$ and accommodates two independent cross-directions $|3\rangle_B, |4\rangle_B$ in `grid4x5SN3State`) to prove `¬ QutritQuquartPPTSchmidtNumberThree` and `QuquartTwoPositiveMapsDecomposable` (`¬ QuquartPPTSchmidtNumberThree`).

@@ -1002,7 +1002,7 @@ private theorem mem_range_castSuccEmb_of_ne_last' {d : ℕ} {i : Fin (d + 1)}
 
 /-- Complex pseudo-reflection aligning `Pi.single (Fin.last d) 1` to the unit normalization of any
 nonzero vector `v : Fin (d + 1) → ℂ`. -/
-private theorem exists_unitary_mulVec_single_last {d : ℕ}
+theorem exists_unitary_mulVec_single_last {d : ℕ}
     {v : Fin (d + 1) → ℂ} (hv : v ≠ 0) :
     ∃ (U : Matrix (Fin (d + 1)) (Fin (d + 1)) ℂ) (nv : ℝ),
       0 < nv ∧
