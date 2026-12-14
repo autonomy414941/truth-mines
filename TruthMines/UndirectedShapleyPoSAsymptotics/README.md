@@ -37,7 +37,7 @@ Nash equilibrium (reachable or unreachable from $F^\star$) has social cost $\ome
 ## Machine-Checked Structural Results (Work in Progress toward Asymptotic Resolution)
 
 Building directly on `TruthMines.ShapleyNetworkDesignPoS.Defs` with zero model duplication, zero
-`sorry`, and zero `native_decide`, this package establishes twenty-four general structural modules:
+`sorry`, and zero `native_decide`, this package establishes twenty-five general structural modules:
 
 1. **`OptPruning.lean` — Payment Conservation and `OPT`-Cutoff Subgame Equilibrium Lifting**:
    * `sum_playerCost_eq_socialCost`: Exact Shapley payment conservation
@@ -439,17 +439,43 @@ Building directly on `TruthMines.ShapleyNetworkDesignPoS.Defs` with zero model d
       `0` inside `E_base` or simultaneous two-wing internal Steiner-branch absorption emptying
       every absorbed Steiner super-edge across **both** wings to load `0` with strict potential
       drop `ΔΦ < -(3 / 8) (M_L + M_R) * walkEdgeCost W_mid`.
+25. **`PrefixFreeTwoWingAndTripledTourReduction.lean` — Prefix-Free All-Scale ($K \ge 1$) Two-Wing Absorption, Cross-Wing Root Sharing, Wrap-Around Full-Game Truncation, and Tripled-Tour Core-128 Master Reduction**:
+    * `harmonicSum_succ_sub_one_le_half` ($H_{M+1} - 1 \le M / 2$ for all $M$),
+      `sum_harmonicSum_tail_le_mul_sq_of_le_sum` ($\sum_{h \in F} H_{\sum_{t \in [h, K)} m_t} \le (\sum_{t < K} m_t) (H_{|F|})^2$
+      with zero positivity condition on individual $m_t$),
+      `rosenthalPotential_prefixFreeTwoWingAbsorb_sub_le`,
+      `scheduled_prefixFree_twoWing_abandon_or_absorb`: Applies discrete harmonic concavity to
+      every non-external edge of `(σ_fr i) \ E_ext`, completely removing both the
+      `walkEdgeCost W_pre ≤ 2 * walkEdgeCost W_mid` prefix barrier and the `25 ≤ K_L + K_R`
+      ball-size floor: for **every** `1 ≤ K_L + K_R < n` and relaxed branch-prefix shared pay
+      `≤ (1 / 8) * ∑ e ∈ E_ext, cost e`, base-frozen descent either abandons `E_ext` to load `0`
+      inside `E_base` or absorbs both wings with strict potential drop
+      `ΔΦ < -(11 / 64) * M * ∑ e ∈ E_ext, cost e`.
+    * `isBaseFrozenLocalMin_shared_vertex_suffix_eq`,
+      `isBaseFrozenLocalMin_twoWing_anchor_cost_abs_sub_le` (`|C_{q(t₁)} - C_{q(t₂)}| ≤ (3 / 32) * 256^α`),
+      `wrapAround_wing_truncation`, `fullGame_wrapAround_trajectory_cost_le` (`≤ (128 / 11) * OPT`
+      across all wrap-around `K_L + K_R ≥ n` absorptions),
+      `highMultiplicity_absorption_trajectory_cost_le`, and
+      `tripledTour_twoSided_wrapAround_playerCost_le` (`C_p(σ) ≤ (17 / 256) * 256^α` whenever
+      either `leftHarmonicStart = 0` or `rightHarmonicEnd = 3 * n` from `j₀ ∈ [n, 2n)`).
+    * `multicast_priceOfStability_le_33024_of_card_le_128` (unconditional `priceOfStability ≤ 33024`
+      for `Fintype.card Player ≤ 128`),
+      `multicast_posCost_socialCost_le_of_tripledTour_core128_crowding`, and
+      `multicast_priceOfStability_le_of_tripledTour_core128_crowding`: Upgrades the master
+      reduction to the tripled tour `m = 3n` (`pos_mid p ∈ [n, 2n)`) and Core-128 super-edges
+      (`129 ≤ load < n`, `64 * playerBoundedLoadCost 128 σ (wit w) < walkCost (W w)`), reducing an
+      unconditional bound `priceOfStability ≤ 355983080163880 + 10 * C_wrap + 30720 * M₀ * multiScaleChargingConst`
+      to `n ≥ 129` on `E_core128`.
 
 ## Remaining Gap to an Unconditional Headline Theorem
 
-With unconditional `priceOfStability ≤ 1300` for $n \le 25$, external-heavy & low-load-prefix
-pruning (`ExternalSuperEdgeReduction.lean`), wrap-around external-edge exclusion
-(`MonotoneEarMetricAndScheduledAbsorb.lean`), and internal Steiner-branch full-ball absorption,
-coalesced-spine shortcutting, and high-load ($L \ge 2 H_n$) trajectory cost budgets
-(`SteinerBranchAbsorptionAndCoalescing.lean`) all machine-checked, closing an unconditional $O(1)$
-upper bound on `priceOfStability` for general undirected multicast games reduces to coupling the
-scheduled trajectory of internal Steiner-branch absorptions
-(`scheduled_steinerBranch_abandon_or_absorb`) with intermediate-load ($26 \le L < 2 H_n$) sibling
-coalescing to bound `C_wrap` and proper-ball witness crowding $M_0 = O(1)$ on `E_core` for
-$n \ge 26$—or extracting an unconditional $\omega(1)$ lower-bound family if intermediate-load
-sibling coalescing survives all pure Nash equilibria.
+With unconditional `priceOfStability ≤ 33024` for $n \le 128$, prefix-free all-scale ($1 \le K_L + K_R < n$)
+two-wing internal Steiner-branch absorption (`scheduled_prefixFree_twoWing_abandon_or_absorb`),
+wrap-around full-game truncation (`wrapAround_wing_truncation`,
+`fullGame_wrapAround_trajectory_cost_le`), and the tripled-tour Core-128 master reduction
+(`PrefixFreeTwoWingAndTripledTourReduction.lean`) all machine-checked, closing an unconditional
+$O(1)$ upper bound on `priceOfStability` for general undirected multicast games reduces to
+assembling the multi-step maximal-arborescence-root two-wing scheduled descent trajectory from
+$\sigma_{\mathrm{opt}}$ to a pure Nash equilibrium $\sigma_\star$ and bounding `C_wrap` and
+proper-ball witness crowding $M_0 = O(1)$ on `E_core128` for $n \ge 129$ via degree-$2$ super-edge
+coalescing along the trajectory.
