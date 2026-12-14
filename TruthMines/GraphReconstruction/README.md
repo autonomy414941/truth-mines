@@ -1,0 +1,138 @@
+# Quadratic edit resilience for vertex reconstruction
+
+The Kelly–Ulam conjecture asks whether every finite simple graph on at least
+three vertices is determined up to isomorphism by its ordinary vertex deck.
+[Deck.lean](Deck.lean) uses a bijection of the deletions and an arbitrary
+isomorphism for each matched pair of cards. The cards carry no vertex labels
+or distinguished subsets. All theorems below concern this deck.
+The unrestricted conjecture remains open.
+
+## Worst-case changes to a random graph
+
+Take a uniformly random labelled graph $G$ on $n\ge 2^{32}$ vertices and put
+$r=\lfloor n^2/262144\rfloor$. With probability at least $1-2^{-r}$,
+**every graph obtained from $G$ by at most $r$ unordered edge additions or
+removals is reconstructible**. The adversary can see the entire graph and
+concentrate all the edits anywhere. The theorem
+`uniform_reconstruction_resilience` in [Resilience.lean](Resilience.lean)
+states this as an integer cardinality inequality.
+
+Write $L=\lfloor\log_2 n\rfloor+1$. The more general
+`reconstruction_resilience` allows a nonnegative weighting $w$ of the graphs
+with $w(G)\le q\,w(G\triangle\{e\})$ for each nonloop edge toggle.
+For every integer $q\ge1$ with $262144qL^2\le n$, the exceptional mass is
+at most $2^{-r}$ times the total mass for $r=\lfloor n^2/(262144q)\rfloor$.
+This permits dependent edges. In [Independent.lean](Independent.lean),
+`independent_reconstruction_resilience` specializes the result to independent
+edges with individual probabilities in $[1/(q+1),1-1/(q+1)]$. The file also
+proves normalization of the product mass.
+
+[Asilis, Chen, Hansen and Teng, ITCS 2026](https://drops.dagstuhl.de/storage/00lipics/lipics-vol362-itcs2026/LIPIcs.ITCS.2026.12/LIPIcs.ITCS.2026.12.pdf),
+Corollary 21, give order $n/\log n$ edits anywhere with high probability in
+the dense independent model. Their quadratic-sized sets in Theorem 1 are
+*uniformly sampled sets of locations*. Their method proves asymmetry and
+uniqueness of large subgraphs. An adversary can already produce two vertices
+with identical outside neighbourhoods using at most $n-2$ edits. The proof
+here works through such symmetries and reaches quadratic order for arbitrary
+edits with an exponentially small exceptional fraction on the same scale.
+
+## Free overwrites on a large random set
+
+Let $M=\binom n2$. Independently of $G$, sample locations and let $W$ be
+the set of locations seen. The adversary observes both $G$ and $W$ and may
+overwrite all of $W$ for free. Define $p$ as the probability that a fixed
+pair of distinct locations both escape sampling.
+
+| Sample | $p$ | Theorem in [Overwrites.lean](Overwrites.lean) |
+| --- | --- | --- |
+| $k$ uniform independent draws with replacement | $(1-2/M)^k$ | `reconstruction_after_draws` |
+| Uniform $k$-subset, $k<M$ | $(M-k)(M-k-1)/(M(M-1))$ | `reconstruction_after_subset` |
+
+For the same weights $w$, take any positive integer $Q$ with
+$(4Q+1)p\ge 4q+1$ and $262144QL^2\le n$. In addition to the free overwrites
+allow $r=\lfloor n^2/(262144Q)\rfloor$ arbitrary edits. The mass of samples
+where **any** permitted output fails reconstruction is at most $2^{-r}$
+times the full joint mass. Full joint mass here sums $w(G)$ over the product
+of the graph space and the uniform sample space.
+
+[LargeSamples.lean](LargeSamples.lean) proves two explicit instances for
+independent edges, $n\ge2^{84}$, $1\le q\le L$ and $Q=4q\,2^{\lfloor L/2\rfloor}$.
+
+* `reconstruction_logarithmic_draws` permits
+  $k\le\lfloor M/4\rfloor\lfloor L/2\rfloor$ draws with replacement.
+* `reconstruction_almost_all_locations` permits $k$ distinct locations
+  whenever $M-k\ge2$ and $2^{\lfloor L/4\rfloor}(M-k)\ge M$.
+
+These finite inequalities reach two regimes raised in Section 4 of the
+ITCS paper. The first budget grows as $\Theta(n^2\log n)$, the second
+allows $M-\Theta(n^{7/4})$ overwritten locations. In particular the latter
+has the requested form $n^2/2-f(n)$ for some $f=o(n^2)$ with $f=\omega(n)$.
+These order comparisons are interpretations of the displayed finite bounds.
+The coefficient of $n^2\ln n$ in the first explicit budget is
+$1/(16\ln 2)$. Observation 26 in the paper uses a coefficient greater
+than one to deduce unrestricted reconstruction for large orders. The
+current bound falls below that threshold.
+
+## How the deck proof works
+
+1. **Find a candidate that can be isolated.**
+   [Reconstruction.lean](Reconstruction.lean) proves
+   `reconstructible_of_distinguishes`. Suppose a set $A$ of $a$ vertices
+   identifies each vertex outside $A\cup B$ among all vertices outside $A$
+   by its neighbours in $A$. Then $n\ge256(|B|+aL+2)$ suffices.
+   [Farhadian, Theorem 3](https://arxiv.org/pdf/1704.01454) uses a uniquely
+   occurring asymmetric anchor. Here the induced graph on $A$ may repeat
+   and may have symmetries.
+
+   Put the two potential reconstructions on one vertex set and keep their
+   relabellings agreeing with the first on all edges incident to $A$.
+   [Isolation.lean](Isolation.lean) maximizes the number of different
+   signatures of $B$ on a set $U$ disjoint from $B$, subject to $|U|$
+   being at most that number. Any further split would improve the maximum.
+   Among candidates agreeing on $B\cup U$, equal signatures on $U$ thus
+   imply equal neighbourhoods outside $B$. Fixing the host and the images
+   of $A$ now determines the labelled candidate. There are at most $2n^a$
+   possibilities. Repeatedly keep the smaller nonempty answer to a
+   distinguishing adjacency query. Retaining $A,B,U$ and the endpoints
+   of these queries gives a small set $D$ isolating one labelled candidate.
+
+2. **Detect a full placement from proper ones.**
+   [Placements.lean](Placements.lean) counts each image set of $D$ and map
+   on $A$ admitting the retained induced pattern once. Each remaining
+   vertex $i$ has $q_i$ possible images outside that set with its required
+   signature. These choice sets are disjoint. Thus the product of the
+   $q_i$ detects a full extension. For every proper subproduct the sums
+   over placements agree in the two hosts by double counting deletions.
+
+   [Counting.lean](Counting.lean) replaces every $q_i$ by $2q_i-1$.
+   In the difference between hosts all proper terms cancel, leaving
+   $2^{n-|D|}$ times the integer difference of full counts. The bounds
+   $|2t-1|\le(7/4)^t$ for integers $t\ge0$, $\sum_i q_i\le n-|D|$ and
+   at most $\binom n{|D|}n^a$ placements per host force this integer
+   difference to be zero. Both graphs therefore realize the isolated
+   candidate, proving isomorphism.
+
+3. **Extract a constraint on every counterexample.**
+   [Sampling.lean](Sampling.lean) gives a small set $A$ separating all
+   pairs whose open neighbourhoods differ in at least $8192L^2$ places.
+   If the signatures are distinct after discarding $s$ vertices, at most
+   $2s$ vertices can have repeated signatures. Thus in a counterexample
+   a small matching of collisions always extends. In
+   [Matching.lean](Matching.lean), `close_pairs_of_not_reconstructible`
+   forces $\lfloor n/2048\rfloor$ vertex-disjoint pairs with neighbourhood
+   symmetric difference smaller than $8192L^2$ for every $n\ge4096$.
+
+4. **Bound the mass of all possible witnesses.**
+   [Edits.lean](Edits.lean) compares each pair against every vertex
+   outside all pairs. The comparisons use disjoint unordered edges. Discard
+   those touched by the free overwrites. Each paid edit can remove at
+   most one remaining discrepancy. [Tail.lean](Tail.lean) pairs graphs
+   by toggling one edge of a comparison to bound the weighted mean of
+   $2^{-\#\text{discrepancies}}$ by $\rho^{\#\text{surviving comparisons}}$
+   with $\rho=4q/(4q+1)$. [Survival.lean](Survival.lean) shows that the
+   latter power averages to at most $(1-(1-\rho)p)^{\#\text{comparisons}}$
+   under either sampling rule. One draw hits at most one surviving test,
+   so Bernoulli's inequality gives the estimate iteratively without an
+   independence assumption on the survival indicators. Finally
+   [Resilience.lean](Resilience.lean) takes a union bound over all lists
+   of disjoint pairs, including those chosen after seeing both samples.
