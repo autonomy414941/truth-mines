@@ -1,15 +1,13 @@
-module
-
-public import TruthMines.EdgeInducibility55.AsymptoticSqueeze
-public import TruthMines.EdgeInducibility55.FlagEval
-public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-public import Mathlib.Algebra.BigOperators.Ring.Finset
-public import Mathlib.Data.Finset.Sort
-public import Mathlib.Data.Fintype.Perm
-public import Mathlib.Data.Fintype.Pi
-public import Mathlib.Tactic.Linarith
-public import Mathlib.Tactic.Positivity
-public import Mathlib.Tactic.Ring
+import TruthMines.EdgeInducibility55.AsymptoticSqueeze
+import TruthMines.EdgeInducibility55.FlagEval
+import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+import Mathlib.Algebra.BigOperators.Ring.Finset
+import Mathlib.Data.Finset.Sort
+import Mathlib.Data.Fintype.Perm
+import Mathlib.Data.Fintype.Pi
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Positivity
+import Mathlib.Tactic.Ring
 
 /-!
 # Finite-`n` Flag-Algebra Soundness for `(5, 5)`-Edge-Inducibility (`N = 8`)
@@ -26,8 +24,6 @@ and hence via `AsymptoticSqueeze.lean` establishes full convergence
 `edgeInducibilityUpper 5 5 = 45 / 128`.
 -/
 
-@[expose] public section
-
 set_option autoImplicit false
 
 open scoped Topology
@@ -41,6 +37,7 @@ private lemma two_mul_tri : ∀ k : Nat, 2 * (k * (k - 1) / 2) = k * (k - 1)
   | 1 => rfl
   | k + 2 => by
     have ih := two_mul_tri (k + 1)
+    simp only [Nat.add_sub_cancel] at ih
     have h1 : (k + 2) * (k + 1) = (k + 1) * k + 2 * (k + 1) := by ring
     have h2 : ((k + 1) * k + 2 * (k + 1)) / 2 = (k + 1) * k / 2 + (k + 1) := by
       have h := Nat.add_mul_div_left ((k + 1) * k) (k + 1) (by decide : 0 < 2)
@@ -133,9 +130,8 @@ theorem maskAdj_tau_add_extractExtDirect {hm k s tau : Nat}
     · have huk : u < k := Nat.lt_trans hlt hvk
       have hb_lt : pairBitIdx u v < kbits := pairBitIdx_lt huk hvk hne
       rw [hroot u v huk hvk]
-      unfold maskAdj
-      rw [beq_false_of_ne hne, Bool.not_false, Bool.true_and,
-        maskHasBit_add_mul_two_pow_of_lt _ _ _ _ hb_lt]
+      simp only [maskAdj, beq_false_of_ne hne, Bool.not_false, Bool.true_and]
+      exact maskHasBit_add_mul_two_pow_of_lt _ _ _ _ hb_lt
     · have hkv : k ≤ v := by omega
       have hb_ge : kbits ≤ pairBitIdx u v := by
         rw [pairBitIdx_of_lt hlt]
@@ -145,7 +141,7 @@ theorem maskAdj_tau_add_extractExtDirect {hm k s tau : Nat}
       let d := pairBitIdx u v - kbits
       have hd_lt : d < ebits := by dsimp [d, ebits]; omega
       have hb_eq : pairBitIdx u v = kbits + d := by dsimp [d]; omega
-      unfold maskAdj
+      conv_lhs => unfold maskAdj
       rw [beq_false_of_ne hne, Bool.not_false, Bool.true_and, hb_eq,
         maskHasBit_add_mul_two_pow_ge _ _ _ _ htau]
       unfold extractExtDirect
@@ -159,18 +155,18 @@ theorem maskAdj_tau_add_extractExtDirect {hm k s tau : Nat}
     · have hvk : v < k := Nat.lt_trans hgt huk
       have hb_lt : pairBitIdx v u < kbits := pairBitIdx_lt hvk huk hne
       rw [hroot v u hvk huk]
-      unfold maskAdj
-      rw [beq_false_of_ne hne, Bool.not_false, Bool.true_and,
-        maskHasBit_add_mul_two_pow_of_lt _ _ _ _ hb_lt]
+      simp only [maskAdj, beq_false_of_ne hne, Bool.not_false, Bool.true_and]
+      exact maskHasBit_add_mul_two_pow_of_lt _ _ _ _ hb_lt
     · have hku : k ≤ u := by omega
       have hb_ge : kbits ≤ pairBitIdx v u := by
         rw [pairBitIdx_of_lt hgt]
         exact Nat.le_add_right_of_le (tri_mono hku)
+      have hk_le_m : kbits ≤ m * (m - 1) / 2 := tri_mono (Nat.le_add_right k s)
       have hb_lt_m : pairBitIdx v u < m * (m - 1) / 2 := pairBitIdx_lt hv hu hne
       let d := pairBitIdx v u - kbits
       have hd_lt : d < ebits := by dsimp [d, ebits]; omega
       have hb_eq : pairBitIdx v u = kbits + d := by dsimp [d]; omega
-      unfold maskAdj
+      conv_lhs => unfold maskAdj
       rw [beq_false_of_ne hne, Bool.not_false, Bool.true_and, hb_eq,
         maskHasBit_add_mul_two_pow_ge _ _ _ _ htau]
       unfold extractExtDirect
@@ -254,7 +250,7 @@ private lemma insertEverywhere_props (x : Nat) :
 
 private lemma mem_insertEverywhere_append (x : Nat) :
     ∀ (a b : List Nat), a ++ x :: b ∈ insertEverywhere x (a ++ b)
-  | [], b => by simp [insertEverywhere]
+  | [], b => by cases b <;> simp [insertEverywhere]
   | y :: a, b => by
     simp only [List.cons_append, insertEverywhere, List.mem_cons, List.mem_map]
     right
@@ -272,7 +268,7 @@ private lemma nodup_length_le_of_lt :
       have hnd_ab : (a ++ b).Nodup := hnd.sublist (by simp)
       have hm_not_a : m ∉ a := by
         have hdisj := (List.nodup_append.mp hnd).2.2
-        exact fun ha => hdisj ha List.mem_cons_self rfl
+        exact fun ha => hdisj m ha m List.mem_cons_self rfl
       have hm_not_b : m ∉ b := (List.nodup_cons.mp (List.nodup_append.mp hnd).2.1).1
       have hlt_ab : ∀ x ∈ a ++ b, x < m := by
         intro x hx
@@ -318,6 +314,7 @@ theorem allPermLists_spec :
         have hr_not : r ∉ base := fun hr => Nat.lt_irrefl r (hbase_lt r hr)
         exact (insertEverywhere_props r base hr_not hbase_nd).1
       · refine ih_nd.pairwise_of_forall_ne (fun b1 hb1 b2 hb2 hne => ?_)
+        dsimp only [Function.onFun]
         rw [List.disjoint_left]
         intro l' hl1 hl2
         obtain ⟨_, hb1_nd, hb1_lt⟩ := (ih_iff b1).mp hb1
@@ -350,7 +347,7 @@ theorem allPermLists_spec :
         have hnd_ab : (a ++ b).Nodup := hnd.sublist (by simp)
         have hr_not_a : r ∉ a := by
           have hdisj := (List.nodup_append.mp hnd).2.2
-          exact fun ha => hdisj ha List.mem_cons_self rfl
+          exact fun ha => hdisj r ha r List.mem_cons_self rfl
         have hr_not_b : r ∉ b := (List.nodup_cons.mp (List.nodup_append.mp hnd).2.1).1
         have hlt_ab : ∀ x ∈ a ++ b, x < r := by
           intro x hx
@@ -569,7 +566,7 @@ theorem graphFlagIdx_lt {C : Canon8Cert} {T : TypeSOSCert}
   split_ifs with hS
   · unfold TypeSOSCert.valid at hT
     simp only [Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true, List.mem_range] at hT
-    rcases hT with ⟨⟨⟨_, hpet⟩, _⟩, _⟩
+    rcases hT with ⟨⟨⟨⟨_, hpet⟩, _⟩, _⟩, _⟩
     exact (hpet _ (encodeBits_lt _ _)).1
   · exact hnf_pos
 
@@ -585,13 +582,17 @@ theorem graphFlagIdx_of_orderEmb (T : TypeSOSCert) {r n : Nat}
   by_cases hS : S.card = T.s
   · have hS' : (S.map ι.toEmbedding).card = T.s := hcard.trans hS
     rw [dif_pos hS', dif_pos hS]
-    have hemb : (S.map ι.toEmbedding).orderEmbOfFin hS' = (S.orderEmbOfFin hS).trans ι := by
-      refine Finset.orderEmbOfFin_unique hS' (fun i => ?_)
-      simp only [OrderEmbedding.trans_apply, Finset.mem_map, RelEmbedding.coe_toEmbedding]
+    have hemb_fn : ⇑((S.orderEmbOfFin hS).trans ι) = ⇑((S.map ι.toEmbedding).orderEmbOfFin hS') := by
+      refine Finset.orderEmbOfFin_unique hS' (fun i => ?_) (OrderEmbedding.strictMono ((S.orderEmbOfFin hS).trans ι))
+      simp only [RelEmbedding.trans_apply, Finset.mem_map, RelEmbedding.coe_toEmbedding]
       exact ⟨S.orderEmbOfFin hS i, Finset.orderEmbOfFin_mem S hS i, rfl⟩
-    congr 1
-    congr 1
-    funext b
+    have hemb : (S.map ι.toEmbedding).orderEmbOfFin hS' = (S.orderEmbOfFin hS).trans ι :=
+      RelEmbedding.ext (fun i => (congrFun hemb_fn i).symm)
+    apply congrArg T.flagOfExt
+    have henc_eq : ∀ (m : Nat) (f g : Nat → Bool), (∀ b, f b = g b) → encodeBits f m = encodeBits g m := by
+      intro m f g hfg; congr; funext b; exact hfg b
+    apply henc_eq
+    intro b
     dsimp only
     rw [hemb]
     cases hk1 : decide ((decodePair (T.k * (T.k - 1) / 2 + b)).1 < T.k) <;>
@@ -622,23 +623,20 @@ theorem graphFlagIdx_of_iso {C : Canon8Cert} {T : TypeSOSCert}
     let S' := S.map φ.toEquiv.toEmbedding
     let emb1 := S.orderEmbOfFin hS
     let emb2 := S'.orderEmbOfFin hS'
-    have hcardS' : Fintype.card (S' : Set (Fin r)) = Fintype.card (Fin T.s) := by
-      rw [Fintype.card_coe, Fintype.card_fin, hS']
-    let b1 : Fin T.s → (S' : Set (Fin r)) := fun i =>
-      ⟨φ.toEquiv (emb1 i), Finset.mem_coe.mpr (Finset.mem_map.mpr ⟨emb1 i, Finset.orderEmbOfFin_mem S hS i, rfl⟩)⟩
-    let b2 : Fin T.s → (S' : Set (Fin r)) := fun i =>
-      ⟨emb2 i, Finset.orderEmbOfFin_mem S' hS' i⟩
-    have hb1_inj : Function.Injective b1 := fun i j h =>
-      emb1.injective (φ.toEquiv.injective (congrArg Subtype.val h))
-    have hb2_inj : Function.Injective b2 := fun i j h =>
-      emb2.injective (congrArg Subtype.val h)
-    let e1 := Equiv.ofBijective b1 ((Fintype.bijective_iff_injective_and_card b1).mpr ⟨hb1_inj, hcardS'.symm⟩)
-    let e2 := Equiv.ofBijective b2 ((Fintype.bijective_iff_injective_and_card b2).mpr ⟨hb2_inj, hcardS'.symm⟩)
-    let ρ : Equiv.Perm (Fin T.s) := e1.trans e2.symm
-    have hρ : ∀ i : Fin T.s, emb2 (ρ i) = φ.toEquiv (emb1 i) := by
+    have hex_ρ : ∀ i : Fin T.s, ∃ j : Fin T.s, emb2 j = φ.toEquiv (emb1 i) := by
       intro i
-      have h : b2 (e2.symm (e1 i)) = b1 i := e2.apply_symm_apply (e1 i)
-      exact congrArg Subtype.val h
+      have hmem : φ.toEquiv (emb1 i) ∈ Set.range emb2 := by
+        rw [Finset.range_orderEmbOfFin]
+        exact Finset.mem_coe.mpr (Finset.mem_map.mpr ⟨emb1 i, Finset.orderEmbOfFin_mem S hS i, rfl⟩)
+      obtain ⟨j, hj⟩ := hmem
+      exact ⟨j, hj⟩
+    let ρ_fn (i : Fin T.s) : Fin T.s := (hex_ρ i).choose
+    have hρ_fn : ∀ i : Fin T.s, emb2 (ρ_fn i) = φ.toEquiv (emb1 i) := fun i => (hex_ρ i).choose_spec
+    have hρ_inj : Function.Injective ρ_fn := fun i j hij =>
+      emb1.injective (φ.toEquiv.injective (by rw [← hρ_fn i, ← hρ_fn j, hij]))
+    let ρ : Equiv.Perm (Fin T.s) :=
+      Equiv.ofBijective ρ_fn ((Fintype.bijective_iff_injective_and_card ρ_fn).mpr ⟨hρ_inj, rfl⟩)
+    have hρ : ∀ i : Fin T.s, emb2 (ρ i) = φ.toEquiv (emb1 i) := hρ_fn
     let ps := codeOfPerm ρ
     have hps_mem : ps ∈ allPermCodes T.s := codeOfPerm_mem_allPermCodes ρ
     have hps_dig : ∀ i : Fin T.s, permDigit ps i.val = (ρ i).val :=
@@ -708,7 +706,7 @@ theorem graphFlagIdx_of_iso {C : Canon8Cert} {T : TypeSOSCert}
             have h_not_k : ¬ (T.k + permDigit ps (idx - T.k) < T.k) := by omega
             have h_sub2 : (T.k + permDigit ps (idx - T.k)) - T.k = (ρ ⟨idx - T.k, hsub⟩).val := by omega
             have hρ_lt := (ρ ⟨idx - T.k, hsub⟩).isLt
-            simp only [hlt_k, dite_false, hsub, dite_true, h_not_k, Option.map_some]
+            simp only [hlt_k, if_false, dite_false, hsub, dite_true, h_not_k, Option.map_some]
             rw [dif_pos (by omega : (T.k + permDigit ps (idx - T.k)) - T.k < T.s)]
             congr 1
             have heq_fin : (⟨(T.k + permDigit ps (idx - T.k)) - T.k, by omega⟩ : Fin T.s) =
@@ -784,7 +782,7 @@ theorem graphFlagIdx_of_iso {C : Canon8Cert} {T : TypeSOSCert}
                 dsimp [vAt2] at hwx; rw [dif_pos hxk] at hwx; exact Option.some.inj hwx.symm
               have hwy_eq : wy = φ.toEquiv (θ ⟨y, hyk⟩) := by
                 dsimp [vAt2] at hwy; rw [dif_pos hyk] at hwy; exact Option.some.inj hwy.symm
-              rw [hwx, hwy, hwx_eq, hwy_eq, H₂.adj_comm]
+              rw [hwx, hwy, hwx_eq, hwy_eq]; dsimp only; rw [H₂.adj_comm]
               have hadj_iff : H₂.Adj (φ.toEquiv (θ ⟨y, hyk⟩)) (φ.toEquiv (θ ⟨x, hxk⟩)) ↔
                   (maskGraph T.k T.tauMask).Adj ⟨y, hyk⟩ ⟨x, hxk⟩ :=
                 φ.map_rel_iff.trans (hθ.2 ⟨y, hyk⟩ ⟨x, hxk⟩)
@@ -807,7 +805,10 @@ theorem graphFlagIdx_of_iso {C : Canon8Cert} {T : TypeSOSCert}
                 maskHasBit_add_mul_two_pow_ge _ _ _ _ htau_lt]
               dsimp [ext2]
               rw [maskHasBit_encodeBits _ _ _ hd_lt, ← hb_eq, pairBitIdx_of_lt hyx,
-                decodePair_pairBitIdx hyx, hwx, hwy, H₂.adj_comm]
+                decodePair_pairBitIdx hyx, hwx, hwy]; dsimp only; rw [H₂.adj_comm]
+        change (match vAt1 a, vAt1 c with
+          | some u, some v => decide (H₁.Adj u v)
+          | _, _ => false) = maskAdj fullM (va a) (va c)
         rw [hfull_adj (va a) (va c) (hva_lt a ham) (hva_lt c hp2m),
           hva_map a ham, hva_map c hp2m]
         cases vAt1 a <;> cases vAt1 c <;> simp [φ.map_rel_iff]
@@ -824,8 +825,8 @@ theorem graphFlagIdx_of_iso {C : Canon8Cert} {T : TypeSOSCert}
       exact henc ebits _ _ hbits
     rw [hext_eq]
     unfold TypeSOSCert.valid at hT
-    simp only [Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true, List.mem_range] at hT
-    rcases hT with ⟨⟨⟨_, hpet⟩, _⟩, _⟩
+    simp only [Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq, List.all_eq_true, List.mem_range] at hT
+    rcases hT with ⟨⟨⟨⟨_, hpet⟩, _⟩, _⟩, _⟩
     exact ((hpet ext2 (encodeBits_lt _ _)).2 ps hps_mem).symm
   · have hS' : ¬ ((S.map φ.toEquiv.toEmbedding).card = T.s) := by rw [hcard]; exact hS
     rw [dif_neg hS', dif_neg hS]
@@ -844,10 +845,11 @@ theorem evalQ_symm (T : TypeSOSCert) (bulkScale a b : Nat) :
   unfold TypeSOSCert.evalQ
   rw [symQ_symm]
   congr 1
+  unfold evalPivots
   induction T.pivots with
   | nil => rfl
   | cons p rest ih =>
-    dsimp [evalPivots]
+    simp only [List.foldr_cons]
     rw [ih]
     ring
 
@@ -871,10 +873,12 @@ theorem graphTypeTerm_of_iso {C : Canon8Cert} {T : TypeSOSCert}
     refine ⟨φ.toEquiv.symm ∘ θ₂, ?_, ?_⟩
     · simp only [Finset.mem_filter, Finset.mem_univ, true_and]
       refine ⟨φ.toEquiv.symm.injective.comp hθ₂.1, fun i j => ?_⟩
-      have hiff := @SimpleGraph.Iso.map_rel_iff _ _ _ _ φ (φ.toEquiv.symm (θ₂ i)) (φ.toEquiv.symm (θ₂ j))
+      have hiff : H₂.Adj (φ.toEquiv (φ.toEquiv.symm (θ₂ i))) (φ.toEquiv (φ.toEquiv.symm (θ₂ j))) ↔
+          H₁.Adj (φ.toEquiv.symm (θ₂ i)) (φ.toEquiv.symm (θ₂ j)) := φ.map_rel_iff
       simp only [Equiv.apply_symm_apply] at hiff
       exact hiff.symm.trans (hθ₂.2 i j)
-    · funext i; simp
+    · funext i
+      exact φ.toEquiv.apply_symm_apply (θ₂ i)
   · intro θ hθ
     simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hθ
     let rem₁ : Finset (Fin 8) := Finset.univ \ Finset.image θ Finset.univ
@@ -898,6 +902,7 @@ theorem graphTypeTerm_of_iso {C : Canon8Cert} {T : TypeSOSCert}
     · intro S₁ hS₁
       rw [Finset.mem_powersetCard] at hS₁ ⊢
       refine ⟨?_, by rw [Finset.card_map]; exact hS₁.2⟩
+      change S₁.map φ.toEquiv.toEmbedding ⊆ rem₂
       rw [← hrem_map]
       exact Finset.map_subset_map.mpr hS₁.1
     · intro S₁ _ S₂ _ heq
@@ -945,7 +950,7 @@ theorem mem_sublistsOfLen_iff :
     constructor
     · rintro (⟨A, hA, rfl⟩ | hR)
       · obtain ⟨hsub, hlen⟩ := (mem_sublistsOfLen_iff c xs A).mp hA
-        exact ⟨List.Sublist.cons₂ x hsub, by simp [hlen]⟩
+        exact ⟨List.Sublist.cons_cons x hsub, by simp [hlen]⟩
       · obtain ⟨hsub, hlen⟩ := (mem_sublistsOfLen_iff (c + 1) xs L).mp hR
         exact ⟨List.Sublist.cons x hsub, hlen⟩
     · rintro ⟨hsub, hlen⟩
@@ -953,8 +958,7 @@ theorem mem_sublistsOfLen_iff :
       | cons _ hsub' =>
         right
         exact (mem_sublistsOfLen_iff (c + 1) xs L).mpr ⟨hsub', hlen⟩
-      | cons₂ _ hsub' =>
-        rename_i A
+      | @cons_cons A _ _ hsub' =>
         left
         exact ⟨A, (mem_sublistsOfLen_iff c xs A).mpr ⟨hsub', by simpa using hlen⟩, rfl⟩
 
@@ -982,15 +986,15 @@ theorem sublist_of_pairwise_lt :
     obtain ⟨hx_lt, hpx_tail⟩ := List.pairwise_cons.mp hpx
     obtain ⟨hy_lt, hpy_tail⟩ := List.pairwise_cons.mp hpy
     rcases List.mem_cons.mp (hmem y List.mem_cons_self) with rfl | hy_xs
-    · refine List.Sublist.cons₂ y (sublist_of_pairwise_lt hpx_tail hpy_tail (fun z hz => ?_))
-      rcases List.mem_cons.mp (hmem z (List.mem_cons_of_mem y hz)) with rfl | hz_xs
+    · refine List.Sublist.cons_cons _ (sublist_of_pairwise_lt hpx_tail hpy_tail (fun z hz => ?_))
+      rcases List.mem_cons.mp (hmem z (List.mem_cons_of_mem _ hz)) with rfl | hz_xs
       · exact False.elim (Nat.lt_irrefl z (hy_lt z hz))
       · exact hz_xs
     · refine List.Sublist.cons x (sublist_of_pairwise_lt hpx_tail hpy (fun z hz => ?_))
       rcases List.mem_cons.mp (hmem z hz) with rfl | hz_xs
-      · have hxy : z < y := hx_lt y hy_xs
+      · have hxy := hx_lt _ hy_xs
         rcases List.mem_cons.mp hz with rfl | hz_ys
-        · exact False.elim (Nat.lt_irrefl y hxy)
+        · exact False.elim (Nat.lt_irrefl _ hxy)
         · exact False.elim (Nat.lt_asymm hxy (hy_lt z hz_ys))
       · exact hz_xs
 
@@ -1012,10 +1016,10 @@ private lemma filter_not_contains_sublist :
         exact fun h => hx_not (hsub'.subset h)
       have hA_le : A.length ≤ xs.length := hsub'.length_le
       have hB_eq : (x :: xs).filter (fun v => !(A.contains v)) =
-          x :: xs.filter (fun v => !(A.contains v)) := by
-        simp [List.filter_cons, hx_not_A]
+          x :: xs.filter (fun v => !(A.contains v)) :=
+        List.filter_cons_of_pos (by rw [hx_not_A]; decide)
       refine ⟨?_, ?_, ?_⟩
-      · rw [hB_eq]; exact List.Sublist.cons₂ x ih_sub
+      · rw [hB_eq]; exact List.Sublist.cons_cons x ih_sub
       · rw [hB_eq, List.length_cons, List.length_cons, ih_len]; omega
       · rw [hB_eq]
         have hx_in_B : ((x :: xs.filter (fun v => !(A.contains v))).contains x) = true := by
@@ -1027,8 +1031,7 @@ private lemma filter_not_contains_sublist :
           have hvx : v ≠ x := fun h => hx_not (h ▸ hv)
           simp [List.contains_eq_mem, hvx]
         rw [h_tail, ih_inv]
-    | cons₂ _ hsub' =>
-      rename_i A'
+    | @cons_cons A' _ _ hsub' =>
       obtain ⟨ih_sub, ih_len, ih_inv⟩ := filter_not_contains_sublist xs A' hnd_xs hsub'
       have hx_in_A : ((x :: A').contains x) = true := by simp
       have hB_eq : (x :: xs).filter (fun v => !((x :: A').contains v)) =
@@ -1044,7 +1047,7 @@ private lemma filter_not_contains_sublist :
         have hx_not_B : (xs.filter (fun v => !(A'.contains v))).contains x = false := by
           rw [List.contains_eq_mem, decide_eq_false_iff_not]
           exact fun h => hx_not (ih_sub.subset h)
-        rw [List.filter_cons_of_pos (by simp [hx_not_B]), ih_inv]
+        rw [List.filter_cons_of_pos (by rw [hx_not_B]; decide), ih_inv]
 
 /-- **Half-Split Symmetry Factor of `2`**: for `rem = r0 :: remTail` of length `2 * s` (`1 ≤ s`,
 `rem.Nodup`) and any symmetric `F : List Nat → List Nat → Int`, summing `F S₁ (rem \ S₁)` over
@@ -1057,13 +1060,13 @@ theorem sum_sublistsOfLen_halfSplits {r0 : Nat} {remTail : List Nat} {s : Nat}
     ((sublistsOfLen (s - 1) remTail).map (fun A =>
       2 * F (r0 :: A) (remTail.filter (fun v => !(A.contains v))))).sum := by
   obtain ⟨hr0_not, hnd_tail⟩ := List.nodup_cons.mp hnd
-  have htail_len : remTail.length = 2 * s - 1 := by simpa using hlen
+  have htail_len : remTail.length = 2 * s - 1 := by
+    simp only [List.length_cons] at hlen; omega
   rcases Nat.exists_eq_add_of_le hs with ⟨k, rfl⟩
-  -- Note `1 + k = k + 1` and `(1 + k) - 1 = k`
   have hk_eq : 1 + k = k + 1 := Nat.add_comm 1 k
-  have hk_sub : (1 + k) - 1 = k := by omega
+  have hk_sub : k + 1 - 1 = k := Nat.add_sub_cancel k 1
   rw [hk_eq, hk_sub]
-  simp only [sublistsOfLen, List.map_append, List.sum_append, List.map_map]
+  simp only [sublistsOfLen, List.map_append, List.sum_append, List.map_map, Function.comp_def]
   have hleft :
       ((sublistsOfLen k remTail).map (fun A =>
         F (r0 :: A) ((r0 :: remTail).filter (fun v => !((r0 :: A).contains v))))) =
@@ -1103,13 +1106,13 @@ theorem sum_sublistsOfLen_halfSplits {r0 : Nat} {remTail : List Nat} {s : Nat}
         obtain ⟨hsubA, hlenA⟩ := (mem_sublistsOfLen_iff k remTail A).mp hA
         obtain ⟨hsubB, hlenB, _⟩ := filter_not_contains_sublist remTail A hnd_tail hsubA
         rw [mem_sublistsOfLen_iff]
-        exact ⟨hsubB, by omega⟩
+        exact ⟨hsubB, by dsimp [comp]; omega⟩
       · intro hB
         obtain ⟨hsubB, hlenB⟩ := (mem_sublistsOfLen_iff (k + 1) remTail B).mp hB
         obtain ⟨hsubA, hlenA, hinv⟩ := filter_not_contains_sublist remTail B hnd_tail hsubB
         refine ⟨comp B, ?_, hinv⟩
         rw [mem_sublistsOfLen_iff]
-        exact ⟨hsubA, by omega⟩
+        exact ⟨hsubA, by dsimp [comp]; omega⟩
     have hsum_perm :
         ((sublistsOfLen (k + 1) remTail).map (fun B =>
           F B ((r0 :: remTail).filter (fun v => !(B.contains v))))).sum =
@@ -1124,7 +1127,7 @@ theorem sum_sublistsOfLen_halfSplits {r0 : Nat} {remTail : List Nat} {s : Nat}
       rw [List.contains_eq_mem, decide_eq_false_iff_not]
       exact fun h => hr0_not (hsubB.subset h)
     have hfiltB : (r0 :: remTail).filter (fun v => !((comp A).contains v)) = r0 :: A := by
-      rw [List.filter_cons_of_pos (by simp [hr0_not_B]), hinv]
+      rw [List.filter_cons_of_pos (by rw [hr0_not_B]; decide), hinv]
     dsimp only [Function.comp]
     rw [hfiltB, hsym (comp A) (r0 :: A)]
   rw [hcomp_bij]
@@ -1172,16 +1175,18 @@ private lemma sortedList8_card_and_orderEmb {L : List Nat}
     · intro hv
       obtain ⟨idx, hidx, hval⟩ := List.getElem_of_mem hv
       refine ⟨⟨idx, hidx⟩, Fin.ext ?_⟩
-      simpa [f] using hval
+      dsimp [f]
+      exact hval
   have hcard : (listToFinset8 L).card = L.length := by
     rw [← himg, Finset.card_map, Finset.card_univ, Fintype.card_fin]
   refine ⟨hcard, fun hL i => ?_⟩
-  have heq : (listToFinset8 L).orderEmbOfFin hL = f := by
-    refine Finset.orderEmbOfFin_unique hL (fun j => ?_)
+  have heq_fn : ⇑f = ⇑((listToFinset8 L).orderEmbOfFin hL) := by
+    refine Finset.orderEmbOfFin_unique hL (fun j => ?_) (OrderEmbedding.strictMono f)
     rw [← himg]
     exact Finset.mem_map.mpr ⟨j, Finset.mem_univ j, rfl⟩
-  rw [heq]
-  simp [f, List.getD_eq_getElem?_getD, i.isLt]
+  have hfv : (f i).val = L[i.val]'i.isLt := rfl
+  rw [← congrFun heq_fn i, hfv]
+  simp [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem i.isLt]
 
 private lemma sublistsOfLen_toFinset_perm (c : Nat) {xs : List Nat}
     (hpw : xs.Pairwise (· < ·)) (hlt : ∀ x ∈ xs, x < 8) :
@@ -1293,7 +1298,9 @@ private lemma canonTable_unique_of_iso {k cnt : Nat} (hk : k ≤ 7) {gTab : PTre
             refine ih (x / 2) (y / 2) hx_div hy_div (fun idx hidx => ?_)
             have hbi := hbit (idx + 1) (Nat.succ_lt_succ hidx)
             unfold maskHasBit at hbi ⊢
-            rw [Nat.pow_succ, Nat.mul_comm (2 ^ idx) 2, ← Nat.div_div_eq_div_mul] at hbi
+            have hdiv2 : ∀ z : Nat, z / 2 ^ (idx + 1) = z / 2 / 2 ^ idx := fun z => by
+              rw [Nat.pow_succ', ← Nat.div_div_eq_div_mul]
+            rw [hdiv2 x, hdiv2 y] at hbi
             exact hbi
           omega
       refine hbits_eq B _ _ hltL hltR (fun idx hidx => ?_)
@@ -1319,7 +1326,9 @@ private lemma canonTable_unique_of_iso {k cnt : Nat} (hk : k ≤ 7) {gTab : PTre
             by_cases hlt_bc : bit < cur
             · rw [if_pos hlt_bc]
             · rw [if_neg hlt_bc]
-              rw [ih_b (bit - cur) (by omega) (cur + 1) (by omega), tri_succ_eq hcur]
+              rw [ih_b (bit - cur) (by omega) (cur + 1) (by omega)]
+              simp only [Nat.add_sub_cancel]
+              rw [tri_succ_eq hcur]
               omega
         simpa [u, v, decodePair] using hinv idx 1 (by omega)
       have hadj_iff := ψ.map_rel_iff (a := (⟨u, huk⟩ : Fin k)) (b := (⟨v, h2k⟩ : Fin k))
@@ -1330,7 +1339,7 @@ private lemma canonTable_unique_of_iso {k cnt : Nat} (hk : k ≤ 7) {gTab : PTre
       change maskAdj (gTab.lookup 0 b) (permDigit p u) (permDigit p v) = true ↔
         maskHasBit (gTab.lookup 0 a) idx = true
       rw [hdig_u, hdig_v]
-      change (maskGraph k (gTab.lookup 0 b)).Adj (ψ.toEquiv ⟨u, huk⟩) (ψ.toEquiv ⟨v, h2k⟩) ↔ _
+      change (maskGraph k (gTab.lookup 0 b)).Adj (ψ ⟨u, huk⟩) (ψ ⟨v, h2k⟩) ↔ _
       rw [hadj_iff]
       change maskAdj (gTab.lookup 0 a) u v = true ↔ _
       unfold maskAdj
@@ -1451,10 +1460,12 @@ theorem evalTypeFromPairs_eq {C : Canon8Cert} {T : TypeSOSCert}
     rw [← map_mul_sum]
     refine congrArg List.sum (List.map_congr_left (fun ab hab => ?_))
     obtain ⟨ha, hb⟩ := hbound ab hab
-    rw [hQ_sym_eq ab.1 ab.2 ha hb, ← map_mul_sum]
-    ring_nf
-    rw [← map_mul_sum]
-    refine congrArg List.sum (List.map_congr_left (fun _ _ => by ring))
+    rw [hQ_sym_eq ab.1 ab.2 ha hb]
+    have hc2 : (bulkScale : Int) * (2 * (T.autPerms.map (fun ag =>
+          symQ T.Q_bulk (ag.2.getD ab.1 0) (ag.2.getD ab.2 0))).sum) =
+        2 * ((bulkScale : Int) * (T.autPerms.map (fun ag =>
+          symQ T.Q_bulk (ag.2.getD ab.1 0) (ag.2.getD ab.2 0))).sum) := by ring
+    rw [hc2, ← map_mul_sum]
   have hpiv :
       (T.pivots.map (fun p =>
         (p.1 : Int) *
@@ -1487,11 +1498,12 @@ theorem evalTypeFromPairs_eq {C : Canon8Cert} {T : TypeSOSCert}
       refine congrArg List.sum (List.map_congr_left (fun _ _ => by ring))
     rw [h1, sum_map_comm T.pivots pairs]
     refine congrArg List.sum (List.map_congr_left (fun ab _ => ?_))
-    rw [← map_mul_sum, sum_map_comm T.pivots T.autPerms]
+    rw [map_mul_sum, sum_map_comm T.pivots T.autPerms]
     congr 1
     refine congrArg List.sum (List.map_congr_left (fun ag _ => ?_))
     unfold evalPivots
     rw [foldr_add_eq_map_sum]
+  dsimp only
   rw [hbulk, hpiv, ← map_add_sum]
   refine congrArg List.sum (List.map_congr_left (fun ab _ => ?_))
   rw [← mul_add, ← map_add_sum]
@@ -1521,7 +1533,7 @@ private lemma graphFlagIdx_mask8_root_aut {C : Canon8Cert} {T : TypeSOSCert}
           (fun idx => if idx < T.k then rootFn (permDigit ag.1 idx) else S_list.getD (idx - T.k) 0)) := by
     unfold graphFlagIdx
     rw [dif_pos hcard_eq]
-    congr 1
+    apply congrArg T.flagOfExt
     unfold extractExtDirect
     have hk_le_m : T.k * (T.k - 1) / 2 ≤ (T.k + T.s) * (T.k + T.s - 1) / 2 :=
       tri_mono (Nat.le_add_right T.k T.s)
@@ -1550,20 +1562,33 @@ private lemma graphFlagIdx_mask8_root_aut {C : Canon8Cert} {T : TypeSOSCert}
       intro z hz
       by_cases hzk : z < T.k
       · refine ⟨θ_ag ⟨z, hzk⟩, dif_pos hzk, ?_⟩
-        rw [if_pos hzk]; rfl
+        rw [if_pos hzk]
       · have hzs : z - T.k < T.s := by omega
-        have hzs' : z - T.k < S_list.length := by omega
         refine ⟨(listToFinset8 S_list).orderEmbOfFin hcard_eq ⟨z - T.k, hzs⟩, ?_, ?_⟩
         · rw [dif_neg hzk, dif_pos hzs]
         · rw [if_neg hzk]
-          have h1 := hembS (hcard_eq.trans hlen.symm) ⟨z - T.k, hzs'⟩
-          simpa using h1
+          have hzs_len : z - T.k < S_list.length := by omega
+          have h1 := hembS hcardS ⟨z - T.k, hzs_len⟩
+          have hcast : ((listToFinset8 S_list).orderEmbOfFin hcard_eq ⟨z - T.k, hzs⟩) =
+              ((listToFinset8 S_list).orderEmbOfFin hcardS ⟨z - T.k, hzs_len⟩) := by
+            have hgen : ∀ (k1 k2 : Nat) (_ : k1 = k2) (hc1 : (listToFinset8 S_list).card = k1)
+                (hc2 : (listToFinset8 S_list).card = k2) (i1 : Fin k1) (i2 : Fin k2),
+                i1.val = i2.val →
+                (listToFinset8 S_list).orderEmbOfFin hc1 i1 =
+                  (listToFinset8 S_list).orderEmbOfFin hc2 i2 := by
+              rintro k1 _ rfl hc1 hc2 i1 i2 hval
+              cases Fin.ext hval
+              rfl
+            exact hgen T.s S_list.length hlen.symm hcard_eq hcardS _ _ rfl
+          rw [hcast, h1]
     obtain ⟨ua, hua_eq, hua_val⟩ := hvAt a ham
     obtain ⟨uc, huc_eq, huc_val⟩ := hvAt c hp2m
     dsimp only
     rw [hua_eq, huc_eq]
-    change decide (maskAdj hm ua.val uc.val = true) = maskAdj hm _ _
-    rw [hua_val, huc_val, Bool.decide_coe]
+    dsimp only
+    rw [Bool.eq_iff_iff, decide_eq_true_eq]
+    change maskAdj hm ua.val uc.val = true ↔ _
+    rw [hua_val, huc_val]
   rw [hgidx]
   -- Now relate `extractExtDirect` with `permuteRootExt`:
   have hperm_ext :
@@ -1607,8 +1632,8 @@ private lemma graphFlagIdx_mask8_root_aut {C : Canon8Cert} {T : TypeSOSCert}
         va (rva idx) = (if idx < T.k then rootFn (permDigit ag.1 idx) else S_list.getD (idx - T.k) 0) := by
       intro idx hidx; dsimp [va, rva]
       by_cases hlt : idx < T.k
-      · rw [if_pos hlt, if_pos (hpr_lt idx hlt), if_pos hlt]
-      · rw [if_neg hlt, if_neg hlt]
+      · simp only [if_pos hlt, if_pos (hpr_lt idx hlt)]
+      · simp only [if_neg hlt]
     dsimp only
     have hadj_full := maskAdj_tau_add_extractExtDirect (hm := hm) (k := T.k) (s := T.s) htau_lt va hroot_adj
       (hrva_lt a ham) (hrva_lt c hp2m)
@@ -1651,6 +1676,7 @@ private lemma matchedSubset_eq_fiber {C : Canon8Cert} {T : TypeSOSCert}
   obtain ⟨hrem_sub, hrem_len_raw, _⟩ := filter_not_contains_sublist v8 R hv8_nd hR_sub
   have hrem_len : rem.length = 2 * T.s := by
     have hv8_len : v8.length = 8 := List.length_range
+    dsimp [rem] at hrem_len_raw ⊢
     omega
   have hrem_pw : rem.Pairwise (· < ·) := hv8_pw.sublist hrem_sub
   have hrem_nd : rem.Nodup := hrem_pw.imp (fun h => Nat.ne_of_lt h)
@@ -1663,7 +1689,7 @@ private lemma matchedSubset_eq_fiber {C : Canon8Cert} {T : TypeSOSCert}
   unfold TypeSOSCert.valid at hT_copy
   simp only [Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq, List.all_eq_true,
     List.mem_range] at hT_copy
-  rcases hT_copy with ⟨⟨⟨⟨hf_lt, haut_fst⟩, haut_act⟩, _⟩⟩
+  rcases hT_copy with ⟨⟨⟨⟨_, hf_lt⟩, haut_fst⟩, haut_act⟩, _⟩
   let θ₀ : Fin T.k → Fin 8 := fun i => ⟨rootFn i.val, hroot_lt i.val i.isLt⟩
   -- Every `ag ∈ T.autPerms` has `checkPermIso T.k T.tauMask T.tauMask ag.1 = true`:
   have hag_iso : ∀ ag ∈ T.autPerms, checkPermIso T.k T.tauMask T.tauMask ag.1 = true := by
@@ -1717,7 +1743,8 @@ private lemma matchedSubset_eq_fiber {C : Canon8Cert} {T : TypeSOSCert}
       refine congrArg List.sum (List.map_congr_left (fun A _ => ?_))
       dsimp only
       rw [← map_mul_sum]
-    change (((sublistsOfLen (T.s - 1) remTail).map _).sum) = _
+    rw [Function.comp_def]
+    dsimp only
     rw [hpull2]
     -- For each `ag ∈ T.autPerms`, rewrite the inner sum over `A` to `∑ S₁ ∈ powersetCard T.s remF, ...`:
     have hinner_ag : ∀ ag ∈ T.autPerms,
@@ -1762,7 +1789,7 @@ private lemma matchedSubset_eq_fiber {C : Canon8Cert} {T : TypeSOSCert}
       have hfin_sum :
           ∑ S₁ ∈ Finset.powersetCard T.s (listToFinset8 (r0 :: remTail)), g_fn S₁ =
           (((sublistsOfLen T.s (r0 :: remTail)).map listToFinset8).map g_fn).sum := by
-        rw [← Finset.sum_toList]
+        rw [← Finset.sum_map_toList]
         exact (hperm_fin.map g_fn).sum_eq.symm
       rw [hfin_sum, List.map_map]
       refine congrArg List.sum (List.map_congr_left (fun S1 hS1 => ?_))
@@ -1770,7 +1797,7 @@ private lemma matchedSubset_eq_fiber {C : Canon8Cert} {T : TypeSOSCert}
       obtain ⟨hS1_sub, hS1_len⟩ := (mem_sublistsOfLen_iff T.s (r0 :: remTail) S1).mp hS1
       let S2 := (r0 :: remTail).filter (fun v => !(S1.contains v))
       obtain ⟨hS2_sub, hS2_len_raw, _⟩ := filter_not_contains_sublist (r0 :: remTail) S1 hnd_r hS1_sub
-      have hS2_len : S2.length = T.s := by omega
+      have hS2_len : S2.length = T.s := by rw [hS2_len_raw, hlen_r, hS1_len]; omega
       have hS1_pw : S1.Pairwise (· < ·) := hpw_r.sublist hS1_sub
       have hS2_pw : S2.Pairwise (· < ·) := hpw_r.sublist hS2_sub
       have hS1_lt : ∀ x ∈ S1, x < 8 := fun x hx => hlt_r x (hS1_sub.subset hx)
@@ -1849,7 +1876,10 @@ private lemma matchedSubset_eq_fiber {C : Canon8Cert} {T : TypeSOSCert}
         simp only [Finset.mem_image, Finset.mem_univ, true_and, Function.comp_apply]
         rw [← himg₀]
         simp only [Finset.mem_image, Finset.mem_univ, true_and]
-        exact ⟨fun ⟨i, hi⟩ => ⟨α i, hi⟩, fun ⟨j, hj⟩ => ⟨(Equiv.ofBijective α hα_bij).symm j, by simpa using hj⟩⟩
+        refine ⟨fun ⟨i, hi⟩ => ⟨α i, hi⟩, fun ⟨j, hj⟩ => ⟨(Equiv.ofBijective α hα_bij).symm j, ?_⟩⟩
+        have happ : α ((Equiv.ofBijective α hα_bij).symm j) = j := (Equiv.ofBijective α hα_bij).apply_symm_apply j
+        rw [happ]
+        exact hj
     have hθOf_nd : (T.autPerms.map θOf).Nodup := by
       have hnd_ag : T.autPerms.Nodup := List.Nodup.of_map Prod.fst haut_nd
       -- Even cleaner: `haut_nd` says `Prod.fst` is injective on `T.autPerms`!
@@ -1880,17 +1910,7 @@ private lemma matchedSubset_eq_fiber {C : Canon8Cert} {T : TypeSOSCert}
         rw [dif_pos (hag_pr_lt ag1 hag1 i hi_k), dif_pos (hag_pr_lt ag2 hag2 i hi_k)] at hfi
         exact congrArg Fin.val (hθ₀.1 hfi)
       have hfst_eq : ag1.1 = ag2.1 := by rw [← hl1_enc, ← hl2_enc, hl_eq]
-      -- Since `(T.autPerms.map Prod.fst).Nodup`, `ag1.1 = ag2.1` implies `ag1 = ag2`!
-      clear * - haut_nd hag1 hag2 hfst_eq
-      induction T.autPerms with
-      | nil => simp at hag1
-      | cons hd tl ih =>
-        simp only [List.map_cons, List.nodup_cons, List.mem_map] at haut_nd
-        rcases List.mem_cons.mp hag1 with rfl | h1 <;> rcases List.mem_cons.mp hag2 with rfl | h2
-        · rfl
-        · exfalso; exact haut_nd.1 ⟨ag2, h2, hfst_eq.symm⟩
-        · exfalso; exact haut_nd.1 ⟨ag1, h1, hfst_eq⟩
-        · exact ih haut_nd.2 h1 h2
+      exact (List.nodup_map_iff_inj_on hnd_ag).mp haut_nd ag1 hag1 ag2 hag2 hfst_eq
     have hperm_fib : (T.autPerms.map θOf).Perm Fib.toList := by
       refine (List.perm_ext_iff_of_nodup hθOf_nd (Finset.nodup_toList _)).mpr (fun θ => ?_)
       rw [List.mem_map, Finset.mem_toList]
@@ -1949,7 +1969,7 @@ private lemma matchedSubset_eq_fiber {C : Canon8Cert} {T : TypeSOSCert}
         rw [hpr_eq, hpr_dig i, dif_pos (α i).isLt]
         exact hα_spec i
     have hfib_sum : ∑ θ ∈ Fib, hFn θ = ((T.autPerms.map θOf).map hFn).sum := by
-      rw [← Finset.sum_toList]
+      rw [← Finset.sum_map_toList]
       exact (hperm_fib.map hFn).sum_eq.symm
     rw [hfib_sum, List.map_map]
     refine congrArg List.sum (List.map_congr_left (fun ag hag => ?_))
@@ -1988,7 +2008,7 @@ private lemma partition_sum_by_image {k : Nat} (H₀ : SimpleGraph (Fin 8)) (T :
   let gW (W : Finset (Fin 8)) : Int := ∑ θ ∈ E.filter (fun θ => Finset.image θ Finset.univ = W), f θ
   have hsum_eq : ∑ W ∈ Finset.powersetCard T.k (Finset.univ : Finset (Fin 8)), gW W =
       (((sublistsOfLen T.k (List.range 8)).map listToFinset8).map gW).sum := by
-    rw [← Finset.sum_toList]
+    rw [← Finset.sum_map_toList]
     exact (hperm.map gW).sum_eq.symm
   rw [hsum_eq, List.map_map]
   rfl
@@ -2033,10 +2053,10 @@ private lemma evalTypeK_canon_eq {C : Canon8Cert} {T : TypeSOSCert}
   set ik := (canonOf mk).1
   set pk := (canonOf mk).2
   have hmk_adj : ∀ a b, a < T.k → b < T.k →
-      maskAdj mk a b = maskAdj hm (R.getD a 0) (R.getD b 0) :=
-    maskAdj_pullbackMask _
-      (fun u v _ _ => maskAdj_symm hm _ _)
-      (fun u _ => maskAdj_irrefl hm _)
+      maskAdj mk a b = maskAdj hm (R.getD a 0) (R.getD b 0) := fun a b ha hb =>
+    maskAdj_pullbackMask (r := T.k) (fun a b => maskAdj hm (R.getD a 0) (R.getD b 0))
+      (fun u v _ _ => maskAdj_symm hm (R.getD u 0) (R.getD v 0))
+      (fun u _ => maskAdj_irrefl hm (R.getD u 0)) ha hb
   by_cases hik : ik = T.canonIdx
   · rw [if_pos (beq_iff_eq.mpr hik)]
     rw [hik, ← htau_eq] at hpk_iso
@@ -2057,7 +2077,8 @@ private lemma evalTypeK_canon_eq {C : Canon8Cert} {T : TypeSOSCert}
       intro a b ha hb heq
       have ha' : a < R.length := by omega
       have hb' : b < R.length := by omega
-      simp only [List.getD_eq_getElem?_getD, ha', hb', Option.getD_some] at heq
+      simp only [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem ha',
+        List.getElem?_eq_getElem hb', Option.getD_some] at heq
       rcases lt_trichotomy a b with hab | rfl | hba
       · exact False.elim (Nat.ne_of_lt ((List.pairwise_iff_getElem.mp hR_pw) a b ha' hb' hab) heq)
       · rfl
@@ -2111,14 +2132,6 @@ private lemma evalTypeK_canon_eq {C : Canon8Cert} {T : TypeSOSCert}
     exfalso
     simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hθ
     rcases hθ with ⟨hθ_emb, hθ_img⟩
-    -- Build `maskGraph T.k T.tauMask ≃g maskGraph T.k mk`, contradicting `ik ≠ T.canonIdx`!
-    have hR_get_mem : ∀ j < T.k, (⟨R.getD j 0, by
-        have hj' : j < R.length := by omega
-        simpa [List.getD_eq_getElem?_getD, hj'] using hR_lt _ (List.getElem_mem hj')⟩ : Fin 8) ∈ listToFinset8 R := by
-      intro j hj
-      rw [mem_listToFinset8]
-      have hj' : j < R.length := by omega
-      simpa [List.getD_eq_getElem?_getD, hj'] using List.getElem_mem hj'
     -- Map each `i : Fin T.k` to the unique `j : Fin T.k` with `R.getD j 0 = (θ i).val`:
     have hex_j : ∀ i : Fin T.k, ∃ j : Fin T.k, R.getD j.val 0 = (θ i).val := by
       intro i
@@ -2161,7 +2174,7 @@ theorem evalSingleMaskQuad_eq_graphSum {C : Canon8Cert} {cert : FlagSOSCert}
   -- Unpack `hHdr`, `hC`, and `h46`:
   unfold FlagSOSCert.validHeader at hHdr
   simp only [Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true] at hHdr
-  rcases hHdr with ⟨⟨⟨⟨⟨_, hT0⟩, hT2⟩, hT4⟩, hT6⟩, _⟩
+  rcases hHdr with ⟨⟨⟨⟨⟨⟨_, hT0⟩, hT2⟩, hT4⟩, hT6⟩, _⟩, _⟩
   unfold checkCanonTables46 at h46
   simp only [Bool.and_eq_true, List.all_eq_true, List.mem_range, decide_eq_true_eq] at h46
   rcases h46 with ⟨⟨⟨⟨⟨h4_mono, h4_min⟩, h4_can⟩, h6_mono⟩, h6_min⟩, h6_can⟩
@@ -2181,9 +2194,10 @@ theorem evalSingleMaskQuad_eq_graphSum {C : Canon8Cert} {cert : FlagSOSCert}
        | none => 0
        | some T => evalTypeFromPairs cert.bulkScale T (matchedFlagPairs hm T (fun _ => 0) (List.range 8))) =
       (cert.type0.toList.map (fun T => graphTypeTerm cert.bulkScale T (maskGraph 8 hm))).sum := by
-    cases cert.type0 with
+    cases hc0 : cert.type0 with
     | none => simp
     | some T =>
+      rw [hc0] at hT0
       simp only [Option.toList_some, List.map_cons, List.map_nil, List.sum_cons, List.sum_nil, add_zero]
       simp only [Bool.and_eq_true, beq_iff_eq] at hT0
       rcases hT0 with ⟨hk0, hTv⟩
@@ -2223,9 +2237,10 @@ theorem evalSingleMaskQuad_eq_graphSum {C : Canon8Cert} {cert : FlagSOSCert}
              matchedFlagPairs hm T (fun i => R.getD i 0) rem)
          evalTypeFromPairs cert.bulkScale T pairs2) =
       (cert.type2.toList.map (fun T => graphTypeTerm cert.bulkScale T (maskGraph 8 hm))).sum := by
-    cases cert.type2 with
+    cases hc2 : cert.type2 with
     | none => simp
     | some T =>
+      rw [hc2] at hT2
       simp only [Option.toList_some, List.map_cons, List.map_nil, List.sum_cons, List.sum_nil, add_zero]
       simp only [Bool.and_eq_true, beq_iff_eq] at hT2
       rcases hT2 with ⟨hk2, hTv⟩
@@ -2238,10 +2253,12 @@ theorem evalSingleMaskQuad_eq_graphSum {C : Canon8Cert} {cert : FlagSOSCert}
       rw [evalTypeFromPairs_flatMap]
       unfold graphTypeTerm
       rw [partition_sum_by_image (maskGraph 8 hm) T hk2]
-      conv_rhs => rw [hk2]
+      have hsub2 : sublistsOfLen 2 (List.range 8) = sublistsOfLen T.k (List.range 8) := by rw [hk2]
+      rw [hsub2]
       refine congrArg List.sum (List.map_congr_left (fun R hR => ?_))
       dsimp only
-      obtain ⟨hR_sub, hR_len⟩ := (mem_sublistsOfLen_iff 2 (List.range 8) R).mp hR
+      obtain ⟨hR_sub, hR_len⟩ := (mem_sublistsOfLen_iff T.k (List.range 8) R).mp hR
+      rw [hk2] at hR_len
       have hR_pw : R.Pairwise (· < ·) := List.pairwise_lt_range.sublist hR_sub
       have hR_lt : ∀ x ∈ R, x < 8 := fun x hx => List.mem_range.mp (hR_sub.subset hx)
       rcases R with _ | ⟨u, _ | ⟨v, _ | _⟩⟩
@@ -2250,7 +2267,9 @@ theorem evalSingleMaskQuad_eq_graphSum {C : Canon8Cert} {cert : FlagSOSCert}
       · have huv_lt : u < v := (List.pairwise_cons.mp hR_pw).1 v List.mem_cons_self
         have hu8 : u < 8 := hR_lt u List.mem_cons_self
         have hv8 : v < 8 := hR_lt v (List.mem_cons_of_mem u List.mem_cons_self)
-        dsimp [List.getD]
+        have hget0 : ([u, v] : List Nat).getD 0 0 = u := rfl
+        have hget1 : ([u, v] : List Nat).getD 1 0 = v := rfl
+        rw [hget0, hget1]
         by_cases hadj : maskAdj hm u v = true
         · rw [if_pos hadj]
           have hz : evalTypeFromPairs cert.bulkScale T [] = 0 := by simp [evalTypeFromPairs]
@@ -2281,27 +2300,30 @@ theorem evalSingleMaskQuad_eq_graphSum {C : Canon8Cert} {cert : FlagSOSCert}
           revert htau_adj; decide
         · have hadj_f : maskAdj hm u v = false := Bool.eq_false_iff.mpr hadj
           rw [if_neg hadj]
-          have hR_tk : [u, v] ∈ sublistsOfLen T.k (List.range 8) := hk2 ▸ hR
           let rootFn (i : Nat) : Nat := ([u, v] : List Nat).getD i 0
+          have hr0 : rootFn 0 = u := rfl
+          have hr1 : rootFn 1 = v := rfl
           have hroot_lt : ∀ i < T.k, rootFn i < 8 := by
             intro i hi; have : i = 0 ∨ i = 1 := by omega
-            rcases this with rfl | rfl <;> dsimp [rootFn, List.getD] <;> assumption
+            rcases this with rfl | rfl
+            · rw [hr0]; exact hu8
+            · rw [hr1]; exact hv8
           have hθ₀ : isRootEmbed T (maskGraph 8 hm) (fun i : Fin T.k => ⟨rootFn i.val, hroot_lt i.val i.isLt⟩) := by
             refine ⟨fun i j hij => ?_, fun i j => ?_⟩
             · have hi : i.val = 0 ∨ i.val = 1 := by omega
               have hj : j.val = 0 ∨ j.val = 1 := by omega
-              have hv := congrArg Fin.val hij
+              have hv : rootFn i.val = rootFn j.val := congrArg Fin.val hij
               rcases hi with h1 | h1 <;> rcases hj with h2 | h2
               · exact Fin.ext (h1.trans h2.symm)
-              · dsimp [rootFn] at hv; rw [h1, h2] at hv; dsimp [List.getD] at hv; omega
-              · dsimp [rootFn] at hv; rw [h1, h2] at hv; dsimp [List.getD] at hv; omega
+              · rw [h1, h2, hr0, hr1] at hv; omega
+              · rw [h1, h2, hr1, hr0] at hv; omega
               · exact Fin.ext (h1.trans h2.symm)
             · rw [htau2]
               change maskAdj hm (rootFn i.val) (rootFn j.val) = true ↔ maskAdj 0 i.val j.val = true
               have hi : i.val = 0 ∨ i.val = 1 := by omega
               have hj : j.val = 0 ∨ j.val = 1 := by omega
               rcases hi with h1 | h1 <;> rcases hj with h2 | h2 <;>
-                rw [h1, h2] <;> dsimp [rootFn, List.getD]
+                rw [h1, h2] <;> simp only [hr0, hr1]
               · simp [maskAdj_irrefl]
               · rw [hadj_f]; decide
               · rw [maskAdj_symm hm v u, hadj_f]; decide
@@ -2313,12 +2335,15 @@ theorem evalSingleMaskQuad_eq_graphSum {C : Canon8Cert} {cert : FlagSOSCert}
               List.mem_cons, List.not_mem_nil, or_false]
             constructor
             · rintro ⟨i, rfl⟩
+              change rootFn i.val = u ∨ rootFn i.val = v
               have hi : i.val = 0 ∨ i.val = 1 := by omega
-              rcases hi with h1 | h1 <;> rw [h1] <;> simp [rootFn, List.getD]
+              rcases hi with h1 | h1 <;> rw [h1]
+              · exact Or.inl hr0
+              · exact Or.inr hr1
             · rintro (hw | hw)
-              · refine ⟨⟨0, by omega⟩, Fin.ext ?_⟩; simpa [rootFn, List.getD] using hw.symm
-              · refine ⟨⟨1, by omega⟩, Fin.ext ?_⟩; simpa [rootFn, List.getD] using hw.symm
-          exact matchedSubset_eq_fiber hC hTv cert.bulkScale hm hR_tk hroot_lt hθ₀ himg₀
+              · exact ⟨⟨0, by omega⟩, Fin.ext (hr0.trans hw.symm)⟩
+              · exact ⟨⟨1, by omega⟩, Fin.ext (hr1.trans hw.symm)⟩
+          exact matchedSubset_eq_fiber hC hTv cert.bulkScale hm hR hroot_lt hθ₀ himg₀
       · simp at hR_len
   have heq4 :
       (cert.types4.map (fun T =>
@@ -2367,8 +2392,16 @@ theorem evalSingleMaskQuad_eq_graphSum {C : Canon8Cert} {cert : FlagSOSCert}
       exact ⟨htc.1.1, htc.1.2⟩
     exact evalTypeK_canon_eq hC hTv cert.bulkScale hm hk6 (by decide) hc6.1 hc6.2
       (fun i hi => h6_mono i (by omega)) h6_min hg6_lt h6_can
-  rw [heq0, heq2, heq4, heq6]
-  ring
+  exact congrArg₂ (· + ·)
+    (congrArg₂ (· + ·) (congrArg₂ (· + ·) heq0 heq2) (congrArg List.sum heq4))
+    (congrArg List.sum heq6)
+
+private def complIsoOfIso {V W : Type*} {G : SimpleGraph V} {H : SimpleGraph W}
+    (φ : G ≃g H) : Gᶜ ≃g Hᶜ where
+  toEquiv := φ.toEquiv
+  map_rel_iff' := by
+    intro a b
+    simp [SimpleGraph.compl_adj, φ.map_rel_iff]
 
 /-- Complement-orbit invariance of `evalOrbitQuad`: if `maskGraph 8 hm` (`hm < 2 ^ 28`) is
 isomorphic to `H` or `Hᶜ`, then `evalOrbitQuad C cert hm` equals the sum of
@@ -2384,7 +2417,7 @@ theorem evalOrbitQuad_eq_graphSum_of_iso_or_compl {C : Canon8Cert} {cert : FlagS
   have hT_all : ∀ T ∈ cert.allTypes, T.valid C = true := by
     unfold FlagSOSCert.validHeader at hHdr
     simp only [Bool.and_eq_true, List.all_eq_true] at hHdr
-    rcases hHdr with ⟨⟨⟨⟨⟨_, h0⟩, h2⟩, h4⟩, h6⟩, _⟩
+    rcases hHdr with ⟨⟨⟨⟨⟨⟨_, h0⟩, h2⟩, h4⟩, h6⟩, _⟩, _⟩
     intro T hT
     unfold FlagSOSCert.allTypes at hT
     simp only [List.mem_append] at hT
@@ -2466,6 +2499,16 @@ theorem pow7_mul_sub7_le_choose8 {n : Nat} (hn : 8 ≤ n) :
   have hfall_exp : fall 8 n =
       n * (n - 1) * (n - 2) * (n - 3) * (n - 4) * (n - 5) * (n - 6) * (n - 7) := by
     rcases Nat.exists_eq_add_of_le hn with ⟨m, rfl⟩
+    have hm8 : 8 + m = m + 8 := Nat.add_comm 8 m
+    rw [hm8]
+    have hs1 : m + 8 - 1 = m + 7 := by omega
+    have hs2 : m + 8 - 2 = m + 6 := by omega
+    have hs3 : m + 8 - 3 = m + 5 := by omega
+    have hs4 : m + 8 - 4 = m + 4 := by omega
+    have hs5 : m + 8 - 5 = m + 3 := by omega
+    have hs6 : m + 8 - 6 = m + 2 := by omega
+    have hs7 : m + 8 - 7 = m + 1 := by omega
+    rw [hs1, hs2, hs3, hs4, hs5, hs6, hs7]
     dsimp [fall]
     ring
   rw [hfall_exp] at hfall
@@ -2552,8 +2595,9 @@ private lemma overlapping_pairs_card_le {n s : Nat} (hn : 1 ≤ n) (R_rem : Fins
       (⟨0, hn⟩, (∅, ∅))
   have hcard_le : Over.card ≤ Target.card := by
     refine Finset.card_le_card_of_injOn fwd (fun p hp => ?_) (fun p1 hp1 p2 hp2 heq => ?_)
-    · simp only [Over, P_s, Finset.mem_filter, Finset.mem_product, Finset.mem_powersetCard,
-        Finset.not_disjoint_iff] at hp
+    · change p ∈ (P_s ×ˢ P_s).filter (fun p => ¬ Disjoint p.1 p.2) at hp
+      rw [Finset.mem_filter, Finset.mem_product, Finset.mem_powersetCard,
+        Finset.mem_powersetCard, Finset.not_disjoint_iff] at hp
       rcases hp with ⟨⟨⟨_, h1_c⟩, ⟨_, h2_c⟩⟩, ⟨z, hz1, hz2⟩⟩
       have hne : (p.1 ∩ p.2).Nonempty := ⟨z, Finset.mem_inter.mpr ⟨hz1, hz2⟩⟩
       dsimp [fwd]
@@ -2561,11 +2605,18 @@ private lemma overlapping_pairs_card_le {n s : Nat} (hn : 1 ≤ n) (R_rem : Fins
       set x := (p.1 ∩ p.2).min' hne
       have hx_mem := Finset.min'_mem (p.1 ∩ p.2) hne
       obtain ⟨hx1, hx2⟩ := Finset.mem_inter.mp hx_mem
-      simp only [Target, Finset.mem_product, Finset.mem_univ, true_and, Finset.mem_powersetCard]
-      refine ⟨⟨Finset.subset_univ _, ?_⟩, ⟨Finset.subset_univ _, ?_⟩⟩
+      change (x, (p.1.erase x, p.2.erase x)) ∈
+        (Finset.univ : Finset (Fin n)) ×ˢ
+          ((Finset.powersetCard (s - 1) (Finset.univ : Finset (Fin n))) ×ˢ
+           (Finset.powersetCard (s - 1) (Finset.univ : Finset (Fin n))))
+      rw [Finset.mem_product, Finset.mem_product]
+      refine ⟨Finset.mem_univ _, Finset.mem_powersetCard.mpr ⟨Finset.subset_univ _, ?_⟩,
+        Finset.mem_powersetCard.mpr ⟨Finset.subset_univ _, ?_⟩⟩
       · rw [Finset.card_erase_of_mem hx1, h1_c]
       · rw [Finset.card_erase_of_mem hx2, h2_c]
-    · simp only [Over, Finset.mem_filter, Finset.not_disjoint_iff] at hp1 hp2
+    · change p1 ∈ (P_s ×ˢ P_s).filter (fun p => ¬ Disjoint p.1 p.2) at hp1
+      change p2 ∈ (P_s ×ˢ P_s).filter (fun p => ¬ Disjoint p.1 p.2) at hp2
+      rw [Finset.mem_filter, Finset.not_disjoint_iff] at hp1 hp2
       obtain ⟨z1, hz1a, hz1b⟩ := hp1.2
       obtain ⟨z2, hz2a, hz2b⟩ := hp2.2
       have hne1 : (p1.1 ∩ p1.2).Nonempty := ⟨z1, Finset.mem_inter.mpr ⟨hz1a, hz1b⟩⟩
@@ -2574,14 +2625,16 @@ private lemma overlapping_pairs_card_le {n s : Nat} (hn : 1 ≤ n) (R_rem : Fins
       rw [dif_pos hne1, dif_pos hne2] at heq
       set x1 := (p1.1 ∩ p1.2).min' hne1
       set x2 := (p2.1 ∩ p2.2).min' hne2
-      obtain ⟨hx1a, hx1b⟩ := Finset.mem_inter.mp (Finset.min'_mem _ hne1)
-      obtain ⟨hx2a, hx2b⟩ := Finset.mem_inter.mp (Finset.min'_mem _ hne2)
+      have hx1m : x1 ∈ p1.1 ∩ p1.2 := Finset.min'_mem _ hne1
+      have hx2m : x2 ∈ p2.1 ∩ p2.2 := Finset.min'_mem _ hne2
+      obtain ⟨hx1a, hx1b⟩ := Finset.mem_inter.mp hx1m
+      obtain ⟨hx2a, hx2b⟩ := Finset.mem_inter.mp hx2m
       have hx_eq : x1 = x2 := congrArg Prod.fst heq
       have he1 : p1.1.erase x1 = p2.1.erase x2 := congrArg (fun q => q.2.1) heq
       have he2 : p1.2.erase x1 = p2.2.erase x2 := congrArg (fun q => q.2.2) heq
       ext1
-      · rw [← Finset.insert_erase hx1a, ← Finset.insert_erase hx2a, hx_eq, he1]
-      · rw [← Finset.insert_erase hx1b, ← Finset.insert_erase hx2b, hx_eq, he2]
+      · rw [← Finset.insert_erase hx1a, ← Finset.insert_erase hx2a, he1, hx_eq]
+      · rw [← Finset.insert_erase hx1b, ← Finset.insert_erase hx2b, he2, hx_eq]
   have hT_card : Target.card = n * (Nat.choose n (s - 1) * Nat.choose n (s - 1)) := by
     simp [Target, Finset.card_product, Finset.card_powersetCard, Fintype.card_fin]
   have hch_le : Nat.choose n (s - 1) ≤ n ^ (s - 1) := choose_le_pow_small n (s - 1) (by omega)
@@ -2593,7 +2646,7 @@ private lemma overlapping_pairs_card_le {n s : Nat} (hn : 1 ≤ n) (R_rem : Fins
         = n ^ 1 * n ^ (s - 1) * n ^ (s - 1) := by ring
       _ = n ^ (1 + (s - 1) + (s - 1)) := by rw [← Nat.pow_add, ← Nat.pow_add]
       _ = n ^ (2 * s - 1) := by rw [hexp]
-  omega
+  exact hcard_le.trans (hT_card.le.trans (hmul_le.trans hpow_eq.le))
 
 /-- Simple upper bound on `|T.evalQ bulkScale a b|` over `a, b < T.nf`. -/
 def typeEntryBound (bulkScale : Nat) (T : TypeSOSCert) : Nat :=
@@ -2698,8 +2751,13 @@ private lemma sum_powersetCard8_graphTypeTerm_eq {C : Canon8Cert} {T : TypeSOSCe
       simp only [rem8, Finset.mem_sdiff, Finset.mem_univ, true_and, Finset.mem_image] at hz_rem ⊢
       rintro ⟨i, hi⟩
       exact hz_rem ⟨i, ι.injective hi⟩
-    have hdisj12 : Disjoint (S₁.map ι) ((rem8 \ S₁).map ι) :=
-      Finset.disjoint_map.mpr Finset.disjoint_sdiff
+    have hdisj12 : Disjoint (S₁.map ι) ((rem8 \ S₁).map ι) := by
+      rw [Finset.disjoint_left]
+      intro y hy1 hy2
+      obtain ⟨z1, hz1, rfl⟩ := Finset.mem_map.mp hy1
+      obtain ⟨z2, hz2, heq⟩ := Finset.mem_map.mp hy2
+      cases ι.injective heq
+      exact Finset.disjoint_left.mp Finset.disjoint_sdiff hz1 hz2
     simp only [R_sig, Finset.mem_sigma, Finset.mem_filter, Finset.mem_univ, true_and,
       Finset.mem_product, Finset.mem_powersetCard]
     exact ⟨hΘ, ⟨⟨hdisj_im S₁ hS₁_sub, (Finset.card_map ι).trans hS₁_card⟩,
@@ -2714,8 +2772,11 @@ private lemma sum_powersetCard8_graphTypeTerm_eq {C : Canon8Cert} {T : TypeSOSCe
     let hU2 := (Finset.mem_powersetCard.mp U2.2).2
     let ι1 := (U1.1.orderEmbOfFin hU1).toEmbedding
     let ι2 := (U2.1.orderEmbOfFin hU2).toEmbedding
-    simp only [Sigma.mk.injEq, Prod.mk.injEq] at heq
-    rcases heq with ⟨hΘ_eq, hA1_eq, hA2_eq⟩
+    have hΘ_eq : ι1 ∘ θ1 = ι2 ∘ θ2 := congrArg Sigma.fst heq
+    have hAB_eq := congrArg Sigma.snd heq
+    have hA1_eq := congrArg Prod.fst hAB_eq
+    have hA2_eq := congrArg Prod.snd hAB_eq
+    dsimp only at hA1_eq hA2_eq
     -- Notice `U = image (ι ∘ θ) univ ∪ S.map ι ∪ ((rem8 \ S).map ι)`!
     have hU_recover : ∀ (U : {x // x ∈ U8}) (θ : Fin T.k → Fin 8) (S : Finset (Fin 8)),
         S ⊆ Finset.univ \ Finset.image θ Finset.univ →
@@ -2774,7 +2835,7 @@ private lemma sum_powersetCard8_graphTypeTerm_eq {C : Canon8Cert} {T : TypeSOSCe
       dsimp [U]
       rw [Finset.card_union_of_disjoint hdisj_WA1_A2, Finset.card_union_of_disjoint hdisj_W1,
         hW_c, hA1_c, hA2_c]
-      exact hk2s
+      omega
     have hU_mem : U ∈ U8 := Finset.mem_powersetCard.mpr ⟨Finset.subset_univ _, hU_c⟩
     let U_att : {x // x ∈ U8} := ⟨U, hU_mem⟩
     let embU := U.orderEmbOfFin hU_c
@@ -2845,15 +2906,14 @@ private lemma sum_powersetCard8_graphTypeTerm_eq {C : Canon8Cert} {T : TypeSOSCe
       have hc := Finset.card_map ι (s := S₁)
       rw [hS₁_map] at hc
       exact hc.symm.trans hA1_c
-    · dsimp only
-      simp only [Sigma.mk.injEq, Prod.mk.injEq]
-      exact ⟨hιθ, hS₁_map, hrem8_sdiff_map⟩
+    · exact Sigma.ext hιθ (heq_of_eq (Prod.ext hS₁_map hrem8_sdiff_map))
   · intro x hx
     rcases x with ⟨⟨U, θ⟩, S₁⟩
     let ι := U.1.orderEmbOfFin (Finset.mem_powersetCard.mp U.2).2
     dsimp only
-    rw [graphFlagIdx_of_orderEmb T G₀ ι θ S₁,
-      graphFlagIdx_of_orderEmb T G₀ ι θ ((Finset.univ \ Finset.image θ Finset.univ) \ S₁)]
+    rw [← graphFlagIdx_of_orderEmb T G₀ ι θ S₁,
+      ← graphFlagIdx_of_orderEmb T G₀ ι θ ((Finset.univ \ Finset.image θ Finset.univ) \ S₁)]
+    rfl
 
 /-- Lower bound on the global `8`-subset flag sum of type `T`: the full square sum is `≥ 0` by SOS,
 leaving at most `typeEntryBound * n ^ 7` from overlapping petal pairs! -/
@@ -2871,7 +2931,7 @@ private lemma sum_powersetCard8_graphTypeTerm_ge {C : Canon8Cert} {T : TypeSOSCe
   have hBulk : checkPackedSOS T.nf T.B T.off T.M T.Q_bulk T.sqs = true := by
     unfold TypeSOSCert.valid at hT
     simp only [Bool.and_eq_true] at hT
-    rcases hT with ⟨⟨⟨⟨⟨_, hb⟩, _⟩, _⟩, _⟩, _⟩
+    rcases hT with ⟨⟨⟨⟨⟨⟨_, hb⟩, _⟩, _⟩, _⟩, _⟩, _⟩
     exact hb
   rw [sum_powersetCard8_graphTypeTerm_eq hC hT bulkScale G₀]
   let E := (Finset.univ : Finset (Fin T.k → Fin n)).filter (isRootEmbed T G₀)
@@ -2971,7 +3031,7 @@ theorem maxEdgeInducibilityDensity_55_le_of_cert {C : Canon8Cert} {cert : FlagSO
   have hT_all : ∀ T ∈ cert.allTypes, T.valid C = true := by
     unfold FlagSOSCert.validHeader at hHdr
     simp only [Bool.and_eq_true, List.all_eq_true] at hHdr
-    rcases hHdr with ⟨⟨⟨⟨⟨_, h0⟩, h2⟩, h4⟩, h6⟩, _⟩
+    rcases hHdr with ⟨⟨⟨⟨⟨⟨_, h0⟩, h2⟩, h4⟩, h6⟩, _⟩, _⟩
     intro T hT
     unfold FlagSOSCert.allTypes at hT
     simp only [List.mem_append] at hT
@@ -2999,9 +3059,9 @@ theorem maxEdgeInducibilityDensity_55_le_of_cert {C : Canon8Cert} {cert : FlagSO
     have hcompl_U : H_Uᶜ = (Gᶜ).comap ι := by
       ext a b
       change (a ≠ b ∧ ¬ G.Adj (ι a) (ι b)) ↔ (ι a ≠ ι b ∧ ¬ G.Adj (ι a) (ι b))
-      exact and_congr_left (fun _ => not_congr ι.injective.eq_iff)
+      exact and_congr_left (fun _ => not_congr ι.injective.eq_iff.symm)
     rw [← hcompl_U]
-    obtain ⟨i8, hi8, hm8_lt, hiso8⟩ := C.exists_iso hC H_U
+    obtain ⟨i8, hi8, hm8_lt, hiso8⟩ := Canon8Cert.sound hC H_U
     set m8 := C.orb8.lookup 0 i8
     rw [edgeInducibilityCount_55_eq_maskCount55_of_iso_or_compl hiso8,
       ← evalOrbitQuad_eq_graphSum_of_iso_or_compl hC h46 hHdr hm8_lt hiso8]
@@ -3059,8 +3119,7 @@ theorem maxEdgeInducibilityDensity_55_le_of_cert {C : Canon8Cert} {cert : FlagSO
       intro ts hts
       induction ts with
       | nil =>
-        have hz : (∑ U ∈ U8, if _ : U.card = 8 then (0 : Int) else 0) = 0 := by simp
-        simpa using hz.ge
+        simp
       | cons T rest ih =>
         have hTv : T.valid C = true := hts T List.mem_cons_self
         have ih_rest := ih (fun T' h' => hts T' (List.mem_cons_of_mem T h'))
@@ -3083,7 +3142,7 @@ theorem maxEdgeInducibilityDensity_55_le_of_cert {C : Canon8Cert} {cert : FlagSO
           rw [← Finset.sum_add_distrib, ← Finset.sum_add_distrib]
           refine Finset.sum_congr rfl (fun U hUm => ?_)
           have hU : U.card = 8 := (Finset.mem_powersetCard.mp hUm).2
-          simp [hU]; ring
+          simp [hU]
         rw [hsplit_cons]
         have hG1 := sum_powersetCard8_graphTypeTerm_ge hC hTv cert.bulkScale hn G
         have hG2 := sum_powersetCard8_graphTypeTerm_ge hC hTv cert.bulkScale hn (Gᶜ)
@@ -3149,7 +3208,10 @@ theorem maxEdgeInducibilityDensity_55_le_of_cert {C : Canon8Cert} {cert : FlagSO
       ring
     rw [hlhs_eq, hrhs_eq]
     exact div_le_div_of_nonneg_right hreal_main hden_pos.le
-  refine hdiv1.trans (add_le_add_left ?_ _)
+  suffices herr_bd :
+      (56 * 1792 * (certErrorNat cert : ℝ) * ((n : ℝ) ^ 7)) /
+        (896 * (cert.D_cert : ℝ) * (56 * (Nat.choose n 8 : ℝ))) ≤
+      C_ub / ((n : ℝ) - 7) by linarith
   dsimp only [C_ub]
   -- Bound `(n : ℝ) ^ 7 / (Nat.choose n 8 : ℝ) ≤ 7741440 / ((n : ℝ) - 7)`:
   have herr_ratio : ((n : ℝ) ^ 7) / (Nat.choose n 8 : ℝ) ≤ 7741440 / ((n : ℝ) - 7) := by

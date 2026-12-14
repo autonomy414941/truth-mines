@@ -222,8 +222,6 @@ structure FlagSOSCert where
 def lookupTypeByCanon (ts : List TypeSOSCert) (cIdx : Nat) : Option TypeSOSCert :=
   ts.find? (fun T => T.canonIdx == cIdx)
 
-/-- Accumulate `(bulkAcc, pivotAccList)` for one matched subset `(R, pRoot, rem)` on `T`.
-Uses half-splits `r0 ∈ S₁` (`rem = r0 :: remTail`) multiplied by `2`. -/
 /-- Half-split flag-index pairs `(fa, fb)` (`r0 ∈ S₁` for `rem = r0 :: remTail`) on one matched
 `k`-subset with canonical root embedding `rootFn : Nat → Nat`. -/
 def matchedFlagPairs (hm : Nat) (T : TypeSOSCert) (rootFn : Nat → Nat) (rem : List Nat) :
