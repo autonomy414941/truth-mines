@@ -8,8 +8,26 @@ import TruthMines.TutteFiveFlowConjecture.Defs
 # Gadget Architecture, Exact Incidence Lists, and Loopless Cubic Structure of `flowSnark b`
 
 Defines the `28 + 24 * b`-vertex oriented cubic graph `flowSnark b` from a central hub,
-three `9`-vertex corner `5`-poles `C`, and `3 * b` copies of the `8`-vertex Petersen-fragment
-`4`-pole `X`, proving `flowSnark_isLooplessCubic`.
+three `9`-vertex subdivided Petersen-fragment corner `5`-poles `C`, and `3 * b` copies of the
+`8`-vertex Petersen-fragment `4`-pole `X`, proving `flowSnark_isLooplessCubic`.
+
+## Attribution and Relation to Allie (2019) and Fiol–Mazzuoccolo–Steffen (2018)
+
+The `3`-arm circular Petersen-fragment `4`-pole/`5`-pole architecture meeting at a central degree-`3`
+hub follows the construction introduced by **I. Allie**, *Oddness to resistance ratios in cubic
+graphs*, Discrete Math. **342** (2019), 387–391, Theorem 3 / Figure 5 (recalled in
+`arXiv:2407.09101v1` §3, Figures 1–2) to prove `r(G_b) = 3`, `ω'(G_b) = 4`, and `ω(G_b) → ∞` for
+**ordinary edge/vertex resistance** `r(G)`.
+
+Establishing **flow resistance** `r_f(flowSnark b) = 3` (resolving Problem 5.9 of
+M. A. Fiol, G. Mazzuoccolo, and E. Steffen, *SIAM J. Discrete Math.* **32** (2018), 1180–1204)
+requires separate Klein-four circulation analysis: Fiol–Mazzuoccolo–Steffen Conjecture 5.5
+(`r_f(G) ≤ r(G)`) is false in general (Allie–Máčajová–Škoviera 2022, 2024;
+Mattiolo–Negrini–Pagani `arXiv:2604.22501`). On `flowSnark b`, because the three conflict spokes
+meet at the single vertex `hub` where `0 + 0 + 0 = 0` satisfies Kirchhoff conservation in
+`ZMod 2 × ZMod 2`, `SnarkFlows.lean` constructs an explicit `3`-zero `4`-flow (`r_f ≤ 3`), while our
+collapse theorem `oddness_le_four_of_flowResistance_le_two` (`r_f ≤ 2 ⟹ ω ≤ 4`) forces
+`r_f(flowSnark b) = 3` for all `b ≥ 5`.
 -/
 
 set_option autoImplicit false

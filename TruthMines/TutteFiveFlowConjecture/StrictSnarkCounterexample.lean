@@ -1,4 +1,6 @@
 import TruthMines.TutteFiveFlowConjecture.CubicOddnessParity
+import TruthMines.TutteFiveFlowConjecture.CyclicFourCutReduction
+import TruthMines.TutteFiveFlowConjecture.FiveCycleCubicSmoothing
 import TruthMines.TutteFiveFlowConjecture.FourCycleCubicSmoothing
 import TruthMines.TutteFiveFlowConjecture.ThreeEdgeCutReduction
 import TruthMines.TutteFiveFlowConjecture.TriangleContraction
@@ -6,23 +8,25 @@ import TruthMines.TutteFiveFlowConjecture.TwoEdgeCutCubicSmoothing
 import TruthMines.TutteFiveFlowConjecture.ZeroAndDipoleReduction
 
 /-!
-# Every Minimal Cubic Counterexample to Tutte's `5`-Flow Conjecture Is a Strict Snark
+# Every Minimal Cubic Counterexample Is Cyclically `5`-Edge-Connected of Girth at Least `6`
 
-Combines all six cubic-preserving reductions and low-defect `5`-flow theorems:
+Combines all eight cubic-preserving reductions and low-defect `5`-flow theorems:
 - `0`-edge-cut induced decomposition & `3`-connected dipole simplicity (`ZeroAndDipoleReduction`),
 - `2`-edge-cut chord-closing (`TwoEdgeCutCubicSmoothing`),
 - `3`-edge-cut contraction equivalence via degree-`3` `(ZMod 5)` orbit equidistribution
   (`ThreeEdgeCutReduction`),
+- cyclic `4`-edge-cut reduction via double-tripod completions and the universal `(ZMod 5)` degree-`4`
+  partition-weight formula (`CyclicFourCutReduction`),
 - triangle contraction (`TriangleContraction`),
 - horizontal `4`-cycle smoothing (`FourCycleCubicSmoothing`),
+- `5`-cycle tripod-and-chord suppression (`FiveCycleCubicSmoothing`),
 - `r_f(G) ≤ 1` (`LowResistanceFiveFlow`) and `ω'(G) ≤ 2` (`OddnessTwoToggle`, `CubicOddnessParity`),
 
 to prove **unconditionally** (`isStrictSnark_of_minimal_cubic_counterexample` and
-`bridgeless_cubic_fiveFlow_iff_strictSnark_fiveFlow`) that every vertex-minimal bridgeless loopless
-cubic counterexample `G` to Tutte's `5`-Flow Conjecture is a quasi-`4`-edge-connected **strict snark**
-(`IsStrictSnark G`: loopless cubic, `3`-edge-connected, cyclically `4`-edge-connected, simple of
-girth at least `5`, class `2`) satisfying `2 ≤ flowResistance G` and `4 ≤ weakOddness G` (as well as
-`4 ≤ oddComponentCount G F` for every `2`-factor `F` of `G`).
+`bridgeless_cubic_fiveFlow_iff_cyclicallyFiveConnected_girthSix_snark_fiveFlow`) that every
+vertex-minimal bridgeless loopless cubic counterexample `G` to Tutte's `5`-Flow Conjecture is a
+**cyclically `5`-edge-connected, girth-`≥ 6`**, quasi-`4`-edge-connected strict snark satisfying
+`2 ≤ flowResistance G` and `4 ≤ weakOddness G ≤ oddness G`.
 -/
 
 set_option autoImplicit false
@@ -230,6 +234,41 @@ theorem hasGirthAtLeast_five_of_minimal_cubic_counterexample
       ⟨W, F, _, _, _, _, H, hlt, hbrH, hcubH, hlift⟩
     exact hno5 (hlift (hsmall H hlt hbrH hcubH))
 
+/-- Every vertex-minimal bridgeless loopless cubic counterexample has **girth at least `6`**
+(`HasGirthAtLeast G 6`). -/
+theorem hasGirthAtLeast_six_of_minimal_cubic_counterexample
+    {V E : Type} [Fintype V] [Fintype E] [DecidableEq V] [DecidableEq E]
+    {G : OrientedGraph V E} (hmin : IsMinimalCubicFiveFlowCounterexample G) :
+    HasGirthAtLeast G 6 := by
+  have hgirth5 := hasGirthAtLeast_five_of_minimal_cubic_counterexample hmin
+  have hquasi4 := quasiFourEdgeConnected_of_minimal_cubic_counterexample hmin
+  rcases hmin with ⟨hbr, hcubic, hno5, hsmall⟩
+  intro m hm1 hm6 htrail
+  by_cases hm_lt5 : m < 5
+  · exact hgirth5 m hm1 hm_lt5 htrail
+  · have hm_eq5 : m = 5 := by omega
+    subst hm_eq5
+    rcases exists_smaller_bridgeless_cubic_of_fiveCycle hbr hcubic hgirth5 hquasi4 htrail with
+      ⟨W, F, _, _, _, _, H, hlt, hbrH, hcubH, hlift⟩
+    exact hno5 (hlift (hsmall H hlt hbrH hcubH))
+
+/-- Every vertex-minimal bridgeless loopless cubic counterexample is **cyclically `5`-edge-connected**
+(`IsCyclicallyKEdgeConnected G 5`). -/
+theorem isCyclicallyFiveEdgeConnected_of_minimal_cubic_counterexample
+    {V E : Type} [Fintype V] [Fintype E] [DecidableEq V] [DecidableEq E]
+    {G : OrientedGraph V E} (hmin : IsMinimalCubicFiveFlowCounterexample G) :
+    IsCyclicallyKEdgeConnected G 5 := by
+  have hcyc4 := isCyclicallyFourEdgeConnected_of_minimal_cubic_counterexample hmin
+  have hgirth5 := hasGirthAtLeast_five_of_minimal_cubic_counterexample hmin
+  have hquasi4 := quasiFourEdgeConnected_of_minimal_cubic_counterexample hmin
+  rcases hmin with ⟨hbr, hcubic, hno5, hsmall⟩
+  intro S hcycS hcycSc
+  have hge4 := hcyc4 S hcycS hcycSc
+  by_contra hlt5
+  have hcut4 : (cutEdges G S).card = 4 := by omega
+  exact hno5 (hasNowhereZeroIntFlow_five_of_cyclicFourCut_smaller_cubics
+    hbr hcubic hgirth5 hquasi4 hsmall hcycS hcycSc hcut4)
+
 /-- Any nowhere-zero integer `4`-flow is immediately a nowhere-zero integer `5`-flow. -/
 lemma hasNowhereZeroIntFlow_five_of_four
     {V E : Type} [Fintype E] [DecidableEq V] {G : OrientedGraph V E}
@@ -238,10 +277,11 @@ lemma hasNowhereZeroIntFlow_five_of_four
   rcases h4 with ⟨f, hcirc, hnz_bnd⟩
   exact ⟨f, hcirc, fun e => ⟨(hnz_bnd e).1, (hnz_bnd e).2.trans (by norm_num)⟩⟩
 
-/-- **Minimal Counterexample Is a Strict Snark Theorem**:
+/-- **Minimal Counterexample Is a Cyclically `5`-Edge-Connected, Girth-`≥ 6` Strict Snark**:
 every vertex-minimal bridgeless loopless cubic counterexample `G` to Tutte's `5`-Flow Conjecture
 unconditionally satisfies:
 - `IsStrictSnark G` (`3`-edge-connected, cyclically `4`-edge-connected, girth `≥ 5`, class `2` cubic),
+- `IsCyclicallyKEdgeConnected G 5` and `HasGirthAtLeast G 6`,
 - quasi-`4`-edge-connectivity (`(cutEdges G S).card ≤ 3 → S.card ≤ 1 ∨ (univ \ S).card ≤ 1`),
 - `2 ≤ flowResistance G`,
 - `Even (weakOddness G)`, `Even (oddness G)`, and `4 ≤ weakOddness G ≤ oddness G`. -/
@@ -249,6 +289,8 @@ theorem isStrictSnark_of_minimal_cubic_counterexample
     {V E : Type} [Fintype V] [Fintype E] [DecidableEq V] [DecidableEq E]
     {G : OrientedGraph V E} (hmin : IsMinimalCubicFiveFlowCounterexample G) :
     IsStrictSnark G ∧
+    IsCyclicallyKEdgeConnected G 5 ∧
+    HasGirthAtLeast G 6 ∧
     (∀ S : Finset V, (cutEdges G S).card ≤ 3 → S.card ≤ 1 ∨ (Finset.univ \ S).card ≤ 1) ∧
     2 ≤ flowResistance G ∧
     Even (weakOddness G) ∧
@@ -258,7 +300,9 @@ theorem isStrictSnark_of_minimal_cubic_counterexample
   have hconn3 := three_le_cutEdges_of_minimal_cubic_counterexample hmin
   have hquasi4 := quasiFourEdgeConnected_of_minimal_cubic_counterexample hmin
   have hcyc4 := isCyclicallyFourEdgeConnected_of_minimal_cubic_counterexample hmin
+  have hcyc5 := isCyclicallyFiveEdgeConnected_of_minimal_cubic_counterexample hmin
   have hgirth5 := hasGirthAtLeast_five_of_minimal_cubic_counterexample hmin
+  have hgirth6 := hasGirthAtLeast_six_of_minimal_cubic_counterexample hmin
   rcases hmin with ⟨hbr, hcubic, hno5, _⟩
   have hno4 : ¬ HasNowhereZeroIntFlow G 4 := fun h4 => hno5 (hasNowhereZeroIntFlow_five_of_four h4)
   have hrf2 : 2 ≤ flowResistance G := two_le_flowResistance_of_not_fiveFlow hbr hno5
@@ -266,28 +310,31 @@ theorem isStrictSnark_of_minimal_cubic_counterexample
   have heven_o : Even (oddness G) := even_oddness_of_isLooplessCubic hcubic
   have hwo4 : 4 ≤ weakOddness G := four_le_weakOddness_of_not_fiveFlow hbr hcubic hno5
   have ho4 : 4 ≤ oddness G := four_le_oddness_of_not_fiveFlow hbr hcubic hno5
-  exact ⟨⟨hcubic, hconn3, hcyc4, hgirth5, hno4⟩, hquasi4, hrf2, heven_wo, heven_o, hwo4, ho4⟩
+  exact ⟨⟨hcubic, hconn3, hcyc4, hgirth5, hno4⟩, hcyc5, hgirth6, hquasi4, hrf2,
+    heven_wo, heven_o, hwo4, ho4⟩
 
-/-- **Strict-Snark Equivalence of Tutte's `5`-Flow Conjecture on Cubic Multigraphs**:
+/-- **Cyclically `5`-Edge-Connected, Girth-`≥ 6` Snark Equivalence of Tutte's `5`-Flow Conjecture**:
 every finite bridgeless loopless cubic multigraph admits a nowhere-zero integer `5`-flow **if and
-only if** every finite quasi-`4`-edge-connected strict snark `G` with `2 ≤ flowResistance G`,
-`4 ≤ weakOddness G`, and `4 ≤ oddness G` admits a nowhere-zero integer `5`-flow. -/
-theorem bridgeless_cubic_fiveFlow_iff_strictSnark_fiveFlow :
+only if** every finite cyclically `5`-edge-connected, girth-`≥ 6`, quasi-`4`-edge-connected strict
+snark `G` with `2 ≤ flowResistance G`, `4 ≤ weakOddness G`, and `4 ≤ oddness G` admits a
+nowhere-zero integer `5`-flow. -/
+theorem bridgeless_cubic_fiveFlow_iff_cyclicallyFiveConnected_girthSix_snark_fiveFlow :
     (∀ (V E : Type) [Fintype V] [Fintype E] [DecidableEq V] [DecidableEq E]
       (G : OrientedGraph V E),
       IsBridgeless G → IsLooplessCubic G → HasNowhereZeroIntFlow G 5) ↔
     (∀ (V E : Type) [Fintype V] [Fintype E] [DecidableEq V] [DecidableEq E]
       (G : OrientedGraph V E),
       IsStrictSnark G →
+      IsCyclicallyKEdgeConnected G 5 →
+      HasGirthAtLeast G 6 →
       (∀ S : Finset V, (cutEdges G S).card ≤ 3 → S.card ≤ 1 ∨ (Finset.univ \ S).card ≤ 1) →
       2 ≤ flowResistance G →
       4 ≤ weakOddness G →
       4 ≤ oddness G →
       HasNowhereZeroIntFlow G 5) := by
   constructor
-  · intro hall V E _ _ _ _ G hsnark _ _ _ _
+  · intro hall V E _ _ _ _ G hsnark _ _ _ _ _ _
     refine hall V E G ?_ hsnark.1
-    -- `3`-edge-connectivity of `hsnark.2.1` immediately implies `IsBridgeless G`!
     intro S e₀ hc₀
     have he₀ : e₀ ∈ cutEdges G S := (mem_cutEdges_iff G S e₀).mpr hc₀
     have hS_ne : S.Nonempty := by
@@ -319,7 +366,45 @@ theorem bridgeless_cubic_fiveFlow_iff_strictSnark_fiveFlow :
         intro W F _ _ _ _ H hlt hbrH hcubH
         exact ih (Fintype.card W) (hcard ▸ hlt) W F H rfl hbrH hcubH
       rcases isStrictSnark_of_minimal_cubic_counterexample hmin with
-        ⟨hstrict, hquasi4, hrf2, _, _, hwo4, ho4⟩
-      exact hno5 (hsnark_flow V E G hstrict hquasi4 hrf2 hwo4 ho4)
+        ⟨hstrict, hcyc5, hgirth6, hquasi4, hrf2, _, _, hwo4, ho4⟩
+      exact hno5 (hsnark_flow V E G hstrict hcyc5 hgirth6 hquasi4 hrf2 hwo4 ho4)
+
+/-- **Strict-Snark Equivalence Corollary**:
+every finite bridgeless loopless cubic multigraph admits a nowhere-zero integer `5`-flow if and
+only if every finite quasi-`4`-edge-connected strict snark `G` with `2 ≤ flowResistance G`,
+`4 ≤ weakOddness G`, and `4 ≤ oddness G` admits a nowhere-zero integer `5`-flow. -/
+theorem bridgeless_cubic_fiveFlow_iff_strictSnark_fiveFlow :
+    (∀ (V E : Type) [Fintype V] [Fintype E] [DecidableEq V] [DecidableEq E]
+      (G : OrientedGraph V E),
+      IsBridgeless G → IsLooplessCubic G → HasNowhereZeroIntFlow G 5) ↔
+    (∀ (V E : Type) [Fintype V] [Fintype E] [DecidableEq V] [DecidableEq E]
+      (G : OrientedGraph V E),
+      IsStrictSnark G →
+      (∀ S : Finset V, (cutEdges G S).card ≤ 3 → S.card ≤ 1 ∨ (Finset.univ \ S).card ≤ 1) →
+      2 ≤ flowResistance G →
+      4 ≤ weakOddness G →
+      4 ≤ oddness G →
+      HasNowhereZeroIntFlow G 5) := by
+  rw [bridgeless_cubic_fiveFlow_iff_cyclicallyFiveConnected_girthSix_snark_fiveFlow]
+  constructor
+  · intro h56
+    rw [← bridgeless_cubic_fiveFlow_iff_cyclicallyFiveConnected_girthSix_snark_fiveFlow] at h56
+    intro V E _ _ _ _ G hsnark _ _ _ _
+    refine h56 V E G ?_ hsnark.1
+    intro S e₀ hc₀
+    have he₀ : e₀ ∈ cutEdges G S := (mem_cutEdges_iff G S e₀).mpr hc₀
+    have hS_ne : S.Nonempty := by
+      rcases hc₀ with ⟨hs, _⟩ | ⟨_, hd⟩
+      · exact ⟨G.src e₀, hs⟩
+      · exact ⟨G.dst e₀, hd⟩
+    have hSc_ne : (Finset.univ \ S).Nonempty := by
+      rcases hc₀ with ⟨_, hd⟩ | ⟨hs, _⟩
+      · exact ⟨G.dst e₀, Finset.mem_sdiff.mpr ⟨Finset.mem_univ _, hd⟩⟩
+      · exact ⟨G.src e₀, Finset.mem_sdiff.mpr ⟨Finset.mem_univ _, hs⟩⟩
+    have hge3 := hsnark.2.1 S hS_ne hSc_ne
+    rcases Finset.exists_mem_ne (show 1 < (cutEdges G S).card by omega) e₀ with ⟨e', he', hne⟩
+    exact ⟨e', hne, (mem_cutEdges_iff G S e').mp he'⟩
+  · intro h45 V E _ _ _ _ G hstrict _ _ hquasi4 hrf2 hwo4 ho4
+    exact h45 V E G hstrict hquasi4 hrf2 hwo4 ho4
 
 end TruthMines.TutteFiveFlowConjecture
