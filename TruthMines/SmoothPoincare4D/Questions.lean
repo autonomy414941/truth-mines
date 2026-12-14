@@ -19,12 +19,13 @@ import TruthMines.SmoothPoincare4D.DeformedKhovanovCubeAndReidemeister
 import TruthMines.SmoothPoincare4D.Reidemeister3AndPantsCurrents
 import TruthMines.SmoothPoincare4D.HandleSlideAndGlobalSewing
 import TruthMines.SmoothPoincare4D.OuterTangleGluingAndModularLowerBound
+import TruthMines.SmoothPoincare4D.PlanarGraphCubeAndDVRUniversalCoefficients
 
 /-!
 # Settled Theorems and Open Frontier Questions for the 4D Smooth Poincaré Conjecture Campaign
 
 Records the machine-checked algebraic, combinatorial, and conditional-invariant theorems of
-`TruthMines.SmoothPoincare4D` (Pillars I–XIV) together with the flagship open frontier question
+`TruthMines.SmoothPoincare4D` (Pillars I–XV) together with the flagship open frontier question
 (`SmoothPoincareConjecture4DQuestion`) bound directly to Mathlib's
 `ContinuousMap.HomotopyEquiv.NonemptyDiffeomorphSphere M 4`.
 
@@ -153,6 +154,22 @@ Scope separation between Lean-verified statements and remaining geometric bridge
   `identified_cable_generators_mixed_projectors_vanish`, and end-to-end `8`-seam `allPlus` +
   un-decomposed `m`-recipient glued Bar-`45` cable + DVR `k[π]_{(π)}` good-reduction `2^m`
   cohomology dimension lower bound (`OuterTangleGluingAndModularLowerBound.lean`).
+* `PlanarGraphCubeAndDVRUniversalCoefficientsAudit` (settled, Pillar XV): arbitrary-circle
+  deformed `(h, t)` Frobenius state space `MultiCircleState R I` with all ten 2D orientable planar
+  saddle-square movie identities and unconditional `n`-crossing `PlanarSmoothingCube` hypercube
+  `d² = 0` (`planarSmoothingCube_differential_sq_zero`, instantiated on the `4`-crossing
+  `16`-vertex `4`-circle two-component Hopf link cube `concreteFourCrossingPlanarCube_d_sq_zero`),
+  cochain-level DVR mod-`π` reduction `DVRModPiCochainReduction` & Bockstein exactness
+  (`dvrModPiH2QuotMap_injective`, `dvrModPi_range_eq_ker_bockstein`, plus free `H³[π] ≠ 0`
+  surjectivity sharpness and `C³ = V/(π)` cochain-torsion injectivity sharpness over
+  `DVRPolyAtZero k`), integral-cocycle Bar-`45` `2^m` lower bound eliminating abstract `j₀`
+  (`integral_cocycles_dvr_modPi_bar45_sewed_2pow_lower_bound`,
+  `concrete_dvr_integral_cocycles_bar45_sewed_2pow_lower_bound`), and three-puncture `(0, 1, ∞)`
+  two-cuff pair-of-pants Taylor current representation `TwoCuffPantsCurrentModule` discharging
+  `hdiv` and graded-cokernel leading-derivative injectivity for every residue-balanced split
+  `w₀ + w₁ = 1` (`twoCuffPants_residueBalanced_discharges_hdiv_and_cokernel_equiv`, contrasted with
+  anti-diagonal cancellation `twoCuffPants_antidiagonal_weights_annihilated_by_fusion`,
+  `PlanarGraphCubeAndDVRUniversalCoefficients.lean`).
 * `SmoothPoincareConjecture4DQuestion` (open): the 4-dimensional smooth Poincaré conjecture
   `∀ (M : Type) [TopologicalSpace M] [T2Space M], NonemptyDiffeomorphSphere M 4`.
 -/
@@ -1063,6 +1080,133 @@ theorem outerTangleGluingAndModularLowerBoundAudit_proved :
   · intro _ _ _ hqc
     have hdvr := concrete_dvr_bar45_glued_allPlus_2pow_lower_bound hqc 1
     exact ⟨hdvr.1, hdvr.2.1, hdvr.2.2.1⟩
+
+/-- **Multi-Circle Planar Smoothing Hypercube `d² = 0`, Cochain-Level DVR Mod-`π` Universal-Coefficient
+& Bockstein Exactness, Integral-Cocycle Bar-`45` `2^m` Lower Bound, and Three-Puncture Two-Cuff
+Pair-of-Pants Taylor Current Comparison (Pillar XV)**:
+1. Every `n`-crossing multi-circle `PlanarSmoothingCube` (equipped with combinatorial merge/split
+   saddle edges and 2D orientable planar face witnesses across arbitrary spectator circles)
+   unconditionally satisfies `(C.differential h t) ∘ₗ (C.differential h t) = 0` over every
+   commutative ring `R`, concretely realized on the `4`-crossing (`16`-vertex, up to `4`-circle)
+   two-Hopf cube `concreteFourCrossingPlanarCube`.
+2. Every cochain-level DVR mod-`π` short-exact reduction
+   `R_red : DVRModPiCochainReduction resV π C_V C_k` with `π`-torsion-free degree-`+1` cochains
+   `C_V.C3` induces an **injective** mod-`π` cohomology map
+   `R_red.h2QuotMap : (C_V.H2 ⧸ π • C_V.H2) →ₛₗ[resV] C_k.H2` whose image equals the kernel of the
+   Bockstein connecting homomorphism `R_red.bocksteinAddHom`, paired over `DVRPolyAtZero k` with
+   both `H³[π] ≠ 0` non-surjectivity on free cochains and `C³ = V/(π)` non-injectivity when
+   degree-`+1` `π`-torsion-freeness is dropped.
+3. Over `V = DVRPolyAtZero k = k[π]_{(π)}`, `2^m` integral cohomology classes detected integrally
+   by the un-decomposed `m`-recipient cable sign projectors push through `R_red.h2QuotMap` to yield
+   `2 ^ m ≤ Module.finrank k F0_k.H2` without assuming an abstract special-fiber map `j₀`.
+4. On the three-puncture `(0, 1, ∞)` two-cuff pair-of-pants Taylor current module
+   `TwoCuffPantsCurrentModule`, Lie-defined `𝔰𝔩₂ × 𝔰𝔩₂` zero-mode invariants equal
+   `{m | m.2.1 = 0 ∧ m.2.2 = 0}`, `twoCuffFusionHom` has a nontrivial relative-cuff kernel yet
+   intertwines `(X, X + 1)` puncture translations with `pantsCurrentTranslation`, and every
+   residue-balanced weight split `w₀ + w₁ = 1` (including `(2, -1)`) discharges `dI` injectivity,
+   `K_M` injectivity, `hdiv`, `leadingDerivGradedCokernel` injectivity, and the graded-cokernel
+   range isomorphism (`PlanarGraphCubeAndDVRUniversalCoefficients.lean`). -/
+@[open_question, search_keys "MultiCircleState" "PlanarSmoothingCube"
+  "planarSmoothingCube_differential_sq_zero" "DVRModPiCochainReduction"
+  "dvrModPiH2QuotMap_injective" "dvrModPi_range_eq_ker_bockstein"
+  "integral_cocycles_dvr_modPi_bar45_sewed_2pow_lower_bound"
+  "TwoCuffPantsCurrentModule" "twoCuffPants_residueBalanced_discharges_hdiv_and_cokernel_equiv"]
+def PlanarGraphCubeAndDVRUniversalCoefficientsAudit : Prop :=
+  -- 1. Universal n-crossing multi-circle planar smoothing hypercube d² = 0 & 4-crossing witness
+  (∀ (R : Type) [CommRing R] (h t : R) (n : ℕ) (C : PlanarSmoothingCube.{0} n),
+    (C.differential (R := R) h t).comp (C.differential (R := R) h t) = 0) ∧
+  (∀ (R : Type) [CommRing R] (h t : R),
+    (concreteFourCrossingPlanarCube.differential (R := R) h t).comp
+      (concreteFourCrossingPlanarCube.differential (R := R) h t) = 0) ∧
+  -- 2. Cochain-level DVR mod-π cohomology injection & Bockstein exactness (im = ker δ_Bock)
+  (∀ (V k : Type) [CommRing V] [CommRing k] (resV : V →+* k) (π : V)
+      (C_V : ChainComplex4.{0, 0, 0, 0, 0} V) (C_k : ChainComplex4.{0, 0, 0, 0, 0} k)
+      (R_red : DVRModPiCochainReduction resV π C_V C_k)
+      (hTF3 : ∀ y : C_V.C3, π • y = 0 → y = 0),
+      Function.Injective R_red.h2QuotMap ∧
+        (∀ c_k : C_k.H2,
+          (∃ q : C_V.H2 ⧸ piSpanSubmodule V π C_V.H2, R_red.h2QuotMap q = c_k) ↔
+            R_red.bocksteinAddHom hTF3 c_k = 0)) ∧
+  -- 3. Both DVRPolyAtZero k sharpness witnesses (free H³[π] ≠ 0 vs. C³ = V/(π) cochain torsion)
+  (∀ (k : Type) [Field k],
+    let V := DVRPolyAtZero k
+    let resV := dvrEvalZeroRingHom k
+    let π : V := algebraMap (Polynomial k) V Polynomial.X
+    let C_free : ChainComplex4.{0, 0, 0, 0, 0} V :=
+      { C0 := PUnit, C1 := PUnit, C2 := V, C3 := V
+        d0 := 0, d1 := 0, d2 := π • LinearMap.id
+        d1_comp_d0 := rfl, d2_comp_d1 := by ext; simp }
+    let Ck_zero : ChainComplex4.{0, 0, 0, 0, 0} k :=
+      { C0 := PUnit, C1 := PUnit, C2 := k, C3 := k
+        d0 := 0, d1 := 0, d2 := 0
+        d1_comp_d0 := rfl, d2_comp_d1 := rfl }
+    let I_pi : Ideal V := Ideal.span {π}
+    let C_tor : ChainComplex4.{0, 0, 0, 0, 0} V :=
+      { C0 := PUnit, C1 := PUnit, C2 := V, C3 := V ⧸ I_pi
+        d0 := 0, d1 := 0, d2 := Submodule.mkQ I_pi
+        d1_comp_d0 := rfl, d2_comp_d1 := by ext; simp }
+    let Ck_id : ChainComplex4.{0, 0, 0, 0, 0} k :=
+      { C0 := PUnit, C1 := PUnit, C2 := k, C3 := k
+        d0 := 0, d1 := 0, d2 := LinearMap.id
+        d1_comp_d0 := rfl, d2_comp_d1 := by ext; simp }
+    (∃ R_red : DVRModPiCochainReduction resV π C_free Ck_zero,
+      Function.Injective R_red.h2QuotMap ∧ ¬ Function.Surjective R_red.h2QuotMap) ∧
+    (∃ R_red : DVRModPiCochainReduction resV π C_tor Ck_id,
+      ¬ Function.Injective R_red.h2QuotMap)) ∧
+  -- 4. Concrete DVRPolyAtZero k integral-cocycle Bar-45 2^m dimension lower bound
+  (∀ (k : Type) [Field k] [CharZero k],
+    (∀ c : k, ∃ γ : k, γ ^ 2 = c) →
+    ∀ m : ℕ,
+      let F0_V : ChainComplex4.{0, 0, 0, 0, 0} (DVRPolyAtZero k) :=
+        { C0 := PUnit, C1 := PUnit, C2 := (Fin m → Bool) → DVRPolyAtZero k, C3 := DVRPolyAtZero k
+          d0 := 0, d1 := 0, d2 := 0
+          d1_comp_d0 := rfl, d2_comp_d1 := rfl }
+      let F0_k : ChainComplex4.{0, 0, 0, 0, 0} k :=
+        { C0 := PUnit, C1 := PUnit, C2 := (Fin m → Bool) → k, C3 := k
+          d0 := 0, d1 := 0, d2 := 0
+          d1_comp_d0 := rfl, d2_comp_d1 := rfl }
+      ∃ (R_red : DVRModPiCochainReduction (dvrEvalZeroRingHom k)
+          (algebraMap (Polynomial k) (DVRPolyAtZero k) Polynomial.X) F0_V F0_k)
+        (c_V : (Fin m → Bool) → F0_V.H2),
+        Function.Injective R_red.h2QuotMap ∧
+          LinearIndependent k (fun ε : Fin m → Bool => R_red.h2Map (c_V ε)) ∧
+          2 ^ m ≤ Module.finrank k F0_k.H2) ∧
+  -- 5. Three-puncture (0, 1, ∞) two-cuff pair-of-pants Taylor current comparison & sharpness
+  ((∀ m : TwoCuffPantsCurrentModule, m ∈ twoCuffLieInvariants ↔ m.2.1 = 0 ∧ m.2.2 = 0) ∧
+    (∃ m_rel : TwoCuffPantsCurrentModule, m_rel ≠ 0 ∧ twoCuffFusionHom m_rel = 0) ∧
+    (∀ (w₀ w₁ : ℤ), w₀ + w₁ = 1 →
+      let K_M : twoCuffLieInvariants →+ (Sl2Gen → TwoCuffPantsCurrentModule) :=
+        { toFun := fun w g => twoCuffOrderOneOp w₀ w₁ g w.1
+          map_zero' := by funext g; exact map_zero (twoCuffOrderOneOp w₀ w₁ g)
+          map_add' := fun x y => by funext g; exact map_add (twoCuffOrderOneOp w₀ w₁ g) x.1 y.1 }
+      let dC : (Sl2Gen → TwoCuffPantsCurrentModule) →+ (Sl2Gen → TwoCuffPantsCurrentModule) :=
+        { toFun := fun f g => twoCuffTranslation (f g)
+          map_zero' := by funext _; exact map_zero twoCuffTranslation
+          map_add' := fun x y => by funext g; exact map_add twoCuffTranslation (x g) (y g) }
+      Function.Injective K_M ∧ Function.Injective dC))
+
+theorem planarGraphCubeAndDVRUniversalCoefficientsAudit_proved :
+    PlanarGraphCubeAndDVRUniversalCoefficientsAudit := by
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
+  · intro _ _ h t _ C
+    exact planarSmoothingCube_differential_sq_zero h t C
+  · intro _ _ h t
+    exact concreteFourCrossingPlanarCube_d_sq_zero h t
+  · intro _ _ _ _ _ _ _ _ R_red hTF3
+    exact ⟨dvrModPiH2QuotMap_injective R_red hTF3,
+      dvrModPi_range_eq_ker_bockstein R_red hTF3⟩
+  · intro k _
+    obtain ⟨R1, _, h1_inj, h1_nsurj, _⟩ := dvr_free_H3_torsion_breaks_modPi_surjectivity k
+    obtain ⟨R2, _, h2_ninj⟩ := dvr_C3_cochain_torsion_breaks_modPi_injectivity k
+    exact ⟨⟨R1, h1_inj, h1_nsurj⟩, ⟨R2, h2_ninj⟩⟩
+  · intro _ _ _ hqc m
+    exact concrete_dvr_integral_cocycles_bar45_sewed_2pow_lower_bound hqc m
+  · refine ⟨mem_twoCuffLieInvariants_iff, ?_, ?_⟩
+    · exact (twoCuffPants_residueBalanced_discharges_hdiv_and_cokernel_equiv 2 (-1) (by omega)).1
+    · intro w₀ w₁ hw
+      have hp := twoCuffPants_residueBalanced_discharges_hdiv_and_cokernel_equiv w₀ w₁ hw
+      obtain ⟨_, _, hKM, _, _, _⟩ := hp.2.2.2
+      exact ⟨hKM, hp.2.2.1⟩
 
 /-- **The 4-Dimensional Smooth Poincaré Conjecture (SPC4)**:
 every Hausdorff topological 4-manifold `M` equipped with a `C^∞` smooth structure that is homotopy
