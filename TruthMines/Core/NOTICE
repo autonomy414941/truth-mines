@@ -483,3 +483,12 @@ Adapted from the two-dimensional Cayley and trace identities in
 under the [Apache License 2.0](LICENSE-APACHE). The extraction uses the
 adjugate in place of the inverse to allow determinant minus one and
 specializes the identity to traces of powers.
+
+## Linear disjointness over a common subfield (Apache-2.0)
+
+[LinearDisjointOver](FieldTheory/LinearDisjointOver.lean) extracts the
+intermediate-field formulation, passage to fraction fields and monomial
+criterion from
+[OpenAI Math, Shared/LinearDisjoint](https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/OAI/NumberTheory/Transcendence/Shared/LinearDisjoint.lean)
+under the [Apache License 2.0](LICENSE-APACHE). The extraction changes
+the auxiliary namespace for Lean and Mathlib 4.35.0.

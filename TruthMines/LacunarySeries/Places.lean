@@ -123,8 +123,10 @@ theorem projHt_le_heights {x : d → K} (hx : x ≠ 0) : projHt x ≤ ∑ j, hei
   (hasMean_projHt x).le (Gauge.hasMean_sum (fun j _ => height_mean (x j))) (log_sup_le hx)
 
 /-- Removing the marked places from the height costs at most the sum of
-the heights of the factors left after the units are stripped off. -/
-theorem projHt_outside {x c u : d → K} (hx : x ≠ 0) (hcu : ∀ j, x j = c j * u j)
+the heights of the factors left after the units are stripped off.
+Count each factor only once, regardless of its multiplicity. -/
+theorem projHt_outside_factors {A : Type} [Fintype A] {x u : d → K} {c : A → K}
+    (hx : x ≠ 0) (a : d → A) (hcu : ∀ j, x j = c (a j) * u j)
     (hu : ∀ j, Supported S (u j)) :
     projHt x - ∑ v : S, v.val.weight * log (supNormAt v.val x) ≤ ∑ j, height (c j) := by
   refine ((hasMean_projHt x).sub (mean_marked S (fun v => log (supNormAt v x)))).le
@@ -133,8 +135,23 @@ theorem projHt_outside {x c u : d → K} (hx : x ≠ 0) (hcu : ∀ j, x j = c j 
   · rw [show v = (⟨v,hv⟩ : S).val from rfl, S.fill_val, sub_self]
     exact Finset.sum_nonneg fun _ _ => log_nonneg (le_max_right _ _)
   · rw [S.fill_zero _ hv, sub_zero]
-    refine (log_sup_le hx v).trans (Finset.sum_le_sum fun j _ => ?_)
-    rw [hcu, map_mul, (hu j).out v hv, mul_one]
+    have : Nonempty d := by
+      obtain ⟨i, _⟩ := Function.ne_iff.mp hx
+      exact ⟨i⟩
+    obtain ⟨i, hi⟩ := v.exists_eq_abvMax (Set.finite_range x)
+    change v.abv (x i) = supNormAt v x at hi
+    rw [hcu, map_mul, (hu i).out v hv, mul_one] at hi
+    refine le_trans ?_ (Finset.single_le_sum (f := fun j => log (max (v.abv (c j)) 1))
+      (fun _ _ => log_nonneg (le_max_right _ _)) (Finset.mem_univ (a i)))
+    rw [hi]
+    exact log_le_log (supNormAt_pos v hx) (le_max_left _ _)
+
+/-- Removing the marked places from the height costs at most the sum of
+the heights of the factors left after the units are stripped off. -/
+theorem projHt_outside {x c u : d → K} (hx : x ≠ 0) (hcu : ∀ j, x j = c j * u j)
+    (hu : ∀ j, Supported S (u j)) :
+    projHt x - ∑ v : S, v.val.weight * log (supNormAt v.val x) ≤ ∑ j, height (c j) :=
+  projHt_outside_factors hx id hcu hu
 
 theorem exists_marks {ι : Type} [Finite ι] {u : ι → K} (hu : ∀ i, u i ≠ 0) :
     ∃ S : Marks K, ∀ i, Supported S (u i) := by
