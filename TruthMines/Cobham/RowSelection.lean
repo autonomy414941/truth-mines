@@ -3,7 +3,7 @@ module
 public import TruthMines.Cobham.Thresholds
 public import TruthMines.Cobham.RelativeRank
 import TruthMines.Core.NumberTheory.Transcendence.Shared.Rank
-import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.Geometry.Greedy
+import TruthMines.Core.LinearAlgebra.GreedyBasis
 
 /-!
 # Selecting rows at different scales
@@ -20,40 +20,10 @@ noncomputable section
 namespace TruthMines.Cobham
 
 open Module Finset Function
-open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods
 open scoped Classical
 
-variable {K L I J R : Type} [Field K] [Field L] [Algebra K L]
-  [Fintype I] [Fintype J] [Nonempty J] [Fintype R]
-
-private theorem select_rows (v : R → J → L) (w : R → ℝ)
-    (h : ∃ f : J → R, LinearIndependent L (v ∘ f)) :
-    ∃ f : J → R, LinearIndependent L (v ∘ f) ∧
-      ∀ r i, w i ≤ r → v i ∈ Submodule.span L
-        (Set.range fun j : { j // w (f j) ≤ r } => v (f j)) := by
-  let s := univ.filter (fun f : J → R => LinearIndependent L (v ∘ f))
-  have hs : s.Nonempty := by
-    obtain ⟨f,hf⟩ := h
-    exact ⟨f,mem_filter.mpr ⟨mem_univ _,hf⟩⟩
-  obtain ⟨f,hf,hmin⟩ := s.exists_min_image (fun f => ∑ j : J, w (f j)) hs
-  have hi := (mem_filter.mp hf).2
-  let B := basisOfLinearIndependentOfCardEqFinrank hi (finrank_pi L).symm
-  have he : ⇑B = v ∘ f := by simp [B]
-  refine ⟨f,hi,fun r i hw => ?_⟩
-  rw [← B.sum_repr (v i)]
-  refine Submodule.sum_mem _ fun j _ => ?_
-  by_cases hc : B.repr (v i) j = 0
-  · rw [hc, zero_smul]
-    exact Submodule.zero_mem _
-  have hx : update f j i ∈ s := by
-    refine mem_filter.mpr ⟨mem_univ _,?_⟩
-    rw [comp_update, ← he]
-    exact Tests.update_li B hc
-  have hle := hmin _ hx
-  rw [Tests.sum_apply_update, le_add_iff_nonneg_left] at hle
-  rw [he]
-  exact Submodule.smul_mem _ _ (Submodule.subset_span
-    ⟨⟨j, (sub_nonneg.mp hle).trans hw⟩, rfl⟩)
+variable {K L I J : Type} [Field K] [Field L] [Algebra K L]
+  [Fintype I] [Fintype J]
 
 /-- The coordinate rows together with the proposed additional rows. -/
 @[expose] def rows (M : I → J → L) : J ⊕ I → J → L :=
@@ -70,8 +40,12 @@ theorem row_selection (U : Submodule K L) [Module.Finite K U] (M : I → J → L
       Fintype.card I * (a-c) ≤ finrank K U *
         ((∑ j, e j) - ∑ j, Sum.elim e (fun i => u i - a) (f j)) := by
   let w := Sum.elim e (fun i => u i - a)
-  obtain ⟨f,hf,hspan⟩ := select_rows (rows M) w
-    ⟨Sum.inl,(Pi.basisFun L J).linearIndependent⟩
+  have htop : Submodule.span L (Set.range (rows M)) = ⊤ := by
+    refine top_unique ?_
+    rw [← (Pi.basisFun L J).span_eq]
+    exact Submodule.span_mono fun _ ⟨j,hj⟩ => ⟨.inl j,hj⟩
+  obtain ⟨f,hf,hspan⟩ := Core.greedy_basis (rows M) w (K := L) (J := J)
+    (by rw [htop,finrank_top,finrank_pi])
   refine ⟨f,hf,total_gain (finrank K U) (w ∘ f) e u a c fun r => ?_⟩
   let X := {i // u i - a ≤ r ∧ r < u i - c}
   let Y := {j // r < e j}

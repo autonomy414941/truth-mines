@@ -55,17 +55,22 @@ private theorem read {T : Type} [Finite T] {e : ℕ → ℕ → ℤ} (ha : α �
     refine ⟨(Nat.add_le_add_right hn'.1 _).trans (hv n hn), hlen', hP n hn, ?_⟩
     simp only [Pi.add_apply, Pi.sub_apply, Pi.mul_apply, hn'.2.2.2, hval n hn]
 
-/-- The word may vary with the scale. Only the ambient alphabet and
-the complexity constant must be uniform. -/
-theorem varying_prefixes {e : ℕ → ℕ → ℤ} (ha : α ≠ 0) (hα : ∀ k : ℕ, 0 < k → α ^ k ≠ 1)
-    (f : ℤ → K) (hd : (Set.range d).Finite)
-    (he : ∀ n i, e n i ∈ Set.range d)
-    (hw : ∀ᶠ n in along, Digits.words (e n) (4*n) ≤ B*n) :
-    ∃ (A : Type) (_ : Fintype A) (x : A → ℕ → K), (∀ a, Moderate (x a)) ∧
-      (∃ a, x a = 1) ∧ ∀ L : ℕ, ∃ p ∈ shiftedBy (powers α) x, ∃ i : ℕ → ℕ,
-        ∀ᶠ n in along, L*n ≤ i n ∧ i n ≤ L*(B+2)*n ∧ p n = chunk α f (e n) 0 (i n) := by
+omit [Sampling] in
+/-- The table size and the height constant can be fixed even before
+choosing the sampling filter and the words to read. -/
+theorem uniform_prefixes (ha : α ≠ 0) (hα : ∀ k : ℕ, 0 < k → α ^ k ≠ 1)
+    (f : ℤ → K) (hd : (Set.range d).Finite) (B : ℕ) :
+    ∃ (A : Type) (_ : Fintype A) (C : ℝ), 0 < C ∧
+      ∀ [Sampling] (e : ℕ → ℕ → ℤ), (∀ n i, e n i ∈ Set.range d) →
+      (∀ᶠ n in along, Digits.words (e n) (4*n) ≤ B*n) →
+      ∃ x : A → ℕ → K, (∀ a, ∀ᶠ n in along, height (x a n) ≤ C*n) ∧
+        (∃ a, x a = 1) ∧ ∀ L : ℕ, ∃ p ∈ shiftedBy (powers α) x, ∃ i : ℕ → ℕ,
+          ∀ᶠ n in along, L*n ≤ i n ∧ i n ≤ L*(B+2)*n ∧ p n = chunk α f (e n) 0 (i n) := by
   obtain ⟨D,hD,h⟩ := letter_bound hd fun a => height (f a)
   obtain ⟨C,hC,h₂,hb,hc⟩ := chunk_height_of_bound α f hD
+  let : Fintype (Set.range d) := hd.fintype
+  refine ⟨Option (Key d B),inferInstance,(6 + (B+1 : ℝ)) * C + 1,by positivity,?_⟩
+  intro σ e he hw
   have hd' (n) : (Set.range (e n)).Finite := hd.subset (Set.range_subset_iff.mpr (he n))
   have H (n) : Budget α f (e n) C := by
     refine ⟨hC,h₂,hb,hc fun i => ?_⟩
@@ -77,11 +82,12 @@ theorem varying_prefixes {e : ℕ → ℕ → ℤ} (ha : α ≠ 0) (hα : ∀ k 
   obtain ⟨s,hs,hs'⟩ := eventually_iff_exists_mem.mp ht
   choose! z P hz h₀ hstep using hs'
   let x (a : Option (Key d B)) (n : ℕ) := a.elim 1 (z n)
-  let : Fintype (Set.range d) := hd.fintype
-  refine ⟨_,inferInstance,x,?_,⟨none,rfl⟩,fun L => ?_⟩
+  refine ⟨x,?_,⟨none,rfl⟩,fun L => ?_⟩
   · rintro (_|a)
-    · exact Moderate.const 1
-    refine ⟨(6 + (B+1 : ℝ)) * C + 1, by positivity, ?_⟩
+    · filter_upwards with n
+      change height (1 : K) ≤ _
+      rw [height_one]
+      positivity
     filter_upwards [hs] with n hn
     rw [add_mul _ 1, one_mul]
     exact (hz n hn a).trans (le_add_of_nonneg_right (Nat.cast_nonneg _))
@@ -89,6 +95,19 @@ theorem varying_prefixes {e : ℕ → ℕ → ℤ} (ha : α ≠ 0) (hα : ∀ k 
       (by filter_upwards [hs] with n hn; exact hstep n hn)
       (by filter_upwards [hs] with n hn; exact h₀ n hn) L
     exact ⟨p,hp,i,hi.mono fun _ h => ⟨h.1,h.2.1,h.2.2.2⟩⟩
+
+/-- The word may vary with the scale. Only the ambient alphabet and
+the complexity constant must be uniform. -/
+theorem varying_prefixes {e : ℕ → ℕ → ℤ} (ha : α ≠ 0) (hα : ∀ k : ℕ, 0 < k → α ^ k ≠ 1)
+    (f : ℤ → K) (hd : (Set.range d).Finite)
+    (he : ∀ n i, e n i ∈ Set.range d)
+    (hw : ∀ᶠ n in along, Digits.words (e n) (4*n) ≤ B*n) :
+    ∃ (A : Type) (_ : Fintype A) (x : A → ℕ → K), (∀ a, Moderate (x a)) ∧
+      (∃ a, x a = 1) ∧ ∀ L : ℕ, ∃ p ∈ shiftedBy (powers α) x, ∃ i : ℕ → ℕ,
+        ∀ᶠ n in along, L*n ≤ i n ∧ i n ≤ L*(B+2)*n ∧ p n = chunk α f (e n) 0 (i n) := by
+  obtain ⟨A,hA,C,hC,h⟩ := uniform_prefixes ha hα f hd B
+  obtain ⟨x,hx,h₁,hp⟩ := h e he hw
+  exact ⟨A,hA,x,fun i => ⟨C,hC,hx i⟩,h₁,hp⟩
 
 /-- At every precision, a prefix with length comparable to the
 scale is exactly a linear combination of power shifts of fixed blocks. -/

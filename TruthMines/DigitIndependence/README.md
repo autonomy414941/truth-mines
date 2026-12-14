@@ -37,8 +37,9 @@ exclude Liouville automatic numbers. The present proof needs no
 automaton, substitution, uniform recurrence or frequency assumption.
 [IndependentBases](../IndependentBases/README.md) rules out linear
 complexity of the **same** irrational in two independent bases,
-including Liouville numbers. The present independence theorem leaves
-open the general case of two Liouville entries.
+including Liouville numbers. [LowComplexityNumbers](../LowComplexityNumbers/README.md)
+handles any number of Liouville entries over either field $K$ when
+the linear complexity bound holds at every length.
 
 ## Separating the coefficient fields
 

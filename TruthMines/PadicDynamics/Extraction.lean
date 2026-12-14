@@ -72,6 +72,21 @@ private theorem precision_cost (v : Place K) (hm : ∀ a, Moderate (x a))
     (hgain.trans (by rw [one_mul]; exact (sub_le_sub_left hle _).trans hb))
   simpa only [one_mul] using h
 
+/-- The precision loss depends only on the height budget and the number
+of blocks, even when the shifts vary with the table. -/
+theorem FreeOn.accuracy_bound (hx : FreeOn S x) (hS : S ≤ shifts K)
+    (hm : ∀ a, Moderate (x a)) (hx' : ∃ a, atScale (x a) ≠ 0) (v : Place K)
+    {H R W : ℝ} (hH : 0 ≤ H) (hh : ∀ᶠ n in along, (∑ i, height (x i n)) ≤ H * n)
+    (hW : v.weight * R + 2 + H + (4 * Fintype.card A * H + 1) < v.weight * W)
+    (hc : ∀ a, c a ∈ coeffOn S) (hs : Tiny v W (∑ a, x a * c a)) (a : A) :
+    Tiny v R (c a) := by
+  by_contra hl
+  have hp : (∑ b, x b * c b) ∈ shiftedBy S x :=
+    Submodule.sum_mem _ fun b _ => mul_mem_shiftedBy x b (hc b)
+  obtain ⟨T,hu,ht⟩ := make_table_nonzero hS x hx' (fun _ : Unit => ∑ b, x b * c b)
+    (fun _ => hp)
+  exact hW.not_ge (precision_cost v hm hx hc T hu ht hH hh a hl hs)
+
 /-- Extract any coefficient with a prescribed exponential accuracy. -/
 theorem FreeOn.accuracy (hx : FreeOn S x) (hS : S ≤ shifts K) (hm : ∀ a, Moderate (x a))
     (hx' : ∃ a, atScale (x a) ≠ 0) (v : Place K) (R : ℝ) :
@@ -84,13 +99,8 @@ theorem FreeOn.accuracy (hx : FreeOn S x) (hS : S ≤ shifts K) (hm : ∀ a, Mod
     dsimp only [W]
     rw [mul_div_cancel₀ _ v.weight_pos.ne']
     exact (le_max_right ..).trans_lt (lt_add_one _)
-  refine ⟨W, div_nonneg (by positivity) v.weight_pos.le, fun c hc hs a => ?_⟩
-  by_contra hl
-  have hp : (∑ b, x b * c b) ∈ shiftedBy S x :=
-    Submodule.sum_mem _ fun b _ => mul_mem_shiftedBy x b (hc b)
-  obtain ⟨T,hu,ht⟩ := make_table_nonzero hS x hx' (fun _ : Unit => ∑ b, x b * c b)
-    (fun _ => hp)
-  exact hW.not_ge (precision_cost v hm hx hc T hu ht hH.le hh a hl hs)
+  exact ⟨W, div_nonneg (by positivity) v.weight_pos.le,
+    fun _ => hx.accuracy_bound hS hm hx' v hH.le hh hW⟩
 
 /-- Extract any coefficient with a prescribed exponential accuracy. -/
 theorem Free.accuracy (hx : Free x) (hm : ∀ a, Moderate (x a))

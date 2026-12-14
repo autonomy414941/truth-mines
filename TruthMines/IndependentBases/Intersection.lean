@@ -92,34 +92,38 @@ theorem move_limit {a : ℝ} (ha : 0 < a) (hx : ∀ i, Moderate (x i))
     (fun i => ((hb i).transfer ha (hi i)).mul (hz i) r)] with j hj
   exact Submodule.sum_mem _ fun i _ => by rw [mul_comm]; exact hj i
 
+/-- Resolve a shifted sum on its original table, retaining a common
+constraint on the pair of rates of every shift. -/
+theorem shiftedBy_bands {S : Submonoid (ℕ → K)} (hs : S ≤ shifts K)
+    {P : ℝ → ℝ → Prop} (h : ∀ f ∈ S, P (rate v f) (rate w f)) {z : ℕ → K}
+    (hu : z ∈ shiftedBy S x) :
+    ∃ c : A → ℕ → K, (∀ i, c i ∈ band v w P) ∧ (∑ i, x i * c i) = z := by
+  unfold shiftedBy at hu
+  induction hu using Submodule.span_induction with
+  | zero => exact ⟨0,fun _ => Submodule.zero_mem _,by simp⟩
+  | mem t ht =>
+    obtain ⟨i,f,hf,rfl⟩ := ht
+    refine ⟨Pi.single i f,fun k => ?_,?_⟩
+    · rw [Pi.single_apply]
+      split
+      · exact Submodule.subset_span ⟨hs hf,h _ hf⟩
+      · exact Submodule.zero_mem _
+    · simp [Pi.single_apply]
+  | add _ _ _ _ h₁ h₂ =>
+    obtain ⟨a,ha,rfl⟩ := h₁
+    obtain ⟨b,hb,rfl⟩ := h₂
+    exact ⟨a+b, fun i => Submodule.add_mem _ (ha i) (hb i),
+      by simp only [Pi.add_apply,mul_add,Finset.sum_add_distrib]⟩
+  | smul t _ _ h' =>
+    obtain ⟨a,ha,rfl⟩ := h'
+    exact ⟨t • a,fun i => Submodule.smul_mem _ _ (ha i),
+      by simp only [Pi.smul_apply,mul_smul_comm,Finset.smul_sum]⟩
+
 /-- A power-shift dictionary can be fed into either limit theorem. -/
 theorem uses_of_shifted {S : Submonoid (ℕ → K)} (hs : S ≤ shifts K)
     (h : ∀ f ∈ S, region p 0 (rate v f) (rate w f)) (hu : ∀ j, u j ∈ shiftedBy S x) :
     uses v w p x u := by
-  have hex (j : ℕ) : ∃ c : A → ℕ → K, (∀ i, c i ∈ band v w (region p 0)) ∧
-      (∑ i, x i * c i) = u j := by
-    have hu' := hu j
-    unfold shiftedBy at hu'
-    generalize u j = z at hu' ⊢
-    induction hu' using Submodule.span_induction with
-    | zero => exact ⟨0,fun _ => Submodule.zero_mem _,by simp⟩
-    | mem t ht =>
-      obtain ⟨i,f,hf,rfl⟩ := ht
-      refine ⟨Pi.single i f,fun k => ?_,?_⟩
-      · rw [Pi.single_apply]
-        split
-        · exact Submodule.subset_span ⟨hs hf,h _ hf⟩
-        · exact Submodule.zero_mem _
-      · simp [Pi.single_apply]
-    | add _ _ _ _ h₁ h₂ =>
-      obtain ⟨a,ha,rfl⟩ := h₁
-      obtain ⟨b,hb,rfl⟩ := h₂
-      exact ⟨a+b, fun i => Submodule.add_mem _ (ha i) (hb i),
-        by simp only [Pi.add_apply,mul_add,Finset.sum_add_distrib]⟩
-    | smul t _ _ h' =>
-      obtain ⟨a,ha,rfl⟩ := h'
-      exact ⟨t • a,fun i => Submodule.smul_mem _ _ (ha i),
-        by simp only [Pi.smul_apply,mul_smul_comm,Finset.smul_sum]⟩
+  have hex (j : ℕ) := shiftedBy_bands hs h (hu j)
   choose c hc he using hex
   exact ⟨c,fun i => ⟨0,fun j => hc j i⟩,fun j => congrArg atScale (he j).symm⟩
 

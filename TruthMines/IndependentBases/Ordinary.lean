@@ -44,7 +44,7 @@ theorem partial_sum (ha : 1 < a) (x : ℝ) (i : ℕ) :
     field_simp
     ring
 
-private theorem distance (ha : 1 < a) (x : ℝ) {j n i : ℕ} (hi : j*n ≤ i) :
+theorem fractional_error (ha : 1 < a) (x : ℝ) {j n i : ℕ} (hi : j*n ≤ i) :
     ‖(pref a x 0 : ℝ) + (fractional a x i : ℝ) - x‖ ≤ scale (-(j*log a)) n := by
   rw [partial_sum ha,sub_right_comm,sub_self,zero_sub,norm_neg,Real.norm_of_nonneg
     (mul_nonneg (by positivity) (tail_bounds a x i).1)]
@@ -75,7 +75,7 @@ private theorem ordinary_table (ha : 1 < a)
   have he : t j n = fractional a x (m j n) := hn.2.2
   simp only [Pi.add_apply,Pi.smul_apply,Pi.one_apply,smul_eq_mul,mul_one,he,
     map_add,map_intCast,eq_ratCast]
-  exact distance ha x hn.1
+  exact fractional_error ha x hn.1
 
 private theorem ordered (ha : 1 < a) (hb : 1 < b) [Fact p.Prime]
     (hd : direction p a < direction p b)

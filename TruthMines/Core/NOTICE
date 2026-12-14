@@ -529,3 +529,21 @@ and
 under the [Apache License 2.0](LICENSE-APACHE). The extraction
 retains the quotient as a field and allows any normed field of
 coefficients.
+
+## Weighted bases of finite families (Apache-2.0)
+
+[GreedyBasis](LinearAlgebra/GreedyBasis.lean) adapts the optimal basis
+and flag argument from
+[OpenAI Math, CurvePeriods/Geometry/Greedy](https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/OAI/NumberTheory/Transcendence/CurvePeriods/Geometry/Greedy.lean)
+under the [Apache License 2.0](LICENSE-APACHE). The extraction uses
+the existing basis exchange lemmas and treats a finite family in its
+own span, including families in infinite-dimensional vector spaces.
+
+## Equations for algebraic circuits (Apache-2.0)
+
+[Circuit](Algebra/Polynomial/Circuit.lean) adapts the minimal-degree
+and partial derivative arguments from
+[OpenAI Math, ZilberPink/Jacobi/Mahler/Dependence](https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/OAI/AlgebraicGeometry/ZilberPink/Jacobi/Mahler/Dependence.lean)
+under the [Apache License 2.0](LICENSE-APACHE). For a minimal dependent
+family it obtains one equation with all partial derivatives nonzero
+at the point, and it allows arbitrary universes.
