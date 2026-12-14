@@ -2596,8 +2596,11 @@ theorem allPlusHorizontalSubmodule_calibrated_finrank_vs_unpaired_bot
   rw [units_map_id_fun s] at hfinrank_ker
   exact hfinrank_ker
 
-/-- Nonzero acyclic quotient layer `k →[id] k →[0] k →[0] PUnit` (`C1 = k` nontrivial,
-`H⁻¹ = ker(0) / im(id) = 0`) used to build genuine multi-step cochain-SES filtration towers. -/
+/-- Nonzero `H⁻¹`-vanishing quotient layer `k →[id] k →[0] k →[0] PUnit` (`C1 = k` nontrivial,
+`H⁻¹ = ker(0) / im(id) = 0`, while `H⁰ = H² ≅ k ≠ 0` so the total complex is not acyclic in all
+degrees) used as a direct-sum baseline for multi-step cochain-SES filtration towers; see
+`GlobalSeamHandlebodyAndMultiOuterWelding.nonSplitSewedExtension` for the non-split twisted
+extension where no cochain splitting exists. -/
 abbrev acyclicQuotientLayer.{u} (k : Type u) [CommRing k] :
     ChainComplex4.{u, u, u, u, u} k where
   C0 := k

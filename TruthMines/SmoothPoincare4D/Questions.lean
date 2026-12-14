@@ -4,7 +4,6 @@ Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import Mathlib.Algebra.Polynomial.Eval.Defs
 import Mathlib.RingTheory.AlgebraicIndependent.TranscendenceBasis
-import TruthMines.Frontier
 import TruthMines.SmoothPoincare4D.MarkedExteriorTopology
 import TruthMines.SmoothPoincare4D.FrickeMatchingRigidity
 import TruthMines.SmoothPoincare4D.SurgerySkeinObstruction
@@ -21,12 +20,13 @@ import TruthMines.SmoothPoincare4D.HandleSlideAndGlobalSewing
 import TruthMines.SmoothPoincare4D.OuterTangleGluingAndModularLowerBound
 import TruthMines.SmoothPoincare4D.PlanarGraphCubeAndDVRUniversalCoefficients
 import TruthMines.SmoothPoincare4D.OuterR3WeldingAndIntegralDerivationSeamBridge
+import TruthMines.SmoothPoincare4D.GlobalSeamHandlebodyAndMultiOuterWelding
 
 /-!
 # Settled Theorems and Open Frontier Questions for the 4D Smooth Poincaré Conjecture Campaign
 
 Records the machine-checked algebraic, combinatorial, and conditional-invariant theorems of
-`TruthMines.SmoothPoincare4D` (Pillars I–XVI) together with the flagship open frontier question
+`TruthMines.SmoothPoincare4D` (Pillars I–XVII) together with the flagship open frontier question
 (`SmoothPoincareConjecture4DQuestion`) bound directly to Mathlib's
 `ContinuousMap.HomotopyEquiv.NonemptyDiffeomorphSphere M 4`.
 
@@ -195,8 +195,6 @@ namespace TruthMines.SmoothPoincare4D
 the algebraic cap-bundle relations admit a non-abelian `S₃` image inside `Equiv.Perm (Fin 4)` while
 the four polygon meridian words generate `FreeGroup (Fin 4)` via an explicit group automorphism
 (`MarkedExteriorTopology.lean`). -/
-@[open_question, search_keys "marked surface exterior" "exotic four-sphere"
-  "Khovanov skein lasagna" "fundamental group trivialization" "smooth Poincare conjecture"]
 def MarkedExteriorMeridianBasisAndWitness : Prop :=
   (∃ p q y b : Equiv.Perm (Fin 4), CapBundleRelations p q y b ∧ p * q ≠ q * p) ∧
     Function.Bijective (polygonMeridianAuto : FreeGroup (Fin 4) → FreeGroup (Fin 4))
@@ -209,8 +207,6 @@ theorem markedExteriorMeridianBasisAndWitness_proved :
 (Ren Lemma 8.5, `FrickeMatchingRigidity.lean`): over any field extension `L / F`, every polynomial
 curve `(x(t), y(t), z(t)) ∈ L[X]³` on `x² + y² + z² + x y z = A x + B y + C₀ z + D` (`A, B, C₀, D ∈ F`)
 whose basepoint `(x(0), y(0), z(0))` has `F`-transcendence rank at least `2` is constant. -/
-@[open_question, search_keys "Markoff cubic surface" "Vieta involution"
-  "A1-rigidity" "Fricke matching variety" "skein lasagna" "smooth Poincare conjecture"]
 def MarkoffCubicAffineRigidity : Prop :=
   ∀ (F L : Type) [Field F] [Field L] [Algebra F L]
     (A B C₀ D : F) (x y z : Polynomial L),
@@ -228,8 +224,6 @@ theorem markoffCubicAffineRigidity_proved : MarkoffCubicAffineRigidity := by
 
 /-- **Functorial `gl₂` Skein Lasagna Connected-Sum Non-Torsion, Unconditional Infinite Powers, and
 `S⁴` Non-Embeddability (`X-head.tex` Corollary 1.2, `SurgerySkeinObstruction.lean`)**. -/
-@[open_question, search_keys "skein lasagna" "exotic four-sphere"
-  "connected-sum monoid" "homotopy four-ball" "smooth Poincare conjecture"]
 def SkeinLasagnaObstructionConsequences : Prop :=
   (∀ (Ball4 : Type) (sys : SkeinLasagnaSystem Ball4) (X₀ N₀ : Ball4),
     2 ≤ sys.lasagnaDim X₀ → 1 ≤ sys.lasagnaDim N₀ →
@@ -255,8 +249,6 @@ theorem skeinLasagnaObstructionConsequences_proved :
 (`SurgerySkeinObstruction.lean`, Section 3): Kähler–Einstein lower bound plus monopole upper bound
 uniquely pins down `Y = -8√2 π < 0`, whereas the weaker existential bound `-8√2 π ≤ Y ≤ -c`
 (`c > 0`) admits countermodels `Y ≠ -8√2 π`. -/
-@[open_question, search_keys "Yamabe invariant" "exotic four-sphere"
-  "monopole degree" "Kahler-Einstein" "smooth Poincare conjecture"]
 def YamabeManuscriptLeanGapAudit : Prop :=
   (∀ {Y : ℝ}, KahlerEinsteinYamabeLowerBound Y → MonopoleYamabeUpperBound Y →
     Y = exactExoticYamabeTarget ∧ Y < 0) ∧
@@ -268,8 +260,6 @@ theorem yamabeManuscriptLeanGapAudit_proved : YamabeManuscriptLeanGapAudit :=
 
 /-- **Global Three-Bar Matching Pin Field Existence and Degenerate `𝔸¹`-Ruling Sharpness Audit**
 (`GlobalMatchingElimination.lean`, Ren Lemma 4.2 & Definition 4.3). -/
-@[open_question, search_keys "global Fricke matching variety" "etale rank-64 chart"
-  "degenerate A1 ruling" "algebraically independent pin" "skein lasagna"]
 def GlobalThreeBarPinAndDegenerateRulingAudit : Prop :=
   (∀ (R : Type) [CommRing R] [Nontrivial R],
     FrickeEq9 (4 : Polynomial R) Polynomial.X 4 Polynomial.X ∧
@@ -310,8 +300,6 @@ theorem globalThreeBarPinAndDegenerateRulingAudit_proved :
 /-- **Universal 6-Term Sweep Trace `PGL₂` Fricke Theorem, Monic Total-Residue Principal-Part
 Uniqueness, and Unrescaled Valued-Laurent Holomorphicity**
 (`DottedCobordismSweeps.lean`, `F-sweep.tex` §4 & Ren Lemma 8.6). -/
-@[open_question, search_keys "sweep trace algebra" "dotted gl2 cobordism"
-  "total residue principal part" "HahnSeries Laurent pole rescaling" "skein lasagna"]
 def UniversalSweepFrickeAndGlobalLaurentPoleElimination : Prop :=
   (∀ (G A : Type) [Group G] [CommRing A] (S : SweepTraceAlgebra G A) (a b : G),
     S.T (a * b) = S.T (b * a) ∧
@@ -357,8 +345,6 @@ theorem universalSweepFrickeAndGlobalLaurentPoleElimination_proved :
 /-- **Mayer–Vietoris Homology Trivialization, Width-Zero Cofiber Vanishing, Seam-Slot Sign
 Centrality, and Core-Torus Polynomial Independence**
 (`MarkedExteriorTopology.lean` §5 & `WidthZeroAndExactTriangle.lean`, Pillar VI). -/
-@[open_question, search_keys "width-zero skein reduction" "Mayer-Vietoris homology"
-  "seam sign involution" "delta-grading bar complex" "core torus polynomial family"]
 def HomologyWidthZeroAndSeamSplittingAudit : Prop :=
   (IsUnit capAndHandleBarsMatrix.det ∧
     ∀ (R : Type) [CommRing R] (v : Fin 18 → R),
@@ -402,8 +388,6 @@ theorem homologyWidthZeroAndSeamSplittingAudit_proved :
 /-- **First-Jet Handle Cuff-Denominator Non-Vanishing, `SL₂(ℤ)` Band-Shear Decomposition,
 Horizontal First-Jet Pole Removal, and `2^m` Cable-Profile Horizontal Kernel Splitting**
 (`FirstJetAndHorizontalKernel.lean`, `X-jets.tex` §8, `X-positive.tex` §10 & `X-close.tex` §12). -/
-@[open_question, search_keys "first-jet handle comparison" "cuff torus weight denominator"
-  "SL2 band shear nilpotent" "horizontal translation derivation" "cable sign profile 2^m kernel"]
 def FirstJetHandleAndHorizontalProfileAudit : Prop :=
   (∀ (R : Type) [CommRing R] [Nontrivial R] (n a : ℕ), 1 ≤ a →
     ((jetTraceDerivation R : MvPolynomial ℕ R → MvPolynomial ℕ R)^[n]) (MvPolynomial.X 0) =
@@ -456,8 +440,6 @@ theorem firstJetHandleAndHorizontalProfileAudit_proved :
 Horizontal Elimination**
 (`ParameterIntegralityAndDiskIntegration.lean`, `X-param.tex` §3.3, `X-positive.tex` §10,
 `X-sew.tex` §11 & `X-close.tex` §12). -/
-@[open_question, search_keys "knot-bar conic parametrization" "quadratic double cover integrality"
-  "derivation constants ker = k" "all-order jet Jacobian" "simplicial prism word insertion"]
 def MatchRingIntegralityConstantsAndPrismFiltrationAudit : Prop :=
   (∀ (R : Type) [CommRing R] [IsDomain R] (F : R),
     (∀ w₁ w₂ : QuadExt R 0 F, w₁ * w₂ = 0 → w₁ = 0 ∨ w₂ = 0) ↔
@@ -506,8 +488,6 @@ theorem matchRingIntegralityConstantsAndPrismFiltrationAudit_proved :
 Relative-Bound Lifting**
 (`SatelliteOrbitsAndRayReduction.lean`, `X-param.tex` §§3.1–3.2, 3.4–3.5 &
 `X-positive.tex` §10.2 Lemma `lem:positive-ray`). -/
-@[open_question, search_keys "satellite companion braid axis" "double-twist Chebyshev relator"
-  "prime selection Galois orbit" "narrow Heegaard pants marking" "separated ray relative bound"]
 def SatelliteBraidAxisOrbitsDoubleTwistAndRayReductionAudit : Prop :=
   (∀ (K : Type) [CommRing K] [IsDomain K] (p : ℕ), Odd p →
     ∀ (z : Kˣ), (↑z : K) ^ p = -1 → (↑z : K) ≠ -1 →
@@ -573,8 +553,6 @@ attribute [local instance] quadCoverAlgebra
 Bar-`45` `SkeinLasagnaSystem` Realization**
 (`AnnularChargeAndPlanarCobordisms.lean`, `X-weight.tex` §4, `X-planar.tex` §5.2,
 `X-charge.tex` §6 & `X-vertical.tex` §7). -/
-@[open_question, search_keys "annular digon symmetric braiding" "cable single fiber quotient"
-  "conserved charge torsion 32^m" "unipotent belt adjoint Gram" "concrete Bar-45 SkeinLasagnaSystem"]
 def AnnularChargeVerticalCleavingAndPlanarCobordismAudit : Prop :=
   (∀ (k K E : Type) [Field k] [Field K] [Algebra k K] [Ring E] [Algebra K E]
     (c : kˣ) (u v : K),
@@ -632,8 +610,6 @@ theorem annularChargeVerticalCleavingAndPlanarCobordismAudit_proved :
 Reidemeister I & II Chain-Homotopy Equivalences, Glued Two-Curl Künneth Isomorphism, and
 Recipient Cable Profile Horizontality**
 (`DeformedKhovanovCubeAndReidemeister.lean`, `X-planar.tex` §5.2 & `X-positive.tex` §§10.3–10.4). -/
-@[open_question, search_keys "deformed Khovanov cube d^2 = 0" "Reidemeister II chain homotopy"
-  "Frobenius saddle exchange" "cable gluing Kunneth" "cable profile horizontal"]
 def DeformedKhovanovCubeReidemeisterAndCableGluingAudit : Prop :=
   (∀ (R : Type) [CommRing R] (h t : R),
     (planarMergeMap h t).comp (planarMerge01 h t) =
@@ -691,9 +667,6 @@ theorem deformedKhovanovCubeReidemeisterAndCableGluingAudit_proved :
 Concrete `9 × 9` `SL₂(ℤ)` Adjoint Gram Non-Vanishing Unipotent-Belt Exclusion**
 (`Reidemeister3AndPantsCurrents.lean`, `X-planar.tex` §5.2, `X-positive.tex` §§10.3–10.5,
 `X-charge.tex` §6.3, `X-vertical.tex` §8). -/
-@[open_question, search_keys "Reidemeister III chain homotopy"
-  "pair of pants current algebra" "conserved charge quotient torsion"
-  "two recipient cable differential" "SL2 adjoint Gram determinant"]
 def Reidemeister3PantsCurrentsAndChargeCableGramAudit : Prop :=
   (∀ (R : Type) [CommRing R] (h t : R),
     Nonempty (ChainHomotopyEquiv4
@@ -764,9 +737,6 @@ Normalized Sewing Bar `H⁰` Injection, Characteristic-Zero Derivation Torus Det
 Multi-Recipient Joint Tangent vs. Summed Translation Audit, and DVR Good-Reduction Integral
 Sign-Profile Descent**
 (`HandleSlideAndGlobalSewing.lean`, `X-planar.tex` §5.2 & `X-close.tex` §§11–13). -/
-@[open_question, search_keys "handle slide mapping cone"
-  "global sewing bar injection" "torus detection derivation transcendence"
-  "multi-recipient joint translation" "good reduction integral sign profile"]
 def HandleSlideTwoHandleConeAndGlobalSewingAudit : Prop :=
   (∀ (R : Type) [CommRing R] (A B : ChainComplex3.{0, 0, 0, 0} R) (φ ψ : ChainMap3 A B),
     ChainHomotopy3 φ ψ →
@@ -946,9 +916,6 @@ settles the Pillar XIV algebraic, homological, and modular-reduction theorems in
    (`k[π]_{(π)}`) mod-`π` reduction onto the bivariate Bar-`45` cover, and the explicit
    `iteratedFiltrationLinearMap` sewing bar inclusion yielding `2^m` linearly independent classes
    and `2 ^ m ≤ Module.finrank k ((F N).H2)`. -/
-@[open_question, search_keys "outer tangle gluing" "Kirby handle slide"
-  "cochain short exact sequence" "discrete valuation ring good reduction"
-  "Khovanov skein lasagna" "modular lower bound"]
 def OuterTangleGluingAndModularLowerBoundAudit : Prop :=
   (∀ (R : Type) [CommRing R] (h t : R) (matE : Fin 2 → Fin 2 → R),
     Nonempty (ChainHomotopyEquiv4
@@ -1121,11 +1088,6 @@ Pair-of-Pants Taylor Current Comparison (Pillar XV)**:
    residue-balanced weight split `w₀ + w₁ = 1` (including `(2, -1)`) discharges `dI` injectivity,
    `K_M` injectivity, `hdiv`, `leadingDerivGradedCokernel` injectivity, and the graded-cokernel
    range isomorphism (`PlanarGraphCubeAndDVRUniversalCoefficients.lean`). -/
-@[open_question, search_keys "MultiCircleState" "PlanarSmoothingCube"
-  "planarSmoothingCube_differential_sq_zero" "DVRModPiCochainReduction"
-  "dvrModPiH2QuotMap_injective" "dvrModPi_range_eq_ker_bockstein"
-  "integral_cocycles_dvr_modPi_bar45_sewed_2pow_lower_bound"
-  "TwoCuffPantsCurrentModule" "twoCuffPants_residueBalanced_discharges_hdiv_and_cokernel_equiv"]
 def PlanarGraphCubeAndDVRUniversalCoefficientsAudit : Prop :=
   -- 1. Universal n-crossing multi-circle planar smoothing hypercube d² = 0 & 4-crossing witness
   (∀ (R : Type) [CommRing R] (h t : R) (n : ℕ) (C : PlanarSmoothingCube.{0} n),
@@ -1229,9 +1191,6 @@ Injectivity & Zero-Translation Sharpness, Division-Free Cleared Integral Quadrat
 Mod-`π` Gauss–Manin Intertwining, and Explicit `8`-Seam Glued Volume Eigenspace + Nonzero-Derivation
 `DVRPolyAtZero k` `2^m` Synthesis**
 (`OuterR3WeldingAndIntegralDerivationSeamBridge.lean`). -/
-@[open_question, search_keys "all-degree Reidemeister III biequivariant"
-  "5-term Koszul outer tangle welding" "MultiCircleState spectator Reidemeister"
-  "cleared quadratic cover derivation" "allPlusHorizontalSubmodule DVR Bockstein"]
 def OuterR3WeldingAndIntegralDerivationSeamBridgeAudit : Prop :=
   -- 1. All-degree two-arc biequivariance of R3 & 5-term Koszul outer-tangle R3 welding
   (∀ (R : Type) [CommRing R] (h t : R) (a b : QuadExt R h t),
@@ -1319,12 +1278,144 @@ theorem outerR3WeldingAndIntegralDerivationSeamBridgeAudit_proved :
   · intro _ _ _ hqc m
     exact concrete_dvr_nonzero_derivation_nontrivial_units_sewed_bockstein_2pow_lower_bound hqc m
 
+/-- **4D Handlebody Half-Slot / Polygon Orbit Decomposition & Unique `(+1, -1, -1, -1)` Bar Fiber-Sign
+Forcing, Cap-Only `H₁(G_Y; ℤ/2ℤ)` Odd-Cycle Seam-Sign Flip vs. `Bar 67` / 4-Bar Parity Rigidity,
+Exterior Handlebody `SL₂`-Trace-Even (`ς = +1`, `dim = 2^m`) vs. Orientation-Odd (`ς = -1`, `= ⊥`)
+Calibration Dichotomy, Oriented Seam Boundary Sum-Zero & Relative Lift Obstruction, and Arbitrary
+`r`-Crossing Iterated Outer-Tangle Koszul Welding**
+(`GlobalSeamHandlebodyAndMultiOuterWelding.lean`). -/
+def GlobalSeamHandlebodyAndMultiOuterWeldingAudit : Prop :=
+  -- 1. 22-half-slot cap/bar involutions & unique (+1, -1, -1, -1) bar fiber-sign monodromy forcing
+  (Function.Injective halfSlotData ∧
+    (∀ ε : Fin 4 → Bool,
+      (∀ j : Fin 4, polygonMonodromyParam ε j = (1 : Matrix (Fin 2) (Fin 2) ℤ)) ↔
+        ε = canonicalBarFiberSigns) ∧
+    (∏ b : Fin 4, (boolSign (canonicalBarFiberSigns b) : ℤ)) = -1) ∧
+  -- 2. Cap-only H₁(G_Y; ℤ/2ℤ) ≅ (ℤ/2ℤ)^4 odd-cycle flip vs. Bar 67 & 4-bar parity rigidity
+  (Module.finrank (ZMod 2) SeamGraphCycleSubmodule = 4 ∧
+    (∀ c : SeamGraphCycleSubmodule, (∑ ℓ : Fin 11, c.1 ℓ) = c.1 1 + c.1 7) ∧
+    (∀ c : Fin 11 → ZMod 2,
+      (c ∈ SeamGraphCycleSubmodule ∧ isBarParityMatchedMod2 c) ↔ c = 0) ∧
+    (∀ (A : Type) [CommRing A] (b : Fin 8 → A) (t : Fin 11 → Aˣ),
+      (∀ i : Fin 8, (b i) ^ 2 = ∏ ℓ ∈ incidentSlots i, (↑(t ℓ) : A)) →
+      (let t' := twistSlotsByFlip t oddFiveCycleFlip
+       (∀ i : Fin 8, (b i) ^ 2 = ∏ ℓ ∈ incidentSlots i, (↑(t' ℓ) : A)) ∧
+         seamSignInvolution b t' = -seamSignInvolution b t))) ∧
+  -- 3. 4D handlebody + 4-polygon exterior seam calibration dichotomy (χ(-1) = +1 vs. χ(-1) = -1)
+  (∀ (k : Type) [Field k] [CharZero k],
+    (∀ c : k, ∃ γ : k, γ ^ 2 = c) →
+    ∀ (m : ℕ),
+      let F45 := knotBar45BivariatePoly (2 : k) 3 1 2
+      let A45 := QuadExt (MvPolynomial (Fin 2) k) 0 F45
+      let half45 : A45 := QuadExt.ofBase (MvPolynomial.C (2⁻¹ : k))
+      let dBar45 := scaledQuadCoverFirstJetDifferential (k := k) (MvPolynomial.C (2⁻¹ : k)) F45
+        (fun i : Fin 2 => (MvPolynomial.pderiv i).toLinearMap)
+      ∀ (h2 : (2 : A45) * half45 = 1) (s : Fin m → A45ˣ)
+        (T : Fin m → Fin 4 → A45ˣ) (η : Fin m → Fin 11 → A45ˣ)
+        (c03 c12 c45 θc : Fin m → A45)
+        (_hc03 : ∀ r, (c03 r) ^ 2 = (↑(T r 0) : A45))
+        (_hc12 : ∀ r, (c12 r) ^ 2 = (↑(T r 1) : A45))
+        (_hc45 : ∀ r, (c45 r) ^ 2 = (↑(T r 3) : A45))
+        (_hθc : ∀ r, (θc r) ^ 2 = (↑(T r 0) : A45) * (↑(T r 2) : A45))
+        (sheet : Fin m → Fin 4 → Bool),
+        Module.finrank k (allPlusHorizontalSubmodule (k := k) h2 dBar45 m s
+          (fun r => exteriorHandlebodySeamTuple (T r) (η r) (c03 r) (c12 r) (c45 r) (θc r)
+            (sheet r) true)
+          (fun r => exteriorSlotUnits (T r) (η r))) = 2 ^ m ∧
+        (0 < m →
+          allPlusHorizontalSubmodule (k := k) h2 dBar45 m s
+            (fun r => exteriorHandlebodySeamTuple (T r) (η r) (c03 r) (c12 r) (c45 r) (θc r)
+              (sheet r) false)
+            (fun r => exteriorSlotUnits (T r) (η r)) = ⊥)) ∧
+  -- 4. Oriented seam boundary 2-chain cancellation ∑ ∂[S_i] = 0 across all 11 slot tori
+  (∀ ℓ : Fin 11,
+    (Finset.univ.filter (fun i : Fin 8 => seamOrientedBoundary2Chain i ℓ = 1)).card = 1 ∧
+      (Finset.univ.filter (fun i : Fin 8 => seamOrientedBoundary2Chain i ℓ = -1)).card = 1 ∧
+      ∑ i : Fin 8, seamOrientedBoundary2Chain i ℓ = 0) ∧
+  -- 5. Arbitrary r-crossing iterated outer-tangle R3 & 4D handle-slide Koszul welding + 2^m indexing
+  (∀ (R : Type) [CommRing R] (h t : R) (r m : ℕ) (a b : Fin r → QuadExt R h t),
+    Nonempty (NatChainHomotopyEquiv
+      (indexedTensorNatComplex (Fin m → Bool)
+        (iteratedOuterWeldedComplex r
+          (chainComplex4ToNat (reidemeister3LeftComplex4 R h t))
+          (fun i => chainEndo4ToNat (reidemeister3LeftOuterEndo4 h t (a i) (b i)))
+          (fun i j n => reidemeister3LeftOuterEndo4_comm h t (a i) (b i) (a j) (b j) n)))
+      (indexedTensorNatComplex (Fin m → Bool)
+        (iteratedOuterWeldedComplex r
+          (chainComplex4ToNat (reidemeister3RightComplex4 R h t))
+          (fun i => chainEndo4ToNat (reidemeister3RightOuterEndo4 h t (a i) (b i)))
+          (fun i j n => reidemeister3RightOuterEndo4_comm h t (a i) (b i) (a j) (b j) n))))) ∧
+  (∀ (R : Type) [CommRing R] (h t : R) (r m : ℕ) (c : Fin r → R),
+    Nonempty (NatChainHomotopyEquiv
+      (indexedTensorNatComplex (Fin m → Bool)
+        (iteratedOuterWeldedComplex r
+          (chainComplex4ToNat (mappingConeComplex4 (slidBandMergeChainMap h t)))
+          (fun i => chainEndo4ToNat (scalarChainEndo4 _ (c i)))
+          (fun i j n => scalarChainEndo4_nat_comm _ (c i) (c j) n)))
+      (indexedTensorNatComplex (Fin m → Bool)
+        (iteratedOuterWeldedComplex r
+          (chainComplex4ToNat (mappingConeComplex4 (directBandMergeChainMap h t)))
+          (fun i => chainEndo4ToNat (scalarChainEndo4 _ (c i)))
+          (fun i j n => scalarChainEndo4_nat_comm _ (c i) (c j) n))))) ∧
+  -- 6. Validated planar saddle edges (excluding 1 → 1 self-merges), two-arc circle-changing outer R3 welding,
+  --    non-split cochain-SES sewing, and nonzero-differential + nontrivial-coboundary Gauss-Manin DVR 2^m package
+  (∀ (n : ℕ), IsEmpty (ValidPlanarSaddleEdge (Fin n) (Fin n))) ∧
+  (∀ (R : Type) [CommRing R] (h t : R),
+    Nonempty (NatChainHomotopyEquiv
+      (twoStateOuterCone
+        (outerCircleMergeNatMap
+          (C := chainComplex4ToNat (reidemeister3LeftComplex4 R h t))
+          (chainEndo4ToNat (reidemeister3LeftOuterEndo4 h t QuadExt.gen 1))))
+      (twoStateOuterCone
+        (outerCircleMergeNatMap
+          (C := chainComplex4ToNat (reidemeister3RightComplex4 R h t))
+          (chainEndo4ToNat (reidemeister3RightOuterEndo4 h t QuadExt.gen 1)))))) ∧
+  (∀ (k : Type) [Field k] [CharZero k],
+    (∀ c : k, ∃ γ : k, γ ^ 2 = c) →
+    ∀ (m : ℕ),
+      let V := DVRPolyAtZero k
+      let resV := dvrEvalZeroRingHom k
+      let π : V := algebraMap (Polynomial k) V Polynomial.X
+      let ι_kV : k →+* V := (algebraMap (Polynomial k) V).comp Polynomial.C
+      let F45_k := knotBar45BivariatePoly (2 : k) 3 1 2
+      let F45_V : MvPolynomial (Fin 2) V :=
+        MvPolynomial.map ι_kV F45_k + MvPolynomial.C π * MvPolynomial.X 0
+      π ≠ 0 ∧ resV π = 0 ∧ ¬ IsUnit π ∧
+        ∃ (w_V : Vˣ) (hFV_red : MvPolynomial.map resV F45_V = F45_k),
+          w_V.1 = ι_kV 2 + π ∧ resV w_V.1 = 2 ∧
+            Nonempty (GaussManinNonSplitDVRPackage resV π ι_kV w_V F45_V F45_k hFV_red m))
+
+theorem globalSeamHandlebodyAndMultiOuterWeldingAudit_proved :
+    GlobalSeamHandlebodyAndMultiOuterWeldingAudit := by
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  · exact ⟨halfSlot_polygon_orbit_decomposition.1,
+      unique_bar_fiber_signs_forcing_polygon_monodromy.2.1,
+      unique_bar_fiber_signs_forcing_polygon_monodromy.2.2.2.1⟩
+  · refine ⟨seamGraphCycleSubmodule_finrank_and_cable_parity.1,
+      seamGraphCycleSubmodule_finrank_and_cable_parity.2,
+      cableBar67_kills_odd_cycles_and_fourBars_trivialize_cycles.2, ?_⟩
+    intro _ _ b t hsq
+    have h := cap_only_odd_cycle_preserves_squares_flips_seamSignInvolution.{0, 0}.1 b t hsq
+    exact ⟨h.1, h.2.1⟩
+  · intro _ _ _ hqc m
+    exact exterior_handlebody_polygon_seam_calibration_dichotomy.{0, 0}.2 hqc m
+  · exact oriented_seam_boundaries_sum_zero_and_relative_lift_obstruction.{0, 0, 0, 0, 0}.1
+  · intro _ _ h t r m a b
+    exact ⟨allPlusIndexed_natChainHomotopyEquiv (Fin m → Bool)
+      (iteratedOuterTangle_reidemeister3_chainHomotopyEquiv h t r a b)⟩
+  · intro _ _ h t r m c
+    exact ⟨allPlusIndexed_natChainHomotopyEquiv (Fin m → Bool)
+      (iteratedOuterTangle_handleSlide_chainHomotopyEquiv h t r c)⟩
+  · intro n
+    exact validPlanarSaddleEdge_self_isEmpty (Fin n)
+  · intro R _ h t
+    exact ⟨outerCircleMergeSaddle_reidemeister3_chainHomotopyEquiv (R := R) h t⟩
+  · intro k _ _ hqc m
+    exact concrete_dvr_gaussManin_nonSplit_sewed_2pow_lower_bound (k := k) hqc m
+
 /-- **The 4-Dimensional Smooth Poincaré Conjecture (SPC4)**:
 every Hausdorff topological 4-manifold `M` equipped with a `C^∞` smooth structure that is homotopy
 equivalent to the standard unit 4-sphere `𝕊⁴ ⊂ ℝ⁵` is `C^∞`-diffeomorphic to `𝕊⁴`. -/
-@[open_question, search_keys "4-dimensional smooth Poincare conjecture"
-  "exotic four-sphere" "NonemptyDiffeomorphSphere" "Khovanov skein lasagna"
-  "Seiberg-Witten monopole"]
 def SmoothPoincareConjecture4DQuestion : Prop :=
   SmoothPoincareConjecture4D
 
