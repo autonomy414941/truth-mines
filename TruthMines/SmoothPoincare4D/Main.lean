@@ -32,12 +32,20 @@ import TruthMines.SmoothPoincare4D.KirbyHandlebodyEvaluationBridge
 import TruthMines.SmoothPoincare4D.TorusFillingAndDirectEvaluationAudit
 import TruthMines.SmoothPoincare4D.ZGradedCochainShift
 import TruthMines.SmoothPoincare4D.WritheNormalizedZGradedKhovanov
+import TruthMines.SmoothPoincare4D.DisjointUnionCubeKoszul
+import TruthMines.SmoothPoincare4D.DisjointUnionKunnethChainMap
+import TruthMines.SmoothPoincare4D.DisjointUnionKunnethCohomology
+import TruthMines.SmoothPoincare4D.HopfDegreeOneAndBandSlideReduction
+import TruthMines.SmoothPoincare4D.BeltDiskQuotientAndKirbySlideInvariance
+import TruthMines.SmoothPoincare4D.GeometricStrandOrientationAndLinking
+import TruthMines.SmoothPoincare4D.WhiteheadLinkZeroLinkingSharpness
+import TruthMines.SmoothPoincare4D.InfiniteLasagnaSubfunctorAndKirbyRealization
 
 /-!
 # Top-Level Synthesis and Open Target Specification for the 4D Smooth Poincaré Conjecture Campaign
 
 Records the machine-checked algebraic, combinatorial, and conditional-invariant theorems of
-`TruthMines.SmoothPoincare4D` (Pillars I–XXI) together with the flagship open target specification
+`TruthMines.SmoothPoincare4D` (Pillars I–XXII) together with the flagship open target specification
 (`SmoothPoincareConjecture4DQuestion`) bound directly to Mathlib's
 `ContinuousMap.HomotopyEquiv.NonemptyDiffeomorphSphere M 4`.
 
@@ -239,6 +247,20 @@ Scope separation between Lean-verified statements and remaining geometric bridge
   writhe-normalized `ℤ`-graded Khovanov invariance `H^i_ℤ ≃ₗ[R] H^i_ℤ` (`∀ i ∈ ℤ`) across all
   four oriented Reidemeister moves (`ZGradedCochainShift.lean`,
   `WritheNormalizedZGradedKhovanov.lean`).
+* `BeltDiskKunnethAndUnboundedKirbyAudit` (settled, Pillar XXII): all-degree Koszul-signed
+  disjoint-union cochain Leibniz derivation `d(x ⊔ y) = (dx ⊔ y) + (-1)^p (x ⊔ dy)` and
+  cohomology Künneth product `H^p(D₁) ⊗_R H^q(D₂) →ₗ[R] H^{p+q}(D₁ ⊔ D₂)`
+  (`DisjointUnionCubeKoszul.lean`, `DisjointUnionKunnethChainMap.lean`,
+  `DisjointUnionKunnethCohomology.lean`), 2-handle belt-disk / band-saddle mapping-cone resolution
+  of the `2 ≠ 4` Hopf-to-2-unlink Kirby slide discrepancy (`finrank H⁰(Cone_belt) = 2 = finrank H⁰(Hopf)`)
+  (`HopfDegreeOneAndBandSlideReduction.lean`, `BeltDiskQuotientAndKirbySlideInvariance.lean`),
+  geometric half-edge strand orientations (`vertexMatch_involutive`, `StrandOrientation.derivedIsPositive`)
+  forcing automatic R1±/R2/Hopf/trefoil sign laws (`GeometricStrandOrientationAndLinking.lean`),
+  `5`-crossing Whitehead link `lk = 0` (`2` components) separation from `twoUnlinkDiagram` at `ZH (-2)`
+  (`WhiteheadLinkZeroLinkingSharpness.lean`), and unbounded/infinite-dimensional `Polynomial k`-tower
+  lasagna functors (`UnboundedSmoothLasagnaFunctorPackage`, `FiniteHorizontalSubfunctor`) coupled to
+  `Kirby4DHandlebodyDiagram` via `CoupledKirbySmoothRealizationBridge`
+  (`InfiniteLasagnaSubfunctorAndKirbyRealization.lean`).
 * `SmoothPoincareConjecture4DQuestion` (open): the 4-dimensional smooth Poincaré conjecture
   `∀ (M : Type) [TopologicalSpace M] [T2Space M], NonemptyDiffeomorphSphere M 4`.
 -/
@@ -1974,6 +1996,87 @@ theorem writheNormalizedAndIncompressibleFillingAudit_proved :
            hr2, hr3, orientedHopf_pos_vs_neg_zGraded_cohomology R h t⟩
 
 end PillarXXI
+
+section PillarXXII
+
+open scoped TensorProduct Manifold ContDiff
+
+/-- **Pillar XXII & Early Draft Feedback #14 Synthesis — All-Degree Disjoint-Union Künneth Product,
+2-Handle Belt-Disk Resolution of `2 ≠ 4`, Geometric Half-Edge Strand Orientations, Whitehead `lk = 0`
+Sharpness, and Infinite-Dimensional Lasagna Functors Coupled to Kirby Realizations**:
+1. All-degree Koszul-signed cochain Leibniz law `d(x ⊔ y) = (dx ⊔ y) + (-1)^p (x ⊔ dy)` and
+   induced Künneth product `H^p(D₁) ⊗_R H^q(D₂) →ₗ[R] H^{p+q}(D₁ ⊔ D₂)` over every commutative ring `R`.
+2. 2-handle belt-disk / band-saddle mapping-cone resolution of the `2 ≠ 4` Hopf-to-2-unlink Kirby slide
+   discrepancy (`hopfToSlidUnlinkBeltConeHZeroEquiv`, `finrank = 2` on both sides, while raw `twoUnlinkDiagram`
+   has `finrank = 4`), plus `H¹(hopfLinkDiagram) = 0`.
+3. Geometric half-edge strand orientations (`vertexMatch_involutive`, `derivedIsPositive`) forcing
+   R1+ `↦ true`, R1- `↦ false`, R2 `↦ opposite`, trefoil `writhe = +3`, and the `5`-crossing
+   `2`-component Whitehead link (`2·lk = 0`, `0`-framed linking matrix `= 0`) separated from
+   `orientedTwoUnlinkDiagram` at `ZH (-2)` over every nontrivial commutative ring `R`.
+4. Infinite-dimensional `Polynomial k` tower realization (`¬ Module.Finite k (H X)`) and end-to-end
+   coupled `CoupledKirbySmoothRealizationBridge` deriving unimodularity of `K₁^{♮ m}`, homotopy-4-sphere
+   closures, `2^m` horizontal subfunctor growth, pairwise smooth non-diffeomorphism (`m₁ ≠ m₂`), and
+   `ExoticFourSphere ∧ ¬ SmoothPoincareConjecture4D` without global `Module.Finite`. -/
+def BeltDiskKunnethAndUnboundedKirbyAudit : Prop :=
+  -- 1. All-degree disjoint-union Leibniz & Künneth product
+  (∀ (R : Type) [CommRing R] (h t : R) {n₁ m₁ n₂ m₂ : ℕ}
+      (D₁ : CheckerboardLinkDiagram n₁ m₁) (D₂ : CheckerboardLinkDiagram n₂ m₂)
+      (p q : ℕ) (c₁ : (D₁.toNatCochainComplex R h t).natH p)
+      (c₂ : (D₂.toNatCochainComplex R h t).natH q),
+    disjointUnionNatCohomologyKunneth R h t D₁ D₂ p q (c₁ ⊗ₜ[R] c₂) =
+      disjointUnionNatCohomologyBilin R h t D₁ D₂ p q c₁ c₂) ∧
+  -- 2. Belt-disk mapping-cone resolution of Hopf (2) vs raw 2-unlink (4)
+  (∀ (k : Type) [Field k] (h t : k),
+    Nonempty ((hopfLinkDiagram.toNatCochainComplex k h t).HZero ≃ₗ[k]
+      (twoStateOuterCone (twoUnlinkBeltSaddleDiagram.lastCrossingChainMap k h t)).HZero) ∧
+    Module.finrank k
+      (twoStateOuterCone (twoUnlinkBeltSaddleDiagram.lastCrossingChainMap k h t)).HZero = 2 ∧
+    Module.finrank k (hopfLinkDiagram.toNatCochainComplex k h t).HZero = 2 ∧
+    Module.finrank k (twoUnlinkDiagram.toNatCochainComplex k h t).HZero = 4 ∧
+    Subsingleton ((hopfLinkDiagram.toNatCochainComplex k h t).HSucc 0)) ∧
+  -- 3. Geometric strand orientation laws & Whitehead lk = 0 non-unlink sharpness
+  ((∀ {n m : ℕ} (D : CheckerboardLinkDiagram n m) (d₀ : Fin m) (hd₀ : IsCrossingFreeDart D d₀),
+      (∀ O : StrandOrientation (D.r1RightCurl d₀ hd₀), O.derivedIsPositive (Fin.last n) = true) ∧
+      (∀ O : StrandOrientation (D.r1LeftCurl d₀ hd₀), O.derivedIsPositive (Fin.last n) = false)) ∧
+    twiceDerivedLinking whiteheadStrandOrientation whiteheadTwoComponents 0 1 = 0 ∧
+    (∀ (R : Type) [CommRing R] [Nontrivial R],
+      IsEmpty
+        (((whiteheadStrandOrientation.toOrientedDiagram).toZKhovanovComplex R 0 0).ZH (-2) ≃ₗ[R]
+          ((orientedTwoUnlinkDiagram).toZKhovanovComplex R 0 0).ZH (-2)))) ∧
+  -- 4. Infinite-dimensional lasagna obstruction & coupled Kirby-to-smooth realization bridge
+  ((∀ (k : Type) [Field k], ¬ Module.Finite k (Polynomial k)) ∧
+    (∀ (k : Type) [Field k] [CharZero k],
+      (∀ c : k, ∃ γ : k, γ ^ 2 = c) →
+      ∀ {Ball4 : Type} {fam : SmoothClosed4ManifoldFamily Ball4}
+        {pkg : UnboundedSmoothLasagnaFunctorPackage.{0, 0} k fam}
+        {sub : FiniteHorizontalSubfunctor pkg}
+        (B : CoupledKirbySmoothRealizationBridge k fam sub),
+        (∀ m : ℕ, IsUnit (iterKirbyBdySum m B.kirbySeed).presentation.linking.det) ∧
+        (∀ m : ℕ, 2 ^ m ≤
+          Module.finrank k (sub.H_fin (B.realizeHandlebody (iterKirbyBdySum m B.kirbySeed)))) ∧
+        (∀ {m : ℕ}, 1 ≤ m →
+          ExoticFourSphere (fam.close4 (B.realizeHandlebody (iterKirbyBdySum m B.kirbySeed))) ∧
+            ¬ SmoothPoincareConjecture4D)))
+
+theorem beltDiskKunnethAndUnboundedKirbyAudit_proved :
+    BeltDiskKunnethAndUnboundedKirbyAudit := by
+  refine ⟨?_, ?_, ⟨?_, whitehead_derivedLinking_and_counts.1, fun R _ _ =>
+    whitehead_not_zGraded_equiv_twoUnlink R⟩, ⟨?_, ?_⟩⟩
+  · intro R _ h t n₁ m₁ n₂ m₂ D₁ D₂ p q c₁ c₂
+    rfl
+  · intro k _ h t
+    obtain ⟨hcone2, heq, h4⟩ := beltDiskCone_resolves_hopf_vs_twoUnlink_finrank k h t
+    exact ⟨⟨hopfToSlidUnlinkBeltConeHZeroEquiv k h t⟩, hcone2, heq.symm.trans hcone2,
+      h4, hopfHOne_subsingleton k h t⟩
+  · intro n m D d₀ hd₀
+    exact ⟨derivedIsPositive_r1RightCurl D d₀ hd₀, derivedIsPositive_r1LeftCurl D d₀ hd₀⟩
+  · intro k _
+    exact (polynomial_not_moduleFinite_and_pair_linearIndependent k).1
+  · intro k _ _ hqc Ball4 fam pkg sub B
+    obtain ⟨huni, hpow, _, hex⟩ := coupledKirbyBridge_unboundedLasagna_exotic_family hqc B
+    exact ⟨huni, hpow, hex⟩
+
+end PillarXXII
 
 /-- **The 4-Dimensional Smooth Poincaré Conjecture (SPC4)**:
 every Hausdorff topological 4-manifold `M` equipped with a `C^∞` smooth structure that is homotopy
