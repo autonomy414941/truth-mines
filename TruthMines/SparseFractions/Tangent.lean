@@ -78,11 +78,11 @@ theorem extract (h : ∀ t : K, pack (fun j => 1 + t • A j) ∈ S) :
     exact (Submodule.mem_dualAnnihilator f).mp hf _ (h t)
   rw [← test_linear, he, coeff_zero]
 
-private theorem diff_test (h : ∀ j, A j * A j = 0) (f : Module.Dual K (Tensor J K)) :
-    derivative (test A f) = test A (f.comp (LinearMap.mulLeft K (tangent A))) := by
+theorem diff_test (h : ∀ j, A j * A j = 0) (f : Module.Dual K (Tensor J K)) :
+    derivative (test A f) = test A (f.comp (LinearMap.mulRight K (tangent A))) := by
   apply Polynomial.funext
   intro t
-  let g := f.comp (LinearMap.mulRight K (pack (fun j => 1 + t • A j)))
+  let g := f.comp (LinearMap.mulLeft K (pack (fun j => 1 + t • A j)))
   have ht : (test A f).comp (X + C t) = test A g := by
     apply Polynomial.funext
     intro x
@@ -115,7 +115,7 @@ theorem integrate (h : ∀ j, A j * A j = 0) (ha : tangent A ∈ S) (t : K) :
         rw [diff_test h]
         apply ih
         refine (Submodule.mem_dualAnnihilator _).mpr fun x hx => ?_
-        exact (Submodule.mem_dualAnnihilator f).mp hf _ (S.mul_mem ha hx)
+        exact (Submodule.mem_dualAnnihilator f).mp hf _ (S.mul_mem hx ha)
       rw [coeff_derivative] at he
       exact (mul_eq_zero.mp he).resolve_right (by exact_mod_cast Nat.succ_ne_zero n)
   refine (Subspace.forall_mem_dualAnnihilator_apply_eq_zero_iff S.toSubmodule _).mp ?_

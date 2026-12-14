@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.DyadicFractions.Balance
+public import TruthMines.DyadicFractions.Saturation
 
 /-!
 # Recovering the full triangular groups
@@ -23,11 +24,6 @@ open TruthMines.ContinuedFractions TruthMines.SparseFractions Matrix
 variable {J K : Type} [Fintype J] [Field K]
 
 variable {A : J → Prop} {x : Fin 2} {t : K} {v : Bits J → K} {r : J → ℝ}
-
-def component (v : Bits J → K) (b : Bits J) : Module.Dual K (Tensor J K) where
-  toFun T := (T *ᵥ v) b
-  map_add' T U := by simp [add_mulVec]
-  map_smul' t T := by simp [smul_mulVec]
 
 variable [CharZero K]
 
@@ -59,15 +55,6 @@ theorem unipotent (ht : t ≠ 0) (h : act A (raise x t) *ᵥ v = v) (s : K) :
   have he' := congrArg (Polynomial.eval s) hp
   rw [test_eval,he,Polynomial.eval_C] at he'
   exact he'
-
-omit [CharZero K] in
-theorem shock_factors (t : K) : shock t = raise 0 (-1) * raise 1 (-t) * raise 0 1 := by
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [raise,shock,lower,upper,Matrix.mul_apply,Fin.sum_univ_two]; ring
-
-def Stable (A : J → Prop) (v : Bits J → K) :=
-  ∀ (x : Fin 2) (s : K), act A (raise x s) *ᵥ v = v
 
 omit [CharZero K] in
 theorem Stable.shock_eq (h : Stable A v) (t : K) : act A (shock t) *ᵥ v = v := by
