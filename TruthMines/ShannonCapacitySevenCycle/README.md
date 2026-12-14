@@ -6,7 +6,7 @@ $$
 \Theta(C_7) \ > \ \frac{3258840783182449645800016987965}{10^{30}} \ = \ 3.258840783182449645800016987965.
 $$
 
-See [`experiments/seven-cycle-rectangle-repacking`](../../experiments/seven-cycle-rectangle-repacking/README.md) for the mathematical construction, prior-work comparison against Tandon (`arXiv:2608.30273`), LaVerdi, Sparks, Ahmed (`doi:10.5281/zenodo.24837393`), and the earlier rectangle-repacking certificate, as well as standalone Python replay scripts.
+See [`certificates/seven-cycle-rectangle-repacking`](../../certificates/seven-cycle-rectangle-repacking/README.md) for the mathematical construction, prior-work comparison against Tandon (`arXiv:2608.30273`), LaVerdi, Sparks, Ahmed (`doi:10.5281/zenodo.24837393`), and the earlier rectangle-repacking certificate, as well as standalone Python replay scripts.
 
 ## Main Formally Verified Results
 

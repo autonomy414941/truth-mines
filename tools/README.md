@@ -18,8 +18,10 @@ Pass `--compiled` after `lake build` to verify freshness with `lake build --no-b
 ```sh
 python3 tools/verify_lean.py TruthMines/MultiplicativeComplexity/Basic.lean
 python3 tools/verify_lean.py --json --theorem TruthMines.MultiplicativeComplexity.separates_Qmap TruthMines/MultiplicativeComplexity/Basic.lean
-python3 tools/verify_lean.py --compiled --jobs 4 --allow-no-theorems --json TruthMines/KuperbergQuadrilateral/*.lean
+python3 tools/verify_lean.py --compiled --jobs 4 --json TruthMines/KuperbergQuadrilateral/*.lean
 ```
+
+Files with no non-private theorems (such as helper or definition-only modules) pass by default; pass `--require-theorems` to require at least one non-private theorem or lemma.
 
 To verify on a disposable remote compute host without storing repository state there, sync the checkout to a temporary directory on that host and run `python3 tools/verify_lean.py` remotely.
 
@@ -82,19 +84,20 @@ a free key allows about 1,000 searches a day. The key is never written to the re
 
 ## Run the pre-merge submission gate
 
-`check_submission.py` audits explicit file or directory targets, a git diff (`--diff BASE`, including untracked files), or both. It runs five checks:
+`check_submission.py` audits explicit file or directory targets, a git diff (`--diff BASE`, including untracked files), or both. It runs four checks:
 
 - Privacy scan across text files up to 2 MiB for personal home directory paths, private key headers, standard token prefixes, inline credential assignments, and raw non-documentation IPv4 addresses in SSH or URL contexts. Pass `--extra-deny-file PATH` or set `CHECK_SUBMISSION_DENY_PATTERNS` to enforce operator-local regex rules at runtime.
-- AST check for bare `assert` statements in non-test Python files under `experiments/`, because `python3 -E -B -O` skips bare assertions.
-- Unsound LRAT checker scan blocking `drat-trim` `lrat-check` / `c VERIFIED` in experiment scripts.
+- AST check for bare `assert` statements in non-test Python files under `certificates/`, because `python3 -E -B -O` skips bare assertions.
+- Unsound LRAT checker scan blocking `drat-trim` `lrat-check` / `c VERIFIED` in `certificates/` and `papers/` scripts.
 - Static Lean hygiene check on in-scope `.lean` files outside `tools/`, blocking raw suppression directives (`warn.sorry`, `guard_msgs`, `skipKernelTC`) and comment-stripped broad imports, bare `sorry`, `native_decide`, and local `axiom` declarations.
-- Optional execution of discovered experiment verifiers (`verify*.py`, `independent*.py`, `check*.py`, excluding test files) under `python3 -E -B -O` when you pass `--run-verifiers`. Runs fail closed on missing Python dependencies, non-zero exit codes, or timeouts; install pinned third-party verifier packages from `tools/verifier-requirements.txt` before running verifiers that depend on them. Control the per-script limit with `--verifier-timeout SEC`.
+
+To execute declarative certificate verifiers under `certificates/`, use `tools/verify_certificates.py` (installing pinned third-party packages from `tools/verifier-requirements.txt` when required).
 
 The command exits with code 0 when every check passes, code 1 when any check reports an error, and code 2 when arguments are invalid or no targets resolve. Pass `--json` for machine-readable output.
 
 ```sh
-python3 -E -B tools/check_submission.py experiments/robbins-rank-stopping
-python3 -E -B tools/check_submission.py --diff main --run-verifiers
+python3 -E -B tools/check_submission.py certificates/krzyz-eighth-exact
+python3 -E -B tools/check_submission.py --diff main
 python3 -E -B tools/check_submission.py --diff main --json --extra-deny-file local-deny.txt
 ```
 

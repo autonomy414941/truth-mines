@@ -138,8 +138,8 @@ class SelectionTests(SharedLibraryFixture):
 
     def test_non_lean_only_diff_selects_nothing(self) -> None:
         self.write("README.md", "docs\n")
-        self.write("experiments/demo/verify.py", "print('ok')\n")
-        targets = self.select(["README.md", "experiments/demo/verify.py"], ["frontier/notes/old.md"])
+        self.write("certificates/demo/verify.py", "print('ok')\n")
+        targets = self.select(["README.md", "certificates/demo/verify.py"], ["docs/old.md"])
         self.assertEqual(targets.files, ())
         self.assertFalse(targets.smoke_only)
         self.assertEqual(targets.build_groups(), [])
@@ -151,7 +151,7 @@ class SelectionTests(SharedLibraryFixture):
         self.assertEqual(targets.files, ())
 
     def test_lean_files_outside_truth_mines_are_verified_but_not_built(self) -> None:
-        check = self.module("experiments/demo/Check.lean", "TruthMines.Core.Shared")
+        check = self.module("certificates/demo/Check.lean", "TruthMines.Core.Shared")
         targets = self.select([check])
         self.assertEqual(targets.changed, (check,))
         self.assertEqual(targets.downstream, ())

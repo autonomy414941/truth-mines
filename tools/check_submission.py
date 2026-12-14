@@ -3,14 +3,13 @@
 
 Runs deterministic local checks over explicit targets or a git diff:
 - Privacy and public-repository leak scan (generic rules plus optional operator deny rules)
-- Experiment Python verifier AST check (blocks bare `assert` that `-O` would strip)
-- Unsound LRAT checker scan (blocks `drat-trim` `lrat-check` / `c VERIFIED` in experiment scripts)
+- Certificate Python verifier AST check (blocks bare `assert` that `-O` would strip)
+- Unsound LRAT checker scan (blocks `drat-trim` `lrat-check` / `c VERIFIED` in `certificates/` and `papers/` scripts)
 - Lean static hygiene scan (missing local `TruthMines.*` imports, broad imports, suppression directives, `sorry`, `native_decide`, `axiom`)
-- Optional execution of experiment verifiers under `python3 -E -B -O`
 
 Usage:
-    python3 tools/check_submission.py experiments/robbins-rank-stopping
-    python3 tools/check_submission.py --diff main --run-verifiers
+    python3 tools/check_submission.py certificates/krzyz-eighth-exact
+    python3 tools/check_submission.py --diff main
 """
 from __future__ import annotations
 
@@ -61,8 +60,6 @@ _PRIVACY_BOUNDARY_GUARD_CHARS = 256
 _INLINE_CREDENTIAL_STEMS: tuple[str, ...] = ("key", "token", "secret", "passw")
 DENY_PATTERNS_ENV = "CHECK_SUBMISSION_DENY_PATTERNS"
 SKIPPED_DIR_NAMES: frozenset[str] = frozenset({".git", ".lake", ".venv", "__pycache__", "node_modules"})
-VERIFIER_PREFIXES: tuple[str, ...] = ("verify", "independent", "check")
-_MISSING_MODULE_RE = re.compile(r"ModuleNotFoundError:\s+No module named ['\"]([^'\"]+)['\"]")
 
 _DOC_IPV4_NETWORKS: tuple[ipaddress.IPv4Network, ...] = (
     ipaddress.IPv4Network("127.0.0.0/8"),
@@ -159,7 +156,6 @@ class Finding:
 @dataclasses.dataclass(frozen=True)
 class ResolvedTargets:
     files: tuple[Path, ...]
-    experiment_dirs: tuple[Path, ...]
     lean_files: tuple[Path, ...]
     target_labels: tuple[str, ...]
 
@@ -207,22 +203,6 @@ def is_python_test_file(path: Path) -> bool:
     return path.suffix == ".py" and (
         name.startswith("test_") or name.endswith("_test.py") or name == "conftest.py"
     )
-
-
-def discover_python_verifiers(exp_dir: Path) -> tuple[Path, ...]:
-    """Return non-test verifier scripts under an experiment directory."""
-    if not exp_dir.is_dir():
-        return ()
-    found: list[Path] = []
-    for path in sorted(exp_dir.rglob("*.py")):
-        rel_parts = path.relative_to(exp_dir).parts
-        if any(part.startswith(".") or part in SKIPPED_DIR_NAMES for part in rel_parts[:-1]):
-            continue
-        if is_python_test_file(path):
-            continue
-        if path.name.startswith(VERIFIER_PREFIXES):
-            found.append(path)
-    return tuple(found)
 
 
 def find_verifier_asserts(path: Path) -> list[int]:
@@ -828,12 +808,12 @@ def check_privacy(
 
 
 def check_verifier_asserts(root: Path, files: Sequence[Path]) -> list[Finding]:
-    """Reject bare `assert` statements in non-test Python scripts under `experiments/`."""
+    """Reject bare `assert` statements in non-test Python scripts under `certificates/`."""
     findings: list[Finding] = []
     for path in files:
         if path.suffix != ".py" or is_python_test_file(path):
             continue
-        if not _is_under_dir(root, path, "experiments"):
+        if not _is_under_dir(root, path, "certificates"):
             continue
         rel_posix = _rel_posix(root, path)
         try:
@@ -868,7 +848,7 @@ def check_verifier_asserts(root: Path, files: Sequence[Path]) -> list[Finding]:
                     path=rel_posix,
                     line=lineno,
                     message=(
-                        "Bare `assert` in experiment verifier. Replace bare `assert` with an "
+                        "Bare `assert` in certificate verifier. Replace bare `assert` with an "
                         "explicit check raising `RuntimeError` so `python3 -E -B -O` cannot skip verification."
                     ),
                 )
@@ -951,12 +931,12 @@ def _find_unsound_lrat_lines(path: Path) -> list[int]:
 
 
 def check_lrat_checker(root: Path, files: Sequence[Path]) -> list[Finding]:
-    """Reject unsound `drat-trim` `lrat-check` usage in experiment or paper scripts."""
+    """Reject unsound `drat-trim` `lrat-check` usage in certificate or paper scripts."""
     findings: list[Finding] = []
     for path in files:
         if path.suffix not in {".py", ".sh"} or is_python_test_file(path) or not path.is_file():
             continue
-        if not (_is_under_dir(root, path, "experiments") or _is_under_dir(root, path, "papers")):
+        if not (_is_under_dir(root, path, "certificates") or _is_under_dir(root, path, "papers")):
             continue
         rel_posix = _rel_posix(root, path)
         try:
@@ -979,11 +959,6 @@ def check_lrat_checker(root: Path, files: Sequence[Path]) -> list[Finding]:
                 )
             )
     return findings
-
-
-def _sanitize_root_prefix(root: Path, message: str) -> str:
-    prefix = root.resolve().as_posix().rstrip("/") + "/"
-    return message.replace(prefix, "")
 
 
 def check_lean_static(root: Path, lean_files: Sequence[Path]) -> list[Finding]:
@@ -1060,80 +1035,6 @@ def _summarize_output(stdout: str, stderr: str, *, max_chars: int = 400) -> str:
     return tail
 
 
-def run_python_verifiers(
-    root: Path,
-    experiment_dirs: Sequence[Path],
-    *,
-    timeout: int = 120,
-) -> list[Finding]:
-    """Execute discovered Python verifiers under `python3 -E -B -O`."""
-    findings: list[Finding] = []
-    for exp_dir in experiment_dirs:
-        for script in discover_python_verifiers(exp_dir):
-            rel_posix = _rel_posix(root, script)
-            script_arg = script.relative_to(exp_dir).as_posix()
-            cmd = [sys.executable, "-E", "-B", "-O", script_arg]
-            try:
-                proc = subprocess.run(
-                    cmd,
-                    cwd=exp_dir,
-                    capture_output=True,
-                    text=True,
-                    timeout=timeout,
-                    check=False,
-                )
-            except subprocess.TimeoutExpired:
-                findings.append(
-                    Finding(
-                        check="python_verifiers",
-                        severity="error",
-                        path=rel_posix,
-                        message=f"Verifier timed out after {timeout}s under `python3 -E -B -O`.",
-                    )
-                )
-                continue
-            except OSError as exc:
-                findings.append(
-                    Finding(
-                        check="python_verifiers",
-                        severity="error",
-                        path=rel_posix,
-                        message=f"Failed to launch verifier: {exc}",
-                    )
-                )
-                continue
-            if proc.returncode != 0:
-                missing_match = _MISSING_MODULE_RE.search(proc.stderr or "")
-                if missing_match:
-                    missing_mod = missing_match.group(1)
-                    findings.append(
-                        Finding(
-                            check="python_verifiers",
-                            severity="error",
-                            path=rel_posix,
-                            message=(
-                                f"Verifier failed under `python3 -E -B -O` because module "
-                                f"`{missing_mod}` is not installed (install pinned dependencies "
-                                "from `tools/verifier-requirements.txt` or fix the missing import)."
-                            ),
-                        )
-                    )
-                    continue
-                detail = _sanitize_root_prefix(root, _summarize_output(proc.stdout, proc.stderr))
-                findings.append(
-                    Finding(
-                        check="python_verifiers",
-                        severity="error",
-                        path=rel_posix,
-                        message=(
-                            f"Verifier exited with status {proc.returncode} under "
-                            f"`python3 -E -B -O`: {detail}"
-                        ),
-                    )
-                )
-    return findings
-
-
 def _walk_directory_files(directory: Path) -> list[Path]:
     collected: list[Path] = []
     for dirpath, dirnames, filenames in os.walk(directory):
@@ -1193,28 +1094,12 @@ def resolve_targets(
     """Resolve explicit paths and/or a git diff into concrete files and scopes."""
     resolved_root = root.resolve()
     files: set[Path] = set()
-    experiment_dirs: set[Path] = set()
     labels: list[str] = []
-
-    def register_path(path: Path) -> None:
-        rel = _rel_path(resolved_root, path)
-        if rel is None or not rel.parts:
-            return
-        if rel.parts[0] == "experiments":
-            if len(rel.parts) >= 2:
-                exp_dir = (resolved_root / "experiments" / rel.parts[1]).resolve()
-                if exp_dir.is_dir():
-                    experiment_dirs.add(exp_dir)
-            elif path.is_dir():
-                for child in sorted(path.iterdir()):
-                    if child.is_dir() and not child.name.startswith("."):
-                        experiment_dirs.add(child.resolve())
 
     if diff_base is not None:
         labels.append(f"diff:{diff_base}")
         for changed in _git_changed_files(resolved_root, diff_base):
             files.add(changed)
-            register_path(changed)
 
     for raw_target in targets:
         raw_path = Path(raw_target)
@@ -1222,19 +1107,16 @@ def resolve_targets(
         if not candidate.exists():
             raise FileNotFoundError(f"Target does not exist: {raw_target}")
         labels.append(_rel_posix(resolved_root, candidate))
-        register_path(candidate)
         if candidate.is_file():
             files.add(candidate)
         elif candidate.is_dir():
             for child_file in _walk_directory_files(candidate):
                 files.add(child_file)
-                register_path(child_file)
 
     sorted_files = tuple(sorted(files))
     lean_files = tuple(p for p in sorted_files if p.suffix == ".lean")
     return ResolvedTargets(
         files=sorted_files,
-        experiment_dirs=tuple(sorted(experiment_dirs)),
         lean_files=lean_files,
         target_labels=tuple(dict.fromkeys(labels)),
     )
@@ -1244,8 +1126,6 @@ def run_submission_checks(
     root: Path,
     resolved: ResolvedTargets,
     *,
-    run_verifiers: bool = False,
-    verifier_timeout: int = 120,
     extra_deny_patterns: Sequence[re.Pattern[str]] = (),
 ) -> SubmissionReport:
     """Run all applicable submission gate checks and return a structured report."""
@@ -1257,36 +1137,23 @@ def run_submission_checks(
     check_plan = [
         (
             "privacy",
-            True,
             lambda: check_privacy(resolved_root, resolved.files, extra_patterns=extra_deny_patterns),
         ),
         (
             "verifier_asserts",
-            True,
             lambda: check_verifier_asserts(resolved_root, resolved.files),
         ),
         (
             "lrat_checker",
-            True,
             lambda: check_lrat_checker(resolved_root, resolved.files),
         ),
         (
             "lean_static",
-            True,
             lambda: check_lean_static(resolved_root, resolved.lean_files),
-        ),
-        (
-            "python_verifiers",
-            run_verifiers,
-            lambda: run_python_verifiers(
-                resolved_root, resolved.experiment_dirs, timeout=verifier_timeout
-            ),
         ),
     ]
 
-    for check_name, enabled, runner in check_plan:
-        if not enabled:
-            continue
+    for check_name, runner in check_plan:
         checks_run.append(check_name)
         findings.extend(runner())
 
@@ -1345,18 +1212,6 @@ def build_parser() -> argparse.ArgumentParser:
         help="Repository root directory (default: current working directory).",
     )
     parser.add_argument(
-        "--run-verifiers",
-        action="store_true",
-        help="Execute discovered experiment Python verifiers under `python3 -E -B -O`.",
-    )
-    parser.add_argument(
-        "--verifier-timeout",
-        type=int,
-        default=120,
-        metavar="SEC",
-        help="Per-verifier timeout in seconds when --run-verifiers is set (default: 120).",
-    )
-    parser.add_argument(
         "--extra-deny-file",
         dest="extra_deny_files",
         action="append",
@@ -1378,10 +1233,6 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
 
-    if args.verifier_timeout <= 0:
-        print("Error: --verifier-timeout must be a positive integer.", file=sys.stderr)
-        return 2
-
     if not args.targets and args.diff_base is None:
         print(
             "Error: specify at least one target path or --diff BASE.",
@@ -1401,15 +1252,13 @@ def main(argv: Sequence[str] | None = None) -> int:
         print(f"Error: {exc}", file=sys.stderr)
         return 2
 
-    if not resolved.files and not resolved.experiment_dirs and not resolved.lean_files:
+    if not resolved.files and not resolved.lean_files:
         print("Error: no targets resolved to check.", file=sys.stderr)
         return 2
 
     report = run_submission_checks(
         root,
         resolved,
-        run_verifiers=args.run_verifiers,
-        verifier_timeout=args.verifier_timeout,
         extra_deny_patterns=extra_deny,
     )
 

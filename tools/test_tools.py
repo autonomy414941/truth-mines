@@ -249,12 +249,35 @@ class VerifyLeanTests(unittest.TestCase):
 
             empty_lean = _write_fake_lean(root, _clean_report(theorems=[], types={}, axioms={}))
             res_default = verifier.verify_file(lean_file, lean_bin=str(empty_lean), standalone=True)
-            self.assertFalse(res_default.passed)
+            self.assertTrue(res_default.passed)
 
-            res_allowed = verifier.verify_file(
-                lean_file, lean_bin=str(empty_lean), allow_no_theorems=True, standalone=True
+            res_required = verifier.verify_file(
+                lean_file, lean_bin=str(empty_lean), allow_no_theorems=False, standalone=True
             )
-            self.assertTrue(res_allowed.passed)
+            self.assertFalse(res_required.passed)
+
+            buf_default = io.StringIO()
+            with contextlib.redirect_stdout(buf_default):
+                rc_default = verifier.main(
+                    ["--standalone", "--lean-bin", str(empty_lean), "--json", str(lean_file)]
+                )
+            self.assertEqual(rc_default, 0)
+            self.assertTrue(json.loads(buf_default.getvalue())["passed"])
+
+            buf_required = io.StringIO()
+            with contextlib.redirect_stdout(buf_required):
+                rc_required = verifier.main(
+                    [
+                        "--standalone",
+                        "--require-theorems",
+                        "--lean-bin",
+                        str(empty_lean),
+                        "--json",
+                        str(lean_file),
+                    ]
+                )
+            self.assertEqual(rc_required, 1)
+            self.assertFalse(json.loads(buf_required.getvalue())["passed"])
 
             nonzero_lean = _write_fake_lean(root, _clean_report(), exit_code=1)
             res_nonzero = verifier.verify_file(lean_file, lean_bin=str(nonzero_lean), standalone=True)

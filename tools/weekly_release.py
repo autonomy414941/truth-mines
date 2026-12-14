@@ -380,7 +380,6 @@ def run_audit(
             "--compiled",
             "--jobs",
             str(jobs),
-            "--allow-no-theorems",
             "--timeout",
             str(timeout),
             "--lean-bin",
@@ -567,7 +566,7 @@ def build_release_notes(
     palomar_ids = sorted(set(PALOMAR_ID_RE.findall(readme_text)))
 
     new_lean = _added_subdirs(repo, prev_tag, commit_sha, "TruthMines")
-    new_experiments = _added_subdirs(repo, prev_tag, commit_sha, "experiments")
+    new_certificates = _added_subdirs(repo, prev_tag, commit_sha, "certificates")
     new_papers = _added_subdirs(repo, prev_tag, commit_sha, "papers")
 
     lines = [
@@ -594,7 +593,7 @@ def build_release_notes(
 
     for heading, items, root in (
         ("New or expanded Lean 4 modules (`TruthMines/`)", new_lean, "TruthMines"),
-        ("New or expanded computational and proof directories (`experiments/`)", new_experiments, "experiments"),
+        ("New or expanded proof certificates (`certificates/`)", new_certificates, "certificates"),
         ("New or expanded papers (`papers/`)", new_papers, "papers"),
     ):
         if not items:
