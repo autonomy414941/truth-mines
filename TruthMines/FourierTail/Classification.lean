@@ -24,7 +24,7 @@ open TruthMines.Core.TransportDual TruthMines.WeakSlicing TruthMines.FourierTran
 open Finset
 
 open SlicingSharpness
-open CriticalFourierDisk hiding tail
+open CriticalFourierDisk
 
 variable {a b C K : ℝ} {M : Budget a b} {d : ℕ} {t : ℕ → ℝ}
   {γ : Measure (Space d × Space d)}
@@ -40,7 +40,7 @@ lemma Budget.expand (M : Budget a b) (hp : 1 < a + loss d) (hC : 1 ≤ C)
 
 lemma normalize [IsProbabilityMeasure γ] (hp : 1 < a + loss d) (hC : 1 ≤ C)
     (hk : 0 ≤ K) (h : K ≤ C) (H : WeightedSquare γ (M.weight d) K) (T : Grid t) :
-    Admissible M d t (fun i => tail γ (C * t i)) := by
+    Admissible M d t (fun i => distTail γ (C * t i)) := by
   have hc := zero_lt_one.trans_le hC
   refine ⟨fun _ => measureReal_nonneg,?_,fun _ => measureReal_le_one,?_⟩
   · intro i j hij
@@ -67,7 +67,7 @@ theorem classification (d : ℕ) [NeZero d] (ha : 0 < a) (hb : a ≤ b) (hp : 1 
         Inside μ 1 → Inside ν 1 → M.Spherical μ ν 1 →
         ∃ γ : Measure (Space d × Space d), IsProbabilityMeasure γ ∧
           γ.fst = μ ∧ γ.snd = ν ∧
-          ∀ t, Grid t → Admissible M d t (fun i => tail γ (C * t i))) ∧
+          ∀ t, Grid t → Admissible M d t (fun i => distTail γ (C * t i))) ∧
       (∀ t g, Grid t → Admissible M d t g → Attainable M d c t g) := by
   obtain ⟨K,hK,hu⟩ := upper d ha hb hp
   obtain ⟨c,hc,hs,hl⟩ := lower d ha b

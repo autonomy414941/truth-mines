@@ -25,12 +25,12 @@ open Finset
 variable {d : ℕ} {Y : Set (Space d)} {γ η : Measure (Space d × Space d)}
   {a b c : ℝ} {M : Budget a b} {t g : ℕ → ℝ}
 
-def tail (γ : Measure (Space d × Space d)) (r : ℝ) :=
+def distTail (γ : Measure (Space d × Space d)) (r : ℝ) :=
   γ.real {z | r ≤ dist z.1 z.2}
 
 def Least (γ : Measure (Space d × Space d)) : Prop :=
   ∀ η : Measure (Space d × Space d), IsProbabilityMeasure η →
-    η.fst = γ.fst → η.snd = γ.snd → ∀ r : ℝ, tail γ r ≤ tail η r
+    η.fst = γ.fst → η.snd = γ.snd → ∀ r : ℝ, distTail γ r ≤ distTail η r
 
 theorem nearest (hY : ∀ᵐ y ∂γ.snd, y ∈ Y)
     (h : ∀ᵐ z ∂γ, ∀ y ∈ Y, dist z.1 z.2 ≤ dist z.1 y) : Least γ := by
@@ -55,7 +55,7 @@ variable (P : ℕ → Measure (Space d × Space d)) [∀ i, IsProbabilityMeasure
 
 theorem Admissible.tails (A : Admissible M d t g) (T : Grid t) (hc : 0 < c)
     (h : ∀ i, ∀ᵐ z ∂P i, dist z.1 z.2 = c * t i) (N : ℕ) :
-    tail (mix g P) (c * t N) = g N := by
+    distTail (mix g P) (c * t N) = g N := by
   refine A.exact_mass (measurableSet_le measurable_const (by fun_prop))
     (not_le.mpr (by simpa using mul_pos hc (T.pos N))) N ?_
   intro i

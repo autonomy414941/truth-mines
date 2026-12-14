@@ -1,150 +1,59 @@
-# Which distance distributions can a Fourier bound force?
+# Sharp General-Cost Optimal Transport and Lévy–Prokhorov Moduli Under Frequency-Dependent Fourier Bounds
 
-Let μ and ν be Borel probability measures on the closed unit ball of
-Euclidean space of dimension d ≥ 1. For a probability coupling γ set
-Tγ(r) = γ{|x−y| ≥ r}. We describe the possible tails up to two fixed
-changes of distance scale. In the converse direction we realize the
-prescribed probabilities **exactly**, including at atoms, by a coupling
-that minimizes every distance tail simultaneously.
+Let $\mu$ and $\nu$ be Borel probability measures supported on the closed Euclidean unit ball $\overline{B}_1 \subset \mathbb{R}^d$ ($d \ge 1$). Write $\varphi_\mu(\xi) = \int e^{i\langle x, \xi\rangle}\,d\mu(x)$ for the characteristic function, $m = d / 2$, and fix real exponents $0 < a \le b$ with $m + a > 1$. A radial frequency [budget](Profile.lean) $M : \mathrm{Budget}\;a\;b$ satisfies $M(0) = 0$, $M(x) > 0$ for $x > 0$, and
 
-## Statement
+$$\left(\frac{y}{x}\right)^a \;\le\; \frac{M(y)}{M(x)} \;\le\; \left(\frac{y}{x}\right)^b \qquad (0 < x \le y),$$
 
-Put m = d/2. Fix real numbers 0 < a ≤ b with m+a > 1. A
-[budget](Profile.lean) M is zero at 0, positive at positive radii, and
-satisfies the ratio bounds
+covering power weights $D |\xi|^h$, logarithmically refined spectral weights $D |\xi|^h (\log(e + |\xi|))^\alpha$, and multi-scale profiles whose logarithmic slope varies between $a$ and $b$. Write $W(r) = M.\mathrm{weight}\;d\;r = r^m / M(1 / r)$ and $t_i = \mathrm{dyadic}\;i = 2^{-i}$.
 
-    (y/x)^a ≤ M(y)/M(x) ≤ (y/x)^b     for 0 < x ≤ y.
+This package determines:
+1. The **exact scale-free worst-case optimal transport modulus** $\sup_{\mu, \nu} \inf_{\gamma \in \Pi(\mu, \nu)} \int \Phi(\|x - y\|)\,d\gamma$ across **all** doubling monotone costs $\Phi : \mathbb{R} \to \mathbb{R}$ ($\Phi(0) = 0$, $\Phi(2r) \le A\,\Phi(r)$) and **all** frequency-dependent budgets $M : \mathrm{Budget}\;a\;b$ ([`doubling_cost_sharp_modulus`](Modulus.lean), derived from the non-doubling universal formula [`general_cost_modulus`](Modulus.lean) valid for every monotone $\Phi$ with $\Phi(0) = 0$), including the complete all-$p$ compact Fourier–Wasserstein phase transition across $0 < p < \infty$ ([`subcritical_power_sharp`](Modulus.lean), [`supercritical_power_sharp`](Modulus.lean));
+2. The **sharp two-sided Fourier-to-Lévy–Prokhorov modulus** for $\mathrm{prokhorov}(\mu, \nu) = \inf \{r > 0 : \exists \gamma \in \Pi(\mu, \nu),\; \gamma\{\|x - y\| \ge r\} \le r\}$ ([`prokhorov_sharp_bounds`](Prokhorov.lean), [`prokhorov_lower_sharp`](Prokhorov.lean), [`prokhorov_power_sharp`](Prokhorov.lean));
+3. The underlying **two-sided characterization of attainable transport distance-tail laws** $\mathrm{distTail}\;\gamma\;r = \gamma\{\|x - y\| \ge r\}$ up to fixed distance dilation ([`classification`](Classification.lean)).
 
-Let φμ(ξ) be the expectation of exp(i⟨x,ξ⟩) under μ. The pointwise
-Fourier constraint is |φμ(ξ)−φν(ξ)| ≤ M(|ξ|). The weaker spherical
-constraint bounds the root mean square of the difference on each
-frequency sphere by the same number. We use normalized Haar rotations.
+## External Context and Advances Over Prior Art
 
-A [grid](Admissible.lean) is any sequence of positive numbers tᵢ with
-t₀ ≤ 1 and 2tᵢ₊₁ ≤ tᵢ. Write W(r) = r^m / M(1/r). Call a sequence g
-**admissible** on this grid if 0 ≤ g₀ ≤ g₁ ≤ … ≤ 1 and
+* **Removing the subadditivity ($p \le 1$) and volume-density ($\mu \ge c\,\mathrm{Vol}$) barriers on compact Euclidean domains**:
+  - **Borda** (*J. Fourier Anal. Appl.* **27**, 2021, Art. 13, Theorem 3, [`arXiv:2005.04925`](https://arxiv.org/abs/2005.04925)) proved Fourier smoothing bounds for generalized modulus-of-continuity transport costs $W_\Phi(\mu, \nu) = \inf_{\gamma \in \Pi(\mu, \nu)} \int \Phi(\rho(x, y))\,d\gamma$ on compact Lie groups, but **required $\Phi$ to be subadditive** ($\Phi(t + u) \le \Phi(t) + \Phi(u)$) so that Kantorovich–Rubinstein metric duality applies, noting explicitly that the method fails for $p > 1$.
+  - **Borda and Cuenin** ([`arXiv:2510.21380`](https://arxiv.org/abs/2510.21380), 2025, Theorems 1–3) extended upper Fourier smoothing inequalities on compact manifolds to $W_p$ ($1 \le p \le \infty$) via Ledoux's dual-Sobolev lemma, **crucially requiring a strictly positive volume-density lower bound $\mu \ge c\,\mathrm{Vol}$ ($c > 0$)** for $p > 1$ (with constant $p c^{-1/q} \to \infty$ as $c \downarrow 0$).
+  - [`general_cost_modulus`](Modulus.lean) and [`doubling_cost_sharp_modulus`](Modulus.lean) require **neither** subadditivity/convexity/concavity of $\Phi$ **nor** any density lower bound on $\mu$ or $\nu$: for arbitrary Borel probability measures on $\overline{B}_1 \subset \mathbb{R}^d$, **one** coupling $\gamma$ simultaneously achieves the sharp upper bound across all monotone costs $\Phi$ under the angular RMS Fourier budget `M.Spherical μ ν 1`, while matching discrete mixtures achieve the lower bound under `M.Pointwise μ ν`. In particular, [`supercritical_power_sharp`](Modulus.lean) proves that without $\mu \ge c\,\mathrm{Vol}$, the worst-case $p$-th Wasserstein cost $\inf_\gamma \int \|x - y\|^p\,d\gamma$ under $D |\xi|^h$ ($0 < D \le 1$) transitions throughout the supercritical regime $1 < h + d/2 < p < \infty$ to exact linear order $\Theta(D)$ (so $W_p \asymp D^{1/p}$), complementing the subcritical/concave rate $\Theta(D^{p / (h + d/2)})$ for $0 < p < h + d/2$ ([`subcritical_power_sharp`](Modulus.lean)) and the critical rate $\Theta(D\sqrt{\log(1/D)})$ at $p = h + d/2$ ([`CriticalFourierDisk`](../CriticalFourierDisk/README.md)).
+* **Sharp worst-case inverse moduli for general frequency weights $d_\omega$ and nonlinear transport**:
+  - **Slipantschuk, Herwig, Junge, and Koltai** ([`arXiv:2612.02649`](https://arxiv.org/abs/2612.02649), 2026, §2.2, Remark 3.5 & Theorem 3.15) introduced general weighted uniform Fourier distances $d_\omega(\mu, \nu) = \sup |\widehat{\mu} - \widehat{\nu}| / \omega$, proved qualitatively that no weight $\omega$ makes $d_\omega$ bilipschitz or reparameterization-equivalent to $W_1$, and determined the sharp worst-case inverse modulus $\Psi$ only for $d = 1$, $W_1$ ($\Phi(r) = r$), and linear weights $\omega_k \asymp |k|$ ($\Psi(\varepsilon) \asymp \varepsilon^{2/3}$).
+  - **Pegoraro** ([`arXiv:2612.02715`](https://arxiv.org/abs/2612.02715), 2026, Theorems 5.1–5.6 & §6 Discussion) determined sharp inverse moduli on $\overline{B}_1 \subset \mathbb{R}^d$ for logarithmically refined spectral profiles only for linear smooth-test IPMs $D_\beta$ (coinciding with transport only at $\beta = 1$, i.e. $W_1$), highlighting in §6 the open problem of nonlinear transport comparisons beyond linear IPMs.
+  - [`doubling_cost_sharp_modulus`](Modulus.lean) gives the exact closed-form variational inverse modulus `costModulus M d ha 1 Φ` in all dimensions $d \ge 1$ for general radial budgets $M : \mathrm{Budget}\;a\;b$ and general nonlinear transport costs $\Phi$.
+* **Sharp Fourier-to-Lévy–Prokhorov bounds**:
+  - Extending classical characteristic-function smoothing inequalities (surveyed in **Bobkov**, *Russian Math. Surveys* **71**(6), 2016, 1021–1079; cf. **Terzioğlu and Murray**, [`arXiv:2605.00375`](https://arxiv.org/abs/2605.00375), and **Mohammadi**, [`arXiv:2609.23163`](https://arxiv.org/abs/2609.23163)), [`prokhorov_sharp_bounds`](Prokhorov.lean) and [`prokhorov_power_sharp`](Prokhorov.lean) establish matching upper and lower bounds $\Theta(\mathrm{prokhorovScale}\;M\;d\;ha)$ (specializing to $\Theta(D^{1 / (1 + h + d/2)})$ for $M(\xi) = D |\xi|^h$) for the Lévy–Prokhorov / Ky Fan metric on $\mathcal{P}(\overline{B}_1)$.
 
-    ∑ᵢ (W(tᵢ) gᵢ)² ≤ 1.
+## Main Lean Theorems
 
-All infinite inequalities in the statement are bounds for every finite
-prefix. The main theorem [`classification`](Classification.lean) gives
-0 < c ≤ 1 ≤ C depending only on d, a and b. For **every** budget M the
-following hold.
+### 1. Universal & Doubling General-Cost Transport Moduli ([`Modulus.lean`](Modulus.lean))
 
-* For every pair satisfying the spherical constraint there is **one**
-  probability coupling γ such that gᵢ = Tγ(C tᵢ) is admissible on
-  **every** grid.
-* Given any grid and any admissible g, there are probabilities μ, ν on
-  the unit ball satisfying the **pointwise** constraint, and a probability
-  coupling γ of these measures, such that Tγ(c tᵢ) = gᵢ for all i.
-  The distance under γ lies almost surely in {0} ∪ {c tᵢ | i ≥ 0}.
-  For **every** coupling η of these marginals and **every** real r,
-  Tγ(r) ≤ Tη(r).
+Let $k = \mathrm{criticalIndex}\;M\;d\;ha = \min \{i \in \mathbb{N} : W(2^{-i}) \le 1\}$. Define
 
-In [`upper`](Upper.lean) one may instead keep the distances unscaled,
-drop t₀ ≤ 1, and use any multiplier D ≥ 0 on M. The bound for the
-square sum then becomes K²D². The [realization theorem](Lower.lean) by
-itself only needs a > 0. The restriction m+a > 1 enters the upper proof.
-The result makes no assertion that arbitrary pairs have a coupling
-minimizing all tails.
+$$\mathrm{costModulus}\;M\;d\;ha\;s\;\Phi \;=\; \Phi(2s \cdot 2^{-k}) \;+\; \sqrt{\sum_{i = 0}^{k - 1} \left(\frac{\Phi(2s \cdot 2^{-i}) - \Phi(s \cdot 2^{-i})}{W(2^{-i})}\right)^2}.$$
 
-For instance, M(x) = D x^h with D,h > 0 gives the square condition
-∑ᵢ(tᵢ^(h+m) gᵢ)² ≤ D². The theorem also applies to budgets whose logarithmic
-slope switches between a and b at arbitrarily many scales. The test
-at each distance uses the value of M at its reciprocal.
+* **`general_cost_modulus`**: There exist $0 < c_0 \le 1 \le C_0$ depending only on $(d, a, b)$ such that for every $M : \mathrm{Budget}\;a\;b$:
+  - Every unit-ball pair $\mu, \nu$ satisfying `M.Spherical μ ν 1` admits **one** coupling $\gamma \in \Pi(\mu, \nu)$ satisfying $\int \Phi(\|x - y\|)\,d\gamma \le \mathrm{costModulus}\;M\;d\;ha\;C_0\;\Phi$ simultaneously for **every** monotone $\Phi : \mathbb{R} \to \mathbb{R}$ with $\Phi(0) = 0$ (no continuity or doubling assumed).
+  - For **every** monotone $\Phi : \mathbb{R} \to \mathbb{R}$ with $\Phi(0) = 0$, there exist unit-ball $\mu, \nu$ satisfying `M.Pointwise μ ν` such that $\frac{1}{2}\,\mathrm{costModulus}\;M\;d\;ha\;c_0\;\Phi \le \int \Phi(\|x - y\|)\,d\eta$ for **every** coupling $\eta \in \Pi(\mu, \nu)$.
+* **`doubling_cost_sharp_modulus`**: For every doubling constant $A \ge 1$, there exist $0 < c_* \le C_*$ depending only on $(d, a, b, A)$ closing the scale gap completely (`s = 1` on both sides) for all monotone $\Phi$ with $\Phi(0) = 0$ and $\forall r > 0,\; \Phi(2r) \le A\,\Phi(r)$:
+  $$c_*\,\mathrm{costModulus}\;M\;d\;ha\;1\;\Phi \;\le\; \sup_{\substack{\mu, \nu \in \mathcal{P}(\overline{B}_1) \\ |\varphi_\mu(\xi) - \varphi_\nu(\xi)| \le M(|\xi|)}} \;\inf_{\gamma \in \Pi(\mu, \nu)} \int \Phi(\|x - y\|)\,d\gamma \;\le\; C_*\,\mathrm{costModulus}\;M\;d\;ha\;1\;\Phi.$$
+* **`subcritical_power_sharp` & `supercritical_power_sharp`**: For $M(\xi) = D |\xi|^h$ ($0 < D \le 1$, $h > 0$, $1 < h + d/2$), evaluating `costModulus` gives $\Theta(D^{p / (h + d/2)})$ for all $0 < p < h + d/2$ and $\Theta(D)$ for all $p > h + d/2$.
 
-## How the upper proof works
+### 2. Sharp Fourier-to-Lévy–Prokhorov Modulus ([`Prokhorov.lean`](Prokhorov.lean))
 
-[Growth](Growth.lean) and [Filter](Filter.lean) bound the pairing with a
-test f smoothed at scale r by a constant times D ‖f‖₂ / W(r). After
-rescaling to unit smoothing, the error is bounded on each frequency
-sphere by a constant times D M(1/r) (1+|ξ|)^b. Decay of the smoothing
-kernel absorbs this growth. The volume change gives r^(−m).
+Let $k_{\mathrm{LP}} = \mathrm{prokhorovIndex}\;M\;d\;ha = \min \{i \in \mathbb{N} : 2^{-i} W(2^{-i}) \le 1\}$ and $\mathrm{prokhorovScale}\;M\;d\;ha = 2^{-k_{\mathrm{LP}}}$.
 
-We use the [critical compact transport proof](../CriticalFourierDisk/README.md)
-with independent lower and upper exponents p = m+a and q = m+b.
-The spatial weight W has corresponding ratio bounds. The interpolated
-transport dual and the cone argument now use the ℓ² norm of P(rᵢ)/W(rᵢ)
-for the cost P, where rᵢ = 256^(−i−1). The positive lower growth margin
-δ = (p−1)/2 gives summability of the spatial integrals of the squared
-increments. The upper power q controls the cost of fixed dilations.
+* **`prokhorov_sharp_bounds`** (and unconditional **`prokhorov_lower_sharp`** valid for all $a > 0, d \ge 1$ without $a + d/2 > 1$): There exist $0 < c_{\mathrm{LP}} \le 1 \le C_{\mathrm{LP}}$ depending only on $(d, a, b)$ such that `M.Spherical μ ν 1` implies $\mathrm{prokhorov}(\mu, \nu) \le C_{\mathrm{LP}}\,\mathrm{prokhorovScale}\;M\;d\;ha$, while some pair satisfying `M.Pointwise μ ν` forces $c_{\mathrm{LP}}\,\mathrm{prokhorovScale}\;M\;d\;ha \le \mathrm{prokhorov}(\mu, \nu)$.
+* **`prokhorov_power_sharp`**: Specializes `prokhorov_sharp_bounds` to $M(\xi) = D |\xi|^h$ ($0 < D \le 1$), proving exact order $D^{1 / (1 + h + d/2)}$.
 
-To recover a tail at distance t use the
-[continuous cost](../CriticalFourierDisk/Threshold.lean)
+### 3. Two-Sided Tail-Law Classification ([`Classification.lean`](Classification.lean))
 
-    Pₜ(r) = W(t) min{ (r/t)^(p−δ), (r/t)^(q+δ) }    for r ≥ 0.
+A [grid](Admissible.lean) is any sequence $t_i > 0$ with $t_0 \le 1$ and $2 t_{i+1} \le t_i$. A sequence $g$ is **admissible** (`Admissible M d t g`) if $0 \le g_0 \le g_1 \le \dots \le 1$ and $\sum_{i=0}^N (W(t_i)\,g_i)^2 \le 1$ for every $N$ (as an informal arithmetic specialization, $M(x) = D x^h$ corresponds to $\sum_{i=0}^N (t_i^{h+m} g_i)^2 \le D^2$). [`classification`](Classification.lean) gives $0 < c \le 1 \le C$ depending only on $(d, a, b)$ such that:
+* Every pair satisfying `M.Spherical μ ν 1` admits **one** coupling $\gamma$ for which $g_i = \mathrm{distTail}\;\gamma\;(C t_i)$ is admissible on **every** grid $t$.
+* Conversely, every admissible $(t, g)$ is realized **exactly** ($\mathrm{distTail}\;\gamma\;(c t_i) = g_i$ for all $i$, with distances a.s. in $\{0\} \cup \{c t_i : i \ge 0\}$) by a unit-ball pair satisfying `M.Pointwise μ ν` and a nearest-point coupling $\gamma$ ([`Nearest.lean`](Nearest.lean); cf. [Niles-Weed and Shkrob](https://arxiv.org/abs/2608.13374), Condition 1.2 and Lemma 3.1) that minimizes $\mathrm{distTail}\;\eta\;r$ simultaneously at **every** real threshold $r$ over **all** couplings $\eta \in \Pi(\mu, \nu)$.
 
-It dominates W(t) when r ≥ t. At all positive r its ratio to W(r)
-is bounded by min{(r/t)^δ,(t/r)^δ}. Thus the matrix of ratios for two
-geometric grids has uniformly bounded row and column sums. The
-[simultaneous tests](../CriticalFourierDisk/Tests.lean) give the square
-bound. Since W(Cr) ≥ C W(r) for C ≥ 1, expanding distances absorbs K.
+## Proof Architecture
 
-## How the realization works
-
-**Volume allocation.** Put u₀ = g₀ and uᵢ = gᵢ−gᵢ₋₁ for i > 0.
-[Choose](Sizes.lean)
-
-    sᵢ = max{ tᵢ, (W(tᵢ) gᵢ)^(1/m) },     rᵢ = tᵢ / sᵢ.
-
-Then 0 < rᵢ ≤ 1, ∑ᵢ sᵢ^d ≤ 3 and uᵢ rᵢ^m ≤ M(1/tᵢ).
-For one small κ > 0 put Lᵢ = κ sᵢ. We can
-[pack](Packing.lean) the balls of radii Lᵢ with centers in the half
-ball, pairwise center separation ≥ 4 max{Lᵢ,Lⱼ}, and distance to the
-origin ≥ 4 Lᵢ. For each finite family we remove a smallest ball and
-reinsert it by a volume bound. [Compactness](Cells.lean) passes only
-the centers and their closed inequalities to the countable limit.
-
-**Exact matching.** The [mesh theorem](../FourierTransport/Mesh.lean)
-now tracks a [constant-distance coupling](../FourierTransport/Alignment.lean)
-through every finite difference, translation and sign flip of the
-Rudin–Shapiro recursion. At relative resolution rᵢ and order n = ⌈b⌉,
-all matched pairs are at distance ρ rᵢ for ρ = 1/(2√d 2^(n+1)). Every
-source point in the carrier is at least this far from every target point.
-[Placing the mesh](Matches.lean) in ball i gives step κρ tᵢ and
-[separation](Carriers.lean) from every other target as well.
-
-Mix the joint probabilities with masses uᵢ and place the remainder at
-(0,0). This is an actual [countable sum](Mixture.lean) of measures, so
-[closed tail probabilities](Mass.lean) include the mass at the
-threshold exactly. Almost surely each source point is matched to a
-nearest point in one common full-measure target set. At any distance r,
-the source points at least r from that set form a closed set. Its mass
-is a lower bound for every coupling's tail and our coupling attains it.
-See [Nearest](Nearest.lean) and [Plan](Plan.lean).
-
-**Frequency control.** The contribution from ball i at frequency ξ has
-modulus at most
-
-    4 M(1/tᵢ) min{1, (κ tᵢ |ξ|)^(n+1)}.
-
-For x = κ |ξ| > 0, the [ratio bounds](Band.lean) make this at most
-4 M(x) min{(tᵢ x)^σ,(tᵢ x)^(−σ)} with σ = min{a,1}.
-The sum of these geometric factors is bounded independently of x and
-the grid. Since M(κ |ξ|) ≤ κ^a M(|ξ|), a [fixed small κ](Shrink.lean)
-suffices. [Series](Series.lean) and [Frequency](Frequency.lean) pass
-the bound to the full mixture.
-
-## Comparison
-
-The nearest-point condition is classical. In particular,
-[Niles-Weed and Shkrob](https://arxiv.org/abs/2608.13374), Condition 1.2
-and Lemma 3.1, use it for simultaneous optimality of power costs. Here
-we build it into the Fourier construction while prescribing all the
-masses and distances.
-
-The sharp scalar estimate and Lorentz upper bound for a single power in
-[CriticalFourierDisk](../CriticalFourierDisk/README.md) are the nearest
-results here. Its lower construction gave a finite set of equally charged
-scales with a common tail lower bound. It did not realize arbitrary
-infinite distributions or prove simultaneous minimization. Replacing a
-variable budget by bounding powers can lose unbounded factors across
-scales. The power case now uses the general upper proof.
-
-[Terzioğlu and Murray](https://arxiv.org/abs/2605.00375), Proposition 4.4
-and Section 7, and [Mohammadi](https://arxiv.org/abs/2609.23163), Theorem 43,
-study scalar transport estimates under Fourier or integral discrepancy
-constraints. [Zhang](https://hexagonmath.org/2611.01367v1), Theorem 4.4,
-gives regular dual tests for power costs of order at least two, as discussed
-in the compact power case. The inverse question here asks which entire
-tail sequences can be forced under a prescribed frequency bound.
+* **Weighted Cone & Simultaneous Tail Upper Bound** ([`Growth.lean`](Growth.lean), [`Filter.lean`](Filter.lean), [`Upper.lean`](Upper.lean)): Generalizes the compact commutator-envelope transport dual ([`CriticalFourierDisk`](../CriticalFourierDisk/README.md); cf. [Zhang, Theorem 4.4](https://hexagonmath.org/2611.01367v1) for $p \ge 2$ scalar tests) to separate lower and upper power exponents $p = m + a > 1$ and $q = m + b$ with local spatial weight $W(r) = r^m / M(1/r)$, charging arbitrary geometric grids simultaneously via Schur-bounded threshold bump costs $P_t(r) = W(t)\min\{(r/t)^{p-\delta}, (r/t)^{q+\delta}\}$.
+* **Countable Cell Packing, Rudin–Shapiro Constant-Step Meshes & Nearest-Point Realization** ([`Sizes.lean`](Sizes.lean), [`Packing.lean`](Packing.lean), [`Cells.lean`](Cells.lean), [`Matches.lean`](Matches.lean), [`Carriers.lean`](Carriers.lean), [`Mixture.lean`](Mixture.lean), [`Band.lean`](Band.lean), [`Frequency.lean`](Frequency.lean), [`Lower.lean`](Lower.lean)): Allocates radii $s_i = \max\{t_i, (W(t_i) g_i)^{1/m}\}$ ($\sum_i s_i^d \le 3$), packs separated balls via compactness of centers, places constant-step Rudin–Shapiro meshes ([`Alignment.lean`](../FourierTransport/Alignment.lean)) mixed as an explicit countable sum of measures with mass increments $g_0, g_1 - g_0, \dots$ and a common origin atom (avoiding weak-limit threshold loss), and sums the frequency errors $4 M(1/t_i)\min\{1, (\kappa t_i |\xi|)^{\lceil b\rceil + 1}\}$ geometrically around $\kappa t_i |\xi| = 1$.
+* **Finite Dyadic Layer-Cake Variational Reduction & Scale Equivalence** ([`Modulus.lean`](Modulus.lean), [`Prokhorov.lean`](Prokhorov.lean), [`Questions.lean`](Questions.lean)): Combines finite-prefix dyadic telescoping valid for arbitrary discontinuous monotone costs $\Phi$ with running-maximum sequence majorization ($\tilde{g}_j = \max_{i \le j} h_i$, losing at most a factor $\frac{4}{3}$ in $\sum_j W(2^{-j})^2 \tilde{g}_j^2$ by geometric decay of $W(2^{-j})$), Cauchy–Schwarz above `criticalIndex`, constant allocation at `criticalIndex`, and dyadic shift-plus-macroscopic-$w_0$ scale equivalence for $A$-doubling costs.

@@ -31,7 +31,7 @@ variable {d : ℕ} {a b k : ℝ} {M : Budget a b}
 The very same coupling minimizes every distance tail. -/
 structure Realizes (γ : Measure (Space d × Space d)) (k : ℝ) (t g : ℕ → ℝ) : Prop where
   grid : ∀ᵐ z ∂γ, dist z.1 z.2 = 0 ∨ ∃ i, dist z.1 z.2 = k * t i
-  exact : ∀ i, tail γ (k * t i) = g i
+  exact : ∀ i, distTail γ (k * t i) = g i
   least : Least γ
 
 namespace Cells
