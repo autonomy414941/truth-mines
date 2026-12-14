@@ -288,7 +288,8 @@ Adapted from [OpenAI, *Math*, commit 0a7d702b](https://github.com/openai/math/tr
 under the [Apache License 2.0](LICENSE-APACHE).
 
 The same attribution covers auxiliary modules for this proof in
-`NumberTheory/ABC/` and `NumberTheory/Transcendence/`. The source is the
+`NumberTheory/ABC/`, `NumberTheory/Transcendence/`,
+`LinearAlgebra/GeneralLinear/` and `MeasureTheory/WeakLimit.lean`. The source is the
 Lean 4.34.1 solution, adapted to Lean and Mathlib 4.35.0 using the same
 namespace and header convention as the abc modules.
 
@@ -299,7 +300,29 @@ namespace and header convention as the abc modules.
   `Switch/GeneratedExpressions` includes `DominationCriterion` and
   `Interpolation`. `Switch/AsymptoticBounds` includes `LocalInterpolation`
   and the rational inequality from `Transfer/JacobianInequalities`,
-  using the existing field cost. The relative inequality is omitted.
+  using the existing field cost.
+* `Unbounded/RelativeJacobian.lean` proves the relative inequality
+  from the rational one. `Transfer/LimitingCount` includes the
+  relative inequality from `JacobianInequalities`. `Transfer/RelativeBound`
+  includes just the dimension and selection lemmas from
+  `Geometry/ArithmeticJacobian/BoundedDegree`. `Geometry/ArithmeticJacobian/Evaluation`
+  contains `IsEval` from `HeightCriterion`, `tests` from `ConjugateSequences`
+  and `income` from `GlobalCost`. `Transfer/ConjugateSequences` includes
+  `stable` and `ultrahom` from `Geometry/ArithmeticJacobian/WitnessExistence`.
+  `Transfer/ConjugateUltraproduct` includes the componentwise action
+  from `Geometry/ArithmeticJacobian/GaloisUltraproduct`. Only the relative
+  form of the witness and cost arguments is included. Unused lemmas in
+  `Density`, `Admissibility`, `Determinant`, `Matrices` and `TensorCoordinates`
+  are omitted.
+* `Geometry/ArithmeticLimit/Integration` contains the rest of the original
+  `Construction` proof. It and `Density` reuse the common step and height
+  lemmas in `Construction`. `Geometry/Slope/AdelicMetric` includes
+  `MultilinearForms` and `Foliation/Algebraicity`. `Geometry/Slope/JacobianControl`
+  includes the two tangent criteria. `JacobianEnvelope` uses the updated
+  name of the scalar multiplication lemma. The monomial argument in
+  `Geometry/Foliation/AlgebraicityCriterion` reuses
+  `FieldTheory/LinearDisjointOver` and the duality lemma in
+  `Transcendence/Fields/Kaehler`.
 * `Geometry/Height/Center.lean` contains the valuation ring and
   `PlaceBound` from `Height.WeilHeight`. `Geometry/ArithmeticLimit/Construction.lean`
   contains the absolute logarithmic sum and the finite-place steps
@@ -328,7 +351,8 @@ namespace and header convention as the abc modules.
 Audit command (pinned Lean 4.35.0 and Mathlib):
 
 ```sh
-lake build TruthMines.AbcCounting.Results TruthMines.SquarefreeBoxes.Results
+lake build TruthMines.AbcCounting.Results TruthMines.SquarefreeBoxes.Results \
+  TruthMines.Core.NumberTheory.Vojta.Unbounded.RelativeJacobian
 python3 -E -B tools/verify_lean.py --compiled --require-compiled --allow-no-theorems \
   $(find TruthMines/Core/NumberTheory/Vojta TruthMines/AbcCounting TruthMines/SquarefreeBoxes \
     -name '*.lean' | sort)
