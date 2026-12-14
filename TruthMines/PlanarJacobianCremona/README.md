@@ -64,18 +64,25 @@ $\mathbb{A}^2_K$, genuine birational maps $\Phi, \Psi \in \mathrm{Cr}_2(K) \setm
 ## Main Results
 
 All theorems are proved over **any** characteristic-zero field `K` (`[Field K] [CharZero K]`,
-without requiring algebraic closure) across 16 modules (25,444 lines of Lean 4) with `0` `sorry`,
+without requiring algebraic closure) across 17 modules (25,984 lines of Lean 4) with `0` `sorry`,
 `0` custom `axiom`, and `0` `native_decide`:
 
 1. **Unconditional All-Curve, All-Velocity, All-Multiplicity Full-$\mathrm{Aff}_2(K)$ Projective-Fiber
    De Jonquières Exclusion ($\mathrm{Aut}(\mathbb{A}^2_K) \circ \Psi_m \circ \mathrm{Aff}_2(K)$ for All
-   $m \ge 1$), Universal Inverse-Pullback Reduced-Eliminant Law
+   $m \ge 1$), Polynomial-Inverse Affine Blow-Down Exclusion
+   ($\mathrm{Aut}(\mathbb{A}^2_K) \circ \Psi_{\mathrm{blow}} \circ \mathrm{Aff}_2(K)$),
+   Universal Inverse-Pullback Reduced-Eliminant Law
    ($\varphi^{-1}(Q_\gamma G_0^{\deg W_0 - (m_{uv} - 1)}) = -\gamma \varphi^{-1}(M_F)$),
    Universal Fiber-Affine De Jonquières Reduced-Eliminant Quotient Law ($Q_2 \mid a(F_1) B_{u_0}$),
    Universal Reduced Sweep-Eliminant Cramer–Bézout Theory ($\neg \mathrm{IsUnit}(Q_2)$,
    $Q_2 \mid G_0 \cdot J_F$, $\mathrm{Squarefree}(M) \implies Q_2 \mid J_F$), and Quadratic Cremona
    Involution Exclusion**
-   (`exists_wronskian_coprime_quotient_algClosed`,
+   (`not_isPlanarKellerPair_of_arbitrary_preCremona_affineBlowupPost_algClosed`,
+   `not_isPlanarKellerPair_of_arbitrary_preCremona_affineBlowupPost`,
+   `not_isPlanarKellerPair_of_arbitrary_preCremona_affineBlowupWithFullAff`,
+   `speyer_canonical_arbitrary_preCremona_affineBlowupWithFullAff_exclusion`
+   in `AffineBlowupPostExclusion.lean`;
+   `exists_wronskian_coprime_quotient_algClosed`,
    `natDegree_wronskian_of_lt`,
    `not_pow_dvd_wronskian_of_eval_ne_zero`,
    `not_isPlanarKellerPair_of_arbitrary_preCremona_allMultiplicityProjectiveFiber_unconditional_algClosed`
@@ -142,6 +149,20 @@ without requiring algebraic closure) across 16 modules (25,444 lines of Lean 4) 
      velocities $(u, v)$**
      (`not_isPlanarKellerPair_of_arbitrary_preCremona_allMultiplicityProjectiveFiberWithFullAff_unconditional`,
      `speyer_canonical_arbitrary_preCremona_allMultiplicityProjectiveFiberWithFullAff_exclusion`).
+   - **Unconditional All-Curve, All-Velocity Full-$\mathrm{Aff}_2(K)$ Polynomial-Inverse Affine
+     Blow-Down Exclusion ($\mathrm{Aut}(\mathbb{A}^2_K) \circ \Psi_{\mathrm{blow}} \circ
+     \mathrm{Aff}_2(K)$)**: For $\Psi_{\mathrm{blow}}(U, V) = (U, V / U)$ (whose inverse
+     $\Psi_{\mathrm{blow}}^{-1}(u_1, u_2) = (u_1, u_1 u_2)$ is polynomial with $M = 1$, outside
+     $\mathrm{PGL}_3(K)$, $\Psi_{\mathrm{Cr}}$, and $\Psi_m$), $G_0^{d - m_{uv}} G_2 = M(F_1, F_2) = 1$
+     forces $W = \varphi(w) \in L[x_1, x_2]$ while `reducedEliminant_Qgamma_pullback_eq` forces
+     $\Gamma = \varphi(\gamma) = -Q_\gamma G_0^{\deg W_0 - (m_{uv} - 1)} \in L[x_1, x_2]$, giving
+     $F_1 = p(W) + \Gamma u_0(W)$, $F_1 F_2 = q(W) + \Gamma v_0(W)$, and
+     $\kappa F_1 = \Gamma W_0(W) [\Gamma, W]$. Eliminating $\Gamma$ yields $F_1 \mid g(W)$; peeling
+     every irreducible factor $\pi \mid F_1$ (via $\mathrm{Squarefree}(F_1)$ and Bézout evaluation at
+     roots of $g$) proves $F_1 \mid [\Gamma, W]$, forcing $\Gamma \in L^\times$ and contradicting
+     transcendence of $\gamma$ across **100% of $\Phi \in \mathrm{Cr}_2(K)$**, all curves, and all
+     velocities (`not_isPlanarKellerPair_of_arbitrary_preCremona_affineBlowupWithFullAff`,
+     `speyer_canonical_arbitrary_preCremona_affineBlowupWithFullAff_exclusion`).
    - **Universal Reduced Sweep-Eliminant Cramer–Bézout & Wronskian Factorization Law**: For
      **every** pair $(\Phi, \Psi) \in \mathrm{Cr}_2(L) \times \mathrm{Cr}_2(L)$ ($L = \overline{K}$,
      $\Psi^{-1} = (R_1 / M, R_2 / M)$) and reduced pullback $\varphi(w) = W_1 / G_0$
@@ -546,3 +567,13 @@ simultaneously:
   (`not_isPlanarKellerPair_of_arbitrary_preCremona_allMultiplicityProjectiveFiber_unconditional`,
   `not_isPlanarKellerPair_of_arbitrary_preCremona_allMultiplicityProjectiveFiberWithFullAff_unconditional`,
   `speyer_canonical_arbitrary_preCremona_allMultiplicityProjectiveFiberWithFullAff_exclusion`).
+* `AffineBlowupPostExclusion.lean` — Unconditional exclusion of the polynomial-inverse affine
+  blow-down post-Cremona double coset $\mathrm{Aut}(\mathbb{A}^2_K) \circ \Psi_{\mathrm{blow}} \circ
+  \mathrm{Aff}_2(K)$ ($\Psi_{\mathrm{blow}}(U, V) = (U, V / U)$, $M = 1$) across 100% of curves,
+  velocities, and $\Phi \in \mathrm{Cr}_2(K)$ over arbitrary characteristic-zero fields $K$ via
+  `reducedEliminant_Qgamma_pullback_eq` polynomiality of $(W, \Gamma)$ and squarefree Bézout root
+  peeling $F_1 \mid [\Gamma, W]$
+  (`not_isPlanarKellerPair_of_arbitrary_preCremona_affineBlowupPost_algClosed`,
+  `not_isPlanarKellerPair_of_arbitrary_preCremona_affineBlowupPost`,
+  `not_isPlanarKellerPair_of_arbitrary_preCremona_affineBlowupWithFullAff`,
+  `speyer_canonical_arbitrary_preCremona_affineBlowupWithFullAff_exclusion`).
