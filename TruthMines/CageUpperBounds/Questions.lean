@@ -1,24 +1,45 @@
 import TruthMines.Frontier
 import TruthMines.CageUpperBounds.GirthBridge
 import TruthMines.CageUpperBounds.Witness8_9
+import TruthMines.CageUpperBounds.Witness7_10
 
 /-!
-# Named Questions and Frontier for the `(8, 9)`-Cage Problem `n(8, 9)`
+# Named Questions and Frontiers for Cage Order Upper Bounds (`n(7, 10)` and `n(8, 9)`)
 
-Exports a machine-checked upper bound improving the best-known upper bound on the order
-`n(8, 9)` of an `(8, 9)`-cage (minimum order of an `8`-regular simple graph of exact girth `9`),
-together with the sharpness frontier proposition for the remaining open interval
-`3,203 ≤ n(8, 9) ≤ 34,453`:
+Exports machine-checked upper bounds improving the best-known upper bounds on classical `(k, g)`
+cage orders (minimum order `n(k, g)` of a `k`-regular simple graph of exact girth `g`), together
+with sharpness frontier propositions for the remaining open intervals:
 
+* `n(7, 10) ≤ 15,062` (`cageOrderBound7_10_proved`, via an explicit connected bipartite
+  `7`-regular Cayley graph on `C_443 ⋊_218 C_34` of order `443 * 34 = 15,062`), reducing the
+  prior best bound `n(7, 10) ≤ 24,360` (K. Hashimoto, December 2026, bipartite Cayley graph on
+  `PGL(2, 29)`, Leaps in Bounds `cage-7-10-upper-24360`) by `9,298` vertices (`38.2%`),
+  Quantavane's November 2026 bound `n(7, 10) ≤ 30,940` by `15,878` vertices, and
+  Lazebnik–Ustimenko–Woldar's 1997 bound `n(7, 10) ≤ 33,614` by `18,552` vertices.
 * `n(8, 9) ≤ 34,453` (`cageOrderBound8_9_proved`, via an explicit connected `8`-regular Cayley
-  graph on the Frobenius group `C_263 ⋊ C_131` of order `263 * 131 = 34,453`), improving the
-  prior best bound `n(8, 9) ≤ 38,645` (from Quantavane's `38,646`-vertex `(8, 10)`-graph via
-  Sauer's strict girth monotonicity) by `4,192` vertices and S. Taghiyev's dedicated
-  `38,871`-vertex `(8, 9)`-graph (Leaps in Bounds) by `4,418` vertices (as well as the classical
-  split Cayley generalized hexagon `H(7)` benchmark `n(8, 12) = 39,216` / Sauer bound `39,213`).
+  graph on `C_263 ⋊ C_131` of order `263 * 131 = 34,453`), improving `38,645` (Sauer monotonicity
+  from `n(8, 10) ≤ 38,646`) by `4,192` vertices and `38,871` (Taghiyev) by `4,418` vertices.
 -/
 
 namespace TruthMines.CageUpperBounds
+
+/-- Proposition asserting the improved upper bound `n(7, 10) ≤ 15,062`: there exists a finite
+connected `7`-regular simple graph of exact girth `10` on at most `15,062` vertices. -/
+def CageOrderBound7_10 : Prop :=
+  CageOrderUpperBound 7 10 15062
+
+/-- Machine-checked proof of `n(7, 10) ≤ 15,062`. -/
+theorem cageOrderBound7_10_proved : CageOrderBound7_10 :=
+  cageOrder_7_10_le_15062
+
+/-- **Sharpness Frontier Proposition for `n(7, 10) ≤ 15,062`**:
+Combined with the even-girth Moore/Biggs–Ito lower bound `n(7, 10) ≥ 3,114` (Moore bound
+`M(7, 10) = 2(1 + 6 + 6² + 6³ + 6⁴) = 3,110` strengthened by Feit–Higman 1964 and Biggs–Ito
+1980), `cageOrderBound7_10_proved` brackets `3,114 ≤ n(7, 10) ≤ 15,062`. Any `(7, 10)`-graph on
+at most `15,061` vertices settles `CageOrderOptimality7_10` in the negative. -/
+@[open_question, search_keys "cage problem n(7,10) regular graphs of girth 10 bipartite cages"]
+def CageOrderOptimality7_10 : Prop :=
+  CageOrderLowerBound 7 10 15062
 
 /-- Proposition asserting the improved upper bound `n(8, 9) ≤ 34,453`: there exists a finite
 connected `8`-regular simple graph of exact girth `9` on at most `34,453` vertices. -/
@@ -30,12 +51,9 @@ theorem cageOrderBound8_9_proved : CageOrderBound8_9 :=
   cageOrder_8_9_le_34453
 
 /-- **Sharpness Frontier Proposition for `n(8, 9) ≤ 34,453`**:
-Combined with the Moore bound `M(8, 9) = 3,201` and the non-existence of `(8, 9)`-graphs of
-excess `0` (Bannai–Ito 1973; Damerell 1973) or excess `1` (Bannai–Ito 1981, giving
-`n(8, 9) ≥ 3,203`), `cageOrderBound8_9_proved` brackets the exact cage order within
-`3,203 ≤ n(8, 9) ≤ 34,453`. This `@[open_question]` proposition records whether the current
-upper bound `34,453` is tight (`n(8, 9) ≥ 34,453`); any `(8, 9)`-graph on at most `34,452`
-vertices settles it in the negative (`¬ CageOrderOptimality8_9`). -/
+Combined with the Moore bound `M(8, 9) = 3,201` and Bannai–Ito (1973, 1981) non-existence of
+excess `0` and `1` (`n(8, 9) ≥ 3,203`), brackets `3,203 ≤ n(8, 9) ≤ 34,453`; any `(8, 9)`-graph
+on at most `34,452` vertices settles `CageOrderOptimality8_9` in the negative. -/
 @[open_question, search_keys "cage problem n(8,9) regular graphs of girth 9 cages"]
 def CageOrderOptimality8_9 : Prop :=
   CageOrderLowerBound 8 9 34453
