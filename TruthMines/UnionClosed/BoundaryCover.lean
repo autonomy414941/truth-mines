@@ -555,4 +555,290 @@ theorem frankl_dualOrderIdealFamily_iff {j : L} (hj : SupIrred j) :
 
 end LatticeToUnionClosed
 
+/-! ### Converse Bridge: Arbitrary Union-Closed Set Families to Finite Dual Lattices -/
+
+section UnionClosedToLattice
+
+/-- A finite set family `ℱ` is union-closed if `A ∪ B ∈ ℱ` for all `A, B ∈ ℱ`. -/
+def IsUnionClosedFamily {α : Type*} [DecidableEq α] (ℱ : Finset (Finset α)) : Prop :=
+  ∀ ⦃A B : Finset α⦄, A ∈ ℱ → B ∈ ℱ → A ∪ B ∈ ℱ
+
+/-- A grounded union-closed set family (`∅ ∈ ℱ` and closed under binary union). -/
+class IsGroundedUnionClosed {α : Type*} [DecidableEq α] (ℱ : Finset (Finset α)) : Prop where
+  empty_mem : ∅ ∈ ℱ
+  union_mem : ∀ ⦃A B : Finset α⦄, A ∈ ℱ → B ∈ ℱ → A ∪ B ∈ ℱ
+
+/-- Adjoining `∅` to any union-closed family `ℱ` yields a grounded union-closed family
+`insert ∅ ℱ` without changing `|{A : x ∈ A}|` for any element `x`. -/
+lemma isGroundedUnionClosed_insert_empty {α : Type*} [DecidableEq α]
+    {ℱ : Finset (Finset α)} (hℱ : IsUnionClosedFamily ℱ) :
+    IsGroundedUnionClosed (insert (∅ : Finset α) ℱ) where
+  empty_mem := Finset.mem_insert_self ∅ ℱ
+  union_mem := by
+    intro A B hA hB
+    rcases Finset.mem_insert.mp hA with rfl | hA'
+    · simpa using hB
+    · rcases Finset.mem_insert.mp hB with rfl | hB'
+      · simpa using Finset.mem_insert_of_mem hA'
+      · exact Finset.mem_insert_of_mem (hℱ hA' hB')
+
+/-- The dual lattice carrier `{A // A ∈ ℱ}` of a grounded finite union-closed family `ℱ`, ordered
+by reverse inclusion (`X ≤ Y ↔ Y.val ⊆ X.val`, so `⊥ = ⋃ ℱ`, `⊤ = ∅`, and `X ⊓ Y = X ∪ Y`). -/
+@[ext]
+structure UnionClosedDualLattice {α : Type*} (ℱ : Finset (Finset α)) where
+  val : Finset α
+  property : val ∈ ℱ
+
+section GroundedDualLattice
+
+variable {α : Type*} [DecidableEq α] {ℱ : Finset (Finset α)}
+
+omit [DecidableEq α] in
+noncomputable instance instFintypeUnionClosedDualLattice :
+    Fintype (UnionClosedDualLattice ℱ) :=
+  Fintype.ofEquiv {A : Finset α // A ∈ ℱ}
+    { toFun := fun A => ⟨A.1, A.2⟩
+      invFun := fun A => ⟨A.val, A.property⟩
+      left_inv := fun ⟨_, _⟩ => rfl
+      right_inv := fun ⟨_, _⟩ => rfl }
+
+omit [DecidableEq α] in
+lemma card_unionClosedDualLattice :
+    Fintype.card (UnionClosedDualLattice ℱ) = ℱ.card := by
+  have h1 :
+      Fintype.card (UnionClosedDualLattice ℱ) = Fintype.card {A : Finset α // A ∈ ℱ} := by
+    apply Fintype.card_congr
+    exact
+      { toFun := fun A => ⟨A.val, A.property⟩
+        invFun := fun A => ⟨A.1, A.2⟩
+        left_inv := fun ⟨_, _⟩ => rfl
+        right_inv := fun ⟨_, _⟩ => rfl }
+  rw [h1, Fintype.card_coe]
+
+lemma biUnion_mem_of_isGroundedUnionClosed [hℱ : IsGroundedUnionClosed ℱ]
+    (𝒮 : Finset (Finset α)) (h𝒮 : ∀ C ∈ 𝒮, C ∈ ℱ) :
+    𝒮.biUnion id ∈ ℱ := by
+  induction 𝒮 using Finset.induction_on with
+  | empty =>
+    simpa using hℱ.empty_mem
+  | @insert A s _ ih =>
+    rw [Finset.biUnion_insert]
+    exact hℱ.union_mem (h𝒮 A (Finset.mem_insert_self A s))
+      (ih (fun C hC => h𝒮 C (Finset.mem_insert_of_mem hC)))
+
+/-- Greatest member of `ℱ` contained in `S`. -/
+noncomputable def unionClosedCore (ℱ : Finset (Finset α)) (S : Finset α) : Finset α :=
+  (ℱ.filter (fun C => C ⊆ S)).biUnion id
+
+lemma unionClosedCore_mem [IsGroundedUnionClosed ℱ] (S : Finset α) :
+    unionClosedCore ℱ S ∈ ℱ :=
+  biUnion_mem_of_isGroundedUnionClosed _ (fun _ hC => (Finset.mem_filter.mp hC).1)
+
+lemma unionClosedCore_subset (ℱ : Finset (Finset α)) (S : Finset α) :
+    unionClosedCore ℱ S ⊆ S := by
+  intro x hx
+  rcases Finset.mem_biUnion.mp hx with ⟨C, hC, hxC⟩
+  exact (Finset.mem_filter.mp hC).2 hxC
+
+lemma subset_unionClosedCore_of_mem {C S : Finset α} (hC : C ∈ ℱ) (hsub : C ⊆ S) :
+    C ⊆ unionClosedCore ℱ S := by
+  intro x hx
+  exact Finset.mem_biUnion.mpr ⟨C, Finset.mem_filter.mpr ⟨hC, hsub⟩, hx⟩
+
+noncomputable instance instLatticeUnionClosedDual [hℱ : IsGroundedUnionClosed ℱ] :
+    Lattice (UnionClosedDualLattice ℱ) where
+  le X Y := Y.val ⊆ X.val
+  lt X Y := Y.val ⊂ X.val
+  le_refl X := Finset.Subset.refl X.val
+  le_trans _ _ _ hXY hYZ := Finset.Subset.trans hYZ hXY
+  lt_iff_le_not_ge _ _ := Finset.ssubset_def
+  le_antisymm _ _ h1 h2 := UnionClosedDualLattice.ext (Finset.Subset.antisymm h2 h1)
+  sup X Y :=
+    ⟨unionClosedCore ℱ (X.val ∩ Y.val), unionClosedCore_mem (X.val ∩ Y.val)⟩
+  le_sup_left X Y :=
+    Finset.Subset.trans (unionClosedCore_subset ℱ (X.val ∩ Y.val)) Finset.inter_subset_left
+  le_sup_right X Y :=
+    Finset.Subset.trans (unionClosedCore_subset ℱ (X.val ∩ Y.val)) Finset.inter_subset_right
+  sup_le _ _ Z hXZ hYZ :=
+    subset_unionClosedCore_of_mem Z.property (Finset.subset_inter hXZ hYZ)
+  inf X Y := ⟨X.val ∪ Y.val, hℱ.union_mem X.property Y.property⟩
+  inf_le_left _ _ := Finset.subset_union_left
+  inf_le_right _ _ := Finset.subset_union_right
+  le_inf _ _ _ hZX hZY := Finset.union_subset hZX hZY
+
+noncomputable instance instOrderBotUnionClosedDual [IsGroundedUnionClosed ℱ] :
+    OrderBot (UnionClosedDualLattice ℱ) where
+  bot := ⟨ℱ.biUnion id, biUnion_mem_of_isGroundedUnionClosed ℱ (fun _ hC => hC)⟩
+  bot_le X := fun _ hu => Finset.mem_biUnion.mpr ⟨X.val, X.property, hu⟩
+
+@[simp]
+lemma unionClosedDual_le_iff [IsGroundedUnionClosed ℱ]
+    {X Y : UnionClosedDualLattice ℱ} :
+    X ≤ Y ↔ Y.val ⊆ X.val := Iff.rfl
+
+@[simp]
+lemma unionClosedDual_bot_val [IsGroundedUnionClosed ℱ] :
+    (⊥ : UnionClosedDualLattice ℱ).val = ℱ.biUnion id := rfl
+
+/-- The unique maximal `x`-avoiding member `M_x = ⋃ {C ∈ ℱ : x ∉ C}` in `UnionClosedDualLattice ℱ`. -/
+noncomputable def maxAvoidingSet (ℱ : Finset (Finset α)) [IsGroundedUnionClosed ℱ] (x : α) :
+    UnionClosedDualLattice ℱ :=
+  ⟨(ℱ.filter (fun C => x ∉ C)).biUnion id,
+    biUnion_mem_of_isGroundedUnionClosed _ (fun _ hC => (Finset.mem_filter.mp hC).1)⟩
+
+lemma notMem_maxAvoidingSet [IsGroundedUnionClosed ℱ] (x : α) :
+    x ∉ (maxAvoidingSet ℱ x).val := by
+  intro hx
+  rcases Finset.mem_biUnion.mp hx with ⟨C, hC, hxC⟩
+  exact (Finset.mem_filter.mp hC).2 hxC
+
+/-- Exact characterization of the principal upper filter `↑M_x`:
+`M_x ≤ A` in `UnionClosedDualLattice ℱ` if and only if `x ∉ A.val`. -/
+@[simp]
+theorem maxAvoidingSet_le_iff [IsGroundedUnionClosed ℱ]
+    (x : α) (A : UnionClosedDualLattice ℱ) :
+    maxAvoidingSet ℱ x ≤ A ↔ x ∉ A.val := by
+  rw [unionClosedDual_le_iff]
+  constructor
+  · intro hsub hxA
+    exact notMem_maxAvoidingSet (ℱ := ℱ) x (hsub hxA)
+  · intro hxnot u huA
+    exact Finset.mem_biUnion.mpr ⟨A.val, Finset.mem_filter.mpr ⟨A.property, hxnot⟩, huA⟩
+
+/-- `|↑M_x|` counts the sets in `ℱ` avoiding `x`, and `|complUpperFilter M_x|` counts the sets
+in `ℱ` containing `x`. -/
+theorem card_upperFilter_and_compl_maxAvoidingSet [IsGroundedUnionClosed ℱ] (x : α) :
+    (upperFilter (maxAvoidingSet ℱ x)).card = (ℱ.filter (fun A => x ∉ A)).card ∧
+      (complUpperFilter (maxAvoidingSet ℱ x)).card = (ℱ.filter (fun A => x ∈ A)).card := by
+  have hup :
+      (upperFilter (maxAvoidingSet ℱ x)).card = (ℱ.filter (fun A => x ∉ A)).card := by
+    let f : UnionClosedDualLattice ℱ → Finset α := fun A => A.val
+    have hf_inj : Function.Injective f := fun _ _ h => UnionClosedDualLattice.ext h
+    have hf_img :
+        (upperFilter (maxAvoidingSet ℱ x)).image f = ℱ.filter (fun A => x ∉ A) := by
+      ext A
+      simp only [f, Finset.mem_image, mem_upperFilter, maxAvoidingSet_le_iff, Finset.mem_filter]
+      constructor
+      · rintro ⟨B, hB, rfl⟩
+        exact ⟨B.property, hB⟩
+      · rintro ⟨hAℱ, hxA⟩
+        exact ⟨⟨A, hAℱ⟩, hxA, rfl⟩
+    rw [← hf_img, Finset.card_image_of_injective _ hf_inj]
+  refine ⟨hup, ?_⟩
+  have h1 := card_upperFilter_add_card_complUpperFilter (maxAvoidingSet ℱ x)
+  rw [card_unionClosedDualLattice, hup] at h1
+  have h2 :=
+    Finset.card_filter_add_card_filter_not (s := ℱ) (p := fun A : Finset α => x ∈ A)
+  omega
+
+/-- Every element `Q` of `UnionClosedDualLattice ℱ` is the join of `M_x` over `x ∈ (⋃ ℱ) \ Q`. -/
+lemma sup_maxAvoidingSet_sdiff_eq [IsGroundedUnionClosed ℱ]
+    (Q : UnionClosedDualLattice ℱ) :
+    (ℱ.biUnion id \ Q.val).sup (maxAvoidingSet ℱ) = Q := by
+  apply le_antisymm
+  · apply Finset.sup_le
+    intro x hx
+    rw [maxAvoidingSet_le_iff]
+    exact (Finset.mem_sdiff.mp hx).2
+  · rw [unionClosedDual_le_iff]
+    intro u huS
+    let S := (ℱ.biUnion id \ Q.val).sup (maxAvoidingSet ℱ)
+    change u ∈ S.val at huS
+    have hu_ground : u ∈ ℱ.biUnion id :=
+      Finset.mem_biUnion.mpr ⟨S.val, S.property, huS⟩
+    by_contra hu_not_Q
+    have hu_sdiff : u ∈ ℱ.biUnion id \ Q.val :=
+      Finset.mem_sdiff.mpr ⟨hu_ground, hu_not_Q⟩
+    have hle : maxAvoidingSet ℱ u ≤ S :=
+      Finset.le_sup (f := maxAvoidingSet ℱ) hu_sdiff
+    exact (maxAvoidingSet_le_iff u S).mp hle huS
+
+lemma exists_mem_eq_of_supIrred_of_sup_eq {L ι : Type*} [SemilatticeSup L] [OrderBot L]
+    {s : Finset ι} {f : ι → L} {q : L} (hq : SupIrred q) (hsup : s.sup f = q) :
+    ∃ i ∈ s, f i = q := by
+  induction s using Finset.induction_on with
+  | empty =>
+    rw [Finset.sup_empty] at hsup
+    exact (hq.1 (hsup ▸ isMin_bot)).elim
+  | @insert a t _ ih =>
+    rw [Finset.sup_insert] at hsup
+    rcases hq.2 hsup with hfa | htsup
+    · exact ⟨a, Finset.mem_insert_self a t, hfa⟩
+    · rcases ih htsup with ⟨i, hit, hfi⟩
+      exact ⟨i, Finset.mem_insert_of_mem hit, hfi⟩
+
+/-- **Join-Irreducible Ground-Element Representation Theorem (Poonen 1992; Reinhold 2000)**:
+Every join-irreducible `Q` of `UnionClosedDualLattice ℱ` equals `maxAvoidingSet ℱ x` for an
+explicit ground element `x ∈ ⋃ ℱ \ Q.val`. -/
+theorem exists_eq_maxAvoidingSet_of_supIrred [IsGroundedUnionClosed ℱ]
+    {Q : UnionClosedDualLattice ℱ} (hQ : SupIrred Q) :
+    ∃ x ∈ ℱ.biUnion id \ Q.val, maxAvoidingSet ℱ x = Q :=
+  exists_mem_eq_of_supIrred_of_sup_eq hQ (sup_maxAvoidingSet_sdiff_eq Q)
+
+/-- **Master Exact Half-Size Identity on Grounded Union-Closed Set Families**:
+For every element `x` and grounded union-closed set family `ℱ`,
+`|ℱ| + |deficit(M_x)| = 2 * |{A ∈ ℱ : x ∉ A}| + ∑_{s ∈ surplus(M_x)} (|boundaryLowerCovers M_x s| - 1) + |nonBoundaryCompl M_x|`. -/
+theorem master_halfSize_identity_maxAvoidingSet [IsGroundedUnionClosed ℱ] (x : α) :
+    ℱ.card + (deficitUpperFilter (maxAvoidingSet ℱ x)).card =
+      2 * (ℱ.filter (fun A => x ∉ A)).card +
+        (∑ s ∈ surplusUpperFilter (maxAvoidingSet ℱ x),
+          ((boundaryLowerCovers (maxAvoidingSet ℱ x) s).card - 1)) +
+        (nonBoundaryCompl (maxAvoidingSet ℱ x)).card := by
+  have hm :=
+    card_univ_add_deficit_eq_two_mul_upperFilter_add_surplusExcess_add_nonBoundaryCompl
+      (maxAvoidingSet ℱ x)
+  rw [card_unionClosedDualLattice, (card_upperFilter_and_compl_maxAvoidingSet (ℱ := ℱ) x).1] at hm
+  exact hm
+
+/-- **Grounded Union-Closed Family Bridge from Lattice Half-Size Bound**:
+For any grounded finite union-closed family `ℱ` (`∅ ∈ ℱ`), if `UnionClosedDualLattice ℱ` admits a
+join-irreducible `Q` with `2 * |↑Q| ≤ |UnionClosedDualLattice ℱ|`, then `ℱ` admits a ground
+element `x ∈ ⋃ ℱ` appearing in at least half of the sets of `ℱ`. -/
+theorem frankl_of_exists_supIrred_groundedUnionClosed [IsGroundedUnionClosed ℱ]
+    (hex : ∃ Q : UnionClosedDualLattice ℱ,
+      SupIrred Q ∧ 2 * (upperFilter Q).card ≤ Fintype.card (UnionClosedDualLattice ℱ)) :
+    ∃ x ∈ ℱ.biUnion id, ℱ.card ≤ 2 * (ℱ.filter (fun A => x ∈ A)).card := by
+  rcases hex with ⟨Q, hQ_irr, hQ_half⟩
+  rcases exists_eq_maxAvoidingSet_of_supIrred hQ_irr with ⟨x, hx_sdiff, hx_eq⟩
+  rw [← hx_eq, card_unionClosedDualLattice] at hQ_half
+  rcases card_upperFilter_and_compl_maxAvoidingSet (ℱ := ℱ) x with ⟨hup, hcompl⟩
+  have hpart := card_upperFilter_add_card_complUpperFilter (maxAvoidingSet ℱ x)
+  rw [card_unionClosedDualLattice, hup, hcompl] at hpart
+  refine ⟨x, (Finset.mem_sdiff.mp hx_sdiff).1, ?_⟩
+  omega
+
+/-- **Converse Bridge from Lattice Half-Size Bound to Arbitrary Union-Closed Set Families**:
+For *any* finite union-closed set family `ℱ` (not required to contain `∅`), if the grounded dual
+lattice `UnionClosedDualLattice (insert ∅ ℱ)` (equipped with `isGroundedUnionClosed_insert_empty hℱ`)
+admits a join-irreducible `Q` with `2 * |↑Q| ≤ |insert ∅ ℱ|`, then `ℱ` admits a ground element
+`x ∈ ⋃ ℱ` appearing in at least half of the sets of `ℱ` (`|ℱ| ≤ 2 * |{A ∈ ℱ : x ∈ A}|`). -/
+theorem frankl_of_exists_supIrred_unionClosedDualLattice
+    [IsGroundedUnionClosed (insert (∅ : Finset α) ℱ)]
+    (hex : ∃ Q : UnionClosedDualLattice (insert (∅ : Finset α) ℱ),
+      SupIrred Q ∧
+        2 * (upperFilter Q).card ≤
+          Fintype.card (UnionClosedDualLattice (insert (∅ : Finset α) ℱ))) :
+    ∃ x ∈ ℱ.biUnion id, ℱ.card ≤ 2 * (ℱ.filter (fun A => x ∈ A)).card := by
+  rcases frankl_of_exists_supIrred_groundedUnionClosed hex with ⟨x, hx_ins, hhalf⟩
+  have hx_ground : x ∈ ℱ.biUnion id := by
+    simpa [Finset.biUnion_insert] using hx_ins
+  have hfilter_eq :
+      ((insert (∅ : Finset α) ℱ).filter (fun A => x ∈ A)) = ℱ.filter (fun A => x ∈ A) := by
+    ext A
+    simp only [Finset.mem_filter, Finset.mem_insert]
+    constructor
+    · rintro ⟨rfl | hA, hxA⟩
+      · exact (Finset.notMem_empty x hxA).elim
+      · exact ⟨hA, hxA⟩
+    · rintro ⟨hA, hxA⟩
+      exact ⟨Or.inr hA, hxA⟩
+  have hcard_le : ℱ.card ≤ (insert (∅ : Finset α) ℱ).card :=
+    Finset.card_le_card (Finset.subset_insert ∅ ℱ)
+  rw [hfilter_eq] at hhalf
+  exact ⟨x, hx_ground, le_trans hcard_le hhalf⟩
+
+end GroundedDualLattice
+
+end UnionClosedToLattice
+
 end TruthMines.UnionClosed

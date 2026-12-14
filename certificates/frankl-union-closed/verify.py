@@ -161,6 +161,14 @@ def verify_maximal_master_erase_bound(
     """
     join_irreds = [s for s in elems if s != 0 and rem_mask[s].bit_count() == 1]
     require(len(join_irreds) >= 1, f"{label}: empty J(L)")
+    singletons = [s for s in elems if s.bit_count() == 1]
+    require(len(singletons) >= 1, f"{label}: missing accessible singleton")
+    for sing in singletons:
+        freq_sing = sum(1 for x in elems if (x & sing) == sing)
+        require(
+            len(elems) <= 2 * freq_sing,
+            f"{label}: direct set-family singleton half-size bound failed at {sing}",
+        )
     ups = {q: [x for x in elems if (x & q) == q] for q in join_irreds}
     up_cnts = {q: len(ups[q]) for q in join_irreds}
     min_up = min(up_cnts.values())
@@ -177,7 +185,35 @@ def verify_maximal_master_erase_bound(
                 def_q += 1
             elif deg >= 2:
                 excess_q += deg - 1
-        non_bd_compl_q = sum(1 for y in elems if (q & ~y).bit_count() >= 2)
+        sdiff_one_q = 0
+        non_bd_compl_q = 0
+        non_bd_sdiff_sum_q = 0
+        for y in elems:
+            miss = (q & ~y).bit_count()
+            if miss == 1:
+                sdiff_one_q += 1
+            elif miss >= 2:
+                non_bd_compl_q += 1
+                non_bd_sdiff_sum_q += miss
+        sum_avoid_q = sum(
+            sum(1 for y in elems if not ((y >> e) & 1))
+            for e in range(n)
+            if (q >> e) & 1
+        )
+        require(
+            bd_q == sdiff_one_q,
+            f"{label}: single-missing-element boundary characterization failed at {q}",
+        )
+        require(
+            sum_avoid_q == bd_q + non_bd_sdiff_sum_q,
+            f"{label}: three-way missing-element first-moment identity failed at {q}",
+        )
+        require(
+            (len(elems) - len(up_q)) + non_bd_compl_q <= sum_avoid_q
+            and sum_avoid_q
+            <= (len(elems) - len(up_q)) + (q.bit_count() - 1) * non_bd_compl_q,
+            f"{label}: single-element avoidance sandwich failed at {q}",
+        )
         require(
             bd_q + def_q == len(up_q) + excess_q,
             f"{label}: weighted fiber surplus identity failed at {q}",
@@ -245,6 +281,15 @@ def verify_maximal_master_erase_bound(
                 def_cnt <= excess_cnt and bd_cnt >= u_j and 2 * u_j <= len(elems),
                 f"{label}: weighted surplus-excess argmin check failed at {j}",
             )
+            if len(bits_j) >= 2:
+                sum_avoid_j = sum(
+                    sum(1 for y in elems if not ((y >> e) & 1)) for e in bits_j
+                )
+                require(
+                    (len(bits_j) - 1) * def_cnt + (len(elems) - u_j)
+                    <= (len(bits_j) - 1) * excess_cnt + sum_avoid_j,
+                    f"{label}: first-moment avoidance bound failed on argmin {j}",
+                )
             matched_defs, total_defs = strict_descent_surplus_matching_size(j, up_j, rem_mask)
             require(
                 matched_defs == total_defs,
@@ -605,14 +650,38 @@ def verify_universal_max_nonatom_witnesses() -> tuple[int, int]:
     def_tl = sum(1 for x in up_tl if (rem15[x] & j_tl) == 0)
     bd_tl = sum((rem15[x] & j_tl).bit_count() for x in up_tl)
     non_bd_tl = sum(1 for y in el15 if (j_tl & ~y).bit_count() >= 2)
+    matched_tl, total_tl = strict_descent_surplus_matching_size(j_tl, up_tl, rem15)
+    defs_tl_list = [x for x in up_tl if (rem15[x] & j_tl) == 0]
+    surps_tl_list = [
+        (s, (rem15[s] & j_tl).bit_count() - 1)
+        for s in up_tl
+        if (rem15[s] & j_tl).bit_count() >= 2
+    ]
+    for sub_mask in range(1 << len(defs_tl_list)):
+        sub_defs = [
+            defs_tl_list[idx]
+            for idx in range(len(defs_tl_list))
+            if (sub_mask >> idx) & 1
+        ]
+        cap_below = sum(
+            exc
+            for s, exc in surps_tl_list
+            if any(s != x and (x & s) == s for x in sub_defs)
+        )
+        require(
+            len(sub_defs) <= cap_below + non_bd_tl,
+            f"TwinLock-15: Hall deficiency + nonBoundaryCompl inequality failed at mask {sub_mask}",
+        )
     require(
         j_tl in max_jis15
         and len(up_tl) == 7
         and bd_tl == 6
         and def_tl == 2
+        and matched_tl == 1
+        and total_tl == 2
         and non_bd_tl == 2
         and 2 * len(up_tl) <= len(el15),
-        f"TwinLock-15: unexpected J={j_tl} stats up={len(up_tl)} bd={bd_tl} def={def_tl}",
+        f"TwinLock-15: unexpected J={j_tl} stats up={len(up_tl)} bd={bd_tl} def={def_tl} matched={matched_tl}",
     )
     _, neg15, mdef15 = verify_maximal_master_erase_bound(6, el15, rem15, "TwinLock-15")
     require(neg15 == 1, f"TwinLock-15: expected 1 negative-surplus maximal J, got {neg15}")
@@ -790,6 +859,28 @@ def verify_universal_max_nonatom_witnesses() -> tuple[int, int]:
         n_lb, el2897, rem2897, "LockerBlowup-2897"
     )
     require(mdef2897 == 1, f"LockerBlowup-2897: expected 1 multi-deficit argmin, got {mdef2897}")
+    # Verify subset-by-subset Hall downward surplus-capacity inequality across all 2^7 subsets of deficit(J*):
+    defs_lb_list = [x for x in ups2897[j_lb] if (rem2897[x] & j_lb) == 0]
+    surps_lb_list = [
+        (s, (rem2897[s] & j_lb).bit_count() - 1)
+        for s in ups2897[j_lb]
+        if (rem2897[s] & j_lb).bit_count() >= 2
+    ]
+    for sub_mask in range(1 << len(defs_lb_list)):
+        sub_defs = [
+            defs_lb_list[idx]
+            for idx in range(len(defs_lb_list))
+            if (sub_mask >> idx) & 1
+        ]
+        cap_below = sum(
+            exc
+            for s, exc in surps_lb_list
+            if any(s != x and (x & s) == s for x in sub_defs)
+        )
+        require(
+            len(sub_defs) <= cap_below,
+            f"LockerBlowup-2897: Hall downward surplus-capacity failed at mask {sub_mask}",
+        )
     total_neg_bd += neg2897
     total_mdef_argmin += mdef2897
     verify_argmin_order_lowering_matching(n_lb, el2897, rem2897, "LockerBlowup-2897")
@@ -877,6 +968,38 @@ def verify_exhaustive_m4_census() -> tuple[int, int, int]:
 
         j_indices = [j for j in range(n_l) if len(preds[j]) == 1]
         require(len(j_indices) >= 1, "m=4 labeled census: empty J(L) on |L| >= 2")
+        # Converse UnionClosedDualLattice check on grounded union-closed complement uc_fam:
+        uc_fam = [full ^ x for x in elems]
+        uc_ground = 0
+        for c in uc_fam:
+            uc_ground |= c
+        max_avoid_uc = {
+            b: 0 for b in range(4) if (uc_ground >> b) & 1
+        }
+        for b in max_avoid_uc:
+            mv = 0
+            for c in uc_fam:
+                if not ((c >> b) & 1):
+                    mv |= c
+            max_avoid_uc[b] = mv
+        for j in j_indices:
+            q_uc = full ^ elems[j]
+            matched_ground = [
+                b
+                for b, mv in max_avoid_uc.items()
+                if not ((q_uc >> b) & 1) and mv == q_uc
+            ]
+            require(
+                len(matched_ground) >= 1,
+                f"m=4 labeled census: exists_eq_maxAvoidingSet_of_supIrred failed at {q_uc}",
+            )
+        require(
+            any(
+                len(uc_fam) <= 2 * sum(1 for c in uc_fam if (c >> b) & 1)
+                for b in max_avoid_uc
+            ),
+            "m=4 labeled census: grounded union-closed set-family Frankl check failed",
+        )
         j_stats: list[tuple[int, int, int]] = []
         best_surplus = -n_l
         for j in j_indices:

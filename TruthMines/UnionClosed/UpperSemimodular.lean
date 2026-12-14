@@ -1,3 +1,4 @@
+import Mathlib.Combinatorics.Hall.Finite
 import Mathlib.Data.Finset.Max
 import Mathlib.Order.Atoms
 import TruthMines.UnionClosed.BoundaryCover
@@ -1170,6 +1171,455 @@ theorem two_mul_card_upperFilter_le_of_strictDescent_partial_assignment
     rw [two_mul_card_upperFilter_le_iff_deficit_le_surplusExcess_add_nonBoundaryCompl]
     omega
   exact ⟨hhalf, (frankl_dualOrderIdealFamily_iff hj).mpr hhalf⟩
+
+/-- The set of surplus elements `s ∈ surplusUpperFilter j` strictly below at least one element
+of `S`. -/
+noncomputable def surplusBelowSet (j : L) (S : Finset L) : Finset L :=
+  (surplusUpperFilter j).filter (fun s => ∃ x ∈ S, s < x)
+
+/-- Formal capacity slots `(s, k)` (`k < |boundaryLowerCovers j s| - 1`) for surplus elements
+`s ∈ surplusUpperFilter j` strictly below `x`. -/
+noncomputable def surplusCapacitySlots (j x : L) : Finset (L × ℕ) :=
+  ((surplusUpperFilter j).filter (fun s => s < x)).biUnion
+    (fun s => (Finset.range ((boundaryLowerCovers j s).card - 1)).image (fun k => (s, k)))
+
+omit [OrderBot L] in
+lemma mem_surplusCapacitySlots_iff {j x : L} {p : L × ℕ} :
+    p ∈ surplusCapacitySlots j x ↔
+      p.1 ∈ surplusUpperFilter j ∧ p.1 < x ∧ p.2 < (boundaryLowerCovers j p.1).card - 1 := by
+  rcases p with ⟨s, k⟩
+  simp only [surplusCapacitySlots, Finset.mem_biUnion, Finset.mem_filter, Finset.mem_image,
+    Finset.mem_range, Prod.mk.injEq]
+  constructor
+  · rintro ⟨s', ⟨hs', hlt⟩, k', hk', rfl, rfl⟩
+    exact ⟨hs', hlt, hk'⟩
+  · rintro ⟨hs, hlt, hk⟩
+    exact ⟨s, ⟨hs, hlt⟩, k, hk, rfl, rfl⟩
+
+omit [OrderBot L] in
+lemma card_biUnion_surplusSlots_of_subset {j : L} {T : Finset L} :
+    (T.biUnion
+      (fun s => (Finset.range ((boundaryLowerCovers j s).card - 1)).image (fun k => (s, k)))).card =
+      ∑ s ∈ T, ((boundaryLowerCovers j s).card - 1) := by
+  rw [Finset.card_biUnion]
+  · refine Finset.sum_congr rfl ?_
+    intro s _
+    have hinj : Function.Injective (fun k : ℕ => (s, k)) := fun _ _ h => (Prod.mk.inj h).2
+    rw [Finset.card_image_of_injective _ hinj, Finset.card_range]
+  · intro s₁ _ s₂ _ hne
+    change Disjoint _ _
+    rw [Finset.disjoint_left]
+    intro p hp₁ hp₂
+    rcases Finset.mem_image.mp hp₁ with ⟨_, _, rfl⟩
+    rcases Finset.mem_image.mp hp₂ with ⟨_, _, heq⟩
+    exact hne (Prod.mk.inj heq).1.symm
+
+omit [OrderBot L] in
+lemma biUnion_surplusCapacitySlots_eq {j : L}
+    (s : Finset {x : L // x ∈ deficitUpperFilter j}) :
+    s.biUnion (fun x => surplusCapacitySlots j x.1) =
+      (surplusBelowSet j (s.image Subtype.val)).biUnion
+        (fun u => (Finset.range ((boundaryLowerCovers j u).card - 1)).image (fun k => (u, k))) := by
+  ext ⟨u, k⟩
+  simp only [Finset.mem_biUnion, mem_surplusCapacitySlots_iff, surplusBelowSet, Finset.mem_filter,
+    Finset.mem_image, Finset.mem_range, Prod.mk.injEq, Subtype.exists]
+  constructor
+  · rintro ⟨x, hx_def, hxs, hu_surp, hux, hk⟩
+    exact ⟨u, ⟨hu_surp, x, ⟨x, hx_def, hxs, rfl⟩, hux⟩, k, hk, rfl, rfl⟩
+  · rintro ⟨u', ⟨hu_surp, x, ⟨x', hx'_def, hx's, rfl⟩, hux⟩, k', hk', rfl, rfl⟩
+    exact ⟨x', hx'_def, hx's, hu_surp, hux, hk'⟩
+
+omit [OrderBot L] in
+/-- **Exact Hall Equivalence for Capacity-Bounded Strict-Descent Surplus Matching**:
+For any element `j` in a finite lattice `L`, there exists a strictly descending surplus witness
+map `σ : L → L` routing all deficits `deficitUpperFilter j` into `surplusUpperFilter j` within
+per-surplus excess capacity `|boundaryLowerCovers j s| - 1` if and only if every subset
+`S ⊆ deficitUpperFilter j` satisfies Hall's downward surplus-capacity inequality
+`|S| ≤ ∑_{s ∈ surplusBelowSet j S} (|boundaryLowerCovers j s| - 1)`. -/
+theorem exists_strictDescent_surplus_matching_iff_hall (j : L) :
+    (∃ σ : L → L,
+      (∀ x ∈ deficitUpperFilter j, σ x ∈ surplusUpperFilter j ∧ σ x < x) ∧
+      (∀ s ∈ surplusUpperFilter j,
+        ((deficitUpperFilter j).filter (fun x => σ x = s)).card ≤
+          (boundaryLowerCovers j s).card - 1)) ↔
+      (∀ S ⊆ deficitUpperFilter j,
+        S.card ≤ ∑ s ∈ surplusBelowSet j S, ((boundaryLowerCovers j s).card - 1)) := by
+  constructor
+  · rintro ⟨σ, hσ_surp, hσ_cap⟩ S hS
+    have hmaps : ∀ x ∈ S, σ x ∈ surplusBelowSet j S := by
+      intro x hxS
+      rcases hσ_surp x (hS hxS) with ⟨hsurp, hlt⟩
+      exact Finset.mem_filter.mpr ⟨hsurp, x, hxS, hlt⟩
+    rw [Finset.card_eq_sum_card_fiberwise hmaps]
+    apply Finset.sum_le_sum
+    intro s hs
+    have hs_surp : s ∈ surplusUpperFilter j := (Finset.mem_filter.mp hs).1
+    have hsub : S.filter (fun x => σ x = s) ⊆ (deficitUpperFilter j).filter (fun x => σ x = s) :=
+      Finset.filter_subset_filter _ hS
+    exact le_trans (Finset.card_le_card hsub) (hσ_cap s hs_surp)
+  · intro hhall
+    let t : {x : L // x ∈ deficitUpperFilter j} → Finset (L × ℕ) :=
+      fun x => surplusCapacitySlots j x.1
+    have ht : ∀ s : Finset {x : L // x ∈ deficitUpperFilter j}, s.card ≤ (s.biUnion t).card := by
+      intro s
+      have himg_sub : s.image Subtype.val ⊆ deficitUpperFilter j := by
+        intro x hx
+        rcases Finset.mem_image.mp hx with ⟨y, _, rfl⟩
+        exact y.2
+      have hcard_img : (s.image Subtype.val).card = s.card :=
+        Finset.card_image_of_injective s Subtype.coe_injective
+      rw [← hcard_img]
+      calc
+        (s.image Subtype.val).card ≤
+            ∑ u ∈ surplusBelowSet j (s.image Subtype.val),
+              ((boundaryLowerCovers j u).card - 1) := hhall _ himg_sub
+        _ = (s.biUnion t).card := by
+          rw [← card_biUnion_surplusSlots_of_subset, ← biUnion_surplusCapacitySlots_eq]
+    rcases (Finset.all_card_le_biUnion_card_iff_existsInjective' t).mp ht with ⟨f, hf_inj, hf_mem⟩
+    let σ : L → L := fun x =>
+      if hx : x ∈ deficitUpperFilter j then (f ⟨x, hx⟩).1 else j
+    refine ⟨σ, ?_, ?_⟩
+    · intro x hx
+      simp only [σ, hx, ↓reduceDIte]
+      have hfx := mem_surplusCapacitySlots_iff.mp (hf_mem ⟨x, hx⟩)
+      exact ⟨hfx.1, hfx.2.1⟩
+    · intro s _
+      let F_s := (deficitUpperFilter j).filter (fun x => σ x = s)
+      let g : L → ℕ := fun x =>
+        if hx : x ∈ deficitUpperFilter j then (f ⟨x, hx⟩).2 else 0
+      have hg_maps :
+          Set.MapsTo g (F_s : Set L)
+            (Finset.range ((boundaryLowerCovers j s).card - 1) : Set ℕ) := by
+        intro x hx
+        rw [Finset.mem_coe, Finset.mem_filter] at hx
+        rcases hx with ⟨hx_def, hσx⟩
+        rw [Finset.mem_coe, Finset.mem_range]
+        simp only [g, hx_def, ↓reduceDIte]
+        have hfx := mem_surplusCapacitySlots_iff.mp (hf_mem ⟨x, hx_def⟩)
+        have hfst : (f ⟨x, hx_def⟩).1 = s := by
+          simpa only [σ, hx_def, ↓reduceDIte] using hσx
+        rw [← hfst]
+        exact hfx.2.2
+      have hg_inj : Set.InjOn g (F_s : Set L) := by
+        intro x₁ hx₁ x₂ hx₂ heq
+        rw [Finset.mem_coe, Finset.mem_filter] at hx₁ hx₂
+        rcases hx₁ with ⟨hx₁_def, hσ₁⟩
+        rcases hx₂ with ⟨hx₂_def, hσ₂⟩
+        have hfst₁ : (f ⟨x₁, hx₁_def⟩).1 = s := by
+          simpa only [σ, hx₁_def, ↓reduceDIte] using hσ₁
+        have hfst₂ : (f ⟨x₂, hx₂_def⟩).1 = s := by
+          simpa only [σ, hx₂_def, ↓reduceDIte] using hσ₂
+        have hsnd : (f ⟨x₁, hx₁_def⟩).2 = (f ⟨x₂, hx₂_def⟩).2 := by
+          simpa only [g, hx₁_def, hx₂_def, ↓reduceDIte] using heq
+        have hfeq : f ⟨x₁, hx₁_def⟩ = f ⟨x₂, hx₂_def⟩ :=
+          Prod.ext (hfst₁.trans hfst₂.symm) hsnd
+        exact congrArg Subtype.val (hf_inj hfeq)
+      have hle := Finset.card_le_card_of_injOn g hg_maps hg_inj
+      rwa [Finset.card_range] at hle
+
+/-- **Hall Downward Surplus-Capacity Exact `1/2` Theorem**:
+Whenever Hall's downward surplus-capacity inequality holds across subsets `S ⊆ deficitUpperFilter j`
+for a join-irreducible `j ∈ J(L)` (automatically covering multi-candidate strict-descent routing
+such as `LockerBlowup-2897`), one has `|↑j| ≤ |∂(↑j)|`, `2 * |↑j| ≤ |L|`, and
+`|ℱ(L)| ≤ 2 * |{A ∈ ℱ(L) : j ∈ A}|`. -/
+theorem two_mul_card_upperFilter_le_of_hall_surplus_capacity
+    {j : L} (hj : SupIrred j)
+    (hhall : ∀ S ⊆ deficitUpperFilter j,
+      S.card ≤ ∑ s ∈ surplusBelowSet j S, ((boundaryLowerCovers j s).card - 1)) :
+    (upperFilter j).card ≤ (boundaryCovers j).card ∧
+      2 * (upperFilter j).card ≤ Fintype.card L ∧
+      (dualOrderIdealFamily L).card ≤
+        2 * ((dualOrderIdealFamily L).filter (fun A => j ∈ A)).card := by
+  have hfull := hhall (deficitUpperFilter j) (Finset.Subset.refl _)
+  have hsub : surplusBelowSet j (deficitUpperFilter j) ⊆ surplusUpperFilter j :=
+    Finset.filter_subset _ _
+  have hsum_le :
+      ∑ s ∈ surplusBelowSet j (deficitUpperFilter j), ((boundaryLowerCovers j s).card - 1) ≤
+        ∑ s ∈ surplusUpperFilter j, ((boundaryLowerCovers j s).card - 1) :=
+    Finset.sum_le_sum_of_subset_of_nonneg hsub (fun _ _ _ => Nat.zero_le _)
+  rcases two_mul_card_upperFilter_le_of_card_deficit_le_sum_surplusExcess (le_trans hfull hsum_le)
+    with ⟨hbd, hhalf⟩
+  exact ⟨hbd, hhalf, (frankl_dualOrderIdealFamily_iff hj).mpr hhalf⟩
+
+omit [OrderBot L] in
+/-- **Exact Hall Deficiency Equivalence with Non-Boundary Complement Slack**:
+A partial strict-descent surplus assignment on `D₀ ⊆ deficitUpperFilter j` within per-surplus
+capacity `|boundaryLowerCovers j s| - 1` absorbing the remaining deficits
+`deficitUpperFilter j \ D₀` into `nonBoundaryCompl j` exists if and only if every subset
+`S ⊆ deficitUpperFilter j` satisfies
+`|S| ≤ ∑_{s ∈ surplusBelowSet j S} (|boundaryLowerCovers j s| - 1) + |nonBoundaryCompl j|`. -/
+theorem exists_strictDescent_partial_assignment_iff_hall_nonBoundaryCompl (j : L) :
+    (∃ (D₀ : Finset L) (σ : L → L),
+      D₀ ⊆ deficitUpperFilter j ∧
+      (∀ x ∈ D₀, σ x ∈ surplusUpperFilter j ∧ σ x < x) ∧
+      (∀ s ∈ surplusUpperFilter j,
+        (D₀.filter (fun x => σ x = s)).card ≤ (boundaryLowerCovers j s).card - 1) ∧
+      (deficitUpperFilter j \ D₀).card ≤ (nonBoundaryCompl j).card) ↔
+      (∀ S ⊆ deficitUpperFilter j,
+        S.card ≤
+          (∑ s ∈ surplusBelowSet j S, ((boundaryLowerCovers j s).card - 1)) +
+            (nonBoundaryCompl j).card) := by
+  constructor
+  · rintro ⟨D₀, σ, _, hσ_surp, hσ_cap, hrem⟩ S hS
+    have hpart := Finset.card_filter_add_card_filter_not (s := S) (p := fun x => x ∈ D₀)
+    rw [← hpart]
+    apply Nat.add_le_add
+    · have hmaps : ∀ x ∈ S.filter (fun x => x ∈ D₀), σ x ∈ surplusBelowSet j S := by
+        intro x hx
+        rcases Finset.mem_filter.mp hx with ⟨hxS, hxD₀⟩
+        rcases hσ_surp x hxD₀ with ⟨hsurp, hlt⟩
+        exact Finset.mem_filter.mpr ⟨hsurp, x, hxS, hlt⟩
+      rw [Finset.card_eq_sum_card_fiberwise hmaps]
+      apply Finset.sum_le_sum
+      intro s hs
+      have hs_surp : s ∈ surplusUpperFilter j := (Finset.mem_filter.mp hs).1
+      have hsub :
+          (S.filter (fun x => x ∈ D₀)).filter (fun x => σ x = s) ⊆
+            D₀.filter (fun x => σ x = s) := by
+        intro x hx
+        rcases Finset.mem_filter.mp hx with ⟨hx1, hσx⟩
+        exact Finset.mem_filter.mpr ⟨(Finset.mem_filter.mp hx1).2, hσx⟩
+      exact le_trans (Finset.card_le_card hsub) (hσ_cap s hs_surp)
+    · have hsub_rem : S.filter (fun x => x ∉ D₀) ⊆ deficitUpperFilter j \ D₀ := by
+        intro x hx
+        rcases Finset.mem_filter.mp hx with ⟨hxS, hxnot⟩
+        exact Finset.mem_sdiff.mpr ⟨hS hxS, hxnot⟩
+      exact le_trans (Finset.card_le_card hsub_rem) hrem
+  · intro hhall
+    let t : {x : L // x ∈ deficitUpperFilter j} → Finset ((L × ℕ) ⊕ L) := fun x =>
+      (surplusCapacitySlots j x.1).image Sum.inl ∪ (nonBoundaryCompl j).image Sum.inr
+    have ht : ∀ s : Finset {x : L // x ∈ deficitUpperFilter j}, s.card ≤ (s.biUnion t).card := by
+      intro s
+      by_cases hs_ne : s.Nonempty
+      · rcases hs_ne with ⟨x₀, hx₀⟩
+        have hbiU :
+            s.biUnion t =
+              (s.biUnion (fun x => surplusCapacitySlots j x.1)).image Sum.inl ∪
+                (nonBoundaryCompl j).image Sum.inr := by
+          ext z
+          simp only [t, Finset.mem_biUnion, Finset.mem_union, Finset.mem_image]
+          constructor
+          · rintro ⟨x, hxs, ⟨p, hp, rfl⟩ | ⟨y, hy, rfl⟩⟩
+            · exact Or.inl ⟨p, ⟨x, hxs, hp⟩, rfl⟩
+            · exact Or.inr ⟨y, hy, rfl⟩
+          · rintro (⟨p, ⟨x, hxs, hp⟩, rfl⟩ | ⟨y, hy, rfl⟩)
+            · exact ⟨x, hxs, Or.inl ⟨p, hp, rfl⟩⟩
+            · exact ⟨x₀, hx₀, Or.inr ⟨y, hy, rfl⟩⟩
+        have hdisj :
+            Disjoint
+              ((s.biUnion (fun x => surplusCapacitySlots j x.1)).image Sum.inl)
+              ((nonBoundaryCompl j).image Sum.inr) := by
+          rw [Finset.disjoint_left]
+          intro z hz₁ hz₂
+          rcases Finset.mem_image.mp hz₁ with ⟨_, _, rfl⟩
+          rcases Finset.mem_image.mp hz₂ with ⟨_, _, heq⟩
+          cases heq
+        have hcard_biU :
+            (s.biUnion t).card =
+              (∑ u ∈ surplusBelowSet j (s.image Subtype.val),
+                ((boundaryLowerCovers j u).card - 1)) +
+                (nonBoundaryCompl j).card := by
+          rw [hbiU, Finset.card_union_of_disjoint hdisj,
+            Finset.card_image_of_injective _ Sum.inl_injective,
+            Finset.card_image_of_injective _ Sum.inr_injective,
+            biUnion_surplusCapacitySlots_eq, card_biUnion_surplusSlots_of_subset]
+        have himg_sub : s.image Subtype.val ⊆ deficitUpperFilter j := by
+          intro x hx
+          rcases Finset.mem_image.mp hx with ⟨y, _, rfl⟩
+          exact y.2
+        have hcard_img : (s.image Subtype.val).card = s.card :=
+          Finset.card_image_of_injective s Subtype.coe_injective
+        rw [hcard_biU, ← hcard_img]
+        exact hhall _ himg_sub
+      · rw [Finset.not_nonempty_iff_eq_empty] at hs_ne
+        subst hs_ne
+        simp
+    rcases (Finset.all_card_le_biUnion_card_iff_existsInjective' t).mp ht with ⟨f, hf_inj, hf_mem⟩
+    let isL : L → Prop := fun x =>
+      ∃ hx : x ∈ deficitUpperFilter j, ∃ p : L × ℕ, f ⟨x, hx⟩ = Sum.inl p
+    let D₀ : Finset L := (deficitUpperFilter j).filter isL
+    let σ : L → L := fun x =>
+      if hx : x ∈ deficitUpperFilter j then
+        match f ⟨x, hx⟩ with
+        | Sum.inl p => p.1
+        | Sum.inr _ => j
+      else j
+    have hf_inl_mem :
+        ∀ (x : L) (hx : x ∈ deficitUpperFilter j) (p : L × ℕ),
+          f ⟨x, hx⟩ = Sum.inl p → p ∈ surplusCapacitySlots j x := by
+      intro x hx p hfp
+      have hm := hf_mem ⟨x, hx⟩
+      rw [hfp] at hm
+      rcases Finset.mem_union.mp hm with hl | hr
+      · rcases Finset.mem_image.mp hl with ⟨p', hp', heq⟩
+        exact (Sum.inl.inj heq) ▸ hp'
+      · rcases Finset.mem_image.mp hr with ⟨_, _, heq⟩
+        cases heq
+    have hf_inr_mem :
+        ∀ (x : L) (hx : x ∈ deficitUpperFilter j) (y : L),
+          f ⟨x, hx⟩ = Sum.inr y → y ∈ nonBoundaryCompl j := by
+      intro x hx y hfy
+      have hm := hf_mem ⟨x, hx⟩
+      rw [hfy] at hm
+      rcases Finset.mem_union.mp hm with hl | hr
+      · rcases Finset.mem_image.mp hl with ⟨_, _, heq⟩
+        cases heq
+      · rcases Finset.mem_image.mp hr with ⟨y', hy', heq⟩
+        exact (Sum.inr.inj heq) ▸ hy'
+    refine ⟨D₀, σ, Finset.filter_subset _ _, ?_, ?_, ?_⟩
+    · intro x hxD₀
+      rcases Finset.mem_filter.mp hxD₀ with ⟨hx_def, _, p, hfp⟩
+      have hp := mem_surplusCapacitySlots_iff.mp (hf_inl_mem x hx_def p hfp)
+      simp only [σ, hx_def, ↓reduceDIte, hfp]
+      exact ⟨hp.1, hp.2.1⟩
+    · intro s _
+      let F_s := D₀.filter (fun x => σ x = s)
+      let g : L → ℕ := fun x =>
+        if hx : x ∈ deficitUpperFilter j then
+          match f ⟨x, hx⟩ with
+          | Sum.inl p => p.2
+          | Sum.inr _ => 0
+        else 0
+      have hg_maps :
+          Set.MapsTo g (F_s : Set L)
+            (Finset.range ((boundaryLowerCovers j s).card - 1) : Set ℕ) := by
+        intro x hx
+        rw [Finset.mem_coe, Finset.mem_filter] at hx
+        rcases hx with ⟨hxD₀, hσx⟩
+        rcases Finset.mem_filter.mp hxD₀ with ⟨hx_def, _, p, hfp⟩
+        have hp := mem_surplusCapacitySlots_iff.mp (hf_inl_mem x hx_def p hfp)
+        have hps : p.1 = s := by
+          simpa only [σ, hx_def, ↓reduceDIte, hfp] using hσx
+        rw [Finset.mem_coe, Finset.mem_range]
+        simp only [g, hx_def, ↓reduceDIte, hfp, ← hps]
+        exact hp.2.2
+      have hg_inj : Set.InjOn g (F_s : Set L) := by
+        intro x₁ hx₁ x₂ hx₂ heq
+        rw [Finset.mem_coe, Finset.mem_filter] at hx₁ hx₂
+        rcases hx₁ with ⟨hx₁D₀, hσ₁⟩
+        rcases hx₂ with ⟨hx₂D₀, hσ₂⟩
+        rcases Finset.mem_filter.mp hx₁D₀ with ⟨hx₁_def, _, p₁, hfp₁⟩
+        rcases Finset.mem_filter.mp hx₂D₀ with ⟨hx₂_def, _, p₂, hfp₂⟩
+        have hp₁s : p₁.1 = s := by
+          simpa only [σ, hx₁_def, ↓reduceDIte, hfp₁] using hσ₁
+        have hp₂s : p₂.1 = s := by
+          simpa only [σ, hx₂_def, ↓reduceDIte, hfp₂] using hσ₂
+        have hsnd : p₁.2 = p₂.2 := by
+          simpa only [g, hx₁_def, hx₂_def, ↓reduceDIte, hfp₁, hfp₂] using heq
+        have hpeq : p₁ = p₂ := Prod.ext (hp₁s.trans hp₂s.symm) hsnd
+        have hfeq : f ⟨x₁, hx₁_def⟩ = f ⟨x₂, hx₂_def⟩ := by
+          rw [hfp₁, hfp₂, hpeq]
+        exact congrArg Subtype.val (hf_inj hfeq)
+      have hle := Finset.card_le_card_of_injOn g hg_maps hg_inj
+      rwa [Finset.card_range] at hle
+    · let r : L → L := fun x =>
+        if hx : x ∈ deficitUpperFilter j then
+          match f ⟨x, hx⟩ with
+          | Sum.inl _ => j
+          | Sum.inr y => y
+        else j
+      have hr_right :
+          ∀ x ∈ deficitUpperFilter j \ D₀,
+            ∃ (hx : x ∈ deficitUpperFilter j) (y : L), f ⟨x, hx⟩ = Sum.inr y := by
+        intro x hx
+        rcases Finset.mem_sdiff.mp hx with ⟨hx_def, hx_not_D₀⟩
+        refine ⟨hx_def, ?_⟩
+        cases hfx : f ⟨x, hx_def⟩ with
+        | inl p =>
+          exfalso
+          apply hx_not_D₀
+          exact Finset.mem_filter.mpr ⟨hx_def, hx_def, p, hfx⟩
+        | inr y =>
+          exact ⟨y, rfl⟩
+      let R_rem : Finset L := deficitUpperFilter j \ D₀
+      have hr_maps :
+          Set.MapsTo r (R_rem : Set L) (nonBoundaryCompl j : Set L) := by
+        intro x hx
+        rw [Finset.mem_coe] at hx ⊢
+        rcases hr_right x hx with ⟨hx_def, y, hfy⟩
+        simp only [r, hx_def, ↓reduceDIte, hfy]
+        exact hf_inr_mem x hx_def y hfy
+      have hr_inj : Set.InjOn r (R_rem : Set L) := by
+        intro x₁ hx₁ x₂ hx₂ heq
+        rw [Finset.mem_coe] at hx₁ hx₂
+        rcases hr_right x₁ hx₁ with ⟨hx₁_def, y₁, hfy₁⟩
+        rcases hr_right x₂ hx₂ with ⟨hx₂_def, y₂, hfy₂⟩
+        have hyeq : y₁ = y₂ := by
+          simpa only [r, hx₁_def, hx₂_def, ↓reduceDIte, hfy₁, hfy₂] using heq
+        have hfeq : f ⟨x₁, hx₁_def⟩ = f ⟨x₂, hx₂_def⟩ := by
+          rw [hfy₁, hfy₂, hyeq]
+        exact congrArg Subtype.val (hf_inj hfeq)
+      exact Finset.card_le_card_of_injOn r hr_maps hr_inj
+
+/-- **Hall Downward Surplus + Complement-Slack Exact `1/2` Theorem**:
+Whenever every subset `S ⊆ deficitUpperFilter j` of a join-irreducible `j ∈ J(L)` satisfies
+`|S| ≤ ∑_{s ∈ surplusBelowSet j S} (|boundaryLowerCovers j s| - 1) + |nonBoundaryCompl j|`,
+Hall's deficiency theorem yields a capacity-bounded partial strict-descent assignment absorbing all
+remaining deficits into `nonBoundaryCompl j`, proving `2 * |↑j| ≤ |L|` and
+`|ℱ(L)| ≤ 2 * |{A ∈ ℱ(L) : j ∈ A}|`. -/
+theorem two_mul_card_upperFilter_le_of_hall_surplus_add_nonBoundaryCompl
+    {j : L} (hj : SupIrred j)
+    (hhall : ∀ S ⊆ deficitUpperFilter j,
+      S.card ≤
+        (∑ s ∈ surplusBelowSet j S, ((boundaryLowerCovers j s).card - 1)) +
+          (nonBoundaryCompl j).card) :
+    2 * (upperFilter j).card ≤ Fintype.card L ∧
+      (dualOrderIdealFamily L).card ≤
+        2 * ((dualOrderIdealFamily L).filter (fun A => j ∈ A)).card := by
+  rcases (exists_strictDescent_partial_assignment_iff_hall_nonBoundaryCompl j).mpr hhall with
+    ⟨D₀, σ, hD₀, hσ_surp, hσ_cap, hrem⟩
+  exact two_mul_card_upperFilter_le_of_strictDescent_partial_assignment
+    hj D₀ hD₀ σ hσ_surp hσ_cap hrem
+
+/-- **Universal Nonempty-Subset Downward Surplus Capacity Lower Bound**:
+In any finite upper semimodular lattice `L`, for every maximal join-irreducible `j ∈ max(J(L))`
+and every nonempty subset `S ⊆ deficitUpperFilter j`, upper semimodularity guarantees at least one
+strictly smaller surplus witness `s ∈ surplusBelowSet j S` (`s < x` for some `x ∈ S`), providing
+at least `+1` downward surplus excess capacity (`1 ≤ ∑_{s ∈ surplusBelowSet j S} (deg(s) - 1)`). -/
+theorem one_le_sum_surplusBelowSet_of_nonempty
+    (husm : IsUpperSemimodular L) {j : L} (hj : SupIrred j)
+    (hj_max : ∀ q : L, SupIrred q → j ≤ q → q = j)
+    {S : Finset L} (hS : S ⊆ deficitUpperFilter j) (hne : S.Nonempty) :
+    1 ≤ ∑ s ∈ surplusBelowSet j S, ((boundaryLowerCovers j s).card - 1) := by
+  rcases hne with ⟨x, hxS⟩
+  rcases exists_mem_surplusUpperFilter_lt_of_mem_deficitUpperFilter husm hj hj_max (hS hxS) with
+    ⟨s, hs_surp, hsx⟩
+  have hs_below : s ∈ surplusBelowSet j S := Finset.mem_filter.mpr ⟨hs_surp, x, hxS, hsx⟩
+  have hdeg : 2 ≤ (boundaryLowerCovers j s).card := (Finset.mem_filter.mp hs_surp).2
+  have hsingle :
+      (boundaryLowerCovers j s).card - 1 ≤
+        ∑ s' ∈ surplusBelowSet j S, ((boundaryLowerCovers j s').card - 1) :=
+    Finset.single_le_sum (f := fun s' => (boundaryLowerCovers j s').card - 1)
+      (fun _ _ => Nat.zero_le _) hs_below
+  omega
+
+/-- **Large-Subset Hall Reduction Theorem on Upper Semimodular Lattices**:
+For any `j ∈ max(J(L))` in a finite upper semimodular lattice `L`, every subset
+`S ⊆ deficitUpperFilter j` of size `|S| ≤ 1 + |nonBoundaryCompl j|` satisfies Hall's downward
+surplus + complement-slack inequality *unconditionally* by `one_le_sum_surplusBelowSet_of_nonempty`;
+consequently, checking Hall's inequality solely on large subsets `|S| ≥ 2 + |nonBoundaryCompl j|`
+suffices to construct a capacity-bounded strict-descent partial assignment and prove
+`2 * |↑j| ≤ |L|`. -/
+theorem two_mul_card_upperFilter_le_of_large_subset_hall_surplus_add_nonBoundaryCompl
+    (husm : IsUpperSemimodular L) {j : L} (hj : SupIrred j)
+    (hj_max : ∀ q : L, SupIrred q → j ≤ q → q = j)
+    (hlarge : ∀ S ⊆ deficitUpperFilter j,
+      2 + (nonBoundaryCompl j).card ≤ S.card →
+        S.card ≤
+          (∑ s ∈ surplusBelowSet j S, ((boundaryLowerCovers j s).card - 1)) +
+            (nonBoundaryCompl j).card) :
+    2 * (upperFilter j).card ≤ Fintype.card L ∧
+      (dualOrderIdealFamily L).card ≤
+        2 * ((dualOrderIdealFamily L).filter (fun A => j ∈ A)).card := by
+  apply two_mul_card_upperFilter_le_of_hall_surplus_add_nonBoundaryCompl hj
+  intro S hS
+  by_cases h0 : S.card = 0
+  · omega
+  · by_cases hge : 2 + (nonBoundaryCompl j).card ≤ S.card
+    · exact hlarge S hS hge
+    · have hne : S.Nonempty := Finset.card_pos.mp (by omega)
+      have h1 := one_le_sum_surplusBelowSet_of_nonempty husm hj hj_max hS hne
+      omega
 
 end SurplusBeforeDeficit
 
