@@ -16,12 +16,13 @@ import TruthMines.SmoothPoincare4D.ParameterIntegralityAndDiskIntegration
 import TruthMines.SmoothPoincare4D.SatelliteOrbitsAndRayReduction
 import TruthMines.SmoothPoincare4D.AnnularChargeAndPlanarCobordisms
 import TruthMines.SmoothPoincare4D.DeformedKhovanovCubeAndReidemeister
+import TruthMines.SmoothPoincare4D.Reidemeister3AndPantsCurrents
 
 /-!
 # Settled Theorems and Open Frontier Questions for the 4D Smooth Poincaré Conjecture Campaign
 
 Records the machine-checked algebraic, combinatorial, and conditional-invariant theorems of
-`TruthMines.SmoothPoincare4D` (Pillars I–XI) together with the flagship open frontier question
+`TruthMines.SmoothPoincare4D` (Pillars I–XII) together with the flagship open frontier question
 (`SmoothPoincareConjecture4DQuestion`) bound directly to Mathlib's
 `ContinuousMap.HomotopyEquiv.NonemptyDiffeomorphSphere M 4`.
 
@@ -105,6 +106,23 @@ Scope separation between Lean-verified statements and remaining geometric bridge
   deformed `(h, t)` Bar-Natan planar Frobenius / Reidemeister-I curl calculus together with the
   concrete bivariate Bar-`45` first-jet horizontal-kernel instantiation
   `concreteBar45LasagnaSystem` of `SkeinLasagnaSystem` (`AnnularChargeAndPlanarCobordisms.lean`).
+* `DeformedKhovanovCubeReidemeisterAndCableGluingAudit` (settled, Pillar XI): all four 2D
+  deformed `(h, t)` Frobenius cube-face movie moves, arbitrary `n`-crossing Koszul-signed
+  hypercube `d² = 0` (`cubeDifferential_sq_zero`), explicit division-free right/left Reidemeister I
+  and 2-crossing Reidemeister II chain-homotopy equivalences, glued two-curl Künneth cocycle
+  isomorphism, and reducible-fiber cable profile horizontality
+  (`DeformedKhovanovCubeAndReidemeister.lean`).
+* `Reidemeister3PantsCurrentsAndChargeCableGramAudit` (settled, Pillar XII): explicit division-free
+  3-crossing deformed `(h, t)` Reidemeister III chain-homotopy equivalence (`σ₁ σ₂ σ₁ ≃_h σ₂ σ₁ σ₂`,
+  inducing `H⁰..H³` `R`-linear isomorphisms over every commutative ring `R`), pair-of-pants
+  exceptional `(p, n) = (1, 2)` `𝔰𝔩₂[u]` current-algebra primitive & graded cokernel
+  leading-derivative injectivity (`X-positive.tex` §10.5 Lemmas `lem:positive-current` &
+  `lem:positive-pants`), genuine relation-quotient conserved charge torsion exponent `2`
+  (`2 • γ = 0` on `ConservedChargeTorsionSubgroup ≤ B_Σ ⊕ B_{YM}`, ruling out `ℤ/4`, with
+  `((Fin 3 → ZMod 2) × (ZMod 2 × ZMod 2)) ≃+ ConservedChargeTorsionSubgroup`), un-decomposed
+  two-recipient glued cable connection `∇`-intertwining onto `Bar45HorizontalKernel k 2`, and
+  concrete `9 × 9` `SL₂(ℤ)` non-vanishing adjoint Gram exclusion of unipotent compression belts
+  (`Reidemeister3AndPantsCurrents.lean`).
 * `SmoothPoincareConjecture4DQuestion` (open): the 4-dimensional smooth Poincaré conjecture
   `∀ (M : Type) [TopologicalSpace M] [T2Space M], NonemptyDiffeomorphSphere M 4`.
 -/
@@ -447,12 +465,13 @@ def SatelliteBraidAxisOrbitsDoubleTwistAndRayReductionAudit : Prop :=
     [Algebra F₀ K₁] [Algebra F₀ K] [Algebra K₁ K] [IsScalarTower F₀ K₁ K]
     [Algebra F₀ E] [Algebra F₀ L] [Algebra E L] [Algebra K L]
     [IsScalarTower F₀ E L] [IsScalarTower F₀ K L]
+    [Module.Finite F₀ L]
     (ℓ p i r : ℕ),
     Nat.Prime ℓ → ℓ ≠ 2 → Odd p → ℓ ^ i ∣ (p - 1) →
     Module.finrank F₀ E = (p - 1) / 2 →
     ¬ (ℓ ∣ Module.finrank F₀ K₁) →
     Module.finrank K₁ K ∣ 2 ^ r →
-    ℓ ^ i ∣ Module.finrank K L) ∧
+    0 < Module.finrank K L ∧ ℓ ^ i ∣ Module.finrank K L ∧ ℓ ^ i ≤ Module.finrank K L) ∧
   (∀ (ι F V G : Type) [Field F], (2 : F) ≠ 0 →
     ∀ [AddCommGroup V] [Module F V]
       (act : G → (V →ₗ[F] V)) (χ : ι → G → Bool),
@@ -476,8 +495,10 @@ theorem satelliteBraidAxisOrbitsDoubleTwistAndRayReductionAudit_proved :
    fun _ _ u v _ hud hvd hut hvt =>
      let h := sl2_doubleTwist_word_trace_and_commutator u v hud hvd hut hvt
      ⟨h.2.2.1, h.2.2.2.2⟩,
-   fun F₀ K₁ K E L _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ hℓ h2 hp hv hdeg hnot hq =>
-     (field_tower_compositum_galois_orbit_dvd F₀ K₁ K E L hℓ h2 hp hv hdeg hnot hq).1,
+   fun F₀ K₁ K E L _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ hℓ h2 hp hv hdeg hnot hq =>
+     let hf := finite_field_tower_compositum_galois_orbit_dvd_and_le F₀ K₁ K E L
+       hℓ h2 hp hv hdeg hnot hq
+     ⟨hf.1, hf.2.1, hf.2.2.1⟩,
    fun _ _ _ _ _ h2 _ _ act χ hχ v hv heig =>
      distinct_sign_characters_linearIndependent h2 act χ hχ v hv heig,
    fun Z Q _ _ rMul red hex _ hQb hZu =>
@@ -601,6 +622,80 @@ theorem deformedKhovanovCubeReidemeisterAndCableGluingAudit_proved :
    fun _ _ x X half h2 =>
      let hc := cable_profile_involution_and_horizontal x X
      ⟨hc.1, hc.2.2 half h2⟩⟩
+
+/-- **Three-Crossing Deformed `(h, t)` Reidemeister III Chain-Homotopy Equivalence, Pair-of-Pants
+`𝔰𝔩₂[u]` Current-Algebra Leading-Derivative Injectivity, Quotient Conserved Charge Torsion
+`Γ_tors ≅ (ℤ/2)⁵` (`2 • γ = 0`), Two-Recipient Glued Cable Differential Intertwining, and
+Concrete `9 × 9` `SL₂(ℤ)` Adjoint Gram Non-Vanishing Unipotent-Belt Exclusion**
+(`Reidemeister3AndPantsCurrents.lean`, `X-planar.tex` §5.2, `X-positive.tex` §§10.3–10.5,
+`X-charge.tex` §6.3, `X-vertical.tex` §8). -/
+@[open_question, search_keys "Reidemeister III chain homotopy"
+  "pair of pants current algebra" "conserved charge quotient torsion"
+  "two recipient cable differential" "SL2 adjoint Gram determinant"]
+def Reidemeister3PantsCurrentsAndChargeCableGramAudit : Prop :=
+  (∀ (R : Type) [CommRing R] (h t : R),
+    Nonempty (ChainHomotopyEquiv4
+      (reidemeister3LeftComplex4 R h t) (reidemeister3RightComplex4 R h t)) ∧
+    Nonempty (((reidemeister3LeftComplex4 R h t).H0 ≃ₗ[R] (reidemeister3RightComplex4 R h t).H0) ×
+      ((reidemeister3LeftComplex4 R h t).H1 ≃ₗ[R] (reidemeister3RightComplex4 R h t).H1) ×
+      ((reidemeister3LeftComplex4 R h t).H2 ≃ₗ[R] (reidemeister3RightComplex4 R h t).H2) ×
+      ((reidemeister3LeftComplex4 R h t).H3 ≃ₗ[R] (reidemeister3RightComplex4 R h t).H3))) ∧
+  (∀ (M : Type) [AddCommGroup M],
+    (∀ x : M, (2 : ℤ) • x = 0 → x = 0) →
+    ∀ (Y : ℕ → Sl2Gen → (M →+ M)),
+      (∀ l : ℕ, 1 ≤ l → ∀ v : M,
+        Y 1 .H (Y l .E v) - Y l .E (Y 1 .H v) = (2 : ℤ) • Y (l + 1) .E v) →
+      (∀ l : ℕ, 1 ≤ l → ∀ v : M,
+        Y 1 .H (Y l .F v) - Y l .F (Y 1 .H v) = -((2 : ℤ) • Y (l + 1) .F v)) →
+      (∀ l : ℕ, 1 ≤ l → ∀ v : M,
+        Y 1 .E (Y l .F v) - Y l .F (Y 1 .E v) = Y (l + 1) .H v) →
+      (∀ v : M, (∀ l : ℕ, ∀ g : Sl2Gen, Y l g v = 0) → v = 0) →
+      ∀ (MG0 : AddSubgroup M), (∀ w ∈ MG0, ∀ g : Sl2Gen, Y 0 g w = 0) →
+        Function.Injective (fun (w : MG0) (g : Sl2Gen) => Y 1 g w.1)) ∧
+  (∀ (I1 I2 C1 C2 : Type)
+    [AddCommGroup I1] [AddCommGroup I2] [AddCommGroup C1] [AddCommGroup C2]
+    (dI : I1 →+ I2) (dC : C1 →+ C2) (K1 : I1 →+ C1) (K2 : I2 →+ C2)
+    (hcomm : dC.comp K1 = K2.comp dI),
+    Function.Injective dC →
+    (∀ w : I2, K2 w ∈ dC.range → w ∈ dI.range) →
+    Function.Injective (leadingDerivGradedCokernel dI dC K1 K2 hcomm)) ∧
+  ((∀ γ : ConservedChargeGroup, γ ∈ ConservedChargeTorsionSubgroup → (2 : ℕ) • γ = 0) ∧
+    Nonempty (((Fin 3 → ZMod 2) × (ZMod 2 × ZMod 2)) ≃+ ConservedChargeTorsionSubgroup)) ∧
+  (∀ (k A ι : Type) [CommRing k] [CommRing A] [Algebra k A]
+    (half : A) (h2 : (2 : A) * half = 1) (s₁ s₂ : Aˣ)
+    (dA : A →ₗ[k] (ι → A)),
+    (∀ (i : ι) (x y : A), dA (x * y) i = dA x i * y + x * dA y i) →
+    Nonempty (TwoRecipientCable A (s₁.1 ^ 2) (s₂.1 ^ 2) ≃+* ((Fin 2 → Bool) → A)) ∧
+      (∀ (w : TwoRecipientCable A (s₁.1 ^ 2) (s₂.1 ^ 2)) (i : ι) (ε : Fin 2 → Bool),
+        twoRecipientSignComparisonLinearEquiv (k := k) h2 s₁ s₂
+            (twoRecipientCableDifferential s₁ s₂ dA w i) ε =
+          (profileCoordMap dA 2 (twoRecipientSignComparisonLinearEquiv (k := k) h2 s₁ s₂ w) ε) i)) ∧
+  ((∀ a : Fin 9, (concreteNineSL2Words a).det = 1) ∧
+    concreteNineSL2GramInt.det ≠ 0 ∧
+    (∀ (K : Type) [CommRing K] [IsDomain K], (2 : K) ≠ 0 → (3 : K) ≠ 0 →
+      let GK : Fin 9 → Matrix (Fin 2) (Fin 2) K :=
+        fun a => (concreteNineSL2Words a).map (Int.castRingHom K)
+      ¬ (∀ a : Fin 9,
+          ((GK a * unipotentBeltMatrix K).trace) ^ 2 = ((GK a).trace) ^ 2 ∧
+            ((GK a * mat2Adj (unipotentBeltMatrix K)).trace) ^ 2 = ((GK a).trace) ^ 2)))
+
+theorem reidemeister3PantsCurrentsAndChargeCableGramAudit_proved :
+    Reidemeister3PantsCurrentsAndChargeCableGramAudit :=
+  ⟨fun _ _ h t =>
+     ⟨⟨reidemeister3_chainHomotopyEquiv h t⟩,
+      ⟨reidemeister3_cohomologyLinearEquivs h t⟩⟩,
+   fun _ _ h2 Y hE hF hH hMP =>
+     (order_one_current_map_injective_on_invariants h2 Y hE hF hH hMP).2,
+   fun _ _ _ _ _ _ _ _ dI dC K1 K2 hcomm hdC hdiv =>
+     graded_cokernel_leading_derivative_injective dI dC K1 K2 hcomm hdC hdiv,
+   ⟨conservedChargeTorsion_two_nsmul_eq_zero, ⟨conservedChargeTorsionEquiv⟩⟩,
+   fun _ _ _ _ _ _ _ h2 s₁ s₂ dA hLeib =>
+     ⟨⟨twoRecipientSignComparisonRingEquiv h2 s₁ s₂⟩,
+      twoRecipientSignComparison_intertwines_differential h2 s₁ s₂ dA hLeib⟩,
+   ⟨concreteNineSL2Words_gram_det_ne_zero_and_excludes_belt.{0}.1,
+    concreteNineSL2Words_gram_det_ne_zero_and_excludes_belt.{0}.2.1,
+    fun _ _ _ h2 h3 =>
+      (concreteNineSL2Words_gram_det_ne_zero_and_excludes_belt.2.2 h2 h3).2.2⟩⟩
 
 /-- **The 4-Dimensional Smooth Poincaré Conjecture (SPC4)**:
 every Hausdorff topological 4-manifold `M` equipped with a `C^∞` smooth structure that is homotopy

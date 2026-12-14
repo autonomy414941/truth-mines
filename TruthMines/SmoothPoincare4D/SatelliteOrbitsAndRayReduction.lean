@@ -10,6 +10,7 @@ import Mathlib.Data.Nat.ChineseRemainder
 import Mathlib.Data.Nat.ModEq
 import Mathlib.Data.Nat.Prime.Basic
 import Mathlib.LinearAlgebra.Dimension.DivisionRing
+import Mathlib.LinearAlgebra.Dimension.Finrank
 import Mathlib.LinearAlgebra.Dimension.Free
 import Mathlib.LinearAlgebra.LinearIndependent.Defs
 import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
@@ -745,8 +746,12 @@ theorem crt_prime_selection_existence {ℓ a : ℕ} (hℓ : Nat.Prime ℓ) (hnot
 
 /-- **Dirichlet Prime-Selection Modulus Coprimality Criterion (`X-param.tex` §3.4)**:
 any integer `x` solving `x ≡ p_star [MOD a]` and `x ≡ 1 [MOD ℓ^i]` is coprime to the combined
-CRT modulus `a * ℓ^i` **if and only if** `Nat.Coprime p_star a` (certifying admissibility of the
-congruence class for Dirichlet's theorem on primes in arithmetic progressions). -/
+CRT modulus `a * ℓ^i` **if and only if** `Nat.Coprime p_star a`. Note the exact scope boundary:
+Chinese remainder + `crt_prime_selection_coprime_modulus` prove existence and coprimality of the
+congruence class `x mod (a * ℓ^i)` in Lean, whereas choosing an actual **prime** `p` inside that
+coprime arithmetic progression relies separately on Dirichlet's theorem on primes in arithmetic
+progressions (and the algebraic orbit-degree theorems below take `Odd p` and `ℓ^i ∣ (p - 1)`
+directly without invoking analytic number theory). -/
 theorem crt_prime_selection_coprime_modulus {a m x p_star : ℕ}
     (hmod_a : Nat.ModEq a x p_star) (hmod_m : Nat.ModEq m x 1) :
     Nat.Coprime x (a * m) ↔ Nat.Coprime p_star a := by
@@ -847,6 +852,47 @@ theorem field_tower_compositum_galois_orbit_dvd
   have hdvd_KL : ℓ ^ i ∣ Module.finrank K L :=
     hcop_FK.dvd_of_dvd_mul_left hdvd_prod
   refine ⟨hdvd_KL, fun hi => dvd_trans (dvd_pow_self ℓ (by omega : i ≠ 0)) hdvd_KL⟩
+
+/-- **Non-Vacuous Finite-Dimensional Field-Tower & Compositum Galois Orbit Lower Bound
+(`X-param.tex` §3.4 Proposition `prop:prime-selection`(3))**:
+under `[Module.Finite F₀ L]` (ruling out Mathlib's infinite-dimensional sentinel
+`Module.finrank K L = 0`, for which `ℓ^i ∣ 0` would hold vacuously), `0 < Module.finrank K L`,
+**`ℓ^i ∣ Module.finrank K L`**, **`ℓ^i ≤ Module.finrank K L`**, and whenever `1 ≤ i`,
+**`ℓ ≤ Module.finrank K L`** and **`3 ≤ Module.finrank K L`**. -/
+theorem finite_field_tower_compositum_galois_orbit_dvd_and_le
+    (F₀ K₁ K E L : Type*)
+    [Field F₀] [Field K₁] [Field K] [Field E] [Field L]
+    [Algebra F₀ K₁] [Algebra F₀ K] [Algebra K₁ K] [IsScalarTower F₀ K₁ K]
+    [Algebra F₀ E] [Algebra F₀ L] [Algebra E L] [Algebra K L]
+    [IsScalarTower F₀ E L] [IsScalarTower F₀ K L]
+    [Module.Finite F₀ L]
+    {ℓ p i r : ℕ}
+    (hℓ_prime : Nat.Prime ℓ) (hℓ_ne2 : ℓ ≠ 2)
+    (hp_odd : Odd p) (hval : ℓ ^ i ∣ (p - 1))
+    (hdegE : Module.finrank F₀ E = (p - 1) / 2)
+    (hnot_d0 : ¬ (ℓ ∣ Module.finrank F₀ K₁))
+    (hquad : Module.finrank K₁ K ∣ 2 ^ r) :
+    0 < Module.finrank K L ∧
+      ℓ ^ i ∣ Module.finrank K L ∧
+      ℓ ^ i ≤ Module.finrank K L ∧
+      (1 ≤ i → ℓ ≤ Module.finrank K L ∧ 3 ≤ Module.finrank K L) := by
+  have hdvd := field_tower_compositum_galois_orbit_dvd F₀ K₁ K E L
+    hℓ_prime hℓ_ne2 hp_odd hval hdegE hnot_d0 hquad
+  have hFL_pos : 0 < Module.finrank F₀ L := Module.finrank_pos
+  have hKL_pos : 0 < Module.finrank K L := by
+    have hmul : Module.finrank F₀ K * Module.finrank K L = Module.finrank F₀ L :=
+      Module.finrank_mul_finrank F₀ K L
+    rcases Nat.eq_zero_or_pos (Module.finrank K L) with h0 | hpos
+    · rw [h0, mul_zero] at hmul
+      omega
+    · exact hpos
+  have hle_pow : ℓ ^ i ≤ Module.finrank K L := Nat.le_of_dvd hKL_pos hdvd.1
+  have hℓ_ge3 : 3 ≤ ℓ := by
+    have hge2 : 2 ≤ ℓ := hℓ_prime.two_le
+    omega
+  refine ⟨hKL_pos, hdvd.1, hle_pow, fun hi => ?_⟩
+  have hℓ_le : ℓ ≤ Module.finrank K L := Nat.le_of_dvd hKL_pos (hdvd.2 hi)
+  exact ⟨hℓ_le, le_trans hℓ_ge3 hℓ_le⟩
 
 /-- **Exact `ℓ`-adic Galois Orbit Survival Across Cyclotomic Composita and Quadratic Towers
 (`X-param.tex` §3.4 Proposition `prop:prime-selection`(3))**:
