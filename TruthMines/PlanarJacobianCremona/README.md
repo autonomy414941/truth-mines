@@ -590,3 +590,14 @@ simultaneously:
   cosets $\mathrm{Aut}(\mathbb{A}^2_K) \circ \Psi \circ \mathrm{Aff}_2(K)$ across 100% of curves,
   velocities, and $\Phi \in \mathrm{Cr}_2(K)$, and explicit multi-fiber quadratic witness
   `twoFiberAffineBlowupCremona_witness` ($a(X) = X(X + 1)$).
+* `LaurentMonomialPostQuotientLaw.lean` — Logarithmic Keller dual-derivation integrality on
+  monomial divisors (`dvd_mul_kellerDualDerivation_of_dvd_monomial`), monomial logarithmic
+  cross-derivative identities (`monomial_pderiv_cross_zero`, `monomial_pderiv_cross_one`), the
+  Universal $\mathrm{GL}_2(\mathbb{Z})$ / Laurent-Monomial Post-Cremona Reduced-Eliminant Quotient
+  Law (`laurentMonomial_reducedEliminant_quotient_law`: polynomial Cramer-quotient equations
+  $(I^*)$, $(II^*)$, and $(III^*)$ across 100% of $\Phi \in \mathrm{Cr}_2(L)$), and general-field
+  all-multiplicity polynomial-inverse blow-down exclusions for $\widetilde{\Psi}_m(U, V) =
+  (U, V / U^m)$ ($m \ge 1$) whenever $m = 1 \lor v \mid u \lor \mathrm{IsCoprime}\ p\ q \lor
+  \mathrm{IsCoprime}\ p\ v \lor \mathrm{IsCoprime}\ q\ v$
+  (`not_isPlanarKellerPair_of_arbitrary_preCremona_allMultiplicityAffineBlowup_algClosed`,
+  `not_isPlanarKellerPair_of_arbitrary_preCremona_allMultiplicityAffineBlowup`).
