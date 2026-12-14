@@ -518,3 +518,14 @@ value construction from
 [OpenAI Math, Vojta/Geometry/ArithmeticLimit/Construction](https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/OAI/NumberTheory/Vojta/Geometry/ArithmeticLimit/Construction.lean)
 under the [Apache License 2.0](LICENSE-APACHE). The extraction works
 along a filter at one place, without an ambient ultraproduct field.
+
+## Residue at an exponential scale (Apache-2.0)
+
+[Residue](NumberTheory/Transcendence/Arith/Scale/Residue.lean)
+extracts the sequence ring and the maximal ideal argument from
+[OpenAI Math, Arith/Scale/Basic](https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/OAI/NumberTheory/Transcendence/Arith/Scale/Basic.lean)
+and
+[Arith/Scale/Quotient](https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/OAI/NumberTheory/Transcendence/Arith/Scale/Quotient.lean)
+under the [Apache License 2.0](LICENSE-APACHE). The extraction
+retains the quotient as a field and allows any normed field of
+coefficients.
