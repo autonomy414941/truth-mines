@@ -23,12 +23,13 @@ import TruthMines.SmoothPoincare4D.OuterR3WeldingAndIntegralDerivationSeamBridge
 import TruthMines.SmoothPoincare4D.GlobalSeamHandlebodyAndMultiOuterWelding
 import TruthMines.SmoothPoincare4D.SmoothDiffeomorphismAndLasagnaFunctoriality
 import TruthMines.SmoothPoincare4D.CylinderDehnTransportAndSubcubeSaddleGluing
+import TruthMines.SmoothPoincare4D.TorusNeckCuttingAndPlanarDiagramCompiler
 
 /-!
-# Settled Theorems and Open Frontier Questions for the 4D Smooth Poincaré Conjecture Campaign
+# Top-Level Synthesis and Open Target Specification for the 4D Smooth Poincaré Conjecture Campaign
 
 Records the machine-checked algebraic, combinatorial, and conditional-invariant theorems of
-`TruthMines.SmoothPoincare4D` (Pillars I–XIX) together with the flagship open frontier question
+`TruthMines.SmoothPoincare4D` (Pillars I–XX) together with the flagship open target specification
 (`SmoothPoincareConjecture4DQuestion`) bound directly to Mathlib's
 `ContinuousMap.HomotopyEquiv.NonemptyDiffeomorphSphere M 4`.
 
@@ -187,6 +188,34 @@ Scope separation between Lean-verified statements and remaining geometric bridge
   joint `allPlusHorizontalSubmodule` (`dim_k = 2^m` vs. unpaired flip `= ⊥`) and concrete
   `DVRPolyAtZero k` realization with nonzero integral derivation `dA_V`, nontrivial `2 + π` units,
   vanishing Bockstein, and nontrivial 2-step filtration (`OuterR3WeldingAndIntegralDerivationSeamBridge.lean`).
+* `GlobalSeamHandlebodyAndMultiOuterWeldingAudit` (settled, Pillar XVII): `22`-half-slot /
+  `4`-polygon handlebody decomposition, unique `(+1, -1, -1, -1)` bar fiber-sign forcing,
+  cap-only `H₁(G_Y; ℤ/2ℤ) ≅ (ℤ/2ℤ)^4` odd-cycle seam-sign flip vs. `Bar 67` rigidity, exterior
+  handlebody `ς = χ(-1)³` calibration dichotomy, arbitrary `r`-crossing iterated outer-tangle
+  Koszul welding, `ValidPlanarSaddleEdge` outer R3 saddle welding, and non-split cochain-SES
+  Gauss–Manin DVR `2^m` sewing (`GlobalSeamHandlebodyAndMultiOuterWelding.lean`).
+* `SmoothDiffeomorphismAndLasagnaFunctorialityAudit` (settled, Pillar XVIII): orientation-reversing
+  `C^∞` reflection `standardSphere4MirrorDiffeomorph` (`det = -1`) on `StandardSphere 4`,
+  single-orientation exotic 4-sphere separation vs. chiral unoriented sharpness, genuine `C^∞`
+  `SmoothLasagnaFunctorPackage` (`Diffeomorph` functoriality), homotopy-invariance barrier, and
+  movie-move / Kirby writhe-framing renormalization (`SmoothDiffeomorphismAndLasagnaFunctoriality.lean`).
+* `CylinderDehnTransportAndSubcubeSaddleGluingAudit` (settled, Pillar XIX): `SL₂(ℤ)` Dehn-twist
+  factorization `matchMatrix k (-1) = (-I₂) * matchMatrix k 1`, CMW disorientation + parallel-sheet
+  swap `-I₂` eigenvalue dichotomy (`+1` on `oppositeParallelPairClass` vs. `-1` on
+  `coOrientedParallelPairClass`), unconditional cellular relative `1`-cochain lift exactness on
+  `(O, Y)` and `(Z, Y)`, zero-auxiliary-summand `IntrinsicSeamCable` DVR `2^m` theorem, and
+  `2^r`-vertex circle-reindexing outer saddle hypercube R3 / handle-slide equivalences
+  (`CylinderDehnTransportAndSubcubeSaddleGluing.lean`).
+* `TorusNeckCuttingAndPlanarDiagramCompilerAudit` (settled, Pillar XX): homological null-bordism &
+  oriented annulus neck-cutting selecting `oppositeParallelPairClass` (`+1` half-turn sector, torus
+  closure `2`), separation of `H⁰(Y)` connecting homomorphisms (`= 0` on connected `Y`) from
+  `C⁰(Y)` cochain extension (`bar12SignFlipSeamCochain ∉ ker d_Y⁰`), parameter-free `8`-seam
+  differential `geometricSeamGaussManinComplex4` wired end-to-end to geometric torus neck-cutting
+  and `SmoothLasagnaFunctorPackage` (`smoothLasagna_remaining_geometric_hypotheses_audit` isolating
+  `hEvalInj` and smooth boundary connected sum `♮`), positional `Fin.last` mixed-face counterexample
+  resolved by crossing-tagged `OuterTaggedCircles` + `NatChainIso`, and general `n`-crossing
+  checkerboard planar link diagram-to-hypercube compiler `CheckerboardLinkDiagram.toSymmetricCube`
+  verified on Hopf, trefoil, and `(2, 4)`-torus links (`TorusNeckCuttingAndPlanarDiagramCompiler.lean`).
 * `SmoothPoincareConjecture4DQuestion` (open): the 4-dimensional smooth Poincaré conjecture
   `∀ (M : Type) [TopologicalSpace M] [T2Space M], NonemptyDiffeomorphSphere M 4`.
 -/
@@ -1629,6 +1658,130 @@ theorem cylinderDehnTransportAndSubcubeSaddleGluingAudit_proved :
       ⟨(iteratedCircleReindexingOuterTangle_handleSlide_chainHomotopyEquiv h t r m polarity).2⟩⟩
 
 end PillarXIX
+
+section PillarXX
+
+/-- **Pillar XX Synthesis (`TorusNeckCuttingAndPlanarDiagramCompiler.lean`)**:
+1. Homological null-bordism (`nullBordantParallelTorusPair_iff_oppositeOrientation`), oriented
+   annulus neck-cutting selecting `oppositeParallelPairClass` (`+1` half-turn sector, CMW torus
+   closure `2`) over `coOrientedParallelPairClass` (`-1` half-turn sector), and explicit separation
+   of `H⁰(Y)` connecting homomorphisms (`= 0` on connected `Y`) from `C⁰(Y)` cochain extension
+   (`bar12SignFlipSeamCochain R ∉ ker d_Y⁰`).
+2. Parameter-free `8`-seam Gauss–Manin complex `geometricSeamGaussManinComplex4` (zero `χ_even`
+   flag) wired directly to geometric torus neck-cutting over `DVRPolyAtZero k`
+   (`GeometricTorusSeamDVRPackage`) and the scope-separation audit of remaining geometric hypotheses
+   on `locConstSmoothLasagnaFunctorPackage`.
+3. Positional `Fin.last` mixed `(merge, split)` non-commutativity counterexample over `ℤ` at
+   `h = t = 0`, crossing-tagged `outerTaggedMixed2CrossingCube : PlanarSmoothingCube 2`, and strict
+   degreewise `NatChainIso` between `iteratedCircleSaddleCube 2 ![false, true]` and
+   `planarSmoothingCubeToNatComplex`.
+4. General `n`-crossing checkerboard planar link diagram-to-hypercube compiler
+   (`perm_mul_swap_surgery_dichotomy`, `CheckerboardLinkDiagram.toSymmetricCube`,
+   `compiledDiagramDifferential_sq_zero`), concrete Hopf link (`n = 2`), trefoil knot (`n = 3`),
+   and `(2, 4)`-torus link (`n = 4`) smoothings, and non-bipartite `1`-crossing virtual Möbius
+   `1 → 1` self-saddle sharpness. -/
+def TorusNeckCuttingAndPlanarDiagramCompilerAudit : Prop :=
+  -- 1. Torus null-bordism, oriented annulus neck-cutting (+1 sector), and H^0 connecting vs C^0 lift
+  ((∀ (pq : ℤ × ℤ), pq ≠ (0, 0) → ∀ (ε₀ ε₁ : Bool),
+      parallelTorusPairHomologyClass pq ε₀ ε₁ = (0, 0) ↔ ε₁ = !ε₀) ∧
+    (∀ (R : Type) [CommRing R] (h t : R),
+      annularNeckCuttingPairState h t true = oppositeParallelPairClass h t ∧
+        annularNeckCuttingPairState h t false = coOrientedParallelPairClass h t ∧
+        cmwOrientedTorusClosureEval h t (annularNeckCuttingPairState h t true) = 2 ∧
+        (cylinderHalfTurnPairTransport h t)^[3] (annularNeckCuttingPairState h t true) =
+          annularNeckCuttingPairState h t true ∧
+        (cylinderHalfTurnPairTransport h t)^[3] (annularNeckCuttingPairState h t false) =
+          -annularNeckCuttingPairState h t false) ∧
+    (∀ (R : Type) [CommRing R],
+      cellularConnectingH0O R = 0 ∧
+        cellularConnectingH0Z R = 0 ∧
+        (Nontrivial R →
+          bar12SignFlipSeamCochain R ∉ LinearMap.ker (cellularCoboundaryY0 R)))) ∧
+  -- 2. Parameter-free 8-seam DVR 2^m vs 0 dichotomy & SmoothLasagnaFunctorPackage scope audit
+  ((∀ (k : Type) [Field k] [CharZero k],
+      (∀ c : k, ∃ γ : k, γ ^ 2 = c) →
+      ∀ (m : ℕ),
+        let V := DVRPolyAtZero k
+        let resV := dvrEvalZeroRingHom k
+        let π : V := algebraMap (Polynomial k) V Polynomial.X
+        let ι_kV : k →+* V := (algebraMap (Polynomial k) V).comp Polynomial.C
+        let F45_k := knotBar45BivariatePoly (2 : k) 3 1 2
+        let F45_V : MvPolynomial (Fin 2) V :=
+          MvPolynomial.map ι_kV F45_k + MvPolynomial.C π * MvPolynomial.X 0
+        ∃ (w_V : Vˣ) (hFV_red : MvPolynomial.map resV F45_V = F45_k),
+          Nonempty (GeometricTorusSeamDVRPackage resV π ι_kV w_V F45_V F45_k hFV_red m)) ∧
+    (∀ (k : Type) [Field k] (W : Type) [AddCommGroup W] [Module k W],
+      Module.finrank k W = 2 →
+      let pkg := locConstSmoothLasagnaFunctorPackage k
+      ∀ X₁ : MultiComponentBall4,
+        Nonempty (ContinuousMap.HomotopyEquiv
+          (multiComponentSmooth4Family.close4 X₁) (StandardSphere 4)) →
+        Module.finrank k (pkg.H X₁) = 1 ∧
+          ¬ ∃ ev : W →ₗ[k] pkg.H X₁, Function.Injective ev)) ∧
+  -- 3. Positional Fin.last mixed-face counterexample & crossing-tagged NatChainIso
+  (((validPlanarSplitFin 0).toPlanarSaddleEdge.eval (0 : ℤ) 0).comp
+      ((validPlanarMergeFin 0).toPlanarSaddleEdge.eval 0 0) ≠
+    ((validPlanarMergeFin 1).toPlanarSaddleEdge.eval (0 : ℤ) 0).comp
+      ((validPlanarSplitFin 1).toPlanarSaddleEdge.eval 0 0) ∧
+    (∀ (R : Type) [CommRing R] (h t : R),
+      Nonempty (NatChainIso
+        (iteratedCircleSaddleCube 2 ![false, true]
+          (singleCircleDeg0NatComplex R h t)
+          (singleCircleEndo R h t ⟨0, 1⟩)
+          (singleCircleEndo R h t ⟨-h, 1⟩)
+          (singleCircleEndo_comm R h t ⟨0, 1⟩ ⟨-h, 1⟩))
+        (planarSmoothingCubeToNatComplex (outerTaggedMixed2CrossingCube 0) h t)))) ∧
+  -- 4. Bipartite diagram-to-cube compiler, Hopf/trefoil/(2,4)-torus links, and virtual Möbius sharpness
+  ((∀ {m : ℕ} (π : Equiv.Perm (Fin m)) (a b : Fin m), a ≠ b →
+      ((cycleRepOf (π * Equiv.swap a b) a = cycleRepOf (π * Equiv.swap a b) b) ↔
+        cycleRepOf π a ≠ cycleRepOf π b)) ∧
+    (∀ (R : Type) [CommRing R] (h t : R) {n m : ℕ} (D : CheckerboardLinkDiagram n m),
+      (D.toSymmetricCube.differential (R := R) h t).comp
+        (D.toSymmetricCube.differential (R := R) h t) = 0) ∧
+    smoothedCircleCount hopfLinkDiagram ![false, false] = 2 ∧
+    smoothedCircleCount hopfLinkDiagram ![true, true] = 2 ∧
+    smoothedCircleCount trefoilKnotDiagram ![false, false, false] = 2 ∧
+    smoothedCircleCount trefoilKnotDiagram ![true, true, true] = 3 ∧
+    smoothedCircleCount torus24LinkDiagram ![false, false, false, false] = 2 ∧
+    smoothedCircleCount torus24LinkDiagram ![true, true, true, true] = 4 ∧
+    ¬ ∃ col : Fin 4 → Bool,
+      ∀ x : Fin 4,
+        col ((Equiv.swap 0 2 * Equiv.swap 1 3 : Equiv.Perm (Fin 4)) x) = !col x ∧
+          col ((Equiv.swap 0 1 * Equiv.swap 2 3 : Equiv.Perm (Fin 4)) x) = !col x ∧
+          col ((Equiv.swap 0 3 * Equiv.swap 1 2 : Equiv.Perm (Fin 4)) x) = !col x)
+
+theorem torusNeckCuttingAndPlanarDiagramCompilerAudit_proved :
+    TorusNeckCuttingAndPlanarDiagramCompilerAudit := by
+  refine ⟨⟨?_, ?_, ?_⟩, ⟨?_, ?_⟩, ⟨?_, ?_⟩, ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩⟩
+  · exact nullBordantParallelTorusPair_iff_oppositeOrientation
+  · intro R _ h t
+    have ha := orientedAnnulusNeckCutting_selects_plusOne_halfTurn_sector (R := R) h t
+    exact ⟨ha.1, ha.2.1, ha.2.2.2.1, ha.2.2.2.2.2.1, ha.2.2.2.2.2.2.1⟩
+  · intro R _
+    have hc := cellular_H0_connecting_vs_C0_extension_dichotomy R
+    exact ⟨hc.1, hc.2.1, hc.2.2.1⟩
+  · intro k _ _ hqc m
+    obtain ⟨_, _, _, w_V, hFV_red, _, _, hpkg⟩ :=
+      geometric_torus_to_dvr_full_H2_2pow_vs_zero_dichotomy hqc m
+    exact ⟨w_V, hFV_red, hpkg⟩
+  · intro k _ W _ _ hW
+    exact (smoothLasagna_remaining_geometric_hypotheses_audit k hW).1
+  · exact untaggedFinLast_mixedFace_counterexample.2.2.2.2
+  · intro R _ h t
+    exact ⟨mixed2Crossing_iteratedCone_iso_planarSmoothingCube R h t⟩
+  · intro m π a b hab
+    exact perm_mul_swap_surgery_dichotomy π a b hab
+  · intro R _ h t n m D
+    exact compiledDiagramDifferential_sq_zero h t D
+  · exact (hopfLinkDiagram_circleCounts_and_d_sq_zero (0 : ℤ) 0).1
+  · exact (hopfLinkDiagram_circleCounts_and_d_sq_zero (0 : ℤ) 0).2.2.2.1
+  · exact (trefoilKnotDiagram_circleCounts_and_d_sq_zero (0 : ℤ) 0).1
+  · exact (trefoilKnotDiagram_circleCounts_and_d_sq_zero (0 : ℤ) 0).2.2.2.2.2.2.2.1
+  · exact (torus24LinkDiagram_circleCounts_and_d_sq_zero (0 : ℤ) 0).1
+  · exact (torus24LinkDiagram_circleCounts_and_d_sq_zero (0 : ℤ) 0).2.2.1
+  · exact virtualMoebius1Crossing_selfSaddle_sharpness.2.2
+
+end PillarXX
 
 /-- **The 4-Dimensional Smooth Poincaré Conjecture (SPC4)**:
 every Hausdorff topological 4-manifold `M` equipped with a `C^∞` smooth structure that is homotopy
