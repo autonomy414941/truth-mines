@@ -64,10 +64,62 @@ $\mathbb{A}^2_K$, genuine birational maps $\Phi, \Psi \in \mathrm{Cr}_2(K) \setm
 ## Main Results
 
 All theorems are proved over **any** characteristic-zero field `K` (`[Field K] [CharZero K]`,
-without requiring algebraic closure) across 8 modules (17,483 lines of Lean 4) with `0` `sorry`,
+without requiring algebraic closure) across 9 modules (21,321 lines of Lean 4) with `0` `sorry`,
 `0` custom `axiom`, and `0` `native_decide`:
 
-1. **Universal Sweep-Eliminant Integrality, Per-Factor Oblique Multiplicity Balance, Velocity-Scaling
+1. **Universal Reduced Sweep-Eliminant Cramer–Bézout Theory (`¬ IsUnit Q₂`, `Q₂ ∣ G₀ · J_F`,
+   `B_{W₀} ∣ J_F`), Direct Squarefree-Denominator Post-Cremona Divisibility (`Squarefree M ⟹
+   Q₂ ∣ J_F`), and Unconditional Exclusion of 100% of $\Phi \in \mathrm{Cr}_2(K)$ Against the
+   Standard Quadratic Cremona Involution $\mathrm{Aut}(\mathbb{A}^2_K) \circ \Psi_{\mathrm{Cr}}
+   \circ \mathrm{Aff}_2(K)$ and Quadratic Projective-Fiber De Jonquières Post-Cremona
+   $\mathrm{Aut}(\mathbb{A}^2_K) \circ \Psi_2 \circ \mathrm{Aff}_2(K)$**
+   (`universal_reduced_sweepEliminant_cramer_bezout`,
+   `universal_reduced_sweepEliminant_not_isUnit`,
+   `universal_reduced_sweepEliminant_squarefree_coprime`,
+   `not_isPlanarKellerPair_of_squarefree_denom_isUnit_numJac_algClosed`,
+   `not_isPlanarKellerPair_of_postAut_preAff_conjugate`,
+   `not_isPlanarKellerPair_of_arbitrary_preCremona_quadraticCremonaInvolution`,
+   `not_isPlanarKellerPair_of_arbitrary_preCremona_quadraticCremonaInvolutionWithAut`,
+   `speyer_canonical_arbitrary_preCremona_quadraticCremonaInvolutionWithAut_exclusion`,
+   `not_isPlanarKellerPair_of_arbitrary_preCremona_quadraticProjectiveFiberPost`,
+   `not_isPlanarKellerPair_of_arbitrary_preCremona_quadraticProjectiveFiberWithAut`,
+   `speyer_canonical_arbitrary_preCremona_quadraticProjectiveFiberWithAut_exclusion`,
+   `higherDegreePostPoleCancellation_witness` in `HigherDegreePostExclusion.lean`):
+   - **Universal Reduced Sweep-Eliminant Cramer–Bézout & Wronskian Factorization Law**: For
+     **every** pair $(\Phi, \Psi) \in \mathrm{Cr}_2(L) \times \mathrm{Cr}_2(L)$ ($L = \overline{K}$,
+     $\Psi^{-1} = (R_1 / M, R_2 / M)$) and reduced pullback $\varphi(w) = W_1 / G_0$
+     ($\gcd(G_0, W_1) = 1$), proves $M(F_1, F_2) = G_0^{d - m_{uv}} G_2$, the reduced eliminant
+     relation $G_2 B_g(G_0, W_1) = R_1(F) B_{v_0}(G_0, W_1) - R_2(F) B_{u_0}(G_0, W_1)$ with
+     $\gcd(B_{u_0}, B_{v_0}) = 1$, exact non-unitness **$\neg \mathrm{IsUnit}(Q_2)$ across 100% of
+     $\mathrm{Cr}_2(L) \times \mathrm{Cr}_2(L)$**
+     (`universal_reduced_sweepEliminant_not_isUnit`), **universal inverse-Jacobian divisibility
+     $Q_2 \mid G_0 \cdot (\mathrm{numJac}(M, R_1, R_2))(F_1, F_2)$**, and Wronskian factorization
+     $Q_2 = B_{W_0}(G_0, W_1) Q_\gamma$ with $\gcd(G_0, B_{W_0}) = 1$ and
+     **$B_{W_0}(G_0, W_1) \mid (\mathrm{numJac}(M, R_1, R_2))(F_1, F_2)$**.
+   - **Direct Squarefree-Denominator Post-Cremona Divisibility**: Whenever the post-Cremona inverse
+     denominator $M \in L[u_1, u_2]$ is **squarefree** ($\mathrm{Squarefree}(M)$), proves
+     $\gcd(G_0, Q_2) = 1$ and **$Q_2 \mid (\mathrm{numJac}(M, R_1, R_2))(F_1, F_2)$** directly
+     (`universal_reduced_sweepEliminant_squarefree_coprime`), immediately excluding **100% of
+     $\Phi \in \mathrm{Cr}_2(L)$** whenever $M$ is squarefree and $\mathrm{numJac}(M, R_1, R_2) \in
+     L^\times$, and cleanly resolving the Noether–Castelnuovo standard quadratic Cremona involution
+     $\Psi_{\mathrm{Cr}}(U, V) = (1/U, 1/V)$ ($M = u_1 u_2$, $\mathrm{numJac} = u_1 u_2$) and all
+     double-coset conjugates $\mathrm{Aut}(\mathbb{A}^2_K) \circ \Psi_{\mathrm{Cr}} \circ
+     \mathrm{Aff}_2(K)$ against **100% of $\Phi \in \mathrm{Cr}_2(K)$** across all curves of all
+     degrees.
+   - **Non-Squarefree Quadratic Projective-Fiber De Jonquières Exclusion ($M = u_1^2$) & Two-Sided
+     Complete Pole-Cancellation Witness**: Resolves the non-squarefree quadratic projective-fiber
+     post-Cremona $\Psi_2(U, V) = (1/U, V / U^2)$ ($M = u_1^2$, $\mathrm{numJac} = -u_1^2$) and all
+     double-coset conjugates $\mathrm{Aut}(\mathbb{A}^2_K) \circ \Psi_2 \circ \mathrm{Aff}_2(K)$
+     (including $\Psi(U, V) = (1/L, (N + P(L))/L^2)$ for $\deg P \le 2$ and arbitrary-degree
+     post-shears) against **100% of $\Phi \in \mathrm{Cr}_2(K)$**. Verified non-vacuous by
+     `higherDegreePostPoleCancellation_witness`, where `completeTwoSidedPoleCancelPreCremona`
+     ($\varphi^{-1}(x, y) = (\gamma(w + \gamma + 1),\, 1/(\gamma(w + \gamma + 1)^2))$) cancels
+     **100% of poles on both sides** against $\Psi_2$ on $(w + 1, (w + 1)^2)$ to give
+     $(F_1, F_2) = (x y, 1 - x^6 y^4) \in K[x, y]^2$, and against $\Psi_3(U, V) = (1/U, V / U^3)$
+     on $(w + 1, (w + 1)^3)$ to give $(F_1, F_2) = (x y, (x^3 y^2 - 1)^2(2 x^3 y^2 + 1)) \in
+     K[x, y]^2$ with $[F_1, F_2] = -6 x^6 y^4 (x^3 y^2 - 1)$.
+
+2. **Universal Sweep-Eliminant Integrality, Per-Factor Oblique Multiplicity Balance, Velocity-Scaling
    Primitive Reduction, and Unconditional Exclusion of Arbitrary Pre-Cremona
    ($\Phi \in \mathrm{Cr}_2(K)$) $\times$ Arbitrary Projective Post-Cremona
    ($\Psi \in \mathrm{Aut}(\mathbb{A}^2_K) \circ \mathrm{PGL}_3(K)$) Across All Curves of All Degrees**
@@ -126,7 +178,7 @@ without requiring algebraic closure) across 8 modules (17,483 lines of Lean 4) w
      $w + \gamma + 1 = T_1(\gamma, w)$ against $\Psi_{\mathrm{std}}(U, V) = (1/U, V/U)$ on the
      cubic sweep $(w + 1, (w + 1)^3)$).
 
-2. **Universal Two-Sided Cremona Master Jacobian Identity, Non-Fibered Jacobian Parity Exclusion,
+3. **Universal Two-Sided Cremona Master Jacobian Identity, Non-Fibered Jacobian Parity Exclusion,
    and Bi-Fibered Shifted-Pole / Affine $\gamma$-De Jonquières Exclusions Across All Curves of All
    Degrees**
    (`universal_twoSided_cremona_master_jacobian_identity`,
@@ -171,10 +223,10 @@ without requiring algebraic closure) across 8 modules (17,483 lines of Lean 4) w
      $(x, y) \mapsto (x + 1, (x + 1)(x y + 1))$ with inverse
      $(\gamma - 1, (w - \gamma)/(\gamma(\gamma - 1)))$, $D = \gamma(\gamma - 1)$,
      $\nu_\varphi(y) = -1 < 0$, and **odd** Jacobian order $-1$
-     (`speyerThreeStageShiftedPoleCremona_witness`, proving strict non-overlap with both Result 3
+     (`speyerThreeStageShiftedPoleCremona_witness`, proving strict non-overlap with both Result 4
      and the parity exclusion above).
 
-3. **Double-Infinity Exclusions for Fibered, Invertible Laurent Monomial (`GL₂(ℤ)`), and
+4. **Double-Infinity Exclusions for Fibered, Invertible Laurent Monomial (`GL₂(ℤ)`), and
    Ruling-Preserving de Jonquières (`Jonq_w(K)`) Pre-Cremona Maps (with Arbitrary
    $\Theta \in \mathrm{Aut}(\mathbb{A}^2_K)$) $\times$ Arbitrary-Depth Post-Cremona
    ($\Psi \in \mathrm{Cr}_2(K)$) Across All Curves of All Degrees**
@@ -216,9 +268,9 @@ without requiring algebraic closure) across 8 modules (17,483 lines of Lean 4) w
    parabolas); under any hypothetical Keller pair, Wang's quadratic radical closure
    (`sq_mem_kellerSubfield_imp_mem`) forces $\gamma d(w) \in K(T_1, T_2)$, contradicting
    $\nu_\gamma(\gamma d(w)) = 1 \notin 2\mathbb{Z}$ (`isUnit_of_aeval_primitive_dvd_under_keller`).
-   Hence $\Psi \in \mathrm{Aut}(\mathbb{A}^2_L)$, reducing directly to Result 4!
+   Hence $\Psi \in \mathrm{Aut}(\mathbb{A}^2_L)$, reducing directly to Result 5!
 
-4. **Unconditional Arbitrary-Depth Pre-Cremona (Including 100% of Infinite-Center Case B2) $\times$
+5. **Unconditional Arbitrary-Depth Pre-Cremona (Including 100% of Infinite-Center Case B2) $\times$
    Arbitrary-Depth Post-Automorphism Exclusion for All Curves of All Degrees**
    (`not_isPlanarKellerPair_of_rational_sweep`,
    `not_isPlanarKellerPair_of_arbitrary_preCremona_postAutomorphism`,
@@ -231,7 +283,7 @@ without requiring algebraic closure) across 8 modules (17,483 lines of Lean 4) w
    substitution $(\Gamma, W) \in K(x, y)^2$), and **every** arbitrary-depth polynomial automorphism
    $\Psi \in \mathrm{Aut}(\mathbb{A}^2_K)$, $(F_1, F_2)$ is **never** a planar Keller pair.
 
-5. **Direct Two-Sided Arbitrary-Depth Cremona Exclusion ($\Phi, \Psi \in \mathrm{Cr}_2(K)$, Zero
+6. **Direct Two-Sided Arbitrary-Depth Cremona Exclusion ($\Phi, \Psi \in \mathrm{Cr}_2(K)$, Zero
    Center or Fiberedness Assumption) for All Non-Collinear Conic / Quadratic Curves
    ($\deg p \le 2, \deg q \le 2$)**
    (`not_isPlanarKellerPair_of_conic_arbitrary_twoSided_cremona`,
@@ -246,9 +298,9 @@ without requiring algebraic closure) across 8 modules (17,483 lines of Lean 4) w
    $[K(x, y) : K(F_1, F_2)] \le 2$ and contradicting $[K(x, y) : K(F_1, F_2)] \ge 3$. By contrast,
    higher-degree rectifiable curves with $\deg p = 1$ and $\deg q \ge 3$ — such as
    $(p, q) = (w, w^3)$, where $q' p - p' q = 2 w^3$ gives generic fiber degree $3$ — are **not**
-   quadratic extensions; they are covered by Results 1, 2, 3, 4, and 6.
+   quadratic extensions; they are covered by Results 1, 2, 3, 4, 5, and 7.
 
-6. **Unified Finite-Center Arbitrary-Depth Pre-Cremona $\times$ Arbitrary-Depth Post-Cremona
+7. **Unified Finite-Center Arbitrary-Depth Pre-Cremona $\times$ Arbitrary-Depth Post-Cremona
    Exclusion for All Curves of All Degrees**
    (`not_isPlanarKellerPair_of_finiteCenter_arbitrary_twoSided_cremona` in
    `InfiniteCenterExclusion.lean`; `not_isPlanarKellerPair_of_finiteCenter_cremona`,
@@ -260,12 +312,12 @@ without requiring algebraic closure) across 8 modules (17,483 lines of Lean 4) w
    point blow-ups Case B1), and **every** arbitrary-depth $\Psi \in \mathrm{Cr}_2(K)$ (or rational
    post-composition), $(F_1, F_2)$ is **never** a planar Keller pair.
 
-7. **Unconditional Finite Two-Sided Cremona Degree Sandwich, Cleared Rational Chain Rule, Base
+8. **Unconditional Finite Two-Sided Cremona Degree Sandwich, Cleared Rational Chain Rule, Base
    Change, and Foundational Planar Jacobian Theorems**
    (`KellerFullness.lean`, `WangQuadratic.lean`, `TangentSweepValuation.lean`,
    `ArbitraryCremonaExclusion.lean`, `InfiniteCenterExclusion.lean`,
    `DoubleInfinityExclusion.lean`, `BiFiberedAndParityExclusion.lean`,
-   `SweepEliminantAndObliqueExclusion.lean`):
+   `SweepEliminantAndObliqueExclusion.lean`, `HigherDegreePostExclusion.lean`):
    - **Finite Two-Sided Cremona Degree Sandwich** (`arbitrary_twoSided_cremona_exact_finrank_bounds`:
      $3 \le [K(x, y) : K(F_1, F_2)] \le \deg(v p - u q)$ across all $\Phi, \Psi \in \mathrm{Cr}_2(K)$)
      and **Subalgebra Rigidity** ($\varphi(K(T_1, T_2)) \cap K[x, y] = K[F_1, F_2]$).
@@ -308,12 +360,18 @@ simultaneously:
    velocities), and all bi-fibered grid-supported Cremona maps $D = f_1(\gamma) f_2(w),
    \mathrm{numJac} = g_1(\gamma) g_2(w)$, so that $(x_0, y_0) = (A_x / D, A_y / D)$ has pole or
    Jacobian components genuinely transverse to both $\{\gamma = c\}$ and $\{w = c\}$, and
-5. $\Psi \in \mathrm{Cr}_2(K) \setminus (\mathrm{Aut}(\mathbb{A}^2_K) \circ \mathrm{PGL}_3(K))$
-   is simultaneously a **higher-degree non-projective** birational map whose poles cancel against
-   those oblique components **and** whose cleared sweep eliminant $(P, P_Z, P_{u_1}, P_{u_2})$ has
-   a positive-dimensional conductor locus over $\overline{K}$ (all zero-dimensional conductor cases
-   and all $\Psi \in \mathrm{Aut}(\mathbb{A}^2_K) \circ \mathrm{PGL}_3(K)$ being excluded by
-   Result 1).
+5. $\Psi \in \mathrm{Cr}_2(K)$ lies outside
+   $(\mathrm{Aut}(\mathbb{A}^2_K) \circ \mathrm{PGL}_3(K)) \cup
+   (\mathrm{Aut}(\mathbb{A}^2_K) \circ \Psi_{\mathrm{Cr}} \circ \mathrm{Aff}_2(K)) \cup
+   (\mathrm{Aut}(\mathbb{A}^2_K) \circ \Psi_2 \circ \mathrm{Aff}_2(K))$ and has a
+   **higher-multiplicity non-squarefree or multi-branch higher-degree inverse denominator $M$**
+   (e.g., projective-fiber de Jonquières maps of multiplicity $m \ge 3$ such as
+   $\Psi_m(U, V) = (1/U, V / U^m)$ for $m \ge 3$, or higher-degree post-Cremona maps with
+   non-constant $\mathrm{numJac}(M, R_1, R_2)$) whose cleared sweep eliminant has a
+   positive-dimensional conductor locus where every irreducible factor of the non-unit reduced
+   derivative $Q_2 = B_{W_0}(G_0, W_1) Q_\gamma$ divides $G_0 \cdot (\mathrm{numJac}(M, R_1, R_2))(F_1, F_2)$
+   (all zero-dimensional conductor cases, all squarefree-$M$ constant-$\mathrm{numJac}$ cases,
+   $\mathrm{PGL}_3(K)$, $\Psi_{\mathrm{Cr}}$, and $\Psi_2$ being excluded by Results 1 and 2).
 
 ## Module Architecture
 
@@ -372,3 +430,19 @@ simultaneously:
   `not_isPlanarKellerPair_of_arbitrary_preCremona_postPGL3WithAut`,
   `speyer_canonical_arbitrary_preCremona_postPGL3WithAut_exclusion`), and the 5-condition strict
   separation witness `oddJacobianObliqueB2Cremona_witness`.
+* `HigherDegreePostExclusion.lean` — Bivariate homogenization algebra and exact velocity-Wronskian
+  degree laws (`bivHomog_mod_linear_factor`, `derivation_bivHomog_euler`,
+  `isRelPrime_bivHomog_velocity`, `exact_velocity_wronskian_degree_laws`), Universal Reduced
+  Sweep-Eliminant Cramer–Bézout & Wronskian Factorization Theory
+  (`universal_reduced_sweepEliminant_cramer_bezout`,
+  `universal_reduced_sweepEliminant_not_isUnit`,
+  `universal_reduced_sweepEliminant_squarefree_coprime`,
+  `not_isPlanarKellerPair_of_squarefree_denom_isUnit_numJac_algClosed`), general double-coset
+  conjugation transfer (`not_isPlanarKellerPair_of_postAut_preAff_conjugate`), unconditional
+  exclusions of 100% of $\Phi \in \mathrm{Cr}_2(K)$ against the standard quadratic Cremona
+  involution $\mathrm{Aut}(\mathbb{A}^2_K) \circ \Psi_{\mathrm{Cr}} \circ \mathrm{Aff}_2(K)$ and
+  quadratic projective-fiber post-Cremona $\mathrm{Aut}(\mathbb{A}^2_K) \circ \Psi_2 \circ
+  \mathrm{Aff}_2(K)$ (`not_isPlanarKellerPair_of_arbitrary_preCremona_quadraticCremonaInvolutionWithAut`,
+  `not_isPlanarKellerPair_of_arbitrary_preCremona_quadraticProjectiveFiberWithAut`), and complete
+  two-sided pole-cancellation polynomial witnesses (`completeTwoSidedPoleCancelPreCremona`,
+  `higherDegreePostPoleCancellation_witness`).
