@@ -9,6 +9,7 @@ Runs under `python3 -E -B -O` without `assert` statements.
 from __future__ import annotations
 
 import argparse
+from fractions import Fraction
 import math
 import random
 import sys
@@ -1428,7 +1429,9 @@ def verify_universal_max_nonatom_witnesses() -> tuple[int, int]:
             f"AsympRefuter({k_cv},{t_cv}): positive witnesses not covered k-2 times by Y",
         )
 
-    # Also cross-validate (k=6, t=2) (|L| = 15,633) in O(n * |L|) time, where T3_{m=5} = 5122 < 6250 = T5
+    # Also cross-validate ALL 5 join-irreducible types, exact filter formulas (including J*),
+    # all 8 closed-form metrics, and the 6 cyclic-pair test elements y_r in nonBoundaryCompl(J*)
+    # at (k=6, t=2) (|L| = 15,633) in O(|J(L)| * |L|) time, where T3_{m=5} = 5122 < 6250 = T5
     # realizes the Type-3 runner-up branch while J* (|up| = 4097) remains strictly unique argmin:
     rl62 = [[0], [1], [1]] + [[1 << (1 + idx62), 1 << 1] for idx62 in range(1, 6)]
     for idx62 in range(6):
@@ -1436,18 +1439,99 @@ def verify_universal_max_nonatom_witnesses() -> tuple[int, int]:
             rl62.append([(1 << 1) | (1 << (2 + idx62))])
     el62_opt = generate_reachable_sets(20, rl62, cap=20000)
     require(el62_opt is not None and len(el62_opt) == 15633, "AsympRefuter(6,2): unexpected |L|")
-    set62 = set(el62_opt if el62_opt is not None else [])
-    jis62 = [
-        x
-        for x in set62
-        if x != 0 and sum(1 for b62 in range(20) if ((x >> b62) & 1) and ((x ^ (1 << b62)) in set62)) == 1
-    ]
-    l62, uj62, urun62, _, _, _, _, _ = asymp_refuter_closed_form(6, 2)
-    j62 = 1 | sum(1 << (2 + idx62) for idx62 in range(6))
-    min_other62 = min(sum(1 for z in set62 if (z & q) == q) for q in jis62 if q != j62)
+    el62 = el62_opt if el62_opt is not None else []
+    set62 = set(el62)
+    rem62 = {
+        x: sum((1 << b62) for b62 in range(20) if ((x >> b62) & 1) and ((x ^ (1 << b62)) in set62))
+        for x in el62
+    }
     require(
-        len(jis62) == 25 and l62 == 15633 and uj62 == 4097 and urun62 == 5122 and min_other62 == 5122,
-        f"AsympRefuter(6,2): expected runner-up T3_{{m=5}} = 5122 > 4097, got {min_other62}",
+        0 in set62 and all(rem62[x] != 0 for x in el62 if x != 0),
+        "AsympRefuter(6,2): accessibility failed",
+    )
+    jis62 = [x for x in el62 if x != 0 and rem62[x].bit_count() == 1]
+    ups62 = {q: [z for z in el62 if (z & q) == q] for q in jis62}
+    j62 = 1 | sum(1 << (2 + idx62) for idx62 in range(6))
+    p62 = 4
+    expected_ji_ups62: dict[int, int] = {
+        1: 7 + (5**6),
+        3: 5**6,
+    }
+    for m_p62 in range(1, 7):
+        mask_p62 = 1 | sum(1 << (2 + idx_p62) for idx_p62 in range(m_p62))
+        expected_ji_ups62[mask_p62] = (6 - m_p62 + 1) + (p62**m_p62) * ((p62 + 1) ** (6 - m_p62))
+    for idx_s62 in range(1, 6):
+        expected_ji_ups62[3 | (1 << (2 + idx_s62))] = p62 * ((p62 + 1) ** 5)
+    for idx_b62 in range(6):
+        for s_b62 in range(2):
+            mask_l62 = 3 | (1 << (2 + idx_b62)) | (1 << (2 + 6 + idx_b62 * 2 + s_b62))
+            expected_ji_ups62[mask_l62] = (p62 // 2) * ((p62 + 1) ** 5)
+    require(
+        len(jis62) == 25
+        and set(jis62) == set(expected_ji_ups62.keys())
+        and all(len(ups62[q]) == expected_ji_ups62[q] for q in jis62),
+        "AsympRefuter(6,2): 5-type J(L) classification or filter formula mismatch",
+    )
+    exact62 = (
+        len(el62),
+        len(ups62[j62]),
+        min(len(ups62[q]) for q in jis62 if q != j62),
+        sum((rem62[x] & j62).bit_count() for x in ups62[j62]),
+        sum(1 for x in ups62[j62] if (rem62[x] & j62) == 0),
+        sum(
+            (rem62[x] & j62).bit_count() - 1
+            for x in ups62[j62]
+            if (rem62[x] & j62).bit_count() >= 2
+        ),
+        sum(1 for y in el62 if (j62 & ~y).bit_count() >= 2),
+        sum(
+            sum(1 for y in el62 if not ((y >> b62) & 1))
+            for b62 in range(20)
+            if (j62 >> b62) & 1
+        ),
+    )
+    require(
+        exact62 == asymp_refuter_closed_form(6, 2)
+        and len(ups62[j62]) == 4097
+        and exact62[2] == 5122,
+        f"AsympRefuter(6,2): closed-form mismatch {exact62} vs {asymp_refuter_closed_form(6, 2)}",
+    )
+    m_gain62 = 1 + 2 * (3**5)
+    defs62_list = [x for x in ups62[j62] if (rem62[x] & j62) == 0]
+    pos62 = [
+        q
+        for q in jis62
+        if 2 * sum(1 for z in ups62[j62] if (z & q) == q)
+        < len(ups62[j62]) + sum(1 for dx in defs62_list if (dx & q) == q)
+    ]
+    require(
+        len(pos62) == 12
+        and all(
+            len(ups62[j62])
+            + sum(1 for dx in defs62_list if (dx & q) == q)
+            - 2 * sum(1 for z in ups62[j62] if (z & q) == q)
+            == m_gain62
+            for q in pos62
+        ),
+        "AsympRefuter(6,2): unexpected positive-witness net gain",
+    )
+    y_family62: list[int] = []
+    for r_idx62 in range(6):
+        r_next62 = (r_idx62 + 1) % 6
+        ym62 = 1 | (1 << 1)
+        for b_i62 in range(6):
+            if b_i62 != r_idx62 and b_i62 != r_next62:
+                ym62 |= 1 << (2 + b_i62)
+                for s_i62 in range(2):
+                    ym62 |= 1 << (2 + 6 + b_i62 * 2 + s_i62)
+        require(
+            ym62 in set62 and (j62 & ~ym62).bit_count() == 2,
+            f"AsympRefuter(6,2): test element y_{r_idx62} not in nonBoundaryCompl(J*)",
+        )
+        y_family62.append(ym62)
+    require(
+        all(sum(1 for ym62 in y_family62 if (ym62 & q) == q) == 4 for q in pos62),
+        "AsympRefuter(6,2): positive witnesses not covered k-2 = 4 times by Y",
     )
 
     l73, uj73, uqu73, _, def73, surp73, nbc73, av73 = asymp_refuter_closed_form(7, 3)
@@ -1569,6 +1653,139 @@ def verify_universal_max_nonatom_witnesses() -> tuple[int, int]:
             for s in half_d2e
         ),
         "DiffTwoEven-18: expected even |contractDiff|=2 witness verifying both non-inductive 2^r lift and hbal",
+    )
+
+    # (2b) MultiMinDiff-10 (n = 6, |A| = 10, |B| = 2, |C| = 8, r = 2, s = |min(D)| = 2):
+    #      |contractDiff| = 6 > 4 = 2^r strictly exceeds the 2^r bound while attaining tight equality
+    #      |contractDiff| = 6 == 2^r + 2*(s - 1), instantiating
+    #      exists_supIrred_two_mul_le_of_card_contractDiff_le_two_pow_add_two_mul_min without induction:
+    rules_mmd = [[0], [0], [1], [3], [13], [31]]
+    el_mmd_opt = generate_reachable_sets(6, rules_mmd)
+    require(el_mmd_opt is not None, "MultiMinDiff-10: reachability failed")
+    el_mmd = el_mmd_opt if el_mmd_opt is not None else []
+    verify_is_antimatroid(6, el_mmd, "MultiMinDiff-10")
+    set_mmd = set(el_mmd)
+    b_mmd = {s for s in set_mmd if not (s & 1)}
+    c_mmd = {s ^ 1 for s in set_mmd if (s & 1)}
+    d_mmd = c_mmd - b_mmd
+    min_d_mmd = [m for m in d_mmd if not any(y != m and (m & y) == y for y in d_mmd)]
+    atoms_mmd = [b for b in range(6) if (1 << b) in set_mmd]
+    require(
+        len(set_mmd) == 10
+        and len(b_mmd) == 2
+        and len(c_mmd) == 8
+        and len(atoms_mmd) == 2
+        and len(d_mmd) == 6
+        and len(d_mmd) > (1 << len(atoms_mmd))
+        and len(min_d_mmd) == 2
+        and len(d_mmd) == (1 << len(atoms_mmd)) + 2 * (len(min_d_mmd) - 1)
+        and all(
+            2 * sum(1 for x in set_mmd if (x & (m | 1)) == (m | 1)) <= len(set_mmd)
+            for m in min_d_mmd
+        ),
+        "MultiMinDiff-10: expected tight |D| = 6 = 2^r + 2*(s-1) > 4 = 2^r non-inductive witness",
+    )
+
+    # (2c) Surgical non-join-prime pair (B_surg, C_surg, A_surg) at m = 6 (n = 14, |B| = 36, |C| = 303,
+    #      |A| = 339): refutes unweighted Duffus-Sands superadditivity Omega(A) >= Omega(C) + Omega(B)
+    #      (Omega(A) < Omega(C) via maximal non-join-prime q = 3 in J(B) cap J(C) with 2*u_B(3) = 40 > 36),
+    #      while verifying Omega(A) > 0, Weighted Duffus-Sands Omega(A) >= 2^{2-b} Omega(C) + 2^{2-c} Omega(B),
+    #      One-Point Antimatroid Dismantling (AntimatroidDismantling.lean), Predecessor Doubling Injection,
+    #      Monotone Witness Persistence, and Maximal Join-Irreducible Averaging S_max(A_surg) = 737 > 0:
+    rules_bsurg = [[0], [1, 16], [18], [1], [0], [17], [1]]
+    el_bsurg_opt = generate_reachable_sets(7, rules_bsurg)
+    require(el_bsurg_opt is not None, "B_surg: reachability failed")
+    el_bsurg = el_bsurg_opt if el_bsurg_opt is not None else []
+    rem_bsurg = verify_is_antimatroid(7, el_bsurg, "B_surg")
+    set_bsurg = set(el_bsurg)
+    require(
+        len(el_bsurg) == 36
+        and rem_bsurg[3].bit_count() == 1
+        and sum(1 for x in el_bsurg if (x & 3) == 3) == 20,
+        "B_surg: expected |B|=36 with heavy maximal join-irreducible q=3 (u_B=20/36)",
+    )
+    # Verify Predecessor Doubling Injection on all Q in J(B_surg):
+    for q_bs in [x for x in el_bsurg if x != 0 and rem_bsurg[x].bit_count() == 1]:
+        e_bs = (rem_bsurg[q_bs] & -rem_bsurg[q_bs]).bit_length() - 1
+        qm_bs = q_bs ^ (1 << e_bs)
+        require(
+            qm_bs in set_bsurg
+            and sum(1 for z in el_bsurg if (z & qm_bs) == qm_bs)
+            <= 2 * sum(1 for z in el_bsurg if (z & q_bs) == q_bs),
+            "B_surg: Predecessor Doubling Injection failed",
+        )
+    # Build C_surg (m = 6, n = 13) and A_surg (n = 14) by union-closure:
+    c_seed = set(el_bsurg) | {20, 28, 60, 124} | {124 | (s_m << 7) for s_m in range(1, 64)}
+    stk_cs = list(c_seed)
+    set_csurg: set[int] = set()
+    while stk_cs:
+        w_cs = stk_cs.pop()
+        if w_cs in set_csurg:
+            continue
+        set_csurg.add(w_cs)
+        for y_cs in list(set_csurg):
+            if (w_cs | y_cs) not in set_csurg:
+                stk_cs.append(w_cs | y_cs)
+    el_csurg = sorted(set_csurg)
+    rem_csurg = verify_is_antimatroid(13, el_csurg, "C_surg(m=6)")
+    abit_surg = 1 << 13
+    el_asurg = sorted(list(set_bsurg) + [x | abit_surg for x in el_csurg])
+    set_asurg = set(el_asurg)
+    rem_asurg = {
+        x: sum((1 << b_i) for b_i in range(14) if ((x >> b_i) & 1) and ((x ^ (1 << b_i)) in set_asurg))
+        for x in el_asurg
+    }
+    require(
+        len(el_csurg) == 303
+        and len(el_asurg) == 339
+        and all(rem_asurg[x] != 0 for x in el_asurg if x != 0),
+        "A_surg(m=6): unexpected sizes or accessibility failure",
+    )
+
+    def _duffus_sands_omega(elems_f: list[int], rem_f: dict[int, int]) -> Fraction:
+        nf = len(elems_f)
+        tot_om = Fraction(0)
+        for q_f in elems_f:
+            if q_f != 0 and rem_f[q_f].bit_count() == 1:
+                exp_f = nf - 2 * sum(1 for z_f in elems_f if (z_f & q_f) == q_f)
+                term_f = (Fraction(1 << exp_f) if exp_f >= 0 else Fraction(1, 1 << (-exp_f))) - 1
+                tot_om += term_f
+        return tot_om
+
+    om_bsurg = _duffus_sands_omega(el_bsurg, rem_bsurg)
+    om_csurg = _duffus_sands_omega(el_csurg, rem_csurg)
+    om_asurg = _duffus_sands_omega(el_asurg, rem_asurg)
+    wds_rhs = Fraction(1, 1 << (len(el_bsurg) - 2)) * om_csurg + Fraction(
+        1, 1 << (len(el_csurg) - 2)
+    ) * om_bsurg
+    j_asurg = [x for x in el_asurg if x != 0 and rem_asurg[x].bit_count() == 1]
+    max_j_asurg = [q for q in j_asurg if not any(w != q and (w & q) == q for w in j_asurg)]
+    s_max_asurg = sum(
+        len(el_asurg) - 2 * sum(1 for z in el_asurg if (z & q) == q) for q in max_j_asurg
+    )
+    # Also verify full 267-step One-Point Antimatroid Dismantling from C_surg(m=6) down to B_surg:
+    cur_dism = set(el_csurg)
+    dism_steps = 0
+    while len(cur_dism) > len(set_bsurg):
+        j_dism = [
+            x
+            for x in cur_dism
+            if x != 0
+            and x not in set_bsurg
+            and sum(1 for b_i in range(13) if ((x >> b_i) & 1) and ((x ^ (1 << b_i)) in cur_dism)) == 1
+        ]
+        require(len(j_dism) >= 1, "C_surg->B_surg dismantling: J(C') \\ B empty")
+        r_del = max(j_dism, key=lambda x: (x.bit_count(), x))
+        cur_dism.remove(r_del)
+        dism_steps += 1
+    require(
+        cur_dism == set_bsurg
+        and dism_steps == 267
+        and om_asurg > 0
+        and om_asurg < om_csurg
+        and om_asurg >= wds_rhs
+        and s_max_asurg == 737,
+        f"A_surg(m=6): expected unweighted Omega refutation + weighted Omega/dismantling/S_max=737 pass, got s_max={s_max_asurg}",
     )
 
     # (3) Coatom seesaw split verification:
