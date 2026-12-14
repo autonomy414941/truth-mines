@@ -45,9 +45,9 @@ private theorem mixed_upper {v : J → ℕ → K} (hi : LinearIndependent K (atS
 
 omit [Sampling] in
 private theorem cancel_dimension {m d a n : ℕ} (hm : 0 < m) (hn : 0 < n) (hd : d ≤ a * (2 * m))
-    {D H w h : ℝ} (hD : 0 ≤ D) (hH : 0 ≤ H) (hh : h ≤ H * n)
-    (hgain : m * (w * n - 3 * n) ≤ D * (2 * d * h + n)) :
-    w ≤ 3 + D * (4 * a * H + 1) := by
+    {D H w h C : ℝ} (hD : 0 ≤ D) (hH : 0 ≤ H) (hh : h ≤ H * n)
+    (hgain : m * (w * n - C * n) ≤ D * (2 * d * h + n)) :
+    w ≤ C + D * (4 * a * H + 1) := by
   have hd' : (d : ℝ) ≤ a * (2 * (m : ℝ)) := by exact_mod_cast hd
   have hm' : (1 : ℝ) ≤ m := by exact_mod_cast hm
   have hn' : 0 < (n : ℝ) := by exact_mod_cast hn
@@ -60,6 +60,47 @@ private theorem cancel_dimension {m d a n : ℕ} (hm : 0 < m) (hn : 0 < n) (hd :
       _ = _ := by ring
   apply le_of_mul_le_mul_right _ (show (0 : ℝ) < m * (n : ℝ) by positivity)
   linarith only [hgain, mul_le_mul_of_nonneg_left hb hD]
+
+theorem precision_bound_of_restrictions [Nonempty I]
+    {u : I → ℕ → K}
+    {v : J → ℕ → K} (hv' : LinearIndependent K (atScale ∘ v))
+    {x : A → ℕ → K} (hx : ∀ i, Moderate (x i)) (a : J → A)
+    {t : J → ℕ → K} (ht : ∀ j, t j ∈ shifts K) (hv : ∀ j, v j = x (a j) * t j)
+    (hd : Fintype.card J ≤ Fintype.card A * (2 * Fintype.card I))
+    {H : ℝ} (hH : 0 ≤ H) (hh : ∀ᶠ n in along, (∑ i, height (x i n)) ≤ H * n)
+    (U : Submodule K ℂ) [Module.Finite K U] (M : I → J → ℂ)
+    (hM : ∀ i j, M i j ∈ PeriodComplex) (hU : ∀ i j, M i j ∈ U)
+    {C : ℝ} (hres : ∀ᶠ n in along, ∀ (X : Set I) (Y : Set J) (r : ℝ),
+      (∀ i ∈ X, r < logSize K (algebraMap K ℂ (u i n)) - C * n) →
+      (∀ j ∉ Y, logSize K (algebraMap K ℂ (v j n)) ≤ r) →
+      LinearIndependent K (fun i : X => fun j : Y => M i j))
+    {w : ℝ} (hsmall : ∀ᶠ n in along, ∀ i, lin (M i) (fun j => v j n) ≠ 0 →
+      logSize K (lin (M i) (fun j => v j n)) ≤ logSize K (algebraMap K ℂ (u i n)) - w * n) :
+    w ≤ C + finrank K U * (4 * Fintype.card A * H + 1) := by
+  have hmix := mixed_upper hv' hx a ht hv M hM
+  suffices ∀ᶠ _ : ℕ in along, w ≤ C + finrank K U * (4 * Fintype.card A * H + 1) from
+    this.exists.choose_spec
+  filter_upwards [hres,hmix,hsmall,hh,(eventually_gt_atTop 0).filter_mono along_le]
+    with n hr hm hs hh' hn
+  let e (j : J) := logSize K (algebraMap K ℂ (v j n))
+  let s (i : I) := logSize K (algebraMap K ℂ (u i n))
+  obtain ⟨g,hg,hgain⟩ := row_selection U M hU e s (w * n) (C * n) (fun r =>
+    hr {i | s i - w * n ≤ r ∧ r < s i - C * n} {j | r < e j} r
+      (fun _ h => h.2) (fun _ h => le_of_not_gt h))
+  obtain ⟨hne,hb⟩ := hm g hg
+  have hle : (∑ j, logSize K (lin (rows M (g j)) (fun k => v k n))) ≤
+      ∑ j, Sum.elim e (fun i => s i - w * n) (g j) := by
+    refine Finset.sum_le_sum fun j _ => ?_
+    have hj := hne j
+    cases h : g j with
+    | inl k =>
+      simp [rows, lin, Pi.single_apply, e]
+    | inr i =>
+      rw [h] at hj
+      exact hs i hj
+  refine cancel_dimension Fintype.card_pos hn hd (Nat.cast_nonneg _) hH hh'
+    (hgain.trans (mul_le_mul_of_nonneg_left ?_ (Nat.cast_nonneg _)))
+  exact (sub_le_sub_left hle _).trans hb
 
 theorem precision_bound [Nonempty I]
     {u : I → ℕ → K} (hu : ∀ i, u i ∈ shifts K) (hi : LinearIndependent K (atScale ∘ u))
@@ -76,30 +117,7 @@ theorem precision_bound [Nonempty I]
     {w : ℝ} (hsmall : ∀ᶠ n in along, ∀ i, lin (M i) (fun j => v j n) ≠ 0 →
       logSize K (lin (M i) (fun j => v j n)) ≤ logSize K (algebraMap K ℂ (u i n)) - w * n) :
     w ≤ 3 + finrank K U * (4 * Fintype.card A * H + 1) := by
-  have hres := independent_restrictions hu hi M f v p hp he
-  have hmix := mixed_upper hv' hx a ht hv M hM
-  suffices ∀ᶠ _ : ℕ in along, w ≤ 3 + finrank K U * (4 * Fintype.card A * H + 1) from
-    this.exists.choose_spec
-  filter_upwards [hres,hmix,hsmall,hh,(eventually_gt_atTop 0).filter_mono along_le]
-    with n hr hm hs hh' hn
-  let e (j : J) := logSize K (algebraMap K ℂ (v j n))
-  let s (i : I) := logSize K (algebraMap K ℂ (u i n))
-  obtain ⟨g,hg,hgain⟩ := row_selection U M hU e s (w * n) (3 * n) (fun r =>
-    hr {i | s i - w * n ≤ r ∧ r < s i - 3 * n} {j | r < e j} r
-      (fun _ h => h.2) (fun _ h => le_of_not_gt h))
-  obtain ⟨hne,hb⟩ := hm g hg
-  have hle : (∑ j, logSize K (lin (rows M (g j)) (fun k => v k n))) ≤
-      ∑ j, Sum.elim e (fun i => s i - w * n) (g j) := by
-    refine Finset.sum_le_sum fun j _ => ?_
-    have hj := hne j
-    cases h : g j with
-    | inl k =>
-      simp [rows, lin, Pi.single_apply, e]
-    | inr i =>
-      rw [h] at hj
-      exact hs i hj
-  refine cancel_dimension Fintype.card_pos hn hd (Nat.cast_nonneg _) hH hh'
-    (hgain.trans (mul_le_mul_of_nonneg_left ?_ (Nat.cast_nonneg _)))
-  exact (sub_le_sub_left hle _).trans hb
+  exact precision_bound_of_restrictions hv' hx a ht hv hd hH hh U M hM hU
+    (independent_restrictions hu hi M f v p hp he) hsmall
 
 end TruthMines.Cobham

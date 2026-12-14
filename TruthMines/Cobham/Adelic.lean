@@ -52,27 +52,48 @@ private theorem proj_bound [Nonempty J] {v : J → ℕ → K}
   filter_upwards [h, (escapes hi).eventually_ne] with n hn hn'
   exact (projHt_le_heights hn').trans hn
 
-theorem shift_lower {u : I → ℕ → K} (hu : ∀ i, u i ∈ shifts K)
+/-- The weighted logarithm at any place, with the same convention at zero as `Real.log`. -/
+def localSize (v : Place K) (x : K) := v.weight * log (v.abv x)
+
+omit [Algebra K ℂ] [Sampling] in
+theorem localSize_mul (v : Place K) {x y : K} (hx : x ≠ 0) (hy : y ≠ 0) :
+    localSize v (x * y) = localSize v x + localSize v y := by
+  simp only [localSize, map_mul, log_mul (v.abv.pos hx).ne' (v.abv.pos hy).ne', mul_add]
+
+omit [Algebra K ℂ] in
+theorem common_marks_at (v : Place K) {u : I → ℕ → K} (hu : ∀ i, u i ∈ shifts K) :
+    ∃ S : Marks K, v ∈ S ∧ ∀ i n, Supported S (u i n) := by
+  obtain ⟨S,hS⟩ := common_marks hu
+  cases v with
+  | inf w => exact ⟨S,trivial,hS⟩
+  | fin w =>
+    refine ⟨⟨insert w S.finite⟩, Finset.mem_insert_self .., fun i n =>
+      ⟨(hS i n).ne, fun v hv => (hS i n).out v (fun h => hv ?_)⟩⟩
+    cases v with
+    | inf z => trivial
+    | fin z => exact Finset.mem_insert_of_mem h
+
+omit [Algebra K ℂ] in
+theorem shift_lower_at (v : Place K) {u : I → ℕ → K} (hu : ∀ i, u i ∈ shifts K)
     (hi : LinearIndependent K (atScale ∘ u)) (b : I → K) (i : I) (hb : b i ≠ 0) :
     ∀ᶠ n in along, (∑ k, b k * u k n) ≠ 0 ∧
-      logSize K (algebraMap K ℂ (u i n)) ≤
-        logSize K (algebraMap K ℂ (∑ k, b k * u k n)) + n := by
+      localSize v (u i n) ≤ localSize v (∑ k, b k * u k n) + n := by
   have : Nonempty I := ⟨i⟩
   obtain ⟨B,hB,hHt⟩ := proj_bound hi (fun j => (hu j).1)
-  obtain ⟨S,hS⟩ := common_marks hu
-  let σ := algebraMap K ℂ
-  let w := evaluation S σ
-  have ht := one_form (escapes hi) scale_tendsto hB hHt w σ (fun _ => rfl)
-    (σ ∘ b) (fun j => mem_coeffField (b := w.val.base) σ (b j)) i (map_ne_zero_of_mem_nonZeroDivisors σ σ.injective
-      (mem_nonZeroDivisors_of_ne_zero hb)) zero_lt_one
+  obtain ⟨S,hv,hS⟩ := common_marks_at v hu
+  obtain ⟨σ,hσ⟩ := realize v
+  let w : S := ⟨v,hv⟩
+  have ht := one_form (escapes hi) scale_tendsto hB hHt w σ hσ
+    (σ ∘ b) (fun j => mem_coeffField (b := v.base) σ (b j)) i
+    ((map_ne_zero_iff σ σ.injective).mpr hb) zero_lt_one
   filter_upwards [ht] with n hn
-  have he : (∑ j, (σ ∘ b) j * σ (u j n)) = σ (∑ j, b j * u j n) := lin_map b _
+  have he : (∑ j, (σ ∘ b) j * σ (u j n)) = σ (∑ j, b j * u j n) := by simp
   have hn' := hn.2 (fun _ => 1) (fun j => u j n) (fun _ => (one_mul _).symm)
     (fun j => hS j n)
-  have hp : 0 < ‖(∑ j, (σ ∘ b) j * σ (u j n) : ℂ)‖ := hn.1
+  have hp : 0 < ‖(∑ j, (σ ∘ b) j * σ (u j n))‖ := hn.1
   rw [he, norm_pos_iff] at hp
   refine ⟨fun h => hp (by rw [h, map_zero]), ?_⟩
-  erw [he] at hn'
+  erw [he, hσ] at hn'
   simp only [height_one, Finset.sum_const_zero, mul_zero, add_zero, one_mul] at hn'
   exact hn'
 

@@ -72,9 +72,10 @@ omit [Sampling] in
 @[simp] theorem powerProduct_zero (s : R → ℕ → K) (m : ℕ) :
     powerProduct s m 0 = 1 := by simp [powerProduct]
 
-theorem powerProduct_mem [NumberField K] {s : R → ℕ → K} (hs : ∀ i, s i ∈ shifts K)
-    (m : ℕ) (e : Powers R m) : powerProduct s m e ∈ shifts K :=
-  Submonoid.prod_mem _ fun i _ => (shifts K).pow_mem (hs i) _
+omit [Sampling] in
+theorem powerProduct_mem {S : Submonoid (ℕ → K)} {s : R → ℕ → K} (hs : ∀ i, s i ∈ S)
+    (m : ℕ) (e : Powers R m) : powerProduct s m e ∈ S :=
+  Submonoid.prod_mem _ fun i _ => S.pow_mem (hs i) _
 
 omit [Sampling] in
 theorem advance (s : R → ℕ → K) (m : ℕ) (e : Powers R m) (r : R) :

@@ -20,8 +20,21 @@ open scoped Classical
 
 variable {K A B D : Type} [Field K] [NumberField K] [Sampling]
 
-def shifted (x : A → ℕ → K) : Submodule K (ℕ → K) :=
-  Submodule.span K {y | ∃ a t, t ∈ shifts K ∧ x a * t = y}
+def shiftedBy (S : Submonoid (ℕ → K)) (x : A → ℕ → K) : Submodule K (ℕ → K) :=
+  Submodule.span K {y | ∃ a t, t ∈ S ∧ x a * t = y}
+
+omit [NumberField K] [Sampling] in
+theorem mem_shiftedBy {S : Submonoid (ℕ → K)} (x : A → ℕ → K) (a : A)
+    {t : ℕ → K} (ht : t ∈ S) : x a * t ∈ shiftedBy S x :=
+  Submodule.subset_span ⟨a,t,ht,rfl⟩
+
+def shifted (x : A → ℕ → K) : Submodule K (ℕ → K) := shiftedBy (shifts K) x
+
+theorem shiftedBy_le {S : Submonoid (ℕ → K)} (hS : S ≤ shifts K) (x : A → ℕ → K) :
+    shiftedBy S x ≤ shifted x := by
+  apply Submodule.span_le.mpr
+  rintro _ ⟨a,t,ht,rfl⟩
+  exact mem_shiftedBy x a (hS ht)
 
 theorem mem_shifted (x : A → ℕ → K) (a : A) {t : ℕ → K} (ht : t ∈ shifts K) :
     x a * t ∈ shifted x := Submodule.subset_span ⟨a,t,ht,rfl⟩
@@ -57,9 +70,10 @@ theorem shifted_mul {x : A → ℕ → K} {y : B → ℕ → K} {p q : ℕ → K
       rw [mul_mul_mul_comm]
       exact mem_shifted _ (a,b) ((shifts K).mul_mem hu hv)
 
-theorem finite_shifts [Fintype D] (x : A → ℕ → K) (p : D → ℕ → K)
-    (hp : ∀ k, p k ∈ shifted x) :
-    ∃ (R : Type) (_ : Fintype R) (s : R → ℕ → K), (∀ r, s r ∈ shifts K) ∧
+omit [NumberField K] [Sampling] in
+theorem finite_shifts {S : Submonoid (ℕ → K)} [Fintype D] (x : A → ℕ → K) (p : D → ℕ → K)
+    (hp : ∀ k, p k ∈ shiftedBy S x) :
+    ∃ (R : Type) (_ : Fintype R) (s : R → ℕ → K), (∀ r, s r ∈ S) ∧
       ∀ k, p k ∈ Submodule.span K (Set.range fun i : A × R => x i.1 * s i.2) := by
   choose T hT hm using fun k => Submodule.mem_span_finite_of_mem_span (hp k)
   let R := (k : D) × T k

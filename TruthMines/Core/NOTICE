@@ -492,3 +492,11 @@ criterion from
 [OpenAI Math, Shared/LinearDisjoint](https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/OAI/NumberTheory/Transcendence/Shared/LinearDisjoint.lean)
 under the [Apache License 2.0](LICENSE-APACHE). The extraction changes
 the auxiliary namespace for Lean and Mathlib 4.35.0.
+
+## Local bounds at number-field places (Apache-2.0)
+
+[LocalBounds](NumberTheory/Arith/Place/LocalBounds.lean) adapts the finite
+sum and local height estimates from
+[OpenAI Math, Schanuel/Places/Height](https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/OAI/NumberTheory/Transcendence/Schanuel/Places/Height.lean)
+under the [Apache License 2.0](LICENSE-APACHE). The extraction uses the
+normalized places of a number field and separates a constant term.

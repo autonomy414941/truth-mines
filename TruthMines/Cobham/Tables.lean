@@ -69,8 +69,10 @@ structure Table (x : A → ℕ → K) (p : D → ℕ → K) where
 
 attribute [instance] Table.firstFinite Table.secondFinite Table.firstNonempty Table.secondNonempty
 
-theorem make_table [Fintype D] (x : A → ℕ → K) (hx : ∃ a, x a = 1)
-    (p : D → ℕ → K) (hp : ∀ k, p k ∈ shifted x) : Nonempty (Table x p) := by
+theorem make_table_over [Fintype D] {S : Submonoid (ℕ → K)} (hS : S ≤ shifts K)
+    (x : A → ℕ → K) (hx : ∃ a, x a = 1)
+    (p : D → ℕ → K) (hp : ∀ k, p k ∈ shiftedBy S x) :
+    ∃ T : Table x p, (∀ i, T.u i ∈ S) ∧ (∀ j, T.t j ∈ S) := by
   obtain ⟨R,hR,s,hs,h⟩ := finite_shifts x p hp
   obtain ⟨m,hm⟩ := stable_rank s
   obtain ⟨L⟩ := can_trim (powerProduct s m)
@@ -105,13 +107,18 @@ theorem make_table [Fintype D] (x : A → ℕ → K) (hx : ∃ a, x a = 1)
     rw [mul_assoc, he]
     exact multiply_block x q T b e
   choose C hC using fun k i => V.write (hmap k i)
-  refine ⟨L.I, V.I, inferInstance, inferInstance, hL, hV, u, y ∘ V.idx,
+  refine ⟨⟨L.I, V.I, inferInstance, inferInstance, hL, hV, u, y ∘ V.idx,
     (fun j => (V.idx j).1), (fun j => q (T.idx (V.idx j).2)), C,
-    (fun _ => powerProduct_mem hs ..), (fun _ => powerProduct_mem hs ..),
-    (fun _ => rfl), L.li, V.li, ?_, ?_⟩
+    (fun _ => hS (powerProduct_mem hs ..)), (fun _ => hS (powerProduct_mem hs ..)),
+    (fun _ => rfl), L.li, V.li, ?_, ?_⟩, (fun _ => powerProduct_mem hs ..), (fun _ => powerProduct_mem hs ..)⟩
   · have hb := Fintype.card_le_of_injective V.idx V.inj
     rw [Fintype.card_prod] at hb
     exact hb.trans (Nat.mul_le_mul_left _ hm')
   · exact eventually_all.mpr fun k => eventually_all.mpr fun i => hC k i
+
+theorem make_table [Fintype D] (x : A → ℕ → K) (hx : ∃ a, x a = 1)
+    (p : D → ℕ → K) (hp : ∀ k, p k ∈ shifted x) : Nonempty (Table x p) := by
+  obtain ⟨T,_⟩ := make_table_over le_rfl x hx p hp
+  exact ⟨T⟩
 
 end TruthMines.Cobham
