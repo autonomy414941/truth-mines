@@ -1,10 +1,11 @@
 import TruthMines.HigherDimErdosSzekeres.Main
+import TruthMines.HigherDimErdosSzekeres.Spatial7Hole
 
 /-!
 # Named Questions and Frontier for Higher-Dimensional Erdős–Szekeres Numbers
 
 This module registers our formally proved lower bounds `g^(5)(9) ≥ 13`, `h^(5)(9) ≥ 13`,
-`g^(4)(8) ≥ 13`, `h^(4)(8) ≥ 13`, `g^(4)(9) ≥ 15`, and `h^(4)(9) ≥ 15`, together with open
+`g^(4)(8) ≥ 13`, `h^(4)(8) ≥ 13`, `g^(4)(9) ≥ 15`, `h^(4)(9) ≥ 15`, and `h^(3)(7) ≥ 14`, together with open
 follow-up questions on higher-dimensional Erdős–Szekeres and convex hole thresholds.
 -/
 
@@ -74,13 +75,16 @@ def FourDimNineHoleLowerBound : Prop :=
 theorem dim4Hole9LowerBound_proved : FourDimNineHoleLowerBound :=
   convexHoleThreshold_4_9_ge
 
-/-! ## Open questions in the vein -/
-
 /-- **Spatial 7-Hole Lower Bound (`h^(3)(7) ≥ 14`)**:
-Does there exist a 13-point general-position configuration in `ℝ^3` containing no
-7-element convex hole? -/
+a 13-point general-position configuration in `ℝ^3` has no 7-element convex hole. -/
 def SpatialSevenHoleLowerBound : Prop :=
   ((14 : ℕ) : ENat) ≤ convexHoleThreshold 3 7
+
+/-- Unconditional formal proof of `SpatialSevenHoleLowerBound`. -/
+theorem spatial7HoleLowerBound_proved : SpatialSevenHoleLowerBound :=
+  convexHoleThreshold_3_7_ge_fourteen
+
+/-! ## Open questions in the vein -/
 
 /-- **4-Dimensional 9-Gon Stronger Lower Bound (`g^(4)(9) ≥ 16`)**:
 Does there exist a 15-point general-position configuration in `ℝ^4` containing no
