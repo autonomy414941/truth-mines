@@ -507,3 +507,31 @@ Dirichlet estimate `L(x, y) ≤ 1 / 2`.
   (when `∀ n, 2 ≤ b n`, and `|κ_N| ≤ 2` universally) satisfying
   `d_N(β₁) + d_N(β₂) - d_N(β₁ + β₂) = κ_{N+1} + b_N κ_N - κ_{N-1}`
   (`ostrowskiAddCarry_exact_automaton`).
+* `CarryWronskianConvolutionAndBiquadraticUnitSymmetry.lean` — Sturm–Liouville discrete Green's
+  second identity, Carry–Wronskian 2D convolution collapse, `Bad(ℝ)`-free subquadratic `p^{3/2}`
+  quantum carry cancellation, exact `↔` even-shift renormalization, and biquadratic `(2 + √3)^r`
+  Pell-unit orbit symmetry: proves the universal continuant Green's second identity
+  `∑_{k ∈ [A, B]} (f_k (Δ_b^+ g)_k + (Δ_b f)_k g_k) = W(f, g)_B - W(f, g)_{A - 1}`
+  (`continuant_greens_second_identity`), collapsing `p` times the finite-window Green's potential
+  and 2D Ostrowski double sum across **any** one-sided zero run `[A, B]` of `±p β` into the exact
+  integer carry dot product `∑_{j ∈ [u, U]} (-1)^j c_j γ_j ∈ ℤ` plus boundary Wronskians whose
+  `O(p)` carry magnitude cancels `1 / p` identically
+  (`ostrowskiGreensPotential_carry_wronskian_collapse`,
+  `ostrowskiSignedWord_mod_p_carry_cancellation_bound`); proves shifted Ostrowski block gap
+  separation and `Bad(ℝ)`-free telescoping bounds to establish modulo-`p` quantum carry
+  cancellation whenever `p < cfDen (cfShift b u) W`
+  (`universal_subquadratic_carry_cancellation_zero_run_bound`), breaking the single-multiplier `p²`
+  barrier for `α = √2` down to **`p √p = p^{3/2}`**, sharpening the `(√2, β)` zero-run ceiling
+  under `q ‖q √2‖ ‖q β‖ ≥ η₀ > 0` from quartic `O(p⁴)` down to cubic
+  `η₀² (1 + √2)^L < 3686400 p³` (`L ≤ 3 log_{1+√2} P + O(1)`), and proving
+  `LittlewoodPair (Real.sqrt 2) β` from any subcubic zero-run sequence `p_n³ / (1 + √2)^{L_n} → 0`
+  (`sqrt2_subquadratic_p_three_halves_zero_run_bound`,
+  `sqrt2_cubic_ostrowski_zero_run_ceiling_of_lower_bound`,
+  `littlewoodPair_sqrt2_of_subcubic_ostrowski_zero_runs`); proves the exact necessary-and-sufficient
+  (`↔`) even-shift renormalization criterion `d_{2s}(β) < b(2 s)` holding unconditionally across
+  all even zero-run indices (`inhomOstrowski_even_shift_renormalization_iff`); and proves exact
+  base-`b` Ostrowski digit isomorphism between Pell-unit geometric powers `±(x₁ + y₁ √d)^r` /
+  `±(x₁ + y₁ √d)^r √d` and coprime integer multiples `±Y_r √d` / `±X_r √d`, yielding the subcubic
+  `3 r` single-orbit criterion and consecutive-power `±(2 + √3)^r, ±(2 + √3)^{r+1}` zero-run mutual
+  exclusion on `(√2, √3)` (`pellUnitOrbit_ostrowski_digit_isomorphism`,
+  `sqrt2_sqrt3_pell3_unit_orbit_subcubic_and_mutual_exclusion`).
