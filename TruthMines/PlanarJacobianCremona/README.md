@@ -64,8 +64,70 @@ $\mathbb{A}^2_K$, genuine birational maps $\Phi, \Psi \in \mathrm{Cr}_2(K) \setm
 ## Main Results
 
 All theorems are proved over **any** characteristic-zero field `K` (`[Field K] [CharZero K]`,
-without requiring algebraic closure) across 24 modules (32,459 lines of Lean 4) with `0` `sorry`,
+without requiring algebraic closure) across 27 modules (34,597 lines of Lean 4) with `0` `sorry`,
 `0` custom `axiom`, and `0` `native_decide`:
+
+0. **All-Depth Structural Foundations: Universal Projective Contraction (`Step A`), Unconditional
+   Unit-`numJac` Exclusion (`deg(numJac) = 0`), All-Depth Branch-Curve Contraction (`Step B1`),
+   All-Depth Squarefree-Jacobian & Disjoint-Center Polynomial-Inverse Exclusions, Elementary UFD
+   Two-Value Picard Lemma, and Scylla–Charybdis Squared-Factor Obstruction**
+   (`dvd_numJac_of_sq_dvd_denom`, `squarefree_denom_of_isUnit_numJac`, `numJac_mul_common`,
+   `twoSided_cremona_algClosed_transfer`,
+   `not_isPlanarKellerPair_of_arbitrary_twoSided_cremona_isUnit_numJac`,
+   `cremona_finite_contraction_of_irreducible_dvd_numJac`,
+   `cremona_projective_contraction_of_irreducible_dvd_numJac`
+   in `CremonaContractedFactor.lean`;
+   `not_common_dvd_cremona_inverse_pullback_of_isPlanarKellerPair`,
+   `allDepth_Qgamma_prime_contracts_to_branchCurve`,
+   `isRelPrime_mvPoly_map_of_isRelPrime`,
+   `squarefree_mvPoly_map_of_squarefree_charZero`,
+   `not_isPlanarKellerPair_of_allDepth_polyInverse_disjoint_branchCurve`,
+   `not_isPlanarKellerPair_of_allDepth_polyInverse_squarefree_jacobian`,
+   `crossFibrationThreeStagePolyInverseCremona_witness`,
+   `not_isPlanarKellerPair_of_arbitrary_preCremona_crossFibrationThreeStagePost`
+   in `AllDepthPolyInverseAndBranchContraction.lean`;
+   `eq_C_pair_of_two_unit_linear_combinations`,
+   `eq_algebraMap_of_two_unit_linear_combinations_frac`,
+   `eq_algebraMap_of_omits_two_values_frac`,
+   `isUnit_linear_comb_of_sq_dvd_squarefree_mul_pow`,
+   `not_isPlanarKellerPair_of_two_squarefree_pullback_sq_dvd`,
+   `titanThreeStageAdversarialCremona_witness`,
+   `not_isPlanarKellerPair_of_arbitrary_preCremona_titanThreeStagePost`
+   in `AlgebraicPicardObstruction.lean`):
+   - **Automatic Squarefreeness & All-Depth Unit-`numJac` Exclusion (`deg(numJac) = 0` Base Case)**:
+     Over any commutative ring $R$, $h^2 \mid M \implies h \mid \mathrm{numJac}(M, R_1, R_2)$
+     (with no coprimality assumption on $(M, R_1, R_2)$), so $\mathrm{IsUnit}(\mathrm{numJac}(M, R_1, R_2))$
+     automatically forces $\mathrm{Squarefree}(M)$ and excludes **100% of arbitrary-depth
+     $\Psi \in \mathrm{Cr}_2(K)$ with unit inverse-Jacobian numerator** against **100% of
+     $\Phi \in \mathrm{Cr}_2(K)$**.
+   - **Universal Projective & Branch-Curve Contraction (`Step A` & `Step B1`)**: For **every**
+     $\Psi \in \mathrm{Cr}_2(L)$ ($L = \overline{K}$) of **arbitrary stage depth** with reduced
+     inverse $(R_1 / M, R_2 / M)$, every irreducible $f \mid \mathrm{numJac}(M, R_1, R_2)$ is
+     contracted by $[M : R_1 : R_2]$ to a constant point $[c_0 : c_1 : c_2] \in \mathbb{P}^2(L)$
+     (`cremona_projective_contraction_of_irreducible_dvd_numJac`), and every irreducible factor
+     $\pi \mid Q_\gamma$ with $\pi \nmid G_0$ satisfies $\pi \nmid M(F_1, F_2)$, divides $f(F_1, F_2)$
+     for an irreducible $f \mid \mathrm{numJac}(M, R_1, R_2)$ ($f \nmid M$) contracting to a finite
+     branch-curve point $(p(w_0), q(w_0)) \in \mathcal{K}(L)$, and divides $W_1 - w_0 G_0$
+     (`allDepth_Qgamma_prime_contracts_to_branchCurve`).
+   - **All-Depth Polynomial-Inverse Exclusions (`M = 1`, Arbitrary Stage Depth)**: Unconditionally
+     excludes **100% of arbitrary-depth polynomial-inverse post-Cremona maps**
+     $\Psi^{-1}(u_1, u_2) = (R_1, R_2)$ (with **no** de Jonquières or fibration hypothesis) against
+     **100% of $\Phi \in \mathrm{Cr}_2(K)$** whenever either no contracted curve of $\Psi^{-1}$
+     lands on $\mathcal{K}(\overline{K})$ or $\mathrm{Squarefree}([R_1, R_2])$ — illustrated by an
+     explicit cross-fibration 3-stage `monomial ∘ translation ∘ monomial` witness
+     `crossFibrationThreeStagePolyInverseCremona` ($[R_1, R_2] = u_1(u_1 u_2 + 1)$, mixed-degree
+     non-pencil Jacobian strictly outside every depth-1 de Jonquières double coset).
+   - **Elementary UFD Two-Value Picard & Scylla–Charybdis Squared-Factor Obstruction (Zero Geometric
+     Axioms)**: Formalizes the affine-plane regular-unit / two-value algebraic Picard lemma directly
+     in `FractionRing (MvPolynomial (Fin 2) K)` and proves that two non-proportional squared linear
+     factors $(a_1 P + b_1 Q)^2 \mid H_1(F_1, F_2) Q^{k_1}$ and
+     $(a_2 P + b_2 Q)^2 \mid H_2(F_1, F_2) Q^{k_2}$ against squarefree $H_1, H_2 \in K[u_1, u_2]$
+     for a non-constant lowest-terms $z = P / Q \in K(x, y)$ are impossible for any planar Keller
+     pair — unconditionally eliminating the 3-stage `monomial ∘ polyAut ∘ monomial` adversarial map
+     `titanThreeStageAdversarialCremona` ($M = u_1^9$, $\deg \mathrm{numJac} = 28$, genus-$0$
+     contracted curve $H_1 = u_1^4 + 3 u_1 u_2^2 - 6 u_2^3 = 0$, and 1-place-at-infinity weighted
+     $(3, 4)$ binomial $u_1^4 - 6 u_2^3$ on both odd discriminant factors $H_1$ and
+     $H_2 = 9 H_1 - u_1^3$).
 
 1. **Unconditional All-Curve, All-Velocity, All-Multiplicity Full-$\mathrm{Aff}_2(K)$ Projective-Fiber
    De Jonquières Exclusion ($\mathrm{Aut}(\mathbb{A}^2_K) \circ \Psi_m \circ \mathrm{Aff}_2(K)$ for All
@@ -445,14 +507,16 @@ simultaneously:
    $(\mathrm{Aut}(\mathbb{A}^2_K) \circ \mathrm{PGL}_3(K)) \cup
    (\mathrm{Aut}(\mathbb{A}^2_K) \circ \Psi_{\mathrm{Cr}} \circ \mathrm{Aff}_2(K)) \cup
    \bigcup_{m \ge 1} (\mathrm{Aut}(\mathbb{A}^2_K) \circ \Psi_m \circ \mathrm{Aff}_2(K))$
-   — i.e., **all** projective post-Cremona transformations, **all** standard quadratic Cremona
-   involution double cosets, and **100% of the all-multiplicity projective-fiber de Jonquières
-   double cosets $\mathrm{Aut}(\mathbb{A}^2_K) \circ \Psi_m \circ \mathrm{Aff}_2(K)$ ($m \ge 1$)
-   across all curves and velocities** are unconditionally excluded — and is a general higher-degree
-   non-projective-fiber post-Cremona map with non-constant $\mathrm{numJac}(M, R_1, R_2)$ whose
-   cleared sweep eliminant has a positive-dimensional conductor locus where every irreducible factor
-   of the non-unit reduced derivative $Q_2 = B_{W_0}(G_0, W_1) Q_\gamma$ divides
-   $G_0 \cdot (\mathrm{numJac}(M, R_1, R_2))(F_1, F_2)$.
+   — i.e., **all** unit-$\mathrm{numJac}$ arbitrary-depth post-Cremona maps (including all
+   $\mathrm{Aut}(\mathbb{A}^2_K) \circ \mathrm{PGL}_3(K)$), **all** arbitrary-depth
+   polynomial-inverse post-Cremona maps with $\mathrm{Squarefree}([R_1, R_2])$ or contracted curves
+   disjoint from $\mathcal{K}(\overline{K})$, **all** standard quadratic Cremona involution,
+   negative-row/mixed-pole $\mathrm{GL}_2(\mathbb{Z})$, all-multiplicity projective-fiber
+   ($\Psi_m$, $m \ge 1$), and rational-inverse fiber-affine de Jonquières double cosets, and
+   multi-stage Scylla–Charybdis squared-factor maps such as $\Psi_{\mathrm{titan}}$ are
+   unconditionally excluded — and is a multi-stage non-polynomial-inverse post-Cremona map with
+   non-constant $\mathrm{numJac}(M, R_1, R_2)$ whose contracted prime factors land on
+   $\mathcal{K}(\overline{K})$ (`allDepth_Qgamma_prime_contracts_to_branchCurve`).
 
 ## Module Architecture
 
@@ -654,3 +718,26 @@ simultaneously:
   (`not_isPlanarKellerPair_of_arbitrary_preCremona_polynomialFiberMultiplierMonomialWithFullAff`,
   `not_isPlanarKellerPair_of_arbitrary_preCremona_polynomialFiberMultiplierFirstCoordWithFullAff`),
   and non-squarefree witness `repeatedPoleRationalDeJonquieres_witness` ($D(X) = X^2(X + 1)^2$).
+* `CremonaContractedFactor.lean` — Automatic denominator squarefreeness under unit `numJac`
+  (`dvd_numJac_of_sq_dvd_denom`, `squarefree_denom_of_isUnit_numJac`), cubic common-factor scaling
+  (`numJac_mul_common`), canonical two-sided Cremona base-change transfer
+  (`twoSided_cremona_algClosed_transfer`), unconditional all-depth unit-`numJac` exclusion
+  (`not_isPlanarKellerPair_of_arbitrary_twoSided_cremona_isUnit_numJac`), and the Universal
+  Projective Contraction Theorem (`Step A`: `cremona_finite_contraction_of_irreducible_dvd_numJac`,
+  `cremona_projective_contraction_of_irreducible_dvd_numJac`).
+* `AllDepthPolyInverseAndBranchContraction.lean` — Base-point pullback disjointness
+  (`not_common_dvd_cremona_inverse_pullback_of_isPlanarKellerPair`), All-Depth Branch-Curve
+  Contraction Theorem (`Step B1`: `allDepth_Qgamma_prime_contracts_to_branchCurve`), bivariate
+  characteristic-zero `Squarefree` base-change (`isRelPrime_mvPoly_map_of_isRelPrime`,
+  `squarefree_mvPoly_map_of_squarefree_charZero`), unconditional all-depth polynomial-inverse
+  exclusions (`not_isPlanarKellerPair_of_allDepth_polyInverse_disjoint_branchCurve`,
+  `not_isPlanarKellerPair_of_allDepth_polyInverse_squarefree_jacobian`), and explicit cross-fibration
+  3-stage `monomial ∘ translation ∘ monomial` witness `crossFibrationThreeStagePolyInverseCremona`.
+* `AlgebraicPicardObstruction.lean` — Elementary UFD Two-Value Picard Lemma on `K(x, y)`
+  (`eq_C_pair_of_two_unit_linear_combinations`,
+  `eq_algebraMap_of_two_unit_linear_combinations_frac`,
+  `eq_algebraMap_of_omits_two_values_frac`), Universal Scylla–Charybdis Squared-Factor Pullback
+  Obstruction (`isUnit_linear_comb_of_sq_dvd_squarefree_mul_pow`,
+  `not_isPlanarKellerPair_of_two_squarefree_pullback_sq_dvd`), and unconditional all-pre-Cremona
+  exclusion of the 3-stage `monomial ∘ polyAut ∘ monomial` adversarial map
+  `titanThreeStageAdversarialCremona` (`not_isPlanarKellerPair_of_arbitrary_preCremona_titanThreeStagePost`).
