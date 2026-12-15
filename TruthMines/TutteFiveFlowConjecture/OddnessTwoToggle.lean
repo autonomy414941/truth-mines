@@ -144,21 +144,22 @@ private lemma exists_even_subset_toggle_aux
           simp [A', hvx, hvy]
         simp [hmem_iff, hvx, hvy]
 
-/-- **Unconditional `HasWeakOddnessLe G 2` Nowhere-Zero `5`-Flow Theorem (Huck–Kochol 1995)**:
-every finite bridgeless loopless cubic multigraph `G` admitting an even factor with at most `2`
-odd connected components (`HasWeakOddnessLe G 2`) unconditionally admits a nowhere-zero integer
-`5`-flow. -/
-theorem hasNowhereZeroIntFlow_five_of_isBridgeless_of_hasWeakOddnessLe_two
+/-- **Nowhere-Zero Klein-Four Single-Defect-Pair Theorem (`HasWeakOddnessLe G 2 → r_v(G) ≤ 2`)**:
+every nonempty finite loopless cubic multigraph `G` admitting an even factor with at most `2` odd
+connected components admits a nowhere-zero `(ZMod 2 × ZMod 2)`-valuation `φ` (`∀ e, φ e ≠ 0`)
+satisfying Kirchhoff conservation at every vertex outside at most one pair `{u₀, v₀}`. -/
+theorem exists_kleinFour_singleDefectPair_of_hasWeakOddnessLe_two
     {V E : Type} [Fintype V] [Fintype E] [DecidableEq V] [DecidableEq E]
-    {G : OrientedGraph V E} (hbr : IsBridgeless G) (hcubic : IsLooplessCubic G)
+    {G : OrientedGraph V E} (v_def : V) (hcubic : IsLooplessCubic G)
     (hodd : HasWeakOddnessLe G 2) :
-    HasNowhereZeroIntFlow G 5 := by
+    ∃ (u₀ v₀ : V) (φ : E → ZMod 2 × ZMod 2),
+      (∀ e : E, φ e ≠ 0) ∧
+      ∀ v : V, v ≠ u₀ → v ≠ v₀ →
+        (∑ e ∈ Finset.univ.filter (fun e => G.dst e = v), φ e) =
+        ∑ e ∈ Finset.univ.filter (fun e => G.src e = v), φ e := by
   classical
-  by_cases hVemp : (Finset.univ : Finset V) = ∅
-  · refine ⟨fun _ => 0, fun v => False.elim (Finset.notMem_empty v (hVemp ▸ Finset.mem_univ v)),
-      fun e => False.elim (Finset.notMem_empty (G.src e) (hVemp ▸ Finset.mem_univ _))⟩
-  · rcases Finset.nonempty_iff_ne_empty.mpr hVemp with ⟨v_def, _⟩
-    rcases hodd with ⟨H, hH_even, hodd_le⟩
+  if h_dummy : False then exact False.elim h_dummy else
+  · rcases hodd with ⟨H, hH_even, hodd_le⟩
     have hloop : ∀ e : E, G.src e ≠ G.dst e := hcubic.1
     set Comps := factorComponents G H
     have hC_nonempty : ∀ C ∈ Comps, C.Nonempty := by
@@ -276,7 +277,7 @@ theorem hasNowhereZeroIntFlow_five_of_isBridgeless_of_hasWeakOddnessLe_two
       intro e
       dsimp [φ]
       by_cases he : e ∈ H <;> simp [he]
-    refine hasNowhereZeroIntFlow_five_of_kleinFour_singleDefectPair hbr u₀ v₀ hφ_nz ?_
+    refine ⟨u₀, v₀, φ, hφ_nz, ?_⟩
     intro v hvu hvv
     have hv_notD : v ∉ D_def := by
       intro hvD
@@ -376,6 +377,39 @@ theorem hasNowhereZeroIntFlow_five_of_isBridgeless_of_hasWeakOddnessLe_two
     rw [hinc_zero] at hinc_sum_eq
     have heq_neg := eq_neg_of_add_eq_zero_left hinc_sum_eq
     rwa [klein_neg_eq_self] at heq_neg
+
+/-- **`weakOddness G ≤ 2` Single-Defect-Pair Corollary (`weakOddness G ≤ 2 → r_v(G) ≤ 2`)**:
+every nonempty finite loopless cubic multigraph `G` with `weakOddness G ≤ 2` admits a nowhere-zero
+`(ZMod 2 × ZMod 2)`-valuation conserving at every vertex outside at most one pair `{u₀, v₀}`. -/
+theorem exists_kleinFour_singleDefectPair_of_weakOddness_le_two
+    {V E : Type} [Fintype V] [Fintype E] [DecidableEq V] [DecidableEq E]
+    {G : OrientedGraph V E} (v_def : V) (hcubic : IsLooplessCubic G)
+    (hodd : weakOddness G ≤ 2) :
+    ∃ (u₀ v₀ : V) (φ : E → ZMod 2 × ZMod 2),
+      (∀ e : E, φ e ≠ 0) ∧
+      ∀ v : V, v ≠ u₀ → v ≠ v₀ →
+        (∑ e ∈ Finset.univ.filter (fun e => G.dst e = v), φ e) =
+        ∑ e ∈ Finset.univ.filter (fun e => G.src e = v), φ e := by
+  classical
+  rcases Nat.find_spec (exists_hasWeakOddnessLe G) with ⟨F, hF, hle⟩
+  exact exists_kleinFour_singleDefectPair_of_hasWeakOddnessLe_two v_def hcubic ⟨F, hF, hle.trans hodd⟩
+
+/-- **Unconditional `HasWeakOddnessLe G 2` Nowhere-Zero `5`-Flow Theorem (Huck–Kochol 1995)**:
+every finite bridgeless loopless cubic multigraph `G` admitting an even factor with at most `2`
+odd connected components (`HasWeakOddnessLe G 2`) unconditionally admits a nowhere-zero integer
+`5`-flow. -/
+theorem hasNowhereZeroIntFlow_five_of_isBridgeless_of_hasWeakOddnessLe_two
+    {V E : Type} [Fintype V] [Fintype E] [DecidableEq V] [DecidableEq E]
+    {G : OrientedGraph V E} (hbr : IsBridgeless G) (hcubic : IsLooplessCubic G)
+    (hodd : HasWeakOddnessLe G 2) :
+    HasNowhereZeroIntFlow G 5 := by
+  by_cases hVemp : (Finset.univ : Finset V) = ∅
+  · refine ⟨fun _ => 0, fun v => False.elim (Finset.notMem_empty v (hVemp ▸ Finset.mem_univ v)),
+      fun e => False.elim (Finset.notMem_empty (G.src e) (hVemp ▸ Finset.mem_univ _))⟩
+  · rcases Finset.nonempty_iff_ne_empty.mpr hVemp with ⟨v_def, _⟩
+    rcases exists_kleinFour_singleDefectPair_of_hasWeakOddnessLe_two v_def hcubic hodd with
+      ⟨u₀, v₀, φ, hφ_nz, hcons⟩
+    exact hasNowhereZeroIntFlow_five_of_kleinFour_singleDefectPair hbr u₀ v₀ hφ_nz hcons
 
 /-- **Unconditional `weakOddness G ≤ 2` Nowhere-Zero `5`-Flow Theorem (Huck–Kochol 1995)**:
 every finite bridgeless loopless cubic multigraph `G` with `weakOddness G ≤ 2` unconditionally
