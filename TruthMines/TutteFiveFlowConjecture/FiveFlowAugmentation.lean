@@ -9,16 +9,17 @@ import TruthMines.TutteFiveFlowConjecture.SixCutPairExclusion
 import TruthMines.TutteFiveFlowConjecture.BalancedZeroDoubleAugmentation
 import TruthMines.TutteFiveFlowConjecture.MinimalZeroForest
 import TruthMines.TutteFiveFlowConjecture.SignedTwoDoubleAugmentation
+import TruthMines.TutteFiveFlowConjecture.BalancedTwoSignReversal
 import TruthMines.TutteFiveFlowConjecture.SubdividedGraphResistance
 import TruthMines.TutteFiveFlowConjecture.SubdividedPetersenGraph
 import TruthMines.TutteFiveFlowConjecture.SubdividedPetersenSeparation
 
 /-!
-# General `[l, u]` Circulation, `F = f₀ + 2h` Conservation-Enhanced & Sign-Reversal Double Augmentation, Minimal-Zero Forest Collapse, High-Resistance Subdivided Petersen Separation, and `r_f(G) ≤ 2` Uncrossing
+# General `[l, u]` Circulation, `F = f₀ + 2h` Conservation-Enhanced & Balanced `|f₀| = 2` Sign-Reversal Double Augmentation, Minimal-Zero Forest Collapse, High-Resistance Subdivided Petersen Separation, and `r_f(G) ≤ 2` Uncrossing
 
 Umbrella module re-exporting `BoundedCirculation`, `CycleCoverAugmentation`, `ZeroSetCutMargin`,
 `DoubleAugmentationFiveFlow`, `LowResistanceFiveFlow`, `AdjacentZerosFiveFlow`,
 `TwoZeroQuadrantUncrossing`, `SixCutPairExclusion`, `BalancedZeroDoubleAugmentation`,
-`MinimalZeroForest`, `SignedTwoDoubleAugmentation`, `SubdividedGraphResistance`,
-`SubdividedPetersenGraph`, and `SubdividedPetersenSeparation`.
+`MinimalZeroForest`, `SignedTwoDoubleAugmentation`, `BalancedTwoSignReversal`,
+`SubdividedGraphResistance`, `SubdividedPetersenGraph`, and `SubdividedPetersenSeparation`.
 -/

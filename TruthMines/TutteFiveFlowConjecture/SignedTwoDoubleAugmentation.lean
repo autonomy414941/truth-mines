@@ -18,10 +18,12 @@ Main results:
   inequality for `F = f + 2 * h` aligned with `(zFlip, tFlip)`.
 - `hasNowhereZeroIntFlow_five_of_intFourFlow_allTwoReversed_margin`: full `|f| = 2` sign-reversal
   dual criterion `z⁺(S) ≤ 2 * z⁻(S) + a₁(S) + a₂(S) + 2 * b₁(S) + 3 * b₃(S)`.
-- `hasNowhereZeroIntFlow_five_of_intFourFlow_conservation_oddZero_dominance`: orientation-free
-  per-cut disjunctive `5`-flow theorem strictly strengthening both `unit_dominance` and
-  `oddZero_dominance` across high-resistance graphs (`r_f(G) ≥ 3`, demonstrated on
-  `subdivPetersen k` for all `k ≥ 3` in `SubdividedPetersenSeparation.lean`).
+- `hasNowhereZeroIntFlow_five_of_intFourFlow_conservation_oddZero_dominance` &
+  `hasNowhereZeroIntFlow_five_of_intFourFlow_directional_oddZero_dominance`: symmetric and
+  directional conservation-enhanced odd-zero dominance `5`-flow theorems (retaining `a₃(S)` vs.
+  `b₃(S)` directionality in `directional_oddZero_dominance` is essential on
+  `subdivGraph petersenGraph k` for `k ≥ 1`, where `S = {Sum.inl 0, Sum.inr ⟨2, 0⟩}` violates the
+  symmetric form while `directional_oddZero_dominance` succeeds for every `k : ℕ`).
 - `hasNowhereZeroIntFlow_five_of_intTwoFlowWithZeros_cut_bound`: for any `{0, ±1, ±2}`-circulation
   `f` (`∀ e, |f e| ≤ 2`), `3 * min (|∂(S) ∩ Z(f)|, min (|S ∩ O_Z|, |(V \ S) ∩ O_Z|)) ≤ |∂(S)|`
   on every cut `S ⊆ V` suffices for a nowhere-zero integer `5`-flow.
