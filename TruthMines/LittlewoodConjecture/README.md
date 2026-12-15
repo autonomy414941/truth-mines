@@ -430,3 +430,34 @@ Dirichlet estimate `L(x, y) ≤ 1 / 2`.
   dual Ostrowski valuation splitting `Q_{U+1}(α) < Q_u(α) · Q_{v_β(q)+3}(β) ≤ Q_{v_α(q)+4}(α) · Q_{v_β(q)+3}(β)`
   with `q ‖q α‖ ‖q β‖ < 2` across **all** irrational pairs `(α, β) ∈ (ℝ \ ℚ)²`
   (`universal_asymmetric_dual_ostrowski_valuation_exceeds_q`).
+* `TwoSidedOstrowskiNaturalExtensionAndGreensKernel.lean` — exact two-sided Ostrowski
+  natural-extension matrix, universal `Bad(ℝ)`-free midpoint zero-run forcing & quadratic bilinear
+  lifting on `ℚ(α) + ℚ(α)β`, symmetric Ostrowski Green's-kernel convolution, and quantitative
+  multiplicative pigeonhole (`p · β`) infinite zero-run forcing: proves the fundamental determinant
+  identity `Q_{N+1} D_N + Q_N D_{N+1} = 1` (`cfDen_cfAbsErr_fundamental_det`), the exact two-sided
+  past/future decomposition `(Q_N : ℝ) * β - R_N(β) = (-1)^N (q_N(β) D_N + Q_N z_N(β))` and `2 × 2`
+  inverse reconstruction of `(q_N(β), z_N(β))` (`inhomOstrowski_twoSided_convergent_identity`),
+  together with zero past/future cancellation at nonzero digits and 1D single-convergent zero-digit
+  forcing `‖Q_N β‖ ≤ 1 / (B + 1)³ ⟹ d_{N-1}(β) = 0 ∨ d_N(β) = 0`
+  (`inhomOstrowskiTwoSidedErr_sandwich_and_digit_forcing`); eliminates the `α ∈ Bad(ℝ)` and
+  `d_{m-1} ≠ 0` hypotheses completely via midpoint screening (`universal_midpoint_twoSided_convergent_bound`,
+  `gaussWindow_and_littlewoodPair_of_arbitrarily_long_ostrowski_zero_runs`), lifting zero-run
+  forcing across every rational-linear plane `r₀ + r₁ α + r₂ β` (`r₂ ≠ 0`) on `(ℝ \ ℚ) × ℝ` with
+  universal `ℝ²` dual digit syndeticity under `¬ LittlewoodPair α β`
+  (`littlewoodPair_universal_of_rat_linear_ostrowski_zero_runs`,
+  `universal_syndetic_ostrowski_digits_of_not_littlewoodPair`) and across the 4D bilinear space
+  `ℚ(α) + ℚ(α)β` for every quadratic irrational `α` and arbitrary real `β ∈ ℝ`
+  (`littlewoodPair_quadratic_bilinear_of_ostrowski_zero_runs`); establishes the exact symmetric
+  Ostrowski Green's-kernel bilinear identity `K_b(j, k) = (-1)^{max(j,k)} Q_{min(j,k)} D_{max(j,k)}`,
+  exponential finite-window boundary screening `< 2 / 2^{⌊L/2⌋}`, entire Ostrowski suffix cloud
+  collapse on zero windows, and the closed-form metallic / base-`(1 + √2)` Toeplitz + rank-1 Hankel
+  convolution for `(√2, √3)` (`ostrowskiGreensKernel_symm`, `ostrowski_greens_kernel_word_identity`,
+  `ostrowski_greens_kernel_exact_identity`, `ostrowski_greens_kernel_window_screening`,
+  `ostrowski_suffix_cloud_collapse_of_zero_window`, `metallic_ostrowski_greens_kernel_closed_form`,
+  `sqrt2_sqrt3_ostrowski_toeplitz_convolution_approx`); and proves the scale-`N` two-sided window
+  converse (`twoSided_zero_run_of_small_convergent_window`) plus 2D torus Dirichlet + infinite
+  pigeonhole forcing of a single fixed multiplier `1 ≤ p ≤ 16 (B + 1)^{2 L + 2}` (`16 · 9^{L + 1}`
+  for `(√2, √3)`) for which `±p β` exhibits **infinitely many** two-sided zero runs of length `2 L`
+  (`dirichlet_2d_torus_simultaneous_approx`,
+  `bad_multiplicative_pigeonhole_infinite_twoSided_zero_runs`,
+  `sqrt2_sqrt3_multiplicative_pigeonhole_infinite_twoSided_zero_runs`).
