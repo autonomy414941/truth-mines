@@ -582,4 +582,298 @@ theorem inSchmidtCone_two_fin3_fin4_of_forall_isPPT_twoByFour_schurGraphDilate
   (forall_isKPositive_isDecomposableMap_iff_forall_isPPT_inSchmidtCone (by decide : 1 ≤ 2)).mp
     (isDecomposableMap_fin3_fin4_of_forall_isPPT_twoByFour_schurGraphDilate hall)
 
+/-! ### Section 4: Minimum-trace PPT compactness descent and explicit `2`-parameter adjugate-determinant `SR ≤ 2` kernel family -/
+
+/-- Top-block retraction identity for `schurGraphDilate`: compressing `schurGraphDilate D M` by
+`(embedMatrix Fin.castSuccEmb)ᴴ ⊗ I_n` recovers `M` identically, so
+`(schurGraphDilate D M).PosSemidef → M.PosSemidef`. -/
+theorem posSemidef_of_schurGraphDilate_posSemidef {d : ℕ} {n : Type*}
+    [Fintype n] [DecidableEq n]
+    (D : Fin d → Matrix n n ℂ)
+    {M : Matrix (Fin d × n) (Fin d × n) ℂ}
+    (h : (schurGraphDilate D M).PosSemidef) :
+    M.PosSemidef := by
+  let E_d : Matrix (Fin (d + 1)) (Fin d) ℂ := embedMatrix (Fin.castSuccEmb : Fin d ↪ Fin (d + 1))
+  let I_n : Matrix n n ℂ := 1
+  have hret : kroneckerMap E_dᴴ I_n * schurGraphMatrix D = 1 := by
+    ext ⟨i, a⟩ ⟨j, b⟩
+    rw [Matrix.mul_apply, Fintype.sum_prod_type, Fin.sum_univ_castSucc]
+    simp only [kroneckerMap_apply, Matrix.conjTranspose_apply, E_d, embedMatrix,
+      Fin.castSuccEmb_apply, Fin.castSucc_ne_last, ↓reduceIte, star_zero, zero_mul,
+      Finset.sum_const_zero, add_zero, schurGraphMatrix, Matrix.of_apply,
+      Fin.lastCases_castSucc, I_n, Matrix.one_apply, Prod.mk.injEq]
+    rw [Finset.sum_eq_single i]
+    · rw [Finset.sum_eq_single a]
+      · by_cases hij : i = j <;> by_cases hab : a = b <;> simp [hij, hab]
+      · intro c _ hc; simp [hc.symm]
+      · intro h'; exact absurd (Finset.mem_univ a) h'
+    · intro k _ hk
+      refine Finset.sum_eq_zero fun c _ => ?_
+      simp [hk.symm]
+    · intro h'; exact absurd (Finset.mem_univ i) h'
+  have hEq : localCongruence E_dᴴ I_n (schurGraphDilate D M) = M := by
+    unfold localCongruence schurGraphDilate
+    have h1 : kroneckerMap E_dᴴ I_n * (schurGraphMatrix D * M * (schurGraphMatrix D)ᴴ) *
+        (kroneckerMap E_dᴴ I_n)ᴴ =
+        (kroneckerMap E_dᴴ I_n * schurGraphMatrix D) * M *
+          (kroneckerMap E_dᴴ I_n * schurGraphMatrix D)ᴴ := by
+      rw [Matrix.conjTranspose_mul]
+      simp only [Matrix.mul_assoc]
+    rw [h1, hret, Matrix.one_mul, Matrix.conjTranspose_one, Matrix.mul_one]
+  rw [← hEq]
+  exact localCongruence_posSemidef E_dᴴ I_n h
+
+theorem schurGraphDilate_add {d : ℕ} {n : Type*} [Fintype n] [DecidableEq n]
+    (D : Fin d → Matrix n n ℂ)
+    (A B : Matrix (Fin d × n) (Fin d × n) ℂ) :
+    schurGraphDilate D (A + B) = schurGraphDilate D A + schurGraphDilate D B := by
+  unfold schurGraphDilate
+  rw [Matrix.mul_add, Matrix.add_mul]
+
+/-- **Minimum-Trace PPT Compactness Descent Theorem on `2 ⊗ 4`**:
+if every nonzero entangled `2 ⊗ 4` `IsPPT` operator `τ` of birank `≥ (5, 5)` admits a nonzero
+`σ` such that `InSchmidtCone 2 (schurGraphDilate D σ)` and `IsPPT (τ - σ)`, then **every**
+`2 ⊗ 4` `IsPPT` operator `τ₀` satisfies `InSchmidtCone 2 (schurGraphDilate D τ₀)`. -/
+theorem inSchmidtCone_two_schurGraphDilate_of_forall_ppt_descent
+    (D : Fin 2 → Matrix (Fin 4) (Fin 4) ℂ)
+    (hdesc : ∀ τ : Matrix (Fin 2 × Fin 4) (Fin 2 × Fin 4) ℂ,
+      IsPPT τ → ¬ IsSeparable τ →
+      ¬ HasOperatorRankAtMost 4 τ →
+      ¬ HasOperatorRankAtMost 4 (partialTransposeB τ) →
+      ∃ σ : Matrix (Fin 2 × Fin 4) (Fin 2 × Fin 4) ℂ,
+        σ ≠ 0 ∧ InSchmidtCone 2 (schurGraphDilate D σ) ∧ IsPPT (τ - σ))
+    {τ₀ : Matrix (Fin 2 × Fin 4) (Fin 2 × Fin 4) ℂ} (hPPT₀ : IsPPT τ₀) :
+    InSchmidtCone 2 (schurGraphDilate D τ₀) := by
+  let Flat24 := (Fin 2 × Fin 4) × (Fin 2 × Fin 4) → ℂ
+  let Flat34 := (Fin 3 × Fin 4) × (Fin 3 × Fin 4) → ℂ
+  let PSD24 : Set Flat24 := toFlat '' {P : Matrix (Fin 2 × Fin 4) (Fin 2 × Fin 4) ℂ | P.PosSemidef}
+  let Cone34 : Set Flat34 := toFlat '' {ρ : Matrix (Fin 3 × Fin 4) (Fin 3 × Fin 4) ℂ | InSchmidtCone 2 ρ}
+  let ptMap : Flat24 → Flat24 := fun f => toFlat (partialTransposeB (ofFlat f))
+  let dilMap : Flat24 → Flat34 := fun f => toFlat (schurGraphDilate D (τ₀ - ofFlat f))
+  have hcont_pt : Continuous ptMap := by
+    refine continuous_pi fun ⟨⟨i₁, b₁⟩, ⟨i₂, b₂⟩⟩ => ?_
+    change Continuous (fun f : Flat24 => f ((i₁, b₂), (i₂, b₁)))
+    exact continuous_apply _
+  have hcont_dil : Continuous dilMap := by
+    refine continuous_pi fun ⟨p₁, p₂⟩ => ?_
+    let G := schurGraphMatrix D
+    have hval : (fun f : Flat24 => dilMap f (p₁, p₂)) =
+        fun f => ∑ q₂ : Fin 2 × Fin 4, ∑ q₁ : Fin 2 × Fin 4,
+          G p₁ q₁ * (τ₀ q₁ q₂ - f (q₁, q₂)) * star (G p₂ q₂) := by
+      ext f
+      simp only [dilMap, toFlat, ofFlat, schurGraphDilate, Matrix.mul_apply,
+        Matrix.conjTranspose_apply, Matrix.sub_apply, Matrix.of_apply, Finset.sum_mul, G]
+    rw [hval]
+    refine continuous_finsetSum _ fun q₂ _ => continuous_finsetSum _ fun q₁ _ => ?_
+    exact (continuous_const.mul (continuous_const.sub (continuous_apply (q₁, q₂)))).mul
+      continuous_const
+  let Kflat : Set Flat24 := PSD24 ∩ (ptMap ⁻¹' PSD24) ∩ (dilMap ⁻¹' Cone34)
+  have hK_closed : IsClosed Kflat :=
+    ((isClosed_posSemidefFlat.inter (isClosed_posSemidefFlat.preimage hcont_pt)).inter
+      ((isClosed_inSchmidtConeFlat 2).preimage hcont_dil))
+  have hmem_iff : ∀ τ : Matrix (Fin 2 × Fin 4) (Fin 2 × Fin 4) ℂ,
+      toFlat τ ∈ Kflat ↔ IsPPT τ ∧ InSchmidtCone 2 (schurGraphDilate D (τ₀ - τ)) := by
+    intro τ
+    constructor
+    · rintro ⟨⟨⟨P₁, hP₁, h1⟩, ⟨P₂, hP₂, h2⟩⟩, ⟨R, hR, h3⟩⟩
+      have hτ1 : τ = P₁ := toFlat_injective h1.symm
+      have hτ2 : partialTransposeB τ = P₂ := by
+        have : toFlat (partialTransposeB τ) = toFlat P₂ := by simpa [ptMap] using h2.symm
+        exact toFlat_injective this
+      have hτ3 : schurGraphDilate D (τ₀ - τ) = R := by
+        have : toFlat (schurGraphDilate D (τ₀ - τ)) = toFlat R := by simpa [dilMap] using h3.symm
+        exact toFlat_injective this
+      exact ⟨⟨hτ1 ▸ hP₁, hτ2 ▸ hP₂⟩, hτ3 ▸ hR⟩
+    · rintro ⟨⟨h1, h2⟩, h3⟩
+      refine ⟨⟨⟨τ, h1, rfl⟩, ⟨partialTransposeB τ, h2, ?_⟩⟩, ⟨_, h3, ?_⟩⟩
+      · simp [ptMap]
+      · simp [dilMap]
+  let R₀ : ℝ := max 0 τ₀.trace.re
+  have hK_sub_ball : Kflat ⊆ Metric.closedBall 0 R₀ := by
+    intro f hf
+    rw [ ← toFlat_ofFlat f ] at hf ⊢
+    obtain ⟨hτ_ppt, hτ_dil⟩ := (hmem_iff (ofFlat f)).mp hf
+    have hdiff_psd : (τ₀ - ofFlat f).PosSemidef :=
+      posSemidef_of_schurGraphDilate_posSemidef D (inSchmidtCone_posSemidef hτ_dil)
+    have hdiff_tr : 0 ≤ (τ₀ - ofFlat f).trace.re := (Complex.nonneg_iff.mp hdiff_psd.trace_nonneg).1
+    have htr_le : (ofFlat f).trace.re ≤ R₀ := by
+      have hsub : (τ₀ - ofFlat f).trace.re = τ₀.trace.re - (ofFlat f).trace.re := by
+        rw [Matrix.trace_sub, Complex.sub_re]
+      have h1 : (ofFlat f).trace.re ≤ τ₀.trace.re := by linarith
+      exact h1.trans (le_max_right 0 τ₀.trace.re)
+    rw [Metric.mem_closedBall, dist_zero_right]
+    exact (norm_toFlat_le_trace_re_of_posSemidef hτ_ppt.1).trans htr_le
+  have hK_eq : Kflat = Kflat ∩ Metric.closedBall 0 R₀ :=
+    (Set.inter_eq_self_of_subset_left hK_sub_ball).symm
+  have hK_comp : IsCompact Kflat := by
+    rw [hK_eq]
+    exact (isCompact_closedBall (0 : Flat24) R₀).inter_left hK_closed
+  have hτ₀_mem : toFlat τ₀ ∈ Kflat := by
+    rw [hmem_iff]
+    refine ⟨hPPT₀, ?_⟩
+    have h0 : schurGraphDilate D (τ₀ - τ₀) = 0 := by
+      rw [sub_self]; unfold schurGraphDilate; simp
+    rw [h0]; exact inSchmidtCone_zero 2
+  let trFun : Flat24 → ℝ := fun f => (ofFlat f).trace.re
+  have hcont_tr : Continuous trFun := by
+    have hval : trFun = fun f : Flat24 => ∑ p : Fin 2 × Fin 4, (f (p, p)).re := by
+      ext f; simp [trFun, ofFlat, Matrix.trace, Matrix.diag, Complex.re_sum]
+    rw [hval]
+    exact continuous_finsetSum _ fun p _ => Complex.continuous_re.comp (continuous_apply (p, p))
+  obtain ⟨f_min, hf_min_mem, hf_min_le⟩ :=
+    hK_comp.exists_isMinOn ⟨toFlat τ₀, hτ₀_mem⟩ hcont_tr.continuousOn
+  let τ := ofFlat f_min
+  have hτ_mem : toFlat τ ∈ Kflat := by simpa [τ] using hf_min_mem
+  obtain ⟨hτ_ppt, hτ_dil⟩ := (hmem_iff τ).mp hτ_mem
+  by_cases hτ0 : τ = 0
+  · rw [hτ0, sub_zero] at hτ_dil
+    exact hτ_dil
+  · exfalso
+    have hpos_tr : ∀ {M : Matrix (Fin 2 × Fin 4) (Fin 2 × Fin 4) ℂ},
+        M.PosSemidef → M ≠ 0 → 0 < M.trace.re := by
+      intro M hM hne
+      have hnn := Complex.nonneg_iff.mp hM.trace_nonneg
+      refine lt_of_le_of_ne hnn.1 fun h0 => hne ?_
+      obtain ⟨t, ψ, rfl⟩ := (posSemidef_iff_exists_sum_pureProj M).mp hM
+      have hsum0 : (∑ i : Fin t, ∑ p : Fin 2 × Fin 4, Complex.normSq (ψ i p)) = 0 := by
+        have h1 : (∑ i : Fin t, pureProj (ψ i)).trace.re =
+            ∑ i : Fin t, ∑ p : Fin 2 × Fin 4, Complex.normSq (ψ i p) := by
+          rw [Matrix.trace_sum, Complex.re_sum]
+          refine Finset.sum_congr rfl fun i _ => ?_
+          rw [pureProj_trace]
+          unfold dotProduct
+          rw [Complex.re_sum]
+          refine Finset.sum_congr rfl fun p _ => by
+            rw [Pi.star_apply, Complex.star_def, mul_comm, Complex.mul_conj, Complex.ofReal_re]
+        linarith
+      refine Finset.sum_eq_zero fun i _ => ?_
+      have hi : (∑ p : Fin 2 × Fin 4, Complex.normSq (ψ i p)) = 0 :=
+        (Finset.sum_eq_zero_iff_of_nonneg fun j _ =>
+          Finset.sum_nonneg fun p _ => Complex.normSq_nonneg _).mp hsum0 i (Finset.mem_univ i)
+      have hψ0 : ψ i = 0 := funext fun p =>
+        Complex.normSq_eq_zero.mp ((Finset.sum_eq_zero_iff_of_nonneg fun q _ =>
+          Complex.normSq_nonneg _).mp hi p (Finset.mem_univ p))
+      rw [hψ0, pureProj_zero]
+    have hkill_self : InSchmidtCone 2 (schurGraphDilate D τ) → False := by
+      intro hτ_cone
+      have h0_mem : toFlat (0 : Matrix (Fin 2 × Fin 4) (Fin 2 × Fin 4) ℂ) ∈ Kflat := by
+        rw [hmem_iff]
+        refine ⟨⟨Matrix.PosSemidef.zero, by rw [partialTransposeB_zero]; exact Matrix.PosSemidef.zero⟩, ?_⟩
+        have hsplit : τ₀ - 0 = (τ₀ - τ) + τ := by simp
+        rw [hsplit, schurGraphDilate_add]
+        exact inSchmidtCone_add hτ_dil hτ_cone
+      have hle : trFun (toFlat 0) ≥ trFun f_min := hf_min_le h0_mem
+      have h0_tr : trFun (toFlat 0) = 0 := by
+        change (ofFlat (toFlat (0 : Matrix (Fin 2 × Fin 4) (Fin 2 × Fin 4) ℂ))).trace.re = 0
+        rw [ofFlat_toFlat, Matrix.trace_zero, Complex.zero_re]
+      have hτ_tr : 0 < trFun f_min := by
+        change 0 < τ.trace.re
+        exact hpos_tr hτ_ppt.1 hτ0
+      linarith
+    by_cases hsep : IsSeparable τ
+    · exact hkill_self (inSchmidtCone_two_schurGraphDilate_of_isSeparable D hsep)
+    · by_cases hr4 : HasOperatorRankAtMost 4 τ
+      · exact hkill_self (inSchmidtCone_two_schurGraphDilate_twoByFour_of_rank_or_ptRank_le_four D
+          hτ_ppt (Or.inl hr4))
+      · by_cases hpt4 : HasOperatorRankAtMost 4 (partialTransposeB τ)
+        · exact hkill_self (inSchmidtCone_two_schurGraphDilate_twoByFour_of_rank_or_ptRank_le_four D
+            hτ_ppt (Or.inr hpt4))
+        · obtain ⟨σ, hσ_ne, hσ_cone, hτσ_ppt⟩ := hdesc τ hτ_ppt hsep hr4 hpt4
+          have hσ_psd : σ.PosSemidef :=
+            posSemidef_of_schurGraphDilate_posSemidef D (inSchmidtCone_posSemidef hσ_cone)
+          have hσ_tr : 0 < σ.trace.re := hpos_tr hσ_psd hσ_ne
+          have hτσ_mem : toFlat (τ - σ) ∈ Kflat := by
+            rw [hmem_iff]
+            refine ⟨hτσ_ppt, ?_⟩
+            have hsplit : τ₀ - (τ - σ) = (τ₀ - τ) + σ := by abel
+            rw [hsplit, schurGraphDilate_add]
+            exact inSchmidtCone_add hτ_dil hσ_cone
+          have hle : trFun (toFlat (τ - σ)) ≥ trFun f_min := hf_min_le hτσ_mem
+          have hsub_tr : trFun (toFlat (τ - σ)) = trFun f_min - σ.trace.re := by
+            change (τ - σ).trace.re = τ.trace.re - σ.trace.re
+            rw [Matrix.trace_sub, Complex.sub_re]
+          linarith
+
+/-- **Explicit `2`-Parameter Adjugate-Determinant `2 ⊗ 4` Kernel Family (`adjugateSchurVec`)**:
+for any `B : M_4(ℂ)`, inhomogeneity `δ_0 ∈ ℂ⁴`, couplings `D : Fin 2 → M_4(ℂ)`, and complex
+parameters `(s_0, s_1) ∈ ℂ²`, constructs the polynomial vector
+`ψ = (B * adj(s_1 I_4 - ((D_0ᴴ - s_0 I_4) B + D_1ᴴ)) ((D_0ᴴ - s_0 I_4) δ_0) + det(...) δ_0,
+      adj(...) ((D_0ᴴ - s_0 I_4) δ_0))` on `Fin 2 × Fin 4`. -/
+noncomputable def adjugateSchurVec
+    (D : Fin 2 → Matrix (Fin 4) (Fin 4) ℂ)
+    (B : Matrix (Fin 4) (Fin 4) ℂ) (δ₀ : Fin 4 → ℂ)
+    (s₀ s₁ : ℂ) : Fin 2 × Fin 4 → ℂ :=
+  let T : Matrix (Fin 4) (Fin 4) ℂ := ((D 0)ᴴ - s₀ • 1) * B + (D 1)ᴴ
+  let M : Matrix (Fin 4) (Fin 4) ℂ := s₁ • 1 - T
+  let rhs : Fin 4 → ℂ := ((D 0)ᴴ - s₀ • 1).mulVec δ₀
+  let v : Fin 4 → ℂ := M.adjugate.mulVec rhs
+  let ψ₀ : Fin 4 → ℂ := B.mulVec v + M.det • δ₀
+  fun p => if p.1 = 0 then ψ₀ p.2 else v p.2
+
+/-- **Universal `HasSchmidtRankAtMost 2` Theorem for `adjugateSchurVec`**:
+by Cramer's adjugate identity `M * M.adjugate = M.det • 1`, the Schur-graph image
+`(schurGraphMatrix D).mulVec (adjugateSchurVec D B δ₀ s₀ s₁)` equals
+`![1, 0, -s₀] ⊗ ψ_0 + ![0, 1, -s₁] ⊗ v` and therefore has Schmidt rank at most `2` for *every*
+`(s_0, s_1) ∈ ℂ²`. -/
+theorem hasSchmidtRankAtMost_two_schurGraphMatrix_adjugateSchurVec
+    (D : Fin 2 → Matrix (Fin 4) (Fin 4) ℂ)
+    (B : Matrix (Fin 4) (Fin 4) ℂ) (δ₀ : Fin 4 → ℂ)
+    (s₀ s₁ : ℂ) :
+    HasSchmidtRankAtMost 2 ((schurGraphMatrix D).mulVec (adjugateSchurVec D B δ₀ s₀ s₁)) := by
+  let T : Matrix (Fin 4) (Fin 4) ℂ := ((D 0)ᴴ - s₀ • 1) * B + (D 1)ᴴ
+  let M : Matrix (Fin 4) (Fin 4) ℂ := s₁ • 1 - T
+  let rhs : Fin 4 → ℂ := ((D 0)ᴴ - s₀ • 1).mulVec δ₀
+  let v : Fin 4 → ℂ := M.adjugate.mulVec rhs
+  let ψ₀ : Fin 4 → ℂ := B.mulVec v + M.det • δ₀
+  let ψ : Fin 2 × Fin 4 → ℂ := adjugateSchurVec D B δ₀ s₀ s₁
+  have hrel : (D 0)ᴴ.mulVec ψ₀ + (D 1)ᴴ.mulVec v = s₀ • ψ₀ + s₁ • v := by
+    have hMv : M.mulVec v = M.det • rhs := by
+      dsimp [v]
+      rw [Matrix.mulVec_mulVec, Matrix.mul_adjugate, Matrix.smul_mulVec, Matrix.one_mulVec]
+    have hexpand : ((D 0)ᴴ.mulVec ψ₀ + (D 1)ᴴ.mulVec v) - (s₀ • ψ₀ + s₁ • v) =
+        M.det • rhs - M.mulVec v := by
+      dsimp [ψ₀, M, T, rhs]
+      ext b
+      simp only [Matrix.mulVec_add, Matrix.mulVec_smul, Matrix.sub_mulVec, Matrix.add_mulVec,
+        ← Matrix.mulVec_mulVec, Matrix.smul_mulVec, Matrix.one_mulVec, smul_add, smul_smul,
+        Pi.add_apply, Pi.sub_apply, Pi.smul_apply, smul_eq_mul]
+      ring
+    have hzero : ((D 0)ᴴ.mulVec ψ₀ + (D 1)ᴴ.mulVec v) - (s₀ • ψ₀ + s₁ • v) = 0 := by
+      rw [hexpand, hMv, sub_self]
+    exact sub_eq_zero.mp hzero
+  let a₀ : Fin 3 → ℂ := ![1, 0, -s₀]
+  let a₁ : Fin 3 → ℂ := ![0, 1, -s₁]
+  have hG_eq : (schurGraphMatrix D).mulVec ψ = vecTensor a₀ ψ₀ + vecTensor a₁ v := by
+    ext ⟨p, b⟩
+    rw [Matrix.mulVec, dotProduct, Fintype.sum_prod_type, Fin.sum_univ_two]
+    fin_cases p
+    · simp only [schurGraphMatrix, Matrix.of_apply, Pi.add_apply, vecTensor_apply, a₀, a₁]
+      change (∑ x : Fin 4, (if (0 : Fin 2) = 0 ∧ b = x then (1 : ℂ) else 0) * ψ (0, x)) +
+          (∑ x : Fin 4, (if (0 : Fin 2) = 1 ∧ b = x then (1 : ℂ) else 0) * ψ (1, x)) =
+        1 * ψ₀ b + 0 * v b
+      rw [Finset.sum_eq_single b]
+      · simp [ψ, adjugateSchurVec, ψ₀, v, rhs, M, T]
+      · intro x _ hx; simp [hx.symm]
+      · intro h; exact absurd (Finset.mem_univ b) h
+    · simp only [schurGraphMatrix, Matrix.of_apply, Pi.add_apply, vecTensor_apply, a₀, a₁]
+      change (∑ x : Fin 4, (if (1 : Fin 2) = 0 ∧ b = x then (1 : ℂ) else 0) * ψ (0, x)) +
+          (∑ x : Fin 4, (if (1 : Fin 2) = 1 ∧ b = x then (1 : ℂ) else 0) * ψ (1, x)) =
+        0 * ψ₀ b + 1 * v b
+      have h0 : (∑ x : Fin 4, (if (1 : Fin 2) = 0 ∧ b = x then (1 : ℂ) else 0) * ψ (0, x)) = 0 := by
+        simp
+      rw [h0, zero_add, Finset.sum_eq_single b]
+      · simp [ψ, adjugateSchurVec, ψ₀, v, rhs, M, T]
+      · intro x _ hx; simp [hx.symm]
+      · intro h; exact absurd (Finset.mem_univ b) h
+    · have hb_rel := congrFun hrel b
+      simp only [Matrix.mulVec, dotProduct, Pi.add_apply, Pi.smul_apply, smul_eq_mul] at hb_rel
+      change (∑ x : Fin 4, -(D 0)ᴴ b x * ψ₀ x) + (∑ x : Fin 4, -(D 1)ᴴ b x * v x) =
+        -s₀ * ψ₀ b + -s₁ * v b
+      simp only [neg_mul, Finset.sum_neg_distrib]
+      linear_combination -hb_rel
+  rw [hG_eq]
+  exact hasSchmidtRankAtMost_add
+    (hasSchmidtRankAtMost_vecTensor a₀ ψ₀)
+    (hasSchmidtRankAtMost_vecTensor a₁ v)
+
 end TruthMines.QuquartPPTSchmidtNumber

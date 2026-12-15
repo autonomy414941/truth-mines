@@ -198,6 +198,23 @@ theorem qutritQuquartQuestion39_of_forall_twoByFour_schurGraphDilate
     isDecomposableMap_fin3_fin4_of_forall_isPPT_twoByFour_schurGraphDilate hall
   exact ⟨hmap, qutritQuquartTwoPositiveMaps_iff_not_qutritQuquartSN3.mp hmap⟩
 
+/-- **Minimum-Trace PPT Descent Reduction of Yang–Leung–Tang Question 3.9 (`3 ⊗ 4`)**:
+if every nonzero entangled `2 ⊗ 4` `IsPPT` operator `τ` of birank `≥ (5, 5)` admits a nonzero `σ`
+such that `InSchmidtCone 2 (schurGraphDilate D σ)` and `IsPPT (τ - σ)`, then
+`QutritQuquartTwoPositiveMapsDecomposable` and `¬ QutritQuquartPPTSchmidtNumberThree` both hold
+unconditionally. -/
+theorem qutritQuquartQuestion39_of_forall_twoByFour_ppt_descent
+    (hdesc : ∀ (D : Fin 2 → Matrix (Fin 4) (Fin 4) ℂ)
+      (τ : Matrix (Fin 2 × Fin 4) (Fin 2 × Fin 4) ℂ),
+      IsPPT τ → ¬ IsSeparable τ →
+      ¬ HasOperatorRankAtMost 4 τ →
+      ¬ HasOperatorRankAtMost 4 (partialTransposeB τ) →
+      ∃ σ : Matrix (Fin 2 × Fin 4) (Fin 2 × Fin 4) ℂ,
+        σ ≠ 0 ∧ InSchmidtCone 2 (schurGraphDilate D σ) ∧ IsPPT (τ - σ)) :
+    QutritQuquartTwoPositiveMapsDecomposable ∧ ¬ QutritQuquartPPTSchmidtNumberThree :=
+  qutritQuquartQuestion39_of_forall_twoByFour_schurGraphDilate fun D _ hPPT _ _ _ =>
+    inSchmidtCone_two_schurGraphDilate_of_forall_ppt_descent D (hdesc D) hPPT
+
 /-- **Unconditional `2 ⊗ 4` Hyperplane-Coupling Settlement Across All Entangled `2 ⊗ 4` PPT States**
 (explaining why Gurvir Singh's `arXiv:2612.20617v1` `2 ⊗ 4` hyperplane extension fails in `3 ⊗ 4`):
 for every `2 ⊗ 4` `IsPPT` operator `τ` and every coupling `D : Fin 2 → M_4(ℂ)` acting as scalars
