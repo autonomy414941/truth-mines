@@ -405,3 +405,28 @@ Dirichlet estimate `L(x, y) ≤ 1 / 2`.
   `littlewoodPair_of_dual_ostrowski_forbidden_joint_prefix`,
   `bad_dual_ostrowski_polynomial_joint_prefix_bound`,
   `sqrt2_sqrt3_dual_ostrowski_polynomial_joint_prefix_bound`).
+* `NonPeriodicGaussWindowAndBiquadraticFieldOstrowski.lean` — non-periodic `SL₂(ℤ)`
+  Gauss-window inhomogeneous equivalence across all `Bad(ℝ)`, degree-4 biquadratic field-wide
+  Ostrowski zero-run forcing on `ℚ(√a, √b)`, and universal asymmetric dual Ostrowski valuation
+  splitting: eliminates quadratic-field / Pell periodicity completely by proving the exact forward
+  and inverse `SL₂(ℤ)` Gauss-convergent inhomogeneous determinant identities for **arbitrary**
+  partial-quotient sequences `b : ℕ → ℕ` (`∀ n, 1 ≤ b n`, including the `Bad(ℝ)`-free product bound
+  `|M_k| · ‖M_k θ - β‖ ≤ 4 max(|e₀|, |e₁|)²`) together with non-periodic continued-fraction scale
+  balancing on `Bad(ℝ)` (`gauss_convergent_forward_inhomogeneous_identity`,
+  `gauss_convergent_inverse_inhomogeneous_identity`, `gauss_convergent_balancing_step`), establishes
+  the full three-way non-periodic equivalence
+  `GaussWindowOriginCluster α β ↔ TwistedInhomogeneousDecayReal α β ↔ (HasUnboundedInhomOstrowskiZeroRuns α β ∨ HasUnboundedInhomOstrowskiZeroRuns α (-β))`
+  and rational-affine zero-run forcing across all `α ∈ Bad(ℝ)` and `β ∉ ℤα + ℤ`
+  (`twistedInhomogeneousDecayReal_of_gaussWindowOriginCluster`,
+  `bad_gaussWindow_and_littlewoodPair_of_twistedInhomogeneousDecayReal`,
+  `bad_gaussWindow_inhomogeneous_ostrowski_three_way_equivalence`,
+  `littlewoodPair_bad_of_rat_affine_ostrowski_zero_runs`), proves quadratic-field self-badness
+  `ℚ(√d) ⊆ Bad_{√d}` (`not_twistedInhomogeneousDecay_of_mem_quadratic_field`) while lifting
+  twisted inhomogeneous decay and base-`√a`/`√b` Ostrowski zero-run forcing to **every** degree-4
+  field element `γ ∈ ℚ(√a, √b)` so that `¬ LittlewoodPair √2 √3 ⟹ ℚ(√2, √3) ⊆ Bad_{√2} ∩ Bad_{√3}`
+  (`littlewoodPair_biquadratic_of_field_element_twisted_decay`,
+  `littlewoodPair_biquadratic_of_field_element_ostrowski_zero_runs`,
+  `sqrt2_sqrt3_biquadratic_field_badness_of_not_littlewoodPair`), and proves universal asymmetric
+  dual Ostrowski valuation splitting `Q_{U+1}(α) < Q_u(α) · Q_{v_β(q)+3}(β) ≤ Q_{v_α(q)+4}(α) · Q_{v_β(q)+3}(β)`
+  with `q ‖q α‖ ‖q β‖ < 2` across **all** irrational pairs `(α, β) ∈ (ℝ \ ℚ)²`
+  (`universal_asymmetric_dual_ostrowski_valuation_exceeds_q`).
