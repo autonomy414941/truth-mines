@@ -1,11 +1,10 @@
 import TruthMines.MetricTSPFourThirds.CycleBijection
 
 /-!
-# Open-Chain Costs, Metric Shortcut Telescoping, and Nodup-List Hamiltonian Cycles
+# Open-Chain Costs and Nodup-List Hamiltonian Cycles
 
-General infrastructure connecting duplicate-free vertex lists `L : List (Fin n)` of length `n`
-to `SimpleGraph.Walk.IsHamiltonianCycle` in `(⊤ : SimpleGraph (Fin n))`, together with
-`chainCost` append/reversal identities and triangle-inequality telescoping bounds.
+Connects duplicate-free vertex lists `L : List (Fin n)` of length `n` (`3 ≤ n`) to
+`SimpleGraph.Walk.IsHamiltonianCycle` in `(⊤ : SimpleGraph (Fin n))` via `chainCost`.
 -/
 
 set_option autoImplicit false
@@ -44,51 +43,6 @@ lemma chainCost_append_cons {n : ℕ} (c : Sym2 (Fin n) → ℝ) :
     have ih := chainCost_append_cons c (y :: tl) hne a rest
     simp only [List.cons_append, chainCost, List.getLast_cons hne] at ih ⊢
     linarith
-
-lemma chainCost_append {n : ℕ} (c : Sym2 (Fin n) → ℝ)
-    (L₁ L₂ : List (Fin n)) (h₁ : L₁ ≠ []) (h₂ : L₂ ≠ []) :
-    chainCost c (L₁ ++ L₂) =
-      chainCost c L₁ + c s(L₁.getLast h₁, L₂.head h₂) + chainCost c L₂ := by
-  cases L₂ with
-  | nil => exact absurd rfl h₂
-  | cons a rest => exact chainCost_append_cons c L₁ h₁ a rest
-
-lemma chainCost_reverse {n : ℕ} (c : Sym2 (Fin n) → ℝ) :
-    ∀ (L : List (Fin n)), chainCost c L.reverse = chainCost c L
-  | [] => rfl
-  | [_] => rfl
-  | x :: y :: rest => by
-    have hrev_ne : (y :: rest).reverse ≠ [] := by simp
-    have hlast : (y :: rest).reverse.getLast hrev_ne = y := by simp
-    rw [List.reverse_cons,
-      chainCost_append_cons c (y :: rest).reverse hrev_ne x [],
-      hlast, chainCost_reverse c (y :: rest), Sym2.eq_swap]
-    simp [chainCost]
-    ring
-
-lemma dist_getLast_le_chainCost_add {n : ℕ} {c : Sym2 (Fin n) → ℝ} (hc : IsMetric c) :
-    ∀ (L : List (Fin n)) (hL : L ≠ []) (z : Fin n),
-      c s(L.getLast hL, z) ≤ chainCost c L + c s(L.head hL, z)
-  | [], hL, _ => absurd rfl hL
-  | [x], _, z => by simp [chainCost]
-  | x :: y :: rest, _, z => by
-    have hne : y :: rest ≠ [] := List.cons_ne_nil y rest
-    have ih := dist_getLast_le_chainCost_add hc (y :: rest) hne z
-    have htri : c s(y, z) ≤ c s(x, y) + c s(x, z) := by
-      have h := hc.2 y x z
-      rwa [Sym2.eq_swap (a := y) (b := x)] at h
-    simp only [List.getLast_cons hne, List.head_cons, chainCost] at ih ⊢
-    linarith
-
-lemma dist_head_le_chainCost_add {n : ℕ} {c : Sym2 (Fin n) → ℝ} (hc : IsMetric c)
-    (L : List (Fin n)) (hL : L ≠ []) (z : Fin n) :
-    c s(z, L.head hL) ≤ chainCost c L + c s(z, L.getLast hL) := by
-  have hrev_ne : L.reverse ≠ [] := by simp [hL]
-  have h := dist_getLast_le_chainCost_add hc L.reverse hrev_ne z
-  have hlast : L.reverse.getLast hrev_ne = L.head hL := List.getLast_reverse hrev_ne
-  have hhead : L.reverse.head hrev_ne = L.getLast hL := List.head_reverse hrev_ne
-  rw [hlast, hhead, chainCost_reverse] at h
-  rwa [Sym2.eq_swap (a := z), Sym2.eq_swap (a := z)]
 
 lemma chainCost_eq_sum_finRange {n : ℕ} (c : Sym2 (Fin n) → ℝ) :
     ∀ (L : List (Fin n)),

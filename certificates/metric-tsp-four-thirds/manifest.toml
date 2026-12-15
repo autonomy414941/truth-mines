@@ -9,6 +9,9 @@ tier = "standard"
 lean_reduction = [
   "TruthMines.MetricTSPFourThirds.ClosedWalkShortcutting",
   "TruthMines.MetricTSPFourThirds.ThirdIntegralCoreReduction",
+  "TruthMines.MetricTSPFourThirds.ThirdIntegralOnePathReduction",
+  "TruthMines.MetricTSPFourThirds.ThirdIntegralEnumerationBounds",
+  "TruthMines.MetricTSPFourThirds.ThirdIntegralBaseCaseZero",
 ]
 
 [[claims.inputs]]

@@ -5,12 +5,9 @@ import Mathlib.Data.Fintype.Pigeonhole
 /-!
 # Cyclic Bijections and Hamiltonian Cycles in Complete Graphs
 
-Establishes the two-way correspondence on `(⊤ : SimpleGraph (Fin n))` (`3 ≤ n`) between
-bijections `σ : Fin n ≃ Fin n` and Hamiltonian cycles `w.IsHamiltonianCycle`:
-1. `tourOfEquiv`, `isHamiltonianCycle_tourOfEquiv`, `tourCost_tourOfEquiv`: every `σ : Fin n ≃ Fin n`
-   induces a Hamiltonian cycle of cost `cycPermCost hn c σ = ∑ k : Fin n, c s(σ k, σ (cycNext hn k))`.
-2. `exists_equiv_of_isHamiltonianCycle`: every `w.IsHamiltonianCycle` induces a bijection
-   `σ : Fin n ≃ Fin n` with `tourCost c w = cycPermCost hn c σ`.
+Constructs from every bijection `σ : Fin n ≃ Fin n` (`3 ≤ n`) a Hamiltonian cycle
+`tourOfEquiv hn σ` in `(⊤ : SimpleGraph (Fin n))` (`isHamiltonianCycle_tourOfEquiv`) of cost
+`tourCost c (tourOfEquiv hn σ) = cycPermCost hn c σ` (`tourCost_tourOfEquiv`).
 -/
 
 set_option autoImplicit false
@@ -98,8 +95,6 @@ lemma list_sum_map_finRange {n : ℕ} (g : Fin n → ℝ) :
   have hc : (List.finRange n).count k = 1 :=
     List.count_eq_one_of_mem (List.nodup_finRange n) (List.mem_finRange k)
   simp [hc]
-
-/-! ### Section 1: Constructing a `SimpleGraph.Walk.IsHamiltonianCycle` from `σ : Fin n ≃ Fin n` -/
 
 /-- Vertex `σ ⟨i, _⟩` for `i < n` and `σ ⟨0, _⟩` for `i ≥ n`. -/
 def vertAt {n : ℕ} (hn : 3 ≤ n) (σ : Fin n ≃ Fin n) (i : ℕ) : Fin n :=
@@ -196,26 +191,6 @@ lemma tourCost_tourOfEquiv {n : ℕ} (hn : 3 ≤ n) (c : Sym2 (Fin n) → ℝ) (
   rw [tourOfEquiv_edges, List.map_map]
   exact list_sum_map_finRange (fun k => c s(σ k, σ (cycNext hn k)))
 
-lemma walkEdgeCount_tourOfEquiv {n : ℕ} (hn : 3 ≤ n) (σ : Fin n ≃ Fin n) (e : Sym2 (Fin n)) :
-    (walkEdgeCount (tourOfEquiv hn σ) e : ℝ) =
-      ∑ k : Fin n, if s(σ k, σ (cycNext hn k)) = e then 1 else 0 := by
-  dsimp only [walkEdgeCount]
-  rw [tourOfEquiv_edges]
-  have hL : ∀ L : List (Fin n),
-      ((L.map (fun k => s(σ k, σ (cycNext hn k)))).count e : ℝ) =
-        (L.map (fun k => if s(σ k, σ (cycNext hn k)) = e then (1 : ℝ) else 0)).sum := by
-    intro L
-    induction L with
-    | nil => simp
-    | cons a tl ih =>
-      simp only [List.map_cons, List.sum_cons]
-      by_cases h : s(σ a, σ (cycNext hn a)) = e
-      · simp [h, List.count_cons_self, ih, add_comm]
-      · have hne : s(σ a, σ (cycNext hn a)) ≠ e := h
-        simp [h, List.count_cons_of_ne hne, ih]
-  rw [hL]
-  exact list_sum_map_finRange _
-
 lemma tourOfEquiv_support_tail {n : ℕ} (hn : 3 ≤ n) (σ : Fin n ≃ Fin n) :
     (tourOfEquiv hn σ).support.tail =
       (List.finRange n).map (fun k => σ (cycNext hn k)) := by
@@ -279,87 +254,5 @@ theorem isHamiltonianCycle_tourOfEquiv {n : ℕ} (hn : 3 ≤ n) (σ : Fin n ≃ 
     refine ⟨cycPrev hn (σ.symm u), List.mem_finRange _, ?_⟩
     simp [cycNext_cycPrev]
   exact List.count_eq_one_of_mem hmap_nodup hu_mem
-
-/-! ### Section 2: Extracting a Bijection `σ : Fin n ≃ Fin n` from Any `w.IsHamiltonianCycle` -/
-
-/-- Every Hamiltonian cycle `w` in `(⊤ : SimpleGraph (Fin n))` (`3 ≤ n`) is realized by a
-bijection `σ : Fin n ≃ Fin n` with `tourCost c w = cycPermCost hn c σ`. -/
-theorem exists_equiv_of_isHamiltonianCycle {n : ℕ} (hn : 3 ≤ n)
-    {v : Fin n} {w : (⊤ : SimpleGraph (Fin n)).Walk v v} (hw : w.IsHamiltonianCycle) :
-    ∃ σ : Fin n ≃ Fin n, ∀ c : Sym2 (Fin n) → ℝ, tourCost c w = cycPermCost hn c σ := by
-  have hlen : w.length = n := by
-    simpa [Fintype.card_fin] using hw.length_eq
-  have htail_len : w.support.tail.length = n := by
-    simp [Walk.length_support, hlen]
-  let f : Fin n → Fin n := fun k => w.support.tail[k.1]'(by rw [htail_len]; exact k.2)
-  have hf_inj : Function.Injective f := by
-    intro a b hab
-    exact Fin.ext ((List.Nodup.getElem_inj_iff hw.support_nodup).mp hab)
-  let σ₀ : Fin n ≃ Fin n := Equiv.ofBijective f (Finite.injective_iff_bijective.mp hf_inj)
-  let cycPrevEquiv : Fin n ≃ Fin n :=
-    { toFun := cycPrev hn
-      invFun := cycNext hn
-      left_inv := cycNext_cycPrev hn
-      right_inv := cycPrev_cycNext hn }
-  let σ : Fin n ≃ Fin n := cycPrevEquiv.trans σ₀
-  have hσ_eq : ∀ (i : ℕ) (hi : i < n), σ ⟨i, hi⟩ = w.getVert i := by
-    intro i hi
-    have hstep : σ ⟨i, hi⟩ = f (cycPrev hn ⟨i, hi⟩) := rfl
-    rw [hstep]
-    have hsup_len : w.support.length = n + 1 := by simp [Walk.length_support, hlen]
-    by_cases h0 : i = 0
-    · rw [cycPrev_of_zero hn ⟨i, hi⟩ h0]
-      dsimp only [f]
-      rw [List.getElem_tail]
-      have hidx : w.support[n - 1 + 1]'(by rw [hsup_len]; omega) =
-          w.support[n]'(by rw [hsup_len]; omega) := by congr 1; omega
-      rw [hidx, ← Walk.getVert_eq_support_getElem w (by omega)]
-      have hlast : w.getVert n = v := by
-        have hv := Walk.getVert_length w
-        rwa [hlen] at hv
-      rw [hlast]
-      subst h0
-      exact (Walk.getVert_zero w).symm
-    · rw [cycPrev_of_ne_zero hn ⟨i, hi⟩ h0]
-      dsimp only [f]
-      rw [List.getElem_tail]
-      have hidx : w.support[i - 1 + 1]'(by rw [hsup_len]; omega) =
-          w.support[i]'(by rw [hsup_len]; omega) := by congr 1; omega
-      rw [hidx, ← Walk.getVert_eq_support_getElem w (by omega)]
-  refine ⟨σ, fun c => ?_⟩
-  have hedges : w.edges = (List.finRange n).map (fun k => s(σ k, σ (cycNext hn k))) := by
-    refine List.ext_getElem ?_ fun i hi1 hi2 => ?_
-    · simp [Walk.length_edges, hlen]
-    · simp only [List.getElem_map, List.getElem_finRange]
-      have hi_lt : i < n := by simpa [Walk.length_edges, hlen] using hi1
-      have hsup_len : w.support.length = n + 1 := by simp [Walk.length_support, hlen]
-      have h1 : w.edges[i]'hi1 = s(w.getVert i, w.getVert (i + 1)) := by
-        have hz := Walk.edges_eq_zipWith_support (p := w)
-        have hget : w.edges[i]'hi1 =
-            (List.zipWith (fun x1 x2 => s(x1, x2)) w.support w.support.tail)[i]'(by
-              rw [← hz]; exact hi1) := by
-          congr 1
-        rw [hget, List.getElem_zipWith, List.getElem_tail]
-        exact congrArg₂ (fun a b => s(a, b))
-          (Walk.getVert_eq_support_getElem w (by omega)).symm
-          (Walk.getVert_eq_support_getElem w (by omega)).symm
-      rw [h1]
-      have hLeft : σ ⟨i, hi_lt⟩ = w.getVert i := hσ_eq i hi_lt
-      have hRight : σ (cycNext hn ⟨i, hi_lt⟩) = w.getVert (i + 1) := by
-        by_cases hlt : i + 1 < n
-        · rw [cycNext_of_lt hn ⟨i, hi_lt⟩ hlt]
-          exact hσ_eq (i + 1) hlt
-        · rw [cycNext_of_not_lt hn ⟨i, hi_lt⟩ hlt]
-          have heq : i + 1 = n := by omega
-          rw [hσ_eq 0 (by omega), Walk.getVert_zero]
-          have hlast : w.getVert (i + 1) = v := by
-            have hgw : w.getVert (i + 1) = w.getVert w.length :=
-              congrArg w.getVert (heq.trans hlen.symm)
-            exact hgw.trans (Walk.getVert_length w)
-          exact hlast.symm
-      exact congrArg₂ (fun a b => s(a, b)) hLeft.symm hRight.symm
-  dsimp only [tourCost, cycPermCost]
-  rw [hedges, List.map_map]
-  exact list_sum_map_finRange (fun k => c s(σ k, σ (cycNext hn k)))
 
 end TruthMines.MetricTSPFourThirds
