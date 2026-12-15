@@ -73,8 +73,10 @@ This module advances the pure-`H₁ = 2` (`TwinPrimeConjecture`) campaign along 
    Extracts the `-85/1000 W` 1-variable rough PNT+Mertens baseline explicitly and rewrites the open
    Regime-II hypothesis in centered short-modulus discrepancy form
    `centeredCrossingCollarPrimeDiscrepancy C₂ z E₀ z N + E_disc N + 2 * E_switch_main N ≤
-     (86 / 1000) * W` (algebraically equivalent to the un-centered `(1 / 1000) * W` bound once the
-   `-85 / 1000 * W` 1-variable baseline and `o(W)` Regime-I model are separated).
+     (86 / 1000) * W` (a one-way sufficient condition for the un-centered `(1 / 1000) * W + o(W)`
+   bound once the `-85 / 1000 * W` 1-variable upper bound and `o(W)` Regime-I model are combined;
+   conversely, transferring an un-centered `κ_u * W` bound back to `Δ_collar` requires a lower bound
+   `-c_lo * W ≤ roughOneVarLiouvilleModel` and yields `(κ_u + c_lo + ε_I) * W`).
 -/
 
 @[expose] public section
@@ -2270,8 +2272,9 @@ which makes zero reference to twin primes and has asymptotic limit `-0.0887766 W
 discharges `regimeIOneVarLiouvilleModel` (`O(N / (log N)^4) = o(W)`) unconditionally from the
 `d = 1` specialization of `hbv_liouville`, and rewrites the open Crossing-Collar hypothesis as the
 centered bound `centeredCrossingCollarPrimeDiscrepancy + E_disc + 2 * E_switch_main ≤
-(86 / 1000) * W` (algebraically equivalent to the un-centered `(1 / 1000) * W` bound modulo the
-`-85 / 1000 * W` 1-variable baseline). -/
+(86 / 1000) * W` (a one-way sufficient condition for the un-centered `(3 / 2000) * W` bound via
+`roughOneVarLiouvilleModel ≤ -(85 / 1000) * W` and `|regimeIOneVarLiouvilleModel| < (1 / 2000) * W`;
+see `centeredCrossingCollarPrimeDiscrepancy_le_of_crossingCollarPrimeSum` for the converse direction). -/
 theorem twinPrimeConjecture_of_centeredCollarDiscrepancy_and_twoPointMeanSquare
     {C₂ C_BV C_ms C_M2 θ_switch ε : ℝ} (J : ℕ)
     (hC₂ : 0 < C₂) (hCBV : 0 ≤ C_BV) (hCms : 0 ≤ C_ms) (hCM2 : 0 ≤ C_M2)

@@ -59,6 +59,38 @@ This module resolves all four structural and specification questions raised on t
      `twinPrimeConjecture_at_39_200_R3Zero_with_epsPRetreat_and_bilinearR1R2`,
      `twinPrimeConjecture_at_39_200_R3Zero_with_epsPRetreat_and_centeredCollar`, and
      `twinPrimeConjecture_at_39_200_R3Zero_of_dirichletTwist_randomWalk_and_centeredCollar`.
+
+5. **Part 5 — Concrete Pascadi Variable-Level Partition & Non-Vacuity Witness, Two-Way Centered
+   vs. Un-Centered & Reverse-Engineered Parity Transfer, Twin-Prime-Free Composite `(M, r)`
+   Decomposition of `centeredCrossingCollarPrimeDiscrepancy` at `R₃ = 0`, and Fully Wired
+   End-to-End `∀ᶠ N` Quantitative & `∃ᶠ N` `TwinPrimeConjecture` Master Theorems**:
+   - Defines Pascadi's concrete discrete collar partition `pascadiCollarPartition K_col N` across
+     `[1/7, 27/100]` and concave variable distribution levels `pascadiBaseLevel ε_P N` and
+     `pascadiCollarLevel K_col ε_P N`, proving `p₁ ^ 2 ≤ D_col j ≤ N^{ϑ(log p₁ / log N) - ε_P/2}`
+     (`eventually_pascadiCollarPartition_and_levels_valid`) and constructing an explicit nontrivial
+     1-step Brun product-weight witness (`pascadiOneStepLowerWeight`, `pascadiOneStepCollarUpperWeight`,
+     `eventually_pascadiProductWeights_concrete_witness_nonvacuous`) satisfying every hypothesis of
+     `siftedTwinCandidates_ge_of_pascadiProductWeights`.
+   - Formalizes both directions between centered `Δ_collar` and un-centered `M₁ + ∑ R_k`
+     (`crossingCollarPrimeSum_le_of_centeredDiscrepancy` vs.
+     `centeredCrossingCollarPrimeDiscrepancy_le_of_crossingCollarPrimeSum` with explicit model
+     lower-bound parameter `c_lo`), plus the exact reverse-engineered centered-collar twin-prime
+     identity (`two_mul_twinPrimes_eq_sieveSurplus_sub_roughModel_sub_centeredCollar_sub_regIDiscrepancy`)
+     and quantitative twin-deficit parity obstruction
+     (`centeredCollar_lower_bound_of_twinPrimes_upper_bound`).
+   - Proves the exact `R₃ = 0` (`N + 2 ≤ E₀ * z ^ 3`) composite-only decomposition
+     `centeredCrossingCollarPrimeDiscrepancy = centeredBilinearR12Discrepancy -
+      centeredRegimeIZeroSliceDiscrepancy + (crossingCollarR2DiagSum - bilinearR2DiagOneVarModel)`
+     (`centeredCrossingCollarPrimeDiscrepancy_eq_centeredBilinearR12_at_R3Zero`), certifies strict
+     compositeness `¬ Nat.Prime (M * r)` and `¬ Nat.Prime n` on every term
+     (`not_prime_of_mem_regimeIZeroSlice`, `not_prime_mul_of_mem_bilinearR12Support`) so zero twin
+     primes appear on the right-hand side, discharges `bilinearR2DiagOneVarModel = o(W)`
+     unconditionally (`eventually_abs_bilinearR2DiagOneVarModel_39_200_lt_twinSieveScale`), and
+     wires both `siftedTwinCandidates_ge_of_pascadiProductWeights` and `centeredBilinearR12Discrepancy`
+     into the culminating `∀ᶠ N` quantitative window lower bound
+     `eventually_twinPrimesInWindow_ge_at_39_200_R3Zero_of_pascadiProductWeights_and_centeredBilinearR12`
+     and `∃ᶠ N` master theorem
+     `twinPrimeConjecture_at_39_200_R3Zero_of_pascadiProductWeights_and_centeredBilinearR12`.
 -/
 
 @[expose] public noncomputable section
@@ -4227,14 +4259,10 @@ theorem eventually_abs_regimeIOneVarLiouvilleModel_39_200_lt_twinSieveScale
           mul_lt_mul_of_pos_right htail_lt (by positivity)
   linarith only [hmain, hhead_dom, htail_dom]
 
-/-- **Unified `θ_E = 39/200` (`R₃ = 0`) Core Master Reduction With Explicit `18 * ε_P` Pascadi
-Retreat Allocation**:
-Assembles the complete `θ_E = 39/200`, `θ_{U₀} = θ_{V₀} = 197/1000`, `β = 27/100` hyperbola
-architecture (`fineBoxes39_200 N`, Type-I sub-BV level `X^{49/100}`, `R₃ = 0` identically, and
-net main-term budget `(pascadiBuchstabDensity (27 / 100) - 18 * ε_P - 4 * ε) * W > (5 / 1000) * W`
-after `4 / (θ_switch - ε)` triprime switching) on a **single `∃ᶠ N : ℕ in Filter.atTop`
-subsequence**, reducing `TwinPrimeConjecture` to `R₀ + R₁ + R₂` (`R₃` completely eliminated). -/
-theorem twinPrimeConjecture_of_unified39_200_R3Zero_with_epsPRetreat_core
+/-- Per-`N` eventual quarter-rough surplus implication at `(39/200, 197/1000, 197/1000, 27/100)`,
+shared by both `∀ᶠ N` quantitative `twinPrimesInWindow` lower bounds and `∃ᶠ N` `TwinPrimeConjecture`
+master reductions. -/
+theorem eventually_unified39_200_R3Zero_quarterRough_surplus_core
     {C₂ C_BV C_ms θ_switch ε ε_P : ℝ} (J : ℕ)
     (hC₂ : 0 < C₂) (hCBV : 0 ≤ C_BV) (hCms : 0 ≤ C_ms)
     (hθ : 54 / 100 ≤ θ_switch - ε) (hθ_hi : θ_switch ≤ 545 / 1000)
@@ -4249,9 +4277,9 @@ theorem twinPrimeConjecture_of_unified39_200_R3Zero_with_epsPRetreat_core
       (∑ d ∈ (Finset.Icc 1 X).filter (fun d : ℕ => (d : ℝ) ≤ (X : ℝ) ^ (49 / 100 : ℝ)), M_BV X d) ≤
         C_BV * (X : ℝ) / (Real.log (X : ℝ)) ^ 4)
     (D_switch : ℕ → ℕ) (lamPlus : ℕ → ℕ → ℝ)
-    (E_disc E_switch_main : ℕ → ℝ) (E_box_conv : ℕ → ℕ → ℝ)
-    (hfreq : ∃ᶠ N : ℕ in Filter.atTop,
-      (N : ℝ) ^ (θ_switch - ε) ≤ (D_switch N : ℝ) ∧
+    (E_disc E_switch_main : ℕ → ℝ) (E_box_conv : ℕ → ℕ → ℝ) :
+    ∀ᶠ N : ℕ in Filter.atTop,
+      ((N : ℝ) ^ (θ_switch - ε) ≤ (D_switch N : ℝ) ∧
       (D_switch N : ℝ) ≤ (N : ℝ) ^ θ_switch ∧
       IsOddSplitWellFactorable J (D_switch N : ℝ) (lamPlus N) ∧
       (∀ n : ℕ, 1 ≤ n →
@@ -4291,8 +4319,14 @@ theorem twinPrimeConjecture_of_unified39_200_R3Zero_with_epsPRetreat_core
         2 * (E_switch_main N +
           (J : ℝ) * ∑ b ∈ triprimeTopBandBoxes ⌊(N : ℝ) ^ (27 / 100 : ℝ)⌋₊
               ⌊(N : ℝ) ^ (27 / 100 : ℝ)⌋₊ N, E_box_conv N b)) ≤
-        (1 / 500 : ℝ) * twinSieveScale C₂ N) :
-    TwinPrimeConjecture := by
+        (1 / 500 : ℝ) * twinSieveScale C₂ N) →
+      (1 / 1000 : ℝ) * twinSieveScale C₂ N ≤
+        ((siftedTwinCandidates ⌊(N : ℝ) ^ (27 / 100 : ℝ)⌋₊
+          ⌊(N : ℝ) ^ (27 / 100 : ℝ)⌋₊ N).card : ℝ) -
+        2 * ((siftedTriprimeShifts ⌊(N : ℝ) ^ (27 / 100 : ℝ)⌋₊
+          ⌊(N : ℝ) ^ (27 / 100 : ℝ)⌋₊ N).card : ℝ) -
+        ((∑ p ∈ siftedTwinCandidates ⌊(N : ℝ) ^ (27 / 100 : ℝ)⌋₊
+          ⌊(N : ℝ) ^ (27 / 100 : ℝ)⌋₊ N, liouvilleSign (p + 2) : ℤ) : ℝ) := by
   let Dfn : ℕ → ℕ := fun N => ⌊(N : ℝ) ^ (27 / 100 : ℝ)⌋₊
   have hr27 : Filter.Tendsto (fun N : ℕ => (N : ℝ) ^ (27 / 100 : ℝ)) Filter.atTop Filter.atTop :=
     (tendsto_rpow_atTop (by norm_num : (0 : ℝ) < 27 / 100)).comp tendsto_natCast_atTop_atTop
@@ -4414,9 +4448,6 @@ theorem twinPrimeConjecture_of_unified39_200_R3Zero_with_epsPRetreat_core
         (4 / (θ_switch - ε)) *
           (triprimeSimpsonAntideriv (1 / 3) - triprimeSimpsonAntideriv (27 / 100)) :=
     (pascadiQuarterRoughNetBudget_with_epsRetreat_gt_pos hθ hε_pos hε_hi hεP_nn hεP_hi).2
-  refine twinPrimeConjecture_of_macroScale_quarterRough_liouville
-    (β := 27 / 100) (c₀ := 1 / 1000) (C₂ := C₂)
-    (by norm_num) (by norm_num) hC₂ ?_
   have hev_all :=
     (Filter.eventually_ge_atTop 2).and
     (hev_split.and
@@ -4434,11 +4465,11 @@ theorem twinPrimeConjecture_of_unified39_200_R3Zero_with_epsPRetreat_core
     (hev_logDisc.and
     (hev_unc.and
     (hev_wdisp.and hev_wbud)))))))))))))))
-  refine (hfreq.and_eventually hev_all).mono ?_
-  intro N ⟨⟨hDs_lo, hDs_hi, hwf_split, hlam_nn, hlam_pr, hcand_hi, hsw_main, hbfi, hw2sq, hbud⟩,
-    ⟨hN2, hsplitN, hD2_N, ⟨hU₀1, hU₀D, hV₀1, _⟩, ⟨hbox_sub, hbox_disj⟩,
-      hpp_lt, htypeI_lt, htri_unc_lt, htri_sub_lt, ⟨_, hm1_lt⟩, hnp_lt, ⟨_, hslice_eq⟩,
-      hdiag_lt_raw, hlog_lt, hunc_lt, hwdisp_le, hwbud_lt⟩⟩
+  refine hev_all.mono ?_
+  intro N ⟨hN2, hsplitN, hD2_N, ⟨hU₀1, hU₀D, hV₀1, _⟩, ⟨hbox_sub, hbox_disj⟩,
+    hpp_lt, htypeI_lt, htri_unc_lt, htri_sub_lt, ⟨_, hm1_lt⟩, hnp_lt, ⟨_, hslice_eq⟩,
+    hdiag_lt_raw, hlog_lt, hunc_lt, hwdisp_le, hwbud_lt⟩
+  rintro ⟨hDs_lo, hDs_hi, hwf_split, hlam_nn, hlam_pr, hcand_hi, hsw_main, hbfi, hw2sq, hbud⟩
   have hdiag_lt :
       (∑ b ∈ fineBoxes39_200 N,
         4 * Real.sqrt ((R_scale (39 / 200) N : ℕ) : ℝ) *
@@ -4591,6 +4622,80 @@ theorem twinPrimeConjecture_of_unified39_200_R3Zero_with_epsPRetreat_core
     mul_le_mul_of_nonneg_right hnet_pos.le hW_nn
   dsimp [Dfn] at hcand_hi h2T hliouv_upper ⊢
   linarith only [hcand_hi, h2T, hliouv_upper, hmargin_W]
+
+/-- **Unified `θ_E = 39/200` (`R₃ = 0`) Core Master Reduction With Explicit `18 * ε_P` Pascadi
+Retreat Allocation**:
+Assembles the complete `θ_E = 39/200`, `θ_{U₀} = θ_{V₀} = 197/1000`, `β = 27/100` hyperbola
+architecture (`fineBoxes39_200 N`, Type-I sub-BV level `X^{49/100}`, `R₃ = 0` identically, and
+net main-term budget `(pascadiBuchstabDensity (27 / 100) - 18 * ε_P - 4 * ε) * W > (5 / 1000) * W`
+after `4 / (θ_switch - ε)` triprime switching) on a **single `∃ᶠ N : ℕ in Filter.atTop`
+subsequence**, reducing `TwinPrimeConjecture` to `R₀ + R₁ + R₂` (`R₃` completely eliminated). -/
+theorem twinPrimeConjecture_of_unified39_200_R3Zero_with_epsPRetreat_core
+    {C₂ C_BV C_ms θ_switch ε ε_P : ℝ} (J : ℕ)
+    (hC₂ : 0 < C₂) (hCBV : 0 ≤ C_BV) (hCms : 0 ≤ C_ms)
+    (hθ : 54 / 100 ≤ θ_switch - ε) (hθ_hi : θ_switch ≤ 545 / 1000)
+    (hε_pos : 0 < ε) (hε_hi : ε ≤ 1 / 1000)
+    (hεP_nn : 0 ≤ ε_P) (hεP_hi : ε_P ≤ 1 / 5000)
+    (M_BV : ℕ → ℕ → ℝ)
+    (hM_nn : ∀ X d : ℕ, 0 ≤ M_BV X d)
+    (hM_ap : ∀ X A d r : ℕ, 1 ≤ d →
+      ∀ K ∈ Finset.Ioc A X,
+        |∑ k ∈ apIoc A K d r, (liouvilleSign k : ℝ)| ≤ M_BV X d)
+    (hbv49 : ∀ᶠ X : ℕ in Filter.atTop,
+      (∑ d ∈ (Finset.Icc 1 X).filter (fun d : ℕ => (d : ℝ) ≤ (X : ℝ) ^ (49 / 100 : ℝ)), M_BV X d) ≤
+        C_BV * (X : ℝ) / (Real.log (X : ℝ)) ^ 4)
+    (D_switch : ℕ → ℕ) (lamPlus : ℕ → ℕ → ℝ)
+    (E_disc E_switch_main : ℕ → ℝ) (E_box_conv : ℕ → ℕ → ℝ)
+    (hfreq : ∃ᶠ N : ℕ in Filter.atTop,
+      (N : ℝ) ^ (θ_switch - ε) ≤ (D_switch N : ℝ) ∧
+      (D_switch N : ℝ) ≤ (N : ℝ) ^ θ_switch ∧
+      IsOddSplitWellFactorable J (D_switch N : ℝ) (lamPlus N) ∧
+      (∀ n : ℕ, 1 ≤ n →
+        0 ≤ ∑ d ∈ Finset.Icc 1 (D_switch N), if d ∣ n then lamPlus N d else 0) ∧
+      (∀ p : ℕ, Nat.Prime p → ⌊(N : ℝ) ^ (27 / 100 : ℝ)⌋₊ < p →
+        1 ≤ ∑ d ∈ Finset.Icc 1 (D_switch N), if d ∣ p then lamPlus N d else 0) ∧
+      ((pascadiBuchstabDensity (27 / 100) - 18 * ε_P - 4 * ε) * twinSieveScale C₂ N - E_disc N) ≤
+        ((siftedTwinCandidates ⌊(N : ℝ) ^ (27 / 100 : ℝ)⌋₊
+          ⌊(N : ℝ) ^ (27 / 100 : ℝ)⌋₊ N).card : ℝ) ∧
+      (∑ d ∈ Finset.Icc 1 (D_switch N),
+        lamPlus N d *
+          ∑ b ∈ triprimeTopBandBoxes ⌊(N : ℝ) ^ (27 / 100 : ℝ)⌋₊
+              ⌊(N : ℝ) ^ (27 / 100 : ℝ)⌋₊ N,
+            triprimeShortPrimeMainTerm ⌊(N : ℝ) ^ (27 / 100 : ℝ)⌋₊ N b d) ≤
+        (2 / (θ_switch - ε)) *
+          (triprimeSimpsonAntideriv (1 / 3) - triprimeSimpsonAntideriv (27 / 100)) *
+          twinSieveScale C₂ N + E_switch_main N ∧
+      (∀ b ∈ triprimeTopBandBoxes ⌊(N : ℝ) ^ (27 / 100 : ℝ)⌋₊
+          ⌊(N : ℝ) ^ (27 / 100 : ℝ)⌋₊ N,
+        ∀ α β : ℕ → ℝ,
+          IsOddBoundedConvolution
+            (topBandMaynardSplitQ₁ ε N b)
+            (topBandMaynardSplitQ₂ θ_switch ε N b) α β →
+          |∑ d ∈ Finset.Icc 1 ⌊(N : ℝ) ^ θ_switch⌋₊,
+            (∑ mn ∈ d.divisorsAntidiagonal, α mn.1 * β mn.2) *
+              triprimeShortPrimeDiscrepancy ⌊(N : ℝ) ^ (27 / 100 : ℝ)⌋₊ N b d| ≤
+            E_box_conv N b) ∧
+      weightedLongInnerTwoPointSqSum39_200 ⌊(N : ℝ) ^ (27 / 100 : ℝ)⌋₊ (R_scale (39 / 200) N) N ≤
+        C_ms * (N : ℝ) / (1 + Real.log (N : ℝ)) ^ 21 ∧
+      (crossingCollarRoughPartSlice 0 ⌊(N : ℝ) ^ (27 / 100 : ℝ)⌋₊ (R_scale (39 / 200) N)
+          ⌊(N : ℝ) ^ (27 / 100 : ℝ)⌋₊ N +
+        crossingCollarRoughPartSlice 1 ⌊(N : ℝ) ^ (27 / 100 : ℝ)⌋₊ (R_scale (39 / 200) N)
+          ⌊(N : ℝ) ^ (27 / 100 : ℝ)⌋₊ N +
+        crossingCollarRoughPartSlice 2 ⌊(N : ℝ) ^ (27 / 100 : ℝ)⌋₊ (R_scale (39 / 200) N)
+          ⌊(N : ℝ) ^ (27 / 100 : ℝ)⌋₊ N +
+        E_disc N +
+        2 * (E_switch_main N +
+          (J : ℝ) * ∑ b ∈ triprimeTopBandBoxes ⌊(N : ℝ) ^ (27 / 100 : ℝ)⌋₊
+              ⌊(N : ℝ) ^ (27 / 100 : ℝ)⌋₊ N, E_box_conv N b)) ≤
+        (1 / 500 : ℝ) * twinSieveScale C₂ N) :
+    TwinPrimeConjecture := by
+  refine twinPrimeConjecture_of_macroScale_quarterRough_liouville
+    (β := 27 / 100) (c₀ := 1 / 1000) (C₂ := C₂)
+    (by norm_num) (by norm_num) hC₂ ?_
+  have hev := eventually_unified39_200_R3Zero_quarterRough_surplus_core
+    J hC₂ hCBV hCms hθ hθ_hi hε_pos hε_hi hεP_nn hεP_hi
+    M_BV hM_nn hM_ap hbv49 D_switch lamPlus E_disc E_switch_main E_box_conv
+  exact (hfreq.and_eventually hev).mono fun _ ⟨hN, himp⟩ => himp hN
 
 /-- **End-to-End Unified `θ_E = 39/200` (`R₃ = 0`) Un-Centered Bilinear `(M, r)` Master Theorem
 With Explicit `18 * ε_P` Pascadi Retreat Allocation**:
@@ -4893,5 +4998,2015 @@ theorem twinPrimeConjecture_at_39_200_R3Zero_of_dirichletTwist_randomWalk_and_ce
   refine (hfreq.and_eventually hr_dom).mono ?_
   rintro N ⟨⟨h1, h2, h3, h4, h5, h6, h7, h8, hrwN, h10⟩, hdomN⟩
   exact ⟨h1, h2, h3, h4, h5, h6, h7, h8, hrwN.trans hdomN, h10⟩
+
+
+/-! ### Part 5: Concrete Pascadi Variable-Level Partition & Non-Vacuity Witness, Two-Way Centered
+vs. Un-Centered & Reverse-Engineered Parity Transfer, Twin-Prime-Free Composite `(M, r)`
+Decomposition at `R₃ = 0`, and Fully Wired `∀ᶠ N` Quantitative & `∃ᶠ N` `TwinPrimeConjecture`
+Master Theorems -/
+
+private lemma ite_true {α : Sort*} {P : Prop} [Decidable P] (h : P) (a b : α) :
+    (if P then a else b) = a :=
+  ite_eq_left_iff.mpr fun h' => absurd h h'
+
+private lemma ite_false {α : Sort*} {P : Prop} [Decidable P] (h : ¬ P) (a b : α) :
+    (if P then a else b) = b :=
+  ite_eq_right_iff.mpr fun h' => absurd h' h
+
+/-- Concavity lower bound for Pascadi's variable distribution exponent
+`ϑ(t) = min((1 + t)/2, (2 - 3 t)/2)` on any interval `[t₁, t₂]`. -/
+theorem min_pascadiWellExp_le_of_mem_Icc {t₁ t t₂ : ℝ} (h₁ : t₁ ≤ t) (h₂ : t ≤ t₂) :
+    min (pascadiWellExp t₁) (pascadiWellExp t₂) ≤ pascadiWellExp t := by
+  unfold pascadiWellExp
+  refine le_min ?_ ?_
+  · calc min (min ((1 + t₁) / 2) ((2 - 3 * t₁) / 2))
+          (min ((1 + t₂) / 2) ((2 - 3 * t₂) / 2))
+        ≤ min ((1 + t₁) / 2) ((2 - 3 * t₁) / 2) := min_le_left _ _
+      _ ≤ (1 + t₁) / 2 := min_le_left _ _
+      _ ≤ (1 + t) / 2 := by linarith
+  · calc min (min ((1 + t₁) / 2) ((2 - 3 * t₁) / 2))
+          (min ((1 + t₂) / 2) ((2 - 3 * t₂) / 2))
+        ≤ min ((1 + t₂) / 2) ((2 - 3 * t₂) / 2) := min_le_right _ _
+      _ ≤ (2 - 3 * t₂) / 2 := min_le_right _ _
+      _ ≤ (2 - 3 * t) / 2 := by linarith
+
+/-- Uniform `4 / 7` floor for `pascadiWellExp t` across `[1 / 7, 27 / 100]`. -/
+theorem four_div_seven_le_pascadiWellExp_of_mem {t : ℝ} (h₁ : 1 / 7 ≤ t) (h₂ : t ≤ 27 / 100) :
+    (4 / 7 : ℝ) ≤ pascadiWellExp t := by
+  have hlo : pascadiWellExp (1 / 7) = 4 / 7 := by
+    unfold pascadiWellExp; rw [min_eq_left (by norm_num)]; norm_num
+  have hhi : pascadiWellExp (27 / 100) = 595 / 1000 := by
+    unfold pascadiWellExp; rw [min_eq_right (by norm_num)]; norm_num
+  have hmin := min_pascadiWellExp_le_of_mem_Icc h₁ h₂
+  rw [hlo, hhi] at hmin
+  exact (show (4 / 7 : ℝ) ≤ min (4 / 7) (595 / 1000) by norm_num).trans hmin
+
+/-- Concrete uniform log-exponent mesh `t_j = 1/7 + (j / K_col) * (27/100 - 1/7)` spanning
+Pascadi's 1-step Buchstab collar `[1/7, 27/100]` (`27/100 - 1/7 = 89/700`). -/
+def pascadiCollarExp (K_col j : ℕ) : ℝ :=
+  (1 / 7 : ℝ) + ((j : ℝ) / (K_col : ℝ)) * (89 / 700 : ℝ)
+
+/-- **Concrete Pascadi Theorem 5.4 Discrete Collar Partition** `P_j = ⌊N^{t_j}⌋₊` (`0 ≤ j ≤ K_col`),
+running from `P_0 = ⌊N^{1/7}⌋₊` to `P_{K_col} = ⌊N^{27/100}⌋₊`. -/
+def pascadiCollarPartition (K_col N j : ℕ) : ℕ :=
+  ⌊(N : ℝ) ^ (pascadiCollarExp K_col j)⌋₊
+
+/-- **Concrete Retreated Pascadi Base Distribution Level** `D₀ = ⌊N^{ϑ(1/7) - ε_P}⌋₊ = ⌊N^{4/7 - ε_P}⌋₊`. -/
+def pascadiBaseLevel (ε_P : ℝ) (N : ℕ) : ℕ :=
+  ⌊(N : ℝ) ^ (pascadiWellExp (1 / 7) - ε_P)⌋₊
+
+/-- **Concrete Retreated Pascadi Collar Interval Distribution Level**
+`D_col(j) = ⌊N^{min(ϑ(t_j), ϑ(t_{j+1})) - ε_P}⌋₊`. -/
+def pascadiCollarLevel (K_col : ℕ) (ε_P : ℝ) (N j : ℕ) : ℕ :=
+  ⌊(N : ℝ) ^
+    (min (pascadiWellExp (pascadiCollarExp K_col j))
+      (pascadiWellExp (pascadiCollarExp K_col (j + 1))) - ε_P)⌋₊
+
+/-- **Certification of Pascadi's Concrete Collar Partition and Variable `D_well` Levels**:
+For every `1 ≤ K_col` and `0 < ε_P ≤ 1 / 100`, eventually for all `N`:
+1. `pascadiCollarPartition K_col N` satisfies `3 ≤ P 0`, `P K_col = ⌊N^{27/100}⌋₊`, and monotonicity;
+2. `1 ≤ pascadiBaseLevel ε_P N` and `(P 0)^2 ≤ pascadiBaseLevel ε_P N`;
+3. For every `j ∈ range K_col` and every collar prime `p₁ ∈ [P j, P (j + 1)) ∩ ℙ`,
+   `p₁ ^ 2 ≤ pascadiCollarLevel K_col ε_P N j` (so `1 ∈ pascadiQuotientSupport`) and
+   `(pascadiCollarLevel K_col ε_P N j : ℝ) ≤ N^{ϑ(log p₁ / log N) - ε_P / 2}` (strictly inside
+   Pascadi Theorem 5.4's admissible variable level at `p₁`'s own log-exponent `log p₁ / log N`). -/
+theorem eventually_pascadiCollarPartition_and_levels_valid
+    {K_col : ℕ} {ε_P : ℝ} (hK : 1 ≤ K_col) (hεP_pos : 0 < ε_P) (hεP_hi : ε_P ≤ 1 / 100) :
+    ∀ᶠ N : ℕ in Filter.atTop,
+      3 ≤ pascadiCollarPartition K_col N 0 ∧
+      pascadiCollarPartition K_col N K_col = ⌊(N : ℝ) ^ (27 / 100 : ℝ)⌋₊ ∧
+      (∀ j < K_col, pascadiCollarPartition K_col N j ≤ pascadiCollarPartition K_col N (j + 1)) ∧
+      1 ≤ pascadiBaseLevel ε_P N ∧
+      (pascadiCollarPartition K_col N 0) ^ 2 ≤ pascadiBaseLevel ε_P N ∧
+      ∀ j ∈ Finset.range K_col,
+        1 ≤ pascadiCollarLevel K_col ε_P N j ∧
+        ∀ p₁ ∈ (Finset.Ico (pascadiCollarPartition K_col N j)
+            (pascadiCollarPartition K_col N (j + 1))).filter Nat.Prime,
+          p₁ ^ 2 ≤ pascadiCollarLevel K_col ε_P N j ∧
+          (pascadiCollarLevel K_col ε_P N j : ℝ) ≤
+            (N : ℝ) ^ (pascadiWellExp (Real.log (p₁ : ℝ) / Real.log (N : ℝ)) - ε_P / 2) := by
+  have hr17 : Tendsto (fun N : ℕ => (N : ℝ) ^ (1 / 7 : ℝ)) atTop atTop :=
+    (tendsto_rpow_atTop (by norm_num : (0 : ℝ) < 1 / 7)).comp tendsto_natCast_atTop_atTop
+  have hr_gap : Tendsto (fun N : ℕ => (N : ℝ) ^ (3 / 140 : ℝ)) atTop atTop :=
+    (tendsto_rpow_atTop (by norm_num : (0 : ℝ) < 3 / 140)).comp tendsto_natCast_atTop_atTop
+  have hlog_top : Tendsto (fun N : ℕ => Real.log (N : ℝ)) atTop atTop :=
+    Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop
+  filter_upwards [Filter.eventually_ge_atTop 4,
+    hr17.eventually_ge_atTop 4,
+    hr_gap.eventually_ge_atTop 4,
+    hlog_top.eventually_ge_atTop (1 / ε_P + 1)] with N hN4 hr17_ge hr_gap_ge hlog_ge
+  have hN1_r : (1 : ℝ) ≤ (N : ℝ) := Nat.one_le_cast.mpr (by omega)
+  have hN_pos : (0 : ℝ) < (N : ℝ) := Nat.cast_pos.mpr (by omega)
+  have hlogN_pos : 0 < Real.log (N : ℝ) := Real.log_pos (by exact_mod_cast (show 1 < N by omega))
+  have hK_pos : (0 : ℝ) < (K_col : ℝ) := Nat.cast_pos.mpr hK
+  have hexp0 : pascadiCollarExp K_col 0 = 1 / 7 := by
+    unfold pascadiCollarExp; simp
+  have hexpK : pascadiCollarExp K_col K_col = 27 / 100 := by
+    unfold pascadiCollarExp
+    rw [div_self hK_pos.ne']
+    norm_num
+  have hP0_ge3 : 3 ≤ pascadiCollarPartition K_col N 0 := by
+    unfold pascadiCollarPartition
+    rw [hexp0]
+    have : 4 ≤ ⌊(N : ℝ) ^ (1 / 7 : ℝ)⌋₊ := Nat.le_floor hr17_ge
+    omega
+  have hPK_eq : pascadiCollarPartition K_col N K_col = ⌊(N : ℝ) ^ (27 / 100 : ℝ)⌋₊ := by
+    unfold pascadiCollarPartition; rw [hexpK]
+  have hexp_mono : ∀ {a b : ℕ}, a ≤ b → pascadiCollarExp K_col a ≤ pascadiCollarExp K_col b := by
+    intro a b hab
+    unfold pascadiCollarExp
+    have hab_r : (a : ℝ) / (K_col : ℝ) ≤ (b : ℝ) / (K_col : ℝ) :=
+      div_le_div_of_nonneg_right (Nat.cast_le.mpr hab) hK_pos.le
+    linarith [mul_le_mul_of_nonneg_right hab_r (by norm_num : (0 : ℝ) ≤ 89 / 700)]
+  have hP_mono : ∀ j < K_col,
+      pascadiCollarPartition K_col N j ≤ pascadiCollarPartition K_col N (j + 1) := by
+    intro j _
+    exact Nat.floor_mono (Real.rpow_le_rpow_of_exponent_le hN1_r (hexp_mono (Nat.le_succ j)))
+  have hw17 : pascadiWellExp (1 / 7) = 4 / 7 := by
+    unfold pascadiWellExp; rw [min_eq_left (by norm_num)]; norm_num
+  have hbase_exp_ge : (393 / 700 : ℝ) ≤ pascadiWellExp (1 / 7) - ε_P := by
+    linarith only [hw17, hεP_hi]
+  have h393_ge4 : (4 : ℝ) ≤ (N : ℝ) ^ (393 / 700 : ℝ) := by
+    calc (4 : ℝ) ≤ (N : ℝ) ^ (1 / 7 : ℝ) := hr17_ge
+      _ ≤ (N : ℝ) ^ (393 / 700 : ℝ) := Real.rpow_le_rpow_of_exponent_le hN1_r (by norm_num)
+  have hbase_r_ge : (4 : ℝ) ≤ (N : ℝ) ^ (pascadiWellExp (1 / 7) - ε_P) :=
+    h393_ge4.trans (Real.rpow_le_rpow_of_exponent_le hN1_r hbase_exp_ge)
+  have hD0_ge1 : 1 ≤ pascadiBaseLevel ε_P N := by
+    unfold pascadiBaseLevel
+    have : 4 ≤ ⌊(N : ℝ) ^ (pascadiWellExp (1 / 7) - ε_P)⌋₊ := Nat.le_floor hbase_r_ge
+    omega
+  have hP0_sq_le : (pascadiCollarPartition K_col N 0) ^ 2 ≤ pascadiBaseLevel ε_P N := by
+    have hP0_r : (pascadiCollarPartition K_col N 0 : ℝ) ≤ (N : ℝ) ^ (1 / 7 : ℝ) := by
+      unfold pascadiCollarPartition; rw [hexp0]; exact Nat.floor_le (by positivity)
+    have hsq_r : ((pascadiCollarPartition K_col N 0 ^ 2 : ℕ) : ℝ) ≤ (N : ℝ) ^ (2 / 7 : ℝ) := by
+      push_cast
+      calc (pascadiCollarPartition K_col N 0 : ℝ) ^ 2
+          ≤ ((N : ℝ) ^ (1 / 7 : ℝ)) ^ 2 := pow_le_pow_left₀ (Nat.cast_nonneg _) hP0_r 2
+        _ = (N : ℝ) ^ (2 / 7 : ℝ) := by
+            rw [← Real.rpow_natCast ((N : ℝ) ^ (1 / 7 : ℝ)) 2, ← Real.rpow_mul hN_pos.le]
+            congr 1; norm_num
+    have h27_lt : (N : ℝ) ^ (2 / 7 : ℝ) ≤ (1 / 2 : ℝ) * (N : ℝ) ^ (393 / 700 : ℝ) := by
+      have hsp : (N : ℝ) ^ (393 / 700 : ℝ) =
+          (N : ℝ) ^ (2 / 7 : ℝ) * (N : ℝ) ^ (193 / 700 : ℝ) := by
+        rw [← Real.rpow_add hN_pos]; congr 1; norm_num
+      have h193 : (2 : ℝ) ≤ (N : ℝ) ^ (193 / 700 : ℝ) := by
+        calc (2 : ℝ) ≤ 4 := by norm_num
+          _ ≤ (N : ℝ) ^ (1 / 7 : ℝ) := hr17_ge
+          _ ≤ (N : ℝ) ^ (193 / 700 : ℝ) := Real.rpow_le_rpow_of_exponent_le hN1_r (by norm_num)
+      rw [hsp]
+      nlinarith [Real.rpow_pos_of_pos hN_pos (2 / 7 : ℝ)]
+    have hD0_r_lo : (1 / 2 : ℝ) * (N : ℝ) ^ (393 / 700 : ℝ) ≤ (pascadiBaseLevel ε_P N : ℝ) := by
+      unfold pascadiBaseLevel
+      have hfl := Nat.lt_floor_add_one ((N : ℝ) ^ (pascadiWellExp (1 / 7) - ε_P))
+      have hle_exp := Real.rpow_le_rpow_of_exponent_le hN1_r hbase_exp_ge
+      linarith only [hfl, hle_exp, h393_ge4]
+    exact Nat.cast_le.mp (hsq_r.trans h27_lt |>.trans hD0_r_lo)
+  refine ⟨hP0_ge3, hPK_eq, hP_mono, hD0_ge1, hP0_sq_le, ?_⟩
+  intro j hj
+  have hj_lt : j < K_col := Finset.mem_range.mp hj
+  set t_lo := pascadiCollarExp K_col j
+  set t_hi := pascadiCollarExp K_col (j + 1)
+  have ht_lo_ge : (1 / 7 : ℝ) ≤ t_lo := by
+    rw [← hexp0]; exact hexp_mono (Nat.zero_le j)
+  have ht_lo_hi : t_lo ≤ t_hi := hexp_mono (Nat.le_succ j)
+  have ht_hi_le : t_hi ≤ 27 / 100 := by
+    rw [← hexpK]; exact hexp_mono (Nat.succ_le_of_lt hj_lt)
+  set θ_j := min (pascadiWellExp t_lo) (pascadiWellExp t_hi) - ε_P
+  have hmin_ge : (4 / 7 : ℝ) ≤ min (pascadiWellExp t_lo) (pascadiWellExp t_hi) :=
+    le_min (four_div_seven_le_pascadiWellExp_of_mem ht_lo_ge (ht_lo_hi.trans ht_hi_le))
+      (four_div_seven_le_pascadiWellExp_of_mem (ht_lo_ge.trans ht_lo_hi) ht_hi_le)
+  have hθ_ge : (393 / 700 : ℝ) ≤ θ_j := by dsimp [θ_j]; linarith only [hmin_ge, hεP_hi]
+  have hθ_r_ge4 : (4 : ℝ) ≤ (N : ℝ) ^ θ_j :=
+    h393_ge4.trans (Real.rpow_le_rpow_of_exponent_le hN1_r hθ_ge)
+  have hDj_ge1 : 1 ≤ pascadiCollarLevel K_col ε_P N j := by
+    change 1 ≤ ⌊(N : ℝ) ^ θ_j⌋₊
+    have : 4 ≤ ⌊(N : ℝ) ^ θ_j⌋₊ := Nat.le_floor hθ_r_ge4
+    omega
+  refine ⟨hDj_ge1, ?_⟩
+  intro p₁ hp₁
+  rcases Finset.mem_filter.mp hp₁ with ⟨hp₁_ico, hp₁_pr⟩
+  rcases Finset.mem_Ico.mp hp₁_ico with ⟨hPlo_le, hp₁_lt_Phi⟩
+  -- 1. Prove `p₁ ^ 2 ≤ pascadiCollarLevel K_col ε_P N j`:
+  have hp₁_r_le_27 : (p₁ : ℝ) ≤ (N : ℝ) ^ (27 / 100 : ℝ) := by
+    have hp₁_le_hi : (p₁ : ℝ) ≤ (pascadiCollarPartition K_col N (j + 1) : ℝ) :=
+      Nat.cast_le.mpr (le_of_lt hp₁_lt_Phi)
+    have hhi_le : (pascadiCollarPartition K_col N (j + 1) : ℝ) ≤ (N : ℝ) ^ t_hi :=
+      Nat.floor_le (by positivity)
+    exact hp₁_le_hi.trans (hhi_le.trans (Real.rpow_le_rpow_of_exponent_le hN1_r ht_hi_le))
+  have hp₁_sq_le : p₁ ^ 2 ≤ pascadiCollarLevel K_col ε_P N j := by
+    have hsq_r : ((p₁ ^ 2 : ℕ) : ℝ) ≤ (N : ℝ) ^ (54 / 100 : ℝ) := by
+      push_cast
+      calc (p₁ : ℝ) ^ 2 ≤ ((N : ℝ) ^ (27 / 100 : ℝ)) ^ 2 :=
+            pow_le_pow_left₀ (Nat.cast_nonneg _) hp₁_r_le_27 2
+        _ = (N : ℝ) ^ (54 / 100 : ℝ) := by
+            rw [← Real.rpow_natCast ((N : ℝ) ^ (27 / 100 : ℝ)) 2, ← Real.rpow_mul hN_pos.le]
+            congr 1; norm_num
+    have h54_lt : (N : ℝ) ^ (54 / 100 : ℝ) ≤ (1 / 2 : ℝ) * (N : ℝ) ^ (393 / 700 : ℝ) := by
+      have hsp : (N : ℝ) ^ (393 / 700 : ℝ) =
+          (N : ℝ) ^ (54 / 100 : ℝ) * (N : ℝ) ^ (3 / 140 : ℝ) := by
+        rw [← Real.rpow_add hN_pos]; congr 1; norm_num
+      rw [hsp]
+      nlinarith [Real.rpow_pos_of_pos hN_pos (54 / 100 : ℝ), hr_gap_ge]
+    have hDj_r_lo : (1 / 2 : ℝ) * (N : ℝ) ^ (393 / 700 : ℝ) ≤
+        (pascadiCollarLevel K_col ε_P N j : ℝ) := by
+      unfold pascadiCollarLevel
+      have hfl := Nat.lt_floor_add_one ((N : ℝ) ^ θ_j)
+      have hle_exp := Real.rpow_le_rpow_of_exponent_le hN1_r hθ_ge
+      linarith only [hfl, hle_exp, h393_ge4]
+    exact Nat.cast_le.mp (hsq_r.trans h54_lt |>.trans hDj_r_lo)
+  -- 2. Prove `(pascadiCollarLevel : ℝ) ≤ N^{ϑ(log p₁ / log N) - ε_P / 2}`:
+  set s := Real.log (p₁ : ℝ) / Real.log (N : ℝ)
+  have hp₁_pos_r : (0 : ℝ) < (p₁ : ℝ) := Nat.cast_pos.mpr hp₁_pr.pos
+  have hs_le_thi : s ≤ t_hi := by
+    have hp₁_le_thi : (p₁ : ℝ) ≤ (N : ℝ) ^ t_hi := by
+      have h1 : (p₁ : ℝ) ≤ (pascadiCollarPartition K_col N (j + 1) : ℝ) :=
+        Nat.cast_le.mpr (le_of_lt hp₁_lt_Phi)
+      exact h1.trans (Nat.floor_le (by positivity))
+    rw [div_le_iff₀ hlogN_pos]
+    have hlog_le := Real.log_le_log hp₁_pos_r hp₁_le_thi
+    rwa [Real.log_rpow hN_pos] at hlog_le
+  have hs_ge_tlo : t_lo - ε_P ≤ s := by
+    have htlo_r_ge4 : (4 : ℝ) ≤ (N : ℝ) ^ t_lo :=
+      hr17_ge.trans (Real.rpow_le_rpow_of_exponent_le hN1_r ht_lo_ge)
+    have hp₁_ge_half : (1 / 2 : ℝ) * (N : ℝ) ^ t_lo ≤ (p₁ : ℝ) := by
+      have hfl := Nat.lt_floor_add_one ((N : ℝ) ^ t_lo)
+      have hPlo_r : (pascadiCollarPartition K_col N j : ℝ) ≤ (p₁ : ℝ) :=
+        Nat.cast_le.mpr hPlo_le
+      unfold pascadiCollarPartition at hPlo_r
+      linarith only [hfl, hPlo_r, htlo_r_ge4]
+    have hlog2_le1 : Real.log 2 ≤ 1 := by
+      rw [Real.log_le_iff_le_exp (by norm_num)]
+      linarith [Real.add_one_le_exp (1 : ℝ)]
+    have hlog_p₁_lo : t_lo * Real.log (N : ℝ) - 1 ≤ Real.log (p₁ : ℝ) := by
+      have h1 := Real.log_le_log (by positivity) hp₁_ge_half
+      rw [Real.log_mul (by norm_num) (by positivity), Real.log_rpow hN_pos,
+        one_div, Real.log_inv] at h1
+      linarith only [h1, hlog2_le1]
+    have h1_le_eps_log : 1 ≤ ε_P * Real.log (N : ℝ) := by
+      have hmul := mul_le_mul_of_nonneg_left hlog_ge hεP_pos.le
+      rw [mul_add, mul_one_div_cancel hεP_pos.ne', mul_one] at hmul
+      linarith only [hmul, hεP_pos]
+    rw [le_div_iff₀ hlogN_pos]
+    calc (t_lo - ε_P) * Real.log (N : ℝ)
+        = t_lo * Real.log (N : ℝ) - ε_P * Real.log (N : ℝ) := by ring
+      _ ≤ t_lo * Real.log (N : ℝ) - 1 := by linarith only [h1_le_eps_log]
+      _ ≤ Real.log (p₁ : ℝ) := hlog_p₁_lo
+  have hθ_le_s : θ_j ≤ pascadiWellExp s - ε_P / 2 := by
+    have hbr1 : min (pascadiWellExp t_lo) (pascadiWellExp t_hi) - ε_P / 2 ≤ (1 + s) / 2 := by
+      have h1 : min (pascadiWellExp t_lo) (pascadiWellExp t_hi) ≤ (1 + t_lo) / 2 :=
+        (min_le_left _ _).trans (min_le_left _ _)
+      linarith only [h1, hs_ge_tlo]
+    have hbr2 : min (pascadiWellExp t_lo) (pascadiWellExp t_hi) - ε_P / 2 ≤ (2 - 3 * s) / 2 := by
+      have h2 : min (pascadiWellExp t_lo) (pascadiWellExp t_hi) ≤ (2 - 3 * t_hi) / 2 :=
+        (min_le_right _ _).trans (min_le_right _ _)
+      linarith only [h2, hs_le_thi, hεP_pos]
+    have hmin_s : min (pascadiWellExp t_lo) (pascadiWellExp t_hi) - ε_P / 2 ≤ pascadiWellExp s :=
+      le_min hbr1 hbr2
+    dsimp [θ_j]; linarith only [hmin_s]
+  refine ⟨hp₁_sq_le, ?_⟩
+  calc (pascadiCollarLevel K_col ε_P N j : ℝ)
+      ≤ (N : ℝ) ^ θ_j := Nat.floor_le (by positivity)
+    _ ≤ (N : ℝ) ^ (pascadiWellExp s - ε_P / 2) := Real.rpow_le_rpow_of_exponent_le hN1_r hθ_le_s
+
+/-- Any `1`-bounded odd-supported weight vanishing on `{d : D < d ^ 2}` (`1 ≤ D`) is
+`IsOddSplitWellFactorable 1 (D : ℝ)` (`J = 1`). -/
+theorem isOddSplitWellFactorable_one_of_sq_le
+    {D : ℕ} (hD : 1 ≤ D) {w : ℕ → ℝ}
+    (habs : ∀ d : ℕ, |w d| ≤ 1)
+    (hsupp : ∀ d : ℕ, (d = 0 ∨ Even d ∨ D < d ^ 2) → w d = 0) :
+    IsOddSplitWellFactorable 1 (D : ℝ) w := by
+  refine ⟨?_, ?_⟩
+  · intro d hd
+    rcases hd with hd0 | hgt | hev
+    · exact hsupp d (Or.inl hd0)
+    · have hlt_nat : D < d := Nat.cast_lt.mp hgt
+      have hsq_gt : D < d ^ 2 := by
+        calc D < d := hlt_nat
+          _ = d * 1 := (mul_one d).symm
+          _ ≤ d * d := Nat.mul_le_mul_left d (by omega)
+          _ = d ^ 2 := (sq d).symm
+      exact hsupp d (Or.inr (Or.inr hsq_gt))
+    · exact hsupp d (Or.inr (Or.inl hev))
+  · intro Q₁ Q₂ hQ₁ hQ₂ hD_eq
+    let δ₁ : ℕ → ℝ := fun n => if n = 1 then 1 else 0
+    have hδ₁_props : ∀ Q : ℝ, 1 ≤ Q →
+        ∀ n : ℕ, |δ₁ n| ≤ 1 ∧ ((n = 0 ∨ Q < (n : ℝ) ∨ Even n) → δ₁ n = 0) := by
+      intro Q hQ n
+      refine ⟨?_, ?_⟩
+      · dsimp [δ₁]; split_ifs <;> norm_num
+      · rintro (hn0 | hgt | hev)
+        · dsimp [δ₁]; rw [ite_false (by omega)]
+        · have hn_ne1 : n ≠ 1 := by
+            intro h1; subst h1; norm_num at hgt; linarith
+          dsimp [δ₁]; rw [ite_false hn_ne1]
+        · have hn_ne1 : n ≠ 1 := by
+            intro h1; subst h1; exact absurd hev (by decide)
+          dsimp [δ₁]; rw [ite_false hn_ne1]
+    by_cases hQ₁_sq : (D : ℝ) ≤ Q₁ ^ 2
+    · refine ⟨fun _ => w, fun _ => δ₁, ?_, ?_⟩
+      · intro _
+        refine ⟨fun m => ⟨habs m, ?_⟩, hδ₁_props Q₂ hQ₂⟩
+        rintro (hm0 | hgt | hev)
+        · exact hsupp m (Or.inl hm0)
+        · have hsq_r : (D : ℝ) < ((m ^ 2 : ℕ) : ℝ) := by
+            push_cast
+            calc (D : ℝ) ≤ Q₁ ^ 2 := hQ₁_sq
+              _ < (m : ℝ) ^ 2 := by nlinarith
+          exact hsupp m (Or.inr (Or.inr (Nat.cast_lt.mp hsq_r)))
+        · exact hsupp m (Or.inr (Or.inl hev))
+      · intro d hd1
+        rw [Fin.sum_univ_one]
+        have hmem : ((d, 1) : ℕ × ℕ) ∈ d.divisorsAntidiagonal :=
+          Nat.mem_divisorsAntidiagonal.mpr ⟨mul_one d, by omega⟩
+        rw [Finset.sum_eq_single (d, 1)]
+        · simp [δ₁]
+        · intro mn hmn hne
+          have h2_ne : mn.2 ≠ 1 := by
+            intro h2
+            rcases Nat.mem_divisorsAntidiagonal.mp hmn with ⟨hmul, _⟩
+            rw [h2, mul_one] at hmul
+            exact hne (Prod.ext hmul h2)
+          simp [δ₁, h2_ne]
+        · intro hnot; exact absurd hmem hnot
+    · have hQ₂_sq : (D : ℝ) ≤ Q₂ ^ 2 := by
+        have hlt : Q₁ ^ 2 < Q₁ * Q₂ := by linarith
+        have hQ₁_pos : 0 < Q₁ := lt_of_lt_of_le zero_lt_one hQ₁
+        have hQ12 : Q₁ < Q₂ := by nlinarith
+        nlinarith
+      refine ⟨fun _ => δ₁, fun _ => w, ?_, ?_⟩
+      · intro _
+        refine ⟨hδ₁_props Q₁ hQ₁, fun n => ⟨habs n, ?_⟩⟩
+        rintro (hn0 | hgt | hev)
+        · exact hsupp n (Or.inl hn0)
+        · have hsq_r : (D : ℝ) < ((n ^ 2 : ℕ) : ℝ) := by
+            push_cast
+            calc (D : ℝ) ≤ Q₂ ^ 2 := hQ₂_sq
+              _ < (n : ℝ) ^ 2 := by nlinarith
+          exact hsupp n (Or.inr (Or.inr (Nat.cast_lt.mp hsq_r)))
+        · exact hsupp n (Or.inr (Or.inl hev))
+      · intro d hd1
+        rw [Fin.sum_univ_one]
+        have hmem : ((1, d) : ℕ × ℕ) ∈ d.divisorsAntidiagonal :=
+          Nat.mem_divisorsAntidiagonal.mpr ⟨one_mul d, by omega⟩
+        rw [Finset.sum_eq_single (1, d)]
+        · simp [δ₁]
+        · intro mn hmn hne
+          have h1_ne : mn.1 ≠ 1 := by
+            intro h1
+            rcases Nat.mem_divisorsAntidiagonal.mp hmn with ⟨hmul, _⟩
+            rw [h1, one_mul] at hmul
+            exact hne (Prod.ext h1 hmul)
+          simp [δ₁, h1_ne]
+        · intro hnot; exact absurd hmem hnot
+
+/-- Concrete nontrivial 1-step Brun lower-bound weight on `pascadiBaseSupport D₀` (`d = 1` gives
+`+1`, odd primes `d < P₀` with `d ^ 2 ≤ D₀` give `-1`). -/
+def pascadiOneStepLowerWeight (P₀ D₀ d : ℕ) : ℝ :=
+  if d = 1 ∧ 1 ≤ D₀ then 1
+  else if d % 2 = 1 ∧ Nat.Prime d ∧ d < P₀ ∧ d ^ 2 ≤ D₀ then -1
+  else 0
+
+/-- Concrete nontrivial 1-step upper-bound product weight on `InPascadiDWellNat D_j` (`d = 1` or
+odd prime `d` with `d ^ 2 ≤ D_j` gives `+1`). -/
+def pascadiOneStepCollarUpperWeight (D_j d : ℕ) : ℝ :=
+  if d % 2 = 1 ∧ ((d = 1 ∧ 1 ≤ D_j) ∨ (Nat.Prime d ∧ d ^ 2 ≤ D_j)) then 1 else 0
+
+/-- **Non-Vacuity Witness Theorem for `siftedTwinCandidates_ge_of_pascadiProductWeights`**:
+Certifies that on Pascadi's concrete partition `pascadiCollarPartition K_col N` and concrete
+retreated variable levels `pascadiBaseLevel ε_P N` and `pascadiCollarLevel K_col ε_P N`, the
+nontrivial 1-step Brun product weights `pascadiOneStepLowerWeight` and
+`pascadiOneStepCollarUpperWeight` (`w(1) = 1`, `w_col(j, p₁) = 1`) satisfy **every hypothesis** of
+`siftedTwinCandidates_ge_of_pascadiProductWeights` for all sufficiently large `N`. -/
+theorem eventually_pascadiProductWeights_concrete_witness_nonvacuous
+    {K_col : ℕ} {ε_P : ℝ} (hK : 1 ≤ K_col) (hεP_pos : 0 < ε_P) (hεP_hi : ε_P ≤ 1 / 100) :
+    ∀ᶠ N : ℕ in Filter.atTop,
+      let P := pascadiCollarPartition K_col N
+      let z := ⌊(N : ℝ) ^ (27 / 100 : ℝ)⌋₊
+      let D₀ := pascadiBaseLevel ε_P N
+      let D_col := pascadiCollarLevel K_col ε_P N
+      let lamMinus := pascadiOneStepLowerWeight (P 0) D₀
+      let lamProd := fun j => pascadiOneStepCollarUpperWeight (D_col j)
+      3 ≤ P 0 ∧ P K_col = z ∧ (∀ j < K_col, P j ≤ P (j + 1)) ∧
+      lamMinus 1 = 1 ∧
+      IsOddSplitWellFactorable 1 (D₀ : ℝ) lamMinus ∧
+      (∀ d : ℕ, ¬ InPascadiDWellNat D₀ d → lamMinus d = 0) ∧
+      (∀ j ∈ Finset.range K_col, IsOddSplitWellFactorable 1 (D_col j : ℝ) (lamProd j)) ∧
+      (∀ j ∈ Finset.range K_col, ∀ d : ℕ, ¬ InPascadiDWellNat (D_col j) d → lamProd j d = 0) ∧
+      (∀ p ∈ (Finset.Ioc z N).filter Nat.Prime,
+        (∑ d ∈ pascadiBaseSupport D₀, if d ∣ (p + 2) then lamMinus d else 0) ≤
+          if IsRough (P 0) (p + 2) then (1 : ℝ) else 0) ∧
+      (∀ j ∈ Finset.range K_col,
+        ∀ p₁ ∈ (Finset.Ico (P j) (P (j + 1))).filter Nat.Prime,
+        ∀ p ∈ (Finset.Ioc z N).filter Nat.Prime,
+          (0 : ℝ) ≤ ∑ c ∈ pascadiQuotientSupport (D_col j) p₁,
+            if p₁ * c ∣ (p + 2) then lamProd j (p₁ * c) else 0) ∧
+      (∀ j ∈ Finset.range K_col,
+        ∀ p₁ ∈ (Finset.Ico (P j) (P (j + 1))).filter Nat.Prime,
+        ∀ p ∈ siftedTwinPrimeCollarSlice p₁ z N,
+          (1 : ℝ) ≤ ∑ c ∈ pascadiQuotientSupport (D_col j) p₁,
+            if p₁ * c ∣ (p + 2) then lamProd j (p₁ * c) else 0) := by
+  have hr27 : Tendsto (fun N : ℕ => (N : ℝ) ^ (27 / 100 : ℝ)) atTop atTop :=
+    (tendsto_rpow_atTop (by norm_num : (0 : ℝ) < 27 / 100)).comp tendsto_natCast_atTop_atTop
+  filter_upwards [eventually_pascadiCollarPartition_and_levels_valid hK hεP_pos hεP_hi,
+    (hr27.eventually_ge_atTop (3 : ℕ)).mono fun _ h => Nat.le_floor h]
+    with N ⟨hP0_3, hPK, hPmono, hD0_1, hP0_sq, hcol_all⟩ hz3
+  dsimp only
+  set P := pascadiCollarPartition K_col N
+  set z := ⌊(N : ℝ) ^ (27 / 100 : ℝ)⌋₊
+  set D₀ := pascadiBaseLevel ε_P N
+  set D_col := pascadiCollarLevel K_col ε_P N
+  set lamMinus := pascadiOneStepLowerWeight (P 0) D₀
+  set lamProd := fun j => pascadiOneStepCollarUpperWeight (D_col j)
+  have hlamMinus_1 : lamMinus 1 = 1 := by
+    dsimp [lamMinus, pascadiOneStepLowerWeight]; rw [ite_true ⟨rfl, hD0_1⟩]
+  have hprime_in_well : ∀ {D q : ℕ}, Nat.Prime q → q ^ 2 ≤ D → InPascadiDWellNat D q := by
+    intro D q hq hq_sq
+    have hmul1 : InPascadiDWellNat D (q * 1) := by
+      refine (inPascadiDWellNat_mul_prime_iff hq le_rfl ?_).mpr ⟨hq_sq, ?_⟩
+      · intro r hr hd; exact absurd (Nat.dvd_one.mp hd) hr.ne_one
+      · have hq_le_D : q ≤ D := by
+          calc q = q * 1 := (mul_one q).symm
+            _ ≤ q * q := Nat.mul_le_mul_left q hq.pos
+            _ = q ^ 2 := (sq q).symm
+            _ ≤ D := hq_sq
+        exact inPascadiDWellNat_one (Nat.div_pos hq_le_D hq.pos)
+    simpa using hmul1
+  have hwf_base : IsOddSplitWellFactorable 1 (D₀ : ℝ) lamMinus := by
+    refine isOddSplitWellFactorable_one_of_sq_le hD0_1 ?_ ?_
+    · intro d; dsimp [lamMinus, pascadiOneStepLowerWeight]; split_ifs <;> norm_num
+    · rintro d (rfl | hev | hsq_gt)
+      · simp [lamMinus, pascadiOneStepLowerWeight]
+      · have hne1 : d ≠ 1 := by intro h1; subst h1; exact absurd hev (by decide)
+        have hmod0 : d % 2 = 0 := Nat.even_iff.mp hev
+        dsimp [lamMinus, pascadiOneStepLowerWeight]
+        rw [ite_false (fun h => hne1 h.1), ite_false (fun h => by omega)]
+      · have hne1 : d ≠ 1 := by intro h1; subst h1; omega
+        dsimp [lamMinus, pascadiOneStepLowerWeight]
+        rw [ite_false (fun h => hne1 h.1), ite_false (fun h => by omega)]
+  have hsupp_base : ∀ d : ℕ, ¬ InPascadiDWellNat D₀ d → lamMinus d = 0 := by
+    intro d hnot
+    dsimp [lamMinus, pascadiOneStepLowerWeight]
+    rw [ite_false (fun ⟨hd1, _⟩ => hnot (hd1 ▸ inPascadiDWellNat_one hD0_1)),
+      ite_false (fun ⟨_, hpr, _, hsq⟩ => hnot (hprime_in_well hpr hsq))]
+  have hwf_col : ∀ j ∈ Finset.range K_col, IsOddSplitWellFactorable 1 (D_col j : ℝ) (lamProd j) := by
+    intro j hj
+    have hDj1 := (hcol_all j hj).1
+    refine isOddSplitWellFactorable_one_of_sq_le hDj1 ?_ ?_
+    · intro d; dsimp [lamProd, pascadiOneStepCollarUpperWeight]; split_ifs <;> norm_num
+    · rintro d (rfl | hev | hsq_gt)
+      · simp [lamProd, pascadiOneStepCollarUpperWeight]
+      · have hmod0 : d % 2 = 0 := Nat.even_iff.mp hev
+        dsimp [lamProd, pascadiOneStepCollarUpperWeight]
+        rw [ite_false (fun h => by omega)]
+      · dsimp [lamProd, pascadiOneStepCollarUpperWeight]
+        apply ite_false
+        rintro ⟨_, ⟨rfl, _⟩ | ⟨_, hsq⟩⟩ <;> omega
+  have hsupp_col : ∀ j ∈ Finset.range K_col,
+      ∀ d : ℕ, ¬ InPascadiDWellNat (D_col j) d → lamProd j d = 0 := by
+    intro j hj d hnot
+    dsimp [lamProd, pascadiOneStepCollarUpperWeight]
+    apply ite_false
+    rintro ⟨_, ⟨rfl, hDj1⟩ | ⟨hpr, hsq⟩⟩
+    · exact hnot (inPascadiDWellNat_one hDj1)
+    · exact hnot (hprime_in_well hpr hsq)
+  have hlow : ∀ p ∈ (Finset.Ioc z N).filter Nat.Prime,
+      (∑ d ∈ pascadiBaseSupport D₀, if d ∣ (p + 2) then lamMinus d else 0) ≤
+        if IsRough (P 0) (p + 2) then (1 : ℝ) else 0 := by
+    intro p hp
+    rcases Finset.mem_filter.mp hp with ⟨hp_ioc, hp_pr⟩
+    have hp_gt2 : 2 < p := lt_of_le_of_lt (by omega : 2 ≤ z) (Finset.mem_Ioc.mp hp_ioc).1
+    have hp_odd : p % 2 = 1 := hp_pr.eq_two_or_odd.resolve_left (by omega)
+    have hp2_odd : (p + 2) % 2 = 1 := by omega
+    have h1_mem : 1 ∈ pascadiBaseSupport D₀ :=
+      Finset.mem_filter.mpr ⟨Finset.mem_Icc.mpr ⟨le_rfl, hD0_1⟩, by decide, inPascadiDWellNat_one hD0_1⟩
+    rw [← Finset.add_sum_erase _ _ h1_mem]
+    have h1_val : (if 1 ∣ (p + 2) then lamMinus 1 else 0) = 1 := by simp [hlamMinus_1]
+    rw [h1_val]
+    by_cases hR : IsRough (P 0) (p + 2)
+    · rw [ite_true hR]
+      have hrest_zero :
+          (∑ d ∈ (pascadiBaseSupport D₀).erase 1, if d ∣ (p + 2) then lamMinus d else 0) = 0 := by
+        refine Finset.sum_eq_zero fun d hd => ?_
+        have hd_ne1 : d ≠ 1 := (Finset.mem_erase.mp hd).1
+        by_cases hdvd : d ∣ (p + 2)
+        · rw [ite_true hdvd]
+          dsimp [lamMinus, pascadiOneStepLowerWeight]
+          rw [ite_false (fun h => hd_ne1 h.1)]
+          apply ite_false
+          rintro ⟨_, hpr_d, hlt_P0, _⟩
+          exact not_le_of_gt hlt_P0 (hR d hpr_d hdvd)
+        · rw [ite_false hdvd]
+      linarith only [hrest_zero]
+    · rw [ite_false hR]
+      unfold IsRough at hR
+      push Not at hR
+      rcases hR with ⟨q, hq_pr, hq_dvd, hq_lt⟩
+      have hq_odd : q % 2 = 1 := by
+        rcases hq_pr.eq_two_or_odd with rfl | hodd
+        · rcases hq_dvd with ⟨k, hk⟩; omega
+        · exact hodd
+      have hq_sq_le : q ^ 2 ≤ D₀ := (Nat.pow_le_pow_left hq_lt.le 2).trans hP0_sq
+      have hq_well : InPascadiDWellNat D₀ q := hprime_in_well hq_pr hq_sq_le
+      have hq_mem_erase : q ∈ (pascadiBaseSupport D₀).erase 1 :=
+        Finset.mem_erase.mpr ⟨hq_pr.ne_one,
+          Finset.mem_filter.mpr ⟨Finset.mem_Icc.mpr ⟨hq_pr.pos, hq_well.le hD0_1⟩, hq_odd, hq_well⟩⟩
+      have hrest_nonpos : ∀ d ∈ (pascadiBaseSupport D₀).erase 1,
+          (if d ∣ (p + 2) then lamMinus d else 0) ≤ 0 := by
+        intro d hd
+        have hd_ne1 : d ≠ 1 := (Finset.mem_erase.mp hd).1
+        dsimp [lamMinus, pascadiOneStepLowerWeight]
+        split_ifs with h1 h2 h3
+        · exact absurd h2.1 hd_ne1
+        · norm_num
+        · norm_num
+        · norm_num
+      have hq_val : (if q ∣ (p + 2) then lamMinus q else 0) = -1 := by
+        rw [ite_true hq_dvd]
+        dsimp [lamMinus, pascadiOneStepLowerWeight]
+        rw [ite_false (fun h => hq_pr.ne_one h.1), ite_true ⟨hq_odd, hq_pr, hq_lt, hq_sq_le⟩]
+      have hsum_le_q :
+          (∑ d ∈ (pascadiBaseSupport D₀).erase 1, if d ∣ (p + 2) then lamMinus d else 0) ≤ -1 := by
+        rw [← Finset.add_sum_erase _ _ hq_mem_erase, hq_val]
+        have hrem_le :
+            (∑ d ∈ ((pascadiBaseSupport D₀).erase 1).erase q,
+              if d ∣ (p + 2) then lamMinus d else 0) ≤ 0 :=
+          Finset.sum_nonpos fun d hd => hrest_nonpos d (Finset.mem_of_mem_erase hd)
+        linarith only [hrem_le]
+      linarith only [hsum_le_q]
+  have hhigh_nn : ∀ j ∈ Finset.range K_col,
+      ∀ p₁ ∈ (Finset.Ico (P j) (P (j + 1))).filter Nat.Prime,
+      ∀ p ∈ (Finset.Ioc z N).filter Nat.Prime,
+        (0 : ℝ) ≤ ∑ c ∈ pascadiQuotientSupport (D_col j) p₁,
+          if p₁ * c ∣ (p + 2) then lamProd j (p₁ * c) else 0 := by
+    intro j _ p₁ _ p _
+    refine Finset.sum_nonneg fun c _ => ?_
+    dsimp [lamProd, pascadiOneStepCollarUpperWeight]
+    split_ifs <;> norm_num
+  have hhigh_one : ∀ j ∈ Finset.range K_col,
+      ∀ p₁ ∈ (Finset.Ico (P j) (P (j + 1))).filter Nat.Prime,
+      ∀ p ∈ siftedTwinPrimeCollarSlice p₁ z N,
+        (1 : ℝ) ≤ ∑ c ∈ pascadiQuotientSupport (D_col j) p₁,
+          if p₁ * c ∣ (p + 2) then lamProd j (p₁ * c) else 0 := by
+    intro j hj p₁ hp₁ p hp
+    rcases (hcol_all j hj).2 p₁ hp₁ with ⟨hp₁_sq, _⟩
+    rcases Finset.mem_filter.mp hp₁ with ⟨hp₁_ico, hp₁_pr⟩
+    have hP0_le_Pj : P 0 ≤ P j := by
+      have : ∀ m ≤ K_col, P 0 ≤ P m := by
+        intro m hm
+        induction m with
+        | zero => exact le_rfl
+        | succ k ih => exact (ih (Nat.le_of_succ_le hm)).trans (hPmono k (Nat.lt_of_succ_le hm))
+      exact this j (le_of_lt (Finset.mem_range.mp hj))
+    have hp₁_ge3 : 3 ≤ p₁ := hP0_3.trans (hP0_le_Pj.trans (Finset.mem_Ico.mp hp₁_ico).1)
+    have hp₁_odd : p₁ % 2 = 1 := hp₁_pr.eq_two_or_odd.resolve_left (by omega)
+    have hp₁_div_pos : 1 ≤ D_col j / p₁ := by
+      rw [Nat.le_div_iff_mul_le hp₁_pr.pos]
+      calc 1 * p₁ ≤ p₁ * p₁ := Nat.mul_le_mul_right p₁ hp₁_pr.pos
+        _ = p₁ ^ 2 := (sq p₁).symm
+        _ ≤ D_col j := hp₁_sq
+    have h1_in_q : 1 ∈ pascadiQuotientSupport (D_col j) p₁ := by
+      refine Finset.mem_filter.mpr ⟨Finset.mem_Icc.mpr ⟨le_rfl, hp₁_div_pos⟩, by decide,
+        squarefree_one, ?_, ?_⟩
+      · intro q hq hd; exact absurd (Nat.dvd_one.mp hd) hq.ne_one
+      · simpa using hprime_in_well hp₁_pr hp₁_sq
+    have hp₁_dvd_p2 : p₁ ∣ (p + 2) := by
+      have hmin_eq : (p + 2).minFac = p₁ := (Finset.mem_filter.mp hp).2.2
+      rw [← hmin_eq]; exact Nat.minFac_dvd (p + 2)
+    have hterm1 :
+        (if p₁ * 1 ∣ (p + 2) then lamProd j (p₁ * 1) else 0) = 1 := by
+      rw [mul_one, ite_true hp₁_dvd_p2]
+      dsimp [lamProd, pascadiOneStepCollarUpperWeight]
+      rw [ite_true ⟨hp₁_odd, Or.inr ⟨hp₁_pr, hp₁_sq⟩⟩]
+    rw [← Finset.add_sum_erase _ _ h1_in_q, hterm1]
+    have hrest_nn :
+        0 ≤ ∑ c ∈ (pascadiQuotientSupport (D_col j) p₁).erase 1,
+          if p₁ * c ∣ (p + 2) then lamProd j (p₁ * c) else 0 := by
+      refine Finset.sum_nonneg fun c _ => ?_
+      dsimp [lamProd, pascadiOneStepCollarUpperWeight]
+      split_ifs <;> norm_num
+    linarith only [hrest_nn]
+  exact ⟨hP0_3, hPK, hPmono, hlamMinus_1, hwf_base, hsupp_base, hwf_col, hsupp_col,
+    hlow, hhigh_nn, hhigh_one⟩
+
+/-! #### Section 5B: Explicit One-Way vs. Converse Centered-Collar Transfer & Exact
+Reverse-Engineered Centered-Collar Parity Equivalence -/
+
+/-- **One-Way Sufficiency From Centered `Δ_collar` to Un-Centered `M₁ + ∑ R_k`**:
+When `roughOneVarLiouvilleModel ≤ -c_hi * W` (e.g. `c_hi = 85 / 1000` unconditionally) and
+`|regimeIOneVarLiouvilleModel| ≤ ε_I * W`, `Δ_collar ≤ κ_c * W` implies
+`crossingCollarShiftedPrimeSum + M₁ ≤ (κ_c - c_hi + ε_I) * W`. -/
+theorem crossingCollarPrimeSum_le_of_centeredDiscrepancy
+    {C₂ W c_hi ε_I κ_c : ℝ} {z E₀ D N : ℕ}
+    (hE₀ : 1 ≤ E₀) (hD : 2 ≤ D)
+    (hrough_hi : roughOneVarLiouvilleModel C₂ z D N ≤ -c_hi * W)
+    (hregI_abs : |regimeIOneVarLiouvilleModel C₂ z E₀ D N| ≤ ε_I * W)
+    (hcent : centeredCrossingCollarPrimeDiscrepancy C₂ z E₀ D N ≤ κ_c * W) :
+    crossingCollarShiftedPrimeSum z E₀ D N + crossingCollarMOnePrimeSum z E₀ D N ≤
+      (κ_c - c_hi + ε_I) * W := by
+  have hdecomp := crossingCollarPrimeSum_eq_roughModel_sub_regIModel_add_centeredDiscrepancy
+    C₂ z N hE₀ hD
+  have hregI_lo : -(ε_I * W) ≤ regimeIOneVarLiouvilleModel C₂ z E₀ D N :=
+    (abs_le.mp hregI_abs).1
+  have hrew : -c_hi * W - -(ε_I * W) + κ_c * W = (κ_c - c_hi + ε_I) * W := by ring
+  linarith only [hdecomp, hrough_hi, hregI_lo, hcent, hrew]
+
+/-- **Converse Direction From Un-Centered `M₁ + ∑ R_k` to Centered `Δ_collar` (Explicit Model
+Lower-Bound Dependence)**:
+Shows why `roughOneVarLiouvilleModel ≤ -0.085 * W` alone does **not** make `Δ_collar ≤ 0.086 * W`
+and `M₁ + ∑ R_k ≤ 0.001 * W` equivalent at identical constants: passing from
+`M₁ + ∑ R_k ≤ κ_u * W` back to `Δ_collar` requires a **lower bound**
+`-c_lo * W ≤ roughOneVarLiouvilleModel` and yields the relaxed threshold
+`Δ_collar ≤ (κ_u + c_lo + ε_I) * W` (incurring the gap `(c_lo - c_hi) * W`). -/
+theorem centeredCrossingCollarPrimeDiscrepancy_le_of_crossingCollarPrimeSum
+    {C₂ W c_lo ε_I κ_u : ℝ} {z E₀ D N : ℕ}
+    (hE₀ : 1 ≤ E₀) (hD : 2 ≤ D)
+    (hrough_lo : -c_lo * W ≤ roughOneVarLiouvilleModel C₂ z D N)
+    (hregI_abs : |regimeIOneVarLiouvilleModel C₂ z E₀ D N| ≤ ε_I * W)
+    (hunc : crossingCollarShiftedPrimeSum z E₀ D N + crossingCollarMOnePrimeSum z E₀ D N ≤
+      κ_u * W) :
+    centeredCrossingCollarPrimeDiscrepancy C₂ z E₀ D N ≤ (κ_u + c_lo + ε_I) * W := by
+  have hdecomp := crossingCollarPrimeSum_eq_roughModel_sub_regIModel_add_centeredDiscrepancy
+    C₂ z N hE₀ hD
+  have hregI_hi : regimeIOneVarLiouvilleModel C₂ z E₀ D N ≤ ε_I * W :=
+    (abs_le.mp hregI_abs).2
+  have hrew : κ_u * W - (-c_lo * W) + ε_I * W = (κ_u + c_lo + ε_I) * W := by ring
+  linarith only [hdecomp, hrough_lo, hregI_hi, hunc, hrew]
+
+/-- **Exact Reverse-Engineered Quarter-Rough Identity for `centeredCrossingCollarPrimeDiscrepancy`**:
+Connects `centeredCrossingCollarPrimeDiscrepancy` directly to
+`two_mul_twinPrimes_eq_sieveSurplus_sub_roughPartSlices_sub_regI_sub_mOne`
+(`SplitWellFactorableAndReverseTwinLowerBound.lean:69–82`): for `2 ≤ z`, `1 ≤ E₀`, `z ≤ D`,
+and `N + 2 < z ^ 4`,
+`2 * |T(D, N)| = (|S(z, D, N)| - 2 * |S_{Ω=3}(z, D, N)| - M_rough) - Δ_collar - (∑_{k=0}^3 RegI_k - M_RegI)`. -/
+theorem two_mul_twinPrimes_eq_sieveSurplus_sub_roughModel_sub_centeredCollar_sub_regIDiscrepancy
+    (C₂ : ℝ) {z E₀ D N : ℕ} (hz : 2 ≤ z) (hE₀ : 1 ≤ E₀) (hD : z ≤ D) (hN : N + 2 < z ^ 4) :
+    2 * ((twinPrimesInWindow D N).card : ℝ) =
+      (((siftedTwinCandidates z D N).card : ℝ) -
+        2 * ((siftedTriprimeShifts z D N).card : ℝ) -
+        roughOneVarLiouvilleModel C₂ z D N) -
+      centeredCrossingCollarPrimeDiscrepancy C₂ z E₀ D N -
+      ((regimeIShiftedPrimeSlice 0 z E₀ D N +
+          regimeIShiftedPrimeSlice 1 z E₀ D N +
+          regimeIShiftedPrimeSlice 2 z E₀ D N +
+          regimeIShiftedPrimeSlice 3 z E₀ D N) -
+        regimeIOneVarLiouvilleModel C₂ z E₀ D N) := by
+  have hrev := two_mul_twinPrimes_eq_sieveSurplus_sub_roughPartSlices_sub_regI_sub_mOne
+    hz hE₀ hD hN
+  have h4 := crossingCollarShiftedPrimeSum_eq_sum_roughPartSlices
+    (E₀ := E₀) (D := D) (by omega : 1 ≤ z) hN
+  have hcent := crossingCollarPrimeSum_eq_roughModel_sub_regIModel_add_centeredDiscrepancy
+    C₂ z N hE₀ (by omega : 2 ≤ D)
+  linarith only [hrev, h4, hcent]
+
+/-- **Reverse Parity Obstruction on `centeredCrossingCollarPrimeDiscrepancy`**:
+Under sieve surplus `c_net * W - E_sieve ≤ |S| - 2 * |S_{Ω=3}|`, unconditional 1-variable baseline
+`roughOneVarLiouvilleModel ≤ -c_rough * W` (`c_rough = 85 / 1000`), and Regime-I centered bound
+`|∑ RegI_k - M_RegI| ≤ δ_I * W`, any twin-prime deficit `|twinPrimesInWindow D N| ≤ τ * W` forces
+`centeredCrossingCollarPrimeDiscrepancy ≥ (c_net + c_rough - 2 * τ - δ_I) * W - E_sieve`
+(e.g. `≥ (0.090 - δ_I) * W - E_sieve > 0.086 * W` when `τ = 0`). Thus `Δ_collar ≤ 0.086 * W`
+cannot be established via the 4-term parity-slice identity without circularly lower-bounding `|T|`;
+instead it must be bounded on the composite-only `(M, r)` domain formalized in Section 5C below. -/
+theorem centeredCollar_lower_bound_of_twinPrimes_upper_bound
+    (C₂ : ℝ) {z E₀ D N : ℕ} (hz : 2 ≤ z) (hE₀ : 1 ≤ E₀) (hD : z ≤ D) (hN : N + 2 < z ^ 4)
+    {W c_net c_rough τ δ_I E_sieve : ℝ}
+    (hsieve : c_net * W - E_sieve ≤
+      ((siftedTwinCandidates z D N).card : ℝ) -
+        2 * ((siftedTriprimeShifts z D N).card : ℝ))
+    (hrough : roughOneVarLiouvilleModel C₂ z D N ≤ -c_rough * W)
+    (hregI : |(regimeIShiftedPrimeSlice 0 z E₀ D N +
+        regimeIShiftedPrimeSlice 1 z E₀ D N +
+        regimeIShiftedPrimeSlice 2 z E₀ D N +
+        regimeIShiftedPrimeSlice 3 z E₀ D N) -
+      regimeIOneVarLiouvilleModel C₂ z E₀ D N| ≤ δ_I * W)
+    (htwin_hi : ((twinPrimesInWindow D N).card : ℝ) ≤ τ * W) :
+    (c_net + c_rough - 2 * τ - δ_I) * W - E_sieve ≤
+      centeredCrossingCollarPrimeDiscrepancy C₂ z E₀ D N := by
+  have hid :=
+    two_mul_twinPrimes_eq_sieveSurplus_sub_roughModel_sub_centeredCollar_sub_regIDiscrepancy
+      C₂ hz hE₀ hD hN
+  have hregI_hi := (abs_le.mp hregI).2
+  have hrew : c_net * W - E_sieve - (-c_rough * W) - 2 * (τ * W) - δ_I * W =
+      (c_net + c_rough - 2 * τ - δ_I) * W - E_sieve := by ring
+  linarith only [hid, hsieve, hrough, hregI_hi, htwin_hi, hrew]
+
+/-! #### Section 5C: Twin-Prime-Free Composite `(M, r)` Decomposition of
+`centeredCrossingCollarPrimeDiscrepancy` at `R₃ = 0` (`N + 2 ≤ E₀ * z ^ 3`) -/
+
+/-- **1-Variable `< z`-Smooth (`roughOmega z n = 0`) Regime-I Zero-Slice Model**:
+Sums `(hyperbolaRegimeI z E₀ n : ℝ) * localTwinWeight C₂ n` over odd `< z`-smooth integers
+`n ∈ (D + 2, N + 2]` (`roughOmega z n = 0`). -/
+def regimeIOneVarZeroSliceModel (C₂ : ℝ) (z E₀ D N : ℕ) : ℝ :=
+  ∑ n ∈ (Finset.Ioc (D + 2) (N + 2)).filter (fun n => n % 2 = 1 ∧ roughOmega z n = 0),
+    (hyperbolaRegimeI z E₀ n : ℝ) * localTwinWeight C₂ n
+
+/-- **Centered `< z`-Smooth (`roughOmega z n = 0`) Short-Modulus Regime-I Discrepancy**:
+Measures `(1_{n - 2 ∈ ℙ} - localTwinWeight C₂ n)` weighted by `hyperbolaRegimeI z E₀ n` across odd
+`< z`-smooth composite integers `n ∈ (D + 2, N + 2]`. -/
+def centeredRegimeIZeroSliceDiscrepancy (C₂ : ℝ) (z E₀ D N : ℕ) : ℝ :=
+  ∑ n ∈ (Finset.Ioc (D + 2) (N + 2)).filter (fun n => n % 2 = 1 ∧ roughOmega z n = 0),
+    (hyperbolaRegimeI z E₀ n : ℝ) *
+      ((if Nat.Prime (n - 2) then (1 : ℝ) else 0) - localTwinWeight C₂ n)
+
+/-- **1-Variable Repeated-Rough-Prime Diagonal Model `bilinearR2DiagOneVarModel`**:
+Sums `(oddHyperbolaRegimeII z E₀ n : ℝ) * localTwinWeight C₂ n` over odd `n ∈ (D + 2, N + 2]` with
+`roughOmega z n = 2` and `(maxPrimeFac n) ^ 2 ∣ n`. -/
+def bilinearR2DiagOneVarModel (C₂ : ℝ) (z E₀ D N : ℕ) : ℝ :=
+  ∑ n ∈ (Finset.Ioc (D + 2) (N + 2)).filter
+      (fun n => n % 2 = 1 ∧ roughOmega z n = 2 ∧ (maxPrimeFac n) ^ 2 ∣ n),
+    (oddHyperbolaRegimeII z E₀ n : ℝ) * localTwinWeight C₂ n
+
+/-- **Strict Compositeness on `regimeIShiftedPrimeSlice 0` / `centeredRegimeIZeroSliceDiscrepancy`**:
+When `2 ≤ z` and `z ≤ D`, every `n > D + 2` with `roughOmega z n = 0` is `< z`-smooth while `n > z`,
+so `¬ Nat.Prime n` (`n - 2` is **never** a twin prime). -/
+theorem not_prime_of_mem_regimeIZeroSlice
+    {z D n : ℕ} (_hz : 2 ≤ z) (hD : z ≤ D) (hn_gt : D + 2 < n) (hω0 : roughOmega z n = 0) :
+    ¬ Nat.Prime n := by
+  intro hpr
+  have hzn : z ≤ n := by omega
+  have hrough : IsRough z n := by
+    intro q hq hdvd
+    have hqn := ((Nat.dvd_prime hpr).mp hdvd).resolve_left hq.ne_one
+    omega
+  rw [roughOmega_eq_bigOmega_of_isRough hrough] at hω0
+  unfold bigOmega at hω0
+  rw [Nat.primeFactorsList_prime hpr] at hω0
+  simp at hω0
+
+/-- **Strict Compositeness on `crossingCollarR12BilinearSum` / `centeredBilinearR12Discrepancy`**:
+Whenever `1 ≤ E₀`, `E₀ < M`, and `Nat.Prime r`, `M ≥ 2` and `r ≥ 2`, so `¬ Nat.Prime (M * r)`
+(`M * r - 2` is **never** a twin prime). -/
+theorem not_prime_mul_of_mem_bilinearR12Support
+    {E₀ M r : ℕ} (hE₀ : 1 ≤ E₀) (hM : E₀ < M) (hr : Nat.Prime r) :
+    ¬ Nat.Prime (M * r) := by
+  have hM2 : 2 ≤ M := by omega
+  exact Nat.not_prime_mul (by omega : M ≠ 1) hr.ne_one
+
+/-- Exact centering decomposition of `regimeIShiftedPrimeSlice 0` (`2 ≤ D`). -/
+theorem regimeIShiftedPrimeSlice_zero_eq_model_add_centeredDiscrepancy
+    (C₂ : ℝ) {z E₀ D N : ℕ} (hD : 2 ≤ D) :
+    regimeIShiftedPrimeSlice 0 z E₀ D N =
+      regimeIOneVarZeroSliceModel C₂ z E₀ D N +
+        centeredRegimeIZeroSliceDiscrepancy C₂ z E₀ D N := by
+  let S₀ := (Finset.Ioc (D + 2) (N + 2)).filter (fun n => n % 2 = 1 ∧ roughOmega z n = 0)
+  have hprime_bij :
+      regimeIShiftedPrimeSlice 0 z E₀ D N =
+        ∑ n ∈ S₀, (hyperbolaRegimeI z E₀ n : ℝ) * (if Nat.Prime (n - 2) then (1 : ℝ) else 0) := by
+    unfold regimeIShiftedPrimeSlice
+    have hfilt :
+        (∑ n ∈ S₀, (hyperbolaRegimeI z E₀ n : ℝ) *
+            (if Nat.Prime (n - 2) then (1 : ℝ) else 0)) =
+          ∑ n ∈ S₀.filter (fun n => Nat.Prime (n - 2)), (hyperbolaRegimeI z E₀ n : ℝ) := by
+      conv_rhs => rw [Finset.sum_filter]
+      refine Finset.sum_congr rfl fun n _ => ?_
+      by_cases h : Nat.Prime (n - 2) <;> simp [h]
+    rw [hfilt]
+    refine Finset.sum_bij (fun p _ => p + 2) ?_ ?_ ?_ ?_
+    · intro p hp
+      rcases Finset.mem_filter.mp hp with ⟨hp_ioc, hp_pr, hω0⟩
+      rcases Finset.mem_Ioc.mp hp_ioc with ⟨hDp, hpN⟩
+      have hp_odd : p % 2 = 1 := hp_pr.eq_two_or_odd.resolve_left (by omega)
+      refine Finset.mem_filter.mpr
+        ⟨Finset.mem_filter.mpr ⟨Finset.mem_Ioc.mpr ⟨by omega, by omega⟩, ⟨by omega, hω0⟩⟩, ?_⟩
+      simpa using hp_pr
+    · intro p₁ _ p₂ _ heq; change p₁ + 2 = p₂ + 2 at heq; omega
+    · intro n hn
+      rcases Finset.mem_filter.mp hn with ⟨hn_S, hn_pr⟩
+      rcases Finset.mem_filter.mp hn_S with ⟨hn_ioc, _, hω0⟩
+      rcases Finset.mem_Ioc.mp hn_ioc with ⟨hDn, hnN⟩
+      have hsub_add : n - 2 + 2 = n := by omega
+      refine ⟨n - 2, Finset.mem_filter.mpr ⟨Finset.mem_Ioc.mpr ⟨by omega, by omega⟩, hn_pr, ?_⟩,
+        hsub_add⟩
+      rwa [hsub_add]
+    · intro _ _; rfl
+  rw [hprime_bij]
+  unfold regimeIOneVarZeroSliceModel centeredRegimeIZeroSliceDiscrepancy
+  dsimp [S₀] at *
+  rw [← Finset.sum_add_distrib]
+  refine Finset.sum_congr rfl fun n _ => by ring
+
+private lemma roughOmega_prime_eq_one_of_ge {z r : ℕ} (hr : Nat.Prime r) (hzr : z ≤ r) :
+    roughOmega z r = 1 := by
+  have hrough : IsRough z r := by
+    intro p hp hpr
+    have heq := ((Nat.dvd_prime hr).mp hpr).resolve_left hp.ne_one
+    omega
+  rw [roughOmega_eq_bigOmega_of_isRough hrough]
+  unfold bigOmega
+  rw [Nat.primeFactorsList_prime hr]
+  rfl
+
+/-- **Exact Finite 1-Variable Bilinear Decomposition of `M_rough - M_RegI` at `R₃ = 0`
+(`N + 2 ≤ E₀ * z ^ 3`)**:
+Whenever `3 ≤ z`, `1 ≤ E₀`, `2 ≤ D`, and `N + 2 ≤ E₀ * z ^ 3` (not requiring `N + 2 < z ^ 4`),
+`roughOneVarLiouvilleModel C₂ z D N - regimeIOneVarLiouvilleModel C₂ z E₀ D N =
+  -regimeIOneVarZeroSliceModel C₂ z E₀ D N + bilinearR12OneVarModel C₂ z E₀ D N +
+   bilinearR2DiagOneVarModel C₂ z E₀ D N` with zero approximation error. -/
+theorem roughOneVarLiouvilleModel_sub_regIModel_eq_bilinearR12_at_R3Zero
+    (C₂ : ℝ) {z E₀ D N : ℕ}
+    (hz : 3 ≤ z) (hE₀ : 1 ≤ E₀) (hD : 2 ≤ D) (hR3 : N + 2 ≤ E₀ * z ^ 3) :
+    roughOneVarLiouvilleModel C₂ z D N - regimeIOneVarLiouvilleModel C₂ z E₀ D N =
+      -regimeIOneVarZeroSliceModel C₂ z E₀ D N +
+        bilinearR12OneVarModel C₂ z E₀ D N +
+        bilinearR2DiagOneVarModel C₂ z E₀ D N := by
+  let OddWin := (Finset.Ioc (D + 2) (N + 2)).filter (fun n => n % 2 = 1)
+  -- Step 1: Rewrite `M_rough - M_RegI` as `∑ n ∈ OddWin, oddHyperbolaRegimeII z E₀ n * localTwinWeight C₂ n`:
+  have hregI_eq :
+      regimeIOneVarLiouvilleModel C₂ z E₀ D N =
+        ∑ n ∈ OddWin, (hyperbolaRegimeI z E₀ n : ℝ) * localTwinWeight C₂ n := by
+    unfold regimeIOneVarLiouvilleModel
+    have hper_e : ∀ e ∈ smoothShortOddModuli z E₀,
+        (∑ m ∈ (Finset.Ioc ((D + 2) / e) ((N + 2) / e)).filter (fun m => m % 2 = 1),
+          (liouvilleSign m : ℝ) * localTwinWeight C₂ (e * m)) =
+        ∑ n ∈ OddWin,
+          if e ∣ n then (liouvilleSign (n / e) : ℝ) * localTwinWeight C₂ n else 0 := by
+      intro e he
+      unfold smoothShortOddModuli at he
+      rcases Finset.mem_filter.mp he with ⟨he_icc, he_odd, _⟩
+      have he1 : 1 ≤ e := (Finset.mem_Icc.mp he_icc).1
+      rw [← Finset.sum_filter]
+      refine Finset.sum_bij (fun m _ => e * m) ?_ ?_ ?_ ?_
+      · intro m hm
+        rcases Finset.mem_filter.mp hm with ⟨hm_ioc, hm_odd⟩
+        rcases Finset.mem_Ioc.mp hm_ioc with ⟨hDm, hmN⟩
+        have hem_gt : D + 2 < e * m := by
+          have := (Nat.div_lt_iff_lt_mul he1).mp hDm; rwa [mul_comm] at this
+        have hem_le : e * m ≤ N + 2 := by
+          have := (Nat.le_div_iff_mul_le he1).mp hmN; rwa [mul_comm] at this
+        have hem_odd : (e * m) % 2 = 1 := by rw [Nat.mul_mod, he_odd, hm_odd]
+        exact Finset.mem_filter.mpr
+          ⟨Finset.mem_filter.mpr ⟨Finset.mem_Ioc.mpr ⟨hem_gt, hem_le⟩, hem_odd⟩,
+            dvd_mul_right e m⟩
+      · intro m₁ _ m₂ _ heq; exact Nat.eq_of_mul_eq_mul_left he1 heq
+      · intro n hn
+        rcases Finset.mem_filter.mp hn with ⟨hn_oddw, hen⟩
+        rcases Finset.mem_filter.mp hn_oddw with ⟨hn_ioc, hn_odd⟩
+        rcases Finset.mem_Ioc.mp hn_ioc with ⟨hDn, hnN⟩
+        set m := n / e
+        have hem : e * m = n := Nat.mul_div_cancel' hen
+        have hm_odd : m % 2 = 1 := by
+          by_contra hnot
+          have hm_ev : m % 2 = 0 := by omega
+          have : (e * m) % 2 = 0 := by rw [Nat.mul_mod, hm_ev, mul_zero, Nat.zero_mod]
+          omega
+        refine ⟨m, Finset.mem_filter.mpr ⟨Finset.mem_Ioc.mpr ⟨?_, ?_⟩, hm_odd⟩, hem⟩
+        · rw [Nat.div_lt_iff_lt_mul he1, mul_comm, hem]; exact hDn
+        · rw [Nat.le_div_iff_mul_le he1, mul_comm, hem]; exact hnN
+      · intro m _; rw [Nat.mul_div_right m he1]
+    rw [Finset.sum_congr rfl hper_e, Finset.sum_comm]
+    refine Finset.sum_congr rfl fun n hn => ?_
+    rcases Finset.mem_filter.mp hn with ⟨hn_ioc, hn_odd⟩
+    have hn0 : n ≠ 0 := by have := (Finset.mem_Ioc.mp hn_ioc).1; omega
+    unfold hyperbolaRegimeI
+    push_cast
+    rw [Finset.sum_mul, ← Finset.sum_filter]
+    refine Finset.sum_congr ?_ fun _ _ => rfl
+    ext e
+    simp only [Finset.mem_filter, smoothSqfreeDivisors, smoothShortOddModuli,
+      Nat.mem_divisors, Finset.mem_Icc]
+    have hn_pos : 0 < n := Nat.pos_of_ne_zero hn0
+    constructor
+    · rintro ⟨⟨⟨_, he_E⟩, _, hsq, hsm⟩, he_dvd⟩
+      exact ⟨⟨⟨he_dvd, hn0⟩, hsq, hsm⟩, he_E⟩
+    · rintro ⟨⟨⟨he_dvd, _⟩, hsq, hsm⟩, he_E⟩
+      have he_pos : 1 ≤ e := Nat.pos_of_dvd_of_pos he_dvd hn_pos
+      have he_odd : e % 2 = 1 := by
+        rcases he_dvd with ⟨k, hke⟩
+        by_contra hnot
+        have he_ev : e % 2 = 0 := by omega
+        have : n % 2 = 0 := by rw [hke, Nat.mul_mod, he_ev, zero_mul, Nat.zero_mod]
+        omega
+      exact ⟨⟨⟨he_pos, he_E⟩, he_odd, hsq, hsm⟩, he_dvd⟩
+  have hdiff_eq :
+      roughOneVarLiouvilleModel C₂ z D N - regimeIOneVarLiouvilleModel C₂ z E₀ D N =
+        ∑ n ∈ OddWin, (oddHyperbolaRegimeII z E₀ n : ℝ) * localTwinWeight C₂ n := by
+    rw [hregI_eq]
+    unfold roughOneVarLiouvilleModel
+    have hrough_rew :
+        (∑ n ∈ (Finset.Ioc (D + 2) (N + 2)).filter (fun n => n % 2 = 1 ∧ IsRough z n),
+          (liouvilleSign n : ℝ) * localTwinWeight C₂ n) =
+        ∑ n ∈ OddWin,
+          (if IsRough z n then (liouvilleSign n : ℝ) else 0) * localTwinWeight C₂ n := by
+      have hfilt :
+          (Finset.Ioc (D + 2) (N + 2)).filter (fun n => n % 2 = 1 ∧ IsRough z n) =
+            OddWin.filter (fun n => IsRough z n) := by
+        ext n; simp only [OddWin, Finset.mem_filter]; tauto
+      rw [hfilt, Finset.sum_filter]
+      refine Finset.sum_congr rfl fun n _ => ?_
+      split_ifs <;> ring
+    rw [hrough_rew, ← Finset.sum_sub_distrib]
+    refine Finset.sum_congr rfl fun n hn => ?_
+    rcases Finset.mem_filter.mp hn with ⟨hn_ioc, hn_odd⟩
+    have hn1 : 1 ≤ n := by have := (Finset.mem_Ioc.mp hn_ioc).1; omega
+    have h1 := rough_liouvilleSign_eq_hyperbolaRegimeI_add_regimeII z E₀ hn1
+    have h2 := (oddSieveWeight_smoothShortOddModuli_eq_hyperbolaRegimeI_of_odd z E₀ hn1 hn_odd).2
+    rw [← h2] at h1
+    have hcast :
+        (if IsRough z n then (liouvilleSign n : ℝ) else 0) =
+          (hyperbolaRegimeI z E₀ n : ℝ) + (oddHyperbolaRegimeII z E₀ n : ℝ) := by
+      have hc : ((if IsRough z n then liouvilleSign n else 0 : ℤ) : ℝ) =
+          (hyperbolaRegimeI z E₀ n : ℝ) + (oddHyperbolaRegimeII z E₀ n : ℝ) := by
+        exact_mod_cast h1
+      by_cases hR : IsRough z n <;> simp [hR] at hc ⊢ <;> exact hc
+    rw [hcast]; ring
+  rw [hdiff_eq]
+  -- Step 2: Annihilate `roughOmega z n ≥ 3` via `N + 2 ≤ E₀ * z ^ 3`:
+  let term : ℕ → ℝ := fun n => (oddHyperbolaRegimeII z E₀ n : ℝ) * localTwinWeight C₂ n
+  have hle2_eq :
+      (∑ n ∈ OddWin, term n) =
+        ∑ n ∈ OddWin.filter (fun n => roughOmega z n ≤ 2), term n := by
+    symm
+    refine Finset.sum_subset (Finset.filter_subset _ _) fun n hn hnot => ?_
+    have hω3 : 3 ≤ roughOmega z n := by
+      by_contra hlt; exact hnot (Finset.mem_filter.mpr ⟨hn, by omega⟩)
+    rcases Finset.mem_filter.mp hn with ⟨hn_ioc, _⟩
+    rcases Finset.mem_Ioc.mp hn_ioc with ⟨hDn, hnN⟩
+    have hn0 : n ≠ 0 := by omega
+    have hprod := smoothPart_mul_roughPart z hn0
+    have hr_ge : z ^ 3 ≤ roughPart z n :=
+      (Nat.pow_le_pow_right (by omega : 0 < z) hω3).trans (pow_roughOmega_le_roughPart z n)
+    have hmul_le : smoothPart z n * z ^ 3 ≤ E₀ * z ^ 3 := by
+      calc smoothPart z n * z ^ 3
+          ≤ smoothPart z n * roughPart z n := Nat.mul_le_mul_left _ hr_ge
+        _ = n := hprod
+        _ ≤ N + 2 := hnN
+        _ ≤ E₀ * z ^ 3 := hR3
+    have hsm_le : smoothPart z n ≤ E₀ :=
+      Nat.le_of_mul_le_mul_right hmul_le (Nat.pow_pos (by omega : 0 < z))
+    dsimp [term]
+    rw [oddHyperbolaRegimeII_eq_zero_of_smoothPart_le hn0 hsm_le, Int.cast_zero, zero_mul]
+  rw [hle2_eq,
+    ← Finset.sum_filter_add_sum_filter_not (OddWin.filter (fun n => roughOmega z n ≤ 2))
+      (fun n => roughOmega z n = 0) term]
+  -- Step 3: Evaluate `roughOmega z n = 0` piece as `-regimeIOneVarZeroSliceModel`:
+  have hzero_set :
+      (OddWin.filter (fun n => roughOmega z n ≤ 2)).filter (fun n => roughOmega z n = 0) =
+        (Finset.Ioc (D + 2) (N + 2)).filter (fun n => n % 2 = 1 ∧ roughOmega z n = 0) := by
+    ext n; simp only [OddWin, Finset.mem_filter]
+    constructor
+    · rintro ⟨⟨⟨h1, h2⟩, _⟩, h0⟩; exact ⟨h1, h2, h0⟩
+    · rintro ⟨h1, h2, h0⟩; exact ⟨⟨⟨h1, h2⟩, by omega⟩, h0⟩
+  have hzero_piece :
+      (∑ n ∈ (OddWin.filter (fun n => roughOmega z n ≤ 2)).filter (fun n => roughOmega z n = 0),
+        term n) = -regimeIOneVarZeroSliceModel C₂ z E₀ D N := by
+    rw [hzero_set]
+    unfold regimeIOneVarZeroSliceModel
+    rw [← Finset.sum_neg_distrib]
+    refine Finset.sum_congr rfl fun n hn => ?_
+    rcases Finset.mem_filter.mp hn with ⟨hn_ioc, hn_odd, hω0⟩
+    have hn_gt : D + 2 < n := (Finset.mem_Ioc.mp hn_ioc).1
+    have hn_ne1 : n ≠ 1 := by omega
+    have hsm : ∀ p : ℕ, Nat.Prime p → p ∣ n → p < z := by
+      intro p hp hpn
+      by_contra hge
+      have hmem : p ∈ n.primeFactorsList.filter (fun q => decide (z ≤ q)) := by
+        rw [List.mem_filter]
+        exact ⟨(Nat.mem_primeFactorsList (by omega : n ≠ 0)).mpr ⟨hp, hpn⟩,
+          decide_eq_true (not_lt.mp hge)⟩
+      have hpos : 0 < roughOmega z n := List.length_pos_of_mem hmem
+      omega
+    have hsum_sm := hyperbolaRegimeI_add_oddRegimeII_of_odd_smooth z E₀ hn_odd hsm
+    rw [ite_false hn_ne1] at hsum_sm
+    have hneg : (oddHyperbolaRegimeII z E₀ n : ℝ) = -(hyperbolaRegimeI z E₀ n : ℝ) := by
+      linarith only [hsum_sm]
+    dsimp [term]; rw [hneg]; ring
+  -- Step 4: Split `roughOmega z n ∈ {1, 2}` into `(maxPrimeFac n)^2 ∣ n` and squarefree-max-prime `(M, r)`:
+  let N₁₂ := (OddWin.filter (fun n => roughOmega z n ≤ 2)).filter (fun n => ¬ (roughOmega z n = 0))
+  change (∑ n ∈ (OddWin.filter (fun n => roughOmega z n ≤ 2)).filter (fun n => roughOmega z n = 0),
+      term n) + (∑ n ∈ N₁₂, term n) = _
+  rw [hzero_piece]
+  let sqPred : ℕ → Prop := fun n => (maxPrimeFac n) ^ 2 ∣ n
+  rw [← Finset.sum_filter_add_sum_filter_not N₁₂ sqPred term]
+  have hr_ge_z_of_mem : ∀ n ∈ N₁₂, 2 ≤ n ∧ z ≤ maxPrimeFac n ∧
+      (roughOmega z n = 1 ∨ roughOmega z n = 2) := by
+    intro n hn
+    rcases Finset.mem_filter.mp hn with ⟨hn_le2, hne0⟩
+    rcases Finset.mem_filter.mp hn_le2 with ⟨hn_oddw, hle2⟩
+    rcases Finset.mem_filter.mp hn_oddw with ⟨hn_ioc, _⟩
+    have hn_gt : D + 2 < n := (Finset.mem_Ioc.mp hn_ioc).1
+    have hω12 : roughOmega z n = 1 ∨ roughOmega z n = 2 := by omega
+    have hex : ∃ q ∈ n.primeFactorsList, z ≤ q := by
+      by_contra hno
+      push Not at hno
+      have h0 : roughOmega z n = 0 := by
+        unfold roughOmega
+        rw [List.length_eq_zero_iff, List.filter_eq_nil_iff]
+        intro q hq; simp [show ¬ (z ≤ q) from not_le.mpr (hno q hq)]
+      omega
+    rcases hex with ⟨q, hq_mem, hzq⟩
+    exact ⟨by omega, hzq.trans (le_maxPrimeFac_of_prime_dvd (by omega)
+      (Nat.prime_of_mem_primeFactorsList hq_mem)
+      (Nat.dvd_of_mem_primeFactorsList hq_mem)), hω12⟩
+  have hdiag_set :
+      N₁₂.filter sqPred =
+        (Finset.Ioc (D + 2) (N + 2)).filter
+          (fun n => n % 2 = 1 ∧ roughOmega z n = 2 ∧ (maxPrimeFac n) ^ 2 ∣ n) := by
+    ext n
+    constructor
+    · intro hn
+      rcases Finset.mem_filter.mp hn with ⟨hn12, hsq⟩
+      rcases hr_ge_z_of_mem n hn12 with ⟨hn2, hr_ge_z, hω1 | hω2⟩
+      · exfalso
+        rcases maxPrimeFac_prime_and_dvd hn2 with ⟨hr_pr, _⟩
+        rcases hsq with ⟨c, hc⟩
+        have hc_ne : c ≠ 0 := by intro h0; rw [h0, mul_zero] at hc; omega
+        have hr_ne : maxPrimeFac n ≠ 0 := hr_pr.ne_zero
+        have hω_ge2 : 2 ≤ roughOmega z n := by
+          rw [hc, sq, mul_assoc,
+            roughOmega_mul z hr_ne (Nat.mul_ne_zero hr_ne hc_ne),
+            roughOmega_mul z hr_ne hc_ne,
+            roughOmega_prime_eq_one_of_ge hr_pr hr_ge_z]
+          omega
+        omega
+      · rcases Finset.mem_filter.mp (Finset.mem_filter.mp hn12).1 with ⟨hn_oddw, _⟩
+        rcases Finset.mem_filter.mp hn_oddw with ⟨hn_ioc, hn_odd⟩
+        exact Finset.mem_filter.mpr ⟨hn_ioc, hn_odd, hω2, hsq⟩
+    · intro hn
+      rcases Finset.mem_filter.mp hn with ⟨hn_ioc, hn_odd, hω2, hsq⟩
+      exact Finset.mem_filter.mpr
+        ⟨Finset.mem_filter.mpr ⟨Finset.mem_filter.mpr
+          ⟨Finset.mem_filter.mpr ⟨hn_ioc, hn_odd⟩, by omega⟩, by omega⟩, hsq⟩
+  have hdiag_eq :
+      (∑ n ∈ N₁₂.filter sqPred, term n) = bilinearR2DiagOneVarModel C₂ z E₀ D N := by
+    unfold bilinearR2DiagOneVarModel; rw [hdiag_set]
+  let N_off := (N₁₂.filter (fun n => ¬ sqPred n)).filter (fun n => E₀ < n / maxPrimeFac n)
+  have hoff_restrict :
+      (∑ n ∈ N₁₂.filter (fun n => ¬ sqPred n), term n) = ∑ n ∈ N_off, term n := by
+    symm
+    refine Finset.sum_subset (Finset.filter_subset _ _) fun n hn hnot => ?_
+    have hM_le : n / maxPrimeFac n ≤ E₀ := by
+      by_contra hgt; exact hnot (Finset.mem_filter.mpr ⟨hn, not_le.mp hgt⟩)
+    rcases Finset.mem_filter.mp hn with ⟨hn12, _⟩
+    rcases hr_ge_z_of_mem n hn12 with ⟨hn2, hr_ge_z, _⟩
+    rcases Finset.mem_filter.mp (Finset.mem_filter.mp hn12).1 with ⟨hn_oddw, _⟩
+    have hn_odd : n % 2 = 1 := (Finset.mem_filter.mp hn_oddw).2
+    rcases maxPrimeFac_prime_and_dvd hn2 with ⟨hr_pr, hr_dvd⟩
+    have hr_odd : maxPrimeFac n % 2 = 1 := hr_pr.eq_two_or_odd.resolve_left (by omega)
+    set M := n / maxPrimeFac n
+    have hMr : M * maxPrimeFac n = n := by rw [mul_comm]; exact Nat.mul_div_cancel' hr_dvd
+    have hM_ne : M ≠ 0 := by intro h0; rw [h0, zero_mul] at hMr; omega
+    have hM_odd : M % 2 = 1 := by
+      have hm := congrArg (· % 2) hMr
+      rw [Nat.mul_mod, hr_odd, mul_one, Nat.mod_mod, hn_odd] at hm; exact hm
+    have hsm_le : smoothPart z M ≤ E₀ := by
+      have hsm_mul := smoothPart_mul_roughPart z hM_ne
+      have hrp_pos : 1 ≤ roughPart z M :=
+        Nat.pos_of_ne_zero (liouvilleSign_roughPart_eq_pow_roughOmega z M).1
+      have h1 : smoothPart z M ≤ M := by
+        calc smoothPart z M = smoothPart z M * 1 := (mul_one _).symm
+          _ ≤ smoothPart z M * roughPart z M := Nat.mul_le_mul_left _ hrp_pos
+          _ = M := hsm_mul
+      exact h1.trans hM_le
+    dsimp [term]
+    rw [← hMr, (oddHyperbolaRegimeII_mul_rough_prime hE₀ hM_odd hr_pr hr_odd hr_ge_z).2,
+      oddHyperbolaRegimeII_eq_zero_of_smoothPart_le hM_ne hsm_le, neg_zero, Int.cast_zero, zero_mul]
+  have hoff_eq :
+      (∑ n ∈ N_off, term n) = bilinearR12OneVarModel C₂ z E₀ D N := by
+    unfold bilinearR12OneVarModel concreteBilinearR12PrimeModel
+    let M_set := (Finset.Ioc E₀ ((N + 2) / z)).filter
+      (fun M => M % 2 = 1 ∧ roughOmega z M ≤ 1)
+    let R_set (M : ℕ) := (Finset.Ioc (max (z - 1) (maxPrimeFac M)) ((N + 2) / M)).filter
+      (fun r => Nat.Prime r ∧ D < M * r - 2 ∧ M * r - 2 ≤ N)
+    have hrhs_sigma :
+        (-∑ M ∈ M_set, (oddHyperbolaRegimeII z E₀ M : ℝ) *
+            ∑ r ∈ R_set M, localTwinWeight C₂ (M * r)) =
+          ∑ mr ∈ M_set.sigma R_set,
+            -(oddHyperbolaRegimeII z E₀ mr.1 : ℝ) * localTwinWeight C₂ (mr.1 * mr.2) := by
+      rw [Finset.sum_sigma, ← Finset.sum_neg_distrib]
+      refine Finset.sum_congr rfl fun M _ => ?_
+      rw [Finset.mul_sum, ← Finset.sum_neg_distrib]
+      refine Finset.sum_congr rfl fun r _ => by ring
+    change (∑ n ∈ N_off, term n) =
+      -∑ M ∈ M_set, (oddHyperbolaRegimeII z E₀ M : ℝ) * ∑ r ∈ R_set M, localTwinWeight C₂ (M * r)
+    rw [hrhs_sigma]
+    refine Finset.sum_bij (fun n _ => ⟨n / maxPrimeFac n, maxPrimeFac n⟩)
+      ?hmem ?hinj ?hsurj ?hval
+    · intro n hn
+      rcases Finset.mem_filter.mp hn with ⟨hn_nsq, hE_lt_M⟩
+      rcases Finset.mem_filter.mp hn_nsq with ⟨hn12, hnsq⟩
+      rcases hr_ge_z_of_mem n hn12 with ⟨hn2, hr_ge_z, hω12⟩
+      rcases Finset.mem_filter.mp (Finset.mem_filter.mp hn12).1 with ⟨hn_oddw, _⟩
+      rcases Finset.mem_filter.mp hn_oddw with ⟨hn_ioc, hn_odd⟩
+      rcases Finset.mem_Ioc.mp hn_ioc with ⟨hDn, hnN⟩
+      set r := maxPrimeFac n
+      set M := n / r
+      rcases maxPrimeFac_prime_and_dvd hn2 with ⟨hr_pr, hr_dvd⟩
+      have hMr : M * r = n := by rw [mul_comm]; exact Nat.mul_div_cancel' hr_dvd
+      have hr_odd : r % 2 = 1 := hr_pr.eq_two_or_odd.resolve_left (by omega)
+      have hM_ne : M ≠ 0 := by intro h0; rw [h0, zero_mul] at hMr; omega
+      have hM_odd : M % 2 = 1 := by
+        have hm := congrArg (· % 2) hMr
+        rw [Nat.mul_mod, hr_odd, mul_one, Nat.mod_mod, hn_odd] at hm; exact hm
+      have hM_hi : M ≤ (N + 2) / z := by
+        rw [Nat.le_div_iff_mul_le (by omega : 0 < z)]
+        calc M * z ≤ M * r := Nat.mul_le_mul_left M hr_ge_z
+          _ = n := hMr
+          _ ≤ N + 2 := hnN
+      have hω_Mr : roughOmega z n = roughOmega z M + 1 := by
+        rw [← hMr, roughOmega_mul z hM_ne hr_pr.ne_zero, roughOmega_prime_eq_one_of_ge hr_pr hr_ge_z]
+      have hωM : roughOmega z M ≤ 1 := by rcases hω12 with h1 | h2 <;> omega
+      have hmpM_lt_r : maxPrimeFac M < r := by
+        rw [maxPrimeFac_lt_iff (by omega : 1 ≤ M) hr_pr.pos]
+        intro q hq hqM
+        have hq_le_r : q ≤ r :=
+          le_maxPrimeFac_of_prime_dvd (by omega) hq (hMr ▸ dvd_mul_of_dvd_left hqM r)
+        have hq_ne_r : q ≠ r := by
+          intro hqr; subst hqr
+          apply hnsq
+          change r ^ 2 ∣ n
+          rw [sq, ← hMr, mul_comm M r]
+          exact Nat.mul_dvd_mul_left r hqM
+        omega
+      have hr_hi : r ≤ (N + 2) / M := by
+        rw [Nat.le_div_iff_mul_le (by omega : 0 < M), mul_comm, hMr]; exact hnN
+      refine Finset.mem_sigma.mpr ⟨Finset.mem_filter.mpr
+        ⟨Finset.mem_Ioc.mpr ⟨hE_lt_M, hM_hi⟩, hM_odd, hωM⟩, ?_⟩
+      have hzr1 : z - 1 < r := lt_of_lt_of_le (by omega : z - 1 < z) hr_ge_z
+      refine Finset.mem_filter.mpr ⟨Finset.mem_Ioc.mpr ⟨max_lt hzr1 hmpM_lt_r, hr_hi⟩, ?_⟩
+      rw [hMr]
+      exact ⟨hr_pr, by omega, by omega⟩
+    · intro n₁ hn₁ n₂ hn₂ heq
+      rcases Sigma.mk.inj_iff.mp heq with ⟨hM_eq, hr_eq⟩
+      have hr_eq' : maxPrimeFac n₁ = maxPrimeFac n₂ := eq_of_heq hr_eq
+      have hn₁_2 : 2 ≤ n₁ :=
+        (hr_ge_z_of_mem n₁ (Finset.mem_filter.mp (Finset.mem_filter.mp hn₁).1).1).1
+      have hn₂_2 : 2 ≤ n₂ :=
+        (hr_ge_z_of_mem n₂ (Finset.mem_filter.mp (Finset.mem_filter.mp hn₂).1).1).1
+      have hm₁ := Nat.div_mul_cancel (maxPrimeFac_prime_and_dvd hn₁_2).2
+      have hm₂ := Nat.div_mul_cancel (maxPrimeFac_prime_and_dvd hn₂_2).2
+      rw [hM_eq, hr_eq'] at hm₁
+      exact hm₁.symm.trans hm₂
+    · rintro ⟨M, r⟩ hmr
+      rcases Finset.mem_sigma.mp hmr with ⟨hM_mem, hr_mem⟩
+      dsimp only at hM_mem hr_mem ⊢
+      rcases Finset.mem_filter.mp hM_mem with ⟨hM_ioc, hM_odd, hωM⟩
+      rcases Finset.mem_Ioc.mp hM_ioc with ⟨hE_lt_M, _⟩
+      rcases Finset.mem_filter.mp hr_mem with ⟨hr_ioc, hr_pr, hDp, hpN⟩
+      rcases Finset.mem_Ioc.mp hr_ioc with ⟨hmax_lt_r, _⟩
+      have hz_le_r : z ≤ r := by have := (max_lt_iff.mp hmax_lt_r).1; omega
+      have hmp_lt_r : maxPrimeFac M < r := (max_lt_iff.mp hmax_lt_r).2
+      have hr_odd : r % 2 = 1 := hr_pr.eq_two_or_odd.resolve_left (by omega)
+      have hMr_odd : (M * r) % 2 = 1 := by rw [Nat.mul_mod, hM_odd, hr_odd]
+      have hMr_ge4 : 4 ≤ M * r := Nat.mul_le_mul (by omega : 2 ≤ M) (by omega : 2 ≤ r)
+      rcases maxPrimeFac_mul_prime_eq_and_not_sq_dvd (by omega : 1 ≤ M) hr_pr hmp_lt_r with
+        ⟨hmp_Mr, hnsq_Mr⟩
+      have hdiv_Mr : (M * r) / maxPrimeFac (M * r) = M := by
+        rw [hmp_Mr, Nat.mul_div_left M hr_pr.pos]
+      have hω_Mr : roughOmega z (M * r) = roughOmega z M + 1 := by
+        rw [roughOmega_mul z (by omega) hr_pr.ne_zero, roughOmega_prime_eq_one_of_ge hr_pr hz_le_r]
+      refine ⟨M * r, Finset.mem_filter.mpr ⟨Finset.mem_filter.mpr
+        ⟨Finset.mem_filter.mpr ⟨Finset.mem_filter.mpr
+          ⟨Finset.mem_filter.mpr ⟨Finset.mem_Ioc.mpr ⟨by omega, by omega⟩, hMr_odd⟩,
+            by omega⟩, by omega⟩, ?_⟩, ?_⟩, ?_⟩
+      · dsimp [sqPred]; rwa [hmp_Mr]
+      · rwa [hdiv_Mr]
+      · exact Sigma.ext hdiv_Mr (heq_of_eq hmp_Mr)
+    · intro n hn
+      rcases Finset.mem_filter.mp hn with ⟨hn_nsq, _⟩
+      rcases Finset.mem_filter.mp hn_nsq with ⟨hn12, _⟩
+      rcases hr_ge_z_of_mem n hn12 with ⟨hn2, hr_ge_z, _⟩
+      rcases Finset.mem_filter.mp (Finset.mem_filter.mp hn12).1 with ⟨hn_oddw, _⟩
+      have hn_odd : n % 2 = 1 := (Finset.mem_filter.mp hn_oddw).2
+      rcases maxPrimeFac_prime_and_dvd hn2 with ⟨hr_pr, hr_dvd⟩
+      have hr_odd : maxPrimeFac n % 2 = 1 := hr_pr.eq_two_or_odd.resolve_left (by omega)
+      set M := n / maxPrimeFac n
+      have hMr : M * maxPrimeFac n = n := by rw [mul_comm]; exact Nat.mul_div_cancel' hr_dvd
+      have hM_odd : M % 2 = 1 := by
+        have hm := congrArg (· % 2) hMr
+        rw [Nat.mul_mod, hr_odd, mul_one, Nat.mod_mod, hn_odd] at hm; exact hm
+      dsimp [term]
+      conv_lhs => rw [← hMr]
+      rw [(oddHyperbolaRegimeII_mul_rough_prime hE₀ hM_odd hr_pr hr_odd hr_ge_z).2, Int.cast_neg]
+  rw [hdiag_eq, hoff_restrict, hoff_eq]
+  ring
+
+/-- **Exact Twin-Prime-Free Composite `(M, r)` Decomposition of
+`centeredCrossingCollarPrimeDiscrepancy` at `R₃ = 0` (`N + 2 ≤ E₀ * z ^ 3`)**:
+For `3 ≤ z`, `1 ≤ E₀`, `2 ≤ D`, `N + 2 < z ^ 4`, and `N + 2 ≤ E₀ * z ^ 3`,
+`centeredCrossingCollarPrimeDiscrepancy C₂ z E₀ D N =
+  centeredBilinearR12Discrepancy C₂ z E₀ D N -
+  centeredRegimeIZeroSliceDiscrepancy C₂ z E₀ D N +
+  (crossingCollarR2DiagSum z E₀ D N - bilinearR2DiagOneVarModel C₂ z E₀ D N)`.
+Every integer `n = p + 2` appearing on the right-hand side is strictly composite (`¬ Nat.Prime n`),
+exhibiting the exact twin-prime-free bilinear dispersion representation of `Δ_collar`. -/
+theorem centeredCrossingCollarPrimeDiscrepancy_eq_centeredBilinearR12_at_R3Zero
+    (C₂ : ℝ) {z E₀ D N : ℕ}
+    (hz : 3 ≤ z) (hE₀ : 1 ≤ E₀) (hD : 2 ≤ D)
+    (hN : N + 2 < z ^ 4) (hR3 : N + 2 ≤ E₀ * z ^ 3) :
+    centeredCrossingCollarPrimeDiscrepancy C₂ z E₀ D N =
+      centeredBilinearR12Discrepancy C₂ z E₀ D N -
+        centeredRegimeIZeroSliceDiscrepancy C₂ z E₀ D N +
+        (crossingCollarR2DiagSum z E₀ D N - bilinearR2DiagOneVarModel C₂ z E₀ D N) := by
+  have hcent := crossingCollarPrimeSum_eq_roughModel_sub_regIModel_add_centeredDiscrepancy
+    C₂ z N hE₀ hD
+  have h4 := crossingCollarShiftedPrimeSum_eq_sum_roughPartSlices
+    (E₀ := E₀) (D := D) (by omega : 1 ≤ z) hN
+  have hR3_zero := crossingCollarRoughPartSlice_three_eq_zero_of_le (D := D) (by omega : 2 ≤ z) hE₀ hR3
+  have h0_dual := crossingCollarRoughPartSlice_zero_duality z hE₀ hD N
+  have h12_col := crossingCollarR1AddR2_eq_bilinear_add_diag hz hE₀ hD N
+  have h12_cent := crossingCollarR12BilinearSum_eq_model_add_centeredDiscrepancy C₂ z E₀ D N
+  have h0_cent := regimeIShiftedPrimeSlice_zero_eq_model_add_centeredDiscrepancy
+    C₂ (z := z) (E₀ := E₀) (N := N) hD
+  have hmod_col := roughOneVarLiouvilleModel_sub_regIModel_eq_bilinearR12_at_R3Zero
+    C₂ hz hE₀ hD hR3
+  linarith only [hcent, h4, hR3_zero, h0_dual, h12_col, h12_cent, h0_cent, hmod_col]
+
+/-- Pointwise `4 * (1 + log n)^4` bound on `oddSingularSeries n` (`1 ≤ n`). -/
+theorem oddSingularSeries_le_four_mul_one_add_log_pow_four
+    {n : ℕ} (hn : 1 ≤ n) :
+    oddSingularSeries n ≤ 4 * (1 + Real.log (n : ℝ)) ^ 4 := by
+  rw [oddSingularSeries_eq_sum_oddSqfreeDivisors hn]
+  have hsub : oddSqfreeDivisors n ⊆ Finset.Icc 1 n := by
+    intro a ha
+    rcases Finset.mem_filter.mp ha with ⟨ha_div, _⟩
+    have han : a ∣ n := (Nat.mem_divisors.mp ha_div).1
+    exact Finset.mem_Icc.mpr ⟨Nat.pos_of_dvd_of_pos han hn, Nat.le_of_dvd hn han⟩
+  calc
+    (∑ a ∈ oddSqfreeDivisors n, (1 : ℝ) / (oddPhiTwo a : ℝ))
+        ≤ ∑ a ∈ oddSqfreeDivisors n, ((a.divisors.card : ℝ) ^ 2) / (a : ℝ) := by
+          refine Finset.sum_le_sum fun a ha => ?_
+          rcases Finset.mem_filter.mp ha with ⟨ha_div, ha_odd, ha_sq⟩
+          have ha1 : 1 ≤ a := Nat.pos_of_dvd_of_pos (Nat.mem_divisors.mp ha_div).1 hn
+          exact inv_oddPhiTwo_le_divisors_card_sq_div ha1 ha_odd ha_sq
+    _ ≤ ∑ a ∈ Finset.Icc 1 n, ((a.divisors.card : ℝ) ^ 2) / (a : ℝ) :=
+        Finset.sum_le_sum_of_subset_of_nonneg hsub fun _ _ _ => by positivity
+    _ ≤ 4 * (1 + Real.log (n : ℝ)) ^ 4 := sum_Icc_divisors_card_sq_div_le hn
+
+/-- **Unconditional `O(E₀ (N + 2) (1 + log(N + 2))^4 / ((z - 1) log D))` Bound on
+`bilinearR2DiagOneVarModel`**:
+Combines `abs_oddHyperbolaRegimeII_le_E₀`, `oddSingularSeries_le_four_mul_one_add_log_pow_four`,
+and the `1 / r^2` telescoping bound across `r ∈ [z, N + 2]`. -/
+theorem abs_bilinearR2DiagOneVarModel_le
+    {C₂ : ℝ} (hC₂ : 0 < C₂) {z E₀ D N : ℕ}
+    (hz : 2 ≤ z) (hE₀ : 1 ≤ E₀) (hD : 2 ≤ D) :
+    |bilinearR2DiagOneVarModel C₂ z E₀ D N| ≤
+      ((E₀ : ℝ) * ((N + 2 : ℕ) : ℝ) / ((z - 1 : ℕ) : ℝ)) *
+        (8 * C₂ * (1 + Real.log ((N + 2 : ℕ) : ℝ)) ^ 4 / Real.log (D : ℝ)) := by
+  unfold bilinearR2DiagOneVarModel
+  let S_diag := (Finset.Ioc (D + 2) (N + 2)).filter
+    (fun n => n % 2 = 1 ∧ roughOmega z n = 2 ∧ (maxPrimeFac n) ^ 2 ∣ n)
+  let B_w : ℝ := 8 * C₂ * (1 + Real.log ((N + 2 : ℕ) : ℝ)) ^ 4 / Real.log (D : ℝ)
+  have hlogD_pos : 0 < Real.log (D : ℝ) := Real.log_pos (by exact_mod_cast (show 1 < D by omega))
+  have hB_nn : 0 ≤ B_w := by
+    have h1 : 0 ≤ 1 + Real.log ((N + 2 : ℕ) : ℝ) :=
+      add_nonneg zero_le_one (Real.log_nonneg (by exact_mod_cast (show 1 ≤ N + 2 by omega)))
+    dsimp [B_w]; positivity
+  have hpt : ∀ n ∈ S_diag,
+      |(oddHyperbolaRegimeII z E₀ n : ℝ) * localTwinWeight C₂ n| ≤ (E₀ : ℝ) * B_w := by
+    intro n hn
+    rcases Finset.mem_filter.mp hn with ⟨hn_ioc, hn_odd, _, _⟩
+    rcases Finset.mem_Ioc.mp hn_ioc with ⟨hDn, hnN⟩
+    have hreg_le := abs_oddHyperbolaRegimeII_le_E₀ z E₀ hn_odd hE₀
+    have hw_nn : 0 ≤ localTwinWeight C₂ n := by
+      unfold localTwinWeight
+      rw [ite_false (by omega)]
+      have hoss_nn : 0 ≤ oddSingularSeries n := by
+        rw [oddSingularSeries_eq_sum_oddSqfreeDivisors (by omega)]
+        exact Finset.sum_nonneg fun a _ => by
+          have := oddPhiTwo_pos a; positivity
+      have hlog_pos : 0 < Real.log ((n - 2 : ℕ) : ℝ) :=
+        Real.log_pos (by exact_mod_cast (show 1 < n - 2 by omega))
+      positivity
+    have hw_le : localTwinWeight C₂ n ≤ B_w := by
+      unfold localTwinWeight
+      rw [ite_false (by omega)]
+      have hoss_le : oddSingularSeries n ≤ 4 * (1 + Real.log ((N + 2 : ℕ) : ℝ)) ^ 4 := by
+        calc oddSingularSeries n
+            ≤ 4 * (1 + Real.log (n : ℝ)) ^ 4 :=
+              oddSingularSeries_le_four_mul_one_add_log_pow_four (by omega)
+          _ ≤ 4 * (1 + Real.log ((N + 2 : ℕ) : ℝ)) ^ 4 := by
+              refine mul_le_mul_of_nonneg_left (pow_le_pow_left₀ ?_ ?_ 4) (by norm_num)
+              · exact add_nonneg zero_le_one
+                  (Real.log_nonneg (by exact_mod_cast (show 1 ≤ n by omega)))
+              · exact add_le_add_right
+                  (Real.log_le_log (Nat.cast_pos.mpr (by omega)) (Nat.cast_le.mpr hnN)) 1
+      have hlog_ge : Real.log (D : ℝ) ≤ Real.log ((n - 2 : ℕ) : ℝ) :=
+        Real.log_le_log (Nat.cast_pos.mpr (by omega)) (Nat.cast_le.mpr (by omega))
+      dsimp [B_w]
+      calc (2 * C₂ * oddSingularSeries n) / Real.log ((n - 2 : ℕ) : ℝ)
+          ≤ (2 * C₂ * (4 * (1 + Real.log ((N + 2 : ℕ) : ℝ)) ^ 4)) / Real.log (D : ℝ) :=
+            div_le_div₀ (by positivity)
+              (mul_le_mul_of_nonneg_left hoss_le (by positivity)) hlogD_pos hlog_ge
+        _ = 8 * C₂ * (1 + Real.log ((N + 2 : ℕ) : ℝ)) ^ 4 / Real.log (D : ℝ) := by ring
+    rw [abs_mul, abs_of_nonneg hw_nn]
+    exact mul_le_mul hreg_le hw_le hw_nn (Nat.cast_nonneg _)
+  have hsub_union :
+      S_diag ⊆ (Finset.Icc z (N + 2)).biUnion
+        (fun r => (Finset.Ioc (D + 2) (N + 2)).filter (fun n => r ^ 2 ∣ n)) := by
+    intro n hn
+    rcases Finset.mem_filter.mp hn with ⟨hn_ioc, _, hω2, hsq⟩
+    rcases Finset.mem_Ioc.mp hn_ioc with ⟨hDn, hnN⟩
+    have hex : ∃ q ∈ n.primeFactorsList, z ≤ q := by
+      by_contra hno
+      push Not at hno
+      have h0 : roughOmega z n = 0 := by
+        unfold roughOmega
+        rw [List.length_eq_zero_iff, List.filter_eq_nil_iff]
+        intro q hq; simp [show ¬ (z ≤ q) from not_le.mpr (hno q hq)]
+      omega
+    rcases hex with ⟨q, hq_mem, hzq⟩
+    have hr_ge_z : z ≤ maxPrimeFac n := hzq.trans (le_maxPrimeFac_of_prime_dvd (by omega)
+      (Nat.prime_of_mem_primeFactorsList hq_mem)
+      (Nat.dvd_of_mem_primeFactorsList hq_mem))
+    have hr_le : maxPrimeFac n ≤ N + 2 :=
+      (Nat.le_of_dvd (by omega) (maxPrimeFac_prime_and_dvd (by omega)).2).trans hnN
+    exact Finset.mem_biUnion.mpr
+      ⟨maxPrimeFac n, Finset.mem_Icc.mpr ⟨hr_ge_z, hr_le⟩,
+        Finset.mem_filter.mpr ⟨hn_ioc, hsq⟩⟩
+  have hslice_card : ∀ r ∈ Finset.Icc z (N + 2),
+      (((Finset.Ioc (D + 2) (N + 2)).filter (fun n => r ^ 2 ∣ n)).card : ℝ) ≤
+        ((N + 2 : ℕ) : ℝ) / (r : ℝ) ^ 2 := by
+    intro r hr
+    have hr_pos : 0 < r ^ 2 := Nat.pow_pos (lt_of_lt_of_le (by omega : 0 < z) (Finset.mem_Icc.mp hr).1)
+    let f : ℕ → ℕ := fun n => n / (r ^ 2)
+    have hinj : Set.InjOn f (((Finset.Ioc (D + 2) (N + 2)).filter (fun n => r ^ 2 ∣ n)) : Set ℕ) := by
+      intro n₁ hn₁ n₂ hn₂ hfeq
+      have hd₁ : r ^ 2 ∣ n₁ := (Finset.mem_filter.mp hn₁).2
+      have hd₂ : r ^ 2 ∣ n₂ := (Finset.mem_filter.mp hn₂).2
+      have hm₁ := Nat.mul_div_cancel' hd₁
+      have hm₂ := Nat.mul_div_cancel' hd₂
+      dsimp [f] at hfeq
+      rw [hfeq] at hm₁
+      exact hm₁.symm.trans hm₂
+    have himg :
+        ((Finset.Ioc (D + 2) (N + 2)).filter (fun n => r ^ 2 ∣ n)).image f ⊆
+          Finset.Icc 1 ((N + 2) / (r ^ 2)) := by
+      intro k hk
+      rcases Finset.mem_image.mp hk with ⟨n, hn, rfl⟩
+      rcases Finset.mem_filter.mp hn with ⟨hn_ioc, hdvd⟩
+      rcases Finset.mem_Ioc.mp hn_ioc with ⟨hDn, hnN⟩
+      have hk_pos : 1 ≤ n / (r ^ 2) :=
+        Nat.div_pos (Nat.le_of_dvd (by omega) hdvd) hr_pos
+      exact Finset.mem_Icc.mpr ⟨hk_pos, Nat.div_le_div_right hnN⟩
+    have hcard_nat :
+        ((Finset.Ioc (D + 2) (N + 2)).filter (fun n => r ^ 2 ∣ n)).card ≤
+          (N + 2) / (r ^ 2) := by
+      calc ((Finset.Ioc (D + 2) (N + 2)).filter (fun n => r ^ 2 ∣ n)).card
+          = (((Finset.Ioc (D + 2) (N + 2)).filter (fun n => r ^ 2 ∣ n)).image f).card :=
+            (Finset.card_image_of_injOn hinj).symm
+        _ ≤ (Finset.Icc 1 ((N + 2) / (r ^ 2))).card := Finset.card_le_card himg
+        _ = (N + 2) / (r ^ 2) := by simp
+    calc (((Finset.Ioc (D + 2) (N + 2)).filter (fun n => r ^ 2 ∣ n)).card : ℝ)
+        ≤ (((N + 2) / (r ^ 2) : ℕ) : ℝ) := Nat.cast_le.mpr hcard_nat
+      _ ≤ ((N + 2 : ℕ) : ℝ) / ((r ^ 2 : ℕ) : ℝ) := Nat.cast_div_le
+      _ = ((N + 2 : ℕ) : ℝ) / (r : ℝ) ^ 2 := by push_cast; rfl
+  have hinv_sq_sum :
+      (∑ r ∈ Finset.Icc z (N + 2), (1 : ℝ) / (r : ℝ) ^ 2) ≤ 1 / ((z - 1 : ℕ) : ℝ) := by
+    have hstep : ∀ r ∈ Finset.Icc z (N + 2),
+        (1 : ℝ) / (r : ℝ) ^ 2 ≤ 1 / ((r - 1 : ℕ) : ℝ) - 1 / (r : ℝ) := by
+      intro r hr
+      have hzr : z ≤ r := (Finset.mem_Icc.mp hr).1
+      have hr1_pos : (0 : ℝ) < ((r - 1 : ℕ) : ℝ) := Nat.cast_pos.mpr (by omega)
+      have hr_pos : (0 : ℝ) < (r : ℝ) := Nat.cast_pos.mpr (by omega)
+      have hsub_cast : ((r - 1 : ℕ) : ℝ) = (r : ℝ) - 1 := by
+        rw [Nat.cast_sub (by omega : 1 ≤ r), Nat.cast_one]
+      have hdiff_eq : 1 / ((r - 1 : ℕ) : ℝ) - 1 / (r : ℝ) =
+          1 / (((r - 1 : ℕ) : ℝ) * (r : ℝ)) := by
+        rw [div_sub_div _ _ hr1_pos.ne' hr_pos.ne', one_mul, mul_one, hsub_cast]; ring
+      rw [hdiff_eq]
+      refine one_div_le_one_div_of_le (mul_pos hr1_pos hr_pos) ?_
+      rw [hsub_cast]; nlinarith
+    have htel : ∀ M : ℕ,
+        (∑ r ∈ Finset.Icc z (z + M), (1 / ((r - 1 : ℕ) : ℝ) - 1 / (r : ℝ))) ≤
+          1 / ((z - 1 : ℕ) : ℝ) := by
+      intro M
+      have hmap : Finset.Icc z (z + M) =
+          (Finset.range (M + 1)).map ⟨(· + z), add_left_injective z⟩ := by
+        ext r
+        simp only [Finset.mem_Icc, Finset.mem_map, Finset.mem_range, Function.Embedding.coeFn_mk]
+        constructor
+        · rintro ⟨h1, h2⟩; refine ⟨r - z, by omega, by omega⟩
+        · rintro ⟨j, hj, rfl⟩; omega
+      rw [hmap, Finset.sum_map]
+      simp only [Function.Embedding.coeFn_mk]
+      let g : ℕ → ℝ := fun j => -(1 / ((j + z - 1 : ℕ) : ℝ))
+      have hg_step : ∀ j ∈ Finset.range (M + 1),
+          1 / ((j + z - 1 : ℕ) : ℝ) - 1 / ((j + z : ℕ) : ℝ) = g (j + 1) - g j := by
+        intro j _
+        dsimp [g]
+        have h1 : j + 1 + z - 1 = j + z := by omega
+        rw [h1]; ring
+      rw [Finset.sum_congr rfl hg_step, Finset.sum_range_sub g (M + 1)]
+      dsimp [g]
+      have h0 : 0 + z - 1 = z - 1 := by omega
+      rw [h0]
+      have hlast : (0 : ℝ) ≤ 1 / ((M + 1 + z - 1 : ℕ) : ℝ) := by positivity
+      linarith
+    by_cases hle : z ≤ N + 2
+    · obtain ⟨M, hM⟩ := Nat.exists_eq_add_of_le hle
+      refine (Finset.sum_le_sum hstep).trans ?_
+      rw [hM]; exact htel M
+    · rw [Finset.Icc_eq_empty hle, Finset.sum_empty]; positivity
+  have hcard_le : (S_diag.card : ℝ) ≤ ((N + 2 : ℕ) : ℝ) / ((z - 1 : ℕ) : ℝ) := by
+    have hc1 : S_diag.card ≤
+        ∑ r ∈ Finset.Icc z (N + 2),
+          ((Finset.Ioc (D + 2) (N + 2)).filter (fun n => r ^ 2 ∣ n)).card :=
+      (Finset.card_le_card hsub_union).trans Finset.card_biUnion_le
+    calc (S_diag.card : ℝ)
+        ≤ ∑ r ∈ Finset.Icc z (N + 2),
+            (((Finset.Ioc (D + 2) (N + 2)).filter (fun n => r ^ 2 ∣ n)).card : ℝ) := by
+          exact_mod_cast hc1
+      _ ≤ ∑ r ∈ Finset.Icc z (N + 2), ((N + 2 : ℕ) : ℝ) / (r : ℝ) ^ 2 :=
+          Finset.sum_le_sum hslice_card
+      _ = ((N + 2 : ℕ) : ℝ) * ∑ r ∈ Finset.Icc z (N + 2), (1 : ℝ) / (r : ℝ) ^ 2 := by
+          rw [Finset.mul_sum]
+          refine Finset.sum_congr rfl fun r _ => div_eq_mul_one_div _ _
+      _ ≤ ((N + 2 : ℕ) : ℝ) * (1 / ((z - 1 : ℕ) : ℝ)) :=
+          mul_le_mul_of_nonneg_left hinv_sq_sum (Nat.cast_nonneg _)
+      _ = ((N + 2 : ℕ) : ℝ) / ((z - 1 : ℕ) : ℝ) := mul_one_div _ _
+  calc |∑ n ∈ S_diag, (oddHyperbolaRegimeII z E₀ n : ℝ) * localTwinWeight C₂ n|
+      ≤ ∑ n ∈ S_diag, |(oddHyperbolaRegimeII z E₀ n : ℝ) * localTwinWeight C₂ n| :=
+        Finset.abs_sum_le_sum_abs _ _
+    _ ≤ ∑ _n ∈ S_diag, ((E₀ : ℝ) * B_w) := Finset.sum_le_sum hpt
+    _ = (S_diag.card : ℝ) * ((E₀ : ℝ) * B_w) := by simp
+    _ ≤ (((N + 2 : ℕ) : ℝ) / ((z - 1 : ℕ) : ℝ)) * ((E₀ : ℝ) * B_w) :=
+        mul_le_mul_of_nonneg_right hcard_le (mul_nonneg (Nat.cast_nonneg _) hB_nn)
+    _ = ((E₀ : ℝ) * ((N + 2 : ℕ) : ℝ) / ((z - 1 : ℕ) : ℝ)) * B_w := by ring
+
+/-- **Unconditional `O(N^{37/40} (log N)^3) = o(W)` Vanishing of `bilinearR2DiagOneVarModel`
+at `θ_E = 39/200, β = 27/100`**:
+Discharges `bilinearR2DiagOneVarModel` with `N^{3/40}` polynomial power saving below `twinSieveScale`. -/
+theorem eventually_abs_bilinearR2DiagOneVarModel_39_200_lt_twinSieveScale
+    {C₂ ε₀ : ℝ} (hC₂ : 0 < C₂) (hε₀ : 0 < ε₀) :
+    ∀ᶠ N : ℕ in Filter.atTop,
+      |bilinearR2DiagOneVarModel C₂
+        ⌊(N : ℝ) ^ (27 / 100 : ℝ)⌋₊ (R_scale (39 / 200) N)
+        ⌊(N : ℝ) ^ (27 / 100 : ℝ)⌋₊ N| < ε₀ * twinSieveScale C₂ N := by
+  have hr27 : Tendsto (fun N : ℕ => (N : ℝ) ^ (27 / 100 : ℝ)) atTop atTop :=
+    (tendsto_rpow_atTop (by norm_num : (0 : ℝ) < 27 / 100)).comp tendsto_natCast_atTop_atTop
+  have hr39 : Tendsto (fun N : ℕ => (N : ℝ) ^ (39 / 200 : ℝ)) atTop atTop :=
+    (tendsto_rpow_atTop (by norm_num : (0 : ℝ) < 39 / 200)).comp tendsto_natCast_atTop_atTop
+  have hr_save : Tendsto (fun N : ℕ => (N : ℝ) ^ (1 / 40 : ℝ)) atTop atTop :=
+    (tendsto_rpow_atTop (by norm_num : (0 : ℝ) < 1 / 40)).comp tendsto_natCast_atTop_atTop
+  have hlog_top : Tendsto (fun N : ℕ => Real.log (N : ℝ)) atTop atTop :=
+    Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop
+  filter_upwards [Filter.eventually_ge_atTop 4,
+    hr27.eventually_ge_atTop 8,
+    hr39.eventually_ge_atTop 2,
+    hlog_top.eventually_ge_atTop 20,
+    hr_save.eventually_ge_atTop ((1280 * (640 : ℝ) ^ 5) / ε₀ + 1)]
+    with N hN4 hr27_8 hr39_2 hlog10 hsave
+  set z := ⌊(N : ℝ) ^ (27 / 100 : ℝ)⌋₊
+  set E₀ := R_scale (39 / 200) N
+  have hz4 : 4 ≤ z := by have : 8 ≤ z := Nat.le_floor hr27_8; omega
+  have hE1 : 1 ≤ E₀ := one_le_R_scale (39 / 200) N
+  have hN_pos : (0 : ℝ) < (N : ℝ) := Nat.cast_pos.mpr (by omega)
+  have hlogN_pos : 0 < Real.log (N : ℝ) := by linarith only [hlog10]
+  have hmain := abs_bilinearR2DiagOneVarModel_le hC₂ (z := z) (E₀ := E₀) (D := z) (N := N)
+    (by omega) hE1 (by omega)
+  have hE_le : (E₀ : ℝ) ≤ (N : ℝ) ^ (39 / 200 : ℝ) := by
+    have h1 : 1 ≤ ⌊(N : ℝ) ^ (39 / 200 : ℝ)⌋₊ := by
+      have : 2 ≤ ⌊(N : ℝ) ^ (39 / 200 : ℝ)⌋₊ := Nat.le_floor hr39_2; omega
+    dsimp [E₀, R_scale]
+    rw [max_eq_right h1]
+    exact Nat.floor_le (by positivity)
+  have hz1_ge : (1 / 4 : ℝ) * (N : ℝ) ^ (27 / 100 : ℝ) ≤ ((z - 1 : ℕ) : ℝ) := by
+    have hfl := Nat.lt_floor_add_one ((N : ℝ) ^ (27 / 100 : ℝ))
+    have hsub : ((z - 1 : ℕ) : ℝ) = (z : ℝ) - 1 := by
+      rw [Nat.cast_sub (by omega : 1 ≤ z), Nat.cast_one]
+    rw [hsub]; dsimp [z] at hfl ⊢; linarith only [hfl, hr27_8]
+  have hlogz_ge : (1 / 5 : ℝ) * Real.log (N : ℝ) ≤ Real.log (z : ℝ) := by
+    have hz_lo : (1 / 2 : ℝ) * (N : ℝ) ^ (27 / 100 : ℝ) ≤ (z : ℝ) := by
+      have hfl := Nat.lt_floor_add_one ((N : ℝ) ^ (27 / 100 : ℝ))
+      dsimp [z] at hfl ⊢; linarith only [hfl, hr27_8]
+    have hlog2_le1 : Real.log 2 ≤ 1 := by
+      rw [Real.log_le_iff_le_exp (by norm_num)]; linarith [Real.add_one_le_exp (1 : ℝ)]
+    have h1 := Real.log_le_log (by positivity) hz_lo
+    rw [Real.log_mul (by norm_num) (by positivity), Real.log_rpow hN_pos,
+      one_div, Real.log_inv] at h1
+    linarith only [h1, hlog2_le1, hlog10]
+  have hN2_le : ((N + 2 : ℕ) : ℝ) ≤ 2 * (N : ℝ) := by
+    push_cast
+    have : (4 : ℝ) ≤ (N : ℝ) := by exact_mod_cast hN4
+    linarith
+  have h1logN2_le : 1 + Real.log ((N + 2 : ℕ) : ℝ) ≤ 2 * Real.log (N : ℝ) := by
+    have hlog2_le1 : Real.log 2 ≤ 1 := by
+      rw [Real.log_le_iff_le_exp (by norm_num)]; linarith [Real.add_one_le_exp (1 : ℝ)]
+    have h1 := Real.log_le_log (Nat.cast_pos.mpr (by omega)) hN2_le
+    rw [Real.log_mul (by norm_num) hN_pos.ne'] at h1
+    linarith only [h1, hlog2_le1, hlog10]
+  have hlogz_pos : 0 < Real.log (z : ℝ) := by linarith only [hlogz_ge, hlogN_pos]
+  have hratio1 :
+      (E₀ : ℝ) * ((N + 2 : ℕ) : ℝ) / ((z - 1 : ℕ) : ℝ) ≤
+        8 * (N : ℝ) ^ (37 / 40 : ℝ) := by
+    have hsp : (N : ℝ) ^ (39 / 200 : ℝ) * (N : ℝ) =
+        (N : ℝ) ^ (27 / 100 : ℝ) * (N : ℝ) ^ (37 / 40 : ℝ) := by
+      nth_rw 2 [← Real.rpow_one (N : ℝ)]
+      rw [← Real.rpow_add hN_pos, ← Real.rpow_add hN_pos]; congr 1; norm_num
+    calc (E₀ : ℝ) * ((N + 2 : ℕ) : ℝ) / ((z - 1 : ℕ) : ℝ)
+        ≤ ((N : ℝ) ^ (39 / 200 : ℝ) * (2 * (N : ℝ))) /
+            ((1 / 4 : ℝ) * (N : ℝ) ^ (27 / 100 : ℝ)) :=
+          div_le_div₀ (by positivity)
+            (mul_le_mul hE_le hN2_le (Nat.cast_nonneg _) (by positivity))
+            (by positivity) hz1_ge
+      _ = (2 * ((N : ℝ) ^ (27 / 100 : ℝ) * (N : ℝ) ^ (37 / 40 : ℝ))) /
+            ((1 / 4 : ℝ) * (N : ℝ) ^ (27 / 100 : ℝ)) := by rw [← hsp]; ring
+      _ = 8 * (N : ℝ) ^ (37 / 40 : ℝ) := by
+          field_simp [(Real.rpow_pos_of_pos hN_pos _).ne']; ring
+  have hratio2 :
+      8 * C₂ * (1 + Real.log ((N + 2 : ℕ) : ℝ)) ^ 4 / Real.log (z : ℝ) ≤
+        640 * C₂ * (Real.log (N : ℝ)) ^ 3 := by
+    have hp4 : (1 + Real.log ((N + 2 : ℕ) : ℝ)) ^ 4 ≤ 16 * (Real.log (N : ℝ)) ^ 4 := by
+      calc (1 + Real.log ((N + 2 : ℕ) : ℝ)) ^ 4
+          ≤ (2 * Real.log (N : ℝ)) ^ 4 :=
+            pow_le_pow_left₀
+              (add_nonneg zero_le_one
+                (Real.log_nonneg (by exact_mod_cast (show 1 ≤ N + 2 by omega))))
+              h1logN2_le 4
+        _ = 16 * (Real.log (N : ℝ)) ^ 4 := by ring
+    calc 8 * C₂ * (1 + Real.log ((N + 2 : ℕ) : ℝ)) ^ 4 / Real.log (z : ℝ)
+        ≤ (8 * C₂ * (16 * (Real.log (N : ℝ)) ^ 4)) / ((1 / 5 : ℝ) * Real.log (N : ℝ)) :=
+          div_le_div₀ (by positivity)
+            (mul_le_mul_of_nonneg_left hp4 (by positivity)) (by positivity) hlogz_ge
+      _ = 640 * C₂ * (Real.log (N : ℝ)) ^ 3 := by
+          field_simp [hlogN_pos.ne']; ring
+  have hlog5_bound : (Real.log (N : ℝ)) ^ 5 ≤ (500 : ℝ) ^ 5 * (N : ℝ) ^ (1 / 20 : ℝ) := by
+    have hlr : Real.log (N : ℝ) ≤ 100 * (N : ℝ) ^ (1 / 100 : ℝ) := by
+      have h := Real.log_le_rpow_div hN_pos.le (by norm_num : (0 : ℝ) < 1 / 100)
+      linarith only [h]
+    calc (Real.log (N : ℝ)) ^ 5
+        ≤ (100 * (N : ℝ) ^ (1 / 100 : ℝ)) ^ 5 := pow_le_pow_left₀ hlogN_pos.le hlr 5
+      _ ≤ (500 * (N : ℝ) ^ (1 / 100 : ℝ)) ^ 5 :=
+          pow_le_pow_left₀ (by positivity)
+            (mul_le_mul_of_nonneg_right (by norm_num) (by positivity)) 5
+      _ = (500 : ℝ) ^ 5 * ((N : ℝ) ^ (1 / 100 : ℝ)) ^ 5 := mul_pow _ _ _
+      _ = (500 : ℝ) ^ 5 * (N : ℝ) ^ (1 / 20 : ℝ) := by
+          rw [← Real.rpow_natCast ((N : ℝ) ^ (1 / 100 : ℝ)) 5, ← Real.rpow_mul hN_pos.le]
+          congr 2; norm_num
+  have hprod_lt :
+      (8 * (N : ℝ) ^ (37 / 40 : ℝ)) * (640 * C₂ * (Real.log (N : ℝ)) ^ 3) <
+        ε₀ * twinSieveScale C₂ N := by
+    unfold twinSieveScale
+    rw [mul_div_assoc', lt_div_iff₀ (sq_pos_of_pos hlogN_pos)]
+    have hspN : (N : ℝ) =
+        (N : ℝ) ^ (37 / 40 : ℝ) * (N : ℝ) ^ (1 / 20 : ℝ) * (N : ℝ) ^ (1 / 40 : ℝ) := by
+      conv_lhs => rw [← Real.rpow_one (N : ℝ)]
+      rw [← Real.rpow_add hN_pos, ← Real.rpow_add hN_pos]; congr 1; norm_num
+
+    calc ((8 * (N : ℝ) ^ (37 / 40 : ℝ)) * (640 * C₂ * (Real.log (N : ℝ)) ^ 3)) *
+          (Real.log (N : ℝ)) ^ 2
+        = (2 * C₂ * (N : ℝ) ^ (37 / 40 : ℝ)) * (2560 * (Real.log (N : ℝ)) ^ 5) := by ring
+      _ ≤ (2 * C₂ * (N : ℝ) ^ (37 / 40 : ℝ)) *
+            (2560 * ((500 : ℝ) ^ 5 * (N : ℝ) ^ (1 / 20 : ℝ))) :=
+          mul_le_mul_of_nonneg_left
+            (mul_le_mul_of_nonneg_left hlog5_bound (by norm_num)) (by positivity)
+      _ = (2 * C₂ * (N : ℝ) ^ (37 / 40 : ℝ) * (N : ℝ) ^ (1 / 20 : ℝ)) *
+            (2560 * (500 : ℝ) ^ 5) := by ring
+      _ < (2 * C₂ * (N : ℝ) ^ (37 / 40 : ℝ) * (N : ℝ) ^ (1 / 20 : ℝ)) *
+            (ε₀ * (N : ℝ) ^ (1 / 40 : ℝ)) := by
+          have hconst : 2560 * (500 : ℝ) ^ 5 ≤ 1280 * (640 : ℝ) ^ 5 := by norm_num
+          have h1 : (1280 * (640 : ℝ) ^ 5) / ε₀ < (N : ℝ) ^ (1 / 40 : ℝ) := by linarith only [hsave]
+          have hmul := (div_lt_iff₀ hε₀).mp h1
+          have hlt2 : 2560 * (500 : ℝ) ^ 5 < ε₀ * (N : ℝ) ^ (1 / 40 : ℝ) := by
+            linarith only [hconst, hmul]
+          exact mul_lt_mul_of_pos_left hlt2 (by positivity)
+      _ = ε₀ * (2 * C₂ * (N : ℝ)) := by
+          conv_rhs => rw [hspN]
+          ring
+  refine lt_of_le_of_lt (hmain.trans ?_) hprod_lt
+  exact mul_le_mul hratio1 hratio2 (by positivity) (by positivity)
+
+/-! #### Section 5D: Culminating End-to-End `θ_E = 39/200` (`R₃ = 0`) Master Theorems Wiring
+Both Pascadi Product Weights (`siftedTwinCandidates_ge_of_pascadiProductWeights`) and
+Twin-Prime-Free Composite Centered Bilinear `R₁₂` (`centeredBilinearR12Discrepancy`) -/
+
+/-- Eventual `N + 2 ≤ R_scale (39 / 200) N * ⌊N^{27/100}⌋₊ ^ 3` (`R₃ = 0` threshold). -/
+theorem eventually_add_two_le_R_scale_39_200_mul_floor_27_100_cube :
+    ∀ᶠ N : ℕ in Filter.atTop,
+      N + 2 ≤ R_scale (39 / 200) N * ⌊(N : ℝ) ^ (27 / 100 : ℝ)⌋₊ ^ 3 := by
+  have hr27 : Tendsto (fun N : ℕ => (N : ℝ) ^ (27 / 100 : ℝ)) atTop atTop :=
+    (tendsto_rpow_atTop (by norm_num : (0 : ℝ) < 27 / 100)).comp tendsto_natCast_atTop_atTop
+  have hr39 : Tendsto (fun N : ℕ => (N : ℝ) ^ (39 / 200 : ℝ)) atTop atTop :=
+    (tendsto_rpow_atTop (by norm_num : (0 : ℝ) < 39 / 200)).comp tendsto_natCast_atTop_atTop
+  have hr005 : Tendsto (fun N : ℕ => (N : ℝ) ^ (1 / 200 : ℝ)) atTop atTop :=
+    (tendsto_rpow_atTop (by norm_num : (0 : ℝ) < 1 / 200)).comp tendsto_natCast_atTop_atTop
+  filter_upwards [Filter.eventually_ge_atTop 4,
+    hr27.eventually_ge_atTop 4, hr39.eventually_ge_atTop 4, hr005.eventually_ge_atTop 32]
+    with N hN4 hz4 hE4 hgap
+  set z := ⌊(N : ℝ) ^ (27 / 100 : ℝ)⌋₊
+  set E₀ := R_scale (39 / 200) N
+  have hN_pos : (0 : ℝ) < (N : ℝ) := Nat.cast_pos.mpr (by omega)
+  have hz_lo : (1 / 2 : ℝ) * (N : ℝ) ^ (27 / 100 : ℝ) ≤ (z : ℝ) := by
+    have hlt := Nat.lt_floor_add_one ((N : ℝ) ^ (27 / 100 : ℝ))
+    dsimp [z] at hlt ⊢; linarith
+  have hE_lo : (1 / 2 : ℝ) * (N : ℝ) ^ (39 / 200 : ℝ) ≤ (E₀ : ℝ) := by
+    have hlt := Nat.lt_floor_add_one ((N : ℝ) ^ (39 / 200 : ℝ))
+    have hfl_le : (⌊(N : ℝ) ^ (39 / 200 : ℝ)⌋₊ : ℝ) ≤ (E₀ : ℝ) := by
+      exact_mod_cast (le_max_right 1 ⌊(N : ℝ) ^ (39 / 200 : ℝ)⌋₊)
+    linarith
+  have hz3 : ((1 / 2 : ℝ) * (N : ℝ) ^ (27 / 100 : ℝ)) ^ 3 ≤ (z : ℝ) ^ 3 :=
+    pow_le_pow_left₀ (by positivity) hz_lo 3
+  have hprod_lo : (2 : ℝ) * (N : ℝ) ≤ (E₀ : ℝ) * (z : ℝ) ^ 3 := by
+    calc (2 : ℝ) * (N : ℝ)
+        = (1 / 16 : ℝ) * ((32 : ℝ) * (N : ℝ)) := by ring
+      _ ≤ (1 / 16 : ℝ) * ((N : ℝ) ^ (1 / 200 : ℝ) * (N : ℝ)) :=
+          mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right hgap hN_pos.le) (by norm_num)
+      _ = ((1 / 2 : ℝ) * (N : ℝ) ^ (39 / 200 : ℝ)) *
+            (((1 / 2 : ℝ) * (N : ℝ) ^ (27 / 100 : ℝ)) ^ 3) := by
+          rw [mul_pow, ← Real.rpow_natCast ((N : ℝ) ^ (27 / 100 : ℝ)) 3,
+            ← Real.rpow_mul hN_pos.le]
+          have h1 : (N : ℝ) ^ (1 / 200 : ℝ) * (N : ℝ) = (N : ℝ) ^ (201 / 200 : ℝ) := by
+            nth_rw 2 [← Real.rpow_one (N : ℝ)]
+            rw [← Real.rpow_add hN_pos]; congr 1; norm_num
+          have h2 : (N : ℝ) ^ (39 / 200 : ℝ) * (N : ℝ) ^ ((27 / 100 : ℝ) * (3 : ℕ)) =
+              (N : ℝ) ^ (201 / 200 : ℝ) := by
+            rw [← Real.rpow_add hN_pos]; congr 1; norm_num
+          rw [h1]; linear_combination (1 / 16 : ℝ) * h2.symm
+      _ ≤ (E₀ : ℝ) * (z : ℝ) ^ 3 :=
+          mul_le_mul hE_lo hz3 (by positivity) (Nat.cast_nonneg _)
+  have hcast : ((N + 2 : ℕ) : ℝ) ≤ ((E₀ * z ^ 3 : ℕ) : ℝ) := by
+    have hN4_r : (4 : ℝ) ≤ (N : ℝ) := by exact_mod_cast hN4
+    push_cast; linarith
+  exact Nat.cast_le.mp hcast
+
+/-- **Unconditional 1-Variable Bilinear Baseline (`bilinearR12OneVarModel - regimeIOneVarZeroSliceModel
+≤ -(84 / 1000) * twinSieveScale`)**:
+Combines the unconditional PNT+Mertens proof of `roughOneVarLiouvilleModel ≤ -(85 / 1000) * W`,
+the `d = 1` sub-BV discharge of `regimeIOneVarLiouvilleModel`, and the unconditional `o(W)`
+discharge of `bilinearR2DiagOneVarModel` via `roughOneVarLiouvilleModel_sub_regIModel_eq_bilinearR12_at_R3Zero`. -/
+theorem eventually_bilinearR12OneVarModel_sub_regIZeroModel_le_neg_84_div_1000
+    {C₂ C_BV : ℝ} (hC₂ : 0 < C₂) (hCBV : 0 ≤ C_BV)
+    (M_BV : ℕ → ℕ → ℝ)
+    (hM_nn : ∀ X d : ℕ, 0 ≤ M_BV X d)
+    (hM_ap : ∀ X A d r : ℕ, 1 ≤ d →
+      ∀ K ∈ Finset.Ioc A X,
+        |∑ k ∈ apIoc A K d r, (liouvilleSign k : ℝ)| ≤ M_BV X d)
+    (hbv49 : ∀ᶠ X : ℕ in Filter.atTop,
+      (∑ d ∈ (Finset.Icc 1 X).filter (fun d : ℕ => (d : ℝ) ≤ (X : ℝ) ^ (49 / 100 : ℝ)), M_BV X d) ≤
+        C_BV * (X : ℝ) / (Real.log (X : ℝ)) ^ 4) :
+    ∀ᶠ N : ℕ in Filter.atTop,
+      bilinearR12OneVarModel C₂
+        ⌊(N : ℝ) ^ (27 / 100 : ℝ)⌋₊ (R_scale (39 / 200) N)
+        ⌊(N : ℝ) ^ (27 / 100 : ℝ)⌋₊ N -
+      regimeIOneVarZeroSliceModel C₂
+        ⌊(N : ℝ) ^ (27 / 100 : ℝ)⌋₊ (R_scale (39 / 200) N)
+        ⌊(N : ℝ) ^ (27 / 100 : ℝ)⌋₊ N ≤
+        -(84 / 1000 : ℝ) * twinSieveScale C₂ N := by
+  have hr27 : Tendsto (fun N : ℕ => (N : ℝ) ^ (27 / 100 : ℝ)) atTop atTop :=
+    (tendsto_rpow_atTop (by norm_num : (0 : ℝ) < 27 / 100)).comp tendsto_natCast_atTop_atTop
+  filter_upwards [(hr27.eventually_ge_atTop (3 : ℕ)).mono fun _ h => Nat.le_floor h,
+    eventually_add_two_le_R_scale_39_200_mul_floor_27_100_cube,
+    eventually_roughOneVarLiouvilleModel_le_neg_85_div_1000 hC₂,
+    eventually_abs_regimeIOneVarLiouvilleModel_39_200_lt_twinSieveScale
+      (C₂ := C₂) (C_BV := C_BV) (ε₀ := (1 / 2000 : ℝ))
+      hC₂ hCBV (by norm_num) M_BV hM_nn hM_ap hbv49,
+    eventually_abs_bilinearR2DiagOneVarModel_39_200_lt_twinSieveScale
+      (C₂ := C₂) (ε₀ := (1 / 2000 : ℝ)) hC₂ (by norm_num)]
+    with N hz3 hR3 hrough hregI hdiag
+  have hE1 : 1 ≤ R_scale (39 / 200) N := one_le_R_scale (39 / 200) N
+  have hid := roughOneVarLiouvilleModel_sub_regIModel_eq_bilinearR12_at_R3Zero
+    C₂ (D := ⌊(N : ℝ) ^ (27 / 100 : ℝ)⌋₊) hz3 hE1 (by omega) hR3
+  have hregI_lo := (abs_lt.mp hregI).1
+  have hdiag_lo := (abs_lt.mp hdiag).1
+  have hW_nn : 0 ≤ twinSieveScale C₂ N := by
+    unfold twinSieveScale; exact div_nonneg (by positivity) (sq_nonneg _)
+  linarith only [hid, hrough, hregI_lo, hdiag_lo, hW_nn]
+
+/-- **Culminating Quantitative `∀ᶠ N` Twin-Prime Lower Bound at `θ_E = 39/200` (`R₃ = 0`)
+Wiring Pascadi's Concrete Variable-Level Product Weights and Twin-Prime-Free Composite Centered
+Bilinear `R₁₂`**:
+Directly connects:
+1. Pascadi's concrete collar partition `pascadiCollarPartition K_col N` and concave variable
+   levels `pascadiBaseLevel ε_P N`, `pascadiCollarLevel K_col ε_P N` (`1 ≤ K_col`, `0 < ε_P ≤ 1/5000`)
+   via `siftedTwinCandidates_ge_of_pascadiProductWeights` (`InPascadiDWellNat`,
+   `pascadiTotientMainTerm`, `pascadiBaseSignedDiscrepancy`, `pascadiProductSignedIntervalDiscrepancy`),
+   with **zero** direct assumption on `(siftedTwinCandidates ...).card`; and
+2. The composite-only twin-prime-free centered bilinear `(M, r)` discrepancy
+   `centeredBilinearR12Discrepancy - centeredRegimeIZeroSliceDiscrepancy` (with `R₃ = 0` identically
+   and **zero `hrough_oneVar` hypothesis**),
+to the quantitative asymptotic window lower bound
+`(1 / 2000) * twinSieveScale C₂ N ≤ (twinPrimesInWindow ⌊N^{27/100}⌋₊ N).card` for **all
+sufficiently large `N`** (`∀ᶠ N : ℕ in Filter.atTop`, matching the `∀ᶠ N` quantifier of Pintz
+`arXiv:1004.1067`, Theorem 2). -/
+theorem eventually_twinPrimesInWindow_ge_at_39_200_R3Zero_of_pascadiProductWeights_and_centeredBilinearR12
+    {C₂ C_BV C_ms C_M2 θ_switch ε ε_P : ℝ} (J_base J_col K_col J_sw : ℕ)
+    (hK : 1 ≤ K_col)
+    (hC₂ : 0 < C₂) (hCBV : 0 ≤ C_BV) (hCms : 0 ≤ C_ms) (hCM2 : 0 ≤ C_M2)
+    (hθ : 54 / 100 ≤ θ_switch - ε) (hθ_hi : θ_switch ≤ 545 / 1000)
+    (hε_pos : 0 < ε) (hε_hi : ε ≤ 1 / 1000)
+    (hεP_pos : 0 < ε_P) (hεP_hi : ε_P ≤ 1 / 5000)
+    (M_BV : ℕ → ℕ → ℝ)
+    (hM_nn : ∀ X d : ℕ, 0 ≤ M_BV X d)
+    (hM_ap : ∀ X A d r : ℕ, 1 ≤ d →
+      ∀ K ∈ Finset.Ioc A X,
+        |∑ k ∈ apIoc A K d r, (liouvilleSign k : ℝ)| ≤ M_BV X d)
+    (hbv49 : ∀ᶠ X : ℕ in Filter.atTop,
+      (∑ d ∈ (Finset.Icc 1 X).filter (fun d : ℕ => (d : ℝ) ≤ (X : ℝ) ^ (49 / 100 : ℝ)), M_BV X d) ≤
+        C_BV * (X : ℝ) / (Real.log (X : ℝ)) ^ 4)
+    (lamMinus : ℕ → ℕ → ℝ) (lamProd : ℕ → ℕ → ℕ → ℝ) (E_pasc_main : ℕ → ℝ)
+    (D_switch : ℕ → ℕ) (lamPlus : ℕ → ℕ → ℝ) (E_switch_main : ℕ → ℝ)
+    (hev : ∀ᶠ N : ℕ in Filter.atTop,
+      let z := ⌊(N : ℝ) ^ (27 / 100 : ℝ)⌋₊
+      let E₀ := R_scale (39 / 200) N
+      let P := pascadiCollarPartition K_col N
+      let D₀ := pascadiBaseLevel ε_P N
+      let D_col := pascadiCollarLevel K_col ε_P N
+      let E_pasc_disc :=
+        |pascadiBaseSignedDiscrepancy D₀ z N (lamMinus N)| +
+          ∑ j ∈ Finset.range K_col,
+            |pascadiProductSignedIntervalDiscrepancy (D_col j) (P j) (P (j + 1)) z N
+              (lamProd N j)|
+      -- (1) Pascadi `InPascadiDWellNat`-supported product linear-sieve weights & main term:
+      IsOddSplitWellFactorable J_base (D₀ : ℝ) (lamMinus N) ∧
+      (∀ d : ℕ, ¬ InPascadiDWellNat D₀ d → lamMinus N d = 0) ∧
+      (∀ j ∈ Finset.range K_col,
+        IsOddSplitWellFactorable J_col (D_col j : ℝ) (lamProd N j)) ∧
+      (∀ j ∈ Finset.range K_col,
+        ∀ d : ℕ, ¬ InPascadiDWellNat (D_col j) d → lamProd N j d = 0) ∧
+      (∀ p ∈ (Finset.Ioc z N).filter Nat.Prime,
+        (∑ d ∈ pascadiBaseSupport D₀, if d ∣ (p + 2) then lamMinus N d else 0) ≤
+          if IsRough (P 0) (p + 2) then (1 : ℝ) else 0) ∧
+      (∀ j ∈ Finset.range K_col,
+        ∀ p₁ ∈ (Finset.Ico (P j) (P (j + 1))).filter Nat.Prime,
+        ∀ p ∈ (Finset.Ioc z N).filter Nat.Prime,
+          (0 : ℝ) ≤ ∑ c ∈ pascadiQuotientSupport (D_col j) p₁,
+            if p₁ * c ∣ (p + 2) then lamProd N j (p₁ * c) else 0) ∧
+      (∀ j ∈ Finset.range K_col,
+        ∀ p₁ ∈ (Finset.Ico (P j) (P (j + 1))).filter Nat.Prime,
+        ∀ p ∈ siftedTwinPrimeCollarSlice p₁ z N,
+          (1 : ℝ) ≤ ∑ c ∈ pascadiQuotientSupport (D_col j) p₁,
+            if p₁ * c ∣ (p + 2) then lamProd N j (p₁ * c) else 0) ∧
+      ((pascadiBuchstabDensity (27 / 100) - 18 * ε_P - 4 * ε) * twinSieveScale C₂ N -
+          E_pasc_main N) ≤
+        ((∑ d ∈ pascadiBaseSupport D₀, lamMinus N d * pascadiTotientMainTerm z N d) -
+          ∑ j ∈ Finset.range K_col,
+            ∑ p₁ ∈ (Finset.Ico (P j) (P (j + 1))).filter Nat.Prime,
+              ∑ c ∈ pascadiQuotientSupport (D_col j) p₁,
+                lamProd N j (p₁ * c) * pascadiTotientMainTerm z N (p₁ * c)) ∧
+      -- (2) Maynard II Section 9 + Proposition 8.2 top-band switched triprime sieve:
+      (N : ℝ) ^ (θ_switch - ε) ≤ (D_switch N : ℝ) ∧
+      (D_switch N : ℝ) ≤ (N : ℝ) ^ θ_switch ∧
+      IsOddSplitWellFactorable J_sw (D_switch N : ℝ) (lamPlus N) ∧
+      (∀ n : ℕ, 1 ≤ n →
+        0 ≤ ∑ d ∈ Finset.Icc 1 (D_switch N), if d ∣ n then lamPlus N d else 0) ∧
+      (∀ p : ℕ, Nat.Prime p → z < p →
+        1 ≤ ∑ d ∈ Finset.Icc 1 (D_switch N), if d ∣ p then lamPlus N d else 0) ∧
+      (∑ d ∈ Finset.Icc 1 (D_switch N),
+        lamPlus N d *
+          ∑ b ∈ triprimeTopBandBoxes z z N, triprimeShortPrimeMainTerm z N b d) ≤
+        (2 / (θ_switch - ε)) *
+          (triprimeSimpsonAntideriv (1 / 3) - triprimeSimpsonAntideriv (27 / 100)) *
+          twinSieveScale C₂ N + E_switch_main N ∧
+      (∀ b ∈ triprimeTopBandBoxes z z N,
+        ∀ α β : ℕ → ℝ,
+          IsOddBoundedConvolution
+            (topBandMaynardSplitQ₁ ε N b)
+            (topBandMaynardSplitQ₂ θ_switch ε N b) α β →
+          |∑ d ∈ Finset.Icc 1 ⌊(N : ℝ) ^ θ_switch⌋₊,
+            (∑ mn ∈ d.divisorsAntidiagonal, α mn.1 * β mn.2) *
+              triprimeShortPrimeDiscrepancy z N b d| ≤
+            maynardIIBoxPolylogBound C_M2 41 N b) ∧
+      -- (3) Sparse-progression 2-point mean square & twin-prime-free composite `(M, r)` discrepancy:
+      weightedLongInnerTwoPointSqSum39_200 z E₀ N ≤
+        C_ms * (N : ℝ) / (1 + Real.log (N : ℝ)) ^ 21 ∧
+      (centeredBilinearR12Discrepancy C₂ z E₀ z N -
+        centeredRegimeIZeroSliceDiscrepancy C₂ z E₀ z N +
+        E_pasc_main N + E_pasc_disc + 2 * E_switch_main N) ≤
+        (171 / 2000 : ℝ) * twinSieveScale C₂ N) :
+    ∀ᶠ N : ℕ in Filter.atTop,
+      (1 / 2000 : ℝ) * twinSieveScale C₂ N ≤
+        ((twinPrimesInWindow ⌊(N : ℝ) ^ (27 / 100 : ℝ)⌋₊ N).card : ℝ) := by
+  let E_disc_tot : ℕ → ℝ := fun N =>
+    let z := ⌊(N : ℝ) ^ (27 / 100 : ℝ)⌋₊
+    let P := pascadiCollarPartition K_col N
+    let D₀ := pascadiBaseLevel ε_P N
+    let D_col := pascadiCollarLevel K_col ε_P N
+    E_pasc_main N +
+      (|pascadiBaseSignedDiscrepancy D₀ z N (lamMinus N)| +
+        ∑ j ∈ Finset.range K_col,
+          |pascadiProductSignedIntervalDiscrepancy (D_col j) (P j) (P (j + 1)) z N
+            (lamProd N j)|)
+  have hr27 : Tendsto (fun N : ℕ => (N : ℝ) ^ (27 / 100 : ℝ)) atTop atTop :=
+    (tendsto_rpow_atTop (by norm_num : (0 : ℝ) < 27 / 100)).comp tendsto_natCast_atTop_atTop
+  have hev_core := eventually_unified39_200_R3Zero_quarterRough_surplus_core
+    J_sw hC₂ hCBV hCms hθ hθ_hi hε_pos hε_hi hεP_pos.le hεP_hi
+    M_BV hM_nn hM_ap hbv49 D_switch lamPlus E_disc_tot E_switch_main
+    (maynardIIBoxPolylogBound C_M2 41)
+  filter_upwards [hev, hev_core,
+    eventually_pascadiCollarPartition_and_levels_valid hK hεP_pos (hεP_hi.trans (by norm_num)),
+    (hr27.eventually_ge_atTop (3 : ℕ)).mono fun _ h => Nat.le_floor h,
+    eventually_add_two_lt_floor_rpow_27_100_pow_four,
+    eventually_add_two_le_R_scale_39_200_mul_floor_27_100_cube,
+    eventually_39_200_shiftedPrimeSum_eq_R0_add_R1_add_R2,
+    eventually_crossingCollarMOnePrimeSum_39_200_lt
+      (C₂ := C₂) (ε₀ := (1 / 4000 : ℝ)) hC₂ (by norm_num),
+    eventually_abs_regimeIOneVarLiouvilleModel_39_200_lt_twinSieveScale
+      (C₂ := C₂) (C_BV := C_BV) (ε₀ := (1 / 2000 : ℝ))
+      hC₂ hCBV (by norm_num) M_BV hM_nn hM_ap hbv49,
+    eventually_roughOneVarLiouvilleModel_le_neg_85_div_1000 hC₂,
+    eventually_abs_crossingCollarR2DiagSum_39_200_lt_twinSieveScale
+      (C₂ := C₂) (ε₀ := (1 / 4000 : ℝ)) hC₂ (by norm_num),
+    eventually_abs_bilinearR2DiagOneVarModel_39_200_lt_twinSieveScale
+      (C₂ := C₂) (ε₀ := (1 / 4000 : ℝ)) hC₂ (by norm_num),
+    eventually_sum_triprimeTopBandBoxes_maynardIIPolylog_lt_twinSieveScale
+      (C₂ := C₂) (C_M2 := C_M2) (ε₀ := (1 / 4000 : ℝ)) J_sw (le_refl 41) hC₂ hCM2 (by norm_num)]
+    with N hN hcoreN ⟨hP0_3, hPK, hPmono, _⟩ hz3 hlt_z4 hR3 ⟨_, hslice_eq⟩ ⟨hm1_nn, _⟩
+      hregI_lt hrough_le hdiag_p_lt hdiag_m_lt hm2_lt
+  rcases hN with ⟨hwf_b, hsupp_b, hwf_c, hsupp_c, hlow, hhigh_nn, hhigh_one, hpasc_main,
+    hDs_lo, hDs_hi, hwf_sw, hsw_nn, hsw_pr, hsw_main, hbfi, hw2sq, hbilin_bud⟩
+  set z := ⌊(N : ℝ) ^ (27 / 100 : ℝ)⌋₊
+  set E₀ := R_scale (39 / 200) N
+  have hE1 : 1 ≤ E₀ := one_le_R_scale (39 / 200) N
+  -- Apply `siftedTwinCandidates_ge_of_pascadiProductWeights` directly:
+  have hpasc_sieve := siftedTwinCandidates_ge_of_pascadiProductWeights
+    (D := z) (N := N) (pascadiCollarPartition K_col N) hP0_3 hPK hPmono
+    (lamMinus N) (pascadiCollarLevel K_col ε_P N) (lamProd N)
+    hwf_b hsupp_b hwf_c hsupp_c hlow hhigh_nn hhigh_one
+  have hcand_ge :
+      ((pascadiBuchstabDensity (27 / 100) - 18 * ε_P - 4 * ε) * twinSieveScale C₂ N -
+        E_disc_tot N) ≤
+        ((siftedTwinCandidates z z N).card : ℝ) := by
+    dsimp [E_disc_tot, z] at hpasc_main hpasc_sieve ⊢
+    linarith only [hpasc_main, hpasc_sieve]
+  -- Transfer composite-only `centeredBilinearR12Discrepancy - centeredRegimeIZeroSliceDiscrepancy`
+  -- to `centeredCrossingCollarPrimeDiscrepancy` and then to `R₀ + R₁ + R₂`:
+  have hcent_col := centeredCrossingCollarPrimeDiscrepancy_eq_centeredBilinearR12_at_R3Zero
+    C₂ (D := z) hz3 hE1 (by omega) hlt_z4 hR3
+  have hdiag_p_hi := (le_abs_self _).trans hdiag_p_lt.le
+  have hdiag_m_lo := (abs_lt.mp hdiag_m_lt).1
+  have hcent_le :
+      centeredCrossingCollarPrimeDiscrepancy C₂ z E₀ z N +
+        E_disc_tot N + 2 * E_switch_main N ≤
+        (86 / 1000 : ℝ) * twinSieveScale C₂ N := by
+    dsimp [E_disc_tot, z, E₀] at hbilin_bud hcent_col hdiag_p_hi hdiag_m_lo ⊢
+    linarith only [hbilin_bud, hcent_col, hdiag_p_hi, hdiag_m_lo]
+  have hdecomp := crossingCollarPrimeSum_eq_roughModel_sub_regIModel_add_centeredDiscrepancy
+    C₂ z N hE1 (by omega : 2 ≤ z)
+  have hregI_lo := (abs_lt.mp hregI_lt).1
+  have hW_nn : 0 ≤ twinSieveScale C₂ N := by
+    unfold twinSieveScale; exact div_nonneg (by positivity) (sq_nonneg _)
+  have hR012_le :
+      (crossingCollarRoughPartSlice 0 z E₀ z N +
+        crossingCollarRoughPartSlice 1 z E₀ z N +
+        crossingCollarRoughPartSlice 2 z E₀ z N +
+        E_disc_tot N +
+        2 * (E_switch_main N +
+          (J_sw : ℝ) * ∑ b ∈ triprimeTopBandBoxes z z N, maynardIIBoxPolylogBound C_M2 41 N b)) ≤
+        (1 / 500 : ℝ) * twinSieveScale C₂ N := by
+    rw [← hslice_eq]
+    dsimp [z, E₀] at hdecomp hm1_nn hrough_le hregI_lo hcent_le hm2_lt ⊢
+    linarith only [hdecomp, hm1_nn, hrough_le, hregI_lo, hcent_le, hm2_lt.le, hW_nn]
+  have hsurplus := hcoreN ⟨hDs_lo, hDs_hi, hwf_sw, hsw_nn, hsw_pr, hcand_ge, hsw_main, hbfi,
+    hw2sq, hR012_le⟩
+  have hqr_z := two_mul_twinPrimes_eq_sifted_sub_two_triprimes_sub_liouville
+    (le_refl z) hlt_z4
+  have hqr_r :
+      2 * ((twinPrimesInWindow z N).card : ℝ) =
+        ((siftedTwinCandidates z z N).card : ℝ) -
+          2 * ((siftedTriprimeShifts z z N).card : ℝ) -
+          ((∑ p ∈ siftedTwinCandidates z z N, liouvilleSign (p + 2) : ℤ) : ℝ) := by
+    exact_mod_cast hqr_z
+  dsimp [z] at hsurplus hqr_r ⊢
+  linarith only [hsurplus, hqr_r]
+
+/-- **Culminating End-to-End `θ_E = 39/200` (`R₃ = 0`) Master Theorem for `TwinPrimeConjecture`
+Wiring Both Pascadi Product Weights (`InPascadiDWellNat`,
+`siftedTwinCandidates_ge_of_pascadiProductWeights`) and Twin-Prime-Free Composite Centered
+Bilinear `R₁₂` (`centeredBilinearR12Discrepancy`) on a Single `∃ᶠ N` Subsequence**:
+Derives `TwinPrimeConjecture` directly from:
+1. Sub-BV level-`X^{49/100}` 1-point `liouvilleSign` equidistribution (`hbv49`);
+2. Pascadi's concrete collar partition `pascadiCollarPartition K_col N` and retreated variable
+   `D_well` levels `pascadiBaseLevel ε_P N`, `pascadiCollarLevel K_col ε_P N` (`1 ≤ K_col`,
+   `0 < ε_P ≤ 1/5000`) with `InPascadiDWellNat`-supported well-factorable product weights
+   `(lamMinus N, lamProd N)` and signed product-weight interval discrepancies;
+3. Maynard II Section 9 + Proposition 8.2 top-band switched triprime sieve `(D_switch N, lamPlus N)`;
+4. Sparse-progression 2-point Liouville mean square `weightedLongInnerTwoPointSqSum39_200 ≤ C_ms N / (1 + log N)^21`; and
+5. The strictly composite (`¬ Nat.Prime n`, twin-prime-free) centered bilinear `(M, r)` discrepancy
+   `centeredBilinearR12Discrepancy - centeredRegimeIZeroSliceDiscrepancy` (`≤ (171 / 2000) * W`,
+   with `R₃ = 0` identically and **zero `hrough_oneVar` hypothesis**). -/
+theorem twinPrimeConjecture_at_39_200_R3Zero_of_pascadiProductWeights_and_centeredBilinearR12
+    {C₂ C_BV C_ms C_M2 θ_switch ε ε_P : ℝ} (J_base J_col K_col J_sw : ℕ)
+    (hK : 1 ≤ K_col)
+    (hC₂ : 0 < C₂) (hCBV : 0 ≤ C_BV) (hCms : 0 ≤ C_ms) (hCM2 : 0 ≤ C_M2)
+    (hθ : 54 / 100 ≤ θ_switch - ε) (hθ_hi : θ_switch ≤ 545 / 1000)
+    (hε_pos : 0 < ε) (hε_hi : ε ≤ 1 / 1000)
+    (hεP_pos : 0 < ε_P) (hεP_hi : ε_P ≤ 1 / 5000)
+    (M_BV : ℕ → ℕ → ℝ)
+    (hM_nn : ∀ X d : ℕ, 0 ≤ M_BV X d)
+    (hM_ap : ∀ X A d r : ℕ, 1 ≤ d →
+      ∀ K ∈ Finset.Ioc A X,
+        |∑ k ∈ apIoc A K d r, (liouvilleSign k : ℝ)| ≤ M_BV X d)
+    (hbv49 : ∀ᶠ X : ℕ in Filter.atTop,
+      (∑ d ∈ (Finset.Icc 1 X).filter (fun d : ℕ => (d : ℝ) ≤ (X : ℝ) ^ (49 / 100 : ℝ)), M_BV X d) ≤
+        C_BV * (X : ℝ) / (Real.log (X : ℝ)) ^ 4)
+    (lamMinus : ℕ → ℕ → ℝ) (lamProd : ℕ → ℕ → ℕ → ℝ) (E_pasc_main : ℕ → ℝ)
+    (D_switch : ℕ → ℕ) (lamPlus : ℕ → ℕ → ℝ) (E_switch_main : ℕ → ℝ)
+    (hfreq : ∃ᶠ N : ℕ in Filter.atTop,
+      let z := ⌊(N : ℝ) ^ (27 / 100 : ℝ)⌋₊
+      let E₀ := R_scale (39 / 200) N
+      let P := pascadiCollarPartition K_col N
+      let D₀ := pascadiBaseLevel ε_P N
+      let D_col := pascadiCollarLevel K_col ε_P N
+      let E_pasc_disc :=
+        |pascadiBaseSignedDiscrepancy D₀ z N (lamMinus N)| +
+          ∑ j ∈ Finset.range K_col,
+            |pascadiProductSignedIntervalDiscrepancy (D_col j) (P j) (P (j + 1)) z N
+              (lamProd N j)|
+      IsOddSplitWellFactorable J_base (D₀ : ℝ) (lamMinus N) ∧
+      (∀ d : ℕ, ¬ InPascadiDWellNat D₀ d → lamMinus N d = 0) ∧
+      (∀ j ∈ Finset.range K_col,
+        IsOddSplitWellFactorable J_col (D_col j : ℝ) (lamProd N j)) ∧
+      (∀ j ∈ Finset.range K_col,
+        ∀ d : ℕ, ¬ InPascadiDWellNat (D_col j) d → lamProd N j d = 0) ∧
+      (∀ p ∈ (Finset.Ioc z N).filter Nat.Prime,
+        (∑ d ∈ pascadiBaseSupport D₀, if d ∣ (p + 2) then lamMinus N d else 0) ≤
+          if IsRough (P 0) (p + 2) then (1 : ℝ) else 0) ∧
+      (∀ j ∈ Finset.range K_col,
+        ∀ p₁ ∈ (Finset.Ico (P j) (P (j + 1))).filter Nat.Prime,
+        ∀ p ∈ (Finset.Ioc z N).filter Nat.Prime,
+          (0 : ℝ) ≤ ∑ c ∈ pascadiQuotientSupport (D_col j) p₁,
+            if p₁ * c ∣ (p + 2) then lamProd N j (p₁ * c) else 0) ∧
+      (∀ j ∈ Finset.range K_col,
+        ∀ p₁ ∈ (Finset.Ico (P j) (P (j + 1))).filter Nat.Prime,
+        ∀ p ∈ siftedTwinPrimeCollarSlice p₁ z N,
+          (1 : ℝ) ≤ ∑ c ∈ pascadiQuotientSupport (D_col j) p₁,
+            if p₁ * c ∣ (p + 2) then lamProd N j (p₁ * c) else 0) ∧
+      ((pascadiBuchstabDensity (27 / 100) - 18 * ε_P - 4 * ε) * twinSieveScale C₂ N -
+          E_pasc_main N) ≤
+        ((∑ d ∈ pascadiBaseSupport D₀, lamMinus N d * pascadiTotientMainTerm z N d) -
+          ∑ j ∈ Finset.range K_col,
+            ∑ p₁ ∈ (Finset.Ico (P j) (P (j + 1))).filter Nat.Prime,
+              ∑ c ∈ pascadiQuotientSupport (D_col j) p₁,
+                lamProd N j (p₁ * c) * pascadiTotientMainTerm z N (p₁ * c)) ∧
+      (N : ℝ) ^ (θ_switch - ε) ≤ (D_switch N : ℝ) ∧
+      (D_switch N : ℝ) ≤ (N : ℝ) ^ θ_switch ∧
+      IsOddSplitWellFactorable J_sw (D_switch N : ℝ) (lamPlus N) ∧
+      (∀ n : ℕ, 1 ≤ n →
+        0 ≤ ∑ d ∈ Finset.Icc 1 (D_switch N), if d ∣ n then lamPlus N d else 0) ∧
+      (∀ p : ℕ, Nat.Prime p → z < p →
+        1 ≤ ∑ d ∈ Finset.Icc 1 (D_switch N), if d ∣ p then lamPlus N d else 0) ∧
+      (∑ d ∈ Finset.Icc 1 (D_switch N),
+        lamPlus N d *
+          ∑ b ∈ triprimeTopBandBoxes z z N, triprimeShortPrimeMainTerm z N b d) ≤
+        (2 / (θ_switch - ε)) *
+          (triprimeSimpsonAntideriv (1 / 3) - triprimeSimpsonAntideriv (27 / 100)) *
+          twinSieveScale C₂ N + E_switch_main N ∧
+      (∀ b ∈ triprimeTopBandBoxes z z N,
+        ∀ α β : ℕ → ℝ,
+          IsOddBoundedConvolution
+            (topBandMaynardSplitQ₁ ε N b)
+            (topBandMaynardSplitQ₂ θ_switch ε N b) α β →
+          |∑ d ∈ Finset.Icc 1 ⌊(N : ℝ) ^ θ_switch⌋₊,
+            (∑ mn ∈ d.divisorsAntidiagonal, α mn.1 * β mn.2) *
+              triprimeShortPrimeDiscrepancy z N b d| ≤
+            maynardIIBoxPolylogBound C_M2 41 N b) ∧
+      weightedLongInnerTwoPointSqSum39_200 z E₀ N ≤
+        C_ms * (N : ℝ) / (1 + Real.log (N : ℝ)) ^ 21 ∧
+      (centeredBilinearR12Discrepancy C₂ z E₀ z N -
+        centeredRegimeIZeroSliceDiscrepancy C₂ z E₀ z N +
+        E_pasc_main N + E_pasc_disc + 2 * E_switch_main N) ≤
+        (171 / 2000 : ℝ) * twinSieveScale C₂ N) :
+    TwinPrimeConjecture := by
+  let E_disc_tot : ℕ → ℝ := fun N =>
+    let z := ⌊(N : ℝ) ^ (27 / 100 : ℝ)⌋₊
+    let P := pascadiCollarPartition K_col N
+    let D₀ := pascadiBaseLevel ε_P N
+    let D_col := pascadiCollarLevel K_col ε_P N
+    E_pasc_main N +
+      (|pascadiBaseSignedDiscrepancy D₀ z N (lamMinus N)| +
+        ∑ j ∈ Finset.range K_col,
+          |pascadiProductSignedIntervalDiscrepancy (D_col j) (P j) (P (j + 1)) z N
+            (lamProd N j)|)
+  have hr27 : Tendsto (fun N : ℕ => (N : ℝ) ^ (27 / 100 : ℝ)) atTop atTop :=
+    (tendsto_rpow_atTop (by norm_num : (0 : ℝ) < 27 / 100)).comp tendsto_natCast_atTop_atTop
+  refine twinPrimeConjecture_at_39_200_R3Zero_with_epsPRetreat_and_centeredCollar
+    J_sw hC₂ hCBV hCms hCM2 hθ hθ_hi hε_pos hε_hi hεP_pos.le hεP_hi
+    M_BV hM_nn hM_ap hbv49 D_switch lamPlus E_disc_tot E_switch_main ?_
+  have hev_aux :=
+    (eventually_pascadiCollarPartition_and_levels_valid hK hεP_pos (hεP_hi.trans (by norm_num))).and
+    (((hr27.eventually_ge_atTop (3 : ℕ)).mono fun _ h => Nat.le_floor h).and
+    (eventually_add_two_lt_floor_rpow_27_100_pow_four.and
+    (eventually_add_two_le_R_scale_39_200_mul_floor_27_100_cube.and
+    ((eventually_abs_crossingCollarR2DiagSum_39_200_lt_twinSieveScale
+      (C₂ := C₂) (ε₀ := (1 / 4000 : ℝ)) hC₂ (by norm_num)).and
+     (eventually_abs_bilinearR2DiagOneVarModel_39_200_lt_twinSieveScale
+      (C₂ := C₂) (ε₀ := (1 / 4000 : ℝ)) hC₂ (by norm_num))))))
+  refine (hfreq.and_eventually hev_aux).mono ?_
+  rintro N ⟨⟨hwf_b, hsupp_b, hwf_c, hsupp_c, hlow, hhigh_nn, hhigh_one, hpasc_main,
+    hDs_lo, hDs_hi, hwf_sw, hsw_nn, hsw_pr, hsw_main, hbfi, hw2sq, hbilin_bud⟩,
+    ⟨⟨hP0_3, hPK, hPmono, _⟩, hz3, hlt_z4, hR3, hdiag_p_lt, hdiag_m_lt⟩⟩
+  set z := ⌊(N : ℝ) ^ (27 / 100 : ℝ)⌋₊
+  set E₀ := R_scale (39 / 200) N
+  have hE1 : 1 ≤ E₀ := one_le_R_scale (39 / 200) N
+  have hpasc_sieve := siftedTwinCandidates_ge_of_pascadiProductWeights
+    (D := z) (N := N) (pascadiCollarPartition K_col N) hP0_3 hPK hPmono
+    (lamMinus N) (pascadiCollarLevel K_col ε_P N) (lamProd N)
+    hwf_b hsupp_b hwf_c hsupp_c hlow hhigh_nn hhigh_one
+  have hcand_ge :
+      ((pascadiBuchstabDensity (27 / 100) - 18 * ε_P - 4 * ε) * twinSieveScale C₂ N -
+        E_disc_tot N) ≤
+        ((siftedTwinCandidates z z N).card : ℝ) := by
+    dsimp [E_disc_tot, z] at hpasc_main hpasc_sieve ⊢
+    linarith only [hpasc_main, hpasc_sieve]
+  have hcent_col := centeredCrossingCollarPrimeDiscrepancy_eq_centeredBilinearR12_at_R3Zero
+    C₂ (D := z) hz3 hE1 (by omega) hlt_z4 hR3
+  have hdiag_p_hi := (le_abs_self _).trans hdiag_p_lt.le
+  have hdiag_m_lo := (abs_lt.mp hdiag_m_lt).1
+  have hcent_le :
+      centeredCrossingCollarPrimeDiscrepancy C₂ z E₀ z N +
+        E_disc_tot N + 2 * E_switch_main N ≤
+        (86 / 1000 : ℝ) * twinSieveScale C₂ N := by
+    dsimp [E_disc_tot, z, E₀] at hbilin_bud hcent_col hdiag_p_hi hdiag_m_lo ⊢
+    linarith only [hbilin_bud, hcent_col, hdiag_p_hi, hdiag_m_lo]
+  exact ⟨hDs_lo, hDs_hi, hwf_sw, hsw_nn, hsw_pr, hcand_ge, hsw_main, hbfi, hw2sq, hcent_le⟩
 
 end TruthMines.TwinPrimeParityBarrier
