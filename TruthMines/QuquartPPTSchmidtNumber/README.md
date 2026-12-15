@@ -394,7 +394,29 @@ literature hypotheses baked into definitions:
      `inSchmidtCone_three_of_isPPT_fin4_fin4_of_product_kernel`,
      `inSchmidtCone_three_of_isPPT_fin4_fin4_of_rank_or_ptRank_le_five`,
      `hodgeDual_fullMap_localGraph_choi_posSemidef_and_decomposable_iff`).
-17. **`Main.lean` — Target Propositions, Two-Way Biconjugate, Choi-Lifting, Pure-Image Rank, Pseudoinverse-Free `Gr(2, 4)` Hodge-Dual & Choi-Swapped `I_3` Equivalences, and Cross-Dimensional Reductions**:
+17. **`HyperplaneDualityAndWindingObstruction.lean` — Exact Two-Way Hyperplane Cone Equivalence, Automatic `1`-Positivity, Full Alice `GL` Schur-Graph Gauge, Topological `ℂP¹` Winding Obstruction Eliminating All `I_3`-Schur Lifts of Choi–Kye–Lee Maps, `Gr(2, 4)` Local-Graph `IsKPositive 2` Equivalence, and `2 ⊗ 4` Off-Diagonal Common-Kernel Separability**:
+   - **Exact two-way hyperplane cone equivalence & automatic `1`-positivity**
+     (`inSchmidtCone_two_schurGraphDilate_iff_exists_hyperplane_sum`,
+     `isPositive_of_choiMatrix_nonneg_on_coupling_hyperplanes`,
+     `forall_fin3_fin4_isPPT_inSchmidtCone_two_of_hyperplane_nonneg_hermitian`):
+     proves the exact `↔` equivalence between `InSchmidtCone 2 (schurGraphDilate D ρ)` and
+     rank-one decompositions along the homogeneous coupling hyperplanes
+     `(ℂ^d ⊗ u_rᗮ) ∩ (Z u_r)ᗮ`, and proves that coupling-hyperplane nonnegativity automatically
+     forces `IsKPositive 1 κ`.
+   - **Full local Alice `GL_d(ℂ)` Schur-graph gauge & matrix-pencil settlement**
+     (`aliceBlockLift`, `schurGraphDilate_aliceGL`, `inSchmidtCone_schurGraphDilate_aliceGL_iff`,
+     `inSchmidtCone_two_schurGraphDilate_of_pencil_orthog_eigenspace`).
+   - **Universal topological `ℂP¹` winding-number obstruction & unconditional elimination of `I_3`-Schur `2`-positive lifts for Choi–Kye–Lee maps across all `54`-real-parameter couplings**
+     (`exists_hyperplane_nonneg_point_along_projective_line`,
+     `choiKyeLeeChoi`, `choiKyeLeeMap`, `not_isTwoPositive_choiIdentityLift_choiKyeLeeMap`).
+   - **Exact two-way `Gr(2, 4)` block-pencil & open-Schubert-cell local-graph `IsKPositive 2` equivalences (`3 ⊗ 4` & `4 ⊗ 4` `E35`)**
+     (`isTwoPositive_iff_forall_hodgeDual_pencil_choi_posSemidef`,
+     `isTwoPositive_iff_forall_hodgeDual_localGraph_choi_posSemidef`).
+   - **Unconditional `2 ⊗ 4` off-diagonal common-kernel separability & two-ququart (`4 ⊗ 4`, `E35`) off-diagonal block `InSchmidtCone 3` Case-1 reduction**
+     (`isSeparable_twoByFour_of_offDiag_common_kernel`,
+     `inSchmidtCone_three_of_isPPT_fin4_fin4_of_twoFrame_offDiag_kernel`,
+     formalizing Lemma 3 and Case 1 of Theorem 1 in Lee `arXiv:2612.11228`).
+18. **`Main.lean` — Target Propositions, Two-Way Biconjugate, Choi-Lifting, Pure-Image Rank, Pseudoinverse-Free `Gr(2, 4)` Hodge-Dual & Choi-Swapped `I_3` Equivalences, and Cross-Dimensional Reductions**:
    - Defines `QuquartPPTSchmidtNumberThree`, `QuquartTwoPositiveMapsDecomposable`,
      `QutritQuquartPPTSchmidtNumberThree`, `FourByFivePPTSchmidtNumberAtMostThree`, and
      `QutritTwoPositiveMapsDecomposable`.

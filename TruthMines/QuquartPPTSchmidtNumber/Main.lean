@@ -14,6 +14,7 @@ import TruthMines.QuquartPPTSchmidtNumber.WoronowiczAndQutritDecomposability
 import TruthMines.QuquartPPTSchmidtNumber.HodgeDualAndFourDimensionalSplit
 import TruthMines.QuquartPPTSchmidtNumber.KrylovLowRankAndSchurGraph
 import TruthMines.QuquartPPTSchmidtNumber.SchurGraphGaugeAndHyperplane
+import TruthMines.QuquartPPTSchmidtNumber.HyperplaneDualityAndWindingObstruction
 
 /-!
 # Open Quantum Problems E35: Schmidt Number of Two-Ququart PPT States and `2`-Positive Maps
@@ -1222,5 +1223,60 @@ theorem ququart_hodgeDual_fullMap_localGraph_choi_posSemidef_and_decomposable_if
       (IsDecomposableMap (codomainCongruenceMap (hodgeDualUnitary V W)ᴴ Φ) ↔
         IsDecomposableMap Φ) :=
   hodgeDual_fullMap_localGraph_choi_posSemidef_and_decomposable_iff hΦ hV hW hVW
+
+/-- **Exact Two-Way Coupling-Hyperplane Cone Equivalence & Automatic `1`-Positivity (`Question 3.9`)**:
+`schurGraphDilate D ρ ∈ InSchmidtCone 2` iff `ρ` decomposes into rank-one projections along
+`(ℂ^d ⊗ uᗮ) ∩ (Z u)ᗮ` (`u ≠ 0`), and hyperplane nonnegativity automatically implies `1`-positivity. -/
+theorem not_qutritQuquartSN3_of_forall_hermitian_hyperplane_nonneg_isDecomposable
+    (hHyp : ∀ (κ' : Matrix (Fin 3) (Fin 3) ℂ →ₗ[ℂ] Matrix (Fin 3) (Fin 3) ℂ)
+      (D' : Fin 3 → Matrix (Fin 3) (Fin 3) ℂ),
+      (choiMatrix κ').IsHermitian →
+      (∀ (u : Fin 3 → ℂ), u ≠ 0 → ∀ (ψ : Fin 3 × Fin 3 → ℂ),
+        (∀ i : Fin 3, star u ⬝ᵥ (fun b => ψ (i, b)) = 0) →
+        star u ⬝ᵥ (∑ i : Fin 3, (D' i)ᴴ.mulVec (fun b => ψ (i, b))) = 0 →
+        0 ≤ (star ψ ⬝ᵥ (choiMatrix κ').mulVec ψ).re) →
+      IsDecomposableMap κ') :
+    ¬ QutritQuquartPPTSchmidtNumberThree := by
+  rintro ⟨ρ, _, hPPT, hnotS2⟩
+  exact hnotS2
+    ((forall_fin3_fin4_isPPT_inSchmidtCone_two_of_hyperplane_nonneg_hermitian hHyp).2 ρ hPPT)
+
+/-- **Unconditional Elimination of `I_3`-Schur `2`-Positive Lifts for Choi–Kye–Lee Maps Across All
+`54`-Real-Parameter Couplings `D' : Fin 3 → M_3(ℂ)`** (via `ℂP¹` winding-number obstruction):
+for every `(a, b, c)` with `6 * a + b + c < 10` and `0 ≤ 2 * a + 2 - b - c`, no coupling `D'` lifts
+`choiKyeLeeMap a b c` to a `2`-positive map `M_4(ℂ) →ₗ[ℂ] M_3(ℂ)`. -/
+theorem choiKyeLee_no_twoPositive_identitySchurLift
+    {a b c : ℝ} (h10 : 6 * a + b + c < 10) (hbc : 0 ≤ 2 * a + 2 - b - c)
+    (D' : Fin 3 → Matrix (Fin 3) (Fin 3) ℂ) :
+    ¬ IsKPositive 2
+      (trivialLift Fin.castSuccEmb (choiKyeLeeMap a b c) +
+        choiRankLift (1 : Matrix (Fin 3) (Fin 3) ℂ) D') :=
+  not_isTwoPositive_choiIdentityLift_choiKyeLeeMap h10 hbc D'
+
+/-- **Exact Two-Way `Gr(2, 4)` Open-Schubert-Cell Local-Graph Characterization of `IsKPositive 2`
+(`3 ⊗ 4` & `4 ⊗ 4` `E35`)**:
+for any `[V | W] ∈ U(4)`, `Φ : M_m(ℂ) →ₗ[ℂ] M_4(ℂ)` is `2`-positive if and only if
+`choiMatrix (codomainCongruenceMap (V + W * K)ᴴ Φ)` is positive semidefinite for all `K ∈ M_2(ℂ)`. -/
+theorem isTwoPositive_iff_hodgeDual_localGraph_choi_posSemidef {m : Type*}
+    [Fintype m] [DecidableEq m]
+    (Φ : Matrix m m ℂ →ₗ[ℂ] Matrix (Fin 4) (Fin 4) ℂ)
+    {V W : Matrix (Fin 4) (Fin 2) ℂ} (hVW : V * Vᴴ + W * Wᴴ = 1) :
+    IsKPositive 2 Φ ↔
+      ∀ K : Matrix (Fin 2) (Fin 2) ℂ,
+        (choiMatrix (codomainCongruenceMap (V + W * K)ᴴ Φ)).PosSemidef :=
+  isTwoPositive_iff_forall_hodgeDual_localGraph_choi_posSemidef Φ hVW
+
+/-- **Unconditional `2 ⊗ 4` Off-Diagonal Common-Kernel Separability & `4 ⊗ 4` (`E35`) Off-Diagonal
+Block `InSchmidtCone 3` Reduction** (Lee `arXiv:2612.11228`, Lemma 3 & Theorem 1 Case 1). -/
+theorem ququart_ppt_twoFrame_offDiag_kernel_inSchmidtCone_three
+    {ρ : Matrix (Fin 4 × Fin 4) (Fin 4 × Fin 4) ℂ} (hPPT : IsPPT ρ)
+    {W₂ W₂' : Matrix (Fin 4) (Fin 2) ℂ} (hcompl : W₂ * W₂ᴴ + W₂' * W₂'ᴴ = 1)
+    {w : Fin 4 → ℂ} (hw : w ≠ 0)
+    (hFw : (Matrix.of fun a b : Fin 4 =>
+      (localCongruence W₂ᴴ (1 : Matrix (Fin 4) (Fin 4) ℂ) ρ) (0, a) (1, b)).mulVec w = 0)
+    (hFhw : (Matrix.of fun a b : Fin 4 =>
+      (localCongruence W₂ᴴ (1 : Matrix (Fin 4) (Fin 4) ℂ) ρ) (0, a) (1, b))ᴴ.mulVec w = 0) :
+    InSchmidtCone 3 ρ :=
+  inSchmidtCone_three_of_isPPT_fin4_fin4_of_twoFrame_offDiag_kernel hPPT hcompl hw hFw hFhw
 
 end TruthMines.QuquartPPTSchmidtNumber

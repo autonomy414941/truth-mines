@@ -181,7 +181,7 @@ private theorem rArg_plaquette_eq_zero {z₀ z₁ z₂ z₃ : ℂ}
 /-- **Discrete Grid-Plaquette Winding-Number Root Theorem**:
 if `f : ℂ → ℂ` is continuous and on some circle `|z| = R` (`R > 0`) aligns in the open right
 half-plane with `e^{i m θ}` for a nonzero integer `m ≠ 0`, then `f` has a zero in `ℂ`. -/
-private theorem exists_zero_of_winding_asymptotic
+theorem exists_zero_of_winding_asymptotic
     {f : ℂ → ℂ} (hf : Continuous f) {R : ℝ} (hR : 0 < R) {m : ℤ} (hm : m ≠ 0)
     (halign : ∀ θ : ℝ,
       0 < (star (Complex.exp ((m : ℂ) * (θ : ℂ) * Complex.I)) *
