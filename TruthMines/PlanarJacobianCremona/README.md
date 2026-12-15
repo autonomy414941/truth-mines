@@ -64,7 +64,7 @@ $\mathbb{A}^2_K$, genuine birational maps $\Phi, \Psi \in \mathrm{Cr}_2(K) \setm
 ## Main Results
 
 All theorems are proved over **any** characteristic-zero field `K` (`[Field K] [CharZero K]`,
-without requiring algebraic closure) across 33 modules (40,698 lines of Lean 4) with `0` `sorry`,
+without requiring algebraic closure) across 34 modules (42,073 lines of Lean 4) with `0` `sorry`,
 `0` custom `axiom`, and `0` `native_decide`:
 
 0. **All-Depth Structural Foundations: Universal Projective Contraction (`Step A`), Unconditional
@@ -155,6 +155,38 @@ without requiring algebraic closure) across 33 modules (40,698 lines of Lean 4) 
        beyond Orevkov $d = 3$ and Domrina $d = 4$) against the arbitrary-pole-order multi-stage
        Cremona family `arbitraryPoleOrderShearCremona K k` ($M = (u_1 + u_2^2)^k$, $M \mid R_1$,
        all $k \ge 1$).
+   - **Tangent-Pencil `numJac` Multiplicity Upgrade & Non-Concurrent Inflection Pigeonhole
+     Exclusions** (`numJac_linear_comb_three`, `dvd_all_three_of_dvd_three_indep_linear_comb`,
+     `pow_pred_dvd_numJac_of_pow_dvd_linear_comb`, `pow_add_pred_dvd_numJac_right`,
+     `cremona_pow_dvd_numJac_and_contraction_of_pow_dvd_linear_comb`,
+     `not_pow_dvd_mvPoly_map_of_not_pow_dvd_charZero`,
+     `not_isPlanarKellerPair_of_arbitrary_twoSided_cremona_twoPoints_bounded_numJac`,
+     `not_isPlanarKellerPair_of_arbitrary_twoSided_cremona_infinity_and_point_bounded_numJac`,
+     `not_isPlanarKellerPair_of_arbitrary_twoSided_cremona_nonconcurrent_inflectionTangents`,
+     `not_isPlanarKellerPair_of_arbitrary_twoSided_cremona_fourInflections_primePower_numJac`,
+     `inflectionTangentPoleCremona_witness`,
+     `not_isPlanarKellerPair_of_arbitrary_preCremona_sextic_primePower_numJac`,
+     `not_isPlanarKellerPair_of_arbitrary_preCremona_inflectionTangentPolePost_sextic` in
+     `AllDepthTangentPencilMultiplicity.lean`):
+     * **`3 × 3` Wronskian-Jacobian Linear Invariance & Full `P^k ∣ numJac` Upgrade**: Proves
+       $\mathrm{numJac}((M, R_1, R_2) A) = \det(A) \cdot \mathrm{numJac}(M, R_1, R_2)$ over any
+       commutative ring, upgrades $P^k \mid (a_0 M + a_1 R_1 + a_2 R_2)$ ($k \ge 2$) for any
+       primitive $\Psi \in \mathrm{Cr}_2(\overline{K})$ to **full $P^k \mid \mathrm{numJac}(M, R_1, R_2)$**
+       with projective center-line incidence $a_0 c_0 + a_1 c_1 + a_2 c_2 = 0$, and establishes
+       base-field `[Field K] [CharZero K]` bounded-`numJac` exclusions assuming only
+       $\neg (P^{\min(k_1, k_2)} \mid \mathrm{numJac}(M, R_1, R_2))$ (zero hypothesis on $M$ or $L_c$).
+     * **Position-, Multiplicity-, and Pole-Order-Independent All-Depth Pigeonhole Exclusion
+       ($N \ge 2 s + 2$ Non-Concurrent Inflection Tangents)**: Over any `[Field L] [CharZero L]`
+       (no `IsAlgClosed` needed), if $(p(w), q(w))$ has $N$ points of contact excess $\ge 2$ with
+       pairwise non-concurrent projective tangent lines, then **100%** of $(\Phi, \Psi) \in
+       \mathrm{Cr}_2(L) \times \mathrm{Cr}_2(L)$ whose primitive inverse has $\mathrm{numJac}(M, R_1, R_2)$
+       supported on $\le s$ prime factors ($2 s + 2 \le N$) are unconditionally excluded —
+       regardless of pole orders, `numJac` exponents, or where the contracted curves land in
+       $\mathbb{P}^2$. Illustrated on the generic degree-$6$ four-inflection curve
+       $(w, 2 w^6 - 18 w^5 + 55 w^4 - 60 w^3)$ (excluding **all** prime-power-`numJac` Cremona maps
+       at once, including the reduced multiple-pole inflection-hitting family
+       `inflectionTangentPoleCremona K k` with $\mathrm{IsRelPrime}(M, R_1)$,
+       $M = (u_1 + u_2^2)^k$, $L_0 = (u_1 + u_2^2)^{k+1}$, and $\mathrm{numJac} = -(u_1 + u_2^2)^{2k}$).
 
 1. **Unconditional All-Curve, All-Velocity, All-Multiplicity Full-$\mathrm{Aff}_2(K)$ Projective-Fiber
    De Jonquières Exclusion ($\mathrm{Aut}(\mathbb{A}^2_K) \circ \Psi_m \circ \mathrm{Aff}_2(K)$ for All
