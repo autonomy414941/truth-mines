@@ -601,3 +601,28 @@ simultaneously:
   \mathrm{IsCoprime}\ p\ v \lor \mathrm{IsCoprime}\ q\ v$
   (`not_isPlanarKellerPair_of_arbitrary_preCremona_allMultiplicityAffineBlowup_algClosed`,
   `not_isPlanarKellerPair_of_arbitrary_preCremona_allMultiplicityAffineBlowup`).
+* `NegativeRowMonomialHelpers.lean` — Squarefree prime-power divisibility assembly
+  (`pow_dvd_of_squarefree_irreducible_pow_dvd`), universal monomial inverse-Jacobian support for
+  $R_2 = 1$ (`mul_X0_X1_numJac_monomial_one`,
+  `irreducible_dvd_MF_of_dvd_numJac_monomial_one`), rational pullback and Wronskian linear-unit
+  contradiction helpers (`symm_MF_and_R1F_of_R2_one`,
+  `not_isUnit_Qgamma_of_k_zero_inv_sweepT2`,
+  `not_isUnit_Qgamma_and_linear_W1_of_inv_sweepT2`), $\mathrm{PGL}_3$ boundary witnesses for
+  $(1, 0, 0, 1)$ and $(0, 1, 1, 0)$, and symmetric prime-power divisibility forcing
+  $R_{1,F} \mid Q_\gamma$ for $\deg u_0 = 0$ (`prime_pow_dvd_Qgamma_of_R2_one_deg_u0_zero`).
+* `NegativeRowLaurentMonomialExclusion.lean` — Universal general-field descent for
+  $\mathrm{GL}_2(\mathbb{Z})$ post-Cremona maps
+  (`not_isPlanarKellerPair_of_algClosed_laurentMonomial`), **unconditional all-curve, all-velocity
+  exclusions** for all negative-row and mixed-pole $\mathrm{GL}_2(\mathbb{Z})$ post-Cremona
+  transformations ($R_2 = 1$ or $R_1 = 1$, i.e. $(\alpha_2 \le 0 \land \beta_2 \le 0 \land
+  \alpha_2 \le \alpha_1 \land \beta_2 \le \beta_1) \lor (\alpha_1 \le 0 \land \beta_1 \le 0 \land
+  \alpha_1 \le \alpha_2 \land \beta_1 \le \beta_2)$) and their full two-sided double cosets
+  $\mathrm{Aut}(\mathbb{A}^2_K) \circ \Psi \circ \mathrm{Aff}_2(K)$ across 100% of
+  $\Phi \in \mathrm{Cr}_2(K)$
+  (`not_isPlanarKellerPair_of_arbitrary_preCremona_monomialR2One_algClosed`,
+  `not_isPlanarKellerPair_of_arbitrary_preCremona_monomialR1One_algClosed`,
+  `not_isPlanarKellerPair_of_arbitrary_preCremona_negativeRowLaurentMonomial`,
+  `not_isPlanarKellerPair_of_arbitrary_preCremona_negativeRowLaurentMonomialWithFullAff`,
+  `speyer_canonical_arbitrary_preCremona_negativeRowLaurentMonomialWithFullAff_exclusion`), and
+  explicit degree-5 mixed-pole witness `not_isPlanarKellerPair_mixedPoleNegativeRow_example`
+  ($\Psi^{-1}(u_1, u_2) = (u_1^2 u_2, u_1^{-3} u_2^{-2})$).
