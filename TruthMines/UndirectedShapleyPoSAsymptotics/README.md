@@ -37,7 +37,7 @@ Nash equilibrium (reachable or unreachable from $F^\star$) has social cost $\ome
 ## Machine-Checked Structural Results (Work in Progress toward Asymptotic Resolution)
 
 Building directly on `TruthMines.ShapleyNetworkDesignPoS.Defs` with zero model duplication, zero
-`sorry`, and zero `native_decide`, this package establishes twenty-nine general structural modules:
+`sorry`, and zero `native_decide`, this package establishes thirty-one general structural modules:
 
 1. **`OptPruning.lean` — Payment Conservation and `OPT`-Cutoff Subgame Equilibrium Lifting**:
    * `sum_playerCost_eq_socialCost`: Exact Shapley payment conservation
@@ -518,12 +518,35 @@ Building directly on `TruthMines.ShapleyNetworkDesignPoS.Defs` with zero model d
       from every active external edge's last activation `t < T`, and `HasPostRelaxationLCADeletion`
       on every surviving non-paid scale-`≥ 2` proper-interior step.
 
+30. **`WeightedTourAndResidualTrajectoryReduction.lean` — Weighted Multi-Scale Harmonic Tour Charging & Direct Residual-Step Trajectory Reduction (`C_wrap = 0`)**:
+    * `weighted_multiscale_harmonic_tour_charging_bound`: Generalizes
+      `multiscale_crowded_harmonic_tour_charging_bound` from unweighted item-count crowding
+      (`card ≤ M₀`) to weighted surviving-cost crowding
+      `∑ e ∈ Ball(e₀), c_ext e ≤ W₀ * 256 ^ (α e₀ + 1)` via greedy left-to-right ball covering per
+      dyadic fiber.
+    * `hybrid_trajectory_socialCost_le_of_weighted_residual_crowding`: Connects
+      `exists_hybrid_lcaTrimmed_trajectory_equilibrium` directly to
+      `G.socialCost (σ T) ≤ (225 / 11 + 6 * W₀ * multiScaleChargingConst) * G.optSocialCost`,
+      eliminating `E_wrap` (`C_wrap = 0`) unconditionally and reducing the final equilibrium bound
+      purely to weighted surviving-cost crowding on residual proper-interior steps.
+
+31. **`BoundedLoadTwoWingCoalescing.lean` — Bounded-Load ($1 \le L \le L_0$) LCA-Trimmed Two-Wing Coalescing Potential Drop**:
+    * `harmonicSum_boundedLoad_coalesce_ineq`,
+      `rosenthalPotential_boundedLoadGeneralTwoWingAbsorb_sub_le`,
+      `rosenthalPotential_boundedLoadLcaTwoWingAbsorb_sub_le`: Generalizes LCA-trimmed two-wing
+      absorption from load-`1`-only external sets `E_ext` to arbitrary bounded-load target edge sets
+      `E_low ⊆ pathEdgeFinset (σ i)` (`∀ e ∈ E_low, edgeLoad σ e ≤ L₀`) whenever `2 * L₀ ≤ M`, with
+      zero disjointness assumption between absorbed players and existing users of `E_low`, achieving
+      negative potential gain `-(M / (2 * L₀ * (L₀ + 1))) * ∑ e ∈ E_low, G.cost e` to handle
+      low-load portal entry (`2 ≤ edgeLoad ≤ L₀`).
+
 ## Remaining Gap to an Unconditional Headline Theorem
 
-With unconditional `priceOfStability ≤ 33024` for $n \le 128$ and the complete finite hybrid
-trajectory (`exists_hybrid_lcaTrimmed_trajectory_equilibrium` in `HybridLCATrimmedTrajectory.lean`)
-bounding high-load departure cascades, full-game wrap-arounds, and high-multiplicity absorptions by
-$(203 / 11)\,\operatorname{OPT}$ while enforcing continuous external survival and post-relaxation
-LCA-trimmed deletion on every surviving proper-interior step, closing an unconditional $O(1)$ upper
-bound on `priceOfStability` for general undirected multicast games reduces directly to bounding
-proper-ball witness crowding $M_0 = O(1)$ on `E_core128` for $n \ge 129$.
+With unconditional `priceOfStability ≤ 33024` for $n \le 128$, the complete hybrid trajectory and
+direct weighted surviving-step reduction (`hybrid_trajectory_socialCost_le_of_weighted_residual_crowding`
+in `WeightedTourAndResidualTrajectoryReduction.lean`, eliminating `E_wrap` with `C_wrap = 0`), and
+bounded-load ($1 \le L \le L_0$) LCA-trimmed two-wing coalescing
+(`rosenthalPotential_boundedLoadLcaTwoWingAbsorb_sub_le` in `BoundedLoadTwoWingCoalescing.lean`),
+closing an unconditional $O(1)$ upper bound (or resolving an unconditional $\omega(1)$ lower bound)
+reduces to bounding residual intermediate-load ($L_0 < L < 2 H_n$) super-edge crowding $W_0 = O(1)$
+for $n \ge 129$.
