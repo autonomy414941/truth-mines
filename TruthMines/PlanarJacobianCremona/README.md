@@ -741,3 +741,31 @@ simultaneously:
   `not_isPlanarKellerPair_of_two_squarefree_pullback_sq_dvd`), and unconditional all-pre-Cremona
   exclusion of the 3-stage `monomial ∘ polyAut ∘ monomial` adversarial map
   `titanThreeStageAdversarialCremona` (`not_isPlanarKellerPair_of_arbitrary_preCremona_titanThreeStagePost`).
+* `UniversalTangentialContractionAndMultiplicity.lean` — Exact divisorial multiplicity preservation
+  $\pi^k \mid P(F_1, F_2) \iff f^k \mid P$ under planar Keller pairs
+  (`pow_dvd_aeval_iff_pow_dvd_of_irreducible_of_isPlanarKellerPair`), primitive-triple field
+  extension invariance (`isPrimTriple_mvPoly_map`), quadratic `numJac` divisibility from tangential
+  contractions (`sq_dvd_numJac_of_tangential_contraction`), All-Depth Second-Order Tangential
+  Branch-Curve Contraction (`Step B2`: `allDepth_Qgamma_prime_secondOrder_tangential_contraction`),
+  universal non-unitness of $Q_\gamma \cdot G_0^{\deg W_0 - (m_{uv} - 1)}$ and $Q_\gamma$ under
+  `Squarefree M` (`not_isUnit_Qgamma_mul_G0_pow_universal`, `not_isUnit_Qgamma_of_squarefree_denom`),
+  all-depth exclusions (`not_isPlanarKellerPair_of_allDepth_squarefree_denom_nonTangential`,
+  `not_isPlanarKellerPair_of_allDepth_squarefree_denom_and_numJac`), and bivariate-pole multi-stage
+  witness `twoStageInversionShiftInversionCremona` ($\tau \circ (+1, +1) \circ \tau$).
+* `AllDepthSquarefreeNumJacAndPoleDichotomy.lean` — Universal quadratic `numJac` divisibility of
+  multiple poles $h^2 \mid M \implies h^2 \mid \mathrm{numJac}(M, R_1, R_2)$ and automatic
+  `Squarefree M` from `Squarefree (numJac M R₁ R₂)` across $\mathrm{Cr}_2(K)$
+  (`sq_dvd_numJac_of_sq_dvd_denom_of_cremona`, `squarefree_denom_of_squarefree_numJac_of_cremona`),
+  **unconditional zero-denominator-assumption all-depth `Squarefree (numJac M R₁ R₂)` two-sided
+  Cremona exclusions**
+  (`not_isPlanarKellerPair_of_arbitrary_twoSided_cremona_squarefree_numJac`,
+  `speyer_canonical_arbitrary_twoSided_cremona_squarefree_numJac_exclusion`), exact Wronskian upper
+  bound and $n_{pq} = \max(\deg p, \deg q)$ degree law (`exact_wronskian_upper_and_npq_degree_laws`),
+  universal $G_0$-prime congruence $\pi \mid Q_\gamma \iff \pi \mid G_2$
+  (`allDepth_G0_prime_Qgamma_iff_G2`), the **All-Depth Projective Squared-`numJac` Dichotomy** across
+  100% of $(\Phi, \Psi) \in \mathrm{Cr}_2(L) \times \mathrm{Cr}_2(L)$
+  (`allDepth_twoSided_cremona_projective_squared_numJac_dichotomy`), and unconditional exclusion of
+  the non-squarefree-denominator, non-squarefree-`numJac` multi-stage witness
+  `obliqueDoublePoleCremona` ($M = (u_1 + u_2 + 1)^2$, $\mathrm{numJac} = -(u_1 + u_2 + 1)^2$) across
+  all rectifiable non-collinear curves $(w, q(w))$
+  (`not_isPlanarKellerPair_of_arbitrary_preCremona_obliqueDoublePolePost_rectifiable`).
