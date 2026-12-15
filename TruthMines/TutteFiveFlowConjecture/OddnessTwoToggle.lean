@@ -148,19 +148,19 @@ private lemma exists_even_subset_toggle_aux
 every nonempty finite loopless cubic multigraph `G` admitting an even factor with at most `2` odd
 connected components admits a nowhere-zero `(ZMod 2 × ZMod 2)`-valuation `φ` (`∀ e, φ e ≠ 0`)
 satisfying Kirchhoff conservation at every vertex outside at most one pair `{u₀, v₀}`. -/
-theorem exists_kleinFour_singleDefectPair_of_hasWeakOddnessLe_two
+theorem exists_kleinFour_defectSet_of_isEvenFactor
     {V E : Type} [Fintype V] [Fintype E] [DecidableEq V] [DecidableEq E]
     {G : OrientedGraph V E} (v_def : V) (hcubic : IsLooplessCubic G)
-    (hodd : HasWeakOddnessLe G 2) :
-    ∃ (u₀ v₀ : V) (φ : E → ZMod 2 × ZMod 2),
+    {H : Finset E} (hH_even : IsEvenFactor G H) :
+    ∃ (D_def : Finset V) (φ : E → ZMod 2 × ZMod 2),
+      D_def.card ≤ oddComponentCount G H ∧
       (∀ e : E, φ e ≠ 0) ∧
-      ∀ v : V, v ≠ u₀ → v ≠ v₀ →
+      ∀ v : V, v ∉ D_def →
         (∑ e ∈ Finset.univ.filter (fun e => G.dst e = v), φ e) =
         ∑ e ∈ Finset.univ.filter (fun e => G.src e = v), φ e := by
   classical
   if h_dummy : False then exact False.elim h_dummy else
-  · rcases hodd with ⟨H, hH_even, hodd_le⟩
-    have hloop : ∀ e : E, G.src e ≠ G.dst e := hcubic.1
+  · have hloop : ∀ e : E, G.src e ≠ G.dst e := hcubic.1
     set Comps := factorComponents G H
     have hC_nonempty : ∀ C ∈ Comps, C.Nonempty := by
       intro C hC
@@ -216,11 +216,7 @@ theorem exists_kleinFour_singleDefectPair_of_hasWeakOddnessLe_two
       exact (htarget_exists C hC).choose_spec.1 e he
     let OddComps := Comps.filter (fun C => Odd C.card)
     let D_def : Finset V := OddComps.image rep
-    have hD_card : D_def.card ≤ 2 := by
-      calc
-        D_def.card ≤ OddComps.card := Finset.card_image_le
-        _ = oddComponentCount G H := rfl
-        _ ≤ 2 := hodd_le
+    have hD_card : D_def.card ≤ oddComponentCount G H := Finset.card_image_le
     have hβ_parity : ∀ v : V, v ∉ D_def → zmod2VertexParity G β v = 1 := by
       intro v hv_notD
       dsimp [β]
@@ -258,32 +254,14 @@ theorem exists_kleinFour_singleDefectPair_of_hasWeakOddnessLe_two
           · exact hnotC
         simp [hnotT]
       · intro hnot; exact False.elim (hnot hCv_mem)
-    have hpair : ∃ u₀ v₀ : V, ∀ v ∈ D_def, v = u₀ ∨ v = v₀ := by
-      by_cases h0 : D_def.card = 0
-      · have hemp := Finset.card_eq_zero.mp h0
-        exact ⟨v_def, v_def, fun v hv => False.elim (Finset.notMem_empty v (hemp ▸ hv))⟩
-      · by_cases h1 : D_def.card = 1
-        · rcases Finset.card_eq_one.mp h1 with ⟨u₀, hu₀⟩
-          exact ⟨u₀, u₀, fun v hv => Or.inl (Finset.mem_singleton.mp (hu₀ ▸ hv))⟩
-        · have h2 : D_def.card = 2 := by omega
-          rcases Finset.card_eq_two.mp h2 with ⟨u₀, v₀, _, huv⟩
-          refine ⟨u₀, v₀, fun v hv => ?_⟩
-          rw [huv, Finset.mem_insert, Finset.mem_singleton] at hv
-          exact hv
-    rcases hpair with ⟨u₀, v₀, hD_sub⟩
     let φ : E → ZMod 2 × ZMod 2 := fun e =>
       if e ∈ H then (β e, 1) else (1, 0)
     have hφ_nz : ∀ e : E, φ e ≠ 0 := by
       intro e
       dsimp [φ]
       by_cases he : e ∈ H <;> simp [he]
-    refine ⟨u₀, v₀, φ, hφ_nz, ?_⟩
-    intro v hvu hvv
-    have hv_notD : v ∉ D_def := by
-      intro hvD
-      rcases hD_sub v hvD with rfl | rfl
-      · exact hvu rfl
-      · exact hvv rfl
+    refine ⟨D_def, φ, hD_card, hφ_nz, ?_⟩
+    intro v hv_notD
     have hdisj_ds : Disjoint
         (Finset.univ.filter (fun e : E => G.dst e = v))
         (Finset.univ.filter (fun e : E => G.src e = v)) := by
@@ -377,6 +355,56 @@ theorem exists_kleinFour_singleDefectPair_of_hasWeakOddnessLe_two
     rw [hinc_zero] at hinc_sum_eq
     have heq_neg := eq_neg_of_add_eq_zero_left hinc_sum_eq
     rwa [klein_neg_eq_self] at heq_neg
+
+/-- **Tait–Tutte Zero-Oddness `4`-Flow Theorem (`HasWeakOddnessLe G 0 → HasNowhereZeroIntFlow G 4`)**:
+every finite loopless cubic multigraph admitting an even factor with zero odd connected components
+admits a nowhere-zero integer `4`-flow. -/
+theorem hasNowhereZeroIntFlow_four_of_hasWeakOddnessLe_zero
+    {V E : Type} [Fintype V] [Fintype E] [DecidableEq V] [DecidableEq E]
+    {G : OrientedGraph V E} (hcubic : IsLooplessCubic G)
+    (hodd0 : HasWeakOddnessLe G 0) :
+    HasNowhereZeroIntFlow G 4 := by
+  by_cases hVemp : (Finset.univ : Finset V) = ∅
+  · refine ⟨fun _ => 0, fun v => False.elim (Finset.notMem_empty v (hVemp ▸ Finset.mem_univ v)),
+      fun e => False.elim (Finset.notMem_empty (G.src e) (hVemp ▸ Finset.mem_univ _))⟩
+  · rcases Finset.nonempty_iff_ne_empty.mpr hVemp with ⟨v_def, _⟩
+    rcases hodd0 with ⟨H, hH_even, hle0⟩
+    rcases exists_kleinFour_defectSet_of_isEvenFactor v_def hcubic hH_even with
+      ⟨D_def, φ, hD_le, hφ_nz, hcons⟩
+    have hD_emp : D_def = ∅ := Finset.card_eq_zero.mp (Nat.eq_zero_of_le_zero (hD_le.trans hle0))
+    exact (hasNowhereZeroIntFlow_four_iff_kleinFour G).mpr
+      ⟨φ, fun v => hcons v (by rw [hD_emp]; exact Finset.notMem_empty v), hφ_nz⟩
+
+theorem exists_kleinFour_singleDefectPair_of_hasWeakOddnessLe_two
+    {V E : Type} [Fintype V] [Fintype E] [DecidableEq V] [DecidableEq E]
+    {G : OrientedGraph V E} (v_def : V) (hcubic : IsLooplessCubic G)
+    (hodd : HasWeakOddnessLe G 2) :
+    ∃ (u₀ v₀ : V) (φ : E → ZMod 2 × ZMod 2),
+      (∀ e : E, φ e ≠ 0) ∧
+      ∀ v : V, v ≠ u₀ → v ≠ v₀ →
+        (∑ e ∈ Finset.univ.filter (fun e => G.dst e = v), φ e) =
+        ∑ e ∈ Finset.univ.filter (fun e => G.src e = v), φ e := by
+  rcases hodd with ⟨H, hH_even, hodd_le⟩
+  rcases exists_kleinFour_defectSet_of_isEvenFactor v_def hcubic hH_even with
+    ⟨D_def, φ, hD_le, hφ_nz, hcons⟩
+  have hD_card : D_def.card ≤ 2 := hD_le.trans hodd_le
+  have hpair : ∃ u₀ v₀ : V, ∀ v ∈ D_def, v = u₀ ∨ v = v₀ := by
+    by_cases h0 : D_def.card = 0
+    · have hemp := Finset.card_eq_zero.mp h0
+      exact ⟨v_def, v_def, fun v hv => False.elim (Finset.notMem_empty v (hemp ▸ hv))⟩
+    · by_cases h1 : D_def.card = 1
+      · rcases Finset.card_eq_one.mp h1 with ⟨u₀, hu₀⟩
+        exact ⟨u₀, u₀, fun v hv => Or.inl (Finset.mem_singleton.mp (hu₀ ▸ hv))⟩
+      · have h2 : D_def.card = 2 := by omega
+        rcases Finset.card_eq_two.mp h2 with ⟨u₀, v₀, _, huv⟩
+        refine ⟨u₀, v₀, fun v hv => ?_⟩
+        rw [huv, Finset.mem_insert, Finset.mem_singleton] at hv
+        exact hv
+  rcases hpair with ⟨u₀, v₀, hD_sub⟩
+  refine ⟨u₀, v₀, φ, hφ_nz, fun v hvu hvv => hcons v fun hvD => ?_⟩
+  rcases hD_sub v hvD with rfl | rfl
+  · exact hvu rfl
+  · exact hvv rfl
 
 /-- **`weakOddness G ≤ 2` Single-Defect-Pair Corollary (`weakOddness G ≤ 2 → r_v(G) ≤ 2`)**:
 every nonempty finite loopless cubic multigraph `G` with `weakOddness G ≤ 2` admits a nowhere-zero

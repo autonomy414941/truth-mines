@@ -1,5 +1,5 @@
+import TruthMines.TutteFiveFlowConjecture.CubicOddnessParity
 import TruthMines.TutteFiveFlowConjecture.FlowResistanceThreeWeakOddness
-import TruthMines.TutteFiveFlowConjecture.CubicPetersenRingOddness
 import TruthMines.TutteFiveFlowConjecture.SnarkWeakOddnessExact
 
 /-!
@@ -22,179 +22,200 @@ namespace TruthMines.TutteFiveFlowConjecture
 open scoped BigOperators
 open TruthMines.TutteFiveFlowUnitVectors
 
-/-- Three disjoint copies of `petersenGraph` on `Fin 3 × Fin 10` and `Fin 3 × Fin 15`. -/
-def threeDisjointPetersen : OrientedGraph (Fin 3 × Fin 10) (Fin 3 × Fin 15) where
-  src p := (p.1, petersenSrc p.2)
-  dst p := (p.1, petersenDst p.2)
+/-! ### Self-Contained Oriented Petersen Graph (`Fin 10`, `Fin 15`) -/
 
-private lemma zmod1_eq_zero (j : ZMod (0 + 1)) : j = 0 := by
-  fin_cases j; rfl
+/-- Source map of the `15` oriented edges of the Petersen graph on `Fin 10`:
+`0..4` outer `5`-cycle, `5..9` inner pentagram, `10..14` spokes `i → i + 5`. -/
+def petersenSrc : Fin 15 → Fin 10
+  | 0 => 0 | 1 => 1 | 2 => 2 | 3 => 3 | 4 => 4
+  | 5 => 5 | 6 => 7 | 7 => 9 | 8 => 6 | 9 => 8
+  | 10 => 0 | 11 => 1 | 12 => 2 | 13 => 3 | 14 => 4
 
-private lemma cubicPetersenRing_zero_src (e : Fin 15) :
-    (cubicPetersenRing 0).src (0, e) = (0, petersenGraph.src e) := rfl
+/-- Target map of the `15` oriented edges of the Petersen graph on `Fin 10`. -/
+def petersenDst : Fin 15 → Fin 10
+  | 0 => 1 | 1 => 2 | 2 => 3 | 3 => 4 | 4 => 0
+  | 5 => 7 | 6 => 9 | 7 => 6 | 8 => 8 | 9 => 5
+  | 10 => 5 | 11 => 6 | 12 => 7 | 13 => 8 | 14 => 9
 
-private lemma cubicPetersenRing_zero_dst (e : Fin 15) :
-    (cubicPetersenRing 0).dst (0, e) = (0, petersenGraph.dst e) := by
-  dsimp [cubicPetersenRing, petersenGraph]
-  by_cases he7 : e = 7
-  · subst he7; rfl
-  · simp [he7]
+/-- Oriented Petersen graph on `10` vertices and `15` edges. -/
+def petersenGraph : OrientedGraph (Fin 10) (Fin 15) where
+  src := petersenSrc
+  dst := petersenDst
 
-lemma isBridgeless_petersenGraph : IsBridgeless petersenGraph := by
-  intro S e₀ hcr
-  let S₀ : Finset (ZMod (0 + 1) × Fin 10) := S.image (fun v => (0, v))
-  have hmem : ∀ v : Fin 10, (0, v) ∈ S₀ ↔ v ∈ S := by
-    intro v; simp [S₀]
-  have hcr₀ : CrossesCut (cubicPetersenRing 0) S₀ (0, e₀) := by
-    dsimp [CrossesCut] at hcr ⊢
-    rw [cubicPetersenRing_zero_dst]
-    dsimp [cubicPetersenRing, petersenGraph] at hcr ⊢
-    rw [hmem, hmem]
-    exact hcr
-  rcases isBridgeless_cubicPetersenRing 0 S₀ (0, e₀) hcr₀ with ⟨⟨j', e'⟩, hne, hcr'⟩
-  have hj' : j' = 0 := zmod1_eq_zero j'
-  subst hj'
-  refine ⟨e', fun h => hne (congrArg (Prod.mk 0) h), ?_⟩
-  dsimp [CrossesCut] at hcr' ⊢
-  rw [cubicPetersenRing_zero_dst] at hcr'
-  dsimp [cubicPetersenRing, petersenGraph] at hcr' ⊢
-  rw [hmem, hmem] at hcr'
-  exact hcr'
+lemma isLoopless_petersenGraph : ∀ e : Fin 15, petersenGraph.src e ≠ petersenGraph.dst e := by
+  decide
+
+lemma isLooplessCubic_petersenGraph : IsLooplessCubic petersenGraph :=
+  ⟨isLoopless_petersenGraph, fun v => by
+    fin_cases v
+    · exact ⟨0, 4, 10, by decide, by decide, by decide, by decide⟩
+    · exact ⟨0, 1, 11, by decide, by decide, by decide, by decide⟩
+    · exact ⟨1, 2, 12, by decide, by decide, by decide, by decide⟩
+    · exact ⟨2, 3, 13, by decide, by decide, by decide, by decide⟩
+    · exact ⟨3, 4, 14, by decide, by decide, by decide, by decide⟩
+    · exact ⟨5, 9, 10, by decide, by decide, by decide, by decide⟩
+    · exact ⟨7, 8, 11, by decide, by decide, by decide, by decide⟩
+    · exact ⟨5, 6, 12, by decide, by decide, by decide, by decide⟩
+    · exact ⟨8, 9, 13, by decide, by decide, by decide, by decide⟩
+    · exact ⟨6, 7, 14, by decide, by decide, by decide, by decide⟩⟩
+
+/-- Explicit `1`-zero integer `4`-flow on `petersenGraph`, vanishing solely on spoke `10 : 0 → 5`. -/
+def petersenOneZeroFlow : Fin 15 → ℤ
+  | 0 => -2 | 1 => -1 | 2 => -3 | 3 => -1 | 4 => -2
+  | 5 => -1 | 6 =>  1 | 7 =>  2 | 8 =>  1 | 9 => -1
+  | 10 => 0 | 11 => -1 | 12 => 2 | 13 => -2 | 14 => 1
+
+lemma isIntFourFlow_petersenOneZeroFlow :
+    IsIntFourFlow petersenGraph petersenOneZeroFlow :=
+  ⟨fun v => by fin_cases v <;> decide, fun e => by revert e; decide⟩
+
+/-- Explicit nowhere-zero integer `5`-flow on `petersenGraph`. -/
+def petersenFiveFlow : Fin 15 → ℤ
+  | 0 => -3 | 1 => -2 | 2 => -4 | 3 => -1 | 4 => -2
+  | 5 => -1 | 6 =>  1 | 7 =>  2 | 8 =>  1 | 9 => -2
+  | 10 => 1 | 11 => -1 | 12 => 2 | 13 => -3 | 14 => 1
 
 lemma hasNowhereZeroIntFlow_five_petersenGraph :
-    HasNowhereZeroIntFlow petersenGraph 5 := by
-  rcases hasNowhereZeroIntFlow_five_cubicPetersenRing 0 with ⟨F, hcirc, hbnd⟩
-  refine ⟨fun e => F (0, e), ?_, fun e => hbnd (0, e)⟩
-  intro v
-  have hv := hcirc (0, v)
-  have hd :
-      Finset.univ.filter (fun p : ZMod (0 + 1) × Fin 15 => (cubicPetersenRing 0).dst p = (0, v)) =
-      (Finset.univ.filter (fun e : Fin 15 => petersenGraph.dst e = v)).image (fun e => ((0 : ZMod (0 + 1)), e)) := by
-    ext ⟨j, e⟩
-    rw [zmod1_eq_zero j]
-    simp [cubicPetersenRing_zero_dst]
-  have hs :
-      Finset.univ.filter (fun p : ZMod (0 + 1) × Fin 15 => (cubicPetersenRing 0).src p = (0, v)) =
-      (Finset.univ.filter (fun e : Fin 15 => petersenGraph.src e = v)).image (fun e => ((0 : ZMod (0 + 1)), e)) := by
-    ext ⟨j, e⟩
-    rw [zmod1_eq_zero j]
-    simp [cubicPetersenRing_zero_src]
-  have hinj : Function.Injective (fun e : Fin 15 => ((0 : ZMod (0 + 1)), e)) :=
-    fun _ _ h => (Prod.mk.inj h).2
-  rw [hd, hs, Finset.sum_image (fun _ _ _ _ h => hinj h),
-    Finset.sum_image (fun _ _ _ _ h => hinj h)] at hv
-  exact hv
+    HasNowhereZeroIntFlow petersenGraph 5 :=
+  ⟨petersenFiveFlow, fun v => by fin_cases v <;> decide, fun e => by revert e; decide⟩
+
+lemma isBridgeless_petersenGraph : IsBridgeless petersenGraph := by
+  rcases hasNowhereZeroIntFlow_five_petersenGraph with ⟨F, hcirc, hnz⟩
+  exact isBridgeless_of_hasNowhereZeroGroupFlow ⟨F, hcirc, fun e => (hnz e).1⟩
+
+private lemma klein_eq_of_in2_out1 :
+    ∀ a b c : ZMod 2 × ZMod 2, a + b = c → b = c + a := by
+  decide
+
+private lemma klein_eq_of_in1_out2 :
+    ∀ a b c : ZMod 2 × ZMod 2, a = b + c → b = a + c := by
+  decide
+
+private def kleinNZ (x : ZMod 2 × ZMod 2) : Bool := decide (x ≠ 0)
+
+private lemma no_petersen_klein_chords_bool :
+    ∀ (c4 c5 c6 c7 c8 c9 : ZMod 2 × ZMod 2),
+      (kleinNZ c4 && kleinNZ c5 && kleinNZ c6 && kleinNZ c7 && kleinNZ c8 && kleinNZ c9 &&
+       kleinNZ (c5 + c9) && kleinNZ (c8 + c7) && kleinNZ (c6 + c5) &&
+       kleinNZ (c9 + c8) && kleinNZ (c7 + c6) &&
+       kleinNZ (c4 + (c5 + c9)) &&
+       kleinNZ ((c4 + (c5 + c9)) + (c8 + c7)) &&
+       kleinNZ (((c4 + (c5 + c9)) + (c8 + c7)) + (c6 + c5))) = false ∨
+      (((c4 + (c5 + c9)) + (c8 + c7)) + (c6 + c5)) + (c9 + c8) = 0 := by
+  decide
+
+/-- `petersenGraph` admits no nowhere-zero integer `4`-flow. -/
+theorem not_hasNowhereZeroIntFlow_four_petersenGraph :
+    ¬ HasNowhereZeroIntFlow petersenGraph 4 := by
+  rw [hasNowhereZeroIntFlow_four_iff_kleinFour]
+  rintro ⟨φ, hφ, hnz⟩
+  have h10 : φ 10 = φ 5 + φ 9 := by
+    have hv := hφ 5
+    have hd : Finset.univ.filter (fun e : Fin 15 => petersenGraph.dst e = 5) = {9, 10} := by decide
+    have hs : Finset.univ.filter (fun e : Fin 15 => petersenGraph.src e = 5) = {5} := by decide
+    rw [hd, hs, Finset.sum_pair (by decide), Finset.sum_singleton] at hv
+    exact klein_eq_of_in2_out1 _ _ _ hv
+  have h11 : φ 11 = φ 8 + φ 7 := by
+    have hv := hφ 6
+    have hd : Finset.univ.filter (fun e : Fin 15 => petersenGraph.dst e = 6) = {7, 11} := by decide
+    have hs : Finset.univ.filter (fun e : Fin 15 => petersenGraph.src e = 6) = {8} := by decide
+    rw [hd, hs, Finset.sum_pair (by decide), Finset.sum_singleton] at hv
+    exact klein_eq_of_in2_out1 _ _ _ hv
+  have h12 : φ 12 = φ 6 + φ 5 := by
+    have hv := hφ 7
+    have hd : Finset.univ.filter (fun e : Fin 15 => petersenGraph.dst e = 7) = {5, 12} := by decide
+    have hs : Finset.univ.filter (fun e : Fin 15 => petersenGraph.src e = 7) = {6} := by decide
+    rw [hd, hs, Finset.sum_pair (by decide), Finset.sum_singleton] at hv
+    exact klein_eq_of_in2_out1 _ _ _ hv
+  have h13 : φ 13 = φ 9 + φ 8 := by
+    have hv := hφ 8
+    have hd : Finset.univ.filter (fun e : Fin 15 => petersenGraph.dst e = 8) = {8, 13} := by decide
+    have hs : Finset.univ.filter (fun e : Fin 15 => petersenGraph.src e = 8) = {9} := by decide
+    rw [hd, hs, Finset.sum_pair (by decide), Finset.sum_singleton] at hv
+    exact klein_eq_of_in2_out1 _ _ _ hv
+  have h14 : φ 14 = φ 7 + φ 6 := by
+    have hv := hφ 9
+    have hd : Finset.univ.filter (fun e : Fin 15 => petersenGraph.dst e = 9) = {6, 14} := by decide
+    have hs : Finset.univ.filter (fun e : Fin 15 => petersenGraph.src e = 9) = {7} := by decide
+    rw [hd, hs, Finset.sum_pair (by decide), Finset.sum_singleton] at hv
+    exact klein_eq_of_in2_out1 _ _ _ hv
+  have h0 : φ 0 = φ 4 + φ 10 := by
+    have hv := hφ 0
+    have hd : Finset.univ.filter (fun e : Fin 15 => petersenGraph.dst e = 0) = {4} := by decide
+    have hs : Finset.univ.filter (fun e : Fin 15 => petersenGraph.src e = 0) = {0, 10} := by decide
+    rw [hd, hs, Finset.sum_singleton, Finset.sum_pair (by decide)] at hv
+    exact klein_eq_of_in1_out2 _ _ _ hv
+  have h1 : φ 1 = φ 0 + φ 11 := by
+    have hv := hφ 1
+    have hd : Finset.univ.filter (fun e : Fin 15 => petersenGraph.dst e = 1) = {0} := by decide
+    have hs : Finset.univ.filter (fun e : Fin 15 => petersenGraph.src e = 1) = {1, 11} := by decide
+    rw [hd, hs, Finset.sum_singleton, Finset.sum_pair (by decide)] at hv
+    exact klein_eq_of_in1_out2 _ _ _ hv
+  have h2 : φ 2 = φ 1 + φ 12 := by
+    have hv := hφ 2
+    have hd : Finset.univ.filter (fun e : Fin 15 => petersenGraph.dst e = 2) = {1} := by decide
+    have hs : Finset.univ.filter (fun e : Fin 15 => petersenGraph.src e = 2) = {2, 12} := by decide
+    rw [hd, hs, Finset.sum_singleton, Finset.sum_pair (by decide)] at hv
+    exact klein_eq_of_in1_out2 _ _ _ hv
+  have h3 : φ 3 = φ 2 + φ 13 := by
+    have hv := hφ 3
+    have hd : Finset.univ.filter (fun e : Fin 15 => petersenGraph.dst e = 3) = {2} := by decide
+    have hs : Finset.univ.filter (fun e : Fin 15 => petersenGraph.src e = 3) = {3, 13} := by decide
+    rw [hd, hs, Finset.sum_singleton, Finset.sum_pair (by decide)] at hv
+    exact klein_eq_of_in1_out2 _ _ _ hv
+  have h3_zero : φ 3 = 0 := by
+    have hchk := no_petersen_klein_chords_bool (φ 4) (φ 5) (φ 6) (φ 7) (φ 8) (φ 9)
+    rcases hchk with hfalse | hzero
+    · exfalso
+      have htrue :
+          (kleinNZ (φ 4) && kleinNZ (φ 5) && kleinNZ (φ 6) &&
+           kleinNZ (φ 7) && kleinNZ (φ 8) && kleinNZ (φ 9) &&
+           kleinNZ (φ 5 + φ 9) && kleinNZ (φ 8 + φ 7) && kleinNZ (φ 6 + φ 5) &&
+           kleinNZ (φ 9 + φ 8) && kleinNZ (φ 7 + φ 6) &&
+           kleinNZ (φ 4 + (φ 5 + φ 9)) &&
+           kleinNZ ((φ 4 + (φ 5 + φ 9)) + (φ 8 + φ 7)) &&
+           kleinNZ (((φ 4 + (φ 5 + φ 9)) + (φ 8 + φ 7)) + (φ 6 + φ 5))) = true := by
+        have ht : ∀ x : ZMod 2 × ZMod 2, x ≠ 0 → kleinNZ x = true :=
+          fun x hx => decide_eq_true hx
+        rw [← h10, ← h11, ← h12, ← h13, ← h14, ← h0, ← h1, ← h2]
+        simp [ht (φ 4) (hnz 4), ht (φ 5) (hnz 5), ht (φ 6) (hnz 6),
+          ht (φ 7) (hnz 7), ht (φ 8) (hnz 8), ht (φ 9) (hnz 9),
+          ht (φ 10) (hnz 10), ht (φ 11) (hnz 11), ht (φ 12) (hnz 12),
+          ht (φ 13) (hnz 13), ht (φ 14) (hnz 14),
+          ht (φ 0) (hnz 0), ht (φ 1) (hnz 1), ht (φ 2) (hnz 2)]
+      rw [htrue] at hfalse
+      exact Bool.noConfusion hfalse
+    · rw [h3, h2, h1, h0, h10, h11, h12, h13]
+      exact hzero
+  exact hnz 3 h3_zero
+
+lemma one_le_card_zeroEdges_petersenGraph
+    {g : Fin 15 → ℤ} (hg : IsIntFourFlow petersenGraph g) :
+    1 ≤ (zeroEdges g).card := by
+  by_contra hlt
+  have h0 : (zeroEdges g).card = 0 := by omega
+  apply not_hasNowhereZeroIntFlow_four_petersenGraph
+  refine ⟨g, hg.1, fun e => ⟨?_, hg.2 e⟩⟩
+  intro hz
+  have hm : e ∈ zeroEdges g := Finset.mem_filter.mpr ⟨Finset.mem_univ e, hz⟩
+  have hpos : 1 ≤ (zeroEdges g).card := Finset.card_pos.mpr ⟨e, hm⟩
+  omega
 
 /-- Every even factor of `petersenGraph` has at least `2` odd connected components. -/
 theorem two_le_oddComponentCount_petersenGraph_of_isEvenFactor
     {F₀ : Finset (Fin 15)} (hEven : IsEvenFactor petersenGraph F₀) :
     2 ≤ oddComponentCount petersenGraph F₀ := by
-  have hev := even_oddComponentCount_of_isLooplessCubic isLooplessCubic_petersenGraph F₀
-  have hpos : 1 ≤ oddComponentCount petersenGraph F₀ := by
-    by_cases hex0 : ∃ v : Fin 10, (incidentEdges petersenGraph v ∩ F₀).card = 0
-    · rcases hex0 with ⟨v, hv0⟩
-      have hsing : compOf petersenGraph F₀ v = {v} := by
-        have hemp := Finset.card_eq_zero.mp hv0
-        ext w
-        rw [mem_compOf_iff, Finset.mem_singleton]
-        refine ⟨fun h => ?_, fun h => h ▸ .refl⟩
-        cases h using Relation.ReflTransGen.head_induction_on with
-        | refl => rfl
-        | @head _ z hadj _ =>
-          rcases hadj with ⟨e, heF, ⟨hs, _⟩ | ⟨_, hd⟩⟩
-          · exact False.elim (Finset.notMem_empty e (hemp ▸ Finset.mem_inter.mpr
-              ⟨Finset.mem_filter.mpr ⟨Finset.mem_univ e, Or.inr hs⟩, heF⟩))
-          · exact False.elim (Finset.notMem_empty e (hemp ▸ Finset.mem_inter.mpr
-              ⟨Finset.mem_filter.mpr ⟨Finset.mem_univ e, Or.inl hd⟩, heF⟩))
-      have hodd_v : Odd (compOf petersenGraph F₀ v).card := by rw [hsing]; exact ⟨0, rfl⟩
-      have hmem : compOf petersenGraph F₀ v ∈
-          (factorComponents petersenGraph F₀).filter (fun C => Odd C.card) :=
-        Finset.mem_filter.mpr ⟨Finset.mem_image_of_mem _ (Finset.mem_univ v), hodd_v⟩
-      exact Finset.card_pos.mpr ⟨_, hmem⟩
-    · have h2 : IsTwoFactor petersenGraph F₀ := by
-        intro v
-        rcases hEven v with h0 | h2v
-        · exact False.elim (hex0 ⟨v, h0⟩)
-        · exact h2v
-      let Fr : Finset (ZMod (0 + 1) × Fin 15) := F₀.image (fun e => (0, e))
-      have hinc_eq : ∀ v : Fin 10,
-          incidentEdges (cubicPetersenRing 0) (0, v) =
-          (incidentEdges petersenGraph v).image (fun e => ((0 : ZMod (0 + 1)), e)) := by
-        intro v
-        ext ⟨j, e⟩
-        rw [zmod1_eq_zero j]
-        simp [incidentEdges, cubicPetersenRing_zero_dst, cubicPetersenRing_zero_src]
-      have hinj_e : Function.Injective (fun e : Fin 15 => ((0 : ZMod (0 + 1)), e)) :=
-        fun _ _ h => (Prod.mk.inj h).2
-      have hFr_two : IsTwoFactor (cubicPetersenRing 0) Fr := by
-        rintro ⟨j, v⟩
-        rw [zmod1_eq_zero j]
-        have hinter : incidentEdges (cubicPetersenRing 0) (0, v) ∩ Fr =
-            (incidentEdges petersenGraph v ∩ F₀).image (fun e => ((0 : ZMod (0 + 1)), e)) := by
-          rw [hinc_eq v]
-          ext ⟨j', e⟩
-          rw [zmod1_eq_zero j']
-          simp [Fr]
-        rw [hinter, Finset.card_image_of_injective _ hinj_e, h2 v]
-      have hcomp_eq : ∀ v : Fin 10,
-          compOf (cubicPetersenRing 0) Fr (0, v) =
-          (compOf petersenGraph F₀ v).image (fun w => ((0 : ZMod (0 + 1)), w)) := by
-        intro v
-        ext ⟨j, w⟩
-        rw [zmod1_eq_zero j]
-        simp only [mem_compOf_iff, Finset.mem_image, Prod.mk.injEq, true_and, exists_eq_right]
-        constructor
-        · intro h
-          have hind : ∀ {x y : ZMod (0 + 1) × Fin 10},
-              Relation.ReflTransGen (AdjIn (cubicPetersenRing 0) Fr) x y →
-              Relation.ReflTransGen (AdjIn petersenGraph F₀) x.2 y.2 := by
-            intro x y hxy
-            induction hxy with
-            | refl => exact .refl
-            | @tail a b _ hab ih =>
-              rcases hab with ⟨⟨j', e⟩, heFr, hdir⟩
-              rw [zmod1_eq_zero j'] at hdir
-              have heF₀ : e ∈ F₀ := by
-                rcases Finset.mem_image.mp heFr with ⟨e', he', heq⟩
-                exact (Prod.mk.inj heq).2 ▸ he'
-              have hdst_eq : ((cubicPetersenRing 0).dst (0, e)).2 = petersenGraph.dst e := by
-                rw [cubicPetersenRing_zero_dst]
-              rcases hdir with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
-              · exact ih.tail ⟨e, heF₀, Or.inl ⟨rfl, hdst_eq.symm⟩⟩
-              · exact ih.tail ⟨e, heF₀, Or.inr ⟨rfl, hdst_eq.symm⟩⟩
-          exact hind h
-        · intro h
-          induction h with
-          | refl => exact .refl
-          | @tail a b _ hab ih =>
-            rcases hab with ⟨e, heF₀, ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩⟩
-            · exact ih.tail ⟨(0, e), Finset.mem_image_of_mem _ heF₀,
-                Or.inl ⟨rfl, cubicPetersenRing_zero_dst e⟩⟩
-            · exact ih.tail ⟨(0, e), Finset.mem_image_of_mem _ heF₀,
-                Or.inr ⟨rfl, cubicPetersenRing_zero_dst e⟩⟩
-      by_contra hlt1
-      have hzero : oddComponentCount petersenGraph F₀ = 0 := by omega
-      have hFr_zero : oddComponentCount (cubicPetersenRing 0) Fr = 0 := by
-        change ((factorComponents (cubicPetersenRing 0) Fr).filter (fun C => Odd C.card)).card = 0
-        rw [Finset.card_eq_zero, Finset.eq_empty_iff_forall_notMem]
-        intro C hC
-        rcases Finset.mem_filter.mp hC with ⟨hC_fc, hC_odd⟩
-        rcases Finset.mem_image.mp hC_fc with ⟨⟨j, v⟩, _, rfl⟩
-        rw [zmod1_eq_zero j] at hC_odd
-        have hinj_v : Function.Injective (fun w : Fin 10 => ((0 : ZMod (0 + 1)), w)) :=
-          fun _ _ h => (Prod.mk.inj h).2
-        rw [hcomp_eq v, Finset.card_image_of_injective _ hinj_v] at hC_odd
-        have hmem₀ : compOf petersenGraph F₀ v ∈
-            (factorComponents petersenGraph F₀).filter (fun C => Odd C.card) :=
-          Finset.mem_filter.mpr ⟨Finset.mem_image_of_mem _ (Finset.mem_univ v), hC_odd⟩
-        have hpos₀ : 0 < oddComponentCount petersenGraph F₀ := Finset.card_pos.mpr ⟨_, hmem₀⟩
-        omega
-      have hodd_le0 : oddness (cubicPetersenRing 0) ≤ 0 :=
-        oddness_le_of_hasOddnessLe ⟨Fr, hFr_two, hFr_zero.le⟩
-      have hodd_ge1 : 1 ≤ oddness (cubicPetersenRing 0) := oddness_cubicPetersenRing_ge 0
-      omega
-  rcases hev with ⟨k, hk⟩
-  omega
+  rcases even_oddComponentCount_of_isLooplessCubic isLooplessCubic_petersenGraph F₀ with ⟨k, hk⟩
+  by_contra hlt
+  have h0 : oddComponentCount petersenGraph F₀ ≤ 0 := by omega
+  exact not_hasNowhereZeroIntFlow_four_petersenGraph
+    (hasNowhereZeroIntFlow_four_of_hasWeakOddnessLe_zero
+      isLooplessCubic_petersenGraph ⟨F₀, hEven, h0⟩)
+
+/-- Three disjoint copies of `petersenGraph` on `Fin 3 × Fin 10` and `Fin 3 × Fin 15`. -/
+def threeDisjointPetersen : OrientedGraph (Fin 3 × Fin 10) (Fin 3 × Fin 15) where
+  src p := (p.1, petersenSrc p.2)
+  dst p := (p.1, petersenDst p.2)
 
 private lemma incidentEdges_threeDisjointPetersen (i : Fin 3) (v : Fin 10) :
     incidentEdges threeDisjointPetersen (i, v) =

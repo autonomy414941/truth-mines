@@ -1,6 +1,6 @@
 import TruthMines.TutteFiveFlowConjecture.ZModFlowEquiv
-import TruthMines.TutteFiveFlowConjecture.FiveFlowAugmentation
-import TruthMines.TutteFiveFlowConjecture.OddnessTwoFiveFlow
+import TruthMines.TutteFiveFlowConjecture.LowResistanceFiveFlow
+import TruthMines.TutteFiveFlowConjecture.OddnessTwoToggle
 
 /-!
 # Even Parity of Cubic `2`-Factor Oddness and `5`-Flow Counterexample Lower Bounds

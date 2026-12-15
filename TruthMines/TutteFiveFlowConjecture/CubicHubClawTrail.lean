@@ -1,5 +1,4 @@
 import TruthMines.TutteFiveFlowConjecture.CubicHubClawSetup
-import TruthMines.TutteFiveFlowConjecture.OddnessTwoFiveFlow
 
 /-!
 # Unified Hub-Claw Kempe-Trail `ω(G) ≤ 2` Switching Theorem

@@ -4,7 +4,7 @@ import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Linarith
 import TruthMines.TutteFiveFlowConjecture.Defs
 import TruthMines.TutteFiveFlowConjecture.KleinFourFlow
-import TruthMines.TutteFiveFlowConjecture.BalancedValuation
+import TruthMines.TutteFiveFlowConjecture.HoffmanCirculation
 import TruthMines.TutteFiveFlowConjecture.CycleCoverAugmentation
 
 /-!

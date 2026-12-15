@@ -1,5 +1,5 @@
 import TruthMines.TutteFiveFlowConjecture.FlowResistanceThreeWeakOddness
-import TruthMines.TutteFiveFlowConjecture.OddnessTwoFiveFlow
+import TruthMines.TutteFiveFlowConjecture.OddnessTwoToggle
 
 /-!
 # Kempe-Partition `5`-Flow Collapse and One-Step Partner-Multiplicity Increase on `3 K_2` Minimal `4`-Flows

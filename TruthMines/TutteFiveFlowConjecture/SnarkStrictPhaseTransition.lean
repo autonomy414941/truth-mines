@@ -1,5 +1,5 @@
-import TruthMines.TutteFiveFlowConjecture.FlowResistanceSnarkFamily
-import TruthMines.TutteFiveFlowConjecture.FiveFlowAugmentation
+import TruthMines.TutteFiveFlowConjecture.SnarkOddness
+import TruthMines.TutteFiveFlowConjecture.CycleCoverAugmentation
 import TruthMines.TutteFiveFlowConjecture.SnarkCyclicFourConn
 import TruthMines.TutteFiveFlowConjecture.SnarkGirthFive
 

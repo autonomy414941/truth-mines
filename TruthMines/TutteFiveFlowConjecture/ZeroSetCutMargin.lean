@@ -1,6 +1,5 @@
 import TruthMines.TutteFiveFlowConjecture.CycleCoverAugmentation
-import TruthMines.TutteFiveFlowConjecture.BalancedValuation
-import TruthMines.TutteFiveFlowConjecture.FlowResistanceBounds
+import TruthMines.TutteFiveFlowConjecture.HoffmanCirculation
 
 /-!
 # Directional Zero-Set Cut-Margin `5`-Flow Theorem and `r_f(G) ≤ 1` Nowhere-Zero `5`-Flows
