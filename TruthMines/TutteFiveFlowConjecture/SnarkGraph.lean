@@ -19,15 +19,18 @@ graphs*, Discrete Math. **342** (2019), 387–391, Theorem 3 / Figure 5 (recalle
 `arXiv:2407.09101v1` §3, Figures 1–2) to prove `r(G_b) = 3`, `ω'(G_b) = 4`, and `ω(G_b) → ∞` for
 **ordinary edge/vertex resistance** `r(G)`.
 
-Establishing **flow resistance** `r_f(flowSnark b) = 3` (resolving Problem 5.9 of
-M. A. Fiol, G. Mazzuoccolo, and E. Steffen, *SIAM J. Discrete Math.* **32** (2018), 1180–1204)
+Establishing **flow resistance** `r_f(flowSnark b) = 3` (and pinpointing `r_f = 2 → 3` as the
+exact oddness collapse threshold, without assuming universal comparability between `r_f` and `ω`
+as in Problem 5.9 of M. A. Fiol, G. Mazzuoccolo, and E. Steffen, *SIAM J. Discrete Math.* **32**
+(2018), 1180–1204)
 requires separate Klein-four circulation analysis: Fiol–Mazzuoccolo–Steffen Conjecture 5.5
 (`r_f(G) ≤ r(G)`) is false in general (Allie–Máčajová–Škoviera 2022, 2024;
-Mattiolo–Negrini–Pagani `arXiv:2604.22501`). On `flowSnark b`, because the three conflict spokes
+Mattiolo–Negrini–Pagani `arXiv:2604.22501`, who construct snarks with `ω = 2` and `r_f → ∞`, showing
+that `r_f` and `ω` are globally incomparable). On `flowSnark b`, because the three conflict spokes
 meet at the single vertex `hub` where `0 + 0 + 0 = 0` satisfies Kirchhoff conservation in
 `ZMod 2 × ZMod 2`, `SnarkFlows.lean` constructs an explicit `3`-zero `4`-flow (`r_f ≤ 3`), while our
-collapse theorem `oddness_le_four_of_flowResistance_le_two` (`r_f ≤ 2 ⟹ ω ≤ 4`) forces
-`r_f(flowSnark b) = 3` for all `b ≥ 5`.
+collapse theorem `oddness_le_four_of_flowResistance_le_two` (`r_f ≤ 2 ⟹ ω ≤ 4`) directly forces
+`r_f(flowSnark b) = 3` for all `b ≥ 5` in `SnarkOddness.lean`.
 -/
 
 set_option autoImplicit false

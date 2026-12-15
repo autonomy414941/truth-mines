@@ -1,11 +1,13 @@
 import TruthMines.TutteFiveFlowConjecture.SnarkTwoFactorParity
+import TruthMines.TutteFiveFlowConjecture.FlowResistanceTwoBound
 
 /-!
-# Local `5`-Cycle Trap on `X` and Unbounded Oddness `b ≤ oddness (flowSnark b)`
+# Local `5`-Cycle Trap on `X`, Unbounded Oddness `b ≤ oddness (flowSnark b)`, and Exact `r_f = 3`
 
 Proves that every `2`-factor crossing a chain of `flowSnark b` with unit wire parity traps an
-isolated `5`-cycle inside every `X`-block of that chain, giving `flowSnark_oddness_ge` and
-`exists_bridgeless_cubic_flowResistance_three_oddness_ge`.
+isolated `5`-cycle inside every `X`-block of that chain (`flowSnark_oddness_ge`), and combines it
+with `flowSnark_flowResistance_le_three` and `oddness_le_four_of_flowResistance_le_two` to deduce
+`flowSnark_flowResistance_eq_three` (`b ≥ 5`) and `exists_bridgeless_cubic_flowResistance_three_oddness_ge`.
 -/
 
 set_option autoImplicit false
@@ -409,12 +411,26 @@ theorem flowSnark_oddness_ge (b : ℕ) : b ≤ oddness (flowSnark b) := by
   have hle := card_le_oddComponentCount_of_inj (flowSnark b) F seed hodd hinj
   simpa [Fintype.card_fin] using hle
 
-/-- **Flow-Resistance Phase Transition Theorem (`r_f = 3` Allows Arbitrarily Large Oddness)**:
+/-- **Exact Flow Resistance `r_f(flowSnark b) = 3` for `b ≥ 5`**:
+for every `b ≥ 5`, combining `flowSnark_flowResistance_le_three`, `flowSnark_oddness_ge`, and
+our low-flow-resistance collapse theorem `oddness_le_four_of_flowResistance_le_two`
+(`r_f(G) ≤ 2 ⟹ ω(G) ≤ 4`) yields `flowResistance (flowSnark b) = 3`. -/
+theorem flowSnark_flowResistance_eq_three {b : ℕ} (hb : 5 ≤ b) :
+    flowResistance (flowSnark b) = 3 := by
+  apply le_antisymm (flowSnark_flowResistance_le_three b)
+  by_contra hlt3
+  have hle4 : oddness (flowSnark b) ≤ 4 :=
+    oddness_le_four_of_flowResistance_le_two (flowSnark_isLooplessCubic b) (by omega)
+  have hgeb : b ≤ oddness (flowSnark b) := flowSnark_oddness_ge b
+  omega
+
+/-- **Flow-Resistance vs. Oddness Collapse Threshold (`r_f = 3` Allows Arbitrarily Large Oddness)**:
 for every target bound `B : ℕ`, there exists an explicit finite loopless, bridgeless cubic graph
 `G` admitting a nowhere-zero integer `5`-flow such that `flowResistance G = 3`,
 `weakOddness G ≤ 4`, and `B ≤ oddness G`. Combined with `oddness_le_four_of_flowResistance_le_two`
-(`r_f(G) ≤ 2 → ω(G) ≤ 4`), `r_f = 2 → 3` is the sharp phase-transition threshold for
-Fiol–Mazzuoccolo–Steffen (2018) Problem 5.9. -/
+(`r_f(G) ≤ 2 → ω(G) ≤ 4`), `r_f = 2 → 3` is the exact oddness collapse threshold (noting that
+`r_f` and `ω` are incomparable in general across all snarks, since Mattiolo–Negrini–Pagani 2026
+construct snarks with `ω = 2` and `r_f → ∞`). -/
 theorem exists_bridgeless_cubic_flowResistance_three_oddness_ge (B : ℕ) :
     ∃ (V E : Type) (_ : Fintype V) (_ : Fintype E) (_ : DecidableEq V) (_ : DecidableEq E)
       (G : OrientedGraph V E),

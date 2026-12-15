@@ -28,15 +28,21 @@ import TruthMines.TutteFiveFlowConjecture.FiveEdgeCutGluing
 import TruthMines.TutteFiveFlowConjecture.TripodChordGraph
 import TruthMines.TutteFiveFlowConjecture.CyclicFiveCutReduction
 import TruthMines.TutteFiveFlowConjecture.CyclicallySixConnectedSnark
+import TruthMines.TutteFiveFlowConjecture.OddFourCanonicalSubgraph
+import TruthMines.TutteFiveFlowConjecture.OddFourFlowPartitions
+import TruthMines.TutteFiveFlowConjecture.OddnessFourFiveFlow
 
 /-!
-# Tutte's `(ZMod k)`-Flow Equivalence, Petersen's `2`-Factor Theorem, `3`- & `4`-Cut Partition Orbits, and Cyclically `5`-Connected Girth-`≥ 6` Snark Reductions
+# Tutte's `(ZMod k)`-Flow Equivalence, Petersen's `2`-Factor Theorem, `3`/`4`/`5`-Cut Partition Orbits, Mazzuoccolo–Steffen `ω ≤ 4` / `r_f ≤ 2` `5`-Flows, and Cyclically `6`-Connected Snark Reductions
 
 Umbrella module re-exporting `ZModFlowEquiv`, `CubicCutParity`, `PetersenTwoFactor`,
 `CubicOddnessParity`, `GraphContraction`, `CycleContraction`, `TriangleContraction`,
 `InclusionExclusionCount`, `ThreeEdgeCutOrbit`, `ThreeEdgeCutReduction`, `FourEdgeCutOrbit`,
 `FourEdgeCutGluing`, `DoubleTripodGraph`, `CyclicFourCutReduction`, `ZeroAndDipoleReduction`,
 `TwoEdgeCutCubicSmoothing`, `FourCycleStructure`, `FourCycleSmoothGraph`, `FourCycleCubicSmoothing`,
-`FiveCycleStructure`, `FiveCycleSmoothGraph`, `FiveCycleCubicSmoothing`, and
-`StrictSnarkCounterexample`.
+`FiveCycleStructure`, `FiveCycleSmoothGraph`, `FiveCycleCubicSmoothing`,
+`StrictSnarkCounterexample`, `FiveEdgeCutOrbit`, `FiveEdgeCutRays`, `FiveEdgeCutFarkas`,
+`FiveEdgeCutGluing`, `TripodChordGraph`, `CyclicFiveCutReduction`,
+`CyclicallySixConnectedSnark`, `OddFourCanonicalSubgraph`, `OddFourFlowPartitions`, and
+`OddnessFourFiveFlow`.
 -/

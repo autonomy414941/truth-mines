@@ -228,8 +228,7 @@ theorem exists_isTwoFactor_of_isBridgeless_of_isLooplessCubic
   exact ⟨Finset.univ \ M, isTwoFactor_compl_of_isOneFactor hcubic hM⟩
 
 /-- On every finite bridgeless loopless cubic multigraph `G`, weak oddness is bounded above by
-oddness (`weakOddness G ≤ oddness G`) unconditionally, validating the domination hypothesis
-`τ₁(G) ≤ τ₂(G)` of Fiol–Mazzuoccolo–Steffen Problem 5.9 on all bridgeless cubic graphs. -/
+oddness (`weakOddness G ≤ oddness G`) unconditionally. -/
 theorem weakOddness_le_oddness_of_isBridgeless_of_isLooplessCubic
     {V E : Type} [Fintype V] [Fintype E] [DecidableEq V] [DecidableEq E]
     {G : OrientedGraph V E} (hbr : IsBridgeless G) (hcubic : IsLooplessCubic G) :
