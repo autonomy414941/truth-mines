@@ -271,3 +271,21 @@ Dirichlet estimate `L(x, y) ≤ 1 / 2`.
   (`littlewoodPair_of_bad_convergent_rat_hyperplane`), and enforces exponential multi-step
   Ostrowski gap repulsion `‖(Q_{m+k}(α) - Q_m(α)) β‖ ≥ η₀ / (1 + (M_α + 1)^k)`
   (`bad_convergent_gap_difference_repulsion`).
+* `WeylChamberMahlerAndZeckendorfBadEntropy.lean` — complete 2D positive Weyl-chamber Mahler
+  systole equivalence on all of `ℝ²` and universal non-periodic Zeckendorf–Ostrowski Fibonaccian
+  box-entropy on `Bad(ℝ)²`: proves exact 3-coordinate Cartan equipartition and cube-norm identity
+  `‖sl3DiagAct t₁ t₂ (u_{x,y}(q, round(q x), round(q y)))‖_∞³ = q ‖q x‖ ‖q y‖` without `Real.rpow`
+  (`weyl_chamber_exact_balancing_point`), establishes the bidirectional 2D Weyl-chamber Mahler
+  systole equivalence `¬ LittlewoodPair x y ↔ ∃ σ > 0, ∀ t₁ ≥ 0, ∀ t₂ ≥ 0, ∀ (q, p₁, p₂) ≠ 0,
+  σ ≤ ‖sl3DiagAct t₁ t₂ (u_{x,y}(q, p₁, p₂))‖_∞³` across all `(x, y) ∈ ℝ²`
+  (`not_littlewoodPair_iff_weyl_chamber_mahler_systole`,
+  `littlewoodStatement_iff_no_weyl_chamber_mahler_systole`), proves uniform finite-denominator
+  escape `Q_max < q.natAbs` in the interior Weyl cone
+  (`weyl_chamber_interior_finite_denominator_escape`) and logarithmic Cartan wall localization of
+  Gauss convergents (`weyl_chamber_gauss_convergent_wall_localization`), and constructs the exact
+  `Nat.fib (L + 2)`-element non-adjacent MSB Zeckendorf–Ostrowski word family (`zeckendorfWords`,
+  `zeckendorfMSBConvSum`) proving that every putative counterexample `(α, β)` with `α ∈ Bad(ℝ)`
+  (`gaussPQ(fract α)_n ≤ M_α`) occupies at least `Nat.fib (L + 2)` distinct intervals of width
+  `η₀ / (L (M_α + 1)^{L+1})` in `[0, 1)` at every scale `m ≥ N₀` and length `L ≥ 1`
+  (`zeckendorf_bad_phase_separation`, `zeckendorf_bad_fibonacci_box_occupation`,
+  `gaussPQ_fract_sqrt_sq_add_one`, `sqrt2_sqrt3_zeckendorf_fibonacci_box_occupation`).
