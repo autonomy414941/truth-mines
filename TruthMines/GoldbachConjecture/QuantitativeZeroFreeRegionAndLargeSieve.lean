@@ -1958,16 +1958,19 @@ theorem tendsto_expSum_prime_one_div_self {p : ℕ} (hp : Nat.Prime p) (hp3 : 3 
   filter_upwards [eventually_ge_atTop 2] with X hX2
   rw [hdecomp X hX2, add_div]
 
-/-- **Unconditional Fixed-Cutoff Minor-Arc $\Omega_{Q_*}(X^3)$ Fourth-Moment Obstruction**:
+/-- **Unconditional Fixed-Cutoff Unnormalized Minor-Arc $\Omega_p(X^4)$ Fourth-Moment Obstruction**:
 for **every** fixed major-arc denominator cutoff `Q_* : ℕ`, **every** odd prime `p > Q_*`
 (`Nat.Prime p`, `3 ≤ p`), and **every** half-width `H : ℕ`, there exists `X₀ : ℕ` such that for
 all `X ≥ X₀` and **every** even grid `2 * K` divisible by `p` (`p ∣ 2 * K`) with
 `p * (Q_* * (H + Q_*) + 1) ≤ 2 * K` (in particular, `2 * K = 2 * p * X` for all `X ≥ X₀`, and
-the factorial grid `2 * K = 2 * (Q_*!) * X` whenever `p ∣ X`), the single frequency
+the factorial grid `2 * K = 2 * (Q_*!) * X` along the subsequence `p ∣ X`), the single frequency
 `r = (2 * K) / p` lies in the folded half-spectrum minor arcs
-`range K \ fareyMajorArcs (2 * K) Q_* H` and forces
+`range K \ fareyMajorArcs (2 * K) Q_* H` and forces the unnormalized fourth-moment lower bound
 `((1 / ((p - 1 : ℕ) : ℝ)) ^ 4 / 2) * (X : ℝ) ^ 4 ≤
-  ∑ r ∈ range K \ fareyMajorArcs (2 * K) Q_* H, ‖expSum (2 * K) X oddVonMangoldt r‖ ^ 4`. -/
+  ∑ r ∈ range K \ fareyMajorArcs (2 * K) Q_* H, ‖expSum (2 * K) X oddVonMangoldt r‖ ^ 4`
+(hence `Ω_p(X^4 / K)` after `1 / K` normalization, i.e., `Ω_{p, Q_*}(X^3)` on the factorial grid
+`K = (Q_*!) * X` along `p ∣ X`, obstructing the fourth-moment dispersion sufficient condition for
+`o(X)` at fixed `Q_*` on that subsequence). -/
 theorem fixedCutoff_minorArc_fourthMoment_obstruction (Q_star H : ℕ) {p : ℕ}
     (hp : Nat.Prime p) (hp3 : 3 ≤ p) (hQp : Q_star < p) :
     ∃ X₀ : ℕ, ∀ X ≥ X₀, ∀ K : ℕ,
