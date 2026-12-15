@@ -84,16 +84,7 @@ private lemma Isolated.low_corank (hT : Isolated A q T)
   have hne : A.eval q v ≠ A.eval p v := fun he => hT p ⟨hp.symm, v, by omega, he⟩
   have hl := reachable_lower (t := t) hsync hq hpv hne (hT.image (by omega) hpv)
   have hu := hl.trans (sparse_reachable_count (by omega) ⟨_,hq⟩ hb herr hsep hP hloss hd)
-  let s := n - (R.card - (h+2*e) - e) + 2
-  have hs : s ≤ c + (h + 3*e + 2) := by unfold s; omega
-  have hs' : s + c ≤ 3*n := by unfold s; change 2 ≤ n at hn; omega
-  have hsqr : s^2 ≤ c^2 + (h + 3*e + 2)*(3*n) := by
-    have hmul := Nat.mul_le_mul_right (s+c) hs
-    have hmul' := Nat.mul_le_mul_left (h+3*e+2) hs'
-    linarith only [hmul, hmul']
-  change 2*t ≤ s^2 + b^b*e*n at hu
-  change 2*t ≤ c^2 + (3*h + 9*e + 6 + b^b*e)*n
-  linarith only [hu, hsqr]
+  exact square_estimate hn hc hu
 
 /-- Two bounds at a common corank, uniform over both the automaton and the
 alphabet. The integer `k` sets the desired precision of the quadratic term. -/

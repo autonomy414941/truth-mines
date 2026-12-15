@@ -62,7 +62,7 @@ private lemma merged_all (hsync : A.IsSynchronizing) {t : ℕ}
   omega
 
 /-- Merging two destinations combines the whole of both fibers. -/
-private lemma combine {w v : List α} {x y : Q} (hne : x ≠ y)
+lemma combine {w v : List α} {x y : Q} (hne : x ≠ y)
     (he : A.eval x v = A.eval y v) :
     #{q | A.eval q w = x} + #{q | A.eval q w = y} ≤
       #{q | A.eval q (w ++ v) = A.eval x v} := by
