@@ -146,20 +146,11 @@ theorem Slow.commuting (H : Slow A k S) (u v : List α) (W : List (List α)) {b 
     (hc : ∀ z ∈ W, ∀ t ∈ W, ∀ x, A.eval (A.eval x z) t = A.eval (A.eval x t) z) :
     Fintype.card Q * (#S - #(A.image S (u ++ W.flatten ++ v))) ≤
       k * (u.length + v.length + b * Fintype.card Q) := by
-  let E : Automaton Q {z // z ∈ W} := ⟨fun x z => A.eval x z.val⟩
+  let E := blocks A W
   have hc' : Commutes E := fun x z t => hc z.val z.property t.val t.property x
   have he (x : Q) (w : List {z // z ∈ W}) :
-      E.eval x w = A.eval x (w.map Subtype.val).flatten := by
-    induction w generalizing x with
-    | nil => rfl
-    | cons z w ih => rw [E.eval_cons, ih,List.map_cons,List.flatten_cons,A.eval_append]
-  have hl (w : List {z // z ∈ W}) : (w.map Subtype.val).flatten.length ≤ b * w.length := by
-    induction w with
-    | nil => simp
-    | cons z w ih =>
-      rw [List.map_cons,List.flatten_cons,List.length_append,List.length_cons,Nat.mul_succ,
-        Nat.add_comm _ b]
-      exact Nat.add_le_add (hlen z.val z.property) ih
+      E.eval x w = A.eval x (w.map Subtype.val).flatten := blocks_eval A W x w
+  have hl := blocks_length hlen
   let p x := A.eval x u
   let q x := A.eval x v
   let n := Fintype.card Q

@@ -31,6 +31,28 @@ lemma Commutes.words (hc : Commutes B) (x : Q) (v w : List β) :
   | nil => rfl
   | cons a v ih => rw [B.eval_cons, ih, hc.step, B.eval_cons]
 
+/-- The subalphabet of blocks occurring in a specified product. -/
+def blocks (A : Automaton Q β) (W : List (List β)) : Automaton Q {z // z ∈ W} :=
+  ⟨fun x z => A.eval x z.val⟩
+
+lemma blocks_eval (A : Automaton Q β) (W : List (List β)) (x : Q)
+    (w : List {z // z ∈ W}) :
+    (blocks A W).eval x w = A.eval x (w.map Subtype.val).flatten := by
+  induction w generalizing x with
+  | nil => rfl
+  | cons z w ih =>
+    rw [Automaton.eval_cons,ih,List.map_cons,List.flatten_cons,A.eval_append]
+    rfl
+
+lemma blocks_length {W : List (List β)} {b : ℕ} (hlen : ∀ z ∈ W, z.length ≤ b)
+    (w : List {z // z ∈ W}) : (w.map Subtype.val).flatten.length ≤ b * w.length := by
+  induction w with
+  | nil => simp
+  | cons z w ih =>
+    rw [List.map_cons,List.flatten_cons,List.length_append,List.length_cons,Nat.mul_succ,
+      Nat.add_comm _ b]
+    exact Nat.add_le_add (hlen z.val z.property) ih
+
 variable [Fintype Q] [DecidableEq Q]
 
 private lemma shift_image (hc : Commutes B) (p : List β) (a : β) :
