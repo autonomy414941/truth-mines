@@ -997,7 +997,7 @@ theorem eventually_concreteFineBoxes_nonempty :
     concreteFineBoxes concreteU₁ concreteU₂ concreteV₁ concreteV₂ concreteW₁ concreteW₂
     hgeom eventually_concreteFineBoxes_cover
 
-private theorem log_osc_le_three_div_step
+theorem log_osc_le_three_div_step
     {U₁ U₂ V₁ V₂ M : ℕ}
     (hU₁ : 1 ≤ U₁) (hV₁ : 1 ≤ V₁) (hU₂ : 1 ≤ U₂) (hV₂ : 1 ≤ V₂) (hM : 1 ≤ M)
     (hUM : U₂ * M ≤ (U₁ + 1) * (M + 1))
