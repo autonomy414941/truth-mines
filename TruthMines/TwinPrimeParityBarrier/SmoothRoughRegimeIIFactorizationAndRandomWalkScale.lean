@@ -42,8 +42,13 @@ analytic bottlenecks in `CrossingModulusInjectivityAndMeanSquareTwoPoint.lean`:
    `eventually_subBV_randomWalk_weightedTwoPointSqSum_le_rpow61`)**:
    Proves `(concreteU₂ N b)^2 ≤ N` across 100% of `subBVLongInnerFineBoxes N` and shows that under
    any polylogarithmically-relaxed square-root cancellation bound `(∑_{m ∈ P} λ(m) λ(m + 2 h))^2 ≤
-   C_rw * (1 + log N)^B * (ΔV_b / e)`, `weightedLongInnerTwoPointSqSum` achieves a full **$N^{39/100}$
-   polynomial power saving** (`≤ C_rw * N^{61/100} * (1 + log N)^B ≪ N / (1 + log N)^21`).
+   C_rw * (1 + log N)^B * (ΔV_b / e)`, `weightedLongInnerTwoPointSqSum` itself achieves an
+   **$N^{39/100}$ polynomial power saving** (`≤ C_rw * N^{61/100} ≤ N / (1 + log N)^21`). Routing
+   through `eventually_subBV_typeIIBoxSum_le_of_weightedTwoPointSq` adds `N / (1 + log N)^21` inside
+   the fourth root (giving `O(N / (1 + log N)^{9/4}) = o(W)` on the Type-II off-diagonal);
+   `BilinearR1R2CollapseAndLiteratureSieveBridge.lean` replaces that polylogarithmic clamp by the
+   `10/100 < 14/100` sub-BV polynomial gap to prove `|vaughanTypeIISmoothBoxFiberSum| ≤ N^{199/200}`
+   and connects the corollary below to `IsOddSplitWellFactorable J`.
 -/
 
 @[expose] public section
@@ -1105,11 +1110,17 @@ theorem eventually_subBV_randomWalk_weightedTwoPointSqSum_le_rpow61
   exact ⟨hle.trans hsc1, hsc2⟩
 
 /-- **Master `TwinPrimeConjecture` Corollary Under Polylogarithmically-Relaxed Random-Walk
-Two-Point Cancellation (`N^{39/100}` Power-Saving Margin on Type II)**:
+Two-Point Cancellation (`N^{39/100}` Saving on `weightedLongInnerTwoPointSqSum`, `O(N / (1 + log N)^{9/4})`
+Fourth-Root Type-II Bound)**:
 Because `(concreteU₂ N b)^2 ≤ N` on 100% of `subBVLongInnerFineBoxes N`, any square-root-scale
 bound `(∑_{m ∈ P} λ(m) * λ(m + 2 * h))^2 ≤ C_rw * (1 + log N)^B * (ΔV_b / e)` (`0 ≤ C_rw`,
-arbitrary `B : ℕ`) discharges the entire Type-II bilinear dispersion budget with `N^{39/100}`
-power saving to spare. -/
+arbitrary `B : ℕ`) forces `weightedLongInnerTwoPointSqSum ≤ C_rw * N^{61/100} ≤ N / (1 + log N)^21`
+(which via `eventually_subBV_typeIIBoxSum_le_of_weightedTwoPointSq` bounds the Type-II off-diagonal
+at `O(N / (1 + log N)^{9/4}) = o(W)`; see
+`twinPrimeConjecture_of_splitWellFactorable_randomWalk_twoPoint_and_roughPartSlices` and
+`eventually_subBV_typeIIBoxSum_le_rpow199_div_200_of_randomWalk` in
+`BilinearR1R2CollapseAndLiteratureSieveBridge.lean` for the `IsOddSplitWellFactorable J` upgrade and
+polynomial `N^{199/200}` Type-II bound). -/
 theorem twinPrimeConjecture_of_randomWalk_twoPoint_topBandMaynardII_and_roughPartSlices
     {C₂ C_BV C_rw θ_switch ε : ℝ} (J B : ℕ)
     (hC₂ : 0 < C₂) (hCBV : 0 ≤ C_BV) (hCrw : 0 ≤ C_rw)

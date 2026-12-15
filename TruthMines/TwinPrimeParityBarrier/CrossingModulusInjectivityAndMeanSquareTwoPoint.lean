@@ -1714,9 +1714,14 @@ theorem twinPrimeConjecture_of_twoPointMeanSquare_topBandMaynardII_and_roughPart
 
 /-- **Half-Exponent `(1 + log N)^{-23/2}` Two-Point Constant-Shift Progression Corollary**:
 Because `positiveShiftBoxFourthMoment = positiveShiftTwoPointSqSum` avoids `L^∞`–`L^1` inflation,
-relative saving `η₂ N ≤ C_pt / (1 + log N) ^ (23 / 2 : ℝ)` (cutting the exponent `23` in half!)
-on 2-point constant-shift `+ 2 * h` arithmetic-progression correlations suffices for the entire
-Type-II dispersion budget of `TwinPrimeConjecture`. -/
+relative saving `η₂ N ≤ C_pt / (1 + log N) ^ (23 / 2 : ℝ)` (cutting the per-progression sufficient
+exponent `23` in half while producing the same `O(N / (1 + log N)^21)` weighted mean-square bound
+and `O(N / (1 + log N)^{9/4})` fourth-root Type-II off-diagonal bound) on 2-point constant-shift
+`+ 2 * h` arithmetic-progression correlations suffices for the Type-II dispersion budget of
+`TwinPrimeConjecture` (see
+`twinPrimeConjecture_of_splitWellFactorable_expHalf23_twoPoint_and_roughPartSlices` in
+`BilinearR1R2CollapseAndLiteratureSieveBridge.lean` for the `IsOddSplitWellFactorable J` +
+box-adaptive Maynard-II split upgrade). -/
 theorem twinPrimeConjecture_of_expHalf23_twoPoint_topBandMaynardII_and_roughPartSlices
     {C₂ C_BV C_pt θ_switch ε : ℝ} (J : ℕ)
     (hC₂ : 0 < C₂) (hCBV : 0 ≤ C_BV)
