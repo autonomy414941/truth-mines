@@ -311,3 +311,21 @@ Dirichlet estimate `L(x, y) ≤ 1 / 2`.
   `littlewoodPair_sqrt2_sqrt3_iff_dual_ostrowski_valuation`), and unconditional cross-convergent
   valuation forcing (`littlewoodPair_of_unbounded_cross_convergent_ostrowskiVal`,
   `cross_convergent_ostrowskiVal_bounded_of_not_littlewoodPair`).
+* `OstrowskiFullDimensionAndSuffixMeasure.lean` — full box-dimension `= 1` Ostrowski suffix torus
+  packing, uniform positive measure `≥ η₀ / 2`, and dual suffix disjointness: proves for every
+  partial-quotient sequence `b : ℕ → ℕ` (`∀ n, 1 ≤ b n`, zero `Bad(ℝ)` hypothesis) and `1 ≤ u ≤ U`
+  the exact continuant recurrence (`ostrowskiSuffixFinset_card_base`,
+  `ostrowskiSuffixFinset_card_rec`), universal constant-factor cardinality sandwich
+  `Q_{U+1} ≤ Q_u · card(u, U) ≤ 2 · Q_{U+1}` (`ostrowskiSuffixFinset_card_sandwich`), and sharp
+  pairwise gap `Q_{u-1} ≤ q₁ - q₂` (`ostrowskiSuffixFinset_min_gap`), combines them with the
+  scale-free `2 / Q_u(α)` difference bound (`ostrowskiSuffix_diff_nearestIntDist_lt`) to prove that
+  for **every** irrational `α ∈ ℝ \ ℚ`, **every** `β ∈ ℝ`, and any uniform lower bound
+  `∀ q ≥ N₀, η₀ ≤ q ‖q α‖ ‖q β‖` (`η₀ > 0`), all `N = card(u, U)` suffix phases `{q β mod 1}` at
+  every `u ≥ N₀ + 3` and `U ≥ u` have `Θ(1 / N)` Delone separation
+  `‖(q₁ - q₂) β‖ > η₀ Q_u(α) / (2 Q_{U+1}(α))` (`ostrowski_suffix_delone_separation`), occupy `N`
+  distinct intervals of width `δ = η₀ Q_u(α) / (2 Q_{U+1}(α))` covering uniform positive Lebesgue
+  measure `η₀ / 2 ≤ N · δ ≤ 1 + δ` (`ostrowski_suffix_positive_measure_box_occupation`,
+  `sqrt2_sqrt3_ostrowski_positive_measure_occupation`, forcing `η₀ ≤ 2` and upgrading Phase 15's
+  Fibonaccian entropy to full box-counting dimension `= 1`), and establishes dual suffix
+  disjointness on `[max N₀ 1, X]` (`dual_ostrowski_suffix_disjoint_on_interval`) plus cross-base
+  valuation capping (`ostrowski_suffix_cross_valuation_cap`).
