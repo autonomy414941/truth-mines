@@ -1337,14 +1337,16 @@ theorem abs_vaughanTypeIILogDiscSum_le
           (1 + Real.log (E₀ : ℝ)) * Real.sqrt ((1 + Real.log (U₂ b : ℝ)) ^ 3) *
           ((U₂ b - U₁ b : ℕ) : ℝ) * ((V₂ b - V₁ b : ℕ) : ℝ) := by ring
 
-/-- **Unconditional Sub-Scale Vanishing of Fine-Box `1 / log(u * v)` Discretization**:
-Whenever the fine-box logarithmic oscillation satisfies `δ_log(N) ≤ C_log / (1 + log N)^{A + 7}`,
+/-- **Unconditional Vanishing of the Fine-Box `1 / log(u * v)` Discretization Sum
+(Allowing Polylogarithmic Fine-Box Ratio `C_dyad * (1 + log N)^(2 * H_dyad)`)**:
+Whenever each fine box has `U₂ ≤ C_dyad * (1 + log N)^(2 * H_dyad) * (U₂ - U₁)` and
+`δ_log(N) ≤ C_log / (1 + log N)^{A + H_dyad + 7}`,
 `|vaughanTypeIILogDiscSum| < ε * twinSieveScale C₂ N` holds eventually. -/
 theorem vaughanTypeIILogDiscSum_eventually_lt_twinSieveScale
     {C₂ C_box C_dyad C_log θ_E ε : ℝ}
     (hC₂ : 0 < C₂) (hCb : 0 ≤ C_box) (hCd : 0 ≤ C_dyad) (hCl : 0 ≤ C_log)
     (hθE : 0 ≤ θ_E) (hθE1 : θ_E ≤ 1) (hε : 0 < ε)
-    (A : ℕ) (z U₀ V₀ : ℕ → ℕ)
+    (A H_dyad : ℕ) (z U₀ V₀ : ℕ → ℕ)
     (B : ℕ → Finset ℕ) (U₁ U₂ V₁ V₂ : ℕ → ℕ → ℕ)
     (hbox_mass : ∀ᶠ N : ℕ in Filter.atTop,
       (∑ b ∈ B N, ((U₂ N b - U₁ N b : ℕ) : ℝ) * ((V₂ N b - V₁ N b : ℕ) : ℝ)) ≤
@@ -1355,11 +1357,12 @@ theorem vaughanTypeIILogDiscSum_eventually_lt_twinSieveScale
         1 ≤ V₁ N b ∧ 2 ≤ V₂ N b ∧ V₁ N b ≤ V₂ N b ∧ V₂ N b ≤ N ∧
         2 ≤ (U₁ N b + 1) * (V₁ N b + 1) ∧
         R_scale θ_E N ≤ V₂ N b - V₁ N b ∧
-        (U₂ N b : ℝ) ≤ C_dyad * ((U₂ N b - U₁ N b : ℕ) : ℝ) ∧
+        (U₂ N b : ℝ) ≤
+          C_dyad * (1 + Real.log (N : ℝ)) ^ (2 * H_dyad) * ((U₂ N b - U₁ N b : ℕ) : ℝ) ∧
         Real.log (((U₂ N b * V₂ N b : ℕ) : ℝ) /
             (((U₁ N b + 1) * (V₁ N b + 1) : ℕ) : ℝ)) /
           (Real.log (((U₁ N b + 1) * (V₁ N b + 1) : ℕ) : ℝ)) ^ 2 ≤
-          C_log / (1 + Real.log (N : ℝ)) ^ (A + 7)) :
+          C_log / (1 + Real.log (N : ℝ)) ^ (A + H_dyad + 7)) :
     ∀ᶠ N : ℕ in Filter.atTop,
       |vaughanTypeIILogDiscSum (z N) (R_scale θ_E N) (U₀ N) (V₀ N)
         (B N) (U₁ N) (U₂ N) (V₁ N) (V₂ N)| <
@@ -1375,14 +1378,24 @@ theorem vaughanTypeIILogDiscSum_eventually_lt_twinSieveScale
   have hlog1 : 1 < Real.log (N : ℝ) := (le_max_left _ _).trans_lt hlog_big
   have hlog_pos : 0 < Real.log (N : ℝ) := lt_trans zero_lt_one hlog1
   have h1log_pos : 0 < 1 + Real.log (N : ℝ) := by linarith
-  let δN : ℝ := C_log / (1 + Real.log (N : ℝ)) ^ (A + 7)
+  let C_dyadN : ℝ := C_dyad * (1 + Real.log (N : ℝ)) ^ (2 * H_dyad)
+  have hCdN_nn : 0 ≤ C_dyadN := mul_nonneg hCd (pow_nonneg h1log_pos.le _)
+  have hsqrt_CdN : Real.sqrt C_dyadN = Real.sqrt C_dyad * (1 + Real.log (N : ℝ)) ^ H_dyad := by
+    dsimp [C_dyadN]
+    rw [Real.sqrt_mul hCd]
+    congr 1
+    have hpow2 :
+        (1 + Real.log (N : ℝ)) ^ (2 * H_dyad) = ((1 + Real.log (N : ℝ)) ^ H_dyad) ^ 2 := by
+      rw [mul_comm, pow_mul]
+    rw [hpow2, Real.sqrt_sq (pow_nonneg h1log_pos.le _)]
+  let δN : ℝ := C_log / (1 + Real.log (N : ℝ)) ^ (A + H_dyad + 7)
   have hδ_nn : 0 ≤ δN := div_nonneg hCl (pow_nonneg h1log_pos.le _)
   have hbox_cond : ∀ b ∈ B N,
       1 ≤ U₁ N b ∧ U₁ N b ≤ U₂ N b ∧
       1 ≤ V₁ N b ∧ 2 ≤ V₂ N b ∧ V₁ N b ≤ V₂ N b ∧
       2 ≤ (U₁ N b + 1) * (V₁ N b + 1) ∧
       R_scale θ_E N ≤ V₂ N b - V₁ N b ∧
-      (U₂ N b : ℝ) ≤ C_dyad * ((U₂ N b - U₁ N b : ℕ) : ℝ) ∧
+      (U₂ N b : ℝ) ≤ C_dyadN * ((U₂ N b - U₁ N b : ℕ) : ℝ) ∧
       Real.log (((U₂ N b * V₂ N b : ℕ) : ℝ) /
           (((U₁ N b + 1) * (V₁ N b + 1) : ℕ) : ℝ)) /
         (Real.log (((U₁ N b + 1) * (V₁ N b + 1) : ℕ) : ℝ)) ^ 2 ≤ δN := by
@@ -1390,7 +1403,7 @@ theorem vaughanTypeIILogDiscSum_eventually_lt_twinSieveScale
     rcases hfineN b hb with ⟨h1, h2, _, h4, h5, h6, _, h8, h9, h10, h11⟩
     exact ⟨h1, h2, h4, h5, h6, h8, h9, h10, h11⟩
   have hraw := abs_vaughanTypeIILogDiscSum_le (B N) (z := z N) (E₀ := R_scale θ_E N)
-    (U₀ := U₀ N) (V₀ := V₀ N) (one_le_R_scale θ_E N) hCd hδ_nn
+    (U₀ := U₀ N) (V₀ := V₀ N) (one_le_R_scale θ_E N) hCdN_nn hδ_nn
     (U₁ N) (U₂ N) (V₁ N) (V₂ N) hbox_cond
   have hE_le_N : ((R_scale θ_E N : ℕ) : ℝ) ≤ (N : ℝ) := by
     calc
@@ -1410,11 +1423,11 @@ theorem vaughanTypeIILogDiscSum_eventually_lt_twinSieveScale
             have hrew : (1 + Real.log (N : ℝ)) ^ 4 = ((1 + Real.log (N : ℝ)) ^ 2) ^ 2 := by ring
             rw [hrew, Real.sqrt_sq (by positivity)]
   have hpt_b : ∀ b ∈ B N,
-      2 * Real.sqrt C_dyad * δN * Real.log (V₂ N b : ℝ) *
+      2 * Real.sqrt C_dyadN * δN * Real.log (V₂ N b : ℝ) *
           (1 + Real.log ((R_scale θ_E N : ℕ) : ℝ)) *
           Real.sqrt ((1 + Real.log (U₂ N b : ℝ)) ^ 3) *
           ((U₂ N b - U₁ N b : ℕ) : ℝ) * ((V₂ N b - V₁ N b : ℕ) : ℝ) ≤
-        (2 * Real.sqrt C_dyad * δN * (1 + Real.log (N : ℝ)) ^ 4) *
+        (2 * Real.sqrt C_dyadN * δN * (1 + Real.log (N : ℝ)) ^ 4) *
           (((U₂ N b - U₁ N b : ℕ) : ℝ) * ((V₂ N b - V₁ N b : ℕ) : ℝ)) := by
     intro b hb
     rcases hfineN b hb with ⟨hU1, hU12, hUleN, _, hV2, _, hVleN, _, _, _, _⟩
@@ -1451,19 +1464,19 @@ theorem vaughanTypeIILogDiscSum_eventually_lt_twinSieveScale
               mul_le_mul h12 hlogU_le (Real.sqrt_nonneg _) (by positivity)
         _ = (1 + Real.log (N : ℝ)) ^ 4 := by ring
     calc
-      2 * Real.sqrt C_dyad * δN * Real.log (V₂ N b : ℝ) *
+      2 * Real.sqrt C_dyadN * δN * Real.log (V₂ N b : ℝ) *
           (1 + Real.log ((R_scale θ_E N : ℕ) : ℝ)) *
           Real.sqrt ((1 + Real.log (U₂ N b : ℝ)) ^ 3) *
           ((U₂ N b - U₁ N b : ℕ) : ℝ) * ((V₂ N b - V₁ N b : ℕ) : ℝ)
-          = (2 * Real.sqrt C_dyad * δN *
+          = (2 * Real.sqrt C_dyadN * δN *
               (((U₂ N b - U₁ N b : ℕ) : ℝ) * ((V₂ N b - V₁ N b : ℕ) : ℝ))) *
               (Real.log (V₂ N b : ℝ) * (1 + Real.log ((R_scale θ_E N : ℕ) : ℝ)) *
                 Real.sqrt ((1 + Real.log (U₂ N b : ℝ)) ^ 3)) := by ring
-      _ ≤ (2 * Real.sqrt C_dyad * δN *
+      _ ≤ (2 * Real.sqrt C_dyadN * δN *
               (((U₂ N b - U₁ N b : ℕ) : ℝ) * ((V₂ N b - V₁ N b : ℕ) : ℝ))) *
               (1 + Real.log (N : ℝ)) ^ 4 :=
             mul_le_mul_of_nonneg_left hprod3 (by positivity)
-      _ = (2 * Real.sqrt C_dyad * δN * (1 + Real.log (N : ℝ)) ^ 4) *
+      _ = (2 * Real.sqrt C_dyadN * δN * (1 + Real.log (N : ℝ)) ^ 4) *
             (((U₂ N b - U₁ N b : ℕ) : ℝ) * ((V₂ N b - V₁ N b : ℕ) : ℝ)) := by ring
   have hsum_le :
       |vaughanTypeIILogDiscSum (z N) (R_scale θ_E N) (U₀ N) (V₀ N)
@@ -1474,10 +1487,16 @@ theorem vaughanTypeIILogDiscSum_eventually_lt_twinSieveScale
     rw [← Finset.mul_sum] at h1
     have h2 := h1.trans (mul_le_mul_of_nonneg_left hmassN (by positivity))
     refine h2.trans (le_of_eq ?_)
+    rw [hsqrt_CdN]
     dsimp [δN]
+    have hpow_split :
+        (1 + Real.log (N : ℝ)) ^ (A + H_dyad + 7) =
+          (1 + Real.log (N : ℝ)) ^ A * (1 + Real.log (N : ℝ)) ^ H_dyad *
+            (1 + Real.log (N : ℝ)) ^ 7 := by
+      rw [pow_add, pow_add]
+    rw [hpow_split]
     have hne : 1 + Real.log (N : ℝ) ≠ 0 := ne_of_gt h1log_pos
     field_simp [hne]
-    ring
   have hlt_K :
       (2 * Real.sqrt C_dyad * C_log * C_box) * ((N : ℝ) / (1 + Real.log (N : ℝ)) ^ 3) <
         ε * twinSieveScale C₂ N := by
@@ -1507,8 +1526,9 @@ open Classical in
 /-- **Zero-Gap End-to-End Un-Normalized Vaughan–Hyperbola Theorem for `TwinPrimeConjecture`
 ($H_1 = 2$)**:
 Assembles the **exact** six-term finite-sum identity
-`sum_siftedTwinCandidates_liouville_exact_vaughan_hyperbola` (with smooth-`μ(e)` weights, non-vacuous
-box tilings, zero opaque catch-all remainder, and zero Wigert subexponential normalization loss),
+`sum_siftedTwinCandidates_liouville_exact_vaughan_hyperbola` (with smooth-`μ(e)` weights,
+polylogarithmically fine box tilings `U₂ ≤ C_dyad * (1 + log N)^(2 * H_dyad) * (U₂ - U₁)`,
+zero opaque catch-all remainder, and zero Wigert subexponential normalization loss),
 discharging proper prime powers, the un-normalized multi-box Type-II diagonal, and fine-box
 `1 / log(u * v)` discretization **unconditionally** inside Lean 4. -/
 theorem twinPrimeConjecture_of_exact_unnormalized_vaughan_hyperbola
@@ -1516,7 +1536,7 @@ theorem twinPrimeConjecture_of_exact_unnormalized_vaughan_hyperbola
     (hC₂ : 0 < C₂) (hCb : 0 ≤ C_box) (hCd : 0 ≤ C_dyad) (hCl : 0 ≤ C_log) (hcb : 0 < c_box)
     (hθE : 0 ≤ θ_E) (hθEU : θ_E < θ_U) (hθE1 : θ_E ≤ 1)
     (hθ : 54 / 100 ≤ θ_switch - ε) (hε_hi : ε ≤ 1 / 1000)
-    (A : ℕ)
+    (A H_dyad : ℕ)
     (U₀ V₀ : ℕ → ℕ)
     (B : ℕ → Finset ℕ) (U₁ U₂ V₁ V₂ : ℕ → ℕ → ℕ)
     (η₄ : ℕ → ℝ) (z₀ : ℕ → ℕ) (lam : ℕ → ℕ → ℝ)
@@ -1538,11 +1558,12 @@ theorem twinPrimeConjecture_of_exact_unnormalized_vaughan_hyperbola
         1 ≤ V₁ N b ∧ 2 ≤ V₂ N b ∧ V₁ N b ≤ V₂ N b ∧ V₂ N b ≤ N ∧
         2 ≤ (U₁ N b + 1) * (V₁ N b + 1) ∧
         R_scale θ_E N ≤ V₂ N b - V₁ N b ∧
-        (U₂ N b : ℝ) ≤ C_dyad * ((U₂ N b - U₁ N b : ℕ) : ℝ) ∧
+        (U₂ N b : ℝ) ≤
+          C_dyad * (1 + Real.log (N : ℝ)) ^ (2 * H_dyad) * ((U₂ N b - U₁ N b : ℕ) : ℝ) ∧
         Real.log (((U₂ N b * V₂ N b : ℕ) : ℝ) /
             (((U₁ N b + 1) * (V₁ N b + 1) : ℕ) : ℝ)) /
           (Real.log (((U₁ N b + 1) * (V₁ N b + 1) : ℕ) : ℝ)) ^ 2 ≤
-          C_log / (1 + Real.log (N : ℝ)) ^ (A + 7))
+          C_log / (1 + Real.log (N : ℝ)) ^ (A + H_dyad + 7))
     (hfreq : ∃ᶠ N in Filter.atTop,
       0 ≤ η₄ N ∧ 1 ≤ z₀ N ∧ lam N 1 = 1 ∧
       ((pascadiBuchstabDensity (27 / 100) - 4 * ε) * twinSieveScale C₂ N - E_disc N) ≤
@@ -1564,7 +1585,7 @@ theorem twinPrimeConjecture_of_exact_unnormalized_vaughan_hyperbola
           η₄ N * ((shortModulusUFiber (U₁ N) (U₂ N) j).card : ℝ) ^ 2 *
             ((shortModulusVFiber (V₁ N) (V₂ N) j).card : ℝ) ^ 2) ∧
       (2 * Real.sqrt C_dyad * C_box * Real.sqrt (Real.sqrt (η₄ N)) *
-        (N : ℝ) * (1 + Real.log (N : ℝ)) ^ A *
+        (N : ℝ) * (1 + Real.log (N : ℝ)) ^ (A + H_dyad) *
         (1 + Real.log ((R_scale θ_E N : ℕ) : ℝ)) *
         Real.sqrt ((1 + Real.log (N : ℝ)) ^ 3) +
         vaughanTypeIOddSmoothSum ⌊(N : ℝ) ^ (27 / 100 : ℝ)⌋₊ (R_scale θ_E N)
@@ -1587,33 +1608,65 @@ theorem twinPrimeConjecture_of_exact_unnormalized_vaughan_hyperbola
   have hev_D1 : ∀ᶠ N : ℕ in Filter.atTop, 1 ≤ Dfn N := hev_D2.mono fun _ h => by omega
   have hev_pp := oddRoughNonPrimeVonMangoldtSum_eventually_lt_twinSieveScale
     (C₂ := C₂) (ε := (1 / 1000 : ℝ)) hC₂ (by norm_num) Dfn Dfn hev_D1
-  have hbox_u : ∀ᶠ N : ℕ in Filter.atTop,
+  have hbox_mass_zero : ∀ᶠ N : ℕ in Filter.atTop,
+      (∑ b ∈ B N, ((U₂ N b - 0 : ℕ) : ℝ) * ((V₂ N b - V₁ N b : ℕ) : ℝ)) ≤
+        (C_dyad * C_box) * (N : ℝ) * (1 + Real.log (N : ℝ)) ^ (A + 2 * H_dyad) := by
+    filter_upwards [Filter.eventually_ge_atTop 1, hbox_mass, hbox_fine] with N hN1 hmassN hfineN
+    have h1log_nn : 0 ≤ 1 + Real.log (N : ℝ) := by
+      have := Real.log_nonneg (by exact_mod_cast hN1 : (1 : ℝ) ≤ (N : ℝ))
+      linarith
+    calc
+      (∑ b ∈ B N, ((U₂ N b - 0 : ℕ) : ℝ) * ((V₂ N b - V₁ N b : ℕ) : ℝ))
+          ≤ ∑ b ∈ B N, (C_dyad * (1 + Real.log (N : ℝ)) ^ (2 * H_dyad)) *
+              (((U₂ N b - U₁ N b : ℕ) : ℝ) * ((V₂ N b - V₁ N b : ℕ) : ℝ)) := by
+            refine Finset.sum_le_sum fun b hb => ?_
+            rcases hfineN b hb with ⟨_, _, _, _, _, _, _, _, _, _, hdy, _⟩
+            have hsub : ((U₂ N b - 0 : ℕ) : ℝ) = (U₂ N b : ℝ) := by simp
+            rw [hsub]
+            calc
+              (U₂ N b : ℝ) * ((V₂ N b - V₁ N b : ℕ) : ℝ)
+                  ≤ (C_dyad * (1 + Real.log (N : ℝ)) ^ (2 * H_dyad) *
+                      ((U₂ N b - U₁ N b : ℕ) : ℝ)) * ((V₂ N b - V₁ N b : ℕ) : ℝ) :=
+                    mul_le_mul_of_nonneg_right hdy (Nat.cast_nonneg _)
+              _ = (C_dyad * (1 + Real.log (N : ℝ)) ^ (2 * H_dyad)) *
+                    (((U₂ N b - U₁ N b : ℕ) : ℝ) * ((V₂ N b - V₁ N b : ℕ) : ℝ)) := by ring
+      _ = (C_dyad * (1 + Real.log (N : ℝ)) ^ (2 * H_dyad)) *
+            ∑ b ∈ B N, ((U₂ N b - U₁ N b : ℕ) : ℝ) * ((V₂ N b - V₁ N b : ℕ) : ℝ) :=
+          (Finset.mul_sum _ _ _).symm
+      _ ≤ (C_dyad * (1 + Real.log (N : ℝ)) ^ (2 * H_dyad)) *
+            (C_box * (N : ℝ) * (1 + Real.log (N : ℝ)) ^ A) :=
+          mul_le_mul_of_nonneg_left hmassN (mul_nonneg hCd (pow_nonneg h1log_nn _))
+      _ = (C_dyad * C_box) * (N : ℝ) * (1 + Real.log (N : ℝ)) ^ (A + 2 * H_dyad) := by
+          rw [pow_add]; ring
+  have hbox_u_zero : ∀ᶠ N : ℕ in Filter.atTop,
       ∀ b ∈ B N,
         U₂ N b ≤ N ∧
         c_box * (N : ℝ) ^ θ_U ≤ (U₂ N b : ℝ) ∧
-        (U₂ N b : ℝ) ≤ C_dyad * ((U₂ N b - U₁ N b : ℕ) : ℝ) := by
+        (U₂ N b : ℝ) ≤ (1 : ℝ) * ((U₂ N b - 0 : ℕ) : ℝ) := by
     filter_upwards [hbox_fine] with N hfine b hb
-    rcases hfine b hb with ⟨_, _, hUleN, hUlo, _, _, _, _, _, _, hdy, _⟩
-    exact ⟨hUleN, hUlo, hdy⟩
+    rcases hfine b hb with ⟨_, _, hUleN, hUlo, _, _, _, _, _, _, _, _⟩
+    exact ⟨hUleN, hUlo, by simp⟩
   have hbox_fine_strip : ∀ᶠ N : ℕ in Filter.atTop,
       ∀ b ∈ B N,
         1 ≤ U₁ N b ∧ U₁ N b ≤ U₂ N b ∧ U₂ N b ≤ N ∧
         1 ≤ V₁ N b ∧ 2 ≤ V₂ N b ∧ V₁ N b ≤ V₂ N b ∧ V₂ N b ≤ N ∧
         2 ≤ (U₁ N b + 1) * (V₁ N b + 1) ∧
         R_scale θ_E N ≤ V₂ N b - V₁ N b ∧
-        (U₂ N b : ℝ) ≤ C_dyad * ((U₂ N b - U₁ N b : ℕ) : ℝ) ∧
+        (U₂ N b : ℝ) ≤
+          C_dyad * (1 + Real.log (N : ℝ)) ^ (2 * H_dyad) * ((U₂ N b - U₁ N b : ℕ) : ℝ) ∧
         Real.log (((U₂ N b * V₂ N b : ℕ) : ℝ) /
             (((U₁ N b + 1) * (V₁ N b + 1) : ℕ) : ℝ)) /
           (Real.log (((U₁ N b + 1) * (V₁ N b + 1) : ℕ) : ℝ)) ^ 2 ≤
-          C_log / (1 + Real.log (N : ℝ)) ^ (A + 7) := by
+          C_log / (1 + Real.log (N : ℝ)) ^ (A + H_dyad + 7) := by
     filter_upwards [hbox_fine] with N hfine b hb
     rcases hfine b hb with ⟨h1, h2, h3, _, h4, h5, h6, h7, h8, h9, h10, h11⟩
     exact ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11⟩
   have hev_diag := unnormalizedVaughan_diagonal_eventually_lt_twinSieveScale
-    hC₂ hCb hCd hcb hθE hθEU (by norm_num : (0 : ℝ) < 1 / 1000) A B U₁ U₂ V₁ V₂ hbox_mass hbox_u
+    hC₂ (mul_nonneg hCd hCb) zero_le_one hcb hθE hθEU (by norm_num : (0 : ℝ) < 1 / 1000)
+    (A + 2 * H_dyad) B (fun _ _ => 0) U₂ V₁ V₂ hbox_mass_zero hbox_u_zero
   have hev_logDisc := vaughanTypeIILogDiscSum_eventually_lt_twinSieveScale
     hC₂ hCb hCd hCl hθE hθE1 (by norm_num : (0 : ℝ) < 1 / 1000)
-    A Dfn U₀ V₀ B U₁ U₂ V₁ V₂ hbox_mass hbox_fine_strip
+    A H_dyad Dfn U₀ V₀ B U₁ U₂ V₁ V₂ hbox_mass hbox_fine_strip
   have hnet_pos : (13 / 1000 : ℝ) <
       pascadiBuchstabDensity (27 / 100) -
         (4 / (θ_switch - ε)) *
@@ -1622,16 +1675,30 @@ theorem twinPrimeConjecture_of_exact_unnormalized_vaughan_hyperbola
   refine twinPrimeConjecture_of_macroScale_quarterRough_liouville
     (β := 27 / 100) (c₀ := 4 / 1000) (C₂ := C₂) (by norm_num) (by norm_num) hC₂ ?_
   refine (hfreq.and_eventually
-    (Filter.Eventually.and hev_D2
-      (Filter.Eventually.and hUV₀
-        (Filter.Eventually.and hbox_tiling
-          (Filter.Eventually.and hev_pp
-            (Filter.Eventually.and hev_diag
-              (Filter.Eventually.and hev_logDisc
-                (Filter.Eventually.and hbox_mass hbox_fine)))))))).mono ?_
+    (Filter.Eventually.and (Filter.eventually_ge_atTop 1)
+      (Filter.Eventually.and hev_D2
+        (Filter.Eventually.and hUV₀
+          (Filter.Eventually.and hbox_tiling
+            (Filter.Eventually.and hev_pp
+              (Filter.Eventually.and hev_diag
+                (Filter.Eventually.and hev_logDisc
+                  (Filter.Eventually.and hbox_mass hbox_fine))))))))).mono ?_
   rintro N ⟨⟨hη_nn, hz₀1, hlam1, hcand_hi, hsw_hi, hoff, hbud⟩,
-    hD2_N, ⟨hU₀1, hU₀D, hV₀1⟩, ⟨hbox_sub, hbox_disj⟩,
+    hN1_ge, hD2_N, ⟨hU₀1, hU₀D, hV₀1⟩, ⟨hbox_sub, hbox_disj⟩,
     hpp_lt, hdiag_lt, hlog_lt, hmassN, hfineN⟩
+  have h1log_nn : 0 ≤ 1 + Real.log (N : ℝ) := by
+    have := Real.log_nonneg (by exact_mod_cast hN1_ge : (1 : ℝ) ≤ (N : ℝ))
+    linarith
+  let C_dyadN : ℝ := C_dyad * (1 + Real.log (N : ℝ)) ^ (2 * H_dyad)
+  have hCdN_nn : 0 ≤ C_dyadN := mul_nonneg hCd (pow_nonneg h1log_nn _)
+  have hsqrt_CdN : Real.sqrt C_dyadN = Real.sqrt C_dyad * (1 + Real.log (N : ℝ)) ^ H_dyad := by
+    dsimp [C_dyadN]
+    rw [Real.sqrt_mul hCd]
+    congr 1
+    have hpow2 :
+        (1 + Real.log (N : ℝ)) ^ (2 * H_dyad) = ((1 + Real.log (N : ℝ)) ^ H_dyad) ^ 2 := by
+      rw [mul_comm, pow_mul]
+    rw [hpow2, Real.sqrt_sq (pow_nonneg h1log_nn _)]
   have hT_hi : ((siftedTriprimeShifts (Dfn N) (Dfn N) N).card : ℝ) ≤
       (2 / (θ_switch - ε)) *
         (triprimeSimpsonAntideriv (1 / 3) - triprimeSimpsonAntideriv (27 / 100)) *
@@ -1642,32 +1709,32 @@ theorem twinPrimeConjecture_of_exact_unnormalized_vaughan_hyperbola
     hD2_N hU₀1 hU₀D hV₀1 (B N) (U₁ N) (U₂ N) (V₁ N) (V₂ N) hbox_sub hbox_disj
   have hbox_cond : ∀ b ∈ B N,
       1 ≤ U₂ N b ∧ 2 ≤ V₂ N b ∧ R_scale θ_E N ≤ V₂ N b - V₁ N b ∧
-        (U₂ N b : ℝ) ≤ C_dyad * ((U₂ N b - U₁ N b : ℕ) : ℝ) := by
+        (U₂ N b : ℝ) ≤ C_dyadN * ((U₂ N b - U₁ N b : ℕ) : ℝ) := by
     intro b hb
     rcases hfineN b hb with ⟨h1, h12, _, _, _, hV2, _, _, _, hEV, hdy, _⟩
     exact ⟨h1.trans h12, hV2, hEV, hdy⟩
   have htypeII_abs := abs_vaughanTypeIISmoothBoxFiberSum_le
     (B N) (z := Dfn N) (E₀ := R_scale θ_E N) (U₀ := U₀ N) (V₀ := V₀ N)
-    (one_le_R_scale θ_E N) hCd hη_nn (U₁ N) (U₂ N) (V₁ N) (V₂ N) hbox_cond hoff
+    (one_le_R_scale θ_E N) hCdN_nn hη_nn (U₁ N) (U₂ N) (V₁ N) (V₂ N) hbox_cond hoff
   rw [Finset.sum_add_distrib] at htypeII_abs
   have hoff_sum_le :
       (∑ b ∈ B N,
-        2 * Real.sqrt C_dyad * Real.sqrt (Real.sqrt (η₄ N)) *
+        2 * Real.sqrt C_dyadN * Real.sqrt (Real.sqrt (η₄ N)) *
           (1 + Real.log ((R_scale θ_E N : ℕ) : ℝ)) *
           ((U₂ N b - U₁ N b : ℕ) : ℝ) * ((V₂ N b - V₁ N b : ℕ) : ℝ) *
           Real.sqrt ((1 + Real.log (U₂ N b : ℝ)) ^ 3)) ≤
         2 * Real.sqrt C_dyad * C_box * Real.sqrt (Real.sqrt (η₄ N)) *
-          (N : ℝ) * (1 + Real.log (N : ℝ)) ^ A *
+          (N : ℝ) * (1 + Real.log (N : ℝ)) ^ (A + H_dyad) *
           (1 + Real.log ((R_scale θ_E N : ℕ) : ℝ)) *
           Real.sqrt ((1 + Real.log (N : ℝ)) ^ 3) := by
     calc
       (∑ b ∈ B N,
-        2 * Real.sqrt C_dyad * Real.sqrt (Real.sqrt (η₄ N)) *
+        2 * Real.sqrt C_dyadN * Real.sqrt (Real.sqrt (η₄ N)) *
           (1 + Real.log ((R_scale θ_E N : ℕ) : ℝ)) *
           ((U₂ N b - U₁ N b : ℕ) : ℝ) * ((V₂ N b - V₁ N b : ℕ) : ℝ) *
           Real.sqrt ((1 + Real.log (U₂ N b : ℝ)) ^ 3))
           ≤ ∑ b ∈ B N,
-              (2 * Real.sqrt C_dyad * Real.sqrt (Real.sqrt (η₄ N)) *
+              (2 * Real.sqrt C_dyadN * Real.sqrt (Real.sqrt (η₄ N)) *
                 (1 + Real.log ((R_scale θ_E N : ℕ) : ℝ)) *
                 Real.sqrt ((1 + Real.log (N : ℝ)) ^ 3)) *
                 (((U₂ N b - U₁ N b : ℕ) : ℝ) * ((V₂ N b - V₁ N b : ℕ) : ℝ)) := by
@@ -1687,29 +1754,29 @@ theorem twinPrimeConjecture_of_exact_unnormalized_vaughan_hyperbola
                 (by exact_mod_cast (one_le_R_scale θ_E N) : (1 : ℝ) ≤ ((R_scale θ_E N : ℕ) : ℝ))
               linarith
             calc
-              2 * Real.sqrt C_dyad * Real.sqrt (Real.sqrt (η₄ N)) *
+              2 * Real.sqrt C_dyadN * Real.sqrt (Real.sqrt (η₄ N)) *
                   (1 + Real.log ((R_scale θ_E N : ℕ) : ℝ)) *
                   ((U₂ N b - U₁ N b : ℕ) : ℝ) * ((V₂ N b - V₁ N b : ℕ) : ℝ) *
                   Real.sqrt ((1 + Real.log (U₂ N b : ℝ)) ^ 3)
-                  = (2 * Real.sqrt C_dyad * Real.sqrt (Real.sqrt (η₄ N)) *
+                  = (2 * Real.sqrt C_dyadN * Real.sqrt (Real.sqrt (η₄ N)) *
                       (1 + Real.log ((R_scale θ_E N : ℕ) : ℝ)) *
                       (((U₂ N b - U₁ N b : ℕ) : ℝ) * ((V₂ N b - V₁ N b : ℕ) : ℝ))) *
                       Real.sqrt ((1 + Real.log (U₂ N b : ℝ)) ^ 3) := by ring
-              _ ≤ (2 * Real.sqrt C_dyad * Real.sqrt (Real.sqrt (η₄ N)) *
+              _ ≤ (2 * Real.sqrt C_dyadN * Real.sqrt (Real.sqrt (η₄ N)) *
                       (1 + Real.log ((R_scale θ_E N : ℕ) : ℝ)) *
                       (((U₂ N b - U₁ N b : ℕ) : ℝ) * ((V₂ N b - V₁ N b : ℕ) : ℝ))) *
                       Real.sqrt ((1 + Real.log (N : ℝ)) ^ 3) :=
                     mul_le_mul_of_nonneg_left hsqrt_le (by positivity)
-              _ = (2 * Real.sqrt C_dyad * Real.sqrt (Real.sqrt (η₄ N)) *
+              _ = (2 * Real.sqrt C_dyadN * Real.sqrt (Real.sqrt (η₄ N)) *
                     (1 + Real.log ((R_scale θ_E N : ℕ) : ℝ)) *
                     Real.sqrt ((1 + Real.log (N : ℝ)) ^ 3)) *
                     (((U₂ N b - U₁ N b : ℕ) : ℝ) * ((V₂ N b - V₁ N b : ℕ) : ℝ)) := by ring
-      _ = (2 * Real.sqrt C_dyad * Real.sqrt (Real.sqrt (η₄ N)) *
+      _ = (2 * Real.sqrt C_dyadN * Real.sqrt (Real.sqrt (η₄ N)) *
             (1 + Real.log ((R_scale θ_E N : ℕ) : ℝ)) *
             Real.sqrt ((1 + Real.log (N : ℝ)) ^ 3)) *
             ∑ b ∈ B N, ((U₂ N b - U₁ N b : ℕ) : ℝ) * ((V₂ N b - V₁ N b : ℕ) : ℝ) :=
           (Finset.mul_sum _ _ _).symm
-      _ ≤ (2 * Real.sqrt C_dyad * Real.sqrt (Real.sqrt (η₄ N)) *
+      _ ≤ (2 * Real.sqrt C_dyadN * Real.sqrt (Real.sqrt (η₄ N)) *
             (1 + Real.log ((R_scale θ_E N : ℕ) : ℝ)) *
             Real.sqrt ((1 + Real.log (N : ℝ)) ^ 3)) *
             (C_box * (N : ℝ) * (1 + Real.log (N : ℝ)) ^ A) := by
@@ -1719,9 +1786,10 @@ theorem twinPrimeConjecture_of_exact_unnormalized_vaughan_hyperbola
             linarith
           exact mul_le_mul_of_nonneg_left hmassN (by positivity)
       _ = 2 * Real.sqrt C_dyad * C_box * Real.sqrt (Real.sqrt (η₄ N)) *
-            (N : ℝ) * (1 + Real.log (N : ℝ)) ^ A *
+            (N : ℝ) * (1 + Real.log (N : ℝ)) ^ (A + H_dyad) *
             (1 + Real.log ((R_scale θ_E N : ℕ) : ℝ)) *
-            Real.sqrt ((1 + Real.log (N : ℝ)) ^ 3) := by ring
+            Real.sqrt ((1 + Real.log (N : ℝ)) ^ 3) := by
+          rw [hsqrt_CdN, pow_add]; ring
   have htypeII_hi := (le_abs_self _).trans htypeII_abs
   have hlog_hi := (le_abs_self _).trans hlog_lt.le
   have hpp_lo := (abs_lt.mp hpp_lt).1

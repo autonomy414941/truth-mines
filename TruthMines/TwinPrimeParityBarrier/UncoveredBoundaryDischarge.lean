@@ -590,13 +590,15 @@ theorem twinPrimeConjecture_of_fully_discharged_vaughan_hyperbola
     (hcb : 0 < c_box) (hcu0 : 0 < c_u0)
     (hθE : 0 ≤ θ_E) (hθEU : θ_E < θ_U) (hθEU₀ : θ_E < θ_U₀) (hθE1 : θ_E ≤ 1)
     (hθ : 54 / 100 ≤ θ_switch - ε) (hε_hi : ε ≤ 1 / 1000)
-    (A : ℕ)
+    (A H_dyad : ℕ)
     (U₀ V₀ : ℕ → ℕ)
     (B : ℕ → Finset ℕ) (U₁ U₂ V₁ V₂ W₁ W₂ : ℕ → ℕ → ℕ)
     (η₄ : ℕ → ℝ) (z₀ : ℕ → ℕ) (lam : ℕ → ℕ → ℝ)
     (E_disc E_switch : ℕ → ℝ)
     (hUV₀ : ∀ᶠ N : ℕ in Filter.atTop,
-      1 ≤ U₀ N ∧ U₀ N ≤ ⌊(N : ℝ) ^ (27 / 100 : ℝ)⌋₊ ∧ 1 ≤ V₀ N ∧
+      1 ≤ U₀ N ∧ U₀ N ≤ ⌊(N : ℝ) ^ (27 / 100 : ℝ)⌋₊ ∧
+      1 ≤ V₀ N ∧ V₀ N ≤ ⌊(N : ℝ) ^ (27 / 100 : ℝ)⌋₊ ∧
+      ⌊(N : ℝ) ^ (27 / 100 : ℝ)⌋₊ < (V₀ N + 1) * (U₀ N + 1) ∧
       c_u0 * (N : ℝ) ^ θ_U₀ ≤ (U₀ N : ℝ))
     (hbox_tiling : ∀ᶠ N : ℕ in Filter.atTop,
       (∀ b ∈ B N,
@@ -620,11 +622,12 @@ theorem twinPrimeConjecture_of_fully_discharged_vaughan_hyperbola
         1 ≤ V₁ N b ∧ 2 ≤ V₂ N b ∧ V₁ N b ≤ V₂ N b ∧ V₂ N b ≤ N ∧
         2 ≤ (U₁ N b + 1) * (V₁ N b + 1) ∧
         R_scale θ_E N ≤ V₂ N b - V₁ N b ∧
-        (U₂ N b : ℝ) ≤ C_dyad * ((U₂ N b - U₁ N b : ℕ) : ℝ) ∧
+        (U₂ N b : ℝ) ≤
+          C_dyad * (1 + Real.log (N : ℝ)) ^ (2 * H_dyad) * ((U₂ N b - U₁ N b : ℕ) : ℝ) ∧
         Real.log (((U₂ N b * V₂ N b : ℕ) : ℝ) /
             (((U₁ N b + 1) * (V₁ N b + 1) : ℕ) : ℝ)) /
           (Real.log (((U₁ N b + 1) * (V₁ N b + 1) : ℕ) : ℝ)) ^ 2 ≤
-          C_log / (1 + Real.log (N : ℝ)) ^ (A + 7))
+          C_log / (1 + Real.log (N : ℝ)) ^ (A + H_dyad + 7))
     (hfreq : ∃ᶠ N in Filter.atTop,
       0 ≤ η₄ N ∧ 1 ≤ z₀ N ∧ lam N 1 = 1 ∧
       ((pascadiBuchstabDensity (27 / 100) - 4 * ε) * twinSieveScale C₂ N - E_disc N) ≤
@@ -646,7 +649,7 @@ theorem twinPrimeConjecture_of_fully_discharged_vaughan_hyperbola
           η₄ N * ((shortModulusUFiber (U₁ N) (U₂ N) j).card : ℝ) ^ 2 *
             ((shortModulusVFiber (V₁ N) (V₂ N) j).card : ℝ) ^ 2) ∧
       (2 * Real.sqrt C_dyad * C_box * Real.sqrt (Real.sqrt (η₄ N)) *
-        (N : ℝ) * (1 + Real.log (N : ℝ)) ^ A *
+        (N : ℝ) * (1 + Real.log (N : ℝ)) ^ (A + H_dyad) *
         (1 + Real.log ((R_scale θ_E N : ℕ) : ℝ)) *
         Real.sqrt ((1 + Real.log (N : ℝ)) ^ 3) +
         vaughanTypeIOddSmoothSum ⌊(N : ℝ) ^ (27 / 100 : ℝ)⌋₊ (R_scale θ_E N)
@@ -659,7 +662,7 @@ theorem twinPrimeConjecture_of_fully_discharged_vaughan_hyperbola
   let Dfn : ℕ → ℕ := fun N => ⌊(N : ℝ) ^ (27 / 100 : ℝ)⌋₊
   have hU₀_geom : ∀ᶠ N : ℕ in Filter.atTop,
       1 ≤ U₀ N ∧ U₀ N ≤ N ∧ 1 ≤ V₀ N ∧ c_u0 * (N : ℝ) ^ θ_U₀ ≤ (U₀ N : ℝ) := by
-    filter_upwards [Filter.eventually_ge_atTop 2, hUV₀] with N hN2 ⟨h1, hUD, hV1, hlo⟩
+    filter_upwards [Filter.eventually_ge_atTop 2, hUV₀] with N hN2 ⟨h1, hUD, hV1, _, _, hlo⟩
     have hDN : Dfn N ≤ N := by
       dsimp [Dfn]
       have hN1 : (1 : ℝ) ≤ (N : ℝ) := by exact_mod_cast (show 1 ≤ N by omega)
@@ -673,10 +676,10 @@ theorem twinPrimeConjecture_of_fully_discharged_vaughan_hyperbola
     hC₂ hCunc hcu0 hθE hθEU₀ hθE1 (by norm_num : (0 : ℝ) < 1 / 1000)
     Dfn Dfn U₀ V₀ B U₁ U₂ V₁ V₂ W₁ W₂ hU₀_geom hbox_cover
   have hUV₀_short : ∀ᶠ N : ℕ in Filter.atTop, 1 ≤ U₀ N ∧ U₀ N ≤ Dfn N ∧ 1 ≤ V₀ N :=
-    hUV₀.mono fun _ ⟨h1, h2, h3, _⟩ => ⟨h1, h2, h3⟩
+    hUV₀.mono fun _ ⟨h1, h2, h3, _, _, _⟩ => ⟨h1, h2, h3⟩
   refine twinPrimeConjecture_of_exact_unnormalized_vaughan_hyperbola
     hC₂ hCb hCd hCl hcb hθE hθEU hθE1 hθ hε_hi
-    A U₀ V₀ B U₁ U₂ V₁ V₂ η₄ z₀ lam E_disc E_switch
+    A H_dyad U₀ V₀ B U₁ U₂ V₁ V₂ η₄ z₀ lam E_disc E_switch
     hUV₀_short hbox_tiling hbox_mass hbox_fine ?_
   refine (hfreq.and_eventually hev_unc).mono ?_
   rintro N ⟨⟨hη_nn, hz₀1, hlam1, hcand, hsw, hoff, hbud⟩, hunc_lt⟩

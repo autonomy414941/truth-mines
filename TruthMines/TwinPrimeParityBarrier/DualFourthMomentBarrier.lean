@@ -270,11 +270,13 @@ theorem fourthMomentProgressionOffDiag_eq_of_card_right_eq_one
   simp only [Finset.card_singleton, Nat.cast_one] at hdual
   linarith
 
-/-- **Universal $1 / (2 |V|)$ Dispersion Floor on `η₄`**:
+/-- **Universal $1 / (2 |V|)$ Dispersion Floor on Asymmetric Fibers (`2 |V| ≤ |U|`)**:
 Whenever `U ⊆ ℕ_{>0}`, `1 ≤ V.card`, `2 * V.card ≤ U.card`, and
 `fourthMomentProgressionOffDiag U V ≤ η₄ * |U|^2 * |V|^2`, one necessarily has
-`1 / (2 * |V|) ≤ η₄`. Thus achieving `η₄ → 0` requires `|V| → ∞` on every Type-II residue fiber,
-ruling out modulus cutoffs `E₀` above `min(U, V) ≤ √N`. -/
+`1 / (2 * |V|) ≤ η₄` (in particular, `1 / 2 ≤ η₄` whenever `V.card = 1` and `2 ≤ U.card`, whereas
+fibers with `U.card ≤ 1` have zero off-diagonal sum). Thus any uniform bound `η₄ → 0` across a
+family of fibers containing asymmetric boxes with `2 * |V| ≤ |U|` requires `|V| → ∞` on those
+asymmetric fibers. -/
 theorem inv_two_mul_card_le_of_fourthMoment_bound
     (U V : Finset ℕ) {η₄ : ℝ}
     (hU : ∀ u ∈ U, 1 ≤ u)
@@ -300,6 +302,20 @@ theorem inv_two_mul_card_le_of_fourthMoment_bound
   rw [div_le_iff₀ (by positivity : 0 < 2 * (V.card : ℝ))]
   have hU2V_pos : 0 < (U.card : ℝ) ^ 2 * (V.card : ℝ) := by positivity
   nlinarith
+
+/-- On any fiber with singleton right factor `V.card = 1` and non-singleton left factor `2 ≤ U.card`,
+every fourth-moment bound `fourthMomentProgressionOffDiag U V ≤ η₄ * |U|^2 * |V|^2` forces
+`1 / 2 ≤ η₄` (zero asymptotic saving). -/
+theorem half_le_of_fourthMoment_bound_card_right_eq_one
+    (U V : Finset ℕ) {η₄ : ℝ}
+    (hU : ∀ u ∈ U, 1 ≤ u)
+    (hV1 : V.card = 1)
+    (hU2 : 2 ≤ U.card)
+    (hbound : fourthMomentProgressionOffDiag U V ≤
+      η₄ * (U.card : ℝ) ^ 2 * (V.card : ℝ) ^ 2) :
+    (1 / 2 : ℝ) ≤ η₄ := by
+  have h := inv_two_mul_card_le_of_fourthMoment_bound U V hU (by omega) (by omega) hbound
+  simpa [hV1] using h
 
 /-- **Certified Joint Non-Vacuous Vaughan–Hyperbola Exponent Window
 `(β, θ_E, θ_{U₀}, θ_{V₀}) = (27/100, 275/1000, 28/100, 28/100)`**:
