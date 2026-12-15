@@ -2178,7 +2178,10 @@ def verify_universal_max_nonatom_witnesses() -> tuple[int, int]:
         and three_outer_layers_closed(8)[5:] == (1311, 3933),
         "ThreeOuterLayer: unexpected m=6 -> 7, 8 pairwise/triple crossover",
     )
-    # Cross-atom projection at atom x_{0,0} (bit 0) for m = 3:
+    # Cross-atom projection at atom x_{0,0} (bit 0) for m = 3 (note: at m >= 7 where fixed atom a
+    # fails outer lifting, max(J_out(x_{0,0})) = {14 | (1<<(12+r)) : 0 <= r < m} has size k = m > 3,
+    # so 3-outer layer collapse applies specifically at m = 3 while minimal outer generator
+    # 14 in min(J_out(x_{0,0})) directly closes 2*u_{A/x_{0,0}}(14) <= |A(m)| for all m >= 0):
     am3_x0 = 1 << 15
     rules3_x0 = (
         [[0], [0], [0], [7, am3_x0]]
@@ -2207,21 +2210,27 @@ def verify_universal_max_nonatom_witnesses() -> tuple[int, int]:
         f"ThreeOuterLayer(m=3, x_00): unexpected cross-atom projection {jout_x0_3} {layers_x0_3}",
     )
 
-    # Outer-Subgenerator Dichotomy on ThreeOuterFixedAtom(m=0) and PartialOuterRefuter(m=7, M):
-    # Take B_por = ThreeOuterFixedAtom(m=7) on 20 bits (atom a = bit 19, |B_por| = 123951,
-    # all 24 elements of H_{B_por} contained in S = (1<<19)-1, while {y_0, a} in J(B_por) \ H_{B_por}
-    # has 2*u_{B_por}({y_0, a}) - |B_por| = +287). In C_por(M) on 20 + M bits, y_1 and y_2 become
-    # free and M new tail elements are unlocked by S:
-    # - Outer-Subgenerator Dichotomy: F_1, F_2 in J(B_por) \ J(C_por) strictly contain outer
-    #   generators {y_1} = 1<<7, {y_2} = 1<<11 in J(C_por) \ B_por;
-    # - Empirical cross-check at M in {2, 4} confirms exact linearity in (2^M - 1):
-    #     |C_por(M)| = 161975 + 2*(2^M - 1),
-    #     2*u_{C_por(M)}({y_0, a}) - |C_por(M)| = -37737 < 0  (so {y_0, a} in H_C & B!),
-    #     max_{J_0 in H_{B_por}} (|C_por(M)| - 2*u_{C_por(M)}(J_0)) = 110775 - 2*(2^M - 1),
-    #   so at M = 16 (n = 36, |C_por(16)| = 293045), H_C & B != empty yet EVERY J_0 in H_B fails
-    #   2*u_C(J_0) <= |C| (-20295 < 0), proving H_C <= B is essential in
-    #   all_antimatroids_half_of_inner_half_persistence (while S u {T_r} in H_C \ B and reverse
-    #   sum-slack on J_0 = {y_0, a} = -287 + 37737 = +37450 > 0 both close A_por(16)).
+    # Outer-Subgenerator Dichotomy, PartialOuterRefuter(m=7, M) at M in {0, 2, 4, 16, 17}, and
+    # MaximalHCSumSlack-12 (n = 12, |B| = 137, |C| = 161, H_C <= B):
+    # In PartialOuterRefuter(m=7, M), B_por = ThreeOuterFixedAtom(m=7) on 20 bits (atom a = bit 19,
+    # |B_por| = 123951, all 24 elements of H_{B_por} contained in S = (1<<19)-1, while {y_0, a} in
+    # J(B_por) \ H_{B_por} has 2*u_{B_por}({y_0, a}) - |B_por| = +287). In C_por(M) on 20 + M bits,
+    # y_1 and y_2 become free and M new tail elements T_0..T_{M-1} are unlocked by S:
+    # - Because every T_r requires S = (1<<19)-1, every set in C_por(M) with nonempty M-tail has
+    #   20-bit projection equal to S or S | {a} (giving 2*(2^M - 1) nonempty-tail sets, all of
+    #   which contain every J_0 <= S, and M outer generators S | {T_r} in H_{C_por(M)} \ B_por
+    #   with u_{C_por(M)}(S | {T_r}) = 2^M).
+    # - Evaluating C_por(0) directly (|C_por(0)| = 161975) and cross-checking at M in {2, 4}
+    #   verifies both the 20-bit projection identity and S | {T_r} in H_C \ B:
+    #   * At M = 16 (|C_por(16)| = 293045): H_B cap H_C = empty (max C-slack on H_B is -20295 < 0),
+    #     refuting bilateral half-frequency persistence on H_B when H_C <= B is relaxed to
+    #     H_C cap B != empty, whereas combined sum-slack on F_1 | {t_0} in H_B is still +60520 > 0.
+    #   * At M = 17 (|C_por(17)| = 424117): EVERY J_0 in H_B also fails combined sum-slack
+    #     (max combined sum-slack across all 24 elements of H_B is -70552 < 0), while outer
+    #     generators S | {T_r} in H_C \ B and reverse sum-slack on {y_0, a} (+37450 > 0) close A.
+    # - Independently, MaximalHCSumSlack-12 (n = 12, |B| = 137, |C| = 161) satisfies H_C <= B in
+    #   full, yet M_top = {3, 4, 5} in max(J(C)) cap max(J(B)) cap H_C (2*u_C = 156 <= 161) fails
+    #   even combined sum-slack 2*u_B(M_top) + 2*u_C(M_top) = 300 > 298 = |B| + |C|.
     am_por = 1 << 19
     fb_por = [15 << (4 * idx_p) for idx_p in range(3)]
     rules_b_por: list[list[int]] = []
@@ -2239,29 +2248,36 @@ def verify_universal_max_nonatom_witnesses() -> tuple[int, int]:
         for x in el_b_por
         if x != 0 and sum(1 for b in range(20) if ((x >> b) & 1) and ((x ^ (1 << b)) in sb_por)) == 1
     ]
-    hb_por = [q for q in jb_por if 2 * sum(1 for y in el_b_por if (y & q) == q) <= len(el_b_por)]
+    ub_por_map = {q: sum(1 for y in el_b_por if (y & q) == q) for q in jb_por}
+    hb_por = [q for q in jb_por if 2 * ub_por_map[q] <= len(el_b_por)]
     s_mask_por = (1 << 19) - 1
     q_ya_por = (1 << 3) | am_por
-    ub_ya_por = sum(1 for y in el_b_por if (y & q_ya_por) == q_ya_por)
+    ub_ya_por = ub_por_map[q_ya_por]
+    rules_c0_por = (
+        [[0], [0], [0], [7, am_por], [0], [0], [0], [0], [0], [0], [0], [0]]
+        + [list(fb_por) for _ in range(7)]
+        + [[0]]
+    )
+    el_c0_por_opt = generate_reachable_sets(20, rules_c0_por)
+    require(el_c0_por_opt is not None, "PartialOuterRefuter-C(M=0): failed")
+    el_c0_por = el_c0_por_opt if el_c0_por_opt is not None else []
+    uc0_por_map = {q: sum(1 for z in el_c0_por if (z & q) == q) for q in hb_por}
     require(
         len(el_b_por) == 123951
+        and len(el_c0_por) == 161975
         and len(hb_por) == 24
         and all((q & s_mask_por) == q for q in hb_por)
         and 2 * ub_ya_por - len(el_b_por) == 287,
-        "PartialOuterRefuter-B: unexpected base counts",
+        "PartialOuterRefuter-B/C0: unexpected base counts",
     )
     for m_tail_por in (2, 4):
         nc_por = 20 + m_tail_por
-        rules_c_por = (
-            [[0], [0], [0], [7, am_por], [0], [0], [0], [0], [0], [0], [0], [0]]
-            + [list(fb_por) for _ in range(7)]
-            + [[0]]
-            + [[s_mask_por] for _ in range(m_tail_por)]
-        )
+        rules_c_por = rules_c0_por + [[s_mask_por] for _ in range(m_tail_por)]
         el_c_por_opt = generate_reachable_sets(nc_por, rules_c_por)
         require(el_c_por_opt is not None, f"PartialOuterRefuter-C(M={m_tail_por}): failed")
         el_c_por = el_c_por_opt if el_c_por_opt is not None else []
         sc_por = set(el_c_por)
+        nonempty_proj_por = {z & ((1 << 20) - 1) for z in el_c_por if (z >> 20) != 0}
         jc_por = [
             x
             for x in el_c_por
@@ -2270,27 +2286,105 @@ def verify_universal_max_nonatom_witnesses() -> tuple[int, int]:
         ]
         set_jc_por = set(jc_por)
         jout_por = [r for r in jc_por if r not in sb_por]
+        s_tr_por = [s_mask_por | (1 << (20 + r_p)) for r_p in range(m_tail_por)]
         uc_ya_por = sum(1 for z in el_c_por if (z & q_ya_por) == q_ya_por)
+        t_mult = (1 << m_tail_por) - 1
         max_hb_slack_por = max(
             len(el_c_por) - 2 * sum(1 for z in el_c_por if (z & j0) == j0) for j0 in hb_por
         )
-        t_mult = (1 << m_tail_por) - 1
+        max_hb_sum_por = max(
+            (len(el_b_por) + len(el_c_por))
+            - 2 * (ub_por_map[j0] + sum(1 for z in el_c_por if (z & j0) == j0))
+            for j0 in hb_por
+        )
         require(
             sb_por.issubset(sc_por)
+            and nonempty_proj_por == {s_mask_por, s_mask_por | am_por}
+            and all(
+                (w in set_jc_por)
+                and (w not in sb_por)
+                and sum(1 for z in el_c_por if (z & w) == w) == (1 << m_tail_por)
+                and 2 * sum(1 for z in el_c_por if (z & w) == w) <= len(el_c_por)
+                for w in s_tr_por
+            )
             and all(
                 (j0 in set_jc_por) or any(r != j0 and (j0 & r) == r for r in jout_por)
                 for j0 in jb_por
             )
-            and len(el_c_por) == 161975 + 2 * t_mult
+            and len(el_c_por) == len(el_c0_por) + 2 * t_mult
             and (q_ya_por in set_jc_por)
             and 2 * uc_ya_por - len(el_c_por) == -37737
-            and max_hb_slack_por == 110775 - 2 * t_mult,
+            and max_hb_slack_por
+            == max((len(el_c0_por) + 2 * t_mult) - 2 * (uc0_por_map[j0] + 2 * t_mult) for j0 in hb_por)
+            and max_hb_sum_por
+            == max(
+                (len(el_b_por) - 2 * ub_por_map[j0])
+                + ((len(el_c0_por) + 2 * t_mult) - 2 * (uc0_por_map[j0] + 2 * t_mult))
+                for j0 in hb_por
+            ),
             f"PartialOuterRefuter-C(M={m_tail_por}): empirical cross-check failed",
         )
     t_mult16 = (1 << 16) - 1
+    t_mult17 = (1 << 17) - 1
+    max_c_slack16 = max(
+        (len(el_c0_por) + 2 * t_mult16) - 2 * (uc0_por_map[j0] + 2 * t_mult16) for j0 in hb_por
+    )
+    max_sum_slack16 = max(
+        (len(el_b_por) - 2 * ub_por_map[j0])
+        + ((len(el_c0_por) + 2 * t_mult16) - 2 * (uc0_por_map[j0] + 2 * t_mult16))
+        for j0 in hb_por
+    )
+    max_c_slack17 = max(
+        (len(el_c0_por) + 2 * t_mult17) - 2 * (uc0_por_map[j0] + 2 * t_mult17) for j0 in hb_por
+    )
+    max_sum_slack17 = max(
+        (len(el_b_por) - 2 * ub_por_map[j0])
+        + ((len(el_c0_por) + 2 * t_mult17) - 2 * (uc0_por_map[j0] + 2 * t_mult17))
+        for j0 in hb_por
+    )
     require(
-        110775 - 2 * t_mult16 == -20295 < 0 and (-287 + 37737) == 37450 > 0,
-        "PartialOuterRefuter(M=16): expected H_B failure -20295 < 0 and reverse sum-slack +37450 > 0",
+        max_c_slack16 == -20295 < 0
+        and max_sum_slack16 == 60520 > 0
+        and max_c_slack17 == -151367 < 0
+        and max_sum_slack17 == -70552 < 0
+        and 2 * (1 << 16) <= len(el_c0_por) + 2 * t_mult16
+        and 2 * (1 << 17) <= len(el_c0_por) + 2 * t_mult17
+        and (-287 + 37737) == 37450 > 0,
+        "PartialOuterRefuter(M=16,17): expected M=16 bilateral failure (-20295, sum +60520) and M=17 sum-slack failure (-70552)",
+    )
+
+    rules_mhc_b = [[0], [0], [3], [0], [0], [24, 7], [8]] + [[16 | 32 | 7] for _ in range(5)]
+    rules_mhc_c = [[0], [0], [0], [0], [0], [24, 7], [8]] + [[16 | 32 | 7] for _ in range(5)]
+    el_mhc_b_opt = generate_reachable_sets(12, rules_mhc_b)
+    el_mhc_c_opt = generate_reachable_sets(12, rules_mhc_c)
+    require(
+        el_mhc_b_opt is not None and el_mhc_c_opt is not None,
+        "MaximalHCSumSlack-12: reachability failed",
+    )
+    el_mhc_b = el_mhc_b_opt if el_mhc_b_opt is not None else []
+    el_mhc_c = el_mhc_c_opt if el_mhc_c_opt is not None else []
+    rem_mhc_b = verify_is_antimatroid(12, el_mhc_b, "MaximalHCSumSlack-12-B")
+    rem_mhc_c = verify_is_antimatroid(12, el_mhc_c, "MaximalHCSumSlack-12-C")
+    j_mhc_b = [x for x in el_mhc_b if x != 0 and rem_mhc_b[x].bit_count() == 1]
+    j_mhc_c = [x for x in el_mhc_c if x != 0 and rem_mhc_c[x].bit_count() == 1]
+    h_mhc_c = [
+        x for x in j_mhc_c if 2 * sum(1 for z in el_mhc_c if (z & x) == x) <= len(el_mhc_c)
+    ]
+    m_top_mhc = 8 | 16 | 32
+    ub_m_top = sum(1 for z in el_mhc_b if (z & m_top_mhc) == m_top_mhc)
+    uc_m_top = sum(1 for z in el_mhc_c if (z & m_top_mhc) == m_top_mhc)
+    require(
+        len(el_mhc_b) == 137
+        and len(el_mhc_c) == 161
+        and set(el_mhc_b).issubset(set(el_mhc_c))
+        and set(h_mhc_c).issubset(set(el_mhc_b))
+        and (m_top_mhc in h_mhc_c)
+        and not any(w != m_top_mhc and (w & m_top_mhc) == m_top_mhc for w in j_mhc_c)
+        and not any(w != m_top_mhc and (w & m_top_mhc) == m_top_mhc for w in j_mhc_b)
+        and 2 * ub_m_top == 144 > len(el_mhc_b)
+        and 2 * uc_m_top == 156 <= len(el_mhc_c)
+        and 2 * ub_m_top + 2 * uc_m_top == 300 > 298 == len(el_mhc_b) + len(el_mhc_c),
+        "MaximalHCSumSlack-12: expected maximal H_C element to violate combined sum-slack under H_C <= B",
     )
 
     # (3) Coatom seesaw split verification:
