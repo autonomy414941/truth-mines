@@ -482,7 +482,7 @@ theorem exists_typeCount_efx0_disjoint_walrasian
       (if i ∈ S₀ then w i 0 * (∏ l ∈ (Finset.univ : Finset ι).erase i, w l 2)
        else if i ∈ S₁ then w i 1 * (∏ l ∈ (Finset.univ : Finset ι).erase i, w l 2) else 0) -
         (if i ∈ S₀ then p₀ else if i ∈ S₁ then p₁ else 0)) :
-    ∃ x : ι → Fin 3 → ℕ, IsTypeCountAlloc m x ∧ IsTypeCountEFX0 w x := by
+    ∃ x : ι → Fin 3 → ℕ, IsTypeCountAlloc m x ∧ IsTypeCountEFX0 w x ∧ (∀ i : ι, x i 0 ≤ 1) := by
   let D : ℤ := ∏ l : ι, w l 2
   have hprod_pos : ∀ s : Finset ι, 0 < ∏ l ∈ s, w l 2 := by
     intro s
@@ -499,7 +499,8 @@ theorem exists_typeCount_efx0_disjoint_walrasian
       else if k.val = 1 then (if i ∈ S₁ then 1 else 0)
       else c i,
     ?_,
-    isTypeCountEFX0_of_unit_demand_walrasian hw hσ_pos hσD hdisj hp₀_ge hp₁_ge hsurp_nn hwal hc_inv⟩
+    isTypeCountEFX0_of_unit_demand_walrasian hw hσ_pos hσD hdisj hp₀_ge hp₁_ge hsurp_nn hwal hc_inv,
+    fun i => by dsimp only; split_ifs <;> omega⟩
   intro k
   fin_cases k
   · simpa using (by simp [hcard₀] : (∑ i : ι, if i ∈ S₀ then 1 else 0) = m 0)
@@ -580,58 +581,6 @@ theorem scarce_fav_disjoint_capacity_le_four
   change m₀ < N₀.card at hm₀
   change u₁ < C₁.card at hu₁
   omega
-
-/-- Concrete resolution of the reviewer's overlapping-ratio family `m = (1, 1, N)` (`1 ≤ N`,
-including `N ≥ 5`) with valuation rows `(N + 4, N + 3, 1)`, `(N + 2, N + 1, 1)`, `(1, 3, 2)`,
-`(2, 1, 3)`: whereas separate top-ratio sets `S₀ = S₁ = {0}` collide on agent `0` below catch-up,
-unit-demand disjoint Walrasian water-filling (`S₀ = {0}`, `S₁ = {1}`, `p₀ = 6 * N + 12`,
-`p₁ = 6 * N + 6`, `D = 6`) yields a complete `IsTypeCountEFX0` allocation for every `N ≥ 1`. -/
-theorem exists_typeCount_efx0_reviewer_overlap_family {N : ℕ} (hN : 1 ≤ N) :
-    let w : Fin 4 → Fin 3 → ℤ := fun i k =>
-      match i.val, k.val with
-      | 0, 0 => (N : ℤ) + 4 | 0, 1 => (N : ℤ) + 3 | 0, _ => 1
-      | 1, 0 => (N : ℤ) + 2 | 1, 1 => (N : ℤ) + 1 | 1, _ => 1
-      | 2, 0 => 1           | 2, 1 => 3           | 2, _ => 2
-      | _, 0 => 2           | _, 1 => 1           | _, _ => 3
-    let m : Fin 3 → ℕ := fun k => match k.val with | 0 => 1 | 1 => 1 | _ => N
-    ∃ x : Fin 4 → Fin 3 → ℕ, IsTypeCountAlloc m x ∧ IsTypeCountEFX0 w x := by
-  intro w m
-  have hw : IsNonnegTypeProfile w := by
-    intro i k; fin_cases i <;> fin_cases k <;> simp [w] <;> omega
-  have hw2_pos : ∀ i : Fin 4, 0 < w i 2 := by
-    intro i; fin_cases i <;> simp [w]
-  have hD : (∏ l : Fin 4, w l 2) = 6 := by
-    rw [Fin.prod_univ_four]; simp [w]
-  have hσ_eq : ∀ i : Fin 4,
-      w i 2 * (∏ l ∈ (Finset.univ : Finset (Fin 4)).erase i, w l 2) = 6 := fun i =>
-    (Finset.mul_prod_erase (Finset.univ : Finset (Fin 4)) (fun l => w l 2)
-      (Finset.mem_univ i)).trans hD
-  have hσ0 : (∏ l ∈ (Finset.univ : Finset (Fin 4)).erase (0 : Fin 4), w l 2) = 6 := by
-    have h := hσ_eq 0; change 1 * _ = 6 at h; omega
-  have hσ1 : (∏ l ∈ (Finset.univ : Finset (Fin 4)).erase (1 : Fin 4), w l 2) = 6 := by
-    have h := hσ_eq 1; change 1 * _ = 6 at h; omega
-  have hσ2 : (∏ l ∈ (Finset.univ : Finset (Fin 4)).erase (2 : Fin 4), w l 2) = 3 := by
-    have h := hσ_eq 2; change 2 * _ = 6 at h; omega
-  have hσ3 : (∏ l ∈ (Finset.univ : Finset (Fin 4)).erase (3 : Fin 4), w l 2) = 2 := by
-    have h := hσ_eq 3; change 3 * _ = 6 at h; omega
-  refine exists_typeCount_efx0_disjoint_walrasian hw hw2_pos m
-    (S₀ := {0}) (S₁ := {1}) (p₀ := 6 * (N : ℤ) + 12) (p₁ := 6 * (N : ℤ) + 6)
-    rfl rfl (by decide)
-    (fun _ => by rw [hD]; omega)
-    (fun _ => by rw [hD]; omega)
-    ?_ ?_
-  · intro i
-    fin_cases i <;> simp only [Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk]
-    · rw [hσ0]; simp [w]; omega
-    · rw [hσ1]; simp [w]; omega
-    · simp
-    · simp
-  · intro i j
-    fin_cases i <;> simp only [Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk]
-    · rw [hσ0]; fin_cases j <;> simp [Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk, w] <;> try omega
-    · rw [hσ1]; fin_cases j <;> simp [Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk, w] <;> try omega
-    · rw [hσ2]; fin_cases j <;> simp [Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk, w] <;> try omega
-    · rw [hσ3]; fin_cases j <;> simp [Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk, w] <;> try omega
 
 end DisjointWalrasian
 

@@ -243,7 +243,8 @@ private theorem exists_two_zeros_balanced_frozen_pair
     (hyB_12 : w yB 1 < w yB 2)
     (hfroz : ∀ s : Fin 4, s ≠ xA → s ≠ yB →
       (k₁ : ℤ) * w s 2 ≤ w s 0 ∧ w s 1 + ((k₁ - 1 : ℕ) : ℤ) * w s 2 ≤ w s 0) :
-    ∃ x : Fin 4 → Fin 3 → ℕ, IsTypeCountAlloc m x ∧ IsTypeCountEFX0 w x := by
+    ∃ x : Fin 4 → Fin 3 → ℕ,
+      IsTypeCountAlloc m x ∧ IsTypeCountEFX0 w x ∧ (∀ i : Fin 4, x i 0 ≤ 1) := by
   let x : Fin 4 → Fin 3 → ℕ := fun i k =>
     if k = 0 then (if i ≠ xA ∧ i ≠ yB then 1 else 0)
     else if k = 1 then (if i = xA then 1 else 0)
@@ -259,7 +260,7 @@ private theorem exists_two_zeros_balanced_frozen_pair
     · by_cases hjy : j = yB
       · subst j; simp [x, hjx]
       · simp [x, hjx, hjy]
-  refine ⟨x, ?_, ?_⟩
+  refine ⟨x, ?_, ?_, fun i => by dsimp only [x]; split_ifs <;> omega⟩
   · intro k
     fin_cases k
     · change (∑ i : Fin 4, if i ≠ xA ∧ i ≠ yB then (1 : ℕ) else 0) = m 0
@@ -375,20 +376,77 @@ theorem exists_typeCount_efx0_two_zeros_m1_le_one
     (hm0 : m 0 = 2)
     (hm0_lt : m 0 < (Finset.univ.filter (fun i : Fin 4 => w i 1 < w i 0 ∧ w i 2 < w i 0)).card)
     (hm1 : m 1 ≤ 1) :
-    ∃ x : Fin 4 → Fin 3 → ℕ, IsTypeCountAlloc m x ∧ IsTypeCountEFX0 w x := by
+    ∃ x : Fin 4 → Fin 3 → ℕ,
+      IsTypeCountAlloc m x ∧ IsTypeCountEFX0 w x ∧ (∀ i : Fin 4, x i 0 ≤ 1) := by
   have hw_nn : IsNonnegTypeProfile w := fun i k => le_of_lt (hpos i k)
+  let N₀ : Finset (Fin 4) := Finset.univ.filter (fun i : Fin 4 => w i 1 < w i 0 ∧ w i 2 < w i 0)
+  have hN₀_ge3 : 3 ≤ N₀.card := by dsimp only [N₀] at *; omega
+  have hprod_pos : ∀ s : Finset (Fin 4), 0 < ∏ l ∈ s, w l 2 := fun s =>
+    Finset.prod_induction _ (0 < ·) (fun _ _ => mul_pos) zero_lt_one (fun l _ => hpos l 2)
+  let D : ℤ := ∏ l : Fin 4, w l 2
+  have hD_pos : 0 < D := hprod_pos Finset.univ
+  let σ : Fin 4 → ℤ := fun i => ∏ l ∈ (Finset.univ : Finset (Fin 4)).erase i, w l 2
+  have hσ_pos : ∀ i : Fin 4, 0 < σ i := fun i => hprod_pos _
+  have hσD : ∀ i : Fin 4, w i 2 * σ i = D := fun i =>
+    Finset.mul_prod_erase (Finset.univ : Finset (Fin 4)) (fun l => w l 2) (Finset.mem_univ i)
+  let α : Fin 4 → ℤ := fun i => w i 0 * σ i
+  let β : Fin 4 → ℤ := fun i => w i 1 * σ i
+  have hα_gt_D : ∀ z ∈ N₀, D < α z := by
+    intro z hz
+    have hm := mul_lt_mul_of_pos_right (Finset.mem_filter.mp hz).2.2 (hσ_pos z)
+    rwa [hσD z] at hm
+  have hα_lt_D_not : ∀ z : Fin 4, D ≤ α z → w z 2 < w z 0 := by
+    intro z hle
+    have hne : w z 0 ≠ w z 2 := hstrict z (by decide : (0 : Fin 3) ≠ 2)
+    rw [← hσD z] at hle
+    have h2 := le_of_mul_le_mul_right hle (hσ_pos z)
+    exact lt_of_le_of_ne h2 hne.symm
   by_cases hm1_0 : m 1 = 0
-  · exact exists_typeCount_efx0_three_types_of_zero_stock hw_nn (1 : Fin 3) hm1_0
+  · have hk2_u : 2 ≤ (Finset.univ.filter (fun i : Fin 4 => (0 : ℤ) ≤ α i)).card := by
+      have hEq : Finset.univ.filter (fun i : Fin 4 => (0 : ℤ) ≤ α i) = Finset.univ :=
+        Finset.filter_true_of_mem (fun i _ => le_of_lt (mul_pos (hpos i 0) (hσ_pos i)))
+      rw [hEq]; decide
+    rcases exists_top_subset_threshold α 0 hk2_u with ⟨S₀, hS₀_card, hS₀_ord, _⟩
+    have hex_zN₀ : ∃ z ∈ N₀, z ∉ S₀ := by
+      by_contra hall; push Not at hall
+      have hle := Finset.card_le_card hall; omega
+    have hS₀_gt_D : ∀ s ∈ S₀, D < α s := by
+      intro s hs
+      rcases hex_zN₀ with ⟨z, hzN, hz_notS⟩
+      exact lt_of_lt_of_le (hα_gt_D z hzN) (hS₀_ord s hs z hz_notS)
+    exact exists_typeCount_efx0_separable_walrasian_disjoint hw_nn (fun i => hpos i 2) m
+      (S₀ := S₀) (S₁ := ∅) (hS₀_card.trans hm0.symm) (by simp [hm1_0])
+      (Finset.disjoint_empty_right S₀)
+      (fun s hs j hj => hS₀_ord s hs j hj)
+      (fun s hs => le_of_lt (hα_lt_D_not s (le_of_lt (hS₀_gt_D s hs))))
+      (fun _ hs => False.elim (Finset.notMem_empty _ hs))
+      (fun _ hs => False.elim (Finset.notMem_empty _ hs))
   have hm1_1 : m 1 = 1 := by omega
   by_cases hm2_0 : m 2 = 0
-  · exact exists_typeCount_efx0_three_types_of_zero_stock hw_nn (2 : Fin 3) hm2_0
+  · -- Three singletons `(1,0,0), (1,0,0), (0,1,0)` and one empty bundle `(0,0,0)`:
+    let x : Fin 4 → Fin 3 → ℕ := fun i k =>
+      if k = 0 then (if i = 0 ∨ i = 1 then 1 else 0)
+      else if k = 1 then (if i = 2 then 1 else 0)
+      else 0
+    refine ⟨x, ?_, ?_, fun i => by dsimp only [x]; split_ifs <;> omega⟩
+    · intro k
+      fin_cases k
+      · change (∑ i : Fin 4, x i 0) = m 0; rw [hm0]; decide
+      · change (∑ i : Fin 4, x i 1) = m 1; rw [hm1_1]; decide
+      · change (∑ i : Fin 4, x i 2) = m 2; rw [hm2_0]; decide
+    · intro i j k hxk
+      have hnn := typeVal_nonneg (hw_nn i) (x i)
+      have hxj : typeVal (w i) (x j) = w i k := by
+        rw [typeVal_fin3]
+        fin_cases j <;> fin_cases k <;> simp [x] at hxk ⊢
+      linarith
   by_cases hm2_1 : m 2 = 1
   · -- Four singletons: `(1,0,0), (1,0,0), (0,1,0), (0,0,1)` on `0, 1, 2, 3 : Fin 4`!
     let x : Fin 4 → Fin 3 → ℕ := fun i k =>
       if k = 0 then (if i = 0 ∨ i = 1 then 1 else 0)
       else if k = 1 then (if i = 2 then 1 else 0)
       else if i = 3 then 1 else 0
-    refine ⟨x, ?_, ?_⟩
+    refine ⟨x, ?_, ?_, fun i => by dsimp only [x]; split_ifs <;> omega⟩
     · intro k
       fin_cases k
       · change (∑ i : Fin 4, x i 0) = m 0; rw [hm0]; decide
@@ -401,9 +459,7 @@ theorem exists_typeCount_efx0_two_zeros_m1_le_one
         fin_cases j <;> fin_cases k <;> simp [x] at hxk ⊢
       linarith
   have hm2_ge2 : 2 ≤ m 2 := by omega
-  let N₀ : Finset (Fin 4) := Finset.univ.filter (fun i : Fin 4 => w i 1 < w i 0 ∧ w i 2 < w i 0)
   let A : Finset (Fin 4) := Finset.univ.filter (fun i : Fin 4 => w i 2 < w i 1)
-  have hN₀_ge3 : 3 ≤ N₀.card := by dsimp only [N₀] at *; omega
   -- At least one agent belongs to `A` (otherwise all `≥ 3` agents of `N₀` rank `1` last, contradicting `hmw 1`):
   have hA_ne : A.Nonempty := by
     by_contra hA_emp
@@ -419,16 +475,6 @@ theorem exists_typeCount_efx0_two_zeros_m1_le_one
       fin_cases k <;> [exact le_of_lt hfav.1; exact le_refl _; exact h12]
     have hle2 := le_trans (Finset.card_le_card hsub) (hmw 1)
     omega
-  have hprod_pos : ∀ s : Finset (Fin 4), 0 < ∏ l ∈ s, w l 2 := fun s =>
-    Finset.prod_induction _ (0 < ·) (fun _ _ => mul_pos) zero_lt_one (fun l _ => hpos l 2)
-  let D : ℤ := ∏ l : Fin 4, w l 2
-  have hD_pos : 0 < D := hprod_pos Finset.univ
-  let σ : Fin 4 → ℤ := fun i => ∏ l ∈ (Finset.univ : Finset (Fin 4)).erase i, w l 2
-  have hσ_pos : ∀ i : Fin 4, 0 < σ i := fun i => hprod_pos _
-  have hσD : ∀ i : Fin 4, w i 2 * σ i = D := fun i =>
-    Finset.mul_prod_erase (Finset.univ : Finset (Fin 4)) (fun l => w l 2) (Finset.mem_univ i)
-  let α : Fin 4 → ℤ := fun i => w i 0 * σ i
-  let β : Fin 4 → ℤ := fun i => w i 1 * σ i
   have hβ_gt_D : ∀ i ∈ A, D < β i := by
     intro i hi
     have hm := mul_lt_mul_of_pos_right (Finset.mem_filter.mp hi).2 (hσ_pos i)
@@ -441,16 +487,6 @@ theorem exists_typeCount_efx0_two_zeros_m1_le_one
       exact hi (Finset.mem_filter.mpr ⟨Finset.mem_univ i, hgt⟩)
     have hm := mul_lt_mul_of_pos_right (lt_of_le_of_ne hle hne) (hσ_pos i)
     rwa [hσD i] at hm
-  have hα_gt_D : ∀ z ∈ N₀, D < α z := by
-    intro z hz
-    have hm := mul_lt_mul_of_pos_right (Finset.mem_filter.mp hz).2.2 (hσ_pos z)
-    rwa [hσD z] at hm
-  have hα_lt_D_not : ∀ z : Fin 4, D ≤ α z → w z 2 < w z 0 := by
-    intro z hle
-    have hne : w z 0 ≠ w z 2 := hstrict z (by decide : (0 : Fin 3) ≠ 2)
-    rw [← hσD z] at hle
-    have h2 := le_of_mul_le_mul_right hle (hσ_pos z)
-    exact lt_of_le_of_ne h2 hne.symm
   -- Step 1: Try Shapley–Shubik `DisjointWalrasian` on `(2, 1)`:
   have hcap_d : m 0 + m 1 ≤ Fintype.card (Fin 4) := by simp [hm0, hm1_1]
   rcases exists_shapley_shubik_disjoint_prices α β hcap_d with
@@ -629,7 +665,8 @@ theorem exists_typeCount_efx0_two_zeros_m1_le_one
           else if k.val = 1 then (if i = a₁ then 1 else 0)
           else c i, ?_,
         isTypeCountEFX0_of_singleton_overlap_waterfill hw_nn hσ_pos hσD ha₁S₀ hS₀_in hS₀_out
-          hp₀_ge ha₁_max rfl hp₁_ge hc_inv hcatch_u⟩
+          hp₀_ge ha₁_max rfl hp₁_ge hc_inv hcatch_u,
+        fun i => by dsimp only; split_ifs <;> omega⟩
       intro k
       fin_cases k
       · simpa using (by simp [hS₀_card, hm0] : (∑ i : Fin 4, if i ∈ S₀ then 1 else 0) = m 0)
@@ -840,7 +877,8 @@ theorem exists_typeCount_efx0_two_zeros_min_subfav_le_one
     (hm0 : m 0 = 2)
     (hm0_lt : m 0 < (Finset.univ.filter (fun i : Fin 4 => w i 1 < w i 0 ∧ w i 2 < w i 0)).card)
     (hmin : m 1 ≤ 1 ∨ m 2 ≤ 1) :
-    ∃ x : Fin 4 → Fin 3 → ℕ, IsTypeCountAlloc m x ∧ IsTypeCountEFX0 w x := by
+    ∃ x : Fin 4 → Fin 3 → ℕ,
+      IsTypeCountAlloc m x ∧ IsTypeCountEFX0 w x ∧ (∀ i : Fin 4, x i 0 ≤ 1) := by
   rcases hmin with hm1 | hm2
   · exact exists_typeCount_efx0_two_zeros_m1_le_one hpos hstrict hmw hm0 hm0_lt hm1
   · let sw : Fin 3 → Fin 3 := fun k => if k = 1 then 2 else if k = 2 then 1 else 0
@@ -866,11 +904,11 @@ theorem exists_typeCount_efx0_two_zeros_min_subfav_le_one
         (Finset.univ.filter (fun i : Fin 4 => w i 1 < w i 0 ∧ w i 2 < w i 0)) := by
       ext i; simp [w', sw, and_comm]
     rcases exists_typeCount_efx0_two_zeros_m1_le_one hpos' hstrict' hmw' (m := m') hm0
-      (by rw [hN₀_eq]; exact hm0_lt) hm2 with ⟨x', hx'_alloc, hx'_efx⟩
+      (by rw [hN₀_eq]; exact hm0_lt) hm2 with ⟨x', hx'_alloc, hx'_efx, hx'_le1⟩
     let x : Fin 4 → Fin 3 → ℕ := fun i k => x' i (sw k)
     have hx_val : ∀ i j : Fin 4, typeVal (w i) (x j) = typeVal (w' i) (x' j) := by
       intro i j; rw [typeVal_fin3, typeVal_fin3]; simp [w', x, sw]; ring
-    refine ⟨x, ?_, ?_⟩
+    refine ⟨x, ?_, ?_, fun i => by simpa [x, sw] using hx'_le1 i⟩
     · intro k; have h := hx'_alloc (sw k); fin_cases k <;> simpa [x, m', sw] using h
     · intro i j k hxk
       rw [hx_val i j, hx_val i i]
