@@ -3,7 +3,7 @@ import TruthMines.TutteFiveFlowConjecture.SnarkOddness
 import TruthMines.TutteFiveFlowConjecture.UnconditionalHubClawFiveFlow
 
 /-!
-# Unbounded Oddness, Exact `r_f = 3`, and Unconditional `5`-Flows on `cycSixFlowSnark`
+# Unbounded Oddness, Exact `r_f = 3`, Exact `ω' = 4`, and Unconditional `5`-Flows on `cycSixFlowSnark`
 
 Establishes that the cyclically `6`-edge-connected `K_{1,3}` hub-claw cubic family
 `cycSixFlowSnark (2 * m)` has unbounded oddness `m ≤ oddness (cycSixFlowSnark (2 * m))`, exact flow
@@ -1938,6 +1938,1086 @@ theorem cycSixFlowSnark_hasNowhereZeroIntFlow_five (b : ℕ) :
     (cycSixFlowSnark_isCyclicallySixEdgeConnected b)
     hf hsub
 
+/-! ### Part 5: Exact Weak Oddness `weakOddness (cycSixFlowSnark b) = 4` for All `b ≥ 4` -/
+
+private lemma k2_add_self (x : ZMod 2 × ZMod 2) : x + x = 0 := by
+  rcases x with ⟨x₁, x₂⟩; fin_cases x₁ <;> fin_cases x₂ <;> rfl
+
+private lemma k2_eq_of_add_zero {x y : ZMod 2 × ZMod 2} (h : x + y = 0) : x = y := by
+  have := congrArg (fun z => z + y) h
+  rw [add_assoc, k2_add_self, add_zero, zero_add] at this
+  exact this
+
+private lemma edgeEndpoints_zeroEdges_cycSnarkKleinFlow_subset (b : ℕ) :
+    edgeEndpoints (cycSixFlowSnark b) (zeroEdges (cycSnarkKleinFlow b)) ⊆
+      ({.base .hub, .base (.corner 0 8), .base (.corner 1 8), .base (.corner 2 8)} :
+        Finset (CycSnarkV b)) := by
+  intro w hw
+  rw [mem_edgeEndpoints_iff] at hw
+  rcases hw with ⟨e, he⟩
+  rcases Finset.mem_inter.mp he with ⟨hinc, heZ⟩
+  rw [zeroEdges_cycSnarkKleinFlow b, incidentEdges_cycSixFlowSnark_eq] at heZ
+  simp only [cycSnarkInEdges, cycSnarkOutEdges, Finset.empty_union,
+    Finset.mem_insert, Finset.mem_singleton] at heZ
+  rcases (Finset.mem_filter.mp hinc).2 with hdst | hsrc
+  · rcases heZ with rfl | rfl | rfl <;>
+      (simp [cycSixFlowSnark, remDst] at hdst; subst hdst; simp)
+  · rcases heZ with rfl | rfl | rfl <;>
+      (simp [cycSixFlowSnark, remSrc] at hsrc; subst hsrc; simp)
+
+/-- **Universal Weak Oddness Upper Bound `weakOddness (cycSixFlowSnark b) ≤ 4` (`b : ℕ`)**:
+every member of `cycSixFlowSnark b` admits an even factor with at most `4` odd connected
+components (`kempeEdges (cycSnarkKleinFlow b) (1, 0) (0, 1)`), so `weakOddness (cycSixFlowSnark b) ≤ 4`. -/
+theorem cycSixFlowSnark_weakOddness_le_four (b : ℕ) :
+    weakOddness (cycSixFlowSnark b) ≤ 4 := by
+  let G := cycSixFlowSnark b
+  let φ := cycSnarkKleinFlow b
+  have hcubic := cycSixFlowSnark_isLooplessCubic b
+  have hφ := cycSnarkKleinFlow_isCirculation b
+  let a : ZMod 2 × ZMod 2 := (1, 0)
+  let d : ZMod 2 × ZMod 2 := (0, 1)
+  have ha : a ≠ 0 := by decide
+  have hd : d ≠ 0 := by decide
+  have had : a ≠ d := by decide
+  let F := kempeEdges φ a d
+  let F₁ := colorEdges φ a
+  have hEven : IsEvenFactor G F := isEvenFactor_kempeEdges hcubic hφ ha hd had
+  have hsub : F₁ ⊆ F := by
+    intro e he
+    simp only [F₁, F, colorEdges, kempeEdges, Finset.mem_filter, Finset.mem_univ, true_and] at he ⊢
+    exact Or.inl he
+  let W₀ : Finset (CycSnarkV b) :=
+    {.base .hub, .base (.corner 0 8), .base (.corner 1 8), .base (.corner 2 8)}
+  have hW₀_le4 : W₀.card ≤ 4 := by
+    refine (Finset.card_insert_le _ _).trans (Nat.succ_le_succ ?_)
+    refine (Finset.card_insert_le _ _).trans (Nat.succ_le_succ ?_)
+    refine (Finset.card_insert_le _ _).trans (Nat.succ_le_succ ?_)
+    simp
+  have hD_sub : edgeEndpoints G (zeroEdges φ) ⊆ W₀ :=
+    edgeEndpoints_zeroEdges_cycSnarkKleinFlow_subset b
+  have hhit : ∀ C ∈ factorComponents G F, Odd C.card → (C ∩ W₀).Nonempty := by
+    intro C hC hodd
+    rw [factorComponents, Finset.mem_image] at hC
+    rcases hC with ⟨v₀, _, rfl⟩
+    by_contra hempty
+    rw [Finset.not_nonempty_iff_eq_empty] at hempty
+    have hdeg1 : ∀ w ∈ compOf G F v₀, (incidentEdges G w ∩ F₁).card = 1 := by
+      intro w hw
+      have hwD : w ∉ edgeEndpoints G (zeroEdges φ) := fun hmem =>
+        Finset.notMem_empty w (hempty ▸ Finset.mem_inter.mpr ⟨hw, hD_sub hmem⟩)
+      exact card_incident_colorEdges_of_notMem_zero hcubic hφ ha hwD
+    exact not_odd_card_compOf_of_unit_submatching G F F₁
+      (fun e _ => hcubic.1 e) hsub hdeg1 hodd
+  exact weakOddness_le_of_hasWeakOddnessLe
+    ⟨F, hEven, (oddComponentCount_le_card_of_hitting G F W₀ hhit).trans hW₀_le4⟩
+
+private lemma cutEdges_sum_kleinFour_zero_of_defectFree
+    {V E : Type} [Fintype V] [Fintype E] [DecidableEq V] [DecidableEq E]
+    {G : OrientedGraph V E} (hloop : ∀ e : E, G.src e ≠ G.dst e)
+    {φ : E → ZMod 2 × ZMod 2} (R : Finset V)
+    (hcons : ∀ w ∈ R,
+      (∑ e ∈ Finset.univ.filter (fun e => G.dst e = w), φ e) =
+      ∑ e ∈ Finset.univ.filter (fun e => G.src e = w), φ e) :
+    (∑ e ∈ cutEdges G R, φ e) = 0 := by
+  have hinc_zero : ∀ w ∈ R, (∑ e ∈ incidentEdges G w, φ e) = 0 := by
+    intro w hw
+    have hsplit : incidentEdges G w =
+        Finset.univ.filter (fun e => G.dst e = w) ∪
+        Finset.univ.filter (fun e => G.src e = w) := by
+      apply Finset.ext; intro e; simp [incidentEdges]
+    have hdisj : Disjoint
+        (Finset.univ.filter (fun e : E => G.dst e = w))
+        (Finset.univ.filter (fun e : E => G.src e = w)) := by
+      rw [Finset.disjoint_left]
+      intro e hd hs
+      exact hloop e ((Finset.mem_filter.mp hs).2.trans (Finset.mem_filter.mp hd).2.symm)
+    rw [hsplit, Finset.sum_union hdisj, hcons w hw, k2_add_self]
+  have hsum_zero : ∑ w ∈ R, (∑ e ∈ incidentEdges G w, φ e) = 0 :=
+    Finset.sum_eq_zero hinc_zero
+  have hrew : ∀ w ∈ R,
+      (∑ e ∈ incidentEdges G w, φ e) =
+      ∑ e : E, (if G.dst e = w ∨ G.src e = w then φ e else 0) := by
+    intro w _
+    rw [← Finset.sum_filter]; rfl
+  rw [Finset.sum_congr rfl hrew, Finset.sum_comm] at hsum_zero
+  have hedge : ∀ e : E,
+      (∑ w ∈ R, (if G.dst e = w ∨ G.src e = w then φ e else 0)) =
+      (if e ∈ cutEdges G R then φ e else 0) := by
+    intro e
+    have hne_ep : G.src e ≠ G.dst e := hloop e
+    rw [← Finset.sum_filter]
+    by_cases hs : G.src e ∈ R <;> by_cases hd : G.dst e ∈ R
+    · have hf : R.filter (fun w => G.dst e = w ∨ G.src e = w) = {G.src e, G.dst e} := by
+        apply Finset.ext; intro w
+        simp only [Finset.mem_filter, Finset.mem_insert, Finset.mem_singleton]
+        constructor
+        · rintro ⟨_, rfl | rfl⟩; exact Or.inr rfl; exact Or.inl rfl
+        · rintro (rfl | rfl); exact ⟨hs, Or.inr rfl⟩; exact ⟨hd, Or.inl rfl⟩
+      have hnc : e ∉ cutEdges G R := by simp [mem_cutEdges_iff, CrossesCut, hs, hd]
+      rw [hf, Finset.sum_pair hne_ep, k2_add_self]; simp [hnc]
+    · have hf : R.filter (fun w => G.dst e = w ∨ G.src e = w) = {G.src e} := by
+        apply Finset.ext; intro w
+        simp only [Finset.mem_filter, Finset.mem_singleton]
+        constructor
+        · rintro ⟨hw, rfl | rfl⟩; exact False.elim (hd hw); rfl
+        · rintro rfl; exact ⟨hs, Or.inr rfl⟩
+      have hc : e ∈ cutEdges G R := by simp [mem_cutEdges_iff, CrossesCut, hs, hd]
+      rw [hf, Finset.sum_singleton]; simp [hc]
+    · have hf : R.filter (fun w => G.dst e = w ∨ G.src e = w) = {G.dst e} := by
+        apply Finset.ext; intro w
+        simp only [Finset.mem_filter, Finset.mem_singleton]
+        constructor
+        · rintro ⟨hw, rfl | rfl⟩; rfl; exact False.elim (hs hw)
+        · rintro rfl; exact ⟨hd, Or.inl rfl⟩
+      have hc : e ∈ cutEdges G R := by simp [mem_cutEdges_iff, CrossesCut, hs, hd]
+      rw [hf, Finset.sum_singleton]; simp [hc]
+    · have hf : R.filter (fun w => G.dst e = w ∨ G.src e = w) = ∅ := by
+        apply Finset.ext; intro w
+        simp only [Finset.mem_filter, Finset.notMem_empty, iff_false]
+        rintro ⟨hw, rfl | rfl⟩; exact hd hw; exact hs hw
+      have hnc : e ∉ cutEdges G R := by simp [mem_cutEdges_iff, CrossesCut, hs, hd]
+      rw [hf, Finset.sum_empty]; simp [hnc]
+  have hfin :
+      (∑ e : E, ∑ w ∈ R, (if G.dst e = w ∨ G.src e = w then φ e else 0)) =
+      ∑ e ∈ cutEdges G R, φ e := by
+    rw [Finset.sum_congr rfl (fun e _ => hedge e), ← Finset.sum_filter]
+    congr 1; apply Finset.ext; intro e; simp
+  rwa [hfin] at hsum_zero
+
+private def juncKleinSum {b : ℕ} (φ : CycSnarkE b → ZMod 2 × ZMod 2)
+    (c : Fin 3) (j : Fin (b + 1)) : ZMod 2 × ZMod 2 :=
+  φ (juncWire b c j 0) + φ (juncWire b c j 1) + φ (juncWire b c j 2) + φ (juncWire b c j 3)
+
+private lemma sum_juncWireSet_eq {b : ℕ} (φ : CycSnarkE b → ZMod 2 × ZMod 2)
+    (c : Fin 3) (j : Fin (b + 1)) :
+    (∑ e ∈ juncWireSet b c j, φ e) = juncKleinSum φ c j := by
+  have h0 : juncWire b c j 0 ∉
+      ({juncWire b c j 1, juncWire b c j 2, juncWire b c j 3} : Finset (CycSnarkE b)) := by
+    simp [juncWire]
+  have h1 : juncWire b c j 1 ∉
+      ({juncWire b c j 2, juncWire b c j 3} : Finset (CycSnarkE b)) := by
+    simp [juncWire]
+  have h2 : juncWire b c j 2 ≠ juncWire b c j 3 := by simp [juncWire]
+  rw [juncWireSet, Finset.sum_insert h0, Finset.sum_insert h1, Finset.sum_pair h2]
+  dsimp [juncKleinSum]
+  simp [add_assoc]
+
+private lemma juncKleinSum_eq_of_defectFree_block {b : ℕ}
+    {φ : CycSnarkE b → ZMod 2 × ZMod 2} (c : Fin 3) (i : Fin b)
+    (hcons : ∀ w ∈ blockUnitVerts b c i,
+      (∑ e ∈ Finset.univ.filter (fun e => (cycSixFlowSnark b).dst e = w), φ e) =
+      ∑ e ∈ Finset.univ.filter (fun e => (cycSixFlowSnark b).src e = w), φ e) :
+    juncKleinSum φ c i.castSucc = juncKleinSum φ c i.succ := by
+  have hcut := cutEdges_sum_kleinFour_zero_of_defectFree
+    (cycSixFlowSnark_loopless b) (blockUnitVerts b c i) hcons
+  have hcs_ne : i.castSucc ≠ i.succ := by
+    intro h; have hv := congrArg Fin.val h; dsimp at hv; omega
+  rw [cutEdges_blockUnitVerts,
+      Finset.sum_union (disjoint_juncWireSet_of_ne b (Or.inr hcs_ne)),
+      sum_juncWireSet_eq, sum_juncWireSet_eq] at hcut
+  exact k2_eq_of_add_zero hcut
+
+private lemma spoke_eq_juncKleinSum_of_defectFree_corner {b : ℕ}
+    {φ : CycSnarkE b → ZMod 2 × ZMod 2} (c : Fin 3)
+    (hcons : ∀ w ∈ cornerUnitVerts b c,
+      (∑ e ∈ Finset.univ.filter (fun e => (cycSixFlowSnark b).dst e = w), φ e) =
+      ∑ e ∈ Finset.univ.filter (fun e => (cycSixFlowSnark b).src e = w), φ e) :
+    φ (.rem (.spoke c)) =
+      juncKleinSum φ (c - 1) (Fin.last b) + juncKleinSum φ c 0 := by
+  have hcut := cutEdges_sum_kleinFour_zero_of_defectFree
+    (cycSixFlowSnark_loopless b) (cornerUnitVerts b c) hcons
+  let U := juncWireSet b (c - 1) (Fin.last b) ∪ juncWireSet b c 0
+  have hsp_not_U : CycSnarkE.rem (.spoke c) ∉ U := by
+    simp [U, juncWireSet, juncWire]
+  have hc_sub : c - 1 ≠ c := (show ∀ c' : Fin 3, c' - 1 ≠ c' by decide) c
+  rw [cutEdges_cornerUnitVerts, Finset.sum_insert hsp_not_U,
+      Finset.sum_union (disjoint_juncWireSet_of_ne b (Or.inl hc_sub)),
+      sum_juncWireSet_eq, sum_juncWireSet_eq] at hcut
+  exact k2_eq_of_add_zero hcut
+
+/-! ### `UInt32` Nowhere-Zero Klein-Four Transfer Tables Across Two Superposed `X`-Blocks -/
+
+private def kVal : Fin 3 → ZMod 2 × ZMod 2
+  | 0 => (1, 0)
+  | 1 => (0, 1)
+  | 2 => (1, 1)
+
+private def kValEnc (x : ZMod 2 × ZMod 2) : Fin 3 :=
+  if x = (1, 0) then 0 else if x = (0, 1) then 1 else 2
+
+private lemma kVal_kValEnc_of_ne_zero {x : ZMod 2 × ZMod 2} (hx : x ≠ 0) :
+    kVal (kValEnc x) = x := by
+  revert x hx; decide
+
+private def kvOk (a d g : Fin 3) : Bool :=
+  decide (kVal a + kVal d + kVal g = 0)
+
+private def fin3Mod (n : ℕ) : Fin 3 :=
+  ⟨n % 3, Nat.mod_lt _ (by decide)⟩
+
+private def isNzSum81 (x : Fin 81) : Bool :=
+  let a := fin3Mod (x.val / 27)
+  let d := fin3Mod (x.val / 9)
+  let g := fin3Mod (x.val / 3)
+  let h := fin3Mod x.val
+  decide (kVal a + kVal d + kVal g + kVal h ≠ 0)
+
+private lemma isNzSum81_enc4_iff :
+    ∀ a d g h : Fin 3,
+      isNzSum81 (enc4 a d g h) = true ↔ kVal a + kVal d + kVal g + kVal h ≠ 0 := by
+  decide
+
+private def kp0Row (r : Fin 27) : UInt32 :=
+  match r.val with
+  | 0 => 0x0a0 | 1 => 0x004 | 2 => 0x002 | 3 => 0x040 | 5 => 0x001
+  | 6 => 0x008 | 7 => 0x001 | 10 => 0x080 | 11 => 0x010 | 12 => 0x020
+  | 13 => 0x044 | 14 => 0x008 | 15 => 0x010 | 16 => 0x002 | 19 => 0x100
+  | 20 => 0x020 | 21 => 0x100 | 23 => 0x004 | 24 => 0x080 | 25 => 0x040
+  | 26 => 0x00a
+  | _ => 0
+
+private def kp0Tbl (r : Fin 27) (c : Fin 9) : Bool :=
+  (((kp0Row r) >>> c.val.toUInt32) &&& 1) == 1
+
+private def kp1Row (r : Fin 9) : UInt32 :=
+  match r.val with
+  | 0 => 0x00000a0 | 1 => 0x4004040 | 2 => 0x2002008 | 3 => 0x4010004 | 4 => 0x0008800
+  | 5 => 0x1000401 | 6 => 0x0802002 | 7 => 0x0101001 | 8 => 0x0280000
+  | _ => 0
+
+private def kp1Tbl (r : Fin 9) (c : Fin 27) : Bool :=
+  (((kp1Row r) >>> c.val.toUInt32) &&& 1) == 1
+
+private def kp2Row (r : Fin 27) : UInt32 :=
+  match r.val with
+  | 1 => 0x2020000 | 2 => 0x0404000 | 3 => 0x0820000 | 4 => 0x1100000 | 5 => 0x0200800
+  | 6 => 0x0410000 | 7 => 0x0088000 | 8 => 0x0001400 | 9 => 0x2800000 | 10 => 0x0100100
+  | 11 => 0x0080020 | 12 => 0x1000100 | 14 => 0x0040004 | 15 => 0x0200080 | 16 => 0x0040040
+  | 17 => 0x000000a | 18 => 0x0014000 | 19 => 0x0000880 | 20 => 0x0000410 | 21 => 0x0008020
+  | 22 => 0x0000044 | 23 => 0x0000208 | 24 => 0x0001010 | 25 => 0x0000202
+  | _ => 0
+
+private def kp2Tbl (r : Fin 27) (c : Fin 27) : Bool :=
+  (((kp2Row r) >>> c.val.toUInt32) &&& 1) == 1
+
+private def kp3Row (r : Fin 27) : UInt32 :=
+  match r.val with
+  | 1 => 0x0820000 | 2 => 0x0410000 | 3 => 0x2020000 | 4 => 0x1100000 | 5 => 0x0088000
+  | 6 => 0x0404000 | 7 => 0x0200800 | 8 => 0x0001400 | 9 => 0x2800000 | 10 => 0x1000100
+  | 11 => 0x0200080 | 12 => 0x0100100 | 14 => 0x0040040 | 15 => 0x0080020 | 16 => 0x0040004
+  | 17 => 0x000000a | 18 => 0x0014000 | 19 => 0x0008020 | 20 => 0x0001010 | 21 => 0x0000880
+  | 22 => 0x0000044 | 23 => 0x0000202 | 24 => 0x0000410 | 25 => 0x0000208
+  | _ => 0
+
+private def kp3Tbl (r : Fin 27) (c : Fin 27) : Bool :=
+  (((kp3Row r) >>> c.val.toUInt32) &&& 1) == 1
+
+private def kp4Row (r : Fin 27) : UInt32 :=
+  match r.val with
+  | 1 => 0x0820000 | 2 => 0x0410000 | 3 => 0x2020000 | 4 => 0x1100000 | 5 => 0x0088000
+  | 6 => 0x0404000 | 7 => 0x0200800 | 8 => 0x0001400 | 9 => 0x2800000 | 10 => 0x1000100
+  | 11 => 0x0200080 | 12 => 0x0100100 | 14 => 0x0040040 | 15 => 0x0080020 | 16 => 0x0040004
+  | 17 => 0x000000a | 18 => 0x0014000 | 19 => 0x0008020 | 20 => 0x0001010 | 21 => 0x0000880
+  | 22 => 0x0000044 | 23 => 0x0000202 | 24 => 0x0000410 | 25 => 0x0000208
+  | _ => 0
+
+private def kp4Tbl (r : Fin 27) (c : Fin 27) : Bool :=
+  (((kp4Row r) >>> c.val.toUInt32) &&& 1) == 1
+
+private def kp23Row (r : Fin 27) : UInt32 :=
+  match r.val with
+  | 1 => 0x000020a | 2 => 0x0040044 | 3 => 0x000020a | 4 => 0x0001410 | 5 => 0x0200880
+  | 6 => 0x0040044 | 7 => 0x0088020 | 8 => 0x1100100 | 9 => 0x000020a | 10 => 0x0001410
+  | 11 => 0x0088020 | 12 => 0x0001410 | 14 => 0x0414000 | 15 => 0x0200880 | 16 => 0x0414000
+  | 17 => 0x2820000 | 18 => 0x0040044 | 19 => 0x0200880 | 20 => 0x1100100 | 21 => 0x0088020
+  | 22 => 0x0414000 | 23 => 0x2820000 | 24 => 0x1100100 | 25 => 0x2820000
+  | _ => 0
+
+private def kp23Tbl (r : Fin 27) (c : Fin 27) : Bool :=
+  (((kp23Row r) >>> c.val.toUInt32) &&& 1) == 1
+
+private def kp234Row (r : Fin 27) : UInt32 :=
+  match r.val with
+  | 1 => 0x2820000 | 2 => 0x0414000 | 3 => 0x2820000 | 4 => 0x1100100 | 5 => 0x0200880
+  | 6 => 0x0414000 | 7 => 0x0088020 | 8 => 0x0001410 | 9 => 0x2820000 | 10 => 0x1100100
+  | 11 => 0x0088020 | 12 => 0x1100100 | 14 => 0x0040044 | 15 => 0x0200880 | 16 => 0x0040044
+  | 17 => 0x000020a | 18 => 0x0414000 | 19 => 0x0200880 | 20 => 0x0001410 | 21 => 0x0088020
+  | 22 => 0x0040044 | 23 => 0x000020a | 24 => 0x0001410 | 25 => 0x000020a
+  | _ => 0
+
+private def kp234Tbl (r : Fin 27) (c : Fin 27) : Bool :=
+  (((kp234Row r) >>> c.val.toUInt32) &&& 1) == 1
+
+private def kp1234Row (r : Fin 81) : UInt32 :=
+  match r.val with
+  | 0 => 0x02888a0 | 1 => 0x0040044 | 2 => 0x000020a | 9 => 0x0414000 | 10 => 0x0200880
+  | 11 => 0x0001410 | 12 => 0x0200880 | 13 => 0x0040044 | 14 => 0x000020a | 15 => 0x0001410
+  | 16 => 0x000020a | 18 => 0x2820000 | 19 => 0x1100100 | 20 => 0x0088020 | 21 => 0x1100100
+  | 23 => 0x0040044 | 24 => 0x0088020 | 25 => 0x0040044 | 26 => 0x000020a | 27 => 0x0414000
+  | 28 => 0x0088020 | 29 => 0x0001410 | 30 => 0x0088020 | 31 => 0x0040044 | 32 => 0x000020a
+  | 33 => 0x0001410 | 34 => 0x000020a | 39 => 0x0414000 | 40 => 0x02888a0 | 41 => 0x0001410
+  | 46 => 0x2820000 | 47 => 0x0414000 | 48 => 0x2820000 | 49 => 0x1100100 | 50 => 0x0200880
+  | 51 => 0x0414000 | 52 => 0x0200880 | 53 => 0x0001410 | 54 => 0x2820000 | 55 => 0x1100100
+  | 56 => 0x0200880 | 57 => 0x1100100 | 59 => 0x0040044 | 60 => 0x0200880 | 61 => 0x0040044
+  | 62 => 0x000020a | 64 => 0x2820000 | 65 => 0x0414000 | 66 => 0x2820000 | 67 => 0x1100100
+  | 68 => 0x0088020 | 69 => 0x0414000 | 70 => 0x0088020 | 71 => 0x0001410 | 78 => 0x2820000
+  | 79 => 0x1100100 | 80 => 0x02888a0
+  | _ => 0
+
+private def kp1234Tbl (r : Fin 81) (c : Fin 27) : Bool :=
+  (((kp1234Row r) >>> c.val.toUInt32) &&& 1) == 1
+
+private def kyRow (r : Fin 27) : UInt32 :=
+  match r.val with
+  | 0 => 0x1001111 | 1 => 0x282020a | 2 => 0x0454044 | 3 => 0x0822208 | 4 => 0x1101511
+  | 6 => 0x4450040 | 8 => 0x1101511 | 9 => 0x282220a | 10 => 0x0100511 | 12 => 0x1101510
+  | 13 => 0x2022202 | 14 => 0x0454044 | 16 => 0x4450040 | 17 => 0x282220a | 18 => 0x4454044
+  | 20 => 0x0100511 | 22 => 0x4454044 | 23 => 0x0822208 | 24 => 0x1101510 | 25 => 0x282020a
+  | 26 => 0x4444004
+  | _ => 0
+
+private def kyTbl (r : Fin 27) (c : Fin 27) : Bool :=
+  (((kyRow r) >>> c.val.toUInt32) &&& 1) == 1
+
+private def kw1ARow (r : Fin 9) : UInt32 :=
+  match r.val with
+  | 0 => 0x7d7775f | 1 => 0x392371b | 2 => 0x5555555 | 3 => 0x392371b | 4 => 0x7d7775f
+  | 5 => 0x6c7624e | 6 => 0x5555555 | 7 => 0x6c7624e | 8 => 0x7d7775f
+  | _ => 0
+
+private def kw1ATbl (r : Fin 9) (c : Fin 27) : Bool :=
+  (((kw1ARow r) >>> c.val.toUInt32) &&& 1) == 1
+
+private def kw1BRow (r : Fin 27) : UInt32 :=
+  match r.val with
+  | 0 => 0x6c7624e | 1 => 0x5555555 | 2 => 0x392371b | 3 => 0x4454044 | 4 => 0x4454044
+  | 5 => 0x392371b | 6 => 0x282220a | 7 => 0x5555555 | 8 => 0x282220a | 9 => 0x4454044
+  | 10 => 0x4454044 | 11 => 0x392371b | 12 => 0x6c7624e | 13 => 0x5555555 | 14 => 0x392371b
+  | 15 => 0x6c7624e | 16 => 0x1101511 | 17 => 0x1101511 | 18 => 0x282220a | 19 => 0x5555555
+  | 20 => 0x282220a | 21 => 0x6c7624e | 22 => 0x1101511 | 23 => 0x1101511 | 24 => 0x6c7624e
+  | 25 => 0x5555555 | 26 => 0x392371b
+  | _ => 0
+
+private def kw1BTbl (r : Fin 27) (c : Fin 27) : Bool :=
+  (((kw1BRow r) >>> c.val.toUInt32) &&& 1) == 1
+
+private def kw1CRow (r : Fin 81) : UInt32 :=
+  match r.val with
+  | 0 => 0x6c7624e | 1 => 0x1101511 | 2 => 0x1101511 | 3 => 0x282220a | 4 => 0x5555555
+  | 5 => 0x282220a | 6 => 0x4454044 | 7 => 0x4454044 | 8 => 0x392371b | 9 => 0x282220a
+  | 10 => 0x1101511 | 12 => 0x282220a | 13 => 0x1101511 | 15 => 0x4454044 | 16 => 0x4454044
+  | 17 => 0x392371b | 18 => 0x4454044 | 20 => 0x1101511 | 21 => 0x282220a | 22 => 0x5555555
+  | 23 => 0x282220a | 24 => 0x4454044 | 26 => 0x1101511 | 27 => 0x282220a | 28 => 0x1101511
+  | 30 => 0x282220a | 31 => 0x1101511 | 33 => 0x4454044 | 34 => 0x4454044 | 35 => 0x392371b
+  | 36 => 0x6c7624e | 37 => 0x1101511 | 38 => 0x1101511 | 39 => 0x282220a | 40 => 0x5555555
+  | 41 => 0x282220a | 42 => 0x4454044 | 43 => 0x4454044 | 44 => 0x392371b | 45 => 0x6c7624e
+  | 46 => 0x1101511 | 47 => 0x1101511 | 49 => 0x4454044 | 50 => 0x282220a | 52 => 0x4454044
+  | 53 => 0x282220a | 54 => 0x4454044 | 56 => 0x1101511 | 57 => 0x282220a | 58 => 0x5555555
+  | 59 => 0x282220a | 60 => 0x4454044 | 62 => 0x1101511 | 63 => 0x6c7624e | 64 => 0x1101511
+  | 65 => 0x1101511 | 67 => 0x4454044 | 68 => 0x282220a | 70 => 0x4454044 | 71 => 0x282220a
+  | 72 => 0x6c7624e | 73 => 0x1101511 | 74 => 0x1101511 | 75 => 0x282220a | 76 => 0x5555555
+  | 77 => 0x282220a | 78 => 0x4454044 | 79 => 0x4454044 | 80 => 0x392371b
+  | _ => 0
+
+private def kw1CTbl (r : Fin 81) (c : Fin 27) : Bool :=
+  (((kw1CRow r) >>> c.val.toUInt32) &&& 1) == 1
+
+private def kw1DRow (r : Fin 81) : UInt32 :=
+  match r.val with
+  | 0 => 0x1101511 | 1 => 0x282220a | 2 => 0x4454044 | 3 => 0x1101511 | 4 => 0x7d7775f
+  | 6 => 0x1101511 | 8 => 0x7d7775f | 9 => 0x392371b | 10 => 0x282220a | 11 => 0x282220a
+  | 12 => 0x5555555 | 13 => 0x282220a | 14 => 0x5555555 | 15 => 0x282220a | 17 => 0x392371b
+  | 18 => 0x5555555 | 19 => 0x4454044 | 20 => 0x4454044 | 21 => 0x4454044 | 22 => 0x5555555
+  | 24 => 0x392371b | 25 => 0x392371b | 26 => 0x4454044 | 27 => 0x1101511 | 28 => 0x6c7624e
+  | 29 => 0x6c7624e | 30 => 0x1101511 | 31 => 0x392371b | 32 => 0x1101511 | 34 => 0x1101511
+  | 35 => 0x392371b | 36 => 0x7d7775f | 37 => 0x282220a | 39 => 0x1101511 | 40 => 0x282220a
+  | 41 => 0x4454044 | 43 => 0x282220a | 44 => 0x7d7775f | 45 => 0x6c7624e | 46 => 0x4454044
+  | 48 => 0x4454044 | 49 => 0x6c7624e | 50 => 0x4454044 | 51 => 0x392371b | 52 => 0x392371b
+  | 53 => 0x4454044 | 54 => 0x1101511 | 55 => 0x6c7624e | 56 => 0x6c7624e | 58 => 0x5555555
+  | 59 => 0x1101511 | 60 => 0x1101511 | 61 => 0x1101511 | 62 => 0x5555555 | 63 => 0x6c7624e
+  | 65 => 0x282220a | 66 => 0x5555555 | 67 => 0x282220a | 68 => 0x5555555 | 69 => 0x282220a
+  | 70 => 0x282220a | 71 => 0x6c7624e | 72 => 0x7d7775f | 74 => 0x4454044 | 76 => 0x7d7775f
+  | 77 => 0x4454044 | 78 => 0x1101511 | 79 => 0x282220a | 80 => 0x4454044
+  | _ => 0
+
+private def kw1DTbl (r : Fin 81) (c : Fin 27) : Bool :=
+  (((kw1DRow r) >>> c.val.toUInt32) &&& 1) == 1
+
+private def kw1ERow (r : Fin 27) : UInt32 :=
+  match r.val with
+  | 0 => 0x6c7624e | 1 => 0x5555555 | 2 => 0x392371b | 3 => 0x4454044 | 4 => 0x6c7624e
+  | 5 => 0x6c7624e | 6 => 0x282220a | 7 => 0x6c7624e | 8 => 0x6c7624e | 9 => 0x5555555
+  | 10 => 0x4454044 | 11 => 0x5555555 | 12 => 0x6c7624e | 13 => 0x5555555 | 14 => 0x392371b
+  | 15 => 0x5555555 | 16 => 0x1101511 | 17 => 0x5555555 | 18 => 0x392371b | 19 => 0x392371b
+  | 20 => 0x282220a | 21 => 0x392371b | 22 => 0x392371b | 23 => 0x1101511 | 24 => 0x6c7624e
+  | 25 => 0x5555555 | 26 => 0x392371b
+  | _ => 0
+
+private def kw1ETbl (r : Fin 27) (c : Fin 27) : Bool :=
+  (((kw1ERow r) >>> c.val.toUInt32) &&& 1) == 1
+
+private def kw2ARow (r : Fin 9) : UInt32 :=
+  match r.val with
+  | 0 => 0x6c7624e | 1 => 0x1101511 | 2 => 0x1101511 | 3 => 0x282220a | 4 => 0x5555555
+  | 5 => 0x282220a | 6 => 0x4454044 | 7 => 0x4454044 | 8 => 0x392371b
+  | _ => 0
+
+private def kw2ATbl (r : Fin 9) (c : Fin 27) : Bool :=
+  (((kw2ARow r) >>> c.val.toUInt32) &&& 1) == 1
+
+private def kw2BRow (r : Fin 27) : UInt32 :=
+  match r.val with
+  | 0 => 0x6c7624e | 1 => 0x1101511 | 2 => 0x1101511 | 4 => 0x4454044 | 5 => 0x282220a
+  | 7 => 0x4454044 | 8 => 0x282220a | 9 => 0x4454044 | 11 => 0x1101511 | 12 => 0x282220a
+  | 13 => 0x5555555 | 14 => 0x282220a | 15 => 0x4454044 | 17 => 0x1101511 | 18 => 0x282220a
+  | 19 => 0x1101511 | 21 => 0x282220a | 22 => 0x1101511 | 24 => 0x4454044 | 25 => 0x4454044
+  | 26 => 0x392371b
+  | _ => 0
+
+private def kw2BTbl (r : Fin 27) (c : Fin 27) : Bool :=
+  (((kw2BRow r) >>> c.val.toUInt32) &&& 1) == 1
+
+private def kw2CRow (r : Fin 81) : UInt32 :=
+  match r.val with
+  | 0 => 0x6c7624e | 1 => 0x1101511 | 2 => 0x1101511 | 4 => 0x4454044 | 5 => 0x282220a
+  | 7 => 0x4454044 | 8 => 0x282220a | 12 => 0x282220a | 13 => 0x1101511 | 15 => 0x4454044
+  | 17 => 0x1101511 | 21 => 0x282220a | 22 => 0x1101511 | 24 => 0x4454044 | 26 => 0x1101511
+  | 27 => 0x282220a | 28 => 0x1101511 | 34 => 0x4454044 | 35 => 0x282220a | 36 => 0x4454044
+  | 38 => 0x1101511 | 39 => 0x282220a | 40 => 0x5555555 | 41 => 0x282220a | 42 => 0x4454044
+  | 44 => 0x1101511 | 45 => 0x282220a | 46 => 0x1101511 | 52 => 0x4454044 | 53 => 0x282220a
+  | 54 => 0x4454044 | 56 => 0x1101511 | 58 => 0x4454044 | 59 => 0x282220a | 63 => 0x4454044
+  | 65 => 0x1101511 | 67 => 0x4454044 | 68 => 0x282220a | 72 => 0x282220a | 73 => 0x1101511
+  | 75 => 0x282220a | 76 => 0x1101511 | 78 => 0x4454044 | 79 => 0x4454044 | 80 => 0x392371b
+  | _ => 0
+
+private def kw2CTbl (r : Fin 81) (c : Fin 27) : Bool :=
+  (((kw2CRow r) >>> c.val.toUInt32) &&& 1) == 1
+
+private def kw2DRow (r : Fin 81) : UInt32 :=
+  match r.val with
+  | 0 => 0x1101511 | 1 => 0x282220a | 2 => 0x4454044 | 4 => 0x1101511 | 8 => 0x1101511
+  | 9 => 0x392371b | 10 => 0x282220a | 11 => 0x282220a | 13 => 0x282220a | 14 => 0x5555555
+  | 17 => 0x1101511 | 18 => 0x5555555 | 19 => 0x4454044 | 20 => 0x4454044 | 22 => 0x1101511
+  | 25 => 0x392371b | 26 => 0x4454044 | 27 => 0x1101511 | 29 => 0x6c7624e | 30 => 0x1101511
+  | 31 => 0x392371b | 32 => 0x1101511 | 35 => 0x282220a | 36 => 0x282220a | 39 => 0x1101511
+  | 40 => 0x282220a | 41 => 0x4454044 | 44 => 0x282220a | 45 => 0x282220a | 48 => 0x4454044
+  | 49 => 0x6c7624e | 50 => 0x4454044 | 51 => 0x392371b | 53 => 0x4454044 | 54 => 0x1101511
+  | 55 => 0x6c7624e | 58 => 0x4454044 | 60 => 0x1101511 | 61 => 0x1101511 | 62 => 0x5555555
+  | 63 => 0x4454044 | 66 => 0x5555555 | 67 => 0x282220a | 69 => 0x282220a | 70 => 0x282220a
+  | 71 => 0x6c7624e | 72 => 0x4454044 | 76 => 0x4454044 | 78 => 0x1101511 | 79 => 0x282220a
+  | 80 => 0x4454044
+  | _ => 0
+
+private def kw2DTbl (r : Fin 81) (c : Fin 27) : Bool :=
+  (((kw2DRow r) >>> c.val.toUInt32) &&& 1) == 1
+
+private def kw2ERow (r : Fin 27) : UInt32 :=
+  match r.val with
+  | 0 => 0x6c7624e | 1 => 0x5555555 | 2 => 0x392371b | 3 => 0x4454044 | 4 => 0x4454044
+  | 5 => 0x4454044 | 6 => 0x282220a | 7 => 0x282220a | 8 => 0x282220a | 9 => 0x4454044
+  | 10 => 0x4454044 | 11 => 0x4454044 | 12 => 0x6c7624e | 13 => 0x5555555 | 14 => 0x392371b
+  | 15 => 0x1101511 | 16 => 0x1101511 | 17 => 0x1101511 | 18 => 0x282220a | 19 => 0x282220a
+  | 20 => 0x282220a | 21 => 0x1101511 | 22 => 0x1101511 | 23 => 0x1101511 | 24 => 0x6c7624e
+  | 25 => 0x5555555 | 26 => 0x392371b
+  | _ => 0
+
+private def kw2ETbl (r : Fin 27) (c : Fin 27) : Bool :=
+  (((kw2ERow r) >>> c.val.toUInt32) &&& 1) == 1
+
+private def kreach1Chunk (q : Nat) : UInt32 :=
+  match q with
+  | 0 => 0x60c6aee
+  | 1 => 0x561dc35
+  | 2 => 0x3bab183
+  | _ => 0
+
+private def kreach1Tbl (x : Fin 81) : Bool :=
+  (((kreach1Chunk (x.val / 27)) >>> (x.val % 27).toUInt32) &&& 1) == 1
+
+private lemma kp0_step :
+    ∀ L0 y0 y1 : Fin 3, kvOk L0 y0 y1 = true →
+    ∀ y23 R2 : Fin 3, kvOk y0 y23 R2 = true →
+    ∀ y22 y2 : Fin 3, kvOk y1 y22 y2 = true →
+    kp0Tbl (enc3 L0 y22 y23) (enc2 R2 y2) = true := by decide
+
+private lemma kp1_step :
+    ∀ y3 y4 R0 : Fin 3, kvOk y3 y4 R0 = true →
+    ∀ L1 y5 : Fin 3, kvOk y3 L1 y5 = true →
+    ∀ y2 y6 : Fin 3, kvOk y2 y4 y6 = true →
+    kp1Tbl (enc2 L1 y2) (enc3 R0 y5 y6) = true := by decide
+
+private lemma kp2_step :
+    ∀ y7 y8 y9 : Fin 3, kvOk y7 y8 y9 = true →
+    ∀ y5 y10 : Fin 3, kvOk y5 y7 y10 = true →
+    ∀ y11 R1 : Fin 3, kvOk y8 y11 R1 = true →
+    ∀ y6 y12 : Fin 3, kvOk y6 y9 y12 = true →
+    kp2Tbl (enc3 y5 y6 R1) (enc3 y10 y11 y12) = true := by decide
+
+private lemma kp3_step :
+    ∀ y13 y14 y15 : Fin 3, kvOk y13 y14 y15 = true →
+    ∀ y10 y16 : Fin 3, kvOk y10 y13 y16 = true →
+    ∀ y11 y17 : Fin 3, kvOk y11 y14 y17 = true →
+    ∀ y12 y18 : Fin 3, kvOk y12 y15 y18 = true →
+    kp3Tbl (enc3 y10 y11 y12) (enc3 y16 y17 y18) = true := by decide
+
+private lemma kp4_step :
+    ∀ y19 y20 y21 : Fin 3, kvOk y19 y20 y21 = true →
+    ∀ y16 L2 : Fin 3, kvOk y16 y19 L2 = true →
+    ∀ y17 y22 : Fin 3, kvOk y17 y20 y22 = true →
+    ∀ y18 y23 : Fin 3, kvOk y18 y21 y23 = true →
+    kp4Tbl (enc3 y16 y17 y18) (enc3 L2 y22 y23) = true := by decide
+
+private lemma kp23_step :
+    ∀ r a : Fin 27, kp2Tbl r a = true →
+    ∀ b : Fin 27, kp3Tbl a b = true →
+    kp23Tbl r b = true := by decide
+
+private lemma kp234_step :
+    ∀ r b : Fin 27, kp23Tbl r b = true →
+    ∀ c : Fin 27, kp4Tbl b c = true →
+    kp234Tbl r c = true := by decide
+
+private lemma kp1234_step :
+    ∀ L1 y2 R0 y5 y6 : Fin 3, kp1Tbl (enc2 L1 y2) (enc3 R0 y5 y6) = true →
+    ∀ R1 : Fin 3, ∀ c : Fin 27, kp234Tbl (enc3 y5 y6 R1) c = true →
+    kp1234Tbl (enc4 L1 y2 R0 R1) c = true := by decide
+
+private lemma ky_step :
+    ∀ L0 y22 y23 R2 y2 : Fin 3, kp0Tbl (enc3 L0 y22 y23) (enc2 R2 y2) = true →
+    ∀ L1 R0 R1 L2 : Fin 3, kp1234Tbl (enc4 L1 y2 R0 R1) (enc3 L2 y22 y23) = true →
+    kyTbl (enc3 L0 L1 L2) (enc3 R0 R1 R2) = true := by decide
+
+private lemma kw1A_step :
+    ∀ jw0 jw1 jw2 jw3 : Fin 3, isNzSum81 (enc4 jw0 jw1 jw2 jw3) = true →
+    ∀ mL0 r0 : Fin 3, kvOk jw0 mL0 r0 = true →
+    ∀ g0R : Fin 27, kyTbl (enc3 mL0 jw1 jw2) g0R = true →
+    kw1ATbl (enc2 jw3 r0) g0R = true := by decide
+
+private lemma kw1B_step :
+    ∀ jw3 r0 mR0 p0_0 p0_1 : Fin 3, kw1ATbl (enc2 jw3 r0) (enc3 mR0 p0_0 p0_1) = true →
+    ∀ r4 mL1 : Fin 3, kvOk r4 mR0 mL1 = true →
+    ∀ g1R : Fin 27, kyTbl (enc3 mL1 p0_0 p0_1) g1R = true →
+    kw1BTbl (enc3 jw3 r0 r4) g1R = true := by decide
+
+private lemma kw1C_step :
+    ∀ jw3 r0 r4 mR1 p1_0 p1_1 : Fin 3, kw1BTbl (enc3 jw3 r0 r4) (enc3 mR1 p1_0 p1_1) = true →
+    ∀ mL2 jw3_o : Fin 3, kvOk mR1 mL2 jw3_o = true →
+    ∀ g2R : Fin 27, kyTbl (enc3 mL2 p1_0 p1_1) g2R = true →
+    kw1CTbl (enc4 jw3 r0 r4 jw3_o) g2R = true := by decide
+
+private lemma kw1D_step :
+    ∀ jw3 r0 r4 jw3_o mR2 p2_0 p2_1 : Fin 3,
+      kw1CTbl (enc4 jw3 r0 r4 jw3_o) (enc3 mR2 p2_0 p2_1) = true →
+    ∀ mL3 r1 : Fin 3, kvOk mR2 mL3 r1 = true →
+    ∀ r2 : Fin 3, kvOk r1 jw3 r2 = true →
+    ∀ g3R : Fin 27, kyTbl (enc3 mL3 p2_0 p2_1) g3R = true →
+    kw1DTbl (enc4 r0 r2 r4 jw3_o) g3R = true := by decide
+
+private lemma kw1E_step :
+    ∀ r0 r2 r4 jw3_o mR3 p3_0 p3_1 : Fin 3,
+      kw1DTbl (enc4 r0 r2 r4 jw3_o) (enc3 mR3 p3_0 p3_1) = true →
+    ∀ mL4 : Fin 3, kvOk r0 mR3 mL4 = true →
+    ∀ g4R : Fin 27, kyTbl (enc3 mL4 p3_0 p3_1) g4R = true →
+    kw1ETbl (enc3 r2 r4 jw3_o) g4R = true := by decide
+
+private lemma kw1F_step :
+    ∀ r2 r4 jw3_o mR4 p4_0 p4_1 : Fin 3,
+      kw1ETbl (enc3 r2 r4 jw3_o) (enc3 mR4 p4_0 p4_1) = true →
+    ∀ mL5 r3 : Fin 3, kvOk mR4 mL5 r3 = true →
+    kvOk r2 r3 r4 = true →
+    ∀ jw0_o jw1_o jw2_o : Fin 3, kyTbl (enc3 mL5 p4_0 p4_1) (enc3 jw0_o jw1_o jw2_o) = true →
+    kreach1Tbl (enc4 jw0_o jw1_o jw2_o jw3_o) = true := by decide
+
+private lemma kw2A_step :
+    ∀ jw0 jw1 jw2 jw3 : Fin 3, kreach1Tbl (enc4 jw0 jw1 jw2 jw3) = true →
+    ∀ mL0 r0 : Fin 3, kvOk jw0 mL0 r0 = true →
+    ∀ g0R : Fin 27, kyTbl (enc3 mL0 jw1 jw2) g0R = true →
+    kw2ATbl (enc2 jw3 r0) g0R = true := by decide
+
+private lemma kw2B_step :
+    ∀ jw3 r0 mR0 p0_0 p0_1 : Fin 3, kw2ATbl (enc2 jw3 r0) (enc3 mR0 p0_0 p0_1) = true →
+    ∀ r4 mL1 : Fin 3, kvOk r4 mR0 mL1 = true →
+    ∀ g1R : Fin 27, kyTbl (enc3 mL1 p0_0 p0_1) g1R = true →
+    kw2BTbl (enc3 jw3 r0 r4) g1R = true := by decide
+
+private lemma kw2C_step :
+    ∀ jw3 r0 r4 mR1 p1_0 p1_1 : Fin 3, kw2BTbl (enc3 jw3 r0 r4) (enc3 mR1 p1_0 p1_1) = true →
+    ∀ mL2 jw3_o : Fin 3, kvOk mR1 mL2 jw3_o = true →
+    ∀ g2R : Fin 27, kyTbl (enc3 mL2 p1_0 p1_1) g2R = true →
+    kw2CTbl (enc4 jw3 r0 r4 jw3_o) g2R = true := by decide
+
+private lemma kw2D_step :
+    ∀ jw3 r0 r4 jw3_o mR2 p2_0 p2_1 : Fin 3,
+      kw2CTbl (enc4 jw3 r0 r4 jw3_o) (enc3 mR2 p2_0 p2_1) = true →
+    ∀ mL3 r1 : Fin 3, kvOk mR2 mL3 r1 = true →
+    ∀ r2 : Fin 3, kvOk r1 jw3 r2 = true →
+    ∀ g3R : Fin 27, kyTbl (enc3 mL3 p2_0 p2_1) g3R = true →
+    kw2DTbl (enc4 r0 r2 r4 jw3_o) g3R = true := by decide
+
+private lemma kw2E_step :
+    ∀ r0 r2 r4 jw3_o mR3 p3_0 p3_1 : Fin 3,
+      kw2DTbl (enc4 r0 r2 r4 jw3_o) (enc3 mR3 p3_0 p3_1) = true →
+    ∀ mL4 : Fin 3, kvOk r0 mR3 mL4 = true →
+    ∀ g4R : Fin 27, kyTbl (enc3 mL4 p3_0 p3_1) g4R = true →
+    kw2ETbl (enc3 r2 r4 jw3_o) g4R = true := by decide
+
+private lemma kw2F_unsat :
+    ∀ r2 r4 jw3_o mR4 p4_0 p4_1 : Fin 3,
+      kw2ETbl (enc3 r2 r4 jw3_o) (enc3 mR4 p4_0 p4_1) = true →
+    ∀ mL5 r3 : Fin 3, kvOk mR4 mL5 r3 = true →
+    kvOk r2 r3 r4 = true →
+    ∀ jw0_o jw1_o jw2_o : Fin 3, kyTbl (enc3 mL5 p4_0 p4_1) (enc3 jw0_o jw1_o jw2_o) = true →
+    False := by decide
+
+private lemma kvOk_of_eq_add {x y z : ZMod 2 × ZMod 2}
+    (hx : x ≠ 0) (hy : y ≠ 0) (hz : z ≠ 0) (h : x = y + z) :
+    kvOk (kValEnc x) (kValEnc y) (kValEnc z) = true := by
+  revert x y z hx hy hz h; decide
+
+private lemma kvOk_of_add_eq {x y z : ZMod 2 × ZMod 2}
+    (hx : x ≠ 0) (hy : y ≠ 0) (hz : z ≠ 0) (h : x + y = z) :
+    kvOk (kValEnc x) (kValEnc y) (kValEnc z) = true := by
+  revert x y z hx hy hz h; decide
+
+private lemma kvOk_of_zero_eq_add3 {x y z : ZMod 2 × ZMod 2}
+    (hx : x ≠ 0) (hy : y ≠ 0) (hz : z ≠ 0) (h : 0 = x + (y + z)) :
+    kvOk (kValEnc x) (kValEnc y) (kValEnc z) = true := by
+  revert x y z hx hy hz h; decide
+
+private lemma kvOk_of_add3_eq_zero {x y z : ZMod 2 × ZMod 2}
+    (hx : x ≠ 0) (hy : y ≠ 0) (hz : z ≠ 0) (h : x + (y + z) = 0) :
+    kvOk (kValEnc x) (kValEnc y) (kValEnc z) = true := by
+  revert x y z hx hy hz h; decide
+
+private lemma kv12_of_cons {b : ℕ} {φ : CycSnarkE b → ZMod 2 × ZMod 2}
+    (hnz : ∀ e : CycSnarkE b, φ e ≠ 0) {w : CycSnarkV b}
+    (hcons : (∑ e ∈ Finset.univ.filter (fun e => (cycSixFlowSnark b).dst e = w), φ e) =
+      ∑ e ∈ Finset.univ.filter (fun e => (cycSixFlowSnark b).src e = w), φ e)
+    {e₁ e₂ e₃ : CycSnarkE b}
+    (hin : cycSnarkInEdges b w = {e₁})
+    (hout : cycSnarkOutEdges b w = {e₂, e₃}) (h23 : e₂ ≠ e₃) :
+    kvOk (kValEnc (φ e₁)) (kValEnc (φ e₂)) (kValEnc (φ e₃)) = true := by
+  rw [filter_dst_cycSixFlowSnark_eq, filter_src_cycSixFlowSnark_eq, hin, hout,
+      Finset.sum_singleton, Finset.sum_pair h23] at hcons
+  exact kvOk_of_eq_add (hnz e₁) (hnz e₂) (hnz e₃) hcons
+
+private lemma kv21_of_cons {b : ℕ} {φ : CycSnarkE b → ZMod 2 × ZMod 2}
+    (hnz : ∀ e : CycSnarkE b, φ e ≠ 0) {w : CycSnarkV b}
+    (hcons : (∑ e ∈ Finset.univ.filter (fun e => (cycSixFlowSnark b).dst e = w), φ e) =
+      ∑ e ∈ Finset.univ.filter (fun e => (cycSixFlowSnark b).src e = w), φ e)
+    {e₁ e₂ e₃ : CycSnarkE b}
+    (hin : cycSnarkInEdges b w = {e₁, e₂}) (h12 : e₁ ≠ e₂)
+    (hout : cycSnarkOutEdges b w = {e₃}) :
+    kvOk (kValEnc (φ e₁)) (kValEnc (φ e₂)) (kValEnc (φ e₃)) = true := by
+  rw [filter_dst_cycSixFlowSnark_eq, filter_src_cycSixFlowSnark_eq, hin, hout,
+      Finset.sum_pair h12, Finset.sum_singleton] at hcons
+  exact kvOk_of_add_eq (hnz e₁) (hnz e₂) (hnz e₃) hcons
+
+private lemma kv03_of_cons {b : ℕ} {φ : CycSnarkE b → ZMod 2 × ZMod 2}
+    (hnz : ∀ e : CycSnarkE b, φ e ≠ 0) {w : CycSnarkV b}
+    (hcons : (∑ e ∈ Finset.univ.filter (fun e => (cycSixFlowSnark b).dst e = w), φ e) =
+      ∑ e ∈ Finset.univ.filter (fun e => (cycSixFlowSnark b).src e = w), φ e)
+    {e₁ e₂ e₃ : CycSnarkE b}
+    (hin : cycSnarkInEdges b w = ∅)
+    (hout : cycSnarkOutEdges b w = {e₁, e₂, e₃})
+    (h1 : e₁ ∉ ({e₂, e₃} : Finset (CycSnarkE b))) (h23 : e₂ ≠ e₃) :
+    kvOk (kValEnc (φ e₁)) (kValEnc (φ e₂)) (kValEnc (φ e₃)) = true := by
+  rw [filter_dst_cycSixFlowSnark_eq, filter_src_cycSixFlowSnark_eq, hin, hout,
+      Finset.sum_empty, Finset.sum_insert h1, Finset.sum_pair h23] at hcons
+  exact kvOk_of_zero_eq_add3 (hnz e₁) (hnz e₂) (hnz e₃) hcons
+
+private lemma kv30_of_cons {b : ℕ} {φ : CycSnarkE b → ZMod 2 × ZMod 2}
+    (hnz : ∀ e : CycSnarkE b, φ e ≠ 0) {w : CycSnarkV b}
+    (hcons : (∑ e ∈ Finset.univ.filter (fun e => (cycSixFlowSnark b).dst e = w), φ e) =
+      ∑ e ∈ Finset.univ.filter (fun e => (cycSixFlowSnark b).src e = w), φ e)
+    {e₁ e₂ e₃ : CycSnarkE b}
+    (hin : cycSnarkInEdges b w = {e₁, e₂, e₃})
+    (h1 : e₁ ∉ ({e₂, e₃} : Finset (CycSnarkE b))) (h23 : e₂ ≠ e₃)
+    (hout : cycSnarkOutEdges b w = ∅) :
+    kvOk (kValEnc (φ e₁)) (kValEnc (φ e₂)) (kValEnc (φ e₃)) = true := by
+  rw [filter_dst_cycSixFlowSnark_eq, filter_src_cycSixFlowSnark_eq, hin, hout,
+      Finset.sum_insert h1, Finset.sum_pair h23, Finset.sum_empty] at hcons
+  exact kvOk_of_add3_eq_zero (hnz e₁) (hnz e₂) (hnz e₃) hcons
+
+private lemma kyTbl_of_gad_defectFree {b : ℕ} {φ : CycSnarkE b → ZMod 2 × ZMod 2}
+    (hnz : ∀ e : CycSnarkE b, φ e ≠ 0) (k : CycEdge b)
+    (hk : ∀ u : Fin 18,
+      (∑ e ∈ Finset.univ.filter (fun e => (cycSixFlowSnark b).dst e = .gad k u), φ e) =
+      ∑ e ∈ Finset.univ.filter (fun e => (cycSixFlowSnark b).src e = .gad k u), φ e) :
+    kyTbl
+      (enc3 (kValEnc (φ (.mainL k)))
+            (kValEnc (φ (.pass (cycPrev b k) 0)))
+            (kValEnc (φ (.pass (cycPrev b k) 1))))
+      (enc3 (kValEnc (φ (.mainR k)))
+            (kValEnc (φ (.pass k 0)))
+            (kValEnc (φ (.pass k 1)))) = true := by
+  have hu0 := kv12_of_cons hnz (hk 0) rfl rfl (by simp)
+  have hu1 := kv21_of_cons hnz (hk 1) rfl (by simp) rfl
+  have hu2 := kv21_of_cons hnz (hk 2) rfl (by simp) rfl
+  have hu3 := kv03_of_cons hnz (hk 3) rfl rfl (by simp) (by simp)
+  have hu4 := kv21_of_cons hnz (hk 4) rfl (by simp) rfl
+  have hu5 := kv21_of_cons hnz (hk 5) rfl (by simp) rfl
+  have hu6 := kv03_of_cons hnz (hk 6) rfl rfl (by simp) (by simp)
+  have hu7 := kv21_of_cons hnz (hk 7) rfl (by simp) rfl
+  have hu8 := kv12_of_cons hnz (hk 8) rfl rfl (by simp)
+  have hu9 := kv21_of_cons hnz (hk 9) rfl (by simp) rfl
+  have hu10 := kv03_of_cons hnz (hk 10) rfl rfl (by simp) (by simp)
+  have hu11 := kv21_of_cons hnz (hk 11) rfl (by simp) rfl
+  have hu12 := kv21_of_cons hnz (hk 12) rfl (by simp) rfl
+  have hu13 := kv21_of_cons hnz (hk 13) rfl (by simp) rfl
+  have hu14 := kv03_of_cons hnz (hk 14) rfl rfl (by simp) (by simp)
+  have hu15 := kv30_of_cons hnz (hk 15) rfl (by simp) (by simp) rfl
+  have hu16 := kv21_of_cons hnz (hk 16) rfl (by simp) rfl
+  have hu17 := kv21_of_cons hnz (hk 17) rfl (by simp) rfl
+  have hp0 := kp0_step _ _ _ hu0 _ _ hu1 _ _ hu2
+  have hp1 := kp1_step _ _ _ hu3 _ _ hu4 _ _ hu5
+  have hp2 := kp2_step _ _ _ hu6 _ _ hu7 _ _ hu8 _ _ hu9
+  have hp3 := kp3_step _ _ _ hu10 _ _ hu11 _ _ hu12 _ _ hu13
+  have hp4 := kp4_step _ _ _ hu14 _ _ hu15 _ _ hu16 _ _ hu17
+  have hp23 := kp23_step _ _ hp2 _ hp3
+  have hp234 := kp234_step _ _ hp23 _ hp4
+  have hp1234 := kp1234_step _ _ _ _ _ hp1 _ _ hp234
+  exact ky_step _ _ _ _ _ hp0 _ _ _ _ hp1234
+
+private def kJuncState {b : ℕ} (φ : CycSnarkE b → ZMod 2 × ZMod 2)
+    (c : Fin 3) (j : Fin (b + 1)) : Fin 81 :=
+  enc4 (kValEnc (φ (juncWire b c j 0)))
+       (kValEnc (φ (juncWire b c j 1)))
+       (kValEnc (φ (juncWire b c j 2)))
+       (kValEnc (φ (juncWire b c j 3)))
+
+private lemma isNzSum81_kJuncState_of_ne_zero {b : ℕ}
+    {φ : CycSnarkE b → ZMod 2 × ZMod 2} (hnz : ∀ e : CycSnarkE b, φ e ≠ 0)
+    (c : Fin 3) (j : Fin (b + 1))
+    (hsum : juncKleinSum φ c j ≠ 0) :
+    isNzSum81 (kJuncState φ c j) = true := by
+  rw [kJuncState, isNzSum81_enc4_iff]
+  rw [kVal_kValEnc_of_ne_zero (hnz _), kVal_kValEnc_of_ne_zero (hnz _),
+      kVal_kValEnc_of_ne_zero (hnz _), kVal_kValEnc_of_ne_zero (hnz _)]
+  exact hsum
+
+private lemma kBlock_local_constraints {b : ℕ} {φ : CycSnarkE b → ZMod 2 × ZMod 2}
+    (hnz : ∀ e : CycSnarkE b, φ e ≠ 0) (c : Fin 3) (i : Fin b)
+    (hcons : ∀ w ∈ blockUnitVerts b c i,
+      (∑ e ∈ Finset.univ.filter (fun e => (cycSixFlowSnark b).dst e = w), φ e) =
+      ∑ e ∈ Finset.univ.filter (fun e => (cycSixFlowSnark b).src e = w), φ e) :
+    ∃ (mL0 mL1 mL2 mL3 mL4 mL5 r0 r1 r2 r3 r4 : Fin 3)
+      (mR0 p0_0 p0_1 mR1 p1_0 p1_1 mR2 p2_0 p2_1 mR3 p3_0 p3_1 mR4 p4_0 p4_1 : Fin 3),
+      let jw0 := kValEnc (φ (juncWire b c i.castSucc 0))
+      let jw1 := kValEnc (φ (juncWire b c i.castSucc 1))
+      let jw2 := kValEnc (φ (juncWire b c i.castSucc 2))
+      let jw3 := kValEnc (φ (juncWire b c i.castSucc 3))
+      let jw0_o := kValEnc (φ (juncWire b c i.succ 0))
+      let jw1_o := kValEnc (φ (juncWire b c i.succ 1))
+      let jw2_o := kValEnc (φ (juncWire b c i.succ 2))
+      let jw3_o := kValEnc (φ (juncWire b c i.succ 3))
+      kvOk jw0 mL0 r0 = true ∧
+      kyTbl (enc3 mL0 jw1 jw2) (enc3 mR0 p0_0 p0_1) = true ∧
+      kvOk r4 mR0 mL1 = true ∧
+      kyTbl (enc3 mL1 p0_0 p0_1) (enc3 mR1 p1_0 p1_1) = true ∧
+      kvOk mR1 mL2 jw3_o = true ∧
+      kyTbl (enc3 mL2 p1_0 p1_1) (enc3 mR2 p2_0 p2_1) = true ∧
+      kvOk mR2 mL3 r1 = true ∧
+      kvOk r1 jw3 r2 = true ∧
+      kyTbl (enc3 mL3 p2_0 p2_1) (enc3 mR3 p3_0 p3_1) = true ∧
+      kvOk r0 mR3 mL4 = true ∧
+      kyTbl (enc3 mL4 p3_0 p3_1) (enc3 mR4 p4_0 p4_1) = true ∧
+      kvOk mR4 mL5 r3 = true ∧
+      kvOk r2 r3 r4 = true ∧
+      kyTbl (enc3 mL5 p4_0 p4_1) (enc3 jw0_o jw1_o jw2_o) = true := by
+  have hbv : ∀ v : Fin 8,
+      (∑ e ∈ Finset.univ.filter (fun e => (cycSixFlowSnark b).dst e = .base (.block c i v)), φ e) =
+      ∑ e ∈ Finset.univ.filter (fun e => (cycSixFlowSnark b).src e = .base (.block c i v)), φ e :=
+    fun v => hcons _ (Finset.mem_filter.mpr ⟨Finset.mem_univ _, by simp [isBlockUnitVert]⟩)
+  have hgv : ∀ (s : Fin 6) (u : Fin 18),
+      (∑ e ∈ Finset.univ.filter (fun e => (cycSixFlowSnark b).dst e = .gad (.bStep c i s) u), φ e) =
+      ∑ e ∈ Finset.univ.filter (fun e => (cycSixFlowSnark b).src e = .gad (.bStep c i s) u), φ e :=
+    fun s u => hcons _ (Finset.mem_filter.mpr ⟨Finset.mem_univ _, by simp [isBlockUnitVert, isBlockStep]⟩)
+  refine ⟨kValEnc (φ (.mainL (.bStep c i 0))),
+    kValEnc (φ (.mainL (.bStep c i 1))),
+    kValEnc (φ (.mainL (.bStep c i 2))),
+    kValEnc (φ (.mainL (.bStep c i 3))),
+    kValEnc (φ (.mainL (.bStep c i 4))),
+    kValEnc (φ (.mainL (.bStep c i 5))),
+    kValEnc (φ (.rem (.bRem c i 0))),
+    kValEnc (φ (.rem (.bRem c i 1))),
+    kValEnc (φ (.rem (.bRem c i 2))),
+    kValEnc (φ (.rem (.bRem c i 3))),
+    kValEnc (φ (.rem (.bRem c i 4))),
+    kValEnc (φ (.mainR (.bStep c i 0))),
+    kValEnc (φ (.pass (.bStep c i 0) 0)),
+    kValEnc (φ (.pass (.bStep c i 0) 1)),
+    kValEnc (φ (.mainR (.bStep c i 1))),
+    kValEnc (φ (.pass (.bStep c i 1) 0)),
+    kValEnc (φ (.pass (.bStep c i 1) 1)),
+    kValEnc (φ (.mainR (.bStep c i 2))),
+    kValEnc (φ (.pass (.bStep c i 2) 0)),
+    kValEnc (φ (.pass (.bStep c i 2) 1)),
+    kValEnc (φ (.mainR (.bStep c i 3))),
+    kValEnc (φ (.pass (.bStep c i 3) 0)),
+    kValEnc (φ (.pass (.bStep c i 3) 1)),
+    kValEnc (φ (.mainR (.bStep c i 4))),
+    kValEnc (φ (.pass (.bStep c i 4) 0)),
+    kValEnc (φ (.pass (.bStep c i 4) 1)), ?_⟩
+  have hv0 : kvOk (kValEnc (φ (juncWire b c i.castSucc 0)))
+      (kValEnc (φ (.mainL (.bStep c i 0)))) (kValEnc (φ (.rem (.bRem c i 0)))) = true :=
+    kv12_of_cons hnz (hbv 0) (by simp [cycSnarkInEdges, juncWire, juncStep_castSucc]) rfl (by simp)
+  have hg0 : kyTbl
+      (enc3 (kValEnc (φ (.mainL (.bStep c i 0))))
+            (kValEnc (φ (juncWire b c i.castSucc 1)))
+            (kValEnc (φ (juncWire b c i.castSucc 2))))
+      (enc3 (kValEnc (φ (.mainR (.bStep c i 0))))
+            (kValEnc (φ (.pass (.bStep c i 0) 0)))
+            (kValEnc (φ (.pass (.bStep c i 0) 1)))) = true := by
+    simpa [juncWire, juncStep_castSucc] using kyTbl_of_gad_defectFree hnz (.bStep c i 0) (hgv 0)
+  have hv4 := kv21_of_cons hnz (hbv 4) rfl (by simp) rfl
+  have hg1 := kyTbl_of_gad_defectFree hnz (.bStep c i 1) (hgv 1)
+  have hv6 : kvOk (kValEnc (φ (.mainR (.bStep c i 1))))
+      (kValEnc (φ (.mainL (.bStep c i 2))))
+      (kValEnc (φ (juncWire b c i.succ 3))) = true :=
+    kv12_of_cons hnz (hbv 6) rfl rfl (by simp [juncWire])
+  have hg2 := kyTbl_of_gad_defectFree hnz (.bStep c i 2) (hgv 2)
+  have hv2 := kv12_of_cons hnz (hbv 2) rfl rfl (by simp)
+  have hv3 : kvOk (kValEnc (φ (.rem (.bRem c i 1))))
+      (kValEnc (φ (juncWire b c i.castSucc 3)))
+      (kValEnc (φ (.rem (.bRem c i 2)))) = true :=
+    kv21_of_cons hnz (hbv 3) rfl (by simp [juncWire]) rfl
+  have hg3 := kyTbl_of_gad_defectFree hnz (.bStep c i 3) (hgv 3)
+  have hv1 := kv21_of_cons hnz (hbv 1) rfl (by simp) rfl
+  have hg4 := kyTbl_of_gad_defectFree hnz (.bStep c i 4) (hgv 4)
+  have hv5 := kv12_of_cons hnz (hbv 5) rfl rfl (by simp)
+  have hv7 := kv21_of_cons hnz (hbv 7) rfl (by simp) rfl
+  have hg5 : kyTbl
+      (enc3 (kValEnc (φ (.mainL (.bStep c i 5))))
+            (kValEnc (φ (.pass (.bStep c i 4) 0)))
+            (kValEnc (φ (.pass (.bStep c i 4) 1))))
+      (enc3 (kValEnc (φ (juncWire b c i.succ 0)))
+            (kValEnc (φ (juncWire b c i.succ 1)))
+            (kValEnc (φ (juncWire b c i.succ 2)))) = true := by
+    simpa [juncWire, juncStep_succ, cycPrev] using kyTbl_of_gad_defectFree hnz (.bStep c i 5) (hgv 5)
+  exact ⟨hv0, hg0, hv4, hg1, hv6, hg2, hv2, hv3, hg3, hv1, hg4, hv5, hv7, hg5⟩
+
+private lemma juncKleinSum_zero_of_two_defectFree_blocks {b : ℕ}
+    {φ : CycSnarkE b → ZMod 2 × ZMod 2} (hnz : ∀ e : CycSnarkE b, φ e ≠ 0)
+    (c : Fin 3) (i₀ i₁ : Fin b) (hadj : i₀.succ = i₁.castSucc)
+    (hcons₀ : ∀ w ∈ blockUnitVerts b c i₀,
+      (∑ e ∈ Finset.univ.filter (fun e => (cycSixFlowSnark b).dst e = w), φ e) =
+      ∑ e ∈ Finset.univ.filter (fun e => (cycSixFlowSnark b).src e = w), φ e)
+    (hcons₁ : ∀ w ∈ blockUnitVerts b c i₁,
+      (∑ e ∈ Finset.univ.filter (fun e => (cycSixFlowSnark b).dst e = w), φ e) =
+      ∑ e ∈ Finset.univ.filter (fun e => (cycSixFlowSnark b).src e = w), φ e) :
+    juncKleinSum φ c i₀.castSucc = 0 := by
+  by_contra hne
+  have hinit : isNzSum81 (kJuncState φ c i₀.castSucc) = true :=
+    isNzSum81_kJuncState_of_ne_zero hnz c i₀.castSucc hne
+  rcases kBlock_local_constraints hnz c i₀ hcons₀ with
+    ⟨mL0, mL1, mL2, mL3, mL4, mL5, r0, r1, r2, r3, r4,
+     mR0, p0_0, p0_1, mR1, p1_0, p1_1, mR2, p2_0, p2_1,
+     mR3, p3_0, p3_1, mR4, p4_0, p4_1,
+     hv0, hg0, hv4, hg1, hv6, hg2, hv2, hv3, hg3, hv1, hg4, hv5, hv7, hg5⟩
+  have h1A := kw1A_step _ _ _ _ hinit _ _ hv0 _ hg0
+  have h1B := kw1B_step _ _ _ _ _ h1A _ _ hv4 _ hg1
+  have h1C := kw1C_step _ _ _ _ _ _ h1B _ _ hv6 _ hg2
+  have h1D := kw1D_step _ _ _ _ _ _ _ h1C _ _ hv2 _ hv3 _ hg3
+  have h1E := kw1E_step _ _ _ _ _ _ _ h1D _ hv1 _ hg4
+  have hreach1 : kreach1Tbl (kJuncState φ c i₀.succ) = true :=
+    kw1F_step _ _ _ _ _ _ h1E _ _ hv5 hv7 _ _ _ hg5
+  rw [hadj] at hreach1
+  rcases kBlock_local_constraints hnz c i₁ hcons₁ with
+    ⟨mL0', mL1', mL2', mL3', mL4', mL5', r0', r1', r2', r3', r4',
+     mR0', p0_0', p0_1', mR1', p1_0', p1_1', mR2', p2_0', p2_1',
+     mR3', p3_0', p3_1', mR4', p4_0', p4_1',
+     hv0', hg0', hv4', hg1', hv6', hg2', hv2', hv3', hg3', hv1', hg4', hv5', hv7', hg5'⟩
+  have h2A := kw2A_step _ _ _ _ hreach1 _ _ hv0' _ hg0'
+  have h2B := kw2B_step _ _ _ _ _ h2A _ _ hv4' _ hg1'
+  have h2C := kw2C_step _ _ _ _ _ _ h2B _ _ hv6' _ hg2'
+  have h2D := kw2D_step _ _ _ _ _ _ _ h2C _ _ hv2' _ hv3' _ hg3'
+  have h2E := kw2E_step _ _ _ _ _ _ _ h2D _ hv1' _ hg4'
+  exact kw2F_unsat _ _ _ _ _ _ h2E _ _ hv5' hv7' _ _ _ hg5'
+
+private def cycPadCorner {b : ℕ} (hb : 4 ≤ b) (c : Fin 3) : Finset (CycSnarkV b) :=
+  blockUnitVerts b (c - 1) ⟨b - 2, by omega⟩ ∪
+  blockUnitVerts b (c - 1) ⟨b - 1, by omega⟩ ∪
+  cornerUnitVerts b c ∪
+  blockUnitVerts b c ⟨0, by omega⟩ ∪
+  blockUnitVerts b c ⟨1, by omega⟩
+
+private lemma blockUnitVerts_inter_eq_of_mem {b : ℕ} {c₁ c₂ : Fin 3} {i₁ i₂ : Fin b}
+    {w : CycSnarkV b} (h1 : w ∈ blockUnitVerts b c₁ i₁) (h2 : w ∈ blockUnitVerts b c₂ i₂) :
+    c₁ = c₂ ∧ i₁ = i₂ := by
+  rw [blockUnitVerts, Finset.mem_filter] at h1 h2
+  cases w with
+  | base bw =>
+    cases bw with
+    | hub => simp [isBlockUnitVert] at h1
+    | corner _ _ => simp [isBlockUnitVert] at h1
+    | block c' i' _ =>
+      simp only [isBlockUnitVert, decide_eq_true_eq] at h1 h2
+      exact ⟨h1.2.1.symm.trans h2.2.1, h1.2.2.symm.trans h2.2.2⟩
+  | gad k _ =>
+    cases k with
+    | cStep _ _ => simp [isBlockUnitVert, isBlockStep] at h1
+    | bStep c' i' _ =>
+      simp only [isBlockUnitVert, isBlockStep, decide_eq_true_eq] at h1 h2
+      exact ⟨h1.2.1.symm.trans h2.2.1, h1.2.2.symm.trans h2.2.2⟩
+
+private lemma not_mem_cornerUnitVerts_of_mem_blockUnitVerts {b : ℕ} {c₁ c₂ : Fin 3}
+    {i₁ : Fin b} {w : CycSnarkV b}
+    (h1 : w ∈ blockUnitVerts b c₁ i₁) (h2 : w ∈ cornerUnitVerts b c₂) : False := by
+  rw [blockUnitVerts, Finset.mem_filter] at h1
+  rw [cornerUnitVerts, Finset.mem_filter] at h2
+  cases w with
+  | base bw =>
+    cases bw <;> simp [isBlockUnitVert, isCornerUnitVert] at h1 h2
+  | gad k _ =>
+    cases k <;> simp [isBlockUnitVert, isBlockStep, isCornerUnitVert, isCornerStep] at h1 h2
+
+private lemma cornerUnitVerts_eq_of_mem {b : ℕ} {c₁ c₂ : Fin 3} {w : CycSnarkV b}
+    (h1 : w ∈ cornerUnitVerts b c₁) (h2 : w ∈ cornerUnitVerts b c₂) : c₁ = c₂ := by
+  rw [cornerUnitVerts, Finset.mem_filter] at h1 h2
+  cases w with
+  | base bw =>
+    cases bw with
+    | hub => simp [isCornerUnitVert] at h1
+    | block _ _ _ => simp [isCornerUnitVert] at h1
+    | corner c' _ =>
+      simp only [isCornerUnitVert, decide_eq_true_eq] at h1 h2
+      exact h1.2.symm.trans h2.2
+  | gad k _ =>
+    cases k with
+    | bStep _ _ _ => simp [isCornerUnitVert, isCornerStep] at h1
+    | cStep c' _ =>
+      simp only [isCornerUnitVert, isCornerStep, decide_eq_true_eq] at h1 h2
+      exact h1.2.symm.trans h2.2
+
+private lemma disjoint_cycPadCorner {b : ℕ} (hb : 4 ≤ b) {c₁ c₂ : Fin 3} (hne : c₁ ≠ c₂) :
+    Disjoint (cycPadCorner hb c₁) (cycPadCorner hb c₂) := by
+  have hsub_inj : c₁ - 1 ≠ c₂ - 1 := by revert c₁ c₂ hne; decide
+  rw [Finset.disjoint_left]
+  intro w hw1 hw2
+  simp only [cycPadCorner, Finset.mem_union] at hw1 hw2
+  have hidx_ne : ∀ {a₁ a₂ : Fin 3} {i₁ i₂ : Fin b},
+      ((a₁ = c₁ - 1 ∧ ((i₁ : ℕ) = b - 2 ∨ (i₁ : ℕ) = b - 1)) ∨
+       (a₁ = c₁ ∧ ((i₁ : ℕ) = 0 ∨ (i₁ : ℕ) = 1))) →
+      ((a₂ = c₂ - 1 ∧ ((i₂ : ℕ) = b - 2 ∨ (i₂ : ℕ) = b - 1)) ∨
+       (a₂ = c₂ ∧ ((i₂ : ℕ) = 0 ∨ (i₂ : ℕ) = 1))) →
+      w ∈ blockUnitVerts b a₁ i₁ → w ∈ blockUnitVerts b a₂ i₂ → False := by
+    intro a₁ a₂ i₁ i₂ hA hB hm1 hm2
+    rcases blockUnitVerts_inter_eq_of_mem hm1 hm2 with ⟨rfl, hi⟩
+    have hv := congrArg Fin.val hi
+    rcases hA with ⟨ha1, hi1⟩ | ⟨ha1, hi1⟩ <;>
+    rcases hB with ⟨ha2, hi2⟩ | ⟨ha2, hi2⟩
+    · exact hsub_inj (ha1.symm.trans ha2)
+    · omega
+    · omega
+    · exact hne (ha1.symm.trans ha2)
+  rcases hw1 with (((h1 | h1) | h1) | h1) | h1
+  · rcases hw2 with (((h2 | h2) | h2) | h2) | h2
+    · exact hidx_ne (Or.inl ⟨rfl, Or.inl rfl⟩) (Or.inl ⟨rfl, Or.inl rfl⟩) h1 h2
+    · exact hidx_ne (Or.inl ⟨rfl, Or.inl rfl⟩) (Or.inl ⟨rfl, Or.inr rfl⟩) h1 h2
+    · exact not_mem_cornerUnitVerts_of_mem_blockUnitVerts h1 h2
+    · exact hidx_ne (Or.inl ⟨rfl, Or.inl rfl⟩) (Or.inr ⟨rfl, Or.inl rfl⟩) h1 h2
+    · exact hidx_ne (Or.inl ⟨rfl, Or.inl rfl⟩) (Or.inr ⟨rfl, Or.inr rfl⟩) h1 h2
+  · rcases hw2 with (((h2 | h2) | h2) | h2) | h2
+    · exact hidx_ne (Or.inl ⟨rfl, Or.inr rfl⟩) (Or.inl ⟨rfl, Or.inl rfl⟩) h1 h2
+    · exact hidx_ne (Or.inl ⟨rfl, Or.inr rfl⟩) (Or.inl ⟨rfl, Or.inr rfl⟩) h1 h2
+    · exact not_mem_cornerUnitVerts_of_mem_blockUnitVerts h1 h2
+    · exact hidx_ne (Or.inl ⟨rfl, Or.inr rfl⟩) (Or.inr ⟨rfl, Or.inl rfl⟩) h1 h2
+    · exact hidx_ne (Or.inl ⟨rfl, Or.inr rfl⟩) (Or.inr ⟨rfl, Or.inr rfl⟩) h1 h2
+  · rcases hw2 with (((h2 | h2) | h2) | h2) | h2
+    · exact not_mem_cornerUnitVerts_of_mem_blockUnitVerts h2 h1
+    · exact not_mem_cornerUnitVerts_of_mem_blockUnitVerts h2 h1
+    · exact hne (cornerUnitVerts_eq_of_mem h1 h2)
+    · exact not_mem_cornerUnitVerts_of_mem_blockUnitVerts h2 h1
+    · exact not_mem_cornerUnitVerts_of_mem_blockUnitVerts h2 h1
+  · rcases hw2 with (((h2 | h2) | h2) | h2) | h2
+    · exact hidx_ne (Or.inr ⟨rfl, Or.inl rfl⟩) (Or.inl ⟨rfl, Or.inl rfl⟩) h1 h2
+    · exact hidx_ne (Or.inr ⟨rfl, Or.inl rfl⟩) (Or.inl ⟨rfl, Or.inr rfl⟩) h1 h2
+    · exact not_mem_cornerUnitVerts_of_mem_blockUnitVerts h1 h2
+    · exact hidx_ne (Or.inr ⟨rfl, Or.inl rfl⟩) (Or.inr ⟨rfl, Or.inl rfl⟩) h1 h2
+    · exact hidx_ne (Or.inr ⟨rfl, Or.inl rfl⟩) (Or.inr ⟨rfl, Or.inr rfl⟩) h1 h2
+  · rcases hw2 with (((h2 | h2) | h2) | h2) | h2
+    · exact hidx_ne (Or.inr ⟨rfl, Or.inr rfl⟩) (Or.inl ⟨rfl, Or.inl rfl⟩) h1 h2
+    · exact hidx_ne (Or.inr ⟨rfl, Or.inr rfl⟩) (Or.inl ⟨rfl, Or.inr rfl⟩) h1 h2
+    · exact not_mem_cornerUnitVerts_of_mem_blockUnitVerts h1 h2
+    · exact hidx_ne (Or.inr ⟨rfl, Or.inr rfl⟩) (Or.inr ⟨rfl, Or.inl rfl⟩) h1 h2
+    · exact hidx_ne (Or.inr ⟨rfl, Or.inr rfl⟩) (Or.inr ⟨rfl, Or.inr rfl⟩) h1 h2
+
+/-- **Exact Weak Oddness `weakOddness (cycSixFlowSnark b) = 4` (`b ≥ 4`)**:
+for every `b ≥ 4`, `cycSixFlowSnark b` has exact weak oddness `4` (strictly exceeding `2`, so
+simultaneously outside Huck–Kochol's `ω'(G) ≤ 2` `5`-flow theorem as well as Mazzuoccolo–Steffen's
+`ω(G) ≤ 4` theorem when `b = 2 * m` with `m ≥ 6`). -/
+theorem cycSixFlowSnark_weakOddness_eq_four {b : ℕ} (hb : 4 ≤ b) :
+    weakOddness (cycSixFlowSnark b) = 4 := by
+  have hle4 : weakOddness (cycSixFlowSnark b) ≤ 4 := cycSixFlowSnark_weakOddness_le_four b
+  have hnot_le2 : ¬ (weakOddness (cycSixFlowSnark b) ≤ 2) := by
+    intro hle2
+    rcases exists_kleinFour_singleDefectPair_of_weakOddness_le_two
+        (.base .hub : CycSnarkV b) (cycSixFlowSnark_isLooplessCubic b) hle2 with
+      ⟨u₀, v₀, φ, hφ_nz, hcons⟩
+    have hex_c : ∃ c : Fin 3, u₀ ∉ cycPadCorner hb c ∧ v₀ ∉ cycPadCorner hb c := by
+      by_contra hall
+      push Not at hall
+      have hc0 := hall 0; have hc1 := hall 1; have hc2 := hall 2
+      have hd01 := disjoint_cycPadCorner hb (by decide : (0 : Fin 3) ≠ 1)
+      have hd02 := disjoint_cycPadCorner hb (by decide : (0 : Fin 3) ≠ 2)
+      have hd12 := disjoint_cycPadCorner hb (by decide : (1 : Fin 3) ≠ 2)
+      by_cases hu0 : u₀ ∈ cycPadCorner hb 0
+      · have hu_not1 : u₀ ∉ cycPadCorner hb 1 := Finset.disjoint_left.mp hd01 hu0
+        have hu_not2 : u₀ ∉ cycPadCorner hb 2 := Finset.disjoint_left.mp hd02 hu0
+        have hv1 : v₀ ∈ cycPadCorner hb 1 := hc1 hu_not1
+        have hv2 : v₀ ∈ cycPadCorner hb 2 := hc2 hu_not2
+        exact Finset.disjoint_left.mp hd12 hv1 hv2
+      · have hv0 : v₀ ∈ cycPadCorner hb 0 := hc0 hu0
+        have hv_not1 : v₀ ∉ cycPadCorner hb 1 := Finset.disjoint_left.mp hd01 hv0
+        have hv_not2 : v₀ ∉ cycPadCorner hb 2 := Finset.disjoint_left.mp hd02 hv0
+        have hu1 : u₀ ∈ cycPadCorner hb 1 := by
+          by_contra h; exact hv_not1 (hc1 h)
+        have hu2 : u₀ ∈ cycPadCorner hb 2 := by
+          by_contra h; exact hv_not2 (hc2 h)
+        exact Finset.disjoint_left.mp hd12 hu1 hu2
+    rcases hex_c with ⟨c, hu_not, hv_not⟩
+    have hcons_pad : ∀ w ∈ cycPadCorner hb c,
+        (∑ e ∈ Finset.univ.filter (fun e => (cycSixFlowSnark b).dst e = w), φ e) =
+        ∑ e ∈ Finset.univ.filter (fun e => (cycSixFlowSnark b).src e = w), φ e :=
+      fun w hw => hcons w (fun h => hu_not (h ▸ hw)) (fun h => hv_not (h ▸ hw))
+    let iL0 : Fin b := ⟨b - 2, by omega⟩
+    let iL1 : Fin b := ⟨b - 1, by omega⟩
+    let iR0 : Fin b := ⟨0, by omega⟩
+    let iR1 : Fin b := ⟨1, by omega⟩
+    have hconsL0 : ∀ w ∈ blockUnitVerts b (c - 1) iL0, _ := fun w hw =>
+      hcons_pad w (Finset.mem_union_left _ (Finset.mem_union_left _
+        (Finset.mem_union_left _ (Finset.mem_union_left _ hw))))
+    have hconsL1 : ∀ w ∈ blockUnitVerts b (c - 1) iL1, _ := fun w hw =>
+      hcons_pad w (Finset.mem_union_left _ (Finset.mem_union_left _
+        (Finset.mem_union_left _ (Finset.mem_union_right _ hw))))
+    have hconsC : ∀ w ∈ cornerUnitVerts b c, _ := fun w hw =>
+      hcons_pad w (Finset.mem_union_left _ (Finset.mem_union_left _
+        (Finset.mem_union_right _ hw)))
+    have hconsR0 : ∀ w ∈ blockUnitVerts b c iR0, _ := fun w hw =>
+      hcons_pad w (Finset.mem_union_left _ (Finset.mem_union_right _ hw))
+    have hconsR1 : ∀ w ∈ blockUnitVerts b c iR1, _ := fun w hw =>
+      hcons_pad w (Finset.mem_union_right _ hw)
+    have hadjL : iL0.succ = iL1.castSucc := by apply Fin.ext; dsimp [iL0, iL1]; omega
+    have hadjR : iR0.succ = iR1.castSucc := by apply Fin.ext; rfl
+    have hsumL0 : juncKleinSum φ (c - 1) iL0.castSucc = 0 :=
+      juncKleinSum_zero_of_two_defectFree_blocks hφ_nz (c - 1) iL0 iL1 hadjL hconsL0 hconsL1
+    have hsumL_eq1 := juncKleinSum_eq_of_defectFree_block (c - 1) iL0 hconsL0
+    have hsumL_eq2 := juncKleinSum_eq_of_defectFree_block (c - 1) iL1 hconsL1
+    have hiL1_succ : iL1.succ = Fin.last b := by
+      apply Fin.ext; dsimp [iL1, Fin.succ, Fin.last]; omega
+    have hsumL_last : juncKleinSum φ (c - 1) (Fin.last b) = 0 := by
+      rw [← hiL1_succ, ← hsumL_eq2, hadjL.symm, ← hsumL_eq1, hsumL0]
+    have hsumR0 : juncKleinSum φ c iR0.castSucc = 0 :=
+      juncKleinSum_zero_of_two_defectFree_blocks hφ_nz c iR0 iR1 hadjR hconsR0 hconsR1
+    have hiR0_cast : iR0.castSucc = (0 : Fin (b + 1)) := by apply Fin.ext; rfl
+    rw [hiR0_cast] at hsumR0
+    have hsp := spoke_eq_juncKleinSum_of_defectFree_corner c hconsC
+    rw [hsumL_last, hsumR0, zero_add] at hsp
+    exact hφ_nz (.rem (.spoke c)) hsp
+  rcases even_weakOddness_of_isLooplessCubic (cycSixFlowSnark_isLooplessCubic b) with ⟨k, hk⟩
+  omega
+
 /-- **Exact Flow Resistance `r_f(cycSixFlowSnark (2 * m)) = 3` for `m ≥ 5`**:
 combining `cycSixFlowSnark_flowResistance_le_three`, `cycSixFlowSnark_oddness_ge`, and
 `oddness_le_four_of_flowResistance_le_two` (`r_f ≤ 2 ⟹ ω ≤ 4`) pins
@@ -1952,17 +3032,17 @@ theorem cycSixFlowSnark_flowResistance_eq_three {m : ℕ} (hm : 5 ≤ m) :
   have hgem : m ≤ oddness (cycSixFlowSnark (2 * m)) := cycSixFlowSnark_oddness_ge m
   omega
 
-/-- **Exact Minimal Hub-Claw `4`-Flow and Weak Oddness `≤ 4` on `cycSixFlowSnark (2 * m)` (`m ≥ 5`)**:
+/-- **Exact Minimal Hub-Claw `4`-Flow and Exact Weak Oddness `= 4` on `cycSixFlowSnark (2 * m)` (`m ≥ 5`)**:
 for every `m ≥ 5`, `cycSixFlowSnark (2 * m)` admits a minimal integer `4`-flow `f` whose zero set
 has cardinality `3 = flowResistance (cycSixFlowSnark (2 * m))` and equals the exact `K_{1,3}`
 hub-claw `incidentEdges (cycSixFlowSnark (2 * m)) (.base .hub)`, with
-`weakOddness (cycSixFlowSnark (2 * m)) ≤ 4`. -/
+`weakOddness (cycSixFlowSnark (2 * m)) = 4`. -/
 theorem cycSixFlowSnark_exists_exact_hubClaw_intFourFlow {m : ℕ} (hm : 5 ≤ m) :
     (∃ f : CycSnarkE (2 * m) → ℤ,
       IsIntFourFlow (cycSixFlowSnark (2 * m)) f ∧
       (zeroEdges f).card = flowResistance (cycSixFlowSnark (2 * m)) ∧
       zeroEdges f = incidentEdges (cycSixFlowSnark (2 * m)) (.base .hub)) ∧
-    weakOddness (cycSixFlowSnark (2 * m)) ≤ 4 := by
+    weakOddness (cycSixFlowSnark (2 * m)) = 4 := by
   let G := cycSixFlowSnark (2 * m)
   have hcubic := cycSixFlowSnark_isLooplessCubic (2 * m)
   have hrf3 : flowResistance G = 3 := cycSixFlowSnark_flowResistance_eq_three hm
@@ -1975,22 +3055,16 @@ theorem cycSixFlowSnark_exists_exact_hubClaw_intFourFlow {m : ℕ} (hm : 5 ≤ m
   have hZ3 : (zeroEdges f).card = 3 := by omega
   have hZ_eq : zeroEdges f = incidentEdges G (.base .hub) :=
     Finset.eq_of_subset_of_card_le hsub (by omega)
-  have hwo4 : weakOddness G ≤ 4 := by
-    rcases cubic_flowResistance_three_zeroEdges_dichotomy hcubic hrf3 hf hZ3 with
-      ⟨_, _, _, _, hwo⟩ | ⟨hmatch, _, _⟩
-    · exact hwo
-    · exfalso
-      have hm_hub := hmatch (.base .hub)
-      rw [hZ_eq, Finset.inter_self, hinc3] at hm_hub
-      omega
-  exact ⟨⟨f, hf, hZ3.trans hrf3.symm, hZ_eq⟩, hwo4⟩
+  exact ⟨⟨f, hf, hZ3.trans hrf3.symm, hZ_eq⟩,
+    cycSixFlowSnark_weakOddness_eq_four (by omega)⟩
 
-/-- **Strict Separation of Unconditional Hub-Claw Elimination from Mazzuoccolo–Steffen (`ω ≤ 4`)**:
+/-- **Strict Separation of Unconditional Hub-Claw Elimination from Both Huck–Kochol (`ω' ≤ 2`) and Mazzuoccolo–Steffen (`ω ≤ 4`)**:
 for every target oddness bound `B : ℕ`, there exists an explicit finite loopless, bridgeless,
 **cyclically `6`-edge-connected** cubic graph `G` and hub vertex `h` with `flowResistance G = 3`,
-a minimal integer `4`-flow `f` whose zero set equals `incidentEdges G h`, `weakOddness G ≤ 4`,
-`max B 6 ≤ oddness G` (in particular `6 ≤ oddness G`, strictly outside Mazzuoccolo–Steffen's
-`ω(G) ≤ 4` theorem), and `HasNowhereZeroIntFlow G 5`. -/
+a minimal integer `4`-flow `f` whose zero set equals `incidentEdges G h`,
+exact weak oddness `weakOddness G = 4`, `max B 6 ≤ oddness G` (in particular `6 ≤ oddness G`,
+strictly outside both Huck–Kochol's `ω'(G) ≤ 2` and Mazzuoccolo–Steffen's `ω(G) ≤ 4` theorems),
+and `HasNowhereZeroIntFlow G 5`. -/
 theorem exists_cyclicallySixConnected_hubClaw_flowResistance_three_oddness_ge (B : ℕ) :
     ∃ (V E : Type) (_ : Fintype V) (_ : Fintype E) (_ : DecidableEq V) (_ : DecidableEq E)
       (G : OrientedGraph V E) (h : V),
@@ -2002,7 +3076,7 @@ theorem exists_cyclicallySixConnected_hubClaw_flowResistance_three_oddness_ge (B
         IsIntFourFlow G f ∧
         (zeroEdges f).card = flowResistance G ∧
         zeroEdges f = incidentEdges G h) ∧
-      weakOddness G ≤ 4 ∧
+      weakOddness G = 4 ∧
       max B 6 ≤ oddness G ∧
       HasNowhereZeroIntFlow G 5 := by
   let m := max B 6
