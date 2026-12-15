@@ -1,0 +1,121 @@
+schema_version = 1
+family = "real-grothendieck-constant"
+description = "Exact 2^108-scaled fixed-point polynomial head-contraction and outer row-norm certificate discharging `HeadContractionSurplusCertified` (`OuterRowNormSumsCertified` + surplus lower bound) for `K_G^R < 1.779685` (`1779685 / 1000000`)."
+
+[[claims]]
+id = "head-contraction-surplus-0-633"
+summary = "Decode the 14 quantized Hermite-Fourier factor tables from Lean, verify the six outer row-norm sum upper bounds (`OuterRowNormSumsCertified`), evaluate `miniBandIntSeq 0 633` across all 200,661 upper-triangle inner pairs via an exact 2-prime 62-bit 4096-point NTT C++20 verifier with 256-bit accumulators and pure-Python degree-0..7 causal cross-checks, and verify `c_0 - sum_{k=1}^{1471} |c_k| >= 182347218012278997599555888637495`."
+tier = "standard"
+lean_reduction = [
+  "TruthMines.RealGrothendieckConstant.HeadContractionErrorSoundness.OuterRowNormSumsCertified",
+  "TruthMines.RealGrothendieckConstant.HeadContractionSoundness.HeadContractionSurplusCertified",
+  "TruthMines.RealGrothendieckConstant.CubicHyperplaneMixtureUpperBound.realGrothendieckConstant_lt_1779685_div_1000000",
+]
+
+[[claims.inputs]]
+path = "verify.cpp"
+sha256 = "8b42d308d56697ced1937cb3421f3c136c3daedbed8265acb8b4722e4551f589"
+
+[[claims.inputs]]
+path = "verify.py"
+sha256 = "52aee03b2c47d1232f6ef88aa641636287f4eeb40a6cb7903bf0088c49fead84"
+
+[[claims.inputs]]
+path = "head_contraction_witness.json"
+sha256 = "8693587019279813fa09e6f15c033537620a2ad0213d12e718dce38aeebfe965"
+
+[[claims.build]]
+name = "compile-verify-cpp"
+argv = [
+  "g++",
+  "-std=c++20",
+  "-O3",
+  "-fopenmp",
+  "-Wall",
+  "-Wextra",
+  "-Werror",
+  "verify.cpp",
+  "-o",
+  "{build_dir}/verify",
+]
+timeout_seconds = 120
+
+[[claims.checks]]
+name = "verify-head-contraction-surplus"
+kind = "positive"
+argv = [
+  "{python}",
+  "-E",
+  "-B",
+  "-O",
+  "verify.py",
+  "--witness",
+  "head_contraction_witness.json",
+  "--verifier-bin",
+  "{build_dir}/verify",
+  "--tmp-dir",
+  "{tmp_dir}/pos",
+  "--repo-root",
+  "{repo_root}",
+]
+timeout_seconds = 480
+expect_stdout_contains = [
+  "PASS: HeadContractionSurplusCertified verified (max_band=633,",
+]
+
+[[claims.checks]]
+name = "reject-tampered-row-0-1-coeff"
+kind = "negative"
+argv = [
+  "{python}",
+  "-E",
+  "-B",
+  "-O",
+  "-c",
+  "import json, pathlib, verify; doc = json.loads(pathlib.Path('head_contraction_witness.json').read_text(encoding='utf-8')); doc['row_0_1_coeffs_108'][0] = str(int(doc['row_0_1_coeffs_108'][0]) + 1); bad = pathlib.Path('{tmp_dir}') / 'bad_coeff.json'; bad.write_text(json.dumps(doc), encoding='utf-8'); verify.main(['--witness', str(bad), '--verifier-bin', '{build_dir}/verify', '--tmp-dir', '{tmp_dir}/neg_coeff', '--repo-root', '{repo_root}', '--max-band', '1'])",
+]
+timeout_seconds = 120
+expect_exit = 1
+expect_stderr_contains = ["mismatch"]
+
+[[claims.checks]]
+name = "reject-unmet-surplus-floor"
+kind = "negative"
+argv = [
+  "{python}",
+  "-E",
+  "-B",
+  "-O",
+  "-c",
+  "import json, pathlib, verify; doc = json.loads(pathlib.Path('head_contraction_witness.json').read_text(encoding='utf-8')); doc['certified_surplus_floor_108'] = str(int(doc['surplus_exact_108']) + 1); bad = pathlib.Path('{tmp_dir}') / 'bad_floor.json'; bad.write_text(json.dumps(doc), encoding='utf-8'); verify.main(['--witness', str(bad), '--verifier-bin', '{build_dir}/verify', '--tmp-dir', '{tmp_dir}/neg_floor', '--repo-root', '{repo_root}', '--max-band', '1', '--skip-lean-floor-lock'])",
+]
+timeout_seconds = 120
+expect_exit = 1
+expect_stderr_contains = ["below required floor"]
+
+[[claims.checks]]
+name = "reject-unmet-outer-row-norm-cap"
+kind = "negative"
+argv = [
+  "{python}",
+  "-E",
+  "-B",
+  "-O",
+  "verify.py",
+  "--witness",
+  "head_contraction_witness.json",
+  "--verifier-bin",
+  "{build_dir}/verify",
+  "--tmp-dir",
+  "{tmp_dir}/neg_outer_cap",
+  "--repo-root",
+  "{repo_root}",
+  "--max-band",
+  "1",
+  "--skip-lean-floor-lock",
+  "--outer-cap-weighted",
+  "1",
+]
+timeout_seconds = 120
+expect_exit = 1
+expect_stderr_contains = ["exceeds outer row norm cap"]

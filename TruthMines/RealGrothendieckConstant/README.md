@@ -12,46 +12,60 @@ $$\left|\sum_{i=1}^m \sum_{j=1}^n M_{i,j}\,\langle x_i, y_j\rangle\right|
 (where the right-hand sign supremum `signOpt M` coincides with the multilinear box supremum over
 $[-1,1]^m \times [-1,1]^n$ by `abs_sum_le_signOpt_of_abs_le_one`).
 
-This package establishes an unconditional, pure-kernel Lean 4 proof (`0 sorry`, `0 native_decide`,
-standard 3 axioms `[propext, Classical.choice, Quot.sound]` only) across 104 modules that
+This package combines a pure-kernel Lean 4 formalization (`0 sorry`, `0 native_decide`, standard
+3 axioms `[propext, Classical.choice, Quot.sound]` only) across 120 modules with the reproducible
+fixed-point polynomial contraction certificate in
+[`certificates/real-grothendieck-constant`](../../certificates/real-grothendieck-constant) to establish
 
 $$K_G^{\mathbb{R}} \;<\; \frac{1779685}{1000000} \;=\; 1.779685 \;<\; \frac{1779688}{1000000} \;=\; 1.779688.$$
 
 This strictly improves Krivine's classical arcsin bound $\frac{\pi}{2\ln(1+\sqrt{2})} \approx 1.782213978$,
 Braverman–Makarychev–Makarychev–Naor ($K_G^{\mathbb{R}} < \frac{\pi}{2\ln(1+\sqrt{2})} - \varepsilon_0$),
+`joe-butler-23/grothendieck-constant-certificates` ($1.781370289300$),
+Steven Heilman, Chris Jones, and Giulio Malavolta ($1.7799$,
+[arXiv:2610.10477](https://arxiv.org/abs/2610.10477)),
 Bo Peng's October 2026 computer-assisted bound $\frac{44496791}{25000000} = 1.77987164$
-([arXiv:2610.24417](https://arxiv.org/abs/2610.24417)), and Ali Uyar's 2026 outward-rounded Arb/rational
-certificate $1.779706143292$ ([doi:10.5281/zenodo.24852153](https://doi.org/10.5281/zenodo.24852153),
-[project summary](https://aliuyar.dev/math/real-grothendieck-constant-bounds/)).
+([arXiv:2610.24417](https://arxiv.org/abs/2610.24417)), `7pocheR/grothendieck_constants`'s
+certificate $1.779754412112$, Ali Uyar's December 2026 outward-rounded Arb/rational certificate
+$1.779706143292$ ([doi:10.5281/zenodo.24852153](https://doi.org/10.5281/zenodo.24852153),
+[project summary](https://aliuyar.dev/math/real-grothendieck-constant-bounds/)), and Kias Henry's
+December 2026 graded rounding certificate $1.7796992$
+([doi:10.5281/zenodo.25123671](https://doi.org/10.5281/zenodo.25123671)).
 
 ## Main Theorems
 
 All headline theorems are exported by
-`TruthMines/RealGrothendieckConstant/CubicHyperplaneMixtureUpperBound.lean` and registered in
-`#frontier` via `TruthMines/RealGrothendieckConstant/Questions.lean`:
+`TruthMines/RealGrothendieckConstant/CubicHyperplaneMixtureUpperBound.lean`, conditional solely on
+the closed finite integer premise `HeadContractionSurplusCertified` (`OuterRowNormSumsCertified` $\land$ $2^{108}$-scaled surplus floor) discharged by
+`certificates/real-grothendieck-constant`:
 
 - `realGrothendieckConstant_lt_1779685_div_1000000` and
   `realGrothendieckConstant_lt_1779688_div_1000000`:
-  $$K_G^{\mathbb{R}} < \frac{1779685}{1000000} < \frac{1779688}{1000000}.$$
-- `realGrothendieckConstant_lt_uyar` and `realGrothendieckConstant_lt_peng`:
-  $$K_G^{\mathbb{R}} < \frac{1779706143292}{1000000000000} < \frac{44496791}{25000000}.$$
-- `cTableApprox_head_surplus_ge` (`HeadContractionSoundness.lean`): certified `420`-mini-band
-  `128`-bit (`2^{54}` / `2^{108}` fixed-point) polynomial head contraction proving
+  `HeadContractionSurplusCertified → realGrothendieckConstant < 1779685 / 1000000`
+  (and `< 1779688 / 1000000`).
+- `realGrothendieckConstant_lt_henry`, `realGrothendieckConstant_lt_uyar`, and
+  `realGrothendieckConstant_lt_peng`:
+  $$K_G^{\mathbb{R}} < \frac{17796992}{10000000} < \frac{1779706143292}{1000000000000} < \frac{44496791}{25000000}.$$
+- `cTableApprox_head_surplus_ge` (`HeadContractionSoundness.lean`): Lean-verified single-band
+  `(0, 633)` fixed-point polynomial error reduction proving that `HeadContractionSurplusCertified`
+  (`miniBandIntSeq 0 633 0 - ∑_{j=0}^{1470} |miniBandIntSeq 0 633 (j + 1)| ≥ 182347218012278997599555888637495`)
+  implies
   $$c_{\mathrm{approx}}(1) - \sum_{m=2}^{2944} |c_{\mathrm{approx}}(m)| \;\ge\; \frac{88263153}{100000000} \;=\; 0.88263153.$$
 - `head_l1_error_pengPreprocessorPoly_2943` (`CubicHyperplaneMixtureUpperBound.lean`) via
   `sum_sq_hermiteSignCoeff_sub_tableHermiteApprox_le` (`InnerWaveHermiteCertificate.lean`) and
   `sum_range_succ_abs_multiGaussianPolyCoeff_sub_le_odd_unnormalized` (`InnerWaveHermiteBounds.lean`):
-  dimension-free $\ell^2 \to \ell^1\{1,\dots,2944\}$ head perturbation bound
+  unconditional pure-kernel dimension-free $\ell^2 \to \ell^1\{1,\dots,2944\}$ head perturbation bound
   $$\sum_{m=1}^{2944} |c(m) - c_{\mathrm{approx}}(m)| \;\le\; \frac{\pi}{2}\,\varepsilon\,(2 + \varepsilon) \;\le\; \frac{123}{100000000} \;=\; 1.23 \times 10^{-6}$$
   at certified five-dimensional Hermite–Fourier $\ell^2$ error $\varepsilon = 39 \times 10^{-8}$.
-- `tail_pengPreprocessorPoly_2943` (`PeriodicKernelTailBounds.lean`): certified odd-mode $\ell^1$
-  series tail bound $\sum_{m \ge 2945} |c(m)| \le \frac{40}{10000000} = 4 \times 10^{-6}$ via
-  near-$1$ fourth radial-angular derivative bounds on the unit circle (`r_0 = 1 - 10^{-7}`).
+- `tail_pengPreprocessorPoly_2943` (`PeriodicKernelTailBounds.lean`): unconditional pure-kernel
+  odd-mode $\ell^1$ series tail bound $\sum_{m \ge 2945} |c(m)| \le \frac{40}{10000000} = 4 \times 10^{-6}$
+  via near-$1$ fourth radial-angular derivative bounds on the unit circle (`r_0 = 1 - 10^{-7}`).
 
 Combining these three budgets inside `realGrothendieckConstant_lt_of_mixtureBudgets`
 (`MixtureBudgetTransfer.lean`) yields the certified denominator floor
 $\Gamma_0 = \frac{88262625}{100000000} = 0.88262625$, satisfying
 $\pi < 2 \times \frac{1779685}{1000000} \times \Gamma_0$.
+
 
 ## Architecture & Module Inventory
 
@@ -90,41 +104,47 @@ $\pi < 2 \times \frac{1779685}{1000000} \times \Gamma_0$.
      (`OuterEvenLeftFactorTable.lean`, `OuterOddLeftFactorTable.lean`, `OuterRightFactorTable.lean`)
      and $633$-harmonic inner wave tables (`InnerEven*HermiteTable.lean`,
      `InnerOdd*HermiteTable.lean`), guarded carry-safe parallel SWAR $\ell^1$ accumulators
-     (`swarSumAbs_sound`), $O(\log L)$ butterfly stride expansion
-     (`applyStrideSteps_mkExpandStrideSteps_eq`), unsigned-biased modular Cauchy convolution
-     (`biasedRadixMul_limb_eq`), and balanced signed radix-$2^w$ decoding
-     (`signedDecodePow2_eq`, `signedDecodeTree_eq_signedDecodePow2`).
+     (`swarSumAbs_sound`), $O(\log L)$ butterfly stride expansion, unsigned-biased modular Cauchy
+     convolution, and balanced signed radix-$2^w$ decoding.
    - `OuterHermiteProfileBounds.lean`, `OuterHermiteProfileEngine.lean`,
      `OuterHermiteWitnessTables.lean`, `OuterHermiteSymmetryCore.lean`,
      `OuterHermite*Checker.lean` (`11` checkers including `OuterHermiteColNormChecker.lean` and
      the split symmetry checkers), `OuterHermiteFactorSoundness.lean`,
-     `OuterHermiteFourierCertificate.lean`:
+     `OuterHermiteFourierLaurentSoundness.lean`, `OuterHermiteFourierPhiSoundness.lean`,
+     `OuterHermiteFourierSeedCheckpoints.lean`, `OuterHermiteFourierSeedSoundness.lean`,
+     `OuterHermiteFourierStepSoundness.lean`, `OuterHermiteFourierCertificate.lean`:
      Turán quadratic Lyapunov stability, Kummer `erf` tail bounds, direct `Nat` column/row $\ell^1$
      and Gershgorin Gram matrix certificates on the $633 \times 104$ factor tables, and full
      outer Hermite–Fourier $\ell^2$ error bound.
    - `InnerWaveHermiteBounds.lean`, `InnerWaveHermiteEngine.lean`, `InnerWaveStageFastEngine.lean`,
      `InnerWaveGaussTables.lean`, `InnerWaveWitnessTables.lean`, `InnerWave*Checker.lean`
      (`17` checkers across Gaussian, carrier-norm, and `14` `32`-mode sub-band stages),
-     `InnerWaveHermiteCertificate.lean`:
+     `InnerWaveHermiteGaussSoundness.lean`, `InnerWaveHermiteSeedBase.lean`,
+     `InnerWaveHermiteSeedSoundness.lean`, `InnerWaveHermiteTileBitwise.lean`,
+     `InnerWaveHermiteTilePeel.lean`, `InnerWaveHermiteTileSoundness.lean`,
+     `InnerWaveHermiteModeExtract.lean`, `InnerWaveHermiteNextMod.lean`,
+     `InnerWaveHermiteNextPoly.lean`, `InnerWaveHermiteOneStep.lean`,
+     `InnerWaveHermiteStepSoundness.lean`, `InnerWaveHermiteCertificate.lean`:
      windowed $20$-periodic Gaussian plane-wave Bessel bounds and full 5D Hermite–Fourier table
      approximation theorem `sum_sq_hermiteSignCoeff_sub_tableHermiteApprox_le`
      ($\sum \|h - \tilde{h}\|_2^2 \le (39 \times 10^{-8})^2$).
 
-4. **Zero-Cache `128`-Bit `420`-Mini-Band Head Contraction and Final Synthesis**
-   - `HeadContractionFastEngine.lean`, `HeadContractionSuperRankCore.lean`,
-     `HeadContractionSuperRankLemmas.lean`, `HeadContractionSuperRankEngine.lean`,
-     `HeadContraction*Checker.lean` (`14` spectral carrier checkers covering `420` upper-triangle
-     mini-bands), `HeadContractionAssemblyChecker.lean`, `HeadContractionSoundness.lean`:
-     primitive `reduce_nat` unrolled `16`-pair Stage-Two accumulations and branch-free monus
-     `104`-leaf Stage-Three inner-product binary trees (`computeMiniBandSuperRank_eq`),
-     bit-sliced $4$-bit Hadamard products, `128`-bit (`2^{54}` / `2^{108}` fixed-point) modular
-     quartic convolution, progressive `64`-step active-limb shrinking, certified weighted outer
-     $\ell^1$ row-norm error propagation (`outerWeightedNorms_ok`), strict slot-headroom bound
-     $|\text{totalCoeff}_k| < 2^{127}$ guaranteeing wrap-free balanced signed radix-$2^{128}$
-     recovery (`globalHeadSurplus128_ok`), and `cTableApprox_head_surplus_ge`.
-   - `CubicHyperplaneMixtureUpperBound.lean`, `Questions.lean`:
-     unconditional synthesis of $K_G^{\mathbb{R}} < \frac{1779685}{1000000}$ and `#frontier`
-     registration.
+4. **Single-Band `(0, 633)` Fixed-Point Contraction Reduction and External Certificate**
+   - `HeadContractionQuarticAlgebra.lean`, `HeadContractionRowSquare.lean`,
+     `HeadContractionPolyIdentity.lean`, `HeadContractionIntSeq.lean`,
+     `HeadContractionHeadroom.lean`, `HeadContractionPerturbBase.lean`,
+     `HeadContractionRowDotError.lean`, `HeadContractionErrorSoundness.lean`,
+     `HeadContractionSoundness.lean`, `CubicHyperplaneMixtureUpperBound.lean`:
+     bitpack-free algebraic reduction of `cTableApprox` across all $\binom{633+1}{2} = 200{,}661$
+     upper-triangle inner frequency pairs and $1{,}472$ odd Mehler degrees to the mathematical
+     $2^{108}$-scaled finite-integer sequence `miniBandIntSeq 0 633`, fixed-point $\ell^1$
+     truncation error bound $\le 206171000 / 2^{54}$ (`fullBand_truncNorm_err_le` from
+     `OuterRowNormSumsCertified`), and synthesis of
+     $K_G^{\mathbb{R}} < \frac{1779685}{1000000}$ from `HeadContractionSurplusCertified`.
+   - [`certificates/real-grothendieck-constant/`](../../certificates/real-grothendieck-constant):
+     exact 2-prime 62-bit 4096-point NTT C++20 verifier (`verify.cpp`), pure-Python SHA-256 table
+     decoder and causal degree-$0\dots 7$ exact `int` cross-checker (`verify.py`), witness data
+     (`head_contraction_witness.json`), and positive/negative controls (`manifest.toml`).
 
 ## Prior Work & Attribution
 
@@ -143,7 +163,11 @@ $\pi < 2 \times \frac{1779685}{1000000} \times \Gamma_0$.
   $K_G^{\mathbb{R}} < \frac{44496791}{25000000} = 1.77987164$.
 - **Ali Uyar**, *Certified Two-Sided Bounds for the Real Grothendieck Constant: A Perturbed Degree-21
   Hermite Game, Localized High-Order Tail Estimates, and an Independent Radial Rounding Scheme*,
-  Zenodo (Dec 2026), [doi:10.5281/zenodo.24852153](https://doi.org/10.5281/zenodo.24852153) and
+  Zenodo (Dec 5, 2026), [doi:10.5281/zenodo.24852153](https://doi.org/10.5281/zenodo.24852153) and
   [project overview](https://aliuyar.dev/math/real-grothendieck-constant-bounds/):
   outward-rounded 384-bit Arb and rational certificate
   $1.77321150574 < \frac{100000000000000}{56394851756937} \le K_G^{\mathbb{R}} < 1.779706143292$.
+- **Kias Henry**, *A Certified Upper Bound $K_G^{\mathbb{R}} < 1.7797$ on the Real Grothendieck
+  Constant via Smooth Dual-$k$ Graph Thresholds and Multi-Term Graded Linear Rounding*,
+  Zenodo (Dec 12, 2026), [doi:10.5281/zenodo.25123671](https://doi.org/10.5281/zenodo.25123671):
+  40-component graded Gaussian rounding certificate $K_G^{\mathbb{R}} < 1.7796992 < 1.7797$.

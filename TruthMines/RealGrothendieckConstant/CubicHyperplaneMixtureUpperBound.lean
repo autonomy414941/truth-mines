@@ -4,29 +4,47 @@ import TruthMines.RealGrothendieckConstant.InnerWaveHermiteCertificate
 import TruthMines.RealGrothendieckConstant.HeadContractionSoundness
 
 /-!
-# Unconditional Strict Upper Bounds on the Real Grothendieck Constant
+# Certificate-Reduced Strict Upper Bounds on the Real Grothendieck Constant
 
 Combines the 5-stream doubly-periodic Gaussian rounding kernel
 `(doublyPeriodicShift, pengPreprocessorPoly)`, the unnormalized odd-parity `ℓ²`-to-`ℓ¹` head
 perturbation theorem (`sum_range_succ_abs_multiGaussianPolyCoeff_sub_le_odd_unnormalized`),
 the certified Hermite–Fourier table bound (`sum_sq_hermiteSignCoeff_sub_tableHermiteApprox_le`),
-the eight-band exact `W = 384` Kronecker polynomial head contraction
-(`cTableApprox_head_surplus_ge`), and the near-`1` fourth radial-angular derivative tail bound
-(`tail_pengPreprocessorPoly_2943`) inside `realGrothendieckConstant_lt_of_mixtureBudgets` to prove:
+the single-band `(0, 633)` exact fixed-point polynomial head contraction reduction
+(`cTableApprox_head_surplus_ge`, reducing to the closed finite integer certificate
+`HeadContractionSurplusCertified` discharged by `certificates/real-grothendieck-constant`),
+and the near-`1` fourth radial-angular derivative tail bound (`tail_pengPreprocessorPoly_2943`)
+inside `realGrothendieckConstant_lt_of_mixtureBudgets` to prove:
 
 * `realGrothendieckConstant_lt_1779685_div_1000000`:
-  `realGrothendieckConstant < 1779685 / 1000000` (`= 1.779685`)
+  `HeadContractionSurplusCertified → realGrothendieckConstant < 1779685 / 1000000` (`= 1.779685`)
 * `realGrothendieckConstant_lt_1779688_div_1000000`:
-  `realGrothendieckConstant < 1779688 / 1000000` (`= 1.779688`)
+  `HeadContractionSurplusCertified → realGrothendieckConstant < 1779688 / 1000000` (`= 1.779688`)
+* `realGrothendieckConstant_lt_henry`:
+  `HeadContractionSurplusCertified → realGrothendieckConstant < 17796992 / 10000000`
+  (`= 1.7796992`, Henry Dec 2026)
 * `realGrothendieckConstant_lt_uyar`:
-  `realGrothendieckConstant < 1779706143292 / 1000000000000` (`= 1.779706143292`, Uyar 2026)
+  `HeadContractionSurplusCertified → realGrothendieckConstant < 1779706143292 / 1000000000000`
+  (`= 1.779706143292`, Uyar Dec 2026)
 * `realGrothendieckConstant_lt_peng`:
-  `realGrothendieckConstant < 44496791 / 25000000` (`= 1.77987164`, Peng Oct 2026)
+  `HeadContractionSurplusCertified → realGrothendieckConstant < 44496791 / 25000000`
+  (`= 1.77987164`, Peng Oct 2026)
 -/
+
+set_option maxRecDepth 200000
 
 open scoped BigOperators Real
 
 namespace TruthMines.RealGrothendieckConstant
+
+attribute [local irreducible]
+  hevFundamentalRows36 hevLowerCarrierRows36 hevCentralCarrierRows36
+  hevUpperCarrierRows36 hevEvanescentRows36
+  hodFundamentalRows36 hodLowerCarrierRows36 hodCentralCarrierRows36
+  hodUpperCarrierRows36 hodEvanescentRows36
+  allInnerEvenRows36 allInnerOddRows36
+  uePackedRows36 uoPackedRows36 vePackedRows36 voPackedRows36
+  tableHermiteApprox
 
 /-- Certified `1..2944` `ℓ¹` head error budget `≤ 123 / 10^8 = 1.23 × 10⁻⁶` for
 `(doublyPeriodicShift, pengPreprocessorPoly)` against `cTableApprox`. -/
@@ -45,8 +63,13 @@ theorem head_l1_error_pengPreprocessorPoly_2943 :
     nlinarith
   exact hprop.trans hnum
 
-/-- **Unconditional Upper Bound `K_G^ℝ < 1.779685`** (`1779685 / 1000000`). -/
-theorem realGrothendieckConstant_lt_1779685_div_1000000 :
+attribute [local irreducible] cTableApprox HeadContractionSurplusCertified
+
+/-- **Upper Bound `K_G^ℝ < 1.779685`** (`1779685 / 1000000`), conditional solely on the
+closed finite integer premise `HeadContractionSurplusCertified` discharged by
+`certificates/real-grothendieck-constant`. -/
+theorem realGrothendieckConstant_lt_1779685_div_1000000
+    (hcert : HeadContractionSurplusCertified) :
     realGrothendieckConstant < 1779685 / 1000000 := by
   rcases multiGaussianPolyChannel_series doublyPeriodicShift
       measurable_doublyPeriodicShift doublyPeriodicShift_neg
@@ -79,22 +102,31 @@ theorem realGrothendieckConstant_lt_1779685_div_1000000 :
     hpi_hi
     (by norm_num)
   simp only [Fin.sum_univ_one, w, cAppr, hErr, tBd, one_mul]
-  have hsurp := cTableApprox_head_surplus_ge
+  have hsurp := cTableApprox_head_surplus_ge hcert
   linarith
 
-/-- **Unconditional Upper Bound `K_G^ℝ < 1.779688`** (`1779688 / 1000000`). -/
-theorem realGrothendieckConstant_lt_1779688_div_1000000 :
+/-- **Upper Bound `K_G^ℝ < 1.779688`** (`1779688 / 1000000`). -/
+theorem realGrothendieckConstant_lt_1779688_div_1000000
+    (hcert : HeadContractionSurplusCertified) :
     realGrothendieckConstant < 1779688 / 1000000 :=
-  realGrothendieckConstant_lt_1779685_div_1000000.trans (by norm_num)
+  (realGrothendieckConstant_lt_1779685_div_1000000 hcert).trans (by norm_num)
 
-/-- **Strict Improvement over Ali Uyar's 2026 Certificate (`1.779706143292`)**. -/
-theorem realGrothendieckConstant_lt_uyar :
+/-- **Strict Improvement over Kias Henry's December 2026 Certificate (`1.7796992`)**. -/
+theorem realGrothendieckConstant_lt_henry
+    (hcert : HeadContractionSurplusCertified) :
+    realGrothendieckConstant < 17796992 / 10000000 :=
+  (realGrothendieckConstant_lt_1779685_div_1000000 hcert).trans (by norm_num)
+
+/-- **Strict Improvement over Ali Uyar's December 2026 Certificate (`1.779706143292`)**. -/
+theorem realGrothendieckConstant_lt_uyar
+    (hcert : HeadContractionSurplusCertified) :
     realGrothendieckConstant < 1779706143292 / 1000000000000 :=
-  realGrothendieckConstant_lt_1779685_div_1000000.trans (by norm_num)
+  (realGrothendieckConstant_lt_1779685_div_1000000 hcert).trans (by norm_num)
 
 /-- **Strict Improvement over Bo Peng's October 2026 Bound (`44496791 / 25000000 = 1.77987164`)**. -/
-theorem realGrothendieckConstant_lt_peng :
+theorem realGrothendieckConstant_lt_peng
+    (hcert : HeadContractionSurplusCertified) :
     realGrothendieckConstant < 44496791 / 25000000 :=
-  realGrothendieckConstant_lt_1779685_div_1000000.trans (by norm_num)
+  (realGrothendieckConstant_lt_1779685_div_1000000 hcert).trans (by norm_num)
 
 end TruthMines.RealGrothendieckConstant
