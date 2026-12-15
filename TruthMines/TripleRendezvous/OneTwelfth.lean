@@ -19,7 +19,7 @@ namespace TruthMines.TripleRendezvous
 
 variable {Q α : Type*} [Fintype Q] [DecidableEq Q] {A : Automaton Q α} {T : ℕ}
 
-private lemma NoTriple.sink (h : NoTriple A T) : NoTriple A.sinkAutomaton T := by
+lemma NoTriple.sink (h : NoTriple A T) : NoTriple A.sinkAutomaton T := by
   intro w hw y
   refine le_trans ?_ (h w hw y.val)
   apply card_le_card_of_injOn Subtype.val _ Subtype.val_injective.injOn
@@ -27,7 +27,7 @@ private lemma NoTriple.sink (h : NoTriple A T) : NoTriple A.sinkAutomaton T := b
   refine mem_filter.mpr ⟨mem_univ _, ?_⟩
   rw [← A.sinkAutomaton_eval_val, (mem_filter.mp hx).2]
 
-private lemma NoTriple.small_sink (h : NoTriple A T) (hsync : A.IsSynchronizing)
+lemma NoTriple.small_sink (h : NoTriple A T) (hsync : A.IsSynchronizing)
     (hn : 3 ≤ Fintype.card Q) (hsmall : Fintype.card A.SinkState ≤ 2) :
     T < 4 * Fintype.card Q := by
   obtain ⟨x, hx⟩ := A.sinkFinset_nonempty_of_isSynchronizing hsync

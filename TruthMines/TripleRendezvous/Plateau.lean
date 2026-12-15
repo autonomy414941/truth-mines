@@ -120,6 +120,20 @@ private lemma orbit_growth (p : Q → ℚ) (k : ℕ) (u : List α)
     exact (ih (fun h => hu (hm h))).trans_lt
       (Submodule.finrank_lt_finrank_of_lt (lt_of_le_of_ne hm hne))
 
+/-- The first `n` steps span all differences along an orbit of rational rows. -/
+lemma mem_short_variations (p : Q → ℚ) (u : List α) :
+    A.pushMap u p - p ∈ Submodule.span ℚ
+      {z | ∃ w : List α, w.length ≤ Fintype.card Q ∧ z = A.pushMap w p - p} := by
+  change A.pushMap u p - p ∈ variations A p (Fintype.card Q)
+  by_contra hu
+  have he : variations A p (Fintype.card Q) = ⊤ := by
+    apply Submodule.eq_top_of_finrank_eq
+    refine (Submodule.finrank_le _).antisymm ?_
+    rw [finrank_pi]
+    exact orbit_growth A p _ u hu
+  rw [he] at hu
+  exact hu trivial
+
 variable {A}
 
 private lemma deficiency_drop (hsync : A.IsSynchronizing) (hn : 3 ≤ Fintype.card Q)
