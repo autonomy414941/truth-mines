@@ -1,0 +1,90 @@
+schema_version = 1
+family = "percolation-z3-site-lower"
+description = "Exact geodesic-walk transfer-matrix certificate proving p_c^site(Z^3) > 0.277874."
+
+[[claims]]
+id = "z3-site-pc-lower-0.277874"
+summary = "Bernoulli site percolation on the simple cubic lattice Z^3 satisfies p_c^site(Z^3) > 0.277874 via length-17 induced geodesic-walk transfer contraction with shortcut groups up to 6 sites."
+tier = "heavy"
+
+[[claims.inputs]]
+path = "certificate.txt"
+sha256 = "6f7c0dc02b394f8d6e7edd8d73e30a6cd742d34333e32e42b3663663fe8cbb99"
+
+[[claims.build]]
+name = "compile-verify"
+argv = [
+  "g++",
+  "-std=c++20",
+  "-O3",
+  "-pthread",
+  "-Wall",
+  "-Wextra",
+  "{family_dir}/verify.cpp",
+  "-lgmpxx",
+  "-lgmp",
+  "-o",
+  "{build_dir}/verify",
+]
+timeout_seconds = 120
+
+[[claims.checks]]
+name = "certificate-scaling-277874-positive"
+kind = "positive"
+argv = [
+  "{python}",
+  "-E",
+  "-B",
+  "-O",
+  "{family_dir}/check_certificate.py",
+  "{family_dir}/certificate.txt",
+  "--target-ppm",
+  "277874",
+  "--expected-orbits",
+  "6454283451",
+  "--expected-extensions",
+  "861083848998",
+]
+timeout_seconds = 60
+expect_exit = 0
+expect_stdout_contains = [
+  "worst_base_ratio=955037103199241065228453249/956480507111199988221214720",
+  "CERTIFIED: p_c^site(Z^3) > 0.277874",
+]
+
+[[claims.checks]]
+name = "certificate-scaling-277875-negative"
+kind = "negative"
+argv = [
+  "{python}",
+  "-E",
+  "-B",
+  "-O",
+  "{family_dir}/check_certificate.py",
+  "{family_dir}/certificate.txt",
+  "--target-ppm",
+  "277875",
+]
+timeout_seconds = 60
+expect_exit = 1
+expect_stdout_contains = ["NOT CERTIFIED"]
+
+[[claims.checks]]
+name = "length-14-p277000-negative"
+kind = "negative"
+argv = ["{build_dir}/verify", "14", "3", "277000", "8", "3", "6"]
+timeout_seconds = 600
+expect_exit = 1
+expect_stdout_contains = ["NOT CERTIFIED"]
+
+[[claims.checks]]
+name = "length-17-p277850-full-positive"
+kind = "positive"
+argv = ["{build_dir}/verify", "17", "3", "277850", "8", "3", "6"]
+timeout_seconds = 43200
+expect_exit = 0
+expect_stdout_contains = [
+  "length 17 max_detour 3 ppm 277850 rank_mode 3 group_limit 6",
+  "orbit_representatives 6454283451 full_extensions 861083848998",
+  "CONTRACTION",
+]

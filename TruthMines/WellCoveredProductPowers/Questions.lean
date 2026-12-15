@@ -1,4 +1,3 @@
-import TruthMines.Frontier
 import TruthMines.WellCoveredProductPowers.Question1_1
 
 /-!
@@ -32,7 +31,7 @@ set_option autoImplicit false
 
 namespace TruthMines.WellCoveredProductPowers
 
-open TruthMines.WellCoveredCartesianSquares
+open TruthMines.WellCoveredGraphs
 
 /-! ## Settled questions -/
 
@@ -40,7 +39,6 @@ open TruthMines.WellCoveredCartesianSquares
 For any two finite simple graphs `G` and `H`, if `G □ H` is well-covered, then at least one of `G`
 or `H` is well-covered (Hartnell and Rall, *Electron. J. Combin.* 20(2), Paper P21, 2013,
 Theorem 2, answering Topp and Volkmann's 1992 question). -/
-@[open_question, search_keys "well-covered Cartesian product" "Hartnell Rall Theorem 2" "Topp Volkmann well-covered" "Cartesian product non well-covered graphs"]
 def HartnellRallWellCoveredBoxProdFactor : Prop :=
   ∀ (V W : Type) [Fintype V] [Fintype W] (G : SimpleGraph V) (H : SimpleGraph W),
     IsWellCovered (G □ H) → IsWellCovered G ∨ IsWellCovered H
@@ -56,7 +54,6 @@ For any two connected nontrivial finite simple graphs `G` and `H` of diameters
 `(G □ H)^(DG + DH - 1)` are exactly `min IA.card JB.card` as `IA` and `JB` range over maximal
 independent sets of `G^(DG - 1)` and `H^(DH - 1)`; in particular, if `(G □ H)^(DG + DH - 1)` is
 well-covered, then at least one of `G^(DG - 1)` or `H^(DH - 1)` is well-covered. -/
-@[open_question, search_keys "penultimate power well-covered" "Cartesian product distance power spectrum" "well-covered powers property" "arXiv:2611.03956"]
 def PenultimatePowerBoxProdSpectrumAndFactor : Prop :=
   ∀ (V W : Type) [Fintype V] [Fintype W] [Nontrivial V] [Nontrivial W]
     (G : SimpleGraph V) (H : SimpleGraph W),
@@ -84,7 +81,6 @@ For any connected nontrivial finite simple graphs `G` and `H` such that `G □ H
 well-covered powers property, if either both `G` and `H` are triangle-free (of arbitrary diameter)
 or `graphDiam (G □ H) ≤ 5`, then at least one of `G` and `H` has the well-covered powers
 property. -/
-@[open_question, search_keys "Ma Vu Zhang Question 1.1" "arXiv:2611.03956 Question 1.1" "well-covered powers Cartesian product" "triangle-free well-covered powers"]
 def MaVuZhangQuestion1_1TriangleFreeAndDiameter5 : Prop :=
   ∀ (V W : Type) [Fintype V] [Fintype W] [Nontrivial V] [Nontrivial W]
     (G : SimpleGraph V) (H : SimpleGraph W),
@@ -106,7 +102,6 @@ Formalizes Ma, Vu, and Zhang (`arXiv:2611.03956v1`, Theorem 2.11 and Corollary 2
 for every `D ≥ 1` a connected finite graph of exact diameter `D` having the well-covered powers
 property (answering Pham and Vu's `arXiv:2610.09300` diameter-three question), and proves that
 `MaVuZhangQuestion1_1` is logically equivalent (`↔`) to `ReducedHeterogeneousWcpQuestion`. -/
-@[open_question, search_keys "Pham Vu diameter three well-covered powers" "arXiv:2610.09300" "arXiv:2611.03956" "well-covered powers arbitrary diameter"]
 def UnboundedDiameterWcpAndQuestion1_1Reduction : Prop :=
   (∀ D : ℕ, 1 ≤ D →
     ∃ (V : Type) (_ : Fintype V) (_ : Nontrivial V) (G : SimpleGraph V),
@@ -128,7 +123,6 @@ By `maVuZhangQuestion1_1_iff_reduced`, any counterexample must have self-centere
 diameters `DG, DH ≥ 2` with `DG + DH ≥ 6`, not both triangle-free, satisfying both first-power and
 penultimate-power well-coveredness inheritance and mutual non-isolatability against non-well-covered
 partners. -/
-@[open_question, search_keys "Ma Vu Zhang Question 1.1" "arXiv:2611.03956" "well-covered powers heterogeneous Cartesian product"]
 def MaVuZhangQuestion1_1General : Prop :=
   MaVuZhangQuestion1_1
 

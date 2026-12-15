@@ -1,4 +1,3 @@
-import TruthMines.Frontier
 import TruthMines.PostHocOraclePowerLoss.Minimax
 
 /-! # Exact post-hoc power loss for simple experiments -/
@@ -11,7 +10,6 @@ open TruthMines.Core.NeymanPearson
 
 /-- Choosing a single e-value for a menu incurs exactly one quarter of its relative
 width in minimax power. Both restricted classes attain the same supremum. -/
-@[open_question, search_keys "post-hoc oracle power loss" "randomized e-values" "Neyman–Pearson"]
 def PostHocMinimaxPowerLoss : Prop :=
   ∀ A : Set ℝ, A.Nonempty → A ⊆ Ioc 0 1 →
     sSup (experimentLosses A) = (1 - sInf A / sSup A) / 4 ∧
@@ -24,7 +22,6 @@ theorem postHocMinimaxPowerLoss_proved : PostHocMinimaxPowerLoss :=
 /-- The score is chosen once for the whole interval. The bound at a particular level
 depends on the oracle power at the upper endpoint. The likelihood ratio itself works
 on the full interval of positive levels. -/
-@[open_question, search_keys "post-hoc e-value" "simultaneous oracle power bound" "likelihood ratio"]
 def PostHocSimultaneousPowerBound : Prop :=
   ∀ (Ω : Type) [MeasurableSpace Ω] (P Q : Measure Ω)
     [IsProbabilityMeasure P] [IsProbabilityMeasure Q], Q ≪ P →

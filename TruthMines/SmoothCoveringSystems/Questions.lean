@@ -1,4 +1,3 @@
-import TruthMines.Frontier
 import TruthMines.SmoothCoveringSystems.BonferroniCounterexamples
 import TruthMines.SmoothCoveringSystems.ClusterBonferroniBound
 import TruthMines.SmoothCoveringSystems.MinModulus6Stabilization
@@ -36,7 +35,6 @@ distinct congruence systems with moduli `≥ 6` dividing `45 * 2^a` are `36` and
 and for **every** `a ≥ 3` there exists an explicit finite distinct system with minimum modulus `6`
 and `systemLcm S = 45 * 2^a` leaving exact constant `52` uncovered residues modulo `45 * 2^a`
 (giving an unconditional upper bound `≤ 52` on the minimum uncovered count for every `a ≥ 3`). -/
-@[open_question, search_keys "covering system" "minimum modulus 6" "2^a 3^2 5" "52 uncovered" "Harrington" "2605.18644"]
 def SmoothMin6Constant52Stabilization : Prop :=
   (∀ S : Finset Congruence, IsSmooth235Min6System 0 S → 36 ≤ uncoveredCount 45 S) ∧
     (∀ S : Finset Congruence, IsSmooth235Min6System 1 S → 40 ≤ uncoveredCount 90 S) ∧
@@ -60,7 +58,6 @@ every `C ∈ C₁ :: rest`, the union `S = C₀ ∪ clusterUnion (C₁ :: rest)`
 graph containing an induced `4`-cycle (`HasInducedCoprimeFourCycle S`) and satisfies
 `coveredDensity S ≤ coprimeBonferroniBound S` (and any failure on a complete multipartite coprime
 graph requires two distinct clusters with `1 < reciprocalSum`). -/
-@[open_question, search_keys "covering system" "non-chordal coprime graph" "induced 4-cycle" "Bonferroni bound" "2605.18644"]
 def NonChordalSingleHeavyClusterBonferroniBound : Prop :=
   (∀ (C₀ C₁ : Finset Congruence) (rest : List (Finset Congruence)),
     IsNonCoprimeCluster C₀ → 2 ≤ C₀.card →
@@ -88,7 +85,6 @@ theorem nonChordalSingleHeavyClusterBonferroniBound_proved :
 resolved negatively by Majchrzak, `doi:10.5281/zenodo.24408596`, §§1–3)**:
 does Theorem 1.9 of `arXiv:2605.18644v1` (`coveredDensity S ≤ coprimeBonferroniBound S` for every
 finite distinct congruence system `S`) remain valid without `L = 2^a * 3^b * 5^c`? -/
-@[open_question, search_keys "covering system" "Harrington" "Klein" "Lowrance" "Trifonov" "2605.18644" "Majchrzak" "Open Problem 4"]
 def UnrestrictedCoprimeBonferroniQuestion : Prop :=
   ∀ S : Finset Congruence, ValidModuli S → IsDistinctModuli S →
     coveredDensity S ≤ coprimeBonferroniBound S
@@ -106,7 +102,6 @@ theorem unrestrictedCoprimeBonferroniQuestion_refuted :
 for every rational threshold `K : ℚ`, there exists a finite distinct covering system `S` of `ℤ`
 (`CoversAllInt S`, `coveredDensity S = 1`) whose coprime graph is triangle-free
 (`coprimeTripleSum S = 0`) and yet satisfies `coprimeBonferroniBound S < K`. -/
-@[open_question, search_keys "distinct covering system" "triangle-free coprime graph" "Bonferroni bound" "Majchrzak" "24408596"]
 def TriangleFreeCoveringArbitrarilyNegativeBonferroni : Prop :=
   ∀ K : ℚ, ∃ S : Finset Congruence,
     ValidModuli S ∧ IsDistinctModuli S ∧ CoversAllInt S ∧
@@ -121,7 +116,6 @@ theorem triangleFreeCoveringArbitrarilyNegativeBonferroni_proved :
 (Independent Formalization of Harrington–Klein–Lowrance–Trifonov, `arXiv:2605.18644v1`, §2)**:
 `coveredDensity S ≤ coprimeBonferroniBound S` holds unconditionally for every valid congruence
 system `S` of cardinality `|S| ≤ 3`, without any prime-factor restriction on `systemLcm S`. -/
-@[open_question, search_keys "covering system" "three moduli" "coprime Bonferroni" "2605.18644" "Theorem 1.9"]
 def ThreeModulusCoprimeBonferroniBound : Prop :=
   ∀ S : Finset Congruence, ValidModuli S → S.card ≤ 3 →
     coveredDensity S ≤ coprimeBonferroniBound S
@@ -136,7 +130,6 @@ theorem threeModulusCoprimeBonferroniBound_proved :
 for any internally non-coprime valid hub `H` (of arbitrary reciprocal sum) and any disjoint finite
 set `T` of distinct pairwise-coprime valid congruences cross-coprime to `H`,
 `coveredDensity (H ∪ T) ≤ coprimeBonferroniBound (H ∪ T)`. -/
-@[open_question, search_keys "covering system" "coprime tail" "chordal coprime graph" "Majchrzak" "2605.18644"]
 def HubPlusCoprimeTailBonferroniBound : Prop :=
   ∀ H T : Finset Congruence,
     IsNonCoprimeCluster H → ValidModuli T → IsDistinctModuli T → IsPairwiseCoprimeModuli T →
@@ -155,7 +148,6 @@ theorem hubPlusCoprimeTailBonferroniBound_proved :
 (Harrington–Klein–Lowrance–Trifonov, `arXiv:2605.18644v1`, Section 2, Open Problem 2)**:
 for every exponent `a : ℕ`, there is no finite distinct covering system `S` of `ℤ` with minimum
 modulus `≥ 6` whose moduli all divide `45 * 2^a = 2^a * 3^2 * 5`. -/
-@[open_question, search_keys "distinct covering system" "minimum modulus 6" "2^a 3^2 5" "Open Problem 2" "Harrington" "Trifonov" "2605.18644"]
 def SmoothMin6NoFiniteCovering : Prop :=
   ∀ a : ℕ, ∀ S : Finset Congruence, IsSmooth235Min6System a S → ¬ CoversAllInt S
 
@@ -164,7 +156,6 @@ def SmoothMin6NoFiniteCovering : Prop :=
 no finite distinct covering system `S` of `ℤ` whose moduli all divide `2^a * 3^b * 5^c` has
 minimum modulus `≥ 9` (Theorem 1.11 of `arXiv:2605.18644v1` constructs `m = 8` at
 `L = 2^8 * 3^3 * 5^2`, and Theorem 1.12 proves `m ≤ 9`). -/
-@[open_question, search_keys "covering system" "2 3 5" "minimum modulus 9" "Open Problem 1" "Harrington" "Trifonov" "2605.18644"]
 def SmoothCoveringNoMinModulus9 : Prop :=
   ¬ ∃ a b c : ℕ, ∃ S : Finset Congruence,
     IsDistinctModuli S ∧ MinModulusGe S 9 ∧ ModuliDivide S (2 ^ a * 3 ^ b * 5 ^ c) ∧ CoversAllInt S

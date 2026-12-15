@@ -1,4 +1,3 @@
-import TruthMines.Frontier
 import TruthMines.GlobalAlignmentKernel.Converse
 import TruthMines.GlobalAlignmentKernel.GaussianCounterexample
 
@@ -107,7 +106,6 @@ local kernel `k_γ(x, y) = exp(-(x - y)^2 / (2 γ))` admits 4 length-2 words `(s
 form lies strictly in `(-21 / 1000, -1 / 50)` while all six two-word principal determinants remain
 strictly positive. See the priority and scope note above for exact attribution and bounds.
 Settled by `globalAlignmentKernel_psd_characterization`. -/
-@[open_question, search_keys "global alignment kernel" "positive semidefinite" "geometric divisibility" "Cuturi" "Blondel Mensch Vert" "soft-DTW" "Gaussian counterexample"]
 def GlobalAlignmentKernelPSDCharacterization : Prop :=
   GlobalAlignmentKernelPSDCharacterizationStatement
 

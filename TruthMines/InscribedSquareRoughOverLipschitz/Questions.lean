@@ -1,4 +1,3 @@
-import TruthMines.Frontier
 import TruthMines.InscribedSquareRoughOverLipschitz.SharpThresholdsAndNonLipschitzWitness
 
 /-!
@@ -43,9 +42,6 @@ two-graph Jordan curve whose lower branch `f ≥ 0` is `L`-Lipschitz on `[a, b]`
 endpoints `(pBase, pRight)` in `OpenGraphArc a b f` and opposite top endpoints `(pTop, pLeft)` in
 `OpenGraphArc a b g` (sharpening Asano–Ike Corollary 1.8's unlocalized rectangle existence on
 continuous two-graph curves by certifying separated opposite-side open-arc placement). -/
-@[open_question,
-  search_keys "inscribed rectangle problem" "rectangular peg" "rough over Lipschitz"
-    "opposite arc placement" "Jordan curve"]
 theorem semigraphical_rectangular_peg_rough_over_lipschitz
     {a b κ : ℝ} {L : ℝ≥0} {f g : ℝ → ℝ}
     (hab : a < b) (hκ : 0 < κ)
@@ -70,9 +66,6 @@ Jordan curve whose lower branch `f ≥ 0` is `L`-Lipschitz on `[a, b]` with `L <
 upper branch `g > f` on `(a, b)` is merely continuous (`f a = f b = g a = g b = 0`) inscribes a
 nondegenerate positively oriented Euclidean square with base endpoints `(pBase, pRight)` in
 `OpenGraphArc a b f` and opposite top endpoints `(pTop, pLeft)` in `OpenGraphArc a b g`. -/
-@[open_question,
-  search_keys "inscribed square problem" "Toeplitz conjecture" "square peg"
-    "opposite arc placement" "continuous upper branch"]
 theorem semigraphical_square_peg_rough_over_lipschitz
     {a b : ℝ} {L : ℝ≥0} {f g : ℝ → ℝ}
     (hab : a < b)
@@ -100,9 +93,6 @@ nondegenerate planar chord `[A, B]` (`A ≠ B`), every continuous curve paramete
 frame `(0, 1) → (0, ∞)` with vanishing endpoints simultaneously inscribes nondegenerate positively
 oriented Euclidean rectangles of every aspect ratio `κ > 0` with one side on the open chord and the
 opposite side on the open continuous graph arc. -/
-@[open_question,
-  search_keys "inscribed rectangle problem" "chord closed curve" "all aspect ratios"
-    "opposite arc placement"]
 theorem chord_closed_continuous_all_aspect_rectangles
     {A B : ℝ × ℝ} (hAB : A ≠ B) {g : ℝ → ℝ}
     (hg_cont : ContinuousOn g (Set.Icc 0 1))
@@ -125,9 +115,6 @@ Euclidean square with base side on `OpenGraphArc 0 1 f` and opposite top side on
 `OpenGraphArc 0 1 (cuspUpperBranch f)` (strengthening Asano–Ike Corollary 1.8's unlocalized
 existence on `cuspUpperBranch f` while separating the placement guarantee from two-sided Lipschitz
 theorems). -/
-@[open_question,
-  search_keys "inscribed square problem" "non-Lipschitz witness" "cusp upper branch"
-    "opposite arc placement"]
 theorem cusp_non_lipschitz_square_peg_witness
     {L : ℝ≥0} {f : ℝ → ℝ}
     (hf_lip : LipschitzOnWith L f (Set.Icc 0 1))
@@ -153,9 +140,6 @@ Lipschitz constant `L = √(1 + κ²) - κ`, `criticalTwoPeakTent κ` is globall
 `sourceCornerMap κ (criticalTwoPeakTent κ)` fails to be globally injective; moreover, at the
 reciprocal Greene–Lobb critical slope `1 + √2`, `y = (1 + √2) |x|` already contains three vertices
 of a nondegenerate positively oriented Euclidean square. -/
-@[open_question,
-  search_keys "inscribed square problem" "critical Lipschitz threshold" "corner transport"
-    "three square vertices"]
 theorem critical_lipschitz_corner_transport_breakdown {κ : ℝ} (hκ : 0 < κ) :
     LipschitzWith (⟨Real.sqrt (1 + κ ^ 2) - κ, le_of_lt (criticalSlope_pos hκ)⟩ : ℝ≥0)
         (criticalTwoPeakTent κ) ∧

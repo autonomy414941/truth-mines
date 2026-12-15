@@ -1,4 +1,3 @@
-import TruthMines.Frontier
 import TruthMines.DavenportConstantHomocyclicBounds.SharpenedHomocyclicBounds
 
 /-!
@@ -22,7 +21,6 @@ namespace TruthMines.DavenportConstantHomocyclicBounds
 /-- **The 1969 van Emde Boas–Kruyswijk Homocyclic Davenport Conjecture**:
 For every integer `n ≥ 2` and every rank `r ≥ 1`, does the Davenport constant of `C_n^r` equal the
 classical lower bound `r * (n - 1) + 1`? -/
-@[open_question, search_keys "van Emde Boas Kruyswijk conjecture" "Davenport constant homocyclic groups" "2611.24775"]
 def VanEmdeBoasKruyswijkHomocyclicConjecture : Prop :=
   VanEmdeBoasKruyswijkConjecture
 
@@ -34,7 +32,6 @@ theorem vanEmdeBoasKruyswijkHomocyclicConjecture_disproved :
 /-- **Complete Prime-Power Exponent Dichotomy for the van Emde Boas–Kruyswijk Equality**:
 For every integer `n ≥ 2`, the equality `D(C_n^r) = r * (n - 1) + 1` holds across all positive
 ranks `r ≥ 1` if and only if `n` is a prime power (`IsPrimePow n`). -/
-@[open_question, search_keys "Davenport constant homocyclic prime power dichotomy" "Olson group ring Davenport constant" "2611.24775"]
 def VanEmdeBoasKruyswijkPrimePowerDichotomy : Prop :=
   ∀ n : ℕ, 2 ≤ n → ((∀ r : ℕ, 1 ≤ r → VanEmdeBoasKruyswijkAt n r) ↔ IsPrimePow n)
 
@@ -49,7 +46,6 @@ zero-sumfree sequence of length `r * (P * Q - 1) + (r - 1) / (9 * (2 * (P * Q) +
 strictly improving the composite rank threshold `9 * (2 * n + 1 - P - Q)` of
 Gao–Geroldinger–Wang–Zeng (`arXiv:2611.24775v5`, Theorem 1.1) by one rank across every
 non-prime-power exponent. -/
-@[open_question, search_keys "2611.24775" "Gao Geroldinger Wang Zeng" "Davenport constant composite homocyclic rank threshold"]
 def SharpenedCompositeHomocyclicDavenportBound : Prop :=
   (∀ P Q : ℕ, 1 < P → 1 < Q → Nat.Coprime P Q →
     sharpenedRankThreshold P Q < 9 * (2 * (P * Q) + 1 - P - Q)) ∧
@@ -67,7 +63,6 @@ theorem sharpenedCompositeHomocyclicDavenportBound_proved :
 For every odd integer `k ≥ 3` (`n = 2 * k ≡ 2 (mod 4)`) and every rank `r ≥ 1`, `C_{2k}^r` admits
 a zero-sumfree sequence of length `r * (2 * k - 1) + (r - 1) / (5 * k - 1)`; in particular,
 `D(C_{2k}^r) > r * (2 * k - 1) + 1` for every rank `r ≥ 5 * k`. -/
-@[open_question, search_keys "2611.24775" "Davenport constant C_{2k}^r" "odd double homocyclic zero-sumfree star leaf"]
 def OddDoubleStarLeafLinearDavenportBound : Prop :=
   ∀ k r : ℕ, 3 ≤ k → Odd k → 1 ≤ r →
     AdmitsZeroSumFreeOfLength (HomocyclicGroup (2 * k) r)
@@ -85,7 +80,6 @@ Does there exist an absolute constant `C ≥ 1` such that for every non-prime-po
 `VanEmdeBoasKruyswijkAt n r` already fails at some rank `r ≤ C * n` (improving the universal
 `O(n)` threshold `sharpenedRankThreshold P Q = 9 * (2 * n + 1 - P - Q) - 1` down to a small
 constant multiple such as `C ≤ 3` matching the `n = 2k` Star-Leaf slope `5 / 2`)? -/
-@[open_question, search_keys "linear rank threshold Davenport constant homocyclic" "van Emde Boas Kruyswijk minimal counterexample rank" "2611.24775"]
 def SubThreeLinearRankHomocyclicCounterexampleThreshold : Prop :=
   ∀ n : ℕ, 6 ≤ n → ¬ IsPrimePow n → ∃ r : ℕ, 1 ≤ r ∧ r ≤ 3 * n ∧ ¬ VanEmdeBoasKruyswijkAt n r
 

@@ -1,4 +1,3 @@
-import TruthMines.Frontier
 import TruthMines.PlanarUnitDistanceFractionalBound.Main
 
 /-!
@@ -17,7 +16,6 @@ namespace TruthMines.PlanarUnitDistanceFractionalBound
 
 /-- **`(7 : 2)`-Colorability of Planar Unit-Distance Graphs up to Order 11**:
 Every planar unit-distance graph in `ℝ × ℝ` on `n ≤ 11` vertices admits a `(7 : 2)`-coloring. -/
-@[open_question, search_keys "hadwiger-nelson-fractional" "HasSevenTwoColoring" "10.5281/zenodo.24908807"]
 def PlanarUDGSevenTwoColorableLe11 : Prop :=
   ∀ (n : ℕ), n ≤ 11 →
     ∀ (G : SimpleGraph (Fin n)) (pts : Fin n → ℝ × ℝ),
@@ -33,7 +31,6 @@ theorem planarUDGSevenTwoColorableLe11_proved : PlanarUDGSevenTwoColorableLe11 :
 Every planar unit-distance graph in `ℝ × ℝ` on `n ≤ 11` vertices admits a valid fractional
 coloring of total weight `7 / 2`, improving the minimum-order lower bound for `χ_f(G) > 7 / 2`
 from `n* ≥ 10` (`|V| ≤ 9`) to `n* ≥ 12`. -/
-@[open_question, search_keys "hadwiger-nelson-fractional" "1501.01647" "10.5281/zenodo.24908807"]
 def PlanarUDGFractionalChromaticLeSevenHalvesUpTo11 : Prop :=
   ∀ (n : ℕ), n ≤ 11 →
     ∀ (G : SimpleGraph (Fin n)) (pts : Fin n → ℝ × ℝ),
@@ -51,7 +48,6 @@ theorem planarUDGFractionalChromaticLeSevenHalvesUpTo11_proved :
 /-- **Order-12 Planar Unit-Distance Fractional Coloring Question (`n* ≥ 13` vs. `n* = 12`)**:
 Does every `12`-vertex planar unit-distance graph in `ℝ × ℝ` admit a fractional coloring of total
 weight at most `7 / 2`? -/
-@[open_question, search_keys "hadwiger-nelson-fractional" "1501.01647" "Cranston Rabern"]
 def PlanarUDGFractionalChromaticLeSevenHalvesOrder12 : Prop :=
   ∀ (G : SimpleGraph (Fin 12)) (pts : Fin 12 → ℝ × ℝ),
     IsUnitDistanceEmbedding G pts →
@@ -61,7 +57,6 @@ def PlanarUDGFractionalChromaticLeSevenHalvesOrder12 : Prop :=
 Does there exist a planar unit-distance graph on `n ≤ 22` vertices in `ℝ × ℝ` whose fractional
 chromatic number strictly exceeds `7 / 2` (i.e. admitting no fractional coloring of total weight
 at most `7 / 2`), improving the `23`-vertex upper bound (`χ_f = 25 / 7`)? -/
-@[open_question, search_keys "hadwiger-nelson-fractional" "G23Spec" "25/7"]
 def PlanarUDGSub23ExceedingSevenHalves : Prop :=
   ∃ (n : ℕ), n ≤ 22 ∧
     ∃ (G : SimpleGraph (Fin n)) (pts : Fin n → ℝ × ℝ),

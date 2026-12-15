@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.PlanarSlicing.Uniform
+public import TruthMines.Core.TransportDual
 
 /-!
 # Transport and sliced transport
@@ -58,60 +59,10 @@ lemma disk_average {T : Type*} [TopologicalSpace T] [FirstCountableTopology T]
   simpa only [setIntegral_univ] using
     (continuous_parametric_integral_of_continuous (μ := μ) hf isCompact_univ)
 
-structure Charge where
-  fee : ℝ → ℝ
-  continuous : ContinuousOn fee (Icc 0 2)
-  nonneg : ∀ d, 0 ≤ d → 0 ≤ fee d
-  bound : ℝ
-  le : ∀ d, 0 ≤ d → d ≤ 2 → fee d ≤ bound
-
-def quadratic : Charge where
-  fee d := d^2
-  continuous := by fun_prop
-  nonneg _ _ := sq_nonneg _
-  bound := 4
-  le _ hd h2 := (pow_le_pow_left₀ hd h2 2).trans (by norm_num)
-
-structure Potentials (A : Type*) [MetricSpace A] (c : Charge := quadratic) where
-  left : C(A, ℝ)
-  right : C(A, ℝ)
-  feasible : ∀ x y, left x + right y ≤ c.fee (dist x y)
-
-instance {A : Type*} [MetricSpace A] {c : Charge} : Inhabited (Potentials A c) :=
-  ⟨0, 0, by intro x y; simpa using c.nonneg (dist x y) dist_nonneg⟩
-
-variable {A : Type*} [MetricSpace A]
+export TruthMines.Core.TransportDual
+  (Charge quadratic Potentials payoff cost payoff_le payoff_bdd cost_nonneg)
 
 variable (μ ν : Measure Disk) [IsProbabilityMeasure μ] [IsProbabilityMeasure ν]
-
-def payoff {c : Charge} (X : Disk → A) (p : Potentials A c) :=
-  (∫ x, p.left (X x) ∂μ) + ∫ y, p.right (X y) ∂ν
-
-/-- Cost of transport between the images by X. -/
-def cost (X : Disk → A) (c : Charge := quadratic) := ⨆ p : Potentials A c, payoff μ ν X p
-
-lemma payoff_le {c : Charge} {X : Disk → A} (hc : Continuous X) (hd : ∀ x y, dist (X x) (X y) ≤ 2)
-    (p : Potentials A c) : payoff μ ν X p ≤ c.bound := by
-  have hi : Integrable (fun x => p.left (X x)) μ := disk_int (p.left.continuous.comp hc)
-  have hj : Integrable (fun y => p.right (X y)) ν := disk_int (p.right.continuous.comp hc)
-  have h (x y : Disk) : p.left (X x) + p.right (X y) ≤ c.bound :=
-    (p.feasible ..).trans (c.le _ dist_nonneg (hd x y))
-  have h' (x : Disk) : p.left (X x) ≤ c.bound - ∫ y, p.right (X y) ∂ν := by
-    have H := integral_mono hj (integrable_const (c.bound - p.left (X x)))
-      (fun y => by dsimp; linarith [h x y])
-    simp only [integral_const, probReal_univ, one_smul] at H
-    linarith
-  have H := integral_mono hi (integrable_const _) h'
-  simp only [integral_const, probReal_univ, one_smul] at H
-  exact add_le_of_le_sub_right H
-
-lemma payoff_bdd {c : Charge} {X : Disk → A} (hc : Continuous X) (hd : ∀ x y, dist (X x) (X y) ≤ 2) :
-    BddAbove (range (payoff μ ν (c := c) X)) := ⟨c.bound, forall_mem_range.mpr (payoff_le μ ν hc hd)⟩
-
-lemma cost_nonneg {c : Charge} {X : Disk → A} (hc : Continuous X) (hd : ∀ x y, dist (X x) (X y) ≤ 2) :
-    0 ≤ cost μ ν X c := by
-  have h := le_ciSup (payoff_bdd μ ν hc hd) (default : Potentials A c)
-  exact le_trans (show 0 ≤ payoff μ ν X (default : Potentials A c) by simp [payoff, default]) h
 
 /-- Full squared distance in the plane. -/
 def full := cost μ ν id
@@ -134,20 +85,12 @@ lemma projectionCost_nonneg (z : ℂ) : 0 ≤ projectionCost μ ν c z :=
     (fun _ _ => segment_diam ..)
 
 lemma projectionCost_le (z : ℂ) : projectionCost μ ν c z ≤ c.bound :=
-  ciSup_le fun p => payoff_le μ ν
+  Core.TransportDual.cost_le μ ν
     (project_continuous.comp (continuous_const.prodMk continuous_id))
-    (fun _ _ => segment_diam ..) p
+    (fun _ _ => segment_diam ..)
 
 lemma measurable_projectionCost : Measurable (projectionCost μ ν c) := by
-  apply LowerSemicontinuous.measurable
-  apply lowerSemicontinuous_ciSup (f := fun p z => payoff μ ν (project z) p)
-    (projectionCost_bdd μ ν c)
-  intro p
-  apply Continuous.lowerSemicontinuous
-  exact (disk_average μ (f := fun z x => p.left (project z x))
-    (p.left.continuous.comp project_continuous)).add
-    (disk_average ν (f := fun z x => p.right (project z x))
-      (p.right.continuous.comp project_continuous))
+  exact Core.TransportDual.measurable_cost μ ν c project_continuous (fun _ _ _ => segment_diam ..)
 
 lemma projectionCost_int : Integrable (projectionCost μ ν c) directions :=
   Integrable.of_bound (measurable_projectionCost μ ν c).aestronglyMeasurable c.bound

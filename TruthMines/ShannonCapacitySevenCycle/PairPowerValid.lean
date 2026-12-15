@@ -1,0 +1,12 @@
+import TruthMines.ShannonCapacitySevenCycle.GrammarSoundness
+import TruthMines.ShannonCapacitySevenCycle.PairPowerCert
+import TruthMines.ShannonCapacitySevenCycle.UnitLetterValid
+
+set_option autoImplicit false
+
+namespace TruthMines.ShannonCapacitySevenCycle
+
+theorem pairPower_valid : ValidShape 2 110 pairPowerSizes pairPowerSepByA :=
+  validShape_of_directProduct (by decide) unitLetter_valid unitLetter_valid pairPower_direct_ok
+
+end TruthMines.ShannonCapacitySevenCycle

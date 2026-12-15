@@ -1,4 +1,3 @@
-import TruthMines.Frontier
 import TruthMines.NumberFieldNonWieferich.Main
 
 /-!
@@ -41,7 +40,7 @@ set_option autoImplicit false
 namespace TruthMines.NumberFieldNonWieferich
 
 open NumberField
-open TruthMines.NumberFieldNonWieferich.Arith
+open TruthMines.Core.NumberTheory.Arith
 open TruthMines.NumberFieldSubexponentialAbc
 
 /-! ## Settled conditional theorems -/
@@ -51,7 +50,6 @@ Assuming `NumberFieldAbcOn K`, for every algebraic number field `K : Type` (`[Fi
 [NumberField K]`), every `k ≥ 1`, and every nonzero non-root-of-unity `α : 𝓞 K`, there exists
 `C ≥ 0` such that for all `x > 0`,
 `Real.log x / (2 * (k : ℝ) * (Module.finrank ℚ K : ℝ) * absoluteLogHeight (α : K)) - C ≤ (Nat.card (nonWieferichPlacesUpTo α k x) : ℝ)`. -/
-@[open_question, search_keys "non-Wieferich" "number field" "abc conjecture" "Graves Weiss" "Fellini Murty" "arithmetic progression"]
 def NumberFieldNonWieferichProgressionBound : Prop :=
   ∀ (K : Type) [Field K] [NumberField K],
     NumberFieldAbcOn K →
@@ -72,7 +70,6 @@ theorem numberFieldNonWieferichProgressionBound_proved :
 /-- **Masser-`abc` Quantitative Progression Lower Bound for Non-Wieferich Places**:
 Assuming `MasserNumberFieldAbcOn K`, the same `≫ log x` progression lower bound holds for every
 number field `K`, every `k ≥ 1`, and every nonzero non-root-of-unity `α : 𝓞 K`. -/
-@[open_question, search_keys "non-Wieferich" "Masser abc" "number field" "Fellini Murty" "log x"]
 def NumberFieldNonWieferichProgressionBoundMasser : Prop :=
   ∀ (K : Type) [Field K] [NumberField K],
     MasserNumberFieldAbcOn K →
@@ -94,7 +91,6 @@ theorem numberFieldNonWieferichProgressionBoundMasser_proved :
 Assuming `NumberFieldAbcOn K`, for every algebraic number field `K : Type`, every `k ≥ 1`, and
 every `α : 𝓞 K`, there are infinitely many base-`α` non-Wieferich places `𝔭` with
 `Nm(𝔭) ≡ 1 [MOD k]` if and only if `α ≠ 0` and `¬ IsOfFinOrder α`. -/
-@[open_question, search_keys "non-Wieferich" "infinitely many" "root of unity" "abc conjecture" "number field"]
 def NumberFieldNonWieferichInfiniteIff : Prop :=
   ∀ (K : Type) [Field K] [NumberField K],
     NumberFieldAbcOn K →
@@ -115,7 +111,6 @@ theorem numberFieldNonWieferichInfiniteIff_proved :
 
 /-- **Unconditional Infinitude of Base-`2` Non-Wieferich Primes**:
 Are there infinitely many primes `p` such that `2 ^ (p - 1) ≢ 1 [MOD p ^ 2]` without assuming `abc`? -/
-@[open_question, search_keys "non-Wieferich primes" "Wieferich primes" "unconditional" "Silverman 1988"]
 def UnconditionalNonWieferichInfinitude : Prop :=
   {p : ℕ | p.Prime ∧ ¬ (2 ^ (p - 1) ≡ 1 [MOD p ^ 2])}.Infinite
 
@@ -123,7 +118,6 @@ def UnconditionalNonWieferichInfinitude : Prop :=
 Without assuming `NumberFieldAbcOn K`, for every algebraic number field `K : Type` (`[Field K]
 [NumberField K]`), every `k ≥ 1`, and every nonzero non-root-of-unity `α : 𝓞 K`, are there
 infinitely many finite places `𝔭` with `Nm(𝔭) ≡ 1 [MOD k]` and `IsNonWieferichPlace α 𝔭`? -/
-@[open_question, search_keys "non-Wieferich" "number field" "unconditional" "infinitely many"]
 def UnconditionalNumberFieldNonWieferichInfinitude : Prop :=
   ∀ (K : Type) [Field K] [NumberField K],
     ∀ (k : ℕ), 0 < k →

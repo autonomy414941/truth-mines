@@ -1,13 +1,13 @@
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Sinc
 import Mathlib.MeasureTheory.Integral.IntegrableOn
 import Mathlib.MeasureTheory.Integral.Prod
-import TruthMines.RadoBallCovering.QuaternionRotation
+import TruthMines.Core.QuaternionRotation
 import TruthMines.UnitDistanceDensity3D.Defs
 
 /-!
 # Exact Quaternion `B⁴` Rotational Averaging of Spatial Fourier Phases
 
-Using the exact spherical-cap volume theorem `TruthMines.RadoBallCovering.volume_b4_cap_eq` on the
+Using the exact spherical-cap volume theorem `TruthMines.QuaternionRotation.volume_b4_cap_eq` on the
 punctured 4D closed unit ball `quatBall = B⁴ \ {0}`, this module proves that for all `ξ, v ∈ ℝ³`:
 
   `∫ q in quatBall, cos ⟨ξ, quatRotMap q v⟩ = Real.sinc (‖ξ‖ * ‖v‖) * (volume quatBall).toReal`.
@@ -27,7 +27,7 @@ namespace TruthMines.UnitDistanceDensity3D
 noncomputable section
 
 open MeasureTheory Set Filter Topology
-open TruthMines.RadoBallCovering
+open TruthMines.QuaternionRotation
 
 /-- The punctured closed unit ball `B⁴ \ {0}` parameterizing `SO(3)` via `quatRotMap`. -/
 def quatBall : Set (EuclideanSpace ℝ (Fin 4)) :=
@@ -45,7 +45,7 @@ theorem volume_quatBall_lt_top : volume quatBall < ⊤ := by
   exact measure_closedBall_lt_top
 
 theorem volume_quatBall_toReal_pos : 0 < (volume quatBall).toReal := by
-  rw [volume_quatBall_eq, TruthMines.RadoBallCovering.volume_closedBall_four_one 0]
+  rw [volume_quatBall_eq, TruthMines.QuaternionRotation.volume_closedBall_four_one 0]
   have hpi2 : 0 < Real.pi ^ 2 / 2 := by positivity
   rw [ENNReal.toReal_ofReal hpi2.le]
   exact hpi2

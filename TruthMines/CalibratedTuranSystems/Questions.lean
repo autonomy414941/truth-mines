@@ -1,4 +1,3 @@
-import TruthMines.Frontier
 import TruthMines.CalibratedTuranSystems.CoveringCodeApplications
 
 /-!
@@ -53,8 +52,6 @@ for every `ρ ≥ 1`, `r ≥ ρ + 1`, and `n ≥ r + ρ` with `r + ρ` odd, asym
 smaller than the symmetric two-block formula `2 / (1 + C((r + ρ) / 2, ρ))` of Gao, Kuang, Pikhurko,
 and Wang (`arXiv:2608.23967v1`, Theorem 1.1 and Proposition 5.1; a lower-order `O(1 / r^2)` gain at
 `ρ = 1`). -/
-@[open_question, search_keys "Turán systems" "Turan (r+1, r)-systems" "2608.23967"
-  "Gao Kuang Pikhurko Wang" "calibratedDensity" "odd r + rho"]
 def CalibratedOddShiftTuranImprovement : Prop :=
   ∀ ⦃n r ρ : ℕ⦄, r + ρ ≤ n → 1 ≤ ρ → ρ + 1 ≤ r → (r + ρ) % 2 = 1 →
     turanRatio n (r + ρ) r < 2 / (1 + (((r + ρ) / 2).choose ρ : ℝ)) ∧
@@ -71,8 +68,6 @@ for every fixed `ρ ≥ 2`, the calibrated variational constant `muStar ρ` sati
 `muStar ρ < 2^(ρ + 1)` (Gao–Kuang–Pikhurko–Wang, `2608.23967`), bounds
 `C(r + ρ, ρ) * turanRatio n (r + ρ) r ≤ muStar ρ + ε` for all `ε > 0`, large `r`, and `n ≥ r + ρ`,
 and satisfies explicit rational upper bounds for `2 ≤ ρ ≤ 6`. -/
-@[open_question, search_keys "Turán (r+rho, r)-systems" "Oleg Pikhurko" "2406.07443"
-  "2608.23967" "turanDensity" "muStar" "931/125"]
 def CalibratedUniversalAsymptoticTuranDominance : Prop :=
   (∀ ⦃ρ : ℕ⦄, 2 ≤ ρ →
     muStar ρ < muPikhurko ρ ∧
@@ -102,8 +97,6 @@ and `n ≥ r + ρ`, `C(r + ρ, ρ) * turanRatio n (r + ρ) r ≤ exp((1 + ε) ρ
 sharpening the `exp(18 ρ^2 / r)` factor of Liu and Pikhurko (*Electron. J. Combin.* **33**(1),
 2026, #P1.4, Theorem 2(ii), `2501.15457`) to `exp((1 + ε) ρ^2 / r)` in the moderate growing-shift
 regime `ρ^2 / r = O(ln ρ)`. -/
-@[open_question, search_keys "Xizhi Liu" "Oleg Pikhurko" "2501.15457"
-  "growing-shift Turán systems" "18 R^2 / r"]
 def CalibratedGrowingShiftTuranSharpening : Prop :=
   ∀ ⦃ε : ℝ⦄, 0 < ε →
     ∃ (ρ₀ : ℕ) (δ : ℝ), 0 < δ ∧
@@ -122,8 +115,6 @@ for every `ρ ≥ 2` and `ε > 0`, asymmetric binary covering codes satisfy
 `(r + ρ, r)`-insertion covering codes satisfy
 `minInsertionCoveringCodeSize n (r + ρ) r / n^r < (muStar ρ + ε) / C(r + ρ, ρ)` for large `r`
 and large `n`. -/
-@[open_question, search_keys "asymmetric covering codes" "insertion covering codes"
-  "Cooper Ellis Kahng" "2409.06425" "2608.23967" "7448/125" "K^+(n, 2)"]
 def CalibratedCoveringCodeRecords : Prop :=
   (∀ ⦃ρ : ℕ⦄, 2 ≤ ρ → ∀ ⦃ε : ℝ⦄, 0 < ε →
     (∀ᶠ n : ℕ in atTop,
@@ -148,8 +139,6 @@ whether `C(r + ρ, ρ) * t(r + ρ, r)` converges to a definite real limit as `r 
 fixed shift `ρ ≥ 2` (currently bracketed asymptotically between `1`, from de Caen's lower bound
 `C(r + ρ, ρ) * t(r + ρ, r) ≥ (r + ρ) / r = 1 + ρ / r`, and the calibrated upper bound `muStar ρ` of
 `turanDensity_le_muStar`). -/
-@[open_question, search_keys "Turán (r+rho, r)-systems" "turanDensity limit"
-  "2406.07443" "de Caen lower bound" "Oleg Pikhurko"]
 def ScaledFixedShiftTuranLimitQuestion : Prop :=
   ∀ ρ : ℕ, 2 ≤ ρ →
     ∃ c : ℝ, Tendsto (fun r : ℕ => ((r + ρ).choose ρ : ℝ) * turanDensity (r + ρ) r) atTop (𝓝 c)

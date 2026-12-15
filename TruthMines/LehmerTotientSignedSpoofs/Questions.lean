@@ -1,4 +1,3 @@
-import TruthMines.Frontier
 import TruthMines.LehmerTotientSignedSpoofs.Factor11LowerBound
 
 /-!
@@ -45,7 +44,6 @@ For every distinct signed-prime `k`-Lehmer factorization `(F, k)` with `k ≠ 1`
 and if `3 ∈ F` or `-3 ∈ F`, every base `x ∈ F` with `x.natAbs ≠ 3` satisfies `x % 3 = 2`, forcing
 `k % 3 = 1 ∧ 4 ≤ k` when exactly one of `±3` lies in `F` and `k % 3 = 2` when both `±3` lie in
 `F`. -/
-@[open_question, search_keys "signed-prime Lehmer factorization" "arXiv:2409.17076" "Molnar Singh spoof Lehmer" "Lieuwens mod 3 Lehmer totient"]
 def SignedPrimeLehmerUniversalPositivityAndMod3Dichotomy : Prop :=
   ∀ (F : Finset ℤ) (k : ℤ),
     IsDistinctSignedPrimeLehmer F k → k ≠ 1 →
@@ -70,7 +68,6 @@ Every distinct signed-prime `k`-Lehmer factorization `(F, k)` with `k ≠ 1` con
 positive primes (`11 ≤ (posPrimes F).card`), hence satisfies `11 ≤ F.card`, `12 ≤ F.card` whenever
 `F` contains at least one negative prime, and implies `11 ≤ n.primeFactors.card` for every
 classical Lehmer number `n`. -/
-@[open_question, search_keys "Molnar Singh signed-prime Lehmer lower bound" "arXiv:2409.17076 Section 5" "Lehmer totient prime factor bound" "spoof Lehmer factorization"]
 def DistinctSignedPrimeLehmerFactor11LowerBound : Prop :=
   (∀ (F : Finset ℤ) (k : ℤ),
     IsDistinctSignedPrimeLehmer F k → k ≠ 1 →
@@ -93,7 +90,6 @@ There exists an `11`-element set of primes `≥ 5` that is pairwise C-compatible
 (`2 * ∏ p ∈ S, (p - 1) < ∏ p ∈ S, p`), proving that `11` is the exact ceiling of lower-bound
 arguments relying solely on pairwise C-compatibility, the mod-3 Lieuwens dichotomy, and
 Euler-product monotonicity. -/
-@[open_question, search_keys "C-compatible primes Euler product barrier" "Lehmer totient pairwise compatibility obstruction" "Cohen Hagis C-sequence" "Euler totient ratio threshold"]
 def PairwiseCCompatibilityEulerBarrierAt11 : Prop :=
   ∃ S : Finset ℕ,
     S.card = 11 ∧
@@ -111,7 +107,6 @@ For every prime `p ≥ 5`, `{(p : ℤ), 2 - (p : ℤ)}` is a distinct signed-pri
 factorization iff `p - 2` is prime, and for any `P, Q, k : ℤ` with `k * Q - P ≠ 0`, two-factor
 extensions `k * Q * (x - 1) * (y - 1) = P * x * y - 1` over `ℤ²` correspond bijectively to factor
 pairs of `k * Q * (P - 1) + P`. -/
-@[open_question, search_keys "twin prime 1-Lehmer factorization" "arXiv:2409.17076" "spoof Lehmer divisor completion"]
 def TwinPrimeAndTwoFactorDivisorCompletionReductions : Prop :=
   (∀ p : ℕ, p.Prime → 5 ≤ p →
     (IsDistinctSignedPrimeLehmer {(p : ℤ), 2 - (p : ℤ)} 1 ↔ (p - 2).Prime)) ∧
@@ -134,7 +129,6 @@ consisting of pairwise distinct signed primes `x ∈ {±p : p prime}` with `k �
 By our settled theorems above, any solution must satisfy `2 ≤ k`, avoid `±2`, contain at least `11`
 positive primes (`11 ≤ (posPrimes F).card`), and have `12 ≤ F.card` whenever any negative prime
 occurs in `F`. -/
-@[open_question, search_keys "Molnar Singh signed-prime Lehmer problem" "arXiv:2409.17076 Section 5" "distinct signed primes k-Lehmer"]
 def MolnarSinghDistinctSignedPrimeLehmerQuestion : Prop :=
   ¬ ∃ (F : Finset ℤ) (k : ℤ), k ≠ 1 ∧ IsDistinctSignedPrimeLehmer F k
 
@@ -142,7 +136,6 @@ def MolnarSinghDistinctSignedPrimeLehmerQuestion : Prop :=
 There exists no composite integer `n ≥ 2` such that `φ(n) ∣ (n - 1)` (equivalently,
 `¬ ∃ n : ℕ, IsLehmerNumber n`). Note that `MolnarSinghDistinctSignedPrimeLehmerQuestion` strictly
 implies `LehmerTotientConjecture` via `exists_distinctSignedPrimeLehmer_of_isLehmerNumber`. -/
-@[open_question, search_keys "Lehmer totient problem" "Lehmer totient conjecture" "phi(n) divides n - 1"]
 def LehmerTotientConjecture : Prop :=
   ¬ ∃ n : ℕ, IsLehmerNumber n
 

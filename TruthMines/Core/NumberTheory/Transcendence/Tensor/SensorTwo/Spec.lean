@@ -3,11 +3,11 @@
 module
 
 public import Mathlib.Tactic.DeriveFintype
-public import TruthMines.Core.NumberTheory.Transcendence.Arith.Place.Defs
+public import TruthMines.Core.NumberTheory.Arith.Place.Defs
 public import Mathlib.Algebra.MvPolynomial.Degrees
 public import Mathlib.LinearAlgebra.Matrix.Kronecker
 public import Mathlib.LinearAlgebra.Matrix.Rank
-public import TruthMines.Core.NumberTheory.Transcendence.Arith.Adelic.Defs
+public import TruthMines.Core.NumberTheory.Arith.Adelic.Defs
 public import TruthMines.Core.NumberTheory.Transcendence.Tensor.Price
 
 /-!
@@ -28,7 +28,7 @@ noncomputable section
 
 namespace TruthMines.Core.NumberTheory.Transcendence.Tensor.SensorTwo
 
-open TruthMines.Core.NumberTheory.Transcendence.Arith
+open TruthMines.Core.NumberTheory.Arith
 open scoped Kronecker
 
 /-! ## Parameters and geometry -/

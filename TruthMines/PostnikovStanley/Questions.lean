@@ -1,4 +1,3 @@
-import TruthMines.Frontier
 import TruthMines.PostnikovStanley.Pattern4231
 
 /-!
@@ -56,7 +55,6 @@ namespace TruthMines.PostnikovStanley
 `arXiv:2611.37903v1`, Conjecture 1.1; Conjecture 5.2 in `arXiv:2411.16654v1`):
 For every `n : ℕ` and every permutation `w ∈ S_n` containing the pattern `4231`, there exists
 `u ≤ w` in strong Bruhat order such that `D_u^w` fails `HasSCNP` (and hence `HasSupportSCNP`). -/
-@[open_question, search_keys "2411.16654" "2611.37903" "Postnikov-Stanley" "4231" "SCNP"]
 def PostnikovStanley4231NonSCNP : Prop :=
   ∀ (n : ℕ) (w : Equiv.Perm (Fin n)),
     ContainsPattern w pattern4231 →
@@ -69,7 +67,6 @@ theorem postnikovStanley4231NonSCNP_proved : PostnikovStanley4231NonSCNP :=
 `arXiv:2611.37903v1`, Conjecture 1.1; Conjecture 5.2 in `arXiv:2411.16654v1`):
 For every `n : ℕ` and every permutation `u ∈ S_n` containing the pattern `1324`, there exists
 `w ≥ u` in strong Bruhat order such that `D_u^w` fails `HasSCNP` (and hence `HasSupportSCNP`). -/
-@[open_question, search_keys "2411.16654" "2611.37903" "Postnikov-Stanley" "1324" "SCNP"]
 def PostnikovStanley1324NonSCNP : Prop :=
   ∀ (n : ℕ) (u : Equiv.Perm (Fin n)),
     ContainsPattern u pattern1324 →
@@ -85,7 +82,6 @@ Whenever `σ ≤ π` in `S_k` and inserting value `v` at position `q` preserves 
 Bruhat order and inherits failure of both `HasSCNP` (real Newton polytope equality) and
 `HasSupportSCNP` (monomial-support equality, ATZ Def. 3.1 / Shah Def. 1.3).
 (Non-frozen interior insertions for general bad patterns outside `4231`/`1324` remain open.) -/
-@[open_question, search_keys "2611.37903" "Postnikov-Stanley" "Open Problem 1" "SCNP" "inheritance"]
 def FrozenEntrySCNPInheritance : Prop :=
   ∀ (k : ℕ) (q v : Fin (k + 1)) (σ π : Equiv.Perm (Fin k)),
     BruhatLe σ π →

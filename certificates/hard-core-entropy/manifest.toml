@@ -1,0 +1,67 @@
+schema_version = 1
+family = "hard-core-entropy"
+description = "Exact integer Collatz-Wielandt transfer-matrix certificates proving upper bounds on the 4-dimensional hard-core model entropy constant kappa_4."
+
+[[claims]]
+id = "kappa4-torus-2-4-4"
+summary = "Certifies kappa_4 <= 1.4249153697 via exact integer Collatz-Wielandt bound on layer T(2) x T(4) x T(4) (32 sites)."
+tier = "standard"
+
+[[claims.inputs]]
+path = "data/certificate-2-4-4.txt.xz"
+sha256 = "e43ca26045928dec0cdda2b6cee150e9d115f3dcae7e02de82cf5f5f31e046d7"
+
+[[claims.checks]]
+name = "verify-torus-2-4-4"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "verify.py", "data/certificate-2-4-4.txt.xz"]
+timeout_seconds = 120
+expect_stdout_contains = ["CERTIFIED: hard-core entropy constant kappa_4 <= 1.4249153697"]
+
+[[claims.checks]]
+name = "reject-lowered-lambda-2-4-4"
+kind = "negative"
+argv = [
+  "{python}",
+  "-E",
+  "-B",
+  "-O",
+  "-c",
+  "import lzma, pathlib, subprocess, sys; dst = pathlib.Path(sys.argv[1]); lines = lzma.open('data/certificate-2-4-4.txt.xz', 'rt').read().splitlines(); h = lines[0].split(); n, d = map(int, h[6].split('/')); h[6] = f'{n // 2}/{d}'; lines[0] = ' '.join(h); lzma.open(dst, 'wt').write('\\n'.join(lines) + '\\n'); raise SystemExit(subprocess.run([sys.executable, '-E', '-B', '-O', 'verify.py', str(dst)]).returncode)",
+  "{tmp_dir}/bad-2-4-4.txt.xz",
+]
+timeout_seconds = 120
+expect_exit = 1
+expect_stdout_contains = ["FAILED: (T v)(s) > lambda v(s)"]
+
+[[claims]]
+id = "kappa4-torus-2-4-6"
+summary = "Certifies kappa_4 <= 1.4232804269 via exact integer Collatz-Wielandt bound on layer T(2) x T(4) x T(6) (48 sites, ~19 min and ~18 GiB RAM)."
+tier = "heavy"
+
+[[claims.inputs]]
+path = "data/certificate-2-4-6.txt.xz"
+sha256 = "b80141cbb928829710f3ea38dc3c0051a2297374b1224afd2da66e13e23d15fd"
+
+[[claims.checks]]
+name = "verify-torus-2-4-6"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "verify.py", "data/certificate-2-4-6.txt.xz"]
+timeout_seconds = 7200
+expect_stdout_contains = ["CERTIFIED: hard-core entropy constant kappa_4 <= 1.4232804269"]
+
+[[claims.checks]]
+name = "reject-missing-orbit-2-4-6"
+kind = "negative"
+argv = [
+  "{python}",
+  "-E",
+  "-B",
+  "-O",
+  "-c",
+  "import lzma, pathlib, subprocess, sys; dst = pathlib.Path(sys.argv[1]); lines = lzma.open('data/certificate-2-4-6.txt.xz', 'rt').read().splitlines(); lzma.open(dst, 'wt').write('\\n'.join(lines[:-1]) + '\\n'); raise SystemExit(subprocess.run([sys.executable, '-E', '-B', '-O', 'verify.py', str(dst)]).returncode)",
+  "{tmp_dir}/bad-2-4-6.txt.xz",
+]
+timeout_seconds = 1800
+expect_exit = 1
+expect_stdout_contains = ["FAILED: an orbit has no stored value"]

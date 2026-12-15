@@ -1,4 +1,3 @@
-import TruthMines.Frontier
 import TruthMines.NumberFieldSubexponentialAbc.SubexponentialBound
 
 /-!
@@ -42,7 +41,6 @@ namespace TruthMines.NumberFieldSubexponentialAbc
 For every algebraic number field `K : Type` (`[Field K] [NumberField K]`), there exists `C_K > 0`
 such that for all `x ∈ K \ {0, 1}` with `W = max (logarithmicRadical x) 16`,
 `Real.posLog (absoluteLogHeight x) ≤ C_K * (W * Real.log (Real.log W) / Real.log W)`. -/
-@[open_question, search_keys "abc inequality" "number field" "subexponential" "Gyory Yu 2006" "logarithmicRadical"]
 def NumberFieldAbcSubexponentialQuantitative : Prop :=
   ∀ (K : Type) [Field K] [NumberField K],
     ∃ C_K : ℝ, 0 < C_K ∧
@@ -61,7 +59,6 @@ theorem numberFieldAbcSubexponentialQuantitative_proved :
 For every algebraic number field `K : Type` (`[Field K] [NumberField K]`) and every `ε > 0`,
 there exists `C > 0` such that for all `x ∈ K \ {0, 1}`,
 `absoluteLogHeight x ≤ C * Real.exp (ε * logarithmicRadical x)`. -/
-@[open_question, search_keys "abc inequality" "number field" "subexponential" "absoluteLogHeight" "exp"]
 def NumberFieldAbcSubexponential : Prop :=
   ∀ (K : Type) [Field K] [NumberField K],
     ∀ ε : ℝ, 0 < ε →
@@ -78,7 +75,6 @@ theorem numberFieldAbcSubexponential_proved :
 For every algebraic number field `K : Type` (`[Field K] [NumberField K]`) and every `ε > 0`,
 there exists `C > 0` such that for all `a, b, c ∈ K \ {0}` with `a + b = c`,
 `Height.logHeight ![a, b, c] / (Module.finrank ℚ K : ℝ) ≤ C * Real.exp (ε * logarithmicRadical (a / c))`. -/
-@[open_question, search_keys "abc conjecture" "number field" "a + b = c" "subexponential" "logHeight"]
 def NumberFieldAbcTripleSubexponential : Prop :=
   ∀ (K : Type) [Field K] [NumberField K],
     ∀ ε : ℝ, 0 < ε →
@@ -99,7 +95,6 @@ theorem numberFieldAbcTripleSubexponential_proved :
 Does every algebraic number field `K : Type` (`[Field K] [NumberField K]`) admit `C_K > 0` such
 that for all `x ∈ K \ {0, 1}` with `W = max (logarithmicRadical x) 16`,
 `Real.posLog (absoluteLogHeight x) ≤ C_K * (W / Real.log W)` (removing the `log log W` factor)? -/
-@[open_question, search_keys "abc inequality" "number field" "log R / log log R" "Pasten 2026" "Zhang 2026"]
 def NumberFieldAbcLogDenominatorQuestion : Prop :=
   ∀ (K : Type) [Field K] [NumberField K],
     ∃ C_K : ℝ, 0 < C_K ∧
@@ -111,7 +106,6 @@ def NumberFieldAbcLogDenominatorQuestion : Prop :=
 For every algebraic number field `K : Type` (`[Field K] [NumberField K]`) and every `ε > 0`,
 does there exist `C > 0` such that for all `x ∈ K \ {0, 1}`,
 `absoluteLogHeight x ≤ (1 + ε) * logarithmicRadical x + C`? -/
-@[open_question, search_keys "abc conjecture" "number field" "Oesterle Masser" "Vojta"]
 def NumberFieldAbcConjecture : Prop :=
   ∀ (K : Type) [Field K] [NumberField K],
     ∀ ε : ℝ, 0 < ε →

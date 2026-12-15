@@ -1,0 +1,21 @@
+# Stable Matching Upper Bound (`2.7826^n`)
+
+Exact rational and independent fixed-point certificates establishing that the maximum number of stable matchings on $n$ men and $n$ women is $O(2.7826^n)$.
+
+## Files
+
+- `weights.json` — pinned rational weight vector (`N = 96`, `M = 900`, tail constant `C`) represented as exact decimal strings.
+- `verify.py` — primary exact-rational verifier checking monotonicity, scalar constraints, `H2`, modified bidirectional `H3`, and $\exp(S) < 2.7826$.
+- `check_controls.py` — 9 negative mutations and strict opposite-direction controls for `verify.py`.
+- `check_rotations.py` — exhaustive finite rotation-chain verification of the reverse-charge reserve inequality.
+- `independent_verify.py` — independent fixed-point interval verifier auditing `weights.json`.
+- `independent_controls.py` — 18 fail-fast negative controls (plus optional deep controls) for `independent_verify.py`.
+- `manifest.toml` — declarative verification manifest.
+
+## Verification
+
+Run through the repository certificate runner:
+
+```bash
+python3 -E -B -O tools/verify_certificates.py certificates/stable-matching-bound --tier all
+```

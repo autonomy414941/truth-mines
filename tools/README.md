@@ -1,6 +1,6 @@
 # Verification and problem-indexing tools
 
-These standalone Python scripts require only Python 3.10 or later.
+These standalone Python scripts use only the Python standard library (Python 3.11 or later for `verify_certificates.py`).
 
 ## Verify a Lean 4 file
 
@@ -18,10 +18,27 @@ Pass `--compiled` after `lake build` to verify freshness with `lake build --no-b
 ```sh
 python3 tools/verify_lean.py TruthMines/MultiplicativeComplexity/Basic.lean
 python3 tools/verify_lean.py --json --theorem TruthMines.MultiplicativeComplexity.separates_Qmap TruthMines/MultiplicativeComplexity/Basic.lean
-python3 tools/verify_lean.py --compiled --jobs 4 --allow-no-theorems --json TruthMines/KuperbergQuadrilateral/*.lean
+python3 tools/verify_lean.py --compiled --jobs 4 --json TruthMines/KuperbergQuadrilateral/*.lean
 ```
 
+Files with no non-private theorems (such as helper or definition-only modules) pass by default; pass `--require-theorems` to require at least one non-private theorem or lemma.
+
 To verify on a disposable remote compute host without storing repository state there, sync the checkout to a temporary directory on that host and run `python3 tools/verify_lean.py` remotely.
+
+## Verify declarative proof certificates
+
+`verify_certificates.py` audits `certificates/<family>/manifest.toml` manifests (stdlib-only, Python 3.11+). Every family directory under `certificates/` must carry a `manifest.toml` declaring:
+
+- `schema_version = 1`, `family`, and a non-empty `[[claims]]` list.
+- For each claim: `id`, `summary`, `tier` (`standard` or `heavy`), optional `lean_reduction` links to `TruthMines.*` modules, pinned `inputs` (`path` + `sha256`, or immutable `zenodo_doi` + `filename` + `sha256` for rare >50–100 MiB artifacts), optional isolated `[[claims.build]]` steps writing to `{build_dir}`, and non-empty `[[claims.checks]]` containing at least one `positive` check and at least one `negative` (tampered/refuted-input) check.
+
+The runner fails closed on missing manifests, stray top-level files, unknown keys, path traversal, SHA-256 mismatches, non-Zenodo external inputs, broken `lean_reduction` references, non-zero positive checks, zero-exit negative checks, missing required stdout/stderr substrings, and timeouts. Under `--tier standard`, `heavy` claims still undergo schema and input SHA-256 checks and are reported explicitly as `deferred_heavy` rather than silently passed; pass `--require-all-tiers` or `--tier all` to require execution of every tier.
+
+```sh
+python3 -E -B tools/verify_certificates.py --all --tier standard
+python3 -E -B tools/verify_certificates.py --diff origin/main --tier standard --json
+python3 -E -B tools/verify_certificates.py certificates/krzyz-eighth-exact --tier all
+```
 
 ## Index open problems from Formal Conjectures
 
@@ -37,20 +54,23 @@ python3 tools/index_formal_conjectures.py --root /path/to/formal-conjectures --c
 
 ## Check external prior art before investing effort
 
-`check_prior_art.py` queries ten public external surfaces across twelve venues:
+`check_prior_art.py` queries public external surfaces across fifteen venues:
 
 - `upstream_prs_issues` for upstream PRs, issues, and external links posted in their comments (default `google-deepmind/formal-conjectures`).
-- `github_issues`, `github_repositories`, and `github_code` for GitHub-wide issues, repositories (names, descriptions, and README files), and code.
-- `palomar` for the Palomar Registry API.
-- `lefttosolve` for `lefttosolve2/open-math-agents` (`proofs/<decl>.lean` and `data/status_overrides.json`).
-- `arxiv` for arXiv preprints, with DataCite `10.48550` fallback on HTTP 403 or 429.
-- `openalex` for published non-arXiv mathematics literature.
-- `hexagon` for Hexagon Math preprints (`hexagonmath.org/api/v1/works`).
-- `zenodo` for Zenodo records, with DataCite `10.5281` fallback on HTTP 403 or 429.
-- `isitsolved` for the [isitsolved.com](https://isitsolved.com/) search API (2-hour cache TTL).
-- `live_miners` for watched fast-moving AI-math and Lean repositories (`WATCHED_MINER_REPOS`, including `kolinhuang0427/open-math-results`, `kolinhuang0427/open-conjectures`, `LuminaBench/solved-conjectures`, `openai/math`, `jaakkokulhia/game-theory-pack`, `DanielZagaynov/lean-open-problems`, `ObuchiYuki/small-open-problems`, `xennygrimmato/math`, `mxym/math`, `anthropics/formal-math`, `aliuyar1234/verified-math-bounds`, `aliuyar1234/verified-combinatorics`, `gokhanmergen/agentic-information-theory`, `LeeMarshall1113/ai-math-results`, `valenvenk/solved-problems`, `lisresearchgroup/math-rsi`, `1337isnot1337/solved-conjectures`, `Argus-AiTeam/argus-mathematics`, `elder-plinius/V3R1T4S`, `ProgramComputer/open-math-research`, and `Aafimalek/novel-discoveries`; cached 2 hours per index).
+- `github_issues`, `github_repositories` (sorted by `updated`, with unquoted token fallback when a quoted phrase returns zero hits), and `github_code` for GitHub-wide issues, repositories (names, descriptions, and README files), and code.
+- `palomar` for the Palomar Registry API (5-minute cache TTL).
+- `lefttosolve` for the live [lefttosolve.com](https://lefttosolve.com/) APIs (`/api/problems?q=`, `/api/problems/<decl>`, and `/api/solved-elsewhere`, 2–15 minute cache TTL).
+- `erdosproblems` for [teorth/erdosproblems](https://github.com/teorth/erdosproblems) `data/problems.yaml` when Erdős `#N` or OEIS `Axxxxxx` identifiers are queried (15-minute cache TTL with ETag `304` revalidation; `not_applicable` otherwise).
+- `arxiv` for arXiv preprints, with DataCite `10.48550` fallback on HTTP 403 or 429 (6-hour cache TTL).
+- `openalex` for published non-arXiv literature (24-hour cache TTL).
+- `hexagon` for Hexagon Math preprints (`hexagonmath.org/api/v1/works`, 2-hour cache TTL).
+- `airr` for [airr.science](https://airr.science/) AI-assisted mathematics, physics, and quantum preprints (`airr.science/assets/search-index.json`, 15-minute cache TTL with gzip and ETag `304` revalidation; disable with `--skip-airr`).
+- `zenodo` for Zenodo records, with DataCite `10.5281` fallback on HTTP 403 or 429 (6-hour cache TTL).
+- `isitsolved` for the [isitsolved.com](https://isitsolved.com/) search API (15-minute cache TTL).
+- `qiqcop` for the [QIQCOP Zoo](https://qiqc-op.com/) live JSON index (`qiqc-op.com/api/index.json`) tracking solved quantum-information and error-correction problems (15-minute cache TTL with ETag `304` revalidation; disable with `--skip-qiqcop`).
+- `live_miners` for watched fast-moving AI-science and Lean repositories (`WATCHED_MINER_REPOS`, indexed format-agnostically with GitHub `#L<lineno>` links via authenticated GitHub Contents API with ETag `304` revalidation when a token is available; 30-minute cache TTL, reporting `partial` only when at least half of watched indexes fail).
 
-Pass `--json` for JSON output or `--markdown` for Markdown output. GitHub code search requires a token from `GH_TOKEN`, `GITHUB_TOKEN`, or `gh auth token`. Without a token, `github_code` reports `skipped` and the command exits with code 2 by default.
+Pass `--live` for fast real-time checks (keeping `openalex`, 1-term `arxiv`, `airr`, `qiqcop`, `live_miners`, and the live registries while skipping `zenodo`, with a 25-second wall-clock budget), `--terms-from FILE` to extract terms from a PR body (last standalone `<!-- prior-art-terms: {...} -->` comment merged with unambiguous IDs outside `## Prior-art check` up to 6 terms, falling back to the first non-generic `#`/`##` heading), `--exclude-url URL` to hide the PR under review, `--exclude-source-repo OWNER/REPO` to exclude a repo's code/repo/Zenodo hits while keeping sibling PRs in `github_issues`, and `--json` or `--markdown` for formatted output. GitHub code search requires a token from `GH_TOKEN`, `GITHUB_TOKEN`, or `gh auth token`; without a token, `github_code` reports `skipped` and the command exits with code 2 unless `--allow-incomplete` is set.
 
 ```sh
 python3 tools/check_prior_art.py \
@@ -67,20 +87,20 @@ a free key allows about 1,000 searches a day. The key is never written to the re
 
 ## Run the pre-merge submission gate
 
-`check_submission.py` audits explicit file or directory targets, a git diff (`--diff BASE`, including untracked files), or both. It runs six checks:
+`check_submission.py` audits explicit file or directory targets, a git diff (`--diff BASE`, including untracked files), or both. It runs four checks:
 
 - Privacy scan across text files up to 2 MiB for personal home directory paths, private key headers, standard token prefixes, inline credential assignments, and raw non-documentation IPv4 addresses in SSH or URL contexts. Pass `--extra-deny-file PATH` or set `CHECK_SUBMISSION_DENY_PATTERNS` to enforce operator-local regex rules at runtime.
-- AST check for bare `assert` statements in non-test Python files under `experiments/`, because `python3 -E -B -O` skips bare assertions.
-- `search_keys` coverage on Lean `@[open_question]` declarations.
+- AST check for bare `assert` statements in non-test Python files under `certificates/`, because `python3 -E -B -O` skips bare assertions.
+- Unsound LRAT checker scan blocking `drat-trim` `lrat-check` / `c VERIFIED` in `certificates/` and `papers/` scripts.
 - Static Lean hygiene check on in-scope `.lean` files outside `tools/`, blocking raw suppression directives (`warn.sorry`, `guard_msgs`, `skipKernelTC`) and comment-stripped broad imports, bare `sorry`, `native_decide`, and local `axiom` declarations.
-- Optional execution of discovered experiment verifiers (`verify*.py`, `independent*.py`, `check*.py`, excluding test files) under `python3 -E -B -O` when you pass `--run-verifiers`. Runs fail closed on missing Python dependencies, non-zero exit codes, or timeouts; install pinned third-party verifier packages from `tools/verifier-requirements.txt` before running verifiers that depend on them. Control the per-script limit with `--verifier-timeout SEC`.
-- Automatic `frontier/` verification (`audit_curated.py --strict` and `test_evidence.py`) whenever a target touches `frontier/` or you pass `--check-frontier`. Pass `--skip-frontier` to disable it.
+
+To execute declarative certificate verifiers under `certificates/`, use `tools/verify_certificates.py` (installing pinned third-party packages from `tools/verifier-requirements.txt` when required).
 
 The command exits with code 0 when every check passes, code 1 when any check reports an error, and code 2 when arguments are invalid or no targets resolve. Pass `--json` for machine-readable output.
 
 ```sh
-python3 -E -B tools/check_submission.py experiments/robbins-rank-stopping
-python3 -E -B tools/check_submission.py --diff main --run-verifiers
+python3 -E -B tools/check_submission.py certificates/krzyz-eighth-exact
+python3 -E -B tools/check_submission.py --diff main
 python3 -E -B tools/check_submission.py --diff main --json --extra-deny-file local-deny.txt
 ```
 
@@ -91,7 +111,7 @@ python3 -E -B tools/check_submission.py --diff main --json --extra-deny-file loc
 - Changed files: the Lean files that the diff adds, copies, modifies, or renames, except `lakefile.lean` and files under `tools/`.
 - Downstream files: every other `TruthMines/**/*.lean` module that imports a changed module, or a module that the diff deletes or renames away, directly or through other modules. A change that breaks a shared module's interface therefore fails CI in the modules that use it. Downstream files are audited as well as built, because the macros, elaborators, and tactics of a changed module run inside the modules that import it.
 
-The tool groups the build into one `lake build` per top-level package, with changed packages first. It also lists the Mathlib cache modules that the selected files need. It exits with code 1 when a selected file imports a local module that has no file, such as a deleted or renamed module. When the diff changes only Lean configuration, pass `--lean-config-changed` to select `TruthMines/Frontier.lean` alone as a smoke target. A diff that changes a module that nothing imports selects no downstream files.
+The tool groups the build into one `lake build` per top-level package, with changed packages first. It also lists the Mathlib cache modules that the selected files need. It exits with code 1 when a selected file imports a local module that has no file, such as a deleted or renamed module. When the diff changes only Lean configuration, pass `--lean-config-changed` to select `TruthMines/Core/ModPow.lean` alone as a smoke target. A diff that changes a module that nothing imports selects no downstream files.
 
 CI and the clean weekly release both use `lean_targets.build_groups` for package ordering. The release keeps its own path filter and never restores CI build outputs.
 
@@ -102,9 +122,9 @@ python3 tools/lean_targets.py --base origin/main --plan-out /tmp/lean_targets.js
 
 ### Shared Lean build cache
 
-On a push to `main`, CI checks for a snapshot of all local modules imported by another module. After static checks and successful or skipped Lean verification, a separate job seeds a missing snapshot, including on the first tooling-only push. It uses the same sequential package builds and warning checks. After 260 minutes of local builds it can checkpoint at a package boundary under a partial key, so the next push can resume within a fresh six-hour job. A single long package can still exceed the job limit. Failed builds never save.
+On a push to `main`, CI checks for a snapshot of local modules imported across top-level `TruthMines/` packages together with their transitive local dependencies. After static checks and successful or skipped Lean verification, a separate job seeds a missing snapshot, including on the first tooling-only push. It uses the same sequential package builds and warning checks. After 260 minutes of local builds it can checkpoint at a package boundary under a partial key, so the next push can resume within a fresh six-hour job. A single long package can still exceed the job limit. Failed builds never save.
 
-The key includes a format version, runner OS and architecture, the names and SHA-256 digests of the present `lean-toolchain`, `lakefile.lean`, `lakefile.toml` and `lake-manifest.json`, then a digest of imported source paths and contents. A leaf edit usually needs no new snapshot. Only the last digest can vary on fallback. CI bypasses caching if dependency setup changed the configuration. Bump the format version in `lean_cache.py` for incompatible artifact layouts.
+The key includes a format version, runner OS and architecture, the names and SHA-256 digests of the present `lean-toolchain`, `lakefile.lean`, `lakefile.toml` and `lake-manifest.json`, then a digest of cross-package shared source paths and contents. Edits confined to a single unshared package need no new snapshot. Only the last digest can vary on fallback. CI bypasses caching if dependency setup changed the configuration. Bump the format version in `lean_cache.py` for incompatible artifact layouts.
 
 PRs, including forks, use only the restore action. GitHub scopes PR writes to the merge ref and lets PRs read the base branch cache. A manual dispatch keeps the cache scope of its original ref even after checking out a PR. Dispatch with a PR number from a non-main branch. The workflow rejects that input on main before fetching PR code. The cache contains public build data only. See [GitHub cache access restrictions](https://docs.github.com/en/actions/reference/workflows-and-actions/dependency-caching#restrictions-for-accessing-a-cache).
 
@@ -112,7 +132,7 @@ PRs, including forks, use only the restore action. GitHub scopes PR writes to th
 
 In Lake 4.35.0, [Module.recFetchInput and Module.recBuildLean](https://github.com/leanprover/lean4/blob/v4.35.0/src/lean/lake/Lake/Build/Module.lean) read and hash source text, mix Lean, options and import artifact traces into the dependency trace, and require the outputs to exist. [SavedTrace.replayIfUpToDate' and fetchFileHash](https://github.com/leanprover/lean4/blob/v4.35.0/src/lean/lake/Lake/Build/Common.lean) compare the saved dependency hash and can trust output `.hash` sidecars. New checkout mtimes do not invalidate matching traces or rescue missing or mismatched traces in normal mode. Never use `--old` here. Bundles include `.trace`, `.olean`, `.ilean`, generated C and any additional module or bitcode outputs. Omitting C would force rebuilds. Sidecars are excluded so Lake recomputes artifact hashes. No timestamps or traces are synthesized.
 
-**Capacity.** At the time of introduction, 2,074 of 2,324 modules were imported. A Frontier edit selected 199 files in a closure of 2,004, leaving 1,805 eligible for reuse. The actual hit count and wall time depend on hosted runs. The helper logs measured bundle sizes and counts. It stages whole modules in descending direct importer count, capped at 1.5 GiB of ZIP files and 5 GiB expanded. Mathlib, external packages, toolchains, native objects and setup files stay out. Three full generations take at most 4.5 GiB of bundles plus manifests and archive overhead. GitHub evicts older entries under its shared 10 GB default quota, including competition from pip and frontier caches. There is no guaranteed retention.
+**Capacity.** The helper logs measured bundle sizes and counts. It stages whole modules in descending direct importer count, capped at 1.5 GiB of ZIP files and 5 GiB expanded. Mathlib, external packages, toolchains, native objects and setup files stay out. Three full generations take at most 4.5 GiB of bundles plus manifests and archive overhead. GitHub evicts older entries under its shared 10 GB default quota, including competition from pip caches. There is no guaranteed retention.
 
 After disk reclamation and external dependencies, restoration requires 5 GiB free for the Actions download and staged ZIPs (up to 1.5 GiB each) plus a 2 GiB reserve. Extraction checks remaining space again, leaves 2 GiB for builds, then removes staging. Saving budgets for another copy during Actions compression. The caps bound cache overhead, not the space or time required by a cold build. A cache miss still runs the same verification.
 
@@ -122,15 +142,11 @@ After disk reclamation and external dependencies, restoration requires 5 GiB fre
 python3 -m unittest discover -s tools -p 'test_*.py'
 ```
 
-## Open-question records
-
-`check_records.py` fails when any Lean proposition under `TruthMines/` marked `@[open_question]` omits `search_keys`. Every `@[open_question]` declaration carries `search_keys` so frontier tools can index and search for it externally.
-
 ## Clean weekly release audit and publication
 
 `weekly_release.py` audits a pinned `main` commit in a clean, cache-free temporary checkout and publishes a dated GitHub Release (`vYYYY.MM.DD`) only when every check passes:
 
-- `audit` checks out `--sha` cleanly (no `.lake/build` reuse), runs Python unit tests (`tools/` and `frontier/`), `tools/check_records.py`, `frontier/audit_curated.py --strict`, `lake exe cache get`, full sequential per-package `lake build` (failing on any `sorry` warning), `python3 -B -m frontier --lean`, and `tools/verify_lean.py --compiled` across every tracked `.lean` file outside `lakefile.lean` and `tools/`, writing a SHA-stamped JSON audit report.
+- `audit` checks out `--sha` cleanly (no `.lake/build` reuse), runs `tools/` Python unit tests, `lake exe cache get`, full sequential per-package `lake build` (failing on any `sorry` warning), and `tools/verify_lean.py --compiled` across every tracked `.lean` file outside `lakefile.lean` and `tools/`, writing a SHA-stamped JSON audit report.
 - `publish` validates that the JSON report passed, matches the exact `commit_sha` and complete tracked `.lean` file set of a commit in `main`, checks tag/new-commit guards, creates and pushes an annotated tag at that exact SHA, and runs `gh release create --verify-tag` attaching `verify_report.json` (pass `--dry-run` to preview release notes and guards without tagging or publishing).
 
 Splitting `audit` and `publish` allows a credential-less build server to run Lean compilation and return `verify_report.json` while a separate host with GitHub credentials validates the report and publishes the release.

@@ -189,11 +189,11 @@ class PrivacyCheckTest(unittest.TestCase):
 class VerifierAssertTest(unittest.TestCase):
     def setUp(self) -> None:
         self.root = Path(self.enterContext(tempfile.TemporaryDirectory()))
-        self.exp_dir = self.root / "experiments" / "sample-exp"
-        self.exp_dir.mkdir(parents=True)
+        self.cert_dir = self.root / "certificates" / "sample-cert"
+        self.cert_dir.mkdir(parents=True)
 
-    def test_flags_asserts_in_experiment_verifiers_and_ignores_tests_and_tools(self) -> None:
-        verifier = self.exp_dir / "verify_result.py"
+    def test_flags_asserts_in_certificate_verifiers_and_ignores_tests_and_tools(self) -> None:
+        verifier = self.cert_dir / "verify_result.py"
         verifier.write_text(
             "def check(x):\n"
             "    assert x > 0\n"
@@ -201,15 +201,15 @@ class VerifierAssertTest(unittest.TestCase):
             "        assert x != 2\n",
             encoding="utf-8",
         )
-        nested = self.exp_dir / "independent" / "check_dual.py"
+        nested = self.cert_dir / "independent" / "check_dual.py"
         nested.parent.mkdir()
         nested.write_text("assert True\n", encoding="utf-8")
 
-        test_a = self.exp_dir / "test_verify.py"
+        test_a = self.cert_dir / "test_verify.py"
         test_a.write_text("assert True\n", encoding="utf-8")
-        test_b = self.exp_dir / "verify_test.py"
+        test_b = self.cert_dir / "verify_test.py"
         test_b.write_text("assert True\n", encoding="utf-8")
-        conftest = self.exp_dir / "conftest.py"
+        conftest = self.cert_dir / "conftest.py"
         conftest.write_text("assert True\n", encoding="utf-8")
 
         outside = self.root / "tools" / "helper.py"
@@ -223,32 +223,32 @@ class VerifierAssertTest(unittest.TestCase):
         self.assertEqual(
             observed,
             [
-                ("experiments/sample-exp/verify_result.py", 2),
-                ("experiments/sample-exp/verify_result.py", 4),
-                ("experiments/sample-exp/independent/check_dual.py", 1),
+                ("certificates/sample-cert/verify_result.py", 2),
+                ("certificates/sample-cert/verify_result.py", 4),
+                ("certificates/sample-cert/independent/check_dual.py", 1),
             ],
         )
         self.assertIn("RuntimeError", findings[0].message)
         self.assertIn("-O", findings[0].message)
 
-    def test_reports_syntax_error_in_experiment_script(self) -> None:
-        broken = self.exp_dir / "verify_broken.py"
+    def test_reports_syntax_error_in_certificate_script(self) -> None:
+        broken = self.cert_dir / "verify_broken.py"
         broken.write_text("def broken(:\n    pass\n", encoding="utf-8")
 
         findings = cs.check_verifier_asserts(self.root, [broken])
         self.assertEqual(len(findings), 1)
         self.assertEqual(findings[0].check, "verifier_asserts")
-        self.assertEqual(findings[0].path, "experiments/sample-exp/verify_broken.py")
+        self.assertEqual(findings[0].path, "certificates/sample-cert/verify_broken.py")
 
 
 class LratCheckerPolicyTest(unittest.TestCase):
     def setUp(self) -> None:
         self.root = Path(self.enterContext(tempfile.TemporaryDirectory()))
-        self.exp_dir = self.root / "experiments" / "sat-exp"
-        self.exp_dir.mkdir(parents=True)
+        self.cert_dir = self.root / "certificates" / "sat-cert"
+        self.cert_dir.mkdir(parents=True)
 
     def test_rejects_unsound_lrat_check_and_allows_comments_docstrings_and_cake_lpr(self) -> None:
-        bad_sh = self.exp_dir / "certify_bad.sh"
+        bad_sh = self.cert_dir / "certify_bad.sh"
         bad_sh.write_text(
             "#!/bin/bash\n"
             "# Replaces lrat-check and c VERIFIED\n"
@@ -256,7 +256,7 @@ class LratCheckerPolicyTest(unittest.TestCase):
             "grep -c '^c VERIFIED' out.log\n",
             encoding="utf-8",
         )
-        good_sh = self.exp_dir / "certify_good.sh"
+        good_sh = self.cert_dir / "certify_good.sh"
         good_sh.write_text(
             "#!/bin/bash\n"
             "# Replaced drat-trim lrat-check (c VERIFIED) with cake_lpr\n"
@@ -264,7 +264,7 @@ class LratCheckerPolicyTest(unittest.TestCase):
             "grep -cx 's VERIFIED UNSAT' out.log\n",
             encoding="utf-8",
         )
-        bad_py = self.exp_dir / "certify_bad.py"
+        bad_py = self.cert_dir / "certify_bad.py"
         bad_py.write_text(
             '"""Historical note: formerly called lrat-check and checked c VERIFIED."""\n'
             "import subprocess\n"
@@ -273,7 +273,7 @@ class LratCheckerPolicyTest(unittest.TestCase):
             'ok = "c VERIFIED" in proc.stdout\n',
             encoding="utf-8",
         )
-        good_py = self.exp_dir / "certify_good.py"
+        good_py = self.cert_dir / "certify_good.py"
         good_py.write_text(
             '"""Uses cake_lpr instead of lrat-check."""\n'
             "import subprocess\n"
@@ -281,7 +281,7 @@ class LratCheckerPolicyTest(unittest.TestCase):
             'ok = "s VERIFIED UNSAT" in proc.stdout.splitlines()\n',
             encoding="utf-8",
         )
-        test_py = self.exp_dir / "test_lrat.py"
+        test_py = self.cert_dir / "test_lrat.py"
         test_py.write_text('CMD = "lrat-check"\n', encoding="utf-8")
         tool_py = self.root / "tools" / "helper.py"
         tool_py.parent.mkdir()
@@ -294,10 +294,10 @@ class LratCheckerPolicyTest(unittest.TestCase):
         self.assertEqual(
             observed,
             [
-                ("experiments/sat-exp/certify_bad.sh", 3),
-                ("experiments/sat-exp/certify_bad.sh", 4),
-                ("experiments/sat-exp/certify_bad.py", 4),
-                ("experiments/sat-exp/certify_bad.py", 5),
+                ("certificates/sat-cert/certify_bad.sh", 3),
+                ("certificates/sat-cert/certify_bad.sh", 4),
+                ("certificates/sat-cert/certify_bad.py", 4),
+                ("certificates/sat-cert/certify_bad.py", 5),
             ],
         )
         self.assertTrue(all(f.check == "lrat_checker" and f.severity == "error" for f in findings))
@@ -431,106 +431,6 @@ class LeanStaticCheckTest(unittest.TestCase):
         self.assertIn("TruthMines/Pkg/MissingTransitive.lean", payload["findings"][0]["message"])
 
 
-class OpenQuestionsAndVerifiersIntegrationTest(unittest.TestCase):
-    def setUp(self) -> None:
-        self.root = Path(self.enterContext(tempfile.TemporaryDirectory()))
-        self.exp_dir = self.root / "experiments" / "demo-bound"
-        self.exp_dir.mkdir(parents=True)
-
-    def test_checks_open_question_search_keys_on_lean_targets(self) -> None:
-        lean_file = self.root / "TruthMines" / "Sample" / "Questions.lean"
-        lean_file.parent.mkdir(parents=True)
-        lean_file.write_text("@[open_question]\ndef Q : Prop := True\n", encoding="utf-8")
-
-        code, out, _ = run_cli(["--root", str(self.root), "--json", "TruthMines/Sample/Questions.lean"])
-        self.assertEqual(code, 1)
-        payload = json.loads(out)
-        self.assertEqual([f["check"] for f in payload["findings"]], ["open_questions"])
-        self.assertIn("search_keys", payload["findings"][0]["message"])
-
-        lean_file.write_text(
-            '@[open_question, search_keys "sample source"]\ndef Q : Prop := True\n',
-            encoding="utf-8",
-        )
-        code_ok, out_ok, _ = run_cli(
-            ["--root", str(self.root), "--json", "TruthMines/Sample/Questions.lean"]
-        )
-        self.assertEqual(code_ok, 0, out_ok)
-        self.assertTrue(json.loads(out_ok)["passed"])
-
-    def test_run_verifiers_executes_under_dash_O_and_catches_failures_and_timeouts(self) -> None:
-        good = self.exp_dir / "verify_ok.py"
-        good.write_text(
-            "if __debug__:\n"
-            "    raise RuntimeError('expected python -O')\n"
-            "print('verified')\n",
-            encoding="utf-8",
-        )
-        helper = self.exp_dir / "helper.py"
-        helper.write_text("raise SystemExit(99)\n", encoding="utf-8")
-
-        code_pass, out_pass, _ = run_cli(
-            ["--root", str(self.root), "--run-verifiers", "--json", "experiments/demo-bound"]
-        )
-        self.assertEqual(code_pass, 0, out_pass)
-        self.assertIn("python_verifiers", json.loads(out_pass)["checks_run"])
-
-        failing = self.exp_dir / "independent_check.py"
-        failing.write_text("raise RuntimeError('certificate mismatch')\n", encoding="utf-8")
-        code_fail, out_fail, _ = run_cli(
-            ["--root", str(self.root), "--run-verifiers", "--json", "experiments/demo-bound"]
-        )
-        self.assertEqual(code_fail, 1)
-        fail_findings = json.loads(out_fail)["findings"]
-        self.assertEqual(len(fail_findings), 1)
-        self.assertEqual(fail_findings[0]["check"], "python_verifiers")
-        self.assertIn("certificate mismatch", fail_findings[0]["message"])
-
-        failing.unlink()
-        slow = self.exp_dir / "check_slow.py"
-        slow.write_text("import time\ntime.sleep(5)\n", encoding="utf-8")
-        code_to, out_to, _ = run_cli(
-            [
-                "--root",
-                str(self.root),
-                "--run-verifiers",
-                "--verifier-timeout",
-                "1",
-                "--json",
-                "experiments/demo-bound",
-            ]
-        )
-        self.assertEqual(code_to, 1)
-        self.assertIn("timed out", json.loads(out_to)["findings"][0]["message"])
-
-    def test_frontier_auto_runs_and_respects_skip_flag(self) -> None:
-        fm = self.root / "frontier"
-        fm.mkdir()
-        (fm / "curated.csv").write_text("id,title\nx,Example\n", encoding="utf-8")
-        (fm / "audit_curated.py").write_text("import sys\nsys.exit(1)\n", encoding="utf-8")
-        (fm / "test_evidence.py").write_text(
-            "import unittest\nclass T(unittest.TestCase):\n    def test_ok(self): pass\n",
-            encoding="utf-8",
-        )
-
-        code_fail, out_fail, _ = run_cli(["--root", str(self.root), "--json", "frontier/curated.csv"])
-        self.assertEqual(code_fail, 1)
-        payload = json.loads(out_fail)
-        self.assertIn("frontier", payload["checks_run"])
-        self.assertEqual(payload["findings"][0]["check"], "frontier")
-
-        code_skip, out_skip, _ = run_cli(
-            ["--root", str(self.root), "--skip-frontier", "--json", "frontier/curated.csv"]
-        )
-        self.assertEqual(code_skip, 0)
-        self.assertNotIn("frontier", json.loads(out_skip)["checks_run"])
-
-        (fm / "audit_curated.py").write_text("import sys\nsys.exit(0)\n", encoding="utf-8")
-        code_ok, out_ok, _ = run_cli(["--root", str(self.root), "--json", "frontier/curated.csv"])
-        self.assertEqual(code_ok, 0, out_ok)
-        self.assertIn("frontier", json.loads(out_ok)["checks_run"])
-
-
 class GitDiffAndCliTest(unittest.TestCase):
     def setUp(self) -> None:
         self.root = Path(self.enterContext(tempfile.TemporaryDirectory()))
@@ -538,40 +438,37 @@ class GitDiffAndCliTest(unittest.TestCase):
         subprocess.run(["git", "config", "user.email", "test@example.invalid"], cwd=self.root, check=True)
         subprocess.run(["git", "config", "user.name", "Test User"], cwd=self.root, check=True)
 
-        exp = self.root / "experiments" / "tracked-exp"
-        exp.mkdir(parents=True)
-        (exp / "verify.py").write_text("print('ok')\n", encoding="utf-8")
-        sibling = self.root / "experiments" / "sibling-exp"
+        cert = self.root / "certificates" / "tracked-cert"
+        cert.mkdir(parents=True)
+        (cert / "verify.py").write_text("print('ok')\n", encoding="utf-8")
+        sibling = self.root / "certificates" / "sibling-cert"
         sibling.mkdir(parents=True)
         (sibling / "data.txt").write_text("v1\n", encoding="utf-8")
-        (sibling / "verify_sibling.py").write_text(
-            "raise RuntimeError('sibling failure')\n", encoding="utf-8"
-        )
         subprocess.run(["git", "add", "."], cwd=self.root, check=True)
         subprocess.run(["git", "commit", "-m", "Initial"], cwd=self.root, check=True, capture_output=True)
 
-    def test_diff_resolves_modified_and_untracked_files_and_owning_experiments(self) -> None:
-        (self.root / "experiments" / "tracked-exp" / "verify.py").write_text(
+    def test_diff_resolves_modified_and_untracked_files(self) -> None:
+        (self.root / "certificates" / "tracked-cert" / "verify.py").write_text(
             "assert 1 == 1\n", encoding="utf-8"
         )
-        (self.root / "experiments" / "sibling-exp" / "data.txt").write_text(
-            "v2\n", encoding="utf-8"
+        (self.root / "certificates" / "sibling-cert" / "data.txt").write_text(
+            "path = " + "/" + "home" + "/alice/secret.txt\n", encoding="utf-8"
         )
-        untracked = self.root / "experiments" / "new-exp"
+        untracked = self.root / "certificates" / "new-cert"
         untracked.mkdir(parents=True)
-        (untracked / "verify_new.py").write_text(
-            "raise RuntimeError('untracked failure')\n", encoding="utf-8"
-        )
+        (untracked / "certify.sh").write_text("lrat-check a.cnf a.lrat\n", encoding="utf-8")
 
-        code, out, err = run_cli(
-            ["--root", str(self.root), "--diff", "HEAD", "--run-verifiers", "--json"]
-        )
+        code, out, err = run_cli(["--root", str(self.root), "--diff", "HEAD", "--json"])
         self.assertEqual(code, 1, err)
         payload = json.loads(out)
+        self.assertEqual(
+            payload["checks_run"],
+            ["privacy", "verifier_asserts", "lrat_checker", "lean_static"],
+        )
         checks_by_path = {(f["check"], f["path"]) for f in payload["findings"]}
-        self.assertIn(("verifier_asserts", "experiments/tracked-exp/verify.py"), checks_by_path)
-        self.assertIn(("python_verifiers", "experiments/sibling-exp/verify_sibling.py"), checks_by_path)
-        self.assertIn(("python_verifiers", "experiments/new-exp/verify_new.py"), checks_by_path)
+        self.assertIn(("verifier_asserts", "certificates/tracked-cert/verify.py"), checks_by_path)
+        self.assertIn(("privacy", "certificates/sibling-cert/data.txt"), checks_by_path)
+        self.assertIn(("lrat_checker", "certificates/new-cert/certify.sh"), checks_by_path)
 
     def test_exits_with_code_2_when_no_targets_or_clean_diff(self) -> None:
         code_none, _, _ = run_cli(["--root", str(self.root)])
@@ -582,62 +479,6 @@ class GitDiffAndCliTest(unittest.TestCase):
 
         code_missing, _, _ = run_cli(["--root", str(self.root), "does-not-exist.py"])
         self.assertEqual(code_missing, 2)
-
-
-class ExternalVerifierDependencyTest(unittest.TestCase):
-    def test_missing_verifier_dependencies_fail_closed(self) -> None:
-        with tempfile.TemporaryDirectory() as tmp:
-            root = Path(tmp)
-            exp = root / "experiments" / "sample-dep"
-            exp.mkdir(parents=True)
-            (exp / "README.md").write_text("# Sample\n", encoding="utf-8")
-            verifier = exp / "verify_sample.py"
-
-            # Force ModuleNotFoundError for a scientific package even when installed in this environment.
-            verifier.write_text("import sys\nsys.meta_path.clear()\nimport flint\n", encoding="utf-8")
-            code_ext, out_ext, err_ext = run_cli(
-                ["--root", str(root), "--run-verifiers", "--json", "experiments/sample-dep"]
-            )
-            self.assertEqual(code_ext, 1, err_ext + out_ext)
-            payload_ext = json.loads(out_ext)
-            self.assertEqual(payload_ext["error_count"], 1)
-            self.assertEqual(payload_ext["warning_count"], 0)
-            self.assertEqual(payload_ext["findings"][0]["check"], "python_verifiers")
-            self.assertEqual(payload_ext["findings"][0]["severity"], "error")
-            self.assertIn("flint", payload_ext["findings"][0]["message"])
-            self.assertIn("tools/verifier-requirements.txt", payload_ext["findings"][0]["message"])
-
-            verifier.write_text("import nonexistent_local_helper_xyz\n", encoding="utf-8")
-            code_bad, out_bad, err_bad = run_cli(
-                ["--root", str(root), "--run-verifiers", "--json", "experiments/sample-dep"]
-            )
-            self.assertEqual(code_bad, 1, err_bad + out_bad)
-            payload_bad = json.loads(out_bad)
-            self.assertEqual(payload_bad["error_count"], 1)
-            self.assertEqual(payload_bad["warning_count"], 0)
-            self.assertEqual(payload_bad["findings"][0]["severity"], "error")
-            self.assertIn("nonexistent_local_helper_xyz", payload_bad["findings"][0]["message"])
-
-    def test_verifier_passes_when_dependencies_are_available(self) -> None:
-        with tempfile.TemporaryDirectory() as tmp:
-            root = Path(tmp)
-            exp = root / "experiments" / "sample-ok"
-            exp.mkdir(parents=True)
-            (exp / "README.md").write_text("# Sample\n", encoding="utf-8")
-            (exp / "helper_pkg.py").write_text("VALUE = 42\n", encoding="utf-8")
-            (exp / "verify_sample.py").write_text(
-                "import helper_pkg\nif helper_pkg.VALUE != 42:\n    raise SystemExit(1)\n",
-                encoding="utf-8",
-            )
-
-            code_ok, out_ok, err_ok = run_cli(
-                ["--root", str(root), "--run-verifiers", "--json", "experiments/sample-ok"]
-            )
-            self.assertEqual(code_ok, 0, err_ok + out_ok)
-            payload_ok = json.loads(out_ok)
-            self.assertEqual(payload_ok["error_count"], 0)
-            self.assertEqual(payload_ok["warning_count"], 0)
-            self.assertIn("python_verifiers", payload_ok["checks_run"])
 
 
 if __name__ == "__main__":

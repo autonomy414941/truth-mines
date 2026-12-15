@@ -29,14 +29,10 @@ namespace TruthMines.KrzyzUniformBound
 
 /-! ## 1. Strictness Wrappers and 1D Kronecker Dot-Product Soundness -/
 
-private lemma withStrictNat_eq {α : Type} (n : ℕ) (k : ℕ → α) :
-    withStrictNat n k = k n := by
-  cases n <;> rfl
-
 private lemma withStrictPackedVec_eq {α : Type} (v : PackedVec) (k : PackedVec → α) :
     withStrictPackedVec v k = k v := by
   cases v
-  simp [withStrictPackedVec, withStrictNat_eq]
+  simp [withStrictPackedVec, TruthMines.PureKernelStream.forceNatK_eq]
 
 private lemma withStrictPackedRow_eq {α : Type} :
     ∀ (r : List PackedVec) (k : List PackedVec → α), withStrictPackedRow r k = k r
@@ -46,7 +42,8 @@ private lemma withStrictPackedRow_eq {α : Type} :
       exact withStrictPackedRow_eq vs (fun vs' => k (v :: vs'))
 
 private lemma withStrictPackedGrid_eq {α : Type} :
-    ∀ (g : List (List PackedVec)) (k : List (List PackedVec) → α), withStrictPackedGrid g k = k g
+    ∀ (g : List (List PackedVec)) (k : List (List PackedVec) → α),
+      withStrictPackedGrid g k = k g
   | [], _ => rfl
   | r :: rs, k => by
       simp only [withStrictPackedGrid, withStrictPackedRow_eq]
@@ -1451,7 +1448,7 @@ theorem checkBidiskNode_sound
     · rfl
   unfold checkBidiskNode at hvalid
   simp only [hshape, Bool.not_true, Bool.false_eq_true, ↓reduceIte,
-    withStrictNat_eq, withStrictPackedGrid_eq] at hvalid
+    TruthMines.PureKernelStream.forceNatK_eq, withStrictPackedGrid_eq] at hvalid
   simp only [checkBiasedGridShape, Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true] at hshape
   rcases hshape with ⟨⟨⟨⟨⟨⟨hM1, hB8⟩, hR1⟩, hR16⟩, hS1⟩, hM_len⟩, hrows⟩
   simp only [checkPackedBidiskMajorant, Bool.and_eq_true, decide_eq_true_eq] at hvalid

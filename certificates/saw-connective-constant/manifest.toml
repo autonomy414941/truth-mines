@@ -1,0 +1,223 @@
+schema_version = 1
+family = "saw-connective-constant"
+description = "Exact rational Collatz-Wielandt lower bounds on the self-avoiding walk connective constant mu(Z^d) for d = 3, 4, 5, 6 and rigorous Arb Green-function consistency checks."
+
+[[claims]]
+id = "d3-lower-bound"
+summary = "Certifies mu(Z^3) >= 23170387/5000000 = 4.6340774 via 14-power loop-weight transfer matrix (k = 9) and verifies the d = 3 Green function table."
+tier = "standard"
+
+[[claims.inputs]]
+path = "data/weights-d3-k9.txt.xz"
+sha256 = "fcac61870cc16d4f78de04e5a0cb9dbe40be445c4dc0523e060f4acc721e1027"
+
+[[claims.inputs]]
+path = "data/certificate-d3-k9-q14.json.xz"
+sha256 = "0d9f0ea0aa858fe9ef80492362f6f1f8d1a438acffb39cc6672eb8e802332e34"
+
+[[claims.inputs]]
+path = "data/green-d3-r20.json"
+sha256 = "8718c8618fef9c605351d3fc608f255aa500ebadd611a6739662bd046dc644f0"
+
+[[claims.checks]]
+name = "verify-d3-certificate"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "verify.py", "data/weights-d3-k9.txt.xz", "data/certificate-d3-k9-q14.json.xz"]
+timeout_seconds = 120
+expect_stdout_contains = ["CERTIFIED:", "d = 3, k = 9, q = 14", ">= 4.6340774"]
+
+[[claims.checks]]
+name = "verify-d3-green"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "checks.py", "data/green-d3-r20.json", "3"]
+timeout_seconds = 120
+expect_stdout_contains = ["harmonic at all", "OK"]
+
+[[claims.checks]]
+name = "refute-d3-tighter-mu"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "verify.py", "data/weights-d3-k9.txt.xz", "data/certificate-d3-k9-q14.json.xz", "--mu", "46340775/10000000"]
+timeout_seconds = 120
+expect_exit = 1
+expect_stdout_contains = ["REFUTED:", "mu^(q-1) * lambda > (2d - 1)^q"]
+
+[[claims.checks]]
+name = "reject-d3-tampered-green"
+kind = "negative"
+argv = [
+  "{python}",
+  "-E",
+  "-B",
+  "-O",
+  "-c",
+  "import json, pathlib, subprocess, sys; p = pathlib.Path(sys.argv[1]); d = json.loads(pathlib.Path('data/green-d3-r20.json').read_text()); d['0,0,0'] = ['3*2^0', '3*2^0']; p.write_text(json.dumps(d)); raise SystemExit(subprocess.run([sys.executable, '-E', '-B', '-O', 'checks.py', str(p), '3']).returncode)",
+  "{tmp_dir}/bad-green-d3.json",
+]
+timeout_seconds = 120
+expect_exit = 1
+expect_stdout_contains = ["FAILED:"]
+
+[[claims]]
+id = "d4-lower-bound"
+summary = "Certifies mu(Z^4) >= 33806107/5000000 = 6.7612214 via 31-power loop-weight transfer matrix (k = 8) and verifies the d = 4 Green function table."
+tier = "standard"
+
+[[claims.inputs]]
+path = "data/weights-d4-k8.txt.xz"
+sha256 = "78845a7d1b55f99ce2e7f88811ceaaaa5ddc45fea7e73175a539760ab44001b6"
+
+[[claims.inputs]]
+path = "data/certificate-d4-k8-q31.json.xz"
+sha256 = "370841740bab5f44538c91488b495bcd8a4b64328fece4b0aeb93bf245b9c4c9"
+
+[[claims.inputs]]
+path = "data/green-d4-r18.json"
+sha256 = "ad4faf6d36ce5d9cde67650634e0959ec2595744f5f642053ba2204e87d1f89d"
+
+[[claims.checks]]
+name = "verify-d4-certificate"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "verify.py", "data/weights-d4-k8.txt.xz", "data/certificate-d4-k8-q31.json.xz"]
+timeout_seconds = 120
+expect_stdout_contains = ["CERTIFIED:", "d = 4, k = 8, q = 31", ">= 6.7612214"]
+
+[[claims.checks]]
+name = "verify-d4-green"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "checks.py", "data/green-d4-r18.json", "4"]
+timeout_seconds = 120
+expect_stdout_contains = ["harmonic at all", "OK"]
+
+[[claims.checks]]
+name = "refute-d4-tighter-mu"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "verify.py", "data/weights-d4-k8.txt.xz", "data/certificate-d4-k8-q31.json.xz", "--mu", "67612215/10000000"]
+timeout_seconds = 120
+expect_exit = 1
+expect_stdout_contains = ["REFUTED:", "mu^(q-1) * lambda > (2d - 1)^q"]
+
+[[claims.checks]]
+name = "reject-d4-tampered-green"
+kind = "negative"
+argv = [
+  "{python}",
+  "-E",
+  "-B",
+  "-O",
+  "-c",
+  "import json, pathlib, subprocess, sys; p = pathlib.Path(sys.argv[1]); d = json.loads(pathlib.Path('data/green-d4-r18.json').read_text()); d['0,0,0,0'] = ['3*2^0', '3*2^0']; p.write_text(json.dumps(d)); raise SystemExit(subprocess.run([sys.executable, '-E', '-B', '-O', 'checks.py', str(p), '4']).returncode)",
+  "{tmp_dir}/bad-green-d4.json",
+]
+timeout_seconds = 120
+expect_exit = 1
+expect_stdout_contains = ["FAILED:"]
+
+[[claims]]
+id = "d5-lower-bound"
+summary = "Certifies mu(Z^5) >= 22088337/2500000 = 8.8353348 via 54-power loop-weight transfer matrix (k = 8) and verifies the d = 5 Green function table."
+tier = "standard"
+
+[[claims.inputs]]
+path = "data/weights-d5-k8.txt.xz"
+sha256 = "096281337a8cd73b76b05f572872c9bfdb070d401b6fc4615a1802c5b4b0f735"
+
+[[claims.inputs]]
+path = "data/certificate-d5-k8-q54.json.xz"
+sha256 = "dd8e23d4512e5c2ee01a69988a8057381bdce33a200362756678a90e9d8a9976"
+
+[[claims.inputs]]
+path = "data/green-d5-r18.json"
+sha256 = "de71083431c54b19f9f1278c4d186bac950f13ae555358b8b1f24bcc16d63587"
+
+[[claims.checks]]
+name = "verify-d5-certificate"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "verify.py", "data/weights-d5-k8.txt.xz", "data/certificate-d5-k8-q54.json.xz"]
+timeout_seconds = 120
+expect_stdout_contains = ["CERTIFIED:", "d = 5, k = 8, q = 54", ">= 8.8353348"]
+
+[[claims.checks]]
+name = "verify-d5-green"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "checks.py", "data/green-d5-r18.json", "5"]
+timeout_seconds = 120
+expect_stdout_contains = ["harmonic at all", "OK"]
+
+[[claims.checks]]
+name = "refute-d5-tighter-mu"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "verify.py", "data/weights-d5-k8.txt.xz", "data/certificate-d5-k8-q54.json.xz", "--mu", "88353349/10000000"]
+timeout_seconds = 120
+expect_exit = 1
+expect_stdout_contains = ["REFUTED:", "mu^(q-1) * lambda > (2d - 1)^q"]
+
+[[claims.checks]]
+name = "reject-d5-tampered-green"
+kind = "negative"
+argv = [
+  "{python}",
+  "-E",
+  "-B",
+  "-O",
+  "-c",
+  "import json, pathlib, subprocess, sys; p = pathlib.Path(sys.argv[1]); d = json.loads(pathlib.Path('data/green-d5-r18.json').read_text()); d['0,0,0,0,0'] = ['3*2^0', '3*2^0']; p.write_text(json.dumps(d)); raise SystemExit(subprocess.run([sys.executable, '-E', '-B', '-O', 'checks.py', str(p), '5']).returncode)",
+  "{tmp_dir}/bad-green-d5.json",
+]
+timeout_seconds = 120
+expect_exit = 1
+expect_stdout_contains = ["FAILED:"]
+
+[[claims]]
+id = "d6-lower-bound"
+summary = "Certifies mu(Z^6) >= 108771247/10000000 = 10.8771247 via 75-power loop-weight transfer matrix (k = 8) and verifies the d = 6 Green function table."
+tier = "standard"
+
+[[claims.inputs]]
+path = "data/weights-d6-k8.txt.xz"
+sha256 = "61bcaa20a5643e877479b035a4518ba636e82d2d133b09e02ec77fa08197103f"
+
+[[claims.inputs]]
+path = "data/certificate-d6-k8-q75.json.xz"
+sha256 = "ce102df9c474571cc5aee04153d15d60298766026712e2b8a288202a558068ec"
+
+[[claims.inputs]]
+path = "data/green-d6-r18.json"
+sha256 = "36c92d27454253771c2649a42474fd02678b62d92db8621452ada1464fced34d"
+
+[[claims.checks]]
+name = "verify-d6-certificate"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "verify.py", "data/weights-d6-k8.txt.xz", "data/certificate-d6-k8-q75.json.xz"]
+timeout_seconds = 120
+expect_stdout_contains = ["CERTIFIED:", "d = 6, k = 8, q = 75", ">= 10.8771247"]
+
+[[claims.checks]]
+name = "verify-d6-green"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "checks.py", "data/green-d6-r18.json", "6"]
+timeout_seconds = 120
+expect_stdout_contains = ["harmonic at all", "OK"]
+
+[[claims.checks]]
+name = "refute-d6-tighter-mu"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "verify.py", "data/weights-d6-k8.txt.xz", "data/certificate-d6-k8-q75.json.xz", "--mu", "108771248/10000000"]
+timeout_seconds = 120
+expect_exit = 1
+expect_stdout_contains = ["REFUTED:", "mu^(q-1) * lambda > (2d - 1)^q"]
+
+[[claims.checks]]
+name = "reject-d6-tampered-green"
+kind = "negative"
+argv = [
+  "{python}",
+  "-E",
+  "-B",
+  "-O",
+  "-c",
+  "import json, pathlib, subprocess, sys; p = pathlib.Path(sys.argv[1]); d = json.loads(pathlib.Path('data/green-d6-r18.json').read_text()); d['0,0,0,0,0,0'] = ['3*2^0', '3*2^0']; p.write_text(json.dumps(d)); raise SystemExit(subprocess.run([sys.executable, '-E', '-B', '-O', 'checks.py', str(p), '6']).returncode)",
+  "{tmp_dir}/bad-green-d6.json",
+]
+timeout_seconds = 120
+expect_exit = 1
+expect_stdout_contains = ["FAILED:"]

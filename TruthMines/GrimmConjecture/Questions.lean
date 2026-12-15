@@ -1,4 +1,3 @@
-import TruthMines.Frontier
 import TruthMines.GrimmConjecture.Defs
 import TruthMines.GrimmConjecture.SmoothKernelSharpThreshold
 import TruthMines.GrimmConjecture.ErdosSelfridgePrimeGapBounds
@@ -20,13 +19,11 @@ composite corollary, and conditional bounds on composite runs.
 
 /-- **Open Question**: Grimm's Conjecture (1969) — every block `[n, n + k - 1]` of `k` consecutive
 composite integers admits `k` pairwise distinct prime divisors `p_i ∣ (n + i)`. -/
-@[open_question, search_keys "Grimm's conjecture" "consecutive composite numbers" "distinct prime divisors" "Carl Albert Grimm 1969"]
 def GrimmConsecutiveCompositeQuestion : Prop :=
   GrimmPrimeDivisorConjecture
 
 /-- **Open Question**: Weak Grimm's Conjecture (Grimm 1969; Erdős–Selfridge 1971) — the product of
 any `k` consecutive composite integers has at least `k` distinct prime factors. -/
-@[open_question, search_keys "Weak Grimm's conjecture" "Erdos Selfridge 1971" "prime factors of consecutive composite integers"]
 def WeakGrimmPrimeCountQuestion : Prop :=
   WeakGrimmPrimeDivisorConjecture
 
@@ -35,7 +32,6 @@ def WeakGrimmPrimeCountQuestion : Prop :=
 /-- **Settled Reduction**: Non-weakening smooth-kernel Hall equivalence for `[n, n + k - 1]`
 (`n ≥ 2`) together with unconditional resolution of Grimm's Conjecture for all composite blocks of
 length `k ≤ 5`. -/
-@[open_question, search_keys "Grimm conjecture smooth kernel" "Hall marriage condition consecutive integers" "Grimm conjecture small k"]
 def GrimmSmoothKernelHallEquivalenceQuestion : Prop :=
   (∀ n k : ℕ, 2 ≤ n →
     (HasDistinctPrimeDivisors n k ↔
@@ -52,7 +48,6 @@ length `k ≥ 6` with at most three `(k - 1)`-smooth members satisfies `HasDisti
 (improving Yi Yu's Dec 2026 `k ≥ 64` threshold to the exact sharp threshold `k ≥ 6`, witnessed by
 failure on `[8, 12]` at `k = 5`), and every composite block of *any* length `k` with at most three
 `(k - 1)`-smooth members satisfies Grimm's Conjecture unconditionally. -/
-@[open_question, search_keys "Grimm conjecture smooth numbers" "three smooth members Grimm conjecture" "sharp threshold Grimm conjecture"]
 def SharpTripleSmoothGrimmThresholdQuestion : Prop :=
   (∀ n k : ℕ, 2 ≤ n → 6 ≤ k → (smoothKernel n k).card ≤ 3 → HasDistinctPrimeDivisors n k) ∧
   ((smoothKernel 8 5).card = 3 ∧ ¬ HasDistinctPrimeDivisors 8 5) ∧
@@ -69,7 +64,6 @@ divisibility `k! * ∏_{p ∈ largePrimeSupport n k} p ∣ ∏_{x ∈ [n, n + k 
 `k! * (k + 1) ^ (k - π(k)) ≤ (n + k - 1) ^ k`, and an explicit primorial modulus `A ≥ 1` with
 effective exponent `A / (2 * A - φ(A)) < 21 / 40 = 0.525` in the conditional bound for
 composite blocks of length `k ≥ A` under Weak Grimm. -/
-@[open_question, search_keys "Erdos Selfridge Grimm conjecture prime gaps" "Weak Grimm conjecture prime gap bound" "Baker Harman Pintz Grimm"]
 def ErdosSelfridgeSubRecordPrimeGapQuestion : Prop :=
   (∀ n k : ℕ, k.factorial * (largePrimeSupport n k).prod id ∣ blockProduct n k) ∧
   (∀ n k : ℕ, 1 ≤ n → 1 ≤ k → HasWeakGrimmCount n k →

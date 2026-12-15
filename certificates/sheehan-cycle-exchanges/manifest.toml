@@ -1,0 +1,146 @@
+schema_version = 1
+family = "sheehan-cycle-exchanges"
+description = "Order-22 four-chord quadrilateral SAT/DRAT witness certificates and short-cycle exchange lower bounds for Sheehan's conjecture."
+
+[[claims]]
+id = "short-cycles-and-quadrilateral-witnesses"
+summary = "Verify short-cycle and linear-distance exchange constructions plus all 187 order-22 four-chord quadrilateral witness sets (4,167 alternate Hamiltonian cycles)."
+tier = "standard"
+
+[[claims.inputs]]
+path = "quadrilaterals.csv"
+sha256 = "fb8946ac62e602b5f9c932a776ed5a190a6ece3177b5785db4ef0c0262157873"
+
+[[claims.inputs]]
+path = "quadrilaterals-witnesses.jsonl"
+sha256 = "cfd8403205dbf89f072c0174d4471b257bb7ce702788df34e41073281df6c2e0"
+
+[[claims.checks]]
+name = "short-cycle-constructions"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/short_cycle_completion.py"]
+timeout_seconds = 60
+expect_stdout_contains = [
+  "n=82, girth=3, L=4: verified",
+  "n=730, girth=4, L=6: verified",
+  "n=24: no alternate using fewer than 3 chords",
+  "n=206: verified an alternate using 26 chords",
+]
+
+[[claims.checks]]
+name = "verify-all-187-witness-sets"
+kind = "positive"
+argv = [
+  "{python}",
+  "-E",
+  "-B",
+  "-O",
+  "{family_dir}/replay_quadrilaterals.py",
+  "--check-witnesses-only",
+  "--table",
+  "{family_dir}/quadrilaterals.csv",
+  "--witnesses",
+  "{family_dir}/quadrilaterals-witnesses.jsonl",
+]
+timeout_seconds = 60
+expect_stdout_contains = [
+  "Certificate table covers 187/187 cases",
+  "Verified 187/187 four-chord quadrilateral witness sets (4167 walks)",
+]
+
+[[claims.checks]]
+name = "reject-trivial-zero-chord-witness"
+kind = "negative"
+argv = [
+  "{python}",
+  "-E",
+  "-B",
+  "-O",
+  "-c",
+  "import json, pathlib, subprocess, sys; src = pathlib.Path(sys.argv[1]); dst = pathlib.Path(sys.argv[2]); lines = src.read_text(encoding='utf-8').splitlines(); rec = json.loads(lines[0]); rec['witnesses'][0] = list(range(22)); lines[0] = json.dumps(rec, separators=(',', ':')); dst.write_text('\\n'.join(lines) + '\\n', encoding='utf-8'); proc = subprocess.run([sys.executable, '-E', '-B', '-O', sys.argv[3], '--check-witnesses-only', '--table', sys.argv[4], '--witnesses', str(dst)]); raise SystemExit(proc.returncode)",
+  "{family_dir}/quadrilaterals-witnesses.jsonl",
+  "{tmp_dir}/tampered-witnesses.jsonl",
+  "{family_dir}/replay_quadrilaterals.py",
+  "{family_dir}/quadrilaterals.csv",
+]
+timeout_seconds = 30
+expect_stderr_contains = ["unexpected witness support"]
+
+[[claims.checks]]
+name = "reject-missing-quadrilateral-case"
+kind = "negative"
+argv = [
+  "{python}",
+  "-E",
+  "-B",
+  "-O",
+  "-c",
+  "import pathlib, subprocess, sys; src = pathlib.Path(sys.argv[1]); dst = pathlib.Path(sys.argv[2]); lines = src.read_text(encoding='utf-8').splitlines(); dst.write_text('\\n'.join(lines[:-1]) + '\\n', encoding='utf-8'); proc = subprocess.run([sys.executable, '-E', '-B', '-O', sys.argv[3], '--check-witnesses-only', '--table', str(dst), '--witnesses', sys.argv[4]]); raise SystemExit(proc.returncode)",
+  "{family_dir}/quadrilaterals.csv",
+  "{tmp_dir}/truncated-quadrilaterals.csv",
+  "{family_dir}/replay_quadrilaterals.py",
+  "{family_dir}/quadrilaterals-witnesses.jsonl",
+]
+timeout_seconds = 30
+expect_stderr_contains = ["witness file and certificate table differ"]
+
+[[claims]]
+id = "quadrilateral-unsat-replay"
+summary = "Rebuild all 187 order-22 four-chord quadrilateral DIMACS formulas, verify hashes and clauses, solve with CaDiCaL (UNSAT), and check fresh DRAT proofs with drat-trim (requires CADICAL_DIR and drat-trim)."
+tier = "heavy"
+
+[[claims.inputs]]
+path = "quadrilaterals.csv"
+sha256 = "fb8946ac62e602b5f9c932a776ed5a190a6ece3177b5785db4ef0c0262157873"
+
+[[claims.inputs]]
+path = "quadrilaterals-witnesses.jsonl"
+sha256 = "cfd8403205dbf89f072c0174d4471b257bb7ce702788df34e41073281df6c2e0"
+
+[[claims.build]]
+name = "compile-exchange-search"
+argv = [
+  "sh",
+  "-c",
+  "test -n \"${CADICAL_DIR:-}\" && g++ -std=c++20 -O3 -Wall -Wextra -Wpedantic -I \"$CADICAL_DIR/src\" \"$1\" \"$CADICAL_DIR/build/libcadical.a\" -o \"$2\"",
+  "sh",
+  "{family_dir}/exchange_search.cpp",
+  "{build_dir}/exchange_search",
+]
+timeout_seconds = 120
+
+[[claims.checks]]
+name = "replay-all-187-quadrilateral-proofs"
+kind = "positive"
+argv = [
+  "sh",
+  "-c",
+  "\"$1\" -E -B -O \"$2\" \"$3\" --cadical \"${CADICAL_DIR}/build/cadical\" --drat-trim drat-trim --table \"$4\" --witnesses \"$5\"",
+  "sh",
+  "{python}",
+  "{family_dir}/replay_quadrilaterals.py",
+  "{build_dir}/exchange_search",
+  "{family_dir}/quadrilaterals.csv",
+  "{family_dir}/quadrilaterals-witnesses.jsonl",
+]
+timeout_seconds = 14400
+expect_stdout_contains = ["Certificate table covers 187/187 cases", "Certified "]
+
+[[claims.checks]]
+name = "reject-tampered-cnf-hash"
+kind = "negative"
+argv = [
+  "{python}",
+  "-E",
+  "-B",
+  "-O",
+  "-c",
+  "import csv, os, pathlib, subprocess, sys; src = pathlib.Path(sys.argv[1]); dst = pathlib.Path(sys.argv[2]); rows = list(csv.DictReader(src.open(encoding='utf-8'))); rows[0]['cnf_sha256'] = ('0' if rows[0]['cnf_sha256'][0] != '0' else '1') + rows[0]['cnf_sha256'][1:]; req = rows[0]['required_chord_ids'].split(); w = csv.DictWriter(dst.open('w', encoding='utf-8', newline=''), fieldnames=list(rows[0].keys())); w.writeheader(); w.writerows(rows); cad = os.path.join(os.environ['CADICAL_DIR'], 'build', 'cadical'); proc = subprocess.run([sys.executable, '-E', '-B', '-O', sys.argv[3], sys.argv[4], '--cadical', cad, '--drat-trim', 'drat-trim', '--table', str(dst), '--witnesses', sys.argv[5], '--require', *req]); raise SystemExit(proc.returncode)",
+  "{family_dir}/quadrilaterals.csv",
+  "{tmp_dir}/tampered-hash.csv",
+  "{family_dir}/replay_quadrilaterals.py",
+  "{build_dir}/exchange_search",
+  "{family_dir}/quadrilaterals-witnesses.jsonl",
+]
+timeout_seconds = 600
+expect_stderr_contains = ["DIMACS hash differs"]

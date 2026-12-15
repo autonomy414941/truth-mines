@@ -1,4 +1,3 @@
-import TruthMines.Frontier
 import TruthMines.PermRootParity.SufficiencyClassification
 
 /-!
@@ -23,7 +22,6 @@ namespace TruthMines.PermRootParity
 For every positive even integer `k` and every `c ≥ 2`, vanishing of the signed root enumerator
 `signedRootCount k c = 0` forces `c * (c - 1) ∣ k` (proved in `MainTheorems.lean` via
 `signedRootCount_eq_zero_dvd`). -/
-@[open_question, search_keys "2611.38356" "parity of kth roots of permutations" "signedRootCount_eq_zero_dvd"]
 def RiveraSignedRootDivisibility : Prop :=
   ∀ k c : ℕ, 0 < k → Even k → 2 ≤ c → signedRootCount k c = 0 → c * (c - 1) ∣ k
 
@@ -36,7 +34,6 @@ theorem riveraSignedRootDivisibility_proved : RiveraSignedRootDivisibility :=
 For every positive integer `k` and prime `p`, whenever `p ^ (padicValNat p k + 1)` divides
 either `c` (`c ≥ 1`) or `c - 1` (`c ≥ 2`), `signedRootCount k c` is nonzero and its exact
 `p`-adic valuation equals `ν_p(c!) + pValFloor p (ν_p(k)) (c / p ^ (ν_p(k) + 1))`. -/
-@[open_question, search_keys "2611.38356" "Artin-Hasse" "signed number of solutions"]
 def SignedRootExactPadicValuation : Prop :=
   ∀ (k c p : ℕ) [Fact p.Prime], 0 < k →
     (1 ≤ c → p ^ (padicValNat p k + 1) ∣ c →
@@ -61,7 +58,6 @@ without table enumeration via `signedRootCount_eq_zero_dvd` and `signedRootCount
 For every `a ≥ 1`, `b ≥ 0`, and `c ≥ 2`, `signedRootCount (2 ^ a * 3 ^ b) c = 0` holds if and
 only if `c = 2`, or `c = 3` with `b ≥ 1`, or `c = 4` with `a ≥ 2` and `b ≥ 1`, or `c = 9` with
 `a ≥ 3` and `b ≥ 2`. -/
-@[open_question, search_keys "2611.38356" "parity of kth roots of permutations" "consecutive smooth numbers"]
 def Smooth2And3SignedRootZeros : Prop :=
   ∀ a b c : ℕ, 1 ≤ a → 2 ≤ c →
     (signedRootCount (2 ^ a * 3 ^ b) c = 0 ↔
@@ -76,7 +72,6 @@ conceptually here via the complementary missing-divisor factorization in `Recurr
 `signedRootCount_eq_zero_dvd` in `MainTheorems.lean`):
 For every positive integer `k` and every `c ∈ {2, 3, 4, 5, 6, 7, 9, 10}`,
 `signedRootCount k c = 0` holds if and only if `c * (c - 1) ∣ k`. -/
-@[open_question, search_keys "2611.38356" "parity of kth roots of permutations" "signed root enumerator"]
 def SmallSufficiencySignedRootZeros : Prop :=
   ∀ k c : ℕ, 0 < k → c ∈ ({2, 3, 4, 5, 6, 7, 9, 10} : Finset ℕ) →
     (signedRootCount k c = 0 ↔ c * (c - 1) ∣ k)
@@ -88,7 +83,6 @@ theorem smallSufficiencySignedRootZeros_proved : SmallSufficiencySignedRootZeros
 (settling the universal sufficiency classification for Conjecture 1.4 of `arXiv:2611.38356v1`):
 For every `c ≥ 2`, divisibility `c * (c - 1) ∣ k` implies `signedRootCount k c = 0` for every
 positive integer `k` if and only if `c ∈ {2, 3, 4, 5, 6, 7, 9, 10}`. -/
-@[open_question, search_keys "2611.38356" "parity of kth roots of permutations" "signed root enumerator"]
 def SignedRootSufficiencyExactSet : Prop :=
   ∀ c : ℕ, 2 ≤ c →
     ((∀ k : ℕ, 0 < k → c * (c - 1) ∣ k → signedRootCount k c = 0) ↔
@@ -101,7 +95,6 @@ theorem signedRootSufficiencyExactSet_proved : SignedRootSufficiencyExactSet :=
 For every `c ≥ 2`, the signed root enumerator at the minimal admissible exponent `k = c * (c - 1)`
 vanishes (`signedRootCount (c * (c - 1)) c = 0`) if and only if
 `c ∈ {2, 3, 4, 5, 6, 7, 9, 10}`. -/
-@[open_question, search_keys "2611.38356" "parity of kth roots of permutations" "canonical product signed root zeros"]
 def CanonicalProductSignedRootZeros : Prop :=
   ∀ c : ℕ, 2 ≤ c →
     (signedRootCount (c * (c - 1)) c = 0 ↔
@@ -116,7 +109,6 @@ theorem canonicalProductSignedRootZeros_proved : CanonicalProductSignedRootZeros
 For all positive `k` and `c ≥ 2`, does `signedRootCount k c = 0` hold if and only if neither `c`
 nor `c - 1` can be written as a sum of positive non-divisors of `k`? The reverse direction is
 proved in `Recurrence.lean` as `signedRootCount_eq_zero_of_unrepresentable`. -/
-@[open_question, search_keys "2611.38356" "parity of kth roots of permutations" "signed root enumerator"]
 def SignedRootUnrepresentabilityCharacterization : Prop :=
   ∀ k c : ℕ, 0 < k → 2 ≤ c →
     (signedRootCount k c = 0 ↔

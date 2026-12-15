@@ -1,0 +1,177 @@
+schema_version = 1
+family = "exponential-passage-time"
+description = "Rigorous two-sided bounds (4/11)*log(63/25) < mu <= 452086/1000000 on the axial time constant of planar Exp(1) first-passage percolation."
+
+[[claims]]
+id = "fpp-upper-bound-452086"
+summary = "Moving-window integer recurrence (W=13, A=3, B=3, C=2, 10 sweeps) certifying mu <= 452086/1000000."
+tier = "heavy"
+
+[[claims.build]]
+name = "build-markov-cert"
+argv = ["g++", "-O3", "-std=c++20", "-fopenmp", "markov_cert.cpp", "-o", "{build_dir}/markov_cert"]
+timeout_seconds = 120
+
+[[claims.checks]]
+name = "verify-upper-bound-452086"
+kind = "positive"
+argv = [
+  "{python}",
+  "-E",
+  "-B",
+  "-O",
+  "verify.py",
+  "upper",
+  "--bin",
+  "{build_dir}/markov_cert",
+  "13",
+  "3",
+  "3",
+  "2",
+  "10",
+  "--max-residual",
+  "452086",
+  "--expect-swept",
+  "4629252852",
+  "--expect-epoch",
+  "2249394",
+]
+timeout_seconds = 3600
+expect_stdout_contains = [
+  "best upper_bound=0.452086 residual=452086 iter=10",
+  "PASS: certified upper bound 452086/1000000 <= 452086/1000000",
+]
+
+[[claims.checks]]
+name = "reject-insufficient-small-window"
+kind = "negative"
+argv = [
+  "{python}",
+  "-E",
+  "-B",
+  "-O",
+  "verify.py",
+  "upper",
+  "--bin",
+  "{build_dir}/markov_cert",
+  "7",
+  "2",
+  "2",
+  "1",
+  "10",
+  "--max-residual",
+  "452086",
+]
+timeout_seconds = 120
+expect_exit = 1
+expect_stdout_contains = [
+  "best upper_bound=0.478353 residual=478353",
+  "FAIL: upper bound 478353/1000000 exceeds target 452086/1000000",
+]
+
+[[claims]]
+id = "fpp-lower-bound-log-63-25"
+summary = "Discounted colony integer DP (L=1, R=13, H=7, D=4, theta=11/4, s=63/25) and exact atanh series certifying mu > (4/11)*log(63/25) > 0.336094146."
+tier = "standard"
+
+[[claims.build]]
+name = "build-colony-verifier"
+argv = ["g++", "-O3", "-std=c++17", "-fopenmp", "colony_verifier.cpp", "-o", "{build_dir}/colony_verifier"]
+timeout_seconds = 120
+
+[[claims.checks]]
+name = "verify-colony-reproduction-bound"
+kind = "positive"
+argv = [
+  "{build_dir}/colony_verifier",
+  "--L",
+  "1",
+  "--R",
+  "13",
+  "--H",
+  "7",
+  "--D",
+  "4",
+  "--theta",
+  "11/4",
+  "--s",
+  "63/25",
+  "--scale",
+  "10000000",
+]
+timeout_seconds = 600
+expect_stdout_contains = [
+  "\"V_upper_scaled\":9891396",
+  "\"verified\":true",
+]
+
+[[claims.checks]]
+name = "verify-log-series-0.336094146"
+kind = "positive"
+argv = [
+  "{python}",
+  "-E",
+  "-B",
+  "-O",
+  "verify.py",
+  "log-bound",
+  "--theta",
+  "11/4",
+  "--s",
+  "63/25",
+  "--target",
+  "336094146/1000000000",
+]
+timeout_seconds = 60
+expect_stdout_contains = [
+  "PASS: exact log-series lower bound exceeds",
+]
+
+[[claims.checks]]
+name = "reject-colony-small-box"
+kind = "negative"
+argv = [
+  "{build_dir}/colony_verifier",
+  "--L",
+  "1",
+  "--R",
+  "5",
+  "--H",
+  "5",
+  "--D",
+  "3",
+  "--theta",
+  "11/4",
+  "--s",
+  "63/25",
+  "--scale",
+  "10000000",
+]
+timeout_seconds = 120
+expect_exit = 1
+expect_stdout_contains = [
+  "\"verified\":false",
+]
+
+[[claims.checks]]
+name = "reject-log-series-0.336094147"
+kind = "negative"
+argv = [
+  "{python}",
+  "-E",
+  "-B",
+  "-O",
+  "verify.py",
+  "log-bound",
+  "--theta",
+  "11/4",
+  "--s",
+  "63/25",
+  "--target",
+  "336094147/1000000000",
+]
+timeout_seconds = 60
+expect_exit = 1
+expect_stdout_contains = [
+  "FAIL: exact log-series lower bound does not exceed",
+]

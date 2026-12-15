@@ -1,4 +1,3 @@
-import TruthMines.Frontier
 import TruthMines.SzpiroAndEffectiveShafarevich.PolynomialSzpiroAndEffectiveShafarevich
 
 /-!
@@ -46,7 +45,6 @@ independent of class number `h_K`, regulator `R_K`, and `|S|`) such that for eve
 `ellipticBadPlaces W ⊆ S`, there exists an explicit isomorphic `𝓞 K`-integral short Weierstrass
 model `W' = chg • W` (`W'.IsShortNF`, `W'.IsIntegral (𝓞 K)`) satisfying
 `max (max (h_K(W.j)) (ellipticLogMinDiscr W)) (max (h_K(W'.a₄)) (h_K(W'.a₆))) ≤ C * |discr K|^{6 + ε} * (∏ v ∈ S, N(v))^{5 + ε}`. -/
-@[open_question, search_keys "effective Shafarevich theorem" "elliptic curves" "polynomial Szpiro bound" "von Kanel" "class number free"]
 def GeneralEllipticPolynomialSzpiroAndEffectiveShafarevich : Prop :=
   ∀ (d_max : ℕ) (ε : ℝ), 0 < ε →
     ∃ C : ℝ, 0 < C ∧
@@ -78,7 +76,6 @@ for every algebraic number field `K : Type` (`[Field K] [NumberField K]`, `[K : 
 every elliptic curve `W : WeierstrassCurve K` (`[W.IsElliptic]`),
 `max (absoluteLogHeight W.j) (ellipticLogMinDiscr W) ≤ (6 + ε) * (ellipticLogRadConductor W + Real.log |(NumberField.discr K : ℝ)| / (Module.finrank ℚ K : ℝ)) + C`
 (Szpiro 1987; Hindry–Silverman 1988). -/
-@[open_question, search_keys "Szpiro conjecture" "uniform Szpiro conjecture" "Hindry Silverman" "Frey height conjecture" "number field"]
 def UniformNumberFieldLinearSzpiroConjecture : Prop :=
   ∀ (d_max : ℕ) (ε : ℝ), 0 < ε →
     ∃ C : ℝ, 0 < C ∧

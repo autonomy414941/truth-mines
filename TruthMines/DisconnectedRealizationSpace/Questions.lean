@@ -1,4 +1,3 @@
-import TruthMines.Frontier
 import TruthMines.DisconnectedRealizationSpace.Automorphisms
 
 /-!
@@ -150,7 +149,6 @@ and lie in distinct connected components (with no joining continuous path) of Ts
 realization space `R(chi12)`, the positive quotient `R⁺(chi12)`, the unquotiented realization sets,
 and the relabeling quotient. Settled by `disconnected_realization_space_12_points` (does not
 settle connectedness on 9, 10, or 11 elements). -/
-@[open_question, search_keys "oriented matroid" "realization space" "disconnected" "Ringel isotopy" "Tsukamoto" "chirotope" "12 points"]
 def TwelvePointDisconnectedRealizationSpace : Prop :=
   DisconnectedRealizationSpace12Statement
 

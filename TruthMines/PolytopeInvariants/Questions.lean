@@ -1,4 +1,3 @@
-import TruthMines.Frontier
 import TruthMines.PolytopeInvariants.FreeSumRank
 
 /-!
@@ -28,7 +27,6 @@ vertex sets) that is additive under free sums, equals `1` on Cartesian products 
 `¬ (dim P = 1 ∧ dim Q = 1)` (and `2` on `I₁ × I₁`), equals `1` on all free joins `P * Q`, attains
 every positive integer value `d ≥ 1`, and evaluates to `1` on the 5-vertex centered pentagon
 `pentagonPoly` (whose vertex count is `5`, mathematically separating `f` from `|V| - 2 = 3`). -/
-@[open_question, search_keys "2611.36446" "Question 3.13" "free sum" "free join" "facet complexity"]
 def HeQuestion3_13 : Prop :=
   ∃ f : ∀ {d : ℕ}, CenteredPolytope d → ℕ,
     (∀ {d d' : ℕ} (P : CenteredPolytope d) (e : (Fin d → ℝ) ≃ₗ[ℝ] (Fin d' → ℝ)),

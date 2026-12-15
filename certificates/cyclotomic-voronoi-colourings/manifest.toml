@@ -1,0 +1,115 @@
+schema_version = 1
+family = "cyclotomic-voronoi-colourings"
+description = "Exact sublattice-coloring index obstructions and attainment certificates for 4D cyclotomic Voronoi families of orders 5, 8, and 12."
+
+[[claims]]
+id = "cyclotomic-sublattice-attainment-and-controls"
+summary = "Certifies attaining sublattice colorings of indices 54 (order 5), 49 (order 8), and 49 (order 12) via exact rational outer-polytope vertex enumeration and period separators, plus all HNF coverage unit controls."
+tier = "standard"
+
+[[claims.inputs]]
+path = "attainment.json"
+sha256 = "ab108c9b3a2006b08813e5055fa9f63b412f45eeea0cc94b69a4032f4b776998"
+
+[[claims.build]]
+name = "compile-cover"
+argv = ["g++", "-std=c++17", "-O3", "-Wall", "-Wextra", "{family_dir}/cover.cpp", "-o", "{build_dir}/cover"]
+timeout_seconds = 60
+
+[[claims.checks]]
+name = "self-test-controls"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--cover-exe", "{build_dir}/cover", "--self-test"]
+timeout_seconds = 60
+expect_stdout_contains = ["Positive and negative controls passed, including all 15 index-two kernels."]
+
+[[claims.checks]]
+name = "verify-attainment-upper-bounds"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--attainment-only"]
+timeout_seconds = 60
+expect_stdout_contains = [
+  "order 5: attainment index 54;",
+  "order 8: attainment index 49;",
+  "order 12: attainment index 49;",
+]
+
+[[claims.checks]]
+name = "reject-tampered-attainment-separator"
+kind = "negative"
+argv = [
+  "{python}", "-E", "-B", "-O", "-c",
+  "import json, pathlib, sys; fam=pathlib.Path(sys.argv[1]); sys.path.insert(0, str(fam)); import verify; data=json.loads((fam/'attainment.json').read_text(encoding='utf-8')); data['8']['separators'][0][4:]=[0,0,0,0]; verify.upper(8, data['8'])",
+  "{family_dir}",
+]
+timeout_seconds = 60
+expect_stderr_contains = ["insufficient separating gap"]
+
+[[claims]]
+id = "cyclotomic-sublattice-lower-bound-exhaustion"
+summary = "Certifies sharp minimum sublattice-coloring lower bounds 54 (order 5), 49 (order 8), and 49 (order 12) across all parameter intervals and 912 radius/parameter rectangles via full HNF coverage (~208s)."
+tier = "heavy"
+
+[[claims.inputs]]
+path = "order-5.json"
+sha256 = "8dd59375410718f7beedc051d0be1f3bad36baa7780471f7e7548d79cb26818b"
+
+[[claims.inputs]]
+path = "order-8.json"
+sha256 = "409d9bd06c32e8fbbc373828b63ebf975394dae2f660936a3e854833d0dbf52c"
+
+[[claims.inputs]]
+path = "order-12.json"
+sha256 = "c1d726a25e72715b8be12f28e5763f58dc1c562f6850ff5b3eb6440cb7d6a292"
+
+[[claims.inputs]]
+path = "attainment.json"
+sha256 = "ab108c9b3a2006b08813e5055fa9f63b412f45eeea0cc94b69a4032f4b776998"
+
+[[claims.build]]
+name = "compile-cover"
+argv = ["g++", "-std=c++17", "-O3", "-Wall", "-Wextra", "{family_dir}/cover.cpp", "-o", "{build_dir}/cover"]
+timeout_seconds = 60
+
+[[claims.checks]]
+name = "verify-order-5"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--cover-exe", "{build_dir}/cover", "5"]
+timeout_seconds = 300
+expect_stdout_contains = ["order 5: minimum index 54;"]
+
+[[claims.checks]]
+name = "verify-order-8"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--cover-exe", "{build_dir}/cover", "8"]
+timeout_seconds = 300
+expect_stdout_contains = ["order 8: minimum index 49;"]
+
+[[claims.checks]]
+name = "verify-order-12"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--cover-exe", "{build_dir}/cover", "12"]
+timeout_seconds = 300
+expect_stdout_contains = ["order 12: minimum index 49;"]
+
+[[claims.checks]]
+name = "reject-tampered-order-5-parameter-gap"
+kind = "negative"
+argv = [
+  "{python}", "-E", "-B", "-O", "-c",
+  "import json, pathlib, shutil, subprocess, sys; fam=pathlib.Path(sys.argv[1]); tmp=pathlib.Path(sys.argv[2])/'bad-gap'; tmp.mkdir(parents=True, exist_ok=True); shutil.copy(fam/'attainment.json', tmp/'attainment.json'); data=json.loads((fam/'order-5.json').read_text()); data[0][0]='-1/5'; (tmp/'order-5.json').write_text(json.dumps(data)); r=subprocess.run([sys.executable, '-E', '-B', '-O', str(fam/'verify.py'), '--cover-exe', sys.argv[3], '--data-dir', str(tmp), '5']); sys.exit(r.returncode)",
+  "{family_dir}", "{tmp_dir}", "{build_dir}/cover",
+]
+timeout_seconds = 60
+expect_stderr_contains = ["gap in parameter domain"]
+
+[[claims.checks]]
+name = "reject-tampered-attainment-separator"
+kind = "negative"
+argv = [
+  "{python}", "-E", "-B", "-O", "-c",
+  "import json, pathlib, sys; fam=pathlib.Path(sys.argv[1]); sys.path.insert(0, str(fam)); import verify; data=json.loads((fam/'attainment.json').read_text(encoding='utf-8')); data['8']['separators'][0][4:]=[0,0,0,0]; verify.upper(8, data['8'])",
+  "{family_dir}",
+]
+timeout_seconds = 60
+expect_stderr_contains = ["insufficient separating gap"]

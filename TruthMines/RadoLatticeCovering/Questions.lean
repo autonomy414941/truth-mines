@@ -1,4 +1,3 @@
-import TruthMines.Frontier
 import TruthMines.RadoBallCovering.Questions
 import TruthMines.RadoLatticeCovering.GeneralBound
 import TruthMines.RadoLatticeCovering.D4AndE8
@@ -25,8 +24,7 @@ set_option autoImplicit false
 
 namespace TruthMines.RadoLatticeCovering
 
-open TruthMines.RadoDiskCovering (intVec)
-open TruthMines.RadoBallCovering (UnitBallCoveringRatio radoUnitBallConstant)
+open TruthMines.RadoCovering (intVec UnitBallCoveringRatio radoUnitBallConstant)
 
 /-! ## Settling the existing 4D `#frontier` question -/
 
@@ -44,7 +42,6 @@ theorem radoUnitBalls4DBeatsD4_proved :
 In every dimension `d ≥ 2`, Radó's covering constant `f(B^d)` strictly exceeds the classical
 Blichfeldt lattice bound `vol(B^d) / (|det L| * (4 / l₁)^d)` of every full-rank lattice `L` in
 `ℝ^d` with minimal nonzero vector length `≥ l₁ > 0`. -/
-@[open_question, search_keys "Rado covering problem unit balls" "Blichfeldt" "all dimensions" "lattice"]
 def RadoUnitBallsUniversalBeatsBlichfeldt : Prop :=
   ∀ (d : ℕ), 2 ≤ d →
     ∀ (L : EuclideanSpace ℝ (Fin d) ≃L[ℝ] EuclideanSpace ℝ (Fin d)) (l₁ : ℝ),
@@ -61,7 +58,6 @@ theorem radoUnitBallsUniversalBeatsBlichfeldt_proved :
 /-- **Explicit `413 / 10000` Lower Bound for Congruent Unit Balls in `ℝ⁴` (`0.0413`)**:
 Every finite collection of closed unit balls in `ℝ⁴` contains a pairwise-disjoint subcollection
 covering at least `413 / 10000` of the total union volume. -/
-@[open_question, search_keys "Rado covering problem unit balls R^4" "413/10000" "D_4"]
 def RadoUnitBalls4D413Div10000 : Prop :=
   UnitBallCoveringRatio 4 (413 / 10000)
 
@@ -73,7 +69,6 @@ Does there exist `c > π⁴ / 98304` (the classical Blichfeldt bound for the `E�
 of minimal spacing `4`, covolume `4⁸ / 16 = 4096`) such that every finite collection of closed unit
 balls in `ℝ⁸` contains a pairwise-disjoint subcollection covering at least a fraction `c` of the
 union volume? -/
-@[open_question, search_keys "Rado covering problem unit balls R^8" "E_8 lattice" "pi^4/98304"]
 def RadoUnitBalls8DBeatsE8 : Prop :=
   ∃ c : ℝ, Real.pi ^ 4 / 98304 < c ∧ UnitBallCoveringRatio 8 c
 
@@ -83,7 +78,6 @@ theorem radoUnitBalls8DBeatsE8_proved : RadoUnitBalls8DBeatsE8 :=
 /-- **Explicit `126 / 100000` Lower Bound for Congruent Unit Balls in `ℝ⁸` (`0.00126`)**:
 Every finite collection of closed unit balls in `ℝ⁸` contains a pairwise-disjoint subcollection
 covering at least `126 / 100000` of the total union volume (`+27.16%` above Blichfeldt–`E₈`). -/
-@[open_question, search_keys "Rado covering problem unit balls R^8" "126/100000" "f(B^8)"]
 def RadoUnitBalls8D126Div100000 : Prop :=
   UnitBallCoveringRatio 8 (126 / 100000)
 
@@ -98,7 +92,6 @@ classical Blichfeldt bound `vol(B²⁴) / 2²⁴ = π¹² / (12! * 2²⁴) ≈ 1
 shrunken-lattice engine `unitBallCoveringRatio_of_shrunkenLattice` at `s ≈ 3.804` yields a
 predicted factor `≈ 3.11×`. Can one formalize `Λ₂₄` and prove an explicit covering ratio at least
 three times the Blichfeldt–Leech bound? -/
-@[open_question, search_keys "Rado covering problem unit balls R^24" "Leech lattice" "196560"]
 def RadoUnitBalls24DTripleLeech : Prop :=
   UnitBallCoveringRatio 24 (3 * (Real.pi ^ 12 / ((Nat.factorial 12 : ℝ) * (2 : ℝ) ^ 24)))
 
@@ -107,7 +100,6 @@ In `ℝ⁴`, our shrunken-`D₄` bound and the compactness upper bound place `f(
 `[413 / 10000, 1 / 16] = [0.0413, 0.0625]`, while the Rankin / Davenport–Hajós elementary upper
 bound `(4 + 1)(1 + √2)⁻⁴ ≈ 0.147` (Dall'Ara–Dumitrescu, `arXiv:2604.17509v3`, Theorem 6.2) is
 weaker than `1 / 16`. Does `f(B⁴) < 1 / 16` hold? -/
-@[open_question, search_keys "Rado covering problem unit balls R^4" "f(B^4) < 1/16"]
 def RadoUnitBalls4DStrictlyBelowSixteenth : Prop :=
   radoUnitBallConstant 4 < 1 / 16
 

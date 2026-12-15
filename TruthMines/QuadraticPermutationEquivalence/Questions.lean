@@ -1,5 +1,4 @@
 import Mathlib.FieldTheory.Finite.Basic
-import TruthMines.Frontier
 import TruthMines.QuadraticPermutationEquivalence.Main
 
 /-!
@@ -40,7 +39,6 @@ open _root_.QuadraticPermutationEquivalence
 (`arXiv:2508.01143`): over every finite field `K` of odd order and every `n ≥ 3`, a quadratic
 polynomial system induces a bijection on `K^n` if and only if it is paper-equivalent (via linear
 equivalences, coordinate permutations, and triangular coordinate shifts) to `idSystem K n`. -/
-@[open_question, search_keys "2508.01143" "Pang" "Li" "Yuan" "Zeng" "quadratic permutation" "coordinate shift"]
 def PangLiYuanZengQuadraticPermutationConjecture : Prop :=
   ∀ (K : Type) [Field K] [Fintype K],
     Odd (Fintype.card K) →
@@ -82,7 +80,6 @@ theorem pangLiYuanZengQuadraticPermutationConjecture_universal_refutation :
    iff `mat` has no nonzero eigenvalue in `K`;
 3. `fiberShear mat` is paper-equivalent to `idSystem K 3` iff `mat * mat = 0`;
 4. `fiberShear mat` is tame-equivalent to `idSystem K 3` iff `mat * mat = 0`. -/
-@[open_question, search_keys "2508.01143" "Pang" "Li" "Yuan" "Zeng" "quadratic permutation" "coordinate shift"]
 def FiberwiseLinearQuadraticShearClassification : Prop :=
   ∀ (K : Type) [Field K] (mat : Matrix (Fin 2) (Fin 2) K),
     IsQuadraticSystem (fiberShear mat) ∧

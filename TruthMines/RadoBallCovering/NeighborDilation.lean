@@ -21,7 +21,7 @@ noncomputable section
 namespace TruthMines.RadoBallCovering
 
 open MeasureTheory Set Filter
-open TruthMines.RadoDiskCovering (unionClosedBalls)
+open TruthMines.RadoCovering (unionClosedBalls)
 
 local notation "E" n:arg => EuclideanSpace ℝ (Fin n)
 

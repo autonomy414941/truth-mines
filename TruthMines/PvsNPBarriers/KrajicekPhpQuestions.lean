@@ -1,4 +1,3 @@
-import TruthMines.Frontier
 import TruthMines.PvsNPBarriers.KrajicekPhpSearchTrees
 
 /-!
@@ -47,7 +46,6 @@ bound `card (Res(n, 2) × Fq^{e'}) ≤ 2 * |Fq|^{e'} * card {(ρ, P) // χ(P, ρ
 sandwich `(1 / 2) * |Fq|^{-e'} ≤ Pr_{ρ, P}[χ(P, ρ) = 1] ≤ |Fq|^{5 - e'}`, and for constant leaf
 label `p₀` every restriction `ρ` avoiding `p₀ ∈ D^ρ × R^ρ` admits a surviving path `P` with
 `χ(P, ρ) = 1`. -/
-@[open_question, search_keys "AC0[p]-Frege" "Krajicek" "pigeonhole principle" "PHP" "zero-evaluation path" "Equation (3) lower bound" "arXiv:2609.35927"]
 def KrajicekPhpDegree2BoundedSupportEquation3LowerBound : Prop :=
   (∀ (Fq : Type) [Field Fq] [Fintype Fq] (n e : ℕ), 4 ≤ n →
     ∀ (T : Lemma4.PhpSearchTree Fq n e) (U : Finset (Lemma4.PhpVar n)),

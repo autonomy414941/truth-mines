@@ -1,3 +1,5 @@
+import TruthMines.Core.PureKernelStreamEngine
+
 /-!
 # Mathlib-Free Integer Kernel Checker for Eighth-Coefficient Bidisk Harmonic SOS Certificates
 
@@ -85,17 +87,13 @@ structure PackedVec where
   rev : Nat
   sumU : Nat
 
-/-- Forces a `Nat` to a concrete kernel GMP literal once via `Nat.casesOn`. -/
-def withStrictNat {α : Type} (n : Nat) (k : Nat → α) : α :=
-  match n with
-  | 0 => k 0
-  | m + 1 => k (Nat.succ m)
+open TruthMines.PureKernelStream (forceNatK)
 
 /-- Forces all three `Nat` fields of a `PackedVec` once before passing to `k`. -/
 def withStrictPackedVec {α : Type} (v : PackedVec) (k : PackedVec → α) : α :=
-  withStrictNat v.fwd fun f =>
-    withStrictNat v.rev fun r =>
-      withStrictNat v.sumU fun s =>
+  forceNatK (k v) v.fwd fun f =>
+    forceNatK (k v) v.rev fun r =>
+      forceNatK (k v) v.sumU fun s =>
         k { fwd := f, rev := r, sumU := s }
 
 /-- Packs a list of biased `Nat` entries `[u_0, ..., u_{R-1}]` into `(fwd, rev, sumU)`. -/
@@ -237,7 +235,7 @@ def checkBidiskNode (c : BidiskNodeCert) : Bool :=
   if !checkBiasedGridShape c then false
   else
     let rawPacked : List (List PackedVec) := c.ugrid.map (fun row => row.map packBiasedVec)
-    withStrictNat (Nat.pow kroneckerBase (c.rank - 1)) fun shiftPow =>
+    forceNatK false (Nat.pow kroneckerBase (c.rank - 1)) fun shiftPow =>
       withStrictPackedGrid rawPacked (checkPackedBidiskMajorant c shiftPow)
 
 /-- Summary tuple `(u, bNum, m2Num)` extracted from a verified `BidiskNodeCert`. -/

@@ -1,0 +1,31 @@
+schema_version = 1
+family = "deletion-channel-hidden-run-boundaries"
+description = "Directed integer-arithmetic lower bound on the binary deletion channel capacity via hidden run-boundary entropy."
+
+[[claims]]
+id = "hidden-boundary-capacity-lower-bound"
+summary = "Binary deletion channel normalized capacity exceeds 0.126898827318 and mean enclosure radius is below 0.006492125777."
+tier = "standard"
+
+[[claims.inputs]]
+path = "verify_boundary_entropy.py"
+sha256 = "e5133331738f3823b56aea9928982c129bc98f8650444073b336f4cc5f6c4c93"
+
+[[claims.checks]]
+name = "verify-boundary-entropy"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "verify_boundary_entropy.py"]
+timeout_seconds = 120
+expect_stdout_contains = [
+  "normalized rate >=",
+  "mean radius <=",
+  "PASS: directed certificate and negative controls",
+]
+
+[[claims.checks]]
+name = "reject-inflated-rate"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "verify_boundary_entropy.py", "--min-rate", "127/1000"]
+timeout_seconds = 120
+expect_exit = 1
+expect_stderr_contains = ["normalized capacity threshold"]

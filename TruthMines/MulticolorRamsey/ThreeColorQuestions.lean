@@ -1,4 +1,3 @@
-import TruthMines.Frontier
 import TruthMines.MulticolorRamsey.ThreeColorSixCliques
 
 /-!
@@ -11,28 +10,24 @@ set_option autoImplicit false
 
 namespace TruthMines.MulticolorRamsey
 
-@[open_question, search_keys "multicolor Ramsey" "R(4,5,5)" "1197" "Mouhib" "Dauth"]
 def Ramsey4_5_5MixedBound : Prop :=
   FrontierRamseyHypotheses → RamseyUpperBound ![4, 5, 5] 1197
 
 theorem ramsey4_5_5MixedBound_proved : Ramsey4_5_5MixedBound :=
   fun h => ramsey_4_5_5_mixed h.threeColorInputs
 
-@[open_question, search_keys "multicolor Ramsey" "R(3,6,6)" "1314" "Mouhib" "Dauth"]
 def Ramsey3_6_6MixedBound : Prop :=
   FrontierRamseyHypotheses → RamseyUpperBound ![3, 6, 6] 1314
 
 theorem ramsey3_6_6MixedBound_proved : Ramsey3_6_6MixedBound :=
   fun h => ramsey_3_6_6_mixed h.threeColorInputs
 
-@[open_question, search_keys "multicolor Ramsey" "R(5,5,5)" "3590" "Ramsey Atlas"]
 def DiagonalFiveCliqueMixedBound : Prop :=
   FrontierRamseyHypotheses → RamseyUpperBound ![5, 5, 5] 3590
 
 theorem diagonalFiveCliqueMixedBound_proved : DiagonalFiveCliqueMixedBound :=
   fun h => ramsey_5_5_5_mixed h.threeColorInputs
 
-@[open_question, search_keys "multicolor Ramsey" "R(6,6,6)" "70885" "Ramsey Atlas"]
 def DiagonalSixCliqueMixedBound : Prop :=
   FrontierRamseyHypotheses → RamseyUpperBound ![6, 6, 6] 70885
 

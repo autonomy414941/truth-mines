@@ -1,0 +1,35 @@
+schema_version = 1
+family = "eleven-point-realization-spaces"
+description = "Exact algebraic cylindrical-decomposition certificates showing connectedness of every realized chirotope across 74 two-parameter 11-point projective construction families."
+
+[[claims]]
+id = "two-parameter-sample-connected"
+summary = "Verifies by exact rational arithmetic, Sturm sequences, and resultant root isolation that every realized chirotope across 74 two-parameter 11-point families has a connected realization space."
+tier = "standard"
+
+[[claims.inputs]]
+path = "results/two-parameter-certificates.jsonl"
+sha256 = "15cbde0dbe9498e931feb6053cce88d45bc3e284b03a7e605bae522c7276e9a5"
+
+[[claims.checks]]
+name = "verify-74-families"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "verify.py", "results/two-parameter-certificates.jsonl"]
+timeout_seconds = 120
+expect_stdout_contains = ["74 classes checked, 0 failures"]
+
+[[claims.checks]]
+name = "reject-missing-joining-segments"
+kind = "negative"
+argv = [
+  "{python}",
+  "-E",
+  "-B",
+  "-O",
+  "-c",
+  "import json, pathlib, subprocess, sys; dst = pathlib.Path(sys.argv[1]); rec = next(r for r in map(json.loads, pathlib.Path('results/two-parameter-certificates.jsonl').read_text().splitlines()) if r.get('segments')); rec['segments'] = []; dst.write_text(json.dumps(rec) + '\\n'); raise SystemExit(subprocess.run([sys.executable, '-E', '-B', '-O', 'verify.py', str(dst)]).returncode)",
+  "{tmp_dir}/bad-cert.jsonl",
+]
+timeout_seconds = 120
+expect_exit = 1
+expect_stdout_contains = ["NOT JOINED", "chirotopes have sectors that the segments do not join"]

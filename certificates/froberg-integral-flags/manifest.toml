@@ -1,0 +1,145 @@
+schema_version = 1
+family = "froberg-integral-flags"
+description = "Integral Fröberg flags over every field and one principal open over the integers for each family."
+
+[[claims]]
+id = "integral-5-variable-sextics"
+summary = "A single sequence of integral degree-6 forms in 5 variables attains the Fröberg series at every prefix over every field."
+tier = "standard"
+lean_reduction = ["TruthMines.FrobergIntegralFlags.Main"]
+
+[[claims.inputs]]
+path = "sextics.json"
+sha256 = "a1fd19d2b99285e3aec16e84904f99ea8a98973b880298bc77b596dcc285f7bd"
+
+[[claims.checks]]
+name = "verify-sextics"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "verify.py", "sextics.json", "5", "6"]
+timeout_seconds = 600
+expect_stdout_contains = ["n=5 d=6 verified 28 tests, 11 pure, 3 square, 14 rectangular"]
+
+[[claims.checks]]
+name = "reject-sextics-odd-factor"
+kind = "negative"
+argv = [
+  "{python}", "-E", "-B", "-O", "-c",
+  """import json, sys
+from pathlib import Path
+from verify import verify
+record = json.loads(Path("sextics.json").read_text())
+record["forms"][-1][0][1] *= 3
+bad = Path("{tmp_dir}/bad-sextics.json")
+bad.write_text(json.dumps(record))
+try:
+    verify(bad, 5, 6)
+except ValueError as exc:
+    print(exc)
+    sys.exit(1)
+""",
+]
+timeout_seconds = 60
+expect_exit = 1
+expect_stdout_contains = ["square block is not unimodular"]
+
+[[claims.checks]]
+name = "reject-insufficient-replacement-minors"
+kind = "negative"
+argv = [
+  "{python}", "-E", "-B", "-O", "-c",
+  """import json, sys
+from pathlib import Path
+from verify import read_forms, check_block
+data = json.loads(Path("sextics.json").read_text())
+forms = read_forms(5, 6, data["forms"])
+bad = [20, 9, 15, list(range(15)), [], [0, 3, 6, 7, 8, 9, 10, 13]]
+try:
+    check_block(5, 6, forms, bad)
+except ValueError as exc:
+    print(exc)
+    sys.exit(1)
+""",
+]
+timeout_seconds = 60
+expect_exit = 1
+expect_stdout_contains = ["insufficient determinant bound"]
+
+[[claims]]
+id = "integral-5-variable-septics"
+summary = "A single sequence of integral degree-7 forms in 5 variables attains the Fröberg series at every prefix over every field."
+tier = "standard"
+lean_reduction = ["TruthMines.FrobergIntegralFlags.Main"]
+
+[[claims.inputs]]
+path = "septics.json"
+sha256 = "961c145ca4537e66925b221736ee8ff4176be5ecdd480300788ede58073f86b4"
+
+[[claims.checks]]
+name = "verify-septics"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "verify.py", "septics.json", "5", "7"]
+timeout_seconds = 600
+expect_stdout_contains = ["n=5 d=7 verified 35 tests, 13 pure, 2 square, 20 rectangular"]
+
+[[claims.checks]]
+name = "reject-septics-odd-factor"
+kind = "negative"
+argv = [
+  "{python}", "-E", "-B", "-O", "-c",
+  """import json, sys
+from pathlib import Path
+from verify import verify
+record = json.loads(Path("septics.json").read_text())
+record["forms"][-1][0][1] *= 3
+bad = Path("{tmp_dir}/bad-septics.json")
+bad.write_text(json.dumps(record))
+try:
+    verify(bad, 5, 7)
+except ValueError as exc:
+    print(exc)
+    sys.exit(1)
+""",
+]
+timeout_seconds = 60
+expect_exit = 1
+expect_stdout_contains = ["square block is not unimodular"]
+
+[[claims]]
+id = "integral-6-variable-quintics"
+summary = "A single sequence of integral degree-5 forms in 6 variables attains the Fröberg series at every prefix over every field."
+tier = "standard"
+lean_reduction = ["TruthMines.FrobergIntegralFlags.Main"]
+
+[[claims.inputs]]
+path = "quintics.json"
+sha256 = "ca88fb3dc8602fbe1e3e827181267fb8bc77c82cd12b7da831c13cb880a20a44"
+
+[[claims.checks]]
+name = "verify-quintics"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "verify.py", "quintics.json", "6", "5"]
+timeout_seconds = 600
+expect_stdout_contains = ["n=6 d=5 verified 29 tests, 11 pure, 2 square, 16 rectangular"]
+
+[[claims.checks]]
+name = "reject-quintics-odd-factor"
+kind = "negative"
+argv = [
+  "{python}", "-E", "-B", "-O", "-c",
+  """import json, sys
+from pathlib import Path
+from verify import verify
+record = json.loads(Path("quintics.json").read_text())
+record["forms"][-1][0][1] *= 3
+bad = Path("{tmp_dir}/bad-quintics.json")
+bad.write_text(json.dumps(record))
+try:
+    verify(bad, 6, 5)
+except ValueError as exc:
+    print(exc)
+    sys.exit(1)
+""",
+]
+timeout_seconds = 60
+expect_exit = 1
+expect_stdout_contains = ["square block is not unimodular"]

@@ -1,0 +1,266 @@
+schema_version = 1
+family = "mcmullen-complete-cells"
+description = "Exact complete-cell certificates for McMullen's problem: rank-7/15 non-realizable uniform oriented matroids with no complete cell (nu(7,1) <= 14), rank-6/12 four-complete-cell chirotopes, and realizable hyperplane arrangements."
+
+[[claims]]
+id = "realizable-hyperplane-arrangements"
+summary = "Verify exact integer determinant general position, Zaslavsky cell counts, and complete-cell counts for rank-5/10 (0 complete cells), rank-6/13 (0 complete cells), and rank-7/15 (3 complete cells) integer hyperplane arrangements."
+tier = "standard"
+
+[[claims.inputs]]
+path = "certificates/rank5-10-hyperplanes.matrix"
+sha256 = "82bc3f879b10b413a153c38d6b132bb1cc144421dfd9354d730edc74b3065384"
+
+[[claims.inputs]]
+path = "certificates/rank6-13-hyperplanes.matrix"
+sha256 = "0d4cd8eba88622e806800212609f8875a4b78c3991bbd58523086e1dd607bee4"
+
+[[claims.inputs]]
+path = "certificates/rank7-15-hyperplanes-three-complete-cells.matrix"
+sha256 = "bc241d360f0317a622d101348e166e5bb0bb0bf0b25da6068317db1df7ff224f"
+
+[[claims.checks]]
+name = "rank5-10-no-complete-cell"
+kind = "positive"
+argv = [
+  "{python}",
+  "-E",
+  "-B",
+  "-O",
+  "{family_dir}/matrix_cells.py",
+  "{family_dir}/certificates/rank5-10-hyperplanes.matrix",
+  "0",
+]
+timeout_seconds = 30
+expect_stdout_contains = ["complete cells: 0"]
+
+[[claims.checks]]
+name = "rank6-13-no-complete-cell"
+kind = "positive"
+argv = [
+  "{python}",
+  "-E",
+  "-B",
+  "-O",
+  "{family_dir}/matrix_cells.py",
+  "{family_dir}/certificates/rank6-13-hyperplanes.matrix",
+  "0",
+]
+timeout_seconds = 30
+expect_stdout_contains = ["complete cells: 0"]
+
+[[claims.checks]]
+name = "rank7-15-three-complete-cells"
+kind = "positive"
+argv = [
+  "{python}",
+  "-E",
+  "-B",
+  "-O",
+  "{family_dir}/matrix_cells.py",
+  "{family_dir}/certificates/rank7-15-hyperplanes-three-complete-cells.matrix",
+  "0",
+  "--expect-complete-cells",
+  "3",
+]
+timeout_seconds = 60
+expect_stdout_contains = ["complete cells: 3"]
+
+[[claims.checks]]
+name = "reject-rank7-15-claiming-zero-complete-cells"
+kind = "negative"
+argv = [
+  "{python}",
+  "-E",
+  "-B",
+  "-O",
+  "{family_dir}/matrix_cells.py",
+  "{family_dir}/certificates/rank7-15-hyperplanes-three-complete-cells.matrix",
+  "0",
+]
+timeout_seconds = 60
+expect_exit = 1
+expect_stdout_contains = ["complete cells: 3"]
+
+[[claims.checks]]
+name = "reject-singular-matrix-not-general-position"
+kind = "negative"
+argv = [
+  "{python}",
+  "-E",
+  "-B",
+  "-O",
+  "-c",
+  "import pathlib, subprocess, sys; src = pathlib.Path(sys.argv[1]); dst = pathlib.Path(sys.argv[2]); lines = [l for l in src.read_text(encoding='utf-8').splitlines() if l.strip()]; lines[2] = lines[1]; dst.write_text('\\n'.join(lines) + '\\n', encoding='utf-8'); proc = subprocess.run([sys.executable, '-E', '-B', '-O', sys.argv[3], str(dst), '0']); raise SystemExit(proc.returncode)",
+  "{family_dir}/certificates/rank5-10-hyperplanes.matrix",
+  "{tmp_dir}/singular.matrix",
+  "{family_dir}/matrix_cells.py",
+]
+timeout_seconds = 30
+expect_exit = 2
+expect_stdout_contains = ["a minor is zero: not in general position"]
+
+[[claims]]
+id = "oriented-matroid-chirotopes"
+summary = "Verify Grassmann-Pluecker validity, circuit/cocircuit tope agreement, complete-cell counts, and exact biquadratic final-polynomial non-realizability certificates for all four rank-7/15 chirotopes and all eight rank-6/12 chirotopes."
+tier = "standard"
+
+[[claims.inputs]]
+path = "certificates/rank7-15-elements-walk-seed-12.chirotope"
+sha256 = "fc913733518246de7ba3afc65c16b52b6bf5917d1b894b802284f5484a742a9c"
+
+[[claims.inputs]]
+path = "certificates/rank7-15-elements-walk-seed-12.final-polynomial"
+sha256 = "d791fb2aafc9cb94bd66c4c50699c3ab9b984d922f5de2ddff3973abf3f227b8"
+
+[[claims.inputs]]
+path = "certificates/rank7-15-elements-walk-seed-14.chirotope"
+sha256 = "5327983133b6faf37ab100643ae7ea344cef2ce46e4d20af023e63cb10fd18a5"
+
+[[claims.inputs]]
+path = "certificates/rank7-15-elements-walk-seed-14.final-polynomial"
+sha256 = "b19286f9ca6402d685a830ea9eeffb4ed3b9a152bdfceaf39e1370ed5c740355"
+
+[[claims.inputs]]
+path = "certificates/rank7-15-elements-walk-seed-31.chirotope"
+sha256 = "4cf16f7647792a4f4c33692569494936c010102bb95f0854bffc514cd3042ead"
+
+[[claims.inputs]]
+path = "certificates/rank7-15-elements-walk-seed-31.final-polynomial"
+sha256 = "1f3b64966ca5702e98a3ca6f7789ae53f8b06f83ab18e0692dd780359ee16112"
+
+[[claims.inputs]]
+path = "certificates/rank7-15-elements-walk-seed-32.chirotope"
+sha256 = "224b7305a15ee3993dcae83438af0419caad5f8603f94cbfc970bd4dff58532c"
+
+[[claims.inputs]]
+path = "certificates/rank7-15-elements-walk-seed-32.final-polynomial"
+sha256 = "7c4d4255953c18c84fb5f4b3cefb2d2d8818ef95cb8999465fc21d71e6ae014f"
+
+[[claims.inputs]]
+path = "certificates/rank6-12-elements-four-complete-cells-walk-seed-11.chirotope"
+sha256 = "63beaa41bb2308215eb335a4e97760865695159e8fe352024bc19e8bfff556ef"
+
+[[claims.inputs]]
+path = "certificates/rank6-12-elements-four-complete-cells-walk-seed-12.chirotope"
+sha256 = "e1415d29497ccd7b2447ecd95f2b7ae2326b3289f1a7bdb1b449f5b6f7932337"
+
+[[claims.inputs]]
+path = "certificates/rank6-12-elements-four-complete-cells-walk-seed-13.chirotope"
+sha256 = "371126b38904387ec74c9ded697d5934132f424372071e873f51d9fd7abaac76"
+
+[[claims.inputs]]
+path = "certificates/rank6-12-elements-four-complete-cells-walk-seed-14.chirotope"
+sha256 = "fc6035536f07e2f6b10c13777d14b6b56eb2337f5e59b38e65a511b79dde0f7e"
+
+[[claims.inputs]]
+path = "certificates/rank6-12-elements-four-complete-cells-walk-seed-15.chirotope"
+sha256 = "66b264daec63bed6292e3cbde6f738851817648ad986b0776f477e01dfd480bd"
+
+[[claims.inputs]]
+path = "certificates/rank6-12-elements-four-complete-cells-walk-seed-16.chirotope"
+sha256 = "9ec30a8d739350bce03a961324ea107cf01d4ef872fe0427f3a13edf4c656dbb"
+
+[[claims.inputs]]
+path = "certificates/rank6-12-elements-four-complete-cells-walk-seed-17.chirotope"
+sha256 = "347d7c7cfa60ba2fb4e8c658417254d0668af40eae85a382a8ad92cb84ab3ec6"
+
+[[claims.inputs]]
+path = "certificates/rank6-12-elements-four-complete-cells-walk-seed-18.chirotope"
+sha256 = "37efc0ad578ec48c0c8322ff2db1468566ee88286144acaade786cfc4759e4b9"
+
+[[claims.checks]]
+name = "rank7-15-chirotopes-zero-complete-cells"
+kind = "positive"
+argv = [
+  "{python}",
+  "-E",
+  "-B",
+  "-O",
+  "-c",
+  "import subprocess, sys; script, cert_dir = sys.argv[1], sys.argv[2]; seeds = [12, 14, 31, 32]\nfor seed in seeds:\n  proc = subprocess.run([sys.executable, '-E', '-B', '-O', script, '15', '7', f'{cert_dir}/rank7-15-elements-walk-seed-{seed}.chirotope', '--expect-complete-cells', '0'])\n  if proc.returncode != 0:\n    raise SystemExit(proc.returncode)\nprint('Verified all 4 rank-7/15 chirotopes')",
+  "{family_dir}/om_cells.py",
+  "{family_dir}/certificates",
+]
+timeout_seconds = 120
+expect_stdout_contains = [
+  "Grassmann-Pluecker violations 0, topes 12952 (expected 12952)",
+  "complete cells: 0",
+  "Verified all 4 rank-7/15 chirotopes",
+]
+
+[[claims.checks]]
+name = "rank7-15-final-polynomials"
+kind = "positive"
+argv = [
+  "{python}",
+  "-E",
+  "-B",
+  "-O",
+  "-c",
+  "import subprocess, sys; script, cert_dir = sys.argv[1], sys.argv[2]\nfor seed in (12, 14, 31, 32):\n  proc = subprocess.run([sys.executable, '-E', '-B', '-O', script, '15', '7', f'{cert_dir}/rank7-15-elements-walk-seed-{seed}.chirotope', f'{cert_dir}/rank7-15-elements-walk-seed-{seed}.final-polynomial'])\n  if proc.returncode != 0:\n    raise SystemExit(proc.returncode)\nprint('Verified all 4 biquadratic final polynomials')",
+  "{family_dir}/check_final_polynomial.py",
+  "{family_dir}/certificates",
+]
+timeout_seconds = 30
+expect_stdout_contains = [
+  "the weighted sum is zero: no real matrix has this chirotope",
+  "Verified all 4 biquadratic final polynomials",
+]
+
+[[claims.checks]]
+name = "rank6-12-chirotopes-four-complete-cells"
+kind = "positive"
+argv = [
+  "{python}",
+  "-E",
+  "-B",
+  "-O",
+  "-c",
+  "import subprocess, sys; script, cert_dir = sys.argv[1], sys.argv[2]\nfor seed in range(11, 19):\n  proc = subprocess.run([sys.executable, '-E', '-B', '-O', script, '12', '6', f'{cert_dir}/rank6-12-elements-four-complete-cells-walk-seed-{seed}.chirotope', '--cells', '--expect-complete-cells', '4'])\n  if proc.returncode != 0:\n    raise SystemExit(proc.returncode)\nprint('Verified all 8 rank-6/12 chirotopes')",
+  "{family_dir}/om_cells.py",
+  "{family_dir}/certificates",
+]
+timeout_seconds = 60
+expect_stdout_contains = [
+  "Grassmann-Pluecker violations 0",
+  "complete cells: 4",
+  "Verified all 8 rank-6/12 chirotopes",
+]
+
+[[claims.checks]]
+name = "reject-flipped-sign-chirotope"
+kind = "negative"
+argv = [
+  "{python}",
+  "-E",
+  "-B",
+  "-O",
+  "-c",
+  "import pathlib, subprocess, sys; src = pathlib.Path(sys.argv[1]); dst = pathlib.Path(sys.argv[2]); text = src.read_text(encoding='utf-8').strip(); flipped = ('-' if text[0] == '+' else '+') + text[1:]; dst.write_text(flipped + '\\n', encoding='utf-8'); proc = subprocess.run([sys.executable, '-E', '-B', '-O', sys.argv[3], '12', '6', str(dst)]); raise SystemExit(proc.returncode)",
+  "{family_dir}/certificates/rank6-12-elements-four-complete-cells-walk-seed-11.chirotope",
+  "{tmp_dir}/tampered.chirotope",
+  "{family_dir}/om_cells.py",
+]
+timeout_seconds = 30
+expect_exit = 1
+expect_stdout_contains = ["Grassmann-Pluecker violations"]
+
+[[claims.checks]]
+name = "reject-truncated-final-polynomial"
+kind = "negative"
+argv = [
+  "{python}",
+  "-E",
+  "-B",
+  "-O",
+  "-c",
+  "import pathlib, subprocess, sys; src = pathlib.Path(sys.argv[1]); dst = pathlib.Path(sys.argv[2]); lines = src.read_text(encoding='utf-8').splitlines(); dst.write_text('\\n'.join(lines[:-1]) + '\\n', encoding='utf-8'); proc = subprocess.run([sys.executable, '-E', '-B', '-O', sys.argv[3], '15', '7', sys.argv[4], str(dst)]); raise SystemExit(proc.returncode)",
+  "{family_dir}/certificates/rank7-15-elements-walk-seed-12.final-polynomial",
+  "{tmp_dir}/truncated.final-polynomial",
+  "{family_dir}/check_final_polynomial.py",
+  "{family_dir}/certificates/rank7-15-elements-walk-seed-12.chirotope",
+]
+timeout_seconds = 30
+expect_exit = 1
+expect_stdout_contains = ["the weighted sum is not zero"]

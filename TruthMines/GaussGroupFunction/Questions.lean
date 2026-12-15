@@ -1,4 +1,3 @@
-import TruthMines.Frontier
 import TruthMines.GaussGroupFunction.MainTheorems
 
 /-!
@@ -26,6 +25,12 @@ remaining open frontier questions surrounding the group-theoretical Gauss functi
 * `EvenNonabelianSimpleGaussFunGeThree` (**proved**): every finite group containing an
   even-order non-abelian simple subgroup (in particular every even-order finite non-abelian
   simple group) satisfies `3 ≤ gaussFun G`.
+* `SupersolvableAbelianOddSylowGaussFunLtThreeClassification` (**proved**): complete `↔`
+  Problem 7.2 classification (`gaussFun G < 3 ↔ IsBelowThreeGroup G`) and value-set inclusion
+  into `{1, 2} ∪ {3 - 2 ^ (-k) | k ≥ 1}` below `3` for all finite supersolvable groups with
+  abelian odd Sylow subgroups (and in particular all finite supersolvable groups whose odd part
+  of `|G|` is cube-free), together with converse verification that all four Problem 7.2 families
+  are supersolvable with abelian odd Sylow subgroups.
 
 ## Open next questions
 * `AllFiniteGroupsGaussFunLtThreeClassification`: complete classification of all finite groups
@@ -45,8 +50,6 @@ open _root_.GaussGroupFunction
 /-- Complete classification of finite `p`-groups with `gaussFun P < 3`: a finite `p`-group `P`
 satisfies `gaussFun P < 3` iff `P` is cyclic, `Z_{2^k} × Z_2` (`k ≥ 1`), or `ModularPGroup 2 n`
 (`n ≥ 4`), and no finite `p`-group achieves `gaussFun P = 3`. -/
-@[open_question, search_keys "2611.36760" "group-theoretical Gauss function"
-  "gauss-group-function-lean"]
 def PGroupGaussFunLtThreeClassification : Prop :=
   ∀ (p : ℕ) (_ : p.Prime) (P : Type) [Group P] [Fintype P],
     IsPGroup p P →
@@ -65,8 +68,6 @@ theorem pGroupGaussFunLtThreeClassification_proved : PGroupGaussFunLtThreeClassi
 nilpotent group `G` satisfies `gaussFun G < 3` iff `G` is cyclic, `(Z_{2^k} × Z_2) × Z_m`
 (`k ≥ 1`, `m` odd), or `ModularPGroup 2 n × Z_m` (`n ≥ 4`, `m` odd), and every such value lies
 in `{1} ∪ {3 - 2 ^ (-k) | k ≥ 1}`. -/
-@[open_question, search_keys "2611.36760" "group-theoretical Gauss function"
-  "gauss-group-function-lean"]
 def NilpotentGaussFunLtThreeClassification : Prop :=
   ∀ (G : Type) [Group G] [Fintype G] [Group.IsNilpotent G],
     (gaussFun G < 3 ↔
@@ -86,8 +87,6 @@ theorem nilpotentGaussFunLtThreeClassification_proved : NilpotentGaussFunLtThree
 /-- Complete classification of all-Sylow-cyclic (`Z`-) finite groups below `4`: no `Z`-group
 has Gauss function value in `(2, 3) ∪ (3, 4)`, together with exact structural classifications
 of `gaussFun G < 3` and `gaussFun G = 3`. -/
-@[open_question, search_keys "2611.36760" "group-theoretical Gauss function"
-  "gauss-group-function-lean"]
 def AllSylowCyclicGaussFunBelowFourClassification : Prop :=
   ∀ (G : Type) [Group G] [Fintype G],
     (∀ (p : ℕ) [Fact p.Prime] (P : Sylow p G), IsCyclic P) →
@@ -114,8 +113,6 @@ theorem allSylowCyclicGaussFunBelowFourClassification_proved :
 
 /-- Strict lower bound `3 < gaussFun G` for every finite coprime semidirect product `G = K ⋊ P`
 with noncyclic `p`-group `P` acting nontrivially on `K`. -/
-@[open_question, search_keys "2611.36760" "group-theoretical Gauss function"
-  "gauss-group-function-lean"]
 def CoprimeSemidirectNontrivialActionGtThree : Prop :=
   ∀ (G : Type) [Group G] [Fintype G] (p : ℕ), p.Prime →
     ∀ (K P : Subgroup G) [K.Normal] [Fintype K] [Fintype P],
@@ -134,8 +131,6 @@ theorem coprimeSemidirectNontrivialActionGtThree_proved :
 for `Z_{2^k} × Z_2` (`k ≥ 2`) and `M_{2^n}` (`n ≥ 4`), `3 ≤ gaussFun G` whenever `G` has no
 normal `2`-complement and its Sylow `2`-subgroup is cyclic-maximal noncyclic, and unconditional
 `3 ≤ gaussFun G` for dihedral, generalized quaternion, and semidihedral Sylow `2`-subgroups. -/
-@[open_question, search_keys "2611.36760" "group-theoretical Gauss function"
-  "gauss-group-function-lean"]
 def CyclicMaximalSylowTwoGaussFunGeThree : Prop :=
   ∀ (G : Type) [Group G] [Fintype G] (P : Sylow 2 G),
     (((∃ k : ℕ, 2 ≤ k ∧
@@ -165,8 +160,6 @@ theorem cyclicMaximalSylowTwoGaussFunGeThree_proved : CyclicMaximalSylowTwoGauss
 
 /-- Every finite group containing an even-order non-abelian simple subgroup (in particular every
 even-order finite non-abelian simple group) satisfies `3 ≤ gaussFun G`. -/
-@[open_question, search_keys "2611.36760" "group-theoretical Gauss function"
-  "gauss-group-function-lean"]
 def EvenNonabelianSimpleGaussFunGeThree : Prop :=
   (∀ (G : Type) [Group G] [Fintype G] (T : Subgroup G) [Fintype T] [IsSimpleGroup T],
     ¬ IsMulCommutative T → Even (Fintype.card T) → (3 : ℚ) ≤ gaussFun G) ∧
@@ -178,14 +171,41 @@ theorem evenNonabelianSimpleGaussFunGeThree_proved : EvenNonabelianSimpleGaussFu
   ⟨fun _ _ _ T _ _ hnonab heven => even_simple_subgroup_ge_three T hnonab heven,
    fun _ _ _ _ hnonab heven => even_nonabelian_simple_ge_three hnonab heven⟩
 
+/-- Complete Problem 7.2 and Conjecture 7.1 (`< 3`) classification for finite supersolvable
+groups with abelian odd Sylow subgroups (and in particular all finite supersolvable groups whose
+odd part of `|G|` is cube-free), together with converse verification that all four Problem 7.2
+families are supersolvable with abelian odd Sylow subgroups (so combining the value-inclusion
+conjunct with `Z_1`, `witness_gaussFun_eq_two`, and `witness_abelian_gaussFun_eq_three_sub_inv_two_pow`
+gives exact image `{1, 2} ∪ {3 - 2 ^ (-k) | k ≥ 1}` below `3` on this class). -/
+def SupersolvableAbelianOddSylowGaussFunLtThreeClassification : Prop :=
+  (∀ (G : Type) [Group G] [Fintype G], IsSupersolvable G →
+    (∀ (p : ℕ) [Fact p.Prime], Odd p → ∀ Q : Sylow p G, IsMulCommutative Q) →
+      (gaussFun G < 3 ↔ IsBelowThreeGroup G) ∧
+      (gaussFun G < 3 →
+        gaussFun G = 1 ∨ gaussFun G = 2 ∨ ∃ k ≥ 1, gaussFun G = 3 - 1 / (2 : ℚ) ^ k)) ∧
+  (∀ (G : Type) [Group G] [Fintype G], IsSupersolvable G →
+    (∀ p : ℕ, p.Prime → Odd p → ¬ p ^ 3 ∣ Fintype.card G) →
+      (gaussFun G < 3 ↔ IsBelowThreeGroup G)) ∧
+  (∀ (G : Type) [Group G] [Fintype G],
+    (IsSupersolvable G ∧
+      (∀ (p : ℕ) [Fact p.Prime], Odd p → ∀ Q : Sylow p G, IsMulCommutative Q) ∧
+      gaussFun G < 3) ↔ IsBelowThreeGroup G)
+
+/-- Proof of `SupersolvableAbelianOddSylowGaussFunLtThreeClassification`. -/
+theorem supersolvableAbelianOddSylowGaussFunLtThreeClassification_proved :
+    SupersolvableAbelianOddSylowGaussFunLtThreeClassification :=
+  ⟨fun _ _ _ hG hAb =>
+     ⟨supersolvable_abelianOddSylow_gaussFun_lt_three_classification hG hAb,
+      supersolvable_abelianOddSylow_gaussFun_values_below_three hG hAb⟩,
+   fun _ _ _ hG hCF => supersolvable_cubeFreeOdd_gaussFun_lt_three_classification hG hCF,
+   fun _ _ _ => supersolvable_and_abelianOddSylow_and_gaussFun_lt_three_characterization⟩
+
 /-! ## Open next questions -/
 
 /-- Full classification of finite groups with `gaussFun G < 3` (`arXiv:2611.36760v1`, Problem 7.2):
 a finite group `G` satisfies `gaussFun G < 3` iff `G` is cyclic, `(Z_{2^k} × Z_2) × Z_m`
 (`k ≥ 1`, `m` odd), `ModularPGroup 2 n × Z_m` (`n ≥ 4`, `m` odd), or
 `CoprimeMetacyclic 3 (2 ^ k) (-1) × Z_m` (`k ≥ 1`, `Nat.Coprime m 6`). -/
-@[open_question, search_keys "2611.36760" "group-theoretical Gauss function"
-  "gauss-group-function-lean"]
 def AllFiniteGroupsGaussFunLtThreeClassification : Prop :=
   ∀ (G : Type) [Group G] [Fintype G],
     gaussFun G < 3 ↔
@@ -201,8 +221,6 @@ def AllFiniteGroupsGaussFunLtThreeClassification : Prop :=
 /-- Image of the group-theoretical Gauss function below `7 / 2` (`arXiv:2611.36760v1`,
 Conjecture 7.1 `conj:below-72`): every finite group `G` with `gaussFun G < 7 / 2` has
 `gaussFun G ∈ {1, 2, 3} ∪ {3 - 2 ^ (-k) | k ≥ 1}`. -/
-@[open_question, search_keys "2611.36760" "group-theoretical Gauss function"
-  "gauss-group-function-lean"]
 def GaussFunImBelowSevenHalvesConjecture : Prop :=
   ∀ (G : Type) [Group G] [Fintype G],
     gaussFun G < 7 / 2 →

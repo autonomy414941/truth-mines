@@ -1,4 +1,3 @@
-import TruthMines.Frontier
 import TruthMines.UnitDistanceDensity4D.MainBound
 
 /-!
@@ -21,7 +20,6 @@ namespace TruthMines.UnitDistanceDensity4D
 The supremum `unitDistanceSupremeDensity` of centered-cube upper densities over all
 Lebesgue-measurable unit-distance-avoiding subsets of `ℝ⁴` is at most `447209 / 5000000`
 (`< 44721 / 500000 = 0.0894420 < 8964961832167 / 100000000000000`). -/
-@[open_question, search_keys "unit-distance-avoiding sets R^4 upper density" "m_1(R^4)" "447209/5000000" "44721/500000"]
 def UnitDistanceDensity4DBound447209Div5000000 : Prop :=
   unitDistanceSupremeDensity ≤ 447209 / 5000000
 
@@ -32,7 +30,6 @@ theorem unitDistanceDensity4DBound447209Div5000000_proved :
 /-- **Centered-Cube Upper Density Bound `44721 / 500000 = 0.089442` in `ℝ⁴`**:
 Every Lebesgue-measurable subset `A ⊆ ℝ⁴` avoiding Euclidean distance `1` has centered-cube upper
 density at most `44721 / 500000`. -/
-@[open_question, search_keys "unit-distance-avoiding density R^4" "44721/500000" "Bessel J_2 radial derivative Fourier constraint"]
 def UnitDistanceAvoiding4DMeasurableSetBound44721Div500000 : Prop :=
   ∀ A : Set Space4, MeasureTheory.NullMeasurableSet A MeasureTheory.volume → IsUnitDistanceAvoiding A →
     upperCubeDensity A ≤ 44721 / 500000
@@ -44,7 +41,6 @@ theorem unitDistanceAvoiding4DMeasurableSetBound44721Div500000_proved :
 /-- **Twelve-Color Measurable Chromatic Number of `ℝ⁴` (`χ_m(ℝ⁴) ≥ 12`)**:
 Every finite cover of `ℝ⁴` by `k` Lebesgue-measurable unit-distance-avoiding sets satisfies
 `12 ≤ k`. -/
-@[open_question, search_keys "measurable chromatic number of R^4" "chi_m(R^4) >= 12" "chromatic number of R^4 at least 12"]
 def MeasurableChromaticNumber4DAtLeast12 : Prop :=
   ∀ (k : Nat) (C : Fin k → Set Space4),
     (∀ i : Fin k, MeasureTheory.NullMeasurableSet (C i) MeasureTheory.volume) →
@@ -64,14 +60,12 @@ Does the supreme centered-cube upper density of Lebesgue-measurable unit-distanc
 `ℝ⁴` satisfy `m₁(ℝ⁴) < 1 / 12` (`≈ 0.083333`), which by Davies's measurable chromatic equality
 (`χ(ℝ⁴) = χ_m(ℝ⁴)`, `arXiv:2610.12301`) would establish that the chromatic number of
 four-dimensional Euclidean space is at least `13`? -/
-@[open_question, search_keys "chromatic number of R^4" "m_1(R^4) < 1/12" "chi(R^4) >= 13"]
 def UnitDistanceDensity4DStrictlyBelowOneDiv12 : Prop :=
   unitDistanceSupremeDensity < 1 / 12
 
 /-- **Closing the Gap Toward Four-Dimensional Tortoise Lower Bounds (`m₁(ℝ⁴) ≤ 1 / 16`)**:
 `D₄`-lattice truncated-ball constructions in `ℝ⁴` achieve unit-distance-avoiding density above
 `0.04`. Does `m₁(ℝ⁴) ≤ 1 / 16` (`= 0.0625`) hold? -/
-@[open_question, search_keys "unit-distance-avoiding density R^4" "m_1(R^4) <= 1/16" "measurable independence ratio R^4"]
 def UnitDistanceDensity4DAtMostOneDiv16 : Prop :=
   unitDistanceSupremeDensity ≤ 1 / 16
 

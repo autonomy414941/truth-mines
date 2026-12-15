@@ -1,5 +1,4 @@
 import Mathlib.Topology.MetricSpace.Pseudo.Defs
-import TruthMines.Frontier
 import TruthMines.SphericalSoftPacking.Defs
 import TruthMines.SphericalSoftPacking.GramEnergy
 import TruthMines.SphericalSoftPacking.UpperBound
@@ -47,7 +46,6 @@ theorem tendsto_minSoftPackingEnergy_orthoplex {n k : ℕ} (hk2 : 2 ≤ k) (hkn 
 /-- **Zlatanov's Conjecture 1 (`arXiv:2608.25805v1`, Conjecture 1 / Eq. 92)**:
 For every fixed `n ≥ 4` and `3 ≤ k ≤ n - 1`, the optimal high-SNR leading coefficient in the
 intermediate orthoplex-bound range satisfies `K^*_{n+k, n} = 4 * k * (k - 1)`. -/
-@[open_question, search_keys "2608.25805" "Zlatanov" "4k(k-1)"]
 def ZlatanovConjecture1 : Prop :=
   ∀ n k : ℕ, 4 ≤ n → 3 ≤ k → k ≤ n - 1 →
     Tendsto (fun t => minSoftPackingEnergy (n + k) n t) atTop
@@ -60,7 +58,6 @@ theorem zlatanovConjecture1_proved : ZlatanovConjecture1 :=
 Asymptotic evaluation `lim_{t → +∞} V_t(n + k, n) = 4 * k * (k - 1)` for every fixed `n, k` in
 the orthoplex-bound range, covering both endpoints `k = 2` and `k = n` as well as the intermediate
 range `3 ≤ k ≤ n - 1`. -/
-@[open_question, search_keys "2608.25805" "Zlatanov" "orthoplex"]
 def OrthoplexSoftPackingLimit : Prop :=
   ∀ n k : ℕ, 2 ≤ k → k ≤ n →
     Tendsto (fun t => minSoftPackingEnergy (n + k) n t) atTop
@@ -73,7 +70,6 @@ theorem orthoplexSoftPackingLimit_proved : OrthoplexSoftPackingLimit :=
 Standalone discrete-geometry inequality: for any `r + 1 ≤ s`, any points `x : Fin s → Fin r → ℝ`,
 and any convex, monotone, nonnegative kernel `f : ℝ → ℝ`,
 `∑_{a ≠ b} f (⟨x a, x b⟩) ≥ f 0 * (s - r) * (s - r - 1)`. -/
-@[open_question, search_keys "convex kernel Gram energy" "orthoplex"]
 def ConvexKernelGramEnergyLowerBound : Prop :=
   ∀ (r s : ℕ), r + 1 ≤ s →
     ∀ (x : Fin s → (Fin r → ℝ)) (f : ℝ → ℝ),
@@ -90,7 +86,6 @@ For every subspace `U ≤ (Fin s → ℝ)` of dimension `d ≥ 2` and every symm
 `H` such that every sign-changing vector `α ∈ U` satisfies
 `0 ≤ ∑ a, ∑ b, max 0 (α a) * max 0 (-α b) * H a b`, the unconditional bound
 `d * (d - 1) ≤ ∑_{a ≠ b} exp (H a b)` holds without spherical-code dimension boosting. -/
-@[open_question, search_keys "subspace cross-cut" "2608.25805"]
 def SubspaceCrossCutLogEnergyLowerBound : Prop :=
   ∀ (s : ℕ) (U : Submodule ℝ (Fin s → ℝ)) (H : Fin s → Fin s → ℝ),
     2 ≤ Module.finrank ℝ U →
@@ -109,7 +104,6 @@ theorem subspaceCrossCutLogEnergyLowerBound_proved : SubspaceCrossCutLogEnergyLo
 Does `minSoftPackingEnergy (n + k) n t` remain at or above its asymptotic limit `4 * k * (k - 1)`
 for every finite `t > 0` throughout the orthoplex-bound range `2 ≤ k ≤ n`?
 (Known at `k = n` via Cohn–Kumar universal optimality of the cross-polytope; open for `2 ≤ k < n`.) -/
-@[open_question, search_keys "2608.25805" "Zlatanov" "finite SNR"]
 def FiniteScaleOrthoplexInfLowerBound : Prop :=
   ∀ n k : ℕ, 2 ≤ k → k ≤ n → ∀ t : ℝ, 0 < t →
     4 * (k : ℝ) * ((k : ℝ) - 1) ≤ minSoftPackingEnergy (n + k) n t

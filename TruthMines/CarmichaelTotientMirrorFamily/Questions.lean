@@ -1,4 +1,3 @@
-import TruthMines.Frontier
 import TruthMines.CarmichaelTotientMirrorFamily.DichotomyCollapseAndSierpinskiResolution
 
 /-!
@@ -34,7 +33,6 @@ across all exponents `s ≥ 1` and all odd primes `q`, including all Fermat prim
    Euler's `F_5 = 2^32 + 1` phase transition `oddTotientFiberFinset (2 ^ 32) = ∅`.
 2. For every odd prime `q` and every `s ≥ 1`,
    `|X_{2^s q}| = 2 * oddMirrorCardFormula s q + ∑_{t ∈ [1, s - 1]} oddMirrorCardFormula t q`. -/
-@[open_question, search_keys "2610.34808" "Open Problem 16" "Carmichael totient mirror family X_{2^s q}"]
 def CarmichaelMirrorFamilyMasterFormula : Prop :=
   (∀ F d : ℕ, (F % 2 = 1 ∧ F.totient = 2 ^ d) ↔ (fermatBitValid d ∧ F = fermatProduct d)) ∧
   (¬ (fermatNumber 5).Prime ∧ oddTotientFiberFinset (2 ^ 32) = ∅) ∧
@@ -59,7 +57,6 @@ Dichotomy Collapse**
 3. Explicit coprime congruence realization: every prime
    `q ≡ 15511380746462593381 [MOD 2^64 - 1]` satisfies `X_{2^s q} = ∅` for all `s ≥ 1`, yielding
    infinitely many odd primes `q` with `∀ s ≥ 1, |X_{2^s q}| ∈ {0, 2}` (all identically `0`). -/
-@[open_question, search_keys "2610.34808" "Open Problem 16(a)" "mirror family zero or two dichotomy collapse"]
 def CarmichaelMirrorDichotomyCollapseResolution : Prop :=
   (∀ q s s' : ℕ, q.Prime → q % 2 = 1 → 1 ≤ s → s < s' →
     (totientFiberFinset (2 ^ s * q)).Nonempty →
@@ -94,7 +91,6 @@ Non-Monotonicity of `s ↦ |X_{2^s q}|` at He's Table-2 Prime `q = 31`**
    `|X_{2^s ⋅ 31}| = 0` for `1 ≤ s ≤ 7`, `|X_{2^s ⋅ 31}| = s - 6` for `8 ≤ s ≤ 39`,
    `|X_{2^39 ⋅ 31}| = 33`, and `|X_{2^40 ⋅ 31}| = 32 < 33 = |X_{2^39 ⋅ 31}|`, proving that
    `s ↦ |X_{2^s q}|` is strictly non-monotone across Euler's `F_5 = 2^32 + 1` threshold. -/
-@[open_question, search_keys "2610.34808" "X_{2^s q} non-monotone" "Euler Fermat horizon totient fiber"]
 def CarmichaelMirrorEulerHorizonNonMonotonicity : Prop :=
   (∀ q a d : ℕ, q.Prime → q % 2 = 1 → 1 ≤ a → (2 ^ a * q + 1).Prime → d < 32 →
     d + 2 ≤ (totientFiberFinset (2 ^ (a + d) * q)).card) ∧
@@ -126,14 +122,12 @@ theorem carmichaelMirrorEulerHorizonNonMonotonicity_proved :
 (R. D. Carmichael 1907 & 1922; R. K. Guy, *Unsolved Problems in Number Theory*, Problem B39):
 For every positive integer `k ≥ 1`, the totient fiber `X_k = {n ∈ ℕ : φ(n) = k}` never has
 cardinality `1`. -/
-@[open_question, search_keys "Carmichael's totient function conjecture" "Guy Problem B39" "totient multiplicity never 1"]
 def CarmichaelTotientConjecture : Prop :=
   ∀ k : ℕ, 1 ≤ k → (totientFiberFinset k).card ≠ 1
 
 /-- **Erdős Problem #51 (Unboundedness of Minimal Totient Preimage Ratio `n_k / k`)**:
 Does there exist an infinite set of totient values `k` (with `X_k` nonempty) such that the ratio
 `min(X_k) / k` grows above any prescribed natural bound `M`? -/
-@[open_question, search_keys "Erdos Problem 51" "smallest n with phi(n) = a" "minimal totient preimage ratio"]
 def ErdosMinimalTotientPreimageRatioUnbounded : Prop :=
   ∀ M K₀ : ℕ, ∃ k : ℕ, K₀ ≤ k ∧ 1 ≤ k ∧
     ∃ hne : (totientFiberFinset k).Nonempty,

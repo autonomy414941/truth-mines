@@ -8,11 +8,10 @@ repository-code: https://github.com/tomato414941/truth-mines
 url: https://github.com/tomato414941/truth-mines
 license: MIT
 abstract: >-
-  Truth Mines is a living repository of machine-checked Lean 4 proofs,
-  independently verified computational certificates, and a mathematical
-  frontier map of open problems. Lean proofs depend only on standard
-  axioms (propext, Classical.choice, and Quot.sound) and are audited in
-  CI alongside prior-art records and open-question tracking.
+  Truth Mines is a living repository of machine-checked Lean 4 proofs and
+  independently verified computational certificates. Lean proofs depend only on
+  standard axioms (propext, Classical.choice, and Quot.sound) and are audited in
+  CI for zero sorry warnings alongside declarative certificate verifiers.
 keywords:
   - formalized-mathematics
   - lean4

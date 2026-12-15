@@ -1,4 +1,3 @@
-import TruthMines.Frontier
 import TruthMines.PvsNPBarriers.GctDeterminantalBarriers
 
 /-!
@@ -31,7 +30,6 @@ with entry degrees `≤ e` (`1 ≤ e`), `M.det = f` for a prime `d`-homogeneous 
 and free rank-one cokernel `HasFreeRankOneCokernel f M` satisfies `2 * d ≤ (m + 1) * e`; moreover,
 for every `d = k + 2 ≥ 2` and every commutative ring `S`, the `(2d - 1) × (2d - 1)` matrix
 `twoPathAbpMatrix x y` has determinant `∏ x_i + ∏ y_i` and free rank-one cokernel. -/
-@[open_question, search_keys "determinantal complexity" "VP vs VNP" "kernel degree" "Sheshadri" "arXiv:2611.03554" "algebraic branching program"]
 def AllCharacteristicKernelDegreeDeterminantalGapAndSharpness : Prop :=
   (∀ (K σ ι : Type) [CommRing K] [IsDomain K] [Fintype ι] [DecidableEq ι]
     (d e : ℕ), 1 ≤ d →
@@ -68,7 +66,6 @@ linear forms `M : Matrix (Fin 3) (Fin 3) (MvPolynomial σ (Polynomial R))` vanis
 `cubicCoeffVec (oddSkewCubicForm x S)`, and
 (4) the universal nine-variable cubic form `universalOddSkewCubicForm R` is `3`-homogeneous with
 symmetric `universalOddSkewSymmMatrix R` and nonzero `cubicCoeffVec (universalOddSkewCubicForm ℤ)`. -/
-@[open_question, search_keys "geometric complexity theory" "border determinantal complexity" "orbit closure" "VP vs VNP" "arXiv:2611.03554" "arXiv:1604.06431"]
 def GctOddSkewBorderLimitAndOrbitClosureInvariantBlindness : Prop :=
   (∀ (R : Type) [CommRing R] (x : Fin 3 → R) (S : Matrix (Fin 3) (Fin 3) R),
     S.IsSymm → ∀ t : R,

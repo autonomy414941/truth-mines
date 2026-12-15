@@ -1,4 +1,3 @@
-import TruthMines.Frontier
 import TruthMines.OddPerfectPrimeMultiplicity.MultiplicityBounds
 
 /-!
@@ -25,7 +24,6 @@ namespace TruthMines.OddPerfectPrimeMultiplicity
 /-! ## Open benchmark conjecture -/
 
 /-- **Odd Perfect Number Conjecture**: there is no odd natural number `N` with `σ₁(N) = 2 N`. -/
-@[open_question, search_keys "odd perfect number" "OddPerfect" "Euler odd perfect" "ArithmeticFunction.sigma" "sum of divisors"]
 def OddPerfectNumberConjecture : Prop :=
   ∀ N : ℕ, ¬ IsOddPerfect N
 
@@ -40,7 +38,6 @@ def OddPerfectNumberConjecture : Prop :=
    `51 * ω(N) ≤ 19 * Ω(N) + 37` in general and `78 * ω(N) + 21 ≤ 29 * Ω(N)` when `3 ∤ N`.
 4. Strict pointwise improvement over Clayton–Hansen (2023) Theorems 1.1 (`99/37 · w - 187/37`)
    and 1.2 (`51/19 · w - 46/19`) for every `w ≥ 0`. -/
-@[open_question, search_keys "Clayton Hansen" "2303.11974" "odd perfect number" "cardFactors" "cardDistinctFactors" "prime factors of an odd perfect number"]
 def OddPerfectLinearMultiplicityBounds : Prop :=
   (∀ N : ℕ, IsOddPerfect N →
     51 * ArithmeticFunction.cardDistinctFactors N ≤

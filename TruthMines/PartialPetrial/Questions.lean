@@ -3,7 +3,6 @@ import Mathlib.Combinatorics.SimpleGraph.AdjMatrix
 import Mathlib.Data.Finset.Powerset
 import Mathlib.Data.ZMod.Basic
 import Mathlib.LinearAlgebra.Matrix.Rank
-import TruthMines.Frontier
 
 namespace TruthMines.PartialPetrial
 
@@ -15,8 +14,6 @@ noncomputable def petrialRankCoeff {n : ℕ} (G : SimpleGraph (Fin n)) (k : ℕ)
 
 /-- Every tree of maximum degree at most three on fewer than 31 vertices has a
 log-concave partial Petrial polynomial. The inequalities apply inside its support. -/
-@[open_question, search_keys "2611.07503" "partial Petrial polynomial"
-  "op_1239_subcubic_tree_counterexample31" "aftd-platform"]
 def SubcubicLogConcavityBelowThirtyOne : Prop :=
   ∀ (n : ℕ), n < 31 → ∀ G : SimpleGraph (Fin n),
     letI : DecidableRel G.Adj := Classical.decRel _

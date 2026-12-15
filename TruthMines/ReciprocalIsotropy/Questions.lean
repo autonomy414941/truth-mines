@@ -1,6 +1,5 @@
 import TruthMines.ReciprocalIsotropy.Angular
 import TruthMines.ReciprocalIsotropy.Sharpness
-import TruthMines.Frontier
 
 /-!
 # Best constant in two-sided weighted strong polarization
@@ -26,8 +25,6 @@ def Admissible (c : ℝ) : Prop :=
 
 /-- The optimal product bound for the positive and negative departures
 from the strong polarization threshold at logarithmic critical points. -/
-@[open_question, search_keys "weighted strong polarization" "sharp stability"
-  "hyperplane arrangements" "fourth moments"]
 def SharpCriticalPolarization : Prop := IsGreatest {c : ℝ | Admissible c} 4
 
 private abbrev Plane := EuclideanSpace ℝ (Fin 2)

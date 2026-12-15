@@ -31,6 +31,13 @@ set_option maxRecDepth 2000
 
 namespace TruthMines.HypercubeC6Turan
 
+-- Keep `PTree Nat` certificate tables and accessors opaque to elaborator `whnf`/`simp` so symbolic
+-- proofs never expand the concrete certificate trees from `CertData`; `CertTablesCheck` already
+-- verified every entry in the kernel.
+attribute [local irreducible]
+  polyAscTbl polyDescTbl sumBiasedTbl q3IdxTbl q3UbTbl q3BaseTbl q3FacesTbl
+  getPolyAsc getPolyDesc getSumBiased getQ3Idx getQ3Ub getQ3Base getQ3Faces
+
 /-! ## Pure-`Nat` Arithmetic and Bitwise-Free Mask Helpers -/
 
 private lemma nat_add_eq (a b : ℕ) : Nat.add a b = a + b := rfl
@@ -373,18 +380,18 @@ lemma M2_zero_left (gb : ℕ) : M2 0 gb = 0 := by
 lemma M2_zero_right (ga : ℕ) : M2 ga 0 = 0 := by
   simp [M2, f2Row_zero]
 
-private lemma checkPackedVecTblGo_sound (paT pdT sbT : ℕ) :
+private lemma checkPackedVecTblGo_sound (paT pdT sbT : ChunkTree) :
     ∀ (g0 : ℕ) (rows : List ℕ),
       checkPackedVecTblGo paT pdT sbT g0 rows = true →
       ∀ (i : ℕ) (hi : i < rows.length),
         let g := g0 + i
         let pv := TruthMines.KroneckerSDP.unpackRow c6Spec (rows[i]'hi) Q2_DIM
-        (paT / VEC_BASE ^ g) % VEC_BASE = pv.polyAsc ∧
-        (pdT / VEC_BASE ^ g) % VEC_BASE = pv.polyDesc ∧
-        (sbT / SUM_BASE ^ g) % SUM_BASE = pv.sumBiased
+        getPolyAsc paT g = pv.polyAsc ∧
+        getPolyDesc pdT g = pv.polyDesc ∧
+        getSumBiased sbT g = pv.sumBiased
   | _, [], _, _, hi => absurd hi (Nat.not_lt_zero _)
   | g0, c :: rest, hchk, 0, _ => by
-    simp only [checkPackedVecTblGo, nat_add_eq, nat_div_eq, nat_mod_eq, nat_pow_eq] at hchk
+    simp only [checkPackedVecTblGo, nat_add_eq] at hchk
     split at hchk
     · rename_i hok
       simp only [Bool.and_eq_true, Nat.beq_eq] at hok
@@ -405,9 +412,9 @@ lemma f2CompactRows_length : f2CompactRows.length = GLOBAL_ROW_COUNT := by
 
 lemma packedVec_eq (g : ℕ) (hg : g < GLOBAL_ROW_COUNT) :
     let pv := TruthMines.KroneckerSDP.unpackRow c6Spec (f2CompactRows.getD g 0) Q2_DIM
-    (polyAscTbl / VEC_BASE ^ g) % VEC_BASE = pv.polyAsc ∧
-    (polyDescTbl / VEC_BASE ^ g) % VEC_BASE = pv.polyDesc ∧
-    (sumBiasedTbl / SUM_BASE ^ g) % SUM_BASE = pv.sumBiased := by
+    getPolyAsc polyAscTbl g = pv.polyAsc ∧
+    getPolyDesc polyDescTbl g = pv.polyDesc ∧
+    getSumBiased sumBiasedTbl g = pv.sumBiased := by
   have hlen : g < f2CompactRows.length := by rw [f2CompactRows_length]; exact hg
   have h := checkPackedVecTblGo_sound polyAscTbl polyDescTbl sumBiasedTbl 0 f2CompactRows
     cert_packedVecTbl g hlen
@@ -418,20 +425,23 @@ theorem kdotPartsFast_spec (ga gb : ℕ)
     (ha : ga < GLOBAL_ROW_COUNT) (hb : gb < GLOBAL_ROW_COUNT) :
     let parts := kdotPartsFast polyAscTbl polyDescTbl sumBiasedTbl ga gb
     (parts.1 : ℤ) - (parts.2 : ℤ) = M2 ga gb := by
-  unfold kdotPartsFast
+  unfold kdotPartsFast kdotPartsCanon
+  simp only [TruthMines.PureKernelStream.forceNatK_eq]
   by_cases ha0 : ga = 0
   · subst ha0; simp [M2_zero_left]
   · by_cases hb0 : gb = 0
     · subst hb0; simp [ha0, M2_zero_right]
     · have hna : Nat.beq ga 0 = false := nat_beq_eq_false ha0
       have hnb : Nat.beq gb 0 = false := nat_beq_eq_false hb0
-      simp only [hna, hnb, Bool.false_eq_true, ↓reduceIte, nat_div_eq, nat_mod_eq, nat_pow_eq]
+      simp only [hna, hnb, Bool.false_eq_true, ↓reduceIte]
       obtain ⟨hpa, _, hsa⟩ := packedVec_eq ga ha
       obtain ⟨_, hpd, hsb⟩ := packedVec_eq gb hb
       rw [hpa, hpd, hsa, hsb]
       have hspec := TruthMines.KroneckerSDP.kdotSignedParts_eq c6Spec_valid
         (f2CompactRows.getD ga 0) Q2_DIM (f2CompactRows.getD gb 0) Q2_DIM (le_refl _) (le_refl _)
       exact hspec
+
+attribute [local irreducible] kdotPartsFast
 
 /-! ## `M2 ≤ u2(a) + u2(b)` and `M2 ≤ D2_INT` from `CertU2Check` -/
 
@@ -1105,7 +1115,7 @@ theorem M1_le_D1 {b a c : ℕ} (hb : b < 2) (ha : a < 8) (hc : c < 8) :
 
 /-! ## `Q₃` Table Lookup Specifications -/
 
-private lemma checkQ3IdxRange_sound (tbl : ℕ) (masks : List ℕ) :
+private lemma checkQ3IdxRange_sound (tbl : ChunkTree) (masks : List ℕ) :
     ∀ (rem lo : ℕ), checkQ3IdxRange tbl masks rem lo = true →
       ∀ m, lo ≤ m → m < lo + rem →
         let idx := getQ3Idx tbl m
@@ -1144,7 +1154,7 @@ lemma q3Idx_spec {m : ℕ} (hm : m < 4096) :
 lemma cleanQ3Masks_length : cleanQ3Masks.length = CLEAN_Q3_COUNT := by decide +kernel
 
 private lemma checkQ3TablesGo_sound (f1E f1D : List (List ℤ)) (u2T : List (List ℤ))
-    (bT uT fT : ℕ) :
+    (bT uT fT : ChunkTree) :
     ∀ (c0 : ℕ) (ms : List ℕ),
       checkQ3TablesGo f1E f1D u2T bT uT fT c0 ms = true →
       ∀ (i : ℕ) (hi : i < ms.length),
@@ -1453,6 +1463,63 @@ theorem q4_ub_bound {m4 : ℕ} (hclean : ∀ f : Fin 8, isCleanQ3 (facetMask m4 
   rw [Finset.sum_add_distrib, ← Finset.mul_sum]
   linarith
 
+private lemma checkTightLeaf_extract
+    (paT pdT sbT baseT facesT : ChunkTree) (c : Fin 8 → ℕ) {m4 : ℕ}
+    (hfac : ∀ (f : Fin 8) (lf : Fin 6),
+      (getQ3Faces facesT (c f) / 512 ^ lf.1) % 512 = faceGidx (facetMask m4 f) lf)
+    (hchk : checkTightLeaf paT pdT sbT baseT facesT
+      (c 0) (c 1) (c 2) (c 3) (c 4) (c 5) (c 6) (c 7) = true) :
+    ((getQ3Base baseT (c 0) : ℤ) +
+     (getQ3Base baseT (c 1) : ℤ) +
+     (getQ3Base baseT (c 2) : ℤ) +
+     (getQ3Base baseT (c 3) : ℤ) +
+     (getQ3Base baseT (c 4) : ℤ) +
+     (getQ3Base baseT (c 5) : ℤ) +
+     (getQ3Base baseT (c 6) : ℤ) +
+     (getQ3Base baseT (c 7) : ℤ)) +
+    (4 : ℤ) * (∑ idx : Fin 24,
+      let p := pairings24.getD idx.1 (0, 0, 0, 0)
+      let fa : Fin 8 := ⟨p.1 % 8, Nat.mod_lt _ (by decide)⟩
+      let lfa : Fin 6 := ⟨p.2.1 % 6, Nat.mod_lt _ (by decide)⟩
+      let fb : Fin 8 := ⟨p.2.2.1 % 8, Nat.mod_lt _ (by decide)⟩
+      let lfb : Fin 6 := ⟨p.2.2.2 % 6, Nat.mod_lt _ (by decide)⟩
+      let parts := kdotPartsFast paT pdT sbT
+        (faceGidx (facetMask m4 fa) lfa) (faceGidx (facetMask m4 fb) lfb)
+      ((parts.1 : ℤ) - (parts.2 : ℤ))) ≤ (TARGET_NUM : ℤ) := by
+  unfold checkTightLeaf at hchk
+  dsimp only at hchk
+  simp only [TruthMines.PureKernelStream.forceNatK_eq, nat_add_eq, nat_mul_eq, nat_div_eq,
+    nat_mod_eq, Nat.ble_eq] at hchk
+  have hleZ := Int.ofNat_le.mpr hchk
+  have hf0 : ∀ f : Fin 8, getQ3Faces facesT (c f) % 512 =
+      faceGidx (facetMask m4 f) 0 := fun f => by simpa [Fin.val_zero] using hfac f 0
+  have hf1 : ∀ f : Fin 8, getQ3Faces facesT (c f) / 512 % 512 =
+      faceGidx (facetMask m4 f) 1 := fun f => by simpa using hfac f 1
+  have hf2 : ∀ f : Fin 8, getQ3Faces facesT (c f) / 262144 % 512 =
+      faceGidx (facetMask m4 f) 2 := fun f => by simpa using hfac f 2
+  have hf3 : ∀ f : Fin 8, getQ3Faces facesT (c f) / 134217728 % 512 =
+      faceGidx (facetMask m4 f) 3 := fun f => by simpa using hfac f 3
+  have hf4 : ∀ f : Fin 8, getQ3Faces facesT (c f) / 68719476736 % 512 =
+      faceGidx (facetMask m4 f) 4 := fun f => by simpa using hfac f 4
+  have hf5 : ∀ f : Fin 8, getQ3Faces facesT (c f) / 35184372088832 % 512 =
+      faceGidx (facetMask m4 f) 5 := fun f => by simpa using hfac f 5
+  rw [hf0 0, hf0 1, hf0 2, hf0 3, hf0 4, hf0 5, hf0 6, hf0 7,
+    hf1 0, hf1 1, hf1 2, hf1 3, hf1 4, hf1 5, hf1 6, hf1 7,
+    hf2 0, hf2 1, hf2 2, hf2 3, hf2 4, hf2 5, hf2 6, hf2 7,
+    hf3 0, hf3 1, hf3 2, hf3 3, hf3 4, hf3 5, hf3 6, hf3 7,
+    hf4 0, hf4 1, hf4 2, hf4 3, hf4 4, hf4 5, hf4 6, hf4 7,
+    hf5 0, hf5 1, hf5 2, hf5 3, hf5 4, hf5 5, hf5 6, hf5 7] at hleZ
+  rw [sum_fin24]
+  simp only [pairings24, List.getD_eq_getElem?_getD,
+    List.getElem?_cons_succ, List.getElem?_cons_zero, Option.getD_some]
+  norm_num only
+  simp only [fin8_0, fin8_1, fin8_2, fin8_3, fin8_4, fin8_5, fin8_6, fin8_7,
+    fin6_0, fin6_1, fin6_2, fin6_3, fin6_4, fin6_5]
+  push_cast at hleZ
+  linarith
+
+attribute [local irreducible] checkTightLeaf
+
 /-- Exact soundness of `checkTightLeaf`: if all 8 facets are clean and `checkTightLeaf` returns
 `true`, then `psiQ4 m4 ≤ TARGET_NUM`. -/
 theorem checkTightLeaf_sound {m4 : ℕ}
@@ -1479,54 +1546,8 @@ theorem checkTightLeaf_sound {m4 : ℕ}
         faceGidx (facetMask m4 f) lf := fun f lf => by
     rw [(htab f).2]
     exact q3FacesPacked_extract (facetMask m4 f) lf
-  unfold checkTightLeaf at hchk
-  dsimp only at hchk
-  simp only [nat_add_eq, nat_mul_eq, nat_div_eq, nat_mod_eq, Nat.ble_eq] at hchk
-  have hchkZ :
-      ((getQ3Base q3BaseTbl (getQ3Idx q3IdxTbl (facetMask m4 0)) : ℤ) +
-       (getQ3Base q3BaseTbl (getQ3Idx q3IdxTbl (facetMask m4 1)) : ℤ) +
-       (getQ3Base q3BaseTbl (getQ3Idx q3IdxTbl (facetMask m4 2)) : ℤ) +
-       (getQ3Base q3BaseTbl (getQ3Idx q3IdxTbl (facetMask m4 3)) : ℤ) +
-       (getQ3Base q3BaseTbl (getQ3Idx q3IdxTbl (facetMask m4 4)) : ℤ) +
-       (getQ3Base q3BaseTbl (getQ3Idx q3IdxTbl (facetMask m4 5)) : ℤ) +
-       (getQ3Base q3BaseTbl (getQ3Idx q3IdxTbl (facetMask m4 6)) : ℤ) +
-       (getQ3Base q3BaseTbl (getQ3Idx q3IdxTbl (facetMask m4 7)) : ℤ)) +
-      (4 : ℤ) * (∑ idx : Fin 24,
-        let p := pairings24.getD idx.1 (0, 0, 0, 0)
-        let fa : Fin 8 := ⟨p.1 % 8, Nat.mod_lt _ (by decide)⟩
-        let lfa : Fin 6 := ⟨p.2.1 % 6, Nat.mod_lt _ (by decide)⟩
-        let fb : Fin 8 := ⟨p.2.2.1 % 8, Nat.mod_lt _ (by decide)⟩
-        let lfb : Fin 6 := ⟨p.2.2.2 % 6, Nat.mod_lt _ (by decide)⟩
-        let parts := kdotPartsFast polyAscTbl polyDescTbl sumBiasedTbl
-          (faceGidx (facetMask m4 fa) lfa) (faceGidx (facetMask m4 fb) lfb)
-        ((parts.1 : ℤ) - (parts.2 : ℤ))) ≤ (TARGET_NUM : ℤ) := by
-    have hleZ := Int.ofNat_le.mpr hchk
-    have hf0 : ∀ f : Fin 8, getQ3Faces q3FacesTbl (getQ3Idx q3IdxTbl (facetMask m4 f)) % 512 =
-        faceGidx (facetMask m4 f) 0 := fun f => by simpa [Fin.val_zero] using hfac f 0
-    have hf1 : ∀ f : Fin 8, getQ3Faces q3FacesTbl (getQ3Idx q3IdxTbl (facetMask m4 f)) / 512 % 512 =
-        faceGidx (facetMask m4 f) 1 := fun f => by simpa using hfac f 1
-    have hf2 : ∀ f : Fin 8, getQ3Faces q3FacesTbl (getQ3Idx q3IdxTbl (facetMask m4 f)) / 262144 % 512 =
-        faceGidx (facetMask m4 f) 2 := fun f => by simpa using hfac f 2
-    have hf3 : ∀ f : Fin 8, getQ3Faces q3FacesTbl (getQ3Idx q3IdxTbl (facetMask m4 f)) / 134217728 % 512 =
-        faceGidx (facetMask m4 f) 3 := fun f => by simpa using hfac f 3
-    have hf4 : ∀ f : Fin 8, getQ3Faces q3FacesTbl (getQ3Idx q3IdxTbl (facetMask m4 f)) / 68719476736 % 512 =
-        faceGidx (facetMask m4 f) 4 := fun f => by simpa using hfac f 4
-    have hf5 : ∀ f : Fin 8, getQ3Faces q3FacesTbl (getQ3Idx q3IdxTbl (facetMask m4 f)) / 35184372088832 % 512 =
-        faceGidx (facetMask m4 f) 5 := fun f => by simpa using hfac f 5
-    rw [hf0 0, hf0 1, hf0 2, hf0 3, hf0 4, hf0 5, hf0 6, hf0 7,
-      hf1 0, hf1 1, hf1 2, hf1 3, hf1 4, hf1 5, hf1 6, hf1 7,
-      hf2 0, hf2 1, hf2 2, hf2 3, hf2 4, hf2 5, hf2 6, hf2 7,
-      hf3 0, hf3 1, hf3 2, hf3 3, hf3 4, hf3 5, hf3 6, hf3 7,
-      hf4 0, hf4 1, hf4 2, hf4 3, hf4 4, hf4 5, hf4 6, hf4 7,
-      hf5 0, hf5 1, hf5 2, hf5 3, hf5 4, hf5 5, hf5 6, hf5 7] at hleZ
-    rw [sum_fin24]
-    simp only [pairings24, List.getD_eq_getElem?_getD,
-      List.getElem?_cons_succ, List.getElem?_cons_zero, Option.getD_some]
-    norm_num only
-    simp only [fin8_0, fin8_1, fin8_2, fin8_3, fin8_4, fin8_5, fin8_6, fin8_7,
-      fin6_0, fin6_1, fin6_2, fin6_3, fin6_4, fin6_5]
-    push_cast at hleZ
-    linarith
+  have hchkZ := checkTightLeaf_extract polyAscTbl polyDescTbl sumBiasedTbl q3BaseTbl q3FacesTbl
+    (fun f => getQ3Idx q3IdxTbl (facetMask m4 f)) hfac hchk
   have hbase_eq :
       (∑ f : Fin 8, q3BaseInt f1EmptyRows f1EdgeRows (facetMask m4 f)) =
         (getQ3Base q3BaseTbl (getQ3Idx q3IdxTbl (facetMask m4 0)) : ℤ) +
@@ -1555,6 +1576,52 @@ theorem checkTightLeaf_sound {m4 : ℕ}
   rw [hbase_eq, hq2_eq]
   exact hchkZ
 
+private lemma step_pair (d : Bool) (n : ℕ) (f : ℕ → Bool) {m : ℕ} (h : n = m) :
+    TruthMines.PureKernelStream.forceNatK d n f = f m := by
+  subst h; rfl
+
+private lemma step_if_false {c : Bool} {e : Bool} (hc : c = false) :
+    (if c then true else e) = e := by
+  subst hc; rfl
+
+private lemma checkOnePair_extract
+    (paT pdT sbT idxT ubT baseT facesT : ChunkTree)
+    {cLo ubLo : ℕ} {pe : PEntry} {he : HiEntry} (fm : Fin 8 → ℕ)
+    (hnb : ∀ f : Fin 8, Nat.ble CLEAN_Q3_COUNT (getQ3Idx idxT (fm f)) = false)
+    (hnu : ∀ f : Fin 8, Nat.blt ubLo (getQ3Ub ubT (getQ3Idx idxT (fm f))) = false)
+    (hcLo : cLo = getQ3Idx idxT (fm 6))
+    (hcHi : he.cHi = getQ3Idx idxT (fm 7))
+    (hs0 : Nat.add pe.b0 he.h0 = fm 0)
+    (hs1 : Nat.add pe.b1 he.h1 = fm 1)
+    (hs2 : Nat.add pe.b2 he.h2 = fm 2)
+    (hs3 : Nat.add pe.b3 he.h3 = fm 3)
+    (hs4 : Nat.add pe.b4 he.h4 = fm 4)
+    (hs5 : Nat.add pe.b5 he.h5 = fm 5)
+    (hble : Nat.ble
+      (Nat.add ubLo (Nat.add he.ubHi (Nat.add (getQ3Ub ubT (getQ3Idx idxT (fm 0)))
+        (Nat.add (getQ3Ub ubT (getQ3Idx idxT (fm 1)))
+        (Nat.add (getQ3Ub ubT (getQ3Idx idxT (fm 2)))
+        (Nat.add (getQ3Ub ubT (getQ3Idx idxT (fm 3)))
+        (Nat.add (getQ3Ub ubT (getQ3Idx idxT (fm 4)))
+         (getQ3Ub ubT (getQ3Idx idxT (fm 5)))))))))) TARGET_NUM = false)
+    (hchk : checkOnePair paT pdT sbT idxT ubT baseT facesT cLo ubLo pe he = true) :
+    checkTightLeaf paT pdT sbT baseT facesT
+      (getQ3Idx idxT (fm 0)) (getQ3Idx idxT (fm 1)) (getQ3Idx idxT (fm 2))
+      (getQ3Idx idxT (fm 3)) (getQ3Idx idxT (fm 4)) (getQ3Idx idxT (fm 5))
+      (getQ3Idx idxT (fm 6)) (getQ3Idx idxT (fm 7)) = true := by
+  unfold checkOnePair at hchk
+  rw [step_pair _ _ _ hs0, step_pair _ _ _ rfl, step_if_false (hnb 0), step_pair _ _ _ rfl, step_if_false (hnu 0)] at hchk
+  rw [step_pair _ _ _ hs1, step_pair _ _ _ rfl, step_if_false (hnb 1), step_pair _ _ _ rfl, step_if_false (hnu 1)] at hchk
+  rw [step_pair _ _ _ hs2, step_pair _ _ _ rfl, step_if_false (hnb 2), step_pair _ _ _ rfl, step_if_false (hnu 2)] at hchk
+  rw [step_pair _ _ _ hs3, step_pair _ _ _ rfl, step_if_false (hnb 3), step_pair _ _ _ rfl, step_if_false (hnu 3)] at hchk
+  rw [step_pair _ _ _ hs4, step_pair _ _ _ rfl, step_if_false (hnb 4), step_pair _ _ _ rfl, step_if_false (hnu 4)] at hchk
+  rw [step_pair _ _ _ hs5, step_pair _ _ _ rfl, step_if_false (hnb 5), step_pair _ _ _ rfl, step_if_false (hnu 5)] at hchk
+  dsimp only at hchk
+  rw [step_if_false hble, step_pair _ _ _ hcHi, hcLo] at hchk
+  exact hchk
+
+attribute [local irreducible] checkOnePair
+
 /-- Soundness of `checkOnePair` for a clean `Q₄` mask `m4` whose facet 6 maximizes `ub`. -/
 theorem checkOnePair_sound {m4 cLo ubLo : ℕ} {pe : PEntry} {he : HiEntry}
     (hclean : ∀ f : Fin 8, isCleanQ3 (facetMask m4 f) = true)
@@ -1573,18 +1640,6 @@ theorem checkOnePair_sound {m4 cLo ubLo : ℕ} {pe : PEntry} {he : HiEntry}
     (hchk : checkOnePair polyAscTbl polyDescTbl sumBiasedTbl q3IdxTbl q3UbTbl q3BaseTbl q3FacesTbl
       cLo ubLo pe he = true) :
     psiQ4 m4 ≤ (TARGET_NUM : ℤ) := by
-  have hlt : ∀ f : Fin 8, getQ3Idx q3IdxTbl (facetMask m4 f) < CLEAN_Q3_COUNT := fun f =>
-    (q3Tables_spec_of_clean (facetMask_lt m4 f) (hclean f)).1
-  have hnb : ∀ f : Fin 8, Nat.ble CLEAN_Q3_COUNT (getQ3Idx q3IdxTbl (facetMask m4 f)) = false :=
-    fun f => nat_ble_eq_false (by have := hlt f; omega)
-  have hnu : ∀ f : Fin 8,
-      Nat.blt ubLo (getQ3Ub q3UbTbl (getQ3Idx q3IdxTbl (facetMask m4 f))) = false :=
-    fun f => nat_blt_eq_false (by have := hmax f; omega)
-  unfold checkOnePair at hchk
-  simp only [nat_add_eq, hs0, hs1, hs2, hs3, hs4, hs5,
-    hnb 0, hnb 1, hnb 2, hnb 3, hnb 4, hnb 5,
-    hnu 0, hnu 1, hnu 2, hnu 3, hnu 4, hnu 5,
-    Bool.false_eq_true, ↓reduceIte] at hchk
   by_cases htot : ubLo + (he.ubHi + (getQ3Ub q3UbTbl (getQ3Idx q3IdxTbl (facetMask m4 0)) +
       (getQ3Ub q3UbTbl (getQ3Idx q3IdxTbl (facetMask m4 1)) +
       (getQ3Ub q3UbTbl (getQ3Idx q3IdxTbl (facetMask m4 2)) +
@@ -1610,10 +1665,16 @@ theorem checkOnePair_sound {m4 cLo ubLo : ℕ} {pe : PEntry} {he : HiEntry}
         exact_mod_cast htot
       linarith
     exact le_trans (q4_ub_bound hclean) hsum_ub
-  · rw [nat_ble_eq_false htot] at hchk
-    simp only [Bool.false_eq_true, ↓reduceIte] at hchk
-    rw [hcLo, hcHi] at hchk
-    exact checkTightLeaf_sound hclean hchk
+  · have hlt : ∀ f : Fin 8, getQ3Idx q3IdxTbl (facetMask m4 f) < CLEAN_Q3_COUNT := fun f =>
+      (q3Tables_spec_of_clean (facetMask_lt m4 f) (hclean f)).1
+    have hnb : ∀ f : Fin 8, Nat.ble CLEAN_Q3_COUNT (getQ3Idx q3IdxTbl (facetMask m4 f)) = false :=
+      fun f => nat_ble_eq_false (by have := hlt f; omega)
+    have hnu : ∀ f : Fin 8,
+        Nat.blt ubLo (getQ3Ub q3UbTbl (getQ3Idx q3IdxTbl (facetMask m4 f))) = false :=
+      fun f => nat_blt_eq_false (by have := hmax f; omega)
+    exact checkTightLeaf_sound hclean
+      (checkOnePair_extract polyAscTbl polyDescTbl sumBiasedTbl q3IdxTbl q3UbTbl q3BaseTbl q3FacesTbl
+        (facetMask m4) hnb hnu hcLo hcHi hs0 hs1 hs2 hs3 hs4 hs5 (nat_ble_eq_false htot) hchk)
 
 lemma checkAllHi_mem {cLo ubLo : ℕ} {pe : PEntry} {his : List HiEntry}
     (hchk : checkAllHi polyAscTbl polyDescTbl sumBiasedTbl q3IdxTbl q3UbTbl q3BaseTbl q3FacesTbl
@@ -1638,32 +1699,7 @@ lemma checkAllP_mem {cLo ubLo : ℕ} {his : List HiEntry} {ps : List PEntry}
     {pe : PEntry} (hmemP : pe ∈ ps) {he : HiEntry} (hmemH : he ∈ his) :
     checkOnePair polyAscTbl polyDescTbl sumBiasedTbl q3IdxTbl q3UbTbl q3BaseTbl q3FacesTbl
       cLo ubLo pe he = true := by
-  induction ps with
-  | nil => cases hmemP
-  | cons p rest ih =>
-    simp only [checkAllP] at hchk
-    split at hchk
-    · rename_i hhead
-      rcases List.mem_cons.mp hmemP with rfl | htail
-      · exact checkAllHi_mem hhead hmemH
-      · exact ih hchk htail
-    · cases hchk
-
-lemma checkAllP_append {cLo ubLo : ℕ} {his : List HiEntry} {ps1 ps2 : List PEntry}
-    (h1 : checkAllP polyAscTbl polyDescTbl sumBiasedTbl q3IdxTbl q3UbTbl q3BaseTbl q3FacesTbl
-      cLo ubLo his ps1 = true)
-    (h2 : checkAllP polyAscTbl polyDescTbl sumBiasedTbl q3IdxTbl q3UbTbl q3BaseTbl q3FacesTbl
-      cLo ubLo his ps2 = true) :
-    checkAllP polyAscTbl polyDescTbl sumBiasedTbl q3IdxTbl q3UbTbl q3BaseTbl q3FacesTbl
-      cLo ubLo his (ps1 ++ ps2) = true := by
-  induction ps1 with
-  | nil => simpa [checkAllP] using h2
-  | cons p rest ih =>
-    simp only [List.cons_append, checkAllP] at h1 ⊢
-    split at h1
-    · rename_i hh
-      simp only [hh, ↓reduceIte]
-      exact ih h1
-    · cases h1
+  have hall := List.all_eq_true.mp hchk pe hmemP
+  exact checkAllHi_mem hall hmemH
 
 end TruthMines.HypercubeC6Turan

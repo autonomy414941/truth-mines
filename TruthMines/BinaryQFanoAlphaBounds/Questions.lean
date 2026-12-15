@@ -1,4 +1,3 @@
-import TruthMines.Frontier
 import TruthMines.BinaryQFanoAlphaBounds.NonSpanningAndMainBounds
 
 /-!
@@ -50,7 +49,6 @@ every hyperplane section `𝒦` on `𝔽_2^6` has at least `44` non-focal points
 `β`-flats (improving Kurz Theorem 6.10 from `41` / `22` to `44` / `19`), has at least `45`
 non-focal points and at most `18` `β`-flats whenever its focal points do not span `𝔽_2^6`, and
 there exists an explicit hyperplane section attaining `15` `β`-flats and `48` non-focal points. -/
-@[open_question, search_keys "q-analog of the Fano plane" "hyperplane section" "beta-flats" "focal points" "Sascha Kurz" "2611.30333"]
 def HyperplaneSectionNonFocal44AndBetaFlat19Bound : Prop :=
   (∀ 𝒦 : HyperplaneSection (Fin 6 → ZMod 2),
     44 ≤ (nonFocalPoints 𝒦).card ∧
@@ -83,7 +81,6 @@ every binary `q`-analogue of the Fano plane `𝒟 : BinaryQFanoDesign (Fin 7 →
 `92` non-`α`-points and at most `35` `α`-points globally, and at least `1863` five-subspaces that
 are not design `β`-flats (at most `804` design `β`-flats), improving Kurz (2026, Corollary 6.12)
 from `85`, `42`, and `1736` (`931`). -/
-@[open_question, search_keys "binary q-analog of the Fano plane" "alpha-points" "2-(7,3,1)_2" "Michael Kiermaier" "Sascha Kurz" "2611.30333"]
 def BinaryQFanoAlpha35AndNonAlpha92Bound : Prop :=
   ∀ 𝒟 : BinaryQFanoDesign (Fin 7 → ZMod 2),
     (∀ H : Submodule (ZMod 2) (Fin 7 → ZMod 2),
@@ -114,7 +111,6 @@ theorem binaryQFanoAlpha35AndNonAlpha92Bound_proved :
 /-- **Existence of a Binary `q`-Analogue of the Fano Plane (`2-(7, 3, 1)_2` Subspace Design)**:
 does there exist a collection of `3`-dimensional subspaces of `𝔽_2^7` such that every
 `2`-dimensional subspace of `𝔽_2^7` is contained in a unique `3`-dimensional block? -/
-@[open_question, search_keys "q-analog of the Fano plane" "2-(7,3,1)_2" "subspace design" "Simon Thomas" "Kiermaier Kurz Wassermann"]
 def BinaryQFanoPlaneExistenceQuestion : Prop :=
   Nonempty (BinaryQFanoDesign (Fin 7 → ZMod 2))
 
@@ -122,14 +118,12 @@ def BinaryQFanoPlaneExistenceQuestion : Prop :=
 does there exist a hyperplane section `𝒦 : HyperplaneSection (Fin 6 → ZMod 2)` with at least `16`
 `β`-flats (equivalently, fewer than `48` non-focal points; at most `19` `β`-flats by
 `card_betaFlats_le_19`)? -/
-@[open_question, search_keys "Problem 8.2" "beta-flats" "hyperplane section" "PG(5,2)" "Sascha Kurz" "2611.30333"]
 def HyperplaneSection16BetaFlatsExistenceQuestion : Prop :=
   ∃ 𝒦 : HyperplaneSection (Fin 6 → ZMod 2), 16 ≤ (betaFlats 𝒦).card
 
 /-- **No-`α`-Point Conjecture for Binary `q`-Fano Designs**:
 does every `2-(7, 3, 1)_2` subspace design have zero `α`-points (`alphaPoints 𝒟 = ∅`), matching
 the automorphism-nontrivial case proved by Kiermaier, Kurz, and Wassermann (2018)? -/
-@[open_question, search_keys "alpha-points" "q-analogs of the Fano plane" "geometric line spread" "Michael Kiermaier" "2611.30333"]
 def BinaryQFanoZeroAlphaPointsConjecture : Prop :=
   ∀ 𝒟 : BinaryQFanoDesign (Fin 7 → ZMod 2), (alphaPoints 𝒟).card = 0
 

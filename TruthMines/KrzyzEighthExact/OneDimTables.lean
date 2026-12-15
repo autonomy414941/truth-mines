@@ -1,3 +1,4 @@
+import TruthMines.Core.IntervalChainSoundness
 import TruthMines.KrzyzEighthExact.ExtremizerExistence
 
 /-!
@@ -588,21 +589,14 @@ def checkTailCell (c : TailCell) : Bool :=
       lipLhs ≤ lipRhs ∧
       1000000 * eInt + 268435456 * ((c.r1 : ℤ) + (c.r2 : ℤ)) < 735 * 1000 * 268435456)
 
-def checkChain : List TailCell → ℕ → ℕ → Bool
-  | [], cur, target => decide (cur = target)
-  | c :: cs, cur, target => decide (c.ka = cur) && checkTailCell c && checkChain cs c.kb target
+def checkChain : List TailCell → ℕ → ℕ → Bool :=
+  TruthMines.IntervalChain.checkContiguousChain TailCell.ka TailCell.kb checkTailCell
 
 private lemma checkChain_append :
     ∀ (xs ys : List TailCell) (a b c : ℕ),
       checkChain xs a b = true → checkChain ys b c = true →
-      checkChain (xs ++ ys) a c = true
-  | [], ys, a, b, c, h1, h2 => by
-      unfold checkChain at h1
-      simp only [decide_eq_true_eq] at h1
-      subst h1; exact h2
-  | x :: xs, ys, a, b, c, h1, h2 => by
-      simp only [List.cons_append, checkChain, Bool.and_eq_true] at h1 ⊢
-      exact ⟨h1.1, checkChain_append xs ys x.kb b c h1.2 h2⟩
+      checkChain (xs ++ ys) a c = true :=
+  TruthMines.IntervalChain.checkContiguousChain_append TailCell.ka TailCell.kb checkTailCell
 
 def tailCellsNearSevenHalves : List TailCell := [
   { ka := 448, kb := 449, L := vec9 4390 (-8526) 3792 (-1098) (-2483) (-1226) 193 1121 (-80), M := vec9 3488 (-2619) (-6099) 2428 3815 982 (-1246) (-805) 73, r1 := 93, r2 := 2912 },
@@ -944,26 +938,15 @@ private lemma checkTailCell_sound (c : TailCell) (hok : checkTailCell c = true)
   dsimp only at hint
   linarith
 
-private lemma checkChain_sound :
-    ∀ (cs : List TailCell) (cur target : ℕ),
-      checkChain cs cur target = true →
-      ∀ {t : ℝ}, (cur : ℝ) / 128 ≤ t → t < (target : ℝ) / 128 →
-      ∀ {p : ℂ → ℂ}, DifferentiableOn ℂ p (Metric.ball 0 1) →
-        p 0 = (t : ℂ) → (∀ z ∈ Metric.ball 0 1, 0 < (p z).re) →
-        ‖taylorCoeff (fun z => Complex.exp (-p z)) 8‖ < 735 / 1000
-  | [], cur, target, hok, t, h1, h2, _, _, _, _ => by
-      unfold checkChain at hok
-      simp only [decide_eq_true_eq] at hok
-      subst hok
-      linarith
-  | c :: cs, cur, target, hok, t, h1, h2, p, hp_d, hp0, hp_re => by
-      unfold checkChain at hok
-      simp only [Bool.and_eq_true, decide_eq_true_eq] at hok
-      rcases hok with ⟨⟨hka, hcell⟩, hrest⟩
-      subst hka
-      rcases le_or_gt t ((c.kb : ℝ) / 128) with hle_kb | hgt_kb
-      · exact checkTailCell_sound c hcell h1 hle_kb hp_d hp0 hp_re
-      · exact checkChain_sound cs c.kb target hrest hgt_kb.le h2 hp_d hp0 hp_re
+private lemma checkChain_sound (cs : List TailCell) (cur target : ℕ)
+    (hok : checkChain cs cur target = true)
+    {t : ℝ} (h1 : (cur : ℝ) / 128 ≤ t) (h2 : t < (target : ℝ) / 128)
+    {p : ℂ → ℂ} (hp_d : DifferentiableOn ℂ p (Metric.ball 0 1))
+    (hp0 : p 0 = (t : ℂ)) (hp_re : ∀ z ∈ Metric.ball 0 1, 0 < (p z).re) :
+    ‖taylorCoeff (fun z => Complex.exp (-p z)) 8‖ < 735 / 1000 := by
+  obtain ⟨c, _, hcell, hca, hcb⟩ :=
+    TruthMines.IntervalChain.checkContiguousChain_cover_sound hok h1 h2
+  exact checkTailCell_sound c hcell hca hcb hp_d hp0 hp_re
 
 /-- **Unconditional 1D Large-Mass Bound (`t ≥ 7 / 2`)**:
 for every `t ≥ 7 / 2` (`t ≥ 3.5`) and every holomorphic Herglotz function `p : 𝔻 → ℂ` with

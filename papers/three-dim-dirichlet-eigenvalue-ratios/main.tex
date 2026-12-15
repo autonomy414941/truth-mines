@@ -1,0 +1,523 @@
+\documentclass[11pt,letterpaper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{microtype}
+\PassOptionsToPackage{hyphens}{url}
+\usepackage[hidelinks,pdftitle={Kernel-Verified Upper Bounds for Low-Order Eigenvalue Ratios and Payne--Polya--Weinberger Sums of the Three-Dimensional Dirichlet Laplacian},pdfauthor={Toru Tanaka}]{hyperref}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Hz}{H^1_0(\Omega)}
+\newcommand{\Wz}{W^{1,1}_0(\Omega)}
+\newcommand{\ip}[2]{\langle #1, #2 \rangle}
+\newcommand{\us}{\_\allowbreak}
+\DeclareMathOperator{\tr}{tr}
+
+\setlength{\emergencystretch}{2em}
+
+\title{Kernel-Verified Upper Bounds for Low-Order Eigenvalue Ratios and Payne--P\'olya--Weinberger Sums of the Three-Dimensional Dirichlet Laplacian}
+
+\author{Toru Tanaka\\
+\small ORCID: \href{https://orcid.org/0009-0000-1892-9641}{\nolinkurl{0009-0000-1892-9641}}}
+
+\date{December 2026}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+Let $0 < \lambda_1(\Omega) \le \lambda_2(\Omega) \le \lambda_3(\Omega) \le \lambda_4(\Omega)$ denote the first four eigenvalues of the Dirichlet Laplacian on a bounded open set $\Omega \subset \R^3$, counted with multiplicity and with no regularity assumed on $\partial\Omega$.
+Write $K_3 := j_{3/2,1}^2 / j_{1/2,1}^2 = (j_{3/2,1}/\pi)^2 \approx 2.04575$ for the three-dimensional Euclidean ball ratio.
+We establish three universal strict upper bounds on bounded open sets equipped with a weak Dirichlet spectral datum, each formalized and verified end-to-end in the Lean~4 proof kernel:
+\begin{enumerate}
+\item $\lambda_3(\Omega)/\lambda_1(\Omega) < 1283/500 = 2.566$ without any external eigenvalue-ratio hypothesis (improving the author-derived $2.69504$ envelope of Yang's first inequality combined with the Hile--Protter / Ashbaugh--Benguria bound $x + 2y \le 6 + 1/x$, which remains unchanged under all published and 2026 preprint low-order inequalities);
+\item $\lambda_4(\Omega)/\lambda_1(\Omega) < 323/100 = 3.23$ without any external eigenvalue-ratio hypothesis (improving the $3.25696$ Yang + Hile--Protter / Ashbaugh--Benguria envelope, $3.25687$ with $\lambda_4/\lambda_2 < K_3$, and $3.25048$ when Cheng--Qi's 2011 preprint inequality is adjoined); and
+\item $(\lambda_2(\Omega) + \lambda_3(\Omega) + \lambda_4(\Omega))/\lambda_1(\Omega) < 167/25 = 6.68$ toward the three-dimensional Payne--P\'olya--Weinberger sum conjecture $\le 3K_3 \approx 6.13725$ whenever $\lambda_2/\lambda_1 \le 41/20$ (and hence whenever $\lambda_2/\lambda_1 \le K_3$, improving Thompson's $7$, the $6.78676$ Yang + Hile--Protter / Ashbaugh--Benguria envelope, and the full published/preprint envelope $6.74881$).
+\end{enumerate}
+The proof combines two hierarchical semidefinite moment relaxations over $\Hz$: a $29$-moment transverse-averaged $L^2(\Omega;\R^2)$ relaxation certified by $214$ rational dual Farkas pairs across $9$ subintervals of $[243/200, 7/3]$, and a $63$-moment three-step QR-flag relaxation certified by $589$ three-vertex barycentric rational dual Farkas triples across $42$ triangles ($10$ vertical strips covering $[123/100, 7/3]$), supplemented on five lower trapezoids by analytic Karush--Kuhn--Tucker sum-of-squares certificates from Yang's $m = 3$ inequality.
+\end{abstract}
+
+\noindent\textbf{MSC 2020:} Primary 35P15; Secondary 49R05, 35J05, 90C22, 68V20.\\
+\noindent\textbf{Keywords:} Dirichlet Laplacian, eigenvalue ratios, Payne--P\'olya--Weinberger conjecture, Yang's inequality, semidefinite moment relaxation, Lean~4 formalization.
+
+\section{Introduction and main results}
+\label{sec:intro}
+
+Let $\Omega \subset \R^n$ ($n \ge 2$) be a nonempty bounded open set and let
+\[
+0 < \lambda_1(\Omega) \le \lambda_2(\Omega) \le \lambda_3(\Omega) \le \lambda_4(\Omega) \le \cdots
+\]
+denote the eigenvalues of the Dirichlet Laplacian $-\Delta$ on $\Hz$, counted with multiplicity.
+In 1956, Payne, P\'olya, and Weinberger~\cite{payne1956} proved the scale-invariant planar inequalities $\lambda_2/\lambda_1 \le 3$ and $(\lambda_2+\lambda_3)/\lambda_1 \le 6$, which Thompson~\cite{thompson1969} extended in 1969 to general dimension $n \ge 2$ as
+\begin{equation}
+\label{eq:thompson}
+\frac{\lambda_2(\Omega)}{\lambda_1(\Omega)} \le 1 + \frac{4}{n},
+\qquad
+\frac{\lambda_2(\Omega) + \dots + \lambda_{n+1}(\Omega)}{\lambda_1(\Omega)} \le n + 4.
+\end{equation}
+They further conjectured two sharp isoperimetric inequalities in dimension $n$: first, that $\lambda_2(\Omega)/\lambda_1(\Omega)$ is maximized by the $n$-dimensional Euclidean ball $B^n$, where
+\[
+\frac{\lambda_2(B^n)}{\lambda_1(B^n)} = K_n := \frac{j_{n/2,1}^2}{j_{n/2-1,1}^2},
+\]
+with $j_{\nu,k}$ denoting the $k$-th positive zero of the Bessel function $J_\nu$; and second, the $n$-dimensional \emph{Payne--P\'olya--Weinberger (PPW) eigenvalue sum conjecture}~\cite[Conjecture~5]{ashbaugh1999},
+\begin{equation}
+\label{eq:ppw-sum}
+\frac{\lambda_2(\Omega) + \lambda_3(\Omega) + \dots + \lambda_{n+1}(\Omega)}{\lambda_1(\Omega)}
+\le n\,K_n,
+\end{equation}
+with equality on $B^n$, where $\lambda_2(B^n) = \dots = \lambda_{n+1}(B^n) = K_n \lambda_1(B^n)$.
+Ashbaugh and Benguria settled the first conjecture $\lambda_2/\lambda_1 \le K_n$ in 1992~\cite{ab1992annals,ab1992cmp} and deduced $\lambda_4/\lambda_2 < K_n$ and $\lambda_{2^k}/\lambda_1 < K_n^k$ by domain partitioning~\cite{ab1993proc}.
+By contrast, the sum conjecture~\eqref{eq:ppw-sum}---together with the determination of sharp universal upper bounds on individual higher ratios $\lambda_3/\lambda_1$ and $\lambda_4/\lambda_1$, for which balls are \emph{not} extremal---has remained open for seventy years in every dimension $n \ge 2$~\cite{ashbaugh1999,henrot2006}.
+
+In dimension $n = 3$, the half-integer Bessel functions reduce to elementary spherical profiles $J_{1/2}(z) = \sqrt{2/(\pi z)}\sin z$ and $J_{3/2}(z) = \sqrt{2/(\pi z)}(z^{-1}\sin z - \cos z)$, so $j_{1/2,1} = \pi$, $j_{3/2,1} \approx 4.49340946$ is the least positive root of $\tan z = z$, and
+\[
+K_3 = \frac{j_{3/2,1}^2}{\pi^2} \approx 2.04574852,
+\qquad
+2K_3 \approx 4.09149703,
+\qquad
+3K_3 \approx 6.13724555.
+\]
+While the planar ($n = 2$) problem for $\lambda_3/\lambda_1$ and $(\lambda_2+\lambda_3)/\lambda_1$ received specialized variational treatments from Brands, Marcellini, Ashbaugh--Benguria~\cite{ab1996}, and Chen--Zheng~\cite{chen2011}, in dimension $n = 3$ the standing universal upper bounds on $\lambda_3/\lambda_1$, $\lambda_4/\lambda_1$, and the three-term PPW sum $(\lambda_2+\lambda_3+\lambda_4)/\lambda_1$ have rested entirely on combining general-$n$ trace and moment inequalities:
+\begin{itemize}
+\item Thompson's bounds~\eqref{eq:thompson} ($\lambda_2/\lambda_1 \le 7/3$ and $(\lambda_2+\lambda_3+\lambda_4)/\lambda_1 \le 7$ for $n = 3$)~\cite{thompson1969};
+\item Hile and Protter's implicit trace inequality~\cite{hile1980} and its sharpened Ashbaugh--Benguria form~\cite{ab1993siam,ashbaugh1999} (equation~(3.43) of~\cite{ashbaugh1999}), which for $n = 3$ gives
+\begin{equation}
+\label{eq:hp-ab}
+\frac{\lambda_2 + \lambda_3 + \lambda_4}{\lambda_1} \le 6 + \frac{\lambda_1}{\lambda_2};
+\end{equation}
+\item Yang's first inequality~\cite{yang1991} (equation~(3.33) of~\cite{ashbaugh1999}), which in dimension $n = 3$ gives
+\begin{equation}
+\label{eq:yang-3d}
+\sum_{i=1}^m (\lambda_{m+1} - \lambda_i)(3\lambda_{m+1} - 7\lambda_i) \le 0
+\qquad (m \ge 1);
+\end{equation}
+\item Cheng and Qi's preprint~\cite[Theorem~1.1]{chengqi2011} (on connected piecewise-smooth domains), stating for $1 \le i \le n + 2$ that whenever $\lambda_2/\lambda_1 \ge 2 - \lambda_1/\lambda_i$, one has $(\lambda_2 + \dots + \lambda_{n+1})/\lambda_1 \le n + 3 + \lambda_1/\lambda_i$; and
+\item Wang and Xia's two-term reciprocal-gap theorem~\cite[Theorem~1.1]{wangxia2021}, proving for every $n \ge 2$ (and in particular $n = 3$) the sharp ball-attained inequality
+\begin{equation}
+\label{eq:wang-xia}
+\frac{\lambda_1(\Omega)}{\lambda_2(\Omega) - \lambda_1(\Omega)}
++ \frac{\lambda_1(\Omega)}{\lambda_3(\Omega) - \lambda_1(\Omega)}
+\ge \frac{2}{K_n - 1},
+\end{equation}
+together with the three-term reciprocal-gap inequality $\sum_{i=2}^4 \lambda_1/(\lambda_i-\lambda_1) \ge 3/(K_3-1)$ announced in the 2026 preprint of Li, Tang, and Zhang~\cite{li2026}.
+\end{itemize}
+
+Section~\ref{sec:literature} derives the exact numerical maxima of every combination of these external inequalities in dimension $n = 3$; Table~\ref{tab:comparison} summarizes the comparison alongside the largest values known on concrete three-dimensional domains.
+The central obstruction preventing trace inequalities such as~\eqref{eq:hp-ab}--\eqref{eq:yang-3d} from reaching tighter bounds in $\R^3$ is that summing coordinate trial functions $\varphi_{i,a} = x_a u_i - \sum_{j \le m}\ip{x_a u_i}{u_j}u_j$ with equal weights across all three spatial axes discards both the \emph{directional anisotropy} among the three axes (crucial when $\lambda_2/\lambda_1$ is far from $1$ and $u_2$ concentrates its dipole moment along a preferred axis) and the \emph{nonlinear ground-state profile} captured by fractional powers $u_1^\beta \in \Hz$ ($\beta > 1$).
+
+\begin{table}[t]
+\centering
+\caption{Universal upper bounds (including author-derived multi-inequality optimization envelopes) and largest known domain values for the first four Dirichlet Laplacian eigenvalues in $\R^3$ ($x = \lambda_2/\lambda_1$, $y = \lambda_3/\lambda_1$, $w = \lambda_4/\lambda_1$, $K_3 = (j_{3/2,1}/\pi)^2 \approx 2.04575$). Explicit maximizing points and derivations appear in Section~\ref{sec:literature}.}
+\label{tab:comparison}
+\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}llrr@{}}
+\toprule
+Quantity & Source / derived envelope & Exact / closed form & Decimal \\
+\midrule
+$\lambda_3/\lambda_1$ & Pure Yang ($m=2$) on $[1,7/3]$~\cite{yang1991,ashbaugh1999} & $(35+14\sqrt{2})/17$ & $3.22347$ \\
+ & Derived: Yang ($m=2$) + Thompson ($x+2y\le 7$)~\cite{thompson1969,yang1991} & $25/9$ & $2.77778$ \\
+ & Derived: Yang ($m=2$) + Hile--Protter / AB93~\eqref{eq:hp-ab}~\cite{hile1980,ab1993siam} & --- & $2.69504$ \\
+ & Derived: full published + preprint envelope~\cite{ab1992annals,ab1993siam,chengqi2011,wangxia2021,li2026} & --- & $2.69504$ \\
+ & \textbf{Theorem~\ref{thm:lam3} (no external ratio hypothesis)} & $\mathbf{< 1283/500}$ & $\mathbf{2.56600}$ \\
+ & Largest known domain ($\sqrt{19/8}\times\sqrt{19/8}\times\sqrt{19/3}$ box) & $43/19$ & $2.26316$ \\
+\midrule
+$\lambda_4/\lambda_1$ & Ashbaugh--Benguria partitioning~\cite{ab1993proc} & $4$ & $4.00000$ \\
+ & Derived: Yang ($m=2,3$) + Thompson ($x+y+w\le 7$)~\cite{thompson1969,yang1991} & $17/5$ & $3.40000$ \\
+ & Derived: Yang ($m=2,3$) + Hile--Protter / AB93~\eqref{eq:hp-ab}~\cite{ab1993siam,yang1991} & --- & $3.25696$ \\
+ & Derived: + Ashbaugh--Benguria ($w < K_3 x$)~\cite{ab1993proc} & --- & $3.25687$ \\
+ & Derived: full published + preprint envelope~\cite{ab1992annals,ab1993proc,ab1993siam,chengqi2011,wangxia2021,li2026} & --- & $3.25048$ \\
+ & \textbf{Theorem~\ref{thm:lam4} (no external ratio hypothesis)} & $\mathbf{< 323/100}$ & $\mathbf{3.23000}$ \\
+ & Largest known domain ($1\times\sqrt{2}\times\sqrt{2}$ box) & $5/2$ & $2.50000$ \\
+\midrule
+$\dfrac{\lambda_2+\lambda_3+\lambda_4}{\lambda_1}$ & Thompson ($n+4$ at $n=3$)~\cite{thompson1969} & $7$ & $7.00000$ \\
+ & Derived: Yang ($m=2,3$) + Hile--Protter / AB93~\eqref{eq:hp-ab}~\cite{ab1993siam,yang1991} & --- & $6.78676$ \\
+ & Derived: full published + preprint envelope~\cite{ab1992annals,ab1993proc,ab1993siam,chengqi2011,wangxia2021,li2026} & --- & $6.74881$ \\
+ & \textbf{Theorem~\ref{thm:ppw3} (under $x \le 41/20$, hence under $x \le K_3$)} & $\mathbf{< 167/25}$ & $\mathbf{6.68000}$ \\
+ & Conjectured maximum (Euclidean ball $B^3$, PPW~\eqref{eq:ppw-sum}) & $3K_3$ & $6.13725$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Statement of main results}
+\label{subsec:main}
+
+Throughout this paper, $\Omega \subset \R^3$ is an arbitrary bounded open set equipped with a weak Dirichlet spectral datum of the first three or first four modes over the concrete Sobolev norm-closure $\Hz = \overline{C_c^1(\Omega)}^{\|\cdot\|_{H^1}}$ (which agrees with $\overline{C_c^\infty(\Omega)}^{\|\cdot\|_{H^1}}$ by smooth mollification density; Definition~\ref{def:weak-spectrum}; no smoothness, connectedness, or eigenvalue-simplicity assumptions are imposed on $\Omega$, and the classical elliptic-PDE existence of weak $\Hz$ eigenfunctions with $u_1 \in L^\infty(\Omega)_+$ is taken as the input interface of the formalization).
+By ``free of external eigenvalue-ratio hypotheses'' we mean that no external spectral inequality---neither Ashbaugh--Benguria's $\lambda_2/\lambda_1 \le K_3$, nor Yang's inequalities, nor Wang--Xia's reciprocal-gap inequality---is assumed: Thompson's bound $\lambda_2/\lambda_1 \le 7/3$ and Yang's inequalities for $m = 1, 2, 3$ are proved internally from first principles over $\Hz$ (Proposition~\ref{prop:yang}).
+
+\begin{theorem}[Third-to-first Dirichlet eigenvalue ratio in $\R^3$]
+\label{thm:lam3}
+For every bounded open set $\Omega \subset \R^3$ admitting a weak first-three Dirichlet spectrum, without any external eigenvalue-ratio hypothesis,
+\[
+\frac{\lambda_3(\Omega)}{\lambda_1(\Omega)} < \frac{1283}{500} = 2.566.
+\]
+More precisely, on $[1, 243/200]$ Yang's $m = 2$ inequality yields $\lambda_3/\lambda_1 < 1283/500$, and on each of the nine adjacent rational subintervals $[x_{\mathrm{lo}}, x_{\mathrm{hi}}]$ partitioning $[243/200, 7/3]$ in Table~\ref{tab:part1}, $x = \lambda_2(\Omega)/\lambda_1(\Omega)$ satisfies the strict piecewise-affine bound
+\[
+\frac{\lambda_3(\Omega)}{\lambda_1(\Omega)}
+< t_{\mathrm{lo}} + \frac{t_{\mathrm{hi}} - t_{\mathrm{lo}}}{x_{\mathrm{hi}} - x_{\mathrm{lo}}}\,(x - x_{\mathrm{lo}}) \le \frac{1283}{500}.
+\]
+\end{theorem}
+
+\begin{theorem}[Fourth-to-first Dirichlet eigenvalue ratio in $\R^3$]
+\label{thm:lam4}
+For every bounded open set $\Omega \subset \R^3$ admitting a weak first-four Dirichlet spectrum, without any external eigenvalue-ratio hypothesis,
+\[
+\frac{\lambda_4(\Omega)}{\lambda_1(\Omega)} < \frac{323}{100} = 3.23.
+\]
+\end{theorem}
+
+\begin{theorem}[Three-term three-dimensional Payne--P\'olya--Weinberger sum bound]
+\label{thm:ppw3}
+Let $\Omega \subset \R^3$ be a bounded open set admitting a weak first-four Dirichlet spectrum. Whenever $\lambda_2(\Omega)/\lambda_1(\Omega) \le 41/20$---and in particular whenever $\lambda_2(\Omega)/\lambda_1(\Omega) \le K_3$~\textup{\cite[Theorem~1]{ab1992annals}}, since $K_3 < 2046/1000 < 41/20$---one has
+\[
+\frac{\lambda_2(\Omega) + \lambda_3(\Omega) + \lambda_4(\Omega)}{\lambda_1(\Omega)} < \frac{167}{25} = 6.68.
+\]
+\end{theorem}
+
+\subsection{Overview of the two-tier 3D relaxation strategy}
+
+Moving from two to three dimensions introduces two structural difficulties: (i) an orthonormal frame $(e_X, e_Y, e_Z)$ in $\R^3$ has $\dim SO(3) = 3$ rotational degrees of freedom rather than one planar angle, and (ii) bounding $\lambda_4/\lambda_1$ and $(\lambda_2+\lambda_3+\lambda_4)/\lambda_1$ couples \emph{two} free spectral parameters $(x, y) = (\lambda_2/\lambda_1, \lambda_3/\lambda_1)$ over a two-dimensional feasible region together with three orthonormal eigenfunctions $(u_1, u_2, u_3) \in \Hz^3$ and three-mode shifted Rayleigh--Ritz test functions.
+
+We resolve these difficulties through a two-tier architecture:
+\begin{enumerate}
+\item \emph{Part~I: Transverse-averaged $29$-moment relaxation in $L^2(\Omega;\R^2)$.} To bound $y = \lambda_3/\lambda_1$ as a function of $x = \lambda_2/\lambda_1$, we align the longitudinal axis $e_X \in S^2$ so that the transverse projection of the transition dipole $\int_\Omega u_1 \nabla u_2$ vanishes ($\ip{e_Y}{\int u_1 \nabla u_2} = \ip{e_Z}{\int u_1 \nabla u_2} = 0$) while $\ip{e_X}{\int u_1 \nabla u_2} \ge 0$. Instead of tracking $e_Y$ and $e_Z$ separately, we sum all transverse moments over $\{e_Y, e_Z\}$, viewing transverse vector fields as elements of $L^2(\Omega;\R^2)$ with positive semidefinite inner-product matrix $G(F,H) = \int_\Omega \ip{F}{H}_{\R^2}$. By three-dimensional integration by parts, $\partial_Y Y + \partial_Z Z = 2$ (as opposed to $1$ for a single coordinate), yielding a $29$-moment semidefinite system $\mathcal{S}_{3\mathrm{D}}^{\mathrm{tr}}(x,t;C)$ whose nonconvexity is confined to three scalar parameters $(p, m, c) \in [0,\infty)\times[0,1]^2$. Sharing multipliers on all $x$-dependent constraints across interval endpoints certifies affine curves $t(x)$ via $214$ exact rational dual certificate pairs across $9$ intervals covering $[243/200, 7/3]$.
+\item \emph{Part~II: Full $63$-moment QR-flag relaxation and three-vertex triangle interpolation.} Once Part~I confines $(x,y)$ for $x \in [123/100, 7/3]$ to the explicit polygonal region $x \le y \le t_3(x)$, we construct an adapted orthonormal triple $(e_X, e_Y, e_Z) \in SO(3)$ by a three-step Gram--Schmidt / QR-flag procedure that simultaneously kills three transition-dipole components ($\ip{e_Z}{\int u_1\nabla u_2} = \ip{e_Z}{\int u_1\nabla u_3} = \ip{e_Y}{\int u_1\nabla u_2} = 0$) and enforces three sign gauges ($\ip{e_X}{\int u_1\nabla u_2} \ge 0$, $\ip{e_Y}{\int u_1\nabla u_3} \ge 0$, $\ip{e_Z}{\int u_2\nabla u_3} \ge 0$, using $(u_3, \nabla u_3) \mapsto (-u_3, -\nabla u_3)$ for the last sign). Integration by parts over $(u_1, u_2, u_3, u_1^\beta)$ produces a $63$-moment system $\mathcal{S}_{3\mathrm{D}}^{\mathrm{full}}(x,y,w;C)$ with $16\times 16$, $4\times 4$, and $3\times 3$ Gram PSD blocks and nonconvex box parameters $(p, c_Y, c_Z) \in [0,\infty)\times[0,1]^2$. Partitioning the $(x,y)$ domain into $10$ vertical strips ($21$ trapezoids, split along a diagonal into $42$ triangles, plus $5$ lower trapezoids handled analytically via Yang's $m = 3$ inequality), we certify $w < \min(323/100, 167/25 - x - y)$ on every triangle by sharing multipliers across all \emph{three} triangle vertices on every $(x,y,w)$-dependent constraint ($589$ rational dual triples in total).
+\end{enumerate}
+
+\section{Literature baselines and domain benchmarks in \texorpdfstring{$\R^3$}{R3}}
+\label{sec:literature}
+
+Because multi-inequality upper bounds on $\lambda_3/\lambda_1$, $\lambda_4/\lambda_1$, and $(\lambda_2+\lambda_3+\lambda_4)/\lambda_1$ in dimension $n = 3$ are not tabulated in a single prior source, we derive here the exact numerical maxima of the optimization envelopes formed by all published universal inequalities (and recent preprints), using $j_{3/2,1} \approx 4.4934094579$ and $K_3 = (j_{3/2,1}/\pi)^2 \approx 2.0457485159$.
+Write $x = \lambda_2/\lambda_1$, $y = \lambda_3/\lambda_1$, and $w = \lambda_4/\lambda_1$, with $1 \le x \le y \le w$.
+
+\paragraph{Upper-branch curves from Yang's first inequality.}
+For $n = 3$ and $m = 2$, Yang's inequality~\eqref{eq:yang-3d} simplifies to $6y^2 - 10(1+x)y + 7(1+x^2) \le 0$, giving
+\begin{equation}
+\label{eq:Y2}
+y \le Y_2(x) := \frac{5(1+x) + \sqrt{-17x^2 + 50x - 17}}{6}.
+\end{equation}
+Over $[1, 7/3]$, $Y_2'(x) = 0$ solves $17x - 25 = 5\sqrt{-17x^2 + 50x - 17}$, i.e., $17x^2 - 50x + 25 = 0$, attaining its unique maximum in $[1, 7/3]$ at $x_* = (25 + 10\sqrt{2})/17 \approx 2.30247857$ with $Y_2(x_*) = (35 + 14\sqrt{2})/17 \approx 3.22346999$.
+On $[1, K_3]$, $Y_2$ is strictly increasing and attains $Y_2(K_3) \approx 3.16486460$.
+
+Similarly, for $n = 3$ and $m = 3$,~\eqref{eq:yang-3d} reads $9w^2 - 10(1+x+y)w + 7(1+x^2+y^2) \le 0$, yielding
+\begin{equation}
+\label{eq:Y3}
+w \le Y_3(x,y) := \frac{5(1+x+y) + \sqrt{25(1+x+y)^2 - 63(1+x^2+y^2)}}{9}.
+\end{equation}
+
+\paragraph{1. Baselines for $\lambda_3/\lambda_1$.}
+Since $w \ge y$, Thompson's $x + y + w \le 7$ implies $x + 2y \le 7$, which intersects $y = Y_2(x)$ at $x = 13/9$ with $y = 25/9 \approx 2.77777778$.
+Replacing $7$ by the Hile--Protter / Ashbaugh--Benguria bound~\eqref{eq:hp-ab} gives $y \le (6 + 1/x - x)/2$, which is strictly decreasing on $[1, \infty)$ while $Y_2(x)$ is strictly increasing on $[1, 2]$. Their unique crossing occurs at $x_* \approx 1.35043138$, giving
+\[
+\frac{\lambda_3}{\lambda_1} \le Y_2(x_*) = \frac{6 + 1/x_* - x_*}{2} \approx 2.69503637.
+\]
+At $(x_*, y_*, w_*) = (1.35043138, 2.69503637, 2.69503637)$, every other known inequality is strictly slack: $K_3 x_* \approx 2.76264 > w_*$~\cite{ab1992annals,ab1993proc}; in Cheng--Qi~\cite[Theorem~1.1]{chengqi2011} for $i = 3, 4$, $2 - 1/y_* = 2 - 1/w_* \approx 1.62895 > x_*$ so alternative~(1) holds; in Wang--Xia~\eqref{eq:wang-xia}, $(x_*-1)^{-1} + (y_*-1)^{-1} \approx 3.44358 > 2/(K_3-1) \approx 1.91251$; and in Li--Tang--Zhang~\cite{li2026}, $(x_*-1)^{-1} + 2(y_*-1)^{-1} \approx 4.03354 > 3/(K_3-1) \approx 2.86876$. Thus $2.69503637$ is the exact maximum of the entire published and preprint inequality system. Theorem~\ref{thm:lam3} lowers this bound to $1283/500 = 2.566$. On concrete domains, a rectangular box with side lengths $\sqrt{19/8}, \sqrt{19/8}, \sqrt{19/3}$ (where modes $(1,2,1)$, $(2,1,1)$, and $(1,1,3)$ coincide) achieves $\lambda_3/\lambda_1 = 43/19 \approx 2.26315789$, exceeding the ball value $K_3 \approx 2.04574852$.
+
+\paragraph{2. Baselines for $\lambda_4/\lambda_1$.}
+Ashbaugh--Benguria's partitioning theorem~\cite{ab1993proc} gives $\lambda_4/\lambda_1 \le j_{1/2,2}^2 / j_{1/2,1}^2 = (2\pi/\pi)^2 = 4$.
+Maximizing $\min(Y_3(x,y), 7 - x - y)$ subject to $1 \le x \le y \le Y_2(x)$ attains $17/5 = 3.4$ at $x = y = 9/5$.
+Replacing $7 - x - y$ by $6 + 1/x - x - y$ from~\eqref{eq:hp-ab}, the constrained maximum of $\min(Y_3(x,y), 6 + 1/x - x - y)$ over $1 \le x \le y \le Y_2(x)$ occurs at an interior point along the active level curve $Y_3(x,y) = 6 + 1/x - x - y$ where $\partial_x Y_3 - (1 + x^{-2})\partial_y Y_3 = 0$, namely at $(x_*, y_*) \approx (1.58128682, 1.79414809)$ (strictly inside $x_* < y_* < Y_2(x_*) \approx 2.88811567$), where direct substitution gives
+\[
+Y_3(x_*, y_*) = 6 + \frac{1}{x_*} - x_* - y_* \approx 3.25696143.
+\]
+Adjoining Ashbaugh--Benguria's nodal-partition bound $w < K_3 x$~\cite{ab1993proc} (since $K_3 x_* \approx 3.23492 < 3.25696$ at $x_* = 1.58128682$) shifts the published peer-reviewed maximum slightly to the three-way intersection $Y_3(x,y) = 6 + 1/x - x - y = K_3 x$ at $(x_\dagger, y_\dagger) \approx (1.59201659, 1.77925200)$, yielding
+\[
+w \le K_3 x_\dagger = Y_3(x_\dagger, y_\dagger) \approx 3.25686557
+\]
+(where Wang--Xia~\eqref{eq:wang-xia} and Li--Tang--Zhang~\cite{li2026} are both slack).
+If one further adjoins Cheng--Qi's preprint~\cite[Theorem~1.1]{chengqi2011} on connected piecewise-smooth domains, for $i = 3$ one has $x \ge 2 - 1/y$ throughout this region, imposing $x + y + w \le 6 + 1/y$; because $1/y < 1/x$ whenever $y > x$, this pushes the maximizer onto the diagonal $y = x$ at $x_\ddagger = y_\ddagger \approx 1.67353174$, where
+\[
+Y_3(x_\ddagger, x_\ddagger) = 6 + \frac{1}{x_\ddagger} - 2x_\ddagger \approx 3.25047523
+\]
+(at this point $K_3 x_\ddagger \approx 3.42363 > w$, Cheng--Qi for $i = 4$ satisfies alternative~(1) since $2 - 1/w \approx 1.69235 > x_\ddagger$, Wang--Xia has $2/(x_\ddagger-1) \approx 2.96942 > 1.91251$, and Li--Tang--Zhang has $2/(x_\ddagger-1) + (w-1)^{-1} \approx 3.41377 > 2.86876$).
+Theorem~\ref{thm:lam4} proves $\lambda_4/\lambda_1 < 323/100 = 3.23$ without any external ratio assumption. On concrete domains, a $1 \times \sqrt{2} \times \sqrt{2}$ rectangular box achieves $\lambda_4/\lambda_1 = 5/2 = 2.5$.
+
+\paragraph{3. Baselines for $(\lambda_2+\lambda_3+\lambda_4)/\lambda_1$.}
+Thompson~\eqref{eq:thompson} gives $7$.
+Under Yang ($m = 2, 3$) and~\eqref{eq:hp-ab} alone, for fixed $x$ the function $y \mapsto y + Y_3(x,y)$ attains an interior maximum on $[x, Y_2(x)]$ where $1 + \partial_y Y_3(x,y) = 0$; equating $x + \max_{y \in [x, Y_2(x)]}(y + Y_3(x,y)) = 6 + 1/x$ yields $(x_*, y_*, w_*) \approx (1.27103576, 2.53326767, 2.98245649)$ (with $y_* < Y_2(x_*) \approx 2.62068854$ and $w_* = Y_3(x_*, y_*)$), giving $x_* + y_* + w_* = 6 + 1/x_* \approx 6.78675993$.
+Adjoining Ashbaugh--Benguria's $w < K_3 x$~\cite{ab1993proc} caps $w$ below $Y_3(x,y)$ in this range, so $x + y + w$ is maximized along $y = Y_2(x)$ and $w = K_3 x$ where $x + Y_2(x) + K_3 x = 6 + 1/x$ at $x_\dagger \approx 1.33545928$, $y_\dagger = Y_2(x_\dagger) \approx 2.68133300$, and $w_\dagger = K_3 x_\dagger \approx 2.73201384 < Y_3(x_\dagger, y_\dagger) \approx 2.89288094$, giving
+\[
+\frac{\lambda_2 + \lambda_3 + \lambda_4}{\lambda_1} \le 6 + \frac{1}{x_\dagger} \approx 6.74880606
+\]
+(at this point $2 - 1/y_\dagger \approx 1.62705 > x_\dagger$ and $2 - 1/w_\dagger \approx 1.63397 > x_\dagger$, so Cheng--Qi's $i = 3, 4$ alternatives~(1) hold, while Wang--Xia and Li--Tang--Zhang give $3.57575 > 1.91251$ and $4.15312 > 2.86876$). Theorem~\ref{thm:ppw3} lowers this bound to $167/25 = 6.68$, toward the conjectured ball maximum $3K_3 \approx 6.13725$.
+
+\begin{remark}[Two-term sum $(\lambda_2+\lambda_3)/\lambda_1$ in $\R^3$]
+Although our Part~I curve $y < t(x)$ in Table~\ref{tab:part1} also implies $(x + y) < 31709/7500 \approx 4.22787$ under $x \le K_3$ alone (improving the peer-reviewed $4.26728$ Hile--Protter / Ashbaugh--Benguria bound and $4.19782$ with Wang--Xia~\eqref{eq:wang-xia}, or $< 149381/36000 \approx 4.14947$ when combined directly with~\eqref{eq:wang-xia}), we do not list two-term sum bounds among our main results because combining~\eqref{eq:hp-ab} ($x + 2y \le 6 + 1/x$) with $w \ge y$ and the 2026 three-term reciprocal-gap preprint of Li, Tang, and Zhang~\cite{li2026} ($(x-1)^{-1} + 2(y-1)^{-1} \ge 3/(K_3-1)$) already yields $x + y \le 4.13191$ (attained at $x \approx 1.66345$), or $4.11276$ when further combined with Cheng--Qi~\cite{chengqi2011}.
+\end{remark}
+
+\section{Three-dimensional Sobolev calculus, Bessel enclosures, and Yang inequalities}
+\label{sec:prelim}
+
+\subsection{Concrete \texorpdfstring{$\Hz$}{H10(Omega)} norm-closure without boundary smoothness}
+
+To avoid any Lipschitz or piecewise-$C^1$ boundary hypothesis on $\Omega \subset \R^3$, we work directly with norm closures of compactly supported smooth test functions (\texttt{Sobolev\allowbreak Calculus3D.lean}).
+Identify $\R^3$ with $\mathtt{Space3} := \R \times (\R \times \R)$ equipped with the Euclidean dot product $\ip{u}{v} = u_1 v_1 + u_2 v_2 + u_3 v_3$.
+A function $\varphi : \R^3 \to \R$ belongs to $\mathtt{IsTestFunction3}(\Omega)$ ($C_c^1(\Omega)$) if $\varphi \in C^1(\R^3)$ (\texttt{ContDiff} $\R\;1$) and has compact topological support $\operatorname{supp}(\varphi) \subseteq \Omega$.
+By Fubini's theorem and the one-dimensional fundamental theorem of calculus on bounded intervals containing $\operatorname{supp}(\varphi)$, every $\varphi \in C_c^1(\Omega)$ satisfies $\int_{\R^3} \partial_a \varphi(p)\,dp = 0$ for $a \in \{1, 2, 3\}$ (\texttt{IsTestFunction3.integral\us fderiv\us eq\us zero}); moreover, on $C^2$ functions the coordinate trace $\Delta u = \partial_{11} u + \partial_{22} u + \partial_{33} u$ agrees identically with Mathlib's \texttt{InnerProductSpace.Laplacian} under the linear isometry $\mathtt{space3EuclideanEquiv} : \mathtt{Space3} \simeq_L \mathtt{EuclideanSpace}\;\R\;(\mathtt{Fin}\;3)$ (\texttt{spatialLaplacian\us eq\us mathlib\us laplacian}).
+Because $C_c^\infty(\Omega) \subset C_c^1(\Omega)$ is dense in $C_c^1(\Omega)$ in both the $W^{1,1}(\R^3)$ and $H^1(\R^3)$ norms via standard Friedrichs mollification, taking norm closures over $C_c^1(\Omega)$ produces the exact same spaces $\Wz$ and $\Hz$ as taking norm closures over $C_c^\infty(\Omega)$ while closing directly under $C^1$ multiplication and $C^1$ composition without auxiliary mollifiers.
+
+\begin{definition}[Weak Sobolev closures and weak Dirichlet spectra]
+\label{def:weak-spectrum}
+Let $\Omega \subset \R^3$ be open and bounded.
+\begin{enumerate}
+\item[\textup{(a)}] A pair $(F, dF)$ belongs to $\Wz$ (\texttt{MemW11Zero3}) if $F \in L^1(\R^3)$, $dF \in L^1(\R^3;\R^3)$, both vanish outside $\Omega$, and there exist $\varphi_n \in C_c^1(\Omega)$ with $\|F - \varphi_n\|_{L^1} + \|dF - \nabla\varphi_n\|_{L^1} \to 0$.
+\item[\textup{(b)}] A pair $(u, du)$ belongs to $\Hz$ (\texttt{MemH1Zero3}) if $u \in L^2(\R^3)$, $du \in L^2(\R^3;\R^3)$, both vanish outside $\Omega$, and there exist $\varphi_n \in C_c^1(\Omega)$ with $\|u - \varphi_n\|_{L^2}^2 + \|du - \nabla\varphi_n\|_{L^2}^2 \to 0$.
+\item[\textup{(c)}] A \emph{weak first-three Dirichlet spectrum} (\texttt{Dirichlet\allowbreak First3\allowbreak Spectrum3D}) on $\Omega$ consists of $0 < \lambda_1 \le \lambda_2 \le \lambda_3$ and $L^2$-orthonormal pairs $(u_1, du_1), (u_2, du_2) \in \Hz$ with $0 \le u_1(p) \le M$ everywhere, satisfying the weak eigenvalue equations $\int \ip{du_i}{d\varphi} = \lambda_i \int u_i \varphi$ ($i = 1, 2$) and the orthogonal Rayleigh--Ritz variational inequalities for $\lambda_2$ (on $\{u_1\}^\perp \cap \Hz$) and $\lambda_3$ (on $\{u_1, u_2\}^\perp \cap \Hz$).
+\item[\textup{(d)}] A \emph{weak first-four Dirichlet spectrum} (\texttt{Dirichlet\allowbreak First4\allowbreak Spectrum3D}) extends \texttt{Dirichlet\allowbreak First3\allowbreak Spectrum3D} by $\lambda_4 \ge \lambda_3$, a third $L^2$-unit pair $(u_3, du_3) \in \Hz$ orthogonal to $u_1, u_2$ satisfying $\int \ip{du_3}{d\varphi} = \lambda_3 \int u_3 \varphi$, and the Rayleigh--Ritz inequality $\lambda_4 \int \varphi^2 \le \int |d\varphi|^2$ on $\{u_1, u_2, u_3\}^\perp \cap \Hz$.
+\end{enumerate}
+\end{definition}
+
+We verify non-vacuity of $\Hz$ on $(0,1)^3$ explicitly via a $C^1$ tensor-product quartic bump (\texttt{exists\us positive\us memH1Zero3\us unitCube3}), and establish the full boundary-free calculus needed for our moment identities (\texttt{Sobolev\allowbreak Calculus3D.lean}):
+\begin{lemma}[Boundary-free integration by parts and fractional powers]
+\label{lem:sobolev}
+Let $\Omega \subset \R^3$ be open and bounded.
+\begin{enumerate}
+\item[\textup{(i)}] For every $(F, dF) \in \Wz$ and $e \in \R^3$, $\int_{\R^3} \ip{e}{dF(p)}\,dp = 0$; if $\ell(p) = \ip{a}{p} + c$ is affine, then $\int_{\R^3} \ell(p)\ip{e}{dF(p)}\,dp = -\ip{a}{e}\int_{\R^3} F(p)\,dp$.
+\item[\textup{(ii)}] $\Hz$ is closed under linear combinations and multiplication by affine functions $\ell(p)$ (with weak gradient $(\nabla\ell) u + \ell\,du$), and the product of $(u,du),(w,dw) \in \Hz$ belongs to $\Wz$ with weak gradient $w\,du + u\,dw$.
+\item[\textup{(iii)}] If $(u,du) \in \Hz$ satisfies $0 \le u(p) \le M$ everywhere and $\beta > 1$, then $(u^\beta, \beta u^{\beta-1} du) \in \Hz$ (\texttt{MemH1Zero3.rpow\us of\us nonneg\us bdd}), proved by smoothing the truncated power $t \mapsto \max(t,0)^\beta$ near $0$ and passing to the $L^2$ limit via Lebesgue's dominated convergence theorem.
+\end{enumerate}
+\end{lemma}
+
+\subsection{Half-integer Bessel zeros from Mathlib's \texorpdfstring{\texttt{Complex.besselJ}}{Complex.besselJ}}
+
+In \texttt{Bessel\allowbreak Zero\allowbreak Ratio3D.lean}, we define $j_{1/2,1}$ (\texttt{firstZero\allowbreak BesselJ1Over2}) and $j_{3/2,1}$ (\texttt{firstZero\allowbreak BesselJ3Over2}) directly as $\inf\{x > 0 : J_\nu(x) = 0\}$ for Mathlib's hypergeometric series definition \texttt{Complex.besselJ}, and set \texttt{ashbaugh\allowbreak Benguria\allowbreak Constant3D} $:= (j_{3/2,1}/j_{1/2,1})^2$.
+
+\begin{lemma}[Spherical Bessel identities and rational enclosure of $K_3$]
+\label{lem:bessel}
+For every real $x > 0$:
+\begin{enumerate}
+\item[\textup{(a)}] $\mathtt{Complex.besselJ}(1/2, x) = 0 \iff \sin x = 0$, whence $j_{1/2,1} = \pi$;
+\item[\textup{(b)}] $\mathtt{Complex.besselJ}(3/2, x) = 0 \iff \sin x - x\cos x = 0$;
+\item[\textup{(c)}] Alternating partial sums of the reduced hypergeometric series give $31415/10000 < \pi < 31416/10000$, $44934/10000 < j_{3/2,1} < 44935/10000$, and
+\[
+\frac{20456}{10000} < K_3 = \frac{j_{3/2,1}^2}{\pi^2} < \frac{2046}{1000} < \frac{41}{20}.
+\]
+\end{enumerate}
+\end{lemma}
+
+\subsection{First-principles proofs of 3D Yang's first inequalities (\texorpdfstring{$m = 1, 2, 3$}{m = 1, 2, 3})}
+
+Rather than importing Thompson~\eqref{eq:thompson} or Yang~\eqref{eq:yang-3d} as external axioms, \texttt{Yang\allowbreak Inequalities3D.lean} proves all three cases $m \in \{1, 2, 3\}$ of~\eqref{eq:yang-3d} directly from Definition~\ref{def:weak-spectrum} and Lemma~\ref{lem:sobolev}.
+
+\begin{proposition}[3D Thompson and Yang inequalities without boundary smoothness]
+\label{prop:yang}
+Let $\Omega \subset \R^3$ be a bounded open set.
+\begin{enumerate}
+\item[\textup{(a)}] On any \texttt{Dirichlet\allowbreak First3\allowbreak Spectrum3D}, $3\lambda_2 \le 7\lambda_1$ ($\lambda_2/\lambda_1 \le 7/3$) and $(\lambda_3-\lambda_1)(3\lambda_3-7\lambda_1) + (\lambda_3-\lambda_2)(3\lambda_3-7\lambda_2) \le 0$. In particular, whenever $\lambda_2/\lambda_1 \le 243/200 = 1.215$, $\lambda_3/\lambda_1 < 1283/500 = 2.566$.
+\item[\textup{(b)}] On any \texttt{Dirichlet\allowbreak First4\allowbreak Spectrum3D}, $\sum_{i=1}^3 (\lambda_4-\lambda_i)(3\lambda_4-7\lambda_i) \le 0$. In particular, whenever $9w_0^2 - 10(1+x+y)w_0 + 7(1+x^2+y^2) > 0$ and $3w_0 \ge 5(1+x+y)/3$ at $(x,y) = (\lambda_2/\lambda_1, \lambda_3/\lambda_1)$, one has $\lambda_4/\lambda_1 < w_0$ (\texttt{yang4\us ratio\us lt\us of\us quadratic\us pos}). For $x \le 123/100$ (with $y < 1283/500$ from Theorem~\ref{thm:lam3}), this already yields $\lambda_4/\lambda_1 < 323/100$ and $(\lambda_2+\lambda_3+\lambda_4)/\lambda_1 < 167/25$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}[Proof sketch]
+For each coordinate $a \in \{1,2,3\}$ and mode $i \in \{1,\dots,m\}$, test the $m$-mode shifted Rayleigh--Ritz inequality against $\varphi_{i,a}(p) = p_a u_i(p) - \sum_{j=1}^m b_{a,i,j} u_j(p) \in \Hz$, where $b_{a,i,j} = \int p_a u_i u_j$.
+Lemma~\ref{lem:sobolev}(i)--(ii) yields the commutator identity $\int \ip{du_j}{\nabla(p_a u_i)} - \lambda_j b_{a,i,j} = \int u_i \partial_a u_j = -d_{a,i,j}$ with $d_{a,i,j} := \int u_j \partial_a u_i = -d_{a,j,i}$ and $\int p_a \ip{du_i}{du_i} = \lambda_i b_{a,i,i}$.
+Consequently $\int |\nabla\varphi_{i,a}|^2 - \lambda_{m+1}\int \varphi_{i,a}^2 = (\lambda_i - \lambda_{m+1})\int p_a^2 u_i^2 + \int u_i^2 + \sum_{j=1}^m (\lambda_{m+1}-\lambda_j)b_{a,i,j}^2 - 2\sum_{j=1}^m d_{a,i,j} b_{a,i,j}$.
+Multiplying the $(i,a)$ inequality by $(\lambda_{m+1}-\lambda_i)^2$, pairing $(i,j)$ terms via antisymmetry $d_{a,j,i} = -d_{a,i,j}$, bounding $\sum_{j=1}^m d_{a,i,j}^2 \le \int (\partial_a u_i)^2$ by Bessel's inequality, and summing over $a \in \{1,2,3\}$ and $i \in \{1,\dots,m\}$ eliminates $\sum_a \int (\partial_a u_i)^2 = \lambda_i$ and $\int u_i^2 = 1$, producing $(\lambda_{m+1}-\lambda_m)\sum_{i=1}^m (\lambda_{m+1}-\lambda_i)(3\lambda_{m+1}-7\lambda_i) \le 0$ whenever $\lambda_{m+1} > \lambda_m$ (while $\lambda_{m+1} = \lambda_m$ satisfies~\eqref{eq:yang-3d} directly).
+\end{proof}
+
+\section{Part~I: Transverse-averaged \texorpdfstring{$29$}{29}-moment relaxation for \texorpdfstring{$\lambda_3/\lambda_1$}{lambda3/lambda1}}
+\label{sec:part1}
+
+Fix a bounded open set $\Omega \subset \R^3$ with a weak first-three spectrum $S$, and choose an orthonormal triple $(e_X, e_Y, e_Z) \in SO(3)$ via \texttt{exists\us transverse\us orthonormal\us triple3} around the dipole vector $v_{12} := \int_\Omega u_1(p)\,du_2(p)\,dp \in \R^3$ so that
+\begin{equation}
+\label{eq:transverse-gauge}
+\ip{e_X}{v_{12}} \ge 0,
+\qquad
+\ip{e_Y}{v_{12}} = \ip{e_Z}{v_{12}} = 0.
+\end{equation}
+Define centered scaled coordinates $X(p) = \sqrt{\lambda_1}\,\ip{e_X}{p - \bar p}$, $Y(p) = \sqrt{\lambda_1}\,\ip{e_Y}{p - \bar p}$, $Z(p) = \sqrt{\lambda_1}\,\ip{e_Z}{p - \bar p}$ around the ground-state centroid $\bar p = \int_\Omega p\,u_1(p)^2\,dp$, and normalized directional derivatives $D_A u = \lambda_1^{-1/2}\ip{e_A}{du}$ for $A \in \{X, Y, Z\}$, so that $\int (D_X u_1^2 + D_Y u_1^2 + D_Z u_1^2) = 1$, $\int (D_X u_2^2 + D_Y u_2^2 + D_Z u_2^2) = x := \lambda_2/\lambda_1$, and $\int X u_1^2 = \int Y u_1^2 = \int Z u_1^2 = 0$.
+
+\subsection{Transverse \texorpdfstring{$L^2(\Omega;\R^2)$}{L2(Omega; R2)} moments and integration-by-parts relations}
+
+Rather than introducing separate moments for $Y$ and $Z$, we combine every transverse pair into an $\R^2$-valued field $(F_Y, F_Z) \in L^2(\Omega;\R^2)$ and define $29$ real moments $m_0, \dots, m_{28}$ (\texttt{TransverseSystem3D.lean}, \texttt{Transverse\allowbreak Variational3D.lean}):
+\begin{itemize}
+\item $17$ longitudinal and cross-energy moments matching the planar basis on $u_1, u_2, X, D_X$, and $u_1^\beta$ ($\beta > 1$ rational, with $q_0 = \int u_1^{2\beta}$ and $\int |\nabla u_1^\beta|^2 / \lambda_1 = \frac{\beta^2}{2\beta-1}\int u_1^{2\beta}$ via Lemma~\ref{lem:sobolev}(iii)); and
+\item $12$ transverse-summed moments over $R^2 := Y^2 + Z^2$ and $\nabla_{\mathrm{tr}} := (D_Y, D_Z)$, including $m_{\mathrm{tr}} = \int (D_Y u_1^2 + D_Z u_1^2)$, $e_{2,\mathrm{tr}} = \int (D_Y u_2^2 + D_Z u_2^2)$, $v_{1,\mathrm{tr}} = \int R^2 u_1^2$, $v_{2,\mathrm{tr}} = \int R^2 u_2^2$, $w_{\mathrm{tr}} = \int R^2 u_1 u_2$, $g_{\mathrm{tr}} = \int (Y u_2 D_Y u_1 + Z u_2 D_Z u_1)$, and the transverse inner products against $u_1^\beta$ and $X u_1$.
+\end{itemize}
+Because $\partial_Y Y + \partial_Z Z = 2$ in $\R^3$ (as opposed to $\partial_Y Y = 1$ in $\R^2$), every integration-by-parts divergence identity in the transverse block carries trace constant $2$:
+\begin{equation}
+\label{eq:3d-trace-2}
+\int_\Omega (Y\,D_Y(u_1^2) + Z\,D_Z(u_1^2)) = -2\int_\Omega u_1^2 = -2,
+\qquad
+\int_\Omega (Y\,D_Y(u_2^2) + Z\,D_Z(u_2^2)) = -2,
+\end{equation}
+\begin{equation}
+\label{eq:3d-virial}
+\int_\Omega R^2 |\nabla u_1|^2 / \lambda_1 = \int_\Omega R^2 u_1^2 + 2,
+\qquad
+\int_\Omega R^2 |\nabla u_2|^2 / \lambda_1 = x\int_\Omega R^2 u_2^2 + 2,
+\end{equation}
+while the transverse gauge~\eqref{eq:transverse-gauge} forces $g_{\mathrm{tr}} = \frac{x-1}{2} w_{\mathrm{tr}}$.
+The Gram matrices on $L^2(\Omega)$ (longitudinal $11\times 11$ block) and on $L^2(\Omega;\R^2)$ (transverse $3\times 3$ and $2\times 2$ blocks on $\{(Y u_1, Z u_1),\allowbreak (Y u_2, Z u_2),\allowbreak (D_Y u_1, D_Z u_1),\allowbreak (D_Y u_2, D_Z u_2),\allowbreak (Y u_1^\beta, Z u_1^\beta)\}$) are positive semidefinite since $\sum_{j,k} c_j c_k \int_\Omega \ip{F_j}{F_k}_{\R^2} = \int_\Omega \|\sum_j c_j F_j\|_{\R^2}^2 \ge 0$.
+Assuming $\lambda_3/\lambda_1 \ge t$ for contradiction, we test the two-mode shifted Rayleigh--Ritz inequality on two longitudinal linear-plus-power combinations (weighted by $\alpha = (\alpha_1, \alpha_2)$ and $\gamma = (\gamma_1, \gamma_2)$) and on the summed transverse coordinate trial pairs along $Y$ and $Z$.
+
+\subsection{Interval multiplier-sharing certificates and proof of Theorem~\ref{thm:lam3}}
+
+The nonconvex couplings in $\mathcal{S}_{3\mathrm{D}}^{\mathrm{tr}}(x,t;C)$ enter only through three scalar parameters: $p = \ip{e_X}{v_{12}}/\sqrt{\lambda_1} \in [0,\infty)$, $m = \int D_X u_1^2 \in [0, 1]$ (with $m_{\mathrm{tr}} = 1 - m$), and the normalized power parameter $c \in [0, 1]$, linearized on axis-aligned cells $C = [p_{\mathrm{lo}}, p_{\mathrm{hi}}] \times [m_{\mathrm{lo}}, m_{\mathrm{hi}}] \times [c_{\mathrm{lo}}, c_{\mathrm{hi}}]$ (including unbounded tail cells $p_{\mathrm{hi}} = \infty$) via secant inequalities.
+Using the exact integer shifted-Cholesky + strict diagonal dominance PSD witness engine (\texttt{pdWitness\us trace\us nonneg}) and segment multiplier-sharing theorem via a proof-free \texttt{Bool}/WHNF batch checker (\texttt{Transverse\allowbreak Batching3D.lean}), two dual Farkas certificates at $(x_{\mathrm{lo}}, t_{\mathrm{lo}})$ and $(x_{\mathrm{hi}}, t_{\mathrm{hi}})$ that share identical multipliers on every $(x,t)$-dependent constraint interpolate convexly across $\theta \in [0, 1]$ to certify $y < t(x)$ on $[x_{\mathrm{lo}}, x_{\mathrm{hi}}]$.
+
+\begin{table}[t]
+\centering
+\caption{The $9$ certified rational intervals of Part~I covering $[243/200, 7/3]$ (\texttt{Transverse*Certs3D.lean}, $214$ cell certificate pairs total). On $[1, 243/200]$, Proposition~\ref{prop:yang}(a) gives $\lambda_3/\lambda_1 < 1283/500$.}
+\label{tab:part1}
+\footnotesize\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}lllllllr@{}}
+\toprule
+Interval ID & $[x_{\mathrm{lo}}, x_{\mathrm{hi}}]$ & $[t_{\mathrm{lo}}, t_{\mathrm{hi}}]$ & $\beta$ & $(\alpha_1,\alpha_2)$ & $(\gamma_1,\gamma_2)$ & $\max(x+t(x))$ & Pairs \\
+\midrule
+\texttt{onsetA3D} & $[243/200, 123/100]$ & $[1283/500, 511/200]$ & $5/4$ & $(1, 1)$ & $(1, 1/16)$ & $3.785$ & $54$ \\
+\texttt{onsetB3D} & $[123/100, 127/100]$ & $[511/200, 507/200]$ & $3/2$ & $(1, 3/4)$ & $(1, 1/16)$ & $3.805$ & $55$ \\
+\texttt{lowerMid3D} & $[127/100, 7/5]$ & $[507/200, 62/25]$ & $3/2$ & $(1, 3/4)$ & $(1, 1/8)$ & $3.880$ & $38$ \\
+\texttt{mid3D} & $[7/5, 39/25]$ & $[62/25, 241/100]$ & $3/2$ & $(1, 3/4)$ & $(1, 1/4)$ & $3.970$ & $15$ \\
+\texttt{upperMid3D} & $[39/25, 43/25]$ & $[241/100, 467/200]$ & $3/2$ & $(1, 3/4)$ & $(1, 1/4)$ & $4.055$ & $14$ \\
+\texttt{preBall3D} & $[43/25, 19/10]$ & $[467/200, 9/4]$ & $3/2$ & $(1, 1/2)$ & $(1, 1/2)$ & $4.150$ & $13$ \\
+\texttt{nearBall3D} & $[19/10, 41/20]$ & $[9/4, 109/50]$ & $3/2$ & $(1, 1/2)$ & $(1, 1/2)$ & $4.230$ & $11$ \\
+\texttt{postBall3D} & $[41/20, 11/5]$ & $[109/50, 447/200]$ & $3/2$ & $(1, 3/4)$ & $(1, 1/4)$ & $4.435$ & $12$ \\
+\texttt{thompson3D} & $[11/5, 7/3]$ & $[447/200, 471/200]$ & $3/2$ & $(1, 3/4)$ & $(1, 1/4)$ & $4.6883\dots$ & $2$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:part1} lists all $9$ subintervals and their $214$ kernel-verified dual certificate pairs.
+Since $\max_{x \in [243/200, 7/3]} t(x) = 1283/500 = 2.566$ (attained at $x = 243/200$) and Proposition~\ref{prop:yang}(a) already gives $\lambda_3/\lambda_1 < 1283/500$ on $[1, 243/200]$, Theorem~\ref{thm:lam3} follows immediately across the full Thompson range $[1, 7/3]$.
+
+\section{Part~II: \texorpdfstring{$63$}{63}-moment QR-flag relaxation and three-vertex triangle certificates}
+\label{sec:part2}
+
+\subsection{Three-step QR-flag frame alignment and the \texorpdfstring{$63$}{63}-moment system}
+
+Now let $S : \mathtt{DirichletFirst4Spectrum3D}\;\Omega$ be a weak first-four spectrum, with $x = \lambda_2/\lambda_1$, $y = \lambda_3/\lambda_1$, and $w = \lambda_4/\lambda_1$.
+Consider the three transition-dipole vectors $v_{12} = \int_\Omega u_1\,du_2$, $v_{13} = \int_\Omega u_1\,du_3$, and $v_{23} = \int_\Omega u_2\,du_3$ in $\R^3$.
+Applying our constructive Gram--Schmidt / cross-product theorem \texttt{exists\us qr\us flag\us orthonormal\us triple3} (after optionally negating $(u_3, du_3)$ via \texttt{Dirichlet\allowbreak First4\allowbreak Spectrum3D.negThird}) produces an orthonormal triple $(e_X, e_Y, e_Z)$ satisfying six simultaneous QR-flag conditions:
+\begin{equation}
+\label{eq:qr-flag}
+\begin{aligned}
+\ip{e_Z}{v_{12}} &= 0, \qquad & \ip{e_Z}{v_{13}} &= 0, \qquad & \ip{e_Y}{v_{12}} &= 0,\\
+\ip{e_X}{v_{12}} &\ge 0, \qquad & \ip{e_Y}{v_{13}} &\ge 0, \qquad & \ip{e_Z}{v_{23}} &\ge 0.
+\end{aligned}
+\end{equation}
+In centered $\sqrt{\lambda_1}$-scaled coordinates $(X, Y, Z)$ along $(e_X, e_Y, e_Z)$, we track $63$ moments (\texttt{Full3D\allowbreak System.lean}, \texttt{Full3D\allowbreak Variational.lean}) organized into three PSD Gram blocks over $L^2(\Omega)$:
+\begin{enumerate}
+\item a $16\times 16$ longitudinal/mixed block on $\{u_1, u_2, u_3,\allowbreak X u_1, X u_2, X u_3,\allowbreak D_X u_1, D_X u_2, D_X u_3,\allowbreak Y u_1, Y u_2,\allowbreak D_Y u_1, D_Y u_2,\allowbreak u_1^\beta, X u_1^\beta, D_X u_1^\beta\}$;
+\item a $4\times 4$ $Y$-axis block $\{Y u_3, D_Y u_3, Y u_1^\beta, D_Y u_1^\beta\}$ coupled to the $16\times 16$ block through integration-by-parts identities; and
+\item a $3\times 3$ $Z$-axis block $\{Z u_1, Z u_2, Z u_3\}$ together with directional gradient energies $c_{Z,i} = \int (D_Z u_i)^2$ ($i = 1, 2, 3$) linked by $\int (D_X u_i^2 + D_Y u_i^2 + D_Z u_i^2) = \lambda_i/\lambda_1$.
+\end{enumerate}
+Under the contradiction hypothesis $\lambda_4/\lambda_1 \ge w$, the three-mode shifted Rayleigh--Ritz inequality on $\{u_1, u_2, u_3\}^\perp \cap \Hz$ supplies $10$ affine scalar inequalities across coordinate and power trial functions, parametrized by three scalar cell variables $(p, c_Y, c_Z) \in [0,\infty) \times [0,1]^2$, where $p = \ip{e_X}{v_{12}}/\sqrt{\lambda_1}$, $c_Y = \int D_Y u_1^2$, and $c_Z = \int D_Z u_1^2$ (with $c_Y + c_Z \le 1$).
+
+\subsection{Three-vertex barycentric triangle certificates and lower-strip Yang SOS}
+
+Every constraint in $\mathcal{S}_{3\mathrm{D}}^{\mathrm{full}}(x, y, w; C)$ is jointly affine in $(x, y, w) \in \R^3$.
+Consequently (\texttt{Triangle\allowbreak Certificate\allowbreak Engine3D.lean}), let $\Delta \subset \R^2$ be a triangle with rational vertices $(x_0, y_0), (x_1, y_1), (x_2, y_2)$ with rational vertex caps $w_0, w_1, w_2 \in \Q$.
+If three exact rational dual Farkas certificates $\mathcal{C}_0, \mathcal{C}_1, \mathcal{C}_2$ at $(x_r, y_r, w_r)$ ($r \in \{0,1,2\}$) share identical multipliers on every constraint whose affine form depends on $x$, $y$, or $w$, then for any barycentric weights $\theta_0, \theta_1, \theta_2 \ge 0$ with $\theta_0 + \theta_1 + \theta_2 = 1$, the convex combination $\sum_{r=0}^2 \theta_r \mathcal{C}_r$ has PSD matrix blocks, nonnegative scalar multipliers, and strictly positive constant defect $\sum_{r=0}^2 \theta_r \delta_r > 0$, while its moment coefficients cancel identically at $(x(\theta), y(\theta), w(\theta)) = \sum_{r=0}^2 \theta_r (x_r, y_r, w_r)$.
+Hence every realization in $\Delta$ satisfies
+\begin{equation}
+\label{eq:barycentric-w}
+\frac{\lambda_4(\Omega)}{\lambda_1(\Omega)} < \theta_0 w_0 + \theta_1 w_1 + \theta_2 w_2.
+\end{equation}
+Choosing $w_r \le \min(323/100, 167/25 - x_r - y_r)$ at all three vertices simultaneously implies $w < 323/100$ and $x + y + w < \sum_{r=0}^2 \theta_r (x_r + y_r + w_r) \le 167/25$ throughout $\Delta$.
+
+\begin{table}[t]
+\centering
+\caption{The $10$ vertical strips of Part~II covering $x \in [123/100, 7/3]$ (\texttt{TriangleCerts3D\us*.lean} and \texttt{MainBounds3D.lean}: $21$ trapezoids $= 42$ triangles, $589$ three-vertex dual certificate triples). On $[1, 123/100]$, Proposition~\ref{prop:yang}(b) applies directly.}
+\label{tab:part2}
+\footnotesize\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}lllllr@{}}
+\toprule
+Strip & $x$-range & Lower band (Yang $m{=}3$) & Trap./Tri.\ to $t_3(x)$ & Target $w_r$ & Triples \\
+\midrule
+S1 & $[123/100, 127/100]$ & $x \le y \le \ell_{[12/5, 227/100]}(x)$ & $1/2$ to $[511/200, 507/200]$ & $\min(3.23, 6.68{-}x{-}y)$ & $49$ \\
+S2 & $[127/100, 7/5]$ & $x \le y \le \ell_{[227/100, 103/50]}(x)$ & $2/4$ to $[507/200, 62/25]$ & $\min(3.23, 6.68{-}x{-}y)$ & $61$ \\
+S3 & $[7/5, 37/25]$ & $x \le y \le \ell_{[103/50, 47/25]}(x)$ & $2/4$ to $[62/25, 489/200]$ & $\min(3.23, 6.68{-}x{-}y)$ & $67$ \\
+S4 & $[37/25, 39/25]$ & $x \le y \le \ell_{[47/25, 44/25]}(x)$ & $3/6$ to $[489/200, 241/100]$ & $\min(3.23, 6.68{-}x{-}y)$ & $85$ \\
+S5 & $[39/25, 41/25]$ & $x \le y \le \ell_{[44/25, 83/50]}(x)$ & $3/6$ to $[241/100, 949/400]$ & $\min(3.23, 6.68{-}x{-}y)$ & $93$ \\
+S6a & $[41/25, 42/25]$ & none ($y_{\mathrm{lo}}(x) = x$) & $3/6$ to $[949/400, 1883/800]$ & $\min(3.23, 6.68{-}x{-}y)$ & $124$ \\
+S6b & $[42/25, 43/25]$ & none ($y_{\mathrm{lo}}(x) = x$) & $3/6$ to $[1883/800, 467/200]$ & $\min(3.23, 6.68{-}x{-}y)$ & $64$ \\
+S7 & $[43/25, 19/10]$ & none ($y_{\mathrm{lo}}(x) = x$) & $2/4$ to $[467/200, 9/4]$ & $\min(3.23, 6.68{-}x{-}y)$ & $33$ \\
+S8 & $[19/10, 41/20]$ & none ($y_{\mathrm{lo}}(x) = x$) & $1/2$ to $[9/4, 109/50]$ & $\min(3.23, 6.68{-}x{-}y)$ & $11$ \\
+S9 & $[41/20, 7/3]$ & none ($y_{\mathrm{lo}}(x) = x$) & $1/2$ to $[109/50, 471/200]$ & $323/100$ & $2$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+On Strips S1--S5 ($x \in [123/100, 41/25]$), when $x \le y \le y_{\mathrm{lo}}(x)$, Yang's $m = 3$ quadratic $Q(x,y,w_0) := 9w_0^2 - 10(1+x+y)w_0 + 7(1+x^2+y^2)$ is strictly positive at both $w_0 = 323/100$ and $w_0 = 167/25 - x - y$; \texttt{MainBounds3D.lean} discharges each of these five lower trapezoids via explicit rational sum-of-squares identities.
+Above $y_{\mathrm{lo}}(x)$ on S1--S5, and down to $y = x$ across S6a--S9 ($x \in [41/25, 7/3]$), each vertical trapezoid is split along a diagonal (\texttt{trapezoid\us bounds\us of\us triangles}) into two triangles certified by \texttt{certified\us triangle\us of\us batch}.
+On S1--S8 ($x \in [123/100, 41/20]$), every vertex satisfies $w_r \le 323/100$ and $x_r + y_r + w_r \le 167/25$, establishing Theorem~\ref{thm:ppw3} (\texttt{fourth\us and\us three\us term\us sum\us lt\us upto\us 41\us div\us 20\us 3d}).
+On S9 ($x \in [41/20, 7/3]$, where the Part~I upper curve lies strictly below the single chord $\ell_{[109/50, 471/200]}(x)$), every vertex has $w_r = 323/100$, completing Theorem~\ref{thm:lam4} across $[1, 7/3]$.
+
+\section{Lean~4 formalization, verification, and disclosure}
+\label{sec:lean}
+
+\subsection{Package structure and correspondence table}
+
+The entire proof is formalized in Lean~4 (\texttt{v4.35.0} on Mathlib \texttt{v4.35.0}) in the package \texttt{TruthMines.\allowbreak ThreeDimDirichletEigenvalueRatios} ($24$ \texttt{.lean} modules).
+Every rational certificate check is discharged inside the Lean~4 type-checking kernel via standard \texttt{Eq.refl} / \texttt{decide} reduction over custom \texttt{mkRat} / \texttt{StrictVal} structures, with zero \texttt{sorry}, zero \texttt{axiom} declarations, and zero \texttt{native\us decide} invocations; \texttt{\#print axioms} on every headline theorem reports only \texttt{[propext, Classical.choice, Quot.sound]}.
+Table~\ref{tab:lean-map} records the exact correspondence between the results of this paper and their Lean~4 declarations.
+
+\begin{table}[t]
+\centering
+\caption{Correspondence between numbered results in this manuscript and kernel-verified Lean~4 declarations in \texttt{TruthMines.ThreeDimDirichletEigenvalueRatios}.}
+\label{tab:lean-map}
+\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.25\textwidth}>{\raggedright\arraybackslash}p{0.31\textwidth}>{\raggedright\arraybackslash}p{0.38\textwidth}@{}}
+\toprule
+Manuscript result & Lean~4 module & Declaration name(s) \\
+\midrule
+Lemma~\ref{lem:sobolev}(i)--(iii) & \texttt{Sobolev\allowbreak Calculus3D.lean} & \texttt{MemW11Zero3.integral\us dirDeriv\us eq\us zero}, \texttt{MemW11Zero3.integral\us affine\us mul\us dirDeriv}, \texttt{MemH1Zero3.affine\us mul}, \texttt{MemH1Zero3.mul\us memW11Zero}, \texttt{MemH1Zero3.rpow\us of\us nonneg\us bdd} \\
+3D frames~\eqref{eq:transverse-gauge},~\eqref{eq:qr-flag} & \texttt{Sobolev\allowbreak Calculus3D.lean} & \texttt{exists\us transverse\us orthonormal\us triple3}, \texttt{exists\us qr\us flag\us orthonormal\us triple3} \\
+Lemma~\ref{lem:bessel}(a)--(c) & \texttt{Bessel\allowbreak Zero\allowbreak Ratio3D.lean} & \texttt{besselJ\us one\us half\us eq\us zero\us iff}, \texttt{besselJ\us three\us halves\us eq\us zero\us iff}, \texttt{firstZeroBesselJ1Over2\us eq\us pi}, \texttt{firstZeroBesselJ3Over2\us mem\us and\us bounds}, \texttt{ashbaughBenguriaConstant3D\us bounds} \\
+Proposition~\ref{prop:yang}(a)--(b) & \texttt{Yang\allowbreak Inequalities3D.lean} & \texttt{thompson\us second\us eigenvalue\us ratio\us le}, \texttt{yang\us first\us inequality\us 3d\us m2}, \texttt{yang\us first\us inequality\us 3d\us m3}, \texttt{yang4\us ratio\us lt\us of\us quadratic\us pos} \\
+Part~I variational bridge & \texttt{Transverse\allowbreak Variational3D.lean}, \texttt{Transverse\allowbreak Batching3D.lean} & \texttt{exists\us true\us transverse\us moments}, \texttt{certified\us interval\us of\us batch3D}, \texttt{lam3\us ratio\us lt\us of\us transverse\us certified} \\
+Part~II variational bridge & \texttt{Full3D\allowbreak Variational.lean}, \texttt{Triangle\allowbreak Certificate\allowbreak Engine3D.lean} & \texttt{exists\us true\us full3d\us moments}, \texttt{certified\us triangle\us of\us batch}, \texttt{lam4\us ratio\us lt\us of\us triangle\us certified} \\
+Theorem~\ref{thm:lam3} & \texttt{MainBounds3D.lean} & \texttt{third\us to\us first\us eigenvalue\us ratio\us lt\us 3d} \\
+Theorem~\ref{thm:lam4} & \texttt{MainBounds3D.lean} & \texttt{fourth\us to\us first\us eigenvalue\us ratio\us lt\us 3d} \\
+Theorem~\ref{thm:ppw3} & \texttt{MainBounds3D.lean} & \texttt{ppw\us three\us term\us sum\us lt\us 3d}, \texttt{ppw\us three\us term\us sum\us lt\us of\us ashbaugh\us benguria\us 3d} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+From the repository root, the package builds and passes kernel axiom verification via:
+\begin{verbatim}
+lake build TruthMines.ThreeDimDirichletEigenvalueRatios.MainBounds3D
+python3 -E -B tools/verify_lean.py --compiled --require-compiled \
+  TruthMines/ThreeDimDirichletEigenvalueRatios/*.lean
+\end{verbatim}
+
+\subsection{Trust boundary}
+
+\begin{enumerate}
+\item \emph{Weak spectral input interface.} Every theorem quantifies over \texttt{Dirichlet\allowbreak First3\allowbreak Spectrum3D} or \texttt{Dirichlet\allowbreak First4\allowbreak Spectrum3D} on a bounded open set $\Omega \subset \R^3$ (Definition~\ref{def:weak-spectrum}). On any nonempty bounded open set $\Omega \subset \R^3$, the existence of an $L^2(\Omega)$-orthonormal sequence of weak $\Hz$ Dirichlet eigenfunctions with $0 < \lambda_1 \le \lambda_2 \le \lambda_3 \le \lambda_4$, orthogonal Rayleigh--Ritz variational characterizations, and $0 \le u_1 \in L^\infty(\Omega)$ follows from the Rellich--Kondrachov compactness theorem and heat-semigroup ultracontractivity~\cite[Chapter~2]{davies1989},~\cite[Chapter~8]{gilbarg2001},~\cite[Chapter~1]{henrot2006}; that standard PDE existence theorem is the sole bridge from a geometric open set $\Omega$ to our formal types.
+\item \emph{External spectral hypotheses.} Theorems~\ref{thm:lam3} and~\ref{thm:lam4} (and Theorem~\ref{thm:ppw3} in its $\lambda_2/\lambda_1 \le 41/20$ form) assume zero external eigenvalue inequalities. The Ashbaugh--Benguria corollary of Theorem~\ref{thm:ppw3} (\texttt{ppw\us three\us term\us sum\us lt\us of\us ashbaugh\us benguria\us 3d}) takes $\lambda_2/\lambda_1 \le K_3$~\cite[Theorem~1]{ab1992annals} as its sole external theorem hypothesis \texttt{hAB}, where $K_3$ is defined directly from Mathlib's \texttt{Complex.besselJ}.
+\item \emph{Kernel verification.} All Sobolev norm-closure identities, Bessel zero bounds, 3D Yang inequalities ($m = 1, 2, 3$), transverse and QR-flag orthonormal frame constructions, $29$-moment and $63$-moment integration-by-parts identities, and all $214 + 589$ rational dual SDP certificates and BSP parameter-cover trees are checked directly by the Lean~4 kernel. The floating-point solver Clarabel~\cite{clarabel2024} used offline to search for candidate multipliers and the decimal literature comparison figures in Table~\ref{tab:comparison} are outside the trusted base.
+\end{enumerate}
+
+\subsection{AI assistance disclosure}
+
+In accordance with Hexagon's transparency norms, we record the role of AI systems in this work.
+The human contributor (Toru Tanaka) directed the research program, approved the release scope, and takes responsibility for the submission; no human authorship of the mathematical proofs, Lean~4 code, or manuscript prose is claimed beyond research direction and oversight, and no independent human peer review has been performed yet.
+An AI reasoning and coding agent (Google Gemini) designed the two-tier 3D transverse-averaged ($29$-moment) and QR-flag ($63$-moment) semidefinite relaxations and the three-vertex barycentric triangle interpolation scheme, generated the exact rational certificates using Clarabel~\cite{clarabel2024} and exact rational linear-repair scripts, authored the complete $24$-module Lean~4 formalization in \texttt{TruthMines.ThreeDimDirichletEigenvalueRatios}, computed the external literature baselines in Section~\ref{sec:literature} from the primary sources, and drafted this manuscript.
+An early automated draft check by an OpenAI Codex reviewer on the initial repository specification noted strict-inequality, two-sided Bessel-bound, and weak-spectrum scope requirements, all of which are incorporated in the final Lean~4 formalization and prose.
+
+{\small
+\bibliographystyle{plain}
+\bibliography{references}
+}
+
+\end{document}

@@ -1,4 +1,3 @@
-import TruthMines.Frontier
 import TruthMines.SierpinskiSelfridgeCoverings.SelfridgeCandidateOrderBounds
 
 /-!
@@ -22,7 +21,6 @@ Every finite prime covering set `S` for any `k ∈ {10223, 21181, 22699, 24737, 
 contain a prime `p ∈ S` with `multOrderTwo p > 300`; for `k ∈ {21181, 24737, 55459, 67607}` must
 contain a prime with `multOrderTwo p ≥ 99,008` (`≥ 2,750×` Selfridge's period `36`); and for
 `k ∈ {10223, 21181, 24737, 55459}` must satisfy `S.card ≥ 7,574` and `max multOrderTwo ≥ 292,681`. -/
-@[open_question, search_keys "Sierpinski number problem" "Selfridge conjecture" "PrimeGrid Selfridge candidates" "prime covering set order bound" "OEIS A076336"]
 def SelfridgeCandidatesHighOrderCoveringBarrier : Prop :=
   (∀ (k : ℕ) (S : Finset ℕ),
     (k = 10223 ∨ k = 21181 ∨ k = 22699 ∨ k = 24737 ∨ k = 55459 ∨ k = 67607) →
@@ -45,7 +43,6 @@ theorem selfridgeCandidatesHighOrderCoveringBarrier_proved :
 Every finite prime covering set `S` for the smallest remaining Selfridge candidate `k = 21181`
 contains at least `61,253,081,766,942,584,707` (`> 6.12 × 10^19`) odd primes `r ∈ S` whose
 multiplicative order `multOrderTwo r` is divisible by `9587737^3`. -/
-@[open_question, search_keys "21181 Sierpinski candidate" "Selfridge conjecture 21181" "quintillion prime covering bound" "Polignac negative slice Sierpinski"]
 def QuintillionCubicOrderCoveringBoundLowestCandidate : Prop :=
   ∀ S : Finset ℕ, IsPrimeCoveringSet 21181 S →
     61253081766942584707 ≤ (S.filter (fun r => r ≠ 2 ∧ 9587737 ^ 3 ∣ multOrderTwo r)).card
@@ -60,7 +57,6 @@ Every finite prime covering set `S` for `k = 55459` contains at least `1,113,551
 `r ∈ S` whose multiplicative order `multOrderTwo r` is divisible by `2113^2`, proved analytically
 in the Lean kernel with zero external C++ deficit checks (compare Yi Yu, December 2026,
 Zenodo `24804270`). -/
-@[open_question, search_keys "55459 Sierpinski candidate" "Selfridge conjecture 55459" "Yi Yu Zenodo 24804270" "prime slice valuation Sierpinski"]
 def UnconditionalQuadraticOrderCoveringBoundPenultimateCandidate : Prop :=
   ∀ S : Finset ℕ, IsPrimeCoveringSet 55459 S →
     1113551 ≤ (S.filter (fun r => r ≠ 2 ∧ 2113 ^ 2 ∣ multOrderTwo r)).card
@@ -74,7 +70,6 @@ theorem unconditionalQuadraticOrderCoveringBoundPenultimateCandidate_proved :
 `78557` is a Sierpiński number, `271129` is a prime Sierpiński number, `509203` is a Riesel
 number, Clavier's progression consists entirely of simultaneous Sierpiński–Riesel (Brier) numbers,
 and `(702235206985 + m * 2062087741470)^4` consists entirely of fourth-power Sierpiński numbers. -/
-@[open_question, search_keys "Brier numbers" "Clavier Brier number" "Izotov fourth power Sierpinski" "Aurifeuillean Sierpinski" "Riesel 509203" "Selfridge 78557"]
 def LandmarkBrierAndFourthPowerSierpinskiFamilies : Prop :=
   IsSierpinskiNumber 78557 ∧
   (Nat.Prime 271129 ∧ IsSierpinskiNumber 271129) ∧
@@ -95,7 +90,6 @@ theorem landmarkBrierAndFourthPowerSierpinskiFamilies_proved :
 
 /-- **Selfridge's Conjecture (1962) / The Sierpiński Number Problem**:
 Is `78557` the smallest odd Sierpiński number? -/
-@[open_question, search_keys "Selfridge conjecture 78557" "smallest Sierpinski number" "Sierpinski problem 78557" "OEIS A076336"]
 def SelfridgeSmallestSierpinskiConjecture : Prop :=
   IsSierpinskiNumber 78557 ∧
     ∀ k : ℕ, Odd k → k < 78557 → ¬ IsSierpinskiNumber k
@@ -103,14 +97,12 @@ def SelfridgeSmallestSierpinskiConjecture : Prop :=
 /-- **Five-Candidate PrimeGrid Reduction of Selfridge's Conjecture**:
 Does every remaining PrimeGrid candidate `k ∈ {21181, 22699, 24737, 55459, 67607}` admit an
 exponent `n ≥ 1` such that `k * 2^n + 1` is prime? -/
-@[open_question, search_keys "Seventeen or Bust" "PrimeGrid Sierpinski five candidates" "21181 22699 24737 55459 67607"]
 def FiveRemainingSelfridgeCandidatesPrimeExistence : Prop :=
   ∀ k : ℕ, (k = 21181 ∨ k = 22699 ∨ k = 24737 ∨ k = 55459 ∨ k = 67607) →
     ∃ n : ℕ, 1 ≤ n ∧ Nat.Prime (k * 2 ^ n + 1)
 
 /-- **Riesel's Conjecture (1956)**:
 Is `509203` the smallest odd Riesel number? -/
-@[open_question, search_keys "Riesel conjecture 509203" "smallest Riesel number" "Riesel problem" "OEIS A101036"]
 def RieselSmallestNumberConjecture : Prop :=
   IsRieselNumber 509203 ∧
     ∀ k : ℕ, Odd k → k < 509203 → ¬ IsRieselNumber k

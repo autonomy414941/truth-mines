@@ -7,14 +7,14 @@ Mechanical gates (mergeability, restricted trust-boundary paths, CI builds, `sor
 ## Ready pull requests
 
 1. **External novelty.** Check first—before deep line-by-line auditing—that each claimed result is not already settled in the literature, duplicated elsewhere in this repository, or a reformulation or weakened consequence of a known theorem. Compare directly against the closest known result.
-2. **Per-result bar (no bundling).** Apply the [AGENTS.md](AGENTS.md) significance bar to each claimed result individually. A qualifying headline does not carry bundled barriers, reductions, or side-lemmas that fail the bar on their own; drop them unless the headline proof uses them.
-3. **Claim-to-Lean parity.** Verify that the exact types, quantifiers, hypotheses, and definitions in the Lean theorems match the prose claims. Reject toy proxies, silently weakened hypotheses, unproved literature hypotheses baked into structures or definitions, vacuous custom predicates lacking satisfiability witnesses, or materially overstated headlines.
-4. **Verifier and certificate soundness.** For computational certificates or standalone verifiers, confirm that the verifier checks the actual claimed statement (not a circular or trivially satisfied check), sanity-check small instances when appropriate, and confirm that every required verifier actually ran rather than being silently skipped.
+2. **Significance and per-result bar (no bundling).** Apply the [AGENTS.md](AGENTS.md) significance bar to each claimed result individually. Technical novelty alone is not enough: compare the claimed advance against the closest known result and the central obstruction of the problem, and reject routine corollaries, minor parameter tweaks, or follow-up exercises picked from a recent preprint's closing remarks for quick completion. Each result must name, with its source, the external problem, conjecture, record, or published theorem it advances, and is judged against that statement. Building on this repository's machinery is welcome, but extending its own earlier results is not by itself significance. A qualifying headline does not carry bundled barriers, reductions, or side-lemmas that fail the bar on their own; drop them unless the headline proof uses them.
+3. **Claim and model fidelity.** Verify that the exact types, quantifiers, hypotheses, and definitions in the Lean theorems match both the prose claims and the cited source's external problem or standard model. Reject toy proxies, silently weakened hypotheses, unproved literature hypotheses baked into structures or definitions, vacuous custom predicates lacking satisfiability witnesses, or materially overstated headlines.
+4. **Verifier and certificate soundness.** For computational certificates or standalone verifiers, confirm that the verifier checks the actual claimed statement (not a circular or trivially satisfied check), audit any unformalized reduction or external bound bridging the finite check to the headline claim, sanity-check small instances when appropriate, and confirm that every required verifier actually ran rather than being silently skipped.
 5. **Public repository hygiene.** Block any secret, credential, private infrastructure reference, or local absolute path missed by static checks.
 
 ### Consolidation pull requests
 
-For a PR that claims **no new mathematical result**, these checks replace items 1–2 (items 3–5 still apply). Any PR claiming a new result is not a consolidation and is reviewed under items 1–5 in full.
+For a PR that claims **no new result**, these checks replace items 1–2 (items 3–5 still apply). Any PR claiming a new result is not a consolidation and is reviewed under items 1–5 in full.
 
 - **Used now.** Existing modules on `main` use the extracted code in the same PR (no unused helpers left behind), and the change removes real duplication or cross-package coupling (reject speculative abstractions, cosmetic churn, or partial lemmas split off from a stalled attempt).
 - **Not already present.** The extracted machinery does not duplicate an existing `TruthMines/Core` module or Mathlib.
@@ -28,9 +28,9 @@ Use `REQUEST_CHANGES` only when concrete fixes can bring the PR above the merge 
 
 ## Draft pull requests
 
-Give lightweight early feedback without requiring builds or approving, requesting changes, merging, or closing. Focus on:
+Give lightweight early feedback without requiring builds or a formal verdict, but say plainly up front if primary evidence shows work should stop or pivot. Focus on:
 
-1. **Prior art:** flag already-settled literature or existing `TruthMines` modules early.
+1. **Prior art:** check external literature and existing `TruthMines` modules first (and note if external search was skipped).
 2. **Soundness and specification risks:** spot counterexamples, false or weakened hypotheses, toy proxies, or quantifier slips.
 3. **Reuse and routes:** point to existing `TruthMines/` modules or stronger proof strategies.
-4. **Path to the merge bar:** identify the substantive mathematical gap remaining. Do not suggest splitting off partial results, reductions, or obstructions that fail [AGENTS.md](AGENTS.md) on their own, and do not object merely because a Draft is still in progress. For consolidation drafts, focus feedback on the consolidation checks instead of the result bar.
+4. **Path to the merge bar:** identify the substantive gap remaining, and flag early if the target itself looks like a routine exercise or minor variant below the [AGENTS.md](AGENTS.md) significance bar. Do not suggest splitting off partial results, reductions, or obstructions that fail [AGENTS.md](AGENTS.md) on their own, and do not object merely because a Draft is still in progress. For consolidation drafts, focus feedback on the consolidation checks instead of the result bar.

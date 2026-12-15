@@ -2,7 +2,6 @@
 Copyright (c) 2026 Truth Mines. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
-import TruthMines.Frontier
 import TruthMines.DecomposableFormSubexponential.TowerNormFormsAndMonogenicOrders
 
 /-!
@@ -67,7 +66,6 @@ form `F ∈ K[X₁, …, Xₘ]` admitting a `(𝒢, ℋ)`-connected rank-`m` lin
 with bridge set `ℬ`, there exist `C₀, C₁ > 0` (independent of `S`, `δ`, and `x`) such that every
 `S`-integral solution `x ∈ 𝓞_{K, S}ᵐ` to `F(x) = δ` (`δ ≠ 0`, `b(x) ≠ 0` on `ℬ`) satisfies
 `max_u h_K(x_u) ≤ C₀ * (1 + h_K(δ)) * exp(C₁ * subexpPsi (max (siegelLogConductor S + 2 * h_K(δ)) 16))`. -/
-@[open_question, search_keys "decomposable form equation" "Gyory 2019" "subexponential" "triangle graph" "S-integral" "number field"]
 def GyoryConnectedDecomposableFormAffineSubexponential : Prop :=
   ∀ (K L : Type) [Field K] [NumberField K] [Field L] [NumberField L] [Algebra K L]
     {m n : ℕ} (F : MvPolynomial (Fin m) K) (c₀ : L)
@@ -97,7 +95,6 @@ For every algebraic number field `K`, splitting extension `L / K`, and `m`-varia
 form `F ∈ K[X₁, …, Xₘ]` admitting a `(𝒢, ℋ)`-connected rank-`m` linear factorization over `L`,
 every `S`-integral tuple `x ∈ 𝓞_{K, S}ᵐ` with `F(x) ∈ 𝓞_{K, S}ˣ` and `b(x) ≠ 0` on `ℬ` has
 normalized projective height bounded sub-exponentially in `siegelLogConductor S` alone. -/
-@[open_question, search_keys "projective S-unit decomposable form" "Evertse Gyory 2015" "subexponential" "number field"]
 def GyoryConnectedDecomposableFormProjectiveSUnitSubexponential : Prop :=
   ∀ (K L : Type) [Field K] [NumberField K] [Field L] [NumberField L] [Algebra K L]
     {m n : ℕ} (F : MvPolynomial (Fin m) K) (c₀ : L)
@@ -126,7 +123,6 @@ For every tower of algebraic number fields `K ⊆ F ⊆ M` with `[F : K] = r ≥
 `S`-integral solutions `x : Fin (r + 1) → K` to `N_{M/K}(∑_{u < r} x_u v_u + x_r θ) = δ ≠ 0` with
 `x (Fin.last r) ≠ 0` satisfy a sub-exponential height bound in
 `siegelLogConductor S + 2 * h_K(δ)`. -/
-@[open_question, search_keys "norm form equation" "Bugeaud Gyory 1996" "Gyory 2019" "field tower" "subexponential"]
 def MultiComponentTowerNormFormSubexponential : Prop :=
   ∀ (K F M : Type) [Field K] [NumberField K] [Field F] [NumberField F]
     [Field M] [NumberField M] [Algebra K F] [Algebra F M] [Algebra K M] [IsScalarTower K F M]
@@ -158,7 +154,6 @@ whenever `ω` is an `S`-integral order basis (`IsSIntegralOrderBasis S ω`) and
 `α = basisShiftedElem ω x₀ x` generates the associated `S`-order `Λ_{S, ω} = ⨁_r 𝓞_{K, S} ω_r`
 over `𝓞_{K, S}` (`GeneratesSIntegralOrder S ω α`), the normalized projective height of `x` is
 bounded sub-exponentially in `siegelLogConductor S` alone. -/
-@[open_question, search_keys "monogenic S-order" "discriminant form equation" "index form" "Evertse Gyory 2017" "subexponential"]
 def MonogenicSOrderDiscriminantProjectiveSubexponential : Prop :=
   ∀ (K M : Type) [Field K] [NumberField K] [Field M] [NumberField M] [Algebra K M]
     {m : ℕ}, 2 ≤ m →
@@ -192,7 +187,6 @@ height bound of any form is currently known (see Evertse and Győry, *Unit Equat
 Number Theory*, CUP 2015, §7.1 and Chapter 9). This conjecture asks whether a sub-exponential
 height bound in `siegelLogConductor S + 2 * h_K(δ)` holds across all Schmidt-non-degenerate norm
 forms. -/
-@[open_question, search_keys "Schmidt norm form theorem" "effective Subspace Theorem" "non-degenerate norm form" "subexponential"]
 def EffectiveSubspaceGeneralNormFormSubexponentialConjecture : Prop :=
   ∀ (K M : Type) [Field K] [NumberField K] [Field M] [NumberField M] [Algebra K M]
     {m : ℕ}, 2 ≤ m →
@@ -216,7 +210,6 @@ Strengthening `GyoryConnectedDecomposableFormAffineSubexponential` from sub-expo
 `exp(C₁ * subexpPsi W_δ)` to linear dependence `C₀ * (1 + siegelLogConductor S + h_K(δ))` on the
 Siegel logarithmic conductor and right-hand height (equivalent to polynomial dependence on `Q_S`
 and `H(δ)`), as implied by the uniform number-field `abc` conjecture. -/
-@[open_question, search_keys "polynomial decomposable form bound" "abc conjecture" "Siegel conductor" "Gyory"]
 def LinearLogConductorDecomposableFormConjecture : Prop :=
   ∀ (K L : Type) [Field K] [NumberField K] [Field L] [NumberField L] [Algebra K L]
     {m n : ℕ} (F : MvPolynomial (Fin m) K) (c₀ : L)

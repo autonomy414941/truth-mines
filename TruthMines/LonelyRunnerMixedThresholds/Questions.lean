@@ -1,4 +1,3 @@
-import TruthMines.Frontier
 import TruthMines.LonelyRunnerMixedThresholds.NonFiniteDetermination
 import TruthMines.LonelyRunnerMixedThresholds.BoundaryConvexHull
 import TruthMines.LonelyRunnerMixedThresholds.NonConvexStaircase
@@ -21,8 +20,6 @@ open MeasureTheory Set
 /-- **Settled (Jensen `arXiv:2605.27941v1`, Section 5, Question 2, p. 20)** —
 For every `k ≥ 3`, `mixedLonelinessParamSpace k` is non-convex and is not equal to any finite union
 of convex subsets of `ℝ^k`. -/
-@[open_question, search_keys "Lonely Runner Conjecture" "mixed thresholds"
-  "mixed loneliness parameter space" "non-convexity" "finite union of convex sets"]
 def MixedLonelinessNonConvexAndNoFiniteConvexUnion : Prop :=
   (∀ k : ℕ, 3 ≤ k → ¬ Convex ℝ (mixedLonelinessParamSpace k)) ∧
   (∀ k : ℕ, 3 ≤ k → ∀ F : Finset (Set (Fin k → ℝ)),
@@ -37,8 +34,6 @@ theorem mixedLonelinessNonConvexAndNoFiniteConvexUnion_proved :
 In dimension `k = 3`, the classical Lonely Runner threshold vector `c₃ = (1/4, 1/4, 1/4)` lies in
 the convex hull of three pairwise distinct boundary points `b₁, b₂, b₃ ∈ MLPS_3 \ {c₃}` (lying on
 both `IsCoordUpperBoundary` and `frontier (mixedLonelinessParamSpace 3)`). -/
-@[open_question, search_keys "Lonely Runner Conjecture" "mixed thresholds"
-  "classical LRC boundary convex hull" "MLPS_3" "coordinate upper boundary"]
 def ClassicalLrcThreeInConvexHullOfOtherBoundary : Prop :=
   let c3 : Fin 3 → ℝ := fun _ => 1 / 4
   ∃ b1 b2 b3 : Fin 3 → ℝ,
@@ -60,8 +55,6 @@ For every `k ≥ 3` and every finite collection `F` of ordered `k`-tuples of spe
 cut out by `F`: there exists `d ∈ (0, 1/2]^k \ MLPS_k` satisfying mixed loneliness on every
 distinct-speed tuple `s ∈ F` (note that closing under coordinate permutations subsumes any finite
 collection of unordered `k`-element speed sets). -/
-@[open_question, search_keys "Lonely Runner Conjecture" "mixed thresholds"
-  "finitely determined" "finite speed test set" "MLPS_k"]
 def MixedLonelinessNotFinitelyDetermined : Prop :=
   ∀ k : ℕ, 3 ≤ k → ∀ F : Finset (Fin k → ℕ),
     ∃ d : Fin k → ℝ, IsValidThresholdVec d ∧
@@ -79,8 +72,6 @@ theorem mixedLonelinessNotFinitelyDetermined_proved :
 Does the classical Lonely Runner threshold point `c_k = (1 / (k + 1), …, 1 / (k + 1))` lie in the
 convex hull of coordinatewise upper boundary points (`IsCoordUpperBoundary`, following Jensen's
 Section 5 upper-boundary notion) of `MLPS_k` distinct from `c_k` for every `k ≥ 4`? -/
-@[open_question, search_keys "Lonely Runner Conjecture" "mixed thresholds"
-  "classical LRC boundary convex hull" "higher dimensions k >= 4"]
 def ClassicalLrcHigherDimInConvexHullOfOtherBoundary : Prop :=
   ∀ k : ℕ, 4 ≤ k →
     let ck : Fin k → ℝ := fun _ => 1 / ((k + 1 : ℕ) : ℝ)

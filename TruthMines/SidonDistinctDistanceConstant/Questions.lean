@@ -1,4 +1,3 @@
-import TruthMines.Frontier
 import TruthMines.SidonDistinctDistanceConstant.ReciprocalLowerBound
 
 /-!
@@ -40,7 +39,6 @@ The supremum of `∑'_{s ∈ S} 1 / s` over all positive Sidon sets `S ⊆ ℕ�
 `distinctDistanceConstant < 273 / 125 = 2.184`, strictly improving `< 219 / 100 = 2.19`,
 Riblet and Schehr (`arXiv:2505.20851v2`, `≤ 2.247307`), and Yovanof and Taylor
 (2000, `< 2.24732646`) by more than `0.0633`. -/
-@[open_question, search_keys "distinct distance constant 2.184" "Sidon set reciprocal sum 273/125" "B2 sequence reciprocal sum upper bound" "Guy Problem E28"]
 def DistinctDistanceConstantSub2_184 : Prop :=
   distinctDistanceConstant < (273 : ℝ) / 125
 
@@ -53,7 +51,6 @@ theorem distinctDistanceConstantSub2_184_proved :
 The supremum of `∑'_{s ∈ S} 1 / s` over all positive Sidon sets `S ⊆ ℕ⁺` satisfies
 `distinctDistanceConstant < 219 / 100 = 2.19`, strictly improving Riblet and Schehr
 (`arXiv:2505.20851v2`, April 2026, `≤ 2.247307`) and Yovanof and Taylor (2000, `< 2.24732646`). -/
-@[open_question, search_keys "distinct distance constant" "Sidon set reciprocal sum" "B2 sequence reciprocal sum" "219/100" "Guy Problem E28"]
 def DistinctDistanceConstantSubTwoPointOneNine : Prop :=
   distinctDistanceConstant < (219 : ℝ) / 100
 
@@ -65,7 +62,6 @@ theorem distinctDistanceConstantSub2_19_proved :
 /-- **Two-Sided Certified Enclosure for the Distinct Distance Constant**:
 The supremum of reciprocal sums of positive Sidon sets satisfies
 `2161546498 / 1000000000 < distinctDistanceConstant ∧ distinctDistanceConstant ≤ 2183998999999 / 10^{12}`. -/
-@[open_question, search_keys "distinct distance constant bounds" "Erdos reciprocal sum constant" "Finch 2.20" "Riblet Schehr 2026" "Sidon sequence"]
 def DistinctDistanceConstantCertifiedEnclosure : Prop :=
   (2161546498 : ℝ) / 1000000000 < distinctDistanceConstant ∧
     distinctDistanceConstant ≤ (2183998999999 : ℝ) / (1000000000000 : ℝ)
@@ -78,7 +74,6 @@ theorem distinctDistanceConstantCertifiedEnclosure_proved :
 /-- **Infinite Doubling Completion of Arbitrary Finite Positive Sidon Sets**:
 Every nonempty finite positive Sidon set `K` extends via `{ 2^m * K.max' | m ≥ 1 }` to an infinite
 positive Sidon set. -/
-@[open_question, search_keys "Sidon set completion" "infinite B2 sequence extension" "doubling completion" "Riblet Schehr"]
 def SidonInfiniteDoublingCompletion : Prop :=
   ∀ (K : Finset ℕ), IsPositiveSidonFinset K → ∀ (hne : K.Nonempty),
     IsPositiveSidonSet (doublingCompletion K (K.max' hne)) ∧
@@ -93,7 +88,6 @@ theorem sidonInfiniteDoublingCompletion_proved : SidonInfiniteDoublingCompletion
 /-- **Sub-`2.17` Upper Bound Toward the `2.1615...` Conjectured Regime**:
 Does the Distinct Distance Constant satisfy `distinctDistanceConstant < 217 / 100 = 2.17`?
 The current certified interval is `(2.161546498, 2.183998999999]`. -/
-@[open_question, search_keys "distinct distance constant 2.17" "Sidon reciprocal sum upper bound" "B2 sequence supremum" "Guy E28"]
 def DistinctDistanceConstantSubTwoPointOneSeven : Prop :=
   distinctDistanceConstant < (217 : ℝ) / 100
 
@@ -101,7 +95,6 @@ def DistinctDistanceConstantSubTwoPointOneSeven : Prop :=
 Riblet and Schehr (`arXiv:2505.20851v2`, §2, Question) proved via compactness of Sidon generating
 functions that at least one positive Sidon set attains `distinctDistanceConstant`, and asked
 whether this maximizing Sidon set is unique. -/
-@[open_question, search_keys "Riblet Schehr uniqueness question" "maximal reciprocal sum Sidon set" "distinct distance constant attainment" "arXiv 2505.20851"]
 def MaximizingSidonSetUniquenessQuestion : Prop :=
   ∃! S : Set ℕ, IsPositiveSidonSet S ∧ sidonReciprocalSum S = distinctDistanceConstant
 

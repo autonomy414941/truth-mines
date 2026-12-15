@@ -1,0 +1,69 @@
+schema_version = 1
+family = "sylvester-four-point-constant"
+description = "Exact integer verification of a 2,643-vertex rectilinear K_2643 drawing with 771,218,576,042 crossings and a weighted flat-arc upper bound on the planar rectilinear crossing constant nu_bar < 0.380449075."
+
+[[claims]]
+id = "k2643-drawing-and-weighted-bound"
+summary = "Verifies general position and exact crossing counts for the 2,643-vertex seed (771,218,714,414) and improved drawing (771,218,576,042), plus the exact rational weighted flat-arc upper bound."
+tier = "standard"
+
+[[claims.inputs]]
+path = "seed.txt.xz"
+sha256 = "bac5e38c111cabb79941779861e45d492194d43841020731562d5eb42755c511"
+
+[[claims.inputs]]
+path = "drawing.txt.xz"
+sha256 = "33b2d1e8354c9e456e5cc76406ac7eaf08eb0a51f0e18ac82909c848a85f189f"
+
+[[claims.inputs]]
+path = "weights.txt"
+sha256 = "23260b026fcc2fb9e984709354b3b1beca7d7304d1421f18e4e7778379971363"
+
+[[claims.checks]]
+name = "verify-self-test"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "verify.py", "--self-test"]
+timeout_seconds = 60
+expect_stdout_contains = ["Small exact controls passed."]
+
+[[claims.checks]]
+name = "verify-drawing-and-weighted-bound"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "verify.py"]
+timeout_seconds = 300
+expect_stdout_contains = [
+  "Published drawing: 771218714414 crossings; weighted limit = 20992434880122061363340358739115389761/55178041614182510784052722242100493921",
+  "New drawing: 771218576042 crossings; improvement = 138372.",
+]
+
+[[claims.checks]]
+name = "reject-collinear-drawing"
+kind = "negative"
+argv = [
+  "{python}",
+  "-E",
+  "-B",
+  "-O",
+  "-c",
+  "import lzma, pathlib, subprocess, sys; dst = pathlib.Path(sys.argv[1]); lines = lzma.open('drawing.txt.xz', 'rt').read().splitlines(); x0, y0 = map(int, lines[1].split()); x1, y1 = map(int, lines[2].split()); lines[3] = f'{2 * x1 - x0} {2 * y1 - y0}'; lzma.open(dst, 'wt').write('\\n'.join(lines) + '\\n'); raise SystemExit(subprocess.run([sys.executable, '-E', '-B', '-O', 'verify.py', '--only', 'drawing', '--drawing', str(dst)]).returncode)",
+  "{tmp_dir}/bad-drawing.txt.xz",
+]
+timeout_seconds = 120
+expect_exit = 1
+expect_stderr_contains = ["collinear triple"]
+
+[[claims.checks]]
+name = "reject-tampered-weights"
+kind = "negative"
+argv = [
+  "{python}",
+  "-E",
+  "-B",
+  "-O",
+  "-c",
+  "import pathlib, subprocess, sys; dst = pathlib.Path(sys.argv[1]); ws = list(map(int, pathlib.Path('weights.txt').read_text().split())); ws[0] += 1; dst.write_text('\\n'.join(map(str, ws)) + '\\n'); raise SystemExit(subprocess.run([sys.executable, '-E', '-B', '-O', 'verify.py', '--only', 'seed', '--weights', str(dst)]).returncode)",
+  "{tmp_dir}/bad-weights.txt",
+]
+timeout_seconds = 120
+expect_exit = 1
+expect_stderr_contains = ["seed or weights certificate mismatch"]

@@ -4,7 +4,7 @@ import Mathlib.MeasureTheory.Constructions.Pi
 import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
 import Mathlib.MeasureTheory.Measure.Lebesgue.VolumeOfBalls
 import Mathlib.MeasureTheory.Integral.Prod
-import TruthMines.RadoDiskCovering.VoronoiShell
+import TruthMines.Core.RadoBallCovering
 import TruthMines.RadoLatticeCovering.OrthogonalHaar
 
 /-!
@@ -36,7 +36,7 @@ noncomputable section
 namespace TruthMines.RadoLatticeCovering
 
 open MeasureTheory Set Finset
-open TruthMines.RadoDiskCovering
+open TruthMines.RadoCovering
   (unionClosedBalls unionOpenBalls voronoiCell mem_voronoiCell_iff dist_le_of_mem_voronoiCell
     measurableSet_voronoiCell pairwise_disjoint_voronoiCell volume_outerShell_le)
 
@@ -914,7 +914,7 @@ theorem sum_lintegral_voronoi_coneCap_le {d n : ℕ} [NeZero d] {s : ℝ}
           ENNReal.ofReal (coneCapDeriv d s r) * ENNReal.ofReal (1 - r ^ (d + 1))) *
           volume (unionClosedBalls X 1) := by
           rw [lintegral_mul_const']
-          exact (TruthMines.RadoDiskCovering.volume_unionClosedBalls_lt_top X 1).ne
+          exact (TruthMines.RadoCovering.volume_unionClosedBalls_lt_top X 1).ne
     _ ≤ ENNReal.ofReal (closedShellPenalty d s) * volume (unionClosedBalls X 1) := by
           gcongr
           exact lintegral_coneCapDeriv_mul_shell_le hs3 hs4

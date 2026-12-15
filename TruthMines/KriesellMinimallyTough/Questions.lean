@@ -1,4 +1,3 @@
-import TruthMines.Frontier
 import TruthMines.KriesellMinimallyTough.Main
 
 /-!
@@ -27,7 +26,6 @@ open SimpleGraph
 Every minimally unit-tough finite simple graph on a nonempty vertex set satisfies
 `100 * G.minDegree < 33 * Fintype.card V + 600`, strictly improving the Katona–Soltész–Varga
 universal bound `n / 3 + 1` for all `n > 1500`. -/
-@[open_question, search_keys "minimally 1-tough" "Kriesell conjecture" "minimum degree" "Katona Soltesz Varga" "n/3" "toughness"]
 def KriesellUniversalSlopeBound : Prop :=
   ∀ (V : Type) [Fintype V] [DecidableEq V] [Nonempty V]
     (G : SimpleGraph V) [DecidableRel G.Adj],
@@ -41,7 +39,6 @@ theorem kriesellUniversalSlopeBound_proved : KriesellUniversalSlopeBound :=
 
 /-- **Kriesell's Conjecture:** Every minimally unit-tough finite simple graph on at least three
 vertices has minimum degree equal to two. -/
-@[open_question, search_keys "Kriesell conjecture" "minimally 1-tough" "minimum degree 2" "toughness"]
 def KriesellConjecture : Prop :=
   ∀ (V : Type) [Fintype V] [DecidableEq V]
     (G : SimpleGraph V) [DecidableRel G.Adj],
@@ -51,7 +48,6 @@ def KriesellConjecture : Prop :=
 Does every minimally unit-tough finite simple graph on a nonempty vertex set satisfy
 `4 * G.minDegree ≤ Fintype.card V + 24`, reaching the natural threshold of the critical cut lower
 bound `k(e) ≥ δ(G) - 2`? -/
-@[open_question, search_keys "minimally 1-tough" "Kriesell conjecture" "minimum degree" "n/4" "Katona Soltesz Varga"]
 def KriesellQuarterLinearBound : Prop :=
   ∀ (V : Type) [Fintype V] [DecidableEq V] [Nonempty V]
     (G : SimpleGraph V) [DecidableRel G.Adj],

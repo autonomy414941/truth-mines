@@ -585,44 +585,32 @@ def ContiguousBlockDecomp.snoc {k m : ℕ} {r : Fin k → ℕ}
       intro u
       simp [splitSnocSigma]
 
-/-- **Offline All-Bases-Adapted Common-Flag Rota's Basis Theorem for Rank Increments `≤ 3`**
-(contrasting with Ercan `arXiv:2612.11136` §5.2 Theorem 28's online unrestricted-last-basis setting,
-where rank increment `3` fails even over `ℂ`):
-Let `M : Matroid α` be equipped with a `k`-step flag `∅ = F_0 ⊆ F_1 ⊆ ⋯ ⊆ F_k`, a contiguous
-block decomposition `D : ContiguousBlockDecomp k r n` of `Fin (n + 1)` into increments
-`r : Fin k → ℕ` with `1 ≤ r s ≤ 3` for every `s`, and `n + 1` bases `B : Fin (n + 1) → Fin (n + 1) → α`
-of `M` adapted to the flag (meaning for every row `i` and step `s`, the block
-`u ↦ B i (D.equiv ⟨s, u⟩)` is an injective base of the flag minor quotient `(M ↾ F_{s+1}) ／ F_s`).
-Then `B` admits a full `(n + 1) × (n + 1)` Rota transversal basis decomposition in `M`, partitioned
-into `k` offset-shifted circulant diagonal bands. -/
-theorem common_flag_rank_increment_le3_rotas_basis {α : Type*} (M : Matroid α)
+/-- **Common-Flag Offset-Shifted Circulant Band Gluing**:
+Given a `k`-step flag `∅ = F_0 ⊆ F_1 ⊆ ⋯ ⊆ F_k`, a contiguous block decomposition
+`D : ContiguousBlockDecomp k r n`, and `n + 1` rows `B : Fin (n + 1) → Fin (n + 1) → α` with
+`M.IsBase (Set.range (B 0))` and `Set.range (B 0) ⊆ F (Fin.last k)`, if every minor quotient
+`(M ↾ F s.succ) ／ F s.castSucc` admits a circulant `r s`-band basis decomposition across the
+step-`s` row slices `u ↦ B i (D.equiv ⟨s, u⟩)`, then offset-shifted gluing assembles a full
+`(n + 1) × (n + 1)` Rota transversal basis decomposition of `B` in `M`. -/
+theorem common_flag_rotas_basis_of_step_circulant_bands {α : Type*} (M : Matroid α)
     {k n : ℕ} {r : Fin k → ℕ} (D : ContiguousBlockDecomp k r n)
-    (hr : ∀ s : Fin k, 1 ≤ r s ∧ r s ≤ 3)
     {F : Fin (k + 1) → Set α} (hF0 : F 0 = ∅)
     (hF_mono : ∀ s : Fin k, F s.castSucc ⊆ F s.succ)
     (B : Fin (n + 1) → Fin (n + 1) → α)
     (hB0 : M.IsBase (Set.range (B 0)))
     (hB0_sub : Set.range (B 0) ⊆ F (Fin.last k))
-    (hAdapt : ∀ (i : Fin (n + 1)) (s : Fin k),
-      Function.Injective (fun u : Fin (r s) => B i (D.equiv ⟨s, u⟩)) ∧
-      ((M ↾ F s.succ) ／ F s.castSucc).IsBase
-        (Set.range (fun u : Fin (r s) => B i (D.equiv ⟨s, u⟩)))) :
+    (hBand : ∀ s : Fin k,
+      ∃ πs : Fin (n + 1) → Equiv.Perm (Fin (r s)),
+        ∀ j : Fin (n + 1),
+          Function.Injective (fun u : Fin (r s) =>
+            B (cycSub j u.1) (D.equiv ⟨s, πs (cycSub j u.1) u⟩)) ∧
+          ((M ↾ F s.succ) ／ F s.castSucc).IsBase (Set.range (fun u : Fin (r s) =>
+            B (cycSub j u.1) (D.equiv ⟨s, πs (cycSub j u.1) u⟩)))) :
     ∃ σ : Fin (n + 1) → Equiv.Perm (Fin (n + 1)),
       ∀ j : Fin (n + 1),
         Function.Injective (fun i : Fin (n + 1) => B i (σ i j)) ∧
         M.IsBase (Set.range (fun i : Fin (n + 1) => B i (σ i j))) := by
   classical
-  let Q : Fin k → Matroid α := fun s => (M ↾ F s.succ) ／ F s.castSucc
-  have hBand : ∀ s : Fin k,
-      ∃ πs : Fin (n + 1) → Equiv.Perm (Fin (r s)),
-        ∀ j : Fin (n + 1),
-          Function.Injective (fun u : Fin (r s) =>
-            B (cycSub j u.1) (D.equiv ⟨s, πs (cycSub j u.1) u⟩)) ∧
-          (Q s).IsBase (Set.range (fun u : Fin (r s) =>
-            B (cycSub j u.1) (D.equiv ⟨s, πs (cycSub j u.1) u⟩))) := by
-    intro s
-    exact circulant_rank_le3_rectangular_rota (Q s) (hr s).1 (hr s).2 n
-      (fun i u => B i (D.equiv ⟨s, u⟩)) (fun i => hAdapt i s)
   choose π hπ using hBand
   let σ : Fin (n + 1) → Equiv.Perm (Fin (n + 1)) := fun i =>
     (cycDiffEquiv i).trans (D.equiv.symm.trans
@@ -684,6 +672,36 @@ theorem common_flag_rank_increment_le3_rotas_basis {α : Type*} (M : Matroid α)
   have hd_eq : cycDiffEquiv i1 j = cycDiffEquiv i2 j :=
     D.equiv.symm.injective hp_eq
   rw [← cycSub_of_cycDiffEquiv i1 j, hd_eq, cycSub_of_cycDiffEquiv i2 j]
+
+/-- **Offline All-Bases-Adapted Common-Flag Rota's Basis Theorem for Rank Increments `≤ 3`**
+(contrasting with Ercan `arXiv:2612.11136` §5.2 Theorem 28's online unrestricted-last-basis setting,
+where rank increment `3` fails even over `ℂ`):
+Let `M : Matroid α` be equipped with a `k`-step flag `∅ = F_0 ⊆ F_1 ⊆ ⋯ ⊆ F_k`, a contiguous
+block decomposition `D : ContiguousBlockDecomp k r n` of `Fin (n + 1)` into increments
+`r : Fin k → ℕ` with `1 ≤ r s ≤ 3` for every `s`, and `n + 1` bases `B : Fin (n + 1) → Fin (n + 1) → α`
+of `M` adapted to the flag (meaning for every row `i` and step `s`, the block
+`u ↦ B i (D.equiv ⟨s, u⟩)` is an injective base of the flag minor quotient `(M ↾ F_{s+1}) ／ F_s`).
+Then `B` admits a full `(n + 1) × (n + 1)` Rota transversal basis decomposition in `M`, partitioned
+into `k` offset-shifted circulant diagonal bands. -/
+theorem common_flag_rank_increment_le3_rotas_basis {α : Type*} (M : Matroid α)
+    {k n : ℕ} {r : Fin k → ℕ} (D : ContiguousBlockDecomp k r n)
+    (hr : ∀ s : Fin k, 1 ≤ r s ∧ r s ≤ 3)
+    {F : Fin (k + 1) → Set α} (hF0 : F 0 = ∅)
+    (hF_mono : ∀ s : Fin k, F s.castSucc ⊆ F s.succ)
+    (B : Fin (n + 1) → Fin (n + 1) → α)
+    (hB0 : M.IsBase (Set.range (B 0)))
+    (hB0_sub : Set.range (B 0) ⊆ F (Fin.last k))
+    (hAdapt : ∀ (i : Fin (n + 1)) (s : Fin k),
+      Function.Injective (fun u : Fin (r s) => B i (D.equiv ⟨s, u⟩)) ∧
+      ((M ↾ F s.succ) ／ F s.castSucc).IsBase
+        (Set.range (fun u : Fin (r s) => B i (D.equiv ⟨s, u⟩)))) :
+    ∃ σ : Fin (n + 1) → Equiv.Perm (Fin (n + 1)),
+      ∀ j : Fin (n + 1),
+        Function.Injective (fun i : Fin (n + 1) => B i (σ i j)) ∧
+        M.IsBase (Set.range (fun i : Fin (n + 1) => B i (σ i j))) :=
+  common_flag_rotas_basis_of_step_circulant_bands M D hF0 hF_mono B hB0 hB0_sub fun s =>
+    circulant_rank_le3_rectangular_rota ((M ↾ F s.succ) ／ F s.castSucc) (hr s).1 (hr s).2 n
+      (fun i u => B i (D.equiv ⟨s, u⟩)) (fun i => hAdapt i s)
 
 /-! ## Section 5: Explicit Odd-Rank Offline Common-Flag Specializations (`5`, `7`, `9`) -/
 

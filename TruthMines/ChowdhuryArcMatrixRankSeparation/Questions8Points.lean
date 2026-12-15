@@ -1,4 +1,3 @@
-import TruthMines.Frontier
 import TruthMines.ChowdhuryArcMatrixRankSeparation.Separation9
 import TruthMines.ChowdhuryArcMatrixRankSeparation.Classification
 
@@ -10,7 +9,6 @@ namespace TruthMines.ChowdhuryArcMatrixRankSeparation
 
 /-- Over the field of order nine, every eight-point arc has a coordinate unit
 in the column space and some eight-point arc has deficient rank. -/
-@[open_question, search_keys "Chowdhury arc matrix" "MDS extension test" "field of order nine"]
 def Field9WeightOneSeparation : Prop :=
   ∀ (F : Type) [Field F] [Finite F], Nat.card F = 9 →
     (∀ v : Matrix (Fin 8) (Fin 5) F, IsArc v →
@@ -23,7 +21,6 @@ theorem field9WeightOneSeparation_proved : Field9WeightOneSeparation :=
 
 /-- The full-row-rank and coordinate-unit tests for all eight-point arcs over
 a fixed odd finite field of order at least seven. -/
-@[open_question, search_keys "Chowdhury arc matrix" "odd finite fields" "eight-point arcs" "weight one"]
 def Arc8OddFieldClassification : Prop :=
   ∀ (F : Type) [Field F] [Finite F] (p : ℕ) [Fact p.Prime] [CharP F p],
     Odd p → 7 ≤ Nat.card F →

@@ -1,0 +1,46 @@
+schema_version = 1
+family = "brunnian-burau-parity-obstruction"
+description = "Exact algebraic witness of a nontrivial 4-strand Brunnian braid with trivial unreduced Burau specialization at t = -1."
+
+[[claims]]
+id = "brunnian-burau-parity-witness"
+summary = "Verifies a 4-strand Brunnian braid whose strand deletions are trivial, unreduced Burau at t=-1 is identity, and t=2 entry is 61021/4096."
+tier = "standard"
+
+[[claims.inputs]]
+path = "verify.py"
+sha256 = "ec498e87ca304c2445afcd6cc95ef4e19be8fbf36ccd986f498b6648f3bde257"
+
+[[claims.checks]]
+name = "verify-witness"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "verify.py"]
+timeout_seconds = 120
+expect_stdout_contains = [
+  "All four strand deletions are trivial and unreduced Burau at t=-1 is identity.",
+  "61021/4096",
+]
+
+[[claims.checks]]
+name = "control-trivial"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "verify.py", "--control", "trivial"]
+timeout_seconds = 120
+expect_exit = 1
+expect_stderr_contains = ["does not witness nontriviality at t=2"]
+
+[[claims.checks]]
+name = "control-deletion"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "verify.py", "--control", "deletion"]
+timeout_seconds = 120
+expect_exit = 1
+expect_stderr_contains = ["Deleting strand"]
+
+[[claims.checks]]
+name = "control-specialization"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "verify.py", "--control", "specialization"]
+timeout_seconds = 120
+expect_exit = 1
+expect_stderr_contains = ["specialized matrix is nonidentity"]

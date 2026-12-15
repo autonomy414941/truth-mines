@@ -1,4 +1,3 @@
-import TruthMines.Frontier
 import TruthMines.FugledeLonelyPdTiles.RealUnitIntervalNonSpectrality
 
 /-!
@@ -60,7 +59,6 @@ namespace FugledeLonelyPdTiles
 /-- **Pullagurla's `ZMod 1800` Cyclic Spectrality Question** (Pullagurla, Dec 2026, §5.2):
 Is the `60`-element cyclic positive-definite non-tiling weak tile
 `pullagurlaCyclicTile ⊂ ZMod 1800` spectral in `ZMod 1800`? Settled in the negative. -/
-@[open_question, search_keys "Pullagurla cyclic spectrality" "Z_1800 positive-definite weak tile spectral" "lonely pd-tile Z_1800"]
 def PullagurlaCyclicWitnessSpectralQuestion : Prop :=
   IsCyclicSpectral 1800 pullagurlaCyclicTile
 
@@ -75,7 +73,6 @@ Does the `60`-interval union `Ω_pull = ⋃_{a ∈ 2 A₁ ∪ (2 A₂ + 1801)} (
 Pullagurla to be a real positive-definite weak tile that does not tile `ℝ` by translation) admit an
 orthogonal exponential basis in `L²(Ω_pull)` for some real frequency set `Λ ⊆ ℝ`? Settled in the
 negative (`¬ IsRealUnitIntervalSpectral pullagurlaShiftedAnchors`). -/
-@[open_question, search_keys "Pullagurla sixty-interval spectrality" "unit-interval union non-spectrality L^2" "1D unit-interval union exponential basis"]
 def PullagurlaReal60IntervalSpectralQuestion : Prop :=
   IsRealUnitIntervalSpectral pullagurlaShiftedAnchors
 
@@ -88,7 +85,6 @@ theorem pullagurlaReal60IntervalSpectralQuestion_refuted :
 Does the canonical `60`-interval union `Ω_can = ⋃_{a ∈ 2 A₁ ∪ (2 A₂ + 1)} (a, a + 1) ⊂ [0, 1800)`
 admit an orthogonal exponential basis in `L²(Ω_can)` for some real frequency set `Λ ⊆ ℝ`? Settled
 in the negative (`¬ IsRealUnitIntervalSpectral pullagurlaCanonicalAnchors`). -/
-@[open_question, search_keys "canonical sixty-interval union spectrality" "1D sixty-interval union non-spectrality"]
 def PullagurlaCanonical60IntervalSpectralQuestion : Prop :=
   IsRealUnitIntervalSpectral pullagurlaCanonicalAnchors
 
@@ -102,7 +98,6 @@ Complements**:
 For every prime triple `2 ≤ p < q < r`, the complementary product tiles
 `A₁ = I_p × I_q × H_r` and `A₂ = H_p × H_q × I_r` in `ZMod (p² q² r²)` admit a common
 positive-definite weak complement if and only if `r < p * q`. -/
-@[open_question, search_keys "common positive-definite weak complement prime triple" "weak tiling ZMod p^2 q^2 r^2 phase transition" "Fan Kiss positive-definite weak tilings cyclic groups"]
 def PrimeTripleCommonPdComplementPhaseTransition : Prop :=
   ∀ T : PrimeTriple,
     (∃ weight : ZMod (tripleMod T) → ℝ,
@@ -120,7 +115,6 @@ There exist cyclic lonely positive-definite tiles of arbitrarily large cardinali
 of arbitrarily large order `8 q² r²` (`3 ≤ q < r < 2 q`), with minimal instance of cardinality `60`
 in `ZMod 1800` (improving Fan–Kiss's `10,800` in `ZMod 324,000`, `arXiv:2612.15147` Theorem 1.3,
 by `180×`). -/
-@[open_question, search_keys "lonely pd-tile cyclic group" "Fan Kiss arXiv:2612.15147" "smallest lonely positive-definite tile" "infinite family lonely pd-tiles"]
 def InfiniteBertrandLonelyPdTilesAndRecord : Prop :=
   (∀ bound : ℕ, ∃ modulus : ℕ, ∃ _ : NeZero modulus,
     ∃ tile : Finset (ZMod modulus),
@@ -141,7 +135,6 @@ theorem infiniteBertrandLonelyPdTilesAndRecord_proved :
 In every finite cyclic group `ZMod modulus` (`modulus ≥ 1`), is a subset `tile ⊆ ZMod modulus` a
 translational tile if and only if it is spectral? Equivalently, is the `1`-dimensional Fuglede
 conjecture on `ℝ` true for unions of unit intervals (Łaba 2001; Łaba–Wang 2026)? -/
-@[open_question, search_keys "Fuglede conjecture cyclic groups" "1D Fuglede conjecture" "tiling implies spectral cyclic group" "spectral implies tiling Z_N"]
 def CyclicFugledeConjectureQuestion : Prop :=
   ∀ (modulus : ℕ) [NeZero modulus] (tile : Finset (ZMod modulus)),
     IsCyclicTile modulus tile ↔ IsCyclicSpectral modulus tile
@@ -152,7 +145,6 @@ order `1 ≤ modulus < 1800`? By Fan–Kiss Theorem 1.2 (`arXiv:2612.15147`), ev
 `p^K q^H` with at most two prime divisors is pd-flat (admitting no lonely pd-tiles), so any
 sub-`1800` witness must have at least three distinct prime factors (e.g., orders divisible by
 `30` such as `180`, `300`, `360`, `450`, `600`, or `900`). -/
-@[open_question, search_keys "minimum order lonely pd-tile" "smallest cyclic group lonely positive-definite tile" "lonely pd-tile below 1800" "Fan Kiss pd-flat cyclic groups"]
 def Sub1800LonelyPdTileExistenceQuestion : Prop :=
   ∃ (modulus : ℕ) (_ : NeZero modulus) (tile : Finset (ZMod modulus)),
     modulus < 1800 ∧ IsLonelyPdTile modulus tile

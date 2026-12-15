@@ -1,4 +1,3 @@
-import TruthMines.Frontier
 import TruthMines.ProuhetTarryEscott11.Defs
 import TruthMines.ProuhetTarryEscott11.TriadicLowerBound
 import TruthMines.ProuhetTarryEscott11.TriadicSharpnessSolution
@@ -33,12 +32,10 @@ namespace TruthMines.ProuhetTarryEscott11
 local instance : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
 
 /-- Open existence conjecture for a general ideal integer PTE solution of size `11`. -/
-@[open_question, search_keys "Prouhet-Tarry-Escott" "size 11" "Mossinghoff 2026" "Coppersmith Mossinghoff Scheinerman VanderKam"]
 def IdealIntegerPte11Conjecture : Prop :=
   ∃ (x y : Fin 11 → ℤ) (c : ℤ), IsIdealIntegerPte11 x y c
 
 /-- Open existence conjecture for a symmetric ideal integer PTE solution `(a, -a)` of size `11`. -/
-@[open_question, search_keys "symmetric ideal Prouhet-Tarry-Escott" "size 11" "Mossinghoff 2026"]
 def SymmetricIdealIntegerPte11Conjecture : Prop :=
   ∃ (a : Fin 11 → ℤ) (c : ℤ), IsSymmetricIdealIntegerPte11 a c
 
@@ -52,7 +49,6 @@ theorem symmetric_implies_general_pte11 :
 Existence of a symmetric size-11 ideal PTE solution `(r, -r)` over `ℤ_[3]` with pairwise-distinct,
 non-opposite `3`-adic roots and constant `c` of exact `3`-adic valuation `6`, together with the
 universal lower bound `(3 : ℤ_[3]) ^ 6 ∣ c` across **all** size-11 ideal PTE pairs over `ℤ_[3]`. -/
-@[open_question, search_keys "Filaseta Markovich 2017" "Giraudin 2026 Remark 10.3" "3-adic ideal solution" "Prouhet-Tarry-Escott" "size 11"]
 def TriadicIdealPte11SharpnessTheorem : Prop :=
   (∀ (e : ℕ),
     (∀ (x y : Fin 11 → ℤ_[3]) (c : ℤ_[3]),
@@ -77,6 +73,5 @@ theorem triadicIdealPte11SharpnessTheorem_proved :
       triadicSharpness_constant_padic_valuation.1,
       triadicSharpness_constant_padic_valuation.2⟩⟩
 
-#frontier
 
 end TruthMines.ProuhetTarryEscott11

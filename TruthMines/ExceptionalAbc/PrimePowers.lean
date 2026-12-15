@@ -20,7 +20,7 @@ variable {ι : Type*} [Fintype ι] {p : ι → ℕ} {m : ℕ} {X B : ℝ}
 
 def value (p x : ι → ℕ) : ℕ := ∏ i, p i ^ x i
 
-private lemma value_pos (hp : ∀ i, (p i).Prime) (x : ι → ℕ) : 0 < value p x :=
+lemma value_pos (hp : ∀ i, (p i).Prime) (x : ι → ℕ) : 0 < value p x :=
   prod_pos fun i _ => pow_pos (hp i).pos _
 
 private lemma value_mul (p x y : ι → ℕ) :
@@ -106,14 +106,14 @@ private lemma radical_saving {a b c P : ℕ} (ha : 0 < a) (hab : a + b = c)
 private lemma make_triple (hp : ∀ i, (p i).Prime) {b c : ℕ} (hb : 0 < b) (hbc : b < c)
     (hcop : Nat.Coprime b c) (hmod : b ≡ c [MOD 2^m])
     (hrad : radical (b * c) ∣ ∏ i, p i) (hheight : log c ≤ B) :
-    ∃ a b c : ℕ, 0 < a ∧ 0 < b ∧ a + b = c ∧ Nat.Coprime a b ∧
+    ∃ a : ℕ, 0 < a ∧ 0 < b ∧ a + b = c ∧ Nat.Coprime a b ∧
       m * log 2 ≤ log c ∧ log c ≤ B ∧
       m * log 2 + log (radical (a * b * c) : ℕ) ≤ log c + log 2 + ∑ i, log (p i) := by
   have ha : 0 < c - b := Nat.sub_pos_of_lt hbc
   have hsum : c - b + b = c := Nat.sub_add_cancel hbc.le
   have hc : 0 < c := by omega
   have hP : 0 < ∏ i, p i := prod_pos fun i _ => (hp i).pos
-  refine ⟨c - b, b, c, ha, hb, hsum, (Nat.coprime_sub_self_left hbc.le).mpr hcop.symm,
+  refine ⟨c - b, ha, hb, hsum, (Nat.coprime_sub_self_left hbc.le).mpr hcop.symm,
     ?_, hheight, ?_⟩
   · have h : 2^m ≤ c := (Nat.le_of_dvd ha hmod.dvd').trans (Nat.sub_le _ _)
     rw [← log_pow]
@@ -131,6 +131,38 @@ private lemma make_triple (hp : ∀ i, (p i).Prime) {b c : ℕ} (hb : 0 < b) (hb
       log_prod (fun i _ => by exact_mod_cast (hp i).ne_zero)] at h'
     exact h'
 
+/-- The arithmetic step with the reduced ratio retained. This identifies
+the two possible ratios of words producing any given triple. -/
+theorem triple_with_ratio (hp : ∀ i, (p i).Prime) (hinj : Function.Injective p)
+    (hodd : ∀ i, 2 < p i) (hX : ∀ i, (p i : ℝ) ≤ X) (hx : 1 ≤ X) {x y : ι → ℕ}
+    (hne : x ≠ y) (h : value p x ≡ value p y [MOD 2^m])
+    (hd : dist x y ≤ B) (hd' : dist y x ≤ B) :
+    ∃ a b c : ℕ, 0 < a ∧ 0 < b ∧ a + b = c ∧ Nat.Coprime a b ∧
+      m * log 2 ≤ log c ∧ log c ≤ B * log X ∧
+      m * log 2 + log (radical (a * b * c) : ℕ) ≤ log c + log 2 + ∑ i, log (p i) ∧
+      (value p x * c = value p y * b ∨ value p x * b = value p y * c) := by
+  have hcop := coprime_sub hp hinj x y
+  have hmod := cancel hp hodd h
+  have hrad : radical (value p (x - y) * value p (y - x)) ∣ ∏ i, p i := by
+    rw [value_mul]
+    exact radical_value _ _
+  have eq : value p x * value p (y - x) = value p y * value p (x - y) := by
+    rw [value_mul, value_mul]
+    congr 1
+    funext i
+    simp only [Pi.sub_apply]
+    omega
+  rcases (value_ne hp hinj hne).lt_or_gt with hlt | hlt
+  · obtain ⟨a, ha, hb, hab, hc, hl, hu, hs⟩ :=
+      make_triple hp (value_pos hp _) hlt hcop hmod hrad
+        ((log_value hp hX y x).trans (mul_le_mul_of_nonneg_right hd' (log_nonneg hx)))
+    exact ⟨a, _, _, ha, hb, hab, hc, hl, hu, hs, .inl eq⟩
+  · rw [mul_comm] at hrad
+    obtain ⟨a, ha, hb, hab, hc, hl, hu, hs⟩ :=
+      make_triple hp (value_pos hp _) hlt hcop.symm hmod.symm hrad
+        ((log_value hp hX x y).trans (mul_le_mul_of_nonneg_right hd (log_nonneg hx)))
+    exact ⟨a, _, _, ha, hb, hab, hc, hl, hu, hs, .inr eq⟩
+
 /-- The arithmetic step for two distinct exponent words. -/
 theorem triple_of_collision (hp : ∀ i, (p i).Prime) (hinj : Function.Injective p)
     (hodd : ∀ i, 2 < p i) (hX : ∀ i, (p i : ℝ) ≤ X) (hx : 1 ≤ X) {x y : ι → ℕ}
@@ -139,16 +171,8 @@ theorem triple_of_collision (hp : ∀ i, (p i).Prime) (hinj : Function.Injective
     ∃ a b c : ℕ, 0 < a ∧ 0 < b ∧ a + b = c ∧ Nat.Coprime a b ∧
       m * log 2 ≤ log c ∧ log c ≤ B * log X ∧
       m * log 2 + log (radical (a * b * c) : ℕ) ≤ log c + log 2 + ∑ i, log (p i) := by
-  have hcop := coprime_sub hp hinj x y
-  have hmod := cancel hp hodd h
-  have hrad : radical (value p (x - y) * value p (y - x)) ∣ ∏ i, p i := by
-    rw [value_mul]
-    exact radical_value _ _
-  rcases (value_ne hp hinj hne).lt_or_gt with hlt | hlt
-  · exact make_triple hp (value_pos hp _) hlt hcop hmod hrad
-      ((log_value hp hX y x).trans (mul_le_mul_of_nonneg_right hd' (log_nonneg hx)))
-  · rw [mul_comm] at hrad
-    exact make_triple hp (value_pos hp _) hlt hcop.symm hmod.symm hrad
-      ((log_value hp hX x y).trans (mul_le_mul_of_nonneg_right hd (log_nonneg hx)))
+  obtain ⟨a, b, c, ha, hb, hab, hc, hl, hu, hs, _⟩ :=
+    triple_with_ratio hp hinj hodd hX hx hne h hd hd'
+  exact ⟨a, b, c, ha, hb, hab, hc, hl, hu, hs⟩
 
 end ExceptionalAbc

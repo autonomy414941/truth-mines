@@ -1,0 +1,57 @@
+schema_version = 1
+family = "hedetniemi-small-witness"
+description = "Exact combinatorial verifiers for small finite counterexamples to Hedetniemi's conjecture at product chromatic numbers 4 and 5."
+
+[[claims]]
+id = "hedetniemi-counterexamples-c4-c5"
+summary = "Verifies explicit vertex-critical finite witnesses with chi(G), chi(H) >= c+1 and chi(G x H) = c for c = 4 and c = 5."
+tier = "standard"
+
+[[claims.inputs]]
+path = "verify.py"
+sha256 = "36aa1cf76bab4ccbb26c67a5456a88fa34405968ffabd739d92cd392e0f8f0d5"
+
+[[claims.inputs]]
+path = "independent.py"
+sha256 = "27208515529a630c57840cc1ffdf76b24354216702c843cbebdc8b060851cc27"
+
+[[claims.checks]]
+name = "verify-primary"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "verify.py"]
+timeout_seconds = 300
+expect_stdout_contains = [
+  "product colors 4",
+  "(5525, 21970, 2001, 7918, 34, 159)",
+  "product colors 5",
+  "(4686, 36015, 1176, 8835, 30, 153)",
+]
+
+[[claims.checks]]
+name = "verify-independent"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "independent.py"]
+timeout_seconds = 300
+expect_stdout_contains = ["all checks passed"]
+
+[[claims.checks]]
+name = "reject-small-s"
+kind = "negative"
+argv = [
+  "{python}",
+  "-E",
+  "-B",
+  "-O",
+  "independent.py",
+  "--case",
+  "4",
+  "--s",
+  "3",
+  "--no-criticality",
+]
+timeout_seconds = 120
+expect_exit = 1
+expect_stdout_contains = [
+  "[FAIL] (theorem) H has no 4-colouring (DSATUR, anchors pinned)",
+  "[FAIL] (theorem) H has no 4-colouring (static order, independent search)",
+]

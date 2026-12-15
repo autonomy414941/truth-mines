@@ -1,4 +1,3 @@
-import TruthMines.Frontier
 import TruthMines.ErdosMatchingNearPerfect.ExponentialWindow
 import TruthMines.ErdosMatchingNearPerfect.FiveUniform
 
@@ -12,7 +11,6 @@ namespace TruthMines.ErdosMatchingNearPerfect
 `n ≥ k * (s + 1)` satisfying `k * (exp (b / u) - 1) * exp (k^2 / u) ≤ 1` with
 `b = n - (k * (s + 1) - 1)` and `u = s - k + 1`, the Erdős matching number
 `erdosMatchingNum k n s` equals the core clique size `(k * (s + 1) - 1).choose k`. -/
-@[open_question, search_keys "Erdős matching conjecture" "Erdos matching conjecture for almost perfect matchings" "Kolupaev Kupavskii"]
 def ErdosMatchingNearPerfectExponential : Prop :=
   ∀ k s n : ℕ,
     5 ≤ k →
@@ -31,7 +29,6 @@ theorem erdosMatchingNearPerfectExponential_proved :
 for all `k ≥ 5`, `s ≥ 2 * k ^ 2 + k - 1`, and `k * (s + 1) ≤ n` with excess
 `n - (k * (s + 1) - 1) ≤ (s - k + 1) / (2 * k)`, `erdosMatchingNum k n s` equals
 `(k * (s + 1) - 1).choose k`. -/
-@[open_question, search_keys "Erdős matching conjecture" "Erdos matching conjecture" "Erdős matching clique side" "almost perfect matchings"]
 def ErdosMatchingQuadraticWindow : Prop :=
   ∀ k s n : ℕ,
     5 ≤ k →
@@ -47,7 +44,6 @@ theorem erdosMatchingQuadraticWindow_proved :
 /-- Explicit five-uniform near-perfect window for the Erdős matching conjecture:
 for every `s ≥ 138` and `5 * (s + 1) ≤ n ≤ 5 * (s + 1) + (s + 1) / 6`,
 `erdosMatchingNum 5 n s = (5 * s + 4).choose 5`. -/
-@[open_question, search_keys "Erdős matching conjecture" "five-uniform Erdős matching" "Erdos matching conjecture for almost perfect matchings"]
 def ErdosMatchingFiveUniformWindow : Prop :=
   ∀ s n : ℕ,
     138 ≤ s →

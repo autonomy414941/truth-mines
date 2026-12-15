@@ -1,6 +1,6 @@
 import TruthMines.Core.TrigHornerSoundness
-import TruthMines.UnitDistanceDensity4D.BesselEnvelopes
-import TruthMines.UnitDistanceDensity6D.BesselFixedPoint
+import TruthMines.Core.BesselEnvelopes
+import TruthMines.Core.BesselFixedPoint
 
 /-!
 # Fixed-point Bessel interval bounds
@@ -14,9 +14,10 @@ set_option autoImplicit false
 
 namespace TruthMines.Core.BesselIntervalSoundness
 
-open TruthMines.UnitDistanceDensity4D
+open TruthMines.Core.BesselKernels
+open TruthMines.Core.BesselEnvelopes
 open TruthMines.KernelFixedPoint
-open TruthMines.BesselFixedPoint
+open TruthMines.Core.BesselFixedPoint
 
 noncomputable section
 

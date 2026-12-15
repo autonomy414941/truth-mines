@@ -1,4 +1,3 @@
-import TruthMines.Frontier
 import TruthMines.RyserLatinSquareTransversal.Main
 
 /-!
@@ -41,7 +40,6 @@ namespace TruthMines.RyserLatinSquareTransversal
 Every Latin square `L` of order `n` admits an integer near `1`-weight (`k - 1 = 0` on one row, one
 column, and one symbol, and `1` on the remaining `n - 1` rows, columns, and symbols), and moreover
 every prescribed missing row `i₀` and prescribed missing column `j₀` is attainable. -/
-@[open_question, search_keys "Kyle Pula" "A Generalization of Plexes of Latin Squares" "near 1-weight" "1008.0176" "Approximate Transversals of Latin Squares"]
 def PulaNearOneWeightQuestion : Prop :=
   ∀ (n : ℕ) (L : Fin n → Fin n → Fin n),
     IsLatinSquare L → ∀ i₀ j₀ : Fin n, HasNearOneWeight L i₀ j₀
@@ -55,7 +53,6 @@ For every Latin square `L` of order `n`, lack of an odd integer weight is equiva
 integer `1`-weight, equivalent to having an odd-sized cyclic block pattern over `(ℤ_{2m}, +)` for
 some `m ≥ 1`, and equivalent to having an odd-sized cyclic block pattern over `(ℤ_{2^a}, +)` where
 `n = 2 ^ a * q` with `a ≥ 1` and `Odd q`. -/
-@[open_question, search_keys "Kyle Pula" "A Generalization of Plexes of Latin Squares" "odd weight" "q-block pattern" "1008.0176" "k-weights"]
 def PulaOddWeightBlockCharacterization : Prop :=
   ∀ (n : ℕ) (L : Fin n → Fin n → Fin n),
     IsLatinSquare L →
@@ -71,7 +68,6 @@ theorem pulaOddWeightBlockCharacterization_proved : PulaOddWeightBlockCharacteri
 /-- **Heinrich's Maximal-Subsquare Transversal Extension (`n = 2f + 1`):**
 Every Latin square `L` of order `n = 2 * f + 1` containing a Latin subsquare `(R, C, S)` of order
 `f` that admits a transversal itself admits a full transversal. -/
-@[open_question, search_keys "Katherine Heinrich" "A covering problem for idempotent Latin squares" "2f+1" "transversal" "Latin subsquare"]
 def HeinrichMaximalSubsquareTransversalExtension : Prop :=
   ∀ (n : ℕ) (L : Fin n → Fin n → Fin n) (R C S : Finset (Fin n)),
     IsLatinSquare L → IsLatinSubsquare L R C S → n = 2 * R.card + 1 →
@@ -85,7 +81,6 @@ theorem heinrichMaximalSubsquareTransversalExtension_proved :
 /-- **Odd-Prime Self-Autotopism Transversal Theorem:**
 Every Latin square `L` of odd prime order `p` admitting a nontrivial autotopism `(α, β, γ)` of
 exponent dividing `p` possesses a full transversal. -/
-@[open_question, search_keys "Latin square transversal" "autotopism" "prime order" "Ryser conjecture" "Wanless"]
 def OddPrimeAutotopismTransversalTheorem : Prop :=
   ∀ (p : ℕ) (L : Fin p → Fin p → Fin p) (α β γ : Equiv.Perm (Fin p)),
     IsLatinSquare L → Nat.Prime p → Odd p → IsAutotopism L α β γ →
@@ -101,7 +96,6 @@ theorem oddPrimeAutotopismTransversalTheorem_proved : OddPrimeAutotopismTransver
 For every prime `p` and odd integer `f < p`, every Latin square `L` of order `n = 2 * p + f`
 admitting a nontrivial autotopism `(α, β, γ)` of exponent dividing `p` whose fixed subsquare
 `(fixSet α, fixSet β, fixSet γ)` admits a transversal itself admits a full transversal. -/
-@[open_question, search_keys "Latin square transversal" "prime-order autotopism" "two moving cycles" "Ryser conjecture" "2p+f"]
 def PrimeAutotopismTwoMovingCyclesTransversalExtension : Prop :=
   ∀ (n p f : ℕ) (L : Fin n → Fin n → Fin n) (α β γ : Equiv.Perm (Fin n)),
     IsLatinSquare L → Nat.Prime p → Odd f → f < p → n = 2 * p + f →
@@ -121,7 +115,6 @@ theorem primeAutotopismTwoMovingCyclesTransversalExtension_proved :
 
 /-- **Ryser's Odd-Order Latin Square Transversal Conjecture (1967):**
 Every Latin square of odd order possesses a full transversal. -/
-@[open_question, search_keys "Ryser conjecture" "Latin square transversal" "odd order" "Ian Wanless" "1-plex"]
 def RyserOddOrderTransversalConjecture : Prop :=
   ∀ (n : ℕ) (L : Fin n → Fin n → Fin n),
     IsLatinSquare L → Odd n → HasTransversal L
@@ -129,7 +122,6 @@ def RyserOddOrderTransversalConjecture : Prop :=
 /-- **Brualdi–Stein Near-Transversal Conjecture:**
 Every Latin square of order `n ≥ 1` possesses a `{0, 1}`-valued near-transversal (`n - 1` cells
 with distinct rows, distinct columns, and distinct symbols). -/
-@[open_question, search_keys "Brualdi conjecture" "Stein conjecture" "near-transversal" "Latin square" "partial transversal"]
 def BrualdiSteinNearTransversalConjecture : Prop :=
   ∀ (n : ℕ) (L : Fin n → Fin n → Fin n),
     1 ≤ n → IsLatinSquare L →
@@ -139,7 +131,6 @@ def BrualdiSteinNearTransversalConjecture : Prop :=
 /-- **Pula's Unsigned Odd-Plex Block-Pattern Question:**
 Does every Latin square `L` admitting no odd `{0, 1}`-valued plex (`k`-plex with `Odd k`) have an
 odd-sized cyclic block pattern over `(ℤ_{2m}, +)` for some `m ≥ 1`? -/
-@[open_question, search_keys "Kyle Pula" "k-plex" "odd plex" "q-block pattern" "Ryser conjecture" "1008.0176"]
 def PulaOddPlexBlockCharacterizationQuestion : Prop :=
   ∀ (n : ℕ) (L : Fin n → Fin n → Fin n),
     IsLatinSquare L →

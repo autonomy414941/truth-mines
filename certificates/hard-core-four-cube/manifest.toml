@@ -1,0 +1,49 @@
+schema_version = 1
+family = "hard-core-four-cube"
+description = "Exact transfer on the periodic 4 by 4 by 4 cross-section of the four-dimensional hard-core model."
+
+[[claims]]
+id = "kappa4-torus-4-4-4"
+summary = "At unit activity the four-dimensional hard-core entropy constant satisfies kappa_4 <= 1.41769852873."
+tier = "standard"
+lean_reduction = ["TruthMines.HardCoreEntropy.Entropy"]
+
+[[claims.inputs]]
+path = "vector.txt"
+sha256 = "c24964f1982915bce68d3cd355c5cb7b97e9d42749d5941bfa9cce426df27f46"
+
+[[claims.inputs]]
+path = "too-small.txt"
+sha256 = "7b31f590b47785c72ba463c5263271354aacdfba1231bbef4422913586bce710"
+
+[[claims.inputs]]
+path = "unsafe-scale.txt"
+sha256 = "6769ac6af42d870ae6191de476013d77d957c26ee6e212e701b515df32b404d3"
+
+[[claims.build]]
+name = "compile-cube-replay"
+argv = ["g++", "-std=c++20", "-O3", "-march=native", "-Wall", "-Wextra", "-Wpedantic", "{family_dir}/verify.cpp", "-o", "{build_dir}/verify"]
+timeout_seconds = 60
+
+[[claims.checks]]
+name = "positive-vector"
+kind = "positive"
+argv = ["{build_dir}/verify", "{family_dir}/vector.txt"]
+timeout_seconds = 240
+expect_stdout_contains = ["Verified a positive integer majorant at 5027694421 for 519195 orbits of 19768832143 independent sets."]
+
+[[claims.checks]]
+name = "decrease-bound-by-one"
+kind = "negative"
+argv = ["{build_dir}/verify", "{family_dir}/too-small.txt"]
+timeout_seconds = 240
+expect_exit = 1
+expect_stderr_contains = ["transfer inequality failed"]
+
+[[claims.checks]]
+name = "exceed-integer-range-guard"
+kind = "negative"
+argv = ["{build_dir}/verify", "{family_dir}/unsafe-scale.txt"]
+timeout_seconds = 15
+expect_exit = 1
+expect_stderr_contains = ["invalid scale"]

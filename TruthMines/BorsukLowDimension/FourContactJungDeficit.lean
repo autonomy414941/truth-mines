@@ -1,4 +1,5 @@
 import TruthMines.BorsukLowDimension.SimplePolytopeCert
+import TruthMines.Core.QuaternionRotation
 import Mathlib.Analysis.Convex.Caratheodory
 import Mathlib.Analysis.Convex.Topology
 import Mathlib.LinearAlgebra.AffineSpace.FiniteDimensional
@@ -52,31 +53,9 @@ noncomputable section
 
 /-! ## Basic Euclidean Helpers on `ℝ⁴` -/
 
-def mk4 (x0 x1 x2 x3 : ℝ) : E4 :=
-  (WithLp.equiv 2 (Fin 4 → ℝ)).symm ![x0, x1, x2, x3]
-
-@[simp] lemma mk4_0 (x0 x1 x2 x3 : ℝ) : mk4 x0 x1 x2 x3 0 = x0 := rfl
-@[simp] lemma mk4_1 (x0 x1 x2 x3 : ℝ) : mk4 x0 x1 x2 x3 1 = x1 := rfl
-@[simp] lemma mk4_2 (x0 x1 x2 x3 : ℝ) : mk4 x0 x1 x2 x3 2 = x2 := rfl
-@[simp] lemma mk4_3 (x0 x1 x2 x3 : ℝ) : mk4 x0 x1 x2 x3 3 = x3 := rfl
-
-lemma eq_of_coords4 {u v : E4}
-    (h0 : u 0 = v 0) (h1 : u 1 = v 1) (h2 : u 2 = v 2) (h3 : u 3 = v 3) : u = v := by
-  ext k; fin_cases k
-  · exact h0
-  · exact h1
-  · exact h2
-  · exact h3
-
-lemma norm_sq_eq_four (q : E4) :
-    ‖q‖ ^ 2 = q 0 ^ 2 + q 1 ^ 2 + q 2 ^ 2 + q 3 ^ 2 := by
-  rw [EuclideanSpace.norm_sq_eq, Fin.sum_univ_four]
-  simp [Real.norm_eq_abs, sq_abs]
-
-lemma inner_eq_four (a b : E4) :
-    inner ℝ a b = a 0 * b 0 + a 1 * b 1 + a 2 * b 2 + a 3 * b 3 := by
-  rw [EuclideanSpace.inner_eq_star_dotProduct, dotProduct, Fin.sum_univ_four]
-  simp [mul_comm]
+export TruthMines.QuaternionRotation (
+  mk4 mk4_0 mk4_1 mk4_2 mk4_3 eq_of_coords4 norm_sq_eq_four inner_eq_four
+)
 
 lemma inner_self_eq_norm_sq (a : E4) : inner ℝ a a = ‖a‖ ^ 2 := by
   rw [inner_eq_four, norm_sq_eq_four]

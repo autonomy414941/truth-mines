@@ -1,4 +1,3 @@
-import TruthMines.Frontier
 import TruthMines.CirculantEvenCycles.DisconnectedPairs
 
 /-!
@@ -26,7 +25,6 @@ namespace TruthMines.CirculantEvenCycles
 /-- **Complete `r = 1` case of Conjecture 5 of Diko and Mazák** (`arXiv:2611.41240v1`):
 every connected simple 4-regular circulant graph `C_n(a, b)` of odd order is either `C_5(1, 2)`
 (isomorphic to `K_5`, which has no ecd and ecd index `⊤`) or has `n ≥ 7` and ecd index `3`. -/
-@[open_question, search_keys "2611.41240" "even cycle decomposition circulant" "circulant4_odd_complete_classification"]
 def CirculantFourOddClassification : Prop :=
   ∀ (n a b : ℕ) [NeZero n],
     Odd n → 0 < a → a < b → 2 * b < n →
@@ -44,7 +42,6 @@ invertible pairs of either parity, with support bound `8` in general and `4` in 
 case via `rectOneColoring`): every connected simple 4-regular circulant `C_n(a, b)` of odd order
 `n ≥ 7` with `Coprime a n` and `Coprime b n` admits a 3-ecd colouring whose third colour class
 has vertex support of cardinality at most `8`. -/
-@[open_question, search_keys "2611.41240" "even cycle decomposition circulant" "circulant4_invertible_has3Ecd_support_le_8"]
 def CirculantFourInvertibleSupportEight : Prop :=
   ∀ (n a b : ℕ) [NeZero n],
     Odd n → 7 ≤ n → 0 < a → a < b → 2 * b < n →
@@ -61,7 +58,6 @@ theorem circulant4InvertibleSupport8_proved : CirculantFourInvertibleSupportEigh
 of `arXiv:2611.41240v1` with the universal support-8 theorem): every simple `4r`-regular
 circulant of odd order `n ≥ 7` with `64 * (r - 1) < n` and all `2r` generators coprime to `n`
 has ecd index `2r + 1`. -/
-@[open_question, search_keys "2611.41240" "even cycle decomposition circulant" "circulant_4r_invertible_large_ecdIndex"]
 def CirculantFourRInvertibleLargeEcdIndex : Prop :=
   ∀ (n r : ℕ) [NeZero n],
     1 ≤ r → Odd n → 7 ≤ n → 64 * (r - 1) < n →
@@ -76,7 +72,6 @@ theorem circulant4RInvertibleLargeEcdIndex_proved : CirculantFourRInvertibleLarg
 
 /-- **Prime-order `4r`-regular circulant ecd index for `p > 64 * (r - 1)`**: every simple
 `4r`-regular circulant of prime order `p ≥ 7` with `64 * (r - 1) < p` has ecd index `2r + 1`. -/
-@[open_question, search_keys "2611.41240" "even cycle decomposition circulant" "circulant_4r_prime_large_ecdIndex"]
 def CirculantFourRPrimeLargeEcdIndex : Prop :=
   ∀ (p r : ℕ) [NeZero p],
     1 ≤ r → Nat.Prime p → 7 ≤ p → 64 * (r - 1) < p →
@@ -94,7 +89,6 @@ theorem circulant4RPrimeLargeEcdIndex_proved : CirculantFourRPrimeLargeEcdIndex 
 (namely `B = 4`) such that every connected simple 4-regular odd-order circulant `C_n(a, b)`
 with `7 ≤ n` (including non-invertible pairs) admits a 3-ecd colouring whose third colour class
 has vertex support of cardinality at most `B`. -/
-@[open_question, search_keys "2611.41240" "even cycle decomposition circulant" "classSupport"]
 def CirculantFourUniversalBoundedSupport : Prop :=
   ∃ B : ℕ, ∀ (n a b : ℕ) [NeZero n],
     Odd n → 7 ≤ n → 0 < a → a < b → 2 * b < n →
@@ -112,7 +106,6 @@ every connected simple 4-regular odd-order circulant `C_n(a, b)` with `7 ≤ n` 
 3-ecd colouring whose third colour class has vertex support of cardinality equal to `4`, and no
 local 3-ecd colouring of an odd-order 4-regular graph has a colour class of support strictly
 less than `4`. -/
-@[open_question, search_keys "2611.41240" "even cycle decomposition circulant" "circulant4_odd_connected_has3Ecd_support_eq_4"]
 def CirculantFourUniversalExactSupportFour : Prop :=
   ∀ (n a b : ℕ) [NeZero n],
     Odd n → 7 ≤ n → 0 < a → a < b → 2 * b < n →
@@ -133,7 +126,6 @@ Diko and Mazák, `arXiv:2611.41240v1`, for arbitrary composite odd orders withou
 coprimality): every simple `4r`-regular circulant of odd order `n ≥ 7` with `16 * (r - 1) < n`
 whose `2r` generators partition into `r` pairs generating connected 4-regular circulant factors
 has ecd index `2r + 1`. -/
-@[open_question, search_keys "2611.41240" "even cycle decomposition circulant" "circulant_4r_paired_connected_ecdIndex"]
 def CirculantFourRPairedConnectedSixteenEcdIndex : Prop :=
   ∀ (n r : ℕ) [NeZero n],
     1 ≤ r → Odd n → 7 ≤ n → 16 * (r - 1) < n →
@@ -157,7 +149,6 @@ theorem circulant4RPairedConnected16EcdIndex_proved :
 both the `64(r - 1) < n` bound and Corollary 24's support-six `36(r - 1) < n` bound of
 `arXiv:2611.41240v1`): every simple `4r`-regular circulant of odd order `n ≥ 7` with
 `16 * (r - 1) < n` and all `2r` generators coprime to `n` has ecd index `2r + 1`. -/
-@[open_question, search_keys "2611.41240" "even cycle decomposition circulant" "circulant_4r_invertible_16_ecdIndex"]
 def CirculantFourRInvertibleSixteenEcdIndex : Prop :=
   ∀ (n r : ℕ) [NeZero n],
     1 ≤ r → Odd n → 7 ≤ n → 16 * (r - 1) < n →
@@ -175,7 +166,6 @@ theorem circulant4RInvertible16EcdIndex_proved : CirculantFourRInvertibleSixteen
 /-- **Full Conjecture 5 of Diko and Mazák for `r ≥ 2`** (`arXiv:2611.41240v1`, Section 8):
 does every connected simple `4r`-regular circulant graph of odd order with `r ≥ 2` have
 ecd index `2r + 1`? -/
-@[open_question, search_keys "2611.41240" "even cycle decomposition circulant" "Conjecture 5" "ecdIndex"]
 def CirculantFourROddConjecture : Prop :=
   ∀ (n r : ℕ) [NeZero n],
     2 ≤ r → Odd n →

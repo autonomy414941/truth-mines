@@ -1,5 +1,6 @@
 module
 
+public import TruthMines.Core.ProbabilityMixtures
 public import TruthMines.SphericalSlicing.Sheets
 public import TruthMines.SphericalSlicing.Differences
 
@@ -32,21 +33,13 @@ local notation "S" => sphere (0 : E) 1
 
 variable {A : Type*} [MeasurableSpace A]
 
-def half (P Q : Measure A) := (2 : ℝ≥0∞)⁻¹ • (P + Q)
-
-instance half_probability (P Q : Measure A) [IsProbabilityMeasure P] [IsProbabilityMeasure Q] :
-    IsProbabilityMeasure (half P Q) := by
-  constructor
-  simp [half]
-  rw [← two_mul, ENNReal.mul_inv_cancel (by norm_num) (by finiteness)]
+export TruthMines.Core.ProbabilityMixtures (half half_probability)
 
 lemma half_integral (P Q : Measure A) [IsProbabilityMeasure P] [IsProbabilityMeasure Q]
     {f : A → ℝ} (hm : Measurable f) {B : ℝ} (hb : ∀ t, |f t| ≤ B) :
-    (∫ x, f x ∂half P Q) = ((∫ x, f x ∂P) + (∫ x, f x ∂Q))/2 := by
-  rw [half, integral_smul_measure,
-    integral_add_measure (int_bounded hm hb) (int_bounded hm hb)]
-  simp only [smul_eq_mul, ENNReal.toReal_inv, ENNReal.toReal_ofNat]
-  ring
+    (∫ x, f x ∂half P Q) = ((∫ x, f x ∂P) + (∫ x, f x ∂Q))/2 :=
+  TruthMines.Core.ProbabilityMixtures.half_integral_of_integrable
+    (int_bounded hm hb) (int_bounded hm hb)
 
 variable [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
 

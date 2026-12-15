@@ -1,30 +1,40 @@
 import TruthMines.MixedAbelianGroupDeterminants.CyclicPowerExtensionTransfer
 import TruthMines.MixedAbelianGroupDeterminants.FrobeniusGroupRingLinearization
+import TruthMines.MixedAbelianGroupDeterminants.PrimeThreeAndZMod25Telescoping
 import TruthMines.ThreeGroupDeterminants.Cyclotomic9Fourier
 
 /-!
 # Sub-Mossinghoff–Pinner Full-Tail Group Determinant Bounds for Mixed Abelian `p`-Groups
 
-Combining the single-generator Frobenius group-ring linearization on `ℤ_{p^t} × ℤ_p`
-(`FrobeniusGroupRingLinearization.lean`), the index-`p` cyclic-power extension transfer
-(`CyclicPowerExtensionTransfer.lean`), and the general-base elementary abelian transfer
+Combining single-generator level-1 Frobenius group-ring linearization on `ℤ_{p^t} × ℤ_p`
+(`FrobeniusGroupRingLinearization.lean`), two-level cyclotomic Fourier telescoping and level-2
+Frobenius linearization (`LevelTwoCyclotomicTelescoping.lean`,
+`PrimeThreeAndZMod25Telescoping.lean`), index-`p` cyclic-power extension transfer
+(`CyclicPowerExtensionTransfer.lean`), and general-base elementary abelian transfer
 (`TruthMines.ThreeGroupDeterminants.Cyclotomic9Fourier`), this module proves improved full-tail
 integer group determinant bounds advancing Theorems 3.2(i) and 3.3 (Equations (14) and (22)) of
 Michael J. Mossinghoff and Christopher Pinner, *The integer group determinants for `ℤ_p^n`*
 (`arXiv:2609.21224v1`, September 2026):
 
 1. **Rank-2 Mixed Groups `ℤ_{p^t} × ℤ_p` (improving Theorem 3.2(i)'s `p^{2 t p + 2} ℤ`)**:
-   * For `p = 5` and all `t ≥ 2`: `5^{10 t - 1} ℤ ⊆ S(ℤ_{5^t} × ℤ_5)`
-     (`zmod_pow_prod_zmod_full_tail_five`), saving `3` powers of `5` (`5^{19} < 5^{22}` at `t = 2`,
-     `5^{29} < 5^{32}` at `t = 3`), together with an augmentation-matched `5^{10 t}` witness
-     (`exists_zmod_pow_prod_zmod_witness_five`).
+   * For `p = 3` and all `t ≥ 3`: `3^{6 t - 1} ℤ ⊆ S(ℤ_{3^t} × ℤ_3)`
+     (`zmod_pow_prod_zmod_full_tail_three`, saving `3` powers of `3` over Theorem 3.2(i)'s
+     `3^{6 t + 2} ℤ`, and settling `ZMod27ProdZ3FullTailImprovementQuestion` at `t = 3` via
+     `zmod27_prod_zmod3_full_tail`: `3^{17} ℤ ⊆ S(ℤ_{27} × ℤ_3)`).
+   * For `p = 5`: `5^{16} ℤ ⊆ S(ℤ_{25} × ℤ_5)` at `t = 2` via two-level cyclotomic telescoping
+     (`zmod25_prod_zmod5_full_tail_sixteen`, saving `6` powers of `5` over Theorem 3.2(i)'s
+     `5^{22} ℤ`, saving `3` powers of `5` over level-1 linearization's `5^{19} ℤ`, and settling
+     `ZMod25ProdZ5FullTailImprovementQuestion`), together with `5^{10 t - 1} ℤ ⊆ S(ℤ_{5^t} × ℤ_5)`
+     for all `t ≥ 2` (`zmod_pow_prod_zmod_full_tail_five`, saving `3` powers of `5` for every
+     `t ≥ 3`, e.g. `5^{29} < 5^{32}` at `t = 3`, with augmentation-matched witness
+     `exists_zmod_pow_prod_zmod_witness_five`).
    * For every prime `p ≥ 7` (both regular and irregular) and all `t ≥ 2`:
      `p^{2 t p - p + 5} ℤ ⊆ S(ℤ_{p^t} × ℤ_p)` (`zmod_pow_prod_zmod_full_tail_ge_7`), saving
      `p - 3 ≥ 4` powers of `p` (`7^{26} < 7^{30}`, `11^{38} < 11^{46}`, `37^{116} < 37^{150}` at
      irregular prime `p = 37`), together with an augmentation-matched witness
      (`exists_zmod_pow_prod_zmod_witness_ge_7`).
-2. **Two-Factor Groups `ℤ_{p^t} × ℤ_{p^s}` (`2 ≤ s ≤ t`, improving Theorem 3.3 / Equation (14)'s
-   `p^{2 t p^s + 2 s} ℤ`)**:
+2. **Two-Factor Groups `ℤ_{p^t} × ℤ_{p^s}` (`p ≥ 5, 2 ≤ s ≤ t`, improving Theorem 3.3 /
+   Equation (14)'s `p^{2 t p^s + 2 s} ℤ`)**:
    * For every prime `p ≥ 7` and all `2 ≤ s ≤ t`:
      `p^{p^{s - 1} (2 t p - p + 5) + 2 (p^{s - 1} - 1) / (p - 1)} ℤ ⊆ S(ℤ_{p^t} × ℤ_{p^s})`
      (`zmod_pow_prod_zmod_pow_full_tail_ge_7`), whose exponent lies below the single-point
@@ -39,17 +49,11 @@ Michael J. Mossinghoff and Christopher Pinner, *The integer group determinants f
      `p^{p^{n - 2} (2 t p - p + 5) + 2 (p^{n - 2} - 1) / (p - 1)} ℤ ⊆ S(ℤ_{p^t} × ℤ_p^{n - 1})`
      (`zmod_pow_prod_elemAbelian_full_tail_ge_7`), whose exponent is smaller than `2 t p^{n - 1}`
      by more than `p^{n - 2}` and therefore beats Equation (22)'s `2 t p^{n - 1} + e(ℤ_p^{n - 1})`
-     for every `e(ℤ_p^{n - 1}) ≥ 0` (`mixedElemAbelianGe7Exponent_lt_eq22`, including when
-     Equation (22) is paired with the `e(ℤ_p^{n - 1})` bounds from
-     `TruthMines.VandiverBernoulliGroupDeterminants`).
+     for every `e(ℤ_p^{n - 1}) ≥ 0` (`mixedElemAbelianGe7Exponent_lt_eq22`).
    * For `p = 5, t ≥ 2, n ≥ 3`:
      `5^{10 t · 5^{n - 2} + 2 (5^{n - 2} - 1) / 4} ℤ ⊆ S(ℤ_{5^t} × ℤ_5^{n - 1})`
      (`zmod_pow_prod_elemAbelian_full_tail_five`), improving Equation (22) paired with Theorem 2.1's
-     known floor `elemAbelian5FullTailFloor n` (`e(ℤ_5^2) = 8` at `n = 3` from Theorem 2.1(i), saving
-     `6`, e.g. `102 < 108` at `t = 2`; and `e(ℤ_5^{n - 1}) ≥ 5^{n - 2} + 2 · 5^{n - 3} + 3` for
-     `n ≥ 4` from Theorem 2.1(ii), saving `(5^{n - 2} + 1) / 2 + 2 · 5^{n - 3} + 3 ≥ 26`; see
-     `mixedElemAbelian5Exponent_n3_lt_eq22`, `mixedElemAbelian5Exponent_ge4_lt_eq22`, and
-     `mixedElemAbelian5Exponent_lt_eq22`).
+     known floor `elemAbelian5FullTailFloor n`.
 -/
 
 set_option autoImplicit false
@@ -351,5 +355,38 @@ theorem mixedElemAbelian5Exponent_lt_eq22 {t n : ℕ} (ht : 2 ≤ t) (hn : 3 ≤
     omega
   · have h := mixedElemAbelian5Exponent_ge4_lt_eq22 (t := t) (n := n) ht (by omega)
     omega
+
+/-! ## Level-2 Cyclotomic Telescoping Rank-2 Bounds for `ℤ_{3^t} × ℤ_3` (`t ≥ 3`) and `ℤ_{25} × ℤ_5` -/
+
+private def zmodFirstCongrAddEquiv {m n : ℕ} (h : m = n) (H : Type*) [AddGroup H] :
+    ZMod m × H ≃+ ZMod n × H :=
+  h ▸ AddEquiv.refl (ZMod m × H)
+
+/-- Full-tail bound for `ℤ_{3^t} × ℤ_3` (`t ≥ 3`): `3^{6 t - 1} ℤ ⊆ S(ℤ_{3^t} × ℤ_3)`, improving
+Mossinghoff–Pinner Theorem 3.2(i)'s `3^{6 t + 2} ℤ` (`arXiv:2609.21224v1`) by `3` powers of `3` for
+every `t ≥ 3`. -/
+theorem zmod_pow_prod_zmod_full_tail_three {t : ℕ} (ht : 3 ≤ t) (k : ℤ) :
+    ((3 : ℤ) ^ (6 * t - 1) * k) ∈ groupDetSet (ZMod (3 ^ t) × ZMod 3) := by
+  obtain ⟨v, _, hdet⟩ := exists_mixed_zmod3_vec ht k
+  exact ⟨v, hdet⟩
+
+/-- Order-`81` specialization (`t = 3`): `3^{17} ℤ ⊆ S(ℤ_{27} × ℤ_3)`, improving Mossinghoff–Pinner
+Theorem 3.2(i)'s `3^{20} ℤ` by `3` powers of `3` and settling
+`ZMod27ProdZ3FullTailImprovementQuestion`. -/
+theorem zmod27_prod_zmod3_full_tail (k : ℤ) :
+    ((3 : ℤ) ^ 17 * k) ∈ groupDetSet (ZMod 27 × ZMod 3) := by
+  obtain ⟨w, hw⟩ := zmod_pow_prod_zmod_full_tail_three (t := 3) le_rfl k
+  let e := zmodFirstCongrAddEquiv (show 27 = 3 ^ 3 by decide) (ZMod 3)
+  exact ⟨w ∘ e, by rw [groupDet_comp_addEquiv e w, hw]⟩
+
+/-- Two-level cyclotomic telescoping full-tail bound on `ℤ_{25} × ℤ_5`:
+`5^{16} ℤ ⊆ S(ℤ_{25} × ℤ_5)`, improving `zmod_pow_prod_zmod_full_tail_five` at `t = 2` (`5^{19} ℤ`)
+by `3` powers of `5`, improving Mossinghoff–Pinner Theorem 3.2(i)'s `5^{22} ℤ`
+(`arXiv:2609.21224v1`) by `6` powers of `5`, and settling
+`ZMod25ProdZ5FullTailImprovementQuestion`. -/
+theorem zmod25_prod_zmod5_full_tail_sixteen (k : ℤ) :
+    ((5 : ℤ) ^ 16 * k) ∈ groupDetSet (ZMod 25 × ZMod 5) := by
+  obtain ⟨v, _, hdet⟩ := exists_zmod25_prod_zmod5_telescoping_vec k
+  exact ⟨v, hdet⟩
 
 end TruthMines.MixedAbelianGroupDeterminants

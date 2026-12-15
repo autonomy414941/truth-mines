@@ -1,4 +1,3 @@
-import TruthMines.Frontier
 import TruthMines.HadamardMaximalDeterminant.MultiplierOrbits
 import TruthMines.HadamardMaximalDeterminant.PafObstructions
 import TruthMines.HadamardMaximalDeterminant.WitnessOrder123
@@ -67,7 +66,6 @@ theorem ehlichAdmissiblePairLength67_paley :
 There exists a `135 × 135` sign matrix with `|det M| ≥ recordBound135 >
 0.526327 · Ehlich(135)`, strictly exceeding both the `136`-Hadamard minor bound `136 ^ 67` and
 the `132`-Hadamard augmentation envelope `(4 / √27) · 132 ^ (135 / 2)`. -/
-@[open_question, search_keys "Hadamard maximal determinant problem" "order 135" "Ehlich bound" "bordered bicirculant" "2104.06756" "2608.22518"]
 def HadamardMaxDetRecordOrder135 : Prop :=
   HadamardMaxDetLowerBound 135 recordBound135 ∧
   526327 ^ 2 * ehlichSquaredNumerator 135 <
@@ -88,7 +86,6 @@ There exists a `139 × 139` sign matrix with `|det M| ≥ recordBound139 >
 Browne–Egan–Hegarty–Ó Catháin Proposition 30 (`M_2`, `r = -15`) bound `2344 · 136 ^ 68`
 (`≈ 0.477008 · Ehlich(139)`), the `140`-Hadamard minor bound `140 ^ 69`, and the `136`-Hadamard
 augmentation envelope `(4 / √27) · 136 ^ (139 / 2)`. -/
-@[open_question, search_keys "Hadamard maximal determinant problem" "order 139" "Ehlich bound" "bordered bicirculant" "1408.6116" "2104.06756" "2608.22518"]
 def HadamardMaxDetRecordOrder139 : Prop :=
   HadamardMaxDetLowerBound 139 recordBound139 ∧
   556077 ^ 2 * ehlichSquaredNumerator 139 <
@@ -111,7 +108,6 @@ theorem hadamardMaxDetRecordOrder139_proved :
 Does there exist a `123 × 123` `{±1}` matrix `M` satisfying `|det M| ≥ (4 / 5) · Ehlich(123)`
 (i.e. `16 · Ehlich(123)^2 ≤ 25 · |det M|^2`), exceeding the `~0.691–0.694 · Ehlich(123)`
 bordered-bicirculant regime? -/
-@[open_question, search_keys "Hadamard maximal determinant problem" "order 123" "Ehlich upper bound" "0.8 Ehlich"]
 def HadamardMaxDetOrder123FourFifthsEhlich : Prop :=
   ∃ M : Matrix (Fin 123) (Fin 123) ℤ,
     IsSignMatrix M ∧

@@ -1,0 +1,139 @@
+schema_version = 1
+family = "hard-square-phase-coexistence"
+description = "Peierls contour weighted-contraction proof of phase coexistence for the nearest-neighbor hard-core model on Z^2 for all activities lambda >= 949/200."
+
+[[claims]]
+id = "geometry-and-small-controls"
+summary = "Certify all 2,582 forbidden signed turn patterns in corners.txt and run exact small-scale Peierls geometry, shifted-window, and parameter sharpness controls."
+tier = "standard"
+
+[[claims.inputs]]
+path = "corners.txt"
+sha256 = "ca33dbe60811c3ccad1bd8c9789c7cbf798b4be34ad5540590ba25018c52ae0e"
+
+[[claims.build]]
+name = "compile-verify"
+argv = [
+  "g++",
+  "-O3",
+  "-std=c++17",
+  "-Wall",
+  "-Wextra",
+  "{family_dir}/verify.cpp",
+  "-o",
+  "{build_dir}/verify",
+]
+timeout_seconds = 60
+
+[[claims.checks]]
+name = "certify-signed-corner-catalogue"
+kind = "positive"
+argv = [
+  "{python}",
+  "-E",
+  "-B",
+  "-O",
+  "{family_dir}/templates.py",
+  "{family_dir}/corners.txt",
+]
+timeout_seconds = 60
+expect_stdout_contains = ["2582 templates certified, maximum 26 letters"]
+
+[[claims.checks]]
+name = "small-peierls-controls"
+kind = "positive"
+argv = [
+  "{python}",
+  "-E",
+  "-B",
+  "-O",
+  "{family_dir}/controls.py",
+  "{build_dir}/verify",
+]
+timeout_seconds = 60
+expect_stdout_contains = [
+  "12 translated-window checks passed; all 12 fixed-window controls failed as expected",
+]
+
+[[claims.checks]]
+name = "reject-realizable-word-in-catalogue"
+kind = "negative"
+argv = [
+  "{python}",
+  "-E",
+  "-B",
+  "-O",
+  "-c",
+  "import pathlib, subprocess, sys; src = pathlib.Path(sys.argv[1]); dst = pathlib.Path(sys.argv[2]); dst.write_text(src.read_text(encoding='utf-8') + '1001\\n', encoding='utf-8'); proc = subprocess.run([sys.executable, '-E', '-B', '-O', sys.argv[3], str(dst)]); raise SystemExit(proc.returncode)",
+  "{family_dir}/corners.txt",
+  "{tmp_dir}/bad-corners.txt",
+  "{family_dir}/templates.py",
+]
+timeout_seconds = 30
+expect_stderr_contains = ["uncertified word 1001"]
+
+[[claims.checks]]
+name = "reject-uncontracting-small-rate"
+kind = "negative"
+argv = ["{build_dir}/verify", "12", "1", "1", "1100", "1000", "32", "30"]
+timeout_seconds = 30
+expect_exit = 1
+expect_stdout_contains = ["inconclusive"]
+
+[[claims]]
+id = "peierls-contraction-48"
+summary = "Certify exact 128-bit integer contraction of the length-48 Manhattan self-avoiding walk automaton with corners.txt at lambda = 949/200 (~6.6 GiB RAM)."
+tier = "heavy"
+
+[[claims.inputs]]
+path = "corners.txt"
+sha256 = "ca33dbe60811c3ccad1bd8c9789c7cbf798b4be34ad5540590ba25018c52ae0e"
+
+[[claims.build]]
+name = "compile-verify"
+argv = [
+  "g++",
+  "-O3",
+  "-std=c++17",
+  "-Wall",
+  "-Wextra",
+  "{family_dir}/verify.cpp",
+  "-o",
+  "{build_dir}/verify",
+]
+timeout_seconds = 60
+
+[[claims.checks]]
+name = "contraction-length-48-lambda-949-200"
+kind = "positive"
+argv = [
+  "{build_dir}/verify",
+  "48",
+  "90881",
+  "100000",
+  "77409",
+  "50000",
+  "176",
+  "42",
+  "{family_dir}/corners.txt",
+]
+timeout_seconds = 1800
+expect_stdout_contains = ["accepted block"]
+
+[[claims.checks]]
+name = "reject-too-small-sigma-with-corners"
+kind = "negative"
+argv = [
+  "{build_dir}/verify",
+  "16",
+  "90881",
+  "100000",
+  "3",
+  "2",
+  "48",
+  "30",
+  "{family_dir}/corners.txt",
+]
+timeout_seconds = 120
+expect_exit = 1
+expect_stdout_contains = ["inconclusive"]

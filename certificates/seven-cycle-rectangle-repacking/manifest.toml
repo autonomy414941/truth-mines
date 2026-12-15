@@ -1,0 +1,100 @@
+schema_version = 1
+family = "seven-cycle-rectangle-repacking"
+description = "700-coordinate independent set packings in C_7^700 certifying strict 30-decimal-place Shannon capacity lower bounds Theta(C_7) > 3.258840763059353409471577589461 and Theta(C_7) > 3.258840783182449645800016987965."
+
+[[claims]]
+id = "rectangle-repacking-700"
+summary = "97,772-rectangle 700-coordinate packing certifying Theta(C_7) > 3.258840763059353409471577589461."
+tier = "standard"
+
+[[claims.inputs]]
+path = "physical-grammar.json.gz"
+sha256 = "e90e7e3640c53567f1750b5e9e5a5f87df614c417751d5775358fbaccae32b7c"
+
+[[claims.inputs]]
+path = "terminal-grammar.json.gz"
+sha256 = "3153a67f22a9565253bcda39ae1b6f3d2251e0c91a0ff6c911bf43d470d171b4"
+
+[[claims.checks]]
+name = "verify-rectangle-code"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "verify_rectangle_code.py"]
+timeout_seconds = 120
+expect_stdout_contains = [
+  "Theta(C7) > 3.258840763059353409471577589461",
+  "PASS: separation, sizes, strict endpoints and negative controls",
+]
+
+[[claims.checks]]
+name = "reject-colliding-terminal-union"
+kind = "negative"
+argv = [
+  "{python}",
+  "-E",
+  "-B",
+  "-O",
+  "-c",
+  """import gzip, json, subprocess, sys
+with gzip.open("terminal-grammar.json.gz", "rt", encoding="utf-8") as fh:
+    d = json.load(fh)
+d["shapes"][-1]["rows"][0].append(d["shapes"][-1]["rows"][0][0])
+bad = "{tmp_dir}/bad-terminal.json.gz"
+with gzip.open(bad, "wt", encoding="utf-8") as fh:
+    json.dump(d, fh)
+raise SystemExit(subprocess.call([sys.executable, "-E", "-B", "-O", "verify_rectangle_code.py", "--terminal", bad]))
+""",
+]
+timeout_seconds = 120
+expect_exit = 1
+expect_stderr_contains = ["two terms may collide in a union"]
+
+[[claims]]
+id = "cross-decomposition-700"
+summary = "Cross-decomposition 700-coordinate packing (101,326 merged rectangles / 177,370 atomic 12-tuples) certifying Theta(C_7) > 3.258840783182449645800016987965."
+tier = "standard"
+lean_reduction = ["TruthMines.ShannonCapacitySevenCycle.MainTheorem"]
+
+[[claims.inputs]]
+path = "physical-grammar.json.gz"
+sha256 = "e90e7e3640c53567f1750b5e9e5a5f87df614c417751d5775358fbaccae32b7c"
+
+[[claims.inputs]]
+path = "terminal-grammar.json.gz"
+sha256 = "3153a67f22a9565253bcda39ae1b6f3d2251e0c91a0ff6c911bf43d470d171b4"
+
+[[claims.inputs]]
+path = "cross-decomposition-grammar.json.gz"
+sha256 = "21d7ab8fa40d8bcf5667ae13ac00f30be09cd781669b818d7d6a0b5bb61f4db4"
+
+[[claims.checks]]
+name = "verify-cross-decomposition-code"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "verify_cross_decomposition_code.py"]
+timeout_seconds = 120
+expect_stdout_contains = [
+  "Theta(C7) > 3.258840783182449645800016987965",
+  "PASS: cross-decomposition unification, sizes, strict 30-place endpoints, and controls",
+]
+
+[[claims.checks]]
+name = "reject-colliding-cross-union"
+kind = "negative"
+argv = [
+  "{python}",
+  "-E",
+  "-B",
+  "-O",
+  "-c",
+  """import gzip, json, subprocess, sys
+with gzip.open("cross-decomposition-grammar.json.gz", "rt", encoding="utf-8") as fh:
+    d = json.load(fh)
+d["shapes"][-1]["rows"][0].append(d["shapes"][-1]["rows"][0][0])
+bad = "{tmp_dir}/bad-cross.json.gz"
+with gzip.open(bad, "wt", encoding="utf-8") as fh:
+    json.dump(d, fh)
+raise SystemExit(subprocess.call([sys.executable, "-E", "-B", "-O", "verify_cross_decomposition_code.py", "--cross", bad]))
+""",
+]
+timeout_seconds = 120
+expect_exit = 1
+expect_stderr_contains = ["two terms may collide in a union"]

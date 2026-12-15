@@ -6,7 +6,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 import shutil
 import sys
 from zipfile import BadZipFile, ZIP_DEFLATED, ZipFile
@@ -33,8 +33,14 @@ def cache_prefix(root: Path, platform: str) -> str:
     return f"lean-build-v1-{platform}-{digest.hexdigest()}-"
 
 
+def package_name(rel_path: str) -> str:
+    """Return the top-level package under TruthMines/ for a local Lean file."""
+    parts = PurePosixPath(rel_path).with_suffix("").parts
+    return parts[1] if len(parts) > 1 else parts[0]
+
+
 def imports(graph: dict[str, list[str]], files: list[str]) -> set[str]:
-    """Find local dependencies, excluding leaves from the warm build."""
+    """Find local dependencies transitively imported by `files`."""
     pending = list(files)
     found = set()
     while pending:
@@ -46,16 +52,30 @@ def imports(graph: dict[str, list[str]], files: list[str]) -> set[str]:
     return found
 
 
+def shared_modules(graph: dict[str, list[str]]) -> set[str]:
+    """Find local modules imported across top-level packages and their local dependencies."""
+    cross_roots: list[str] = []
+    seen: set[str] = set()
+    for src, mods in graph.items():
+        src_pkg = package_name(src)
+        for mod in mods:
+            dst = targets.module_path(mod)
+            if dst in graph and dst not in seen and package_name(dst) != src_pkg:
+                seen.add(dst)
+                cross_roots.append(dst)
+    return seen | imports(graph, cross_roots)
+
+
 def cache_key(root: Path, platform: str, graph: dict[str, list[str]]) -> tuple[str, str]:
     prefix = cache_prefix(root, platform)
-    shared = imports(graph, list(graph))
+    shared = shared_modules(graph)
     sources = {p: digest for p, digest in fingerprints(root, graph).items() if p in shared}
     digest = hashlib.sha256(json.dumps(sources, sort_keys=True).encode()).hexdigest()
     return prefix, prefix + digest
 
 
 def warm_plan(root: Path, graph: dict[str, list[str]]) -> targets.LeanTargets:
-    files = tuple(sorted(imports(graph, list(graph))))
+    files = tuple(sorted(shared_modules(graph)))
     upstream = targets.upstream_imports(root, files)
     if upstream.missing:
         raise ValueError("\n".join(upstream.missing))
@@ -81,8 +101,9 @@ def fingerprints(root: Path, graph: dict[str, list[str]]) -> dict[str, str]:
 def stage(root: Path, cache: Path, graph: dict[str, list[str]]) -> int:
     cache.mkdir(parents=True, exist_ok=False)
     sources = fingerprints(root, graph)
-    # Keep high fan-out modules first if the build outgrows either budget.
-    counts = dict.fromkeys(sources, 0)
+    shared = shared_modules(graph)
+    # Keep high fan-out cross-package shared modules first if the build outgrows either budget.
+    counts = dict.fromkeys(shared, 0)
     for deps in graph.values():
         for mod in deps:
             path = targets.module_path(mod)

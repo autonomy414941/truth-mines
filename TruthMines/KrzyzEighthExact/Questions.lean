@@ -1,4 +1,3 @@
-import TruthMines.Frontier
 import TruthMines.KrzyzEighthExact.CayleyLaguerre
 import TruthMines.KrzyzEighthExact.LaguerreTransfer
 import TruthMines.KrzyzEighthExact.SimpleRootEntropy
@@ -96,7 +95,6 @@ Atoms**: either `‖iteratedDeriv 8 f 0 / 8!‖ ≤ 2 / e` holds for every nonva
 `f : 𝔻 → 𝔻`, or there exists a finite atomic Herglotz configuration with `4 ≤ N ≤ 7` distinct
 unit-circle atoms, individual masses `m_j ≥ 1/8`, and total mass `8 / N ≤ ∑ m_j < 7 / 2` whose
 eighth Taylor coefficient strictly exceeds `2 / e`. -/
-@[open_question, search_keys "Krzyz conjecture eighth coefficient" "deficient support Herglotz" "KKT mass lower bound" "Xie 2026"]
 def KrzyzEighthFourToSevenSupportDichotomy : Prop :=
   KrzyzEighthBoundProp ∨
     ∃ cfg : AtomicConfig,
@@ -116,7 +114,6 @@ theorem krzyzEighthFourToSevenSupportDichotomy_proved :
 Eighth Coefficient**: existence of valid dyadic subdivision trees `SubdivTreeValid` at rational
 threshold `7357 / 10000 < 2 / e` on `[0, 7/2 - N/8]^N` for `4 ≤ N ≤ 7` establishes
 `‖iteratedDeriv 8 f 0 / 8!‖ ≤ 2 / e` for all nonvanishing holomorphic `f : 𝔻 → 𝔻`. -/
-@[open_question, search_keys "Krzyz conjecture n=8" "Laurent sum of squares certificate" "concave T-operator interpolation" "Wikstrom 2026"]
 def KrzyzEighthFromFourToSevenSubdivTrees : Prop :=
   (∀ (N : ℕ), 4 ≤ N → N ≤ 7 →
     ∃ tree : SubdivTree N,
@@ -133,7 +130,6 @@ theorem krzyzEighthFromFourToSevenSubdivTrees_proved :
 every degree-8 polynomial `bFun α` with eight distinct unit-circle roots (`‖α j‖ = 1`,
 `bCoeff α 8 = 1`) whose square `e^{-t} (bFun α)^2` matches the Taylor coefficients up to degree 8
 of an 8-atom singular inner function satisfies `|a_8| ≤ 2 / e`. -/
-@[open_question, search_keys "Agler McCarthy entropy conjecture" "Lei Zhang 2026" "Krzyz full support N=8" "Mahler measure Jensen"]
 def KrzyzEighthSimpleRootEntropyBound : Prop :=
   ∀ (α : Fin 8 → ℂ),
     Function.Injective α →
@@ -159,7 +155,6 @@ theorem krzyzEighthSimpleRootEntropyBound_proved :
 every three-atom Herglotz configuration (`cfg.N = 3`) satisfying the stationary mass bounds
 `∀ j, 1/8 ≤ cfg.mass j` and `8/3 ≤ ∑ j, cfg.mass j` satisfies
 `‖taylorCoeff (atomicInner cfg) 8‖ < 2 / e`. -/
-@[open_question, search_keys "Krzyz conjecture three atoms" "trigonometric Laurent SOS" "Herglotz atomic inner function" "eighth Taylor coefficient"]
 def KrzyzEighthThreeAtomDeficientSupportBound : Prop :=
   ∀ (cfg : AtomicConfig),
     cfg.N = 3 →
@@ -178,7 +173,6 @@ theorem krzyzEighthThreeAtomDeficientSupportBound_proved :
 construct and elaborate inside Lean 4's kernel valid dyadic subdivision trees `SubdivTree N`
 on `[0, 7/2 - N/8]^N` at threshold `7357 / 10000 < 2 / e` for all `4 ≤ N ≤ 7`, discharging the
 hypothesis of `krzyz_eighth_of_four_to_seven_trees` without external certificate replay. -/
-@[open_question, search_keys "Krzyz conjecture n=8 Lean 4" "SubdivTreeValid" "Laurent SOS certificate kernel" "four to seven atoms"]
 def FourToSevenSubdivTreesKernelInlining : Prop :=
   ∀ (N : ℕ), 4 ≤ N → N ≤ 7 →
     ∃ tree : SubdivTree N,
@@ -188,7 +182,6 @@ def FourToSevenSubdivTreesKernelInlining : Prop :=
 /-- **Krzyż's Conjecture for the Ninth Taylor Coefficient (`n = 9`)**:
 does every holomorphic nonvanishing function `f : 𝔻 → 𝔻` (`0 < ‖f z‖ ≤ 1` for all `‖z‖ < 1`)
 satisfy `‖iteratedDeriv 9 f 0 / 9!‖ ≤ 2 / e`? -/
-@[open_question, search_keys "Krzyz conjecture ninth coefficient" "n=9 nonvanishing bounded holomorphic" "2/e Taylor coefficient" "singular inner function"]
 def KrzyzNinthCoefficientConjecture : Prop :=
   ∀ (f : ℂ → ℂ),
     DifferentiableOn ℂ f (Metric.ball 0 1) →

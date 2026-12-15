@@ -35,7 +35,7 @@ noncomputable section
 
 open scoped ComplexConjugate ENNReal
 open MeasureTheory Set Filter Topology
-open TruthMines.RadoBallCovering
+open TruthMines.QuaternionRotation
 
 local instance : MeasureSpace UnitAddCircle := ⟨AddCircle.haarAddCircle⟩
 local instance : Measure.IsAddHaarMeasure (volume : Measure UnitAddCircle) :=
@@ -79,7 +79,7 @@ theorem re_mFourier_torusProj_scaled (L : ℝ) (n : Fin 3 → ℤ) (h : Space3) 
     simp only [UnitAddTorus.mFourier, ContinuousMap.coe_mk, torusProj_apply,
       PiLp.smul_apply, smul_eq_mul, fourier_coe_apply, Complex.ofReal_one, div_one,
       Fin.prod_univ_three, ← Complex.exp_add]
-    rw [TruthMines.RadoBallCovering.inner_eq_three]
+    rw [TruthMines.QuaternionRotation.inner_eq_three]
     dsimp only [freqVec]
     congr 1
     push_cast

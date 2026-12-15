@@ -1,4 +1,3 @@
-import TruthMines.Frontier
 import TruthMines.RectilinearCrossingNumber.WitnessK70
 import TruthMines.RectilinearCrossingNumber.WitnessK74
 import TruthMines.RectilinearCrossingNumber.WitnessK78
@@ -91,52 +90,44 @@ theorem rectilinearCrossingBound98_proved : RectilinearCrossingBound98 :=
 /-- **Open Optimality Question for `K_{70}`**: does every `70`-point general-position planar
 configuration have at least `339,235` rectilinear crossings (current best lower bound: `338,913`,
 Ábrego et al. 2012)? -/
-@[open_question, search_keys "rectilinear-crossing-number-kn" "OEIS A014540" "rectilinear crossing number" "K_70" "338913" "lower bound"]
 def RectilinearCrossingOptimality70 : Prop :=
   RectilinearCrossingLowerBound 70 339235
 
 /-- **Open Optimality Question for `K_{74}`**: does every `74`-point general-position planar
 configuration have at least `426,372` rectilinear crossings (current best lower bound: `425,980`,
 Ábrego et al. 2012)? -/
-@[open_question, search_keys "rectilinear-crossing-number-kn" "OEIS A014540" "rectilinear crossing number" "K_74" "425980" "lower bound"]
 def RectilinearCrossingOptimality74 : Prop :=
   RectilinearCrossingLowerBound 74 426372
 
 /-- **Open Optimality Question for `K_{78}`**: does every `78`-point general-position planar
 configuration have at least `529,257` rectilinear crossings (current best lower bound: `528,738`,
 Ábrego et al. 2012)? -/
-@[open_question, search_keys "rectilinear-crossing-number-kn" "OEIS A014540" "rectilinear crossing number" "K_78" "528738" "lower bound"]
 def RectilinearCrossingOptimality78 : Prop :=
   RectilinearCrossingLowerBound 78 529257
 
 /-- **Open Optimality Question for `K_{85}`**: does every `85`-point general-position planar
 configuration have at least `752,963` rectilinear crossings (current best lower bound: `752,217`,
 Ábrego et al. 2012)? -/
-@[open_question, search_keys "rectilinear-crossing-number-kn" "OEIS A014540" "rectilinear crossing number" "K_85" "752217" "lower bound"]
 def RectilinearCrossingOptimality85 : Prop :=
   RectilinearCrossingLowerBound 85 752963
 
 /-- **Open Optimality Question for `K_{94}`**: does every `94`-point general-position planar
 configuration have at least `1,136,549` rectilinear crossings (current best lower bound: `1,135,377`,
 Ábrego et al. 2012)? -/
-@[open_question, search_keys "rectilinear-crossing-number-kn" "OEIS A014540" "rectilinear crossing number" "K_94" "1135377" "lower bound"]
 def RectilinearCrossingOptimality94 : Prop :=
   RectilinearCrossingLowerBound 94 1136549
 
 /-- **Open Optimality Question for `K_{96}`**: does every `96`-point general-position planar
 configuration have at least `1,238,547` rectilinear crossings (current best lower bound: `1,237,263`,
 Ábrego et al. 2012)? -/
-@[open_question, search_keys "rectilinear-crossing-number-kn" "OEIS A014540" "rectilinear crossing number" "K_96" "1237263" "lower bound"]
 def RectilinearCrossingOptimality96 : Prop :=
   RectilinearCrossingLowerBound 96 1238547
 
 /-- **Open Optimality Question for `K_{98}`**: does every `98`-point general-position planar
 configuration have at least `1,347,486` rectilinear crossings (current best lower bound: `1,346,029`,
 Ábrego et al. 2012)? -/
-@[open_question, search_keys "rectilinear-crossing-number-kn" "OEIS A014540" "rectilinear crossing number" "K_98" "1346029" "lower bound"]
 def RectilinearCrossingOptimality98 : Prop :=
   RectilinearCrossingLowerBound 98 1347486
 
-#frontier
 
 end TruthMines.RectilinearCrossingNumber

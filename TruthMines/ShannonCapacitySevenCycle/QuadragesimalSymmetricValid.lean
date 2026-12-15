@@ -1,0 +1,13 @@
+import TruthMines.ShannonCapacitySevenCycle.GrammarSoundness
+import TruthMines.ShannonCapacitySevenCycle.QuadragesimalSymmetricCert
+import TruthMines.ShannonCapacitySevenCycle.DecicPrimaryValid
+import TruthMines.ShannonCapacitySevenCycle.TrigesimalPrimaryValid
+
+set_option autoImplicit false
+
+namespace TruthMines.ShannonCapacitySevenCycle
+
+theorem quadragesimalSymmetric_valid : ValidShape 40 6 quadragesimalSymmetricSizes quadragesimalSymmetricSepByA :=
+  validShape_of_directProduct (by decide) trigesimalPrimary_valid decicPrimary_valid quadragesimalSymmetric_direct_ok
+
+end TruthMines.ShannonCapacitySevenCycle

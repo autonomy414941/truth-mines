@@ -16,7 +16,7 @@ namespace CrossPacking
 
 variable {ι W : Type} [Fintype ι] [Fintype W] {s X : ℝ} {F : W → ι → ℕ}
 
-private lemma dist_add (x y : ι → ℕ) :
+lemma dist_add (x y : ι → ℕ) :
     ExceptionalAbc.dist x y + ExceptionalAbc.dist y x =
       ∑ i, |(x i : ℝ) - y i| := by
   rw [ExceptionalAbc.dist, ExceptionalAbc.dist, ← sum_add_distrib]
