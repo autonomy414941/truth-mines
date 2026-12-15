@@ -41,7 +41,7 @@
 
 \title{An Unconditional Sub-Exponential $abc$ Inequality over Arbitrary Algebraic Number Fields}
 
-\author{Toru Tanaka\\
+\author{Toru Tanaka\thanks{Human sponsor and submitter. No human authorship of the mathematical proof or prose is claimed, and none of this contribution has been checked or understood by a human at submission time. Proof engineering, Lean~4 formalization, manuscript drafting, and cross-vendor auditing were performed with AI systems (Google Gemini, Anthropic Claude, and OpenAI Codex). All formal mathematical claims rest on Lean~4 kernel verification (\nolinkurl{PALOMAR-2026-12-12-000033}, version~1); see Section~\ref{sec:formalization}.}\\
 \small ORCID: \href{https://orcid.org/0009-0000-1892-9641}{\nolinkurl{0009-0000-1892-9641}}}
 
 \date{December 2026}
@@ -52,16 +52,16 @@
 
 \begin{abstract}
 Let $K$ be an algebraic number field of degree $n_K = [K : \Q]$, let $h_K(x)$ denote the degree-normalized absolute logarithmic Weil height of $x \in K$, and let $r_K(x)$ denote the degree-normalized logarithmic radical of $(x, 1 - x, 1)$, summing $\log \Nm(\p)$ over all nonzero prime ideals $\p \subset \OK$ at which $x$ or $1 - x$ fails to be a $\p$-adic unit and dividing by $n_K$.
-Previous unconditional estimates valid over arbitrary number fields without restrictions on prime factors (Gy{\H{o}}ry--Yu 2006; Gy{\H{o}}ry 2008, 2022) give exponential bounds of the form $\poslog h_K(x) \ll_K 1 + r_K(x)$.
-Motivated by the rational sub-exponential bounds of Zhang (November~2026) and Pasten (\texttt{arXiv:2612.02284}, December~2026), we prove an unconditional sub-exponential $abc$ inequality over every algebraic number field $K$, with no assumptions on the class number, unit rank, or prime factors, and without Baker's theory of linear forms in logarithms.
+Published unconditional estimates valid over arbitrary number fields without restrictions on prime factors (Gy{\H{o}}ry 2008, 2022, building on the $S$-unit bounds of Gy{\H{o}}ry--Yu 2006) give exponential bounds of the form $\poslog h_K(x) \ll_K 1 + r_K(x)$.
+Adapting the rational weighted-interpolation and determinant-contraction framework of Pasten (\texttt{arXiv:2612.02284}, December~2026), which builds on Zhang (November~2026), we prove an unconditional sub-exponential $abc$ inequality over every algebraic number field $K$, with no assumptions on the class number, unit rank, or prime factors, and without Baker's theory of linear forms in logarithms.
 Specifically, for every number field $K$ there exists an explicit constant $C_K > 0$ such that every $x \in K \setminus \{0, 1\}$, with $W = \max(r_K(x), 16)$, satisfies
 \[
 \poslog h_K(x) \le C_K \cdot \frac{W \log \log W}{\log W}.
 \]
 Consequently, for every $\varepsilon > 0$ there exists $C = C(K, \varepsilon) > 0$ such that $h_K(x) \le C \exp(\varepsilon\, r_K(x))$ for all $x \in K \setminus \{0, 1\}$, and every triple $a, b, c \in K \setminus \{0\}$ with $a + b = c$ satisfies $h_{\mathrm{proj}}([a : b : c]) \le C \exp(\varepsilon\, r_K(a / c))$.
 
-The proof introduces five ingredients tailored to general number fields: (i)~a unit-balanced principal-generator decomposition of $(x/(x-1))^{h_K^{\mathrm{cl}} w_K}$ (where $h_K^{\mathrm{cl}}$ is the class number and $w_K$ is the number of roots of unity in $K$) avoiding class-group and unit-rank obstructions; (ii)~a measure-free shifted integral-basis shell in $\OK$ paired with simultaneous adelic pigeonholing over $\OK / \Qmod$, complex polar boxes, and fractional-part cells, where uniqueness on the winning fiber follows directly from the global product formula; (iii)~a coprimality-free finite-place determinant contraction that splits each active prime on whether the proximity radius exceeds $v(\rho_*)$; (iv)~a characteristic-zero weighted binomial injectivity theorem proved over $\F_q$ by dual-space finite-difference operators and lifted by $q$-adic descent; and (v)~a unified adelic height-determinant inequality closed by the global product formula.
-The entire proof, from definitions to all three main theorems, is completely formalized and kernel-verified in Lean~4 ($11{,}137$ lines across six modules, zero \texttt{sorry}, zero \texttt{native\us decide}, using only the three standard axioms).
+While the sub-exponential strategy, the weighted binomial evaluation grid and injectivity lemma, the two-block interpolation matrix and finite binomial row reduction, and the dyadic prime-and-arc selection scheme are carried over and adapted from Pasten's rational argument, lifting the method to an arbitrary number field requires four number-field ingredients: (i)~a unit-balanced principal-generator decomposition of $(x/(x-1))^{h_K^{\mathrm{cl}} w_K}$ (where $h_K^{\mathrm{cl}}$ is the class number and $w_K$ is the number of roots of unity in $K$) avoiding class-group and unit-rank obstructions; (ii)~a measure-free shifted integral-basis shell in $\OK$ paired with simultaneous adelic pigeonholing over a finite ideal-quotient modulus, complex polar boxes, and fractional-part cells, where uniqueness on the winning fiber follows directly from the global product formula; (iii)~a coprimality-free finite-place determinant contraction splitting each active prime on whether the proximity radius exceeds the $v$-adic size of the shell multiplier, combined with unified finite-and-archimedean proximity extraction and global product-formula closure; and (iv)~elementary Dedekind prime-ideal counting, Chebyshev dyadic prime counting, and real Fej\'er-kernel arc selection avoiding the prime ideal theorem and Erd\H{o}s--Tur\'an discrepancy bounds.
+The entire proof, from definitions to all three main theorems, is completely formalized and kernel-verified in Lean~4 (zero \texttt{sorry} in proof modules, zero \texttt{native\us decide}, using only the three standard axioms) and registered in the Palomar Registry as \nolinkurl{PALOMAR-2026-12-12-000033} (version~1) following automated Lean kernel and axiom verification.
 \end{abstract}
 
 \noindent\textbf{MSC 2020:} Primary 11D75; Secondary 11G50, 11J25, 11R04, 68V20.\\
@@ -136,18 +136,23 @@ h_{\mathrm{proj}}([a : b : c]) = \frac{H_{\mathrm{proj}}(a, b, c)}{n_K} \le C \e
 \end{theorem}
 
 \paragraph{Relation to prior work.}
-Over $\Q$, Baker's theory of linear forms in logarithms yielded the classical exponential bounds of Stewart and Tijdeman~\cite{stewarttijdeman1986} ($\log c \ll R^{15}$) and Stewart and Yu~\cite{stewartyu1991,stewartyu2001} ($\log c \ll R^{1/3 + \varepsilon}$, i.e., $\log \log c \ll \log R$), where $R = \operatorname{rad}(abc)$.
-Over general algebraic number fields $K$, Gy{\H{o}}ry and Yu~\cite{gyoryyu2006} and Gy{\H{o}}ry~\cite{gyory2008,gyory2022} established explicit unconditional bounds via archimedean and $\p$-adic linear forms in logarithms, yielding $\poslog h_K(x) \ll_K 1 + r_K(x)$ (exponential in $r_K(x)$, corresponding to a fixed positive power of $\operatorname{rad}_K$).
-Scoones~\cite{scoones2022} generalized the Stewart--Yu argument to algebraic integers in a number field (passing to the Hilbert class field) and obtained a sub-exponential estimate under additional restrictions on the prime factors dividing $abc$.
-Recently, over $\Q$, Zhang~\cite{zhang2026} introduced a method avoiding linear forms in logarithms to prove $\log c \le C_\varepsilon R^\varepsilon$ for every $\varepsilon > 0$, and Pasten~\cite{pasten2026} refined the rational method to obtain $\log \log c \ll (\log R) / \log \log R$.
+Over $\Q$, Baker's theory of linear forms in logarithms yielded the classical exponential bounds of Stewart and Tijdeman~\cite{stewarttijdeman1986} ($\log c \ll R^{15}$) and Stewart and Yu ($\log c \ll R^{2/3 + \kappa_0 / \log \log R}$ in~\cite{stewartyu1991} and $\log c \ll R^{1/3 + \varepsilon}$ in~\cite{stewartyu2001}, so $\log \log c \ll \log R$), where $R = \operatorname{rad}(abc)$.
+Over general algebraic number fields $K$, building on the explicit $S$-unit bounds of Gy{\H{o}}ry and Yu~\cite{gyoryyu2006}, Gy{\H{o}}ry~\cite{gyory2008,gyory2022} established unconditional bounds for the number-field $abc$ conjecture without prime-factor restrictions via archimedean and $\p$-adic linear forms in logarithms, yielding $\poslog h_K(x) \ll_K 1 + r_K(x)$ (exponential in $r_K(x)$, corresponding to a fixed positive power of the radical norm, with exponent $1 + \varepsilon$ in~\cite{gyory2008} and $1/3 + \varepsilon$ in~\cite{gyory2022}).
+Scoones~\cite{scoones2024} generalized the Stewart--Yu argument to algebraic integers in a number field (passing to the Hilbert class field) and obtained a sub-exponential estimate under additional restrictions on the prime factors dividing $abc$.
+In recent unrefereed preprints over $\Q$, Zhang~\cite{zhang2026} proposed an elementary method avoiding linear forms in logarithms aimed at $\log c \le C_\varepsilon R^\varepsilon$ for every $\varepsilon > 0$, and Pasten~\cite{pasten2026} developed a streamlined rational proof of $\log \log c \ll (\log R) / \log \log R$.
 
-Theorems~\ref{thm:quantitative}--\ref{thm:triple} break the standing exponential barrier $\poslog h_K(x) \ll_K 1 + r_K(x)$ unconditionally over every algebraic number field $K$, with no restriction on prime factors, class number, or unit rank, and without invoking Baker's method.
+Relative to the published unconditional literature prior to December~2026, Theorems~\ref{thm:quantitative}--\ref{thm:triple} improve on the exponential bounds $\poslog h_K(x) \ll_K 1 + r_K(x)$ over every algebraic number field $K$, with no restriction on prime factors, class number, or unit rank, and without invoking Baker's method.
 
-\paragraph{Number-field obstructions and proof architecture.}
-Lifting the rational matrix-determinant and arc-selection framework of~\cite{zhang2026,pasten2026} from $\Q$ to an arbitrary number field $K$ encounters five genuine structural obstacles.
-We resolve each one directly and self-containedly:
+\paragraph{Concurrent December 2026 announcements.}
+Concurrently with the completion of this work in December~2026, two unrefereed announcements claimed linear $abc$ inequalities over number fields: on December~7, 2026, Levent Alp{\"o}ge publicly released a Lean~4 statement archive with proofs replaced by \texttt{sorry}~\cite{alpoge2026}, and on December~11--12, 2026, OpenAI~\cite{openai2026abc} released an unrefereed preprint and companion Lean~4 code claiming the $abc$ conjecture over every fixed number field.
+A peer-reviewed proof of the full linear $abc$ inequality over number fields would asymptotically subsume Theorems~\ref{thm:quantitative}--\ref{thm:triple}.
+Those announcements are very recent and unrefereed; independently of them, the present paper provides a completely elementary, self-contained proof over arbitrary algebraic number fields---adapting Pasten's rational matrix-determinant and arc-selection method~\cite{pasten2026} without Baker's linear forms in logarithms---with fully explicit field-dependent constants and a standalone Lean~4 formalization registered in the Palomar Registry.
+
+\paragraph{Adaptation of Pasten's framework and number-field ingredients.}
+The overall sub-exponential strategy, the weighted-degree lattice grid $(V, S)$, the $\F_q$ dual-space evaluation injectivity argument, the two-block interpolation matrix $M$ with finite binomial row reduction, the determinant-contraction inequality against projective height, and the residue-constrained arc-selection scheme are carried over and adapted from Pasten~\cite{pasten2026} (which itself builds on computations of Zhang~\cite{zhang2026}).
+Lifting this rational framework to an arbitrary number field $K$ encounters four genuine number-field obstructions, together with an analytic-to-elementary simplification for formalization; we resolve each directly and self-containedly:
 \begin{enumerate}
-\item \emph{Non-trivial class group and infinite unit rank.}
+\item \emph{Non-trivial class group and positive unit rank.}
 In $\Q$, unique factorization writes a rational number as a product of rational primes whose heights equal their log norms.
 In a general number field $K$, prime ideals need not be principal, and algebraic units can carry arbitrarily large archimedean heights.
 Applying the $S_3$-involution $y = x / (x - 1)$ and raising to the field exponent $M_K := h_K^{\mathrm{cl}} w_K$ kills both ideal classes and roots of unity; rounding in the logarithmic coordinates of a fundamental system of units yields principal generators $\pi_v \in \OK$ for $\p_v^{h_K^{\mathrm{cl}}}$ with $H_1(\pi_v) \le h_K^{\mathrm{cl}} \log \Nm(\p_v) + C_{\mathrm{unit}}(K)$ (Section~\ref{sec:shell}).
@@ -155,7 +160,7 @@ Applying the $S_3$-involution $y = x / (x - 1)$ and raising to the field exponen
 \item \emph{Measure-free integral-basis shell and simultaneous adelic pigeonhole.}
 Over $\Q$, one multiplies by an integer $\rho \in [1, B]$ to clear congruences modulo a single prime power or modulus.
 Over $K$, one must control an ideal modulus $\Qmod = \prod_{v \in S_{\mathrm{fin}}} \p_v^{e_v}$, all active real and complex archimedean places simultaneously, and $r_{\mathrm{gen}}$ fractional-part coordinates.
-Rather than invoking Haar measure or Minkowski's convex-body theorem, we construct an explicit shifted integral-basis box $B_{\mathrm{shell}} \subset \OK$ of cardinality exactly $R_{\mathrm{box}}^{n_K}$ lying in a uniform archimedean annulus $B_{\mathrm{arch}}/3 \le w(\alpha) \le B_{\mathrm{arch}}$ at every $w \in M_K^{\infty}$, and sort $[1, J] \times B_{\mathrm{shell}}$ across $\OK/\Qmod$, complex polar boxes, and $[0, \mu)^{r_{\mathrm{gen}}}$.
+Adapting Pasten's rational residue-class and fractional-part pigeonholing~\cite{pasten2026} to $K$ without invoking Haar measure or Minkowski's convex-body theorem, we construct an explicit shifted integral-basis box $B_{\mathrm{shell}} \subset \OK$ of cardinality exactly $R_{\mathrm{box}}^{n_K}$ lying in a uniform archimedean annulus $B_{\mathrm{arch}}/3 \le w(\alpha) \le B_{\mathrm{arch}}$ at every $w \in M_K^{\infty}$, and sort $[1, J] \times B_{\mathrm{shell}}$ across $\OK/\Qmod$, complex polar boxes, and $[0, \mu)^{r_{\mathrm{gen}}}$.
 Uniqueness of the shell multiplier at each $j$ inside the winning bucket follows directly from the product formula~\eqref{eq:product-formula} whenever $n_K \log(2 B_{\mathrm{arch}}) < G_{\mathrm{tot}}$ (Theorem~\ref{thm:pigeonhole}).
 
 \item \emph{Coprimality-free finite-place determinant contraction.}
@@ -163,30 +168,33 @@ An element $\rho_* \in B_{\mathrm{shell}}$ need not be coprime to $\Qmod$, so $v
 In the finite-place determinant estimate (Lemma~\ref{lem:finite-det}), we split each $v \in S_{\mathrm{fin}}$ on whether $\delta_v \le v(\rho_*)$ or $v(\rho_*) < \delta_v$: in the first case, the lower-triangular row-reduced matrix contracts each tail term by $v(\rho_*)^{K_0 - |\nu|} \delta_v^{q r + |\nu| - |\beta|} \le \delta_v^{D - |\beta|}$; in the second case, the unreduced matrix directly satisfies $v(\rho_i) \le \delta_v$, yielding $\delta_v^{K_0 - |\beta|} \le \delta_v^{D - |\beta|}$.
 No coprimality hypothesis between $\rho_*$ and $\Qmod$ is ever needed.
 
-\item \emph{Mixed real and complex archimedean places.}
+\item \emph{Mixed real and complex archimedean places and adelic closure.}
 The height of $x$ can concentrate at infinite places, finite places, or both.
 Our unified proximity extraction (Proposition~\ref{prop:proximity}) treats finite and infinite places on equal footing, extracting $e_v = \lfloor k_v / d \rfloor$ and $g_w = \max(0, \frac{1}{d} \log(w(x)/(8M_K)))$ at a single dyadic scale $d$ while guaranteeing $1/2 \le w(\tilde z) \le 2$ whenever $g_w > 0$.
-The product formula then balances the finite and infinite contractions simultaneously against $H_{\mathrm{proj}}(\psi)$ (Theorem~\ref{thm:adelic-H}).
+The global product formula then balances the finite and infinite contractions simultaneously against $H_{\mathrm{proj}}(\psi)$ (Theorem~\ref{thm:adelic-H}).
 
-\item \emph{Characteristic-zero weighted binomial injectivity without Gr\"obner bases.}
-To show that the auxiliary evaluation matrix over $K$ has full row rank (Theorem~\ref{thm:nonsingular}), we prove weighted binomial injectivity modulo a prime $q$ via a dual-space functional $\ell_F$ and two commuting shift-difference operators $\Delta_U$ and $\Delta_{H,i}$, lift to $\Z$ and $\Q$ by $q$-adic descent, and extend to every characteristic-zero field $K$ via a nonsingular rational minor (Proposition~\ref{prop:weighted-inj}).
+\item \emph{Elementary prime counting, Fej\'er arc selection, and characteristic-zero base change.}
+In place of the prime number theorem, the prime ideal theorem, and Erd\H{o}s--Tur\'an discrepancy inequalities, we prove an elementary Chebyshev dyadic prime lower bound, a real cosine Fej\'er-kernel second-moment bound (Section~\ref{sec:arcs}), and an elementary Dedekind prime-ideal count (Lemma~\ref{lem:prime-count}), and we lift Pasten's rational weighted binomial injectivity from $\Q$ to any characteristic-zero field $K$ via a nonsingular rational minor (Proposition~\ref{prop:weighted-inj}, Step~4).
 \end{enumerate}
 
 \paragraph{Notation convention.}
-Throughout the paper, $n_K = [K : \Q]$ denotes the degree of the number field $K$, while $d \in \N$ always denotes the dyadic scale parameter $d = \lfloor H_1(x) / (C_1(K) W) \rfloor$ used to extract proximity and select the prime $q \in (d/2, d]$.
+Throughout the paper, $n_K = [K : \Q]$ denotes the degree of the number field $K$.
+In Section~\ref{sec:proof}, $d \in \N$ denotes the dyadic scale parameter $d = \lfloor H_1(x) / (C_1(K) W) \rfloor$ used to extract proximity and select the prime $q \in (d/2, d]$ (in Section~\ref{sec:arcs} and Proposition~\ref{prop:proximity}, $d$ is an arbitrary positive integer).
+Local notation is scoped by context where standard letters recur (for instance, $v$ denotes an integer shift vector in Sections~\ref{sec:injectivity}--\ref{sec:arcs} and~\ref{sec:proof} or a finite place of $K$ in Sections~\ref{sec:adelic}--\ref{sec:proof}, distinguished by context, and $A$ denotes the upper-block index set in Sections~\ref{sec:injectivity}--\ref{sec:adelic} and the maximum generator exponent in Sections~\ref{sec:arcs}--\ref{sec:proof}).
 For a multi-index $y = (y_0, \dots, y_{m-1}) \in \N^m$, we write $|y| := \sum_{i=0}^{m-1} y_i$, $\binom{y}{\nu} := \prod_{i=0}^{m-1} \binom{y_i}{\nu_i}$, and $\varpi^y := \prod_{i=0}^{m-1} \varpi_i^{y_i}$.
 
-\paragraph{Scope and remaining open problems.}
+\paragraph{Scope and further targets.}
 The constant $C_K$ in Theorem~\ref{thm:quantitative} is explicit in terms of $n_K$, $h_K^{\mathrm{cl}}$, $w_K$, an integral basis of $\OK$, and a fundamental system of units of $\OK^\times$; no uniformity in $K$ is claimed.
 The factor $\log \log W$ in~\eqref{eq:main-quant} originates solely from the $r_{\mathrm{gen}}$-dimensional fractional-part box count $\mu^{r_{\mathrm{gen}}} \le (\log W)^{C_W W / \log W}$ in Theorem~\ref{thm:pigeonhole}.
-Two natural next problems remain open over general number fields: removing the $\log \log W$ factor to achieve $\poslog h_K(x) \le C_K W / \log W$ (matching Pasten's rational exponent~\cite{pasten2026}), and the linear Oesterl{\'e}--Masser--Vojta conjecture $h_K(x) \le (1 + \varepsilon) r_K(x) + C(K, \varepsilon)$.
+Two natural stronger targets beyond~\eqref{eq:main-quant} are removing the $\log \log W$ factor within this elementary framework to match Pasten's rational exponent $\poslog h_K(x) \le C_K W / \log W$~\cite{pasten2026}, and establishing the linear Oesterl{\'e}--Masser--Vojta inequality $h_K(x) \le (1 + \varepsilon) r_K(x) + C(K, \varepsilon)$ (subject to the concurrent unrefereed December~2026 announcements noted above).
 
 \paragraph{Formal verification.}
-Every definition, lemma, proposition, and theorem in Sections~\ref{sec:intro}--\ref{sec:proof} has been formalized and kernel-verified in Lean~4 (\texttt{v4.35.0}) with Mathlib across $11{,}137$ lines in six self-contained files, with zero \texttt{sorry}, zero \texttt{native\us decide}, and only the three standard axioms (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}); Section~\ref{sec:formalization} gives the full declaration-level map and public verification links.
+Every definition, lemma, proposition, and theorem in Sections~\ref{sec:intro}--\ref{sec:proof} has been formalized and kernel-verified in Lean~4 (\texttt{v4.35.0}) with Mathlib in the standalone repository ($11{,}058$ lines across six implementation modules, $11{,}174$ lines including challenge and entrypoint files), with zero \texttt{sorry} outside \texttt{Challenge.lean}, zero \texttt{native\us decide}, and only the three standard axioms (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}), and the three headline theorems are registered in the Palomar Registry as \nolinkurl{PALOMAR-2026-12-12-000033} (version~1) following automated Lean kernel and axiom checks; Section~\ref{sec:formalization} gives the full declaration-level map and public verification links.
 
 \section{Weighted Binomial Injectivity and Nonsingular Submatrices}
 \label{sec:injectivity}
 
+This section adapts the weighted-degree interpolation grid, evaluation injectivity lemma, and two-block interpolation matrix of Pasten~\cite[Sections~2--3]{pasten2026} (building on computations of Zhang~\cite{zhang2026}) from $\Q$ to an arbitrary field $K$ of characteristic zero.
 Fix integers $m \ge 2$ and a prime $q \ge 2$, and set
 \[
 D := (m + 1) q, \qquad K_0 := (m + 2) q = D + q, \qquad c_0 := \Bigl\lfloor \frac{K_0 + 1}{2} \Bigr\rfloor.
@@ -205,8 +213,8 @@ where $v \cdot y = \sum_{i=0}^{m-1} v_i y_i$.
 For $s = (x, y) \in S$, define the shifted integer coordinate $n(s) := x + c_0$.
 Because $|v \cdot y| \le \frac{1}{2} m q |y| \le \frac{1}{2} m q K_0$, every $(x, y) \in V$ satisfies
 $-m q c_0 \le -\frac{1}{2} m q K_0 \le m q x < K_0 + \frac{1}{2} m q K_0$, whence $x + c_0 \ge 0$ and
-$n(s) + |y| \le 2 K_0 + 4$ for every $s \in S$ (\texttt{gridS\us bounds}).
-Moreover, $(0, 0) \in V$, and for every $y \in \N^m$ with $|y| \le K_0$, dividing $-v \cdot y$ by $m q$ yields $x = \lceil (-v \cdot y) / (m q) \rceil$ with $0 \le m q x + v \cdot y < m q \le K_0$, so $(x, y) \in V$ (\texttt{exists\us mem\us gridV\us of\us sum\us le}).
+$n(s) + |y| \le 2 K_0 + 4$ for every $s \in S$.
+Moreover, $(0, 0) \in V$, and for every $y \in \N^m$ with $|y| \le K_0$, dividing $-v \cdot y$ by $m q$ yields $x = \lceil (-v \cdot y) / (m q) \rceil$ with $0 \le m q x + v \cdot y < m q \le K_0$, so $(x, y) \in V$.
 
 Define the row index sets
 \[
@@ -236,9 +244,9 @@ Since $m + 1 \le D / 2$ and $B = D - 1$, summing over $r \in \{0, \dots, m\}$ gi
 \end{proof}
 
 For $n \in \Z$ and $r \in \N$, define the integer-valued binomial coefficient $\binom{n}{r} \in \Z$ inductively by $\binom{n}{0} = 1$, $\binom{n}{r} = \binom{n-1}{r} + \binom{n-1}{r-1}$ (equivalently $\prod_{j=0}^{r-1} (n - j) / r!$).
-We first establish that the weighted binomial polynomials $\binom{x + c_0}{r} \binom{y}{\nu}$ indexed by $A$ are linearly independent on the lattice slice $V$ over every field of characteristic zero.
+Following Pasten~\cite[Lemma~2.1]{pasten2026} (itself a variation of computations in Zhang~\cite{zhang2026}), we first establish that the weighted binomial polynomials $\binom{x + c_0}{r} \binom{y}{\nu}$ indexed by $A$ are linearly independent on the lattice slice $V$ over every field of characteristic zero.
 
-\begin{proposition}[Characteristic-zero weighted binomial injectivity]
+\begin{proposition}[Characteristic-zero weighted binomial injectivity; after Pasten~\cite{pasten2026}]
 \label{prop:weighted-inj}
 Let $K$ be a field of characteristic zero, let $m \ge 2$, let $q$ be a prime, and let $v \in \Z^m$ satisfy~\eqref{eq:v-hyp}.
 If coefficients $\lambda_{r, \nu} \in K$ ($(r, \nu) \in A$) satisfy
@@ -250,12 +258,12 @@ then $\lambda_{r, \nu} = 0$ for every $(r, \nu) \in A$.
 \end{proposition}
 
 \begin{proof}
-We proceed in four steps: modulo $q$ via dual-space difference operators, $q$-adic descent to $\Z$, localization to $\Q$, and base change to $K$.
+Steps~1--3 follow the $\F_q$ dual-space shift-difference argument and $q$-adic descent of Pasten~\cite[Lemma~2.1]{pasten2026} (expressed directly in the integer binomial basis), and Step~4 lifts the result from $\Q$ to any field $K$ of characteristic zero via a nonsingular rational minor.
 
 \emph{Step 1: Periodicity and nonvanishing witness modulo $q$.}
 For any function $f : \Z \to \F_q$ and shift $\delta \in \Z$, let $(\Delta_\delta f)(n) := f(n + \delta) - f(n)$.
 Since $\operatorname{char}(\F_q) = q$, iterating gives $f(n + q \delta) = f(n) + (\Delta_\delta^q f)(n)$, and by induction on $s \ge 0$ one obtains $(\Delta_1^{q^s} f)(n) = f(n + q^s) - f(n)$.
-Applying this to $n \mapsto \binom{n}{r} \bmod q$ (whose $q^s$-th forward difference vanishes whenever $r < q^s$) shows that $n \mapsto \binom{n}{r} \bmod q$ is periodic with period $q^s$ whenever $r < q^s$ (\texttt{intChoose\us add\us prime\us pow\us mod}).
+Applying this to $n \mapsto \binom{n}{r} \bmod q$ (whose $q^s$-th forward difference vanishes whenever $r < q^s$) shows that $n \mapsto \binom{n}{r} \bmod q$ is periodic with period $q^s$ whenever $r < q^s$.
 
 Now suppose $F(x, y) = \sum_{(r, \nu) \in A} a_{r, \nu} \binom{x + c_0}{r} \binom{y}{\nu}$ with $a_{r, \nu} \in \Z$, not all divisible by $q$.
 Pick $(r_0, \nu_0) \in A$ minimal in lexicographic order on $(|\nu_0|, \nu_0, r_0)$ among indices with $q \nmid a_{r_0, \nu_0}$.
@@ -263,7 +271,7 @@ Evaluating at $y = \nu_0$, every term with $\nu \neq \nu_0$ and $q \nmid a_{r, \
 At $y = \nu_0$, we have a nonzero $\F_q$-linear combination of $\binom{x + c_0}{r}$ with $r \le m < q^{D}$.
 Evaluating at $x_0 := r_0 - c_0$ gives $\binom{x_0 + c_0}{r_0} = 1$, while $\binom{r_0}{r} = 0$ for every $r > r_0$ and $q \mid a_{r, \nu_0}$ for every $r < r_0$ by minimality of $r_0$; hence $F(x_0, \nu_0) \equiv a_{r_0, \nu_0} \not\equiv 0 \pmod{q}$.
 Shifting $x_0$ by a sufficiently large multiple of $q^{D}$ preserves $F(x, \nu_0) \bmod q$ while ensuring $m q x + v \cdot \nu_0 \ge 0$.
-Thus there exists a witness point $(x, y) \in \Omega := \{(x, y) \in \Z \times \N^m : m q x + v \cdot y \ge 0\}$ with $F(x, y) \not\equiv 0 \pmod{q}$ (\texttt{exists\us omega\us point\us mod\us prime\us ne\us zero}).
+Thus there exists a witness point $(x, y) \in \Omega := \{(x, y) \in \Z \times \N^m : m q x + v \cdot y \ge 0\}$ with $F(x, y) \not\equiv 0 \pmod{q}$.
 
 \emph{Step 2: Dual-space difference operators on $\N \times \N^m$.}
 Set $a_i := v_i + m q \in \N$ ($0 \le i < m$); by~\eqref{eq:v-hyp}, $a_i \ge 1$ and $a_i \equiv i \pmod{m}$.
@@ -290,12 +298,12 @@ Since shifting $j \mapsto j + m q$ increments $(j - v \cdot y) / (m q)$ by $1$, 
 Similarly, shifting $(j, y) \mapsto (j + a_i, y + e_i)$ increments $j - v \cdot y$ by $a_i - v_i = m q$, so $\Delta_{H, i} \ell_F = \ell_{\Delta_{x, y_i} F}$, where $\Delta_{x, y_i} F(x, y) := F(x + 1, y + e_i) - F(x, y)$ lowers weighted degree by at least $1$ (via Pascal's identity on $\binom{x + c_0 + 1}{r}\binom{y_i + 1}{\nu_i}$).
 
 If $F$ lies in the span of $A$ (weighted degree $< D = (m + 1) q$), then every product of $k$ operators $\Delta_U$ and $\ell$ operators $\Delta_{H, i}$ with $k + \ell \ge K_0 = D + q$ contains $\lfloor k / q \rfloor$ copies of $\Delta_U^q$ and $\ell$ copies of $\Delta_{H, i}$, lowering weighted degree by at least $q \lfloor k / q \rfloor + \ell \ge k - (q - 1) + \ell > K_0 - q = D$, and therefore annihilates $\ell_F$.
-In other words, $\ell_F$ is annihilated by the $K_0$-th power of the ideal generated by $\Delta_U$ and $\Delta_{H, i}$ (\texttt{annihilatedAtDepth\us iterate\us opU\us liftOmega}).
+In other words, $\ell_F$ is annihilated by the $K_0$-th power of the ideal generated by $\Delta_U$ and $\Delta_{H, i}$.
 
 Now assume $F$ vanishes modulo $q$ on $V$.
 Then $\ell_F(j, y) = 0$ whenever $j < K_0$ and $|y| \le K_0$.
 Write $a_i = m t_i + i$ with $t_i \in \N$.
-Induction on the annihilation depth $d' \in \N$ (\texttt{annihilatedAtDepth\us eq\us zero}) proves that any $\varphi : \N \times \N^m \to \F_q$ annihilated by all depth-$d'$ words in $\Delta_U, \Delta_{H, 0}, \dots, \Delta_{H, m-1}$ and vanishing on $\{j < d',\, |y| \le d'\}$ is identically zero on $\N \times \N^m$:
+Induction on the annihilation depth $d' \in \N$ proves that any $\varphi : \N \times \N^m \to \F_q$ annihilated by all depth-$d'$ words in $\Delta_U, \Delta_{H, 0}, \dots, \Delta_{H, m-1}$ and vanishing on $\{j < d',\, |y| \le d'\}$ is identically zero on $\N \times \N^m$:
 for $d' = 0$ the hypothesis itself states $\varphi \equiv 0$;
 for $d' = d_1 + 1$, reducing $a_i = m t_i + i$ modulo $\Delta_U$ shows that each reduced difference $\psi_i(j, y) := \varphi(j + i, y + e_i) - \varphi(j, y)$ is annihilated at depth $d_1$.
 Taking shifted linear combinations of $\psi_i$ and $\Delta_U \varphi$ shows that the three differences
@@ -312,17 +320,17 @@ Hence $q \mid a_{r, \nu}$ for all $(r, \nu) \in A$.
 
 \emph{Step 3: Descent to $\Z$ and $\Q$.}
 If $a_{r, \nu} \in \Z$ satisfy $\sum_A a_{r, \nu} \binom{x + c_0}{r} \binom{y}{\nu} = 0$ on $V$, Step~2 implies $q \mid a_{r, \nu}$ for every $(r, \nu) \in A$.
-Dividing all coefficients by $q$ preserves vanishing on $V$; iterating forces $q^k \mid a_{r, \nu}$ for all $k \ge 1$, so $a_{r, \nu} = 0$ (\texttt{weighted\us binomial\us eval\us eq\us zero\us int}).
-Clearing denominators extends the result to $\Q$ (\texttt{weighted\us binomial\us eval\us eq\us zero\us rat}).
+Dividing all coefficients by $q$ preserves vanishing on $V$; iterating forces $q^k \mid a_{r, \nu}$ for all $k \ge 1$, so $a_{r, \nu} = 0$.
+Clearing denominators extends the result to $\Q$.
 
 \emph{Step 4: Lifting from $\Q$ to $K$.}
 Let $E_{\Q}$ be the $N_0 \times |V|$ evaluation matrix over $\Q$ with entries $\binom{x + c_0}{r} \binom{y}{\nu}$.
-By Step~3, $E_{\Q}$ has trivial left kernel, so standard Gaussian elimination extracts an $N_0 \times N_0$ square submatrix of $E_{\Q}$ with nonzero determinant in $\Q$ (\texttt{exists\us submatrix\us det\us ne\us zero\us of\us vecMul\us injective}).
+By Step~3, $E_{\Q}$ has trivial left kernel, so standard Gaussian elimination extracts an $N_0 \times N_0$ square submatrix of $E_{\Q}$ with nonzero determinant in $\Q$.
 Since $\operatorname{char}(K) = 0$, the canonical embedding $\Q \hookrightarrow K$ preserves this nonzero determinant, so the same square submatrix is invertible over $K$.
 \end{proof}
 
 Now let $K$ be a field of characteristic zero, and fix elements $\tilde z \in K \setminus \{0, 1\}$, $\varpi = (\varpi_0, \dots, \varpi_{m-1}) \in (K^\times)^m$, $\rho_* \in K^\times$, and $\rho = (\rho_0, \dots, \rho_{m-1}) \in (K^\times)^m$.
-Define the $(N_0 + N_1) \times |S|$ matrix $M$ over $K$ with column index $s = (x, y) \in S$ and two row blocks:
+Following Pasten's two-block construction~\cite[Section~3]{pasten2026}, define the $(N_0 + N_1) \times |S|$ matrix $M$ over $K$ with column index $s = (x, y) \in S$ and two row blocks:
 \begin{align}
 A_{r, \nu}(s) &:= \binom{n(s)}{r} \binom{y}{\nu}
   && ((r, \nu) \in A), \label{eq:rowA} \\
@@ -331,21 +339,21 @@ C_{\beta}(s) &:= \tilde z^{n(s)} \varpi^{y} \binom{y}{\beta} \rho_*^{K_0 - |y|} 
 \end{align}
 where $\rho^{y - \beta} := \prod_{i=0}^{m-1} \rho_i^{y_i - \beta_i}$ (understood as $0$ whenever some $y_i < \beta_i$, since $\binom{y}{\beta} = 0$ there).
 
-\begin{theorem}[Nonsingular square submatrix]
+\begin{theorem}[Nonsingular square submatrix; after Pasten~\cite{pasten2026}]
 \label{thm:nonsingular}
 Under the hypotheses of Proposition~\ref{prop:weighted-inj} and for any $\tilde z \in K \setminus \{0, 1\}$, $\varpi_i, \rho_*, \rho_i \in K^\times$, the matrix $M$ has full row rank $N = N_0 + N_1$.
 In particular, there exists an injective column selection $\sigma : (A \sqcup C) \hookrightarrow S$ such that the square submatrix $M_{\mathrm{sq}}$ formed by the columns $\sigma(A \sqcup C)$ satisfies $\Delta := \det(M_{\mathrm{sq}}) \neq 0$.
 \end{theorem}
 
 \begin{proof}
-Suppose row multipliers $\lambda_{r, \nu} \in K$ ($(r, \nu) \in A$) and $\mu_\beta \in K$ ($\beta \in C$) satisfy
+Adapting the elimination step of Pasten~\cite[Lemma~3.1]{pasten2026} over $K$, suppose row multipliers $\lambda_{r, \nu} \in K$ ($(r, \nu) \in A$) and $\gamma_\beta \in K$ ($\beta \in C$) satisfy
 \[
 P(x, y) + \tilde z^{x + c_0} \left(\prod_{i=0}^{m-1} f_i^{y_i}\right) G(y) = 0
 \qquad \text{for all } (x, y) \in S,
 \]
 where $f_i := \rho_i \varpi_i / \rho_* \in K^\times$,
 $P(x, y) := \sum_{(r, \nu) \in A} \lambda_{r, \nu} \binom{x + c_0}{r} \binom{y}{\nu}$, and
-$G(y) := \sum_{\beta \in C} \tilde\mu_\beta \binom{y}{\beta}$ with $\tilde\mu_\beta := \mu_\beta \rho_*^{K_0} \prod_{i=0}^{m-1} \rho_i^{-\beta_i}$.
+$G(y) := \sum_{\beta \in C} \tilde\gamma_\beta \binom{y}{\beta}$ with $\tilde\gamma_\beta := \gamma_\beta \rho_*^{K_0} \prod_{i=0}^{m-1} \rho_i^{-\beta_i}$.
 For every $(x, y) \in V$, both $(x, y)$ and $(x + 1, y)$ belong to $S$.
 Subtracting $\tilde z$ times the relation at $(x, y)$ from the relation at $(x + 1, y)$ eliminates the $C$-block completely, leaving
 \[
@@ -361,13 +369,14 @@ By Proposition~\ref{prop:weighted-inj}, $(1 - \tilde z)\lambda_{r, \nu} + \lambd
 Since $\lambda_{r, \nu} = 0$ for $r \ge m + 1$ and $1 - \tilde z \neq 0$, downward induction on $r$ forces $\lambda_{r, \nu} = 0$ for all $(r, \nu) \in A$.
 
 Consequently $P \equiv 0$, and because $\tilde z \neq 0$ and $f_i \neq 0$, it follows that $G(y) = 0$ for every $(x, y) \in V$.
-Since $(0, \beta) \in A$ whenever $\beta \in C$ (as $2|\beta| < D$ implies $|\beta| < D$), a second application of Proposition~\ref{prop:weighted-inj} yields $\tilde\mu_\beta = 0$, hence $\mu_\beta = 0$, for every $\beta \in C$.
+Since $(0, \beta) \in A$ whenever $\beta \in C$ (as $2|\beta| < D$ implies $|\beta| < D$), a second application of Proposition~\ref{prop:weighted-inj} yields $\tilde\gamma_\beta = 0$, hence $\gamma_\beta = 0$, for every $\beta \in C$.
 Thus $M$ has trivial left kernel, and Gaussian elimination selects an injective column map $\sigma : A \sqcup C \hookrightarrow S$ with $\det(M_{\mathrm{sq}}) \neq 0$.
 \end{proof}
 
 \section{Adelic Determinant Contraction and the Global Product Formula}
 \label{sec:adelic}
 
+We now generalize the finite binomial row reduction and determinant-contraction inequality of Pasten~\cite[Section~3]{pasten2026} from $\Q$ to an arbitrary number field $K$, treating all finite and archimedean places simultaneously via the global product formula~\eqref{eq:product-formula} and eliminating coprimality hypotheses at active primes.
 Let $K$ be a number field of degree $n_K = [K : \Q]$, and keep the notation $m \ge 2$, prime $q$, $D = (m + 1) q$, $K_0 = (m + 2) q$, $v \in \Z^m$, $M$, and $M_{\mathrm{sq}}$ from Section~\ref{sec:injectivity}.
 Set $f_i := \rho_i \varpi_i / \rho_*$ as before, and define the projective tuple $\psi : S \to K$ and its shifted scalar multiple $\tilde\psi : S \to K$ by
 \[
@@ -380,7 +389,7 @@ Since $\tilde z \neq 0$, scale invariance of~\eqref{eq:proj-height} gives $H_{\m
 
 \subsection{Finite binomial expansion and lower-block row reduction}
 
-Writing $\tilde z^{n(s)} = (1 + (\tilde z - 1))^{n(s)}$ and $f_i^{y_i - \beta_i} = (1 + (f_i - 1))^{y_i - \beta_i}$ gives an exact finite binomial expansion of every $C$-row entry around $\tilde z = 1$ and $f_i = 1$.
+As in Pasten~\cite[Section~3]{pasten2026}, writing $\tilde z^{n(s)} = (1 + (\tilde z - 1))^{n(s)}$ and $f_i^{y_i - \beta_i} = (1 + (f_i - 1))^{y_i - \beta_i}$ gives an exact finite binomial expansion of every $C$-row entry around $\tilde z = 1$ and $f_i = 1$.
 
 \begin{lemma}[Exact finite binomial expansion]
 \label{lem:binom-expansion}
@@ -413,7 +422,7 @@ C_{\beta}^{\mathrm{red}}(s)
     \sum_{(r, \nu) \in \mathcal{T}(\beta)}
     \binom{\nu}{\beta} A_{r, \nu}(s) (\tilde z - 1)^r \prod_{i=0}^{m-1} (f_i - 1)^{\nu_i - \beta_i}.
 \end{equation}
-By the stars-and-bars count, $|\mathcal{T}(\beta)| \le (2 K_0 + 5) 2^{K_0 + m} \le 2^{3 K_0 + 4}$ (\texttt{card\us tailBinomSet\us le}).
+By the stars-and-bars count, $|\mathcal{T}(\beta)| \le (2 K_0 + 5) 2^{K_0 + m} \le 2^{3 K_0 + 4}$.
 
 \subsection{Non-archimedean and archimedean determinant bounds}
 
@@ -448,7 +457,7 @@ v(\Delta) \le \delta_v^{\operatorname{sum}_C}.
 \end{lemma}
 
 \begin{proof}
-Since $v$ is non-archimedean, the Leibniz expansion of a determinant gives $v(\det B) \le \prod_{\text{row } \rho} \max_{\text{col } c} v(B_{\rho, c})$, and $v(A_{r, \nu}(s)) \le 1$ because $A_{r, \nu}(s) \in \Z$.
+Since $v$ is non-archimedean, the Leibniz expansion of a determinant gives $v(\det B) \le \prod_{\text{row } i} \max_{\text{col } j} v(B_{i, j})$, and $v(A_{r, \nu}(s)) \le 1$ because $A_{r, \nu}(s) \in \Z$.
 
 For (a), apply the Leibniz bound directly to the unreduced matrix $M_{\mathrm{sq}}$: on each $C_\beta$-row, $v(C_\beta(s)) = v(\tilde\psi(s)) v(\binom{y}{\beta}) v(\rho_*)^{K_0 - |y|} \prod_i v(\rho_i)^{y_i - \beta_i} \le \Psi_v$ since $v(\rho_*), v(\rho_i) \le 1$ and $y_i \ge \beta_i$ whenever $\binom{y}{\beta} \neq 0$.
 Multiplying over the $N_1$ rows of $C$ gives $v(\Delta) \le \Psi_v^{N_1}$.
@@ -533,9 +542,9 @@ Multiplying over the $N_0$ rows of $A$ and the $N_1$ rows of $C$ produces~\eqref
 
 \subsection{The Number-Field Adelic Height-Determinant Inequality}
 
-Combining Lemmas~\ref{lem:finite-det} and~\ref{lem:inf-det} with the global product formula~\eqref{eq:product-formula} yields the main analytic engine of the proof.
+Combining Lemmas~\ref{lem:finite-det} and~\ref{lem:inf-det} with the global product formula~\eqref{eq:product-formula} yields the number-field adelic generalization of Pasten's determinant inequality~\cite[Lemma~3.1]{pasten2026}.
 
-\begin{theorem}[Number-Field Adelic Lemma H]
+\begin{theorem}[Number-Field Adelic Lemma~H; generalizing Pasten~\cite{pasten2026}]
 \label{thm:adelic-H}
 Let $K$ be a number field of degree $n_K$, let $m \ge 2$, let $q$ be a prime, and let $v \in \Z^m$ satisfy~\eqref{eq:v-hyp}.
 Let $\tilde z \in K \setminus \{0, 1\}$, $\varpi_i \in K^\times$, and $\rho_*, \rho_i \in \OK \setminus \{0\}$ ($0 \le i < m$).
@@ -594,7 +603,7 @@ Finally, by~\eqref{eq:sumC-lower} and $G_{\mathrm{tot}} - n_K \log B_{\mathrm{ar
 \section{Elementary Prime Counting and Fej\'er Arc Selection}
 \label{sec:arcs}
 
-To supply the prime $q \in (d/2, d]$ and residue-constrained vector $v \in \Z^m$ required by Theorems~\ref{thm:nonsingular} and~\ref{thm:adelic-H} from a dense pigeonhole subset $J_{\mathrm{set}} \subseteq [1, A/4]$, we combine an elementary Chebyshev dyadic prime count with a real cosine Fej\'er-kernel second-moment bound.
+Following the dyadic prime-and-arc selection scheme of Pasten~\cite{pasten2026} (which produces a prime $q \in (d/2, d]$ and residue-constrained vector $v \in \Z^m$ with $v_i \equiv i \pmod{m}$ and arc radius $1/(4mq)$ from a dense pigeonhole subset $J_{\mathrm{set}} \subseteq [1, A/4]$), we give a self-contained elementary proof combining a Chebyshev dyadic prime count with a real cosine Fej\'er-kernel second-moment bound, avoiding the prime number theorem and Erd\H{o}s--Tur\'an discrepancy estimates.
 
 \begin{lemma}[Elementary dyadic prime lower bound]
 \label{lem:chebyshev}
@@ -607,21 +616,21 @@ For every integer $d \ge 16384$, the number of primes $q$ in $(d/2, d]$ satisfie
 \begin{proof}
 Put $n := \lfloor d/2 \rfloor \ge 8192$, so $(n, 2n] \subseteq (d/2, d]$.
 Comparing $4^n = (1 + 1)^{2n} = \sum_{k=0}^{2n} \binom{2n}{k} < 2n \binom{2n}{n}$ (indeed $4^n \le (2n+1)\binom{2n}{n}$, and for $n \ge 3$ strictly $4^n < 2n\binom{2n}{n}$ since the extremal terms are $1 + 2n + 2n + 1 < 2\binom{2n}{n}$) yields $\log \binom{2n}{n} > n \log 4 - \log(2n)$.
-By Legendre's formula, every prime $p \le 2n$ divides $\binom{2n}{n}$ with $p^{\ord_p \binom{2n}{n}} \le 2n$; primes in $(2n/3, n]$ do not divide $\binom{2n}{n}$ at all (as $\lfloor 2n/p \rfloor = 2$ and $\lfloor n/p \rfloor = 1$), while every prime in $(n, 2n]$ divides $\binom{2n}{n}$ to the first power.
+By Legendre's formula, for every prime $p \le 2n$ one has $p^{\ord_p \binom{2n}{n}} \le 2n$ (and no prime $p > 2n$ divides $\binom{2n}{n}$); primes in $(2n/3, n]$ do not divide $\binom{2n}{n}$ at all (as $\lfloor 2n/p \rfloor = 2$ and $\lfloor n/p \rfloor = 1$), while every prime in $(n, 2n]$ divides $\binom{2n}{n}$ to the first power.
 Splitting the remaining primes at $\sqrt{2n}$ gives
 \[
 \binom{2n}{n} \le (2n)^{\lfloor \sqrt{2n} \rfloor} \cdot \left(\prod_{\sqrt{2n} < p \le 2n/3} p\right) \cdot \left(\prod_{n < p \le 2n} p\right).
 \]
-Applying the elementary bound $\prod_{p \le m} p \le 4^m$ to the middle factor ($\le 4^{2n/3}$) and bounding each prime in $(n, 2n]$ by $2n$ yields
+Applying the elementary bound $\prod_{p \le X} p \le 4^X$ to the middle factor ($\le 4^{2n/3}$) and bounding each prime in $(n, 2n]$ by $2n$ yields
 \[
 \pi(2n) - \pi(n) \ge \frac{n \log 4 - \log(2n) - \sqrt{2n}\log(2n) - \frac{2n}{3}\log 4}{\log(2n)}
   = \frac{\frac{\log 4}{3} n - \log(2n) - \sqrt{2n}\log(2n)}{\log(2n)}.
 \]
-For all $t \ge 8192$, concavity of $t \mapsto \log(2t) + \sqrt{2t}\log(2t) - \frac{\log 4}{6} t$ gives $\log(2n) + \sqrt{2n}\log(2n) < \frac{\log 4}{6} n$ (\texttt{chebyshev\us real\us aux\us inequality}), leaving $\pi(2n) - \pi(n) > \frac{\log 4}{6} \frac{n}{\log(2n)} > \frac{d}{16 \log d}$.
+For $g(t) := \log(2t) + \sqrt{2t}\log(2t) - \frac{\log 4}{6} t$, one has $g(8192) = (1806 - \frac{8192}{3})\log 2 < 0$, $g'(8192) = \frac{1}{8192} + \frac{14\log 2 + 2}{128} - \frac{\log 2}{3} < 0$, and $g''(t) = -\frac{1}{t^2} - \frac{\log(2t)}{2 t \sqrt{2t}} < 0$ for all $t \ge 1$; hence $g(n) < 0$ for all $n \ge 8192$, leaving $\pi(2n) - \pi(n) > \frac{\log 4}{6} \frac{n}{\log(2n)} > \frac{d}{16 \log d}$.
 \end{proof}
 
 For $\theta \in \R$, let $\|\theta\| := \min_{k \in \Z} |\theta - k| \in [0, 1/2]$ denote the distance to the nearest integer.
-Given $A \ge 1$, a nonempty set $J_{\mathrm{set}} \subset \{0, \dots, A - 1\}$, and $\xi > 0$, call a multiplier $r \in \N$ \emph{arc-good} (\texttt{IsArcGood}) if for every $\gamma \in \R$ there exists $j \in J_{\mathrm{set}}$ with $\|r j / A - \gamma\| < \xi$.
+Given $A \ge 1$, a nonempty set $J_{\mathrm{set}} \subset \{0, \dots, A - 1\}$, and $\xi > 0$, call a multiplier $r \in \N$ \emph{arc-good} if for every $\gamma \in \R$ there exists $j \in J_{\mathrm{set}}$ with $\|r j / A - \gamma\| < \xi$.
 
 \begin{lemma}[Fej\'er-kernel bound on bad multipliers]
 \label{lem:fejer}
@@ -666,7 +675,7 @@ Comparing lower and upper bounds on $\sum_{r \in \mathrm{Bad}} E(r)$ yields
 \]
 \end{proof}
 
-\begin{theorem}[Combined prime-and-arc selection]
+\begin{theorem}[Combined prime-and-arc selection; elementary version of Pasten's arc choice~\cite{pasten2026}]
 \label{thm:arc-select}
 Let $A \ge 1$, $m \ge 2$, $d \ge 16384$, let $J_{\mathrm{set}} \subseteq [1, A/4]$ contain $j_*$, and assume
 \[
@@ -716,21 +725,21 @@ We also need an upper bound on the number of prime ideals in a finite set in ter
 
 \begin{lemma}[Elementary Dedekind prime-ideal count]
 \label{lem:prime-count}
-Let $S \subset M_K^{0}$ be a finite set of finite places and let $\tilde W \ge 16$ satisfy $\sum_{v \in S} \log \Nm(\p_v) \le n_K \tilde W$.
+Let $P \subset M_K^{0}$ be a finite set of finite places and let $\tilde W \ge 16$ satisfy $\sum_{v \in P} \log \Nm(\p_v) \le n_K \tilde W$.
 Then
 \[
-|S| \le \frac{3\, n_K \tilde W}{\log \tilde W}.
+|P| \le \frac{3\, n_K \tilde W}{\log \tilde W}.
 \]
 \end{lemma}
 
 \begin{proof}
-Set $M := \lfloor \sqrt{\tilde W} \rfloor \ge 4$.
-For each rational prime $p \le M$, at most $n_K$ prime ideals of $\OK$ lie over $p$, because $\prod_{\p \mid p \OK} \Nm(\p) \le \Nm(p \OK) = p^{n_K}$ and each $\Nm(\p) \ge p$.
-Every prime ideal $\p$ with $\Nm(\p) \le M$ lies over a rational prime $p \le \Nm(\p) \le M$, so there are at most $n_K M \le n_K \sqrt{\tilde W}$ places $v \in S$ with $\Nm(\p_v) \le M$.
-For every remaining place $v \in S$, $\Nm(\p_v) > M$, hence $\Nm(\p_v) \ge M + 1 > \sqrt{\tilde W}$ and $\log \Nm(\p_v) > \frac{1}{2} \log \tilde W$.
+Set $T := \lfloor \sqrt{\tilde W} \rfloor \ge 4$.
+For each rational prime $p \le T$, at most $n_K$ prime ideals of $\OK$ lie over $p$, because $\prod_{\p \mid p \OK} \Nm(\p) \le \Nm(p \OK) = p^{n_K}$ and each $\Nm(\p) \ge p$.
+Every prime ideal $\p$ with $\Nm(\p) \le T$ lies over a rational prime $p \le \Nm(\p) \le T$, so there are at most $n_K T \le n_K \sqrt{\tilde W}$ places $v \in P$ with $\Nm(\p_v) \le T$.
+For every remaining place $v \in P$, $\Nm(\p_v) > T$, hence $\Nm(\p_v) \ge T + 1 > \sqrt{\tilde W}$ and $\log \Nm(\p_v) > \frac{1}{2} \log \tilde W$.
 Therefore
 \[
-|S| \le n_K \sqrt{\tilde W} + \frac{2 n_K \tilde W}{\log \tilde W}
+|P| \le n_K \sqrt{\tilde W} + \frac{2 n_K \tilde W}{\log \tilde W}
   \le \frac{3 n_K \tilde W}{\log \tilde W},
 \]
 since $\log \tilde W \le \sqrt{\tilde W}$ for all $\tilde W \ge 1$.
@@ -738,11 +747,23 @@ since $\log \tilde W \le \sqrt{\tilde W}$ for all $\tilde W \ge 1$.
 
 \subsection{Unit-balanced generator decomposition}
 
-Let $M_K := h_K^{\mathrm{cl}} w_K \ge 1$ be the field exponent (\texttt{fieldExponent}), and let $r_u = r_1 + r_2 - 1$ be the Dirichlet unit rank of $\OK^\times$, with fundamental units $u_1, \dots, u_{r_u} \in \OK^\times$.
+Let $M_K := h_K^{\mathrm{cl}} w_K \ge 1$ be the field exponent, and let $r_u = r_1 + r_2 - 1$ be the Dirichlet unit rank of $\OK^\times$, with fundamental units $u_1, \dots, u_{r_u} \in \OK^\times$.
+Let $\Lambda : K^\times \to \R^{M_K^{\infty}}$ be the logarithmic embedding $\Lambda(u) := (n_w \log w(u))_{w \in M_K^{\infty}}$, which maps $\OK^\times$ into the trace-zero hyperplane $H_0 = \{t \in \R^{M_K^{\infty}} : \sum_{w} t_w = 0\}$ by~\eqref{eq:product-formula}.
+Fix a distinguished archimedean place $w_0 \in M_K^{\infty}$, identify $H_0$ with $\R^{M_K^{\infty} \setminus \{w_0\}}$ by forgetting the $w_0$-coordinate, and let $b_u = (\Lambda(u_1), \dots, \Lambda(u_{r_u}))$ be the resulting $\R$-basis of $H_0$, with coordinate isomorphism $\operatorname{repr}_{b_u} : H_0 \to \R^{r_u}$ and standard basis $\{e_w : w \neq w_0\}$ of $\R^{M_K^{\infty} \setminus \{w_0\}}$.
+Define the explicit field constants
+\begin{align*}
+C_{\mathrm{unit}}(K) &:= \frac{1}{2} \sum_{t=1}^{r_u} \sum_{w \in M_K^{\infty}} n_w |\log w(u_t)|, \\
+C_{\mathrm{coord}}(K) &:= 1 + 2 \sum_{t=1}^{r_u} \sum_{w \in M_K^{\infty} \setminus \{w_0\}} \bigl|\operatorname{repr}_{b_u}(e_w)_t\bigr|, \\
+c_u(K) &:= 3 h_K^{\mathrm{cl}} + \frac{2 C_{\mathrm{unit}}(K)}{\log 2}, \\
+C_W(K) &:= 1 + 4 n_K + n_K h_K^{\mathrm{cl}} + 3 n_K C_{\mathrm{unit}}(K) + \sum_{t=1}^{r_u} H_1(u_t), \\
+C_H(K) &:= 1 + w_K \Bigl(2 h_K^{\mathrm{cl}} + \frac{2 C_{\mathrm{unit}}(K) + 2}{\log 2}\Bigr)
+  + w_K C_{\mathrm{coord}}(K)\, c_u(K) \Bigl(1 + r_u + \sum_{t=1}^{r_u} H_1(u_t)\Bigr).
+\end{align*}
+(In the Lean~4 formalization, the same formulas for $C_{\mathrm{coord}}(K)$, $C_W(K)$, and $C_H(K)$ are used verbatim with the larger explicit constant $(n_K + 1)^2 \sum_{t=1}^{r_u} \sum_{w \neq w_0} n_w |\log w(u_t)|$ in place of $C_{\mathrm{unit}}(K)$.)
 
 \begin{proposition}[Unit-balanced generator decomposition]
 \label{prop:generators}
-There exist explicit field-dependent constants $C_W(K) \ge 1$ and $C_H(K) \ge 1$ such that for every $x \in K \setminus \{0, 1\}$ with $y = x / (x - 1)$ and $\tilde z := y^{M_K} \neq 1$, and every $\tilde W \ge 16$ satisfying $r_K(x) \le \tilde W$, there exist an integer $r_{\mathrm{gen}} \ge 1$, nonzero algebraic integers $g_1, \dots, g_{r_{\mathrm{gen}}} \in \OK \setminus \{0\}$, integer exponents $e_1, \dots, e_{r_{\mathrm{gen}}} \in \Z$, and $A \ge 1$ such that:
+With the explicit field-dependent constants $C_W(K) \ge 1$ and $C_H(K) \ge 1$ defined above, for every $x \in K \setminus \{0, 1\}$ with $y = x / (x - 1)$ and $\tilde z := y^{M_K} \neq 1$, and every $\tilde W \ge 16$ satisfying $r_K(x) \le \tilde W$, there exist an integer $r_{\mathrm{gen}} \ge 1$, nonzero algebraic integers $g_1, \dots, g_{r_{\mathrm{gen}}} \in \OK \setminus \{0\}$, integer exponents $e_1, \dots, e_{r_{\mathrm{gen}}} \in \Z$, and $A \ge 1$ such that:
 \begin{enumerate}
 \item[(a)] $\tilde z = \prod_{\ell=1}^{r_{\mathrm{gen}}} g_\ell^{e_\ell}$, and $v(g_\ell) = 1$ for every $v \in M_K^{0}$ with $v(x) > 1$ and every $1 \le \ell \le r_{\mathrm{gen}}$;
 \item[(b)] $r_{\mathrm{gen}} \le C_W(K)\, \tilde W / \log \tilde W$ and $\sum_{\ell=1}^{r_{\mathrm{gen}}} H_1(g_\ell) \le C_W(K)\, \tilde W$;
@@ -753,17 +774,18 @@ There exist explicit field-dependent constants $C_W(K) \ge 1$ and $C_H(K) \ge 1$
 
 \begin{proof}
 First, for any finite place $v \in M_K^{0}$, the ideal $\p_v^{h_K^{\mathrm{cl}}}$ is principal, say $\p_v^{h_K^{\mathrm{cl}}} = (\alpha_v)$ with $\alpha_v \in \OK \setminus \{0\}$.
-The logarithmic embedding $\Lambda : K^\times \to \R^{M_K^{\infty}}$, $\Lambda(\alpha)_w = n_w \log w(\alpha)$, maps $\OK^\times$ onto a full-rank lattice in the trace-zero hyperplane $H_0 = \{t \in \R^{M_K^{\infty}} : \sum_w t_w = 0\}$.
-Projecting $\Lambda(\alpha_v)$ orthogonally (via the $\R$-basis $\Lambda(u_1), \dots, \Lambda(u_{r_u})$ of $H_0$) and subtracting the nearest integer linear combination of $\Lambda(u_t)$ yields a unit $u \in \OK^\times$ such that $\pi_v := u \alpha_v \in \OK \setminus \{0\}$ generates $\p_v^{h_K^{\mathrm{cl}}}$ and has balanced archimedean valuations:
-\[
-H_1(\pi_v) \le h_K^{\mathrm{cl}} \log \Nm(\p_v) + C_{\mathrm{unit}}(K),
-\]
-where $C_{\mathrm{unit}}(K) := \frac{1}{2} \sum_{t=1}^{r_u} \sum_{w \in M_K^{\infty}} n_w |\log w(u_t)|$ depends only on $K$ (\texttt{exists\us unit\us balanced\us generator}).
+By the product formula~\eqref{eq:product-formula}, $\sum_{w \in M_K^{\infty}} n_w \log w(\alpha_v) = h_K^{\mathrm{cl}} \log \Nm(\p_v)$, so the centered vector $L_0(\alpha_v) := \bigl(n_w \log w(\alpha_v) - \frac{n_w}{n_K} h_K^{\mathrm{cl}} \log \Nm(\p_v)\bigr)_{w \in M_K^{\infty}}$ lies in $H_0$.
+Expanding $L_0(\alpha_v)$ in the $\R$-basis $\Lambda(u_1), \dots, \Lambda(u_{r_u})$ of $H_0$ and subtracting the nearest integer linear combination of $\Lambda(u_t)$ yields a unit $u \in \OK^\times$ such that $\pi_v := u \alpha_v \in \OK \setminus \{0\}$ generates $\p_v^{h_K^{\mathrm{cl}}}$ and satisfies $L_0(\pi_v) = \sum_{t=1}^{r_u} \theta_t \Lambda(u_t)$ with $|\theta_t| \le 1/2$, whence
+\begin{align*}
+H_1(\pi_v) &= \sum_{w \in M_K^{\infty}} n_w \poslog w(\pi_v) \\
+  &\le \sum_{w \in M_K^{\infty}} \Bigl(\frac{n_w}{n_K} h_K^{\mathrm{cl}} \log \Nm(\p_v) + \frac{1}{2} \sum_{t=1}^{r_u} n_w |\log w(u_t)|\Bigr)
+  = h_K^{\mathrm{cl}} \log \Nm(\p_v) + C_{\mathrm{unit}}(K).
+\end{align*}
 
 Now let $P_y := \{v \in M_K^{0} : v(y) \neq 1\}$.
 Because $v(y) = 1$ whenever $v(x) > 1$ and $P_y \subseteq S_{abc}(y) = S_{abc}(x)$, every $v \in P_y$ has $v(x) \le 1$, and Lemma~\ref{lem:prime-count} gives $|P_y| \le 3 n_K \tilde W / \log \tilde W$.
 Write $\ord_{\p_v}(y) = k_v \in \Z$ for $v \in P_y$.
-Then $y^{h_K^{\mathrm{cl}}} \prod_{v \in P_y} \pi_v^{-k_v}$ is a unit in $\OK^\times$, hence equals $\zeta \prod_{t=1}^{r_u} u_t^{c_t}$ for a root of unity $\zeta$ and integers $c_t \in \Z$.
+Then $u_{\mathrm{res}} := y^{h_K^{\mathrm{cl}}} \prod_{v \in P_y} \pi_v^{-k_v}$ is a unit in $\OK^\times$, hence equals $\zeta \prod_{t=1}^{r_u} u_t^{c_t}$ for a root of unity $\zeta$ and integers $c_t \in \Z$.
 Raising to the $w_K$-th power kills $\zeta$, giving
 \[
 \tilde z = y^{M_K} = \Bigl(\prod_{v \in P_y} \pi_v^{w_K k_v}\Bigr) \Bigl(\prod_{t=1}^{r_u} u_t^{w_K c_t}\Bigr).
@@ -771,26 +793,32 @@ Raising to the $w_K$-th power kills $\zeta$, giving
 Take $(g_\ell)$ to list the balanced prime generators $\{\pi_v : v \in P_y\}$ together with the fundamental units $\{u_t : 1 \le t \le r_u\}$; because $\tilde z \neq 1$, this generator list is nonempty ($r_{\mathrm{gen}} \ge 1$).
 For every $v' \in M_K^{0}$ with $v'(x) > 1$, we have $v' \notin P_y$, so $v'(\pi_v) = 1$ for all $v \in P_y$ and $v'(u_t) = 1$ for all $t$, proving~(a).
 
-For~(b), $r_{\mathrm{gen}} \le |P_y| + r_u$ and
-\[
+For~(b), since $r_u < n_K$ and $\tilde W / \log \tilde W \ge 16 / \log 16 > 1$, we have $r_{\mathrm{gen}} \le |P_y| + r_u \le (3 n_K + n_K) \tilde W / \log \tilde W \le C_W(K) \tilde W / \log \tilde W$, and using $\tilde W \ge 16 > 1$ and $\log \tilde W > 1$,
+\begin{align*}
 \sum_{\ell=1}^{r_{\mathrm{gen}}} H_1(g_\ell)
-  \le h_K^{\mathrm{cl}} \sum_{v \in P_y} \log \Nm(\p_v) + C_{\mathrm{unit}}(K) |P_y| + \sum_{t=1}^{r_u} H_1(u_t)
-  \le C_W(K) \tilde W,
-\]
-with $C_W(K) \ge 1$ absorbing $n_K h_K^{\mathrm{cl}}$, $C_{\mathrm{unit}}(K)$, $r_u$, and $\sum_t H_1(u_t)$.
+  &\le h_K^{\mathrm{cl}} \sum_{v \in P_y} \log \Nm(\p_v) + C_{\mathrm{unit}}(K) |P_y| + \sum_{t=1}^{r_u} H_1(u_t) \\
+  &\le \Bigl(n_K h_K^{\mathrm{cl}} + 3 n_K C_{\mathrm{unit}}(K) + \sum_{t=1}^{r_u} H_1(u_t)\Bigr) \tilde W
+  \le C_W(K) \tilde W.
+\end{align*}
 
 For~(c), each prime-generator contribution satisfies $|k_v| \log \Nm(\p_v) = |\log v(y)|$, and summing over $v \in P_y$ gives $\sum_{v \in P_y} |k_v| \log \Nm(\p_v) \le 2 H_1(y)$ (since $\sum_v \poslog v(y) \le H_1(y)$ and $\sum_v \poslog v(y^{-1}) \le H_1(y^{-1}) = H_1(y)$).
 Because $\log \Nm(\p_v) \ge \log 2$, we also get $\sum_{v \in P_y} |k_v| \le \frac{2}{\log 2} H_1(y)$, hence
-$\sum_{v \in P_y} |w_K k_v| H_1(\pi_v) \ll_K H_1(y)$.
-For the unit exponents $c_t$, the linear map $\R^{r_u} \to H_0$ sending $(c_t) \mapsto \sum_t c_t \Lambda(u_t)$ is an isomorphism between finite-dimensional normed spaces, so there exists $C_{\mathrm{coord}}(K) \ge 1$ (\texttt{unitCoordConstant}) such that
+\begin{align*}
+\sum_{v \in P_y} |k_v| H_1(\pi_v) &\le \Bigl(2 h_K^{\mathrm{cl}} + \frac{2 C_{\mathrm{unit}}(K)}{\log 2}\Bigr) H_1(y), \\
+\sum_{v \in P_y} |w_K k_v| H_1(\pi_v) &\le w_K \Bigl(2 h_K^{\mathrm{cl}} + \frac{2 C_{\mathrm{unit}}(K)}{\log 2}\Bigr) H_1(y),
+\end{align*}
+and by subadditivity of $H_1$, $H_1(u_{\mathrm{res}}) \le h_K^{\mathrm{cl}} H_1(y) + \sum_{v \in P_y} |k_v| H_1(\pi_v) \le c_u(K)\, H_1(y)$.
+For the unit exponents $c_t = \operatorname{repr}_{b_u}(\Lambda(u_{\mathrm{res}}))_t$, expanding $\Lambda(u_{\mathrm{res}}) = \sum_{w \neq w_0} (n_w \log w(u_{\mathrm{res}})) e_w$ and using $n_w |\log w(u_{\mathrm{res}})| \le H_1(u_{\mathrm{res}}) + H_1(u_{\mathrm{res}}^{-1}) = 2 H_1(u_{\mathrm{res}})$ gives
 \[
-|c_t| \le C_{\mathrm{coord}}(K) \sum_{w \in M_K^{\infty}} n_w \Bigl|\log w\Bigl(y^{h_K^{\mathrm{cl}}} \prod_{v \in P_y} \pi_v^{-k_v}\Bigr)\Bigr| \ll_K H_1(y).
+|c_t| \le 2 H_1(u_{\mathrm{res}}) \sum_{w \neq w_0} \bigl|\operatorname{repr}_{b_u}(e_w)_t\bigr|
+  \le C_{\mathrm{coord}}(K)\, H_1(u_{\mathrm{res}})
+  \le C_{\mathrm{coord}}(K)\, c_u(K)\, H_1(y).
 \]
-Combining the prime and unit sums yields~(c).
+Multiplying by $w_K H_1(u_t)$ and summing over $t$ together with the prime-generator sum yields~(c) with the explicit constant $C_H(K)$ above.
 
 Finally, set $A := \max_{1 \le \ell \le r_{\mathrm{gen}}} |e_\ell|$.
 Since $\tilde z \neq 1$, $A \ge 1$.
-Subadditivity of $H_1$ gives $M_K H_1(y) = H_1(\tilde z) \le \sum_\ell |e_\ell| H_1(g_\ell) \le A \sum_\ell H_1(g_\ell) \le A C_W(K) \tilde W$, proving the lower bound in~(d), while the upper bound $A \le C_H(K) H_1(y)$ follows from the individual bounds on $|w_K k_v|$ and $|w_K c_t|$ established in~(c) (note that every non-unit $\pi_v$ satisfies $H_1(\pi_v) \ge \log 2$, and the unit exponents satisfy $|w_K c_t| \le C_H(K) H_1(y)$ directly).
+Subadditivity of $H_1$ gives $M_K H_1(y) = H_1(\tilde z) \le \sum_\ell |e_\ell| H_1(g_\ell) \le A \sum_\ell H_1(g_\ell) \le A C_W(K) \tilde W$, proving the lower bound in~(d), while the upper bound $A \le C_H(K) H_1(y)$ follows directly from $|w_K k_v| \le \frac{2 w_K}{\log 2} H_1(y)$ and $|w_K c_t| \le w_K C_{\mathrm{coord}}(K) c_u(K) H_1(y)$, both bounded by $C_H(K) H_1(y)$.
 \end{proof}
 
 \subsection{Measure-free \texorpdfstring{$\Z$}{Z}-basis shell and simultaneous adelic pigeonhole}
@@ -825,7 +853,7 @@ w\Bigl(\sum_{i=1}^{n_K} c_i b_i\Bigr) \le R_{\mathrm{box}} \sum_{i=1}^{n_K} w(b_
 so $2 M_{\mathrm{bas}}(K) R_{\mathrm{box}} \le w(\alpha) \le 4 M_{\mathrm{bas}}(K) R_{\mathrm{box}} = B_{\mathrm{arch}}$; in particular $w(\alpha) \ge B_{\mathrm{arch}} / 2 \ge B_{\mathrm{arch}} / 3 > 0$, whence $\alpha \neq 0$.
 \end{proof}
 
-To bucket complex archimedean values cleanly, we use the following elementary polar comparison (\texttt{complex\us polar\us ratio\us sub\us one\us le}): for any $z_1, z_2 \in \C^\times$ and $\kappa \ge 4$, if
+To bucket complex archimedean values cleanly, we use the following elementary polar comparison: for any $z_1, z_2 \in \C^\times$ and $\kappa \ge 4$, if
 $|\log|z_1| - \log|z_2|| \le \kappa^{-1}$ and $|\arg(z_1) - \arg(z_2)| \le \kappa^{-1}$, then
 \begin{equation}
 \label{eq:polar-ratio}
@@ -980,7 +1008,7 @@ For each $s = (x, y) \in S$, rewrite $\psi(s) = \tilde z^x \varpi^y = \prod_{\el
 \[
 n_\ell(s) := e_\ell x + \sum_{i=0}^{m-1} y_i \bigl(f(j_i, \ell) - f(j_*, \ell)\bigr) \in \Z.
 \]
-By the Segre product inequality for projective heights (\texttt{logHeight\us zpow\us tuple\us le}),
+By the Segre product inequality for projective heights,
 \[
 H_{\mathrm{proj}}(\psi)
   \le \sum_{\ell=1}^{r_{\mathrm{gen}}} H_{\mathrm{proj}}\!\bigl((g_\ell^{n_\ell(s)})_{s \in S}\bigr)
@@ -1026,20 +1054,20 @@ We first prove that for every $x \in K \setminus \{0, 1\}$, setting $W := \max(r
 \label{eq:core-large-W}
 H_1(x) \le \exp\!\left(C_{\mathrm{main}} \cdot \frac{W \log \log W}{\log W}\right).
 \end{equation}
-Suppose for contradiction that~\eqref{eq:core-large-W} fails for some $x \in K \setminus \{0, 1\}$.
-Since $W \ge W_K = e^{L_K}$ and $L_K \ge 64$, we have $\log W \ge 64$, $W \ge 16$, and $\frac{W \log\log W}{\log W} \ge 2$ (\texttt{two\us le\us W\us mul\us log\us log\us div\us log}).
+Suppose for contradiction that~\eqref{eq:core-large-W} fails for some $x \in K \setminus \{0, 1\}$, and write $\Psi(t) := t \log\log t / \log t$.
+Since $W \ge W_K = e^{L_K}$ and $L_K \ge 64$, we have $\log W \ge 64$, $\log \log W \ge \log 64 > 1$, $W \ge 16$, and (since $\log W \le \sqrt{W}$) $\Psi(W) \ge W / \log W \ge \log W \ge 64$; in particular, $\exp(\Psi(W)) \ge W$.
 Define the dyadic scale parameter and grid dimension
 \[
 d := \Bigl\lfloor \frac{H_1(x)}{C_1 W} \Bigr\rfloor,
 \qquad
 m := \mu := \Bigl\lfloor \frac{1}{4} \log W \Bigr\rfloor \ge 16.
 \]
-From the contrary assumption $H_1(x) > \exp(C_{\mathrm{main}} \frac{W \log \log W}{\log W})$ and the elementary bound $e^u \ge u$:
+From the contrary assumption $H_1(x) > \exp(C_{\mathrm{main}} \Psi(W))$ together with $e^u \ge u$ ($u \ge 0$), $\Psi(W) \ge 1$, and $\exp(\Psi(W)) \ge W$:
 \begin{itemize}
-\item $H_1(x) \ge 20000 C_1 W \ge 4 n_K \log 2$ (so $d \ge 16384$ and $C_1 W \le H_1(x) / d \le 2 C_1 W$), and by~\eqref{eq:involution-height}, $\frac{1}{2} H_1(x) \le H_1(y) \le 2 H_1(x)$ for $y = x / (x - 1)$;
-\item $H_1(x) \ge 20 C_W W$, whence $H_1(y) \ge 10 C_W W$;
+\item since $C_{\mathrm{main}} \ge 20000 C_1 + 1$, we have $H_1(x) > e^{20000 C_1} e^{\Psi(W)} \ge 20000 C_1 W \ge 4 n_K \log 2$ (so $d \ge 16384$ and $C_1 W \le H_1(x) / d \le 2 C_1 W$), and by~\eqref{eq:involution-height}, $\frac{1}{2} H_1(x) \le H_1(y) \le 2 H_1(x)$ for $y = x / (x - 1)$;
+\item similarly, $C_{\mathrm{main}} \ge 20 C_W + 1$ gives $H_1(x) > e^{20 C_W} e^{\Psi(W)} \ge 20 C_W W$, whence $H_1(y) \ge 10 C_W W$;
 \item $\tilde z := y^{M_K} \neq 1$, because $H_1(\tilde z) = M_K H_1(y) > 0$;
-\item $\sqrt{d} \ge \exp\!\bigl(C_* \frac{W \log \log W}{\log W}\bigr)$ (\texttt{large\us height\us dyadic\us bounds}).
+\item since $2 C_1 W \le e^{2 C_1} e^{\Psi(W)} \le \exp((2 C_1 + 1)\Psi(W))$ and $C_{\mathrm{main}} - (2 C_1 + 1) \ge 2 C_*$, we have $d \ge \frac{H_1(x)}{2 C_1 W} > \exp(2 C_* \Psi(W))$, whence $\sqrt{d} \ge \exp(C_* \Psi(W))$.
 \end{itemize}
 
 Apply Proposition~\ref{prop:generators} at scale $\tilde W = W$ to decompose $\tilde z = \prod_{\ell=1}^{r_{\mathrm{gen}}} g_\ell^{e_\ell}$ with $A = \max_\ell |e_\ell| \ge 10$ (so $J := \lfloor A / 4 \rfloor \ge 1$), and apply Proposition~\ref{prop:proximity} at scale $d$ to obtain $(S_{\mathrm{fin}}, e_v, g_w)$ with total proximity $G_{\mathrm{tot}}$.
@@ -1067,7 +1095,7 @@ G_{\mathrm{net}} \le G_{\mathrm{tot}} - n_K \log B_{\mathrm{arch}},
 \qquad
 n_K \log(2 B_{\mathrm{arch}}) < G_{\mathrm{tot}},
 \]
-and $R_{\mathrm{box}}^{n_K} \ge (2 B_0)^{-n_K} \exp(G_{\mathrm{tot}} - G_{\mathrm{net}})$ (\texttt{shell\us box\us budget\us bounds}).
+and $R_{\mathrm{box}}^{n_K} \ge (2 B_0)^{-n_K} \exp(G_{\mathrm{tot}} - G_{\mathrm{net}})$.
 
 Define nearest-integer exponents $f(j, \ell) := \lfloor e_\ell j / A + 1/2 \rfloor$ and fractional-part errors $p_{\mathrm{err}}(j, \ell) := f(j, \ell) - e_\ell j / A \in (-1/2, 1/2]$.
 For every $j \in [1, J]$ and every active $w \in M_K^{\infty}$ ($g_w > 0$), writing $\prod_\ell g_\ell^{f(j, \ell)} = \tilde z^{j/A} \prod_\ell g_\ell^{p_{\mathrm{err}}(j, \ell)}$ (in absolute values) and using $1/2 \le w(\tilde z) \le 2$ together with $|\log w(g_\ell)| \le H_1(g_\ell)$ gives
@@ -1087,8 +1115,19 @@ Here is the precise origin of the $\log \log W$ factor: since $\mu \le \log W$ a
 \[
 \mu^{r_{\mathrm{gen}}} \le \exp\!\left(C_W \frac{W \log \log W}{\log W}\right).
 \]
-Meanwhile, $J = \lfloor A / 4 \rfloor \ge A / 8 \ge \frac{M_K H_1(y)}{8 C_W W} \ge \frac{C_1 d}{16 C_W}$, while $1 + A / d \le 1 + 4 C_H C_1 W \le 5 C_H C_1 W$.
-Because $\sqrt{d} \ge \exp(C_* \frac{W \log \log W}{\log W})$ and $C_*$ strictly dominates $C_W + C_{\mathrm{net}}$ together with all polynomial factors in $B_0, C_W, C_H, C_1, n_K, W, m, \log d$ (note that $\log d \le \sqrt{d}$), the right-hand side of~\eqref{eq:Jset-card} exceeds $131072\, m^6 (1 + A/d) \log d$ (\texttt{pigeonhole\us card\us ge\us arc\us threshold}).
+Meanwhile, $J = \lfloor A / 4 \rfloor \ge A / 8 \ge \frac{M_K H_1(y)}{8 C_W W} \ge \frac{C_1 d}{16 C_W} \ge \frac{d}{16 C_W}$ (as $C_1 = 4 n_K \ge 4$), while $1 + A / d \le 1 + 4 C_H C_1 W \le 5 C_H C_1 W$, $m \le \frac{1}{4} \log W \le W$, and $\log d \le \sqrt{d}$.
+Hence the arc-selection threshold satisfies $131072\, m^6 (1 + A/d) \log d \le 655360\, C_H C_1 W^7 \sqrt{d}$, while~\eqref{eq:Jset-card} gives $|J_{\mathrm{set}}| \ge \frac{d}{(16 C_W)\,\mathrm{Denom}}$ with $\mathrm{Denom} := (2 B_0)^{n_K} \mu^{r_{\mathrm{gen}}} (544 (L_{\mathrm{bound}} + 2))^{n_K} e^{G_{\mathrm{net}}}$.
+Using $u \le e^u$, $\Psi(W) \ge 1$, $W \le e^{\Psi(W)}$, $G_{\mathrm{net}} = C_{\mathrm{net}} W / \log W \le C_{\mathrm{net}} \Psi(W)$, and $544 (L_{\mathrm{bound}} + 2) = 544 (3 + C_W W) \le 2176 C_W W \le e^{2176 C_W + \Psi(W)} \le e^{3000 C_W \Psi(W)}$, we bound each factor exponentially in $\Psi(W)$:
+\begin{align*}
+16 C_W &\le e^{16 C_W \Psi(W)}, &
+655360\, C_H C_1 W^7 &\le e^{(655360 C_H C_1 + 7)\Psi(W)}, &
+(2 B_0)^{n_K} &\le e^{2 n_K B_0 \Psi(W)}, \\
+\mu^{r_{\mathrm{gen}}} &\le e^{C_W \Psi(W)}, &
+\bigl(544 (L_{\mathrm{bound}} + 2)\bigr)^{n_K} &\le e^{3000 n_K C_W \Psi(W)}, &
+e^{G_{\mathrm{net}}} &\le e^{C_{\mathrm{net}} \Psi(W)}.
+\end{align*}
+Summing the six exponents gives $\bigl(C_W + C_{\mathrm{net}} + n_K (2 B_0 + 3000 C_W) + 655360 C_H C_1 + 16 C_W + 7\bigr) \Psi(W) < C_* \Psi(W)$.
+Since $\sqrt{d} \ge \exp(C_* \Psi(W))$, it follows that $(16 C_W)(655360 C_H C_1 W^7)\,\mathrm{Denom} \le \sqrt{d} = d / \sqrt{d}$, and therefore $|J_{\mathrm{set}}| \ge 131072\, m^6 (1 + A/d) \log d$.
 
 Applying Theorem~\ref{thm:arc-select} to $J_{\mathrm{set}}$ yields a prime $q \in (d/2, d]$, indices $j_*, j_0, \dots, j_{m-1} \in J_{\mathrm{set}}$, and integers $v_0, \dots, v_{m-1}$ satisfying~\eqref{eq:v-hyp} and the arc approximation.
 Set $\rho_* := \rho(j_*)$, $\rho_i := \rho(j_i)$, and $\varpi_i := \varpi(j_i, j_*)$.
@@ -1109,7 +1148,7 @@ We now bound each term of~\eqref{eq:adelic-H} in units of $W / \log W$:
 \[
 \frac{n_K \log B_{\mathrm{arch}}}{m + 1} \le 8 C_1 \frac{W}{\log W}.
 \]
-\item \emph{Third right-hand term:} since $m \le \frac{1}{4}\log W$ and $\log W \ge 64$, one has $(m + 2) 2^m \le W / \log W$ (\texttt{m\us add\us two\us mul\us two\us pow\us le\us div\us log}), giving
+\item \emph{Third right-hand term:} since $m \le \frac{1}{4}\log W$ and $\log W \ge 64$, one has $(m + 2) 2^m \le W / \log W$, giving
 \[
 30\, n_K (m + 2) 2^m \le 30 n_K \frac{W}{\log W}.
 \]
@@ -1123,9 +1162,9 @@ This proves~\eqref{eq:core-large-W}.
 
 To deduce Theorem~\ref{thm:quantitative} at the universal cutoff $W_0 := \max(r_K(x), 16)$, note that $h_K(x) \le H_1(x)$ (as $n_K \ge 1$), so~\eqref{eq:core-large-W} yields
 \[
-\poslog h_K(x) \le C_{\mathrm{main}} \cdot \frac{W \log \log W}{\log W}.
+\poslog h_K(x) \le C_{\mathrm{main}} \cdot \Psi(W).
 \]
-Put $\Psi(t) := t \log\log t / \log t$ and $C_K := C_{\mathrm{main}} (1 + \Psi(W_K)) > 0$.
+Put $C_K := C_{\mathrm{main}} (1 + \Psi(W_K)) > 0$.
 If $r_K(x) > W_K$, then $W = W_0 = r_K(x)$ and $\poslog h_K(x) \le C_{\mathrm{main}} \Psi(W_0) \le C_K \Psi(W_0)$.
 If $r_K(x) \le W_K$, then $W = W_K$, and since $\Psi(W_0) \ge 2$ for all $W_0 \ge 16$, we have
 $\poslog h_K(x) \le C_{\mathrm{main}} \Psi(W_K) \le \frac{1}{2} C_{\mathrm{main}} \Psi(W_K) \Psi(W_0) \le C_K \Psi(W_0)$.
@@ -1154,52 +1193,56 @@ Summing logarithms over all places yields $H_{\mathrm{proj}}(a, b, c) \le n_K \l
 \section{Machine-Checked Formalization and Verification}
 \label{sec:formalization}
 
-The entire proof in Sections~\ref{sec:intro}--\ref{sec:proof} has been formalized and checked inside the Lean~4 kernel (\texttt{leanprover/lean4:v4.35.0} with Mathlib) across six self-contained modules totaling $11{,}137$ lines.
-Every proof compiles with zero \texttt{sorry}, zero \texttt{native\us decide}, and no custom axioms: running \texttt{\#print axioms} on all three headline theorems confirms dependence exclusively on the three standard Lean/Mathlib axioms (\texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}).
+The entire proof in Sections~\ref{sec:intro}--\ref{sec:proof} has been formalized and checked inside the Lean~4 kernel (\texttt{leanprover/lean4:v4.35.0} with Mathlib) in a standalone repository totaling $11{,}058$ lines across six implementation modules ($11{,}174$ lines including the Palomar challenge interface and entrypoint files).
+Every proof module compiles with zero \texttt{sorry}, zero \texttt{native\us decide}, and no custom axioms: running \texttt{\#print axioms} on all three headline theorems confirms dependence exclusively on the three standard Lean/Mathlib axioms (\texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}), and the three headline statements in \texttt{Challenge.lean} are registered in the Palomar Registry as \nolinkurl{PALOMAR-2026-12-12-000033} (version~1) following automated Lean kernel and axiom verification (note that Palomar registration records automated mechanical checks and does not constitute peer review or endorsement).
+In the headline declarations, the constants $C_K$ and $C(K, \varepsilon)$ are existentially quantified and witnessed by the explicit formulas in Section~\ref{sec:proof}.
+The historical and comparative narrative in Section~\ref{sec:intro}, the discussion of further targets and concurrent announcements, and the prose exposition are not part of the formal Lean proof.
 
 \begin{table}[htbp]
 \centering
-\caption{Declaration-level correspondence between the manuscript and the Lean~4 formalization in namespace \texttt{TruthMines.NumberFieldSubexponentialAbc}.}
+\caption{Declaration-level correspondence between the manuscript and the Palomar-registered standalone Lean~4 formalization in namespace \texttt{NumberFieldSubexponentialAbc} (commit \texttt{e92dc93a}).}
 \label{tab:lean-map}
 \small
 \begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.7cm}>{\raggedright\arraybackslash}p{4.6cm}>{\raggedright\arraybackslash}p{8.0cm}@{}}
 \toprule
 Manuscript & Lean~4 module (lines) & Verified declarations \\
 \midrule
-Defs.~\eqref{eq:proj-height}--\eqref{eq:radical-def} & \texttt{MinkowskiShellAnd\allowbreak Generators.lean} ($3{,}032$) & \texttt{absoluteLogHeight}, \texttt{logarithmicRadical}, \texttt{abcFinSupport}, \texttt{abcInvolution} \\
+Defs.~\eqref{eq:proj-height}--\eqref{eq:radical-def} & \texttt{ChallengeDefs.lean} ($39$), \texttt{MinkowskiShellAnd\allowbreak Generators.lean} ($3{,}020$) & \texttt{absoluteLogHeight}, \texttt{logarithmicRadical} (also in \texttt{Challenge.lean}, $105$ lines); \texttt{abcFinSupport}, \texttt{abcInvolution} \\
 \addlinespace[3pt]
-Lemma~\ref{lem:index-cards}, Prop.~\ref{prop:weighted-inj}, Thm.~\ref{thm:nonsingular} & \texttt{WeightedInjectivity.lean} ($2{,}426$) & \texttt{card\us AIndex\us le\us mul\us CIndex}, \texttt{card\us AIndex\us add\us CIndex\us le}, \texttt{weighted\us binomial\us eval\us eq\us zero}, \texttt{exists\us nonsingular\us submatrix\us pastenMatrix} \\
+Lemma~\ref{lem:index-cards}, Prop.~\ref{prop:weighted-inj}, Thm.~\ref{thm:nonsingular} & \texttt{WeightedInjectivity.lean} ($2{,}430$) & \texttt{card\us AIndex\us le\us mul\us CIndex}, \texttt{card\us AIndex\us add\us CIndex\us le}, \texttt{weighted\us binomial\us eval\us eq\us zero}, \texttt{exists\us nonsingular\us submatrix\us pastenMatrix} \\
 \addlinespace[3pt]
-Lemmas~\ref{lem:binom-expansion}--\ref{lem:inf-det}, Thm.~\ref{thm:adelic-H} & \texttt{AdelicDeterminant\allowbreak Bound.lean} ($1{,}844$) & \texttt{pastenRowC\us eq\us binomial\us sum}, \texttt{finitePlace\us det\us le\us outside}, \texttt{finitePlace\us det\us le\us active}, \texttt{infinitePlace\us det\us le}, \texttt{adelic\us height\us determinant\us bound} \\
+Lemmas~\ref{lem:binom-expansion}--\ref{lem:inf-det}, Thm.~\ref{thm:adelic-H} & \texttt{AdelicDeterminant\allowbreak Bound.lean} ($1{,}848$) & \texttt{pastenRowC\us eq\us binomial\us sum}, \texttt{finitePlace\us det\us le\us outside}, \texttt{finitePlace\us det\us le\us active}, \texttt{infinitePlace\us det\us le}, \texttt{adelic\us height\us determinant\us bound} \\
 \addlinespace[3pt]
-Lemmas~\ref{lem:chebyshev}--\ref{lem:fejer}, Thm.~\ref{thm:arc-select} & \texttt{ArcsAndPrimes.lean} ($1{,}052$) & \texttt{card\us primes\us Ioc\us dyadic\us gt}, \texttt{card\us bad\us multipliers\us le}, \texttt{exists\us good\us prime\us and\us arc\us points} \\
+Lemmas~\ref{lem:chebyshev}--\ref{lem:fejer}, Thm.~\ref{thm:arc-select} & \texttt{ArcsAndPrimes.lean} ($1{,}056$) & \texttt{card\us primes\us Ioc\us dyadic\us gt}, \texttt{card\us bad\us multipliers\us le}, \texttt{exists\us good\us prime\us and\us arc\us points} \\
 \addlinespace[3pt]
-Lemma~\ref{lem:prime-count}, Prop.~\ref{prop:generators}, Lemma~\ref{lem:shell}, Thm.~\ref{thm:pigeonhole} & \texttt{MinkowskiShellAnd\allowbreak Generators.lean} ($3{,}032$) & \texttt{card\us finset\us finitePlace\us le}, \texttt{exists\us unit\us balanced\us generator}, \texttt{exists\us generator\us decomposition}, \texttt{exists\us integer\us basis\us shell}, \texttt{exists\us shell\us pigeonhole} \\
+Lemma~\ref{lem:prime-count}, Prop.~\ref{prop:generators}, Lemma~\ref{lem:shell}, Thm.~\ref{thm:pigeonhole} & \texttt{MinkowskiShellAnd\allowbreak Generators.lean} ($3{,}020$) & \texttt{card\us finset\us finitePlace\us le}, \texttt{exists\us unit\us balanced\us generator}, \texttt{exists\us generator\us decomposition}, \texttt{exists\us integer\us basis\us shell}, \texttt{exists\us shell\us pigeonhole} \\
 \addlinespace[3pt]
-Props.~\ref{prop:proximity}--\ref{prop:step7}, Thms.~\ref{thm:quantitative}--\ref{thm:triple} & \texttt{SubexponentialBound.lean} ($2{,}661$) & \texttt{extract\us proximity\us data}, \texttt{logHeight\us pastenPsi\us le}, \texttt{logHeight}\textsubscript{\texttt{1}}\texttt{\us le\us exp\us at\us large\us W}, \texttt{number\us field\us abc\us subexponential\us quantitative}, \texttt{number\us field\us abc\us subexponential}, \texttt{number\us field\us abc\us triple\us subexponential} \\
-\addlinespace[3pt]
-Open questions & \texttt{Questions.lean} ($122$) & \texttt{NumberFieldAbcLogDenominatorQuestion}, \texttt{NumberFieldAbcConjecture} \\
+Props.~\ref{prop:proximity}--\ref{prop:step7}, Thms.~\ref{thm:quantitative}--\ref{thm:triple} & \texttt{SubexponentialBound.lean} ($2{,}665$) & \texttt{extract\us proximity\us data}, \texttt{logHeight\us pastenPsi\us le}, \texttt{logHeight}\textsubscript{\texttt{1}}\texttt{\us le\us exp\us at\us large\us W}, \texttt{number\us field\us abc\us subexponential\us quantitative}, \texttt{number\us field\us abc\us subexponential}, \texttt{number\us field\us abc\us triple\us subexponential} \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 \paragraph{Note on identifier spelling.}
 In Table~\ref{tab:lean-map}, the internal contradiction theorem \texttt{logHeight}\textsubscript{\texttt{1}}\texttt{\us le\us exp\us at\us large\us W} uses the Unicode subscript digit~\texttt{1} (\texttt{U+2081}) in Lean~4 source.
+All six implementation modules live under \texttt{NumberFieldSubexponentialAbc/} and are re-exported via \texttt{NumberFieldSubexponentialAbc.lean} ($8$ lines) and \texttt{Solution.lean} ($3$ lines); the monorepo mirror below additionally includes \texttt{Questions.lean} ($122$ lines, namespace \texttt{TruthMines.\allowbreak NumberField\allowbreak SubexponentialAbc}) stating the two stronger target inequalities noted in Section~\ref{sec:intro}.
 
-\paragraph{Public source code and independent verification.}
-The Lean~4 source code is archived at two pinned public repositories, and the three headline theorems have an independent machine-checked verification receipt:
+\paragraph{Public source code and verification records.}
+The Lean~4 formalization is registered in the Palomar Registry, archived at two pinned public repositories, and accompanied by an automated build receipt:
 \begin{itemize}
-\item Standalone Lean~4 repository (pinned commit \texttt{e92dc93}):\\
+\item Palomar Registry entry (\nolinkurl{PALOMAR-2026-12-12-000033}, version~1):\\
+\href{https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-12-000033&version=1}{\nolinkurl{https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-12-000033&version=1}}
+\item Standalone Lean~4 repository (pinned commit \texttt{e92dc93a}):\\
 \href{https://github.com/truth-mines/number-field-subexponential-abc/tree/e92dc93a86e2d164fd0f4148809d153c9ed3fb7a}{\nolinkurl{https://github.com/truth-mines/number-field-subexponential-abc/tree/e92dc93a86e2d164fd0f4148809d153c9ed3fb7a}}
-\item Monorepo module directory (pinned commit \texttt{09fb83d}):\\
+\item Monorepo module directory (pinned commit \texttt{09fb83d0}):\\
 \href{https://github.com/tomato414941/truth-mines/tree/09fb83d05969d4f7abd952d515377ead747cef41/TruthMines/NumberFieldSubexponentialAbc}{\nolinkurl{https://github.com/tomato414941/truth-mines/tree/09fb83d05969d4f7abd952d515377ead747cef41/TruthMines/NumberFieldSubexponentialAbc}}
-\item Independent Lean verification receipt (\texttt{iis:2612.01247}, receipt \texttt{160ac354dd83}):\\
-\href{https://isitsolved.com/journal/2d989498e94d}{\nolinkurl{https://isitsolved.com/journal/2d989498e94d}}
+\item Automated Lean build receipt on \texttt{isitsolved.com} (\texttt{iis:2612.01247}, receipt \texttt{160ac354dd83}, built from commit \texttt{a18d63b5}, whose Lean proof modules are byte-identical to \texttt{e92dc93a}, differing only in documentation and metadata):\\
+\href{https://isitsolved.com/journal/2612.01247}{\nolinkurl{https://isitsolved.com/journal/2612.01247}}
 \end{itemize}
 
-\paragraph{AI assistance disclosure.}
-Large language models (Google Gemini, Anthropic Claude, and OpenAI Codex) assisted with proof engineering, Lean~4 formalization, and manuscript drafting.
-All mathematical statements and proofs are independently verified from first principles by the Lean~4 kernel as documented above.
+\paragraph{AI assistance and verification disclosure.}
+The human contributor (Toru Tanaka) directed the research program, approved the publication scope, and takes responsibility for the submission; no human authorship of the mathematical proof or prose is claimed, and none of this contribution has been checked or understood by a human at submission time.
+Large language models (Google Gemini, Anthropic Claude, and OpenAI Codex) performed proof engineering, Lean~4 formalization, manuscript drafting, and cross-vendor auditing.
+All formal mathematical statements and proofs are checked from first principles by the Lean~4 kernel and recorded in Palomar Registry entry \nolinkurl{PALOMAR-2026-12-12-000033} (version~1) as documented above.
 
 \FloatBarrier
 \bibliographystyle{plain}
