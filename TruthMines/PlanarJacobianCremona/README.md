@@ -64,7 +64,7 @@ $\mathbb{A}^2_K$, genuine birational maps $\Phi, \Psi \in \mathrm{Cr}_2(K) \setm
 ## Main Results
 
 All theorems are proved over **any** characteristic-zero field `K` (`[Field K] [CharZero K]`,
-without requiring algebraic closure) across 35 modules (42,975 lines of Lean 4) with `0` `sorry`,
+without requiring algebraic closure) across 37 modules (44,901 lines of Lean 4) with `0` `sorry`,
 `0` custom `axiom`, and `0` `native_decide`:
 
 0. **All-Depth Structural Foundations: Universal Projective Contraction (`Step A`), Unconditional
@@ -213,6 +213,45 @@ without requiring algebraic closure) across 35 modules (42,975 lines of Lean 4) 
        against the 3-stage two-factor double-pole map `twoFactorDoublePoleCremona K`
        ($M = (u_1 + 1)^2 u_2$, $\mathrm{numJac} = u_2 (u_1 + 1)^2$, $s = 2$,
        $\neg \mathrm{Squarefree}(M)$, $\neg \mathrm{Squarefree}(\mathrm{numJac})$).
+   - **Plücker Dual Inflection Defect Barrier & All-`s`, All-Multiplicity Irrational-Inflection
+     Binomial Exclusions**
+     (`immersed_wronskian_pow_dvd_tangentLine_aeval`,
+     `pluckerDualPoly_ne_zero`,
+     `pluckerDualPoly_natDegree_le`,
+     `pow_succ_dvd_pluckerDualPoly_of_eval_zero`,
+     `not_isPlanarKellerPair_of_arbitrary_twoSided_cremona_plucker_defect_algClosed`,
+     `exists_primeSupport_finset_card_le_totalDegree`,
+     `irreducible_X_zero_add_aeval_X_one`,
+     `not_isPlanarKellerPair_of_arbitrary_twoSided_cremona_immersed_squarefree_wronskian`,
+     `not_isPlanarKellerPair_of_arbitrary_twoSided_cremona_graphCurve_deg_ge_seven`
+     in `AllDepthPluckerInflectionBarrier.lean`;
+     `binomialInflectionQ_second_deriv_separable`,
+     `not_isPlanarKellerPair_of_arbitrary_twoSided_cremona_binomialCurve_allS`,
+     `twoFactorArbitraryExponentCremona_witness`,
+     `not_isPlanarKellerPair_of_arbitrary_preCremona_twoFactorArbitraryExponentPost_octic`
+     in `AllDepthArbitraryFactorBinomialExclusion.lean`):
+     * **Full `GL₂`-Symmetric Immersed Contact & Plücker Class Bound (`deg F ≤ deg W_{pq} + 2`)**:
+       Upgrades immersed contact divisibility to $p'(c) \neq 0 \lor q'(c) \neq 0$ (covering vertical
+       tangents and 100% of smooth/immersed curves $\mathrm{IsRelPrime}(p', q')$), proves
+       $p' F' - p'' F = (z_0 p - z_1) W_{pq}$ and $q' F' - q'' F = (z_0 q - z_2) W_{pq}$ for the
+       Plücker dual polynomial $F_{[z_0 : z_1 : z_2]} = z_0(p q' - q p') - z_1 q' + z_2 p'$, and
+       establishes $F \neq 0$, $\deg F \le \deg W_{pq} + 2$, and $(X - C c)^{r+1} \mid F$ at every
+       incident immersed inflection — unconditionally excluding **100% of immersed curves with
+       $\mathrm{Squarefree}(W_{pq})$ and $\deg W_{pq} \ge 5$** (including **100% of degree-$\ge 7$
+       graph curves $(w, q(w))$ with $\mathrm{Squarefree}(q'')$**, with zero rational inflection
+       points and zero non-concurrency assumption) against every geometric-prime-power-`numJac`
+       Cremona map of arbitrary depth, pole order, and `numJac` exponent.
+     * **All-`s`, All-Multiplicity, All-Pole-Order Exclusion for $(w, w^d + a w^2)$ ($d \ge 2 s + 4$)**:
+       Proves via `exists_primeSupport_finset_card_le_totalDegree` and an exact quadratic-Vandermonde
+       reduction modulo $c^{d-2} = -2 a / (d(d - 1))$ that all $d - 2$ geometric inflection tangents
+       of $(w, w^d + a w^2)$ ($a \in K^\times, d \ge 2 s + 4$) are pairwise non-concurrent in
+       $\mathbb{P}^2(\overline{K})$, unconditionally excluding **100%** of
+       $(\Phi, \Psi) \in \mathrm{Cr}_2(K) \times \mathrm{Cr}_2(K)$ with
+       $\mathrm{numJac}(M, R_1, R_2) \mid C(\kappa) A^E$ ($\mathrm{totalDegree}(A) \le s$,
+       **arbitrary $s$**, **arbitrary exponent $E$**, **arbitrary pole multiplicity of $M$**, and
+       **zero** $K$-rational inflections), witnessed across **all $k \ge 1$ simultaneously** on
+       $(w, w^8 + w^2)$ against the 3-stage family `twoFactorArbitraryExponentCremona K k`
+       ($M = (u_1 + 1)^{k+1} u_2$, $\mathrm{numJac} = u_2 (u_1 + 1)^{2 k}$, $s = 2$).
 
 1. **Unconditional All-Curve, All-Velocity, All-Multiplicity Full-$\mathrm{Aff}_2(K)$ Projective-Fiber
    De Jonquières Exclusion ($\mathrm{Aut}(\mathbb{A}^2_K) \circ \Psi_m \circ \mathrm{Aff}_2(K)$ for All
@@ -880,3 +919,4 @@ simultaneously:
 - **Universal Infinity Pole Law & Finite Contact-Order Divisibility (`generalCurve_infinity_pole_pow_dvd`, `generalCurve_contact_order_pow_dvd`, `not_isPlanarKellerPair_of_arbitrary_twoSided_cremona_generalCurve_twoPoints`)**: Proves `q_w ^ deg(p) ∣ M(F₁, F₂)` (`1 ≤ deg(p) < deg(q)`) and `(p_w - c q_w)^(m_q - m_p) ∣ L_c(R₁, R₂, M)(F₁, F₂)` for arbitrary non-collinear polynomial curves `(p(w), q(w))`, yielding zero-`M`, zero-`numJac` two-inflection all-depth exclusions witnessed on `(w, 3 w⁵ - 10 w³)` against `arbitraryPoleOrderShearCremona K k` (`M = (u₁ + u₂²)^k`).
 - **`3 × 3` Wronskian-Jacobian Invariance, Full `P^k ∣ numJac` Upgrade & Non-Concurrent Inflection Pigeonhole (`numJac_linear_comb_three`, `cremona_pow_dvd_numJac_and_contraction_of_pow_dvd_linear_comb`, `not_isPlanarKellerPair_of_arbitrary_twoSided_cremona_nonconcurrent_inflectionTangents`)**: Upgrades `P^k ∣ (a₀ M + a₁ R₁ + a₂ R₂)` (`k ≥ 2`) to full `P^k ∣ numJac M R₁ R₂` with center-line incidence `a₀ c₀ + a₁ c₁ + a₂ c₂ = 0`, and unconditionally excludes 100% of `(Φ, Ψ) ∈ Cr₂(L)^2` with `numJac` supported on `≤ s` prime factors whenever `(p, q)` has `N ≥ 2 s + 2` pairwise non-concurrent inflection tangents (witnessed on `(w, 2 w⁶ - 18 w⁵ + 55 w⁴ - 60 w³)` and `inflectionTangentPoleCremona K k`).
 - **Intrinsic Wronskian Factor Exclusion Over Arbitrary `[Field K] [CharZero K]` (`immersed_wronskian_pow_dvd_tangent_taylor`, `not_isPlanarKellerPair_of_arbitrary_twoSided_cremona_intrinsic_wronskian_factor`, `twoFactorDoublePoleCremona_witness`)**: Extracts tangent contact excess `r + 1` directly from `(X - C c)^r ∣ (p' q'' - q' p'')` and `p'(c) ≠ 0`, and excludes 100% of primitive `(Φ, Ψ) ∈ Cr₂(K)^2` with `¬ P^(r+1) ∣ numJac M R₁ R₂` whenever a non-single-root factor `g ∈ K[X]` (`IsRelPrime p' g`) satisfies `g^r ∣ (p' q'' - q' p'')` — requiring zero `K`-rational inflections and allowing unbounded `s` and multiple poles (`r ≥ 2`), witnessed on `(w, w⁶ + 5 w⁴ + 15 w²)` (`q'' = 30(w² + 1)²`) against `twoFactorDoublePoleCremona K` (`M = (u₁ + 1)² u₂`, `numJac = u₂(u₁ + 1)²`, `s = 2`).
+- **Plücker Dual Inflection Defect Barrier & All-`s` Irrational-Inflection Binomial Exclusion (`AllDepthPluckerInflectionBarrier.lean`, `AllDepthArbitraryFactorBinomialExclusion.lean`)**: Proves full `GL₂`-symmetric immersed contact (`p'(c) ≠ 0 ∨ q'(c) ≠ 0`), Plücker's universal class bound `deg F ≤ deg W_{pq} + 2`, and `exists_primeSupport_finset_card_le_totalDegree` — unconditionally excluding 100% of immersed curves with `Squarefree W_{pq}` and `deg W_{pq} ≥ 5` (including 100% of degree-`≥ 7` graph curves `(w, q(w))` with `Squarefree q''`) against all geometric-prime-power-`numJac` Cremona maps of arbitrary multiplicity, and excluding 100% of `(Φ, Ψ) ∈ Cr₂(K)^2` with `numJac M R₁ R₂ ∣ C κ * A^E` (`A.totalDegree ≤ s`, arbitrary `s`, arbitrary exponent `E`, arbitrary pole order of `M`) on `(w, w^d + a w²)` (`a ∈ Kˣ`, `d ≥ 2 s + 4`), witnessed for all `k ≥ 1` simultaneously on `(w, w⁸ + w²)` against `twoFactorArbitraryExponentCremona K k` (`M = (u₁ + 1)^(k+1) u₂`, `numJac = u₂(u₁ + 1)^(2k)`, `s = 2`).
