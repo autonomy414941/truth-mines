@@ -363,3 +363,23 @@ Dirichlet estimate `L(x, y) ≤ 1 / 2`.
   `q · ‖q α‖ · ‖q β - γ‖^{R + 1} < (108 (M + 1)² (R + 1))^{R + 1}` uniformly across all `γ ∈ ℝ`
   (`bad_polynomial_inhomogeneous_ostrowski_covering`,
   `sqrt2_sqrt3_polynomial_inhomogeneous_ostrowski_covering`).
+* `HyperbolicPellInhomogeneousEquivalenceAndCrossTwist.lean` — `SL₂(ℤ)` hyperbolic
+  Pell–inhomogeneous duality, three-way equivalence, and weighted cross-twist forcing: proves the
+  exact forward and inverse `SL₂(ℤ)` hyperbolic Binet identities and shifted Pell norm invariance
+  `d (Q_k β - R₁)² - (P_k β - R₂)² = d M² - (K + β)²`
+  (`pell_hyperbolic_forward_binet_and_norm`, `pell_hyperbolic_inverse_binet_and_norm`), establishes
+  log-free integer-free hyperbolic Pell balancing (`pell_hyperbolic_balancing_step`) showing that
+  1D twisted inhomogeneous decay `liminf_{|M| → ∞} |M| · ‖M √d - β‖ = 0` (`TwistedInhomogeneousDecay d β`)
+  unconditionally forces both 2D Pell toral origin clustering
+  `liminf_{k → ∞} max(‖Q_k β‖, ‖P_k β‖) = 0` (`PellToralOriginCluster d u v β`) and
+  `LittlewoodPair √d β` (`pellToralOriginCluster_and_littlewoodPair_of_twistedInhomogeneousDecay`),
+  completes the full bidirectional three-way equivalence
+  `PellToralOriginCluster d u v β ↔ TwistedInhomogeneousDecay d β ↔ ShiftedPellNormCollapse d β`
+  for every `β ∉ ℤ[√d]` (`pellToralOriginCluster_iff_twistedInhomogeneousDecay`,
+  `twistedInhomogeneousDecay_iff_shiftedPellNormCollapse`,
+  `biquadratic_pell_inhomogeneous_three_way_equivalence`,
+  `sqrt2_sqrt3_pell_inhomogeneous_three_way_equivalence`), and derives the multi-denominator
+  weighted linear-form criterion `n⁴ m · min(‖m √d - n β‖, ‖m √d + n β‖) → 0 ⟹ LittlewoodPair √d β`
+  with symmetric `(√2, √3)` cross-twist forcing
+  (`littlewoodPair_sqrt_of_weighted_linear_form_decay`,
+  `littlewoodPair_sqrt2_sqrt3_of_weighted_linear_form_decay`).
