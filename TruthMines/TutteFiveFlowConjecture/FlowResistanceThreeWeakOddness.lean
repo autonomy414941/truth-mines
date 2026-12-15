@@ -216,10 +216,11 @@ theorem weakOddness_le_four_of_threeMatching_kempeJoin
     rcases heven with ⟨k, hk⟩; omega
   exact weakOddness_le_of_hasWeakOddnessLe ⟨H, hEvenH, hle4⟩
 
-/-- **`ω(G) ≤ 6` for Any Color-Omitting `≤ 3`-Matching Circulation**:
+/-- **`HasOddnessLe G 6` for Any Color-Omitting `≤ 3`-Matching Circulation**:
 on any loopless cubic multigraph `G`, if a matching-zero Klein-four circulation `φ` has at most `6`
-zero-endpoints and omits one nonzero color `c₃ ≠ 0` on all zero-endpoints, then `oddness G ≤ 6`. -/
-theorem oddness_le_six_of_threeMatching_avoiding_color
+zero-endpoints and omits one nonzero color `c₃ ≠ 0` on all zero-endpoints, then `G` admits an
+explicit `2`-factor with at most `6` odd connected components (`HasOddnessLe G 6`). -/
+theorem hasOddnessLe_six_of_threeMatching_avoiding_color
     {V E : Type} [Fintype V] [Fintype E] [DecidableEq V] [DecidableEq E]
     {G : OrientedGraph V E} (hcubic : IsLooplessCubic G)
     {φ : E → ZMod 2 × ZMod 2} (hφ : IsCirculation G φ)
@@ -227,7 +228,7 @@ theorem oddness_le_six_of_threeMatching_avoiding_color
     (hD_le6 : (edgeEndpoints G (zeroEdges φ)).card ≤ 6)
     {c₃ : ZMod 2 × ZMod 2} (hc₃ : c₃ ≠ 0)
     (havoid : ∀ v ∈ edgeEndpoints G (zeroEdges φ), (incidentEdges G v ∩ colorEdges φ c₃).card = 0) :
-    oddness G ≤ 6 := by
+    HasOddnessLe G 6 := by
   let M : Finset E := colorEdges φ c₃ ∪ zeroEdges φ
   let D := edgeEndpoints G (zeroEdges φ)
   have hM : IsOneFactor G M := by
@@ -279,19 +280,41 @@ theorem oddness_le_six_of_threeMatching_avoiding_color
       exact card_incident_colorEdges_of_notMem_zero hcubic hφ hc₁ hwD
     exact not_odd_card_compOf_of_unit_submatching G F F₁
       (fun e _ => hcubic.1 e) hsub hdeg1 hodd
-  exact oddness_le_of_hasOddnessLe
-    ⟨F, hF, (oddComponentCount_le_card_of_hitting G F D hhit).trans hD_le6⟩
+  exact ⟨F, hF, (oddComponentCount_le_card_of_hitting G F D hhit).trans hD_le6⟩
 
-/-- **Universal `r_f(G) ≤ 3` Weak-Oddness / Oddness Dichotomy**:
+/-- **`ω(G) ≤ 6` for Any Color-Omitting `≤ 3`-Matching Circulation**:
+on any loopless cubic multigraph `G`, if a matching-zero Klein-four circulation `φ` has at most `6`
+zero-endpoints and omits one nonzero color `c₃ ≠ 0` on all zero-endpoints, then `oddness G ≤ 6`. -/
+theorem oddness_le_six_of_threeMatching_avoiding_color
+    {V E : Type} [Fintype V] [Fintype E] [DecidableEq V] [DecidableEq E]
+    {G : OrientedGraph V E} (hcubic : IsLooplessCubic G)
+    {φ : E → ZMod 2 × ZMod 2} (hφ : IsCirculation G φ)
+    (hmatch : ∀ v : V, (incidentEdges G v ∩ zeroEdges φ).card ≤ 1)
+    (hD_le6 : (edgeEndpoints G (zeroEdges φ)).card ≤ 6)
+    {c₃ : ZMod 2 × ZMod 2} (hc₃ : c₃ ≠ 0)
+    (havoid : ∀ v ∈ edgeEndpoints G (zeroEdges φ), (incidentEdges G v ∩ colorEdges φ c₃).card = 0) :
+    oddness G ≤ 6 :=
+  oddness_le_of_hasOddnessLe
+    (hasOddnessLe_six_of_threeMatching_avoiding_color hcubic hφ hmatch hD_le6 hc₃ havoid)
+
+/-- **Universal `r_f(G) ≤ 3` Factor-Existence Dichotomy (`HasWeakOddnessLe G 4 ∨ HasOddnessLe G 6`)**:
 every finite loopless cubic multigraph `G` with `flowResistance G ≤ 3` (without any connectivity or
-bridgelessness assumption) satisfies `weakOddness G ≤ 4 ∨ oddness G ≤ 6`. -/
-theorem flowResistance_le_three_weakOddness_le_four_or_oddness_le_six
+bridgelessness assumption) either admits an even factor with at most `4` odd components
+(`HasWeakOddnessLe G 4`) or admits an explicit `2`-factor with at most `6` odd components
+(`HasOddnessLe G 6`, independent of the `oddness G = 0` fallback). -/
+theorem flowResistance_le_three_hasWeakOddnessLe_four_or_hasOddnessLe_six
     {V E : Type} [Fintype V] [Fintype E] [DecidableEq V] [DecidableEq E]
     {G : OrientedGraph V E} (hcubic : IsLooplessCubic G)
     (hrf : flowResistance G ≤ 3) :
-    weakOddness G ≤ 4 ∨ oddness G ≤ 6 := by
+    HasWeakOddnessLe G 4 ∨ HasOddnessLe G 6 := by
+  have hwo_to_has : weakOddness G ≤ 4 → HasWeakOddnessLe G 4 := by
+    intro hle4
+    classical
+    rcases Nat.find_spec (exists_hasWeakOddnessLe G) with ⟨F, hEven, hcnt⟩
+    exact ⟨F, hEven, hcnt.trans hle4⟩
   by_cases hle2 : flowResistance G ≤ 2
-  · exact Or.inr ((oddness_le_four_of_flowResistance_le_two hcubic hle2).trans (by norm_num))
+  · rcases hasOddnessLe_four_of_flowResistance_le_two hcubic hle2 with ⟨F, hF, hle4⟩
+    exact Or.inr ⟨F, hF, hle4.trans (by norm_num)⟩
   · have hrf3 : flowResistance G = 3 := by omega
     have hhas3 : HasFlowResistanceLe G 3 := (flowResistance_le_iff G 3).mp (hrf3.le)
     rcases hhas3 with ⟨f, hf, hZ_le3⟩
@@ -304,7 +327,7 @@ theorem flowResistance_le_three_weakOddness_le_four_or_oddness_le_six
       omega
     rcases cubic_flowResistance_three_zeroEdges_dichotomy hcubic hrf3 hf hZ3 with
       ⟨_, _, _, _, hwo4⟩ | ⟨hmatch, hD6, _⟩
-    · exact Or.inl hwo4
+    · exact Or.inl (hwo_to_has hwo4)
     · rcases (exists_intFourFlow_zeroSubset_iff_kleinFour G (zeroEdges f)).mp
           ⟨f, hf, Finset.Subset.refl _⟩ with ⟨φ, hφ, hZφ_sub⟩
       have hZφ_eq : zeroEdges φ = zeroEdges f := by
@@ -331,8 +354,8 @@ theorem flowResistance_le_three_weakOddness_le_four_or_oddness_le_six
             ∃ v ∈ edgeEndpoints G (zeroEdges φ),
               u ≠ v ∧ v ∈ compOf G (kempeEdges φ a cStar) u
       · rcases hex_join with ⟨u, hu, v, hv, huv, hjoin⟩
-        exact Or.inl (weakOddness_le_four_of_threeMatching_kempeJoin
-          hcubic hφ hD6_φ.le ha hcs hacs hu hv huv hjoin)
+        exact Or.inl (hwo_to_has (weakOddness_le_four_of_threeMatching_kempeJoin
+          hcubic hφ hD6_φ.le ha hcs hacs hu hv huv hjoin))
       · have hno_join :
             ∀ u ∈ edgeEndpoints G (zeroEdges φ),
               ∀ v ∈ edgeEndpoints G (zeroEdges φ),
@@ -345,8 +368,19 @@ theorem flowResistance_le_three_weakOddness_le_four_or_oddness_le_six
           simpa [hZφ'_eq] using hmatch_φ
         have hD6' : (edgeEndpoints G (zeroEdges φ')).card ≤ 6 := by
           rw [hZφ'_eq, hD6_φ]
-        exact Or.inr (oddness_le_six_of_threeMatching_avoiding_color
+        exact Or.inr (hasOddnessLe_six_of_threeMatching_avoiding_color
           hcubic hφ' hmatch' hD6' ha havoid')
+
+/-- **Universal `r_f(G) ≤ 3` Weak-Oddness / Oddness Dichotomy**:
+every finite loopless cubic multigraph `G` with `flowResistance G ≤ 3` (without any connectivity or
+bridgelessness assumption) satisfies `weakOddness G ≤ 4 ∨ oddness G ≤ 6`. -/
+theorem flowResistance_le_three_weakOddness_le_four_or_oddness_le_six
+    {V E : Type} [Fintype V] [Fintype E] [DecidableEq V] [DecidableEq E]
+    {G : OrientedGraph V E} (hcubic : IsLooplessCubic G)
+    (hrf : flowResistance G ≤ 3) :
+    weakOddness G ≤ 4 ∨ oddness G ≤ 6 :=
+  (flowResistance_le_three_hasWeakOddnessLe_four_or_hasOddnessLe_six hcubic hrf).imp
+    weakOddness_le_of_hasWeakOddnessLe oddness_le_of_hasOddnessLe
 
 /-- **High-Oddness Weak-Oddness Collapse at `r_f(G) ≤ 3`**:
 every finite loopless cubic multigraph `G` with `flowResistance G ≤ 3` and `6 < oddness G`

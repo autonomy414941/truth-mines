@@ -384,13 +384,14 @@ lemma hasOddnessLe_card_endpoints_of_avoiding_color
 lemma exists_nonzero_ne_pair :
     ∀ a b : ZMod 2 × ZMod 2, ∃ c₃ : ZMod 2 × ZMod 2, c₃ ≠ 0 ∧ c₃ ≠ a ∧ c₃ ≠ b := by decide
 
-/-- **`r_f(G) ≤ 1 → ω(G) ≤ 2`**: every finite loopless cubic graph with flow resistance at most `1`
-has oddness at most `2`. -/
-theorem oddness_le_two_of_flowResistance_le_one
+/-- **`r_f(G) ≤ 1 → HasOddnessLe G 2`**: every finite loopless cubic multigraph with flow
+resistance at most `1` admits an explicit `2`-factor with at most `2` odd connected components
+(guaranteeing `2`-factor existence without assuming `IsBridgeless G`). -/
+theorem hasOddnessLe_two_of_flowResistance_le_one
     {V E : Type} [Fintype V] [Fintype E] [DecidableEq V] [DecidableEq E]
     {G : OrientedGraph V E} (hcubic : IsLooplessCubic G)
     (hrf : flowResistance G ≤ 1) :
-    oddness G ≤ 2 := by
+    HasOddnessLe G 2 := by
   have hle1 : HasFlowResistanceLe G 1 := (flowResistance_le_iff G 1).mp hrf
   rcases (hasFlowResistanceLe_iff_kleinFourZerosLe G 1).mp hle1 with ⟨φ, hφ, hcard⟩
   have hle2 : (zeroEdges φ).card ≤ 2 := hcard.trans (by norm_num)
@@ -399,7 +400,7 @@ theorem oddness_le_two_of_flowResistance_le_one
     have hc₃ : ((1, 0) : ZMod 2 × ZMod 2) ≠ 0 := by decide
     rcases hasOddnessLe_card_endpoints_of_avoiding_color hcubic hφ hle2 hc₃
       (fun v hv => by simp [hD0] at hv) with ⟨F, hF, hcnt⟩
-    exact oddness_le_of_hasOddnessLe ⟨F, hF, hcnt.trans (by simp [hD0])⟩
+    exact ⟨F, hF, hcnt.trans (by simp [hD0])⟩
   · have hcard1 : (zeroEdges φ).card = 1 := by
       have hpos : 0 < (zeroEdges φ).card :=
         Finset.card_pos.mpr (Finset.nonempty_iff_ne_empty.mpr hempty)
@@ -420,10 +421,19 @@ theorem oddness_le_two_of_flowResistance_le_one
       · exact hcs_zero c₃ hc₃ hne_s
       · exact hcd_zero c₃ hc₃ hne_d
     rcases hasOddnessLe_card_endpoints_of_avoiding_color hcubic hφ hle2 hc₃ havoid with ⟨F, hF, hcnt⟩
-    refine oddness_le_of_hasOddnessLe ⟨F, hF, hcnt.trans ?_⟩
+    refine ⟨F, hF, hcnt.trans ?_⟩
     calc
       (edgeEndpoints G (zeroEdges φ)).card ≤ 2 * (zeroEdges φ).card :=
         card_edgeEndpoints_le_two_mul G (zeroEdges φ)
       _ = 2 := by rw [hcard1]
+
+/-- **`r_f(G) ≤ 1 → ω(G) ≤ 2`**: every finite loopless cubic graph with flow resistance at most `1`
+has oddness at most `2`. -/
+theorem oddness_le_two_of_flowResistance_le_one
+    {V E : Type} [Fintype V] [Fintype E] [DecidableEq V] [DecidableEq E]
+    {G : OrientedGraph V E} (hcubic : IsLooplessCubic G)
+    (hrf : flowResistance G ≤ 1) :
+    oddness G ≤ 2 :=
+  oddness_le_of_hasOddnessLe (hasOddnessLe_two_of_flowResistance_le_one hcubic hrf)
 
 end TruthMines.TutteFiveFlowConjecture

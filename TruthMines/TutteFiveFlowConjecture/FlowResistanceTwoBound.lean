@@ -388,15 +388,18 @@ private lemma four_nonzero_classify :
               tauto
             exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr ⟨hsq, hrp, Ne.symm hrs, hsp⟩)))))
 
-/-- **Main Low-Flow-Resistance Theorem (`r_f(G) ≤ 2 → ω(G) ≤ 4`)**:
-every finite loopless cubic graph `G` with flow resistance `r_f(G) ≤ 2` has oddness `ω(G) ≤ 4`. -/
-theorem oddness_le_four_of_flowResistance_le_two
+/-- **Main Low-Flow-Resistance `2`-Factor Existence & Oddness Theorem (`r_f(G) ≤ 2 → HasOddnessLe G 4`)**:
+every finite loopless cubic multigraph `G` with flow resistance `r_f(G) ≤ 2` admits an explicit
+`2`-factor with at most `4` odd connected components (guaranteeing `2`-factor existence without
+assuming `IsBridgeless G` or relying on the `oddness G = 0` fallback). -/
+theorem hasOddnessLe_four_of_flowResistance_le_two
     {V E : Type} [Fintype V] [Fintype E] [DecidableEq V] [DecidableEq E]
     {G : OrientedGraph V E} (hcubic : IsLooplessCubic G)
     (hrf : flowResistance G ≤ 2) :
-    oddness G ≤ 4 := by
+    HasOddnessLe G 4 := by
   by_cases hle1 : flowResistance G ≤ 1
-  · exact (oddness_le_two_of_flowResistance_le_one hcubic hle1).trans (by norm_num)
+  · rcases hasOddnessLe_two_of_flowResistance_le_one hcubic hle1 with ⟨F, hF, hle2⟩
+    exact ⟨F, hF, hle2.trans (by norm_num)⟩
   · have hrf_le2 : HasFlowResistanceLe G 2 := (flowResistance_le_iff G 2).mp hrf
     rcases (hasFlowResistanceLe_iff_kleinFourZerosLe G 2).mp hrf_le2 with ⟨φ, hφ, hcard⟩
     have hcard2 : (zeroEdges φ).card = 2 := by
@@ -428,7 +431,6 @@ theorem oddness_le_four_of_flowResistance_le_two
     have hs : HasPartnerColor G φ s cs := ⟨hcs0, hcs2⟩
     have hp : HasPartnerColor G φ p cp := ⟨hcp0, hcp2⟩
     have hq : HasPartnerColor G φ q cq := ⟨hcq0, hcq2⟩
-    apply oddness_le_of_hasOddnessLe
     rcases four_nonzero_classify cr cs cp cq hcr0 hcs0 hcp0 hcq0 with
       ⟨c₃, hc₃, h1, h2, h3, h4⟩ |
       ⟨heq, hne, h1, h2⟩ | ⟨heq, hne, h1, h2⟩ |
@@ -463,5 +465,14 @@ theorem oddness_le_four_of_flowResistance_le_two
         rw [he₂_ep, Finset.pair_comm]
       exact hasOddnessLe_four_of_cross_edge_dup hcubic hφ he₁₂ hZ he₁_swap he₂_swap
         hs hr hq hp hne h1 h2
+
+/-- **Main Low-Flow-Resistance Theorem (`r_f(G) ≤ 2 → ω(G) ≤ 4`)**:
+every finite loopless cubic graph `G` with flow resistance `r_f(G) ≤ 2` has oddness `ω(G) ≤ 4`. -/
+theorem oddness_le_four_of_flowResistance_le_two
+    {V E : Type} [Fintype V] [Fintype E] [DecidableEq V] [DecidableEq E]
+    {G : OrientedGraph V E} (hcubic : IsLooplessCubic G)
+    (hrf : flowResistance G ≤ 2) :
+    oddness G ≤ 4 :=
+  oddness_le_of_hasOddnessLe (hasOddnessLe_four_of_flowResistance_le_two hcubic hrf)
 
 end TruthMines.TutteFiveFlowConjecture
