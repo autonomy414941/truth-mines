@@ -535,3 +535,28 @@ Dirichlet estimate `L(x, y) ≤ 1 / 2`.
   `3 r` single-orbit criterion and consecutive-power `±(2 + √3)^r, ±(2 + √3)^{r+1}` zero-run mutual
   exclusion on `(√2, √3)` (`pellUnitOrbit_ostrowski_digit_isomorphism`,
   `sqrt2_sqrt3_pell3_unit_orbit_subcubic_and_mutual_exclusion`).
+* `CoprimeCarryPhaseLockingAndMetallicCubicCeiling.lean` — Exact coprime carry phase-locking,
+  inverted-multiplier `1 / max(p₁, p₂)` hyperbolic collapse, `O(1)` critical-threshold coprime &
+  `(2 + √3)^r` Pell-unit criteria, self-digit zero-run forcing on `±β`, and uniform metallic /
+  `√(a² + 1)` cubic zero-run ceilings: proves that across any window `A ≤ j ≤ B` where coprime
+  multipliers `±p₁ β` and `±p₂ β` (`Nat.Coprime p₁ p₂`) both vanish at the `η₀`-independent
+  threshold `(p₁ + p₂) (Q_A / Q_{j+1} + Q_j / Q_{B+1}) ≤ 1`, the active carry streams phase-lock to
+  a common integer `e_j ∈ {-1, 0, 1}` (`γ^{(1)}_j = p₁ e_j`, `γ^{(2)}_j = p₂ e_j`) and flip
+  `max(p₁, p₂)` into the denominator (`Q_j ‖Q_j α‖ ‖Q_j β‖ < T / max(p₁, p₂) ≤ 1 / (max(p₁, p₂)(p₁ + p₂))`)
+  (`coprime_zero_run_carry_phase_locking_and_hyperbolic_collapse`); eliminates the `o(2^{L/2})`
+  requirement of Phase 24 so a fixed `O(1)` threshold `2 (p₁ + p₂) ≤ 2^{⌊L/2⌋}` as `L → ∞` forces
+  `GaussWindowOriginCluster α β ∧ LittlewoodPair α β` across all `(α, β) ∈ (ℝ \ ℚ) × ℝ`, yields
+  `η₀`-free range mutual exclusion, and gives the `O(1)` consecutive Pell-unit threshold
+  `8 (2 + √3)^{r+1} ≤ (1 + √2)^L` on `(√2, √3)`
+  (`littlewoodPair_of_critical_O1_coprime_zero_run_coincidences`,
+  `eta_free_coprime_zero_run_mutual_exclusion`,
+  `sqrt2_sqrt3_critical_O1_pell3_consecutive_zero_run_criterion`); proves that on `α ∈ Bad(ℝ)`
+  coprime phase-locking forces consecutive zero digits in **either `+β` or `-β` itself**
+  (`coprime_phase_locking_forces_self_ostrowski_zero_run`); and proves the universal metallic
+  continuant sandwich `λ_c^m / 2 ≤ Q_m(c) ≤ λ_c^m` (`c ≥ 1`, `λ_c = (c + √(c² + 4)) / 2`), lifting
+  the subquadratic `p √p` bound, cubic `η₀² λ_c^L < 147456 (c + 1)⁴ p³` ceiling, and subcubic
+  Littlewood criterion to all metallic irrationals (including `φ = (1 + √5)/2`) and the entire
+  `√(a² + 1)` quadratic family (`cfDen_const_metallic_geometric_sandwich`,
+  `metallic_subquadratic_p_three_halves_zero_run_bound`,
+  `metallic_cubic_ostrowski_zero_run_ceiling_of_lower_bound`,
+  `littlewoodPair_sqrt_sq_add_one_of_subcubic_ostrowski_zero_runs`).
