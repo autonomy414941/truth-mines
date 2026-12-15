@@ -23,8 +23,9 @@ Combining this balanced zero-subgraph orientation with `exists_doubleAugmentatio
    `hasNowhereZeroIntFlow_five_of_intFourFlow_unit_dominance` on loopless multigraphs).
 3. `hasNowhereZeroIntFlow_five_of_intFourFlow_eulerianZero`: every integer `4`-flow `f` on a
    loopless multigraph `G` whose zero subgraph `zeroEdges f` is Eulerian (`oddZeroVerts G f = ∅`,
-   allowing arbitrarily large cyclic/parallel zero sets `r_f(G) → ∞`) extends unconditionally to a
-   nowhere-zero integer `5`-flow `F = f + 2 * h`.
+   regardless of the cardinality `(zeroEdges f).card`; note that `MinimalZeroForest.lean` shows
+   such a graph in fact already admits a nowhere-zero `4`-flow `f + ψ` and hence `r_f(G) = 0`)
+   extends directly via `F = f + 2 * h` to a nowhere-zero integer `5`-flow.
 -/
 
 set_option autoImplicit false
@@ -501,11 +502,11 @@ theorem hasNowhereZeroIntFlow_five_of_intFourFlow_oddZero_dominance
     omega
   omega
 
-/-- **Unconditional Eulerian-Zero-Subgraph `5`-Flow Theorem (`hasNowhereZeroIntFlow_five_of_intFourFlow_eulerianZero`)**:
+/-- **Eulerian-Zero-Subgraph `5`-Flow Corollary (`hasNowhereZeroIntFlow_five_of_intFourFlow_eulerianZero`)**:
 every integer `4`-flow `f` on a finite loopless oriented multigraph `G` whose zero subgraph
-`zeroEdges f` has even degree at every vertex (`oddZeroVerts G f = ∅`, allowing arbitrarily large
-cyclic or parallel zero sets `r_f(G) → ∞`) extends unconditionally to a nowhere-zero integer
-`5`-flow `F = f + 2 * h`. -/
+`zeroEdges f` has even degree at every vertex (`oddZeroVerts G f = ∅`, regardless of
+`(zeroEdges f).card`; see `MinimalZeroForest.lean` for the sharper `4`-flow collapse `r_f(G) = 0`)
+extends directly via `F = f + 2 * h` to a nowhere-zero integer `5`-flow. -/
 theorem hasNowhereZeroIntFlow_five_of_intFourFlow_eulerianZero
     {V E : Type} [Fintype V] [Fintype E] [DecidableEq V] [DecidableEq E]
     {G : OrientedGraph V E} (hloop : ∀ e : E, G.src e ≠ G.dst e)
