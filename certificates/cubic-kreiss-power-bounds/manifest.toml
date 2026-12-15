@@ -1,0 +1,85 @@
+schema_version = 1
+family = "cubic-kreiss-power-bounds"
+description = "Outward 128-bit integer interval verification of CubicCompactClusterBound (HasPolyDivContourBound k (6749/1000) across all k >= 3 on Box 4A and Box 4B) closing the sharp 3D arbitrary-norm and Euclidean Kreiss matrix theorem C(3) = C_2(3) = 27/4."
+
+[[claims]]
+id = "cubic-kreiss-cluster-controls-and-critical-regimes"
+summary = "Independent Python contour-quadrature and tampered-stream controls plus outward interval certification of Box 4A (k = 3..32 and k >= 1536) and the critical triple-coalescence Box 4B shard [0, 0.5]^3 at k = 3, 4, 7, 50 and k >= 8001 against 6749/1000 < 27/4."
+tier = "standard"
+lean_reduction = [
+  "TruthMines.CubicKreissPowerBounds.CubicBounds",
+  "TruthMines.CubicKreissPowerBounds.Main",
+]
+
+[[claims.inputs]]
+path = "verify.cpp"
+sha256 = "d88c73ba510589215261540b3cc58d348b63844a466bbfbde3bf62bce229fbb5"
+
+[[claims.inputs]]
+path = "controls.py"
+sha256 = "696eb0cee2047e75f17e48f463f3eaf2e8c115fec10bee7babba1f1e509aa9b2"
+
+[[claims.build]]
+name = "compile-verify"
+argv = ["g++", "-O3", "-std=c++20", "-pthread", "{family_dir}/verify.cpp", "-o", "{build_dir}/verify"]
+timeout_seconds = 90
+
+[[claims.checks]]
+name = "independent-contour-and-stream-controls"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/controls.py", "{build_dir}/verify"]
+timeout_seconds = 120
+expect_stdout_contains = ["cubic-kreiss contour and tampered-stream controls passed"]
+
+[[claims.checks]]
+name = "certify-critical-regimes-6749"
+kind = "positive"
+argv = ["{build_dir}/verify", "--certify-critical-controls", "6749", "1000"]
+timeout_seconds = 300
+expect_stdout_contains = ["PASS critical-controls target=6749/1000"]
+
+[[claims.checks]]
+name = "reject-overclaimed-bound-6000"
+kind = "negative"
+argv = ["{build_dir}/verify", "--certify-critical-controls", "6000", "1000"]
+timeout_seconds = 120
+expect_exit = 1
+expect_stdout_contains = ["FAIL critical-controls target=6000/1000"]
+
+[[claims]]
+id = "cubic-kreiss-compact-cluster-bound-all-k-ge-3"
+summary = "Exhaustive 8-thread outward 128-bit integer interval certification of CubicCompactClusterBound <= 6749/1000 across all finite powers k = 3..1535 and covering Hermite-Genocchi 1/k-slices [1536, 2400], [2401, 4000], [4001, 8000], [8001, infty)."
+tier = "heavy"
+lean_reduction = [
+  "TruthMines.CubicKreissPowerBounds.CubicBounds",
+  "TruthMines.CubicKreissPowerBounds.CubicMasterReduction",
+  "TruthMines.CubicKreissPowerBounds.Main",
+]
+
+[[claims.inputs]]
+path = "verify.cpp"
+sha256 = "d88c73ba510589215261540b3cc58d348b63844a466bbfbde3bf62bce229fbb5"
+
+[[claims.inputs]]
+path = "controls.py"
+sha256 = "696eb0cee2047e75f17e48f463f3eaf2e8c115fec10bee7babba1f1e509aa9b2"
+
+[[claims.build]]
+name = "compile-verify"
+argv = ["g++", "-O3", "-std=c++20", "-pthread", "{family_dir}/verify.cpp", "-o", "{build_dir}/verify"]
+timeout_seconds = 90
+
+[[claims.checks]]
+name = "certify-all-k-ge-3-6749"
+kind = "positive"
+argv = ["{build_dir}/verify", "--certify-all", "6749", "1000"]
+timeout_seconds = 86400
+expect_stdout_contains = ["PASS certify-all target=6749/1000"]
+
+[[claims.checks]]
+name = "reject-all-k-ge-3-6000"
+kind = "negative"
+argv = ["{build_dir}/verify", "--certify-all", "6000", "1000"]
+timeout_seconds = 600
+expect_exit = 1
+expect_stdout_contains = ["FAIL certify-all target=6000/1000"]
