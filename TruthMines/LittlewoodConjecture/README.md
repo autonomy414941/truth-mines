@@ -487,3 +487,23 @@ Dirichlet estimate `L(x, y) ≤ 1 / 2`.
   distinct primes up to `(η₀ / 4) 2^{⌊L/2⌋}` (`universal_gcd_zero_run_coincidence_bound`,
   `littlewoodPair_of_exponential_coprime_zero_run_coincidences`,
   `coprime_zero_run_mutual_exclusion_of_lower_bound`).
+* `GaussOstrowskiRenormalizationAndTailCoalescence.lean` — Gauss-shift multiplicative cocycle,
+  exact even-step inhomogeneous Ostrowski digit renormalization, homoclinic `ℤα + ℤ`-coset tail
+  coalescence, `(3 + 2√2)^s` Pell-unit digit-shift conjugacy for `√2`, and the 4-state binary
+  addition carry automaton: proves the `Bad(ℝ)`-free multiplicative cocycle
+  `cfAbsErr b (r + m) = cfAbsErr b (r - 1) * cfAbsErr (cfShift b r) m` (`cfAbsErr_gauss_shift_cocycle`)
+  and exact even-step digit shift `d_m^{(T^{2s} b)}(z_{2s}(β)/D_{2s-1}) = d_{2s + m}^{(b)}(β)`
+  whenever `d_{2s - 1}(β) ≠ 0` (`inhomOstrowski_even_shift_renormalization`); proves exact
+  `ℤ`-shift digit invariance (`inhomOstrowskiDigit_add_int`), `ℤα + ℤ`-coset invariance of
+  `GaussWindowOriginCluster α β` (`gaussWindowOriginCluster_add_int_linear_iff`), and the homoclinic
+  tail-coalescence theorem showing that for **every** `β' = β + M · cfReal b + K` in the `ℤ · cfReal b + ℤ`
+  coset of `β`, any 3-zero barrier `d_N(β) = d_{N+1}(β) = d_{N+2}(β) = 0` with `0 ≤ q_N(β) + M < Q_N`
+  forces **literal equality of all future remainders and digits** `z_m(β') = z_m(β)` and
+  `d_m(β') = d_m(β)` for every `m ≥ N` (`inhomOstrowski_homoclinic_tail_coalescence`); specializes
+  to `α = √2` (`T^{2s} b₂ = b₂`, `D_{2s - 1}^{-1} = (3 + 2√2)^s ∈ ℤ[√2]×`) to establish exact
+  Pell-unit digit-shift renormalization `d_m((3 + 2√2)^s β) = d_{2s + m}(β)` across every post-barrier
+  tail (`sqrt2_pell_unit_exact_digit_shift_renormalization`); and constructs the 4-state integer
+  binary addition carry automaton `κ_N(β₁, β₂) = E_N(β₁) + E_N(β₂) - E_N(β₁ + β₂) ∈ {-1, 0, 1, 2}`
+  (when `∀ n, 2 ≤ b n`, and `|κ_N| ≤ 2` universally) satisfying
+  `d_N(β₁) + d_N(β₂) - d_N(β₁ + β₂) = κ_{N+1} + b_N κ_N - κ_{N-1}`
+  (`ostrowskiAddCarry_exact_automaton`).
