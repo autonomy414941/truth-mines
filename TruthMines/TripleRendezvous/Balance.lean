@@ -18,7 +18,7 @@ namespace TruthMines.TripleRendezvous
 variable {Q α : Type*} [Fintype Q] [DecidableEq Q] [Nonempty Q] {A : Automaton Q α}
 
 /-- A time scale with little room to lower the rank by composing short words. -/
-private lemma slow_growth (A : Automaton Q α) (P : ℕ) {M : ℕ} (hM : 0 < M) :
+lemma slow_growth (A : Automaton Q α) (P : ℕ) {M : ℕ} (hM : 0 < M) :
     ∃ L, 2*P + Fintype.card Q ≤ L ∧ L ≤ 3^M * (2*P + Fintype.card Q) ∧
       A.maxCorankAtLength (2*L + Fintype.card Q + 2*P) ≤
         A.maxCorankAtLength L + Fintype.card Q / M := by
@@ -59,7 +59,7 @@ private lemma balance (hsync : A.IsSynchronizing) (hsc : A.IsStronglyConnected)
 
 /-- Choose the degree threshold first, then the packing bound, then the precision
 of the rank estimate. All constants are uniform in the automaton and in `n`. -/
-private lemma parameters (k : ℕ) (hk : 0 < k) :
+lemma parameters (k : ℕ) (hk : 0 < k) :
     ∃ D : ℕ, ∀ n : ℕ, 0 < n → ∃ b h M P : ℕ,
       0 < M ∧ 0 < b ∧ 4*b^2*(n/M) ≤ n ∧ 10*(n/M) < h ∧ 4*n^2 ≤ b*h^2 ∧
       b^b * n < P ∧ 3^M * (2*P + n) ≤ D*n ∧
