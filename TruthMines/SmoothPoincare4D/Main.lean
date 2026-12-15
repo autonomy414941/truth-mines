@@ -40,12 +40,17 @@ import TruthMines.SmoothPoincare4D.BeltDiskQuotientAndKirbySlideInvariance
 import TruthMines.SmoothPoincare4D.GeometricStrandOrientationAndLinking
 import TruthMines.SmoothPoincare4D.WhiteheadLinkZeroLinkingSharpness
 import TruthMines.SmoothPoincare4D.InfiniteLasagnaSubfunctorAndKirbyRealization
+import TruthMines.SmoothPoincare4D.ZGradedDisjointUnionKunneth
+import TruthMines.SmoothPoincare4D.GeometricStrandReidemeisterLift
+import TruthMines.SmoothPoincare4D.GeometricStrandReidemeister3Lift
+import TruthMines.SmoothPoincare4D.ConcreteCoupledKirbySmoothModel
+import TruthMines.SmoothPoincare4D.HopfDegreeTwoAndContractibleKirbyBridge
 
 /-!
 # Top-Level Synthesis and Open Target Specification for the 4D Smooth Poincaré Conjecture Campaign
 
 Records the machine-checked algebraic, combinatorial, and conditional-invariant theorems of
-`TruthMines.SmoothPoincare4D` (Pillars I–XXII) together with the flagship open target specification
+`TruthMines.SmoothPoincare4D` (Pillars I–XXIII) together with the flagship open target specification
 (`SmoothPoincareConjecture4DQuestion`) bound directly to Mathlib's
 `ContinuousMap.HomotopyEquiv.NonemptyDiffeomorphSphere M 4`.
 
@@ -261,6 +266,20 @@ Scope separation between Lean-verified statements and remaining geometric bridge
   lasagna functors (`UnboundedSmoothLasagnaFunctorPackage`, `FiniteHorizontalSubfunctor`) coupled to
   `Kirby4DHandlebodyDiagram` via `CoupledKirbySmoothRealizationBridge`
   (`InfiniteLasagnaSubfunctorAndKirbyRealization.lean`).
+* `GeometricReidemeisterAndContractibleKirbyAudit` (settled, Pillar XXIII): writhe-normalized
+  `ℤ`-graded all-degree disjoint-union Künneth product, bottom-degree field injectivity, and
+  `finrank` supermultiplicativity (`ZGradedDisjointUnionKunneth.lean`); purely geometric
+  `StrandOrientation` bijections and `0`-shift `ℤ`-graded Reidemeister I±, II, III equivalences
+  including mixed-orientation R3 crossing-sign permutations with zero manual `Bool` vectors
+  (`GeometricStrandReidemeisterLift.lean`, `GeometricStrandReidemeister3Lift.lean`); concrete `C^∞`
+  monoidal handlebody realization (`monoidalMultiComponentSmooth4Family`, resolving `emptyKirbyB4`
+  idempotency vs. `multiComponentSmooth4Family`) paired with `multiBallManifold4D` non-homotopy-sphere
+  sharpness (`ConcreteCoupledKirbySmoothModel.lean`); and universal `H²(hopfLinkDiagram) ≃ₗ[R] R²`
+  (`finrank_k = 2`), `r = 1` belt-cone `H²` sharpness (`0 ≠ R²`), `ℂℙ²` pure-`2`-handlebody
+  obstruction (`χ = 3 ≠ 2`), diagram-linking consistency (`IsDiagramLinkingConsistent`), and
+  seed-scoped balanced `(1, 2)`-handlebody bridge `SeedScopedContractibleKirbyBridge` with two
+  linearly independent surviving classes and zero `NonSpherePolyTower`
+  (`HopfDegreeTwoAndContractibleKirbyBridge.lean`).
 * `SmoothPoincareConjecture4DQuestion` (open): the 4-dimensional smooth Poincaré conjecture
   `∀ (M : Type) [TopologicalSpace M] [T2Space M], NonemptyDiffeomorphSphere M 4`.
 -/
@@ -2077,6 +2096,114 @@ theorem beltDiskKunnethAndUnboundedKirbyAudit_proved :
     exact ⟨huni, hpow, hex⟩
 
 end PillarXXII
+
+section PillarXXIII
+
+open scoped TensorProduct Manifold ContDiff
+
+/-- **Pillar XXIII & Early Draft Feedback #15 Synthesis — Writhe-Normalized `ℤ`-Graded Künneth,
+Purely Geometric `StrandOrientation` Reidemeister I–III Invariance, Monoidal `C^∞` Handlebody
+Realization vs. Disconnected Non-Homotopy-Sphere Sharpness, Exact `H²(hopfLinkDiagram) ≃ R²`, and
+Seed-Scoped Contractible `(1, 2)`-Handlebody Bridge (Zero `NonSpherePolyTower`)**:
+1. Writhe-normalized `ℤ`-graded all-degree disjoint-union Künneth map `zGradedDisjointUnionKunneth`,
+   bottom-degree (`-n₋`) field injectivity, and `finrank` supermultiplicativity.
+2. Purely geometric `StrandOrientation` bijections across R1+, R1-, R2, and R3 (including
+   mixed-orientation R3 crossing-sign permutation) inducing `0`-shift `ℤ`-graded equivalences
+   `H^i_ℤ ≃ₗ[R] H^i_ℤ` (`∀ i ∈ ℤ`) with zero manually supplied `Bool` sign vectors.
+3. Resolution of `emptyKirbyB4.bdySum emptyKirbyB4 = emptyKirbyB4` vs.
+   `multiComponentSmooth4Family` non-idempotency via `monoidalMultiComponentSmooth4Family`,
+   unconditional infinite-dimensional `C^∞` handlebody realization on `hopfPlumbingKirbyDiagram`
+   and `markedExteriorGramKirbyDiagram`, and `multiBallManifold4D` non-homotopy-sphere sharpness.
+4. Universal `H²(hopfLinkDiagram; R, h, t) ≃ₗ[R] R²` (`finrank_k = 2`), `r = 1` belt-cone `H²`
+   sharpness (`0 ≠ R²`), linear independence of surviving belt-disk cocycles `beltSurvivingClass0`
+   and `beltSurvivingClass1`, `ℂℙ²` pure-`2`-handlebody obstruction (`χ = 3 ≠ 2`),
+   `IsDiagramLinkingConsistent`, and `SeedScopedContractibleKirbyBridge` (`ExoticFourSphere ∧
+   ¬ SmoothPoincareConjecture4D` with zero `Module.Finite` and zero `NonSpherePolyTower`). -/
+def GeometricReidemeisterAndContractibleKirbyAudit : Prop :=
+  -- 1. Writhe-normalized ℤ-graded bottom-degree Künneth injectivity & finrank product bound
+  (∀ (k : Type) [Field k] (h t : k) {n₁ m₁ n₂ m₂ : ℕ}
+      (D₁ : OrientedCheckerboardLinkDiagram n₁ m₁) (D₂ : OrientedCheckerboardLinkDiagram n₂ m₂),
+    Function.Injective
+      (zGradedDisjointUnionKunneth k h t D₁ D₂ (-(D₁.negCount : ℤ)) (-(D₂.negCount : ℤ))) ∧
+    Module.finrank k ((D₁.toZKhovanovComplex k h t).ZH (-(D₁.negCount : ℤ))) *
+      Module.finrank k ((D₂.toZKhovanovComplex k h t).ZH (-(D₂.negCount : ℤ))) ≤
+      Module.finrank k
+        (((D₁.disjointUnion D₂).toZKhovanovComplex k h t).ZH
+          (-((D₁.disjointUnion D₂).negCount : ℤ)))) ∧
+  -- 2. Purely geometric StrandOrientation 0-shift ℤ-graded Reidemeister I±, II, III invariance
+  (∀ (R : Type) [CommRing R] (h t : R),
+    (∀ {n m : ℕ} {D : CheckerboardLinkDiagram n m} (O : StrandOrientation D)
+        (d₀ : Fin m) (hd₀ : IsCrossingFreeDart D d₀) (i : ℤ),
+      Nonempty ((((O.liftR1RightCurl d₀ hd₀).toOrientedDiagram).toZKhovanovComplex R h t).ZH i ≃ₗ[R]
+        ((O.toOrientedDiagram).toZKhovanovComplex R h t).ZH i) ∧
+      Nonempty ((((O.liftR1LeftCurl d₀ hd₀).toOrientedDiagram).toZKhovanovComplex R h t).ZH i ≃ₗ[R]
+        ((O.toOrientedDiagram).toZKhovanovComplex R h t).ZH i)) ∧
+    (∀ {n m : ℕ} {D : CheckerboardLinkDiagram n m} (O : StrandOrientation D)
+        (a b : Fin m) (hab : a ≠ b)
+        (ha : IsCrossingFreeDart D a) (hb : IsCrossingFreeDart D b) (i : ℤ),
+      Nonempty
+        ((((O.liftR2BigonPoke a b hab ha hb).toOrientedDiagram).toZKhovanovComplex R h t).ZH i ≃ₗ[R]
+         ((O.toOrientedDiagram).toZKhovanovComplex R h t).ZH i)) ∧
+    (∀ {n m : ℕ} {D : CheckerboardLinkDiagram n m}
+        {a b c : Fin m} {hab : a ≠ b} {hac : a ≠ c} {hbc : b ≠ c}
+        {ha : IsCrossingFreeDart D a} {hb : IsCrossingFreeDart D b} {hc : IsCrossingFreeDart D c}
+        (O : StrandOrientation (D.r3BraidLeft a b c hab hac hbc ha hb hc)) (i : ℤ),
+      Nonempty
+        (((O.toOrientedDiagram).toZKhovanovComplex R h t).ZH i ≃ₗ[R]
+         (((O.transferR3Braid).toOrientedDiagram).toZKhovanovComplex R h t).ZH i))) ∧
+  -- 3. Monoidal C^∞ handlebody realization & disconnected non-homotopy-sphere sharpness
+  (emptyKirbyB4.bdySum emptyKirbyB4 = emptyKirbyB4 ∧
+    multiComponentSmooth4Family.bdySum multiComponentSmooth4Family.B4
+      multiComponentSmooth4Family.B4 ≠ multiComponentSmooth4Family.B4 ∧
+    (∀ (k : Type) [Field k],
+      ¬ Module.Finite k
+        ((polynomialTowerUnboundedPackage (monoidalLocConstSmoothLasagnaPackage k)).H
+          (monoidalRealizeHandlebody hopfPlumbingKirbyDiagram))) ∧
+    IsEmpty (ContinuousMap.HomotopyEquiv
+      (monoidalMultiComponentSmooth4Family.close4
+        (monoidalRealizeHandlebody hopfPlumbingKirbyDiagram))
+      (StandardSphere 4))) ∧
+  -- 4. Exact H²(hopfLinkDiagram) ≃ R², r = 1 belt-cone sharpness, ℂℙ² & SeedScopedContractibleKirbyBridge
+  ((∀ (R : Type) [CommRing R] [Nontrivial R] (h t : R),
+      Nonempty ((hopfLinkDiagram.toNatCochainComplex R h t).HSucc 1 ≃ₗ[R] (Fin 2 → R)) ∧
+      Subsingleton ((twoStateOuterCone (twoUnlinkBeltSaddleDiagram.lastCrossingChainMap R h t)).HSucc 1) ∧
+      ¬ Subsingleton ((hopfLinkDiagram.toNatCochainComplex R h t).HSucc 1)) ∧
+    (∀ (k : Type) [Field k] (h t : k),
+      Module.finrank k ((hopfLinkDiagram.toNatCochainComplex k h t).HSucc 1) = 2 ∧
+      LinearIndependent k ![beltSurvivingClass0 k h t, beltSurvivingClass1 k h t]) ∧
+    (cp2PosUnknotPresentation.linking.det = 1 ∧
+      handlebodyCap4EulerChar 0 1 = 3 ∧
+      IsDiagramLinkingConsistent hopfPlumbingKirbyDiagram) ∧
+    (∀ (k : Type) [Field k] {Ball4 : Type} {fam : SmoothClosed4ManifoldFamily Ball4}
+        {pkg : UnboundedSmoothLasagnaFunctorPackage.{0, 0} k fam}
+        (B : SeedScopedContractibleKirbyBridge k fam pkg),
+      handlebodyCap4EulerChar B.candidate.numOneHandles B.candidate.kirby.components = 2 ∧
+      Function.Bijective B.candidate.incidence12.mulVecLin ∧
+      (∀ m : ℕ, IsUnit (iterKirbyBdySum m B.candidate.kirby).presentation.linking.det) ∧
+      (∀ {m : ℕ}, 1 ≤ m →
+        ExoticFourSphere (fam.close4 (B.realizeHandlebody (iterKirbyBdySum m B.candidate.kirby))) ∧
+          ¬ SmoothPoincareConjecture4D)))
+
+theorem geometricReidemeisterAndContractibleKirbyAudit_proved :
+    GeometricReidemeisterAndContractibleKirbyAudit := by
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · intro k _ h t n₁ m₁ n₂ m₂ D₁ D₂
+    exact ⟨zGradedDisjointUnionKunneth_bottom_injective k h t D₁ D₂,
+           zGradedDisjointUnion_bottom_finrank_mul_le k h t D₁ D₂⟩
+  · intro R _ h t
+    obtain ⟨hr1p, hr1n, hr2, hr3⟩ := geometricStrandOrientation_reidemeister123_zGraded_invariance R h t
+    exact ⟨fun O d₀ hd₀ i => ⟨hr1p O d₀ hd₀ i, hr1n O d₀ hd₀ i⟩, hr2, hr3⟩
+  · refine ⟨emptyKirbyB4_bdySum_self, multiComponentSmooth4Family_not_bdySum_B4_idempotent,
+      fun k _ => concreteMonoidalAmbient_infinite_dimensional k hopfPlumbingKirbyDiagram (by decide),
+      concreteMonoidalRealization_cannot_close_to_homotopySphere hopfPlumbingKirbyDiagram (by decide)⟩
+  · refine ⟨fun R _ _ h t => ⟨⟨hopfHTwoEquiv R h t⟩, singleBeltCone_HTwo_zero_vs_hopfHTwo R h t⟩,
+      fun k _ h t => ⟨hopfLinkDiagram_finrank_HTwo k h t, beltSurvivingPair_linearIndependent k h t⟩,
+      ⟨(pureTwoHandlebody_cap4_eulerChar_ne_sphere4 (Nat.le_refl 1)).1,
+       (pureTwoHandlebody_cap4_eulerChar_ne_sphere4 (Nat.le_refl 1)).2.1,
+       hopfPlumbingKirbyDiagram_linkingConsistent⟩,
+      fun k _ _ _ _ B => seedScopedContractibleKirbyBridge_exotic_family B⟩
+
+end PillarXXIII
 
 /-- **The 4-Dimensional Smooth Poincaré Conjecture (SPC4)**:
 every Hausdorff topological 4-manifold `M` equipped with a `C^∞` smooth structure that is homotopy

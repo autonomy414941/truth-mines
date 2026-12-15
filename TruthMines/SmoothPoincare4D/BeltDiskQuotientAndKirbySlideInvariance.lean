@@ -185,7 +185,8 @@ theorem beltDiskCone_resolves_hopf_vs_twoUnlink_finrank (k : Type u) [Field k] (
   have heq := (hopfToSlidUnlinkBeltConeHZeroEquiv k h t).symm.finrank_eq
   exact ⟨heq.trans hhopf, heq, twoUnlinkDiagram_finrank_HZero k h t⟩
 
-/-- Higher-degree cohomology `H^{k+1}(oneUnknotDiagram) = 0` for all `k : ℕ`, matching `H^{k+1}(hopfLinkDiagram) = 0`. -/
+/-- Higher-degree cohomology `H^{k+1}(oneUnknotDiagram) = 0` for all `k : ℕ`
+(matching `H¹(hopfLinkDiagram) = 0` and `H^{m+3}(hopfLinkDiagram) = 0`, whereas `H²(hopfLinkDiagram) ≃ₗ[R] (Fin 2 → R)`; see `HopfDegreeTwoAndContractibleKirbyBridge.lean`). -/
 theorem oneUnknotHSucc_subsingleton (R : Type u) [CommRing R] (h t : R) (k : ℕ) :
     Subsingleton ((oneUnknotDiagram.toNatCochainComplex R h t).HSucc k) := by
   refine ⟨fun q₁ q₂ => ?_⟩

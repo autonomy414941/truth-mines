@@ -192,17 +192,17 @@ def ZChainHomotopyEquiv.ZHLinearEquiv {R : Type u} [CommRing R]
           abel
         _ = E.g i (E.f i z.1) - z.1 := by rw [hgf])
 
-private def castComplexObj {R : Type u} [CommRing R] (C : NatCochainComplex R)
+def castComplexObj {R : Type u} [CommRing R] (C : NatCochainComplex R)
     {a b : ℕ} (h : a = b) : C.obj a ≃ₗ[R] C.obj b :=
   h ▸ LinearEquiv.refl R (C.obj a)
 
 @[simp]
-private theorem castComplexObj_rfl {R : Type u} [CommRing R] (C : NatCochainComplex R)
+theorem castComplexObj_rfl {R : Type u} [CommRing R] (C : NatCochainComplex R)
     (a : ℕ) (z : C.obj a) :
     castComplexObj C rfl z = z := rfl
 
 @[simp]
-private theorem castComplexObj_trans {R : Type u} [CommRing R] (C : NatCochainComplex R)
+theorem castComplexObj_trans {R : Type u} [CommRing R] (C : NatCochainComplex R)
     {a b c : ℕ} (h1 : a = b) (h2 : b = c) (z : C.obj a) :
     castComplexObj C h2 (castComplexObj C h1 z) = castComplexObj C (h1.trans h2) z := by
   subst h1; subst h2; rfl
@@ -212,7 +212,7 @@ abbrev ShiftZObj {R : Type u} [CommRing R] (C : NatCochainComplex R) (nNeg : ℕ
     Type u :=
   PLift (0 ≤ i + (nNeg : ℤ)) → C.obj (i + (nNeg : ℤ)).toNat
 
-private def shiftZDiff {R : Type u} [CommRing R] (C : NatCochainComplex R) (nNeg : ℕ)
+def shiftZDiff {R : Type u} [CommRing R] (C : NatCochainComplex R) (nNeg : ℕ)
     (i j : ℤ) : ShiftZObj C nNeg i →ₗ[R] ShiftZObj C nNeg j where
   toFun x _ :=
     if h : 0 ≤ i + (nNeg : ℤ) ∧ j = i + 1 then
@@ -225,7 +225,7 @@ private def shiftZDiff {R : Type u} [CommRing R] (C : NatCochainComplex R) (nNeg
     funext q; dsimp; split_ifs with h <;> simp
 
 @[simp]
-private theorem shiftZDiff_apply {R : Type u} [CommRing R] (C : NatCochainComplex R) (nNeg : ℕ)
+theorem shiftZDiff_apply {R : Type u} [CommRing R] (C : NatCochainComplex R) (nNeg : ℕ)
     (i j : ℤ) (x : ShiftZObj C nNeg i) (q : PLift (0 ≤ j + (nNeg : ℤ))) :
     shiftZDiff C nNeg i j x q =
       if h : 0 ≤ i + (nNeg : ℤ) ∧ j = i + 1 then
