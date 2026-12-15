@@ -28,6 +28,12 @@ In `TriangularPrismExtremizer.lean` (`prism3GapRatio_le_balanced`, `prism3GapRat
 $$\mathrm{prism3GapRatio}(L_0, L_1, L_2) \le \mathrm{prism3GapRatio}\!\left(\left\lfloor \frac{N - 3}{3} \right\rfloor, \left\lfloor \frac{N - 2}{3} \right\rfloor, \left\lfloor \frac{N - 1}{3} \right\rfloor\right) < \frac{4}{3},$$
 with equality **if and only if** $[L_0, L_1, L_2]$ is a permutation of $\big[\lfloor (N - 3)/3 \rfloor, \lfloor (N - 2)/3 \rfloor, \lfloor (N - 1)/3 \rfloor\big]$.
 
+### 3. Uniform `9`-Eulerian `4/3`-Domination for Third-Integral Subtour-LP Solutions up to `n + 7` Edges
+
+Fischetti (*A proof of uniform 9-Eulerian 4/3-domination for third-integral ($\le n+6$) and compact 3-Eulerian certification for half-integral ($\le n+10$) TSP solutions*, `10.5281/zenodo.24960562`, Dec 2026, Section 6 Conjecture 8(ii)) proved uniform `9`-Eulerian `4/3`-domination for third-integral points $x \in P_{\mathrm{SEP}}^n \cap \{0, \frac{1}{3}, \frac{2}{3}, 1\}^E$ up to $|\mathrm{supp}(x)| \le n + 6$ (`508` cores) and posed excess $k \ge 7$ as an open conjecture. We resolve $k = 7$ (`|\mathrm{supp}(x)| \le n + 7` for all $n \ge 3$):
+- **Lean 4 Structural & Metric Reduction (`ClosedWalkShortcutting.lean`, `ThirdIntegralCoreReduction.lean`)**: proves metric closed-walk shortcutting (`exists_hamiltonianCycle_le_closedChainCost`), uniform `9`-closed-walk `4/3`-domination (`exists_hamiltonianCycle_four_thirds_of_nine_closedWalks`), scaled `6`-regularity and `6`-edge-connectivity on `subtourLP n`, the `7`-state vertex degree profile (`thirdIntegral_vertex_profile`), impossibility of excess $k = 1$ for all $n \ge 3$ (`supportCard_ne_add_one_of_isThirdIntegral`), and the exact `1`-path parity re-insertion and `9`-Eulerian load criterion (`onePath_reinsertion_parity_and_load`).
+- **Dual-Enumerated Finite Core Certificate (`certificates/metric-tsp-four-thirds/`)**: independently enumerates via two distinct algorithms and certifies all `4,457` non-isomorphic third-integral cores across $2 \le k \le 7$ (`3,949` cores and `219,093` active split assignments at $k = 7$; `234,995` active split assignments and `4,887` uniform `9`-Eulerian covers cumulative across $2 \le k \le 7$) in exact `int` / `Fraction` arithmetic.
+
 ## Module Structure
 
 - `Basic.lean`: `edgeFinset`, `cutEdges`, `cutSum`, `subtourLP`, `IsMetric`, `lpCost`, `tourCost`, `lpCost_ge_of_dualPotentials`, `exists_tour_le_of_weighted_family`.
@@ -40,3 +46,5 @@ with equality **if and only if** $[L_0, L_1, L_2]$ is a permutation of $\big[\lf
 - `TriangularPrismExtremizer.lean`: `prism3GapRatio_lt_four_thirds`, `prism3GapRatio_le_balanced`, and `prism3GapRatio_eq_balanced_iff`.
 - `TriangularPrismMetric.lean`: `prism3Metric`, `isMetric_prism3Metric`, `lpCost_prism3Metric_prism3Point`, and `lpCost_prism3Metric_le_of_mem_subtourLP`.
 - `TriangularPrismLowerBound.lean`: `four_add_two_inv_le_tourCost_prism3Metric`, `prism3GapRatio_mul_lpCost_le_tourCost`, and `exact_subtour_gap_profile_prism3`.
+- `ClosedWalkShortcutting.lean`: `closedChainCost`, `closedChainEdgeCount`, `exists_hamiltonianCycle_le_closedChainCost`, and `exists_hamiltonianCycle_four_thirds_of_nine_closedWalks`.
+- `ThirdIntegralCoreReduction.lean`: `IsThirdIntegral`, `thirdWeight`, `thirdIntegral_vertex_profile`, `supportCard_ne_add_one_of_isThirdIntegral`, and `onePath_reinsertion_parity_and_load`.

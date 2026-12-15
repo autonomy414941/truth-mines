@@ -1,0 +1,65 @@
+schema_version = 1
+family = "metric-tsp-four-thirds"
+description = "Dual-enumerated exact zero-float certificate of uniform 9-Eulerian 4/3-domination across all 4,457 non-isomorphic third-integral subtour-LP cores and 234,995 active weight-3/weight-3 split assignments for 2 <= k <= 7 (|supp(x)| <= n + 7), resolving Fischetti's Conjecture 8(ii) (10.5281/zenodo.24960562) at excess k = 7."
+
+[[claims]]
+id = "third-integral-uniform-9-eulerian-domination-k2-to-k7"
+summary = "Independently enumerates via two distinct algorithms (symmetry-pruned 6-state matrix backtracking and Lovasz 6-regular 6-edge-connected splitting-off + cubic 3-edge-connected operations) all 4,457 non-isomorphic third-integral cores for 2 <= k <= 7 (3,949 cores at k = 7) and verifies 4,887 uniform 9-Eulerian covers covering all 234,995 active split assignments with coordinatewise load <= 12 * x_e, plus concrete n-vertex Hierholzer 9-closed-chain lifts."
+tier = "standard"
+lean_reduction = [
+  "TruthMines.MetricTSPFourThirds.ClosedWalkShortcutting",
+  "TruthMines.MetricTSPFourThirds.ThirdIntegralCoreReduction",
+]
+
+[[claims.inputs]]
+path = "third_integral_9covers_k2_to_k7.json.xz"
+sha256 = "bbdc72e4072517c384347e842fbdd1a9c7338d12548e7cfcab6fd890cc8e73e1"
+
+[[claims.inputs]]
+path = "verify.py"
+sha256 = "a6677f1db958a192ca3e00913e836f61f46e1b98dea27fdf78e029ff654f0a2b"
+
+[[claims.checks]]
+name = "verify-third-integral-9-eulerian-covers-k2-to-k7"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "verify.py"]
+timeout_seconds = 450
+expect_stdout_contains = [
+  "[CHECK 1 PASS]",
+  "[CHECK 3 PASS] Validated 4457 core entries, 234995 active split assignments, and 4887 uniform 9-Eulerian covers.",
+  "[CHECK 4 PASS] Dual independent core enumeration (Generator 1 vs Generator 2) verified 1-to-1 across all 4,457 non-isomorphic cores for 2 <= k <= 7:",
+  "k=7: 3949 cores, 219093 split assignments, 4304 9-tuples (3876/3949 universal)",
+  "ALL 5 EXACT ZERO-FLOAT VERIFICATION CHECKS PASSED",
+]
+
+[[claims.checks]]
+name = "tamper-missing-core"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "verify.py", "--tamper", "missing-core"]
+timeout_seconds = 60
+expect_exit = 1
+expect_stderr_contains = ["VERIFICATION FAILED: Certificate key-set mismatch at k=2"]
+
+[[claims.checks]]
+name = "tamper-edge-overload"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "verify.py", "--tamper", "edge-overload"]
+timeout_seconds = 60
+expect_exit = 1
+expect_stderr_contains = ["VERIFICATION FAILED: 2,2:[0]: Edge load violation"]
+
+[[claims.checks]]
+name = "tamper-non-eulerian"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "verify.py", "--tamper", "non-eulerian"]
+timeout_seconds = 60
+expect_exit = 1
+expect_stderr_contains = ["VERIFICATION FAILED: 2,4:333333[0]: Non-Eulerian multigraph"]
+
+[[claims.checks]]
+name = "tamper-incomplete-splits"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "verify.py", "--tamper", "incomplete-splits"]
+timeout_seconds = 60
+expect_exit = 1
+expect_stderr_contains = ["VERIFICATION FAILED: 5,3:544: Incomplete split coverage"]
