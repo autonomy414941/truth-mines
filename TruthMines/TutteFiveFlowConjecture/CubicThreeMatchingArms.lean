@@ -335,46 +335,52 @@ theorem threeMatching_fiveFlow_or_sixSevenCutArms_or_allPairsCrossJoin
       (∀ u ∈ edgeEndpoints G (zeroEdges f),
         let K := compOf G (kempeEdges φ' b cStar) u
         ContainsCycleIn G K ∧
+        Odd K.card ∧
         Odd (cutEdges G K).card ∧
         7 ≤ (cutEdges G K).card ∧
-        6 ≤ (cutEdges G K ∩ colorEdges φ' a).card)) ∨
-    (∃ φ : E → ZMod 2 × ZMod 2,
-      IsCirculation G φ ∧
-      zeroEdges φ = zeroEdges f ∧
-      (∀ e ∈ zeroEdges f, ∀ c₁ c₂ : ZMod 2 × ZMod 2,
-        c₁ ≠ 0 → c₂ ≠ 0 → c₁ ≠ c₂ → G.dst e ∉ compOf G (kempeEdges φ c₁ c₂) (G.src e)) ∧
-      (∀ c₁ c₂ : ZMod 2 × ZMod 2,
-        c₁ ≠ 0 → c₂ ≠ 0 → c₁ ≠ c₂ →
-        ∃ e₁ ∈ zeroEdges f, ∃ e₂ ∈ zeroEdges f,
-          e₁ ≠ e₂ ∧
-          ∃ u ∈ ({G.src e₁, G.dst e₁} : Finset V),
-            ∃ v ∈ ({G.src e₂, G.dst e₂} : Finset V),
-              u ≠ v ∧ v ∈ compOf G (kempeEdges φ c₁ c₂) u)) := by
-  -- Lift `f` to a minimal Klein-four circulation `φ` with `zeroEdges φ = zeroEdges f`.
+        6 ≤ (cutEdges G K ∩ colorEdges φ' a).card ∧
+        ∃ e₀ ∈ zeroEdges f,
+          e₀ ∈ cutEdges G K ∧ cutEdges G K \ {e₀} ⊆ colorEdges φ' a)) ∨
+    ((∃ φ₀ : E → ZMod 2 × ZMod 2, IsCirculation G φ₀ ∧ zeroEdges φ₀ = zeroEdges f) ∧
+      ∀ φ : E → ZMod 2 × ZMod 2,
+        IsCirculation G φ →
+        zeroEdges φ = zeroEdges f →
+        (∀ e ∈ zeroEdges f, ∀ c₁ c₂ : ZMod 2 × ZMod 2,
+          c₁ ≠ 0 → c₂ ≠ 0 → c₁ ≠ c₂ → G.dst e ∉ compOf G (kempeEdges φ c₁ c₂) (G.src e)) ∧
+        (∀ c₁ c₂ : ZMod 2 × ZMod 2,
+          c₁ ≠ 0 → c₂ ≠ 0 → c₁ ≠ c₂ →
+          ∃ e₁ ∈ zeroEdges f, ∃ e₂ ∈ zeroEdges f,
+            e₁ ≠ e₂ ∧
+            ∃ u ∈ ({G.src e₁, G.dst e₁} : Finset V),
+              ∃ v ∈ ({G.src e₂, G.dst e₂} : Finset V),
+                u ≠ v ∧ v ∈ compOf G (kempeEdges φ c₁ c₂) u)) := by
+  -- Lift `f` to a minimal Klein-four circulation `φ₀` with `zeroEdges φ₀ = zeroEdges f`.
   rcases (exists_intFourFlow_zeroSubset_iff_kleinFour G (zeroEdges f)).mp
-      ⟨f, hf, Finset.Subset.refl _⟩ with ⟨φ, hφ, hZφ_sub⟩
-  have hZφ_eq : zeroEdges φ = zeroEdges f := by
-    apply Finset.eq_of_subset_of_card_le hZφ_sub
-    have hge3 : 3 ≤ (zeroEdges φ).card := by
+      ⟨f, hf, Finset.Subset.refl _⟩ with ⟨φ₀, hφ₀, hZφ₀_sub⟩
+  have hZφ₀_eq : zeroEdges φ₀ = zeroEdges f := by
+    apply Finset.eq_of_subset_of_card_le hZφ₀_sub
+    have hge3 : 3 ≤ (zeroEdges φ₀).card := by
       rw [← hrf3]
       by_contra hlt
-      have hrf_le : flowResistance G ≤ (zeroEdges φ).card :=
+      have hrf_le : flowResistance G ≤ (zeroEdges φ₀).card :=
         (flowResistance_le_iff G _).mpr
-          ((hasFlowResistanceLe_iff_kleinFourZerosLe G _).mpr ⟨φ, hφ, le_rfl⟩)
+          ((hasFlowResistanceLe_iff_kleinFourZerosLe G _).mpr ⟨φ₀, hφ₀, le_rfl⟩)
       omega
     omega
-  have hmin_φ : (zeroEdges φ).card = flowResistance G := by rw [hZφ_eq, hZ3, hrf3]
-  have hmatch_φ : ∀ w : V, (incidentEdges G w ∩ zeroEdges φ).card ≤ 1 := by
-    rwa [hZφ_eq]
-  have hD6_φ : (edgeEndpoints G (zeroEdges φ)).card = 6 := by
-    rwa [hZφ_eq]
-  -- Check whether SOME pair of distinct nonzero colors `(a, cStar)` has NO Kempe join on `D`.
-  by_cases hex_no_join : ∃ a cStar : ZMod 2 × ZMod 2,
+  -- Check whether ANY Klein-four lift `φ` (`zeroEdges φ = zeroEdges f`, including any Kempe-switched
+  -- circulation) has SOME pair of distinct nonzero colors `(a, cStar)` with NO Kempe join on `D`.
+  by_cases hex_no_join : ∃ (φ : E → ZMod 2 × ZMod 2) (a cStar : ZMod 2 × ZMod 2),
+      IsCirculation G φ ∧
+      zeroEdges φ = zeroEdges f ∧
       a ≠ 0 ∧ cStar ≠ 0 ∧ a ≠ cStar ∧
       ∀ u ∈ edgeEndpoints G (zeroEdges φ),
         ∀ w ∈ edgeEndpoints G (zeroEdges φ),
           u ≠ w → w ∉ compOf G (kempeEdges φ a cStar) u
-  · rcases hex_no_join with ⟨a, cStar, ha, hcs, hacs, hno_join⟩
+  · rcases hex_no_join with ⟨φ, a, cStar, hφ, hZφ_eq, ha, hcs, hacs, hno_join⟩
+    have hmatch_φ : ∀ w : V, (incidentEdges G w ∩ zeroEdges φ).card ≤ 1 := by
+      rwa [hZφ_eq]
+    have hD6_φ : (edgeEndpoints G (zeroEdges φ)).card = 6 := by
+      rwa [hZφ_eq]
     rcases exists_matching_avoiding_color_of_no_kempeJoin hcubic hφ hmatch_φ ha hcs hacs hno_join with
       ⟨φ', hφ', hZφ', havoid'⟩
     have hZφ'_f : zeroEdges φ' = zeroEdges f := hZφ'.trans hZφ_eq
@@ -392,7 +398,7 @@ theorem threeMatching_fiveFlow_or_sixSevenCutArms_or_allPairsCrossJoin
       refine ⟨φ', a, b, cs, hφ', hZφ'_f, ha, hb0, hcs0, hbcs, ha_eq, hdisj, ?_⟩
       intro u hu
       dsimp only
-      rcases harms u hu with ⟨hcyc_u, _, hoddCut_u, e₀, he₀_Z, he₀_cut, hmono_u⟩
+      rcases harms u hu with ⟨hcyc_u, hoddK_u, hoddCut_u, e₀, he₀_Z, he₀_cut, hmono_u⟩
       -- Pick a distinct `v ∈ edgeEndpoints G (zeroEdges f)` (`card = 6 ≥ 2`).
       have hex_v : ∃ v ∈ edgeEndpoints G (zeroEdges f), v ≠ u := by
         have hcard_er : ((edgeEndpoints G (zeroEdges f)).erase u).card = 5 := by
@@ -422,9 +428,11 @@ theorem threeMatching_fiveFlow_or_sixSevenCutArms_or_allPairsCrossJoin
             (cutEdges G (compOf G (kempeEdges φ' b cs) u)).card := by
           rw [← Finset.erase_eq, Finset.card_erase_add_one he₀_cut]
         omega
-      exact ⟨hcyc_u, hoddCut_u, h7_u, ha6_u⟩
+      exact ⟨hcyc_u, hoddK_u, hoddCut_u, h7_u, ha6_u, e₀, he₀_Z, he₀_cut, hmono_u⟩
   · right; right
-    refine ⟨φ, hφ, hZφ_eq, ?_, ?_⟩
+    refine ⟨⟨φ₀, hφ₀, hZφ₀_eq⟩, fun φ hφ hZφ_eq => ?_⟩
+    have hmin_φ : (zeroEdges φ).card = flowResistance G := by rw [hZφ_eq, hZ3, hrf3]
+    refine ⟨?_, ?_⟩
     · intro e he c₁ c₂ hc₁ hc₂ h12
       have he_φ : e ∈ zeroEdges φ := hZφ_eq.symm ▸ he
       exact not_mem_kempeComp_of_mem_zeroEdges_of_minimal hφ hmin_φ he_φ rfl hc₁ hc₂ h12
@@ -434,7 +442,8 @@ theorem threeMatching_fiveFlow_or_sixSevenCutArms_or_allPairsCrossJoin
             u ≠ v ∧ v ∈ compOf G (kempeEdges φ c₁ c₂) u := by
         by_contra hnone
         apply hex_no_join
-        refine ⟨c₁, c₂, hc₁, hc₂, h12, fun u hu v hv huv hv_in => hnone ⟨u, hu, v, hv, huv, hv_in⟩⟩
+        refine ⟨φ, c₁, c₂, hφ, hZφ_eq, hc₁, hc₂, h12,
+          fun u hu v hv huv hv_in => hnone ⟨u, hu, v, hv, huv, hv_in⟩⟩
       rcases hhas_join with ⟨u, huD, v, hvD, huv_ne, hv_in⟩
       rcases (mem_edgeEndpoints_iff G (zeroEdges φ) u).mp huD with ⟨e₁, he₁_inter⟩
       rcases (mem_edgeEndpoints_iff G (zeroEdges φ) v).mp hvD with ⟨e₂, he₂_inter⟩
@@ -511,14 +520,18 @@ theorem cyclicallySixConnected_flowResistance_three_master_classification
         (∀ u ∈ edgeEndpoints G (zeroEdges f),
           let K := compOf G (kempeEdges φ' b cStar) u
           ContainsCycleIn G K ∧
+          Odd K.card ∧
           Odd (cutEdges G K).card ∧
           7 ≤ (cutEdges G K).card ∧
-          6 ≤ (cutEdges G K ∩ colorEdges φ' a).card)) ∨
+          6 ≤ (cutEdges G K ∩ colorEdges φ' a).card ∧
+          ∃ e₀ ∈ zeroEdges f,
+            e₀ ∈ cutEdges G K ∧ cutEdges G K \ {e₀} ⊆ colorEdges φ' a)) ∨
     ((∀ w : V, (incidentEdges G w ∩ zeroEdges f).card ≤ 1) ∧
       (edgeEndpoints G (zeroEdges f)).card = 6 ∧
-      ∃ φ : E → ZMod 2 × ZMod 2,
-        IsCirculation G φ ∧
-        zeroEdges φ = zeroEdges f ∧
+      (∃ φ₀ : E → ZMod 2 × ZMod 2, IsCirculation G φ₀ ∧ zeroEdges φ₀ = zeroEdges f) ∧
+      ∀ φ : E → ZMod 2 × ZMod 2,
+        IsCirculation G φ →
+        zeroEdges φ = zeroEdges f →
         (∀ e ∈ zeroEdges f, ∀ c₁ c₂ : ZMod 2 × ZMod 2,
           c₁ ≠ 0 → c₂ ≠ 0 → c₁ ≠ c₂ → G.dst e ∉ compOf G (kempeEdges φ c₁ c₂) (G.src e)) ∧
         (∀ c₁ c₂ : ZMod 2 × ZMod 2,
