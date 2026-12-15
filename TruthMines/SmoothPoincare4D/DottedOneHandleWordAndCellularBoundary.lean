@@ -27,9 +27,15 @@ Addresses Early Draft Feedback #16 (`#issuecomment-7718903710`) Risks 3 & 4 and 
      `IsUnit K.derivedIncidence12.det`, and Kirby's dot-to-zero `3`-manifold boundary surgery determinant
      `det !![0, 1; 1, f] = -1` on `dottedHopfCancelling12Diagram f` (`π₁ = 1`, `H₁ = H₂ = 0`, `H₁(∂W) = 0`),
      contrasted with the double-winding `x₀²` non-simply-connected witness.
-3. **Montague–Sullivan (`arXiv:2606.29452`) 1D Rational-Input & Rozansky–Willis `1`-Handle Lasso Audit
-   + `Dotted12BeltEvaluatedBridge` (Risk 3 & Suggestion 2)**:
-   - Proves `1`-dimensional inputs cannot sustain two linearly independent classes (`finrank ≤ 1`),
+3. **Montague–Sullivan (`arXiv:2606.29452`, Def. 3.1) `1`-Handlebody Input Manifolds vs. Rank-`1`
+   Vector-Space Bound & Rozansky–Willis `1`-Handle Lasso Audit + `Dotted12BeltEvaluatedBridge`**:
+   - Clarifies that Montague–Sullivan [`arXiv:2606.29452`, Def. 3.1, p. 9](https://arxiv.org/pdf/2606.29452#page=9)
+     "`1`-dimensional inputs" denotes `1`-dimensional handlebody input manifolds `♮^r (S¹ × B³)`
+     (4-manifolds built from `0`- and `1`-handles whose boundary `♯^r (S¹ × S²)` module is generated
+     by `1`-handle `S²`-lassos), while separately recording the elementary linear-algebra bound
+     `finrank_k V ≤ 1 ⟹` zero `k`-linearly independent pairs (`oneDimInput_no_linearIndependent_pair`)
+     and deriving the rank-`1` cancelling-Hopf belt+lasso collapse explicitly via
+     `cancellingHopf12BeltLassoQuotientEquiv` in `WritheZeroEvaluationAndLassoBridge.lean`.
    - Proves that `1`–`2` handle cancellation / Rozansky–Willis lasso quotienting collapses geometric
      length-`1` cancelling pairs (`dottedHopfCancelling12Diagram`) to `finrank = 1`, forcing any
      `(1, 1)` dotted diagram with `|derivedIncidence12 0 0| = 1` and surviving rank `≥ 2` to have odd
@@ -412,9 +418,13 @@ theorem mazurWindingThreeWord_properties :
   refine ⟨rfl, rfl, ?_⟩
   simp [mazurWindingThreeWord, wordToFreeGroup]
 
-/-- **1D Rational Input Cannot Sustain Two Linearly Independent Classes**
-(Feedback #16 Suggestion 2, comparing Montague–Sullivan `arXiv:2606.29452` 1D rational `S³`/`B⁴`
-input against our `2`-dimensional étale Frobenius / quadratic-cover input `QuadExt k h t`). -/
+/-- **Rank-`1` Vector Spaces Cannot Sustain Two Linearly Independent Classes**
+(Note on terminology: in Montague–Sullivan [`arXiv:2606.29452`, Def. 3.1, p. 9](https://arxiv.org/pdf/2606.29452#page=9),
+"`1`-dimensional inputs" denotes `1`-dimensional handlebody input manifolds `♮^r (S¹ × B³)` built
+from `0`- and `1`-handles, whereas here `Module.finrank k V ≤ 1` is the vector-space dimension bound
+that obstructs `2` linearly independent classes whenever a `4`-ball / cancelling-pair quotient has
+`finrank_k ≤ 1`; see `cancellingHopf12BeltLassoQuotientEquiv` in
+`WritheZeroEvaluationAndLassoBridge.lean` for the explicit rank-`1` quotient derivation). -/
 theorem oneDimInput_no_linearIndependent_pair
     (k : Type*) [Field k] (V : Type*) [AddCommGroup V] [Module k V] [Module.Finite k V]
     (h1 : Module.finrank k V ≤ 1) :

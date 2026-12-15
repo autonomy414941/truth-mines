@@ -51,12 +51,17 @@ import TruthMines.SmoothPoincare4D.ParallelCopyCableAndThreeToTwoSlide
 import TruthMines.SmoothPoincare4D.TwoCableCohomologyAndBeltEvalInjection
 import TruthMines.SmoothPoincare4D.GeometricBeltDiscriminantAndSurvival
 import TruthMines.SmoothPoincare4D.DottedOneHandleWordAndCellularBoundary
+import TruthMines.SmoothPoincare4D.MazurWindingThreePlanarDiagram
+import TruthMines.SmoothPoincare4D.MazurThreeCircleDiscriminantAndTorsion
+import TruthMines.SmoothPoincare4D.ManolescuNeithalathPsiMapsAndLeeCollapse
+import TruthMines.SmoothPoincare4D.OrderedPiercingWordAndBoundaryWirtinger
+import TruthMines.SmoothPoincare4D.WritheZeroEvaluationAndLassoBridge
 
 /-!
 # Top-Level Synthesis and Open Target Specification for the 4D Smooth Poincaré Conjecture Campaign
 
 Records the machine-checked algebraic, combinatorial, and conditional-invariant theorems of
-`TruthMines.SmoothPoincare4D` (Pillars I–XXIV) together with the flagship open target specification
+`TruthMines.SmoothPoincare4D` (Pillars I–XXV) together with the flagship open target specification
 (`SmoothPoincareConjecture4DQuestion`) bound directly to Mathlib's
 `ContinuousMap.HomotopyEquiv.NonemptyDiffeomorphSphere M 4`.
 
@@ -2345,6 +2350,97 @@ theorem framedCableBeltDiscriminantAndDotted12Audit_proved :
     exact ⟨hd.1, hd.2.1, hd.2.2.2⟩
 
 end PillarXXIV
+
+section PillarXXV
+
+/-- **Master Pillar XXV Synthesis Theorem (`MazurCorkLeeCollapsePsiMapsWirtingerAndWritheZeroAudit`)**:
+1. **Planar `7`-Crossing Mazur `(1, 2)` Dotted Handlebody, Discriminant Vanishing & `2`-Torsion Jump**:
+   - `mazurLinkDiagram` (`L7a3`, `3 - 7 + 6 = 2`) has `d² = 0`, `2` bijective components with zero
+     self-crossings on the dotted `1`-handle unknot, `2 · lk = +2`, `writhe = +3`, and separates
+     `ZH (-2)` at `(0, 0)` from every positively linked oriented `hopfLinkDiagram`.
+   - `IsUnit (h ^ 2 + 4 * t) ⟹ Subsingleton H⁰(mazurLinkDiagram; R, h, t)` over *every* `CommRing R`
+     (hence no `Dotted12BeltEvaluatedBridge` on raw `HZero` can use `dottedMazurWindingThree12Diagram f`
+     whenever `h ^ 2 + 4 * t ≠ 0`), while undeformed `(0, 0)` `ZH (-2)` jumps from `finrank ℚ = 1`
+     to `finrank (ZMod 2) = 2`.
+2. **Manolescu–Neithalath `ψ[0]` vs. `ψ[1]` Separation & Ren–Willis Lee Final-Quotient Collapse**:
+   - Undotted `ψ_local[0]` vanishes in `MNLocalPsiZeroQuotient` and under `twoCoreDiskCounitCap`,
+     whereas `1`-dotted `ψ_local[1]` provides the exact section (`mnPsiZeroQuotientCap ∘ mk ∘ ψ[1] = id`).
+   - At Lee `(0, t)`, `hopfOppositePairClass` is odd under `leeBeltQuotientInvolution` and killed by
+     every `ι_Lee`-invariant final quotient whenever `IsUnit (2 : R)` (evaluating to `0` under
+     `leeZeroZeroVacuumFunctional`, while `hopfQuadraticPairClass` evaluates to `-2t`), and flat
+     splitting-field base change to a `1`-dimensional target forces `finrank_k V ≤ 1`.
+3. **Diagram-Extracted Ordered Piercing Word, R2-Poked Hopf Collision & Wirtinger `A₅` Separation**:
+   - `diagramExtractedPiercingWord` extracts `[(0, true)]` on `hopfLinkDiagram` and the *identical*
+     length-`3` word `mazurWindingThreeWord = [(0, true), (0, true), (0, false)]` on *both*
+     `hopfR2PokedLinkDiagram` and `mazurLinkDiagram`, while `IsDiagramBoundarySurgeryRep` proves
+     universal triviality `π₁(∂W) = {1}` on `hopfLinkDiagram` and `hopfR2PokedLinkDiagram` for all
+     `f : ℤ` vs. non-trivial, non-abelian `A₅ ≤ S₅` representation `mazurBoundaryA5Rep` at `f = 0`.
+4. **Derived Rank-`1` Cancelling-Hopf Belt+Lasso Quotient & `WritheZeroDotted12Bridge` (`ZH 0`)**:
+   - Derives `CancellingHopf12BeltLassoQuotient R h t ≃ₗ[R] R` (`finrank_k = 1`, zero linearly
+     independent pairs), proves `ZH 0` linear-independence tracking across negative Reidemeister-I
+     curls (`liftR1LeftCurl`), and proves `writheZeroDotted12Bridge_exotic_family`. -/
+def MazurCorkLeeCollapsePsiMapsWirtingerAndWritheZeroAudit : Prop :=
+  -- 1. Mazur planar diagram, discriminant annihilation & ℚ vs. ZMod 2 torsion rank jump
+  ((∀ (R : Type) [CommRing R] (h t : R),
+      IsUnit (h ^ 2 + 4 * t) →
+        Subsingleton ((mazurLinkDiagram.toNatCochainComplex R h t).HZero)) ∧
+    (Module.finrank ℚ
+      (((mazurStrandOrientation.toOrientedDiagram).toZKhovanovComplex ℚ 0 0).ZH (-2)) = 1 ∧
+     Module.finrank (ZMod 2)
+      (((mazurStrandOrientation.toOrientedDiagram).toZKhovanovComplex (ZMod 2) 0 0).ZH (-2)) = 2)) ∧
+  -- 2. Manolescu-Neithalath ψ[0] vs. ψ[1] & Ren-Willis Lee final-quotient collapse
+  ((∀ (R : Type) [CommRing R] (h t : R),
+      (twoCoreDiskCounitCap R h t).comp (mnPsiZeroLocalState R h t) = 0 ∧
+      (twoCoreDiskCounitCap R h t).comp (mnPsiOneLocalState R h t) = LinearMap.id) ∧
+    (∀ (R : Type) [CommRing R] (t : R),
+      leeZeroZeroVacuumFunctional R t
+        (hopfGeometricBeltQuotientEval R 0 t (hopfOppositePairClass R 0 t)) = 0 ∧
+      leeZeroZeroVacuumFunctional R t
+        (hopfGeometricBeltQuotientEval R 0 t (hopfQuadraticPairClass R 0 t)) = -(2 * t))) ∧
+  -- 3. Diagram-extracted piercing word collision & Wirtinger + (0, f)-surgery A₅ separation
+  ((diagramExtractedPiercingWord (h₁ := 1) (h₂ := 1)
+      hopfR2PokedLinkDiagram hopfR2PokedBijectiveTwoComponents.toStrandComponentColoring
+      hopfR2PokedOrientation hopfR2PokedOverIsHead (4, false) = mazurWindingThreeWord ∧
+    diagramExtractedPiercingWord (h₁ := 1) (h₂ := 1)
+      mazurLinkDiagram mazurBijectiveTwoComponents.toStrandComponentColoring
+      mazurStrandOrientation (fun _ => true) (1, false) = mazurWindingThreeWord) ∧
+    ((∀ f : ℤ, ¬ (geometricHopfCancelling12Diagram f).HasNonTrivialBoundarySurgeryGroup) ∧
+     (∀ f : ℤ, ¬ (geometricHopfR2Poked12Diagram f).HasNonTrivialBoundarySurgeryGroup) ∧
+     (geometricMazurWindingThree12Diagram 0).HasNonTrivialBoundarySurgeryGroup)) ∧
+  -- 4. Derived rank-1 cancelling-Hopf belt+lasso collapse, raw HZero Mazur obstruction & ZH 0 bridge
+  ((∀ (k : Type) [Field k] (h t : k),
+      Module.finrank k (CancellingHopf12BeltLassoQuotient k h t) = 1 ∧
+      ¬ ∃ c₀ c₁ : CancellingHopf12BeltLassoQuotient k h t, LinearIndependent k ![c₀, c₁]) ∧
+    (∀ (k : Type) [Field k] {Ball4 : Type} {fam : SmoothClosed4ManifoldFamily Ball4}
+        {pkg : UnboundedSmoothLasagnaFunctorPackage.{0, 0} k fam}
+        (B : WritheZeroDotted12Bridge k fam pkg),
+      Subsingleton B.seed12.toDotted12.cellularH1 ∧
+      Subsingleton B.seed12.toDotted12.cellularH2 ∧
+      (∀ f : ℤ, B.seed12 ≠ geometricHopfCancelling12Diagram f) ∧
+      (∀ f : ℤ, B.seed12 ≠ geometricHopfR2Poked12Diagram f) ∧
+      (∀ (n : ℕ),
+        LinearIndependent k (B.iterSurvivingProfile n) ∧
+        ExoticFourSphere
+          (fam.close4 (iterFamBdySum fam (n + 1) (B.realizeGeometric12 B.seed12))) ∧
+        ¬ SmoothPoincareConjecture4D)))
+
+theorem mazurCorkLeeCollapsePsiMapsWirtingerAndWritheZeroAudit_proved :
+    MazurCorkLeeCollapsePsiMapsWirtingerAndWritheZeroAudit := by
+  refine ⟨⟨fun R _ h t huni => mazur_HZero_raw_subsingleton_of_discriminant_unit R h t huni,
+           mazur_ZH_negTwo_rat_vs_zmod2_rank_jump⟩,
+          ⟨fun R _ h t => ⟨(mn_psiZero_psiOne_twoCoreDisk_quotient R h t).1,
+                           (mn_psiZero_psiOne_twoCoreDisk_quotient R h t).2.1⟩,
+           fun R _ t => ⟨(renWillis_lee_finalQuotient_kills_oppositePairClass R t).2.2.2.2.1,
+                         (renWillis_lee_finalQuotient_kills_oppositePairClass R t).2.2.2.2.2⟩⟩,
+          ⟨⟨diagramExtractedPiercingWord_hopf_hopfR2_mazur_collision.2.2.2.2.2.1,
+            diagramExtractedPiercingWord_hopf_hopfR2_mazur_collision.2.2.2.2.2.2⟩,
+           geometricDotted12_boundarySurgery_separation⟩,
+          ⟨fun k _ h t => cancellingHopf12BeltLasso_derived_finrank_one k h t,
+           fun k _ _ _ _ B => ?_⟩⟩
+  have hw := writheZeroDotted12Bridge_exotic_family B
+  exact ⟨hw.1, hw.2.1, hw.2.2.2.1, hw.2.2.2.2.1, hw.2.2.2.2.2⟩
+
+end PillarXXV
 
 /-- **The 4-Dimensional Smooth Poincaré Conjecture (SPC4)**:
 every Hausdorff topological 4-manifold `M` equipped with a `C^∞` smooth structure that is homotopy

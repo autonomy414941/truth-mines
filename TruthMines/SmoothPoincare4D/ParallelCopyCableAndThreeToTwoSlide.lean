@@ -363,10 +363,13 @@ def hopfMN10ThreeToTwoFusionZMap (R : Type u) [CommRing R] (h t : R) :
     exact orientedDiagram_ext_eq hd hp
   hD ▸ Φ0
 
-/-- **Operation A2 (Fixed-`α = 0` Antiparallel Pair Introduction Map, `1 → 3` Components)**:
-adjoins an isolated unknot via Frobenius unit (`1 → 2` components), transports across the two
-Reidemeister-II bigon pokes, and splits into the antiparallel pair `K₁⁻ ∪ K₁⁺` (`2 → 3` components),
-cleanly separated from framed handle-slide fusion (Feedback #16 Suggestion 1). -/
+/-- **Operation A2 (Undotted `ψ[0]` Fixed-`α = 0` Antiparallel Pair Introduction Map, `1 → 3`
+Components)**: adjoins an **undotted** isolated unknot via Frobenius unit (`1 → 2` components),
+transports across the two Reidemeister-II bigon pokes, and splits into the antiparallel pair
+`K₁⁻ ∪ K₁⁺` (`2 → 3` components), implementing the `d = 0` (`ψ[0]`) map of Manolescu–Neithalath
+[`arXiv:2009.08520`, Def. 3.4, p. 8](https://arxiv.org/pdf/2009.08520#page=8); see
+`hopfPsiOneDottedIntroZMap` in `ManolescuNeithalathPsiMapsAndLeeCollapse.lean` for the `1`-dotted
+`ψ[1]` map required in `N = 2` 2-handle attachment. -/
 def hopfFixedAlphaAntiparallelIntroZMap (R : Type u) [CommRing R] (h t : R) :
     ZChainMap
       ((oneUnknotDiagram.toNatCochainComplex R h t).shiftZ 0)
@@ -380,9 +383,11 @@ def hopfFixedAlphaAntiparallelIntroZMap (R : Type u) [CommRing R] (h t : R) :
     hopfMN10Slid_cf8 hopfMN10Slid_cf9 rfl
   ZChainMap.comp splitMap (ZChainMap.comp ⟨eInv.g, eInv.g_comm⟩ (uMap.toZShift 0))
 
-/-- **Operation A3 (`(r = 1 → 0, α = 0)` Annulus Merge + Disk-Cap Map, `3 → 1` Components)**:
-fuses `K₁⁻` and `K₁⁺` (`3 → 2`), contracts the two Reidemeister-II bigons to `twoUnlinkDiagram`,
-and caps off the unlinked circle (`2 → 1`) via Frobenius counit `capIsolatedCircleCounitMap`. -/
+/-- **Operation A3 (Undotted `(r = 1 → 0, α = 0)` Annulus Merge + Counit Cap Map, `3 → 1`
+Components)**: fuses `K₁⁻` and `K₁⁺` (`3 → 2`), contracts the two Reidemeister-II bigons to
+`twoUnlinkDiagram`, and caps off the unlinked circle (`2 → 1`) via the **undotted** Frobenius
+counit `capIsolatedCircleCounitMap`; see `hopfDottedAnnulusCapZMap` in
+`ManolescuNeithalathPsiMapsAndLeeCollapse.lean` for the `1`-dotted cap (`capIsolatedCircleDottedMap`). -/
 def hopfMN10ToR0CapZMap (R : Type u) [CommRing R] (h t : R) :
     ZChainMap
       (hopfMN10CabledOrientation.toOrientedDiagram.toZKhovanovComplex R h t)
