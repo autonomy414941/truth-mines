@@ -6,11 +6,12 @@ import TruthMines.TutteFiveFlowConjecture.LowResistanceFiveFlow
 import TruthMines.TutteFiveFlowConjecture.AdjacentZerosFiveFlow
 import TruthMines.TutteFiveFlowConjecture.TwoZeroQuadrantUncrossing
 import TruthMines.TutteFiveFlowConjecture.SixCutPairExclusion
+import TruthMines.TutteFiveFlowConjecture.BalancedZeroDoubleAugmentation
 
 /-!
-# General `[l, u]` Circulation, `F = f₀ + 2h` Residual Augmentation, Cut Margins, and `r_f(G) ≤ 2` Uncrossing
+# General `[l, u]` Circulation, `F = f₀ + 2h` Residual Augmentation, Balanced Zero Orientations, Cut Margins, and `r_f(G) ≤ 2` Uncrossing
 
 Umbrella module re-exporting `BoundedCirculation`, `CycleCoverAugmentation`, `ZeroSetCutMargin`,
 `DoubleAugmentationFiveFlow`, `LowResistanceFiveFlow`, `AdjacentZerosFiveFlow`,
-`TwoZeroQuadrantUncrossing`, and `SixCutPairExclusion`.
+`TwoZeroQuadrantUncrossing`, `SixCutPairExclusion`, and `BalancedZeroDoubleAugmentation`.
 -/
