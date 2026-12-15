@@ -7,18 +7,29 @@ This module connects the outer contraction-generator theory of
 `TruthMines.UnionClosed.OuterWitnessClosure` and the one-point antimatroid dismantling theorem of
 `TruthMines.UnionClosed.AntimatroidDismantling`:
 
-1. **Relaxed Sum-Slack Bilateral Persistence Reduction
+1. **Fixed-Atom Relaxed Sum-Slack Bilateral Persistence Reduction
    (`exists_supIrred_two_mul_le_of_relaxed_bilateral_persistence`)**:
-   Strengthens `exists_supIrred_two_mul_le_of_monotone_witness_persistence` in two directions:
+   Strengthens `exists_supIrred_two_mul_le_of_monotone_witness_persistence` at a **single fixed
+   atom** `{a} ∈ 𝒜` in two directions:
    - On the contraction-difference side, every `R ∈ outerContractSupIrreds 𝒜 a` with
      `2 * u_{𝒜/a}(R) ≤ |𝒜| = |𝒜_ā| + |𝒜/a|` (and in particular every instance with
-     `(outerContractSupIrreds 𝒜 a).card ≤ 2`) is already closed with **zero** inductive hypotheses.
-   - In the remaining regime `(outerContractSupIrreds 𝒜 a).card ≥ 3` where every
-     `R ∈ outerContractSupIrreds 𝒜 a` satisfies `|𝒜| < 2 * u_{𝒜/a}(R)`, lifting an avoidance-side
-     join-irreducible `J₀ ∈ J(𝒜_ā)` does **not** require `J₀` to be simultaneously half-frequent in
-     both `𝒜_ā` and `𝒜/a`; it suffices that the `𝒜_ā`-slack absorbs the `𝒜/a`-excess:
+     `(outerContractSupIrreds 𝒜 a).card ≤ 2`, strengthened to
+     `(maxOuterContractSupIrreds 𝒜 a).card ≤ 2` in `TruthMines.UnionClosed.TwoOuterCover`) is
+     already closed with **zero** inductive hypotheses.
+   - At a single fixed atom `a` where `(outerContractSupIrreds 𝒜 a).card ≥ 3` and every
+     `R ∈ outerContractSupIrreds 𝒜 a` satisfies `|𝒜| < 2 * u_{𝒜/a}(R)` (as in the 3-outer-generator
+     family `ThreeOuterFixedAtom(m)` for `m ≥ 7`), lifting an avoidance-side join-irreducible
+     `J₀ ∈ J(𝒜_ā)` does **not** require `J₀` to be simultaneously half-frequent in both `𝒜_ā` and
+     `𝒜/a`; it suffices that the `𝒜_ā`-slack absorbs the `𝒜/a`-excess:
      `2 * u_{𝒜/a}(J₀) - |𝒜/a| ≤ |𝒜_ā| - 2 * u_{𝒜_ā}(J₀)`
      (equivalently `2 * u_{𝒜_ā}(J₀) + 2 * u_{𝒜/a}(J₀) ≤ |𝒜_ā| + |𝒜/a|`).
+   - **Cross-Atom Relationship (`TruthMines.UnionClosed.AllAtomReduction`)**: Any inner witness `J₀`
+     satisfying `hrelax` at atom `a` necessarily projects to a winning outer contraction candidate
+     (or Boolean-factor atom) at some *other* atom `b ∈ J₀.val` (`b ≠ a`) by
+     `fixed_atom_inner_witness_projects_to_other_atom`. Consequently, `hrelax` is a fixed-atom
+     persistence condition rather than an independent assumption on the all-atom outer-failure
+     class: simultaneous failure of all outer candidates across *every* atom is logically equivalent
+     (`iff`) to `𝒜` being a global counterexample (`counterexample_iff_all_atoms_outerContractSupIrreds_fail`).
 2. **One-Point Maximal-JI Deletion Cover Obstruction
    (`counterexample_erase_maximalSupIrred_cover_obstruction`)**:
    In any hypothetical counterexample `𝒜` (`∀ Q ∈ J(𝒜), |𝒜| < 2 * |↑Q|`), deleting any

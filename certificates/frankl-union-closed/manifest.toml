@@ -4,7 +4,7 @@ description = "Master half-size partition, multiplicity-bounded cross-filter wit
 
 [[claims]]
 id = "join-distributive-boundary-cover-and-dl-obstruction"
-summary = "Certifies SingleWitnessRefuter-239 (unique argmin |up(J*)| = 65, |bd| = 49 < 65, |deficit| = 27: single-witness refuted 73 > 65 while multiplicity-bounded |C| = 3, mu = 2 passes 246 <= 249), AsympRefuter(k,t) 5-type J(L) block-product classification (exhaustively cross-validated including J*, all 8 closed-form metrics, and cyclic-pair test elements at (3,2), (4,2), (5,2), and (6,2); polynomial evaluation at (7,3) and (13,4) refuting first-moment avoidance, multiplicity covers, and |deficit| <= 1+|nonBoundaryCompl| while universal-removable sink closure certifies 2|up(J*)| <= |A|), MultiMinDiff-10 (tight |contractDiff| = 6 = 2^r + 2*(s-1) > 4 = 2^r non-inductive witness), A_surg(m=6) (n=14, |B|=36, |C|=303, |A|=339 refuting unweighted Duffus-Sands superadditivity while passing weighted Duffus-Sands, 267-step one-point dismantling, predecessor doubling injection, 4-stage witness persistence audit (|H_C|=11, |H_C minus B|=6, |bilateral|=5, |relaxed|=6), and S_max = 737 > 0), SmaxRefuter-16 (n=16, |A|=4549, S_max=-1023 < 0) & SinkFreeSmax-22 (n=22, |A|=20162, 0 universal sinks, S_max=-6582 < 0) refuting global and sink-free S_max >= 0, TwoOuterLargeDiff-9 (|D|=37 > 10 = 2^r+2(s-1) closed non-inductively via |J_out|=2, plus |J_out|=3 sharpness), TopLockZ3-729 & TopLockZ3-5473 across all 12 & 27 argmins, TwinLockLift-45, Z3-109, TwinZ3-1513, DiffTwoEven-18, SeesawLift-52, MeetSepZ3-1841, LockerBlowup-2897, CrossGate-19, ChainBlowup-28, TwinLock-15, Locker-251, Relay-186, exhaustive labeled m=4 census (2467 empty-deficit + 12/12 single-witness verified), and 500 seeded antimatroids."
+summary = "Certifies SingleWitnessRefuter-239 (unique argmin |up(J*)| = 65, |bd| = 49 < 65, |deficit| = 27: single-witness refuted 73 > 65 while multiplicity-bounded |C| = 3, mu = 2 passes 246 <= 249), AsympRefuter(k,t) 5-type J(L) block-product classification (exhaustively cross-validated including J*, all 8 closed-form metrics, and cyclic-pair test elements at (3,2), (4,2), (5,2), and (6,2); polynomial evaluation at (7,3) and (13,4) refuting first-moment avoidance, multiplicity covers, and |deficit| <= 1+|nonBoundaryCompl| while universal-removable sink closure certifies 2|up(J*)| <= |A|), MultiMinDiff-10 (tight |contractDiff| = 6 = 2^r + 2*(s-1) > 4 = 2^r non-inductive witness), A_surg(m=6) (n=14, |B|=36, |C|=303, |A|=339 refuting unweighted Duffus-Sands superadditivity while passing weighted Duffus-Sands, 267-step one-point dismantling, predecessor doubling injection, 4-stage witness persistence audit (|H_C|=11, |H_C minus B|=6, |bilateral|=5, |relaxed|=6), and S_max = 737 > 0), SmaxRefuter-16 (n=16, |A|=4549, S_max=-1023 < 0) & SinkFreeSmax-22 (n=22, |A|=20162, 0 universal sinks, S_max=-6582 < 0) refuting global and sink-free S_max >= 0, TwoOuterLargeDiff-9 (|D|=37 > 10 = 2^r+2(s-1) closed non-inductively via |J_out|=2), TwoMaxOuterChain-10 (|J_out|=6 > 2 closed non-inductively via |max(J_out)|=2), ThreeOuterFixedAtom(m) (explicit d=3, k=3 antimatroid & empirical filter cross-check against closed forms at m=0,1,2 and m=6->7,8 crossover certifying fixed-atom outer-only sharpness while inner witness J_0=15 projects to outer witness 14 at atom x_{0,0}), TopLockZ3-729 & TopLockZ3-5473 across all 12 & 27 argmins, TwinLockLift-45, Z3-109, TwinZ3-1513, DiffTwoEven-18, SeesawLift-52, MeetSepZ3-1841, LockerBlowup-2897, CrossGate-19, ChainBlowup-28, TwinLock-15, Locker-251, Relay-186, exhaustive labeled m=4 census (2467 empty-deficit + 12/12 single-witness verified), and 500 seeded antimatroids."
 tier = "standard"
 lean_reduction = [
   "TruthMines.UnionClosed.BoundaryCover",
@@ -16,11 +16,13 @@ lean_reduction = [
   "TruthMines.UnionClosed.MinimalDiffBounds",
   "TruthMines.UnionClosed.OuterWitnessClosure",
   "TruthMines.UnionClosed.RelaxedPersistence",
+  "TruthMines.UnionClosed.TwoOuterCover",
+  "TruthMines.UnionClosed.AllAtomReduction",
 ]
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "9dc6bad073d29a8f59c5bc98ad850d1d8cc3ab59593a14e3ae53f272a5a04329"
+sha256 = "3f92e9bec88e98ca37d31b228cc563c550121c447e0c2a710d7977af72d995f8"
 
 [[claims.checks]]
 name = "verify-boundary-cover-and-join-distributive-witnesses"

@@ -1901,11 +1901,43 @@ def verify_universal_max_nonatom_witnesses() -> tuple[int, int]:
         f"SinkFreeSmax-22: expected sink-free |A|=20162, S_max=-6582, got sinks={sinks_sf22}, s_max={s_max_sf22}",
     )
 
-    # Non-inductive |J(A/a) \ A_bar| <= 2 witness TwoOuterLargeDiff-9 (n = 9, atom a = 8, m = 4:
-    # |B| = 84, |C| = 121, |A| = 205, r = 3, s = 2, |D| = 37 > 10 = 2^r + 2*(s-1), while
-    # |outerContractSupIrreds| = 2 closes 2*|up(insert a R)| = 166 < 205 with zero induction;
-    # and closed-form sharpness at |outerContractSupIrreds| = 3 for (d=3, k=3, m=8) where
-    # 2*u_C(R_i) > |B| + |C| for all 3 outer generators while inner J_0 satisfies bilateral 1/2):
+    # Non-inductive |J(A/a) \ A_bar| <= 2 and |max(J(A/a) \ A_bar)| <= 2 witnesses & 3-generator
+    # fixed-atom outer-only sharpness:
+    # (a) TwoOuterLargeDiff-9 (n = 9, atom a = 8, m = 4: |B| = 84, |C| = 121, |A| = 205, r = 3,
+    #     s = 2, |D| = 37 > 10 = 2^r + 2*(s-1), |J_out| = 2 closing 2*u_C(R) = 166 < 205);
+    # (b) TwoMaxOuterChain-10 (n = 10, atom a = 9: 3 free atoms x0,x1,x2 and two 3-chains
+    #     3->4->5 and 6->7->8 unlocked by {x0,x1,x2} or {a}, giving |D| = 105, |J_out(a)| = 6 > 2
+    #     ([8, 24, 56, 64, 192, 448]), while |max(J_out(a))| = 2 ([56, 448]) closes
+    #     2*u_C(56) = 2*u_C(448) = 64 < 151 = |A| via TwoOuterCover.lean);
+    # (c) ThreeOuterFixedAtom(m) on n = 13 + m elements (d = 3 blocks, k = 3 free atoms per block,
+    #     m tail elements, fixed atom a = 12 + m):
+    #     - Block i in {0,1,2} has bits 4*i+{0,1,2} as free atoms x_{i,0}, x_{i,1}, x_{i,2} (rule [0])
+    #       and gated bit y_i = 4*i+3 unlocked by EITHER {x_{i,0}, x_{i,1}, x_{i,2}} (mask 7<<(4*i))
+    #       OR fixed atom {a} (mask 1<<(12+m)). Let F_i = 15<<(4*i) denote full block i.
+    #     - Each tail element t_r = 12 + r (0 <= r < m) is unlocked by F_0 OR F_1 OR F_2.
+    #     - Fixed atom a = 12 + m has rule [0].
+    #     Closed-form derivation:
+    #     - In B_a = A_bar_a: block i has 8 subsets without F_i (missing y_i unless all 3 x_{i,*}
+    #       are present) plus F_i itself (9 feasible subsets total); the m tail bits can be non-empty
+    #       iff at least one block equals F_i (9^3 - 8^3 block configs with 2^m tail choices, plus
+    #       8^3 block configs with empty tail), so |B_a| = (9^3 - 8^3)*2^m + 8^3.
+    #     - In C_a = A / a: {a} unlocks y_0, y_1, y_2 independently, so each block is freely Boolean
+    #       (16 subsets, 15 without F_i), giving |C_a| = (16^3 - 15^3)*2^m + 15^3 and exact outer
+    #       contraction join-irreducibles J_out(a) = [R_0, R_1, R_2] = [1<<3, 1<<7, 1<<11] = [8, 128, 2048]
+    #       (each R_i = {y_i} holding a private element outside the union of the other two).
+    #     - For R_i = {y_i}: in block i, 8 subsets contain y_i (F_i unlocks tails regardless of the
+    #       other two blocks: 1 * 16^2 * 2^m; the 7 proper subsets containing y_i need F_j in one of
+    #       the other 2 blocks to unlock non-empty tails: 7*(16^2 - 15^2)*2^m + 7*15^2), yielding
+    #       u_{C_a}(R_i) = (16^2 + 7*(16^2 - 15^2))*2^m + 7*15^2.
+    #     - Inner witness J_0 = F_0 = {x_{0,0}, x_{0,1}, x_{0,2}, y_0} (mask 15) has unique removable
+    #       element y_0 in B_a and in A (rem = {y_0}, so J_0 in J(B_a) \ J(C_a)) and unlocks all m
+    #       tail bits directly, giving u_{B_a}(J_0) = 9^2 * 2^m and u_{C_a}(J_0) = 16^2 * 2^m.
+    #       By AllAtomReduction.lean (fixed_atom_inner_witness_projects_to_other_atom), at distinct
+    #       atom b = x_{0,0} (bit 0 != a), J_0 \ {b} = 14 projects into J_out(b) with
+    #       2 * u_{A/b}(14) = 2 * (81 + 256) * 2^m = 674 * 2^m <= |A(m)| for all m >= 0, confirming
+    #       that |max(J_out(a))| = 3 sharpness applies specifically to fixed-atom outer-only lifting
+    #       (2 * u_{C_a}(R_i) <= |A(m)| for m <= 6, failing from m = 7 onward: 124238 > 123951 at m=7,
+    #       245326 > 244015 at m=8) while inner / other-atom outer witnesses succeed.
     rules_b_two = [[0], [0], [1], [2]] + [[5, 10] for _ in range(4)]
     el_b_two_opt = generate_reachable_sets(8, rules_b_two)
     require(el_b_two_opt is not None, "TwoOuterLargeDiff-B: reachability failed")
@@ -1925,13 +1957,106 @@ def verify_universal_max_nonatom_witnesses() -> tuple[int, int]:
     min_diff_two = [
         m0 for m0 in diff_two_set if not any(y0 != m0 and (y0 & m0) == y0 for y0 in diff_two_set)
     ]
-    # Sharpness of |J_out| <= 2 at |J_out| = 3 (d = 3, k = 3, m = 8):
-    m_sh3 = 8
-    b_sh3 = (9**3 - 8**3) * (1 << m_sh3) + (8**3)
-    c_sh3 = (16**3 - 15**3) * (1 << m_sh3) + (15**3)
-    uc_r_sh3 = (1 * (16**2) + 7 * (16**2 - 15**2)) * (1 << m_sh3) + 7 * (15**2)
-    ub_j0_sh3 = (9**2) * (1 << m_sh3)
-    uc_j0_sh3 = (16**2) * (1 << m_sh3)
+
+    a9_tmc = 1 << 9
+    rules_tmc = [
+        [0], [0], [0],
+        [7, a9_tmc], [1 << 3], [1 << 4],
+        [7, a9_tmc], [1 << 6], [1 << 7],
+        [0],
+    ]
+    el_tmc_opt = generate_reachable_sets(10, rules_tmc)
+    require(el_tmc_opt is not None, "TwoMaxOuterChain-10: reachability failed")
+    el_tmc = el_tmc_opt if el_tmc_opt is not None else []
+    verify_is_antimatroid(10, el_tmc, "TwoMaxOuterChain-10")
+    el_b_tmc = [x for x in el_tmc if not (x & a9_tmc)]
+    el_c_tmc = sorted({x ^ a9_tmc for x in el_tmc if (x & a9_tmc)})
+    rem_c_tmc = verify_is_antimatroid(9, el_c_tmc, "TwoMaxOuterChain-10-C")
+    set_b_tmc = set(el_b_tmc)
+    j_out_tmc = [
+        r for r in el_c_tmc if r != 0 and rem_c_tmc[r].bit_count() == 1 and (r not in set_b_tmc)
+    ]
+    max_j_out_tmc = [
+        r for r in j_out_tmc if not any(w != r and (w & r) == r for w in j_out_tmc)
+    ]
+    require(
+        len(el_tmc) == 151
+        and len(el_b_tmc) == 23
+        and len(el_c_tmc) == 128
+        and j_out_tmc == [8, 24, 56, 64, 192, 448]
+        and max_j_out_tmc == [56, 448]
+        and all(
+            2 * sum(1 for z in el_c_tmc if (z & r) == r) == 64 < len(el_tmc)
+            for r in max_j_out_tmc
+        ),
+        f"TwoMaxOuterChain-10: unexpected |J_out|=6 -> |max(J_out)|=2 witness {j_out_tmc}",
+    )
+
+    def three_outer_closed_forms(m_val: int) -> tuple[int, int, int, int, int]:
+        b_v = (9**3 - 8**3) * (1 << m_val) + (8**3)
+        c_v = (16**3 - 15**3) * (1 << m_val) + (15**3)
+        uc_r_v = (16**2 + 7 * (16**2 - 15**2)) * (1 << m_val) + 7 * (15**2)
+        ub_j0_v = (9**2) * (1 << m_val)
+        uc_j0_v = (16**2) * (1 << m_val)
+        return b_v, c_v, uc_r_v, ub_j0_v, uc_j0_v
+
+    for m_emp in (0, 1, 2):
+        n_emp = 13 + m_emp
+        a_emp_mask = 1 << (12 + m_emp)
+        full_blocks_emp = [15 << (4 * idx_b) for idx_b in range(3)]
+        rules_sh3: list[list[int]] = []
+        for idx_b in range(3):
+            rules_sh3.extend([[0], [0], [0], [7 << (4 * idx_b), a_emp_mask]])
+        for _ in range(m_emp):
+            rules_sh3.append(list(full_blocks_emp))
+        rules_sh3.append([0])
+        el_a_sh3_opt = generate_reachable_sets(n_emp, rules_sh3)
+        require(el_a_sh3_opt is not None, f"ThreeOuterFixedAtom(m={m_emp}): reachability failed")
+        el_a_sh3 = el_a_sh3_opt if el_a_sh3_opt is not None else []
+        el_b_sh3 = [x for x in el_a_sh3 if not (x & a_emp_mask)]
+        el_c_sh3 = sorted({x ^ a_emp_mask for x in el_a_sh3 if (x & a_emp_mask)})
+        if m_emp == 0:
+            rem_a_sh3 = verify_is_antimatroid(n_emp, el_a_sh3, "ThreeOuterFixedAtom(m=0)")
+            require(
+                rem_a_sh3[15] == (1 << 3),
+                "ThreeOuterFixedAtom(m=0): expected J_0 = 15 to have unique removable element y_0 = 8",
+            )
+        if m_emp <= 1:
+            rem_b_sh3 = verify_is_antimatroid(12 + m_emp, el_b_sh3, f"ThreeOuterFixedAtom-B(m={m_emp})")
+            rem_c_sh3 = verify_is_antimatroid(12 + m_emp, el_c_sh3, f"ThreeOuterFixedAtom-C(m={m_emp})")
+            set_b_sh3 = set(el_b_sh3)
+            j_out_sh3 = [
+                r for r in el_c_sh3 if r != 0 and rem_c_sh3[r].bit_count() == 1 and (r not in set_b_sh3)
+            ]
+            require(
+                set_b_sh3.issubset(set(el_c_sh3))
+                and len(el_a_sh3) == len(el_b_sh3) + len(el_c_sh3)
+                and j_out_sh3 == [8, 128, 2048]
+                and rem_b_sh3[15] == (1 << 3)
+                and rem_c_sh3[15].bit_count() == 4,
+                f"ThreeOuterFixedAtom(m={m_emp}): expected J_out=[8,128,2048] and J_0=15 in J(B)\\J(C)",
+            )
+        b_cf, c_cf, uc_r_cf, ub_j0_cf, uc_j0_cf = three_outer_closed_forms(m_emp)
+        r_cands_sh3 = [8, 128, 2048]
+        j0_sh3 = 15
+        b0_mask = 1 << 0
+        el_b_b0 = {x for x in el_a_sh3 if not (x & b0_mask)}
+        el_c_b0 = [x ^ b0_mask for x in el_a_sh3 if (x & b0_mask)]
+        r_proj_b0 = j0_sh3 ^ b0_mask  # 14 = {x_{0,1}, x_{0,2}, y_0} in J_out(x_{0,0})
+        require(
+            len(el_b_sh3) == b_cf
+            and len(el_c_sh3) == c_cf
+            and all(sum(1 for z in el_c_sh3 if (z & r) == r) == uc_r_cf for r in r_cands_sh3)
+            and sum(1 for y in el_b_sh3 if (y & j0_sh3) == j0_sh3) == ub_j0_cf
+            and sum(1 for z in el_c_sh3 if (z & j0_sh3) == j0_sh3) == uc_j0_cf
+            and (r_proj_b0 not in el_b_b0)
+            and sum(1 for z in el_c_b0 if (z & r_proj_b0) == r_proj_b0) == ub_j0_cf + uc_j0_cf,
+            f"ThreeOuterFixedAtom(m={m_emp}): empirical counts diverged from closed-form derivation",
+        )
+
+    b_m6, c_m6, uc_r_m6, _, _ = three_outer_closed_forms(6)
+    b_m7, c_m7, uc_r_m7, ub_j0_m7, uc_j0_m7 = three_outer_closed_forms(7)
+    b_sh3, c_sh3, uc_r_sh3, ub_j0_sh3, uc_j0_sh3 = three_outer_closed_forms(8)
     require(
         len(el_b_two) == 84
         and len(el_c_two) == 121
@@ -1943,10 +2068,13 @@ def verify_universal_max_nonatom_witnesses() -> tuple[int, int]:
             2 * sum(1 for z in el_c_two if (z & r) == r) == 166 < len(el_b_two) + len(el_c_two)
             for r in j_out_two
         )
-        and 2 * uc_r_sh3 > b_sh3 + c_sh3
+        and 2 * uc_r_m6 == 63694 <= 63919 == b_m6 + c_m6
+        and 2 * uc_r_m7 == 124238 > 123951 == b_m7 + c_m7
+        and 2 * (ub_j0_m7 + uc_j0_m7) == 86272 <= 123951
+        and 2 * uc_r_sh3 == 245326 > 244015 == b_sh3 + c_sh3
         and 2 * ub_j0_sh3 <= b_sh3
         and 2 * uc_j0_sh3 <= c_sh3,
-        "TwoOuterLargeDiff / |J_out|<=2 sharpness check failed",
+        "TwoOuterLargeDiff / ThreeOuterFixedAtom fixed-atom outer-only sharpness check failed",
     )
 
     # (3) Coatom seesaw split verification:
