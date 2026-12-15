@@ -13,9 +13,11 @@ prime-gap reductions `boundedPrimeGapAtMost_162_of_growing_tiltedProbe36`,
 `boundedPrimeGapAtMost_158_of_growing_tiltedProbe35`, and
 `boundedPrimeGapAtMost_156_of_growing_tiltedProbe34`. Realizing those reductions requires a
 **concrete `N`-dependent divisor-sum profile family `(EF N, EU N, EV N)`** for which:
-1. `TotalModulusWellFormed` and `max (L_F N) (L_U N) < N` hold **unconditionally**;
+1. `TotalModulusWellFormed` (per-tuple `tupleLcm d = tupleProd d ≤ R_scale θ N`, as distinct from
+   the support-wide LCM `DivisorExpr.combinedModulus = supp.lcm tupleLcm`) and
+   `max (L_F N) (L_U N) < N` hold **unconditionally**;
 2. the physical divisor probe `EV N` is an explicit squarefree truncated-Möbius linear + pair probe
-   supported on combined modulus `≤ N^{ρ_V}`; and
+   supported on per-tuple product `≤ N^{ρ_V}`; and
 3. the degree-4 `ℓ¹` CRT remainder `tiltedCrtError (u N) (w N) (EF N) (EU N) (EV N)` is proved
    **unconditionally** to be `o(N / (log N)^k)` whenever `2 * (Y + ρ_V) < 1`.
 
@@ -302,15 +304,22 @@ lemma abs_physicalProbeProfile_le {k : ℕ} {ρ_V : ℝ} (hρ : 0 < ρ_V)
     · dsimp; rw [abs_zero]; positivity
   · rw [abs_zero]; positivity
 
-/-- Concrete `N`-dependent outer divisor expression `EF(N)` of combined modulus `≤ N^Y`. -/
+/-- Concrete `N`-dependent outer divisor expression `EF(N)` with per-tuple modulus
+`tupleLcm d = tupleProd d ≤ R_scale Y N ≤ N^Y` (`DivisorExpr.TotalModulusWellFormed`, as distinct
+from the support-wide LCM `DivisorExpr.combinedModulus = supp.lcm tupleLcm`). Note that degree-`1`
+boundary vanishing `(1 - s₁ / Y)` suffices for sub-scale `tiltedCrtError`, while asymptotic
+`O((log N)^{-k})` ordinary decay requires boundary-vanishing order `m ≥ k` or Selberg
+orthogonalization (formalized in `SelbergOrthogonalSimplexProfile.lean`). -/
 noncomputable def concreteEF (k W : ℕ) (Y c₀ c₁ c₂ : ℝ) (N : ℕ) : DivisorExpr k :=
   simplexMobiusExpr W (R_scale Y N) N (concretePolySimplexProfile Y c₀ c₁ c₂)
 
-/-- Concrete `N`-dependent inner prime-side expression `EU(N)` of combined modulus `≤ N^X`. -/
+/-- Concrete `N`-dependent inner prime-side expression `EU(N)` with per-tuple modulus
+`tupleLcm d = tupleProd d ≤ R_scale X N ≤ N^X` (`DivisorExpr.TotalModulusWellFormed`). -/
 noncomputable def concreteEU (k W : ℕ) (X d₀ d₁ d₂ : ℝ) (N : ℕ) : DivisorExpr k :=
   simplexMobiusExpr W (R_scale X N) N (concretePolySimplexProfile X d₀ d₁ d₂)
 
-/-- Concrete `N`-dependent physical truncated-Möbius probe `EV(N)` of combined modulus `≤ N^{ρ_V}`. -/
+/-- Concrete `N`-dependent physical truncated-Möbius probe `EV(N)` with per-tuple modulus
+`tupleLcm d = tupleProd d ≤ R_scale ρ_V N ≤ N^{ρ_V}` (`DivisorExpr.TotalModulusWellFormed`). -/
 noncomputable def concreteEV (k W : ℕ) (ρ_V c_star b_L b_H : ℝ) (N : ℕ) : DivisorExpr k :=
   simplexMobiusExpr W (R_scale ρ_V N) N (physicalProbeProfile ρ_V c_star b_L b_H)
 
