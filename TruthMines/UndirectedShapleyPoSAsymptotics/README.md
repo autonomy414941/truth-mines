@@ -584,3 +584,9 @@ bounded-load $\le 128$ chain assemblies at every intermediate `IsEoptLocalMin E_
 an unconditional $O(1)$ upper bound reduces solely to super-edges in the intermediate-load window
 ($129 \le L < 2 H_n$) whose final witness never carried load-$\le 128$ edges of cost
 $\ge 256^{\alpha - 1}$ at any `IsEoptLocalMin E_opt` trajectory state.
+
+- `ArborescenceEarTransfer.lean` — loop-free bypass decomposition and visitor-prefix disjointness for single zero-load external ears on `IsEoptLocalMin` arborescences.
+- `ClosestVisitorEarTransfer.lean` — minimum-external-cost critical-ear selection (`IsCriticalZeroLoadExtEar`), closest-visitor transfer, and `(Vis.card : ℝ) * walkEdgeCost E_ear < walkEdgeCost P_ab`.
+- `StoppedRootPrefixHelpers.lean` — heavy-chain-stopped root prefix validity (`IsStoppedRootPrefixValid`), prefix closure, and external-edge stopping (`ext_edge_of_stoppedRoot_step`).
+- `StoppedRootChainDeletion.lean` — earliest-hit outside-visitor assignment and load-`0` internal outgoing-edge deletion on heavy same-visitor chains (`stoppedRoot_heavyChain_exists_deleted_edge`).
+- `StoppedRootDirectAnchorAbsorption.lean` — scheduled direct-anchor heavy-chain-stopped two-wing abandon-or-absorb step (`scheduled_stoppedRoot_directAnchor_abandon_or_absorb`) eliminating the `lcaBridgeWalk` backward-walking loophole.
