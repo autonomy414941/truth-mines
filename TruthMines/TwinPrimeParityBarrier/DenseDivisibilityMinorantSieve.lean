@@ -11,7 +11,7 @@ public import Mathlib.Tactic.Linarith
 public import Mathlib.Tactic.NormNum
 public import Mathlib.Tactic.Positivity
 public import Mathlib.Tactic.Ring
-public import TruthMines.TwinPrimeParityBarrier.Defs
+public import TruthMines.TwinPrimeParityBarrier.PrimeBlindDivisorSieve
 
 /-!
 # $r$-Fold Dense Divisibility, Two-Root LCM Transfer, and Minorant Residual-Square Recovery
@@ -33,9 +33,9 @@ CRT-coherent $k$-tuple sieve moduli $W\,\mathrm{lcm}(d, e)$:
    $\mathrm{lcm}(d, e) > X$ without assuming $\gcd(D, E) = 1$.
 
 2. **Signed Prime Minorant Residual-Square Quadratic Recovery & $\mathrm{DHL}[36, 2] / [35, 2]$
-   Bridge (`minorant_residual_square_recovery_ge`, `dhl_two_of_recovered_minorant_score`,
-    `boundedPrimeGapAtMost_162_of_recovered_score36`,
-    `boundedPrimeGapAtMost_158_of_recovered_score35`)**:
+   Bridge (`minorant_residual_square_recovery_ge`,
+    `exists_two_primes_of_recovered_minorant_score`,
+    `boundedPrimeGapAtMost_of_primeBlind_recovered_minorant`)**:
    Proves from first principles that for any non-negative prime indicator $P_i(n) \ge 0$ and
    non-negative composite penalty $b_i(n) \ge 0$ (forming the signed minorant
    $\varrho_i = P_i - b_i$), completing the square along any recovery profile $C_i(n)$ recovers
@@ -647,62 +647,151 @@ theorem exists_two_primes_of_recovered_minorant_score
       _ = (A n) ^ 2 := one_mul _
   linarith
 
-/-- **`DHL[k, 2]` from Arbitrarily Large Recovered Minorant Score Windows**:
-If for every admissible `k`-tuple `H` and every `N₀`, some finite window `S ⊆ [N₀, ∞)` achieves
-recovered minorant score strictly above `∑_{n ∈ S} A(n)^2`, then `DHL k 2` holds. -/
-theorem dhl_two_of_recovered_minorant_score (k : ℕ)
-    (hWin : ∀ (H : Finset ℕ), H.card = k → IsAdmissibleTuple H → ∀ N₀ : ℕ,
-      ∃ (S : Finset ℕ) (b : ℕ → ℕ → ℝ) (A : ℕ → ℝ) (B₀ C : ℕ → ℕ → ℝ),
-        (∀ n ∈ S, N₀ ≤ n) ∧
-        (∀ h ∈ H, ∀ n ∈ S, 0 ≤ b h n) ∧
-        (∀ h ∈ H, 0 < ∑ n ∈ S, (if Nat.Prime (n + h) then (1 : ℝ) else 0) * (C h n) ^ 2) ∧
-        (∑ n ∈ S, (A n) ^ 2) <
-          ∑ h ∈ H,
-            ((∑ n ∈ S, (if Nat.Prime (n + h) then (1 : ℝ) else 0) *
-                (2 * A n * B₀ h n - (B₀ h n) ^ 2)) +
-              (max 0
-                ((∑ n ∈ S, ((if Nat.Prime (n + h) then (1 : ℝ) else 0) - b h n) *
-                    (A n - B₀ h n) * C h n) -
-                  Real.sqrt (∑ n ∈ S, b h n * (A n - B₀ h n) ^ 2) *
-                    Real.sqrt (∑ n ∈ S, b h n * (C h n) ^ 2))) ^ 2 /
-                (∑ n ∈ S, (if Nat.Prime (n + h) then (1 : ℝ) else 0) * (C h n) ^ 2))) :
-    DHL k 2 := by
-  intro H hcard hadm
-  rw [Filter.frequently_atTop]
-  intro N₀
-  rcases hWin H hcard hadm N₀ with ⟨S, b, A, B₀, C, hSN₀, hb, hPC, hscore⟩
-  rcases exists_two_primes_of_recovered_minorant_score S H b A B₀ C hb hPC hscore with
-    ⟨n, hnS, h2⟩
-  exact ⟨n, hSN₀ n hnS, h2⟩
-
-/-- General single-tuple recovered-minorant prime-gap theorem: if a finite shift tuple `H ⊆ [0, g]`
-achieves recovered minorant score strictly above `∑_{n ∈ S} A(n)^2` on windows at arbitrarily large
-heights, then `BoundedPrimeGapAtMost 1 g` (`H₁ ≤ g`) holds unconditionally. -/
-theorem boundedPrimeGapAtMost_of_tuple_recovered_score
-    (H : Finset ℕ) (g : ℕ) (hdiam : ∀ h ∈ H, h ≤ g)
-    (hWin : ∀ N₀ : ℕ,
-      ∃ (S : Finset ℕ) (b : ℕ → ℕ → ℝ) (A : ℕ → ℝ) (B₀ C : ℕ → ℕ → ℝ),
-        (∀ n ∈ S, N₀ ≤ n) ∧
-        (∀ h ∈ H, ∀ n ∈ S, 0 ≤ b h n) ∧
-        (∀ h ∈ H,
-          0 < ∑ n ∈ S, (if Nat.Prime (n + h) then (1 : ℝ) else 0) * (C h n) ^ 2) ∧
-        (∑ n ∈ S, (A n) ^ 2) <
-          ∑ h ∈ H,
-            ((∑ n ∈ S, (if Nat.Prime (n + h) then (1 : ℝ) else 0) *
-                (2 * A n * B₀ h n - (B₀ h n) ^ 2)) +
-              (max 0
-                ((∑ n ∈ S, ((if Nat.Prime (n + h) then (1 : ℝ) else 0) - b h n) *
-                    (A n - B₀ h n) * C h n) -
-                  Real.sqrt (∑ n ∈ S, b h n * (A n - B₀ h n) ^ 2) *
-                    Real.sqrt (∑ n ∈ S, b h n * (C h n) ^ 2))) ^ 2 /
-                (∑ n ∈ S, (if Nat.Prime (n + h) then (1 : ℝ) else 0) * (C h n) ^ 2))) :
+/-- **Prime-Blind Wheel-Window Recovered-Minorant Prime-Gap Theorem (`H₁ ≤ g`)**:
+Replaces post-hoc arbitrary functions `(S, A, B₀, C)` (which could otherwise concentrate on a
+known prime-pair translate) with prime-blind divisor-summed sieve weights
+`A(n) = tupleDivisorSum h 𝒟_A lam_A n`, `B₀(i, n) = tupleDivisorSum h (𝒟_B i) (lam_B i) n`, and
+`C(i, n) = tupleDivisorSum h (𝒟_C i) (lam_C i) n` supported below `R N < N` on the canonical
+progression `wheelWindow (W N) (b₀ N) N = [N, 2N) ∩ (b₀ mod W)`. -/
+theorem boundedPrimeGapAtMost_of_primeBlind_recovered_minorant
+    {k : ℕ} (h : Fin k → ℕ) (hinj : Function.Injective h) (g : ℕ) (hdiam : ∀ i : Fin k, h i ≤ g)
+    (W b₀ R : ℕ → ℕ)
+    (𝒟_A : ℕ → Finset (Fin k → ℕ)) (lam_A : ℕ → (Fin k → ℕ) → ℝ)
+    (𝒟_B 𝒟_C : ℕ → Fin k → Finset (Fin k → ℕ))
+    (lam_B lam_C : ℕ → Fin k → (Fin k → ℕ) → ℝ)
+    (b_pen : ℕ → ℕ → ℕ → ℝ)
+    (hfreq : ∃ᶠ N in Filter.atTop,
+      R N < N ∧
+      (∀ d ∈ 𝒟_A N, ∀ j : Fin k, d j ≤ R N) ∧
+      (∀ i : Fin k, ∀ d ∈ 𝒟_B N i, ∀ j : Fin k, d j ≤ R N) ∧
+      (∀ i : Fin k, ∀ d ∈ 𝒟_C N i, ∀ j : Fin k, d j ≤ R N) ∧
+      (∀ s ∈ Finset.univ.image h, ∀ n ∈ wheelWindow (W N) (b₀ N) N, 0 ≤ b_pen N s n) ∧
+      (∀ i : Fin k,
+        0 < ∑ n ∈ wheelWindow (W N) (b₀ N) N,
+          (if Nat.Prime (n + h i) then (1 : ℝ) else 0) *
+            (erasedDivisorSum h i (𝒟_C N i) (lam_C N i) n) ^ 2) ∧
+      (∑ n ∈ wheelWindow (W N) (b₀ N) N,
+        (tupleDivisorSum h (𝒟_A N) (lam_A N) n) ^ 2) <
+        ∑ i : Fin k,
+          ((∑ n ∈ wheelWindow (W N) (b₀ N) N,
+              (if Nat.Prime (n + h i) then (1 : ℝ) else 0) *
+                (2 * erasedDivisorSum h i (𝒟_A N) (lam_A N) n *
+                    erasedDivisorSum h i (𝒟_B N i) (lam_B N i) n -
+                  (erasedDivisorSum h i (𝒟_B N i) (lam_B N i) n) ^ 2)) +
+            (max 0
+              ((∑ n ∈ wheelWindow (W N) (b₀ N) N,
+                  ((if Nat.Prime (n + h i) then (1 : ℝ) else 0) - b_pen N (h i) n) *
+                    (tupleDivisorSum h (𝒟_A N) (lam_A N) n -
+                      tupleDivisorSum h (𝒟_B N i) (lam_B N i) n) *
+                    tupleDivisorSum h (𝒟_C N i) (lam_C N i) n) -
+                Real.sqrt (∑ n ∈ wheelWindow (W N) (b₀ N) N,
+                    b_pen N (h i) n *
+                      (tupleDivisorSum h (𝒟_A N) (lam_A N) n -
+                        tupleDivisorSum h (𝒟_B N i) (lam_B N i) n) ^ 2) *
+                  Real.sqrt (∑ n ∈ wheelWindow (W N) (b₀ N) N,
+                    b_pen N (h i) n *
+                      (tupleDivisorSum h (𝒟_C N i) (lam_C N i) n) ^ 2))) ^ 2 /
+              (∑ n ∈ wheelWindow (W N) (b₀ N) N,
+                (if Nat.Prime (n + h i) then (1 : ℝ) else 0) *
+                  (erasedDivisorSum h i (𝒟_C N i) (lam_C N i) n) ^ 2))) :
     BoundedPrimeGapAtMost 1 g := by
   rw [BoundedPrimeGapAtMost, Filter.frequently_atTop]
+  rw [Filter.frequently_atTop] at hfreq
   intro n0
-  rcases hWin (nthPrime n0 + 1) with ⟨S, b, A, B₀, C, hSN₀, hb, hPC, hscore⟩
-  rcases exists_two_primes_of_recovered_minorant_score S H b A B₀ C hb hPC hscore with
-    ⟨n, hnS, h2⟩
-  set Pset := (H.filter (fun h => Nat.Prime (n + h))).image (fun h => n + h)
+  rcases hfreq (nthPrime n0 + 1) with
+    ⟨N, hN_ge, hRN, hRA, hRB, hRC, hb_nn, hPC_erased, hscore_erased⟩
+  let S := wheelWindow (W N) (b₀ N) N
+  let Hset := Finset.univ.image h
+  let A (n : ℕ) : ℝ := tupleDivisorSum h (𝒟_A N) (lam_A N) n
+  let Bfn (s n : ℕ) : ℝ :=
+    if hs : ∃ i : Fin k, h i = s then
+      tupleDivisorSum h (𝒟_B N (Classical.choose hs)) (lam_B N (Classical.choose hs)) n
+    else 0
+  let Cfn (s n : ℕ) : ℝ :=
+    if hs : ∃ i : Fin k, h i = s then
+      tupleDivisorSum h (𝒟_C N (Classical.choose hs)) (lam_C N (Classical.choose hs)) n
+    else 0
+  have hchoose_eq : ∀ i : Fin k,
+      Classical.choose (⟨i, rfl⟩ : ∃ j : Fin k, h j = h i) = i := fun i =>
+    hinj (Classical.choose_spec (⟨i, rfl⟩ : ∃ j : Fin k, h j = h i))
+  have hBfn_at : ∀ i : Fin k, ∀ n : ℕ,
+      Bfn (h i) n = tupleDivisorSum h (𝒟_B N i) (lam_B N i) n := by
+    intro i n
+    have hex : ∃ j : Fin k, h j = h i := ⟨i, rfl⟩
+    simp only [Bfn, hex, ↓reduceDIte, hchoose_eq i]
+  have hCfn_at : ∀ i : Fin k, ∀ n : ℕ,
+      Cfn (h i) n = tupleDivisorSum h (𝒟_C N i) (lam_C N i) n := by
+    intro i n
+    have hex : ∃ j : Fin k, h j = h i := ⟨i, rfl⟩
+    simp only [Cfn, hex, ↓reduceDIte, hchoose_eq i]
+  have herase_A : ∀ i : Fin k, ∀ n ∈ S, Nat.Prime (n + h i) →
+      A n = erasedDivisorSum h i (𝒟_A N) (lam_A N) n := by
+    intro i n hn hp
+    have hn_ge : N ≤ n := (Finset.mem_Ico.mp (Finset.mem_filter.mp hn).1).1
+    exact tupleDivisorSum_eq_erasedDivisorSum_of_prime h i (𝒟_A N) (lam_A N)
+      (fun d hd => hRA d hd i) (by omega) hp
+  have herase_B : ∀ i : Fin k, ∀ n ∈ S, Nat.Prime (n + h i) →
+      tupleDivisorSum h (𝒟_B N i) (lam_B N i) n =
+        erasedDivisorSum h i (𝒟_B N i) (lam_B N i) n := by
+    intro i n hn hp
+    have hn_ge : N ≤ n := (Finset.mem_Ico.mp (Finset.mem_filter.mp hn).1).1
+    exact tupleDivisorSum_eq_erasedDivisorSum_of_prime h i (𝒟_B N i) (lam_B N i)
+      (fun d hd => hRB i d hd i) (by omega) hp
+  have herase_C : ∀ i : Fin k, ∀ n ∈ S, Nat.Prime (n + h i) →
+      tupleDivisorSum h (𝒟_C N i) (lam_C N i) n =
+        erasedDivisorSum h i (𝒟_C N i) (lam_C N i) n := by
+    intro i n hn hp
+    have hn_ge : N ≤ n := (Finset.mem_Ico.mp (Finset.mem_filter.mp hn).1).1
+    exact tupleDivisorSum_eq_erasedDivisorSum_of_prime h i (𝒟_C N i) (lam_C N i)
+      (fun d hd => hRC i d hd i) (by omega) hp
+  have hPC_eq : ∀ i : Fin k,
+      (∑ n ∈ S, (if Nat.Prime (n + h i) then (1 : ℝ) else 0) * (Cfn (h i) n) ^ 2) =
+      ∑ n ∈ S, (if Nat.Prime (n + h i) then (1 : ℝ) else 0) *
+        (erasedDivisorSum h i (𝒟_C N i) (lam_C N i) n) ^ 2 := by
+    intro i
+    refine Finset.sum_congr rfl fun n hn => ?_
+    rw [hCfn_at i n]
+    by_cases hp : Nat.Prime (n + h i)
+    · simp [hp, herase_C i n hn hp]
+    · simp [hp]
+  have hPC_H : ∀ s ∈ Hset,
+      0 < ∑ n ∈ S, (if Nat.Prime (n + s) then (1 : ℝ) else 0) * (Cfn s n) ^ 2 := by
+    intro s hs
+    rcases Finset.mem_image.mp hs with ⟨i, _, rfl⟩
+    rw [hPC_eq i]
+    exact hPC_erased i
+  have hscore_H : (∑ n ∈ S, (A n) ^ 2) <
+      ∑ s ∈ Hset,
+        ((∑ n ∈ S, (if Nat.Prime (n + s) then (1 : ℝ) else 0) *
+            (2 * A n * Bfn s n - (Bfn s n) ^ 2)) +
+          (max 0
+            ((∑ n ∈ S, ((if Nat.Prime (n + s) then (1 : ℝ) else 0) - b_pen N s n) *
+                (A n - Bfn s n) * Cfn s n) -
+              Real.sqrt (∑ n ∈ S, b_pen N s n * (A n - Bfn s n) ^ 2) *
+                Real.sqrt (∑ n ∈ S, b_pen N s n * (Cfn s n) ^ 2))) ^ 2 /
+            (∑ n ∈ S, (if Nat.Prime (n + s) then (1 : ℝ) else 0) * (Cfn s n) ^ 2)) := by
+    dsimp [Hset]
+    rw [Finset.sum_image (fun i _ j _ hij => hinj hij)]
+    refine hscore_erased.trans_eq (Finset.sum_congr rfl fun i _ => ?_)
+    have hmain_eq :
+        (∑ n ∈ S, (if Nat.Prime (n + h i) then (1 : ℝ) else 0) *
+          (2 * erasedDivisorSum h i (𝒟_A N) (lam_A N) n *
+              erasedDivisorSum h i (𝒟_B N i) (lam_B N i) n -
+            (erasedDivisorSum h i (𝒟_B N i) (lam_B N i) n) ^ 2)) =
+        ∑ n ∈ S, (if Nat.Prime (n + h i) then (1 : ℝ) else 0) *
+          (2 * A n * Bfn (h i) n - (Bfn (h i) n) ^ 2) := by
+      refine Finset.sum_congr rfl fun n hn => ?_
+      rw [hBfn_at i n]
+      by_cases hp : Nat.Prime (n + h i)
+      · simp [hp, herase_A i n hn hp, herase_B i n hn hp]
+      · simp [hp]
+    rw [hmain_eq, ← hPC_eq i]
+    simp only [hBfn_at i, hCfn_at i]
+    rfl
+  rcases exists_two_primes_of_recovered_minorant_score S Hset (b_pen N) A Bfn Cfn
+    hb_nn hPC_H hscore_H with ⟨n, hnS, h2⟩
+  have hn_ge_N : N ≤ n := (Finset.mem_Ico.mp (Finset.mem_filter.mp hnS).1).1
+  set Pset := (Hset.filter (fun s => Nat.Prime (n + s))).image (fun s => n + s)
   have hP_card : 2 ≤ Pset.card := by
     rw [Finset.card_image_of_injective _ (add_right_injective n)]
     exact h2
@@ -712,74 +801,33 @@ theorem boundedPrimeGapAtMost_of_tuple_recovered_score
   have hmin_mem : q_min ∈ Pset := Finset.min'_mem Pset hP_ne
   have hmax_mem : q_max ∈ Pset := Finset.max'_mem Pset hP_ne
   have hP_prime : ∀ q ∈ Pset, Nat.Prime q := fun q hq => by
-    rcases Finset.mem_image.mp hq with ⟨h, hh, rfl⟩
-    exact (Finset.mem_filter.mp hh).2
+    rcases Finset.mem_image.mp hq with ⟨s, hs, rfl⟩
+    exact (Finset.mem_filter.mp hs).2
   have hP_bd : ∀ q ∈ Pset, n ≤ q ∧ q ≤ n + g := fun q hq => by
-    rcases Finset.mem_image.mp hq with ⟨h, hh, rfl⟩
-    have := hdiam h (Finset.mem_filter.mp hh).1
+    rcases Finset.mem_image.mp hq with ⟨s, hs, rfl⟩
+    rcases Finset.mem_image.mp (Finset.mem_filter.mp hs).1 with ⟨i, _, rfl⟩
+    have := hdiam i
     omega
   let idx := Nat.count Nat.Prime q_min
   have hidx_eq : nthPrime idx = q_min := nthPrime_count (hP_prime q_min hmin_mem)
-  have hn_ge := hSN₀ n hnS
   have hmin_bd := hP_bd q_min hmin_mem
   have hmax_bd := hP_bd q_max hmax_mem
   have hn0_lt : n0 < idx := by
-    rw [← nthPrime_strictMono.lt_iff_lt, hidx_eq]; omega
+    rw [← nthPrime_strictMono.lt_iff_lt, hidx_eq]
+    omega
   have hlt_max : q_min < q_max := by
     by_contra hge
     have heq : q_min = q_max := le_antisymm (Finset.min'_le Pset q_max hmax_mem) (by omega)
     have hsub : Pset ⊆ {q_min} := fun q hq => Finset.mem_singleton.mpr
       (le_antisymm ((Finset.le_max' Pset q hq).trans_eq heq.symm) (Finset.min'_le Pset q hq))
     have := Finset.card_le_card hsub
-    simp at this; omega
+    simp at this
+    omega
   have hnext : nthPrime (idx + 1) ≤ q_max :=
     nthPrime_le_of_prime_gt (hP_prime q_max hmax_mem) (by rwa [hidx_eq])
   refine ⟨idx, Nat.le_of_lt hn0_lt, ?_⟩
   unfold primeGap
   rw [hidx_eq]
   omega
-
-/-- Direct single-tuple recovered-minorant prime-gap theorem `H₁ ≤ 162` on `narrowTuple36`
-(bypassing universal `DHL 36 2` quantification over all 36-tuples). -/
-theorem boundedPrimeGapAtMost_162_of_recovered_score36
-    (hWin : ∀ N₀ : ℕ,
-      ∃ (S : Finset ℕ) (b : ℕ → ℕ → ℝ) (A : ℕ → ℝ) (B₀ C : ℕ → ℕ → ℝ),
-        (∀ n ∈ S, N₀ ≤ n) ∧
-        (∀ h ∈ narrowTuple36, ∀ n ∈ S, 0 ≤ b h n) ∧
-        (∀ h ∈ narrowTuple36,
-          0 < ∑ n ∈ S, (if Nat.Prime (n + h) then (1 : ℝ) else 0) * (C h n) ^ 2) ∧
-        (∑ n ∈ S, (A n) ^ 2) <
-          ∑ h ∈ narrowTuple36,
-            ((∑ n ∈ S, (if Nat.Prime (n + h) then (1 : ℝ) else 0) *
-                (2 * A n * B₀ h n - (B₀ h n) ^ 2)) +
-              (max 0
-                ((∑ n ∈ S, ((if Nat.Prime (n + h) then (1 : ℝ) else 0) - b h n) *
-                    (A n - B₀ h n) * C h n) -
-                  Real.sqrt (∑ n ∈ S, b h n * (A n - B₀ h n) ^ 2) *
-                    Real.sqrt (∑ n ∈ S, b h n * (C h n) ^ 2))) ^ 2 /
-                (∑ n ∈ S, (if Nat.Prime (n + h) then (1 : ℝ) else 0) * (C h n) ^ 2))) :
-    BoundedPrimeGapAtMost 1 162 :=
-  boundedPrimeGapAtMost_of_tuple_recovered_score narrowTuple36 162 (by decide) hWin
-
-/-- Direct single-tuple recovered-minorant prime-gap theorem `H₁ ≤ 158` on `narrowTuple35`. -/
-theorem boundedPrimeGapAtMost_158_of_recovered_score35
-    (hWin : ∀ N₀ : ℕ,
-      ∃ (S : Finset ℕ) (b : ℕ → ℕ → ℝ) (A : ℕ → ℝ) (B₀ C : ℕ → ℕ → ℝ),
-        (∀ n ∈ S, N₀ ≤ n) ∧
-        (∀ h ∈ narrowTuple35, ∀ n ∈ S, 0 ≤ b h n) ∧
-        (∀ h ∈ narrowTuple35,
-          0 < ∑ n ∈ S, (if Nat.Prime (n + h) then (1 : ℝ) else 0) * (C h n) ^ 2) ∧
-        (∑ n ∈ S, (A n) ^ 2) <
-          ∑ h ∈ narrowTuple35,
-            ((∑ n ∈ S, (if Nat.Prime (n + h) then (1 : ℝ) else 0) *
-                (2 * A n * B₀ h n - (B₀ h n) ^ 2)) +
-              (max 0
-                ((∑ n ∈ S, ((if Nat.Prime (n + h) then (1 : ℝ) else 0) - b h n) *
-                    (A n - B₀ h n) * C h n) -
-                  Real.sqrt (∑ n ∈ S, b h n * (A n - B₀ h n) ^ 2) *
-                    Real.sqrt (∑ n ∈ S, b h n * (C h n) ^ 2))) ^ 2 /
-                (∑ n ∈ S, (if Nat.Prime (n + h) then (1 : ℝ) else 0) * (C h n) ^ 2))) :
-    BoundedPrimeGapAtMost 1 158 :=
-  boundedPrimeGapAtMost_of_tuple_recovered_score narrowTuple35 158 (by decide) hWin
 
 end TruthMines.TwinPrimeParityBarrier

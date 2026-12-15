@@ -261,6 +261,76 @@ theorem abs_bilinearShiftedLiouville_lt_of_offDiagonal_saving
       _ < 1 * ((U.card : ℝ) * (V.card : ℝ)) :=
         mul_lt_mul_of_pos_right hsqrt_lt1 hUV_pos
       _ = (U.card : ℝ) * (V.card : ℝ) := one_mul _
+/-- **Window Quarter-Rough Twin-Prime Existence from Type-II Bilinear Off-Diagonal Dispersion**:
+Connects `abs_bilinearShiftedLiouville_lt_of_offDiagonal_saving` directly to
+`exists_twinPrime_inWindow_of_quarterRough_liouville_defect` when the shifted Liouville sum on
+`siftedTwinCandidates z D N` (`N + 2 < z^4`) decomposes into a Type-II bilinear correlation on
+`U × V` plus a remainder `E_rem` bounded below the net candidate-minus-triprime budget. -/
+theorem exists_twinPrime_inWindow_of_bilinear_quarterRough_dispersion
+    {z D N : ℕ} (hzD : z ≤ D) (hrough4 : N + 2 < z ^ 4)
+    (U V : Finset ℕ) (α β : ℕ → ℝ) {η E_rem : ℝ}
+    (hU : 2 ≤ U.card) (hV : 1 ≤ V.card) (hη0 : 0 < η) (hη1 : η ≤ 1)
+    (hα : ∀ u ∈ U, |α u| ≤ 1) (hβ : ∀ v ∈ V, |β v| ≤ 1)
+    (hoff : (∑ u₁ ∈ U, ∑ u₂ ∈ U.erase u₁,
+        α u₁ * α u₂ *
+          ∑ v ∈ V, (liouvilleSign (u₁ * v + 2) : ℝ) * (liouvilleSign (u₂ * v + 2) : ℝ)) ≤
+      (1 - η) * (U.card : ℝ) * ((U.card : ℝ) - 1) * (V.card : ℝ))
+    (hdecomp : |((∑ p ∈ siftedTwinCandidates z D N, liouvilleSign (p + 2) : ℤ) : ℝ) -
+        bilinearCorrelation U V α β (fun n => (liouvilleSign (n + 2) : ℝ))| ≤ E_rem)
+    (hbudget : Real.sqrt (1 - η * (1 - 1 / (U.card : ℝ))) * (U.card : ℝ) * (V.card : ℝ) + E_rem <
+        ((siftedTwinCandidates z D N).card : ℝ) -
+          2 * ((siftedTriprimeShifts z D N).card : ℝ)) :
+    ∃ p ∈ Finset.Ioc D N, Nat.Prime p ∧ Nat.Prime (p + 2) := by
+  have hbil := (abs_bilinearShiftedLiouville_lt_of_offDiagonal_saving
+    U V α β 2 hU hV hη0 hη1 hα hβ hoff).1
+  have hsum_le : ((∑ p ∈ siftedTwinCandidates z D N, liouvilleSign (p + 2) : ℤ) : ℝ) ≤
+      Real.sqrt (1 - η * (1 - 1 / (U.card : ℝ))) * (U.card : ℝ) * (V.card : ℝ) + E_rem := by
+    have h1 := (abs_le.mp hdecomp).2
+    have h2 := le_abs_self (bilinearCorrelation U V α β (fun n => (liouvilleSign (n + 2) : ℝ)))
+    linarith
+  have hlt_real : ((∑ p ∈ siftedTwinCandidates z D N, liouvilleSign (p + 2) : ℤ) : ℝ) <
+      ((((siftedTwinCandidates z D N).card : ℤ) -
+        2 * ((siftedTriprimeShifts z D N).card : ℤ) : ℤ) : ℝ) := by
+    push_cast at hsum_le ⊢
+    linarith
+  exact exists_twinPrime_inWindow_of_quarterRough_liouville_defect hzD hrough4
+    (by exact_mod_cast hlt_real)
+
+/-- **Macro-Scale `twinSieveScale`-Calibrated Bilinear Dispersion Criterion for `TwinPrimeConjecture`**:
+Requires the post-dispersion net margin (after subtracting both the bilinear off-diagonal bound and
+the non-bilinear remainder `E_rem N`) to be at least `c₀ * twinSieveScale C₂ N` (`c₀ > 0`,
+`β > 1 / 4`), ensuring genuine `N / (log N)^2`-scale dominance. -/
+theorem twinPrimeConjecture_of_macroScale_bilinear_quarterRough
+    {β_exp c₀ C₂ η : ℝ} (hβ_exp : 1 / 4 < β_exp) (hc₀ : 0 < c₀) (hC₂ : 0 < C₂)
+    (hη0 : 0 < η) (hη1 : η ≤ 1)
+    (U V : ℕ → Finset ℕ) (α β : ℕ → ℕ → ℝ) (E_rem : ℕ → ℝ)
+    (hfreq : ∃ᶠ N in Filter.atTop,
+      2 ≤ (U N).card ∧ 1 ≤ (V N).card ∧
+      (∀ u ∈ U N, |α N u| ≤ 1) ∧ (∀ v ∈ V N, |β N v| ≤ 1) ∧
+      (∑ u₁ ∈ U N, ∑ u₂ ∈ (U N).erase u₁,
+        α N u₁ * α N u₂ *
+          ∑ v ∈ V N, (liouvilleSign (u₁ * v + 2) : ℝ) * (liouvilleSign (u₂ * v + 2) : ℝ)) ≤
+        (1 - η) * ((U N).card : ℝ) * (((U N).card : ℝ) - 1) * ((V N).card : ℝ) ∧
+      |((∑ p ∈ siftedTwinCandidates ⌊(N : ℝ) ^ β_exp⌋₊ ⌊(N : ℝ) ^ β_exp⌋₊ N,
+          liouvilleSign (p + 2) : ℤ) : ℝ) -
+        bilinearCorrelation (U N) (V N) (α N) (β N) (fun n => (liouvilleSign (n + 2) : ℝ))| ≤
+          E_rem N ∧
+      c₀ * twinSieveScale C₂ N ≤
+        (((siftedTwinCandidates ⌊(N : ℝ) ^ β_exp⌋₊ ⌊(N : ℝ) ^ β_exp⌋₊ N).card : ℝ) -
+          2 * ((siftedTriprimeShifts ⌊(N : ℝ) ^ β_exp⌋₊ ⌊(N : ℝ) ^ β_exp⌋₊ N).card : ℝ)) -
+          (Real.sqrt (1 - η * (1 - 1 / ((U N).card : ℝ))) *
+            ((U N).card : ℝ) * ((V N).card : ℝ) + E_rem N)) :
+    TwinPrimeConjecture := by
+  refine twinPrimeConjecture_of_macroScale_quarterRough_liouville hβ_exp hc₀ hC₂ ?_
+  refine hfreq.mp (Filter.Eventually.of_forall fun N hN => ?_)
+  rcases hN with ⟨hU, hV, hα, hβ, hoff, hdecomp, hscale⟩
+  have hbil := (abs_bilinearShiftedLiouville_lt_of_offDiagonal_saving
+    (U N) (V N) (α N) (β N) 2 hU hV hη0 hη1 hα hβ hoff).1
+  have h1 := (abs_le.mp hdecomp).2
+  have h2 := le_abs_self (bilinearCorrelation (U N) (V N) (α N) (β N)
+    (fun n => (liouvilleSign (n + 2) : ℝ)))
+  linarith
+
 /-! ### Part 2: Exact `ZMod M` Discrete Fourier Transform & Major/Minor-Arc Spectral Bound -/
 
 /-- Canonical additive character `e(k / M) = exp(2πi k / M)` on `ZMod M`. -/

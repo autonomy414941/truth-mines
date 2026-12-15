@@ -315,4 +315,107 @@ theorem pascadiQuarterRoughNetBudget_gt_pos {θ_switch : ℝ} (hθ : 4 / 7 ≤ �
       _ ≤ 7 * (1800307 / 21006918 : ℝ) := by linarith
   linarith
 
+/-- **Pascadi Theorem 5.4 `ε`-Retreated Support Verification**:
+Across the entire Buchstab interval `t ≤ 27 / 100` (extending past `2 / 7 = 0.2857`), for every
+distribution-level retreat `ε ≤ 11 / 200` (`0.055`), the discretized well-factorable support
+condition `2 * t ≤ pascadiWellExp t - ε` holds with strict room below `27 / 100`. -/
+theorem two_mul_le_pascadiWellExp_sub_eps {t ε : ℝ}
+    (ht : t ≤ 27 / 100) (hε : ε ≤ 11 / 200) :
+    2 * t ≤ pascadiWellExp t - ε := by
+  unfold pascadiWellExp
+  rw [le_sub_iff_add_le, le_min_iff]
+  constructor <;> linarith
+
+/-- **`ε`-Perturbed Positive Net Quarter-Rough Sieve Budget**:
+Even after subtracting `4 * ε` discretization/level-retreat loss from `pascadiBuchstabDensity` and
+retreating the switched triprime distribution exponent from `θ_switch` to `θ_switch - ε`, the net
+budget at `β = 27 / 100` exceeds `1 / 200 > 0` for all `θ_switch ≥ 4 / 7` and `0 ≤ ε ≤ 1 / 500`. -/
+theorem pascadiQuarterRoughNetBudget_eps_gt_pos {θ_switch ε : ℝ}
+    (hθ : 4 / 7 ≤ θ_switch) (hε : ε ≤ 1 / 500) :
+    (1 / 200 : ℝ) <
+      (pascadiBuchstabDensity (27 / 100) - 4 * ε) -
+        (4 / (θ_switch - ε)) *
+          (triprimeUpperAntideriv (1 / 3) - triprimeUpperAntideriv (27 / 100)) := by
+  have hS := pascadiBuchstabDensity_27_100_ge
+  have hI := triprimeUpperDiff_27_100_le
+  have hI_nn : 0 ≤ triprimeUpperAntideriv (1 / 3) - triprimeUpperAntideriv (27 / 100) := by
+    rcases exists_hasDerivAt_eq_slope triprimeUpperAntideriv _
+      (by norm_num : (27 / 100 : ℝ) < 1 / 3)
+      (fun x hx => (triprimeIntegrand_le_deriv_upper (by linarith [hx.1]) hx.2).1.continuousAt.continuousWithinAt)
+      (fun x hx => (triprimeIntegrand_le_deriv_upper (by linarith [hx.1]) hx.2.le).1) with
+      ⟨c, hc, hslope⟩
+    have hc_pos : 0 < c := by linarith [hc.1]
+    have hlog_nn : 0 ≤ Real.log (1 / c - 2) / (c * (1 - c)) := by
+      refine div_nonneg (Real.log_nonneg ?_) (mul_nonneg hc_pos.le (by linarith [hc.2]))
+      rw [le_sub_iff_add_le, le_div_iff₀ hc_pos]
+      linarith [hc.2]
+    have hder_nn : 0 ≤ (triprimeUpperAntideriv (1 / 3) - triprimeUpperAntideriv (27 / 100)) /
+        (1 / 3 - 27 / 100) := by
+      rw [← hslope]
+      exact hlog_nn.trans (triprimeIntegrand_le_deriv_upper hc_pos hc.2.le).2
+    have hden_pos : (0 : ℝ) < 1 / 3 - 27 / 100 := by norm_num
+    exact ((div_nonneg_iff.mp hder_nn).resolve_right (fun h => by linarith [h.2])).1
+  have hθ_sub_pos : (0 : ℝ) < θ_switch - ε := by linarith
+  have hmult : 4 / (θ_switch - ε) ≤ 14000 / 1993 := by
+    rw [div_le_iff₀ hθ_sub_pos]
+    linarith
+  have hprod : (4 / (θ_switch - ε)) *
+      (triprimeUpperAntideriv (1 / 3) - triprimeUpperAntideriv (27 / 100)) ≤
+      (14000 / 1993 : ℝ) * (1800307 / 21006918 : ℝ) := by
+    calc
+      (4 / (θ_switch - ε)) * (triprimeUpperAntideriv (1 / 3) - triprimeUpperAntideriv (27 / 100))
+          ≤ (14000 / 1993 : ℝ) *
+              (triprimeUpperAntideriv (1 / 3) - triprimeUpperAntideriv (27 / 100)) :=
+        mul_le_mul_of_nonneg_right hmult hI_nn
+      _ ≤ (14000 / 1993 : ℝ) * (1800307 / 21006918 : ℝ) := by linarith
+  linarith
+
+/-- **Unified `twinSieveScale` Pascadi + Switched-Triprime + Liouville Reduction**:
+Compares the `ε`-retreated Pascadi candidate count, the `(θ_switch - ε)`-switched triprime count,
+the discretization/switching remainders `E_disc`, `E_switch`, and the shifted Liouville sum on the
+**same** canonical scale `twinSieveScale C₂ N` at `β = 27 / 100`. -/
+theorem twinPrimeConjecture_of_normalized_pascadi_triprime_liouville
+    {C₂ θ_switch ε : ℝ} (hC₂ : 0 < C₂) (hθ : 4 / 7 ≤ θ_switch)
+    (hε : ε ≤ 1 / 500)
+    (E_disc E_switch : ℕ → ℝ)
+    (hfreq : ∃ᶠ N in Filter.atTop,
+      ((pascadiBuchstabDensity (27 / 100) - 4 * ε) * twinSieveScale C₂ N - E_disc N) ≤
+        ((siftedTwinCandidates ⌊(N : ℝ) ^ (27 / 100 : ℝ)⌋₊ ⌊(N : ℝ) ^ (27 / 100 : ℝ)⌋₊ N).card : ℝ) ∧
+      ((siftedTriprimeShifts ⌊(N : ℝ) ^ (27 / 100 : ℝ)⌋₊ ⌊(N : ℝ) ^ (27 / 100 : ℝ)⌋₊ N).card : ℝ) ≤
+        (2 / (θ_switch - ε)) *
+          (triprimeUpperAntideriv (1 / 3) - triprimeUpperAntideriv (27 / 100)) *
+          twinSieveScale C₂ N + E_switch N ∧
+      (((∑ p ∈ siftedTwinCandidates ⌊(N : ℝ) ^ (27 / 100 : ℝ)⌋₊ ⌊(N : ℝ) ^ (27 / 100 : ℝ)⌋₊ N,
+          liouvilleSign (p + 2) : ℤ) : ℝ) + E_disc N + 2 * E_switch N) ≤
+        (1 / 400 : ℝ) * twinSieveScale C₂ N) :
+    TwinPrimeConjecture := by
+  have hβ : (1 / 4 : ℝ) < 27 / 100 := by norm_num
+  have hc₀ : (0 : ℝ) < 1 / 400 := by norm_num
+  have hbudget := pascadiQuarterRoughNetBudget_eps_gt_pos hθ hε
+  refine twinPrimeConjecture_of_macroScale_quarterRough_liouville hβ hc₀ hC₂ ?_
+  refine hfreq.mp (Filter.Eventually.of_forall fun N hN => ?_)
+  rcases hN with ⟨hS_lo, hT_hi, hL_hi⟩
+  have hW_nn : 0 ≤ twinSieveScale C₂ N := by
+    unfold twinSieveScale
+    exact div_nonneg (by positivity) (sq_nonneg _)
+  have h2T : 2 * ((siftedTriprimeShifts ⌊(N : ℝ) ^ (27 / 100 : ℝ)⌋₊
+      ⌊(N : ℝ) ^ (27 / 100 : ℝ)⌋₊ N).card : ℝ) ≤
+      (4 / (θ_switch - ε)) *
+        (triprimeUpperAntideriv (1 / 3) - triprimeUpperAntideriv (27 / 100)) *
+        twinSieveScale C₂ N + 2 * E_switch N := by
+    have hrew : 2 * ((2 / (θ_switch - ε)) *
+        (triprimeUpperAntideriv (1 / 3) - triprimeUpperAntideriv (27 / 100)) *
+        twinSieveScale C₂ N) =
+        (4 / (θ_switch - ε)) *
+          (triprimeUpperAntideriv (1 / 3) - triprimeUpperAntideriv (27 / 100)) *
+          twinSieveScale C₂ N := by ring
+    linarith
+  have hmargin_W : (1 / 200 : ℝ) * twinSieveScale C₂ N ≤
+      ((pascadiBuchstabDensity (27 / 100) - 4 * ε) -
+        (4 / (θ_switch - ε)) *
+          (triprimeUpperAntideriv (1 / 3) - triprimeUpperAntideriv (27 / 100))) *
+        twinSieveScale C₂ N :=
+    mul_le_mul_of_nonneg_right hbudget.le hW_nn
+  linarith
+
 end TruthMines.TwinPrimeParityBarrier

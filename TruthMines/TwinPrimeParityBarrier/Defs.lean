@@ -246,10 +246,45 @@ theorem boundedPrimeGapAtMost_162_of_dhl36 (h : DHL 36 2) :
   boundedPrimeGapAtMost_of_dhl (h₀ := 0) h card_narrowTuple36 isAdmissibleTuple_narrowTuple36
     (by decide)
 
+/-- Explicit admissible `34`-tuple of diameter `156` (matching OEIS A008407 `D(34) = 156`,
+the first narrowest diameter strictly below `D(35) = 158`). -/
+def narrowTuple34 : Finset ℕ :=
+  {0, 2, 6, 12, 14, 20, 24, 30, 32, 42, 44, 54, 56, 62, 66, 72, 74,
+   80, 84, 90, 96, 102, 104, 110, 116, 122, 126, 132, 140, 144, 146, 150, 152, 156}
+
+theorem card_narrowTuple34 : narrowTuple34.card = 34 := by decide
+
+theorem isAdmissibleTuple_narrowTuple34 : IsAdmissibleTuple narrowTuple34 := by
+  apply isAdmissibleTuple_of_le_card
+  decide
+
+/-- Explicit admissible `33`-tuple of diameter `152` (matching OEIS A008407 `D(33) = 152`). -/
+def narrowTuple33 : Finset ℕ :=
+  {0, 2, 8, 12, 14, 18, 24, 30, 32, 38, 42, 44, 50, 54, 60, 68, 72,
+   74, 78, 80, 84, 98, 102, 108, 110, 120, 122, 128, 134, 138, 144, 150, 152}
+
+theorem card_narrowTuple33 : narrowTuple33.card = 33 := by decide
+
+theorem isAdmissibleTuple_narrowTuple33 : IsAdmissibleTuple narrowTuple33 := by
+  apply isAdmissibleTuple_of_le_card
+  decide
+
 /-- Establishing `DHL 35 2` unconditionally yields `H_1 ≤ 158`. -/
 theorem boundedPrimeGapAtMost_158_of_dhl35 (h : DHL 35 2) :
     BoundedPrimeGapAtMost 1 158 :=
   boundedPrimeGapAtMost_of_dhl (h₀ := 0) h card_narrowTuple35 isAdmissibleTuple_narrowTuple35
+    (by decide)
+
+/-- Establishing `DHL 34 2` unconditionally yields `H_1 ≤ 156` (surpassing `158`). -/
+theorem boundedPrimeGapAtMost_156_of_dhl34 (h : DHL 34 2) :
+    BoundedPrimeGapAtMost 1 156 :=
+  boundedPrimeGapAtMost_of_dhl (h₀ := 0) h card_narrowTuple34 isAdmissibleTuple_narrowTuple34
+    (by decide)
+
+/-- Establishing `DHL 33 2` unconditionally yields `H_1 ≤ 152`. -/
+theorem boundedPrimeGapAtMost_152_of_dhl33 (h : DHL 33 2) :
+    BoundedPrimeGapAtMost 1 152 :=
+  boundedPrimeGapAtMost_of_dhl (h₀ := 0) h card_narrowTuple33 isAdmissibleTuple_narrowTuple33
     (by decide)
 
 end TruthMines.TwinPrimeParityBarrier
