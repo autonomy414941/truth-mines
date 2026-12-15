@@ -64,7 +64,7 @@ $\mathbb{A}^2_K$, genuine birational maps $\Phi, \Psi \in \mathrm{Cr}_2(K) \setm
 ## Main Results
 
 All theorems are proved over **any** characteristic-zero field `K` (`[Field K] [CharZero K]`,
-without requiring algebraic closure) across 32 modules (39,428 lines of Lean 4) with `0` `sorry`,
+without requiring algebraic closure) across 33 modules (40,698 lines of Lean 4) with `0` `sorry`,
 `0` custom `axiom`, and `0` `native_decide`:
 
 0. **All-Depth Structural Foundations: Universal Projective Contraction (`Step A`), Unconditional
@@ -128,6 +128,33 @@ without requiring algebraic closure) across 32 modules (39,428 lines of Lean 4) 
      contracted curve $H_1 = u_1^4 + 3 u_1 u_2^2 - 6 u_2^3 = 0$, and 1-place-at-infinity weighted
      $(3, 4)$ binomial $u_1^4 - 6 u_2^3$ on both odd discriminant factors $H_1$ and
      $H_2 = 9 H_1 - u_1^3$).
+   - **All-Depth Zero-`numJac` & Zero-`M` General-Curve Divisibility Exclusions**
+     (`not_isPlanarKellerPair_of_arbitrary_twoSided_cremona_cusp` in
+     `AllDepthZeroNumJacCuspExclusion.lean`;
+     `q_w_pow_deg_p_dvd_M_aeval`, `sub_C_mul_pow_contact_dvd_tangentLine_aeval`,
+     `not_isPlanarKellerPair_of_arbitrary_twoSided_cremona_generalCurve_infinity_and_point`,
+     `not_isPlanarKellerPair_of_arbitrary_twoSided_cremona_cusp_sharp`,
+     `not_isPlanarKellerPair_of_arbitrary_twoSided_cremona_generalCurve_twoPoints`,
+     `not_isPlanarKellerPair_of_arbitrary_twoSided_cremona_generalCurve_twoPoints_squarefree`,
+     `arbitraryPoleOrderShearCremona_witness`,
+     `not_isPlanarKellerPair_of_arbitrary_preCremona_arbitraryPoleOrderShearPost_quintic` in
+     `AllDepthGeneralCurveDivisibility.lean`):
+     * **Universal Infinity Pole Law**: For **any** non-collinear polynomial curve $(p(w), q(w))$
+       with $1 \le \deg p < \deg q$ and **any** arbitrary-depth $(\Phi, \Psi) \in \mathrm{Cr}_2(L) \times
+       \mathrm{Cr}_2(L)$ with inverse $(R_1/M, R_2/M)$, any planar Keller pair satisfies
+       $q_w^{\deg p} \mid M(F_1, F_2)$.
+     * **Universal Finite Contact-Order Law**: For **any** point $c \in L$ and tangent line
+       $L_c(Y_1, Y_2) = \alpha(Y_2 - q(c)) - \beta(Y_1 - p(c))$ with contact excess $m_q - m_p \ge 1$,
+       any planar Keller pair satisfies $(p_w - c q_w)^{m_q - m_p} \mid L_c(R_1, R_2, M)(F_1, F_2)$.
+     * **Zero-`M`, Zero-`numJac` Two-Inflection All-Depth Exclusion**: Excludes 100% of
+       $(\Phi, \Psi) \in \mathrm{Cr}_2(L) \times \mathrm{Cr}_2(L)$ whenever two distinct points
+       $c_1 \neq c_2$ have contact excesses $k_1, k_2 \ge 1$ and no irreducible $P^{k_i} \mid L_{c_i}$
+       (in particular, `Squarefree L_{c_1}` and `Squarefree L_{c_2}` for $k_1, k_2 \ge 2$), with
+       **zero** hypotheses on $M$, $\mathrm{numJac}(M, R_1, R_2)$, or $\mathrm{IsRelPrime}(M, R_1)$ —
+       witnessed on the generic degree-$5$ two-inflection curve $(w, 3 w^5 - 10 w^3)$ (strictly
+       beyond Orevkov $d = 3$ and Domrina $d = 4$) against the arbitrary-pole-order multi-stage
+       Cremona family `arbitraryPoleOrderShearCremona K k` ($M = (u_1 + u_2^2)^k$, $M \mid R_1$,
+       all $k \ge 1$).
 
 1. **Unconditional All-Curve, All-Velocity, All-Multiplicity Full-$\mathrm{Aff}_2(K)$ Projective-Fiber
    De Jonquières Exclusion ($\mathrm{Aut}(\mathbb{A}^2_K) \circ \Psi_m \circ \mathrm{Aff}_2(K)$ for All
