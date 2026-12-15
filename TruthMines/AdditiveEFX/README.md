@@ -29,3 +29,17 @@ Neoh and Teh (*AAAI 2025*, `arXiv:2504.03951`) studied the minimum number of com
 | `Basic.lean` | 168 | `bundleVal`, `IsNonnegProfile`, `IsPosProfile`, `IsBundleAllocation`, `IsCompleteAllocation`, `allocOfAssign` bijection (`allocOfAssign_injective`, `isCompleteAllocation_allocOfAssign`, `exists_assign_of_isCompleteAllocation`), and `IsEFX0` vs. `IsEFXPos` (`isEFX0_iff_isEFXPos_of_isPosProfile`). |
 | `MultiplicityProfile.lean` | 431 | Closed-form strictly positive two-parameter family `sharpPosProfile n m : Fin n → Fin m → ℤ`, `isPosProfile_sharpPosProfile`, `sharpAssign_injective`, and sufficiency `isEFX0_allocOfAssign_sharpAssign`. |
 | `MultiplicitySharpness.lean` | 766 | Converse uniqueness `eq_sharpAssign_of_isEFX0`, exact assignment and complete bundle-partition characterizations (`isEFX0_allocOfAssign_sharpPosProfile_iff`, `isCompleteAllocation_and_isEFX0_sharpPosProfile_iff`), and exact count-$n$ theorems (`card_efx0_assign_sharpPosProfile`, `card_complete_efx0_sharpPosProfile`, `exists_pos_profile_exact_efx0_count_eq`, `exists_pos_profile_excess_two_efx0_count_eq`). |
+
+
+## Three Types of Goods: Multiplicity-Vector Reduction & Separable Walrasian Water-Filling (Campaign in Progress)
+
+Toward unconditional complete strong $\mathrm{EFX}_0$ existence for four agents and three types of goods across arbitrary multiplicity vectors $(m_0, m_1, m_2) \in \mathbb{N}^3$ (posed as open in Davidiuk et al., *AAAI 2026*, `arXiv:2601.03438`, Open Question 1, and Atashbar 2026, `hexagon:2612.00537v1`), the following modules formalize the exact multiplicity-matrix reduction and general-$n$ Walrasian water-filling machinery (`0 sorry`, `0 native_decide`):
+
+| Module | Lines | Main Formalized Results |
+| :--- | ---: | :--- |
+| `GoodTypes.lean` | 511 | `exists_complete_efx0_typed_iff` (bundle–multiplicity equivalence), `typedPerturb` / `isTypeCountEFX0_of_typedPerturb` (strict-order positive perturbation), and `isTypeCountEFX0_add_favRound` / `exists_typeCount_efx0_of_exhausted_fav` (favorite-round lifting). |
+| `TypeEnvyCycle.lean` | 300 | `IsTypeCountAlloc.comp_perm`, `IsTypeCountEFX0.comp_perm_of_le`, welfare-maximizing `exists_typeCount_pareto_unenvied`, and iterative least-type insertion `exists_typeCount_efx0_add_min_type`. |
+| `TwoGoodTypes.lean` | 668 | Closed-form general-$n$ two-good-type complete $\mathrm{EFX}_0$ theorem (`exists_typeCount_efx0_two_types`, `exists_complete_efx0_two_types`; Gorantla–Marwaha–Velusamy, *SODA 2023*) and general-$n$ three-type common-worst theorem (`exists_typeCount_efx0_three_types_of_common_worst`). |
+| `ThreeTypesReduction.lean` | 429 | `exists_typeCount_efx0_perm_types`, `exists_typeCount_efx0_three_types_of_zero_stock`, `exists_typeCount_efx0_coalition_split`, and `four_agents_three_types_reduces_to_scarce_fav` (reducing arbitrary 4-agent 3-type instances to $1 \le m_0 < |N_0| \le 4$ with no common worst type). |
+| `SubFavoriteLifting.lean` | 201 | Restricted sub-favorite round lifting (`isTypeCountEFX0_add_subfavRound_mul`, `isTypeCountEFX0_add_subfavRound_mul_of_support`) and uniform single-type shift invariance (`isTypeCountEFX0_add_uniform_mul`). |
+| `SeparableWalrasian.lean` | 619 | Discrete water-filling (`exists_discrete_waterfill`, `pos_of_discrete_waterfill_above_catchup`) and general-$n$ three-type separable Walrasian numéraire water-filling (`isTypeCountEFX0_of_walrasian_waterfill`, `exists_typeCount_efx0_separable_walrasian_above_catchup`, `exists_typeCount_efx0_separable_walrasian_disjoint`). |
