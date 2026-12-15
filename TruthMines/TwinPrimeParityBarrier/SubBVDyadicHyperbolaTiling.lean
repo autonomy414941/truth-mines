@@ -1075,10 +1075,13 @@ For any `54/100 ≤ θ_switch - ε`, `0 < ε`, and `θ_switch - ε ≤ 1`, setti
 `y(N) := ⌊N^{(θ_switch - ε)/4}⌋₊ → ∞` and `D_switch(N) := ⌊N^{θ_switch}⌋₊` gives a genuinely
 nontrivial upper-bound sieve `brunPairSieveWeight (y N)` that:
 - brackets `N^{θ_switch - ε} ≤ D_switch(N) ≤ N^{θ_switch}`,
-- satisfies `IsWellFactorable (D_switch N : ℝ) (brunPairSieveWeight (y N))`,
+- satisfies `IsOddWellFactorable (D_switch N : ℝ) (brunPairSieveWeight (y N))`,
 - is `≥ 0` on all integers and `= 1` on all primes `p > ⌊N^{27/100}⌋₊`, and
 - **strictly annihilates (`= 0`)** every integer having `1` or `2` odd prime factors in `[3, y(N)]`
-  (with `y(N) ≥ 3` eventually, so `3` and `15` are genuinely annihilated, unlike `1_{d = 1}`). -/
+  (with `y(N) ≥ 3` eventually, so `3` and `15` are genuinely annihilated, unlike `1_{d = 1}`).
+  (Note: `brunPairSieveWeight` is a structural non-vacuity witness only; its 2-step Brun main term
+  grows like `(log log y)² / 2`, whereas achieving `E_switch_main = o(W)` requires the full
+  odd-supported Rosser–Iwaniec linear upper-bound sieve.) -/
 theorem eventually_brunPairSieveWeight_subBV_witness
     {θ_switch ε : ℝ}
     (hθ_lo : 54 / 100 ≤ θ_switch - ε) (hε_pos : 0 < ε) (hθ_hi : θ_switch - ε ≤ 1) :
@@ -1089,7 +1092,7 @@ theorem eventually_brunPairSieveWeight_subBV_witness
       1 ≤ D_switch N ∧
       (N : ℝ) ^ (θ_switch - ε) ≤ (D_switch N : ℝ) ∧
       (D_switch N : ℝ) ≤ (N : ℝ) ^ θ_switch ∧
-      IsWellFactorable (D_switch N : ℝ) (brunPairSieveWeight (y N)) ∧
+      IsOddWellFactorable (D_switch N : ℝ) (brunPairSieveWeight (y N)) ∧
       (∀ n : ℕ, 0 ≤ ∑ d ∈ Finset.Icc 1 (D_switch N),
         if d ∣ n then brunPairSieveWeight (y N) d else 0) ∧
       (∀ p : ℕ, Nat.Prime p → ⌊(N : ℝ) ^ (27 / 100 : ℝ)⌋₊ < p →
@@ -1150,7 +1153,7 @@ theorem eventually_brunPairSieveWeight_subBV_witness
     refine Nat.floor_mono ?_
     exact Real.rpow_le_rpow_of_exponent_le hN1_r (by linarith)
   refine ⟨hyN_ge3, hDs_ge1, hDs_lo, hDs_hi,
-    isWellFactorable_brunPairSieveWeight hyN_ge1 hy4_le_Ds,
+    isOddWellFactorable_brunPairSieveWeight hyN_ge1 hy4_le_Ds,
     brunPairSieveWeight_sieve_nonneg hDs_ge1 hy2_le_Ds_nat, ?_, ?_⟩
   · intro p hp hgt
     rw [brunPairSieveWeight_sieve_eq_one_of_prime_gt hDs_ge1 hy2_le_Ds_nat hp
@@ -1229,7 +1232,7 @@ theorem twinPrimeConjecture_of_unified_subBV_crossingCollar
     (hfreq : ∃ᶠ N : ℕ in Filter.atTop,
       (N : ℝ) ^ (θ_switch - ε) ≤ (D_switch N : ℝ) ∧
       (D_switch N : ℝ) ≤ (N : ℝ) ^ θ_switch ∧
-      IsWellFactorable (D_switch N : ℝ) (lamPlus N) ∧
+      IsOddWellFactorable (D_switch N : ℝ) (lamPlus N) ∧
       (∀ n : ℕ, 1 ≤ n →
         0 ≤ ∑ d ∈ Finset.Icc 1 (D_switch N), if d ∣ n then lamPlus N d else 0) ∧
       (∀ p : ℕ, Nat.Prime p → ⌊(N : ℝ) ^ (27 / 100 : ℝ)⌋₊ < p →
@@ -1244,7 +1247,7 @@ theorem twinPrimeConjecture_of_unified_subBV_crossingCollar
         (2 / (θ_switch - ε)) *
           (triprimeSimpsonAntideriv (1 / 3) - triprimeSimpsonAntideriv (27 / 100)) *
           twinSieveScale C₂ N + E_switch_main N ∧
-      (∀ lam : ℕ → ℝ, IsWellFactorable ((N : ℝ) ^ θ_switch) lam →
+      (∀ lam : ℕ → ℝ, IsOddWellFactorable ((N : ℝ) ^ θ_switch) lam →
         |∑ d ∈ Finset.Icc 1 ⌊(N : ℝ) ^ θ_switch⌋₊,
           lam d *
             ∑ b ∈ triprimeDecoupledBoxes ⌊(N : ℝ) ^ (27 / 100 : ℝ)⌋₊ N,
@@ -1418,13 +1421,13 @@ theorem twinPrimeConjecture_of_unified_subBV_crossingCollar
     hpp_lt, htypeI_lt, htri_unc_lt, hswap_fn, hdiag_lt, hlog_lt, hunc_lt, hoff_lt,
     hη0, hmassN, hfineN⟩
   have hN1_r : (1 : ℝ) ≤ (N : ℝ) := Nat.one_le_cast.mpr hN1_ge
-  -- Deduce `1 ≤ D_switch N`, `D_switch N ≤ ⌊N^{θ_switch}⌋₊`, and lift `IsWellFactorable` to `N^{θ_switch}`:
+  -- Deduce `1 ≤ D_switch N`, `D_switch N ≤ ⌊N^{θ_switch}⌋₊`, and lift `IsOddWellFactorable` to `N^{θ_switch}`:
   have hDs1_r : (1 : ℝ) ≤ (D_switch N : ℝ) :=
     (Real.one_le_rpow hN1_r (by linarith only [hθ])).trans hDs_lo
   have hDs1 : 1 ≤ D_switch N := by exact_mod_cast hDs1_r
   have hDs_le_fl : D_switch N ≤ ⌊(N : ℝ) ^ θ_switch⌋₊ := Nat.le_floor hDs_hi
-  have hwf_lift : IsWellFactorable ((N : ℝ) ^ θ_switch) (lamPlus N) :=
-    isWellFactorable_mono hDs1_r hDs_hi hwf
+  have hwf_lift : IsOddWellFactorable ((N : ℝ) ^ θ_switch) (lamPlus N) :=
+    ⟨isWellFactorable_mono hDs1_r hDs_hi hwf.1, hwf.2⟩
   have hrem_eq :
       (∑ d ∈ Finset.Icc 1 (D_switch N),
         lamPlus N d *
@@ -1439,7 +1442,7 @@ theorem twinPrimeConjecture_of_unified_subBV_crossingCollar
     have hgt_nat : D_switch N < d := by
       by_contra hle
       exact hnot (Finset.mem_Icc.mpr ⟨hd1, not_lt.mp hle⟩)
-    have hzero : lamPlus N d = 0 := hwf.1 d (Or.inr (Nat.cast_lt.mpr hgt_nat))
+    have hzero : lamPlus N d = 0 := hwf.1.1 d (Or.inr (Nat.cast_lt.mpr hgt_nat))
     rw [hzero, zero_mul]
   have hrem_hi :
       (∑ d ∈ Finset.Icc 1 (D_switch N),

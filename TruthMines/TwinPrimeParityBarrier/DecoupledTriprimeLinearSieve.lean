@@ -20,7 +20,29 @@ This module resolves two structural gaps in the Chen-switched triprime linear-si
    - it equals `1` on every prime `p > max 2 y`;
    - it **strictly vanishes (`= 0`)** on every integer divisible by `1` or `2` distinct odd primes
      `≤ y` (achieving genuine sieve annihilation, unlike the trivial `1_{d = 1}` weight); and
-   - it satisfies `IsWellFactorable Q (brunPairSieveWeight y)` whenever `1 ≤ y` and `(y : ℝ)^4 ≤ Q`.
+   - it satisfies `IsOddWellFactorable Q (brunPairSieveWeight y)` whenever `1 ≤ y` and
+     `(y : ℝ)^4 ≤ Q` (both well-factorable and supported strictly on odd moduli).
+   - **Honest main-term caveat**: `brunPairSieveWeight` is a structural non-vacuity witness for
+     `(IsOddWellFactorable, hnn, hprime)` only; because it truncates at `ω(d) ≤ 2`, its main-term
+     density `1 - ∑_{3 ≤ p ≤ y} 1/(p-1) + ∑_{3 ≤ p₁ < p₂ ≤ y} 1/((p₁-1)(p₂-1)) ~ (log log y)² / 2`
+     diverges as `y → ∞` rather than decaying to `O(1 / log N)`. Achieving the `O(1 / log N)`
+     main-term bound (`E_switch_main = o(W)`) requires the full odd-supported Rosser–Iwaniec
+     linear upper-bound sieve (Iwaniec 1980, *Acta Arith.* 37).
+
+2. **Modulus-2 (`δ₂`) Obstruction, `IsOddWellFactorable`, and Exact Box-Count Loss
+   (`IsOddWellFactorable`, `isWellFactorable_delta_two`, `triprimeDecoupledDiscrepancy_at_two`,
+   `triprimeDecoupledBoxes_card_le`, `abs_sum_triprimeDecoupledDiscrepancy_le_of_boxBound`)**:
+   - Proves that `δ₂` is `IsWellFactorable Q` for every `Q ≥ 4`, yet `triprimeDecoupledDiscrepancy`
+     at `d = 2` equals `-((triprimeBoxTriples z N b).card : ℝ)` whenever `3 ≤ z` and
+     `2 ≤ triQ₁ N b` (because every triprime product `q₁ * q₂ * q₃` is odd while `φ(2) = 1`).
+   - Restricting both the sieve weight and the remainder quantifier to `IsOddWellFactorable`
+     (`lam d = 0` for all even `d`) eliminates the `d = 2` obstruction while remaining exact for
+     odd shifts `q₁ * q₂ * q₃ - 2`.
+   - Proves `(triprimeDecoupledBoxes D N).card ≤ (Nat.log 2 (N + 2) + 1) ^ 2 * (fineSubdivStep N) ^ 2`
+     (`O((log N)^{38})`), so per-box well-factorable Type-II equidistribution with arbitrary
+     power-of-`log` saving (Bombieri–Friedlander–Iwaniec 1986, Theorem 10; Maynard 2025,
+     `arXiv:2006.06572`, Theorem 1.1) sums across all decoupled boxes with only polynomial-in-`log`
+     loss.
 
 2. **Fine-Dyadic Bilinear Decoupling of `q₂ ≤ q₃` and `z + 2 < q₁ q₂ q₃ ≤ N + 2` with
    Unconditional `o(W)` Boundary Discharge (`triprimeDecoupledBoxes`, `triprimeSemiprimeCoeff`,
@@ -1429,5 +1451,266 @@ theorem siftedTriprimeShifts_card_le_decoupledMain_add_discrepancy
       ((triprimeUncoveredTriples z D N).card : ℝ) + ((P₃ ∩ Cov).card : ℝ) := by
     exact_mod_cast (hbij_card.trans hP_split)
   linarith
+
+/-! ### Part 3: Modulus-2 (`δ₂`) Obstruction, `IsOddWellFactorable`, and Exact Box-Count Loss -/
+
+/-- **Odd-Supported Well-Factorable Weight of Level `Q`**:
+A Fouvry–Iwaniec / BFI well-factorable weight supported exclusively on odd moduli `1 ≤ d ≤ Q`
+(`lam d = 0` for every even `d`). Because every odd triprime shift `q₁ * q₂ * q₃ - 2` (`qᵢ ≥ 3`)
+is odd, restricting the switched linear sieve and its remainder hypothesis to odd moduli removes
+the modulus-`2` (`δ₂`) obstruction while remaining exact for primality of `q₁ * q₂ * q₃ - 2`. -/
+def IsOddWellFactorable (Q : ℝ) (lam : ℕ → ℝ) : Prop :=
+  IsWellFactorable Q lam ∧ ∀ d : ℕ, Even d → lam d = 0
+
+/-- `brunPairSieveWeight y` vanishes identically on all even moduli `d`. -/
+theorem brunPairSieveWeight_eq_zero_of_even (y : ℕ) {d : ℕ} (hd : Even d) :
+    brunPairSieveWeight y d = 0 := by
+  unfold brunPairSieveWeight
+  have hd_ne1 : d ≠ 1 := by
+    rcases hd with ⟨k, rfl⟩; omega
+  have hd_not_p : d ∉ (Finset.Icc 3 y).filter Nat.Prime := by
+    intro hmem
+    rcases Finset.mem_filter.mp hmem with ⟨hIcc, hp⟩
+    have h3 : 3 ≤ d := (Finset.mem_Icc.mp hIcc).1
+    have h2dvd : 2 ∣ d := even_iff_two_dvd.mp hd
+    rcases hp.eq_one_or_self_of_dvd 2 h2dvd with h21 | h2d
+    · omega
+    · omega
+  have hd_not_s : d ∉ smallOddSemiprimes y := by
+    intro hmem
+    unfold smallOddSemiprimes smallOddPrimePairs at hmem
+    rcases Finset.mem_image.mp hmem with ⟨⟨p₁, p₂⟩, hpq, rfl⟩
+    simp only [Finset.mem_filter, Finset.mem_product, Finset.mem_Icc] at hpq
+    have h2dvd : 2 ∣ p₁ * p₂ := even_iff_two_dvd.mp hd
+    rcases Nat.Prime.dvd_mul Nat.prime_two |>.mp h2dvd with h2p₁ | h2p₂
+    · rcases hpq.1.1.2.eq_one_or_self_of_dvd 2 h2p₁ with h | h <;> omega
+    · rcases hpq.1.2.2.eq_one_or_self_of_dvd 2 h2p₂ with h | h <;> omega
+  simp [hd_ne1, hd_not_p, hd_not_s]
+
+/-- `brunPairSieveWeight y` satisfies `IsOddWellFactorable Q` whenever `1 ≤ y` and `(y : ℝ)^4 ≤ Q`. -/
+theorem isOddWellFactorable_brunPairSieveWeight
+    {y : ℕ} {Q : ℝ} (hy : 1 ≤ y) (hQ : (y : ℝ) ^ 4 ≤ Q) :
+    IsOddWellFactorable Q (brunPairSieveWeight y) :=
+  ⟨isWellFactorable_brunPairSieveWeight hy hQ, fun _ hd => brunPairSieveWeight_eq_zero_of_even y hd⟩
+
+/-- **Modulus-2 (`δ₂`) Well-Factorability Counterexample**:
+For every level `Q ≥ 4`, the indicator `δ₂(d) = 1_{d = 2}` is well-factorable of level `Q`,
+since any factorization `Q = Q₁ * Q₂` (`1 ≤ Q₁, Q₂`) has `2 ≤ Q₁` or `2 ≤ Q₂`. -/
+theorem isWellFactorable_delta_two {Q : ℝ} (hQ : 4 ≤ Q) :
+    IsWellFactorable Q (fun d => if d = 2 then 1 else 0) := by
+  refine ⟨?_, ?_⟩
+  · intro d hd
+    rcases hd with rfl | hgt
+    · simp
+    · have hne2 : d ≠ 2 := by
+        intro h2; subst h2; norm_num at hgt; linarith
+      simp [hne2]
+  · intro Q₁ Q₂ hQ₁ hQ₂ hQ_mul
+    let δ₁ : ℕ → ℝ := fun d => if d = 1 then 1 else 0
+    let δ₂ : ℕ → ℝ := fun d => if d = 2 then 1 else 0
+    have hδ₁_ok : ∀ X : ℝ, 1 ≤ X → ∀ d : ℕ, |δ₁ d| ≤ 1 ∧ ((d = 0 ∨ X < (d : ℝ)) → δ₁ d = 0) := by
+      intro X hX d
+      dsimp [δ₁]
+      refine ⟨by split_ifs <;> norm_num, fun hd => ?_⟩
+      rcases hd with rfl | hgt
+      · simp
+      · have hne1 : d ≠ 1 := by intro h1; subst h1; norm_num at hgt; linarith
+        simp [hne1]
+    have hδ₂_ok : ∀ X : ℝ, 2 ≤ X → ∀ d : ℕ, |δ₂ d| ≤ 1 ∧ ((d = 0 ∨ X < (d : ℝ)) → δ₂ d = 0) := by
+      intro X hX d
+      dsimp [δ₂]
+      refine ⟨by split_ifs <;> norm_num, fun hd => ?_⟩
+      rcases hd with rfl | hgt
+      · simp
+      · have hne2 : d ≠ 2 := by intro h2; subst h2; norm_num at hgt; linarith
+        simp [hne2]
+    have hge2 : 2 ≤ Q₁ ∨ 2 ≤ Q₂ := by
+      by_contra h
+      push Not at h
+      have : Q₁ * Q₂ < 4 := by nlinarith
+      linarith
+    rcases hge2 with hQ₁_ge | hQ₂_ge
+    · refine ⟨δ₂, δ₁, hδ₂_ok Q₁ hQ₁_ge, hδ₁_ok Q₂ hQ₂, fun d hd => ?_⟩
+      rw [Finset.sum_eq_single (d, 1)]
+      · dsimp [δ₁, δ₂]; simp
+      · rintro ⟨a, b⟩ hab hne
+        have hmul : a * b = d := (Nat.mem_divisorsAntidiagonal.mp hab).1
+        have hb_ne1 : b ≠ 1 := by
+          intro hb1; subst hb1; rw [mul_one] at hmul; subst hmul; exact hne rfl
+        simp [δ₁, hb_ne1]
+      · intro hnot
+        exact absurd (Nat.mem_divisorsAntidiagonal.mpr ⟨mul_one d, by omega⟩) hnot
+    · refine ⟨δ₁, δ₂, hδ₁_ok Q₁ hQ₁, hδ₂_ok Q₂ hQ₂_ge, fun d hd => ?_⟩
+      rw [Finset.sum_eq_single (1, d)]
+      · dsimp [δ₁, δ₂]; simp
+      · rintro ⟨a, b⟩ hab hne
+        have hmul : a * b = d := (Nat.mem_divisorsAntidiagonal.mp hab).1
+        have ha_ne1 : a ≠ 1 := by
+          intro ha1; subst ha1; rw [one_mul] at hmul; subst hmul; exact hne rfl
+        simp [δ₁, ha_ne1]
+      · intro hnot
+        exact absurd (Nat.mem_divisorsAntidiagonal.mpr ⟨one_mul d, by omega⟩) hnot
+
+/-- **Exact Modulus-2 Main Term on Any Odd-Prime Box**:
+Whenever `3 ≤ z` and `2 ≤ triQ₁ N b`, every triprime factor in `triprimeBoxTriples z N b` is odd
+while `φ(2) = 1`, so `triprimeDecoupledMainTerm z N b 2` equals the full box count
+`((triprimeBoxTriples z N b).card : ℝ)`. -/
+theorem triprimeDecoupledMainTerm_at_two
+    {z N b : ℕ} (hz : 3 ≤ z) (hq1 : 2 ≤ triQ₁ N b) :
+    triprimeDecoupledMainTerm z N b 2 = ((triprimeBoxTriples z N b).card : ℝ) := by
+  have hcard_eq :
+      ((triprimeBoxTriples z N b).card : ℝ) =
+        ∑ l ∈ Finset.Ioc (triL₁ N b) (triL₂ N b),
+          triprimeSemiprimeCoeff z N b l *
+            ((((Finset.Ioc (triQ₁ N b) (triQ₂ N b)).filter Nat.Prime).card : ℕ) : ℝ) := by
+    have h1 := triprimeBoxTriples_dvd_card_eq_decoupledBilinear z N b 1
+    simp only [one_dvd, and_true, Finset.filter_true] at h1
+    exact h1
+  unfold triprimeDecoupledMainTerm
+  have hphi2 : (Nat.totient 2 : ℝ) = 1 := by
+    have : Nat.totient 2 = 1 := by decide
+    exact_mod_cast this
+  rw [hphi2, div_one, one_mul]
+  have hq_filt :
+      (Finset.Ioc (triQ₁ N b) (triQ₂ N b)).filter (fun q₃ => Nat.Prime q₃ ∧ Nat.Coprime q₃ 2) =
+        (Finset.Ioc (triQ₁ N b) (triQ₂ N b)).filter Nat.Prime := by
+    refine Finset.filter_congr fun q₃ hq₃ => ?_
+    have hq₃_gt2 : 2 < q₃ := lt_of_le_of_lt hq1 (Finset.mem_Ioc.mp hq₃).1
+    refine ⟨fun h => h.1, fun hp => ⟨hp, ?_⟩⟩
+    exact (Nat.Prime.coprime_iff_not_dvd Nat.prime_two).mpr (fun h2 => by
+      rcases hp.eq_one_or_self_of_dvd 2 h2 with h | h <;> omega) |>.symm
+  rw [hq_filt]
+  have hl_sum :
+      (∑ l ∈ (Finset.Ioc (triL₁ N b) (triL₂ N b)).filter (fun l => Nat.Coprime l 2),
+        triprimeSemiprimeCoeff z N b l) =
+      ∑ l ∈ Finset.Ioc (triL₁ N b) (triL₂ N b), triprimeSemiprimeCoeff z N b l := by
+    rw [Finset.sum_filter]
+    refine Finset.sum_congr rfl fun l _ => ?_
+    split_ifs with hcop
+    · rfl
+    · symm
+      unfold triprimeSemiprimeCoeff
+      suffices hemp :
+          ((orderedTriprimeBasePairs z N).filter (fun pq => pq.2 ≤ triQ₁ N b ∧ pq.1 * pq.2 = l)) = ∅ by
+        rw [hemp]; simp
+      rw [Finset.eq_empty_iff_forall_notMem]
+      rintro ⟨q₁, q₂⟩ hmem
+      rcases Finset.mem_filter.mp hmem with ⟨hbase, _, hmul⟩
+      simp only [orderedTriprimeBasePairs, Finset.mem_filter, Finset.mem_product, Finset.mem_Icc] at hbase
+      have hq₁_gt2 : 2 < q₁ := by omega
+      have hq₂_gt2 : 2 < q₂ := by omega
+      have hq₁_cop : Nat.Coprime q₁ 2 :=
+        ((Nat.Prime.coprime_iff_not_dvd Nat.prime_two).mpr (fun h2 => by
+          rcases hbase.2.1.eq_one_or_self_of_dvd 2 h2 with h | h <;> omega)).symm
+      have hq₂_cop : Nat.Coprime q₂ 2 :=
+        ((Nat.Prime.coprime_iff_not_dvd Nat.prime_two).mpr (fun h2 => by
+          rcases hbase.2.2.1.eq_one_or_self_of_dvd 2 h2 with h | h <;> omega)).symm
+      rw [← hmul] at hcop
+      exact hcop (hq₁_cop.mul_left hq₂_cop)
+  rw [hl_sum, hcard_eq, ← Finset.sum_mul]
+
+/-- **Exact Modulus-2 Discrepancy Obstruction**:
+Whenever `3 ≤ z` and `2 ≤ triQ₁ N b`, every covered triprime shift `l * q₃ - 2` is odd, so no
+term is divisible by `2` and `triprimeDecoupledDiscrepancy z N b 2 = -((triprimeBoxTriples z N b).card : ℝ)`.
+Combined with `isWellFactorable_delta_two`, this proves that quantifying a small remainder over all
+`IsWellFactorable` weights (without odd support) is obstructed at `d = 2`. -/
+theorem triprimeDecoupledDiscrepancy_at_two
+    {z N b : ℕ} (hz : 3 ≤ z) (hq1 : 2 ≤ triQ₁ N b) :
+    triprimeDecoupledDiscrepancy z N b 2 = -((triprimeBoxTriples z N b).card : ℝ) := by
+  unfold triprimeDecoupledDiscrepancy
+  rw [triprimeDecoupledMainTerm_at_two hz hq1]
+  have hzero :
+      (∑ l ∈ Finset.Ioc (triL₁ N b) (triL₂ N b),
+        triprimeSemiprimeCoeff z N b l *
+          ((((Finset.Ioc (triQ₁ N b) (triQ₂ N b)).filter
+            (fun q₃ => Nat.Prime q₃ ∧ 2 ∣ (l * q₃ - 2))).card : ℕ) : ℝ)) = 0 := by
+    refine Finset.sum_eq_zero fun l _ => ?_
+    by_cases hcoeff : triprimeSemiprimeCoeff z N b l = 0
+    · rw [hcoeff, zero_mul]
+    · have hl_odd : Odd l := by
+        unfold triprimeSemiprimeCoeff at hcoeff
+        have hpos : 0 < ((orderedTriprimeBasePairs z N).filter
+            (fun pq => pq.2 ≤ triQ₁ N b ∧ pq.1 * pq.2 = l)).card := by
+          by_contra hc
+          have h0 : ((orderedTriprimeBasePairs z N).filter
+              (fun pq => pq.2 ≤ triQ₁ N b ∧ pq.1 * pq.2 = l)).card = 0 := by omega
+          exact hcoeff (by simp [h0])
+        rcases Finset.card_pos.mp hpos with ⟨⟨q₁, q₂⟩, hmem⟩
+        rcases Finset.mem_filter.mp hmem with ⟨hbase, _, hmul⟩
+        simp only [orderedTriprimeBasePairs, Finset.mem_filter, Finset.mem_product, Finset.mem_Icc] at hbase
+        have hq₁_odd : Odd q₁ := hbase.2.1.odd_of_ne_two (by omega)
+        have hq₂_odd : Odd q₂ := hbase.2.2.1.odd_of_ne_two (by omega)
+        rw [← hmul]
+        exact hq₁_odd.mul hq₂_odd
+      have hemp :
+          (Finset.Ioc (triQ₁ N b) (triQ₂ N b)).filter
+            (fun q₃ => Nat.Prime q₃ ∧ 2 ∣ (l * q₃ - 2)) = ∅ := by
+        rw [Finset.eq_empty_iff_forall_notMem]
+        intro q₃ hmem
+        rcases Finset.mem_filter.mp hmem with ⟨hIoc, hp, h2dvd⟩
+        have hq₃_gt2 : 2 < q₃ := lt_of_le_of_lt hq1 (Finset.mem_Ioc.mp hIoc).1
+        have hq₃_odd : Odd q₃ := hp.odd_of_ne_two (by omega)
+        have hprod_odd : Odd (l * q₃) := hl_odd.mul hq₃_odd
+        have hge2 : 2 ≤ l * q₃ := by
+          rcases hl_odd with ⟨a, rfl⟩
+          nlinarith
+        rcases hprod_odd with ⟨k, hk⟩
+        have hsub : l * q₃ - 2 = 2 * (k - 1) + 1 := by omega
+        rw [hsub] at h2dvd
+        omega
+      rw [hemp]; simp
+  rw [hzero, zero_sub]
+
+/-- **Polynomial-in-`log N` Box Count of `triprimeDecoupledBoxes D N`**:
+Every decoupled triprime box arises from `(lShells ×ˢ subs) ×ˢ (qShells ×ˢ subs)`, giving
+`(triprimeDecoupledBoxes D N).card ≤ (Nat.log 2 (N + 2) + 1) ^ 2 * (fineSubdivStep N) ^ 2`
+(`= O((log N)^{38})`). -/
+theorem triprimeDecoupledBoxes_card_le (D N : ℕ) :
+    (triprimeDecoupledBoxes D N).card ≤
+      (Nat.log 2 (N + 2) + 1) ^ 2 * (fineSubdivStep N) ^ 2 := by
+  unfold triprimeDecoupledBoxes
+  refine (Finset.card_filter_le _ _).trans (Finset.card_image_le.trans ?_)
+  rw [Finset.card_product, Finset.card_product, Finset.card_product, Finset.card_range]
+  have hl_le : (Finset.Icc (triLCutoffExp N) (Nat.log 2 (N + 2))).card ≤ Nat.log 2 (N + 2) + 1 := by
+    rw [Nat.card_Icc]; omega
+  have hq_le : (Finset.Icc (triQCutoffExp N) (Nat.log 2 (N + 2))).card ≤ Nat.log 2 (N + 2) + 1 := by
+    rw [Nat.card_Icc]; omega
+  calc
+    (Finset.Icc (triLCutoffExp N) (Nat.log 2 (N + 2))).card * fineSubdivStep N *
+        ((Finset.Icc (triQCutoffExp N) (Nat.log 2 (N + 2))).card * fineSubdivStep N)
+      ≤ (Nat.log 2 (N + 2) + 1) * fineSubdivStep N *
+          ((Nat.log 2 (N + 2) + 1) * fineSubdivStep N) :=
+        Nat.mul_le_mul (Nat.mul_le_mul_right _ hl_le) (Nat.mul_le_mul_right _ hq_le)
+    _ = (Nat.log 2 (N + 2) + 1) ^ 2 * (fineSubdivStep N) ^ 2 := by ring
+
+/-- **Per-Box to Summed-Box Discrepancy Transfer**:
+If every individual decoupled box `b ∈ triprimeDecoupledBoxes D N` satisfies a well-factorable
+Type-II progression bound `≤ B`, then the summed discrepancy across all decoupled boxes is bounded
+by `((Nat.log 2 (N + 2) + 1) ^ 2 * (fineSubdivStep N) ^ 2 : ℝ) * B` (`O((log N)^{38} * B)`). -/
+theorem abs_sum_triprimeDecoupledDiscrepancy_le_of_boxBound
+    {z D N D_max : ℕ} {lam : ℕ → ℝ} {B : ℝ} (hB : 0 ≤ B)
+    (hbox : ∀ b ∈ triprimeDecoupledBoxes D N,
+      |∑ d ∈ Finset.Icc 1 D_max, lam d * triprimeDecoupledDiscrepancy z N b d| ≤ B) :
+    |∑ d ∈ Finset.Icc 1 D_max,
+        lam d * ∑ b ∈ triprimeDecoupledBoxes D N, triprimeDecoupledDiscrepancy z N b d| ≤
+      (((Nat.log 2 (N + 2) + 1) ^ 2 * (fineSubdivStep N) ^ 2 : ℕ) : ℝ) * B := by
+  have hswap :
+      (∑ d ∈ Finset.Icc 1 D_max,
+        lam d * ∑ b ∈ triprimeDecoupledBoxes D N, triprimeDecoupledDiscrepancy z N b d) =
+      ∑ b ∈ triprimeDecoupledBoxes D N,
+        ∑ d ∈ Finset.Icc 1 D_max, lam d * triprimeDecoupledDiscrepancy z N b d := by
+    simp_rw [Finset.mul_sum]
+    exact Finset.sum_comm
+  rw [hswap]
+  calc
+    |∑ b ∈ triprimeDecoupledBoxes D N,
+        ∑ d ∈ Finset.Icc 1 D_max, lam d * triprimeDecoupledDiscrepancy z N b d|
+      ≤ ∑ b ∈ triprimeDecoupledBoxes D N,
+          |∑ d ∈ Finset.Icc 1 D_max, lam d * triprimeDecoupledDiscrepancy z N b d| :=
+        Finset.abs_sum_le_sum_abs _ _
+    _ ≤ ∑ _b ∈ triprimeDecoupledBoxes D N, B := Finset.sum_le_sum hbox
+    _ = ((triprimeDecoupledBoxes D N).card : ℝ) * B := by simp
+    _ ≤ (((Nat.log 2 (N + 2) + 1) ^ 2 * (fineSubdivStep N) ^ 2 : ℕ) : ℝ) * B :=
+        mul_le_mul_of_nonneg_right (Nat.cast_le.mpr (triprimeDecoupledBoxes_card_le D N)) hB
 
 end TruthMines.TwinPrimeParityBarrier

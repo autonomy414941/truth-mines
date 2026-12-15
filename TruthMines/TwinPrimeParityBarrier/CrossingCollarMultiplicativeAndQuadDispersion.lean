@@ -960,7 +960,7 @@ theorem twinPrimeConjecture_of_quadOffDiag_and_collarShiftedPrimes
     (hfreq : ∃ᶠ N : ℕ in Filter.atTop,
       (N : ℝ) ^ (θ_switch - ε) ≤ (D_switch N : ℝ) ∧
       (D_switch N : ℝ) ≤ (N : ℝ) ^ θ_switch ∧
-      IsWellFactorable (D_switch N : ℝ) (lamPlus N) ∧
+      IsOddWellFactorable (D_switch N : ℝ) (lamPlus N) ∧
       (∀ n : ℕ, 1 ≤ n →
         0 ≤ ∑ d ∈ Finset.Icc 1 (D_switch N), if d ∣ n then lamPlus N d else 0) ∧
       (∀ p : ℕ, Nat.Prime p → ⌊(N : ℝ) ^ (27 / 100 : ℝ)⌋₊ < p →
@@ -975,7 +975,7 @@ theorem twinPrimeConjecture_of_quadOffDiag_and_collarShiftedPrimes
         (2 / (θ_switch - ε)) *
           (triprimeSimpsonAntideriv (1 / 3) - triprimeSimpsonAntideriv (27 / 100)) *
           twinSieveScale C₂ N + E_switch_main N ∧
-      (∀ lam : ℕ → ℝ, IsWellFactorable ((N : ℝ) ^ θ_switch) lam →
+      (∀ lam : ℕ → ℝ, IsOddWellFactorable ((N : ℝ) ^ θ_switch) lam →
         |∑ d ∈ Finset.Icc 1 ⌊(N : ℝ) ^ θ_switch⌋₊,
           lam d *
             ∑ b ∈ triprimeDecoupledBoxes ⌊(N : ℝ) ^ (27 / 100 : ℝ)⌋₊ N,
