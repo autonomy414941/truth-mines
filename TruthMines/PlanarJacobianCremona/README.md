@@ -64,7 +64,7 @@ $\mathbb{A}^2_K$, genuine birational maps $\Phi, \Psi \in \mathrm{Cr}_2(K) \setm
 ## Main Results
 
 All theorems are proved over **any** characteristic-zero field `K` (`[Field K] [CharZero K]`,
-without requiring algebraic closure) across 34 modules (42,073 lines of Lean 4) with `0` `sorry`,
+without requiring algebraic closure) across 35 modules (42,975 lines of Lean 4) with `0` `sorry`,
 `0` custom `axiom`, and `0` `native_decide`:
 
 0. **All-Depth Structural Foundations: Universal Projective Contraction (`Step A`), Unconditional
@@ -187,6 +187,32 @@ without requiring algebraic closure) across 34 modules (42,073 lines of Lean 4) 
        at once, including the reduced multiple-pole inflection-hitting family
        `inflectionTangentPoleCremona K k` with $\mathrm{IsRelPrime}(M, R_1)$,
        $M = (u_1 + u_2^2)^k$, $L_0 = (u_1 + u_2^2)^{k+1}$, and $\mathrm{numJac} = -(u_1 + u_2^2)^{2k}$).
+   - **Intrinsic Wronskian Inflection-Factor All-Depth Two-Sided Cremona Exclusion (Zero Rational
+     Inflection Points, Arbitrary Number $s$ of `numJac` Prime Factors, Multiple Poles Allowed)**
+     (`immersed_wronskian_pow_dvd_tangent_taylor`,
+     `exists_two_distinct_roots_algClosed_of_not_eq_C_mul_sub_pow`,
+     `not_isPlanarKellerPair_of_arbitrary_twoSided_cremona_intrinsic_wronskian_factor`,
+     `not_isPlanarKellerPair_of_arbitrary_twoSided_cremona_graphCurve_intrinsic`,
+     `not_isPlanarKellerPair_of_arbitrary_preCremona_doubleInflectionSextic_noCubeNumJac`,
+     `twoFactorDoublePoleCremona_witness`,
+     `not_isPlanarKellerPair_of_arbitrary_preCremona_twoFactorDoublePolePost_doubleInflectionSextic`
+     in `AllDepthIntrinsicInflectionExclusion.lean`):
+     * **Automatic Immersed Wronskian-to-Tangent Contact Extraction**: Proves that $p'(c) \neq 0$
+       and $(X - C c)^r \mid (p' q'' - q' p'')$ automatically yield exact order $1$ on $p - p(c)$
+       and order $\ge r + 2$ (contact excess $r + 1$) on $p'(c)(q - q(c)) - q'(c)(p - p(c))$ with
+       **zero** manual Taylor expansion.
+     * **Intrinsic Base-Field `[Field K] [CharZero K]` All-Depth Exclusion**: Whenever a
+       non-constant $g \in K[X]$ not of single-root power form $c_0(X - c)^d$ satisfies
+       $\mathrm{IsRelPrime}(p', g)$ and $g^r \mid (p' q'' - q' p'')$ ($r \ge 1$), excludes **100%**
+       of primitive $(\Phi, \Psi) \in \mathrm{Cr}_2(K) \times \mathrm{Cr}_2(K)$ with
+       $\forall P \in K[u_1, u_2],\, \mathrm{Irreducible}(P) \implies \neg (P^{r+1} \mid
+       \mathrm{numJac}(M, R_1, R_2))$ — requiring **zero** $K$-rational inflection points, allowing
+       an **arbitrary** number $s$ of distinct irreducible factors in `numJac`, and allowing
+       multiple poles ($\neg \mathrm{Squarefree}(M)$) whenever $r \ge 2$. Illustrated on the
+       zero-real-inflection sextic $(w, w^6 + 5 w^4 + 15 w^2)$ ($q'' = 30(w^2 + 1)^2$, $r = 2$)
+       against the 3-stage two-factor double-pole map `twoFactorDoublePoleCremona K`
+       ($M = (u_1 + 1)^2 u_2$, $\mathrm{numJac} = u_2 (u_1 + 1)^2$, $s = 2$,
+       $\neg \mathrm{Squarefree}(M)$, $\neg \mathrm{Squarefree}(\mathrm{numJac})$).
 
 1. **Unconditional All-Curve, All-Velocity, All-Multiplicity Full-$\mathrm{Aff}_2(K)$ Projective-Fiber
    De Jonquières Exclusion ($\mathrm{Aut}(\mathbb{A}^2_K) \circ \Psi_m \circ \mathrm{Aff}_2(K)$ for All
@@ -848,3 +874,9 @@ simultaneously:
 - **Zero-`numJac` Multiplicity-Bounded Exclusion Directly Over Any Field `L` (`not_isPlanarKellerPair_of_arbitrary_twoSided_cremona_cusp_zeroNumJac_field`)**: With **zero** hypotheses on `numJac M R₁ R₂` (allowing arbitrarily high-multiplicity repeated Jacobian factors contracting onto the branch curve), **zero** `IsRelPrime M R₁` hypothesis, and **without passing to `AlgebraicClosure`**, eliminates every coprime cusp curve `(w^a, w^b)` (`1 ≤ a < b`, realizing all generic degrees `b ≥ 5` beyond Orevkov/Domrina) against every arbitrary-depth `(φ, Ψ) ∈ Cr₂(L) × Cr₂(L)` whose reduced inverse `(R₁/M, R₂/M)` has no irreducible `P ∈ L[u₁, u₂]` dividing `R₂` to order `≥ b - a` or `M` to order `≥ min(a, b - a + 1)`.
 - **Zero-`numJac` Polynomial-Inverse & Squarefree-Pole Corollaries (`not_isPlanarKellerPair_of_arbitrary_twoSided_cremona_cusp_polyInverse_squarefreeR2`, `not_isPlanarKellerPair_of_arbitrary_twoSided_cremona_cusp_squarefreeM_squarefreeR2`)**: Unconditionally eliminates all arbitrary-depth polynomial-inverse `Ψ⁻¹ = (R₁, R₂)` with `Squarefree R₂` (`1 ≤ a`, `a + 2 ≤ b`, zero hypotheses on `[R₁, R₂]` or `R₁`) and all arbitrary-depth `(φ, Ψ)` with `Squarefree M` and `Squarefree R₂` (`2 ≤ a`, `a + 2 ≤ b`, zero hypotheses on `numJac` or `IsRelPrime M R₁`).
 - **Concrete High-Multiplicity Branch-Contracting Witness (`branchContractingHighMultPolyInvCremona`, `branchContractingHighMultPolyInvCremona_witness`, `not_isPlanarKellerPair_of_arbitrary_preCremona_branchContractingHighMultPolyInvPost_cusp`)**: Explicit multi-stage polynomial-inverse Cremona map `Ψ⁻¹(u₁, u₂) = (u₁ u₂² + 1, u₁ u₂³ + 1)` with `M = 1`, `numJac = u₁ u₂⁴` (multiplicity 4), and `u₂ = 0` contracting to `(1, 1)` on `x₂^a = x₁^b` for every `(a, b)` — violating every prior squarefree-`numJac`, disjoint-branch-curve, and `numJac ∣ S_fin * M^N` theorem simultaneously — unconditionally excluded across all coprime `(w^a, w^b)` (`1 ≤ a`, `a + 2 ≤ b`) and all arbitrary-depth `φ ∈ Cr₂(K)`.
+
+### General-Curve Infinity/Contact Divisibility, Tangent-Pencil `numJac` Multiplicity, Non-Concurrent Inflection Pigeonhole & Intrinsic Wronskian Exclusions (`AllDepthGeneralCurveDivisibility.lean`, `AllDepthTangentPencilMultiplicity.lean`, `AllDepthIntrinsicInflectionExclusion.lean`)
+
+- **Universal Infinity Pole Law & Finite Contact-Order Divisibility (`generalCurve_infinity_pole_pow_dvd`, `generalCurve_contact_order_pow_dvd`, `not_isPlanarKellerPair_of_arbitrary_twoSided_cremona_generalCurve_twoPoints`)**: Proves `q_w ^ deg(p) ∣ M(F₁, F₂)` (`1 ≤ deg(p) < deg(q)`) and `(p_w - c q_w)^(m_q - m_p) ∣ L_c(R₁, R₂, M)(F₁, F₂)` for arbitrary non-collinear polynomial curves `(p(w), q(w))`, yielding zero-`M`, zero-`numJac` two-inflection all-depth exclusions witnessed on `(w, 3 w⁵ - 10 w³)` against `arbitraryPoleOrderShearCremona K k` (`M = (u₁ + u₂²)^k`).
+- **`3 × 3` Wronskian-Jacobian Invariance, Full `P^k ∣ numJac` Upgrade & Non-Concurrent Inflection Pigeonhole (`numJac_linear_comb_three`, `cremona_pow_dvd_numJac_and_contraction_of_pow_dvd_linear_comb`, `not_isPlanarKellerPair_of_arbitrary_twoSided_cremona_nonconcurrent_inflectionTangents`)**: Upgrades `P^k ∣ (a₀ M + a₁ R₁ + a₂ R₂)` (`k ≥ 2`) to full `P^k ∣ numJac M R₁ R₂` with center-line incidence `a₀ c₀ + a₁ c₁ + a₂ c₂ = 0`, and unconditionally excludes 100% of `(Φ, Ψ) ∈ Cr₂(L)^2` with `numJac` supported on `≤ s` prime factors whenever `(p, q)` has `N ≥ 2 s + 2` pairwise non-concurrent inflection tangents (witnessed on `(w, 2 w⁶ - 18 w⁵ + 55 w⁴ - 60 w³)` and `inflectionTangentPoleCremona K k`).
+- **Intrinsic Wronskian Factor Exclusion Over Arbitrary `[Field K] [CharZero K]` (`immersed_wronskian_pow_dvd_tangent_taylor`, `not_isPlanarKellerPair_of_arbitrary_twoSided_cremona_intrinsic_wronskian_factor`, `twoFactorDoublePoleCremona_witness`)**: Extracts tangent contact excess `r + 1` directly from `(X - C c)^r ∣ (p' q'' - q' p'')` and `p'(c) ≠ 0`, and excludes 100% of primitive `(Φ, Ψ) ∈ Cr₂(K)^2` with `¬ P^(r+1) ∣ numJac M R₁ R₂` whenever a non-single-root factor `g ∈ K[X]` (`IsRelPrime p' g`) satisfies `g^r ∣ (p' q'' - q' p'')` — requiring zero `K`-rational inflections and allowing unbounded `s` and multiple poles (`r ≥ 2`), witnessed on `(w, w⁶ + 5 w⁴ + 15 w²)` (`q'' = 30(w² + 1)²`) against `twoFactorDoublePoleCremona K` (`M = (u₁ + 1)² u₂`, `numJac = u₂(u₁ + 1)²`, `s = 2`).
