@@ -580,3 +580,40 @@ Dirichlet estimate `L(x, y) ≤ 1 / 2`.
   primes / pairwise-coprime multipliers up to `(1 + √2)^L / 8` on putative counterexamples
   (`disjoint_coprime_zero_run_cesaro_packing_bound`,
   `sqrt2_sqrt3_prime_zero_run_cesaro_packing`).
+
+* `CrossCarrySyzygyAndSuperQuadraticPacking.lean` — Universal `Bad(ℝ)`-free maximal-alternating
+  wave ↔ negation zero-run equivalence, single-stream `+p β` / `+p √3` multiplicative dichotomy,
+  exact cross-carry 2-mode decomposition & coprime defect carry cancellation, super-quadratic
+  `2 L / 3` metallic / `(√2, √3)` ceilings & prime Cesàro packing, `(Δ + 1)`-amplified left-maximal
+  shift-overlap exclusion, and 3-multiplier full-horizon (`P ≪ λ^L`) Wronskian syzygies: proves the
+  universal `Bad(ℝ)`-free lower bound `1 / (2 Q_{n + 1}) < D_n` and telescoping sum
+  `∑_{i < W} b_{u + i} D_{u + i} < 2 / Q_u`, showing that any `R`-period maximal-alternating wave
+  of `+γ` (`A ≥ 1`, `R ≥ 4`) forces `-γ` to have `2 R - 6` consecutive zero digits on
+  `[A + 1, A + 2 R - 6]` and hence forces `LittlewoodPair α β` for every `α ∈ ℝ \ ℚ`, `β ∈ ℝ`, and
+  `r₀ + r₁ α + r₂ β` (`r₂ ≠ 0`) (`universal_maxAlt_wave_forces_negation_zero_run`,
+  `littlewoodPair_universal_of_rat_linear_maxAlt_waves`); eliminates `-p β` globally from Phase 23's
+  multiplicative existence theorem whenever `2 ≤ b_n ≤ B` so for every `L ≥ 1` some
+  `1 ≤ p ≤ 16 (B + 1)^{2 L + 8}` (`1 ≤ p ≤ 16 · 9^{L + 4}` on `(√2, √3)`) produces infinitely many
+  length-`2 L` zero runs or `L`-period maximal-alternating waves in **`+p β` (`+p √3`) alone**
+  (`single_stream_positive_mul_infinite_zero_or_maxAlt_dichotomy`,
+  `sqrt2_sqrt3_positive_mul_single_stream_dichotomy`); proves that the cross-carry defect
+  `δ_k = p₂ γ₁(k) - p₁ γ₂(k) ∈ ℤ` satisfies `(Δ_b^+ δ)_k = 0`, admits an exact 2-mode decomposition
+  `(δ_j : ℝ) = C_past D_j + (-1)^j C_fut Q_j`, and obeys the `W`-free telescoping bound
+  `|Ψ(r)| < (p₁ + p₂) (2 Q_A / Q_u + Q_{u + W} / Q_{B + 1})`, yielding simultaneous modulo-`p₁` and
+  modulo-`p₂` carry cancellation (`crossCarry_defect_exact_homogeneous_and_telescoping_bound`,
+  `universal_coprime_defect_carry_cancellation_zero_run_bound`); breaks Phase 27's `λ^{L / 2}`
+  coprime barrier up to **`λ^{2 L / 3}`** (`η₀ λ_c^{2 L} < 13498368 (c + 1)^4 (p₁ + p₂)^3` whenever
+  `1 ≤ η₀ max(p₁, p₂)²`), derives the unconditional sub-`2/3` coprime and `(2 + √3)^r` consecutive
+  Pell-unit criteria, extends disjoint prime Cesàro packing on `(√2, √3)` up to
+  `8746942464 p³ ≤ η₀ (1 + √2)^{2 L}`, and proves `(Δ + 1)`-amplified left-maximal shift-overlap
+  packing `(Δ + 1) ∑_{p ∈ P_set} |M_pos(p)| ≤ M + Δ - N₀`
+  (`metallic_two_thirds_coprime_zero_run_ceiling_of_lower_bound`,
+  `littlewoodPair_metallic_of_sub_two_thirds_coprime_zero_runs`,
+  `sqrt2_sqrt3_pell3_two_thirds_consecutive_zero_run_criterion`,
+  `sqrt2_sqrt3_superquadratic_two_thirds_prime_cesaro_packing`,
+  `amplified_leftMaximal_shift_overlap_cesaro_packing`); and reaches the full linear-exponent
+  horizon `432 max(p₁, p₂, p₃) T_M T_{M + 1} ≤ 1` (`6912 (c + 1) max(p₁, p₂, p₃) ≤ λ_c^L`) for any
+  three multipliers, forcing a bounded nonzero integer syzygy `u ∈ ℤ³ \ {0}` (`u · p = 0`)
+  annihilating both the carry streams across `[A - 1, B + 1]` and the boundary prefix convergents
+  and remainders (`three_multiplier_full_horizon_wronskian_syzygy`,
+  `metallic_three_multiplier_full_horizon_syzygy`).
