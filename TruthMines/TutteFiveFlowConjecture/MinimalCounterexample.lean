@@ -39,9 +39,14 @@ import TruthMines.TutteFiveFlowConjecture.CubicResistanceThree
 import TruthMines.TutteFiveFlowConjecture.CubicHubClawSetup
 import TruthMines.TutteFiveFlowConjecture.CubicHubClawTrail
 import TruthMines.TutteFiveFlowConjecture.CubicHubClawFiveFlow
+import TruthMines.TutteFiveFlowConjecture.MinimalZeroKempeSep
+import TruthMines.TutteFiveFlowConjecture.CubicHubClawThreeArms
+import TruthMines.TutteFiveFlowConjecture.CubicThreeMatchingArms
+import TruthMines.TutteFiveFlowConjecture.CubicPetersenRingSeparation
+import TruthMines.TutteFiveFlowConjecture.CubicPetersenRingOddness
 
 /-!
-# Tutte's `(ZMod k)`-Flow Equivalence, Petersen's `2`-Factor Theorem, `3`/`4`/`5`-Cut Partition Orbits, Mazzuoccolo–Steffen `ω ≤ 4` / `r_f ≤ 2` `5`-Flows, Cubic `r_f = 3` Hub-Claw & Matching Structure, and Cyclically `6`-Connected Girth-`≥ 7` Snark Reductions
+# Tutte's `(ZMod k)`-Flow Equivalence, Petersen's `2`-Factor Theorem, `3`/`4`/`5`-Cut Partition Orbits, Mazzuoccolo–Steffen `ω ≤ 4` / `r_f ≤ 2` `5`-Flows, Cubic `r_f = 3` Three-Arm Hub-Claw & `3 K_2`-Matching Master Classification, Cubic Petersen-Ring Separation, and Cyclically `6`-Connected Girth-`≥ 7` Snark Reductions
 
 Umbrella module re-exporting `ZModFlowEquiv`, `CubicCutParity`, `PetersenTwoFactor`,
 `CubicOddnessParity`, `GraphContraction`, `CycleContraction`, `TriangleContraction`,
@@ -53,6 +58,7 @@ Umbrella module re-exporting `ZModFlowEquiv`, `CubicCutParity`, `PetersenTwoFact
 `FiveEdgeCutGluing`, `TripodChordGraph`, `CyclicFiveCutReduction`,
 `CyclicallySixConnectedSnark`, `OddFourCanonicalSubgraph`, `OddFourFlowPartitions`,
 `OddnessFourFiveFlow`, `SixCycleStructure`, `SixCycleSmoothGraph`, `SixCycleCubicSmoothing`,
-`GirthSevenCounterexample`, `CubicResistanceThree`, `CubicHubClawSetup`, `CubicHubClawTrail`, and
-`CubicHubClawFiveFlow`.
+`GirthSevenCounterexample`, `CubicResistanceThree`, `CubicHubClawSetup`, `CubicHubClawTrail`,
+`CubicHubClawFiveFlow`, `MinimalZeroKempeSep`, `CubicHubClawThreeArms`, `CubicThreeMatchingArms`,
+`CubicPetersenRingSeparation`, and `CubicPetersenRingOddness`.
 -/

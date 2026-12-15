@@ -39,10 +39,10 @@ private lemma klein_fourth_color :
       a ≠ 0 → cStar ≠ 0 → a ≠ cStar →
       x ≠ 0 → x ≠ a → x ≠ cStar → x = a + cStar := by decide
 
-/-- Helper analyzing a single isolated `(a, c*)`-Kempe arm `K = compOf G (kempeEdges φ a c*) x`
+/-- Analyzes a single isolated `(a, c*)`-Kempe arm `K = compOf G (kempeEdges φ a c*) x`
 at a hub leaf `x` (partner color `a`, spoke `ex` to `h`) that avoids the other two hub leaves
 `y, z`. -/
-private lemma isolated_hubClaw_arm_properties
+lemma isolated_hubClaw_arm_properties
     {V E : Type} [Fintype V] [Fintype E] [DecidableEq V] [DecidableEq E]
     {G : OrientedGraph V E} (hcubic : IsLooplessCubic G)
     {φ : E → ZMod 2 × ZMod 2} (hφ : IsCirculation G φ)
@@ -404,10 +404,22 @@ theorem flowResistance_three_cubic_fiveFlow_or_sevenCut_arms_or_threeMatching
         IsCirculation G φ' ∧
         zeroEdges φ' = incidentEdges G h ∧
         ex ∈ incidentEdges G h ∧ ey ∈ incidentEdges G h ∧ ex ≠ ey ∧
-        b ≠ 0 ∧ b = a + cStar ∧
+        ({G.src ex, G.dst ex} : Finset V) = {h, x} ∧
+        ({G.src ey, G.dst ey} : Finset V) = {h, y} ∧
+        a ≠ 0 ∧ b ≠ 0 ∧ cStar ≠ 0 ∧ a ≠ cStar ∧ b = a + cStar ∧
         Disjoint (compOf G (kempeEdges φ' a cStar) x) (compOf G (kempeEdges φ' a cStar) y) ∧
         h ∉ compOf G (kempeEdges φ' a cStar) x ∧
         h ∉ compOf G (kempeEdges φ' a cStar) y ∧
+        ContainsCycleIn G (compOf G (kempeEdges φ' a cStar) x) ∧
+        ContainsCycleIn G (compOf G (kempeEdges φ' a cStar) y) ∧
+        Odd (compOf G (kempeEdges φ' a cStar) x).card ∧
+        Odd (compOf G (kempeEdges φ' a cStar) y).card ∧
+        Odd (cutEdges G (compOf G (kempeEdges φ' a cStar) x)).card ∧
+        Odd (cutEdges G (compOf G (kempeEdges φ' a cStar) y)).card ∧
+        ex ∈ cutEdges G (compOf G (kempeEdges φ' a cStar) x) ∧
+        ey ∈ cutEdges G (compOf G (kempeEdges φ' a cStar) y) ∧
+        cutEdges G (compOf G (kempeEdges φ' a cStar) x) \ {ex} ⊆ colorEdges φ' b ∧
+        cutEdges G (compOf G (kempeEdges φ' a cStar) y) \ {ey} ⊆ colorEdges φ' b ∧
         7 ≤ (cutEdges G (compOf G (kempeEdges φ' a cStar) x)).card ∧
         7 ≤ (cutEdges G (compOf G (kempeEdges φ' a cStar) y)).card ∧
         6 ≤ (cutEdges G (compOf G (kempeEdges φ' a cStar) x) ∩ colorEdges φ' b).card ∧
@@ -434,9 +446,9 @@ theorem flowResistance_three_cubic_fiveFlow_or_sevenCut_arms_or_threeMatching
     have hD4_φ : (edgeEndpoints G (zeroEdges φ)).card = 4 := by
       rwa [hZφ_eq, ← hZf_eq]
     rcases hubClaw_hasOddnessLe_two_or_monochromatic_cyclicArms hcubic hφ hZφ_eq hD4_φ with
-      hodd2 | ⟨φ', a, b, cStar, ex, ey, x, y, hφ', hZφ', ha0, hb0, hcs0, _, _, _, hb_eq,
-        hex_h, hey_h, hne_xy, _, _, hdisj, hh_Kx, hh_Ky, hcyc_Kx, hcyc_Ky, _, _,
-        hoddCut_x, hoddCut_y, hex_cut, hey_cut, hmono_x, hmono_y⟩
+      hodd2 | ⟨φ', a, b, cStar, ex, ey, x, y, hφ', hZφ', ha0, hb0, hcs0, _, hacs, _, hb_eq,
+        hex_h, hey_h, hne_xy, hepx, hepy, hdisj, hh_Kx, hh_Ky, hcyc_Kx, hcyc_Ky,
+        hodd_Kx, hodd_Ky, hoddCut_x, hoddCut_y, hex_cut, hey_cut, hmono_x, hmono_y⟩
     · exact Or.inl ⟨oddness_le_of_hasOddnessLe hodd2,
         hasNowhereZeroIntFlow_five_of_isBridgeless_of_hasOddnessLe_two hbr hcubic hodd2⟩
     · right; left
@@ -471,8 +483,9 @@ theorem flowResistance_three_cubic_fiveFlow_or_sevenCut_arms_or_threeMatching
           rw [← Finset.erase_eq, Finset.card_erase_add_one hey_cut]
         omega
       exact ⟨hwo4, h, φ', a, b, cStar, ex, ey, x, y, hZf_eq, hφ', hZφ',
-        hex_h, hey_h, hne_xy, hb0, hb_eq,
-        hdisj, hh_Kx, hh_Ky, h7_x, h7_y, hb_x, hb_y⟩
+        hex_h, hey_h, hne_xy, hepx, hepy, ha0, hb0, hcs0, hacs, hb_eq,
+        hdisj, hh_Kx, hh_Ky, hcyc_Kx, hcyc_Ky, hodd_Kx, hodd_Ky, hoddCut_x, hoddCut_y,
+        hex_cut, hey_cut, hmono_x, hmono_y, h7_x, h7_y, hb_x, hb_y⟩
   · exact Or.inr (Or.inr hmatch)
 
 end TruthMines.TutteFiveFlowConjecture

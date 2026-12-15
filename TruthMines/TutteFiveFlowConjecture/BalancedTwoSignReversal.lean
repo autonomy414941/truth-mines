@@ -18,8 +18,10 @@ with `exists_balanced_zeroFlip`, `fourFlow_fiber_cut_eq`, and
    `3 * m_Z(S) ≤ |∂_G(S)| + 2 * c₁(S) + 2 * c₃(S)` suffices for a nowhere-zero `5`-flow.
 3. `hasNowhereZeroIntFlow_five_of_oddAbsFourFlow_cut_bound`:
    for any `{0, ±1, ±3}`-circulation `f` (`∀ e, |f e| ≠ 2`),
-   `3 * m_Z(S) + 2 * z(S) ≤ 3 * |∂_G(S)|` (in particular `5 * z(S) ≤ 3 * |∂_G(S)|`, allowing up
-   to `60%` zero edges per cut) suffices for a nowhere-zero integer `5`-flow.
+   `3 * m_Z(S) + 2 * z(S) ≤ 3 * |∂_G(S)|` suffices for a nowhere-zero integer `5`-flow. (Note: the
+   uniform specialization `5 * z(S) ≤ 3 * |∂_G(S)|` applies primarily to higher-degree multigraphs
+   or Hamiltonian odd `2`-factors on cubic graphs, whereas the `m_Z(S)`-aware criteria here and in
+   `SignedTwoDoubleAugmentation.lean` handle multi-component odd subgraphs separated by zero cuts.)
 -/
 
 set_option autoImplicit false
