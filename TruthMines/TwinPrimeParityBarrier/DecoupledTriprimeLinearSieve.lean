@@ -40,9 +40,13 @@ This module resolves two structural gaps in the Chen-switched triprime linear-si
      odd shifts `q₁ * q₂ * q₃ - 2`.
    - Proves `(triprimeDecoupledBoxes D N).card ≤ (Nat.log 2 (N + 2) + 1) ^ 2 * (fineSubdivStep N) ^ 2`
      (`O((log N)^{38})`), so per-box well-factorable Type-II equidistribution with arbitrary
-     power-of-`log` saving (Bombieri–Friedlander–Iwaniec 1986, Theorem 10; Maynard 2025,
-     `arXiv:2006.06572`, Theorem 1.1) sums across all decoupled boxes with only polynomial-in-`log`
-     loss.
+     power-of-`log` saving sums across all decoupled boxes with only polynomial-in-`log` loss.
+     (Note: decoupling `(q₁ * q₂) × q₃` allows `q₃` up to `N^{0.46} > N^{0.40}`, hitting the
+     `N_short ≤ x^{2/5}` short-variable barrier of Maynard II `arXiv:2006.07088`, Proposition 5.1
+     and the `N_short * Q < x` barrier of BFI 1986, Theorem 1 at `θ_switch = 0.54`; Module #35
+     `ShortPrimeTriprimeMaynardIIBridge.lean` upgrades this to the short-prime decoupling
+     `q₁ × (q₂ * q₃)` where every box satisfies `(triQ₂ N b) ^ 3 ≤ N + 2`, keeping `q₁ < N^{2/5}`
+     and `q₁ ≤ (N + 2)^{1/3}` unconditionally across 100% of boxes.)
 
 2. **Fine-Dyadic Bilinear Decoupling of `q₂ ≤ q₃` and `z + 2 < q₁ q₂ q₃ ≤ N + 2` with
    Unconditional `o(W)` Boundary Discharge (`triprimeDecoupledBoxes`, `triprimeSemiprimeCoeff`,

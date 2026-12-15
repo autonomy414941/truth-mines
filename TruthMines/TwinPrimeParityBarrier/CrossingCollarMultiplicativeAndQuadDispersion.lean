@@ -37,7 +37,7 @@ This module sharpens both remaining open analytic inputs of
      **universal integer determinant `x * c_2 - (x + h * e) * c_1 = -2 * h \ne 0`** (independent
      of `x` and `e`).
    - Splits `positiveShiftBoxFourthMoment` identically into its positive `y_1 = y_2` random-walk
-     diagonal `positiveShiftRandomWalkDiag` plus the zero-mean signed 4-point correlation
+     diagonal `positiveShiftRandomWalkDiag` plus the off-diagonal signed 4-point correlation
      `positiveShiftQuadOffDiag`, discharges `positiveShiftRandomWalkDiag` **unconditionally** at
      `\le (1 + \log N)^{-59} (\Delta U)^2 (\Delta V)^2 / e^3` on every
      `b \in subBVLongInnerFineBoxes N`, and upgrades the unified master theorem so only a
@@ -699,7 +699,7 @@ noncomputable def positiveShiftRandomWalkDiag (X₁ X₂ Y₁ Y₂ e : ℕ) : �
     ∑ x ∈ (Finset.Ioc X₁ (X₂ - h * e)).filter (fun x => Nat.Coprime x e),
       (((Finset.Ioc Y₁ Y₂).filter (fun y => e ∣ (x * y + 2))).card : ℝ)
 
-/-- **Zero-Mean Signed 4-Point Off-Diagonal Correlation `positiveShiftQuadOffDiag`** (`y₁ ≠ y₂`). -/
+/-- **Off-Diagonal Signed 4-Point Correlation `positiveShiftQuadOffDiag`** (`y₁ ≠ y₂`). -/
 noncomputable def positiveShiftQuadOffDiag (X₁ X₂ Y₁ Y₂ e : ℕ) : ℝ :=
   2 * ∑ h ∈ Finset.Icc 1 ((X₂ - X₁) / e),
     ∑ x ∈ (Finset.Ioc X₁ (X₂ - h * e)).filter (fun x => Nat.Coprime x e),
@@ -933,7 +933,7 @@ Discharges three additional terms **unconditionally** beyond
 `twinPrimeConjecture_of_unified_subBV_crossingCollar`:
 1. The `y₁ = y₂` random-walk diagonal `positiveShiftRandomWalkDiag` inside
    `positiveShiftBoxFourthMoment`, reducing the Type-II fourth-moment hypothesis to a **one-sided
-   upper bound on the zero-mean signed 4-point correlation `positiveShiftQuadOffDiag`** over
+   upper bound on the off-diagonal signed 4-point correlation `positiveShiftQuadOffDiag`** over
    `b ∈ subBVLongInnerFineBoxes N`;
 2. The `m = 1` prime slice `crossingCollarMOnePrimeSum` (`O(N^{37/100}) = o(W)`); and
 3. All proper prime powers `crossingCollarNonPrimeVonMangoldtSum` (`O(N^{60/100} \log N) = o(W)`),
