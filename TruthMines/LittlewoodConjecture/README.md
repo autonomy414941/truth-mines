@@ -329,3 +329,18 @@ Dirichlet estimate `L(x, y) ≤ 1 / 2`.
   Fibonaccian entropy to full box-counting dimension `= 1`), and establishes dual suffix
   disjointness on `[max N₀ 1, X]` (`dual_ostrowski_suffix_disjoint_on_interval`) plus cross-base
   valuation capping (`ostrowski_suffix_cross_valuation_cap`).
+* `OstrowskiDeloneEquivalenceAndSumsetFactorization.lean` — bidirectional Ostrowski–Delone
+  minimum-spacing equivalence and 1-digit buffered multi-block sumset factorization: proves for
+  every irrational `α ∈ ℝ \ ℚ` and `β ∈ ℝ` that Delone minimum-spacing collapse
+  `‖(q₁ - q₂ : ℤ) β‖ < c / S(u, U).card` on `ostrowskiSuffixFinset (gaussPQ (fract α)) u U` at
+  arbitrarily large `u` unconditionally implies `LittlewoodPair α β`
+  (`littlewoodPair_of_ostrowski_delone_collapse`), upgrades this to a complete bidirectional
+  equivalence across all `α ∈ Bad(ℝ)` and `β ∈ ℝ`
+  (`littlewoodPair_iff_ostrowski_delone_collapse_of_isBadlyApproxReal`,
+  `littlewoodPair_sqrt2_sqrt3_iff_ostrowski_delone_collapse`,
+  `littlewoodStatement_iff_ostrowski_delone_collapse`), and proves that inserting a single zero
+  Ostrowski digit (`c_{k+1} = 0`) yields exact coordinatewise digit additivity
+  `ostrowskiDigit b (q' + r) m = ostrowskiDigit b q' m + ostrowskiDigit b r m`
+  (`ostrowskiSuffix_buffered_digit_add`), direct-sum injectivity and sumset inclusion
+  (`ostrowskiSuffix_buffered_sumset_inj_and_subset`), and arbitrary `(R + 1)`-block Minkowski
+  sumset embedding (`ostrowskiSuffix_multiblock_sum_mem_and_injective`).
