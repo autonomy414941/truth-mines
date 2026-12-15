@@ -8,14 +8,14 @@ public import Mathlib.Data.Finset.Max
 public import Mathlib.Order.Filter.AtTopBot.Basic
 
 /-!
-# Canonical Prime-Gap, Twin-Prime, and Prime $k$-Tuple Definitions
+# Canonical Twin-Prime ($H_1 = 2$) and Parity-Threshold Definitions
 
 Standard-model definitions and exact transfer equivalences for the Twin Prime Conjecture
 ($H_1 = 2$, matching `TruthMines.TwinPrimeActiveTubeBounds.TwinPrimeConjecture` definitionally),
 the bounded prime-gap hierarchy $H_m = \liminf_{n \to \infty} (p_{n+m} - p_n)$, and the
-Dickson–Hardy–Littlewood conjecture $\mathrm{DHL}[k, j]$, together with kernel-verified
-admissible $k$-tuples at $k \in \{2, 3, 35, 36\}$ of diameters $2, 6, 158, 162$ (matching the
-OEIS A008407 narrowest diameters below $D(37) = 168$).
+Dickson–Hardy–Littlewood conjecture $\mathrm{DHL}[k, j]$, together with the twin-prime shift
+tuple $\{0, 2\}$ ($k = 2$, diameter $2$) and the Selberg/Maynard–Tao parity-limit tuple
+$\{0, 2, 6\}$ ($k = 3$, diameter $6$).
 -/
 
 @[expose] public section
@@ -216,75 +216,5 @@ def tripleTuple : Finset ℕ := {0, 2, 6}
 theorem isAdmissibleTuple_tripleTuple : IsAdmissibleTuple tripleTuple := by
   apply isAdmissibleTuple_of_le_card
   decide
-
-/-- Explicit admissible `36`-tuple of diameter `162` (matching OEIS A008407 `D(36) = 162`,
-strictly below `D(37) = 168`). -/
-def narrowTuple36 : Finset ℕ :=
-  {0, 2, 6, 8, 12, 18, 20, 26, 30, 32, 36, 42, 48, 50, 56, 62, 68, 72,
-   78, 86, 90, 96, 98, 102, 110, 116, 120, 128, 132, 138, 140, 146, 152, 156, 158, 162}
-
-theorem card_narrowTuple36 : narrowTuple36.card = 36 := by decide
-
-theorem isAdmissibleTuple_narrowTuple36 : IsAdmissibleTuple narrowTuple36 := by
-  apply isAdmissibleTuple_of_le_card
-  decide
-
-/-- Explicit admissible `35`-tuple of diameter `158` (matching OEIS A008407 `D(35) = 158`). -/
-def narrowTuple35 : Finset ℕ :=
-  {0, 2, 6, 12, 18, 20, 26, 30, 38, 42, 48, 56, 60, 62, 68, 72, 80, 86,
-   90, 96, 102, 108, 110, 116, 122, 126, 128, 132, 138, 140, 146, 150, 152, 156, 158}
-
-theorem card_narrowTuple35 : narrowTuple35.card = 35 := by decide
-
-theorem isAdmissibleTuple_narrowTuple35 : IsAdmissibleTuple narrowTuple35 := by
-  apply isAdmissibleTuple_of_le_card
-  decide
-
-/-- Establishing `DHL 36 2` unconditionally yields `H_1 ≤ 162` (surpassing `168`). -/
-theorem boundedPrimeGapAtMost_162_of_dhl36 (h : DHL 36 2) :
-    BoundedPrimeGapAtMost 1 162 :=
-  boundedPrimeGapAtMost_of_dhl (h₀ := 0) h card_narrowTuple36 isAdmissibleTuple_narrowTuple36
-    (by decide)
-
-/-- Explicit admissible `34`-tuple of diameter `156` (matching OEIS A008407 `D(34) = 156`,
-the first narrowest diameter strictly below `D(35) = 158`). -/
-def narrowTuple34 : Finset ℕ :=
-  {0, 2, 6, 12, 14, 20, 24, 30, 32, 42, 44, 54, 56, 62, 66, 72, 74,
-   80, 84, 90, 96, 102, 104, 110, 116, 122, 126, 132, 140, 144, 146, 150, 152, 156}
-
-theorem card_narrowTuple34 : narrowTuple34.card = 34 := by decide
-
-theorem isAdmissibleTuple_narrowTuple34 : IsAdmissibleTuple narrowTuple34 := by
-  apply isAdmissibleTuple_of_le_card
-  decide
-
-/-- Explicit admissible `33`-tuple of diameter `152` (matching OEIS A008407 `D(33) = 152`). -/
-def narrowTuple33 : Finset ℕ :=
-  {0, 2, 8, 12, 14, 18, 24, 30, 32, 38, 42, 44, 50, 54, 60, 68, 72,
-   74, 78, 80, 84, 98, 102, 108, 110, 120, 122, 128, 134, 138, 144, 150, 152}
-
-theorem card_narrowTuple33 : narrowTuple33.card = 33 := by decide
-
-theorem isAdmissibleTuple_narrowTuple33 : IsAdmissibleTuple narrowTuple33 := by
-  apply isAdmissibleTuple_of_le_card
-  decide
-
-/-- Establishing `DHL 35 2` unconditionally yields `H_1 ≤ 158`. -/
-theorem boundedPrimeGapAtMost_158_of_dhl35 (h : DHL 35 2) :
-    BoundedPrimeGapAtMost 1 158 :=
-  boundedPrimeGapAtMost_of_dhl (h₀ := 0) h card_narrowTuple35 isAdmissibleTuple_narrowTuple35
-    (by decide)
-
-/-- Establishing `DHL 34 2` unconditionally yields `H_1 ≤ 156` (surpassing `158`). -/
-theorem boundedPrimeGapAtMost_156_of_dhl34 (h : DHL 34 2) :
-    BoundedPrimeGapAtMost 1 156 :=
-  boundedPrimeGapAtMost_of_dhl (h₀ := 0) h card_narrowTuple34 isAdmissibleTuple_narrowTuple34
-    (by decide)
-
-/-- Establishing `DHL 33 2` unconditionally yields `H_1 ≤ 152`. -/
-theorem boundedPrimeGapAtMost_152_of_dhl33 (h : DHL 33 2) :
-    BoundedPrimeGapAtMost 1 152 :=
-  boundedPrimeGapAtMost_of_dhl (h₀ := 0) h card_narrowTuple33 isAdmissibleTuple_narrowTuple33
-    (by decide)
 
 end TruthMines.TwinPrimeParityBarrier

@@ -1,7 +1,8 @@
 module
 
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.Data.Nat.Pairing
-public import TruthMines.TwinPrimeParityBarrier.SelbergOrthogonalSimplexProfile
+public import Mathlib.NumberTheory.ArithmeticFunction.Moebius
 public import TruthMines.TwinPrimeParityBarrier.TypeIProgressionAbelBridge
 
 /-!
@@ -45,6 +46,82 @@ completely:
 namespace TruthMines.TwinPrimeParityBarrier
 
 open scoped BigOperators ArithmeticFunction
+
+/-- Growing power-law modulus cutoff `R_scale θ N = max 1 ⌊N^θ⌋₊`. -/
+noncomputable def R_scale (θ : ℝ) (N : ℕ) : ℕ :=
+  max 1 ⌊(N : ℝ) ^ θ⌋₊
+
+lemma one_le_R_scale (θ : ℝ) (N : ℕ) : 1 ≤ R_scale θ N := by
+  unfold R_scale
+  exact le_max_left 1 _
+
+lemma R_scale_cast_le_rpow {θ : ℝ} (hθ : 0 ≤ θ) {N : ℕ} (hN : 1 ≤ N) :
+    ((R_scale θ N : ℕ) : ℝ) ≤ (N : ℝ) ^ θ := by
+  unfold R_scale
+  rw [Nat.cast_max, Nat.cast_one]
+  refine max_le ?_ (Nat.floor_le (Real.rpow_nonneg (Nat.cast_nonneg N) θ))
+  exact Real.one_le_rpow (by exact_mod_cast hN) hθ
+
+lemma R_scale_lt_self {θ : ℝ} (_hθ0 : 0 ≤ θ) (hθ1 : θ < 1) {N : ℕ} (hN : 2 ≤ N) :
+    R_scale θ N < N := by
+  unfold R_scale
+  refine max_lt (by omega) ?_
+  have hN1 : (1 : ℝ) < (N : ℝ) := by exact_mod_cast (show 1 < N by omega)
+  have hN_nn : (0 : ℝ) ≤ (N : ℝ) := Nat.cast_nonneg N
+  have hrpow_lt : (N : ℝ) ^ θ < (N : ℝ) := by
+    calc
+      (N : ℝ) ^ θ < (N : ℝ) ^ (1 : ℝ) := Real.rpow_lt_rpow_of_exponent_lt hN1 hθ1
+      _ = (N : ℝ) := Real.rpow_one (N : ℝ)
+  have hfloor_le : ((⌊(N : ℝ) ^ θ⌋₊ : ℕ) : ℝ) ≤ (N : ℝ) ^ θ :=
+    Nat.floor_le (Real.rpow_nonneg hN_nn θ)
+  have hlt_r : ((⌊(N : ℝ) ^ θ⌋₊ : ℕ) : ℝ) < (N : ℝ) := hfloor_le.trans_lt hrpow_lt
+  exact_mod_cast hlt_r
+
+lemma abs_moebius_cast_le_one (m : ℕ) :
+    |((ArithmeticFunction.moebius m : ℤ) : ℝ)| ≤ 1 := by
+  by_cases hsq : Squarefree m
+  · rw [ArithmeticFunction.moebius_apply_of_squarefree hsq]
+    push_cast
+    rw [abs_pow]
+    norm_num
+  · rw [ArithmeticFunction.moebius_eq_zero_of_not_squarefree hsq]
+    norm_num
+
+lemma harmonicSum_Icc_le_one_add_log :
+    ∀ {R : ℕ}, 1 ≤ R →
+      (∑ m ∈ Finset.Icc 1 R, (1 / (m : ℝ))) ≤ 1 + Real.log (R : ℝ) := by
+  intro R hR
+  induction R, hR using Nat.le_induction with
+  | base =>
+      simp [Real.log_one]
+  | succ n hn ih =>
+      have hIcc : Finset.Icc 1 (n + 1) = insert (n + 1) (Finset.Icc 1 n) := by
+        ext x
+        simp only [Finset.mem_Icc, Finset.mem_insert]
+        omega
+      have hnotMem : n + 1 ∉ Finset.Icc 1 n := by
+        simp only [Finset.mem_Icc]; omega
+      rw [hIcc, Finset.sum_insert hnotMem]
+      have hn_pos : (0 : ℝ) < (n : ℝ) := by exact_mod_cast (show 0 < n by omega)
+      have hn1_pos : (0 : ℝ) < ((n + 1 : ℕ) : ℝ) := by positivity
+      have hstep : 1 / ((n + 1 : ℕ) : ℝ) ≤
+          Real.log ((n + 1 : ℕ) : ℝ) - Real.log (n : ℝ) := by
+        let t : ℝ := 1 / ((n + 1 : ℕ) : ℝ)
+        have hexp_neg := Real.add_one_le_exp (-t)
+        have h1mt : -t + 1 = (n : ℝ) / ((n + 1 : ℕ) : ℝ) := by
+          dsimp [t]
+          push_cast
+          field_simp [ne_of_gt hn1_pos]
+          ring
+        rw [h1mt, Real.exp_neg] at hexp_neg
+        have hrat_pos : 0 < (n : ℝ) / ((n + 1 : ℕ) : ℝ) := div_pos hn_pos hn1_pos
+        have hexp_le : Real.exp t ≤ ((n + 1 : ℕ) : ℝ) / (n : ℝ) := by
+          have hinv := inv_anti₀ hrat_pos hexp_neg
+          simpa [inv_div] using hinv
+        have hlog := Real.log_le_log (Real.exp_pos t) hexp_le
+        rw [Real.log_exp, Real.log_div (ne_of_gt hn1_pos) (ne_of_gt hn_pos)] at hlog
+        exact hlog
+      linarith
 
 /-! ### Part 1: Sharp Unconditional `ℕ` Residue-Fiber Bounds & Short-Modulus Mass Sum -/
 
