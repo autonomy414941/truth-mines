@@ -1778,14 +1778,175 @@ def verify_universal_max_nonatom_witnesses() -> tuple[int, int]:
         r_del = max(j_dism, key=lambda x: (x.bit_count(), x))
         cur_dism.remove(r_del)
         dism_steps += 1
+    # Explicit 4-stage persistence witness audit on (B_surg, C_surg(m=6), A_surg(m=6)):
+    #   (i)   H_C: half-frequent join-irreducibles of C_surg (|H_C| = 11: 5 inner in B_surg + 6 outer leaves),
+    #   (ii)  H_C \ B_surg: outer half-frequent witnesses in J_out (|H_C \ B| = 6, each 2*u_C = 256 <= 303 < 339),
+    #   (iii) H_B cap {2*u_C <= |C|}: simultaneous bilateral half-frequent witnesses in J(B_surg)
+    #         (|bilateral| = 5: q in {9, 18, 65, 22, 49}, including 22 in J(B_surg) \ J(C_surg)),
+    #   (iv)  {J_0 in J(B_surg) : 2*(u_B + u_C) <= |B| + |C|}: relaxed sum-slack witnesses
+    #         (RelaxedPersistence.lean, |relaxed| = 6: adds q = 3 where 2*u_B(3) - |B| = +4 is absorbed by
+    #          |C| - 2*u_C(3) = +137, yielding 2*(u_B + u_C) = 206 <= 339).
+    j_bsurg = [x for x in el_bsurg if x != 0 and rem_bsurg[x].bit_count() == 1]
+    j_csurg = [x for x in el_csurg if x != 0 and rem_csurg[x].bit_count() == 1]
+    hc_surg = [
+        q for q in j_csurg if 2 * sum(1 for z in el_csurg if (z & q) == q) <= len(el_csurg)
+    ]
+    hc_out_surg = [q for q in hc_surg if q not in set_bsurg]
+    bilat_surg = [
+        q
+        for q in j_bsurg
+        if 2 * sum(1 for z in el_bsurg if (z & q) == q) <= len(el_bsurg)
+        and 2 * sum(1 for z in el_csurg if (z & q) == q) <= len(el_csurg)
+    ]
+    relax_surg = [
+        q
+        for q in j_bsurg
+        if 2
+        * (
+            sum(1 for z in el_bsurg if (z & q) == q)
+            + sum(1 for z in el_csurg if (z & q) == q)
+        )
+        <= len(el_bsurg) + len(el_csurg)
+    ]
     require(
         cur_dism == set_bsurg
         and dism_steps == 267
         and om_asurg > 0
         and om_asurg < om_csurg
         and om_asurg >= wds_rhs
-        and s_max_asurg == 737,
-        f"A_surg(m=6): expected unweighted Omega refutation + weighted Omega/dismantling/S_max=737 pass, got s_max={s_max_asurg}",
+        and s_max_asurg == 737
+        and len(hc_surg) == 11
+        and len(hc_out_surg) == 6
+        and sorted(bilat_surg) == [9, 18, 22, 49, 65]
+        and (22 not in set(j_csurg))
+        and sorted(relax_surg) == [3, 9, 18, 22, 49, 65],
+        f"A_surg(m=6): expected unweighted Omega refutation + 4-stage witness audit (11, 6, 5, 6), got {(len(hc_surg), len(hc_out_surg), bilat_surg, relax_surg)}",
+    )
+
+    # (2d) Refutations of global S_max(A) >= 0 on both sink-bearing (SmaxRefuter-16) and sink-free
+    #      cyclically locked (SinkFreeSmax-22) antimatroids, plus verification of Root-Locking
+    #      Predecessor Defect Identity and sharp non-inductive |J(A/a) \ A_bar| <= 2 closure
+    #      (OuterWitnessClosure.lean & RelaxedPersistence.lean):
+    rules_smax16 = [[0], [0], [0], [4, 3]] + [[1]] * 6 + [[14]] * 6
+    el_smax16_opt = generate_reachable_sets(16, rules_smax16)
+    require(el_smax16_opt is not None, "SmaxRefuter-16: reachability failed")
+    el_smax16 = el_smax16_opt if el_smax16_opt is not None else []
+    rem_smax16 = verify_is_antimatroid(16, el_smax16, "SmaxRefuter-16")
+    j_smax16 = [x for x in el_smax16 if x != 0 and rem_smax16[x].bit_count() == 1]
+    max_j_smax16 = [q for q in j_smax16 if not any(w != q and (w & q) == q for w in j_smax16)]
+    s_max16_val = sum(
+        len(el_smax16) - 2 * sum(1 for z in el_smax16 if (z & q) == q) for q in max_j_smax16
+    )
+    # Verify exact Root-Locking Predecessor Defect Identity 2*|up(Q)| = |up(Q_-)| + |lockedAbove(Q)|:
+    for q16 in j_smax16:
+        e16 = (rem_smax16[q16] & -rem_smax16[q16]).bit_length() - 1
+        qm16 = q16 ^ (1 << e16)
+        up_q16 = sum(1 for z in el_smax16 if (z & q16) == q16)
+        up_qm16 = sum(1 for z in el_smax16 if (z & qm16) == qm16)
+        lock16 = sum(
+            1 for z in el_smax16 if (z & q16) == q16 and not ((rem_smax16[z] >> e16) & 1)
+        )
+        require(
+            2 * up_q16 == up_qm16 + lock16,
+            "SmaxRefuter-16: Root-Locking Predecessor Defect Identity failed",
+        )
+    require(
+        len(el_smax16) == 4549
+        and len(j_smax16) == 17
+        and len(max_j_smax16) == 13
+        and s_max16_val == -1023
+        and any(2 * sum(1 for z in el_smax16 if (z & q) == q) <= len(el_smax16) for q in j_smax16),
+        f"SmaxRefuter-16: expected |A|=4549, |J|=17, |max(J)|=13, S_max=-1023, got {s_max16_val}",
+    )
+
+    # Sink-free cyclically locked refutation SinkFreeSmax-22 (n = 22, |A| = 20162, 0 universal sinks,
+    # |rem(E)| = 16 >= 3, |J| = 27, |max(J)| = 5, S_max = -6582 < 0):
+    m_sf = 7
+    zyeee_sf = (1 << 2) | (1 << 1) | (1 << 3) | (1 << 4) | (1 << 5)
+    g1_sf = (1 << 0) | sum(1 << (6 + i_sf) for i_sf in range(m_sf))
+    g2_sf = zyeee_sf | sum(1 << (6 + m_sf + i_sf) for i_sf in range(m_sf))
+    rules_sf22: list[list[int]] = (
+        [[0], [0], [0], [4, 3], [4, 3], [4, 3]]
+        + [[1] for _ in range(m_sf)]
+        + [[zyeee_sf] for _ in range(m_sf)]
+        + [[g1_sf, 1 << 21], [g2_sf, 1 << 20]]
+    )
+    el_sf22_opt = generate_reachable_sets(22, rules_sf22)
+    require(el_sf22_opt is not None, "SinkFreeSmax-22: reachability failed")
+    el_sf22 = el_sf22_opt if el_sf22_opt is not None else []
+    set_sf22 = set(el_sf22)
+    rem_sf22 = {
+        x: sum((1 << b_i) for b_i in range(22) if ((x >> b_i) & 1) and ((x ^ (1 << b_i)) in set_sf22))
+        for x in el_sf22
+    }
+    sinks_sf22 = [
+        u_i
+        for u_i in range(22)
+        if all(((x ^ (1 << u_i)) in set_sf22) for x in el_sf22 if ((x >> u_i) & 1))
+    ]
+    j_sf22 = [x for x in el_sf22 if x != 0 and rem_sf22[x].bit_count() == 1]
+    max_j_sf22 = [q for q in j_sf22 if not any(w != q and (w & q) == q for w in j_sf22)]
+    s_max_sf22 = sum(
+        len(el_sf22) - 2 * sum(1 for z in el_sf22 if (z & q) == q) for q in max_j_sf22
+    )
+    require(
+        len(el_sf22) == 20162
+        and all(rem_sf22[x] != 0 for x in el_sf22 if x != 0)
+        and sinks_sf22 == []
+        and rem_sf22[el_sf22[-1]].bit_count() == 16
+        and len(j_sf22) == 27
+        and len(max_j_sf22) == 5
+        and s_max_sf22 == -6582
+        and any(2 * sum(1 for z in el_sf22 if (z & q) == q) <= len(el_sf22) for q in j_sf22),
+        f"SinkFreeSmax-22: expected sink-free |A|=20162, S_max=-6582, got sinks={sinks_sf22}, s_max={s_max_sf22}",
+    )
+
+    # Non-inductive |J(A/a) \ A_bar| <= 2 witness TwoOuterLargeDiff-9 (n = 9, atom a = 8, m = 4:
+    # |B| = 84, |C| = 121, |A| = 205, r = 3, s = 2, |D| = 37 > 10 = 2^r + 2*(s-1), while
+    # |outerContractSupIrreds| = 2 closes 2*|up(insert a R)| = 166 < 205 with zero induction;
+    # and closed-form sharpness at |outerContractSupIrreds| = 3 for (d=3, k=3, m=8) where
+    # 2*u_C(R_i) > |B| + |C| for all 3 outer generators while inner J_0 satisfies bilateral 1/2):
+    rules_b_two = [[0], [0], [1], [2]] + [[5, 10] for _ in range(4)]
+    el_b_two_opt = generate_reachable_sets(8, rules_b_two)
+    require(el_b_two_opt is not None, "TwoOuterLargeDiff-B: reachability failed")
+    el_b_two = el_b_two_opt if el_b_two_opt is not None else []
+    rules_c_two = [[0], [0], [0], [0]] + [[5, 10] for _ in range(4)]
+    el_c_two_opt = generate_reachable_sets(8, rules_c_two)
+    require(el_c_two_opt is not None, "TwoOuterLargeDiff-C: reachability failed")
+    el_c_two = el_c_two_opt if el_c_two_opt is not None else []
+    rem_c_two = verify_is_antimatroid(8, el_c_two, "TwoOuterLargeDiff-C")
+    set_b_two = set(el_b_two)
+    j_out_two = [
+        r
+        for r in el_c_two
+        if r != 0 and rem_c_two[r].bit_count() == 1 and (r not in set_b_two)
+    ]
+    diff_two_set = [z for z in el_c_two if z not in set_b_two]
+    min_diff_two = [
+        m0 for m0 in diff_two_set if not any(y0 != m0 and (y0 & m0) == y0 for y0 in diff_two_set)
+    ]
+    # Sharpness of |J_out| <= 2 at |J_out| = 3 (d = 3, k = 3, m = 8):
+    m_sh3 = 8
+    b_sh3 = (9**3 - 8**3) * (1 << m_sh3) + (8**3)
+    c_sh3 = (16**3 - 15**3) * (1 << m_sh3) + (15**3)
+    uc_r_sh3 = (1 * (16**2) + 7 * (16**2 - 15**2)) * (1 << m_sh3) + 7 * (15**2)
+    ub_j0_sh3 = (9**2) * (1 << m_sh3)
+    uc_j0_sh3 = (16**2) * (1 << m_sh3)
+    require(
+        len(el_b_two) == 84
+        and len(el_c_two) == 121
+        and len(diff_two_set) == 37
+        and len(min_diff_two) == 2
+        and len(diff_two_set) > (1 << 3) + 2 * (len(min_diff_two) - 1)
+        and j_out_two == [4, 8]
+        and all(
+            2 * sum(1 for z in el_c_two if (z & r) == r) == 166 < len(el_b_two) + len(el_c_two)
+            for r in j_out_two
+        )
+        and 2 * uc_r_sh3 > b_sh3 + c_sh3
+        and 2 * ub_j0_sh3 <= b_sh3
+        and 2 * uc_j0_sh3 <= c_sh3,
+        "TwoOuterLargeDiff / |J_out|<=2 sharpness check failed",
     )
 
     # (3) Coatom seesaw split verification:

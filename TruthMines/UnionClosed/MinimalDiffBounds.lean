@@ -23,13 +23,15 @@ This leaf module strengthens the fixed-atom contraction-difference theory from
    join-irreducible `Q'` of `𝒜 / a` and every half-frequent join-irreducible `J₀` of `𝒜_{\bar{a}}`,
    `J₀` and `Q'` are strictly incomparable (`¬ J₀.val ⊆ Q'` and `¬ Q' ⊆ J₀.val`) and `¬ Q' ⊆ M`
    for all `M ∈ minimalContractDiff 𝒜 a`.
-3. **Maximal Join-Irreducible Nonemptiness & Averaging Criterion
+3. **Maximal Join-Irreducible Nonemptiness & Conditional Averaging Criterion
    (`maximalSupIrreds`, `maximalSupIrreds_nonempty_of_two_le_card`, &
    `exists_supIrred_two_mul_le_of_maximal_supIrred_sum_le`)**:
    Proves that `maximalSupIrreds 𝒜 = max_⊆(J(𝒜))` is nonempty whenever `2 ≤ 𝒜.card` and that
-   nonnegativity of the unweighted maximal-join-irreducible potential
-   `S_max(𝒜) = ∑_{Q ∈ max(J(𝒜))} (|𝒜| - 2 |↑Q|) ≥ 0` directly yields a maximal join-irreducible
-   `1/2`-witness.
+   whenever the unweighted maximal-join-irreducible sum satisfies
+   `S_max(𝒜) = ∑_{Q ∈ max(J(𝒜))} (|𝒜| - 2 |↑Q|) ≥ 0`, `𝒜` admits a maximal join-irreducible
+   `1/2`-witness (note: `S_max(𝒜) ≥ 0` is a sufficient regime criterion rather than a universal
+   antimatroid invariant, as certified by `SmaxRefuter-16` at `n = 16, |𝒜| = 4,549, S_max = -1,023`
+   and the sink-free `SinkFreeSmax-22` at `n = 22, |𝒜| = 20,162, S_max = -6,582`).
 -/
 
 set_option autoImplicit false
@@ -280,10 +282,12 @@ theorem maximalSupIrreds_nonempty_of_two_le_card [h𝒜 : IsAntimatroid 𝒜]
   rw [antimatroid_lt_iff] at hlt
   exact not_lt_of_ge (hQmax W hWJ) (Finset.card_lt_card hlt)
 
-/-- **Maximal Join-Irreducible Averaging Criterion**:
+/-- **Conditional Maximal Join-Irreducible Averaging Criterion**:
 If `2 ≤ 𝒜.card` and the unweighted sum of `2 * |↑Q|` across `Q ∈ maximalSupIrreds 𝒜` is at most
 `|maximalSupIrreds 𝒜| * |𝒜|` (equivalently `S_max(𝒜) = ∑_{Q ∈ max(J(𝒜))} (|𝒜| - 2 |↑Q|) ≥ 0`),
-then `𝒜` contains an inclusion-maximal join-irreducible `1/2`-witness `Q`. -/
+then `𝒜` contains an inclusion-maximal join-irreducible `1/2`-witness `Q`. (Unlike general
+persistence across `𝒜_ā ⊂ 𝒜 / a`, `S_max(𝒜) ≥ 0` does not hold for all finite antimatroids; see
+`SmaxRefuter-16` and `SinkFreeSmax-22` in `certificates/frankl-union-closed/verify.py`.) -/
 theorem exists_supIrred_two_mul_le_of_maximal_supIrred_sum_le [IsAntimatroid 𝒜]
     (hcard : 2 ≤ 𝒜.card)
     (hsum :
