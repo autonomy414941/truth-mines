@@ -2476,15 +2476,19 @@ four structural fronts simultaneously:
    all sub-top boxes unconditionally in `O(N^{99/100}) = o(W)`;
 2. **Finite sum of `J` odd well-factorable weights (`IsOddWellFactorableSum J`)**:
    allows `lamPlus N` to be a finite sum of `J` odd well-factorable weights (`J` independent of `N`,
-   matching Maynard II Section 9 / Iwaniec 1980 Lemma 2) with explicit `(J : ℝ) * E_switch_rem N`
-   transfer from single-weight `IsOddWellFactorable` equidistribution;
+   as in Iwaniec 1980 Lemma 2; weakened further in
+   `SplitWellFactorableAndReverseTwinLowerBound.lean` to `IsOddSplitWellFactorable J` with
+   `∀ Q₁ Q₂` outside `∃ α β : Fin J → ℕ → ℝ` matching Maynard II Section 9) with explicit
+   `(J : ℝ) * E_switch_rem N` transfer from single-weight `IsOddWellFactorable` equidistribution;
 3. **Single global `(b, e)`-weighted 2-point correlation hypothesis (`weightedLongInnerTwoPointSum`)**:
    replaces the uniform `∀ b ∈ subBVLongInnerFineBoxes N, ∀ e ∈ smoothShortOddModuli` quantifier by
    the single global average `weightedLongInnerTwoPointSum ≤ C_avg * N / (1 + log N)^21` (a
-   `(1 + log N)^{-23}` average saving over the unconditional `4 * N * (1 + log N)^2` trivial bound);
+   `(1 + log N)^{-23}` average saving over the unconditional `4 * N * (1 + log N)^2` trivial bound
+   along sparse variable-step `x * (x + h * e)` progressions);
 4. **Widened one-sided Regime-II + sieve-error budget (`≤ (1 / 500) * twinSieveScale C₂ N`)**:
    requires only the one-sided upper bound `R₀ + R₁ + R₂ + R₃ + E_disc + 2 * (E_switch_main + J * E_switch_rem) ≤ +0.002 W`
-   (more than `0.09 W` above the asymptotic limit `-0.0888 W`). -/
+   (consistent with the conjectural Hardy–Littlewood–Buchstab heuristic prediction `-0.0888 W`,
+   which is not assumed or deduced from duality). -/
 theorem twinPrimeConjecture_of_weightedTwoPoint_topBandMaynardII_and_roughPartSlices
     {C₂ C_BV C_avg θ_switch ε : ℝ} (J : ℕ)
     (hC₂ : 0 < C₂) (hCBV : 0 ≤ C_BV) (hCavg : 0 ≤ C_avg)
