@@ -495,7 +495,9 @@ noncomputable def crossingCollarRoughPartSlice (k z E₀ D N : ℕ) : ℝ :=
 /-- **Exact 4-Slice Exhaustion `crossingCollarShiftedPrimeSum = R₀ + R₁ + R₂ + R₃`** at `(0.10, 0.27)`:
 Since `N + 2 < z ^ 4` eventually for `z = ⌊N^{27/100}⌋₊`, every quotient `m = (p + 2) / (d * q)`
 satisfies `roughOmega z m ∈ {0, 1, 2, 3}`, decomposing `crossingCollarShiftedPrimeSum` with zero
-error into four `O(W)`-scale slices (`R₀ ~ 0`, `R₁ ~ -W`, `R₂ ~ +ln(73/27) W`, `R₃ ~ -I₃(0.27) W`). -/
+error into four `O(W)`-scale slices (`R_k + RegI_k` equals `-M₁`, `-|T|`, `+|S_{Ω=2}|`, `-|S_{Ω=3}|`
+respectively; since `∑_{k=0}^3 RegI_k` is the full short-modulus Regime-I sum `o(W)`, the combined
+4-slice sum `R₀ + R₁ + R₂ + R₃` has predicted limit `(-1 + ln(73/27) - I₃(0.27)) W ≈ -0.047 W`). -/
 theorem eventually_subBV_shiftedPrimeSum_eq_roughPartSlices :
     ∀ᶠ N : ℕ in Filter.atTop,
       let z := ⌊(N : ℝ) ^ (27 / 100 : ℝ)⌋₊
