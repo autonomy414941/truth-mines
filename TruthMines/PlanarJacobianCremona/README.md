@@ -252,6 +252,42 @@ without requiring algebraic closure) across 37 modules (44,901 lines of Lean 4) 
        **zero** $K$-rational inflections), witnessed across **all $k \ge 1$ simultaneously** on
        $(w, w^8 + w^2)$ against the 3-stage family `twoFactorArbitraryExponentCremona K k`
        ($M = (u_1 + 1)^{k+1} u_2$, $\mathrm{numJac} = u_2 (u_1 + 1)^{2 k}$, $s = 2$).
+   - **Uncontracted Inflection Fibers & All-Depth Arbitrary Post-Cremona ($\forall \Psi \in
+     \mathrm{Cr}_2(K)$, Zero Hypotheses on $\Psi$) Exclusions**
+     (`exists_primTriple_cremona_inv`,
+     `exists_irreducible_sq_dvd_and_dvd_aeval_of_sq_dvd_aeval`,
+     `sub_C_mul_dvd_homEval_sub`,
+     `isPlanarKellerPair_algEquiv_iff`,
+     `not_isPlanarKellerPair_of_uncontracted_inflection_fiber_arbitrary_postCremona`,
+     `not_isPlanarKellerPair_of_boundedPreSupport_arbitrary_postCremona`,
+     `not_isPlanarKellerPair_of_boundedPreSupportWithAut_arbitrary_postCremona`,
+     `not_isPlanarKellerPair_of_boundedPreSupport_arbitrary_postCremona_graphCurve`,
+     `oddJacobianObliqueArbitraryOrderB2Cremona_witness`,
+     `not_isPlanarKellerPair_of_oddJacobianObliqueArbitraryOrderPre_arbitrary_postCremona`,
+     `not_isPlanarKellerPair_of_oddJacobianObliqueArbitraryOrderPre_arbitrary_postCremona_graphCurve`
+     in `AllDepthArbitraryPostCremonaExclusion.lean`):
+     * **Chain-Rule-Free Uncontracted-Inflection-Fiber Obstruction Against 100% of
+       $\Psi \in \mathrm{Cr}_2(K)$**: Extracts a primitive inverse triple $(M, R_1, R_2)$ for
+       $\Psi^{-1}$ internally (`exists_primTriple_cremona_inv`) and proves that if
+       $\varphi(X_0) = A_1 / B$, $\varphi(X_1) = A_2 / B$ admits an irreducible divisor
+       $\pi \mid (A_2 - \alpha B)$ at an immersed Wronskian root $\alpha \in \overline{K}$ with
+       $\pi \nmid B$ and $\pi \nmid \mathrm{numJac}(B, A_1, A_2)$, then **100% of arbitrary-depth
+       post-Cremona transformations $\Psi \in \mathrm{Cr}_2(\overline{K})$ (with zero hypotheses on
+       $\Psi$)** fail `IsPlanarKellerPair`.
+     * **Bounded-Support Pre-Cremona ($\circ\,\Theta \in \mathrm{Aut}(K[x, y])$) & Arbitrary-Order
+       Odd-Jacobian Oblique Case B2 Family Against 100% of $\Psi \in \mathrm{Cr}_2(K)$**: Excludes
+       every $\varphi \in \mathrm{Cr}_2(K)$ with $B \cdot \mathrm{numJac}(B, A_1, A_2) \mid
+       C(\kappa) G^E$ ($\mathrm{totalDegree}(G) \le r$) followed by any $\Theta \in
+       \mathrm{Aut}(K[x, y])$ against **100% of $\Psi \in \mathrm{Cr}_2(K)$** on all immersed curves
+       whose Wronskian has a squarefree divisor of degree $\ge r + 2$ (including **100% of
+       degree-$\ge r + 4$ graph curves $(w, q(w))$ with $\mathrm{Squarefree}(q'')$**), and excludes
+       the infinite multi-stage arbitrary-order odd-Jacobian oblique Case B2 family
+       `oddJacobianObliqueArbitraryOrderB2Cremona K k` ($\forall k \in \mathbb{N}$,
+       $D = \gamma(w + \gamma + 1)$, $\nu_\varphi(x) = -1$, odd Jacobian $\gamma$-order $2 k - 1$,
+       $B = x^{2 k + 2} y$, $\mathrm{numJac}(B, A_1, A_2) = -x^{6 k + 4} y^2$) against **100% of
+       $\Psi \in \mathrm{Cr}_2(K)$** across **100% of immersed curves with $\deg W_{pq} \ge 1$**
+       (including **100% of graph curves $(w, q(w))$ of degree $\ge 3$** with zero squarefreeness
+       hypothesis).
 
 1. **Unconditional All-Curve, All-Velocity, All-Multiplicity Full-$\mathrm{Aff}_2(K)$ Projective-Fiber
    De Jonquières Exclusion ($\mathrm{Aut}(\mathbb{A}^2_K) \circ \Psi_m \circ \mathrm{Aff}_2(K)$ for All
@@ -920,3 +956,4 @@ simultaneously:
 - **`3 × 3` Wronskian-Jacobian Invariance, Full `P^k ∣ numJac` Upgrade & Non-Concurrent Inflection Pigeonhole (`numJac_linear_comb_three`, `cremona_pow_dvd_numJac_and_contraction_of_pow_dvd_linear_comb`, `not_isPlanarKellerPair_of_arbitrary_twoSided_cremona_nonconcurrent_inflectionTangents`)**: Upgrades `P^k ∣ (a₀ M + a₁ R₁ + a₂ R₂)` (`k ≥ 2`) to full `P^k ∣ numJac M R₁ R₂` with center-line incidence `a₀ c₀ + a₁ c₁ + a₂ c₂ = 0`, and unconditionally excludes 100% of `(Φ, Ψ) ∈ Cr₂(L)^2` with `numJac` supported on `≤ s` prime factors whenever `(p, q)` has `N ≥ 2 s + 2` pairwise non-concurrent inflection tangents (witnessed on `(w, 2 w⁶ - 18 w⁵ + 55 w⁴ - 60 w³)` and `inflectionTangentPoleCremona K k`).
 - **Intrinsic Wronskian Factor Exclusion Over Arbitrary `[Field K] [CharZero K]` (`immersed_wronskian_pow_dvd_tangent_taylor`, `not_isPlanarKellerPair_of_arbitrary_twoSided_cremona_intrinsic_wronskian_factor`, `twoFactorDoublePoleCremona_witness`)**: Extracts tangent contact excess `r + 1` directly from `(X - C c)^r ∣ (p' q'' - q' p'')` and `p'(c) ≠ 0`, and excludes 100% of primitive `(Φ, Ψ) ∈ Cr₂(K)^2` with `¬ P^(r+1) ∣ numJac M R₁ R₂` whenever a non-single-root factor `g ∈ K[X]` (`IsRelPrime p' g`) satisfies `g^r ∣ (p' q'' - q' p'')` — requiring zero `K`-rational inflections and allowing unbounded `s` and multiple poles (`r ≥ 2`), witnessed on `(w, w⁶ + 5 w⁴ + 15 w²)` (`q'' = 30(w² + 1)²`) against `twoFactorDoublePoleCremona K` (`M = (u₁ + 1)² u₂`, `numJac = u₂(u₁ + 1)²`, `s = 2`).
 - **Plücker Dual Inflection Defect Barrier & All-`s` Irrational-Inflection Binomial Exclusion (`AllDepthPluckerInflectionBarrier.lean`, `AllDepthArbitraryFactorBinomialExclusion.lean`)**: Proves full `GL₂`-symmetric immersed contact (`p'(c) ≠ 0 ∨ q'(c) ≠ 0`), Plücker's universal class bound `deg F ≤ deg W_{pq} + 2`, and `exists_primeSupport_finset_card_le_totalDegree` — unconditionally excluding 100% of immersed curves with `Squarefree W_{pq}` and `deg W_{pq} ≥ 5` (including 100% of degree-`≥ 7` graph curves `(w, q(w))` with `Squarefree q''`) against all geometric-prime-power-`numJac` Cremona maps of arbitrary multiplicity, and excluding 100% of `(Φ, Ψ) ∈ Cr₂(K)^2` with `numJac M R₁ R₂ ∣ C κ * A^E` (`A.totalDegree ≤ s`, arbitrary `s`, arbitrary exponent `E`, arbitrary pole order of `M`) on `(w, w^d + a w²)` (`a ∈ Kˣ`, `d ≥ 2 s + 4`), witnessed for all `k ≥ 1` simultaneously on `(w, w⁸ + w²)` against `twoFactorArbitraryExponentCremona K k` (`M = (u₁ + 1)^(k+1) u₂`, `numJac = u₂(u₁ + 1)^(2k)`, `s = 2`).
+- **Uncontracted Inflection Fibers & 100% Arbitrary-Depth Post-Cremona (`∀ Ψ ∈ Cr₂(K)`) Exclusions (`AllDepthArbitraryPostCremonaExclusion.lean`)**: Extracts primitive `(M, R₁, R₂)` for `Ψ.symm` internally (`exists_primTriple_cremona_inv`) and proves `not_isPlanarKellerPair_of_uncontracted_inflection_fiber_arbitrary_postCremona` (zero hypotheses on `Ψ`), `not_isPlanarKellerPair_of_boundedPreSupportWithAut_arbitrary_postCremona` (`B * numJac B A₁ A₂ ∣ C κ * G^E`, `G.totalDegree ≤ r`, `deg g ≥ r + 2`, covering 100% of degree-`≥ r + 4` graph curves `(w, q(w))` with `Squarefree q''` and arbitrary `Θ ∈ Aut(K[x, y])`), and `not_isPlanarKellerPair_of_oddJacobianObliqueArbitraryOrderPre_arbitrary_postCremona` (excluding the infinite arbitrary-order odd-Jacobian oblique Case B2 family `oddJacobianObliqueArbitraryOrderB2Cremona K k` for all `k : ℕ` against 100% of `Ψ ∈ Cr₂(K)` across all immersed curves with `deg W_{pq} ≥ 1`, including 100% of degree-`≥ 3` graph curves `(w, q(w))`).
