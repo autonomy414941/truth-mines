@@ -37,7 +37,7 @@ Nash equilibrium (reachable or unreachable from $F^\star$) has social cost $\ome
 ## Machine-Checked Structural Results (Work in Progress toward Asymptotic Resolution)
 
 Building directly on `TruthMines.ShapleyNetworkDesignPoS.Defs` with zero model duplication, zero
-`sorry`, and zero `native_decide`, this package establishes thirty-one general structural modules:
+`sorry`, and zero `native_decide`, this package establishes thirty-four general structural modules:
 
 1. **`OptPruning.lean` — Payment Conservation and `OPT`-Cutoff Subgame Equilibrium Lifting**:
    * `sum_playerCost_eq_socialCost`: Exact Shapley payment conservation
@@ -540,13 +540,47 @@ Building directly on `TruthMines.ShapleyNetworkDesignPoS.Defs` with zero model d
       negative potential gain `-(M / (2 * L₀ * (L₀ + 1))) * ∑ e ∈ E_low, G.cost e` to handle
       low-load portal entry (`2 ≤ edgeLoad ≤ L₀`).
 
+32. **`AnchorGapMaximalRootPartition.lean` — External-Set-Free Maximal-Arborescence-Root Antichain Partition and Wing Connector Budget**:
+    * `isBaseFrozenLocalMin_of_isEoptLocalMin`, `wing_harmonic_connector_budget_le`,
+      `exists_anchorGap_maximalRoot_twoWing_partition`: Removes the load-`1` external-set hypothesis
+      of `exists_baseFrozen_maximalRoot_twoWing_partition`, extracting a pairwise-disjoint
+      maximal-arborescence-root antichain partition `(w_br, P_br_pre, E_br_suf, D, P_in)` at any
+      `IsBaseFrozenLocalMin` (and hence any `IsEoptLocalMin E_opt`) profile purely from `0 < C₀` and
+      two-wing anchor homogenization `|playerCost σ (q t₁) - playerCost σ (q t₂)| ≤ (3 / 32) * C₀`,
+      alongside a reusable `M_W * (256 ^ β / 32)` wing connector harmonic-budget bound.
+
+33. **`ShiftedBallBoundedLoadExclusion.lean` — Shifted-Scale Bounded-Load Two-Wing Ball Exclusion at `IsEoptLocalMin` Profiles**:
+    * `isEoptLocalMin_boundedLoad_shiftedBall_exclusion`,
+      `isEoptLocalMin_load128_shifted2Ball_width_lt_256`,
+      `isEoptLocalMin_load19_shifted1Ball_width_lt_38`: Instantiates
+      `rosenthalPotential_boundedLoadLcaTwoWingAbsorb_sub_le` directly at any `IsEoptLocalMin E_opt σ`
+      profile (where `lcaTwoWingAbsorbProfile` is `EoptConfined E_opt σ`) at shifted dyadic scale
+      `β = α - d` (`81 * L₀ * (L₀ + 1) < 128 * 256 ^ d`, `2 * L₀ < n`, `d + 2 ≤ α`), proving that
+      no player `i = a (j₀ % n)` (`n ≤ j₀ < 2 * n`) can traverse a bounded-load (`≤ L₀`) edge subset
+      `E_low ⊆ pathEdgeFinset (σ i)` of cost `≥ 256 ^ α` unless the shifted two-sided harmonic ball
+      is strictly interior (`0 < leftHarmonicStart (α - d) j₀` and
+      `rightHarmonicEnd (3 * n) (α - d) j₀ < 3 * n`, zero wrap-around) and has total two-wing width
+      `< 2 * L₀` (`< 256` at `L₀ = 128, d = 2`; `< 38` at `L₀ = 19, d = 1`).
+
+34. **`ShiftedScaleSuperEdgeCharging.lean` — Shifted-Scale Bounded-Width Multi-Scale Charging & Historical Bounded-Load Witness Elimination**:
+    * `shifted_ball_bounded_width_charging_bound`,
+      `historical_boundedLoad_witness_superEdges_cost_le`: Proves that any super-edge subset whose
+      shifted right harmonic intervals (`α w - d`) are strictly interior with integer width
+      `< W_width` and per-index fiber multiplicity `≤ B_idx` has total cost across all dyadic scales
+      bounded by `(W_width * B_idx * 256 ^ d) * multiScaleChargingConst * ∑ s ∈ Ref, c_ref s`, and
+      combines this with `isEoptLocalMin_boundedLoad_shiftedBall_exclusion` and
+      `witness_same_class_close_superEdges_card_le_512` to bound *all* active-tree-close super-edges
+      (`≥ 256 ^ (d + 3)`) whose witness ever traversed load-`≤ L₀` edges of cost `≥ 256 ^ (α w - 1)`
+      at any historical `IsEoptLocalMin E_opt` state (including all backward-caterpillar and
+      bounded-load portal chain assemblies) by `O(1) * OPT` with zero wrap-around.
+
 ## Remaining Gap to an Unconditional Headline Theorem
 
-With unconditional `priceOfStability ≤ 33024` for $n \le 128$, the complete hybrid trajectory and
-direct weighted surviving-step reduction (`hybrid_trajectory_socialCost_le_of_weighted_residual_crowding`
-in `WeightedTourAndResidualTrajectoryReduction.lean`, eliminating `E_wrap` with `C_wrap = 0`), and
-bounded-load ($1 \le L \le L_0$) LCA-trimmed two-wing coalescing
-(`rosenthalPotential_boundedLoadLcaTwoWingAbsorb_sub_le` in `BoundedLoadTwoWingCoalescing.lean`),
-closing an unconditional $O(1)$ upper bound (or resolving an unconditional $\omega(1)$ lower bound)
-reduces to bounding residual intermediate-load ($L_0 < L < 2 H_n$) super-edge crowding $W_0 = O(1)$
-for $n \ge 129$.
+With unconditional `priceOfStability ≤ 33024` for $n \le 128$ (and $O(L_0^2)$ for any fixed $n \le 2 L_0$),
+the complete hybrid trajectory (`exists_hybrid_lcaTrimmed_trajectory_equilibrium`), and historical
+shifted-scale bounded-load witness elimination (`historical_boundedLoad_witness_superEdges_cost_le`
+in `ShiftedScaleSuperEdgeCharging.lean`, eliminating both `E_wrap` and crowding across all
+bounded-load $\le 128$ chain assemblies at every intermediate `IsEoptLocalMin E_opt` state), closing
+an unconditional $O(1)$ upper bound reduces solely to super-edges in the intermediate-load window
+($129 \le L < 2 H_n$) whose final witness never carried load-$\le 128$ edges of cost
+$\ge 256^{\alpha - 1}$ at any `IsEoptLocalMin E_opt` trajectory state.
