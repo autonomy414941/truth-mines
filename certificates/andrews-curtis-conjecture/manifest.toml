@@ -1,0 +1,91 @@
+schema_version = 1
+family = "andrews-curtis-conjecture"
+description = "Atomic AC1/AC2/AC3 replay certificates and Table-2/Table-3 benchmark audit for 26 Miller-Schupp equivalence-class merges (261 -> <= 235 transcribed Table-3 classes), length-checked hardcoded Aut(F_2) generator invariance on length-14 classes 14_1/14_2/X1, and 5 length-checked direct atomic length-14 census-block representative merges (163309 atomic moves)."
+
+[[claims]]
+id = "miller-schupp-26-class-collapses-and-length-14-aut-f2"
+summary = "Audits the transcribed 550 Table-2 cells and 261 Table-3 representative pairs of Fagan et al. (ICML 2026, PMLR v306, fagan26a / arXiv:2606.21611) and replays atomic AC1/AC2/AC3 move sequences certifying 26 independent Table-2 MS(n, w) merges and 26 independent direct Table-3 minimal-representative merges (261 -> 235 transcribed Table-3 classes), 6 length-checked hardcoded {autTransvectionX, autSwap} outer-generator ledgers on 14_1/14_2/X1, and 5 length-checked direct length-14 census-block representative merges."
+tier = "standard"
+lean_reduction = [
+  "TruthMines.AndrewsCurtisConjecture.BaumslagSolitarTransvections",
+  "TruthMines.AndrewsCurtisConjecture.NielsenAutF2Generation",
+  "TruthMines.AndrewsCurtisConjecture.SolitarBurnsMacedonskaTower",
+  "TruthMines.AndrewsCurtisConjecture.HybridTowersAndUniversalMillerSchuppOne",
+  "TruthMines.AndrewsCurtisConjecture.LengthFourteenAndBenchmarkCollapses",
+  "TruthMines.AndrewsCurtisConjecture.TwistedBaumslagSolitarAndLength14Census",
+]
+
+[[claims.inputs]]
+path = "collapses.json"
+sha256 = "6b3a8eda23ae68d606c83f33d35c0d1f9b2bb913b8ee1183fbdcfdeb7efac006"
+
+[[claims.inputs]]
+path = "verify.py"
+sha256 = "24390e5764a497f394fbdf239ece5712f8e5f44952c32a3816786642cd4ad837"
+
+[[claims.checks]]
+name = "verify-collapses-and-length14-ledgers"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "verify.py"]
+timeout_seconds = 60
+expect_stdout_contains = [
+  "Verified 550 unsolved benchmark presentations across 261 Table-3 classes",
+  "26 independent Table-2 cross-class AC collapses (39248 atomic AC1/AC2/AC3 moves) and 26 independent direct Table-3 minimal-representative collapses (57766 atomic moves) reducing 261 -> 235 open classes",
+  "6 length-checked Aut(F_2) generator ledgers on 14_1/14_2/X1, and 5 length-checked direct length-14 census-block collapses (163309 atomic moves).",
+]
+
+[[claims.checks]]
+name = "tamper-move-opcode"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "verify.py", "--tamper", "move"]
+timeout_seconds = 60
+expect_exit = 1
+expect_stderr_contains = ["VERIFICATION FAILED: collapses_26[0]"]
+
+[[claims.checks]]
+name = "tamper-aut-endpoint"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "verify.py", "--tamper", "endpoint"]
+timeout_seconds = 60
+expect_exit = 1
+expect_stderr_contains = ["VERIFICATION FAILED: length14_aut_f2_generators[3]"]
+
+[[claims.checks]]
+name = "tamper-l14-aut-peak"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "verify.py", "--tamper", "l14-aut-peak"]
+timeout_seconds = 60
+expect_exit = 1
+expect_stderr_contains = ["single-relator cap 21 exceeded"]
+
+[[claims.checks]]
+name = "tamper-duplicate-merge"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "verify.py", "--tamper", "duplicate-merge"]
+timeout_seconds = 60
+expect_exit = 1
+expect_stderr_contains = ["redundant merge between already-connected classes"]
+
+[[claims.checks]]
+name = "tamper-identity-aut"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "verify.py", "--tamper", "identity-aut"]
+timeout_seconds = 60
+expect_exit = 1
+expect_stderr_contains = ["unexpected generator images"]
+
+[[claims.checks]]
+name = "tamper-duplicate-table3"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "verify.py", "--tamper", "duplicate-table3"]
+timeout_seconds = 60
+expect_exit = 1
+expect_stderr_contains = ["redundant Table-3 merge"]
+
+[[claims.checks]]
+name = "tamper-census-collapse"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "verify.py", "--tamper", "census-collapse"]
+timeout_seconds = 60
+expect_exit = 1
+expect_stderr_contains = ["VERIFICATION FAILED: length14_census_collapses_5[0]"]
