@@ -114,4 +114,20 @@ lemma sparse_reachable_count (hn : 0 < Fintype.card Q) (hR : R.Nonempty)
       exact ⟨j, hj, hs hx, hs hy⟩)
   exact hu.trans (Nat.add_le_add_left (Nat.mul_le_mul_right _ (Nat.mul_le_mul_right _ hJ)) _)
 
+/-- Express the closure bound as the square of the corank plus the
+linear cost of the errors in degree and rank. -/
+lemma square_estimate {n m c : ℕ} (hn : 2 ≤ n) (hc : m + c = n)
+    (hu : 2*t ≤ (n - (m - (h+2*e) - e) + 2)^2 + b^b*e*n) :
+    2*t ≤ c^2 + (3*h + 9*e + 6 + b^b*e)*n := by
+  let s := n - (m - (h+2*e) - e) + 2
+  have hs : s ≤ c + (h + 3*e + 2) := by unfold s; omega
+  have hs' : s + c ≤ 3*n := by unfold s; omega
+  have hsqr : s^2 ≤ c^2 + (h + 3*e + 2)*(3*n) := by
+    have hmul := Nat.mul_le_mul_right (s+c) hs
+    have hmul' := Nat.mul_le_mul_left (h+3*e+2) hs'
+    linarith only [hmul, hmul']
+  change 2*t ≤ s^2 + b^b*e*n at hu
+  change 2*t ≤ c^2 + (3*h + 9*e + 6 + b^b*e)*n
+  linarith only [hu, hsqr]
+
 end TruthMines.CompressWithAnother

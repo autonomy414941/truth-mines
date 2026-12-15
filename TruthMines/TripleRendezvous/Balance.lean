@@ -17,26 +17,33 @@ namespace TruthMines.TripleRendezvous
 
 variable {Q α : Type*} [Fintype Q] [DecidableEq Q] [Nonempty Q] {A : Automaton Q α}
 
-/-- A time scale with little room to lower the rank by composing short words. -/
-lemma slow_growth (A : Automaton Q α) (P : ℕ) {M : ℕ} (hM : 0 < M) :
-    ∃ L, 2*P + Fintype.card Q ≤ L ∧ L ≤ 3^M * (2*P + Fintype.card Q) ∧
-      A.maxCorankAtLength (2*L + Fintype.card Q + 2*P) ≤
-        A.maxCorankAtLength L + Fintype.card Q / M := by
-  let s (i : ℕ) := 3^i * (2*P + Fintype.card Q)
+/-- Pigeonhole on any geometric sequence of time scales. -/
+lemma slow_growth_at (A : Automaton Q α) (N : ℕ) {K M : ℕ} (hK : 0 < K) (hM : 0 < M) :
+    ∃ L, N ≤ L ∧ L ≤ K^M * N ∧
+      A.maxCorankAtLength (K*L) ≤ A.maxCorankAtLength L + Fintype.card Q / M := by
+  let s (i : ℕ) := K^i * N
   have hmono : Monotone s := fun _ _ h =>
-    Nat.mul_le_mul_right _ (Nat.pow_le_pow_right (by decide) h)
+    Nat.mul_le_mul_right _ (Nat.pow_le_pow_right hK h)
   obtain ⟨i, hi, hstep⟩ := exists_calm_step
     (seq := fun i => A.maxCorankAtLength (s i))
     (fun i => A.maxCorankAtLength_mono (hmono (Nat.le_succ i)))
     (fun i => (A.maxCorankAtLength_lt_card (s i)).le) hM 0 1
   simp only [Nat.zero_add, Nat.mul_one] at hstep
-  have hlo : 2*P + Fintype.card Q ≤ s i := by
+  have hlo : N ≤ s i := by
     simpa [s] using hmono (Nat.zero_le i)
-  have hmul : s (i+1) = 3 * s i := by simp only [s, pow_succ]; ring
+  have hmul : s (i+1) = K * s i := by simp only [s, pow_succ]; ring
   refine ⟨s i, hlo, hmono hi.le, ?_⟩
-  apply (A.maxCorankAtLength_mono
-    (show 2*s i + Fintype.card Q + 2*P ≤ s (i+1) by omega)).trans
+  rw [← hmul]
   omega
+
+/-- A time scale with little room to lower the rank by composing short words. -/
+lemma slow_growth (A : Automaton Q α) (P : ℕ) {M : ℕ} (hM : 0 < M) :
+    ∃ L, 2*P + Fintype.card Q ≤ L ∧ L ≤ 3^M * (2*P + Fintype.card Q) ∧
+      A.maxCorankAtLength (2*L + Fintype.card Q + 2*P) ≤
+        A.maxCorankAtLength L + Fintype.card Q / M := by
+  obtain ⟨L, hl, hu, hs⟩ :=
+    slow_growth_at A (2*P + Fintype.card Q) (by decide : 0 < 3) hM
+  exact ⟨L, hl, hu, (A.maxCorankAtLength_mono (by omega)).trans hs⟩
 
 private lemma balance (hsync : A.IsSynchronizing) (hsc : A.IsStronglyConnected)
     (hn : 3 ≤ Fintype.card Q) {T L P b h r : ℕ} (hT : NoTriple A T)
