@@ -26,7 +26,7 @@ namespace TruthMines.TripleRendezvous
 
 variable {Q α I : Type*} [Fintype Q] [DecidableEq Q]
 
-private lemma exists_representatives (P : I → Prop) (B : I → I → Prop) {K : ℕ}
+lemma exists_representatives (P : I → Prop) (B : I → I → Prop) {K : ℕ}
     (hrefl : ∀ i, P i → B i i)
     (hsymm : ∀ i j, P i → P j → B i j → B j i)
     (hbound : ∀ S : Finset I, (∀ i ∈ S, P i) →
@@ -60,7 +60,7 @@ private lemma exists_representatives (P : I → Prop) (B : I → I → Prop) {K 
   omega
 
 omit [DecidableEq Q] in
-private lemma simultaneous_step (J : Finset I) (U : ℕ → I → Finset Q)
+lemma simultaneous_step (J : Finset I) (U : ℕ → I → Finset Q)
     (hmono : ∀ i j, U i j ⊆ U (i + 1) j)
     {P : ℕ} (hP : J.card * Fintype.card Q < P) :
     ∃ i < P, ∀ j ∈ J, U (i+1) j = U i j := by
