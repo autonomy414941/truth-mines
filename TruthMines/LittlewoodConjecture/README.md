@@ -344,3 +344,22 @@ Dirichlet estimate `L(x, y) ≤ 1 / 2`.
   (`ostrowskiSuffix_buffered_digit_add`), direct-sum injectivity and sumset inclusion
   (`ostrowskiSuffix_buffered_sumset_inj_and_subset`), and arbitrary `(R + 1)`-block Minkowski
   sumset embedding (`ostrowskiSuffix_multiblock_sum_mem_and_injective`).
+* `CauchyDavenportOstrowskiCoveringAndInhomogeneous.lean` — iterated Cauchy–Davenport Ostrowski
+  suffix circle covering and quantitative Bertrand-postulate inhomogeneous twists: proves
+  `(R + 1)`-fold Minkowski sumset surjectivity on `ZMod p`
+  (`zmod_iterated_cauchy_davenport`, `zmod_iterated_cauchy_davenport_surjective`), proves for every
+  irrational `α ∈ ℝ \ ℚ` (zero `Bad(ℝ)` hypothesis) and `β ∈ ℝ` under `q ‖q α‖ ‖q β‖ ≥ η₀ > 0`
+  that every Ostrowski suffix block `S(u, U)` with `6 p · Q_u(α) ≤ Q_{U+1}(α)` hits at least
+  `(3 η₀ / 8) p` distinct residue bins `⌊p · fract(q β)⌋₊ ∈ ZMod p`
+  (`ostrowski_suffix_zmod_residue_card_lower_bound`), combines `R + 1 = ⌊4 / η₀⌋₊ + 1` buffered
+  blocks to prove universal circle everywhere-denseness of `{q β mod 1 : u₀ ≤ v_α(q)}` on
+  `(ℝ \ ℚ) × ℝ` and its contrapositive phase-omission Littlewood criterion
+  (`ostrowskiSuffix_multiblock_prime_circle_covering`,
+  `ostrowskiSuffix_everywhere_dense_circle_of_not_littlewoodPair`,
+  `littlewoodPair_of_ostrowskiSuffix_phase_omission`), and pairs Bertrand's postulate
+  (`n < p ≤ 2 n`) with minimal continued-fraction scale selection on `Bad(ℝ)` and `(√2, √3)` to
+  establish explicit polynomial-scale inhomogeneous recurrence
+  `q < (108 (M + 1)² (R + 1) / ε)^{R + 1} · Q_{u₀}(α)` and
+  `q · ‖q α‖ · ‖q β - γ‖^{R + 1} < (108 (M + 1)² (R + 1))^{R + 1}` uniformly across all `γ ∈ ℝ`
+  (`bad_polynomial_inhomogeneous_ostrowski_covering`,
+  `sqrt2_sqrt3_polynomial_inhomogeneous_ostrowski_covering`).
