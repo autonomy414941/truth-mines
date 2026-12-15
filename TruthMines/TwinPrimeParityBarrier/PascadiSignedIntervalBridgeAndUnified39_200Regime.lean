@@ -257,14 +257,17 @@ theorem isPascadiIntervalCollarWeight_brunPairSieveWeight
           · have := ((Nat.dvd_prime hp₂_pr).mp hq2).resolve_left hq_pr.ne_one; omega
         · simp [hcs] at hne
 
-/-- **Pascadi Theorem 5.4 (`arXiv:2505.00653`, p. 28) Signed Interval-Discrepancy Lower Bound on
-`siftedTwinCandidates`**:
+/-- **Interval-Common Signed `(p₁, c)` Discrepancy Lower Bound on `siftedTwinCandidates`**:
 Unlike `siftedTwinCandidates_ge_of_baseLower_and_collarUpperSieve` (which placed `|·|` inside
 `∑_{p₁}`, losing cancellation across `p₁`), this theorem partitions `[P 0, z)` into `K_col`
-intervals `[P j, P (j + 1))` (`j < K_col`), applies a single interval-common upper-bound sieve
-weight `lamCollar j` on `[1, C_collar j]` across all `p₁ ∈ [P j, P (j + 1)) ∩ ℙ`, and takes the
-absolute value **`|∑_{p₁ ∈ [P j, P (j + 1)) ∩ ℙ} ∑_{c ≤ C_collar j} ...|` outside both `p₁` and
-`c`**, matching the exact signed `(p₁, c)` double sum bounded by Pascadi Theorem 5.4. -/
+intervals `[P j, P (j + 1))` (`j < K_col`), applies an interval-common upper-bound sieve weight
+`lamCollar j` on `[1, C_collar j]` across `p₁ ∈ [P j, P (j + 1)) ∩ ℙ`, and takes the absolute value
+`|∑_{p₁ ∈ [P j, P (j + 1)) ∩ ℙ} ∑_{c ≤ C_collar j} ...|` outside both `p₁` and `c`. For Pascadi's
+exact Definition 5.1 `D_well` support (`InPascadiDWellNat`), `p₁`-dependent product weights
+`λ_{j, p₁ * c}`, exact `π_win(D, N) / φ(p₁ * c)` main term, and the three difference terms to this
+interval-common form, see `siftedTwinCandidates_ge_of_pascadiProductWeights` and
+`pascadiProductIntervalDiscrepancy_eq_commonCollar_add_differences` in
+`PascadiProductWeightParityIdentityAndUnifiedMaster39_200.lean`. -/
 theorem siftedTwinCandidates_ge_of_pascadiSignedIntervals
     {K_col z D N D₀ : ℕ} (P : ℕ → ℕ)
     (hP0 : 2 ≤ P 0) (hPK : P K_col = z) (hmono : ∀ j < K_col, P j ≤ P (j + 1))

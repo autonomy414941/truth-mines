@@ -70,10 +70,11 @@ This module advances the pure-`H₁ = 2` (`TwinPrimeConjecture`) campaign along 
 4. **Upgraded Centered-Discrepancy Master Reduction & Character-Twist Master Corollary
    (`twinPrimeConjecture_of_centeredCollarDiscrepancy_and_twoPointMeanSquare`,
    `twinPrimeConjecture_of_dirichletTwist_centeredCollarDiscrepancy_and_twoPointMeanSquare`)**:
-   Extracts the `-85/1000 W` 1-variable rough PNT+Mertens baseline explicitly and relaxes the open
-   Regime-II hypothesis to the centered mean-zero short-modulus discrepancy bound
+   Extracts the `-85/1000 W` 1-variable rough PNT+Mertens baseline explicitly and rewrites the open
+   Regime-II hypothesis in centered short-modulus discrepancy form
    `centeredCrossingCollarPrimeDiscrepancy C₂ z E₀ z N + E_disc N + 2 * E_switch_main N ≤
-     (86 / 1000) * W` (expanding the permissible margin by **86×** relative to `1 / 1000 W`).
+     (86 / 1000) * W` (algebraically equivalent to the un-centered `(1 / 1000) * W` bound once the
+   `-85 / 1000 * W` 1-variable baseline and `o(W)` Regime-I model are separated).
 -/
 
 @[expose] public section
@@ -2262,14 +2263,15 @@ theorem eventually_abs_regimeIOneVarLiouvilleModel_lt_twinSieveScale
 
 /-! ### Part 4: Upgraded Centered-Discrepancy Master Reduction & Dirichlet Character Twist Master Corollary -/
 
-/-- **Upgraded Master `TwinPrimeConjecture` Reduction on the Centered Mean-Zero Short-Modulus
+/-- **Upgraded Master `TwinPrimeConjecture` Reduction on the Centered Short-Modulus
 Crossing-Collar Discrepancy (`centeredCrossingCollarPrimeDiscrepancy ≤ (86 / 1000) * W`)**:
 Extracts the `-85 / 1000 W` 1-variable rough PNT+Mertens baseline (`roughOneVarLiouvilleModel`,
 which makes zero reference to twin primes and has asymptotic limit `-0.0887766 W`) explicitly,
 discharges `regimeIOneVarLiouvilleModel` (`O(N / (log N)^4) = o(W)`) unconditionally from the
-`d = 1` specialization of `hbv_liouville`, and relaxes the open Crossing-Collar hypothesis to the
-centered mean-zero bound `centeredCrossingCollarPrimeDiscrepancy + E_disc + 2 * E_switch_main ≤
-(86 / 1000) * W` (86× wider margin than `1 / 1000 W`). -/
+`d = 1` specialization of `hbv_liouville`, and rewrites the open Crossing-Collar hypothesis as the
+centered bound `centeredCrossingCollarPrimeDiscrepancy + E_disc + 2 * E_switch_main ≤
+(86 / 1000) * W` (algebraically equivalent to the un-centered `(1 / 1000) * W` bound modulo the
+`-85 / 1000 * W` 1-variable baseline). -/
 theorem twinPrimeConjecture_of_centeredCollarDiscrepancy_and_twoPointMeanSquare
     {C₂ C_BV C_ms C_M2 θ_switch ε : ℝ} (J : ℕ)
     (hC₂ : 0 < C₂) (hCBV : 0 ≤ C_BV) (hCms : 0 ≤ C_ms) (hCM2 : 0 ≤ C_M2)
