@@ -74,24 +74,31 @@ lemma push_dot (A : Automaton Q α) (p : Q → ℝ) (w : List α) (j : Q) :
   simp [push, dotProduct, mul_ite]
 
 omit [DecidableEq Q] [Fintype Q] in
-/-- Shortest word inducing the prescribed transformation, with the empty
-word as a default for transformations outside the time horizon. -/
+/-- Each realizable transformation has a shortest representative. This
+gives a finite set of actions even with an infinite alphabet. -/
+lemma shortestRepresentatives (A : Automaton Q α) :
+    ∃ r : (Q → Q) → List α, ∀ w : List α,
+      ∃ f, (r f).length ≤ w.length ∧ ∀ x, A.eval x (r f) = A.eval x w := by
+  classical
+  have ex (f : Q → Q) : ∃ v : List α, ∀ w : List α, (∀ x, A.eval x w = f x) →
+        v.length ≤ w.length ∧ ∀ x, A.eval x v = f x := by
+    by_cases h : ∃ m : ℕ, ∃ w : List α, w.length = m ∧ ∀ x, A.eval x w = f x
+    · obtain ⟨w, hw, he⟩ := Nat.find_spec h
+      exact ⟨w, fun v hv => ⟨hw.le.trans (Nat.find_min' h ⟨v, rfl, hv⟩), he⟩⟩
+    · exact ⟨[], fun w he => False.elim (h ⟨_, w, rfl, he⟩)⟩
+  choose r hr using ex
+  exact ⟨r, fun w => ⟨fun x => A.eval x w, hr _ w (fun _ => rfl)⟩⟩
+
+omit [DecidableEq Q] [Fintype Q] in
 private lemma representatives (A : Automaton Q α) (L : ℕ) :
     ∃ r : (Q → Q) → List α, (∀ f, (r f).length ≤ L) ∧
       ∀ w : List α, w.length ≤ L →
         ∃ f, (r f).length ≤ w.length ∧ ∀ x, A.eval x (r f) = A.eval x w := by
-  classical
-  have ex (f : Q → Q) : ∃ v : List α, v.length ≤ L ∧
-      (∀ w : List α, w.length ≤ L → (∀ x, A.eval x w = f x) →
-        v.length ≤ w.length ∧ ∀ x, A.eval x v = f x) := by
-    by_cases h : ∃ m : ℕ, m ≤ L ∧ ∃ w : List α, w.length = m ∧ ∀ x, A.eval x w = f x
-    · obtain ⟨hl, w, hw, he⟩ := Nat.find_spec h
-      exact ⟨w, hw.le.trans hl, fun v hv hv' =>
-        ⟨hw.le.trans (Nat.find_min' h ⟨hv, v, rfl, hv'⟩), he⟩⟩
-    · exact ⟨[], Nat.zero_le _, fun w hl he => False.elim (h ⟨_, hl, w, rfl, he⟩)⟩
-  choose r hr he using ex
-  exact ⟨r, hr, fun w hw => ⟨fun x => A.eval x w, he _ w hw (fun _ => rfl)⟩⟩
-
+  obtain ⟨r, hr⟩ := shortestRepresentatives A
+  refine ⟨fun f => if (r f).length ≤ L then r f else [], fun f => ?_, fun w hw => ?_⟩
+  · by_cases hf : (r f).length ≤ L <;> simp [hf]
+  · obtain ⟨f, hf, he⟩ := hr w
+    exact ⟨f, by simpa [hf.trans hw] using And.intro hf he⟩
 
 /-- The extra sample index is reserved for the empty word. -/
 abbrev Samples (Q : Type*) := Option (Q → Q)

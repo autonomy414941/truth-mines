@@ -21,6 +21,17 @@ namespace TruthMines.SubcubicSynchronization
 
 variable {Q I : Type*} [Fintype Q] [DecidableEq Q] [Fintype I]
 
+lemma isCompact_weights :
+    IsCompact {p : I → ℝ | (∀ j, 0 ≤ p j) ∧ ∑ j, p j = 1} := by
+  refine (isCompact_Icc (a := (0 : I → ℝ)) (b := 1)).of_isClosed_subset ?_ ?_
+  · change IsClosed ({p : I → ℝ | ∀ j, 0 ≤ p j} ∩ {p | ∑ j, p j = 1})
+    refine IsClosed.inter ?_ (isClosed_eq (by fun_prop) continuous_const)
+    simp only [Set.ofPred_forall]
+    exact isClosed_iInter fun j => isClosed_le continuous_const (continuous_apply j)
+  · rintro p ⟨hp, he⟩
+    exact ⟨hp, fun j => (single_le_sum (f := p) (fun l _ => hp l)
+      (mem_univ j)).trans he.le⟩
+
 private lemma maximize (T : I → Matrix Q Q ℝ) (i : I) (hi : 0 < (T i).det) :
     ∃ p : I → ℝ, (∀ j, 0 ≤ p j) ∧ ∑ j, p j = 1 ∧
       0 < (∑ j, p j • T j).det ∧
@@ -28,15 +39,7 @@ private lemma maximize (T : I → Matrix Q Q ℝ) (i : I) (hi : 0 < (T i).det) :
         (a • (∑ l, p l • T l) + b • T j).det ≤ (∑ l, p l • T l).det := by
   classical
   let S := {p : I → ℝ | (∀ j, 0 ≤ p j) ∧ ∑ j, p j = 1}
-  have hc : IsCompact S := by
-    refine (isCompact_Icc (a := (0 : I → ℝ)) (b := 1)).of_isClosed_subset ?_ ?_
-    · change IsClosed ({p : I → ℝ | ∀ j, 0 ≤ p j} ∩ {p | ∑ j, p j = 1})
-      refine IsClosed.inter ?_ (isClosed_eq (by fun_prop) continuous_const)
-      simp only [Set.ofPred_forall]
-      exact isClosed_iInter fun j => isClosed_le continuous_const (continuous_apply j)
-    · rintro p ⟨hp, he⟩
-      exact ⟨hp, fun j => (single_le_sum (f := p) (fun l _ => hp l)
-        (mem_univ j)).trans he.le⟩
+  have hc : IsCompact S := isCompact_weights
   have ha : Continuous (fun p : I → ℝ => (∑ j, p j • T j).det) := by
     apply Continuous.matrix_det
     fun_prop
