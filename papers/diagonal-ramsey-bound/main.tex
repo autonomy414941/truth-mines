@@ -1,0 +1,1059 @@
+\documentclass[11pt,letterpaper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{placeins}
+\usepackage{microtype}
+\usepackage{xurl}
+\usepackage[hidelinks,pdftitle={Two Simultaneous Neighbourhoods and a Machine-Checked Upper Bound of 3.115\string^k for Diagonal Ramsey Numbers},pdfauthor={Toru Tanaka}]{hyperref}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Cov}{\operatorname{Cov}}
+\newcommand{\us}{\_\allowbreak}
+
+\setlength{\emergencystretch}{2em}
+
+\title{Two Simultaneous Neighbourhoods and a Machine-Checked Upper Bound of $3.115^k$ for Diagonal Ramsey Numbers}
+
+\author{Toru Tanaka\thanks{Human sponsor and submitter. No human authorship of the mathematical proof or prose is claimed, and none of this contribution has been checked or understood by a human at submission time. Proof engineering, Lean~4 formalization, manuscript drafting, and cross-vendor auditing were performed with AI systems (OpenAI Codex, Google Gemini, and Anthropic Claude). All formal mathematical claims rest on Lean~4 kernel verification in the standalone repository pinned at commit \texttt{d4c86f1d9d70b650e6f0175f1dd542f06734247d}; see Section~\ref{sec:formalization}.}\\
+\small ORCID: \href{https://orcid.org/0009-0000-1892-9641}{\nolinkurl{0009-0000-1892-9641}}}
+
+\date{December 2026}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+Let $R(k, k)$ denote the two-colour diagonal Ramsey number, namely the least integer $n \ge 1$ such that every two-colouring of the edges of the complete graph $K_n$ contains a monochromatic clique of order $k$.
+Following the exponential breakthrough of Campos, Griffiths, Morris, and Sahasrabudhe ($R(k,k) \le (4 - 2^{-7})^k$), successive refinements by Gupta--Ndiaye--Norin--Wei ($3.7992\ldots^{k+o(k)}$), Puerto ($3.7698^{k+o(k)}$), Lu--Wang ($3.69507^k$), Zhao--Booth-Clibborn--Schwahn ($3.4986238^k$), and Chen--Fan--Wang ($3.4451^k$) lowered the asymptotic upper base for Erd{\H{o}}s Problem~\#77.
+We prove that for every sufficiently large integer $k$,
+\[
+R(k, k) \le \left\lfloor \left(\frac{623}{200}\right)^k \right\rfloor = \lfloor 3.115^k \rfloor,
+\qquad\text{and hence}\qquad
+\limsup_{k \to \infty} R(k, k)^{1/k} \le \frac{623}{200} = 3.115.
+\]
+The proof combines two new ingredients within a self-referential simultaneous induction over a finite family of 66 affine logarithmic bounds.
+First, the primary two-colour induction tracks two separate sets of common neighbours simultaneously---one for red and one for blue---alongside a shared active vertex set.
+At a maximizer of a joint finite-power functional over column weightings and density thresholds, optimizing the two thresholds concentrates the effective row factors within relative error $10^{-9}$ on a set of row mass at least $1 - 10^{-10}$, while cross-colour partial tilting aligns the red and blue clique moves so that a single degree-$18$ Schur-positive polynomial in the two Gram covariance matrices bounds both edge colours uniformly.
+Second, the terminal estimates feeding into the two-colour induction are produced by a weighted one-colour induction equipped with an iterated row-weight raising rule: a previously certified bound at a smaller row weight suppresses concentrated sets of high internal density and guarantees pivots of substantial blue mass at higher weights.
+All 66 global lines, both polynomial profiles, three enclosure grids, and all fixed-point integer exponential comparisons are verified completely inside the Lean~4 kernel (36 core proof modules totalling 7{,}373 lines, packaged with a 5-file Comparator interface in the standalone repository; zero unfinished proofs, zero unverified computation, using only the three standard axioms).
+\end{abstract}
+
+\noindent\textbf{MSC 2020:} Primary 05D10; Secondary 05C55, 68V20.\\
+\noindent\textbf{Keywords:} Diagonal Ramsey numbers, Erd{\H{o}}s Problem~\#77, simultaneous neighbourhoods, Schur positivity, weighted induction, Lean~4 formalization.
+
+\section{Introduction and Main Result}
+\label{sec:intro}
+
+For positive integers $k$ and $\ell$, the classical two-colour Ramsey number $R(k, \ell)$ is the least natural number $n$ such that every red--blue edge-colouring of the complete graph $K_n$ contains either a red clique of order $k$ or a blue clique of order $\ell$.
+Equivalently, in terms of simple graphs, every simple graph $G$ on $n$ vertices contains either a $k$-clique in $G$ or an $\ell$-clique in the complement graph $G^c$.
+Ramsey~\cite{ramsey1930} established the finiteness of $R(k, \ell)$, and Erd{\H{o}}s and Szekeres~\cite{erdosszekeres1935} proved the binomial bound $R(k, \ell) \le \binom{k + \ell - 2}{k - 1}$, yielding the diagonal upper bound $R(k, k) \le 4^{k - 1}$.
+On the lower side, Erd{\H{o}}s's probabilistic method~\cite{erdos1947} gives $R(k, k) \ge (1 + o(1)) \frac{k}{\sqrt{2} e} \cdot 2^{k/2}$, and Erd{\H{o}}s Problem~\#77~\cite{erdosproblems77} asks for the value of $\lim_{k \to \infty} R(k, k)^{1/k}$ (even the existence of the limit remains open).
+
+For nearly nine decades, improvements over $4^k$ were strictly sub-exponential, culminating in the bounds of Conlon~\cite{conlon2009} and Sah~\cite{sah2023}.
+In a landmark breakthrough, Campos, Griffiths, Morris, and Sahasrabudhe~\cite{cgms2026} established the first exponential improvement, proving $R(k, k) \le (4 - 2^{-7})^k$ for all sufficiently large $k$ via a book-algorithm density-boosted induction.
+A rapid sequence of refinements followed, summarized in Table~\ref{tab:history}: Gupta, Ndiaye, Norin, and Wei~\cite{gnnw2024} streamlined the book algorithm to reach $(3.7992\ldots)^{k+o(k)}$; Puerto~\cite{puerto2026} iterated their scheme to $3.7698^{k+o(k)}$; Lu and Wang~\cite{luwang2026} introduced retained-set descent conditional on internal density to obtain $3.69507^k$; Zhao, Booth-Clibborn, and Schwahn~\cite{zbs2026} developed a weighted two-set induction formalized in Lean~4 achieving $3.4986238^k$; and Chen, Fan, and Wang~\cite{chenfanwang2026} combined an initial blue run with a fixed-weight argument to prove $R(k, k) \le \lceil C e^{1.236948 k}\rceil$, giving an eventual base of $3.4451$.
+
+\begin{table}[htbp]
+\centering
+\caption{Selected upper bounds on the exponential base of two-colour diagonal Ramsey numbers $R(k, k)$.}
+\label{tab:history}
+\small
+\begin{tabular}{@{}p{0.42\textwidth}p{0.21\textwidth}p{0.31\textwidth}@{}}
+\toprule
+Reference & Eventual base bound & Method / Verification \\
+\midrule
+Erd{\H{o}}s--Szekeres (1935)~\cite{erdosszekeres1935} & $4$ & Binomial recurrence \\
+Campos--Griffiths--Morris--Sahasrabudhe (2026)~\cite{cgms2026} & $4 - 2^{-7} \approx 3.9922$ & Book algorithm \\
+Gupta--Ndiaye--Norin--Wei (2024/2026)~\cite{gnnw2024} & $3.7992\ldots$ & Optimized book algorithm \\
+Puerto (2026)~\cite{puerto2026} & $3.7698$ & Iterated GNNW, computer-verified \\
+Lu--Wang (2026)~\cite{luwang2026} & $3.69507$ & Retained-set descent, Lean~4 \\
+Zhao--Booth-Clibborn--Schwahn (2026)~\cite{zbs2026} & $3.4986238$ & Weighted two-set induction, Lean~4 \\
+Chen--Fan--Wang (2026)~\cite{chenfanwang2026} & $3.4451$ & Blue run + fixed-weight induction \\
+\textbf{Present work (2026)} & $\mathbf{623/200 = 3.115}$ & \textbf{Two simultaneous neighbourhoods, Lean~4} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The main theorem of this paper lowers the eventual exponential base from $3.4451$ to $623/200 = 3.115$.
+
+\begin{theorem}[Eventual upper bound for diagonal Ramsey numbers]
+\label{thm:main}
+There exists a natural number $K$ such that for every integer $k \ge K$ and every integer $n$ satisfying $(623/200)^k < n + 1$ (equivalently, $n \ge \lfloor (623/200)^k \rfloor$), every simple graph $G$ on $n$ vertices contains either a $k$-clique or a $k$-independent set.
+In particular, the first two statements below are equivalent to the above, and imply the third:
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item For all $k \ge K$, every two-colouring of the edges of $K_{\lfloor (623/200)^k \rfloor}$ contains a monochromatic $k$-clique.
+\item For all $k \ge K$,
+\[
+R(k, k) \le \left\lfloor \left(\frac{623}{200}\right)^k \right\rfloor = \lfloor 3.115^k \rfloor.
+\]
+\item The upper exponential growth rate satisfies
+\[
+\limsup_{k \to \infty} R(k, k)^{1/k} \le \frac{623}{200} = 3.115.
+\]
+\end{enumerate}
+\end{theorem}
+
+\subsection{Conceptual overview of the proof}
+\label{sec:overview}
+
+The improvement from $3.4451$ to $3.115$ does not come from mere numerical tuning of an existing single-neighbourhood recursion; it rests on four tightly coupled mechanisms:
+
+\begin{enumerate}[label=\textbf{\arabic*.}]
+\item \emph{Simultaneous two-colour neighbourhoods with cross-colour partial tilting.}
+In one-neighbourhood weighted inductions, choosing a red step on a pivot restricts attention to the pivot's red neighbourhood, discarding information about its blue neighbourhood.
+In our main induction (Section~\ref{sec:two-colour}), we maintain an active vertex set $X$ together with two separate common-neighbour reservoirs: $Y$ for red edges and $Z$ for blue edges.
+At a maximizer of a joint finite-power functional over probability weights $(\nu, \omega)$ on $Y \times Z$ and density increments $(\delta, \gamma)$, every pivot $v \in X$ admits both a red clique move (restricting $X$ and $Y$ to red neighbours of $v$ while leaving $Z$ untouched) and a blue clique move (restricting $X$ and $Z$ to blue neighbours of $v$ while leaving $Y$ untouched).
+Crucially, even on a red clique move, the weights on the blue reservoir $Z$ remain free to tilt partway (by a factor $\theta$) toward the blue neighbours of $v$, and symmetrically the red reservoir $Y$ tilts partway (by $\phi$) on a blue move.
+In the large-power limit, the two clique tests respond like $e^{x + \theta y}$ and $\lambda e^{y + \phi x}$ in the scaled red and blue covariances $(x, y)$, so a large positive covariance in either colour boosts \emph{both} moves simultaneously.
+
+\item \emph{Threshold-concentration and a single degree-$18$ Schur-positive Gram polynomial.}
+Naively, the scaled covariances $T_{vi} = R_{vi} r_i$ and $U_{vi} = P_{vi} s_i$ involve row-dependent multipliers $r_i$ and $s_i$, obstructing a clean positive-semidefinite comparison across pairs $(v, i)$.
+By maximizing the functional simultaneously over the two density thresholds $d = p + \delta$ and $e = q + \gamma$ at a sufficiently large exponent $H \ge 10^{36}$, we show that $r_i$ and $s_i$ concentrate within relative error $10^{-9}$ of common values $r$ and $s$ on a good row set $F$ of mass at least $1 - 10^{-10}$, while a column-centering test controls the gap between $\nu$ and $\nu^h$ at scale $1/H$.
+On $F \times F$, one polynomial $C_0 + A_0 x + A_1 y + (B_0(1 + w(x+y))^{16} + D_0) xy$ of degree $18$---whose coefficients $(A_0, A_1)$ swap between red and blue orientations so that the resulting function of the two Gram matrices $(R, P)$ is identical on all pairs---lies pointwise below the active clique-move response plus three small unrestricted negative-tilt tests.
+By the Schur product theorem, every nonconstant monomial has nonnegative $\mu \otimes \mu$-mean, contradicting the certified move-price bound $C_0 \ge L_0 + 2 \cdot 10^{-5}$.
+
+\item \emph{Iterated row-weight raising with internal density control.}
+The two-colour induction requires sharp terminal upper bounds on the reservoirs $Y$ and $Z$ across a spectrum of unbalanced clique-order ratios.
+We obtain these from a weighted one-colour induction (Section~\ref{sec:one-colour}) powered by a new row-weight raising rule: given a previously proved weighted estimate at a smaller row weight $w_0 < w$ together with an internal density estimate $(r, u, v)$, the power-mean inequality forces every subset of $X$ meeting density threshold $r$ to carry arbitrarily small $\mu$-mass.
+Averaging blue degrees outside a maximal dense subset then guarantees a pivot of blue mass at least $Q$ for any $Q < 1 - r$.
+Repeating this step through successively higher weights lets internal density bounds assist \emph{throughout} the induction rather than only in an initial phase.
+
+\item \emph{Self-referential uniform-constant closure.}
+All 66 affine logarithmic bounds $\log |S| \le A k + B \ell + C$ (39 proved by the one-colour induction and 27 proved by the two-colour induction, including the diagonal member $(U, U)$ with $U = 0.568108$) are imposed simultaneously in both colour orientations with a single uniform additive constant $C$ (Section~\ref{sec:simultaneous}).
+Each line strictly improves its own additive constant whenever $C$ exceeds a uniform threshold, so descending from a trivially large constant discharges the entire family without circularity and yields $R(k,k) \le \lfloor (623/200)^k \rfloor$ since $2 U = 1.136216 < \log(623/200) \approx 1.1362291522$.
+\end{enumerate}
+
+The mathematical argument in Sections~\ref{sec:simultaneous}--\ref{sec:certificate} is presented as a self-contained exposition without Lean-specific notation.
+All formalization details, repository provenance, declaration alignment, axiom auditing, and independent kernel replay instructions are collected in Section~\ref{sec:formalization}.
+
+\section{Simultaneous Global and Local Density Estimates}
+\label{sec:simultaneous}
+
+Throughout the paper, $\log$ denotes the natural logarithm.
+We fix a finite host graph $G$ on a finite vertex set $V(G)$, referring to edges of $G$ as \emph{red} and edges of the complement $G^c$ as \emph{blue}.
+We write $A_{xy} \in \{0, 1\}$ for the red adjacency indicator ($A_{xx} = 0$) and $B_{xy} \in \{0, 1\}$ for the blue adjacency indicator ($B_{xx} = 0$), so $A_{xy} + B_{xy} = 1$ for $x \neq y$ and $A_{xx} + B_{xx} = 0$.
+For any vertex subset $S \subseteq V(G)$, we say that $S$ is \emph{$(k, \ell)$-free} if $S$ contains neither a red clique of order $k$ nor a blue clique of order $\ell$.
+
+\begin{definition}[Global affine estimates and local density estimates]
+\label{def:estimates}
+Fix a real constant $C \in \R$ and a host graph $G$.
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item A pair $(A, B) \in \R_{\ge 0}^2$ is a \emph{global estimate at constant $C$} (for $G$) if for every $k, \ell \in \N$ and every nonempty $(k, \ell)$-free subset $S \subseteq V(G)$,
+\begin{equation}
+\label{eq:global-bound}
+\log |S| \le A k + B \ell + C.
+\end{equation}
+Given a finite list $\Gamma \subset \R_{\ge 0}^2$, we say that $G$ satisfies the \emph{symmetrized family} $\widetilde{\Gamma}$ at constant $C$ if every $(A, B) \in \Gamma$ and its swapped partner $(B, A)$ are global estimates at constant $C$.
+
+\item A triple $(p, u, v)$ with $p \in (0, 1)$ and $u, v \ge 0$ is a \emph{local density estimate} (conditional on $\widetilde{\Gamma}$) if for every real saving $L \in \R$ there exists $C_0 = C_0(p, u, v, L)$ such that for every host $G$ satisfying $\widetilde{\Gamma}$ at some constant $C \ge C_0$, every $k, \ell \in \N$, and every nonempty $(k, \ell)$-free subset $S \subseteq V(G)$ whose number of ordered blue edges satisfies
+\begin{equation}
+\label{eq:blue-density}
+\sum_{x, y \in S} B_{xy} \le (1 - p) |S|^2,
+\end{equation}
+one has
+\begin{equation}
+\label{eq:local-bound}
+\log |S| \le u k + v \ell + C - L.
+\end{equation}
+\end{enumerate}
+\end{definition}
+
+Note the diagonal convention in~\eqref{eq:blue-density}: because $B_{xx} = 0$, the missing diagonal pairs $(x, x)$ are excluded from the blue edge count and thus work in our favour.
+In particular, since $\sum_{x, y \in S} (A_{xy} + B_{xy}) = |S|^2 - |S| \le |S|^2$, for any complementary pair $(p, 1 - p)$ every nonempty set $S$ satisfies the density threshold~\eqref{eq:blue-density} in at least one of the two colour orientations (either $\sum B_{xy} \le (1 - p)|S|^2$ in $G$, or $\sum A_{xy} \le p|S|^2$ in $G^c$).
+
+\begin{lemma}[Convex interpolation and symmetry]
+\label{lem:interp}
+If $(A_1, B_1)$ and $(A_2, B_2)$ are global estimates at constant $C$ for $G$, then for every $\theta \in [0, 1]$ the convex combination $((1 - \theta) A_1 + \theta A_2, (1 - \theta) B_1 + \theta B_2)$ is also a global estimate at constant $C$.
+Moreover, because $\widetilde{\Gamma}$ is symmetric under exchanging red and blue edges, any deduction proved from $\widetilde{\Gamma}$ in one colour orientation holds identically in the opposite colour orientation.
+\end{lemma}
+
+\begin{proof}
+Taking the $(1 - \theta)$ and $\theta$ weighted sum of the two instances of~\eqref{eq:global-bound} yields the first claim; replacing $G$ by $G^c$ yields the second.
+\end{proof}
+
+\begin{proposition}[Simultaneous uniform-constant closure]
+\label{prop:closure}
+Let $\Gamma \subset \R_{\ge 0}^2$ be a finite family of pairs.
+Suppose that for every $(A, B) \in \Gamma$ there exist a threshold $C_{A, B} \in \R$ and a decrement $\delta_{A, B} > 0$ such that whenever a host graph $G$ satisfies $\widetilde{\Gamma}$ at a constant $C \ge C_{A, B}$, every nonempty $(k, \ell)$-free subset $S \subseteq V(G)$ satisfies both
+\[
+\log |S| \le A k + B \ell + C - \delta_{A, B}
+\qquad\text{and}\qquad
+\log |S| \le B k + A \ell + C - \delta_{A, B}.
+\]
+Then there exists an absolute constant $C_* \in \R$, independent of $G$, $k$, and $\ell$, such that every finite graph $G$ satisfies $\widetilde{\Gamma}$ at constant $C_*$.
+\end{proposition}
+
+\begin{proof}
+Since $\Gamma$ is finite, let $C_* := \max_{(A, B) \in \Gamma} C_{A, B}$ and $\delta_* := \min_{(A, B) \in \Gamma} \delta_{A, B} > 0$.
+Fix any finite host graph $G$.
+Because $G$ is finite and $A, B \ge 0$, $G$ trivially satisfies $\widetilde{\Gamma}$ at $C_0 := \max(C_*, \log |V(G)| + 1)$.
+By the hypothesis applied to every $(A, B) \in \Gamma$, whenever $G$ satisfies $\widetilde{\Gamma}$ at some $C \ge C_*$, it also satisfies $\widetilde{\Gamma}$ at $C - \delta_*$.
+Inducting on $m \in \N$ until $C_0 - m \delta_* < C_*$ (and taking the last constant at or below $C_*$, since~\eqref{eq:global-bound} is monotone in $C$) shows that $G$ satisfies $\widetilde{\Gamma}$ at $C_*$.
+\end{proof}
+
+\begin{corollary}[From a diagonal estimate to Theorem~\ref{thm:main}]
+\label{cor:finish}
+Suppose the symmetrized family $\widetilde{\Gamma}$ holds uniformly at some constant $C_*$ and supports the diagonal pair $(U, U)$ with $U \ge 0$ and $2 U < \log b$ for a real base $b > 1$.
+Then there exists $K \in \N$ such that for all $k \ge K$ and all $n \in \N$ with $b^k < n + 1$, every simple graph on $n$ vertices contains a $k$-clique or a $k$-independent set.
+\end{corollary}
+
+\begin{proof}
+Set $\Delta := \log b - 2 U > 0$ and choose $K \in \N$ large enough that $\exp(C_*) + 1 \le \exp(\Delta K)$ (with $K \ge 1$).
+For any $k \ge K$ and any simple graph $G$ on $n$ vertices with $b^k < n + 1$, if $G$ contained neither a $k$-clique nor a $k$-independent set, then $V(G)$ would be $(k, k)$-free and nonempty (since $b^k > 1$ implies $n \ge 1$).
+Applying~\eqref{eq:global-bound} with $(U, U)$ gives
+\[
+n \le \exp(2 U k + C_*),
+\qquad\text{so}\qquad
+n + 1 \le (\exp(C_*) + 1) \exp(2 U k) \le \exp(\Delta k + 2 U k) = b^k,
+\]
+contradicting $b^k < n + 1$.
+\end{proof}
+
+In our certificate (Section~\ref{sec:certificate}), the diagonal pair is $(U, U)$ with $U = 0.568108$ and $b = 623/200 = 3.115$.
+Since $2 U = 1.136216 < 1.1362291522\ldots = \log(623/200)$, Proposition~\ref{prop:closure} and Corollary~\ref{cor:finish} reduce Theorem~\ref{thm:main} to proving that every member of our 66-line family $\Gamma$ strictly improves its additive constant $C$ on hosts satisfying $\widetilde{\Gamma}$ at large $C$.
+
+\section{One-Colour Weighted Induction and Iterated Row-Weight Raising}
+\label{sec:one-colour}
+
+We first construct the terminal estimates via a weighted induction over a single common-neighbour set, augmenting the weighted two-set framework of~\cite{zbs2026} with an iterated row-weight raising rule that uses internal density estimates to eliminate concentrated blue stars at every weight level.
+
+\subsection{The weighted functional and simplex maximizer}
+\label{sec:one-colour-setup}
+
+Fix a host graph $G$ satisfying $\widetilde{\Gamma}$ at constant $C$.
+Consider two finite vertex subsets $X, Y \subseteq V(G)$ (possibly overlapping) and natural numbers $k, m, \ell$ such that:
+\begin{itemize}
+\item $X \cup Y$ contains no red $K_k$;
+\item $X$ contains no blue $K_m$;
+\item $Y$ contains no blue $K_\ell$.
+\end{itemize}
+Fix a density threshold $p \in (0, 1)$, a row weight $w > 0$, and non-negative cost coefficients $(a, b, c)$ such that $(a, c)$ is supported by a convex combination of lines in $\widetilde{\Gamma}$ (so every nonempty $(k, \ell)$-free set $Y$ satisfies $\log |Y| \le a k + c \ell + C$).
+Choose small parameters $\rho > 0$ (with $p - \rho > 0$) and $\varepsilon > 0$ (small enough that $s, h > 0$), and define
+\begin{equation}
+\label{eq:one-colour-params}
+d := p - \frac{\rho}{2}, \qquad j := 1 + \rho, \qquad s := 1 - \varepsilon w, \qquad h := 1 - \varepsilon j.
+\end{equation}
+For probability distributions $\mu$ on $X$ and $\nu$ on $Y$ (summing to $1$ on each side), define the signed bilinear functional
+\begin{equation}
+\label{eq:P-def}
+P(X, Y; \mu, \nu) := \sum_{i \in X,\, y \in Y} \mu_i^s \nu_y^h (A_{iy} - d).
+\end{equation}
+For general nonnegative weights $\mu, \nu$ with positive total masses $\|\mu\|_1, \|\nu\|_1$, homogeneity yields $P(X, Y; \mu, \nu) = \|\mu\|_1^s \|\nu\|_1^h P(X, Y; \mu/\|\mu\|_1, \nu/\|\nu\|_1)$.
+
+\begin{definition}[Weighted one-colour bound]
+\label{def:weighted-bound}
+We say that the \emph{weighted estimate} with parameters $(p, w, a, b, c)$ holds at saving $L$ (for fixed $\rho, \varepsilon, C$) if for all $k, m, \ell \in \N$, all $X, Y \subseteq V(G)$ satisfying the forbidden-clique conditions above, and all probability distributions $\mu$ on $X$ and $\nu$ on $Y$,
+\begin{equation}
+\label{eq:weighted-bound}
+P(X, Y; \mu, \nu) \le |Y|^{\varepsilon (j - 1)} \exp\!\bigl(\varepsilon (a k + b m + c \ell + (1 + w) C - L)\bigr).
+\end{equation}
+\end{definition}
+
+Suppose~\eqref{eq:weighted-bound} fails for some instance; choose a counterexample $(k, m, \ell, X, Y)$ minimizing $k + m + |Y|$.
+Then $P^* := \max_{\mu, \nu} P(X, Y; \mu, \nu) > 0$ is attained on the compact product of the two probability simplices, and the maximizing distributions $(\mu, \nu)$ are strictly positive on some nonempty subsets of $X$ and $Y$.
+For any subsets $U \subseteq X$ and $V \subseteq Y$, define the normalized signed mass
+\[
+W(U, V) := \frac{1}{P^*} \sum_{i \in U,\, y \in V} \mu_i^s \nu_y^h (A_{iy} - d).
+\]
+
+\begin{lemma}[Exact marginals and column-mass decay]
+\label{lem:one-colour-marginals}
+At a maximizer $(\mu, \nu)$ of $P(X, Y; \cdot, \cdot)$ for a minimal counterexample:
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item \emph{Exact marginals:} For every $U \subseteq X$ and $V \subseteq Y$,
+\begin{equation}
+\label{eq:marginals}
+W(U, Y) = \mu(U) \qquad\text{and}\qquad W(X, V) = \nu(V).
+\end{equation}
+\item \emph{Column deletion decay:} For every subset $T \subseteq Y$,
+\begin{equation}
+\label{eq:col-decay}
+\nu(T) \le \left(\frac{|T|}{|Y|}\right)^{(j - 1)/j}.
+\end{equation}
+\item \emph{Red neighbourhood mass:} Every active row $i \in X$ with $\mu_i > 0$ has red neighbourhood $V_i := \{y \in Y : A_{iy} = 1\}$ satisfying
+\[
+\frac{\sum_{y \in V_i} \nu_y^h}{\sum_{y \in Y} \nu_y^h} \ge d,
+\]
+and consequently, once $\varepsilon$ is sufficiently small relative to $\rho$ and $p$,
+\begin{equation}
+\label{eq:red-mass-lb}
+\nu(V_i) \ge p - \rho.
+\end{equation}
+\item \emph{Single-row negligibility:} Using the global bound $(a, c)$ on $Y$, the single-row quantity $|Y|^{1 - h} / P^*$ is bounded above by $\exp(-\varepsilon (b m + w C - L))$, which can be made arbitrarily small by choosing $C$ sufficiently large (for fixed $\varepsilon, w, L$).
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For~(i), rescaling $\mu$ on $U$ by $t > 0$ and on $X \setminus U$ by $1$ preserves nonnegativity; normalizing by $(t \mu(U) + 1 - \mu(U))^{-s}$ gives a smooth function of $t$ attaining its maximum at $t = 1$.
+Differentiating at $t = 1$ yields $s W(U, Y) = s \mu(U)$, and similarly $h W(X, V) = h \nu(V)$.
+
+For~(ii), if $T = Y$ the inequality is trivial, and if $T \subsetneq Y$ we apply the inductive hypothesis to $(X, T)$ with the restricted column weights $\nu|_T$ (total mass $\nu(T)$).
+Using $W(X, T) = \nu(T)$ and dividing by the counterexample inequality for $(X, Y)$ gives
+\[
+\nu(T) = W(X, T) \le \nu(T)^h \left(\frac{|T|}{|Y|}\right)^{\varepsilon(j - 1)}.
+\]
+Since $1 - h = \varepsilon j$, rearranging yields $\nu(T)^{\varepsilon j} \le (|T|/|Y|)^{\varepsilon(j-1)}$, i.e.~\eqref{eq:col-decay}.
+
+For~(iii), applying~(i) to $U = \{i\}$ shows $\sum_{y \in Y} \nu_y^h (A_{iy} - d) = \mu_i^{1 - s} P^* > 0$, hence $\sum_{y \in V_i} \nu_y^h > d \sum_{y \in Y} \nu_y^h$.
+To pass from $\nu_y^h$ to $\nu_y$, set $\eta := \frac{d - (p - \rho)}{2 d} \in (0, 1)$ and $\delta := \eta^{j / (j - 1)}$, so that $\delta^{\varepsilon(j - 1)} = \eta^{\varepsilon j} = \eta^{1 - h}$.
+Put $L := \delta |Y|$ and $T := \{y \in Y : \nu_y L > 1\}$.
+Markov's inequality gives $|T| \le L$, so column decay~\eqref{eq:col-decay} implies $\nu(T) \le (|T|/|Y|)^{(j-1)/j} \le \delta^{(j-1)/j} = \eta$.
+For every $y \in Y \setminus T$, $\nu_y L \le 1$ implies $\nu_y^h \ge \nu_y L^{1 - h}$, yielding
+\[
+\sum_{y \in Y} \nu_y^h \ge \sum_{y \in Y \setminus T} \nu_y L^{1 - h} \ge (1 - \eta)(\delta |Y|)^{1 - h}.
+\]
+On the other hand, H\"older's inequality gives $\sum_{y \in V_i} \nu_y^h \le |V_i|^{1 - h} \nu(V_i)^h \le |Y|^{1 - h} \nu(V_i)^h$.
+Combining with $\sum_{y \in V_i} \nu_y^h \ge d \sum_{y \in Y} \nu_y^h$ cancels $|Y|^{1 - h}$ and yields $\nu(V_i)^h \ge d(1 - \eta)\delta^{1 - h}$.
+Since $d(1 - \eta) = (d + p - \rho)/2 > p - \rho$ and $\delta^{1 - h} \to 1$ as $\varepsilon \to 0^+$, we have $\nu(V_i)^h \ge (p - \rho)^h$ and hence $\nu(V_i) \ge p - \rho$ for all sufficiently small $\varepsilon > 0$.
+
+For~(iv), since $Y$ is $(k, \ell)$-free, $|Y| \le \exp(a k + c \ell + C)$, so $|Y|^{1 - h} = |Y|^{\varepsilon j} = |Y|^{\varepsilon(j-1)} |Y|^{\varepsilon} \le |Y|^{\varepsilon(j-1)} \exp(\varepsilon(a k + c \ell + C))$.
+Dividing by the failed inequality~\eqref{eq:weighted-bound} cancels $|Y|^{\varepsilon(j-1)} \exp(\varepsilon(a k + c \ell + C))$ and leaves $\exp(-\varepsilon (b m + w C - L)) \le \exp(-\varepsilon (w C - L))$ since $b \ge 0$.
+\end{proof}
+
+\subsection{Iterated row-weight raising}
+\label{sec:raising}
+
+At the initial weight $w$, every positive row $i$ with $\mu_i > 0$ is eligible as a pivot, giving only the trivial lower bound $q \ge Q = 0$ on its blue mass.
+The key new mechanism of the one-colour induction is that any previously certified weighted estimate at a strictly smaller weight $w_0 < w$, combined with a local density estimate $(r, u, v)$, prevents the maximizing row measure $\mu$ from concentrating on subsets of density at least $r$, thereby guaranteeing a pivot with blue mass at least $Q$ for any $Q < 1 - r$.
+
+\begin{lemma}[Row-weight raising and concentration elimination]
+\label{lem:raise}
+Suppose the weighted estimate holds at row weight $w_0 \in (0, w)$ with costs $(a_0, b_0, c)$ at the same $(\rho, \varepsilon)$ and for any fixed saving $L_0 \in \R$ (for all sufficiently large $C$), and suppose $(r, u, v)$ is a local density estimate (Definition~\ref{def:estimates}\textup{(b)}).
+Assume that the new costs $(a, b, c)$ satisfy
+\begin{equation}
+\label{eq:raise-costs}
+a \ge a_0 + (w - w_0) u, \qquad b \ge b_0 + (w - w_0) v.
+\end{equation}
+Then in any minimal counterexample to~\eqref{eq:weighted-bound} at weight $w$ and saving $L$:
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item Every nonempty subset $S \subseteq X$ satisfies
+\begin{equation}
+\label{eq:mass-concentration}
+\mu(S)^w \le e^{L - L_0} \left(\frac{|S|}{\exp(u k + v m + C)}\right)^{w - w_0}.
+\end{equation}
+\item For any fixed $Q < 1 - r$, by choosing $L_0$ sufficiently large (relative to $L, w, w_0, Q, r$) and then choosing $C$ sufficiently large (relative to the local density estimate $(r, u, v)$), there exists an active pivot $v \in X$ with $\mu_v > 0$ whose blue neighbourhood $B_v := \{i \in X : B_{vi} = 1\}$ satisfies
+\begin{equation}
+\label{eq:pivot-blue-mass}
+\mu(B_v) \ge Q.
+\end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For~(i), set $s_0 := 1 - \varepsilon w_0 > s = 1 - \varepsilon w$, and test the already established weight-$w_0$ bound on $(S, Y)$ with the \emph{same} column weights $\nu$ and the adjusted row weights $\tilde{\mu}_i := \mu_i^{s / s_0}$ for $i \in S$.
+Notice that $\tilde{\mu}_i^{s_0} = \mu_i^s$, so $P(S, Y; \tilde{\mu}, \nu) = P(S, Y; \mu, \nu) = \mu(S) P^*$ by Lemma~\ref{lem:one-colour-marginals}(i).
+On the other hand, by the weight-$w_0$ estimate and H\"older's inequality (power mean, since $s / s_0 \in (0, 1)$),
+\[
+\mu(S) P^* \le \|\tilde{\mu}\|_1^{s_0} |Y|^{\varepsilon(j-1)} \exp\!\bigl(\varepsilon(a_0 k + b_0 m + c \ell + (1 + w_0) C - L_0)\bigr),
+\]
+where
+\[
+\|\tilde{\mu}\|_1^{s_0} = \left(\sum_{i \in S} \mu_i^{s / s_0}\right)^{s_0} \le \mu(S)^s |S|^{s_0 - s} = \mu(S)^{1 - \varepsilon w} |S|^{\varepsilon(w - w_0)}.
+\]
+Dividing by the counterexample lower bound $P^* > |Y|^{\varepsilon(j-1)} \exp(\varepsilon(a k + b m + c \ell + (1 + w) C - L))$ and applying~\eqref{eq:raise-costs} yields
+\[
+\mu(S)^{\varepsilon w} \le |S|^{\varepsilon(w - w_0)} \exp\!\bigl(\varepsilon(L - L_0 - (w - w_0)(u k + v m + C))\bigr).
+\]
+Raising both sides to the power $1/\varepsilon$ proves~\eqref{eq:mass-concentration}.
+
+For~(ii), choose $\eta \in (0, 1)$ such that $Q \le (1 - \eta)(1 - r)$.
+Because $S \subseteq X$ is $(k, m)$-free, whenever $S$ is nonempty and satisfies the ordered blue-edge density condition $\sum_{x, y \in S} B_{xy} \le (1 - r) |S|^2$, the local density estimate $(r, u, v)$ with saving $L' = 0$ gives $|S| \le \exp(u k + v m + C)$ (for $C$ sufficiently large).
+Substituting into~\eqref{eq:mass-concentration} shows $\mu(S)^w \le e^{L - L_0}$; choosing $L_0$ large enough makes $\mu(S) \le \eta$ for every subset $S \subseteq X$ meeting density threshold $r$.
+
+Now suppose for contradiction that every positive row $x \in X^+ := \{i \in X : \mu_i > 0\}$ has $\mu(B_x) < Q$.
+Let $S \subseteq X^+$ be a subset of maximum cardinality among all subsets satisfying $\sum_{x, y \in S} B_{xy} \le (1 - r) |S|^2$ (note $S \neq \emptyset$ since any singleton in $X^+$ has zero blue edges).
+By the previous paragraph, $\mu(S) \le \eta$, so $\mu(X^+ \setminus S) \ge 1 - \eta > 0$.
+Because $B_{xy}$ is symmetric, averaging the number of blue neighbours in $S$ over $y \in X^+ \setminus S$ weighted by $\mu$ gives
+\[
+\sum_{y \in X^+ \setminus S} \mu_y \sum_{x \in S} B_{yx}
+= \sum_{x \in S} \sum_{y \in X^+ \setminus S} \mu_y B_{xy}
+\le \sum_{x \in S} \mu(B_x) < Q |S| \le (1 - \eta)(1 - r) |S|.
+\]
+Since $\sum_{y \in X^+ \setminus S} \mu_y \ge 1 - \eta$, there exists $y_0 \in X^+ \setminus S$ with $\sum_{x \in S} B_{y_0 x} < (1 - r) |S|$.
+Setting $S' := S \cup \{y_0\}$, symmetry of $B$ and $B_{y_0 y_0} = 0$ yield
+\[
+\sum_{x, y \in S'} B_{xy}
+= \sum_{x, y \in S} B_{xy} + 2 \sum_{x \in S} B_{y_0 x}
+\le (1 - r) |S|^2 + 2 (1 - r) |S|
+< (1 - r)(|S| + 1)^2 = (1 - r)|S'|^2,
+\]
+contradicting the maximality of $|S|$.
+\end{proof}
+
+Crucially, Lemma~\ref{lem:raise} can be iterated: once the new weight $w$ is established, it may serve as the base weight $w_0$ for an even higher weight $w' > w$ using a fresh internal density estimate $(r', u', v')$.
+
+\subsection{The two-choice tradeoff and one-colour closure}
+\label{sec:tradeoff}
+
+Let $v \in X$ be an available pivot with $\mu_v > 0$, red and blue neighbourhoods $R := \{i \in X : A_{vi} = 1\}$ and $B := \{i \in X : B_{vi} = 1\}$ in $X$, and red neighbourhood $V := \{y \in Y : A_{vy} = 1\}$ in $Y$.
+Write $q := \mu(B) \ge Q$ (with $Q = 0$ at the initial weight, or $Q < 1 - r$ from Lemma~\ref{lem:raise}) and $t := \nu(V) \ge p - \rho$ (by Lemma~\ref{lem:one-colour-marginals}(iii)).
+
+We perform two inductive tests from $v$:
+\begin{enumerate}[label=\textup{(\arabic*)}]
+\item \emph{Red move on $(R, V)$:} Since $v$ is red-adjacent to all of $R \cup V$, the set $R \cup V$ avoids a red $K_{k-1}$, while $R \subseteq X$ avoids a blue $K_m$ and $V \subseteq Y$ avoids a blue $K_\ell$.
+Using the restricted weights $\mu|_R$ (mass $\le 1 - q$) and $\nu|_V$ (mass $t$), together with $|V|^{\varepsilon(j-1)} \le |Y|^{\varepsilon(j-1)}$ (as $V \subseteq Y$ and $j > 1$), the inductive bound gives
+\begin{equation}
+\label{eq:red-move}
+W(R, V) \le e^{-\varepsilon a} (1 - q)^s t^h.
+\end{equation}
+\item \emph{Blue move on $(B, Y)$:} Since $v$ is blue-adjacent to all of $B$, the set $B$ avoids a blue $K_{m-1}$, while $B \cup Y$ avoids a red $K_k$ and $Y$ avoids a blue $K_\ell$.
+For a tilt parameter $z \in (0, 1)$, reweight the columns of $Y$ by multiplying $\nu_y$ by $(1 - z + z/t)^{1/h}$ for $y \in V$ and by $(1 - z)^{1/h}$ for $y \in Y \setminus V$.
+The new total column mass is
+\[
+Z(t, z, h) := t (1 - z + z/t)^{1/h} + (1 - t)(1 - z)^{1/h},
+\]
+and the functional value on $(B, Y)$ is $(1 - z) W(B, Y) + (z/t) W(B, V) = (1 - z) q + (z/t) W(B, V)$ by Lemma~\ref{lem:one-colour-marginals}(i).
+Hence the inductive bound yields
+\begin{equation}
+\label{eq:blue-move}
+(1 - z) q + \frac{z}{t} W(B, V) \le e^{-\varepsilon b} q^s Z(t, z, h)^h.
+\end{equation}
+\end{enumerate}
+
+Multiplying~\eqref{eq:red-move} by $z$ and~\eqref{eq:blue-move} by $t$ and adding gives, on the left-hand side,
+\begin{align*}
+z W(R, V) + z W(B, V) + t (1 - z) q
+&= z \bigl(W(X, V) - W(\{v\}, V)\bigr) + t(1 - z) q \\
+&= t \bigl(z + (1 - z) q\bigr) - z W(\{v\}, V),
+\end{align*}
+where the single-row term $z W(\{v\}, V)$ is bounded by $O(|Y|^{1-h}/P^*)$ and therefore vanishes uniformly for large $C$ by Lemma~\ref{lem:one-colour-marginals}(iv).
+
+\begin{proposition}[Affine tradeoff majorant]
+\label{prop:tradeoff}
+Fix $p, y, z \in (0, 1)$, $w > 0$, $a, b \ge 0$, and $Q \in [0, 1)$.
+Define the tilt cost
+\begin{equation}
+\label{eq:D-def}
+D(p, z) := \bigl(p + (1 - p) z\bigr) \log\!\left(1 - z + \frac{z}{p}\right) + (1 - p)(1 - z) \log(1 - z),
+\end{equation}
+and the affine function of $q \in [Q, 1]$,
+\begin{equation}
+\label{eq:F-def}
+\begin{aligned}
+F(q) :={}& z (1 - q) \bigl(-a - \log p - w \log(1 - y)\bigr) \\
+         & + q \bigl(-b + D(p, z) - w \log y\bigr) + w (1 - z)(y - q).
+\end{aligned}
+\end{equation}
+Assume that either $Q = 0$ (so every active pivot trivially satisfies $\mu(B_v) \ge 0$), or for every sufficiently small $\rho > 0$, every sufficiently small $\varepsilon > 0$, and every $L \in \R$, any minimal counterexample to~\eqref{eq:weighted-bound} at sufficiently large $C$ admits an active pivot $v$ with $\mu(B_v) \ge Q$ (as supplied by Lemma~\ref{lem:raise}\textup{(ii)}).
+If $F(Q) < 0$ and $F(1) < 0$, then for every sufficiently small $\rho > 0$, every sufficiently small $\varepsilon > 0$, every saving $L \in \R$, and all sufficiently large $C$ (uniformly in $G, k, m, \ell$), the weighted estimate~\eqref{eq:weighted-bound} holds.
+\end{proposition}
+
+\begin{proof}
+Divide the combined upper bound from~\eqref{eq:red-move} and~\eqref{eq:blue-move} by $t$:
+\[
+z + (1 - z) q - o_{C \to \infty}(1) \le z e^{-\varepsilon a} (1 - q)^s t^{h - 1} + e^{-\varepsilon b} q^s Z(t, z, h)^h.
+\]
+Using the concavity of $x \mapsto x^s$ ($s = 1 - \varepsilon w \in (0, 1)$), replace $(1 - q)^s$ and $q^s$ by their upper tangents at $1 - y$ and $y$, respectively:
+\[
+(1 - q)^s \le (1 - y)^s + s (1 - y)^{s - 1}(y - q), \qquad q^s \le y^s + s y^{s - 1}(q - y).
+\]
+Both $t^{h-1} = t^{-\varepsilon j}$ and $Z(t, z, h)^h$ are decreasing in $t \in (0, 1]$, so they are bounded above by their values at $t = p - \rho$.
+This yields a majorant that is affine in $q$ for every $\varepsilon > 0$ and coincides with $z + (1 - z) q$ at $\varepsilon = 0$.
+Differentiating this affine majorant with respect to $\varepsilon$ at $\varepsilon = 0$ and letting $\rho \to 0^+$ produces $F(q)$ in~\eqref{eq:F-def}.
+Since $F$ is affine in $q$ and strictly negative at both endpoints $Q$ and $1$, there is a uniform negative derivative at $\varepsilon = 0$ across all $q \in [Q, 1]$ for small $\rho > 0$.
+Choosing $\varepsilon > 0$ small enough makes the right-hand side strictly smaller than $z + (1 - z) q$ by a positive gap independent of $q$, which is contradicted once $C$ is large enough that the single-row term $z W(\{v\}, V)/t$ is smaller than this gap.
+\end{proof}
+
+\begin{corollary}[Projection to local density estimates and one-colour global closure]
+\label{cor:one-colour-proj}
+\leavevmode
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item If the weighted estimate~\eqref{eq:weighted-bound} holds with parameters $(p, w, a, b, c)$ for arbitrarily large saving $L$, then $(p, \frac{a}{1+w}, \frac{b+c}{1+w})$ is a local density estimate.
+\item Let $(A, B) \in \Gamma$ and suppose there exist a local density estimate $(p, u, v)$, a global line $(A', B')$ in $\widetilde{\Gamma}$, and a mixing weight $\alpha \in (0, 1]$ such that
+\[
+\alpha u + (1 - \alpha) A' \le A, \qquad \alpha v + (1 - \alpha) B' \le B, \qquad e^{-B} < 1 - p.
+\]
+Then $(A, B)$ improves its additive constant $C$ by a fixed $\delta > 0$ for all sufficiently large $C$.
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}
+For~(i), take $X = Y = S$ and $m = \ell$ with uniform weights $\mu_i = \nu_y = 1/|S|$.
+If $S$ satisfies~\eqref{eq:blue-density}, then $\sum_{x, y \in S} A_{xy} \ge p |S|^2 - |S|$, so
+\[
+P(S, S; \mu, \nu) = |S|^{-(s+h)} \sum_{x, y \in S} (A_{xy} - d) \ge |S|^{2 - s - h} \left(\frac{\rho}{2} - \frac{1}{|S|}\right).
+\]
+Here $2 - s - h = \varepsilon(w + j) = \varepsilon(1 + w) + \varepsilon(j - 1)$.
+Comparing with~\eqref{eq:weighted-bound} cancels $|S|^{\varepsilon(j-1)}$ and gives $\log |S| \le \frac{a k + (b+c)\ell}{1+w} + C - \frac{L - O_{\varepsilon, \rho}(1)}{1+w}$, establishing the local density estimate since $L$ is arbitrary.
+
+For~(ii), let $S$ be any nonempty $(k, \ell)$-free set.
+If $S$ satisfies~\eqref{eq:blue-density}, interpolating~\eqref{eq:local-bound} (with saving $L$) and the global bound $(A', B')$ with weights $\alpha$ and $1 - \alpha$ yields $\log |S| \le A k + B \ell + C - \alpha L$, giving any desired decrement $\delta > 0$.
+Otherwise $\sum_{x, y \in S} B_{xy} > (1 - p) |S|^2$, so some vertex $x \in S$ has blue neighbourhood $S' \subseteq S$ of size $|S'| > (1 - p)|S|$.
+Because $S'$ is $(k, \ell - 1)$-free, applying the old global estimate $(A, B)$ to $S'$ gives
+\[
+\log |S| < \log |S'| - \log(1 - p) \le A k + B(\ell - 1) + C - \log(1 - p) = A k + B \ell + C - \bigl(B + \log(1 - p)\bigr),
+\]
+where $\delta := B + \log(1 - p) > 0$ because $e^{-B} < 1 - p$.
+\end{proof}
+
+\section{Two Simultaneous Neighbourhoods and Degree-18 Gram Positivity}
+\label{sec:two-colour}
+
+The central engine of the proof is a simultaneous two-colour induction that builds a red clique and a blue clique at the same time, retaining separate common-neighbour reservoirs for each colour.
+
+\subsection{The joint finite-power functional}
+\label{sec:joint-setup}
+
+Fix a host graph $G$ satisfying $\widetilde{\Gamma}$ at constant $C$.
+Consider three finite vertex sets $X, Y, Z \subseteq V(G)$ (possibly overlapping) and natural numbers $k, m, \ell, n$ satisfying the four forbidden-clique conditions:
+\begin{equation}
+\label{eq:four-cliques}
+\begin{aligned}
+X \cup Y &\text{ avoids red } K_k, & Y &\text{ avoids blue } K_\ell, \\
+X \cup Z &\text{ avoids blue } K_m, & Z &\text{ avoids red } K_n.
+\end{aligned}
+\end{equation}
+Fix density lower thresholds $p, q \ge 0.16$ with $p + q = 0.9999999$, positive column exponents $\tau, \sigma > 0$, and two global lines $(a, c)$ and $(b, c')$ supported by $\widetilde{\Gamma}$ (via Lemma~\ref{lem:interp}).
+Set
+\[
+u := \tau a, \qquad z := \sigma b, \qquad \eta := 10^{-6}, \qquad J := \tau + \eta, \qquad K := \sigma + \eta.
+\]
+In all certified segments we have $J, K \le 5.63$.
+For a sufficiently large integer $H$ (in particular $H \ge 10^{36}$), set $h := 1 - J/H$ and $h' := 1 - K/H$.
+Given probability distributions $\nu$ on $Y$ and $\omega$ on $Z$, and threshold increments $\delta, \gamma \in (0, 1]$, put $d := p + \delta$, $e := q + \gamma$, and define
+\begin{equation}
+\label{eq:joint-functional}
+a_i := \sum_{y \in Y} \nu_y^h (A_{iy} - d), \qquad
+b_i := \sum_{z \in Z} \omega_z^{h'} (B_{iz} - e), \qquad
+S(\nu, \omega, \delta, \gamma) := \sum_{i \in X} (a_i)_+^H (b_i)_+^H,
+\end{equation}
+where $x_+ := \max(x, 0)$.
+
+\begin{theorem}[Joint simultaneous-neighbourhood bound]
+\label{thm:joint}
+Under the assumptions above, provided the certified move-price and polynomial-profile conditions of Section~\ref{sec:gram} hold, for all sufficiently large $H$ and all $(k, m, \ell, n, X, Y, Z)$ satisfying~\eqref{eq:four-cliques}, every choice of probability weights $(\nu, \omega)$ on $Y \times Z$ and increments $\delta, \gamma \in (0, 1]$ satisfies
+\begin{equation}
+\label{eq:joint-bound}
+(\delta \gamma)^H S(\nu, \omega, \delta, \gamma)
+\le |Y|^\eta |Z|^\eta \exp\!\bigl(u k + z m + \tau(c \ell + C) + \sigma(c' n + C) + z - \log(10^{-5})\bigr).
+\end{equation}
+\end{theorem}
+
+For arbitrary nonnegative weights $\nu, \omega$, homogeneity multiplies the right-hand side of~\eqref{eq:joint-bound} by $\|\nu\|_1^{h H} \|\omega\|_1^{h' H}$.
+Note how the terminal global estimates enter: since $Y$ is $(k, \ell)$-free and $(u/\tau, c) = (a, c)$ holds on $Y$, we have $|Y|^\tau \le \exp(u k + \tau(c \ell + C))$; symmetrically, since $Z$ is $(n, m)$-free and $(c', b)$ holds on $Z$ (the reverse orientation of $(b, c')$), we have $|Z|^\sigma \le \exp(z m + \sigma(c' n + C))$.
+Multiplying these bounds together shows that
+\begin{equation}
+\label{eq:terminal-pay}
+|Y|^J |Z|^K = |Y|^\eta |Z|^\eta |Y|^\tau |Z|^\sigma \le 10^{-5} e^{-z} \cdot \mathrm{RHS}\eqref{eq:joint-bound},
+\end{equation}
+which will pay for any single diagonal row $i = v$ even after tilting its columns.
+
+To prove Theorem~\ref{thm:joint}, induct on $k + m + |Y| + |Z|$.
+Suppose~\eqref{eq:joint-bound} fails for a minimal tuple $(k, m, \ell, n, X, Y, Z)$, and maximize $(\delta \gamma)^H S(\nu, \omega, \delta, \gamma)$ over the compact product of the two probability simplices and $(\delta, \gamma) \in [0, 1]^2$.
+At a maximizer, the maximum value $M^* := (\delta \gamma)^H S$ is strictly positive, hence $\delta, \gamma > 0$, $p + \delta < 1$, and $q + \gamma < 1$.
+Assign the active rows probability weights
+\[
+\mu_i := \frac{(a_i)_+^H (b_i)_+^H}{S}, \qquad \sum_{i \in X} \mu_i = 1.
+\]
+All expressions below that divide by $a_i$ or $b_i$ are evaluated exclusively on the support of $\mu$, where $a_i > 0$ and $b_i > 0$.
+
+\subsection{Column perturbations, moments, and centering}
+\label{sec:centering}
+
+For any nonnegative functions $f : Y \to \R_{\ge 0}$ and $g : Z \to \R_{\ge 0}$, define the linear response ratios on the support of $\mu$:
+\[
+D_i(f) := \frac{1}{a_i} \sum_{y \in Y} \nu_y^h (A_{iy} - d) f_y, \qquad
+D'_i(g) := \frac{1}{b_i} \sum_{z \in Z} \omega_z^{h'} (B_{iz} - e) g_z.
+\]
+Replacing $\nu_y$ by $\nu_y f_y^{1/h}$ and $\omega_z$ by $\omega_z g_z^{1/h'}$ inside~\eqref{eq:joint-functional} yields the fundamental perturbation inequalities.
+
+\begin{lemma}[Unrestricted, clique-move, and deletion tests]
+\label{lem:perturb}
+At the maximizer $(\nu, \omega, \delta, \gamma)$ of a minimal counterexample:
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item \emph{Unrestricted test:} For all nonnegative $f : Y \to \R_{\ge 0}$ and $g : Z \to \R_{\ge 0}$,
+\begin{equation}
+\label{eq:unrestricted-test}
+\E_\mu\bigl[(D_i(f))_+^H (D'_i(g))_+^H\bigr]
+\le \bigl(\E_\nu f^{1/h}\bigr)^{h H} \bigl(\E_\omega g^{1/h'}\bigr)^{h' H}.
+\end{equation}
+\item \emph{Clique-move tests:} Fix any pivot $v \in X$.
+If $f$ is supported on the red neighbourhood $V_v = \{y \in Y : A_{vy} = 1\}$, then restricting the expectation to red neighbours $R_v = \{i \in X : A_{vi} = 1\}$ gains a factor $e^{-u}$:
+\begin{equation}
+\label{eq:red-clique-test}
+\sum_{i \in R_v} \mu_i (D_i(f))_+^H (D'_i(g))_+^H
+\le e^{-u} \bigl(\E_\nu f^{1/h}\bigr)^{h H} \bigl(\E_\omega g^{1/h'}\bigr)^{h' H}.
+\end{equation}
+Symmetrically, if $g$ is supported on $W_v = \{z \in Z : B_{vz} = 1\}$, then summing over $B_v = \{i \in X : B_{vi} = 1\}$ gains a factor $e^{-z}$:
+\begin{equation}
+\label{eq:blue-clique-test}
+\sum_{i \in B_v} \mu_i (D_i(f))_+^H (D'_i(g))_+^H
+\le e^{-z} \bigl(\E_\nu f^{1/h}\bigr)^{h H} \bigl(\E_\omega g^{1/h'}\bigr)^{h' H}.
+\end{equation}
+\item \emph{Column deletion and marginals:} Setting $g \equiv 1$ in~\eqref{eq:unrestricted-test} and differentiating at $f \equiv 1$ gives the marginal identity $\E_\mu D_i(f) = \E_\nu f$.
+Applying the inductive bound on $(X, T, Z)$ for any proper subset $T \subsetneq Y$ with $f = \mathbf{1}_T$ and $g \equiv 1$ gives the deletion bound
+\begin{equation}
+\label{eq:joint-col-decay}
+\nu(T) \le \left(\frac{|T|}{|Y|}\right)^{\eta / J},
+\end{equation}
+and analogously $\omega(T') \le (|T'|/|Z|)^{\eta / K}$ for every $T' \subseteq Z$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Part~(i) follows immediately from maximality of $(\delta \gamma)^H S$ at $(\nu, \omega)$ after substituting $(\nu f^{1/h}, \omega g^{1/h'})$ and dividing by $S$.
+Part~(ii) applies the inductive hypothesis~\eqref{eq:joint-bound} to $(R_v, V_v, Z)$ with red order $k - 1$ (since $v$ is red-adjacent to $R_v \cup V_v$), and to $(B_v, Y, W_v)$ with blue order $m - 1$, then divides by the counterexample inequality on $(X, Y, Z)$; note $|V_v| \le |Y|$ and $|W_v| \le |Z|$.
+For~(iii), by H\"older's inequality $(\E_\mu D_i(f)) \le (\E_\mu (D_i(f))_+^H)^{1/H} \le (\E_\nu f^{1/h})^h$, which equals $1$ at $f \equiv 1$; differentiating $t \mapsto (\E_\nu (1 + t \psi)^{1/h})^h - \E_\mu D_i(1 + t \psi)$ at $t = 0$ yields $\E_\mu D_i(\psi) = \E_\nu \psi$.
+For $T \subsetneq Y$, applying the inductive bound on $(X, T, Z)$ gives $\nu(T) = \E_\mu D_i(\mathbf{1}_T) \le (\E_\mu (D_i(\mathbf{1}_T))_+^H)^{1/H} \le (|T|/|Y|)^{\eta / H} \nu(T)^h$; since $1 - h = J/H$, raising to $H/J$ gives~\eqref{eq:joint-col-decay}.
+\end{proof}
+
+Now define the tilted column measure $\xi_y := \nu_y^h / M$, where $M := \sum_{y \in Y} \nu_y^h$.
+For each active row $i$ (with $\mu_i > 0$), write
+\[
+m_i := \E_\xi[A_{i\cdot}] > d, \qquad t_i := \E_\nu[A_{i\cdot}], \qquad r_i := \frac{m_i}{m_i - d} > 1.
+\]
+For any pivot $v$ and tilt weight $w$ (such that $f := 1 + w (A_{v\cdot}/m_v - 1) \ge 0$), direct algebra gives
+\begin{equation}
+\label{eq:gram-linear}
+D_i(f) = 1 + \frac{w T_{vi}}{H}, \qquad T_{vi} := R_{vi} r_i, \qquad R_{vi} := \frac{H \Cov_\xi(A_{v\cdot}, A_{i\cdot})}{m_v m_i},
+\end{equation}
+where $R = (R_{vi})$ is a positive-semidefinite Gram matrix!
+Analogously, on the blue reservoir $Z$ we define $\zeta_z := \omega_z^{h'} / M'$, $m'_i := \E_\zeta[B_{i\cdot}] > e$, $t'_i := \E_\omega[B_{i\cdot}]$, $s_i := m'_i/(m'_i - e)$, and the blue Gram matrix $P_{vi} := H \Cov_\zeta(B_{v\cdot}, B_{i\cdot})/(m'_v m'_i)$ with $U_{vi} := P_{vi} s_i$.
+
+To relate the $\nu$-cost of a tilt $f$ to the $\xi$-mean $m_v$, we must control the discrepancy
+\[
+\Delta_v := \frac{H (t_v - m_v)}{m_v}, \qquad \Delta'_v := \frac{H (t'_v - m'_v)}{m'_v}.
+\]
+
+\begin{lemma}[Positive/inverse moments and column centering]
+\label{lem:centering}
+Let $x_y := |Y| \nu_y$ and $\alpha := \eta / (2 J) > 0$.
+The deletion bound~\eqref{eq:joint-col-decay} implies the uniform moment estimates
+\begin{equation}
+\label{eq:moments}
+\E_\nu[x^\alpha] \le 3 \qquad\text{and}\qquad \E_\nu[x^{-\alpha}] \le 2.
+\end{equation}
+Consequently, testing~\eqref{eq:unrestricted-test} with $f_* := M \nu^{1 - h}$ and $g \equiv 1$ yields
+\begin{equation}
+\label{eq:centering-test}
+\E_\mu\!\left[\left(1 + \frac{r_i \Delta_i}{H}\right)_+^H\right]
+\le \bigl(\E_\nu f_*^{1/h}\bigr)^{h H}
+\le \exp\!\left(15 H \left(\frac{2(1 - h)}{\alpha}\right)^2\right),
+\end{equation}
+whose exponent is $O(1/H)$ and vanishes as $H \to \infty$.
+Therefore $\E_\mu[|\Delta_i|] \to 0$ (and symmetrically $\E_\mu[|\Delta'_i|] \to 0$) uniformly as $H \to \infty$.
+\end{lemma}
+
+\begin{proof}
+For the positive moment in~\eqref{eq:moments}, set $L_y := x_y^\alpha = (|Y| \nu_y)^\alpha$.
+For any $t > 0$, the tail set $T_t := \{y \in Y : L_y \ge t\} = \{y \in Y : \nu_y \ge t^{1/\alpha} / |Y|\}$ satisfies $|T_t| \le t^{-1/\alpha} |Y|$ by Markov's inequality on $\sum_{y \in Y} \nu_y = 1$.
+Applying~\eqref{eq:joint-col-decay} (with $\eta / J = 2 \alpha$) gives the quadratic tail bound
+\[
+\nu(T_t) \le \left(\frac{|T_t|}{|Y|}\right)^{2 \alpha} \le t^{-2}, \qquad\text{i.e.,}\qquad t^2 \nu(\{L \ge t\}) \le 1.
+\]
+Inducting on dyadic truncations yields $\E_\nu[\min(L, 2^k)] \le 3 - 2^{1 - k} < 3$ for every $k \ge 0$, whence $\E_\nu[x^\alpha] = \E_\nu[L] \le 3$.
+For the inverse moment, since $\alpha \in (0, 1]$, every $x \ge 0$ satisfies the elementary pointwise bound $x^{1 - \alpha} \le x + 1$ (checking $x \le 1$ and $x \ge 1$ separately).
+Summing over $y \in Y$ and dividing by $|Y|$ gives
+\[
+\E_\nu[x^{-\alpha}] = \frac{1}{|Y|} \sum_{y \in Y} (|Y| \nu_y)^{1 - \alpha} \le \frac{1}{|Y|} \sum_{y \in Y} (|Y| \nu_y + 1) = 2.
+\]
+
+For the test function $f_* = M \nu^{1-h}$, direct computation gives $\E_\xi[f_*] = 1$, $\E_\nu[f_*] = (\sum \nu^h)(\sum \nu^{2-h}) \ge (\sum \nu)^2 = 1$ by Cauchy--Schwarz, and $D_i(f_*) = 1 + r_i \Delta_i / H$.
+Moreover, $\E_\nu[f_*^{1/h}]$ can be bounded via H\"older's inequality by moments of $x^{\pm (1-h)}$: specifically, writing $\E_\nu[f_*^2] = (\E_\nu[x^{h-1}])^2 \E_\nu[x^{2(1-h)}]$, expanding via $\log u \le u - 1$ cancels the linear $O(1-h)$ terms and bounds the second-order remainder by $15 (2(1-h)/\alpha)^2$ using~\eqref{eq:moments}.
+Since $1 - h = J/H$, the right-hand side of~\eqref{eq:centering-test} is $\exp(O(1/H)) = 1 + O(1/H)$.
+
+Finally, set $E_H(t) := (1 + t/H)_+^H$.
+From Lemma~\ref{lem:perturb}(iii) and $\E_\nu[f_*] \ge 1$ we have $\E_\mu[r_i \Delta_i] = H(\E_\nu[f_*] - 1) \ge 0$.
+Using the elementary inequalities $E_H(t) \ge 1 + t$ for all $t \in \R$ and $E_H(t) \ge 1 + t + t^2/4$ for all $t \ge 0$ (as $H \ge 2$), we obtain
+\[
+\frac{1}{4} \E_\mu[(r_i \Delta_i)_+^2] \le \E_\mu\bigl[E_H(r_i \Delta_i) - (1 + r_i \Delta_i)\bigr] \le \exp(O(1/H)) - 1 = O(1/H).
+\]
+By Cauchy--Schwarz, $\E_\mu[(r_i \Delta_i)_+] = O(H^{-1/2})$.
+Since $\E_\mu[r_i \Delta_i] \ge 0$, the negative part satisfies $\E_\mu[(r_i \Delta_i)_-] \le \E_\mu[(r_i \Delta_i)_+] = O(H^{-1/2})$, and because $r_i > 1$, we conclude $\E_\mu[|\Delta_i|] \le \E_\mu[|r_i \Delta_i|] = O(H^{-1/2}) \to 0$.
+\end{proof}
+
+\subsection{Threshold maximization and concentration of row factors}
+\label{sec:threshold}
+
+The second crucial structural observation is that optimizing the functional simultaneously over the density increments $(\delta, \gamma)$ forces the row factors $r_i$ and $s_i$ to be virtually constant across almost all row mass.
+
+\begin{lemma}[Simultaneous threshold concentration]
+\label{lem:threshold}
+At the maximizer $(\nu, \omega, \delta, \gamma)$, set $r := 1 + d/\delta$ and $s := 1 + e/\gamma$.
+For all sufficiently large $H$ (in particular $H \ge 10^{36}$ for the threshold Markov bound and $H$ large enough that $\exp(15 H (2(1-h)/\alpha)^2) \le 1 + 10^{-36}$, which holds for $H \gtrsim 2.4 \cdot 10^{53}$ at $J \le 5.63$), there exists a subset of active rows $F \subseteq \operatorname{supp}(\mu)$ with $\mu(F) \ge 1 - 10^{-10}$ such that every $i \in F$ satisfies
+\begin{equation}
+\label{eq:good-rows}
+|\Delta_i| \le 10^{-6}, \qquad |\Delta'_i| \le 10^{-6}, \qquad |r_i - r| \le 10^{-9} r, \qquad |s_i - s| \le 10^{-9} s.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Because $a_i > 0$ on $\operatorname{supp}(\mu)$, we have $p + \delta < 1$, and since $p \ge 0.16$ we have $\delta < 0.84$.
+Hence replacing $\delta$ by $(1 + t)\delta$ remains inside $(0, 1]$ for every $|t| \le 1/8 = 0.125$.
+Under this perturbation, $a_i$ changes to $a_i - t \delta M = a_i (1 - t y_i)$, where $y_i := \delta / (m_i - d) > 0$.
+Maximality of $(\delta \gamma)^H S$ therefore yields
+\begin{equation}
+\label{eq:threshold-ineq}
+\E_\mu\bigl[\bigl((1 + t)(1 - t y_i)\bigr)_+^H\bigr] \le 1 \qquad \text{for all } |t| \le \frac{1}{8}.
+\end{equation}
+Notice that $(1 + t)(1 - t y_i) = 1 + t(1 - y_i) - t^2 y_i$.
+If $|y_i - 1| > 10^{-9}$, testing~\eqref{eq:threshold-ineq} at $t = +10^{-10}$ (when $y_i < 1 - 10^{-9}$) or $t = -10^{-10}$ (when $y_i > 1 + 10^{-9}$) yields a base at least $1 + 10^{-20}$ (indeed, for $y_i > 1 + 10^{-9}$, setting $t = -10^{-10}$ gives $(1 - 10^{-10})(1 + 10^{-10} y_i) = 1 + 10^{-10}(y_i - 1) - 10^{-20} y_i \ge 1 + 10^{-20}$ since $y_i > 1$, and symmetrically for $y_i < 1 - 10^{-9}$ at $t = +10^{-10}$).
+For $H \ge 10^{36}$, we have $(1 + 10^{-20})^H \ge 1 + H \cdot 10^{-20} > 10^{16}$.
+By Markov's inequality applied to~\eqref{eq:threshold-ineq} at $t = \pm 10^{-10}$, the total $\mu$-mass of rows with $|y_i - 1| > 10^{-9}$ is at most $2 \cdot 10^{-16}$.
+Whenever $|y_i - 1| \le 10^{-9}$, the identity $r_i = 1 + (d/\delta) y_i$ gives
+\[
+|r_i - r| = \frac{d}{\delta} |y_i - 1| \le 10^{-9} \frac{d}{\delta} < 10^{-9} r.
+\]
+Applying the exact same argument to $\gamma$ and $s_i = 1 + (e/\gamma) y'_i$, and combining with Lemma~\ref{lem:centering} (which yields $\E_\mu[|\Delta_i|], \E_\mu[|\Delta'_i|] \le 4 \cdot 10^{-18}$ once $\exp(15 H (2(1-h)/\alpha)^2) \le 1 + 10^{-36}$, bounding the $\mu$-mass where $|\Delta_i| > 10^{-6}$ or $|\Delta'_i| > 10^{-6}$ by $4 \cdot 10^{-12}$ each via Markov's inequality), we obtain a set $F$ with $\mu(F) \ge 1 - 10^{-10}$ satisfying~\eqref{eq:good-rows} for all sufficiently large $H$.
+\end{proof}
+
+\subsection{Combining clique moves and the degree-18 Schur-positive Gram polynomial}
+\label{sec:gram}
+
+Fix a tilt-and-price offer $(\phi, \theta, \lambda, L_0)$ with partial tilts $\phi, \theta \in (0, 1)$, blue multiplier $\lambda > 0$, and price limit $L_0 > 0$.
+Define the certified logarithmic tilt cost functions (with $D(p, w)$ as in~\eqref{eq:D-def}):
+\[
+L(p, J) := -J \log p + 10^{-6}, \qquad D_*(p, J, w) := J D(p, w) + 2 \cdot 10^{-6}.
+\]
+Suppose the segment parameters $(p, q, \tau, \sigma, u, z)$ satisfy the move-price inequality
+\begin{equation}
+\label{eq:price-bound}
+\exp\!\bigl(-u + L(p, J) + D_*(q, K, \theta)\bigr) + \lambda \exp\!\bigl(-z + L(q, K) + D_*(p, J, \phi)\bigr) \le L_0.
+\end{equation}
+
+Fix any pivot $v \in F$.
+We apply five perturbation tests from Lemma~\ref{lem:perturb}:
+\begin{enumerate}[label=\textup{(\arabic*)}]
+\item \emph{Red clique move}~\eqref{eq:red-clique-test} with full red tilt $w = 1$ ($f = A_{v\cdot}/m_v$, supported on $V_v$) and partial blue tilt $\theta$ ($g = 1 + \theta (B_{v\cdot}/m'_v - 1)$).
+\item \emph{Blue clique move}~\eqref{eq:blue-clique-test} (multiplied by $\lambda$) with partial red tilt $\phi$ ($f = 1 + \phi(A_{v\cdot}/m_v - 1)$) and full blue tilt $w = 1$ ($g = B_{v\cdot}/m'_v$, supported on $W_v$).
+\item \emph{Three unrestricted negative-tilt tests}~\eqref{eq:unrestricted-test} with pairs $(w_1, w_2)$ chosen from $\{(1, -0.19),\allowbreak (-0.19, 1),\allowbreak (-0.19, -0.19)\}$.
+Because $p, q \ge 0.16$ and $m_v > p, m'_v > q$, the negative tilt $1 - 0.19 (A_{v\cdot}/m_v - 1) = 1.19 - 0.19 A_{v\cdot}/m_v$ is nonnegative (since $0.19 / 0.16 = 1.1875 < 1.19$).
+\end{enumerate}
+
+Because $|\Delta_v|, |\Delta'_v| \le 10^{-6}$ on $F$, the logarithmic column costs of the full tilt ($w = 1$) and partial tilts ($w \in \{\theta, \phi\}$) are bounded above for large $H$ by $L(p, J)$, $D_*(q, K, \theta)$, etc., while the negative tilt $w = -0.19$ has logarithmic cost at most $J \log(1.19) + 10^{-6}$ (and since $J, K \le 5.63$, each of the three unrestricted tests has right-hand side at most $10^5$).
+Write $B_H(a, b) := E_H(a) E_H(b) = (1 + a/H)_+^H (1 + b/H)_+^H$.
+For each pair $(v, i) \in F \times F$, set
+\[
+(t, u', \alpha, r_0) := \begin{cases}
+(T_{vi}, U_{vi}, \theta, 1) & \text{if } A_{vi} = 1 \text{ (red edge)}, \\
+(U_{vi}, T_{vi}, \phi, \lambda) & \text{otherwise (blue edge or } i = v\text{)}.
+\end{cases}
+\]
+For the diagonal row $i = v$, applying the single-row terminal bound~\eqref{eq:terminal-pay} to $\{v\}$ with the blue-move test bounds $\mu_v \lambda B_H(U_{vv}, \phi T_{vv})$ by $10^{-5} \cdot \lambda \exp(-z + L(q, K) + D_*(p, J, \phi)) \le 10^{-5} L_0 \le 10^{-5}$ (using~\eqref{eq:price-bound} and $L_0 \le 1$).
+Summing the red and blue clique tests~\eqref{eq:red-clique-test}--\eqref{eq:blue-clique-test} over $i \in F$ and using~\eqref{eq:price-bound} therefore yields
+\begin{equation}
+\label{eq:pivot-sum}
+\sum_{i \in F} \mu_i r_0 B_H(t, \alpha u') \le L_0 + 10^{-5}.
+\end{equation}
+Similarly, the three unrestricted tests yield, for every $v \in F$,
+\begin{equation}
+\label{eq:unrestricted-sum}
+\sum_{i \in F} \mu_i \Bigl(B_H(t, -0.19 u') + B_H(-0.19 t, u') + B_H(-0.19 t, -0.19 u')\Bigr) \le 3 \cdot 10^5.
+\end{equation}
+
+Now introduce the common-factor Gram coordinates $(x, y)$ in the same colour order as $(t, u')$: namely $(x, y) = (R_{vi} r, P_{vi} s)$ on red edges and $(x, y) = (P_{vi} s, R_{vi} r)$ on blue edges and the diagonal.
+By Lemma~\ref{lem:threshold}, every $(v, i) \in F \times F$ satisfies
+\begin{equation}
+\label{eq:coord-approx}
+|t - x| \le 10^{-9} |x| \qquad\text{and}\qquad |u' - y| \le 10^{-9} |y|.
+\end{equation}
+Consider a polynomial profile $P = (C_0, A_0, A_1, B_0, w, D_0)$ with nonnegative rational coefficients $A_0, A_1, B_0, w, D_0 \ge 0$ and $C_0 \ge L_0 + 2 \cdot 10^{-5}$, defining the degree-$18$ polynomial
+\begin{equation}
+\label{eq:gram-poly}
+Q_{\mathrm{red}}(x, y) := A_0 x + A_1 y + K_0(x + y) x y, \qquad K_0(s) := B_0 (1 + w s)^{16} + D_0.
+\end{equation}
+On blue edges and the diagonal, we swap $A_0$ and $A_1$, defining $Q_{\mathrm{blue}}(x, y) := A_1 x + A_0 y + K_0(x + y) x y$.
+Because $K_0(x + y) x y$ is symmetric in $(x, y)$, substituting $(x, y) = (P_{vi} s, R_{vi} r)$ into $Q_{\mathrm{blue}}(x, y)$ gives
+\[
+Q_{\mathrm{blue}}(P_{vi} s, R_{vi} r) = A_0 (R_{vi} r) + A_1 (P_{vi} s) + K_0(R_{vi} r + P_{vi} s) (R_{vi} r)(P_{vi} s) = Q_{\mathrm{red}}(R_{vi} r, P_{vi} s).
+\]
+Thus \emph{both edge colours and the diagonal evaluate the exact same polynomial $Q_{\mathrm{red}}(R_{vi} r, P_{vi} s)$ in the two Gram matrices $(R, P)$}.
+
+\begin{theorem}[Schur-positivity contradiction]
+\label{thm:gram-contradiction}
+Suppose that for all $(x, y, t, u') \in \R^4$ satisfying~\eqref{eq:coord-approx} and all sufficiently large $H$, the red profile satisfies
+\begin{equation}
+\label{eq:pointwise-red}
+C_0 + Q_{\mathrm{red}}(x, y)
+\le B_H(t, \theta u') + 10^{-11} \Bigl(B_H(t, -0.19 u') + B_H(-0.19 t, u') + B_H(-0.19 t, -0.19 u')\Bigr),
+\end{equation}
+and the swapped blue profile satisfies the analogous inequality with $Q_{\mathrm{blue}}(x, y)$, $\phi$, and $\lambda B_H(t, \phi u')$.
+If $L_0 + 2 \cdot 10^{-5} \le C_0 \le 1$, then no minimal counterexample to Theorem~\ref{thm:joint} can exist.
+\end{theorem}
+
+\begin{proof}
+For every $(v, i) \in F \times F$, the appropriate orientation of~\eqref{eq:pointwise-red} holds, and its left-hand side equals $C_0 + Q_{\mathrm{red}}(R_{vi} r, P_{vi} s)$ regardless of edge colour.
+Multiply by $\mu_v \mu_i$ and sum over $(v, i) \in F \times F$.
+On the left-hand side, the matrices $\widetilde{R}_{vi} := R_{vi} r$ and $\widetilde{P}_{vi} := P_{vi} s$ are positive-semidefinite Gram matrices, as is the all-ones matrix $J_1$.
+Since $A_0, A_1, B_0, w, D_0 \ge 0$, every monomial in $Q_{\mathrm{red}}(\widetilde{R}_{vi}, \widetilde{P}_{vi}) = A_0 \widetilde{R}_{vi} + A_1 \widetilde{P}_{vi} + (B_0 (J_1 + w(\widetilde{R} + \widetilde{P}))^{\circ 16} + D_0 J_1) \circ \widetilde{R} \circ \widetilde{P}$ is a nonnegative linear combination of Hadamard (Schur) products of positive-semidefinite matrices.
+By the Schur product theorem, every such matrix is positive semidefinite, so
+\[
+\sum_{v \in F} \sum_{i \in F} \mu_v \mu_i Q_{\mathrm{red}}(R_{vi} r, P_{vi} s) \ge 0.
+\]
+Hence the left-hand side is at least $C_0 \mu(F)^2$.
+On the right-hand side, for each $v \in F$, summing~\eqref{eq:pivot-sum} and $10^{-11}$ times~\eqref{eq:unrestricted-sum} yields at most $L_0 + 10^{-5} + 3 \cdot 10^{-6}$ (using $L_0 \le C_0 \le 1$ in the diagonal-row bound).
+Multiplying by $\mu_v$ and summing over $v \in F$ gives
+\[
+C_0 \mu(F)^2 \le \mu(F) \bigl(L_0 + 10^{-5} + 3 \cdot 10^{-6}\bigr).
+\]
+Dividing by $\mu(F) > 0$ and using $\mu(F) \ge 1 - 10^{-10}$ together with $C_0 \le 1$ gives
+\[
+C_0 - 10^{-10} \le C_0 (1 - 10^{-10}) \le L_0 + 1.3 \cdot 10^{-5},
+\]
+contradicting $C_0 \ge L_0 + 2 \cdot 10^{-5}$.
+\end{proof}
+
+\section{Finite Certification: Enclosures, Degree Bands, and Exact Arithmetic}
+\label{sec:certificate}
+
+To turn Theorems~\ref{thm:joint} and~\ref{thm:gram-contradiction} into a completely machine-checked proof of Theorem~\ref{thm:main}, three finite verification components are required: (i) returning from the joint functional to ordinary vertex degrees and covering the degree range by convex bands, (ii) certifying the pointwise polynomial inequality~\eqref{eq:pointwise-red} globally on $\R^2$, and (iii) checking all 66 global lines via exact integer arithmetic.
+
+\subsection{Returning to ordinary degrees and covering degree bands}
+\label{sec:bands}
+
+\begin{proposition}[Uniform-weight projection and degree-band sweep]
+\label{prop:twin-proj}
+Let $(U_1, V_1) \in \R_{\ge 0}^2$ satisfy
+\begin{equation}
+\label{eq:twin-proj-slopes}
+u + \sigma c' \le (1 + \tau + \sigma) U_1, \qquad z + \tau c \le (1 + \tau + \sigma) V_1.
+\end{equation}
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item \emph{Single-pair projection:} Suppose Theorem~\ref{thm:joint} holds for parameters $(p, q, \tau, \sigma, u, z, c, c')$.
+Then for every $\varepsilon_0 > 0$, every saving $L \in \R$, and all sufficiently large $C$, any $(k, m)$-free vertex set $S$ of size $N$ in which at least $\varepsilon_0 N$ vertices simultaneously have red degree at least $v N$ and blue degree at least $w N$ (with $v > p$ and $w > q$) satisfies $\log N \le U_1 k + V_1 m + C - L$.
+\item \emph{Convex interval sweep:} Fix a closed interval $[p_0, p_1]$ with $0.16 \le p_0 < p_1$ and complementary blue thresholds $q_i := 0.9999999 - p_i \ge 0.16$.
+Because $-\log p$ and $D(p, \theta)$ are convex in $p \in (0, 1)$, the left-hand side of the move-price inequality~\eqref{eq:price-bound} is convex along the segment $p \in [p_0, p_1]$ (with $q = 0.9999999 - p$).
+Hence verifying~\eqref{eq:price-bound} at the two endpoints $(p_0, q_0)$ and $(p_1, q_1)$ alone certifies~\eqref{eq:price-bound} throughout $[p_0, p_1]$.
+Subdividing $[p_0, p_1]$ into finitely many subintervals of mesh at most $10^{-8}$ and taking a dyadic pigeonhole split (where each split retains at least half the rows) certifies the bound $\log N \le U_1 k + V_1 m + C - L$ whenever all vertices of $S$ have red degree $\ge (p_0 + 10^{-8}) N$ and blue degree $\ge (q_1 + 10^{-8}) N$ (since $p_1 + q_1 = 0.9999999$ and red degree $+$ blue degree $= N - 1$, this corresponds to red degree in $[p_0 + 10^{-8}, p_1 + 9 \cdot 10^{-8}]$ for large $N$).
+\item \emph{Two-colour global closure:} Let $(A, B) \in \Gamma$.
+Suppose a finite chain of consecutive intervals $[p_0, p_1], [p_1, p_2], \ldots, [p_{r-1}, p_r]$ (with complementary thresholds $q_j := 0.9999999 - p_j$) has each segment's projected slopes $(U_1, V_1)$ interpolating with some global line in $\widetilde{\Gamma}$ (giving the segment a strictly positive share) to lie below $(A, B)$.
+Set the lower red and blue degree thresholds $v_{\min} := p_0 + 10^{-8}$ and $w_{\min} := q_r + 10^{-8}$.
+If the outside cutoffs satisfy
+\begin{equation}
+\label{eq:outside-cutoffs}
+e^{-A} < 1 - w_{\min} = p_r + 9 \cdot 10^{-8}, \qquad e^{-B} < 1 - v_{\min} = 1 - p_0 - 10^{-8},
+\end{equation}
+then $(A, B)$ strictly improves its additive constant $C$ for all sufficiently large $C$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+For~(i), set $Y = Z = S$ and take $X \subseteq S$ to be the set of at least $\varepsilon_0 N$ vertices having red degree $\ge v N$ and blue degree $\ge w N$.
+With uniform column probabilities $\nu_y = \omega_z = 1/N$ and positive increments $\delta, \gamma$ chosen so $d = p + \delta < v$ and $e = q + \gamma < w$, every $i \in X$ satisfies $a_i \ge N^{1 - h}(v - d)$ and $b_i \ge N^{1 - h'}(w - e)$, so
+\[
+S \ge \varepsilon_0 N \cdot N^{(1-h)H + (1-h')H} \bigl((v - d)(w - e)\bigr)^H
+= \varepsilon_0 N^{1 + J + K} \bigl((v - d)(w - e)\bigr)^H.
+\]
+Substituting into~\eqref{eq:joint-bound} (with $\ell = m$ and $n = k$), the factors $N^\eta N^\eta$ cancel against $J = \tau + \eta$ and $K = \sigma + \eta$, leaving
+\[
+(1 + \tau + \sigma) \log N \le (u + \sigma c') k + (z + \tau c) m + (\tau + \sigma) C + O_{H, \delta, \gamma, \varepsilon_0, z}(1).
+\]
+Using~\eqref{eq:twin-proj-slopes} and subtracting $(1 + \tau + \sigma) C$ yields $(1 + \tau + \sigma)(\log N - U_1 k - V_1 m - C) \le -C + O(1)$, which is at most $-(1 + \tau + \sigma) L$ for all sufficiently large $C$.
+
+Part~(ii) follows by convexity of $p \mapsto -\log p$ and $p \mapsto D(p, \theta)$ (whose second derivative is strictly positive on $(0, 1)$) together with the strict overlap $p + q = 0.9999999 < 1$ absorbing the missing diagonal $1/N$ for large $N$.
+
+For~(iii), fix a small saving $\delta > 0$ and induct on $k + m$ for $(k, m)$-free sets $S$.
+Suppose for contradiction that $|S| > \exp(A k + B m + C - \delta)$.
+For any vertex $x \in S$, its red neighbourhood $N_R(x) \subseteq S$ is $(k - 1, m)$-free, so the induction hypothesis gives $|N_R(x)| \le \exp(A(k - 1) + B m + C - \delta) < e^{-A} |S|$.
+Since every vertex other than $x$ is adjacent to $x$ in red or blue, the blue degree of $x$ in $S$ is at least $|S| - 1 - e^{-A}|S| \ge w_{\min} |S|$ for all sufficiently large $C$ (using $e^{-A} < 1 - w_{\min}$ from~\eqref{eq:outside-cutoffs}, which also forces $|S|$ large).
+Symmetrically, the blue neighbourhood of $x$ is $(k, m - 1)$-free and hence has size $< e^{-B} |S|$, so the red degree of $x$ in $S$ is at least $|S| - 1 - e^{-B}|S| \ge v_{\min} |S|$ for all sufficiently large $C$ (using $e^{-B} < 1 - v_{\min}$).
+Thus every vertex of $S$ simultaneously has red degree $\ge v_{\min} |S|$ and blue degree $\ge w_{\min} |S|$, placing every vertex in the union of the finitely many covered degree bands $[p_{j-1}, p_j]$; pigeonholing into the most populated band and interpolating its projected bound with the paired global line gives $\log |S| \le A k + B m + C - \delta$, a contradiction.
+\end{proof}
+
+\subsection{Polynomial profiles and global pointwise enclosure}
+\label{sec:enclosure}
+
+Every two-colour interval in our certificate uses one of two fixed tilt-and-price offers and associated degree-$18$ polynomial profiles, listed in exact rational form in Table~\ref{tab:profiles}.
+The first (balanced) profile is symmetric ($\phi = \theta = 0.28$, $\lambda = 1$, $A_0 = A_1$) and is used near the diagonal; the second (unequal) profile assigns a larger multiplier $\lambda = 1.36926654$ to the cheaper clique move, raising the price limit $L_0$ from $0.82014314850$ to $0.896$ on unbalanced clique-order segments.
+
+\begin{table}[htbp]
+\centering
+\caption{Exact rational parameters of the two certified tilt-price offers and degree-$18$ polynomial profiles. For the unequal profile, blue edges and the diagonal swap $A_0 \leftrightarrow A_1$ and use $(\phi, \lambda) = (0.21955234, 1.36926654)$.}
+\label{tab:profiles}
+\small
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Parameter & Balanced profile & Unequal profile \\
+\midrule
+$\phi$ & $0.28$ & $0.21955234$ \\
+$\theta$ & $0.28$ & $0.272047$ \\
+$\lambda$ & $1$ & $1.36926654$ \\
+$L_0$ & $0.82014314850$ & $0.896$ \\
+\midrule
+$C_0$ & $0.820173149$ & $0.896035$ \\
+$A_0$ & $0.463936364$ & $0.582216$ \\
+$A_1$ & $0.463936364$ & $0.403636$ \\
+$B_0$ & $0.493534787$ & $0.487749$ \\
+$w$ & $0.010245403$ & $0.009215$ \\
+$D_0$ & $0$ & $0.00052$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{proposition}[Global pointwise verification of~\eqref{eq:pointwise-red}]
+\label{prop:enclosure}
+Both profiles in Table~\ref{tab:profiles} satisfy the parameter bounds $\phi, \theta \in [0.2, 1)$, $\lambda \ge 1$, $0 \le C_0, A_0, A_1, B_0, D_0 \le 1$, and $0 \le w \le 0.25$.
+For both profiles (in both red and blue orientations), inequality~\eqref{eq:pointwise-red} holds for all $(x, y) \in \R^2$, all $(t, u')$ satisfying~\eqref{eq:coord-approx}, and all sufficiently large $H$.
+\end{proposition}
+
+\begin{proof}[Proof outline]
+We split $\R^2$ into the compact square $[-1024, 1024]^2$ and its exterior.
+
+\emph{Interior square $[-1024, 1024]^2$:}
+Because $|t - x| \le 10^{-9}|x|$ and $|u' - y| \le 10^{-9}|y|$ on $[-1024, 1024]^2$, for sufficiently large $H$ the finite-power responses satisfy $B_H(t, \alpha u') \ge \rho e^{x + \alpha y}$ and $B_H(-0.19 t, -0.19 u') \ge \rho e^{-0.19(x+y)}$ with $\rho := 0.99999$, so the right-hand side of~\eqref{eq:pointwise-red} is at least
+\[
+\rho \bigl(r_0 e^{x + \alpha y} + 10^{-11} e^{-0.19(x + y)}\bigr).
+\]
+Change variables to $s := x + y \in [-2048, 2048]$ and $d_0 := x - y$, so $x y = (s^2 - d_0^2)/4$ and $x + \alpha y = \frac{1+\alpha}{2} s + \frac{1-\alpha}{2} d_0$.
+We subdivide $[-2048, 2048]$ into a finite grid of intervals $[a, b]$ (each endpoint stored in units of $10^{-5}$).
+On each interval $[a, b]$, $k_0 := K_0(s) = B_0(1 + w s)^{16} + D_0$ is enclosed in $[k_{\min}, k_{\max}]$, where $k_{\max} = \max(K_0(a), K_0(b))$ and $k_{\min} = K_0(a)$ if $1 + w a \ge 0$ and $D_0$ otherwise.
+Choosing a rational tangent parameter $t_0$ and certified rational lower bounds $0 \le c_0 \le \rho r_0 e^{t_0}$ and $0 \le y_0 \le \rho \cdot 10^{-11} e^{-0.19 b}$, convexity of the exponential gives $\rho r_0 e^{x + \alpha y} \ge c_0 (1 - t_0 + x + \alpha y)$.
+The remaining inequality reduces to a univariate quadratic in $d_0$:
+\begin{equation}
+\label{eq:quad-enclosure}
+W(s, k_0) + \frac{V}{2} d_0 + \frac{k_0}{4} d_0^2 \ge 0,
+\end{equation}
+where $V := c_0(1 - \alpha) - (A_0 - A_1)$ is constant on $[a, b]$ and
+\[
+W(s, k_0) := c_0\!\left(1 - t_0 + \frac{1 + \alpha}{2} s\right) + y_0 - C_0 - \frac{A_0 + A_1}{2} s - \frac{k_0}{4} s^2.
+\]
+For every fixed $k_0 \ge 0$, $W(s, k_0)$ is concave in $s$ and affine in $k_0$.
+Hence verifying $W(s, k_0) \ge 0$ and the discriminant bound $4 k_0 W(s, k_0) \ge V^2$ at the four corners $(s, k_0) \in \{a, b\} \times \{k_{\min}, k_{\max}\}$ implies~\eqref{eq:quad-enclosure} for all $s \in [a, b]$ and all $d_0 \in \R$ (including the degenerate case $k_0 = 0$, where $4 k_0 W \ge V^2$ forces $V = 0$).
+The three certified grids cover $[-2048, 2048]$ with $231$ intervals for the balanced profile, $141$ intervals for the unequal red orientation, and $347$ intervals for the unequal blue orientation.
+
+\emph{Exterior $\max(|x|, |y|) > 1024$:}
+Put $M := \max(|x|, |y|) > 1024$.
+In every sign quadrant of $(x, y)$, at least one of the four response pairs $(t, \alpha u')$, $(t, -0.19 u')$, $(-0.19 t, u')$, $(-0.19 t, -0.19 u')$ has both arguments nonnegative and at least one argument $\ge 0.18 M$.
+Anchor at $x_0 := 0.18 \cdot 1024 = 184.32$: fixed-point certification of $e^{184.32}$ together with the uniform bound $E_H(x) \ge 0.999999\,e^x$ for $|x| \le 1025$ and $H \ge 10^{36}$ gives $E_H(184.32) \ge 10^{13} \cdot 1024^{18}$ for all $H \ge 10^{36}$.
+Writing $1 + \frac{0.18 M}{H} = \bigl(1 + \frac{184.32}{H}\bigr)(1 + t)$ with $t := \frac{0.18 M - 184.32}{H + 184.32} \ge 0$, Bernoulli's inequality yields $(1 + t)^{H/18} \ge 1 + \frac{H}{18} t \ge \frac{M}{1024}$ for $M \ge 1024$ and $H \ge 10^{36}$, whence $(1 + t)^H \ge (M / 1024)^{18}$.
+Multiplying gives $E_H(0.18 M) = E_H(184.32)(1 + t)^H \ge 10^{13} M^{18}$; weighted by at least $10^{-11}$, that single term contributes at least $10^{-11} \cdot 10^{13} M^{18} = 100 M^{18}$ to the right-hand side of~\eqref{eq:pointwise-red}, whereas under the profile bounds $0 \le C_0, A_0, A_1, B_0, D_0 \le 1$ and $0 \le w \le 0.25$ the degree-$18$ left-hand side is bounded above by $5 M^{18}$.
+\end{proof}
+
+\subsection{Exact fixed-point integer verification and certificate summary}
+\label{sec:cert-summary}
+
+Every transcendental inequality in the certificate---logarithm bounds in the one-colour tradeoff (Proposition~\ref{prop:tradeoff}), move-price bounds~\eqref{eq:price-bound}, outside cutoffs~\eqref{eq:outside-cutoffs}, and exponential lower bounds $c_0, y_0$ in Proposition~\ref{prop:enclosure}---is reduced to exact integer arithmetic at fixed-point scale $10^{11}$.
+Specifically, to certify strict lower bounds $n / d < e^{u / 10^{11}}$ without floating-point arithmetic, the verifier scales to precision $P_{\mathrm{int}} := 10^{11} \cdot 16^{11}$, applies the elementary tangent inequality $e^x \ge 1 + x$ to $x = u / P_{\mathrm{int}}$, and executes eleven exact sixteenth-power steps (truncating once per sixteenth-power step to scale $P_{\mathrm{int}}$, eleven truncations in total) to obtain a rigorously certified integer lower bound on $e^{u / 10^{11}}$.
+The symmetric negative-exponent engine certifies $n / d < e^{-u / 10^{11}}$; in particular, the final diagonal step verifies $2 U = 1.136216 < \log(623/200)$ by certifying $200 / 623 < e^{-1.136216}$ (equivalently $e^{1.136216} < 623 / 200$).
+
+Table~\ref{tab:certificate} summarizes the exact structure of the complete 66-line witness that closes $\Gamma$ and yields Theorem~\ref{thm:main}.
+As a concrete illustration of the final diagonal line $(0.568108, 0.568108)$, its seven balanced intervals cover the degree band with red degree $\ge 0.43340333434$ and blue degree $\ge 0.43340323434$ (i.e., red degree in $[0.43340333434, 0.56659676566]$); the middle interval $[0.49918807140, 0.50333528045]$ covering $p = 0.5$ uses $\tau \approx 3.1805$, $\sigma \approx 3.1408$, $a \approx 1.0117$, $b \approx 1.0182$, and the balanced profile $(\phi = \theta = 0.28, \lambda = 1)$, where the two move bounds sum to roughly $0.82008$ at $p = 0.5$ and at most $0.820134$ at the interval endpoints, against $L_0 = 0.82014314850 < C_0 = 0.820173149$.
+
+\begin{table}[htbp]
+\centering
+\caption{Summary of the self-contained finite certificate closing the 66-line family $\Gamma$ at diagonal slope $U = 0.568108$ ($2 U = 1.136216 < \log(623/200)$).}
+\label{tab:certificate}
+\begin{tabular}{@{}lr@{}}
+\toprule
+Certificate component & Exact count \\
+\midrule
+Total global affine lines in $\Gamma$ & $66$ \\
+\quad One-colour lines (Section~\ref{sec:one-colour}) & $39$ \\
+\quad \quad Local density claims & $156$ \\
+\quad \quad Affine tradeoff tests ($F(Q) < 0$ and $F(1) < 0$) & $390$ \\
+\quad Two-colour lines (Sections~\ref{sec:two-colour}--\ref{sec:certificate}) & $27$ \\
+\quad \quad Degree-band intervals (total) & $96$ \\
+\quad \quad \quad Using balanced profile & $32$ \\
+\quad \quad \quad Using unequal profile & $64$ \\
+Enclosure grid intervals on $[-2048, 2048]$ (unit $10^{-5}$) & \\
+\quad Balanced profile grid & $231$ \\
+\quad Unequal profile, red orientation grid & $141$ \\
+\quad Unequal profile, blue orientation grid & $347$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{remark}[Separation of witness discovery from verification]
+\label{rem:search}
+The numerical witness (global lines, polynomial profiles, and enclosure grids) was discovered offline by an iterative search combining lower convex hulls, linear programming for the degree-$18$ polynomial coefficients around four axis-tangency contacts, and bisection for degree-band endpoints.
+Neither optimality nor convergence of this search plays any role in the proof: the resulting rational tuples are embedded directly as a finite witness and checked unconditionally by the kernel inequalities of Propositions~\ref{prop:closure}--\ref{prop:enclosure}.
+\end{remark}
+
+\section{Lean~4 Formalization, Verification, and Provenance}
+\label{sec:formalization}
+
+The entire mathematical argument of Sections~\ref{sec:simultaneous}--\ref{sec:certificate} has been formalized and kernel-checked from first principles in Lean~4 (toolchain \texttt{leanprover/lean4:v4.35.0}) over Mathlib, with no external data files, no floating-point trust base, and no unverified computational oracle.
+
+\subsection{Repositories, codebase metrics, and axiom audit}
+\label{sec:repo}
+
+Two pinned GitHub snapshots provide the full machine-checked artifact:
+\begin{itemize}
+\item \textbf{Standalone Comparator verification repository} (primary formal-claim snapshot):\\
+\url{https://github.com/truth-mines/diagonal-ramsey-bound/tree/d4c86f1d9d70b650e6f0175f1dd542f06734247d}
+\item \textbf{Upstream development monorepo} (pull request \#453):\\
+\url{https://github.com/tomato414941/truth-mines/tree/1fd8fcaab915589c50e4ab690a7b03d0b465ff5e/TruthMines/DiagonalRamsey}
+\end{itemize}
+
+In the upstream monorepo, the core proof library under \texttt{TruthMines/\allowbreak DiagonalRamsey/} comprises $36$ self-contained Lean~4 modules totalling $7{,}373$ lines of code (namespace \texttt{TruthMines.\allowbreak DiagonalRamsey}).
+The standalone Comparator repository embeds the same $36$-module core (renamed into namespace \texttt{DiagonalRamseyImpl}) under \texttt{DiagonalRamseyImpl/} together with five interface and export files (\texttt{Challenge.lean}, \texttt{Solution.lean}, \texttt{DiagonalRamseyImpl.lean}, \texttt{DiagonalRamseyImpl/\allowbreak ChallengeDefs.lean}, and \texttt{DiagonalRamseyImpl/\allowbreak Export.lean}; $41$ Lean files in total), exporting all nine declarations of Table~\ref{tab:lean-alignment} in namespace \texttt{DiagonalRamsey}.
+All witness checks—including all $390$ tradeoff tests, all $96$ two-colour degree-band intervals, and all $231 + 141 + 347$ four-corner enclosure checks—execute purely via Lean kernel reduction (\texttt{decide +kernel}), with zero \texttt{sorry}, zero custom \texttt{axiom}, and zero \texttt{native\us decide}. (In the Comparator interface, \texttt{Challenge.lean} states only the nine target signatures using \texttt{sorry} placeholders, and Comparator verifies that \texttt{Solution.lean} discharges every signature completely without \texttt{sorry}.)
+In the standalone repository, the automated continuous-integration workflow \emph{Palomar mechanical preflight} (run \texttt{49454855459}, completed 2026-12-15) built all modules cleanly, verified \texttt{Challenge.lean} against the proof target using Comparator, and confirmed that every exported declaration depends solely on the three standard Lean axioms: \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}.
+
+\subsection{Declaration alignment and definition fidelity}
+\label{sec:alignment}
+
+In the standalone Comparator repository, \texttt{Challenge.lean} (namespace \texttt{DiagonalRamsey}) isolates three concise definitions over Mathlib primitives (\texttt{SimpleGraph}, \texttt{Finset}, \texttt{sInf}) and certifies nine theorem statements: five definition-fidelity checks anchoring the Ramsey number definition to classical values and simple graphs, three equivalent formulations of Theorem~\ref{thm:main}, and the resulting upper growth-rate bound.
+Table~\ref{tab:lean-alignment} records the exact correspondence.
+
+\begin{table}[htbp]
+\centering
+\caption{Exact alignment between the mathematical claims of this paper and the nine Comparator-verified declarations in \texttt{Challenge.lean} (namespace \texttt{DiagonalRamsey}, pinned commit \texttt{d4c86f1d9d70b650e6f0175f1dd542f06734247d}).}
+\label{tab:lean-alignment}
+\footnotesize
+\begin{tabular}{@{}p{0.39\textwidth}p{0.56\textwidth}@{}}
+\toprule
+Lean~4 declaration & Verified mathematical statement \\
+\midrule
+\texttt{forcesMono\us iff\us simpleGraph} & Equivalence of pair two-colouring \texttt{ForcesMono k n} and \texttt{SimpleGraph (Fin n)} clique/independent-set formulation for all $k, n \in \N$. \\
+\texttt{diagonalRamseyNumber\us isLeast} & \texttt{diagonalRamseyNumber k} is the least $n \in \N$ satisfying \texttt{ForcesMono k n} (in particular, nonemptiness). \\
+\texttt{diagonalRamseyNumber\us one} & Exact small anchor $R(1, 1) = 1$. \\
+\texttt{diagonalRamseyNumber\us two} & Exact small anchor $R(2, 2) = 2$. \\
+\texttt{diagonalRamseyNumber\us three} & Exact small anchor $R(3, 3) = 6$. \\
+\texttt{diagonal\us ramsey} & Theorem~\ref{thm:main} (\texttt{EventualUpper (623 / 200)}): $\exists K,\, \forall k \ge K,\, (623/200)^k < n + 1 \Rightarrow$ every \texttt{SimpleGraph (Fin n)} has a $k$-clique or $k$-independent set. \\
+\texttt{ramsey\us two\us edge\us colours} & Theorem~\ref{thm:main}(i): $\exists K,\, \forall k \ge K$, \texttt{ForcesMono k $\lfloor (623/200)^k \rfloor$}. \\
+\texttt{diagonalRamseyNumber\us le\us floor} & Theorem~\ref{thm:main}(ii): $\exists K,\, \forall k \ge K$, $R(k, k) \le \lfloor (623/200)^k \rfloor$. \\
+\texttt{diagonalRamseyNumber\us growth\us rate} & Theorem~\ref{thm:main}(iii): $\limsup_{k \to \infty} R(k, k)^{1/k} \le 623/200$ (non-degenerate \texttt{Filter.limsup} in $\R$, certified bounded by \texttt{diagonalRamseyNumber\us le\us floor}). \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Independent kernel replay}
+\label{sec:replay}
+
+To verify the main theorem independently of the Lean elaborator, one may clone either pinned snapshot, build its target, and replay the compiled environment with \texttt{leanchecker-\allowbreak paranoid} and the independent Rust kernel checker \texttt{nanoda\us bin} (setting \texttt{permitted\us axioms} strictly to \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}, with \texttt{unpermitted\us axiom\us hard\us error: true}):
+\begin{itemize}
+\item \emph{Upstream monorepo:} run \texttt{lake build TruthMines.\allowbreak DiagonalRamsey.\allowbreak Certificate}, replay with \texttt{leanchecker-\allowbreak paranoid -v TruthMines.\allowbreak DiagonalRamsey}, and export \texttt{TruthMines.\allowbreak DiagonalRamsey.\allowbreak diagonal\us ramsey} and \texttt{TruthMines.\allowbreak DiagonalRamsey.\allowbreak EventualUpper} via \texttt{leanexport} into \texttt{nanoda\us bin}.
+\item \emph{Standalone Comparator repository:} run \texttt{lake build Solution} (and Comparator against \texttt{Challenge.lean}), replay with \texttt{leanchecker-\allowbreak paranoid}, and export \texttt{DiagonalRamsey.\allowbreak diagonal\us ramsey} (or any of the nine declarations in Table~\ref{tab:lean-alignment}) from \texttt{Solution} via \texttt{leanexport} into \texttt{nanoda\us bin}.
+\end{itemize}
+
+\subsection{Scope boundaries and provenance}
+\label{sec:scope}
+
+We note the exact scope boundaries of Theorem~\ref{thm:main}:
+\begin{itemize}
+\item The threshold $K \in \N$ in Theorem~\ref{thm:main} is existential and non-effective (it depends on the uniform constant $C_*$ from Proposition~\ref{prop:closure} and the large-exponent limits of Sections~\ref{sec:one-colour} and~\ref{sec:two-colour}).
+\item This work establishes an eventual upper bound on two-colour diagonal Ramsey numbers only; it provides no explicit threshold $K$, no improved lower bound, no off-diagonal or multicolour Ramsey bounds, and does not resolve the existence or value of $\lim_{k \to \infty} R(k, k)^{1/k}$.
+\end{itemize}
+
+Finally, in keeping with transparent scientific attribution, Toru Tanaka acts solely as the human sponsor and submitter of this manuscript.
+No human authorship of the mathematical proof, Lean~4 formalization, or exposition is claimed, and none of the technical content has been verified or understood by a human prior to submission.
+Proof discovery, Lean~4 formalization, manuscript drafting, and cross-vendor auditing were carried out with AI systems (OpenAI Codex, Google Gemini, and Anthropic Claude); the correctness of Theorem~\ref{thm:main} rests strictly on machine-checked verification by the Lean~4 kernel.
+
+\bibliographystyle{plain}
+\bibliography{references}
+
+\end{document}
