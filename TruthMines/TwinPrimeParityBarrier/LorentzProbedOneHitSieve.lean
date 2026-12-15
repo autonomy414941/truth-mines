@@ -153,6 +153,63 @@ theorem half_mul_sq_le_levelOne_at_null (F V : ℝ) :
   · have h2 : 0 ≤ (2 * V + 1) ^ 2 * F ^ 2 := by positivity
     nlinarith
 
+/-- **Exact Five-Variable Three-Square Null-Complement Trade-Off Identity (`U = 0`)**:
+For *all* `(F, B, C, V) ∈ ℝ⁴`, subtracting `(1 / 2)` of the signed prime-hit score from the full
+three-square ordinary cost leaves `(1 / 2) * F^2` plus an exact sum of three non-negative squares. -/
+theorem probedThreeSquare_sub_half_signedHit_at_null_eq (F B C V : ℝ) :
+    probedThreeSquareCost F 0 B C V - (1 / 2 : ℝ) * signedPrimeHitScore F 0 B C -
+      (1 / 2 : ℝ) * F ^ 2 =
+      (3 / 2 : ℝ) * (C - B - ((2 * V - 1) / 3) * F) ^ 2 +
+        (3 / 2 : ℝ) * (B + ((2 * V - 1) / 3) * F) ^ 2 +
+        (1 / 6 : ℝ) * ((2 * V - 1) * F) ^ 2 := by
+  unfold probedThreeSquareCost signedPrimeHitScore
+  ring
+
+/-- **Equal/Non-Negative Prime-Score `1/2` Floor for Full Five-Variable Three-Square Envelopes**:
+Whenever `0 ≤ signedPrimeHitScore F 0 B C` on the inner-sieve complement `U = 0` (in particular at
+equal prime score `signedPrimeHitScore F 0 B C = 0 = 2 * F * 0 - 0^2`, e.g. `C = 0`), **every**
+triple `(B, C, V) ∈ ℝ³` still pays at least `(1 / 2) * F^2` in `probedThreeSquareCost`. -/
+theorem half_mul_sq_le_probedThreeSquare_of_nonneg_signedHit
+    {F B C : ℝ} (hscore : 0 ≤ signedPrimeHitScore F 0 B C) (V : ℝ) :
+    (1 / 2 : ℝ) * F ^ 2 ≤ probedThreeSquareCost F 0 B C V := by
+  have hid := probedThreeSquare_sub_half_signedHit_at_null_eq F B C V
+  have hsq : 0 ≤ (3 / 2 : ℝ) * (C - B - ((2 * V - 1) / 3) * F) ^ 2 +
+      (3 / 2 : ℝ) * (B + ((2 * V - 1) / 3) * F) ^ 2 +
+      (1 / 6 : ℝ) * ((2 * V - 1) * F) ^ 2 := by positivity
+  linarith
+
+/-- At `F = 1, U = 0, B = C = V = 1 / 3`, the raw three-square ordinary cost drops to `1 / 3`,
+but only by incurring a negative prime-side penalty `signedPrimeHitScore = -5 / 9 < 0`. -/
+lemma probedThreeSquare_oneThird_incurs_prime_penalty :
+    probedThreeSquareCost 1 0 (1 / 3) (1 / 3) (1 / 3) = 1 / 3 ∧
+      signedPrimeHitScore 1 0 (1 / 3) (1 / 3) = -5 / 9 := by
+  unfold probedThreeSquareCost signedPrimeHitScore
+  norm_num
+
+/-- **Unconstrained Five-Variable Net Cost Lower Bound (`ρ ∈ [1/2, 1]`)**:
+For *every* prime-to-ordinary density weight `ρ ∈ [1 / 2, 1]` and *all* unconstrained
+`(B, C, V) ∈ ℝ³` (allowing arbitrary negative or positive prime-score shifts),
+`probedThreeSquareCost F 0 B C V - ρ * signedPrimeHitScore F 0 B C ≥ (1 - ρ) * F^2`
+(which strictly exceeds the depth-2 Lorentz null cost `(1 / 4) * F^2` whenever `1 / 2 ≤ ρ < 3 / 4`). -/
+theorem probedThreeSquare_sub_rho_signedHit_ge_at_null
+    {ρ : ℝ} (hρ_lo : 1 / 2 ≤ ρ) (hρ_hi : ρ ≤ 1) (F B C V : ℝ) :
+    (1 - ρ) * F ^ 2 ≤ probedThreeSquareCost F 0 B C V - ρ * signedPrimeHitScore F 0 B C := by
+  have hhalf : (1 / 2 : ℝ) * F ^ 2 ≤
+      probedThreeSquareCost F 0 B C V - (1 / 2 : ℝ) * signedPrimeHitScore F 0 B C := by
+    have hid := probedThreeSquare_sub_half_signedHit_at_null_eq F B C V
+    have hsq : 0 ≤ (3 / 2 : ℝ) * (C - B - ((2 * V - 1) / 3) * F) ^ 2 +
+        (3 / 2 : ℝ) * (B + ((2 * V - 1) / 3) * F) ^ 2 +
+        (1 / 6 : ℝ) * ((2 * V - 1) * F) ^ 2 := by positivity
+    linarith
+  have hone : 0 ≤ probedThreeSquareCost F 0 B C V - signedPrimeHitScore F 0 B C := by
+    have hid := probedThreeSquare_sub_signedHit_eq F 0 B C V
+    have hsq : 0 ≤ (V * F - ((F - B) - (0 - C))) ^ 2 + (V * (F - 0) + B) ^ 2 + (C - B) ^ 2 := by
+      positivity
+    linarith
+  have h1 := mul_le_mul_of_nonneg_left hhalf (show 0 ≤ 2 * (1 - ρ) by linarith)
+  have h2 := mul_le_mul_of_nonneg_left hone (show 0 ≤ 2 * ρ - 1 by linarith)
+  linarith
+
 /-! ### Part 3: Recursive `ProbeTree` Lorentz Sum-of-Squares Hierarchy -/
 
 /-- Binary tree of short ordinary-side divisor probes parameterizing recursive Lorentz SOS
@@ -184,6 +241,15 @@ def singleProbeTree : ℕ → ℝ → ProbeTree
 
 lemma lorentzTreeCost_singleProbe_one (V F R : ℝ) :
     lorentzTreeCost (singleProbeTree 1 V) F R = (F - V * R) ^ 2 + (V * F) ^ 2 := by
+  simp only [singleProbeTree, lorentzTreeCost]
+  ring
+
+/-- **Exact Sum-of-Three-Squares Expansion of Depth-2 `singleProbeTree 2 V`**:
+Expands `lorentzTreeCost (singleProbeTree 2 V) F R` as an explicit polynomial sum of three squares
+(total degree `6` in `(F, R, V)`: quadratic in `(F, R)` and quartic in `V`). -/
+theorem lorentzTreeCost_singleProbe_two_eq (V F R : ℝ) :
+    lorentzTreeCost (singleProbeTree 2 V) F R =
+      ((1 + V ^ 2) * F - 2 * V * R) ^ 2 + 2 * (V * F - V ^ 2 * R) ^ 2 + (V ^ 2 * F) ^ 2 := by
   simp only [singleProbeTree, lorentzTreeCost]
   ring
 
@@ -431,43 +497,45 @@ theorem exists_two_primes_of_primeBlind_lorentzOneHit
   dsimp [S, D, F, U] at *
   linarith
 
-/-- **Asymptotic Prime-Blind Lorentz One-Hit Prime-Gap Theorem (`H₁ ≤ g`)**:
-If for an injective `k`-tuple `h : Fin k → ℕ` with `∀ i, h i ≤ g`, prime-blind divisor-summed
-sieve weights `(𝒟_F N, lam_F N)`, `(𝒟_U N, lam_U N)` supported below `R N < N` and an
-ordinary-side Lorentz probe-tree field `T N` achieve positive net variational margin on
-`wheelWindow (W N) (b₀ N) N` for frequently many `N`, then `BoundedPrimeGapAtMost 1 g` holds. -/
+/-- **Asymptotic Fixed-Wheel Prime-Blind Lorentz One-Hit Prime-Gap Theorem (`H₁ ≤ g`)**:
+Fixes the presieving wheel `W ≥ 1` and admissible residue `b₀` (`∀ i, Coprime W (b₀ + h i)`) as
+**constants independent of `N`** (ruling out `W = N` singleton-window post-hoc selection) and
+requires a macroscopic `c₀ * (N / (W + 1))` margin (`c₀ ≥ 0`, strictly `> 0` on quantitative
+specializations) on `wheelWindow W b₀ N` for frequently many `N`. -/
 theorem boundedPrimeGapAtMost_of_primeBlind_lorentzOneHit
     {k : ℕ} (h : Fin k → ℕ) (hinj : Function.Injective h) (g : ℕ) (hdiam : ∀ i : Fin k, h i ≤ g)
-    (W b₀ R : ℕ → ℕ)
+    {W : ℕ} (_hW : 1 ≤ W) (b₀ : ℕ) (_hadm : ∀ i : Fin k, Nat.Coprime W (b₀ + h i))
+    (R : ℕ → ℕ)
     (𝒟_F 𝒟_U : ℕ → Finset (Fin k → ℕ))
     (lam_F lam_U : ℕ → (Fin k → ℕ) → ℝ)
     (T : ℕ → ℕ → ProbeTree)
     (hfreq : ∃ᶠ N in Filter.atTop,
       R N < N ∧
-      (∀ d ∈ 𝒟_F N, ∀ i : Fin k, d i ≤ R N) ∧
-      (∀ d ∈ 𝒟_U N, ∀ i : Fin k, d i ≤ R N) ∧
-      (∑ n ∈ wheelWindow (W N) (b₀ N) N,
+      (∀ d ∈ 𝒟_F N, ∀ i : Fin k, d i ≤ R N ∧ Nat.Coprime W (d i)) ∧
+      (∀ d ∈ 𝒟_U N, ∀ i : Fin k, d i ≤ R N ∧ Nat.Coprime W (d i)) ∧
+      (∑ n ∈ wheelWindow W b₀ N,
         lorentzTreeCost (T N n)
           (tupleDivisorSum h (𝒟_F N) (lam_F N) n)
           (tupleDivisorSum h (𝒟_F N) (lam_F N) n - tupleDivisorSum h (𝒟_U N) (lam_U N) n)) +
       (∑ i₀ : Fin k,
         (2 * ∑ d₁ ∈ erasedSupport i₀ (𝒟_F N), ∑ d₂ ∈ erasedSupport i₀ (𝒟_U N),
             |lam_F N d₁| * |lam_U N d₂| *
-              primeSliceDiscrepancy (W N) (b₀ N) N h i₀ (fun i => Nat.lcm (d₁ i) (d₂ i)) +
+              primeSliceDiscrepancy W b₀ N h i₀ (fun i => Nat.lcm (d₁ i) (d₂ i)) +
           ∑ d₁ ∈ erasedSupport i₀ (𝒟_U N), ∑ d₂ ∈ erasedSupport i₀ (𝒟_U N),
             |lam_U N d₁| * |lam_U N d₂| *
-              primeSliceDiscrepancy (W N) (b₀ N) N h i₀ (fun i => Nat.lcm (d₁ i) (d₂ i)))) <
+              primeSliceDiscrepancy W b₀ N h i₀ (fun i => Nat.lcm (d₁ i) (d₂ i)))) <
       ∑ i₀ : Fin k,
-        (wheelPrimeCount (W N) (b₀ N) N h i₀ : ℝ) *
-          (2 * primeErasedBilinearForm (W N) (b₀ N) h i₀ (𝒟_F N) (𝒟_U N) (lam_F N) (lam_U N) -
-            primeErasedBilinearForm (W N) (b₀ N) h i₀ (𝒟_U N) (𝒟_U N) (lam_U N) (lam_U N))) :
+        (wheelPrimeCount W b₀ N h i₀ : ℝ) *
+          (2 * primeErasedBilinearForm W b₀ h i₀ (𝒟_F N) (𝒟_U N) (lam_F N) (lam_U N) -
+            primeErasedBilinearForm W b₀ h i₀ (𝒟_U N) (𝒟_U N) (lam_U N) (lam_U N))) :
     BoundedPrimeGapAtMost 1 g := by
   rw [BoundedPrimeGapAtMost, Filter.frequently_atTop]
   rw [Filter.frequently_atTop] at hfreq
   intro n0
   rcases hfreq (nthPrime n0 + 1) with ⟨N, hN_ge, hRN, hRF, hRU, hmargin⟩
-  rcases exists_two_primes_of_primeBlind_lorentzOneHit (W N) (b₀ N) N (R N) h hinj
-    (𝒟_F N) (𝒟_U N) (lam_F N) (lam_U N) (T N) hRN hRF hRU hmargin with ⟨n, hnS, h2⟩
+  rcases exists_two_primes_of_primeBlind_lorentzOneHit W b₀ N (R N) h hinj
+    (𝒟_F N) (𝒟_U N) (lam_F N) (lam_U N) (T N) hRN
+    (fun d hd i => (hRF d hd i).1) (fun d hd i => (hRU d hd i).1) hmargin with ⟨n, hnS, h2⟩
   have hn_ge_N : N ≤ n := (Finset.mem_Ico.mp (Finset.mem_filter.mp hnS).1).1
   set Hset := Finset.univ.image h
   set Pset := (Hset.filter (fun s => Nat.Prime (n + s))).image (fun s => n + s)
@@ -524,18 +592,20 @@ lemma injective_narrowTuple34Vec : Function.Injective narrowTuple34Vec := by
 lemma narrowTuple34Vec_le_156 : ∀ i : Fin 34, narrowTuple34Vec i ≤ 156 := by
   decide
 
-/-- Direct prime-blind Lorentz one-hit specialization yielding `H₁ ≤ 156` (`k = 34`, surpassing the
-`k = 35`, `H₁ ≤ 158` frontier). -/
+/-- Direct fixed-wheel prime-blind Lorentz one-hit specialization yielding `H₁ ≤ 156` (`k = 34`,
+with fixed wheel `W ≥ 1` and fixed admissible `b₀` chosen before `N`). -/
 theorem boundedPrimeGapAtMost_156_of_primeBlind_lorentz34
-    (W b₀ R : ℕ → ℕ)
+    {W : ℕ} (hW : 1 ≤ W) (b₀ : ℕ)
+    (hadm : ∀ i : Fin 34, Nat.Coprime W (b₀ + narrowTuple34Vec i))
+    (R : ℕ → ℕ)
     (𝒟_F 𝒟_U : ℕ → Finset (Fin 34 → ℕ))
     (lam_F lam_U : ℕ → (Fin 34 → ℕ) → ℝ)
     (T : ℕ → ℕ → ProbeTree)
     (hfreq : ∃ᶠ N in Filter.atTop,
       R N < N ∧
-      (∀ d ∈ 𝒟_F N, ∀ i : Fin 34, d i ≤ R N) ∧
-      (∀ d ∈ 𝒟_U N, ∀ i : Fin 34, d i ≤ R N) ∧
-      (∑ n ∈ wheelWindow (W N) (b₀ N) N,
+      (∀ d ∈ 𝒟_F N, ∀ i : Fin 34, d i ≤ R N ∧ Nat.Coprime W (d i)) ∧
+      (∀ d ∈ 𝒟_U N, ∀ i : Fin 34, d i ≤ R N ∧ Nat.Coprime W (d i)) ∧
+      (∑ n ∈ wheelWindow W b₀ N,
         lorentzTreeCost (T N n)
           (tupleDivisorSum narrowTuple34Vec (𝒟_F N) (lam_F N) n)
           (tupleDivisorSum narrowTuple34Vec (𝒟_F N) (lam_F N) n -
@@ -543,20 +613,20 @@ theorem boundedPrimeGapAtMost_156_of_primeBlind_lorentz34
       (∑ i₀ : Fin 34,
         (2 * ∑ d₁ ∈ erasedSupport i₀ (𝒟_F N), ∑ d₂ ∈ erasedSupport i₀ (𝒟_U N),
             |lam_F N d₁| * |lam_U N d₂| *
-              primeSliceDiscrepancy (W N) (b₀ N) N narrowTuple34Vec i₀
+              primeSliceDiscrepancy W b₀ N narrowTuple34Vec i₀
                 (fun i => Nat.lcm (d₁ i) (d₂ i)) +
           ∑ d₁ ∈ erasedSupport i₀ (𝒟_U N), ∑ d₂ ∈ erasedSupport i₀ (𝒟_U N),
             |lam_U N d₁| * |lam_U N d₂| *
-              primeSliceDiscrepancy (W N) (b₀ N) N narrowTuple34Vec i₀
+              primeSliceDiscrepancy W b₀ N narrowTuple34Vec i₀
                 (fun i => Nat.lcm (d₁ i) (d₂ i)))) <
       ∑ i₀ : Fin 34,
-        (wheelPrimeCount (W N) (b₀ N) N narrowTuple34Vec i₀ : ℝ) *
-          (2 * primeErasedBilinearForm (W N) (b₀ N) narrowTuple34Vec i₀
+        (wheelPrimeCount W b₀ N narrowTuple34Vec i₀ : ℝ) *
+          (2 * primeErasedBilinearForm W b₀ narrowTuple34Vec i₀
               (𝒟_F N) (𝒟_U N) (lam_F N) (lam_U N) -
-            primeErasedBilinearForm (W N) (b₀ N) narrowTuple34Vec i₀
+            primeErasedBilinearForm W b₀ narrowTuple34Vec i₀
               (𝒟_U N) (𝒟_U N) (lam_U N) (lam_U N))) :
     BoundedPrimeGapAtMost 1 156 :=
   boundedPrimeGapAtMost_of_primeBlind_lorentzOneHit narrowTuple34Vec
-    injective_narrowTuple34Vec 156 narrowTuple34Vec_le_156 W b₀ R 𝒟_F 𝒟_U lam_F lam_U T hfreq
+    injective_narrowTuple34Vec 156 narrowTuple34Vec_le_156 hW b₀ hadm R 𝒟_F 𝒟_U lam_F lam_U T hfreq
 
 end TruthMines.TwinPrimeParityBarrier

@@ -580,4 +580,137 @@ theorem siftedTriprimeShifts_card_le_globalSwitchedSelberg
   rw [← hexp]
   exact (Nat.cast_le.mpr hbij_card).trans hP_le_M
 
+/-- **Unrestricted-`z₀` Global Chen-Switched Selberg Progression Bound**:
+Removes the `z₀ ≤ D` restriction of `siftedTriprimeShifts_card_le_globalSwitchedSelberg` by
+splitting prime candidates `p = q₁ q₂ q₃ - 2` into `p ≤ z₀` (at most `z₀` integers) and `p > z₀`
+(where `p` is prime and exceeds `z₀`, so `W(p) = lam 1 = 1` identically). This permits global
+Selberg levels `z₀ = ⌊N^{θ_switch / 2}⌋₊` (`z₀^2 = N^{θ_switch}` with `θ_switch = 4 / 7 - ε`,
+`3 / 5 - ε`, or `5 / 8 - ε`) arbitrarily larger than `D = ⌊N^{0.27}⌋₊`. -/
+theorem siftedTriprimeShifts_card_le_unrestrictedGlobalSwitchedSelberg
+    {z D N z₀ : ℕ} (hz₀1 : 1 ≤ z₀) (lam : ℕ → ℝ) (hlam1 : lam 1 = 1) :
+    ((siftedTriprimeShifts z D N).card : ℝ) ≤
+      (z₀ : ℝ) +
+        ∑ d₁ ∈ Finset.Icc 1 z₀, ∑ d₂ ∈ Finset.Icc 1 z₀,
+          lam d₁ * lam d₂ *
+            (((orderedTriprimeTriples z D N).filter
+              (fun t => Nat.lcm d₁ d₂ ∣ (t.1 * t.2.1 * t.2.2 - 2))).card : ℝ) := by
+  classical
+  let S := siftedTriprimeShifts z D N
+  let S_low := S.filter (fun p => p ≤ z₀)
+  let S_high := S.filter (fun p => ¬ (p ≤ z₀))
+  have hsplit_S : S.card = S_low.card + S_high.card :=
+    (Finset.card_filter_add_card_filter_not (fun p => p ≤ z₀) (s := S)).symm
+  have hlow_le : S_low.card ≤ z₀ := by
+    have hsub : S_low ⊆ Finset.Icc 1 z₀ := by
+      intro p hp
+      rcases Finset.mem_filter.mp hp with ⟨hpS, hpz⟩
+      have hp_prime : Nat.Prime p :=
+        (Finset.mem_filter.mp (Finset.mem_filter.mp hpS).1).2.1
+      exact Finset.mem_Icc.mpr ⟨hp_prime.pos, hpz⟩
+    have hcard_Icc : (Finset.Icc 1 z₀).card = z₀ := by
+      rw [Nat.card_Icc]; omega
+    exact (Finset.card_le_card hsub).trans_eq hcard_Icc
+  let M₃ := orderedTriprimeTriples z D N
+  let P₃_high := M₃.filter (fun t =>
+    Nat.Prime (t.1 * t.2.1 * t.2.2 - 2) ∧ z₀ < t.1 * t.2.1 * t.2.2 - 2)
+  let W (m : ℕ) : ℝ := ∑ d ∈ Finset.Icc 1 z₀, if d ∣ m then lam d else 0
+  have hbij_high : S_high.card ≤ P₃_high.card := by
+    have hsub : S_high ⊆ P₃_high.image (fun t => t.1 * t.2.1 * t.2.2 - 2) := by
+      intro p hp
+      rcases Finset.mem_filter.mp hp with ⟨hpS, hnot_le⟩
+      have hgt : z₀ < p := Nat.lt_of_not_le hnot_le
+      simp only [S, siftedTriprimeShifts, siftedTwinCandidates, Finset.mem_filter,
+        Finset.mem_Ioc] at hpS
+      rcases hpS with ⟨⟨⟨hDp, hpN⟩, hp_prime, hrough⟩, hΩ3⟩
+      rcases exists_ordered_triprime_of_bigOmega_eq_three hrough hΩ3 with
+        ⟨q₁, q₂, q₃, hq₁, hq₂, hq₃, hzq₁, hq₁₂, hq₂₃, hmul⟩
+      refine Finset.mem_image.mpr ⟨(q₁, q₂, q₃), ?_, by dsimp; omega⟩
+      simp only [P₃_high, M₃, orderedTriprimeTriples, Finset.mem_filter, Finset.mem_biUnion,
+        Finset.mem_image, Finset.mem_Icc]
+      have heq_p : q₁ * q₂ * q₃ - 2 = p := by omega
+      refine ⟨⟨(q₁, q₂), ?_, q₃, ⟨⟨hq₂₃, ?_⟩, hq₃, by dsimp; omega⟩, rfl⟩, ?_, ?_⟩
+      · simp only [orderedTriprimeBasePairs, Finset.mem_filter, Finset.mem_product, Finset.mem_Icc]
+        have hq₁_le : q₁ ≤ N + 2 := by
+          have : 1 ≤ q₂ * q₃ := Nat.mul_pos hq₂.pos hq₃.pos
+          have : q₁ * 1 ≤ q₁ * (q₂ * q₃) := Nat.mul_le_mul_left q₁ this
+          rw [← mul_assoc, hmul] at this; omega
+        have hq₂_le : q₂ ≤ N + 2 := by
+          have : 1 ≤ q₁ * q₃ := Nat.mul_pos hq₁.pos hq₃.pos
+          have : 1 * q₂ ≤ (q₁ * q₃) * q₂ := Nat.mul_le_mul_right q₂ this
+          have hrew : (q₁ * q₃) * q₂ = q₁ * q₂ * q₃ := by ring
+          rw [hrew, hmul] at this; omega
+        have hsq : q₁ * q₂ * q₂ ≤ N + 2 := by
+          have : q₁ * q₂ * q₂ ≤ q₁ * q₂ * q₃ := Nat.mul_le_mul_left (q₁ * q₂) hq₂₃
+          omega
+        exact ⟨⟨⟨hzq₁, hq₁_le⟩, ⟨le_trans hzq₁ hq₁₂, hq₂_le⟩⟩, hq₁, hq₂, hq₁₂, hsq⟩
+      · exact (Nat.le_div_iff_mul_le (Nat.mul_pos hq₁.pos hq₂.pos)).mpr (by rw [mul_comm, hmul]; omega)
+      · rwa [heq_p]
+      · rwa [heq_p]
+    exact (Finset.card_le_card hsub).trans Finset.card_image_le
+  have hW_one : ∀ t ∈ P₃_high, W (t.1 * t.2.1 * t.2.2 - 2) = 1 := by
+    intro t ht
+    rcases (Finset.mem_filter.mp ht).2 with ⟨hp_prime, hgt_z₀⟩
+    have h1_mem : 1 ∈ Finset.Icc 1 z₀ := Finset.mem_Icc.mpr ⟨le_refl 1, hz₀1⟩
+    dsimp [W]
+    rw [Finset.sum_eq_single 1]
+    · simp [hlam1]
+    · intro d hd hd1
+      have hd_le : d ≤ z₀ := (Finset.mem_Icc.mp hd).2
+      have hndvd : ¬ (d ∣ (t.1 * t.2.1 * t.2.2 - 2)) := by
+        intro hdvd
+        rcases (Nat.dvd_prime hp_prime).mp hdvd with h1 | hp_eq
+        · exact hd1 h1
+        · omega
+      simp [hndvd]
+    · intro hnot
+      exact absurd h1_mem hnot
+  have hP_le_M : (P₃_high.card : ℝ) ≤ ∑ t ∈ M₃, (W (t.1 * t.2.1 * t.2.2 - 2)) ^ 2 := by
+    have hP_eq : (P₃_high.card : ℝ) = ∑ t ∈ P₃_high, (W (t.1 * t.2.1 * t.2.2 - 2)) ^ 2 := by
+      calc
+        (P₃_high.card : ℝ) = ∑ _t ∈ P₃_high, (1 : ℝ) := by simp
+        _ = ∑ t ∈ P₃_high, (W (t.1 * t.2.1 * t.2.2 - 2)) ^ 2 :=
+          Finset.sum_congr rfl fun t ht => by rw [hW_one t ht]; norm_num
+    rw [hP_eq]
+    exact Finset.sum_le_sum_of_subset_of_nonneg (Finset.filter_subset _ M₃)
+      (fun _ _ _ => sq_nonneg _)
+  have hexp : (∑ t ∈ M₃, (W (t.1 * t.2.1 * t.2.2 - 2)) ^ 2) =
+      ∑ d₁ ∈ Finset.Icc 1 z₀, ∑ d₂ ∈ Finset.Icc 1 z₀,
+        lam d₁ * lam d₂ *
+          ((M₃.filter (fun t => Nat.lcm d₁ d₂ ∣ (t.1 * t.2.1 * t.2.2 - 2))).card : ℝ) := by
+    calc
+      (∑ t ∈ M₃, (W (t.1 * t.2.1 * t.2.2 - 2)) ^ 2)
+          = ∑ t ∈ M₃, ∑ d₁ ∈ Finset.Icc 1 z₀, ∑ d₂ ∈ Finset.Icc 1 z₀,
+              (if d₁ ∣ (t.1 * t.2.1 * t.2.2 - 2) then lam d₁ else 0) *
+              (if d₂ ∣ (t.1 * t.2.1 * t.2.2 - 2) then lam d₂ else 0) := by
+            refine Finset.sum_congr rfl fun t _ => ?_
+            rw [sq]; dsimp [W]; rw [Finset.sum_mul]
+            exact Finset.sum_congr rfl fun d₁ _ => Finset.mul_sum _ _ _
+      _ = ∑ d₁ ∈ Finset.Icc 1 z₀, ∑ d₂ ∈ Finset.Icc 1 z₀, ∑ t ∈ M₃,
+            (if Nat.lcm d₁ d₂ ∣ (t.1 * t.2.1 * t.2.2 - 2) then lam d₁ * lam d₂ else 0) := by
+            rw [Finset.sum_comm]
+            refine Finset.sum_congr rfl fun d₁ _ => ?_
+            rw [Finset.sum_comm]
+            refine Finset.sum_congr rfl fun d₂ _ => Finset.sum_congr rfl fun t _ => ?_
+            by_cases h1 : d₁ ∣ (t.1 * t.2.1 * t.2.2 - 2)
+            · by_cases h2 : d₂ ∣ (t.1 * t.2.1 * t.2.2 - 2)
+              · have hl : Nat.lcm d₁ d₂ ∣ (t.1 * t.2.1 * t.2.2 - 2) := Nat.lcm_dvd h1 h2
+                simp [h1, h2, hl]
+              · have hnl : ¬ (Nat.lcm d₁ d₂ ∣ (t.1 * t.2.1 * t.2.2 - 2)) := fun hl =>
+                  h2 (dvd_trans (Nat.dvd_lcm_right _ _) hl)
+                simp [h1, h2, hnl]
+            · have hnl : ¬ (Nat.lcm d₁ d₂ ∣ (t.1 * t.2.1 * t.2.2 - 2)) := fun hl =>
+                h1 (dvd_trans (Nat.dvd_lcm_left _ _) hl)
+              simp [h1, hnl]
+      _ = ∑ d₁ ∈ Finset.Icc 1 z₀, ∑ d₂ ∈ Finset.Icc 1 z₀,
+            lam d₁ * lam d₂ *
+              ((M₃.filter (fun t => Nat.lcm d₁ d₂ ∣ (t.1 * t.2.1 * t.2.2 - 2))).card : ℝ) := by
+            refine Finset.sum_congr rfl fun d₁ _ => Finset.sum_congr rfl fun d₂ _ => ?_
+            rw [← Finset.sum_filter, Finset.sum_const, nsmul_eq_mul, mul_comm]
+  have hS_cast : ((siftedTriprimeShifts z D N).card : ℝ) =
+      (S_low.card : ℝ) + (S_high.card : ℝ) := by exact_mod_cast hsplit_S
+  have hlow_cast : (S_low.card : ℝ) ≤ (z₀ : ℝ) := by exact_mod_cast hlow_le
+  have hhigh_cast : (S_high.card : ℝ) ≤ (P₃_high.card : ℝ) := by exact_mod_cast hbij_high
+  rw [hS_cast, ← hexp]
+  linarith
+
 end TruthMines.TwinPrimeParityBarrier

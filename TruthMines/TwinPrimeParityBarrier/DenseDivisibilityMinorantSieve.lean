@@ -652,10 +652,10 @@ Replaces post-hoc arbitrary functions `(S, A, B₀, C)` (which could otherwise c
 known prime-pair translate) with prime-blind divisor-summed sieve weights
 `A(n) = tupleDivisorSum h 𝒟_A lam_A n`, `B₀(i, n) = tupleDivisorSum h (𝒟_B i) (lam_B i) n`, and
 `C(i, n) = tupleDivisorSum h (𝒟_C i) (lam_C i) n` supported below `R N < N` on the canonical
-progression `wheelWindow (W N) (b₀ N) N = [N, 2N) ∩ (b₀ mod W)`. -/
+progression `wheelWindow W b₀ N = [N, 2N) ∩ (b₀ mod W)`. -/
 theorem boundedPrimeGapAtMost_of_primeBlind_recovered_minorant
     {k : ℕ} (h : Fin k → ℕ) (hinj : Function.Injective h) (g : ℕ) (hdiam : ∀ i : Fin k, h i ≤ g)
-    (W b₀ R : ℕ → ℕ)
+    {W : ℕ} (_hW : 1 ≤ W) (b₀ : ℕ) (_hadm : ∀ i : Fin k, Nat.Coprime W (b₀ + h i)) (R : ℕ → ℕ)
     (𝒟_A : ℕ → Finset (Fin k → ℕ)) (lam_A : ℕ → (Fin k → ℕ) → ℝ)
     (𝒟_B 𝒟_C : ℕ → Fin k → Finset (Fin k → ℕ))
     (lam_B lam_C : ℕ → Fin k → (Fin k → ℕ) → ℝ)
@@ -665,33 +665,33 @@ theorem boundedPrimeGapAtMost_of_primeBlind_recovered_minorant
       (∀ d ∈ 𝒟_A N, ∀ j : Fin k, d j ≤ R N) ∧
       (∀ i : Fin k, ∀ d ∈ 𝒟_B N i, ∀ j : Fin k, d j ≤ R N) ∧
       (∀ i : Fin k, ∀ d ∈ 𝒟_C N i, ∀ j : Fin k, d j ≤ R N) ∧
-      (∀ s ∈ Finset.univ.image h, ∀ n ∈ wheelWindow (W N) (b₀ N) N, 0 ≤ b_pen N s n) ∧
+      (∀ s ∈ Finset.univ.image h, ∀ n ∈ wheelWindow W b₀ N, 0 ≤ b_pen N s n) ∧
       (∀ i : Fin k,
-        0 < ∑ n ∈ wheelWindow (W N) (b₀ N) N,
+        0 < ∑ n ∈ wheelWindow W b₀ N,
           (if Nat.Prime (n + h i) then (1 : ℝ) else 0) *
             (erasedDivisorSum h i (𝒟_C N i) (lam_C N i) n) ^ 2) ∧
-      (∑ n ∈ wheelWindow (W N) (b₀ N) N,
+      (∑ n ∈ wheelWindow W b₀ N,
         (tupleDivisorSum h (𝒟_A N) (lam_A N) n) ^ 2) <
         ∑ i : Fin k,
-          ((∑ n ∈ wheelWindow (W N) (b₀ N) N,
+          ((∑ n ∈ wheelWindow W b₀ N,
               (if Nat.Prime (n + h i) then (1 : ℝ) else 0) *
                 (2 * erasedDivisorSum h i (𝒟_A N) (lam_A N) n *
                     erasedDivisorSum h i (𝒟_B N i) (lam_B N i) n -
                   (erasedDivisorSum h i (𝒟_B N i) (lam_B N i) n) ^ 2)) +
             (max 0
-              ((∑ n ∈ wheelWindow (W N) (b₀ N) N,
+              ((∑ n ∈ wheelWindow W b₀ N,
                   ((if Nat.Prime (n + h i) then (1 : ℝ) else 0) - b_pen N (h i) n) *
                     (tupleDivisorSum h (𝒟_A N) (lam_A N) n -
                       tupleDivisorSum h (𝒟_B N i) (lam_B N i) n) *
                     tupleDivisorSum h (𝒟_C N i) (lam_C N i) n) -
-                Real.sqrt (∑ n ∈ wheelWindow (W N) (b₀ N) N,
+                Real.sqrt (∑ n ∈ wheelWindow W b₀ N,
                     b_pen N (h i) n *
                       (tupleDivisorSum h (𝒟_A N) (lam_A N) n -
                         tupleDivisorSum h (𝒟_B N i) (lam_B N i) n) ^ 2) *
-                  Real.sqrt (∑ n ∈ wheelWindow (W N) (b₀ N) N,
+                  Real.sqrt (∑ n ∈ wheelWindow W b₀ N,
                     b_pen N (h i) n *
                       (tupleDivisorSum h (𝒟_C N i) (lam_C N i) n) ^ 2))) ^ 2 /
-              (∑ n ∈ wheelWindow (W N) (b₀ N) N,
+              (∑ n ∈ wheelWindow W b₀ N,
                 (if Nat.Prime (n + h i) then (1 : ℝ) else 0) *
                   (erasedDivisorSum h i (𝒟_C N i) (lam_C N i) n) ^ 2))) :
     BoundedPrimeGapAtMost 1 g := by
@@ -700,7 +700,7 @@ theorem boundedPrimeGapAtMost_of_primeBlind_recovered_minorant
   intro n0
   rcases hfreq (nthPrime n0 + 1) with
     ⟨N, hN_ge, hRN, hRA, hRB, hRC, hb_nn, hPC_erased, hscore_erased⟩
-  let S := wheelWindow (W N) (b₀ N) N
+  let S := wheelWindow W b₀ N
   let Hset := Finset.univ.image h
   let A (n : ℕ) : ℝ := tupleDivisorSum h (𝒟_A N) (lam_A N) n
   let Bfn (s n : ℕ) : ℝ :=

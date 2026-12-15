@@ -229,6 +229,21 @@ lemma tupleLcm_dvd {k : ℕ} (m : Fin k → ℕ) {q : ℕ} (h : ∀ i : Fin k, m
     rcases List.mem_ofFn.mp hx with ⟨i, rfl⟩
     exact h i
 
+private lemma prime_dvd_listLcm {p : ℕ} (hp : Nat.Prime p) :
+    ∀ {L : List ℕ}, p ∣ listLcm L → ∃ x ∈ L, p ∣ x
+  | [], h => absurd h hp.not_dvd_one
+  | y :: ys, h => by
+    rcases hp.dvd_mul.mp (dvd_trans h (Nat.lcm_dvd_mul y (listLcm ys))) with hy | hys
+    · exact ⟨y, List.mem_cons_self, hy⟩
+    · rcases prime_dvd_listLcm hp hys with ⟨x, hx, hpx⟩
+      exact ⟨x, List.mem_cons_of_mem y hx, hpx⟩
+
+lemma prime_dvd_tupleLcm {k p : ℕ} (hp : Nat.Prime p) (m : Fin k → ℕ)
+    (h : p ∣ tupleLcm m) : ∃ i : Fin k, p ∣ m i := by
+  rcases prime_dvd_listLcm hp h with ⟨x, hx, hpx⟩
+  rcases List.mem_ofFn.mp hx with ⟨i, rfl⟩
+  exact ⟨i, hpx⟩
+
 lemma tupleLcm_pos {k : ℕ} (m : Fin k → ℕ) (hm : ∀ i : Fin k, 1 ≤ m i) : 1 ≤ tupleLcm m :=
   listLcm_pos fun _ hx => by
     rcases List.mem_ofFn.mp hx with ⟨i, rfl⟩
@@ -523,9 +538,23 @@ theorem abs_sum_wheelWindow_mul_tupleDivisorSum_sub_ordinaryBilinearForm_le
 def wheelPrimeCount {k : ℕ} (W b₀ N : ℕ) (h : Fin k → ℕ) (i₀ : Fin k) : ℕ :=
   ((wheelWindow W b₀ N).filter (fun n => Nat.Prime (n + h i₀))).card
 
-/-- Prime-free totient density `(φ(W) / φ(W * tupleLcm m))` on compatible erased CRT classes. -/
-noncomputable def primeErasedDensity {k : ℕ} (W b₀ : ℕ) (h m : Fin k → ℕ) : ℝ :=
-  if (crtResidues W b₀ h m).Nonempty then
+/-- Unit-coprime CRT residue classes `r ∈ crtResidues W b₀ h m` for which `r + h i₀` is coprime to
+the combined progression modulus `W * tupleLcm m` (necessary for primes `n + h i₀ > W * tupleLcm m`
+to exist in the progression). -/
+def unitCrtResidues {k : ℕ} (W b₀ : ℕ) (h : Fin k → ℕ) (i₀ : Fin k) (m : Fin k → ℕ) :
+    Finset ℕ :=
+  (crtResidues W b₀ h m).filter (fun r => Nat.Coprime (r + h i₀) (W * tupleLcm m))
+
+lemma card_unitCrtResidues_le_one {k : ℕ} (W b₀ : ℕ) (h : Fin k → ℕ) (i₀ : Fin k)
+    (m : Fin k → ℕ) (hcop : ∀ i : Fin k, Nat.Coprime W (m i)) :
+    (unitCrtResidues W b₀ h i₀ m).card ≤ 1 :=
+  (Finset.card_le_card (Finset.filter_subset _ _)).trans (card_crtResidues_le_one W b₀ h m hcop)
+
+/-- Prime-free totient density `φ(W) / φ(W * tupleLcm m)` on unit-coprime erased CRT classes at
+shift `i₀` (vanishing whenever no compatible residue class has `gcd(r + h i₀, W * tupleLcm m) = 1`). -/
+noncomputable def primeErasedDensity {k : ℕ} (W b₀ : ℕ) (h : Fin k → ℕ) (i₀ : Fin k)
+    (m : Fin k → ℕ) : ℝ :=
+  if (unitCrtResidues W b₀ h i₀ m).Nonempty then
     (Nat.totient W : ℝ) / (Nat.totient (W * tupleLcm m) : ℝ)
   else 0
 
@@ -535,14 +564,122 @@ noncomputable def primeSliceDiscrepancy {k : ℕ} (W b₀ N : ℕ) (h : Fin k �
     (m : Fin k → ℕ) : ℝ :=
   |(((wheelWindow W b₀ N).filter
       (fun n => Nat.Prime (n + h i₀) ∧ ∀ i : Fin k, m i ∣ (n + h i))).card : ℝ) -
-    (wheelPrimeCount W b₀ N h i₀ : ℝ) * primeErasedDensity W b₀ h m|
+    (wheelPrimeCount W b₀ N h i₀ : ℝ) * primeErasedDensity W b₀ h i₀ m|
+
+/-- **Non-Unit CRT Progression Prime & Discrepancy Vanishing**:
+Whenever `W * tupleLcm m < N` and `unitCrtResidues W b₀ h i₀ m` is empty (e.g. `W = 1`,
+`h = (0, 2)`, `i₀ = 0`, `m = (1, 2)`, where every `n` with `2 ∣ n + 2` is even), the progression
+contains **zero** prime shifts `n + h i₀` in `wheelWindow W b₀ N` and `primeSliceDiscrepancy` is
+identically `0` rather than absorbing an `O(wheelPrimeCount)` main term. -/
+theorem primeSliceDiscrepancy_eq_zero_of_not_unitCrtResidues
+    {k : ℕ} {W : ℕ} (hW : 1 ≤ W) (b₀ N : ℕ) (h : Fin k → ℕ) (i₀ : Fin k) (m : Fin k → ℕ)
+    (hm : ∀ i : Fin k, 1 ≤ m i)
+    (hMN : W * tupleLcm m < N)
+    (hemp : ¬ (unitCrtResidues W b₀ h i₀ m).Nonempty) :
+    ((wheelWindow W b₀ N).filter
+        (fun n => Nat.Prime (n + h i₀) ∧ ∀ i : Fin k, m i ∣ (n + h i))) = ∅ ∧
+      primeSliceDiscrepancy W b₀ N h i₀ m = 0 := by
+  have hfilter_emp : ((wheelWindow W b₀ N).filter
+      (fun n => Nat.Prime (n + h i₀) ∧ ∀ i : Fin k, m i ∣ (n + h i))) = ∅ := by
+    rw [Finset.eq_empty_iff_forall_notMem]
+    intro n hn
+    simp only [wheelWindow, apWindow, Finset.mem_filter, Finset.mem_Ico] at hn
+    rcases hn with ⟨⟨⟨hNn, _⟩, hnW⟩, hp, hndvd⟩
+    let M := W * tupleLcm m
+    have hM : 1 ≤ M := Nat.mul_pos hW (tupleLcm_pos m hm)
+    let r := n % M
+    have hr_crt : r ∈ crtResidues W b₀ h m := by
+      simp only [crtResidues, Finset.mem_filter, Finset.mem_range]
+      refine ⟨Nat.mod_lt n hM, ?_, fun i => ?_⟩
+      · rw [Nat.mod_mod_of_dvd n (dvd_mul_right W (tupleLcm m))]
+        exact hnW
+      · have hmiM : m i ∣ M := dvd_trans (dvd_tupleLcm m i) (dvd_mul_left (tupleLcm m) W)
+        have hsplit : M * (n / M) + (r + h i) = n + h i := by
+          dsimp [r]; have := Nat.div_add_mod n M; omega
+        exact (Nat.dvd_add_right (dvd_mul_of_dvd_left hmiM (n / M))).mp (hsplit ▸ hndvd i)
+    have hcop_n : Nat.Coprime (n + h i₀) M := by
+      refine hp.coprime_iff_not_dvd.mpr fun hdvd => ?_
+      have hle := Nat.le_of_dvd hM hdvd
+      omega
+    have hcop_r : Nat.Coprime (r + h i₀) M := by
+      refine Nat.coprime_iff_gcd_eq_one.mpr (Nat.eq_one_of_dvd_one ?_)
+      have hg_r : Nat.gcd (r + h i₀) M ∣ r + h i₀ := Nat.gcd_dvd_left _ _
+      have hg_M : Nat.gcd (r + h i₀) M ∣ M := Nat.gcd_dvd_right _ _
+      have hsplit : n + h i₀ = M * (n / M) + (r + h i₀) := by
+        dsimp [r]; have := Nat.div_add_mod n M; omega
+      have hg_n : Nat.gcd (r + h i₀) M ∣ n + h i₀ := by
+        rw [hsplit]
+        exact dvd_add (dvd_mul_of_dvd_left hg_M (n / M)) hg_r
+      rw [← Nat.coprime_iff_gcd_eq_one.mp hcop_n]
+      exact Nat.dvd_gcd hg_n hg_M
+    exact hemp ⟨r, Finset.mem_filter.mpr ⟨hr_crt, hcop_r⟩⟩
+  refine ⟨hfilter_emp, ?_⟩
+  unfold primeSliceDiscrepancy primeErasedDensity
+  rw [hfilter_emp, (ite_eq_right_of_eq_false _ _ (eq_false hemp))]
+  simp
+
+/-- **Automatic Unit-CRT Coprimality for Admissible Wheels & Above-Diameter Divisor Primes**:
+If `(W, b₀)` is an admissible wheel for an injective tuple `h` of diameter `≤ g`
+(`∀ i, Coprime W (b₀ + h i)`), `m i₀ = 1`, and every prime factor of `m j` (`j ≠ i₀`) exceeds `g`,
+then every compatible CRT residue class automatically satisfies `Coprime (r + h i₀) (W * tupleLcm m)`. -/
+theorem unitCrtResidues_eq_crtResidues_of_admissible_gt_diam
+    {k g : ℕ} (W b₀ : ℕ) (h : Fin k → ℕ) (hinj : Function.Injective h)
+    (hdiam : ∀ i : Fin k, h i ≤ g)
+    (hadm : ∀ i : Fin k, Nat.Coprime W (b₀ + h i))
+    (i₀ : Fin k) (m : Fin k → ℕ) (hm1 : m i₀ = 1)
+    (hgt : ∀ j : Fin k, j ≠ i₀ → ∀ p : ℕ, Nat.Prime p → p ∣ m j → g < p) :
+    unitCrtResidues W b₀ h i₀ m = crtResidues W b₀ h m := by
+  ext r
+  simp only [unitCrtResidues, Finset.mem_filter, and_iff_left_iff_imp]
+  intro hr
+  simp only [crtResidues, Finset.mem_filter, Finset.mem_range] at hr
+  rcases hr with ⟨_, hrW, hrdvd⟩
+  refine Nat.Coprime.mul_right ?_ ?_
+  · refine Nat.coprime_iff_gcd_eq_one.mpr (Nat.eq_one_of_dvd_one ?_)
+    have hg_r : Nat.gcd (r + h i₀) W ∣ r + h i₀ := Nat.gcd_dvd_left _ _
+    have hg_W : Nat.gcd (r + h i₀) W ∣ W := Nat.gcd_dvd_right _ _
+    have hrel : W * (r / W) + (b₀ + h i₀) = W * (b₀ / W) + (r + h i₀) := by
+      have hdr := Nat.div_add_mod r W
+      have hdb := Nat.div_add_mod b₀ W
+      omega
+    have hg_b : Nat.gcd (r + h i₀) W ∣ b₀ + h i₀ := by
+      refine (Nat.dvd_add_right (dvd_mul_of_dvd_left hg_W (r / W))).mp ?_
+      rw [hrel]
+      exact dvd_add (dvd_mul_of_dvd_left hg_W (b₀ / W)) hg_r
+    rw [← Nat.coprime_iff_gcd_eq_one.mp (hadm i₀)]
+    exact Nat.dvd_gcd hg_W hg_b
+  · by_contra hnc
+    rw [Nat.coprime_iff_gcd_eq_one] at hnc
+    let d := Nat.gcd (r + h i₀) (tupleLcm m)
+    have hp : Nat.Prime d.minFac := Nat.minFac_prime hnc
+    have hp_r : d.minFac ∣ r + h i₀ := dvd_trans (Nat.minFac_dvd d) (Nat.gcd_dvd_left _ _)
+    have hp_L : d.minFac ∣ tupleLcm m := dvd_trans (Nat.minFac_dvd d) (Nat.gcd_dvd_right _ _)
+    rcases prime_dvd_tupleLcm hp m hp_L with ⟨j, hp_mj⟩
+    by_cases hj : j = i₀
+    · subst hj
+      rw [hm1] at hp_mj
+      exact hp.not_dvd_one hp_mj
+    · have hgp : g < d.minFac := hgt j hj d.minFac hp hp_mj
+      have hp_rj : d.minFac ∣ r + h j := dvd_trans hp_mj (hrdvd j)
+      have hne_h : h j ≠ h i₀ := fun heq => hj (hinj heq)
+      rcases lt_or_gt_of_ne hne_h with hlt | hgt_h
+      · have hsub : (r + h i₀) - (r + h j) = h i₀ - h j := by omega
+        have hdvd_diff : d.minFac ∣ h i₀ - h j := hsub ▸ Nat.dvd_sub hp_r hp_rj
+        have hle := Nat.le_of_dvd (by omega) hdvd_diff
+        have hhi := hdiam i₀
+        omega
+      · have hsub : (r + h j) - (r + h i₀) = h j - h i₀ := by omega
+        have hdvd_diff : d.minFac ∣ h j - h i₀ := hsub ▸ Nat.dvd_sub hp_rj hp_r
+        have hle := Nat.le_of_dvd (by omega) hdvd_diff
+        have hhj := hdiam j
+        omega
 
 /-- Prime-free erased variational bilinear form at shift `i₀`, independent of `N` and of prime
 locations. -/
 noncomputable def primeErasedBilinearForm {k : ℕ} (W b₀ : ℕ) (h : Fin k → ℕ) (i₀ : Fin k)
     (𝒟₁ 𝒟₂ : Finset (Fin k → ℕ)) (lam₁ lam₂ : (Fin k → ℕ) → ℝ) : ℝ :=
   ∑ d₁ ∈ erasedSupport i₀ 𝒟₁, ∑ d₂ ∈ erasedSupport i₀ 𝒟₂,
-    lam₁ d₁ * lam₂ d₂ * primeErasedDensity W b₀ h (fun i => Nat.lcm (d₁ i) (d₂ i))
+    lam₁ d₁ * lam₂ d₂ * primeErasedDensity W b₀ h i₀ (fun i => Nat.lcm (d₁ i) (d₂ i))
 
 /-- **Prime-Shift Erased Bilinear Discrepancy Bound**:
 Whenever `R < N` and all divisors at coordinate `i₀` satisfy `d i₀ ≤ R`, exact prime erasure
@@ -637,14 +774,14 @@ theorem abs_sum_wheelWindow_prime_mul_tupleDivisorSum_sub_primeBilinearForm_le
               ∀ i : Fin k, Nat.lcm (d₁ i) (d₂ i) ∣ (n + h i))).card : ℝ)) -
       (∑ d₁ ∈ erasedSupport i₀ 𝒟₁, (wheelPrimeCount W b₀ N h i₀ : ℝ) *
         ∑ d₂ ∈ erasedSupport i₀ 𝒟₂,
-          lam₁ d₁ * lam₂ d₂ * primeErasedDensity W b₀ h (fun i => Nat.lcm (d₁ i) (d₂ i))) =
+          lam₁ d₁ * lam₂ d₂ * primeErasedDensity W b₀ h i₀ (fun i => Nat.lcm (d₁ i) (d₂ i))) =
       ∑ d₁ ∈ erasedSupport i₀ 𝒟₁, ∑ d₂ ∈ erasedSupport i₀ 𝒟₂,
         (lam₁ d₁ * lam₂ d₂) *
           ((((wheelWindow W b₀ N).filter
             (fun n => Nat.Prime (n + h i₀) ∧
               ∀ i : Fin k, Nat.lcm (d₁ i) (d₂ i) ∣ (n + h i))).card : ℝ) -
             (wheelPrimeCount W b₀ N h i₀ : ℝ) *
-              primeErasedDensity W b₀ h (fun i => Nat.lcm (d₁ i) (d₂ i))) := by
+              primeErasedDensity W b₀ h i₀ (fun i => Nat.lcm (d₁ i) (d₂ i))) := by
     rw [← Finset.sum_sub_distrib]
     refine Finset.sum_congr rfl fun d₁ _ => ?_
     rw [Finset.mul_sum, ← Finset.sum_sub_distrib]
