@@ -1,0 +1,962 @@
+\documentclass[11pt]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs,microtype}
+\PassOptionsToPackage{hyphens}{url}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Wait-free FIFO queues from registers and test-and-set}}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{remark}
+\newtheorem{example}[theorem]{Example}
+
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\nolinkurl{doi:#1}}}
+\newcommand{\common}{\ensuremath{\mathrm{Common}_2}}
+\newcommand{\N}{\mathbb N}
+\newcommand{\emptyq}{\mathsf{EMPTY}}
+\newcommand{\ack}{\mathsf{ACK}}
+\newcommand{\tas}{\mathsf{TAS}}
+\newcommand{\appendop}{\mathsf{append}}
+\newcommand{\putop}{\mathsf{put}}
+\newcommand{\cert}{\mathsf{certify}}
+\newcommand{\enroll}{\mathsf{enroll}}
+\newcommand{\post}{\mathsf{post}}
+\newcommand{\offer}{\mathsf{offer}}
+\newcommand{\test}{\mathsf{test}}
+\newcommand{\peek}{\mathsf{read}}
+\newcommand{\ranks}[1]{[0,#1)}
+\newcommand{\first}{\operatorname{free}}
+\newcommand{\V}{\mathcal V}
+\newcommand{\News}{\mathsf{News}}
+\newcommand{\Level}{\mathsf{Level}}
+\newcommand{\Mark}{\mathsf{Mark}}
+\newcommand{\Bit}{\mathsf{Bit}}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\code}[1]{\texttt{#1}}
+
+\title{Wait-free FIFO queues from registers and test-and-set}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We give a deterministic wait-free linearizable implementation of an
+initially empty, unbounded FIFO queue from atomic read/write registers
+and test-and-set bits. Any of the finitely many processes may repeatedly
+enqueue and dequeue. The construction settles the queue question for
+\common. Its intermediate object lets a caller append a record and
+learn the unordered set of earlier records. A dequeue publishes an
+interval of possible removal numbers. Inserting that interval into a
+replay of the published intervals can displace earlier allocations.
+The caller receives the unique newly occupied number, even when it lies
+outside the caller's interval. A counting argument bounds retries and
+certifies exact empty responses. To recover values, removers use
+overlapping sets of candidates and publish them before competing for
+items. An injection that is hidden from the processes guarantees enough
+candidates after every failure. We prove correctness down to individual
+register accesses and test-and-set operations in Lean~4.
+\end{abstract}
+
+\section{The queue question}
+
+In a queue, the next successful removal must take the oldest remaining
+item. This requirement makes a delay in publishing an item difficult
+to handle. A remover cannot wait for the missing writer. If another
+remover skips the gap and takes a newer item, it may constrain the
+order in which the old writer and the other removers can take effect.
+Even deciding that the queue was empty at some point in a call can be
+difficult under continuous interference.
+
+Afek, Weisberger and Weisman~\cite{AWW} studied the class \common{}
+of objects implementable with the power of two-process consensus.
+Test-and-set belongs to this class~\cite{AWW,AGM}.
+The queue question asks whether registers and test-and-set suffice for
+arbitrarily many processes, with wait-freedom and ordinary
+linearizability~\cite[p.~31:2]{ACH}. David~\cite[Conjecture~1.2]{David}
+records a conjecture of Li that such an implementation does not exist
+for any $n>2$ when every process may perform both operations.
+Casta\~neda, Rajsbaum and Raynal~\cite[Sections~6--7]{CRR} discuss the
+problem in connection with weaker empty responses. It is also
+problem TCS-3416 in the TCS500 collection~\cite{TCS}. We give a
+positive answer, refuting the conjecture as stated by David.
+
+\begin{theorem}\label{th:main}
+For every fixed integer $n\ge 2$ there is a deterministic wait-free
+linearizable implementation of an initially empty, unbounded FIFO
+queue from atomic read/write registers and initially clear test-and-set
+bits. Each of the $n$ processes can perform both operations arbitrarily
+often, with arbitrary finite binary strings as values.
+\end{theorem}
+
+\paragraph{Model.}
+The processes have distinct names and are sequential. A process invokes
+its next operation only after its preceding operation has returned.
+A scheduler may interleave individual steps arbitrarily and may stop
+any process forever. A register holds one finite binary string and
+starts with the empty string. A test-and-set step on a bit returns its
+old value and sets it to one. The two banks have independent natural
+number addresses. We use unbounded space over time, with finite data
+and finite private computation at each step. No process can inspect
+another's private state.
+
+An enqueue appends a new occurrence and returns $\ack$. A dequeue
+removes and returns the front value, or returns $\emptyq$ without
+changing an empty queue. Both responses $\ack,\emptyq$ are tagged
+separately from all item responses, including the empty string.
+Linearizability~\cite{HW} requires that every finite history admit a
+completion and a legal sequential order preserving process order and
+all return-before-invocation constraints. Completion may supply responses
+to pending calls and discard the others. Our proof can supply responses
+to all of them. Wait-freedom means that any caller that keeps taking
+steps returns in finitely many of its own steps, independently of other
+processes' progress. We claim no resource bound uniform in the length
+of the execution.
+
+\paragraph{Prior results.}
+David~\cite{David} allows one enqueuer and arbitrarily many dequeuers.
+Eisenstat~\cite{Eisenstat} allows two enqueuers and arbitrarily many
+dequeuers, and describes Li's complementary restriction to two
+dequeuers. Johnen, Khattabi and Milani~\cite[Sections~1.2 and~3]{JKM}
+discuss the open case with at least three of each and use
+compare-and-swap in their construction.
+Attiya, Casta\~neda and Hendler~\cite[Theorem~3]{ACH} prove a
+necessary helping condition even for two processes. We will see how
+an operation can affect which item another must return.
+Attiya, Casta\~neda and Enea~\cite[Theorem~1 of the extended version]{ACE}
+rule out even lock-free \emph{strongly} linearizable queues from
+interfering primitives for $n\ge4$. Our choice of order for overlapping
+enqueues can depend on later removals.
+
+\paragraph{Approach.}
+We reduce the problem to two separate questions. First, when should the
+queue length change? We compute two nondecreasing counters $L$ and $G$
+from an unordered set of records. Their difference will be the queue
+length. A delayed remover can claim a number that $G$ passed earlier
+in its call. A potential argument certifies an instant with $G=L$
+when several consecutive claims fail. Second, which occurrence belongs
+to each removal number? A jump of $L$ activates a batch of concurrent
+enqueues. A remover can learn enough about its batch to find a distinct
+occurrence even if it cannot identify either the whole batch or its
+position in the original order of writes. Only the proof chooses a
+common order within each batch.
+
+\section{An unordered set of records}\label{sec:records}
+
+We first describe the client of a single intermediate object.
+The operation $\appendop(m)$ supplies a fresh name with the message
+$m$, adds this record and returns the \emph{set} of all earlier
+records. It excludes the record just added. The set carries no ordering
+information beyond what the messages and names themselves reveal.
+In particular, one can count earlier records of a given kind without
+learning which of them came first. Every append, even a read request,
+adds a separately named record.
+
+A process names its queue calls by its identifier and a private
+invocation counter. Within a call it numbers successive appends locally.
+These triples give the fresh record names. Each enqueue of a word $v$
+also has a distinct occurrence $x$ encoding its call name and $v$.
+Fix an injective natural number encoding, used for deterministic choices.
+Write $\mathrm{value}(x)$ for the word encoded by $x$.
+
+Section~\ref{sec:hardware} implements the intermediate object by
+registers and test-and-set. It suffices for now to work in a finite
+execution of \emph{completed} queue calls and to serialize all their
+appends in a single order preserving physical non-overlap. This order
+preserves the program order of each call. Every append sees exactly
+its predecessors as a set. Section~\ref{sec:progress} justifies
+this reduction in the presence of arbitrary pauses and crashes.
+
+\subsection{Certificates and two replays}
+
+A \emph{cut} is a position between consecutive appends, including
+the ends of the serialization. All intervals below are intervals of
+integers in $\N=\{0,1,\ldots\}$. Let $F$ be the set of preceding records
+at a cut. Define $B(F)$ to be the set of occurrences in $\putop$
+records and $c(F)$ the number of $\enroll$ records in $F$. Number
+enrollments from zero, so an enrollment whose return set is $F$ has
+index $c(F)$. The process learns this index from the reply.
+The enrollment record itself omits the index.
+A \emph{certificate} $(i,U)$ becomes public through either of two messages,
+$\cert(i,U)$ and $\post(i,g,U)$. Both say that by enrollment $i$
+at least the occurrences in $U$ are available. The latter also
+publishes a \emph{bid} for the integer interval $[g,|U|)$ at index $i$.
+There will be at most one bid per index. A post can arrive long after
+later enrollments have posted.
+
+From the unordered set $F$ compute
+\[
+ q_F(j)=\max\bigl(\{0\}\cup\{|U|:(i,U)\text{ is public in }F,\ i\le j\}\bigr).
+\]
+Write $c=c(F)$ and suppress $F$ on the right where clear.
+The first replay scans \emph{all} enrollment indices below $c$,
+including those with missing bids. Set
+\begin{equation}\label{eq:score}
+ h_0=0,\qquad h_{j+1}=h_j+\ind_{\{h_j<q_F(j)\}},
+ \qquad G(F)=h_c,\qquad L(F)=q_F(c).
+\end{equation}
+We call $G$ the score and $L$ the limit. In the proof $G$ counts
+successful removals already placed in the queue order, including ones
+whose owners may still be unknown, and $L$ counts enqueues placed there.
+
+The second replay scans only \emph{posted} bids in increasing order of
+enrollment index. Start with no occupied numbers. For each bid $[g,a)$,
+occupy the least vacant number in that interval if there is one.
+Skip an unsuccessful bid. Denote the final occupied set by $S(F)$.
+Write $W(F)$ for the number of indices $j<c$ with no bid in $F$.
+All these functions are finite computations on $F$. To find
+\[
+ \first(S,g)=\min\{r\ge g:r\notin S\}
+\]
+it suffices to inspect $g,\ldots,g+|S|$.
+
+\subsection{The client}
+
+An enqueue of occurrence $x$ takes two steps in the intermediate object.
+\begin{enumerate}
+\item Obtain $F$ from $\appendop(\putop(x))$.
+\item Append $\cert(c(F),B(F)\cup\{x\})$, ignore its reply and return $\ack$.
+\end{enumerate}
+A dequeue uses the following procedure. A fresh enrollment is made on
+\emph{every} attempt.
+\begin{enumerate}
+\item\label{it:enroll} Obtain $F$ from $\appendop(\enroll)$.
+On the first attempt set the total number of allowed attempts to
+$1+W(F)$. Compute $i=c(F)$, $g=G(F)$ and $U=B(F)$.
+\item Obtain $H$ from $\appendop(\post(i,g,U))$.
+Let $H^+$ be $H$ with this new record added.
+\item If $S(H^+)=S(H)$, the attempt failed. In this case repeat from
+step~\ref{it:enroll} if any attempts remain, and return $\emptyq$ if
+this was the last attempt.
+\item In the case $S(H^+)\ne S(H)$, the call receives the number
+$r=\first(S(H),g)$. Use the selection procedure of
+Section~\ref{sec:selection} on $r$ and the family
+\[
+ \V=\{\varnothing\}\cup
+ \{V:(j,V)\text{ is public in }H^+\}.
+\]
+Return the value it selects.
+\end{enumerate}
+Here success is tested by the change in the occupied \emph{set}.
+A comparison of individual bid assignments would have the wrong
+meaning. A late post can change where another bid parks in the replay
+without revoking the number already given to that other call.
+
+\section{Issuing removal numbers}\label{sec:issuing}
+
+We use two orders throughout. In the actual serialization, records
+arrive one at a time. At each cut, the two replays use the enrollment
+indices recorded or counted by the processes. A single arrival can
+change many steps of a replay.
+
+\begin{lemma}[Certificate accuracy]\label{lem:accuracy}
+Every certified set $U$ is a prefix of the list of $\putop$ occurrences
+in serialization order, regarded as a set. Every public index is at
+most $c(F)$. For an enrollment $j<c(F)$ let $a_j$ be the number of
+$\putop$ records before it. At this cut,
+\[
+ q_F(j)\le a_j,\qquad
+ \text{and if bid }[g_j,b_j)\text{ is posted at }j,\quad
+ b_j=a_j=q_F(j),\quad g_j\le h_j.
+\]
+At every cut $0\le G\le L\le |B(F)|$. Both $G$ and $L$ are
+nondecreasing as records arrive.
+\end{lemma}
+
+\begin{proof}
+A certificate from an enqueue describes the prefix through its
+$\putop$. Its index counts the enrollments before that put.
+A certificate from a post describes the prefix just before the
+corresponding enrollment and carries that enrollment's index.
+These observations give the prefix and index assertions. Every
+certificate applicable to $j$ describes occurrences already present
+before $j$. Its own post describes \emph{all} of them. The enrollments
+have distinct indices, and each generates exactly one post in a
+completed execution.
+
+The function $q_F$ is nondecreasing both in its argument and with
+the growth of $F$. Equation~\eqref{eq:score} gives $h_j\le q_F(j)$
+by induction. Each update $h\mapsto h+\ind_{\{h<q\}}$ is
+nondecreasing in both $h$ and $q$, so every already defined $h_j$
+can only increase with time. At enrollment $j$, the bidder saw the
+then current value of $h_j$ as its score. This proves the inequality
+for $g_j$. Adding enrollments only lengthens the replay, proving
+monotonicity of $G$. The remaining claims follow from the definition
+of $L$ and the prefix property.
+\end{proof}
+
+\begin{lemma}[Insertion]\label{lem:insert}
+Insert a bid $[g,a)$ anywhere in a fixed replay, preserving the order
+of the other bids. If its old final set was $S$, the new final set
+is either $S$ or $S\cup\{\first(S,g)\}$.
+\end{lemma}
+
+\begin{proof}
+Compare the old and new replays after the insertion point and after
+each subsequent bid. Immediately after the insertion the assertion
+holds. Once the sets agree, they continue to agree. Otherwise write
+$T$ for the current old set and $T\cup\{x\}$ for the new one, with
+$x=\first(T,g)$. For the next bid $[u,b)$ let $y=\first(T,u)$.
+
+If $y\ne x$ the two replays see the same first vacancy $y$ for
+this bid and make the same change. The additional number $x$ is
+still the first vacancy from $g$ in the old replay. If $y=x$ and
+$x\ge b$, both skip the bid. It remains to consider $y=x<b$.
+Then the old replay fills $x$. Either the new replay skips the bid,
+making the sets equal, or it fills the first vacancy after $x$.
+This is also the first vacancy from $g$ in $T\cup\{x\}$, since both
+searches originally reached $x$. The assertion follows by induction.
+\end{proof}
+
+Consequently $S$ can only grow as records arrive. Each growth gives
+exactly its new number to the poster, and no number can be issued twice.
+
+\begin{example}[A number outside the bid]\label{ex:displace}
+A put of $x$ is followed by enrollment $0$. Delay the enqueue's
+certificate and the enrollment's post. A put of $y$ and then enrollment $1$ occur,
+still without any public certificate. Both enrollments see score
+zero. Enrollment $1$ posts $[0,2)$ first, taking number $0$. Its
+certificate applies only from index $1$, so $L=2$ and $G=1$.
+When enrollment $0$ posts $[0,1)$, the replay fills $0$ and then $1$.
+The new poster gets $1$, even though it saw only $x$ at enrollment.
+Its certificate raises the credit at index $0$ to one and the score
+to two. The previous grant of $0$ stands.
+\end{example}
+
+\begin{lemma}[Counting the missing bids]\label{lem:count}
+At every cut,
+\[
+ S\subseteq\ranks{G},\qquad |S|\le G\le |S|+W.
+\]
+In particular, if $W=0$ then $S=\ranks{G}$.
+\end{lemma}
+
+\begin{proof}
+At a fixed cut compare the two replays after the first $j$ indices.
+Inductively assume that the occupied numbers are all below $h_j$
+and that the sum of their count and the number of missing bids
+so far is at least $h_j$. This holds initially. At a missing bid,
+$h_j$ increases by at most one, so both assertions persist.
+
+For a posted bid its lower endpoint is at most $h_j$ and its upper
+endpoint is exactly $q_F(j)$, by Lemma~\ref{lem:accuracy}.
+Since $h_j$ is vacant, the first vacancy from the lower endpoint
+is at most $h_j$. If the score increases, this vacancy is in the
+interval and gets filled. If the score stays the same, any number
+filled is strictly below $q_F(j)\le h_j$. This proves both
+induction assertions. The cardinality bound and the equality for
+$W=0$ follow.
+\end{proof}
+
+\begin{proposition}[Successful calls]\label{prop:grant}
+For a successful post with number $r$, let $F$ be the cut just before
+its enrollment and $H^+$ the cut just after the post. Then
+\[
+ G(F)\le r<G(H^+).
+\]
+In a completed execution there is exactly one successful call for each
+number below the final score, and there are no other successful calls.
+\end{proposition}
+
+\begin{proof}
+The first inequality follows from the search starting at $g=G(F)$.
+Lemma~\ref{lem:insert} puts $r$ in $S(H^+)$ and Lemma~\ref{lem:count}
+gives the strict inequality. The set $S$ starts empty and changes only
+by grants. At the end $W=0$. Each successful post terminates the
+attempt loop, so the grants also distinguish the successful calls.
+\end{proof}
+
+\subsection{The exact empty response}
+
+Call an enrollment \emph{saturated} if $G=L$ just before it.
+An empty witness is allowed to be at another caller's enrollment.
+
+\begin{proposition}[Bounded retries]\label{prop:empty}
+If a dequeue exhausts its attempts, there is a saturated enrollment
+between its first enrollment and its last post, counting the first
+enrollment itself.
+\end{proposition}
+
+\begin{proof}
+At every cut define
+\[
+ D=|S|+W-G.
+\]
+Lemma~\ref{lem:count} gives $0\le D\le W$. Consider any interval of
+records with no saturated enrollment.
+\begin{itemize}
+\item Every enrollment increases $W$ by one. It leaves $S$ unchanged
+and increases $G$ by one, since the next update in
+\eqref{eq:score} compares $G$ with $q_F(c)=L>G$.
+\item A post decreases $W$ by one, increases $|S|$ by at most one
+and cannot decrease $G$. On failure $|S|$ is unchanged.
+\item Other records leave $S,W$ unchanged and cannot decrease $G$.
+\end{itemize}
+Thus $D$ never increases in this interval, and every failed post
+decreases it by at least one. Start just before the first enrollment,
+with return set $F$. The caller alone contributes $1+W(F)>D(F)$
+failed posts if its attempts are exhausted. Nonnegativity rules this
+out unless the interval contains a saturated enrollment.
+\end{proof}
+
+\begin{example}[A failed attempt with no empty witness]\label{ex:retry}
+Put two occurrences, delay both certificates and let two removers
+enroll without posting. Put and certify a third occurrence. A new
+remover enrolls at index $2$ and delays its bid $[0,3)$. Another
+remover enrolls and posts at index $3$. After one more put and
+certificate the posts arrive in order $0,1,2$.
+
+\begin{center}
+\small
+\begin{tabular}{@{}lcccccl@{}}
+\toprule
+Last record & $L$ & $G$ & $W$ & $S$ & $D$ & Grant\\
+\midrule
+Certify three occurrences & 3 & 0 & 2 & $\varnothing$ & 2 & \\
+Enroll at $2$  & 3 & 1 & 3 & $\varnothing$ & 2 & \\
+Enroll at $3$  & 3 & 2 & 4 & $\varnothing$ & 2 & \\
+Post $[1,3)$ at $3$ & 3 & 2 & 3 & $\{1\}$ & 2 & $1$\\
+Certify four occurrences & 4 & 2 & 3 & $\{1\}$ & 2 & \\
+Post $[0,2)$ at $0$ & 4 & 3 & 2 & $\{0,1\}$ & 1 & $0$\\
+Post $[0,2)$ at $1$ & 4 & 3 & 1 & $\{0,1,2\}$ & 1 & $2$\\
+Post $[0,3)$ at $2$ & 4 & 3 & 0 & $\{0,1,2\}$ & 0 & none\\
+\bottomrule
+\end{tabular}
+\end{center}
+The score stays strictly below the limit throughout attempt $2$.
+Its failure costs one unit of $D$. This caller can make two more
+attempts because there were two missing bids when it enrolled.
+\end{example}
+
+\section{Choosing occurrences without knowing the order}\label{sec:selection}
+
+Write $x_0,\ldots,x_{m-1}$ for the occurrences in the order of
+$\putop$ records, and $P_j=\{x_0,\ldots,x_{j-1}\}$.
+These are proof variables. In general a process knows neither this
+list nor all of its prefixes.
+
+\subsection{Batches}
+
+Initially $L=0$ and finally $L=m$, since even the last put is
+certified by its enqueue. At a step where $L$ rises from $\ell$
+to $u$, \emph{activate} the batch $P_u\setminus P_\ell$.
+Associate with it the positions $\ell,\ldots,u-1$. These batches
+partition all occurrences. For the holder of a grant $r$, call
+$x_r$ its \emph{representative}. It exists by
+Proposition~\ref{prop:grant} and Lemma~\ref{lem:accuracy}.
+Distinct grants have distinct representatives. A holder does not
+have to identify its representative.
+
+\begin{lemma}[Visible boundaries]\label{lem:batch}
+Let $\ell\le r<u$ be the position interval of the holder's batch.
+The family $\V$ used by that holder contains both $P_\ell$ and $P_u$.
+Consequently the computable set
+\begin{equation}\label{eq:pool}
+ C(\V,r)=
+ \left\{x\in\bigcup\V:
+    \forall V\in\V,\quad (x\in V)\ \Longleftrightarrow\ (r<|V|)\right\}
+\end{equation}
+contains $x_r$ and is contained in $P_u\setminus P_\ell$.
+\end{lemma}
+
+\begin{proof}
+By the grant, the score has passed $r$ by the cut immediately
+after the post. So has $L$. At every cut with positive limit the
+prefix of that size is among the public certificates, since every
+index is at most the enrollment count. These certificates persist,
+and $\varnothing$ is explicitly included. Thus the limits on both
+sides of the activation have their prefixes in $\V$, even if the
+post itself caused the activation. All public sets are prefixes,
+so $x_r$ satisfies every test in \eqref{eq:pool}. The two boundary
+tests exclude everything in $P_\ell$ and outside $P_u$.
+\end{proof}
+
+A late certificate can cut an old batch into smaller sets of candidates
+for a new holder. Holders may therefore have different initial pools
+even for the same batch. They may also compete for the same occurrence.
+The following procedure handles both situations.
+
+\subsection{Publishing before testing}
+
+The holder in process $p$ starts with pool $C=C(\V,r)$ and an empty
+set $T$ of failed targets. A trial works as follows.
+\begin{enumerate}
+\item Choose the least $x\in C\setminus T$ in the fixed encoding.
+Append $\offer(x,p,C)$, publishing the current pool, then append
+$\test(x)$.
+\item If the reply to this test contains no earlier $\test(x)$,
+return $\mathrm{value}(x)$.
+\item Otherwise, for each process $j$ append a $\peek$ record.
+For the read corresponding to $j$, add to $C$ all sets $A$ in
+$\offer(x,j,A)$ messages in that reply. After scanning the processes,
+add $x$ to $T$ and start another trial.
+\end{enumerate}
+These tests and reads are themselves ordinary appends. A failed
+tester need not determine the identity of the winner. In the formal
+program one extra $\peek$ ends each failed trial. Its reply is
+ignored. For totality the program has a budget of
+$(|\bigcup\V|+1)(n+3)$ appends for selection.
+It can use a default target for an empty difference and a default
+response at exhaustion. We show that neither case is reachable.
+
+\begin{lemma}[Selection]\label{lem:selection}
+A holder in a batch of size $b$ wins in at most $b$ trials.
+The occurrences returned to different holders are distinct and
+each belongs to its holder's batch.
+\end{lemma}
+
+\begin{proof}
+Consider all holders together in append order, with their representatives
+fixed by the full execution. Every pool contains its owner's representative
+and is contained in that owner's batch. Indeed this holds initially by
+Lemma~\ref{lem:batch}. An offer on $x$ is made from a pool containing
+$x$. Any two such pools therefore belong to the same batch, since
+batches partition the occurrences. All unions after a failed test
+preserve both inclusions. This argument also applies to an offer whose
+tester has not yet run.
+
+Store in the proof, for every tested $x$, the representative of its
+first tester. That tester exits on winning. The stored representatives
+are all distinct because no holder wins twice and grants are distinct.
+If a holder loses a test on $x$, the winning offer preceded the
+winning test, which in turn preceded the losing test. The read for
+the winning process therefore finds that offer, even if the winner
+takes no further steps. By the end of the scan $C$ contains the
+winner's representative.
+
+At the start of each trial the pool thus contains at least $|T|+1$
+distinct occurrences, one representative for each failed target and
+the current holder's own. Each failed target was previously in the pool,
+which only grows. Hence $C\setminus T$ is nonempty and a loss adds a
+fresh member of the fixed batch to $T$. To make the induction explicit,
+at each offer use this count to justify the choice of target, at a test
+record a winner only on the first test, and at a scan use only earlier
+offers. These implications preserve the assertions for interleaved
+trials as well. If the batch has size $b$, a holder cannot finish
+$b$ losses. Each trial uses at most $n+3$ appends and
+$b\le|\bigcup\V|$ by visibility of $P_u$. Thus the defaults are
+unreachable. There is only one first test of each occurrence,
+which proves distinctness.
+\end{proof}
+
+\begin{example}[A forced change of target]\label{ex:help}
+Two processes put $x$ and then $y$, with the encoding of $y$ smaller
+than that of $x$. The writer of $x$ pauses after its put. The writer
+of $y$ certifies $\{x,y\}$, finishes, then starts a dequeue, receives
+number $0$, offers its pool on $y$ and pauses before testing.
+Both items belong to one batch, and the holder's initial pool contains
+both. Now the writer of $x$
+certifies $\{x\}$, finishes and receives number $1$ in a dequeue.
+The new certificate leaves only $y$ in this holder's initial pool.
+It too offers on $y$ and pauses before testing.
+
+If the holder of $0$ wins the test on $y$, the holder of $1$ loses.
+Its scan then acquires $\{x,y\}$ and it returns $x$. If the holder
+of $1$ wins, the holder of $0$ must return $x$. Thus a caller can
+force which value a paused caller will return. With the holder of
+$0$ paused immediately before its test, its two possible values
+shrink to one as the other runs alone through its win. No later
+holder can compete for either occurrence, by Lemma~\ref{lem:selection}
+and its pool invariant. The appends in this example can run one at a
+time, including all physical steps of each append.
+\end{example}
+
+\section{The sequential history}\label{sec:history}
+
+Use one serialization of the appends for the entire completed execution.
+For an index $k$, say a counter \emph{crosses} $k$ at a record where
+its value before is at most $k$ and its value after is strictly greater
+than $k$. Each crossing is unique, but a single record may cross
+several indices.
+
+\begin{lemma}[Placement]\label{lem:placement}
+Each occurrence $x_k$ is activated between its own put and its own
+certificate, inclusive. For each grant $r$, the score crosses $r$
+between the enrollment of the successful attempt and its post,
+inclusive. The activation of $x_r$ is no later than that crossing.
+\end{lemma}
+
+\begin{proof}
+Before the put there are at most $k$ occurrences, so $L\le k$.
+The enqueue's own certificate has size $k+1$. The second assertion
+is Proposition~\ref{prop:grant}. The last follows from $G\le L$.
+\end{proof}
+
+All members of a batch are thus live at its activation. We can
+permute them over that batch's positions. For each granted $r$,
+assign position $r$ to the occurrence actually selected by its
+holder. By Lemma~\ref{lem:selection} these assignments are injective
+within each batch. Fill the unassigned positions of each batch
+bijectively with its remaining occurrences. This gives a list
+$z_0,\ldots,z_{m-1}$ of all occurrences with the same activation
+steps as the original list, position by position.
+
+\begin{proposition}[FIFO order]\label{prop:linear}
+The completed calls have a legal sequential order respecting every
+separation in which all appends of one call precede all appends
+of another.
+\end{proposition}
+
+\begin{proof}
+For each dequeue exhausting its attempts, choose one saturated
+enrollment supplied by Proposition~\ref{prop:empty}. Process the
+records in serialization order, emitting the following block for
+each record, with counters $(L,G)$ just before and $(L',G')$ just after.
+\begin{enumerate}
+\item Emit all empty dequeues assigned to the starting cut of this
+record, in any order.
+\item Emit the enqueues of $z_L,\ldots,z_{L'-1}$ in that order.
+\item Emit the dequeues with numbers $G,\ldots,G'-1$ in that order.
+\end{enumerate}
+Ranges with equal endpoints are empty. Just before this block the
+queue contains exactly $z_G,\ldots,z_{L-1}$, initially the empty
+list. The first step can be nonempty only if $G=L$. The second step
+extends the list to end at position $L'-1$. Since $G'\le L'$, the
+third can remove exactly the requested prefix, and the definitions
+of $z_r$ and the selection procedure give the actual return values.
+The remaining list proves the invariant for the next block.
+
+Every enqueue appears exactly once, by activation. The grant
+bijection of Proposition~\ref{prop:grant} gives every nonempty
+dequeue exactly once. The empty witnesses place all remaining calls
+exactly once. Each call is assigned to a record between its first
+and last append, by Lemma~\ref{lem:placement} and
+Proposition~\ref{prop:empty}. This proves the order assertion,
+including in the presence of ties.
+\end{proof}
+
+The proof uses the freedom to choose the order of a batch after
+seeing the results. In Example~\ref{ex:help}, take the prefix
+ending at the return of the enqueue of $y$, with the writer of $x$
+still paused and no dequeues invoked. If the writer of $y$ now
+runs a dequeue alone, it takes $y$. Alternatively, let the writer
+of $x$ finish before the first dequeue is invoked. The certificate
+$\{x\}$ then forces the first dequeue to take $x$.
+The completed enqueue of $y$ must already be in any linearization
+of the common prefix. Its order relative to $x$ cannot accommodate
+both continuations in a prefix-preserving assignment.
+
+\section{Implementing the unordered log}\label{sec:hardware}
+
+This section gives the implementation needed in
+Section~\ref{sec:records}. The log is a form of atomic
+write-and-snapshot. The construction draws on snapshot
+helping~\cite{collect}, write-and-snapshot techniques~\cite{AW},
+and the descending levels of Afek, Gafni and Morrison~\cite[Algorithms
+3 and~5]{AGM}. David's blurred history with append-registers
+\cite[Chapter~3]{David} also illustrates the distinction between
+seeing earlier contributions and knowing their order. We give the
+algorithm and proof here so that no additional object or
+implementability result is needed.
+
+\begin{proposition}\label{prop:log}
+Using only registers and test-and-set, a process can append a named
+record in finitely many of its own steps. In every finite execution
+of completed appends with fresh names and sequential callers, there
+is a serialization respecting non-overlap in which each reply is
+precisely the set of preceding records.
+\end{proposition}
+
+There are two orders to keep separate. Raw snapshots see the order
+of announcements to single-writer registers. Appends can be serialized
+in a different order because simultaneous scans can see the same set,
+including each other's announcements.
+
+\subsection{Data and code}
+
+Use registers $\News[p]$ for processes $p$, $\Level[k]$ for positive
+integers $k$, and $\Mark[k,l,p]$ for $k\ge0$, $0\le l<n$.
+Use a test-and-set bit $\Bit[k,l]$ at each such pair $k,l$.
+A news register stores a pair $(N,H)$ of sets of records, initially
+$(\varnothing,\varnothing)$. A level register holds a set, initially
+empty. Treat level zero as permanently installed with the empty set.
+A mark register is initially empty and can store one report $(e,V)$
+consisting of a named record and a set of records. A collect of a
+family of $n$ registers consists of $n$ separate reads in a fixed order.
+
+\paragraph{Announce and scan.}
+To append record $e$, process $p$ performs the following steps.
+\begin{enumerate}
+\item Read $(N,H)$ from $\News[p]$, set $N'=N\cup\{e\}$ and write
+$(N',H)$ to $\News[p]$.
+\item Perform $n+2$ collects of all news registers.
+If some consecutive pair of collects agrees in the first component
+at every process, take the earliest such pair and set $R$ to the
+union of those first components. Otherwise choose the least $j$
+whose first component grew in size by at least two from the first
+collect to the last. Take $R$ from the \emph{second} component
+read at $j$ in the last collect.
+\item Save $(N',R)$ to $\News[p]$ and write $R$ to $\Level[|R|]$.
+\end{enumerate}
+
+\paragraph{Descend.}
+For $k=|R|-1,|R|-2,\ldots,0$, read $V=\Level[k]$ and enter the
+contest below with report $(e,V)$. Include the caller's own report
+in the result even if absent. Let $A$ be the set of first components
+of these reports and $U$ the union of their second components.
+If
+\[
+ (k=0\text{ or } U\ne\varnothing)\qquad\text{and}\qquad e\notin U,
+\]
+stop and return $(U\cup A)\setminus\{e\}$. Otherwise descend further.
+
+\paragraph{Contest at level $k$.}
+For stages $l=n-1,n-2,\ldots,0$ perform the following.
+\begin{enumerate}
+\item Write the report to $\Mark[k,l,p]$. Collect all $\Mark[k,l,j]$
+at this level and stage. Form the set of distinct reports seen.
+\item If its size is $l+1$, apply $\tas$ to $\Bit[k,l]$. If the old
+bit was zero, win the contest at this stage and return that set to
+the descending loop. In all other cases continue to the next stage.
+\end{enumerate}
+
+In the program a missing helper or loop exhaustion gives an empty
+set as a fallback. All loops are finite regardless of the data read.
+In particular, once $R$ is obtained the number of levels is fixed.
+We prove that no fallback is reached in a completed execution.
+
+\subsection{Raw cuts and participation}
+
+\begin{lemma}[Raw snapshot]\label{lem:raw}
+For each append, $R$ is exactly the set of records announced at
+some cut strictly after its announcement and before its save.
+\end{lemma}
+
+\begin{proof}
+Only process $p$ writes $\News[p]$. Its first component grows by
+one at each announcement and stays unchanged at a save. Its second
+component changes only at saves. With two agreeing consecutive
+collects, every first component has the observed value at the cut
+between those collects, by monotonicity.
+
+Otherwise each of $n+1$ adjacent pairs shows a strict increase for
+some process. At least one process shows two such increases and is
+eligible as a helper. Between the two reads of the chosen process
+in the first and last collects there were at least two fresh
+announcements by that process. Between them it saved the result
+of a scan begun after the first read. The second component at
+the last read holds that result or the result of a still later
+completed scan. In either case the whole interval from the
+helper's announcement to its save lies within the present scan.
+Induction on physical save time proves the claim, even when the
+helper itself used a helper.
+\end{proof}
+
+All raw sets therefore contain their own records and form a chain
+under inclusion. They are ordered by size, with equal sizes giving
+equal sets. Once a positive level $k$ is installed, every subsequent
+write to it has the same value $R_k$. Write $R_0=\varnothing$.
+A report at level $k$ contains either an empty observation or $R_k$.
+This holds also when the first installation comes during the contest.
+
+\begin{lemma}[Single participation]\label{lem:floor}
+If every physical step of append $a$ precedes every step of append
+$b$, then $b$ visits no level below the size of the raw set of $a$.
+In particular at most one append of each process visits a given level.
+\end{lemma}
+
+\begin{proof}
+Put $k=|R(a)|$. The raw set of $b$ strictly contains $R(a)$, which
+does not include $b$'s record. At level $k$ the latter append would
+itself read $R_k=R(a)$. Every report read in that contest comes from
+an actual write at that level. Its second component is a subset of
+$R_k$, even if marks could be overwritten. Since the visitor includes
+its own observation, the union is $R_k$. The stopping rule therefore
+prevents descent below $k$. Append $a$ visits only levels strictly
+below $k$. Sequential calls of each process thus use disjoint levels.
+\end{proof}
+
+The proof of Lemma~\ref{lem:floor} uses neither the cardinality bound
+on contest participation nor the existence of a contest winner.
+This is the reason for explicitly including one's own report.
+
+\subsection{A contest gives a prefix}
+
+\begin{lemma}\label{lem:contest}
+At a fixed level each visitor wins exactly one stage. Call its winning
+stage its ticket. Tickets of distinct visitors differ, and the set
+returned by each visitor consists exactly of the reports of visitors
+with tickets at most its own.
+\end{lemma}
+
+\begin{proof}
+By Lemma~\ref{lem:floor} the $n$ mark registers of a stage are each
+written at most once. The reports distinguish their writers by fresh
+record names. By downward induction at most $l+1$ visitors reach
+stage $l$. The bound holds at the first stage. If exactly $l+1$
+visitors reach a stage, the last writer sees all $l+1$ reports
+in its subsequent collect. There is therefore at least one test,
+and exactly the first test succeeds. At most $l$ visitors proceed.
+If fewer than $l+1$ reach the stage, at most $l$ can proceed anyway.
+In particular the sole visitor reaching stage zero, if any, wins.
+
+A winner saw $l+1$ distinct reports, so it saw every visitor to
+its stage. These are precisely the visitors with winning stage at
+most $l$, since stages are traversed in descending order. There is
+at most one winner per stage.
+\end{proof}
+
+\subsection{Linking different levels}
+
+Every append stops, at latest at level zero. Suppose append $a$
+stops at level $k$. Its union of observations is exactly $R_k$,
+since the stopping condition requires a nonempty observation at
+positive levels. Its own record $e_a$ is outside $R_k$. If $I_a$
+is the returned set with $e_a$ added back, then
+\begin{equation}\label{eq:inclusive}
+ I_a=R_k\ \cup\
+ \{e_b:b\text{ visits }k\text{ with ticket at most that of }a\}.
+\end{equation}
+
+\begin{proof}[Proof of Proposition~\ref{prop:log}]
+Order all appends by increasing stopping level, breaking ties by
+increasing ticket at that level. For any two appends $a$ before $b$
+in this order we show $e_a\in I_b$ and $e_b\notin I_a$.
+At a common stopping level both assertions follow from
+\eqref{eq:inclusive}, the exclusion of $e_b$ from the installed
+set, and Lemma~\ref{lem:contest}.
+
+Suppose $a$ stops at $k$ and $b$ at $l>k$. The sets at both
+levels are installed and $R_k\subseteq R_l$. Thus $e_b\notin R_k$.
+Also $b$ never visited level $k$, so $e_b\notin I_a$.
+If $e_a\in R_l$ there is nothing more to prove. Otherwise $|R(a)|>l$,
+since a smaller or equal raw set would be contained in $R_l$ and
+contains $e_a$. So $a$ passed through $l$. At that level its union
+of observations must have been empty, since otherwise it would have
+stopped there. The visitor $b$ saw a nonempty union. By
+Lemma~\ref{lem:contest}, the unions are nested in ticket order, so
+$a$ had the earlier ticket at $l$. Equation~\eqref{eq:inclusive}
+then gives $e_a\in I_b$.
+
+Every record in an inclusive result has an actual source among
+the appends, either by Lemma~\ref{lem:raw} or by the contest.
+Removing the caller's own record now gives exactly the predecessors.
+Finally, if all steps of $a$ precede all steps of $b$, the stopping
+level of $a$ is strictly less than $|R(a)|$ and that of $b$ is at
+least $|R(a)|$ by Lemma~\ref{lem:floor}. This proves preservation of
+non-overlap. Termination follows from the finite loops.
+\end{proof}
+
+\section{Physical executions and progress}\label{sec:progress}
+
+\begin{proof}[Proof of Theorem~\ref{th:main}]
+Inline the append implementation at each call site.
+All records, reports and register values are finite. Use distinct
+tags for news, level and mark registers, and code their indices by
+iterating a pairing function on natural numbers. Code $(k,l)$ in the
+independent bit bank by the same pairing function. Finite products,
+tagged alternatives and lists have self-delimiting binary codes.
+A finite set is encoded as a list in a fixed order of the element
+codes. A nonempty tag on stored values reserves the empty string for
+the initial value. Decoding the initial string gives the empty
+structured cell. Injective addresses and decoding after encoding
+give a one-for-one implementation of all the shared steps.
+
+A call uses two appends to enqueue or a finite number of appends
+to dequeue. In the latter case the first response fixes the bound
+on attempts and the successful post, if any, fixes the bound on
+selection. Each append itself finishes after finitely many steps by
+the bounds on collects, levels and stages. The finite bounds work
+even if fallback branches are included. Thus termination is independent
+of the safety proof, and a process receiving infinitely many steps
+cannot remain in the same call forever.
+
+Take any finite prefix. In a separate continuation, allow no new
+invocations and give the processes steps cyclically. Each pending
+operation terminates, so after a finite number of steps all calls
+are complete. This continuation is only a witness for the proof.
+No assumption is made about which processes run in the actual future.
+
+In this completed execution decompose each call into the physical
+transcripts of its appends. Each has a fresh name and takes at least
+one physical step. Proposition~\ref{prop:log} supplies a common
+serialization for all these appends. A caller's successive appends are
+non-overlapping. Induction along its transcript therefore reproduces
+exactly its arguments and replies in the client of
+Section~\ref{sec:records}, including all choices depending on previous
+replies. Calls separated by a return and a later invocation have all
+their respective appends in that order. Proposition~\ref{prop:linear}
+now gives a legal sequential queue history respecting real time.
+It includes exactly the invocations of the original prefix, retaining
+all its responses and supplying responses to its pending calls.
+This proves linearizability and completes the construction.
+\end{proof}
+
+\section{Machine verification}\label{sec:lean}
+
+In \code{TruthMines/CommonTwoQueue}, the Lean~4 theorem
+\code{waitFreeExactFIFO} takes $n\ge2$ and supplies a driver,
+proofs of effectiveness and correctness, and a controller on a
+single private bit string.
+The driver \code{Queue.binary} is executable. A scheduler supplies
+invocations, process ticks and pauses. A tick of a busy process
+performs one primitive action or returns the result. The driver
+can see the process identifier, the local call number, the request
+and the replies so far in that invocation. In particular it has
+no input carrying a serialization or the state of another process.
+
+\paragraph{Finite control.}
+The next instruction can be recovered by replay from the local
+transcript. This can take considerable time. The proof checks that
+the function is primitive recursive on standard encodings, including
+on arbitrary finite reply sequences. Inlining uses the number of
+remaining physical replies as a bound on the number of completed
+subcalls during replay. The controller stores the local context in
+a continuation word. A tag distinguishes a bit reply from a register
+reply, and a write needs no incoming data. A return resets the private
+word to encode the next call number. The controller is realized by a
+finite table of instructions on local counters with bit input and
+output. Each referenced counter can in turn be represented by the head
+position on a two-way tape with a permanent mark at the origin.
+
+\paragraph{Proof guide.}
+The following are entry points for the main arguments. Each row gives
+module names relative to the development directory.
+\begin{center}
+\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+Argument & Modules \\
+\midrule
+Client and its observations & \code{Records}, \code{Client}, \code{QueueOrigin}\\
+Insertion and bounds & \code{Parking}, \code{Score}, \code{Ledger}\\
+Grant and empty witnesses & \code{Witness}, \code{Awards}, \code{Absence}\\
+Certified batches & \code{Views}, \code{Crossings}, \code{Batches}\\
+Failed probes and winners & \code{Allocation}, \code{Probe}, \code{Matching}\\
+Sequential order & \code{Permutation}, \code{Blocks}, \code{Completed}\\
+Raw snapshots and levels & \code{Log}, \code{Snapshot}, \code{Levels}, \code{Single}\\
+Contests and serialization & \code{Roster}, \code{Nested}, \code{Serialize}, \code{LinearLog}\\
+Individual progress and completion & \code{Freedom}, \code{Extension}, \code{Criterion}\\
+Binary memory and controller & \code{Wire}, \code{Controller}, \code{Main}\\
+Effective computation & \code{Effective/Driver}, \code{Counter/Control}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The proof assigns hidden representatives and chooses an order only
+when reasoning about executions. It proves that changing hidden
+ownership tags without changing the visible data cannot affect the
+next probe. Similarly, the proof of the log derives the full set of
+visitors from the physical steps. Only the protocol's own reads,
+writes and test-and-set replies are used at run time.
+
+\paragraph{Independent specification.}
+The \href{https://github.com/tomato414941/truth-mines/pull/473}{supplement}
+derives \code{AtlasA.Shared.TCS3416} directly from
+\code{waitFreeExactFIFO} using the TCS500 definitions~\cite{TCS}.
+It implements the counter table on the specified multitape machine
+and relates scheduler configurations after every event. The relation
+tracks both banks, private words, pending invocation times and the
+history of calls, including the times and values of all responses.
+The proof of the queue itself has no dependency on TCS500.
+
+\bibliographystyle{plain}
+\bibliography{references}
+
+\end{document}
