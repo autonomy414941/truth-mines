@@ -104,10 +104,13 @@ open scoped BigOperators Classical LSeries.notation
 Support, `p₁`-Dependent Product-Weight Signed Interval Discrepancy, `π_win(D, N) / φ(p₁ * c)`
 Main Term, and Interval-Common Weight Substitution Boundary -/
 
-/-- **Pascadi Definition 5.1 (`arXiv:2505.00653`, p. 27) Well-Factorable Support `D_well(D)`**:
-A positive squarefree integer `d = p₁ p₂ ⋯ p_r` (`p₁ > p₂ > ⋯ > p_r` primes) belongs to `D_well(D)`
-iff for every `1 ≤ j ≤ r`, `p₁ ⋯ p_{j-1} p_j^2 ≤ D`. Since `d` is squarefree, `p₁ ⋯ p_{j-1}` is
-identically `∏ q ∈ d.primeFactors.filter (· > p_j), q`. -/
+/-- **Squarefree Iwaniec-Weight Subset `𝒟_well(D) ∩ {squarefree}` of Pascadi Definition 5.1
+(`arXiv:2505.00653`, p. 27)**:
+A positive squarefree integer `d = p₁ p₂ ⋯ p_r` (`p₁ > p₂ > ⋯ > p_r` primes) satisfies the
+well-factorable inequalities iff for every `1 ≤ j ≤ r`, `p₁ ⋯ p_{j-1} p_j^2 ≤ D`. Note that Pascadi
+Definition 5.1 itself allows repeated prime factors (e.g. `9 ∈ 𝒟_well(27)`); that general set
+`InPascadiDWellGeneral` and the zero-difference restriction for squarefree linear-sieve weights are
+formalized in `BilinearR12CauchySchwarzAndSubBVSwitching.lean`. -/
 def InPascadiDWellNat (D d : ℕ) : Prop :=
   1 ≤ d ∧ Squarefree d ∧
     ∀ p ∈ d.primeFactors, (∏ q ∈ d.primeFactors.filter (fun q => p < q), q) * p ^ 2 ≤ D
@@ -5371,12 +5374,14 @@ odd prime `d` with `d ^ 2 ≤ D_j` gives `+1`). -/
 def pascadiOneStepCollarUpperWeight (D_j d : ℕ) : ℝ :=
   if d % 2 = 1 ∧ ((d = 1 ∧ 1 ≤ D_j) ∨ (Nat.Prime d ∧ d ^ 2 ≤ D_j)) then 1 else 0
 
-/-- **Non-Vacuity Witness Theorem for `siftedTwinCandidates_ge_of_pascadiProductWeights`**:
-Certifies that on Pascadi's concrete partition `pascadiCollarPartition K_col N` and concrete
-retreated variable levels `pascadiBaseLevel ε_P N` and `pascadiCollarLevel K_col ε_P N`, the
-nontrivial 1-step Brun product weights `pascadiOneStepLowerWeight` and
-`pascadiOneStepCollarUpperWeight` (`w(1) = 1`, `w_col(j, p₁) = 1`) satisfy **every hypothesis** of
-`siftedTwinCandidates_ge_of_pascadiProductWeights` for all sufficiently large `N`. -/
+/-- **Structural Non-Vacuity Witness for `siftedTwinCandidates_ge_of_pascadiProductWeights`**:
+Certifies that on `pascadiCollarPartition K_col N`, `pascadiBaseLevel ε_P N`, and
+`pascadiCollarLevel K_col ε_P N`, the nontrivial 1-step Brun weights `pascadiOneStepLowerWeight`
+and `pascadiOneStepCollarUpperWeight` satisfy all pointwise divisibility and `D_well` support
+hypotheses of `siftedTwinCandidates_ge_of_pascadiProductWeights`. (Note: 1-step Brun has negative
+asymptotic main-term density `1 - ∑_{3 ≤ p < P₀} 1/(p-1) < 0` for `P₀ > 11`; achieving the positive
+Buchstab density `0.6244 W` in the master theorem requires multi-step Rosser–Iwaniec linear-sieve
+weights with `2 ≤ ε_P * K_col`.) -/
 theorem eventually_pascadiProductWeights_concrete_witness_nonvacuous
     {K_col : ℕ} {ε_P : ℝ} (hK : 1 ≤ K_col) (hεP_pos : 0 < ε_P) (hεP_hi : ε_P ≤ 1 / 100) :
     ∀ᶠ N : ℕ in Filter.atTop,
