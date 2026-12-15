@@ -364,7 +364,37 @@ literature hypotheses baked into definitions:
      `inSchmidtCone_two_schurGraphDilate_of_isSeparable`,
      `isDecomposableMap_of_forall_isPPT_schurGraphDilate_inSchmidtCone_two`,
      `forall_fin3_fin4_isPPT_inSchmidtCone_two_of_schurGraphDilate`).
-16. **`Main.lean` — Target Propositions, Two-Way Biconjugate, Choi-Lifting, Pure-Image Rank, Pseudoinverse-Free `Gr(2, 4)` Hodge-Dual & Choi-Swapped `I_3` Equivalences, and Cross-Dimensional Reductions**:
+16. **`SchurGraphGaugeAndHyperplane.lean` — Homogeneous `5`-D Hyperplane Cone Duality, Full `GL` Schur-Graph Gauge Group, Unconditional Scalar-Plus-Rank-One Woronowicz–Gram Settlement Across All `3 ⊗ 3` Entangled PPT States, and `4 ⊗ 4` (`E35`) Rank-`≤ 5` & Hodge-Dual Block Structure**:
+   - **Homogeneous `5`-D hyperplane Schur-graph `HasSchmidtRankAtMost 2` & Question 3.9 bridge**
+     (`hasSchmidtRankAtMost_two_schurGraphMatrix_mulVec_of_orthog_hyperplane`,
+     `inSchmidtCone_two_schurGraphDilate_of_hyperplane_sum`,
+     `choiMatrix_nonneg_on_qutrit_coupling_hyperplane`,
+     `forall_fin3_fin4_isPPT_inSchmidtCone_two_of_hyperplane_nonneg`):
+     eliminates the quadratic inhomogeneous term from the `St(2, 3)` `I_3`-Schur inequality, proving
+     that `choiMatrix κ'` is nonnegative on the `≥ 5`-dimensional homogeneous complex hyperplane
+     `(ℂ³ ⊗ uᗮ) ∩ (Z u)ᗮ` for *every* `u ∈ ℂ³ \ {0}`.
+   - **Full local `GL_{d+1}(ℂ) × GL_n(ℂ)` gauge group of `schurGraphDilate`**
+     (`schurGraphDilate_add_scalar_eq_localCongruence`,
+     `inSchmidtCone_schurGraphDilate_add_scalar_iff`,
+     `schurGraphDilate_bobSimilarity`,
+     `inSchmidtCone_schurGraphDilate_bobSimilarity_iff`):
+     proves exact two-way `InSchmidtCone k` invariance under scalar shifts `D_i ↦ D_i + α_i • 1`
+     (allowing canonical traceless `𝔰𝔩_3(ℂ)` or zero-eigenvalue gauge fixing) and simultaneous
+     similarity `D_i ↦ B_invᴴ * D_i * Bᴴ`.
+   - **Complete unconditional Woronowicz–Gram settlement of all scalar-plus-rank-one-functional couplings `D'_i = α_i I_3 + ζ_i w_0ᴴ` across all `3 ⊗ 3` entangled PPT states**
+     (`inSchmidtCone_two_schurGraphDilate_of_orthog_eigenspace`,
+     `inSchmidtCone_two_schurGraphDilate_of_scalar_add_rankOne`,
+     `isDecomposableMap_of_swapped_qutrit_identityLift_orthog_eigenspace`):
+     combines scalar-shift gauge invariance, `3 ⊗ 2` Woronowicz separability, and unitary Gram
+     freedom to settle **every** `3 ⊗ 3` `IsPPT` operator `ρ` (including all entangled UPB and edge
+     states of arbitrary birank) unconditionally for all couplings acting as scalars on a `2`-plane
+     `w_0ᗮ ⊂ ℂ³`.
+   - **Unconditional `4 ⊗ 4` (`E35`) rank-`≤ 5` Krylov product-kernel & Lee Case-2 `InSchmidtCone 3` theorem and `Gr(2, 4)` full-map CP local-graph positivity**
+     (`exists_product_kernel_of_hasOperatorRankAtMost_fin4_five`,
+     `inSchmidtCone_three_of_isPPT_fin4_fin4_of_product_kernel`,
+     `inSchmidtCone_three_of_isPPT_fin4_fin4_of_rank_or_ptRank_le_five`,
+     `hodgeDual_fullMap_localGraph_choi_posSemidef_and_decomposable_iff`).
+17. **`Main.lean` — Target Propositions, Two-Way Biconjugate, Choi-Lifting, Pure-Image Rank, Pseudoinverse-Free `Gr(2, 4)` Hodge-Dual & Choi-Swapped `I_3` Equivalences, and Cross-Dimensional Reductions**:
    - Defines `QuquartPPTSchmidtNumberThree`, `QuquartTwoPositiveMapsDecomposable`,
      `QutritQuquartPPTSchmidtNumberThree`, `FourByFivePPTSchmidtNumberAtMostThree`, and
      `QutritTwoPositiveMapsDecomposable`.

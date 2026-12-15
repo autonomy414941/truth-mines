@@ -13,6 +13,7 @@ import TruthMines.QuquartPPTSchmidtNumber.TwoQubitAndAnisotropicPeel
 import TruthMines.QuquartPPTSchmidtNumber.WoronowiczAndQutritDecomposability
 import TruthMines.QuquartPPTSchmidtNumber.HodgeDualAndFourDimensionalSplit
 import TruthMines.QuquartPPTSchmidtNumber.KrylovLowRankAndSchurGraph
+import TruthMines.QuquartPPTSchmidtNumber.SchurGraphGaugeAndHyperplane
 
 /-!
 # Open Quantum Problems E35: Schmidt Number of Two-Ququart PPT States and `2`-Positive Maps
@@ -1157,5 +1158,69 @@ theorem not_qutritQuquartSN3_of_forall_isPPT_schurGraphDilate_inSchmidtCone_two
     ¬ QutritQuquartPPTSchmidtNumberThree := by
   rintro ⟨ρ, _, hPPT, hnotS2⟩
   exact hnotS2 ((forall_fin3_fin4_isPPT_inSchmidtCone_two_of_schurGraphDilate hSG).2 ρ hPPT)
+
+/-- **Homogeneous `5`-D Hyperplane Choi Nonnegativity & Question 3.9 Reduction**:
+for every `St(2, 3)` `I_3`-Schur lift `(κ', D')`, `choiMatrix κ'` is nonnegative on the
+`≥ 5`-dimensional homogeneous complex hyperplane `(ℂ³ ⊗ uᗮ) ∩ (Z u)ᗮ` for every `u ∈ ℂ³ \ {0}`, and
+if every `1`-positive `κ' : M_3(ℂ) →ₗ[ℂ] M_3(ℂ)` nonnegative on all such hyperplanes is
+decomposable, then `¬ QutritQuquartPPTSchmidtNumberThree` holds unconditionally. -/
+theorem not_qutritQuquartSN3_of_forall_hyperplane_nonneg_isDecomposable
+    (hHyp : ∀ (κ' : Matrix (Fin 3) (Fin 3) ℂ →ₗ[ℂ] Matrix (Fin 3) (Fin 3) ℂ)
+      (D' : Fin 3 → Matrix (Fin 3) (Fin 3) ℂ),
+      IsKPositive 1 κ' →
+      (∀ (u : Fin 3 → ℂ), u ≠ 0 → ∀ (ψ : Fin 3 × Fin 3 → ℂ),
+        (∀ i : Fin 3, star u ⬝ᵥ (fun b => ψ (i, b)) = 0) →
+        star u ⬝ᵥ (∑ i : Fin 3, (D' i)ᴴ.mulVec (fun b => ψ (i, b))) = 0 →
+        0 ≤ (star ψ ⬝ᵥ (choiMatrix κ').mulVec ψ).re) →
+      IsDecomposableMap κ') :
+    ¬ QutritQuquartPPTSchmidtNumberThree := by
+  rintro ⟨ρ, _, hPPT, hnotS2⟩
+  exact hnotS2 ((forall_fin3_fin4_isPPT_inSchmidtCone_two_of_hyperplane_nonneg hHyp).2 ρ hPPT)
+
+/-- **Unconditional Woronowicz–Gram Settlement of Scalar-Plus-Rank-One-Functional Couplings
+`D'_i = α_i I_3 + ζ_i w_0ᴴ` Across All `3 ⊗ 3` Entangled PPT States**:
+for *every* `3 ⊗ 3` `IsPPT` operator `ρ` (including all entangled UPB and edge states of arbitrary
+birank) and *every* coupling family `D' : Fin 3 → M_3(ℂ)` acting as scalars `α_i` on `w_0ᗮ ⊂ ℂ³`
+(`w_0 ≠ 0`), `schurGraphDilate D' ρ` lies unconditionally in `InSchmidtCone 2`, and dually every
+`St(2, 3)` `I_3`-Schur lift with such couplings has both `IsDecomposableMap κ'` and
+`IsDecomposableMap (trivialLift Fin.castSuccEmb κ' + choiRankLift 1 D')`. -/
+theorem qutrit_ppt_orthog_eigenspace_schurGraphDilate_inSchmidtCone_two
+    (D' : Fin 3 → Matrix (Fin 3) (Fin 3) ℂ)
+    {w₀ : Fin 3 → ℂ} (hw₀ : w₀ ≠ 0)
+    (α : Fin 3 → ℂ)
+    (heig : ∀ (i : Fin 3) (u : Fin 3 → ℂ), star w₀ ⬝ᵥ u = 0 → (D' i).mulVec u = α i • u)
+    {ρ : Matrix (Fin 3 × Fin 3) (Fin 3 × Fin 3) ℂ} (hPPT : IsPPT ρ) :
+    InSchmidtCone 2 (schurGraphDilate D' ρ) :=
+  inSchmidtCone_two_schurGraphDilate_of_orthog_eigenspace D' hw₀ α heig hPPT
+
+/-- **Unconditional Single-Product-Kernel and Birank-`(5, 5)` / Rank-`≤ 5` Two-Ququart (`4 ⊗ 4`,
+`E35`) `InSchmidtCone 3` Theorem**:
+every `4 ⊗ 4` `IsPPT` operator admitting a nonzero product vector in `ker ρ ∪ ker ρ^{T_B}`, and
+hence unconditionally **every `4 ⊗ 4` `IsPPT` operator with `HasOperatorRankAtMost 5 ρ` or
+`HasOperatorRankAtMost 5 (partialTransposeB ρ)` (covering all birank-`(5, 5)` two-ququart edge and
+non-edge PPT states)**, lies in `InSchmidtCone 3`. -/
+theorem ququart_ppt_rank_or_ptRank_le_five_inSchmidtCone_three
+    {ρ : Matrix (Fin 4 × Fin 4) (Fin 4 × Fin 4) ℂ} (hPPT : IsPPT ρ)
+    (hrank : HasOperatorRankAtMost 5 ρ ∨ HasOperatorRankAtMost 5 (partialTransposeB ρ)) :
+    InSchmidtCone 3 ρ :=
+  inSchmidtCone_three_of_isPPT_fin4_fin4_of_rank_or_ptRank_le_five hPPT hrank
+
+/-- **`Gr(2, 4)` Full-Map CP Local-Graph Positivity & Block-Unitary Decomposability Equivalence
+(`E35`)**:
+for every `2`-positive `Φ : M_4(ℂ) →ₗ[ℂ] M_4(ℂ)` and `[V | W] ∈ U(4)`, both `8 × 8` diagonal Choi
+matrices `C_{Vᴴ Φ V}` and `C_{Wᴴ Φ W}` and every local-Bob graph Choi matrix
+`C_{(V + W K)ᴴ Φ (V + W K)}` (`K ∈ M_2(ℂ)`) are positive semidefinite while `Φ` is decomposable iff
+its `[V | W]`-rotated block map `codomainCongruenceMap (hodgeDualUnitary V W)ᴴ Φ` is decomposable. -/
+theorem ququart_hodgeDual_fullMap_localGraph_choi_posSemidef_and_decomposable_iff
+    {Φ : Matrix (Fin 4) (Fin 4) ℂ →ₗ[ℂ] Matrix (Fin 4) (Fin 4) ℂ} (hΦ : IsKPositive 2 Φ)
+    {V W : Matrix (Fin 4) (Fin 2) ℂ}
+    (hV : Vᴴ * V = 1) (hW : Wᴴ * W = 1) (hVW : V * Vᴴ + W * Wᴴ = 1) :
+    (choiMatrix (codomainCongruenceMap Vᴴ Φ)).PosSemidef ∧
+      (choiMatrix (codomainCongruenceMap Wᴴ Φ)).PosSemidef ∧
+      (∀ K : Matrix (Fin 2) (Fin 2) ℂ,
+        (choiMatrix (codomainCongruenceMap (V + W * K)ᴴ Φ)).PosSemidef) ∧
+      (IsDecomposableMap (codomainCongruenceMap (hodgeDualUnitary V W)ᴴ Φ) ↔
+        IsDecomposableMap Φ) :=
+  hodgeDual_fullMap_localGraph_choi_posSemidef_and_decomposable_iff hΦ hV hW hVW
 
 end TruthMines.QuquartPPTSchmidtNumber
