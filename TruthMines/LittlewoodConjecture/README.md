@@ -560,3 +560,23 @@ Dirichlet estimate `L(x, y) ≤ 1 / 2`.
   `metallic_subquadratic_p_three_halves_zero_run_bound`,
   `metallic_cubic_ostrowski_zero_run_ceiling_of_lower_bound`,
   `littlewoodPair_sqrt_sq_add_one_of_subcubic_ostrowski_zero_runs`).
+* `NegationAutomatonAndDisjointPrimeZeroRunPacking.lean` — Two-state `{0, 1}` Boolean negation
+  carry automaton, exact single-stream `(0, 0, ...)` vs `(b_k, 0, b_{k+2}, 0, ...)` dichotomy,
+  maximal-alternating wave conservation law, single-stream `+√3` Ostrowski equivalence (`-√3`
+  eliminated), and disjoint prime zero-run Cesàro packing obstruction: proves that `0 ∈ ℝ` has
+  identically vanishing inhomogeneous Ostrowski remainders, digits, and two-sided errors
+  (`inhomOstrowski_at_zero`), collapsing the negation carry stream
+  `κ_N(β) = ostrowskiAddCarry b β (-β) N` to a **2-state `{0, 1}` Boolean automaton** whenever
+  `∀ n, 2 ≤ b n` (`ostrowskiNegationCarry_two_state_boolean_automaton`); proves that across any
+  `-β` zero run `[A, B]` (`1 ≤ A`, `A + 4 ≤ B`), `+β` on `[A + 2, B - 2]` either vanishes
+  identically or alternates `(b_k, 0, b_{k+2}, 0, ...)`
+  (`negation_zero_run_exact_single_stream_dichotomy`), and proves the `Bad(ℝ)`-free remainder
+  invariant `z_{A + 2t}(β) - D_{A + 2t - 1} = z_A(β) - D_{A - 1}` producing
+  `1 ≤ q^* = Q_{A - 1} - q_A(β) ≤ Q_{A - 1}` with `‖-q^* cfReal b - β‖ < 2 / Q_{A + 2 R}`
+  (`maximal_alternating_wave_exact_invariant_and_approx`); establishes the complete single-stream
+  `+√3` equivalence `TwistedInhomogeneousDecay 2 √3 ↔ (HasArbitrarilyLongOstrowskiZeroRuns √2 √3 ∨ HasArbitrarilyLongOstrowskiMaxAltRuns √2 √3)`
+  forcing `LittlewoodPair √2 √3` (`sqrt2_sqrt3_single_stream_plus_sqrt3_equivalence`); and proves
+  pairwise disjointness and exact Cesàro packing `∑_{p ∈ P_set} Z_p.card ≤ M - N₀` across all
+  primes / pairwise-coprime multipliers up to `(1 + √2)^L / 8` on putative counterexamples
+  (`disjoint_coprime_zero_run_cesaro_packing_bound`,
+  `sqrt2_sqrt3_prime_zero_run_cesaro_packing`).

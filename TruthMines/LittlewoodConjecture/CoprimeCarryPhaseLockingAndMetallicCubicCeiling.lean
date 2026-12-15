@@ -1385,7 +1385,6 @@ theorem sqrt2_sqrt3_critical_O1_pell3_consecutive_zero_run_criterion
   have hb₂ : ∀ n, 1 ≤ b₂ n := by rw [hb₂_eq]; intro _; norm_num
   have hroot2 : metallicRoot 2 = 1 + Real.sqrt 2 := by
     dsimp [metallicRoot]
-    push_cast
     have h8 : (2 : ℝ) ^ 2 + 4 = (2 : ℝ) ^ 2 * 2 := by norm_num
     rw [h8, Real.sqrt_mul (by norm_num), Real.sqrt_sq (by norm_num)]
     ring
