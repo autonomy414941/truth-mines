@@ -45,12 +45,18 @@ import TruthMines.SmoothPoincare4D.GeometricStrandReidemeisterLift
 import TruthMines.SmoothPoincare4D.GeometricStrandReidemeister3Lift
 import TruthMines.SmoothPoincare4D.ConcreteCoupledKirbySmoothModel
 import TruthMines.SmoothPoincare4D.HopfDegreeTwoAndContractibleKirbyBridge
+import TruthMines.SmoothPoincare4D.BijectiveStrandAndSaddleParity
+import TruthMines.SmoothPoincare4D.BandSumSaddleCobordismChainMap
+import TruthMines.SmoothPoincare4D.ParallelCopyCableAndThreeToTwoSlide
+import TruthMines.SmoothPoincare4D.TwoCableCohomologyAndBeltEvalInjection
+import TruthMines.SmoothPoincare4D.GeometricBeltDiscriminantAndSurvival
+import TruthMines.SmoothPoincare4D.DottedOneHandleWordAndCellularBoundary
 
 /-!
 # Top-Level Synthesis and Open Target Specification for the 4D Smooth Poincaré Conjecture Campaign
 
 Records the machine-checked algebraic, combinatorial, and conditional-invariant theorems of
-`TruthMines.SmoothPoincare4D` (Pillars I–XXIII) together with the flagship open target specification
+`TruthMines.SmoothPoincare4D` (Pillars I–XXIV) together with the flagship open target specification
 (`SmoothPoincareConjecture4DQuestion`) bound directly to Mathlib's
 `ContinuousMap.HomotopyEquiv.NonemptyDiffeomorphSphere M 4`.
 
@@ -280,6 +286,24 @@ Scope separation between Lean-verified statements and remaining geometric bridge
   seed-scoped balanced `(1, 2)`-handlebody bridge `SeedScopedContractibleKirbyBridge` with two
   linearly independent surviving classes and zero `NonSpherePolyTower`
   (`HopfDegreeTwoAndContractibleKirbyBridge.lean`).
+* `FramedCableBeltDiscriminantAndDotted12Audit` (settled, Pillar XXIV): bijective strand-component
+  colorings (`components_unique`, `hopfLink_not_one_bijective_component`) and `2 → 2` single
+  orientable saddle impossibility (`no_single_orientable_saddle_two_to_two`,
+  `BijectiveStrandAndSaddleParity.lean`); 3D band-sum saddle cobordism chain maps & isolated-circle
+  unit/dotted/counit maps (`BandSumSaddleCobordismChainMap.lean`); Manolescu–Neithalath `2 r_i + |α_i|`
+  strand-count formula, `3 → 2` band-sum fusion on `(r₁ = 1, α₁ = 0)` cabled Hopf
+  (`hopfMN10AntiparallelDiagram → hopfMN10SlidUnlinkDiagram`), fixed-`α` antiparallel-pair
+  introduction, and `+1`-framed `3 → 2` parallel-copy slide (`ParallelCopyCableAndThreeToTwoSlide.lean`);
+  universal `(r₁ = 1, α₁ = 0)` `ZH²` split-`R²` survival vs. `(r = 0, α : 0 → 1)` single-strand
+  belt-cone vanishing and `2^m` single-seed span-restricted Künneth propagation
+  (`TwoCableCohomologyAndBeltEvalInjection.lean`); genuine geometric belt-quotient evaluation via
+  `hopfHTwoEquiv` and exact Frobenius discriminant `det = -(h² + 4t)` (`h = t = 0` undeformed
+  collapse vs. `h² + 4t ≠ 0` étale survival, `GeometricBeltDiscriminantAndSurvival.lean`); and
+  Akbulut dotted `(1, 2)`-handlebody diagrams with diagram-derived `derivedIncidence12`,
+  machine-checked Hurewicz theorem (`π₁ = 1 ⟹ H₁^{cell} = 0`), dot-zero boundary surgery
+  determinant (`det !![0, 1; 1, f] = -1`), Montague–Sullivan (`arXiv:2606.29452`) 1D rational-input
+  & Rozansky–Willis `1`-handle lasso comparison (`3 ≤ |attachingWord|`), and `1`-handle-aware
+  `Dotted12BeltEvaluatedBridge` (`DottedOneHandleWordAndCellularBoundary.lean`).
 * `SmoothPoincareConjecture4DQuestion` (open): the 4-dimensional smooth Poincaré conjecture
   `∀ (M : Type) [TopologicalSpace M] [T2Space M], NonemptyDiffeomorphSphere M 4`.
 -/
@@ -2204,6 +2228,123 @@ theorem geometricReidemeisterAndContractibleKirbyAudit_proved :
       fun k _ _ _ _ B => seedScopedContractibleKirbyBridge_exotic_family B⟩
 
 end PillarXXIII
+
+section PillarXXIV
+
+open scoped TensorProduct Manifold ContDiff
+
+/-- **Pillar XXIV & Early Draft Feedback #16 Synthesis — Bijective Strand Components & `3 → 2` Saddle
+Parity, Manolescu–Neithalath `(r = 1, α = 0)` `ZH²` Split-`R²` Survival, Exact Frobenius Discriminant
+`-(h² + 4t)` of Geometric Belt-Quotient Evaluation, and Diagram-Derived Dotted `(1, 2)`-Handlebody
+Cellular Boundary + Montague–Sullivan Lasso Audit**:
+1. `BijectiveStrandComponentColoring` uniquely pins component counts (`k₁ = k₂`), refutes vacuous
+   `components = 1` on `hopfLinkDiagram`, and `no_single_orientable_saddle_two_to_two` proves no
+   single orientable saddle can map a `2`-component diagram to a `2`-component diagram (`3 → 2`
+   cabled fusion required).
+2. Under Manolescu–Neithalath Definition 3.4 (`2 r_i + |α_i|` strands), `(r₁ = 1, α₁ = 0)` already
+   cables `K₁` by `2` oppositely oriented parallel strands (`hopfMN10AntiparallelDiagram`, `3`
+   bijective components, `negCount = 2`), where `mn10ZH2SplitProj ∘ₗ mn10ZH2SplitSec = id` recovers
+   a universal split `R²` in `ZH²` over *every* `CommRing R` and `(h, t) ∈ R × R` (contrasted with
+   `r = 0` `singleBeltCone` `H² = 0`).
+3. Evaluating `(hopfOppositePairClass, hopfQuadraticPairClass)` directly into the genuine geometric
+   belt quotient `TwoUnlinkGeometricBeltQuotient R h t ≃ₗ[R] H²(hopfLinkDiagram)` via `hopfHTwoEquiv`
+   yields `beltDiscriminantMatrix R h t = !![2, -h; -h, -(2 * t)]` of determinant `-(h ^ 2 + 4 * t)`:
+   at `h = t = 0` (undeformed Khovanov), `hopfQuadraticPairClass` dies identically over every
+   `CommRing R`, whereas over any field `k`, span-restricted evaluation injectivity holds **iff
+   `h ^ 2 + 4 * t ≠ 0`** and propagates `2^m` linearly independent profile classes across all `m`.
+4. `DottedKirby12HandlebodyDiagram` derives `derivedIncidence12` directly from planar diagram
+   linking / `FreeGroup` abelianization of `1`-handle attaching words, proves Hurewicz
+   (`IsSimplyConnectedPresentation ⟹ Subsingleton cellularH1`) and `dottedHopfCancelling12Diagram`
+   topology (`π₁ = 1`, `H₁ = H₂ = 0`, `det(dotZero) = -1`), formalizes the Montague–Sullivan
+   (`arXiv:2606.29452`) 1D rational-input & Rozansky–Willis cancelling-pair lasso bound
+   (`3 ≤ |attachingWord|`), and wires `1`-handle attaching data into `Dotted12BeltEvaluatedBridge`. -/
+def FramedCableBeltDiscriminantAndDotted12Audit : Prop :=
+  -- 1. Bijective strand components, vacuous 1-component refutation, and 2 -> 2 single-saddle impossibility
+  ((∀ {n m k₁ k₂ : ℕ} {D : CheckerboardLinkDiagram n m},
+      BijectiveStrandComponentColoring D k₁ → BijectiveStrandComponentColoring D k₂ → k₁ = k₂) ∧
+    IsEmpty (BijectiveStrandComponentColoring hopfLinkDiagram 1) ∧
+    IsBijectiveDiagramLinkingConsistent hopfPlumbingKirbyDiagram ∧
+    (∀ {n m : ℕ} {D : CheckerboardLinkDiagram n m}
+        (O : StrandOrientation D) (a b : Fin m),
+      a ≠ b → IsCrossingFreeDart D a → IsCrossingFreeDart D b →
+      O.orient (a, true) = O.orient (b, true) →
+      BijectiveStrandComponentColoring D 2 →
+      BijectiveStrandComponentColoring (D.saddleSwap a b) 2 → False)) ∧
+  -- 2. Manolescu-Neithalath 2r + |α| indexing & universal (r = 1, α = 0) ZH^2 split-R^2 survival
+  ((∀ (r : ℕ) (α : ℤ), mnCableTotalStrands r α = 2 * r + α.natAbs) ∧
+    mnCableTotalStrands 1 0 = 2 ∧
+    (∀ (R : Type) [CommRing R] (h t : R),
+      (mn10ZH2SplitProj R h t).comp (mn10ZH2SplitSec R h t) = LinearMap.id ∧
+      LinearIndependent R ![mn10ZH2Class0 R h t, mn10ZH2Class1 R h t] ∧
+      Nonempty (((hopfMN10SlidOrientation.toOrientedDiagram).toZKhovanovComplex R h t).ZH 0 ≃ₗ[R]
+        ((orientedTwoUnlinkDiagram).toZKhovanovComplex R h t).ZH 0))) ∧
+  -- 3. Geometric belt-quotient Frobenius discriminant -(h^2 + 4t) & 2^m span-restricted evaluation
+  ((∀ (R : Type) [CommRing R] (h t : R),
+      (beltDiscriminantMatrix R h t).det = -(h ^ 2 + 4 * t) ∧
+      Nonempty (TwoUnlinkGeometricBeltQuotient R h t ≃ₗ[R]
+        (hopfLinkDiagram.toNatCochainComplex R h t).HSucc 1) ∧
+      hopfGeometricBeltQuotientEval R 0 0 (hopfQuadraticPairClass R 0 0) = 0) ∧
+    (∀ (k : Type) [Field k] (h t : k),
+      (Disjoint
+        (Submodule.span k {hopfOppositePairClass k h t, hopfQuadraticPairClass k h t})
+        (LinearMap.ker (hopfGeometricBeltQuotientEval k h t)) ↔ h ^ 2 + 4 * t ≠ 0) ∧
+      (LinearIndependent k
+        ![hopfGeometricBeltQuotientEval k h t (hopfOppositePairClass k h t),
+          hopfGeometricBeltQuotientEval k h t (hopfQuadraticPairClass k h t)] ↔
+        h ^ 2 + 4 * t ≠ 0))) ∧
+  -- 4. Diagram-derived (1, 2) cellular boundary, Hurewicz, Montague-Sullivan lasso bound & Dotted12 bridge
+  ((∀ (K : DottedKirby12HandlebodyDiagram),
+      K.IsSimplyConnectedPresentation → Subsingleton K.cellularH1) ∧
+    (∀ (f : ℤ),
+      (dottedHopfCancelling12Diagram f).IsSimplyConnectedPresentation ∧
+      Subsingleton (dottedHopfCancelling12Diagram f).cellularH1 ∧
+      Subsingleton (dottedHopfCancelling12Diagram f).cellularH2 ∧
+      (Matrix.reindex finSumFinEquiv finSumFinEquiv
+        (dottedHopfCancelling12Diagram f).dotZeroBoundarySurgeryMatrix).det = -1) ∧
+    (mazurWindingThreeWord.length = 3 ∧
+      wordExponentSum mazurWindingThreeWord 0 = 1 ∧
+      wordToFreeGroup mazurWindingThreeWord = FreeGroup.of 0) ∧
+    (∀ (k : Type) [Field k] {Ball4 : Type} {fam : SmoothClosed4ManifoldFamily Ball4}
+        {pkg : UnboundedSmoothLasagnaFunctorPackage.{0, 0} k fam}
+        (B : Dotted12BeltEvaluatedBridge k fam pkg),
+      Subsingleton B.seed12.cellularH1 ∧
+      Subsingleton B.seed12.cellularH2 ∧
+      (∀ (n : ℕ),
+        LinearIndependent k (B.iterSurvivingProfile n) ∧
+        ExoticFourSphere
+          (fam.close4 (iterFamBdySum fam (n + 1) (B.realizeDotted12 B.seed12))) ∧
+        ¬ SmoothPoincareConjecture4D)))
+
+theorem framedCableBeltDiscriminantAndDotted12Audit_proved :
+    FramedCableBeltDiscriminantAndDotted12Audit := by
+  refine ⟨⟨?_, hopfLink_not_one_bijective_component,
+           hopfPlumbingKirbyDiagram_bijectiveLinkingConsistent, ?_⟩,
+          ⟨fun r α => (mnCableTotalStrands_eq r α).1, rfl, ?_⟩,
+          ⟨?_, ?_⟩,
+          ⟨?_, ?_, mazurWindingThreeWord_properties, ?_⟩⟩
+  · intro _ _ _ _ _ C₁ C₂
+    exact C₁.components_unique C₂
+  · intro _ _ _ O a b hab ha hb hcompat C₁ C₂
+    exact no_single_orientable_saddle_two_to_two O a b hab ha hb hcompat C₁ C₂
+  · intro R _ h t
+    have hm := mn10ZH2_split_R2_vs_r0BeltCone R h t
+    exact ⟨hm.1, hm.2.1, ⟨(hopfMN10Slid_zChainHomotopyEquiv_twoUnlink R h t).ZHLinearEquiv 0⟩⟩
+  · intro R _ h t
+    exact ⟨beltDiscriminantMatrix_det R h t,
+           ⟨twoUnlinkGeometricBeltQuotientEquivHopfHTwo R h t⟩,
+           (hopfGeometricBeltQuotient_undeformed_collapse R).1⟩
+  · intro k _ h t
+    exact hopfGeometricBeltQuotient_span_injective_iff_discriminant k h t
+  · intro K hpi1
+    exact K.simplyConnected_implies_cellularH1_subsingleton hpi1
+  · intro f
+    have hc := dottedHopfCancelling12_topology_certificate f
+    exact ⟨hc.2.1, hc.2.2.1, hc.2.2.2.1, hc.2.2.2.2⟩
+  · intro k _ _ _ _ B
+    have hd := dotted12BeltEvaluatedBridge_exotic_family B
+    exact ⟨hd.1, hd.2.1, hd.2.2.2⟩
+
+end PillarXXIV
 
 /-- **The 4-Dimensional Smooth Poincaré Conjecture (SPC4)**:
 every Hausdorff topological 4-manifold `M` equipped with a `C^∞` smooth structure that is homotopy

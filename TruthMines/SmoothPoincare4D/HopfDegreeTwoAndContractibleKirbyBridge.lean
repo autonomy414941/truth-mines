@@ -6,7 +6,7 @@ Authors: Truth Mines autonomous research fleet
 import TruthMines.SmoothPoincare4D.ConcreteCoupledKirbySmoothModel
 
 /-!
-# Pillar XXIII-D — Exact `H²(hopfLinkDiagram) ≃ R²`, `r = 1` Belt-Cone `H²` Sharpness & Seed-Scoped Contractible `(1, 2)`-Handlebody Bridge
+# Pillar XXIII-D — Exact `H²(hopfLinkDiagram) ≃ R²`, Single-Strand `(r = 0, α : 0 → 1)` Belt-Cone `H²` Sharpness & Seed-Scoped Contractible `(1, 2)`-Handlebody Bridge
 
 Addresses Early Draft Feedback #15 (`#issuecomment-7716762802`) Risks 2–4 and Suggestions 1–4:
 
@@ -14,11 +14,13 @@ Addresses Early Draft Feedback #15 (`#issuecomment-7716762802`) Risks 2–4 and 
    computes `(hopfLinkDiagram.toNatCochainComplex R h t).HSucc 1 ≃ₗ[R] (Fin 2 → R)` (`finrank_k = 2`)
    over *every* commutative ring `R` and arbitrary deformed Frobenius parameters `(h, t) ∈ R × R`,
    completing the full cohomology table `(H⁰, H¹, H², H^{≥ 3}) = (R², 0, R², 0)` (`χ = 2 - 0 + 2 = 4`).
-2. **Single-Cable (`r = 1`) Belt-Cone `H²` Sharpness (`0 ≠ R²`) & Explicit Surviving Pair**:
+2. **Single-Strand (`r = 0, α : 0 → 1`) Belt-Cone `H²` Sharpness (`0 ≠ R²`) & Explicit Surviving Pair**:
    - Proves `H²(twoStateOuterCone (twoUnlinkBeltSaddleDiagram.lastCrossingChainMap R h t)) = 0`
-     while `H²(hopfLinkDiagram) ≃ₗ[R] R²`, showing algebraically why the `r = 1` single-strand
-     belt-saddle cone captures `H⁰` (`R² ≃ R²`) and `H¹` (`0 = 0`) whereas all-degree 2-handle slide
-     invariance requires the parallel-cable colimit / Kirby-color projector
+     while `H²(hopfLinkDiagram) ≃ₗ[R] R²`, showing algebraically why the single-strand (`r = 0`,
+     `|α| : 0 → 1` under Manolescu–Neithalath Def. 3.4 `2 r_i + |α_i|`)
+     belt-saddle cone captures `H⁰` (`R² ≃ R²`) and `H¹` (`0 = 0`) whereas degree-`2` / all-degree
+     2-handle slide invariance requires antiparallel pairs (`r ≥ 1`, e.g. `(r = 1, α = 0)` with `2`
+     oppositely oriented strands, proved to recover a split `R²` in `ZH²` in Pillar XXIV)
      ([Manolescu–Neithalath, `arXiv:2009.08520`](https://arxiv.org/abs/2009.08520);
      [Hogancamp–Rose–Wedrich, `arXiv:2210.05640`](https://arxiv.org/abs/2210.05640)).
    - Exhibits two explicit concrete `0`-cocycle classes `beltSurvivingClass0` and
@@ -343,7 +345,7 @@ theorem hopfLinkDiagram_finrank_HTwo (k : Type u) [Field k] (h t : k) :
     Module.finrank k ((hopfLinkDiagram.toNatCochainComplex k h t).HSucc 1) = 2 := by
   rw [(hopfHTwoEquiv k h t).finrank_eq]; simp
 
-/-- **Single-Cable (`r = 1`) Belt-Cone `H²` Sharpness (`0 ≠ R²`, Feedback #15 Risks 3 & 4)**:
+/-- **Single-Strand (`r = 0, α : 0 → 1`) Belt-Cone `H²` Sharpness (`0 ≠ R²`, Feedback #15 & #16)**:
 `H²` of the single-strand belt-saddle cone vanishes (`Subsingleton`), whereas `H²(hopfLinkDiagram)`
 is free of rank `2` (`¬ Subsingleton` over any nontrivial ring `R`), isolating why all-degree
 2-handle slide invariance requires the parallel-cable colimit / Kirby-color projector. -/
