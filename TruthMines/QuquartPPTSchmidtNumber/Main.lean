@@ -15,6 +15,7 @@ import TruthMines.QuquartPPTSchmidtNumber.HodgeDualAndFourDimensionalSplit
 import TruthMines.QuquartPPTSchmidtNumber.KrylovLowRankAndSchurGraph
 import TruthMines.QuquartPPTSchmidtNumber.SchurGraphGaugeAndHyperplane
 import TruthMines.QuquartPPTSchmidtNumber.HyperplaneDualityAndWindingObstruction
+import TruthMines.QuquartPPTSchmidtNumber.QuarticHyperplaneAndUPBObstruction
 
 /-!
 # Open Quantum Problems E35: Schmidt Number of Two-Ququart PPT States and `2`-Positive Maps
@@ -1278,5 +1279,67 @@ theorem ququart_ppt_twoFrame_offDiag_kernel_inSchmidtCone_three
       (localCongruence W₂ᴴ (1 : Matrix (Fin 4) (Fin 4) ℂ) ρ) (0, a) (1, b))ᴴ.mulVec w = 0) :
     InSchmidtCone 3 ρ :=
   inSchmidtCone_three_of_isPPT_fin4_fin4_of_twoFrame_offDiag_kernel hPPT hcompl hw hFw hFhw
+
+/-- **Unconditional Elimination of `I_3`-Schur `2`-Positive Lifts for All Morse-Index-`≥ 4` Maps
+Across Arbitrary `54`-Parameter Couplings `D' : Fin 3 → M_3(ℂ)`** (via algebraic quartic `ℂP²`
+subspace-hyperplane intersection). -/
+theorem qutrit_fourDim_neg_subspace_no_twoPositive_identitySchurLift
+    {κ' : Matrix (Fin 3) (Fin 3) ℂ →ₗ[ℂ] Matrix (Fin 3) (Fin 3) ℂ}
+    (φ : Fin 4 → Fin 3 × Fin 3 → ℂ)
+    (hφ_lin : ∀ c : Fin 4 → ℂ, (∑ k : Fin 4, c k • φ k) = 0 → c = 0)
+    (hneg : ∀ c : Fin 4 → ℂ, c ≠ 0 →
+      (star (∑ k : Fin 4, c k • φ k) ⬝ᵥ
+        (choiMatrix κ').mulVec (∑ k : Fin 4, c k • φ k)).re < 0)
+    (D' : Fin 3 → Matrix (Fin 3) (Fin 3) ℂ) :
+    ¬ IsKPositive 2
+      (trivialLift Fin.castSuccEmb κ' +
+        choiRankLift (1 : Matrix (Fin 3) (Fin 3) ℂ) D') :=
+  not_isTwoPositive_choiIdentityLift_of_fourDim_neg_subspace φ hφ_lin hneg D'
+
+/-- **Unconditional Elimination of `I_3`-Schur `2`-Positive Lifts for All Orthogonal &
+Non-Orthogonal `5`-Element `3 ⊗ 3` UPB Terhal–Horodecki Witness Maps Across Arbitrary Couplings
+`D' : Fin 3 → M_3(ℂ)`**. -/
+theorem qutrit_upbWitness_no_twoPositive_identitySchurLift
+    (x y : Fin 5 → Fin 3 → ℂ) (w : Fin 5 → ℂ)
+    {ε : ℝ} (hε : 0 < ε)
+    (D' : Fin 3 → Matrix (Fin 3) (Fin 3) ℂ) :
+    ¬ IsKPositive 2
+      (trivialLift Fin.castSuccEmb
+          (mapOfChoi ((∑ a : Fin 5, w a • pureProj (vecTensor (x a) (y a))) -
+            (ε : ℂ) • (1 : Matrix (Fin 3 × Fin 3) (Fin 3 × Fin 3) ℂ))) +
+        choiRankLift (1 : Matrix (Fin 3) (Fin 3) ℂ) D') :=
+  not_isTwoPositive_choiIdentityLift_upbWitness x y w hε D'
+
+/-- **Unconditional Cauchy-Interlacing Slice Elimination (`λ_2(C_u) < 0`) Across Arbitrary
+Couplings `D' : Fin 3 → M_3(ℂ)`**. -/
+theorem qutrit_slice_twoDim_neg_no_twoPositive_identitySchurLift
+    {κ' : Matrix (Fin 3) (Fin 3) ℂ →ₗ[ℂ] Matrix (Fin 3) (Fin 3) ℂ}
+    {u : Fin 3 → ℂ} (hu : u ≠ 0)
+    (ψ₀ ψ₁ : Fin 3 × Fin 3 → ℂ)
+    (hslice₀ : ∀ i : Fin 3, star u ⬝ᵥ (fun b => ψ₀ (i, b)) = 0)
+    (hslice₁ : ∀ i : Fin 3, star u ⬝ᵥ (fun b => ψ₁ (i, b)) = 0)
+    (hneg : ∀ c₀ c₁ : ℂ, (c₀ ≠ 0 ∨ c₁ ≠ 0) →
+      (star (c₀ • ψ₀ + c₁ • ψ₁) ⬝ᵥ (choiMatrix κ').mulVec (c₀ • ψ₀ + c₁ • ψ₁)).re < 0)
+    (D' : Fin 3 → Matrix (Fin 3) (Fin 3) ℂ) :
+    ¬ IsKPositive 2
+      (trivialLift Fin.castSuccEmb κ' +
+        choiRankLift (1 : Matrix (Fin 3) (Fin 3) ℂ) D') :=
+  not_isTwoPositive_choiIdentityLift_of_slice_twoDim_neg hu ψ₀ ψ₁ hslice₀ hslice₁ hneg D'
+
+/-- **Exact Two-Way `2m × 2m` Matrix-Quadratic Characterization of `IsKPositive 2` on
+`M_m(ℂ) →ₗ[ℂ] M_4(ℂ)` (`3 ⊗ 4` Question 3.9 & `4 ⊗ 4` Open Quantum Problems `E35`)**. -/
+theorem isTwoPositive_iff_hodgeDual_matrixQuadratic_posSemidef {m : Type*}
+    [Fintype m] [DecidableEq m]
+    (Φ : Matrix m m ℂ →ₗ[ℂ] Matrix (Fin 4) (Fin 4) ℂ)
+    {V W : Matrix (Fin 4) (Fin 2) ℂ} (hVW : V * Vᴴ + W * Wᴴ = 1) :
+    let I_m : Matrix m m ℂ := 1
+    IsKPositive 2 Φ ↔
+      ∀ K : Matrix (Fin 2) (Fin 2) ℂ,
+        (choiMatrix (codomainCongruenceMap Vᴴ Φ) +
+          choiCrossBlock Vᴴ Wᴴ Φ * kroneckerMap I_m K +
+          kroneckerMap I_m Kᴴ * choiCrossBlock Wᴴ Vᴴ Φ +
+          kroneckerMap I_m Kᴴ * choiMatrix (codomainCongruenceMap Wᴴ Φ) *
+            kroneckerMap I_m K).PosSemidef :=
+  isTwoPositive_iff_forall_hodgeDual_matrixQuadratic_posSemidef Φ hVW
 
 end TruthMines.QuquartPPTSchmidtNumber

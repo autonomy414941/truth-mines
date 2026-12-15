@@ -416,7 +416,27 @@ literature hypotheses baked into definitions:
      (`isSeparable_twoByFour_of_offDiag_common_kernel`,
      `inSchmidtCone_three_of_isPPT_fin4_fin4_of_twoFrame_offDiag_kernel`,
      formalizing Lemma 3 and Case 1 of Theorem 1 in Lee `arXiv:2612.11228`).
-18. **`Main.lean` — Target Propositions, Two-Way Biconjugate, Choi-Lifting, Pure-Image Rank, Pseudoinverse-Free `Gr(2, 4)` Hodge-Dual & Choi-Swapped `I_3` Equivalences, and Cross-Dimensional Reductions**:
+18. **`QuarticHyperplaneAndUPBObstruction.lean` — Universal Algebraic Quartic `ℂP²` Subspace-Hyperplane Intersection, Unconditional Elimination of All Morse-Index-`≥ 4` Maps & All Orthogonal/Non-Orthogonal `3 ⊗ 3` UPB Witness Lifts, Cauchy-Interlacing & Holomorphic Pencil Obstructions, and `[V | W]` Matrix-Quadratic `E35` Duality**:
+   - **Universal algebraic quartic subspace-hyperplane intersection along every projective line in `ℂP²`**
+     (`exists_nonzero_in_fourDim_subspace_inter_coupling_hyperplane`):
+     proves that for *every* `4` linearly independent vectors in `ℂ³ ⊗ ℂ³`, *every* `54`-parameter
+     coupling `D' : Fin 3 → M_3(ℂ)`, and *every* projective line `ℓ ⊂ ℂP²`, there is a point
+     `u ∈ ℓ` where the `4`-dimensional subspace intersects `(ℂ³ ⊗ uᗮ) ∩ (Z u)ᗮ` nontrivially.
+   - **Unconditional elimination of all Morse-index-`≥ 4` maps and all `3 ⊗ 3` UPB / rank-`≤ 5` Terhal–Horodecki witnesses across arbitrary couplings**
+     (`not_isTwoPositive_choiIdentityLift_of_fourDim_neg_subspace`,
+     `exists_ne_zero_orthog_family`,
+     `exists_four_pairwise_orthog_in_orthog_five_fin3_prod`,
+     `not_isTwoPositive_choiIdentityLift_of_five_family_witness`,
+     `not_isTwoPositive_choiIdentityLift_upbWitness`).
+   - **Cauchy-interlacing slice elimination (`λ_2(C_u) < 0`) & holomorphic quadratic `ℂP¹` pencil obstruction**
+     (`not_isTwoPositive_choiIdentityLift_of_slice_twoDim_neg`,
+     `exists_hyperplane_nonneg_point_along_holomorphic_pencil`).
+   - **Exact `[V | W] ∈ U(4)` block-`T_A` commutation & `2m × 2m` matrix-quadratic `IsKPositive 2` equivalence (`3 ⊗ 4` & `4 ⊗ 4` `E35`)**
+     (`partialTransposeA_localCongruence_one_right`,
+     `choiCrossBlock`,
+     `choiMatrix_codomainCongruence_hodgeDual_localGraph_eq`,
+     `isTwoPositive_iff_forall_hodgeDual_matrixQuadratic_posSemidef`).
+19. **`Main.lean` — Target Propositions, Two-Way Biconjugate, Choi-Lifting, Pure-Image Rank, Pseudoinverse-Free `Gr(2, 4)` Hodge-Dual & Choi-Swapped `I_3` Equivalences, and Cross-Dimensional Reductions**:
    - Defines `QuquartPPTSchmidtNumberThree`, `QuquartTwoPositiveMapsDecomposable`,
      `QutritQuquartPPTSchmidtNumberThree`, `FourByFivePPTSchmidtNumberAtMostThree`, and
      `QutritTwoPositiveMapsDecomposable`.
