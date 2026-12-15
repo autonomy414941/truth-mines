@@ -94,4 +94,35 @@ theorem encode_feedback {H : Set (X → Bool)} {u t : ℕ}
   change Fits (predict U (feedback K v)) S
   rwa [hv]
 
+/-- If the updates are a set disjoint from the landmarks, one bit per
+retained record identifies the partition. -/
+theorem encode_split {H : Set (X → Bool)} {u t : ℕ}
+    (predict : Sample X → Sample X → X → Bool)
+    (cover : ∀ S, Realizable H S → ∃ U : Sample X, U ⊆ S ∧ U.card ≤ u ∧
+      ∃ B : Sample X, B ⊆ S \ U ∧ B.card ≤ t ∧ Fits (predict U B) S) :
+    HasScheme H (u + t) (u + t) := by
+  let code (K : Sample X) (hK : K.card ≤ u + t) : ↥K.powerset ↪ (Fin (u + t) → Bool) :=
+    Classical.choice (Function.Embedding.nonempty_of_card_le (by
+      simp only [Fintype.card_coe, card_powerset, Fintype.card_fun, Fintype.card_bool,
+        Fintype.card_fin]
+      exact Nat.pow_le_pow_right (by decide) hK))
+  let run (K : Sample X) (a : ↥K.powerset) := predict a.val (K \ a.val)
+  let decode : Message X (u + t) → X → Bool := fun m =>
+    if h : m.1.card ≤ u + t then
+      Function.extend (code m.1 h) (run m.1) (fun _ _ => false) m.2
+    else fun _ => false
+  apply hasScheme_of_cover decode
+  intro S hs
+  obtain ⟨U, hU, hsize, B, hB, hlen, hfit⟩ := cover S hs
+  let K := U ∪ B
+  have hK : K.card ≤ u + t := (card_union_le _ _).trans (Nat.add_le_add hsize hlen)
+  have hsub : K ⊆ S := union_subset hU (hB.trans sdiff_subset)
+  have hd : Disjoint U B :=
+    disjoint_left.mpr fun _ hu hb => (mem_sdiff.mp (hB hb)).2 hu
+  let tag : ↥K.powerset := ⟨U, mem_powerset.mpr subset_union_left⟩
+  refine ⟨(K, code K hK tag), hsub, hK, ?_⟩
+  simp only [decode, dite_eq_left hK, Function.Injective.extend_apply (code K hK).injective]
+  change Fits (predict U ((U ∪ B) \ U)) S
+  rwa [union_sdiff_cancel_left hd]
+
 end TruthMines.SampleCompression

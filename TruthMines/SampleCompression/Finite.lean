@@ -146,6 +146,13 @@ private theorem compact_decoder
   obtain ⟨T, ⟨_, fit⟩, eq⟩ := (ok.and (settle m z.1).choose_spec).exists
   exact eq.symm.trans (fit z hz)
 
+/-- A common pair of budgets on all finite tables of dimension `d`
+works on arbitrary domains of that dimension. -/
+theorem of_finite_schemes (hne : H.Nonempty) (vc : VC H d)
+    (finite : ∀ n : ℕ, ∀ F : Set (Fin n → Bool),
+      F.Nonempty → VC F d → HasScheme F k b) : HasScheme H k b :=
+  compact_decoder (local_decoder hne vc finite)
+
 /-- Finite tables suffice for every domain, without an assumption about the
 form of a predictor in a pool. -/
 theorem FinitePools.linear {A : ℕ} (pools : FinitePools A) (ha : 1 ≤ A) :
@@ -153,8 +160,7 @@ theorem FinitePools.linear {A : ℕ} (pools : FinitePools A) (ha : 1 ≤ A) :
   refine ⟨35 * A, by omega, ?_⟩
   intro X H d hn hd hv
   refine ⟨9 * (A * d), 26 * (A * d), by rw [Nat.mul_assoc]; omega, ?_⟩
-  apply compact_decoder
-  exact local_decoder hn hv fun n F hF vF =>
+  exact of_finite_schemes hn hv fun n F hF vF =>
     (pools n F d hF hd vF).scheme (Nat.mul_pos ha hd)
 
 /-- No loss in the conjecture up to the absolute constant. -/
