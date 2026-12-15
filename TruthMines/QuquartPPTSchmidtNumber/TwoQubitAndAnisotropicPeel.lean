@@ -7,102 +7,249 @@ import TruthMines.QuquartPPTSchmidtNumber.ChoiPeelOff
 import TruthMines.QuquartPPTSchmidtNumber.RankBoundedPeelOff
 import TruthMines.QuquartPPTSchmidtNumber.SchurAndCompressionObstructions
 import TruthMines.QuquartPPTSchmidtNumber.CoCPAndRankThreeElimination
-import TruthMines.QuquartPPTSchmidtNumber.IdentityLiftAndQutritReduction
 
 /-!
-# `Gr(2, 4)` Hodge Self-Duality, Pseudoinverse-Free Anisotropic Factor-Split Equivalence, and Unconditional Two-Qubit / Product-Kernel Separability
+# Stiefel Schur Positivity, Anisotropic Factor-Split Equivalence, Two-Qubit (`2 ⊗ 2`) PPT Separability, and Product-Kernel Alice Slicing
 
-Establishes three unconditional structural and low-dimensional pillars for **Open Quantum Problems
-E35** (`https://openquantumproblems.com/p/E35`, `M_PPT(4, 4)`) and **Yang–Leung–Tang Question 3.9**
-(`arXiv:1603.03534`, `M_PPT(3, 4)`):
-
-## Main results
-1. **`Gr(2, 4)` Hodge Self-Duality and Exact Pseudoinverse-Free Anisotropic Factor-Split
-   Equivalence on `A = I_n`**
-   (`grassmannSchurMatrix_eq_of_complement`, `grassmannDualPair_posSemidef`,
-   `anisotropicFactorPeeledMap`, `anisotropicFactorPeeledMap_eq_gaugeCommutatorPeeledMap`,
-   `isDecomposableMap_choiIdentityLift_iff_exists_anisotropicFactorSplit`):
-   * On `ℂ⁴` (`n = 4`), unlike `ℂ⁵` where `1 - V Vᴴ` has rank `3`, every unitary block splitting
-     `[V, W] ∈ U(4)` (`Vᴴ V = 1`, `Wᴴ W = 1`, `V Vᴴ + W Wᴴ = 1`) pairs each `2`-plane with a
-     `2`-plane complement, simultaneously enforcing positive semidefiniteness of both `2d × 2d`
-     Hodge-dual Schur matrices `Vᴴ (κ(E_{i,j}) + (D_i W)(D_j W)ᴴ) V` and
-     `Wᴴ (κ(E_{i,j}) + (D_i V)(D_j V)ᴴ) W`.
-   * Eliminates all Moore–Penrose pseudoinverses from `coCPPeeledMap`, proving an exact `↔`
-     equivalence: `trivialLift Fin.castSuccEmb κ + choiRankLift 1 D` is decomposable if and only if
-     there exist matrix factors `C, T : M_n(ℂ)` with `C Cᴴ + T Tᴴ = 1` and boundary factors
-     `N, M : Fin d → M_n(ℂ)` satisfying `N_i Cᴴ + T M_iᴴ = D_i` (capturing the partial-transpose
-     right-vs.-left multiplication reversal) such that `anisotropicFactorPeeledMap κ D N M` is
-     decomposable.
-2. **Complete Unconditional Proof of Peres–Horodecki–Størmer Two-Qubit (`2 ⊗ 2`) PPT Separability**
-   (`isSeparable_of_isPPT_twoByTwo`, `isDecomposableMap_of_isPositive_fin2_fin2`):
-   proves unconditionally from first principles (without importing Størmer or Woronowicz) that every
-   `IsPPT` operator on `ℂ² ⊗ ℂ²` is separable, and dually every `1`-positive linear map
-   `M_2(ℂ) →ₗ[ℂ] M_2(ℂ)` is decomposable.
-3. **Unconditional Product-Kernel Two-Qutrit (`3 ⊗ 3`) and Qutrit–Ququart (`3 ⊗ 4`) `InSchmidtCone 2`
-   Theorems**
-   (`isSeparable_twoByThree_of_product_kernel`,
-   `inSchmidtCone_two_of_isPPT_fin3_fin3_of_product_kernel`,
-   `isSeparable_twoByFour_of_two_orthog_product_kernels`,
-   `inSchmidtCone_two_of_isPPT_fin3_fin4_of_two_orthog_product_kernels`):
-   proves without Woronowicz that every `2 ⊗ 3` PPT operator with a nonzero product kernel vector is
-   separable, every `3 ⊗ 3` PPT operator with a nonzero product vector in `ker ρ` or `ker ρ^{T_B}`
-   (including all `3 ⊗ 3` UPB states) lies unconditionally in `InSchmidtCone 2`, and every `3 ⊗ 4`
-   PPT operator admitting two right-orthogonal product kernel directions on a rank-`2` Alice slice
-   lies unconditionally in `InSchmidtCone 2`.
+Establishes the Stiefel `2d × 2d` Schur-matrix characterization of `I_n`-anchored `2`-positive lifts,
+the pseudoinverse-free anisotropic factor-split equivalence, unconditional two-qubit (`2 ⊗ 2`) PPT
+separability (`isSeparable_of_isPPT_twoByTwo`), polymorphic PPT product rank-dropping
+(`ppt_product_rank_drop_step`), and `3 ⊗ n` product-kernel Alice-hyperplane slicing.
 -/
 
 namespace TruthMines.QuquartPPTSchmidtNumber
 
 open scoped ComplexOrder Matrix BigOperators
 
-/-! ### Section 1: `Gr(2, 4)` Hodge self-duality and exact anisotropic factor-split equivalence -/
+/-! ### Section 3: Stiefel `2d × 2d` matrix-PSD equivalence and gauge-rotated co-CP peel-off on `A = I_n` -/
 
-/-- When `V, W : Matrix n (Fin 2) ℂ` span orthogonal complementary subspaces (`V * Vᴴ + W * Wᴴ = 1`,
-in particular on `ℂ⁴` where `Gr(2, 4)` is Hodge self-dual), `grassmannSchurMatrix κ D V` rewrites
-directly in terms of the rank-`2` cross-coupled blocks `(D_i * W) * (D_j * W)ᴴ`. -/
-theorem grassmannSchurMatrix_eq_of_complement {d : ℕ} {n : Type*}
-    [Fintype n] [DecidableEq n]
+/-- Compressed `2d × 2d` Stiefel/Grassmannian Schur operator on `ℂ^d ⊗ ℂ²` associated to an
+`I_n`-anchored lift `trivialLift Fin.castSuccEmb κ + choiRankLift 1 D` and a `2`-frame
+`V : Matrix n (Fin 2) ℂ`: block `(i, j)` (`2 × 2`) equals
+`Vᴴ * (κ (E_{i,j}) + D_i * (1 - V * Vᴴ) * D_jᴴ) * V`. -/
+def grassmannSchurMatrix {d : ℕ} {n : Type*} [Fintype n] [DecidableEq n]
     (κ : Matrix (Fin d) (Fin d) ℂ →ₗ[ℂ] Matrix n n ℂ)
     (D : Fin d → Matrix n n ℂ)
-    {V W : Matrix n (Fin 2) ℂ} (hVW : V * Vᴴ + W * Wᴴ = 1) :
-    grassmannSchurMatrix κ D V =
-      Matrix.of fun p q : Fin d × Fin 2 =>
-        (Vᴴ * (κ (Matrix.single p.1 q.1 (1 : ℂ)) +
-          (D p.1 * W) * (D q.1 * W)ᴴ) * V) p.2 q.2 := by
-  have hperp : (1 : Matrix n n ℂ) - V * Vᴴ = W * Wᴴ := by
-    rw [← hVW, add_sub_cancel_left]
-  ext p q
-  simp only [grassmannSchurMatrix, Matrix.of_apply, hperp, Matrix.conjTranspose_mul]
-  simp only [Matrix.mul_assoc]
+    (V : Matrix n (Fin 2) ℂ) :
+    Matrix (Fin d × Fin 2) (Fin d × Fin 2) ℂ :=
+  fun p q =>
+    (Vᴴ * (κ (Matrix.single p.1 q.1 (1 : ℂ)) +
+      D p.1 * ((1 : Matrix n n ℂ) - V * Vᴴ) * (D q.1)ᴴ) * V) p.2 q.2
 
-/-- **`Gr(2, 4)` Hodge-Dual Simultaneous `2d × 2d` Schur Positivity**:
-on `ℂ⁴` (`Fin 4`), every unitary `2 + 2` block splitting `V, W : Matrix (Fin 4) (Fin 2) ℂ`
-(`Vᴴ * V = 1`, `Wᴴ * W = 1`, `V * Vᴴ + W * Wᴴ = 1`) forces *both* Hodge-dual `2d × 2d` compressed
-operators `grassmannSchurMatrix κ D V` and `grassmannSchurMatrix κ D W` to be positive semidefinite
-whenever `trivialLift Fin.castSuccEmb κ + choiRankLift 1 D` is `2`-positive. -/
-theorem grassmannDualPair_posSemidef {d : ℕ}
-    {κ : Matrix (Fin d) (Fin d) ℂ →ₗ[ℂ] Matrix (Fin 4) (Fin 4) ℂ}
+/-- **Stiefel `2d × 2d` Matrix-PSD Characterization of `2`-Positivity for `I_{r+2}`-Anchored Lifts**:
+for any `1`-positive linear map `κ : M_d(ℂ) →ₗ[ℂ] M_{r+2}(ℂ)` and coupling blocks
+`D : Fin d → M_{r+2}(ℂ)`, the `I_{r+2}`-anchored lift
+`trivialLift Fin.castSuccEmb κ + choiRankLift 1 D` is `2`-positive if and only if for every
+isometric `2`-frame `V : Matrix (Fin (r + 2)) (Fin 2) ℂ` (`Vᴴ * V = 1`), the `2d × 2d` operator
+`grassmannSchurMatrix κ D V` is positive semidefinite. -/
+theorem isTwoPositive_choiIdentityLift_iff_grassmannSchurMatrix_posSemidef {d r : ℕ}
+    {κ : Matrix (Fin d) (Fin d) ℂ →ₗ[ℂ] Matrix (Fin (r + 2)) (Fin (r + 2)) ℂ}
     (hκ : IsKPositive 1 κ)
-    (D : Fin d → Matrix (Fin 4) (Fin 4) ℂ)
-    (hΦ : IsKPositive 2 (trivialLift Fin.castSuccEmb κ + choiRankLift (1 : Matrix _ _ ℂ) D))
-    {V W : Matrix (Fin 4) (Fin 2) ℂ}
-    (hV : Vᴴ * V = 1) (hW : Wᴴ * W = 1) (hVW : V * Vᴴ + W * Wᴴ = 1) :
-    (grassmannSchurMatrix κ D V).PosSemidef ∧
-      (grassmannSchurMatrix κ D W).PosSemidef ∧
-      grassmannSchurMatrix κ D V =
-        (Matrix.of fun p q : Fin d × Fin 2 =>
-          (Vᴴ * (κ (Matrix.single p.1 q.1 (1 : ℂ)) +
-            (D p.1 * W) * (D q.1 * W)ᴴ) * V) p.2 q.2) ∧
-      grassmannSchurMatrix κ D W =
-        (Matrix.of fun p q : Fin d × Fin 2 =>
-          (Wᴴ * (κ (Matrix.single p.1 q.1 (1 : ℂ)) +
-            (D p.1 * V) * (D q.1 * V)ᴴ) * W) p.2 q.2) := by
-  have hall :=
-    (isTwoPositive_choiIdentityLift_iff_grassmannSchurMatrix_posSemidef (r := 2) hκ D).mp hΦ
-  have hWV : W * Wᴴ + V * Vᴴ = 1 := by rw [add_comm]; exact hVW
-  exact ⟨hall V hV, hall W hW,
-    grassmannSchurMatrix_eq_of_complement κ D hVW,
-    grassmannSchurMatrix_eq_of_complement κ D hWV⟩
+    (D : Fin d → Matrix (Fin (r + 2)) (Fin (r + 2)) ℂ) :
+    IsKPositive 2 (trivialLift Fin.castSuccEmb κ + choiRankLift (1 : Matrix _ _ ℂ) D) ↔
+      ∀ V : Matrix (Fin (r + 2)) (Fin 2) ℂ, Vᴴ * V = 1 →
+        (grassmannSchurMatrix κ D V).PosSemidef := by
+  rw [isTwoPositive_choiIdentityLift_iff_orthonormal hκ D]
+  have hframe : ∀ (e₁ e₂ : Fin (r + 2) → ℂ),
+      let V : Matrix (Fin (r + 2)) (Fin 2) ℂ := Matrix.of fun b s => if s = 0 then e₁ b else e₂ b
+      (star e₁ ⬝ᵥ e₁ = 1 ∧ star e₂ ⬝ᵥ e₂ = 1 ∧ star e₁ ⬝ᵥ e₂ = 0) ↔ Vᴴ * V = 1 := by
+    intro e₁ e₂ V
+    constructor
+    · rintro ⟨h11, h22, h12⟩
+      ext s t
+      rw [Matrix.mul_apply]
+      fin_cases s <;> fin_cases t
+      · simpa [V, Matrix.conjTranspose_apply, dotProduct, Pi.star_apply] using h11
+      · simpa [V, Matrix.conjTranspose_apply, dotProduct, Pi.star_apply] using h12
+      · have h21 : star e₂ ⬝ᵥ e₁ = 0 := by
+          have hst := congrArg star h12
+          simpa [dotProduct, star_sum, star_mul', mul_comm] using hst
+        simpa [V, Matrix.conjTranspose_apply, dotProduct, Pi.star_apply] using h21
+      · simpa [V, Matrix.conjTranspose_apply, dotProduct, Pi.star_apply] using h22
+    · intro hV
+      have h00 := congrFun (congrFun hV 0) 0
+      have h11 := congrFun (congrFun hV 1) 1
+      have h01 := congrFun (congrFun hV 0) 1
+      rw [Matrix.mul_apply, Matrix.one_apply] at h00 h11 h01
+      refine ⟨?_, ?_, ?_⟩
+      · simpa [V, Matrix.conjTranspose_apply, dotProduct, Pi.star_apply] using h00
+      · simpa [V, Matrix.conjTranspose_apply, dotProduct, Pi.star_apply] using h11
+      · simpa [V, Matrix.conjTranspose_apply, dotProduct, Pi.star_apply] using h01
+  have hquad : ∀ (V : Matrix (Fin (r + 2)) (Fin 2) ℂ), Vᴴ * V = 1 →
+      ∀ (ξ : Fin d × Fin 2 → ℂ),
+      let e₁ : Fin (r + 2) → ℂ := fun b => V b 0
+      let e₂ : Fin (r + 2) → ℂ := fun b => V b 1
+      let u₁ : Fin d → ℂ := fun i => ξ (i, 0)
+      let u₂ : Fin d → ℂ := fun i => ξ (i, 1)
+      let ψ := vecTensor u₁ e₁ + vecTensor u₂ e₂
+      let y := choiCouplingVec D ψ
+      star ξ ⬝ᵥ (grassmannSchurMatrix κ D V).mulVec ξ =
+        star ψ ⬝ᵥ (choiMatrix κ).mulVec ψ +
+          ((∑ b : Fin (r + 2),
+            Complex.normSq ((y - (star e₁ ⬝ᵥ y) • e₁ - (star e₂ ⬝ᵥ y) • e₂) b) : ℝ) : ℂ) := by
+    intro V hV ξ e₁ e₂ u₁ u₂ ψ y
+    let Pperp : Matrix (Fin (r + 2)) (Fin (r + 2)) ℂ := 1 - V * Vᴴ
+    have hPperp_her : Pperpᴴ = Pperp := by
+      dsimp [Pperp]
+      rw [Matrix.conjTranspose_sub, Matrix.conjTranspose_one, Matrix.conjTranspose_mul,
+        Matrix.conjTranspose_conjTranspose]
+    have hPperp_sq : Pperp * Pperp = Pperp := by
+      dsimp [Pperp]
+      have hVVV : V * Vᴴ * (V * Vᴴ) = V * Vᴴ := by
+        calc
+          V * Vᴴ * (V * Vᴴ) = V * (Vᴴ * V) * Vᴴ := by simp only [Matrix.mul_assoc]
+          _ = V * (1 : Matrix (Fin 2) (Fin 2) ℂ) * Vᴴ := by rw [hV]
+          _ = V * Vᴴ := by rw [Matrix.mul_one]
+      calc
+        ((1 : Matrix (Fin (r + 2)) (Fin (r + 2)) ℂ) - V * Vᴴ) * (1 - V * Vᴴ)
+            = (1 - V * Vᴴ) - (1 - V * Vᴴ) * (V * Vᴴ) := by
+              rw [Matrix.mul_sub, Matrix.mul_one]
+        _ = (1 - V * Vᴴ) - (V * Vᴴ - V * Vᴴ * (V * Vᴴ)) := by
+              rw [Matrix.sub_mul, Matrix.one_mul]
+        _ = 1 - V * Vᴴ := by rw [hVVV, sub_self, sub_zero]
+    let LV : Matrix (Fin d × Fin (r + 2)) (Fin d × Fin 2) ℂ :=
+      kroneckerMap (1 : Matrix (Fin d) (Fin d) ℂ) V
+    let TD : Matrix (Fin (r + 2)) (Fin d × Fin 2) ℂ :=
+      Matrix.of fun c q => (Pperp * (D q.1)ᴴ * V) c q.2
+    have hLV_ξ : LV.mulVec ξ = ψ := by
+      ext ⟨j, b⟩
+      simp only [LV, Matrix.mulVec, dotProduct, Fintype.sum_prod_type, Fin.sum_univ_two,
+        kroneckerMap_apply, Matrix.one_apply]
+      rw [Finset.sum_eq_single j]
+      · simp [ψ, vecTensor, u₁, u₂, e₁, e₂, mul_comm]
+      · intro k _ hk; simp [hk.symm]
+      · intro h; exact absurd (Finset.mem_univ _) h
+    have hTD_ξ : TD.mulVec ξ = Pperp.mulVec y := by
+      ext c
+      have h1 : TD.mulVec ξ c = ∑ j : Fin d, ((Pperp * (D j)ᴴ * V).mulVec (fun s => ξ (j, s))) c := by
+        simp [TD, Matrix.mulVec, dotProduct, Fintype.sum_prod_type]
+      rw [h1]
+      have h2 : Pperp.mulVec y c =
+          ∑ j : Fin d, (Pperp * (D j)ᴴ).mulVec (fun b => ψ (j, b)) c := by
+        dsimp [y, choiCouplingVec]
+        rw [Matrix.mulVec_sum, Finset.sum_apply]
+        refine Finset.sum_congr rfl fun j _ => ?_
+        rw [Matrix.mulVec_mulVec]
+      rw [h2]
+      refine Finset.sum_congr rfl fun j _ => ?_
+      have hv : V.mulVec (fun s => ξ (j, s)) = fun b => ψ (j, b) := by
+        ext b
+        simp [Matrix.mulVec, dotProduct, Fin.sum_univ_two, ψ, vecTensor, u₁, u₂, e₁, e₂, mul_comm]
+      rw [← Matrix.mulVec_mulVec, hv]
+    have hGS_decomp : grassmannSchurMatrix κ D V =
+        LVᴴ * choiMatrix κ * LV + TDᴴ * TD := by
+      ext ⟨i, s⟩ ⟨j, t⟩
+      simp only [grassmannSchurMatrix, Matrix.add_apply]
+      have h1 : (Vᴴ * (κ (Matrix.single i j 1) + D i * Pperp * (D j)ᴴ) * V) s t =
+          (Vᴴ * κ (Matrix.single i j 1) * V) s t + (Vᴴ * (D i * Pperp * (D j)ᴴ) * V) s t := by
+        rw [Matrix.mul_add, Matrix.add_mul, Matrix.add_apply]
+      change (Vᴴ * (κ (Matrix.single i j 1) + D i * Pperp * (D j)ᴴ) * V) s t = _
+      rw [h1]
+      congr 1
+      · simp only [LV, Matrix.mul_apply, Matrix.conjTranspose_apply, Fintype.sum_prod_type,
+          kroneckerMap_apply, Matrix.one_apply, choiMatrix_apply]
+        rw [Finset.sum_eq_single j]
+        · simp only [↓reduceIte, one_mul]
+          refine Finset.sum_congr rfl fun b _ => ?_
+          rw [Finset.sum_eq_single i]
+          · simp
+          · intro k _ hk; simp [hk]
+          · intro h; exact absurd (Finset.mem_univ _) h
+        · intro k _ hk
+          refine Finset.sum_eq_zero fun b _ => ?_
+          simp [hk]
+        · intro h; exact absurd (Finset.mem_univ _) h
+      · have hTD_prod : (TDᴴ * TD) (i, s) (j, t) =
+            (Vᴴ * (D i * (Pperpᴴ * Pperp) * (D j)ᴴ) * V) s t := by
+          have hsub : (TDᴴ * TD) (i, s) (j, t) =
+              (((Pperp * (D i)ᴴ * V)ᴴ * (Pperp * (D j)ᴴ * V)) s t) := by
+            rw [Matrix.mul_apply, Matrix.mul_apply]
+            refine Finset.sum_congr rfl fun c _ => ?_
+            simp only [TD, Matrix.conjTranspose_apply, Matrix.of_apply]
+          rw [hsub]
+          rw [Matrix.conjTranspose_mul, Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose]
+          have hassoc : Vᴴ * ((D i * Pperpᴴ) * (Pperp * (D j)ᴴ * V)) =
+              Vᴴ * (D i * (Pperpᴴ * Pperp) * (D j)ᴴ) * V := by
+            simp only [Matrix.mul_assoc]
+          rw [← hassoc]
+          simp only [Matrix.mul_assoc]
+        rw [hTD_prod, hPperp_her, hPperp_sq]
+    have hPperp_y : ∀ c : Fin (r + 2),
+        Pperp.mulVec y c = (y - (star e₁ ⬝ᵥ y) • e₁ - (star e₂ ⬝ᵥ y) • e₂) c := by
+      intro c
+      have h1 : Pperp.mulVec y c = y c - (V * Vᴴ).mulVec y c := by
+        dsimp [Pperp]
+        rw [Matrix.sub_mulVec, Matrix.one_mulVec, Pi.sub_apply]
+      rw [h1]
+      have h2 : (V * Vᴴ).mulVec y c = (star e₁ ⬝ᵥ y) * e₁ c + (star e₂ ⬝ᵥ y) * e₂ c := by
+        rw [← Matrix.mulVec_mulVec]
+        simp only [Matrix.mulVec, dotProduct, Fin.sum_univ_two, Matrix.conjTranspose_apply,
+          Pi.star_apply, e₁, e₂]
+        ring
+      rw [h2]
+      simp only [Pi.sub_apply, Pi.smul_apply, smul_eq_mul]
+      ring
+    have star_dot_conj_mulVec : ∀ {α β : Type} [Fintype α] [Fintype β]
+        (M : Matrix α β ℂ) (w : β → ℂ) (v : α → ℂ),
+        star w ⬝ᵥ Mᴴ.mulVec v = star (M.mulVec w) ⬝ᵥ v := by
+      intro α β _ _ M w v
+      simp only [dotProduct, Matrix.mulVec, Matrix.conjTranspose_apply, Pi.star_apply,
+        star_sum, star_mul', Finset.mul_sum, Finset.sum_mul]
+      rw [Finset.sum_comm]
+      refine Finset.sum_congr rfl fun a _ =>
+        Finset.sum_congr rfl fun b _ => by ring
+    rw [hGS_decomp, Matrix.add_mulVec, dotProduct_add]
+    congr 1
+    · rw [Matrix.mul_assoc, ← Matrix.mulVec_mulVec,
+        star_dot_conj_mulVec LV ξ ((choiMatrix κ * LV).mulVec ξ),
+        ← Matrix.mulVec_mulVec, hLV_ξ]
+    · rw [← Matrix.mulVec_mulVec, star_dot_conj_mulVec TD ξ (TD.mulVec ξ), hTD_ξ]
+      have hstar_self : ∀ z : ℂ, star z * z = (Complex.normSq z : ℂ) := fun z => by
+        rw [mul_comm]
+        exact Complex.mul_conj z
+      rw [dotProduct]
+      push_cast
+      refine Finset.sum_congr rfl fun c _ => ?_
+      rw [Pi.star_apply, hPperp_y c, hstar_self]
+  constructor
+  · intro horth V hV
+    let e₁ : Fin (r + 2) → ℂ := fun b => V b 0
+    let e₂ : Fin (r + 2) → ℂ := fun b => V b 1
+    have hV_eq : Matrix.of (fun b (s : Fin 2) => if s = 0 then e₁ b else e₂ b) = V := by
+      ext b s; fin_cases s <;> rfl
+    obtain ⟨h11, h22, h12⟩ := (hframe e₁ e₂).mpr (by rwa [hV_eq])
+    refine posSemidef_of_dotProduct_mulVec_nonneg fun ξ => ?_
+    rw [hquad V hV ξ]
+    have hre := horth e₁ e₂ h11 h22 h12 (fun i => ξ (i, 0)) (fun i => ξ (i, 1))
+    have hCH : (choiMatrix κ).IsHermitian :=
+      isHermitian_choiMatrix_of_isKPositive (le_refl 1) hκ
+    let ψ := vecTensor (fun i => ξ (i, 0)) e₁ + vecTensor (fun i => ξ (i, 1)) e₂
+    have him0 : (star ψ ⬝ᵥ (choiMatrix κ).mulVec ψ).im = 0 := by
+      have hst : star (star ψ ⬝ᵥ (choiMatrix κ).mulVec ψ) = star ψ ⬝ᵥ (choiMatrix κ).mulVec ψ := by
+        calc
+          star (star ψ ⬝ᵥ (choiMatrix κ).mulVec ψ)
+              = star ((choiMatrix κ).mulVec ψ) ⬝ᵥ ψ := by
+                simp [dotProduct, star_sum, mul_comm]
+          _ = star ψ ⬝ᵥ (choiMatrix κ).mulVec ψ :=
+                star_mulVec_dotProduct_of_isHermitian hCH ψ ψ
+      exact Complex.conj_eq_iff_im.mp hst
+    rw [Complex.le_def]
+    simp only [Complex.zero_re, Complex.zero_im, Complex.add_re, Complex.add_im,
+      Complex.ofReal_re, Complex.ofReal_im, add_zero]
+    exact ⟨hre, him0.symm⟩
+  · intro hGS e₁ e₂ h11 h22 h12 u₁ u₂
+    let V : Matrix (Fin (r + 2)) (Fin 2) ℂ := Matrix.of fun b s => if s = 0 then e₁ b else e₂ b
+    have hV : Vᴴ * V = 1 := (hframe e₁ e₂).mp ⟨h11, h22, h12⟩
+    let ξ : Fin d × Fin 2 → ℂ := fun p => if p.2 = 0 then u₁ p.1 else u₂ p.1
+    have hnn := (hGS V hV).dotProduct_mulVec_nonneg ξ
+    have hq := hquad V hV ξ
+    have he₁_eq : (fun b => V b 0) = e₁ := rfl
+    have he₂_eq : (fun b => V b 1) = e₂ := rfl
+    have hu₁_eq : (fun i => ξ (i, 0)) = u₁ := rfl
+    have hu₂_eq : (fun i => ξ (i, 1)) = u₂ := rfl
+    rw [hq, he₁_eq, he₂_eq, hu₁_eq, hu₂_eq] at hnn
+    have hre := (Complex.le_def.mp hnn).1
+    simpa only [Complex.zero_re, Complex.add_re, Complex.ofReal_re] using hre
 
 /-- Pseudoinverse-free **anisotropic factor-split co-CP peeled linear map** `M_d(ℂ) →ₗ[ℂ] M_n(ℂ)`
 whose `(i, j)` Choi block is `κ(E_{i,j}) + D_i D_jᴴ - N_i N_jᴴ - M_j M_iᴴ` (note the partial-transpose
@@ -114,18 +261,6 @@ def anisotropicFactorPeeledMap {d : ℕ} {n : Type*} [Fintype n] [DecidableEq n]
   mapOfChoi <| Matrix.of fun p q : Fin d × n =>
     (κ (Matrix.single p.1 q.1 (1 : ℂ)) +
       D p.1 * (D q.1)ᴴ - N p.1 * (N q.1)ᴴ - M q.1 * (M p.1)ᴴ) p.2 q.2
-
-/-- Isotropic scalar gauge specialization: at `N_i = c • D_i - s • K_i` and
-`M_i = s • D_iᴴ + c • K_iᴴ`, `anisotropicFactorPeeledMap` specializes identically to
-`gaugeCommutatorPeeledMap κ D K c s`. -/
-theorem anisotropicFactorPeeledMap_eq_gaugeCommutatorPeeledMap
-    {d : ℕ} {n : Type*} [Fintype n] [DecidableEq n]
-    (κ : Matrix (Fin d) (Fin d) ℂ →ₗ[ℂ] Matrix n n ℂ)
-    (D K : Fin d → Matrix n n ℂ) (c s : ℝ) :
-    anisotropicFactorPeeledMap κ D
-      (fun i => (c : ℂ) • D i - (s : ℂ) • K i)
-      (fun i => (s : ℂ) • (D i)ᴴ + (c : ℂ) • (K i)ᴴ) =
-      gaugeCommutatorPeeledMap κ D K c s := rfl
 
 private theorem exists_hermitian_sqrt_pair_of_posSemidef {n : Type*}
     [Fintype n] [DecidableEq n] {A : Matrix n n ℂ} (hA : A.PosSemidef) :
@@ -2025,15 +2160,6 @@ theorem isSeparable_of_isPPT_twoByTwo
       · exact Or.inl ⟨x₁, hx₁_ne, hx₁_k⟩
       · exact Or.inr ⟨x₂, hx₂_ne, hx₂_k⟩
 
-/-- **Unconditional Størmer Two-Qubit (`M_2(ℂ) → M_2(ℂ)`) Positive-Map Decomposability Theorem**:
-every `1`-positive linear map `Φ : M_2(ℂ) →ₗ[ℂ] M_2(ℂ)` is decomposable (`IsDecomposableMap Φ`). -/
-theorem isDecomposableMap_of_isPositive_fin2_fin2
-    {Φ : Matrix (Fin 2) (Fin 2) ℂ →ₗ[ℂ] Matrix (Fin 2) (Fin 2) ℂ}
-    (hΦ : IsKPositive 1 Φ) :
-    IsDecomposableMap Φ :=
-  (forall_isKPositive_isDecomposableMap_iff_forall_isPPT_inSchmidtCone (le_refl 1)).mpr
-    (fun _ hPPT => isSeparable_of_isPPT_twoByTwo hPPT) Φ hΦ
-
 /-! ### Section 3: Unconditional product-kernel separability & Schmidt-number-`≤ 2` theorems (`2 ⊗ 3`, `3 ⊗ 3`, `2 ⊗ 4`, `3 ⊗ 4`) -/
 
 private theorem psd_add_ker_left {α : Type*} [Fintype α]
@@ -2233,21 +2359,6 @@ theorem isSeparable_twoByThree_of_product_kernel
       ⟨hPPT.2, by rw [partialTransposeB_partialTransposeB]; exact hPPT.1⟩
     exact (isSeparable_partialTransposeB_iff ρ).mp (hdirect hPT_PPT hw hk_pt)
 
-/-- **Unconditional Product-Kernel Qubit–Ququart (`2 ⊗ 4`) PPT Separability**:
-every `2 ⊗ 4` PPT operator `ρ` whose kernel contains two nonzero product vectors `u₁ ⊗ w₁` and
-`u₂ ⊗ w₂` with orthogonal Bob factors (`star w₁ ⬝ᵥ w₂ = 0`) is separable (`IsSeparable ρ`). -/
-theorem isSeparable_twoByFour_of_two_orthog_product_kernels
-    {ρ : Matrix (Fin 2 × Fin 4) (Fin 2 × Fin 4) ℂ} (hPPT : IsPPT ρ)
-    {u₁ u₂ : Fin 2 → ℂ} (hu₁ : u₁ ≠ 0) (hu₂ : u₂ ≠ 0)
-    {w₁ w₂ : Fin 4 → ℂ} (hw₁ : w₁ ≠ 0) (hw₂ : w₂ ≠ 0)
-    (horth : star w₁ ⬝ᵥ w₂ = 0)
-    (hk₁ : ρ.mulVec (vecTensor u₁ w₁) = 0)
-    (hk₂ : ρ.mulVec (vecTensor u₂ w₂) = 0) :
-    IsSeparable ρ := by
-  obtain ⟨_, L₀, hL₀_PPT, hback, htrans⟩ :=
-    twoBySucc_ppt_product_kernel_compress hPPT hu₁ hw₁ hk₁
-  obtain ⟨hy₂_ne, hy₂_ker⟩ := htrans u₂ w₂ horth hk₂
-  exact hback (isSeparable_twoByThree_of_product_kernel hL₀_PPT hu₂ (hy₂_ne hw₂) (Or.inl hy₂_ker))
 
 theorem exists_orthog_single_fin3 (u : Fin 3 → ℂ) :
     ∃ v : Fin 3 → ℂ, v ≠ 0 ∧ star v ⬝ᵥ u = 0 := by
@@ -2385,158 +2496,5 @@ theorem fin3_alice_slice_inSchmidtCone_two {n : Type*} [Fintype n] [DecidableEq 
       rw [← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec, kroneckerMap_conjTranspose,
         Matrix.conjTranspose_conjTranspose, Matrix.conjTranspose_one,
         kroneckerMap_mulVec_vecTensor, Matrix.one_mulVec, hWu', hker_u, Matrix.mulVec_zero]
-
-/-- **Unconditional Product-Kernel Two-Qutrit (`3 ⊗ 3`) PPT Theorem**:
-every `3 ⊗ 3` PPT operator `ρ` having a nonzero product vector `u ⊗ w` (`u ≠ 0`, `w ≠ 0`) in
-`ker ρ` or `ker ρ^{T_B}` (including every `3 ⊗ 3` UPB state) has Schmidt number at most `2`
-(`InSchmidtCone 2 ρ`), proved unconditionally without importing Woronowicz. -/
-theorem inSchmidtCone_two_of_isPPT_fin3_fin3_of_product_kernel
-    {ρ : Matrix (Fin 3 × Fin 3) (Fin 3 × Fin 3) ℂ} (hPPT : IsPPT ρ)
-    {u w : Fin 3 → ℂ} (hu : u ≠ 0) (hw : w ≠ 0)
-    (hker : ρ.mulVec (vecTensor u w) = 0 ∨ (partialTransposeB ρ).mulVec (vecTensor u w) = 0) :
-    InSchmidtCone 2 ρ := by
-  have hdirect : ∀ {w' : Fin 3 → ℂ}, w' ≠ 0 →
-      ρ.mulVec (vecTensor u w') = 0 → InSchmidtCone 2 ρ := by
-    intro w' hw' hk
-    obtain ⟨v, hv_ne, hvu, _⟩ := exists_orthog_fin3_of_two u u
-    obtain ⟨_, ρ₂, hρ₂_PPT, hback, htrans⟩ := fin3_alice_slice_inSchmidtCone_two hPPT hv_ne
-    obtain ⟨hu'_ne, hu'_ker⟩ := htrans u w' hvu hk
-    exact hback (isSeparable_twoByThree_of_product_kernel hρ₂_PPT (hu'_ne hu) hw' (Or.inl hu'_ker))
-  rcases hker with hk | hk_pt
-  · exact hdirect hw hk
-  · have hPT_PPT : IsPPT (partialTransposeB ρ) :=
-      ⟨hPPT.2, by rw [partialTransposeB_partialTransposeB]; exact hPPT.1⟩
-    have hk' : ρ.mulVec (vecTensor u (star w)) = 0 := by
-      have h := partialTransposeB_mulVec_conj_product_zero hPT_PPT u w hk_pt
-      rwa [partialTransposeB_partialTransposeB] at h
-    exact hdirect (star_ne_zero.mpr hw) hk'
-
-/-- **Unconditional Two-Orthogonal-Product-Kernel Qutrit–Ququart (`3 ⊗ 4`) PPT Theorem**:
-every `3 ⊗ 4` PPT operator `ρ` whose kernel contains two nonzero product vectors `u₁ ⊗ w₁` and
-`u₂ ⊗ w₂` with orthogonal Bob factors (`star w₁ ⬝ᵥ w₂ = 0`) lies unconditionally in
-`InSchmidtCone 2`. -/
-theorem inSchmidtCone_two_of_isPPT_fin3_fin4_of_two_orthog_product_kernels
-    {ρ : Matrix (Fin 3 × Fin 4) (Fin 3 × Fin 4) ℂ} (hPPT : IsPPT ρ)
-    {u₁ u₂ : Fin 3 → ℂ} (hu₁ : u₁ ≠ 0) (hu₂ : u₂ ≠ 0)
-    {w₁ w₂ : Fin 4 → ℂ} (hw₁ : w₁ ≠ 0) (hw₂ : w₂ ≠ 0)
-    (horth : star w₁ ⬝ᵥ w₂ = 0)
-    (hk₁ : ρ.mulVec (vecTensor u₁ w₁) = 0)
-    (hk₂ : ρ.mulVec (vecTensor u₂ w₂) = 0) :
-    InSchmidtCone 2 ρ := by
-  obtain ⟨v, hv_ne, hv₁, hv₂⟩ := exists_orthog_fin3_of_two u₁ u₂
-  obtain ⟨_, ρ₂, hρ₂_PPT, hback, htrans⟩ := fin3_alice_slice_inSchmidtCone_two hPPT hv_ne
-  obtain ⟨hu₁'_ne, hk₁'⟩ := htrans u₁ w₁ hv₁ hk₁
-  obtain ⟨hu₂'_ne, hk₂'⟩ := htrans u₂ w₂ hv₂ hk₂
-  exact hback
-    (isSeparable_twoByFour_of_two_orthog_product_kernels hρ₂_PPT
-      (hu₁'_ne hu₁) (hu₂'_ne hu₂) hw₁ hw₂ horth hk₁' hk₂')
-
-private theorem not_four_orthog_nonzero_fin3
-    (x : Fin 4 → Fin 3 → ℂ) (hx : ∀ k : Fin 4, x k ≠ 0)
-    (horth : ∀ i j : Fin 4, i ≠ j → star (x i) ⬝ᵥ x j = 0) : False := by
-  let s : Fin 4 → ℝ := fun k => ∑ a : Fin 3, Complex.normSq (x k a)
-  have hs_pos : ∀ k : Fin 4, 0 < s k := by
-    intro k
-    refine lt_of_le_of_ne (Finset.sum_nonneg fun a _ => Complex.normSq_nonneg _) ?_
-    intro h0; apply hx k; ext a
-    exact Complex.normSq_eq_zero.mp
-      ((Finset.sum_eq_zero_iff_of_nonneg fun b _ => Complex.normSq_nonneg _).mp h0.symm a
-        (Finset.mem_univ a))
-  let r : Fin 4 → ℝ := fun k => Real.sqrt (s k)
-  have hr_pos : ∀ k : Fin 4, 0 < r k := fun k => Real.sqrt_pos.mpr (hs_pos k)
-  let q : Fin 4 → Fin 3 → ℂ := fun k => (((r k)⁻¹ : ℝ) : ℂ) • x k
-  have hq_dot : ∀ i j : Fin 4, star (q i) ⬝ᵥ q j = if i = j then 1 else 0 := by
-    intro i j
-    change star ((((r i)⁻¹ : ℝ) : ℂ) • x i) ⬝ᵥ ((((r j)⁻¹ : ℝ) : ℂ) • x j) = _
-    rw [star_smul, smul_dotProduct, dotProduct_smul]
-    simp only [smul_eq_mul]
-    by_cases hij : i = j
-    · subst hij
-      simp only [↓reduceIte]
-      have hx_dot : star (x i) ⬝ᵥ x i = (s i : ℂ) := by
-        simp only [dotProduct, Pi.star_apply, Complex.star_def, mul_comm, Complex.mul_conj, s]
-        norm_cast
-      rw [hx_dot, Complex.star_def, Complex.conj_ofReal]
-      have h1 : (r i)⁻¹ * ((r i)⁻¹ * s i) = 1 := by
-        have hrsq : r i * r i = s i := Real.mul_self_sqrt (le_of_lt (hs_pos i))
-        rw [← hrsq]
-        field_simp [ne_of_gt (hr_pos i)]
-      exact_mod_cast h1
-    · simp only [hij, ↓reduceIte, horth i j hij, mul_zero]
-  let V : Matrix (Fin 3) (Fin 4) ℂ := Matrix.of fun a k => q k a
-  have hVV_L : Vᴴ * V = 1 := by
-    ext i j
-    have h := hq_dot i j
-    simpa [Matrix.mul_apply, Matrix.conjTranspose_apply, dotProduct, V, Matrix.one_apply] using h
-  let P : Matrix (Fin 3) (Fin 3) ℂ := V * Vᴴ
-  have hP_herm : Pᴴ = P := by
-    dsimp [P]; rw [Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose]
-  have hP_idem : P * P = P := by
-    dsimp [P]
-    calc
-      (V * Vᴴ) * (V * Vᴴ) = V * (Vᴴ * V) * Vᴴ := by simp only [Matrix.mul_assoc]
-      _ = P := by rw [hVV_L, Matrix.mul_one]
-  have hP_tr : P.trace = 4 := by
-    dsimp [P]
-    rw [Matrix.trace_mul_comm, hVV_L]
-    simp [Matrix.trace]
-  have hP_diag_le : ∀ a : Fin 3, (P a a).re ≤ 1 := by
-    intro a
-    let w : Fin 3 → ℂ := (1 - P).mulVec (Pi.single a 1)
-    have hnn : 0 ≤ (star w ⬝ᵥ w).re := by
-      have h1 : star w ⬝ᵥ w = ∑ b : Fin 3, ((Complex.normSq (w b) : ℝ) : ℂ) := by
-        simp only [dotProduct, Pi.star_apply, Complex.star_def, mul_comm, Complex.mul_conj]
-      rw [h1]
-      have hre : (∑ b : Fin 3, ((Complex.normSq (w b) : ℝ) : ℂ)).re =
-          ∑ b : Fin 3, Complex.normSq (w b) := by
-        simp [Fin.sum_univ_three]
-      rw [hre]
-      exact Finset.sum_nonneg fun b _ => Complex.normSq_nonneg _
-    have hQ : (1 - P)ᴴ * (1 - P) = 1 - P := by
-      rw [Matrix.conjTranspose_sub, Matrix.conjTranspose_one, hP_herm]
-      simp only [Matrix.sub_mul, Matrix.mul_sub, Matrix.one_mul, Matrix.mul_one, hP_idem, sub_self,
-        sub_zero]
-    have hdot_eq : star w ⬝ᵥ w = 1 - P a a := by
-      have h1 : star w ⬝ᵥ w =
-          star (Pi.single a (1 : ℂ)) ⬝ᵥ ((1 - P)ᴴ * (1 - P)).mulVec (Pi.single a 1) := by
-        dsimp [w]
-        simp only [dotProduct, Matrix.mulVec, Matrix.mul_apply, Matrix.conjTranspose_apply,
-          Fin.sum_univ_three, Pi.star_apply, star_add, star_mul']
-        ring
-      rw [h1, hQ]
-      simp only [dotProduct, Matrix.mulVec, Fin.sum_univ_three]
-      fin_cases a <;> simp [Matrix.sub_apply]
-    rw [hdot_eq, Complex.sub_re, Complex.one_re] at hnn
-    linarith
-  have htr_re : (P.trace).re = (P 0 0).re + (P 1 1).re + (P 2 2).re := by
-    simp [Matrix.trace, Fin.sum_univ_three]
-  have htr_4 : (P.trace).re = 4 := by rw [hP_tr]; norm_num
-  linarith [hP_diag_le 0, hP_diag_le 1, hP_diag_le 2, htr_re, htr_4]
-
-/-- **Unconditional Four-Orthogonal-Product-Kernel & Orthogonal-UPB Qutrit–Ququart (`3 ⊗ 4`)
-PPT Theorem**:
-every `3 ⊗ 4` PPT operator `ρ` whose kernel contains any `4` pairwise-orthogonal nonzero product
-vectors `{x_k ⊗ y_k}_{k : Fin 4}` (in particular, every `3 ⊗ 4` orthogonal-UPB state, since every
-`3 ⊗ 4` UPB has at least `3 + 4 - 1 = 6 ≥ 4` tiles) lies unconditionally in `InSchmidtCone 2`. -/
-theorem inSchmidtCone_two_of_isPPT_fin3_fin4_of_four_orthog_product_kernels
-    {ρ : Matrix (Fin 3 × Fin 4) (Fin 3 × Fin 4) ℂ} (hPPT : IsPPT ρ)
-    (x : Fin 4 → Fin 3 → ℂ) (y : Fin 4 → Fin 4 → ℂ)
-    (hx : ∀ k : Fin 4, x k ≠ 0) (hy : ∀ k : Fin 4, y k ≠ 0)
-    (horth : ∀ i j : Fin 4, i ≠ j →
-      star (vecTensor (x i) (y i)) ⬝ᵥ vecTensor (x j) (y j) = 0)
-    (hker : ∀ k : Fin 4, ρ.mulVec (vecTensor (x k) (y k)) = 0) :
-    InSchmidtCone 2 ρ := by
-  have hex_pair : ∃ i j : Fin 4, i ≠ j ∧ star (x i) ⬝ᵥ x j ≠ 0 := by
-    by_contra hall
-    refine not_four_orthog_nonzero_fin3 x hx fun i j hij => ?_
-    by_contra hne
-    exact hall ⟨i, j, hij, hne⟩
-  rcases hex_pair with ⟨i, j, hij, hx_ij⟩
-  have hy_ij : star (y i) ⬝ᵥ y j = 0 := by
-    have hprod := horth i j hij
-    rw [star_vecTensor_dotProduct_vecTensor] at hprod
-    exact (mul_eq_zero.mp hprod).resolve_left hx_ij
-  exact inSchmidtCone_two_of_isPPT_fin3_fin4_of_two_orthog_product_kernels hPPT
-    (hx i) (hx j) (hy i) (hy j) hy_ij (hker i) (hker j)
 
 end TruthMines.QuquartPPTSchmidtNumber
