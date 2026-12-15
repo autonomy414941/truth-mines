@@ -11,12 +11,12 @@ including arbitrarily high generic degrees `b ≥ 5` strictly beyond Orevkov `d 
 ## Main Results
 
 1. **Zero-`numJac` All-Depth Multiplicity-Bounded Cusp Exclusion
-   (`not_isPlanarKellerPair_of_arbitrary_twoSided_cremona_cusp_zeroNumJac`)**:
-   Over **any** characteristic-zero field `K`, for any coprime cusp curve `(w^a, w^b)`
-   (`1 ≤ a < b`) and any arbitrary-depth `(φ, Ψ) ∈ Cr₂(K) × Cr₂(K)` with reduced primitive
-   inverse `Ψ⁻¹ = (R₁/M, R₂/M)` (`M ≠ 0`), if over `AlgebraicClosure K`:
-   - no irreducible `P` satisfies `P ^ (b - a) ∣ R₂`, and
-   - no irreducible `P` satisfies `P ^ (min a (b - a + 1)) ∣ M`,
+   (`not_isPlanarKellerPair_of_arbitrary_twoSided_cremona_cusp_zeroNumJac_field`)**:
+   Over **any** characteristic-zero field `L` (without requiring `AlgebraicClosure`), for any
+   coprime cusp curve `(w^a, w^b)` (`1 ≤ a < b`) and any arbitrary-depth
+   `(φ, Ψ) ∈ Cr₂(L) × Cr₂(L)` with reduced primitive inverse `Ψ⁻¹ = (R₁/M, R₂/M)` (`M ≠ 0`), if:
+   - no irreducible `P ∈ L[u₁, u₂]` satisfies `P ^ (b - a) ∣ R₂`, and
+   - no irreducible `P ∈ L[u₁, u₂]` satisfies `P ^ (min a (b - a + 1)) ∣ M`,
    then `F = Ψ ∘ T_{a,b} ∘ φ` cannot be a planar Keller pair — with **zero** hypotheses on
    `numJac M R₁ R₂` (allowing arbitrarily high-multiplicity repeated Jacobian factors contracting
    onto the branch curve) and **zero** `IsRelPrime M R₁` hypothesis.

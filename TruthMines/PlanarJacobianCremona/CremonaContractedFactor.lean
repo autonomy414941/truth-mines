@@ -1,4 +1,4 @@
-import TruthMines.PlanarJacobianCremona.SquarefreePolyInverseDeJonquieres
+import TruthMines.PlanarJacobianCremona.HigherDegreePostExclusion
 
 /-!
 # Universal Projective Contraction Theorem and Unit-`numJac` Exclusion for Arbitrary-Depth Plane Cremona Maps
@@ -603,6 +603,79 @@ theorem cremona_projective_contraction_of_irreducible_dvd_numJac
             MvPolynomial.C α₁ * (R₂ - MvPolynomial.C α₂ * M) := by ring
       rw [hrew]
       exact dvd_sub (dvd_mul_of_dvd_right h1 _) (dvd_mul_of_dvd_right h2 _)
+
+/-! ### 4. Universal Reduced-Eliminant `Q_γ` Pullback Identity Across `Cr₂(L) × Cr₂(L)` -/
+
+private theorem symm_aeval_apply_X1 {L : Type*} [Field L]
+    (φ : FractionRing (MvPolynomial (Fin 2) L) ≃ₐ[L] FractionRing (MvPolynomial (Fin 2) L))
+    (f : Polynomial L) :
+    φ.symm (Polynomial.aeval
+        (φ (algebraMap (MvPolynomial (Fin 2) L) (FractionRing (MvPolynomial (Fin 2) L)) (X 1))) f) =
+      algebraMap (MvPolynomial (Fin 2) L) (FractionRing (MvPolynomial (Fin 2) L))
+        (Polynomial.aeval (X 1 : MvPolynomial (Fin 2) L) f) := by
+  induction f using Polynomial.induction_on' with
+  | add f₁ f₂ ih₁ ih₂ => simp only [map_add, ih₁, ih₂]
+  | monomial n c =>
+    simp only [Polynomial.aeval_monomial, map_mul, map_pow, φ.symm_apply_apply]
+    congr 1
+    rw [AlgEquiv.commutes, MvPolynomial.algebraMap_eq,
+      IsScalarTower.algebraMap_apply L (MvPolynomial (Fin 2) L), MvPolynomial.algebraMap_eq]
+
+/-- **Universal Reduced-Eliminant `Q_γ` Pullback Identity Across `Cr₂(L) × Cr₂(L)`**:
+For every two-sided Cremona pair `(φ, Ψ)` with `Q₂ = B_{W₀}(G₀, W₁) · Q_γ` and
+`φ(w) = W₁ / G₀`, cancelling `φ⁻¹(B_{W₀}) = φ⁻¹(G₀)^(deg W₀) · W₀(w)` from `φ⁻¹(Q₂)` yields
+`φ⁻¹(Q_γ · G₀^(deg W₀ - (m_uv - 1))) = - γ · φ⁻¹(M(F₁, F₂))`. -/
+theorem reducedEliminant_Qgamma_pullback_eq
+    {L : Type*} [Field L]
+    (φ : FractionRing (MvPolynomial (Fin 2) L) ≃ₐ[L] FractionRing (MvPolynomial (Fin 2) L))
+    {W₀ : Polynomial L} (hW₀_ne : W₀ ≠ 0)
+    {m_uv : ℕ} (hm_W : m_uv - 1 ≤ W₀.natDegree)
+    {G₀ W₁ Q₂ Q_γ M_F : MvPolynomial (Fin 2) L} (hG₀ : G₀ ≠ 0)
+    (hφ_w : φ (algebraMap (MvPolynomial (Fin 2) L)
+        (FractionRing (MvPolynomial (Fin 2) L)) (X 1)) =
+      algebraMap (MvPolynomial (Fin 2) L) (FractionRing (MvPolynomial (Fin 2) L)) W₁ /
+        algebraMap (MvPolynomial (Fin 2) L) (FractionRing (MvPolynomial (Fin 2) L)) G₀)
+    (hQ₂_W : Q₂ = bivHomog W₀.natDegree W₀ G₀ W₁ * Q_γ)
+    (hQ₂_pull :
+      φ.symm (algebraMap (MvPolynomial (Fin 2) L) (FractionRing (MvPolynomial (Fin 2) L)) Q₂) =
+        - φ.symm (algebraMap (MvPolynomial (Fin 2) L)
+            (FractionRing (MvPolynomial (Fin 2) L)) G₀) ^ (m_uv - 1) *
+          φ.symm (algebraMap (MvPolynomial (Fin 2) L)
+            (FractionRing (MvPolynomial (Fin 2) L)) M_F) *
+          algebraMap (MvPolynomial (Fin 2) L) (FractionRing (MvPolynomial (Fin 2) L))
+            (X 0 * Polynomial.aeval (X 1 : MvPolynomial (Fin 2) L) W₀)) :
+    let am := algebraMap (MvPolynomial (Fin 2) L) (FractionRing (MvPolynomial (Fin 2) L))
+    φ.symm (am (Q_γ * G₀ ^ (W₀.natDegree - (m_uv - 1)))) =
+      - am (X 0) * φ.symm (am M_F) := by
+  intro am
+  have hinj : Function.Injective am := IsFractionRing.injective _ _
+  have hG₀_sym : φ.symm (am G₀) ≠ 0 := fun h0 =>
+    hG₀ (hinj ((φ.symm.injective (h0.trans (map_zero φ.symm).symm)).trans (map_zero am).symm))
+  have hW₀_X1_ne : Polynomial.aeval (X 1 : MvPolynomial (Fin 2) L) W₀ ≠ 0 := fun h0 =>
+    hW₀_ne (aeval_X_one_injective (h0.trans (map_zero _).symm))
+  have hW₀_am_ne : am (Polynomial.aeval (X 1 : MvPolynomial (Fin 2) L) W₀) ≠ 0 := fun h0 =>
+    hW₀_X1_ne (hinj (h0.trans (map_zero am).symm))
+  have hBW₀_eval := bivHomog_frac_eval W₀.natDegree W₀ (le_refl _) hG₀ W₁
+  dsimp only at hBW₀_eval
+  rw [← hφ_w] at hBW₀_eval
+  have hBW₀_sym := congrArg φ.symm hBW₀_eval
+  rw [map_mul, map_pow, symm_aeval_apply_X1] at hBW₀_sym
+  have hsplit : W₀.natDegree = (m_uv - 1) + (W₀.natDegree - (m_uv - 1)) := by omega
+  have hQ₂_sym : φ.symm (am Q₂) =
+      (φ.symm (am G₀) ^ (m_uv - 1) * am (Polynomial.aeval (X 1 : MvPolynomial (Fin 2) L) W₀)) *
+        φ.symm (am (Q_γ * G₀ ^ (W₀.natDegree - (m_uv - 1)))) := by
+    dsimp [am] at hBW₀_sym ⊢
+    rw [hQ₂_W, map_mul, map_mul, hBW₀_sym]
+    nth_rw 1 [hsplit]
+    rw [pow_add, map_mul, map_mul, map_pow, map_pow]
+    ring
+  have hQ₂_rhs : φ.symm (am Q₂) =
+      (φ.symm (am G₀) ^ (m_uv - 1) * am (Polynomial.aeval (X 1 : MvPolynomial (Fin 2) L) W₀)) *
+        (- am (X 0) * φ.symm (am M_F)) := by
+    rw [hQ₂_pull, map_mul]
+    ring
+  exact mul_left_cancel₀ (mul_ne_zero (pow_ne_zero (m_uv - 1) hG₀_sym) hW₀_am_ne)
+    (hQ₂_sym.symm.trans hQ₂_rhs)
 
 end
 

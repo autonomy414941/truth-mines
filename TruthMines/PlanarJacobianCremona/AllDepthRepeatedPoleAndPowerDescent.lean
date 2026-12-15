@@ -26,27 +26,19 @@ characteristic-zero field `K` (`[Field K] [CharZero K]`):
    `P ∈ K[T]` of degree `b ≥ 1` and lowest-terms `p / q ∈ K(x, y)`, the denominator `q` descends to
    `K[F₁, F₂]`.
 
-3. **Exact Two-Sided Cremona Split-Fold Reduction & Denominator Descent for All Coprime
-   Cusp/Monomial Curves `(w^a, w^b)` (`1 ≤ a < b`, Arbitrary Generic Degree `b ≥ 2`)
-   (`cuspMonomial_wronskian_and_parallel`, `cuspSplitFoldPoly`,
-    `cuspMonomial_twoSided_cremona_splitFold_denom_descent`)**:
+3. **Exact Two-Sided Cremona Split-Fold Reduction for All Coprime Cusp/Monomial Curves `(w^a, w^b)`
+   (`1 ≤ a < b`, Arbitrary Generic Degree `b ≥ 2`)
+   (`cuspSplitFoldPoly`, `cuspSplitFoldPoly_natDegree`, `cuspSplitFoldPoly_aeval_eq`)**:
    Across **100% of `(Φ, Ψ) ∈ Cr₂(K) × Cr₂(K)`** (with zero restrictions on `numJac` or `M`),
    evaluating the degree-`b` univariate fold polynomial `P_{a,b}(S) = S^(b-a) (b - (b-a) S)^a` at
-   `S = w^a / T₁` yields `a^a T₂^a / T₁^b ∈ kellerSubfield F₁ F₂`, forcing the reduced denominator
-   `q_S ∈ K[x, y]` of `S` into `K[F₁, F₂]`.
+   `S = w^a / T₁` yields `P_{a,b}(S) = a^a T₂^a / T₁^b`.
 
 4. **All-Depth Mixed Finite-Contraction & Multiple-Pole (`¬ Squarefree M`, `¬ Squarefree numJac`)
-   Master Structural Exclusion & 3-Stage Separation Witness
-   (`not_isPlanarKellerPair_of_arbitrary_twoSided_cremona_mixed_sqPole`,
-    `mixedFiniteAndDoublePoleCremona`, `mixedFiniteAndDoublePoleCremona_witness`,
-    `not_isPlanarKellerPair_of_arbitrary_preCremona_mixedFiniteAndDoublePolePost_rectifiable`,
-    `not_isPlanarKellerPair_of_arbitrary_preCremona_mixedFiniteAndDoublePolePost_cuspMonomial`)**:
-   Unconditionally eliminates arbitrary-depth `Ψ ∈ Cr₂(K)` combining squarefree finite contracted
-   curves outside `{M = 0}`, simple poles sharing factors with `(R₁, R₂)`, and arbitrary-order
-   multiple poles `M_rep` coprime to the asymptotic direction combination, demonstrated on a
-   3-stage separation witness `Ψ_mixed` (`M = (u₁ u₂ + 1)(u₂ + 1)²`, `R₁ = (u₁ u₂ + 1)²`,
-   `R₂ = (u₂ + 1)³`, `numJac = -u₂ (u₁ u₂ + 1)² (u₂ + 1)⁴`) satisfying `¬ Squarefree M`,
-   `¬ Squarefree numJac`, `∀ N, ¬ (numJac ∣ M ^ N)`, and `¬ IsRelPrime M R₁`.
+   Master Structural Exclusion
+   (`not_isPlanarKellerPair_of_arbitrary_twoSided_cremona_mixed_sqPole_degUZero`)**:
+   Unconditionally eliminates arbitrary-depth `(Φ, Ψ) ∈ Cr₂(K) × Cr₂(K)` across all non-collinear
+   curves with `deg u = 0` whenever `numJac M R₁ R₂ ∣ S_fin * M ^ N` (`Squarefree S_fin`) and
+   `M = M_sf * M_rep` (`Squarefree M_sf`, `IsRelPrime M_rep R₁`).
 -/
 
 set_option autoImplicit false

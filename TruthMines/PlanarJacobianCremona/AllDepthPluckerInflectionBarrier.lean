@@ -1,5 +1,4 @@
 import TruthMines.PlanarJacobianCremona.AllDepthIntrinsicInflectionExclusion
-import Mathlib.FieldTheory.Perfect
 
 /-!
 # Plücker Dual Inflection Defect Barrier and All-`s` Irrational-Inflection Exclusions across `Cr₂(K) × Cr₂(K)`
@@ -12,7 +11,7 @@ This module advances the arbitrary-depth two-sided Cremona exclusion theory
     `pluckerDualPoly_natDegree_le`, `pow_succ_dvd_pluckerDualPoly_of_eval_zero`,
     `not_isPlanarKellerPair_of_arbitrary_twoSided_cremona_plucker_defect_algClosed`,
     `not_isPlanarKellerPair_of_arbitrary_twoSided_cremona_immersed_squarefree_wronskian`,
-    `not_isPlanarKellerPair_of_arbitrary_twoSided_cremona_graphCurve_deg_ge_five`):
+    `not_isPlanarKellerPair_of_arbitrary_twoSided_cremona_graphCurve_deg_ge_seven`):
    - Upgrades `immersed_wronskian_pow_dvd_tangent_taylor` via coordinate-swap symmetry from
      `p'(c) ≠ 0` to full immersedness `p'(c) ≠ 0 ∨ q'(c) ≠ 0` (covering vertical tangents and
      100% of smooth/immersed curves `IsRelPrime p' q'`).
@@ -1072,6 +1071,67 @@ theorem irreducible_X_zero_add_aeval_X_one {L : Type*} [Field L] (f : Polynomial
           (mul_comm a.leadingCoeff b.leadingCoeff ▸ hlc_mul)).map Polynomial.C
   exact (MulEquiv.irreducible_iff e.toMulEquiv).mp (he_tot.symm ▸ hirr_poly)
 
+/-- Over any characteristic-zero field `K`, every `Squarefree` polynomial `f : K[X]` is
+`Separable` (`IsCoprime f f.derivative`). -/
+theorem separable_of_squarefree_charZero {K : Type*} [Field K] [CharZero K]
+    {f : Polynomial K} (hf : Squarefree f) :
+    f.Separable := by
+  classical
+  have hd_u : IsUnit (EuclideanDomain.gcd f f.derivative) := by
+    by_contra hd_nu
+    have hd_ne : EuclideanDomain.gcd f f.derivative ≠ 0 := fun h0 =>
+      hf.ne_zero ((EuclideanDomain.gcd_eq_zero_iff.mp h0).1)
+    obtain ⟨π, hπ_irr, hπ_dvd_d⟩ := WfDvdMonoid.exists_irreducible_factor hd_nu hd_ne
+    have hπ_f : π ∣ f := dvd_trans hπ_dvd_d (EuclideanDomain.gcd_dvd_left f f.derivative)
+    have hπ_df : π ∣ f.derivative :=
+      dvd_trans hπ_dvd_d (EuclideanDomain.gcd_dvd_right f f.derivative)
+    obtain ⟨q, hfq⟩ := hπ_f
+    have hπ_not_q : ¬ (π ∣ q) := by
+      rintro ⟨r, hqr⟩
+      exact hπ_irr.not_isUnit (hf π ⟨r, by rw [hfq, hqr]; ring⟩)
+    have hdf_eq : f.derivative = π.derivative * q + π * q.derivative := by
+      rw [hfq, Polynomial.derivative_mul]
+    have hπ_dπq : π ∣ π.derivative * q := by
+      have hsub : π ∣ f.derivative - π * q.derivative :=
+        dvd_sub hπ_df (dvd_mul_right π q.derivative)
+      have heq : f.derivative - π * q.derivative = π.derivative * q := by
+        rw [hdf_eq]; ring
+      rwa [heq] at hsub
+    have hπ_dπ : π ∣ π.derivative :=
+      (hπ_irr.prime.dvd_or_dvd hπ_dπq).resolve_right hπ_not_q
+    have hdeg_pos : 0 < π.natDegree := by
+      by_contra h0
+      have hdeg0 : π.natDegree = 0 := by omega
+      have hπC := Polynomial.eq_C_of_natDegree_eq_zero hdeg0
+      have hπ0 : π.coeff 0 ≠ 0 := by
+        intro hc0
+        apply hπ_irr.ne_zero
+        rw [hπC, hc0, Polynomial.C_0]
+      exact hπ_irr.not_isUnit (hπC ▸ isUnit_C.mpr (IsUnit.mk0 _ hπ0))
+    have hdπ_ne : π.derivative ≠ 0 := by
+      intro hd0
+      have hcoeff : π.derivative.coeff (π.natDegree - 1) =
+          π.coeff π.natDegree * (π.natDegree : K) := by
+        have h1 : π.natDegree - 1 + 1 = π.natDegree := Nat.sub_add_cancel hdeg_pos
+        rw [Polynomial.coeff_derivative]
+        conv_rhs => rw [← h1]
+        push_cast
+        ring
+      rw [hd0, Polynomial.coeff_zero] at hcoeff
+      rcases mul_eq_zero.mp hcoeff.symm with hlc | hnat
+      · exact hπ_irr.ne_zero (Polynomial.leadingCoeff_eq_zero.mp hlc)
+      · exact (Nat.cast_ne_zero.mpr (Nat.ne_of_gt hdeg_pos)) hnat
+    exact absurd (Polynomial.natDegree_le_of_dvd hπ_dπ hdπ_ne)
+      (not_le_of_gt (Polynomial.natDegree_derivative_lt (Nat.ne_of_gt hdeg_pos)))
+  obtain ⟨u, hu⟩ := isUnit_iff_exists_inv'.mp hd_u
+  refine ⟨u * EuclideanDomain.gcdA f f.derivative, u * EuclideanDomain.gcdB f f.derivative, ?_⟩
+  calc u * EuclideanDomain.gcdA f f.derivative * f +
+        u * EuclideanDomain.gcdB f f.derivative * f.derivative
+      = u * (f * EuclideanDomain.gcdA f f.derivative +
+          f.derivative * EuclideanDomain.gcdB f f.derivative) := by ring
+    _ = u * EuclideanDomain.gcd f f.derivative := by rw [← EuclideanDomain.gcd_eq_gcd_ab]
+    _ = 1 := hu
+
 /-- **All-Depth Intrinsic Plücker Exclusion for Immersed Squarefree-Wronskian Curves**:
 over **any** `[Field K] [CharZero K]`, for **any** immersed polynomial curve `(p(w), q(w))`
 (`IsRelPrime p.derivative q.derivative`) whose Wronskian `W = p' q'' - q' p''` satisfies
@@ -1144,7 +1204,7 @@ theorem not_isPlanarKellerPair_of_arbitrary_twoSided_cremona_immersed_squarefree
     simp only [Polynomial.map_sub, Polynomial.map_mul, Polynomial.derivative_map]
   have hWL_deg : WL.natDegree = W.natDegree := by
     rw [hWL_eq]; exact Polynomial.natDegree_map_eq_of_injective iKL.injective W
-  have hW_sep : W.Separable := PerfectField.separable_iff_squarefree.mpr hsfW
+  have hW_sep : W.Separable := separable_of_squarefree_charZero hsfW
   have hWL_sep : WL.Separable := hWL_eq ▸ hW_sep.map
   have hWL_nodup : WL.roots.Nodup := Polynomial.nodup_roots hWL_sep
   have hWL_card : WL.roots.toFinset.card = W.natDegree := by

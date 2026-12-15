@@ -860,7 +860,7 @@ theorem not_isPlanarKellerPair_of_boundedPreSupport_arbitrary_postCremona
     hg_ne (Polynomial.map_injective iKL iKL.injective (h0.trans (Polynomial.map_zero iKL).symm))
   have hgL_deg : gL.natDegree = g.natDegree :=
     Polynomial.natDegree_map_eq_of_injective iKL.injective g
-  have hgL_sep : gL.Separable := (PerfectField.separable_iff_squarefree.mpr hg_sf).map
+  have hgL_sep : gL.Separable := (separable_of_squarefree_charZero hg_sf).map
   have hgL_card : gL.roots.toFinset.card = g.natDegree := by
     rw [Multiset.toFinset_card_of_nodup (Polynomial.nodup_roots hgL_sep),
       ← (IsAlgClosed.splits gL).natDegree_eq_card_roots, hgL_deg]
