@@ -37,7 +37,7 @@ Nash equilibrium (reachable or unreachable from $F^\star$) has social cost $\ome
 ## Machine-Checked Structural Results (Work in Progress toward Asymptotic Resolution)
 
 Building directly on `TruthMines.ShapleyNetworkDesignPoS.Defs` with zero model duplication, zero
-`sorry`, and zero `native_decide`, this package establishes twenty-six general structural modules:
+`sorry`, and zero `native_decide`, this package establishes twenty-nine general structural modules:
 
 1. **`OptPruning.lean` — Payment Conservation and `OPT`-Cutoff Subgame Equilibrium Lifting**:
    * `sum_playerCost_eq_socialCost`: Exact Shapley payment conservation
@@ -490,13 +490,40 @@ Building directly on `TruthMines.ShapleyNetworkDesignPoS.Defs` with zero model d
       and `rightHarmonicEnd < 3 * n`), proper wing width `< n` on every non-wrap surviving
       scale-`≥ 2` step, and cumulative full-game wrap-around external ear cost `≤ (128 / 11) * OPT`.
 
+27. **`LCATrimmedPrefixDeletionAndHybridTrajectory.lean` — Arborescence Subtree-Ear Cascades and LCA-Trimmed Same-Visitor Prefix Deletion**:
+    * `isEoptLocalMin_activeSimplePath_to_root_eq_dropUntil`,
+      `isEoptLocalMin_subtreeEar_cascade_step`: Proves unique active-arborescence suffix routing at
+      any `IsEoptLocalMin E_opt` state and combines single zero-load ear extraction with full
+      visitor-group subtree-ear diversion (`ΔΦ < -(|Vis| - H_{|Vis|}) * walkEdgeCost E_ear`).
+    * `lcaBridgeWalk_edges_subset`, `not_mem_lcaBridgeWalk_of_mem_both`,
+      `lcaTwoWingAbsorb_edgeLoad_eq_zero`, `rosenthalPotential_lcaTwoWingAbsorb_sub_le`,
+      `scheduled_lcaTrimmed_fullPrefix_abandon_or_absorb`: Replaces naive reverse-and-append
+      bridges by LCA-trimmed bridges omitting every edge shared by consecutive prefix walks,
+      emptying both every non-tour maximal-root outgoing edge `e_root t ∉ σ_act i` and every
+      non-tour same-visitor prefix edge `e ∈ takeUntil (w_br t)` (`e ∉ σ_act i`) to load `0` with
+      strict potential drop `ΔΦ < -(11 / 64) * M * C₀`.
+
+28. **`HybridLCATrimmedMacroStep.lean` — Hybrid Subtree-Ear Cascade & LCA-Trimmed Two-Wing Macro-Step**:
+    * `HasPostRelaxationLCADeletion`, `hybrid_lcaTrimmed_macro_step`: Combines high-load departure
+      subtree-ear cascades (`5 ≤ L_ear ∧ 2 * H_n ≤ L_ear`) with two-wing full-game wrap-around,
+      high-multiplicity (`H_n ≤ M_abs`), and proper-interior LCA-trimmed absorptions, preserving
+      `IsEoptLocalMin E_opt` and post-relaxation load-`0` deletion across `E_opt`-confined descent.
+
+29. **`HybridLCATrimmedTrajectory.lean` — Complete Finite Hybrid Equilibrium Trajectory & Continuous External Survival**:
+    * `exists_hybrid_lcaTrimmed_trajectory_equilibrium`: Iterates `hybrid_lcaTrimmed_macro_step`
+      from `σ₀` to a pure Nash equilibrium `σ T` with combined external ear cost
+      `≤ (203 / 11) * socialCost σ₀` across high-load ear cascades (`≤ 1 * socialCost σ₀`),
+      full-game wrap-arounds (`≤ (128 / 11) * socialCost σ₀`), and high-multiplicity absorptions
+      (`≤ (64 / 11) * socialCost σ₀`), continuous survival `0 < edgeLoad (σ s) e` (`t + 1 ≤ s ≤ T`)
+      from every active external edge's last activation `t < T`, and `HasPostRelaxationLCADeletion`
+      on every surviving non-paid scale-`≥ 2` proper-interior step.
+
 ## Remaining Gap to an Unconditional Headline Theorem
 
-With unconditional `priceOfStability ≤ 33024` for $n \le 128$, the quantifier-free maximal-root
-antichain two-wing absorption (`scheduled_concrete_twoWing_abandon_or_absorb`), and the complete
-finite scheduled trajectory to a pure Nash equilibrium
-(`exists_scheduled_twoWing_trajectory_equilibrium` in
-`MaximalRootAntichainAndScheduledTrajectory.lean`) all machine-checked, closing an unconditional
-$O(1)$ upper bound on `priceOfStability` for general undirected multicast games reduces to coupling
-the surviving `E_core128` super-edges of $\sigma_T$ with the trajectory's root-edge deletion and
-coalescing bounds (`C_wrap` and proper-ball witness crowding $M_0 = O(1)$ for $n \ge 129$).
+With unconditional `priceOfStability ≤ 33024` for $n \le 128$ and the complete finite hybrid
+trajectory (`exists_hybrid_lcaTrimmed_trajectory_equilibrium` in `HybridLCATrimmedTrajectory.lean`)
+bounding high-load departure cascades, full-game wrap-arounds, and high-multiplicity absorptions by
+$(203 / 11)\,\operatorname{OPT}$ while enforcing continuous external survival and post-relaxation
+LCA-trimmed deletion on every surviving proper-interior step, closing an unconditional $O(1)$ upper
+bound on `priceOfStability` for general undirected multicast games reduces directly to bounding
+proper-ball witness crowding $M_0 = O(1)$ on `E_core128` for $n \ge 129$.
