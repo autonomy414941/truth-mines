@@ -1,0 +1,127 @@
+schema_version = 1
+family = "ppw-eigenvalue-sum-conjecture"
+description = "Dual independent interval-arithmetic certificates (C++20 IEEE-754 FE_UPWARD directed rounding and 128-bit FLINT/Arb ball arithmetic) covering the full anisotropy range h in [0, 1) across 9 rational Barta slabs for the 1955/1956 planar Payne-Polya-Weinberger eigenvalue sum conjecture (lambda_2 + lambda_3) / lambda_1 <= 2 * j_{1,1}^2 / j_{0,1}^2."
+
+[[claims]]
+id = "planar-ppw-barta-cover"
+summary = "Certifies PlanarPPWBartaCoverHolds across all 9 rational slabs covering h in [0, 1] (Slab 0 O(h^2)-divided disk regime [0, 36/200], Slabs 1-5 disk Barta slabs [36/200, 170/200], and Slabs 6-8 elongated ellipse Barta slabs [170/200, 200/200]) via independent C++20 IEEE-754 directed-rounding and 128-bit Python FLINT/Arb 2nd-order Taylor verifiers, discharging planar_ppw_eigenvalue_sum_conjecture and PlanarPaynePolyaWeinbergerDiskSumConjecture."
+tier = "standard"
+lean_reduction = [
+  "TruthMines.PPWEigenvalueSumConjecture.CertificateData.PlanarPPWBartaCoverHolds",
+  "TruthMines.PPWEigenvalueSumConjecture.AnisotropicBartaReduction.anisotropic_barta_energy_le_of_certificate",
+  "TruthMines.PPWEigenvalueSumConjecture.Main.planar_ppw_eigenvalue_sum_conjecture",
+  "TruthMines.PPWEigenvalueSumConjecture.Main.planarPaynePolyaWeinbergerDiskSumConjecture_of_certificate",
+]
+
+[[claims.inputs]]
+path = "certificate_data.json"
+sha256 = "24320059113332f3ebedfc990ce9e5252b9b6ff3915c99ec1fea9f6c73eba296"
+
+[[claims.inputs]]
+path = "verify.cpp"
+sha256 = "3055917cbd5fb458f5abb528c8c0d5f29acb521366049219c2168fa620041c50"
+
+[[claims.inputs]]
+path = "verify_arb.py"
+sha256 = "c2c0d3c9674f57c8275f1f9a4bc0091420ed6a3a99af278cdb27d39a4ac38099"
+
+[[claims.build]]
+name = "compile-cpp-ieee754-verifier"
+argv = ["g++", "-std=c++20", "-O3", "-frounding-math", "-ffp-contract=off", "-Wall", "-Wextra", "-Werror", "{family_dir}/verify.cpp", "-o", "{build_dir}/verify"]
+timeout_seconds = 60
+
+[[claims.checks]]
+name = "cpp-ieee754-certify-full-cover"
+kind = "positive"
+argv = ["{build_dir}/verify", "{family_dir}/certificate_data.json"]
+timeout_seconds = 180
+expect_stdout_contains = [
+  "[PASS] slab=0",
+  "[PASS] slab=8",
+  "CPP_IEEE754_CERTIFIED: PlanarPPW <= 2*j11^2/j01^2",
+  "slabs=9 cover=[0,1]",
+]
+
+[[claims.checks]]
+name = "python-arb128-certify-full-cover"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_arb.py", "{family_dir}/certificate_data.json"]
+timeout_seconds = 540
+expect_stdout_contains = [
+  "[PASS] slab=0",
+  "[PASS] slab=8",
+  "ARB_128BIT_CERTIFIED: PlanarPPW <= 2*j11^2/j01^2",
+  "slabs=9 cover=[0,1]",
+]
+
+[[claims.checks]]
+name = "cpp-reject-overclaimed-delta"
+kind = "negative"
+argv = ["{build_dir}/verify", "{family_dir}/certificate_data.json", "--tamper-overclaim-delta", "1/500"]
+timeout_seconds = 60
+expect_exit = 1
+expect_stderr_contains = ["VERIFICATION FAILED:"]
+
+[[claims.checks]]
+name = "cpp-reject-dropped-slab"
+kind = "negative"
+argv = ["{build_dir}/verify", "{family_dir}/certificate_data.json", "--tamper-drop-slab", "4"]
+timeout_seconds = 60
+expect_exit = 1
+expect_stderr_contains = ["VERIFICATION FAILED: h-cover gap or mismatch"]
+
+[[claims.checks]]
+name = "cpp-reject-zeroed-vector-field-slab0"
+kind = "negative"
+argv = ["{build_dir}/verify", "{family_dir}/certificate_data.json", "--tamper-zero-vector-field", "0"]
+timeout_seconds = 60
+expect_exit = 1
+expect_stderr_contains = ["VERIFICATION FAILED: Slab0_mode3: refuted at midpoint"]
+
+[[claims.checks]]
+name = "cpp-reject-zeroed-vector-field-slab4"
+kind = "negative"
+argv = ["{build_dir}/verify", "{family_dir}/certificate_data.json", "--tamper-zero-vector-field", "4"]
+timeout_seconds = 60
+expect_exit = 1
+expect_stderr_contains = ["VERIFICATION FAILED:"]
+
+[[claims.checks]]
+name = "cpp-reject-zeroed-vector-field-slab8"
+kind = "negative"
+argv = ["{build_dir}/verify", "{family_dir}/certificate_data.json", "--tamper-zero-vector-field", "8"]
+timeout_seconds = 60
+expect_exit = 1
+expect_stderr_contains = ["VERIFICATION FAILED: Slab8_inner_ep0: refuted at midpoint"]
+
+[[claims.checks]]
+name = "python-reject-overclaimed-delta"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_arb.py", "{family_dir}/certificate_data.json", "--tamper-overclaim-delta", "1/500"]
+timeout_seconds = 60
+expect_exit = 1
+expect_stderr_contains = ["VERIFICATION FAILED:"]
+
+[[claims.checks]]
+name = "python-reject-dropped-slab"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_arb.py", "{family_dir}/certificate_data.json", "--tamper-drop-slab", "4"]
+timeout_seconds = 60
+expect_exit = 1
+expect_stderr_contains = ["VERIFICATION FAILED: h-cover gap or mismatch"]
+
+[[claims.checks]]
+name = "python-reject-zeroed-vector-field-slab0"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_arb.py", "{family_dir}/certificate_data.json", "--tamper-zero-vector-field", "0"]
+timeout_seconds = 60
+expect_exit = 1
+expect_stderr_contains = ["VERIFICATION FAILED: Slab0_mode3: refuted at midpoint"]
+
+[[claims.checks]]
+name = "python-reject-zeroed-vector-field-slab8"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_arb.py", "{family_dir}/certificate_data.json", "--tamper-zero-vector-field", "8"]
+timeout_seconds = 540
+expect_exit = 1
+expect_stderr_contains = ["VERIFICATION FAILED: Slab8_inner_ep0: refuted at midpoint"]
