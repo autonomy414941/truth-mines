@@ -1,0 +1,55 @@
+schema_version = 1
+family = "quintic-artin-p7"
+description = "Exhaustive finite-field F_7 tournament quintic certificate discharging QuinaryCanonicalFaceObstruction7 for Artin's conjecture on quintic forms in N >= 26 variables over Q_7."
+
+[[claims]]
+id = "quinary-canonical-face-obstruction-f7"
+summary = "Classify all nonsingular-zero-free 4-variable tournament quintics over F_7 across all 318 edge orbits (186,624 edge tuples, yielding 4 orbit survivors and 93,312 monomial-orbit forms) and verify 0 compatible 5-face gluings (0 nonsingular-zero-free 5-variable tournament quintics over F_7)."
+tier = "standard"
+lean_reduction = ["TruthMines.PadicQuinticArtin.Main.padic_quintic_artin_seven_of_certificate"]
+
+[[claims.inputs]]
+path = "verify.cpp"
+sha256 = "954f5bec442bc4b989c93ebf4b4c41d0fd3682359acef11a9d0bd12a59e4a795"
+
+[[claims.build]]
+name = "compile-verify"
+argv = ["g++", "-std=c++20", "-O3", "-march=native", "-pthread", "-Wall", "-Wextra", "-Werror", "{family_dir}/verify.cpp", "-o", "{build_dir}/verify"]
+timeout_seconds = 60
+
+[[claims.checks]]
+name = "certify-f7-quinary-obstruction"
+kind = "positive"
+argv = ["{build_dir}/verify"]
+timeout_seconds = 600
+expect_stdout_contains = [
+  "4-vertex tournament classification PASSED: 64/64 orientations covered by shapes g_1..g_4",
+  "Lemma 8 ternary check PASSED: t1_survivors=12204 t2_survivors=12204 max_projective_zeros=4",
+  "Planted 5-face gluing self-test PASSED (10/10 planted 5-variable forms recovered)",
+  "PASS prime=7 orbits=318 covered_edge_tuples=186624",
+  "quaternary_orbit_survivors=4 quaternary_full_orbit_forms=93312 fifth_clique_zeros=0 compatible_5face_gluings=0 quinary_survivors=0",
+]
+
+[[claims.checks]]
+name = "reject-4var-truncation-orbit-229"
+kind = "negative"
+argv = ["{build_dir}/verify", "--stop-at-4vars-orbit", "229"]
+timeout_seconds = 120
+expect_exit = 1
+expect_stdout_contains = ["FAIL stop_at_4vars_orbit=229 quaternary_survivors=2"]
+
+[[claims.checks]]
+name = "reject-incomplete-slice-intersection"
+kind = "negative"
+argv = ["{build_dir}/verify", "--max-slices", "3"]
+timeout_seconds = 120
+expect_exit = 1
+expect_stdout_contains = ["FAIL max_slices=3 uneliminated_candidate_at_orbit=0"]
+
+[[claims.checks]]
+name = "reject-prime-5-quaternary-survivors"
+kind = "negative"
+argv = ["{build_dir}/verify", "--prime", "5"]
+timeout_seconds = 120
+expect_exit = 1
+expect_stdout_contains = ["FAIL prime=5 quaternary_survivors_found=1"]

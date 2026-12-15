@@ -1,0 +1,139 @@
+schema_version = 1
+family = "three-agent-additive-mms"
+description = "Exact integer Motzkin proof-tree certificate proving (12/13)-maximin-share existence for 3 additive agents on indivisible goods, improving Feige-Norkin (11/12)."
+
+[[claims]]
+id = "three-agent-additive-goods-mms-12-13"
+summary = "Dual-verify (C++20 128-bit integer and independent pure Python) the 658,237-leaf exact Motzkin proof tree discharging TruthMines.ThreeAgentMMS.Main.checkRootProof 12 13, plus 5/6 positive control and four tampered negative controls."
+tier = "standard"
+lean_reduction = ["TruthMines.ThreeAgentMMS.Main"]
+
+[[claims.inputs]]
+path = "proof_12_13.bin.xz"
+sha256 = "0e79c9b7cec39409b7150676d46eeaf119f4050b93b81e1c2405d57739cf5b82"
+
+[[claims.inputs]]
+path = "proof_5_6.bin"
+sha256 = "dcb0fd6dbf2a54012b14e106de3c661b90e3e3a2c6db3eba407008585815a3dd"
+
+[[claims.inputs]]
+path = "verify.cpp"
+sha256 = "82a845c00ed95ce8a101bd27394f4949d79859118256dafb10e3763a0dfd06cf"
+
+[[claims.inputs]]
+path = "independent_verify.py"
+sha256 = "d3f64054ffa128873dc10bd206e05a66e9fb145986aa748b183fef6e5cf6b214"
+
+[[claims.inputs]]
+path = "stream_verify.py"
+sha256 = "b55c8cfa1de826c9fa6c02cf148de2e8b53f81531812bcd05d3242a190f14a7b"
+
+[[claims.build]]
+name = "compile-cpp-verifier"
+argv = ["g++", "-std=c++20", "-O3", "{family_dir}/verify.cpp", "-o", "{build_dir}/verify"]
+timeout_seconds = 60
+
+[[claims.build]]
+name = "prepare-tampered-controls"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/stream_verify.py", "make-tampered", "{family_dir}/proof_5_6.bin", "{tmp_dir}"]
+timeout_seconds = 30
+
+[[claims.checks]]
+name = "cpp-certify-12-13"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/stream_verify.py", "pipe", "{build_dir}/verify", "{family_dir}/proof_12_13.bin.xz", "12", "13"]
+timeout_seconds = 120
+expect_stdout_contains = [
+  "CERTIFIED: ThreeAgentAdditiveGoodsMMS >= 12/13 | leaves=658237 cnc_splits=199148 part_splits=229544 terms=8234643 max_mult=13860 max_depth=98",
+]
+
+[[claims.checks]]
+name = "python-independent-certify-12-13"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/independent_verify.py", "{family_dir}/proof_12_13.bin.xz", "--expect-num", "12", "--expect-den", "13"]
+timeout_seconds = 240
+expect_stdout_contains = [
+  "INDEPENDENT PYTHON CERTIFIED: ThreeAgentAdditiveGoodsMMS >= 12/13 | leaves=658237 cnc_splits=199148 part_splits=229544 terms=8234643 max_mult=13860",
+]
+
+[[claims.checks]]
+name = "cpp-certify-5-6-control"
+kind = "positive"
+argv = ["{build_dir}/verify", "{family_dir}/proof_5_6.bin", "5", "6"]
+timeout_seconds = 30
+expect_stdout_contains = [
+  "CERTIFIED: ThreeAgentAdditiveGoodsMMS >= 5/6 | leaves=285 cnc_splits=146 part_splits=69 terms=1987 max_mult=17",
+]
+
+[[claims.checks]]
+name = "python-certify-5-6-control"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/independent_verify.py", "{family_dir}/proof_5_6.bin", "--expect-num", "5", "--expect-den", "6"]
+timeout_seconds = 30
+expect_stdout_contains = [
+  "INDEPENDENT PYTHON CERTIFIED: ThreeAgentAdditiveGoodsMMS >= 5/6 | leaves=285 cnc_splits=146 part_splits=69 terms=1987 max_mult=17",
+]
+
+[[claims.checks]]
+name = "cpp-reject-overclaimed-49-50"
+kind = "negative"
+argv = ["{build_dir}/verify", "{tmp_dir}/tampered_overclaim_49_50.bin"]
+timeout_seconds = 30
+expect_exit = 1
+expect_stderr_contains = ["leaf certificate scaled RHS sum is strictly positive"]
+
+[[claims.checks]]
+name = "python-reject-overclaimed-49-50"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/independent_verify.py", "{tmp_dir}/tampered_overclaim_49_50.bin"]
+timeout_seconds = 30
+expect_exit = 1
+expect_stderr_contains = ["leaf certificate scaled RHS sum"]
+
+[[claims.checks]]
+name = "cpp-reject-bad-cnc-mask"
+kind = "negative"
+argv = ["{build_dir}/verify", "{tmp_dir}/tampered_bad_cnc_mask.bin"]
+timeout_seconds = 30
+expect_exit = 1
+expect_stderr_contains = ["SplitCnC mask is empty or not contained in cutter slice"]
+
+[[claims.checks]]
+name = "python-reject-bad-cnc-mask"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/independent_verify.py", "{tmp_dir}/tampered_bad_cnc_mask.bin"]
+timeout_seconds = 30
+expect_exit = 1
+expect_stderr_contains = ["SplitCnC mask empty or outside cutter slice"]
+
+[[claims.checks]]
+name = "cpp-reject-bad-dual-column"
+kind = "negative"
+argv = ["{build_dir}/verify", "{tmp_dir}/tampered_bad_dual.bin"]
+timeout_seconds = 30
+expect_exit = 1
+expect_stderr_contains = ["leaf certificate dual sum < 0"]
+
+[[claims.checks]]
+name = "python-reject-bad-dual-column"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/independent_verify.py", "{tmp_dir}/tampered_bad_dual.bin"]
+timeout_seconds = 30
+expect_exit = 1
+expect_stderr_contains = ["leaf certificate dual sum"]
+
+[[claims.checks]]
+name = "cpp-reject-truncated-branch"
+kind = "negative"
+argv = ["{build_dir}/verify", "{tmp_dir}/tampered_truncated_branch.bin"]
+timeout_seconds = 30
+expect_exit = 1
+expect_stderr_contains = ["unexpected EOF"]
+
+[[claims.checks]]
+name = "python-reject-truncated-branch"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/independent_verify.py", "{tmp_dir}/tampered_truncated_branch.bin"]
+timeout_seconds = 30
+expect_exit = 1
+expect_stderr_contains = ["unexpected EOF"]
