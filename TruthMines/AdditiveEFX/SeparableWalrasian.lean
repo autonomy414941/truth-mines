@@ -358,9 +358,9 @@ theorem isTypeCountEFX0_of_walrasian_waterfill {ι : Type*} [Fintype ι] [Decida
 /-- **General-`n` Three-Type Separable Walrasian Numéraire Water-Filling Theorem**:
 For any finite nonempty agent set `ι`, any nonnegative valuation profile `w : ι → Fin 3 → ℤ`
 with `∀ i, 0 < w i 2`, and any stock `m : Fin 3 → ℕ` with `m 0 ≤ |{i | w i 2 ≤ w i 0}|` and
-`m 1 ≤ |{i | w i 2 ≤ w i 1}|`, if `m 2` exceeds the explicit scale-invariant Walrasian catch-up
-threshold `(Fintype.card ι) * ((∑ i, (w i 0 + w i 1)) + 1)` — or more tightly, for the exact
-product-normalized threshold — there exists a complete `IsTypeCountEFX0 w` allocation of `m`. -/
+`m 1 ≤ |{i | w i 2 ≤ w i 1}|`, if `m 2` exceeds the explicit integer-ratio Walrasian catch-up
+threshold `∑ _i : ι, ((∑ l : ι, (w l 0 / w l 2 + w l 1 / w l 2 + 2)).toNat + 1)`, there exists a
+complete `IsTypeCountEFX0 w` allocation of `m`. -/
 theorem exists_typeCount_efx0_separable_walrasian_above_catchup
     {ι : Type*} [Fintype ι] [Nonempty ι] [DecidableEq ι]
     {w : ι → Fin 3 → ℤ} (hw : IsNonnegTypeProfile w)
