@@ -342,6 +342,80 @@ lemma wellFormed_mono {k W R₁ R₂ : ℕ} {E : DivisorExpr k}
     (hwf : WellFormed W R₁ E) (hle : R₁ ≤ R₂) : WellFormed W R₂ E :=
   ⟨hwf.1, hwf.2.1, fun d hd i => (hwf.2.2 d hd i).trans hle⟩
 
+/-- `tupleLcm (constTuple k) = 1` for every tuple dimension `k`. -/
+lemma tupleLcm_constTuple (k : ℕ) : tupleLcm (constTuple k) = 1 :=
+  Nat.dvd_one.mp (tupleLcm_dvd (constTuple k) fun _ => dvd_refl 1)
+
+/-- Dimension-free submultiplicativity of `tupleLcm` under coordinatewise `lcmTuple`:
+`tupleLcm (lcmTuple d₁ d₂) ∣ tupleLcm d₁ * tupleLcm d₂` (no `^ k` blowup). -/
+lemma tupleLcm_lcmTuple_dvd_mul {k : ℕ} (d₁ d₂ : Fin k → ℕ) :
+    tupleLcm (lcmTuple d₁ d₂) ∣ tupleLcm d₁ * tupleLcm d₂ :=
+  tupleLcm_dvd (lcmTuple d₁ d₂) fun i =>
+    dvd_trans (Nat.lcm_dvd_mul (d₁ i) (d₂ i))
+      (Nat.mul_dvd_mul (dvd_tupleLcm d₁ i) (dvd_tupleLcm d₂ i))
+
+/-- Dimension-free `tupleLcm` product bound: `tupleLcm (lcmTuple d₁ d₂) ≤ tupleLcm d₁ * tupleLcm d₂`. -/
+lemma tupleLcm_lcmTuple_le_mul {k : ℕ} {d₁ d₂ : Fin k → ℕ}
+    (h1 : ∀ i : Fin k, 1 ≤ d₁ i) (h2 : ∀ i : Fin k, 1 ≤ d₂ i) :
+    tupleLcm (lcmTuple d₁ d₂) ≤ tupleLcm d₁ * tupleLcm d₂ :=
+  Nat.le_of_dvd (Nat.mul_pos (tupleLcm_pos d₁ h1) (tupleLcm_pos d₂ h2))
+    (tupleLcm_lcmTuple_dvd_mul d₁ d₂)
+
+/-- **Total-Modulus Well-Formedness (`tupleLcm d ≤ L`)**:
+Tracks the *combined* CRT modulus `tupleLcm d = lcm_i (d i) ≤ L` (matching Selberg/Maynard–Tao
+product-level budgets `∏_i d_i ≤ N^Y` without `L^k` coordinate-product inflation). -/
+def TotalModulusWellFormed {k : ℕ} (W L : ℕ) (E : DivisorExpr k) : Prop :=
+  (∀ d ∈ E.supp, ∀ i : Fin k, 1 ≤ d i) ∧
+  (∀ d ∈ E.supp, ∀ i : Fin k, Nat.Coprime W (d i)) ∧
+  (∀ d ∈ E.supp, tupleLcm d ≤ L)
+
+lemma TotalModulusWellFormed.toWellFormed {k W L : ℕ} {E : DivisorExpr k}
+    (hwf : TotalModulusWellFormed W L E) : WellFormed W L E :=
+  ⟨hwf.1, hwf.2.1, fun d hd i =>
+    (Nat.le_of_dvd (tupleLcm_pos d (hwf.1 d hd)) (dvd_tupleLcm d i)).trans (hwf.2.2 d hd)⟩
+
+lemma totalModulusWellFormed_const {k : ℕ} (W : ℕ) (c : ℝ) :
+    TotalModulusWellFormed W 1 (const (k := k) c) := by
+  refine ⟨(wellFormed_const W c).1, (wellFormed_const W c).2.1, ?_⟩
+  intro d hd
+  simp only [const, Finset.mem_singleton] at hd
+  subst hd
+  rw [tupleLcm_constTuple]
+
+lemma totalModulusWellFormed_mul {k W L₁ L₂ : ℕ} {E₁ E₂ : DivisorExpr k}
+    (h1 : TotalModulusWellFormed W L₁ E₁) (h2 : TotalModulusWellFormed W L₂ E₂) :
+    TotalModulusWellFormed W (L₁ * L₂) (mul E₁ E₂) := by
+  refine ⟨lcmMulSupport_pos h1.1 h2.1, lcmMulSupport_coprime h1.2.1 h2.2.1, ?_⟩
+  intro m hm
+  rcases Finset.mem_image.mp hm with ⟨p, hp, rfl⟩
+  rcases Finset.mem_product.mp hp with ⟨hp1, hp2⟩
+  exact (tupleLcm_lcmTuple_le_mul (h1.1 p.1 hp1) (h2.1 p.2 hp2)).trans
+    (Nat.mul_le_mul (h1.2.2 p.1 hp1) (h2.2.2 p.2 hp2))
+
+lemma totalModulusWellFormed_linComb {k W L₁ L₂ : ℕ} (a b : ℝ) {E₁ E₂ : DivisorExpr k}
+    (h1 : TotalModulusWellFormed W L₁ E₁) (h2 : TotalModulusWellFormed W L₂ E₂) :
+    TotalModulusWellFormed W (max L₁ L₂) (linComb a b E₁ E₂) := by
+  refine ⟨linCombSupport_pos h1.1 h2.1, linCombSupport_coprime h1.2.1 h2.2.1, ?_⟩
+  intro d hd
+  rcases Finset.mem_union.mp hd with hd1 | hd2
+  · exact (h1.2.2 d hd1).trans (le_max_left _ _)
+  · exact (h2.2.2 d hd2).trans (le_max_right _ _)
+
+lemma totalModulusWellFormed_mono {k W L₁ L₂ : ℕ} {E : DivisorExpr k}
+    (hwf : TotalModulusWellFormed W L₁ E) (hle : L₁ ≤ L₂) : TotalModulusWellFormed W L₂ E :=
+  ⟨hwf.1, hwf.2.1, fun d hd => (hwf.2.2 d hd).trans hle⟩
+
+/-- Combined CRT progression modulus bound `W * tupleLcm (lcmTuple d₁ d₂) ≤ W * (L ^ 2)` for every
+pair `d₁, d₂ ∈ E.supp` in a `TotalModulusWellFormed W L E` expression. -/
+lemma combinedModulus_le_of_totalModulusWellFormed {k W L : ℕ} {E : DivisorExpr k}
+    (hwf : TotalModulusWellFormed W L E) {d₁ d₂ : Fin k → ℕ}
+    (hd₁ : d₁ ∈ E.supp) (hd₂ : d₂ ∈ E.supp) :
+    W * tupleLcm (lcmTuple d₁ d₂) ≤ W * (L ^ 2) := by
+  rw [sq]
+  exact Nat.mul_le_mul_left W
+    ((tupleLcm_lcmTuple_le_mul (hwf.1 d₁ hd₁) (hwf.1 d₂ hd₂)).trans
+      (Nat.mul_le_mul (hwf.2.2 d₁ hd₁) (hwf.2.2 d₂ hd₂)))
+
 /-- Squared ordinary CRT bilinear form `ordinaryBilinearForm W b₀ h E.supp E.supp E.coeff E.coeff`. -/
 noncomputable def ordinarySqForm {k : ℕ} (W b₀ : ℕ) (h : Fin k → ℕ) (E : DivisorExpr k) : ℝ :=
   ordinaryBilinearForm W b₀ h E.supp E.supp E.coeff E.coeff
@@ -530,6 +604,53 @@ theorem abs_sum_wheelWindow_depthTwoLorentz_sub_main_le
       (N : ℝ) * (depthTwoBranch2 EF EU EV).ordinarySqForm W b₀ h))
   rw [abs_mul, show |(2 : ℝ)| = 2 by norm_num] at htri2
   linarith
+
+/-- **Dimension-Free Total-Modulus Cap for Depth-2 Lorentz Probe Branches**:
+When `EF` and `EU` have total `tupleLcm ≤ L_F` and `EV` has total `tupleLcm ≤ L_V` (`1 ≤ L_V`),
+every divisor tuple in `depthTwoBranch1`, `depthTwoBranch2`, and `depthTwoBranch3` has total
+`tupleLcm ≤ L_F * L_V^2` (eliminating `k`-fold coordinate-cap exponentiation `(R_F * R_V^2)^k`). -/
+theorem totalModulusWellFormed_depthTwoBranches
+    {k W L_F L_V : ℕ} (hLV : 1 ≤ L_V) (EF EU EV : DivisorExpr k)
+    (hwF : DivisorExpr.TotalModulusWellFormed W L_F EF)
+    (hwU : DivisorExpr.TotalModulusWellFormed W L_F EU)
+    (hwV : DivisorExpr.TotalModulusWellFormed W L_V EV) :
+    DivisorExpr.TotalModulusWellFormed W (L_F * L_V ^ 2) (depthTwoBranch1 EF EU EV) ∧
+      DivisorExpr.TotalModulusWellFormed W (L_F * L_V ^ 2) (depthTwoBranch2 EF EU EV) ∧
+      DivisorExpr.TotalModulusWellFormed W (L_F * L_V ^ 2) (depthTwoBranch3 EF EV) := by
+  have hLV2 : 1 ≤ L_V ^ 2 := by rw [sq]; exact Nat.mul_pos hLV hLV
+  have hLV_le_LV2 : L_V ≤ L_V ^ 2 := by
+    rw [sq]; exact Nat.le_mul_of_pos_right L_V hLV
+  have hwR : DivisorExpr.TotalModulusWellFormed W L_F (DivisorExpr.linComb 1 (-1) EF EU) := by
+    simpa [max_self] using DivisorExpr.totalModulusWellFormed_linComb 1 (-1) hwF hwU
+  have hwV2 : DivisorExpr.TotalModulusWellFormed W (L_V ^ 2) (DivisorExpr.mul EV EV) := by
+    simpa [sq] using DivisorExpr.totalModulusWellFormed_mul hwV hwV
+  have hw1pV2 : DivisorExpr.TotalModulusWellFormed W (L_V ^ 2)
+      (DivisorExpr.linComb 1 1 (DivisorExpr.const 1) (DivisorExpr.mul EV EV)) := by
+    simpa [max_eq_right hLV2] using
+      DivisorExpr.totalModulusWellFormed_linComb 1 1
+        (DivisorExpr.totalModulusWellFormed_const W 1) hwV2
+  refine ⟨?_, ?_, ?_⟩
+  · unfold depthTwoBranch1
+    have hL : DivisorExpr.TotalModulusWellFormed W (L_F * L_V ^ 2)
+        (DivisorExpr.mul (DivisorExpr.linComb 1 1 (DivisorExpr.const 1) (DivisorExpr.mul EV EV)) EF) := by
+      simpa [Nat.mul_comm] using DivisorExpr.totalModulusWellFormed_mul hw1pV2 hwF
+    have hR : DivisorExpr.TotalModulusWellFormed W (L_F * L_V ^ 2)
+        (DivisorExpr.mul EV (DivisorExpr.linComb 1 (-1) EF EU)) :=
+      DivisorExpr.totalModulusWellFormed_mono
+        (by simpa [Nat.mul_comm] using DivisorExpr.totalModulusWellFormed_mul hwV hwR)
+        (Nat.mul_le_mul_left L_F hLV_le_LV2)
+    simpa [max_self] using DivisorExpr.totalModulusWellFormed_linComb 1 (-2) hL hR
+  · unfold depthTwoBranch2
+    have hL : DivisorExpr.TotalModulusWellFormed W (L_F * L_V ^ 2) (DivisorExpr.mul EV EF) :=
+      DivisorExpr.totalModulusWellFormed_mono
+        (by simpa [Nat.mul_comm] using DivisorExpr.totalModulusWellFormed_mul hwV hwF)
+        (Nat.mul_le_mul_left L_F hLV_le_LV2)
+    have hR : DivisorExpr.TotalModulusWellFormed W (L_F * L_V ^ 2)
+        (DivisorExpr.mul (DivisorExpr.mul EV EV) (DivisorExpr.linComb 1 (-1) EF EU)) := by
+      simpa [Nat.mul_comm] using DivisorExpr.totalModulusWellFormed_mul hwV2 hwR
+    simpa [max_self] using DivisorExpr.totalModulusWellFormed_linComb 1 (-1) hL hR
+  · unfold depthTwoBranch3
+    simpa [Nat.mul_comm] using DivisorExpr.totalModulusWellFormed_mul hwV2 hwF
 
 /-- Archimedean slope-uniqueness lemma: if `|(N : ℝ) * a - (N : ℝ) * b| ≤ C` holds for every
 `N : ℕ`, then `a = b`. -/
