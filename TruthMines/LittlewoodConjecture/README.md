@@ -461,3 +461,29 @@ Dirichlet estimate `L(x, y) ≤ 1 / 2`.
   (`dirichlet_2d_torus_simultaneous_approx`,
   `bad_multiplicative_pigeonhole_infinite_twoSided_zero_runs`,
   `sqrt2_sqrt3_multiplicative_pigeonhole_infinite_twoSided_zero_runs`).
+* `SturmLiouvilleGreensOperatorAndCarryAutomaton.lean` — Sturm–Liouville continuant operator
+  inversion of the Ostrowski Green's kernel, bounded-state multiplicative carry automata, sharp
+  `Θ(log P)` zero-run asymptotics, and exponential coprime mutual exclusion: proves that the
+  three-term continuant difference operator `(Δ_b f)(j) = f(j + 1) - b_j f(j) - f(j - 1)` (`j ≥ 1`)
+  inverts `ostrowskiGreensKernel b j k` to the exact Kronecker delta `(-1)^{j+1} δ_{j,k}`
+  (`ostrowskiGreensKernel_sturm_liouville_fundamental_solution`) and yields both the telescoped
+  closed form of `V_j(β; u, U)` and exact integer digit recovery `(Δ_b V)(j) = (-1)^{j+1} d_j(β)`
+  (`ostrowskiGreensPotential_closed_form_and_laplacian`); constructs the bounded-state integer carry
+  automata `τ_N(p, β) = p E_N(β) - E_N(p β)` and `σ_N(p, β) = p E_N(β) + E_N(-p β)` in `[-p, p]`
+  (and `[-(p + 1)/2, p]` of width `< 2 p` whenever `∀ n, 2 ≤ b n`, such as `√2`) satisfying the
+  exact tridiagonal carry-digit laws `p d_N(β) - d_N(p β) = τ_{N+1} + b_N τ_N - τ_{N-1}` and
+  `p d_N(β) + d_N(-p β) = σ_{N+1} + b_N σ_N - σ_{N-1}`, forcing `≤ 2` admissible next digits per
+  step (`entropy ≤ log 2 < log(1 + √2)`) across every zero run of `±p β`
+  (`ostrowskiMulCarry_exact_automaton`, `ostrowskiNegMulCarry_exact_automaton`,
+  `zero_run_forces_tridiagonal_carry_representation_and_two_choice_branching`); proves the
+  `Bad(ℝ)`-free single-multiplier bound `q ‖q α‖ ‖q β‖ < 2 p² / 2^{⌊L/2⌋}` and matching logarithmic
+  upper ceiling `2^{⌊L/2⌋} < 2 p² / η₀` establishing the sharp `Θ(log P)` worst-case zero-run
+  growth law on `(√2, √3)` (`universal_single_multiplier_zero_run_product_bound`,
+  `universal_logarithmic_zero_run_ceiling_of_lower_bound`,
+  `sqrt2_sqrt3_sharp_theta_log_zero_run_sandwich`); and combines sharp bounded Bézout coefficients
+  `|u₁| + |u₂| ≤ (p₁ + p₂) / gcd(p₁, p₂)` (`bezout_bounded_int_coeffs`) to prove the two-multiplier
+  GCD coincidence collapse `< 2 gcd(p₁, p₂) (p₁ + p₂) / 2^{⌊L/2⌋}`, `o(2^{L/2})` coprime zero-run
+  coincidence forcing of `LittlewoodPair α β`, and mutual exclusion across all coprime pairs /
+  distinct primes up to `(η₀ / 4) 2^{⌊L/2⌋}` (`universal_gcd_zero_run_coincidence_bound`,
+  `littlewoodPair_of_exponential_coprime_zero_run_coincidences`,
+  `coprime_zero_run_mutual_exclusion_of_lower_bound`).
