@@ -1,16 +1,18 @@
 import TruthMines.TutteFiveFlowConjecture.FlowResistanceThreeWeakOddness
 import TruthMines.TutteFiveFlowConjecture.CubicPetersenRingOddness
-import TruthMines.TutteFiveFlowConjecture.SnarkStrictPhaseTransition
+import TruthMines.TutteFiveFlowConjecture.SnarkWeakOddnessExact
 
 /-!
 # Bidirectional Sharpness of the `r_f(G) ≤ 3 → ω'(G) ≤ 4 ∨ ω(G) ≤ 6` Cubic Dichotomy
 
-Constructs `threeDisjointPetersen` (three disjoint copies of `petersenGraph` on `Fin 3 × Fin 10`
-and `Fin 3 × Fin 15`) and proves `flowResistance = 3`, `weakOddness = 6`, and `oddness = 6`
-alongside `IsLooplessCubic`, `IsBridgeless`, and `HasNowhereZeroIntFlow threeDisjointPetersen 5`.
-Combined with `flowSnark (max B 7)` (`r_f = 3, ω' ≤ 4, ω ≥ max B 7 > 6`), this establishes that
-*both* disjuncts of `flowResistance_le_three_weakOddness_le_four_or_oddness_le_six` are strictly
-realized and cannot be strengthened across bridgeless loopless cubic multigraphs.
+Constructs `threeDisjointPetersen` (a `3`-component bridgeless loopless cubic witness consisting of
+three disjoint copies of `petersenGraph` on `Fin 3 × Fin 10` and `Fin 3 × Fin 15`) and proves
+`flowResistance = 3`, `weakOddness = 6`, and `oddness = 6` alongside `IsLooplessCubic`,
+`IsBridgeless`, and `HasNowhereZeroIntFlow threeDisjointPetersen 5`. Combined with the connected
+strict-snark family `flowSnark (max B 7)` (`r_f = 3, ω' = 4, ω ≥ max B 7 > 6`), this establishes
+both exact optimality of the constant `4` on connected strict snarks (`ω' = 4` while `ω → ∞`) and
+strict realization of the second disjunct (`ω' = ω = 6 > 4`) across the connectivity-free domain of
+`flowResistance_le_three_weakOddness_le_four_or_oddness_le_six`.
 -/
 
 set_option autoImplicit false
@@ -459,17 +461,20 @@ theorem oddness_threeDisjointPetersen_eq :
 
 /-- **Bidirectional Sharpness of the `r_f(G) ≤ 3 → ω'(G) ≤ 4 ∨ ω(G) ≤ 6` Cubic Dichotomy**:
 both disjuncts of `flowResistance_le_three_weakOddness_le_four_or_oddness_le_six` are strictly
-realized by bridgeless loopless cubic multigraphs admitting nowhere-zero `5`-flows at `r_f = 3`:
-1. for every `B : ℕ`, `flowSnark (max B 7)` is a strict snark with `r_f = 3`, `ω' ≤ 4`, and
+realized with exact invariants at `r_f = 3`:
+1. for every `B : ℕ`, the connected strict snark `flowSnark (max B 7)` satisfies `r_f = 3`,
+   `ω' = 4` (exact optimality of the constant `4` on connected strict snarks), and
    `ω ≥ max B 7 > 6` (violating `ω ≤ 6`);
-2. `threeDisjointPetersen` satisfies `r_f = 3`, `ω' = 6 > 4` (violating `ω' ≤ 4`), and `ω = 6`. -/
+2. the `3`-component bridgeless loopless cubic graph `threeDisjointPetersen` satisfies `r_f = 3`,
+   `ω' = 6 > 4` (violating `ω' ≤ 4` across the connectivity-free domain of the dichotomy), and
+   `ω = 6`. -/
 theorem flowResistance_three_dichotomy_both_branches_sharp (B : ℕ) :
     (∃ (V E : Type) (_ : Fintype V) (_ : Fintype E) (_ : DecidableEq V) (_ : DecidableEq E)
       (G : OrientedGraph V E),
       IsStrictSnark G ∧
       HasNowhereZeroIntFlow G 5 ∧
       flowResistance G = 3 ∧
-      weakOddness G ≤ 4 ∧
+      weakOddness G = 4 ∧
       max B 7 ≤ oddness G) ∧
     (IsLooplessCubic threeDisjointPetersen ∧
       IsBridgeless threeDisjointPetersen ∧
@@ -477,7 +482,7 @@ theorem flowResistance_three_dichotomy_both_branches_sharp (B : ℕ) :
       flowResistance threeDisjointPetersen = 3 ∧
       weakOddness threeDisjointPetersen = 6 ∧
       oddness threeDisjointPetersen = 6) :=
-  ⟨exists_strictSnark_flowResistance_three_oddness_ge (max B 7),
+  ⟨exists_strictSnark_flowResistance_three_weakOddness_four_oddness_ge (max B 7),
    isLooplessCubic_threeDisjointPetersen,
    isBridgeless_threeDisjointPetersen,
    hasNowhereZeroIntFlow_five_threeDisjointPetersen,

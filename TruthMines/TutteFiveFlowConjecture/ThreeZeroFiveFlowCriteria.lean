@@ -27,9 +27,16 @@ hub-claws in Branch 1 and `3 K_2` matchings in Branches 2–4):
    (`zeroEdges f = incidentEdges G h`), every `0`-zero cut and every `3`-zero cut satisfies the
    balanced double-augmentation margin automatically (`m_Z(S) ≤ 1` when `z(S) = 3`), reducing
    `HasNowhereZeroIntFlow G 5` exclusively to `1`-zero and `2`-zero cuts.
-3. `hasNowhereZeroIntFlow_five_of_hubClaw_intTwoFlow_twoZeroCut_ge_six`:
+3. `hasNowhereZeroIntFlow_five_of_hubClaw_intTwoFlow_twoZeroCut_unit_or_six`:
    for any `{0, ±1, ±2}` hub-claw circulation on a `3`-edge-connected loopless cubic multigraph `G`,
-   `HasNowhereZeroIntFlow G 5` holds whenever every `2`-zero cut has size `≥ 6`.
+   every `0`-, `1`-, and `3`-zero cut holds automatically (`m_Z(S) ≤ 1` when `z(S) = 3`), so
+   `HasNowhereZeroIntFlow G 5` holds whenever every `2`-zero cut satisfies either
+   `2 ≤ (cutAbsFiber (cutEdges G S) f 1).card` (covering `4`-edge `{h, u}` spoke-leaf cuts whose
+   two nonzero leaf wires have `|f| = 1`) or `6 ≤ (cutEdges G S).card` (covering cyclic `2`-zero
+   cuts under cyclic `6`-edge-connectivity). (See `HubClawBalancedSpokesFiveFlow.lean` for the
+   stronger `(2 out, 1 in)` balanced hub-spoke orientation theorem requiring `|f| = 1` on only a
+   *single* leaf `u₃` and yielding a cut-hypothesis-free `5`-flow theorem on cyclically
+   `5`-edge-connected girth-`≥ 5` cubic graphs.)
 4. `hasNowhereZeroIntFlow_five_of_threeMatching_cut_margin` &
    `hasNowhereZeroIntFlow_five_of_threeEdgeConnected_threeMatching_intTwoFlow`:
    direct double-augmentation `5`-flow construction criteria for `3 K_2`-matching `4`-flows
@@ -345,18 +352,21 @@ theorem hasNowhereZeroIntFlow_five_of_hubClaw_one_two_zeroCut_margin
 /-- **Branch 1 (`K_{1,3}` Hub-Claw) `{0, ±1, ±2}`-Flow `5`-Flow Theorem on `3`-Edge-Connected Graphs**:
 on any `3`-edge-connected loopless cubic multigraph `G`, if a `{0, ±1, ±2}` circulation `f`
 (`∀ e, |f e| ≤ 2`) vanishes on a `K_{1,3}` hub-claw `zeroEdges f = incidentEdges G h` and every
-`2`-zero cut `S` has `6 ≤ (cutEdges G S).card` (in particular whenever no `< 6`-edge acyclic cut
-contains two hub spokes on a cyclically `6`-edge-connected cubic graph), then `G` unconditionally
-admits a nowhere-zero integer `5`-flow. -/
-theorem hasNowhereZeroIntFlow_five_of_hubClaw_intTwoFlow_twoZeroCut_ge_six
+`2`-zero cut `S` satisfies either `2 ≤ (cutAbsFiber (cutEdges G S) f 1).card` (which holds on the
+`4`-edge spoke-leaf cuts `{h, u}` whenever leaf `u`'s two nonzero wires carry `±1`) or
+`6 ≤ (cutEdges G S).card` (which holds automatically on every cyclic `2`-zero cut of a cyclically
+`6`-edge-connected graph), then `G` unconditionally admits a nowhere-zero integer `5`-flow. -/
+theorem hasNowhereZeroIntFlow_five_of_hubClaw_intTwoFlow_twoZeroCut_unit_or_six
     {V E : Type} [Fintype V] [Fintype E] [DecidableEq V] [DecidableEq E]
     {G : OrientedGraph V E} (hcubic : IsLooplessCubic G)
     (h3conn : ∀ S : Finset V, S.Nonempty → S ≠ Finset.univ → 3 ≤ (cutEdges G S).card)
     {f : E → ℤ} (hcirc : IsCirculation G f) (hbnd2 : ∀ e : E, |f e| ≤ 2)
     {h : V} (hZ : zeroEdges f = incidentEdges G h)
-    (h2cut : ∀ S : Finset V, (cutEdges G S ∩ zeroEdges f).card = 2 → 6 ≤ (cutEdges G S).card) :
+    (h2cut : ∀ S : Finset V, (cutEdges G S ∩ zeroEdges f).card = 2 →
+      2 ≤ (cutAbsFiber (cutEdges G S) f 1).card ∨ 6 ≤ (cutEdges G S).card) :
     HasNowhereZeroIntFlow G 5 := by
-  apply hasNowhereZeroIntFlow_five_of_intTwoFlowWithZeros_cut_bound hcubic.1 hcirc hbnd2
+  have hf : IsIntFourFlow G f := ⟨hcirc, fun e => lt_of_le_of_lt (hbnd2 e) (by norm_num)⟩
+  apply hasNowhereZeroIntFlow_five_of_intFourFlow_conservation_oddZero_dominance hcubic.1 hf
   intro S
   set z := (cutEdges G S ∩ zeroEdges f).card
   set mZ := min z (min (S ∩ oddZeroVerts G f).card ((Finset.univ \ S) ∩ oddZeroVerts G f).card)
@@ -364,8 +374,36 @@ theorem hasNowhereZeroIntFlow_five_of_hubClaw_intTwoFlow_twoZeroCut_ge_six
   have hz_le3 : z ≤ 3 :=
     (Finset.card_le_card Finset.inter_subset_right).trans
       (by rw [hZ, card_incidentEdges_of_isLooplessCubic hcubic h])
+  have hc3_zero : (cutAbsFiber (cutEdges G S) f 3).card = 0 := by
+    rw [Finset.card_eq_zero, Finset.eq_empty_iff_forall_notMem]
+    intro e he; have h3 := (Finset.mem_filter.mp he).2; have h2 := hbnd2 e; omega
+  have hpart : (cutEdges G S).card =
+      z + (cutAbsFiber (cutEdges G S) f 1).card + (cutAbsFiber (cutEdges G S) f 2).card := by
+    have h01 : Disjoint (cutAbsFiber (cutEdges G S) f 0) (cutAbsFiber (cutEdges G S) f 1) := by
+      rw [Finset.disjoint_left]; intro e a b
+      have := (Finset.mem_filter.mp a).2; have := (Finset.mem_filter.mp b).2; omega
+    have h012 : Disjoint (cutAbsFiber (cutEdges G S) f 0 ∪ cutAbsFiber (cutEdges G S) f 1)
+        (cutAbsFiber (cutEdges G S) f 2) := by
+      rw [Finset.disjoint_left]; intro e a b
+      have hb := (Finset.mem_filter.mp b).2
+      rcases Finset.mem_union.mp a with ha | ha <;>
+        (have := (Finset.mem_filter.mp ha).2; omega)
+    have hun : (cutAbsFiber (cutEdges G S) f 0 ∪ cutAbsFiber (cutEdges G S) f 1) ∪
+        cutAbsFiber (cutEdges G S) f 2 = cutEdges G S := by
+      ext e; simp only [cutAbsFiber, Finset.mem_union, Finset.mem_filter]
+      refine ⟨by rintro ((⟨he, _⟩ | ⟨he, _⟩) | ⟨he, _⟩) <;> exact he, fun he => ?_⟩
+      have := abs_nonneg (f e); have := hbnd2 e
+      have hc : |f e| = 0 ∨ |f e| = 1 ∨ |f e| = 2 := by omega
+      rcases hc with h0 | h1 | h2
+      · exact Or.inl (Or.inl ⟨he, h0⟩)
+      · exact Or.inl (Or.inr ⟨he, h1⟩)
+      · exact Or.inr ⟨he, h2⟩
+    have hc := congrArg Finset.card hun
+    rw [Finset.card_union_of_disjoint h012, Finset.card_union_of_disjoint h01,
+      cutAbsFiber_zero_eq_inter_zeroEdges] at hc
+    exact hc.symm
   by_cases hz0 : z = 0
-  · omega
+  · left; omega
   · have hcut_nonempty : (cutEdges G S).Nonempty := by
       rcases Finset.card_pos.mp (by omega : 0 < z) with ⟨e, he⟩
       exact ⟨e, (Finset.mem_inter.mp he).1⟩
@@ -382,12 +420,14 @@ theorem hasNowhereZeroIntFlow_five_of_hubClaw_intTwoFlow_twoZeroCut_ge_six
       · exact hs (Finset.mem_univ _)
     have hge3 := h3conn S hS_ne_empty hS_ne_univ
     by_cases hz1 : z = 1
-    · omega
+    · right; omega
     · by_cases hz2 : z = 2
-      · have hge6 := h2cut S hz2; omega
+      · rcases h2cut S hz2 with hc1 | hge6
+        · left; omega
+        · right; omega
       · have hz3 : z = 3 := by omega
         have hm1 : mZ ≤ 1 := hubClaw_threeZeroCut_mZ_le_one hcubic hZ hz3
-        omega
+        right; omega
 
 /-- **Branches 2–4 (`3 K_2` Matching / General `3`-Zero `4`-Flow) Reduced Cut-Margin `5`-Flow Theorem**:
 for any loopless multigraph `G` and any `3`-zero integer `4`-flow `f` (`(zeroEdges f).card ≤ 3`,
