@@ -289,3 +289,25 @@ Dirichlet estimate `L(x, y) ≤ 1 / 2`.
   `η₀ / (L (M_α + 1)^{L+1})` in `[0, 1)` at every scale `m ≥ N₀` and length `L ≥ 1`
   (`zeckendorf_bad_phase_separation`, `zeckendorf_bad_fibonacci_box_occupation`,
   `gaussPQ_fract_sqrt_sq_add_one`, `sqrt2_sqrt3_zeckendorf_fibonacci_box_occupation`).
+* `SplitPellPencilNormQuarticAndDualOstrowskiValuation.lean` — complete split-Pell pencil
+  stereographic norm-quartic classification and universal dual Ostrowski trailing-zero valuation
+  equivalence: classifies every conic `A (p₁² - a q²) + B (p₂² - b q²) = 0` (`A = b q₀² - v₀²`,
+  `B = u₀² - a q₀²`, `C = b u₀² - a v₀²`, `q₀ ≠ 0`) via quadratic stereographic parameterization
+  whose Pell defects collapse simultaneously to the `√(a b)`-free biquadratic norm binary quartic
+  form `F(s, t) = biquadraticNormFull a b (v₀ s - u₀ t, q₀ t, -q₀ s, 0)` with
+  `(p₁² - a q²)(p₂² - b q²) = -A B · F(s, t)²`
+  (`splitPellConic_defects_eq_biquadraticNormFull`), proves strict integer anisotropy `|F(s, t)| ≥ 1`
+  (`splitPellNormQuartic_ne_zero_and_one_le_abs`), 100% projective rational surjectivity in coprime
+  parameters `Int.gcd s t = 1` (`splitPellConic_projective_surjective`), `3 × 3` Cramer–Bézout GCD
+  divisibility `g ∣ 4 q₀³ A B C` (`splitPellConic_gcd_dvd_discriminant`), and the single-conic
+  cubic super-Liouville barrier (`splitPellConic_super_liouville_cubic_barrier`,
+  `sqrt2_sqrt3_pencil_conic_escape_of_subcubic_irrationality`), paired with the canonical greedy
+  Ostrowski numeration system (`ostrowskiDigit_spec`, `ostrowskiValSeq_spec`,
+  `ostrowskiValSeq_cfDen`), the universal two-sided Ostrowski sandwich
+  `1 / Q_{v_α(q)+3}(α) < ‖q α‖ < 1 / Q_{v_α(q)}(α)` on all `α ∈ ℝ \ ℚ`
+  (`ostrowski_cfReal_sandwich`, `ostrowski_nearestIntDist_sandwich`), the bidirectional combinatorial
+  `Bad(ℝ)²` equivalence `LittlewoodPair α β ↔ liminf q / (Q_{v_α(q)}(α) Q_{v_β(q)}(β)) = 0`
+  (`dual_ostrowski_product_sandwich`, `littlewoodPair_bad_iff_dual_ostrowski_valuation`,
+  `littlewoodPair_sqrt2_sqrt3_iff_dual_ostrowski_valuation`), and unconditional cross-convergent
+  valuation forcing (`littlewoodPair_of_unbounded_cross_convergent_ostrowskiVal`,
+  `cross_convergent_ostrowskiVal_bounded_of_not_littlewoodPair`).
