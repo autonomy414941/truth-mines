@@ -15,6 +15,7 @@ import TruthMines.QuquartPPTSchmidtNumber.SchurGraphGaugeAndHyperplane
 import TruthMines.QuquartPPTSchmidtNumber.NoGoAndWindingObstructions
 import TruthMines.QuquartPPTSchmidtNumber.TwoByFourSchurReduction
 import TruthMines.QuquartPPTSchmidtNumber.KernelPTDescent
+import TruthMines.QuquartPPTSchmidtNumber.ExtremalBirankCanonicalForm
 
 /-!
 # Yang–Leung–Tang (2016) Question 3.9 (`3 ⊗ 4` PPT Schmidt Number): `3 ⊗ 4 → 2 ⊗ 4` Projection-Completion Schur-Graph Reduction, Hyperplane-Coupling Settlements, and Universal Lift Obstructions
@@ -374,6 +375,32 @@ theorem qutritQuquartQuestion39_kernelPTWitness_reduction
           (star (τ.mulVec v) ⬝ᵥ (partialTransposeB Q₀).mulVec (τ.mulVec v)).re < 0) :
     QutritQuquartTwoPositiveMapsDecomposable ∧ ¬ QutritQuquartPPTSchmidtNumberThree := by
   obtain ⟨hdec, hcone⟩ := qutritQuquartQuestion39_of_forall_ker_pt_witness_neg hker_pt
+  exact ⟨hdec, (not_exists_densityState_isPPT_not_inSchmidtCone_iff 2).mpr hcone⟩
+
+theorem qutritQuquartQuestion39_extremalBirankKCKL_reduction
+    (hkckl_ext : ∀ (D : Fin 2 → Matrix (Fin 4) (Fin 4) ℂ)
+      (τ : Matrix (Fin 2 × Fin 4) (Fin 2 × Fin 4) ℂ),
+      IsPPT τ → ¬ IsSeparable τ → IsKCKLCanonical τ →
+      ¬ HasOperatorRankAtMost 4 τ → ¬ HasOperatorRankAtMost 4 (partialTransposeB τ) →
+      HasOperatorRankAtMost 6 τ → HasOperatorRankAtMost 6 (partialTransposeB τ) →
+      (HasOperatorRankAtMost 5 τ ∨ HasOperatorRankAtMost 5 (partialTransposeB τ)) →
+      InSchmidtCone 2 (schurGraphDilate D τ)) :
+    QutritQuquartTwoPositiveMapsDecomposable ∧ ¬ QutritQuquartPPTSchmidtNumberThree := by
+  obtain ⟨hdec, hcone⟩ := qutritQuquartQuestion39_of_extremal_birank_kckl_schurGraphDilate hkckl_ext
+  exact ⟨hdec, (not_exists_densityState_isPPT_not_inSchmidtCone_iff 2).mpr hcone⟩
+
+theorem qutritQuquartQuestion39_kcklKernelPTWitness_reduction
+    (hkckl_wit : ∀ (D : Fin 2 → Matrix (Fin 4) (Fin 4) ℂ)
+      (τ : Matrix (Fin 2 × Fin 4) (Fin 2 × Fin 4) ℂ),
+      IsPPT τ → ¬ IsSeparable τ → IsKCKLCanonical τ →
+      ¬ HasOperatorRankAtMost 4 τ → ¬ HasOperatorRankAtMost 4 (partialTransposeB τ) →
+      ∀ Q₀ : Matrix (Fin 2 × Fin 4) (Fin 2 × Fin 4) ℂ,
+        Q₀.PosSemidef → Q₀ ≠ 0 → Q₀ * partialTransposeB τ = 0 →
+        ∃ v : Fin 2 × Fin 4 → ℂ,
+          HasSchmidtRankAtMost 2 ((schurGraphMatrix D).mulVec (τ.mulVec v)) ∧
+          (star (τ.mulVec v) ⬝ᵥ (partialTransposeB Q₀).mulVec (τ.mulVec v)).re < 0) :
+    QutritQuquartTwoPositiveMapsDecomposable ∧ ¬ QutritQuquartPPTSchmidtNumberThree := by
+  obtain ⟨hdec, hcone⟩ := qutritQuquartQuestion39_of_kckl_ker_pt_witness_neg hkckl_wit
   exact ⟨hdec, (not_exists_densityState_isPPT_not_inSchmidtCone_iff 2).mpr hcone⟩
 
 end TruthMines.QuquartPPTSchmidtNumber
