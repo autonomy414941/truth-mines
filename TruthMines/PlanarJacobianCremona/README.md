@@ -64,7 +64,7 @@ $\mathbb{A}^2_K$, genuine birational maps $\Phi, \Psi \in \mathrm{Cr}_2(K) \setm
 ## Main Results
 
 All theorems are proved over **any** characteristic-zero field `K` (`[Field K] [CharZero K]`,
-without requiring algebraic closure) across 18 modules (26,933 lines of Lean 4) with `0` `sorry`,
+without requiring algebraic closure) across 24 modules (32,459 lines of Lean 4) with `0` `sorry`,
 `0` custom `axiom`, and `0` `native_decide`:
 
 1. **Unconditional All-Curve, All-Velocity, All-Multiplicity Full-$\mathrm{Aff}_2(K)$ Projective-Fiber
@@ -626,3 +626,31 @@ simultaneously:
   `speyer_canonical_arbitrary_preCremona_negativeRowLaurentMonomialWithFullAff_exclusion`), and
   explicit degree-5 mixed-pole witness `not_isPlanarKellerPair_mixedPoleNegativeRow_example`
   ($\Psi^{-1}(u_1, u_2) = (u_1^2 u_2, u_1^{-3} u_2^{-2})$).
+* `RationalFiberAffineDeJonquieresPullback.lean` — Universal inverse-Jacobian formula
+  $\mathrm{numJac}(m(X_0), r_1(X_0), c_a X_1 + b(X_0)) = C(c_a(\alpha_0 \delta_0 - \beta_0 \gamma_0)) D(X_0)^2$
+  (`numJac_rationalFiberAffineDeJonquieres`), shifted-fiber squarefreeness and coprimality
+  (`squarefree_and_isRelPrime_shifted_fiber_ratdj`), exact rational pullback of $m(F_1)$ via
+  Möbius inversion (`symm_MF_of_rationalFiberAffineDeJonquieres`), $\gamma = 0$ pullback
+  contradiction helpers, and post-automorphism shear reduction to $\mathrm{PGL}_3(L)$ when
+  $\deg D = 0$ (`not_isPlanarKellerPair_of_rationalDeJonquieres_deg_D_zero_algClosed`).
+* `RationalFiberAffineDeJonquieresDegU0Zero.lean` — Unconditional $\deg u_0 = 0$ algebraic-closure
+  exclusion across arbitrary root multiplicities of $D \in L[X] \setminus \{0\}$
+  (`not_isPlanarKellerPair_of_rationalDeJonquieres_deg_u0_zero_algClosed`): 3-term ultrametric
+  minimum valuation analysis forces $M_F = C c_M G_0^d$ and $Q_\gamma = C c_q G_0$ when $m_{uv} = 1$
+  ($d \ge 3$), and constructs a univariate polynomial $P_G \in L[X]$ with $G_0 = C c_0 P_G(F_1)$
+  ($D_1 G_0 = 0, D_1 W_1 = 0$) when $m_{uv} \ge 2$.
+* `RationalFiberAffineDeJonquieresExclusion.lean` — Unconditional all-curve, all-velocity,
+  arbitrary-multiplicity exclusion of all rational-inverse fiber-affine de Jonquières post-Cremona
+  maps $\Psi^{-1}(u_1, u_2) = (((\alpha_0 u_1 + \beta_0) D(u_1)) / ((\gamma_0 u_1 + \delta_0) D(u_1)),\,
+  (c_a u_2 + b(u_1)) / ((\gamma_0 u_1 + \delta_0) D(u_1)))$
+  ($\alpha_0 \delta_0 - \beta_0 \gamma_0 \neq 0$, $c_a \neq 0$, $D \neq 0$,
+  $\gamma_0 = 0 \lor \deg D = 0 \lor (\gamma_0 X + \delta_0) \mid D$) and their full two-sided
+  double cosets $\mathrm{Aut}(\mathbb{A}^2_K) \circ \Psi \circ \mathrm{Aff}_2(K)$ across 100% of
+  $\Phi \in \mathrm{Cr}_2(K)$ over arbitrary characteristic-zero fields $K$
+  (`not_isPlanarKellerPair_of_arbitrary_preCremona_rationalFiberAffineDeJonquieres`,
+  `not_isPlanarKellerPair_of_arbitrary_preCremona_rationalFiberAffineDeJonquieresWithFullAff`),
+  unconditional $\mathrm{GL}_2(\mathbb{Z})$ polynomial fiber-multiplier exclusions for
+  $\Psi(U, V) = (U, U^m V)$ and $\Psi'(U, V) = (U V^m, V)$ ($m \ge 0$) and their full double cosets
+  (`not_isPlanarKellerPair_of_arbitrary_preCremona_polynomialFiberMultiplierMonomialWithFullAff`,
+  `not_isPlanarKellerPair_of_arbitrary_preCremona_polynomialFiberMultiplierFirstCoordWithFullAff`),
+  and non-squarefree witness `repeatedPoleRationalDeJonquieres_witness` ($D(X) = X^2(X + 1)^2$).
