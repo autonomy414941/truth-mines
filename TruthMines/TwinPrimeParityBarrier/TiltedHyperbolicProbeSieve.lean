@@ -38,20 +38,21 @@ and proves four unconditional theorems:
    Every divisor tuple in the tilted branches has `tupleLcm ≤ L_F * L_V` (degree 1 in `EV`), and
    its `wheelWindow W b₀ N` sum evaluates unconditionally to `N * tiltedOrdinaryForm` up to an
    explicit `ℓ¹` CRT remainder.
-4. **Universal Budget-Constrained Separation Over ALL `(F', U', V')` at $k = 34$ ($H_1 \le 156$)
+4. **Universal `{157, 163}` Four-State Band Separation Over ALL `(F', U', V')` at $k = 34$ ($H_1 \le 156$)
    (`twoBand_product_not_totalModulusWellFormed`,
    `twoBand34_product_not_totalModulusWellFormed_157`,
    `twoBand34_primeReturn_le_depthZero_universal`,
    `twoBand34_primeReturn_le_untitledOne_universal`,
    `twoBand34_tiltedOne_witness_beats_all_untitledOne_and_depthZero`)**:
-   Under the prime-side inner modulus budget `TotalModulusWellFormed 210 157 U'` (`L_U = 157 < 163`,
-   which excludes the full product `(1 - S_157)(1 - S_163)` of modulus `25591`), proves closed-form
-   universal upper bounds across **all** 2-band outer arrays `F'`, **all** `157`-measurable inner
-   arrays `U'`, and **all** probes `V'` for both Depth-0 (`≤ 46703575 / 46399392 ≈ 1.006556`,
-   cf. Song & Yue `hexagon:2612.01611v1` p. 24 prime residual square) and untitled Level-1
-   (`≤ 10088 / 10000 = 1.008800`), while our explicit Pythagorean tilted degree-1 witness
-   `(u, w) = (3 / 5, -4 / 5)` achieves `3134897500 / 3098321109 > 10118 / 10000` (`≈ 1.011805`),
-   strictly dominating **every** admissible Depth-0 and untitled Level-1 configuration.
+   Within the two-prime `{157, 163}` four-state band model where `U'` depends on the `157` band state
+   (excluding `(1 - S_157)(1 - S_163)` of modulus `25591`) and `F', V'` range over all four
+   `(157, 163)` hit/miss states, proves closed-form universal upper bounds for both Depth-0
+   (`≤ 46703575 / 46399392 ≈ 1.006556`, cf. Song & Yue `hexagon:2612.01611v1` p. 24 prime residual
+   square) and untitled Level-1 (`≤ 10088 / 10000 = 1.008800`), while our explicit Pythagorean
+   tilted degree-1 witness `(u, w) = (3 / 5, -4 / 5)` achieves
+   `3134897500 / 3098321109 > 10118 / 10000` (`≈ 1.011805`). See `MinimalModulusSeparation79_83.lean`
+   for the full admissible modulus comparison including the minimal distinct-shift prime `p = 79`
+   (`79 / 78 ≈ 1.012821`) and the direct `DivisorExpr` correspondence across all `6557` CRT states.
 -/
 
 @[expose] public section
@@ -533,14 +534,15 @@ def tiltedWitness34Inner : DivisorExpr 34 :=
 noncomputable def tiltedWitness34Probe : DivisorExpr 34 :=
   DivisorExpr.linComb 0 (-27 / 20) (DivisorExpr.const 0) (bandDivisorExpr 34 163)
 
-/-- **Total-Modulus Budget Certification & Universal Separation of Pythagorean Tilted Degree-1 Probe**:
+/-- **`{157, 163}` Four-State Band Model Budget Certification & Separation**:
 1. `tiltedWitness34Inner` satisfies prime-side inner cap `TotalModulusWellFormed 210 157` (`L_U = 157`),
    `tiltedWitness34Outer` satisfies `TotalModulusWellFormed 210 25591` (`L_F = 157 * 163`), and
    `tiltedWitness34Probe` satisfies `TotalModulusWellFormed 210 163` (`L_V = 163`).
-2. At Pythagorean tilt `(u, w) = (3 / 5, -4 / 5)` (`(3/5)^2 + (-4/5)^2 = 1`), the witness achieves
-   prime-to-ordinary ratio `3134897500 / 3098321109 > 10118 / 10000`, **strictly exceeding** the
-   universal supremum over **all** Depth-0 `(F', U')` (`46703575 / 46399392 ≈ 1.006556`) and the
-   universal supremum over **all** untitled Level-1 `(F', U', V')` (`≤ 10088 / 10000 = 1.008800`). -/
+2. Within the `{157, 163}` four-state band model (`U'` `157`-state measurable), at Pythagorean tilt
+   `(u, w) = (3 / 5, -4 / 5)` (`(3/5)^2 + (-4/5)^2 = 1`), the witness achieves prime-to-ordinary
+   ratio `3134897500 / 3098321109 > 10118 / 10000`, strictly exceeding the four-state Depth-0
+   supremum (`46703575 / 46399392 ≈ 1.006556`) and four-state untitled Level-1 ceiling
+   (`≤ 10088 / 10000 = 1.008800`). -/
 theorem twoBand34_tiltedOne_witness_beats_all_untitledOne_and_depthZero :
     DivisorExpr.TotalModulusWellFormed 210 157 tiltedWitness34Inner ∧
     DivisorExpr.TotalModulusWellFormed 210 25591 tiltedWitness34Outer ∧
