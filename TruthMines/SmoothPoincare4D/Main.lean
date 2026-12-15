@@ -56,12 +56,16 @@ import TruthMines.SmoothPoincare4D.MazurThreeCircleDiscriminantAndTorsion
 import TruthMines.SmoothPoincare4D.ManolescuNeithalathPsiMapsAndLeeCollapse
 import TruthMines.SmoothPoincare4D.OrderedPiercingWordAndBoundaryWirtinger
 import TruthMines.SmoothPoincare4D.WritheZeroEvaluationAndLassoBridge
+import TruthMines.SmoothPoincare4D.MazurSeifertVertexUniversalSplitR2
+import TruthMines.SmoothPoincare4D.MazurCorkClassAndRankStratification
+import TruthMines.SmoothPoincare4D.BasepointDotActionAndNegativeCrossingFlip
+import TruthMines.SmoothPoincare4D.UndeformedDotQuotientMazurVsHopfSeparation
 
 /-!
 # Top-Level Synthesis and Open Target Specification for the 4D Smooth Poincaré Conjecture Campaign
 
 Records the machine-checked algebraic, combinatorial, and conditional-invariant theorems of
-`TruthMines.SmoothPoincare4D` (Pillars I–XXV) together with the flagship open target specification
+`TruthMines.SmoothPoincare4D` (Pillars I–XXVI) together with the flagship open target specification
 (`SmoothPoincareConjecture4DQuestion`) bound directly to Mathlib's
 `ContinuousMap.HomotopyEquiv.NonemptyDiffeomorphSphere M 4`.
 
@@ -2441,6 +2445,80 @@ theorem mazurCorkLeeCollapsePsiMapsWirtingerAndWritheZeroAudit_proved :
   exact ⟨hw.1, hw.2.1, hw.2.2.2.1, hw.2.2.2.2.1, hw.2.2.2.2.2⟩
 
 end PillarXXV
+
+section PillarXXVI
+
+/-- **Master Pillar XXVI Synthesis Theorem (`MazurZHZeroCorkClassDotFlipAndUndeformedSeparationAudit`)**:
+1. **Universal Split `R²` & Characteristic Stratification (`2` / `3` / `4`) of `ZH 0(Mazur)`**:
+   - Over *every* `CommRing R`, *all* `(h, t) ∈ R × R`, and *all* `f : ℤ`, `mazurZHZeroSplitProj`
+     and `mazurZHZeroSplitSec` split `R²` inside `(geometricMazurWindingThree12Diagram f).writheZeroCohomology R h t`
+     (`2 ≤ finrank_k` over every field `k`).
+   - At undeformed `(h, t) = (0, 0)`, the third non-Seifert `17`-state cork cocycle
+     `mazurZHZeroCorkClass` splits `R³` over *every* `CommRing R` (`3 ≤ finrank_k` over every field
+     `k`), while in characteristic `2` (`(2 : R) = 0`) the `2`-torsion cocycle
+     `mazurZHZeroCharTwoMod2Class` splits `R⁴` (`4 ≤ finrank_k` when `(2 : k) = 0`).
+2. **All-Degree Cochain-Level Dart-Dot Action & Negative-Crossing `X_a + X_b ≃ h · id` Flip**:
+   - `mazur_ZHZero_dotAction_on_seifertBasis` computes `X_0` and the `1`-handle basepoint `X_{12}`
+     on `(ω₀, ω₁)` over *every* `CommRing R` and `(h, t) ∈ R²`, proving `X_0(ω_i) + X_{12}(ω_i) = h • ω_i`
+     and proving that at Bar-Natan `(h, 0)` with `IsUnit h`, both universal Seifert classes collapse
+     into `im(X_0) ⊔ im(X_{12})` (`mazur_barNatan_dotPair_kills_seifertClasses`).
+3. **Undeformed `(0, 0)` Dot-Quotient Rank-`1` Collapse on Cancelling & R2-Poked Hopf vs.
+   Characteristic-Free Rank `≥ 2` Survival on Mazur**:
+   - On both `geometricHopfCancelling12Diagram f` (piercing word `x₀`) and
+     `geometricHopfR2Poked12Diagram f` (sharing the length-`3` piercing word `x₀ x₀ x₀⁻¹` with Mazur),
+     both `OneHandleDotZHZeroQuotient R` and `AllDartDotZHZeroQuotient R` are `R`-linearly
+     isomorphic to `R` over *every* `CommRing R` (`finrank_k = 1` over every field `k`).
+   - On `geometricMazurWindingThree12Diagram f`, weight-`3` vertices `[1, 3, 6]`, `[3, 5, 6]`, and
+     `[4, 5, 6]` force `mazurSeifertFunc R false (X_d z) = 0`, `mazurMod2Func R (X_d z) = 0`, and
+     `(2 : R) * mazurCorkFunc R (X_d z) = 0` for every undeformed `2`-cocycle `z` and all `14` darts
+     `d`, yielding split `R²` retractions on `AllDartDotZHZeroQuotient R` over every `2`-torsion-free
+     `CommRing R` (including `ℤ`) and over every `(2 : R) = 0` `CommRing R`, and proving
+     `2 ≤ finrank_k` on both `OneHandleDotZHZeroQuotient k` and `AllDartDotZHZeroQuotient k` over
+     **every** field `k` in **every** characteristic. -/
+def MazurZHZeroCorkClassDotFlipAndUndeformedSeparationAudit : Prop :=
+  -- 1. Universal split R² and undeformed rank stratification (2 / 3 / 4) on ZH 0(Mazur)
+  ((∀ (k : Type) [Field k] (h t : k) (f : ℤ),
+      2 ≤ Module.finrank k ((geometricMazurWindingThree12Diagram f).writheZeroCohomology k h t)) ∧
+    (∀ (k : Type) [Field k] (f : ℤ),
+      3 ≤ Module.finrank k ((geometricMazurWindingThree12Diagram f).writheZeroCohomology k 0 0)) ∧
+    (∀ (k : Type) [Field k], (2 : k) = 0 → ∀ (f : ℤ),
+      4 ≤ Module.finrank k ((geometricMazurWindingThree12Diagram f).writheZeroCohomology k 0 0))) ∧
+  -- 2. Negative-crossing dot-flip X_0 + X_12 = h · id and Bar-Natan (h, 0) dot-pair collapse
+  (∀ (R : Type) [CommRing R] (h : R), IsUnit h → ∀ (f : ℤ),
+    let S := LinearMap.range
+        ((geometricMazurWindingThree12Diagram f).dartDotWritheZeroMap R h 0 (0 : Fin 14)) ⊔
+      LinearMap.range
+        ((geometricMazurWindingThree12Diagram f).oneHandleBaseDotMap R h 0 (0 : Fin 1))
+    mazurZHZeroClass0 R h 0 f ∈ S ∧ mazurZHZeroClass1 R h 0 f ∈ S) ∧
+  -- 3. Ring-level split R² over 2-torsion-free rings (e.g. ℤ) and (2 : R) = 0 rings
+  ((∀ (R : Type) [CommRing R], (∀ r : R, (2 : R) * r = 0 → r = 0) → ∀ (f : ℤ),
+      ∃ (Proj : (geometricMazurWindingThree12Diagram f).AllDartDotZHZeroQuotient R →ₗ[R] (Fin 2 → R))
+        (Sec : (Fin 2 → R) →ₗ[R] (geometricMazurWindingThree12Diagram f).AllDartDotZHZeroQuotient R),
+        Proj.comp Sec = LinearMap.id) ∧
+    (∀ (R : Type) [CommRing R], (2 : R) = 0 → ∀ (f : ℤ),
+      ∃ (Proj : (geometricMazurWindingThree12Diagram f).AllDartDotZHZeroQuotient R →ₗ[R] (Fin 2 → R))
+        (Sec : (Fin 2 → R) →ₗ[R] (geometricMazurWindingThree12Diagram f).AllDartDotZHZeroQuotient R),
+        Proj.comp Sec = LinearMap.id)) ∧
+  -- 4. Characteristic-free Mazur (>= 2) vs. Hopf (= 1) and R2-poked Hopf (= 1) separation
+  (∀ (k : Type) [Field k] (f : ℤ),
+    Module.finrank k ((geometricHopfCancelling12Diagram f).OneHandleDotZHZeroQuotient k) = 1 ∧
+    Module.finrank k ((geometricHopfCancelling12Diagram f).AllDartDotZHZeroQuotient k) = 1 ∧
+    Module.finrank k ((geometricHopfR2Poked12Diagram f).OneHandleDotZHZeroQuotient k) = 1 ∧
+    Module.finrank k ((geometricHopfR2Poked12Diagram f).AllDartDotZHZeroQuotient k) = 1 ∧
+    2 ≤ Module.finrank k ((geometricMazurWindingThree12Diagram f).OneHandleDotZHZeroQuotient k) ∧
+    2 ≤ Module.finrank k ((geometricMazurWindingThree12Diagram f).AllDartDotZHZeroQuotient k))
+
+theorem mazurZHZeroCorkClassDotFlipAndUndeformedSeparationAudit_proved :
+    MazurZHZeroCorkClassDotFlipAndUndeformedSeparationAudit :=
+  ⟨⟨fun k _ h t f => mazur_ZHZero_two_le_finrank k h t f,
+    fun k _ f => mazur_ZHZero_undeformed_three_le_finrank k f,
+    fun k _ h2 f => mazur_ZHZero_charTwo_four_le_finrank k h2 f⟩,
+   fun R _ h hh f => mazur_barNatan_dotPair_kills_seifertClasses R h hh f,
+   ⟨fun R _ h2tf f => mazur_allDartDotQuotient_split_R2_of_two_torsionFree R h2tf f,
+    fun R _ h2 f => mazur_allDartDotQuotient_split_R2_of_two_eq_zero R h2 f⟩,
+   fun k _ f => undeformedDotQuotient_separates_mazur_from_hopf_and_r2Poked k f⟩
+
+end PillarXXVI
 
 /-- **The 4-Dimensional Smooth Poincaré Conjecture (SPC4)**:
 every Hausdorff topological 4-manifold `M` equipped with a `C^∞` smooth structure that is homotopy
