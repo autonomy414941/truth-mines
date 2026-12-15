@@ -22,7 +22,7 @@ namespace Grid
 
 variable {X : Type*}
 
-private lemma coord_mem {n i : ℕ} (hi : i ≤ n) : coord n i ∈ Icc 0 1 := by
+lemma coord_mem {n i : ℕ} (hi : i ≤ n) : coord n i ∈ Icc 0 1 := by
   by_cases hn : n = 0
   · simp [hn, coord]
   refine ⟨by unfold coord; positivity, ?_⟩
@@ -122,12 +122,11 @@ private lemma action_pairing {I : Type*} [Fintype I] (p : I → ℝ → X)
     exact (action_congr W n (he a)).trans (action_reverse hW (p a) n)
   linarith
 
-theorem Spans.sum_boundaryAction {P : J → Patch X} {c : ℝ → X} (hc : Spans P c)
-    {W : X → X → ℝ} (hW : ∀ x y, W x y = -W y x) :
-    ∃ m : ℕ, 0 < m ∧ ∀ n : ℕ, 0 < n →
+theorem Spans.uniform_boundaryAction {P : J → Patch X} {c : ℝ → X} (hc : Spans P c) :
+    ∃ m : ℕ, 0 < m ∧ ∀ n : ℕ, 0 < n → ∀ W : X → X → ℝ, (∀ x y, W x y = -W y x) →
       ∑ j, boundaryAction W (P j).map n = action W c (m * n) := by
   obtain ⟨m, hm, e, he⟩ := hc
-  refine ⟨m, hm, fun n hn ↦ ?_⟩
+  refine ⟨m, hm, fun n hn W hW ↦ ?_⟩
   have h := action_pairing (gluingPath P c m) e he hW n
   rw [Fintype.sum_sum_type, Fintype.sum_prod_type] at h
   simp only [gluingPath, sum_side_action hW, action_reverse hW, Finset.sum_neg_distrib,
@@ -143,13 +142,13 @@ theorem Spans.action_le_area {P : J → Patch X} {c : ℝ → X} (hc : Spans P c
     b ≤ ∑ j, (P j).area := by
   choose z hz hlim using fun j ↦ (P j).calibration hF hS C
   have hsum := tendsto_finsetSum Finset.univ (fun j _ ↦ hlim j)
-  obtain ⟨m, hm, h⟩ := hc.sum_boundaryAction
-    (W := fun x y ↦ edge C.form (F x) (F y)) (fun x y ↦ edge_swap C.form _ _)
+  obtain ⟨m, hm, h⟩ := hc.uniform_boundaryAction
   have ht : Tendsto (fun n : ℕ ↦ m * n) atTop atTop :=
     tendsto_atTop_mono (fun n ↦ Nat.le_mul_of_pos_left n hm) tendsto_id
   have hs : Tendsto (fun n : ℕ ↦ action (edge C.form) (F ∘ c) (m * n))
       atTop (𝓝 (∑ j, z j)) :=
-    hsum.congr' ((eventually_gt_atTop 0).mono h)
+    hsum.congr' ((eventually_gt_atTop 0).mono fun n hn ↦
+      h n hn (fun x y ↦ edge C.form (F x) (F y)) (fun x y ↦ edge_swap C.form _ _))
   rw [tendsto_nhds_unique (hb.comp ht) hs]
   exact Finset.sum_le_sum fun j _ ↦ hz j
 

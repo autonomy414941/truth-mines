@@ -48,6 +48,21 @@ lemma Patch.area_nonneg (P : Patch X) : 0 ≤ P.area :=
 def UnitComass (D : (ι → ℝ) →L[ℝ] (ι → ℝ) →L[ℝ] ℝ) : Prop :=
   ∀ u v : ι → ℝ, (∀ i, u i ^ 2 + v i ^ 2 ≤ 1) → |D u v - D v u| ≤ 1
 
+omit [Fintype ι] in
+lemma frame_expansion (A : Plane ≃ₗ[ℝ] Plane) (L : Plane →L[ℝ] (ι → ℝ)) (w : Plane) :
+    L (A.symm w) = w.1 • L (A.symm (1, 0)) + w.2 • L (A.symm (0, 1)) := by
+  have hw : w.1 • ((1, 0) : Plane) + w.2 • ((0, 1) : Plane) = w := by ext <;> simp
+  simpa only [map_add, map_smul] using (congrArg (fun z ↦ L (A.symm z)) hw).symm
+
+omit [Fintype ι] in
+lemma frame_disk (A : Plane ≃ₗ[ℝ] Plane) (L : Plane →L[ℝ] (ι → ℝ))
+    (hL : ∀ w i, (L w i) ^ 2 ≤ lengthSq (A w)) (i : ι) :
+    (L (A.symm (1, 0)) i) ^ 2 + (L (A.symm (0, 1)) i) ^ 2 ≤ 1 := by
+  have h := hL (A.symm (L (A.symm (1, 0)) i, L (A.symm (0, 1)) i)) i
+  rw [frame_expansion, A.apply_symm_apply] at h
+  simp only [lengthSq, Pi.add_apply, Pi.smul_apply, smul_eq_mul, ← sq] at h
+  nlinarith
+
 /-- The measured directions can have any scale and angle in the parameter plane. -/
 theorem UnitComass.bound {D : (ι → ℝ) →L[ℝ] (ι → ℝ) →L[ℝ] ℝ} (hD : UnitComass D)
     (A : Plane ≃ₗ[ℝ] Plane) (L : Plane →L[ℝ] (ι → ℝ))
@@ -55,23 +70,14 @@ theorem UnitComass.bound {D : (ι → ℝ) →L[ℝ] (ι → ℝ) →L[ℝ] ℝ}
     |jacobian D L| ≤ |frameDet A| := by
   let u := L (A.symm (1, 0))
   let v := L (A.symm (0, 1))
-  have decomp (w : Plane) : L (A.symm w) = w.1 • u + w.2 • v := by
-    have hw : w.1 • ((1, 0) : Plane) + w.2 • ((0, 1) : Plane) = w := by ext <;> simp
-    unfold u v
-    simpa only [map_add, map_smul] using (congrArg (fun z ↦ L (A.symm z)) hw).symm
-  have hunit (i : ι) : u i ^ 2 + v i ^ 2 ≤ 1 := by
-    have h := hL (A.symm (u i, v i)) i
-    rw [decomp, A.apply_symm_apply] at h
-    simp only [lengthSq, Pi.add_apply, Pi.smul_apply, smul_eq_mul, ← sq] at h
-    nlinarith
   have formula (w : Plane) : L w = (A w).1 • u + (A w).2 • v := by
-    simpa using decomp (A w)
+    simpa only [A.symm_apply_apply] using frame_expansion A L (A w)
   have heq : jacobian D L = frameDet A * (D u v - D v u) := by
     rw [jacobian, formula, formula (0, 1)]
     simp only [frameDet, map_add, map_smul, add_apply, smul_apply, smul_eq_mul]
     ring
   rw [heq, abs_mul]
-  exact mul_le_of_le_one_right (abs_nonneg _) (hD u v hunit)
+  exact mul_le_of_le_one_right (abs_nonneg _) (hD u v (frame_disk A L hL))
 
 theorem Patch.differential_bound (P : Patch X) {F : X → ι → ℝ} (hF : LipschitzWith 1 F) :
     ∀ᵐ x ∂volume.restrict square, ∀ w i,
