@@ -383,3 +383,25 @@ Dirichlet estimate `L(x, y) ≤ 1 / 2`.
   with symmetric `(√2, √3)` cross-twist forcing
   (`littlewoodPair_sqrt_of_weighted_linear_form_decay`,
   `littlewoodPair_sqrt2_sqrt3_of_weighted_linear_form_decay`).
+* `InhomogeneousOstrowskiZeroRunsAndDualPrefixMixing.lean` — alternating inhomogeneous
+  Ostrowski–Descombes zero-run equivalence, four-way `(√2, √3)` duality, and universal dual prefix
+  mixing: constructs for **every** partial-quotient sequence `b : ℕ → ℕ` (`∀ n, 1 ≤ b n`, zero
+  `Bad(ℝ)` hypothesis) and **every** `β ∈ ℝ` the canonical alternating inhomogeneous Ostrowski digit
+  stream `inhomOstrowskiDigit b β m` (`inhomOstrowskiDigit_spec`,
+  `inhomOstrowskiConv_ostrowskiDigit_eq`, `inhomOstrowski_approx_of_zero_run`), proves zero-carryover
+  cylinder interior stability (`inhomOstrowskiDigit_match_and_zero_run_of_approx`,
+  `inhomOstrowskiDigit_mul_cfReal`, `ostrowskiDigit_prefix_of_approx`), establishes the
+  unconditional `Bad(ℝ)` equivalence
+  `TwistedInhomogeneousDecayReal α β ↔ HasUnboundedInhomOstrowskiZeroRuns α β ∨ HasUnboundedInhomOstrowskiZeroRuns α (-β)`
+  across all `α ∈ Bad(ℝ)` and `β ∈ ℝ` (`bad_twisted_inhomogeneous_iff_signed_ostrowski_zero_runs`,
+  `twistedInhomogeneousDecay_iff_signed_ostrowski_zero_runs`) together with the complete four-way
+  `(√2, √3)` base-`(1 + √2)` Ostrowski–Pell equivalence and four-expansion syndeticity under
+  `¬ LittlewoodPair √2 √3` (`sqrt2_sqrt3_four_way_ostrowski_pell_equivalence`,
+  `sqrt2_sqrt3_syndetic_ostrowski_digits_of_not_littlewoodPair`), and couples zero-carryover
+  cylinder stability with Phase 18's 1-digit buffered addition and Phase 19's multi-block covering
+  to prove 100% joint surjectivity of arbitrary dual Ostrowski prefix pairs on `(ℝ \ ℚ)²` under
+  `¬ LittlewoodPair α β` plus its forbidden-prefix criterion and explicit polynomial height bounds
+  on `Bad(ℝ)` and `(√2, √3)` (`dual_ostrowski_joint_prefix_surjective_of_not_littlewoodPair`,
+  `littlewoodPair_of_dual_ostrowski_forbidden_joint_prefix`,
+  `bad_dual_ostrowski_polynomial_joint_prefix_bound`,
+  `sqrt2_sqrt3_dual_ostrowski_polynomial_joint_prefix_bound`).
