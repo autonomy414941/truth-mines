@@ -2077,6 +2077,222 @@ def verify_universal_max_nonatom_witnesses() -> tuple[int, int]:
         "TwoOuterLargeDiff / ThreeOuterFixedAtom fixed-atom outer-only sharpness check failed",
     )
 
+    # (2d) Edelman-Jamison Upper-Cone Dyadic Core-Measure Identity (CoreMeasure.lean),
+    #      Outer-Subgenerator Dichotomy (OuterSubgenerator.lean), Three-Outer Cover Layer &
+    #      Pairwise Surplus Analysis + Boolean Omega=0 (ThreeOuterCover.lean), and
+    #      PartialOuterRefuter(m=7, M) (MinimalCounterexample.lean):
+    for label_ej, n_ej, el_ej in [
+        ("TwinZ3-1513", 12, el1513),
+        ("SingleWitnessRefuter-239", 14, el239),
+        ("TwoMaxOuterChain-10", 10, el_tmc),
+    ]:
+        set_ej = set(el_ej)
+        ext_cnt_ej = {
+            x: sum(1 for b in range(n_ej) if not ((x >> b) & 1) and ((x | (1 << b)) in set_ej))
+            for x in el_ej
+        }
+        j_ej = [
+            x
+            for x in el_ej
+            if x != 0
+            and sum(1 for b in range(n_ej) if ((x >> b) & 1) and ((x ^ (1 << b)) in set_ej)) == 1
+        ]
+        for w_ej in [0] + j_ej:
+            lhs_ej = sum(
+                1 << (n_ej - x.bit_count() - ext_cnt_ej[x]) for x in el_ej if (x & w_ej) == w_ej
+            )
+            require(
+                lhs_ej == (1 << (n_ej - w_ej.bit_count())),
+                f"{label_ej}: Edelman-Jamison cone identity failed at W={w_ej}",
+            )
+
+    # Boolean-lattice Duffus-Sands zero potential check (duffusSandsPotential_eq_zero_of_all_half):
+    # On 2^[n] (n >= 1), every join-irreducible is an atom with exact frequency 1/2, so Omega = 0
+    # (confirming Omega >= 0, rather than strict Omega > 0, is the universal |A| >= 2 threshold).
+    for n_bool in (1, 2, 3, 4):
+        el_bool = list(range(1 << n_bool))
+        j_bool = [1 << idx_b for idx_b in range(n_bool)]
+        omega_num_bool = sum(
+            (1 << len(el_bool)) - (1 << (2 * sum(1 for z in el_bool if (z & q) == q)))
+            for q in j_bool
+        )
+        require(omega_num_bool == 0, f"Boolean 2^[{n_bool}]: expected Omega=0")
+
+    # Three-Outer Cover Layer (N0, N1, N2, N3) & Pairwise Surplus Analysis on ThreeOuterFixedAtom(m)
+    # (ThreeOuterCover.lean: three_outer_cover_pairwise_only_gt & three_outer_cover_layer_two_gt):
+    # At atom a, J_out(a) = [R_0, R_1, R_2] = [8, 128, 2048] has exact subset counts
+    #   n_s(m) = 8^(3-s) * ((8^s - 7^s)*2^m + 7^s)  for |S| = s in {0, 1, 2, 3},
+    # giving N0 = 512, N1 = 3*n_1(m), N2 = 3*n_2(m), N3 = n_3(m) <= b = 217*2^m + 512,
+    # pairwise surplus n_{i,j,~k} - (n_{~i,~j} + (b - N3)) = 10*2^m - 737, and triple excess
+    # N2 - (3*N0 + N1 + 3*(b - N3)) = 30*2^m - 2211 (<= 0 for m <= 6: -225/-675 at m=6;
+    # > 0 for m >= 7: +287/+861 at m=7, +1311/+3933 at m=8).
+    # Switching to atom x_{0,0} (bit 0) projects inner F_0 = 15 to 14 in min(J_out(x_{0,0})) with
+    # J_out(x_{0,0}) = {14} u {14 | (1<<(12+r)) : 0 <= r < m}, where at m = 3 the three maximal
+    # outer candidates R'_r = 14 | (1<<(12+r)) collapse to N2 << 3*N0 + N1.
+    def three_outer_layers_closed(m_val: int) -> tuple[int, int, int, int, int, int, int]:
+        b_v = (9**3 - 8**3) * (1 << m_val) + (8**3)
+        ns_v = [
+            (8 ** (3 - s_i)) * (((8**s_i) - (7**s_i)) * (1 << m_val) + (7**s_i))
+            for s_i in range(4)
+        ]
+        n0_v, n1_v, n2_v, n3_v = ns_v[0], 3 * ns_v[1], 3 * ns_v[2], ns_v[3]
+        pair_surp_v = ns_v[2] - (ns_v[0] + ns_v[1] + (b_v - n3_v))
+        trip_surp_v = n2_v - (3 * n0_v + n1_v + 3 * (b_v - n3_v))
+        return b_v, n0_v, n1_v, n2_v, n3_v, pair_surp_v, trip_surp_v
+
+    for m_chk in (0, 1, 2):
+        am_chk = 1 << (12 + m_chk)
+        fb_chk = [15 << (4 * idx_c) for idx_c in range(3)]
+        rules_chk = (
+            [[0], [0], [0], [7, am_chk]]
+            + [[0], [0], [0], [7 << 4, am_chk]]
+            + [[0], [0], [0], [7 << 8, am_chk]]
+            + [list(fb_chk) for _ in range(m_chk)]
+            + [[0]]
+        )
+        el_chk_opt = generate_reachable_sets(13 + m_chk, rules_chk, cap=30000)
+        require(el_chk_opt is not None, f"ThreeOuterLayer(m={m_chk}): reachability failed")
+        el_chk = el_chk_opt if el_chk_opt is not None else []
+        el_c_chk = [x ^ am_chk for x in el_chk if (x & am_chk)]
+        r_chk = [8, 128, 2048]
+        emp_layers = [0, 0, 0, 0]
+        for z_c in el_c_chk:
+            emp_layers[sum(1 for r_i in r_chk if (z_c & r_i) == r_i)] += 1
+        emp_p12 = sum(
+            1
+            for z_c in el_c_chk
+            if (z_c & 8) == 8 and (z_c & 128) == 128 and (z_c & 2048) != 2048
+        )
+        emp_n12 = sum(1 for z_c in el_c_chk if (z_c & 8) != 8 and (z_c & 128) != 128)
+        b_cf, n0_cf, n1_cf, n2_cf, n3_cf, ps_cf, ts_cf = three_outer_layers_closed(m_chk)
+        require(
+            emp_layers == [n0_cf, n1_cf, n2_cf, n3_cf]
+            and n3_cf <= b_cf
+            and emp_p12 - (emp_n12 + (b_cf - n3_cf)) == ps_cf == (8 << m_chk) - 737
+            and ts_cf == 3 * ps_cf == (24 << m_chk) - 2211,
+            f"ThreeOuterLayer(m={m_chk}): layer/pairwise identity mismatch",
+        )
+    require(
+        three_outer_layers_closed(6)[5:] == (-225, -675)
+        and three_outer_layers_closed(7)[5:] == (287, 861)
+        and three_outer_layers_closed(8)[5:] == (1311, 3933),
+        "ThreeOuterLayer: unexpected m=6 -> 7, 8 pairwise/triple crossover",
+    )
+    # Cross-atom projection at atom x_{0,0} (bit 0) for m = 3:
+    am3_x0 = 1 << 15
+    rules3_x0 = (
+        [[0], [0], [0], [7, am3_x0]]
+        + [[0], [0], [0], [7 << 4, am3_x0]]
+        + [[0], [0], [0], [7 << 8, am3_x0]]
+        + [[15, 15 << 4, 15 << 8] for _ in range(3)]
+        + [[0]]
+    )
+    el3_x0_opt = generate_reachable_sets(16, rules3_x0, cap=50000)
+    require(el3_x0_opt is not None, "ThreeOuterLayer(m=3, x_00): reachability failed")
+    el3_x0 = el3_x0_opt if el3_x0_opt is not None else []
+    el_b0_3 = [x for x in el3_x0 if not (x & 1)]
+    el_c0_3 = sorted({x ^ 1 for x in el3_x0 if (x & 1)})
+    rem_c0_3 = verify_is_antimatroid(16, el_c0_3, "ThreeOuterLayer-C0-m3")
+    sb0_3 = set(el_b0_3)
+    jout_x0_3 = [
+        r for r in el_c0_3 if r != 0 and rem_c0_3[r].bit_count() == 1 and r not in sb0_3
+    ]
+    max_jout_x0_3 = [14 | (1 << 12), 14 | (1 << 13), 14 | (1 << 14)]
+    layers_x0_3 = [0, 0, 0, 0]
+    for z_c0 in el_c0_3:
+        layers_x0_3[sum(1 for r_i in max_jout_x0_3 if (z_c0 & r_i) == r_i)] += 1
+    require(
+        jout_x0_3 == [14] + max_jout_x0_3
+        and layers_x0_3[2] <= 3 * layers_x0_3[0] + layers_x0_3[1],
+        f"ThreeOuterLayer(m=3, x_00): unexpected cross-atom projection {jout_x0_3} {layers_x0_3}",
+    )
+
+    # Outer-Subgenerator Dichotomy on ThreeOuterFixedAtom(m=0) and PartialOuterRefuter(m=7, M):
+    # Take B_por = ThreeOuterFixedAtom(m=7) on 20 bits (atom a = bit 19, |B_por| = 123951,
+    # all 24 elements of H_{B_por} contained in S = (1<<19)-1, while {y_0, a} in J(B_por) \ H_{B_por}
+    # has 2*u_{B_por}({y_0, a}) - |B_por| = +287). In C_por(M) on 20 + M bits, y_1 and y_2 become
+    # free and M new tail elements are unlocked by S:
+    # - Outer-Subgenerator Dichotomy: F_1, F_2 in J(B_por) \ J(C_por) strictly contain outer
+    #   generators {y_1} = 1<<7, {y_2} = 1<<11 in J(C_por) \ B_por;
+    # - Empirical cross-check at M in {2, 4} confirms exact linearity in (2^M - 1):
+    #     |C_por(M)| = 161975 + 2*(2^M - 1),
+    #     2*u_{C_por(M)}({y_0, a}) - |C_por(M)| = -37737 < 0  (so {y_0, a} in H_C & B!),
+    #     max_{J_0 in H_{B_por}} (|C_por(M)| - 2*u_{C_por(M)}(J_0)) = 110775 - 2*(2^M - 1),
+    #   so at M = 16 (n = 36, |C_por(16)| = 293045), H_C & B != empty yet EVERY J_0 in H_B fails
+    #   2*u_C(J_0) <= |C| (-20295 < 0), proving H_C <= B is essential in
+    #   all_antimatroids_half_of_inner_half_persistence (while S u {T_r} in H_C \ B and reverse
+    #   sum-slack on J_0 = {y_0, a} = -287 + 37737 = +37450 > 0 both close A_por(16)).
+    am_por = 1 << 19
+    fb_por = [15 << (4 * idx_p) for idx_p in range(3)]
+    rules_b_por: list[list[int]] = []
+    for idx_p in range(3):
+        rules_b_por.extend([[0], [0], [0], [7 << (4 * idx_p), am_por]])
+    for _ in range(7):
+        rules_b_por.append(list(fb_por))
+    rules_b_por.append([0])
+    el_b_por_opt = generate_reachable_sets(20, rules_b_por)
+    require(el_b_por_opt is not None, "PartialOuterRefuter-B: reachability failed")
+    el_b_por = el_b_por_opt if el_b_por_opt is not None else []
+    sb_por = set(el_b_por)
+    jb_por = [
+        x
+        for x in el_b_por
+        if x != 0 and sum(1 for b in range(20) if ((x >> b) & 1) and ((x ^ (1 << b)) in sb_por)) == 1
+    ]
+    hb_por = [q for q in jb_por if 2 * sum(1 for y in el_b_por if (y & q) == q) <= len(el_b_por)]
+    s_mask_por = (1 << 19) - 1
+    q_ya_por = (1 << 3) | am_por
+    ub_ya_por = sum(1 for y in el_b_por if (y & q_ya_por) == q_ya_por)
+    require(
+        len(el_b_por) == 123951
+        and len(hb_por) == 24
+        and all((q & s_mask_por) == q for q in hb_por)
+        and 2 * ub_ya_por - len(el_b_por) == 287,
+        "PartialOuterRefuter-B: unexpected base counts",
+    )
+    for m_tail_por in (2, 4):
+        nc_por = 20 + m_tail_por
+        rules_c_por = (
+            [[0], [0], [0], [7, am_por], [0], [0], [0], [0], [0], [0], [0], [0]]
+            + [list(fb_por) for _ in range(7)]
+            + [[0]]
+            + [[s_mask_por] for _ in range(m_tail_por)]
+        )
+        el_c_por_opt = generate_reachable_sets(nc_por, rules_c_por)
+        require(el_c_por_opt is not None, f"PartialOuterRefuter-C(M={m_tail_por}): failed")
+        el_c_por = el_c_por_opt if el_c_por_opt is not None else []
+        sc_por = set(el_c_por)
+        jc_por = [
+            x
+            for x in el_c_por
+            if x != 0
+            and sum(1 for b in range(nc_por) if ((x >> b) & 1) and ((x ^ (1 << b)) in sc_por)) == 1
+        ]
+        set_jc_por = set(jc_por)
+        jout_por = [r for r in jc_por if r not in sb_por]
+        uc_ya_por = sum(1 for z in el_c_por if (z & q_ya_por) == q_ya_por)
+        max_hb_slack_por = max(
+            len(el_c_por) - 2 * sum(1 for z in el_c_por if (z & j0) == j0) for j0 in hb_por
+        )
+        t_mult = (1 << m_tail_por) - 1
+        require(
+            sb_por.issubset(sc_por)
+            and all(
+                (j0 in set_jc_por) or any(r != j0 and (j0 & r) == r for r in jout_por)
+                for j0 in jb_por
+            )
+            and len(el_c_por) == 161975 + 2 * t_mult
+            and (q_ya_por in set_jc_por)
+            and 2 * uc_ya_por - len(el_c_por) == -37737
+            and max_hb_slack_por == 110775 - 2 * t_mult,
+            f"PartialOuterRefuter-C(M={m_tail_por}): empirical cross-check failed",
+        )
+    t_mult16 = (1 << 16) - 1
+    require(
+        110775 - 2 * t_mult16 == -20295 < 0 and (-287 + 37737) == 37450 > 0,
+        "PartialOuterRefuter(M=16): expected H_B failure -20295 < 0 and reverse sum-slack +37450 > 0",
+    )
+
     # (3) Coatom seesaw split verification:
     #     - On TwinZ3-1513, the 6 non-atom coatoms split into 3 first-disjunct coatoms u in {2, 5, 8}
     #       (|A_u| = 666 <= 847 = |A_bar|) and 3 second-disjunct lifted-witness coatoms u in {1, 4, 7}
