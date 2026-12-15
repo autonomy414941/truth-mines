@@ -14,6 +14,7 @@ import TruthMines.QuquartPPTSchmidtNumber.KrylovLowRankAndSchurGraph
 import TruthMines.QuquartPPTSchmidtNumber.SchurGraphGaugeAndHyperplane
 import TruthMines.QuquartPPTSchmidtNumber.NoGoAndWindingObstructions
 import TruthMines.QuquartPPTSchmidtNumber.TwoByFourSchurReduction
+import TruthMines.QuquartPPTSchmidtNumber.KernelPTDescent
 
 /-!
 # Yang–Leung–Tang (2016) Question 3.9 (`3 ⊗ 4` PPT Schmidt Number): `3 ⊗ 4 → 2 ⊗ 4` Projection-Completion Schur-Graph Reduction, Hyperplane-Coupling Settlements, and Universal Lift Obstructions
@@ -360,5 +361,19 @@ theorem qutrit_slice_twoDim_neg_no_twoPositive_identitySchurLift
       (trivialLift Fin.castSuccEmb κ' +
         choiRankLift (1 : Matrix (Fin 3) (Fin 3) ℂ) D') :=
   not_isTwoPositive_choiIdentityLift_of_slice_twoDim_neg hu ψ₀ ψ₁ hslice₀ hslice₁ hneg D'
+
+theorem qutritQuquartQuestion39_kernelPTWitness_reduction
+    (hker_pt : ∀ (D : Fin 2 → Matrix (Fin 4) (Fin 4) ℂ)
+      (τ : Matrix (Fin 2 × Fin 4) (Fin 2 × Fin 4) ℂ),
+      IsPPT τ → ¬ IsSeparable τ →
+      ¬ HasOperatorRankAtMost 4 τ → ¬ HasOperatorRankAtMost 4 (partialTransposeB τ) →
+      ∀ Q₀ : Matrix (Fin 2 × Fin 4) (Fin 2 × Fin 4) ℂ,
+        Q₀.PosSemidef → Q₀ ≠ 0 → Q₀ * partialTransposeB τ = 0 →
+        ∃ v : Fin 2 × Fin 4 → ℂ,
+          HasSchmidtRankAtMost 2 ((schurGraphMatrix D).mulVec (τ.mulVec v)) ∧
+          (star (τ.mulVec v) ⬝ᵥ (partialTransposeB Q₀).mulVec (τ.mulVec v)).re < 0) :
+    QutritQuquartTwoPositiveMapsDecomposable ∧ ¬ QutritQuquartPPTSchmidtNumberThree := by
+  obtain ⟨hdec, hcone⟩ := qutritQuquartQuestion39_of_forall_ker_pt_witness_neg hker_pt
+  exact ⟨hdec, (not_exists_densityState_isPPT_not_inSchmidtCone_iff 2).mpr hcone⟩
 
 end TruthMines.QuquartPPTSchmidtNumber
