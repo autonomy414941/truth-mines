@@ -56,3 +56,31 @@ The input likelihood ratio is at most two, hence \(0\le R\le16\). Factoring out 
 The rational bounds can be verified by \(2.449489742783178098<\sqrt6<2.449489742783178099\) and squaring the endpoints. No numerical assumption enters the inequality.
 
 For non-independent families, a relation such as \(A\triangle B=C\) allows odd multiplicities in several modes at once. The two expectation formulas above then acquire additional terms, so that case is not claimed here. The remaining general finite-summand conjecture is open in this draft.
+
+## Fair-marginal Walsh coefficient ball
+
+At the same order and with four rows, strict optimality holds without a support-independence condition if the minimum Walsh degree is two and \(\sum_i|w_i|\le1\). Here are the reduction and a separate exact arithmetic verifier.
+
+Keep the tilted law, \(R\), and the one-column constants \(A,B,C\) defined above; in the estimates below \(b=.484>|B|/A\), \(c=.242>\max(|B|,C/(bA))\), and \(.64>\max(b,C/A^2)\). Write \(e_i=|w_i|A^{r_i/2}\), \(f_i=|w_i|3^{-r_i/2}\), \(T=\sum_i e_i^2\), \(x=T_{\rm odd}/T\), \(\theta=\sum_{i:r_i\text{ odd}}|w_i|\). Exclude the uniform input so \(T>0\). Set \(E=.184(1-\theta)\), \(O=.079\theta\), \(F=(1-\theta)/3+\theta/(3\sqrt3)\). These bound the even and odd parts of the \(\ell^1\) norm of \(e\), and the total \(\ell^1\) norm of \(f\), respectively. Frequencies are indexed by the cube's binary character group; convolution below is on that group.
+
+For the tangent \((3/2)\mathbb E(R-1)\), the even multiplicity terms contribute at least \(-9(1+c^2)[b^3 y+b^5(x-y)]T\). Indeed the same-mode second term is negative only at odd degree, and a negative two-mode pair can be assigned to its odd support, with at least two factors bounded by \(c\). The all-distinct three-label terms have XOR zero and each column appears twice, with a factor of magnitude at most \(b\) after pulling out the \(e_i\)'s. Their union has at least three coordinates. Their possible parity types are all even or exactly two odd, so the group Young inequality bounds their negative contribution by
+\[
+ 6b^3[E(1-x)+3\min(Ex,O\sqrt{x(1-x)})]T.
+\]
+Four distinct labels with XOR zero have union size at least four. Their factors are bounded by \(.64\) per covered coordinate after pulling out the four \(e_i\)'s, and their total loss is at most \((3/2)(.64)^4(E+O)^2T\).
+
+For the orthogonal first-moment functions \(U_i\) defined above, let \(J\) be the projection of \(R-1\) onto their span. Without terms arising from distinct relations, its even and odd norms are bounded below by \(4(8/9)\sqrt{(1-x)T}\) and \(4(26/27)\sqrt{xT}\). These follow from the repeated-label formula above: the self-factor is bounded in magnitude by \(3^{-r_i}\), and a negative pair correction has an odd extra support and relative absolute size at most \(3(1/3)^3=1/9\). More precisely, an odd degree-three support cannot strictly contain another odd support of degree at least three. For a different odd support, either the intersection has at most two coordinates and a coordinate lies outside, or the target is a proper subset. The relative pair factor is therefore at most \((1/3)^2|B|\) or \((1/3)^3|B|^2\); multiplying by three in either case gives less than \(1/27\). This justifies \(26/27\) for degree three only. Let \(y=T_{\mathrm{degree}\,3}/T\le x\); the rigorous repeated-label norm lower bound is \(4\sqrt{(8/9)^2(1-y)+(26/27)^2y}\sqrt T\).
+
+The proposed two-label projection error, normalized by \(\sqrt T\), is bounded by
+\[
+6\sqrt{(E\sqrt{1-x}+O\sqrt x)^2+
+4\min(E\sqrt x,O\sqrt{1-x})^2}.
+\]
+For a three- or four-label correction assign one factor its \(e\) weight and the others \(f\) weights. In a column of the projected support, the number of chosen labels is one or three; the normalized factors are \(\sqrt A\) and \(\sqrt A/3\). Outside it the counts are zero, two or four, of magnitude \(1,|B|,C\). These are bounded by the assigned weights column by column, including when a label appears more than once. Group Young bounds these errors by \((4F^2+F^3)\sqrt T\). Only terms not already counted as repeated-label contributions are included.
+
+Finally put \(g(R)=2(R+2)/(R+3)^2\). By symmetry the linear part of \(R\) acts on the \(U_i\) span with norm at most \(4(E+O)\). In fact a nonzero matrix entry is a translation by the selected support, weighted by its Fourier coefficient times \(A^{r/2}\). Higher terms of \(R\) are bounded pointwise by \(\binom4j\) in degree \(j\), since \(\sum_i |w_i|\le1\). Thus \(1/g(R)\le R/2+9/4\) and weighted Cauchy–Schwarz give a curvature contribution at least \(\|J\|_2^2/(33/4+2(E+O))\).
+
+
+Divide the resulting bound on the power gap by \(T\). For fixed \(x,\theta\), the positive term has derivative in \(y\) at most \(16[(26/27)^2-(8/9)^2]/(33/4)\), whereas the magnitude of the negative term increases at rate \(9(1+c^2)(b^3-b^5)\), strictly larger. This uses a positive lower bound for the projection norm; the verifier checks it at the adverse corner via the same interval formulas, and the bracket is also positive at \(y=0\) since the total error is at most \(6(.184)+4/9+1/27\). Thus the worst bound is at \(y=x\), which leaves only \(x,\theta\in[0,1]\). The script verifies the displayed rational comparisons and covers that square by \(512^2\) exact outward integer interval boxes. The norm calculations make no probabilistic or floating-point assumption. Run `python3 -B -O verify_fair_walsh_ball.py`. Expected output is 262144 boxes with positive margin greater than .01855.
+
+This density class includes the independent-support theorem above but does not include all nonnegative Walsh densities: the absolute sum of coefficients can exceed one. Removing that bound or allowing singleton supports is not claimed.
