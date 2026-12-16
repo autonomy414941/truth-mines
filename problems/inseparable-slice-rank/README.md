@@ -12,14 +12,20 @@ Lean disproves the arbitrary-field bound over one fixed field, the binary ration
 
 Chen–Ye's proof invokes (22), citing [Derksen](https://arxiv.org/pdf/2002.08435#page=2) who explicitly assumes a perfect field. The failure concerns the arbitrary-field statement. No perfect-field bound is challenged.
 
+Lean also classifies the fields of characteristic two with a finite comparison constant for all single trilinear forms. These are precisely the fields finitely generated over their squares. In every prime characteristic p, a list of r generators over the p-th powers suffices for the bound 3^(r+1). The positive proof filters polynomial lifts in a simple extension by degree, then bounds the tower length via the separable closure and Frobenius.
+
+The log gives a further argument for the full d-leg question (d≥3) in positive characteristic. For imperfection degree r, the optimal constant should grow as sqrt(r+1) c_d^r up to factors depending only on d, with c_3 approximately 1.18845. The log uses a continuous limit of a Lovász–Sauermann coupling, conditioning and coordinatewise rounding. This stronger estimate is not yet formalized.
+
 ## Ruled out
 
 * Argument. Repeating the same purely inseparable quadratic extension need not preserve maximal rank over the original field. Its tensor square already has a square-zero generator, as in [Barez Prop. 9.1](https://hexagonmath.org/pdf/2612.01299v1#page=14). Use independent parameters.
 
 ## Next
 
-Investigate the exact field boundary in characteristic two. A finite list generating the ground field over its squares should bound the number of simple extensions required to accommodate any finite set of algebraic coefficients. For a single simple extension, use the low powers of the generator and project to leading coefficients.
+Check the sharp estimate independently, especially the conditional small-ball step. The multivariate leading coefficient comparison and the independent truncated-algebra construction reduce the estimate to a coupling problem.
 
 ## Branch / PR
 
-[PR #639](https://github.com/tomato414941/truth-mines/pull/639) on inseparable-slice-rank. Nine scoped targets, compiled audit and submission gate passed. The main theorem is unbounded_loss.
+[PR #639](https://github.com/tomato414941/truth-mines/pull/639) on inseparable-slice-rank. Merged with unanimous approval. Nine scoped targets, compiled audit and submission gate passed. The main theorem is unbounded_loss.
+
+[PR #641](https://github.com/tomato414941/truth-mines/pull/641) on slice-field-boundary. Twelve scoped targets, compiled audit and submission gate passed. The main theorems are classification and uniform.
