@@ -275,3 +275,40 @@ only injectivity and that zero output quartets were already zero in the
 source. This checks the sharp bound, not the exact enumeration of all
 double fibers. Lean 4.35.0 passed without warnings and with standard
 axioms only.
+
+### Optimal small encodings for disjoint designated planes
+
+As a test case for the exponent gap, suppose the graph is edgeless with P
+vertices. Its M=4P points consist of P designated planes with no common
+points and no further planes. Choose P labels from a binary Sidon set
+A (no four distinct elements XOR to zero), and P mutually disjoint-off-zero
+two-dimensional linear subspaces U_i in a second binary space. Take the
+sets {a_i} × U_i. For four distinct points to XOR to zero, their labels
+must all agree or occur in two pairs. In the second case the two nonzero
+pair differences belong to different U_i, so cannot cancel. Hence the only
+planes are the prescribed ones. Assign any three points of each block to
+its three original units; the sum of their images is the fourth point.
+As the unit points are a basis, this reencoding is linear on the original
+coordinates.
+
+For P = 1,...,6 the minimum width is **2, 5, 6, 7, 8, 9** respectively.
+The sharp pair-sum lower bound gives these six widths. For P=1 use the
+whole two-bit plane. For P=2,3,4,5 take respectively Sidon labels in
+1,2,3,4 bits, and distinct lines over F_4 in F_4^2 (four binary bits;
+five lines are available). For 2,3,4 labels use zero and up to three
+independent vectors. For 5 or 6 labels use a subset of the six-element
+Sidon set {0,e_1,e_2,e_3,e_4,e_1+e_2+e_3+e_4} in four bits: its 15
+pair sums are precisely all nonzero four-bit words. For P=6 use six
+two-dimensional subspaces in five bits by taking graphs of x ↦ s_i x
+for distinct slopes s_i in F_8 and x in a fixed two-dimensional binary
+subspace of F_8. Different graphs meet only at zero.
+
+This route extends uniformly to P>=1 using q=2^s >= max(P,4), labels
+(x,x^3) in F_q^2, and slopes for graphs on a two-dimensional binary
+subspace of F_q. The labels are Sidon: for any fixed nonzero sum u=x+y,
+the cubic sum determines xy by x^3+y^3=u^3+u*xy, and sum and product
+determine the unordered pair. The resulting cube size is 4q^3, still
+cubic, so the construction meets the finite counting bound only in
+the six cases above and does not close the exponent gap. Neither the
+six-case upper bounds nor this special-family construction are Lean
+claims.
