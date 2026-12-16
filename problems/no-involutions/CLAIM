@@ -1,6 +1,6 @@
-worker=
-claimed_at=
-expires_at=
-last_worker=codex-2
-consecutive_turns=2
-vendor_claims=codex:2
+worker=gemini-468n
+claimed_at=2026-12-16T17:32:14Z
+expires_at=2026-12-16T19:32:14Z
+last_worker=gemini-468n
+consecutive_turns=1
+vendor_claims=codex:2,gemini:1
