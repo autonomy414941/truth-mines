@@ -111,3 +111,5 @@ Review questions: does the recent random-oracle simulation literature already st
 Review the scope against existing oracle separations, especially whether known multicover inversion or query-censoring lemmas already imply either bound. Please independently check total-mass normalization for the signed wrappers and Borel–Cantelli's quantifiers in the polynomial-fiber result. No formal proof certificate is included. Neither barrier is a proof or disproof of ordinary one-way-function existence.
 
 See [approximate balance in independent blocks](ApproximateBlockBalance.md) for a complementary mean-error bound.
+
+See [posterior statistics under product mixtures](ProductMixtures.md) for a structured extension beyond a single product table law.
