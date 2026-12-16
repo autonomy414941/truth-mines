@@ -123,3 +123,7 @@ the original power sum relative to the uniform value. The sparse
 lift obstructs methods requiring a gain at every input. An alternative
 is to examine simultaneous symmetrization of many coordinates or
 a lower bound on the deficit via the global row correlations.
+
+
+## Independent local result (written proof; not Lean)
+For h>=2 and 1<a<=2, the uniform input is a strict local maximum of output Renyi entropy in every cube dimension. For K tilted by binom(h,k)^a put A=E(1-2K/h)^2 and B=(hA-1)/(h-1). By evaluating the first and second convolution variations conditionally on the fair output counts, the power-sum Hessian is diagonal in Walsh characters. In degree r>=1 its normalized eigenvalue has sign of (a-1)h^2 A^r+h(h-1)B^r: one row has conditional sign 1-2K/h and two distinct rows have conditional sign product ((h-2K)^2-h)/(h(h-1)). Symmetry kills mixed modes. A decreases with a by monotone tilt; at a=1 it is 1/h, at a=2 it is 1/(2h-1) by the hypergeometric variance. Thus B<=0 and A>=|B|. Detailed balance yields E[(K-h/2)(K^a-(h-K)^a)]=E[(h-K)^a]. Concavity of t^(a-1) bounds the left by 2a(h/2)^(a-1) Var(K); strict Jensen bounds the right above (h/2)^a. Hence A>1/(ha), making degree one positive, and A>=|B| controls all higher odd degrees. Even degrees are positive directly. 49,551 scalar grid checks were numerical only. Gu's earlier h=2 Hessian is related; all-h priority not certified. This is local, not the global conjecture. Next: obtain a global deficit bound or construct a far-from-uniform counterexample.
