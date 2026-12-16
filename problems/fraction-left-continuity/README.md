@@ -50,3 +50,34 @@ No submission.
 ## New approach
 
 **Argument to explore.** Use a state updated after each letter of a base-five word. At a transition with input s the two positions are near s/5 and 2s/5. For pairs not yet separated require distinct states whose difference lies in a fixed allowed set. For the directed edge s→s+d (d=1,2), the score in the relevant coordinate must increase whenever the state difference would escape or hit zero. If the forced comparison graph is acyclic then a final-state class gives a strict code. Finite regular state graphs with permutations for the transitions fail, since the current closed neighborhood is larger than the next open neighborhood and every transition has a forced outgoing comparison. Try a state graph growing only polynomially in length, for example cumulative integer scores with directed drift on comparison cycles.
+
+## Stronger obstructions to the state approach
+
+- **Argument.** No fixed finite loopless state graph D works, even for
+  noninvertible transitions. Put pairs still unresolved after a first
+  difference on edges of D and include the diagonal as a possible
+  starting relation. Each transition T_s sends edges to edges (two
+  equal letters cannot witness). Fix a maximum clique M. For every
+  q in M and next letter s, T_s(q) cannot be adjacent to every vertex
+  of T_{s+1}(M), another clique of size |M|. Choosing a nonneighbor r'
+  there with preimage r in M forces the score at (q,s) strictly below
+  that at (r,s+1). Every transition on M thus has a forced successor,
+  an impossibility in a finite strict order. For varying state graphs
+  the clique number must therefore increase at every step.
+- **Argument.** On an additive group with transition increments f_s,
+  scores L(q)+g_s for the first five-cycle also fail, with no bound on
+  state size. Write a_s=L(f_{s+1}−f_s) and h_s=g_s−g_{s+1}. A forward
+  comparison of s with s+1 at score difference z=L(q'−q) fails when
+  z≤h_s, and then z increases by a_s. If h_s and h_s+a_s are both
+  nonnegative, one forward comparison and its reversal return to the
+  same state difference without a witness. Otherwise choose i with
+  h_i≥0, j with h_j+a_j≥0 by zero sums. Then a_i<0<a_j. Take many
+  copies of each of the five forward comparisons, first all copies
+  of i, then all remaining nonpositive increments, then all positive
+  increments finishing with j. The middle comparisons pass below all
+  thresholds for sufficiently many copies. The initial and final
+  runs pass by choice of i,j. As the five group increments sum to
+  zero, the terminal states agree on these two distinct words.
+
+Scope here remains the unrestricted capacity question. The method
+obstructions are exploratory evidence only.
