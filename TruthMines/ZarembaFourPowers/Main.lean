@@ -2,34 +2,34 @@ import TruthMines.ZarembaFourPowers.CertificatesSixTen
 import TruthMines.ZarembaFourPowers.CertificatesTwelveTwentyEighteen
 import TruthMines.ZarembaFourPowers.CertificatesConeThree
 import TruthMines.ZarembaFourPowers.CertificatesConeFive
+import TruthMines.ZarembaFourPowers.CertificatesConeFiveSmooth
 import TruthMines.ZarembaFourPowers.Sharpness
 
 set_option autoImplicit false
 
 /-!
-# Hensley's Sharp `4`-Zaremba Bound on Two-Parameter Smooth Cones and Composite Power Sequences
+# Hensley's Sharp `4`-Zaremba Bound on `5`-Smooth Cones and Composite Power Sequences
 
 This module assembles the half-integer continuant pair-folding engine (`PairEngine`, `ConeEngine`),
 the kernel-checked dyadic shell certificates (`CertificatesSixTen`,
-`CertificatesTwelveTwentyEighteen`, `CertificatesConeThree`, `CertificatesConeFive`), and the sound
-Euclidean sharpness certificates (`Sharpness`) to establish Hensley's `4`-Zaremba bound
-(`ZarembaBounded q 4`) across two-parameter `{2, 3}`- and `{2, 5}`-smooth cones as well as
-classical composite geometric sequences:
+`CertificatesTwelveTwentyEighteen`, `CertificatesConeThree`, `CertificatesConeFive`,
+`CertificatesConeFiveSmooth`), and the sound Euclidean sharpness certificates (`Sharpness`) to
+establish Hensley's `4`-Zaremba bound (`ZarembaBounded q 4`) across three-parameter and
+two-parameter `5`-smooth cones as well as classical composite geometric sequences:
 
+* **Exact three-parameter `5`-smooth cone characterization**
+  (`zarembaBounded_five_smooth_cone_four_iff`): for all `a, b, c : ℕ` with `1 ≤ a + b + c`,
+  `b + c ≤ 2 * a + 4`, and bit-disjoint odd-prime exponents `b &&& c = 0`,
+  `ZarembaBounded (2 ^ a * 3 ^ b * 5 ^ c) 4 ↔
+    ¬ (a = 1 ∧ b = 1 ∧ c = 0) ∧ ¬ (a = 1 ∧ b = 3 ∧ c = 0) ∧ ¬ (a = 1 ∧ b = 1 ∧ c = 2)`,
+  improving Shulga (*Bull. London Math. Soc.* 2024, Theorem 1.2) on three-prime `5`-smooth
+  denominators from radical bound `29` to Hensley's optimal bound `4` (without any carry
+  restriction on `a`) and recovering the entire classical Hensley exceptional set `{6, 54, 150}`
+  (OEIS A195901) as the exact counterexample set;
 * **Exact two-parameter `{2, 3}`-cone characterization**
-  (`zarembaBounded_two_pow_mul_three_pow_four_cone_iff`): for all `a, b : ℕ` with `1 ≤ a + b` and
-  `b ≤ 2 * a + 4` (covering `3/4` of `[0, N]²` asymptotically, and `2/3` of `{a + b ≤ N}`),
-  `ZarembaBounded (2 ^ a * 3 ^ b) 4 ↔ ¬ (a = 1 ∧ b = 1) ∧ ¬ (a = 1 ∧ b = 3)`,
-  improving Shulga (*Bull. London Math. Soc.* 2024, Corollary 1.4) from `5` to the sharp uniform
-  bound `4` on the cone `b ≤ 2 a + 4` and characterizing `6 = 2 · 3` and `54 = 2 · 3^3` as the
-  exact two counterexamples;
-* **Zero-exception two-parameter `{2, 5}`-cone bound**
-  (`zarembaBounded_two_pow_mul_five_pow_four_cone`): for all `a, c : ℕ` with `1 ≤ a + c` and
-  `c ≤ 2 * a + 4` (covering `3/4` of `[0, N]²` asymptotically, and `2/3` of `{a + c ≤ N}`),
-  `ZarembaBounded (2 ^ a * 5 ^ c) 4` holds with zero exceptions (improving Shulga
-  *Bull. London Math. Soc.* 2024, Theorem 1.2 from radical bound `9` to the sharp uniform bound
-  `4` on the cone `c ≤ 2 a + 4`, and specializing directly to every power sequence `(2^α · 5^β)^n`
-  with `1 ≤ α`, `β ≤ 2 α` such as `50^n = 2^n · 5^{2n}`);
+  (`zarembaBounded_two_pow_mul_three_pow_four_cone_iff`) and **zero-exception `{2, 5}`-cone bound**
+  (`zarembaBounded_two_pow_mul_five_pow_four_cone`), covering `3/4` of `[0, N]²` asymptotically
+  (`2/3` of `{a + b ≤ N}`);
 * Classical one-parameter geometric families `6^n` (`n ≥ 2`), `10^n` (`n ≥ 1`), `2 · 10^n`
   (`n ≥ 0`), `12^n` (`n ≥ 1`), `18^n` (`n ≥ 1`), and `20^n` (`n ≥ 1`).
 -/
@@ -37,6 +37,31 @@ classical composite geometric sequences:
 namespace TruthMines.ZarembaFourPowers
 
 open TruthMines.ZarembaHyperbinaryRadical
+
+/-- **Exact Three-Parameter `5`-Smooth Cone `4`-Zaremba Characterization**: for all `a, b, c : ℕ`
+with `1 ≤ a + b + c`, `b + c ≤ 2 * a + 4`, and `b &&& c = 0`,
+`ZarembaBounded (2 ^ a * 3 ^ b * 5 ^ c) 4 ↔
+  ¬ (a = 1 ∧ b = 1 ∧ c = 0) ∧ ¬ (a = 1 ∧ b = 3 ∧ c = 0) ∧ ¬ (a = 1 ∧ b = 1 ∧ c = 2)`,
+improving Shulga (*Bull. London Math. Soc.* 2024, Theorem 1.2) on three-prime `5`-smooth
+denominators from `29` to Hensley's optimal bound `4` and identifying `{6, 54, 150}` as the exact
+three counterexamples. -/
+theorem zarembaBounded_five_smooth_cone_four_iff {a b c : ℕ}
+    (habc : 1 ≤ a + b + c) (hcone : b + c ≤ 2 * a + 4) (hdisj : b &&& c = 0) :
+    ZarembaBounded (2 ^ a * 3 ^ b * 5 ^ c) 4 ↔
+      ¬ (a = 1 ∧ b = 1 ∧ c = 0) ∧
+      ¬ (a = 1 ∧ b = 3 ∧ c = 0) ∧
+      ¬ (a = 1 ∧ b = 1 ∧ c = 2) := by
+  constructor
+  · intro hz
+    refine ⟨?_, ?_, ?_⟩
+    · rintro ⟨rfl, rfl, rfl⟩
+      exact not_zarembaBounded_six_four (by simpa using hz)
+    · rintro ⟨rfl, rfl, rfl⟩
+      exact not_zarembaBounded_54_four (by simpa using hz)
+    · rintro ⟨rfl, rfl, rfl⟩
+      exact not_zarembaBounded_150_four (by simpa using hz)
+  · rintro ⟨h6, h54, h150⟩
+    exact zarembaBounded_five_smooth_cone_four habc hcone hdisj h6 h54 h150
 
 /-- **Exact Two-Parameter Cone `4`-Zaremba Characterization for `2^a · 3^b`**: for all `a, b : ℕ`
 with `1 ≤ a + b` and `b ≤ 2 * a + 4`,

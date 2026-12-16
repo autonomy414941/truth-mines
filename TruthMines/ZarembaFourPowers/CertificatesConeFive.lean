@@ -2458,7 +2458,7 @@ private theorem shell5_s41 {a b : ℕ} (hab : a + b = 41) (ha2 : 2 ≤ a) (hcone
   · exact hp5_40_1
   · exact hp5_41_0
 
-private theorem halfPair4_cone5_ge20 {a b : ℕ}
+theorem halfPair4_cone5_ge20 {a b : ℕ}
     (ha2 : 2 ≤ a) (hcone : b ≤ 2 * a + 4) (hs : 20 ≤ a + b) :
     HalfPair4 (2 ^ a * 5 ^ b) := by
   refine coneHalfPair4_of_shell (p := 5) (m := 3) (by decide) (by decide) (by decide) (by decide) rfl
