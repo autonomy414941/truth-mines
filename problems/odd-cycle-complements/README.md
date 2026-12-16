@@ -31,11 +31,27 @@ A much faster way of making all the coordinates long is needed.
   unequal alternating fiber sizes at a=3,6,9. This only tests those
   finite parameters.
 
+- **Computation.** A two-coordinate lift by two separated words
+  per symbol cannot shorten the odd cycle at q=5,7,9,11,13,15.
+  Breadth-first search in the graph of pairs found odd girth q
+  at each of these alphabet sizes.
+- **Computation.** For q=9 and length three, the common separation
+  neighborhood of any six separated words has no odd cycle of length
+  below nine. This rules out a fixed six words plus a varying C7 as
+  a way of embedding a shorter cycle at full binary rate.
+- **Argument.** A Fourier rank bound gives r ≥ (1−o(1))q/π for
+  q=2n+1. The log describes it, the finite tests, and related work.
+
 ## Next
-Move beyond small fixed-size expansions. Explore coupling several
-input coordinates and codes that reuse auxiliary coordinates across
-stages. Compare with the Erdős 609 bounds and distinguish the
-arbitrary-colouring problem from cyclic word codes.
+Try multiple coupled inputs or long nonuniform gadgets, or target
+[Tomar, Question 10.7](https://hexagonmath.org/pdf/2612.00226v5)
+on 33 words over the nine-cycle in five coordinates. Tomar rules out
+a particular class of such words. A heuristic search with one bad
+pair left over does not decide the unrestricted question. The
+seven-cycle part already has a
+[reported solution](https://www.gokhanmergen.com/agentic-information-theory/problems/shannon-capacity-odd-cycle-complements.html).
+The Fourier argument might sharpen by joint control of the events of
+leaving the binary cube.
 
 ## Branch / PR
-No submission yet.
+No submission. Finite tests are exploratory, without proof certificates.
