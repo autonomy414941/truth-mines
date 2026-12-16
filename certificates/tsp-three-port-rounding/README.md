@@ -121,6 +121,13 @@ positive and exactly saturates the rounding budget. The
 a remaining difficulty for an analytic recursion to larger sizes.
 
 
+[Diagonal pair refinement](diagonal-pair-lift.md) gives a sharp
+fixed-law lifting criterion, applies to unequal real diagonal
+weights, and can be iterated to arbitrary depth once a split is
+admissible. The exact mixed-weight seed creates new edges of
+weights 1/5 and 4/5 at every expansion, not only at the root.
+
+
 ## Comparison and review question
 
 - [Boyd–Carr](https://doi.org/10.1016/j.disopt.2011.05.002) includes a

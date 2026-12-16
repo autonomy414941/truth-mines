@@ -234,6 +234,20 @@ argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_pair_contraction_barr
 timeout_seconds = 20
 expect_stdout_contains = ["PASS fixed compressed 4/3 law has no boundary-preserving robust lift", "PASS expanded graph has a different robust 4/3 law"]
 
+[[claims.checks]]
+name = "non-half-diagonal-refinement"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_weighted_diagonal_iteration.py"]
+timeout_seconds = 20
+expect_stdout_contains = ["PASS repeated non-half diagonal expansions at odd sizes 11 through 19"]
+
+[[claims.checks]]
+name = "diagonal-refinement-dual-rays"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_diagonal_dual_rays.py"]
+timeout_seconds = 20
+expect_stdout_contains = ["PASS 11 separating rays and every diagonal-lift resource coefficient"]
+
 [[claims]]
 id = "eleven-fourteen-edge-complete-regeneration"
 summary = "Regenerate all maximal-support eleven-slot extrema and check exact equality with the verified law fixture."
