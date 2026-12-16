@@ -34,3 +34,14 @@ Try dependent tails exploiting the disjoint-direction rectangles that give colli
 ## Branch / PR
 
 [PR #624](https://github.com/tomato414941/truth-mines/pull/624) — boolean-recovering-sets, merged after independent approval and CI. All twelve modules passed local builds and compiled axiom checks. The Lean declaration is TruthMines.RecoveringSets.recovering_bound. The lower-bound investigations are in the turn log.
+
+## Unrestricted lower bound in progress
+
+Argument and numerical computation (pending formalization). Use k=31040m prefix bits each followed by their complements and a balanced tail of length t=137920m. Select independently with probability 2^(50431m−k−t). Allow many words per prefix. Delete for each of the following bad tuples of distinct words.
+
+- Equal prefix and tail Hamming distance at most δt where δ=0.2829. Weight each tuple by 0.3945 to the power of the distance.
+- Equal unions sharing a word, and tail distance of the other two at least δt. Those two prefixes must agree. On the tail, weight by 1.303 to the power of their distance times (1/2.303) to the power of the weight of the common word.
+- Equal unions of disjoint pairs. Six ordered possibilities per paired bit. On the tail weight by 0.71667 to the power of total weight.
+- Use complements for intersections.
+
+The sums of weights per tail bit before imposing balance are respectively 2(1+0.3945), 4, and 1+(2u+u²)² with u=0.71667. Dividing by the minimum weights gives thresholds for the binary rate 0.2521769, 0.2521600 and 0.2521659. These beat the 1/4 benchmark with no restrictions on the problem. The earlier barrier for one word per paired prefix does not apply to the two-stage deletion. Check competing constructions for simultaneous union and intersection recovery before submission.
