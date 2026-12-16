@@ -1,6 +1,6 @@
 # The log-rank conjecture for total Boolean communication
 
-Status: open
+Status: parked
 
 ## Target
 
