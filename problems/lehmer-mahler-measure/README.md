@@ -19,6 +19,8 @@ For degree d and Weil height h, the needed lower bound is d h(α)≥c. Dobrowols
 
 * **Argument (see log).** This obstruction persists for actual real monic reciprocal polynomials of every sufficiently large even degree d. They have one positive reciprocal pair off the unit circle, otherwise simple unit-circle roots, and integer coefficients at both ends through distance ⌊d^0.01⌋. At log measure (9/4+ε)(log log d/log d)³ they simultaneously meet every single cyclotomic evaluation bound and the stated numerical pair bounds, including prime-power gains. The proof uses separation, prime multiples, sampling with controlled logarithmic errors and sine interpolation. The middle coefficients are real and the resultants themselves need not be integers. This is a limitation of the numerical tests, not a Lehmer counterexample.
 
+* **Argument (see log).** For every fixed finite pool, there are inversion-stable torsion sets on which those powers are simple and disjoint, even up to any prescribed bounded twists. The forward Frobenius evaluations on individual roots and their first J Taylor coefficients have arbitrarily high valuation at every relevant place. Reverse evaluations work off an arbitrarily small proportion. This uses a Kummer argument and a choice of residue digits. Their polynomials have algebraic integer coefficients and can have any prescribed sublinear length of rational integer prefixes. Full coefficient congruences modulo p fail by an explicit valuation bound. This separates these two types of input in auxiliary elimination.
+
 ## Current direction
 Use the [Alpöge–Anonymous–Claude proofs](https://math.mit.edu/~drew/alpoge-anon-claude/) as a source of methods, especially auxiliary-polynomial elimination, uniform prime selection and local Hilbert-space estimates. Compare the [annotated rational abc argument](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/blob/main/RATIONAL_ABC.md). The decision to target the unrestricted problem supersedes any previous suggestion to pursue special families.
 
@@ -32,8 +34,11 @@ I moved from quadratic tests to first discrepancies of logarithmic derivatives. 
 ## Counting exponent
 **Lean.** The new argument using the minimum quadratic loss on successive prefixes proves log count = D^(1/2+o(1)) both for degree at most D under every fixed cap ≥1 and for degree exactly D at every fixed positive integral measure. The upper bound is exp(O_T(√(D log D))). This reaches the exponent barrier identified by [Dubickas (2024), p. 830](https://nyjm.albany.edu/j/2024/30-37p.pdf#page=3), who had 2/3 up to log factors for exact integral levels. The proof uses the parallelogram law, resultant with the derivative and weighted partitions. See the log.
 
+## An arithmetic reduction with no degree parameter
+**Argument (see log).** For any finite multiset A of complex numbers of modulus >1 put xₙ=Σ_{k|n} μ(n/k) Σ_{β∈A} βᵏ/n. Then A is exactly the exterior multiset of a monic integer polynomial iff √n dist(xₙ,ℤ) tends to zero. A scale-local Hankel determinant bound gives the converse via integral Euler products and the Cauchy identity. Compare [Cantor's bounded characteristic theorem](https://www.ias.edu/sites/default/files/Cantor%20-%20Power%20series%20with%20integral%20coefficients.pdf). No initial algebraicity is assumed. This requires information arbitrarily far along the sequence.
+
 ## Next
-The Ramanujan transform and the discrete obstruction in the log point away from magnitude tests alone. Seek an auxiliary using simultaneous congruences on the complete coefficient sequence or integrality of combinations of the powered resultants before taking logarithms. A counting result alone is compatible with a single exceptional polynomial.
+Seek a positive limsup in that criterion when A is nonempty and Σ log|β| is sufficiently small. In the auxiliary-polynomial route one must exploit full coefficient congruences, or another input stronger than the simulated valuations. Current work is aimed at the full absolute problem. The analytic obstructions and reduction remain unformalized.
 
 ## Branch / PR
 [Merged PR #616](https://github.com/tomato414941/truth-mines/pull/616) on `bounded-mahler-count`, with a [proof guide](https://github.com/tomato414941/truth-mines/blob/main/TruthMines/MahlerCount/README.md).
