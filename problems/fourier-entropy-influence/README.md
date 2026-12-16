@@ -23,4 +23,4 @@ Test whether the joint structure of all bit defects or an integral filtration av
 
 ## Branch / PR
 
-No submission yet.
+No submission. Pausing to examine an arithmetic tensor construction for private information retrieval.
