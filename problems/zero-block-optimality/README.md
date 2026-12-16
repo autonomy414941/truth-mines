@@ -1,6 +1,6 @@
 # Exact optimality for binary codes forbidding short overlaps
 
-Status: open
+Status: solved
 
 ## Target
 
