@@ -26,13 +26,13 @@ Haemers bound over one fixed field.
   directions and one common direction. Their total span has dimension
   m(d−1)+1 < md yet every overlap with all other labels is a line.
 
-## Next
+## Construction
 
-I have a proof for every product with a complete factor, the
+Lean verifies the identity for every product with a complete factor, the
 family of Zeiss's Theorem 1 and spectral counterexamples. This rules
 out every fixed-field fractional Haemers parameter as a witness on
-all such products. Formalize the statement and compare with general
-factors.
+all such products. More generally, projection and restriction give
+equality if one factor has a clique reaching the smaller bound.
 
 For a G representation of size (b,a), take m copies in parallel
 and keep k=min(b,ma) columns per vertex, in ambient bm. Independently
@@ -46,6 +46,15 @@ of the Mycielski proof works simultaneously over the algebraic
 closure, followed by restriction of scalars. This gives
 t ≤ bn/(kd), with t the bound of G. Let b/a tend to t.
 
+## Next
+
+Both clique numbers can be strictly below the smaller fractional
+Haemers bound. To extend this approach one needs simultaneous
+cross-label orthogonality also for nonadjacent pairs, while still
+filling the entire auxiliary rank at any chosen vertex.
+
 ## Branch / PR
 
-Local proof in development.
+[Ready PR #637](https://github.com/tomato414941/truth-mines/pull/637),
+branch `hedetniemi-haemers`. Lean theorems `complete_factor` and
+`clique_threshold`. Build, compiled audit and static checks passed.
