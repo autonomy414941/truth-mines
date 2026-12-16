@@ -22,6 +22,7 @@ import TruthMines.QuquartPPTSchmidtNumber.LowMorseAndCoHankelReduction
 import TruthMines.QuquartPPTSchmidtNumber.FixedRangeDescentAndHyperplaneCurve
 import TruthMines.QuquartPPTSchmidtNumber.BordigaPolynomialAndAlicePencil
 import TruthMines.QuquartPPTSchmidtNumber.AlicePullbackConeAndCommonKernel
+import TruthMines.QuquartPPTSchmidtNumber.PPTCompatibleSchurAndCounterexample
 
 /-!
 # Yang–Leung–Tang (2016) Question 3.9 (`3 ⊗ 4` PPT Schmidt Number): `3 ⊗ 4 → 2 ⊗ 4` Projection-Completion Schur-Graph Reduction, Hyperplane-Coupling Settlements, and Universal Lift Obstructions
@@ -556,5 +557,20 @@ theorem qutritQuquartQuestion39_offDiagBlockCommonKernel_reduction
     QutritQuquartTwoPositiveMapsDecomposable ∧ ¬ QutritQuquartPPTSchmidtNumberThree := by
   obtain ⟨hdec, hcone⟩ := qutritQuquartQuestion39_of_forall_offDiagBlock_common_kernel hkern
   exact ⟨hdec, (not_exists_densityState_isPPT_not_inSchmidtCone_iff 2).mpr hcone⟩
+
+theorem qutritQuquartQuestion39_pptCompatibleSchur_reduction
+    (hall : ∀ (D : Fin 2 → Matrix (Fin 4) (Fin 4) ℂ)
+      (τ : Matrix (Fin 2 × Fin 4) (Fin 2 × Fin 4) ℂ),
+      IsPPT τ → IsPPTCompatSchurCoupling D τ →
+      ¬ IsSeparable τ →
+      ¬ HasOperatorRankAtMost 4 τ →
+      ¬ HasOperatorRankAtMost 4 (partialTransposeB τ) →
+      InSchmidtCone 2 (schurGraphDilate D τ)) :
+    QutritQuquartTwoPositiveMapsDecomposable ∧ ¬ QutritQuquartPPTSchmidtNumberThree := by
+  have hcone : ∀ ρ : Matrix (Fin 3 × Fin 4) (Fin 3 × Fin 4) ℂ, IsPPT ρ → InSchmidtCone 2 ρ :=
+    inSchmidtCone_two_fin3_fin4_of_forall_isPPTCompat_twoByFour_schurGraphDilate hall
+  have hno : ¬ QutritQuquartPPTSchmidtNumberThree :=
+    (not_exists_densityState_isPPT_not_inSchmidtCone_iff 2).mpr hcone
+  exact ⟨qutritQuquartTwoPositiveMaps_iff_not_qutritQuquartSN3.mpr hno, hno⟩
 
 end TruthMines.QuquartPPTSchmidtNumber
