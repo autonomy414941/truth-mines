@@ -435,3 +435,46 @@ at zero. The first-zero construction attains seven. The largest flat
 has size sixteen, so 37 points require at least three covering flats.
 The exhaustive check and the asymptotic argument are separate from the
 Lean formalization of the graph reduction.
+
+### Structure of large flats in the Tribes support
+
+Let S again be the points with an all-zero d-bit block, with d>=2 and
+r>=2. Every flat contained in S of codimension <=2d-2 is contained in
+a coordinate slice {x_i=0}. The breakpoint is sharp: an affine line in
+the first two blocks joining (a,0) and (0,b), for nonzero a,b, times
+the full remaining blocks, has codimension 2d-1 and is contained in
+no single slice.
+
+To prove the bound, write a flat as the fiber at y of a surjective
+linear map to a k-bit syndrome space, k<=2d-2, and write V_i for
+the image of block i. Under the all-blocks-nonzero restriction, a
+block of rank less than d still supplies all of V_i, since its kernel
+has a nonzero element. A rank-d block supplies V_i without 0.
+If there are no rank-d blocks, all syndromes are realized. With one
+rank-d block, let W be the sum of the other block images. If their
+intersection is nonzero then W+(V_i without 0) is the whole syndrome
+space. If their intersection is zero, the only unrealized syndromes
+lie in W, and every point in such a fiber necessarily has x_i=0.
+With at least two rank-d blocks, their images intersect in dimension
+at least 2d-k>=2. Every point of their sum has at least four
+decompositions, of which at most two use a zero summand. Thus these
+two punctured images already fill their linear sum. Add each further
+rank-d image: it meets that sum (of dimension at least d)
+nontrivially, so excluding its zero does not change the expanded
+linear sum. The remaining full block images complete the syndrome
+space. This proves the assertion. In particular no flat has
+codimension less than d, and the flats of codimension exactly d are
+precisely the coordinate slices.
+
+As a consequence, the cover optimum is exactly r whenever
+2^d > 2(r-1), not merely at most r. In a hypothetical cover with
+at most r-1 pieces, choose an index i for which no piece lies entirely
+in its slice. There are (2^d-1)^(r-1) points with i their only zero
+block. A piece confined to another slice covers none of them. A
+piece confined to no slice has size at most 2(2^d)^(r-2), and at most
+half of it lies in slice i because that intersection is a proper
+affine subspace or empty. Hence at most (r-1)(2^d)^(r-2) such points
+are covered, insufficient by Bernoulli's inequality under the stated
+condition. This structural argument applies to arbitrary dimension
+and is independent of the finite three-block certificate and the
+dimension-two hardness reduction.
