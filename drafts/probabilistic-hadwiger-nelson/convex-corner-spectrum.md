@@ -76,3 +76,6 @@ If two profiles have the same normalized function for all triangles, the differe
    \quad\text{on }(0,\pi).
 \]
 Here \(\delta_\delta\) is a Dirac mass at the corner width. For a single summand the identity follows because \(\sin v-v\cos v\) solves the homogeneous fourth-order equation for \(v>0\) and its truncated version has third derivative jump \(2\) at \(v=0\). The sum is locally finite away from zero. Thus the angular multiset, with its area normalization, is determined by the triangle data.
+
+
+[The short-midpoint-rule reduction](short-midpoint-rule.md) gives a complementary finite-discrete obstruction using the published polygonal theorem: the six-color unit constraints are incompatible with exact short-segment convexity at every fixed positive scale.
