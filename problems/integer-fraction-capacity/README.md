@@ -1,6 +1,6 @@
 # Strict growth of fraction-graph capacity above the integers
 
-Status: open
+Status: solved
 
 ## Target
 
@@ -12,7 +12,7 @@ at 2. Compare the quantitative binary bounds of
 
 ## Central gap
 
-The all-integer statement now checks locally in Lean. In particular
+The all-integer statement is verified in Lean. In particular
 α(E_{p/q}) < Θ(E_{p/q}) iff q does not divide p for p≥2q>0. The
 positive direction uses k^d+1 words, the converse uses disjoint
 boxes and the integer grid. This addresses the integer thresholds in
@@ -36,8 +36,14 @@ already follow qualitatively by integer scaling of the k=2 case.
 
 ## Next
 
-Finish checking the compiled proof and prior art, then submit.
+The general unit jump and strict monotonicity problems are separate.
+The binary construction does not address the directed Sperner capacity
+problem, now being explored on a separate card.
 
 ## Branch / PR
 
-Local proof. The fraction graph definitions come from PR #623.
+[PR #626](https://github.com/tomato414941/truth-mines/pull/626)
+on `integer-fraction-capacity`. The fraction graph definitions come
+from merged PR #623. All five modules pass the compiled audit.
+OpenAlex rate-limited the automated search. Primary sources and
+independent public searches gave no prior all-integer solution.
