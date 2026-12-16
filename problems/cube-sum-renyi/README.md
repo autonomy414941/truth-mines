@@ -168,4 +168,5 @@ Paper proof pending independent review. Fixed n and 1<a<2: uniform is strictly o
 
 
 
-Unaudited fixed-n candidate: one eventual h threshold over 1<a<=2. Near 1 use normalized Tsallis dual; near 2 use collision Bregman plus order derivatives. Check: for 3-bit parity at strength .8, order 2-c/h, scaled excess at h=96 is .126989/.377439/.870293 for c=0/1/3, versus limiting .125/.375/.875. Collision checked also by exact rational Fourier sum. General finite h open.
+
+Unaudited fixed-n candidate: common eventual h threshold over 1<a<=2; finite h open. Exact odd-parity collision test: relative excess=w^(2h)+h*(w^2+w^(2h-2))/(2h-1)^r+O_r(h^(3-2r)), r>=3 odd, uniformly 0<=w<=1. Fourier pair j,h-j yields the remainder and identifies when the lattice peak competes with the primary peak.
