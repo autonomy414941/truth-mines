@@ -33,3 +33,7 @@ R ≤ t(p−1/2) + min{h(p)+1−p, h(z)+z+(1−z)J((p−z)/(1−z))−p h(s)}, z
 where R is the sum rate, h binary entropy, and one first complements the second code as needed to ensure mean distance at least n/2. This follows by Jensen on the partition sum, bounding the tilted entropy first unconditionally, then via the marks. Computation. Numerically minimizing the worst case over t gives about 1.48817 at t≈0.480 and p≈0.52043. This single tilt misses Yu's bound. Try several tilts with linked partition functions, or use extra information about conditional coordinate biases.
 
 A separate question for larger alphabets is whether a strict zero-error gap holds at all. The conditional independence behind the tilt only needs marks on special symbol pairs and might work there without proving global stability of the maximizing laws.
+
+## A new strategy for the sum rate
+
+Argument in progress. Yu's successive sections at disagreement coordinates reduce to codes conditional on a common word. To saturate the independent-bit entropy bound J(q) with q<1/2, those subcodes must have biases of magnitude √(1−2q) in the same direction. Apply a second projection argument to each subcode in the opposite orientation. Align the biases by flipping both inputs, and keep track of their average signed sum, including the labels of the projected agreement coordinates. The conditional entropy bound for the difference should lose an extra term for the residual common bias. This could feed back into the first projection argument.
