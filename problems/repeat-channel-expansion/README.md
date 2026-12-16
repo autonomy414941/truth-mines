@@ -20,9 +20,13 @@ Lean already checks the channel in run-length coordinates, the mutual informatio
 
 The converse is complete in Lean. A sum of missing distinct-letter counts on all shorter prefixes pays for the exceptional case where a repeat already occurred inside the current window. For output lag weights r and t (1/2 ≤ r < t < 1), independent deletion replaces them on the input side by d+p r and d+p t, with common factor p². Split the input lags at ln ln q / |ln d|. Before the split, spend the log q saving on adjacent matches. After it, dominate the r score by the t score. The window coefficient can approach p/|ln d|.
 
+## Construction
+
+The lower bound matches in Lean for every finite positive copy distribution. The source avoids K preceding letters. A decoder guesses the deletion mask and the hidden repeats from the collapsed trace. It fills deleted coordinates using the known survivors on both sides. A counter for each visible symbol records how many positions it can exclude. The only overlap to pay for is a repetition within distance 2K.
+
 ## Next
 
-For achievability, use a uniform source avoiding the preceding K letters. Guess the deletion mask and the hidden repeats from the collapsed trace. Fill deleted coordinates taking into account the known survivors on both sides. A counter for each visible symbol records how many positions it can exclude. The only overlap to pay for is a repetition within distance 2K.
+Extend to unbounded copy counts including Poisson by taking the supremum over finite height cutoffs for each observed run length. An overlapping pair of durations remains overlapping at every resolution with uniform lower bounds on both masses. The remaining task is to verify that the finite proof is uniform enough for this application.
 
 ## Branch / PR
 
