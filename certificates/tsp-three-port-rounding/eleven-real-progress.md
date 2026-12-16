@@ -146,3 +146,5 @@ settles the entire real residual support-size-at-most-twelve region.
 [The thirteen-edge enumeration](eleven-excess-two-enumeration.md)
 also completes support size thirteen. The original sample set includes
 some of these points and should not be added to that exhaustive count.
+
+[The fourteen-edge enumeration](eleven-excess-three-enumeration.md) completes all real eleven-slot blocks. This note records earlier subregions and intermediate samples.

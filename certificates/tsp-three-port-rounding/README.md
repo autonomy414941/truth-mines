@@ -12,8 +12,8 @@ internal edges and outer links may be independently subdivided into
 unit paths. Different block sizes may be mixed.
 
 **Result.** For every choice of real local weights satisfying the displayed
-conditions (half-integral weights for the eleven-, thirteen- and fifteen-slot
-blocks, and the additional certified real eleven-slot cases below), there is a distribution of connected spanning Eulerian
+conditions (real weights through eleven slots, and half-integral weights
+for the thirteen- and fifteen-slot blocks), there is a distribution of connected spanning Eulerian
 multigraphs with mean edge loads at most four thirds of the displayed
 subtour point, coordinate by coordinate. For a metric with an optimal
 subtour point of this form, shortcutting gives the four-thirds gap bound.
@@ -109,15 +109,16 @@ pairs. This limits unit-free eleven-slot supports to fourteen edges
 and removes any need to search larger supports.
 
 [The twelve-edge enumeration](eleven-excess-one-enumeration.md)
-covers 2,803 unit-free extreme orbits. [The thirteen-edge
-enumeration](eleven-excess-two-enumeration.md) verifies all 8,727
-unit-free extreme orbits with thirteen positive residual edges. Together
-with the preceding results this covers every real eleven-slot region
-with at most thirteen positive residual edges. The remaining unsolved
-slice consists only of unit-free non-half-integral extrema on fourteen
-edges, apart from individually verified samples. An [explicit maximal
-support example](fourteen-port-triangle-example.md) has all three
-port-triangle edges positive and exactly saturates the rounding budget.
+covers 2,803 unit-free extreme orbits, [the thirteen-edge
+enumeration](eleven-excess-two-enumeration.md) covers 8,727,
+and [the fourteen-edge enumeration](eleven-excess-three-enumeration.md)
+covers all 7,593 maximal-support extreme orbits. These exhaust all
+real eleven-slot blocks together with the preceding smaller-support
+and unit-chain results. An [explicit maximal support example](fourteen-port-triangle-example.md) has all three port-triangle edges
+positive and exactly saturates the rounding budget. The
+[tight-pair structure](eleven-fourteen-tight-pairs.md) and its
+[fixed-law obstruction](tight-pair-fixed-law-obstruction.md) identify
+a remaining difficulty for an analytic recursion to larger sizes.
 
 
 ## Comparison and review question

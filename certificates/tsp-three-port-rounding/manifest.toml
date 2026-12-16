@@ -209,3 +209,49 @@ kind = "positive"
 argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_fourteen_port_triangle_example.py"]
 timeout_seconds = 20
 expect_stdout_contains = ["PASS fourteen-edge positive port triangle with saturated rounding"]
+
+[[claims.inputs]]
+path = "eleven-excess-three-laws.json.gz"
+sha256 = "153a346d8fb35a93e4f52ea203dc004159356c1b8bce6d001d460192428ac16a"
+
+[[claims.checks]]
+name = "eleven-real-support-fourteen"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_eleven_excess_three_release.py"]
+timeout_seconds = 240
+expect_stdout_contains = ["PASS all 7593 fourteen-edge extreme orbits"]
+
+[[claims.checks]]
+name = "reject-missing-fourteen-edge-orbit"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_eleven_excess_three_release.py", "--test-missing"]
+timeout_seconds = 240
+
+[[claims.checks]]
+name = "fixed-contraction-law-obstruction"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_pair_contraction_barrier.py"]
+timeout_seconds = 20
+expect_stdout_contains = ["PASS fixed compressed 4/3 law has no boundary-preserving robust lift", "PASS expanded graph has a different robust 4/3 law"]
+
+[[claims]]
+id = "eleven-fourteen-edge-complete-regeneration"
+summary = "Regenerate all maximal-support eleven-slot extrema and check exact equality with the verified law fixture."
+tier = "heavy"
+
+[[claims.inputs]]
+path = "eleven-excess-three-laws.json.gz"
+sha256 = "153a346d8fb35a93e4f52ea203dc004159356c1b8bce6d001d460192428ac16a"
+
+[[claims.checks]]
+name = "maximal-support-regeneration"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_eleven_excess_three_release.py", "--regenerate"]
+timeout_seconds = 3600
+expect_stdout_contains = ["PASS complete fourteen-edge candidate regeneration"]
+
+[[claims.checks]]
+name = "maximal-support-regeneration-reject-missing-orbit"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_eleven_excess_three_release.py", "--test-missing"]
+timeout_seconds = 240
