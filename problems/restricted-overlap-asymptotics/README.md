@@ -1,6 +1,6 @@
 # Optimal size across the short-overlap regimes
 
-Status: open
+Status: solved
 
 ## Target
 
