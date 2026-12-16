@@ -35,3 +35,12 @@ For the positive order questions in Li §4, a finite argument works in every abe
 ## Alternative proof (argument only)
 
 The log includes a second proof giving H₀ ≤ 4615H∞ via midpoint Prékopa–Leindler. Enlarge the kernel while the projected Gaussian mass exceeds exp(r/16), maximizing the penalized log mass over matrices of trace ≤2πr. A one-sided derivative suffices for the strong curvature of a lattice lift. Periodize the law of uniform unit cube noise plus Gaussian noise of covariance 16I. Cauchy under shifts and Prékopa–Leindler control the covolume by the reciprocal eighth moment. Hölder and the Fourier bound sinc²(u) exp(−64u²) ≥ cos^130(u) on [−π/2,π/2] reduce this to the binary collision probability. This version avoids the spectral and log-Sobolev inputs. There is still no machine check of either absolute comparison. PR #660 merged. The remaining targets are a kernel proof of the order-zero result and the sharp constant 2.
+
+## Current strategy
+
+Aim for Madiman's unrestricted endpoint inequality. Explore joint
+couplings of two random subsets with a third variable representing
+their distinct sums, and induction using the change in the support
+under union of translates. As a secondary target, seek an elementary
+dimension-free endpoint comparison for all weights without auxiliary
+assumptions. Method obstructions will stay on this card.
