@@ -553,3 +553,25 @@ name = "ternary-regeneration-reject-truncation"
 kind = "negative"
 argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_ternary_full.py", "--test-missing"]
 timeout_seconds = 120
+
+[[claims]]
+id = "binary-three-rail-rings"
+summary = "Verify the finite boundary laws for binary three-rail rings."
+tier = "standard"
+
+[[claims.inputs]]
+path = "binary-three-rail-laws.json"
+sha256 = "3ca1c2fb7d07538e9b0f4db8d353bedf6defb4f21db50cabea2613eae46b136a"
+
+[[claims.checks]]
+name = "binary-three-rail-positive"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_binary_three_rail.py"]
+timeout_seconds = 30
+expect_stdout_contains = ["PASS two disjoint and six shared-edge width-three boundary laws"]
+
+[[claims.checks]]
+name = "binary-three-rail-negative"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_binary_three_rail.py", "--negative"]
+timeout_seconds = 30
