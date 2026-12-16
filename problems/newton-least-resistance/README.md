@@ -28,3 +28,32 @@ scaling the disk. Bad tangents with −x·∇u small compared with the
 slope p force a deficit of order p in the envelope on a fixed ball,
 which should absorb the possible loss of order p². No symmetry or
 regularity of the optimizer should be assumed.
+
+## Turn 1, stronger target
+
+**Argument to check.** Determine the sharp order of the gain from
+breaking rotational symmetry as M tends to zero. Brock, Ferone and
+Kawohl prove a strict gain. Seek matching cubic bounds above and
+below for the gap between the two optimal values. This would also
+determine the unrestricted second-order expansion.
+
+**Argument.** Use g(t)=(1/2−M+5M²)t+3t²/4. For p≥1/2 the exact
+slack p/2−p²/(1+p²) absorbs the first-order error of the tangent
+by completing the square. For normals making a small radial
+projection, let D be the supremum of slopes with −x·∇u < p/4.
+Then D≤2M. One such supporting plane of slope greater than D/2
+forces v≤M−D/16 throughout a radius 1/8 ball in the interior.
+Use this gain to absorb the possible D² loss. Integrate outward
+finite differences of g(v) on a slightly shrunken disk and let
+the shrinkage tend to zero.
+
+**Argument.** Parametrize M=L+L²/2 and put R=1−L.
+A radial dual bound compares r p²/(1+p²) with R p/2.
+For explicit competitors set d=r−R and use the flat top M,
+then M−d−d²/2 on the rim plus a perturbation
+ε d(L−d) times one of ±cos(nθ), ±sin(nθ) with nL near 5.
+The baseline is strongly concave on the rim. Taylor estimates
+should leave convexity intact for small fixed ε. Averaging the
+four objectives cancels first variations. The tangential square
+term should outweigh the radial one, giving a cubic gain over
+even the best radial profile.
