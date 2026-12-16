@@ -12,7 +12,7 @@ Prove a uniform subcubic bound for the reset threshold of synchronizing automata
 
 ## Bounded letter fibers
 
-**Lean.** [Ready PR #654](https://github.com/tomato414941/truth-mines/pull/654), branch `bounded-permutation-orbits` at `50f8ec94`, proves a uniform o(n³) reset bound for every fixed orbit count r and maximum single-letter fiber size d. All 13 selected modules passed the compiled audit and the static gate. A letter can have linear defect at d=2.
+**Lean.** [Merged PR #654](https://github.com/tomato414941/truth-mines/pull/654), branch `bounded-permutation-orbits` at `50f8ec94`, proves a uniform o(n³) reset bound for every fixed orbit count r and maximum single-letter fiber size d. All 13 selected modules passed the compiled audit and the static gate. A letter can have linear defect at d=2.
 
 The short placement estimate extends to non-transitive groups by partitioning the labels into as few small-orbit parts as possible and keeping only nonempty unions of whole parts. Minimality guarantees a large orbit for any union of at least two parts. Keep a separate mean per point orbit. For a small balanced test F as in #610, every preimage of bounded size b reached in (r+1)n+r steps has nearly equal total orbit weight. Simultaneous approximation of the r weights turns this into exact equations with nonnegative integer weights.
 
