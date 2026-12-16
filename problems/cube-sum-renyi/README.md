@@ -160,4 +160,5 @@ Paper proof pending independent review. Fixed n and 1<a<2: uniform is strictly o
 
 
 
-Finite-h tangent barrier: three-bit odd Walsh parity, of small nonzero strength, has fair pairwise-independent marginals but tilted tangent 1+binom(h,2)w^2*m2^3+O(w^4)<1 for every a>1. Tensor powers drive tangent exponentially to zero, while true power sums improve for 1<a<=2. This rules out tangent-only repairs, not the conjecture. Earlier finite parity-conditioned successes remain valid.
+
+Finite-h Gibbs-dual barrier: h=2 and uniform input on the length n=2^d-1 binary simplex code. Output has at most (n+1)/2 ones; a-tilted uniform-reference marginals demand n*2^a/(2+2^a). For any fixed a>1 and large n these marginals are infeasible, despite fair pairwise-independent input. The resulting KL mismatch is linear in n; this is not a counterexample to finite-h optimality.
