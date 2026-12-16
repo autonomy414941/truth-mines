@@ -1,6 +1,6 @@
 # Upper bound for finitely generated synchronizing automata
 
-Status: parked
+Status: open
 
 ## Target
 
