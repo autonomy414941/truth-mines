@@ -621,3 +621,25 @@ name = "reject-disconnected-triangle"
 kind = "negative"
 argv = ["{build_dir}/three_overlap", "--negative"]
 timeout_seconds = 30
+
+[[claims]]
+id = "balanced-three-rail-rings"
+summary = "Verify the two-half-seam residual for the arbitrary-length balanced three-rail theorem."
+tier = "standard"
+
+[[claims.inputs]]
+path = "two-arbitrary-half-laws.json"
+sha256 = "5ae9fabd017b46a8ff59d62c6a05a0f69fc34db2fcf5c74227037034779c7e6e"
+
+[[claims.checks]]
+name = "all-two-arbitrary-half-laws"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_two_arbitrary_half.py"]
+timeout_seconds = 30
+expect_stdout_contains = ["PASS 132 half-grid pairs and eight exact Euler orbits"]
+
+[[claims.checks]]
+name = "reject-corrupted-two-arbitrary-half-law"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_two_arbitrary_half.py", "--negative"]
+timeout_seconds = 30
