@@ -1,5 +1,3 @@
-Status: open
-
 # Small-light planar six-body finiteness
 
 Scope: physical fibres at fixed primaries, with three sufficiently small positive additional masses. Full Smale 6 remains open.
@@ -86,3 +84,10 @@ In the ordered inverse-square three-particle central equations with a common non
 ## Moving cusp: comparable soft triple physical scale
 
 For three comparable pair distances and vanishing outer inverse-cube coefficient, the Cartesian extreme secant forces the linear unfolding coefficient alpha to be positive and to dominate both the squared soft displacement and the inverse-cube coefficient. It bounds the constant unfolding by O(alpha^(3/2)) and the total light mass by O(alpha^(5/2)). The mass-only scale sqrt(alpha) and the prior pole proof isolate every noncolliding scaled triple in its actual fibre. A full scaled collapse at a simple root can only occur at positive derivative; a second mass-only scale gives a strictly diagonally dominant linear-force Jacobian, including zero limiting weights. The comparable case collapsing onto a double root remains, as do nested and stiff outer charts. Exact scale identities replayed; not kernel-verified. See Draft PR 526.
+
+
+## Moving cusp comparable soft case
+
+The quadratic extremum chart closes the double-root collapse even when limiting weights vanish. This closes comparable weak interactions, not nested or stiff cases. Exact scale factors passed. Draft PR 526.
+
+Status: open
