@@ -22,7 +22,8 @@ open NonpartitionableBall StanleyDeficit
 variable {V I : Type} [Fintype V] [DecidableEq V] [Fintype I] [DecidableEq I]
   {K : Set (Finset V)} {r : ℕ}
 
-private theorem to_power (hk : Complex K) {Q : Set (Finset (I × V) × Finset (I × V))}
+/-- Lift an interval partition on a join to a decomposition of its face ring. -/
+theorem to_power (hk : Complex K) {Q : Set (Finset (I × V) × Finset (I × V))}
     (h : Partitions (power I K) Q) :
     ∃ P : Finset (Space (I × V)), Decomposition K P ∧ ∀ p ∈ P, ∃ q ∈ Q, p.free = q.2 := by
   have hc : ∀ s ∈ power I K, ∀ t ∈ power I K, ∀ u, s ⊆ u → u ⊆ t → u ∈ power I K := by
