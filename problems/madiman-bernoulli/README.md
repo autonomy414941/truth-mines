@@ -34,7 +34,7 @@ For the positive order questions in Li §4, a finite argument works in every abe
 
 ## Alternative proof (argument only)
 
-The log includes a second proof giving H₀ ≤ 4615H∞ via midpoint Prékopa–Leindler. Enlarge the kernel while the projected Gaussian mass exceeds exp(r/16), maximizing the penalized log mass over matrices of trace ≤2πr. A one-sided derivative suffices for the strong curvature of a lattice lift. Periodize the law of uniform unit cube noise plus Gaussian noise of covariance 16I. Cauchy under shifts and Prékopa–Leindler control the covolume by the reciprocal eighth moment. Hölder and the Fourier bound sinc²(u) exp(−64u²) ≥ cos^130(u) on [−π/2,π/2] reduce this to the binary collision probability. This version avoids the spectral and log-Sobolev inputs. There is still no machine check of either absolute comparison. PR #660 merged. The remaining targets are a kernel proof of the order-zero result and the sharp constant 2.
+The log includes a second proof giving H₀ ≤ 4615H∞ via midpoint Prékopa–Leindler. Enlarge the kernel while the projected Gaussian mass exceeds exp(r/16), maximizing the penalized log mass over matrices of trace ≤2πr. A one-sided derivative suffices for the strong curvature of a lattice lift. Periodize the law of uniform unit cube noise plus Gaussian noise of covariance 16I. Cauchy under shifts and Prékopa–Leindler control the covolume by the reciprocal eighth moment. Hölder and the Fourier bound sinc²(u) exp(−64u²) ≥ cos^130(u) on [−π/2,π/2] reduce this to the binary collision probability. This version avoids the spectral and log-Sobolev inputs. Neither lattice argument was machine checked. PR #660 merged. The order-zero result below uses a different, finite method.
 
 ## Current strategy
 
@@ -59,96 +59,67 @@ the atanh series for ln z and ln 2. At argument at most 1/3 the
 discarded tail per logarithm before multiplying by e is below
 1.1·10^−11, with e≤27. This does not refute the global inequality.
 
-### Next direction
+## Unrestricted order-zero bound (Lean)
 
-Study all additive relations together via a measure concentrated
-on dual characters where the squared phase errors have small sum.
-Seek an entropy cost for changing its quadratic form, or a finite
-substitute for lattice smoothing.
-## A finite multiscale proof of the order-zero comparison (argument)
+[Ready PR #670](https://github.com/tomato414941/truth-mines/pull/670)
+proves Nρ^512 ≤ 1 for arbitrary weights in **any abelian group**, and
+H₀(S) ≤ (256/δ) H∞(S) for independent variables of arbitrary finite
+support with all positive input probabilities ≥ δ, 0<δ≤1/2.
+Built all 19 modules with no warnings. Compiled axiom audit and
+submission check passed. The integer theorem endpoint clears
+denominators for any fiber. The theorem support_minEntropy uses exact
+finite laws and iterated convolution. No analytic lattice input.
+The order in ε is now linear in Li's Remark 1.6. The factor 2 in
+Conjecture 1.1 remains open.
 
-This is a new route to a universal constant, without the analytic
-lattice inputs. It does not prove the conjectured constant two.
-Take the weights in any abelian group. By the structure theorem for
-finitely generated abelian groups, reduce to a finite group by reducing
-the free coordinates modulo a sufficiently large number to preserve
-the finite set of sums. Let G be its dual, m=|G|, χ_i the character
-on G given by weight i. Write η_i(x)=|χ_i(x)−1| and h=−ln ρ.
+**Proof overview (Lean, details in PR).** Retain all sums in a finite
+group by reducing the free coordinates modulo a sufficiently large
+number. On the dual G write η_i=|χ_i−1| and consider *any* law p, with
+L=ln|G|−H(p), b_i≥E_p η_i² positive. For M distinct subset products of
+the χ_i, prove ln M≤512 L +64∑ b_i.
 
-1. Choose p on G proportional to exp(−∑η_i(x)²/4), set b_i=E_p η_i²
-   and H=ln m−H(p). The mean of the exponential under uniform
-   measure dominates the collision probability of the sum by
-   orthogonality and |(1+χ_i)/2|²=1−η_i²/4. Thus H+∑ b_i/4≤2h.
-   Here all b_i>0 after discarding zero weights.
+1. With one representative A per product χ_A, expand
+   1=χ_A∏_{i∈A}(1+(conj χ_i−1)). Sum over A, then apply Cauchy with
+   weights ∏_{i∈T} 32 b_i for the terms indexed by T⊆A. Orthogonality
+   bounds the uniform mean of |∑_{A⊇T}χ_A|² by M. For
+   d=∑ η_i²/(32 b_i) this gives M E_uniform exp(−d)≤exp(32∑ b_i).
+2. A random label a and penalty f(a,x) with d(x−y)≤f(a,x)+f(a,y)
+   give price R=E_p[−ln E_a exp(−f(a,x))]. Prices add as upper
+   bounds using independent labels. Average the first inequality
+   after negative exponentiation over independent uniform points,
+   then apply Gibbs to get −ln E_uniform exp(−d)≤2(L+R).
+3. For b_i>1/16 pay 16 b_i for each point. Otherwise assign scale
+   D=2^(2^j) with 16D^−16≤ b_i ≤16D^−8. For r=0,…,16 test D^r x.
+   A failure means η_i(D^r x)>2/D. At first failure,
+   D^(2r)η_i(x)²≤F_r where F₀=4 and F_r=16 for r>0. This follows by
+   repeated doubling since η/(1−η/2) at least doubles while both
+   errors are ≤1, including intermediate steps. With no failure
+   η_i(x)≤b_i. Charge λ=F_r/(D^(2r)32 b_i) for each failed test
+   and b_i for the residual.
+4. For fixed r, process each residue class of j mod 3 upwards.
+   Start noise q=p and let u be the law of mX+Y for independent
+   X~p,Y~q, m=D^r. The label consists of five independent draws from
+   u. For each triple with all three residues a_j−mx having error
+   >1/D, charge λ. On a failed difference test one endpoint must
+   pay for at least one triple. Changing measure to mx+Y costs
+   5(H(u)−H(q)) by Jensen. The true average charge per direction
+   is at most 10 λ(D² E_q η_i²)^3 by Markov and independence.
+5. Update q to u at the next scale D^8. Entropy prices telescope to
+   at most 255L across all sequences. For R₀=1, R_r=2 for r>0, the
+   invariant F_r(E_qη_i²)^3 ≤ R_r D^(r+2) b_i³ follows by induction
+   from E_uη_i²≤2m² b_i+2 E_qη_i². Thus the charge is ≤5 R_r 2^−r b_i,
+   summing to ≤15 b_i. Total price ≤255L+16∑ b_i as needed.
+6. For input law q let V_q=(1−|E_{a~q} χ_a|²)/2. Fourier inversion
+   at the mode gives L+E_p V≤H∞(S) with V=∑ V_q and p proportional
+   to exp(−V). For each summand choose a reference a minimizing
+   E_{b~q} E_p |χ_{b−a}−1|². This is at most its average over a,
+   namely 4 E_p V_q. Include every b in the support. All possible
+   sums up to translation occur among the resulting subset products.
+   Hence ∑ b_i can approach 4 E_p V/δ from above, giving the result.
 
-2. A nonnegative distortion d(x−y) is covered at price R if there
-   is a finite probability q on labels a and costs f(a,x) with
-   d(x−y)≤f(a,x)+f(a,y) and E_p[−ln E_q exp(−f(a,x))]≤R.
-   Sum distortions by taking independent label laws. Averaging over
-   x,y and applying Jensen yields
-       −ln E_uniform exp(−d) ≤ 2(H+R).
-   Indeed for each a, E_uniform exp(−d) ≥ (E_uniform exp(−f(a,·)))².
+## Current target
 
-3. For any positive c_i, orthogonality gives
-       N E_uniform exp(−∑η_i²/c_i) ≤ ∏(1+c_i)
-   for N distinct sums. For one representative A per sum and
-   χ_A=∏_{i∈A}χ_i, expand 1=χ_A∏_{i∈A}(1+(conj χ_i−1)).
-   Sum over A, apply weighted Cauchy with weights ∏_{i∈T} c_i for
-   each term indexed by T⊆A. The first square factor is bounded
-   by exp(∑η_i²/c_i). In the second the mean of
-   |∑_{A⊇T}χ_A|² is the number of such A. Thus it suffices to
-   cover d=∑η_i²/c_i cheaply.
-
-4. Noisy observation with multiplier l and noise law q on G.
-   Let u be the law of lX+Y for independent X~p,Y~q. The labels
-   are five independent copies from u. Index a set I of directions
-   and fix D≥2. The distortion ∑_{i∈I} λ_i 1[η_i(l(x−y))>1/D]
-   is covered at price
-       5(H(u)−H(q)) + 10∑_{i∈I}λ_i (4D² E_q η_i²)^3.
-   For each i charge λ_i if at least three observed residues a_j−lx
-   have η_i>1/(2D). One of x,y must be charged on a bad pair.
-   In the exponential average change measure from u to the law
-   of lx+Y on each of five factors. Jensen gives the entropy
-   difference plus the actual average charges, bounded by Markov
-   and a union over triples.
-
-5. Put D_j=2^(2^j). For b_i≤1/64 assign a scale D=D_j with
-   64 D^−24 ≤ b_i ≤ 64 D^−12. For r=0,...,24 measure D^r x.
-   If all 25 phases of the difference have η≤1/D then η_i(x−y)
-   ≤ D^−24. Indeed for unit z, a=|1−z|≤1/D and a'=|1−z^D|,
-   a' ≥ D a/(1+D a/2) by summing real parts of 1,z,...,z^(D−1).
-   Iterate 1/a' ≤ 1/(D a)+1/2. If any phase vanishes the same
-   conclusion follows by the first inequality.
-
-6. For each fixed r and j modulo 5, process scales upwards.
-   Start the noise law q=p and replace q by u after each scale,
-   with multiplier D^r. Thus entropy prices telescope to ≤5H
-   per sequence. At scale D, E_q η_i² ≤ D² b_i/4 for every i by
-   induction, using the triangle inequality and the next scale
-   D^32. Thus 4D² E_q η_i² ≤ D^4 b_i. With λ_i=4/c_i the 25
-   possible failures cost in total ≤1000 D^12 b_i³/c_i
-   ≤64000 b_i²/c_i. Allow b_i²/c_i for the small residual.
-   If b_i>1/64, even 4/c_i≤16384 b_i²/c_i. With c_i=360 b_i
-   these estimates give ln N ≤ 6000 h.
-
-Implementation and further checking in progress. No claim of
-machine verification yet.
-
-**Lean, initial version.** Local elaboration reached the full arbitrary
-abelian group result with constant 5760, including the reduction and
-the denominator-cleared natural number statement. Before submitting,
-refine the estimates. The first bad multiplier r already limits the
-phase error by 4/D^r. Bound its cost geometrically in r and track
-the third power of the energy directly. Also use Fourier inversion
-at the mode instead of collision. Target constant 512.
-
-**Lean, revised.** The stronger version with constant 512 now
-elaborates for arbitrary abelian groups. It uses Fourier inversion,
-three sequences of 17 multipliers, a 2/D phase threshold and decreasing
-failure charges. Work on a unified statement for *all* finite laws
-with positive atoms at least δ. For each summand the expectation
-over two labels of the squared phase difference is twice one minus
-the squared modulus of its Fourier transform. Pick a reference
-label minimizing average error after tilting. The translates relative
-to it have total phase energy at most 4/δ times the tilt energy.
-This targets 256/δ when δ≤1/2, including 512 for the fair case.
+Seek the sharp exponent 2 without auxiliary hypotheses. The above
+argument pays an entropy cost on each of 51 sequences, so merely
+tuning scales looks unlikely to suffice. Look for an extremal
+inequality for distinct products or a sharper direct coupling.
