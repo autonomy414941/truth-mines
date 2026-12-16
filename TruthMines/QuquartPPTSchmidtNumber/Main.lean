@@ -18,6 +18,7 @@ import TruthMines.QuquartPPTSchmidtNumber.KernelPTDescent
 import TruthMines.QuquartPPTSchmidtNumber.ExtremalBirankCanonicalForm
 import TruthMines.QuquartPPTSchmidtNumber.HankelExtremalReduction
 import TruthMines.QuquartPPTSchmidtNumber.IrreducibleCramerAndThreeDimIntersection
+import TruthMines.QuquartPPTSchmidtNumber.LowMorseAndCoHankelReduction
 
 /-!
 # Yang–Leung–Tang (2016) Question 3.9 (`3 ⊗ 4` PPT Schmidt Number): `3 ⊗ 4 → 2 ⊗ 4` Projection-Completion Schur-Graph Reduction, Hyperplane-Coupling Settlements, and Universal Lift Obstructions
@@ -440,6 +441,45 @@ theorem qutritQuquartQuestion39_irreducibleHankelAndCoHankel_reduction
     QutritQuquartTwoPositiveMapsDecomposable ∧ ¬ QutritQuquartPPTSchmidtNumberThree := by
   obtain ⟨hdec, hcone⟩ :=
     qutritQuquartQuestion39_of_irreducible_hankel_and_coHankel hhankel hcoHankel
+  exact ⟨hdec, (not_exists_densityState_isPPT_not_inSchmidtCone_iff 2).mpr hcone⟩
+
+theorem qutritQuquartQuestion39_lowMorseIrreducible_reduction
+    (hhankel_low : ∀ (D : Fin 2 → Matrix (Fin 4) (Fin 4) ℂ),
+      IsJointlyIrreducibleCoupling D →
+      ∀ (K₅ K₅_inv : Matrix (Fin 5) (Fin 5) ℂ),
+        K₅ * K₅_inv = 1 → K₅_inv * K₅ = 1 →
+        let F₅ := hankelEmbed24 * K₅
+        let τ := hankelEmbed24 * (K₅ * K₅ᴴ) * hankelEmbed24ᴴ
+        IsPPT τ → HasOperatorRankAtMost 6 (partialTransposeB τ) →
+        ∀ Q₀ : Matrix (Fin 2 × Fin 4) (Fin 2 × Fin 4) ℂ,
+          Q₀.PosSemidef → Q₀ ≠ 0 → Q₀ * partialTransposeB τ = 0 →
+          ∀ hJ₅ : (F₅ᴴ * partialTransposeB Q₀ * F₅).IsHermitian,
+            (F₅ᴴ * partialTransposeB Q₀ * F₅) ≠ 0 →
+            (F₅ᴴ * partialTransposeB Q₀ * F₅).trace = 0 →
+            1 ≤ negEigCount hJ₅ → negEigCount hJ₅ ≤ 2 →
+            ∃ w : Fin 5 → ℂ,
+              HasSchmidtRankAtMost 2 ((schurGraphMatrix D).mulVec (F₅.mulVec w)) ∧
+              (star (F₅.mulVec w) ⬝ᵥ (partialTransposeB Q₀).mulVec (F₅.mulVec w)).re < 0)
+    (hcoHankel_low : ∀ (D : Fin 2 → Matrix (Fin 4) (Fin 4) ℂ),
+      IsJointlyIrreducibleCoupling D →
+      ∀ (K₅ K₅_inv : Matrix (Fin 5) (Fin 5) ℂ),
+        K₅ * K₅_inv = 1 → K₅_inv * K₅ = 1 →
+        let τ := partialTransposeB (hankelEmbed24 * (K₅ * K₅ᴴ) * hankelEmbed24ᴴ)
+        IsPPT τ → ¬ HasOperatorRankAtMost 5 τ → HasOperatorRankAtMost 6 τ →
+        ∀ (F₆ : Matrix (Fin 2 × Fin 4) (Fin 6) ℂ) (L₆ : Matrix (Fin 6) (Fin 2 × Fin 4) ℂ),
+          F₆ * F₆ᴴ = τ → L₆ * F₆ = 1 → τ * L₆ᴴ = F₆ →
+          ∀ Q₀ : Matrix (Fin 2 × Fin 4) (Fin 2 × Fin 4) ℂ,
+            Q₀.PosSemidef → Q₀ ≠ 0 → Q₀ * hankelEmbed24 = 0 →
+            ∀ hJ₆ : (F₆ᴴ * partialTransposeB Q₀ * F₆).IsHermitian,
+              (F₆ᴴ * partialTransposeB Q₀ * F₆).trace = 0 →
+              negEigCount hJ₆ ≤ 2 →
+              ∃ w : Fin 6 → ℂ,
+                HasSchmidtRankAtMost 2 ((schurGraphMatrix D).mulVec (F₆.mulVec w)) ∧
+                (star (F₆.mulVec w) ⬝ᵥ (partialTransposeB Q₀).mulVec (F₆.mulVec w)).re < 0) :
+    QutritQuquartTwoPositiveMapsDecomposable ∧ ¬ QutritQuquartPPTSchmidtNumberThree := by
+  obtain ⟨hdec, hcone⟩ :=
+    qutritQuquartQuestion39_of_irreducible_lowMorse_hankel_and_strictCoHankel_witness
+      hhankel_low hcoHankel_low
   exact ⟨hdec, (not_exists_densityState_isPPT_not_inSchmidtCone_iff 2).mpr hcone⟩
 
 end TruthMines.QuquartPPTSchmidtNumber
