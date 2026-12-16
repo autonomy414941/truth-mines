@@ -1,6 +1,6 @@
 # Support bound for all real local extreme points
 
-Consider a feasible residual vector y with three ports and m prescribed
+Consider a feasible residual vector y with three ports and m >= 1 prescribed
 unit pairs, on n=2m+3 slots. Every extreme point of this local region
 has at most n+m-1 positive residual edges. More precisely, the extra
 rank beyond the slot degree equations is at most the graphic rank of

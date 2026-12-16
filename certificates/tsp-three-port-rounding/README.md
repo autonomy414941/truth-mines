@@ -102,7 +102,7 @@ non-half-integral unit-free extreme orbits, with strict-metric
 exposure on a cubic quotient. That latter search is not exhaustive.
 
 The [general local support bound](local-support-bound.md) gives at
-most n+m-1 positive residual edges at an extreme with m prescribed
+most n+m-1 positive residual edges at an extreme with m >= 1 prescribed
 pairs. This limits unit-free eleven-slot supports to fourteen edges
 and removes any need to search larger supports.
 
