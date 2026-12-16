@@ -141,3 +141,14 @@ refine the estimates. The first bad multiplier r already limits the
 phase error by 4/D^r. Bound its cost geometrically in r and track
 the third power of the energy directly. Also use Fourier inversion
 at the mode instead of collision. Target constant 512.
+
+**Lean, revised.** The stronger version with constant 512 now
+elaborates for arbitrary abelian groups. It uses Fourier inversion,
+three sequences of 17 multipliers, a 2/D phase threshold and decreasing
+failure charges. Work on a unified statement for *all* finite laws
+with positive atoms at least δ. For each summand the expectation
+over two labels of the squared phase difference is twice one minus
+the squared modulus of its Fourier transform. Pick a reference
+label minimizing average error after tilting. The translates relative
+to it have total phase energy at most 4/δ times the tilt energy.
+This targets 256/δ when δ≤1/2, including 512 for the fair case.
