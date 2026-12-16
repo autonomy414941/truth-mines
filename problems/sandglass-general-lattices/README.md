@@ -1,6 +1,6 @@
 # Sandglasses in arbitrary finite lattices
 
-Status: open
+Status: solved
 
 ## Target
 
@@ -8,7 +8,7 @@ Status: open
 
 ## Central gap
 
-Construct a lattice where the joins and meets retain the required information but every complete rectangle of comparable elements is small enough. Too many extra elements introduced by closure could spoil the bound.
+Solved for arbitrary finite lattices. In Lean, TruthMines.LatticeSandglass.unbounded_gap proves that the ratio of the maximum recovering product to the maximum full sandglass product is unbounded.
 
 ## Ruled out
 
@@ -16,8 +16,14 @@ Construct a lattice where the joins and meets retain the required information bu
 
 ## Next
 
-Try the concept lattice of a relation with three possible colors per message pair. Rows include B messages and their three candidate meets. Columns include A messages and their three candidate joins. Use private extra labels to preserve the messages themselves. A proposed meet labeled l and proposed join labeled k can be comparable only if one color equals the value at (a,b). Use all ternary words as first message types, positions as second types, and evaluation as color. Repeating each type many times may make the number of unstructured cuts negligible.
+The original conjecture on products of chains remains open. Any proof should exploit the special lattice structure. The general recovery conditions alone allow arbitrarily large losses.
 
 ## Branch / PR
 
-None yet.
+[PR #614](https://github.com/tomato414941/truth-mines/pull/614) on lattice-sandglass-separation, Ready. Seven Lean modules passed the local build and compiled axiom audit. The static submission gate passed.
+
+## Ternary word construction
+
+For n>432k use M=2^(3n) copies of every length-n ternary word i and every position j. The letter e(i,j) ignores copy indices. In the concept lattice, the message objects i have exactly three attributes (i,t). Message attributes j have exactly three objects (j,l). Label (j,l) is incident with (i,t) if e(i,j) is either l or t. The intent of the join contains (i,e(i,j)), identifying i. The extent of the meet contains (j,e(i,j)), identifying j. The product is n 3ⁿ M².
+
+When neither side of a concept contains a private message, its extent is determined by the visible position-color types, giving at most M possible such concepts. For a center of this kind with s visible positions, the principal lower interval has at most 8(s+1)M elements, by also counting eight possible extents per visible message attribute. Choose a visible color per position. For fixed label t on a word the s letters now have at most two choices apiece. Thus the principal upper interval has at most 27·2ˢ·3^(n−s) M elements. If a private message is present on either side, one interval has size at most eight. Every full sandglass therefore has size product at most 432·3ⁿ M². This count includes all elements introduced by the lattice construction.
