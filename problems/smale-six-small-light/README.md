@@ -80,8 +80,9 @@ Draft PR 526 closes the last tangential multiple-root chart. Mixed angular torqu
 
 
 
-## Moving cusp local coverage and independent review
 
-Draft PR 526 now has local charts for every allocation assuming all other restricted sites are regular with distinct eigenvalues. In the final two-cusp-light soft chart, Weierstrass preparation and a resultant exclude a continuous fixed-mass fibre by the analytic annulus. All-three placements were covered by comparable, stiff-outer, and nested charts. Exact coefficient fixtures and submission gate passed, not Lean-verified. Independent review found an inconsistent published FTZ execution record for the middle region, so the restricted-site uniqueness input and all-primary assembly are explicitly conditional pending a reproducible replacement. Four local review corrections are in the draft. Next: reproduce the restricted-site uniqueness audit as a standalone certificate and independently audit the newer cusp charts.
+## Restricted-site classification repair and next audit
+
+Draft PR 526 replaces the inconsistent published FTZ middle-region record with a reproducible ordered-arc proof. Using the Barros–Leandro position-space connected curve result, an independent dyadic run (54,567 terminal boxes, maximum depth 40) proves the radial crossing sign and mass-order inequalities; strict monotonicity then gives at most one singular site for each labelled primary mass ratio. Only the previously certified cubic cusp remains, with all other singular sites ordinary folds. All moving-cusp allocations have draft continuation proofs; the new certificate and the joint analytic charts still need independent audit and are not Lean-verified. Next action: replay the certificate independently and audit the scaled error absorption and fixed-mass annulus on the last nested charts; do not promote the PR until those checks are complete.
 
 Status: open
