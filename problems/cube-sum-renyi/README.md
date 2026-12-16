@@ -169,4 +169,5 @@ Paper proof pending independent review. Fixed n and 1<a<2: uniform is strictly o
 
 
 
-Unaudited fixed-n candidate: common eventual h threshold over 1<a<=2; finite h open. Exact odd-parity collision test: relative excess=w^(2h)+h*(w^2+w^(2h-2))/(2h-1)^r+O_r(h^(3-2r)), r>=3 odd, uniformly 0<=w<=1. Fourier pair j,h-j yields the remainder and identifies when the lattice peak competes with the primary peak.
+
+Unaudited fixed-n candidate: common eventual h threshold over 1<a<=2; finite h open. Two-peak parity benchmark: if h(1-w) tends to lambda for odd Walsh parity degree >=3, the power-sum ratio tends to ((1+exp(-lambda))^a+(1-exp(-lambda))^a)/2 for fixed a>1. Both Fourier peaks give the same Gaussian, the second weighted by parity and w^h.
