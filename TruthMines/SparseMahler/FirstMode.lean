@@ -51,11 +51,12 @@ private lemma kernel_self {D : ℝ} (hd : 0 < D) (x : ℂ) :
   rw [one_div, log_inv] at hh
   exact neg_le.mp hh
 
-private lemma point_sum (hs : Orbit s) (hφ : Function.Injective φ)
-    {D : ℝ} (hD : D = #s) :
-    ‖∑ x ∈ s, point (1/D) (φ x)‖^2 ≤
-      D * (2 * logMass s φ + 1 + log (D+1)) := by
-  have hd : 0 < D := hD.symm ▸ (by exact_mod_cast card_pos.mpr hs.inhabited : (0 : ℝ) < #s)
+/-- The discriminant controls the full logarithmic energy at any
+smoothing radius. The first moment estimate takes D equal to the degree. -/
+theorem energy_discriminant (hs : Orbit s) (hφ : Function.Injective φ)
+    {D : ℝ} (hd : 0 < D) :
+    energy s (fun x ↦ point (1/D) (φ x)) (fun x ↦ point (1/D) (φ x)) ≤
+      #s * (2 * logMass s φ + #s * (1/D) + log (D+1)) := by
   have ht : 0 < 1 / D := by positivity
   let F (x y : O) := if x = y then 1 else x-y
   have he (σ : G) (x y : O) : act σ (F x y) = F (act σ x) (act σ y) := by
@@ -78,12 +79,20 @@ private lemma point_sum (hs : Orbit s) (hφ : Function.Injective φ)
   have hsum := sum_le_sum (s := s) fun x hx ↦ sum_le_sum (s := s) (hub x hx)
   simp only [Nat.cast_one,log_one,mul_zero] at hdisc
   simp only [sum_add_distrib,sum_sub_distrib,sum_const,nsmul_eq_mul,← mul_sum,
-    sum_ite_eq, sum_ite_mem, inter_self, ← hD] at hsum
-  refine (first_energy (f := fun x ↦ point (1/D) (φ x)) (fun _ _ ↦ point_inside ht _)).trans ?_
+    sum_ite_eq, sum_ite_mem, inter_self] at hsum
   unfold energy logMass
-  rw [show D * (1/D) = 1 by field_simp] at hsum
   linarith
 
+private lemma point_sum (hs : Orbit s) (hφ : Function.Injective φ)
+    {D : ℝ} (hD : D = #s) :
+    ‖∑ x ∈ s, point (1/D) (φ x)‖^2 ≤
+      D * (2 * logMass s φ + 1 + log (D+1)) := by
+  have hd : 0 < D := hD.symm ▸ (by exact_mod_cast card_pos.mpr hs.inhabited : (0 : ℝ) < #s)
+  have ht : 0 < 1 / D := by positivity
+  refine (first_energy (f := fun x ↦ point (1/D) (φ x)) (fun _ _ ↦ point_inside ht _)).trans ?_
+  have he := energy_discriminant hs hφ hd
+  rw [← hD,show D * (1/D) = 1 by field_simp] at he
+  exact he
 
 lemma radial_loss {z : ℂ} (hz : z ≠ 0) {R : ℝ} (hR : ‖z‖ ≤ R) :
     ‖phase z - z / (R : ℂ)‖ ≤ log R - log ‖z‖ := by

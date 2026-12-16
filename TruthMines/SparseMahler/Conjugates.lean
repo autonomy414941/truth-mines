@@ -39,7 +39,7 @@ private lemma unit_minpoly {x : O} (hx : IsUnit x) :
     ← coeff_zero_eq_eval_zero] at hf
   exact isUnit_of_dvd_unit ⟨_,hf.symm⟩ isUnit_one
 
-private lemma orbit_polynomial (hs : Orbit s) :
+lemma orbit_polynomial (hs : Orbit s) :
     ∃ P : ℤ[X], P.Monic ∧ Irreducible P ∧ P.map (algebraMap ℤ O) = poly s := by
   obtain ⟨x,hx⟩ := hs.inhabited
   have hi : IsIntegral ℤ x := Algebra.IsIntegral.isIntegral _
