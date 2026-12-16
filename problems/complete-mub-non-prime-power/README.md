@@ -1,6 +1,6 @@
 # Complete mutually unbiased bases outside prime powers
 
-Status: open
+Status: parked
 
 Can there be d+1 pairwise mutually unbiased orthonormal bases in complex dimension d when d is not a prime power? Concentrate first on the smallest open case d=10. A universal restriction that changes the known maximum, or a new construction outside the standard dimensions, would bear on the central question.
 
@@ -16,3 +16,5 @@ Can there be d+1 pairwise mutually unbiased orthonormal bases in complex dimensi
 
 * Computation. For a random reference basis, write g_s(v) for the mean phase character of a column of Hadamard transition s at balanced integral charge v. Form real moments of three g's at charges summing to zero, with labels all equal, two equal or all distinct. Use the orthogonality shifts, second-design singleton reductions, and transpose symmetry for single-label injective moments with at most three rows and columns. Up to total order 12 (order is sum of positive entries), numerical elimination produced 6,313 free coordinates after fixing the constant.
 * Computation. Split Hilbert Gram forms by simultaneous row action using products of determinants and their polarizations. At character order three, the original mixed tests separate in d=6 with relations through order seven. Prime examples at d=5,7 pass the relevant lower-order checks. In d=10 a floating-point solution survives the mixed tests, the conditional variances within a basis, the contrasts of different basis labels, the pair harmonic bounds, and injectively sampled three-column Gram tests through total order four. See log for limits and residuals. The relaxed moments do not establish existence. Test stronger inequalities involving the sixth powers and higher three-column moments.
+* Computation. The stronger order-five joint test also has a numerical solution. The 108 blocks have 247,890 upper triangular entries. In the combined relaxation the replayed linear residual was below 1e−12 and the least eigenvalue above −3e−12 in the original tableau blocks. All the stored triples pass the pair-moment Cauchy–Schwarz bounds. These are strong indications of a barrier, not exact certificates. The method that worked in dimension six appears unlikely to decide dimension ten at this truncation.
+* Next. A genuinely different constraint is needed. The current model lacks four-column correlations, higher single-transition injective transpose/row-count constraints, and any coupling between the reductions at the two prime factors of ten. Do not infer nonexistence of a separating certificate in those stronger models.
