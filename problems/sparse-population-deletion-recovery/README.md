@@ -1,6 +1,6 @@
 # Population recovery from independent deletion traces
 
-Status: open
+Status: solved
 
 ## External question
 
