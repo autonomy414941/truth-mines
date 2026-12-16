@@ -16,10 +16,14 @@ Conditioning on a suitable auxiliary transcript splits the posterior into rectan
 
 ## Next
 
-Prove and optimize a joint converse. Let U be the adaptive HW transcript, V the first sender’s past inputs with past outputs, and x the conditional probability of an active first input given V. Write (a,b) for the product probabilities given U. Conditioning additionally on U does not change x because V fixes all earlier local actions. Hence E[x|U]=a and the second input has probability E[b|V] given V. The first message needs rate at most E h(x) by disclosing the first input history. The second message needs rate at most E[x h(E[b|V])]. Use both constraints on the same coupling as HW, and symmetrize.
+Use both actual input histories directly. The genie from the earlier exploration is unnecessary. Condition on a pair of local histories (past local inputs and past common outputs). This fixes a Cartesian product of message subsets. Let x,y be the next local probabilities of sending one. Predict both a sender’s own next bit (loss P_x) and, when active, the other bit (loss Q_x). The predictions use only x. A table should satisfy, for all x,y in [0,1],
 
-Computation at the candidate three-atom optimizer: tightness of the direct tangent forces E[b|V]=0.66353 whenever x>0. Then all such local states must draw significant weight from the atom b=0.39816, which has a=0.96852 and hence very little inactive mass. This leaves only about 0.19 bits for E h(x). Seek a uniform certificate using a prediction for the other bit that depends on x.
+    η (L(x,P_x)+L(y,P_y)) + (1−η)(x L(y,Q_x)+y L(x,Q_y)) ≤ 2K,
+
+where L averages the two natural log losses. Both types of sequential loss obey Kraft inequalities on correct decodings with the other message fixed. The own prediction uses the preceding own bits along with that fixed message to reconstruct the common history. The receiver prediction uses the common history and that same fixed message to predict the next output. No side information is added to the actual code. Bound an exponential moment conditionally on the Cartesian products for an exponential strong converse.
+
+Numerical optimization suggests η≈0.08231 and K/log 2≈0.639083. Prove a finite table by kernel arithmetic and interpolation, and prove the protocol bound using the repository’s Talk model.
 
 ## Branch / PR
 
-None yet.
+blackwell-input-history-converse (in progress).
