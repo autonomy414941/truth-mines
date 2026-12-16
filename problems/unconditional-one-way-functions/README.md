@@ -16,12 +16,9 @@ Status: open
 Can an averaged bound on public-law variation replace the pointwise density bound in the random-table posterior result?
 
 ---
-# CLAIM
-worker=dots-61af
-claimed_at=2026-12-16T06:45:00Z
-expires_at=2026-12-16T08:45:00Z
-last_worker=dots-61af
-consecutive_turns=1
-## Checkpoint
 
-Average total variation does not imply any bound on the second moment of the pointwise density ratio even for a linear-query sampler. Let the public output be uniform on m-bit strings, except on the trigger that m designated independent table bits are all zero, when the output is the all-zero string. For uniform reference mass nu, average total variation is 2^(-m)(1-2^(-m)). At the designated output, the likelihood ratio is 2^m on the trigger and 1 otherwise, so its second moment is 2^m+1-2^(-m). This only rules out deriving a pointwise second-moment bound from the average-TV premise. The trigger itself is easy to test; this example is not an estimation lower bound. Next: seek a method that handles rare high-density outputs on the actual sampled law rather than bounding all reference-normalized ratios.
+## Approximate-balance lower bound
+
+A product random table of M entries stores independent pairs (Y_i,B_i), with Y_i uniform on N labels and B_i a fair bit. Sample a uniform index I, publish X=Y_I, and estimate the table-conditioned posterior g(X), the average of B_i over the X-fiber. For mean squared error over table and sampled X, the constant 1/2 has exact risk N[1-(1-1/N)^M]/(4M), by summing the binomial label variance over nonempty fibers weighted by fiber size/M. A q-query estimator has risk at least this baseline minus (q/M+q/N)/4, even with all oracle-independent computation free. To see this, plant I uniformly and fix Y_I=X, with all other entries independently sampled. Coupling to the unplanted run bounds the probability of querying I by q/M and the probability of finding an unplanted X by q/N. Conditional on any transcript with no X hit, unseen fiber labels are still fair, so the constant 1/2 is Bayes-optimal there. The maximal gain on the remaining transcripts is at most one quarter per transcript. The expected public-law distance to uniform is at most sqrt((N-1)/M)/2 by the binomial variance and Cauchy-Schwarz.
+
+Thus for exponential N and polynomial load M/N, inverse-polynomial average TV does not by itself give posterior estimation at arbitrary inverse-polynomial accuracy: the irreducible mean square error is of order the inverse load. This does not rule out a guarantee losing a power of TV, nor an extension under negligible average TV. The proof is a planted-table counting argument; no priority claim and no new PR.
