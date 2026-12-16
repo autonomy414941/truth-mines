@@ -184,4 +184,5 @@ Paper proof pending independent review. Fixed n and 1<a<2: uniform is strictly o
 
 
 
-Finite h=4,a=3/2, two Walsh supports of degree >=2: all dimensions and entire amplitude triangle. Degree-12 Bernstein lower certificate. Small Venn cells by rational interval; unbounded cells split by parity, 12006 exact Q(sqrt(6)) dominance allocations, all strictly positive residual. Three or more supports, other orders and general h open; reproduction and independent review pending.
+
+Draft #717: h=4,a=3/2, two Walsh modes, all dimensions (exact dominance certificate). Independent next result: n=3 and fair marginals, arbitrary three pair-Walsh coefficients with no triple term. Rational lower bound for R^1.5, divide radial difference by r^2, certify the whole cube chart by BigInt interval arithmetic; normalized lower >.04565. General three-mode case open.
