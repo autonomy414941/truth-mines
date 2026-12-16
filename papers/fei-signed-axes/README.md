@@ -12,7 +12,9 @@ signed affine minimum. The factor is sharp for three-bit majority.
 This transfers [Shmalo's Theorem A](https://arxiv.org/html/2610.16069v1#Thmtheorem1)
 to every character multiple of an arbitrary invertible parity transform
 of a regular sign, including all linear threshold functions: the
-transfer gives H < 13.4055 I for nonconstant resulting functions.
+transfer gives H < 13.4055 I for nonconstant regular-derived signs,
+and threshold homogenization below keeps the original H < 8.937 I
+for the entire signed affine orbit of linear threshold functions.
 This does not prove FEI for general Boolean signs.
 
 ## Exact minimum
@@ -85,6 +87,40 @@ the DC term at most log2(e) Var. Otherwise Var-a+m>=m because
 a<=1-m, and the DC term -m^2 log2(m^2) is at most 2m/(e ln 2).
 It follows that H<=CJ in both regimes. This paragraph does not
 assume Shmalo's constant for this stronger hypothesis.
+
+## No loss for linear threshold functions
+
+If f is odd under global complementation, its Fourier labels all have
+odd cardinality. Forgetting any one coordinate is injective on this
+support; in either fixed-coordinate restriction, the single Fourier
+amplitude above each remaining label survives up to sign. Thus either
+branch has exactly the old Fourier entropy. Its total influence is
+I-a_i: global complementation exchanges the branches and preserves the
+pivotal event in each remaining coordinate. Fixing a maximum-influence
+coordinate therefore realizes both H(f) and the numerical minimum J
+as ordinary entropy and influence of a restriction.
+
+For an arbitrary linear threshold sign f(x)=sign(w dot x-theta) in
+sign coordinates, choose theta off the finite set of attained scores.
+Its homogenization G(x,z)=z f(zx)=sign(w dot x-theta z) is an odd
+linear threshold sign. Its Fourier label above S is uniquely at z
+when |S| is even and off z when |S| is odd. Thus H(G)=H(f).
+The original-axis influences are unchanged and the new-axis influence
+is q. Fix a maximum-influence axis of G: the resulting linear threshold
+sign has entropy H(f) and influence I+q-max(a,q)=J. Apply Shmalo's
+ordinary linear threshold estimate to that restriction. This argument
+does not assume the homogenization of a general regular sign remains
+regular.
+
+For the related near-odd comparison, the even-frequency mass is q.
+The two branches, after reflecting the inputs and globally negating
+one branch, disagree on fraction q and their squared Walsh laws are
+unchanged. Holevo bounds the branch-label information by h(q), since
+the equal mixture of the two pure Walsh amplitude vectors has
+eigenvalues q and 1-q. The conditional entropy of the forgotten
+frequency bit is also at most h(q), since that bit is determined by
+the Fourier parity and the remaining label. Hence the mean branch
+entropy differs from H(f) by at most 2h(q), without assuming unateness.
 
 ## Comparison and checks
 
