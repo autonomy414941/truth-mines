@@ -10,13 +10,19 @@ Improve the high-deletion coefficient L = lim C(d)/(1-d) for the i.i.d. binary d
 
 Obtain sharp enough conditional trace entropy bounds for a renewal source without exponential cost in the input length. Locating the ends of input blocks in the output loses information, particularly at short runs.
 
+## Approach
+
+Index groups by output runs. Each consumes 1+2I input runs, with I opposite runs emitting zero. Reveal earlier group cuts in the entropy chain. For the next group compare I=a and I=a-1 by moving one skip from the first group to the first later group with a positive skip count in the competing explanation. After they meet, the two explanations have identical continuation. Until then the competing alignment lags by two input runs. Propagate its likelihood ratio backwards on a scalar grid indexed by these two lengths. Splitting each ratio over adjacent grid points gives lower bounds by concavity of homogeneous binary entropy.
+
+Exploratory computation with floating point gave about 0.12868 for the published Poisson comb, about 0.12996 for a modified i.i.d. source. A Markov transition favouring adjacent short runs gave over 0.130. These are heuristic until the reduction and directed replay are complete.
+
 ## Ruled out
 
 None yet.
 
 ## Next
 
-Expand repeat-count equivocation along runs, then exploit output-run regeneration to condition on local variable-length windows. Optimize the input law jointly with the estimate. Seek an independent directed-arithmetic certificate.
+Optimize a Markov law and bound output entropy by disclosing the state at a previous group boundary. Audit the size bias at group starts. Certify the full rate with directed arithmetic.
 
 ## Branch / PR
 
