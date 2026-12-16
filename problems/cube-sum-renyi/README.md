@@ -43,3 +43,9 @@ Aim to prove the matching upper operator estimate from ℓᵃ to L² with norm (
   t |x|^q + (|x+r y|^q + |x−r y|^q)/2 ≤ (t+1) (x²+y²)^(q/2)
 
 where r²=t²−1. For q≥3 compare with the sum of two independent fair signs and use the two-point Bonami bound twice, since (q−1)r²≤2. For 2≤q≤3 use the quadratic upper bound for the symmetric power average when |r y|≤|x|. In the opposite range normalize r y to 1, use |x|^q≤x², and compare the resulting affine function of x² with the tangent to the right side at x²=1. The endpoint at zero needs 1/(t−1)≥1+11(q−2)/8. This follows by studying the inflection point of (11−3b)2^b−11−5b. This real three-term estimate also survived numerical maximization over directions.
+
+## Pair case completed and obstruction for more summands
+
+Lean verified all n and 1<a≤2 for two independent draws from an arbitrary common law. [PR #653](https://github.com/tomato414941/truth-mines/pull/653) gives the proof. All 14 modules passed the compiled audit. The lower-order PR merged. Together with the known Shannon case, the two-summand question is settled.
+
+Argument and exact arithmetic. For h=4 the unit phase ansatz cannot cover a=11/10. Equality of an ℓᵃ to L² evaluation operator bound at the fair binomial forces its Gram matrix times the binomial vector to be proportional to its entrywise (a−1)-th power by differentiation. Weighting the phase measure by cos⁴(θ/2) and normalizing then requires E cos θ = (2/3)^(1/10) and E cos 2θ = (1/6)^(1/10). But (4/9)^(1/10)>0.922 and (1/6)^(1/10)<0.837, by comparing rational tenth powers. This gives negative variance for cos θ. The obstruction is specific to phases on the unit circle. For h=3, with one pair of phases, scalar maximization fails near a=2 (computation). Allow multipliers 1±u for symmetric complex u instead. The analytic moments must match the standardized Krawtchouk moments of the law proportional to C(h,k)^a.
