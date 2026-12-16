@@ -68,6 +68,13 @@ small trailing triples, with no ratio hypothesis. Replay the integer
 certificate with `python3 verify-near-equal-primary-hessian.py`.
 The light threshold is not uniformized over the primary box.
 
+The [nearly symmetric primary bands](symmetric-primary-bands-addendum.md)
+certify six broad bands in the unequal primary family `(1-d,1+d,c)`
+with `|d|<=1/8192`, up to `c=64`. The addendum also gives an exact
+independent list of equilateral reflection-axis Hessian events at
+`d=0`. The two replays are `verify-symmetric-primary-bands.py` and
+`verify-symmetric-axis-events.py`. Omitted bands are not claimed bad.
+
 ## Requested initial review
 
 1. **Comparable-distance light triples:** the trace/determinant conic
