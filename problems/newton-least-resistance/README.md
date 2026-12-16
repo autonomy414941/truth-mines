@@ -6,70 +6,52 @@ Status: open
 
 Determine the least Newtonian resistance over all convex bodies of
 prescribed height M and unit disk base. In the formulation of
-[Wachsmuth, Section 1](https://arxiv.org/pdf/2511.09177#page=2)
-minimize the integral of 1/(1+|∇u|²) over all concave functions with
-values in [0,M] on the open disk. The immediate aim is sharp
-small-height asymptotics beyond the first-order perimeter estimate.
+[Wachsmuth, §1](https://arxiv.org/pdf/2511.09177#page=2) and
+[Colbrook list 245](https://github.com/MColbrook/AIM/blob/b2ec0fac559f532fc0ed04fce81deea0ce07c68b/problems/245-newton-minimum-resistance.md),
+minimize J, the integral of 1/(1+|∇u|²), over concave functions with
+values in [0,M] on the open disk.
 
-**Published argument.** Newton's body of revolution does not minimize
-over this class (Brock, Ferone and Kawohl, 1996). Later results on
-conical parts and infinite height are in
+**Published argument.** [Brock, Ferone and Kawohl (1996)](https://doi.org/10.1007/BF01261764)
+prove a strict gain from breaking rotational symmetry. Conical
+nonoptimality and infinite height are in
 [Lokutsievskiy, Wachsmuth and Zelikin](https://doi.org/10.1007/s00526-021-02118-y).
-Neither the general convex optimizer nor the optimal value is known.
-A flat top with slope one at the rim gives π(1−M+M²/2). The tangent
-bound p²/(1+p²) ≤ p/2 and the level perimeter bound give π(1−M).
+I found no earlier matching small-height gap estimates. The full
+problem of the optimal value and minimizing shapes remains open.
 
-**Argument to check.** Seek a matching second-order lower bound
-with cubic error via a polynomial calibration g(u). Concavity gives
-−x·∇u ≥ |∇u|−u. Replace u by its nonincreasing radial envelope
-v(x)=sup{u(tx): t≥1, tx in disk}. Where −x·∇u>0 the envelope agrees
-with u. Integrate the one-sided dilation differences of g(v) by
-scaling the disk. Bad tangents with −x·∇u small compared with the
-slope p force a deficit of order p in the envelope on a fixed ball,
-which should absorb the possible loss of order p². No symmetry or
-regularity of the optimizer should be assumed.
+## Turn 1
 
-## Turn 1, stronger target
+**Lean.** [PR 720](https://github.com/tomato414941/truth-mines/pull/720),
+NewtonResistance.SymmetryBreaking, short_body_bounds and
+cubic_symmetry_gap. For 0<M≤10⁻⁹ the gain in the optimal value from
+allowing nonradial profiles lies between πM³/10⁸ and 10πM³.
+The unrestricted optimum lies in
+[π(1−M+M²/2−10M³), π(1−M+M²/2)−πM³/10⁸].
+Both statements are about the full infima, with no hypothesis of
+attainment or regularity. All 27 modules passed compiled verification.
 
-**Argument to check.** Determine the sharp order of the gain from
-breaking rotational symmetry as M tends to zero. Brock, Ferone and
-Kawohl prove a strict gain. Seek matching cubic bounds above and
-below for the gap between the two optimal values. This would also
-determine the unrestricted second-order expansion.
+**Lean, lower bound.** Write p=|Du|, d=−Du(x)[x], and let v be the
+nonincreasing envelope along each outward ray. The calibration
+g(t)=(1/2−M+5M²)t+3t²/4 uses d≥p−u. Let D be the supremum of slopes
+with d<p/4. One such supporting plane with p>D/2 forces v≤M−D/16
+throughout an inner radius 1/8 ball, enough to offset the D² error.
+Integrate one-sided differences of g(v) by dilation. This works
+for M≤1/10000.
 
-**Argument.** Use g(t)=(1/2−M+5M²)t+3t²/4. For p≥1/2 the exact
-slack p/2−p²/(1+p²) absorbs the first-order error of the tangent
-by completing the square. For normals making a small radial
-projection, let D be the supremum of slopes with −x·∇u < p/4.
-Then D≤2M. One such supporting plane of slope greater than D/2
-forces v≤M−D/16 throughout a radius 1/8 ball in the interior.
-Use this gain to absorb the possible D² loss. Integrate outward
-finite differences of g(v) on a slightly shrunken disk and let
-the shrinkage tend to zero.
+**Lean, comparison.** Parametrize M=L+L²/2. Pricing the radial drop at
+(1−L)/2 bounds the saving π−J for radial profiles by
+π(L−L³/3+4L⁴). Use a flat top and, on the rim d=r−(1−L)>0, height
+M−d−d²/2+ε d(L−d) A(θ).
+The factors are ±cos(nθ), ±sin(nθ) with n=ceil(5/L), ε=1/1000.
+Telescoping unit complex powers gives uniform Taylor bounds proving
+global concavity and identifying the gradient. Four-phase averaging
+gives a saving ≥π(L−L³/3+ε²L³/8−24L⁴) for one phase.
 
-**Argument.** Parametrize M=L+L²/2 and put R=1−L.
-A radial dual bound compares r p²/(1+p²) with R p/2.
-For explicit competitors set d=r−R and use the flat top M,
-then M−d−d²/2 on the rim plus a perturbation
-ε d(L−d) times one of ±cos(nθ), ±sin(nθ) with nL near 5.
-The baseline is strongly concave on the rim. Taylor estimates
-should leave convexity intact for small fixed ε. Averaging the
-four objectives cancels first variations. The tangential square
-term should outweigh the radial one, giving a cubic gain over
-even the best radial profile.
+## Next
 
-**Lean (turn 1).** The unrestricted lower bound is checked in
-NewtonResistance.LowerBound, theorem Admissible.lower_bound.
-For every concave u on the open unit disk with values in [0,M],
-M≤1/10000, J(u)≥π(1−M+M²/2−10M³). The interior deficit bound
-and dilation integration above work with the total Fréchet
-derivative, without any smoothness assumption. The next steps
-are sharp radial comparison and the nonradial competitors.
-
-**Lean (turn 1).** Admissible.radial_saving in NewtonResistance.RadialBound
-proves B=π−J≤π(L−L³/3+4L⁴) for radial u at M=L+L²/2, L≤1/100.
-Use a one-sided difference of the radial trace in the dual bound,
-integrating over radii away from a vanishing boundary layer.
-For the rim perturbation the selected scalar is ε=1/1000, and
-5≤nL≤6. Plan to control the angular Taylor remainder by telescoping
-the nth power of the unit complex ratio between the two directions.
+**Argument to explore.** Determine whether the gap divided by M³
+converges. A rim of thickness M and angular wavelength M suggests
+a limiting strip problem. After subtracting the unit slope and
+dividing the height correction by M², concavity constrains its
+Hessian by the baseline curvature and the benefit is a difference
+of two squared derivatives. A proof must allow moving flat-top
+boundaries and thin singular layers. No limiting reduction is proved.
