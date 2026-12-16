@@ -1,5 +1,3 @@
-Status: open
-
 # Small-light planar six-body finiteness
 
 Scope: physical fibres at fixed primaries, with three sufficiently small positive additional masses. Full Smale 6 remains open.
@@ -31,3 +29,8 @@ Draft PR 526 now gives the full physical count for the anisotropic two-positive/
 ## All positive Euler primary triples
 
 Draft PR 526 now proves that every restricted equilibrium of any three positive Euler primaries has a regular Hessian with distinct eigenvalues. Off-axis, the scalar hypothesis fixes the first two inverse-fifth weighted moments; the exact horizontal equation equates two different weighted barycenters. In one range a covariance sign contradicts that equation, and in the other the Euler gap multiplier is strictly too small. Two integer polynomial coefficient replays cover all admissible parameters, including seams. On-axis, the mass-zero gap matrix comparison gives the strict transverse sign. Exact replay and static gate passed; live prior-art hits were unrelated and no priority claim is made. This isolates the Euler heavy limit within the small-light candidate, not the full six-body problem. Equilateral heavy limits remain a separate branch.
+
+
+## Global scalar-Hessian classification for the equilateral heavy limit
+
+Draft PR 526 proves that a scalar restricted equilibrium of positive equilateral primaries has two equal distances and thus two equal primary masses. The all-distinct case reduces to an octic; exact discriminant and unsquared force signs reject every physical candidate. The complete axis replay leaves precisely the three previously treated ratios. The Euler result and the scalar addenda therefore require no extra repeated-eigenvalue exclusion away from the equilateral determinant-zero locus. That locus still requires singular charts. Both exact replays and the static gate passed; complete live screen gave no upstream match. No claim of full six-body finiteness.
