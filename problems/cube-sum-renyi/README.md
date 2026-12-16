@@ -204,4 +204,4 @@ Paper proof pending independent review. Fixed n and 1<a<2: uniform is strictly o
 
 
 
-Draft #717 (41557876): fair odd interval. Paper result: alpha=3/2 expected tilted signs for r/h in compact subsets of (0,1), from Krawtchouk zero measure and dominant center saddle. Exact 1710-box curvature check. Remaining r growing sublinearly, finite h, general entropy. Independent review pending.
+Draft #717 (41557876): fair odd interval. Paper candidate: at alpha=3/2 tilted even moments alternate for every degree once h is sufficiently large. Small r/h uses uniform complex Laplace and a two-saddle Cauchy estimate; middle/high use Krawtchouk zeros. Effective threshold and independent review pending; general entropy open.
