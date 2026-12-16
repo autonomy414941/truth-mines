@@ -123,3 +123,27 @@ Seek the sharp exponent 2 without auxiliary hypotheses. The above
 argument pays an entropy cost on each of 51 sequences, so merely
 tuning scales looks unlikely to suffice. Look for an extremal
 inequality for distinct products or a sharper direct coupling.
+
+### Fourier deletion fails (argument)
+
+For integer weights put I(W)=mean_{t mod π} ∏|cos(w t)|. Fourier
+inversion gives ρ≤I. The stronger conjecture N I²≤1 remains plausible,
+but the induction that **some** single deletion increases or preserves
+N I² is false. Use W_m consisting of 1, 5 and m copies of 4. Infinitely
+many m fail for every deletion.
+
+Here N=3m+4 by considering the three residues mod 4. Write
+J_m=mean |cos u|^m. Substitute t=(u+kπ)/4 with |u|≤π/2 and k=0,1,2,3.
+For |u|<π/5 the sign of cos t cos 5t is (−1)^k away from its zeros.
+The four-term mean of the absolute product is then cos u/2 by the
+product-to-sum identity. Thus I(W_m)=J_{m+1}/2 + O(c^m), c=cos(π/5)<1.
+Removing either 1 or 5 gives N'=2m+2 and I'/J_m→(1+√2)/4 by
+concentration near u=0. Consequently N'I'²/(NI²)→(3+2√2)/6<1.
+
+For the repeated weight, put A_m=(3m+4)J_{m+1}². Integration by parts
+gives J_{n+2}/J_n=(n+1)/(n+2), hence
+A_{m+2}/A_m=1+(m+4)/((3m+4)(m+3)²).
+Since J_m is of order 1/√m by Wallis, the exponential error does not
+affect this two-step increase for large m. At least one of the two
+successive one-step increases is strict, as needed. This rules out
+a deletion scheme even for ordinary integer weights.
