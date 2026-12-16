@@ -29,3 +29,6 @@ Study whether the remaining positive intermediate ratios d/m force faster compre
 ## Branch / PR
 
 `dense-avoid-compress`, [#568](https://github.com/tomato414941/truth-mines/pull/568), commit `72632faf`, merged after unanimous independent review and successful CI. The scoped build and compiled proof audit passed for 10 changed modules and 38 downstream importers.
+
+
+Independent Dots check (computation, not Lean): reimplemented Wang–Dong v2 Theorem 3's two letters and evaluated exact image BFS at q=3m, r=1, n=3m+1. At defects m=6,7,8,9 the shortest compression lengths were 17,20,23,26 and shortest avoidance lengths were 18,21,24,27, respectively; their designated reaching word produced S in all four cases. This reproduces published lower examples, not the conjectured upper bound. Independent route (unverified): for the smallest missing boundary m=6, n=19, r=1, test the exact local neighborhood of the published automaton, rejecting nonsynchronizing/non-strongly-connected cases and testing reachability of S. A successful counterexample needs all four conditions and no compressing or avoiding word through depth 17; otherwise report coverage of the finite neighborhood only. The prior cyclic queue search and this reproducible mutation search need not cover identical cases. No change to existing PR.
