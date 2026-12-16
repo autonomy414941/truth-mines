@@ -1,0 +1,49 @@
+schema_version = 1
+family = "binary-nonoverlap"
+description = "One split tree for the binary non-overlapping code maxima at lengths 36 through 51."
+
+[[claims]]
+id = "binary-nonoverlap-36-51"
+summary = "The sixteen maxima in the witness table are exact, from 390756098 at n = 36 to 8739089177552 at n = 51."
+tier = "standard"
+lean_reduction = ["TruthMines.NonOverlappingCodes.BinaryReduction"]
+
+[[claims.inputs]]
+path = "tree.gz"
+sha256 = "bc5ee5db81a0ca179a0419b534e954f0133855ef580cab3ce0755c1fca286934"
+
+[[claims.inputs]]
+path = "premature.gz"
+sha256 = "b105462ec33c4bd95c6fdaa2a4e71e278eb7dbe2d12480830e4c54a5d717fd5b"
+
+[[claims.inputs]]
+path = "missing.gz"
+sha256 = "e49a18999ef8551b5ded00bfd4f607da3d1c58b1a4fef9f17fab3372ba642110"
+
+[[claims.build]]
+name = "compile-replay"
+argv = ["g++", "-std=c++20", "-O3", "-Wall", "-Wextra", "-Wpedantic", "{family_dir}/verify.cpp", "-lz", "-o", "{build_dir}/verify"]
+timeout_seconds = 60
+
+[[claims.checks]]
+name = "all-sixteen-maxima"
+kind = "positive"
+argv = ["{build_dir}/verify", "{family_dir}/tree.gz"]
+timeout_seconds = 420
+expect_stdout_contains = ["Verified exact binary non-overlapping maxima from 36 to 51 across 21027662 nodes with 26683654 quadratic bounds."]
+
+[[claims.checks]]
+name = "premature-leaf"
+kind = "negative"
+argv = ["{build_dir}/verify", "{family_dir}/premature.gz"]
+timeout_seconds = 15
+expect_exit = 1
+expect_stderr_contains = ["upper bound fails at leaf"]
+
+[[claims.checks]]
+name = "absent-children"
+kind = "negative"
+argv = ["{build_dir}/verify", "{family_dir}/missing.gz"]
+timeout_seconds = 15
+expect_exit = 1
+expect_stderr_contains = ["missing tree node"]
