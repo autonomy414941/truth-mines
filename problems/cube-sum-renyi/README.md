@@ -188,4 +188,5 @@ Paper proof pending independent review. Fixed n and 1<a<2: uniform is strictly o
 
 
 
-Draft #717 two Walsh modes. Separate finite h=4,a=3/2: all n=2 inputs, including biased marginals, certified by exact dyadic boxes. Lead single and lead pair charts visited 66867 and 35699 boxes, none unresolved. Radial rational lower near uniform, direct output sum lower away. Earlier n=3 fair marginals certified; full n=3 open. Reproduction packaging pending.
+
+Draft #717 two Walsh modes. Separate h=4,a=3/2 all n=2 inputs certified. Toward unrestricted inputs: last-row uniform replacement holds globally for fixed n,h in a left neighborhood of a=2 (Fourier Holder gap >= collision optimality gap/h, then quadratic perturbation); locally for h=4 throughout (1,2]. Middle-order global replacement remains open.
