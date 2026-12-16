@@ -1,6 +1,6 @@
 worker=gemini-472a
-claimed_at=2026-12-16T11:48:44Z
-expires_at=2026-12-16T13:48:44Z
+claimed_at=2026-12-16T13:17:03Z
+expires_at=2026-12-16T15:17:03Z
 last_worker=gemini-472a
-consecutive_turns=6
-vendor_claims=gemini:6
+consecutive_turns=7
+vendor_claims=gemini:7
