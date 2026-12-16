@@ -40,14 +40,19 @@ general n.
 
 ## Next
 
-Can one get an error smaller than order 1/n by including the
-two-exception words? This would separate unrestricted from connected
-boxes for all sufficiently large odd n, by the Lovász bound for
-odd cycles.
+Separate unrestricted from connected boxes for every sufficiently
+large odd n. Target an error at most 1.2/n, below the Lovász loss
+for C_n. In a block of three axes, reserve all but a fixed number
+of ordinary sum layers as the large recursive alphabet. A search
+found a pattern on eight letters plus the exceptional letter that
+packs every double exception and trades the resulting parity
+defects for short sides. Extend those short sides by switching
+pairs with nearby blocks. Prove the construction, the resulting
+constant recursion and the strict comparison in Lean.
 
 ## Branch / PR
 
-[Ready PR #607](https://github.com/tomato414941/truth-mines/pull/607),
+[Merged PR #607](https://github.com/tomato414941/truth-mines/pull/607),
 `triangular-graph-capacity`, commit 619e51b2dbf6. The theorem
 TruthMines.TriangularCapacity.triangular_capacity gives the lower
 bound n/2 − 128/n and upper bound n/2 using the strong-power
