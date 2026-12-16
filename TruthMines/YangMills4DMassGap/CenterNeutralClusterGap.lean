@@ -5136,4 +5136,1129 @@ theorem exp_neg_twelve_mul_linkHaarVariance_le_blockFoldedTransfer_fluct {N : �
     ← wilsonExpectation_foldedCondVariance_eq heven hm_lt β hh hh_supp_m]
   exact h1
 
+/-! ## Section 11: Two-Sided Haar-Variance Sandwich, Exhaustive Multi-Sweep Residual Decay Across All Collar Observables, and Plaquette-Disjoint Multi-Link Collapse -/
+
+/-- Explicit `es = []` empty-sweep identity: `pastLinkGibbsFluctSum N L [] β h = 0`, and the
+residual term in `wilsonExpectation_foldedCondVariance_eq_pastLinkGibbsFluctSum` carries the entire
+two-replica conditional variance `⟨foldedCondVariance M m β h⟩_β`. -/
+theorem wilsonExpectation_foldedCondVariance_nil_residual {N : ℕ}
+    {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)] {M m : ℕ}
+    (heven : L 0 = 2 * M) (hm : m < M) (β : ℝ)
+    {h : GaugeConfig N L → ℝ} (hh : Continuous h)
+    (hsupp : ∀ U₁ U₂ : GaugeConfig N L,
+      (∀ e : Link4D L, IsPastFoldedLink M m e → U₁ e = U₂ e) → h U₁ = h U₂) :
+    pastLinkGibbsFluctSum N L ([] : List (Link4D L)) β h = 0 ∧
+      wilsonExpectation N L β
+          (fun U => (pastLinkGibbsSweep ([] : List (Link4D L)) β h U -
+            foldedTransfer M m β h U) ^ 2) =
+        wilsonExpectation N L β (foldedCondVariance M m β h) := by
+  refine ⟨rfl, ?_⟩
+  have h0 := wilsonExpectation_foldedCondVariance_eq_pastLinkGibbsFluctSum
+    heven hm ([] : List (Link4D L)) (by intro _ hmem; cases hmem) β hh hsupp
+  dsimp only [pastLinkGibbsFluctSum] at h0
+  linarith
+
+private theorem linkHaarMean_update_self_local {N : ℕ} {L : Fin 4 → ℕ}
+    (e₀ : Link4D L) (F : GaugeConfig N L → ℝ) (U : GaugeConfig N L) (W : SUN N) :
+    linkHaarMean e₀ F (Function.update U e₀ W) = linkHaarMean e₀ F U := by
+  unfold linkHaarMean
+  refine integral_congr_ae (Filter.Eventually.of_forall fun V => ?_)
+  simp [Function.update_idem]
+
+/-- Symmetric 6-plaquette upper bound `linkGibbsUpdate e₀ β ((F - linkHaarMean e₀ F)²) U ≤
+e^{12 β} * linkHaarVariance e₀ F U` (`β ≥ 0`). -/
+theorem linkGibbsUpdate_sub_linkHaarMean_sq_le_exp_twelve_mul_linkHaarVariance {N : ℕ}
+    (hN : 1 ≤ N) {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)] (e₀ : Link4D L)
+    {β : ℝ} (hβ : 0 ≤ β) {F : GaugeConfig N L → ℝ} (hF : Continuous F)
+    (U : GaugeConfig N L) :
+    linkGibbsUpdate e₀ β (fun W => (F W - linkHaarMean e₀ F W) ^ 2) U ≤
+      Real.exp (12 * β) * linkHaarVariance e₀ F U := by
+  have hNr_pos : (0 : ℝ) < (N : ℝ) := Nat.cast_pos.mpr hN
+  let M : GaugeConfig N L → ℝ := linkHaarMean e₀ F
+  have hM_cont : Continuous M := continuous_linkHaarMean e₀ hF
+  let H : GaugeConfig N L → ℝ := fun W => (F W - M W) ^ 2
+  have hH_cont : Continuous H := (hF.sub hM_cont).pow 2
+  have hcU : Continuous (fun V : SUN N => Function.update U e₀ V) :=
+    continuous_update_right_local e₀ U
+  have hHU_eq : ∀ V : SUN N, H (Function.update U e₀ V) =
+      (F (Function.update U e₀ V) - M U) ^ 2 := by
+    intro V
+    dsimp only [H, M]
+    rw [linkHaarMean_update_self_local]
+  have hker_bounds : ∀ V : SUN N,
+      Real.exp (-12 * β) ≤ linkLocalKernel e₀ β U V ∧ linkLocalKernel e₀ β U V ≤ 1 := by
+    intro V
+    have hsum_bounds :
+        0 ≤ ∑ p ∈ incidentPlaquettes e₀,
+            (1 - ((plaquetteHolonomy (Function.update U e₀ V) p).1.trace.re) / (N : ℝ)) ∧
+          ∑ p ∈ incidentPlaquettes e₀,
+            (1 - ((plaquetteHolonomy (Function.update U e₀ V) p).1.trace.re) / (N : ℝ)) ≤ 12 := by
+      refine ⟨Finset.sum_nonneg fun p _ => ?_, ?_⟩
+      · have habs := abs_re_trace_le_dim_of_mem_unitaryGroup
+          ((Matrix.mem_specialUnitaryGroup_iff.mp
+            (plaquetteHolonomy (Function.update U e₀ V) p).2).1)
+        have hle : ((plaquetteHolonomy (Function.update U e₀ V) p).1.trace.re) / (N : ℝ) ≤ 1 :=
+          (div_le_one hNr_pos).mpr (abs_le.mp habs).2
+        linarith
+      · calc
+          ∑ p ∈ incidentPlaquettes e₀,
+              (1 - ((plaquetteHolonomy (Function.update U e₀ V) p).1.trace.re) / (N : ℝ))
+              ≤ ∑ _p ∈ incidentPlaquettes e₀, (2 : ℝ) := by
+                refine Finset.sum_le_sum fun p _ => ?_
+                have habs := abs_re_trace_le_dim_of_mem_unitaryGroup
+                  ((Matrix.mem_specialUnitaryGroup_iff.mp
+                    (plaquetteHolonomy (Function.update U e₀ V) p).2).1)
+                have hge : (-1 : ℝ) ≤
+                    ((plaquetteHolonomy (Function.update U e₀ V) p).1.trace.re) / (N : ℝ) := by
+                  rw [le_div_iff₀ hNr_pos]
+                  linarith [(abs_le.mp habs).1]
+                linarith
+          _ = ((incidentPlaquettes e₀).card : ℝ) * 2 := by simp
+          _ ≤ 6 * 2 := by
+              have h6 : ((incidentPlaquettes e₀).card : ℝ) ≤ 6 := by
+                exact_mod_cast card_incidentPlaquettes_le_six e₀
+              linarith
+          _ = 12 := by norm_num
+    unfold linkLocalKernel linkLocalAction
+    refine ⟨Real.exp_le_exp.mpr (by nlinarith [hsum_bounds.2]),
+      Real.exp_le_one_iff.mpr (by nlinarith [hsum_bounds.1])⟩
+  have hden_ge : Real.exp (-12 * β) ≤ linkLocalDenom e₀ β U := by
+    unfold linkLocalDenom
+    calc
+      Real.exp (-12 * β)
+          = ∫ _V : SUN N, Real.exp (-12 * β) ∂(sunHaar N) := by simp [Measure.real]
+      _ ≤ ∫ V : SUN N, linkLocalKernel e₀ β U V ∂(sunHaar N) :=
+          integral_mono (integrable_const _)
+            ((continuous_linkLocalKernel_right e₀ β U).integrable_of_hasCompactSupport
+              (HasCompactSupport.of_compactSpace _))
+            fun V => (hker_bounds V).1
+  have hnum_le :
+      ∫ V : SUN N, H (Function.update U e₀ V) * linkLocalKernel e₀ β U V ∂(sunHaar N) ≤
+        linkHaarVariance e₀ F U := by
+    unfold linkHaarVariance
+    refine integral_mono
+      (((hH_cont.comp hcU).mul (continuous_linkLocalKernel_right e₀ β U)).integrable_of_hasCompactSupport
+        (HasCompactSupport.of_compactSpace _))
+      ((((hF.comp hcU).sub continuous_const).pow 2).integrable_of_hasCompactSupport
+        (HasCompactSupport.of_compactSpace _))
+      fun V => ?_
+    rw [hHU_eq V]
+    exact le_trans (mul_le_mul_of_nonneg_left (hker_bounds V).2 (sq_nonneg _)) (by ring_nf; rfl)
+  have hnum_nn : 0 ≤
+      ∫ V : SUN N, H (Function.update U e₀ V) * linkLocalKernel e₀ β U V ∂(sunHaar N) :=
+    integral_nonneg fun V => mul_nonneg (by rw [hHU_eq V]; exact sq_nonneg _)
+      (le_of_lt (Real.exp_pos _))
+  unfold linkGibbsUpdate
+  calc
+    (∫ V : SUN N, H (Function.update U e₀ V) * linkLocalKernel e₀ β U V ∂(sunHaar N)) /
+        linkLocalDenom e₀ β U
+        ≤ (∫ V : SUN N, H (Function.update U e₀ V) * linkLocalKernel e₀ β U V ∂(sunHaar N)) /
+            Real.exp (-12 * β) :=
+          div_le_div_of_nonneg_left hnum_nn (Real.exp_pos _) hden_ge
+    _ ≤ linkHaarVariance e₀ F U / Real.exp (-12 * β) :=
+          div_le_div_of_nonneg_right hnum_le (le_of_lt (Real.exp_pos _))
+    _ = Real.exp (12 * β) * linkHaarVariance e₀ F U := by
+          rw [div_eq_mul_inv, ← Real.exp_neg, neg_mul, neg_neg, mul_comm]
+
+/-- Single-link heat-bath fluctuation upper bound
+`⟨(F - linkGibbsUpdate e₀ β F)²⟩_β ≤ e^{12 β} ⟨linkHaarVariance e₀ F⟩_β` (`β ≥ 0`). -/
+theorem wilsonExpectation_linkGibbsUpdate_sub_sq_le_exp_twelve_mul_linkHaarVariance
+    {N : ℕ} (hN : 1 ≤ N) {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
+    (e₀ : Link4D L) {β : ℝ} (hβ : 0 ≤ β) {F : GaugeConfig N L → ℝ} (hF : Continuous F) :
+    wilsonExpectation N L β (fun U => (F U - linkGibbsUpdate e₀ β F U) ^ 2) ≤
+      Real.exp (12 * β) * wilsonExpectation N L β (linkHaarVariance e₀ F) := by
+  let Q : GaugeConfig N L → ℝ := linkGibbsUpdate e₀ β F
+  let M : GaugeConfig N L → ℝ := linkHaarMean e₀ F
+  have hQ_cont : Continuous Q := continuous_linkGibbsUpdate e₀ β hF
+  have hM_cont : Continuous M := continuous_linkHaarMean e₀ hF
+  have hcross :
+      wilsonExpectation N L β (fun U => Q U * (Q U - M U)) =
+        wilsonExpectation N L β (fun U => F U * (Q U - M U)) :=
+    wilsonExpectation_linkGibbsUpdate_mul e₀ β hF (hQ_cont.sub hM_cont) fun U V => by
+      dsimp only [Q, M]
+      rw [linkGibbsUpdate_update_self, linkHaarMean_update_self_local]
+  have hpyth :
+      wilsonExpectation N L β (fun U => (F U - M U) ^ 2) =
+        wilsonExpectation N L β (fun U => (F U - Q U) ^ 2) +
+          wilsonExpectation N L β (fun U => (Q U - M U) ^ 2) := by
+    have hexp : (fun U : GaugeConfig N L => (F U - M U) ^ 2) =
+        fun U => ((F U - Q U) ^ 2 + (Q U - M U) ^ 2) +
+          (2 * (F U * (Q U - M U)) + (-2 : ℝ) * (Q U * (Q U - M U))) := by
+      funext U; ring
+    rw [hexp,
+      wilsonExpectation_add β
+        (f := fun U => (F U - Q U) ^ 2 + (Q U - M U) ^ 2)
+        (g := fun U => 2 * (F U * (Q U - M U)) + (-2 : ℝ) * (Q U * (Q U - M U)))
+        (((hF.sub hQ_cont).pow 2).add ((hQ_cont.sub hM_cont).pow 2))
+        ((continuous_const.mul (hF.mul (hQ_cont.sub hM_cont))).add
+          (continuous_const.mul (hQ_cont.mul (hQ_cont.sub hM_cont)))),
+      wilsonExpectation_add β
+        (f := fun U => (F U - Q U) ^ 2) (g := fun U => (Q U - M U) ^ 2)
+        ((hF.sub hQ_cont).pow 2) ((hQ_cont.sub hM_cont).pow 2),
+      wilsonExpectation_add β
+        (f := fun U => 2 * (F U * (Q U - M U)))
+        (g := fun U => (-2 : ℝ) * (Q U * (Q U - M U)))
+        (continuous_const.mul (hF.mul (hQ_cont.sub hM_cont)))
+        (continuous_const.mul (hQ_cont.mul (hQ_cont.sub hM_cont))),
+      wilsonExpectation_const_mul, wilsonExpectation_const_mul, hcross]
+    ring
+  have hqm_nn : 0 ≤ wilsonExpectation N L β (fun U => (Q U - M U) ^ 2) := by
+    unfold wilsonExpectation
+    exact div_nonneg
+      (integral_nonneg fun U => mul_nonneg (sq_nonneg _) (le_of_lt (boltzmannWeight_pos β U)))
+      (le_of_lt (partitionFunction_pos N L β))
+  have hle_M :
+      wilsonExpectation N L β (fun U => (F U - Q U) ^ 2) ≤
+        wilsonExpectation N L β (fun U => (F U - M U) ^ 2) := by linarith
+  let H : GaugeConfig N L → ℝ := fun W => (F W - M W) ^ 2
+  have hH_cont : Continuous H := (hF.sub hM_cont).pow 2
+  have hHV_cont : Continuous (linkHaarVariance e₀ F) := continuous_linkHaarVariance e₀ hF
+  have hM_le :
+      wilsonExpectation N L β H ≤
+        Real.exp (12 * β) * wilsonExpectation N L β (linkHaarVariance e₀ F) := by
+    rw [← wilsonExpectation_const_mul, ← wilsonExpectation_linkGibbsUpdate e₀ β hH_cont]
+    unfold wilsonExpectation
+    refine div_le_div_of_nonneg_right ?_ (le_of_lt (partitionFunction_pos N L β))
+    exact integral_mono
+      (((continuous_linkGibbsUpdate e₀ β hH_cont).mul
+        (continuous_boltzmannWeight β)).integrable_of_hasCompactSupport
+        (HasCompactSupport.of_compactSpace _))
+      (((continuous_const.mul hHV_cont).mul
+        (continuous_boltzmannWeight β)).integrable_of_hasCompactSupport
+        (HasCompactSupport.of_compactSpace _))
+      fun U => mul_le_mul_of_nonneg_right
+        (linkGibbsUpdate_sub_linkHaarMean_sq_le_exp_twelve_mul_linkHaarVariance hN e₀ hβ hF U)
+        (le_of_lt (boltzmannWeight_pos β U))
+  exact le_trans hle_M hM_le
+
+/-- Symmetric volume-free upper bound `pastLinkGibbsFluctSum ≤ e^{12 β} * pastLinkHaarVarSum`
+(`β ≥ 0`), forming a two-sided `e^{±12 β}` sandwich with
+`exp_neg_twelve_mul_pastLinkHaarVarSum_le_pastLinkGibbsFluctSum`. -/
+theorem pastLinkGibbsFluctSum_le_exp_twelve_mul_pastLinkHaarVarSum {N : ℕ} (hN : 1 ≤ N)
+    {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)] (es : List (Link4D L)) {β : ℝ} (hβ : 0 ≤ β)
+    {F : GaugeConfig N L → ℝ} (hF : Continuous F) :
+    pastLinkGibbsFluctSum N L es β F ≤
+      Real.exp (12 * β) * pastLinkHaarVarSum N L es β F := by
+  induction es generalizing F with
+  | nil =>
+      dsimp only [pastLinkGibbsFluctSum, pastLinkHaarVarSum]
+      simp
+  | cons e es ih =>
+      dsimp only [pastLinkGibbsFluctSum, pastLinkHaarVarSum]
+      have h1 := wilsonExpectation_linkGibbsUpdate_sub_sq_le_exp_twelve_mul_linkHaarVariance
+        hN e hβ hF
+      have h2 := ih (continuous_linkGibbsUpdate e β hF)
+      linarith
+
+theorem pastLinkGibbsSweep_append {N : ℕ} {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
+    (es₁ es₂ : List (Link4D L)) (β : ℝ) (F : GaugeConfig N L → ℝ) :
+    pastLinkGibbsSweep (es₁ ++ es₂) β F =
+      pastLinkGibbsSweep es₂ β (pastLinkGibbsSweep es₁ β F) := by
+  induction es₁ generalizing F with
+  | nil => rfl
+  | cons e es ih => exact ih (linkGibbsUpdate e β F)
+
+theorem pastLinkGibbsFluctSum_append {N : ℕ} {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
+    (es₁ es₂ : List (Link4D L)) (β : ℝ) (F : GaugeConfig N L → ℝ) :
+    pastLinkGibbsFluctSum N L (es₁ ++ es₂) β F =
+      pastLinkGibbsFluctSum N L es₁ β F +
+        pastLinkGibbsFluctSum N L es₂ β (pastLinkGibbsSweep es₁ β F) := by
+  induction es₁ generalizing F with
+  | nil =>
+      dsimp only [List.nil_append, pastLinkGibbsFluctSum, pastLinkGibbsSweep]
+      ring
+  | cons e es ih =>
+      dsimp only [List.cons_append, pastLinkGibbsFluctSum, pastLinkGibbsSweep]
+      rw [ih (linkGibbsUpdate e β F)]
+      ring
+
+theorem pastLinkHaarVarSum_append {N : ℕ} {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
+    (es₁ es₂ : List (Link4D L)) (β : ℝ) (F : GaugeConfig N L → ℝ) :
+    pastLinkHaarVarSum N L (es₁ ++ es₂) β F =
+      pastLinkHaarVarSum N L es₁ β F +
+        pastLinkHaarVarSum N L es₂ β (pastLinkGibbsSweep es₁ β F) := by
+  induction es₁ generalizing F with
+  | nil =>
+      dsimp only [List.nil_append, pastLinkHaarVarSum, pastLinkGibbsSweep]
+      ring
+  | cons e es ih =>
+      dsimp only [List.cons_append, pastLinkHaarVarSum, pastLinkGibbsSweep]
+      rw [ih (linkGibbsUpdate e β F)]
+      ring
+
+theorem pastLinkGibbsFluctSum_nonneg {N : ℕ} {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
+    (es : List (Link4D L)) (β : ℝ) (F : GaugeConfig N L → ℝ) :
+    0 ≤ pastLinkGibbsFluctSum N L es β F := by
+  induction es generalizing F with
+  | nil => simp [pastLinkGibbsFluctSum]
+  | cons e es ih =>
+      dsimp only [pastLinkGibbsFluctSum]
+      have h1 : 0 ≤ wilsonExpectation N L β (fun U => (F U - linkGibbsUpdate e β F U) ^ 2) := by
+        unfold wilsonExpectation
+        exact div_nonneg
+          (integral_nonneg fun U => mul_nonneg (sq_nonneg _) (le_of_lt (boltzmannWeight_pos β U)))
+          (le_of_lt (partitionFunction_pos N L β))
+      linarith [ih (linkGibbsUpdate e β F)]
+
+theorem pastLinkHaarVarSum_nonneg {N : ℕ} {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
+    (es : List (Link4D L)) (β : ℝ) (F : GaugeConfig N L → ℝ) :
+    0 ≤ pastLinkHaarVarSum N L es β F := by
+  induction es generalizing F with
+  | nil => simp [pastLinkHaarVarSum]
+  | cons e es ih =>
+      dsimp only [pastLinkHaarVarSum]
+      have h1 : 0 ≤ wilsonExpectation N L β (linkHaarVariance e F) := by
+        unfold wilsonExpectation
+        exact div_nonneg
+          (integral_nonneg fun U => mul_nonneg (linkHaarVariance_nonneg e F U)
+            (le_of_lt (boltzmannWeight_pos β U)))
+          (le_of_lt (partitionFunction_pos N L β))
+      linarith [ih (linkGibbsUpdate e β F)]
+
+/-- Finite set of all 3D spatial collar links `IsFoldedBoundarySpatialLink M k`. -/
+def spatialCollarLinkFinset (L : Fin 4 → ℕ) [∀ μ, NeZero (L μ)] (M k : ℕ) :
+    Finset (Link4D L) :=
+  Finset.univ.filter (IsFoldedBoundarySpatialLink M k)
+
+/-- Finite set of all inner past folded links `IsPastFoldedLink M m`. -/
+def pastFoldedLinkFinset (L : Fin 4 → ℕ) [∀ μ, NeZero (L μ)] (M m : ℕ) :
+    Finset (Link4D L) :=
+  Finset.univ.filter (IsPastFoldedLink M m)
+
+/-- Canonical duplicate-free full single-sweep update list across `IsPastFoldedLink M m`. -/
+noncomputable def pastFoldedLinkList (L : Fin 4 → ℕ) [∀ μ, NeZero (L μ)] (M m : ℕ) :
+    List (Link4D L) :=
+  (pastFoldedLinkFinset L M m).toList
+
+/-- Canonical `K`-fold iterated sweep across `IsPastFoldedLink M m`. -/
+noncomputable def iteratedPastFoldedLinkList (L : Fin 4 → ℕ) [∀ μ, NeZero (L μ)]
+    (M m K : ℕ) : List (Link4D L) :=
+  (List.replicate K (pastFoldedLinkList L M m)).flatten
+
+theorem mem_iteratedPastFoldedLinkList {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
+    {M m K : ℕ} {e : Link4D L} (he : e ∈ iteratedPastFoldedLinkList L M m K) :
+    IsPastFoldedLink M m e := by
+  unfold iteratedPastFoldedLinkList at he
+  rcases List.mem_flatten.mp he with ⟨l, hl_rep, hel⟩
+  have hl_eq : l = pastFoldedLinkList L M m := (List.mem_replicate.mp hl_rep).2
+  subst hl_eq
+  unfold pastFoldedLinkList pastFoldedLinkFinset at hel
+  exact (Finset.mem_filter.mp (Finset.mem_toList.mp hel)).2
+
+theorem iteratedPastFoldedLinkList_succ (L : Fin 4 → ℕ) [∀ μ, NeZero (L μ)]
+    (M m K : ℕ) :
+    iteratedPastFoldedLinkList L M m (K + 1) =
+      iteratedPastFoldedLinkList L M m K ++ pastFoldedLinkList L M m := by
+  unfold iteratedPastFoldedLinkList
+  rw [List.replicate_succ', List.flatten_concat]
+
+private theorem abs_sub_le_sum_linkOsc_of_eq_compl {N : ℕ} {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
+    (A : Finset (Link4D L)) {F : GaugeConfig N L → ℝ} (hF : Continuous F)
+    {U W : GaugeConfig N L} (heq : ∀ e : Link4D L, e ∉ A → U e = W e) :
+    |F U - F W| ≤ ∑ e ∈ A, linkOsc e F := by
+  let patch : Finset (Link4D L) → GaugeConfig N L :=
+    fun s e => if e ∈ s then U e else W e
+  have hstep : ∀ s : Finset (Link4D L),
+      |F (patch s) - F W| ≤ ∑ e ∈ s, linkOsc e F := by
+    intro s
+    induction s using Finset.induction_on with
+    | empty =>
+        have hp0 : patch ∅ = W := by funext e; simp [patch]
+        rw [hp0, sub_self, abs_zero, Finset.sum_empty]
+    | @insert a t hat ih =>
+        have hp_ins : patch (insert a t) = Function.update (patch t) a (U a) := by
+          funext e
+          by_cases he : e = a
+          · subst he; simp [patch]
+          · simp [patch, he]
+        have hp_t : patch t = Function.update (patch t) a (W a) := by
+          funext e
+          by_cases he : e = a
+          · subst he; simp [patch, hat]
+          · simp [patch, he]
+        have hdiff : |F (patch (insert a t)) - F (patch t)| ≤ linkOsc a F := by
+          rw [congrArg F hp_ins, congrArg F hp_t]
+          exact abs_sub_update_le_linkOsc a hF (patch t) (U a) (W a)
+        calc
+          |F (patch (insert a t)) - F W|
+              = |(F (patch (insert a t)) - F (patch t)) + (F (patch t) - F W)| := by ring_nf
+          _ ≤ |F (patch (insert a t)) - F (patch t)| + |F (patch t) - F W| := abs_add_le _ _
+          _ ≤ linkOsc a F + ∑ e ∈ t, linkOsc e F := add_le_add hdiff ih
+          _ = ∑ e ∈ insert a t, linkOsc e F :=
+              (Finset.sum_insert (f := fun e => linkOsc e F) hat).symm
+  have hpA : patch A = U := by
+    funext e
+    by_cases he : e ∈ A
+    · simp [patch, he]
+    · simp [patch, he, heq e he]
+  simpa only [hpA] using hstep A
+
+private theorem wilsonExpectation_pastLinkGibbsSweep_mul_of_comp {N : ℕ}
+    {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)] {M m : ℕ}
+    (es : List (Link4D L)) (hes : ∀ e ∈ es, IsPastFoldedLink M m e) (β : ℝ)
+    {F G : GaugeConfig N L → ℝ} (hF : Continuous F) (hG : Continuous G)
+    (hG_comp : ∀ U₁ U₂ : GaugeConfig N L,
+      (∀ e : Link4D L, ¬IsPastFoldedLink M m e → U₁ e = U₂ e) → G U₁ = G U₂) :
+    wilsonExpectation N L β (fun U => pastLinkGibbsSweep es β F U * G U) =
+      wilsonExpectation N L β (fun U => F U * G U) := by
+  induction es generalizing F with
+  | nil => rfl
+  | cons e es ih =>
+      have he : IsPastFoldedLink M m e := hes e List.mem_cons_self
+      have hes_rest : ∀ e' ∈ es, IsPastFoldedLink M m e' :=
+        fun e' he' => hes e' (List.mem_cons_of_mem e he')
+      dsimp only [pastLinkGibbsSweep]
+      rw [ih hes_rest (continuous_linkGibbsUpdate e β hF)]
+      exact wilsonExpectation_linkGibbsUpdate_mul e β hF hG fun U V =>
+        hG_comp _ _ fun e' he' => by
+          have hne : e' ≠ e := fun h => he' (h ▸ he)
+          exact Function.update_of_ne hne V U
+
+/-- **`L²(μ_β)` Orthogonal Projection Residual Bound**:
+For any sweep `es` of links in `IsPastFoldedLink M m`, the residual variance
+`⟨(pastLinkGibbsSweep es β h - foldedTransfer M m β h)²⟩_β` is bounded above by the squared
+inner-slab total oscillation `(∑ e ∈ pastFoldedLinkFinset L M m, linkOsc e (pastLinkGibbsSweep es β h))²`. -/
+theorem wilsonExpectation_pastLinkGibbsSweep_sub_foldedTransfer_sq_le {N : ℕ}
+    {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)] {M m : ℕ}
+    (heven : L 0 = 2 * M) (hm : m < M)
+    (es : List (Link4D L)) (hes : ∀ e ∈ es, IsPastFoldedLink M m e) (β : ℝ)
+    {h : GaugeConfig N L → ℝ} (hh : Continuous h)
+    (hsupp : ∀ U₁ U₂ : GaugeConfig N L,
+      (∀ e : Link4D L, IsPastFoldedLink M m e → U₁ e = U₂ e) → h U₁ = h U₂) :
+    wilsonExpectation N L β
+        (fun U => (pastLinkGibbsSweep es β h U - foldedTransfer M m β h U) ^ 2) ≤
+      (∑ e ∈ pastFoldedLinkFinset L M m, linkOsc e (pastLinkGibbsSweep es β h)) ^ 2 := by
+  let F : GaugeConfig N L → ℝ := pastLinkGibbsSweep es β h
+  let T : GaugeConfig N L → ℝ := foldedTransfer M m β h
+  have hF_cont : Continuous F := continuous_pastLinkGibbsSweep es β hh
+  have hT_cont : Continuous T := continuous_foldedTransfer M m β hh
+  let freeze : GaugeConfig N L → GaugeConfig N L :=
+    fun U => mergeFoldedCfg (fun _ : PastSub M m L => (1 : SUN N)) (extractCompCfg U)
+  have hfreeze_cont : Continuous freeze :=
+    (continuous_mergeFoldedCfg M m N L).comp
+      (Continuous.prodMk continuous_const (continuous_extractCompCfg M m N L))
+  let G : GaugeConfig N L → ℝ := fun U => F (freeze U)
+  have hG_cont : Continuous G := hF_cont.comp hfreeze_cont
+  have hG_comp : ∀ U₁ U₂ : GaugeConfig N L,
+      (∀ e : Link4D L, ¬IsPastFoldedLink M m e → U₁ e = U₂ e) → G U₁ = G U₂ := by
+    intro U₁ U₂ heq
+    dsimp only [G, freeze]
+    have hcomp : extractCompCfg (M := M) (k := m) U₁ = extractCompCfg (M := M) (k := m) U₂ := by
+      funext ec; exact heq ec.1 ec.2
+    rw [hcomp]
+  have hTG_comp : ∀ U₁ U₂ : GaugeConfig N L,
+      (∀ e : Link4D L, ¬IsPastFoldedLink M m e → U₁ e = U₂ e) →
+        T U₁ - G U₁ = T U₂ - G U₂ :=
+    fun U₁ U₂ heq => by
+      dsimp only [T]
+      rw [foldedTransfer_congr_comp M m β h heq, hG_comp U₁ U₂ heq]
+  have hF_orth :
+      wilsonExpectation N L β (fun U => F U * (T U - G U)) =
+        wilsonExpectation N L β (fun U => T U * (T U - G U)) := by
+    dsimp only [F, T]
+    rw [wilsonExpectation_pastLinkGibbsSweep_mul_of_comp (M := M) (m := m) es hes β hh
+      (G := fun U => foldedTransfer M m β h U - G U) (hT_cont.sub hG_cont) hTG_comp]
+    exact (wilsonExpectation_foldedTransfer_mul heven hm β hh
+      (ψ := fun U => foldedTransfer M m β h U - G U) (hT_cont.sub hG_cont) hsupp hTG_comp).symm
+  have hpyth :
+      wilsonExpectation N L β (fun U => (F U - G U) ^ 2) =
+        wilsonExpectation N L β (fun U => (F U - T U) ^ 2) +
+          wilsonExpectation N L β (fun U => (T U - G U) ^ 2) := by
+    have hexp : (fun U : GaugeConfig N L => (F U - G U) ^ 2) =
+        fun U => ((F U - T U) ^ 2 + (T U - G U) ^ 2) +
+          (2 * (F U * (T U - G U)) + (-2 : ℝ) * (T U * (T U - G U))) := by
+      funext U; ring
+    rw [hexp,
+      wilsonExpectation_add β
+        (f := fun U => (F U - T U) ^ 2 + (T U - G U) ^ 2)
+        (g := fun U => 2 * (F U * (T U - G U)) + (-2 : ℝ) * (T U * (T U - G U)))
+        (((hF_cont.sub hT_cont).pow 2).add ((hT_cont.sub hG_cont).pow 2))
+        ((continuous_const.mul (hF_cont.mul (hT_cont.sub hG_cont))).add
+          (continuous_const.mul (hT_cont.mul (hT_cont.sub hG_cont)))),
+      wilsonExpectation_add β
+        (f := fun U => (F U - T U) ^ 2) (g := fun U => (T U - G U) ^ 2)
+        ((hF_cont.sub hT_cont).pow 2) ((hT_cont.sub hG_cont).pow 2),
+      wilsonExpectation_add β
+        (f := fun U => 2 * (F U * (T U - G U)))
+        (g := fun U => (-2 : ℝ) * (T U * (T U - G U)))
+        (continuous_const.mul (hF_cont.mul (hT_cont.sub hG_cont)))
+        (continuous_const.mul (hT_cont.mul (hT_cont.sub hG_cont))),
+      wilsonExpectation_const_mul, wilsonExpectation_const_mul, hF_orth]
+    ring
+  have htg_nn : 0 ≤ wilsonExpectation N L β (fun U => (T U - G U) ^ 2) := by
+    unfold wilsonExpectation
+    exact div_nonneg
+      (integral_nonneg fun U => mul_nonneg (sq_nonneg _) (le_of_lt (boltzmannWeight_pos β U)))
+      (le_of_lt (partitionFunction_pos N L β))
+  have hle_FG :
+      wilsonExpectation N L β (fun U => (F U - T U) ^ 2) ≤
+        wilsonExpectation N L β (fun U => (F U - G U) ^ 2) := by linarith
+  set B : ℝ := ∑ e ∈ pastFoldedLinkFinset L M m, linkOsc e F
+  have hB_nn : 0 ≤ B := Finset.sum_nonneg fun e _ => linkOsc_nonneg e hF_cont
+  have hpt : ∀ U : GaugeConfig N L, (F U - G U) ^ 2 ≤ B ^ 2 := by
+    intro U
+    have habs : |F U - G U| ≤ B := by
+      refine abs_sub_le_sum_linkOsc_of_eq_compl (pastFoldedLinkFinset L M m) hF_cont ?_
+      intro e he_not
+      have hnp : ¬IsPastFoldedLink M m e := fun hp =>
+        he_not (Finset.mem_filter.mpr ⟨Finset.mem_univ e, hp⟩)
+      dsimp only [freeze]
+      exact (mergeFoldedCfg_apply_comp
+        (fun _ : PastSub M m L => (1 : SUN N)) (extractCompCfg U) hnp).symm
+    nlinarith [abs_le.mp habs, neg_le_abs (F U - G U), le_abs_self (F U - G U)]
+  have hFG_le :
+      wilsonExpectation N L β (fun U => (F U - G U) ^ 2) ≤ B ^ 2 := by
+    rw [← wilsonExpectation_const (N := N) (L := L) β (B ^ 2)]
+    unfold wilsonExpectation
+    refine div_le_div_of_nonneg_right ?_ (le_of_lt (partitionFunction_pos N L β))
+    exact integral_mono
+      ((((hF_cont.sub hG_cont).pow 2).mul (continuous_boltzmannWeight β)).integrable_of_hasCompactSupport
+        (HasCompactSupport.of_compactSpace _))
+      ((continuous_const.mul (continuous_boltzmannWeight β)).integrable_of_hasCompactSupport
+        (HasCompactSupport.of_compactSpace _))
+      fun U => mul_le_mul_of_nonneg_right (hpt U) (le_of_lt (boltzmannWeight_pos β U))
+  exact le_trans hle_FG hFG_le
+
+private theorem unweighted_dobrushin_row_sum_le {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
+    (e₀ : Link4D L) {β : ℝ} (hβ : 0 ≤ β) :
+    ∑ e' ∈ (Finset.univ : Finset (Link4D L)).erase e₀,
+      (1 - Real.exp (-4 * β * ((sharedIncidentPlaquettes e₀ e').card : ℝ))) ≤
+      72 * β := by
+  have h := weighted_dobrushin_row_sum_le e₀ (0 : ZMod (L 0)) hβ le_rfl
+  simpa only [neg_zero, zero_mul, Real.exp_zero, div_one, one_mul, mul_one] using h
+
+private theorem sum_linkOsc_pastLinkGibbsSweep_le_lyapunov {N : ℕ} (hN : 1 ≤ N)
+    {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)] (A : Finset (Link4D L))
+    (l : List (Link4D L)) (hl : l.Nodup) (hlA : ∀ e ∈ l, e ∈ A)
+    {β : ℝ} (hβ : 0 ≤ β) (hβ72 : 72 * β ≤ 1)
+    {F : GaugeConfig N L → ℝ} (hF : Continuous F) :
+    ∑ e ∈ A, linkOsc e (pastLinkGibbsSweep l β F) ≤
+      (∑ e ∈ A \ l.toFinset, linkOsc e F) +
+        (72 * β) * (∑ e ∈ l.toFinset, linkOsc e F) := by
+  induction l generalizing F with
+  | nil =>
+      simp [pastLinkGibbsSweep]
+  | cons e₀ es ih =>
+      rcases List.nodup_cons.mp hl with ⟨he₀_not_es, hes_nd⟩
+      have he₀A : e₀ ∈ A := hlA e₀ List.mem_cons_self
+      have hesA : ∀ e ∈ es, e ∈ A := fun e he => hlA e (List.mem_cons_of_mem e₀ he)
+      let F' : GaugeConfig N L → ℝ := linkGibbsUpdate e₀ β F
+      have hF' : Continuous F' := continuous_linkGibbsUpdate e₀ β hF
+      have he₀_not_tf : e₀ ∉ es.toFinset := by simpa using he₀_not_es
+      have htf_cons : (e₀ :: es).toFinset = insert e₀ es.toFinset := by simp
+      have hstep := ih hes_nd hesA hF'
+      set α : Link4D L → ℝ := fun e =>
+        1 - Real.exp (-4 * β * ((sharedIncidentPlaquettes e₀ e).card : ℝ))
+      have hα_nn : ∀ e : Link4D L, 0 ≤ α e := fun e => by
+        dsimp only [α]
+        have : Real.exp (-4 * β * ((sharedIncidentPlaquettes e₀ e).card : ℝ)) ≤ 1 :=
+          Real.exp_le_one_iff.mpr (by
+            have : 0 ≤ 4 * β * ((sharedIncidentPlaquettes e₀ e).card : ℝ) := by positivity
+            linarith)
+        linarith
+      have he₀_in_diff : e₀ ∈ A \ es.toFinset :=
+        Finset.mem_sdiff.mpr ⟨he₀A, he₀_not_tf⟩
+      have hdiff_eq : (A \ es.toFinset).erase e₀ = A \ insert e₀ es.toFinset := by
+        ext e
+        simp only [Finset.mem_erase, Finset.mem_sdiff, Finset.mem_insert]
+        tauto
+      have hdone_split :
+          ∑ e ∈ A \ es.toFinset, linkOsc e F' =
+            ∑ e ∈ A \ insert e₀ es.toFinset, linkOsc e F' := by
+        rw [← Finset.add_sum_erase _ _ he₀_in_diff, hdiff_eq,
+          linkOsc_linkGibbsUpdate_self e₀ β hF, zero_add]
+      let D : Finset (Link4D L) := A \ insert e₀ es.toFinset
+      let S : Finset (Link4D L) := es.toFinset
+      have hDS_disj : Disjoint D S := by
+        rw [Finset.disjoint_left]
+        intro e heD heS
+        exact (Finset.mem_sdiff.mp heD).2 (Finset.mem_insert_of_mem heS)
+      have hDS_sub : D ∪ S ⊆ (Finset.univ : Finset (Link4D L)).erase e₀ := by
+        intro e he
+        rw [Finset.mem_erase]
+        refine ⟨?_, Finset.mem_univ e⟩
+        rcases Finset.mem_union.mp he with heD | heS
+        · intro h; subst h; exact (Finset.mem_sdiff.mp heD).2 (Finset.mem_insert_self _ _)
+        · intro h; subst h; exact he₀_not_tf heS
+      have hD_le :
+          ∑ e ∈ D, linkOsc e F' ≤
+            (∑ e ∈ D, linkOsc e F) + (∑ e ∈ D, α e) * linkOsc e₀ F := by
+        rw [Finset.sum_mul, ← Finset.sum_add_distrib]
+        refine Finset.sum_le_sum fun e heD => ?_
+        have hne : e ≠ e₀ := fun h => by
+          subst h; exact (Finset.mem_sdiff.mp heD).2 (Finset.mem_insert_self _ _)
+        exact linkOsc_linkGibbsUpdate_ne_le hN e₀ hne hβ hF
+      have hS_le :
+          ∑ e ∈ S, linkOsc e F' ≤
+            (∑ e ∈ S, linkOsc e F) + (∑ e ∈ S, α e) * linkOsc e₀ F := by
+        rw [Finset.sum_mul, ← Finset.sum_add_distrib]
+        refine Finset.sum_le_sum fun e heS => ?_
+        have hne : e ≠ e₀ := fun h => by subst h; exact he₀_not_tf heS
+        exact linkOsc_linkGibbsUpdate_ne_le hN e₀ hne hβ hF
+      have hα_union :
+          (∑ e ∈ D, α e) + (72 * β) * (∑ e ∈ S, α e) ≤ 72 * β := by
+        have hS_α_nn : 0 ≤ ∑ e ∈ S, α e := Finset.sum_nonneg fun e _ => hα_nn e
+        calc
+          (∑ e ∈ D, α e) + (72 * β) * (∑ e ∈ S, α e)
+              ≤ (∑ e ∈ D, α e) + 1 * (∑ e ∈ S, α e) :=
+                add_le_add_right (mul_le_mul_of_nonneg_right hβ72 hS_α_nn) _
+          _ = ∑ e ∈ D ∪ S, α e := by rw [one_mul, ← Finset.sum_union hDS_disj]
+          _ ≤ ∑ e ∈ (Finset.univ : Finset (Link4D L)).erase e₀, α e :=
+                Finset.sum_le_sum_of_subset_of_nonneg hDS_sub (fun e _ _ => hα_nn e)
+          _ ≤ 72 * β := unweighted_dobrushin_row_sum_le e₀ hβ
+      have hosc_e₀_nn : 0 ≤ linkOsc e₀ F := linkOsc_nonneg e₀ hF
+      have hcomb :
+          (∑ e ∈ D, linkOsc e F') + (72 * β) * (∑ e ∈ S, linkOsc e F') ≤
+            (∑ e ∈ D, linkOsc e F) + (72 * β) * (∑ e ∈ insert e₀ S, linkOsc e F) := by
+        rw [Finset.sum_insert he₀_not_tf]
+        have h72_nn : 0 ≤ 72 * β := by positivity
+        have hmulS := mul_le_mul_of_nonneg_left hS_le h72_nn
+        have hmulα := mul_le_mul_of_nonneg_right hα_union hosc_e₀_nn
+        nlinarith
+      dsimp only [pastLinkGibbsSweep]
+      rw [htf_cons]
+      rw [hdone_split] at hstep
+      exact le_trans hstep hcomb
+
+/-- **Gauss–Seidel Single-Sweep Dobrushin Contraction Across `pastFoldedLinkList`**:
+Whenever `0 ≤ β` and `72 * β ≤ 1`, one full duplicate-free sweep across `pastFoldedLinkList L M m`
+contracts the inner-slab oscillation sum `∑ e ∈ pastFoldedLinkFinset L M m, linkOsc e F` by `72 * β`. -/
+theorem sum_linkOsc_pastFoldedLinkList_le {N : ℕ} (hN : 1 ≤ N)
+    {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)] (M m : ℕ)
+    {β : ℝ} (hβ : 0 ≤ β) (hβ72 : 72 * β ≤ 1)
+    {F : GaugeConfig N L → ℝ} (hF : Continuous F) :
+    ∑ e ∈ pastFoldedLinkFinset L M m,
+        linkOsc e (pastLinkGibbsSweep (pastFoldedLinkList L M m) β F) ≤
+      (72 * β) * (∑ e ∈ pastFoldedLinkFinset L M m, linkOsc e F) := by
+  have h := sum_linkOsc_pastLinkGibbsSweep_le_lyapunov hN (pastFoldedLinkFinset L M m)
+    (pastFoldedLinkList L M m) (Finset.nodup_toList _)
+    (fun e he => Finset.mem_toList.mp he) hβ hβ72 hF
+  unfold pastFoldedLinkList at h ⊢
+  rw [Finset.toList_toFinset, Finset.sdiff_self, Finset.sum_empty, zero_add] at h
+  exact h
+
+/-- `K` full sweeps across `pastFoldedLinkList L M m` contract the inner-slab oscillation sum by
+`(72 * β) ^ K` (`0 ≤ β`, `72 * β ≤ 1`). -/
+theorem sum_linkOsc_iteratedPastFoldedLinkList_le {N : ℕ} (hN : 1 ≤ N)
+    {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)] (M m K : ℕ)
+    {β : ℝ} (hβ : 0 ≤ β) (hβ72 : 72 * β ≤ 1)
+    {F : GaugeConfig N L → ℝ} (hF : Continuous F) :
+    ∑ e ∈ pastFoldedLinkFinset L M m,
+        linkOsc e (pastLinkGibbsSweep (iteratedPastFoldedLinkList L M m K) β F) ≤
+      (72 * β) ^ K * (∑ e ∈ pastFoldedLinkFinset L M m, linkOsc e F) := by
+  induction K with
+  | zero =>
+      simp [iteratedPastFoldedLinkList, pastLinkGibbsSweep]
+  | succ K ih =>
+      rw [iteratedPastFoldedLinkList_succ, pastLinkGibbsSweep_append]
+      have hK_cont : Continuous (pastLinkGibbsSweep (iteratedPastFoldedLinkList L M m K) β F) :=
+        continuous_pastLinkGibbsSweep _ β hF
+      calc
+        ∑ e ∈ pastFoldedLinkFinset L M m,
+            linkOsc e (pastLinkGibbsSweep (pastFoldedLinkList L M m) β
+              (pastLinkGibbsSweep (iteratedPastFoldedLinkList L M m K) β F))
+            ≤ (72 * β) *
+                (∑ e ∈ pastFoldedLinkFinset L M m,
+                  linkOsc e (pastLinkGibbsSweep (iteratedPastFoldedLinkList L M m K) β F)) :=
+              sum_linkOsc_pastFoldedLinkList_le hN M m hβ hβ72 hK_cont
+        _ ≤ (72 * β) * ((72 * β) ^ K * (∑ e ∈ pastFoldedLinkFinset L M m, linkOsc e F)) :=
+              mul_le_mul_of_nonneg_left ih (by positivity)
+        _ = (72 * β) ^ (K + 1) * (∑ e ∈ pastFoldedLinkFinset L M m, linkOsc e F) := by
+              rw [pow_succ']; ring
+
+theorem sum_linkOsc_pastFoldedLinkFinset_eq_spatialCollar {N : ℕ}
+    {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)] {M k m : ℕ} (hkm : k ≤ m)
+    {h : GaugeConfig N L → ℝ} (hh : Continuous h)
+    (hh_bd : ∀ U₁ U₂ : GaugeConfig N L,
+      (∀ e : Link4D L, IsFoldedBoundarySpatialLink M k e → U₁ e = U₂ e) → h U₁ = h U₂) :
+    ∑ e ∈ pastFoldedLinkFinset L M m, linkOsc e h =
+      ∑ e ∈ spatialCollarLinkFinset L M k, linkOsc e h := by
+  symm
+  refine Finset.sum_subset (fun e he => ?_) (fun e _ he_not => ?_)
+  · unfold spatialCollarLinkFinset at he
+    unfold pastFoldedLinkFinset
+    exact Finset.mem_filter.mpr ⟨Finset.mem_univ e,
+      IsPastFoldedLink.mono hkm (Finset.mem_filter.mp he).2.isPastFoldedLink⟩
+  · refine linkOsc_eq_zero_of_indep e hh fun U V₁ V₂ => hh_bd _ _ fun e' he'_bd => ?_
+    have hne : e' ≠ e := fun hEq =>
+      he_not (by subst hEq; exact Finset.mem_filter.mpr ⟨Finset.mem_univ _, he'_bd⟩)
+    rw [Function.update_of_ne hne, Function.update_of_ne hne]
+
+/-- **Quantitative Update-Sequence Selection, Residual Decay, and Two-Sided Haar-Variance-Sum
+Bounds Across All Spatial-Collar Observables (`1 ≤ ℓ`, `k + ℓ ≤ M`, `0 ≤ β`, `72 * β ≤ 1`)**:
+For **every** continuous observable `h` supported on `IsFoldedBoundarySpatialLink M k` (covering
+the entire target class of `HasSpatialCollarConditionalVarianceFloor`), choosing the `K`-sweep
+update sequence `es_K := iteratedPastFoldedLinkList L M (k + ℓ - 1) K` establishes:
+1. Non-decreasing monotonicity of both `pastLinkGibbsFluctSum` and `pastLinkHaarVarSum` in `K`;
+2. Exponential residual decay
+   `⟨(pastLinkGibbsSweep es_K β h - foldedTransfer M (k + ℓ - 1) β h)²⟩_β ≤
+    (72 β)^{2 K} (∑_{e ∈ collar} δ_e(h))²`;
+3. Two-sided `e^{±12 β}` comparison between `pastLinkHaarVarSum N L es_K β h` and the full block
+   conditional fluctuation `⟨(h - blockFoldedTransfer M k β ℓ h)²⟩_β`; and
+4. Exact convergence `pastLinkGibbsFluctSum N L es_K β h → ⟨(h - blockFoldedTransfer M k β ℓ h)²⟩_β`
+   as `K → ∞` whenever `72 * β < 1`. -/
+theorem iteratedPastFoldedLinkList_residual_and_haarVarSum_bounds_of_spatialCollar
+    {N : ℕ} (hN : 1 ≤ N) {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
+    {M k ℓ : ℕ} (heven : L 0 = 2 * M) (hℓ : 1 ≤ ℓ) (hkℓ : k + ℓ ≤ M)
+    {β : ℝ} (hβ : 0 ≤ β) (hβ72 : 72 * β ≤ 1)
+    {h : GaugeConfig N L → ℝ} (hh : Continuous h)
+    (hh_bd : ∀ U₁ U₂ : GaugeConfig N L,
+      (∀ e : Link4D L, IsFoldedBoundarySpatialLink M k e → U₁ e = U₂ e) → h U₁ = h U₂) :
+    let m := k + ℓ - 1
+    let O_collar := ∑ e ∈ spatialCollarLinkFinset L M k, linkOsc e h
+    Monotone (fun K => pastLinkGibbsFluctSum N L (iteratedPastFoldedLinkList L M m K) β h) ∧
+      Monotone (fun K => pastLinkHaarVarSum N L (iteratedPastFoldedLinkList L M m K) β h) ∧
+      (∀ K : ℕ,
+        wilsonExpectation N L β
+            (fun U =>
+              (pastLinkGibbsSweep (iteratedPastFoldedLinkList L M m K) β h U -
+                foldedTransfer M m β h U) ^ 2) ≤
+          (72 * β) ^ (2 * K) * O_collar ^ 2 ∧
+        Real.exp (-12 * β) *
+            pastLinkHaarVarSum N L (iteratedPastFoldedLinkList L M m K) β h ≤
+          wilsonExpectation N L β
+            (fun U => (h U - blockFoldedTransfer M k β ℓ h U) ^ 2) ∧
+        wilsonExpectation N L β
+            (fun U => (h U - blockFoldedTransfer M k β ℓ h U) ^ 2) ≤
+          Real.exp (12 * β) *
+              pastLinkHaarVarSum N L (iteratedPastFoldedLinkList L M m K) β h +
+            (72 * β) ^ (2 * K) * O_collar ^ 2) ∧
+      (72 * β < 1 →
+        Filter.Tendsto
+          (fun K => pastLinkGibbsFluctSum N L (iteratedPastFoldedLinkList L M m K) β h)
+          Filter.atTop
+          (nhds (wilsonExpectation N L β
+            (fun U => (h U - blockFoldedTransfer M k β ℓ h U) ^ 2)))) := by
+  set m : ℕ := k + ℓ - 1
+  have hm_lt : m < M := by omega
+  have hkm : k ≤ m := by omega
+  let O_collar : ℝ := ∑ e ∈ spatialCollarLinkFinset L M k, linkOsc e h
+  have hh_past_k : ∀ U₁ U₂ : GaugeConfig N L,
+      (∀ e : Link4D L, IsPastFoldedLink M k e → U₁ e = U₂ e) → h U₁ = h U₂ :=
+    fun _ _ heq => hh_bd _ _ fun e he => heq e he.isPastFoldedLink
+  have hh_past_m : ∀ U₁ U₂ : GaugeConfig N L,
+      (∀ e : Link4D L, IsPastFoldedLink M m e → U₁ e = U₂ e) → h U₁ = h U₂ :=
+    fun _ _ heq => hh_past_k _ _ fun e he => heq e (IsPastFoldedLink.mono hkm he)
+  have hblk_eq :
+      wilsonExpectation N L β (foldedCondVariance M m β h) =
+        wilsonExpectation N L β (fun U => (h U - blockFoldedTransfer M k β ℓ h U) ^ 2) := by
+    rw [wilsonExpectation_foldedCondVariance_eq heven hm_lt β hh hh_past_m,
+      blockFoldedTransfer_eq_foldedTransfer_last heven hℓ hkℓ β hh hh_past_k]
+  have hmono_fluct :
+      Monotone (fun K => pastLinkGibbsFluctSum N L (iteratedPastFoldedLinkList L M m K) β h) :=
+    monotone_nat_of_le_succ fun K => by
+      rw [iteratedPastFoldedLinkList_succ, pastLinkGibbsFluctSum_append]
+      linarith [pastLinkGibbsFluctSum_nonneg (N := N) (L := L)
+        (pastFoldedLinkList L M m) β
+        (pastLinkGibbsSweep (iteratedPastFoldedLinkList L M m K) β h)]
+  have hmono_haar :
+      Monotone (fun K => pastLinkHaarVarSum N L (iteratedPastFoldedLinkList L M m K) β h) :=
+    monotone_nat_of_le_succ fun K => by
+      rw [iteratedPastFoldedLinkList_succ, pastLinkHaarVarSum_append]
+      linarith [pastLinkHaarVarSum_nonneg (N := N) (L := L)
+        (pastFoldedLinkList L M m) β
+        (pastLinkGibbsSweep (iteratedPastFoldedLinkList L M m K) β h)]
+  have hosc_eq : ∑ e ∈ pastFoldedLinkFinset L M m, linkOsc e h = O_collar :=
+    sum_linkOsc_pastFoldedLinkFinset_eq_spatialCollar hkm hh hh_bd
+  have hO_nn : 0 ≤ O_collar :=
+    Finset.sum_nonneg fun e _ => linkOsc_nonneg e hh
+  have hK_bounds : ∀ K : ℕ,
+      wilsonExpectation N L β
+          (fun U =>
+            (pastLinkGibbsSweep (iteratedPastFoldedLinkList L M m K) β h U -
+              foldedTransfer M m β h U) ^ 2) ≤
+        (72 * β) ^ (2 * K) * O_collar ^ 2 ∧
+      Real.exp (-12 * β) *
+          pastLinkHaarVarSum N L (iteratedPastFoldedLinkList L M m K) β h ≤
+        wilsonExpectation N L β
+          (fun U => (h U - blockFoldedTransfer M k β ℓ h U) ^ 2) ∧
+      wilsonExpectation N L β
+          (fun U => (h U - blockFoldedTransfer M k β ℓ h U) ^ 2) ≤
+        Real.exp (12 * β) *
+            pastLinkHaarVarSum N L (iteratedPastFoldedLinkList L M m K) β h +
+          (72 * β) ^ (2 * K) * O_collar ^ 2 := by
+    intro K
+    let esK := iteratedPastFoldedLinkList L M m K
+    have hesK : ∀ e ∈ esK, IsPastFoldedLink M m e := fun _ he =>
+      mem_iteratedPastFoldedLinkList he
+    have hres1 := wilsonExpectation_pastLinkGibbsSweep_sub_foldedTransfer_sq_le
+      heven hm_lt esK hesK β hh hh_past_m
+    have hoscK := sum_linkOsc_iteratedPastFoldedLinkList_le hN M m K hβ hβ72 hh
+    rw [hosc_eq] at hoscK
+    have hoscK_nn :
+        0 ≤ ∑ e ∈ pastFoldedLinkFinset L M m, linkOsc e (pastLinkGibbsSweep esK β h) :=
+      Finset.sum_nonneg fun e _ => linkOsc_nonneg e (continuous_pastLinkGibbsSweep esK β hh)
+    have hsq_le :
+        (∑ e ∈ pastFoldedLinkFinset L M m, linkOsc e (pastLinkGibbsSweep esK β h)) ^ 2 ≤
+          ((72 * β) ^ K * O_collar) ^ 2 :=
+      pow_le_pow_left₀ hoscK_nn hoscK 2
+    have hpow_eq : ((72 * β) ^ K * O_collar) ^ 2 = (72 * β) ^ (2 * K) * O_collar ^ 2 := by
+      rw [mul_pow, ← pow_mul, mul_comm K 2]
+    have hres_le :
+        wilsonExpectation N L β
+            (fun U => (pastLinkGibbsSweep esK β h U - foldedTransfer M m β h U) ^ 2) ≤
+          (72 * β) ^ (2 * K) * O_collar ^ 2 :=
+      le_trans hres1 (hpow_eq ▸ hsq_le)
+    have hlow := exp_neg_twelve_mul_pastLinkHaarVarSum_le_foldedCondVariance
+      hN heven hm_lt esK hesK hβ hh hh_past_m
+    rw [hblk_eq] at hlow
+    have hdecomp := wilsonExpectation_foldedCondVariance_eq_pastLinkGibbsFluctSum
+      heven hm_lt esK hesK β hh hh_past_m
+    rw [hblk_eq] at hdecomp
+    have hup := pastLinkGibbsFluctSum_le_exp_twelve_mul_pastLinkHaarVarSum hN esK hβ hh
+    refine ⟨hres_le, hlow, by linarith⟩
+  refine ⟨hmono_fluct, hmono_haar, hK_bounds, fun hlt1 => ?_⟩
+  set target : ℝ :=
+    wilsonExpectation N L β (fun U => (h U - blockFoldedTransfer M k β ℓ h U) ^ 2)
+  have hrho_nn : 0 ≤ (72 * β) ^ 2 := sq_nonneg _
+  have hrho_lt1 : (72 * β) ^ 2 < 1 := by nlinarith
+  have hlim_zero :
+      Filter.Tendsto (fun K : ℕ => ((72 * β) ^ 2) ^ K * O_collar ^ 2)
+        Filter.atTop (nhds 0) := by
+    simpa only [zero_mul] using
+      (tendsto_pow_atTop_nhds_zero_of_lt_one hrho_nn hrho_lt1).mul_const (O_collar ^ 2)
+  have hlow_lim :
+      Filter.Tendsto (fun K : ℕ => target - ((72 * β) ^ 2) ^ K * O_collar ^ 2)
+        Filter.atTop (nhds target) := by
+    simpa only [sub_zero] using tendsto_const_nhds.sub hlim_zero
+  refine tendsto_of_tendsto_of_tendsto_of_le_of_le hlow_lim tendsto_const_nhds
+    (fun K => ?_) (fun K => ?_)
+  · let esK := iteratedPastFoldedLinkList L M m K
+    have hesK : ∀ e ∈ esK, IsPastFoldedLink M m e := fun _ he =>
+      mem_iteratedPastFoldedLinkList he
+    have hdecomp := wilsonExpectation_foldedCondVariance_eq_pastLinkGibbsFluctSum
+      heven hm_lt esK hesK β hh hh_past_m
+    rw [hblk_eq] at hdecomp
+    have hres := (hK_bounds K).1
+    have hpow : ((72 * β) ^ 2) ^ K = (72 * β) ^ (2 * K) := (pow_mul (72 * β) 2 K).symm
+    rw [hpow]
+    linarith
+  · let esK := iteratedPastFoldedLinkList L M m K
+    have hesK : ∀ e ∈ esK, IsPastFoldedLink M m e := fun _ he =>
+      mem_iteratedPastFoldedLinkList he
+    have hdecomp := wilsonExpectation_foldedCondVariance_eq_pastLinkGibbsFluctSum
+      heven hm_lt esK hesK β hh hh_past_m
+    rw [hblk_eq] at hdecomp
+    have hrem_nn : 0 ≤ wilsonExpectation N L β
+        (fun U => (pastLinkGibbsSweep esK β h U - foldedTransfer M m β h U) ^ 2) := by
+      unfold wilsonExpectation
+      exact div_nonneg
+        (integral_nonneg fun U => mul_nonneg (sq_nonneg _) (le_of_lt (boltzmannWeight_pos β U)))
+        (le_of_lt (partitionFunction_pos N L β))
+    linarith
+
+/-! ### All-Coupling (`β ≥ 0`) Plaquette-Disjoint Multi-Link Undistorted Haar-Variance Sum -/
+
+theorem linkGibbsUpdate_of_indep {N : ℕ} {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
+    (e₀ : Link4D L) (β : ℝ) {F : GaugeConfig N L → ℝ}
+    (hind : ∀ (U : GaugeConfig N L) (V : SUN N), F (Function.update U e₀ V) = F U)
+    (U : GaugeConfig N L) :
+    linkGibbsUpdate e₀ β F U = F U := by
+  unfold linkGibbsUpdate
+  have hpt : (fun V : SUN N => F (Function.update U e₀ V) * linkLocalKernel e₀ β U V) =
+      fun V => F U * linkLocalKernel e₀ β U V := by
+    funext V; rw [hind U V]
+  rw [hpt, integral_const_mul]
+  change (F U * linkLocalDenom e₀ β U) / linkLocalDenom e₀ β U = F U
+  exact mul_div_cancel_right₀ (F U) (ne_of_gt (linkLocalDenom_pos e₀ β U))
+
+theorem linkGibbsUpdate_add {N : ℕ} {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
+    (e₀ : Link4D L) (β : ℝ) {F G : GaugeConfig N L → ℝ}
+    (hF : Continuous F) (hG : Continuous G) (U : GaugeConfig N L) :
+    linkGibbsUpdate e₀ β (fun W => F W + G W) U =
+      linkGibbsUpdate e₀ β F U + linkGibbsUpdate e₀ β G U := by
+  have hcU : Continuous (fun V : SUN N => Function.update U e₀ V) :=
+    continuous_update_right_local e₀ U
+  unfold linkGibbsUpdate
+  have hpt : (fun V : SUN N =>
+      (F (Function.update U e₀ V) + G (Function.update U e₀ V)) * linkLocalKernel e₀ β U V) =
+      fun V => F (Function.update U e₀ V) * linkLocalKernel e₀ β U V +
+        G (Function.update U e₀ V) * linkLocalKernel e₀ β U V := by
+    funext V; ring
+  rw [hpt,
+    integral_add
+      (f := fun V => F (Function.update U e₀ V) * linkLocalKernel e₀ β U V)
+      (g := fun V => G (Function.update U e₀ V) * linkLocalKernel e₀ β U V)
+      (((hF.comp hcU).mul (continuous_linkLocalKernel_right e₀ β U)).integrable_of_hasCompactSupport
+        (HasCompactSupport.of_compactSpace _))
+      (((hG.comp hcU).mul (continuous_linkLocalKernel_right e₀ β U)).integrable_of_hasCompactSupport
+        (HasCompactSupport.of_compactSpace _)),
+    add_div]
+
+/-- When `e₀ ≠ e'` share **no** 4D plaquette (`sharedIncidentPlaquettes e₀ e' = ∅`), applying
+`linkGibbsUpdate e₀ β` to an `e'`-independent observable preserves `e'`-independence identically
+at every coupling `β`. -/
+theorem linkGibbsUpdate_indep_of_sharedIncidentPlaquettes_empty {N : ℕ}
+    {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
+    {e₀ e' : Link4D L} (hne : e₀ ≠ e') (hdisj : sharedIncidentPlaquettes e₀ e' = ∅)
+    (β : ℝ) {F : GaugeConfig N L → ℝ}
+    (hind : ∀ (U : GaugeConfig N L) (V : SUN N), F (Function.update U e' V) = F U)
+    (U : GaugeConfig N L) (W : SUN N) :
+    linkGibbsUpdate e₀ β F (Function.update U e' W) = linkGibbsUpdate e₀ β F U := by
+  have hcomm : ∀ V : SUN N,
+      Function.update (Function.update U e' W) e₀ V =
+        Function.update (Function.update U e₀ V) e' W :=
+    fun V => Function.update_comm hne.symm W V U
+  have hF_eq : ∀ V : SUN N,
+      F (Function.update (Function.update U e' W) e₀ V) = F (Function.update U e₀ V) := by
+    intro V
+    rw [hcomm V, hind]
+  have hnot_bd_all : ∀ p ∈ incidentPlaquettes e₀, e' ∉ boundaryFinset p := by
+    unfold sharedIncidentPlaquettes at hdisj
+    exact Finset.filter_eq_empty_iff.mp hdisj
+  have hker_eq : ∀ V : SUN N,
+      linkLocalKernel e₀ β (Function.update U e' W) V = linkLocalKernel e₀ β U V := by
+    intro V
+    have hsum_eq :
+        (∑ p ∈ incidentPlaquettes e₀,
+          (1 - ((plaquetteHolonomy (Function.update (Function.update U e' W) e₀ V) p).1.trace.re) /
+            (N : ℝ))) =
+        ∑ p ∈ incidentPlaquettes e₀,
+          (1 - ((plaquetteHolonomy (Function.update U e₀ V) p).1.trace.re) / (N : ℝ)) := by
+      refine Finset.sum_congr rfl fun p hp => ?_
+      have hhol :
+          plaquetteHolonomy (Function.update (Function.update U e' W) e₀ V) p =
+            plaquetteHolonomy (Function.update U e₀ V) p := by
+        rw [hcomm V, plaquetteHolonomy_update_of_not_mem_boundaryFinset (hnot_bd_all p hp)]
+      rw [hhol]
+    unfold linkLocalKernel linkLocalAction
+    rw [hsum_eq]
+  have hden_eq :
+      linkLocalDenom e₀ β (Function.update U e' W) = linkLocalDenom e₀ β U := by
+    unfold linkLocalDenom
+    exact integral_congr_ae (Filter.Eventually.of_forall hker_eq)
+  have hnum_eq :
+      (∫ V : SUN N,
+        F (Function.update (Function.update U e' W) e₀ V) *
+          linkLocalKernel e₀ β (Function.update U e' W) V ∂(sunHaar N)) =
+      ∫ V : SUN N, F (Function.update U e₀ V) * linkLocalKernel e₀ β U V ∂(sunHaar N) :=
+    integral_congr_ae (Filter.Eventually.of_forall fun V => by dsimp only; rw [hF_eq V, hker_eq V])
+  unfold linkGibbsUpdate
+  rw [hnum_eq, hden_eq]
+
+theorem linkHaarVariance_add_indep {N : ℕ} {L : Fin 4 → ℕ}
+    (e₀ : Link4D L) {F G : GaugeConfig N L → ℝ} (hF : Continuous F)
+    (hind : ∀ (U : GaugeConfig N L) (V : SUN N), G (Function.update U e₀ V) = G U)
+    (U : GaugeConfig N L) :
+    linkHaarVariance e₀ (fun W => F W + G W) U = linkHaarVariance e₀ F U := by
+  have hcU : Continuous (fun V : SUN N => Function.update U e₀ V) :=
+    continuous_update_right_local e₀ U
+  have hmean : linkHaarMean e₀ (fun W => F W + G W) U = linkHaarMean e₀ F U + G U := by
+    unfold linkHaarMean
+    have hpt : (fun V : SUN N => F (Function.update U e₀ V) + G (Function.update U e₀ V)) =
+        fun V => F (Function.update U e₀ V) + G U := by
+      funext V; rw [hind U V]
+    rw [hpt,
+      integral_add (f := fun V => F (Function.update U e₀ V)) (g := fun _ => G U)
+        ((hF.comp hcU).integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _))
+        (integrable_const (G U)),
+      integral_const]
+    have hreal : (sunHaar N).real Set.univ = 1 := by simp [Measure.real]
+    rw [hreal, one_smul]
+  unfold linkHaarVariance
+  refine integral_congr_ae (Filter.Eventually.of_forall fun V => ?_)
+  dsimp only
+  rw [hind U V, hmean]
+  ring
+
+private def pairListSumObs {N : ℕ} {L : Fin 4 → ℕ}
+    (items : List (Link4D L × (GaugeConfig N L → ℝ)))
+    (f₀ : GaugeConfig N L → ℝ) (U : GaugeConfig N L) : ℝ :=
+  (items.map (fun p => p.2 U)).sum + f₀ U
+
+private theorem continuous_pairListSumObs {N : ℕ} {L : Fin 4 → ℕ}
+    (items : List (Link4D L × (GaugeConfig N L → ℝ)))
+    {f₀ : GaugeConfig N L → ℝ}
+    (hcont : ∀ p ∈ items, Continuous p.2) (hf₀ : Continuous f₀) :
+    Continuous (pairListSumObs items f₀) := by
+  induction items with
+  | nil =>
+      have heq : pairListSumObs ([] : List (Link4D L × (GaugeConfig N L → ℝ))) f₀ = f₀ := by
+        funext U; simp [pairListSumObs]
+      rw [heq]
+      exact hf₀
+  | cons p rest ih =>
+      have hp : Continuous p.2 := hcont p List.mem_cons_self
+      have hrest : Continuous (pairListSumObs rest f₀) :=
+        ih (fun q hq => hcont q (List.mem_cons_of_mem p hq))
+      have heq : pairListSumObs (p :: rest) f₀ = fun U => p.2 U + pairListSumObs rest f₀ U := by
+        funext U; simp [pairListSumObs, add_assoc]
+      rw [heq]
+      exact hp.add hrest
+
+private theorem pairListSumObs_indep {N : ℕ} {L : Fin 4 → ℕ}
+    (items : List (Link4D L × (GaugeConfig N L → ℝ)))
+    (f₀ : GaugeConfig N L → ℝ) (e : Link4D L)
+    (hitems : ∀ p ∈ items, ∀ (U : GaugeConfig N L) (V : SUN N),
+      p.2 (Function.update U e V) = p.2 U)
+    (hf₀ : ∀ (U : GaugeConfig N L) (V : SUN N), f₀ (Function.update U e V) = f₀ U)
+    (U : GaugeConfig N L) (V : SUN N) :
+    pairListSumObs items f₀ (Function.update U e V) = pairListSumObs items f₀ U := by
+  induction items with
+  | nil => simp [pairListSumObs, hf₀ U V]
+  | cons p rest ih =>
+      have hp := hitems p List.mem_cons_self U V
+      have hr := ih (fun q hq => hitems q (List.mem_cons_of_mem p hq))
+      simp only [pairListSumObs, List.map_cons, List.sum_cons] at hr ⊢
+      linarith
+
+private theorem pastLinkHaarVarSum_pairListSumObs_eq {N : ℕ}
+    {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
+    (items : List (Link4D L × (GaugeConfig N L → ℝ)))
+    (β : ℝ) {f₀ : GaugeConfig N L → ℝ}
+    (hcont : ∀ p ∈ items, Continuous p.2) (hf₀ : Continuous f₀)
+    (hpair : items.Pairwise (fun p q =>
+      p.1 ≠ q.1 ∧ sharedIncidentPlaquettes p.1 q.1 = ∅ ∧
+        (∀ (U : GaugeConfig N L) (V : SUN N), p.2 (Function.update U q.1 V) = p.2 U) ∧
+        (∀ (U : GaugeConfig N L) (V : SUN N), q.2 (Function.update U p.1 V) = q.2 U)))
+    (hf₀_indep : ∀ p ∈ items, ∀ (U : GaugeConfig N L) (V : SUN N),
+      f₀ (Function.update U p.1 V) = f₀ U) :
+    pastLinkHaarVarSum N L (items.map Prod.fst) β (pairListSumObs items f₀) =
+      (items.map (fun p => wilsonExpectation N L β (linkHaarVariance p.1 p.2))).sum := by
+  induction items generalizing f₀ with
+  | nil =>
+      simp [pastLinkHaarVarSum]
+  | cons p rest ih =>
+      rcases List.pairwise_cons.mp hpair with ⟨hp_rest, hrest_pair⟩
+      have hp_cont : Continuous p.2 := hcont p List.mem_cons_self
+      have hrest_cont : ∀ q ∈ rest, Continuous q.2 :=
+        fun q hq => hcont q (List.mem_cons_of_mem p hq)
+      have hrest_obs_cont : Continuous (pairListSumObs rest f₀) :=
+        continuous_pairListSumObs rest hrest_cont hf₀
+      have hrest_indep_p : ∀ (U : GaugeConfig N L) (V : SUN N),
+          pairListSumObs rest f₀ (Function.update U p.1 V) = pairListSumObs rest f₀ U :=
+        pairListSumObs_indep rest f₀ p.1
+          (fun q hq => (hp_rest q hq).2.2.2)
+          (hf₀_indep p List.mem_cons_self)
+      have hsum_split : pairListSumObs (p :: rest) f₀ =
+          fun U => p.2 U + pairListSumObs rest f₀ U := by
+        funext U; simp [pairListSumObs, add_assoc]
+      have hvar_eq :
+          linkHaarVariance p.1 (pairListSumObs (p :: rest) f₀) = linkHaarVariance p.1 p.2 := by
+        funext U
+        rw [hsum_split]
+        exact linkHaarVariance_add_indep p.1 hp_cont hrest_indep_p U
+      let f₀' : GaugeConfig N L → ℝ := fun U => f₀ U + linkGibbsUpdate p.1 β p.2 U
+      have hf₀'_cont : Continuous f₀' := hf₀.add (continuous_linkGibbsUpdate p.1 β hp_cont)
+      have hupd_eq :
+          linkGibbsUpdate p.1 β (pairListSumObs (p :: rest) f₀) =
+            pairListSumObs rest f₀' := by
+        funext U
+        rw [hsum_split, linkGibbsUpdate_add p.1 β hp_cont hrest_obs_cont U,
+          linkGibbsUpdate_of_indep p.1 β hrest_indep_p U]
+        dsimp only [pairListSumObs, f₀']
+        ring
+      have hf₀'_indep : ∀ q ∈ rest, ∀ (U : GaugeConfig N L) (V : SUN N),
+          f₀' (Function.update U q.1 V) = f₀' U := by
+        intro q hq U V
+        rcases hp_rest q hq with ⟨hne, hdisj, hp_ind_q, _⟩
+        dsimp only [f₀']
+        rw [hf₀_indep q (List.mem_cons_of_mem p hq) U V,
+          linkGibbsUpdate_indep_of_sharedIncidentPlaquettes_empty hne hdisj β hp_ind_q U V]
+      simp only [List.map_cons, pastLinkHaarVarSum, List.sum_cons]
+      rw [hvar_eq, hupd_eq, ih hrest_cont hf₀'_cont hrest_pair hf₀'_indep]
+
+/-- **All-Coupling Plaquette-Disjoint Multi-Link Undistorted Haar-Variance Collapse**:
+For any finite family of pairwise distinct, plaquette-disjoint links `links : Fin r → Link4D L`
+and additive observable `h U = (∑ i, fs i U) + f₀ U` where `fs i` does not depend on `links j`
+for `j ≠ i` and `f₀` does not depend on any `links i`, intermediate heat-bath distortion along
+`List.ofFn links` vanishes identically at **every** coupling `β`:
+`pastLinkHaarVarSum N L (List.ofFn links) β h = ∑ i, ⟨linkHaarVariance (links i) (fs i)⟩_β`. -/
+theorem pastLinkHaarVarSum_eq_sum_of_plaquetteDisjoint {N : ℕ}
+    {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)] {r : ℕ}
+    (links : Fin r → Link4D L) (fs : Fin r → GaugeConfig N L → ℝ)
+    (f₀ : GaugeConfig N L → ℝ) (β : ℝ)
+    (hfs_cont : ∀ i : Fin r, Continuous (fs i)) (hf₀_cont : Continuous f₀)
+    (hdisj : ∀ i j : Fin r, i ≠ j →
+      links i ≠ links j ∧ sharedIncidentPlaquettes (links i) (links j) = ∅)
+    (hfs_indep : ∀ i j : Fin r, i ≠ j →
+      ∀ (U : GaugeConfig N L) (V : SUN N), fs i (Function.update U (links j) V) = fs i U)
+    (hf₀_indep : ∀ i : Fin r,
+      ∀ (U : GaugeConfig N L) (V : SUN N), f₀ (Function.update U (links i) V) = f₀ U) :
+    pastLinkHaarVarSum N L (List.ofFn links) β (fun U => (∑ i : Fin r, fs i U) + f₀ U) =
+      ∑ i : Fin r, wilsonExpectation N L β (linkHaarVariance (links i) (fs i)) := by
+  let items : List (Link4D L × (GaugeConfig N L → ℝ)) :=
+    List.ofFn (fun i : Fin r => (links i, fs i))
+  have hfst : items.map Prod.fst = List.ofFn links := by
+    simp [items, Function.comp_def]
+  have hobs : (fun U : GaugeConfig N L => (∑ i : Fin r, fs i U) + f₀ U) =
+      pairListSumObs items f₀ := by
+    funext U
+    unfold pairListSumObs
+    have hmap : items.map (fun p => p.2 U) = List.ofFn (fun i : Fin r => fs i U) := by
+      simp [items, Function.comp_def]
+    rw [hmap, List.sum_ofFn]
+  have hcont_items : ∀ p ∈ items, Continuous p.2 := by
+    intro p hp
+    rcases List.mem_ofFn.mp hp with ⟨i, rfl⟩
+    exact hfs_cont i
+  have hpair_items : items.Pairwise (fun p q =>
+      p.1 ≠ q.1 ∧ sharedIncidentPlaquettes p.1 q.1 = ∅ ∧
+        (∀ (U : GaugeConfig N L) (V : SUN N), p.2 (Function.update U q.1 V) = p.2 U) ∧
+        (∀ (U : GaugeConfig N L) (V : SUN N), q.2 (Function.update U p.1 V) = q.2 U)) := by
+    rw [List.pairwise_ofFn]
+    intro i j hij
+    have hne : i ≠ j := ne_of_lt hij
+    exact ⟨(hdisj i j hne).1, (hdisj i j hne).2, hfs_indep i j hne, hfs_indep j i hne.symm⟩
+  have hf₀_items : ∀ p ∈ items, ∀ (U : GaugeConfig N L) (V : SUN N),
+      f₀ (Function.update U p.1 V) = f₀ U := by
+    intro p hp
+    rcases List.mem_ofFn.mp hp with ⟨i, rfl⟩
+    exact hf₀_indep i
+  have hres := pastLinkHaarVarSum_pairListSumObs_eq items β
+    hcont_items hf₀_cont hpair_items hf₀_items
+  rw [hfst, ← hobs] at hres
+  rw [hres]
+  have hmap2 : items.map (fun p => wilsonExpectation N L β (linkHaarVariance p.1 p.2)) =
+      List.ofFn (fun i : Fin r => wilsonExpectation N L β (linkHaarVariance (links i) (fs i))) := by
+    simp [items, Function.comp_def]
+  rw [hmap2, List.sum_ofFn]
+
+/-- **All-Coupling (`β ≥ 0`) Volume-Free Extensive Multi-Link Haar-Variance Lower Bound on Block
+Conditional Fluctuation (`1 ≤ ℓ`, `k + ℓ ≤ M`)**:
+Combines `exp_neg_twelve_mul_pastLinkHaarVarSum_le_foldedCondVariance` with
+`pastLinkHaarVarSum_eq_sum_of_plaquetteDisjoint` to eliminate both full-slice Doeblin spatial-volume
+loss and intermediate heat-bath distortion across separated multi-site observables. -/
+theorem exp_neg_twelve_mul_sum_linkHaarVariance_le_blockFoldedTransfer_fluct
+    {N : ℕ} (hN : 1 ≤ N) {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
+    {M k ℓ r : ℕ} (heven : L 0 = 2 * M) (hℓ : 1 ≤ ℓ) (hkℓ : k + ℓ ≤ M)
+    {β : ℝ} (hβ : 0 ≤ β)
+    (links : Fin r → Link4D L) (fs : Fin r → GaugeConfig N L → ℝ)
+    (f₀ : GaugeConfig N L → ℝ)
+    (hlinks_past : ∀ i : Fin r, IsPastFoldedLink M (k + ℓ - 1) (links i))
+    (hfs_cont : ∀ i : Fin r, Continuous (fs i)) (hf₀_cont : Continuous f₀)
+    (hdisj : ∀ i j : Fin r, i ≠ j →
+      links i ≠ links j ∧ sharedIncidentPlaquettes (links i) (links j) = ∅)
+    (hfs_indep : ∀ i j : Fin r, i ≠ j →
+      ∀ (U : GaugeConfig N L) (V : SUN N), fs i (Function.update U (links j) V) = fs i U)
+    (hf₀_indep : ∀ i : Fin r,
+      ∀ (U : GaugeConfig N L) (V : SUN N), f₀ (Function.update U (links i) V) = f₀ U)
+    (hsupp : ∀ U₁ U₂ : GaugeConfig N L,
+      (∀ e : Link4D L, IsPastFoldedLink M k e → U₁ e = U₂ e) →
+        (∑ i : Fin r, fs i U₁) + f₀ U₁ = (∑ i : Fin r, fs i U₂) + f₀ U₂) :
+    let h := fun U : GaugeConfig N L => (∑ i : Fin r, fs i U) + f₀ U
+    Real.exp (-12 * β) *
+        (∑ i : Fin r, wilsonExpectation N L β (linkHaarVariance (links i) (fs i))) ≤
+      wilsonExpectation N L β (fun U => (h U - blockFoldedTransfer M k β ℓ h U) ^ 2) := by
+  let h : GaugeConfig N L → ℝ := fun U => (∑ i : Fin r, fs i U) + f₀ U
+  have hh_cont : Continuous h :=
+    (continuous_finsetSum Finset.univ fun i _ => hfs_cont i).add hf₀_cont
+  set m : ℕ := k + ℓ - 1
+  have hm_lt : m < M := by omega
+  have hh_supp_m : ∀ U₁ U₂ : GaugeConfig N L,
+      (∀ e : Link4D L, IsPastFoldedLink M m e → U₁ e = U₂ e) → h U₁ = h U₂ :=
+    fun _ _ heq => hsupp _ _ fun e he =>
+      heq e (IsPastFoldedLink.mono (by omega : k ≤ m) he)
+  have hmem : ∀ e ∈ List.ofFn links, IsPastFoldedLink M m e := by
+    intro e he
+    rcases List.mem_ofFn.mp he with ⟨i, rfl⟩
+    exact hlinks_past i
+  have hlow := exp_neg_twelve_mul_pastLinkHaarVarSum_le_foldedCondVariance
+    hN heven hm_lt (List.ofFn links) hmem hβ hh_cont hh_supp_m
+  rw [pastLinkHaarVarSum_eq_sum_of_plaquetteDisjoint links fs f₀ β
+    hfs_cont hf₀_cont hdisj hfs_indep hf₀_indep,
+    wilsonExpectation_foldedCondVariance_eq heven hm_lt β hh_cont hh_supp_m,
+    ← blockFoldedTransfer_eq_foldedTransfer_last heven hℓ hkℓ β hh_cont hsupp] at hlow
+  exact hlow
+
 end TruthMines.YangMills4DMassGap

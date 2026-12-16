@@ -8568,4 +8568,558 @@ theorem exists_subseq_spIso_A1ppCertified_osQuotient_and_continuousTime_massGap_
     have h := hH_sand t ht
     rwa [hlog_c] at h
 
+/-! ## Section 13: Separated Multi-Clover Extensive Block Fluctuation Floor, Two-Sided Log-Convex
+Step-Ratio Sandwich on `[m / 2, m]`, and Strict Non-Equivalence Counterexample -/
+
+/-- Canonical spatial link `(shiftSite (update x 0 0) 1, 2)` on slice `x_0 = 0` belonging to
+exactly one of the 12 plaquettes of `zeroSliceOctahedralScalarPlaquette x`. -/
+def octahedralCloverAnchorLink {L : Fin 4 → ℕ} (x : Site4D L) : Link4D L :=
+  plaquetteBoundaryLinks (zeroSliceCloverPlaquette x (⟨(0, 1), by decide⟩, false, false)) 1
+
+private theorem linkHaarVariance_const_mul_oct {N : ℕ} {L : Fin 4 → ℕ}
+    (e₀ : Link4D L) (c : ℝ) (F : GaugeConfig N L → ℝ)
+    (U : GaugeConfig N L) :
+    linkHaarVariance e₀ (fun W => c * F W) U = c ^ 2 * linkHaarVariance e₀ F U := by
+  have hmean : linkHaarMean e₀ (fun W => c * F W) U = c * linkHaarMean e₀ F U := by
+    unfold linkHaarMean
+    exact integral_const_mul c _
+  unfold linkHaarVariance
+  have hpt : (fun V : SUN N => (c * F (Function.update U e₀ V) -
+      linkHaarMean e₀ (fun W => c * F W) U) ^ 2) =
+      fun V => c ^ 2 * (F (Function.update U e₀ V) - linkHaarMean e₀ F U) ^ 2 := by
+    funext V; rw [hmean]; ring
+  rw [hpt, integral_const_mul]
+
+/-- **All-Coupling (`β ≥ 0`) 4D-Volume-Uniform Extensive Multi-Clover Block Conditional
+Fluctuation Lower Bound (`1 ≤ ℓ ≤ M`)**:
+Applies `exp_neg_twelve_mul_sum_linkHaarVariance_le_blockFoldedTransfer_fluct` across any family of
+separated `O_h` clovers `sites : Fin r → Site4D L` whose anchor links `octahedralCloverAnchorLink (sites i)`
+are pairwise plaquette-disjoint and do not touch `zeroSliceOctahedralScalarPlaquette (sites j)` for
+`j ≠ i`: intermediate `linkGibbsUpdate` distortion vanishes identically and
+`(1 / 144) e^{-12 β} haarTraceVariance N * ∑ i, (coeff i)² ≤ ⟨(H - blockFoldedTransfer M 0 β ℓ H)²⟩_β`
+(preserving an `O(1)` volume-independent lower bound even for unit-ℓ² macroscopically averaged sums
+`∑ i, (coeff i)² = 1` across `r → ∞`, while uniform `q₀ < 1` across arbitrary delocalized collar
+observables as `β → ∞` remains open). -/
+theorem wilsonExpectation_blockFoldedTransfer_fluct_sum_octahedralPlaquette_ge
+    {N : ℕ} (hN : 2 ≤ N) {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
+    {M ℓ r : ℕ} (heven : L 0 = 2 * M) (hℓ : 1 ≤ ℓ) (hℓM : ℓ ≤ M)
+    (hLs : ∀ i : Fin 3, 3 ≤ L i.succ) {β : ℝ} (hβ : 0 ≤ β)
+    (sites : Fin r → Site4D L) (coeff : Fin r → ℝ)
+    (hdisj : ∀ i j : Fin r, i ≠ j →
+      octahedralCloverAnchorLink (sites i) ≠ octahedralCloverAnchorLink (sites j) ∧
+        sharedIncidentPlaquettes
+          (octahedralCloverAnchorLink (sites i))
+          (octahedralCloverAnchorLink (sites j)) = ∅)
+    (hclover_sep : ∀ i j : Fin r, i ≠ j →
+      ∀ (U : GaugeConfig N L) (V : SUN N),
+        zeroSliceOctahedralScalarPlaquette (sites i)
+          (Function.update U (octahedralCloverAnchorLink (sites j)) V) =
+          zeroSliceOctahedralScalarPlaquette (sites i) U) :
+    let H : GaugeConfig N L → ℝ :=
+      fun U => ∑ i : Fin r, coeff i * zeroSliceOctahedralScalarPlaquette (sites i) U
+    (1 / 144 : ℝ) * Real.exp (-12 * β) * haarTraceVariance N *
+        (∑ i : Fin r, (coeff i) ^ 2) ≤
+      wilsonExpectation N L β
+        (fun U => (H U - blockFoldedTransfer M 0 β ℓ H U) ^ 2) := by
+  have hN1 : 1 ≤ N := by omega
+  have hL0 : 2 ≤ L 0 := by omega
+  let links : Fin r → Link4D L := fun i => octahedralCloverAnchorLink (sites i)
+  let fs : Fin r → GaugeConfig N L → ℝ :=
+    fun i U => coeff i * zeroSliceOctahedralScalarPlaquette (sites i) U
+  let f₀ : GaugeConfig N L → ℝ := fun _ => 0
+  have hlinks_past : ∀ i : Fin r, IsPastFoldedLink M (0 + ℓ - 1) (links i) := by
+    intro i
+    have hp0 : IsPastFoldedLink M 0 (links i) := by
+      rw [isPastFoldedLink_zero_iff heven]
+      have hdef : links i = (shiftSite (Function.update (sites i) 0 0) 1, (2 : Fin 4)) := rfl
+      rw [hdef]
+      exact ⟨show (2 : Fin 4) ≠ 0 by decide, by simp [shiftSite]⟩
+    exact IsPastFoldedLink.mono (Nat.zero_le _) hp0
+  have hfs_cont : ∀ i : Fin r, Continuous (fs i) :=
+    fun i => continuous_const.mul (continuous_zeroSliceOctahedralScalarPlaquette (sites i))
+  have hfs_indep : ∀ i j : Fin r, i ≠ j →
+      ∀ (U : GaugeConfig N L) (V : SUN N), fs i (Function.update U (links j) V) = fs i U := by
+    intro i j hij U V
+    dsimp only [fs, links]
+    rw [hclover_sep i j hij U V]
+  have hsupp : ∀ U₁ U₂ : GaugeConfig N L,
+      (∀ e : Link4D L, IsPastFoldedLink M 0 e → U₁ e = U₂ e) →
+        (∑ i : Fin r, fs i U₁) + f₀ U₁ = (∑ i : Fin r, fs i U₂) + f₀ U₂ := by
+    intro U₁ U₂ heq
+    dsimp only [fs, f₀]
+    rw [add_zero, add_zero]
+    refine Finset.sum_congr rfl fun i _ => ?_
+    rw [isZeroSliceSpatialObservable_zeroSliceOctahedralScalarPlaquette (sites i) U₁ U₂
+      fun ⟨y, μ⟩ hμ hy0 => heq (y, μ) ((isPastFoldedLink_zero_iff heven (y, μ)).mpr ⟨hμ, hy0⟩)]
+  have hmain := exp_neg_twelve_mul_sum_linkHaarVariance_le_blockFoldedTransfer_fluct
+    hN1 heven hℓ (by omega : 0 + ℓ ≤ M) hβ links fs f₀
+    hlinks_past hfs_cont continuous_const hdisj hfs_indep (fun _ _ _ => rfl) hsupp
+  let H : GaugeConfig N L → ℝ :=
+    fun U => ∑ i : Fin r, coeff i * zeroSliceOctahedralScalarPlaquette (sites i) U
+  have hH_eq : (fun U : GaugeConfig N L => (∑ i : Fin r, fs i U) + f₀ U) = H := by
+    funext U; simp [fs, f₀, H]
+  change Real.exp (-12 * β) *
+      (∑ i : Fin r, wilsonExpectation N L β (linkHaarVariance (links i) (fs i))) ≤
+    wilsonExpectation N L β
+      (fun U => (((fun W => (∑ i : Fin r, fs i W) + f₀ W) U) -
+        blockFoldedTransfer M 0 β ℓ (fun W => (∑ i : Fin r, fs i W) + f₀ W) U) ^ 2) at hmain
+  rw [hH_eq] at hmain
+  have hterm_ge : ∀ i : Fin r,
+      (coeff i) ^ 2 * ((1 / 144 : ℝ) * haarTraceVariance N) ≤
+        wilsonExpectation N L β (linkHaarVariance (links i) (fs i)) := by
+    intro i
+    have hpt : ∀ U : GaugeConfig N L,
+        (coeff i) ^ 2 * ((1 / 144 : ℝ) * haarTraceVariance N) ≤
+          linkHaarVariance (links i) (fs i) U := by
+      intro U
+      dsimp only [fs, links, octahedralCloverAnchorLink]
+      rw [linkHaarVariance_const_mul_oct _ (coeff i)
+        (zeroSliceOctahedralScalarPlaquette (sites i)) U]
+      exact mul_le_mul_of_nonneg_left
+        (linkHaarVariance_zeroSliceOctahedralScalarPlaquette_ge hL0 hLs (sites i) U)
+        (sq_nonneg (coeff i))
+    rw [← wilsonExpectation_const (N := N) (L := L) β
+      ((coeff i) ^ 2 * ((1 / 144 : ℝ) * haarTraceVariance N))]
+    unfold wilsonExpectation
+    refine div_le_div_of_nonneg_right ?_ (le_of_lt (partitionFunction_pos N L β))
+    exact integral_mono
+      ((continuous_const.mul (continuous_boltzmannWeight β)).integrable_of_hasCompactSupport
+        (HasCompactSupport.of_compactSpace _))
+      (((continuous_linkHaarVariance (links i) (hfs_cont i)).mul
+        (continuous_boltzmannWeight β)).integrable_of_hasCompactSupport
+        (HasCompactSupport.of_compactSpace _))
+      fun U => mul_le_mul_of_nonneg_right (hpt U) (le_of_lt (boltzmannWeight_pos β U))
+  have hsum_ge :
+      (∑ i : Fin r, (coeff i) ^ 2) * ((1 / 144 : ℝ) * haarTraceVariance N) ≤
+        ∑ i : Fin r, wilsonExpectation N L β (linkHaarVariance (links i) (fs i)) := by
+    rw [Finset.sum_mul]
+    exact Finset.sum_le_sum fun i _ => hterm_ge i
+  calc
+    (1 / 144 : ℝ) * Real.exp (-12 * β) * haarTraceVariance N * (∑ i : Fin r, (coeff i) ^ 2)
+        = Real.exp (-12 * β) *
+            ((∑ i : Fin r, (coeff i) ^ 2) * ((1 / 144 : ℝ) * haarTraceVariance N)) := by ring
+    _ ≤ Real.exp (-12 * β) *
+          (∑ i : Fin r, wilsonExpectation N L β (linkHaarVariance (links i) (fs i))) :=
+        mul_le_mul_of_nonneg_left hsum_ge (le_of_lt (Real.exp_pos _))
+    _ ≤ _ := hmain
+
+/-- **Two-Sided Log-Convex Single-Step Sandwich for `halfIntervalLogStepSum` on `[m / 2, m]`**:
+For any strictly positive sequence `C` on `[m / 2, m + 1]` that is unit-step log-convex on
+`[m / 2 + 1, m]` (`(C τ)² ≤ C (τ - 1) * C (τ + 1)`), the single-step logarithmic effective mass
+`τ ↦ log (C τ / C (τ + 1))` is monotone non-increasing across `[m / 2, m]`, yielding:
+`(m - m / 2) * log (C m / C (m + 1)) ≤ halfIntervalLogStepSum C m ≤ (m - m / 2) * log (C (m / 2) / C (m / 2 + 1))`.
+In particular, while `halfIntervalLogStepSum C m ≤ B_half` implies the right-endpoint single-step
+bound at `t = m`, the reverse implication holds from a single-step effective-mass ceiling at the
+**left endpoint** `t = m / 2` (and fails from the right endpoint `t = m`; see
+`twoExpLogConvexProfile_rightStepBounded_but_halfIntervalLogStepSum_atTop`). -/
+theorem halfIntervalLogStepSum_sandwich_of_logConvex (C : ℕ → ℝ) {m : ℕ} (hm2 : 2 ≤ m)
+    (hpos : ∀ τ : ℕ, m / 2 ≤ τ → τ ≤ m + 1 → 0 < C τ)
+    (hlc : ∀ τ : ℕ, m / 2 + 1 ≤ τ → τ ≤ m → (C τ) ^ 2 ≤ C (τ - 1) * C (τ + 1)) :
+    (∀ d ∈ Finset.range (m - m / 2),
+      Real.log (C m / C (m + 1)) ≤ Real.log (C (m / 2 + d) / C (m / 2 + d + 1)) ∧
+        Real.log (C (m / 2 + d) / C (m / 2 + d + 1)) ≤
+          Real.log (C (m / 2) / C (m / 2 + 1))) ∧
+      ((m - m / 2 : ℕ) : ℝ) * Real.log (C m / C (m + 1)) ≤ halfIntervalLogStepSum C m ∧
+      halfIntervalLogStepSum C m ≤
+        ((m - m / 2 : ℕ) : ℝ) * Real.log (C (m / 2) / C (m / 2 + 1)) := by
+  have hstep_antitone : ∀ j : ℕ, j < m - m / 2 →
+      C (m / 2 + (j + 1)) / C (m / 2 + (j + 1) + 1) ≤
+        C (m / 2 + j) / C (m / 2 + j + 1) := by
+    intro j hj
+    let τ : ℕ := m / 2 + j + 1
+    have hτ_lo : m / 2 + 1 ≤ τ := by dsimp only [τ]; omega
+    have hτ_hi : τ ≤ m := by dsimp only [τ]; omega
+    have h1 := hlc τ hτ_lo hτ_hi
+    have hprev_pos : 0 < C (τ - 1) := hpos (τ - 1) (by dsimp only [τ]; omega) (by dsimp only [τ]; omega)
+    have hcurr_pos : 0 < C τ := hpos τ (by dsimp only [τ]; omega) (by dsimp only [τ]; omega)
+    have hnext_pos : 0 < C (τ + 1) := hpos (τ + 1) (by dsimp only [τ]; omega) (by dsimp only [τ]; omega)
+    have hdiv : C τ / C (τ + 1) ≤ C (τ - 1) / C τ := by
+      rw [div_le_div_iff₀ hnext_pos hcurr_pos]
+      nlinarith
+    have hlhs : C (m / 2 + (j + 1)) / C (m / 2 + (j + 1) + 1) = C τ / C (τ + 1) := by
+      have h1_eq : m / 2 + (j + 1) = τ := by dsimp only [τ]; omega
+      rw [h1_eq]
+    have hrhs : C (m / 2 + j) / C (m / 2 + j + 1) = C (τ - 1) / C τ := by
+      have h2_eq : m / 2 + j = τ - 1 := by dsimp only [τ]; omega
+      have h3_eq : m / 2 + j + 1 = τ := rfl
+      rw [h3_eq, ← h2_eq]
+    rw [hlhs, hrhs]
+    exact hdiv
+  have hchain : ∀ a b : ℕ, a ≤ b → b ≤ m - m / 2 →
+      C (m / 2 + b) / C (m / 2 + b + 1) ≤ C (m / 2 + a) / C (m / 2 + a + 1) := by
+    intro a b hab hb
+    induction b with
+    | zero =>
+        have ha0 : a = 0 := by omega
+        subst ha0; exact le_rfl
+    | succ b ih =>
+        by_cases heq : a = b + 1
+        · subst heq; exact le_rfl
+        · exact le_trans (hstep_antitone b (by omega)) (ih (by omega) (by omega))
+  have hterm : ∀ d ∈ Finset.range (m - m / 2),
+      Real.log (C m / C (m + 1)) ≤ Real.log (C (m / 2 + d) / C (m / 2 + d + 1)) ∧
+        Real.log (C (m / 2 + d) / C (m / 2 + d + 1)) ≤
+          Real.log (C (m / 2) / C (m / 2 + 1)) := by
+    intro d hd
+    have hd_lt : d < m - m / 2 := Finset.mem_range.mp hd
+    have hlo_div := hchain d (m - m / 2) (by omega) le_rfl
+    have hhi_div := hchain 0 d (Nat.zero_le d) (by omega)
+    have hm_eq : m / 2 + (m - m / 2) = m := by omega
+    rw [hm_eq] at hlo_div
+    simp only [Nat.add_zero] at hhi_div
+    have hpos_m : 0 < C m / C (m + 1) :=
+      div_pos (hpos m (by omega) (by omega)) (hpos (m + 1) (by omega) le_rfl)
+    have hpos_d : 0 < C (m / 2 + d) / C (m / 2 + d + 1) :=
+      div_pos (hpos _ (by omega) (by omega)) (hpos _ (by omega) (by omega))
+    exact ⟨Real.log_le_log hpos_m hlo_div, Real.log_le_log hpos_d hhi_div⟩
+  refine ⟨hterm, ?_, ?_⟩
+  · unfold halfIntervalLogStepSum
+    calc
+      ((m - m / 2 : ℕ) : ℝ) * Real.log (C m / C (m + 1))
+          = ∑ _d ∈ Finset.range (m - m / 2), Real.log (C m / C (m + 1)) := by simp
+      _ ≤ ∑ d ∈ Finset.range (m - m / 2), Real.log (C (m / 2 + d) / C (m / 2 + d + 1)) :=
+          Finset.sum_le_sum fun d hd => (hterm d hd).1
+  · unfold halfIntervalLogStepSum
+    calc
+      ∑ d ∈ Finset.range (m - m / 2), Real.log (C (m / 2 + d) / C (m / 2 + d + 1))
+          ≤ ∑ _d ∈ Finset.range (m - m / 2), Real.log (C (m / 2) / C (m / 2 + 1)) :=
+            Finset.sum_le_sum fun d hd => (hterm d hd).2
+      _ = ((m - m / 2 : ℕ) : ℝ) * Real.log (C (m / 2) / C (m / 2 + 1)) := by simp
+
+/-- **Reverse Sufficient Condition from Half-Interval Left Endpoint (`t = m / 2`)**:
+Under unit-step log-convexity on `[m / 2 + 1, m]`, a single-step effective-mass ceiling
+`exp(-κ) * C (m / 2) ≤ C (m / 2 + 1)` at the start of the half-interval implies
+`halfIntervalLogStepSum C m ≤ (m - m / 2) * κ` and `exp(-((m - m / 2) * κ)) * C (m / 2) ≤ C m`. -/
+theorem halfIntervalLogStepSum_le_of_leftEndpoint_step (C : ℕ → ℝ) {m : ℕ} (hm2 : 2 ≤ m)
+    (hpos : ∀ τ : ℕ, m / 2 ≤ τ → τ ≤ m + 1 → 0 < C τ)
+    (hlc : ∀ τ : ℕ, m / 2 + 1 ≤ τ → τ ≤ m → (C τ) ^ 2 ≤ C (τ - 1) * C (τ + 1))
+    {κ : ℝ} (hleft : Real.exp (-κ) * C (m / 2) ≤ C (m / 2 + 1)) :
+    halfIntervalLogStepSum C m ≤ ((m - m / 2 : ℕ) : ℝ) * κ ∧
+      Real.exp (-(((m - m / 2 : ℕ) : ℝ) * κ)) * C (m / 2) ≤ C m := by
+  have h0 : 0 < C (m / 2) := hpos (m / 2) le_rfl (by omega)
+  have h1 : 0 < C (m / 2 + 1) := hpos (m / 2 + 1) (by omega) (by omega)
+  have hdiv : C (m / 2) / C (m / 2 + 1) ≤ Real.exp κ := by
+    rw [div_le_iff₀ h1]
+    calc
+      C (m / 2) = (Real.exp κ * Real.exp (-κ)) * C (m / 2) := by
+        rw [← Real.exp_add, add_neg_cancel, Real.exp_zero, one_mul]
+      _ = Real.exp κ * (Real.exp (-κ) * C (m / 2)) := by ring
+      _ ≤ Real.exp κ * C (m / 2 + 1) :=
+        mul_le_mul_of_nonneg_left hleft (le_of_lt (Real.exp_pos κ))
+  have hlog : Real.log (C (m / 2) / C (m / 2 + 1)) ≤ κ := by
+    have h := Real.log_le_log (div_pos h0 h1) hdiv
+    rwa [Real.log_exp] at h
+  have hup := (halfIntervalLogStepSum_sandwich_of_logConvex C hm2 hpos hlc).2.2
+  have hsum_le : halfIntervalLogStepSum C m ≤ ((m - m / 2 : ℕ) : ℝ) * κ :=
+    le_trans hup (mul_le_mul_of_nonneg_left hlog (Nat.cast_nonneg _))
+  refine ⟨hsum_le, ?_⟩
+  exact (halfIntervalLogStepSum_le_iff_exp_neg_mul_le C m
+    (fun d hd => hpos (m / 2 + d) (by omega) (by omega))
+    (((m - m / 2 : ℕ) : ℝ) * κ)).mp hsum_le
+
+/-- Concrete specialization of the two-sided log-convex step-ratio sandwich and left-endpoint
+reverse implication to `zeroSliceOctahedralScalarPlaquette` on any 4D periodic `SU(N)` torus
+(`L 0 = 2 * M`, `2 ≤ m`, `m ≤ M`, `∀ i, 3 ≤ L i.succ`, `N ≥ 2`, `β > 0`). -/
+theorem halfIntervalLogStepSum_octahedralPlaquette_sandwich
+    {N : ℕ} (hN : 2 ≤ N) {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
+    {M m : ℕ} (heven : L 0 = 2 * M) (hm2 : 2 ≤ m) (hmM : m ≤ M)
+    (hLs : ∀ i : Fin 3, 3 ≤ L i.succ) {β : ℝ} (hβ : 0 < β) (x : Site4D L) :
+    let C := sliceConnectedCorrelator N L β (zeroSliceOctahedralScalarPlaquette x)
+    ((m - m / 2 : ℕ) : ℝ) * Real.log (C m / C (m + 1)) ≤ halfIntervalLogStepSum C m ∧
+      halfIntervalLogStepSum C m ≤
+        ((m - m / 2 : ℕ) : ℝ) * Real.log (C (m / 2) / C (m / 2 + 1)) := by
+  let C := sliceConnectedCorrelator N L β (zeroSliceOctahedralScalarPlaquette x)
+  have hM2 : 2 ≤ M := by omega
+  have hall_pos : ∀ τ : ℕ, 0 < C τ :=
+    (zeroSliceOctahedralScalarPlaquette_correlator_pos_and_ratio_ge
+      hN heven hM2 hLs hβ x).1
+  have hO := isZeroSliceSpatialObservable_zeroSliceOctahedralScalarPlaquette (N := N) x
+  have hO_gauge := zeroSliceOctahedralScalarPlaquette_gaugeTransform (N := N) x
+  have hO_cont := continuous_zeroSliceOctahedralScalarPlaquette (N := N) x
+  have hlc : ∀ τ : ℕ, m / 2 + 1 ≤ τ → τ ≤ m → (C τ) ^ 2 ≤ C (τ - 1) * C (τ + 1) :=
+    fun τ hlo hhi => sliceConnectedCorrelator_unit_logConvex heven hM2 (le_of_lt hβ)
+      hO hO_gauge hO_cont (by omega) (by omega)
+  exact (halfIntervalLogStepSum_sandwich_of_logConvex C hm2 (fun τ _ _ => hall_pos τ) hlc).2
+
+/-- **Explicit Two-Exponential Log-Convex Profile Demonstrating Strict Non-Equivalence Between
+Right-Endpoint (`t = m`) Single-Step Effective-Mass Ceilings and `halfIntervalLogStepSum ≤ B_half`**:
+`twoExpLogConvexProfile m n := exp(-n) + exp(-3 m / 4 - n / m)` is strictly positive and unit-step
+log-convex across all `n ∈ ℕ` for every `m ≥ 1`, and for even `m = 2 * k` (`k ≥ 1`, continuum mesh
+`a = 1 / (2 * k)`) its right-endpoint scaled effective mass `(2 * k) * log (C_{2k}(2k) / C_{2k}(2k + 1))`
+is uniformly bounded above by `17`, yet `halfIntervalLogStepSum (C_{2k}) (2 * k) ≥ k / 2 - 1 → +∞`
+(equivalently `C_{2k}(2 * k) / C_{2k}(k) → 0`). -/
+noncomputable def twoExpLogConvexProfile (m n : ℕ) : ℝ :=
+  Real.exp (-(n : ℝ)) + Real.exp (-3 * (m : ℝ) / 4 - (n : ℝ) / (m : ℝ))
+
+theorem twoExpLogConvexProfile_pos_and_logConvex (m n : ℕ) :
+    0 < twoExpLogConvexProfile m n ∧
+      (twoExpLogConvexProfile m (n + 1)) ^ 2 ≤
+        twoExpLogConvexProfile m n * twoExpLogConvexProfile m (n + 2) := by
+  set u : ℝ := Real.exp (-(n : ℝ))
+  set v : ℝ := Real.exp (-3 * (m : ℝ) / 4 - (n : ℝ) / (m : ℝ))
+  set α : ℝ := Real.exp (-1)
+  set β : ℝ := Real.exp (-(1 : ℝ) / (m : ℝ))
+  have hu : 0 < u := Real.exp_pos _
+  have hv : 0 < v := Real.exp_pos _
+  have h0 : twoExpLogConvexProfile m n = u + v := rfl
+  have h1 : twoExpLogConvexProfile m (n + 1) = α * u + β * v := by
+    unfold twoExpLogConvexProfile
+    dsimp only [u, v, α, β]
+    rw [← Real.exp_add, ← Real.exp_add]
+    push_cast
+    congr 1
+    · congr 1; ring
+    · congr 1; ring
+  have h2 : twoExpLogConvexProfile m (n + 2) = α ^ 2 * u + β ^ 2 * v := by
+    unfold twoExpLogConvexProfile
+    dsimp only [u, v, α, β]
+    have hα2 : (Real.exp (-1)) ^ 2 = Real.exp (-2) := by
+      rw [sq, ← Real.exp_add]; congr 1; norm_num
+    have hβ2 : (Real.exp (-(1 : ℝ) / (m : ℝ))) ^ 2 = Real.exp (-(2 : ℝ) / (m : ℝ)) := by
+      rw [sq, ← Real.exp_add]; congr 1; ring
+    rw [hα2, hβ2, ← Real.exp_add, ← Real.exp_add]
+    push_cast
+    congr 1
+    · congr 1; ring
+    · congr 1; ring
+  refine ⟨by rw [h0]; linarith, ?_⟩
+  rw [h0, h1, h2]
+  have hdiff : (u + v) * (α ^ 2 * u + β ^ 2 * v) - (α * u + β * v) ^ 2 =
+      (u * v) * (α - β) ^ 2 := by ring
+  nlinarith [mul_nonneg (le_of_lt hu) (le_of_lt hv), sq_nonneg (α - β)]
+
+theorem twoExpLogConvexProfile_rightStepBounded_but_halfIntervalLogStepSum_atTop :
+    (∀ k : ℕ, 1 ≤ k →
+      ((2 * k : ℕ) : ℝ) *
+        Real.log (twoExpLogConvexProfile (2 * k) (2 * k) /
+          twoExpLogConvexProfile (2 * k) (2 * k + 1)) ≤ 17) ∧
+      (∀ k : ℕ, 1 ≤ k →
+        (k : ℝ) / 2 - 1 ≤
+          halfIntervalLogStepSum (twoExpLogConvexProfile (2 * k)) (2 * k)) ∧
+      Tendsto
+        (fun k : ℕ => halfIntervalLogStepSum (twoExpLogConvexProfile (2 * k)) (2 * k))
+        atTop atTop ∧
+      Tendsto
+        (fun k : ℕ =>
+          twoExpLogConvexProfile (2 * k) (2 * k) / twoExpLogConvexProfile (2 * k) k)
+        atTop (nhds 0) := by
+  have h2_le_exp1 : (2 : ℝ) ≤ Real.exp 1 := by
+    have h := Real.add_one_le_exp (1 : ℝ)
+    norm_num at h
+    exact h
+  have hright : ∀ k : ℕ, 1 ≤ k →
+      ((2 * k : ℕ) : ℝ) *
+        Real.log (twoExpLogConvexProfile (2 * k) (2 * k) /
+          twoExpLogConvexProfile (2 * k) (2 * k + 1)) ≤ 17 := by
+    intro k hk1
+    by_cases hk2 : 2 ≤ k
+    · have hkr_pos : (0 : ℝ) < (k : ℝ) := Nat.cast_pos.mpr (by omega)
+      have h2kr_pos : (0 : ℝ) < ((2 * k : ℕ) : ℝ) := Nat.cast_pos.mpr (by omega)
+      have h2kr_eq : ((2 * k : ℕ) : ℝ) = 2 * (k : ℝ) := by push_cast; ring
+      let x : ℝ := (k : ℝ) / 2 - 1
+      have hx_nn : 0 ≤ x := by
+        have : (2 : ℝ) ≤ (k : ℝ) := by exact_mod_cast hk2
+        dsimp only [x]; linarith
+      have hexp_quad : (x / 2 + 1) ^ 2 ≤ Real.exp x := by
+        have h1 : x / 2 + 1 ≤ Real.exp (x / 2) := Real.add_one_le_exp (x / 2)
+        have hsq : (x / 2 + 1) ^ 2 ≤ (Real.exp (x / 2)) ^ 2 :=
+          pow_le_pow_left₀ (by linarith) h1 2
+        have hexp2 : (Real.exp (x / 2)) ^ 2 = Real.exp x := by
+          rw [sq, ← Real.exp_add]; congr 1; ring
+        rwa [hexp2] at hsq
+      have hpoly : 2 * (k : ℝ) ≤ 16 * (x / 2 + 1) ^ 2 := by
+        dsimp only [x]; nlinarith
+      have h2k_le_exp : 2 * (k : ℝ) ≤ 16 * Real.exp x :=
+        le_trans hpoly (mul_le_mul_of_nonneg_left hexp_quad (by norm_num))
+      let B : ℝ := Real.exp (-3 * (k : ℝ) / 2 - 1)
+      have hB_pos : 0 < B := Real.exp_pos _
+      have hA_eq : Real.exp (-(2 * (k : ℝ))) = Real.exp (-x) * B := by
+        change Real.exp (-(2 * (k : ℝ))) =
+          Real.exp (-((k : ℝ) / 2 - 1)) * Real.exp (-3 * (k : ℝ) / 2 - 1)
+        rw [← Real.exp_add]; congr 1; ring
+      have hexp_neg_x : Real.exp (-x) ≤ (8 : ℝ) / (k : ℝ) := by
+        rw [Real.exp_neg, inv_le_iff_one_le_mul₀ (Real.exp_pos x),
+          div_mul_eq_mul_div, one_le_div hkr_pos]
+        linarith
+      have hnum_eq : twoExpLogConvexProfile (2 * k) (2 * k) =
+          Real.exp (-(2 * (k : ℝ))) + B := by
+        unfold twoExpLogConvexProfile
+        rw [h2kr_eq]
+        congr 2
+        have hne : (2 * (k : ℝ)) ≠ 0 := ne_of_gt (by positivity)
+        field_simp [hne]
+        ring
+      have hnum_le : twoExpLogConvexProfile (2 * k) (2 * k) ≤
+          Real.exp ((8 : ℝ) / (k : ℝ)) * B := by
+        rw [hnum_eq, hA_eq]
+        have h1 : Real.exp (-x) * B + B = ((8 : ℝ) / (k : ℝ) + 1 - ((8 : ℝ) / (k : ℝ) - Real.exp (-x))) * B := by
+          ring
+        have h2 : Real.exp (-x) + 1 ≤ Real.exp ((8 : ℝ) / (k : ℝ)) :=
+          le_trans (by linarith) (Real.add_one_le_exp ((8 : ℝ) / (k : ℝ)))
+        nlinarith
+      have hden_ge : Real.exp (-(1 : ℝ) / (2 * (k : ℝ))) * B ≤
+          twoExpLogConvexProfile (2 * k) (2 * k + 1) := by
+        unfold twoExpLogConvexProfile
+        have hpos1 : 0 < Real.exp (-(((2 * k + 1 : ℕ) : ℝ))) := Real.exp_pos _
+        have hsecond :
+            Real.exp (-3 * ((2 * k : ℕ) : ℝ) / 4 - ((2 * k + 1 : ℕ) : ℝ) / ((2 * k : ℕ) : ℝ)) =
+              Real.exp (-(1 : ℝ) / (2 * (k : ℝ))) * B := by
+          change Real.exp (-3 * ((2 * k : ℕ) : ℝ) / 4 - ((2 * k + 1 : ℕ) : ℝ) / ((2 * k : ℕ) : ℝ)) =
+            Real.exp (-(1 : ℝ) / (2 * (k : ℝ))) * Real.exp (-3 * (k : ℝ) / 2 - 1)
+          rw [← Real.exp_add, h2kr_eq]
+          push_cast
+          congr 1
+          have hne : (k : ℝ) ≠ 0 := ne_of_gt hkr_pos
+          field_simp [hne]
+          ring
+        rw [hsecond]
+        linarith
+      have hden_pos : 0 < twoExpLogConvexProfile (2 * k) (2 * k + 1) :=
+        (twoExpLogConvexProfile_pos_and_logConvex (2 * k) (2 * k + 1)).1
+      have hnum_pos : 0 < twoExpLogConvexProfile (2 * k) (2 * k) :=
+        (twoExpLogConvexProfile_pos_and_logConvex (2 * k) (2 * k)).1
+      have hdiv_le :
+          twoExpLogConvexProfile (2 * k) (2 * k) /
+            twoExpLogConvexProfile (2 * k) (2 * k + 1) ≤
+            Real.exp ((17 : ℝ) / (2 * (k : ℝ))) := by
+        calc
+          twoExpLogConvexProfile (2 * k) (2 * k) /
+              twoExpLogConvexProfile (2 * k) (2 * k + 1)
+              ≤ (Real.exp ((8 : ℝ) / (k : ℝ)) * B) /
+                  (Real.exp (-(1 : ℝ) / (2 * (k : ℝ))) * B) :=
+                div_le_div₀ (by positivity) hnum_le
+                  (mul_pos (Real.exp_pos _) hB_pos) hden_ge
+          _ = Real.exp ((8 : ℝ) / (k : ℝ)) / Real.exp (-(1 : ℝ) / (2 * (k : ℝ))) :=
+                mul_div_mul_right _ _ (ne_of_gt hB_pos)
+          _ = Real.exp ((17 : ℝ) / (2 * (k : ℝ))) := by
+                rw [← Real.exp_sub]
+                congr 1
+                have hne : (k : ℝ) ≠ 0 := ne_of_gt hkr_pos
+                field_simp [hne]
+                ring
+      have hlog_le :
+          Real.log (twoExpLogConvexProfile (2 * k) (2 * k) /
+            twoExpLogConvexProfile (2 * k) (2 * k + 1)) ≤ (17 : ℝ) / (2 * (k : ℝ)) := by
+        have h := Real.log_le_log (div_pos hnum_pos hden_pos) hdiv_le
+        rwa [Real.log_exp] at h
+      calc
+        ((2 * k : ℕ) : ℝ) *
+            Real.log (twoExpLogConvexProfile (2 * k) (2 * k) /
+              twoExpLogConvexProfile (2 * k) (2 * k + 1))
+            ≤ (2 * (k : ℝ)) * ((17 : ℝ) / (2 * (k : ℝ))) := by
+              rw [h2kr_eq]
+              exact mul_le_mul_of_nonneg_left hlog_le (by positivity)
+        _ = 17 := mul_div_cancel₀ 17 (ne_of_gt (by positivity))
+    · have hk_eq1 : k = 1 := by omega
+      subst hk_eq1
+      have hnum_le : twoExpLogConvexProfile 2 2 ≤ Real.exp (-1) := by
+        unfold twoExpLogConvexProfile
+        push_cast
+        have hle1 : Real.exp (-3 * (2 : ℝ) / 4 - (2 : ℝ) / (2 : ℝ)) ≤ Real.exp (-2) :=
+          Real.exp_le_exp.mpr (by norm_num)
+        calc
+          Real.exp (-2) + Real.exp (-3 * (2 : ℝ) / 4 - (2 : ℝ) / (2 : ℝ))
+              ≤ 2 * Real.exp (-2) := by linarith
+          _ ≤ Real.exp 1 * Real.exp (-2) :=
+              mul_le_mul_of_nonneg_right h2_le_exp1 (le_of_lt (Real.exp_pos _))
+          _ = Real.exp (-1) := by rw [← Real.exp_add]; congr 1; norm_num
+      have hden_ge : Real.exp (-3) ≤ twoExpLogConvexProfile 2 3 := by
+        unfold twoExpLogConvexProfile
+        push_cast
+        have : 0 < Real.exp (-3 * (2 : ℝ) / 4 - (3 : ℝ) / (2 : ℝ)) := Real.exp_pos _
+        linarith
+      have hnum_pos := (twoExpLogConvexProfile_pos_and_logConvex 2 2).1
+      have hden_pos := (twoExpLogConvexProfile_pos_and_logConvex 2 3).1
+      have hdiv_le : twoExpLogConvexProfile 2 2 / twoExpLogConvexProfile 2 3 ≤ Real.exp 2 := by
+        calc
+          twoExpLogConvexProfile 2 2 / twoExpLogConvexProfile 2 3
+              ≤ Real.exp (-1) / Real.exp (-3) :=
+                div_le_div₀ (le_of_lt (Real.exp_pos _)) hnum_le (Real.exp_pos _) hden_ge
+          _ = Real.exp 2 := by rw [← Real.exp_sub]; congr 1; norm_num
+      have hlog_le :
+          Real.log (twoExpLogConvexProfile 2 2 / twoExpLogConvexProfile 2 3) ≤ 2 := by
+        have h := Real.log_le_log (div_pos hnum_pos hden_pos) hdiv_le
+        rwa [Real.log_exp] at h
+      push_cast
+      linarith
+  have hhalf_ge : ∀ k : ℕ, 1 ≤ k →
+      (k : ℝ) / 2 - 1 ≤
+        halfIntervalLogStepSum (twoExpLogConvexProfile (2 * k)) (2 * k) := by
+    intro k hk1
+    rw [halfIntervalLogStepSum_eq_log_div (twoExpLogConvexProfile (2 * k)) (2 * k)
+      (fun d _ => (twoExpLogConvexProfile_pos_and_logConvex (2 * k) _).1)]
+    have hdiv2 : 2 * k / 2 = k := Nat.mul_div_right k (by decide : 0 < 2)
+    rw [hdiv2]
+    have hk_ge1 : (1 : ℝ) ≤ (k : ℝ) := by exact_mod_cast hk1
+    have hCk_ge : Real.exp (-(k : ℝ)) ≤ twoExpLogConvexProfile (2 * k) k := by
+      unfold twoExpLogConvexProfile
+      have : 0 < Real.exp (-3 * ((2 * k : ℕ) : ℝ) / 4 - (k : ℝ) / ((2 * k : ℕ) : ℝ)) :=
+        Real.exp_pos _
+      linarith
+    have hC2k_le : twoExpLogConvexProfile (2 * k) (2 * k) ≤
+        Real.exp (1 - 3 * (k : ℝ) / 2) := by
+      unfold twoExpLogConvexProfile
+      have h2kr : ((2 * k : ℕ) : ℝ) = 2 * (k : ℝ) := by push_cast; ring
+      rw [h2kr]
+      have he1 : Real.exp (-(2 * (k : ℝ))) ≤ Real.exp (-3 * (k : ℝ) / 2) :=
+        Real.exp_le_exp.mpr (by linarith)
+      have he2 : Real.exp (-3 * (2 * (k : ℝ)) / 4 - (2 * (k : ℝ)) / (2 * (k : ℝ))) ≤
+          Real.exp (-3 * (k : ℝ) / 2) := by
+        refine Real.exp_le_exp.mpr ?_
+        have hne : (2 * (k : ℝ)) ≠ 0 := ne_of_gt (by positivity)
+        have hdiv1 : (2 * (k : ℝ)) / (2 * (k : ℝ)) = 1 := div_self hne
+        rw [hdiv1]
+        linarith
+      calc
+        Real.exp (-(2 * (k : ℝ))) +
+            Real.exp (-3 * (2 * (k : ℝ)) / 4 - (2 * (k : ℝ)) / (2 * (k : ℝ)))
+            ≤ 2 * Real.exp (-3 * (k : ℝ) / 2) := by linarith
+        _ ≤ Real.exp 1 * Real.exp (-3 * (k : ℝ) / 2) :=
+            mul_le_mul_of_nonneg_right h2_le_exp1 (le_of_lt (Real.exp_pos _))
+        _ = Real.exp (1 - 3 * (k : ℝ) / 2) := by rw [← Real.exp_add]; congr 1; ring
+    have hC2k_pos := (twoExpLogConvexProfile_pos_and_logConvex (2 * k) (2 * k)).1
+    have hratio_ge :
+        Real.exp ((k : ℝ) / 2 - 1) ≤
+          twoExpLogConvexProfile (2 * k) k / twoExpLogConvexProfile (2 * k) (2 * k) := by
+      calc
+        Real.exp ((k : ℝ) / 2 - 1)
+            = Real.exp (-(k : ℝ)) / Real.exp (1 - 3 * (k : ℝ) / 2) := by
+              rw [← Real.exp_sub]; congr 1; ring
+        _ ≤ twoExpLogConvexProfile (2 * k) k / twoExpLogConvexProfile (2 * k) (2 * k) :=
+              div_le_div₀ (le_of_lt (lt_of_lt_of_le (Real.exp_pos _) hCk_ge))
+                hCk_ge hC2k_pos hC2k_le
+    have hlog_ge := Real.log_le_log (Real.exp_pos _) hratio_ge
+    rwa [Real.log_exp] at hlog_ge
+  have hsum_top :
+      Tendsto
+        (fun k : ℕ => halfIntervalLogStepSum (twoExpLogConvexProfile (2 * k)) (2 * k))
+        atTop atTop := by
+    rw [Filter.tendsto_atTop]
+    intro B
+    filter_upwards [Filter.eventually_ge_atTop (max 1 (Nat.ceil (2 * (B + 1))))] with k hk
+    have hk1 : 1 ≤ k := le_trans (le_max_left _ _) hk
+    have hkB : 2 * (B + 1) ≤ (k : ℝ) :=
+      le_trans (Nat.le_ceil _) (by exact_mod_cast le_trans (le_max_right _ _) hk)
+    linarith [hhalf_ge k hk1]
+  have hrat_zero :
+      Tendsto
+        (fun k : ℕ =>
+          twoExpLogConvexProfile (2 * k) (2 * k) / twoExpLogConvexProfile (2 * k) k)
+        atTop (nhds 0) := by
+    have hexp_zero :
+        Tendsto (fun k : ℕ => Real.exp (-(halfIntervalLogStepSum
+          (twoExpLogConvexProfile (2 * k)) (2 * k)))) atTop (nhds 0) :=
+      Real.tendsto_exp_atBot.comp (Filter.tendsto_neg_atTop_atBot.comp hsum_top)
+    refine hexp_zero.congr' ?_
+    filter_upwards [Filter.eventually_ge_atTop 1] with k _
+    rw [halfIntervalLogStepSum_eq_log_div (twoExpLogConvexProfile (2 * k)) (2 * k)
+      (fun d _ => (twoExpLogConvexProfile_pos_and_logConvex (2 * k) _).1)]
+    have hdiv2 : 2 * k / 2 = k := Nat.mul_div_right k (by decide : 0 < 2)
+    rw [hdiv2, Real.exp_neg,
+      Real.exp_log (div_pos
+        (twoExpLogConvexProfile_pos_and_logConvex (2 * k) k).1
+        (twoExpLogConvexProfile_pos_and_logConvex (2 * k) (2 * k)).1),
+      inv_div]
+  exact ⟨hright, hhalf_ge, hsum_top, hrat_zero⟩
+
 end TruthMines.YangMills4DMassGap

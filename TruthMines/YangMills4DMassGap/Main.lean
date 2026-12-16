@@ -96,10 +96,18 @@ gauge theory suite (`TruthMines.YangMills4DMassGap`):
      localization `foldedCondVariance_congr_spatialBoundarySlice`,
      `hasSpatialCollarConditionalVarianceFloor_iff_twoReplica`), exact outer-rung disjointness
      `actionRung_update_of_isPastFoldedLink`, and the volume-free single-link / multi-link Glauber
-     orthogonal telescope (`linkHaarVariance`, `linkHaarVariance_eq_half_twoReplica`,
+     orthogonal telescope with explicit residual, two-sided `e^{±12 β}` Haar-variance sandwich,
+     exhaustive multi-sweep residual decay across all spatial-collar observables, and all-coupling
+     plaquette-disjoint undistorted collapse (`linkHaarVariance`,
+     `linkHaarVariance_eq_half_twoReplica`,
      `wilsonExpectation_foldedCondVariance_eq_pastLinkGibbsFluctSum`,
+     `wilsonExpectation_foldedCondVariance_nil_residual`,
+     `pastLinkGibbsFluctSum_le_exp_twelve_mul_pastLinkHaarVarSum`,
      `exp_neg_twelve_mul_pastLinkHaarVarSum_le_foldedCondVariance`,
-     `exp_neg_twelve_mul_linkHaarVariance_le_blockFoldedTransfer_fluct`).
+     `exp_neg_twelve_mul_linkHaarVariance_le_blockFoldedTransfer_fluct`,
+     `iteratedPastFoldedLinkList_residual_and_haarVarSum_bounds_of_spatialCollar`,
+     `pastLinkHaarVarSum_eq_sum_of_plaquetteDisjoint`,
+     `exp_neg_twelve_mul_sum_linkHaarVariance_le_blockFoldedTransfer_fluct`).
    - Two-loop `SU(N)` asymptotic-freedom exponent `51 / 121` (`twoLoopExponent_eq`), full all-order
      Stieltjes double-Hankel reflection positivity `IsStieltjesHankelPositiveCorrelator`
      (`continuum_sliceCorrelator_stieltjesHankelPositive`,
@@ -294,9 +302,18 @@ gauge theory suite (`TruthMines.YangMills4DMassGap`):
      `hasCenteredGaugeInvariantSlabCovarianceDecay_iff_spatialCollarVarianceFloor`,
      `exists_subseq_unified_octahedral_osQuotient_and_continuousTime_massGap_of_spatialBoundarySlices`),
      and spatially isotropic (`spIsoTorus`) 48-element `O_h` / 96-element `O_h × ℤ_2^{(C)}`
-     lattice-`A_1^{++}`-certified continuum mass-gap sandwiches and half-interval logarithmic
-     step-ratio sum reformulations (`halfIntervalLogStepSum`,
+     lattice-`A_1^{++}`-certified continuum mass-gap sandwiches, separated multi-clover block
+     fluctuation bounds, two-sided log-convex step-ratio sandwiches on `[m / 2, m]` (with
+     left-endpoint reverse implication and strict two-exponential non-equivalence counterexample
+     for right-endpoint step ceilings), and half-interval logarithmic step-ratio sum reformulations
+     (`wilsonExpectation_blockFoldedTransfer_fluct_sum_octahedralPlaquette_ge`,
+     `halfIntervalLogStepSum`,
      `halfIntervalLogStepSum_le_iff_exp_neg_mul_le`,
+     `halfIntervalLogStepSum_sandwich_of_logConvex`,
+     `halfIntervalLogStepSum_le_of_leftEndpoint_step`,
+     `halfIntervalLogStepSum_octahedralPlaquette_sandwich`,
+     `twoExpLogConvexProfile_pos_and_logConvex`,
+     `twoExpLogConvexProfile_rightStepBounded_but_halfIntervalLogStepSum_atTop`,
      `continuum_collarFloor_and_halfIntervalLogStepSum_compatibility_of_octahedralPlaquette`,
      `exists_subseq_spIso_octahedralCertified_osQuotient_and_continuousTime_massGap_of_spatialBoundarySlices`,
      `exists_subseq_spIso_A1ppCertified_osQuotient_and_continuousTime_massGap_of_spatialCollarVarianceFloor`,
