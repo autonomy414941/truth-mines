@@ -204,4 +204,4 @@ Paper proof pending independent review. Fixed n and 1<a<2: uniform is strictly o
 
 
 
-Draft #717 (41557876): fair odd interval. New h4 alpha=3/2 paper bounds for all 0<=f<=2, no triangle/symmetry restriction: minimum Walsh degree >=6, OR fair with ||f-1||_2<=.34. Exact margins via Rademacher cubic and mixed latent contractions. Larger variance/low degrees and review remain.
+Draft #717 (41557876): fair odd interval. New h4 alpha=3/2 paper result: arbitrary nonnegative densities with L2 distance <=.02, no fair marginals or pointwise cap, all dimensions. Positive noisy squared Fenchel test; exact rational margins. Fair radius .32. Global range and independent review remain.
