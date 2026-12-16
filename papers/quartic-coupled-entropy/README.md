@@ -1,11 +1,11 @@
-# A 3.755 bound for quartic Boolean phases
+# A 3.750 bound for quartic Boolean phases
 
 **Draft, conditional on the cited component bounds until independently
 reviewed.** For a Boolean polynomial P of algebraic degree at most four
 over the binary field, let f=(-1)^P, I be total influence on the fair cube,
 and H be its Fourier entropy in bits. The proposed bound is
 
-    H(f) <= (751/200) I(f) = 3.755 I(f).
+    H(f) <= (15/4) I(f) = 3.750 I(f).
 
 [Mergen's December 8 quartic attempt, Claims 1–3](https://www.gokhanmergen.com/agentic-information-theory/problems/log-sobolev-hypercube-sharp.html)
 reports 3.795, and the four-coordinate point sign gives a lower bound of
@@ -59,7 +59,7 @@ in the cited Claim 3 gives
 
     I(W_L;Y_J | W_R) <= H(Z_J | Z_L,Z_R).
 
-Interpolate at lambda=2247/10000 between bounding H(Z_U|Z_R) directly and
+Interpolate at lambda=2311/10000 between bounding H(Z_U|Z_R) directly and
 bounding H(W_U|W_R,Y_J) on physical slices. By subadditivity across low
 components and the preceding uncertainty inequality, the total budget
 is the sum of H(Z_R), the interpolated low-component terms, and
@@ -105,21 +105,40 @@ Pr(Z_j=Z_k=1)>=I_j/2: on any spatial two-coordinate fiber with mixed
 binary derivative one, the sign's four squared Walsh coefficients
 are all 1/4.
 
-To use an earlier factor coordinate k, suppose I_j=t and I_k=v, with
-1/4<=t<=v<=beta<=1/2. The joint inclusion lower bound implies
+For a charged near-high j choose a low neighbor i and a factor coordinate
+k. The factor ell_j has zero coefficient on i because otherwise
+I_i>=I_j by the preceding translate argument. Its coefficient on j is
+also zero. Thus D_i D_j P is supported in ell_j=1. That mixed support
+is the union of the pivotal affine flat of i and its j-translate,
+so ell_j is among its affine equations and is a member of the normal
+span for i. In the latter span it vanishes on j and not on k. The
+columns j and k are therefore distinct and both nonzero. Consequently,
+conditioned on Z_i=1, the two Fourier bits Z_j,Z_k are independent fair
+bits. This also verifies that k differs from i.
 
-    H(Z_j | Z_k) <= v h(t/(2v)) + (1-v) h(t/(2(1-v))).
+Condition on both Z_i and an earlier partner. With t=I_j, v=I_k,
+a=t-p/2 and b=v-p/2, the outside-Z_i=1 joint mass of j,k is at least
+a/2 by the original t/2 joint lower bound after subtracting p/4.
+For 1/4<=t<=v<=beta<=1/2, this gives
 
-The right hand side is the conditional entropy at joint mass t/2;
-raising the joint mass can only decrease it, since t/2>=tv. For fixed v,
-the right hand side divided by t decreases with t by concavity and its
-zero value at t=0. For fixed t, the right hand side increases with v up
-to 1/2 by concavity in v and symmetry around 1/2. Thus the ratio is at
-most
+    H(Z_j | Z_i,Z_k) <= F(t,v)
+       = p + b h(a/(2b)) + (1-p-b) h(a/(2(1-p-b))).
 
-    G(beta) = 4[beta h(1/(8 beta))+(1-beta)h(1/(8(1-beta)))].
+The outside joint mass is bounded below by a/2, above its independent
+value since b<=(1-p)/2. The conditional entropy decreases as the
+joint mass increases on that interval. For fixed t the right hand
+side is increasing in v up to 1/2 by symmetry and concavity. For
+fixed v, its derivative in t at 1/4 is at most log2(11/3), using
+the product bound at b=(1-p)/2. The ratio F(1/4,v)/(1/4) is at
+least 4F(1/4,1/4), which the certificate checks is larger than that
+derivative bound. Concavity in t therefore gives a charge at most
 
-Fix eta=2971/10000. Order charged coordinates outside V before V.
+    G(beta) = 4 F(1/4,beta)
+
+per unit influence. This improves the two-bit partner charge by
+keeping the low witness in the conditioning.
+
+Fix eta=389/1250. Order charged coordinates outside V before V.
 Split V into three disjoint groups, in this priority order:
 
 * If a factor coordinate k lies outside V and has I_k<=eta, put j in
@@ -190,7 +209,7 @@ assignment, the interpolated singleton cost is bounded by
 
     (1-lambda) H(V|K) + lambda H(V|K,E).
 
-Write z=17/250, q*=(1/2+z,3/8-2z,z), and
+Write z=6807/100000, q*=(1/2+z,3/8-2z,z), and
 r*=((3/8-z)/3,2(3/8-z)/3,z). Use Bernoulli references
 w_j/(w_j+q*_j) and w_j/(w_j+r*_j) respectively. Cross-entropy
 makes the bound affine in r and s, with constant
@@ -206,21 +225,48 @@ For any gamma>=0 the affine upper bound is
        + (1/2) max_j(c_j-j gamma) + (3/8) gamma.
 
 The checker supplies a rational gamma close to c_1-c_0 and
-bounds the expression divided by p strictly below 3.754294.
+bounds the expression divided by p strictly below 3.749655.
 For comparison, leaving these two estimates independent at the same
-lambda yields approximately 3.75801 for this singleton instead of
-3.75430. The checker certifies both values to emphasize that the
+lambda yields approximately 3.753772 for this singleton instead of
+3.749655. The checker certifies both values to emphasize that the
 same-table constraint, not a change in rounding, drives the saving.
 No realization or optimality of the reference probabilities is claimed.
+
+## Joint probe for a rank-three pair
+
+Let U be a two-coordinate low component with rank three on U union R.
+Its mixed support B is the outside-U codimension-two flat obtained by
+projecting either endpoint's pivotal flat off the pair. Outside B the
+phase restriction is constant on the pair; on B its quadratic term
+is nonzero and each of the four Walsh-amplitude magnitudes is 1/2.
+For each nonzero pair label, the corresponding partial Walsh amplitude
+as a function of the outside bits has support B. Its squared spectrum
+is therefore invariant under the normal span of B. The projection of
+that normal span onto M has rank two: in either endpoint's support
+equations the nonzero column of the other endpoint is eliminated to
+obtain the equations of B, reducing the rank on U union R from three
+to two. No extra columns come from R minus M. Choose the same two
+independent medium probes for all three nonzero pair labels.
+
+Put C=1 when the pair's Fourier label is nonzero, and again let K count
+the two probes. Each nonzero pair label has mass 1/16, with identical
+uniform probe law. Thus H(Z_U|K)=H(C|K)+(3/16)log2(3).
+Here Pr(C=1)=3/16, K conditioned on C=1 is Bin(2,1/2), and
+E[K 1_{C=0}]<=1/2-3/16. This is the original probe cross-entropy
+formula applied to the aggregate label probability 3/16, with
+references u=1843/2000 and v=1503/2000. The resulting cost per
+influence is below 3.612372 and bounds both the direct and slice
+costs by conditioning. This replaces the earlier separate-endpoint
+row near 3.752641.
 
 ## Other component costs and verification
 
 The certificate copies the scalar costs of the remaining original
 component rows, including the rank-three medium singleton and the
-interacting pairs. For larger components the marginal costs dominate
+other interacting pairs. For larger components the marginal costs dominate
 both the direct and slice bounds by partial Parseval and conditioning.
 The charge per unit of influence is at most the maximum over all rows,
-which is strictly below 751/200. The largest rows are a partner-prediction row and the coupled singleton. The normalized
+which is strictly below 15/4. The largest rows are the shared high-group budget and the coupled singleton. The normalized
 bound also includes constant signs, for which H=I=0.
 
 Run the standard-library-only exact scalar certificate with

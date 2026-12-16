@@ -54,9 +54,9 @@ def cross(p, q):
 
 
 p = F(1, 8)
-lam = F(2247, 10000)
+lam = F(2311, 10000)
 one = 1-lam
-target = F(751, 200)
+target = F(15, 4)
 a_hi = h(p)
 a_lo = p*down(1/p)+(1-p)*down(1/(1-p))
 b = entropy(F(13,16), *[F(1,16)]*3)
@@ -78,7 +78,6 @@ pts = {
     "isolated pair": (one*b+lam*F(1,2))/(2*p),
     "pair t<=2 with medium neighbor": (
         one*(b-a_lo+c1)+lam*entropy(F(5,8), *[F(1,8)]*3)/2)/(2*p),
-    "pair t3": (b-a_lo+c2)/(2*p),
     "rank two component": entropy(F(25,32), *[F(1,32)]*7)/(3*p),
     "rank three component": entropy(F(49,64), *[F(1,64)]*15)/(4*p),
     "rank one >=4": (h(F(1,4))+1)/(4*p),
@@ -88,6 +87,15 @@ ref = (F(3,4)+(1-u)/16,) + ((1-u)/16,)*3 + (u/16,)*4
 active0 = (F(13,16),)+(F(1,16),)*3+(F(0),)*4
 active1 = (F(3,4),)+(F(0),)*3+(F(1,16),)*4
 pts["rank one three vertices"] = max(cross(active0,ref), cross(active1,ref))/(3*p)
+
+w_pair = F(3,16)
+u_pair, v_pair = F(1843,2000), F(1503,2000)
+joint_pair = ((1-w_pair)*up(1/u_pair)
+              + (F(1,2)-w_pair)*up(1/v_pair)
+              + w_pair*sum(m*up(1/(1-u_pair*v_pair**k))
+                           for k,m in enumerate((1,2,1)))/4
+              + w_pair*up(F(3)))
+pts["joint pair t3"] = joint_pair/(2*p)
 
 # Tangent majorant for the charged high-coordinate conditional entropy.
 t = F(1,4)
@@ -102,9 +110,19 @@ ftau = p+(1-p)*h(zz)
 ftau_lower = p+(1-p)*(zz*down(1/zz)+(1-zz)*down(1/(1-zz)))
 require(tau*up((1-zz)/zz) <= ftau_lower, 'far high tangent check failed')
 B1 = max((1+lam)*ftau/tau, h(F(1,4))/F(1,4))
-eta = F(2971,10000)
+eta = F(389,1250)
 def partner(v):
-    return 4*(v*h(1/(8*v))+(1-v)*h(1/(8*(1-v))))
+    b, c = v-p/2, 1-v-p/2
+    a = F(1,4)-p/2
+    return 4*(p+b*h(a/(2*b))+c*h(a/(2*c)))
+
+def h_lower(x):
+    return x*down(1/x)+(1-x)*down(1/(1-x))
+
+b, c, a = F(3,16), F(11,16), F(3,16)
+require(up(F(11,3)) <
+        4*(p+b*h_lower(a/(2*b))+c*h_lower(a/(2*c))),
+        'conditional partner tangent check failed')
 
 ze = (eta-p/2)/(1-p)
 feta = p+(1-p)*h(ze)
@@ -122,7 +140,7 @@ pts["near/far high shared budget"] = ((1+lam)*B0*x_cross+B_eta)/(1+x_cross)
 
 # Joint singleton cross-entropy certificate. Alpha and beta are nonnegative
 # free dual levels bounded separately; gamma handles the first-moment budget.
-q2 = F(17,250)
+q2 = F(6807,100000)
 q = (F(1,2)+q2, F(3,8)-2*q2, q2)
 r = ((F(3,8)-q2)/3, 2*(F(3,8)-q2)/3, q2)
 w = (F(1,32), F(1,16), F(1,32))
@@ -140,7 +158,7 @@ pts["coupled singleton t2"] = (fix+F(3,8)*alpha+F(1,2)*beta+F(3,8)*gamma)/p
 for label, value in pts.items():
     require(value < target, f'{label} exceeds target: {float(value)}')
     print(f"{label}: {float(value):.9f}")
-print("All rational interval upper endpoints are below 751/200.")
+print("All rational interval upper endpoints are below 15/4.")
 
 c2_u, c2_v = F(379,400), F(337,400)
 terms = (1,2,1)
