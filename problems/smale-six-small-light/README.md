@@ -78,8 +78,9 @@ Draft PR 526 closes the last tangential multiple-root chart. Mixed angular torqu
 
 
 
+
 ## Moving cusp triple charts
 
-Draft PR 526 proves isolation in comparable soft and all stiff-outer charts, including vanishing light ratios. Exact unfolding verification and group projection estimates bound the nested weak-outer chart at a mass-only scale. If the gap survives that scale, both stiff and soft inner branches are isolated. At a secondary fold, normalize gap and mutual coefficient independently, eliminate two rows, then use the identity theorem on the fixed-mass annulus; this includes a simultaneous singleton double root. Exact algebra and static checks passed, not Lean-verified. Continue with nested weak-outer collapse of the normalized gap, other cusp allocations, and independent audit; uniformity near the whole cusp has not yet been proved.
+Draft PR 526 now treats all three lights approaching one moving cusp: comparable soft, stiff outer, and both resolved and collapsing weak nested outer gaps. The final collapse uses linear or quadratic mass-based scales; a secondary quadratic fold has nonzero curvature and uses the fixed-mass annulus, including vanishing weights. Exact rescaling and algebra check passed; the combined arguments are not Lean-verified. Continue with allocations in which only one or two lights approach the cusp and with independent audit of all charts. Uniformity over all nearby primary masses is not yet established.
 
 Status: open
