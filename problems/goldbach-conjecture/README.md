@@ -1,4 +1,4 @@
-Status: open
+Status: parked
 
 # Binary Goldbach Conjecture (Single-Target $E(X) = 0$)
 
