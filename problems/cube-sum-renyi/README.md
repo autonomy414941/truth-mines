@@ -172,4 +172,5 @@ Paper proof pending independent review. Fixed n and 1<a<2: uniform is strictly o
 
 
 
-Fixed-n candidate unaudited; finite h open. Positive smoothing barrier: fixed integer noise Z uniform modulo a lattice of index m has tr Cov(Z)>=(1-1/m)/2. On the fair sum its Renyi entropy cost is 2 tr Cov(Z)/h+o(1/h), larger than odd-parity primary collision gains h^(1-r), r>=3. This motivates smooth testing rather than smoothing the output itself.
+
+Fixed-n candidate unaudited; finite h open. Signed finite dual filter: for symmetric residue averaging Fourier A, take Khat=1-(1-A^M)^M. It is flat to order 2M at the origin and vanishes to order M at other dual lattice points. This preserves low-frequency terms without the positive output-smoothing baseline cost. Integrating it into the full dual proof is not yet checked.
