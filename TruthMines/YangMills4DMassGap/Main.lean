@@ -6,9 +6,11 @@ public import TruthMines.YangMills4DMassGap.UnconditionalLoopConfinement
 public import TruthMines.YangMills4DMassGap.FoldedSliceDecomposition
 public import TruthMines.YangMills4DMassGap.CenterNeutralClusterGap
 public import TruthMines.YangMills4DMassGap.ContinuumMassGapBridge
+public import TruthMines.YangMills4DMassGap.SingleLinkDobrushin
+public import TruthMines.YangMills4DMassGap.VolumeUniformClusterGap
 
 /-!
-# 4D `SU(N)` Lattice Yang–Mills Theory: Non-Perturbative Bounds, Reflection Positivity, Center-Neutral Transfer Contraction, and Continuum Mass-Gap Bridge
+# 4D `SU(N)` Lattice Yang–Mills Theory: Non-Perturbative Bounds, Reflection Positivity, Center-Neutral Transfer Contraction, Infinite-Volume `ℤ⁴` Mass Gap, and Continuum Bridge
 
 Umbrella entry module re-exporting the machine-checked four-dimensional `SU(N)` Wilson lattice
 gauge theory suite (`TruthMines.YangMills4DMassGap`):
@@ -65,4 +67,18 @@ gauge theory suite (`TruthMines.YangMills4DMassGap`):
      (`continuum_sliceCorrelator_exponential_massGap`, `continuum_massGap_of_blockCollarContraction`),
      and exact UV sub-criticality limits `singleSlab_centerRate_div_twoLoopSpacing_tendsto_zero`
      and `cylinderMassGap_div_twoLoopSpacing_tendsto_zero`.
+
+5. **Volume-Uniform Single-Link Dobrushin Contraction and Unconditional Infinite-Volume `ℤ⁴` Glueball Mass Gap**
+   (`SingleLinkDobrushin`, `VolumeUniformClusterGap`):
+   - Single-link `SU(N)` heat-bath operator `linkGibbsUpdate` with self-oscillation annihilation
+     `linkOsc_linkGibbsUpdate_self`, neighbor Dobrushin bound `linkOsc_linkGibbsUpdate_ne_le`,
+     `L`- and `N`-independent 4D hypercubic shared-plaquette degree `sum_sharedIncidentPlaquettes_le_eighteen`,
+     and temporally weighted row contraction `weighted_dobrushin_row_sum_le` (`≤ 72 β e^γ`).
+   - Volume- and `N`-uniform all-observable exponential clustering
+     `abs_sliceConnectedCorrelator_le_volumeUniformDecay` (`72 β e^γ < 1`), volume-uniform
+     zero-time variance lower bound `zeroSliceSpatialPlaquette_correlator_zero_ge_volumeUniform`
+     (`0 < e^{-12β} * haarTraceVariance N ≤ C_{P_{12}}(0) ≤ 1`), and unconditional infinite-volume
+     4D `SU(N)` (`N ≥ 2`) `ℤ⁴` glueball existence and mass-gap theorem
+     `exists_infiniteVolume_zeroSlicePlaquette_massGap` (`0 < β < 1 / 72`,
+     `0 < dobrushinMassGap β = -(1/2) ln(72β)`).
 -/

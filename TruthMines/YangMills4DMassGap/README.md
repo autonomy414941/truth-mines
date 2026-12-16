@@ -1,4 +1,4 @@
-# Four-Dimensional `SU(N)` Lattice Yang–Mills Theory: Non-Perturbative Bounds, Reflection Positivity, Center-Neutral Transfer Contraction, and Continuum Mass-Gap Bridge
+# Four-Dimensional `SU(N)` Lattice Yang–Mills Theory: Non-Perturbative Bounds, Reflection Positivity, Center-Neutral Transfer Contraction, Infinite-Volume `ℤ⁴` Mass Gap, and Continuum Bridge
 
 This directory develops a machine-checked non-perturbative infrastructure in Lean 4 (`0 sorry`,
 standard axioms `{propext, Classical.choice, Quot.sound}` only) toward the Clay Mathematics
@@ -182,6 +182,52 @@ witnesses for every continuum/thermodynamic interface predicate.
   stemming from $\frac{1}{4 N b_0(N)} = \frac{12\pi^2}{11 N^2} < 12 \le 12 L_1 L_2 L_3$
   (`inv_four_mul_betaCoeff0_lt_twelve`).
 
+### 5. Volume-Uniform Single-Link Dobrushin Contraction and Infinite-Volume `ℤ⁴` Glueball Mass Gap (`0 < β < 1/72`)
+- **[SingleLinkDobrushin.lean](SingleLinkDobrushin.lean)** develops a link-local Dobrushin–Glauber
+  heat-bath calculus ([Dobrushin, *Funct. Anal. Appl.* 2 (1968), 302–312](https://doi.org/10.1007/BF01075682))
+  on compact 4D `SU(N)` lattice gauge fields:
+  - Defines linkwise oscillation semi-norms $\delta_e(F) = \sup_{U, V_1, V_2} |F(U_{e \leftarrow V_1}) - F(U_{e \leftarrow V_2})|$,
+    proving telescoping total-oscillation domination (`abs_sub_le_sum_linkOsc`) and Gibbs covariance
+    domination $|\langle (H - \langle H\rangle)(G - \langle G\rangle)\rangle_\beta| \le (\sum_{b \in B} \delta_b(G))(\sum_e \delta_e(H))$
+    (`abs_wilsonCovariance_le_mul_sum_linkOsc`);
+  - Constructs the single-link `SU(N)` conditional heat-bath operator `linkGibbsUpdate e₀ β`, proving
+    Gibbs stationarity (`wilsonExpectation_linkGibbsUpdate_mul`), self-oscillation annihilation
+    $\delta_{e_0}(\Gamma_{e_0} F) = 0$ (`linkOsc_linkGibbsUpdate_self`), the neighbor Dobrushin bound
+    $\delta_{e'}(\Gamma_{e_0} F) \le \delta_{e'}(F) + (1 - e^{-4\beta m(e_0, e')})\delta_{e_0}(F)$
+    (`linkOsc_linkGibbsUpdate_ne_le`), the `L`- and `N`-independent 4D hypercubic shared-plaquette
+    degree $\sum_{e' \ne e_0} m(e_0, e') \le 18$ (`sum_sharedIncidentPlaquettes_le_eighteen`), and the
+    exponentially weighted Dobrushin row-sum bound $\le 72 \beta e^\gamma$
+    (`weighted_dobrushin_row_sum_le`).
+- **[VolumeUniformClusterGap.lean](VolumeUniformClusterGap.lean)** iterates sequential complement
+  heat-bath sweeps `gibbsComplementSweep` across $(Link4D\ L) \setminus B_\tau$ to eliminate all
+  spatial cross-section dependence $L_1 L_2 L_3$ in the strong-coupling regime $0 < \beta < 1/72$:
+  - **Volume- and `N`-uniform all-observable exponential clustering**
+    (`abs_sliceConnectedCorrelator_le_volumeUniformDecay`): for **every** $N \ge 1$, **every** 4D
+    periodic torus $L$ (`[∀ μ, NeZero (L μ)]`), **every** $\beta, \gamma \ge 0$ with $72\beta e^\gamma < 1$,
+    **every** continuous zero-slice spatial observable $O$, and **every** $1 \le \tau < L_0$,
+    $$|C_O(\tau)| \;\le\; \frac{72\beta e^\gamma}{1 - 72\beta e^\gamma}
+      \left(\sum_{e \in B_0} \delta_e(O)\right)^2
+      \exp\!\Big(-\gamma \min(\tau,\, L_0 - \tau)\Big);$$
+  - **Volume-uniform zero-time variance lower bound**
+    (`zeroSliceSpatialPlaquette_correlator_zero_ge_volumeUniform`, `haarTraceVariance_pos`): via
+    single-link conditional total variance and right-invariance of `sunHaar N`, proves
+    $0 < e^{-12\beta}\,v_{\mathrm{Haar}}(N) \le C_{P_{12}}(0) \le 1$ across all $N \ge 2$,
+    $L_\mu \ge 2$, and $\beta \ge 0$ uniformly in volume, alongside $\sum_{e \in B_0} \delta_e(P_{12}) \le 8$
+    (`sum_linkOsc_zeroSliceSpatialPlaquette_le_eight`);
+  - **Unconditional infinite-volume 4D `SU(N)` ($N \ge 2$) $\mathbb{Z}^4$ glueball existence and
+    mass-gap theorem** (`exists_infiniteVolume_zeroSlicePlaquette_massGap`,
+    `infiniteVolume_zeroSlicePlaquette_massGap_of_tendsto`): for every $N \ge 2$ and
+    $0 < \beta < 1/72$, along the exhausting 4D hypercubic sequence
+    $L_k = (2(k+1), 2(k+1), 2(k+1), 2(k+1)) \to \infty^4$, Tychonoff compactness constructs a
+    subsequential infinite-volume $0^{++}$ glueball two-point function $G : \mathbb{N} \to \mathbb{R}$
+    on $\mathbb{Z}^4$ satisfying $0 < e^{-12\beta}\,v_{\mathrm{Haar}}(N) \le G(0) \le 1$
+    (strictly ruling out trivial collapse $G \equiv 0$), Osterwalder–Schrader reflection positivity,
+    monotone descent, and three-point log-convexity on even Euclidean times, and exponential
+    clustering across all $\tau \ge 1$ with explicit positive volume- and $N$-independent mass gap
+    $m_{\mathrm{Dob}}(\beta) = -\frac{1}{2}\ln(72\beta) > 0$:
+    $$|G(\tau)| \;\le\; \frac{64\sqrt{72\beta}}{1 - \sqrt{72\beta}}\,
+      \exp\!\big(-m_{\mathrm{Dob}}(\beta)\,\tau\big).$$
+
 ## Comparison with Public Benchmarks and Remaining Continuum Obstacle
 
 - **OpenAI / Yang–Mills Group Assessment ([Nov 25, 2026](https://github.com/yang-mills-group/submissions/blob/main/docs/assessments/november-4-assessment.pdf)):**
@@ -199,10 +245,10 @@ witnesses for every continuum/thermodynamic interface predicate.
 
 Our modules supply the all-$\beta$ 4D `SU(N)` Haar-measure, Dyson–Schwinger, Simon–Yaffe center
 disorder, OS site-reflection-positivity, unconditional Bachas-concavity, full-spectrum center-neutral
-conditional-transfer clustering, and glueball Hankel-spectral foundation, and isolate the exact
-weak-coupling gap remaining toward the Millennium Problem: upgrading single-link $O(e^{-12\beta})$
-and global-slice $O(e^{-12 L_1 L_2 L_3 \beta})$ Doeblin bounds (both decaying faster than
-$a(\beta) \propto \beta^{51/121} e^{-\frac{12\pi^2}{11 N^2}\beta}$) to spatially localized
-multi-scale block-collar RG contraction achieving
+conditional-transfer clustering, glueball Hankel-spectral foundation, and unconditional
+infinite-volume $\mathbb{Z}^4$ glueball mass-gap theorem ($0 < \beta < 1/72$), and isolate the exact
+weak-coupling ultraviolet gap remaining toward the Millennium Problem on $\mathbb{R}^4$: extending
+volume-uniform exponential clustering from the strong-coupling regime $\beta < 1/72$ across
+multi-scale block-collar RG steps achieving
 $-\ln(q_k) / (\ell_k \, a(N, \Lambda_L, \beta_k)) \ge m_{\mathrm{phys}} > 0$ as $\beta_k \to \infty$
 and $L_k \to \infty$.
