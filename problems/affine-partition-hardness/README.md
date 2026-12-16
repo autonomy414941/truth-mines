@@ -2,6 +2,6 @@
 
 Status: open
 
-Latest outcome: Draft PR #540 head e8b6f127 gives a second-moment obstruction for uniform random linear projections. If D is the number of unit points and Q is the target cube size, success probability is at most (Q-1)/(binom(D,4)+Q-1), because zero-image events of distinct unit quartets are pairwise independent. This gives O(1/M) success at cubic size or O(1/M^2) at quadratic size. It is not a worst-case size lower bound, nor a proof against conditioned sampling. Static gate passed.
+Latest outcome: Draft PR #540 head 86604ec0 kernel-checks two ingredients of the written quadratic bound. Distinct unordered pairs with equal XOR are disjoint, and the condition that a shared pair belongs to at most one plane forces each sum to have at most two pair representatives. A separate counting lemma counts the loss of distinct values from double fibers. Lean 4.35.0 standard-axiom audit and static gate passed.
 
-Remaining: the possible quadratic-versus-cubic improvement would require a structured construction. The draft remains pending independent assembled review.
+Remaining for a fully formal quadratic lower bound: specialize unique plane completion to the graph encoding, and connect the pair-fiber count to the three splittings of each designated plane. The cubic upper bound is already formal. Draft unchanged.
