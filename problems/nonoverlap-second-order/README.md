@@ -1,6 +1,6 @@
 # Fixed-alphabet second term for non-overlapping codes
 
-Status: open
+Status: solved
 
 ## Target
 
