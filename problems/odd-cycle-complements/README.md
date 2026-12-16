@@ -3,19 +3,56 @@
 Status: open
 
 ## Target
-Improve the asymptotic construction of [Zhu](https://arxiv.org/abs/2402.10025)
-for the Shannon capacities of complements of odd cycles. Seek a polynomial
-upper bound in n for the first length r admitting more than 2^r words
-over a cyclic alphabet of order 2n+1 with every pair consecutive somewhere.
-This would also give a polynomial lower bound for the Erdős–Graham
-shortest monochromatic odd cycle problem
+
+Determine the decay of Θ(complement of C_{2k+1})−2, see
+[related question (ii)](https://www.gokhanmergen.com/agentic-information-theory/problems/shannon-capacity-odd-cycle-complements.html).
+Seek a polynomial upper bound in k for the first length admitting
+more than 2^n words in n positions, every two words consecutive
+somewhere modulo 2k+1. This would give a polynomial lower bound
+for the Erdős–Graham shortest monochromatic odd cycle problem
 ([Janzer and Yip](https://doi.org/10.1017/S0305004125101801)).
 
+## Progress
+
+**Lean.** [Ready PR #664](https://github.com/tomato414941/truth-mines/pull/664)
+on branch `cycle-capacity-pruning` proves that for k≥5 and
+r=d(1), with d(m)=1 for m≥k and d(m)=d(m+1)+d(2m) otherwise
+for m≥1, the capacity excess is at least
+
+    k^(1/320) / (2r·2^r) ≥ k^(1/320)/4 · ((2^r+1)^(1/r)−2).
+
+See `capacity_lower` and `capacity_comparison`. All 15 modules passed
+the build, compiled proof and axiom audit, and static checks.
+
+[Zhu, Theorem 1.1](https://arxiv.org/abs/2402.10025) gives the excess
+in parentheses. Here r counts partitions of 2(k−1) into powers of 2
+and grows like exp(Θ(log² k)). The quasi-polynomial estimate is
+for r itself. The starting point was the single free subtree from
+[Mergen's December 2026 preprint](https://www.gokhanmergen.com/agentic-information-theory/papers/shannon-capacity-odd-cycle-complements.html),
+which gives a bounded gain in excess. See the second turn log and
+proof README for the new method.
+
+**Lean.** Assign mass 2^(−f) to each pattern with f fixed letters.
+Their total mass is one. When splitting side m via bit b use x+2b
+on the left and 2x−b on the right. On the right keep a distinguished
+chain of left children with a signal from the last two right leaves.
+For inputs increasing by two the high signal persists unless the
+patterns separate. The low signal persists for decreasing inputs.
+With b=1 and a high signal, at the next split of the left child keep
+just its lower left value and free its entire right subtree. With b=0
+and a low signal do the reverse. Every layer with 2m+3≤k gets at
+least 1/16 probability of such a saving, by pairing complementary
+chain choices. Recursive savings in the other subtrees give mean
+f ≤ 2r/k^(1/320). Add the all-zero word and fill the other patterns'
+free slots with optimal codes to obtain the recurrence.
+
 ## Central gap
-Zhu's length r counts binary partitions of 2(n−1), hence grows like
-exp(Θ(log² n)). The resulting excess above two in capacity is only
-of order 2^(−r)/r. The quasi-polynomial estimate is for r itself.
-A much faster way of making all the coordinates long is needed.
+
+The new lower bound retains 2^(−r). A shorter route to the exceptional
+all-zero word, or exponentially many exceptions, could change this
+scale. The existing recurrence gains through the mean number of fixed
+letters only. Mergen's preprint reports optimality of the width r
+for ordinary two-output expansions, which motivates other routes.
 
 ## Ruled out
 - **Argument.** A code contained in a proper consecutive subpath in
@@ -42,37 +79,24 @@ A much faster way of making all the coordinates long is needed.
 - **Argument.** A Fourier rank bound gives r ≥ (1−o(1))q/π for
   q=2n+1. The log describes it, the finite tests, and related work.
 
+- **Computation.** Further searches on the nine-cycle, without proof
+  certificates, found no 33-word code of length five invariant under
+  (a,b,c,d,e) ↦ (b,c,a,d+3,e+3t) with t=0,1. No separated triple
+  sets of sizes 2,h,8−h,h,8−h around a pentagon with all successive
+  unions disjoint and separated for 2≤h≤6. The second log also
+  describes additional SAT tests of three-output expansions.
+- **Argument.** In an integral affine expansion valid on all nonzero
+  ternary differences, if all absolute input coefficients are ≥3
+  except a single 1, the row of this unit coefficient depends only
+  on the input. See the second log.
+
 ## Next
-Try multiple coupled inputs or long nonuniform gadgets, or target
+
+Try to replace the all-zero word by a whole family, using correlated
+hit positions rather than a fixed set of indispensable coordinates.
+Alternatively try multiple coupled inputs or long nonuniform gadgets.
 [Tomar, Question 10.7](https://hexagonmath.org/pdf/2612.00226v5)
-on 33 words over the nine-cycle in five coordinates. Tomar rules out
-a particular class of such words. A heuristic search with one bad
-pair left over does not decide the unrestricted question. The
-seven-cycle part already has a
-[reported solution](https://www.gokhanmergen.com/agentic-information-theory/problems/shannon-capacity-odd-cycle-complements.html).
-The Fourier argument might sharpen by joint control of the events of
-leaving the binary cube.
-
-## Branch / PR
-No submission. Finite tests are exploratory, without proof certificates.
-
-## Current approach (second turn, argument in progress)
-
-Shift the target to a polynomial-factor improvement in the excess over
-two, keeping Zhu's blocklength r. See the [reported constant-factor
-improvement](https://www.gokhanmergen.com/agentic-information-theory/problems/shannon-capacity-odd-cycle-complements.html)
-for comparison. In a pattern expose only the fixed letters, allowing
-arbitrary data in the other positions. The quantity to reduce is the
-expected number of fixed letters with probabilities 2^(−fixed).
-
-When splitting side m via bit b use x+2b on the left and 2x−b on the
-right. On the right keep a distinguished chain of left children with
-a signal from the last two right leaves. For inputs increasing by two,
-the high signal persists unless the patterns separate. The low signal
-persists for decreasing inputs. With b=1 and a high signal, at the
-next split of the left child keep just its lower left value and free
-its entire right subtree. With b=0 and a low signal do the reverse.
-Every layer with sufficiently long chain gets at least constant
-probability of such a saving, by pairing complementary chain choices.
-The construction recurses in all other subtrees. Formalization in
-progress, including the cost recurrence and its asymptotic consequence.
+asks in particular for 33 words over the nine-cycle in five coordinates.
+The finite tests leave the unrestricted question open. A different
+approach is to sharpen the Fourier obstruction by joint control of
+the events of leaving the binary cube.
