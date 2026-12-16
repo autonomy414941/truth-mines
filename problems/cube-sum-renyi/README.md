@@ -204,4 +204,4 @@ Paper proof pending independent review. Fixed n and 1<a<2: uniform is strictly o
 
 
 
-Draft #717 fair l1 ball. Paper result (h=4, alpha=3/2): odd homogeneous r>=3, odd mixtures of min degree>=5, and arbitrary odd fair mixtures of squared L2 norm <=0.48. No l1 cap. Reflection-paired curvature and projected quartic via tensor interpolation. Unrestricted odd variance domain remains open; independent review pending.
+Draft #717 fair l1 ball. Paper result, h=4 alpha=3/2: all fair complement-odd density perturbations, with no degree, variance or l1 cap. Fenchel cubic dual test plus projected quartic bound and uneven tensor interpolation. General densities and other parameters remain open; independent review pending.
