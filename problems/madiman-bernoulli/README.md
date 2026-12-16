@@ -133,3 +133,11 @@ on G given by weight i. Write η_i(x)=|χ_i(x)−1| and h=−ln ρ.
 
 Implementation and further checking in progress. No claim of
 machine verification yet.
+
+**Lean, initial version.** Local elaboration reached the full arbitrary
+abelian group result with constant 5760, including the reduction and
+the denominator-cleared natural number statement. Before submitting,
+refine the estimates. The first bad multiplier r already limits the
+phase error by 4/D^r. Bound its cost geometrically in r and track
+the third power of the energy directly. Also use Fourier inversion
+at the mode instead of collision. Target constant 512.
