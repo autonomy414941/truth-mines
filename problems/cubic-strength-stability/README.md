@@ -1,6 +1,6 @@
 # Cubic strength under scalar extension in large characteristic
 
-Status: open
+Status: solved
 
 ## Target
 
@@ -22,4 +22,4 @@ Argument. [Bik–Draisma–Snowden, Example 3.4](https://arxiv.org/pdf/2401.0206
 
 ## Branch / PR
 
-cubic-strength-stability. Lean source checked, scoped verification under way.
+[Ready PR #648](https://github.com/tomato414941/truth-mines/pull/648) on cubic-strength-stability. All 12 scoped modules passed the build, compiled verification of 51 public theorems and static submission checks. OpenAlex was rate limited during the prior-art checks.
