@@ -1,5 +1,7 @@
 import Mathlib.Analysis.Calculus.FDeriv.Basic
 import Mathlib.Analysis.Calculus.FDeriv.Linear
+import Mathlib.Analysis.Calculus.TangentCone.Pi
+import Mathlib.Analysis.Calculus.TangentCone.Real
 import Mathlib.Analysis.Calculus.Deriv.Basic
 import Mathlib.Analysis.Calculus.Deriv.Add
 import Mathlib.Analysis.Calculus.Deriv.Mul
@@ -73,12 +75,18 @@ def homotheticVec (x : Spacetime4) : Spacetime4 := x
 def azimuthalKillingVec (x : Spacetime4) : Spacetime4 :=
   ![0, -x 2, x 1, 0]
 
-/-- Coordinate partial derivative `∂_α f(x)` via the Fréchet derivative on `Fin 4 → ℝ`. -/
+/-- Coordinate partial derivative `∂_α f(x)` via the ambient Fréchet derivative on `Fin 4 → ℝ`. -/
 noncomputable def partialDeriv (f : Spacetime4 → ℝ) (α : Fin 4) (x : Spacetime4) : ℝ :=
   fderiv ℝ f x (Pi.single α 1)
 
-/-- Lie derivative `(L_V g)_{μν} = V^α ∂_α g_{μν} + g_{αν} ∂_μ V^α + g_{μα} ∂_ν V^α` of a `(0, 2)`
-tensor field `g` along a vector field `V` in 4D Cartesian coordinates. -/
+/-- Domain-intrinsic coordinate partial derivative `∂^U_α f(x)` via `fderivWithin ℝ f U x`,
+depending solely on the values of `f` on `U` even at boundary points `x ∈ ∂U`. -/
+noncomputable def partialDerivWithin (U : Set Spacetime4) (f : Spacetime4 → ℝ)
+    (α : Fin 4) (x : Spacetime4) : ℝ :=
+  fderivWithin ℝ f U x (Pi.single α 1)
+
+/-- Ambient Lie derivative `(L_V g)_{μν} = V^α ∂_α g_{μν} + g_{αν} ∂_μ V^α + g_{μα} ∂_ν V^α` of a
+`(0, 2)` tensor field `g` along a vector field `V` in 4D Cartesian coordinates. -/
 noncomputable def lieDerivMetric (V : Spacetime4 → Spacetime4)
     (g : Spacetime4 → MetricTensor4) (x : Spacetime4) : MetricTensor4 :=
   Matrix.of fun μ ν =>
@@ -87,8 +95,17 @@ noncomputable def lieDerivMetric (V : Spacetime4 → Spacetime4)
         g x α ν * partialDeriv (fun y => V y α) μ x +
         g x μ α * partialDeriv (fun y => V y α) ν x)
 
-/-- Christoffel symbols of the second kind
-`Γ^γ_{αβ}(g) = ½ g^{γδ} (∂_α g_{δβ} + ∂_β g_{δα} - ∂_δ g_{αβ})` using the matrix inverse `(g x)⁻¹`. -/
+/-- Domain-intrinsic Lie derivative `(L^U_V g)_{μν}` on `U ⊆ ℝ⁴`. -/
+noncomputable def lieDerivMetricWithin (U : Set Spacetime4) (V : Spacetime4 → Spacetime4)
+    (g : Spacetime4 → MetricTensor4) (x : Spacetime4) : MetricTensor4 :=
+  Matrix.of fun μ ν =>
+    ∑ α : Fin 4,
+      (V x α * partialDerivWithin U (fun y => g y μ ν) α x +
+        g x α ν * partialDerivWithin U (fun y => V y α) μ x +
+        g x μ α * partialDerivWithin U (fun y => V y α) ν x)
+
+/-- Ambient Christoffel symbols of the second kind
+`Γ^γ_{αβ}(g) = ½ g^{γδ} (∂_α g_{δβ} + ∂_β g_{δα} - ∂_δ g_{αβ})` using `(g x)⁻¹`. -/
 noncomputable def christoffel (g : Spacetime4 → MetricTensor4) (x : Spacetime4)
     (γ α β : Fin 4) : ℝ :=
   (1 / 2 : ℝ) * ∑ δ : Fin 4,
@@ -97,7 +114,16 @@ noncomputable def christoffel (g : Spacetime4 → MetricTensor4) (x : Spacetime4
         partialDeriv (fun y => g y δ α) β x -
         partialDeriv (fun y => g y α β) δ x)
 
-/-- Full 4D Riemann curvature tensor
+/-- Domain-intrinsic Christoffel symbols `Γ^{U,γ}_{αβ}(g)` on `U ⊆ ℝ⁴`. -/
+noncomputable def christoffelWithin (U : Set Spacetime4) (g : Spacetime4 → MetricTensor4)
+    (x : Spacetime4) (γ α β : Fin 4) : ℝ :=
+  (1 / 2 : ℝ) * ∑ δ : Fin 4,
+    (g x)⁻¹ γ δ *
+      (partialDerivWithin U (fun y => g y δ β) α x +
+        partialDerivWithin U (fun y => g y δ α) β x -
+        partialDerivWithin U (fun y => g y α β) δ x)
+
+/-- Ambient 4D Riemann curvature tensor
 `R^γ_{αδβ}(g) = ∂_δ Γ^γ_{αβ} - ∂_β Γ^γ_{αδ} + Γ^γ_{δε} Γ^ε_{αβ} - Γ^γ_{βε} Γ^ε_{αδ}`. -/
 noncomputable def riemannTensor (g : Spacetime4 → MetricTensor4) (x : Spacetime4)
     (γ α δ β : Fin 4) : ℝ :=
@@ -107,18 +133,42 @@ noncomputable def riemannTensor (g : Spacetime4 → MetricTensor4) (x : Spacetim
       (christoffel g x γ δ ε * christoffel g x ε α β -
         christoffel g x γ β ε * christoffel g x ε α δ)
 
-/-- Full 4D Ricci curvature tensor `Ric_{αβ}(g) = ∑_γ R^γ_{αγβ}(g)`. -/
+/-- Domain-intrinsic 4D Riemann curvature tensor on `U ⊆ ℝ⁴`. -/
+noncomputable def riemannTensorWithin (U : Set Spacetime4) (g : Spacetime4 → MetricTensor4)
+    (x : Spacetime4) (γ α δ β : Fin 4) : ℝ :=
+  partialDerivWithin U (fun y => christoffelWithin U g y γ α β) δ x -
+    partialDerivWithin U (fun y => christoffelWithin U g y γ α δ) β x +
+    ∑ ε : Fin 4,
+      (christoffelWithin U g x γ δ ε * christoffelWithin U g x ε α β -
+        christoffelWithin U g x γ β ε * christoffelWithin U g x ε α δ)
+
+/-- Ambient 4D Ricci curvature tensor `Ric_{αβ}(g) = ∑_γ R^γ_{αγβ}(g)`. -/
 noncomputable def ricciTensor (g : Spacetime4 → MetricTensor4) (x : Spacetime4) : MetricTensor4 :=
   Matrix.of fun α β => ∑ γ : Fin 4, riemannTensor g x γ α γ β
 
-/-- Predicate that `g` is a symmetric, everywhere invertible, homothetic self-similar (`L_K g = 2 g`)
-solution of the 4D Einstein vacuum equations `Ric(g) = 0` on a domain `U ⊆ ℝ⁴`. -/
+/-- Domain-intrinsic 4D Ricci curvature tensor `Ric^U_{αβ}(g)` on `U ⊆ ℝ⁴`. -/
+noncomputable def ricciTensorWithin (U : Set Spacetime4) (g : Spacetime4 → MetricTensor4)
+    (x : Spacetime4) : MetricTensor4 :=
+  Matrix.of fun α β => ∑ γ : Fin 4, riemannTensorWithin U g x γ α γ β
+
+/-- Explicit `(1, 3)` Lorentzian signature predicate on a `4 × 4` symmetric bilinear form `G`:
+symmetry, negative determinant (`det G < 0`, implying invertibility), timelike `0`-direction
+(`G₀₀ < 0`), and positive-definite spatial `3 × 3` block. This rules out positive-definite
+Riemannian metrics such as the Euclidean identity matrix `1`. -/
+def IsLorentzianSignature4 (G : MetricTensor4) : Prop :=
+  G.IsSymm ∧
+  G.det < 0 ∧
+  G 0 0 < 0 ∧
+  ∀ v : Fin 3 → ℝ, v ≠ 0 →
+    0 < ∑ i : Fin 3, ∑ j : Fin 3, v i * G i.succ j.succ * v j
+
+/-- Predicate that `g` is a `(1, 3)`-Lorentzian, homothetic self-similar (`L^U_K g = 2 g`)
+solution of the 4D Einstein vacuum equations `Ric^U(g) = 0` intrinsically on a domain `U ⊆ ℝ⁴`. -/
 def IsSelfSimilarVacuumMetric (g : Spacetime4 → MetricTensor4) (U : Set Spacetime4) : Prop :=
   ∀ x ∈ U,
-    (g x).IsSymm ∧
-    IsUnit (g x).det ∧
-    lieDerivMetric homotheticVec g x = (2 : ℝ) • g x ∧
-    ricciTensor g x = 0
+    IsLorentzianSignature4 (g x) ∧
+    lieDerivMetricWithin U homotheticVec g x = (2 : ℝ) • g x ∧
+    ricciTensorWithin U g x = 0
 
 /-! ## Minkowski Vacuum Verification and Homothetic Euler Reduction -/
 
@@ -178,15 +228,351 @@ theorem ricciTensor_const (g₀ : MetricTensor4) (x : Spacetime4) :
   ext α β
   simp [ricciTensor, riemannTensor_const]
 
-theorem isSelfSimilarVacuumMetric_minkowski (U : Set Spacetime4) :
+/-- Every point `x ∈ SelfSimilarDoubleCone` (including boundary points on `IncomingNullCone` and
+`OutgoingNullCone`) lies in an inscribed non-degenerate axis-aligned box `∏_μ I_μ ⊆ SelfSimilarDoubleCone`,
+establishing `UniqueDiffOn ℝ SelfSimilarDoubleCone` so domain-intrinsic `fderivWithin` boundary
+derivatives are uniquely determined. -/
+theorem uniqueDiffOn_selfSimilarDoubleCone : UniqueDiffOn ℝ SelfSimilarDoubleCone := by
+  intro x hx
+  rcases hx with ⟨hr2, ht2⟩
+  have hr : 0 < spatialRadius x := Real.sqrt_pos.mpr hr2
+  have hr_sq : spatialRadius x ^ 2 = spatialRadiusSq x := Real.sq_sqrt (le_of_lt hr2)
+  have htabs : |x 0| ≤ spatialRadius x := by
+    have h1 : |x 0| ^ 2 ≤ spatialRadius x ^ 2 := by rw [sq_abs, hr_sq]; exact ht2
+    nlinarith [abs_nonneg (x 0)]
+  let I : Fin 4 → Set ℝ := fun μ =>
+    if μ = 0 then Set.Icc (-spatialRadius x) (spatialRadius x)
+    else if 0 ≤ x μ then Set.Icc (x μ) (x μ + spatialRadius x)
+    else Set.Icc (x μ - spatialRadius x) (x μ)
+  have hud_I : ∀ μ : Fin 4, UniqueDiffWithinAt ℝ (I μ) (x μ) := by
+    intro μ
+    fin_cases μ
+    · dsimp [I]
+      exact uniqueDiffOn_Icc (by linarith) (x 0) ⟨(abs_le.mp htabs).1, (abs_le.mp htabs).2⟩
+    · dsimp [I]
+      split_ifs with h1
+      · exact uniqueDiffOn_Icc (by linarith) (x 1) ⟨le_rfl, by linarith⟩
+      · exact uniqueDiffOn_Icc (by linarith) (x 1) ⟨by linarith, le_rfl⟩
+    · dsimp [I]
+      split_ifs with h2
+      · exact uniqueDiffOn_Icc (by linarith) (x 2) ⟨le_rfl, by linarith⟩
+      · exact uniqueDiffOn_Icc (by linarith) (x 2) ⟨by linarith, le_rfl⟩
+    · dsimp [I]
+      split_ifs with h3
+      · exact uniqueDiffOn_Icc (by linarith) (x 3) ⟨le_rfl, by linarith⟩
+      · exact uniqueDiffOn_Icc (by linarith) (x 3) ⟨by linarith, le_rfl⟩
+  have hsub : (Set.univ.pi I) ⊆ SelfSimilarDoubleCone := by
+    intro y hy
+    have h0 : y 0 ∈ I 0 := hy 0 (Set.mem_univ 0)
+    have h1 : y 1 ∈ I 1 := hy 1 (Set.mem_univ 1)
+    have h2 : y 2 ∈ I 2 := hy 2 (Set.mem_univ 2)
+    have h3 : y 3 ∈ I 3 := hy 3 (Set.mem_univ 3)
+    dsimp [I] at h0 h1 h2 h3
+    have hsq1 : x 1 ^ 2 ≤ y 1 ^ 2 := by
+      split_ifs at h1 with hx1
+      · nlinarith [h1.1, h1.2]
+      · nlinarith [h1.1, h1.2]
+    have hsq2 : x 2 ^ 2 ≤ y 2 ^ 2 := by
+      split_ifs at h2 with hx2
+      · nlinarith [h2.1, h2.2]
+      · nlinarith [h2.1, h2.2]
+    have hsq3 : x 3 ^ 2 ≤ y 3 ^ 2 := by
+      split_ifs at h3 with hx3
+      · nlinarith [h3.1, h3.2]
+      · nlinarith [h3.1, h3.2]
+    have hy_r2 : spatialRadiusSq x ≤ spatialRadiusSq y := by
+      dsimp [spatialRadiusSq]; linarith
+    have hy_t2 : y 0 ^ 2 ≤ spatialRadiusSq x := by
+      rw [← hr_sq]; nlinarith [h0.1, h0.2]
+    exact ⟨by linarith, by linarith⟩
+  exact (UniqueDiffWithinAt.univ_pi hud_I).mono hsub
+
+theorem partialDerivWithin_eq_partialDeriv {U : Set Spacetime4} {f : Spacetime4 → ℝ}
+    {x : Spacetime4} (hud : UniqueDiffWithinAt ℝ U x) (hf : DifferentiableAt ℝ f x) (α : Fin 4) :
+    partialDerivWithin U f α x = partialDeriv f α x := by
+  rw [partialDerivWithin, partialDeriv, hf.hasFDerivAt.hasFDerivWithinAt.fderivWithin hud]
+
+theorem partialDerivWithin_const (U : Set Spacetime4) (c : ℝ) (α : Fin 4) (x : Spacetime4) :
+    partialDerivWithin U (fun _ => c) α x = 0 := by
+  simp [partialDerivWithin]
+
+theorem partialDerivWithin_coord {U : Set Spacetime4} {x : Spacetime4}
+    (hud : UniqueDiffWithinAt ℝ U x) (α μ : Fin 4) :
+    partialDerivWithin U (fun y : Spacetime4 => y α) μ x = if μ = α then 1 else 0 := by
+  have hd : DifferentiableAt ℝ (fun y : Spacetime4 => y α) x :=
+    (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin 4 => ℝ) α).differentiableAt
+  rw [partialDerivWithin_eq_partialDeriv hud hd, partialDeriv_coord]
+
+theorem lieDerivMetricWithin_homotheticVec_apply {U : Set Spacetime4}
+    (g : Spacetime4 → MetricTensor4) {x : Spacetime4} (hud : UniqueDiffWithinAt ℝ U x)
+    (μ ν : Fin 4) :
+    lieDerivMetricWithin U homotheticVec g x μ ν =
+      (∑ α : Fin 4, x α * partialDerivWithin U (fun y => g y μ ν) α x) + 2 * g x μ ν := by
+  simp only [lieDerivMetricWithin, homotheticVec, Matrix.of_apply, partialDerivWithin_coord hud]
+  rw [Finset.sum_add_distrib, Finset.sum_add_distrib]
+  have h1 : (∑ α : Fin 4, g x α ν * (if μ = α then (1 : ℝ) else 0)) = g x μ ν := by simp
+  have h2 : (∑ α : Fin 4, g x μ α * (if ν = α then (1 : ℝ) else 0)) = g x μ ν := by simp
+  linarith
+
+theorem christoffelWithin_const (U : Set Spacetime4) (g₀ : MetricTensor4)
+    (x : Spacetime4) (γ α β : Fin 4) :
+    christoffelWithin U (fun _ => g₀) x γ α β = 0 := by
+  simp [christoffelWithin, partialDerivWithin_const]
+
+theorem riemannTensorWithin_const (U : Set Spacetime4) (g₀ : MetricTensor4)
+    (x : Spacetime4) (γ α δ β : Fin 4) :
+    riemannTensorWithin U (fun _ => g₀) x γ α δ β = 0 := by
+  have h : (fun y => christoffelWithin U (fun _ => g₀) y γ α β) = fun _ => 0 := by
+    funext y; exact christoffelWithin_const U g₀ y γ α β
+  have h' : (fun y => christoffelWithin U (fun _ => g₀) y γ α δ) = fun _ => 0 := by
+    funext y; exact christoffelWithin_const U g₀ y γ α δ
+  rw [riemannTensorWithin, h, h']
+  simp [christoffelWithin_const, partialDerivWithin_const]
+
+theorem ricciTensorWithin_const (U : Set Spacetime4) (g₀ : MetricTensor4) (x : Spacetime4) :
+    ricciTensorWithin U (fun _ => g₀) x = 0 := by
+  ext α β
+  simp [ricciTensorWithin, riemannTensorWithin_const]
+
+theorem isLorentzianSignature4_minkowski : IsLorentzianSignature4 minkowskiMetric := by
+  refine ⟨minkowskiMetric_isSymm, ?_, ?_, ?_⟩
+  · rw [minkowskiMetric_det]; norm_num
+  · simp [minkowskiMetric]
+  · intro v hv
+    have hsum : (∑ i : Fin 3, ∑ j : Fin 3, v i * minkowskiMetric i.succ j.succ * v j) =
+        v 0 ^ 2 + v 1 ^ 2 + v 2 ^ 2 := by
+      rw [Fin.sum_univ_three]
+      simp only [Fin.sum_univ_three, minkowskiMetric, Matrix.diagonal_apply]
+      norm_num
+      ring
+    rw [hsum]
+    by_contra hle
+    have h0 : v 0 = 0 := by nlinarith [sq_nonneg (v 0), sq_nonneg (v 1), sq_nonneg (v 2)]
+    have h1 : v 1 = 0 := by nlinarith [sq_nonneg (v 0), sq_nonneg (v 1), sq_nonneg (v 2)]
+    have h2 : v 2 = 0 := by nlinarith [sq_nonneg (v 0), sq_nonneg (v 1), sq_nonneg (v 2)]
+    apply hv
+    ext i
+    fin_cases i <;> assumption
+
+/-- The Euclidean identity matrix `1` fails `IsLorentzianSignature4` (`det 1 = 1 > 0`, `1₀₀ = 1 > 0`). -/
+theorem not_isLorentzianSignature4_one : ¬ IsLorentzianSignature4 (1 : MetricTensor4) := by
+  intro h
+  have hdet : (1 : MetricTensor4).det = 1 := Matrix.det_one
+  linarith [h.2.1, hdet]
+
+private lemma abs_mul_le_of_abs_le {a b A B : ℝ} (ha : |a| ≤ A) (hb : |b| ≤ B) (hA : 0 ≤ A) :
+    |a * b| ≤ A * B := by
+  rw [abs_mul]
+  exact mul_le_mul ha hb (abs_nonneg b) hA
+
+/-- Uniform negative determinant bound `det G ≤ -349 / 2048 < 0` for every `4 × 4` matrix `G`
+within entrywise `1 / 8` of `minkowskiMetric`, preventing the singular-submatrix degeneration that
+can occur at larger entrywise radii (e.g. `1 / 3` on `I₃ - a 𝟙 𝟙ᵀ`). -/
+theorem det_le_neg_of_maxDiff_le_one_eighth (G : MetricTensor4)
+    (hG : ∀ μ ν : Fin 4, |G μ ν - minkowskiMetric μ ν| ≤ (1 / 8 : ℝ)) :
+    G.det ≤ -(349 / 2048 : ℝ) := by
+  have hmink_abs : ∀ μ ν : Fin 4, |minkowskiMetric μ ν| ≤ 1 := by
+    intro μ ν
+    fin_cases μ <;> fin_cases ν <;> norm_num [minkowskiMetric]
+  have hentry : ∀ μ ν : Fin 4, |G μ ν| ≤ (9 / 8 : ℝ) := by
+    intro μ ν
+    have htri : |G μ ν| ≤ |G μ ν - minkowskiMetric μ ν| + |minkowskiMetric μ ν| := by
+      simpa [sub_add_cancel] using abs_add_le (G μ ν - minkowskiMetric μ ν) (minkowskiMetric μ ν)
+    linarith [hG μ ν, hmink_abs μ ν]
+  have hoff0 : ∀ j : Fin 3, |G 0 j.succ| ≤ (1 / 8 : ℝ) := by
+    intro j
+    have h := hG 0 j.succ
+    fin_cases j <;> simpa [minkowskiMetric] using h
+  let M0 := G.submatrix Fin.succ (0 : Fin 4).succAbove
+  have hM0_diag : ∀ i : Fin 3, (7 / 8 : ℝ) ≤ M0 i i ∧ M0 i i ≤ (9 / 8 : ℝ) := by
+    intro i
+    have h := abs_le.mp (hG i.succ i.succ)
+    fin_cases i <;> simp [M0, minkowskiMetric] at h ⊢ <;> constructor <;> linarith
+  have hM0_off : ∀ i j : Fin 3, i ≠ j → |M0 i j| ≤ (1 / 8 : ℝ) := by
+    intro i j hij
+    have h := hG i.succ j.succ
+    fin_cases i <;> fin_cases j <;> simp [M0, minkowskiMetric] at hij h ⊢ <;> exact h
+  have hM0_det : (308 / 512 : ℝ) ≤ M0.det := by
+    rw [Matrix.det_fin_three]
+    have d0 := hM0_diag 0; have d1 := hM0_diag 1; have d2 := hM0_diag 2
+    have hdiag_prod : (7 / 8 : ℝ) ^ 3 ≤ M0 0 0 * M0 1 1 * M0 2 2 := by
+      have p1 : (7 / 8 : ℝ) * (7 / 8) ≤ M0 0 0 * M0 1 1 :=
+        mul_le_mul d0.1 d1.1 (by norm_num) (by linarith)
+      have p2 : ((7 / 8 : ℝ) * (7 / 8)) * (7 / 8) ≤ (M0 0 0 * M0 1 1) * M0 2 2 :=
+        mul_le_mul p1 d2.1 (by norm_num) (mul_nonneg (by linarith) (by linarith))
+      linarith
+    have b_cyc1 : |M0 0 1 * M0 1 2 * M0 2 0| ≤ (1 / 8 : ℝ) ^ 3 := by
+      have p1 := abs_mul_le_of_abs_le (hM0_off 0 1 (by decide)) (hM0_off 1 2 (by decide)) (by norm_num)
+      have p2 := abs_mul_le_of_abs_le p1 (hM0_off 2 0 (by decide)) (by norm_num)
+      linarith
+    have b_cyc2 : |M0 0 2 * M0 1 0 * M0 2 1| ≤ (1 / 8 : ℝ) ^ 3 := by
+      have p1 := abs_mul_le_of_abs_le (hM0_off 0 2 (by decide)) (hM0_off 1 0 (by decide)) (by norm_num)
+      have p2 := abs_mul_le_of_abs_le p1 (hM0_off 2 1 (by decide)) (by norm_num)
+      linarith
+    have b_tr1 : |M0 0 2 * M0 1 1 * M0 2 0| ≤ (1 / 8 : ℝ) * (9 / 8) * (1 / 8) := by
+      have hm1 : |M0 1 1| ≤ 9 / 8 := abs_le.mpr ⟨by linarith, d1.2⟩
+      have p1 := abs_mul_le_of_abs_le (hM0_off 0 2 (by decide)) hm1 (by norm_num)
+      exact abs_mul_le_of_abs_le p1 (hM0_off 2 0 (by decide)) (by norm_num)
+    have b_tr2 : |M0 0 0 * M0 1 2 * M0 2 1| ≤ (9 / 8 : ℝ) * (1 / 8) * (1 / 8) := by
+      have hm0 : |M0 0 0| ≤ 9 / 8 := abs_le.mpr ⟨by linarith, d0.2⟩
+      have p1 := abs_mul_le_of_abs_le hm0 (hM0_off 1 2 (by decide)) (by norm_num)
+      exact abs_mul_le_of_abs_le p1 (hM0_off 2 1 (by decide)) (by norm_num)
+    have b_tr3 : |M0 0 1 * M0 1 0 * M0 2 2| ≤ (1 / 8 : ℝ) * (1 / 8) * (9 / 8) := by
+      have hm2 : |M0 2 2| ≤ 9 / 8 := abs_le.mpr ⟨by linarith, d2.2⟩
+      have p1 := abs_mul_le_of_abs_le (hM0_off 0 1 (by decide)) (hM0_off 1 0 (by decide)) (by norm_num)
+      exact abs_mul_le_of_abs_le p1 hm2 (by norm_num)
+    linarith [abs_le.mp b_cyc1, abs_le.mp b_cyc2, abs_le.mp b_tr1, abs_le.mp b_tr2, abs_le.mp b_tr3]
+  have hsub_j : ∀ j : Fin 3,
+      |(G.submatrix Fin.succ j.succ.succAbove).det| ≤ 6 * (1 / 8 : ℝ) * (9 / 8) ^ 2 := by
+    intro j
+    let Mj := G.submatrix Fin.succ j.succ.succAbove
+    have hcol0 : ∀ i : Fin 3, |Mj i 0| ≤ (1 / 8 : ℝ) := by
+      intro i
+      have h := hG i.succ 0
+      fin_cases j <;> fin_cases i <;> simpa [Mj, minkowskiMetric] using h
+    have hall : ∀ i k : Fin 3, |Mj i k| ≤ (9 / 8 : ℝ) := by
+      intro i k; exact hentry i.succ (j.succ.succAbove k)
+    rw [Matrix.det_fin_three]
+    have ht : ∀ i0 i1 k1 i2 k2 : Fin 3,
+        |Mj i0 0 * Mj i1 k1 * Mj i2 k2| ≤ (1 / 8 : ℝ) * (9 / 8) ^ 2 := by
+      intro i0 i1 k1 i2 k2
+      have p1 := abs_mul_le_of_abs_le (hcol0 i0) (hall i1 k1) (by norm_num)
+      have p2 := abs_mul_le_of_abs_le p1 (hall i2 k2) (by norm_num)
+      linarith
+    have u1 : |Mj 0 0 * Mj 1 1 * Mj 2 2| ≤ (1 / 8 : ℝ) * (9 / 8) ^ 2 := ht 0 1 1 2 2
+    have u2 : |Mj 0 1 * Mj 1 2 * Mj 2 0| ≤ (1 / 8 : ℝ) * (9 / 8) ^ 2 := by
+      rw [show Mj 0 1 * Mj 1 2 * Mj 2 0 = Mj 2 0 * Mj 0 1 * Mj 1 2 by ring]; exact ht 2 0 1 1 2
+    have u3 : |Mj 0 2 * Mj 1 0 * Mj 2 1| ≤ (1 / 8 : ℝ) * (9 / 8) ^ 2 := by
+      rw [show Mj 0 2 * Mj 1 0 * Mj 2 1 = Mj 1 0 * Mj 0 2 * Mj 2 1 by ring]; exact ht 1 0 2 2 1
+    have u4 : |Mj 0 2 * Mj 1 1 * Mj 2 0| ≤ (1 / 8 : ℝ) * (9 / 8) ^ 2 := by
+      rw [show Mj 0 2 * Mj 1 1 * Mj 2 0 = Mj 2 0 * Mj 0 2 * Mj 1 1 by ring]; exact ht 2 0 2 1 1
+    have u5 : |Mj 0 0 * Mj 1 2 * Mj 2 1| ≤ (1 / 8 : ℝ) * (9 / 8) ^ 2 := ht 0 1 2 2 1
+    have u6 : |Mj 0 1 * Mj 1 0 * Mj 2 2| ≤ (1 / 8 : ℝ) * (9 / 8) ^ 2 := by
+      rw [show Mj 0 1 * Mj 1 0 * Mj 2 2 = Mj 1 0 * Mj 0 1 * Mj 2 2 by ring]; exact ht 1 0 1 2 2
+    rw [abs_le]
+    constructor <;> linarith [abs_le.mp u1, abs_le.mp u2, abs_le.mp u3, abs_le.mp u4,
+      abs_le.mp u5, abs_le.mp u6]
+  rw [Matrix.det_succ_row_zero, Fin.sum_univ_four]
+  have hG00 : G 0 0 ≤ -(7 / 8 : ℝ) := by
+    have h := (abs_le.mp (hG 0 0)).2
+    simp [minkowskiMetric] at h; linarith
+  have h0_prod : G 0 0 * M0.det ≤ -(7 / 8 : ℝ) * (308 / 512) := by
+    nlinarith
+  have hj_prod : ∀ j : Fin 3,
+      |(-1 : ℝ) ^ (j.succ : ℕ) * G 0 j.succ * (G.submatrix Fin.succ j.succ.succAbove).det| ≤
+        (1 / 8 : ℝ) * (6 * (1 / 8) * (9 / 8) ^ 2) := by
+    intro j
+    rw [abs_mul, abs_mul, abs_pow, abs_neg, abs_one, one_pow, one_mul]
+    exact mul_le_mul (hoff0 j) (hsub_j j) (abs_nonneg _) (by norm_num)
+  have p1 : (-1 : ℝ) ^ (1 : ℕ) * G 0 1 * (G.submatrix Fin.succ (Fin.succAbove 1)).det ≤
+      (1 / 8 : ℝ) * (6 * (1 / 8) * (9 / 8) ^ 2) := (abs_le.mp (hj_prod 0)).2
+  have p2 : (-1 : ℝ) ^ (2 : ℕ) * G 0 2 * (G.submatrix Fin.succ (Fin.succAbove 2)).det ≤
+      (1 / 8 : ℝ) * (6 * (1 / 8) * (9 / 8) ^ 2) := (abs_le.mp (hj_prod 1)).2
+  have p3 : (-1 : ℝ) ^ ((3 : Fin 4) : ℕ) * G 0 3 * (G.submatrix Fin.succ (Fin.succAbove 3)).det ≤
+      (1 / 8 : ℝ) * (6 * (1 / 8) * (9 / 8) ^ 2) := (abs_le.mp (hj_prod 2)).2
+  simp only [Fin.val_zero, pow_zero, one_mul, Fin.val_one, Fin.val_two] at p1 p2 p3 ⊢
+  change G 0 0 * M0.det + _ + _ + _ ≤ -(349 / 2048 : ℝ)
+  linarith
+
+/-- Explicit uniform entrywise inverse-matrix bound `|(G⁻¹)_{μν}| ≤ 17496 / 349` for every
+`4 × 4` matrix `G` within entrywise `1 / 8` of `minkowskiMetric`, via Cramer's adjugate formula
+`G⁻¹ = (det G)⁻¹ • adjugate G`. -/
+theorem inv_entry_abs_le_of_maxDiff_le_one_eighth (G : MetricTensor4)
+    (hG : ∀ μ ν : Fin 4, |G μ ν - minkowskiMetric μ ν| ≤ (1 / 8 : ℝ))
+    (μ ν : Fin 4) :
+    |(G⁻¹) μ ν| ≤ (17496 / 349 : ℝ) := by
+  have hdet_le := det_le_neg_of_maxDiff_le_one_eighth G hG
+  have hdet_ne : G.det ≠ 0 := by linarith
+  have hdet_abs : (349 / 2048 : ℝ) ≤ |G.det| := by
+    rw [abs_of_neg (by linarith)]; linarith
+  have hmink_abs : ∀ i j : Fin 4, |minkowskiMetric i j| ≤ 1 := by
+    intro i j; fin_cases i <;> fin_cases j <;> norm_num [minkowskiMetric]
+  have hentry : ∀ i j : Fin 4, |G i j| ≤ (9 / 8 : ℝ) := by
+    intro i j
+    have htri : |G i j| ≤ |G i j - minkowskiMetric i j| + |minkowskiMetric i j| := by
+      simpa [sub_add_cancel] using abs_add_le (G i j - minkowskiMetric i j) (minkowskiMetric i j)
+    linarith [hG i j, hmink_abs i j]
+  let M := G.submatrix ν.succAbove μ.succAbove
+  have hM : ∀ i j : Fin 3, |M i j| ≤ (9 / 8 : ℝ) := fun i j =>
+    hentry (ν.succAbove i) (μ.succAbove j)
+  have hM_det : |M.det| ≤ 6 * (9 / 8 : ℝ) ^ 3 := by
+    rw [Matrix.det_fin_three]
+    have ht : ∀ i0 j0 i1 j1 i2 j2 : Fin 3,
+        |M i0 j0 * M i1 j1 * M i2 j2| ≤ (9 / 8 : ℝ) ^ 3 := by
+      intro i0 j0 i1 j1 i2 j2
+      have p1 := abs_mul_le_of_abs_le (hM i0 j0) (hM i1 j1) (by norm_num)
+      have p2 := abs_mul_le_of_abs_le p1 (hM i2 j2) (by norm_num)
+      linarith
+    rw [abs_le]
+    constructor <;> linarith [abs_le.mp (ht 0 0 1 1 2 2), abs_le.mp (ht 0 1 1 2 2 0),
+      abs_le.mp (ht 0 2 1 0 2 1), abs_le.mp (ht 0 2 1 1 2 0),
+      abs_le.mp (ht 0 0 1 2 2 1), abs_le.mp (ht 0 1 1 0 2 2)]
+  have hadj : |G.adjugate μ ν| ≤ 6 * (9 / 8 : ℝ) ^ 3 := by
+    rw [Matrix.adjugate_fin_succ_eq_det_submatrix, abs_mul, abs_pow, abs_neg, abs_one,
+      one_pow, one_mul]
+    exact hM_det
+  rw [Matrix.inv_def, Matrix.smul_apply, Ring.inverse_eq_inv', smul_eq_mul, abs_mul, abs_inv]
+  rw [inv_mul_eq_div, div_le_iff₀ (by linarith)]
+  nlinarith
+
+/-- Every symmetric `4 × 4` matrix `G` within entrywise `1 / 8` of `minkowskiMetric` automatically
+has `(1, 3)` Lorentzian signature (with spatial quadratic form `≥ (5 / 8) ‖v‖₂²`) and invertible
+determinant. -/
+theorem isLorentzianSignature4_of_maxDiff_le_one_eighth (G : MetricTensor4)
+    (hsym : G.IsSymm)
+    (hG : ∀ μ ν : Fin 4, |G μ ν - minkowskiMetric μ ν| ≤ (1 / 8 : ℝ)) :
+    IsLorentzianSignature4 G := by
+  refine ⟨hsym, ?_, ?_, ?_⟩
+  · linarith [det_le_neg_of_maxDiff_le_one_eighth G hG]
+  · have h00 := (abs_le.mp (hG 0 0)).2
+    simp [minkowskiMetric] at h00; linarith
+  · intro v hv
+    have hd1 : (7 / 8 : ℝ) ≤ G 1 1 := by
+      have h := (abs_le.mp (hG 1 1)).1; simp [minkowskiMetric] at h; linarith
+    have hd2 : (7 / 8 : ℝ) ≤ G 2 2 := by
+      have h := (abs_le.mp (hG 2 2)).1; simp [minkowskiMetric] at h; linarith
+    have hd3 : (7 / 8 : ℝ) ≤ G 3 3 := by
+      have h := (abs_le.mp (hG 3 3)).1; simp [minkowskiMetric] at h; linarith
+    have ho12 : |G 1 2| ≤ 1 / 8 := by simpa [minkowskiMetric] using hG 1 2
+    have ho13 : |G 1 3| ≤ 1 / 8 := by simpa [minkowskiMetric] using hG 1 3
+    have ho23 : |G 2 3| ≤ 1 / 8 := by simpa [minkowskiMetric] using hG 2 3
+    have hs12 : G 2 1 = G 1 2 := congr_fun (congr_fun hsym 1) 2
+    have hs13 : G 3 1 = G 1 3 := congr_fun (congr_fun hsym 1) 3
+    have hs23 : G 3 2 = G 2 3 := congr_fun (congr_fun hsym 2) 3
+    have hq : (∑ i : Fin 3, ∑ j : Fin 3, v i * G i.succ j.succ * v j) =
+        G 1 1 * v 0 ^ 2 + G 2 2 * v 1 ^ 2 + G 3 3 * v 2 ^ 2 +
+          2 * G 1 2 * (v 0 * v 1) + 2 * G 1 3 * (v 0 * v 2) + 2 * G 2 3 * (v 1 * v 2) := by
+      rw [Fin.sum_univ_three]
+      simp only [Fin.sum_univ_three, Fin.succ_zero_eq_one, Fin.succ_one_eq_two]
+      change v 0 * G 1 1 * v 0 + v 0 * G 1 2 * v 1 + v 0 * G 1 3 * v 2 +
+        (v 1 * G 2 1 * v 0 + v 1 * G 2 2 * v 1 + v 1 * G 2 3 * v 2) +
+        (v 2 * G 3 1 * v 0 + v 2 * G 3 2 * v 1 + v 2 * G 3 3 * v 2) = _
+      rw [hs12, hs13, hs23]; ring
+    have hc12 : -(1 / 8 : ℝ) * (v 0 ^ 2 + v 1 ^ 2) ≤ 2 * G 1 2 * (v 0 * v 1) := by
+      rcases abs_le.mp ho12 with ⟨hl, hu⟩
+      nlinarith [sq_nonneg (v 0 + v 1), sq_nonneg (v 0 - v 1)]
+    have hc13 : -(1 / 8 : ℝ) * (v 0 ^ 2 + v 2 ^ 2) ≤ 2 * G 1 3 * (v 0 * v 2) := by
+      rcases abs_le.mp ho13 with ⟨hl, hu⟩
+      nlinarith [sq_nonneg (v 0 + v 2), sq_nonneg (v 0 - v 2)]
+    have hc23 : -(1 / 8 : ℝ) * (v 1 ^ 2 + v 2 ^ 2) ≤ 2 * G 2 3 * (v 1 * v 2) := by
+      rcases abs_le.mp ho23 with ⟨hl, hu⟩
+      nlinarith [sq_nonneg (v 1 + v 2), sq_nonneg (v 1 - v 2)]
+    have hpos_norm : 0 < v 0 ^ 2 + v 1 ^ 2 + v 2 ^ 2 := by
+      by_contra hle
+      have z0 : v 0 = 0 := by nlinarith [sq_nonneg (v 0), sq_nonneg (v 1), sq_nonneg (v 2)]
+      have z1 : v 1 = 0 := by nlinarith [sq_nonneg (v 0), sq_nonneg (v 1), sq_nonneg (v 2)]
+      have z2 : v 2 = 0 := by nlinarith [sq_nonneg (v 0), sq_nonneg (v 1), sq_nonneg (v 2)]
+      apply hv; ext i; fin_cases i <;> assumption
+    rw [hq]
+    nlinarith [sq_nonneg (v 0), sq_nonneg (v 1), sq_nonneg (v 2)]
+
+theorem isSelfSimilarVacuumMetric_minkowski {U : Set Spacetime4} (hU : UniqueDiffOn ℝ U) :
     IsSelfSimilarVacuumMetric (fun _ => minkowskiMetric) U := by
-  intro x _
-  refine ⟨minkowskiMetric_isSymm, ?_, ?_, ricciTensor_const minkowskiMetric x⟩
-  · rw [minkowskiMetric_det]
-    exact isUnit_iff_ne_zero.mpr (by norm_num)
-  · ext μ ν
-    rw [lieDerivMetric_homotheticVec_apply]
-    simp [partialDeriv_const, Matrix.smul_apply, smul_eq_mul]
+  intro x hx
+  refine ⟨isLorentzianSignature4_minkowski, ?_, ricciTensorWithin_const U minkowskiMetric x⟩
+  ext μ ν
+  rw [lieDerivMetricWithin_homotheticVec_apply _ (hU x hx)]
+  simp [partialDerivWithin_const, Matrix.smul_apply, smul_eq_mul]
 
 /-! ## First-Order Fefferman–Graham Axial Quadrupole Wave `g^(1)_FG` -/
 
@@ -603,26 +989,33 @@ theorem nonPerturbativeAdjointFunctional_zero (ε : ℝ) :
   rw [nonPerturbativeAdjointFunctional, axialLambdaIBP_zero, polarAdjointMIBP_zero]
   ring
 
-/-- Sup-norm up to second Cartesian partial derivatives on the compact slice `W₁` (`C²(W₁)` seminorm sum). -/
-def BoundedC2OnUnitSlice (k : Spacetime4 → MetricTensor4) (B : ℝ) : Prop :=
+/-- Domain-intrinsic `C²` sup-norm bound on the compact slice `W₁ ⊆ SelfSimilarDoubleCone`
+using `partialDerivWithin SelfSimilarDoubleCone` (independent of any extension outside the closed
+double-cone wedge). -/
+def BoundedC2WithinOnUnitSlice (k : Spacetime4 → MetricTensor4) (B : ℝ) : Prop :=
   ∀ x ∈ UnitRadiusDoubleConeSlice, ∀ μ ν : Fin 4,
     |k x μ ν| ≤ B ∧
-    (∀ α : Fin 4, |partialDeriv (fun y => k y μ ν) α x| ≤ B) ∧
-    (∀ α β : Fin 4, |partialDeriv (fun z => partialDeriv (fun y => k y μ ν) α z) β x| ≤ B)
+    (∀ α : Fin 4,
+      |partialDerivWithin SelfSimilarDoubleCone (fun y => k y μ ν) α x| ≤ B) ∧
+    (∀ α β : Fin 4,
+      |partialDerivWithin SelfSimilarDoubleCone
+        (fun z => partialDerivWithin SelfSimilarDoubleCone (fun y => k y μ ν) α z) β x| ≤ B)
 
 /-- **Target Headline Statement 1 (Quantitative Finite-`ε` Bi-Cone Non-Existence for 4D Self-Similar
 Einstein Vacuum Spacetimes)**:
-there exist explicit rational constants `δ_star > 0` and `ε_star > 0` such that for every `ε` with
-`0 < |ε| < ε_star`, **no** `C²` self-similar 4D Einstein vacuum metric `g` (`L_K g = 2 g`, `Ric(g) = 0`)
-on `SelfSimilarDoubleCone` can lie within `‖g - (η + ε g^(1)_FG)‖_{C²(W₁)} ≤ δ_star |ε|^(3/2)`
-(in particular, within `C₂ ε²` for `0 < |ε| < (δ_star / C₂)²`). -/
+there exist explicit rational constants `δ_star > 0` and `ε_star > 0` (with uniform entrywise
+perturbation radius `≤ 1 / 8` ensuring `(1, 3)` Lorentzian signature and uniform matrix-inverse
+control) such that for every `ε` with `0 < |ε| < ε_star`, **no** `C²` `(1, 3)`-Lorentzian
+self-similar 4D Einstein vacuum metric `g` (`L_K g = 2 g`, `Ric(g) = 0` intrinsically on
+`SelfSimilarDoubleCone`) can lie within intrinsic `C²(W₁)` distance `δ_star |ε|^(3/2)` of
+`η + ε g^(1)_FG`. -/
 def BiConeFeffermanGrahamFiniteEpsObstruction : Prop :=
   ∃ (δ_star ε_star : ℝ), 0 < δ_star ∧ 0 < ε_star ∧
     ∀ (ε : ℝ), 0 < |ε| → |ε| < ε_star →
     ∀ (g : Spacetime4 → MetricTensor4),
       (∀ μ ν : Fin 4, ContDiffOn ℝ 2 (fun x => g x μ ν) SelfSimilarDoubleCone) →
       IsSelfSimilarVacuumMetric g SelfSimilarDoubleCone →
-      BoundedC2OnUnitSlice
+      BoundedC2WithinOnUnitSlice
         (fun x => g x - (minkowskiMetric + ε • fgAxialQuadrupoleWave x))
         (δ_star * |ε| ^ ((3 : ℝ) / 2)) →
       False
