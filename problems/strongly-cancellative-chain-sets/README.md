@@ -4,11 +4,13 @@ Status: open
 
 ## Target
 
-Determine the growth of the largest strongly cancellative set in the product of k copies of an m-element chain. [Bidkhori and Huang (2011)](https://doi.org/10.37236/562), [preprint, Definition 2.1 and Section 5](https://arxiv.org/abs/0909.2817), require that for any three distinct members a,b,c both a∨b≠a∨c and a∧b≠a∧c. Their construction gives m^⌊k/2⌋, the upper bound in the preprint has exponential rate at most √(2m).
+Determine the growth of the largest strongly cancellative set in the product of k copies of an m-element chain. [Bidkhori and Huang (2011)](https://doi.org/10.37236/562), [preprint, Definition 2.1 and Section 5](https://arxiv.org/abs/0909.2817), require that for any three distinct members a,b,c both a∨b≠a∨c and a∧b≠a∧c. Their construction gives m^⌊k/2⌋, their published Theorem 5.4 gives exponential base at most √(2m).
 
 ## Central gap
 
-The behavior of nonbinary alphabets is unresolved. The private word in each projection now belongs to the same set. This should allow constraints on both the observed letter distribution and its relation to the known private letter.
+Lean (PR #621) now bounds |C| by 1+∏ᵢ B(mᵢ), where B(m)=(m^(m²)/(m−1)^((m−1)²))^(1/(4m)) ≤ exp(1/4)√m. For ternary words this leaves exponential base between 1.73205… and 1.80925 (rounded up). Exact rates for m≥3 remain open.
+
+Fix a member x. Each projection on the other word can have just one doubleton fiber involving x, and at most one projection can have such a fiber since otherwise C contains a chain of three elements. Thus the sum of the two entropies is at least 2ln(|C|−1). For a letter of mass t with probability a strictly below it, the two coordinate costs add to the letter entropy plus Δ(t,a)=φ(a+t)+φ(1−a)−φ(t), φ(t)=−t ln t. For J the primitive of binary entropy with J(0)=0, tΔ(t,a)≤J(a+t)−J(a)−J(t) by symmetry and a derivative sign. Sum over successive letters, then use an upper tangent to φ−J at 1/m.
 
 ## Ruled out
 
@@ -16,8 +18,8 @@ The behavior of nonbinary alphabets is unresolved. The private word in each proj
 
 ## Next
 
-Try to sharpen the conditional entropy bound using the full order statistics of two copies of the same coordinate, and examine possible constructions above the paired-coordinate lower bound. Account for the distinct-triple exception in the definition.
+The interval estimate is strict at interior letters of positive mass. To close the gap to √m one needs more than coordinatewise entropy, since uniform ternary letters yield a conditional entropy strictly larger than ln(3)/2. Test the interaction between the two simultaneous injectivity requirements, or construct examples above the paired-coordinate lower bound.
 
 ## Branch / PR
 
-None yet.
+[PR #621](https://github.com/tomato414941/truth-mines/pull/621) — strong-chain-cancellation. All ten new Lean modules passed local builds and compiled axiom checks. The static submission checks passed.
