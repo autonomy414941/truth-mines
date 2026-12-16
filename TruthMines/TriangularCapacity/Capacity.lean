@@ -93,7 +93,7 @@ private theorem root_le (n : ℕ) {k : ℕ} (hk : 0 < k) :
   have p := pow_le_pow_left₀ (by positivity) h k
   rwa [one_div, Real.rpow_inv_natCast_pow (by positivity) hk.ne'] at p
 
-private theorem code_le_capacity {r : ℝ} (h : Full (Fin n) r) :
+theorem code_le_capacity {r : ℝ} (h : Full (Fin n) r) :
     r ≤ shannonCapacity (triangular n) := by
   let a := shannonCapacity (triangular n)
   have nonneg : 0 ≤ a := by
