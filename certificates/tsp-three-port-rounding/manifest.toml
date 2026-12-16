@@ -4,7 +4,7 @@ description = "Exact local Eulerian rounding certificates for three-port subtour
 
 [[claims]]
 id = "three-port-local-rounding"
-summary = "Verify complete real seven-slot and half-integral nine-slot boundary laws, plus 55 certified non-half-integral nine-slot orbits."
+summary = "Verify all real seven-slot and nine-slot boundary laws."
 tier = "standard"
 
 [[claims.checks]]
@@ -35,12 +35,23 @@ argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_three_port_seven_full
 timeout_seconds = 60
 
 [[claims.inputs]]
-path = "nine-slot-nonhalf-samples.json"
-sha256 = "23908d77fa2b44bb9b7ec54c7f23d4c8823a1a77158158c394fac4e9aa0b33bb"
+path = "nine-slot-full-nonhalf.json"
+sha256 = "177679ef6f556db9f979fa506b6b12284ec8d878f1fd9b06fcb23e56a11984fd"
+
+[[claims.build]]
+name = "compile-nine-enumerator"
+argv = ["g++", "-std=c++20", "-O3", "{family_dir}/nine_poly_full.cpp", "-o", "{build_dir}/nine_poly_full"]
+timeout_seconds = 60
 
 [[claims.checks]]
-name = "nonhalf-nine-slot-batch"
+name = "all-real-nine-slots"
 kind = "positive"
-argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_three_port_nine_nonhalf_batch.py"]
-timeout_seconds = 60
-expect_stdout_contains = ["PASS 55 exact certificates"]
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_nine_full.py", "{build_dir}/nine_poly_full"]
+timeout_seconds = 120
+expect_stdout_contains = ["PASS 62760 labeled vertices", "and full robust coverage"]
+
+[[claims.checks]]
+name = "reject-missing-nine-slot-orbit"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_nine_full.py", "{build_dir}/nine_poly_full", "--test-missing"]
+timeout_seconds = 120

@@ -11,17 +11,13 @@ Join corresponding ports along each edge of Q by a unit link. Prescribed
 internal edges and outer links may be independently subdivided into
 unit paths. Different block sizes may be mixed.
 
-**Result.** Suppose every four-internal-slot block satisfies the
-above conditions, and every six-internal-slot block is half-integral
-or is a convex combination of certified local points (55 saved
-non-half-integral orbits are also certified). Then there is a distribution
-of connected spanning Eulerian multigraphs with mean edge loads at
-most four thirds of the displayed subtour point, coordinate by
-coordinate. For a metric with an optimal subtour point of this
-form, shortcutting gives the four-thirds gap bound. This neither
-bounds all half-integral points nor decides the general four-thirds
-conjecture. The complete non-half-integral nine-slot polytope is open
-in this submission.
+**Result.** For every choice of real local weights satisfying the displayed
+conditions, there is a distribution of connected spanning Eulerian
+multigraphs with mean edge loads at most four thirds of the displayed
+subtour point, coordinate by coordinate. For a metric with an optimal
+subtour point of this form, shortcutting gives the four-thirds gap bound.
+This neither bounds all half-integral points nor decides the general
+four-thirds conjecture.
 
 ## Reduction to local certificates
 
@@ -67,25 +63,14 @@ cut separating old slots crosses at least one segment of each old
 crossing edge; a cut separating only new slots crosses at least two
 unit segments.
 
-[Seven-slot enumeration and proof](seven-proof.md) covers all real
-local weights with two prescribed pairs.
-[Nine-slot enumeration](nine-half-proof.md) covers all half-integral
-local points with three prescribed pairs, using
-[unit contraction and the independent sixth-integral example](nine-extra-proof.md).
+[Seven-slot enumeration and proof](seven-proof.md) and
+[nine-slot enumeration and proof](nine-full-proof.md) cover the entire
+real local region at their respective sizes. The latter checks 62,760
+labeled extremes across 240 orbits. It uses the earlier
+[half-integral replay](nine-half-proof.md),
+[unit contraction](nine-extra-proof.md), and 158 pinned direct
+integer laws, including the [eighth-integral example](three-port-nine-eighth.md).
 The mathematical reductions are written out, not Lean-formalized.
-
-
-The pinned [supplementary certificate data](nine-slot-nonhalf-samples.json)
-contains 55 distinct non-half-integral local extreme orbits with no
-unit residual edge: 43 of denominator 4, 11 of denominator 6, and one
-of denominator 8. These were found by exploratory LP objectives
-rather than a complete enumeration. The verifier independently checks
-all cuts, extreme-point ranks, support symmetry, parity, connectivity,
-and coordinate loads. The [eighth-integral example](three-port-nine-eighth.md)
-needs at least six equally weighted states, and six suffice. For further
-enumeration, the [nine-slot cut reduction](three-port-nine-cut-reduction.md)
-reduces the full local cut rule to 40 inequalities in addition to
-the degree constraints.
 
 ## Comparison and review question
 
@@ -118,6 +103,6 @@ From the repository root:
 python3 -E -B -O tools/verify_certificates.py certificates/tsp-three-port-rounding --tier standard
 ```
 
-The verifiers use only the Python standard library, exact rational
+Replay uses C++20 and the Python standard library, exact rational
 arithmetic and integer exhaustive search; no optimization software is
 needed to replay the checked certificates.
