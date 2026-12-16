@@ -1,6 +1,6 @@
 # Completeness in asymptotic spectrum distance
 
-Status: open
+Status: solved
 
 ## Target
 Resolve [de Boer, Buys and Zuiddam, Problem 7.2](https://arxiv.org/abs/2404.16763).
@@ -17,7 +17,7 @@ The greatest-extension construction in
 the least extension by finite induced subgraphs force both envelopes to
 agree on any limit of finite graphs.
 
-Candidate counterexample uses infinite tails in the distinguishability
+The Lean counterexample uses infinite tails in the distinguishability
 convention. Take a disjoint union of finite components K3 times a shift
 graph on increasing d-tuples, with categorical product. Choose d growing
 fast, and the alphabet large enough to force chromatic number going to
@@ -35,10 +35,28 @@ bipartiteness and contradicting the global cost.
   domain mapping to arbitrarily high odd girth forces that domain
   to be bipartite. If the domains cover a fraction tending to one
   in every vertex, the fractional chromatic number tends to at most
-  two. A Cauchy construction of this kind would need block maps.
+  two. The infinite tails evade this obstruction because only finitely many
+  pieces change between any two tails, and there is no fixed finite
+  source graph.
+
+## Verified bounds
+
+The countable graphs X_n have clique cover number three. In Lean,
+d(X_m,X_n) ≤ 3/(N+1) for m,n ≥ N, simultaneously over the whole
+infinite graph spectrum. The global palette value is 3 on each X_n,
+whereas the finite-subgraph supremum is between 2 and 2+3/(n+1).
+Every candidate graph is eventually at positive distance from X_n,
+including arbitrary graphs of at most continuum size with finite
+clique cover. The theorem is spectrum_incomplete.
 
 ## Next
-Verify the infinite-tail construction and the distance comparison in Lean.
+
+Problem 7.2 is answered negatively. The separate question of whether
+every Cauchy sequence of finite graphs has a limit in the infinite class
+survives. Problem 7.1 on left continuity for fraction graphs is separate too.
 
 ## Branch / PR
-No submission.
+
+[Ready PR 580](https://github.com/tomato414941/truth-mines/pull/580),
+branch graph-spectrum-completeness. Eight modules passed the build,
+compiled axiom audit and static checks.
