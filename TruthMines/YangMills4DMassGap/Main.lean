@@ -138,11 +138,15 @@ gauge theory suite (`TruthMines.YangMills4DMassGap`):
      `zeroSliceCubicScalarPlaquette_correlator_ratio_ge_volumeUniform`), **unconditional discharge
      of the continuum UV contact-term horizon (`huv_log`)** under `(m_k² β_k) / M_k → 0`
      (`tendsto_cubicPlaquette_uvContactHorizon_zero`), **positive-time single-step OS log-convexity
-     telescoping** (`sliceConnectedCorrelator_ge_pow_posTime_unit_ratio`), and **`huv_log`-free
-     4D-macroscopic-spacetime (`D_time ≤ M' a_k`, `D_phys ≤ L'_i a_k`) continuum mass-gap
-     sandwiches from positive-time unit-step effective-mass ceilings**
+     telescoping & macroscopic half-interval `[m / 2, m]` reduction**
+     (`sliceConnectedCorrelator_ge_pow_posTime_unit_ratio`,
+     `sliceConnectedCorrelator_posTime_step_and_doubling_of_halfInterval_ratio`), and
+     **`huv_log`-free 4D-macroscopic-spacetime (`D_time ≤ M' a_k`, `D_phys ≤ L'_i a_k`) continuum
+     mass-gap sandwiches from positive-time unit-step ceilings or `[m_k / 2, m_k]` half-interval
+     lower bounds**
      (`exists_subseq_positiveTimeOrigin_massGap_of_macroscopic4DSpacetimeSlab_and_posTimeStepCeiling_uvDischarged`,
      `exists_subseq_positiveTimeOrigin_massGap_of_macroscopic4DSpacetimeSlabConditionalVarianceFloor_and_posTimeStepCeiling_uvDischarged`,
+     `exists_subseq_positiveTimeOrigin_massGap_of_macroscopic4DSpacetimeSlab_and_halfIntervalRatio_uvDischarged`,
      `exists_subseq_positiveTimeOrigin_massGap_of_macroscopicPhysicalSlab_and_doubling_uvDischarged`,
      `exists_subseq_positiveTimeOrigin_massGap_of_macroscopicPhysicalSlabConditionalVarianceFloor_and_doubling_uvDischarged`).
    - Box-to-torus interior heat-bath intertwining `linkGibbsUpdate_restrictToBox`, finite-volume
@@ -190,4 +194,15 @@ gauge theory suite (`TruthMines.YangMills4DMassGap`):
      multi-time sector `twoSlicePlaquetteDiff` in `ℋ_OS(ℤ⁴)` across the entire Dobrushin regime
      `0 < β < 1 / 72`, `N ≥ 2` (`infiniteVolumeOSCorrelator_twoSlicePlaquetteDiff_zero_pos`:
      `0 < (1 - 72 β)² e^{-12β} haarTraceVariance N ≤ ‖P_{Ω^⊥} D_P‖_{ℋ_OS(ℤ⁴)}²`).
+   - Joint multi-channel OS block-Hankel Gram families (`IsJointMultiChannelOSGramFamily`,
+     `isJointMultiChannelOSGramFamily_expDecay_witness`,
+     `osCrossCorrelator_jointHankel_sampled_complex_nonneg`,
+     `osCrossCorrelator_jointShiftedHankel_sampled_complex_nonneg`), complexified multi-time
+     null-space quotient pre-Hilbert space `OSQuotientSpace hΓ = ((ℕ × ι) →₀ ℂ) ⧸ 𝒩` with
+     strict positive-definiteness (`osQuotientNormSq_nonneg_and_eq_zero_iff`) and self-adjoint
+     quotient semigroup contraction (`osQuotientShift_semigroup_and_contraction`), **common-subsequence
+     4D `SU(N)` continuum multi-channel quotient contraction** under `hmacro_4d_slab`
+     (`exists_subseq_continuum_jointMultiChannel_osQuotient_contraction`), and **subsequence-free
+     `ℤ⁴` joint multi-channel quotient contraction** across `0 < β < 1 / 72`
+     (`infiniteVolume_jointMultiChannel_osQuotient_contraction`).
 -/

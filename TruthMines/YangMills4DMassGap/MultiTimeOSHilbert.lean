@@ -56,6 +56,23 @@ multi-time Wilson loops, and odd-parity time-difference operators):
    `|⟨P_{Ω^⊥} Φ, T_{ℤ⁴}^τ P_{Ω^⊥} Ψ⟩_{ℋ_OS}| ≤ (72 β)^τ ‖P_{Ω^⊥} Φ‖_{ℋ_OS} ‖P_{Ω^⊥} Ψ‖_{ℋ_OS}`
    for all `τ : ℕ` and strict OS norm positivity in the odd-parity `twoSlicePlaquetteDiff` sector
    across the entire Dobrushin regime (`0 < β < 1 / 72`, `N ≥ 2`).
+5. **Joint Multi-Channel OS Block-Hankel Gram Space, Complexified Null-Space Quotient Pre-Hilbert
+   Space `OSQuotientSpace`, and Common-Subsequence 4D `SU(N)` Continuum Semigroup Contraction**
+   (`IsJointMultiChannelOSGramFamily`, `isJointMultiChannelOSGramFamily_expDecay_witness`,
+   `OSFormalState`, `osFormalShift`, `osNullSubmodule`, `OSQuotientSpace`, `osQuotientInner`,
+   `osQuotientNormSq`, `osQuotientNormSq_nonneg_and_eq_zero_iff`, `osQuotientShift`,
+   `osChannelClass`, `osQuotientShift_semigroup_and_contraction`,
+   `osCrossCorrelator_comm`, `osCrossCorrelator_jointHankel_sampled_complex_nonneg`,
+   `osCrossCorrelator_jointShiftedHankel_sampled_complex_nonneg`,
+   `exists_subseq_continuum_jointMultiChannel_osQuotient_contraction`,
+   `infiniteVolume_jointMultiChannel_osQuotient_contraction`):
+   Constructs the complexified multi-time formal vector space `OSFormalState ι = (ℕ × ι) →₀ ℂ`,
+   quotients by the OS null space `𝒩 = {ψ | ⟨ψ, ψ⟩ = 0}` (`OSQuotientSpace hΓ`), proves well-defined
+   self-adjoint time-shift semigroup action `osQuotientShift` with strict positive-definiteness
+   (`osQuotientNormSq hΓ Ψ = 0 ↔ Ψ = 0`) and unit-prefactor exponential contraction across
+   arbitrary complex multi-channel superpositions, and extracts a **single common subsequence**
+   from the 4D `SU(N)` Wilson measure under `hmacro_4d_slab` (as well as subsequence-free `ℤ⁴`
+   multi-channel quotient contraction across `0 < β < 1 / 72`).
 -/
 
 @[expose] public section
@@ -3944,5 +3961,1704 @@ theorem infiniteVolumeOSCorrelator_twoSlicePlaquetteDiff_zero_pos
         = (1 - 72 * β) ^ 2 * (Real.exp (-12 * β) * haarTraceVariance N) := by ring
     _ ≤ (1 - 72 * β) ^ 2 * G 0 := mul_le_mul_of_nonneg_left hG0_lb (sq_nonneg _)
     _ ≤ G 0 - 2 * G 1 + G 2 := h2nd_ge
+
+/-!
+## Section 5: Joint Multi-Channel OS Block-Hankel Gram Space, Complexified Null-Space Quotient `OSQuotientSpace`, and Common-Subsequence 4D `SU(N)` Continuum Semigroup Contraction
+-/
+
+/-- **Joint Multi-Channel Osterwalder–Schrader Block-Hankel Gram Family**:
+A multi-channel two-point matrix-element family `Γ : ι → ι → ℕ → ℝ` (`[Fintype ι]`) satisfies
+channel symmetry `Γ α γ n = Γ γ α n` together with all-order unshifted and shifted complex
+block-Hankel reflection positivity across arbitrary finite complex linear combinations of
+time-shifted channels `c : Fin (K + 1) × ι → ℂ`. -/
+structure IsJointMultiChannelOSGramFamily {ι : Type*} [Fintype ι]
+    (Γ : ι → ι → ℕ → ℝ) : Prop where
+  symm : ∀ (α γ : ι) (n : ℕ), Γ α γ n = Γ γ α n
+  hankel_pos : ∀ (K : ℕ) (c : Fin (K + 1) × ι → ℂ),
+    (∑ p : Fin (K + 1) × ι, ∑ q : Fin (K + 1) × ι,
+      star (c p) * c q * (Γ p.2 q.2 (p.1.1 + q.1.1) : ℂ)).im = 0 ∧
+    0 ≤ (∑ p : Fin (K + 1) × ι, ∑ q : Fin (K + 1) × ι,
+      star (c p) * c q * (Γ p.2 q.2 (p.1.1 + q.1.1) : ℂ)).re
+  shifted_hankel_pos : ∀ (K : ℕ) (c : Fin (K + 1) × ι → ℂ),
+    (∑ p : Fin (K + 1) × ι, ∑ q : Fin (K + 1) × ι,
+      star (c p) * c q * (Γ p.2 q.2 (p.1.1 + q.1.1 + 1) : ℂ)).im = 0 ∧
+    0 ≤ (∑ p : Fin (K + 1) × ι, ∑ q : Fin (K + 1) × ι,
+      star (c p) * c q * (Γ p.2 q.2 (p.1.1 + q.1.1 + 1) : ℂ)).re
+
+/-- **Explicit Multi-Channel Exponential-Decay Satisfiability Witness for
+`IsJointMultiChannelOSGramFamily`**:
+For any finite channel type `ι`, channel amplitude vector `v : ι → ℝ`, and decay factor `0 ≤ r`
+(in particular `r = exp(-m)` with `m > 0`), `Γ α γ n = v α * v γ * r ^ n` satisfies
+`IsJointMultiChannelOSGramFamily`. -/
+theorem isJointMultiChannelOSGramFamily_expDecay_witness {ι : Type*} [Fintype ι]
+    (v : ι → ℝ) {r : ℝ} (hr : 0 ≤ r) :
+    IsJointMultiChannelOSGramFamily (fun α γ n => v α * v γ * r ^ n) where
+  symm α γ n := by ring
+  hankel_pos K c := by
+    let S : ℂ := ∑ q : Fin (K + 1) × ι, c q * ((v q.2 * r ^ q.1.1 : ℝ) : ℂ)
+    have hfac :
+        (∑ p : Fin (K + 1) × ι, ∑ q : Fin (K + 1) × ι,
+          star (c p) * c q * ((v p.2 * v q.2 * r ^ (p.1.1 + q.1.1) : ℝ) : ℂ)) =
+        star S * S := by
+      dsimp only [S]
+      rw [star_sum, Finset.sum_mul]
+      refine Finset.sum_congr rfl fun p _ => ?_
+      rw [Finset.mul_sum]
+      refine Finset.sum_congr rfl fun q _ => ?_
+      rw [star_mul', Complex.star_def, Complex.conj_ofReal, ← Complex.star_def, pow_add]
+      push_cast
+      ring
+    rw [hfac, Complex.star_def, mul_comm _ S, Complex.mul_conj]
+    exact ⟨Complex.ofReal_im _, by simpa using Complex.normSq_nonneg S⟩
+  shifted_hankel_pos K c := by
+    let S : ℂ := ∑ q : Fin (K + 1) × ι, c q * ((v q.2 * r ^ q.1.1 : ℝ) : ℂ)
+    have hfac :
+        (∑ p : Fin (K + 1) × ι, ∑ q : Fin (K + 1) × ι,
+          star (c p) * c q * ((v p.2 * v q.2 * r ^ (p.1.1 + q.1.1 + 1) : ℝ) : ℂ)) =
+        ((r : ℂ) * (star S * S)) := by
+      dsimp only [S]
+      rw [star_sum, Finset.sum_mul, Finset.mul_sum]
+      refine Finset.sum_congr rfl fun p _ => ?_
+      rw [Finset.mul_sum, Finset.mul_sum]
+      refine Finset.sum_congr rfl fun q _ => ?_
+      rw [star_mul', Complex.star_def, Complex.conj_ofReal, ← Complex.star_def,
+        pow_succ, pow_add]
+      push_cast
+      ring
+    rw [hfac, Complex.star_def, mul_comm _ S, Complex.mul_conj, ← Complex.ofReal_mul]
+    exact ⟨Complex.ofReal_im _, by
+      rw [Complex.ofReal_re]
+      exact mul_nonneg hr (Complex.normSq_nonneg S)⟩
+
+/-- **Complexified Multi-Time Multi-Channel Pre-Quotient State Space**:
+Finitely supported formal complex linear combinations `∑_{(a, α)} ψ(a, α) · T^a |Φ_α⟩` across all
+discrete Euclidean time shifts `a : ℕ` and observable channels `α : ι`. -/
+abbrev OSFormalState (ι : Type*) := (ℕ × ι) →₀ ℂ
+
+/-- **Discrete Euclidean Time-Shift `ℂ`-Linear Operator on `OSFormalState ι`**. -/
+noncomputable def osFormalShift {ι : Type*} (τ : ℕ) :
+    OSFormalState ι →ₗ[ℂ] OSFormalState ι :=
+  Finsupp.lmapDomain ℂ ℂ (fun p : ℕ × ι => (p.1 + τ, p.2))
+
+theorem osFormalShift_zero {ι : Type*} (ψ : OSFormalState ι) :
+    osFormalShift 0 ψ = ψ := by
+  change Finsupp.mapDomain (fun p : ℕ × ι => (p.1 + 0, p.2)) ψ = ψ
+  have hid : (fun p : ℕ × ι => (p.1 + 0, p.2)) = id := by
+    funext p; cases p; simp
+  rw [hid, Finsupp.mapDomain_id]
+
+theorem osFormalShift_comp {ι : Type*} (τ₁ τ₂ : ℕ) (ψ : OSFormalState ι) :
+    osFormalShift τ₁ (osFormalShift τ₂ ψ) = osFormalShift (τ₁ + τ₂) ψ := by
+  change Finsupp.mapDomain (fun p : ℕ × ι => (p.1 + τ₁, p.2))
+      (Finsupp.mapDomain (fun p : ℕ × ι => (p.1 + τ₂, p.2)) ψ) =
+    Finsupp.mapDomain (fun p : ℕ × ι => (p.1 + (τ₁ + τ₂), p.2)) ψ
+  rw [← Finsupp.mapDomain_comp]
+  have hcomp :
+      ((fun p : ℕ × ι => (p.1 + τ₁, p.2)) ∘ (fun p : ℕ × ι => (p.1 + τ₂, p.2))) =
+        (fun p : ℕ × ι => (p.1 + (τ₁ + τ₂), p.2)) := by
+    funext p; dsimp; congr 1; omega
+  rw [hcomp]
+
+/-- **Complex Sesquilinear Multi-Channel OS Semigroup Form `⟨ψ, T^n φ⟩`** on `OSFormalState ι`. -/
+noncomputable def osFormalTransferInner {ι : Type*}
+    (Γ : ι → ι → ℕ → ℝ) (ψ φ : OSFormalState ι) (n : ℕ) : ℂ :=
+  ψ.sum fun p zp => φ.sum fun q zq =>
+    star zp * zq * (Γ p.2 q.2 (p.1 + q.1 + n) : ℂ)
+
+/-- **Complex Sesquilinear Multi-Channel OS Pre-Inner Product `⟨ψ, φ⟩`** on `OSFormalState ι`. -/
+noncomputable def osFormalInner {ι : Type*}
+    (Γ : ι → ι → ℕ → ℝ) (ψ φ : OSFormalState ι) : ℂ :=
+  osFormalTransferInner Γ ψ φ 0
+
+private theorem osFormalTransferInner_zero_left {ι : Type*}
+    (Γ : ι → ι → ℕ → ℝ) (φ : OSFormalState ι) (n : ℕ) :
+    osFormalTransferInner Γ 0 φ n = 0 := by
+  unfold osFormalTransferInner; simp
+
+private theorem osFormalTransferInner_zero_right {ι : Type*}
+    (Γ : ι → ι → ℕ → ℝ) (ψ : OSFormalState ι) (n : ℕ) :
+    osFormalTransferInner Γ ψ 0 n = 0 := by
+  unfold osFormalTransferInner; simp
+
+private theorem osFormalTransferInner_add_left {ι : Type*}
+    (Γ : ι → ι → ℕ → ℝ) (ψ₁ ψ₂ φ : OSFormalState ι) (n : ℕ) :
+    osFormalTransferInner Γ (ψ₁ + ψ₂) φ n =
+      osFormalTransferInner Γ ψ₁ φ n + osFormalTransferInner Γ ψ₂ φ n := by
+  unfold osFormalTransferInner
+  refine Finsupp.sum_add_index' (fun _ => by simp) (fun p z₁ z₂ => ?_)
+  rw [← Finsupp.sum_add]
+  refine Finset.sum_congr rfl fun q _ => ?_
+  rw [star_add]; ring
+
+private theorem osFormalTransferInner_add_right {ι : Type*}
+    (Γ : ι → ι → ℕ → ℝ) (ψ φ₁ φ₂ : OSFormalState ι) (n : ℕ) :
+    osFormalTransferInner Γ ψ (φ₁ + φ₂) n =
+      osFormalTransferInner Γ ψ φ₁ n + osFormalTransferInner Γ ψ φ₂ n := by
+  unfold osFormalTransferInner
+  rw [← Finsupp.sum_add]
+  refine Finset.sum_congr rfl fun p _ => ?_
+  exact Finsupp.sum_add_index' (fun _ => by simp) (fun _ _ _ => by ring)
+
+private theorem osFormalTransferInner_smul_left {ι : Type*}
+    (Γ : ι → ι → ℕ → ℝ) (z : ℂ) (ψ φ : OSFormalState ι) (n : ℕ) :
+    osFormalTransferInner Γ (z • ψ) φ n = star z * osFormalTransferInner Γ ψ φ n := by
+  unfold osFormalTransferInner
+  rw [Finsupp.sum_smul_index' (fun _ => by simp), Finsupp.mul_sum]
+  refine Finset.sum_congr rfl fun p _ => ?_
+  dsimp only
+  rw [Finsupp.mul_sum]
+  refine Finset.sum_congr rfl fun q _ => ?_
+  simp only [smul_eq_mul, star_mul']; ring
+
+private theorem osFormalTransferInner_smul_right {ι : Type*}
+    (Γ : ι → ι → ℕ → ℝ) (z : ℂ) (ψ φ : OSFormalState ι) (n : ℕ) :
+    osFormalTransferInner Γ ψ (z • φ) n = z * osFormalTransferInner Γ ψ φ n := by
+  unfold osFormalTransferInner
+  rw [Finsupp.mul_sum]
+  refine Finset.sum_congr rfl fun p _ => ?_
+  dsimp only
+  rw [Finsupp.sum_smul_index' (fun _ => by simp), Finsupp.mul_sum]
+  refine Finset.sum_congr rfl fun q _ => ?_
+  simp only [smul_eq_mul]; ring
+
+private theorem osFormalTransferInner_sub_left {ι : Type*}
+    (Γ : ι → ι → ℕ → ℝ) (ψ₁ ψ₂ φ : OSFormalState ι) (n : ℕ) :
+    osFormalTransferInner Γ (ψ₁ - ψ₂) φ n =
+      osFormalTransferInner Γ ψ₁ φ n - osFormalTransferInner Γ ψ₂ φ n := by
+  rw [sub_eq_add_neg, show -ψ₂ = (-1 : ℂ) • ψ₂ by simp,
+    osFormalTransferInner_add_left, osFormalTransferInner_smul_left]
+  simp [sub_eq_add_neg]
+
+private theorem osFormalTransferInner_sub_right {ι : Type*}
+    (Γ : ι → ι → ℕ → ℝ) (ψ φ₁ φ₂ : OSFormalState ι) (n : ℕ) :
+    osFormalTransferInner Γ ψ (φ₁ - φ₂) n =
+      osFormalTransferInner Γ ψ φ₁ n - osFormalTransferInner Γ ψ φ₂ n := by
+  rw [sub_eq_add_neg, show -φ₂ = (-1 : ℂ) • φ₂ by simp,
+    osFormalTransferInner_add_right, osFormalTransferInner_smul_right]
+  simp [sub_eq_add_neg]
+
+private theorem osFormalTransferInner_finsetSum_left {ι α : Type*}
+    (Γ : ι → ι → ℕ → ℝ) (s : Finset α) (f : α → OSFormalState ι)
+    (φ : OSFormalState ι) (n : ℕ) :
+    osFormalTransferInner Γ (∑ a ∈ s, f a) φ n =
+      ∑ a ∈ s, osFormalTransferInner Γ (f a) φ n := by
+  classical
+  induction s using Finset.induction_on with
+  | empty => simp [osFormalTransferInner_zero_left]
+  | @insert a s ha ih =>
+      rw [Finset.sum_insert ha, osFormalTransferInner_add_left, ih, Finset.sum_insert ha]
+
+private theorem osFormalTransferInner_finsetSum_right {ι α : Type*}
+    (Γ : ι → ι → ℕ → ℝ) (ψ : OSFormalState ι) (s : Finset α)
+    (f : α → OSFormalState ι) (n : ℕ) :
+    osFormalTransferInner Γ ψ (∑ a ∈ s, f a) n =
+      ∑ a ∈ s, osFormalTransferInner Γ ψ (f a) n := by
+  classical
+  induction s using Finset.induction_on with
+  | empty => simp [osFormalTransferInner_zero_right]
+  | @insert a s ha ih =>
+      rw [Finset.sum_insert ha, osFormalTransferInner_add_right, ih, Finset.sum_insert ha]
+
+private theorem osFormalTransferInner_shift_left {ι : Type*}
+    (Γ : ι → ι → ℕ → ℝ) (σ : ℕ) (ψ φ : OSFormalState ι) (n : ℕ) :
+    osFormalTransferInner Γ (osFormalShift σ ψ) φ n =
+      osFormalTransferInner Γ ψ φ (σ + n) := by
+  unfold osFormalTransferInner
+  change (Finsupp.mapDomain (fun p : ℕ × ι => (p.1 + σ, p.2)) ψ).sum _ = _
+  rw [Finsupp.sum_mapDomain_index (fun _ => by simp) (fun p z₁ z₂ => by
+    rw [← Finsupp.sum_add]
+    refine Finset.sum_congr rfl fun q _ => ?_
+    rw [star_add]; ring)]
+  refine Finset.sum_congr rfl fun p _ => ?_
+  dsimp only
+  refine Finset.sum_congr rfl fun q _ => ?_
+  dsimp only
+  rw [show p.1 + σ + q.1 + n = p.1 + q.1 + (σ + n) by omega]
+
+private theorem osFormalTransferInner_shift_right {ι : Type*}
+    (Γ : ι → ι → ℕ → ℝ) (τ : ℕ) (ψ φ : OSFormalState ι) (n : ℕ) :
+    osFormalTransferInner Γ ψ (osFormalShift τ φ) n =
+      osFormalTransferInner Γ ψ φ (n + τ) := by
+  unfold osFormalTransferInner
+  refine Finset.sum_congr rfl fun p _ => ?_
+  dsimp only
+  change (Finsupp.mapDomain (fun q : ℕ × ι => (q.1 + τ, q.2)) φ).sum _ = _
+  rw [Finsupp.sum_mapDomain_index (fun _ => by simp) (fun _ _ _ => by ring)]
+  refine Finset.sum_congr rfl fun q _ => ?_
+  dsimp only
+  rw [show p.1 + (q.1 + τ) + n = p.1 + q.1 + (n + τ) by omega]
+
+private theorem star_osFormalTransferInner {ι : Type*} [Fintype ι]
+    {Γ : ι → ι → ℕ → ℝ} (hΓ : IsJointMultiChannelOSGramFamily Γ)
+    (ψ φ : OSFormalState ι) (n : ℕ) :
+    star (osFormalTransferInner Γ ψ φ n) = osFormalTransferInner Γ φ ψ n := by
+  unfold osFormalTransferInner
+  dsimp only [Finsupp.sum]
+  rw [star_sum]
+  calc
+    ∑ p ∈ ψ.support, star (∑ q ∈ φ.support, star (ψ p) * φ q * (Γ p.2 q.2 (p.1 + q.1 + n) : ℂ))
+        = ∑ p ∈ ψ.support, ∑ q ∈ φ.support,
+            star (φ q) * ψ p * (Γ q.2 p.2 (q.1 + p.1 + n) : ℂ) := by
+          refine Finset.sum_congr rfl fun p _ => ?_
+          rw [star_sum]
+          refine Finset.sum_congr rfl fun q _ => ?_
+          have hreal : star (Γ p.2 q.2 (p.1 + q.1 + n) : ℂ) = (Γ p.2 q.2 (p.1 + q.1 + n) : ℂ) := by
+            rw [Complex.star_def, Complex.conj_ofReal]
+          rw [star_mul', star_mul', star_star, hreal, hΓ.symm p.2 q.2,
+            show p.1 + q.1 + n = q.1 + p.1 + n by omega]
+          ring
+    _ = ∑ q ∈ φ.support, ∑ p ∈ ψ.support,
+          star (φ q) * ψ p * (Γ q.2 p.2 (q.1 + p.1 + n) : ℂ) := Finset.sum_comm
+
+private theorem osFormalTransferInner_eq_finSum {ι : Type*} [Fintype ι]
+    (Γ : ι → ι → ℕ → ℝ) (ψ φ : OSFormalState ι) (n K : ℕ)
+    (hψ : ∀ p ∈ ψ.support, p.1 ≤ K) (hφ : ∀ q ∈ φ.support, q.1 ≤ K) :
+    osFormalTransferInner Γ ψ φ n =
+      ∑ p : Fin (K + 1) × ι, ∑ q : Fin (K + 1) × ι,
+        star (ψ (p.1.1, p.2)) * φ (q.1.1, q.2) * (Γ p.2 q.2 (p.1.1 + q.1.1 + n) : ℂ) := by
+  let emb : Fin (K + 1) × ι ↪ ℕ × ι :=
+    ⟨fun p => (p.1.1, p.2), fun p q h =>
+      Prod.ext (Fin.ext (Prod.mk.inj h).1) (Prod.mk.inj h).2⟩
+  let S : Finset (ℕ × ι) := (Finset.univ : Finset (Fin (K + 1) × ι)).map emb
+  have hsub_ψ : ψ.support ⊆ S := by
+    intro p hp
+    refine Finset.mem_map.mpr ⟨(⟨p.1, Nat.lt_succ_of_le (hψ p hp)⟩, p.2), Finset.mem_univ _, rfl⟩
+  have hsub_φ : φ.support ⊆ S := by
+    intro q hq
+    refine Finset.mem_map.mpr ⟨(⟨q.1, Nat.lt_succ_of_le (hφ q hq)⟩, q.2), Finset.mem_univ _, rfl⟩
+  unfold osFormalTransferInner
+  rw [Finsupp.sum_of_support_subset ψ hsub_ψ _ (fun _ _ => by simp)]
+  have hinner : ∀ p ∈ S,
+      (φ.sum fun q zq => star (ψ p) * zq * (Γ p.2 q.2 (p.1 + q.1 + n) : ℂ)) =
+        ∑ q ∈ S, star (ψ p) * φ q * (Γ p.2 q.2 (p.1 + q.1 + n) : ℂ) :=
+    fun p _ => Finsupp.sum_of_support_subset φ hsub_φ _ (fun _ _ => by simp)
+  rw [Finset.sum_congr rfl hinner, Finset.sum_map]
+  refine Finset.sum_congr rfl fun p _ => ?_
+  rw [Finset.sum_map]
+  rfl
+
+private theorem osFormalTransferInner_self_nonneg {ι : Type*} [Fintype ι]
+    {Γ : ι → ι → ℕ → ℝ} (hΓ : IsJointMultiChannelOSGramFamily Γ)
+    (ψ : OSFormalState ι) (n : ℕ) :
+    (osFormalTransferInner Γ ψ ψ n).im = 0 ∧
+      0 ≤ (osFormalTransferInner Γ ψ ψ n).re := by
+  rcases Nat.even_or_odd' n with ⟨m, rfl | rfl⟩
+  · let ξ := osFormalShift m ψ
+    have hshift : osFormalTransferInner Γ ψ ψ (2 * m) = osFormalTransferInner Γ ξ ξ 0 := by
+      dsimp only [ξ]
+      rw [osFormalTransferInner_shift_left, osFormalTransferInner_shift_right,
+        show m + 0 + m = 2 * m by omega]
+    rw [hshift]
+    let K : ℕ := ξ.support.sup Prod.fst
+    have hξ : ∀ p ∈ ξ.support, p.1 ≤ K := fun p hp => Finset.le_sup (f := Prod.fst) hp
+    rw [osFormalTransferInner_eq_finSum Γ ξ ξ 0 K hξ hξ]
+    simpa only [Nat.add_zero] using hΓ.hankel_pos K (fun p => ξ (p.1.1, p.2))
+  · let ξ := osFormalShift m ψ
+    have hshift : osFormalTransferInner Γ ψ ψ (2 * m + 1) = osFormalTransferInner Γ ξ ξ 1 := by
+      dsimp only [ξ]
+      rw [osFormalTransferInner_shift_left, osFormalTransferInner_shift_right,
+        show m + 1 + m = 2 * m + 1 by omega]
+    rw [hshift]
+    let K : ℕ := ξ.support.sup Prod.fst
+    have hξ : ∀ p ∈ ξ.support, p.1 ≤ K := fun p hp => Finset.le_sup (f := Prod.fst) hp
+    rw [osFormalTransferInner_eq_finSum Γ ξ ξ 1 K hξ hξ]
+    exact hΓ.shifted_hankel_pos K (fun p => ξ (p.1.1, p.2))
+
+private theorem norm_osFormalTransferInner_sq_le {ι : Type*} [Fintype ι]
+    {Γ : ι → ι → ℕ → ℝ} (hΓ : IsJointMultiChannelOSGramFamily Γ)
+    (ψ φ : OSFormalState ι) (n : ℕ) :
+    ‖osFormalTransferInner Γ ψ φ n‖ ^ 2 ≤
+      (osFormalTransferInner Γ ψ ψ n).re * (osFormalTransferInner Γ φ φ n).re := by
+  set w : ℂ := osFormalTransferInner Γ ψ φ n
+  set A : ℝ := (osFormalTransferInner Γ ψ ψ n).re
+  set B : ℝ := (osFormalTransferInner Γ φ φ n).re
+  rw [← Complex.normSq_eq_norm_sq]
+  by_cases hw : Complex.normSq w = 0
+  · rw [hw]
+    exact mul_nonneg (osFormalTransferInner_self_nonneg hΓ ψ n).2
+      (osFormalTransferInner_self_nonneg hΓ φ n).2
+  · have hw_pos : 0 < Complex.normSq w :=
+      lt_of_le_of_ne (Complex.normSq_nonneg w) (Ne.symm hw)
+    have hquad : ∀ t : ℝ, 0 ≤ A + 2 * t * Complex.normSq w + t ^ 2 * (Complex.normSq w * B) := by
+      intro t
+      let z : ℂ := (t : ℂ) * star w
+      have hnn := (osFormalTransferInner_self_nonneg hΓ (ψ + z • φ) n).2
+      have hexp :
+          osFormalTransferInner Γ (ψ + z • φ) (ψ + z • φ) n =
+            osFormalTransferInner Γ ψ ψ n +
+              z * w + star z * star w + (star z * z) * osFormalTransferInner Γ φ φ n := by
+        rw [osFormalTransferInner_add_left, osFormalTransferInner_add_right,
+          osFormalTransferInner_add_right, osFormalTransferInner_smul_right,
+          osFormalTransferInner_smul_left, osFormalTransferInner_smul_left,
+          osFormalTransferInner_smul_right, ← star_osFormalTransferInner hΓ ψ φ n]
+        dsimp only [w]; ring
+      rw [hexp] at hnn
+      have hzw : z * w = ((t * Complex.normSq w : ℝ) : ℂ) := by
+        dsimp only [z]
+        rw [mul_assoc, Complex.star_def, mul_comm _ w, Complex.mul_conj, Complex.ofReal_mul]
+      have hszw : star z * star w = ((t * Complex.normSq w : ℝ) : ℂ) := by
+        rw [← star_mul', hzw, Complex.star_def, Complex.conj_ofReal]
+      have hszz : star z * z = ((t ^ 2 * Complex.normSq w : ℝ) : ℂ) := by
+        rw [Complex.star_def, mul_comm _ z, Complex.mul_conj]
+        dsimp only [z]
+        rw [map_mul, Complex.normSq_ofReal, Complex.star_def, Complex.normSq_conj,
+          Complex.ofReal_mul]
+        push_cast; ring
+      rw [hzw, hszw, hszz] at hnn
+      have hre :
+          (osFormalTransferInner Γ ψ ψ n +
+              ((t * Complex.normSq w : ℝ) : ℂ) +
+              ((t * Complex.normSq w : ℝ) : ℂ) +
+              ((t ^ 2 * Complex.normSq w : ℝ) : ℂ) * osFormalTransferInner Γ φ φ n).re =
+            A + 2 * t * Complex.normSq w + t ^ 2 * (Complex.normSq w * B) := by
+        have himφ := (osFormalTransferInner_self_nonneg hΓ φ n).1
+        simp only [Complex.add_re, Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im,
+          himφ, mul_zero, sub_zero, A, B]
+        ring
+      rwa [hre] at hnn
+    by_cases hB : B = 0
+    · exfalso
+      have hq := hquad (-(A + 1) / (2 * Complex.normSq w))
+      rw [hB, mul_zero, mul_zero, add_zero] at hq
+      have hcancel :
+          2 * (-(A + 1) / (2 * Complex.normSq w)) * Complex.normSq w = -(A + 1) := by
+        field_simp [ne_of_gt hw_pos]
+      linarith
+    · have hB_pos : 0 < B :=
+        lt_of_le_of_ne (osFormalTransferInner_self_nonneg hΓ φ n).2 (Ne.symm hB)
+      have hq := hquad (-1 / B)
+      have hsimp :
+          A + 2 * (-1 / B) * Complex.normSq w + (-1 / B) ^ 2 * (Complex.normSq w * B) =
+            A - Complex.normSq w / B := by
+        field_simp [ne_of_gt hB_pos]; ring
+      rw [hsimp] at hq
+      have hdiv : Complex.normSq w / B ≤ A := by linarith
+      exact (div_le_iff₀ hB_pos).mp hdiv
+
+private theorem isStieltjesHankelPositiveCorrelator_osFormalTransferInner_self
+    {ι : Type*} [Fintype ι]
+    {Γ : ι → ι → ℕ → ℝ} (hΓ : IsJointMultiChannelOSGramFamily Γ)
+    (ψ : OSFormalState ι) :
+    IsStieltjesHankelPositiveCorrelator (fun n => (osFormalTransferInner Γ ψ ψ n).re) := by
+  have hcast : ∀ m : ℕ,
+      (((osFormalTransferInner Γ ψ ψ m).re : ℝ) : ℂ) = osFormalTransferInner Γ ψ ψ m := by
+    intro m
+    refine Complex.ext rfl ?_
+    rw [Complex.ofReal_im, (osFormalTransferInner_self_nonneg hΓ ψ m).1]
+  have hform : ∀ (M r : ℕ) (u : Fin (M + 1) → ℂ),
+      (∑ a : Fin (M + 1), ∑ b : Fin (M + 1),
+        star (u a) * u b * (((osFormalTransferInner Γ ψ ψ (a.1 + b.1 + r)).re : ℝ) : ℂ)) =
+      osFormalTransferInner Γ
+        (∑ a : Fin (M + 1), u a • osFormalShift a.1 ψ)
+        (∑ b : Fin (M + 1), u b • osFormalShift b.1 ψ) r := by
+    intro M r u
+    rw [osFormalTransferInner_finsetSum_left]
+    refine Finset.sum_congr rfl fun a _ => ?_
+    rw [osFormalTransferInner_finsetSum_right]
+    refine Finset.sum_congr rfl fun b _ => ?_
+    rw [osFormalTransferInner_smul_left, osFormalTransferInner_smul_right,
+      osFormalTransferInner_shift_left, osFormalTransferInner_shift_right,
+      hcast (a.1 + b.1 + r), show a.1 + r + b.1 = a.1 + b.1 + r by omega]
+    ring
+  constructor
+  · intro M u
+    have hf := hform M 0 u
+    simp only [Nat.add_zero] at hf
+    rw [hf]
+    exact osFormalTransferInner_self_nonneg hΓ _ 0
+  · intro M u
+    rw [hform M 1 u]
+    exact osFormalTransferInner_self_nonneg hΓ _ 1
+
+private theorem osFormalTransferInner_self_le_exp_of_channel_expDecay
+    {ι : Type*} [Fintype ι]
+    {Γ : ι → ι → ℕ → ℝ} (hΓ : IsJointMultiChannelOSGramFamily Γ)
+    {γ : ℝ} (hγ_nn : 0 ≤ γ)
+    (hdec : ∀ α γ_ch : ι, ∃ C₀ : ℝ, 0 ≤ C₀ ∧ ∀ n : ℕ,
+      |Γ α γ_ch n| ≤ C₀ * Real.exp (-γ * (n : ℝ)))
+    (ψ : OSFormalState ι) :
+    IsContinuumOSCorrelator (fun n => (osFormalTransferInner Γ ψ ψ n).re) ∧
+      Antitone (fun n => (osFormalTransferInner Γ ψ ψ n).re) ∧
+      ∀ n : ℕ,
+        0 ≤ (osFormalTransferInner Γ ψ ψ n).re ∧
+          (osFormalTransferInner Γ ψ ψ n).re ≤
+            (osFormalInner Γ ψ ψ).re * Real.exp (-γ * (n : ℝ)) := by
+  choose Cmat hC_nn hC_bd using hdec
+  set M_ψ : ℝ :=
+    ∑ p ∈ ψ.support, ∑ q ∈ ψ.support,
+      ‖ψ p‖ * ‖ψ q‖ * Cmat p.2 q.2 * Real.exp (-γ * ((p.1 + q.1 : ℕ) : ℝ))
+  have hM_nn : 0 ≤ M_ψ :=
+    Finset.sum_nonneg fun p _ => Finset.sum_nonneg fun q _ =>
+      mul_nonneg
+        (mul_nonneg (mul_nonneg (norm_nonneg _) (norm_nonneg _)) (hC_nn p.2 q.2))
+        (le_of_lt (Real.exp_pos _))
+  have hG_bd : ∀ n : ℕ,
+      (osFormalTransferInner Γ ψ ψ n).re ≤ M_ψ * Real.exp (-γ * (n : ℝ)) := by
+    intro n
+    have hle_norm : (osFormalTransferInner Γ ψ ψ n).re ≤ ‖osFormalTransferInner Γ ψ ψ n‖ :=
+      Complex.re_le_norm _
+    have hnorm_sum :
+        ‖osFormalTransferInner Γ ψ ψ n‖ ≤ M_ψ * Real.exp (-γ * (n : ℝ)) := by
+      unfold osFormalTransferInner
+      dsimp only [Finsupp.sum]
+      calc
+        ‖∑ p ∈ ψ.support, ∑ q ∈ ψ.support,
+            star (ψ p) * ψ q * (Γ p.2 q.2 (p.1 + q.1 + n) : ℂ)‖
+            ≤ ∑ p ∈ ψ.support,
+                ‖∑ q ∈ ψ.support, star (ψ p) * ψ q * (Γ p.2 q.2 (p.1 + q.1 + n) : ℂ)‖ :=
+              norm_sum_le _ _
+        _ ≤ ∑ p ∈ ψ.support, ∑ q ∈ ψ.support,
+              ‖star (ψ p) * ψ q * (Γ p.2 q.2 (p.1 + q.1 + n) : ℂ)‖ :=
+              Finset.sum_le_sum fun p _ => norm_sum_le _ _
+        _ ≤ ∑ p ∈ ψ.support, ∑ q ∈ ψ.support,
+              (‖ψ p‖ * ‖ψ q‖ * Cmat p.2 q.2 * Real.exp (-γ * ((p.1 + q.1 : ℕ) : ℝ))) *
+                Real.exp (-γ * (n : ℝ)) := by
+              refine Finset.sum_le_sum fun p _ => Finset.sum_le_sum fun q _ => ?_
+              rw [norm_mul, norm_mul, norm_star, Complex.norm_real, Real.norm_eq_abs]
+              have hexp_split :
+                  Real.exp (-γ * ((p.1 + q.1 + n : ℕ) : ℝ)) =
+                    Real.exp (-γ * ((p.1 + q.1 : ℕ) : ℝ)) * Real.exp (-γ * (n : ℝ)) := by
+                rw [← Real.exp_add]; congr 1; push_cast; ring
+              calc
+                ‖ψ p‖ * ‖ψ q‖ * |Γ p.2 q.2 (p.1 + q.1 + n)|
+                    ≤ ‖ψ p‖ * ‖ψ q‖ *
+                        (Cmat p.2 q.2 * Real.exp (-γ * ((p.1 + q.1 + n : ℕ) : ℝ))) :=
+                      mul_le_mul_of_nonneg_left (hC_bd p.2 q.2 _)
+                        (mul_nonneg (norm_nonneg _) (norm_nonneg _))
+                _ = (‖ψ p‖ * ‖ψ q‖ * Cmat p.2 q.2 *
+                      Real.exp (-γ * ((p.1 + q.1 : ℕ) : ℝ))) *
+                        Real.exp (-γ * (n : ℝ)) := by rw [hexp_split]; ring
+        _ = M_ψ * Real.exp (-γ * (n : ℝ)) := by
+              dsimp only [M_ψ]
+              rw [Finset.sum_mul]
+              refine Finset.sum_congr rfl fun p _ => ?_
+              rw [Finset.sum_mul]
+    exact le_trans hle_norm hnorm_sum
+  have hst := isStieltjesHankelPositiveCorrelator_osFormalTransferInner_self hΓ ψ
+  have hbdd_above : ∃ B : ℝ, ∀ n : ℕ, (osFormalTransferInner Γ ψ ψ n).re ≤ B := by
+    refine ⟨M_ψ, fun n => ?_⟩
+    have hexp_le1 : Real.exp (-γ * (n : ℝ)) ≤ 1 :=
+      Real.exp_le_one_iff.mpr (by
+        have hn_nn : 0 ≤ (n : ℝ) := Nat.cast_nonneg n
+        nlinarith)
+    calc
+      (osFormalTransferInner Γ ψ ψ n).re ≤ M_ψ * Real.exp (-γ * (n : ℝ)) := hG_bd n
+      _ ≤ M_ψ * 1 := mul_le_mul_of_nonneg_left hexp_le1 hM_nn
+      _ = M_ψ := mul_one _
+  rcases hst.isContinuumOSCorrelator_of_bddAbove hbdd_above with ⟨hOS, hanti⟩
+  refine ⟨hOS, hanti, fun n => ⟨(osFormalTransferInner_self_nonneg hΓ ψ n).2, ?_⟩⟩
+  exact hOS.le_mul_exp_of_eventually_le (Filter.Eventually.of_forall hG_bd) n
+
+/-- **OS Null-Space `ℂ`-Submodule `𝒩 = {ψ ∈ OSFormalState ι | ⟨ψ, ψ⟩ = 0}`**. -/
+noncomputable def osNullSubmodule {ι : Type*} [Fintype ι]
+    {Γ : ι → ι → ℕ → ℝ} (hΓ : IsJointMultiChannelOSGramFamily Γ) :
+    Submodule ℂ (OSFormalState ι) where
+  carrier := {ψ | (osFormalInner Γ ψ ψ).re = 0}
+  zero_mem' := by
+    change (osFormalTransferInner Γ 0 0 0).re = 0
+    rw [osFormalTransferInner_zero_left]; rfl
+  add_mem' {u v} hu hv := by
+    have hu' : (osFormalInner Γ u u).re = 0 := hu
+    have hv' : (osFormalInner Γ v v).re = 0 := hv
+    change (osFormalTransferInner Γ (u + v) (u + v) 0).re = 0
+    have huv0 : osFormalTransferInner Γ u v 0 = 0 := by
+      have hcs := norm_osFormalTransferInner_sq_le hΓ u v 0
+      change ‖osFormalTransferInner Γ u v 0‖ ^ 2 ≤
+        (osFormalInner Γ u u).re * (osFormalInner Γ v v).re at hcs
+      rw [hu', zero_mul] at hcs
+      exact norm_eq_zero.mp (sq_eq_zero_iff.mp (le_antisymm hcs (sq_nonneg _)))
+    have hvu0 : osFormalTransferInner Γ v u 0 = 0 := by
+      rw [← star_osFormalTransferInner hΓ u v 0, huv0, star_zero]
+    rw [osFormalTransferInner_add_left, osFormalTransferInner_add_right,
+      osFormalTransferInner_add_right, huv0, hvu0]
+    change (osFormalInner Γ u u + 0 + (0 + osFormalInner Γ v v)).re = 0
+    simp [Complex.add_re, hu', hv']
+  smul_mem' z {u} hu := by
+    have hu' : (osFormalInner Γ u u).re = 0 := hu
+    change (osFormalTransferInner Γ (z • u) (z • u) 0).re = 0
+    rw [osFormalTransferInner_smul_left, osFormalTransferInner_smul_right]
+    have hzz : star z * (z * osFormalTransferInner Γ u u 0) =
+        ((Complex.normSq z : ℝ) : ℂ) * osFormalTransferInner Γ u u 0 := by
+      rw [← mul_assoc, Complex.star_def, mul_comm _ z, Complex.mul_conj]
+    rw [hzz]
+    have him : (osFormalInner Γ u u).im = 0 := (osFormalTransferInner_self_nonneg hΓ u 0).1
+    change (((Complex.normSq z : ℝ) : ℂ) * osFormalInner Γ u u).re = 0
+    simp [Complex.mul_re, him, hu']
+
+/-- **Complexified OS Null-Space Quotient Pre-Hilbert Space `OSFormalState ι ⧸ 𝒩`**
+(prior to metric completion to the full Hilbert space `ℋ_OS`). -/
+abbrev OSQuotientSpace {ι : Type*} [Fintype ι]
+    {Γ : ι → ι → ℕ → ℝ} (hΓ : IsJointMultiChannelOSGramFamily Γ) :=
+  OSFormalState ι ⧸ osNullSubmodule hΓ
+
+private theorem osFormalInner_congr_of_sub_null {ι : Type*} [Fintype ι]
+    {Γ : ι → ι → ℕ → ℝ} (hΓ : IsJointMultiChannelOSGramFamily Γ)
+    {u₁ u₂ v₁ v₂ : OSFormalState ι}
+    (hu : u₁ - u₂ ∈ osNullSubmodule hΓ) (hv : v₁ - v₂ ∈ osNullSubmodule hΓ) :
+    osFormalInner Γ u₁ v₁ = osFormalInner Γ u₂ v₂ := by
+  have h1 : osFormalInner Γ (u₁ - u₂) v₁ = 0 := by
+    have hcs := norm_osFormalTransferInner_sq_le hΓ (u₁ - u₂) v₁ 0
+    have hu0 : (osFormalTransferInner Γ (u₁ - u₂) (u₁ - u₂) 0).re = 0 := hu
+    rw [hu0, zero_mul] at hcs
+    exact norm_eq_zero.mp (sq_eq_zero_iff.mp (le_antisymm hcs (sq_nonneg _)))
+  have h2 : osFormalInner Γ u₂ (v₁ - v₂) = 0 := by
+    have hcs := norm_osFormalTransferInner_sq_le hΓ u₂ (v₁ - v₂) 0
+    have hv0 : (osFormalTransferInner Γ (v₁ - v₂) (v₁ - v₂) 0).re = 0 := hv
+    rw [hv0, mul_zero] at hcs
+    exact norm_eq_zero.mp (sq_eq_zero_iff.mp (le_antisymm hcs (sq_nonneg _)))
+  unfold osFormalInner at h1 h2 ⊢
+  rw [osFormalTransferInner_sub_left] at h1
+  rw [osFormalTransferInner_sub_right] at h2
+  calc
+    osFormalTransferInner Γ u₁ v₁ 0 = osFormalTransferInner Γ u₂ v₁ 0 := sub_eq_zero.mp h1
+    _ = osFormalTransferInner Γ u₂ v₂ 0 := sub_eq_zero.mp h2
+
+/-- **Well-Defined Complex Sesquilinear Inner Product on `OSQuotientSpace hΓ`**. -/
+noncomputable def osQuotientInner {ι : Type*} [Fintype ι]
+    {Γ : ι → ι → ℕ → ℝ} (hΓ : IsJointMultiChannelOSGramFamily Γ) :
+    OSQuotientSpace hΓ → OSQuotientSpace hΓ → ℂ :=
+  Quotient.lift₂ (osFormalInner Γ) fun u₁ v₁ u₂ v₂ hu hv => by
+    have hu' : u₁ - u₂ ∈ osNullSubmodule hΓ :=
+      (Submodule.Quotient.eq (osNullSubmodule hΓ)).mp (Quotient.sound hu)
+    have hv' : v₁ - v₂ ∈ osNullSubmodule hΓ :=
+      (Submodule.Quotient.eq (osNullSubmodule hΓ)).mp (Quotient.sound hv)
+    exact osFormalInner_congr_of_sub_null hΓ hu' hv'
+
+/-- **Squared Pre-Hilbert Norm `‖Ψ‖²_{ℋ_OS}` on `OSQuotientSpace hΓ`**. -/
+noncomputable def osQuotientNormSq {ι : Type*} [Fintype ι]
+    {Γ : ι → ι → ℕ → ℝ} (hΓ : IsJointMultiChannelOSGramFamily Γ)
+    (Ψ : OSQuotientSpace hΓ) : ℝ :=
+  (osQuotientInner hΓ Ψ Ψ).re
+
+/-- **Strict Positive-Definiteness of `osQuotientNormSq` on `OSQuotientSpace hΓ`**:
+Every zero-norm state in `OSQuotientSpace hΓ` is identically `0` (`osQuotientNormSq hΓ Ψ = 0 ↔ Ψ = 0`). -/
+theorem osQuotientNormSq_nonneg_and_eq_zero_iff {ι : Type*} [Fintype ι]
+    {Γ : ι → ι → ℕ → ℝ} (hΓ : IsJointMultiChannelOSGramFamily Γ)
+    (Ψ : OSQuotientSpace hΓ) :
+    (osQuotientInner hΓ Ψ Ψ).im = 0 ∧
+      0 ≤ osQuotientNormSq hΓ Ψ ∧
+      (osQuotientNormSq hΓ Ψ = 0 ↔ Ψ = 0) := by
+  refine Submodule.Quotient.induction_on (osNullSubmodule hΓ) Ψ fun ψ => ?_
+  have hmk : osQuotientInner hΓ (Submodule.Quotient.mk ψ) (Submodule.Quotient.mk ψ) =
+      osFormalInner Γ ψ ψ := rfl
+  have hnn := osFormalTransferInner_self_nonneg hΓ ψ 0
+  refine ⟨by rw [hmk]; exact hnn.1, by unfold osQuotientNormSq; rw [hmk]; exact hnn.2, ?_⟩
+  unfold osQuotientNormSq
+  rw [hmk, Submodule.Quotient.mk_eq_zero]
+  rfl
+
+/-- **Well-Defined Quotient OS Contraction Semigroup Operator `T^τ` on `OSQuotientSpace hΓ`**:
+When `Γ` is channelwise bounded, `osFormalShift τ` preserves `osNullSubmodule hΓ` and descends to a
+`ℂ`-linear operator on `OSQuotientSpace hΓ`. -/
+noncomputable def osQuotientShift {ι : Type*} [Fintype ι]
+    {Γ : ι → ι → ℕ → ℝ} (hΓ : IsJointMultiChannelOSGramFamily Γ)
+    (hbd : ∀ α γ : ι, ∃ B : ℝ, ∀ n : ℕ, |Γ α γ n| ≤ B) (τ : ℕ) :
+    OSQuotientSpace hΓ →ₗ[ℂ] OSQuotientSpace hΓ :=
+  Submodule.mapQ (osNullSubmodule hΓ) (osNullSubmodule hΓ) (osFormalShift τ) (by
+    intro u hu
+    have hu' : (osFormalInner Γ u u).re = 0 := hu
+    have hdec0 : ∀ α γ_ch : ι, ∃ C₀ : ℝ, 0 ≤ C₀ ∧ ∀ n : ℕ,
+        |Γ α γ_ch n| ≤ C₀ * Real.exp (-0 * (n : ℝ)) := by
+      intro α γ_ch
+      rcases hbd α γ_ch with ⟨B, hB⟩
+      refine ⟨max B 0, le_max_right B 0, fun n => ?_⟩
+      simpa using le_trans (hB n) (le_max_left B 0)
+    rcases osFormalTransferInner_self_le_exp_of_channel_expDecay hΓ le_rfl hdec0 u with
+      ⟨_, _, hle⟩
+    change (osFormalTransferInner Γ (osFormalShift τ u) (osFormalShift τ u) 0).re = 0
+    rw [osFormalTransferInner_shift_left, osFormalTransferInner_shift_right,
+      show τ + 0 + τ = 2 * τ by omega]
+    have h1 := (hle (2 * τ)).1
+    have h2 := (hle (2 * τ)).2
+    rw [hu', zero_mul] at h2
+    linarith)
+
+/-- **Quotient Equivalence Class `[|Φ_α⟩] ∈ OSQuotientSpace hΓ` of Observable Channel `α : ι`**. -/
+noncomputable def osChannelClass {ι : Type*} [Fintype ι]
+    {Γ : ι → ι → ℕ → ℝ} (hΓ : IsJointMultiChannelOSGramFamily Γ) (α : ι) :
+    OSQuotientSpace hΓ :=
+  Submodule.Quotient.mk (Finsupp.single (0, α) 1)
+
+/-- **Joint Multi-Channel Quotient Semigroup Consistency, Self-Adjointness, and Unit-Prefactor
+Contraction on `OSQuotientSpace hΓ`**:
+Whenever `Γ` satisfies `IsJointMultiChannelOSGramFamily Γ` and channelwise exponential bounds
+`|Γ α γ n| ≤ C₀ * exp(-γ * n)` (`0 ≤ γ`), log-convex self-improvement upgrades every complex
+multi-channel superposition `Ψ, Φ : OSQuotientSpace hΓ` to **exact unit-prefactor** contraction
+`‖⟨Ψ, T^n Φ⟩‖ ≤ √(‖Ψ‖² ‖Φ‖²) exp(-γ n)` and `‖T^n Ψ‖² ≤ ‖Ψ‖² exp(-2 γ n)` on the single
+quotient pre-Hilbert space `OSQuotientSpace hΓ`. -/
+theorem osQuotientShift_semigroup_and_contraction {ι : Type*} [Fintype ι]
+    {Γ : ι → ι → ℕ → ℝ} (hΓ : IsJointMultiChannelOSGramFamily Γ)
+    (hbd : ∀ α γ_ch : ι, ∃ B : ℝ, ∀ n : ℕ, |Γ α γ_ch n| ≤ B)
+    {γ : ℝ} (hγ_nn : 0 ≤ γ)
+    (hdec : ∀ α γ_ch : ι, ∃ C₀ : ℝ, 0 ≤ C₀ ∧ ∀ n : ℕ,
+      |Γ α γ_ch n| ≤ C₀ * Real.exp (-γ * (n : ℝ))) :
+    (∀ Ψ : OSQuotientSpace hΓ, osQuotientShift hΓ hbd 0 Ψ = Ψ) ∧
+    (∀ (τ₁ τ₂ : ℕ) (Ψ : OSQuotientSpace hΓ),
+      osQuotientShift hΓ hbd τ₁ (osQuotientShift hΓ hbd τ₂ Ψ) =
+        osQuotientShift hΓ hbd (τ₁ + τ₂) Ψ) ∧
+    (∀ (τ : ℕ) (Ψ Φ : OSQuotientSpace hΓ),
+      osQuotientInner hΓ (osQuotientShift hΓ hbd τ Ψ) Φ =
+        osQuotientInner hΓ Ψ (osQuotientShift hΓ hbd τ Φ)) ∧
+    (∀ (α γ_ch : ι) (n : ℕ),
+      osQuotientInner hΓ (osChannelClass hΓ α)
+        (osQuotientShift hΓ hbd n (osChannelClass hΓ γ_ch)) = (Γ α γ_ch n : ℂ)) ∧
+    (∀ (n : ℕ) (Ψ Φ : OSQuotientSpace hΓ),
+      ‖osQuotientInner hΓ Ψ (osQuotientShift hΓ hbd n Φ)‖ ≤
+        Real.sqrt (osQuotientNormSq hΓ Ψ * osQuotientNormSq hΓ Φ) *
+          Real.exp (-γ * (n : ℝ))) ∧
+    (∀ (n : ℕ) (Ψ : OSQuotientSpace hΓ),
+      osQuotientNormSq hΓ (osQuotientShift hΓ hbd n Ψ) ≤
+        osQuotientNormSq hΓ Ψ * Real.exp (-2 * γ * (n : ℝ))) := by
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
+  · intro Ψ
+    refine Submodule.Quotient.induction_on (osNullSubmodule hΓ) Ψ fun ψ => ?_
+    change Submodule.Quotient.mk (osFormalShift 0 ψ) = Submodule.Quotient.mk ψ
+    rw [osFormalShift_zero]
+  · intro τ₁ τ₂ Ψ
+    refine Submodule.Quotient.induction_on (osNullSubmodule hΓ) Ψ fun ψ => ?_
+    change Submodule.Quotient.mk (osFormalShift τ₁ (osFormalShift τ₂ ψ)) =
+      Submodule.Quotient.mk (osFormalShift (τ₁ + τ₂) ψ)
+    rw [osFormalShift_comp]
+  · intro τ Ψ Φ
+    refine Submodule.Quotient.induction_on (osNullSubmodule hΓ) Ψ fun ψ => ?_
+    refine Submodule.Quotient.induction_on (osNullSubmodule hΓ) Φ fun φ => ?_
+    change osFormalTransferInner Γ (osFormalShift τ ψ) φ 0 =
+      osFormalTransferInner Γ ψ (osFormalShift τ φ) 0
+    rw [osFormalTransferInner_shift_left, osFormalTransferInner_shift_right,
+      show τ + 0 = 0 + τ by omega]
+  · intro α γ_ch n
+    change osFormalTransferInner Γ (Finsupp.single (0, α) 1)
+      (osFormalShift n (Finsupp.single (0, γ_ch) 1)) 0 = (Γ α γ_ch n : ℂ)
+    rw [osFormalTransferInner_shift_right, Nat.zero_add]
+    unfold osFormalTransferInner
+    rw [Finsupp.sum_single_index (by simp), Finsupp.sum_single_index (by simp)]
+    simp
+  · intro n Ψ Φ
+    refine Submodule.Quotient.induction_on (osNullSubmodule hΓ) Ψ fun ψ => ?_
+    refine Submodule.Quotient.induction_on (osNullSubmodule hΓ) Φ fun φ => ?_
+    change ‖osFormalTransferInner Γ ψ (osFormalShift n φ) 0‖ ≤
+      Real.sqrt ((osFormalInner Γ ψ ψ).re * (osFormalInner Γ φ φ).re) *
+        Real.exp (-γ * (n : ℝ))
+    rw [osFormalTransferInner_shift_right, Nat.zero_add]
+    have hcs := norm_osFormalTransferInner_sq_le hΓ ψ φ n
+    rcases osFormalTransferInner_self_le_exp_of_channel_expDecay hΓ hγ_nn hdec ψ with
+      ⟨_, _, hψ_bd⟩
+    rcases osFormalTransferInner_self_le_exp_of_channel_expDecay hΓ hγ_nn hdec φ with
+      ⟨_, _, hφ_bd⟩
+    have h0_nn : 0 ≤ (osFormalInner Γ ψ ψ).re * (osFormalInner Γ φ φ).re :=
+      mul_nonneg (hψ_bd 0).1 (hφ_bd 0).1
+    have hsq_le :
+        ‖osFormalTransferInner Γ ψ φ n‖ ^ 2 ≤
+          (Real.sqrt ((osFormalInner Γ ψ ψ).re * (osFormalInner Γ φ φ).re) *
+            Real.exp (-γ * (n : ℝ))) ^ 2 := by
+      calc
+        ‖osFormalTransferInner Γ ψ φ n‖ ^ 2
+            ≤ (osFormalTransferInner Γ ψ ψ n).re * (osFormalTransferInner Γ φ φ n).re := hcs
+        _ ≤ ((osFormalInner Γ ψ ψ).re * Real.exp (-γ * (n : ℝ))) *
+              ((osFormalInner Γ φ φ).re * Real.exp (-γ * (n : ℝ))) :=
+              mul_le_mul (hψ_bd n).2 (hφ_bd n).2 (hφ_bd n).1
+                (mul_nonneg (hψ_bd 0).1 (le_of_lt (Real.exp_pos _)))
+        _ = ((osFormalInner Γ ψ ψ).re * (osFormalInner Γ φ φ).re) *
+              (Real.exp (-γ * (n : ℝ))) ^ 2 := by ring
+        _ = (Real.sqrt ((osFormalInner Γ ψ ψ).re * (osFormalInner Γ φ φ).re) *
+              Real.exp (-γ * (n : ℝ))) ^ 2 := by
+              rw [mul_pow, Real.sq_sqrt h0_nn]
+    have h := Real.sqrt_le_sqrt hsq_le
+    rwa [Real.sqrt_sq (norm_nonneg _),
+      Real.sqrt_sq (mul_nonneg (Real.sqrt_nonneg _) (le_of_lt (Real.exp_pos _)))] at h
+  · intro n Ψ
+    refine Submodule.Quotient.induction_on (osNullSubmodule hΓ) Ψ fun ψ => ?_
+    change (osFormalTransferInner Γ (osFormalShift n ψ) (osFormalShift n ψ) 0).re ≤
+      (osFormalInner Γ ψ ψ).re * Real.exp (-2 * γ * (n : ℝ))
+    rw [osFormalTransferInner_shift_left, osFormalTransferInner_shift_right,
+      show n + 0 + n = 2 * n by omega]
+    rcases osFormalTransferInner_self_le_exp_of_channel_expDecay hΓ hγ_nn hdec ψ with
+      ⟨_, _, hψ_bd⟩
+    have h2n := (hψ_bd (2 * n)).2
+    have hexp_eq : Real.exp (-γ * ((2 * n : ℕ) : ℝ)) = Real.exp (-2 * γ * (n : ℝ)) := by
+      congr 1; push_cast; ring
+    rwa [hexp_eq] at h2n
+
+/-- **Exact Channel Symmetry of `osCrossCorrelator` on Any 4D Periodic `SU(N)` Torus**. -/
+theorem osCrossCorrelator_comm (N : ℕ) (L : Fin 4 → ℕ) [∀ μ, NeZero (L μ)]
+    (β : ℝ) (F G : GaugeConfig N L → ℝ) (τ : ℕ) :
+    osCrossCorrelator N L β F G τ = osCrossCorrelator N L β G F τ := by
+  unfold osCrossCorrelator wilsonCovariance
+  rw [wilsonExpectation_siteReflectConfig β F,
+    wilsonExpectation_timeShiftConfig β (τ : ZMod (L 0)) G,
+    wilsonExpectation_siteReflectConfig β G,
+    wilsonExpectation_timeShiftConfig β (τ : ZMod (L 0)) F]
+  set μF := wilsonExpectation N L β F
+  set μG := wilsonExpectation N L β G
+  let h : GaugeConfig N L → ℝ := fun U =>
+    (F (siteReflectConfig U) - μF) * (G (timeShiftConfig (τ : ZMod (L 0)) U) - μG)
+  change wilsonExpectation N L β h = _
+  rw [← wilsonExpectation_timeShiftConfig β (-(τ : ZMod (L 0))) h,
+    ← wilsonExpectation_siteReflectConfig β
+      (fun U => h (timeShiftConfig (-(τ : ZMod (L 0))) U))]
+  congr 1
+  funext V
+  dsimp only [h]
+  have h1 :
+      siteReflectConfig (timeShiftConfig (-(τ : ZMod (L 0))) (siteReflectConfig V)) =
+        timeShiftConfig (τ : ZMod (L 0)) V := by
+    rw [siteReflectConfig_timeShiftConfig, neg_neg, siteReflectConfig_involutive]
+  have h2 :
+      timeShiftConfig (τ : ZMod (L 0))
+          (timeShiftConfig (-(τ : ZMod (L 0))) (siteReflectConfig V)) =
+        siteReflectConfig V := by
+    rw [timeShiftConfig_add, neg_add_cancel, timeShiftConfig_zero]
+  rw [h1, h2, mul_comm]
+
+/-- **All-Order Unshifted Joint Multi-Channel OS Block-Hankel Reflection Positivity on Finite 4D
+`SU(N)` Tori**:
+For any finite family `{F α}` (`α : ι`, `[Fintype ι]`) of positive-window observables drawn from
+the **same** 4D `SU(N)` Wilson measure on an even-time torus `L` (`L 0 = 2 * M`), every sample
+`τ : Fin (K + 1) → ℕ` with `∀ a α, τ a + r α ≤ M`, and every complex multi-channel vector
+`c : Fin (K + 1) × ι → ℂ`, the joint block-Hankel form is real and non-negative. -/
+theorem osCrossCorrelator_jointHankel_sampled_complex_nonneg {N : ℕ}
+    {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)] {M : ℕ} (heven : L 0 = 2 * M)
+    (β : ℝ) {ι : Type*} [Fintype ι] {r : ι → ℕ}
+    (F : ι → GaugeConfig N L → ℝ) (hF : ∀ α : ι, IsMultiTimePosWindowObservable (r α) (F α))
+    {K : ℕ} (τ : Fin (K + 1) → ℕ) (hτ : ∀ (a : Fin (K + 1)) (α : ι), τ a + r α ≤ M)
+    (c : Fin (K + 1) × ι → ℂ) :
+    (∑ p : Fin (K + 1) × ι, ∑ q : Fin (K + 1) × ι,
+      star (c p) * c q *
+        (osCrossCorrelator N L β (F p.2) (F q.2) (τ p.1 + τ q.1) : ℂ)).im = 0 ∧
+    0 ≤ (∑ p : Fin (K + 1) × ι, ∑ q : Fin (K + 1) × ι,
+      star (c p) * c q *
+        (osCrossCorrelator N L β (F p.2) (F q.2) (τ p.1 + τ q.1) : ℂ)).re := by
+  let μ : ι → ℝ := fun α => wilsonExpectation N L β (F α)
+  let Φ : GaugeConfig N L → ℂ := fun U =>
+    ∑ p : Fin (K + 1) × ι, c p *
+      ((F p.2 (timeShiftConfig (τ p.1 : ZMod (L 0)) U) - μ p.2 : ℝ) : ℂ)
+  have hΦ_cont : Continuous Φ :=
+    continuous_finsetSum _ fun p _ =>
+      continuous_const.mul
+        (Complex.continuous_ofReal.comp
+          (((hF p.2).continuous.comp (continuous_timeShiftConfig _)).sub continuous_const))
+  have hΦ_pos : ∀ U₁ U₂ : GaugeConfig N L,
+      (∀ e : Link4D L, IsClosedPosHalfLink M e → U₁ e = U₂ e) → Φ U₁ = Φ U₂ := by
+    intro U₁ U₂ heq
+    refine Finset.sum_congr rfl fun p _ => ?_
+    rw [(hF p.2).shifted_congr_closedPosHalf heven (hτ p.1 p.2) heq]
+  have hRP := wilsonExpectationC_siteReflect_pos heven β hΦ_cont hΦ_pos
+  have hexpand :
+      wilsonExpectationC N L β (fun U => star (Φ (siteReflectConfig U)) * Φ U) =
+        ∑ p : Fin (K + 1) × ι, ∑ q : Fin (K + 1) × ι,
+          star (c p) * c q *
+            (osCrossCorrelator N L β (F p.2) (F q.2) (τ p.1 + τ q.1) : ℂ) := by
+    have hpt :
+        (fun U : GaugeConfig N L => star (Φ (siteReflectConfig U)) * Φ U) =
+        fun U => ∑ p : Fin (K + 1) × ι, ∑ q : Fin (K + 1) × ι,
+          (star (c p) * c q) *
+            (((F p.2 (timeShiftConfig (τ p.1 : ZMod (L 0)) (siteReflectConfig U)) - μ p.2) *
+              (F q.2 (timeShiftConfig (τ q.1 : ZMod (L 0)) U) - μ q.2) : ℝ) : ℂ) := by
+      funext U
+      dsimp only [Φ]
+      rw [star_sum, Finset.sum_mul]
+      refine Finset.sum_congr rfl fun p _ => ?_
+      rw [Finset.mul_sum]
+      refine Finset.sum_congr rfl fun q _ => ?_
+      rw [star_mul', Complex.star_def, Complex.conj_ofReal, ← Complex.star_def, Complex.ofReal_mul]
+      ring
+    rw [hpt, wilsonExpectationC_finsetSum]
+    · refine Finset.sum_congr rfl fun p _ => ?_
+      rw [wilsonExpectationC_finsetSum]
+      · refine Finset.sum_congr rfl fun q _ => ?_
+        rw [wilsonExpectationC_const_mul, wilsonExpectationC_ofReal]
+        dsimp only [μ]
+        rw [siteReflect_cross_shift_expectation β (F p.2) (F q.2) (τ p.1) (τ q.1)]
+      · intro q _
+        exact continuous_const.mul
+          (Complex.continuous_ofReal.comp
+            ((((hF p.2).continuous.comp (continuous_timeShiftConfig _)).comp
+              continuous_siteReflectConfig).sub continuous_const |>.mul
+              (((hF q.2).continuous.comp (continuous_timeShiftConfig _)).sub continuous_const)))
+    · intro p _
+      refine continuous_finsetSum _ fun q _ => ?_
+      exact continuous_const.mul
+        (Complex.continuous_ofReal.comp
+          ((((hF p.2).continuous.comp (continuous_timeShiftConfig _)).comp
+            continuous_siteReflectConfig).sub continuous_const |>.mul
+            (((hF q.2).continuous.comp (continuous_timeShiftConfig _)).sub continuous_const)))
+  rwa [hexpand] at hRP
+
+/-- **All-Order Shifted Joint Multi-Channel OS Block-Hankel Reflection Positivity on Finite 4D
+`SU(N)` Tori**:
+For any finite family `{F α}` (`α : ι`, `[Fintype ι]`) of positive-window observables drawn from
+the **same** 4D `SU(N)` Wilson measure (`L 0 = 2 * M`, `2 ≤ M`, `0 ≤ β`), every sample
+`τ : Fin (K + 1) → ℕ` with `∀ a α, τ a + 1 + r α ≤ M`, and every `c : Fin (K + 1) × ι → ℂ`,
+the shifted joint block-Hankel form is real and non-negative. -/
+theorem osCrossCorrelator_jointShiftedHankel_sampled_complex_nonneg {N : ℕ}
+    {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)] {M : ℕ} (heven : L 0 = 2 * M) (hM2 : 2 ≤ M)
+    {β : ℝ} (hβ : 0 ≤ β) {ι : Type*} [Fintype ι] {r : ι → ℕ}
+    (F : ι → GaugeConfig N L → ℝ) (hF : ∀ α : ι, IsMultiTimePosWindowObservable (r α) (F α))
+    {K : ℕ} (τ : Fin (K + 1) → ℕ) (hτ : ∀ (a : Fin (K + 1)) (α : ι), τ a + 1 + r α ≤ M)
+    (c : Fin (K + 1) × ι → ℂ) :
+    (∑ p : Fin (K + 1) × ι, ∑ q : Fin (K + 1) × ι,
+      star (c p) * c q *
+        (osCrossCorrelator N L β (F p.2) (F q.2) (τ p.1 + τ q.1 + 1) : ℂ)).im = 0 ∧
+    0 ≤ (∑ p : Fin (K + 1) × ι, ∑ q : Fin (K + 1) × ι,
+      star (c p) * c q *
+        (osCrossCorrelator N L β (F p.2) (F q.2) (τ p.1 + τ q.1 + 1) : ℂ)).re := by
+  let μ : ι → ℝ := fun α => wilsonExpectation N L β (F α)
+  let Φ : GaugeConfig N L → ℂ := fun U =>
+    ∑ p : Fin (K + 1) × ι, c p *
+      ((F p.2 (timeShiftConfig ((τ p.1 + 1 : ℕ) : ZMod (L 0)) U) - μ p.2 : ℝ) : ℂ)
+  have hΦ_cont : Continuous Φ :=
+    continuous_finsetSum _ fun p _ =>
+      continuous_const.mul
+        (Complex.continuous_ofReal.comp
+          (((hF p.2).continuous.comp (continuous_timeShiftConfig _)).sub continuous_const))
+  have hΦ_gauge : ∀ (g : Site4D L → SUN N) (U : GaugeConfig N L),
+      Φ (gaugeTransform g U) = Φ U := by
+    intro g U
+    refine Finset.sum_congr rfl fun p _ => ?_
+    rw [timeShiftConfig_gaugeTransform, (hF p.2).gaugeInvariant]
+  have hΦ_pos : ∀ U₁ U₂ : GaugeConfig N L,
+      (∀ e : Link4D L, IsLinkPosHalf M e → U₁ e = U₂ e) → Φ U₁ = Φ U₂ := by
+    intro U₁ U₂ heq
+    refine Finset.sum_congr rfl fun p _ => ?_
+    rw [(hF p.2).shifted_succ_congr_linkPosHalf heven (hτ p.1 p.2) heq]
+  have hRP := wilsonExpectationC_linkReflect_pos heven hM2 hβ hΦ_cont hΦ_gauge hΦ_pos
+  have hexpand :
+      wilsonExpectationC N L β (fun U => star (Φ (linkReflectConfig U)) * Φ U) =
+        ∑ p : Fin (K + 1) × ι, ∑ q : Fin (K + 1) × ι,
+          star (c p) * c q *
+            (osCrossCorrelator N L β (F p.2) (F q.2) (τ p.1 + τ q.1 + 1) : ℂ) := by
+    have hpt :
+        (fun U : GaugeConfig N L => star (Φ (linkReflectConfig U)) * Φ U) =
+        fun U => ∑ p : Fin (K + 1) × ι, ∑ q : Fin (K + 1) × ι,
+          (star (c p) * c q) *
+            (((F p.2 (timeShiftConfig ((τ p.1 + 1 : ℕ) : ZMod (L 0)) (linkReflectConfig U)) -
+                μ p.2) *
+              (F q.2 (timeShiftConfig ((τ q.1 + 1 : ℕ) : ZMod (L 0)) U) - μ q.2) : ℝ) : ℂ) := by
+      funext U
+      dsimp only [Φ]
+      rw [star_sum, Finset.sum_mul]
+      refine Finset.sum_congr rfl fun p _ => ?_
+      rw [Finset.mul_sum]
+      refine Finset.sum_congr rfl fun q _ => ?_
+      rw [star_mul', Complex.star_def, Complex.conj_ofReal, ← Complex.star_def, Complex.ofReal_mul]
+      ring
+    rw [hpt, wilsonExpectationC_finsetSum]
+    · refine Finset.sum_congr rfl fun p _ => ?_
+      rw [wilsonExpectationC_finsetSum]
+      · refine Finset.sum_congr rfl fun q _ => ?_
+        rw [wilsonExpectationC_const_mul, wilsonExpectationC_ofReal]
+        dsimp only [μ]
+        rw [linkReflect_cross_shift_expectation β (F p.2) (F q.2) (τ p.1) (τ q.1)]
+      · intro q _
+        exact continuous_const.mul
+          (Complex.continuous_ofReal.comp
+            ((((hF p.2).continuous.comp (continuous_timeShiftConfig _)).comp
+              continuous_linkReflectConfig).sub continuous_const |>.mul
+              (((hF q.2).continuous.comp (continuous_timeShiftConfig _)).sub continuous_const)))
+    · intro p _
+      refine continuous_finsetSum _ fun q _ => ?_
+      exact continuous_const.mul
+        (Complex.continuous_ofReal.comp
+          ((((hF p.2).continuous.comp (continuous_timeShiftConfig _)).comp
+            continuous_linkReflectConfig).sub continuous_const |>.mul
+            (((hF q.2).continuous.comp (continuous_timeShiftConfig _)).sub continuous_const)))
+  rwa [hexpand] at hRP
+
+/-- **Common-Subsequence 4D `SU(N)` Continuum Multi-Channel OS Quotient Semigroup Contraction
+from Macroscopic 4D Spacetime Slab Covariance Decay**:
+For any finite family `{Fseq k α}` (`α : ι`, `[Fintype ι]`) of multi-time positive-window
+observables of uniformly bounded physical temporal window depth `(rseq k α) a(βseq k) ≤ R_phys`
+drawn from the **same** 4D `SU(N)` Wilson measure along `(Lseq k, Mseq k, βseq k)` with uniformly
+bounded rescaled variances `(Zseq k α)² Var_{βseq k}(Fseq k α) ≤ V_max`, Tychonoff sequential
+compactness extracts a **single common subsequence** `φ` along which all multi-channel matrix
+elements `(Z_α Z_γ) osCrossCorrelator ... (n * m_k)` converge jointly to a continuum Gram family
+`Γ : ι → ι → ℕ → ℝ` satisfying `hΓ : IsJointMultiChannelOSGramFamily Γ`, and `hmacro_4d_slab`
+yields **unit-prefactor self-adjoint semigroup contraction at rate `(-ln q₀) / d_blk > 0` on the
+single complexified null-space quotient pre-Hilbert space `OSQuotientSpace hΓ`**. -/
+theorem exists_subseq_continuum_jointMultiChannel_osQuotient_contraction
+    {N : ℕ} (hN : 1 ≤ N) {Λ_L δ d_blk q₀ : ℝ}
+    (hΛ : 0 < Λ_L) (hδ : 0 < δ) (hd : 0 < d_blk)
+    (hq_pos : 0 < q₀) (hq_lt1 : q₀ < 1)
+    {ι : Type*} [Fintype ι]
+    (Lseq : ℕ → Fin 4 → ℕ) [∀ k μ, NeZero (Lseq k μ)]
+    (Mseq : ℕ → ℕ) (heven : ∀ k, Lseq k 0 = 2 * Mseq k)
+    (βseq : ℕ → ℝ) (hβ_top : Tendsto βseq atTop atTop)
+    (hphys_vol : ∀ μ : Fin 4,
+      Tendsto (fun k => (Lseq k μ : ℝ) * twoLoopLatticeSpacing N Λ_L (βseq k)) atTop atTop)
+    (mseq : ℕ → ℕ)
+    (hmesh : Tendsto (fun k => (mseq k : ℝ) * twoLoopLatticeSpacing N Λ_L (βseq k))
+      atTop (nhds δ))
+    (hmacro_4d_slab : ∃ D_phys D_time : ℝ, 0 < D_phys ∧ 0 < D_time ∧ ∀ᶠ k in atTop,
+      ∀ (L' : Fin 4 → ℕ) [∀ μ, NeZero (L' μ)] (M' : ℕ),
+        L' 0 = 2 * M' →
+        D_time ≤ (M' : ℝ) * twoLoopLatticeSpacing N Λ_L (βseq k) →
+        (∀ i : Fin 3, D_phys ≤ (L' i.succ : ℝ) * twoLoopLatticeSpacing N Λ_L (βseq k)) →
+        HasCenteredGaugeInvariantSlabCovarianceDecay N L' M'
+          (Nat.ceil (d_blk / twoLoopLatticeSpacing N Λ_L (βseq k))) (βseq k) q₀)
+    (rseq : ℕ → ι → ℕ)
+    (hR_phys : ∃ R_phys : ℝ, 0 ≤ R_phys ∧ ∀ᶠ k in atTop,
+      ∀ α : ι, (rseq k α : ℝ) * twoLoopLatticeSpacing N Λ_L (βseq k) ≤ R_phys)
+    (Fseq : ∀ k, ι → GaugeConfig N (Lseq k) → ℝ)
+    (hF : ∀ (k : ℕ) (α : ι), IsMultiTimePosWindowObservable (rseq k α) (Fseq k α))
+    (Zseq : ℕ → ι → ℝ)
+    (hvar_bd : ∃ V_max : ℝ, 0 ≤ V_max ∧ ∀ᶠ k in atTop,
+      ∀ α : ι, (Zseq k α) ^ 2 * wilsonVariance N (Lseq k) (βseq k) (Fseq k α) ≤ V_max) :
+    ∃ (φ : ℕ → ℕ) (Γ : ι → ι → ℕ → ℝ)
+      (hΓ : IsJointMultiChannelOSGramFamily Γ)
+      (hbd : ∀ α γ : ι, ∃ B : ℝ, ∀ n : ℕ, |Γ α γ n| ≤ B),
+      StrictMono φ ∧
+      0 < (-Real.log q₀) / d_blk ∧
+      (∀ (α γ : ι) (n : ℕ),
+        Tendsto
+          (fun j =>
+            (Zseq (φ j) α * Zseq (φ j) γ) *
+              osCrossCorrelator N (Lseq (φ j)) (βseq (φ j))
+                (Fseq (φ j) α) (Fseq (φ j) γ) (n * mseq (φ j)))
+          atTop (nhds (Γ α γ n))) ∧
+      (∀ Ψ : OSQuotientSpace hΓ,
+        0 ≤ osQuotientNormSq hΓ Ψ ∧ (osQuotientNormSq hΓ Ψ = 0 ↔ Ψ = 0)) ∧
+      (∀ Ψ : OSQuotientSpace hΓ, osQuotientShift hΓ hbd 0 Ψ = Ψ) ∧
+      (∀ (τ₁ τ₂ : ℕ) (Ψ : OSQuotientSpace hΓ),
+        osQuotientShift hΓ hbd τ₁ (osQuotientShift hΓ hbd τ₂ Ψ) =
+          osQuotientShift hΓ hbd (τ₁ + τ₂) Ψ) ∧
+      (∀ (τ : ℕ) (Ψ Φ : OSQuotientSpace hΓ),
+        osQuotientInner hΓ (osQuotientShift hΓ hbd τ Ψ) Φ =
+          osQuotientInner hΓ Ψ (osQuotientShift hΓ hbd τ Φ)) ∧
+      (∀ (α γ : ι) (n : ℕ),
+        osQuotientInner hΓ (osChannelClass hΓ α)
+          (osQuotientShift hΓ hbd n (osChannelClass hΓ γ)) = (Γ α γ n : ℂ)) ∧
+      (∀ (n : ℕ) (Ψ Φ : OSQuotientSpace hΓ),
+        ‖osQuotientInner hΓ Ψ (osQuotientShift hΓ hbd n Φ)‖ ≤
+          Real.sqrt (osQuotientNormSq hΓ Ψ * osQuotientNormSq hΓ Φ) *
+            Real.exp (-((-Real.log q₀) / d_blk) * ((n : ℝ) * δ))) ∧
+      (∀ (n : ℕ) (Ψ : OSQuotientSpace hΓ),
+        osQuotientNormSq hΓ (osQuotientShift hΓ hbd n Ψ) ≤
+          osQuotientNormSq hΓ Ψ *
+            Real.exp (-2 * ((-Real.log q₀) / d_blk) * ((n : ℝ) * δ))) ∧
+      (∀ (α γ : ι) (n : ℕ),
+        |Γ α γ n| ≤
+          Real.sqrt (Γ α α 0 * Γ γ γ 0) *
+            Real.exp (-((-Real.log q₀) / d_blk) * ((n : ℝ) * δ))) := by
+  rcases hvar_bd with ⟨V_max, hV_nn, hvar_ev⟩
+  rcases hR_phys with ⟨R_phys, hR_nn, hR_ev⟩
+  let ℓseq : ℕ → ℕ := fun k => Nat.ceil (d_blk / twoLoopLatticeSpacing N Λ_L (βseq k))
+  rcases tendsto_ceil_div_twoLoopLatticeSpacing_mul hN hΛ hd βseq hβ_top with ⟨hℓ2_ev, hℓ_phys⟩
+  set m_phys : ℝ := (-Real.log q₀) / d_blk
+  have hm_pos : 0 < m_phys := div_pos (neg_pos.mpr (Real.log_neg hq_pos hq_lt1)) hd
+  let raw : ℕ → (ι × ι × ℕ → ℝ) := fun k p =>
+    (Zseq k p.1 * Zseq k p.2.1) *
+      osCrossCorrelator N (Lseq k) (βseq k) (Fseq k p.1) (Fseq k p.2.1) (p.2.2 * mseq k)
+  have hraw_abs_le : ∀ᶠ k in atTop, ∀ p : ι × ι × ℕ, |raw k p| ≤ V_max := by
+    filter_upwards [hvar_ev] with k hvk p
+    rcases p with ⟨α, γ, n⟩
+    dsimp only [raw]
+    set μF := wilsonExpectation N (Lseq k) (βseq k) (Fseq k α)
+    set μG := wilsonExpectation N (Lseq k) (βseq k) (Fseq k γ)
+    let Ft : GaugeConfig N (Lseq k) → ℝ := fun U => Fseq k α (siteReflectConfig U) - μF
+    let Gt : GaugeConfig N (Lseq k) → ℝ :=
+      fun U => Fseq k γ (timeShiftConfig ((n * mseq k : ℕ) : ZMod (Lseq k 0)) U) - μG
+    have hFt_c : Continuous Ft :=
+      ((hF k α).continuous.comp continuous_siteReflectConfig).sub continuous_const
+    have hGt_c : Continuous Gt :=
+      ((hF k γ).continuous.comp (continuous_timeShiftConfig _)).sub continuous_const
+    have hcs := wilsonExpectation_mul_sq_le_l2 (βseq k) hFt_c hGt_c
+    have hcorr_eq :
+        osCrossCorrelator N (Lseq k) (βseq k) (Fseq k α) (Fseq k γ) (n * mseq k) =
+          wilsonExpectation N (Lseq k) (βseq k) (fun U => Ft U * Gt U) := by
+      unfold osCrossCorrelator wilsonCovariance
+      rw [wilsonExpectation_siteReflectConfig (βseq k) (Fseq k α),
+        wilsonExpectation_timeShiftConfig (βseq k) _ (Fseq k γ)]
+    have hvarF_eq :
+        wilsonExpectation N (Lseq k) (βseq k) (fun U => (Ft U) ^ 2) =
+          wilsonVariance N (Lseq k) (βseq k) (Fseq k α) := by
+      have h := wilsonVariance_siteReflectConfig (βseq k) (Fseq k α)
+      unfold wilsonVariance at h
+      rw [wilsonExpectation_siteReflectConfig (βseq k) (Fseq k α)] at h
+      exact h
+    have hvarG_eq :
+        wilsonExpectation N (Lseq k) (βseq k) (fun U => (Gt U) ^ 2) =
+          wilsonVariance N (Lseq k) (βseq k) (Fseq k γ) := by
+      have h := wilsonVariance_timeShiftConfig (βseq k)
+        ((n * mseq k : ℕ) : ZMod (Lseq k 0)) (Fseq k γ)
+      unfold wilsonVariance at h
+      rw [wilsonExpectation_timeShiftConfig (βseq k) _ (Fseq k γ)] at h
+      exact h
+    rw [← hcorr_eq, hvarF_eq, hvarG_eq] at hcs
+    have hsq :
+        ((Zseq k α * Zseq k γ) *
+            osCrossCorrelator N (Lseq k) (βseq k) (Fseq k α) (Fseq k γ) (n * mseq k)) ^ 2 ≤
+          V_max ^ 2 := by
+      calc
+        ((Zseq k α * Zseq k γ) *
+            osCrossCorrelator N (Lseq k) (βseq k) (Fseq k α) (Fseq k γ) (n * mseq k)) ^ 2
+            = ((Zseq k α) ^ 2 * (Zseq k γ) ^ 2) *
+                (osCrossCorrelator N (Lseq k) (βseq k) (Fseq k α) (Fseq k γ) (n * mseq k)) ^ 2 := by
+              ring
+        _ ≤ ((Zseq k α) ^ 2 * (Zseq k γ) ^ 2) *
+              (wilsonVariance N (Lseq k) (βseq k) (Fseq k α) *
+                wilsonVariance N (Lseq k) (βseq k) (Fseq k γ)) :=
+              mul_le_mul_of_nonneg_left hcs (mul_nonneg (sq_nonneg _) (sq_nonneg _))
+        _ = ((Zseq k α) ^ 2 * wilsonVariance N (Lseq k) (βseq k) (Fseq k α)) *
+              ((Zseq k γ) ^ 2 * wilsonVariance N (Lseq k) (βseq k) (Fseq k γ)) := by ring
+        _ ≤ V_max * V_max :=
+              mul_le_mul (hvk α) (hvk γ)
+                (mul_nonneg (sq_nonneg _) (wilsonVariance_nonneg _ _)) hV_nn
+        _ = V_max ^ 2 := (sq V_max).symm
+    have h := Real.sqrt_le_sqrt hsq
+    rwa [Real.sqrt_sq_eq_abs, Real.sqrt_sq hV_nn] at h
+  let clampSeq : ℕ → (ι × ι × ℕ → ℝ) := fun k p => max (-V_max) (min V_max (raw k p))
+  let Kset : Set (ι × ι × ℕ → ℝ) := Set.univ.pi fun _ => Set.Icc (-V_max) V_max
+  have hK_compact : IsCompact Kset := isCompact_univ_pi fun _ => isCompact_Icc
+  have hclamp_mem : ∀ k : ℕ, clampSeq k ∈ Kset := by
+    intro k p _
+    dsimp only [clampSeq]
+    exact ⟨le_max_left (-V_max) _, max_le (by linarith) (min_le_left V_max _)⟩
+  obtain ⟨Γ_prod, _, φ, hφ_mono, hφ_lim⟩ := hK_compact.tendsto_subseq hclamp_mem
+  let Γ : ι → ι → ℕ → ℝ := fun α γ n => Γ_prod (α, γ, n)
+  have hclamp_pt : ∀ (α γ : ι) (n : ℕ),
+      Tendsto (fun j => clampSeq (φ j) (α, γ, n)) atTop (nhds (Γ α γ n)) :=
+    fun α γ n => tendsto_pi_nhds.mp hφ_lim (α, γ, n)
+  have hlim : ∀ (α γ : ι) (n : ℕ),
+      Tendsto (fun j => raw (φ j) (α, γ, n)) atTop (nhds (Γ α γ n)) := by
+    intro α γ n
+    refine (hclamp_pt α γ n).congr' ?_
+    filter_upwards [hφ_mono.tendsto_atTop.eventually hraw_abs_le] with j hj
+    have hbd_j := abs_le.mp (hj (α, γ, n))
+    dsimp only [clampSeq]
+    rw [min_eq_right hbd_j.2, max_eq_right hbd_j.1]
+  have ha0 : Tendsto (fun k => twoLoopLatticeSpacing N Λ_L (βseq k)) atTop (nhds 0) :=
+    (tendsto_twoLoopLatticeSpacing_zero hN hΛ).comp hβ_top
+  have hM2_ev : ∀ᶠ k in atTop, 2 ≤ Mseq k := by
+    filter_upwards [(hphys_vol 0).eventually_ge_atTop 4,
+      ha0.eventually (gt_mem_nhds zero_lt_one)] with k hk0 hka1
+    have hle : (4 : ℝ) ≤ (Lseq k 0 : ℝ) * 1 :=
+      le_trans hk0 (mul_le_mul_of_nonneg_left (le_of_lt hka1) (Nat.cast_nonneg _))
+    have hL4 : 4 ≤ Lseq k 0 := by exact_mod_cast (show (4 : ℝ) ≤ (Lseq k 0 : ℝ) by linarith)
+    have he := heven k
+    omega
+  have hhor_ev : ∀ B : ℕ, ∀ᶠ k in atTop, ∀ α : ι, B * mseq k + rseq k α ≤ Mseq k := by
+    intro B
+    filter_upwards [hmesh.eventually (gt_mem_nhds (by linarith : δ < δ + 1)),
+      hR_ev,
+      (hphys_vol 0).eventually_ge_atTop (2 * ((B : ℝ) * (δ + 1) + R_phys + 1)),
+      hβ_top.eventually_gt_atTop 0] with k hkm hkR hk0 hβk α
+    have ha_pos : 0 < twoLoopLatticeSpacing N Λ_L (βseq k) :=
+      twoLoopLatticeSpacing_pos hN hΛ hβk
+    have hL0 : (Lseq k 0 : ℝ) * twoLoopLatticeSpacing N Λ_L (βseq k) =
+        2 * ((Mseq k : ℝ) * twoLoopLatticeSpacing N Λ_L (βseq k)) := by
+      rw [heven k]; push_cast; ring
+    have hprod_lt :
+        ((B * mseq k + rseq k α : ℕ) : ℝ) * twoLoopLatticeSpacing N Λ_L (βseq k) <
+          (Mseq k : ℝ) * twoLoopLatticeSpacing N Λ_L (βseq k) := by
+      have hrew : ((B * mseq k + rseq k α : ℕ) : ℝ) * twoLoopLatticeSpacing N Λ_L (βseq k) =
+          (B : ℝ) * ((mseq k : ℝ) * twoLoopLatticeSpacing N Λ_L (βseq k)) +
+            (rseq k α : ℝ) * twoLoopLatticeSpacing N Λ_L (βseq k) := by push_cast; ring
+      have hBm : (B : ℝ) * ((mseq k : ℝ) * twoLoopLatticeSpacing N Λ_L (βseq k)) ≤
+          (B : ℝ) * (δ + 1) :=
+        mul_le_mul_of_nonneg_left (le_of_lt hkm) (Nat.cast_nonneg B)
+      have hRa := hkR α
+      linarith
+    exact le_of_lt (Nat.cast_lt.mp (lt_of_mul_lt_mul_right hprod_lt (le_of_lt ha_pos)))
+  have hΓ : IsJointMultiChannelOSGramFamily Γ := by
+    refine ⟨?_, ?_, ?_⟩
+    · intro α γ n
+      refine tendsto_nhds_unique (hlim α γ n) ((hlim γ α n).congr fun j => ?_)
+      dsimp only [raw]
+      rw [mul_comm (Zseq _ α), osCrossCorrelator_comm]
+    · intro K c
+      have hsum_lim :
+          Tendsto
+            (fun j => ∑ p : Fin (K + 1) × ι, ∑ q : Fin (K + 1) × ι,
+              star (c p) * c q * (raw (φ j) (p.2, q.2, p.1.1 + q.1.1) : ℂ))
+            atTop
+            (nhds (∑ p : Fin (K + 1) × ι, ∑ q : Fin (K + 1) × ι,
+              star (c p) * c q * (Γ p.2 q.2 (p.1.1 + q.1.1) : ℂ))) :=
+        tendsto_finsetSum _ fun p _ =>
+          tendsto_finsetSum _ fun q _ =>
+            tendsto_const_nhds.mul
+              (Complex.continuous_ofReal.continuousAt.tendsto.comp (hlim p.2 q.2 (p.1.1 + q.1.1)))
+      have hev_pos : ∀ᶠ j in atTop,
+          (∑ p : Fin (K + 1) × ι, ∑ q : Fin (K + 1) × ι,
+            star (c p) * c q * (raw (φ j) (p.2, q.2, p.1.1 + q.1.1) : ℂ)).im = 0 ∧
+          0 ≤ (∑ p : Fin (K + 1) × ι, ∑ q : Fin (K + 1) × ι,
+            star (c p) * c q * (raw (φ j) (p.2, q.2, p.1.1 + q.1.1) : ℂ)).re := by
+        filter_upwards [hφ_mono.tendsto_atTop.eventually (hhor_ev K)] with j hj
+        let cZ : Fin (K + 1) × ι → ℂ := fun p => (Zseq (φ j) p.2 : ℂ) * c p
+        let τs : Fin (K + 1) → ℕ := fun a => a.1 * mseq (φ j)
+        have hτs : ∀ (a : Fin (K + 1)) (α : ι), τs a + rseq (φ j) α ≤ Mseq (φ j) := by
+          intro a α
+          have ha_le : a.1 * mseq (φ j) ≤ K * mseq (φ j) :=
+            Nat.mul_le_mul_right _ (Nat.lt_succ_iff.mp a.2)
+          exact le_trans (Nat.add_le_add_right ha_le _) (hj α)
+        have hRP := osCrossCorrelator_jointHankel_sampled_complex_nonneg
+          (heven (φ j)) (βseq (φ j)) (Fseq (φ j)) (hF (φ j)) τs hτs cZ
+        have heq_sum :
+            (∑ p : Fin (K + 1) × ι, ∑ q : Fin (K + 1) × ι,
+              star (cZ p) * cZ q *
+                (osCrossCorrelator N (Lseq (φ j)) (βseq (φ j))
+                  (Fseq (φ j) p.2) (Fseq (φ j) q.2) (τs p.1 + τs q.1) : ℂ)) =
+            ∑ p : Fin (K + 1) × ι, ∑ q : Fin (K + 1) × ι,
+              star (c p) * c q * (raw (φ j) (p.2, q.2, p.1.1 + q.1.1) : ℂ) := by
+          refine Finset.sum_congr rfl fun p _ => Finset.sum_congr rfl fun q _ => ?_
+          dsimp only [cZ, τs, raw]
+          have hZ_star : star (Zseq (φ j) p.2 : ℂ) = (Zseq (φ j) p.2 : ℂ) := by
+            rw [Complex.star_def, Complex.conj_ofReal]
+          rw [star_mul', hZ_star, ← Nat.add_mul, Complex.ofReal_mul, Complex.ofReal_mul]
+          ring
+        rwa [heq_sum] at hRP
+      have him_lim := Complex.continuous_im.continuousAt.tendsto.comp hsum_lim
+      have hre_lim := Complex.continuous_re.continuousAt.tendsto.comp hsum_lim
+      exact ⟨tendsto_nhds_unique him_lim
+          (tendsto_const_nhds.congr' (hev_pos.mono fun _ h => h.1.symm)),
+        ge_of_tendsto hre_lim (hev_pos.mono fun _ h => h.2)⟩
+    · intro K c
+      have hsum_lim :
+          Tendsto
+            (fun j => ∑ p : Fin (K + 1) × ι, ∑ q : Fin (K + 1) × ι,
+              star (c p) * c q * (raw (φ j) (p.2, q.2, p.1.1 + q.1.1 + 1) : ℂ))
+            atTop
+            (nhds (∑ p : Fin (K + 1) × ι, ∑ q : Fin (K + 1) × ι,
+              star (c p) * c q * (Γ p.2 q.2 (p.1.1 + q.1.1 + 1) : ℂ))) :=
+        tendsto_finsetSum _ fun p _ =>
+          tendsto_finsetSum _ fun q _ =>
+            tendsto_const_nhds.mul
+              (Complex.continuous_ofReal.continuousAt.tendsto.comp
+                (hlim p.2 q.2 (p.1.1 + q.1.1 + 1)))
+      have hev_pos : ∀ᶠ j in atTop,
+          (∑ p : Fin (K + 1) × ι, ∑ q : Fin (K + 1) × ι,
+            star (c p) * c q * (raw (φ j) (p.2, q.2, p.1.1 + q.1.1 + 1) : ℂ)).im = 0 ∧
+          0 ≤ (∑ p : Fin (K + 1) × ι, ∑ q : Fin (K + 1) × ι,
+            star (c p) * c q * (raw (φ j) (p.2, q.2, p.1.1 + q.1.1 + 1) : ℂ)).re := by
+        filter_upwards [hφ_mono.tendsto_atTop.eventually (hhor_ev (K + 1)),
+          hφ_mono.tendsto_atTop.eventually hM2_ev,
+          hφ_mono.tendsto_atTop.eventually (hβ_top.eventually_gt_atTop 0)]
+          with j hj hkM2 hβk
+        let cZ : Fin (K + 1) × ι → ℂ := fun p => (Zseq (φ j) p.2 : ℂ) * c p
+        rcases Nat.even_or_odd' (mseq (φ j)) with ⟨h, hm_ev | hm_odd⟩
+        · let τs : Fin (K + 1) → ℕ := fun a => a.1 * mseq (φ j) + h
+          have hτs : ∀ (a : Fin (K + 1)) (α : ι), τs a + rseq (φ j) α ≤ Mseq (φ j) := by
+            intro a α
+            have ha_le : a.1 * mseq (φ j) + h ≤ (K + 1) * mseq (φ j) := by
+              have h1 : a.1 ≤ K := Nat.lt_succ_iff.mp a.2
+              have h2 : a.1 * mseq (φ j) ≤ K * mseq (φ j) := Nat.mul_le_mul_right _ h1
+              rw [Nat.add_mul, Nat.one_mul]
+              omega
+            exact le_trans (Nat.add_le_add_right ha_le _) (hj α)
+          have hRP := osCrossCorrelator_jointHankel_sampled_complex_nonneg
+            (heven (φ j)) (βseq (φ j)) (Fseq (φ j)) (hF (φ j)) τs hτs cZ
+          have heq_sum :
+              (∑ p : Fin (K + 1) × ι, ∑ q : Fin (K + 1) × ι,
+                star (cZ p) * cZ q *
+                  (osCrossCorrelator N (Lseq (φ j)) (βseq (φ j))
+                    (Fseq (φ j) p.2) (Fseq (φ j) q.2) (τs p.1 + τs q.1) : ℂ)) =
+              ∑ p : Fin (K + 1) × ι, ∑ q : Fin (K + 1) × ι,
+                star (c p) * c q * (raw (φ j) (p.2, q.2, p.1.1 + q.1.1 + 1) : ℂ) := by
+            refine Finset.sum_congr rfl fun p _ => Finset.sum_congr rfl fun q _ => ?_
+            dsimp only [cZ, τs, raw]
+            have hZ_star : star (Zseq (φ j) p.2 : ℂ) = (Zseq (φ j) p.2 : ℂ) := by
+              rw [Complex.star_def, Complex.conj_ofReal]
+            have htime : p.1.1 * mseq (φ j) + h + (q.1.1 * mseq (φ j) + h) =
+                (p.1.1 + q.1.1 + 1) * mseq (φ j) := by
+              rw [Nat.add_mul, Nat.add_mul, Nat.one_mul]; omega
+            rw [star_mul', hZ_star, htime, Complex.ofReal_mul, Complex.ofReal_mul]
+            ring
+          rwa [heq_sum] at hRP
+        · let τs : Fin (K + 1) → ℕ := fun a => a.1 * mseq (φ j) + h
+          have hτs : ∀ (a : Fin (K + 1)) (α : ι), τs a + 1 + rseq (φ j) α ≤ Mseq (φ j) := by
+            intro a α
+            have ha_le : a.1 * mseq (φ j) + h + 1 ≤ (K + 1) * mseq (φ j) := by
+              have h1 : a.1 ≤ K := Nat.lt_succ_iff.mp a.2
+              have h2 : a.1 * mseq (φ j) ≤ K * mseq (φ j) := Nat.mul_le_mul_right _ h1
+              rw [Nat.add_mul, Nat.one_mul]
+              omega
+            exact le_trans (Nat.add_le_add_right ha_le _) (hj α)
+          have hRP := osCrossCorrelator_jointShiftedHankel_sampled_complex_nonneg
+            (heven (φ j)) hkM2 (le_of_lt hβk) (Fseq (φ j)) (hF (φ j)) τs hτs cZ
+          have heq_sum :
+              (∑ p : Fin (K + 1) × ι, ∑ q : Fin (K + 1) × ι,
+                star (cZ p) * cZ q *
+                  (osCrossCorrelator N (Lseq (φ j)) (βseq (φ j))
+                    (Fseq (φ j) p.2) (Fseq (φ j) q.2) (τs p.1 + τs q.1 + 1) : ℂ)) =
+              ∑ p : Fin (K + 1) × ι, ∑ q : Fin (K + 1) × ι,
+                star (c p) * c q * (raw (φ j) (p.2, q.2, p.1.1 + q.1.1 + 1) : ℂ) := by
+            refine Finset.sum_congr rfl fun p _ => Finset.sum_congr rfl fun q _ => ?_
+            dsimp only [cZ, τs, raw]
+            have hZ_star : star (Zseq (φ j) p.2 : ℂ) = (Zseq (φ j) p.2 : ℂ) := by
+              rw [Complex.star_def, Complex.conj_ofReal]
+            have htime : p.1.1 * mseq (φ j) + h + (q.1.1 * mseq (φ j) + h) + 1 =
+                (p.1.1 + q.1.1 + 1) * mseq (φ j) := by
+              rw [Nat.add_mul, Nat.add_mul, Nat.one_mul]; omega
+            rw [star_mul', hZ_star, htime, Complex.ofReal_mul, Complex.ofReal_mul]
+            ring
+          rwa [heq_sum] at hRP
+      have him_lim := Complex.continuous_im.continuousAt.tendsto.comp hsum_lim
+      have hre_lim := Complex.continuous_re.continuousAt.tendsto.comp hsum_lim
+      exact ⟨tendsto_nhds_unique him_lim
+          (tendsto_const_nhds.congr' (hev_pos.mono fun _ h => h.1.symm)),
+        ge_of_tendsto hre_lim (hev_pos.mono fun _ h => h.2)⟩
+  -- Channelwise exponential decay with finite constant `C₀` from `hmacro_4d_slab`
+  rcases hmacro_4d_slab with ⟨D_phys, D_time, _, _, hmacro_ev⟩
+  have hDt_ev : ∀ᶠ k in atTop,
+      D_time ≤ (Mseq k : ℝ) * twoLoopLatticeSpacing N Λ_L (βseq k) := by
+    filter_upwards [(hphys_vol 0).eventually_ge_atTop (2 * D_time)] with k hk0
+    have hL0 : (Lseq k 0 : ℝ) * twoLoopLatticeSpacing N Λ_L (βseq k) =
+        2 * ((Mseq k : ℝ) * twoLoopLatticeSpacing N Λ_L (βseq k)) := by
+      rw [heven k]; push_cast; ring
+    linarith
+  have hDp_ev : ∀ᶠ k in atTop,
+      ∀ i : Fin 3, D_phys ≤ (Lseq k i.succ : ℝ) * twoLoopLatticeSpacing N Λ_L (βseq k) := by
+    have h1 := (hphys_vol 1).eventually_ge_atTop D_phys
+    have h2 := (hphys_vol 2).eventually_ge_atTop D_phys
+    have h3 := (hphys_vol 3).eventually_ge_atTop D_phys
+    filter_upwards [h1, h2, h3] with k hk1 hk2 hk3 i
+    fin_cases i
+    · exact hk1
+    · exact hk2
+    · exact hk3
+  have hblk_ev : ∀ᶠ k in atTop,
+      HasBlockTransferContraction N (Lseq k) (Mseq k) (ℓseq k) (βseq k) q₀ := by
+    filter_upwards [hmacro_ev, hDt_ev, hDp_ev, hℓ2_ev] with k hk_m hk_Dt hk_Dp hk_ℓ2
+    exact (hasBlockTransferContraction_iff_centeredGaugeInvariantSlabCovariance
+      (heven k) hk_ℓ2 (βseq k) q₀).mpr (hk_m (Lseq k) (Mseq k) (heven k) hk_Dt hk_Dp)
+  let S_R : ℕ := Nat.ceil (R_phys / (d_blk / 2)) + 2
+  have hs₀_ev : ∀ᶠ k in atTop, ∀ α : ι, (rseq k α + ℓseq k - 1) / ℓseq k ≤ S_R - 1 := by
+    filter_upwards [hR_ev,
+      hℓ_phys.eventually (lt_mem_nhds (by linarith : d_blk / 2 < d_blk)),
+      hβ_top.eventually_gt_atTop 0, hℓ2_ev] with k hkR hkℓ hβk hkℓ2 α
+    have hkℓ2' : 2 ≤ ℓseq k := hkℓ2
+    have ha_pos : 0 < twoLoopLatticeSpacing N Λ_L (βseq k) :=
+      twoLoopLatticeSpacing_pos hN hΛ hβk
+    have hceil_le : R_phys ≤ (Nat.ceil (R_phys / (d_blk / 2)) : ℝ) * (d_blk / 2) :=
+      (div_le_iff₀ (half_pos hd)).mp (Nat.le_ceil _)
+    have hr_le : (rseq k α : ℝ) * twoLoopLatticeSpacing N Λ_L (βseq k) ≤
+        ((Nat.ceil (R_phys / (d_blk / 2)) : ℕ) : ℝ) *
+          ((ℓseq k : ℝ) * twoLoopLatticeSpacing N Λ_L (βseq k)) := by
+      calc
+        (rseq k α : ℝ) * twoLoopLatticeSpacing N Λ_L (βseq k) ≤ R_phys := hkR α
+        _ ≤ (Nat.ceil (R_phys / (d_blk / 2)) : ℝ) * (d_blk / 2) := hceil_le
+        _ ≤ (Nat.ceil (R_phys / (d_blk / 2)) : ℝ) *
+              ((ℓseq k : ℝ) * twoLoopLatticeSpacing N Λ_L (βseq k)) :=
+            mul_le_mul_of_nonneg_left (le_of_lt hkℓ) (Nat.cast_nonneg _)
+    have hr_nat : rseq k α ≤ Nat.ceil (R_phys / (d_blk / 2)) * ℓseq k := by
+      have hmul : (rseq k α : ℝ) * twoLoopLatticeSpacing N Λ_L (βseq k) ≤
+          ((Nat.ceil (R_phys / (d_blk / 2)) * ℓseq k : ℕ) : ℝ) *
+            twoLoopLatticeSpacing N Λ_L (βseq k) := by
+        simpa only [Nat.cast_mul, mul_assoc] using hr_le
+      exact_mod_cast le_of_mul_le_mul_right hmul ha_pos
+    have hnum_lt : rseq k α + ℓseq k - 1 < (Nat.ceil (R_phys / (d_blk / 2)) + 1) * ℓseq k := by
+      rw [Nat.add_mul, Nat.one_mul]; omega
+    have hdiv_lt : (rseq k α + ℓseq k - 1) / ℓseq k < Nat.ceil (R_phys / (d_blk / 2)) + 1 :=
+      (Nat.div_lt_iff_lt_mul (by omega : 0 < ℓseq k)).mpr hnum_lt
+    dsimp only [S_R]; omega
+  have hm1_ev : ∀ᶠ k in atTop, 1 ≤ mseq k := by
+    filter_upwards [hmesh.eventually (lt_mem_nhds (by linarith : δ / 2 < δ))] with k hk
+    by_contra h0
+    have hm0 : mseq k = 0 := by omega
+    simp [hm0] at hk
+    linarith
+  have hexp_lim : ∀ n : ℕ,
+      Tendsto
+        (fun k =>
+          Real.exp (-((-Real.log q₀) / (ℓseq k : ℝ)) * ((n * mseq k : ℕ) : ℝ)))
+        atTop
+        (nhds (Real.exp (-m_phys * ((n : ℝ) * δ)))) := by
+    intro n
+    have hquot :
+        Tendsto
+          (fun k =>
+            -(-Real.log q₀) *
+              (((mseq k : ℝ) * twoLoopLatticeSpacing N Λ_L (βseq k)) /
+                ((ℓseq k : ℝ) * twoLoopLatticeSpacing N Λ_L (βseq k))) * (n : ℝ))
+          atTop
+          (nhds (-(-Real.log q₀) * (δ / d_blk) * (n : ℝ))) :=
+      ((hmesh.div hℓ_phys (ne_of_gt hd)).const_mul (-(-Real.log q₀))).mul_const (n : ℝ)
+    have harg_eq : -(-Real.log q₀) * (δ / d_blk) * (n : ℝ) = -m_phys * ((n : ℝ) * δ) := by
+      dsimp only [m_phys]; ring
+    rw [harg_eq] at hquot
+    have hquot' :
+        Tendsto
+          (fun k => -((-Real.log q₀) / (ℓseq k : ℝ)) * ((n * mseq k : ℕ) : ℝ))
+          atTop
+          (nhds (-m_phys * ((n : ℝ) * δ))) := by
+      refine hquot.congr' ?_
+      filter_upwards [hβ_top.eventually_gt_atTop 0, hℓ2_ev] with k hβk hkℓ2
+      have hkℓ2' : 2 ≤ ℓseq k := hkℓ2
+      have ha_ne : twoLoopLatticeSpacing N Λ_L (βseq k) ≠ 0 :=
+        ne_of_gt (twoLoopLatticeSpacing_pos hN hΛ hβk)
+      have hℓ_ne : (ℓseq k : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
+      push_cast
+      field_simp [ha_ne, hℓ_ne]
+    exact Real.continuous_exp.continuousAt.tendsto.comp hquot'
+  let C₀ : ℝ := V_max * (q₀⁻¹) ^ S_R
+  have hC₀_nn : 0 ≤ C₀ :=
+    mul_nonneg hV_nn (pow_nonneg (inv_nonneg.mpr (le_of_lt hq_pos)) S_R)
+  have hdec : ∀ α γ : ι, ∃ C : ℝ, 0 ≤ C ∧ ∀ n : ℕ,
+      |Γ α γ n| ≤ C * Real.exp (- (m_phys * δ) * (n : ℝ)) := by
+    intro α γ
+    refine ⟨C₀, hC₀_nn, fun n => ?_⟩
+    have harg_n : -(m_phys * δ) * (n : ℝ) = -m_phys * ((n : ℝ) * δ) := by ring
+    rw [harg_n]
+    by_cases hn0 : n = 0
+    · subst hn0
+      simp only [Nat.cast_zero, zero_mul, mul_zero, Real.exp_zero, mul_one]
+      have h0_le : |Γ α γ 0| ≤ V_max := by
+        refine le_of_tendsto (continuous_abs.continuousAt.tendsto.comp (hlim α γ 0)) ?_
+        filter_upwards [hφ_mono.tendsto_atTop.eventually hraw_abs_le] with j hj
+        exact hj (α, γ, 0)
+      have h1_le_inv : (1 : ℝ) ≤ (q₀⁻¹) ^ S_R :=
+        one_le_pow₀ (one_le_inv₀ hq_pos |>.mpr (le_of_lt hq_lt1))
+      dsimp only [C₀]
+      calc
+        |Γ α γ 0| ≤ V_max * 1 := by linarith
+        _ ≤ V_max * (q₀⁻¹) ^ S_R := mul_le_mul_of_nonneg_left h1_le_inv hV_nn
+    · have hn1 : 1 ≤ n := Nat.pos_of_ne_zero hn0
+      refine le_of_tendsto_of_tendsto
+        (continuous_abs.continuousAt.tendsto.comp (hlim α γ n))
+        (((hexp_lim n).const_mul C₀).comp hφ_mono.tendsto_atTop) ?_
+      have hev_k : ∀ᶠ k in atTop,
+          |raw k (α, γ, n)| ≤
+            C₀ * Real.exp (-((-Real.log q₀) / (ℓseq k : ℝ)) * ((n * mseq k : ℕ) : ℝ)) := by
+        filter_upwards [hvar_ev, hblk_ev, hℓ2_ev, hs₀_ev, hm1_ev, hhor_ev n]
+          with k hvk hblkk hkℓ2 hsk hmk1 hhor_n
+        have hkℓ2' : 2 ≤ ℓseq k := hkℓ2
+        have hτ1 : 1 ≤ n * mseq k := Nat.mul_pos hn1 hmk1
+        have hbd_corr := abs_osCrossCorrelator_le_of_blockTransferContraction
+          (heven k) (by omega : 1 ≤ ℓseq k) (le_of_lt hq_pos) hblkk
+          (hF k α) (hF k γ) hτ1 (hhor_n γ)
+        set E : ℕ := (n * mseq k) / ℓseq k - (rseq k α + ℓseq k - 1) / ℓseq k
+        have hZ_var :
+            |Zseq k α * Zseq k γ| *
+                Real.sqrt (wilsonVariance N (Lseq k) (βseq k) (Fseq k α) *
+                  wilsonVariance N (Lseq k) (βseq k) (Fseq k γ)) ≤
+              V_max := by
+          have hsq :
+              (|Zseq k α * Zseq k γ| *
+                Real.sqrt (wilsonVariance N (Lseq k) (βseq k) (Fseq k α) *
+                  wilsonVariance N (Lseq k) (βseq k) (Fseq k γ))) ^ 2 ≤ V_max ^ 2 := by
+            rw [mul_pow, sq_abs,
+              Real.sq_sqrt (mul_nonneg (wilsonVariance_nonneg _ _) (wilsonVariance_nonneg _ _))]
+            calc
+              (Zseq k α * Zseq k γ) ^ 2 *
+                  (wilsonVariance N (Lseq k) (βseq k) (Fseq k α) *
+                    wilsonVariance N (Lseq k) (βseq k) (Fseq k γ))
+                  = ((Zseq k α) ^ 2 * wilsonVariance N (Lseq k) (βseq k) (Fseq k α)) *
+                      ((Zseq k γ) ^ 2 * wilsonVariance N (Lseq k) (βseq k) (Fseq k γ)) := by ring
+              _ ≤ V_max * V_max :=
+                    mul_le_mul (hvk α) (hvk γ)
+                      (mul_nonneg (sq_nonneg _) (wilsonVariance_nonneg _ _)) hV_nn
+              _ = V_max ^ 2 := (sq V_max).symm
+          have h := Real.sqrt_le_sqrt hsq
+          rwa [Real.sqrt_sq (mul_nonneg (abs_nonneg _) (Real.sqrt_nonneg _)),
+            Real.sqrt_sq hV_nn] at h
+        have hqE_le :
+            q₀ ^ E ≤
+              (q₀⁻¹) ^ S_R *
+                Real.exp (-((-Real.log q₀) / (ℓseq k : ℝ)) * ((n * mseq k : ℕ) : ℝ)) := by
+          have hs_le : (rseq k α + ℓseq k - 1) / ℓseq k ≤ S_R - 1 := hsk α
+          have hSR_pos : 1 ≤ S_R := by dsimp only [S_R]; omega
+          have hdiv_le_ESR : (n * mseq k) / ℓseq k + 1 ≤ E + S_R := by
+            dsimp only [E]; omega
+          have hlt_mul : n * mseq k < ((n * mseq k) / ℓseq k + 1) * ℓseq k := by
+            have h1 := Nat.div_add_mod (n * mseq k) (ℓseq k)
+            have h2 := Nat.mod_lt (n * mseq k) (by omega : 0 < ℓseq k)
+            rw [Nat.add_mul, Nat.one_mul, Nat.mul_comm ((n * mseq k) / ℓseq k)]
+            omega
+          have hℓ_pos : (0 : ℝ) < (ℓseq k : ℝ) := Nat.cast_pos.mpr (by omega)
+          have hrat_le : ((n * mseq k : ℕ) : ℝ) / (ℓseq k : ℝ) ≤ ((E + S_R : ℕ) : ℝ) := by
+            have h1 : ((n * mseq k : ℕ) : ℝ) ≤
+                (((n * mseq k) / ℓseq k + 1 : ℕ) : ℝ) * (ℓseq k : ℝ) := by
+              exact_mod_cast le_of_lt hlt_mul
+            have h2 : ((n * mseq k : ℕ) : ℝ) / (ℓseq k : ℝ) ≤
+                (((n * mseq k) / ℓseq k + 1 : ℕ) : ℝ) :=
+              (div_le_iff₀ hℓ_pos).mpr h1
+            exact le_trans h2 (by exact_mod_cast hdiv_le_ESR)
+          have hlog_neg : Real.log q₀ < 0 := Real.log_neg hq_pos hq_lt1
+          have hexp_cmp :
+              q₀ ^ (E + S_R) ≤
+                Real.exp (-((-Real.log q₀) / (ℓseq k : ℝ)) * ((n * mseq k : ℕ) : ℝ)) := by
+            have hq_pow : q₀ ^ (E + S_R) = Real.exp (((E + S_R : ℕ) : ℝ) * Real.log q₀) := by
+              rw [← Real.exp_log hq_pos, ← Real.exp_nat_mul, Real.log_exp]
+            rw [hq_pow]
+            apply Real.exp_le_exp.mpr
+            have hm := mul_le_mul_of_nonpos_right hrat_le (le_of_lt hlog_neg)
+            have hrew : ((n * mseq k : ℕ) : ℝ) / (ℓseq k : ℝ) * Real.log q₀ =
+                -((-Real.log q₀) / (ℓseq k : ℝ)) * ((n * mseq k : ℕ) : ℝ) := by ring
+            linarith
+          have hqSR_pos : 0 < q₀ ^ S_R := pow_pos hq_pos S_R
+          have hinv_cancel : (q₀⁻¹) ^ S_R * q₀ ^ S_R = 1 := by
+            rw [inv_pow, inv_mul_cancel₀ (ne_of_gt hqSR_pos)]
+          have hmul_q : q₀ ^ E * q₀ ^ S_R ≤
+              ((q₀⁻¹) ^ S_R *
+                Real.exp (-((-Real.log q₀) / (ℓseq k : ℝ)) * ((n * mseq k : ℕ) : ℝ))) *
+              q₀ ^ S_R := by
+            rw [← pow_add]
+            calc
+              q₀ ^ (E + S_R) ≤
+                  Real.exp (-((-Real.log q₀) / (ℓseq k : ℝ)) * ((n * mseq k : ℕ) : ℝ)) := hexp_cmp
+              _ = ((q₀⁻¹) ^ S_R * q₀ ^ S_R) *
+                    Real.exp (-((-Real.log q₀) / (ℓseq k : ℝ)) * ((n * mseq k : ℕ) : ℝ)) := by
+                  rw [hinv_cancel, one_mul]
+              _ = ((q₀⁻¹) ^ S_R *
+                    Real.exp (-((-Real.log q₀) / (ℓseq k : ℝ)) * ((n * mseq k : ℕ) : ℝ))) *
+                  q₀ ^ S_R := by ring
+          exact le_of_mul_le_mul_right hmul_q hqSR_pos
+        dsimp only [raw, C₀]
+        rw [abs_mul]
+        calc
+          |Zseq k α * Zseq k γ| *
+              |osCrossCorrelator N (Lseq k) (βseq k) (Fseq k α) (Fseq k γ) (n * mseq k)|
+              ≤ |Zseq k α * Zseq k γ| *
+                  (Real.sqrt (wilsonVariance N (Lseq k) (βseq k) (Fseq k α) *
+                    wilsonVariance N (Lseq k) (βseq k) (Fseq k γ)) * q₀ ^ E) :=
+                mul_le_mul_of_nonneg_left hbd_corr (abs_nonneg _)
+          _ = (|Zseq k α * Zseq k γ| *
+                Real.sqrt (wilsonVariance N (Lseq k) (βseq k) (Fseq k α) *
+                  wilsonVariance N (Lseq k) (βseq k) (Fseq k γ))) * q₀ ^ E := by ring
+          _ ≤ V_max *
+                ((q₀⁻¹) ^ S_R *
+                  Real.exp (-((-Real.log q₀) / (ℓseq k : ℝ)) * ((n * mseq k : ℕ) : ℝ))) :=
+                mul_le_mul hZ_var hqE_le (pow_nonneg (le_of_lt hq_pos) E) hV_nn
+          _ = (V_max * (q₀⁻¹) ^ S_R) *
+                Real.exp (-((-Real.log q₀) / (ℓseq k : ℝ)) * ((n * mseq k : ℕ) : ℝ)) := by ring
+      exact hφ_mono.tendsto_atTop.eventually hev_k
+  have hbd' : ∀ α γ : ι, ∃ B : ℝ, ∀ n : ℕ, |Γ α γ n| ≤ B := by
+    intro α γ
+    rcases hdec α γ with ⟨C, hC_nn, hC⟩
+    refine ⟨C, fun n => ?_⟩
+    have hexp1 : Real.exp (-(m_phys * δ) * (n : ℝ)) ≤ 1 :=
+      Real.exp_le_one_iff.mpr (by
+        have : 0 ≤ (m_phys * δ) * (n : ℝ) :=
+          mul_nonneg (mul_nonneg (le_of_lt hm_pos) (le_of_lt hδ)) (Nat.cast_nonneg n)
+        linarith)
+    calc
+      |Γ α γ n| ≤ C * Real.exp (-(m_phys * δ) * (n : ℝ)) := hC n
+      _ ≤ C * 1 := mul_le_mul_of_nonneg_left hexp1 hC_nn
+      _ = C := mul_one C
+  have hγ_nn : 0 ≤ m_phys * δ := mul_nonneg (le_of_lt hm_pos) (le_of_lt hδ)
+  rcases osQuotientShift_semigroup_and_contraction hΓ hbd' hγ_nn hdec with
+    ⟨hT0, hTcomp, hTsa, hTch, hTcs, hTnorm⟩
+  refine ⟨φ, Γ, hΓ, hbd', hφ_mono, hm_pos, hlim,
+    fun Ψ => ⟨(osQuotientNormSq_nonneg_and_eq_zero_iff hΓ Ψ).2.1,
+      (osQuotientNormSq_nonneg_and_eq_zero_iff hΓ Ψ).2.2⟩,
+    hT0, hTcomp, hTsa, hTch, ?_, ?_, ?_⟩
+  · intro n Ψ Φ
+    have h := hTcs n Ψ Φ
+    have hrew : -(m_phys * δ) * (n : ℝ) = -m_phys * ((n : ℝ) * δ) := by ring
+    rwa [hrew] at h
+  · intro n Ψ
+    have h := hTnorm n Ψ
+    have hrew : -2 * (m_phys * δ) * (n : ℝ) = -2 * m_phys * ((n : ℝ) * δ) := by ring
+    rwa [hrew] at h
+  · intro α γ n
+    have h := hTcs n (osChannelClass hΓ α) (osChannelClass hΓ γ)
+    rw [hTch α γ n, Complex.norm_real, Real.norm_eq_abs] at h
+    have hnorm_α : osQuotientNormSq hΓ (osChannelClass hΓ α) = Γ α α 0 := by
+      have h0 := hTch α α 0
+      rw [hT0] at h0
+      unfold osQuotientNormSq
+      rw [h0, Complex.ofReal_re]
+    have hnorm_γ : osQuotientNormSq hΓ (osChannelClass hΓ γ) = Γ γ γ 0 := by
+      have h0 := hTch γ γ 0
+      rw [hT0] at h0
+      unfold osQuotientNormSq
+      rw [h0, Complex.ofReal_re]
+    rw [hnorm_α, hnorm_γ] at h
+    have hrew : -(m_phys * δ) * (n : ℝ) = -m_phys * ((n : ℝ) * δ) := by ring
+    rwa [hrew] at h
+
+/-- **Subsequence-Free Infinite-Volume `ℤ⁴` Joint Multi-Channel OS Quotient Semigroup Contraction
+Across the Entire Dobrushin Regime (`0 < β < 1 / 72`, `N ≥ 1`)**:
+For any finite family `{Φ α}` (`α : ι`, `[Fintype ι]`) of `C⁰` local multi-time gauge-invariant
+box observables `Φ α : GaugeConfig N (Lbox (S α)) → ℝ` (`IsLocalMultiTimeBoxObservable (r α) (Φ α)`),
+the subsequence-free `ℤ⁴` two-point family
+`Γ_∞ α γ τ = infiniteVolumeOSCrossCorrelator N β (Φ α) (Φ γ) τ` satisfies
+`hΓ : IsJointMultiChannelOSGramFamily Γ_∞`, and its complexified null-space quotient pre-Hilbert
+space `OSQuotientSpace hΓ` carries a self-adjoint contraction semigroup `osQuotientShift` obeying
+`‖⟨Ψ, T_{ℤ⁴}^τ Ξ⟩‖ ≤ √(‖Ψ‖² ‖Ξ‖²) * (72 β)^τ` across **all** multi-channel superpositions
+`Ψ, Ξ : OSQuotientSpace hΓ` and all `τ : ℕ`. -/
+theorem infiniteVolume_jointMultiChannel_osQuotient_contraction
+    {N : ℕ} (hN : 1 ≤ N) {β : ℝ} (hβ_pos : 0 < β) (hβ_lt : β < 1 / 72)
+    {ι : Type*} [Fintype ι] (S r : ι → ℕ) [∀ α, NeZero (S α)]
+    (Φ : ∀ α : ι, GaugeConfig N (Lbox (S α)) → ℝ)
+    (hΦ : ∀ α : ι, IsLocalMultiTimeBoxObservable (r α) (Φ α)) :
+    let Γinf : ι → ι → ℕ → ℝ := fun α γ τ =>
+      infiniteVolumeOSCrossCorrelator N β (Φ α) (Φ γ) τ
+    ∃ (hΓ : IsJointMultiChannelOSGramFamily Γinf)
+      (hbd : ∀ α γ : ι, ∃ B : ℝ, ∀ τ : ℕ, |Γinf α γ τ| ≤ B),
+      0 < -Real.log (72 * β) ∧
+      (∀ Ψ : OSQuotientSpace hΓ,
+        0 ≤ osQuotientNormSq hΓ Ψ ∧ (osQuotientNormSq hΓ Ψ = 0 ↔ Ψ = 0)) ∧
+      (∀ Ψ : OSQuotientSpace hΓ, osQuotientShift hΓ hbd 0 Ψ = Ψ) ∧
+      (∀ (τ₁ τ₂ : ℕ) (Ψ : OSQuotientSpace hΓ),
+        osQuotientShift hΓ hbd τ₁ (osQuotientShift hΓ hbd τ₂ Ψ) =
+          osQuotientShift hΓ hbd (τ₁ + τ₂) Ψ) ∧
+      (∀ (τ : ℕ) (Ψ Ξ : OSQuotientSpace hΓ),
+        osQuotientInner hΓ (osQuotientShift hΓ hbd τ Ψ) Ξ =
+          osQuotientInner hΓ Ψ (osQuotientShift hΓ hbd τ Ξ)) ∧
+      (∀ (α γ : ι) (τ : ℕ),
+        osQuotientInner hΓ (osChannelClass hΓ α)
+          (osQuotientShift hΓ hbd τ (osChannelClass hΓ γ)) = (Γinf α γ τ : ℂ)) ∧
+      (∀ (τ : ℕ) (Ψ Ξ : OSQuotientSpace hΓ),
+        ‖osQuotientInner hΓ Ψ (osQuotientShift hΓ hbd τ Ξ)‖ ≤
+          Real.sqrt (osQuotientNormSq hΓ Ψ * osQuotientNormSq hΓ Ξ) * (72 * β) ^ τ) ∧
+      (∀ (τ : ℕ) (Ψ : OSQuotientSpace hΓ),
+        osQuotientNormSq hΓ (osQuotientShift hΓ hbd τ Ψ) ≤
+          osQuotientNormSq hΓ Ψ * ((72 * β) ^ 2) ^ τ) := by
+  intro Γinf
+  have h72_pos : 0 < 72 * β := by linarith
+  have h72_lt1 : 72 * β < 1 := by linarith
+  set γ_rate : ℝ := -Real.log (72 * β)
+  have hγ_pos : 0 < γ_rate := neg_pos.mpr (Real.log_neg h72_pos h72_lt1)
+  have hlim : ∀ (α γ : ι) (τ : ℕ),
+      Tendsto
+        (fun k =>
+          osCrossCorrelator N (evenHypercubicTorus k) β
+            (liftLocalMultiTimeObservable (Φ α) (fun _ => 0))
+            (liftLocalMultiTimeObservable (Φ γ) (fun _ => 0)) τ)
+        atTop (nhds (Γinf α γ τ)) :=
+    fun α γ τ => tendsto_evenHypercubicTorus_infiniteVolumeOSCrossCorrelator
+      hN hβ_pos hβ_lt (hΦ α) (hΦ γ) τ
+  let r_max : ℕ := (Finset.univ : Finset ι).sup r
+  have hr_le_max : ∀ α : ι, r α ≤ r_max := fun α => Finset.le_sup (f := r) (Finset.mem_univ α)
+  have hΓ : IsJointMultiChannelOSGramFamily Γinf := by
+    refine ⟨?_, ?_, ?_⟩
+    · intro α γ τ
+      refine tendsto_nhds_unique (hlim α γ τ) ((hlim γ α τ).congr fun k => ?_)
+      exact osCrossCorrelator_comm _ _ _ _ _ _
+    · intro K c
+      have hsum_lim :
+          Tendsto
+            (fun k => ∑ p : Fin (K + 1) × ι, ∑ q : Fin (K + 1) × ι,
+              star (c p) * c q *
+                (osCrossCorrelator N (evenHypercubicTorus k) β
+                  (liftLocalMultiTimeObservable (Φ p.2) (fun _ => 0))
+                  (liftLocalMultiTimeObservable (Φ q.2) (fun _ => 0))
+                  (p.1.1 + q.1.1) : ℂ))
+            atTop
+            (nhds (∑ p : Fin (K + 1) × ι, ∑ q : Fin (K + 1) × ι,
+              star (c p) * c q * (Γinf p.2 q.2 (p.1.1 + q.1.1) : ℂ))) :=
+        tendsto_finsetSum _ fun p _ =>
+          tendsto_finsetSum _ fun q _ =>
+            tendsto_const_nhds.mul
+              (Complex.continuous_ofReal.continuousAt.tendsto.comp
+                (hlim p.2 q.2 (p.1.1 + q.1.1)))
+      have hev : ∀ᶠ k in atTop,
+          (∑ p : Fin (K + 1) × ι, ∑ q : Fin (K + 1) × ι,
+            star (c p) * c q *
+              (osCrossCorrelator N (evenHypercubicTorus k) β
+                (liftLocalMultiTimeObservable (Φ p.2) (fun _ => 0))
+                (liftLocalMultiTimeObservable (Φ q.2) (fun _ => 0))
+                (p.1.1 + q.1.1) : ℂ)).im = 0 ∧
+          0 ≤ (∑ p : Fin (K + 1) × ι, ∑ q : Fin (K + 1) × ι,
+            star (c p) * c q *
+              (osCrossCorrelator N (evenHypercubicTorus k) β
+                (liftLocalMultiTimeObservable (Φ p.2) (fun _ => 0))
+                (liftLocalMultiTimeObservable (Φ q.2) (fun _ => 0))
+                (p.1.1 + q.1.1) : ℂ)).re := by
+        filter_upwards [eventually_ge_atTop (K + r_max + 2)] with k hk
+        have hev0 : evenHypercubicTorus k 0 = 2 * (k + 1) := rfl
+        have hlift_pos : ∀ α : ι,
+            IsMultiTimePosWindowObservable (r α)
+              (liftLocalMultiTimeObservable (L := evenHypercubicTorus k) (Φ α) (fun _ => 0)) := by
+          intro α
+          have hr_lt : r α < evenHypercubicTorus k 0 := by
+            dsimp [evenHypercubicTorus]; have := hr_le_max α; omega
+          exact isMultiTimePosWindowObservable_liftLocalMultiTimeObservable hr_lt (hΦ α) (fun _ => 0)
+        exact osCrossCorrelator_jointHankel_sampled_complex_nonneg hev0 β
+          (fun α => liftLocalMultiTimeObservable (Φ α) (fun _ => 0)) hlift_pos
+          (fun a : Fin (K + 1) => a.1)
+          (fun a α => by have := hr_le_max α; have := a.2; omega) c
+      have him_lim := Complex.continuous_im.continuousAt.tendsto.comp hsum_lim
+      have hre_lim := Complex.continuous_re.continuousAt.tendsto.comp hsum_lim
+      exact ⟨tendsto_nhds_unique him_lim
+          (tendsto_const_nhds.congr' (hev.mono fun _ h => h.1.symm)),
+        ge_of_tendsto hre_lim (hev.mono fun _ h => h.2)⟩
+    · intro K c
+      have hsum_lim :
+          Tendsto
+            (fun k => ∑ p : Fin (K + 1) × ι, ∑ q : Fin (K + 1) × ι,
+              star (c p) * c q *
+                (osCrossCorrelator N (evenHypercubicTorus k) β
+                  (liftLocalMultiTimeObservable (Φ p.2) (fun _ => 0))
+                  (liftLocalMultiTimeObservable (Φ q.2) (fun _ => 0))
+                  (p.1.1 + q.1.1 + 1) : ℂ))
+            atTop
+            (nhds (∑ p : Fin (K + 1) × ι, ∑ q : Fin (K + 1) × ι,
+              star (c p) * c q * (Γinf p.2 q.2 (p.1.1 + q.1.1 + 1) : ℂ))) :=
+        tendsto_finsetSum _ fun p _ =>
+          tendsto_finsetSum _ fun q _ =>
+            tendsto_const_nhds.mul
+              (Complex.continuous_ofReal.continuousAt.tendsto.comp
+                (hlim p.2 q.2 (p.1.1 + q.1.1 + 1)))
+      have hev : ∀ᶠ k in atTop,
+          (∑ p : Fin (K + 1) × ι, ∑ q : Fin (K + 1) × ι,
+            star (c p) * c q *
+              (osCrossCorrelator N (evenHypercubicTorus k) β
+                (liftLocalMultiTimeObservable (Φ p.2) (fun _ => 0))
+                (liftLocalMultiTimeObservable (Φ q.2) (fun _ => 0))
+                (p.1.1 + q.1.1 + 1) : ℂ)).im = 0 ∧
+          0 ≤ (∑ p : Fin (K + 1) × ι, ∑ q : Fin (K + 1) × ι,
+            star (c p) * c q *
+              (osCrossCorrelator N (evenHypercubicTorus k) β
+                (liftLocalMultiTimeObservable (Φ p.2) (fun _ => 0))
+                (liftLocalMultiTimeObservable (Φ q.2) (fun _ => 0))
+                (p.1.1 + q.1.1 + 1) : ℂ)).re := by
+        filter_upwards [eventually_ge_atTop (K + 1 + r_max + 2)] with k hk
+        have hev0 : evenHypercubicTorus k 0 = 2 * (k + 1) := rfl
+        have hlift_pos : ∀ α : ι,
+            IsMultiTimePosWindowObservable (r α)
+              (liftLocalMultiTimeObservable (L := evenHypercubicTorus k) (Φ α) (fun _ => 0)) := by
+          intro α
+          have hr_lt : r α < evenHypercubicTorus k 0 := by
+            dsimp [evenHypercubicTorus]; have := hr_le_max α; omega
+          exact isMultiTimePosWindowObservable_liftLocalMultiTimeObservable hr_lt (hΦ α) (fun _ => 0)
+        exact osCrossCorrelator_jointShiftedHankel_sampled_complex_nonneg hev0 (by omega)
+          (le_of_lt hβ_pos)
+          (fun α => liftLocalMultiTimeObservable (Φ α) (fun _ => 0)) hlift_pos
+          (fun a : Fin (K + 1) => a.1)
+          (fun a α => by have := hr_le_max α; have := a.2; omega) c
+      have him_lim := Complex.continuous_im.continuousAt.tendsto.comp hsum_lim
+      have hre_lim := Complex.continuous_re.continuousAt.tendsto.comp hsum_lim
+      exact ⟨tendsto_nhds_unique him_lim
+          (tendsto_const_nhds.congr' (hev.mono fun _ h => h.1.symm)),
+        ge_of_tendsto hre_lim (hev.mono fun _ h => h.2)⟩
+  have hpow_eq : ∀ τ : ℕ, Real.exp (-γ_rate * (τ : ℝ)) = (72 * β) ^ τ := by
+    intro τ
+    dsimp only [γ_rate]
+    have h : -(-Real.log (72 * β)) * (τ : ℝ) = (τ : ℝ) * Real.log (72 * β) := by ring
+    rw [h, Real.exp_nat_mul, Real.exp_log h72_pos]
+  have hpow2_eq : ∀ τ : ℕ, Real.exp (-2 * γ_rate * (τ : ℝ)) = ((72 * β) ^ 2) ^ τ := by
+    intro τ
+    have h : -2 * γ_rate * (τ : ℝ) = ((2 : ℕ) : ℝ) * (-γ_rate * (τ : ℝ)) := by
+      push_cast; ring
+    rw [h, Real.exp_nat_mul, hpow_eq τ, pow_right_comm]
+  have hdec : ∀ α γ : ι, ∃ C₀ : ℝ, 0 ≤ C₀ ∧ ∀ τ : ℕ,
+      |Γinf α γ τ| ≤ C₀ * Real.exp (-γ_rate * (τ : ℝ)) := by
+    intro α γ
+    refine ⟨Real.sqrt (infiniteVolumeOSCorrelator N β (Φ α) 0 *
+        infiniteVolumeOSCorrelator N β (Φ γ) 0),
+      Real.sqrt_nonneg _, fun τ => ?_⟩
+    rw [hpow_eq τ]
+    exact (abs_infiniteVolumeOSCrossCorrelator_le_sharp hN hβ_pos hβ_lt (hΦ α) (hΦ γ)).1 τ
+  have hbd : ∀ α γ : ι, ∃ B : ℝ, ∀ τ : ℕ, |Γinf α γ τ| ≤ B := by
+    intro α γ
+    rcases hdec α γ with ⟨C₀, hC₀_nn, hC₀⟩
+    refine ⟨C₀, fun τ => ?_⟩
+    have hexp1 : Real.exp (-γ_rate * (τ : ℝ)) ≤ 1 :=
+      Real.exp_le_one_iff.mpr (by
+        have : 0 ≤ γ_rate * (τ : ℝ) := mul_nonneg (le_of_lt hγ_pos) (Nat.cast_nonneg τ)
+        linarith)
+    calc
+      |Γinf α γ τ| ≤ C₀ * Real.exp (-γ_rate * (τ : ℝ)) := hC₀ τ
+      _ ≤ C₀ * 1 := mul_le_mul_of_nonneg_left hexp1 hC₀_nn
+      _ = C₀ := mul_one C₀
+  rcases osQuotientShift_semigroup_and_contraction hΓ hbd (le_of_lt hγ_pos) hdec with
+    ⟨hT0, hTcomp, hTsa, hTch, hTcs, hTnorm⟩
+  refine ⟨hΓ, hbd, hγ_pos,
+    fun Ψ => ⟨(osQuotientNormSq_nonneg_and_eq_zero_iff hΓ Ψ).2.1,
+      (osQuotientNormSq_nonneg_and_eq_zero_iff hΓ Ψ).2.2⟩,
+    hT0, hTcomp, hTsa, hTch,
+    fun τ Ψ Ξ => by simpa only [hpow_eq τ] using hTcs τ Ψ Ξ,
+    fun τ Ψ => by simpa only [hpow2_eq τ] using hTnorm τ Ψ⟩
 
 end TruthMines.YangMills4DMassGap
