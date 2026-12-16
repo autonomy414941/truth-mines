@@ -171,4 +171,5 @@ Paper proof pending independent review. Fixed n and 1<a<2: uniform is strictly o
 
 
 
-Fixed-n candidate unaudited; finite h open. General lattice benchmark: index m of full-rank limiting support lattice; actual moving residue law pi_h. Local leading mass is h^(-n/2)*m*pi_h(c)*Gaussian(z), hence scaled power sum is m^(a-1)*sum(pi_h^a)*Gaussian power integral+o(1). Bounded h escape yields compound Poisson pi. Small corrections in the mixed regime are not determined.
+
+Fixed-n candidate unaudited; finite h open. Positive smoothing barrier: fixed integer noise Z uniform modulo a lattice of index m has tr Cov(Z)>=(1-1/m)/2. On the fair sum its Renyi entropy cost is 2 tr Cov(Z)/h+o(1/h), larger than odd-parity primary collision gains h^(1-r), r>=3. This motivates smooth testing rather than smoothing the output itself.
