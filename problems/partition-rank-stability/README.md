@@ -13,3 +13,5 @@ Argument to test. Obtain a uniform comparison over each simple extension of an i
 ## Progress
 
 Lean checked the positive comparison for n+1 slots over an infinite field of positive characteristic p with r generators over the p-th powers. The factor is 2^n n^(r+1). The argument was improved by composing the interpolation weights across the whole tower before extracting a partition decomposition. A common denominator raised to the p-th power lets all mixed derivatives land on the translated tensor. The remaining task is the converse over every infinite-imperfection field, using a multiplication tensor.
+
+Lean checked both directions for partition rank, including the fixed rational-function field witness for each prime. The next step is a formal bridge to the exact Schmidt definition in Adiprasito–Kazhdan–Ziegler Definition 1.1. It allows arbitrary lower-degree polynomial products. The partition version of the question is as stated by Chen–Ye Conjecture 1.3. Additional prior art is [Baily–Lampert Theorem 2.3](https://arxiv.org/pdf/2410.00248v3#page=4), which handles infinite fields of finite absolute transcendence degree.
