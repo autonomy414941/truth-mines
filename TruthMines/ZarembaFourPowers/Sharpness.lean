@@ -9,8 +9,9 @@ This module provides a pure-`ℕ` fuel-bounded Euclidean partial-quotient checke
 (`checkNotZarembaBounded q M`) over a balanced binary range tree of depth `8`, proved sound against
 Mathlib's `GenContFract.of ((a : ℚ) / (q : ℚ))` without `native_decide`, certifying:
 
-* failure of Hensley's bound `4` at `q = 6` (`¬ ZarembaBounded 6 4`), establishing that `6^1 = 6`
-  is the unique exception among powers of `6`;
+* failure of Hensley's bound `4` at `q = 6` (`¬ ZarembaBounded 6 4`) and `q = 54`
+  (`¬ ZarembaBounded 54 4`), establishing that `(a, b) ∈ {(1, 1), (1, 3)}` are the unique
+  exceptions in the two-parameter cone `2^a · 3^b` (`b ≤ 2 a + 4`);
 * strict optimality of the uniform bound `M = 4` for `{6^n : n ≥ 2}` via `6^3 = 216`
   (`¬ ZarembaBounded (6 ^ 3) 3`);
 * strict optimality of the uniform bound `M = 4` for `{20^n : n ≥ 1}` and `{2 · 10^n : n ≥ 0}`
@@ -195,6 +196,11 @@ theorem not_zarembaBounded_of_check {q M : ℕ} (h : checkNotZarembaBounded q M 
 
 /-- `q = 6` fails Hensley's bound `4` (`K(6) = 5`), so `6^1` is a genuine exception in `{6^n}`. -/
 theorem not_zarembaBounded_six_four : ¬ ZarembaBounded 6 4 :=
+  not_zarembaBounded_of_check rfl
+
+/-- `q = 54 = 2 · 3^3` fails Hensley's bound `4` (`K(54) = 5`), witnessing the second genuine
+exception `(a, b) = (1, 3)` in the two-parameter cone `2^a · 3^b` (`b ≤ 2 a + 4`). -/
+theorem not_zarembaBounded_54_four : ¬ ZarembaBounded 54 4 :=
   not_zarembaBounded_of_check rfl
 
 /-- `q = 6^3 = 216` requires partial quotient `4` (`K(216) = 4`), proving `M = 4` is the optimal

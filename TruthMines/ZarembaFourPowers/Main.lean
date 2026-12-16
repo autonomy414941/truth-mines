@@ -1,29 +1,61 @@
 import TruthMines.ZarembaFourPowers.CertificatesSixTen
 import TruthMines.ZarembaFourPowers.CertificatesTwelveTwentyEighteen
+import TruthMines.ZarembaFourPowers.CertificatesConeThree
+import TruthMines.ZarembaFourPowers.CertificatesConeFive
 import TruthMines.ZarembaFourPowers.Sharpness
 
 set_option autoImplicit false
 
 /-!
-# Hensley's Sharp `4`-Zaremba Bound on Classical Composite Power Sequences
+# Hensley's Sharp `4`-Zaremba Bound on Two-Parameter Smooth Cones and Composite Power Sequences
 
-This module assembles the half-integer continuant pair-folding engine (`PairEngine`), the
-kernel-checked dyadic shell certificates (`CertificatesSixTen`,
-`CertificatesTwelveTwentyEighteen`), and the sound Euclidean sharpness certificates (`Sharpness`)
-to verify Hensley's `4`-Zaremba bound (`ZarembaBounded q 4`) across six infinite `{2, 3}`- and
-`{2, 5}`-composite geometric families:
+This module assembles the half-integer continuant pair-folding engine (`PairEngine`, `ConeEngine`),
+the kernel-checked dyadic shell certificates (`CertificatesSixTen`,
+`CertificatesTwelveTwentyEighteen`, `CertificatesConeThree`, `CertificatesConeFive`), and the sound
+Euclidean sharpness certificates (`Sharpness`) to establish Hensley's `4`-Zaremba bound
+(`ZarembaBounded q 4`) across two-parameter `{2, 3}`- and `{2, 5}`-smooth cones as well as
+classical composite geometric sequences:
 
-* `6^n` for all `n ≥ 2`, with the exact characterization `ZarembaBounded (6 ^ n) 4 ↔ 2 ≤ n` for
-  `n ≥ 1` (`¬ ZarembaBounded 6 4`) and uniform sharpness `¬ ZarembaBounded (6 ^ 3) 3`;
-* `10^n` for all `n ≥ 1` and `2 · 10^n` for all `n ≥ 0`, with uniform sharpness
-  `¬ ZarembaBounded (2 * 10 ^ 1) 3`;
-* `12^n` for all `n ≥ 1` and `18^n` for all `n ≥ 1`;
-* `20^n` for all `n ≥ 1`, with uniform sharpness `¬ ZarembaBounded (20 ^ 1) 3`.
+* **Exact two-parameter `{2, 3}`-cone characterization**
+  (`zarembaBounded_two_pow_mul_three_pow_four_cone_iff`): for all `a, b : ℕ` with `1 ≤ a + b` and
+  `b ≤ 2 * a + 4` (covering `3/4` of `[0, N]²` asymptotically, and `2/3` of `{a + b ≤ N}`),
+  `ZarembaBounded (2 ^ a * 3 ^ b) 4 ↔ ¬ (a = 1 ∧ b = 1) ∧ ¬ (a = 1 ∧ b = 3)`,
+  improving Shulga (*Bull. London Math. Soc.* 2024, Corollary 1.4) from `5` to the sharp uniform
+  bound `4` on the cone `b ≤ 2 a + 4` and characterizing `6 = 2 · 3` and `54 = 2 · 3^3` as the
+  exact two counterexamples;
+* **Zero-exception two-parameter `{2, 5}`-cone bound**
+  (`zarembaBounded_two_pow_mul_five_pow_four_cone`): for all `a, c : ℕ` with `1 ≤ a + c` and
+  `c ≤ 2 * a + 4` (covering `3/4` of `[0, N]²` asymptotically, and `2/3` of `{a + c ≤ N}`),
+  `ZarembaBounded (2 ^ a * 5 ^ c) 4` holds with zero exceptions (improving Shulga
+  *Bull. London Math. Soc.* 2024, Theorem 1.2 from radical bound `9` to the sharp uniform bound
+  `4` on the cone `c ≤ 2 a + 4`, and specializing directly to every power sequence `(2^α · 5^β)^n`
+  with `1 ≤ α`, `β ≤ 2 α` such as `50^n = 2^n · 5^{2n}`);
+* Classical one-parameter geometric families `6^n` (`n ≥ 2`), `10^n` (`n ≥ 1`), `2 · 10^n`
+  (`n ≥ 0`), `12^n` (`n ≥ 1`), `18^n` (`n ≥ 1`), and `20^n` (`n ≥ 1`).
 -/
 
 namespace TruthMines.ZarembaFourPowers
 
 open TruthMines.ZarembaHyperbinaryRadical
+
+/-- **Exact Two-Parameter Cone `4`-Zaremba Characterization for `2^a · 3^b`**: for all `a, b : ℕ`
+with `1 ≤ a + b` and `b ≤ 2 * a + 4`,
+`ZarembaBounded (2 ^ a * 3 ^ b) 4 ↔ ¬ (a = 1 ∧ b = 1) ∧ ¬ (a = 1 ∧ b = 3)`,
+improving Shulga (*Bull. London Math. Soc.* 2024, Corollary 1.4) from `5` to Hensley's optimal
+bound `4` across the cone `b ≤ 2 a + 4` and identifying `6 = 2 · 3` and `54 = 2 · 3^3` as the
+exact two counterexamples. -/
+theorem zarembaBounded_two_pow_mul_three_pow_four_cone_iff {a b : ℕ}
+    (hab : 1 ≤ a + b) (hcone : b ≤ 2 * a + 4) :
+    ZarembaBounded (2 ^ a * 3 ^ b) 4 ↔ ¬ (a = 1 ∧ b = 1) ∧ ¬ (a = 1 ∧ b = 3) := by
+  constructor
+  · intro hz
+    refine ⟨?_, ?_⟩
+    · rintro ⟨rfl, rfl⟩
+      exact not_zarembaBounded_six_four (by simpa using hz)
+    · rintro ⟨rfl, rfl⟩
+      exact not_zarembaBounded_54_four (by simpa using hz)
+  · rintro ⟨h11, h13⟩
+    exact zarembaBounded_two_pow_mul_three_pow_four_cone hab hcone h11 h13
 
 /-- **Powers of `6` at Hensley's bound `4`**: for every `n ≥ 2`, `6^n` admits a coprime numerator
 whose regular continued fraction has all partial quotients at most `4` (improving
