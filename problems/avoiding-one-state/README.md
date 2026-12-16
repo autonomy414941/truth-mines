@@ -17,7 +17,7 @@ Status: open
 
 ## Next
 
-Look for additional restrictions on ranks and mandatory preimage sets. A word with a long interval before its live rank can drop forces many preimages of q to be hit by all short prefixes, simultaneously. Test whether this rules out the profile above.
+Look for additional restrictions on ranks and mandatory preimage sets. A word with a long interval before its live rank can drop forces many preimages of q to be hit by all short prefixes, simultaneously. Test whether these restrictions rule out the profile above. Also examine when one expensive avoidance step can be amortized over many ranks in the related two-state question (see the avoiding-two-states card).
 
 ## Branch / PR
 
