@@ -12,22 +12,32 @@ at 2. Compare the quantitative binary bounds of
 
 ## Central gap
 
-Find a code of size k^d+1 for the strong d-th power of E_{ka+1,a}
-for every k≥2 and positive integer a.
+The all-integer statement now checks locally in Lean. In particular
+α(E_{p/q}) < Θ(E_{p/q}) iff q does not divide p for p≥2q>0. The
+positive direction uses k^d+1 words, the converse uses disjoint
+boxes and the integer grid. This addresses the integer thresholds in
+[de Boer, Buys and Zuiddam, Remark 3.10](https://arxiv.org/abs/2404.16763).
+The unit jump inequality for nonintegral starting points remains open.
 
 ## Ruled out
 
-No exclusions yet.
+No exclusions needed.
 
-## Next
+## Construction
 
 Relabel residues by multiplication by a. For positive differences
 between 1 and ka the nonconfusable ones are 1, ka, and residues 2
-through k−1 modulo k. Try the elementary expansion replacing each
-nonzero label x by k pairs (x+kj,kx−j), 0≤j<k. Keep the extra
-zero word. The new parameters are a+k−1 and ka. Iterate on both
-coordinates until both are long enough.
+through k−1 modulo k. Replace each nonzero label x by k pairs
+(x+kj,kx−j), 0≤j<k. Keep the extra zero word. The new parameters
+are a+k−1 and ka. Iterate until every side parameter reaches m with
+k+1/m≤p/q. Rounding down preserves every separation. This recovers
+Zhu's recursion at k=2, with no parity requirement on k. Even k
+already follow qualitatively by integer scaling of the k=2 case.
+
+## Next
+
+Finish checking the compiled proof and prior art, then submit.
 
 ## Branch / PR
 
-None.
+Local proof. The fraction graph definitions come from PR #623.
