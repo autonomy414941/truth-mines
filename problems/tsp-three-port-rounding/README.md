@@ -21,5 +21,6 @@ New obstruction to a direct width-three analogue of collapsing all capless seams
 The three-seam width-three example has an explicit four-thirds law that survives subdividing all nine rails. Edge order: 03,04,14,13,25,36,47,48,58,57,60,62,71,82,80, where each digit denotes a contracted rail and the direction points to the next layer. Three equally likely crossed-edge multiplicity words:
 000002111111211
 010111010110110
-010111101011101
+010111101001101
 Use one copy of a unit rail when its outgoing multiplicity is odd, two otherwise. Exact discovery/replay checked contracted connectivity, even degrees, crossed-edge loads and at most one double state per rail. For the whole real family, take the three different transposition probabilities p_i. The three fixed-rail cuts give p_i+p_j>=1 and the rail moved by all three transpositions and returned to its start gives sum p_i<=2. Put q=4-2 sum p_i. The point is a mixture of the central half point with mass q and the exactly-two-transposition integral patterns with mass 1-q: each residual coordinate lies in [0,1-q] and their sum is 2(1-q). Any exactly-two pattern yields a Hamilton cycle. Thus non-Hamilton modes close the arbitrary-real three-seam family, not arbitrary width three. Next investigate whether the pattern argument extends to longer words by a finite-state cut description or is obstructed by a new fractional core.
+
