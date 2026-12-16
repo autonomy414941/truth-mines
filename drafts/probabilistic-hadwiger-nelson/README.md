@@ -47,3 +47,24 @@ Taking the two box limits in this order proves that the unweighted finite suprem
 ## Review request and verification boundary
 
 Please check the use of algebraic rotation-invariant spectral rigidity at nonzero defect, especially the jointly measurable representative and independent-square rounding. Also check the edge multiplicity bound in the unweighting step. No numerical bounds or Lean proof are asserted. The equality does not compute its common value for (k=6).
+
+## Extension: weighted finite duality in higher dimensions
+
+The same argument gives the weighted finite-graph equality in every Euclidean dimension \(d\ge2\). This does not claim the unweighted equality beyond the plane. Ordinary versus measurable colorability at zero defect has already been treated by [Davies, arXiv:2610.12301](https://arxiv.org/abs/2610.12301) and [Koshelev–Kupavskii–Voronov, arXiv:2610.18907](https://arxiv.org/abs/2610.18907). For positive defect, use the latter paper's Lemma 5.1 to pass the bound through vertical averaging, as follows.
+
+On the algebraic \(d\)-space, average the law over translations and algebraic rotations in the first coordinate plane only. This group is amenable. Take the factor of observations continuous under translations in that plane. For a rotation-fixed label indicator, the scalar spectral measure on the orthogonal complement gives zero mass to planar continuous characters. Disintegrate this measure over the characters of the other coordinates. The rotation group acts only in the first plane and is countable, so the conditional measures are almost surely invariant under all its elements. Planar rigidity says that the conditional measures are Haar on the planar dual. Their Fourier coefficients at nonzero planar displacements vanish. Thus projecting onto this first factor preserves the defect at every algebraic unit direction with a nonzero planar component.
+
+Inductively assume that the current weights \(p_i\) are continuous in the plane and in the previously processed coordinates, and that their summed correlation is at most \(b\) for all algebraic unit directions with nonzero planar component. Fix such a unit vector \(u=(h,z)\), with \(h\ne0\) the planar component, and choose one of the remaining coordinate directions \(e_j\), whose component in \(u\) is \(z_j\). If \(s\) is a sufficiently small algebraic number, change \(z_j\) to \(z_j+s\) and replace \(h\) by
+\[
+ h_s=h\sqrt{1-(2z_js+s^2)/|h|^2}.
+\]
+The resulting algebraic vector is again unit and nonvertical. By the norm continuity in the plane and Cauchy–Schwarz,
+\[
+ \sum_i\langle p_i,T_{u+s e_j}p_i\rangle\le b+o(1),
+ \qquad s\longrightarrow0,
+\]
+uniformly on shrinking supports of the averaging kernels of Lemma 5.1. Apply that lemma to translations along \(e_j\). The averages converge in norm to the projection \(Q\) onto observations continuous along \(e_j\). Testing the average against the other factor and using the support bound gives
+\(\sum_i\langle p_i,T_uQp_i\rangle\le b\).
+Since \(Q\) commutes with translations, this is the summed correlation of \(Qp_i\) at \(u\). The projection preserves positivity, the constant one, and the previously obtained directions of continuity. Induction gives full continuity. The allowed algebraic unit directions are dense in the sphere; the measurable representatives, cube rounding with diameter less than one, and periodic cut-and-repeat now apply in dimension \(d\).
+
+In this extension the lower bound is obtained by uniformly rotating and translating the finite graph in dimension \(d\). The upper bound uses only the amenable planar subgroup. It neither averages the discrete full rotation group nor uses the planar step for removing weights.
