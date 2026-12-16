@@ -17,14 +17,14 @@ Theorem 9 of that paper gives O(n²+n f(n)) for f(n) the one-state avoiding thre
 - **Argument.** Subquadratic growth in full generality is impossible by the lower family for two states in the same paper. The synchronizing question is separate (Conjecture 15).
 - **Argument.** A constant factor improvement in a quadratic one-state bound alone would not give the desired exponent through Theorem 9.
 
-## Lower construction under verification
+## Lean-checked synchronizing lower bound
 
-For n=k+m+1 let L=⌊m/2⌋≥1. Put k targets on a cycle with an additional state x. Letter b rotates this cycle. Letter a fixes targets, sends x down a chain of m further states and fixes its end. At distance L put y. Letter b maps positions L through 2L−1 to y and all other positive distances to the successor of x. Each block of a letters followed by b acts on x,y by a rotation, an exchange before rotation, or a merger before rotation. The potential giving occupied cycle points weight 3L+2 and y weight 2L+1 decreases by at most the length of the block. The predicted lower bound k(3L+2) has leading term 3kn/2 for k=o(n), in particular 3n for a pair. This *does not* disprove the O(kn) conjecture. Forward subset search has checked 120 small instances. Formalization in progress.
+For n=k+m+1 let L=⌊m/2⌋≥1. Put k targets on a cycle with an additional state x. Letter b rotates this cycle. Letter a fixes targets, sends x down a chain of m further states and fixes its end. At distance L put y. Letter b maps positions L through 2L−1 to y and all other positive distances to the successor of x. Each block of a letters followed by b acts on x,y by a rotation, an exchange before rotation, or a merger before rotation. The potential giving occupied cycle points weight 3L+2 and y weight 2L+1 decreases by at most the length of the block. The verified lower bound k(3L+2) has leading term 3kn/2 for k=o(n), in particular 3n for a pair. This *does not* disprove the O(kn) conjecture. Forward subset search has checked 120 small instances. The proof for all parameters is in [PR #581](https://github.com/tomato414941/truth-mines/pull/581).
 
 ## Next
 
-Try extending the protected output argument from [PR #576](https://github.com/tomato414941/truth-mines/pull/576). Each prefix produces a pair of outputs which every further prefix must hit. Track the vertex cover number of these pairs and the available rank. Steering both prescribed targets simultaneously may be expensive, even if each can be steered separately. Also test lower constructions for the synchronizing variant (Conjecture 15). One potential route is a large subset which is hard to avoid even though a single transformation merges it to one point. The challenge is that using the same transformation earlier may allow a cheap shortcut.
+Try extending the protected output argument from [PR #576](https://github.com/tomato414941/truth-mines/pull/576). Each prefix produces a pair of outputs which every further prefix must hit. Track the vertex cover number of these pairs and the available rank. Steering both prescribed targets simultaneously may be expensive, even if each can be steered separately. In a strongly connected synchronizing automaton, if an image cannot shrink or avoid a pair through h≥n steps, the two targets must be simultaneously covered by some continuation of length ≤n (affine span, see log). They then require more than h−n steps to merge.
 
 ## Branch / PR
 
-No submission yet.
+[PR #581](https://github.com/tomato414941/truth-mines/pull/581), branch `binary-avoiding-lower`, proves the lower bound. The general upper-bound question remains open.
