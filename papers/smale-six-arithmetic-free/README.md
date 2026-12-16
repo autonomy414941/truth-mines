@@ -140,6 +140,14 @@ binary weights and positive transverse stiffnesses. In particular
 a stiffness ratio of four gives nine positions at every positive
 binary mass ratio. This is a property of the limiting test chart.
 
+The [Euler primary branch](euler-restricted-simple-addendum.md)
+has regular simple restricted Hessians at every positive primary
+mass triple. The nonaxial eigenvalue separation uses exact
+three-variable polynomial certificates. This removes the need
+for any primary mass restriction on the collinear heavy limit
+of the local small-mass argument, but says nothing about the
+equilateral heavy limit.
+
 ## Requested initial review
 
 1. **Comparable-distance light triples:** the trace/determinant conic
