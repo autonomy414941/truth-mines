@@ -22,7 +22,9 @@ An odd cycle on p positions with one position replaced by a tail of k states and
 
 ## Next
 
-Aim for quadratic cost even when every cyclic period of every word divides a single O(log n) odd number. Use positions indexed by ternary vectors of odd dimension d. Letter a rotates coordinates and advances the tail at the zero vector, letter b translates by a basis vector and puts incoming positions at the top of the tail. These actions on surviving positions have exponent dividing 3d. Every initial vector must occupy position zero through a whole tail traversal, and only one can do so at a time. Take tail length 3^d, giving n=2·3^d states.
+The initial construction and its period, cost and reachability lemmas pass individual Lean checking. Aim for quadratic cost even when every cyclic period of every word divides a single O(log n) odd number. Use positions indexed by ternary vectors of odd dimension d. Letter a rotates coordinates and advances the tail at the zero vector, letter b translates by a basis vector and puts incoming positions at the top of the tail. These actions on surviving positions have exponent dividing 3d. Every initial vector must occupy position zero through a whole tail traversal, and only one can do so at a time. Take tail length 3^d, giving n=2·3^d states.
+
+For d a power of 3 the path length k=3^d is divisible by d. Now seeking a stronger lower bound of n²/4+3n/4−5/2, above the unbordered-word series. In addition to two units per remaining path step and two to enter the path, charge one for every position outside the span of the translating vector. Rotate this span with progress at position zero, reverting to the original axis when the path empties. At most two units can be lost per letter.
 
 ## Branch / PR
 
