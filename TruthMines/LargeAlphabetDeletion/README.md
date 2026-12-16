@@ -5,8 +5,13 @@ deletion channel on $q$ letters. Write $s=1-d$ and
 $h(d)=-d\log d-s\log s$. For every fixed $0<d<1$ we prove
 
 $$
-C_q(d)=s\log q-h(d)+\Theta_d(1/q).
+C_q(d)=s\log q-h(d)+\frac{s(2^{2d/s}-1)}q+o_d(1/q).
 $$
+
+The exact limit of $q(C_q(d)-s\log q+h(d))$ is
+`capacity_coefficient` in [Coefficient.lean](Coefficient.lean).
+A symmetric first-order Markov source realizes this correction.
+For example at $d=1/2$ the coefficient is $3/2$ nats.
 
 In particular the loss from the erasure rate tends to **exactly the
 entropy of one deletion flag**. The correction above this asymptote is
@@ -21,12 +26,14 @@ $$
 $$
 
 See `capacity_ge`, `capacity_le`, `capacity_bounds`, `correction_order`
-and `capacity_limit` in [Main.lean](Main.lean). These bounds leave the
-coefficient of $1/q$ open and are not uniform as $d$ tends to one.
+and `capacity_limit` in [Main.lean](Main.lean). These explicit bounds
+hold down to $q=2$. The asymptotic expansion is for fixed $d$ and no
+uniformity as $d$ tends to one is asserted.
 
 ## Comparison
 
-The main advance is the converse for arbitrary input processes.
+The expansion matches a constructive lower bound with a converse for
+arbitrary input processes.
 [Cheraghchi and Ribeiro, equation (19)](https://arxiv.org/abs/1910.07199)
 describe the large-alphabet problem and the Mercier–Tarokh–Labeau
 relative asymptotic $C_q(d)\sim s\log q$.
@@ -44,7 +51,7 @@ We give a self-contained lower bound to accompany the upper bound.
 [Mergen's high-deletion analysis](https://www.gokhanmergen.com/agentic-information-theory/papers/qary-deletion-large-alphabet.pdf)
 takes $d$ to one first, a different regime.
 
-## Model and proof
+## Model and bounds for every alphabet
 
 [Channel.lean](Channel.lean) defines the law by independently dropping
 or retaining each successive letter, with output in all words of lengths
@@ -83,3 +90,70 @@ subadditivity is external, as in
    For $n\ge1$ the output probability of any $y$ times $q^{|y|}$ is at
    most $1-ds$ by the length recursion. The resulting entropy gain
    covers the boundary term, so the lower bound holds for every block.
+
+## Why the coefficient is exact
+
+Let $\alpha=2d\log 2/s$ and $u=e^\alpha-1$. Consider an input pair at
+distance $k$ carrying the same letter. The two ways of keeping one member
+and dropping the rest of the interval each have probability $sd^k$.
+The two members become an adjacent output pair with probability
+$s^2d^{k-1}$. The ratio of the swap entropy to this probability is
+$\alpha$, independent of $k$. The proof makes this observation robust
+to all the other occurrences of the same letter.
+
+### Achievability
+
+The [Markov source](Markov.lean) starts uniformly and has transitions
+$K_{ab}=(s+u\,\mathbf{1}_{a=b})/(sq+u)$. The kernel for the next
+surviving letter is $T_{ab}=(1+u\,\mathbf{1}_{a=b})/(q+u)$, as verified
+by $T=dKT+sK$. The log probability of a transition is exactly
+$\alpha\,\mathbf{1}_{a=b}-\log(q+u)$.
+
+- [Swap.lean](Swap.lean) and [MarkovRows.lean](MarkovRows.lean) bound
+  the positive part of $s\alpha p-L(a,x)$. Until the next copy of $a$
+  this shortfall contracts by a factor $d$ per step. At a copy of $a$
+  a further occurrence is needed to have a shortfall. Two transition
+  bounds then give an expected shortfall at most $\alpha D^2$ per step
+  for $D=(1+u)/(sq)$.
+- [Boundary.lean](Boundary.lean) proves a finite-block inequality.
+  From any previous state the probability of an exact trace is at most
+  $q/(q+u)$ times its cylinder mass under $T$ for every positive block
+  length, once $q$ is sufficiently large. The factor follows from the
+  block of length one and propagates by the kernel identity. It cancels
+  the initial uniform factor in the bound on trace probabilities.
+- [Achievability.lean](Achievability.lean) therefore yields
+  $C_q(d)\ge s\log(q+u)-h(d)-\alpha D^2$.
+
+### Converse
+
+For each trace $y$ put $A_y=dW_x(ay)$ and $B_y=sW_x(y)$.
+When $B_y\le A_y$ we have $m(A_y,B_y)\le 2A_y\log 2$.
+On the other cells, an asymmetric entropy tangent bounds $m$ by
+$t B_y+\log(1+1/t) A_y$ for any $t>0$.
+
+[Collisions.lean](Collisions.lean) bounds the mass $A_y$ on these
+exceptional cells by charging it to two visible repeats. If $y=bz$
+with $b\ne a$, then $B_y>A_y$ implies
+$sW_x(abz)\le dW_x(babz)$, by considering which of $a,b$ occurs first.
+The witness trace after prepending the retained $a$ starts with $abab$.
+For $b=a$ it starts with $aaa$. The witness map is injective, and the
+empty suffix has zero exceptional mass.
+
+If the probability $p$ of the first match is bounded below, a suitable
+$t$ makes the summed $tB_y$ term at most $s\varepsilon p$.
+For small $p$, [LongSkips.lean](LongSkips.lean) proves that the next
+two positions are relatively so much likelier to match that the earlier
+two-price bound costs at most $\varepsilon$ per such output match.
+
+[SharpPrice.lean](SharpPrice.lean) combines the cases. At the front of a
+trace charge $\alpha$ for an adjacent match, $\varepsilon$ per match at
+distances one through three, and a bounded surcharge per double match.
+Write $F$ for the number of matches at distances one and two from the
+front. [Potential.lean](Potential.lean) adds the boundary term
+$\varepsilon F$ to the total charge. If the suffix already has $F\ge1$,
+the factor $e^{-\varepsilon F}$ in the extension weights absorbs the
+surcharge for large $q$. Otherwise the surcharge vanishes. The one-step
+partition bound is $q+e^{\alpha+5\varepsilon}-1$ in both cases.
+[SharpConverse.lean](SharpConverse.lean) uses it to give
+$C_q(d)\le s\log(q+e^{\alpha+5\varepsilon}-1)-h(d)$ for all sufficiently
+large $q$. Letting $\varepsilon$ tend to zero matches the source.

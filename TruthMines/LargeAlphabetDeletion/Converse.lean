@@ -97,14 +97,19 @@ lemma score_sum (hq : 0 < q) (hd : 0 < d) (hd' : d < 1) (y : Word q) :
     (div_nonneg (exp_pos _).le pos.le)).trans
   rw [mul_div_cancel₀ _ pos.ne']
 
-lemma kraft (hq : 0 < q) (hd : 0 < d) (hd' : d < 1) (n : ℕ) :
-    ∑ y ∈ traces q n, exp (score d y) ≤ (n : ℝ) + 1 := by
+lemma kraft_of_step (f : Word q → ℝ) (h0 : f [] = 0)
+    (step : ∀ y, ∑ a : Fin q, exp (f (a::y)) ≤ exp (f y)) (n : ℕ) :
+    ∑ y ∈ traces q n, exp (f y) ≤ (n : ℝ) + 1 := by
   induction n with
-  | zero => simp [traces, score, energy]
+  | zero => simp [traces, h0]
   | succ n ih =>
     rw [traces_sum, sum_comm]
-    have h := (sum_le_sum (s := traces q n) (fun y _ => score_sum hq hd hd' y)).trans ih
-    simpa [score, energy, add_comm, add_assoc, add_left_comm] using add_le_add_right h 1
+    have h := (sum_le_sum (s := traces q n) (fun y _ => step y)).trans ih
+    simpa [h0, add_comm, add_assoc, add_left_comm] using add_le_add_right h 1
+
+lemma kraft (hq : 0 < q) (hd : 0 < d) (hd' : d < 1) (n : ℕ) :
+    ∑ y ∈ traces q n, exp (score d y) ≤ (n : ℝ) + 1 :=
+  kraft_of_step (score d) (by simp [score, energy]) (score_sum hq hd hd') n
 
 lemma marginal_avg (P : Law q n) (f : Word q → ℝ) :
     ∑ x ∈ words q n, P.p x * avg d x f =
@@ -122,16 +127,17 @@ lemma marginal_sum (P : Law q n) : ∑ y ∈ traces q n, marginal d P y = 1 := b
   simpa only [avg_const, mul_one, P.total] using
     (marginal_avg (d := d) P (fun _ => 1)).symm
 
-lemma gibbs (hq : 0 < q) (hd : 0 < d) (hd' : d < 1) (P : Law q n) :
-    ∑ y ∈ traces q n, marginal d P y * score d y -
+lemma gibbs_of_kraft (hd : 0 < d) (hd' : d < 1) (P : Law q n) (f : Word q → ℝ)
+    (bound : ∑ y ∈ traces q n, exp (f y) ≤ (n : ℝ) + 1) :
+    ∑ y ∈ traces q n, marginal d P y * f y -
       ∑ y ∈ traces q n, marginal d P y * log (marginal d P y) ≤ log ((n : ℝ)+1) := by
   have hn : 0 < (n : ℝ)+1 := by positivity
   have point (y : Word q) :
-      marginal d P y * score d y - marginal d P y * log (marginal d P y) -
-        marginal d P y * log ((n : ℝ)+1) ≤ exp (score d y)/((n : ℝ)+1) - marginal d P y := by
+      marginal d P y * f y - marginal d P y * log (marginal d P y) -
+        marginal d P y * log ((n : ℝ)+1) ≤ exp (f y)/((n : ℝ)+1) - marginal d P y := by
     have nonneg : 0 ≤ marginal d P y := sum_nonneg fun x hx =>
       mul_nonneg (P.nonneg x hx) (channel_nonneg hd hd' x y)
-    have h := log_loss nonneg (div_pos (exp_pos (score d y)) hn)
+    have h := log_loss nonneg (div_pos (exp_pos (f y)) hn)
     rw [log_div (exp_pos _).ne' hn.ne', log_exp] at h
     linarith only [h]
   have h := sum_le_sum (s := traces q n) (fun y _ => point y)
@@ -139,7 +145,27 @@ lemma gibbs (hq : 0 < q) (hd : 0 < d) (hd' : d < 1) (P : Law q n) :
     marginal_sum, one_mul] at h
   simp only [div_eq_mul_inv, ← sum_mul] at h
   rw [← div_eq_mul_inv] at h
-  linarith only [h, (div_le_one hn).mpr (kraft hq hd hd' n)]
+  linarith only [h, (div_le_one hn).mpr bound]
+
+lemma gibbs (hq : 0 < q) (hd : 0 < d) (hd' : d < 1) (P : Law q n) :
+    ∑ y ∈ traces q n, marginal d P y * score d y -
+      ∑ y ∈ traces q n, marginal d P y * log (marginal d P y) ≤ log ((n : ℝ)+1) :=
+  gibbs_of_kraft hd hd' P (score d) (kraft hq hd hd' n)
+
+lemma information_of_gibbs (P : Law q n) (f : Word q → ℝ) {U : ℝ}
+    (entropy : ∑ y ∈ traces q n, marginal d P y * f y -
+      ∑ y ∈ traces q n, marginal d P y * log (marginal d P y) ≤ log ((n : ℝ)+1))
+    (part : ∀ x ∈ words q n, row d x ≤ n * U + avg d x f) :
+    information d P ≤ n * U + log ((n : ℝ)+1) := by
+  have h := sum_le_sum (s := words q n)
+    (fun x hx => mul_le_mul_of_nonneg_left (part x hx) (P.nonneg x hx))
+  simp only [mul_add, sum_add_distrib, ← sum_mul, P.total, one_mul] at h
+  rw [marginal_avg] at h
+  change (∑ x ∈ words q n, P.p x * (row d x -
+    avg d x (fun y => log (marginal d P y)))) ≤ _
+  simp only [mul_sub, sum_sub_distrib]
+  rw [marginal_avg]
+  linarith only [h, entropy]
 
 theorem information_le (hq : 0 < q) (hd : 0 < d) (hd' : d < 1) (P : Law q n) :
     information d P ≤ n * (noise d + (1-d) * logZ q d) + log ((n : ℝ)+1) := by
@@ -151,15 +177,7 @@ theorem information_le (hq : 0 < q) (hd : 0 < d) (hd' : d < 1) (P : Law q n) :
       simp only [score, avg, mul_sub, sum_sub_distrib, sum_mul, mul_assoc]
     rw [e, ← (mem_words x n).mp hx]
     linarith only [row_le hd hd' x]
-  have h := sum_le_sum (s := words q n)
-    (fun x hx => mul_le_mul_of_nonneg_left (part x hx) (P.nonneg x hx))
-  simp only [mul_add, sum_add_distrib, ← sum_mul, P.total, one_mul] at h
-  rw [marginal_avg] at h
-  change (∑ x ∈ words q n, P.p x * (row d x -
-    avg d x (fun y => log (marginal d P y)))) ≤ _
-  simp only [mul_sub, sum_sub_distrib]
-  rw [marginal_avg]
-  linarith only [h, gibbs hq hd hd' P]
+  exact information_of_gibbs P (score d) (gibbs hq hd hd' P) part
 
 end
 
