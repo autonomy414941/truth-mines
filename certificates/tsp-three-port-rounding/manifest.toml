@@ -598,3 +598,26 @@ name = "reject-missing-two-overlap-cuts"
 kind = "negative"
 argv = ["{build_dir}/two_overlap", "--negative"]
 timeout_seconds = 30
+
+[[claims]]
+id = "three-overlap-three-rail-rings"
+summary = "Check the gauge reduction and sole new Eulerian residual for three shared-edge seams."
+tier = "standard"
+
+[[claims.build]]
+name = "compile-three-overlap"
+argv = ["g++", "-std=c++20", "-O2", "{family_dir}/verify_three_overlap_rings.cpp", "-o", "{build_dir}/three_overlap"]
+timeout_seconds = 30
+
+[[claims.checks]]
+name = "all-three-overlap-orbits"
+kind = "positive"
+argv = ["{build_dir}/three_overlap"]
+timeout_seconds = 30
+expect_stdout_contains = ["PASS 1782 configurations, 32 orbits, one certified interior type"]
+
+[[claims.checks]]
+name = "reject-disconnected-triangle"
+kind = "negative"
+argv = ["{build_dir}/three_overlap", "--negative"]
+timeout_seconds = 30
