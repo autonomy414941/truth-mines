@@ -85,4 +85,8 @@ Analytic results in Draft PR 526: the comparable soft branch is isolated, includ
 
 The nested weak-outer branch now has a proved mass-only scale: the dyadic unfolding Jacobian is invertible and the projected groups give alpha > 0 and X^2 + M/R^3 bounded by a multiple of alpha, even for vanishing pair weights. This is a reduction only: the coupled outer and inner local fibres remain to be isolated. Exact intervals and static checks passed; not Lean-verified. Draft PR 526.
 
+
+
+Resolved part of the nested weak-outer branch: if the outer gap survives the mass-only cusp scale and the short pair uses the stiff eigenvalue, the coupled fibre is isolated even at zero limiting group weights. The stiff equations eliminate analytically and the two outer cubic rows have no complex curve by the gap-pole argument. Exact scale factors passed; no Lean proof. Soft inner pairs and collapsing outer gaps remain. Draft PR 526.
+
 Status: open
