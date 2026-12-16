@@ -1,5 +1,3 @@
-Status: open
-
 # Small-light planar six-body finiteness
 
 Scope: physical fibres at fixed primaries, with three sufficiently small positive additional masses. Full Smale 6 remains open.
@@ -56,3 +54,8 @@ Draft PR 526 now assembles the candidate for any fixed positive three primary ma
 ## A comparable soft triple with moving primaries
 
 Draft PR 526 now handles an actual moving-primary branch near a simple restricted fold. If the soft unfolding is at most the square root of the total trailing mass and all three lights have comparable soft outer distances, the scale is the fourth root of total light mass even at zero limiting fractions. The ordered quadratic central fibre is isolated by rational gap elimination; its squared term has a strict pole-order separation. A rationally verified nondegenerate model at positive equal light fractions gives an actual lifted branch for varying primaries. Exact symbolic replay and static gate passed. The existing fixed-primary candidate remains Draft and the moving result is only one window and chart: nested distances and outside-window rates are open. Next: use the quadratic model to resolve nested moving-fold limits, or independently audit the earlier scalar and cusp charts.
+
+
+## A uniform one-sided window near an ordinary fold
+
+Draft PR 526 now treats all three-light allocations near a fixed ordinary restricted fold with otherwise regular simple sites, uniformly for primary masses with unfolding g bounded below by minus a fixed constant times the square root of total light mass. In nested soft outer clusters the group scale remains the fourth root of total light mass. The only vanishing inner soft derivative gives a secondary ordinary fold with curvature four times the primary quadratic coefficient; strict log-gap convexity then isolates the pair. A projected mean bound excludes all fold clusters at large positive unfolding. Exact algebra replays and static gate passed; analytic proof remains Draft. The deep negative regime, where the two new restricted sites separate much farther than the fourth-root light scale, is the next unresolved moving-primary regime. The live screen was incomplete at the code-search venue; published primary sources were compared.
