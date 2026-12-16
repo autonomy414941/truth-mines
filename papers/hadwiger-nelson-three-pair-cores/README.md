@@ -1,0 +1,104 @@
+# Local finiteness of complete three-pair transition cores in weak six-colourings
+
+**Scope.** Let (c) be a weak measurable proper six-colouring of the Euclidean unit-distance graph in the sense of OpenAI [158]. With the maximal angular palettes and transition graphs of that paper, the set of centers whose transition graph contains (K_{2,2,2}) on the six labels is locally finite. In particular this set has locally finite covers by disks of arbitrarily small total radii. This covers one dense six-colour transition core, not all cyclic transition graphs and not the six-versus-seven question. The proof is analytic; it is not a Lean develo±ent. The finite word calculation provided below is independently reproducible.
+
+The closest antecedent is [158, Theorem 6.5], which proves local finiteness for **all** cyclic transition graphs under a weak **five**-colouring hypothesis. Its binary-state and at-most-two-label palette arguments do not give the three-complete-pair case below. This note uses [158]'s transfer and trace machinery and proves a six-label local-finiteness theorem in its original analytic model. The proofs for locally finite map-type colourings do not apply to an arbitrary weak measurable colouring. See [158] and its bibliography for those geometric antecedents.
+
+## Setup and the three-state code
+
+Write (κ=π/3), (S=S^1), and (P_x(e)) for the maximal palette of [158, Section 5]. We use these facts from [158]: trace closure under moving centers; palette transfer (independent angle exclusion, spatial density exclusion at angular density-one points, and smooth transport into another angular palette); disjoint palettes at separation (κ); uniform separation of centers binary for a fixed pair of labels; and the transition-edge avoiding trace and closed transition-edge loci of Section 6. The proofs of these facts use only a finite label set and, for binary separation, the two designated labels. Thus they apply unchanged with six labels. Here and below, circle sums use two nonparallel summands, except on null sets. Weak properness holds for almost every translation of each fixed unit direction: the spatial same-colour overlap is continuous as a function of direction by local (L^1) continuity of translations, and is zero for almost every direction by weak properness. This also justifies simultaneous translations of any fixed finite unit graph.
+
+For six labels, (|P_x(e)| ≤ 3) for almost every (e) at every (x). In fact, if four fixed labels occur on a positive-measure set of angles, independent-angle transfer confines almost every corresponding circle centered at (x+e) to the complementary pair. The sample on that circle is typical for almost every such (e), by the transverse sum Jacobian. The trace and the (κ)-disjointness make (x+e) binary for the fixed pair. This contradicts uniform separation on a compact circle. Also, two complementary triples cannot both occur on positive angular sets at the same center: their product has positive measure and leaves no possible colour for the sum.
+
+Fix a matching of the six labels into three pairs (A,B,C). Let (X) be the locus whose transition graph contains every edge across the pairs. It is closed. For each cross-pair edge, an avoiding trace excludes the possibility that the palette is contained in its two endpoints, almost everywhere. Thus no singleton is allowed, and a two-label palette must be one of the pairs. A transversal triple cannot meet (κ)-disjointness: it meets every pair, and a disjoint triple would be complementary. Every palette therefore contains exactly one full pair. Denote its state (f_x(e) ∈ {A, B, C}). Adjacent states on a (κ)-orbit differ almost everywhere.
+
+We will use that (f_y → f_x) in angular (L^1) for (y → x) within (X). For each cross edge choose an avoiding trace at (y). For each (i) in a state pair (I), on the set (f_y=I) at least one selected trace puts full weight on (i): in a triple palette use the edge formed by the other pair member and the extra label, and in a pair palette use an edge incident to the other member. Thus the state indicator is bounded by the sum of the (i)-coordinates of this fixed finite number of traces. Take weak-star limits of all indicators and traces along a subsequence. By trace closure, positivity of the limiting (I)-indicator forces both labels of (I) in the limiting maximal palette at almost every relevant angle. Distinct state indicators cannot overlap positively there, by the cap of three. Since the limiting indicators sum to one, the partition is pure and equals (f_x); weak-star convergence to indicators implies (L^1) convergence. The argument applies along every subsequence.
+
+## Masks and an overlap test
+
+For one center let (M_2,M_3) be the unordered **distinct** state pairs which occur on positive angular measure at separations (2κ,3κ), respectively. We first claim that a center which is an accumulation point of (X) must have (M_2 ∩ M_3=∅).
+
+Suppose (AB) (for example) occurs in both. Translate the center to zero, write a proposed sequence of other centers as (h_n → 0), put (d_n=|h_n|), and pass to a limit of (h_n/d_n). From (M_2) choose a density direction (e_0) of the event that the summands at directions (e_0±κ) have states (A,B). From (M_3) choose a density angle (t_0) of the (A,B) antipodal event and let (n_0) be its unit normal. Choose (e_0) away from the finitely many directions perpendicular to (n_0) or to the limiting displacement. On a small arc (I) about (e_0), the two inverse summand angles of (p=h_n+e) are smooth maps tending in (C^1) to (e±κ). Thus for a positive-measure subset of (I) they still take states (A,B), by (L^1) pullback continuity. Smooth palette transport and the full-pair condition give (P_{h_n}(e)=C) there.
+
+Choose the sign of (n_0) so that, for (e ∈ I), the dot product with (p) has the sign of (|p|^2-1). In a fixed small arc of directions (w) about this signed normal set (q=r w), taking the small positive root of
+
+$
+ 2r p· w-r^2=|p|^2-1.
+$
+This parametrizes a part of the unit circle about (p), with (r) comparable to (d_n) and (r'=O(d_n)) uniformly. Its two inverse summand angles at zero are (arg(w) ± arccos(r/2)), tending in (C^1) to the two antipodal angles. On a positive subset they have states (A,B), uniformly for (e ∈ I), again by (L^1) pullback continuity. The parametrization from (w) to (q-p) is a local diffeomorphism: (r>0) and the small root is transverse. The resulting product set in ((e,q-p)) has positive measure. Independent-angle transfer puts the actual colour of (q) in (C) when based at zero and forbids it when based at (h_n). For the former assertion the change of variables to (q), then to the inverse summands at zero, pulls null sets back to null sets off the usual product-null nontransverse locus. This is a contradiction.
+
+Here we use the elementary pullback fact that, on a bounded interval, compositions of a bounded measurable function with smooth maps converging in (C^1) to a diffeomorphism converge in (L^1) whenever inverse derivatives are uniformly bounded. Approximation by continuous functions and change of variables prove the fact; the same argument applies with an additional compact parameter if the bounds and convergence are uniform.
+
+For completeness, the finite check below constructs all 66 ordered proper three-state words on a cyclic six-orbit, and prints their ((M_2,M_3)) masks, with bits (AB,AC,BC):
+
+$
+(0,1),(0,2),(0,4),(1,6),(2,5),(3,4),(4,3),(5,2),(6,1),(7,0).
+$
+The last seven entries have complementary masks and are precisely the words that use all three states. Consequently, if (M_2,M_3) are disjoint and there is any positive measure of three-state words, the global masks are complementary. Up to relabeling they are ((1,6),(3,4),(7,0)).
+
+No center has only two-state words almost everywhere. Those words alternate in each orbit. Take (γ= arccos(5/6)). Compare the words at (t) and (t+γ), and sum directions with index (i) from the first word and (i+3) from the second. For either fixed parity of (i), the three sums form a unit equilateral triangle (their radius is (|1-exp(iγ)|=1/√3)). If the two states sampled on that parity differ, all vertices are forced into the same remaining pair. This assertion at the fixed relative angle follows from the density-point form of palette transfer: for almost every (t) all finitely many sampled angles are density points of the state occurrences, both summands are transverse, and each vertex has spatial density zero for the other four colours. One common small translation of the triangle then contradicts properness. Thus the two words must be exact swaps. The word is invariant almost everywhere under (2γ), which is an irrational rotation (a rational multiple of π has (2 cos γ) algebraic integral; here it is (5/3)). Ergodicity makes the word constant almost everywhere, inconsistent with the swap. In particular all three states occur on positive measure at every center in (X).
+
+## The first two disjoint masks: conical rigidity
+
+For ((1,6)), take (M_2={AB}) and (M_3={AC,BC}). The allowed words have (C) on one whole parity and (A) or (B) on the other. Thus antipodal angles always carry (C) and one of (A,B). For ((3,4)), take (M_2={AB,AC}) and (M_3={BC}). Antipodal angles fix (A) and exchange (B,C). The word check verifies both properties.
+
+In each case, near zero consider the indicator (g(z)) of the actual spatial two-label group (A). The inverse unit summands for a point at small radius (ρ) and direction (θ) have angles (θ± arccos(ρ/2)). For ((1,6)) the two limiting states are (C) and one of (A,B). They force membership in the other of (A,B), so the indicator has a specified conical limit. For ((3,4)), when the limiting antipodal states are (A,A), the indicator is zero; when they are (B,C), it is one. These conical limits are antipodally symmetric and nonconstant because all three states at zero have positive angular measure. The limits hold in local planar (L^1) under rescaling, not just pointwise along rays: for each small radius, the errors in angular state are bounded by translation moduli in (L^1) as the inverse angles approach the antipodal ones, and one integrates with polar area. The same bounds apply near (h_n) at scale (d_n), with an additional term controlled by (|f_{h_n}-f_0|_1); the neighboring centers need not have the same masks.
+
+Hence (g(d_n z)) converges in local (L^1) both to the conical limit (G(z)) and, after passing to a limiting unit direction (v=h_n/d_n), to (G(z-v)). A homogeneous cone invariant under (v) is invariant under all its real multiples; it depends almost everywhere only on the sign of the coordinate transverse to (v). For example, translation invariance for every real multiple implies independence of the longitudinal coordinate by convolution; positive dilations then give constancy on each transverse half-line. Antipodal symmetry gives the same constant on both sides. This contradiction rules out accumulation in either mask class.
+
+## The last mask: a common-support triangle and an endpoint test
+
+Assume ((M_2,M_3)=(7,0)), so (f=f_0) is antipodally invariant. First, if a projective angular open interval has only states (A,B) almost everywhere and both have positive measure, then zero is isolated in (X). Choose a point (t_0) in the common essential boundary within that interval. Use the (M_2) event (AB) and the construction of (p,q) in the overlap test, at a normal of (t_0), choosing (e_0) and the sign in the same way. Write the origin summand maps modulo π on a fixed interval about (t_0) as (T_n^±(t)=t± arcsin(r_n(t)/2)). If neighboring centers existed, independent-angle transfer would imply that the two sampled states cannot differ on positive measure, for almost every good (e), since the only states here are (A,B). Choose a good (e_n) for each (n), pass to a limit, and write (T_n^±=id± d_n v/2+o_{C^1}(d_n)) with (v) smooth and positive on this interval (from the small-root formula). For (b=1_{f=A}) one has (b(T_n^+)=b(T_n^-)) almost everywhere. Testing against smooth compactly supported (φ), changing variables, subtracting and dividing by (d_n) gives (∫ b(vφ)' = 0). Thus (b'=0) as a distribution there, contrary to the common essential boundary.
+
+Let (U) be the union of open intervals on which the state is essentially constant and (K) its closed complement on the projective circle. In the nonisolated case every angle of (K) lies in all three essential supports by the preceding test. The (κ)-disjointness implies (U), hence (K), is (κ)-invariant: shifting a constant interval excludes its former state, so the shifted interval must be constant too.
+
+We show that (K) has no interior. If it did, take an orbit of directions ({e_j}_{j=0}^5) inside that interior (using the antipodal lift). The points (e_0,e_1,e_0+e_1) are a unit triangle, each a sum of two nonparallel orbit directions. For a fixed leftover state (C), the forced-(C) set (D_C) where the two inverse unit summands have states (A,B) has full essential support in small open neighborhoods of all three vertices. Indeed, the inverse sum map is a local diffeomorphism and each required angular state has positive measure in every subinterval there.
+
+For clarity, full essential support alone is not used as if it were an open forced region. Translate the chosen triangle slightly within the three neighborhoods to avoid finitely many exceptional circles. The relevant degeneracies for sampling a vertex (z) as a point on a unit circle of fixed edge direction (e) are (|z-e|=1) or (|z+e|=1): an inverse angle has zero derivative in the sampling angle only when the other summand is parallel to that sampling edge. After avoiding these circles, shrink the three vertex balls and the angle interval. For first vertex (p) and near-reference edge (q=p+exp(iθ)), the angle integral of (1_{D_C}(q)) is continuous in (p). This is the pullback fact for each of the two individual inverse summand maps and their product. The integral is positive somewhere because the sampling map is open and its image contains a neighborhood of the second vertex; hence positivity holds on an open set of first vertices. Intersecting with the full support at (p) gives positive product measure of edges (p,q ∈ D_C). Take the consistent equilateral completion (z). The transformation from ((p,θ)) to ((z,θ)) has Jacobian one. The integral of the product (1_{D_C}(p)1_{D_C}(q)) over (θ) is continuous in (z), by the same nondegenerate pullbacks for both endpoints. Its positive set contains an open subset of the third neighborhood; intersect it with the full support of (D_C) at (z). This gives positive product measure of triangles in (D_C). All spatial null exceptions pull back using the translation variable, and fixed-direction properness and Fubini prohibit these triangles. This proves empty interior of (K).
+
+The set (K) is nonempty since a globally constant state is impossible. Pick the endpoint (t_0) of a component of (U), with state (A) essentially constant to the left (reflect if necessary). Every interval immediately to the right of (t_0) contains (B) on positive measure, since (t_0 ∈ K) and the left interval contains only (A). Use the positive (AB) event from (M_2) and repeat the near-origin polar construction at a normal to (t_0). The lift of (T_n^+(t)=t+δ_n(t)) maps a short interval just above ((T_n^+)^{-1}(t_0)) onto ((t_0,t_0+c d_n)), with (c>0) fixed and small. Here (δ_n) is comparable to (d_n) with derivative (O(d_n)). Throughout that preimage, (T_n^-(t)=t-δ_n(t)) stays strictly inside the left constant interval. The two maps therefore take states (A,B) on positive measure for each good (e), contradicting the two independent-angle exclusions exactly as before. No right-hand density rate is required.
+
+This proves that the closed set (X) has no accumulation points. Taking the finite union over matchings establishes the theorem. In a bounded region it permits the required arbitrarily small holes for this core alone. To extend the five-colour graph-valued-map strategy to six colours, the remaining sparse cyclic transition graphs still need small-hole control, as well as a suitable replacement for the subsequent five-colour angular exclusion.
+
+## Finite word verification
+
+Run this standard-library Python fragment; it checks just the finite part, not the analytic proof.
+
+~~~python
+from itertools import product
+
+words = [
+    w for w in product(range(3), repeat=6)
+    if all(w[j] != w[(j + 1) % 6] for j in range(6))
+]
+assert len(words) == 66
+
+def mask(w, step):
+    pairs = {
+        frozenset((w[j], w[(j + step) % 6])) for j in range(6)
+    }
+    return sum(
+        1 << i for i, pair in enumerate(((0, 1), (0, 2), (1, 2)))
+        if frozenset(pair) in pairs
+    )
+
+masks = {(mask(w, 2), mask(w, 3)) for w in words}
+assert masks == {
+    (0, 1), (0, 2), (0, 4), (1, 6), (2, 5),
+    (3, 4), (4, 3), (5, 2), (6, 1), (7, 0),
+}
+for w in words:
+    a, b = mask(w, 2), mask(w, 3)
+    assert (len(set(w)) == 3) == (a | b == 7)
+    if not (a & ~1 or b & ~6):
+        assert all((w[j] == 2) != (w[(j + 3) % 6] == 2)
+                   for j in range(6))
+    if not (a & ~3 or b & ~4):
+        swap = (0, 2, 1)
+        assert all(w[(j + 3) % 6] == swap[w[j]] for j in range(6))
+print("66 words; all mask and antipodal checks passed")
+~~~
+
+## Reference
+
+[158] OpenAI, [The Euclidean plane is not five-colorable](https://github.com/openai/math/tree/main/preprints/The-Euclidean-plane-is-not-five-colorable-September-23-2026), 23 September 2026, especially Sections 5 and 6.
