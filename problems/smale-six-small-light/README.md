@@ -70,6 +70,6 @@ Author audit of the late moving-cusp charts checked the normalized projection de
 
 ## Boundary regimes for the six-body problem
 
-Draft 526 treats proper normalized supports near a binary on author inputs. Residual: four comparable lights in one triangular anisotropic cluster. All unequal maximal poles and all equal maximal poles with distinct cells and at most two labels per row/column are excluded; the four-cell path needs second and third energy coefficients, including conjugate cube-root signs. Next attack repeated leading cells and row/column classes of size at least three. No independent audit or full isolation theorem. The one-positive primary limit and interior remain.
+Draft 526 now claims a ratio-free positive binary boundary neighbourhood as an author candidate. It excludes all position poles of a physical anisotropic four-light curve for stiffness ratio at least 3, including repeated cells and three-label rows/columns. This strong anisotropy differs from Wang–Zhao's near-isotropic theorem. Request independent audit of pole exhaustion, constant-energy coefficient calculations and normalized transfer. With earlier boundary candidates only one-positive primary limits remain on the simplex boundary; the interior remains open. Next attack the one-positive coorbital boundary or repair any audit obstruction. Author and static checks only.
 
 Status: open
