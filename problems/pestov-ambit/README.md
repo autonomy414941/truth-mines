@@ -26,3 +26,29 @@ discretize the group by a net and estimate the complexity under
 conjugation by the return elements. First try groups admitting
 arbitrarily large separated sets with uniformly controlled conjugation,
 then seek a more general geometric argument.
+
+## Turn 1
+
+**Change of direction, argument to check.** The covering argument
+may fail for nondiscrete groups because conjugation of small
+neighborhoods by the return elements can make the common tolerance
+shrink too fast. Try a counterexample instead. Use vertices (n,k)
+for n,k natural, parent (n+1,⌊k/2⌋), and the group of all level
+permutations preserving parents, with pointwise convergence. Each
+finite set has a common ancestor. Consider binary vertex colorings
+that distinguish the two children of each parent. This compact
+right flow should be minimal by matching colors recursively from
+a sufficiently high level downwards, starting with the identity
+permutation upstairs.
+
+Comparing a fixed coloring with one flipped exactly at the parents
+in a chosen subset detects arbitrary subsets of all positive levels.
+For each finite tuple, the image of its common ancestor together
+with the colors along the paths to the tuple determines the entire
+image. Split according to the finitely many path colors. This should
+recover all clopen tests on each finite-tuple orbit by evaluating
+finitely many colorings. Thus the Ellis flow of the coloring space
+should already be the greatest ambit. Show the extension property
+directly by closing orbit graphs in compact products and proving
+uniqueness in every fiber by finite-point stabilizers. The group is
+nonprecompact by the infinite leaf orbit.
