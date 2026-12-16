@@ -12,31 +12,48 @@ established existence and the interval [1/2,2/3]. See
 
 ## Central gap
 
-Colors partition an n by n array. If two cells in a color
-differ in both row and column, the two tournaments have to order
-their rows and columns oppositely. The bipartite incidence graph
-of each color is a forest. Near the lower bound, most of the
-colors must cover almost all rows and columns with few components.
+The constructive upper bound now gives [1/2,2−√2]. Determine
+whether the remaining gap is genuine. Colors partition an n by n
+array. If two cells in a color differ in both row and column, the
+two tournaments must order their rows and columns oppositely.
 
 ## Ruled out
 
-None yet.
+- **Argument.** Taking both tournaments transitive cannot improve
+  the ratio. An order-preserving matching gives a clique of size n.
+
+## Progress
+
+Lean verifies the new 2−√2 upper bound, for all sufficiently large n
+at any prescribed positive error. Use a binary sequence to switch the
+order in each tournament. One sequence repeats runs of lengths p,q
+with p²=2pq+q²+1, starting at (1,0) and replacing the pair by
+(5p+2q,2p+q). The other alternates runs of length L=p(p+4).
+This is inspired by the common-subsequence span argument of
+[Bukh, Guruswami and Håstad](https://arxiv.org/abs/1507.01719).
+
+For R=3p+q and N=LR(2j+1), lift each cell to a pair of positions
+with matching bits by shifting the second by N if needed. Adjacent
+pairs lift into increasing order, with steps below N. At (x,y) take
+the score
+
+    F = px + bonus + p(y+z) + L floor(y/L).
+
+For u=x mod (p+q) use bonus qu if u<p and (2p+q)(u−p) otherwise.
+For v=y mod L use z=v on one-runs and L−v on zero-runs. On every
+such step F gains at least R and at most 2(p+1)N−R. A vertical
+translation by 2N adds 2(p+1)N, so floor(F/R) modulo 2(p+1)N/R
+is a proper coloring. The ratio tends to 2−√2.
 
 ## Next
 
-I found a construction targeting the first strict improvement from
-2/3 to 2−√2. Use a binary sequence to switch the order of integers
-in each tournament. One sequence has short runs of lengths p,q with
-q/p just below √2−1. The other has alternating long runs of length
-L. This is inspired by the span argument of [Bukh, Guruswami and
-Håstad](https://arxiv.org/abs/1507.01719) for deletion codes.
-Lift each cell to a pair of positions with matching bits by shifting
-the second by n if necessary. Adjacent pairs can be lifted in the
-same order with both separations less than n. Design an increasing
-integer function with gain at least 3p+q between such lifts and a
-matching period increment. Use quotient and remainder for colors.
-Formalize the argument, including the wraparound, in Lean.
+Try to prove a strict lower bound above 1/2. Alternatively look for
+a different construction beyond the two-scale comparison. For a
+ratio c=q/p the two matching costs in the score approach 3+c and
+1+1/c, equal at c=√2−1.
 
 ## Branch / PR
 
-None.
+[Ready PR #640](https://github.com/tomato414941/truth-mines/pull/640),
+branch `tournament-product-chromatic`. Theorem `tournament_bound`.
+All six files passed the build, compiled audit and static checks.
