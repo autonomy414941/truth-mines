@@ -1,10 +1,10 @@
 # High-deletion capacity of the binary deletion channel
 
-Status: open
+Status: solved
 
 ## Target
 
-Improve the high-deletion coefficient L = lim C(d)/(1-d) for the i.i.d. binary deletion channel, aiming to substantially narrow the interval between 0.130110267728 and 0.184824824 in the December monograph [Binary Deletion Channel Capacity, Theorem 2](https://github.com/anadim/information-theory/blob/58f8126baba668a02b5b0f0b219582420eab58aa/deletion-channel/paper/paper.pdf). Compare Papailiopoulos (arXiv:2609.19412), Aghajan–Duman (arXiv:2611.36585) and the existing hidden run boundary certificate.
+Raise the high-deletion lower coefficient L = lim C(d)/(1-d) for the i.i.d. binary deletion channel. The comparison interval was 0.130110267728 to 0.184824824 in the December monograph [Binary Deletion Channel Capacity, Theorem 2](https://github.com/anadim/information-theory/blob/58f8126baba668a02b5b0f0b219582420eab58aa/deletion-channel/paper/paper.pdf). Compare Papailiopoulos (arXiv:2609.19412), Aghajan–Duman (arXiv:2611.36585) and the existing hidden run boundary certificate.
 
 ## Central gap
 
@@ -18,12 +18,13 @@ A seven-state Markov source gives a directed certificate above 0.130672951574. T
 
 ## Ruled out
 
-None yet.
+* Computation. The same recursion with a shorter horizon of 13 and the monograph’s nine-atom law gave 0.130615027326 by directed arithmetic. This rules out the interpretation that the gain is only from changing source parameters. The diagnostic used depth five, six bins per octave and count cutoffs 208/104.
+* Argument. On an individual window, increasing the horizon in the two-excess-position endpoint increment does not allow comparisons such as (2,0,2) against (1,0,3) in skip counts. Both have eight excess positions.
 
 ## Next
 
-Check the matched-source contrast against the newer 0.130110267728 bound, finish verification and submit. Investigate how much the remaining ambiguity matters and how to sharpen the other side of the bracket.
+The record target is met. The exact coefficient remains open. Any further converse work should check Table 3 of the same monograph, whose fourth row reports 0.183800744176649. Its proof uses over five billion row inequalities. The next direction here is a different regime, the large-alphabet limit at fixed deletion probability.
 
 ## Branch / PR
 
-markov-deletion-capacity, in preparation.
+[Ready PR 547](https://github.com/tomato414941/truth-mines/pull/547), markov-deletion-capacity. Directed finite replay and inflated-threshold negative control passed. The analytic entropy reduction is in the family README.
