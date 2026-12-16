@@ -17,6 +17,7 @@ import TruthMines.QuquartPPTSchmidtNumber.TwoByFourSchurReduction
 import TruthMines.QuquartPPTSchmidtNumber.KernelPTDescent
 import TruthMines.QuquartPPTSchmidtNumber.ExtremalBirankCanonicalForm
 import TruthMines.QuquartPPTSchmidtNumber.HankelExtremalReduction
+import TruthMines.QuquartPPTSchmidtNumber.IrreducibleCramerAndThreeDimIntersection
 
 /-!
 # Yang–Leung–Tang (2016) Question 3.9 (`3 ⊗ 4` PPT Schmidt Number): `3 ⊗ 4 → 2 ⊗ 4` Projection-Completion Schur-Graph Reduction, Hyperplane-Coupling Settlements, and Universal Lift Obstructions
@@ -419,6 +420,26 @@ theorem qutritQuquartQuestion39_hankelAndCoHankel_reduction
       InSchmidtCone 2 (schurGraphDilate D τ)) :
     QutritQuquartTwoPositiveMapsDecomposable ∧ ¬ QutritQuquartPPTSchmidtNumberThree := by
   obtain ⟨hdec, hcone⟩ := qutritQuquartQuestion39_of_hankel_and_coHankel hhankel hcoHankel
+  exact ⟨hdec, (not_exists_densityState_isPPT_not_inSchmidtCone_iff 2).mpr hcone⟩
+
+theorem qutritQuquartQuestion39_irreducibleHankelAndCoHankel_reduction
+    (hhankel : ∀ (D : Fin 2 → Matrix (Fin 4) (Fin 4) ℂ),
+      IsJointlyIrreducibleCoupling D →
+      ∀ (K₅ K₅_inv : Matrix (Fin 5) (Fin 5) ℂ),
+        K₅ * K₅_inv = 1 → K₅_inv * K₅ = 1 →
+        let τ := hankelEmbed24 * (K₅ * K₅ᴴ) * hankelEmbed24ᴴ
+        IsPPT τ → HasOperatorRankAtMost 6 (partialTransposeB τ) →
+        InSchmidtCone 2 (schurGraphDilate D τ))
+    (hcoHankel : ∀ (D : Fin 2 → Matrix (Fin 4) (Fin 4) ℂ),
+      IsJointlyIrreducibleCoupling D →
+      ∀ (K₅ K₅_inv : Matrix (Fin 5) (Fin 5) ℂ),
+        K₅ * K₅_inv = 1 → K₅_inv * K₅ = 1 →
+        let τ := partialTransposeB (hankelEmbed24 * (K₅ * K₅ᴴ) * hankelEmbed24ᴴ)
+        IsPPT τ → HasOperatorRankAtMost 6 τ →
+        InSchmidtCone 2 (schurGraphDilate D τ)) :
+    QutritQuquartTwoPositiveMapsDecomposable ∧ ¬ QutritQuquartPPTSchmidtNumberThree := by
+  obtain ⟨hdec, hcone⟩ :=
+    qutritQuquartQuestion39_of_irreducible_hankel_and_coHankel hhankel hcoHankel
   exact ⟨hdec, (not_exists_densityState_isPPT_not_inSchmidtCone_iff 2).mpr hcone⟩
 
 end TruthMines.QuquartPPTSchmidtNumber
