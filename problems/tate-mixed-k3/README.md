@@ -1,3 +1,5 @@
+Status: open
+
 # Mixed Tate for K3 surfaces over finite fields
 
 Goal: prove Tate surjectivity for mixed products. In the Picard-rank-16 primitive sextic case, a remaining case is two distinct surfaces with the same stable Frobenius spectrum and no known polarized correspondence.
