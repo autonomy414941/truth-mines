@@ -93,6 +93,9 @@ for side in (-1,1):
     need(contained(yy0,F('0.49369872754'),F('0.49369872755')))
    elif kind=='vertical':
     need(contained(yy0,F('0.14028515835'),F('0.14028515837')))
+   elif kind=='scalar' and n<2:
+    br=[(F('-0.39532084706'),F('-0.39532084705')),(F('-0.20381536270'),F('-0.20381536269'))][n]
+    need(contained(yy0,*br))
    rows.append((side,kind,val))
    u=I(F(1,2))
    D=yy0-I(3).sqrt()/2

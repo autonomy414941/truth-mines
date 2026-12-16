@@ -95,6 +95,14 @@ the exact fold primary ratio, giving a separate full small-light-orthant
 candidate there. Its replays are `verify-fold-response.py` and
 `verify-fold-tiny-pair.py`. Both exceptional ratios remain Draft.
 
+The [unequal scalar-Hessian ratios](unequal-scalar-primary-addendum.md)
+add fixed primary values `(1,1,c)` near `c=3.575296` and `c=11.123993`.
+Their reflected cubic and quartic terms, and the outer-singleton
+Hessian splitting, replace the equal-primary symmetry arguments.
+The candidate again covers all positive trailing ratios at small total
+mass. Replays: `verify-unequal-scalar-sites.py` and
+`verify-unequal-scalar-angular.py`.
+
 ## Requested initial review
 
 1. **Comparable-distance light triples:** the trace/determinant conic
