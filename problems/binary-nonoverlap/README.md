@@ -1,4 +1,4 @@
-# Exact maximum binary non-overlapping codes beyond length 29
+# Exact maximum binary non-overlapping codes beyond length 35
 
 Status: open
 
@@ -16,8 +16,10 @@ The nested partition profile reduction is exact. The convolutions of early left 
 
 ## Next
 
-Seek a strong dual upper bound for completions of a short prefix. Test the Leaps in Bounds weighted generating function argument, then develop interval certificates that capture the tradeoff between both sides of each split.
+The Leaps in Bounds one-sided weight tests are valid but expensive. For lower bounds A,B on the two count series and residual P=AB-A-B+2z, the unknown tails satisfy U+V=P+AV+BU+UV. Split the charge for UV in proportions a:b between U and V. Choosing W to dominate 1+BW+a P W²/(a+b) and 1+AW+b P W²/(a+b) coefficientwise implies U+V ≤ P W by induction. Lean checks the bound, the split rule at arbitrary degrees, and the reduction to binary codes. At length 36 the adaptive fractional search checked 26,043 nodes versus about 17 million for one-sided bounds (computation).
+
+Next strengthen the bound by keeping the discarded same-side quadratic terms and bounding them with a rank-one minorant. Generate a single split certificate covering many word lengths and verify it independently with exact arithmetic.
 
 ## Branch / PR
 
-None.
+binary-nonoverlap-frontier, in progress.
