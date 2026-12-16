@@ -6,6 +6,8 @@ Status: solved
 
 Improve the n(n−1)/2 upper bound in [Volkov, B2](https://arxiv.org/abs/2508.15655), [Trahtman, Theorem 10](https://dmtcs.episciences.org/articles/395/download). Aperiodicity means that every cyclic point of every word is fixed by that word.
 
+[Trahtman 2008, Lemma 9 and Theorem 4](https://u.cs.biu.ac.il/~trakhta/jcst08.pdf#page=5) gives the sharper predecessor (n−1)²/2 when n>2 and already uses letter powers to merge occupied edges. Its displayed accounting allows a cost of i with i holes. Retaining a fixed cap M throughout the occupied-edge phase and using the independent set for a permanent cap on subsequent exit paths improves the leading coefficient. The new real bound is smaller for n≥18.
+
 ## Central gap
 
 The general upper bound now has leading coefficient 4/9. A subquadratic upper bound and improvements on the linear lower bound remain open. The n−1 conjecture for the strongly connected case is separate. Its published upper bound is floor(n(n+1)/6) from [Volkov, Theorem 1](https://doi.org/10.1016/j.tcs.2009.03.021).
@@ -30,4 +32,4 @@ For the separate strongly connected case, Volkov's Lemma 4 repeatedly sends a cu
 
 ## Branch / PR
 
-First turn. [PR #642](https://github.com/tomato414941/truth-mines/pull/642) on `aperiodic-reset` at `ee7534b5`.
+Proof checked on the first turn. Literature comparison updated on the second lease. [PR #642](https://github.com/tomato414941/truth-mines/pull/642) on `aperiodic-reset` at `1508e34e`.
