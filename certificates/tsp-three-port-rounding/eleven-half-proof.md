@@ -38,8 +38,8 @@ permutations and flips of the four unit pairs.
 
 ## Exact robust-state criterion at any size
 
-For a half-integral block let H be its half edges, U its prescribed
-unit edges, P its three ports. A state z designates even port z.
+For a half-integral block with no residual unit edge, let H be its
+half edges, U its prescribed unit edges, P its three ports. A state z designates even port z.
 First select an odd-edge subset O_z with odd set P minus {z}.
 Each edge of U must be odd in at least two states, and each edge of H
 can be odd in at most two. Include all unit edges in every state,
