@@ -45,8 +45,9 @@ private theorem cube_iff (p : Space W) (s : Finset W) :
   have he : p.base z = 0 := Nat.eq_zero_of_not_pos fun h => hz (hl (mem_supp.mpr h))
   simp [he, flag, hz]
 
-theorem squarefree_partition (h : Decomposes D P) :
-    ∃ Q, Partitions D Q ∧ ∀ q ∈ Q, ∃ p ∈ P, p.free ⊆ q.2 := by
+/-- Remember a cube point covered by the original space as well. -/
+theorem squarefree_partition_hit (h : Decomposes D P) :
+    ∃ Q, Partitions D Q ∧ ∀ q ∈ Q, ∃ p ∈ P, p.free ⊆ q.2 ∧ p.contains (flag q.1) := by
   let Q := {q | ∃ p ∈ P, (∀ z, p.base z ≤ 1) ∧ ends p = q}
   refine ⟨Q, ⟨?_, ?_⟩, ?_⟩
   · rintro q ⟨p, hp, hb, rfl⟩
@@ -60,8 +61,16 @@ theorem squarefree_partition (h : Decomposes D P) :
     refine ⟨ends p, ⟨⟨p, hp, hb, rfl⟩, hl, hu⟩, ?_⟩
     rintro q ⟨⟨b, hb', hb'', rfl⟩, h₁, h₂⟩
     exact congrArg ends (uniq b ⟨hb', (cube_iff _ _).mpr ⟨hb'', h₁, h₂⟩⟩)
-  rintro q ⟨p, hp, _, rfl⟩
-  exact ⟨p, hp, subset_union_right⟩
+  rintro q ⟨p, hp, hb, rfl⟩
+  exact ⟨p, hp, subset_union_right,
+    (cube_iff _ _).mpr ⟨hb, Subset.rfl, subset_union_left⟩⟩
+
+theorem squarefree_partition (h : Decomposes D P) :
+    ∃ Q, Partitions D Q ∧ ∀ q ∈ Q, ∃ p ∈ P, p.free ⊆ q.2 := by
+  obtain ⟨Q,hq,hl⟩ := squarefree_partition_hit h
+  refine ⟨Q,hq,fun q h => ?_⟩
+  obtain ⟨p,hp,he,_⟩ := hl q h
+  exact ⟨p,hp,he⟩
 
 theorem decomposable (hu : ∀ s ∈ D, ∀ t, s ⊆ t → t ∈ D) : ∃ P, Decomposes D P := by
   let Q := {q : Finset W × Finset W | q.1 ∈ D ∧ q.1 = q.2}
