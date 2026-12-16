@@ -232,6 +232,15 @@ shows that the universal form of that two-terminal condition is
 equivalent to the four-thirds conjecture. The standard two-rail
 pure-path lower-bound instance itself has the required mixed law.
 
+## Canonical laws at narrow-cut terminals
+
+[Canonical terminal laws](canonical-mixed-theta.md) preserve the
+fractional terminal label distribution in both odd and even modes,
+using a single edge once or doubled. They apply to cactus and theta
+cores of arbitrary arm length and can therefore glue across tight
+path cuts. Independent replay checks the shortened building blocks;
+the structural reductions restore arbitrarily long mandatory runs.
+
 ## Replay
 
 From the repository root:

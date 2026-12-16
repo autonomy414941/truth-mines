@@ -445,6 +445,27 @@ kind = "negative"
 argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_mixed_path_calibration.py", "--test-bad-cap"]
 timeout_seconds = 10
 
+[[claims.inputs]]
+path = "canonical-theta-laws.xz"
+sha256 = "932b3fb85825547b6913ca4fa0f032585f09396641b53cd5c2aef13b3ea90808"
+
+[[claims.inputs]]
+path = "canonical-theta-direct-laws.xz"
+sha256 = "9bb03ba75cc75938c1f9054cb677046257cc0e519a8ebdc07b266d4518e3a8fc"
+
+[[claims.checks]]
+name = "canonical-theta-core-coverage"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_canonical_theta.py"]
+timeout_seconds = 120
+expect_stdout_contains = ["PASS 282 non-direct and 2290 direct theta canonical laws with mandatory subdivisions"]
+
+[[claims.checks]]
+name = "reject-truncated-theta-core-coverage"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_canonical_theta.py", "--test-missing"]
+timeout_seconds = 120
+
 [[claims]]
 id = "eleven-fourteen-edge-complete-regeneration"
 summary = "Regenerate all maximal-support eleven-slot extrema and check exact equality with the verified law fixture."
