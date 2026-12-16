@@ -2,6 +2,6 @@
 
 Status: open
 
-Latest outcome: Draft PR #540 head 6ac38041 strengthens the prior-art separation to an input actually produced by the earlier set-cover encoding. One set with three independent representatives produces five unspecified fibers; their totalization has cover optimum six but disjoint partition optimum seven. Pigeonhole and scatteredness force one fiber-contained block per fiber at the six-block threshold, and power-of-two sizes then force it to be the whole fiber. The remaining three positive points cannot be one affine block. This disproves the unchanged threshold, not a modified calibration. Static gate passed. Both finite Python verifiers were freshly replayed: each passed 962 graphs under optimized mode.
+Latest outcome: Draft PR #540 head 6e05bff4 replaces removable assertions in check_examples.py with explicit checks; the old optimized replay did not execute those assertions. The hardened optimized replay passed 962 graphs. It now uses direct subset dynamic programming on all eligible labelled source graphs through four vertices to verify exact original and compressed optima independently of the plane-packing formula. The separate sparse checker already used explicit exceptions and its earlier replay remains valid. Static gate passed.
 
-Remaining: independent assembled review and publication bar. Draft remains unchanged.
+The README also records a sharp boundary for the intersection graph of planes when there is no three-flat: maximum degree two admits exact polynomial time by path/cycle independent sets; degree three already suffices for the reduction. This is distinct from point-plane incidence frequency. Draft remains pending independent assembled review.
