@@ -15,7 +15,7 @@ namespace TruthMines.FourRendezvous
 
 variable {Q α : Type*} [Fintype Q] [DecidableEq Q] {A : Automaton Q α} {T : ℕ}
 
-private lemma NoFour.sink (h : NoFour A T) : NoFour A.sinkAutomaton T := by
+lemma NoFour.sink (h : NoFour A T) : NoFour A.sinkAutomaton T := by
   intro w hw y
   refine le_trans ?_ (h w hw y.val)
   apply card_le_card_of_injOn Subtype.val _ Subtype.val_injective.injOn
@@ -23,7 +23,7 @@ private lemma NoFour.sink (h : NoFour A T) : NoFour A.sinkAutomaton T := by
   refine mem_filter.mpr ⟨mem_univ _, ?_⟩
   rw [← A.sinkAutomaton_eval_val, (mem_filter.mp hx).2]
 
-private lemma NoFour.small_sink (h : NoFour A T) (hsync : A.IsSynchronizing)
+lemma NoFour.small_sink (h : NoFour A T) (hsync : A.IsSynchronizing)
     (hn : 4 ≤ Fintype.card Q) {N : ℕ} (hm : Fintype.card A.SinkState ≤ N) :
     T < (4+N^2)*Fintype.card Q := by
   obtain ⟨x, hx⟩ := A.sinkFinset_nonempty_of_isSynchronizing hsync
