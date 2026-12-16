@@ -1,4 +1,7 @@
 ## Problem
+
+Status: open
+
 Zaremba's Conjecture (1971): existence of an absolute partial-quotient bound M (strong form M = 5; Hensley M = 4 outside {6, 54, 150}; Niederreiter M = 3 on powers of 5) for coprime continued fractions a/q = [0; a_1, ..., a_r] across denominators q >= 2.
 
 ## Prior Art Checked
