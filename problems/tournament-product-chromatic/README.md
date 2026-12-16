@@ -54,7 +54,7 @@ ratio c=q/p the two matching costs in the score approach 3+c and
 
 ## Branch / PR
 
-[Ready PR #640](https://github.com/tomato414941/truth-mines/pull/640),
+[Merged PR #640](https://github.com/tomato414941/truth-mines/pull/640),
 branch `tournament-product-chromatic`. Theorem `tournament_bound`.
 All six files passed the build, compiled audit and static checks.
 
