@@ -204,4 +204,4 @@ Paper proof pending independent review. Fixed n and 1<a<2: uniform is strictly o
 
 
 
-Draft #717 (41557876): fair odd interval. Even Walsh phase cone: exact alternating moments at alpha=3/2 for h<=150 and selected h<=1024; all-h proof open. Negative top moment sign at (h,alpha)=(40,7/5) obstructs conditional linear method, not entropy. Nonreal roots rule out stronger real-rootedness (arXiv:2611.40129).
+Draft #717 (41557876): fair odd interval. Conditional phase cone: top tilted moment threshold at alpha=3/2 is a de Bruijn Ch.6 rederivation. Paper extension to even deficits h-r=o(sqrt(h)) via normalized Krawtchouk recurrence; intermediate r unresolved. Subcritical branch obstructs conditional witness, not entropy; independent review pending.
