@@ -53,6 +53,13 @@ noncollinear-edge derivative are replayed by
 `python3 verify-open-edge-angular.py`. Two vanishing fractions remain
 outside the candidate.
 
+The [equal-primary orthant extension](equal-primary-orthant-addendum.md)
+now treats the two-vanishing-fraction vertices as well, yielding the
+candidate for all sufficiently small positive trailing triples at
+fixed equal primary masses. Its replay is
+`python3 verify-light-vertex-angular.py`. No effective epsilon or
+claim for all unequal primary triples follows.
+
 ## Requested initial review
 
 1. **Comparable-distance light triples:** the trace/determinant conic
