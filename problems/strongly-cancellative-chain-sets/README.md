@@ -23,3 +23,11 @@ The interval estimate is strict at interior letters of positive mass. To close t
 ## Branch / PR
 
 [PR #621](https://github.com/tomato414941/truth-mines/pull/621) — strong-chain-cancellation. All ten new Lean modules passed local builds and compiled axiom checks. The static submission checks passed.
+
+## Current strategy
+
+Aim for the unrestricted exponential rate, either an exact √m
+upper bound or a family exceeding the paired-coordinate construction.
+Examine tensor ranks using both injectivity constraints together
+and search for product-compatible codes. New barriers or numerical
+evidence alone will remain on the card.
