@@ -44,3 +44,24 @@ their distinct sums, and induction using the change in the support
 under union of translates. As a secondary target, seek an elementary
 dimension-free endpoint comparison for all weights without auxiliary
 assumptions. Method obstructions will stay on this card.
+
+### Deleting weights
+
+**Computation, exact.** The plausible induction that some single
+deletion decreases H₀ by at most twice its decrease of Shannon
+entropy is false. Use the weights
+77, 95, 108, 109, 113, 119, 121, 123 with multiplicities
+6, 2, 3, 3, 4, 3, 4, 2 respectively. The 2305 distinct sums drop
+to 2228, 2210, 2197, 2196, 2192, 2186, 2184, 2178 respectively.
+In each case ΔH₀−2ΔH₁ exceeds 0.0022 in nats. Convolved integer
+counts and evaluated ln y via y=2^e z, 1≤z<2, using ten terms of
+the atanh series for ln z and ln 2. At argument at most 1/3 the
+discarded tail per logarithm before multiplying by e is below
+1.1·10^−11, with e≤27. This does not refute the global inequality.
+
+### Next direction
+
+Study all additive relations together via a measure concentrated
+on dual characters where the squared phase errors have small sum.
+Seek an entropy cost for changing its quadratic form, or a finite
+substitute for lattice smoothing.
