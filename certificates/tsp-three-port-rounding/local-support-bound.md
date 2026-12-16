@@ -78,3 +78,20 @@ point, the affine solution space of its degree equations has dimension
 at most three since the active union rows must remove all remaining
 directions. These observations can support a low-dimensional exact
 search, but do not themselves complete it.
+
+### A tighter test at the fourteen-edge boundary
+
+For eleven slots and fourteen positive residual coordinates, an extreme
+requires degree-row rank eleven and active forest-row rank three.
+The exchange-graph proof then gives exactly three non-dummy components
+on the positive pair-to-pair coordinates, each with fixed integral
+mass one. Their masses already sum to graphic rank three, so no
+positive coordinate can belong to the dummy component. In particular
+the union of all prescribed pairs has tight cut two and the three
+ports have internal residual mass one half. The three component-sum
+equations together with the degree equations determine the point.
+Thus a complete fourteen-edge search may generate candidate points by
+partitioning the at most six positive pair-to-pair coordinates into
+three nonempty groups of mass one, then checking extremality and all
+cuts; it need not guess arbitrary cut triples. This is a necessary
+condition, not a claim that every such grouping gives an extreme.

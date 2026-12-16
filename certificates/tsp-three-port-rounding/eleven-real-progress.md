@@ -3,9 +3,8 @@
 All terminology is as in the README. A residual unit edge is an edge
 carrying weight one in y, in addition to the prescribed matching.
 This note gives a complete classification of the extreme points with
-at least one such edge, and direct certificates for 235 distinct
-non-half-integral unit-free extreme orbits. The latter enumeration is
-not complete.
+at least one such edge, and direct certificates at additional unit-free extreme points. The
+remaining thirteen- and fourteen-edge enumeration is not complete.
 
 ## Canonical unit-chain faces
 
@@ -87,20 +86,16 @@ unit-containing orbit and labeled counts. For eleven slots it gives:
 
 This does not count the remaining unit-free region.
 
-## Sampled irreducible fractional points
+## The remaining sampled fractional points
 
-The pinned finite data independently verifies 235 unit-free,
-non-half-integral eleven-slot extreme orbits (162 of denominator 4,
-66 of denominator 6, and 7 of denominator 8). They were discovered
-by optimizing sampled objective directions, both unrestricted and on
-randomly selected tight cut or zero-coordinate faces, and solving a
-finite integer local-state assignment. It is not an exhaustive
-search. The standard-library checker verifies all cuts up to
-complement, full support rank, distinct orbits, positive state
-masses, connectivity, parity and edgewise budgets. Among these
-235 examples, 230 have no prescribed pair whose two half-degree-two
-endpoints share a half neighbor; in particular single-slot insertion
-cannot be reversed at such a pair.
+After excluding support sizes now covered in full, the pinned finite
+data independently verifies 109 distinct unit-free, non-half-integral
+eleven-slot extreme orbits on thirteen or fourteen residual edges
+(52 of denominator 4, 51 of denominator 6, and 6 of denominator 8).
+They were found by sampled LP directions and are not an exhaustive
+enumeration. The standard-library checker verifies all cuts up to
+complement, full support rank, distinct orbits, positive state masses,
+connectivity, parity and edgewise budgets.
 
 These are genuine strict-metric examples if glued over K4. Each
 local rank certificate uses only residual degrees and tight cuts
@@ -144,3 +139,6 @@ The other positive vertices are half-integral, already covered.
 Convexity therefore certifies the entire real degree-at-most-two
 subregion. This result is exhaustive for that face family but
 does not cover every unit-free eleven-slot support.
+
+[The twelve-edge enumeration](eleven-excess-one-enumeration.md) also
+settles the entire real residual support-size-at-most-twelve region.

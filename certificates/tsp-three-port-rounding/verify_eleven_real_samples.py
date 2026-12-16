@@ -74,5 +74,5 @@ for q in S:
         for g,t in vals.items():L[g]+=w*(2-t%2 if g in U else t)
     if mode!=[k]*3 or any(v>4*k*E[g] for g,v in L.items()):
         raise ValueError('mass or budget')
-if hist!={4:162,6:66,8:7}:raise ValueError('orbit count',hist)
+if hist!={4:52,6:51,8:6}:raise ValueError('orbit count',hist)
 print(f'PASS {len(S)} non-half-integral eleven-slot extreme orbits; denominators {dict(hist)}; earless {earless}')

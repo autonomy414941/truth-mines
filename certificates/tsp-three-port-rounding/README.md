@@ -97,7 +97,7 @@ out, not Lean-formalized.
 
 [The real eleven-slot partial classification](eleven-real-progress.md)
 covers the complete region having a residual unit edge. Its integer
-orbit count is 1,250 extreme orbits. It also supplies 235 distinct
+orbit count is 1,250 extreme orbits. It also supplies 109 further distinct
 non-half-integral unit-free extreme orbits, with strict-metric
 exposure on a cubic quotient. That latter search is not exhaustive. The same note proves the
 complete real subregion of eleven-slot residual supports of maximum
@@ -107,6 +107,12 @@ The [general local support bound](local-support-bound.md) gives at
 most n+m-1 positive residual edges at an extreme with m >= 1 prescribed
 pairs. This limits unit-free eleven-slot supports to fourteen edges
 and removes any need to search larger supports.
+
+[The complete twelve-edge enumeration](eleven-excess-one-enumeration.md)
+covers 2,803 additional unit-free extreme orbits and completes the
+real support-at-most-twelve eleven-slot region. The remaining open
+slice is non-half-integral, unit-free extrema on thirteen or fourteen
+edges, apart from the independently sampled orbits.
 
 ## Comparison and review question
 

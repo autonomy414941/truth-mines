@@ -136,7 +136,7 @@ expect_stdout_contains = ["PASS 26 internal-third-port seeds", "PASS exact tail 
 
 [[claims.inputs]]
 path = "eleven-real-all-laws.json"
-sha256 = "24c3a2bad7465ae79d0582f1aea216d7c4880593bf77f550d89c9bc6f562f18a"
+sha256 = "7e7a31ae26d09fd04e9f9a9722d5757f5c8e477d2455a0dff95c8f1177d7ca45"
 
 [[claims.checks]]
 name = "eleven-unit-core-complete"
@@ -150,7 +150,7 @@ name = "eleven-nonhalf-sampled"
 kind = "positive"
 argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_eleven_real_samples.py"]
 timeout_seconds = 120
-expect_stdout_contains = ["PASS 235 non-half-integral eleven-slot extreme orbits"]
+expect_stdout_contains = ["PASS 109 non-half-integral eleven-slot extreme orbits"]
 
 [[claims.checks]]
 name = "reject-empty-eleven-slot-law"
@@ -164,3 +164,20 @@ kind = "positive"
 argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_eleven_cycle_real.py", "{build_dir}/eleven_half"]
 timeout_seconds = 120
 expect_stdout_contains = ["PASS all five quarter-integral eleven-slot two-factor extremes"]
+
+[[claims.inputs]]
+path = "eleven-excess-one-laws.json.gz"
+sha256 = "43ceff3e74dd84fbbe1e2a994dab8bfc626252928131cac49d8fda5778d165a7"
+
+[[claims.checks]]
+name = "eleven-real-support-twelve"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_eleven_excess_one.py"]
+timeout_seconds = 180
+expect_stdout_contains = ["PASS all 2803 eleven-slot extreme orbits with twelve residual edges"]
+
+[[claims.checks]]
+name = "reject-missing-twelve-edge-orbit"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_eleven_excess_one.py", "--test-missing"]
+timeout_seconds = 180
