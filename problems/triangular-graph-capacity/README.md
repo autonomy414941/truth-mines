@@ -25,11 +25,18 @@ The earlier exact third-power result is insufficient for this.
 
 ## Next
 
-Pair 2q ordinary letters as a coarse group of q labels with one bit
-each, plus one exceptional letter. Reserve distinct group sums for
-exceptional letters in different positions. Within each fixed bit
-pattern, pair the leftover sums by translations of order two and
-try to control products with several exceptional letters.
+Verify a proposed O(1/n) gap proof. For n=2q+1, q a power of two,
+pair the ordinary letters as a binary vector and one bit, plus a
+single exceptional letter. Reserve distinct group sums for exceptions
+in the 16 positions of one block. After using one-exception boxes,
+the ordinary points with a given bit pattern fall into q−z remaining
+sum layers, z the number of zeros. The union of any two layers tiles
+by full boxes, by toggling their nonzero difference independently on
+all axes. Use a code for T_(q−z) to select these pairs of layers in
+long products. This gives a recursion for capacity, losing only points
+with two or more exceptional letters at the top level and a fraction
+of the smaller problem's gap. Extra unused letters pair off for
+general n.
 
 ## Branch / PR
 
