@@ -103,6 +103,15 @@ The candidate again covers all positive trailing ratios at small total
 mass. Replays: `verify-unequal-scalar-sites.py` and
 `verify-unequal-scalar-angular.py`.
 
+The [continuous isosceles range](isosceles-continuous-addendum.md)
+combines the bands and five axial exceptions for fixed primaries
+`(1,1,c)` at every `1/32 <= c <= 64`, with no restriction on the
+light ratios. It also treats a separate non-effective large-c tail.
+Replay `verify-isosceles-gap-bridges.py` and
+`verify-dominant-primary-ring.py`. No joint threshold across primary
+masses and no connection beyond the endpoints of the explicit range
+are claimed.
+
 ## Requested initial review
 
 1. **Comparable-distance light triples:** the trace/determinant conic
