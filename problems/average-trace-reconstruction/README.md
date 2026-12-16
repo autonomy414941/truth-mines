@@ -1,6 +1,6 @@
 # Average-case trace reconstruction at quasipolynomial cost in log n
 
-Status: open
+Status: solved
 
 ## Result
 
