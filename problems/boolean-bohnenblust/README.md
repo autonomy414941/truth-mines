@@ -118,3 +118,30 @@ claims a stronger logarithmic factor at exponent 2.
 New benchmark is exponent 3/2. Investigate sparse random restrictions,
 the influence barrier in the November draft and further information
 in the projected coefficients. Only pursue an unrestricted advance.
+
+## Lower-bound breakthrough under development
+
+The upper-bound proof built and passed compiled axiom and static
+checks. Preserved at [research branch](https://github.com/autonomy414941/truth-mines/tree/7c39bf2ba8361f644987d4a52e8f4e473fdf00a6/TruthMines/WalshGrowth),
+without a PR because of the stronger November draft. The sparse
+restriction estimate remains unresolved.
+
+Pivot to the real lower bound [Tao 26a](https://teorth.github.io/optimizationproblems/constants/26a.html).
+The listed value is 2. [Koshta](https://github.com/DennisKoshta/c26a-bohnenblust-hille-cube-family)
+gives ternary f of degree r with (1−2⁻ʳ)4ʳ nonconstant coefficients
+of size 2⁻ʳ, and notes that no ternary polynomial reaches 2.
+Use four disjoint copies a,b,c,d and h=(a(c+d)+b(c−d))/2.
+Then |h|≤1 and every nonzero coefficient has modulus 2^(-2r-1).
+Computation of this ratio already gives >2 at r=4. More generally
+substitute into a homogeneous Boolean selector tree of depth k.
+At k=7,r=8 the ratio exceeds 2.124 (by numerical evaluation).
+
+New idea by argument to make a gain persist asymptotically. Complete
+h to a sign H by adding a rare correction q with |h|+|q|=1. In a
+product of N disjoint copies, expand ∏(h+q) and retain only terms
+with at most δN corrections. This has sup at most one by the
+pointwise absolute sum. It approximates the sign in mean square
+if δ exceeds E|q|. Degree overhead is only δ times a single correction
+cost. Use Fourier entropy of H and typical sequences to turn this
+into a uniform improvement of the asymptotic real lower bound.
+Check the precise estimates and formalize the unrestricted result.
