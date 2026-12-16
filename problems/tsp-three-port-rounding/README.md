@@ -35,7 +35,6 @@ After absorbing pure seams, normalize the disjoint seam to (I,(012)). The second
 
 
 
-Three-overlap residual closed. All 1782 configurations in cyclic orders OOO, OOOD, OOODD, OODOD split into eight gauge orbits per order under seam choice flips and layer relabeling. Propagate normalized first matchings from all six starting labels and record closing twist. Exact interior-basis enumeration across 32 representatives gives only the OOO central half-point in one orbit, already independently layer-isomorphic to the certified three distinct half-transpositions. Thus up to three overlapping seams are handled at arbitrary real weights. Package gauge verifier and certificate separately; the prior standard gate is still running and public head unchanged. The two-overlap independent replay remains 594 configurations and 5976 vertices, none all-nonpure.
 
 
 
@@ -93,7 +92,6 @@ Width-four bound of five nonpure seams is sharp. Primitive five-seam extreme: fi
 
 
 
-Width four with up to two arbitrary nonpure seams is now independently certified and staged. First implementation used normalized laminar bases; independent C++ uses full rational-cone double-description separately on each of 6759 support-face pairs, reproducing exactly the same 109 orbit keys. A separate standard-library replay checks all 109 exact Euler laws and the three exact separators of cycle-cover-plus-doubled-tree methods, and rejects a broken state. English proof, packet, and checkers staged; standard gate running, no push until accepted. Public head d484d0e2 remains the all-balanced-capless-width-three theorem. Next focus on meaningful width-four three-active support-face pruning and distinguish restricted-cover failures from actual rounding failures.
 
 
 
@@ -103,6 +101,10 @@ Full arbitrary-length balanced capless width-four theorem is now independently r
 Direct bridge to the general conjecture: capless balanced rings of unrestricted width are equivalent to the ordinary metric problem. Encode any n-city feasible x with two blocks of width n, one seam P=x/2, other I, unit rail/identity edge cost zero. Constant-cardinality sets S,T are feasible because an identity crossing pays one for S!=T and x(delta S)/2>=1 when equal; changing cardinalities and rail splits use the general unit/balance argument. Collapse the identity matching and rails and merge the two symmetric directed copies of x/2. Hence solving even just the one-active-seam class at arbitrary width would solve the whole problem; rank reduction of length alone cannot remove the essential width obstruction. General metric gap implies the Euler domination via shortest-path closure and nonnegative separation. Next look for width-independent information at the one-active-seam intersection, not enumerate increasing width by default. Public d484d0e2; width-four two-seam standard gate in progress.
 
 
-Full width four independently replayed: 274 / 178 / 40 normalized orbits for 3 / 4 / 5 active seams, independent supported-permutation rank basis, augmented elimination and trace DFS (discovery used cycle bases, Cramer and min-plus). Full Euler witness replay and five cover-family separators passed, corrupt state rejected. English proof, exact code and corpus prepared and untracked awaiting the earlier two-seam standard gate. Public head d484d0e2 is the complete width-three theorem.
 
 Pointwise equality with general metric domination on the symmetric one-active-seam embedding: for P=x/2,Q=I any ring law collapses to x; conversely randomly orient each Euler walk from a rho-law on x to split expected arc loads in half, then use each expanded city rail/identity path once if N=deg/2 is odd and twice if even. This preserves connectedness/parity, and E[rail]=1+Pr(even N)<=E[N]<=rho since N>=1. Therefore symmetric embedding has no stronger requirement than general TSP; width is genuinely essential. Nonsymmetric orientation budgets remain an interesting local question.
+
+
+Public head b87e8163 adds the arbitrary two-seam width-four theorem (109 orbits, three restricted-family separators), static and standard PASS with three older heavy deferrals. Full-width-four proof and independent 492 residual certificates have their own staged standard claim, gate running.
+
+Nonsymmetric one-active seam P: forcing a directed Euler tour in each state reduces to ATSP subtour domination, false at four-thirds by the Charikar-Goemans-Karloff lower bound approaching two (https://math.mit.edu/~goemans/PAPERS/CharikarGoemansKarloff-2006-ATSP.pdf). For the undirected lift, only the maximal degree-two chains of a projected Euler state need coherent directions. At higher degree N=deg/2>=2 so one/two copies of a unit rail already cost <=N. Directional budget feasibility for a fixed law reduces to independent binary choices for the chains; equivalently for each nonnegative directional price c, E[sum over chains min(c(forward),c(reverse))]<=rho c.P by separation. This weak condition is not refuted just by the directed ATSP obstruction. Next seek an exact counterexample or useful sufficient structure for it.
