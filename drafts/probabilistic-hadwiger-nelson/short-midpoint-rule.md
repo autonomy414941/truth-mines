@@ -46,3 +46,6 @@ For any measurable periodic six-coloring, place the finite witness by uniform pe
  e\,p(1)+\sum_\ell m_\ell\left(P(2\ell)-P_3(\ell,\ell)\right)\ge1.
 \]
 Here \(p(1)\) is the unit-distance defect (the probability of agreement at unit distance), \(P(s)\) is the pair agreement probability at distance \(s\), and \(P_3(\ell,\ell)\) is the probability that three equally spaced collinear points of step \(\ell\) share a label. The same inequality holds for isometry-invariant probability laws on labels. In particular, zero unit defect would force a positive rate of short ABA patterns at one of finitely many scales below \(r/2\). This differs from the earlier explicit five-point cuts, which reject particular prescribed triple moments without appealing to a polygonal coloring theorem.
+
+
+[The interval-to-midpoint transfer](interval-midpoint-transfer.md) gives a constructive recipe for finite witnesses at radii above one, including a bounded recipe at radius 33/25 from Exoo's finite graph.
