@@ -31,3 +31,10 @@ Construct the characteristic-three curve family and compute the target-projected
 ### Separate written obstructions, not independently reviewed
 
 The work after PR #542 explores unbounded degree requirements for correspondences between same-spectrum non-scalar K3 pairs at fixed characteristic (with the finite field allowed to vary), and necessary conditions on a common surface, including geometric genus at least two. These are written candidates, not a construction of a correspondence. In the degree arguments distinguish projection-degree products (with a common Galois cover or the stated positivity inputs in finite characteristic) from cycle degree in a fixed projective model.
+
+
+### Computational checkpoint — narrow characteristic-three gluing search
+
+The mod-2 polynomial of the genus-two Jacobian is the fifth cyclotomic polynomial, irreducible over F_2. A gluing along 2-torsion of the type requiring a rational line in that Jacobian's 2-torsion therefore cannot start over F_3 or F_9; that necessary condition first holds over F_(3^5). This does not exclude other constructions.
+
+An initial finite-field search over F_(3^5) tested a deterministic 24,000-element subset of the coefficient space for quartics w^4 + f(x) w^2 + f(x)^2 - (x^3-x) = 0, with f of degree at most two and projective homogenization understood. The required genus-three counts for the candidate product are 288 over F_(3^5) and 59436 over F_(3^10). Among the tested subset no smooth quartic meeting both conditions was found. This is an exploratory computation, not an exhaustive result or an independently replayed certificate. The significance of a positive result would be an explicit nonhyperelliptic seed in the isogeny class for the cylinder construction; the pencil, its base, and the target correspondence remain unverified.
