@@ -24,7 +24,7 @@ Try matrix products over a half-line, with common diffusive tails and local corr
 
 ## Next
 
-Refine the cone and drift calculation with larger contexts. Check the full operator identities on small words and all finite inequalities in exact arithmetic.
+A four-bit left context, three transitions on the right, and variable conductances at the bottom of the half-line give a numerical fit at p=0.7214. The cone generators are the origin vector and the first k positive coordinates with weights i−9/20. Use a Green kernel plus a finite-band Toeplitz term and a correction at each cut indexed by the two neighboring original bits and one intermediate bit. The residual vanishes outside a square because the transfers preserve the height function and use a common stencil in the tail. This turns the infinite problem into a finite test. Check the full operator identities on small words and all finite inequalities in exact arithmetic.
 
 ## Branch / PR
 
