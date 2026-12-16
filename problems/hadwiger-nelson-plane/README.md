@@ -4,9 +4,8 @@ Status: open
 
 Decide whether the Euclidean unit-distance graph has chromatic number six or seven.
 
-[Truth Mines draft PR #518](https://github.com/tomato414941/truth-mines/pull/518) gives a six-colouring for all 105 antipodal direction pairs of M2. An exact interval check extends the same outer parameters to 38 of the 42 extra M3 pairs after changing the profile; no full M3 certificate or solution for the plane follows.
+[Truth Mines draft PR #518](https://github.com/tomato414941/truth-mines/pull/518) gives a six-colouring for all 105 antipodal direction pairs of M2. An exact interval check extends the same outer parameters to 38 of the 42 extra M3 pairs after changing the profile; there is no full M3 certificate.
 
-Uniform nondegenerate wave feasibility at arbitrarily high levels would imply a planar six-colouring by compactness and density of directions. The corresponding all-direction wave is now analytically ruled out throughout a broad small-shear parameter region, not only near M2: take 0<beta<H<1, p>1+abs(lambda), arbitrary column phase gamma, f(H)>H abs(lambda), and abs(lambda)<H/56. Same-column upper and adjacent-column lower bounds then contradict strong concavity of f(x)=sqrt(1-x^2). This rules out that route through a compact subset of this parameter region. It does not rule out other tilings, larger shear, or an arbitrary measurable colouring.
+Uniform compact feasibility for the two-lane wave at arbitrarily high levels would imply a planar six-colouring. The two-lane family cannot achieve this within the broad nondegenerate regime 0<beta<H<1, abs(lambda)<sqrt(1-H^2)/H, p>sqrt(1+lambda^2), arbitrary column phase and measurable profile bounded away from lane degeneracy. This is stronger than the previous small-shear bound. Adjacent-column constraints force p>=2g on a closed half-period of vertical displacements; the midpoints of the two independently obtained same-column caps are antipodal in that period. At whichever midpoint is covered, strict concavity of g(v)=sqrt(1-v^2)+lambda*v contradicts the associated cap.
 
-Next: check whether a wider shear regime escapes this obstruction, or generalize to varying row heights or a more general tile family. Preserve the M2 finite-direction result separately.
-
+This obstruction does not apply to an arbitrary colouring or even every two-lane parameter regime. Pivot to varying row heights, multiple column phases, or a genuinely different tile family for a plane upper bound; keep the exact finite-direction M2 result.
