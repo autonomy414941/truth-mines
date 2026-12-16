@@ -47,10 +47,10 @@ theorem poly_bound {b n : ℕ} (ht : 0 ≤ t) (hb : b ≤ n) :
   unfold constant
   linarith [mul_le_mul_of_nonneg_left hn (show 0 ≤ 2 * labels s * mass s t + 1 by positivity)]
 
-theorem round_blocks (hs : 2 ≤ s) (ht : 0 ≤ t) (hp : 0 ≤ p) (hp' : p ≤ 1)
-    (h1 : p * log (base s) ≤ s * R) (h2 : (1-p)*log (mass s t) ≤ s * R) (n : ℕ) :
-    ∃ a b : ℕ, n = a+b ∧ base s ^ a ≤ exp (n*(s*R)) ∧
-      mass s t ^ b ≤ mass s t * exp (n*(s*R)) := by
+theorem round_costs {X Y : ℝ} (hx : 1 ≤ X) (hy : 1 ≤ Y) (hp : 0 ≤ p) (hp' : p ≤ 1)
+    (h1 : p * log X ≤ s * R) (h2 : (1-p)*log Y ≤ s * R) (n : ℕ) :
+    ∃ a b : ℕ, n = a+b ∧ X ^ a ≤ exp (n*(s*R)) ∧
+      Y ^ b ≤ Y * exp (n*(s*R)) := by
   let a := ⌊(n:ℝ)*p⌋₊
   have ha : (a:ℝ) ≤ n*p := Nat.floor_le (by positivity)
   have han : a ≤ n := by
@@ -60,15 +60,21 @@ theorem round_blocks (hs : 2 ≤ s) (ht : 0 ≤ t) (hp : 0 ≤ p) (hp' : p ≤ 1
   have hb : (b:ℝ) ≤ n*(1-p)+1 := by
     have hh : (n:ℝ) = a+b := by exact_mod_cast he
     linarith [show (n:ℝ)*p < a+1 from Nat.lt_floor_add_one _]
-  have hma := mass_pos s t
+  have hma := zero_lt_one.trans_le hy
   refine ⟨a,b,he,?_,?_⟩
-  · rw [← log_le_iff_le_exp (pow_pos (base_pos _) _), log_pow]
-    linarith [mul_le_mul_of_nonneg_right ha (log_pos (base_gt hs)).le,
+  · rw [← log_le_iff_le_exp (pow_pos (zero_lt_one.trans_le hx) _), log_pow]
+    linarith [mul_le_mul_of_nonneg_right ha (log_nonneg hx),
       mul_le_mul_of_nonneg_left h1 (Nat.cast_nonneg (α := ℝ) n)]
   · apply (log_le_log_iff (pow_pos hma _) (mul_pos hma (exp_pos _))).mp
     rw [log_mul hma.ne' (exp_pos _).ne', log_pow, log_exp]
-    linarith [mul_le_mul_of_nonneg_right hb (log_nonneg (mass_ge s ht)),
+    linarith [mul_le_mul_of_nonneg_right hb (log_nonneg hy),
       mul_le_mul_of_nonneg_left h2 (Nat.cast_nonneg (α := ℝ) n)]
+
+theorem round_blocks (hs : 2 ≤ s) (ht : 0 ≤ t) (hp : 0 ≤ p) (hp' : p ≤ 1)
+    (h1 : p * log (base s) ≤ s * R) (h2 : (1-p)*log (mass s t) ≤ s * R) (n : ℕ) :
+    ∃ a b : ℕ, n = a+b ∧ base s ^ a ≤ exp (n*(s*R)) ∧
+      mass s t ^ b ≤ mass s t * exp (n*(s*R)) :=
+  round_costs (base_gt hs).le (mass_ge s ht) hp hp' h1 h2 n
 
 theorem scale (hs : 2 ≤ s) (ht : 0 ≤ t) (hp : 0 ≤ p) (hp' : p ≤ 1)
     (h1 : p * log (base s) ≤ s * R) (h2 : (1-p)*log (mass s t) ≤ s * R) {n : ℕ}
