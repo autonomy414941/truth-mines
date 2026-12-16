@@ -534,3 +534,52 @@ gives a flag whose refinement is the same partition. This
 classification is geometric, not a statement about equality in any
 external operational or analytic model where the squared-size
 objective appears.
+
+### A sharp stability bound for the punctured-space flag objective
+
+Starting from a punctured n-dimensional space, peel its complete outer
+flag layers as long as possible: a complete layer means q-1 disjoint
+hyperplanes avoiding zero, necessarily all the nonzero cosets of one
+hyperplane through zero. If a partition is not a flag, let h>=2 be the
+dimension of the residual space at the first incomplete layer. The
+minimum squared-size deficit possible at this h is exactly
+```text
+q(q-1) * q^(2(h-2)).
+```
+All the removed pieces agree with a single flag. In particular, if the
+deficit from the optimum is Delta, one can choose a flag and change
+only points in the residual h-space, a set of size q^h-1 at most
+q^2 sqrt(Delta/[q(q-1)]) (with zero changes if Delta=0). This is a
+geometric stability statement, not merely a bound on the number of
+large pieces.
+
+For the sharp deficit, put L=q^(h-1), B=q^(h-2), and let t<=q-2 be
+the number of largest residual pieces, each of size L. Lower sizes
+are at most B. Carrying up to B increases the squared sum and gives
+q^2-tq-1 such B-sized parts, followed by the base-q digits of B-1.
+The remainder below B is independent of t; increasing t by one
+adds exactly L^2-q B^2>0 to this upper bound. The best incomplete
+tier has t=q-2, numerically exactly the result of splitting one
+outer flag coset into q parts of size B. That splitting is feasible
+and gives the stated loss. For q>=3 it also classifies every equality
+case at this tier: the q-2 retained hyperplanes determine a common
+direction, leaving the punctured zero coset and one nonzero coset.
+A flat cannot cross between those two cosets because two proper
+affine subspaces of a flat cover at most 2/q of it. The punctured
+coset must have its own optimal flag; the nonzero coset must be
+partitioned into q parallel hyperplanes within that coset.
+
+At q=2, the numeric bound and stability statement still hold, but
+the preceding equality classification need not hold at h>=3. In
+three binary bits, the four pairs (0,1), (2,4), (3,7), (5,6) form a
+partition with four different directions. Remove 0 and keep 1 as
+a singleton; the three remaining lines and one point attain the
+incomplete outer tier's bound, but none of the lines are parallel,
+so this is not a refinement of one outer flag coset. For higher h,
+take the product of these four lines with the full (h-3)-dimensional
+space, and replace the product part containing zero by a flag
+partition of its punctured space. The three remaining largest
+directions are again distinct. This does not affect the earlier
+classification of the global second-largest value, which occurs
+at h=2. The stability calculation here is written and does not
+require a quantum-operational interpretation.
