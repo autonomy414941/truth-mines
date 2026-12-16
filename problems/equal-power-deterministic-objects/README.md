@@ -15,3 +15,6 @@ Check whether the stronger connectivity of terminal vectors under single-coordin
 
 ## Branch / PR
 None.
+
+## Progress
+**Argument.** Use a fixed test client of [Lo and Hadzilacos, §3 and Fig. 3](https://ftp.cs.toronto.edu/csrg-technical-reports/357/dor.ps) ([report page](https://ftp.cs.toronto.edu/csrg-technical-reports/357/), [PODC 1997](https://doi.org/10.1145/259380.259428)). Their deterministic type DOR admits enrollments 0 to 5 from anyone, with duplicates generally poisoning the instance. Three processes each enroll their own index i then i+3 and reveal the order of the first two leaders. Each leader waits for another enrollment at the same level after its own, the helper waits for a leader before each of its enrollments. This is a test of linearizable implementation using an external client who may delay calls. At most one process is blocked at a time until a reply. Seek a direct bivalence proof against pulse implementations restricted just to this finite client. On the other side, combine DOR with pulses and recheck the two-process lower bound using an induction based on remaining steps.
