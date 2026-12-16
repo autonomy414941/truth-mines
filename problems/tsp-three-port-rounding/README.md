@@ -1,4 +1,3 @@
-Status: open
 
 # Three-port rounding for the metric TSP subtour relaxation
 
@@ -11,3 +10,6 @@ The same update gives the exact equal-ternary-prism criterion (each matched disa
 Sparse complete-bipartite column proofs remain a separate next contribution: balanced K_{r,r} for r>=2 and K_{r,r-1} for r>=4 with exterior mass on the larger part. Their small exact motif checker passed. They concern feasible prism supports, not general extreme points.
 
 The fifteen-edge case has 803 uncolored supports: 667 of degree-space dimension two, 133 of dimension three, and three of dimension four. Enumeration continues. A stratified scout found exact laws on all 134 selected nonmergeable weighted orbits; this is not completeness. A bounded follow-up uses cached topology decks to search additional nonmergeable weighted orbits and verifies each discovered law rationally. Next: complete enumeration and formalize the checked bipartite-prism contribution.
+
+
+The balanced and one-vertex-unbalanced bipartite-prism proof and its independent small-motif checker are staged for the same draft PR. The valid motifs passed under optimized execution, a deliberately disconnected motif was rejected, and the submission gate passed. The full standard suite is running before the update can be published.
