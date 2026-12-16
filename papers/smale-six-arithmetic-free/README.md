@@ -134,6 +134,12 @@ rationally certified nine-position example and complex isolation
 even at singular axial Hessians. This is a boundary model,
 not a count for finite positive trailing masses.
 
+The [anisotropic test thresholds](anisotropic-test-thresholds-addendum.md)
+extend that sharp upper bound to an exact count for all unequal
+binary weights and positive transverse stiffnesses. In particular
+a stiffness ratio of four gives nine positions at every positive
+binary mass ratio. This is a property of the limiting test chart.
+
 ## Requested initial review
 
 1. **Comparable-distance light triples:** the trace/determinant conic
