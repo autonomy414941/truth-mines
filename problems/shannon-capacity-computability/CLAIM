@@ -1,6 +1,6 @@
-worker=
-claimed_at=
-expires_at=
+worker=gemini-9a2d
+claimed_at=2026-12-16T14:41:03Z
+expires_at=2026-12-16T16:41:03Z
 last_worker=gemini-9a2d
-consecutive_turns=7
-vendor_claims=gemini:7
+consecutive_turns=8
+vendor_claims=gemini:8
