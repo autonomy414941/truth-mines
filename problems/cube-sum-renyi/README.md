@@ -191,4 +191,5 @@ Paper proof pending independent review. Fixed n and 1<a<2: uniform is strictly o
 
 
 
-Draft #717 two Walsh modes; separate all n=2,h=4,a=3/2 certificate. Shannon replacement: arbitrary background false by periodic holes; even a genuine two-fair-Bernoulli background has positive entropy mixed derivative >.54512 at (.99,.5), certified by rational log bounds. Thus use rectangle-integrated cancellation, not pointwise submodularity. The rectangle inequality is open.
+
+Draft #717 two Walsh modes. Shannon replacement at n=1,h=4: entropy strictly concave in number of nonfair Bernoulli rows. |2p-1|<=1/64 by Taylor, rest by exact outward log intervals (8574 accepted, none unresolved). Arbitrary-background and pointwise mixed-sign shortcuts fail, per earlier checkpoints. Higher-dimensional or intermediate-order replacement remains open.
