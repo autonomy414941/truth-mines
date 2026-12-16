@@ -99,8 +99,9 @@ Author audit of the late moving-cusp charts checked the normalized projection de
 
 
 
+
 ## Separate 4+2 chamber
 
-Draft 526 handles degenerate primaries and scalar sites except equal limiting light fractions with an even force-coordinate germ. The new complex pole argument shows that evenness requires a central primary or an equal antipodal primary pair. For noncollinear four-primary configurations only a centred equilateral triangle or an equal-opposite rhombus remains. Exact pole identity checked; independent review and the remaining symmetry cases are open. Near-equal-count candidates remain in the draft.
+Draft 526 handles degenerate primaries and scalar sites whose force-coordinate germ is not even, plus all unequal limiting light fractions. Higher complex pole coefficients exclude even germs in both remaining noncollinear four-primary symmetry classes (centred equilateral triangle and equal-opposite rhombus). The remaining general obstruction is a scalar restricted site at a collinear primary limit with equal light fractions. Exact pole algebra replay passed; independent review remains.
 
 Status: open
