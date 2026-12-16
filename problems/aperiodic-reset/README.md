@@ -14,9 +14,13 @@ Can we amortize merging edges of an invariant partial order to reduce the leadin
 
 No exclusions yet.
 
+## Extrema strategy
+
+Volkov's Lemma 4 repeatedly sends a current minimal element to some global maximum, spending at most n−K−i+1 with K global maxima and i current minima. The sum is worst at about n/3 minima and n/3 maxima. A possible improvement replaces current maximal elements sharing a common upper bound by that upper bound, and likewise for minima. This reduces the number of extrema required to cover the image. No amortization beyond the original estimate yet.
+
 ## Next
 
-Check the proof in the chain-of-orders paper. Model merging images via extrema versus elimination of a neighborhood. Compare the directed distances to extrema against the numbers of remaining distinct maximal and minimal states.
+Also test the general B2 lower bound n+floor(n/2)−2 via aperiodic maps on an automaton with a sink. Outside strong connectivity a stable order can have many isolated states, and a crossing of trajectories which is impossible in a partially monotone machine may still preserve aperiodicity.
 
 ## Branch / PR
 
