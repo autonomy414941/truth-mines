@@ -1,11 +1,11 @@
-Status: open
-
 # Mixed Tate for K3 surfaces over finite fields
 
 Goal: prove Tate surjectivity for mixed products. [Draft PR 569](https://github.com/tomato414941/truth-mines/pull/569) gives minimum-dimension and projection-degree results.
 
 ## Latest checkpoint
 
-An ample degree-two joint image with isolated singularities and a smooth projective SNC resolution must have one exceptional surface carrying the entire orbit of 2n(n-1) non-opposite two-axis Frobenius weights in H^2. The trace square supplies one such eigenvalue by the elliptic division-algebra argument; Poincare duality puts its inverse in H^2 of the resolution. It cannot come from H^2 of the divisor itself by ample weak Lefschetz. Leray and isolated support put it in H^2 of the exceptional fibers; the weight-two part of the SNC spectral sequence comes from the individual smooth exceptional surfaces. A single such surface then contains the entire orbit by rationality of its Frobenius polynomial, after extension to define all components.
+The degree-two necessary condition extends to normal ample joint images with nonisolated singularities and simple normal-crossing exceptional divisor. Either one smooth exceptional surface carries the entire orbit of 2n(n-1) two-axis weights (and hence has b2 at least 2n(n-1)+1), or the constructible first higher direct image on the singular curves has H^1 of dimension at least 2n(n-1).
 
-For the Picard-two height-ten example this requires a single surface with b_2 at least 181 and at least 45 eigenvalues of slope 0.8. For ordinary multiple points with smooth projective tangent cones the Betti formula forces at least one multiplicity to be seven or more. A singularity configuration with only exceptional surfaces whose eigenvalues lie in abelian extensions cannot work either. Nonisolated singularities and arbitrary higher-degree correspondences remain open. Draft PR 569 was updated and the static gate passed.
+In the H^2 Leray filtration the ambient weak-Lefschetz part has none of these weights. Over a dense open of each singular curve, the second direct image is Tate times a finite permutation action on curve components. Its non-Tate weight-two possibilities therefore come from exceptional surfaces at the remaining points; a single such surface containing any orbit member contains them all by rationality. If that alternative fails, all the weights must occur in the first-cohomology Leray term. On nonproper smooth curve strata with generic local-system rank r_i, normalization genus g_i, puncture count s_i and summed Swan conductor w_i, the Grothendieck–Ogg–Shafarevich estimate gives sum_i [r_i(2g_i+s_i-1)+w_i] at least 2n(n-1). This is 180 in the height-ten case. If all generic exceptional fibers have vanishing H^1, including trees of rational curves, the large-surface alternative remains mandatory even with nonisolated singularities.
+
+Draft PR 569 was updated and the static gate passed. Neither arbitrary singular curves nor the existence of a correspondence have been settled.
