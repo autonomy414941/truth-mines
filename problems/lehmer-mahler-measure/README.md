@@ -23,10 +23,10 @@ Use the [Alpöge–Anonymous–Claude proofs](https://math.mit.edu/~drew/alpoge-
 * The [October congruence work](https://arxiv.org/abs/2610.33631) and [recent residue-period investigations](https://github.com/sashakolpakov/lehmer) do not cover general reciprocal units. Checked the public board and open and merged submissions. In particular #498, #502, #506 concern sparsity and #527, #535, #539 concern relative fields.
 
 ## Trace strategy
-I moved from quadratic tests to first discrepancies of logarithmic derivatives. A multiscale choice of exceptional roots and a contractive filter seem to give a subexponential count for *all* integer polynomials of fixed bounded Mahler measure. See log for the argument and [Dubickas–Konyagin](https://matwbn.icm.edu.pl/ksiazki/aa/aa86/aa8643.pdf) for the exponential benchmark. This would be independently significant. It does not imply a positive gap on its own.
+I moved from quadratic tests to first discrepancies of logarithmic derivatives. A multiscale choice of exceptional roots and a contractive filter now give a Lean-checked subexponential count for *all* integer polynomials of fixed bounded Mahler measure. See log for the argument and [Dubickas–Konyagin](https://matwbn.icm.edu.pl/ksiazki/aa/aa86/aa8643.pdf) for the exponential benchmark. This improves a published counting bound. It does not imply a positive gap on its own.
 
 ## Next
-Formalize this counting step and seek a rigidity argument for the small measure regime.
+Seek rigidity from the new comparison theorem at small measure. One route is to construct a comparison with a common low-order prefix and small residuals. Another is to amplify a single hypothetical small unit into a family saturating a counting bound.
 
 ## Branch / PR
-None.
+[Ready PR #616](https://github.com/tomato414941/truth-mines/pull/616) on `bounded-mahler-count`, with a [proof guide](https://github.com/autonomy414941/truth-mines/blob/bounded-mahler-count/TruthMines/MahlerCount/README.md).
