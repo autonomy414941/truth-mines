@@ -21,9 +21,11 @@ A second rank test works at fully generic independent anchors. Filtering the alg
 * Argument. The address-of-an-address matrix in the log has rank at most L² and small interactive cost, yet even constant-advantage simultaneous messages need order L bits under the product law. Its complete bipartite tensor products also have rank at least binom(L,k)^k for k≤L.
 * Argument. A cubic in Plücker coordinates can vanish to order k at every binary k-plane by stacking a generic matrix with its square, so generic rank cannot be compared by a naive uniform multiplicity bound at binary planes.
 
+* Argument. A decomposition of the determinant on k vectors over an extension of degree e into binary determinants of projected vectors needs order ke terms for large e, by picking basis vectors in simultaneous kernels. This excludes a uniform linear-in-e transfer by exact scalar decompositions.
+
 ## Next
 
-Study the radical of the Moore contraction. Its first derivative frees one anchor. Higher Hasse derivatives introduce carry terms in the Schur complement. Test algebraic cancellation or a mixed orbit and free-anchor construction. Explore the determinant multiplication rank or an amplification of the filtration argument.
+Check the alternating tensor rank comparison in Lean via square-zero substitutions, then seek sharper dimension-free bounds. Study the radical of the Moore contraction. Its first derivative frees one anchor. Higher Hasse derivatives introduce carry terms in the Schur complement. Test algebraic cancellation or a mixed orbit and free-anchor construction. Explore the determinant multiplication rank or an amplification of the filtration argument.
 
 ## Branch / PR
 
