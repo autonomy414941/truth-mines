@@ -115,26 +115,26 @@ Since the radial spectral measure has mass at least \(1/3\) at zero, \(\int D\,d
 
 Replay with `node drafts/probabilistic-hadwiger-nelson/verify-spindle-needle-bound.cjs`. This is a bound for three colors, not an obstruction to six.
 
-## A four-color bound from a robust \(X_{23}\) certificate
+## A four-color bound from a robust \(X_{26}\) certificate
 
 The same needle objective for four colors satisfies
 \[
- \epsilon_4\ \ge\ \frac{13239595644}{18146957448793}
-       =0.000729576607\ldots.
+ \epsilon_4\ \ge\ \frac{21005781132}{24349133166209}
+       =0.000862691126974\ldots.
 \]
 For comparison, the table in Gwyn–Stavrianos, Section 2.6, gives \(1/2722\), while the 2198-edge 5-chromatic graph of [Heule–Przybocki, Theorem 1.1](https://arxiv.org/abs/2611.28518) directly gives \(1/2198\).
 
-This uses the \(X_{23}\) configuration of [Ambrus–Csiszárik–Matolcsi–Varga–Zsámboki](https://arxiv.org/abs/2207.14179) and the externally verified [rational certificate and its format](https://github.com/decalion89/chromatic-number-of-the-plane/blob/cb660f322dce47a773f347d39818ffc46e6ca72c/data/forbidden_distances/m1/README.md). The reused part is the bound
+This uses the \(X_{26}\) extension of the configurations introduced by [Ambrus–Csiszárik–Matolcsi–Varga–Zsámboki](https://arxiv.org/abs/2207.14179) and the externally verified [rational certificate and its format](https://github.com/decalion89/chromatic-number-of-the-plane/blob/cb660f322dce47a773f347d39818ffc46e6ca72c/data/forbidden_distances/m1/README.md). The reused part is the bound
 \[
  \psi_0 J_0(t)-\sum_i\lambda_i-\sum_{ij}u_{ij}J_0(r_{ij}t)\ge1
 \]
 and the fact that all indicated subset relations are congruences. Neither is asserted to be newly verified here. The new part is an extension of the certificate's finite-pattern inequality from independent sets to all subsets:
 \[
  Q(S)+\sum_{\text{unit }e\subseteq S} C_e \ge 0,\qquad
- \sum_e C_e=17734975071555/2^{40}.
+ \sum_e C_e=23845674775273/2^{40}.
 \]
 Here \(Q(S)=\psi_T+\sum_{i\in S}\lambda_i+\sum_{ij\subseteq S}u_{ij}+
- \sum_{(I,J,w)}w(\mathbf1_{I\subseteq S}-\mathbf1_{J\subseteq S})\), with the unit pairs omitted from the \(u\)-sum as in the source. The checker reconstructs the 47 unit pairs over \(\mathbb Q(\sqrt3,\sqrt{11})\) and evaluates \(Q\) on all \(2^{23}\) subsets via a subset zeta transform. All data are scaled by \(2^{40}\); each partial integer sum is bounded by the sum of absolute input coefficients, less than \(2^{53}\). Thus each integer operation of the binary64 transform is exact. For a unit pair \(e\), initialize \(C_e\) to the largest deficit among sets whose sole unit pair is \(e\). A final ordered pass increases one included penalty whenever its inequality is violated; there are three such increases. Earlier inequalities remain valid because no penalty is decreased.
+ \sum_{(I,J,w)}w(\mathbf1_{I\subseteq S}-\mathbf1_{J\subseteq S})\), with the unit pairs omitted from the \(u\)-sum as in the source. The checker reconstructs the 60 unit pairs over \(\mathbb Q(\sqrt3,\sqrt{11})\) and evaluates the extended inequality on all \(2^{26}\) subsets via subset zeta transforms, partitioning the masks into 32 slices by their highest five bits. All data are scaled by \(2^{40}\); each partial integer sum is bounded by the sum of absolute input coefficients, less than \(2^{53}\). Thus each integer operation of the binary64 transform is exact. For a unit pair \(e\), initialize \(C_e\) to the largest deficit among sets whose sole unit pair is \(e\). A final ordered pass increases one included penalty whenever its inequality is violated; there is one such increase. Earlier inequalities remain valid because no penalty is decreased.
 
 For one color of a periodic coloring, write \(\delta\) for its area fraction and \(f(r)\) for its same-color correlation. The expected values of all terms from congruent subsets cancel when the configuration is rotated and translated uniformly. The extended inequality therefore gives
 \[
@@ -145,6 +145,6 @@ Integrating the source's Bessel inequality against this color's radial spectral 
 \[
  \delta\le\psi_T+(\psi_0+\sum_e C_e)f(1).
 \]
-Sum over the four colors and use \(\sum\delta=1\). The source certificate gives \(1-4\psi_T=13239595644/2^{40}\) and \(\psi_0=411982377238/2^{40}\), producing the displayed fraction.
+Sum over the four colors and use \(\sum\delta=1\). The source certificate gives \(1-4\psi_T=21005781132/2^{40}\) and \(\psi_0=503458390936/2^{40}\), producing the displayed fraction.
 
-Download the [pinned input JSON](https://raw.githubusercontent.com/decalion89/chromatic-number-of-the-plane/cb660f322dce47a773f347d39818ffc46e6ca72c/data/forbidden_distances/m1/certificates/m1_x23.json), and run `node drafts/probabilistic-hadwiger-nelson/verify-four-color-bound.cjs <certificate.json>`. The checker validates the pinned input blob; the external Bessel and congruence checks remain upstream.
+Download the [pinned input JSON](https://raw.githubusercontent.com/decalion89/chromatic-number-of-the-plane/cb660f322dce47a773f347d39818ffc46e6ca72c/data/forbidden_distances/m1/certificates/m1_x26.json), and run `node drafts/probabilistic-hadwiger-nelson/verify-four-color-bound.cjs <certificate.json>`. The checker validates the pinned input blob; the external Bessel and congruence checks remain upstream.
