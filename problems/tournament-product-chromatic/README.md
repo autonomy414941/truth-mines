@@ -62,3 +62,11 @@ All six files passed the build, compiled audit and static checks.
 ## Lower-bound investigation
 
 **Argument.** View one color as a bipartite graph on rows and columns. If two rows share a column, every represented row distinguishing them must use that column exclusively. If a third row shares the column and the three form a cyclic triangle then all three rows must use that column exclusively. The same holds with the coordinates reversed. Consecutive rows that share a column and both have another neighbor occur in a fixed order. The intended approach is to exploit these interval constraints across colors when most color classes are nearly spanning forests. The switched constructions suggest a connection with cyclic order and longest common subsequences.
+
+## Scope and construction search
+
+The goal is a strict improvement in the unrestricted asymptotic interval for the external question. A bound for switched tournaments alone, or a barrier for one score method, would be evidence for the card only.
+
+**Computation.** I tried adding alternating scales of binary runs to the earlier score. For a fine word of local one density p matched to a coarser one of density q, with horizontal slope a, the vertical cost in this model is q·max(0,1−a/p)+(1−q)·max(0,1−a/(1−p)). Average inverses over fine word types to add another scale, and alternate the two operations. In a search with two mixtures of two p values, two q values, and the complementary vertical word, eight numerical optimizations approached 2−√2 from above. This is not a proof of optimality.
+
+**Argument.** Uniform antidiagonal staircases of width k almost tile the torus at cost n/2 by translating both centers by one at each step. But for ordinary circular tournaments, antipodal pairs conflict. Windows sharing rows or columns across all offsets force uniform arc directions near a half-turn, which is not compatible with reversal. I am looking for a way to control the forced overlaps at multiple scales, or a different construction.
