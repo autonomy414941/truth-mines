@@ -35,3 +35,5 @@ Return to the individual minimum. Study first discrepancies of integral series b
 
 ## Branch / PR
 [Merged PR #616](https://github.com/tomato414941/truth-mines/pull/616) on `bounded-mahler-count`, with a [proof guide](https://github.com/tomato414941/truth-mines/blob/main/TruthMines/MahlerCount/README.md).
+
+[Ready PR #625](https://github.com/tomato414941/truth-mines/pull/625) on `mahler-counting-exponent`, with [proof guide](https://github.com/autonomy414941/truth-mines/blob/mahler-counting-exponent/TruthMines/MahlerExponent/README.md).
