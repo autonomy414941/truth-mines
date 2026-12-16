@@ -1,0 +1,49 @@
+# A finite-graph duality for the probabilistic Hadwiger–Nelson problem
+
+**Review draft.** This note does not decide whether six colors suffice. It proves an equality of two optimization values, and does not yet have a Lean formalization.
+
+## Statement
+
+Fix an integer $k\ge2$. For a finite simple unit-distance graph $G$ with at least one edge, let $b_k(G)$ be the minimum fraction of edges whose endpoints agree in a labeling by $k$ colors. A unit-distance graph here need not include every unit-distance pair of its vertex set. For a measurable periodic coloring of the plane, let its defect be the probability of agreement across a unit segment with a uniform first endpoint modulo the period lattice and an independent uniform direction. Then
+
+$$\sup_G b_k$G$=\inf_{\text{measurable periodic }c}\Pr[c$X$=c(X+U)].$$
+
+The right side also equals the infimum over asymptotic colorings in Definition 3 of Bourgeat–Heinrich–Melotti–Robert. This addresses their [arXiv:1501.02441, Theorems 1–2](https://arxiv.org/abs/1501.02441), where this direction was left open beyond two colors. Gwyn–Stavrianos [arXiv:2008.07987, Definition 3.1, Theorem 3.7 and Conjecture 3.8](https://arxiv.org/abs/2008.07987) gave the finite weighted minimax version and posed the corresponding general-graph equality. The strongest external input below is the planar spectral rigidity theorem in OpenAI's [The Euclidean plane is not five-colorable, transfer section](https://github.com/openai/math/blob/d8a83e95f2784780115951f4e26343f0de305676/preprints/The-Euclidean-plane-is-not-five-colorable-September-23-2026/build/sections/transfer.tex).
+
+## Algebraic plane and weighted dual
+
+Use the algebraic plane $E=(\overline{\mathbb Q}\cap\mathbb R)^2$ and its algebraic rotation group $K$, as in the transfer section. Write $b$ for the supremum over finite unit-distance graphs in $E$ and nonnegative edge weights of sum one, using minimum weighted defect in place of $b_k(G)$. Restricting to algebraic vertex coordinates does not change the finite-graph supremum: a real unit-distance realization with distinct vertices satisfies polynomial equations and strict inequalities over $\mathbb Q$, so real closed field transfer gives an algebraic realization of the same listed edges and distinctness.
+
+For each finite edge list, the convex hull of the edge-defect vectors of all colorings meets the box of vectors with every coordinate at most $b$. Otherwise the nonnegative normal of a separating hyperplane, normalized to sum one, would yield a weighted defect strictly greater than $b$. The compactness of the probability measures on the compact metrizable space $[k]^E$, and the finite intersection property for these closed cylinder inequalities, now give a law whose defect on every algebraic unit edge is at most $b$. Average this law along a Følner sequence for the amenable discrete group $E\rtimes K$ and take a weak limit. The constraints remain closed and invariant under this action.
+
+The same compactness argument gives Gwyn–Stavrianos's general-graph equality when arbitrary random vertex colorings are interpreted as laws on the product space: use weak-* compactness of Radon laws, do not assume joint measurability in the vertex, and truncate summable edge weightings to finitely supported ones. The measurable-plane step is additional.
+
+## Transfer at positive defect
+
+In the invariant algebraic law, let $f_i$ be the indicator that the origin has color $i$. Take
+$$p_i=\mathbb E(f_i\mid\mathcal F_c),\qquad q_i=f_i-p_i.$$
+where $\mathcal F_c$ is the continuous factor of the cited transfer section. Then $p_i\ge0$ and $\sum_i p_i=1$. Both vectors are rotation-fixed. The scalar translation spectral measure of $q_i$ is invariant under the algebraic rotations and gives the continuous-character subgroup measure zero. The cited spectral rigidity theorem therefore says that this measure is a multiple of Haar measure on the dual of the discrete translation group. Its Fourier coefficient at any nonzero translation vanishes. The continuous and orthogonal subspaces are translation invariant, so for every $z\in E\setminus\{0\}$,
+$$\langle p_i,T_zp_i\rangle=\langle f_i,T_zf_i\rangle.$$
+This step uses the invariant law, not zero defect.
+
+The extended continuous representation has positive, constant-preserving operators $T_x$ for $x\in\mathbb R^2$. Strong continuity extends the defect bound to all real unit directions $u$:
+$$\sum_i\langle T_xp_i,T_{x+u}p_i\rangle=\sum_i\langle p_i,T_up_i\rangle\le b.$$
+Choose a jointly measurable representative of $(x,\omega)\mapsto (T_xp_i)(\omega)$. For example, approximate the strongly continuous $L^2(\Omega)$-valued map by simple functions on each bounded box and take a subsequence converging in the product space. The simplex constraints hold almost everywhere; fill the exceptional set arbitrarily. By Fubini, both endpoints are represented correctly for almost every $(x,u,\omega)$ under area, angular and probability measure.
+
+Partition the plane into half-open squares of diameter less than one. Use one independent uniform random number per square, independent also of the probability field, and choose the color by its cumulative probabilities at each point. Unit-distance endpoints necessarily belong to different squares. Thus their conditional agreement probability is exactly the inner product of their two probability vectors. This gives jointly measurable random hard colorings with expected area-and-angle defect at most $b$ on every bounded center window. It is unnecessary to posit an independent random variable for every point.
+
+On a square of side $L>2$, take a realization with integrated agreement rate on the centers of distance at least one from its boundary at most $b+\varepsilon$. Cut this realization to the square and periodically repeat it. Only centers within distance one of the boundary may see altered endpoints. Their area proportion is at most (4/L). This proves that the infimum of periodic defect is at most $b$.
+
+Conversely, rotating and translating any weighted finite graph uniformly relative to a period lattice makes the expected weighted defect exactly the periodic needle probability. The same lower bound for asymptotic colorings follows by cutting off a fixed-width boundary strip around each large square before averaging, or directly from Bourgeat et al.'s Theorem 2 in the unweighted case. Hence periodic and asymptotic infima agree once the weights have been removed.
+
+## Removing edge weights
+
+Fix $G$ with weights of sum one, and let $D$ be the finite set of its unoriented edge directions in $S^1/\{\pm1\}$. In the finitely generated abelian group generated by $D$, take a finite nonempty set $R$ with $|RD|/|R|$ as close to one as desired, using Følner sets (and adjoining the identity to the translation test set). Choose one algebraic rotation representative of each member of $R$. Rotate a copy of $G$ by every representative. The finitely many rotated vertex coordinates generate a finitely generated torsion-free additive subgroup $\Lambda\subset E$. In integer coordinates in a basis of $\Lambda$, take a large box $P$ and a common interior sub-box $P'$ so that, for every $t\in P'$, all copies translated by $t$ lie in $P$, and $|P'|/|P|\to1$ as the box grows. Translate original coordinates first if desired; the argument uses only the finite coordinate offsets.
+
+Let $H$ be the simple edge union of these rotated, translated copies. Every labeling of $H$ incurs total weighted defect at least (|R||P'|,b_k(G,w)) when summed over the copies. An actual unoriented edge of $H$ can be counted at most once per original edge of $G$: its direction fixes the rotation class, the representative is fixed, and its endpoints then fix the translation. Thus its total coefficient is at most one. There are at most $|RD||P|$ distinct edges, since for each unoriented direction one can fix an orientation, and its starting point lies in $P$. Consequently
+$$b_k$H$\ge b_k(G,w)\,\frac{|R|}{|RD|}\,\frac{|P'|}{|P|}.$$
+Taking the two box limits in this order proves that the unweighted finite supremum is $b$. The argument does not claim a result about induced unit-distance graphs with the extra edges counted without weights.
+
+## Review request and verification boundary
+
+Please check the use of algebraic rotation-invariant spectral rigidity at nonzero defect, especially the jointly measurable representative and independent-square rounding. Also check the edge multiplicity bound in the unweighting step. No numerical bounds or Lean proof are asserted. The equality does not compute its common value for (k=6).
