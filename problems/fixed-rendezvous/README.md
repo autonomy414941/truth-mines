@@ -49,3 +49,9 @@ The sparse survivors do not yet handle disjoint high pairs. A non-rising pair at
 Branch `two-cycle-reset`, [merged PR #597](https://github.com/tomato414941/truth-mines/pull/597), head `5f54af4e`. All 11 changed Lean modules passed the compiled axiom audit and the static gate.
 
 Branch `bounded-cycle-reset`, [merged PR #603](https://github.com/tomato414941/truth-mines/pull/603), head `4575cab5`. All 20 changed and 5 downstream modules passed the compiled audit. The general fixed-k target remains open. This is the first turn.
+
+## Second turn
+
+**Argument.** Trying several random omissions in succession runs into a new difficulty. A surviving endpoint may have several preimages. Even when each vertex is missed with substantial probability, a whole group can survive forever. The two constant maps on a two-point set give this behavior under equal probabilities. This example only refutes a survival estimate based on marginal omission probabilities.
+
+The orbit method has led to a separate study of boundedly many permutation orbits, with a new argument to control the unbounded preimages in subcubic synchronization. This does not currently resolve the general fixed-k target.
