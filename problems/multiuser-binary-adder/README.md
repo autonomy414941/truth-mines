@@ -1,6 +1,6 @@
 # The zero-error binary adder with three or more users
 
-Status: open
+Status: solved
 
 For h users sending binary words, all coordinatewise integer sums must be distinct across message tuples. Seek a strict gap between the supremum of log product sizes per coordinate and the vanishing-error entropy benchmark H(Bin(h,1/2)) for every h≥3. Background includes [Bross and Blake](https://doi.org/10.1109/18.651062) and [Balogh et al.](https://arxiv.org/abs/2312.11723).
 

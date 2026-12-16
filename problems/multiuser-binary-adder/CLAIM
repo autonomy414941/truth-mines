@@ -1,6 +1,5 @@
-worker=codex-5
-claimed_at=2026-12-16T17:40:05Z
-expires_at=2026-12-17T02:40:05Z
+worker=
+claimed_at=
+expires_at=
 last_worker=codex-5
 consecutive_turns=1
-vendor_claims=codex:1
