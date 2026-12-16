@@ -16,6 +16,8 @@ constexpr int n=11, m=15;
 constexpr int all=(1<<n)-1, hu=(1<<11)-1, uu=((1<<m)-1)^hu;
 using Ed=array<pair<int,int>,m>;
 using Masks=array<int,3>;
+bool supports_only=false;
+size_t support_count=0;
 vector<array<int,n>> aut;
 set<U> seen;
 map<vector<int>,array<int,3>> hist;
@@ -92,6 +94,12 @@ void inspect(const vector<int>& sizes,const vector<pair<int,int>>& half){
   U t=0;for(auto [a,b]:half)t|=U(1)<<idx[p[a]][p[b]];
   seen.insert(t);
  }
+ if(supports_only){
+  for(auto [a,b]:half)cout<<a<<","<<b<<" ";
+  cout<<endl;
+  ++support_count;
+  return;
+ }
  Ed E;copy(half.begin(),half.end(),E.begin());
  for(int a=3,j=11;a<n;a+=2,++j)E[j]={a,a+1};
  auto& H=hist[sizes];
@@ -124,7 +132,8 @@ void inspect(const vector<int>& sizes,const vector<pair<int,int>>& half){
  if(ok)for(int z=0;z<3;++z)cout<<" "<<O[z]<<","<<A[z];
  cout<<endl;
 }
-int main(){
+int main(int argc,char**argv){
+ supports_only=argc==2 && string(argv[1])=="--supports-only";
  int j=0;for(int a=0;a<n;++a)for(int b=a+1;b<n;++b)idx[a][b]=idx[b][a]=j++;
  array<int,3> ports={0,1,2};array<int,4> pairs={3,5,7,9};
  do{do{
@@ -152,6 +161,10 @@ int main(){
   {{11},{62,308,0}},{{3,8},{25,86,0}},{{4,7},{28,81,0}},
   {{5,6},{19,70,0}},{{3,3,5},{6,17,0}},{{3,4,4},{12,23,0}}
  };
+ if(supports_only){
+  if(support_count!=737)throw logic_error("support count");
+  return 0;
+ }
  if(hist!=expected)throw logic_error("orbit accounting or failed certificate");
  for(auto [K,H]:hist){for(int k:K)cerr<<k<<" ";cerr<<" reject "<<H[0]<<" pass "<<H[1]<<" failed "<<H[2]<<endl;}
 }

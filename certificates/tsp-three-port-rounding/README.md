@@ -99,7 +99,9 @@ out, not Lean-formalized.
 covers the complete region having a residual unit edge. Its integer
 orbit count is 1,250 extreme orbits. It also supplies 235 distinct
 non-half-integral unit-free extreme orbits, with strict-metric
-exposure on a cubic quotient. That latter search is not exhaustive.
+exposure on a cubic quotient. That latter search is not exhaustive. The same note proves the
+complete real subregion of eleven-slot residual supports of maximum
+degree two, including five additional quarter-integral extreme orbits.
 
 The [general local support bound](local-support-bound.md) gives at
 most n+m-1 positive residual edges at an extreme with m >= 1 prescribed

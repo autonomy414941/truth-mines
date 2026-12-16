@@ -115,3 +115,32 @@ sufficiently large integer to every off-diagonal edge to obtain strict
 positive triangle inequalities without changing the optimum. This
 shows that the sampled real extensions are not merely
 non-optimal fractional decompositions.
+
+## Complete real subregion with two-factor support
+
+Independently of the sampled 235 branched-support orbits, there is
+a complete theorem for all eleven-slot residual supports of maximum
+degree two. If a residual edge has weight one, it is in the
+unit-chain result. Otherwise every slot has exactly two residual
+neighbors, and the support is a two-factor. It suffices to check
+each face with such a support allowed: its vertices with a zero
+on the support have a residual unit, because both degrees adjacent
+to the zero still have sum one. Vertices positive throughout the
+support are handled as follows.
+
+The labeled cycle generator of the eleven-slot half-integral proof
+has a support-only mode, before filtering by half-integral cut
+feasibility. It gives 737 two-factor support orbits. The slot
+degree equations force an odd cycle to be half throughout. Each
+even cycle has one parameter, with alternating values t and 1-t.
+Of the support orbits, 344 have even cycles, and there are at most
+two even cycles per support. On each such support the verifier
+intersects all union-of-pairs cut halfspaces with the unit interval
+or square, using exact rational intersection of the active boundaries.
+Among vertices positive on the support, there are six non-half-integral
+cases, giving five distinct weighted orbits; all five are
+quarter-integral. Each has a verified robust three-state law.
+The other positive vertices are half-integral, already covered.
+Convexity therefore certifies the entire real degree-at-most-two
+subregion. This result is exhaustive for that face family but
+does not cover every unit-free eleven-slot support.

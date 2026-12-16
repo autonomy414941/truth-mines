@@ -157,3 +157,10 @@ name = "reject-empty-eleven-slot-law"
 kind = "negative"
 argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_eleven_real_samples.py", "--test-empty"]
 timeout_seconds = 30
+
+[[claims.checks]]
+name = "eleven-real-two-factor-region"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_eleven_cycle_real.py", "{build_dir}/eleven_half"]
+timeout_seconds = 120
+expect_stdout_contains = ["PASS all five quarter-integral eleven-slot two-factor extremes"]
