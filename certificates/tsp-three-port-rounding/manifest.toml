@@ -705,3 +705,25 @@ sha256 = "9be0e6eeb4c050d079ffc5af5e851f4a6e777cbc2834e387ff9e7a6061496b2d"
 [[claims.inputs]]
 path = "width4_multi_5_package.json"
 sha256 = "b96ddf07ee3a0af63111d5f9cf37707437a754ef3ddaf6cb28c03728b0a44b97"
+
+[[claims]]
+id = "fundamental-cycle-deletion"
+summary = "Replay the heavy-cycle obstruction and its exact deletion-rounding repair."
+tier = "standard"
+
+[[claims.inputs]]
+path = "fundamental_cycle_law.json"
+sha256 = "df5d6d287e7f832fb8df51d31c843faa1bc878911c5ec7670462d9839c74bc21"
+
+[[claims.checks]]
+name = "exact-cycle-deletion-law"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_fundamental_cycle_law.py"]
+timeout_seconds = 30
+expect_stdout_contains = ["PASS 17 exact Euler states and local deletion laws"]
+
+[[claims.checks]]
+name = "reject-corrupted-cycle-law"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_fundamental_cycle_law.py", "--negative"]
+timeout_seconds = 30
