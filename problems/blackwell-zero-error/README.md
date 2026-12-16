@@ -21,3 +21,9 @@ Combine the two directional Kraft inequalities with a lower bound on tilted path
 ## Branch / PR
 
 No submission yet.
+
+## Candidate upper bound
+
+Use two local predictors with nonnegative amplitudes, whose squares sum to at most one. For each fixed message at one end the sum of squared path amplitudes over all opposite messages is at most one, since a perfect code always distinguishes them. Thus the sum of products of left and right amplitudes is at most the square root of the product of the alphabet sizes.
+
+Try an induction for the reverse bound on any perfect history rectangle of sizes a and b with n remaining steps, namely (ab)^(17/16) times 0.615^n. Let x be the active fraction within a local history, and c=(1−x)^(17/16), u=x^(17/16) times the output-zero amplitude when active, v similarly for one. It suffices to ensure cc' + uc' + cu' + vv' ≥ 0.615 for every two active fractions. A grid computation suggests 0.6152 is possible. The resulting symmetric upper rate about 0.623415 would strictly separate fixed-length zero error from vanishing error. It would leave the Shannon inner point open.
