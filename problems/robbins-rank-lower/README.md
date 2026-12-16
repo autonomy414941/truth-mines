@@ -8,7 +8,7 @@ Improve the lower bound on the limiting optimal expected rank in the full-inform
 
 ## Central gap
 
-The full history enters the Bellman equation. A global lower bound must protect against every stopping rule. Seek a deterministic comparison function whose cost of one rejection is tractable on ordered scores. Test functions additive in order statistics rather than additive in unordered points.
+The full history enters the Bellman equation. A global lower bound must protect against every stopping rule. Seek a deterministic comparison function whose cost of one rejection is tractable on ordered scores. A fixed number of retained scores with simple discard charges converges slowly. Move to a time-dependent correction of the cost of the hyperbolic threshold 2.
 
 ## Ruled out
 
@@ -16,7 +16,7 @@ The full history enters the Bellman equation. A global lower bound must protect 
 
 ## Next
 
-Use scale-invariant residual time and score. For the potential C plus the sum of f_i(x_i) over ranked earlier scores, integrate over acceptance and rejection at a threshold. Check whether the resulting ordered path inequalities can be solved and verified sufficiently sharply.
+Force acceptance of the first record with scaled score below B. The cost of this modification is at most the positive part of 1+B−exp(−B)−V. Conditional on the set of earlier scores, the time of its lowest point is uniform. Thus the event of no forced record is an exact mixture over a lower cutoff on earlier scores. Subtract a time-dependent allowance C from the comparison rule. The instantaneous gain then has a common deductible 2C−C′ in logarithmic time, which can be distributed over the two sides of the comparison threshold separately. Numerical testing suggests a bound above 2.27. Need rigorous compound Poisson integration and tail bounds.
 
 ## Branch / PR
 
