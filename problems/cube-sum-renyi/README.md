@@ -202,4 +202,5 @@ Paper proof pending independent review. Fixed n and 1<a<2: uniform is strictly o
 
 
 
-Draft #717 fair l1 ball. Separate paper result: h=4, all complement-symmetric input laws, no coefficient or density bound, for a>=a_* through 2, a_* in (1.2,1.25) defined by (4/9)^a-(4/3)6^(-a)=2/9. Two-row block operator PSD on global-even functions yields m3^2<=m2*m4. Prior in-project a>=1.5 covered; below threshold and odd mixtures open.
+
+Draft #717 fair l1 ball. Complement-symmetric h=4 proof via two-block PSD for C>=B^2 (a>=a_* near 1.21). Below threshold this method genuinely fails on admissible products: explicit 4-bit complement-even f has m4<0 at a=17/16 (integer-root interval certificate). This does not refute optimality; need combined 6m2+4m3+m4 estimate.
