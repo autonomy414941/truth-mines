@@ -57,3 +57,11 @@ should leave convexity intact for small fixed ε. Averaging the
 four objectives cancels first variations. The tangential square
 term should outweigh the radial one, giving a cubic gain over
 even the best radial profile.
+
+**Lean (turn 1).** The unrestricted lower bound is checked in
+NewtonResistance.LowerBound, theorem Admissible.lower_bound.
+For every concave u on the open unit disk with values in [0,M],
+M≤1/10000, J(u)≥π(1−M+M²/2−10M³). The interior deficit bound
+and dilation integration above work with the total Fréchet
+derivative, without any smoothness assumption. The next steps
+are sharp radial comparison and the nonradial competitors.
