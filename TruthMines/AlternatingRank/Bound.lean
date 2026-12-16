@@ -8,7 +8,7 @@ The statement keeps the even and odd cases together in natural numbers.
 
 namespace TruthMines.AlternatingRank
 
-private theorem charge_eq (b k : ℕ) :
+theorem charge_eq (b k : ℕ) :
     charge b k = (32^(k/2) * 4^(k%2) * b) / 3^(k/2) := by
   unfold charge
   have he : 2^k = (4:ℕ)^(k/2) * 2^(k%2) := by
@@ -20,7 +20,7 @@ private theorem charge_eq (b k : ℕ) :
   congr 1
   ring
 
-private theorem charge_double (b k : ℕ) : 2 * charge b k ≤ charge b (k+1) := by
+theorem charge_double (b k : ℕ) : 2 * charge b k ≤ charge b (k+1) := by
   rw [charge_eq, charge_eq, Nat.le_div_iff_mul_le (by positivity)]
   have he := Nat.div_mul_le_self (32^(k/2) * 4^(k%2) * b) (3^(k/2))
   rcases Nat.mod_two_eq_zero_or_one k with h | h
