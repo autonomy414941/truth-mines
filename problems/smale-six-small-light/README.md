@@ -96,8 +96,9 @@ Author audit of the late moving-cusp charts checked the normalized projection de
 
 
 
+
 ## Separate 4+2 chamber
 
-Draft 526 has equal-primary count 4968, uniform candidate bounds 4936–4968 and three-contrast count layers. A horizontal odd split shifts the two-pair threshold by order S^(8/9). Adding the second odd split separates the two folds by order S and yields successive counts 4968/4966/4964/4962/4960, with the odd-stage boundary cases counted as distinct configurations. Exact coefficients and static checks passed; independent analytic review is pending. Next: sharp lower count and parameters away from the local transition.
+Draft 526 transfers small-two-light finiteness to any fixed positive four-primary vector with no scalar restricted site, uniformly in a neighbourhood. Complex four-body distance finiteness replaces primary nondegeneracy; a finite proper projection and fixed-mass annulus handle a soft light pair. The remaining local obstruction is a scalar restricted site, resolved in the square-centre example but not generally. The near-equal count candidate and asymmetric folds remain recorded in the draft. New transfer is analytic, not Lean-verified or independently reviewed.
 
 Status: open
