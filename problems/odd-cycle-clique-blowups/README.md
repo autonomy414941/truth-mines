@@ -14,7 +14,9 @@ and χ(J)=2m+⌈m/d⌉. The new necessary condition is
 
     m/(2d−1) < k < m/d.
 
-For d=2 the first remaining pair is m=5, k=2, hence n=12.
+The last-step argument below also handles m=(2d−1)k−1 when dk<m.
+For d=2 the first remaining pair after this refinement is m=7, k=3,
+hence n=17.
 A vertex of K_n^J assigns a word of length m to each row of the cycle.
 Two vertices are adjacent exactly if equal entries across them never
 occur at adjacent positions in J.
@@ -50,6 +52,22 @@ keep all colors outside the compressed palette. This costs just k
 colors per additional row. All surviving rows cannot be clean since
 that gives an n-coloring of J.
 
+## Last-step refinement (argument only)
+
+In fact the sweep can save one more color at the very last step.
+Assume dk<m and m=(2d−1)k−1. At the last step, rows 0,...,2d−1 are clean.
+Their odd-indexed rows lose at most k labels per two-step move,
+so rows 1 and 2d−1 share at least m−(d−1)k > 0 labels. For each
+survivor choose any such common label b. It avoids row 0 both locally
+and across edges, by row 1. Every label on row 2d avoids b both
+locally and across edges, by row 2d−1. Consequently one can compress
+row 2d against row 0 and the single extra position b together. These
+m+1 positions are injective and compatible across edges. This leaves
+m+k−1 colors, exactly the budget 2m−(2d−2)k. The previous step has
+k more colors and can use ordinary compression. This excludes the
+previous first residual instance d=2, m=5, k=2. This observation is
+outside the formal theorem.
+
 ## Next
 
 The last step is the bottleneck. If the preceding 2d rows are clean,
@@ -58,8 +76,11 @@ steps of two along this path. The final row avoids both endpoints,
 so has at most dk distinct labels. Can one compress against both
 endpoints at once while preserving agreement across edges? The endpoint
 labels in common can have different positions in their respective rows.
-Deleting one row may destroy injectivity of the second. Already for d=2,
-k=2, m=5 one needs to save one additional color in the last step.
+Deleting one row may destroy injectivity of the second. For d=2,
+k=3, m=7 one needs two extra positions. The common-label method can
+supply one per disjoint block of (d−1)k+1 indices of row 1, but here
+that would require 8 indices. Seek a way to share the spare index
+without losing compatibility.
 
 ## Branch / PR
 
