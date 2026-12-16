@@ -16,8 +16,10 @@ The fixed-d constant and sharp order are proved in #554. The remaining question 
 
 ## Next
 
-Test the prediction q(C_q(d)-s log q+H(d)) → s(exp(2d log 2/s)-1). For a single isolated duplicate at input distance k, swapping the two letters with the interior deleted earns 2sd^k log 2 in ambiguity. The corresponding adjacent equal output pair has probability s² d^(k-1). Need a uniform upper bound for nearby multiple coincidences and rare long skips, and a symmetric Markov source realizing the corresponding output tilt.
+Test the prediction q(C_q(d)-s log q+H(d)) → s(exp(2d log 2/s)-1). For a single isolated duplicate at input distance k, swapping the two letters with the interior deleted earns 2sd^k log 2 in ambiguity. The corresponding adjacent equal output pair has probability s² d^(k-1). The symmetric source with transition weights s plus a bonus u=exp(2d log 2/s)-1 on repeats becomes a chain with base weight one after geometric thinning. Lean now checks the lower bound s log(q+u)-H(d)-O_d(1/q²), via the first-flag swap and a boundary correction valid at every blocklength.
+
+Prove the matching converse. For input ax, if keeping a makes output ay more probable than dropping it and y starts with b, the excess ambiguity can be charged to a triple aaa or alternating pair abab. For distant matches charge at arbitrarily small prices to the second and third positions of the trace of x. The output score should bound the cost of the two collision patterns by a potential at repeated suffixes.
 
 ## Branch / PR
 
-[Ready PR #554](https://github.com/tomato414941/truth-mines/pull/554), branch large-alphabet-deletion. The infimum of normalized block information suprema is the definition of capacity in Lean.
+[Merged PR #554](https://github.com/tomato414941/truth-mines/pull/554), branch large-alphabet-deletion. The infimum of normalized block information suprema is the definition of capacity in Lean.
