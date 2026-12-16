@@ -1,6 +1,6 @@
 # Sharp bias versus geometric rank
 
-Status: open
+Status: solved
 
 [Chen–Zhao §7.3](https://arxiv.org/pdf/2607.21015#page=15) ask how analytic and geometric rank depend on order. The diagonal over the binary field already disproves order-independence in one direction. Aim for the sharp dependence in that direction.
 
@@ -47,3 +47,7 @@ Argument to check. Use s = 2k slots and L = kn vertices per slot, with weights n
 Review. PR 675 was closed after independent review on significance. The reviewers found the formal proof faithful but did not consider the exponential base improvement over the assembled Bshouty benchmark sufficient. Keep this branch as a resource for attacking the sharp base. Do not resubmit the same estimate.
 
 Lean. The reverse construction now works for all s ≥ 2. Take L = sn, s slots with L vertices of weights max(0,2n−j) for 0 ≤ j < L, and edges of total weight ≥ L. The hypergraph follows the Aharoni–Holzman–Krivelevich integrality gap. Degree L extension products with different cyclic shifts for each edge give ground AR ≥ L²−sL and GR ≤ L(2n+1), forcing factors ≥ s/2 over each fixed finite field. For the very same tensor AR after extension of degree m is ≥ L²−sL for gcd(m,L)=1 and ≤ L(2n+1) for L dividing m. Thus for s ≥ 3 and n ≥ 5 the ordinary limit in Chen–Ye Theorem 4.3 does not exist. Reworking the geometric bound directly via free coordinates, to remove dependence on the closed branch before submitting independently.
+
+Lean. [PR 678](https://github.com/tomato414941/truth-mines/pull/678) now proves these estimates and nonconvergence independently of the closed branch. It uses a generic point over the splitting field and the trace-dual transform to recover the free coordinates. All 15 compiled module checks and the static gate passed. Computation checked all cyclic incidences and counted ground zeros by the first nonzero vertex for binary (s,n) = (3,1), (3,2), (3,5), (4,2). For (3,5) the ground AR is about 223.414 and the order-four tensor satisfies A_(15k) ≤ 165 and A_(15k+1) ≥ 180 for all k ≥ 1.
+
+The sharp order-three bias comparison and the negative answer to Chen–Zhao §7.3 are established. The exact exponential rate in one direction and the best linear coefficient in the other remain open. Next investigate sharpness of the published d/2 bound on slice-rank descent over perfect fields via averaging scalar combinations of the edge outputs, separately under sharp-slice-descent.
