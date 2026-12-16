@@ -193,4 +193,5 @@ Paper proof pending independent review. Fixed n and 1<a<2: uniform is strictly o
 
 
 
-Draft #717 two Walsh modes. New paper subcase h=4,a=3/2: any number of disjoint Walsh supports of sizes >=2, arbitrary signs/amplitudes summing absolutely <=1. Orthogonal first moments bound likelihood variance; bounded R<=16 makes rational curvature dominate negative tangent. Overlapping mixed supports and general finite h remain open.
+
+Draft #717 head 1faa9e8f extends h=4,a=3/2 to arbitrary independent Walsh supports (degree >=2, overlaps allowed); analytic Bessel/curvature proof and strict rational margin. Existing two-mode checker independently passes 15747 cases under Python -O. Metadata still lists two modes. Independent review, binary-dependent supports, and general h/order remain open.
