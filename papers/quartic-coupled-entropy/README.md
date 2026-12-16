@@ -1,19 +1,21 @@
-# A 3.750 bound for quartic Boolean phases
+# A 3.749 bound for quartic Boolean phases
 
 **Draft, conditional on the cited component bounds until independently
 reviewed.** For a Boolean polynomial P of algebraic degree at most four
 over the binary field, let f=(-1)^P, I be total influence on the fair cube,
 and H be its Fourier entropy in bits. The proposed bound is
 
-    H(f) <= (15/4) I(f) = 3.750 I(f).
+    H(f) <= (3749/1000) I(f) = 3.749 I(f).
 
 [Mergen's December 8 quartic attempt, Claims 1–3](https://www.gokhanmergen.com/agentic-information-theory/problems/log-sobolev-hypercube-sharp.html)
 reports 3.795, and the four-coordinate point sign gives a lower bound of
 about 3.40248. We reuse the component structure and all but one component
 estimate from that research note, not the numerical 3.795 conclusion.
 The changes are selective physical conditioning, a joint budget for
-the two entropy estimates of the previously limiting singleton, and an
-affine-factor grouping for high influences near 1/4. We do not
+the two entropy estimates of the previously limiting singleton, an
+affine-factor grouping for high influences near 1/4, and a linear
+activation-syndrome measurement with a paired budget for its exceptional
+high pivots. We do not
 claim the component structure, ordinary probe bounds, or the interpolated
 entropy method as new. This is not a bound for unbounded algebraic degree.
 There is no Lean proof in this Draft.
@@ -52,18 +54,44 @@ probability is 2^(-t-1), the value needed in the original pair estimates.
 Additional Fourier conditioning on R minus M only decreases entropy;
 the ordinary retained high directions are not used as medium probes.
 
-Let Z be the full squared Fourier law and (W_L,W_R,Y_J) the mixed
-Walsh/physical law with J in the original basis. Partial Parseval gives
-(W_L,W_R) the same marginal as (Z_L,Z_R). Entropic uncertainty as used
-in the cited Claim 3 gives
+### Conditioning on activation syndromes
 
-    I(W_L;Y_J | W_R) <= H(Z_J | Z_L,Z_R).
+Let Z be the full squared Fourier law. For each low component U, its
+activation as a function of the physical J inputs is the projection
+of any endpoint's affine support onto J. If its rank after fixing J
+is t, this projection has codimension 3-t. Collect all these activation
+equations and let N be the binary span of their linear parts, of rank d.
+Let E be the d-bit physical syndrome given by a basis of N. The
+activation event of every component is determined by E. First apply
+the Walsh transform on L and R, giving Fourier labels W_L,W_R.
+Partial Parseval identifies their marginal with Z_L,Z_R. Measuring E
+without observing any further physical information averages the usual
+physical slices with the same E value. Thus all singleton/pair B
+bounds that only use activation, the active ranks, or their probe
+marginals still apply with E. A rank-one component of size three,
+when t=1 or t=2, has the additional B estimate below.
 
-Interpolate at lambda=2311/10000 between bounding H(Z_U|Z_R) directly and
-bounding H(W_U|W_R,Y_J) on physical slices. By subadditivity across low
-components and the preceding uncertainty inequality, the total budget
-is the sum of H(Z_R), the interpolated low-component terms, and
-(1+lambda) H(Z_J|Z_L,Z_R).
+Projecting the J-frequency label onto its coset C modulo N commutes
+with measuring E: each character defining E acts by frequency
+translation inside the coset. Conditional on W_L,W_R,C, the J state
+lies on a frequency coset of size 2^d. In that subspace the E and
+Fourier measurements are mutually unbiased: summing each physical
+syndrome character over its coset yields the d-bit Walsh matrix, up
+to unit phases. Choose d pivot coordinates T on which restriction of
+N is invertible; within a fixed C the Fourier outcome is specified
+by Z_T. The Maassen–Uffink inequality therefore gives
+H(E|W_L,W_R,C)+H(Z_T|Z_L,Z_R,C)>=d. Because the two measurements
+commute, ignoring C leaves the same mixed law used for E. Hence
+
+    I(W_L;E | W_R) <= d-H(E|W_L,W_R,C)
+                    <= H(Z_T|Z_L,Z_R,C).
+
+In the interpolation at lambda=93/400, the total budget is now the
+sum of H(Z_R), the interpolated low-component terms A_U/B_U,
+the original H(Z_J|Z_L,Z_R), and the *extra*
+lambda H(Z_T|Z_L,Z_R,C). For nonexceptional charged high directions
+we pessimistically keep the previous (1+lambda) multiplier; an
+exceptional high direction only pays it if selected in T.
 
 ## Selective charge for high coordinates
 
@@ -83,17 +111,16 @@ b(t)/t <= 4 b(1/4). The certificate checks the slope inequality. Write B0=4 b(1/
 
 ### Grouping high coordinates near 1/4
 
-Let tau=17/64. By Kasami–Tokura–Azumi,
+Let tau=9/32 and call a charged high coordinate exceptional if its
+binary derivative has no affine linear factor and its influence is
+below tau. By Kasami–Tokura–Azumi,
 [Corollary 1(2)](https://doi.org/10.1016/S0019-9958(76)90355-7),
-a cubic polynomial with weight fraction strictly between 1/4 and 17/64
-has an affine linear factor. Indeed the cited no-linear-factor corollary
-allows only weight fraction 17/64 in the interval (1/4,9/32).
-A polynomial of degree at most two has no weights in the narrower open
-interval by the quadratic weight formula. We need no factor assertion
-at exact weight 1/4, since those directions now stay in R and all probe
-upper bounds still allow influence 1/4.
+every such derivative has normalized weight 17/64. Polynomials of
+degree at most two have no weights strictly between 1/4 and tau by
+the quadratic weight formula. Weight exactly 1/4 stays in R so all
+probe upper bounds still apply.
 
-Let V be the charged high coordinates j in J with t_j=I_j<tau.
+Let V be the remaining charged high coordinates j in J with t_j=I_j<tau.
 For each choose a factor ell_j of its binary exponent derivative:
 D_j P is zero on ell_j=0. This factor is independent of j, since
 D_j P is independent of that input and is nonzero. Every coordinate k
@@ -138,7 +165,7 @@ derivative bound. Concavity in t therefore gives a charge at most
 per unit influence. This improves the two-bit partner charge by
 keeping the low witness in the conditioning.
 
-Fix eta=389/1250. Order charged coordinates outside V before V.
+Fix eta=13/40. Order charged coordinates outside V before V.
 Split V into three disjoint groups, in this priority order:
 
 * If a factor coordinate k lies outside V and has I_k<=eta, put j in
@@ -209,7 +236,7 @@ assignment, the interpolated singleton cost is bounded by
 
     (1-lambda) H(V|K) + lambda H(V|K,E).
 
-Write z=6807/100000, q*=(1/2+z,3/8-2z,z), and
+Write z=681/10000, q*=(1/2+z,3/8-2z,z), and
 r*=((3/8-z)/3,2(3/8-z)/3,z). Use Bernoulli references
 w_j/(w_j+q*_j) and w_j/(w_j+r*_j) respectively. Cross-entropy
 makes the bound affine in r and s, with constant
@@ -225,10 +252,10 @@ For any gamma>=0 the affine upper bound is
        + (1/2) max_j(c_j-j gamma) + (3/8) gamma.
 
 The checker supplies a rational gamma close to c_1-c_0 and
-bounds the expression divided by p strictly below 3.749655.
+bounds the expression divided by p strictly below 3.748727.
 For comparison, leaving these two estimates independent at the same
-lambda yields approximately 3.753772 for this singleton instead of
-3.749655. The checker certifies both values to emphasize that the
+lambda yields approximately 3.752846 for this singleton instead of
+3.748727. The checker certifies both values to emphasize that the
 same-table constraint, not a change in rounding, drives the saving.
 No realization or optimality of the reference probabilities is claimed.
 
@@ -259,6 +286,67 @@ influence is below 3.612372 and bounds both the direct and slice
 costs by conditioning. This replaces the earlier separate-endpoint
 row near 3.752641.
 
+## Assigning exceptional pivots
+
+Choose the basis of N from original activation equations, keeping each
+row's component provenance. The restriction of this basis to T is an
+invertible square matrix. A nonzero determinant gives a matching of
+all columns to distinct basis rows at nonzero entries. Therefore
+each exceptional pivot may be assigned to one low component that
+contributed a matched row. A component receives at most 3-t such
+assignments. Nothing is charged to an exceptional nonpivot beyond
+its base conditional bound b(17/64), and exceptional pivots are
+not in the outside gate budget above, since eta>17/64.
+
+For an assigned rank-two singleton there is at most one exceptional
+pivot j, and its nonzero matrix entry means that flipping j toggles
+this singleton's activation. Together with the two medium probes,
+j gives three independent support columns. Let K count the medium
+Fourier bits and Q be the high Fourier bit at j. For V=1, (K,Q)
+has its fair independent-probe law. For V=0 write b_k for
+Pr(K=k,Q=1,V=0), keeping r_k and q_k from the coupled singleton.
+The entire charged high cost and the singleton row are bounded by
+
+    (1-lambda)H(V|K)+lambda H(V|K,E_i)+(1+lambda)H(Q|V,K).
+
+Here E_i is the singleton activation bit determined by E. It is enough
+for the high element of both entropy charges to use its own low
+singleton and these two probes, even though W_R and other low bits are
+available.
+
+There is a finite exact constraint on the three mass vectors (r,q,b).
+Fix the physical input outside the singleton and the three probe
+coordinates. Its derivative is supported at exactly one point of that
+three-bit cube; translate that point to zero. Translations do not
+change a full Fourier marginal and simply translate the spatial
+activation label in the mixed marginal. Let s be the minus section
+of the sign on the three probes, normalized to s(0)=1, and let W_0
+and W_1 be its two unnormalized two-bit Walsh transforms according
+to the high pivot's physical bit. At medium label k, put u=W_0(k)-1
+and v=W_1(k). The contributions to r,q,b, in units of 1/64, are
+respectively 2u^2, 2(u^2+v^2), and (u-v)^2. These are averaged over
+spatial restrictions, and the medium label is then aggregated by
+its cardinality. Thus the same nine entries are in the convex hull
+of 128 local tables. The certificate uses cross-entropy references
+and an affine majorant on every such point, with the constraints
+sum k*q_k<=3/8 and sum b_k=13/64. It bounds the whole pair cost
+divided by p+17/64 by 3.745448. This is a finite convex certificate,
+not a claim that its optimizer is globally realizable.
+
+For any other component, the potential excess of an assigned
+exceptional pivot over its target influence share is at most the
+positive part of (1+lambda)b(17/64) - (3.749)(17/64).
+The certificate budgets that excess up to 3-t times per component.
+For a rank-one three-vertex component with t<3, within each active
+high syndrome the low component activates over the remaining inputs
+with probability 2^(1-t). Its spectral entropy is at most
+h(2^(1-t))+3*2^(1-t) by including the switch and the three bits.
+The high-syndrome activation probability is 2^t p, giving B<=5/4
+for t=1 or 2; this leaves room for up to two pivot excesses. For
+t=3 it has no activation row and takes its original direct bound.
+Exceptional pivots matched to a rank-two singleton are already
+paid in the joint row and incur no separate excess.
+
 ## Other component costs and verification
 
 The certificate copies the scalar costs of the remaining original
@@ -266,7 +354,7 @@ component rows, including the rank-three medium singleton and the
 other interacting pairs. For larger components the marginal costs dominate
 both the direct and slice bounds by partial Parseval and conditioning.
 The charge per unit of influence is at most the maximum over all rows,
-which is strictly below 15/4. The largest rows are the shared high-group budget and the coupled singleton. The normalized
+which is strictly below 3749/1000. The largest row is the unpaired rank-two singleton. The normalized
 bound also includes constant signs, for which H=I=0.
 
 Run the standard-library-only exact scalar certificate with

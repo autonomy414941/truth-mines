@@ -1,6 +1,7 @@
 """Standard-library rational certificate for the quartic entropy budget."""
 from fractions import Fraction as F
 from functools import lru_cache
+from itertools import product
 
 
 def require(condition, message):
@@ -54,9 +55,9 @@ def cross(p, q):
 
 
 p = F(1, 8)
-lam = F(2311, 10000)
+lam = F(93, 400)
 one = 1-lam
-target = F(15, 4)
+target = F(3749,1000)
 a_hi = h(p)
 a_lo = p*down(1/p)+(1-p)*down(1/(1-p))
 b = entropy(F(13,16), *[F(1,16)]*3)
@@ -98,19 +99,18 @@ joint_pair = ((1-w_pair)*up(1/u_pair)
 pts["joint pair t3"] = joint_pair/(2*p)
 
 # Tangent majorant for the charged high-coordinate conditional entropy.
-t = F(1,4)
-z = (t-p/2)/(1-p)
-f_t_upper = p+(1-p)*h(z)
-f_t_lower = p+(1-p)*(z*down(1/z)+(1-z)*down(1/(1-z)))
-require(t*up((1-z)/z) <= f_t_lower, 'high-row tangent check failed')
-B0 = f_t_upper/t
-tau = F(17,64)
-zz = (tau-p/2)/(1-p)
-ftau = p+(1-p)*h(zz)
-ftau_lower = p+(1-p)*(zz*down(1/zz)+(1-zz)*down(1/(1-zz)))
-require(tau*up((1-zz)/zz) <= ftau_lower, 'far high tangent check failed')
-B1 = max((1+lam)*ftau/tau, h(F(1,4))/F(1,4))
-eta = F(389,1250)
+def high_reference(t):
+    z = (t-p/2)/(1-p)
+    lower = p+(1-p)*(z*down(1/z)+(1-z)*down(1/(1-z)))
+    upper = p+(1-p)*h(z)
+    require(t*up((1-z)/z) <= lower, 'high conditional tangent check failed')
+    return upper/t
+
+B0 = high_reference(F(1,4))
+tau = F(9,32)
+exceptional = F(17,64)
+B_exceptional = high_reference(exceptional)
+eta = F(13,40)
 def partner(v):
     b, c = v-p/2, 1-v-p/2
     a = F(1,4)-p/2
@@ -119,28 +119,35 @@ def partner(v):
 def h_lower(x):
     return x*down(1/x)+(1-x)*down(1/(1-x))
 
-b, c, a = F(3,16), F(11,16), F(3,16)
+b0, c0, a0 = F(3,16), F(11,16), F(3,16)
 require(up(F(11,3)) <
-        4*(p+b*h_lower(a/(2*b))+c*h_lower(a/(2*c))),
+        4*(p+b0*h_lower(a0/(2*b0))+c0*h_lower(a0/(2*c0))),
         'conditional partner tangent check failed')
-
-ze = (eta-p/2)/(1-p)
-feta = p+(1-p)*h(ze)
-feta_lower = p+(1-p)*(ze*down(1/ze)+(1-ze)*down(1/(1-ze)))
-require(eta*up((1-ze)/ze) <= feta_lower, 'outer high tangent check failed')
-B_eta = max((1+lam)*feta/eta, h(eta)/eta)
+B_eta = max((1+lam)*high_reference(eta), h(eta)/eta)
 require(B0 > 2, 'invalid crossover')
 require((1+lam)*B0 >= B_eta, 'shared budget increasing-side slope failed')
 require(2*(1+lam) <= (1+lam)/eta+B_eta, 'shared budget decreasing-side slope failed')
 x_cross = 1/(eta*(B0-2))
-pts["far high coordinates not in gate budget"] = B1
+pts["far high coordinates not in gate budget"] = max((1+lam)*high_reference(tau),h(F(1,4))/F(1,4))
 pts["near high external partner"] = (1+lam)*partner(eta)
 pts["near high internal partner"] = (1+lam)*(B0+partner(tau))/2
 pts["near/far high shared budget"] = ((1+lam)*B0*x_cross+B_eta)/(1+x_cross)
+pts["exceptional high nonpivot"] = B_exceptional
+
+# Pay only the possible excess of a nonpaired exceptional pivot from its
+# matched activation row. The high-coordinate target share is paid separately.
+excess = max(F(0), exceptional*((1+lam)*B_exceptional-target))
+for key, count, low_mass in (
+    ("singleton t0",3,p), ("singleton t1",2,p),
+    ("isolated pair",2,2*p), ("pair t<=2 with medium neighbor",2,2*p),
+    ("rank two component",1,3*p), ("rank one >=4",2,4*p)):
+    pts[key+" with exceptional pivots"] = pts[key]+count*excess/low_mass
+pts["rank one three vertices with exceptional pivots"] = (
+    one*pts["rank one three vertices"] + (lam*F(5,4)+2*excess)/(3*p))
 
 # Joint singleton cross-entropy certificate. Alpha and beta are nonnegative
 # free dual levels bounded separately; gamma handles the first-moment budget.
-q2 = F(6807,100000)
+q2 = F(681,10000)
 q = (F(1,2)+q2, F(3,8)-2*q2, q2)
 r = ((F(3,8)-q2)/3, 2*(F(3,8)-q2)/3, q2)
 w = (F(1,32), F(1,16), F(1,32))
@@ -155,10 +162,36 @@ alpha = max(x-j*gamma for j,x in enumerate(d0))
 beta = max(x-j*gamma for j,x in enumerate(c0))
 fix = sum(x*(one*up(1+y/x)+lam*up(1+z/x)) for x,y,z in zip(w,q,r))
 pts["coupled singleton t2"] = (fix+F(3,8)*alpha+F(1,2)*beta+F(3,8)*gamma)/p
+# Critical rank-two singleton matched to an exceptional high pivot.
+# Enumerate the 128 possible three-bit minus sections with the point sign
+# normalized at the origin. Integer counts are scaled by 64.
+Q = tuple(map(F,(".564660",".245679",".064661")))
+R = tuple(map(F,(".169417",".152059",".053524")))
+U = tuple(map(F,(".229",".236865",".241647")))
+g,n = F(".229127"), F("2.158582")
+cost_q = [one*up(1+x/y)+(1+lam)*up(1/(1-u)) for x,y,u in zip(w,Q,U)]
+cost_r = [lam*up(1+x/y) for x,y in zip(w,R)]
+cost_b = [(1+lam)*up((1-u)/u) for u in U]
+fix_pair = (1+lam)*p+sum(x*(one*up(1+y/x)+lam*up(1+r/x)) for x,y,r in zip(w,Q,R))
+fiber_costs = []
+for tail in product((1,-1),repeat=7):
+    section = (1,)+tail
+    rr, qq, bb = [0]*3, [0]*3, [0]*3
+    for k in range(4):
+        a,b = (sum(section[x+4*j]*(-1)**((x&k).bit_count()) for x in range(4))-(j==0)
+               for j in (0,1))
+        i = k.bit_count()
+        rr[i] += 2*a*a
+        qq[i] += 2*(a*a+b*b)
+        bb[i] += (a-b)**2
+    fiber_costs.append(sum(qq[i]*(cost_q[i]-g*i)+rr[i]*cost_r[i]
+                           +bb[i]*(cost_b[i]-n) for i in range(3))/64)
+pts["singleton t2 matched exceptional pivot"] = (
+    fix_pair+max(fiber_costs)+g*F(3,8)+n*F(13,64))/(p+exceptional)
 for label, value in pts.items():
     require(value < target, f'{label} exceeds target: {float(value)}')
     print(f"{label}: {float(value):.9f}")
-print("All rational interval upper endpoints are below 15/4.")
+print("All rational interval upper endpoints are below 3.749.")
 
 c2_u, c2_v = F(379,400), F(337,400)
 terms = (1,2,1)
