@@ -1,6 +1,6 @@
 # Upper bound for two-dimensional oriented site percolation
 
-Status: open
+Status: solved
 
 ## Target
 
@@ -30,8 +30,8 @@ Use a matrix-product potential over a half-line with common diffusive tails. A w
 
 ## Next
 
-Track independent review. Further progress toward the exact threshold may need a richer matrix product or a multi-scale construction.
+Further progress toward the exact threshold may need a richer matrix product or a multi-scale construction.
 
 ## Branch / PR
 
-oriented-site-survival, [PR 584](https://github.com/tomato414941/truth-mines/pull/584).
+oriented-site-survival, [PR 584](https://github.com/tomato414941/truth-mines/pull/584), merged after both independent reviews and CI passed.
