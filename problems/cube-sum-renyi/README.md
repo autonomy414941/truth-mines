@@ -151,4 +151,5 @@ Paper proof pending independent review. Fixed n and 1<a<2: uniform is strictly o
 
 
 
-Finite-h paper result: for each fixed (n,h), strict uniform optimality persists into neighborhoods of orders 1 and 2, by endpoint uniqueness, compactness, and negative-definite Hessians at uniform. Use Shannon subadditivity plus the binomial endpoint for order 1, and Gu Prop. 3.8 for order 2. Interval widths are not uniform; the middle remains open.
+
+Finite-h paper result: strict uniform optimality persists near orders 1 and 2 for fixed (n,h). Near 2, an explicit width is lambda/[6(h^2+h(h-1)2^n)], where r=1/(2n) and lambda=2h*2^(2-2h)*[(r-sin r)/pi]^n. Fourier Hessian is bounded below by lambda via the low-frequency Gram matrix; Young's inequality bounds loss in the Hessian when lowering the order. This does not cover the middle.
