@@ -31,7 +31,7 @@ ultimate target is the characteristic-zero problem.
 
 ## Turn 1, revised strategy
 
-**Argument, to be checked in Lean.** A stronger target than excluding
+**Lean.** A stronger target than excluding
 letter weights is to rule out cancellation by *every* finite
 simultaneous component in a matching model, even when the components
 can have arbitrary shapes. Split occurrences of each letter into
@@ -45,7 +45,7 @@ matrix products of successive U_inv(t)^* U_s recording paths.
 This includes the one-port squared-turn model. It allows hidden
 matching states with different conditional transition laws.
 
-**Argument.** Every directed pair of ports admits a finite branch,
+**Lean.** Every directed pair of ports admits a finite branch,
 since otherwise a nonbacktracking paired path would persist to
 every depth, violating decay by Cauchy-Schwarz. If every finite
 product tree balances, glue any branch to a fixed branch at the
@@ -56,7 +56,7 @@ U_t D_t V_t^*, up to nonsingular diagonal scalings, with inverse
 blocks negating one another. This flow reduction does not assume
 regularity or a preassigned local cancellation rule.
 
-**Argument.** On each side form the controllability Gramians
+**Lean.** On each side form the controllability Gramians
 F_t from reduced path products. H = I + sum U_t F_t U_t^*
 satisfies U_t^* H U_t = F_t + F_inv(t). For arbitrary nonzero
 paired subspaces L_t = L_inv(t), W = span U_t L_t has dimension
@@ -69,6 +69,25 @@ pair gives at least dim L_t. The identity term contributes a
 strict gain. Apply to the ranges and row spaces of the D_t and
 use Sylvester's rank bound to exclude rank one.
 
-This would obstruct the finite-state component mechanism. It
+This obstructs the finite-state component mechanism. It
 does not exclude extra equalities in a particular quotient, or
 coefficients depending on the entire outcome of a matching.
+
+**Lean.** The finite tests theorem gives a single list of component
+profiles that catches *all* pairs of complex type weightings, with one
+test per root type pair and one per pair of ports of a generator.
+Summability of the observed squared word probabilities suffices,
+summing over the hidden matching states before squaring. A six-letter
+two-colour example with all cross-intersections nonempty has decay
+ratio 8/9.
+
+**Next argument.** Advance from potential trees to actual finite
+random matchings. Expose one of the finite tests adaptively by
+requesting simultaneous steps to unused vertices of specified types.
+While a positive fraction of every type remains, permutation switching
+bounds each conditional success probability below by a uniform
+constant. Repeat linearly many times for exponentially small failure.
+A realized test should force its total to vanish if all synchronized
+components balance, by telescoping the flow. This would exclude even
+type weightings selected after seeing the whole matching, with an
+error small enough to handle subexponential conditioning.
