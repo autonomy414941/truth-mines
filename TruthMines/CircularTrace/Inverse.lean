@@ -15,9 +15,9 @@ noncomputable section
 open Finset Real LargeAlphabetDeletion RepeatChannel MultiTrace AverageTrace
 open scoped ComplexConjugate
 
-variable {x y w u U V : Bits} {p : Parameter} {i j k l m n N R M r s d : ℕ}
+variable {ι : Type} {x y w u U V : List ι} {p : Parameter} {i j k l m n N R M r s d : ℕ}
 variable {a b c t δ ε E H B L K A S X Y : ℝ} {z v q α β γ : ℂ}
-variable {f g : Signal} {P Q : Experiment Bits} {σ τ : Sym}
+variable {f g : List ι → ℂ} {P Q : Experiment Bits} {σ τ : Sym}
 
 lemma inverse_unit (hz : Disk 0 δ r z) (hr : r*δ ≤ rate p/2) :
     ‖inverseStep p z‖ ≤ 1 := by
@@ -53,7 +53,7 @@ lemma inverse_bound (hf : State 0 δ r f) (H : Room p 1 δ R N B)
         (↑(r+1:ℕ):ℝ)*δ ≤ (↑R+1)*δ).trans H.width)
     have ht := Nat.le_of_succ_le hr
     have he : ‖invTest p f []‖ ≤ 0 := by simp [h0]
-    have hh (u : Bits) (b : Sym) (hu : u.length < N) :
+    have hh (u : List ι) (b : ι) (hu : u.length < N) :
         ‖invTest p f (u++[b])‖ ≤ exp (-0)*‖invTest p f u‖ +
           ((4^r/rate p)*B^r)*exp (-0*u.length) := by
       rw [inv_dynamic p f _ _ _ (force_step f z r b),neg_zero,exp_zero,one_mul,

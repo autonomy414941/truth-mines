@@ -15,9 +15,9 @@ noncomputable section
 open Finset Real LargeAlphabetDeletion RepeatChannel MultiTrace
 open scoped ComplexConjugate
 
-variable {x y w : Bits} {p : Parameter} {i j k l m n N R r s d : ℕ}
+variable {ι : Type} {x y w : List ι} {p : Parameter} {i j k l m n N R r s d : ℕ}
 variable {a b c t u δ E B L : ℝ} {z v q : ℂ}
-variable {f g h : Bits → ℂ} {α β γ : ℂ}
+variable {f g h : List ι → ℂ} {α β γ : ℂ}
 
 namespace State
 
@@ -29,7 +29,7 @@ lemma bound (hf : State a δ r f) (H : Room p a δ R N B) (hr : r ≤ R)
   | mix _ _ hm ih₁ ih₂ => exact norm_mix hm (ih₁ hr hx) (ih₂ hr hx)
   | @step r f z hz h0 hs ih =>
     have ht := Nat.le_of_succ_le hr
-    have hu : ∀ (u : Bits) (b : Sym), u.length < N →
+    have hu : ∀ (u : List ι) (b : ι), u.length < N →
         ‖f (u++[b])‖ ≤ exp (-0)*‖f u‖ + 4^r*B^r*exp (-0*u.length) := by
       intro u b hu
       rw [force_step f z r,neg_zero,exp_zero,one_mul,zero_mul,exp_zero,mul_one]
@@ -53,10 +53,10 @@ lemma forget (hf : State a δ r f) (H : Room p a δ R N B) (hr : r ≤ R)
     exact norm_mix hm (ih₁ hr hx) (ih₂ hr hx)
   | @step r f z hz h0 hs ih =>
     have ht := Nat.le_of_succ_le hr
-    let g (u : Bits) := f (w++u)-f u
+    let g (u : List ι) := f (w++u)-f u
     have hinit : ‖g []‖ ≤ B^(r+1) := by
       simpa [g,h0] using (step hz h0 hs).bound H hr (x := w) (by omega)
-    have hu : ∀ (u : Bits) (b : Sym), u.length < N-w.length →
+    have hu : ∀ (u : List ι) (b : ι), u.length < N-w.length →
         ‖g (u++[b])‖ ≤ exp (-a)*‖g u‖ + 4^r*B^(r+1)*exp (-a*u.length) := by
       intro u b hu
       have hh := ih b ht (x := u) (by omega)

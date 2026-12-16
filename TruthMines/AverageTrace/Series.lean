@@ -15,10 +15,10 @@ noncomputable section
 open Finset Real LargeAlphabetDeletion RepeatChannel MultiTrace
 open scoped ComplexConjugate
 
-variable {x y w : Bits} {p : Parameter} {i j k l m n N R r s d : ℕ}
+variable {σ : Type} [Inhabited σ] {x y w : List σ} {p : Parameter} {i j k l m n N R r s d : ℕ}
 variable {a b c t u δ E B L : ℝ} {z v q : ℂ}
 variable {f g h : Bits → ℂ} {α β γ : ℂ}
-variable {P Q : Mark}
+variable {P Q : MarkOn σ}
 
 abbrev Row := ℕ → ℂ
 
@@ -27,7 +27,7 @@ variable {F G : Row}
 def series (N d : ℕ) (F : Row) (z : ℂ) :=
   ∑ i ∈ range (N-d), z^i*F (d+i)
 
-def diff (P : Mark) (x y : Bits) : Row := fun i => readAt P x i-readAt P y i
+def diff (P : MarkOn σ) (x y : List σ) : Row := fun i => readAt P x i-readAt P y i
 
 lemma sum_norm_const {ι : Type} {s : Finset ι} {f : ι → ℂ}
     (h : ∀ i ∈ s, ‖f i‖ ≤ L) : ‖∑ i ∈ s, f i‖ ≤ s.card * L := by
@@ -71,20 +71,21 @@ lemma series_polynomial (N d : ℕ) (F : Row) (α : ℂ) :
   refine ⟨∑ i ∈ range (N-d), (C α * X)^i*C (F (d+i)),fun z => ?_⟩
   simp only [series,eval_finsetSum,eval_mul,eval_pow,eval_C,eval_X]
 
-lemma Pairing.zero (h : Pairing x y N d) (P : Mark) (hi : i < d) :
+lemma Pairing.zero (h : Pairing x y N d) (P : MarkOn σ) (hi : i < d) :
     diff P x y i = 0 := sub_eq_zero.mpr (readAt_common h.split P hi)
 
-lemma Pairing.diff_le (h : Pairing x y N d) (H : Room p a δ R N B) (hP : Live a δ r P)
+lemma Pairing.diff_le [Marks σ] (h : Pairing x y N d) (H : Room p a δ R N B) (hP : Live a δ r P)
     (hr : r ≤ R) (i : ℕ) : ‖diff P x y i‖ ≤ 2*B^r := by
   rw [diff,two_mul]
   exact (norm_sub_le _ _).trans (add_le_add (hP.bound H hr h.left.le i)
     (hP.bound H hr h.right.le i))
 
-lemma Pairing.total (h : Pairing x y N d) (P : Mark) (z : ℂ) :
+lemma Pairing.total (h : Pairing x y N d) (P : MarkOn σ) (z : ℂ) :
     totalMark z P x-totalMark z P y = z^d*series N d (diff P x y) z := by
   simp only [totalMark,h.left,h.right,← sum_sub_distrib,← mul_sub]
   exact series_expand h.proper.le (fun _ hi => h.zero P hi) z
 
+omit [Inhabited σ] in
 lemma Pairing.drop (h : Pairing x y N d) (hk : k ≤ d) :
     Pairing (x.drop k) (y.drop k) (N-k) (d-k) := by
   refine ⟨by rw [List.length_drop,h.left],by rw [List.length_drop,h.right],

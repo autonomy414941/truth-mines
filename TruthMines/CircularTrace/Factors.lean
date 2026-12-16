@@ -19,15 +19,15 @@ variable {x y w u U V : Bits} {p : Parameter} {i j k l m n N R M r s d : ℕ}
 variable {a b c t δ ε E H B L K A S X Y : ℝ} {z v q α β γ : ℂ}
 variable {f g : Signal} {P Q : Experiment Bits} {σ τ : Sym}
 
-lemma geometric_state (hz : Disk a δ 1 z) (ha : 0 ≤ a) (ht : 0 ≤ δ) :
-    State 0 δ 1 (fun x => z^x.length/4) := by
-  let f (x : Bits) := (z^x.length-1)/2
+lemma geometric_state {ι : Type} (hz : Disk a δ 1 z) (ha : 0 ≤ a) (ht : 0 ≤ δ) :
+    State 0 δ 1 (fun x : List ι => z^x.length/4) := by
+  let f (x : List ι) := (z^x.length-1)/2
   have hh : State 0 δ 1 f := by
     refine .step (hz.weaken le_rfl ha ht le_rfl) (by simp [f]) (fun b => ?_)
     have hu : ‖(z-1)/2‖ ≤ 1 := by
       rw [norm_div,show ‖(2:ℂ)‖=2 by norm_num,div_le_iff₀ (by norm_num)]
       exact (norm_sub_le _ _).trans (by rw [norm_one]; linarith [hz.unit ha])
-    convert (State.scalar (a := 0) (δ := δ) (r := 0) hu) using 1
+    convert (State.scalar (ι := ι) (a := 0) (δ := δ) (r := 0) hu) using 1
     funext x
     simp only [f,List.length_append,List.length_singleton,pow_succ]
     ring

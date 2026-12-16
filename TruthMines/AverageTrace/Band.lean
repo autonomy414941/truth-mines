@@ -15,16 +15,17 @@ noncomputable section
 open Finset Real LargeAlphabetDeletion RepeatChannel MultiTrace
 open scoped ComplexConjugate
 
-variable {x y w : Bits} {p : Parameter} {i j k l m n N R r s d : ℕ}
+variable {σ : Type} [Inhabited σ] [Marks σ]
+variable {x y w : List σ} {p : Parameter} {i j k l m n N R r s d : ℕ}
 variable {a b c t u δ E B L : ℝ} {z v q : ℂ}
-variable {f g h : Bits → ℂ} {α β γ : ℂ}
-variable {P Q : Mark}
+variable {f g h : List σ → ℂ} {α β γ : ℂ}
+variable {P Q : MarkOn σ}
 variable {W : ℕ → ℝ}
-variable {S U : List Tone} {T : Tone}
-variable {G : List Gate} {g₀ : Gate}
-variable {A C D : Curve} {ν : ℂ}
+variable {S U : List (Tone σ)} {T : Tone σ}
+variable {G : List (Gate σ)} {g₀ : Gate σ}
+variable {A C D : Curve σ} {ν : ℂ}
 variable {M : ℝ}
-variable {K : Row} {J : Row → Curve}
+variable {K : Row} {J : Row → Curve σ}
 
 def trig (U : Finset ℕ) (c z : Row) : Row := fun j => ∑ i ∈ U, c i * z i ^ j
 
@@ -36,15 +37,15 @@ def Band (N : ℕ) (b M : ℝ) (K : Row) :=
     ∀ j < N, ‖K j-trig U c z j‖ ≤ exp (-(11*M/2))
 
 /-- The mask enters a latest term or an earlier history linearly. -/
-structure Action (N : ℕ) (b δ : ℝ) (r : ℕ) (M : ℝ) (J : Row → Curve) : Prop where
+structure Action (N : ℕ) (b δ : ℝ) (r : ℕ) (M : ℝ) (J : Row → Curve σ) : Prop where
   sub : ∀ F G x j, J F x j - J G x j = J (fun i => F i-G i) x j
-  bound : ∀ F t, 0 ≤ t → (∀ i < N, ‖F i‖ ≤ t) → ∀ x : Bits, x.length = N →
+  bound : ∀ F t, 0 ≤ t → (∀ i < N, ‖F i‖ ≤ t) → ∀ x : List σ, x.length = N →
     ∀ j < N, ‖J F x j‖ ≤ exp (M/4)*t
   expand : ∀ U c z x j, J (trig U c z) x j =
     ∑ i ∈ U, c i * J (fun k => z i ^ k) x j
   wave : ∀ z : ℂ, ‖z‖ = 1 → ‖1-z‖ ≤ 10^6*b →
-    ∃ (e : ℂ) (F : Curve), ‖e‖ ≤ 2 ∧ Mode N b δ r 1 F ∧
-      ∀ x : Bits, x.length = N → ∀ j < N, J (fun k => z^k) x j = e * F x j
+    ∃ (e : ℂ) (F : Curve σ), ‖e‖ ≤ 2 ∧ Mode N b δ r 1 F ∧
+      ∀ x : List σ, x.length = N → ∀ j < N, J (fun k => z^k) x j = e * F x j
 
 lemma trig_bound {U : Finset ℕ} {c z : Row} (h : ∀ i ∈ U, ‖z i‖ = 1)
     (j : ℕ) : ‖trig U c z j‖ ≤ ∑ i ∈ U, ‖c i‖ := by

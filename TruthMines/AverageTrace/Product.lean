@@ -15,22 +15,22 @@ noncomputable section
 open Finset Real LargeAlphabetDeletion RepeatChannel MultiTrace
 open scoped ComplexConjugate
 
-variable {x y w : Bits} {p : Parameter} {i j k l m n N R r s d : ℕ}
+variable {ι : Type} {x y w : List ι} {p : Parameter} {i j k l m n N R r s d : ℕ}
 variable {a b c t u δ E B L : ℝ} {z v q : ℂ}
-variable {f g h : Bits → ℂ} {α β γ : ℂ}
+variable {f g h : List ι → ℂ} {α β γ : ℂ}
 
 namespace State
 
-private lemma coefficient (hz : ‖z‖ ≤ 1) (r : ℕ) : ‖z/4^(r+1)‖ ≤ 1/4 := by
+lemma coefficient (hz : ‖z‖ ≤ 1) (r : ℕ) : ‖z/4^(r+1)‖ ≤ 1/4 := by
   rw [norm_div,norm_pow,show ‖(4:ℂ)‖=4 by norm_num]
   exact div_le_div₀ zero_le_one hz (by norm_num)
     (by simpa using pow_le_pow_right₀ (by norm_num : (1:ℝ) ≤ 4) (by omega : 1 ≤ r+1))
 
 private lemma two_steps (hz : Disk a δ (r+1) z) (hv : Disk a δ (s+1) v)
     (ha : 0 ≤ a) (hδ : 0 ≤ δ) (hf : f [] = 0)
-    (h₁ : ∀ b : Sym, State a δ (r+(s+1)) (fun x => (f (x++[b])-z*f x)/4^r * g x))
-    (h₂ : ∀ b : Sym, State a δ (r+1+s) (fun x => f x * ((g (x++[b])-v*g x)/4^s)))
-    (h₃ : ∀ b : Sym, State a δ (r+s) (fun x =>
+    (h₁ : ∀ b : ι, State a δ (r+(s+1)) (fun x => (f (x++[b])-z*f x)/4^r * g x))
+    (h₂ : ∀ b : ι, State a δ (r+1+s) (fun x => f x * ((g (x++[b])-v*g x)/4^s)))
+    (h₃ : ∀ b : ι, State a δ (r+s) (fun x =>
       (f (x++[b])-z*f x)/4^r * ((g (x++[b])-v*g x)/4^s))) :
     State a δ (r+1+(s+1)) (fun x => f x*g x) := by
   have hh := hz.mul hv ha hδ

@@ -15,13 +15,13 @@ noncomputable section
 open Finset Real LargeAlphabetDeletion RepeatChannel MultiTrace
 open scoped ComplexConjugate
 
-variable {x y w : Bits} {p : Parameter} {i j k l m n N R r s d : ℕ}
+variable {ι : Type} {x y w : List ι} {p : Parameter} {i j k l m n N R r s d : ℕ}
 variable {a b c t u δ E B L : ℝ} {z v q : ℂ}
-variable {f g h : Bits → ℂ} {α β γ : ℂ}
+variable {f g h : List ι → ℂ} {α β γ : ℂ}
 
-def weighted (z : ℂ) (f : Signal) (x : Bits) := z^x.length * f x
+def weighted (z : ℂ) (f : List ι → ℂ) (x : List ι) := z^x.length * f x
 
-lemma inv_geometric (p : Parameter) (z c : ℂ) (x : Bits) :
+lemma inv_geometric (p : Parameter) (z c : ℂ) (x : List ι) :
     invTest p (weighted z (fun _ => c)) x = inverseStep p z ^ x.length * c := by
   induction x using List.reverseRecOn with
   | nil => simp [weighted]
@@ -31,8 +31,8 @@ lemma inv_geometric (p : Parameter) (z c : ℂ) (x : Bits) :
     simp [pow_succ]
     ring
 
-private lemma weighted_step (p : Parameter) (f : Signal) (z v : ℂ) (r : ℕ)
-    (u : Bits) (b : Sym) :
+private lemma weighted_step (p : Parameter) (f : List ι → ℂ) (z v : ℂ) (r : ℕ)
+    (u : List ι) (b : ι) :
     invTest p (weighted z f) (u++[b]) =
       inverseStep p (z*v) * invTest p (weighted z f) u +
       (z*4^r/rate p) * invTest p (weighted z
@@ -69,7 +69,7 @@ lemma State.inverse (hf : State a δ r f) (H : Room p a δ R N B)
       (le_trans (by gcongr; exact_mod_cast (show 1+(r+1) ≤ R+1 by omega)) H.width)
     rw [neg_div] at hu
     have hinit : ‖invTest p (weighted z f) []‖ ≤ 0 := by simp [weighted,h0]
-    have hh : ∀ (u : Bits) (b : Sym), u.length < N →
+    have hh : ∀ (u : List ι) (b : ι), u.length < N →
         ‖invTest p (weighted z f) (u++[b])‖ ≤ exp (-(a/8))*‖invTest p (weighted z f) u‖ +
           (4^r/rate p)*B^r*exp (-(a/8)*u.length) := by
       intro u b hlen

@@ -15,14 +15,15 @@ noncomputable section
 open Finset Real LargeAlphabetDeletion RepeatChannel MultiTrace
 open scoped ComplexConjugate
 
-variable {x y w : Bits} {p : Parameter} {i j k l m n N R r s d : ℕ}
+variable {σ : Type} [Inhabited σ] [Marks σ]
+variable {x y w : List σ} {p : Parameter} {i j k l m n N R r s d : ℕ}
 variable {a b c t u δ E B L : ℝ} {z v q : ℂ}
-variable {f g h : Bits → ℂ} {α β γ : ℂ}
-variable {P Q : Mark}
+variable {f g h : List σ → ℂ} {α β γ : ℂ}
+variable {P Q : MarkOn σ}
 variable {W : ℕ → ℝ}
-variable {S U : List Tone} {T : Tone}
-variable {G : List Gate} {g₀ : Gate}
-variable {A C D : Curve} {ν : ℂ}
+variable {S U : List (Tone σ)} {T : Tone σ}
+variable {G : List (Gate σ)} {g₀ : Gate σ}
+variable {A C D : Curve σ} {ν : ℂ}
 variable {M : ℝ}
 
 def Close (M : ℝ) (k : ℕ) (z v : ℂ) :=
@@ -41,9 +42,9 @@ lemma Close.mul (h : Close M k z v) (h' : Close M l α β) : Close M (k+l) (z*α
   rw [mul_assoc,← exp_add,mul_left_comm (exp (k*M)),← exp_add]
   ring_nf
 
-def Cover (N : ℕ) (b δ : ℝ) (r k : ℕ) (M : ℝ) (A : Curve) :=
+def Cover (N : ℕ) (b δ : ℝ) (r k : ℕ) (M : ℝ) (A : Curve σ) :=
   ∃ C, Blend N b δ r k M C ∧
-    ∀ x : Bits, x.length = N → ∀ j < N, Close M k (A x j) (C x j)
+    ∀ x : List σ, x.length = N → ∀ j < N, Close M k (A x j) (C x j)
 
 lemma Cover.mul (h : Cover N b δ r k M A) (h' : Cover N b δ s l M C) (hb : 0 ≤ b) (hδ : 0 ≤ δ) :
     Cover N b δ (r+s) (k+l) M (fun x j => A x j*C x j) := by
@@ -52,11 +53,12 @@ lemma Cover.mul (h : Cover N b δ r k M A) (h' : Cover N b δ s l M C) (hb : 0 �
   exact ⟨_,hD.mul hF hb hδ,fun x hx j hj => (he x hx j hj).mul (hg x hx j hj)⟩
 
 lemma Cover.one (N : ℕ) (b δ M : ℝ) :
-    Cover N b δ 0 0 M (fun _ _ => 1) :=
+    Cover (σ := σ) N b δ 0 0 M (fun _ _ => 1) :=
   ⟨_,Blend.one N b δ M,by simp [Close]⟩
 
+omit [Inhabited σ] [Marks σ] in
 lemma survey_stable (h : Pairing x y N d) (hb : 0 ≤ b) (hv : ‖ν‖ = 1)
-    (hu : ∀ x : Bits, x.length = N → ∀ j < N, Close M k (A x j) (C x j)) :
+    (hu : ∀ x : List σ, x.length = N → ∀ j < N, Close M k (A x j) (C x j)) :
     ‖survey N d b ν x y A-survey N d b ν x y C‖ ≤ 2*N*(k*exp (((k:ℝ)-6)*M)) := by
   rw [survey,survey,← sum_sub_distrib]
   let L := k*exp (((k:ℝ)-6)*M)

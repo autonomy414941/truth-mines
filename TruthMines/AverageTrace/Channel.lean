@@ -34,11 +34,11 @@ def source := sample (letter (q := 2) (by decide))
 
 lemma source_len {x : Bits} (hx : 0 < (source n).mass x) : x.length = n := sample_len hx
 
-def selectBits : List Bool → Bits → Bits
+def selectBits : List Bool → List α → List α
   | b::u, a::x => if b then a :: selectBits u x else selectBits u x
   | _, _ => []
 
-lemma select_append {u v : List Bool} {x y : Bits} (h : u.length = x.length) :
+lemma select_append {u v : List Bool} {x y : List α} (h : u.length = x.length) :
     selectBits (u ++ v) (x ++ y) = selectBits u x ++ selectBits v y := by
   induction u generalizing x with
   | nil => cases x <;> simp_all [selectBits]
@@ -49,7 +49,7 @@ lemma select_append {u v : List Bool} {x y : Bits} (h : u.length = x.length) :
       simp only [List.length_cons, Nat.succ.injEq] at h
       cases b <;> simp [selectBits, ih h]
 
-lemma select_length {u : List Bool} {x : Bits} (h : u.length = x.length) :
+lemma select_length {u : List Bool} {x : List α} (h : u.length = x.length) :
     (selectBits u x).length = u.count true := by
   induction u generalizing x with
   | nil => simp [selectBits]
@@ -73,9 +73,9 @@ lemma coin_mean (f : Bool → ℝ) : (toss p).E f = p.d * f false + rate p * f t
   simp [toss, law, Parameter.bit, rate, add_comm]
 
 /-- Each source position survives independently with probability 1 − d. -/
-def trace (x : Bits) := push (sample (toss p) x.length) (fun u => selectBits u x)
+def trace (x : List α) := push (sample (toss p) x.length) (fun u => selectBits u x)
 
-lemma trace_append (x y : Bits) (f : Test) :
+lemma trace_append (x y : List α) (f : List α → ℝ) :
     (trace p (x ++ y)).E f =
       (trace p x).E (fun a => (trace p y).E fun b => f (a ++ b)) := by
   simp only [trace,eval_push,List.length_append,sample_split]
@@ -103,7 +103,7 @@ lemma bin_le {i : ℕ} (h : 0 < (bin p n).mass i) : i ≤ n := by
   obtain ⟨u,hu,rfl⟩ := from_push h
   exact (List.count_le_length).trans (sample_len hu).le
 
-lemma trace_le {x y : Bits} (h : 0 < (trace p x).mass y) : y.length ≤ x.length := by
+lemma trace_le {x y : List α} (h : 0 < (trace p x).mass y) : y.length ≤ x.length := by
   obtain ⟨u,hu,rfl⟩ := from_push h
   rw [select_length (sample_len hu)]
   exact List.count_le_length.trans (sample_len hu).le

@@ -15,15 +15,17 @@ noncomputable section
 open Finset Real LargeAlphabetDeletion RepeatChannel MultiTrace
 open scoped ComplexConjugate
 
-variable {x y w : Bits} {p : Parameter} {i j k l m n N R r s d : ℕ}
+variable {σ : Type} [Inhabited σ] [Marks σ]
+variable {x y w : List σ} {p : Parameter} {i j k l m n N R r s d : ℕ}
 variable {a b c t u δ E B L : ℝ} {z v q : ℂ}
-variable {f g h : Bits → ℂ} {α β γ : ℂ}
-variable {P Q : Mark}
+variable {f g h : List σ → ℂ} {α β γ : ℂ}
+variable {P Q : MarkOn σ}
 variable {W : ℕ → ℝ}
 
 def mask (W : ℕ → ℝ) (F : Row) : Row := fun i => W i*F i
 
-lemma visible_norm (h : Pairing x y N d) (W : ℕ → ℝ) (P : Mark) (hz : ‖z‖ = 1) :
+omit [Marks σ] in
+lemma visible_norm (h : Pairing x y N d) (W : ℕ → ℝ) (P : MarkOn σ) (hz : ‖z‖ = 1) :
     ‖(Tone.mk P z).value W x N - (Tone.mk P z).value W y N‖ =
       ‖series N d (mask W (diff P x y)) z‖ := by
   have he := series_expand (F := mask W (diff P x y)) h.proper.le

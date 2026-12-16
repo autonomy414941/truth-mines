@@ -16,8 +16,9 @@ open Finset Real LargeAlphabetDeletion RepeatChannel MultiTrace
 
 variable {x y : Bits} {j i n : ℕ}
 
-lemma split_exists (hx : x.length = n) (hy : y.length = n) (hne : x ≠ y) :
+lemma split_exists {ι : Type} {x y : List ι} (hx : x.length = n) (hy : y.length = n) (hne : x ≠ y) :
     ∃ i < n, splitAt x y i := by
+  classical
   have hn : x.take n ≠ y.take n := by
     rwa [List.take_of_length_le hx.le,List.take_of_length_le hy.le]
   have he : ∃ t, x.take t ≠ y.take t := ⟨n,hn⟩
@@ -28,7 +29,7 @@ lemma split_exists (hx : x.length = n) (hy : y.length = n) (hne : x ≠ y) :
   · exact of_not_not (Nat.find_min he (by omega))
   rwa [Nat.sub_add_cancel hp]
 
-lemma splitAt.common (h : splitAt x y i) (hj : j ≤ i) : x.take j = y.take j := by
+lemma splitAt.common {ι : Type} {x y : List ι} (h : splitAt x y i) (hj : j ≤ i) : x.take j = y.take j := by
   simpa only [List.take_take,Nat.min_eq_left hj] using congrArg (List.take j) h.1
 
 lemma splitAt.padded (h : splitAt x y i) (hx : i < x.length) (hy : i < y.length)

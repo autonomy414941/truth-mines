@@ -17,7 +17,7 @@ open Finset Real LargeAlphabetDeletion RepeatChannel MultiTrace
 variable {p : Parameter} {m i W B : ℕ}
 
 /-- First mismatch, indexed from zero. -/
-def splitAt (x y : Bits) (i : ℕ) :=
+def splitAt {ι : Type} (x y : List ι) (i : ℕ) :=
   x.take i = y.take i ∧ x.take (i+1) ≠ y.take (i+1)
 
 def cut (W : ℕ) (f : Test) : Test := fun x => f (x.take W)

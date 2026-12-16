@@ -39,8 +39,8 @@ lemma radius_le (ha : 0 < a) (ha' : a ≤ 1) (hv : ‖v‖ = 1) (hf : ‖1-v‖ 
   linarith [(radial_gap ha.le ha').2]
 
 /-- A signal at the scale a, with log loss E and rank allowance r. -/
-def Pivot (x y : Bits) (N d : ℕ) (a δ : ℝ) (r : ℕ) (E : ℝ) :=
-  ∃ (P : Mark) (v : ℂ), Live a δ r P ∧ ‖v‖ = 1 ∧ ‖1-v‖ ≤ 10^7*a ∧
+def Pivot {ι : Type} [Inhabited ι] [Marks ι] (x y : List ι) (N d : ℕ) (a δ : ℝ) (r : ℕ) (E : ℝ) :=
+  ∃ (P : MarkOn ι) (v : ℂ), Live a δ r P ∧ ‖v‖ = 1 ∧ ‖1-v‖ ≤ 10^7*a ∧
     exp (-E) ≤ ‖series N d (diff P x y) ((exp (-a):ℂ)*v)‖
 
 /-- Quantitative slack for the last scale. The test starts l positions

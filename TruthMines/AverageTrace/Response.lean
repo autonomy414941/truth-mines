@@ -16,9 +16,9 @@ noncomputable section
 open Finset Real LargeAlphabetDeletion RepeatChannel MultiTrace
 open scoped ComplexConjugate
 
-variable {x y w : Bits} {p : Parameter} {i j k l m n N R r s d : ℕ}
+variable {ι : Type} {x y w : List ι} {p : Parameter} {i j k l m n N R r s d : ℕ}
 variable {a b c t u δ E B L : ℝ} {z v q : ℂ}
-variable {f g h : Bits → ℂ} {α β γ : ℂ}
+variable {f g h : List ι → ℂ} {α β γ : ℂ}
 
 lemma norm_rmul (a : ℝ) (ha : 0 ≤ a) (z : ℂ) : ‖(a:ℂ)*z‖ = a*‖z‖ := by
   rw [norm_mul,Complex.norm_real,Real.norm_eq_abs,abs_of_nonneg ha]
@@ -33,7 +33,7 @@ lemma norm_mix (h : ‖α‖+‖β‖ ≤ 1) (hz : ‖z‖ ≤ B) (hv : ‖v‖ 
 
 lemma response (ha : a ≤ 1) (hB : 0 ≤ B)
     (h0 : ‖f []‖ ≤ L)
-    (h : ∀ (u : Bits) (b : Sym), u.length < N →
+    (h : ∀ (u : List ι) (b : ι), u.length < N →
       ‖f (u++[b])‖ ≤ exp (-a)*‖f u‖ + B*exp (-a*u.length))
     (hx : x.length ≤ N) :
     ‖f x‖ ≤ (L+3*x.length*B)*exp (-a*x.length) := by
@@ -99,7 +99,7 @@ lemma Room.absorb (H : Room p a δ R N B) (k : ℕ) (hn : n ≤ N)
   linarith only [hL,mul_le_mul_of_nonneg_right hn' hb',
     mul_le_mul_of_nonneg_left hb hb',hb']
 
-lemma force_step (f : Signal) (z : ℂ) (r : ℕ) (b : Sym) (x : Bits) :
+lemma force_step (f : List ι → ℂ) (z : ℂ) (r : ℕ) (b : ι) (x : List ι) :
     f (x++[b]) = z*f x + 4^r*((f (x++[b])-z*f x)/4^r) := by
   field_simp
   ring

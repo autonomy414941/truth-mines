@@ -21,9 +21,7 @@ variable {a b c t u δ E B L : ℝ} {z v q : ℂ}
 variable {f g h : Bits → ℂ} {α β γ : ℂ}
 variable {P Q : Mark}
 variable {W : ℕ → ℝ}
-variable {S U : List Tone} {T : Tone}
-variable {G : List Gate} {g₀ : Gate}
-variable {A C D : Curve} {ν : ℂ}
+variable {ν : ℂ}
 variable {M : ℝ}
 variable {o h₀ D₀ J : ℕ}
 

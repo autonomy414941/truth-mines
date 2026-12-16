@@ -15,15 +15,16 @@ noncomputable section
 open Finset Real LargeAlphabetDeletion RepeatChannel MultiTrace
 open scoped ComplexConjugate
 
-variable {x y w : Bits} {p : Parameter} {i j k l m n N R r s d : ℕ}
+variable {σ : Type} [Inhabited σ] [Marks σ]
+variable {x y w : List σ} {p : Parameter} {i j k l m n N R r s d : ℕ}
 variable {a b c t u δ E B L : ℝ} {z v q : ℂ}
-variable {f g h : Bits → ℂ} {α β γ : ℂ}
-variable {P Q : Mark}
+variable {f g h : List σ → ℂ} {α β γ : ℂ}
+variable {P Q : MarkOn σ}
 variable {W : ℕ → ℝ}
-variable {S U : List Tone} {T : Tone}
-variable {G : List Gate} {g₀ : Gate}
+variable {S U : List (Tone σ)} {T : Tone σ}
+variable {G : List (Gate σ)} {g₀ : Gate σ}
 
-abbrev Curve := Bits → Row
+abbrev Curve (σ : Type) := List σ → Row
 
 def frame (t : ℝ) (d j : ℕ) := (exp (t*((j:ℝ)-d)):ℂ)
 def tilt (W : ℕ → ℝ) (t : ℝ) (d : ℕ) : Row := fun i => frame t d i*W i
@@ -46,16 +47,16 @@ lemma frame_cancel (b : ℝ) (d j n : ℕ) :
   simp
 
 /-- Damping from an earlier index to the latest one. -/
-def history (b : ℝ) (g : Gate) (K : Row) : Curve := fun x j =>
+def history (b : ℝ) (g : Gate σ) (K : Row) : Curve σ := fun x j =>
   ∑ i ∈ range (g.len j), K i *
     (((exp (-b):ℂ)*conj g.tone.phase)^(j-i)*readAt g.tone.mark x i)
 
-def histories (W : ℕ → ℝ) (b : ℝ) (d : ℕ) (G : List Gate) : Curve := fun x j =>
+def histories (W : ℕ → ℝ) (b : ℝ) (d : ℕ) (G : List (Gate σ)) : Curve σ := fun x j =>
   (G.map (fun g => history b g (tilt W (-b) d) x j)).prod
 
-def top (P : Mark) (K : Row) : Curve := fun x j => K j * readAt P x j
+def top (P : MarkOn σ) (K : Row) : Curve σ := fun x j => K j * readAt P x j
 
-def landed (W : ℕ → ℝ) (b : ℝ) (d : ℕ) (T : Tone) (G : List Gate) : Curve := fun x j =>
+def landed (W : ℕ → ℝ) (b : ℝ) (d : ℕ) (T : Tone σ) (G : List (Gate σ)) : Curve σ := fun x j =>
   top T.mark (tilt W ((G.length+1:ℝ)*b) d) x j * histories W b d G x j
 
 private lemma gate_phase (hz : ‖z‖ = 1) (hi : i ≤ j) :
@@ -63,7 +64,8 @@ private lemma gate_phase (hz : ‖z‖ = 1) (hi : i ≤ j) :
   conv_rhs => lhs; arg 2; rw [← Nat.sub_add_cancel hi]
   rw [pow_add,mul_assoc,← mul_pow,star_mul hz,one_pow,mul_one]
 
-lemma damp_history (W : ℕ → ℝ) (b : ℝ) (d j : ℕ) (x : Bits) (hg : ‖g₀.tone.phase‖ = 1) :
+omit [Marks σ] in
+lemma damp_history (W : ℕ → ℝ) (b : ℝ) (d j : ℕ) (x : List σ) (hg : ‖g₀.tone.phase‖ = 1) :
     history b g₀ (tilt W (-b) d) x j =
       frame (-b) d j * (conj g₀.tone.phase)^j * g₀.tone.value W x (g₀.len j) := by
   rw [history,Tone.value,mul_sum]
@@ -74,7 +76,7 @@ lemma damp_history (W : ℕ → ℝ) (b : ℝ) (d j : ℕ) (x : Bits) (hg : ‖g
   rw [tilt,mul_pow,gate_phase hg ht,Tone.term,← frame_step (-b) d ht]
   ring
 
-lemma damp_histories (W : ℕ → ℝ) (b : ℝ) (d j : ℕ) (x : Bits)
+lemma damp_histories (W : ℕ → ℝ) (b : ℝ) (d j : ℕ) (x : List σ)
     (hg : ∀ g ∈ G, Tone.Valid a δ r g.tone) :
     histories W b d G x j =
       (frame (-b) d j)^G.length * (conj (phaseProd (G.map Gate.tone)))^j * gates W x j G := by

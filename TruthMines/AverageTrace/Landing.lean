@@ -15,19 +15,21 @@ noncomputable section
 open Finset Real LargeAlphabetDeletion RepeatChannel MultiTrace
 open scoped ComplexConjugate
 
-variable {x y w : Bits} {p : Parameter} {i j k l m n N R r s d : ℕ}
+variable {σ : Type} [Inhabited σ] [Marks σ]
+variable {x y w : List σ} {p : Parameter} {i j k l m n N R r s d : ℕ}
 variable {a b c t u δ E B L : ℝ} {z v q : ℂ}
-variable {f g h : Bits → ℂ} {α β γ : ℂ}
-variable {P Q : Mark}
+variable {f g h : List σ → ℂ} {α β γ : ℂ}
+variable {P Q : MarkOn σ}
 variable {W : ℕ → ℝ}
-variable {S U : List Tone} {T : Tone}
-variable {G : List Gate} {g₀ : Gate}
-variable {A C D : Curve} {ν : ℂ}
+variable {S U : List (Tone σ)} {T : Tone σ}
+variable {G : List (Gate σ)} {g₀ : Gate σ}
+variable {A C D : Curve σ} {ν : ℂ}
 
-def survey (N d : ℕ) (b : ℝ) (ν : ℂ) (x y : Bits) (C : Curve) :=
+def survey (N d : ℕ) (b : ℝ) (ν : ℂ) (x y : List σ) (C : Curve σ) :=
   ∑ i ∈ range (N-d), (exp (-b):ℂ)^i * ν^(d+i) * (C x (d+i)-C y (d+i))
 
-lemma survey_pure (N d : ℕ) (b : ℝ) (ν z : ℂ) (x y : Bits) (P : Mark) :
+omit [Marks σ] in
+lemma survey_pure (N d : ℕ) (b : ℝ) (ν z : ℂ) (x y : List σ) (P : MarkOn σ) :
     survey N d b ν x y (fun u j => z^j*readAt P u j) =
       (ν*z)^d * series N d (diff P x y) ((exp (-b):ℂ)*(ν*z)) := by
   rw [survey,series,mul_sum]
@@ -46,7 +48,7 @@ lemma phaseProd_unit (hg : ∀ g ∈ G, Tone.Valid a δ r g.tone) :
       (hg g (by simp)).2.1,one_mul]
     exact ih fun u hu => hg _ (List.mem_cons_of_mem _ hu)
 
-lemma land_term (h : ValidGroup a b δ r T G) (d j : ℕ) (W : ℕ → ℝ) (x : Bits) :
+lemma land_term (h : ValidGroup a b δ r T G) (d j : ℕ) (W : ℕ → ℝ) (x : List σ) :
     frame (-b) d j * (groupPhase T G)^j * landed W b d T G x j =
       T.term W x j * gates W x j G := by
   rw [landed,top,tilt,damp_histories W b d j x h.earlier,groupPhase,mul_pow,Tone.term]

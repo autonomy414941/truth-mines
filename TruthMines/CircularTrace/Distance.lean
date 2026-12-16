@@ -36,20 +36,22 @@ lemma rank_budget : (capacity S^M)^R ≤ exp (M*S^131) := by
     (by positivity : 0 ≤ S^5)).trans
       (le_mul_of_one_le_right (by positivity) (one_le_pow₀ h.one))
 
-lemma distinguish (hN : N ≤ n) (hx : x.length = N) (hy : y.length = N) (hne : x ≠ y) :
-    ∃ f, State 0 (angular S/M) R f ∧ exp (-(M*S^131)) ≤ ‖f x-f y‖ := by
-  obtain ⟨d,hd,hs⟩ := split_exists hx hy hne
-  have hp : Pairing x y N d := ⟨hx,hy,hd,hs⟩
-  obtain ⟨X,⟨ht,hu,r,hr,F,v,hF,hv,hv',hg⟩,hl⟩ := h.reached hN hp
+lemma amplify {ι : Type} [Inhabited ι] [Marks ι] {x y : List ι}
+    (hN : N ≤ n) (hp : Pairing x y N d) (hK : (M:ℝ) ≤ K)
+    (h₀ : Stage x y N d M K S (20*log S)) :
+    ∃ (r : ℕ) (F : MarkOn ι) (z : ℂ), r+2 ≤ R ∧ Live 0 (angular S/M) r F ∧
+      Disk 0 (angular S/M) 1 z ∧ exp (-(K*S^131)) ≤ ‖totalMark z F x - totalMark z F y‖ := by
+  obtain ⟨X,⟨ht,hu,r,hr,F,v,hF,hv,hv',hg⟩,hl⟩ := h.reached hN hp hK h₀
   have ha := div_pos (exp_pos (-X)) h.count_pos
   have ht' := (div_le_self (exp_pos (-X)).le h.one_count).trans (h.small ht)
   have hw := Disk.of_phase ha (ht'.trans (by norm_num)) hv hv'
     (h.scale_angle ht le_rfl (by linarith [h.pos]))
-  have hstate := total_state hw ha.le h.aperture hF
-  refine ⟨_,hstate.weaken le_rfl le_rfl h.aperture (h.scale_rank ht hu hr),?_⟩
+  have hd := hp.proper
+  refine ⟨r,F,_,h.scale_rank ht hu hr,hF.weaken le_rfl ha.le h.aperture le_rfl,
+    hw.weaken le_rfl ha.le h.aperture le_rfl,?_⟩
   rw [hp.total,norm_mul,norm_pow,norm_damped v hv,← exp_nat_mul]
   have hE := h.loss_upper ht (by linarith [h.pos])
-  have he : 1 ≤ M*loss S X := one_le_mul_of_one_le_of_one_le h.one_count
+  have he : 1 ≤ K*loss S X := one_le_mul_of_one_le_of_one_le (h.one_count.trans hK)
     (by linarith [h.loss_lower ht,h.loss_large])
   have ht₁ : (d:ℝ)*(exp (-X)/M) ≤ 1 := by
     have hu : (d:ℝ) ≤ ↑(n^19:ℕ) := by
@@ -59,7 +61,15 @@ lemma distinguish (hN : N ≤ n) (hx : x.length = N) (hy : y.length = N) (hne : 
     linarith only [hh,h.phase_near hl]
   refine le_trans ?_ (mul_le_mul_of_nonneg_left hg (exp_pos _).le)
   rw [← exp_add,exp_le_exp]
-  linarith only [he,ht₁,mul_le_mul_of_nonneg_left hE (Nat.cast_nonneg (α := ℝ) M)]
+  linarith only [he,ht₁,mul_le_mul_of_nonneg_left hE (h.count_pos.le.trans hK)]
+
+lemma distinguish (hN : N ≤ n) (hx : x.length = N) (hy : y.length = N) (hne : x ≠ y) :
+    ∃ f, State 0 (angular S/M) R f ∧ exp (-(M*S^131)) ≤ ‖f x-f y‖ := by
+  obtain ⟨d,hd,hs⟩ := split_exists hx hy hne
+  have hp : Pairing x y N d := ⟨hx,hy,hd,hs⟩
+  obtain ⟨r,F,z,hr,hF,hz,hg⟩ := h.amplify hN hp le_rfl (h.start_at hN hp)
+  have hstate := total_state hz le_rfl h.aperture hF
+  exact ⟨_,hstate.weaken le_rfl le_rfl h.aperture hr,hg⟩
 
 lemma factor (hN : N ≤ n) (hx : x.length = N) (hy : y.length = N) (hne : x ≠ y) :
     ∃ f, State 0 (angular S/M) R f ∧ f y = 0 ∧ exp (-(3*(M*S^131))) ≤ ‖f x‖ := by

@@ -16,14 +16,15 @@ noncomputable section
 open Finset Real LargeAlphabetDeletion RepeatChannel MultiTrace
 open scoped ComplexConjugate
 
-variable {x y w : Bits} {p : Parameter} {i j k l m n N R r s d : ℕ}
+variable {σ : Type} [Inhabited σ] [Marks σ]
+variable {x y w : List σ} {p : Parameter} {i j k l m n N R r s d : ℕ}
 variable {a b c t u δ E B L : ℝ} {z v q : ℂ}
-variable {f g h : Bits → ℂ} {α β γ : ℂ}
-variable {P Q : Mark}
+variable {f g h : List σ → ℂ} {α β γ : ℂ}
+variable {P Q : MarkOn σ}
 variable {W : ℕ → ℝ}
-variable {S U : List Tone} {T : Tone}
-variable {G : List Gate} {g₀ : Gate}
-variable {A C D : Curve} {ν : ℂ}
+variable {S U : List (Tone σ)} {T : Tone σ}
+variable {G : List (Gate σ)} {g₀ : Gate σ}
+variable {A C D : Curve σ} {ν : ℂ}
 variable {M : ℝ}
 variable {o h₀ D₀ J : ℕ}
 
