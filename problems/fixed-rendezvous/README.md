@@ -28,9 +28,15 @@ The [Berlinkov–Szykuła extension method](https://arxiv.org/abs/1412.8363) com
 
 For the two cycles X,Y of lengths a,b choose two short words with linearly independent pairs of transition counts if possible, otherwise two witnessing both directions. Use the sum N of the return counts and sum M of outgoing counts as integer weights. The profile score Ni+Mj can always increase unless empty or full. When i cannot rise above s, summing its drift bounds j for moderate N/M. For large N/M any score excess above the best pair at i=s forces geometric contraction of the expected deficit s−i until there is a lexicographic improvement. The formal bound follows by averaging rotations once more to compress each set, then summing costs with a rational potential.
 
+## Any fixed number of cycles
+
+A prospective power saving for every fixed number r of cycles uses the following argument. Average short words whose transition matrices form a basis, giving a stochastic P with entries at least 1/(r²n). A stationary distribution p has polynomial integer complexity by eliminating states. The sum of the cycle densities weighted by p is preserved in mean and admits a strict improving step.
+
+If one specified density stays O(K/n) through order n/K steps, minorization of P gives a bound O(r²K²/n) on the weighted sum at earlier times. Split at a large multiplicative gap in the p_i. All densities on the frequent cycles are now bounded by B/n for B proportional to r²K² divided by the smallest frequent mass. If any density exceeds 2rB/n, a second linear functional contracts. Its weights on the rare cycles are the expected visit counts before hitting the frequent set, starting with unit mass on each rare cycle. They are at most O(r² n p_i) by comparison with stationary inflow. Contraction therefore takes order r² n times the largest rare mass, up to logarithmic factors. The large gap makes this cheap even repeated for every profile with counts at most 2rB. A strict improvement over the best such profile must eventually force a better bounded profile. This is independent of the number of profiles with a very large count on one rare cycle.
+
 ## Next
 
-Seek a version for any fixed number of cycles. Averaging over a spanning list of short transition matrices gives a stochastic matrix with positive stationary weights. Counts on rarely reached cycles may still be unbounded when the designated count is bounded. Look for an induction on the number of such cycles using contraction or a restriction to a face of the convex hull of attainable counts.
+Formalize the argument, checking in particular the choice of gap and integrality of the score.
 
 ## Branch / PR
 
