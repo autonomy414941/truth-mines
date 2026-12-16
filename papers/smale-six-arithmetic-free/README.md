@@ -60,6 +60,14 @@ fixed equal primary masses. Its replay is
 `python3 verify-light-vertex-angular.py`. No effective epsilon or
 claim for all unequal primary triples follows.
 
+The [near-equal primary certificate](near-equal-primary-addendum.md)
+combines the normal simple-Hessian argument with the equal-primary
+orthant extension on an explicit mass neighborhood. For each fixed
+primary triple in the box it gives the candidate for all sufficiently
+small trailing triples, with no ratio hypothesis. Replay the integer
+certificate with `python3 verify-near-equal-primary-hessian.py`.
+The light threshold is not uniformized over the primary box.
+
 ## Requested initial review
 
 1. **Comparable-distance light triples:** the trace/determinant conic
