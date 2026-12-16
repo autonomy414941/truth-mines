@@ -204,4 +204,4 @@ Paper proof pending independent review. Fixed n and 1<a<2: uniform is strictly o
 
 
 
-Draft #717 fair l1 ball. Paper result, h=4 alpha=3/2: all fair complement-odd density perturbations, with no degree, variance or l1 cap. Fenchel cubic dual test plus projected quartic bound and uneven tensor interpolation. General densities and other parameters remain open; independent review pending.
+Draft #717 fair l1 ball. Paper result: h=4, all fair complement-odd densities, all orders [1.492,1.505], no degree/variance/l1 bound. Fenchel test and uneven tensor interpolation; 13 exact rational boxes certify positive margin. General density and remaining orders open; independent review pending.
