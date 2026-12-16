@@ -192,6 +192,16 @@ light mass. The secondary degeneracy is itself an ordinary fold
 and inherits log-gap isolation. This uniformity is restricted to
 a neighbourhood of an ordinary fold with other sites regular simple.
 
+The [uniform ordinary-fold neighbourhood](ordinary-fold-uniform-neighbourhood-addendum.md)
+removes the remaining unfolding-rate condition in the preceding
+moving window. In the deep negative unfolding the lights split
+into two restricted branches, and a second soft scale resolves
+the positive branch even with zero limiting light fractions.
+Thus the candidate gives one common total-light threshold for
+a neighbourhood of any fixed ordinary fold with otherwise
+regular simple sites. This is not a uniform result at a cusp or
+scalar-Hessian exceptional ratio.
+
 ## Requested initial review
 
 1. **Comparable-distance light triples:** the trace/determinant conic
