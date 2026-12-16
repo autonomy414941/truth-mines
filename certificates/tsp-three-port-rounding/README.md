@@ -202,6 +202,15 @@ supports need not be extreme points. The [bounded-deletion refinement](bipartite
 uses degree-preserving swaps in spanning trees to retain each edge budget
 when the complete bipartite columns have a bounded-degree forbidden graph.
 
+## Recoupling exterior laws on cycle columns
+
+[Cycle-prism recoupling](cycle-prism-coupling.md) preserves the two
+sets of exterior edge marginals for the one-incidence-per-column
+interface, gives a general parity-overlap condition for several
+incidences, and identifies exactly when a fixed rotation-invariant
+law can be lifted. An explicit nonrotation witness shows why the
+total-cost test without the edgewise constraints is insufficient.
+
 ## Replay
 
 From the repository root:
