@@ -1,0 +1,104 @@
+# Exact minimum influence over signed affine orbits of unate functions
+
+Let f be a unate Boolean sign on the fair cube. Write I for its total
+influence, a for its largest coordinate influence, and q for the probability
+that f(X) equals f(X+1), where 1 flips all coordinates. Then the minimum
+total influence of any character multiple of f after an invertible affine
+change of coordinates is exactly min(I, I-a+q).
+
+In particular if D is the minimum over character multiplication with
+the input coordinates left unchanged, then D is at most 3/2 times the
+signed affine minimum. The factor is sharp for three-bit majority.
+This transfers [Shmalo's Theorem A](https://arxiv.org/html/2610.16069v1#Thmtheorem1)
+to every character multiple of an arbitrary invertible parity transform
+of a regular sign, including all linear threshold functions: the
+transfer gives H < 13.4055 I for nonconstant resulting functions.
+This does not prove FEI for general Boolean signs.
+
+## Exact minimum
+
+A translation reverses input axes if necessary, so assume the coordinate
+derivatives all have the monotone orientation. Take n>=1; constant
+functions satisfy the formula directly. Write I_d = Pr[f(X)!=f(X+d)].
+This quantity is nondecreasing under enlarging the support of d.
+Indeed for an added coordinate i, fix its two sign restrictions f_+ and
+f_- on the other coordinates. The correlation before the addition minus
+the correlation after it is one half of the mean of
+(f_+-f_-)(x)(f_+-f_-)(x+d), which is nonnegative. Consequently 1-I_d>=q.
+
+Let the columns d_j of an invertible matrix A be the new coordinate
+directions, and let b_j be the character bit for that coordinate.
+The influence fee c_j is the mean absolute value of
+(f(X)-(-1)^b_j f(X+d_j))/2. Correlate this expression with the original
+coordinate character i. If A_ij+b_j=1 over F2, it gives the original
+first-order coefficient, whose absolute value equals the original
+influence a_i by unateness. Thus c_j>=a_i for every nonzero entry
+of M=A+1 b^T.
+
+If M is invertible, its determinant gives a perfect matching on its
+nonzero entries and the cost is at least I. Otherwise M has rank
+n-1; for its nonzero right null vector v, b^T v=1 since Av=1(b^T v).
+Pick j with v_j=b_j=1. Removing that column leaves independent
+columns: a dependency on them would extend to a null vector with
+zero j-th coordinate. Match the remaining columns to n-1 rows by an
+invertible minor. They pay at least I-a, while column j pays
+1-I_d_j>=q. Conversely, use the original unsigned axes for cost I,
+or replace a largest-influence axis by the all-ones direction and
+give just that direction a character sign, at cost I-a+q. Both are
+valid bases. The sign function is a character in the new coordinates
+(plus an irrelevant constant sign after translation).
+
+## Sharp ratio and threshold consequence
+
+Let m=|E f| and delta=I-a. Since q>=m by taking the mean of the
+signed half-difference, the affine minimum J is at least
+I-max(0,a-m). For any two coordinates, their original influences
+sum to at most one: condition on other bits and classify the
+two-dimensional monotone truth tables. Therefore
+D=I-max(0,2a-1).
+
+If m>=a then J=I and the ratio is at most one. Otherwise set
+u=(1-a-m)/2 and v=(1-a+m)/2: these are the two restrictions'
+exception probabilities relative to opposite constant signs,
+possibly interchanged. Both lie in [0,1/2]. By edge isoperimetry,
+delta>=b(u)+b(v) with b(x)=x log2(1/x), b(0)=0.
+
+* If a<=1/2, then 1/4<=v<=1/2 and 1/2-v<=u<=v. By concavity of b,
+  minimize over the two endpoints in u. At u=v, b(v)>=1/2.
+  At u=1/2-v the sum is 1/2+h(2v)/2 >= 2-4v, using
+  h(t)>=2(1-t) on [1/2,1]. Thus delta>=2(a-m).
+* If a>=1/2, then u<=1/4 and v lies between u and 1/2-u.
+  By concavity b(v)>=min(b(u),b(1/2-u))>=2u, so delta>=4u.
+  This is 2(1-a-m).
+
+In the first case, D-(I-a+m)=a-m; in the second case it is 1-a-m.
+The estimates above show this gap is at most J/2. For three-bit
+majority I=D=3/2 and q=0, so J=1. Shmalo proves H<=C_reg D,
+where C_reg<8.937, for a regular sign in its ordinary coordinates.
+Fourier entropy is invariant under affine changes and character
+multiplication; combining with D<=3J/2 proves the stated consequence.
+
+An alternative transfer is lossless for a unate class already
+satisfying the stronger H^+<=C(I-Var), C>=log2(e), where H^+
+omits the zero-frequency contribution. When a<=m use J=I and
+the DC term at most log2(e) Var. Otherwise Var-a+m>=m because
+a<=1-m, and the DC term -m^2 log2(m^2) is at most 2m/(e ln 2).
+It follows that H<=CJ in both regimes. This paragraph does not
+assume Shmalo's constant for this stronger hypothesis.
+
+## Comparison and checks
+
+[Christofides](https://arxiv.org/abs/0909.5652) proved the
+unmodulated linear-change conjecture of
+[Keller and Pilpel](https://doi.org/10.1016/j.disc.2008.12.018)
+by matching an invertible basis and comparing unsigned directional
+influences. The signed rank-one correction, exact all-coordinate
+formula and sharp comparison with the coordinatewise sign minimum
+are the extensions here. Shmalo's result covers character
+multiplication but holds its original coordinates fixed.
+No claim is made about Keller and Pilpel's other conjecture.
+The integer checker enumerates all monotone truth tables up to
+dimension five, independently computes all directional fees, and
+compares the formula with exhaustive bases through dimension three
+and minimum-weight basis selection through dimension five.
+It is not a proof certificate or a Lean formalization.
