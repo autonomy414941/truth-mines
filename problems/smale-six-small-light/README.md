@@ -1,5 +1,3 @@
-Status: open
-
 # Small-light planar six-body finiteness
 
 Scope: physical fibres at fixed primaries, with three sufficiently small positive additional masses. Full Smale 6 remains open.
@@ -81,3 +79,8 @@ Draft PR 526 closes the last tangential multiple-root chart. Mixed angular torqu
 ## Moving cusp: comparable soft triple central fibre
 
 In the ordered inverse-square three-particle central equations with a common nonconstant polynomial on-site force, the collision-free complex fibre is finite for every fixed normalized nonnegative mass triple and every interaction coefficient. The proof takes a zero of a nonconstant gap ratio on the normalized projective curve. A pole or a zero of the larger gap contradicts weighted force cancellation, and a finite nonzero larger gap leaves a nonzero pair pole. The constant-ratio case excludes a pole of the remaining gap directly. This proves complex isolation for the noncolliding central triple of the moving cusp, including vanishing limiting fractions. Exact rational identities replayed; no Lean proof and no priority claim. This does not establish the required physical scale or the charts with a collapsing scaled gap. See Draft PR 526.
+
+
+## Moving cusp: comparable soft triple physical scale
+
+For three comparable pair distances and vanishing outer inverse-cube coefficient, the Cartesian extreme secant forces the linear unfolding coefficient alpha to be positive and to dominate both the squared soft displacement and the inverse-cube coefficient. It bounds the constant unfolding by O(alpha^(3/2)) and the total light mass by O(alpha^(5/2)). The mass-only scale sqrt(alpha) and the prior pole proof isolate every noncolliding scaled triple in its actual fibre. A full scaled collapse at a simple root can only occur at positive derivative; a second mass-only scale gives a strictly diagonally dominant linear-force Jacobian, including zero limiting weights. The comparable case collapsing onto a double root remains, as do nested and stiff outer charts. Exact scale identities replayed; not kernel-verified. See Draft PR 526.
