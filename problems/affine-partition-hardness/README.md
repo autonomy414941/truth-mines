@@ -1,7 +1,7 @@
 # Minimum disjoint binary affine partition
 
-Status: open
+Status: open for external review and complexity implementation. See [Truth Mines draft #540](https://github.com/tomato414941/truth-mines/pull/540). The related OR–AND–MOD minimization theorem allows overlapping terms and is not the disjoint partition problem.
 
-This turn closes the no-new-three-flat bridge. Pulling the marked vertex designation back from the original support along preimages gives exactly one marked point on every compressed plane, because quartet tests preserve zero XOR and compressed distinctness implies original distinctness. The kernel-checked three-frame theorem excludes all compressed 3-flats. A single combined theorem now gives the polynomial table length, all small-flat partition cost thresholds, and the absence of three-frames after compression. The local kernel and static submission checks passed. Draft head: 70177215.
+Latest outcome: a single Lean theorem now joins the explicit ordered subcubic graph, the exact independent-set/partition threshold for its compressed support, a full indicator truth table of polynomial length, and the absence of compressed three-frames. This additionally verifies the label-to-binary-list partition transfer. Commit e11b58e1 passed the local kernel audit with standard axioms, and static checks passed.
 
-Remaining: consolidate the linked graph-input threshold and compressed table statements in an end-to-end presentation; deterministic row selection runtime and the external source NP/APX theorem remain outside the kernel-checked claim. None of these results proves a general Boolean circuit lower bound.
+Remaining: deterministic conditional-expectation row selection is justified in prose, not as a machine-checked polynomial time theorem. The external source NP/APX-hardness theorem is cited. Draft status remains pending review of the precise relation to prior work and the computational account. No claim concerns general Boolean circuit lower bounds.
