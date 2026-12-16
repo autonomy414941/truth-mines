@@ -1,3 +1,5 @@
+Status: open
+
 # Tutte's 5-Flow Conjecture (`r_f = 3` Reduction & Unconditional Branch Elimination)
 
 - **PR:** Draft #464 (`tutte-five-flow-conjecture`, commit `ad3ba2fcdc`)
