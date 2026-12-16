@@ -21,3 +21,15 @@ To lower bound the average over the full cube of log ∑_{b∈B} 4^(−distance(
 ## Next
 
 Seek an improvement for the maximum sum rate. In the symmetric regime neither first code need have rate tending to one. A possible alternative to transferring from the full cube is to condition on previous sums or disagreements, maintaining independence given an auxiliary label, as in Yu's section argument. Investigate the entropy cost of the labels and how much correlation can be introduced while preserving the marginals.
+
+## Sum rate exploration
+
+The corner result merged after independent review in #632.
+
+Argument. Let D be Hamming distance, tilt the pair law by 2^(tD), p the new mean distance per coordinate and s=1−2^(−t). Mark each disagreement with probability s, recording its position and orientation. Given these marks, the tilt cancels on all remaining positions so the words become conditionally independent. The usual conditional entropy bound with Yu's concave function J gives
+
+R ≤ t(p−1/2) + min{h(p)+1−p, h(z)+z+(1−z)J((p−z)/(1−z))−p h(s)}, z=ps,
+
+where R is the sum rate, h binary entropy, and one first complements the second code as needed to ensure mean distance at least n/2. This follows by Jensen on the partition sum, bounding the tilted entropy first unconditionally, then via the marks. Computation. Numerically minimizing the worst case over t gives about 1.48817 at t≈0.480 and p≈0.52043. This single tilt misses Yu's bound. Try several tilts with linked partition functions, or use extra information about conditional coordinate biases.
+
+A separate question for larger alphabets is whether a strict zero-error gap holds at all. The conditional independence behind the tilt only needs marks on special symbol pairs and might work there without proving global stability of the maximizing laws.
