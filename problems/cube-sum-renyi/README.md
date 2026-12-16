@@ -166,4 +166,5 @@ Paper proof pending independent review. Fixed n and 1<a<2: uniform is strictly o
 
 
 
-Moving a->1 paper candidate, unaudited: use Fenchel tangent for scaled Tsallis F_delta(x)=(x^(1+delta)-x)/delta at the finite expansion spliced to a Gaussian. F'_delta has uniform log growth, so Fourier replacement incurs o(B^2) without a delta loss. Tilted binomial C^2(b) x C^1(a) and full relative Taylor for very small B close this endpoint. Moving a->2 and finite h remain open.
+
+Unaudited paper candidate, fixed n: one eventual h threshold for all 1<a<=2. At a->1 use scaled Tsallis Fenchel tangent; at a->2 collision Fourier Bregman gives B^2/h+B_even^2, and order derivative adds (2-a)*B_odd^2. Split slowly shrinking B (degree two dominates), polynomial B (smooth dual) and tiny B (relative Taylor). General finite h remains open.
