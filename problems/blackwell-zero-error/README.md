@@ -8,7 +8,7 @@ Determine whether deterministic fixed-length feedback codes for Blackwell's bina
 
 ## Central gap
 
-For worst-case correctness one can change the distribution on pairs of inputs at each joint history. The size of a terminal's set of possible messages telescopes on every path. Can an adversarial distribution reduce the receiving gains at small enough change-of-measure cost to separate the two capacities?
+The fixed-length zero-error region is now strictly smaller than the vanishing-error region by the proof in #575. The new upper bound 0.623 still allows the symmetric Shannon point. Either direction of van Overveld’s question is open. To refute inclusion of Shannon’s entire region it would suffice to find an asymmetric independent-input point above a weighted zero-error bound.
 
 ## Ruled out
 
@@ -16,14 +16,14 @@ For worst-case correctness one can change the distribution on pairs of inputs at
 
 ## Next
 
-Combine the two directional Kraft inequalities with a lower bound on tilted path weights, using only the two local fractions of active inputs at every node. First seek a pointwise inequality strong enough to rule out the symmetric Shannon point. Also check asymmetric directions.
+Test unequal exponents for the two path amplitudes and the two rectangle sizes, including highly asymmetric directions. Also try grouping histories over several steps to improve on the one-step game.
 
 ## Branch / PR
 
-No submission yet.
+[Ready PR #575](https://github.com/tomato414941/truth-mines/pull/575) on adaptive-zero-error-separation. All eight Lean modules built and passed compiled axiom audit and the static gate.
 
-## Candidate upper bound
+## Checked result
 
-Use two local predictors with nonnegative amplitudes, whose squares sum to at most one. For each fixed message at one end the sum of squared path amplitudes over all opposite messages is at most one, since a perfect code always distinguishes them. Thus the sum of products of left and right amplitudes is at most the square root of the product of the alphabet sizes.
+Two local predictors use nonnegative amplitudes, whose squares sum to at most one. For each fixed message at one end the sum of squared path amplitudes over all opposite messages is at most one, since a perfect code always distinguishes them. Thus the sum of products of left and right amplitudes is at most the square root of the product of the alphabet sizes.
 
-Try an induction for the reverse bound on any perfect history rectangle of sizes a and b with n remaining steps, namely (ab)^(17/16) times 0.615^n. Let x be the active fraction within a local history, and c=(1−x)^(17/16), u=x^(17/16) times the output-zero amplitude when active, v similarly for one. It suffices to ensure cc' + uc' + cu' + vv' ≥ 0.615 for every two active fractions. A grid computation suggests 0.6152 is possible. The resulting symmetric upper rate about 0.623415 would strictly separate fixed-length zero error from vanishing error. It would leave the Shannon inner point open.
+Induction gives the reverse bound on any perfect history rectangle of sizes a and b with n remaining steps, namely (ab)^(17/16) times 0.6152^n. Let x be the active fraction within a local history, and c=(1−x)^(17/16), u=x^(17/16) times the output-zero amplitude when active, v similarly for one. It suffices to ensure cc' + uc' + cu' + vv' ≥ 0.6152 for every two active fractions. A 32-vertex polygon checked with exact integers covers the full continuum. Lean proves the symmetric upper bound 0.623 and the resulting gap of at least 0.0101358 from vanishing error.
