@@ -202,6 +202,14 @@ a neighbourhood of any fixed ordinary fold with otherwise
 regular simple sites. This is not a uniform result at a cusp or
 scalar-Hessian exceptional ratio.
 
+The [moving-scalar harmonic charts](moving-scalar-harmonic-charts-addendum.md)
+cover moving primaries near each scalar-Hessian exception for pair
+clusters, comparable triples away from simplex vertices, and the
+separated, radial, and simple-tangential vertex charts. The remaining
+vertex collision can have a genuine mixed leading torque with a
+multiple zero, so fixed-scalar simple-root arguments do not give
+full neighbourhood uniformity there.
+
 ## Requested initial review
 
 1. **Comparable-distance light triples:** the trace/determinant conic
