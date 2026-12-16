@@ -1,6 +1,6 @@
 # Linear Sample Compression for VC Classes
 
-Status: open
+Status: parked
 
 ## Target
 
@@ -20,6 +20,8 @@ Draft [#482](https://github.com/tomato414941/truth-mines/pull/482) on `fork/line
 * [#570](https://github.com/tomato414941/truth-mines/pull/570) answers the [Chepoi–Knauer–Philibert additive partial cube question](https://arxiv.org/pdf/2007.12527#page=2). Lean. Partial cubes of VC $3n$ can require VC at least $4n$ in every ample completion. The base is a five-site partial cube of VC three requiring ample VC four. Use the incidence labeling of #567, one copy per line. Each point reads a row on every incident line. Add paths to the line copies by traversing prefixes of the ordered line blocks with at most one later nonempty block, using a local chain within each. Two points have at most one common line and two lines at most one common point, controlling paths and shattering respectively. For a product with the previous class, color each point by a shattered mask in its section of an ample completion. A monochromatic copy forces the sum of the previous cost and four.
 
 ## Next
+
+Second turn complete. The broad linear problem and variants below remain open. The signed-complex and ideal transfers suggested a separate attack on Herzog's inequality, recorded under `herzog-stanley-depth`.
 
 Investigate [Hanneke and Shaeiri, Open Question 4](https://arxiv.org/pdf/2612.23478#page=7) on quadratic stable compression. Try to totalize the sparse incidence construction for partial sample clashes in the working log. A stable learner with kernels of size $k$ cannot have conflicting samples with both kernels contained in their common part.
 
