@@ -621,11 +621,12 @@ integer `4`-flow `f` (`(zeroEdges f).card = 3`) satisfies either `HasNowhereZero
 `Z(f)` is a `3 K_2` matching (`|V(Z(f))| = 6`) belonging to one of the two `3 K_2` configurations:
 1. **Six-Arm `3 K_2` Matching (`ω(G) = 6`)**: `6` pairwise disjoint `≥ 7`-cut monochromatic
    `a`-boundary Kempe arms;
-2. **Canonical `(1, 1, 4)` Cross-Joined `3 K_2` Matching (`ω'(G) = 4, ω(G) ≥ 6`)**:
-   `partnerVerts G φ (1, 0) = {u₁}`, `partnerVerts G φ (0, 1) = {u₂}`,
-   `partnerVerts G φ (1, 1) = {v₁, v₂, u₃, v₃}`, unique `((1, 0), (0, 1))`-cross-join `{u₁, u₂}`,
-   two disjoint `≥ 7`-cut `(0, 1)`-monochromatic `((1, 0), (1, 1))`-arms, and two disjoint
-   `≥ 7`-cut `(1, 0)`-monochromatic `((0, 1), (1, 1))`-arms. -/
+2. **Universal `(1, 1, 4)` Triality Cross-Joined `3 K_2` Matching (`ω'(G) = 4, ω(G) ≥ 6`)**:
+   `zeroEdges f = {e₁, e₂, e₃}` simultaneously admits all three cyclic canonical `(1, 1, 4)`
+   cross-joined Klein-four circulations (`IsCanonicalCrossJoinArms G f e₁ e₂ e₃`,
+   `IsCanonicalCrossJoinArms G f e₂ e₃ e₁`, and `IsCanonicalCrossJoinArms G f e₃ e₁ e₂`), each with
+   unique `((1, 0), (0, 1))`-cross-join across its first two zero edges and dual pairs of disjoint
+   `≥ 7`-cut monochromatic `((1, 0), (1, 1))`- and `((0, 1), (1, 1))`-arms. -/
 theorem cyclicallySixConnected_flowResistance_three_threeMatching_classification
     {V E : Type} [Fintype V] [Fintype E] [DecidableEq V] [DecidableEq E]
     {G : OrientedGraph V E} (hcubic : IsLooplessCubic G)
@@ -653,42 +654,12 @@ theorem cyclicallySixConnected_flowResistance_three_threeMatching_classification
             ∃ e₀ ∈ zeroEdges f,
               e₀ ∈ cutEdges G K ∧ cutEdges G K \ {e₀} ⊆ colorEdges φ' a)) ∨
       (weakOddness G = 4 ∧ 6 ≤ oddness G ∧
-        ∃ (φ : E → ZMod 2 × ZMod 2) (e₁ e₂ e₃ : E) (u₁ v₁ u₂ v₂ u₃ v₃ : V),
-          IsCirculation G φ ∧
-          zeroEdges φ = zeroEdges f ∧
+        ∃ e₁ e₂ e₃ : E,
           zeroEdges f = {e₁, e₂, e₃} ∧
           e₁ ≠ e₂ ∧ e₁ ≠ e₃ ∧ e₂ ≠ e₃ ∧
-          ({G.src e₁, G.dst e₁} : Finset V) = {u₁, v₁} ∧
-          ({G.src e₂, G.dst e₂} : Finset V) = {u₂, v₂} ∧
-          ({G.src e₃, G.dst e₃} : Finset V) = {u₃, v₃} ∧
-          partnerVerts G φ (1, 0) = {u₁} ∧
-          partnerVerts G φ (0, 1) = {u₂} ∧
-          partnerVerts G φ (1, 1) = {v₁, v₂, u₃, v₃} ∧
-          compOf G (kempeEdges φ (1, 0) (0, 1)) u₁ ∩ edgeEndpoints G (zeroEdges f) = {u₁, u₂} ∧
-          (∃ w₃ ∈ ({u₃, v₃} : Finset V),
-            let K₁ := compOf G (kempeEdges φ (1, 0) (1, 1)) v₁
-            let K₃ := compOf G (kempeEdges φ (1, 0) (1, 1)) w₃
-            Disjoint K₁ K₃ ∧
-            K₁ ∩ edgeEndpoints G (zeroEdges f) = {v₁} ∧
-            K₃ ∩ edgeEndpoints G (zeroEdges f) = {w₃} ∧
-            ContainsCycleIn G K₁ ∧ Odd K₁.card ∧ Odd (cutEdges G K₁).card ∧
-            7 ≤ (cutEdges G K₁).card ∧ 6 ≤ (cutEdges G K₁ ∩ colorEdges φ (0, 1)).card ∧
-            e₁ ∈ cutEdges G K₁ ∧ cutEdges G K₁ \ {e₁} ⊆ colorEdges φ (0, 1) ∧
-            ContainsCycleIn G K₃ ∧ Odd K₃.card ∧ Odd (cutEdges G K₃).card ∧
-            7 ≤ (cutEdges G K₃).card ∧ 6 ≤ (cutEdges G K₃ ∩ colorEdges φ (0, 1)).card ∧
-            e₃ ∈ cutEdges G K₃ ∧ cutEdges G K₃ \ {e₃} ⊆ colorEdges φ (0, 1)) ∧
-          (∃ w₃' ∈ ({u₃, v₃} : Finset V),
-            let K₂' := compOf G (kempeEdges φ (0, 1) (1, 1)) v₂
-            let K₃' := compOf G (kempeEdges φ (0, 1) (1, 1)) w₃'
-            Disjoint K₂' K₃' ∧
-            K₂' ∩ edgeEndpoints G (zeroEdges f) = {v₂} ∧
-            K₃' ∩ edgeEndpoints G (zeroEdges f) = {w₃'} ∧
-            ContainsCycleIn G K₂' ∧ Odd K₂'.card ∧ Odd (cutEdges G K₂').card ∧
-            7 ≤ (cutEdges G K₂').card ∧ 6 ≤ (cutEdges G K₂' ∩ colorEdges φ (1, 0)).card ∧
-            e₂ ∈ cutEdges G K₂' ∧ cutEdges G K₂' \ {e₂} ⊆ colorEdges φ (1, 0) ∧
-            ContainsCycleIn G K₃' ∧ Odd K₃'.card ∧ Odd (cutEdges G K₃').card ∧
-            7 ≤ (cutEdges G K₃').card ∧ 6 ≤ (cutEdges G K₃' ∩ colorEdges φ (1, 0)).card ∧
-            e₃ ∈ cutEdges G K₃' ∧ cutEdges G K₃' \ {e₃} ⊆ colorEdges φ (1, 0))))) := by
+          IsCanonicalCrossJoinArms G f e₁ e₂ e₃ ∧
+          IsCanonicalCrossJoinArms G f e₂ e₃ e₁ ∧
+          IsCanonicalCrossJoinArms G f e₃ e₁ e₂))) := by
   have hbr : IsBridgeless G := isBridgeless_of_isLooplessCubic_of_cyclicallySixConnected hcubic hcyc6
   by_cases h5 : HasNowhereZeroIntFlow G 5
   · exact Or.inl h5

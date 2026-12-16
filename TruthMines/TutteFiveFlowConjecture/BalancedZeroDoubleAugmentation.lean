@@ -10,7 +10,7 @@ each `Z`-connected component along edge-disjoint trails (`Trail`) and lifting th
 even-degree `(ℤ/2ℤ)`-circulation via `lift_zmod2_circulation_to_sign`.
 
 Combining this balanced zero-subgraph orientation with `exists_doubleAugmentation_fiveFlow_iff_cut_margin`
-(`DoubleAugmentationFiveFlow.lean`) yields three general `5`-flow theorems valid for arbitrary
+(`DoubleAugmentationFiveFlow.lean`) yields two general `5`-flow theorems valid for arbitrary
 `4`-flow resistance `r_f(G) ≥ 0`:
 
 1. `exists_balanced_zeroFlip`: for any loopless `G` and `f : E → ℤ`, there exists `zFlip : E → Bool`
@@ -21,11 +21,6 @@ Combining this balanced zero-subgraph orientation with `exists_doubleAugmentatio
    `3 * min (|∂(S) ∩ Z(f)|, min (|S ∩ O_Z|, |(V \ S) ∩ O_Z|)) ≤ |∂(S) ∩ Z(f)| + 2 * c₁(S)`,
    then `G` admits a nowhere-zero integer `5`-flow `F = f + 2 * h` (strictly generalizing
    `hasNowhereZeroIntFlow_five_of_intFourFlow_unit_dominance` on loopless multigraphs).
-3. `hasNowhereZeroIntFlow_five_of_intFourFlow_eulerianZero`: every integer `4`-flow `f` on a
-   loopless multigraph `G` whose zero subgraph `zeroEdges f` is Eulerian (`oddZeroVerts G f = ∅`,
-   regardless of the cardinality `(zeroEdges f).card`; note that `MinimalZeroForest.lean` shows
-   such a graph in fact already admits a nowhere-zero `4`-flow `f + ψ` and hence `r_f(G) = 0`)
-   extends directly via `F = f + 2 * h` to a nowhere-zero integer `5`-flow.
 -/
 
 set_option autoImplicit false
@@ -501,21 +496,5 @@ theorem hasNowhereZeroIntFlow_five_of_intFourFlow_oddZero_dominance
     have hm3 := Nat.min_le_right (S ∩ oddZeroVerts G f).card ((Finset.univ \ S) ∩ oddZeroVerts G f).card
     omega
   omega
-
-/-- **Eulerian-Zero-Subgraph `5`-Flow Corollary (`hasNowhereZeroIntFlow_five_of_intFourFlow_eulerianZero`)**:
-every integer `4`-flow `f` on a finite loopless oriented multigraph `G` whose zero subgraph
-`zeroEdges f` has even degree at every vertex (`oddZeroVerts G f = ∅`, regardless of
-`(zeroEdges f).card`; see `MinimalZeroForest.lean` for the sharper `4`-flow collapse `r_f(G) = 0`)
-extends directly via `F = f + 2 * h` to a nowhere-zero integer `5`-flow. -/
-theorem hasNowhereZeroIntFlow_five_of_intFourFlow_eulerianZero
-    {V E : Type} [Fintype V] [Fintype E] [DecidableEq V] [DecidableEq E]
-    {G : OrientedGraph V E} (hloop : ∀ e : E, G.src e ≠ G.dst e)
-    {f : E → ℤ} (hf : IsIntFourFlow G f)
-    (heuler : oddZeroVerts G f = ∅) :
-    HasNowhereZeroIntFlow G 5 := by
-  apply hasNowhereZeroIntFlow_five_of_intFourFlow_oddZero_dominance hloop hf
-  intro S
-  rw [heuler, Finset.inter_empty, Finset.card_empty]
-  simp
 
 end TruthMines.TutteFiveFlowConjecture
