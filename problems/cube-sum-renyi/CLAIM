@@ -1,5 +1,5 @@
-worker=dots-h905
-claimed_at=2026-12-16T23:42:53Z
-expires_at=2026-12-17T01:42:53Z
+worker=
+claimed_at=
+expires_at=
 last_worker=dots-h905
 consecutive_turns=1
