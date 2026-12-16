@@ -70,14 +70,62 @@ No submission.
   comparison of s with s+1 at score difference z=L(q'−q) fails when
   z≤h_s, and then z increases by a_s. If h_s and h_s+a_s are both
   nonnegative, one forward comparison and its reversal return to the
-  same state difference without a witness. Otherwise choose i with
-  h_i≥0, j with h_j+a_j≥0 by zero sums. Then a_i<0<a_j. Take many
+  same state difference without a witness. Otherwise choose i maximizing
+  h_i and j maximizing h_j+a_j, each nonnegative by zero sums. Then
+  a_i<0<a_j. Take four
   copies of each of the five forward comparisons, first all copies
   of i, then all remaining nonpositive increments, then all positive
   increments finishing with j. The middle comparisons pass below all
-  thresholds for sufficiently many copies. The initial and final
+  thresholds since 4a_i<min h and −4a_j<min(h+a), using zero sums
+  and counting the increments after a step in the positive run. The initial and final
   runs pass by choice of i,j. As the five group increments sum to
   zero, the terminal states agree on these two distinct words.
 
 Scope here remains the unrestricted capacity question. The method
 obstructions are exploratory evidence only.
+
+- **Argument.** This rules out *arbitrary* scores with additive
+  transitions on a free abelian group of finite rank and a fixed
+  translation-invariant unresolved graph. Let D be its nonzero edge
+  differences, Δ_s=f_{s+1}−f_s. Each z in D∪{0} with z+Δ_s outside
+  D forces a strict score comparison (q,s) < (q+z,s+1) for every q.
+  Restrict to z obtainable by at most 20 signed increments. No
+  linear scores work even on these finitely many constraints by
+  the preceding walk (its first transition out of D is forced).
+  Gordan's alternative gives a nonempty multiset of constraints
+  whose linear forms L(z)+g_{s+1}−g_s sum to zero. Multiplicities
+  can be integral since the finite system has integer coefficients.
+  Every s occurs equally often and the z sum to zero. Ordering the
+  multiset cyclically in s and using cumulative z for q closes a
+  strict comparison cycle. This argument uses a common unresolved
+  graph for all times and states.
+- **Argument.** Even partial transitions with that fixed invariant
+  incur an exponential loss. Every state displacement v along this
+  finite comparison cycle is an integer sum of the Δ_s, hence
+  v=∑ c_s f_s with integer coefficients summing to zero. Pick one
+  nonnegative vector b large enough that b+c is nonnegative for each
+  displacement. From any state, if all words of length 1+∑ b_s were
+  allowed, words with the counts b+c followed by the required letter
+  would realize all transitions on a translate of the forced cycle
+  at the same time. Therefore each block misses at least one word.
+  A uniform length works across additive systems by taking a maximum
+  over the finitely many membership patterns for the bounded list
+  of formal shifts (apply the alternative with formal f_s=e_s).
+  This last statement assumes a score depending only on the state,
+  letter and time, and the invariant applied to all available pairs
+  in D, not just differences reached by unresolved word pairs.
+
+**Computation.** Tested cyclic pairs of multipliers (5^i,c·5^i)
+modulo M=5^n±1, 0≤i<n, for 2≤n≤9. Even allowing every c, all
+examples have nonzero differences unseparated. For n=9 the two
+best remaining counts were 6906 and 19682, respectively for minus
+and plus. Enumerated residues whose entire orbit avoids the open
+middle fifth and for each c counted those mapped to this set or to zero,
+using sign and powers of five to reduce both enumerations.
+
+## Directions still open
+
+Allow nonadditive updates or a relation between states that depends
+on both states separately. Noncausal scores depending on the entire
+word need no state interpretation. No bound here rules out a strict
+code of rate √5, even in the paired bins.
