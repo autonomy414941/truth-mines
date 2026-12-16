@@ -1,5 +1,3 @@
-Status: open
-
 # Small-light planar six-body finiteness
 
 Scope: physical fibres at fixed primaries, with three sufficiently small positive additional masses. Full Smale 6 remains open.
@@ -36,3 +34,8 @@ Draft PR 526 now proves that every restricted equilibrium of any three positive 
 ## Global scalar-Hessian classification for the equilateral heavy limit
 
 Draft PR 526 proves that a scalar restricted equilibrium of positive equilateral primaries has two equal distances and thus two equal primary masses. The all-distinct case reduces to an octic; exact discriminant and unsquared force signs reject every physical candidate. The complete axis replay leaves precisely the three previously treated ratios. The Euler result and the scalar addenda therefore require no extra repeated-eigenvalue exclusion away from the equilateral determinant-zero locus. That locus still requires singular charts. Both exact replays and the static gate passed; complete live screen gave no upstream match. No claim of full six-body finiteness.
+
+
+## Actual nonsymmetric fold arc
+
+Draft PR 526 extends the certified symmetric primary fold along a real-analytic arc of distinct positive masses. A curved stiff critical graph is allowed: a mass-weighted quadratic estimate absorbs the relative stiff displacement even at vanishing pair fractions, and monomial stiff test scales keep the far soft-pair equations analytic. The soft outer triple argument uses weighted pair means and the positive coalesced response. Both exact algebraic replays and the static gate passed; the full analytic draft still needs review. The result is pointwise on an arc germ, not the full determinant-zero locus or the all-positive-mass six-body problem. A next route is to replace the soft-pair response sign conditions by strict log-gap convexity after solving the force difference for the unweighted midpoint; this route is not yet proved.
