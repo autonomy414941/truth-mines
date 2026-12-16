@@ -2,6 +2,6 @@
 
 Status: open
 
-Latest outcome: Draft PR #540 head 52664954 characterizes large flats in the translated Tribes support. Any contained flat of codimension at most 2d-2 must lie in one zero-block slice; codimension 2d-1 is attained by a cross-slice flat. The proof classifies achievable syndromes after each input block is restricted to nonzero. This also proves the cover optimum is exactly r when 2^d > 2(r-1), strengthening the exponential cover/partition comparison. A finite randomized syndrome sanity check was consistent, and the static gate passed.
+Latest outcome: Draft PR #540 head 679a1c9e classifies every optimum partition of two intersecting affine flats over a field of size q. If their smaller dimension is b and their intersection dimension k<b, the optimum is 1+(q-1)(b-k), with flag quotients describing the optima except a binary three-coset case. It also gives the geometric equality and next-value classification for squared-size sums on a punctured q-ary space: all maxima are flags, and the exact next gap is q(q-1), attained precisely by splitting one size-q piece of a flag into points. Small q=2,3,5 cases were independently checked by exact enumeration; static gate passed.
 
-This is a written unrestricted-dimension result and does not alter the Lean graph reduction or its compression gap. Draft unchanged.
+The squared-size result concerns geometric partitions only, not external operational attainability. The general compression gap remains unchanged. Draft unchanged.
