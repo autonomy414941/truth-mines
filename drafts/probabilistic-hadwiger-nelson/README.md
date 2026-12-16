@@ -96,3 +96,21 @@ At zero the tested Bessel difference is \(1-a<49837/100000\). Hence
 Combining with the diamond inequality gives the stated rational lower bound. By the planar duality, finite simple unit-distance graphs with strictly larger minimum monochromatic edge fraction than \(1/11\) exist; no specific such graph is supplied here.
 
 To replay the finite rational comparison: `node drafts/probabilistic-hadwiger-nelson/verify-three-color-bound.cjs`. This is not a Lean formalization.
+
+### A stronger bound using the spindle's nonedges
+
+Counting the nonedges of the Moser spindle in addition to the diamond bound improves the preceding estimate to
+\[
+ \epsilon_3\ge \frac{392}{4213}>0.0930.
+\]
+Use the seven coordinates listed in the companion checker, in the basis \((a\sqrt3+b\sqrt{11},c+d\sqrt{33})/12\). For every three-coloring of these vertices, the number of monochromatic nonedges is at most the number of monochromatic unit edges plus three. The checker classifies the 21 pairs exactly as formal rational combinations of \(1,\sqrt{33}\) and tests the inequality on all \(3^7=2187\) labelings.
+
+Let \(N=\sum_d n_d P(d)\), summing over spindle nonedge lengths \(d\) with their multiplicities \(n_d\). Averaging the inequality under rotations and translations gives \(N\le 11p+3\). The diamond still gives \(P(\sqrt3)\ge1-5p\). The function
+\[
+ D(r)=14.48J_0(\sqrt3\,r)-0.86J_0(r)-\sum_d n_dJ_0(dr)
+\]
+satisfies \(D(0)=3.62\) and \(D(r)\le3.65\) for every \(r\ge0\), as checked below. Because the radial spectral measure has mass at least \(1/3\) at zero, its integral of \(D\) is at most \((3.62+2\cdot3.65)/3=3.64\). On the other hand, that integral is \(14.48P(\sqrt3)-0.86p-N\), which is at least \(14.48-3-84.26p\). The inequality \(p\ge 7.84/84.26=392/4213\) follows.
+
+The tail \(r\ge32\) uses \(\lvert J_0(r)\rvert\le\sqrt{2/(\pi r)}\), as above: the sum of the absolute coefficients divided by the square roots of their length parameters is below 23. On \([0,32]\), the integer checker covers the interval by adaptive dyadic subintervals with endpoints on the \(1/4096\) grid. It substitutes the certified lower rational approximation \(5744562646538/10^{12}<\sqrt{33}\) in the squared lengths; the resulting error in \(D\) is less than \(10^{-6}\) by \(\lvert J_0'\rvert\le1\), as each squared length changes by at most \(1/(6\cdot10^{12})\) and the smallest squared length exceeds \(1/5\). The substituted function is 44-Lipschitz because all its length parameters are at most \(\sqrt3\). Exact alternating series bounds of orders 100 and 99 at each interval center, plus 44 times its radius, certify the upper bound 3.649999 before the substitution error. The alternating tails are decreasing at these orders because the largest squared argument divided by four is \(768\).
+
+Replay with `node drafts/probabilistic-hadwiger-nelson/verify-spindle-needle-bound.cjs`. This strengthens only the three-color numerical application; it does not decide the six-color question.
