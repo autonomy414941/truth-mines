@@ -114,8 +114,6 @@ python3 -E -B tools/check_submission.py --diff main --json --extra-deny-file loc
 
 The tool groups the build into one `lake build` per top-level package, with changed packages first. It also lists the Mathlib cache modules that the selected files need. It exits with code 1 when a selected file imports a local module that has no file, such as a deleted or renamed module. When the diff changes only Lean configuration, pass `--lean-config-changed` to select `TruthMines/Core/ModPow.lean` alone as a smoke target. A diff that changes a module that nothing imports selects no downstream files.
 
-CI and the clean weekly release both use `lean_targets.build_groups` for package ordering. The release keeps its own path filter and never restores CI build outputs.
-
 ```sh
 python3 tools/lean_targets.py --base origin/main
 python3 tools/lean_targets.py --base origin/main --plan-out /tmp/lean_targets.json
@@ -141,18 +139,4 @@ After disk reclamation and external dependencies, restoration requires 5 GiB fre
 
 ```sh
 python3 -m unittest discover -s tools -p 'test_*.py'
-```
-
-## Clean weekly release audit and publication
-
-`weekly_release.py` audits a pinned `main` commit in a clean, cache-free temporary checkout and publishes a dated GitHub Release (`vYYYY.MM.DD`) only when every check passes:
-
-- `audit` checks out `--sha` cleanly (no `.lake/build` reuse), runs `tools/` Python unit tests, `lake exe cache get`, full sequential per-package `lake build` (failing on any `sorry` warning), and `tools/verify_lean.py --compiled` across every tracked `.lean` file outside `lakefile.lean` and `tools/`, writing a SHA-stamped JSON audit report.
-- `publish` validates that the JSON report passed, matches the exact `commit_sha` and complete tracked `.lean` file set of a commit in `main`, checks tag/new-commit guards, creates and pushes an annotated tag at that exact SHA, and runs `gh release create --verify-tag` attaching `verify_report.json` (pass `--dry-run` to preview release notes and guards without tagging or publishing).
-
-Splitting `audit` and `publish` allows a credential-less build server to run Lean compilation and return `verify_report.json` while a separate host with GitHub credentials validates the report and publishes the release.
-
-```sh
-python3 -B tools/weekly_release.py audit --sha "$(git rev-parse main)" --report-out /tmp/verify_report.json
-python3 -B tools/weekly_release.py publish --report /tmp/verify_report.json --dry-run
 ```
