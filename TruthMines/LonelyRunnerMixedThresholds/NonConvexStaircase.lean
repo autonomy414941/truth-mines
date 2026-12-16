@@ -21,13 +21,13 @@ open MeasureTheory Set TruthMines.LonelyRunnerSpectralGap
 
 /-! ### Private distance-to-nearest-integer and periodic subinterval measure helpers -/
 
-private def subSeg (s i : ℕ) (u v : ℝ) : Set ℝ :=
+def subSeg (s i : ℕ) (u v : ℝ) : Set ℝ :=
   Set.Icc (((i : ℝ) + u) / (s : ℝ)) (((i : ℝ) + v) / (s : ℝ))
 
-private def subPeriodicUnion (s : ℕ) (u v : ℝ) : Set ℝ :=
+def subPeriodicUnion (s : ℕ) (u v : ℝ) : Set ℝ :=
   ⋃ i ∈ Finset.range s, subSeg s i u v
 
-private lemma mem_subPeriodicUnion_bounds {s : ℕ} {u v t : ℝ}
+lemma mem_subPeriodicUnion_bounds {s : ℕ} {u v t : ℝ}
     (hs : 0 < s) (hu : 0 < u) (hv : v < 1) (ht : t ∈ subPeriodicUnion s u v) :
     t ∈ Set.Ico (0 : ℝ) 1 ∧
       ∃ i : ℕ, i < s ∧ (i : ℝ) + u ≤ (s : ℝ) * t ∧ (s : ℝ) * t ≤ (i : ℝ) + v := by
@@ -49,12 +49,12 @@ private lemma mem_subPeriodicUnion_bounds {s : ℕ} {u v t : ℝ}
   · have := (le_div_iff₀ hs_pos).mp hhi
     linarith
 
-private lemma subPeriodicUnion_subset_Ico {s : ℕ} {u v : ℝ}
+lemma subPeriodicUnion_subset_Ico {s : ℕ} {u v : ℝ}
     (hs : 0 < s) (hu : 0 < u) (hv : v < 1) :
     subPeriodicUnion s u v ⊆ Set.Ico (0 : ℝ) 1 :=
   fun _ ht => (mem_subPeriodicUnion_bounds hs hu hv ht).1
 
-private lemma mem_subPeriodicUnion_safe {s : ℕ} {d t : ℝ}
+lemma mem_subPeriodicUnion_safe {s : ℕ} {d t : ℝ}
     (hs : 0 < s) (hd_pos : 0 < d) (ht : t ∈ subPeriodicUnion s d (1 - d)) :
     t ∈ Set.Ico (0 : ℝ) 1 ∧ d ≤ distInt ((s : ℝ) * t) := by
   rcases mem_subPeriodicUnion_bounds hs hd_pos (by linarith) ht with ⟨hIco, i, _, hlo, hhi⟩
@@ -62,11 +62,11 @@ private lemma mem_subPeriodicUnion_safe {s : ℕ} {d t : ℝ}
   · push_cast; linarith
   · push_cast; linarith
 
-private lemma measurableSet_subPeriodicUnion (s : ℕ) (u v : ℝ) :
+lemma measurableSet_subPeriodicUnion (s : ℕ) (u v : ℝ) :
     MeasurableSet (subPeriodicUnion s u v) :=
   Finset.measurableSet_biUnion _ fun _ _ => measurableSet_Icc
 
-private lemma subSeg_disjoint {s : ℕ} {u v : ℝ} (hs : 0 < s) (hu : 0 < u) (hv : v < 1) :
+lemma subSeg_disjoint {s : ℕ} {u v : ℝ} (hs : 0 < s) (hu : 0 < u) (hv : v < 1) :
     Set.PairwiseDisjoint (↑(Finset.range s) : Set ℕ) (fun i => subSeg s i u v) := by
   intro i hi j hj hij
   rw [Function.onFun, Set.disjoint_iff]
@@ -85,7 +85,7 @@ private lemma subSeg_disjoint {s : ℕ} {u v : ℝ} (hs : 0 < s) (hu : 0 < u) (h
     linarith
   linarith
 
-private lemma volume_subPeriodicUnion {s : ℕ} {u v : ℝ}
+lemma volume_subPeriodicUnion {s : ℕ} {u v : ℝ}
     (hs : 0 < s) (hu : 0 < u) (huv : u ≤ v) (hv : v < 1) :
     volume (subPeriodicUnion s u v) = ENNReal.ofReal (v - u) := by
   have hs_pos : (0 : ℝ) < (s : ℝ) := by exact_mod_cast hs
@@ -105,7 +105,7 @@ private lemma volume_subPeriodicUnion {s : ℕ} {u v : ℝ}
 
 /-! ### 1D interval overlap calculus and 2D coprime periodic convolution -/
 
-private lemma ovLen_le_right_width (A B C D : ℝ) (hCD : C ≤ D) :
+lemma ovLen_le_right_width (A B C D : ℝ) (hCD : C ≤ D) :
     ovLen A B C D ≤ D - C := by
   dsimp [ovLen]
   apply max_le (by linarith)
@@ -113,7 +113,7 @@ private lemma ovLen_le_right_width (A B C D : ℝ) (hCD : C ≤ D) :
   have h2 : C ≤ max A C := le_max_right A C
   linarith
 
-private lemma ovLen_pos_imp {A B C D : ℝ} (h : 0 < ovLen A B C D) :
+lemma ovLen_pos_imp {A B C D : ℝ} (h : 0 < ovLen A B C D) :
     A < D ∧ C < B := by
   dsimp [ovLen] at h
   have hsub : 0 < min B D - max A C := by
@@ -125,7 +125,7 @@ private lemma ovLen_pos_imp {A B C D : ℝ} (h : 0 < ovLen A B C D) :
   have hCB : C < B := lt_of_le_of_lt (le_max_right A C) (lt_of_lt_of_le (sub_pos.mp hsub) (min_le_left B D))
   exact ⟨hAD, hCB⟩
 
-private lemma ovLen_add_split {A B C M D : ℝ} (_hAB : A ≤ B) (hCM : C ≤ M) (hMD : M ≤ D) :
+lemma ovLen_add_split {A B C M D : ℝ} (_hAB : A ≤ B) (hCM : C ≤ M) (hMD : M ≤ D) :
     ovLen A B C D = ovLen A B C M + ovLen A B M D := by
   dsimp [ovLen]
   by_cases hMA : M ≤ A
@@ -171,7 +171,7 @@ private lemma ovLen_symm_shift (A B C D : ℝ) (k : ℤ) :
   rw [h1, h2, min_comm (-(k : ℝ) + B) D, max_comm (-(k : ℝ) + A) C]
   ring
 
-private lemma sum_ovLen_unit_telescopes {A B C : ℝ} {n0 n1 : ℤ}
+lemma sum_ovLen_unit_telescopes {A B C : ℝ} {n0 n1 : ℤ}
     (hAB : A ≤ B) (hlo : (n0 : ℝ) + C ≤ A) (hhi : B ≤ (n1 : ℝ) + C) :
     ∑ k ∈ Finset.Ico n0 n1, ovLen A B ((k : ℝ) + C) (((k + 1 : ℤ) : ℝ) + C) = B - A := by
   by_cases hle : n0 ≤ n1
@@ -255,7 +255,7 @@ private lemma sum_ovLen_unit_telescopes {A B C : ℝ} {n0 n1 : ℤ}
       exact_mod_cast (show n1 < n0 by omega)
     linarith
 
-private lemma sum_ovLen_multi_unit_ge {A B C D : ℝ} {klo khi : ℤ} (q : ℕ)
+lemma sum_ovLen_multi_unit_ge {A B C D : ℝ} {klo khi : ℤ} (q : ℕ)
     (hAB : A ≤ B) (hq_le : C + (q : ℝ) ≤ D)
     (hklo : (klo : ℝ) + C + (q : ℝ) - 1 ≤ A) (hkhi : B ≤ (khi : ℝ) + C + 1) :
     (q : ℝ) * (B - A) ≤ ∑ k ∈ Finset.Icc klo khi, ovLen A B ((k : ℝ) + C) ((k : ℝ) + D) := by
@@ -913,22 +913,22 @@ private lemma sum_ovLen_a1_large_width_ge {b : ℕ} {A B d : ℝ}
 
 /-! ### All-(`m ≥ 4`), all-(`k ≥ 3`) non-convex staircase parameters and 2D/3D measure estimates -/
 
-private noncomputable def etaM (m : ℕ) : ℝ :=
+noncomputable def etaM (m : ℕ) : ℝ :=
   1 / (256 * (m : ℝ) ^ 3)
 
-private noncomputable def deltaM (m : ℕ) : ℝ :=
+noncomputable def deltaM (m : ℕ) : ℝ :=
   1 / (4 * (m : ℝ)) + etaM m
 
-private noncomputable def d1M (m : ℕ) : ℝ :=
+noncomputable def d1M (m : ℕ) : ℝ :=
   1 / 2 - deltaM m
 
-private noncomputable def d2M (m : ℕ) : ℝ :=
+noncomputable def d2M (m : ℕ) : ℝ :=
   1 / (4 * (m : ℝ))
 
-private noncomputable def d3M (m : ℕ) : ℝ :=
+noncomputable def d3M (m : ℕ) : ℝ :=
   (16 * (m : ℝ) - 5) / (16 * (m : ℝ) * (2 * (m : ℝ) + 1))
 
-private noncomputable def staircaseVec (k m : ℕ) : Fin k → ℝ := fun i =>
+noncomputable def staircaseVec (k m : ℕ) : Fin k → ℝ := fun i =>
   if i.1 = 0 then d1M m
   else if i.1 = 1 then d2M m
   else if i.1 = 2 then d3M m
@@ -2102,7 +2102,7 @@ private lemma triple_safe_set_measure_ge_eta {m s0 s1 s2 : ℕ}
           (mem_subPeriodicUnion_safe hs1 hd2_pos ht2).2,
           (mem_subPeriodicUnion_safe hs2 hd3_pos ht3).2⟩
 
-private lemma staircaseVec_mem_mlps {k m : ℕ} (hk : 3 ≤ k) (hm : 4 ≤ m) :
+lemma staircaseVec_mem_mlps {k m : ℕ} (hk : 3 ≤ k) (hm : 4 ≤ m) :
     staircaseVec k m ∈ mixedLonelinessParamSpace k := by
   rcases staircase_param_bounds hm with
     ⟨heta_pos, heta_hi, _, _, hd1_pos, hd1_hi, hd2_pos, hd2_hi, hd3_pos, hd3_hi, h19⟩
